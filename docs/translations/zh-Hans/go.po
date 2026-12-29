@@ -911,7 +911,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "Variable (`listener`)"
-msgstr ""
+msgstr "变量（`listener`）"
 
 #: bindings/go/examples/README.md
 msgid "PEM files with the certificate this end presents and its key."

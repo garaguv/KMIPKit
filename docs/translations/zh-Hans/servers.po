@@ -3523,1163 +3523,1163 @@ msgstr "下面的每项设置都在 profile `profiles::cosmian_kms(\"5.30.0\")` 
 
 #: docs/interop.md
 msgid "Difference"
-msgstr ""
+msgstr "差异"
 
 #: docs/interop.md
 msgid "Handling"
-msgstr ""
+msgstr "处理方式"
 
 #: docs/interop.md
 msgid "Profile row"
-msgstr ""
+msgstr "profile 的行"
 
 #: docs/interop.md
 msgid "*Sign* with RSA and *Padding Method* PKCS#1 v1.5 gives a signature of another scheme, RSASSA-PSS, and says *Success* ([D10](1))."
-msgstr ""
+msgstr "使用 RSA 且 *Padding Method* 为 PKCS#1 v1.5 的 *Sign*，给出的是另一种方案 RSASSA-PSS 的签名，并说 *Success*（[D10](1)）。"
 
 #: docs/interop.md
 msgid "Not detected in a *Sign* of the program: say the scheme with the *Digital Signature Algorithm*. [JWS](1) does, and checks what comes back."
-msgstr ""
+msgstr "在程序的 *Sign* 中不会检测到：请用 *Digital Signature Algorithm* 指明方案。[JWS](1) 就是这样做的，并会检查返回的内容。"
 
 #: docs/interop.md
 msgid "*Sign* with ECDSA P-384 or P-521 ignores the *Hashing Algorithm* and signs over SHA-256, and says *Success* ([D11](1))."
-msgstr ""
+msgstr "使用 ECDSA P-384 或 P-521 的 *Sign* 会忽略 *Hashing Algorithm*，对 SHA-256 签名，并说 *Success*（[D11](1)）。"
 
 #: docs/interop.md
 msgid "The same: the hash is honoured in the *Digital Signature Algorithm*."
-msgstr ""
+msgstr "同上：在 *Digital Signature Algorithm* 中指明的哈希会得到遵守。"
 
 #: docs/interop.md
 msgid "*Locate* ignores the attributes it does not index, and gives objects that do not have them ([D12](1))."
-msgstr ""
+msgstr "*Locate* 会忽略它没有建立索引的属性，并给出不具有这些属性的对象（[D12](1)）。"
 
 #: docs/interop.md
 msgid "Not detected. Before revoking or destroying what it gives, search by *Name*, *Object Group*, *Link*, *Application Specific Information* or *State*, which do filter, or read each object's attributes."
-msgstr ""
+msgstr "不会检测到。在吊销或销毁它给出的对象之前，请按 *Name*、*Object Group*、*Link*、*Application Specific Information* 或 *State* 查找（这些确实会筛选），或读取每个对象的属性。"
 
 #: docs/interop.md
 msgid "A request in KMIP 3.0 is answered with a message that says 3.0 in its header but has the 2.x layout (*Batch Count*); in JSON, with an unknown *Result Reason* name."
-msgstr ""
+msgstr "对 KMIP 3.0 的请求，它响应的消息在头部写着 3.0，却采用 2.x 的布局（*Batch Count*）；在 JSON 中，还带有未知的 *Result Reason* 名称。"
 
 #: docs/interop.md
 msgid "`Negotiation::UnreadableIsRefusal`, the default: an answer the client cannot read is a refusal of that version, and the next one is tried."
-msgstr ""
+msgstr "`Negotiation::UnreadableIsRefusal`，即默认值：客户端无法读取的响应视为拒绝该版本，并尝试下一个。"
 
 #: docs/interop.md
 msgid "In JSON, mask values written as bit names (`\"Encrypt\\|Decrypt\"`) are rejected; numbers are required."
-msgstr ""
+msgstr "在 JSON 中，会拒绝写成位名称的掩码值（`\"Encrypt\\|Decrypt\"`）；要求使用数字。"
 
 #: docs/interop.md
 msgid "**Setting:** `MaskNames::Number` writes masks as numbers, the other form the Profiles define. The default writes names, the form of KMIP's test cases. Reading accepts both."
-msgstr ""
+msgstr "**设置：** `MaskNames::Number` 把掩码写成数字，即 Profiles 定义的另一种形式。默认写名称，即 KMIP 测试用例的形式。读取时两者都接受。"
 
 #: docs/interop.md
 msgid "In JSON, enumeration names do not follow the Profiles' normalization: `Invalid_Message`, `SHA256` (normalized: `InvalidMessage`, `SHA_256`)."
-msgstr ""
+msgstr "在 JSON 中，枚举名称没有遵循 Profiles 的规范化规则：`Invalid_Message`、`SHA256`（规范化后为 `InvalidMessage`、`SHA_256`）。"
 
 #: docs/interop.md
 msgid "`TextReading::Lenient`, the default: the XML and JSON decoders accept a name that differs from one value's only in underscores or in upper and lower case. The encoders write the normalized name."
-msgstr ""
+msgstr "`TextReading::Lenient`，即默认值：XML 和 JSON 解码器接受与某个值的名称只在下划线或大小写上不同的名称。编码器写出规范化的名称。"
 
 #: docs/interop.md
 msgid "In JSON, twelve tags of its answers are not in the Profiles' normalization: `CertificateSubjectCn` (normalized: `CertificateSubjectCN`), and so `OU`, `ST`, `UID`, `DC` and `DNQualifier`, of the subject and of the issuer. Every *Get Attributes* of a certificate has them ([D35](1))."
-msgstr ""
+msgstr "在 JSON 中，其响应的十二个标签没有采用 Profiles 的规范化形式：`CertificateSubjectCn`（规范化后为 `CertificateSubjectCN`），以及主体和签发者的 `OU`、`ST`、`UID`、`DC` 和 `DNQualifier`。对证书的每次 *Get Attributes* 都有它们（[D35](1)）。"
 
 #: docs/interop.md
 msgid "The same setting: from 1.5.0 on it reads the names of tags too, and in any case. Before, the whole answer was refused: use TTLV."
-msgstr ""
+msgstr "同一项设置：自 1.5.0 起，它也读取标签的名称，且不区分大小写。在此之前会拒绝整个响应：请使用 TTLV。"
 
 #: docs/interop.md
 msgid "In JSON, the server rejects every normalized enumeration name that has an underscore (`SHA_256`, `PKCS_8`, `X_509`, `P_256`): discrepancy D1 of the [full report](1). It reads the numbers."
-msgstr ""
+msgstr "在 JSON 中，服务器会拒绝每个带有下划线的规范化枚举名称（`SHA_256`、`PKCS_8`、`X_509`、`P_256`）：[完整报告](1)的差异 D1。它能读取数字。"
 
 #: docs/interop.md
 msgid "**Setting:** `EnumerationNames::Hexadecimal` writes every enumeration value as its number in hexadecimal, which the Profiles define too."
-msgstr ""
+msgstr "**设置：** `EnumerationNames::Hexadecimal` 把每个枚举值写成十六进制数字，这也是 Profiles 所定义的。"
 
 #: docs/interop.md
 msgid "*Certify* reads the subject only from a structure with a tag of its own (`540001`, *Certificate Attributes*); in JSON, only when that tag is written by name, not in hexadecimal as the Profiles say. Its JSON responses name its own enumeration values (`CURVEED25519`)."
-msgstr ""
+msgstr "*Certify* 只从带有自有标签的结构（`540001`，*Certificate Attributes*）中读取主体；在 JSON 中，只有该标签按名称书写时才行，而不是像 Profiles 规定的那样用十六进制。它的 JSON 响应用名称书写自有的枚举值（`CURVEED25519`）。"
 
 #: docs/interop.md
 msgid "Not an accommodation of the standard code: the items are in `vendors/cosmian/`, used through `vendors::cosmian` ([vendors.md](1)); `cosmian::CertificateAttributes` builds the structure with every field the server requires ([by name](2)), in every binding. In JSON, `.vendor(cosmian::version(5, 30, 0))` reads the names (the profile tells it) and `.extension_names(ExtensionNames::ByName)` writes them."
-msgstr ""
+msgstr "这不是标准代码所作的适应：这些条目在 `vendors/cosmian/` 中，通过 `vendors::cosmian` 使用（[vendors.md](1)）；在每个绑定中，`cosmian::CertificateAttributes` 都能构造带有服务器所需全部字段的结构（[按名称](2)）。在 JSON 中，`.vendor(cosmian::version(5, 30, 0))` 读取这些名称（profile 会指明它），`.extension_names(ExtensionNames::ByName)` 写出它们。"
 
 #: docs/interop.md
 msgid "*Certify* of a public key, in a request that names no authority, gives a self-signed certificate: its issuer is its subject, and its signature is verified with its own public key. Not a difference from the standard: KMIP leaves to the server which authority signs then. Measured on 2026-12-25 over KMIP 2.1, TTLV over TLS, with `bindings/python/examples/certificate.py`."
-msgstr ""
+msgstr "对公钥执行 *Certify* 时，如果请求没有指明 CA，会给出自签名证书：签发者就是主体，签名用其自己的公钥验证。这不是与标准的差异：在这种情况下由哪个 CA 签名，KMIP 交由服务器决定。于 2026-12-25 在 KMIP 2.1、基于 TLS 的 TTLV 上，用 `bindings/python/examples/certificate.py` 实测。"
 
 #: docs/interop.md
 msgid "Nothing. The certificate examples of Rust, C, Java, Python, Go and Node.js make that private key with *Certificate Sign*."
-msgstr ""
+msgstr "不做任何处理。Rust、C、Java、Python、Go 和 Node.js 的证书示例在创建该私钥时使用 *Certificate Sign*。"
 
 #: docs/interop.md
 msgid "none needed"
-msgstr ""
+msgstr "不需要"
 
 #: docs/interop.md
 msgid "The TLS port keeps the connection open after a response."
-msgstr ""
+msgstr "TLS 端口在响应之后保持连接打开。"
 
 #: docs/interop.md
 msgid "Nothing: the client reuses it."
-msgstr ""
+msgstr "不做任何处理：客户端会重用它。"
 
 #: docs/interop.md
 msgid "In JSON, a *Unique Identifier* written as the Enumeration `IDPlaceholder` is taken for the text of an identifier (\"object not found for identifier IDPlaceholder\"). In TTLV the same request works, and in JSON so does leaving the identifier out (valid in KMIP 2.x only)."
-msgstr ""
+msgstr "在 JSON 中，写成枚举 `IDPlaceholder` 的 *Unique Identifier* 会被当作标识符的文本（“object not found for identifier IDPlaceholder”，没有找到标识符为 IDPlaceholder 的对象）。在 TTLV 中，同样的请求可用；在 JSON 中，省略标识符也可用（只在 KMIP 2.x 中有效）。"
 
 #: docs/interop.md
 msgid "The same setting: with `EnumerationNames::Hexadecimal` the placeholder travels as `\"0x00000001\"` and the server takes it. By default `a_batch_creates_activates_and_reads_a_key` fails over JSON for this reason (discrepancy D2)."
-msgstr ""
+msgstr "同一项设置：使用 `EnumerationNames::Hexadecimal` 时，占位符以 `\"0x00000001\"` 传输，服务器会接受。默认情况下，`a_batch_creates_activates_and_reads_a_key` 在 JSON 上因此失败（差异 D2）。"
 
 #: docs/interop.md
 msgid "Attributes that are not as KMIP defines them in the answer to an ordinary *Get Attributes* or *Export*: *Short Unique Identifier* as a Text String, *Rotate Interval* and others as a Long Integer, KMIP 2.1 attributes in a 2.0 response (D6, D7, D9)."
-msgstr ""
+msgstr "对普通的 *Get Attributes* 或 *Export* 的响应中，有不符合 KMIP 定义的属性：*Short Unique Identifier* 为 Text String，*Rotate Interval* 等为 Long Integer，2.0 的响应中有 KMIP 2.1 的属性（D6、D7、D9）。"
 
 #: docs/interop.md
 msgid "**Setting:** `UnreadableAttributes::Keep` reads the response without them and keeps them in `unread_attributes`. By default the response fails."
-msgstr ""
+msgstr "**设置：** `UnreadableAttributes::Keep` 读取响应而不包括它们，并把它们保留在 `unread_attributes` 中。默认情况下响应失败。"
 
 #: docs/interop.md
 msgid "An Ed25519 public key is given as a *Transparent EC Public Key* with a *Recommended Curve* of its own (`80000001`)."
-msgstr ""
+msgstr "Ed25519 公钥以 *Transparent EC Public Key* 形式给出，使用自有的 *Recommended Curve*（`80000001`）。"
 
 #: docs/interop.md
 msgid "None needed by the caller: [signing for other libraries](1) and [JWS](2) read the key by its *Cryptographic Algorithm* and its size."
-msgstr ""
+msgstr "调用方不需要做任何事：[为其他库签名](1)和 [JWS](2) 按密钥的 *Cryptographic Algorithm* 和大小来读取它。"
 
 #: docs/interop.md
 msgid "*Get* of a symmetric key wrapped is refused if it names a *Key Format Type*, *Raw* included."
-msgstr ""
+msgstr "对已包装的对称密钥执行 *Get* 时，如果指明了 *Key Format Type*，包括 *Raw*，会遭到拒绝。"
 
 #: docs/interop.md
 msgid "None needed by the caller: [taking a key to a cloud](1) names none for them, checks the one that comes, and names PKCS#8 for private keys."
-msgstr ""
+msgstr "调用方不需要做任何事：[把密钥带到云](1)对对称密钥不指明任何格式，而是检查返回的格式；对私钥则指明 PKCS#8。"
 
 #: docs/interop.md
 msgid "The *Digest* of AES and RSA keys it makes, and of keys it keeps wrapped, is not that of the *Key Material* ([D33](1))."
-msgstr ""
+msgstr "它所创建的 AES 和 RSA 密钥，以及它以包装形式保存的密钥，其 *Digest* 不是 *Key Material* 的摘要（[D33](1)）。"
 
 #: docs/interop.md
 msgid "Moving keys to another server takes a key whose use was checked for the same one, whatever its *Digest* says, and with *Import* a wrapping key with another *Digest* is a note ([transfer.md](1))."
-msgstr ""
+msgstr "把密钥转移到另一台服务器时，用途已检查过的密钥会视为同一个密钥，无论其 *Digest* 说什么；使用 *Import* 时，*Digest* 不同的包装密钥只是一条说明（[transfer.md](1)）。"
 
 #: docs/interop.md
 msgid "An EC or ECDSA key that is registered or imported is said to be of ECDH ([D34](1))."
-msgstr ""
+msgstr "注册或导入的 EC 或 ECDSA 密钥，会说成是 ECDH 密钥（[D34](1)）。"
 
 #: docs/interop.md
 msgid "None: the key signs all the same. A pair that is [moved to it](1) is told as `differs`."
-msgstr ""
+msgstr "没有：该密钥仍可以签名。[转移到该服务器](1)的密钥对会报告为 `differs`。"
 
 #: docs/interop.md
 msgid "A key wrapped with AES-GCM has its IV inside, and that of *Key Wrapping Data* is not read ([D36](1))."
-msgstr ""
+msgstr "用 AES-GCM 包装的密钥在内部带有 IV，而 *Key Wrapping Data* 中的 IV 不会被读取（[D36](1)）。"
 
 #: docs/interop.md
 msgid "None: the bytes are given as they come. Who unwraps takes the IV from the first 12, or uses AES Key Wrap with Padding."
-msgstr ""
+msgstr "没有：字节按到达时的样子给出。解包的一方从前 12 个字节取得 IV，或使用带填充的 AES Key Wrap。"
 
 #: docs/interop.md
 msgid "When the server refuses a request for one of these reasons, the hint of the error ([diagnostics](1)) names the setting and the profile; a request refused as malformed in JSON or XML on a connection without a profile, and every hint that names the profiles, also say to detect the server's (`client.detect_profile()`). The profile recognises the server by the *Vendor Identification* `cosmian` and the *Server Name* `Cosmian KMS` of its answer to *Query*, and the version by its *Server Version* (`5.30.0`; measured over TTLV and JSON on 2026-12-10)."
-msgstr ""
+msgstr "当服务器因以上某个原因拒绝请求时，错误的提示（[诊断](1)）会指明相应的设置和 profile；在没有 profile 的连接上，JSON 或 XML 请求因格式错误而遭到拒绝时，以及每个提到 profile 的提示，还会说明要检测服务器的 profile（`client.detect_profile()`）。profile 通过服务器对 *Query* 的响应中的 *Vendor Identification* `cosmian` 和 *Server Name* `Cosmian KMS` 来识别服务器，通过其 *Server Version* 识别版本（`5.30.0`；于 2026-12-10 在 TTLV 和 JSON 上实测）。"
 
 #: docs/interop.md
 msgid "The quick tests do not exercise key pairs, signatures, MAC, certificates, attribute changes, *Export*/*Import*, *Re-key* or split keys against this server; the complete verification does."
-msgstr ""
+msgstr "快速测试没有针对该服务器试用密钥对、签名、MAC、证书、属性更改、*Export*/*Import*、*Re-key* 或拆分密钥；完整的验证会试用。"
 
 #: docs/interop.md
 msgid "The complete verification"
-msgstr ""
+msgstr "完整的验证"
 
 #: docs/interop.md
 msgid "Each verified server has one page in `docs/interop/`, for Cosmian KMS [`cosmian-kms-5.31.0.md`](1):"
-msgstr ""
+msgstr "每台验证过的服务器在 `docs/interop/` 中有一个页面，Cosmian KMS 的是 [`cosmian-kms-5.31.0.md`](1)："
 
 #: docs/interop.md
 msgid "the tables of what was measured, next to what Cosmian's documentation claims (`verifications/claims/cosmian-kms-5.30.0.claims`), with a comment on each row that does not pass: whose it is, and the difference that explains it. Generated, but for the analysis."
-msgstr ""
+msgstr "实测内容的各表，与 Cosmian 的文档所声称的内容（`verifications/claims/cosmian-kms-5.30.0.claims`）并列，每个没有通过的行都附有说明：由谁造成，以及解释它的差异。除分析外都是生成的。"
 
 #: docs/interop.md
 msgid "[the differences](1): each one, the evidence, what the standard says and whose it is."
-msgstr ""
+msgstr "[各项差异](1)：每一项的依据、标准的规定，以及由谁造成。"
 
 #: docs/interop.md
 msgid "[what to change, and where](1): what the library could change for this server, and what to report instead."
-msgstr ""
+msgstr "[要更改什么，在哪里更改](1)：库可以为该服务器更改什么，以及应该改为报告什么。"
 
 #: docs/interop.md
 msgid "[every check](1): what was sent and what came back. Generated."
-msgstr ""
+msgstr "[每项检查](1)：发送了什么，返回了什么。这是生成的。"
 
 #: docs/interop.md
 msgid "To generate the first again (five minutes; 628 checks of the suite `kmip` and 25 of `vendor` in each of six configurations), with the server in a container ([`verifications/cosmian`](1)); the workflow `interop.yml` does the same every night, in the eight languages, and fails if the summary is not the published one:"
-msgstr ""
+msgstr "要再次生成第一项（五分钟；六种配置，每种有套件 `kmip` 的 628 项检查和 `vendor` 的 25 项），服务器在容器中运行（[`verifications/cosmian`](1)）；工作流 `interop.yml` 每晚用八种语言做同样的事，如果摘要与已发布的不同就会失败："
 
 #: docs/interop.md
 msgid "The second command copies the tables and the checks into the page, and the third takes from it what the server can make."
-msgstr ""
+msgstr "第二条命令把各表和各项检查复制到页面中，第三条从中取得服务器能够创建的内容。"
 
 #: docs/interop.md
 msgid "The same verification in C, [`verifications/c`](1), is how the C ABI is checked against a real server: `kmipkit-verify-c` (built with `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c`) takes the same options and writes the same report. Against Cosmian KMS 5.30.0 both gave the same numbers in each of the six configurations (of 3714 checks, 1834 passed the standard way and 801 more only the flexible way; with the stricter checks of 2026-12-16, 1828 and 807; with those of envelope encryption, 1844 and 815 of 3738; with those of 1.3.0, run in Rust and Python, 1880 and 833 of 3798; with that of the longest response, in the eight languages, 1886 and 833 of 3804: over JSON the library writes masks by name by default, which this server refuses, and its profile writes numbers); the reports are the same line for line, but for how some notes print a value."
-msgstr ""
+msgstr "C 的同一个验证程序 [`verifications/c`](1) 用来针对真实服务器检查 C ABI：`kmipkit-verify-c`（用 `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c` 构建）接受同样的选项，并写出同样的报告。针对 Cosmian KMS 5.30.0，两者在六种配置的每一种中都给出相同的数字（3714 项检查中，1834 项以标准方式通过，另有 801 项只以灵活方式通过；使用 2026-12-16 更严格的检查时，为 1828 和 807；使用信封加密的检查时，3738 项中为 1844 和 815；使用在 Rust 和 Python 中运行的 1.3.0 检查时，3798 项中为 1880 和 833；使用最长响应的检查时，在八种语言中，3804 项中为 1886 和 833：在 JSON 上，库默认按名称书写掩码，该服务器会拒绝，而它的 profile 写的是数字）；除某些备注中值的输出方式外，两份报告逐行相同。"
 
 #: docs/interop.md
 msgid "The bindings are checked the same way: [`verifications/java`](1), [`verifications/csharp`](2), [`verifications/cpp`](3), [`verifications/python`](4), [`verifications/go`](5) and [`verifications/node`](6) are the same battery written with each binding, with the same options and report. The first reports of the table above were made before C# and C++ had theirs, and none has that of Node.js, which `interop.yml` compares with the rest every night. Against Cosmian KMS 5.30.0, those of Java, Python and Go give the report of Rust and C in the six configurations, and the text of the C report, notes included, but for the values the server makes anew in each run (dates, random bytes)."
-msgstr ""
+msgstr "各绑定以同样的方式检查：[`verifications/java`](1)、[`verifications/csharp`](2)、[`verifications/cpp`](3)、[`verifications/python`](4)、[`verifications/go`](5) 和 [`verifications/node`](6) 是用各绑定编写的同一套验证用例集，选项和报告都相同。上表中最早的报告是在 C# 和 C++ 有自己的验证程序之前制作的，并且都没有 Node.js 的，而 `interop.yml` 每晚都把它与其他的比较。针对 Cosmian KMS 5.30.0，Java、Python 和 Go 的验证程序在六种配置中给出与 Rust 和 C 相同的报告，文本与 C 的报告相同，包括备注，只有服务器在每次运行中重新生成的值（日期、随机字节）除外。"
 
 #: docs/interop.md
 msgid "What it does differently is in [its page](1), and what the library does about it is one setting, in [its profile](2), and this:"
-msgstr ""
+msgstr "它有哪些不同，见[它的页面](1)；库对此的处理是[它的 profile](2) 中的一项设置，以及以下内容："
 
 #: docs/interop.md
 msgid "What the server does"
-msgstr ""
+msgstr "服务器的行为"
 
 #: docs/interop.md
 msgid "What KMIPKit does"
-msgstr ""
+msgstr "KMIPKit 的处理"
 
 #: docs/interop.md
 msgid "How to turn it on"
-msgstr ""
+msgstr "如何启用"
 
 #: docs/interop.md
 msgid "*Sign* with the *Digital Signature Algorithm* RSASSA-PSS is refused, `NOT_SUPPORTED` ([E29](1))."
-msgstr ""
+msgstr "使用 *Digital Signature Algorithm* RSASSA-PSS 的 *Sign* 遭到拒绝，`NOT_SUPPORTED`（[E29](1)）。"
 
 #: docs/interop.md
 msgid "PSS is asked for by its parts only (*Padding Method*, *Hashing Algorithm*, *Mask Generator*, *Salt Length*), which is as KMIP has it: [JWS](1), [platform keys](2) and the [PKCS#11 module](3)."
-msgstr ""
+msgstr "只用各组成部分来请求 PSS（*Padding Method*、*Hashing Algorithm*、*Mask Generator*、*Salt Length*），这符合 KMIP 的规定：[JWS](1)、[平台密钥](2)和 [PKCS#11 模块](3)。"
 
 #: docs/interop.md
 msgid "Over KMIP 3.0, *Deactivate* is denied to every user; the same user may *Revoke* and *Destroy*, over 3.0 too: there a *Revoke* whose reason is not a compromise leaves the key *Deactivated*. `retire`, Terraform and the operator send *Deactivate* over 3.0, and fail ([E10](1))."
-msgstr ""
+msgstr "在 KMIP 3.0 上，*Deactivate* 对每个用户都遭到拒绝；同一用户可以执行 *Revoke* 和 *Destroy*，在 3.0 上也是如此：在那里，原因不是泄露的 *Revoke* 会使密钥处于 *Deactivated* 状态。`retire`、Terraform 和 operator 在 3.0 上发送 *Deactivate*，因此失败（[E10](1)）。"
 
 #: docs/interop.md
 msgid "The errors of the [Terraform provider](1) and of the [operator](2) name the setting to try. Neither changes the version by itself."
-msgstr ""
+msgstr "[Terraform provider](1) 和 [operator](2) 的错误会指明要尝试的设置。两者都不会自行更改版本。"
 
 #: docs/interop.md
 msgid "Marking code written for a server"
-msgstr ""
+msgstr "标记为某台服务器编写的代码"
 
 #: docs/interop.md
 msgid "Code that exists only because a particular server (or device) behaves differently from the specification carries a note **at the place where it does so**, in this form:"
-msgstr ""
+msgstr "仅因某台服务器（或设备）的行为与规范不同而存在的代码，要**在它这样做的地方**带有说明，采用以下形式："
 
 #: docs/interop.md
 msgid "Content"
-msgstr ""
+msgstr "内容"
 
 #: docs/interop.md
 msgid "When the difference was observed, `YYYY-MM-DD`."
-msgstr ""
+msgstr "观察到差异的时间，`YYYY-MM-DD`。"
 
 #: docs/interop.md
 msgid "Product and exact version. Several lines if several servers need the same change."
-msgstr ""
+msgstr "产品和确切的版本。如果多台服务器需要同样的更改，则写多行。"
 
 #: docs/interop.md
 msgid "The behaviour added, and what stays as the specification says."
-msgstr ""
+msgstr "增加的行为，以及哪些仍按规范的规定。"
 
 #: docs/interop.md
 msgid "What the server sent or refused. Facts, not guesses about why."
-msgstr ""
+msgstr "服务器发送或拒绝了什么。写事实，而不是对原因的猜测。"
 
 #: docs/interop.md
 msgid "The rule the server departs from, with document and section, so that a reader can check it."
-msgstr ""
+msgstr "服务器所偏离的规则，注明文档和章节，以便读者核实。"
 
 #: docs/interop.md
 msgid "A test that runs without the server and reproduces what it does."
-msgstr ""
+msgstr "不需要服务器就能运行、并能重现其行为的测试。"
 
 #: docs/interop.md
 msgid "Where what the code does for a server is a setting, the note is in the server's profile instead ([profiles.md](1)): a row of `profiles/<product>/profile.yaml` has the same fields (`date`, `change`, `reason`, `standard`, and `evidence` for `Tested`; the server is the profile's product and the row's versions; [the format](2)). The code that applies the setting keeps a short note that points to it:"
-msgstr ""
+msgstr "如果代码为某台服务器所做的是一项设置，则说明写在该服务器的 profile 中（[profiles.md](1)）：`profiles/<product>/profile.yaml` 的一行具有同样的字段（`date`、`change`、`reason`、`standard`，以及对应 `Tested` 的 `evidence`；服务器就是 profile 的产品和该行的版本；[格式](2)）。应用该设置的代码保留一条指向它的简短说明："
 
 #: docs/interop.md
 msgid "Rules:"
-msgstr ""
+msgstr "规则："
 
 #: docs/interop.md
 msgid "The word `INTEROP` alone on the first line, so that `grep -rn \"INTEROP\" crates/` lists every accommodation in the code."
-msgstr ""
+msgstr "第一行只有 `INTEROP` 一词，这样 `grep -rn \"INTEROP\" crates/` 就能列出代码中的每处适应。"
 
 #: docs/interop.md
 msgid "Every note has a row in the table of its server ([Servers tested](1)), and every row that says the library does something has a note, or a row in the server's profile."
-msgstr ""
+msgstr "每条说明在其服务器的表中都有一行（[测试过的服务器](1)），而每个说明库有所处理的行，都有一条说明，或在该服务器的 profile 中有一行。"
 
 #: docs/interop.md
 msgid "An accommodation must not change what is sent to servers that follow the specification in a way they could reject. If it would, it becomes an option instead of the default."
-msgstr ""
+msgstr "适应不得以遵循规范的服务器可能拒绝的方式改变发送给它们的内容。如果会这样，就把它作为选项，而不是默认行为。"
 
 #: docs/interop.md
 msgid "When a server version stops needing a change, the note says so (a second `Date` line; in a profile, the row's `until`); the code is removed when no supported version needs it."
-msgstr ""
+msgstr "当某个服务器版本不再需要某项更改时，说明中会写明（第二个 `Date` 行；在 profile 中，则为该行的 `until`）；当没有任何受支持的版本需要它时，删除该代码。"
 
 #: docs/client-profiles.md
 msgid "The KMIP client profiles"
-msgstr ""
+msgstr "KMIP 客户端 profile"
 
 #: docs/client-profiles.md
 msgid "*KMIP Profiles* says what a conforming client is: a list of client profiles, each with its clauses, in its chapter 6 (*Conformance*). This page goes through that chapter for KMIP 2.0, 2.1 and 3.0 and says, clause by clause, what the library does and which test shows it."
-msgstr ""
+msgstr "*KMIP Profiles* 说明什么是符合标准的客户端：在其第 6 章（*Conformance*）中有客户端 profile 的列表，每个都有自己的条款。本页针对 KMIP 2.0、2.1 和 3.0 逐条讲解该章，说明库做了什么，以及由哪个测试来证明。"
 
 #: docs/client-profiles.md
 msgid "**It is the statement of this project, not a certificate.** Nobody but the project has checked it, and OASIS certifies no product. Only what a test shows is claimed. The clauses are quoted by the numbers they have in the three documents, which are the same unless a row says otherwise."
-msgstr ""
+msgstr "**这是本项目的声明，不是证书。** 除本项目外没有人检查过它，OASIS 也不认证任何产品。只声明有测试证明的内容。条款按其在三份文档中的编号引用，除非某行另有说明，这些编号都相同。"
 
 #: docs/client-profiles.md
 msgid "The documents are *KMIP Profiles* 2.0 and 2.1, which are OASIS Standards, and *KMIP Profiles* 3.0, **which is not a standard**: it is the Committee Specification Draft 02, of 21 May 2026. The specification of KMIP 3.0 is a draft too. A later one may change what is claimed for 3.0. [The table of the documents](1) has the rest."
-msgstr ""
+msgstr "这些文档是 *KMIP Profiles* 2.0 和 2.1，它们是 OASIS 标准；以及 *KMIP Profiles* 3.0，它**不是标准**：它是 2026 年 5 月 21 日的 Committee Specification Draft 02。KMIP 3.0 的规范也是草案。以后的草案可能会改变对 3.0 所作的声明。其余内容见[文档的表](1)。"
 
 #: docs/client-profiles.md
 msgid "What is claimed"
-msgstr ""
+msgstr "声明了什么"
 
 #: docs/client-profiles.md
 msgid "With the [TLS settings below](1). **With the default settings the library claims no profile**: it offers cipher suites that the profiles do not list."
-msgstr ""
+msgstr "使用[下面的 TLS 设置](1)时。**使用默认设置时，库不声明符合任何 profile**：它会提供各 profile 没有列出的密码套件。"
 
 #: docs/client-profiles.md
 msgid "Mandatory test cases that pass"
-msgstr ""
+msgstr "通过的必需测试用例"
 
 #: docs/client-profiles.md
 msgid "Shown by"
-msgstr ""
+msgstr "证明"
 
 #: docs/client-profiles.md
 msgid "yes, [with the attributes of tapes](1)"
-msgstr ""
+msgstr "是，[使用磁带的属性](1)"
 
 #: docs/client-profiles.md
 msgid "yes, with OpenSSL 3.5 or later"
-msgstr ""
+msgstr "是，使用 OpenSSL 3.5 或更高版本"
 
 #: docs/client-profiles.md
 msgid "[in part](1)"
-msgstr ""
+msgstr "[部分](1)"
 
 #: docs/client-profiles.md
 msgid "*Yes* is a claim: the clauses of the profile are met, and **all** its mandatory test cases pass. *In part* is none: [what is missing](1). The table of the [README](2) is made of this one by `cargo xtask client-profiles`, which counts the cases."
-msgstr ""
+msgstr "*是*表示声明符合：满足该 profile 的各条款，并且其**所有**必需的测试用例都通过。*部分*则不是声明：[缺少什么](1)。[README](2) 的表由 `cargo xtask client-profiles` 根据本表生成，它会统计用例的数量。"
 
 #: docs/client-profiles.md
 msgid "The tests are of the Rust library. The other seven languages use that same library through its C interface, with the same settings."
-msgstr ""
+msgstr "这些测试针对 Rust 库。其他七种语言通过它的 C 接口使用同一个库，设置也相同。"
 
 #: docs/client-profiles.md
 msgid "A program that uses the library can break a clause that the library keeps: by other TLS settings, or by what it stores. The claim is of the library."
-msgstr ""
+msgstr "使用库的程序可能会违反库所遵守的条款：例如使用其他 TLS 设置，或因为它所存储的内容。该声明针对的是库。"
 
 #: docs/client-profiles.md
 msgid "**Tape Library Client is claimed only for a program that gives the key of each tape [the attributes that the library makes for it](1)** when it creates the key, and looks for the key by the ones to locate it. The library cannot do it alone: only the program knows its tapes."
-msgstr ""
+msgstr "**只有当程序为每盘磁带的密钥提供[库为其生成的属性](1)时，才声明符合 Tape Library Client**：在创建密钥时提供，并用查找所用的属性来查找密钥。库无法独自做到：只有程序了解它的磁带。"
 
 #: docs/client-profiles.md
 msgid "The TLS settings"
-msgstr ""
+msgstr "TLS 设置"
 
 #: docs/client-profiles.md
 msgid "Each client profile asks for an *Authentication Suite*: the versions of TLS, the cipher suites and who proves who they are. The settings that exist are enough; there is no preset."
-msgstr ""
+msgstr "每个客户端 profile 都要求一个 *Authentication Suite*：TLS 的版本、密码套件，以及由谁证明自己的身份。现有的设置就已足够；没有预设。"
 
 #: docs/client-profiles.md
 msgid "**Basic (3.1) and HTTPS (3.2), with TLS 1.3 only.** The simplest, and the one that also works with a strict FIPS provider ([FIPS 140](1)):"
-msgstr ""
+msgstr "**Basic（3.1）和 HTTPS（3.2），只使用 TLS 1.3。** 这是最简单的，也是使用严格的 FIPS provider 时同样可用的（[FIPS 140](1)）："
 
 #: docs/client-profiles.md
 msgid "Oldest TLS"
-msgstr ""
+msgstr "最旧的 TLS"
 
 #: docs/client-profiles.md
 msgid "TLS 1.3"
-msgstr ""
+msgstr "TLS 1.3"
 
 #: docs/client-profiles.md
 msgid "Client certificate"
-msgstr ""
+msgstr "客户端证书"
 
 #: docs/client-profiles.md
 msgid "yours"
-msgstr ""
+msgstr "你自己的"
 
 #: docs/client-profiles.md
 msgid "**The same with TLS 1.2 too**, for a server without TLS 1.3. If a client offers TLS 1.2, two suites with RSA key transport are mandatory. They have no forward secrecy, and they need a server with an RSA certificate:"
-msgstr ""
+msgstr "**同样的设置，再加上 TLS 1.2**，用于没有 TLS 1.3 的服务器。如果客户端提供 TLS 1.2，则必须有两个使用 RSA 密钥传输的套件。它们没有前向保密，并且需要服务器使用 RSA 证书："
 
 #: docs/client-profiles.md
 msgid "TLS 1.2, the default"
-msgstr ""
+msgstr "TLS 1.2，即默认值"
 
 #: docs/client-profiles.md
 msgid "Cipher suites of TLS 1.2"
-msgstr ""
+msgstr "TLS 1.2 的密码套件"
 
 #: docs/client-profiles.md
 msgid "The profiles allow other suites of TLS 1.2 beside those two. `ECDHE` with RSA certificates and `AES-GCM`, which most servers prefer, is not one of them."
-msgstr ""
+msgstr "除这两个套件外，各 profile 还允许 TLS 1.2 的其他套件。大多数服务器首选的、使用 RSA 证书和 `AES-GCM` 的 `ECDHE` 不在其中。"
 
 #: docs/client-profiles.md
 msgid "**Quantum Safe (3.3), of KMIP 3.0 only.** It needs OpenSSL 3.5 or later, and meets the Basic suite too:"
-msgstr ""
+msgstr "**Quantum Safe（3.3），只属于 KMIP 3.0。** 它需要 OpenSSL 3.5 或更高版本，并且也满足 Basic 套件："
 
 #: docs/client-profiles.md
 msgid "In Rust:"
-msgstr ""
+msgstr "在 Rust 中："
 
 #: docs/client-profiles.md
 msgid "With [OpenSSL's FIPS provider](1), which has no ChaCha20, give only the first suite: one that OpenSSL does not have is refused."
-msgstr ""
+msgstr "使用 [OpenSSL 的 FIPS provider](1) 时，它没有 ChaCha20，请只给出第一个套件：OpenSSL 没有的套件会遭到拒绝。"
 
 #: docs/client-profiles.md
 msgid "Their names in each language"
-msgstr ""
+msgstr "它们在各语言中的名称"
 
 #: docs/client-profiles.md
 msgid "Suites of TLS 1.3"
-msgstr ""
+msgstr "TLS 1.3 的套件"
 
 #: docs/client-profiles.md
 msgid "Suites of TLS 1.2"
-msgstr ""
+msgstr "TLS 1.2 的套件"
 
 #: docs/client-profiles.md
 msgid "Groups"
-msgstr ""
+msgstr "组"
 
 #: docs/client-profiles.md
 msgid "After connecting, the TLS details of the client say the version, the suite and the group that were agreed on."
-msgstr ""
+msgstr "连接之后，客户端的 TLS 详细信息会说明所协商的版本、套件和组。"
 
 #: docs/client-profiles.md
 msgid "The authentication suites"
-msgstr ""
+msgstr "各认证套件"
 
 #: docs/client-profiles.md
 msgid "Clause"
-msgstr ""
+msgstr "条款"
 
 #: docs/client-profiles.md
 msgid "What it asks of a client"
-msgstr ""
+msgstr "它对客户端的要求"
 
 #: docs/client-profiles.md
 msgid "SHOULD support TLS 1.3, MAY support TLS 1.2"
-msgstr ""
+msgstr "SHOULD 支持 TLS 1.3，MAY 支持 TLS 1.2"
 
 #: docs/client-profiles.md
 msgid "Both."
-msgstr ""
+msgstr "两者都支持。"
 
 #: docs/client-profiles.md
 msgid "SHALL NOT support TLS 1.1, TLS 1.0 or SSL"
-msgstr ""
+msgstr "SHALL NOT 支持 TLS 1.1、TLS 1.0 或 SSL"
 
 #: docs/client-profiles.md
 msgid "No setting allows them."
-msgstr ""
+msgstr "没有任何设置允许它们。"
 
 #: docs/client-profiles.md
 msgid "TLS 1.3: at least one of its two suites"
-msgstr ""
+msgstr "TLS 1.3：至少有其两个套件之一"
 
 #: docs/client-profiles.md
 msgid "Both, with the settings above. With the FIPS provider, only AES-256-GCM."
-msgstr ""
+msgstr "两者都有，使用上面的设置时。使用 FIPS provider 时，只有 AES-256-GCM。"
 
 #: docs/client-profiles.md
 msgid "TLS 1.2, if supported: the two suites with RSA"
-msgstr ""
+msgstr "TLS 1.2，如果支持：两个使用 RSA 的套件"
 
 #: docs/client-profiles.md
 msgid "Both, with the settings above."
-msgstr ""
+msgstr "两者都有，使用上面的设置时。"
 
 #: docs/client-profiles.md
 msgid "SHALL NOT support any other suite"
-msgstr ""
+msgstr "SHALL NOT 支持其他任何套件"
 
 #: docs/client-profiles.md
 msgid "**Only with the settings above.** The test reads the first message of the handshake. By default the client offers others, such as `TLS_AES_128_GCM_SHA256`."
-msgstr ""
+msgstr "**只在使用上面的设置时。** 测试会读取握手的第一条消息。默认情况下，客户端会提供其他套件，例如 `TLS_AES_128_GCM_SHA256`。"
 
 #: docs/client-profiles.md
 msgid "The client proves who it is with its certificate. In KMIP 3.0, a client of a server that asks for no certificate SHALL send credentials"
-msgstr ""
+msgstr "客户端用证书证明自己的身份。在 KMIP 3.0 中，如果服务器不要求证书，其客户端 SHALL 发送凭据"
 
 #: docs/client-profiles.md
 msgid "It presents the certificate it is given, and sends the credentials it is given with every request. To give them is for the program."
-msgstr ""
+msgstr "它出示所给的证书，并在每个请求中发送所给的凭据。提供它们由程序负责。"
 
 #: docs/client-profiles.md
 msgid "3.2.1 to 3.2.3"
-msgstr ""
+msgstr "3.2.1 到 3.2.3"
 
 #: docs/client-profiles.md
 msgid "HTTPS: as 3.1.1 to 3.1.3"
-msgstr ""
+msgstr "HTTPS：与 3.1.1 到 3.1.3 相同"
 
 #: docs/client-profiles.md
 msgid "The same TLS and the same settings."
-msgstr ""
+msgstr "同样的 TLS 和同样的设置。"
 
 #: docs/client-profiles.md
 msgid "HTTPS: the port can be configured"
-msgstr ""
+msgstr "HTTPS：端口可以配置"
 
 #: docs/client-profiles.md
 msgid "It is a setting."
-msgstr ""
+msgstr "它是一项设置。"
 
 #: docs/client-profiles.md
 msgid "3.3.1, KMIP 3.0"
-msgstr ""
+msgstr "3.3.1，KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "TLS 1.3, and nothing older"
-msgstr ""
+msgstr "TLS 1.3，不使用更旧的版本"
 
 #: docs/client-profiles.md
 msgid "With the settings above."
-msgstr ""
+msgstr "使用上面的设置时。"
 
 #: docs/client-profiles.md
 msgid "3.3.2, KMIP 3.0"
-msgstr ""
+msgstr "3.3.2，KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "At least one of the two suites, and no other"
-msgstr ""
+msgstr "至少有两个套件之一，没有其他套件"
 
 #: docs/client-profiles.md
 msgid "3.3.3, KMIP 3.0"
-msgstr ""
+msgstr "3.3.3，KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "At least one of the three hybrid groups, and no other"
-msgstr ""
+msgstr "至少有三个混合组之一，没有其他组"
 
 #: docs/client-profiles.md
 msgid "With the settings above: the three are offered. The test agrees on `X25519MLKEM768`."
-msgstr ""
+msgstr "使用上面的设置时：三个都提供。测试协商的是 `X25519MLKEM768`。"
 
 #: docs/client-profiles.md
 msgid "3.3.4, KMIP 3.0"
-msgstr ""
+msgstr "3.3.4，KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "As 3.1.3"
-msgstr ""
+msgstr "与 3.1.3 相同"
 
 #: docs/client-profiles.md
 msgid "As 3.1.3."
-msgstr ""
+msgstr "与 3.1.3 相同。"
 
 #: docs/client-profiles.md
 msgid "the tests of 3.1.3"
-msgstr ""
+msgstr "3.1.3 的测试"
 
 #: docs/client-profiles.md
 msgid "Clause 6.1, *Baseline Client Basic Profile Conformance*:"
-msgstr ""
+msgstr "第 6.1 条，*Baseline Client Basic Profile Conformance*："
 
 #: docs/client-profiles.md
 msgid "What it asks"
-msgstr ""
+msgstr "它的要求"
 
 #: docs/client-profiles.md
 msgid "Support the KMIP specification"
-msgstr ""
+msgstr "支持 KMIP 规范"
 
 #: docs/client-profiles.md
 msgid "Its chapter on conformance asks a client to meet one client profile: this one."
-msgstr ""
+msgstr "规范中关于一致性的一章要求客户端满足一个客户端 profile：就是这一个。"
 
 #: docs/client-profiles.md
 msgid "the rows below"
-msgstr ""
+msgstr "以下各行"
 
 #: docs/client-profiles.md
 msgid "The Basic Authentication Suite"
-msgstr ""
+msgstr "Basic Authentication Suite"
 
 #: docs/client-profiles.md
 msgid "[Above](1)."
-msgstr ""
+msgstr "[见上文](1)。"
 
 #: docs/client-profiles.md
 msgid "the tests of 3.1"
-msgstr ""
+msgstr "3.1 的测试"
 
 #: docs/client-profiles.md
 msgid "The conditions of 5.1.1"
-msgstr ""
+msgstr "5.1.1 的条件"
 
 #: docs/client-profiles.md
 msgid "The next table."
-msgstr ""
+msgstr "下一个表。"
 
 #: docs/client-profiles.md
 msgid "the next table"
-msgstr ""
+msgstr "下一个表"
 
 #: docs/client-profiles.md
 msgid "One or more of the mandatory test cases"
-msgstr ""
+msgstr "一个或多个必需的测试用例"
 
 #: docs/client-profiles.md
 msgid "All of them: `BL-M-*`, 13 in KMIP 2.0 and in 2.1, and 21 in 3.0."
-msgstr ""
+msgstr "全部：`BL-M-*`，在 KMIP 2.0 和 2.1 中为 13 个，在 3.0 中为 21 个。"
 
 #: docs/client-profiles.md
 msgid "Section 5.1.1, *Baseline Client*:"
-msgstr ""
+msgstr "第 5.1.1 节，*Baseline Client*："
 
 #: docs/client-profiles.md
 msgid "The conformance clause of the specification"
-msgstr ""
+msgstr "规范的一致性条款"
 
 #: docs/client-profiles.md
 msgid "as 10:1"
-msgstr ""
+msgstr "同 10:1"
 
 #: docs/client-profiles.md
 msgid "The attributes *Activation Date*, *Deactivation Date*, *Digest*, *Initial Date*, *Last Change Date*, *Object Type*, *State*, *Unique Identifier*"
-msgstr ""
+msgstr "属性 *Activation Date*、*Deactivation Date*、*Digest*、*Initial Date*、*Last Change Date*、*Object Type*、*State*、*Unique Identifier*"
 
 #: docs/client-profiles.md
 msgid "[`oasis_attributes`](1): the test cases of each version have the eight"
-msgstr ""
+msgstr "[`oasis_attributes`](1)：每个版本的测试用例都有这八个属性"
 
 #: docs/client-profiles.md
 msgid "*Get*, *Get Attributes*, *Locate*"
-msgstr ""
+msgstr "*Get*、*Get Attributes*、*Locate*"
 
 #: docs/client-profiles.md
 msgid "*Asynchronous Indicator*"
-msgstr ""
+msgstr "*Asynchronous Indicator*"
 
 #: docs/client-profiles.md
 msgid "*Batch Item*, *Operation*, *Protocol Version*, *Result Status*, *Result Reason*; in 2.x *Batch Count*"
-msgstr ""
+msgstr "*Batch Item*、*Operation*、*Protocol Version*、*Result Status*、*Result Reason*；在 2.x 中还有 *Batch Count*"
 
 #: docs/client-profiles.md
 msgid "*Batch Error Continuation Option*"
-msgstr ""
+msgstr "*Batch Error Continuation Option*"
 
 #: docs/client-profiles.md
 msgid "[`a_failed_request_stops_the_batch_unless_told_to_continue`](1), [`aes_xts`](2) (*Undo*)"
-msgstr ""
+msgstr "[`a_failed_request_stops_the_batch_unless_told_to_continue`](1)、[`aes_xts`](2)（*Undo*）"
 
 #: docs/client-profiles.md
 msgid "17:5, KMIP 2.x"
-msgstr ""
+msgstr "17:5，KMIP 2.x"
 
 #: docs/client-profiles.md
 msgid "*Batch Order Option*"
-msgstr ""
+msgstr "*Batch Order Option*"
 
 #: docs/client-profiles.md
 msgid "[`a_batch_in_any_order_says_so_where_kmip_can`](1): false is written, and true, which is what its absence means, is left out"
-msgstr ""
+msgstr "[`a_batch_in_any_order_says_so_where_kmip_can`](1)：会写出 false；true 则省略，因为省略就表示 true"
 
 #: docs/client-profiles.md
 msgid "*Unique Batch Item ID*"
-msgstr ""
+msgstr "*Unique Batch Item ID*"
 
 #: docs/client-profiles.md
 msgid "*Maximum Response Size*, *Server Correlation Value*, *Time Stamp*"
-msgstr ""
+msgstr "*Maximum Response Size*、*Server Correlation Value*、*Time Stamp*"
 
 #: docs/client-profiles.md
 msgid "*Message Extension*"
-msgstr ""
+msgstr "*Message Extension*"
 
 #: docs/client-profiles.md
 msgid "*Authentication*"
-msgstr ""
+msgstr "*Authentication*"
 
 #: docs/client-profiles.md
 msgid "*Transport*"
-msgstr ""
+msgstr "*Transport*"
 
 #: docs/client-profiles.md
 msgid "*TTLV*"
-msgstr ""
+msgstr "*TTLV*"
 
 #: docs/client-profiles.md
 msgid "MAY support more"
-msgstr ""
+msgstr "MAY 支持更多"
 
 #: docs/client-profiles.md
 msgid "nothing to show"
-msgstr ""
+msgstr "没有需要证明的内容"
 
 #: docs/client-profiles.md
 msgid "HTTPS, XML and JSON"
-msgstr ""
+msgstr "HTTPS、XML 和 JSON"
 
 #: docs/client-profiles.md
 msgid "HTTPS Client: the specification and the Baseline Client"
-msgstr ""
+msgstr "HTTPS Client：规范和 Baseline Client"
 
 #: docs/client-profiles.md
 msgid "the tests of the Baseline Client"
-msgstr ""
+msgstr "Baseline Client 的测试"
 
 #: docs/client-profiles.md
 msgid "The HTTPS Authentication Suite"
-msgstr ""
+msgstr "HTTPS Authentication Suite"
 
 #: docs/client-profiles.md
 msgid "the tests of 3.2"
-msgstr ""
+msgstr "3.2 的测试"
 
 #: docs/client-profiles.md
 msgid "HTTP/1.0 or HTTP/1.1 over TLS, with `POST`"
-msgstr ""
+msgstr "基于 TLS 的 HTTP/1.0 或 HTTP/1.1，使用 `POST`"
 
 #: docs/client-profiles.md
 msgid "HTTP/1.1 with `POST`."
-msgstr ""
+msgstr "使用 `POST` 的 HTTP/1.1。"
 
 #: docs/client-profiles.md
 msgid "[`create_get_destroy_over_https_in_every_encoding`](1): its server refuses anything else"
-msgstr ""
+msgstr "[`create_get_destroy_over_https_in_every_encoding`](1)：其服务器拒绝其他任何内容"
 
 #: docs/client-profiles.md
 msgid "The path `/kmip`, and one the user can configure"
-msgstr ""
+msgstr "路径 `/kmip`，以及一个用户可以配置的路径"
 
 #: docs/client-profiles.md
 msgid "`/kmip` by default, and a setting."
-msgstr ""
+msgstr "默认为 `/kmip`，并有一项设置。"
 
 #: docs/client-profiles.md
 msgid "25:5 to 25:7"
-msgstr ""
+msgstr "25:5 到 25:7"
 
 #: docs/client-profiles.md
 msgid "The *Content-Type* of TTLV, XML and JSON"
-msgstr ""
+msgstr "TTLV、XML 和 JSON 的 *Content-Type*"
 
 #: docs/client-profiles.md
 msgid "The three."
-msgstr ""
+msgstr "三者都有。"
 
 #: docs/client-profiles.md
 msgid "25:8 to 25:10"
-msgstr ""
+msgstr "25:8 到 25:10"
 
 #: docs/client-profiles.md
 msgid "*Content-Length*, *Cache-Control: no-cache*, the message in the body"
-msgstr ""
+msgstr "*Content-Length*、*Cache-Control: no-cache*，消息在正文中"
 
 #: docs/client-profiles.md
 msgid "25, last"
-msgstr ""
+msgstr "25，最后一项"
 
 #: docs/client-profiles.md
 msgid "A client that answers requests of the server behaves as an HTTPS server"
-msgstr ""
+msgstr "响应服务器请求的客户端，行为与 HTTPS 服务器相同"
 
 #: docs/client-profiles.md
 msgid "The listener for them can speak HTTPS."
-msgstr ""
+msgstr "用于这些请求的监听器可以使用 HTTPS。"
 
 #: docs/client-profiles.md
 msgid "**All** the mandatory test cases"
-msgstr ""
+msgstr "**所有**必需的测试用例"
 
 #: docs/client-profiles.md
 msgid "`MSGENC-HTTPS-M-1`, the only one."
-msgstr ""
+msgstr "`MSGENC-HTTPS-M-1`，唯一的一个。"
 
 #: docs/client-profiles.md
 msgid "XML Client: the specification, the Basic Authentication Suite and the Baseline Client"
-msgstr ""
+msgstr "XML Client：规范、Basic Authentication Suite 和 Baseline Client"
 
 #: docs/client-profiles.md
 msgid "The XML encoding of 5.4.1"
-msgstr ""
+msgstr "5.4.1 的 XML 编码"
 
 #: docs/client-profiles.md
 msgid "It reads and writes the messages of the 609 test cases, with [the deviations listed](1)."
-msgstr ""
+msgstr "它能读取和写出 609 个测试用例的消息，有[列出的偏离](1)。"
 
 #: docs/client-profiles.md
 msgid "`MSGENC-XML-M-1`, the only one, in XML, over HTTPS and straight over TLS."
-msgstr ""
+msgstr "`MSGENC-XML-M-1`，唯一的一个，使用 XML，基于 HTTPS 以及直接基于 TLS。"
 
 #: docs/client-profiles.md
 msgid "JSON Client: as the XML Client"
-msgstr ""
+msgstr "JSON Client：与 XML Client 相同"
 
 #: docs/client-profiles.md
 msgid "The JSON encoding of 5.5.1"
-msgstr ""
+msgstr "5.5.1 的 JSON 编码"
 
 #: docs/client-profiles.md
 msgid "The same messages go to JSON and back without a change."
-msgstr ""
+msgstr "同样的消息转换为 JSON 再转换回来，没有任何改变。"
 
 #: docs/client-profiles.md
 msgid "`MSGENC-JSON-M-1`, the only one, in JSON, over HTTPS and straight over TLS."
-msgstr ""
+msgstr "`MSGENC-JSON-M-1`，唯一的一个，使用 JSON，基于 HTTPS 以及直接基于 TLS。"
 
 #: docs/client-profiles.md
 msgid "The other profiles"
-msgstr ""
+msgstr "其他 profile"
 
 #: docs/client-profiles.md
 msgid "The conformance clause of each has the same five points: the specification, the Basic Authentication Suite, the conditions of the profile, one or more of its mandatory test cases, and the Baseline Client. The first, the second and the fifth are [above](1). The conditions of the profile are to be a Baseline Client and what the table says. The library does **all** the mandatory test cases of each, in the three versions."
-msgstr ""
+msgstr "每个 profile 的一致性条款都有相同的五点：规范、Basic Authentication Suite、该 profile 的条件、一个或多个必需的测试用例，以及 Baseline Client。第一、第二和第五点见[上文](1)。该 profile 的条件是成为 Baseline Client，以及表中所写的内容。在三个版本中，库都完成每个 profile 的**所有**必需测试用例。"
 
 #: docs/client-profiles.md
 msgid "Conditions of its own"
-msgstr ""
+msgstr "自身的条件"
 
 #: docs/client-profiles.md
 msgid "Mandatory test cases"
-msgstr ""
+msgstr "必需的测试用例"
 
 #: docs/client-profiles.md
 msgid "Symmetric Key Lifecycle (107)"
-msgstr ""
+msgstr "Symmetric Key Lifecycle (107)"
 
 #: docs/client-profiles.md
 msgid "none (111)"
-msgstr ""
+msgstr "没有（111）"
 
 #: docs/client-profiles.md
 msgid "Basic Symmetric Key Foundry (81)"
-msgstr ""
+msgstr "Basic Symmetric Key Foundry (81)"
 
 #: docs/client-profiles.md
 msgid "none (71)"
-msgstr ""
+msgstr "没有（71）"
 
 #: docs/client-profiles.md
 msgid "Intermediate Symmetric Key Foundry (82)"
-msgstr ""
+msgstr "Intermediate Symmetric Key Foundry (82)"
 
 #: docs/client-profiles.md
 msgid "none (73)"
-msgstr ""
+msgstr "没有（73）"
 
 #: docs/client-profiles.md
 msgid "Advanced Symmetric Key Foundry (83)"
-msgstr ""
+msgstr "Advanced Symmetric Key Foundry (83)"
 
 #: docs/client-profiles.md
 msgid "none (74)"
-msgstr ""
+msgstr "没有（74）"
 
 #: docs/client-profiles.md
 msgid "Asymmetric Key Lifecycle (40)"
-msgstr ""
+msgstr "Asymmetric Key Lifecycle (40)"
 
 #: docs/client-profiles.md
 msgid "none (35)"
-msgstr ""
+msgstr "没有（35）"
 
 #: docs/client-profiles.md
 msgid "Basic Cryptographic (47)"
-msgstr ""
+msgstr "Basic Cryptographic (47)"
 
 #: docs/client-profiles.md
 msgid "*Encrypt* or *Decrypt* (41:2): both"
-msgstr ""
+msgstr "*Encrypt* 或 *Decrypt*（41:2）：两者都有"
 
 #: docs/client-profiles.md
 msgid "Advanced Cryptographic (48)"
-msgstr ""
+msgstr "Advanced Cryptographic (48)"
 
 #: docs/client-profiles.md
 msgid "One of nine operations (42:2): the cases use *Encrypt*, *Decrypt*, *Hash*, *MAC*, *MAC Verify*, *Sign* and *Signature Verify*"
-msgstr ""
+msgstr "九个操作之一（42:2）：用例使用 *Encrypt*、*Decrypt*、*Hash*、*MAC*、*MAC Verify*、*Sign* 和 *Signature Verify*"
 
 #: docs/client-profiles.md
 msgid "RNG Cryptographic (54)"
-msgstr ""
+msgstr "RNG Cryptographic (54)"
 
 #: docs/client-profiles.md
 msgid "*RNG Retrieve* or *RNG Seed* (43:2): the case uses the first"
-msgstr ""
+msgstr "*RNG Retrieve* 或 *RNG Seed*（43:2）：用例使用前者"
 
 #: docs/client-profiles.md
 msgid "Opaque Managed Object Store (58)"
-msgstr ""
+msgstr "Opaque Managed Object Store (58)"
 
 #: docs/client-profiles.md
 msgid "none (53)"
-msgstr ""
+msgstr "没有（53）"
 
 #: docs/client-profiles.md
 msgid "Storage Array with Self-Encrypting Drives (68)"
-msgstr ""
+msgstr "Storage Array with Self-Encrypting Drives (68)"
 
 #: docs/client-profiles.md
 msgid "SHOULD NOT repeat in an attribute of a vendor what a standard one says (60:2): the library adds none by itself"
-msgstr ""
+msgstr "SHOULD NOT 在厂商的属性中重复标准属性所说的内容（60:2）：库自身不增加任何厂商属性"
 
 #: docs/client-profiles.md
 msgid "Tape Library (103)"
-msgstr ""
+msgstr "Tape Library (103)"
 
 #: docs/client-profiles.md
 msgid "[Below](1): what the key of each tape has (85)"
-msgstr ""
+msgstr "[见下文](1)：每盘磁带的密钥具有什么（85）"
 
 #: docs/client-profiles.md
 msgid "AES XTS (135)"
-msgstr ""
+msgstr "AES XTS (135)"
 
 #: docs/client-profiles.md
 msgid "none (128)"
-msgstr ""
+msgstr "没有（128）"
 
 #: docs/client-profiles.md
 msgid "Quantum Safe (149)"
-msgstr ""
+msgstr "Quantum Safe (149)"
 
 #: docs/client-profiles.md
 msgid "TLS 1.3 (138:2). In KMIP 3.0 the Quantum Safe Authentication Suite takes the place of the Basic one (149:2)"
-msgstr ""
+msgstr "TLS 1.3（138:2）。在 KMIP 3.0 中，Quantum Safe Authentication Suite 代替 Basic（149:2）"
 
 #: docs/client-profiles.md
 msgid "Its clause of conformance, 103, has the five points and two more: the conditions of 5.12.2 (103:4) and those of 5.12.3 (103:5), beside those of 5.12.4 (103:3). What they ask that a Baseline Client does not do:"
-msgstr ""
+msgstr "它的一致性条款 103 有上述五点，另外还有两点：除 5.12.4 的条件（103:3）之外，还有 5.12.2 的条件（103:4）和 5.12.3 的条件（103:5）。它们所要求的、Baseline Client 不做的内容："
 
 #: docs/client-profiles.md
 msgid "The attribute *Alternative Name*, with the type *Uninterpreted Text String*"
-msgstr ""
+msgstr "属性 *Alternative Name*，类型为 *Uninterpreted Text String*"
 
 #: docs/client-profiles.md
 msgid "It has both."
-msgstr ""
+msgstr "两者都有。"
 
 #: docs/client-profiles.md
 msgid "The barcode of the tape in an *Alternative Name*, from the first use of the key to encrypt, normally when it is created"
-msgstr ""
+msgstr "磁带的条形码放在 *Alternative Name* 中，从首次使用密钥加密时起，通常是在创建密钥时"
 
 #: docs/client-profiles.md
 msgid "It makes the attribute, **which the program adds to the *Create* or the *Register***: [the keys of tapes](1)."
-msgstr ""
+msgstr "它生成该属性，**由程序把它加入 *Create* 或 *Register***：[磁带的密钥](1)。"
 
 #: docs/client-profiles.md
 msgid "[`tape_library_attributes`](1): it is the one of the *Create* of `TL-M-2`"
-msgstr ""
+msgstr "[`tape_library_attributes`](1)：它就是 `TL-M-2` 的 *Create* 中的那个"
 
 #: docs/client-profiles.md
 msgid "SHALL NOT locate the key by the *Alternative Name*"
-msgstr ""
+msgstr "SHALL NOT 按 *Alternative Name* 查找密钥"
 
 #: docs/client-profiles.md
 msgid "The attributes to locate a key do not have it."
-msgstr ""
+msgstr "用来查找密钥的属性中没有它。"
 
 #: docs/client-profiles.md
 msgid "[`tape_library_attributes`](1): they are the ones of the *Locate* of `TL-M-3`, but for its *Object Type*"
-msgstr ""
+msgstr "[`tape_library_attributes`](1)：它们就是 `TL-M-3` 的 *Locate* 中的那些，但不包括其 *Object Type*"
 
 #: docs/client-profiles.md
 msgid "SHOULD support *Application Specific Information* with the *Application Data* made from the KAD of the tape"
-msgstr ""
+msgstr "SHOULD 支持 *Application Specific Information*，其 *Application Data* 由磁带的 KAD 生成"
 
 #: docs/client-profiles.md
 msgid "It makes it, with the algorithm, the five namespaces and the limits of the profile."
-msgstr ""
+msgstr "它会生成，使用该 profile 的算法、五个命名空间和限制。"
 
 #: docs/client-profiles.md
 msgid "Each identifier is unique in its namespace"
-msgstr ""
+msgstr "每个标识符在其命名空间中是唯一的"
 
 #: docs/client-profiles.md
 msgid "**For the program**, which chooses the KAD."
-msgstr ""
+msgstr "**由程序负责**，它选择 KAD。"
 
 #: docs/client-profiles.md
 msgid "SHOULD NOT repeat in an attribute of a vendor what a standard one says; MAY have `x-Barcode`"
-msgstr ""
+msgstr "SHOULD NOT 在厂商的属性中重复标准属性所说的内容；MAY 有 `x-Barcode`"
 
 #: docs/client-profiles.md
 msgid "It adds none."
-msgstr ""
+msgstr "它不增加任何厂商属性。"
 
 #: docs/client-profiles.md
 msgid "The last two tests are [common tests](1): the other seven languages have the same, with the same data."
-msgstr ""
+msgstr "最后两个测试是[共同的测试](1)：其他七种语言有同样的测试，使用同样的数据。"
 
 #: docs/client-profiles.md
 msgid "What is not claimed"
-msgstr ""
+msgstr "没有声明什么"
 
 #: docs/client-profiles.md
 msgid "**PKCS#11 Client.** It asks that the parameters of each function be encoded as its section *PKCS#11 Encoding* (5.18.1) says. The library carries those bytes, but the program makes them: the claim is the program's to make. The client does its only case, `PKCS11-M-1` ([`pkcs11`](1))."
-msgstr ""
+msgstr "**PKCS#11 Client。** 它要求每个函数的参数按其 *PKCS#11 Encoding* 一节（5.18.1）的规定编码。库传送这些字节，但由程序生成它们：因此该声明应由程序作出。客户端能完成它唯一的用例 `PKCS11-M-1`（[`pkcs11`](1)）。"
 
 #: docs/client-profiles.md
 msgid "**Any server profile.** The library is a client."
-msgstr ""
+msgstr "**任何服务器 profile。** 库是客户端。"
 
 #: docs/client-profiles.md
 msgid "**The optional test cases** (`SKLC-O-1`, `AKLC-O-1`): no clause asks a client for them."
-msgstr ""
+msgstr "**可选的测试用例**（`SKLC-O-1`、`AKLC-O-1`）：没有任何条款要求客户端完成它们。"
 
 #: docs/client-profiles.md
 msgid "**That a server passes.** The tests use a double that answers what the case says. What real servers do with the cases is in [the OASIS case player](1)."
-msgstr ""
+msgstr "**服务器能通过。** 测试使用一个按用例所写内容响应的替身。真实的服务器如何处理这些用例，见 [OASIS 用例回放器](1)。"
 
 #: docs/client-profiles.md
 msgid "**Anything about FIPS 140.** The Foundry profiles have it in their name; it is about the algorithms of the keys, not about a validated module ([FIPS 140](1))."
-msgstr ""
+msgstr "**关于 FIPS 140 的任何内容。** 各 Foundry profile 的名称中有它；它指的是密钥的算法，而不是经过验证的模块（[FIPS 140](1)）。"
 
 #: docs/client-profiles.md
 msgid "How a client says its profiles"
-msgstr ""
+msgstr "客户端如何说明自己的 profile"
 
 #: docs/client-profiles.md
 msgid "The standard has one place: the answer to a *Query* that **the server** sends to the client, with the function *Query Profiles*. The client answers with *Profile Information*, once for each profile. *Profile Name* has a value for each client profile, such as *Baseline Client*."
-msgstr ""
+msgstr "标准规定了一处：对**服务器**发给客户端的 *Query* 的响应，使用功能 *Query Profiles*。客户端用 *Profile Information* 响应，每个 profile 一次。*Profile Name* 对每个客户端 profile 都有一个值，例如 *Baseline Client*。"
 
 #: docs/client-profiles.md
 msgid "A client has no place to say it in a request of its own: the *Profile Information* that a client receives says the profiles of the server."
-msgstr ""
+msgstr "客户端无法在自己的请求中说明它：客户端收到的 *Profile Information* 说明的是服务器的 profile。"
 
 #: docs/client-profiles.md
 msgid "By itself the library says none, because it depends on the settings and on the program. A program says them in its answer to that *Query*, in the eight languages: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). In Rust, shown by [`a_client_says_its_profiles_when_the_server_asks`](9):"
-msgstr ""
+msgstr "库自身不说明任何 profile，因为这取决于设置和程序。由程序在对该 *Query* 的响应中说明它们，八种语言都可以：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7) 和 [Node.js](8)。在 Rust 中，由 [`a_client_says_its_profiles_when_the_server_asks`](9) 证明："
 
 #: docs/client-profiles.md
 msgid "`crates/kmipkit-oasis-player/tests/client_profiles.rs` takes each request of each mandatory case, reads it into the typed request of its operation and sends it with the client, over TLS with the settings above. The message the client writes must be the one of the case. Two things may differ: the value of *Unique Batch Item ID*, which section 4.1.2 leaves to the client, and a *Batch Order Option* of true, which the client leaves out. The other end answers what the case says, and the client must read that answer."
-msgstr ""
+msgstr "`crates/kmipkit-oasis-player/tests/client_profiles.rs` 取得每个必需用例的每个请求，把它读取为相应操作的类型化请求，并用客户端发送，通过 TLS 并使用上面的设置。客户端写出的消息必须与用例的消息相同。有两项内容可以不同：*Unique Batch Item ID* 的值，第 4.1.2 节把它交由客户端决定；以及值为 true 的 *Batch Order Option*，客户端会省略它。对端按用例所写的内容响应，客户端必须能读取该响应。"
 
 #: docs/client-profiles.md
 msgid "`cargo xtask check` fails if this page names a test or a test case that does not exist, or if the table of the README is not the one of this page."
-msgstr ""
+msgstr "如果本页提到的某个测试或测试用例不存在，或 README 的表与本页的表不一致，`cargo xtask check` 会失败。"
 
 #: verifications/README.md
 msgid "Verifications"
-msgstr ""
+msgstr "验证程序"
 
 #: verifications/README.md
 msgid "Programs that verify what a KMIP server does: they try everything KMIP defines against it, check by check, and write what they found as a document. With [`--suite`](1), also what KMIPKit does with it. The same checks for every server, so that the documents can be compared."
-msgstr ""
+msgstr "验证 KMIP 服务器行为的程序：它们针对服务器逐项试用 KMIP 定义的一切，并把发现的内容写成文档。使用 [`--suite`](1) 时，还包括 KMIPKit 用它所做的事。对每台服务器的检查都相同，因此这些文档可以相互比较。"
 
 #: verifications/README.md
 msgid "Use one before you depend on a server: to know which operations, object types, algorithms and attributes it really has, in which KMIP versions and encodings, and where it departs from the standard. A report looks like [the one of Cosmian KMS 5.31.0](1)."
-msgstr ""
+msgstr "在依赖一台服务器之前请使用其中一个：以便了解它实际具有哪些操作、对象类型、算法和属性，在哪些 KMIP 版本和编码中具有，以及在哪里偏离标准。报告的样子见 [Cosmian KMS 5.31.0 的报告](1)。"
 
 #: verifications/README.md
 msgid "`kmipkit-verify`, built on the Rust library ([`rust/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify`，基于 Rust 库构建（[`rust/README.md`](1)）。"
 
 #: verifications/README.md
 msgid "`kmipkit-verify-c`, built on the C ABI ([`c/README.md`](1)): the same checks, options and report."
-msgstr ""
+msgstr "`kmipkit-verify-c`，基于 C ABI 构建（[`c/README.md`](1)）：检查、选项和报告都相同。"
 
 #: verifications/README.md
 msgid "`kmipkit-verify-java`, built on the Java binding ([`java/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify-java`，基于 Java 绑定构建（[`java/README.md`](1)）。"
 
 #: verifications/README.md
 msgid "`KmipKit.Verify`, built on the C# binding ([`csharp/README.md`](1))."
-msgstr ""
+msgstr "`KmipKit.Verify`，基于 C# 绑定构建（[`csharp/README.md`](1)）。"
 
 #: verifications/README.md
 msgid "`kmipkit-verify-cpp`, built on the C++20 binding ([`cpp/README.md`](1)). It compiles the files of `c/` that make no request."
-msgstr ""
+msgstr "`kmipkit-verify-cpp`，基于 C++20 绑定构建（[`cpp/README.md`](1)）。它会编译 `c/` 中不发出请求的文件。"
 
 #: verifications/README.md
 msgid "`kmipkit-verify-python`, built on the Python binding ([`python/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify-python`，基于 Python 绑定构建（[`python/README.md`](1)）。"
 
 #: verifications/README.md
 msgid "`kmipkit-verify-go`, built on the Go binding ([`go/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify-go`，基于 Go 绑定构建（[`go/README.md`](1)）。"
 
 #: verifications/README.md
 msgid "`kmipkit-verify-node`, built on the Node.js binding ([`node/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify-node`，基于 Node.js 绑定构建（[`node/README.md`](1)）。"
 
 #: verifications/README.md
 msgid "What each server's documentation says it supports, as data, to compare with what is measured. Shared by every language."
-msgstr ""
+msgstr "每台服务器的文档所说的支持内容，以数据形式给出，用来与实测的内容比较。由各语言共用。"
 
 #: verifications/README.md
 msgid "One project per language: when the library exists in another one, its verification goes in a folder next to `rust/`, with the same checks, the same options and the same report. Two reports of the same server made with two languages must say the same: a difference is a defect of one of the libraries, or something one of them cannot do."
-msgstr ""
+msgstr "每种语言一个项目：当库有另一种语言的版本时，其验证程序放在与 `rust/` 并列的文件夹中，检查、选项和报告都相同。用两种语言对同一台服务器制作的两份报告必须说明同样的内容：有差异就说明其中一个库有缺陷，或其中一个库无法做到某件事。"
 
 #: verifications/README.md
 msgid "What has passed so far, check by check, in which language and against which server, is in [one table](1)."
-msgstr ""
+msgstr "到目前为止，哪些检查在哪种语言中、针对哪台服务器通过，逐项见[一个表](1)。"
 
 #: verifications/README.md
 msgid "One language is enough to know a server. There are two ways, and the report is the same:"
-msgstr ""
+msgstr "要了解一台服务器，一种语言就足够。有两种方式，报告相同："
 
 #: verifications/README.md
 msgid "For whom"
-msgstr ""
+msgstr "适用于谁"
 
 #: verifications/README.md
 msgid "[The published packages](1)"
-msgstr ""
+msgstr "[已发布的包](1)"
 
 #: verifications/README.md
 msgid "The library as the registries serve it"
-msgstr ""
+msgstr "各 registry 所提供的库"
 
 #: verifications/README.md
 msgid "Who has a server to try. Only the program of Rust needs Rust"
-msgstr ""
+msgstr "有服务器要试用的人。只有 Rust 的程序需要 Rust"
 
 #: verifications/README.md
 msgid "[The sources](1)"
-msgstr ""
+msgstr "[源代码](1)"
 
 #: verifications/README.md
 msgid "The library built from this repository"
-msgstr ""
+msgstr "从本仓库构建的库"
 
 #: verifications/README.md
 msgid "Who changes KMIPKit, or needs a function that is not published yet"
-msgstr ""
+msgstr "更改 KMIPKit 的人，或需要尚未发布的功能的人"
 
 #: verifications/README.md
 msgid "With the published packages"
-msgstr ""
+msgstr "使用已发布的包"
 
 #: verifications/README.md
 msgid "Take the programs of a release, and give them the packages of that release. A program uses the functions of its own version of the library: one of another version may not build ([decision 0083](1))."
-msgstr ""
+msgstr "取得某个发布版本的各程序，并为它们提供该发布版本的包。程序使用其自身版本的库的函数：使用另一个版本的库可能无法构建（[决策 0083](1)）。"
 
 #: verifications/README.md
 msgid "`$V` is also the version of each package, unless the table *Packages* of [its release](1) says another one. Then, in one language, from that folder. The options are [below](2); here `OPTIONS` stands for them, and the least are `--host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem`."
-msgstr ""
+msgstr "`$V` 也是每个包的版本，除非[其发布页](1)的 *Packages* 表给出另一个版本。然后，选择一种语言，在该文件夹中进行。选项见[下文](2)；这里用 `OPTIONS` 代表它们，最少需要 `--host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem`。"
 
 #: verifications/README.md
 msgid "**Rust**, with [Rust](1) and OpenSSL 3 with its headers:"
-msgstr ""
+msgstr "**Rust**，需要 [Rust](1) 以及 OpenSSL 3 及其头文件："
 
 #: verifications/README.md
 msgid "**C**, with `make`, a C compiler and OpenSSL 3 with its headers. The archives are for each platform ([which](1), and [how to check them](2)):"
-msgstr ""
+msgstr "**C**，需要 `make`、C 编译器以及 OpenSSL 3 及其头文件。归档按平台提供（[哪一个](1)，以及[如何检查它们](2)）："
 
 #: verifications/README.md
 msgid "**Java**, with JDK 22 or later and Maven. The version is in its `pom.xml`:"
-msgstr ""
+msgstr "**Java**，需要 JDK 22 或更高版本以及 Maven。版本写在它的 `pom.xml` 中："
 
 #: verifications/README.md
 msgid "**C#**, with the .NET 8 SDK:"
-msgstr ""
+msgstr "**C#**，需要 .NET 8 SDK："
 
 #: verifications/README.md
 msgid "**C++**, with CMake, a C++20 compiler with `std::format` and OpenSSL 3 with its headers. The binding is published as sources, which are those of this folder; CMake downloads the C libraries:"
