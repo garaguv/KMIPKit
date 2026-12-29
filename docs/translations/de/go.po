@@ -5293,7 +5293,7 @@ msgstr ""
 
 #: docs/go/envelope.md
 msgid "`kmipkit.EnvelopeInfo` (bytes) and `kmipkit.EnvelopeInfoFile` (a path) read the header without the KMS: a `SealedInfo` with the KMS `Key` it names, `SegmentSize`, `HeaderSize`, `SealedSize` and `PlaintextSize`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`kmipkit.EnvelopeInfo` (Bytes) und `kmipkit.EnvelopeInfoFile` (ein Pfad) lesen den Header ohne das KMS: eine `SealedInfo` mit dem KMS-Schlüssel, den er nennt (`Key`), `SegmentSize`, `HeaderSize`, `SealedSize` und `PlaintextSize`. Nichts davon ist authentifiziert, bis die Daten geöffnet werden."
 
 #: docs/go/field-encryption.md
 msgid "Encrypted columns with database/sql"
