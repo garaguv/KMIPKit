@@ -1335,163 +1335,163 @@ msgstr "`Item` 是一个标签、一个类型和一个值，或由条目组成�
 
 #: docs/python/requests.md
 msgid "`Item.structure(tag, *children)`; `item.add(*children)` adds more and returns the item"
-msgstr ""
+msgstr "`Item.structure(tag, *children)`；`item.add(*children)` 再加入一些并返回该条目"
 
 #: docs/python/requests.md
 msgid "`Item.integer`, `Item.long_integer`, `Item.big_integer` (bytes of the two's complement, or an `int`)"
-msgstr ""
+msgstr "`Item.integer`、`Item.long_integer`、`Item.big_integer`（二进制补码的字节，或 `int`）"
 
 #: docs/python/requests.md
 msgid "`Item.text`, `Item.bytes` (read with `get_bytes()`). The text of an item can have a zero character (`\"\\0\"`), from 1.4.0 on, but it cannot be written in XML; a text field of a request or a structure refuses one"
-msgstr ""
+msgstr "`Item.text`、`Item.bytes`（用 `get_bytes()` 读取）。自 1.4.0 起，条目的文本可以含有零字符（`\"\\0\"`），但无法以 XML 书写；请求或结构的文本字段会拒绝它"
 
 #: docs/python/requests.md
 msgid "`Item.date_time` (seconds), `Item.date_time_extended` (microseconds), `Item.interval` (seconds)"
-msgstr ""
+msgstr "`Item.date_time`（秒）、`Item.date_time_extended`（微秒）、`Item.interval`（秒）"
 
 #: docs/python/requests.md
 msgid "An object's identifier, typed as a version writes it"
-msgstr ""
+msgstr "对象的标识符，使用某个版本书写它时所用的类型"
 
 #: docs/python/requests.md
 msgid "`Item.decode(data, encoding, max_message_size=65536, max_depth=8)`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it raises `KmipError`. With one set, the other, or 0, is 16 MiB or 64 levels. With none, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
-msgstr ""
+msgstr "`Item.decode(data, encoding, max_message_size=65536, max_depth=8)`：三种编码所读取的最大字节数，以及最深的嵌套（最多为 128）；超出其中之一时引发 `KmipError`。只设置其中一个时，另一个（或为 0 的那个）为 16 MiB 或 64 级。都没有设置时，读取任意大小的 TTLV，以及最大 16 MiB 的 JSON 和 XML，嵌套最多 64 级。自 1.4.0 起"
 
 #: docs/python/requests.md
 msgid "`item.tag` (a `Tag`, or an `int` for a vendor's), `item.type` (`ItemType`)"
-msgstr ""
+msgstr "`item.tag`（一个 `Tag`，对于厂商的标签为 `int`）、`item.type`（`ItemType`）"
 
 #: docs/python/requests.md
 msgid "`get_integer()`, `get_long_integer()`, `get_enumeration()`, `get_boolean()`, `get_date_time()`, `get_interval()`, `get_text()`, `get_bytes()`; or `value`, whatever the type"
-msgstr ""
+msgstr "`get_integer()`、`get_long_integer()`、`get_enumeration()`、`get_boolean()`、`get_date_time()`、`get_interval()`、`get_text()`、`get_bytes()`；或 `value`，适用于任何类型"
 
 #: docs/python/requests.md
 msgid "`len(item)`, `item[i]`, iteration, `child(tag)` (the first directly inside), `children(tag)` (all of them), `find(tag)` (the first at any depth)"
-msgstr ""
+msgstr "`len(item)`、`item[i]`、迭代、`child(tag)`（直接位于内部的第一个）、`children(tag)`（全部）、`find(tag)`（任意深度的第一个）"
 
 #: docs/python/requests.md
 msgid "`item.key_bytes(version)`: the *Key Material* of a Symmetric Key, a Secret Data, a key in PKCS #8... in a format whose material is bytes, as long as it is not wrapped. Anything else (a certificate, a wrapped key, a transparent format) raises `InvalidArgument`, whose message says why and whose hint says what to read instead (a certificate's bytes are its `child(Tag.CERTIFICATE_VALUE)`)"
-msgstr ""
+msgstr "`item.key_bytes(version)`：Symmetric Key、Secret Data、PKCS #8 格式的密钥等的 *Key Material*，条件是其格式的材料为字节，并且没有包装。其他任何内容（证书、已包装的密钥、透明格式）会引发 `InvalidArgument`，其消息说明原因，其提示说明应改为读取什么（证书的字节为它的 `child(Tag.CERTIFICATE_VALUE)`）"
 
 #: docs/python/requests.md
 msgid "`item.describe()`: names, the size instead of every Byte String and Big Integer, and `(hidden)` instead of a password. `item.describe(Naming(vendors=[Cosmian.PRODUCT]))` writes what is of those products by its name instead of its number (from 1.4.0 on)"
-msgstr ""
+msgstr "`item.describe()`：使用名称，用大小代替每个 Byte String 和 Big Integer，并用 `(hidden)` 代替密码。`item.describe(Naming(vendors=[Cosmian.PRODUCT]))` 对属于这些产品的内容使用名称而不是编号（自 1.4.0 起）"
 
 #: docs/python/requests.md
 msgid "`item.encode(encoding, naming=None)`: TTLV, or the UTF-8 text of JSON or XML"
-msgstr ""
+msgstr "`item.encode(encoding, naming=None)`：TTLV，或 JSON 或 XML 的 UTF-8 文本"
 
 #: docs/python/requests.md
 msgid "What is read from an item (`item[0]`, `child`, `find`, iterating) is a copy: changing it does not change its parent, and the reverse. `item.clone()`, `copy.copy` and `copy.deepcopy` give a copy too."
-msgstr ""
+msgstr "从条目读取的内容（`item[0]`、`child`、`find`、迭代）是副本：更改它不会更改其父条目，反之亦然。`item.clone()`、`copy.copy` 和 `copy.deepcopy` 也给出副本。"
 
 #: docs/python/requests.md
 msgid "`==` compares tag, type and value all the way down. Items are not hashable."
-msgstr ""
+msgstr "`==` 逐层比较标签、类型和值。条目不可哈希。"
 
 #: docs/python/requests.md
 msgid "An item is always true (`if parent.child(tag):` means \"if there is one\"), even a structure with nothing in it."
-msgstr ""
+msgstr "条目始终为真（`if parent.child(tag):` 表示“如果有”），即使是其中没有任何内容的结构也是如此。"
 
 #: docs/python/requests.md
 msgid "`repr(item)` shows its tag and its value by the names KMIP gives them in JSON and XML, as `repr` of `Attributes` shows each attribute: `<Item State=PreActive>`, `<Item CryptographicUsageMask=Encrypt|Decrypt>`, a structure with its fields in braces. A Byte String or a Big Integer (a key) shows only its size, and a password nothing (`<Item KeyMaterial=(32 bytes, hidden)>`, `<Item Password=(hidden)>`). Whether an item is a structure is its type: a text with a line break is a text (`<Item NameValue='a\\nb'>`). `describe()` keeps each item on its line too, the line break written `\\n`."
-msgstr ""
+msgstr "`repr(item)` 按 KMIP 在 JSON 和 XML 中所用的名称显示其标签和值，`Attributes` 的 `repr` 也这样显示每个属性：`<Item State=PreActive>`、`<Item CryptographicUsageMask=Encrypt|Decrypt>`，结构则在花括号中显示其各字段。Byte String 或 Big Integer（密钥）只显示其大小，密码则不显示任何内容（`<Item KeyMaterial=(32 bytes, hidden)>`、`<Item Password=(hidden)>`）。条目是否为结构由其类型决定：带有换行的文本仍是文本（`<Item NameValue='a\\nb'>`）。`describe()` 也使每个条目保持在自己的一行，换行写作 `\\n`。"
 
 #: docs/python/requests.md
 msgid "`Naming(vendors=..., vendor_names=..., hexadecimal_enumerations=...)` says, for `decode` and `encode` in JSON and XML, which vendors' names are understood, whether their items are written by name, and whether enumerations are written in hexadecimal ([vendors](1))."
-msgstr ""
+msgstr "`Naming(vendors=..., vendor_names=..., hexadecimal_enumerations=...)` 对采用 JSON 和 XML 的 `decode` 和 `encode` 说明：理解哪些厂商的名称，是否按名称书写它们的条目，以及是否以十六进制书写枚举（[厂商](1)）。"
 
 #: docs/python/requests.md
 msgid "`Item()` itself raises `TypeError`: items are made by the class methods."
-msgstr ""
+msgstr "`Item()` 自身会引发 `TypeError`：条目由类方法创建。"
 
 #: docs/python/requests.md
 msgid "The structures a program builds most have a class with their fields as keyword arguments; `to_item()` gives the item a request takes, the same `Item.structure` would make, built by the library:"
-msgstr ""
+msgstr "程序最常构造的结构有一个以各字段为关键字参数的类；`to_item()` 给出请求所接受的条目，与 `Item.structure` 所创建的相同，由库构造："
 
 #: docs/python/requests.md
 msgid "*Cryptographic Parameters*: every field optional (an enumeration left out with 0, the rest with `None`)"
-msgstr ""
+msgstr "*Cryptographic Parameters*：每个字段都是可选的（用 0 略去枚举，用 `None` 略去其他字段）"
 
 #: docs/python/requests.md
 msgid "`cryptographic_parameters` of Encrypt, Sign, MAC...; an attribute"
-msgstr ""
+msgstr "Encrypt、Sign、MAC 等的 `cryptographic_parameters`；一个属性"
 
 #: docs/python/requests.md
 msgid "`revocation_reason` of Revoke"
-msgstr ""
+msgstr "Revoke 的 `revocation_reason`"
 
 #: docs/python/requests.md
 msgid "*Name* (Uninterpreted Text String), in the form of the connection's version"
-msgstr ""
+msgstr "*Name*（Uninterpreted Text String），采用连接的版本的形式"
 
 #: docs/python/requests.md
 msgid "*Key Block* in the clear"
-msgstr ""
+msgstr "明文的 *Key Block*"
 
 #: docs/python/requests.md
 msgid "the objects"
-msgstr ""
+msgstr "各对象"
 
 #: docs/python/requests.md
 msgid "`object` of Register ([keys](1))"
-msgstr ""
+msgstr "Register 的 `object`（[密钥](1)）"
 
 #: docs/python/requests.md
 msgid "`attribute_reference` of Adjust and Delete Attribute"
-msgstr ""
+msgstr "Adjust 和 Delete Attribute 的 `attribute_reference`"
 
 #: docs/python/requests.md
 msgid "*Protocol Version*, as a `Version`"
-msgstr ""
+msgstr "*Protocol Version*，为 `Version`"
 
 #: docs/python/requests.md
 msgid "`protocol_versions` of Discover Versions"
-msgstr ""
+msgstr "Discover Versions 的 `protocol_versions`"
 
 #: docs/python/requests.md
 msgid "The fields of `CryptographicParameters` are those of the structure, named in snake case: the enumerations `block_cipher_mode`, `padding_method`, `hashing_algorithm`, `key_role_type`, `digital_signature_algorithm`, `cryptographic_algorithm`, `mask_generator`, `mask_generator_hashing_algorithm` and `kem_algorithm` (0 leaves one out); the numbers `iv_length`, `tag_length`, `fixed_field_length`, `invocation_field_length`, `counter_length`, `initial_counter_value`, `salt_length` and `trailer_field`; the Booleans `random_iv`, `deterministic`, `internal` and `external_mu`; and the bytes `p_source`, `context_string`, `input_key_material` and `random` (`None` leaves one out). The objects hold their `KeyBlock` as `key_block`."
-msgstr ""
+msgstr "`CryptographicParameters` 的字段就是该结构的字段，采用 snake_case 命名：枚举 `block_cipher_mode`、`padding_method`、`hashing_algorithm`、`key_role_type`、`digital_signature_algorithm`、`cryptographic_algorithm`、`mask_generator`、`mask_generator_hashing_algorithm` 和 `kem_algorithm`（0 表示略去）；数字 `iv_length`、`tag_length`、`fixed_field_length`、`invocation_field_length`、`counter_length`、`initial_counter_value`、`salt_length` 和 `trailer_field`；布尔值 `random_iv`、`deterministic`、`internal` 和 `external_mu`；以及字节 `p_source`、`context_string`、`input_key_material` 和 `random`（`None` 表示略去）。各对象在 `key_block` 中含有其 `KeyBlock`。"
 
 #: docs/python/requests.md
 msgid "An enumeration takes any number, a vendor's too: it is sent as it is. A field of KMIP 3.0 (`kem_algorithm`, `deterministic`...) makes a request of an older version fail when it is sent, before anything leaves. A value of the wrong type is a `TypeError` naming the field (`CryptographicParameters.tag_length`), and a structure the library cannot make from the fields given (a `KeyBlock` with no format) a `ValueError`. The `repr` of a `KeyBlock` leaves the key material out."
-msgstr ""
+msgstr "枚举接受任何数字，包括厂商的数字：按原样发送。KMIP 3.0 的字段（`kem_algorithm`、`deterministic`……）会使更旧版本的请求在发送时失败，这时还没有发出任何内容。类型错误的值为指明该字段的 `TypeError`（`CryptographicParameters.tag_length`），库无法根据所给字段创建的结构（没有格式的 `KeyBlock`）为 `ValueError`。`KeyBlock` 的 `repr` 略去密钥材料。"
 
 #: docs/python/requests.md
 msgid "From 1.4.0 on, `kmipkit.structures` has a class for each structure of KMIP the Rust API has as a type, with the same fields: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`... and those of the table above, which are in `kmipkit` too. `to_item()` gives the item and `from_item(item)` reads one. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "自 1.4.0 起，对于 Rust API 中以类型形式具有的每个 KMIP 结构，`kmipkit.structures` 都有一个具有同样字段的类：`UsageLimits`、`KeyWrappingSpecification`、`Digest`、`SplitKey`、`OpaqueObject` 等，以及上表中的那些，后者也在 `kmipkit` 中。`to_item()` 给出条目，`from_item(item)` 读取条目。位于另一个结构内部的结构按原样给出，中间不需要条目："
 
 #: docs/python/requests.md
 msgid "The rest, by where they go (*Protocol Version* is a `Version`, above):"
-msgstr ""
+msgstr "其余的，按它们所在的位置（*Protocol Version* 为 `Version`，见上文）："
 
 #: docs/python/requests.md
 msgid "Classes"
-msgstr ""
+msgstr "类"
 
 #: docs/python/requests.md
 msgid "In a key"
-msgstr ""
+msgstr "在密钥中"
 
 #: docs/python/requests.md
 msgid "Credentials of a request"
-msgstr ""
+msgstr "请求的凭据"
 
 #: docs/python/requests.md
 msgid "Fields of a request or a response"
-msgstr ""
+msgstr "请求或响应的字段"
 
 #: docs/python/requests.md
 msgid "`Structure` is the base of them all."
-msgstr ""
+msgstr "`Structure` 是它们全部的基类。"
 
 #: docs/python/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the class has no place for, a required one that is absent or one repeated where it cannot be is an `InvalidArgument` of `from_item` that names it, and the item can still be read by tag. In `to_item` a mistake is a `TypeError` or a `ValueError`."
-msgstr ""
+msgstr "**任何内容都不会悄悄丢失。** 库所不认识的枚举值就是其编号。如果某个字段在类中没有相应的位置，或缺少必需的字段，或某个字段在不能重复的地方重复，则为 `from_item` 的指明它的 `InvalidArgument`，仍可以按标签读取条目。在 `to_item` 中，错误为 `TypeError` 或 `ValueError`。"
 
 #: docs/python/requests.md
 msgid "**What is absent** is `None`, 0 for an enumeration and an empty tuple for several values. A number that is absent is `None`, and 0 is a 0: `cryptographic_length=0` is sent."
-msgstr ""
+msgstr "**没有的内容**为 `None`，对于枚举为 0，对于多个值则为空的 tuple。没有的数字为 `None`，而 0 就是 0：`cryptographic_length=0` 会发送。"
 
 #: docs/python/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `Options.credentials` or `client.add_credential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
@@ -1499,35 +1499,35 @@ msgstr "**用于请求头部的凭据**为 `CredentialDevice`、`CredentialAttes
 
 #: docs/python/requests.md
 msgid "**Secrets are not shown**: the `repr` leaves out the material of a key and the passwords ([secrets](1))."
-msgstr ""
+msgstr "**不显示机密信息**：`repr` 略去密钥的材料和密码（[机密信息](1)）。"
 
 #: docs/python/requests.md
 msgid "A `Version` is what `client.version` gives, and what a *Protocol Version* reads as: `str()` writes it as people do, and a version the library does not speak is one too."
-msgstr ""
+msgstr "`client.version` 给出的就是 `Version`，*Protocol Version* 读取后也是它：`str()` 按人们的写法书写它，库不支持的版本也属于该类型。"
 
 #: docs/python/requests.md
 msgid "`kmipkit.constants` has every number of KMIP 2.0, 2.1 and 3.0, from the tables of the specification (`spec/` in the repository), named as the specification names them:"
-msgstr ""
+msgstr "`kmipkit.constants` 含有 KMIP 2.0、2.1 和 3.0 的每个编号，来自规范的各表（仓库中的 `spec/`），并按规范的名称命名："
 
 #: docs/python/requests.md
 msgid "`Tag`: every tag (`Tag.CRYPTOGRAPHIC_ALGORITHM`)."
-msgstr ""
+msgstr "`Tag`：每个标签（`Tag.CRYPTOGRAPHIC_ALGORITHM`）。"
 
 #: docs/python/requests.md
 msgid "An `IntEnum` per enumeration: `AdjustmentType`, `AlternativeNameType`, `AsynchronousIndicator`, `AttestationType`, `BatchErrorContinuationOption`, `BlockCipherMode`, `CancellationResult`, `CertificateRequestType`, `CertificateType`, `ClientRegistrationMethod`, `CredentialType`, `CryptographicAlgorithm`, `Data`, `DeactivationReasonCode`, `DerivationMethod`, `DestroyAction`, `DigitalSignatureAlgorithm`, `DrbgAlgorithm`, `EncodingOption`, `EndpointRole`, `Ephemeral`, `Fips186Variation`, `HashingAlgorithm`, `InteropFunction`, `ItemType`, `KemAlgorithm`, `KeyCompressionType`, `KeyFormatType`, `KeyRoleType`, `KeyValueLocationType`, `KeyWrapType`, `LinkType`, `MaskGenerator`, `NameType`, `NistKeyType`, `ObjectClass`, `ObjectGroupMember`, `ObjectType`, `Operation`, `OtpAlgorithm`, `PaddingMethod`, `Pkcs11Function`, `Pkcs11ReturnCode`, `ProcessingStage`, `ProfileName`, `ProtectionLevel`, `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`, `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`, `RotateNameType`, `SecretDataType`, `ShreddingAlgorithm`, `SplitKeyMethod`, `SplitKeyPolynomial`, `State`, `TicketType`, `UniqueIdentifier`, `UnwrapMode`, `UsageLimitsUnit`, `ValidationAuthorityType`, `ValidationType`, `ValidityIndicator`, `WrappingMethod`."
-msgstr ""
+msgstr "每个枚举一个 `IntEnum`：`AdjustmentType`、`AlternativeNameType`、`AsynchronousIndicator`、`AttestationType`、`BatchErrorContinuationOption`、`BlockCipherMode`、`CancellationResult`、`CertificateRequestType`、`CertificateType`、`ClientRegistrationMethod`、`CredentialType`、`CryptographicAlgorithm`、`Data`、`DeactivationReasonCode`、`DerivationMethod`、`DestroyAction`、`DigitalSignatureAlgorithm`、`DrbgAlgorithm`、`EncodingOption`、`EndpointRole`、`Ephemeral`、`Fips186Variation`、`HashingAlgorithm`、`InteropFunction`、`ItemType`、`KemAlgorithm`、`KeyCompressionType`、`KeyFormatType`、`KeyRoleType`、`KeyValueLocationType`、`KeyWrapType`、`LinkType`、`MaskGenerator`、`NameType`、`NistKeyType`、`ObjectClass`、`ObjectGroupMember`、`ObjectType`、`Operation`、`OtpAlgorithm`、`PaddingMethod`、`Pkcs11Function`、`Pkcs11ReturnCode`、`ProcessingStage`、`ProfileName`、`ProtectionLevel`、`PutFunction`、`QueryFunction`、`RecommendedCurve`、`ResultReason`、`ResultStatus`、`RevocationReasonCode`、`RngAlgorithm`、`RngMode`、`RotateNameType`、`SecretDataType`、`ShreddingAlgorithm`、`SplitKeyMethod`、`SplitKeyPolynomial`、`State`、`TicketType`、`UniqueIdentifier`、`UnwrapMode`、`UsageLimitsUnit`、`ValidationAuthorityType`、`ValidationType`、`ValidityIndicator`、`WrappingMethod`。"
 
 #: docs/python/requests.md
 msgid "An `IntFlag` per mask: `CryptographicUsageMask`, `ObjectClassMask`, `ProtectionStorageMask`, `StorageStatusMask`."
-msgstr ""
+msgstr "每个掩码一个 `IntFlag`：`CryptographicUsageMask`、`ObjectClassMask`、`ProtectionStorageMask`、`StorageStatusMask`。"
 
 #: docs/python/requests.md
 msgid "`TAG_EXTENSION_FIRST` and `TAG_EXTENSION_LAST` (`0x540000` to `0x54FFFF`, the tags KMIP leaves to extensions) and `ENUMERATION_EXTENSION_FIRST` (`0x80000000`, where values of extensions start)."
-msgstr ""
+msgstr "`TAG_EXTENSION_FIRST` 和 `TAG_EXTENSION_LAST`（`0x540000` 到 `0x54FFFF`，KMIP 留给扩展的标签），以及 `ENUMERATION_EXTENSION_FIRST`（`0x80000000`，扩展的值从这里开始）。"
 
 #: docs/python/requests.md
 msgid "A version of KMIP may lack a value an enumeration has in another: the library checks it when the request is sent ([versioning](1))."
-msgstr ""
+msgstr "某个 KMIP 版本可能没有枚举在另一个版本中具有的值：库在发送请求时检查这一点（[版本](1)）。"
 
 #: docs/python/requests.md
 msgid "`KmipError.kind` ([exceptions](1))"
@@ -1535,59 +1535,59 @@ msgstr "`KmipError.kind`（[异常](1)）"
 
 #: docs/python/requests.md
 msgid "`Version.V2_0`, `Version.V2_1`, `Version.V3_0`: the major in the high byte, the minor in the low (`0x0201`); `str()` writes `2.1`, and a version the library does not speak (`Version(0x0104)`, `1.4`) is one too"
-msgstr ""
+msgstr "`Version.V2_0`、`Version.V2_1`、`Version.V3_0`：高位字节为主版本，低位字节为次版本（`0x0201`）；`str()` 写作 `2.1`，库不支持的版本（`Version(0x0104)`，即 `1.4`）也同样如此"
 
 #: docs/python/requests.md
 msgid "`enumeration_names` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`Options`、`Call`、`Batch` 和 `Settings` 的 `enumeration_names`"
 
 #: docs/python/requests.md
 msgid "`extension_names` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`Options`、`Call`、`Batch` 和 `Settings` 的 `extension_names`"
 
 #: docs/python/requests.md
 msgid "`unreadable_attributes` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`Options`、`Call`、`Batch` 和 `Settings` 的 `unreadable_attributes`"
 
 #: docs/python/requests.md
 msgid "`identifier_check` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`Options`、`Call`、`Batch` 和 `Settings` 的 `identifier_check`"
 
 #: docs/python/requests.md
 msgid "`mask_names` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`Options`、`Call`、`Batch` 和 `Settings` 的 `mask_names`"
 
 #: docs/python/requests.md
 msgid "`tag_names` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`Options`、`Call`、`Batch` 和 `Settings` 的 `tag_names`"
 
 #: docs/python/requests.md
 msgid "`json_numbers` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`Options`、`Call`、`Batch` 和 `Settings` 的 `json_numbers`"
 
 #: docs/python/requests.md
 msgid "`json_date_times` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`Options`、`Call`、`Batch` 和 `Settings` 的 `json_date_times`"
 
 #: docs/python/requests.md
 msgid "`structure_types` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`Options`、`Call`、`Batch` 和 `Settings` 的 `structure_types`"
 
 #: docs/python/requests.md
 msgid "`xml_namespace` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`Options`、`Call`、`Batch` 和 `Settings` 的 `xml_namespace`"
 
 #: docs/python/requests.md
 msgid "`text_reading` of `Options`, `Call`, `Batch` and `Settings`"
-msgstr ""
+msgstr "`Options`、`Call`、`Batch` 和 `Settings` 的 `text_reading`"
 
 #: docs/python/requests.md
 msgid "`Event.kind` ([diagnostics](1))"
-msgstr ""
+msgstr "`Event.kind`（[诊断](1)）"
 
 #: docs/python/requests.md
 msgid "what `serve` returns ([answering the server](1))"
-msgstr ""
+msgstr "`serve` 所返回的内容（[响应服务器](1)）"
 
 #: docs/python/requests.md
 msgid "`KmipError.origin` ([exceptions](1))"
@@ -1595,143 +1595,143 @@ msgstr "`KmipError.origin`（[异常](1)）"
 
 #: docs/python/requests.md
 msgid "`ErrorValues.ttlv_problem` ([exceptions](1)). From 1.4.0 on"
-msgstr ""
+msgstr "`ErrorValues.ttlv_problem`（[异常](1)）。自 1.4.0 起"
 
 #: docs/python/requests.md
 msgid "the native library; a program gives the levels of `logging` ([its logs](1))"
-msgstr ""
+msgstr "本机库；程序给出 `logging` 的级别（[它的日志](1)）"
 
 #: docs/python/requests.md
 msgid "the native library; a program reads `Client.tls_details` ([connecting](1))"
-msgstr ""
+msgstr "本机库；程序读取 `Client.tls_details`（[连接](1)）"
 
 #: docs/python/requests.md
 msgid "`version_from` of a profile's `ProfileIdentity` ([connecting](1))"
-msgstr ""
+msgstr "profile 的 `ProfileIdentity` 的 `version_from`（[连接](1)）"
 
 #: docs/python/requests.md
 msgid "`byok.wrap` ([to a cloud](1))"
-msgstr ""
+msgstr "`byok.wrap`（[带到云中](1)）"
 
 #: docs/python/requests.md
 msgid "`kmipkit.tape` ([the keys of tapes](1))"
-msgstr ""
+msgstr "`kmipkit.tape`（[磁带的密钥](1)）"
 
 #: docs/python/requests.md
 msgid "[Moving the keys of a server](1) has them"
-msgstr ""
+msgstr "见[转移服务器的密钥](1)"
 
 #: docs/python/requests.md
 msgid "[The probe](1) has them"
-msgstr ""
+msgstr "见[探测工具](1)"
 
 #: docs/python/requests.md
 msgid "The settings that use them, with the server profiles that set them for a known server: [settings](1) and [profiles.md](2)."
-msgstr ""
+msgstr "使用它们的设置，以及为已知服务器设置它们的服务器 profile：[设置](1)和 [profiles.md](2)。"
 
 #: docs/python/requests.md
 msgid "The name of a tag in the specification (`\"Unique Identifier\"`), or `None`."
-msgstr ""
+msgstr "标签在规范中的名称（`\"Unique Identifier\"`），或 `None`。"
 
 #: docs/python/requests.md
 msgid "The name of a value of the enumeration the tag holds (`\"Active\"` for `Tag.STATE`, `State.ACTIVE`), or of one bit of its mask; `None` if not defined."
-msgstr ""
+msgstr "标签所含枚举的某个值的名称（`Tag.STATE`、`State.ACTIVE` 为 `\"Active\"`），或其掩码的一个位的名称；没有定义时为 `None`。"
 
 #: docs/python/requests.md
 msgid "The bits of a mask by name, joined with `\" \\| \"`."
-msgstr ""
+msgstr "掩码各个位的名称，用 `\" \\| \"` 连接。"
 
 #: docs/python/requests.md
 msgid "Whether the specification of that version defines the tag."
-msgstr ""
+msgstr "该版本的规范是否定义了该标签。"
 
 #: docs/python/requests.md
 msgid "The name of a `Status` (`\"TIMEOUT\"`)."
-msgstr ""
+msgstr "`Status` 的名称（`\"TIMEOUT\"`）。"
 
 #: docs/python/requests.md
 msgid "The version of the native library."
-msgstr ""
+msgstr "本机库的版本。"
 
 #: docs/python/requests.md
 msgid "The file it was loaded from, or only its name when the system's loader found it. From 1.3.0 on."
-msgstr ""
+msgstr "加载它的文件；如果由系统的加载器找到，则只有其名称。自 1.3.0 起。"
 
 #: docs/python/requests.md
 msgid "The OpenSSL the native library runs with (`\"OpenSSL 3.5.4 30 Sep 2025\"`). From 1.1.0 on."
-msgstr ""
+msgstr "本机库运行时使用的 OpenSSL（`\"OpenSSL 3.5.4 30 Sep 2025\"`）。自 1.1.0 起。"
 
 #: docs/python/requests.md
 msgid "Whether OpenSSL's FIPS module is in use by the native library, and which ([diagnostics](1)). From 1.5.0 on."
-msgstr ""
+msgstr "本机库是否在使用 OpenSSL 的 FIPS 模块，以及使用哪一个（[诊断](1)）。自 1.5.0 起。"
 
 #: docs/python/requests.md
 msgid "The binary interface (ABI) of the native library, which must be the package's ([releases](1))."
-msgstr ""
+msgstr "本机库的二进制接口（ABI），它必须与软件包的相同（[发布版本](1)）。"
 
 #: docs/python/requests.md
 msgid "A vendor's tags and values are in `kmipkit.vendors` ([vendors](1))."
-msgstr ""
+msgstr "厂商的标签和值在 `kmipkit.vendors` 中（[厂商](1)）。"
 
 #: docs/python/requests.md
 msgid "A method of the client builds the request from its arguments and calls `send`. The request can be built first, to keep, check, show, batch or send later: the **request form**, a request class of `kmipkit.operations` with every field by its name in the specification. A program writes it when the request is made in one place and sent in another (a queue of work, a request kept to send again), to validate or preview it before sending it, or for a field no shortcut covers; for the rest, the method of the operation (and its [shortcut](1)) is shorter and builds the same request, and the function of a shortcut (`operations.encrypt_request(key, data)`) gives the request it would send ([without sending it](2)). [`diagnostics.py`](3) is the example written in this form."
-msgstr ""
+msgstr "客户端的方法根据其参数构造请求，并调用 `send`。也可以先构造请求，以便之后保留、检查、显示、放入批处理或发送：即**请求形式**，`kmipkit.operations` 的一个请求类，每个字段都使用其在规范中的名称。当在一处创建请求而在另一处发送（工作队列、为再次发送而保留的请求）时，或为了在发送之前检查或预览它，或对于没有快捷方法涵盖的字段，程序使用这种形式；对于其余情况，操作的方法（及其[快捷方法](1)）更短，并构造同样的请求；快捷方法的函数（`operations.encrypt_request(key, data)`）则给出它会发送的请求（[不发送它](2)）。[`diagnostics.py`](3) 是以这种形式编写的示例。"
 
 #: docs/python/requests.md
 msgid "Sends any request and returns its response, typed as the request's (`GetRequest` gives `GetResponse`)."
-msgstr ""
+msgstr "发送任何请求并返回其响应，类型由请求的类型决定（`GetRequest` 给出 `GetResponse`）。"
 
 #: docs/python/requests.md
 msgid "Sends it and returns the payload of the response as an `Item`, without reading it: to see what a server that does not follow KMIP answered. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](1)). An answer that is not even a message it can read is an `InvalidResponse`, as for `send`; `keep_unread_answer` keeps its start ([diagnostics](2))."
-msgstr ""
+msgstr "发送它，并以 `Item` 形式返回响应的载荷，而不读取它：用于查看不遵循 KMIP 的服务器响应了什么。无论 `unreadable_attributes` 如何指定，都不会分出或改写任何内容（[profile](1)）。连作为消息都无法读取的响应为 `InvalidResponse`，与 `send` 相同；`keep_unread_answer` 保留其开头（[诊断](2)）。"
 
 #: docs/python/requests.md
 msgid "Every check `send` makes before sending, and nothing sent ([diagnostics](1))."
-msgstr ""
+msgstr "`send` 在发送之前所做的每项检查，不发送任何内容（[诊断](1)）。"
 
 #: docs/python/requests.md
 msgid "The whole message as text, without the values that may be secret. Nothing sent."
-msgstr ""
+msgstr "文本形式的整条消息，不含可能是机密的值。不发送任何内容。"
 
 #: docs/python/requests.md
 msgid "`AsyncPool` has them all, as coroutines: `await pool.send_raw(request, call)` gives the payload with the same guarantee, nothing set apart whatever `unreadable_attributes` says."
-msgstr ""
+msgstr "`AsyncPool` 以协程形式具有全部这些方法：`await pool.send_raw(request, call)` 以同样的保证给出载荷，无论 `unreadable_attributes` 如何指定，都不会分出任何内容。"
 
 #: docs/python/requests.md
 msgid "`kmipkit.operations.REQUESTS` maps the number of every operation (`Operation.GET`) to its request class, and every request class has its operation as `OPERATION`."
-msgstr ""
+msgstr "`kmipkit.operations.REQUESTS` 把每个操作的编号（`Operation.GET`）对应到其请求类，每个请求类以 `OPERATION` 给出其操作。"
 
 #: docs/python/requests.md
 msgid "More than the fields: `Call`"
-msgstr ""
+msgstr "字段之外的内容：`Call`"
 
 #: docs/python/requests.md
 msgid "`Call` says what a request is sent with besides its own fields; every method of an operation takes it as `call=`:"
-msgstr ""
+msgstr "`Call` 说明除请求自己的字段之外，用什么发送请求；操作的每个方法都以 `call=` 接受它："
 
 #: docs/python/requests.md
 msgid "`0`: nothing, which a server takes as Prohibited"
-msgstr ""
+msgstr "`0`：没有，服务器将其视为 Prohibited"
 
 #: docs/python/requests.md
 msgid "Whether the server may answer later (`AsynchronousIndicator`); an answer left pending raises `Pending` ([batches](1))."
-msgstr ""
+msgstr "服务器是否可以稍后响应（`AsynchronousIndicator`）；仍处于待处理状态的响应会引发 `Pending`（[批处理](1)）。"
 
 #: docs/python/requests.md
 msgid "Items with a vendor's tag, sent after the fields of the request ([vendors](1))."
-msgstr ""
+msgstr "带有厂商标签的条目，在请求的各字段之后发送（[厂商](1)）。"
 
 #: docs/python/requests.md
 msgid "Send enumeration values as the numbers given, without checking that the KMIP version in use defines them."
-msgstr ""
+msgstr "按所给的数字发送枚举值，而不检查所用的 KMIP 版本是否定义了它们。"
 
 #: docs/python/requests.md
 msgid "`0` (`None` for `keep_unread_answer`): the connection's"
-msgstr ""
+msgstr "`0`（对于 `keep_unread_answer` 为 `None`）：连接的设置"
 
 #: docs/python/requests.md
 msgid "How this request is written and read in JSON and XML; and, in every encoding, what is done with an attribute that cannot be read, how much of an answer that cannot be read is kept, and whether the response must name the object the request named. Before what `Options` and its profile say ([settings](1)): `Call(mask_names=MaskNames.NUMBER)`."
-msgstr ""
+msgstr "在 JSON 和 XML 中如何书写和读取该请求；以及在每种编码中，如何处理无法读取的属性，保留多少无法读取的响应，以及响应是否必须指明请求所指明的对象。优先于 `Options` 及其 profile 的指定（[设置](1)）：`Call(mask_names=MaskNames.NUMBER)`。"
 
 #: docs/python/requests.md
 msgid "`None`: the connection's"
@@ -1739,7 +1739,7 @@ msgstr "`None`：连接的设置"
 
 #: docs/python/requests.md
 msgid "The longest the exchange of this request may take, in milliseconds; negative: no limit ([settings](1))."
-msgstr ""
+msgstr "该请求的交互最多可以用多长时间，以毫秒为单位；负数：没有限制（[设置](1)）。"
 
 #: docs/python/requests.md
 msgid "`None`: none is sent"
@@ -1747,7 +1747,7 @@ msgstr "`None`：不发送"
 
 #: docs/python/requests.md
 msgid "The *Client Correlation Value* of the request header, a text a server may write in its logs ([settings](1))."
-msgstr ""
+msgstr "请求头部的 *Client Correlation Value*，即服务器可以写入其日志的一段文本（[设置](1)）。"
 
 #: docs/python/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `InvalidRequest`, and nothing is sent. `AsyncPool.send_operation` does it without waiting, and `Batch.add_operation` in a batch, whose answer `BatchResults.get` gives."
@@ -1759,119 +1759,119 @@ msgstr "**不会加上客户端的凭据**：消息必须带有自己的凭据�
 
 #: docs/python/requests.md
 msgid "`Client.over(transport, version)` makes a client that hands each message to an object of the program's ([connecting](1)). Over one that sends nothing, every request of every operation can be validated and previewed in any version: for tests, and for seeing what a request will look like before a server is at hand."
-msgstr ""
+msgstr "`Client.over(transport, version)` 创建一个把每条消息交给程序的一个对象的客户端（[连接](1)）。如果基于不发送任何内容的传输，就可以在任何版本中检查和预览每个操作的每个请求：用于测试，以及在手边有服务器之前查看请求的样子。"
 
 #: docs/python/requests.md
 msgid "Types"
-msgstr ""
+msgstr "类型"
 
 #: docs/python/requests.md
 msgid "The package is typed (it ships `py.typed`), and CI runs `mypy --strict` over it, its tests and its examples. What mypy sees:"
-msgstr ""
+msgstr "软件包带有类型标注（它提供 `py.typed`），CI 对软件包、它的测试和示例运行 `mypy --strict`。mypy 所看到的内容："
 
 #: docs/python/requests.md
 msgid "Every method of an operation has its arguments typed as the fields are (`unique_identifier: str | Id | None`, `data: bytes | bytearray | memoryview | DataSource | None`) and returns its response class; the arguments of a Rust call have no default, so that leaving one out is a mypy error (and a `TypeError`). A shortcut's own arguments are typed too: `name: str | None`, `usage: int | None` (a pair, `tuple[int, int] | None`, for a key pair), and a tag or an item where an *Attribute Reference* goes. The function of a shortcut (`operations.create_aes_key_request`) returns its request class."
-msgstr ""
+msgstr "操作的每个方法的参数类型都与各字段相同（`unique_identifier: str | Id | None`、`data: bytes | bytearray | memoryview | DataSource | None`），并返回其响应类；Rust 调用的参数没有默认值，因此略去其中一个为 mypy 错误（也是 `TypeError`）。快捷方法自己的参数也有类型：`name: str | None`、`usage: int | None`（对于密钥对为一对，`tuple[int, int] | None`），以及在使用 *Attribute Reference* 的地方为标签或条目。快捷方法的函数（`operations.create_aes_key_request`）返回其请求类。"
 
 #: docs/python/requests.md
 msgid "`send(request)` is generic: `Request[_R]` gives `_R`. A batch's `Receipt[_R]` gives `_R` from `BatchResults.get`."
-msgstr ""
+msgstr "`send(request)` 是泛型的：`Request[_R]` 给出 `_R`。批处理的 `Receipt[_R]` 从 `BatchResults.get` 给出 `_R`。"
 
 #: docs/python/requests.md
 msgid "Enumerations are typed as `int`, so that a vendor's value or a value of a later version can be given; mypy does not check that a value belongs to the right enumeration. The library does, when the request is sent."
-msgstr ""
+msgstr "枚举的类型为 `int`，这样可以给出厂商的值或更高版本的值；mypy 不检查某个值是否属于正确的枚举。库会在发送请求时检查。"
 
 #: docs/python/requests.md
 msgid "Responses are frozen: assigning to a field is a mypy error and a `dataclasses.FrozenInstanceError` at run time; `dataclasses.replace` makes a changed copy."
-msgstr ""
+msgstr "响应是冻结的：给字段赋值为 mypy 错误，在运行时为 `dataclasses.FrozenInstanceError`；`dataclasses.replace` 创建经过更改的副本。"
 
 #: docs/python/shortcuts.md
 msgid "Shortcuts: the Rust calls in Python"
-msgstr ""
+msgstr "快捷方法：用 Python 编写 Rust 的调用"
 
 #: docs/python/shortcuts.md
 msgid "The Rust client starts each request with a call that takes what the operation needs and refines it with methods: `client.create_aes_key(256).name(\"backups\").usage(ENCRYPT | DECRYPT).send()`. Python has the same calls, with the same names and the same arguments in the same order, written as Python writes such things: one method, the refinements as keyword arguments ([decision 0028](1))."
-msgstr ""
+msgstr "Rust 客户端用一个接受操作所需内容的调用开始每个请求，并用各方法细化它：`client.create_aes_key(256).name(\"backups\").usage(ENCRYPT | DECRYPT).send()`。Python 有同样的调用，名称相同，参数相同，顺序也相同，并按 Python 的习惯书写：一个方法，各附加设置为关键字参数（[决策 0028](1)）。"
 
 #: docs/python/shortcuts.md
 msgid "A shortcut builds the request the request form builds ([what each fills](1), the same in every language): what it sends is the same, and so is everything that can be done with a request. The methods are those of the operations ([the list](2)): the client's, the asynchronous pool's (as coroutines) and the batch's (each adds its request and gives its receipt). A `Pool` lends clients, which have them."
-msgstr ""
+msgstr "快捷方法构造的请求与请求形式所构造的相同（[每个填写什么](1)，在每种语言中都相同）：它所发送的内容相同，可以对请求做的一切也相同。这些方法就是各操作的方法（[列表](2)）：客户端的、异步连接池的（为协程）和批处理的（每个都加入其请求并给出其回执）。`Pool` 借出具有这些方法的客户端。"
 
 #: docs/python/shortcuts.md
 msgid "Find the Python of a Rust call"
-msgstr ""
+msgstr "查找 Rust 调用的 Python 写法"
 
 #: docs/python/shortcuts.md
 msgid "[The starts](1), [refinements](2)"
-msgstr ""
+msgstr "[起始方法](1)、[附加设置](2)"
 
 #: docs/python/shortcuts.md
 msgid "Know what a shortcut adds to the request"
-msgstr ""
+msgstr "了解快捷方法为请求增加了什么"
 
 #: docs/python/shortcuts.md
 msgid "[What a shortcut fills](1)"
-msgstr ""
+msgstr "[快捷方法填写什么](1)"
 
 #: docs/python/shortcuts.md
 msgid "Get the request without sending it; batch, send without blocking, let the server answer later, preview"
-msgstr ""
+msgstr "得到请求而不发送它；批处理、以非阻塞方式发送、允许服务器稍后响应、预览"
 
 #: docs/python/shortcuts.md
 msgid "[With batches, asyncio, Call and previews](1)"
-msgstr ""
+msgstr "[与批处理、asyncio、Call 和预览一起使用](1)"
 
 #: docs/python/shortcuts.md
 msgid "Give a field no shortcut has"
-msgstr ""
+msgstr "给出没有快捷方法的字段"
 
 #: docs/python/shortcuts.md
 msgid "[A field no shortcut has](1)"
-msgstr ""
+msgstr "[没有快捷方法的字段](1)"
 
 #: docs/python/shortcuts.md
 msgid "The 24 calls every binding has ([the Rust shortcuts](1)). The arguments of the Rust call come first, by position or by name (the names are those of the fields of the request), and are required, as in Rust; everything else is a keyword. `key`, `data` and the rest are what the Rust call takes."
-msgstr ""
+msgstr "每个绑定都有的 24 个调用（[Rust 快捷方法](1)）。Rust 调用的参数在前，按位置或按名称给出（名称就是请求各字段的名称），并与 Rust 中一样是必需的；其他一切都是关键字参数。`key`、`data` 等就是 Rust 调用所接受的内容。"
 
 #: docs/python/shortcuts.md
 msgid "the same, *AES*"
-msgstr ""
+msgstr "同上，*AES*"
 
 #: docs/python/shortcuts.md
 msgid "`revoke(key, reason)`: the reason is an item, `RevocationReason(code).to_item()`"
-msgstr ""
+msgstr "`revoke(key, reason)`：原因为条目，`RevocationReason(code).to_item()`"
 
 #: docs/python/shortcuts.md
 msgid "`add_attribute(key, attribute)`: an `Item` (`Name(\"alias\").to_item()`)"
-msgstr ""
+msgstr "`add_attribute(key, attribute)`：一个 `Item`（`Name(\"alias\").to_item()`）"
 
 #: docs/python/shortcuts.md
 msgid "`delete_attribute(key, Tag.CONTACT_INFORMATION)`: a tag, or an *Attribute Reference* item"
-msgstr ""
+msgstr "`delete_attribute(key, Tag.CONTACT_INFORMATION)`：标签或 *Attribute Reference* 条目"
 
 #: docs/python/shortcuts.md
 msgid "By name, the arguments are the fields: `encrypt(unique_identifier=key, data=data)` is `encrypt(key, data)`, and `create_key_pair` takes `algorithm=` and `length=`. Leaving one out is a `TypeError`, as leaving it out of the Rust call does not compile. Where the field of the request may be absent, `None` leaves it out (`client.delete_attribute(key, None, current_attribute=value)` deletes by value instead of by tag), as the request form does; a method sends the same request as the request form when given no `name=` or `usage=`. `None` as the identifier, or as the data of a call that says nothing in its place, is deprecated ([identifiers](1))."
-msgstr ""
+msgstr "按名称给出时，参数就是各字段：`encrypt(unique_identifier=key, data=data)` 就是 `encrypt(key, data)`，`create_key_pair` 接受 `algorithm=` 和 `length=`。略去其中一个为 `TypeError`，就像在 Rust 调用中略去它无法编译一样。在请求的字段可以没有的地方，`None` 会略去它（`client.delete_attribute(key, None, current_attribute=value)` 按值而不是按标签删除），与请求形式相同；没有给出 `name=` 或 `usage=` 时，方法所发送的请求与请求形式相同。以 `None` 作为标识符，或在没有用其他内容代替数据的调用中作为数据，已弃用（[标识符](1)）。"
 
 #: docs/python/shortcuts.md
 msgid "The other 42 calls of Rust (`check`, `export`, `derive_key`, `query`...) have no shortcut in Python: their methods take the fields of the request by name (`client.check(unique_identifier=key, cryptographic_usage_mask=...)`), as every method does ([operations](1))."
-msgstr ""
+msgstr "Rust 的另外 42 个调用（`check`、`export`、`derive_key`、`query`……）在 Python 中没有快捷方法：它们的方法按名称接受请求的各字段（`client.check(unique_identifier=key, cryptographic_usage_mask=...)`），与每个方法一样（[操作](1)）。"
 
 #: docs/python/shortcuts.md
 msgid "Each refinement of Rust is a keyword of the same method. `name=` and `usage=` are the two that build something; the others are the fields of the request, named as the specification names them."
-msgstr ""
+msgstr "Rust 的每个附加设置都是同一个方法的关键字参数。只有 `name=` 和 `usage=` 这两个会构造内容；其他的是请求的各字段，按规范的名称命名。"
 
 #: docs/python/shortcuts.md
 msgid "`name=\"...\"`: a *Name* (*Uninterpreted Text String*). `name=None` is no name, as if it was not given: `locate(name=None)` finds every object"
-msgstr ""
+msgstr "`name=\"...\"`：一个 *Name*（*Uninterpreted Text String*）。`name=None` 表示没有名称，与没有给出相同：`locate(name=None)` 会找到每个对象"
 
 #: docs/python/shortcuts.md
 msgid "`name=(\"signing\", \"verifying\")`; one name for both is a `TypeError`: in KMIP a name is of one object only"
-msgstr ""
+msgstr "`name=(\"signing\", \"verifying\")`；两者使用一个名称为 `TypeError`：在 KMIP 中，一个名称只属于一个对象"
 
 #: docs/python/shortcuts.md
 msgid "`attributes=Attributes(item)`, or built with its `add_*` methods"
-msgstr ""
+msgstr "`attributes=Attributes(item)`，或用其 `add_*` 方法构造"
 
 #: docs/python/shortcuts.md
 msgid "`attributes=Attributes().add_vendor_attribute(name, value)`: the name of a [vendor attribute](1) and its value"
@@ -1883,127 +1883,127 @@ msgstr "`key_wrapping_specification=`（[密钥](1)）"
 
 #: docs/python/shortcuts.md
 msgid "`attribute_references=[Tag.STATE, Tag.NAME]`: tags, or *Attribute Reference* items"
-msgstr ""
+msgstr "`attribute_references=[Tag.STATE, Tag.NAME]`：标签或 *Attribute Reference* 条目"
 
 #: docs/python/shortcuts.md
 msgid "a setting of the call (`.mask_names(...)`...)"
-msgstr ""
+msgstr "调用的设置（`.mask_names(...)`……）"
 
 #: docs/python/shortcuts.md
 msgid "`call=Call(mask_names=MaskNames.NUMBER)` ([settings](1))"
-msgstr ""
+msgstr "`call=Call(mask_names=MaskNames.NUMBER)`（[设置](1)）"
 
 #: docs/python/shortcuts.md
 msgid "the method itself: it sends and returns the response"
-msgstr ""
+msgstr "方法自身：它发送请求并返回响应"
 
 #: docs/python/shortcuts.md
 msgid "`operations.create_aes_key_request(256)`, the function of each start: [below](1)"
-msgstr ""
+msgstr "`operations.create_aes_key_request(256)`，即每个起始方法的函数：[见下文](1)"
 
 #: docs/python/shortcuts.md
 msgid "the keyword of the field, or the [request form](1)"
-msgstr ""
+msgstr "该字段的关键字参数，或[请求形式](1)"
 
 #: docs/python/shortcuts.md
 msgid "What Rust has besides (a method per attribute, `.extractable(false)`; the refinements of the calls that are Rust only) is an attribute of `attributes=` or a field by name: [the Rust shortcuts](1)."
-msgstr ""
+msgstr "Rust 还具有的内容（每个属性一个方法、`.extractable(false)`；只有 Rust 才有的调用的附加设置）为 `attributes=` 的属性，或按名称给出的字段：[Rust 快捷方法](1)。"
 
 #: docs/python/shortcuts.md
 msgid "What each shortcut puts in the request besides its arguments is the same in every language: [shortcuts.md](1). What is particular to Python:"
-msgstr ""
+msgstr "除参数之外，每个快捷方法在请求中放入的内容在每种语言中都相同：[shortcuts.md](1)。Python 特有的内容："
 
 #: docs/python/shortcuts.md
 msgid "**The order of the attributes** is the order Rust gives them when its refinements are written in the order of this page: `create_aes_key(256, name=\"k\", usage=u, attributes=more)` sends *Cryptographic Algorithm*, *Cryptographic Length*, *Name*, *Cryptographic Usage Mask*, then the attributes of `more`, as `create_aes_key(256).name(\"k\").usage(u)` followed by `.attribute(...)` for each."
-msgstr ""
+msgstr "**属性的顺序**就是按本页顺序书写附加设置时 Rust 所给出的顺序：`create_aes_key(256, name=\"k\", usage=u, attributes=more)` 发送 *Cryptographic Algorithm*、*Cryptographic Length*、*Name*、*Cryptographic Usage Mask*，然后是 `more` 的各属性，与 `create_aes_key(256).name(\"k\").usage(u)` 之后对每个属性使用 `.attribute(...)` 相同。"
 
 #: docs/python/shortcuts.md
 msgid "**The `Attributes` given are not changed.** When the shortcut adds something, the request gets a new list with a copy of each attribute given after its own; one given with `add_raw` stays sent as it is. When it adds nothing (no `name=`, no `usage=`), the request holds the list given, as before."
-msgstr ""
+msgstr "**不会更改所给的 `Attributes`。** 当快捷方法加入内容时，请求得到一个新的列表，其中在自己的属性之后含有所给每个属性的副本；用 `add_raw` 给出的属性仍按原样发送。当它没有加入内容时（没有 `name=`，也没有 `usage=`），请求与以前一样持有所给的列表。"
 
 #: docs/python/shortcuts.md
 msgid "**`create_key_pair(algorithm, length)`** takes both, as Rust does; they start the `common_attributes`. A *Create Key Pair* without them (the algorithm in a template, a vendor's attributes) is the request form, `client.send(CreateKeyPairRequest(common_attributes=...))`. `name=` and `usage=` are pairs, private then public: a single one is a `TypeError`."
-msgstr ""
+msgstr "**`create_key_pair(algorithm, length)`** 与 Rust 一样接受两者；它们位于 `common_attributes` 的开头。没有它们的 *Create Key Pair*（算法在模板中、使用厂商的属性）使用请求形式 `client.send(CreateKeyPairRequest(common_attributes=...))`。`name=` 和 `usage=` 是一对值，先私钥后公钥：只给出一个为 `TypeError`。"
 
 #: docs/python/shortcuts.md
 msgid "**`register(object)`** reads the *Object Type* from the object (`SymmetricKey(...).to_item()` is a *Symmetric Key*). `object_type=` given says it instead, for an item that is not a managed object the library knows; without it, such an item is a `ValueError`."
-msgstr ""
+msgstr "**`register(object)`** 从对象读取 *Object Type*（`SymmetricKey(...).to_item()` 为 *Symmetric Key*）。给出的 `object_type=` 会代替它，用于不是库所知道的托管对象的条目；没有它时，这样的条目为 `ValueError`。"
 
 #: docs/python/shortcuts.md
 msgid "**A tag where an *Attribute Reference* goes** (`delete_attribute`, `attribute_references` of `get_attributes`) is the reference to the attribute of that tag, a standard one or one with a tag of a vendor; a pair of texts is the name of a vendor attribute, its vendor and its name ([vendors](1)); an item is sent as it is."
-msgstr ""
+msgstr "**在使用 *Attribute Reference* 的地方给出的标签**（`delete_attribute`、`get_attributes` 的 `attribute_references`）就是对该标签的属性的引用，可以是标准属性，也可以是带有厂商标签的属性；一对文本是厂商属性的名称，即其厂商和名称（[厂商](1)）；条目则按原样发送。"
 
 #: docs/python/shortcuts.md
 msgid "With batches, asyncio, Call and previews"
-msgstr ""
+msgstr "与批处理、asyncio、Call 和预览一起使用"
 
 #: docs/python/shortcuts.md
 msgid "A batch has the same methods: each adds the request it builds and gives the receipt its result is read with ([batches](1))."
-msgstr ""
+msgstr "批处理有同样的方法：每个都加入它所构造的请求，并给出用来读取其结果的回执（[批处理](1)）。"
 
 #: docs/python/shortcuts.md
 msgid "Without blocking: asyncio"
-msgstr ""
+msgstr "不阻塞：asyncio"
 
 #: docs/python/shortcuts.md
 msgid "`AsyncPool` has the same methods as coroutines ([asyncio](1)):"
-msgstr ""
+msgstr "`AsyncPool` 以协程形式具有同样的方法（[asyncio](1)）："
 
 #: docs/python/shortcuts.md
 msgid "Rust's `.asynchronous(indicator)` is a field of `Call`, which every method of the client and of the asynchronous pool takes as `call=`; an answer left pending raises `Pending` ([batches](1)). A batch says it for all its requests (`Batch(client, asynchronous=...)`)."
-msgstr ""
+msgstr "Rust 的 `.asynchronous(indicator)` 是 `Call` 的一个字段，客户端和异步连接池的每个方法都以 `call=` 接受它；仍处于待处理状态的响应会引发 `Pending`（[批处理](1)）。批处理为其全部请求指定它（`Batch(client, asynchronous=...)`）。"
 
 #: docs/python/shortcuts.md
 msgid "The settings of one call"
-msgstr ""
+msgstr "单个调用的设置"
 
 #: docs/python/shortcuts.md
 msgid "The settings of one request, before the connection's, are the other fields of `Call` ([settings](1)):"
-msgstr ""
+msgstr "单个请求的、优先于连接设置的各设置，就是 `Call` 的其他字段（[设置](1)）："
 
 #: docs/python/shortcuts.md
 msgid "The request without sending it"
-msgstr ""
+msgstr "得到请求而不发送它"
 
 #: docs/python/shortcuts.md
 msgid "Each of the 24 starts is also a function of `kmipkit.operations`, named after its method with `_request`, that takes the same arguments and returns the request the method would send, without sending it: Rust's `.into_request()`, Go's `New...Request`. The request is then what any request is: sent (`client.send`), checked (`client.validate_request`, Rust's `.validate()`), shown (`client.preview_request`, Rust's `.preview()`), kept, or added to a batch (`batch.add`). The first program of this page does it."
-msgstr ""
+msgstr "24 个起始方法中的每一个也是 `kmipkit.operations` 的一个函数，以其方法的名称加上 `_request` 命名，接受同样的参数，并返回该方法会发送的请求，而不发送它：相当于 Rust 的 `.into_request()`、Go 的 `New...Request`。这样得到的请求与任何请求一样：可以发送（`client.send`）、检查（`client.validate_request`，即 Rust 的 `.validate()`）、显示（`client.preview_request`，即 Rust 的 `.preview()`）、保留或加入批处理（`batch.add`）。本页的第一个程序就是这样做的。"
 
 #: docs/python/shortcuts.md
 msgid "`client.validate_request(request)`, `client.preview_request(request)`; on the asynchronous pool, `await pool.validate_request(request)`"
-msgstr ""
+msgstr "`client.validate_request(request)`、`client.preview_request(request)`；在异步连接池上为 `await pool.validate_request(request)`"
 
 #: docs/python/shortcuts.md
 msgid "A batch keeps the same request in the receipt its method gives: `client.batch().create_aes_key(256).request`."
-msgstr ""
+msgstr "批处理在其方法所给出的回执中保留同样的请求：`client.batch().create_aes_key(256).request`。"
 
 #: docs/python/shortcuts.md
 msgid "A field no shortcut has"
-msgstr ""
+msgstr "没有快捷方法的字段"
 
 #: docs/python/shortcuts.md
 msgid "Every field of the request is a keyword of its method, the shortcuts' included: `client.get(key, key_wrap_type=KeyWrapType.AS_REGISTERED)`. The request form (`operations.GetRequest(...)`, sent with `client.send`) has the same fields; a program writes it to keep a request, build it in one place and send it in another, or add it to a batch with `batch.add` ([requests as objects](1))."
-msgstr ""
+msgstr "请求的每个字段都是其方法的关键字参数，快捷方法的也是如此：`client.get(key, key_wrap_type=KeyWrapType.AS_REGISTERED)`。请求形式（`operations.GetRequest(...)`，用 `client.send` 发送）具有同样的字段；程序用它来保留请求，在一处构造而在另一处发送，或用 `batch.add` 加入批处理（[作为对象的请求](1)）。"
 
 #: docs/python/shortcuts.md
 msgid "`client.retire(unique_identifier, reason, state=None)` is Rust's `client.retire`: not the shortcut of one request but three, each in a message of its own (*Get Attributes* of the *State*, *Revoke* only if the object is Active, *Destroy*), and it returns the `DestroyResponse`. In KMIP 3.0, where *Revoke* always makes the object Compromised, it sends *Deactivate* in its place unless the reason is a compromise. `reason` is an `Item`, as `RevocationReason(code).to_item()` makes it; a `RevocationReason` itself raises `TypeError`. `state=State.DEACTIVATED` gives the state the program knows and saves the first. An `AsyncPool` has it too, as a coroutine with the same arguments: `await pool.retire(unique_identifier, reason)`, whose requests the pool sends one after the other on one of its connections. `Batch` has no `retire`: it has no request to put in a batch ([where retire is](1))."
-msgstr ""
+msgstr "`client.retire(unique_identifier, reason, state=None)` 就是 Rust 的 `client.retire`：它不是单个请求的快捷方法，而是三个请求，每个在各自的消息中（对 *State* 的 *Get Attributes*、只在对象为 Active 时使用的 *Revoke*、*Destroy*），并返回 `DestroyResponse`。在 KMIP 3.0 中，*Revoke* 总是使对象成为 Compromised，因此除非原因是泄露，否则它改为发送 *Deactivate*。`reason` 是 `Item`，由 `RevocationReason(code).to_item()` 创建；`RevocationReason` 自身会引发 `TypeError`。`state=State.DEACTIVATED` 给出程序所知道的状态，并省去第一个请求。`AsyncPool` 也有它，为具有同样参数的协程：`await pool.retire(unique_identifier, reason)`，连接池在自己的一个连接上逐个发送其各请求。`Batch` 没有 `retire`：它没有可以放入批处理的请求（[哪里有 retire](1)）。"
 
 #: docs/python/shortcuts.md
 msgid "`bindings/python/tests/test_shortcuts.py` checks that the 24 starts are methods of `Client`, `AsyncPool` and `Batch` with Rust's arguments in Rust's order, required, and functions of `kmipkit.operations` with the same parameters; compares the preview of the request each builds (with every refinement of this page), by the method and by the function, with the one the request form builds; and makes round trips: with the test server of the repository (*Create*, *Register*, *Get*, *Get Attributes*, *Locate* by name, *Activate*, *Revoke*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Encrypt* and *Decrypt*, a batch, the asynchronous pool), and, for *Create Key Pair*, *Sign*, *Signature Verify*, *MAC* and *MAC Verify*, which that server does not have, with a server in memory behind `Client.over`. *Re-key*, *Re-key Key Pair* and *Certify* are checked by the preview only."
-msgstr ""
+msgstr "`bindings/python/tests/test_shortcuts.py` 检查 24 个起始方法是否为 `Client`、`AsyncPool` 和 `Batch` 的方法，具有 Rust 的参数，采用 Rust 的顺序，并且是必需的，以及是否为 `kmipkit.operations` 中具有同样参数的函数；把每个方法和函数所构造的请求（使用本页的每个附加设置）的预览与请求形式所构造的比较；并进行往返测试：使用仓库的测试服务器（*Create*、*Register*、*Get*、*Get Attributes*、按名称的 *Locate*、*Activate*、*Revoke*、*Destroy*、*Add*、*Set*、*Modify* 和 *Delete Attribute*、*Encrypt* 和 *Decrypt*、批处理、异步连接池），而对于该服务器所没有的 *Create Key Pair*、*Sign*、*Signature Verify*、*MAC* 和 *MAC Verify*，则使用 `Client.over` 之后的内存中的服务器。*Re-key*、*Re-key Key Pair* 和 *Certify* 只通过预览检查。"
 
 #: docs/python/keys.md
 msgid "What a program does with the objects of a KMIP server: make them, find them, put them in use, rotate and retire them, read and change their attributes, take them out and bring them in, and have certificates issued. The programs are [`key_lifecycle.py`](1), [`wrap_export.py`](2) and [`certificate.py`](3); the fragments below use a connected `client` ([connecting](4))."
-msgstr ""
+msgstr "程序对 KMIP 服务器的对象所做的事：创建、查找、启用、轮换和退役它们，读取和更改其属性，取出和放入它们，以及签发证书。这些程序为 [`key_lifecycle.py`](1)、[`wrap_export.py`](2) 和 [`certificate.py`](3)；下面的片段使用已连接的 `client`（[连接](4)）。"
 
 #: docs/python/keys.md
 msgid "Make a key pair (RSA, elliptic curve) or derive a key"
-msgstr ""
+msgstr "创建密钥对（RSA、椭圆曲线）或派生密钥"
 
 #: docs/python/keys.md
 msgid "A key on a KMIP server has a *state*. It is created Pre-Active (nobody can use it yet), becomes Active, and is revoked (Deactivated or Compromised) when it is retired. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(key_id, reason.to_item())` does the right thing in every state (below)."
-msgstr ""
+msgstr "KMIP 服务器上的密钥有*状态*。它创建时为 Pre-Active（还没有人可以使用它），之后成为 Active，并在退役时吊销（Deactivated 或 Compromised）。KMIP 只在 Pre-Active 或 Deactivated 状态下销毁对象（KMIP 2.1 §6.1.15），Compromised 的对象则成为 Destroyed Compromised（状态模型，§4.57），因此要先使 Active 的密钥停止使用（*Revoke*，在 KMIP 3.0 中为 *Deactivate*）：这适用于每台服务器。库不检查状态；由服务器检查。服务器可能不执行该规则；Cosmian KMS 5.30.0 会执行（它以 *Wrong Key Lifecycle State* 拒绝，见[验证](1)）。KMIP 没有规定 *Re-key* 会更改旧密钥的状态：有些服务器在 Re-key 之后使其处于 Deactivated 状态（Cosmian KMS 5.30.0 就是如此），这时可以不经吊销就将其销毁。Cosmian KMS 5.30.0 还会拒绝吊销仍为 Pre-Active 的密钥，除非原因是泄露。`client.retire(key_id, reason.to_item())` 在每种状态下都会进行正确的处理（见下文）。"
 
 #: docs/python/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(unique_identifier=key_id)` gives the key ([D17](1))."
@@ -2011,35 +2011,35 @@ msgstr "Cosmian KMS 5.30.0 会拒绝对 Deactivated 密钥的 *Get*，因此每�
 
 #: docs/python/keys.md
 msgid "Each call is a shortcut of the Rust client, with its name and its arguments ([shortcuts](1)): `create_aes_key` is a *Create* of a *Symmetric Key* whose attributes are *Cryptographic Algorithm* AES, *Cryptographic Length*, then the *Name* and the *Cryptographic Usage Mask*. `create_symmetric_key(algorithm, length)` is the same for any algorithm, and `create(object_type, attributes=...)` takes the attributes as a list ([how lists are built](2))."
-msgstr ""
+msgstr "每个调用都是 Rust 客户端的一个快捷方法，名称和参数相同（[快捷方法](1)）：`create_aes_key` 是对 *Symmetric Key* 的 *Create*，其属性为 *Cryptographic Algorithm* AES、*Cryptographic Length*，然后是 *Name* 和 *Cryptographic Usage Mask*。`create_symmetric_key(algorithm, length)` 对任何算法做同样的事，`create(object_type, attributes=...)` 则以列表形式接受属性（[如何构造列表](2)）。"
 
 #: docs/python/keys.md
 msgid "`create_key_pair(algorithm, length, usage=(private, public))` makes a private and a public key at once; `common_attributes`, `private_key_attributes` and `public_key_attributes` add to what each gets ([certificates](1))."
-msgstr ""
+msgstr "`create_key_pair(algorithm, length, usage=(private, public))` 同时创建私钥和公钥；`common_attributes`、`private_key_attributes` 和 `public_key_attributes` 增加每个密钥所得到的属性（[证书](1)）。"
 
 #: docs/python/keys.md
 msgid "`deactivate`, `archive`, `recover`, `obliterate` and the other operations of a key's life are methods too ([every operation](1))."
-msgstr ""
+msgstr "`deactivate`、`archive`、`recover`、`obliterate` 以及密钥生命周期的其他操作也都是方法（[每个操作](1)）。"
 
 #: docs/python/keys.md
 msgid "`client.retire(key_id, reason.to_item())` takes an object out of use whatever its state: a convenience of this library over standard operations, not an operation of KMIP. It sends, each in a message of its own: *Get Attributes* of the object's *State* (only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say); *Revoke* with the reason, only if the state is *Active* (in KMIP 3.0, *Deactivate* unless the reason is a compromise); and *Destroy*, whose response it returns. `state=State.ACTIVE` gives the state the program knows and saves the *Get Attributes*. The first request that fails raises, and what was done stays done ([retiring an object](1)): `client.retire(rotated, reason.to_item())`."
-msgstr ""
+msgstr "`client.retire(key_id, reason.to_item())` 无论对象处于什么状态都会使其停止使用：它是该库基于标准操作提供的便利功能，而不是 KMIP 的操作。它发送以下内容，每个在各自的消息中：对象的 *State* 的 *Get Attributes*（只读取状态：响应中库无法读取的属性会搁置一旁，无论选项如何指定）；带有原因的 *Revoke*，只在状态为 *Active* 时（在 KMIP 3.0 中，除非原因是泄露，否则为 *Deactivate*）；以及 *Destroy*，并返回其响应。`state=State.ACTIVE` 给出程序所知道的状态，并省去 *Get Attributes*。第一个失败的请求会引发异常，已完成的内容不会撤销（[使对象退役](1)）：`client.retire(rotated, reason.to_item())`。"
 
 #: docs/python/keys.md
 msgid "A *Create* whose answer was lost may have made the key, so it is never sent again by itself: find it by name before trying again ([what is sent again](1))."
-msgstr ""
+msgstr "响应丢失的 *Create* 可能已经创建了密钥，因此绝不会自动再次发送它：在再次尝试之前，请按名称查找它（[什么会再次发送](1)）。"
 
 #: docs/python/keys.md
 msgid "A key pair is two objects, made by one *Create Key Pair*. The algorithm and the length go in the common attributes; `name=` and `usage=` are the private key's, then the public key's: in KMIP a name is of one object only. An elliptic-curve pair names its curve with *Cryptographic Domain Parameters* in the common attributes:"
-msgstr ""
+msgstr "密钥对是两个对象，由一次 *Create Key Pair* 创建。算法和长度放入公共属性；`name=` 和 `usage=` 先是私钥的，后是公钥的：在 KMIP 中，一个名称只属于一个对象。椭圆曲线密钥对在公共属性中用 *Cryptographic Domain Parameters* 指明其曲线："
 
 #: docs/python/keys.md
 msgid "`private_key_attributes=` and `public_key_attributes=` add an attribute for one key only; *Re-key Key Pair* rotates a pair, `client.re_key_key_pair(private_key)`."
-msgstr ""
+msgstr "`private_key_attributes=` 和 `public_key_attributes=` 只为其中一个密钥加入属性；*Re-key Key Pair* 轮换密钥对，`client.re_key_key_pair(private_key)`。"
 
 #: docs/python/keys.md
 msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key* has no shortcut: its fields by name):"
-msgstr ""
+msgstr "从另一个密钥派生的密钥，这里使用 PBKDF2 从服务器所持有的机密派生（*Derive Key* 没有快捷方法：按名称给出其各字段）："
 
 #: docs/python/keys.md
 msgid "A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with [*Register*](1). Split keys are `client.create_split_key` and `client.join_split_key`. Which algorithms, lengths and curves a server has is the server's to say: [what was tested](2) lists them for the servers this project tests against."
@@ -2047,35 +2047,35 @@ msgstr "不是密钥的机密（密码、种子）是 *Secret Data* 对象，用
 
 #: docs/python/keys.md
 msgid "Attributes are given to *Create* and *Register* as an `Attributes` list ([how lists are built](1)). On an existing object they are read and changed one by one, each attribute an `Item`:"
-msgstr ""
+msgstr "属性以 `Attributes` 列表的形式交给 *Create* 和 *Register*（[如何构造列表](1)）。对于现有的对象，则逐个读取和更改，每个属性为一个 `Item`："
 
 #: docs/python/keys.md
 msgid "An *Attribute Reference*, what `attribute_references` and `attribute_reference` hold, is the tag of an attribute (`Tag.STATE`), which the method turns into the reference, or an item (`Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.STATE)` is the same; a vendor's attribute named by its vendor and name is a structure, [vendors](1)). A server may refuse to change the attributes it manages itself (*State*, *Unique Identifier*): that is a `ServerError`."
-msgstr ""
+msgstr "*Attribute Reference*，即 `attribute_references` 和 `attribute_reference` 所含的内容，是属性的标签（`Tag.STATE`），由方法将其转换为引用；或为条目（`Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.STATE)` 与此相同；以厂商和名称指明的厂商属性为结构，见[厂商](1)）。服务器可以拒绝更改由它自己管理的属性（*State*、*Unique Identifier*）：这为 `ServerError`。"
 
 #: docs/python/keys.md
 msgid "A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Type*, and in 3.0 an attribute for each kind of link (*Replacement Object Link*...). `Item.link_tag(link_type, version)` is the tag of the link in a version, `Item.link(link_type, id, version)` makes the attribute, and `item.as_link()` reads one in either form, as `(link_type, id)`:"
-msgstr ""
+msgstr "到另一个对象的链接在 KMIP 2.0 和 2.1 中为 *Link*，带有 *Link Type*；在 3.0 中则每种链接有一个属性（*Replacement Object Link*……）。`Item.link_tag(link_type, version)` 是链接在某个版本中的标签，`Item.link(link_type, id, version)` 创建该属性，`item.as_link()` 以 `(link_type, id)` 形式读取两种形式中的任何一种："
 
 #: docs/python/keys.md
 msgid "`maximum_items` and `offset_items` page through many results; `located_items` says how many there are, if the server tells."
-msgstr ""
+msgstr "`maximum_items` 和 `offset_items` 对大量结果分页；`located_items` 说明有多少个，如果服务器给出。"
 
 #: docs/python/keys.md
 msgid "**Bringing a key in** is *Register*, with the object as an `Item`. `SymmetricKey` and its `KeyBlock` build it from named fields, and `register` reads its *Object Type* from it, as Rust's `client.register(object)` does:"
-msgstr ""
+msgstr "**放入密钥**使用 *Register*，对象为 `Item`。`SymmetricKey` 及其 `KeyBlock` 根据具名字段构造它，`register` 从中读取其 *Object Type*，与 Rust 的 `client.register(object)` 相同："
 
 #: docs/python/keys.md
 msgid "The other objects of *Register* are built the same way; `register` reads the `ObjectType` of each, and `object_type=` says it for an item that is not one of them:"
-msgstr ""
+msgstr "*Register* 的其他对象以同样的方式构造；`register` 读取每个对象的 `ObjectType`，对于不属于它们的条目则由 `object_type=` 指明："
 
 #: docs/python/keys.md
 msgid "They are the item `Item.structure(Tag.SYMMETRIC_KEY, Item.structure(Tag.KEY_BLOCK, ...))` would be ([items](1)); the `repr` of a `KeyBlock` leaves its key material out."
-msgstr ""
+msgstr "它们就是 `Item.structure(Tag.SYMMETRIC_KEY, Item.structure(Tag.KEY_BLOCK, ...))` 所创建的条目（[条目](1)）；`KeyBlock` 的 `repr` 略去其密钥材料。"
 
 #: docs/python/keys.md
 msgid "**Taking it out in the clear** is *Get*; `key_bytes` reads the key out of the object in any format whose material is bytes (Raw, PKCS #8...). A server gives a key out like this only if it is extractable and not sensitive."
-msgstr ""
+msgstr "**以明文取出密钥**使用 *Get*；`key_bytes` 从对象中读取密钥，适用于材料为字节的任何格式（Raw、PKCS #8……）。只有当密钥可提取且不敏感时，服务器才会这样给出它。"
 
 #: docs/python/keys.md
 msgid "**Taking it out wrapped**: the same *Get*, with a *Key Wrapping Specification* that names the key to wrap it with. AES Key Wrap without encoding gives what any implementation of RFC 3394 unwraps:"
