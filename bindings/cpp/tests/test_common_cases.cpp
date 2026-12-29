@@ -586,7 +586,7 @@ int main() {
             Batch batch = on.client.batch();
             CallOptions call;
             call.client_correlation_value = "first";
-            batch.error_continuation(BatchErrorContinuationOption::Continue).call_options(call).any_order();
+            batch.error_continuation(spec::BatchErrorContinuationOption::Continue).call_options(call).any_order();
             (void)batch.add(destroy("a-key"));
             on.client.set_request_hook([](const Item&) { return Verdict::refuse("not now"); });
             const auto refused = error_of<RefusedError>([&] { (void)batch.send(); }, ErrorKind::Refused);
