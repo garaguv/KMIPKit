@@ -1278,10 +1278,8 @@ msgid "A request is a plain object. It can be built first and sent later, sent t
 msgstr "请求是普通的对象。可以先构造而之后发送，可以发送两次，也可以在两次发送之间更改：它所含的内容在发送时复制。响应是一个 record，其各值在到达时就已复制到 Java 中：其中没有任何内容指向库，在客户端关闭之后仍然有效。"
 
 #: docs/java/requests.md
-#, fuzzy
-#| msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know. The other way round, for a name that a program reads from its configuration, `Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` and `Kmip.tagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.valueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.tagInVersion` does of a tag. `Kmip.tagWireName(tag)` and `Kmip.valueWireName(tag, value)` give the name of JSON and XML; `Kmip.allTags()` is every tag, and `Kmip.valuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
 msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know. The other way round, for a name that a program reads from its configuration, `Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` and `Kmip.tagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.valueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.tagInVersion` does of a tag. `Kmip.tagWireName(tag)` and `Kmip.valueWireName(tag, value)` give the name of JSON and XML; `Kmip.allTags()` is every tag, and `Kmip.valuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. `Kmip.valueName`, `Kmip.tagName` and `Kmip.tagInVersion` were there before; the rest is from 1.6.0 on."
-msgstr "枚举是 `int`，而不是 Java 的 `enum`，这样绑定不认识的值（厂商的，或更新的 KMIP 的）可以原样发送和接收。`Kmip.valueName(Tag.STATE, value)` 给出值的名称，`Kmip.tagName(tag)` 给出标签的名称；对于不认识的编号，两者都返回 null。反过来，对于程序从配置中读取的名称，`Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` 和 `Kmip.tagFromName(\"Unique Identifier\")` 接受规范中的名称，或 JSON 和 XML 中的名称（`SHA_256`、`UniqueIdentifier`），写法须与其中完全一致；`Kmip.valueInVersion(tag, value, version)` 说明某个 KMIP 版本是否具有某个值，与 `Kmip.tagInVersion` 对标签所做的相同。`Kmip.tagWireName(tag)` 和 `Kmip.valueWireName(tag, value)` 给出 JSON 和 XML 中的名称；`Kmip.allTags()` 是所有标签，`Kmip.valuesOf(tag)` 是标签所含枚举的每个值，或其掩码的每个位。*PKCS#11 Function* 和 *PKCS#11 Return Code* 使用 PKCS#11 的名称（`C_Initialize`、`OK`），而消息中含有的是它们的编号。以上全部自 1.6.0 起。"
+msgstr "枚举是 `int`，而不是 Java 的 `enum`，这样绑定不认识的值（厂商的，或更新的 KMIP 的）可以原样发送和接收。`Kmip.valueName(Tag.STATE, value)` 给出值的名称，`Kmip.tagName(tag)` 给出标签的名称；对于不认识的编号，两者都返回 null。反过来，对于程序从配置中读取的名称，`Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` 和 `Kmip.tagFromName(\"Unique Identifier\")` 接受规范中的名称，或 JSON 和 XML 中的名称（`SHA_256`、`UniqueIdentifier`），写法须与其中完全一致；`Kmip.valueInVersion(tag, value, version)` 说明某个 KMIP 版本是否具有某个值，与 `Kmip.tagInVersion` 对标签所做的相同。`Kmip.tagWireName(tag)` 和 `Kmip.valueWireName(tag, value)` 给出 JSON 和 XML 中的名称；`Kmip.allTags()` 是所有标签，`Kmip.valuesOf(tag)` 是标签所含枚举的每个值，或其掩码的每个位。*PKCS#11 Function* 和 *PKCS#11 Return Code* 使用 PKCS#11 的名称（`C_Initialize`、`OK`），而消息中含有的是它们的编号。`Kmip.valueName`、`Kmip.tagName` 和 `Kmip.tagInVersion` 以前就有；其余自 1.6.0 起。"
 
 #: docs/java/requests.md
 msgid "An identifier is a text the server chose. Where KMIP allows other forms, an `Id` says which:"
@@ -1888,10 +1886,8 @@ msgid "`.privateKeyAttribute(item)` and `.publicKeyAttribute(item)` add an attri
 msgstr "`.privateKeyAttribute(item)` 和 `.publicKeyAttribute(item)` 只为一个密钥增加属性。"
 
 #: docs/java/keys.md
-#, fuzzy
-#| msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key* has no shortcut: the request form):"
 msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key*, in the request form):"
-msgstr "由另一个对象派生的密钥，这里使用 PBKDF2，从服务器所持有的机密派生（*Derive Key* 没有快捷方法：使用请求形式）："
+msgstr "由另一个对象派生的密钥，这里使用 PBKDF2，从服务器所持有的机密派生（*Derive Key*，使用请求形式）："
 
 #: docs/java/keys.md
 msgid "A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with [*Register*](1). Split keys are `client.createSplitKey` and `client.joinSplitKey`. Which algorithms, lengths and curves a server has is the server's to say: [what was tested](2) lists them for the servers this project tests against."
@@ -4130,8 +4126,6 @@ msgid "`incoming()` fails as `accept()` does, but for the handshake. Closing an 
 msgstr "除握手之外，`incoming()` 的失败方式与 `accept()` 相同。关闭没有进行握手的 `Incoming` 会关闭其连接，`isClosed()` 说明是否已不能再进行握手。"
 
 #: docs/java/server-requests.md
-#, fuzzy
-#| msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. Java has no socket made from a number: the system's `setsockopt` is called with `java.lang.foreign`. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
 msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. Java has no socket made from a number: the system's `setsockopt` is called with `java.lang.foreign`. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
 msgstr "`incoming.socket()`（自 1.6.0 起）是其套接字的编号（文件描述符，在 Windows 上为 `SOCKET`），用于监听器没有相应设置的选项。Java 无法根据编号创建套接字：请用 `java.lang.foreign` 调用系统的 `setsockopt`。套接字仍归库所有：不要关闭、读取或写入它，也不要在握手之后使用它。"
 

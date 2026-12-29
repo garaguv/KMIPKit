@@ -3182,8 +3182,6 @@ msgid "`listener.close()` ends the `accept` that waits, and releases the port. T
 msgstr "`listener.close()` 结束正在等待的 `accept`，并释放端口。之前接受的连接会继续：由 `connection.close()` 结束每一个。其 `serve` 以 `closedHere` 为 true 的 `ConnectionFailure` 失败：连接是由程序关闭的，而不是丢失的。处理程序的函数可以对自己的连接调用它：它不等待，`serve` 在该函数结束之后失败。`listener.closed` 和 `connection.closed` 说明是否已调用 `close`。"
 
 #: docs/node/server-requests.md
-#, fuzzy
-#| msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
 msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
 msgstr "`incoming.socket`（自 1.6.0 起）是其套接字的编号（文件描述符，在 Windows 上为 `SOCKET`），用于监听器没有相应设置的选项。它供原生模块使用：Node.js 不能为不是由它打开的套接字设置任何选项。套接字仍归库所有：不要关闭、读取或写入它，也不要在握手之后使用它。"
 
@@ -3300,10 +3298,8 @@ msgid "`crlFile`, `crlFiles` (a list), `crlPem`"
 msgstr "`crlFile`、`crlFiles`（列表）、`crlPem`"
 
 #: docs/node/server-requests.md
-#, fuzzy
-#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on"
-msgstr "吊销列表，会在其中查找连接方的证书及其证书链。其中所有文件和文本的每个列表都算数。自 1.6.0 起"
+msgstr "吊销列表，会在其中查找连接方的证书及其证书链。三者中的列表都算数。自 1.6.0 起"
 
 #: docs/node/server-requests.md
 msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on"

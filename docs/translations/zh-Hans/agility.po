@@ -1334,8 +1334,6 @@ msgid "Its functions are called on the thread that uses the connection, the prog
 msgstr "它的各函数在使用该连接的线程上调用，可能是程序的线程，也可能是库的线程，并且可能在存储关闭之后片刻仍会调用。"
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "**What its trace, its hook and its transport use lives until the client is freed**, which for a central server may be after `kmip_agility_store_free`: the client may be waiting for the server then, and is freed when the server says something or the client's timeout ends. A program with something to free then fills a `kmip_relay` with `kmip_client_relay`, puts its own function in `close` and what it is called with in `close_user`, frees the client there first, with `kmip_client_free`, and gives the relay to `kmip_agility_connecting_relay`. The rest of `kmip_relay`, `kmip_relay_give` and `KMIP_RELAY_MESSAGE`, `KMIP_RELAY_CLOSED` and `KMIP_RELAY_FAILED` are what the two libraries tell each other: a program uses none."
 msgid "**What its trace, its hook and its transport use must live until the client is freed**, which for a central server may be after `kmip_agility_store_free`: the client may be waiting for the server then, and is freed when the server says something or the client's timeout ends. A program with something to free then fills a `kmip_relay` with `kmip_client_relay`, puts its own function in `close` and what it is called with in `close_user`, frees the client there first, with `kmip_client_free`, and gives the relay to `kmip_agility_connecting_relay`. The rest of `kmip_relay`, `kmip_relay_give` and `KMIP_RELAY_MESSAGE`, `KMIP_RELAY_CLOSED` and `KMIP_RELAY_FAILED` are what the two libraries tell each other: a program uses none."
 msgstr "**它的跟踪、钩子和传输所使用的内容，必须存续到该客户端释放为止**；对于中央服务器，这可能在 `kmip_agility_store_free` 之后：那时客户端可能正在等待服务器，并在服务器发来内容或客户端的超时时间结束时释放。需要在那时释放某些内容的程序，用 `kmip_client_relay` 填写一个 `kmip_relay`，把自己的函数放入 `close`，把调用该函数时所用的内容放入 `close_user`，在该函数中先用 `kmip_client_free` 释放客户端，并把该 relay 交给 `kmip_agility_connecting_relay`。`kmip_relay` 的其余内容、`kmip_relay_give` 以及 `KMIP_RELAY_MESSAGE`、`KMIP_RELAY_CLOSED` 和 `KMIP_RELAY_FAILED` 是两个库相互告知的内容：程序不使用其中任何一个。"
 
@@ -5096,10 +5094,8 @@ msgid "When there is nothing more, ask for the result."
 msgstr "没有更多内容时，索取结果。"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "A task that is not run to its end is closed. If the server had already made a new key, the result has it, as when the call is cancelled. The task lives in the memory of the program: if the program ends in the middle, begin again. A rotation that was cut is seen by looking for the key by its name, and a migration goes on by itself."
 msgid "A task that is not run to its end is closed. If the server had already made a new key, the result has it, as when the call is cancelled. The task lives in the memory of the program: if the program ends in the middle, begin again. A rotation that was cut is seen by looking for the key by its name. A migration that was cut stays as it is until the program begins it again, and then goes on with the [new key it had made](1), if it can."
-msgstr "没有运行到结束的任务要关闭。如果服务器已经创建了新密钥，结果中含有它，与取消调用时相同。任务存在于程序的内存中：如果程序中途结束，请重新开始。中断的轮换可以通过按名称查找密钥来发现，迁移则会自行继续。"
+msgstr "没有运行到结束的任务要关闭。如果服务器已经创建了新密钥，结果中含有它，与取消调用时相同。任务存在于程序的内存中：如果程序中途结束，请重新开始。中断的轮换可以通过按名称查找密钥来发现。中断的迁移会保持原样，直到程序再次开始它；那时如果可以，它会使用[已创建的新密钥](1)继续进行。"
 
 #: docs/agility.md
 msgid "The requests may have a plaintext: do not log them, nor write them to a disk."
@@ -5630,10 +5626,8 @@ msgid "The reports as JSON"
 msgstr "JSON 格式的报告"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "A program that keeps the reports, or hands them to another one, has each as one JSON document. It is the same in the eight languages, and [the C library](1) gives nothing else. A later version may add a key, and does not change one; the order of the keys says nothing. No document has a key, a password or a PIN. The texts of a server and of a program are in them as they came: JSON has their control characters escaped, and whoever shows them has to do it again."
 msgid "A program that keeps the reports, or hands them to another one, has each as one JSON document. It is the same in the eight languages, and [the C library](1) gives nothing else. A later version may add a field, and does not change one; the order of the fields says nothing. No document has the bytes of a cryptographic key, a password or a PIN. The texts of a server and of a program are in them as they came: JSON has their control characters escaped, and whoever shows them has to do it again."
-msgstr "要保留报告或把它们交给另一个程序的程序，可以把每个报告作为一个 JSON 文档取得。它在八种语言中都相同，而 [C 库](1)不给出其他形式。之后的版本可能会增加键，但不会更改已有的键；键的顺序不表示任何含义。任何文档都不含密钥、密码或 PIN。服务器和程序的文本按原样包含在其中：JSON 会对其中的控制字符转义，而显示它们的程序必须再次转义。"
+msgstr "要保留报告或把它们交给另一个程序的程序，可以把每个报告作为一个 JSON 文档取得。它在八种语言中都相同，而 [C 库](1)不给出其他形式。之后的版本可能会增加字段，但不会更改已有的字段；字段的顺序不表示任何含义。任何文档都不含密码学密钥的字节、密码或 PIN。服务器和程序的文本按原样包含在其中：JSON 会对其中的控制字符转义，而显示它们的程序必须再次转义。"
 
 #: docs/agility.md
 msgid "[What a KMS can do of a policy](1) (from 1.6.0 on)"
@@ -5656,10 +5650,8 @@ msgid "[Its certificates](1)"
 msgstr "[它的证书](1)"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "It is `to_json()` in Rust, `json()` in Java, `Json` in C#, `json` in C++, Python and Node.js, and `JSON` in Go, where the first one is a `KMSReport`. In Rust, and in the first three of Java, it is written from the fields that the value has; elsewhere it is what the library gave, and in a value that the program made it is empty or null. For the keys that a program left, the [CSV and the CBOM](1) are written from the fields in every language."
 msgid "It is `to_json()` in Rust, `json()` in Java, `Json` in C#, `json` in C++, Python and Node.js, and `JSON` in Go, where the first one is a `KMSReport`. In Rust, and in the first three of Java, it is written from the fields that the value has; elsewhere it is what the library gave, and in a value that the program made it is empty or null. The [CSV and the CBOM](1) of an inventory that the program filtered have the keys that remain in it, in every language."
-msgstr "在 Rust 中为 `to_json()`，在 Java 中为 `json()`，在 C# 中为 `Json`，在 C++、Python 和 Node.js 中为 `json`，在 Go 中为 `JSON`；在 Go 中第一个是 `KMSReport`。在 Rust 中，以及 Java 的前三个中，它由值所具有的字段写出；在其他情况下，它是库所给出的内容，在由程序创建的值中则为空或 null。对于程序所保留的密钥，[CSV 和 CBOM](1) 在每种语言中都由各字段写出。"
+msgstr "在 Rust 中为 `to_json()`，在 Java 中为 `json()`，在 C# 中为 `Json`，在 C++、Python 和 Node.js 中为 `json`，在 Go 中为 `JSON`；在 Go 中第一个是 `KMSReport`。在 Rust 中，以及 Java 的前三个中，它由值所具有的字段写出；在其他情况下，它是库所给出的内容，在由程序创建的值中则为空或 null。在每种语言中，经程序筛选的清单的 [CSV 和 CBOM](1) 都含有清单中留下的密钥。"
 
 #: docs/agility.md
 msgid "A `KmsReport`:"
