@@ -4179,7 +4179,7 @@ msgstr "Eine *Maximum Response Size* von 0 wird abgelehnt, bevor etwas gesendet 
 
 #: docs/configuration.md
 msgid "*Maximum Response Size* is not taken from `.limits(...)`: `max_message_size` is what the library reads, a guard against a broken server, in the encoding of the connection; the field is a promise about the server's answer, counted in TTLV, that some servers do not honour. A program that wants both says both. The order of a batch is the batch's: `Batch::any_order`. In the bindings, but C, a batch has `keep_payloads` too, off by default: its results then give the payload of every answer as an item, those that were read too, which reads each twice ([languages](1)). From 1.5.0 on."
-msgstr "*Maximum Response Size* wird nicht aus `.limits(...)` übernommen: `max_message_size` ist, was die Bibliothek liest, ein Schutz gegen einen defekten Server, in der Kodierung der Verbindung; das Feld ist eine Zusage über die Antwort des Servers, in TTLV gezählt, die manche Server nicht einhalten. Ein Programm, das beides will, gibt beides an. Die Reihenfolge eines Batches ist Sache des Batches: `Batch::any_order`. In den Bindings, außer in C, hat ein Batch auch `keep_payloads`, standardmäßig ausgeschaltet: Seine Ergebnisse geben dann den Payload jeder Antwort als Item, auch derer, die gelesen wurden, wodurch jede zweimal gelesen wird ([Sprachen](1)). Ab 1.5.0."
+msgstr "*Maximum Response Size* wird nicht aus `.limits(...)` übernommen: `max_message_size` ist, was die Bibliothek liest, ein Schutz gegen einen defekten Server, in der Kodierung der Verbindung; das Feld ist eine Zusage über die Antwort des Servers, in TTLV gezählt, die manche Server nicht einhalten. Ein Programm, das beides will, gibt beides an. Die Reihenfolge eines Batches ist Sache des Batches: `Batch::any_order`. In den Bindings, außer in C, hat ein Batch auch `keep_payloads`, standardmäßig ausgeschaltet: Seine Ergebnisse geben dann das Payload jeder Antwort als Item, auch derer, die gelesen wurden, wodurch jede zweimal gelesen wird ([Sprachen](1)). Ab 1.5.0."
 
 #: docs/configuration.md
 msgid "Where KMIP servers differ, the default is what KMIP says ([interop.md](1)). What a known server needs is its **profile**, `.profile(profiles::cosmian_kms(\"5.30.0\")?)`; what the builder says comes before the profile, and what a call or a batch says comes before the builder (`client.get(id).mask_names(MaskNames::Number)`, `client.batch().mask_names(..)`, `CallOptions` for `send_with`). The full inventory, with what each profile sets, is in [profiles.md](2)."
@@ -4259,7 +4259,7 @@ msgstr "Testen, dass ein Server nur die Formen der Profile schreibt (`Strict`)."
 
 #: docs/configuration.md
 msgid "What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`Keep`) is read without it and the attribute is kept as it arrived in `unread_attributes`. A raw send gives the payload whole either way ([profiles](1))."
-msgstr "Was mit einer Antwort geschieht, deren Attribut nicht so ist, wie KMIP es definiert: Die Antwort schlägt fehl, oder (`Keep`) sie wird ohne das Attribut gelesen, und es wird so, wie es ankam, in `unread_attributes` aufbewahrt. Ein rohes Senden gibt den Payload so oder so ganz zurück ([Profile](1))."
+msgstr "Was mit einer Antwort geschieht, deren Attribut nicht so ist, wie KMIP es definiert: Die Antwort schlägt fehl, oder (`Keep`) sie wird ohne das Attribut gelesen, und es wird so, wie es ankam, in `unread_attributes` aufbewahrt. Ein rohes Senden gibt das Payload so oder so ganz zurück ([Profile](1))."
 
 #: docs/configuration.md
 msgid "A server sends such attributes and the rest of the response is needed."
@@ -5455,7 +5455,7 @@ msgstr "Was der Server geantwortet hat, ist keine gültige KMIP-Antwort: kein TT
 
 #: docs/diagnostics.md
 msgid "Not TTLV: check that the port is the server's KMIP port and the encoding is the one it speaks; a trace cannot show bytes that are not a message. Not KMIP: look at the message with a trace. A server that is not strict may need one of [these settings](1) or its [profile](2); a raw send shows the payload as it arrived ([below](3))."
-msgstr "Kein TTLV: prüfen, ob der Port der KMIP-Port des Servers ist und die Kodierung die, die er spricht; ein Trace kann keine Bytes zeigen, die keine Nachricht sind. Kein KMIP: die Nachricht mit einem Trace ansehen. Ein Server, der nicht strikt ist, braucht womöglich eine [dieser Einstellungen](1) oder sein [Profil](2); ein rohes Senden zeigt den Payload so, wie er ankam ([siehe unten](3))."
+msgstr "Kein TTLV: prüfen, ob der Port der KMIP-Port des Servers ist und die Kodierung die, die er spricht; ein Trace kann keine Bytes zeigen, die keine Nachricht sind. Kein KMIP: die Nachricht mit einem Trace ansehen. Ein Server, der nicht strikt ist, braucht womöglich eine [dieser Einstellungen](1) oder sein [Profil](2); ein rohes Senden zeigt das Payload so, wie er ankam ([siehe unten](3))."
 
 #: docs/diagnostics.md
 msgid "The server refused or failed: the error has its *Result Reason* and message."
@@ -5579,7 +5579,7 @@ msgstr "Jede Antwort behält die Nachricht, aus der sie gelesen wurde, Byte für
 
 #: docs/diagnostics.md
 msgid "For a response the library refuses to read once it has its tree (a field KMIP does not define there, an attribute not as KMIP defines it), the trace shows it (it is traced before it is interpreted), and a tree can be written in the standard XML form with everything in it (in Rust `kmipkit::codec::xml::encode`). A message that does not even give a tree, TTLV that is not valid (`Error::Decode`) or JSON or XML that is not KMIP in that encoding (`Error::DecodeText`: a name KMIP does not define, an answer in another KMIP version), has no `Response` event: the trace has only the `Failed` one, and the error says where in the message and what was found. A raw send in the same encoding fails the same way. To see such an answer, keep it in the error ([below](1)); over TTLV, which has no names, the same request may also be read, and a raw send shows what the server answered. A raw send (in Rust `Client::send_raw`, and `aio::Client::send_raw` without blocking) sends a request and gives the payload of its response as a tree, unread, with every attribute where the server put it ([profiles](2), which names it in every language; the asynchronous pools have it as well)."
-msgstr "Bei einer Antwort, die die Bibliothek zu lesen ablehnt, obwohl sie ihren Baum schon hat (ein Feld, das KMIP dort nicht definiert, ein Attribut, das nicht so ist, wie KMIP es definiert), zeigt der Trace sie (sie wird aufgezeichnet, bevor sie interpretiert wird), und ein Baum lässt sich in der XML-Form des Standards mit allem darin schreiben (in Rust `kmipkit::codec::xml::encode`). Eine Nachricht, die nicht einmal einen Baum ergibt, also TTLV, das nicht gültig ist (`Error::Decode`), oder JSON oder XML, das in dieser Kodierung kein KMIP ist (`Error::DecodeText`: ein Name, den KMIP nicht definiert, eine Antwort in einer anderen KMIP-Version), hat kein Ereignis `Response`: Der Trace hat nur das Ereignis `Failed`, und der Fehler sagt, wo in der Nachricht und was gefunden wurde. Ein rohes Senden in derselben Kodierung schlägt genauso fehl. Um eine solche Antwort zu sehen, behalten Sie sie im Fehler ([siehe unten](1)); über TTLV, das keine Namen hat, lässt sich dieselbe Anfrage womöglich auch lesen, und ein rohes Senden zeigt, was der Server geantwortet hat. Ein rohes Senden (in Rust `Client::send_raw`, und `aio::Client::send_raw` ohne zu blockieren) sendet eine Anfrage und gibt den Payload ihrer Antwort als Baum, nicht gelesen, mit jedem Attribut dort, wo der Server es hingesetzt hat ([Profile](2), wo es für jede Sprache genannt ist; die asynchronen Pools haben es ebenfalls)."
+msgstr "Bei einer Antwort, die die Bibliothek zu lesen ablehnt, obwohl sie ihren Baum schon hat (ein Feld, das KMIP dort nicht definiert, ein Attribut, das nicht so ist, wie KMIP es definiert), zeigt der Trace sie (sie wird aufgezeichnet, bevor sie interpretiert wird), und ein Baum lässt sich in der XML-Form des Standards mit allem darin schreiben (in Rust `kmipkit::codec::xml::encode`). Eine Nachricht, die nicht einmal einen Baum ergibt, also TTLV, das nicht gültig ist (`Error::Decode`), oder JSON oder XML, das in dieser Kodierung kein KMIP ist (`Error::DecodeText`: ein Name, den KMIP nicht definiert, eine Antwort in einer anderen KMIP-Version), hat kein Ereignis `Response`: Der Trace hat nur das Ereignis `Failed`, und der Fehler sagt, wo in der Nachricht und was gefunden wurde. Ein rohes Senden in derselben Kodierung schlägt genauso fehl. Um eine solche Antwort zu sehen, behalten Sie sie im Fehler ([siehe unten](1)); über TTLV, das keine Namen hat, lässt sich dieselbe Anfrage womöglich auch lesen, und ein rohes Senden zeigt, was der Server geantwortet hat. Ein rohes Senden (in Rust `Client::send_raw`, und `aio::Client::send_raw` ohne zu blockieren) sendet eine Anfrage und gibt das Payload ihrer Antwort als Baum, nicht gelesen, mit jedem Attribut dort, wo der Server es hingesetzt hat ([Profile](2), wo es für jede Sprache genannt ist; die asynchronen Pools haben es ebenfalls)."
 
 #: docs/diagnostics.md
 msgid "An answer that arrived whole and cannot be read (TTLV that is not valid, `Error::Decode`; JSON or XML that is not KMIP, `Error::DecodeText`) is shown by none of the tools above. The setting `keep_unread_answer` keeps its start in the error, which gives it to the program that asks (in Rust `Error::unread_answer`). A program that prints the error and then that answer, against a server that answers with a tag KMIP does not have (`kmipkit-test-server --unreadable`, [testing.md](1)), prints:"
@@ -9015,7 +9015,7 @@ msgstr "1. Eine andere wird abgelehnt."
 
 #: docs/envelope/format.md
 msgid "1: AES-256-GCM for the payload, HKDF-SHA-256 to derive its keys. 2, from 1.5.0 on: AES-256-GCM with nonces made by the module, KBKDF ([below](1)). Another is refused."
-msgstr "1: AES-256-GCM für den Payload, HKDF-SHA-256 zum Ableiten seiner Schlüssel. 2, ab 1.5.0: AES-256-GCM mit Nonces, die das Modul erzeugt, KBKDF ([siehe unten](1)). Eine andere wird abgelehnt."
+msgstr "1: AES-256-GCM für das Payload, HKDF-SHA-256 zum Ableiten seiner Schlüssel. 2, ab 1.5.0: AES-256-GCM mit Nonces, die das Modul erzeugt, KBKDF ([siehe unten](1)). Eine andere wird abgelehnt."
 
 #: docs/envelope/format.md
 msgid "Flags"
@@ -9111,7 +9111,7 @@ msgstr "1 bis 1024 Bytes: der Datenschlüssel, wie das KMS ihn verschlüsselt ha
 
 #: docs/envelope/format.md
 msgid "A length of zero or beyond its bound, and data that ends inside the header, are refused before the KMS is asked anything. A rewrap writes a new key part and leaves the fixed part and the payload as they are."
-msgstr "Eine Länge von null oder über ihrer Grenze und Daten, die innerhalb des Headers enden, werden abgelehnt, bevor das KMS nach irgendetwas gefragt wird. Ein neues Verpacken schreibt einen neuen Schlüsselteil und lässt den festen Teil und den Payload, wie sie sind."
+msgstr "Eine Länge von null oder über ihrer Grenze und Daten, die innerhalb des Headers enden, werden abgelehnt, bevor das KMS nach irgendetwas gefragt wird. Ein neues Verpacken schreibt einen neuen Schlüsselteil und lässt den festen Teil und das Payload, wie sie sind."
 
 #: docs/envelope/format.md
 msgid "The data key is wrapped by *Encrypt* with the KMS key, *Cryptographic Parameters* {AES, GCM}, the IV, and the bound part as *Authenticated Encryption Additional Data*; it is unwrapped by *Decrypt* with the same. The bound part and not the whole fixed part, so that a data key reused for several messages ([envelope.md](1)) needs one *Encrypt* only: the salt and the commitment differ from message to message. What ties the key part to its message is the commitment."
@@ -9147,11 +9147,11 @@ msgstr "Die ersten 7 Bytes jeder Nonce."
 
 #: docs/envelope/format.md
 msgid "Opening derives the commitment from the data key the KMS gave back and compares it with the fixed part's in constant time, before anything is decrypted: a key part taken from other data, or a data key that is not this data's, fails there. The commitment also makes the payload open with one data key only, which AES-GCM alone does not promise."
-msgstr "Das Öffnen leitet die Bindung aus dem Datenschlüssel ab, den das KMS zurückgegeben hat, und vergleicht sie in konstanter Zeit mit der im festen Teil, bevor irgendetwas entschlüsselt wird: Ein Schlüsselteil, der von anderen Daten stammt, oder ein Datenschlüssel, der nicht zu diesen Daten gehört, scheitert dort. Die Bindung sorgt auch dafür, dass sich der Payload nur mit einem einzigen Datenschlüssel öffnen lässt, was AES-GCM allein nicht zusichert."
+msgstr "Das Öffnen leitet die Bindung aus dem Datenschlüssel ab, den das KMS zurückgegeben hat, und vergleicht sie in konstanter Zeit mit der im festen Teil, bevor irgendetwas entschlüsselt wird: Ein Schlüsselteil, der von anderen Daten stammt, oder ein Datenschlüssel, der nicht zu diesen Daten gehört, scheitert dort. Die Bindung sorgt auch dafür, dass sich das Payload nur mit einem einzigen Datenschlüssel öffnen lässt, was AES-GCM allein nicht zusichert."
 
 #: docs/envelope/format.md
 msgid "The payload: STREAM"
-msgstr "Der Payload: STREAM"
+msgstr "Das Payload: STREAM"
 
 #: docs/envelope/format.md
 msgid "In suite 1. The data is cut in segments of the segment size; the last has from 1 byte to the segment size, or is empty if the data is. A reader of suite 1 also accepts an empty last segment after full ones, although nothing that seals writes it: 1.x always did, and what it reads is read for ever. Suite 2 refuses it. Each segment is encrypted with AES-256-GCM:"
@@ -9255,7 +9255,7 @@ msgstr "Eine Nachricht hat höchstens 2^32 Segmente."
 
 #: docs/envelope/format.md
 msgid "From 1.5.0 on. The fixed part and the key part are those above, with 2 in the byte of the suite. The keys and the payload are others."
-msgstr "Ab 1.5.0. Der feste Teil und der Schlüsselteil sind die von oben, mit 2 im Byte der Suite. Die Schlüssel und der Payload sind andere."
+msgstr "Ab 1.5.0. Der feste Teil und der Schlüsselteil sind die von oben, mit 2 im Byte der Suite. Die Schlüssel und das Payload sind andere."
 
 #: docs/envelope/format.md
 msgid "**Keys.** Two values of 32 bytes are derived from the data key with KBKDF (NIST SP 800-108) in counter mode with HMAC-SHA-256, a counter of 32 bits before the rest and the length at the end. One block is enough, so each is"
@@ -16243,7 +16243,7 @@ msgstr "`protocol::message`, und nur dort (die Dokumentation des Moduls hat die 
 
 #: docs/versioning.md
 msgid "An operation's payload changes"
-msgstr "Der Payload einer Operation ändert sich"
+msgstr "Das Payload einer Operation ändert sich"
 
 #: docs/versioning.md
 msgid "*Unique Identifier* is optional in the requests of 2.x (ID Placeholder) and required in 3.0"

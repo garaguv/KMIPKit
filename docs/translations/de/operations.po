@@ -3303,7 +3303,7 @@ msgstr "**Erforderlich.** *Asynchronous Correlation Value* der Anfrage, nach der
 
 #: docs/rust/operations/poll.md
 msgid "The fields of the payload, except those with a vendor's tag."
-msgstr "Die Felder des Payload, außer denen mit dem Tag eines Herstellers."
+msgstr "Die Felder des Payloads, außer denen mit dem Tag eines Herstellers."
 
 #: docs/rust/operations/poll.md
 msgid "**Asking without a pause**: wait between one and the next."

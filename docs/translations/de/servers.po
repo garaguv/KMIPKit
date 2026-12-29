@@ -15,7 +15,7 @@ msgstr "Wie es hier geschrieben wird"
 
 #: docs/vendors.md
 msgid "A tag: a field of a payload or of the *Server Information*, or an attribute"
-msgstr "Ein Tag: ein Feld eines Payload oder der *Server Information*, oder ein Attribut"
+msgstr "Ein Tag: ein Feld eines Payloads oder der *Server Information*, oder ein Attribut"
 
 #: docs/vendors.md
 msgid "`540000` to `54FFFF`"
@@ -127,7 +127,7 @@ msgstr "Ein Enumerationswert eines Herstellers kommt überall dorthin, wo der St
 
 #: docs/vendors.md
 msgid "An item with a vendor's tag goes as an attribute, with the same method as a KMIP attribute (`attribute` in Rust, Java and C++, `WithAttribute` in C# and Go, `add_item` and `addItem` of `Attributes` in Python and Node.js, `kmip_attributes_add_item` in C), or as a field of the request payload. Such a field belongs to the call, not to the request: a request put in a batch does not carry it. In a batch it is given to one request, by its receipt (`Batch::extensions`, `kmip_batch_set_extensions` in C)."
-msgstr "Ein Item mit dem Tag eines Herstellers geht als Attribut mit, mit derselben Methode wie ein KMIP-Attribut (`attribute` in Rust, Java und C++, `WithAttribute` in C# und Go, `add_item` und `addItem` von `Attributes` in Python und Node.js, `kmip_attributes_add_item` in C), oder als Feld des Payload der Anfrage. Ein solches Feld gehört zum Aufruf, nicht zur Anfrage: Eine Anfrage in einem Batch überträgt es nicht. In einem Batch wird es einer einzelnen Anfrage über ihren Receipt gegeben (`Batch::extensions`, `kmip_batch_set_extensions` in C)."
+msgstr "Ein Item mit dem Tag eines Herstellers geht als Attribut mit, mit derselben Methode wie ein KMIP-Attribut (`attribute` in Rust, Java und C++, `WithAttribute` in C# und Go, `add_item` und `addItem` von `Attributes` in Python und Node.js, `kmip_attributes_add_item` in C), oder als Feld des Payloads der Anfrage. Ein solches Feld gehört zum Aufruf, nicht zur Anfrage: Eine Anfrage in einem Batch überträgt es nicht. In einem Batch wird es einer einzelnen Anfrage über ihren Receipt gegeben (`Batch::extensions`, `kmip_batch_set_extensions` in C)."
 
 #: docs/vendors.md
 msgid "KMIP has two ways for a vendor's attribute. One has a tag of the vendor (`cosmian::Tag::CertificateAttributes`), and is named by that tag where an *Attribute Reference* goes, as a standard attribute is. The other is a *Vendor Attribute*: an *Attribute* structure that names itself by its *Vendor Identification* and its *Attribute Name*, with a value of any type. Any program can make up one: many servers store what they do not know."
@@ -187,7 +187,7 @@ msgstr "Jede Sprache hat ihn: Rust `kmipkit::vendors::cosmian::CertificateAttrib
 
 #: docs/vendors.md
 msgid "Every response keeps the fields of its payload whose tag is in the extension range, as they arrived (in Rust, its `extensions` field), instead of the error an unexpected field is. A field of KMIP that does not belong in the payload is still an error. An attribute the library cannot read as a KMIP attribute is kept whole, as it arrived."
-msgstr "Jede Antwort behält die Felder ihres Payload, deren Tag im Erweiterungsbereich liegt, wie sie ankamen (in Rust ihr Feld `extensions`), statt des Fehlers, der ein unerwartetes Feld sonst ist. Ein Feld von KMIP, das nicht in den Payload gehört, bleibt ein Fehler. Ein Attribut, das die Bibliothek nicht als KMIP-Attribut lesen kann, wird ganz behalten, wie es ankam."
+msgstr "Jede Antwort behält die Felder ihres Payloads, deren Tag im Erweiterungsbereich liegt, wie sie ankamen (in Rust ihr Feld `extensions`), statt des Fehlers, der ein unerwartetes Feld sonst ist. Ein Feld von KMIP, das nicht in das Payload gehört, bleibt ein Fehler. Ein Attribut, das die Bibliothek nicht als KMIP-Attribut lesen kann, wird ganz behalten, wie es ankam."
 
 #: docs/vendors.md
 msgid "Nothing of it is interpreted until the program asks, with the vendor's reader: one per tag of the vendor, on responses and on attribute lists, and one per enumeration the vendor extends. A reader gives nothing if the item is not there, and fails if it is there with another type (which is what happens when the server is not that vendor's). Any item can also be read by its tag, for what no table has."
@@ -247,7 +247,7 @@ msgstr "Was in der Datei steht, ist für immer öffentlich, unter der Lizenz die
 
 #: docs/vendors.md
 msgid "1. Copy the example"
-msgstr ""
+msgstr "1. Das Beispiel kopieren"
 
 #: docs/vendors.md
 msgid "[`vendors/example.yaml`](1) has everything a vendor can add, and explains each key where it is used: what it is, what happens without it, and a common mistake. Save it as `vendor.yaml`, anywhere."
@@ -259,7 +259,7 @@ msgstr "Sie werden viel weniger brauchen. Das ist eine vollständige Datei:"
 
 #: docs/vendors.md
 msgid "2. Fill it in"
-msgstr ""
+msgstr "2. Es ausfüllen"
 
 #: docs/vendors.md
 msgid "Change what it says for what your product has, and delete the rest. [The page of the format](1) has every key in a table. With the first line of the example, an editor completes the keys and marks the mistakes while you write ([which editors](2))."
@@ -287,7 +287,7 @@ msgstr "**`evidence`** ist die Stelle, an der man nachlesen kann, dass es so ist
 
 #: docs/vendors.md
 msgid "3. Check it"
-msgstr ""
+msgstr "3. Es prüfen"
 
 #: docs/vendors.md
 msgid "[Install the command line](1) and run it on your file. It needs no server, nor a copy of this repository:"
@@ -303,7 +303,7 @@ msgstr "Probieren Sie sie, wenn Sie können, auch gegen Ihren Server aus: [Laden
 
 #: docs/vendors.md
 msgid "4. Send it"
-msgstr ""
+msgstr "4. Es senden"
 
 #: docs/vendors.md
 msgid "A pull request with that file and nothing else, in a folder of `vendors/` with the short name of the product: `vendors/acme/vendor.yaml`."
@@ -675,15 +675,15 @@ msgstr "Die Zeilen von Cosmian sind in 5.30.0 `verified`: Sie wurden aus dessen 
 
 #: docs/vendors.md
 msgid "Vendor items are kept at two places: the fields of a response payload and the attributes. A vendor field inside another structure of KMIP (a *Key Block*, for example) is still an unexpected field."
-msgstr "Items von Herstellern werden an zwei Stellen behalten: den Feldern des Payload einer Antwort und den Attributen. Ein Herstellerfeld in einer anderen Struktur von KMIP (zum Beispiel einem *Key Block*) bleibt ein unerwartetes Feld."
+msgstr "Items von Herstellern werden an zwei Stellen behalten: den Feldern des Payloads einer Antwort und den Attributen. Ein Herstellerfeld in einer anderen Struktur von KMIP (zum Beispiel einem *Key Block*) bleibt ein unerwartetes Feld."
 
 #: docs/vendors.md
 msgid "A request payload received by this library (server-to-client operations) does not keep vendor fields."
-msgstr "Ein Anfrage-Payload, den diese Bibliothek empfängt (Operationen vom Server zum Client), behält keine Herstellerfelder."
+msgstr "Ein Anfrage-Payload, das diese Bibliothek empfängt (Operationen vom Server zum Client), behält keine Herstellerfelder."
 
 #: docs/vendors.md
 msgid "An operation of a vendor (a value `8XXXXXXX` of *Operation*) has no request of its own: it is asked for by its number and the fields of its payload, with `Client::send_operation` and `Batch::add_operation` (1.4.0). It can be neither checked nor previewed without sending it."
-msgstr "Eine Operation eines Herstellers (ein Wert `8XXXXXXX` von *Operation*) hat keine eigene Anfrage: Sie wird über ihre Nummer und die Felder ihres Payload verlangt, mit `Client::send_operation` und `Batch::add_operation` (1.4.0). Sie lässt sich weder prüfen noch als Vorschau ansehen, ohne sie zu senden."
+msgstr "Eine Operation eines Herstellers (ein Wert `8XXXXXXX` von *Operation*) hat keine eigene Anfrage: Sie wird über ihre Nummer und die Felder ihres Payloads verlangt, mit `Client::send_operation` und `Batch::add_operation` (1.4.0). Sie lässt sich weder prüfen noch als Vorschau ansehen, ohne sie zu senden."
 
 #: docs/vendors.md
 msgid "The standard *Vendor Attribute* structure (`Attribute::Vendor`) and *Message Extension* are part of KMIP, not of this: they work without any table. The version of the product declared for a connection does not refuse a vendor attribute that the version does not have."
@@ -691,103 +691,103 @@ msgstr "Die Standardstruktur *Vendor Attribute* (`Attribute::Vendor`) und *Messa
 
 #: docs/vendors.md
 msgid "`send_raw` and `send_operation` send the *Message Extensions* of their call, and give the payload of the answer, without those of the answer. A critical one is an error there too."
-msgstr ""
+msgstr "`send_raw` und `send_operation` senden die *Message Extensions* ihres Aufrufs und geben das Payload der Antwort zurück, ohne die der Antwort. Eine kritische ist auch dort ein Fehler."
 
 #: docs/vendors.md
 msgid "A `vendor.yaml` loaded by a program is known to the library that loaded it. The library of [crypto-agility](1) is another, with the tables built into it only. The key `vendor` of a profile file takes only those too: the program names a product it loaded in the vendors of the connection."
-msgstr ""
+msgstr "Eine von einem Programm geladene `vendor.yaml` kennt die Bibliothek, die sie geladen hat. Die Bibliothek der [Kryptoagilität](1) ist eine andere, die nur die in sie eingebauten Tabellen hat. Auch der Schlüssel `vendor` einer Profildatei nimmt nur diese: Ein Programm nennt ein Produkt, das es geladen hat, bei den Herstellern der Verbindung."
 
 #: docs/profiles.md
 msgid "Server profiles and settings"
-msgstr ""
+msgstr "Serverprofile und Einstellungen"
 
 #: docs/profiles.md
 msgid "KMIP servers differ: in the forms they read where KMIP allows two, and in what they do where they do not follow KMIP. This library does what KMIP says unless it is told otherwise, and keeps what each known server needs in a **profile**: the settings that make the client work with one product at one version, each with the reason."
-msgstr ""
+msgstr "KMIP-Server unterscheiden sich: in den Formen, die sie lesen, wo KMIP zwei erlaubt, und in dem, was sie tun, wo sie KMIP nicht folgen. Diese Bibliothek tut, was KMIP sagt, sofern ihr nichts anderes gesagt wird, und hält, was jeder bekannte Server braucht, in einem **Profil** fest: den Einstellungen, mit denen der Client mit einem Produkt in einer Version funktioniert, jede mit dem Grund."
 
 #: docs/profiles.md
 msgid "The examples of this page use the profile of Cosmian KMS 5.30.0 because it was the first one written. Nothing here is particular to it: any profile, built in or loaded from a file, is used the same way."
-msgstr ""
+msgstr "Die Beispiele dieser Seite verwenden das Profil von Cosmian KMS 5.30.0, weil es das erste war, das geschrieben wurde. Nichts hier ist ihm eigen: Jedes Profil, eingebaut oder aus einer Datei geladen, wird auf dieselbe Weise verwendet."
 
 #: docs/profiles.md
 msgid "[Three levels](1): the call, the connection, the profile, the standard."
-msgstr ""
+msgstr "[Drei Ebenen](1): der Aufruf, die Verbindung, das Profil, der Standard."
 
 #: docs/profiles.md
 msgid "[Profiles](1): which exist, how to choose one, and what an unknown version does."
-msgstr ""
+msgstr "[Profile](1): welche es gibt, wie man eines wählt und was eine unbekannte Version bewirkt."
 
 #: docs/profiles.md
 msgid "[Detecting the profile of a server](1): asking the server what it is, and which profile there is for it."
-msgstr ""
+msgstr "[Das Profil eines Servers erkennen](1): den Server fragen, was er ist und welches Profil es für ihn gibt."
 
 #: docs/profiles.md
 msgid "[Loading a profile at run time](1): a profile in a file, for a server the library has none for."
-msgstr ""
+msgstr "[Ein Profil zur Laufzeit laden](1): ein Profil in einer Datei, für einen Server, für den die Bibliothek keines hat."
 
 #: docs/profiles.md
 msgid "[Making a profile with the probe](1): measuring a server there is no profile for."
-msgstr ""
+msgstr "[Ein Profil mit der Sonde erstellen](1): einen Server messen, für den es kein Profil gibt."
 
 #: docs/profiles.md
 msgid "[Every point where servers differ](1): the inventory, with the default, the setting, and who may change it."
-msgstr ""
+msgstr "[Jeder Punkt, an dem sich Server unterscheiden](1): das Inventar, mit der Voreinstellung, der Einstellung und wer sie ändern darf."
 
 #: docs/profiles.md
 msgid "[Adding a profile](1)."
-msgstr ""
+msgstr "[Ein Profil hinzufügen](1)."
 
 #: docs/profiles.md
 msgid "The decisions are [0022](1) and [0031](2); the format of a profile is [profiles/format.md](3); the program that writes one is [probe.md](4); what the library does for each server it was tested against is in [interop.md](5)."
-msgstr ""
+msgstr "Die Entscheidungen sind [0022](1) und [0031](2); das Format eines Profils steht in [profiles/format.md](3); das Programm, das eines schreibt, in [probe.md](4); was die Bibliothek für jeden Server tut, gegen den sie getestet wurde, in [interop.md](5)."
 
 #: docs/profiles.md
 msgid "Three levels"
-msgstr ""
+msgstr "Drei Ebenen"
 
 #: docs/profiles.md
 msgid "What a message uses is decided, the most specific first, by:"
-msgstr ""
+msgstr "Was eine Nachricht verwendet, entscheidet, das Spezifischste zuerst:"
 
 #: docs/profiles.md
 msgid "**The call**: `Call` (`client.create_aes_key(256).mask_names(MaskNames::Number)`), `Batch` (`client.batch().mask_names(..)`), and `CallOptions` for a request built by hand (`send_with`, `send_raw`, `validate_request`, `preview_request`); the asynchronous client has the same. In C, `kmip_call` and `kmip_batch_set_call`."
-msgstr ""
+msgstr "**Der Aufruf**: `Call` (`client.create_aes_key(256).mask_names(MaskNames::Number)`), `Batch` (`client.batch().mask_names(..)`) und `CallOptions` für eine von Hand gebaute Anfrage (`send_with`, `send_raw`, `validate_request`, `preview_request`); der asynchrone Client hat dasselbe. In C `kmip_call` und `kmip_batch_set_call`."
 
 #: docs/profiles.md
 msgid "**The connection**: `Client::builder(host)` and the pools made from it, or `Client::set_settings` later ([on a live connection](1)). In C, `kmip_options`, or `kmip_client_set_settings` later."
-msgstr ""
+msgstr "**Die Verbindung**: `Client::builder(host)` und die daraus erzeugten Pools, oder später `Client::set_settings` ([an einer bestehenden Verbindung](1)). In C `kmip_options`, oder später `kmip_client_set_settings`."
 
 #: docs/profiles.md
 msgid "**The server's profile**, if the connection has one (`ClientBuilder::profile`; in C, `profile_product` and `profile_version` of `kmip_options`)."
-msgstr ""
+msgstr "**Das Profil des Servers**, wenn die Verbindung eines hat (`ClientBuilder::profile`; in C `profile_product` und `profile_version` von `kmip_options`)."
 
 #: docs/profiles.md
 msgid "**The standard**, for what none of them says."
-msgstr ""
+msgstr "**Der Standard**, für das, was keines davon sagt."
 
 #: docs/profiles.md
 msgid "The result does not depend on the order in which a builder is told things: `.mask_names(..)` before or after `.profile(..)` comes first either way. `Settings` holds the same choices as values, for a program that reads them from its configuration (`ClientBuilder::settings`, `Call::settings`, `Settings::or` to merge two)."
-msgstr ""
+msgstr "Das Ergebnis hängt nicht von der Reihenfolge ab, in der einem Builder Dinge gesagt werden: `.mask_names(..)` vor oder nach `.profile(..)` hat so oder so Vorrang. `Settings` enthält dieselben Entscheidungen als Werte, für ein Programm, das sie aus seiner Konfiguration liest (`ClientBuilder::settings`, `Call::settings`, `Settings::or`, um zwei zusammenzuführen)."
 
 #: docs/profiles.md
 msgid "A program that talks to several servers makes one client for each, with that server's profile, and the same calls go to all of them: it never asks which server it is talking to."
-msgstr ""
+msgstr "Ein Programm, das mit mehreren Servern spricht, erzeugt für jeden einen Client mit dem Profil dieses Servers, und dieselben Aufrufe gehen an alle: Es fragt nie, mit welchem Server es spricht."
 
 #: docs/profiles.md
 msgid "Every language has every setting, the profile, and the three levels; only the spelling changes. Each value is an enumeration of the language; what is not given (`null`, `None`, `0`) is left to the next level. The pages of each language say more: [C](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "Jede Sprache hat jede Einstellung, das Profil und die drei Ebenen; nur die Schreibweise ändert sich. Jeder Wert ist eine Enumeration der Sprache; was nicht angegeben ist (`null`, `None`, `0`), bleibt der nächsten Ebene überlassen. Die Seiten jeder Sprache sagen mehr: [C](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
 
 #: docs/profiles.md
 msgid "Every profile, built in and loaded"
-msgstr ""
+msgstr "Jedes Profil, eingebaut und geladen"
 
 #: docs/profiles.md
 msgid "`profiles::tables()` (`profiles::ALL`: the built-in ones)"
-msgstr ""
+msgstr "`profiles::tables()` (`profiles::ALL`: die eingebauten)"
 
 #: docs/profiles.md
 msgid "A profile"
-msgstr ""
+msgstr "Ein Profil"
 
 #: docs/profiles.md
 msgid "`kmip_profile_find(product, version, &profile, &error)`, or `kmip_profile_check`"
@@ -795,127 +795,127 @@ msgstr "`kmip_profile_find(product, version, &profile, &error)` oder `kmip_profi
 
 #: docs/profiles.md
 msgid "...what it sets, and why"
-msgstr ""
+msgstr "… was es setzt und warum"
 
 #: docs/profiles.md
 msgid "...as settings"
-msgstr ""
+msgstr "… als Einstellungen"
 
 #: docs/profiles.md
 msgid "...its name and product"
-msgstr ""
+msgstr "… sein Name und Produkt"
 
 #: docs/profiles.md
 msgid "...where it comes from"
-msgstr ""
+msgstr "… woher es kommt"
 
 #: docs/profiles.md
 msgid "Which profile a server needs"
-msgstr ""
+msgstr "Welches Profil ein Server braucht"
 
 #: docs/profiles.md
 msgid "`client.detect_profile()` (also `.await` on `aio::Client`), `profiles::identify(&answer)`: `Detected`"
-msgstr ""
+msgstr "`client.detect_profile()` (auch `.await` an `aio::Client`), `profiles::identify(&answer)`: `Detected`"
 
 #: docs/profiles.md
 msgid "A profile from a file"
-msgstr ""
+msgstr "Ein Profil aus einer Datei"
 
 #: docs/profiles.md
 msgid "`Profile::from_file(path, version)`, `Profile::from_str(text, version)`, `profiles::load_file`, `load_str`, `validate` (feature `profile-files`)"
-msgstr ""
+msgstr "`Profile::from_file(path, version)`, `Profile::from_str(text, version)`, `profiles::load_file`, `load_str`, `validate` (Feature `profile-files`)"
 
 #: docs/profiles.md
 msgid "...for a connection"
-msgstr ""
+msgstr "… für eine Verbindung"
 
 #: docs/profiles.md
 msgid "`profile_product`, `profile_version` of `kmip_options`"
-msgstr ""
+msgstr "`profile_product`, `profile_version` von `kmip_options`"
 
 #: docs/profiles.md
 msgid "`profile` of the `Options`"
-msgstr ""
+msgstr "`profile` der `Options`"
 
 #: docs/profiles.md
 msgid "The connection's settings"
-msgstr ""
+msgstr "Die Einstellungen der Verbindung"
 
 #: docs/profiles.md
 msgid "fields of `kmip_options`"
-msgstr ""
+msgstr "Felder von `kmip_options`"
 
 #: docs/profiles.md
 msgid "`maskNames` of the `Options`"
-msgstr ""
+msgstr "`maskNames` der `Options`"
 
 #: docs/profiles.md
 msgid "A call's settings"
-msgstr ""
+msgstr "Die Einstellungen eines Aufrufs"
 
 #: docs/profiles.md
 msgid "`client.create(..).mask_names(..)`, `CallOptions` for `send_with`, `send_raw`, `validate_request`, `preview_request`"
-msgstr ""
+msgstr "`client.create(..).mask_names(..)`, `CallOptions` für `send_with`, `send_raw`, `validate_request`, `preview_request`"
 
 #: docs/profiles.md
 msgid "fields of `kmip_call`"
-msgstr ""
+msgstr "Felder von `kmip_call`"
 
 #: docs/profiles.md
 msgid "`Call.maskNames(..)`, given to `send`, `sendRaw`, `validateRequest`, `previewRequest` (of `Client` and `AsyncPool`)"
-msgstr ""
+msgstr "`Call.maskNames(..)`, übergeben an `send`, `sendRaw`, `validateRequest`, `previewRequest` (von `Client` und `AsyncPool`)"
 
 #: docs/profiles.md
 msgid "`Call.WithMaskNames(..)`, given to `Send`, `SendRaw` (of `Client`), `SendAsync`, `SendRawAsync` (of `AsyncPool`), `ValidateRequest`, `PreviewRequest` (of both)"
-msgstr ""
+msgstr "`Call.WithMaskNames(..)`, übergeben an `Send`, `SendRaw` (von `Client`), `SendAsync`, `SendRawAsync` (von `AsyncPool`), `ValidateRequest`, `PreviewRequest` (von beiden)"
 
 #: docs/profiles.md
 msgid "`CallOptions::mask_names`, given to `send`, `send_raw`, `validate_request`, `preview_request` (of `Client` and `AsyncPool`)"
-msgstr ""
+msgstr "`CallOptions::mask_names`, übergeben an `send`, `send_raw`, `validate_request`, `preview_request` (von `Client` und `AsyncPool`)"
 
 #: docs/profiles.md
 msgid "`Call(mask_names=..)`, the `call=` of every operation and of `send`, `send_raw`, `validate_request`, `preview_request`"
-msgstr ""
+msgstr "`Call(mask_names=..)`, das `call=` jeder Operation und von `send`, `send_raw`, `validate_request`, `preview_request`"
 
 #: docs/profiles.md
 msgid "`CallOptions.MaskNames`, given to `SendWith`, `SendRaw`, `ValidateRequest`, `PreviewRequest`, and to `AsyncPool.Go`, `GoRaw`, `SendRaw`"
-msgstr ""
+msgstr "`CallOptions.MaskNames`, übergeben an `SendWith`, `SendRaw`, `ValidateRequest`, `PreviewRequest` und an `AsyncPool.Go`, `GoRaw`, `SendRaw`"
 
 #: docs/profiles.md
 msgid "`maskNames` of the `Call`: the `call` of every operation, and the last argument of `send`, `sendRaw`, `validateRequest`, `previewRequest` (of `Client` and `AsyncPool`)"
-msgstr ""
+msgstr "`maskNames` des `Call`: das `call` jeder Operation und das letzte Argument von `send`, `sendRaw`, `validateRequest`, `previewRequest` (von `Client` und `AsyncPool`)"
 
 #: docs/profiles.md
 msgid "A batch's settings"
-msgstr ""
+msgstr "Die Einstellungen eines Batches"
 
 #: docs/profiles.md
 msgid "The settings as one value"
-msgstr ""
+msgstr "Die Einstellungen als ein Wert"
 
 #: docs/profiles.md
 msgid "`Settings`, a plain object: `{ ...b, ...a }`"
-msgstr ""
+msgstr "`Settings`, ein einfaches Objekt: `{ ...b, ...a }`"
 
 #: docs/profiles.md
 msgid "...given to a connection, a call, a batch"
-msgstr ""
+msgstr "… übergeben an eine Verbindung, einen Aufruf, einen Batch"
 
 #: docs/profiles.md
 msgid "`.settings(s)` of the builder, `Call`, `Batch`, `CallOptions`"
-msgstr ""
+msgstr "`.settings(s)` des Builders, von `Call`, `Batch`, `CallOptions`"
 
 #: docs/profiles.md
 msgid "the fields of `kmip_options`, `kmip_call`"
-msgstr ""
+msgstr "die Felder von `kmip_options`, `kmip_call`"
 
 #: docs/profiles.md
 msgid "A client already connected"
-msgstr ""
+msgstr "Ein schon verbundener Client"
 
 #: docs/profiles.md
 msgid "A listener's forms"
-msgstr ""
+msgstr "Die Formen eines Listeners"
 
 #: docs/profiles.md
 msgid "`naming` of `kmip_listener_options`"
@@ -923,555 +923,555 @@ msgstr "`naming` von `kmip_listener_options`"
 
 #: docs/profiles.md
 msgid "`naming` of the `ListenerOptions`"
-msgstr ""
+msgstr "`naming` der `ListenerOptions`"
 
 #: docs/profiles.md
 msgid "Two servers, one with a profile, and a call with a setting of its own"
-msgstr ""
+msgstr "Zwei Server, einer mit einem Profil, und ein Aufruf mit einer eigenen Einstellung"
 
 #: docs/profiles.md
 msgid "The settings, with the values of each (the default first):"
-msgstr ""
+msgstr "Die Einstellungen, mit den Werten jeder (die Voreinstellung zuerst):"
 
 #: docs/profiles.md
 msgid "C constants"
-msgstr ""
+msgstr "C-Konstanten"
 
 #: docs/profiles.md
 msgid "`negotiation` (the connection only): `Negotiation::{UnreadableIsRefusal, OnlyRefusals}`"
-msgstr ""
+msgstr "`negotiation` (nur die Verbindung): `Negotiation::{UnreadableIsRefusal, OnlyRefusals}`"
 
 #: docs/profiles.md
 msgid "`identifier_check` (no profile sets it): `IdentifierCheck::{Match, Off}`"
-msgstr ""
+msgstr "`identifier_check` (kein Profil setzt es): `IdentifierCheck::{Match, Off}`"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer` (a number of bytes, for diagnosing; no profile sets it): `Some(0)` none, `Some(n)` up to n"
-msgstr ""
+msgstr "`keep_unread_answer` (eine Zahl von Bytes, zur Diagnose; kein Profil setzt es): `Some(0)` keine, `Some(n)` bis zu n"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer`, `int64_t`: 0 nothing said, negative none, positive up to that"
-msgstr ""
+msgstr "`keep_unread_answer`, `int64_t`: 0 nichts angegeben, negativ keine, positiv bis zu so vielen"
 
 #: docs/profiles.md
 msgid "`keepUnreadAnswer`: `Integer`, `null` nothing said, 0 none"
-msgstr ""
+msgstr "`keepUnreadAnswer`: `Integer`, `null` nichts angegeben, 0 keine"
 
 #: docs/profiles.md
 msgid "`KeepUnreadAnswer`: `int?`, `null` nothing said, 0 none"
-msgstr ""
+msgstr "`KeepUnreadAnswer`: `int?`, `null` nichts angegeben, 0 keine"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer`: `std::optional<std::int64_t>`, empty nothing said, 0 none"
-msgstr ""
+msgstr "`keep_unread_answer`: `std::optional<std::int64_t>`, leer nichts angegeben, 0 keine"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer`: `int`, `None` nothing said, 0 none"
-msgstr ""
+msgstr "`keep_unread_answer`: `int`, `None` nichts angegeben, 0 keine"
 
 #: docs/profiles.md
 msgid "`KeepUnreadAnswer`: `int`, 0 nothing said, negative none"
-msgstr ""
+msgstr "`KeepUnreadAnswer`: `int`, 0 nichts angegeben, negativ keine"
 
 #: docs/profiles.md
 msgid "`keepUnreadAnswer`: a number, left out nothing said, 0 none"
-msgstr ""
+msgstr "`keepUnreadAnswer`: eine Zahl, weggelassen nichts angegeben, 0 keine"
 
 #: docs/profiles.md
 msgid "In Go the constants join the type and the value: `MaskNamesNumber`, `JSONNumbersHexadecimal`, `NegotiationOnlyRefusals`. A `Naming` (for a listener, and for encoding an item by hand) says the same with flags, as `kmip_naming` does: `mask_numbers`, `hexadecimal_tags`... in each language's spelling."
-msgstr ""
+msgstr "In Go verbinden die Konstanten den Typ und den Wert: `MaskNamesNumber`, `JSONNumbersHexadecimal`, `NegotiationOnlyRefusals`. Ein `Naming` (für einen Listener und um ein Item von Hand zu kodieren) sagt dasselbe mit Flags, wie es `kmip_naming` tut: `mask_numbers`, `hexadecimal_tags` … in der Schreibweise jeder Sprache."
 
 #: docs/profiles.md
 msgid "A value of an entry is the language's own: `Setting::MaskNames(MaskNames::Number)` in Rust, `KMIP_MASK_NAMES_NUMBER` (with `value_name` `\"Number\"`) in C, `MaskNames.NUMBER` in Java, Python and Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go. The note is the same text everywhere."
-msgstr ""
+msgstr "Ein Wert eines Eintrags ist der der Sprache: `Setting::MaskNames(MaskNames::Number)` in Rust, `KMIP_MASK_NAMES_NUMBER` (mit `value_name` `\"Number\"`) in C, `MaskNames.NUMBER` in Java, Python und Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go. Die Anmerkung ist überall derselbe Text."
 
 #: docs/profiles.md
 msgid "Changing the settings of a live connection"
-msgstr ""
+msgstr "Die Einstellungen einer bestehenden Verbindung ändern"
 
 #: docs/profiles.md
 msgid "`set_settings` (in each language's spelling) changes the settings of one connection: what it says comes over what the connection had, what it does not say stays, and a call still comes first. It applies to the calls that start after it returns, and to the connections the client opens again."
-msgstr ""
+msgstr "`set_settings` (in der Schreibweise jeder Sprache) ändert die Einstellungen einer einzelnen Verbindung: Was es sagt, geht vor dem, was die Verbindung hatte, was es nicht sagt, bleibt, und ein Aufruf hat weiterhin Vorrang. Es gilt für die Aufrufe, die nach seiner Rückkehr beginnen, und für die Verbindungen, die der Client neu öffnet."
 
 #: docs/profiles.md
 msgid "**A client** serves one call at a time. In C the caller keeps that rule, as for every function that takes a `kmip_client`; Java, C#, C++, Python, Go and Node.js hold a lock, so a change made from another thread waits for the call in progress and is never seen half-way by one."
-msgstr ""
+msgstr "**Ein Client** bedient einen Aufruf nach dem anderen. In C hält der Aufrufer diese Regel ein, wie bei jeder Funktion, die einen `kmip_client` nimmt; Java, C#, C++, Python, Go und Node.js halten eine Sperre, eine Änderung aus einem anderen Thread wartet also auf den laufenden Aufruf, und keiner sieht sie je zur Hälfte."
 
 #: docs/profiles.md
 msgid "**A client lent by a pool** keeps the change until it goes back to the pool, which lends it again as the pool's options say: the next borrower never sees what the last one set."
-msgstr ""
+msgstr "**Ein von einem Pool ausgeliehener Client** behält die Änderung, bis er in den Pool zurückgeht, der ihn wieder so ausleiht, wie die Optionen des Pools sagen: Wer ihn als Nächstes ausleiht, sieht nie, was der Letzte gesetzt hat."
 
 #: docs/profiles.md
 msgid "**A pool** has no settings to change once made. Its threads (tasks, goroutines) share them, and what a request would use would depend on when it ran. A request that needs other settings says so itself: a call, or a batch."
-msgstr ""
+msgstr "**Ein Pool** hat keine Einstellungen, die sich nach dem Erzeugen ändern ließen. Seine Threads (Tasks, Goroutinen) teilen sie sich, und was eine Anfrage verwenden würde, hinge davon ab, wann sie lief. Eine Anfrage, die andere Einstellungen braucht, sagt es selbst: ein Aufruf oder ein Batch."
 
 #: docs/profiles.md
 msgid "**An asynchronous pool** can be changed: `aio::Pool::set_settings` in Rust, `kmip_async_pool_set_settings` in C, `AsyncPool.setSettings` in Java, `AsyncPool.set_settings` in Python, `AsyncPool::set_settings` in C++ and `AsyncPool.SetSettings` in C# and Go, `AsyncPool.setSettings` in Node.js. The change does not wait, and holds for the requests that take a connection after it; one already on a connection keeps what it had."
-msgstr ""
+msgstr "**Ein asynchroner Pool** lässt sich ändern: `aio::Pool::set_settings` in Rust, `kmip_async_pool_set_settings` in C, `AsyncPool.setSettings` in Java, `AsyncPool.set_settings` in Python, `AsyncPool::set_settings` in C++ und `AsyncPool.SetSettings` in C# und Go, `AsyncPool.setSettings` in Node.js. Die Änderung wartet nicht und gilt für die Anfragen, die danach eine Verbindung nehmen; eine, die schon auf einer Verbindung ist, behält, was sie hatte."
 
 #: docs/profiles.md
 msgid "Negotiation is not among them: the version is agreed once, when the connection opens."
-msgstr ""
+msgstr "Die Aushandlung gehört nicht dazu: Die Version wird einmal vereinbart, wenn die Verbindung geöffnet wird."
 
 #: docs/profiles.md
 msgid "The profiles built into the library:"
-msgstr ""
+msgstr "Die in die Bibliothek eingebauten Profile:"
 
 #: docs/profiles.md
 msgid "Versions known"
-msgstr ""
+msgstr "Bekannte Versionen"
 
 #: docs/profiles.md
 msgid "Vendor tables"
-msgstr ""
+msgstr "Herstellertabellen"
 
 #: docs/profiles.md
 msgid "What it sets, and the server measured"
-msgstr ""
+msgstr "Was es setzt, und der gemessene Server"
 
 #: docs/profiles.md
 msgid "Cosmian KMS"
-msgstr ""
+msgstr "Cosmian KMS"
 
 #: docs/profiles.md
 msgid "[Cosmian KMS](1); 5.31.0 needs the same"
-msgstr ""
+msgstr "[Cosmian KMS](1); 5.31.0 braucht dasselbe"
 
 #: docs/profiles.md
 msgid "Utimaco ESKM"
-msgstr ""
+msgstr "Utimaco ESKM"
 
 #: docs/profiles.md
 msgid "A server that is not in the table gets its profile from a file ([loading one](1)), which [the probe](2) writes."
-msgstr ""
+msgstr "Ein Server, der nicht in der Tabelle steht, bekommt sein Profil aus einer Datei ([eines laden](1)), die [die Sonde](2) schreibt."
 
 #: docs/profiles.md
 msgid "`profiles::find(product, version)` finds one by the product's name, in any case (`\"Cosmian KMS\"`), or by its name, in lower case with `_` between its words (`\"cosmian_kms\"`, also the name of a built-in profile's function): for a program whose configuration names the server. It finds the profiles built into the library and those [loaded](1); `profiles::tables()` lists them all, `profiles::ALL` the built-in ones."
-msgstr ""
+msgstr "`profiles::find(product, version)` findet eines über den Namen des Produkts, in beliebiger Groß- und Kleinschreibung (`\"Cosmian KMS\"`), oder über seinen Namen, in Kleinbuchstaben mit `_` zwischen den Wörtern (`\"cosmian_kms\"`, auch der Name der Funktion eines eingebauten Profils): für ein Programm, dessen Konfiguration den Server nennt. Es findet die in die Bibliothek eingebauten Profile und die [geladenen](1); `profiles::tables()` listet alle auf, `profiles::ALL` die eingebauten."
 
 #: docs/profiles.md
 msgid "**A profile knows only the versions it was prepared for.** Any other is an error, `profiles::Error::UnknownVersion`, that lists the known ones and, if there is an older one, says to ask for it explicitly:"
-msgstr ""
+msgstr "**Ein Profil kennt nur die Versionen, für die es vorbereitet wurde.** Jede andere ist ein Fehler, `profiles::Error::UnknownVersion`, der die bekannten auflistet und, wenn es eine ältere gibt, sagt, dass man sie ausdrücklich verlangen soll:"
 
 #: docs/profiles.md
 msgid "A newer server may have fixed what the profile works around, or broken something else: only the program can decide to use the profile of another version, and the library does not guess."
-msgstr ""
+msgstr "Ein neuerer Server kann behoben haben, was das Profil umgeht, oder etwas anderes kaputtgemacht haben: Nur das Programm kann entscheiden, das Profil einer anderen Version zu verwenden, und die Bibliothek rät nicht."
 
 #: docs/profiles.md
 msgid "A profile is not about the items a vendor adds to KMIP, which are named by their type where they are used ([vendors.md](1)). It may name its product's vendor tables: the connection is then told the product, as `.vendor(..)` would, so that their names are read in JSON and XML."
-msgstr ""
+msgstr "Ein Profil betrifft nicht die Items, die ein Hersteller zu KMIP hinzufügt; diese werden dort, wo sie verwendet werden, durch ihren Typ genannt ([vendors.md](1)). Es kann die Herstellertabellen seines Produkts nennen: Der Verbindung wird dann das Produkt mitgeteilt, wie es `.vendor(..)` täte, damit dessen Namen in JSON und XML gelesen werden."
 
 #: docs/profiles.md
 msgid "What each profile sets, and why, is on the page of its server ([tested KMS servers](1))."
-msgstr ""
+msgstr "Was jedes Profil setzt und warum, steht auf der Seite seines Servers ([getestete KMS-Server](1))."
 
 #: docs/profiles.md
 msgid "A program that does not know which server it talks to can ask it. The server says who it is in its answer to *Query* (*Vendor Identification*, and the *Server Name*, *Product Name* and *Server Version* of *Server Information*); each profile says how its product names itself (`identifies` in [its file](1))."
-msgstr ""
+msgstr "Ein Programm, das nicht weiß, mit welchem Server es spricht, kann ihn fragen. Der Server sagt in seiner Antwort auf *Query*, wer er ist (*Vendor Identification* und *Server Name*, *Product Name* und *Server Version* von *Server Information*); jedes Profil sagt, wie sich sein Produkt nennt (`identifies` in [seiner Datei](1))."
 
 #: docs/profiles.md
 msgid "**Detection only suggests.** It sends one *Query*, and the connection goes on exactly as it was: no setting changes, no profile is applied, and no connection ever asks the server what it is by itself. What it gives (`Detected`; `kmip_detected` in C, [in each language](1)):"
-msgstr ""
+msgstr "**Das Erkennen schlägt nur vor.** Es sendet ein *Query*, und die Verbindung läuft genau so weiter, wie sie war: Keine Einstellung ändert sich, kein Profil wird angewendet, und keine Verbindung fragt den Server je von sich aus, was er ist. Was es liefert (`Detected`; `kmip_detected` in C, [in jeder Sprache](1)):"
 
 #: docs/profiles.md
 msgid "What the server wrote, without the spaces around it."
-msgstr ""
+msgstr "Was der Server geschrieben hat, ohne die Leerzeichen darum."
 
 #: docs/profiles.md
 msgid "The product a profile recognises in the answer, or none."
-msgstr ""
+msgstr "Das Produkt, das ein Profil in der Antwort erkennt, oder keines."
 
 #: docs/profiles.md
 msgid "`profiles` (`profile()`, the first)"
-msgstr ""
+msgstr "`profiles` (`profile()`, das erste)"
 
 #: docs/profiles.md
 msgid "The profiles prepared for that product at that version: those [loaded](1) first, then the built-in one. Mostly one."
-msgstr ""
+msgstr "Die für dieses Produkt in dieser Version vorbereiteten Profile: zuerst die [geladenen](1), dann das eingebaute. Meist eines."
 
 #: docs/profiles.md
 msgid "When there is none for that version: the profile of the nearest **older** version known; of two for that version, the first in the order of `profiles` (loaded before built in). Never one for this server: a newer server may have fixed what it works around, or broken something else. Only the program can decide to try it, as with `UnknownVersion`."
-msgstr ""
+msgstr "Wenn es für diese Version keines gibt: das Profil der nächsten bekannten **älteren** Version; von zweien für diese Version das erste in der Reihenfolge von `profiles` (geladen vor eingebaut). Nie eines für diesen Server: Ein neuerer Server kann behoben haben, was es umgeht, oder etwas anderes kaputtgemacht haben. Nur das Programm kann entscheiden, es zu versuchen, wie bei `UnknownVersion`."
 
 #: docs/profiles.md
 msgid "Texts are compared whole, without regard to ASCII case. A server whose answer no profile recognises gives what it said, and no product. A refusal of *Query*, or an answer that cannot be read, is the error of that call. `profiles::identify(&answer)` does the same with an answer to *Query* the program already has: over the asynchronous client, a pool, or a *Query* of its own. The asynchronous client also has `detect_profile().await`, and so has the asynchronous pool of each language: `kmip_async_detect_profile` in C (its completion receives the `kmip_detected`), `pool.detectProfile()` in Java (a future), `await pool.DetectProfileAsync()` in C#, `pool.detect_profile()` in C++ (a future), `await pool.detect_profile()` in Python, `pool.DetectProfile(ctx)` in Go, `await pool.detectProfile()` in Node.js."
-msgstr ""
+msgstr "Texte werden als Ganzes verglichen, ohne die ASCII-Groß- und Kleinschreibung zu beachten. Ein Server, dessen Antwort kein Profil erkennt, liefert, was er gesagt hat, und kein Produkt. Eine Ablehnung von *Query* oder eine Antwort, die sich nicht lesen lässt, ist der Fehler dieses Aufrufs. `profiles::identify(&answer)` tut dasselbe mit einer Antwort auf *Query*, die das Programm schon hat: über den asynchronen Client, einen Pool oder ein eigenes *Query*. Auch der asynchrone Client hat `detect_profile().await`, und ebenso der asynchrone Pool jeder Sprache: `kmip_async_detect_profile` in C (seine Completion bekommt das `kmip_detected`), `pool.detectProfile()` in Java (ein Future), `await pool.DetectProfileAsync()` in C#, `pool.detect_profile()` in C++ (ein Future), `await pool.detect_profile()` in Python, `pool.DetectProfile(ctx)` in Go, `await pool.detectProfile()` in Node.js."
 
 #: docs/profiles.md
 msgid "The [hints](1) say to detect: a request refused as malformed (*Invalid Message*, *Invalid Field* or no reason) in JSON or XML, on a connection without a profile, and every hint that names the profiles, point to `client.detect_profile()`."
-msgstr ""
+msgstr "Die [Hinweise](1) sagen, wann zu erkennen ist: Eine als fehlerhaft abgelehnte Anfrage (*Invalid Message*, *Invalid Field* oder kein Grund) in JSON oder XML, auf einer Verbindung ohne Profil, und jeder Hinweis, der die Profile nennt, verweisen auf `client.detect_profile()`."
 
 #: docs/profiles.md
 msgid "In Rust this is the feature `profile-files` (off by default, so that a program that does not load profiles has no YAML parser); the C library and the bindings always have it. Every language has the same functions ([in each language](1))."
-msgstr ""
+msgstr "In Rust ist das das Feature `profile-files` (standardmäßig ausgeschaltet, damit ein Programm, das keine Profile lädt, keinen YAML-Parser hat); die C-Bibliothek und die Bindings haben es immer. Jede Sprache hat dieselben Funktionen ([in jeder Sprache](1))."
 
 #: docs/profiles.md
 msgid "**The file is checked as a built-in one is**, by the same code, and strictly: a file may come from anyone. A refusal names the file and, for what is wrong in its text, the line, the column and the key (`the profile acme-kms.yaml was refused: line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`). `validate` checks a text without loading it (and without comparing it with the profiles the library has)."
-msgstr ""
+msgstr "**Die Datei wird geprüft wie eine eingebaute**, vom selben Code, und strikt: Eine Datei kann von irgendjemandem kommen. Eine Ablehnung nennt die Datei und, für das, was in ihrem Text falsch ist, die Zeile, die Spalte und den Schlüssel (`the profile acme-kms.yaml was refused: line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`). `validate` prüft einen Text, ohne ihn zu laden (und ohne ihn mit den Profilen zu vergleichen, die die Bibliothek hat)."
 
 #: docs/profiles.md
 msgid "**Loading at a version** (`Profile::from_file(path, version)`) loads the whole file first: if the file has no such version the call fails, and the profile stays loaded at the versions it has."
-msgstr ""
+msgstr "**Das Laden in einer Version** (`Profile::from_file(path, version)`) lädt zuerst die ganze Datei: Hat die Datei keine solche Version, schlägt der Aufruf fehl, und das Profil bleibt in den Versionen geladen, die es hat."
 
 #: docs/profiles.md
 msgid "**A loaded profile belongs to the library**, for as long as the program runs: `find`, detection, the list of profiles and the hints see it as they see the built-in ones, and it is never freed nor changed. So a profile stays a small value that can be copied, and in C a pointer to it stays valid, from any thread."
-msgstr ""
+msgstr "**Ein geladenes Profil gehört der Bibliothek**, solange das Programm läuft: `find`, das Erkennen, die Liste der Profile und die Hinweise sehen es wie die eingebauten, und es wird nie freigegeben oder geändert. So bleibt ein Profil ein kleiner Wert, der sich kopieren lässt, und in C bleibt ein Zeiger darauf gültig, aus jedem Thread."
 
 #: docs/profiles.md
 msgid "**Loading the same profile twice gives the first.** The file of a built-in profile, loaded, gives the built-in profile."
-msgstr ""
+msgstr "**Dasselbe Profil zweimal zu laden liefert das erste.** Die Datei eines eingebauten Profils, geladen, liefert das eingebaute Profil."
 
 #: docs/profiles.md
 msgid "**One profile per product and version.** A profile of a product and version the library already has (built in or loaded) is refused, unless it says exactly the same: a loaded profile never replaces one. Another version of the same product is another profile, found by the same name."
-msgstr ""
+msgstr "**Ein Profil je Produkt und Version.** Ein Profil für ein Produkt und eine Version, die die Bibliothek schon hat (eingebaut oder geladen), wird abgelehnt, es sei denn, es sagt genau dasselbe: Ein geladenes Profil ersetzt nie eines. Eine andere Version desselben Produkts ist ein anderes Profil, das unter demselben Namen gefunden wird."
 
 #: docs/profiles.md
 msgid "**At most 256 profile files** are loaded in one program, since none is freed."
-msgstr ""
+msgstr "**Höchstens 256 Profildateien** werden in einem Programm geladen, weil keine freigegeben wird."
 
 #: docs/profiles.md
 msgid "**A profile sets only the settings above**, never TLS, credentials, the host, the port, the path, `identifier_check` or `keep_unread_answer` ([what a profile never sets](1))."
-msgstr ""
+msgstr "**Ein Profil setzt nur die Einstellungen oben**, nie TLS, Zugangsdaten, den Host, den Port, den Pfad, `identifier_check` oder `keep_unread_answer` ([was ein Profil nie setzt](1))."
 
 #: docs/profiles.md
 msgid "Making a profile with the probe"
-msgstr ""
+msgstr "Ein Profil mit der Sonde erstellen"
 
 #: docs/profiles.md
 msgid "[`kmipkit-probe`](1) measures a server setting by setting and writes its profile, ready to load, with a report of every request. Nine of the eleven settings are measured without creating anything on the server; for the other two it creates objects of its own and destroys them, and with `--read-only` it skips those two. It comes with KMIPKit in every language, as a command and as a function. [Its guide](2) says how to install and run it, what it leaves on the server and how to read what it writes."
-msgstr ""
+msgstr "[`kmipkit-probe`](1) misst einen Server Einstellung für Einstellung und schreibt sein Profil, fertig zum Laden, mit einem Bericht über jede Anfrage. Neun der elf Einstellungen werden gemessen, ohne etwas auf dem Server zu erzeugen; für die beiden anderen erzeugt sie eigene Objekte und vernichtet sie, und mit `--read-only` lässt sie diese beiden aus. Sie kommt mit KMIPKit in jeder Sprache, als Befehl und als Funktion. [Ihre Anleitung](2) sagt, wie man sie installiert und ausführt, was sie auf dem Server zurücklässt und wie man liest, was sie schreibt."
 
 #: docs/profiles.md
 msgid "Every point where servers differ"
-msgstr ""
+msgstr "Jeder Punkt, an dem sich Server unterscheiden"
 
 #: docs/profiles.md
 msgid "Every place where the client makes a choice that a server may need made otherwise. \"Per call\" says whether a call can change it; what belongs to the connection, which all its calls share, cannot. The C names are the fields of `kmip_options` and `kmip_call` of the same name, with the constants `KMIP_<SETTING>_<VALUE>` (`KMIP_MASK_NAMES_NUMBER`)."
-msgstr ""
+msgstr "Jede Stelle, an der der Client eine Wahl trifft, die ein Server anders brauchen kann. „Je Aufruf“ sagt, ob ein Aufruf sie ändern kann; was zur Verbindung gehört, die sich alle ihre Aufrufe teilen, kann es nicht. Die C-Namen sind die gleichnamigen Felder von `kmip_options` und `kmip_call`, mit den Konstanten `KMIP_<SETTING>_<VALUE>` (`KMIP_MASK_NAMES_NUMBER`)."
 
 #: docs/profiles.md
 msgid "How JSON and XML are written"
-msgstr ""
+msgstr "Wie JSON und XML geschrieben werden"
 
 #: docs/profiles.md
 msgid "The KMIP Profiles (2.1 §5.4 for XML, §5.5 for JSON) allow two forms of these; a server must read both. The default is the form of KMIP's own examples and test cases."
-msgstr ""
+msgstr "Die KMIP Profiles (2.1 §5.4 für XML, §5.5 für JSON) erlauben von diesen zwei Formen; ein Server muss beide lesen. Die Voreinstellung ist die Form der eigenen Beispiele und Testfälle von KMIP."
 
 #: docs/profiles.md
 msgid "Standard default"
-msgstr ""
+msgstr "Voreinstellung nach dem Standard"
 
 #: docs/profiles.md
 msgid "Example: the profile of Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "Beispiel: das Profil von Cosmian KMS 5.30.0"
 
 #: docs/profiles.md
 msgid "Tags of KMIP (§5.4.1.3, §5.5.1.3)"
-msgstr ""
+msgstr "Tags von KMIP (§5.4.1.3, §5.5.1.3)"
 
 #: docs/profiles.md
 msgid "by name: `\"ActivationDate\"`"
-msgstr ""
+msgstr "mit Namen: `\"ActivationDate\"`"
 
 #: docs/profiles.md
 msgid "`tag_names`: `TagNames::Hexadecimal` writes `\"0x420001\"`, in XML `<TTLV tag=\"0x420001\" ...>`"
-msgstr ""
+msgstr "`tag_names`: `TagNames::Hexadecimal` schreibt `\"0x420001\"`, in XML `<TTLV tag=\"0x420001\" ...>`"
 
 #: docs/profiles.md
 msgid "Enumeration values (§5.4.1.6.7, §5.5.1.6.7)"
-msgstr ""
+msgstr "Enumerationswerte (§5.4.1.6.7, §5.5.1.6.7)"
 
 #: docs/profiles.md
 msgid "by name: `\"SymmetricKey\"`"
-msgstr ""
+msgstr "mit Namen: `\"SymmetricKey\"`"
 
 #: docs/profiles.md
 msgid "`enumeration_names`: `EnumerationNames::Hexadecimal` writes `\"0x00000002\"`"
-msgstr ""
+msgstr "`enumeration_names`: `EnumerationNames::Hexadecimal` schreibt `\"0x00000002\"`"
 
 #: docs/profiles.md
 msgid "Masks (§5.4.1.6.4, §5.5.1.6.4)"
-msgstr ""
+msgstr "Masken (§5.4.1.6.4, §5.5.1.6.4)"
 
 #: docs/profiles.md
 msgid "the names of the bits: `\"Encrypt\\|Decrypt\"`, in XML `\"Encrypt Decrypt\"`"
-msgstr ""
+msgstr "die Namen der Bits: `\"Encrypt\\|Decrypt\"`, in XML `\"Encrypt Decrypt\"`"
 
 #: docs/profiles.md
 msgid "`mask_names`: `MaskNames::Number` writes `12`"
-msgstr ""
+msgstr "`mask_names`: `MaskNames::Number` schreibt `12`"
 
 #: docs/profiles.md
 msgid "A vendor's items (§5.4.1.3, §5.5.1.3: no name of their own)"
-msgstr ""
+msgstr "Items eines Herstellers (§5.4.1.3, §5.5.1.3: kein eigener Name)"
 
 #: docs/profiles.md
 msgid "hexadecimal"
-msgstr ""
+msgstr "hexadezimal"
 
 #: docs/profiles.md
 msgid "`extension_names`: `ExtensionNames::ByName` writes the names of the declared products"
-msgstr ""
+msgstr "`extension_names`: `ExtensionNames::ByName` schreibt die Namen der deklarierten Produkte"
 
 #: docs/profiles.md
 msgid "JSON: Integer, Long Integer, Interval, Date-Time Extended, Boolean (§5.5.1.6)"
-msgstr ""
+msgstr "JSON: Integer, Long Integer, Interval, Date-Time Extended, Boolean (§5.5.1.6)"
 
 #: docs/profiles.md
 msgid "JSON numbers and booleans: `10`, `true`"
-msgstr ""
+msgstr "JSON-Zahlen und -Booleans: `10`, `true`"
 
 #: docs/profiles.md
 msgid "`json_numbers`: `JsonNumbers::Hexadecimal` writes `\"0x0000000A\"`, `\"0x0000000000000001\"`"
-msgstr ""
+msgstr "`json_numbers`: `JsonNumbers::Hexadecimal` schreibt `\"0x0000000A\"`, `\"0x0000000000000001\"`"
 
 #: docs/profiles.md
 msgid "JSON: Date-Time (§5.5.1.6.11)"
-msgstr ""
+msgstr "JSON: Date-Time (§5.5.1.6.11)"
 
 #: docs/profiles.md
 msgid "ISO 8601 text in UTC"
-msgstr ""
+msgstr "ISO-8601-Text in UTC"
 
 #: docs/profiles.md
 msgid "`json_date_times`: `JsonDateTimes::Hexadecimal` writes `\"0x000000003A505520\"`"
-msgstr ""
+msgstr "`json_date_times`: `JsonDateTimes::Hexadecimal` schreibt `\"0x000000003A505520\"`"
 
 #: docs/profiles.md
 msgid "The type of a structure (§5.4.1.4, §5.5.1.4: optional)"
-msgstr ""
+msgstr "Der Typ einer Struktur (§5.4.1.4, §5.5.1.4: optional)"
 
 #: docs/profiles.md
 msgid "left out"
-msgstr ""
+msgstr "weggelassen"
 
 #: docs/profiles.md
 msgid "`structure_types`: `StructureTypes::Written` writes `\"type\":\"Structure\"`, `type=\"Structure\"`"
-msgstr ""
+msgstr "`structure_types`: `StructureTypes::Written` schreibt `\"type\":\"Structure\"`, `type=\"Structure\"`"
 
 #: docs/profiles.md
 msgid "XML namespace (§5.4: \"if namespaces are required\")"
-msgstr ""
+msgstr "XML-Namespace (§5.4: „if namespaces are required“)"
 
 #: docs/profiles.md
 msgid "`xml_namespace`: `XmlNamespace::Written` puts the root element in `urn:oasis:tc:kmip:xmlns`"
-msgstr ""
+msgstr "`xml_namespace`: `XmlNamespace::Written` setzt das Wurzelelement in `urn:oasis:tc:kmip:xmlns`"
 
 #: docs/profiles.md
 msgid "What allows two forms and is not a setting, and why:"
-msgstr ""
+msgstr "Was zwei Formen erlaubt und keine Einstellung ist, und warum:"
 
 #: docs/profiles.md
 msgid "Written"
-msgstr ""
+msgstr "Geschrieben als"
 
 #: docs/profiles.md
 msgid "Why not a setting"
-msgstr ""
+msgstr "Warum keine Einstellung"
 
 #: docs/profiles.md
 msgid "JSON: a Long Integer or Date-Time Extended beyond ±2^52"
-msgstr ""
+msgstr "JSON: ein Long Integer oder Date-Time Extended jenseits von ±2^52"
 
 #: docs/profiles.md
 msgid "a hexadecimal string"
-msgstr ""
+msgstr "ein hexadezimaler String"
 
 #: docs/profiles.md
 msgid "A JSON number cannot hold it exactly; the Profiles give the string for that case. With `JsonNumbers::Hexadecimal` every one is a string."
-msgstr ""
+msgstr "Eine JSON-Zahl kann ihn nicht genau darstellen; die Profiles sehen für diesen Fall den String vor. Mit `JsonNumbers::Hexadecimal` ist jeder ein String."
 
 #: docs/profiles.md
 msgid "JSON: Big Integer"
-msgstr ""
+msgstr "JSON: Big Integer"
 
 #: docs/profiles.md
 msgid "A JSON number cannot hold most of them exactly; the string is always valid."
-msgstr ""
+msgstr "Eine JSON-Zahl kann die meisten davon nicht genau darstellen; der String ist immer gültig."
 
 #: docs/profiles.md
 msgid "JSON: an enumeration value as a JSON number"
-msgstr ""
+msgstr "JSON: ein Enumerationswert als JSON-Zahl"
 
 #: docs/profiles.md
 msgid "never: a name, or a hexadecimal string"
-msgstr ""
+msgstr "nie: ein Name oder ein hexadezimaler String"
 
 #: docs/profiles.md
 msgid "The hexadecimal string is the form both encodings share, and every reader must read it."
-msgstr ""
+msgstr "Der hexadezimale String ist die Form, die beide Kodierungen gemeinsam haben, und jeder Leser muss ihn lesen."
 
 #: docs/profiles.md
 msgid "The `name` that may go with a tag in hexadecimal"
-msgstr ""
+msgstr "Der `name`, der ein hexadezimales Tag begleiten darf"
 
 #: docs/profiles.md
 msgid "It repeats the tag; nothing reads it."
-msgstr ""
+msgstr "Er wiederholt das Tag; nichts liest ihn."
 
 #: docs/profiles.md
 msgid "Hexadecimal digits"
-msgstr ""
+msgstr "Hexadezimalziffern"
 
 #: docs/profiles.md
 msgid "upper case"
-msgstr ""
+msgstr "Großbuchstaben"
 
 #: docs/profiles.md
 msgid "Both cases are KMIP's and every reader must read both."
-msgstr ""
+msgstr "Beide Schreibweisen sind von KMIP, und jeder Leser muss beide lesen."
 
 #: docs/profiles.md
 msgid "XML: Integer and the other numbers"
-msgstr ""
+msgstr "XML: Integer und die anderen Zahlen"
 
 #: docs/profiles.md
 msgid "decimal, as XML Schema says"
-msgstr ""
+msgstr "dezimal, wie XML Schema es sagt"
 
 #: docs/profiles.md
 msgid "XML has one form."
-msgstr ""
+msgstr "XML hat eine einzige Form."
 
 #: docs/profiles.md
 msgid "Spaces and line breaks"
-msgstr ""
+msgstr "Leerzeichen und Zeilenumbrüche"
 
 #: docs/profiles.md
 msgid "none in JSON; one element per line in XML"
-msgstr ""
+msgstr "keine in JSON; ein Element je Zeile in XML"
 
 #: docs/profiles.md
 msgid "They mean nothing."
-msgstr ""
+msgstr "Sie bedeuten nichts."
 
 #: docs/profiles.md
 msgid "How a response is read"
-msgstr ""
+msgstr "Wie eine Antwort gelesen wird"
 
 #: docs/profiles.md
 msgid "Whatever the settings say, every form the Profiles define is read."
-msgstr ""
+msgstr "Was auch immer die Einstellungen sagen, jede von den Profiles definierte Form wird gelesen."
 
 #: docs/profiles.md
 msgid "A name of a tag or of a value that differs from KMIP's only in underscores or in upper and lower case (`SHA256` for `SHA_256`, `CertificateSubjectCn` for `CertificateSubjectCN`), and a hexadecimal number with fewer digits than its width (`0x0000008`, as in the Profiles' own example of a mask)"
-msgstr ""
+msgstr "Ein Name eines Tags oder eines Werts, der sich von dem in KMIP nur durch Unterstriche oder Groß- und Kleinschreibung unterscheidet (`SHA256` statt `SHA_256`, `CertificateSubjectCn` statt `CertificateSubjectCN`), und eine Hexadezimalzahl mit weniger Ziffern als ihrer Breite (`0x0000008`, wie im eigenen Beispiel der Profiles für eine Maske)"
 
 #: docs/profiles.md
 msgid "read: neither can mean something else"
-msgstr ""
+msgstr "gelesen: Beides kann nichts anderes bedeuten"
 
 #: docs/profiles.md
 msgid "`text_reading`: `TextReading::Strict` reads only the forms the Profiles define"
-msgstr ""
+msgstr "`text_reading`: `TextReading::Strict` liest nur die von den Profiles definierten Formen"
 
 #: docs/profiles.md
 msgid "An attribute not as KMIP defines it (a Text String where KMIP says Byte String, an attribute of another version)"
-msgstr ""
+msgstr "Ein Attribut, das nicht so ist, wie KMIP es definiert (ein Text String, wo KMIP Byte String sagt, ein Attribut einer anderen Version)"
 
 #: docs/profiles.md
 msgid "the response fails: it is not KMIP"
-msgstr ""
+msgstr "die Antwort schlägt fehl: Es ist kein KMIP"
 
 #: docs/profiles.md
 msgid "`unreadable_attributes`: `UnreadableAttributes::Keep` reads the rest and keeps those as they arrived, in `unread_attributes`; a raw send is never changed ([below](1))"
-msgstr ""
+msgstr "`unreadable_attributes`: `UnreadableAttributes::Keep` liest den Rest und behält diese, wie sie ankamen, in `unread_attributes`; ein rohes Senden wird nie geändert ([unten](1))"
 
 #: docs/profiles.md
 msgid "`Lenient` is on by default because it only reads more: no server that follows KMIP writes those forms, and reading them harms none ([decision 0022](1))."
-msgstr ""
+msgstr "`Lenient` ist standardmäßig eingeschaltet, weil es nur mehr liest: Kein Server, der KMIP folgt, schreibt diese Formen, und sie zu lesen schadet keinem ([Entscheidung 0022](1))."
 
 #: docs/profiles.md
 msgid "Not a point where servers differ either: KMIP says it, and a server that follows KMIP never trips it. It is carried by the same levels so that a server known to differ can be told apart:"
-msgstr ""
+msgstr "Auch das ist kein Punkt, an dem sich Server unterscheiden: KMIP sagt es, und bei einem Server, der KMIP folgt, schlägt es nie an. Es wird über dieselben Ebenen übertragen, damit sich ein Server, der bekanntlich abweicht, gesondert behandeln lässt:"
 
 #: docs/profiles.md
 msgid "The response to an operation on one object (Get, Activate, Destroy, Encrypt...) names another object than its request did"
-msgstr ""
+msgstr "Die Antwort auf eine Operation mit einem einzelnen Objekt (Get, Activate, Destroy, Encrypt …) nennt ein anderes Objekt als ihre Anfrage"
 
 #: docs/profiles.md
 msgid "the call fails with `Error::IdentifierMismatch` (kind `InvalidResponse`); in a batch, that request's result"
-msgstr ""
+msgstr "der Aufruf schlägt mit `Error::IdentifierMismatch` fehl (Art `InvalidResponse`); in einem Batch das Ergebnis dieser Anfrage"
 
 #: docs/profiles.md
 msgid "`identifier_check`: `IdentifierCheck::Off` does not compare"
-msgstr ""
+msgstr "`identifier_check`: `IdentifierCheck::Off` vergleicht nicht"
 
 #: docs/profiles.md
 msgid "yes, and per batch"
-msgstr ""
+msgstr "ja, und je Batch"
 
 #: docs/profiles.md
 msgid "No profile sets it ([decision 0029](1))."
-msgstr ""
+msgstr "Kein Profil setzt es ([Entscheidung 0029](1))."
 
 #: docs/profiles.md
 msgid "Seeing an answer that cannot be read"
-msgstr ""
+msgstr "Eine Antwort sehen, die sich nicht lesen lässt"
 
 #: docs/profiles.md
 msgid "Not a point where servers differ, but carried by the same levels, so that a call can ask for it alone:"
-msgstr ""
+msgstr "Kein Punkt, an dem sich Server unterscheiden, aber über dieselben Ebenen übertragen, damit ein Aufruf es für sich allein verlangen kann:"
 
 #: docs/profiles.md
 msgid "An answer that arrived whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP)"
-msgstr ""
+msgstr "Eine Antwort, die ganz ankam und sich nicht lesen lässt (ungültiges TTLV, JSON oder XML, das kein KMIP ist)"
 
 #: docs/profiles.md
 msgid "nothing of it is kept: the error says what is wrong and where"
-msgstr ""
+msgstr "nichts davon wird behalten: Der Fehler sagt, was falsch ist und wo"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer(bytes)`: keeps its start, up to 1 MiB, for `Error::unread_answer` ([diagnostics](1))"
-msgstr ""
+msgstr "`keep_unread_answer(bytes)`: behält ihren Anfang, bis zu 1 MiB, für `Error::unread_answer` ([Diagnose](1))"
 
 #: docs/profiles.md
 msgid "**No profile sets it, and none can**: the reader of profiles refuses it, with why, both for a built-in profile (`cargo xtask codegen` fails) and for one loaded at run time. What it keeps can hold secrets, so keeping it is a decision of whoever diagnoses a server, never a property of the server ([decision 0024](1)). A raw send keeps it as any other call does, as the settings of the call or the connection say."
-msgstr ""
+msgstr "**Kein Profil setzt es, und keines kann es**: Der Leser der Profile lehnt es mit der Begründung ab, sowohl bei einem eingebauten Profil (`cargo xtask codegen` schlägt fehl) als auch bei einem zur Laufzeit geladenen. Was es behält, kann Geheimnisse enthalten; es zu behalten ist also eine Entscheidung derer, die einen Server diagnostizieren, nie eine Eigenschaft des Servers ([Entscheidung 0024](1)). Ein rohes Senden behält sie wie jeder andere Aufruf, so wie es die Einstellungen des Aufrufs oder der Verbindung sagen."
 
 #: docs/profiles.md
 msgid "What a raw send gives"
-msgstr ""
+msgstr "Was ein rohes Senden liefert"
 
 #: docs/profiles.md
 msgid "A raw send (`Client::send_raw` in Rust, `kmip_send_raw` in C, `Client.sendRaw` in Java and Node.js, `Client.SendRaw` in C# and Go, `Client::send_raw` in C++, `Client.send_raw` in Python, and without waiting `aio::Client::send_raw` in Rust, `kmip_async_send_raw` in C, `AsyncPool.sendRaw` in Java and Node.js, `AsyncPool.SendRawAsync` in C#, `AsyncPool::send_raw` in C++, `AsyncPool.send_raw` in Python, `AsyncPool.SendRaw` and `AsyncPool.GoRaw` in Go) gives the payload of the response as the server sent it, for a server the library will not read. No setting rewrites it, whoever says it (the call, the connection, the pool or its profile):"
-msgstr ""
+msgstr "Ein rohes Senden (`Client::send_raw` in Rust, `kmip_send_raw` in C, `Client.sendRaw` in Java und Node.js, `Client.SendRaw` in C# und Go, `Client::send_raw` in C++, `Client.send_raw` in Python, und ohne zu warten `aio::Client::send_raw` in Rust, `kmip_async_send_raw` in C, `AsyncPool.sendRaw` in Java und Node.js, `AsyncPool.SendRawAsync` in C#, `AsyncPool::send_raw` in C++, `AsyncPool.send_raw` in Python, `AsyncPool.SendRaw` und `AsyncPool.GoRaw` in Go) liefert das Payload der Antwort, wie der Server es gesendet hat, für einen Server, den die Bibliothek nicht lesen will. Keine Einstellung schreibt es um, wer auch immer sie angibt (der Aufruf, die Verbindung, der Pool oder sein Profil):"
 
 #: docs/profiles.md
 msgid "In a raw send"
-msgstr ""
+msgstr "Bei einem rohen Senden"
 
 #: docs/profiles.md
 msgid "does not apply: `Keep` sets nothing apart, and every attribute is where the server put it"
-msgstr ""
+msgstr "gilt nicht: `Keep` legt nichts beiseite, und jedes Attribut ist dort, wo der Server es hingesetzt hat"
 
 #: docs/profiles.md
 msgid "applies: it says how JSON and XML are read into items, and `Strict` refuses a form the Profiles do not define"
-msgstr ""
+msgstr "gilt: Es sagt, wie JSON und XML in Items gelesen werden, und `Strict` lehnt eine Form ab, die die Profiles nicht definieren"
 
 #: docs/profiles.md
 msgid "The settings of how JSON and XML are written (`tag_names` to `xml_namespace`)"
-msgstr ""
+msgstr "Die Einstellungen dazu, wie JSON und XML geschrieben werden (`tag_names` bis `xml_namespace`)"
 
 #: docs/profiles.md
 msgid "apply to the request, as in every call"
-msgstr ""
+msgstr "gelten für die Anfrage, wie bei jedem Aufruf"
 
 #: docs/profiles.md
 msgid "not a setting of a call: it is used only when the version is agreed"
-msgstr ""
+msgstr "keine Einstellung eines Aufrufs: Sie wird nur verwendet, wenn die Version vereinbart wird"
 
 #: docs/profiles.md
 msgid "applies: the payload is not changed, but one about another object than the request named fails as in any other call"
-msgstr ""
+msgstr "gilt: Das Payload wird nicht geändert, aber eines über ein anderes Objekt, als die Anfrage genannt hat, schlägt fehl wie bei jedem anderen Aufruf"
 
 #: docs/profiles.md
 msgid "applies: an answer the raw send cannot read either (JSON or XML that is not KMIP, TTLV that is not valid) is kept in the error as the call or the connection says"
-msgstr ""
+msgstr "gilt: Eine Antwort, die auch das rohe Senden nicht lesen kann (JSON oder XML, das kein KMIP ist, ungültiges TTLV), wird im Fehler behalten, wie es der Aufruf oder die Verbindung sagt"
 
 #: docs/profiles.md
 msgid "So what a raw send gives differs from the message on the wire only by the decoding of its encoding: in TTLV it is the bytes the server sent, read as items; in JSON or XML, the items the text says. A text that does not say items of KMIP (a name KMIP does not define, a document that is not JSON or XML) fails in a raw send as in any other, with the same error (`the server's answer is not KMIP in JSON: ...`); `keep_unread_answer` keeps that answer in the error, and over TTLV, which has no names, a raw send of the same request shows what the server answered."
-msgstr ""
+msgstr "Was ein rohes Senden liefert, unterscheidet sich also von der Nachricht auf der Leitung nur durch das Dekodieren ihrer Kodierung: In TTLV sind es die Bytes, die der Server gesendet hat, als Items gelesen; in JSON oder XML die Items, die der Text nennt. Ein Text, der keine Items von KMIP nennt (ein Name, den KMIP nicht definiert, ein Dokument, das weder JSON noch XML ist), schlägt bei einem rohen Senden fehl wie bei jedem anderen, mit demselben Fehler (`the server's answer is not KMIP in JSON: ...`); `keep_unread_answer` behält diese Antwort im Fehler, und über TTLV, das keine Namen hat, zeigt ein rohes Senden derselben Anfrage, was der Server geantwortet hat."
 
 #: docs/profiles.md
 msgid "How the version is agreed"
