@@ -121,13 +121,17 @@ fn one_of_a_vendor_and_one_of_a_file() {
         set,
         json!({"id": id, "name": "Usage Limits", "value": value})
     );
-    assert_eq!(values(&lab, &id, "usage limits"), [value]);
+    assert_eq!(
+        values(&lab, &id, "usage limits"),
+        std::slice::from_ref(&value)
+    );
     let text = lab
         .run(&["attribute", "set", &id, &format!("@{limits}")])
         .out;
-    let fields =
-        r#"{"Usage Limits Count":1000,"Usage Limits Total":1000,"Usage Limits Unit":"Byte"}"#;
-    assert_eq!(text, format!("{id}  Usage Limits: {fields}\n"));
+    // Read, not compared as a text: the order of the fields depends on the
+    // features of serde_json that the rest of the build turns on.
+    let fields = text.strip_prefix(&format!("{id}  Usage Limits: ")).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(fields).unwrap(), value);
 
     // One at a time: with several, some could be done and others not.
     let several = lab.path("several.xml");
