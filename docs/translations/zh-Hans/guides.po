@@ -15411,1039 +15411,1039 @@ msgstr "Rust 中信封的测试，包括两种套件以及套件 2 的测试向�
 
 #: docs/fips.md
 msgid "What suite 2 does not change:"
-msgstr ""
+msgstr "套件 2 不改变的内容："
 
 #: docs/fips.md
 msgid "**The nonce that encrypts the data key.** The client makes it, with OpenSSL's random generator, and sends it to the KMS, in both suites: some servers refuse the request without one. That encryption is made by the module of the KMS."
-msgstr ""
+msgstr "**加密数据密钥所用的 nonce。** 在两种套件中，都由客户端用 OpenSSL 的随机数生成器生成，并发送给 KMS：有些服务器会拒绝没有它的请求。这次加密由 KMS 的模块完成。"
 
 #: docs/fips.md
 msgid "**Opening** either suite is a decryption, which the rule of the nonce does not reach."
-msgstr ""
+msgstr "**解封**任何一种套件都是解密，关于 nonce 的规则不涉及它。"
 
 #: docs/fips.md
 msgid "**The [encrypted columns](1)** and the files of the [command line](2) use the envelope, with the suite it is told."
-msgstr ""
+msgstr "**[加密列](1)**和[命令行](2)的文件使用信封，采用所指定的套件。"
 
 #: docs/fips.md
 msgid "**What is already sealed** stays in its suite. To change it, open it and seal it again."
-msgstr ""
+msgstr "**已经密封的内容**保持原有的套件。要更改它，请将其解封后重新密封。"
 
 #: docs/fips.md
 msgid "**Without an envelope**: *Encrypt* in the KMS (`client.encrypt(...)`), whose own module can make the nonce. The data travels to the server, and the KMS has to have the certificate."
-msgstr ""
+msgstr "**不使用信封**：在 KMS 中执行 *Encrypt*（`client.encrypt(...)`），由 KMS 自己的模块生成 nonce。数据会传到服务器，并且 KMS 必须有证书。"
 
 #: docs/fips.md
 msgid "Keys and archives that cannot be read"
-msgstr ""
+msgstr "无法读取的密钥和归档"
 
 #: docs/fips.md
 msgid "The client's identity"
-msgstr ""
+msgstr "客户端的身份"
 
 #: docs/fips.md
 msgid "With the FIPS provider"
-msgstr ""
+msgstr "使用 FIPS provider 时"
 
 #: docs/fips.md
 msgid "A PEM key without encryption, or `BEGIN ENCRYPTED PRIVATE KEY`"
-msgstr ""
+msgstr "未加密的 PEM 密钥，或 `BEGIN ENCRYPTED PRIVATE KEY`"
 
 #: docs/fips.md
 msgid "A PEM key with `Proc-Type: 4,ENCRYPTED`"
-msgstr ""
+msgstr "带有 `Proc-Type: 4,ENCRYPTED` 的 PEM 密钥"
 
 #: docs/fips.md
 msgid "Refused: it needs MD5"
-msgstr ""
+msgstr "会遭到拒绝：它需要 MD5"
 
 #: docs/fips.md
 msgid "A PKCS#12 archive as most programs write it"
-msgstr ""
+msgstr "大多数程序写出的 PKCS#12 归档"
 
 #: docs/fips.md
 msgid "Refused: its integrity check uses a key derivation the provider does not have"
-msgstr ""
+msgstr "会遭到拒绝：其完整性检查使用了该 provider 没有的密钥派生"
 
 #: docs/fips.md
 msgid "A PKCS#12 archive with PBMAC1 ([RFC 9579](1))"
-msgstr ""
+msgstr "带 PBMAC1 的 PKCS#12 归档（[RFC 9579](1)）"
 
 #: docs/fips.md
 msgid "All tried, with the versions above. The error is `the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have` (or `the encrypted private key`), and its detail names the algorithm. Up to 1.3.0 it said that the password could be wrong. To write them again, on a machine without the FIPS provider:"
-msgstr ""
+msgstr "以上都用前面所说的版本试过。错误是 `the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have`（或 `the encrypted private key`），其 detail 会指出算法。在 1.3.0 及之前，它说的是密码可能有误。请在没有 FIPS provider 的机器上重新写出它们："
 
 #: docs/fips.md
 msgid "`-pbmac1_pbkdf2` needs OpenSSL 3.4 or later. The same error comes without the FIPS provider for an archive of an old program, protected with RC2: the default provider does not have it either. Export it again."
-msgstr ""
+msgstr "`-pbmac1_pbkdf2` 需要 OpenSSL 3.4 或更高版本。没有 FIPS provider 时，由旧程序写出、用 RC2 保护的归档也会得到同样的错误：默认 provider 也没有该算法。请重新导出它。"
 
 #: docs/fips.md
 msgid "Two clauses that cannot both be met"
-msgstr ""
+msgstr "无法同时满足的两项条款"
 
 #: docs/fips.md
 msgid "The profiles of KMIP 2.1 (section 3.1.2) make two suites of TLS 1.2 mandatory: `AES256-SHA256` and `AES128-SHA256`, in OpenSSL's names. In both the client sends the secret encrypted with RSA and PKCS #1 v1.5, which [NIST SP 800-131A](1) disallows after 2023."
-msgstr ""
+msgstr "KMIP 2.1 的 profile（3.1.2 节）规定 TLS 1.2 的两个套件为强制：按 OpenSSL 的名称是 `AES256-SHA256` 和 `AES128-SHA256`。在这两个套件中，客户端发送用 RSA 和 PKCS #1 v1.5 加密的秘密，而 [NIST SP 800-131A](1) 规定 2023 年之后不允许这样做。"
 
 #: docs/fips.md
 msgid "Tried with OpenSSL: they work with the provider as `openssl fipsinstall` configures it, and **fail** with `openssl fipsinstall -pedantic`, which refuses what is not approved. A program cannot follow that clause and be strict with FIPS. TLS 1.3, or `ECDHE` with `AES-GCM` in TLS 1.2, works in both."
-msgstr ""
+msgstr "用 OpenSSL 试过：使用按 `openssl fipsinstall` 配置的 provider 时它们可以工作，使用 `openssl fipsinstall -pedantic` 时则**失败**，因为它会拒绝未获批准的内容。程序无法既遵守该条款，又严格遵守 FIPS。TLS 1.3，或 TLS 1.2 中的 `ECDHE` 加 `AES-GCM`，在两种情况下都可以工作。"
 
 #: docs/fips.md
 msgid "The clause is only for who offers TLS 1.2. A client set to TLS 1.3 and its two suites meets the profiles without them: [the KMIP client profiles](1)."
-msgstr ""
+msgstr "该条款只针对提供 TLS 1.2 的一方。客户端设置为 TLS 1.3 及其两个套件时，不使用它们也符合 profile：[KMIP 客户端 profile](1)。"
 
 #: docs/fips.md
 msgid "The job `fips` of [`ci.yml`](1) compiles OpenSSL 3.5.9 with its FIPS provider, turns it on, and runs with it the tests of the Rust crates, of the C libraries and of the PKCS#11 module. It fails if the provider is not really on. The tests that need a refused algorithm say that they were not tried: among them the stores of policies and the central server from C, whose test gives its identity in a PKCS#12 archive without PBMAC1 (those of Rust are tried). It proves that the library works with that code; the provider compiled there is not a validated module. The bindings of the other languages are not tested with it."
-msgstr ""
+msgstr "[`ci.yml`](1) 的任务 `fips` 编译 OpenSSL 3.5.9 及其 FIPS provider，将其开启，并用它运行 Rust crate、C 库和 PKCS#11 模块的测试。如果该 provider 没有真正开启，任务会失败。需要遭拒绝算法的测试会说明自己没有进行：其中包括从 C 使用的策略存储和中央服务器，因为该测试用没有 PBMAC1 的 PKCS#12 归档提供身份（Rust 的相应测试会进行）。它证明库可以与该代码一起工作；在那里编译的 provider 不是经过验证的模块。其他语言的绑定没有用它测试。"
 
 #: docs/fips.md
 msgid "The archive of the PKCS#11 module for Linux x86-64 linked to the system's OpenSSL is tried before it is released ([`pkcs11-build.yml`](1)), in Debian 13, with a provider compiled the same way: through its functions, and by `pkcs11-tool`, SSH and Java. That for arm64 is tried without the provider."
-msgstr ""
+msgstr "链接到系统 OpenSSL、用于 Linux x86-64 的 PKCS#11 模块归档，在发布之前会在 Debian 13 中试用（[`pkcs11-build.yml`](1)），使用以同样方式编译的 provider：通过其函数，以及 `pkcs11-tool`、SSH 和 Java。用于 arm64 的归档则在没有该 provider 的情况下试用。"
 
 #: docs/tls-recipes.md
 msgid "TLS settings for lists of algorithms"
-msgstr ""
+msgstr "针对各算法列表的 TLS 设置"
 
 #: docs/tls-recipes.md
 msgid "Some buyers and auditors name a list of algorithms: CNSA 2.0 of the NSA, the *Agreed Cryptographic Mechanisms* of the European ECCG, TR-02102 of the BSI, the guides of ANSSI. This page gives, for each, the settings of the connection to the KMS, and a test connects with them."
-msgstr ""
+msgstr "有些采购方和审计员会指定一个算法列表：NSA 的 CNSA 2.0、欧洲 ECCG 的 *Agreed Cryptographic Mechanisms*、BSI 的 TR-02102、ANSSI 的指南。本页针对每一个给出与 KMS 连接的设置，并有一个测试用这些设置进行连接。"
 
 #: docs/tls-recipes.md
 msgid "**None of these lists certifies a library, and a connection with these settings is not a certificate.** They say what TLS agrees on. The keys, the certificates, the KMS and the rest of the system are for whoever runs it. For FIPS 140 see [its page](1); for the keys in the KMS, the [policies for standards](2)."
-msgstr ""
+msgstr "**这些列表都不认证任何库，使用这些设置的连接也不是证书。** 它们说明的是 TLS 协商的内容。密钥、证书、KMS 以及系统的其余部分由运行系统的人负责。关于 FIPS 140，见[其页面](1)；关于 KMS 中的密钥，见[针对各标准的策略](2)。"
 
 #: docs/tls-recipes.md
 msgid "**They do not agree with each other.** CNSA 2.0 wants ML-KEM alone, and the three European ones want it together with a classical curve. No setting serves both, so the library has no preset."
-msgstr ""
+msgstr "**它们彼此并不一致。** CNSA 2.0 要求单独使用 ML-KEM，而欧洲的三个列表要求它与经典曲线一起使用。没有任何设置能同时满足两者，因此库没有预设。"
 
 #: docs/tls-recipes.md
 msgid "The settings"
-msgstr ""
+msgstr "设置"
 
 #: docs/tls-recipes.md
 msgid "All with **TLS 1.3 as the oldest TLS**. The names of the five settings in each of the eight languages are in [one table](1)."
-msgstr ""
+msgstr "全部**以 TLS 1.3 作为最低 TLS 版本**。这五个设置在八种语言中的名称见[同一张表](1)。"
 
 #: docs/tls-recipes.md
 msgid "Signature algorithms, and certificates of both sides"
-msgstr ""
+msgstr "签名算法，以及双方的证书"
 
 #: docs/tls-recipes.md
 msgid "CNSA 2.0"
-msgstr ""
+msgstr "CNSA 2.0"
 
 #: docs/tls-recipes.md
 msgid "ECCG ACM 3.0, what it recommends"
-msgstr ""
+msgstr "ECCG ACM 3.0，其推荐的内容"
 
 #: docs/tls-recipes.md
 msgid "BSI TR-02102-2, 2026-01"
-msgstr ""
+msgstr "BSI TR-02102-2, 2026-01"
 
 #: docs/tls-recipes.md
 msgid "ANSSI"
-msgstr ""
+msgstr "ANSSI"
 
 #: docs/tls-recipes.md
 msgid "**Every group with `MLKEM` in its name, and `mldsa87`, need OpenSSL 3.5 or later**, and a KMS whose TLS has them. With an older OpenSSL, connecting is an error of the kind `Configuration`."
-msgstr ""
+msgstr "**名称中带有 `MLKEM` 的每个组以及 `mldsa87`，都需要 OpenSSL 3.5 或更高版本**，并且 KMS 的 TLS 也要支持它们。使用更旧的 OpenSSL 时，连接会得到类别为 `Configuration` 的错误。"
 
 #: docs/tls-recipes.md
 msgid "**One for the three European ones**: the suite `TLS_AES_256_GCM_SHA384` and the group `SecP384r1MLKEM1024`."
-msgstr ""
+msgstr "**同时满足欧洲三个列表的一种设置**：套件 `TLS_AES_256_GCM_SHA384` 和组 `SecP384r1MLKEM1024`。"
 
 #: docs/tls-recipes.md
 msgid "**Without OpenSSL 3.5**: the groups `secp384r1:secp521r1`. The three European ones still take them, BSI until the end of 2031, and none counts them as safe from a quantum computer. CNSA 2.0 has nothing for that case."
-msgstr ""
+msgstr "**没有 OpenSSL 3.5 时**：组 `secp384r1:secp521r1`。欧洲的三个列表仍接受它们，BSI 接受到 2031 年底，但没有一个认为它们能抵御量子计算机。CNSA 2.0 没有针对这种情况的内容。"
 
 #: docs/tls-recipes.md
 msgid "In Rust, for the three European ones:"
-msgstr ""
+msgstr "在 Rust 中，针对欧洲的三个列表："
 
 #: docs/tls-recipes.md
 msgid "Without code"
-msgstr ""
+msgstr "不使用代码"
 
 #: docs/tls-recipes.md
 msgid "The programs around the library have these settings and `crl_file` too, from 1.5.0 on:"
-msgstr ""
+msgstr "从 1.5.0 起，围绕该库的各个程序也有这些设置和 `crl_file`："
 
 #: docs/tls-recipes.md
 msgid "How they are written"
-msgstr ""
+msgstr "如何书写"
 
 #: docs/tls-recipes.md
 msgid "[Command line](1), [PKCS#11 module](2)"
-msgstr ""
+msgstr "[命令行](1)、[PKCS#11 模块](2)"
 
 #: docs/tls-recipes.md
 msgid "`minimum-tls-version`, `cipher-suites`, `cipher-list`, `groups`, `signature-algorithms`, `crl-file` in the configuration file; flags and variables of the command line too"
-msgstr ""
+msgstr "配置文件中的 `minimum-tls-version`、`cipher-suites`、`cipher-list`、`groups`、`signature-algorithms`、`crl-file`；命令行还有相应的标志和变量"
 
 #: docs/tls-recipes.md
 msgid "[Probe](1)"
-msgstr ""
+msgstr "[探测工具](1)"
 
 #: docs/tls-recipes.md
 msgid "`--minimum-tls-version` and the rest, as the command line"
-msgstr ""
+msgstr "`--minimum-tls-version` 等，与命令行相同"
 
 #: docs/tls-recipes.md
 msgid "`minimumTlsVersion`, `cipherSuites`, `cipherList`, `groups`, `signatureAlgorithms`; the lists themselves in `crl`, or in `ca.crl` of the Secret"
-msgstr ""
+msgstr "`minimumTlsVersion`、`cipherSuites`、`cipherList`、`groups`、`signatureAlgorithms`；吊销列表本身放在 `crl` 中，或 Secret 的 `ca.crl` 中"
 
 #: docs/tls-recipes.md
 msgid "`kmipkit.minimum-tls-version` and the rest, as the command line"
-msgstr ""
+msgstr "`kmipkit.minimum-tls-version` 等，与命令行相同"
 
 #: docs/tls-recipes.md
 msgid "For the three European lists, in the configuration file of the command line:"
-msgstr ""
+msgstr "针对欧洲的三个列表，在命令行的配置文件中："
 
 #: docs/tls-recipes.md
 msgid "`kmipkit config check` then says what TLS agreed on."
-msgstr ""
+msgstr "然后 `kmipkit config check` 会说明 TLS 协商的结果。"
 
 #: docs/tls-recipes.md
 msgid "Why these"
-msgstr ""
+msgstr "为什么是这些"
 
 #: docs/tls-recipes.md
 msgid "**CNSA 2.0.** The NSA's own [profile for TLS](1), still a draft: TLS 1.3, that one suite, that one group, ML-DSA-87."
-msgstr ""
+msgstr "**CNSA 2.0。** NSA 自己的 [TLS profile](1)，仍是草案：TLS 1.3、那一个套件、那一个组、ML-DSA-87。"
 
 #: docs/tls-recipes.md
 msgid "**ACM 3.0**, section 6.1. The suite and the three groups are its \"recommended\" ones. It also agrees to `TLS_AES_128_GCM_SHA256`, `TLS_AES_128_CCM_SHA256`, and to classical curves alone. ChaCha20 is not in its list for TLS. ML-KEM alone is excluded (note 62), and ML-DSA alone is advised against (note 52), so the certificates are classical."
-msgstr ""
+msgstr "**ACM 3.0**，6.1 节。该套件和三个组是它“推荐”的。它也认可 `TLS_AES_128_GCM_SHA256`、`TLS_AES_128_CCM_SHA256`，以及单独使用经典曲线。ChaCha20 不在它的 TLS 列表中。单独使用 ML-KEM 被排除在外（注 62），单独使用 ML-DSA 则不建议（注 52），因此证书是经典算法的。"
 
 #: docs/tls-recipes.md
 msgid "**BSI.** The edition 2026-01 recommends the two suites and the classical curves, and **does not recommend a hybrid yet**: it says it will recommend `SecP384r1MLKEM1024` and `SecP256r1MLKEM768` when their RFC exists. [RFC 10024](1) is of August 2026, later than the edition. The curves of 256 bits are left out because the BSI's [page of the guideline](2) now advises at least 384 bits. The next edition is due in early 2027."
-msgstr ""
+msgstr "**BSI。** 2026-01 版推荐这两个套件和经典曲线，并且**尚未推荐混合组**：它说当 `SecP384r1MLKEM1024` 和 `SecP256r1MLKEM768` 有了 RFC 之后就会推荐它们。[RFC 10024](1) 发布于 2026 年 8 月，晚于该版本。没有列出 256 位的曲线，因为 BSI 的[该指南页面](2)现在建议至少使用 384 位。下一版预计在 2027 年初发布。"
 
 #: docs/tls-recipes.md
 msgid "**ANSSI.** No document of theirs that was read names the groups. The note on TLS 1.3 asks for hybrids, and the guide of mechanisms refuses ML-KEM and ML-DSA alone and prefers ML-KEM-768 to 512. The guide of TLS prefers the curves P-256, P-384 and P-521, and takes `x25519` and ChaCha20-Poly1305 too."
-msgstr ""
+msgstr "**ANSSI。** 所阅读的文件都没有指明组的名称。关于 TLS 1.3 的说明要求使用混合组，而密码机制指南拒绝单独使用 ML-KEM 和 ML-DSA，并认为 ML-KEM-768 优于 512。TLS 指南优先选用曲线 P-256、P-384 和 P-521，也接受 `x25519` 和 ChaCha20-Poly1305。"
 
 #: docs/tls-recipes.md
 msgid "TLS 1.2 is in none of the rows. ACM 3.0 and the BSI accept it until the end of 2031, and ACM only with *Extended Master Secret*, which OpenSSL offers and the library cannot require."
-msgstr ""
+msgstr "所有行都不包括 TLS 1.2。ACM 3.0 和 BSI 接受它到 2031 年底，而 ACM 只在使用 *Extended Master Secret* 时接受；OpenSSL 会提供它，但库无法强制要求。"
 
 #: docs/tls-recipes.md
 msgid "The signature algorithms are those that the KMS may sign the handshake with, and those that your client signs with if it has a certificate. So a KMS whose certificate has a key of another kind is refused: with the settings of CNSA 2.0, one with an ECDSA certificate, and a test shows it. **Without this setting it would be accepted**, because the client offers all those of its OpenSSL."
-msgstr ""
+msgstr "签名算法既是 KMS 可以用来为握手签名的算法，也是你的客户端在有证书时用来签名的算法。因此，如果 KMS 证书的密钥属于其他种类，就会遭到拒绝：使用 CNSA 2.0 的设置时，使用 ECDSA 证书的 KMS 会遭到拒绝，有一个测试证明了这一点。**没有这个设置时它会被接受**，因为客户端会提供其 OpenSSL 的全部算法。"
 
 #: docs/tls-recipes.md
 msgid "TLS announces the list for the certificates too, so the whole chain has to be signed with it. If your authority signs with another algorithm, add its name."
-msgstr ""
+msgstr "TLS 也对证书声明该列表，因此整个证书链都必须用其中的算法签名。如果你的 CA 用其他算法签名，请加上该算法的名称。"
 
 #: docs/tls-recipes.md
 msgid "**Trust only the authority of the KMS** (`ca_file`): it decides what is in the chain."
-msgstr ""
+msgstr "**只信任 KMS 的 CA**（`ca_file`）：证书链中有什么由它决定。"
 
 #: docs/tls-recipes.md
 msgid "The setting is from 1.5.0 on ([decision 0076](1))."
-msgstr ""
+msgstr "该设置从 1.5.0 起提供（[决策 0076](1)）。"
 
 #: docs/tls-recipes.md
 msgid "The CNSA profile asks the client to check whether a certificate was revoked. By default the library does not look. With the setting `crl_file` (from 1.5.0 on; [its names](1)) it looks in the lists (CRL) of a file, and with `crl_pem` in those the program has in memory, for the certificate of the KMS and for each one of its chain."
-msgstr ""
+msgstr "CNSA 的 profile 要求客户端检查证书是否已吊销。库默认不检查。使用设置 `crl_file`（从 1.5.0 起；[各语言中的名称](1)）时，它在文件的吊销列表（CRL）中查找；使用 `crl_pem` 时，在程序内存中的列表中查找；查找的对象是 KMS 的证书及其证书链中的每个证书。"
 
 #: docs/tls-recipes.md
 msgid "**What the file has**: the list of every authority of the chain, the root's included, in PEM, one after another. With one authority it is one list. Authorities usually publish them in DER:"
-msgstr ""
+msgstr "**文件的内容**：证书链中每个 CA 的列表，包括根 CA 的，PEM 格式，依次排列。只有一个 CA 时就是一个列表。CA 通常以 DER 格式发布："
 
 #: docs/tls-recipes.md
 msgid "A file or a text with no list, or with something in PEM that is not one, is refused."
-msgstr ""
+msgstr "如果文件或文本中没有列表，或其中有不是列表的 PEM 内容，会遭到拒绝。"
 
 #: docs/tls-recipes.md
 msgid "**What does not connect**: a certificate that is in a list, and one that cannot be checked because the list of an authority is missing, its *Next Update* has passed, or somebody else signed it. The error says which."
-msgstr ""
+msgstr "**哪些情况无法连接**：证书在列表中；或证书无法检查，因为缺少某个 CA 的列表、列表的 *Next Update* 已过，或列表由他人签名。错误会说明是哪一种。"
 
 #: docs/tls-recipes.md
 msgid "**The library never downloads it.** A task of the system does. Write another file and rename it over the first, so that no connection reads half of one:"
-msgstr ""
+msgstr "**库从不下载它。** 由系统的任务来下载。请写入另一个文件，再将其重命名覆盖原文件，这样就不会有连接读到只写了一半的文件："
 
 #: docs/tls-recipes.md
 msgid "**The file is read again for each connection that is opened**, with the other files of TLS, so nothing has to be restarted. A connection that is already open is not checked again: to stop using a KMS at once, close the client or the pool."
-msgstr ""
+msgstr "**每次打开连接时都会重新读取该文件**，与 TLS 的其他文件一样，因此不需要重启任何程序。已经打开的连接不会再次检查：要立即停止使用某个 KMS，请关闭客户端或连接池。"
 
 #: docs/tls-recipes.md
 msgid "**Lists in memory do not change.** They are those of the client, or of the pool, while it lives. For new ones, make another client. With both settings, the lists of both count."
-msgstr ""
+msgstr "**内存中的列表不会改变。** 在客户端或连接池存在期间，始终是同样的列表。要使用新的列表，请创建另一个客户端。两个设置都使用时，两者的列表都有效。"
 
 #: docs/tls-recipes.md
 msgid "**Watch the date.** When a list ends and there is no other, no new connection opens. `openssl crl -in ca.crl -noout -nextupdate` says when."
-msgstr ""
+msgstr "**注意日期。** 如果列表已到期而没有新的，就无法打开新连接。`openssl crl -in ca.crl -noout -nextupdate` 会说明到期时间。"
 
 #: docs/tls-recipes.md
 msgid "OCSP is not used, stapled or not ([decision 0077](1))."
-msgstr ""
+msgstr "不使用 OCSP，无论是否装订（stapled）（[决策 0077](1)）。"
 
 #: docs/tls-recipes.md
 msgid "Its names in each language"
-msgstr ""
+msgstr "它在各语言中的名称"
 
 #: docs/tls-recipes.md
 msgid "Rust, C, C++, Python"
-msgstr ""
+msgstr "Rust、C、C++、Python"
 
 #: docs/tls-recipes.md
 msgid "Java, Node.js"
-msgstr ""
+msgstr "Java、Node.js"
 
 #: docs/tls-recipes.md
 msgid "Which setting is wrong"
-msgstr ""
+msgstr "哪个设置有误"
 
 #: docs/tls-recipes.md
 msgid "A certificate that cannot be read or a wrong passphrase fails when connecting. To know it before, for example when your program starts or reads its configuration, there is a function that checks the settings of TLS and connects to nothing (from 1.5.0 on):"
-msgstr ""
+msgstr "无法读取的证书或错误的口令会在连接时失败。如果想提前知道，例如在程序启动或读取配置时，有一个函数可以检查 TLS 设置而不连接任何地方（从 1.5.0 起）："
 
 #: docs/tls-recipes.md
 msgid "It reads the files and gives everything to OpenSSL, as a connection does before it opens. Nothing is sent to the KMS and no name is looked up."
-msgstr ""
+msgstr "它读取文件并把全部内容交给 OpenSSL，与连接在打开之前所做的相同。不向 KMS 发送任何内容，也不查询任何域名。"
 
 #: docs/tls-recipes.md
 msgid "**With a private key in an HSM**, which OpenSSL reads with a provider of its own, checking does what connecting does: it may load the module of the HSM and log in to the token."
-msgstr ""
+msgstr "**当私钥在 HSM 中**、由 OpenSSL 通过其 provider 读取时，检查所做的与连接相同：它可能会加载 HSM 的模块并登录令牌。"
 
 #: docs/tls-recipes.md
 msgid "What only the KMS can tell is not checked: whether its certificate is of your authorities or is revoked, and whether it accepts yours."
-msgstr ""
+msgstr "只有 KMS 才能说明的内容不会检查：它的证书是否由你的 CA 签发、是否已吊销，以及它是否接受你的证书。"
 
 #: docs/tls-recipes.md
 msgid "The error is of the kind *configuration*. Its message says what is wrong, never with a secret in it, and its value `setting` says which setting it is, for a program: the name of the field in C, the same word in the eight languages. In Rust it is in `transport::Error::Setting`; in C in `kmip_error_values`; in the others, in the values of the error. Connecting fails with the same error."
-msgstr ""
+msgstr "错误的类别是*配置*。它的消息说明哪里有误，其中绝不含机密信息；它的值 `setting` 供程序判断是哪个设置：使用 C 中的字段名，在八种语言中都是同一个词。在 Rust 中位于 `transport::Error::Setting`；在 C 中位于 `kmip_error_values`；在其他语言中位于错误的值中。连接时也会以同样的错误失败。"
 
 #: docs/tls-recipes.md
 msgid "What may be wrong"
-msgstr ""
+msgstr "哪里可能有误"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, or has no certificate in PEM"
-msgstr ""
+msgstr "文件无法读取，或其中没有 PEM 格式的证书"
 
 #: docs/tls-recipes.md
 msgid "There is no certificate in PEM"
-msgstr ""
+msgstr "没有 PEM 格式的证书"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, or has no certificate in PEM, or OpenSSL refuses it"
-msgstr ""
+msgstr "文件无法读取，或其中没有 PEM 格式的证书，或 OpenSSL 拒绝它"
 
 #: docs/tls-recipes.md
 msgid "The same, of the text"
-msgstr ""
+msgstr "同上，针对文本"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read or is not a private key in PEM, or the key is of another certificate"
-msgstr ""
+msgstr "文件无法读取，或不是 PEM 格式的私钥，或密钥属于另一个证书"
 
 #: docs/tls-recipes.md
 msgid "The key is encrypted, and the passphrase is missing or wrong"
-msgstr ""
+msgstr "密钥已加密，而口令缺少或有误"
 
 #: docs/tls-recipes.md
 msgid "It is not a PKCS#12 archive, or has no private key, or not that of its certificate"
-msgstr ""
+msgstr "不是 PKCS#12 归档，或没有私钥，或私钥与其证书不对应"
 
 #: docs/tls-recipes.md
 msgid "The password does not open the archive. In Java it is given with the archive, in `pkcs12`"
-msgstr ""
+msgstr "密码无法打开归档。在 Java 中，密码与归档一起在 `pkcs12` 中给出"
 
 #: docs/tls-recipes.md
 msgid "It is empty, or not a name a certificate can have"
-msgstr ""
+msgstr "为空，或不是证书可以具有的名称"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL has none of those cipher suites. One it does not know beside others that it does is passed over, as OpenSSL's format has it"
-msgstr ""
+msgstr "这些密码套件 OpenSSL 一个都没有。如果只是其中某个它不认识，而有其他认识的，则会略过，这是 OpenSSL 格式的规定"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of them, misspelt or of an algorithm that its FIPS provider lacks: the message says which"
-msgstr ""
+msgstr "OpenSSL 没有其中某一个，可能是拼写错误，或其算法是 FIPS provider 没有的：消息会说明是哪一个"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of the groups"
-msgstr ""
+msgstr "OpenSSL 没有其中某个组"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of them: the message says which"
-msgstr ""
+msgstr "OpenSSL 没有其中某一个：消息会说明是哪一个"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL refuses that version"
-msgstr ""
+msgstr "OpenSSL 拒绝该版本"
 
 #: docs/tls-recipes.md
 msgid "It is older than the minimum"
-msgstr ""
+msgstr "它比最低版本更旧"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, has no revocation list, or has something else in PEM"
-msgstr ""
+msgstr "文件无法读取，没有吊销列表，或其中有其他 PEM 内容"
 
 #: docs/tls-recipes.md
 msgid "It is zero (the languages that refuse a zero say it with an error of their own)"
-msgstr ""
+msgstr "为零（拒绝零值的语言用自己的错误说明）"
 
 #: docs/tls-recipes.md
 msgid "What to show"
-msgstr ""
+msgstr "要出示什么"
 
 #: docs/tls-recipes.md
 msgid "After connecting, the TLS details of the client give the version, the suite and the group: write them in your program's log. They do not give the signature. With one name in the list, a connection means that one; else `openssl s_client -connect kms.example.com:5696` shows it."
-msgstr ""
+msgstr "连接之后，客户端的 TLS 详细信息会给出版本、套件和组：请把它们写入程序的日志。其中没有签名算法。如果列表中只有一个名称，能够连接就意味着使用的是它；否则可以用 `openssl s_client -connect kms.example.com:5696` 查看。"
 
 #: docs/tls-recipes.md
 msgid "What the settings do not cover"
-msgstr ""
+msgstr "这些设置没有涵盖的内容"
 
 #: docs/tls-recipes.md
 msgid "**Whether a certificate was revoked**, unless you give [the lists](1). The CNSA profile asks for it."
-msgstr ""
+msgstr "**证书是否已吊销**，除非你提供[吊销列表](1)。CNSA 的 profile 要求这样做。"
 
 #: docs/tls-recipes.md
 msgid "**The KMS.** It has to have the suite and the group. No real server was tried with these settings."
-msgstr ""
+msgstr "**KMS。** 它必须支持该套件和该组。没有用这些设置试过任何真实的服务器。"
 
 #: docs/tls-recipes.md
 msgid "**The key lengths of the certificates**: ACM 3.0 and the BSI take RSA only from 3000 bits."
-msgstr ""
+msgstr "**证书的密钥长度**：ACM 3.0 和 BSI 只接受 3000 位及以上的 RSA。"
 
 #: docs/tls-recipes.md
 msgid "What was read"
-msgstr ""
+msgstr "查阅的内容"
 
 #: docs/tls-recipes.md
 msgid "On 2026-12-26, in the publisher's own text:"
-msgstr ""
+msgstr "于 2026-12-26 查阅，均为发布者自己的文本："
 
 #: docs/tls-recipes.md
 msgid "Document"
-msgstr ""
+msgstr "文件"
 
 #: docs/tls-recipes.md
 msgid "Edition"
-msgstr ""
+msgstr "版本"
 
 #: docs/tls-recipes.md
 msgid "[CNSA 2.0 profile for TLS](1), Internet-Draft by the NSA"
-msgstr ""
+msgstr "[CNSA 2.0 的 TLS profile](1)，NSA 的 Internet-Draft"
 
 #: docs/tls-recipes.md
 msgid "07, 6 December 2026"
-msgstr ""
+msgstr "07，2026 年 12 月 6 日"
 
 #: docs/tls-recipes.md
 msgid "[ECCG Agreed Cryptographic Mechanisms](1)"
-msgstr ""
+msgstr "[ECCG Agreed Cryptographic Mechanisms](1)"
 
 #: docs/tls-recipes.md
 msgid "3.0, 3 December 2026"
-msgstr ""
+msgstr "3.0，2026 年 12 月 3 日"
 
 #: docs/tls-recipes.md
 msgid "[BSI TR-02102-2](1), on TLS"
-msgstr ""
+msgstr "[BSI TR-02102-2](1)，关于 TLS"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [*Transition post-quantique de TLS 1.3*](1) (FT-115)"
-msgstr ""
+msgstr "ANSSI，[*Transition post-quantique de TLS 1.3*](1)（FT-115）"
 
 #: docs/tls-recipes.md
 msgid "1.0, 2 February 2026"
-msgstr ""
+msgstr "1.0，2026 年 2 月 2 日"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [guide of cryptographic mechanisms](1) (PG-083)"
-msgstr ""
+msgstr "ANSSI，[密码机制指南](1)（PG-083）"
 
 #: docs/tls-recipes.md
 msgid "3.00, 20 March 2026"
-msgstr ""
+msgstr "3.00，2026 年 3 月 20 日"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [guide of TLS](1) (NT-35)"
-msgstr ""
+msgstr "ANSSI，[TLS 指南](1)（NT-35）"
 
 #: docs/tls-recipes.md
 msgid "1.2, 26 March 2020"
-msgstr ""
+msgstr "1.2，2020 年 3 月 26 日"
 
 #: docs/tls-recipes.md
 msgid "**Not read**: the NSA's FAQ on CNSA 2.0, whose site refuses automated reading ([what that leaves open](1)); part 1 of TR-02102; ANSSI's statement on elliptic curves of December 2026, whose page came empty."
-msgstr ""
+msgstr "**没有阅读**：NSA 关于 CNSA 2.0 的 FAQ，其网站拒绝自动读取（[由此留下的疑问](1)）；TR-02102 的第 1 部分；ANSSI 于 2026 年 12 月发布的关于椭圆曲线的声明，其页面返回为空。"
 
 #: docs/tls-recipes.md
 msgid "[`crates/kmipkit/tests/tls_recipes.rs`](1) connects with each row to a server of the tests, which asks for a client certificate, and reads the version, the suite and the group agreed on. The server takes one signature algorithm and no other, so a connection means both sides signed with it. A server that has only classical groups must be refused by the rows that have none, and one with a certificate of another algorithm by all. The tests that need ML-KEM or ML-DSA say that they were not tried where OpenSSL is older than 3.5. The revocation lists are tried in [`tls.rs`](2), with a chain of three."
-msgstr ""
+msgstr "[`crates/kmipkit/tests/tls_recipes.rs`](1) 用每一行的设置连接到一台测试服务器，该服务器要求客户端证书，然后读取协商的版本、套件和组。服务器只接受一种签名算法，因此能够连接就意味着双方都用它签名。只有经典组的服务器，必须遭到没有经典组的各行拒绝；使用其他算法证书的服务器，必须遭到所有行拒绝。在 OpenSSL 低于 3.5 时，需要 ML-KEM 或 ML-DSA 的测试会说明自己没有进行。吊销列表在 [`tls.rs`](2) 中试用，使用三级的证书链。"
 
 #: docs/tls-recipes.md
 msgid "Run on 2026-12-26 on Linux with OpenSSL 3.5.5, and again with a FIPS provider compiled from the source of OpenSSL 3.6.3, which is not a validated module. The day after, both ways too with OpenSSL 4.0.4, which the [packages have inside](1) from 1.5.1 on. The tests are of the Rust library; the other seven languages use it through its C interface, with the same settings."
-msgstr ""
+msgstr "2026-12-26 在 Linux 上用 OpenSSL 3.5.5 运行，并用由 OpenSSL 3.6.3 源代码编译的 FIPS provider 再次运行，它不是经过验证的模块。次日，两种方式又都用 OpenSSL 4.0.4 运行，从 1.5.1 起[各个包内置](1)的就是它。这些测试针对 Rust 库；其他七种语言通过其 C 接口使用它，设置相同。"
 
 #: SECURITY.md
 msgid "Security policy"
-msgstr ""
+msgstr "安全政策"
 
 #: SECURITY.md
 msgid "KMIPKit carries cryptographic keys and credentials between an application and a key management server. A defect in it can expose them."
-msgstr ""
+msgstr "KMIPKit 在应用与密钥管理服务器之间传输密码密钥和凭据。它的缺陷可能会使这些内容暴露。"
 
 #: SECURITY.md
 msgid "Reporting a vulnerability"
-msgstr ""
+msgstr "报告漏洞"
 
 #: SECURITY.md
 msgid "**Do not open a public issue.** Report it privately with GitHub's [private vulnerability reporting](1): on the repository's page, *Security*, then *Report a vulnerability*."
-msgstr ""
+msgstr "**不要创建公开的 issue。** 请使用 GitHub 的[私密漏洞报告](1)私下报告：在仓库页面上依次选择 *Security* 和 *Report a vulnerability*。"
 
 #: SECURITY.md
 msgid "Say what you found, how to reproduce it (a message, a program, the input a fuzzer found), which release or commit you used, and what you think an attacker gains."
-msgstr ""
+msgstr "请说明你发现了什么、如何复现（一条消息、一个程序、模糊测试找到的输入）、使用的是哪个发布版本或提交，以及你认为攻击者能得到什么。"
 
 #: SECURITY.md
 msgid "What to expect"
-msgstr ""
+msgstr "可以期待什么"
 
 #: SECURITY.md
 msgid "The project has one maintainer and makes no promise of response times. The maintainer will acknowledge the report, keep you informed of what is done with it, and credit you in the fix unless you prefer otherwise."
-msgstr ""
+msgstr "本项目只有一名维护者，不承诺响应时间。维护者会确认收到报告，告知你处理的进展，并在修复中注明你的贡献，除非你不希望这样。"
 
 #: SECURITY.md
 msgid "There is no bug bounty and no fixed disclosure timetable."
-msgstr ""
+msgstr "没有漏洞赏金，也没有固定的披露时间表。"
 
 #: SECURITY.md
 msgid "Supported versions"
-msgstr ""
+msgstr "受支持的版本"
 
 #: SECURITY.md
 msgid "Supported"
-msgstr ""
+msgstr "受支持"
 
 #: SECURITY.md
 msgid "Each of the seven (Rust, C, Java, C#, C++, Python, Go)"
-msgstr ""
+msgstr "以下七者（Rust、C、Java、C#、C++、Python、Go）中的每一个"
 
 #: SECURITY.md
 msgid "Its latest release: 1.5.1"
-msgstr ""
+msgstr "其最新发布版本：1.5.1"
 
 #: SECURITY.md
 msgid "Node.js (`kmipkit` and `kmipkit-agility` of npm)"
-msgstr ""
+msgstr "Node.js（npm 的 `kmipkit` 和 `kmipkit-agility`）"
 
 #: SECURITY.md
 msgid "Crypto-agility (`kmipkit-agility`, in every language)"
-msgstr ""
+msgstr "密码敏捷性（`kmipkit-agility`，每种语言）"
 
 #: SECURITY.md
 msgid "The profile probe (`kmipkit-probe`)"
-msgstr ""
+msgstr "profile 探测工具（`kmipkit-probe`）"
 
 #: SECURITY.md
 msgid "The command line (`kmipkit-cli`), the Spring Boot starter and `KmipKit.AspNetCore`"
-msgstr ""
+msgstr "命令行（`kmipkit-cli`）、Spring Boot starter 和 `KmipKit.AspNetCore`"
 
 #: SECURITY.md
 msgid "The plugins of the editors"
-msgstr ""
+msgstr "编辑器的插件"
 
 #: SECURITY.md
 msgid "Their latest release: 1.5.0"
-msgstr ""
+msgstr "其最新发布版本：1.5.0"
 
 #: SECURITY.md
 msgid "The Terraform provider"
-msgstr ""
+msgstr "The Terraform provider"
 
 #: SECURITY.md
 msgid "The image for Kubernetes"
-msgstr ""
+msgstr "用于 Kubernetes 的镜像"
 
 #: SECURITY.md
 msgid "The PKCS#11 module"
-msgstr ""
+msgstr "PKCS#11 模块"
 
 #: SECURITY.md
 msgid "Earlier releases, every 0.x among them, get no fixes: upgrade to the latest."
-msgstr ""
+msgstr "更早的发布版本，包括所有 0.x，都不会得到修复：请升级到最新版本。"
 
 #: SECURITY.md
 msgid "The latest release of each package gets security fixes, as a PATCH released as soon as it is ready, from `main` or from a `hotfix/` branch cut from the release's tag ([what is supported](1), [branching](2)). The fix of a reported vulnerability is prepared in private, in the temporary private fork of its draft security advisory, not in a public pull request, until its release is out."
-msgstr ""
+msgstr "每个包的最新发布版本会得到安全修复，以 PATCH 版本的形式在就绪后立即发布，来自 `main` 或从该发布版本的 Git 标签创建的 `hotfix/` 分支（[支持哪些内容](1)、[分支](2)）。对已报告漏洞的修复会私下准备，在其安全公告草稿的临时私有分叉中进行，而不是在公开的拉取请求中，直到相应版本发布为止。"
 
 #: SECURITY.md
 msgid "Scope"
-msgstr ""
+msgstr "范围"
 
 #: SECURITY.md
 msgid "In scope, in the code of this repository and in the files a release ships:"
-msgstr ""
+msgstr "属于范围之内的，包括本仓库的代码以及发布版本所附的文件："
 
 #: SECURITY.md
 msgid "anything a KMIP server, or anyone on the network, can send that makes the library crash, hang, read or write memory it should not, or misreport what the server answered;"
-msgstr ""
+msgstr "KMIP 服务器或网络上的任何人能够发送的、使库崩溃、挂起、读写不该访问的内存，或错误地报告服务器响应的任何内容；"
 
 #: SECURITY.md
 msgid "a secret (key material, a password, plaintext) shown in a trace, a preview, a line of the library's logs, an error message or `Debug` output, or left in memory where [docs/secrets.md](1) says it is erased;"
-msgstr ""
+msgstr "机密信息（密钥材料、密码、明文）出现在跟踪、预览、库的日志行、错误消息或 `Debug` 输出中，或留在 [docs/secrets.md](1) 说会擦除的内存中；"
 
 #: SECURITY.md
 msgid "a TLS connection accepted that should have been refused: a certificate or a host name not verified, a protocol older than TLS 1.2;"
-msgstr ""
+msgstr "本应拒绝却被接受的 TLS 连接：没有验证证书或主机名，或协议早于 TLS 1.2；"
 
 #: SECURITY.md
 msgid "a request sent twice that the library says it does not repeat;"
-msgstr ""
+msgstr "库说不会重复的请求发送了两次；"
 
 #: SECURITY.md
 msgid "memory errors in the C ABI or in a binding, for a caller that keeps the rules of the header;"
-msgstr ""
+msgstr "在调用方遵守头文件规则的情况下，C ABI 或绑定中的内存错误；"
 
 #: SECURITY.md
 msgid "anything in the build, the generated code or the workflows that would let someone else change what is built;"
-msgstr ""
+msgstr "构建、生成的代码或工作流中，任何会让他人改变构建结果的内容；"
 
 #: SECURITY.md
 msgid "a known vulnerability of OpenSSL in a file a release ships with OpenSSL built in: the macOS and Windows archives of the C libraries, of the probe and of the command line; the Python wheels, the jars, the NuGet and the npm packages; the Terraform provider, the PKCS#11 module and the image for Kubernetes. There the OpenSSL is the project's to update, with a new release of each package that carries it ([OpenSSL in the prebuilt libraries](1), [what is supported](2))."
-msgstr ""
+msgstr "发布版本所附的、内置 OpenSSL 的文件中已知的 OpenSSL 漏洞：C 库、探测工具和命令行的 macOS 和 Windows 归档；Python wheel、jar、NuGet 包和 npm 包；Terraform provider、PKCS#11 模块和用于 Kubernetes 的镜像。这些文件中的 OpenSSL 由本项目负责更新，方式是为每个带有它的包发布新版本（[预构建库中的 OpenSSL](1)、[支持哪些内容](2)）。"
 
 #: SECURITY.md
 msgid "Not vulnerabilities of this project, though worth knowing:"
-msgstr ""
+msgstr "不属于本项目的漏洞，但值得了解："
 
 #: SECURITY.md
 msgid "what a particular KMIP server does wrong: report it to its vendor (the differences this project has found are in [docs/interop/](1));"
-msgstr ""
+msgstr "某台 KMIP 服务器的错误行为：请报告给其厂商（本项目发现的差异见 [docs/interop/](1)）；"
 
 #: SECURITY.md
 msgid "vulnerabilities in OpenSSL where the library uses the system's: built from source, and the Linux archives of the C libraries, of the probe and of the command line. The system's updates fix them;"
-msgstr ""
+msgstr "库使用系统的 OpenSSL 时其中的漏洞：从源代码构建时，以及 C 库、探测工具和命令行的 Linux 归档。由系统的更新来修复；"
 
 #: SECURITY.md
 msgid "the effects of options that say what they do: `insecure_skip_verification`, `insecure_accept_anyone`;"
-msgstr ""
+msgstr "明确说明了自身作用的选项所带来的影响：`insecure_skip_verification`、`insecure_accept_anyone`；"
 
 #: SECURITY.md
 msgid "the limits already listed under \"What is not erased\" in [docs/secrets.md](1);"
-msgstr ""
+msgstr "[docs/secrets.md](1) 的“哪些不会擦除”中已经列出的限制；"
 
 #: SECURITY.md
 msgid "the fake server of the tests (`kmipkit-test-server`), which is not meant to face a network."
-msgstr ""
+msgstr "测试用的模拟服务器（`kmipkit-test-server`），它不是为面向网络而设计的。"
 
 #: SECURITY.md
 msgid "More information"
-msgstr ""
+msgstr "更多信息"
 
 #: SECURITY.md
 msgid "The threat model, what is parsed from the network and how it is fuzzed, where `unsafe` code is, and the checks that run on every change are in [docs/evaluating/security.md](1)."
-msgstr ""
+msgstr "威胁模型、解析哪些来自网络的内容以及如何对其进行模糊测试、哪里有 `unsafe` 代码，以及每次更改时运行的检查，见 [docs/evaluating/security.md](1)。"
 
 #: docs/versioning.md
 msgid "Handling KMIP versions"
-msgstr ""
+msgstr "处理 KMIP 版本"
 
 #: docs/versioning.md
 msgid "KMIPKit supports KMIP **2.0**, **2.1** and **3.0** in one code base, and a program written against it works with a server of any of the three. The first part of this page is what a program sees; the second, from [The model](1) on, is how the library is built and the rules for whoever changes it. It is the same in every language; the code is Rust."
-msgstr ""
+msgstr "KMIPKit 在一份代码中支持 KMIP **2.0**、**2.1** 和 **3.0**，使用它编写的程序可以与这三个版本中任何一个的服务器配合。本页的第一部分是程序所看到的内容；第二部分从[模型](1)开始，说明库如何构造，以及更改它的人要遵守的规则。它在每种语言中都相同；代码为 Rust。"
 
 #: docs/versioning.md
 msgid "KMIP 1.x is not supported. KMIP 3.0 is still a draft at OASIS, and what the library has of it follows the draft."
-msgstr ""
+msgstr "不支持 KMIP 1.x。KMIP 3.0 在 OASIS 仍是草案，库中与它有关的内容遵循该草案。"
 
 #: docs/versioning.md
 msgid "Which version a connection speaks"
-msgstr ""
+msgstr "连接使用哪个版本"
 
 #: docs/versioning.md
 msgid "One connection speaks one version, from its first message to its last."
-msgstr ""
+msgstr "一个连接从第一条消息到最后一条，都使用同一个版本。"
 
 #: docs/versioning.md
 msgid "When connecting, the client asks the server which versions it speaks (*Discover Versions*) and takes the first of the server's list that the client also speaks. The server lists them in its order of preference: Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 list the newest first, so with them that is the newest both have."
-msgstr ""
+msgstr "连接时，客户端询问服务器支持哪些版本（*Discover Versions*），并采用服务器列表中第一个客户端也支持的版本。服务器按自己的偏好顺序列出：Cosmian KMS 5.30.0 和 Utimaco ESKM 8.54.9 把最新的列在最前面，因此对它们来说，采用的就是双方都支持的最新版本。"
 
 #: docs/versioning.md
 msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered)."
-msgstr ""
+msgstr "如果服务器一个都不支持，连接会失败（`Error::NoCommonVersion`，带有服务器提供的版本）。"
 
 #: docs/versioning.md
 msgid "When the connection is lost and opened again, it speaks the version agreed the first time, without asking again. The connections of a pool all speak the version the first one agreed."
-msgstr ""
+msgstr "连接断开后重新打开时，使用第一次协商的版本，不再询问。连接池的所有连接都使用第一个连接协商的版本。"
 
 #: docs/versioning.md
 msgid "Agrees only on one of these."
-msgstr ""
+msgstr "只在这些版本中协商。"
 
 #: docs/versioning.md
 msgid "The program must not speak one the library has."
-msgstr ""
+msgstr "程序不得使用库所支持的某个版本。"
 
 #: docs/versioning.md
 msgid "Speaks this one, and asks nothing."
-msgstr ""
+msgstr "使用这一个版本，不作任何询问。"
 
 #: docs/versioning.md
 msgid "The server does not answer *Discover Versions*."
-msgstr ""
+msgstr "服务器不响应 *Discover Versions*。"
 
 #: docs/versioning.md
 msgid "What a program sees of the differences"
-msgstr ""
+msgstr "程序能看到哪些差异"
 
 #: docs/versioning.md
 msgid "Nothing, most of the time: a call is written once, and the library writes the message as the connection's version wants it. *Name* is a structure in 2.x and a text in 3.0, and a batch is laid out differently in 3.0: the same `.name(\"backups\")` and the same `client.batch()` produce each."
-msgstr ""
+msgstr "大多数时候什么都看不到：调用只写一次，由库按连接的版本要求书写消息。*Name* 在 2.x 中是结构，在 3.0 中是文本，批处理在 3.0 中的布局也不同：同样的 `.name(\"backups\")` 和同样的 `client.batch()` 会生成各自的形式。"
 
 #: docs/versioning.md
 msgid "What does show:"
-msgstr ""
+msgstr "能看到的差异："
 
 #: docs/versioning.md
 msgid "An operation the version does not have (*Ping* in 2.0, *Deactivate* before 3.0)"
-msgstr ""
+msgstr "该版本没有的操作（2.0 中的 *Ping*、3.0 之前的 *Deactivate*）"
 
 #: docs/versioning.md
 msgid "The call fails before anything is sent: `Operation Deactivate does not exist in KMIP 2.1`. [Every call](1) says which versions have it."
-msgstr ""
+msgstr "调用在发送任何内容之前就会失败：`Operation Deactivate does not exist in KMIP 2.1`。[每个调用](1)都说明了哪些版本有它。"
 
 #: docs/versioning.md
 msgid "A value the version does not have (an object type, an algorithm, a way to refer to an object by name)"
-msgstr ""
+msgstr "该版本没有的值（对象类型、算法、按名称引用对象的方式）"
 
 #: docs/versioning.md
 msgid "The same: `a Name Reference does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "同上：`a Name Reference does not exist in KMIP 2.1`。"
 
 #: docs/versioning.md
 msgid "A value the library does not know (a newer version's, or a vendor's) in a response"
-msgstr ""
+msgstr "响应中库不认识的值（来自更新的版本或厂商）"
 
 #: docs/versioning.md
 msgid "It is kept as its number; the response is read ([vendors.md](1))."
-msgstr ""
+msgstr "保留其编号；响应可以读取（[vendors.md](1)）。"
 
 #: docs/versioning.md
 msgid "The error is of the kind `InvalidRequest`: nothing was sent, and it says which version the thing does not exist in. `call.validate()` makes the same check without sending ([diagnostics.md](1))."
-msgstr ""
+msgstr "错误的类别是 `InvalidRequest`：没有发送任何内容，并说明该内容在哪个版本中不存在。`call.validate()` 会进行同样的检查而不发送（[diagnostics.md](1)）。"
 
 #: docs/versioning.md
 msgid "What exists in which version can be asked of the library itself, without a connection: [In code](1)."
-msgstr ""
+msgstr "哪个版本中有什么，可以直接询问库，不需要连接：[在代码中](1)。"
 
 #: docs/versioning.md
 msgid "The rest of this page is for contributors. Getting version handling wrong is the easiest way to make the code unreadable, so it sets firm rules. The reasoning is in [decision 0004](1)."
-msgstr ""
+msgstr "本页其余部分是写给贡献者的。版本处理如果做错，最容易使代码变得难以阅读，因此这里规定了明确的规则。理由见[决策 0004](1)。"
 
 #: docs/versioning.md
 msgid "The model"
-msgstr ""
+msgstr "模型"
 
 #: docs/versioning.md
 msgid "There is **one** type per KMIP concept, covering all versions: one `Tag` enum, one `ObjectType` enum, one `CreateRequest` struct. There are no per-version copies such as `v2_1::CreateRequest`."
-msgstr ""
+msgstr "每个 KMIP 概念只有**一个**类型，涵盖所有版本：一个 `Tag` 枚举、一个 `ObjectType` 枚举、一个 `CreateRequest` 结构体。没有 `v2_1::CreateRequest` 这样针对单个版本的副本。"
 
 #: docs/versioning.md
 msgid "Every generated tag, enumeration value and mask bit carries a `VersionSet` saying in which versions it exists."
-msgstr ""
+msgstr "每个生成的标签、枚举值和掩码位都带有一个 `VersionSet`，说明它存在于哪些版本。"
 
 #: docs/versioning.md
 msgid "Every encode and decode function receives the `Version` it works for, as an explicit argument. There is no global or implicit \"current version\"."
-msgstr ""
+msgstr "每个编码和解码函数都以显式参数的形式接收它所针对的 `Version`。没有全局或隐含的“当前版本”。"
 
 #: docs/versioning.md
 msgid "Where each kind of difference lives"
-msgstr ""
+msgstr "每种差异放在哪里"
 
 #: docs/versioning.md
 msgid "Kind of difference"
-msgstr ""
+msgstr "差异的种类"
 
 #: docs/versioning.md
 msgid "Where it is handled"
-msgstr ""
+msgstr "在哪里处理"
 
 #: docs/versioning.md
 msgid "A tag, value or mask bit exists only in some versions"
-msgstr ""
+msgstr "标签、值或掩码位只存在于某些版本"
 
 #: docs/versioning.md
 msgid "`ObjectType::User` is 3.0 only"
-msgstr ""
+msgstr "`ObjectType::User` 只存在于 3.0"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet`. Encoding a value outside its versions is an error."
-msgstr ""
+msgstr "生成的 `VersionSet`。在其版本之外编码一个值是错误。"
 
 #: docs/versioning.md
 msgid "A tag changes type between versions"
-msgstr ""
+msgstr "标签的类型在不同版本之间不同"
 
 #: docs/versioning.md
 msgid "*Name* is a Structure in 2.x and a Text String in 3.0; *Unique Identifier* is a Text String in 2.x and an Identifier in 3.0"
-msgstr ""
+msgstr "*Name* 在 2.x 中是 Structure，在 3.0 中是 Text String；*Unique Identifier* 在 2.x 中是 Text String，在 3.0 中是 Identifier"
 
 #: docs/versioning.md
 msgid "The type of that value in `protocol` (`attributes::Name`, `Identifier`), with an exhaustive `match` on `Version`. The specification's tag tables do not record types, so this is not generated."
-msgstr ""
+msgstr "该值在 `protocol` 中的类型（`attributes::Name`、`Identifier`），对 `Version` 进行穷尽的 `match`。规范的标签表没有记录类型，因此这部分不是生成的。"
 
 #: docs/versioning.md
 msgid "A concept is modelled differently"
-msgstr ""
+msgstr "概念的建模方式不同"
 
 #: docs/versioning.md
 msgid "2.x has one *Link* attribute with a *Link Type*; 3.0 has one attribute per kind of link"
-msgstr ""
+msgstr "2.x 有一个带 *Link Type* 的 *Link* 属性；3.0 的每种链接各有一个属性"
 
 #: docs/versioning.md
 msgid "Both models exist as they are in the specification (`Attribute::Link`, `Attribute::PublicKeyLink`, ...); each is only valid in its versions. Unifying them is the job of the fluent `client` layer."
-msgstr ""
+msgstr "两种模型都按规范中的样子存在（`Attribute::Link`、`Attribute::PublicKeyLink`……）；各自只在其版本中有效。把它们统一起来是流式 `client` 层的工作。"
 
 #: docs/versioning.md
 msgid "An object exists only in some versions"
-msgstr ""
+msgstr "对象只存在于某些版本"
 
 #: docs/versioning.md
 msgid "The credential objects (*Password Credential*, ...) and the *Seed Private Key* key format are 3.0 only"
-msgstr ""
+msgstr "凭据对象（*Password Credential*……）和密钥格式 *Seed Private Key* 只存在于 3.0"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet` of the object's tag and of the *Key Format Type* value; `protocol::objects` has no version comparison of its own."
-msgstr ""
+msgstr "该对象的标签和 *Key Format Type* 值的生成的 `VersionSet`；`protocol::objects` 自身没有版本比较。"
 
 #: docs/versioning.md
 msgid "A tag becomes reserved"
-msgstr ""
+msgstr "标签变为保留"
 
 #: docs/versioning.md
 msgid "*Batch Count* is reserved in 3.0"
-msgstr ""
+msgstr "*Batch Count* 在 3.0 中是保留的"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet` (the tag simply is not in 3.0). `fields::Reader` and `fields::Writer` refuse to read or write a tag outside its versions, so most such differences need no code at all."
-msgstr ""
+msgstr "生成的 `VersionSet`（该标签在 3.0 中就是不存在）。`fields::Reader` 和 `fields::Writer` 拒绝读写其版本之外的标签，因此大多数这样的差异完全不需要代码。"
 
 #: docs/versioning.md
 msgid "The message layout changes"
-msgstr ""
+msgstr "消息布局改变"
 
 #: docs/versioning.md
 msgid "3.0 drops *Batch Count* and *Unique Batch Item ID* and matches batch items by position"
-msgstr ""
+msgstr "3.0 去掉了 *Batch Count* 和 *Unique Batch Item ID*，按位置匹配批处理项"
 
 #: docs/versioning.md
 msgid "`protocol::message`, and only there (its module documentation has the full table)."
-msgstr ""
+msgstr "`protocol::message`，并且只在那里（其模块文档有完整的表）。"
 
 #: docs/versioning.md
 msgid "An operation's payload changes"
-msgstr ""
+msgstr "操作的载荷改变"
 
 #: docs/versioning.md
 msgid "*Unique Identifier* is optional in the requests of 2.x (ID Placeholder) and required in 3.0"
-msgstr ""
+msgstr "*Unique Identifier* 在 2.x 的请求中是可选的（ID Placeholder），在 3.0 中是必需的"
 
 #: docs/versioning.md
 msgid "A field *kind* with an exhaustive `match` on `Version`, used in that operation's table: `Target` in `protocol/layout.rs` for this rule, which many operations share; a kind local to the operation's file otherwise (`Reason` in `revoke.rs`)."
-msgstr ""
+msgstr "一个对 `Version` 进行穷尽 `match` 的字段*种类*，用在该操作的表中：对于许多操作共用的这条规则，是 `protocol/layout.rs` 中的 `Target`；其他情况下，是该操作自己文件中的局部种类（`revoke.rs` 中的 `Reason`）。"
 
 #: docs/versioning.md
 msgid "**No scattered version checks.** Do not write `if version.major() >= 3` in random places. Version logic goes in the location given by the table above."
-msgstr ""
+msgstr "**不要到处分散版本检查。** 不要随处写 `if version.major() >= 3`。版本逻辑要放在上表所说的位置。"
 
 #: docs/versioning.md
 msgid "**Match exhaustively.** When behaviour differs, `match` on `Version` and list every version. Adding a version must produce compile errors at every place that needs a decision."
-msgstr ""
+msgstr "**穷尽匹配。** 当行为不同时，对 `Version` 进行 `match` 并列出每个版本。增加一个版本时，每个需要作出决定的地方都必须产生编译错误。"
 
 #: docs/versioning.md
 msgid "**Cite every version.** Doc comments name the specification section for each version they implement."
-msgstr ""
+msgstr "**注明每个版本。** 文档注释要针对所实现的每个版本，注明规范的章节。"
 
 #: docs/versioning.md
 msgid "**Fail clearly.** Using something unavailable in the negotiated version returns an error that says what does not exist and in which version, for example `Operation Deactivate does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "**清楚地失败。** 使用协商的版本中没有的内容时，返回的错误要说明什么不存在、在哪个版本中不存在，例如 `Operation Deactivate does not exist in KMIP 2.1`。"
 
 #: docs/versioning.md
 msgid "**Unknown values are not fatal.** Servers may send values from newer versions or vendor extensions. Generated enums only list the values the specification defines (`ObjectType::from_value` returns `None` for others); the protocol layer keeps unknown values as raw numbers instead of failing to decode the whole message. Masks keep undefined bits."
-msgstr ""
+msgstr "**未知的值不是致命错误。** 服务器可能发送来自更新版本或厂商扩展的值。生成的枚举只列出规范定义的值（对于其他值，`ObjectType::from_value` 返回 `None`）；协议层会把未知的值保留为原始数字，而不会使整条消息解码失败。掩码会保留未定义的位。"
 
 #: docs/versioning.md
 msgid "Adding a new KMIP version"
-msgstr ""
+msgstr "增加新的 KMIP 版本"
 
 #: docs/versioning.md
 msgid "Add the variant to `Version` and fix every resulting compile error."
-msgstr ""
+msgstr "把该变体加到 `Version` 中，并修正由此产生的每个编译错误。"
 
 #: docs/versioning.md
 msgid "Add the specification documents and extract the tables into `spec/`."
-msgstr ""
+msgstr "加入规范文档，并把各个表提取到 `spec/` 中。"
 
 #: docs/versioning.md
 msgid "Regenerate; review the diff of `VersionSet`s."
-msgstr ""
+msgstr "重新生成；审阅各 `VersionSet` 的差异。"
 
 #: docs/versioning.md
 msgid "Walk through the specification's change log and update `protocol::message` and each affected operation."
-msgstr ""
+msgstr "逐条查看规范的变更日志，更新 `protocol::message` 和每个受影响的操作。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Upgrading from 1.4.0 to 1.5.0"
-msgstr ""
+msgstr "从 1.4.0 升级到 1.5.0"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What a program written for 1.4.0 has to change. 1.5.0 is the one MINOR version that breaks a program: it makes the eight languages do the same ([why](1)). This page has what most programs meet. **The whole list is in the changelog of each package**, under *Changed*, first word *Breaking*, with what to write now; each language below links to its own."
-msgstr ""
+msgstr "为 1.4.0 编写的程序必须更改什么。1.5.0 是唯一一个会使程序不兼容的 MINOR 版本：它让八种语言的行为保持一致（[原因](1)）。本页是大多数程序会遇到的内容。**完整列表在每个包的变更日志中**，位于 *Changed* 之下，以 *Breaking* 一词开头，并说明现在应该怎么写；下面的每种语言都有指向自己变更日志的链接。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What 1.x stored is still read: envelopes, sealed files and columns, journals of a transfer, signed policies."
-msgstr ""
+msgstr "1.x 存储的内容仍可读取：信封、密封的文件和列、转移记录、已签名的策略。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Update every package of KMIPKit together, crypto-agility too: the C library has ABI 2, and what was made for ABI 1 refuses it."
-msgstr ""
+msgstr "请一起更新 KMIPKit 的所有包，包括密码敏捷性：C 库的 ABI 为 2，为 ABI 1 构建的内容会拒绝它。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compile, or run the type checker (`mypy`, `tsc`). It finds most of what is below."
-msgstr ""
+msgstr "进行编译，或运行类型检查器（`mypy`、`tsc`）。它能找出下面的大部分内容。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Look for what the compiler does not find: the next table."
-msgstr ""
+msgstr "查找编译器找不到的内容：即下一张表。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What compiles and does another thing"
-msgstr ""
+msgstr "能够编译但行为不同的内容"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "In 1.4.0"
-msgstr ""
+msgstr "在 1.4.0 中"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "In 1.5.0"
-msgstr ""
+msgstr "在 1.5.0 中"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The port over HTTPS of the command line, the probe, the PKCS#11 module, the Terraform provider, the image for Kubernetes, Spring Boot and ASP.NET Core, if it is not said"
-msgstr ""
+msgstr "没有指定时，命令行、探测工具、PKCS#11 模块、Terraform provider、用于 Kubernetes 的镜像、Spring Boot 和 ASP.NET Core 使用 HTTPS 时的端口"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "5696, as KMIP's *Profiles* say"
-msgstr ""
+msgstr "5696，按 KMIP 的 *Profiles* 的规定"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "For Cosmian KMS, write 9998."
-msgstr ""
+msgstr "对于 Cosmian KMS，请写上 9998。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An HTTPS path, with nothing that asks for HTTPS (not Rust)"
-msgstr ""
+msgstr "给出了 HTTPS 路径，但没有任何设置要求 HTTPS（不包括 Rust）"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Ignored: TTLV over TLS"
-msgstr ""
+msgstr "忽略：使用基于 TLS 的 TTLV"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Take the path out if you want TLS."
-msgstr ""
+msgstr "如果需要的是 TLS，请去掉路径。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A list of one version (not Rust)"
-msgstr ""
+msgstr "只含一个版本的列表（不包括 Rust）"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Spoken without asking"
-msgstr ""
+msgstr "直接使用，不询问"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The server is asked"
-msgstr ""
+msgstr "会询问服务器"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Set `version`, and not `versions`."
-msgstr ""
+msgstr "请设置 `version`，而不是 `versions`。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A port of 0 in Java, C#, C++, Python and Node.js; a time limit of 0 in Python and Node.js"
-msgstr ""
+msgstr "Java、C#、C++、Python 和 Node.js 中端口为 0；Python 和 Node.js 中时间限制为 0"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Not given: the default"
-msgstr ""
+msgstr "视为未指定：使用默认值"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Refused; a wait for a pool of 0 is no wait"
-msgstr ""
+msgstr "会遭到拒绝；等待连接池的时间为 0 表示不等待"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Leave it out, also in the connection given to the probe."
-msgstr ""
+msgstr "请不要写它，在提供给探测工具的连接中也是如此。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A TLS 1.3 suite that this OpenSSL does not have, misspelt or not in its FIPS provider, beside one that it has"
-msgstr ""
+msgstr "指定了正在使用的 OpenSSL 没有的 TLS 1.3 套件（拼写错误，或其 FIPS provider 没有），同时还有它支持的套件"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Passed over without a word"
-msgstr ""
+msgstr "略过，不作任何提示"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Refused by its name, before connecting"
-msgstr ""
+msgstr "在连接之前指出名称并拒绝"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Correct it, or take it out of the list."
-msgstr ""
+msgstr "请改正它，或从列表中去掉。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A batch, after it was sent"
-msgstr ""
+msgstr "发送之后的批处理"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Python, Go and Node.js sent it again; C, Java and C# left it empty, to be filled again"
-msgstr ""
+msgstr "Python、Go 和 Node.js 会再次发送它；C、Java 和 C# 会使它变空，可以重新填充"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Make another."
-msgstr ""
+msgstr "请创建另一个。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A batch of an asynchronous pool, sent through another pool of the same version of KMIP"
-msgstr ""
+msgstr "异步连接池的批处理，通过使用相同 KMIP 版本的另一个连接池发送"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Sent"
-msgstr ""
+msgstr "会发送"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error, and nothing is sent"
-msgstr ""
+msgstr "报错，不发送任何内容"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Make it with the pool that sends it, or with a client taken from it."
-msgstr ""
+msgstr "请用发送它的连接池，或从该连接池取得的客户端来创建它。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A request that the version of KMIP does not have, in a batch (not Rust)"
-msgstr ""
+msgstr "批处理中有该 KMIP 版本没有的请求（不包括 Rust）"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error when the batch is sent"
-msgstr ""
+msgstr "在发送批处理时报错"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error when it is added"
-msgstr ""
+msgstr "在加入时报错"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Look at the error of adding it. In Go a `batch.Add(...)` alone still compiles, and loses it."
-msgstr ""
+msgstr "请查看加入时的错误。在 Go 中，单独写 `batch.Add(...)` 仍能编译，但会丢掉该错误。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The number of a request in a batch, in place of its receipt, in C and Go: `results.Err(0)`"
