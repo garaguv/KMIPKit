@@ -125,6 +125,7 @@
 | draft | ドラフト |
 | drift（Terraform、Kubernetes） | ドリフト |
 | drop（Rust の値） | ドロップする |
+| encapsulate, encapsulation（KEM の） | カプセル化する、カプセル化。送るバイト列（*encapsulated key*）は「カプセル」 |
 | encoding | エンコーディング |
 | encrypt, decrypt | 暗号化する、復号する（「復号化」とは書かない） |
 | encrypted column | 暗号化列 |

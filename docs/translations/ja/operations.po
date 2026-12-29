@@ -6807,7 +6807,7 @@ msgstr "プログラムがすでに `material` に持っている AES-256 の鍵
 
 #: docs/csharp/operations/register.md
 msgid "The program still has its copy of the key. Overwrite the array with zeros when it is no longer needed ([secrets](1))."
-msgstr "プログラムには、まだ鍵のコピーがあります。必要がなくなったら、配列を上書きしてください（[シークレット](1)）。"
+msgstr "プログラムには、まだ鍵のコピーがあります。必要がなくなったら、配列をゼロで上書きしてください（[シークレット](1)）。"
 
 #: docs/csharp/operations/import.md
 msgid "Import (C#)"
