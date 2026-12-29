@@ -8675,7 +8675,7 @@ msgstr "安全性の面での代償と、変わらないこと:"
 
 #: docs/envelope.md
 msgid "**A leaked data key opens every message it sealed**, instead of one. It is in the program's memory while it is kept."
-msgstr "**漏えいしたデータ鍵は**、1 つではなく、**それでシールしたすべてのメッセージを開けます**。保持している間、データ鍵はプログラムのメモリにあります。"
+msgstr "**漏えいしたデータ鍵は、それでシールしたすべてのメッセージを開けます。** 1 つだけではありません。保持している間、データ鍵はプログラムのメモリにあります。"
 
 #: docs/envelope.md
 msgid "**The KMS sees fewer calls**: its log no longer shows each message, and it cannot refuse one. Nor can a [policy or a request hook](1) of the client, which look at calls."
@@ -9011,7 +9011,7 @@ msgstr "マジック"
 
 #: docs/envelope/format.md
 msgid "1. Another is refused."
-msgstr ""
+msgstr "1. ほかの値は拒否されます。"
 
 #: docs/envelope/format.md
 msgid "1: AES-256-GCM for the payload, HKDF-SHA-256 to derive its keys. 2, from 1.5.0 on: AES-256-GCM with nonces made by the module, KBKDF ([below](1)). Another is refused."
@@ -9023,7 +9023,7 @@ msgstr "フラグ"
 
 #: docs/envelope/format.md
 msgid "0. Any bit set is refused."
-msgstr ""
+msgstr "0. どのビットが立っていても拒否されます。"
 
 #: docs/envelope/format.md
 msgid "Segment size"
@@ -9903,791 +9903,791 @@ msgstr "KMS は、*MAC* 操作でフィンガープリントを計算でき、�
 
 #: docs/blind-index.md
 msgid "`HMAC-SHA-256(key, n || context || value)`, where `n` is the length of the context in bytes, as 8 bytes, big-endian. It is written in hexadecimal, in lower case. The key is 32 bytes, [sealed](1) with the context `kmipkit blind index key 1`: do not use that context for anything else."
-msgstr ""
+msgstr "`HMAC-SHA-256(key, n || context || value)`。`n` はコンテキストのバイト数で、8 バイトのビッグエンディアンで書きます。小文字の 16 進数で表します。鍵は 32 バイトで、コンテキスト `kmipkit blind index key 1` を付けて[シール](1)します。このコンテキストを、ほかの用途に使わないでください。"
 
 #: docs/blind-index.md
 msgid "[`vectors.txt`](1) has values with their fingerprints, computed with Python's `hmac` and not with KMIPKit. The tests of the eight languages check all of them."
-msgstr ""
+msgstr "[`vectors.txt`](1) には、値とそのフィンガープリントがあります。KMIPKit ではなく、Python の `hmac` で計算したものです。8 つの言語のテストが、そのすべてを検査します。"
 
 #: docs/blind-index.md
 msgid "The sealed key is not one: another sealed value, or changed"
-msgstr ""
+msgstr "シールした鍵がそうではない: シールした別の値、または変更されたもの"
 
 #: docs/blind-index.md
 msgid "Another key or another context than the one the column was written with"
-msgstr ""
+msgstr "列に書き込んだときとは別の鍵、または別のコンテキスト"
 
 #: docs/blind-index.md
 msgid "**None: nothing is found**"
-msgstr ""
+msgstr "**なし: 何も見つからない**"
 
 #: docs/blind-index.md
 msgid "Searching by a range, by the start or by a part of a value; ordering; tokenisation (a stand-in value that can be exchanged for the real one). Each reveals more than equality."
-msgstr ""
+msgstr "範囲、先頭、値の一部による検索、並べ替え、トークン化（本物と交換できる代わりの値）。どれも、等しいこと以上のものを明らかにします。"
 
 #: docs/config-secrets.md
 msgid "Secrets in a program's configuration"
-msgstr ""
+msgstr "プログラムの設定に含まれるシークレット"
 
 #: docs/config-secrets.md
 msgid "From 1.3.0 on. A database password, an API token or a certificate lives in the KMS. The configuration of the program has its name, and the program reads its settings as always:"
-msgstr ""
+msgstr "1.3.0 以降。データベースのパスワード、API トークン、証明書を KMS に置きます。プログラムの設定にはその名前を書き、プログラムは、これまでどおりに設定を読み取ります。"
 
 #: docs/config-secrets.md
 msgid "The program"
-msgstr ""
+msgstr "プログラム"
 
 #: docs/config-secrets.md
 msgid "`${kmip@name=...}` in any setting"
-msgstr ""
+msgstr "任意の設定に `${kmip@name=...}`"
 
 #: docs/config-secrets.md
 msgid "Java, without Spring Boot"
-msgstr ""
+msgstr "Spring Boot を使わない Java"
 
 #: docs/config-secrets.md
 msgid "A function of a few lines, to copy"
-msgstr ""
+msgstr "コピーして使う数行の関数"
 
 #: docs/config-secrets.md
 msgid "ASP.NET Core, or any .NET host"
-msgstr ""
+msgstr "ASP.NET Core、または任意の .NET ホスト"
 
 #: docs/config-secrets.md
 msgid "Any other program in C#"
-msgstr ""
+msgstr "C# のほかの任意のプログラム"
 
 #: docs/config-secrets.md
 msgid "Any program, without code"
-msgstr ""
+msgstr "コードなしで、任意のプログラム"
 
 #: docs/config-secrets.md
 msgid "`kmipkit run -- PROGRAM`, which gives it in an environment variable"
-msgstr ""
+msgstr "`kmipkit run -- PROGRAM`。環境変数で渡す"
 
 #: docs/config-secrets.md
 msgid "[The command line](1)"
-msgstr ""
+msgstr "[コマンドライン](1)"
 
 #: docs/config-secrets.md
 msgid "The operator or the CSI provider of KMIPKit give it as a Secret or as a file"
-msgstr ""
+msgstr "KMIPKit のオペレーターまたは CSI プロバイダーが、Secret またはファイルとして渡す"
 
 #: docs/config-secrets.md
 msgid "[decision 0057](1)"
-msgstr ""
+msgstr "[決定記録 0057](1)"
 
 #: docs/config-secrets.md
 msgid "Why it is so: [decision 0057](1)."
-msgstr ""
+msgstr "このようにした理由: [決定記録 0057](1)。"
 
 #: docs/config-secrets.md
 msgid "How a secret is named"
-msgstr ""
+msgstr "シークレットの指定方法"
 
 #: docs/config-secrets.md
 msgid "The one object with that *Name*. It may be another object tomorrow: that is how a secret is [changed](1)"
-msgstr ""
+msgstr "その *Name* を持つただ 1 つのオブジェクト。明日には別のオブジェクトかもしれません。シークレットは、この方法で[変更](1)します"
 
 #: docs/config-secrets.md
 msgid "The object with that *Unique Identifier*, always the same"
-msgstr ""
+msgstr "その *Unique Identifier* を持つオブジェクト。常に同じもの"
 
 #: docs/config-secrets.md
 msgid "If two objects have the name, neither is taken: nothing says which one is right."
-msgstr ""
+msgstr "2 つのオブジェクトがその名前を持つ場合は、どちらも使われません。どちらが正しいかを示すものがないためです。"
 
 #: docs/config-secrets.md
 msgid "What it may be"
-msgstr ""
+msgstr "指定できるもの"
 
 #: docs/config-secrets.md
 msgid "The setting gets"
-msgstr ""
+msgstr "設定に入るもの"
 
 #: docs/config-secrets.md
 msgid "*Secret Data*, *Opaque Object*"
-msgstr ""
+msgstr "*Secret Data*、*Opaque Object*"
 
 #: docs/config-secrets.md
 msgid "Its bytes as text, in UTF-8. Bytes that are not UTF-8 are refused"
-msgstr ""
+msgstr "UTF-8 のテキストとしての、そのバイト列。UTF-8 でないバイト列は拒否される"
 
 #: docs/config-secrets.md
 msgid "*Certificate*, X.509"
-msgstr ""
+msgstr "*Certificate*、X.509"
 
 #: docs/config-secrets.md
 msgid "The certificate in PEM"
-msgstr ""
+msgstr "PEM の証明書"
 
 #: docs/config-secrets.md
 msgid "**Nothing is trimmed.** A password registered from a file with a line break at the end has that line break. An empty value is refused."
-msgstr ""
+msgstr "**何も取り除きません。** 末尾に改行のあるファイルから登録したパスワードには、その改行が含まれます。空の値は拒否されます。"
 
 #: docs/config-secrets.md
 msgid "**A revoked object is refused** (*Deactivated*, *Compromised*), and so is a destroyed one, by name and by identifier. One that is not active yet (*Pre-Active*) is accepted: it is how a server leaves what is registered, and KMIP limits what a key does in that state, not reading a secret. If the KMS writes the *State* in a way that cannot be read, or the *Name* of an object that is looked for by name, the object is refused too."
-msgstr ""
+msgstr "**失効したオブジェクトは拒否されます**（*Deactivated*、*Compromised*）。 破棄されたものも同じで、名前でも識別子でも拒否されます。まだアクティブでないもの（*Pre-Active*）は受け付けます。登録したものをサーバーがこの状態のままにすることがあり、KMIP がこの状態で制限しているのは鍵の使用で、シークレットの読み取りではないためです。KMS の書く *State* を読み取れない場合や、名前で検索したオブジェクトの *Name* を読み取れない場合も、オブジェクトは拒否されます。"
 
 #: docs/config-secrets.md
 msgid "**Keys are refused.** A key is not text, and has no need to leave the KMS: the [library](1) uses it there."
-msgstr ""
+msgstr "**鍵は拒否されます。** 鍵はテキストではなく、KMS から取り出す必要もありません。[ライブラリ](1)が KMS の中で使います。"
 
 #: docs/config-secrets.md
 msgid "When it cannot be read"
-msgstr ""
+msgstr "読み取れない場合"
 
 #: docs/config-secrets.md
 msgid "**The program does not start**, and the error has the setting, the name of the secret and why. That is so if the KMS does not answer, has no such object, or has one of those that are refused above. A program that started without its password would fail later and further from the cause."
-msgstr ""
+msgstr "**プログラムは起動しません。** エラーには、設定、シークレットの名前、理由が示されます。KMS が応答しない場合、そのオブジェクトがない場合、上で拒否されるもののどれかである場合です。パスワードなしで起動したプログラムは、後になって、原因から離れたところで失敗することになります。"
 
 #: docs/config-secrets.md
 msgid "A secret the program can do without is said to be optional, in the words of each platform. Then the setting is missing, or has its default, when the KMS does not answer or has no such object. The rest stays an error: a wrong certificate of the connection, two objects with the name, a revoked one, one that is not text."
-msgstr ""
+msgstr "なくても動作できるシークレットは、各プラットフォームの方法で、任意であると指定します。その場合、KMS が応答しないとき、またはそのオブジェクトがないときに、設定は存在しないか、デフォルトになります。それ以外は、引き続きエラーです: 接続の証明書の誤り、同じ名前の 2 つのオブジェクト、失効したもの、テキストでないもの。"
 
 #: docs/config-secrets.md
 msgid "The two frameworks do not ask in the same way:"
-msgstr ""
+msgstr "2 つのフレームワークでは、依頼の仕方が異なります。"
 
 #: docs/config-secrets.md
 msgid "When the KMS is asked"
-msgstr ""
+msgstr "KMS に依頼するとき"
 
 #: docs/config-secrets.md
 msgid "For each secret, when its setting is first read"
-msgstr ""
+msgstr "シークレットごとに、その設定が最初に読み取られるとき"
 
 #: docs/config-secrets.md
 msgid "For all of them, when the configuration is built"
-msgstr ""
+msgstr "すべてについて、設定が構築されるとき"
 
 #: docs/config-secrets.md
 msgid "What is optional"
-msgstr ""
+msgstr "任意にできる単位"
 
 #: docs/config-secrets.md
 msgid "Each secret by itself, with its default in the setting"
-msgstr ""
+msgstr "シークレットごと。デフォルトは設定の中に書く"
 
 #: docs/config-secrets.md
 msgid "All those of a call of `AddKmipSecrets`; call it twice for two groups"
-msgstr ""
+msgstr "`AddKmipSecrets` の 1 回の呼び出しに含まれるすべて。2 つのグループにするには 2 回呼び出す"
 
 #: docs/config-secrets.md
 msgid "A new value"
-msgstr ""
+msgstr "新しい値"
 
 #: docs/config-secrets.md
 msgid "KMIP lets nobody change the value of an object. A new password is a new object, and the name moves to it:"
-msgstr ""
+msgstr "KMIP では、誰もオブジェクトの値を変更できません。新しいパスワードは新しいオブジェクトで、名前がそこに移ります。"
 
 #: docs/config-secrets.md
 msgid "register the new value, without the name yet;"
-msgstr ""
+msgstr "新しい値を、まだ名前を付けずに登録します。"
 
 #: docs/config-secrets.md
 msgid "take the name from the old object (*Delete Attribute*) and give it to the new one (*Add Attribute*). A program that starts between the two finds none and does not start; one that runs keeps the value it has;"
-msgstr ""
+msgstr "古いオブジェクトから名前を取り除き（*Delete Attribute*）、新しいオブジェクトに付けます（*Add Attribute*）。この 2 つの間に起動したプログラムは、オブジェクトを見つけられず、起動しません。実行中のプログラムは、持っている値を保ちます。"
 
 #: docs/config-secrets.md
 msgid "have the programs read it again:"
-msgstr ""
+msgstr "プログラムに読み直させます。"
 
 #: docs/config-secrets.md
 msgid "Restart it"
-msgstr ""
+msgstr "再起動する"
 
 #: docs/config-secrets.md
 msgid "Spring Boot with Spring Cloud"
-msgstr ""
+msgstr "Spring Cloud を使う Spring Boot"
 
 #: docs/config-secrets.md
 msgid "`/actuator/refresh`, as for any setting"
-msgstr ""
+msgstr "ほかの設定と同じく `/actuator/refresh`"
 
 #: docs/config-secrets.md
 msgid ".NET"
-msgstr ""
+msgstr ".NET"
 
 #: docs/config-secrets.md
 msgid "`Reload()` of the configuration, and read it through `IOptionsMonitor`"
-msgstr ""
+msgstr "設定の `Reload()` を呼び出し、`IOptionsMonitor` を通して読み取る"
 
 #: docs/config-secrets.md
 msgid "revoke the old one, and destroy it."
-msgstr ""
+msgstr "古いオブジェクトを失効させ、破棄します。"
 
 #: docs/config-secrets.md
 msgid "**Nothing asks the KMS by itself**: it is asked when the program starts and when it is told to read again. If that second time fails, there is an error and every value stays as it was; if the KMS does not answer and all are optional, they stay as they were without an error."
-msgstr ""
+msgstr "**自分から KMS に依頼するものはありません。** 依頼するのは、プログラムの起動時と、読み直すよう指示されたときです。その 2 回目が失敗すると、エラーになり、すべての値は元のままです。KMS が応答せず、すべてが任意であれば、エラーなしで元のままになります。"
 
 #: docs/config-secrets.md
 msgid "**What already took the value keeps it.** The connections a pool has open go on, and a pool or a client made at the start with the old password opens the next one with it. Restart the program, or make them again. Where the database allows it, let both passwords work for a while."
-msgstr ""
+msgstr "**すでに値を受け取ったものは、それを保持します。** プールの開いている接続はそのまま続き、起動時に古いパスワードで作ったプールやクライアントは、次の接続もそのパスワードで開きます。プログラムを再起動するか、それらを作り直してください。データベースで可能なら、しばらくの間、両方のパスワードを使えるようにしてください。"
 
 #: docs/config-secrets.md
 msgid "Where the value is, and where it is not"
-msgstr ""
+msgstr "値がある場所と、ない場所"
 
 #: docs/config-secrets.md
 msgid "It is in the memory of the program, as text that cannot be erased, and so in a dump of that memory. It is where the program puts it."
-msgstr ""
+msgstr "プログラムのメモリに、消去できないテキストとしてあり、したがって、そのメモリのダンプにも含まれます。また、プログラムが置いた場所にもあります。"
 
 #: docs/config-secrets.md
 msgid "KMIPKit writes it in no log and no error, and hides it where the frameworks show the configuration: `/actuator/env` and `/actuator/configprops`, also with `show-values: always`, and `GetDebugView()` ([not known with NativeAOT](1)). Two things are out of its reach:"
-msgstr ""
+msgstr "KMIPKit は、ログにもエラーにもこれを書かず、フレームワークが設定を表示する場所では隠します: `/actuator/env` と `/actuator/configprops`（`show-values: always` の場合も）、`GetDebugView()`（[NativeAOT では不明](1)）。次の 2 つには対処できません。"
 
 #: docs/config-secrets.md
 msgid "a secret given to a setting that is not text, such as a port: the error of the framework may quote the value it could not convert;"
-msgstr ""
+msgstr "ポートのように、テキストでない設定に渡したシークレット: フレームワークのエラーが、変換できなかった値を引用することがあります。"
 
 #: docs/config-secrets.md
 msgid "what the program itself writes with its settings."
-msgstr ""
+msgstr "プログラム自身が、設定を使って書き出すもの。"
 
 #: docs/config-secrets.md
 msgid "The first secret"
-msgstr ""
+msgstr "最初のシークレット"
 
 #: docs/config-secrets.md
 msgid "The certificate and key that open the KMS cannot come from the KMS, and nor can any other setting of the connection: it is an error that says so. Give them as files only the program's user can read, from what your platform has for it: a systemd credential, a volume of the orchestrator, a certificate the machine renews by itself. What is gained is that there is one such secret instead of many, it can be revoked in one place, and the logs of the KMS, where it keeps them, say who read what."
-msgstr ""
+msgstr "KMS を開く証明書と鍵を、KMS から取得することはできません。接続のほかの設定も同じで、そのことを示すエラーになります。これらは、プログラムのユーザーだけが読み取れるファイルとして、プラットフォームが用意する方法で渡してください: systemd の credential、オーケストレーターのボリューム、マシンが自分で更新する証明書。得られるのは、このようなシークレットが多数ではなく 1 つで済むこと、1 か所で失効させられること、そして、KMS がログを残す場合は、誰が何を読み取ったかがわかることです。"
 
 #: docs/config-secrets.md
 msgid "In the KMS, let that client read its own secrets and nothing else."
-msgstr ""
+msgstr "KMS では、そのクライアントに、自身のシークレットの読み取りだけを許可してください。"
 
 #: docs/cli.md
 msgid "The command line: `kmipkit`"
-msgstr ""
+msgstr "コマンドライン: `kmipkit`"
 
 #: docs/cli.md
 msgid "`kmipkit` is a program that manages keys on any KMIP server from a terminal or a script. It makes, finds, shows, activates, revokes, destroys, rotates, exports and imports keys. It lists all there is, also as a CBOM. It encrypts and decrypts files with [envelope encryption](1). It checks [crypto-agility](2) policies, lists the keys that break them and rotates the keys that are due. Its output is text for people, or JSON for scripts (`--json`)."
-msgstr ""
+msgstr "`kmipkit` は、任意の KMIP サーバーの鍵を、端末またはスクリプトから管理するプログラムです。鍵の作成、検索、表示、アクティブ化、失効、破棄、ローテーション、エクスポート、インポートを行います。サーバーにあるすべてを一覧にし、CBOM としても出力します。[エンベロープ暗号化](1)でファイルを暗号化し、復号します。[クリプトアジリティ](2)のポリシーを検査し、違反している鍵を列挙し、期限の来た鍵をローテーションします。出力は、人のためのテキスト、またはスクリプトのための JSON（`--json`）です。"
 
 #: docs/cli.md
 msgid "It is the crate `kmipkit-cli`, written over the Rust library, from 1.1.0 on. Anything it does, a program can do with the library in any language; the tool is for the work an administrator or a CI job does by hand."
-msgstr ""
+msgstr "クレート `kmipkit-cli` で、Rust のライブラリの上に書かれています。1.1.0 以降。これが行うことは、どの言語のプログラムでもライブラリでできます。このツールは、管理者や CI のジョブが手作業で行う仕事のためのものです。"
 
 #: docs/cli.md
 msgid "**A program for your platform**: the [GitHub release](1) has `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`) and `kmipkit-cli-X.Y.Z-windows-x86_64.zip`. Unpack it and put `kmipkit` in your `PATH`. On Linux it needs OpenSSL 3 (RHEL 9, Debian 12, Ubuntu 22.04 and newer have it); on macOS and Windows OpenSSL is built in. How to check a download: [releases.md](2). From 1.3.0 on, its folder `policies/` has the [policies for standards](3) (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), to copy and use one at a time."
-msgstr ""
+msgstr "**自分のプラットフォーム用のプログラム**: [GitHub のリリース](1)に、`kmipkit-cli-X.Y.Z-<platform>.tar.gz`（`linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`）と `kmipkit-cli-X.Y.Z-windows-x86_64.zip` があります。展開して、`kmipkit` を `PATH` に置いてください。Linux では OpenSSL 3 が必要です（RHEL 9、Debian 12、Ubuntu 22.04 以降にあります）。macOS と Windows では、OpenSSL を内蔵しています。ダウンロードの確認方法: [releases.md](2)。1.3.0 以降、フォルダー `policies/` に[規格のためのポリシー](3)（PCI DSS、NIST SP 800-57、CNSA 2.0、ENS）があります。コピーして、一度に 1 つずつ使ってください。"
 
 #: docs/cli.md
 msgid "**With Rust** 1.94 or later and OpenSSL 3 with its headers: `cargo install --locked kmipkit-cli`."
-msgstr ""
+msgstr "**Rust で**（1.94 以降と、ヘッダーを含む OpenSSL 3）: `cargo install --locked kmipkit-cli`。"
 
 #: docs/cli.md
 msgid "**From this repository**: `cargo build --release -p kmipkit-cli`, then `target/release/kmipkit`."
-msgstr ""
+msgstr "**このリポジトリから**: `cargo build --release -p kmipkit-cli`、その後 `target/release/kmipkit`。"
 
 #: docs/cli.md
 msgid "Completion of commands and options in your shell:"
-msgstr ""
+msgstr "シェルでのコマンドとオプションの補完:"
 
 #: docs/cli.md
 msgid "First steps in five minutes"
-msgstr ""
+msgstr "5 分で始める"
 
 #: docs/cli.md
 msgid "Say where the server is, and check it:"
-msgstr ""
+msgstr "サーバーの場所を指定し、確認します。"
 
 #: docs/cli.md
 msgid "If the server has a profile in KMIPKit, give it: `export KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`. Without one the tool speaks standard KMIP."
-msgstr ""
+msgstr "KMIPKit にサーバーのプロファイルがあれば、指定してください: `export KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`。指定しなければ、ツールは標準の KMIP で通信します。"
 
 #: docs/cli.md
 msgid "Make a key and use it:"
-msgstr ""
+msgstr "鍵を作って使います。"
 
 #: docs/cli.md
 msgid "Find it again and retire it:"
-msgstr ""
+msgstr "再び見つけて、廃止します。"
 
 #: docs/cli.md
 msgid "Each setting comes from, in this order: a flag, a variable, the configuration file. The first that says it wins."
-msgstr ""
+msgstr "各設定は、フラグ、変数、設定ファイルの順に決まります。最初に指定しているものが優先されます。"
 
 #: docs/cli.md
 msgid "In the file"
-msgstr ""
+msgstr "ファイルの中"
 
 #: docs/cli.md
 msgid "The server. Required."
-msgstr ""
+msgstr "サーバー。必須です。"
 
 #: docs/cli.md
 msgid "Default 5696, also over HTTPS, which Cosmian KMS has on 9998."
-msgstr ""
+msgstr "デフォルトは 5696。HTTPS でも同じですが、Cosmian KMS の HTTPS は 9998 です。"
 
 #: docs/cli.md
 msgid "The CA certificates (PEM) the server is verified with. Default: the system's."
-msgstr ""
+msgstr "サーバーを検証する CA 証明書（PEM）。デフォルト: システムのもの。"
 
 #: docs/cli.md
 msgid "The file of the passphrase of the key, when it is encrypted."
-msgstr ""
+msgstr "鍵が暗号化されている場合の、パスフレーズのファイル。"
 
 #: docs/cli.md
 msgid "The client certificate and its key in one PKCS#12 archive, instead of `cert` and `key`."
-msgstr ""
+msgstr "`cert` と `key` の代わりの、クライアント証明書とその鍵を 1 つにした PKCS#12 アーカイブ。"
 
 #: docs/cli.md
 msgid "The file of the password of the archive."
-msgstr ""
+msgstr "アーカイブのパスワードのファイル。"
 
 #: docs/cli.md
 msgid "The name the server's certificate is checked against, when it is not the host."
-msgstr ""
+msgstr "サーバーの証明書を照合する名前。ホストと異なる場合に指定します。"
 
 #: docs/cli.md
 msgid "`1.2` or `1.3`: the oldest TLS accepted (default 1.2) and the newest offered (default: the newest there is)."
-msgstr ""
+msgstr "`1.2` または `1.3`: 受け入れる最も古い TLS（デフォルトは 1.2）と、提示する最も新しい TLS（デフォルト: 使える最も新しいもの）。"
 
 #: docs/cli.md
 msgid "The cipher suites of TLS 1.2. This and the next three are lists separated by colons, with the names of OpenSSL and its own by default ([lists of a policy](1))."
-msgstr ""
+msgstr "TLS 1.2 の暗号スイート。これと次の 3 つは、OpenSSL の名前をコロンで区切ったリストで、デフォルトは OpenSSL のものです（[ポリシーのリスト](1)）。"
 
 #: docs/cli.md
 msgid "Those of TLS 1.3."
-msgstr ""
+msgstr "TLS 1.3 の暗号スイート。"
 
 #: docs/cli.md
 msgid "The key exchange groups, the first preferred."
-msgstr ""
+msgstr "鍵交換グループ。最初のものを優先します。"
 
 #: docs/cli.md
 msgid "The signature algorithms of the handshake."
-msgstr ""
+msgstr "ハンドシェイクの署名アルゴリズム。"
 
 #: docs/cli.md
 msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in. Default: nothing is checked. Read for each connection."
-msgstr ""
+msgstr "サーバーの証明書とそのチェーンを照合する[失効リスト](1)（PEM）。デフォルト: 何も照合しません。接続ごとに読み取ります。"
 
 #: docs/cli.md
 msgid "2.0, 2.1 or 3.0. Default: negotiated."
-msgstr ""
+msgstr "2.0、2.1、3.0 のいずれか。デフォルト: ネゴシエートします。"
 
 #: docs/cli.md
 msgid "The server's [profile](1), product and version: `\"Cosmian KMS 5.30.0\"`. Default: standard KMIP."
-msgstr ""
+msgstr "サーバーの[プロファイル](1)。製品とバージョンで指定します: `\"Cosmian KMS 5.30.0\"`。デフォルト: 標準の KMIP。"
 
 #: docs/cli.md
 msgid "A [profile file](1) to load first; `--profile` then names it."
-msgstr ""
+msgstr "最初に読み込む[プロファイルのファイル](1)。その後、`--profile` でそれを指定します。"
 
 #: docs/cli.md
 msgid "The [vendor](1) whose tags, values and operations are known by their names: `cosmian`, or that of the file below. Default: that of the profile. From 1.6.0 on."
-msgstr ""
+msgstr "タグ、値、操作を名前で扱えるようにする[ベンダー](1): `cosmian`、または下のファイルのもの。デフォルト: プロファイルのもの。1.6.0 以降。"
 
 #: docs/cli.md
 msgid "The [file](1) of a vendor the library does not know; [`kmipkit vendor check`](2) says what is wrong in it. From 1.6.0 on."
-msgstr ""
+msgstr "ライブラリが知らないベンダーの[ファイル](1)。その誤りは [`kmipkit vendor check`](2) が示します。1.6.0 以降。"
 
 #: docs/cli.md
 msgid "`ttlv-tls` (default), `ttlv-https`, `json-https` or `xml-https`."
-msgstr ""
+msgstr "`ttlv-tls`（デフォルト）、`ttlv-https`、`json-https`、`xml-https` のいずれか。"
 
 #: docs/cli.md
 msgid "The path of the requests over HTTPS. Default `/kmip`."
-msgstr ""
+msgstr "HTTPS でのリクエストのパス。デフォルトは `/kmip` です。"
 
 #: docs/cli.md
 msgid "The longest that connecting, a read or a write may take. Default 30, [that of the library](1)."
-msgstr ""
+msgstr "接続、読み取り、書き込みにかけられる最長の時間。デフォルトは 30 で、[ライブラリのもの](1)です。"
 
 #: docs/cli.md
 msgid "The longest that connecting may take, when it is not `timeout`."
-msgstr ""
+msgstr "接続にかけられる最長の時間。`timeout` と異なる場合に指定します。"
 
 #: docs/cli.md
 msgid "The longest that a request and its whole answer may take. Default 120."
-msgstr ""
+msgstr "リクエストとそのレスポンス全体にかけられる最長の時間。デフォルトは 120 です。"
 
 #: docs/cli.md
 msgid "`persistent` (default), or `per-request`: a connection for each request, for a server that closes it after its answer."
-msgstr ""
+msgstr "`persistent`（デフォルト）、または `per-request`: リクエストごとに 1 つの接続を使います。レスポンスの後で接続を閉じるサーバー向けです。"
 
 #: docs/cli.md
 msgid "A user name sent with every request."
-msgstr ""
+msgstr "すべてのリクエストとともに送るユーザー名。"
 
 #: docs/cli.md
 msgid "The file of its password. Without a user name it is an error."
-msgstr ""
+msgstr "そのパスワードのファイル。ユーザー名がなければエラーになります。"
 
 #: docs/cli.md
 msgid "The *Device* credential, for a server that knows its clients by it: the serial number. Any of its fields is enough to send it, with every request."
-msgstr ""
+msgstr "クライアントを *Device* 認証情報で識別するサーバーのための、その認証情報: シリアル番号。フィールドがどれか 1 つあれば、すべてのリクエストとともに送ります。"
 
 #: docs/cli.md
 msgid "The file of its password."
-msgstr ""
+msgstr "そのパスワードのファイル。"
 
 #: docs/cli.md
 msgid "Its other fields."
-msgstr ""
+msgstr "そのほかのフィールド。"
 
 #: docs/cli.md
 msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent."
-msgstr ""
+msgstr "**パスワード**は、決してフラグにせず、決して設定ファイルに入れません。フラグは、そのマシンのすべてのユーザーから見え（`ps`）、設定ファイルは、コピーされ共有されるためです。`KMIP_PASSWORD` から、なければパスワードファイルから取得します。このファイルは、所有者だけが読み取れなければなりません（`chmod 600`。そうでなければ、ツールは拒否します）。それもなければ、端末でエコーなしで尋ねます（Windows では入力が表示されるので、変数またはファイルを使ってください）。端末もこれらもなければ、パスワードは送信されません。"
 
 #: docs/cli.md
 msgid "The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files."
-msgstr ""
+msgstr "ほかの 3 つのシークレットも同じですが、端末で尋ねることはありません: `KMIP_KEY_PASSPHRASE`、`KMIP_PKCS12_PASSWORD`、`KMIP_DEVICE_PASSWORD`、なければそのファイル。"
 
 #: docs/cli.md
 msgid "From 1.5.0 on: the key's passphrase and PKCS#12, the settings of TLS from `--minimum-tls-version` to `--crl-file`, the path, the time limits, `--connection` and the device."
-msgstr ""
+msgstr "1.5.0 以降: 鍵のパスフレーズと PKCS#12、`--minimum-tls-version` から `--crl-file` までの TLS の設定、パス、制限時間、`--connection`、デバイス。"
 
 #: docs/cli.md
 msgid "A wrong setting of TLS is said before anything is sent, by the name it was given with, `--crl-file` or `KMIP_CRL_FILE`: a file that cannot be read or has something else, a passphrase that does not open the key, a list with a name that OpenSSL does not have. From 1.5.0 on."
-msgstr ""
+msgstr "TLS の設定の誤りは、何かを送信する前に、指定に使った名前（`--crl-file` または `KMIP_CRL_FILE`）で示されます。読み取れないファイル、内容の違うファイル、鍵を開けないパスフレーズ、OpenSSL にない名前を含むリストです。1.5.0 以降。"
 
 #: docs/cli.md
 msgid "The configuration file"
-msgstr ""
+msgstr "設定ファイル"
 
 #: docs/cli.md
 msgid "`~/.config/kmipkit/config.yaml` (or `$XDG_CONFIG_HOME/kmipkit/config.yaml`; `%APPDATA%\\kmipkit\\config.yaml` on Windows), or the file `--config FILE` or `KMIP_CONFIG` names. It has named servers; `--server NAME` (or `KMIP_SERVER`) picks one, and `default:` says which when none is named (without that line, the one called `default`)."
-msgstr ""
+msgstr "`~/.config/kmipkit/config.yaml`（または `$XDG_CONFIG_HOME/kmipkit/config.yaml`、Windows では `%APPDATA%\\kmipkit\\config.yaml`）、または `--config FILE` か `KMIP_CONFIG` で指定したファイルです。名前を付けたサーバーを書き、`--server NAME`（または `KMIP_SERVER`）で 1 つを選びます。何も指定しない場合にどれを使うかは、`default:` が示します（その行がなければ、`default` という名前のもの）。"
 
 #: docs/cli.md
 msgid "It is the YAML subset of the profiles, and no more: `key: value` lines, two spaces deeper at each level, comments after `#`, values quoted or not (a value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the start of a value is the home folder (the variable `HOME`: on Windows, where it is usually not set, write the whole path). A key it does not know, or a secret (`password:`), is an error with its line. Its JSON Schema, [`kmipkit-cli.schema.json`](1), gives an editor the keys and their meaning ([editors](2)). From 1.3.0 on, the [PKCS#11 module](3) reads this file too, and `pool`, `pool-wait` and `remember-labels`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it."
-msgstr ""
+msgstr "プロファイルと同じ YAML のサブセットで、それ以上のものはありません。`key: value` の行、階層ごとに 2 つの空白、`#` の後のコメント、引用符の有無を問わない値（` #` を含む値には引用符が必要です）。タブ、リスト、アンカーは使えません。キーは上の表のものです。値の先頭の `~/` は、ホームフォルダーです（変数 `HOME`。普通は設定されていない Windows では、パス全体を書いてください）。知らないキーや、シークレット（`password:`）は、その行を示すエラーになります。JSON Schema の [`kmipkit-cli.schema.json`](1) により、エディターでキーとその意味が示されます（[エディター](2)）。1.3.0 以降は、[PKCS#11 モジュール](3)もこのファイルを読み取ります。`pool`、`pool-wait`、`remember-labels` は、そのモジュールだけのものです。`timeout` は両方で使われます。1.5.0 までは、コマンドラインでは何の効果もありませんでした。"
 
 #: docs/cli.md
 msgid "The commands"
-msgstr ""
+msgstr "コマンド"
 
 #: docs/cli.md
 msgid "`kmipkit COMMAND --help` shows any command with its options and an example, and `kmipkit key --help` those that begin with `key`. Every command takes the options of the connection, `--policy`, `--trace`, `--json` and `--help`."
-msgstr ""
+msgstr "`kmipkit COMMAND --help` は、任意のコマンドを、そのオプションと例とともに表示します。`kmipkit key --help` は、`key` で始まるコマンドを表示します。どのコマンドも、接続のオプション、`--policy`、`--trace`、`--json`、`--help` を受け付けます。"
 
 #: docs/cli.md
 msgid "Know the server and check the connection"
-msgstr ""
+msgstr "サーバーについて知り、接続を確認する"
 
 #: docs/cli.md
 msgid "[The server](1)"
-msgstr ""
+msgstr "[サーバー](1)"
 
 #: docs/cli.md
 msgid "Make a key, take it out or bring it in"
-msgstr ""
+msgstr "鍵を作る、取り出す、取り込む"
 
 #: docs/cli.md
 msgid "[The keys themselves](1)"
-msgstr ""
+msgstr "[鍵そのもの](1)"
 
 #: docs/cli.md
 msgid "Find a key, use it from a day on, retire it"
-msgstr ""
+msgstr "鍵を見つける、ある日から使う、廃止する"
 
 #: docs/cli.md
 msgid "See which certificates end, and renew them"
-msgstr ""
+msgstr "期限の切れる証明書を確認し、更新する"
 
 #: docs/cli.md
 msgid "Encrypt files"
-msgstr ""
+msgstr "ファイルを暗号化する"
 
 #: docs/cli.md
 msgid "[Files](1)"
-msgstr ""
+msgstr "[ファイル](1)"
 
 #: docs/cli.md
 msgid "Move everything to another server"
-msgstr ""
+msgstr "すべてを別のサーバーに移す"
 
 #: docs/cli.md
 msgid "[Moving](1)"
-msgstr ""
+msgstr "[移送](1)"
 
 #: docs/cli.md
 msgid "Know what there is, and what the policies say of it"
-msgstr ""
+msgstr "何があるかと、それについてポリシーが何を示すかを知る"
 
 #: docs/cli.md
 msgid "[Policies](1)"
-msgstr ""
+msgstr "[ポリシー](1)"
 
 #: docs/cli.md
 msgid "Run a program with secrets of the KMS"
-msgstr ""
+msgstr "KMS のシークレットを使ってプログラムを実行する"
 
 #: docs/cli.md
 msgid "[Running](1)"
-msgstr ""
+msgstr "[実行](1)"
 
 #: docs/cli.md
 msgid "Check the file of a vendor"
-msgstr ""
+msgstr "ベンダーのファイルを検査する"
 
 #: docs/cli.md
 msgid "Send any other operation of KMIP, or read a message"
-msgstr ""
+msgstr "KMIP のほかの任意の操作を送信する、またはメッセージを読み取る"
 
 #: docs/cli.md
 msgid "[Any operation](1)"
-msgstr ""
+msgstr "[任意の操作](1)"
 
 #: docs/cli.md
 msgid "What the library does, row by row, and with which command: [the whole table](1)."
-msgstr ""
+msgstr "ライブラリが行うことを 1 行ずつ、どのコマンドで行うかとともに示したもの: [表の全体](1)。"
 
 #: docs/cli.md
 msgid "Identifiers from the standard input"
-msgstr ""
+msgstr "標準入力からの識別子"
 
 #: docs/cli.md
 msgid "From 1.6.0 on, a command whose operand is `ID|-` is done for each line of the standard input when it is given `-`, over one connection:"
-msgstr ""
+msgstr "1.6.0 以降、オペランドが `ID|-` のコマンドに `-` を渡すと、標準入力の各行について、1 つの接続で実行します。"
 
 #: docs/cli.md
 msgid "One that fails does not stop the others: the output says why, and the exit status is 1. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`."
-msgstr ""
+msgstr "1 つが失敗しても、ほかは止まりません。出力が理由を示し、終了コードは 1 になります。サーバーが応答しなくなると、残りは試みず、そのことを示します。`yes` を求めるものは、ここでは尋ねられないので、`--yes` が必要です。"
 
 #: docs/cli.md
 msgid "Trying it first: `--dry-run`"
-msgstr ""
+msgstr "まず試す: `--dry-run`"
 
 #: docs/cli.md
 msgid "A command that changes something has `--dry-run` (from 1.6.0 on; before, only `transfer` and `policy rotate`, which say what they would do with each key). It does what it does until the first request that would change the server. That one is shown, without its secrets, and not sent. The exit status is 0. What the policies of `--policy` refuse is refused here too."
-msgstr ""
+msgstr "何かを変更するコマンドには、`--dry-run` があります（1.6.0 以降。それより前は `transfer` と `policy rotate` だけで、各鍵に何をするかを示します）。サーバーを変更する最初のリクエストまでは、普通に実行します。そのリクエストは、シークレットを除いて表示され、送信されません。終了コードは 0 です。`--policy` のポリシーが拒否するものは、ここでも拒否されます。"
 
 #: docs/cli.md
 msgid "It does not say what the server would answer. A command that needs that answer to go on, as one that creates a key and then activates it, shows only its first request."
-msgstr ""
+msgstr "サーバーがどう応答するかは示しません。鍵を作成してからアクティブ化するコマンドのように、続けるためにその応答が必要なコマンドでは、最初のリクエストだけを表示します。"
 
 #: docs/cli.md
 msgid "What was said: `--trace`"
-msgstr ""
+msgstr "何がやり取りされたか: `--trace`"
 
 #: docs/cli.md
 msgid "`--trace` (from 1.6.0 on) writes on standard error each message sent and received, as text, for who has to know what a server is asked and what it answers. Keys, data and passwords are written as `(32 bytes, hidden)`; names and identifiers are there: look at it before you send it to somebody."
-msgstr ""
+msgstr "`--trace`（1.6.0 以降）は、送受信した各メッセージを、テキストで標準エラー出力に書きます。サーバーに何を依頼し、何が返ってきたかを知る必要がある人のためのものです。鍵、データ、パスワードは `(32 bytes, hidden)` のように書かれます。名前と識別子は含まれるので、誰かに送る前に確認してください。"
 
 #: docs/cli.md
 msgid "`--policy FILE|DIR`: what the tool makes follows the policies"
-msgstr ""
+msgstr "`--policy FILE|DIR`: ツールが作るものはポリシーに従う"
 
 #: docs/cli.md
 msgid "With `--policy`, any command sends its requests through the policies, enforced: a `key create` the policies refuse is not sent, and fields they fill in are added. `key create --recipe` makes the key a recipe says."
-msgstr ""
+msgstr "`--policy` を指定すると、どのコマンドも、リクエストを、強制するポリシーに通して送信します。ポリシーが拒否する `key create` は送信されず、ポリシーが補うフィールドは追加されます。`key create --recipe` は、レシピが指定する鍵を作ります。"
 
 #: docs/cli.md
 msgid "With `--json`, a command prints one JSON document on standard output, and an error as one on standard error. A key may be added to these shapes in a later version; none is removed or changed (a MAJOR version would)."
-msgstr ""
+msgstr "`--json` を指定すると、コマンドは標準出力に 1 つの JSON ドキュメントを、エラーは標準エラー出力に 1 つの JSON ドキュメントを出力します。後のバージョンで、これらの形にキーが追加されることがあります。削除や変更はありません（行うとすれば MAJOR バージョンです）。"
 
 #: docs/cli.md
 msgid "The shape of each is in the page of its command. These are of all:"
-msgstr ""
+msgstr "それぞれの形は、そのコマンドのページにあります。次のものは、すべてに共通です。"
 
 #: docs/cli.md
 msgid "Shape"
-msgstr ""
+msgstr "形"
 
 #: docs/cli.md
 msgid "An error"
-msgstr ""
+msgstr "エラー"
 
 #: docs/cli.md
 msgid "`{\"error\": {\"kind\", \"message\", \"hint\"}}` on standard error"
-msgstr ""
+msgstr "標準エラー出力に `{\"error\": {\"kind\", \"message\", \"hint\"}}`"
 
 #: docs/cli.md
 msgid "[Identifiers from the standard input](1)"
-msgstr ""
+msgstr "[標準入力からの識別子](1)"
 
 #: docs/cli.md
 msgid "`{\"results\": [...]}`: of each one the document of the command, or `{\"id\", \"error\": {\"kind\", \"message\", \"hint\"}}`"
-msgstr ""
+msgstr "`{\"results\": [...]}`: それぞれについて、コマンドのドキュメント、または `{\"id\", \"error\": {\"kind\", \"message\", \"hint\"}}`"
 
 #: docs/cli.md
 msgid "`kind` is the library's [kind of error](1) (`SERVER`, `CONNECTION`...), or `usage` and `failed` for the tool's own."
-msgstr ""
+msgstr "`kind` は、ライブラリの[エラーの種類](1)（`SERVER`、`CONNECTION` など）です。ツール自身のものは `usage` と `failed` です。"
 
 #: docs/cli.md
 msgid "Exit status"
-msgstr ""
+msgstr "終了コード"
 
 #: docs/cli.md
 msgid "Done. (`run`: once the program runs, the status is the program's.)"
-msgstr ""
+msgstr "完了しました。（`run`: プログラムが動き始めた後は、プログラムの終了コードになります。）"
 
 #: docs/cli.md
 msgid "It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon). Or `not confirmed`."
-msgstr ""
+msgstr "失敗しました: サーバーの拒否、接続、ファイル（`rewrap-all` では少なくとも 1 つのファイル、`transfer` では移されなかったオブジェクト、`certificate expiring` では、期限の近いものがない場合に、読み取れなかった証明書）。または `not confirmed`。"
 
 #: docs/cli.md
 msgid "The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done."
-msgstr ""
+msgstr "コマンドラインが間違っている、または確認が必要なのに入力が端末でない（`--yes`）。何も行われていません。"
 
 #: docs/cli.md
 msgid "It ran and found something: a policy with problems (`policy validate`), a vendor's file with problems (`vendor check`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). Not a rotated key with problems (`policy rotate`): that is 0."
-msgstr ""
+msgstr "実行し、何かが見つかりました: 問題のあるポリシー（`policy validate`）、問題のあるベンダーのファイル（`vendor check`）、KMS が実行できないレシピ（`policy check`）、ポリシーに違反する鍵（`policy inventory`）、期限の近い証明書（`certificate expiring`）、問題のある新しい証明書（`certificate renew`）。問題のあるローテーション済みの鍵（`policy rotate`）は含まれません。その場合は 0 です。"
 
 #: docs/cli.md
 msgid "In scripts and CI"
-msgstr ""
+msgstr "スクリプトと CI で"
 
 #: docs/cli.md
 msgid "Without a terminal the tool never asks: a destructive command needs `--yes`, and a password comes from `KMIP_PASSWORD` or a password file."
-msgstr ""
+msgstr "端末がなければ、ツールが何かを尋ねることは決してありません。元に戻せないコマンドには `--yes` が必要で、パスワードは `KMIP_PASSWORD` またはパスワードファイルから取得します。"
 
 #: docs/cli.md
 msgid "Safety"
-msgstr ""
+msgstr "安全性"
 
 #: docs/cli.md
 msgid "**It asks before what cannot be undone**: `key revoke`, `key destroy` and `policy rotate` say exactly what they will touch (each key, with its names and state) and ask for `yes` on a terminal. Elsewhere they need `--yes`, and without it they stop with status 2, having done nothing. `--dry-run` shows the request and does not send it."
-msgstr ""
+msgstr "**元に戻せないことの前に確認します。** `key revoke`、`key destroy`、`policy rotate` は、対象を正確に示し（各鍵を、名前と状態とともに）、端末で `yes` を求めます。端末以外では `--yes` が必要で、なければ、何も行わずに終了コード 2 で停止します。`--dry-run` は、リクエストを表示し、送信しません。"
 
 #: docs/cli.md
 msgid "**No secret on the screen unless asked**: key material only with `key export --show`, plaintext only with `decrypt --show`. The password is never printed, nor in `config check`."
-msgstr ""
+msgstr "**求めない限り、画面にシークレットは表示されません。** 鍵マテリアルは `key export --show`、平文は `decrypt --show` を指定した場合だけです。パスワードが表示されることは、`config check` も含めて、決してありません。"
 
 #: docs/cli.md
 msgid "**Files only their owner reads**: `key export` and `decrypt` write new files with mode 600 on Unix. `key export` does not overwrite one; `decrypt` and `encrypt` do. On Windows they get the folder's permissions."
-msgstr ""
+msgstr "**ファイルは所有者だけが読み取れます。** `key export` と `decrypt` は、Unix では、新しいファイルをモード 600 で書きます。`key export` は既存のファイルを上書きしません。`decrypt` と `encrypt` は上書きします。Windows では、フォルダーの権限になります。"
 
 #: docs/cli.md
 msgid "**No password on the command line or in the configuration file** ([above](1))."
-msgstr ""
+msgstr "**コマンドラインにも設定ファイルにも、パスワードはありません**（[上](1)）。"
 
 #: docs/cli.md
 msgid "**No color**, so `NO_COLOR` and pipes need nothing."
-msgstr ""
+msgstr "**色は付けません。** そのため、`NO_COLOR` やパイプに必要なことはありません。"
 
 #: docs/cli/server.md
 msgid "The server and the connection"
-msgstr ""
+msgstr "サーバーと接続"
 
 #: docs/cli/server.md
 msgid "What the server is, the connection to it, and this program."
-msgstr ""
+msgstr "サーバーが何か、サーバーへの接続、このプログラム。"
 
 #: docs/cli/server.md
 msgid "Says where each setting came from, then connects and says what TLS agreed on (from 1.5.0 on) and what it found. On a failure it says what to check."
-msgstr ""
+msgstr "各設定がどこから来たかを示し、接続して、TLS で何に合意したか（1.5.0 以降）と、何が見つかったかを示します。失敗した場合は、何を確認するべきかを示します。"
 
 #: docs/cli/server.md
 msgid "What the server is: the KMIP versions it speaks, its vendor and product, its operations and object types, and the profile KMIPKit has for it. When there is none for its version, it names the nearest one, to try with care."
-msgstr ""
+msgstr "サーバーが何か: 対応する KMIP バージョン、ベンダーと製品、操作とオブジェクトの種類、KMIPKit にあるそのプロファイル。そのバージョンのものがなければ、注意して試すために、最も近いものを示します。"
 
 #: docs/cli/server.md
 msgid "Whether OpenSSL's FIPS module is in use by the command line, with the OpenSSL and the configuration it finds, and which version. From 1.5.0 on. It needs no server."
-msgstr ""
+msgstr "コマンドラインで OpenSSL の FIPS モジュールが使用中かどうか、見つかった OpenSSL と設定、どのバージョンか。1.5.0 以降。サーバーは必要ありません。"
 
 #: docs/cli/server.md
 msgid "It is a fact, not a certificate, and speaks of this program, not of yours: [how to read it](1). The exit status is 0 whatever the answer; a script looks at `in_use` of `--json`."
-msgstr ""
+msgstr "これは事実を示すもので、証明書ではありません。また、自分のプログラムではなく、このプログラムについてのものです: [読み方](1)。結果が何であっても終了コードは 0 です。スクリプトでは `--json` の `in_use` を確認してください。"
 
 #: docs/cli/server.md
 msgid "The version of the program, `kmipkit 1.5.1`, and nothing else. Also `-V`. From 1.4.0 on."
-msgstr ""
+msgstr "プログラムのバージョン `kmipkit 1.5.1` だけを表示します。`-V` も使えます。1.4.0 以降。"
 
 #: docs/cli/server.md
 msgid "A completion script for `bash`, `zsh`, `fish` or `powershell` ([Install](1))."
-msgstr ""
+msgstr "`bash`、`zsh`、`fish`、`powershell` のための補完スクリプト（[インストール](1)）。"
 
 #: docs/cli/server.md
 msgid "The document of each with `--json` ([what is promised of it](1))."
-msgstr ""
+msgstr "`--json` を指定した場合の、それぞれのドキュメント（[保証されること](1)）。"
 
 #: docs/cli/server.md
 msgid "`{\"in_use\", \"openssl_version\", \"fips_by_default\", \"provider_loaded\", \"provider_name\", \"provider_version\"}`; the last two null when it is not loaded"
-msgstr ""
+msgstr "`{\"in_use\", \"openssl_version\", \"fips_by_default\", \"provider_loaded\", \"provider_name\", \"provider_version\"}`。読み込まれていない場合、最後の 2 つは null"
 
 #: docs/cli/objects.md
 msgid "The keys themselves: made, exported, imported"
-msgstr ""
+msgstr "鍵そのもの: 作成、エクスポート、インポート"
 
 #: docs/cli/objects.md
 msgid "The objects of the server, made, written to a file and read from one. Their life after that is in [its page](1)."
-msgstr ""
+msgstr "サーバーのオブジェクトを、作成し、ファイルに書き出し、ファイルから読み取ります。その後のライフサイクルは、[そのページ](1)にあります。"
 
 #: docs/cli/objects.md
 msgid "Makes a key. AES 256 by default; `--algorithm RSA`, `EC`, `ECDSA`, `ECDH` or `DSA` make a key pair. The other algorithms of pairs (`Ed25519`, `ML-DSA-65`) are made with a recipe, and are wrong usage here (from 1.4.0 on). Options: `--name NAME`, `--algorithm NAME`, `--length BITS` (256 for AES and EC, 3072 for RSA; for `DSA` say it, as the default of 256 is no DSA key; of an EC pair, 256, 384 and 521 are the curves P-256, P-384 and P-521, which are named in the request from 1.3.0 on), `--usage LIST` (`encrypt`, `decrypt`, `sign`, `verify`, `wrap`, `unwrap`; default `encrypt,decrypt`, and `sign` for a pair, whose public key gets the other half: `verify`), `--group NAME` (its *Object Group*, which KMIP 3.0 does not have: over it, wrong), `--activate` (a key is made *Pre-Active*). With `--policy` and `--recipe NAME`, the key is the one the policy's recipe says, named `--name`. Of a pair, the private key is called NAME and the public key NAME`-public`, because a name is of one object in KMIP."
-msgstr ""
+msgstr "鍵を作ります。デフォルトは AES 256 です。`--algorithm RSA`、`EC`、`ECDSA`、`ECDH`、`DSA` では鍵ペアを作ります。鍵ペアのほかのアルゴリズム（`Ed25519`、`ML-DSA-65`）はレシピで作るもので、ここでは使い方の誤りになります（1.4.0 以降）。オプション: `--name NAME`、`--algorithm NAME`、`--length BITS`（AES と EC は 256、RSA は 3072。`DSA` では、デフォルトの 256 が DSA の鍵にならないので、指定してください。EC の鍵ペアの 256、384、521 は、曲線 P-256、P-384、P-521 で、1.3.0 以降はリクエストの中で指定されます）、`--usage LIST`（`encrypt`、`decrypt`、`sign`、`verify`、`wrap`、`unwrap`。デフォルトは `encrypt,decrypt`、鍵ペアでは `sign` で、公開鍵にはその対になる `verify` が付きます）、`--group NAME`（その *Object Group*。KMIP 3.0 にはなく、そこでは誤りになります）、`--activate`（鍵は *Pre-Active* で作られます）。`--policy` と `--recipe NAME` を指定すると、鍵はポリシーのレシピが指定するもので、名前は `--name` です。鍵ペアでは、秘密鍵の名前が NAME、公開鍵の名前が NAME`-public` になります。KMIP では、1 つの名前は 1 つのオブジェクトのものであるためです。"
 
 #: docs/cli/objects.md
 msgid "Writes the key's material, as the server gives it (raw bytes for a symmetric key), to a new file that only its owner can read: `--out FILE`. It does not overwrite a file. To the terminal, in hexadecimal, only with `--show`. The server must let the key leave it."
-msgstr ""
+msgstr "鍵マテリアルを、サーバーが返すとおりに（共通鍵では生のバイト列で）、所有者だけが読み取れる新しいファイルに書き出します: `--out FILE`。ファイルは上書きしません。端末には、`--show` を指定した場合だけ、16 進数で表示します。サーバーが、鍵の取り出しを許可している必要があります。"
 
 #: docs/cli/objects.md
 msgid "From 1.3.0 on. Takes a key to a cloud (*bring your own key*): the server wraps it with the public key the cloud gave, and the program writes the file that the cloud's own command line imports. The key is never in clear here. [Its page](1) has the commands of AWS, Azure and Google before and after, and what the server has to support."
-msgstr ""
+msgstr "1.3.0 以降。鍵をクラウドに持ち込みます（*独自の鍵の持ち込み*）。クラウドが渡した公開鍵でサーバーがラップし、プログラムは、クラウドのコマンドラインがインポートするファイルを書きます。ここで鍵が平文になることは決してありません。前後に実行する AWS、Azure、Google のコマンドと、サーバーが対応しなければならないことは、[そのページ](1)にあります。"
 
 #: docs/cli/objects.md
 msgid "`aws`, `azure` or `google`"
-msgstr ""
+msgstr "`aws`、`azure`、`google` のいずれか"
 
 #: docs/cli/objects.md
 msgid "The public key the cloud gave, PEM or DER"
-msgstr ""
+msgstr "クラウドが渡した公開鍵、PEM または DER"
 
 #: docs/cli/objects.md
 msgid "Only for `azure`, and needed there: the identifier (`kid`) of that key, with its version"
-msgstr ""
+msgstr "`azure` だけのもので、そこでは必須: その鍵の、バージョンを含む識別子（`kid`）"
 
 #: docs/cli/objects.md
 msgid "The new file. One that exists is not overwritten"
-msgstr ""
+msgstr "新しいファイル。既存のものは上書きしない"
 
 #: docs/cli/objects.md
 msgid "Registers a symmetric key from a file of its raw bytes: `--algorithm` (AES by default), `--name`, `--usage` (default `encrypt,decrypt`), `--activate`. Its length is that of the file."
-msgstr ""
+msgstr "生のバイト列のファイルから、共通鍵を登録します: `--algorithm`（デフォルトは AES）、`--name`、`--usage`（デフォルトは `encrypt,decrypt`）、`--activate`。長さは、ファイルの長さです。"
 
 #: docs/cli/objects.md
 msgid "`{\"id\", \"activated\"}`, or for a pair `{\"private_key\", \"public_key\", \"activated\"}`"
-msgstr ""
+msgstr "`{\"id\", \"activated\"}`、鍵ペアでは `{\"private_key\", \"public_key\", \"activated\"}`"
 
 #: docs/cli/objects.md
 msgid "`{\"id\", \"file\", \"bytes\"}`, and `\"key_hex\"` with `--show`"
-msgstr ""
+msgstr "`{\"id\", \"file\", \"bytes\"}`。`--show` を指定すると `\"key_hex\"` も"
 
 #: docs/cli/key.md
 msgid "How the objects of the server are found, shown, activated, revoked, rotated and destroyed. To make one, or to take it out, see [its page](1)."
-msgstr ""
+msgstr "サーバーのオブジェクトの検索、表示、アクティブ化、失効、ローテーション、破棄の方法です。作成と取り出しについては、[そのページ](1)を参照してください。"
 
 #: docs/cli/key.md
 msgid "The objects of the server (*Locate*), one line each: not only keys, but also certificates, *Secret Data* and *Opaque Objects*. The type says which: look at it before a script revokes or destroys what is listed. Each line has identifier, type, algorithm and length, state, names. Filters: `--name NAME`, `--state NAME` (`pre-active`, `active`, `deactivated`, `compromised`, `destroyed`...), `--algorithm NAME`, `--group NAME` (not over KMIP 3.0); `--limit N` (default 100). If the server has more than are shown, it says so on standard error; or that it may have more, if the server gives the same page again and does not say how many there are."
-msgstr ""
+msgstr "サーバーのオブジェクトを（*Locate*）、1 行に 1 つずつ示します。鍵だけでなく、証明書、*Secret Data*、*Opaque Object* も含みます。どれであるかは種類が示します。列挙したものをスクリプトで失効または破棄する前に、確認してください。各行には、識別子、種類、アルゴリズムと長さ、状態、名前があります。フィルター: `--name NAME`、`--state NAME`（`pre-active`、`active`、`deactivated`、`compromised`、`destroyed` など）、`--algorithm NAME`、`--group NAME`（KMIP 3.0 では使えません）、`--limit N`（デフォルトは 100）。表示したものより多くがサーバーにあれば、標準エラー出力でそのことを示します。サーバーが同じページを繰り返し返し、いくつあるかを示さない場合は、まだあるかもしれないことを示します。"
 
 #: docs/cli/key.md
 msgid "The attributes of one key, as `key list` shows them; with `--json`, its usage and its *Object Group* too (`null` over KMIP 3.0, which has none). Never its material."
-msgstr ""
+msgstr "1 つの鍵の属性を、`key list` と同じ形で示します。`--json` を指定すると、用途と *Object Group* も示します（*Object Group* のない KMIP 3.0 では `null`）。鍵マテリアルを示すことは決してありません。"
 
 #: docs/cli/key.md
 msgid "Makes a key *Active*."
-msgstr ""
+msgstr "鍵を *Active* にします。"
 
 #: docs/cli/key.md
 msgid "Revokes a key. `--reason` is required: `compromise`, `superseded`, `cessation`, `affiliation-changed`, `privilege-withdrawn` or `unspecified` (any *Revocation Reason Code* of KMIP by its name). `--message TEXT` adds a message. It asks first (below, [Safety](1)), and its answer says the state the key is left in."
-msgstr ""
+msgstr "鍵を失効させます。`--reason` は必須です: `compromise`、`superseded`、`cessation`、`affiliation-changed`、`privilege-withdrawn`、`unspecified`（KMIP の *Revocation Reason Code* を、どれでも名前で指定できます）。`--message TEXT` は、メッセージを追加します。先に確認を求め（下の[安全性](1)）、結果では、鍵がどの状態になったかを示します。"
 
 #: docs/cli/key.md
 msgid "**A revoked key is not activated again**, whatever the reason. It protects nothing new, and whether it still decrypts what it encrypted is for the server to say."
-msgstr ""
+msgstr "**失効させた鍵が、再びアクティブになることはありません。** 理由が何であっても同じです。新しいものを保護することはなく、暗号化したものをまだ復号できるかどうかは、サーバーが決めます。"
 
 #: docs/cli/key.md
 msgid "With `compromise` (or *CA Compromise*, *AA Compromise*) the key becomes *Compromised*; with any other reason, *Deactivated*. In KMIP 3.0 *Revoke* makes a key *Compromised* whatever the reason is, so there, for any other reason, *Deactivate* is sent instead (from 1.2.0 on; 1.1.0 sent *Revoke*)."
-msgstr ""
+msgstr "`compromise`（または *CA Compromise*、*AA Compromise*）では、鍵は *Compromised* になります。ほかの理由では *Deactivated* になります。KMIP 3.0 の *Revoke* は、理由が何であっても鍵を *Compromised* にするので、そこでは、ほかの理由の場合、代わりに *Deactivate* を送信します（1.2.0 以降。1.1.0 は *Revoke* を送信していました）。"
 
 #: docs/cli/key.md
 msgid "Destroys a key. A server destroys no *Active* key: revoke it first. It asks first."
-msgstr ""
+msgstr "鍵を破棄します。サーバーは *Active* の鍵を破棄しません。先に失効させてください。先に確認を求めます。"
 
 #: docs/cli/key.md
 msgid "**It cannot be undone**: what only that key opens is lost for ever, backups included."
-msgstr ""
+msgstr "**元に戻すことはできません。** その鍵でしか開けないものは、バックアップも含めて、永久に失われます。"
 
 #: docs/cli/key.md
 msgid "Replaces a key with a new one of the same kind: *Re-key*, or *Re-key Key Pair* given the private key of a pair. The old key stays, to decrypt what it encrypted. To rotate by a policy's recipe, see `kmipkit policy rotate`."
-msgstr ""
+msgstr "鍵を、同じ種類の新しい鍵で置き換えます: *Re-key*、鍵ペアの秘密鍵を指定した場合は *Re-key Key Pair*。古い鍵は、それで暗号化したものを復号するために残ります。ポリシーのレシピでローテーションするには、`kmipkit policy rotate` を参照してください。"
 
 #: docs/cli/key.md
 msgid "`{\"keys\": [KEY, ...], \"more\": whether the server has more than these; also true when that is not known}`; a key whose attributes could not be read is `{\"id\", \"error\"}`"
@@ -10695,35 +10695,35 @@ msgstr ""
 
 #: docs/cli/key.md
 msgid "`KEY`: `{\"id\", \"type\", \"names\": [...], \"state\", \"algorithm\", \"length\", \"usage\": [...], \"group\"}`, null where the server does not say"
-msgstr ""
+msgstr "`KEY`: `{\"id\", \"type\", \"names\": [...], \"state\", \"algorithm\", \"length\", \"usage\": [...], \"group\"}`。サーバーが示さないものは null"
 
 #: docs/cli/key.md
 msgid "`{\"id\", \"revoked\": true, \"state\"}`; `state` null if it could not be read"
-msgstr ""
+msgstr "`{\"id\", \"revoked\": true, \"state\"}`。読み取れなかった場合、`state` は null"
 
 #: docs/cli/key.md
 msgid "`{\"replaced\", \"id\"}`, or for a pair `{\"replaced\", \"private_key\", \"public_key\"}`"
-msgstr ""
+msgstr "`{\"replaced\", \"id\"}`、鍵ペアでは `{\"replaced\", \"private_key\", \"public_key\"}`"
 
 #: docs/cli/certificate.md
 msgid "The certificates of the server"
-msgstr ""
+msgstr "サーバーの証明書"
 
 #: docs/cli/certificate.md
 msgid "Which of them end soon, and their renewal: [Certificates](1) says how it works."
-msgstr ""
+msgstr "どれの期限が近いかと、その更新です。仕組みは[証明書](1)で説明しています。"
 
 #: docs/cli/certificate.md
 msgid "The certificates of the server that end soon, by the date inside each one ([Certificates](1)); from 1.3.0 on. `--within DAYS` says how soon: 30 if it is not given. It changes nothing. The exit status is for a monitor: 3 if one ends within that time or has ended; 1 if none does, but one could not be read or the server did not list them all, which is not a no; 0 if every certificate in use lasts longer."
-msgstr ""
+msgstr "サーバーの証明書のうち、それぞれの中の日付によって期限が近いものです（[証明書](1)）。1.3.0 以降。`--within DAYS` は、どれだけ近いかを指定します。指定しなければ 30 です。何も変更しません。終了コードは監視のためのものです。3 は、その期間内に期限が切れる、またはすでに切れたものがあること。1 は、そのようなものはないが、読み取れなかったものがあるか、サーバーがすべてを列挙しなかったことで、「いいえ」ではありません。0 は、使用中のすべての証明書がもっと長く有効であることを示します。"
 
 #: docs/cli/certificate.md
 msgid "Has the server issue the certificate again: for the same key pair with *Re-certify*, or for another with *Certify*, if `--public-key ID` names the public key of a new pair of the server or `--request FILE` gives a PKCS#10 request of another key. The new one gets the names of the old one, which stays in the server, neither revoked nor destroyed. `--offset SECONDS`: it is *Active* in the server only after that time. If something is not as it should be (a `problem:` line), the exit status is 3: look at it before you install the certificate. Who has the names then depends on the operation. With *Certify* they move last, and stay with the old one if the new one is in doubt: not what it had to be, with no link to the public key asked for, or not valid yet. With *Re-certify* the server moves them itself, before the new one can be compared: it has them whatever the problem is ([more](1)). A server may not have *Re-certify* (PQCToday KMIP 0.17.0 does not): [what to do then](2)."
-msgstr ""
+msgstr "サーバーに証明書を再発行させます。同じ鍵ペアには *Re-certify*、別の鍵ペアには *Certify* を使います。後者は、`--public-key ID` でサーバーの新しい鍵ペアの公開鍵を指定するか、`--request FILE` で別の鍵の PKCS#10 リクエストを渡した場合です。新しい証明書は、古い証明書の名前を引き継ぎます。古い証明書はサーバーに残り、失効も破棄もされません。`--offset SECONDS`: その時間が過ぎてから、サーバーで *Active* になります。何かが想定どおりでなければ（`problem:` の行）、終了コードは 3 になります。証明書をインストールする前に確認してください。そのときどちらが名前を持つかは、操作によって異なります。*Certify* では、名前は最後に移り、新しい証明書に疑いがあれば古い証明書に残ります。疑いがあるのは、想定したものでない場合、求めた公開鍵へのリンクがない場合、まだ有効でない場合です。*Re-certify* では、新しい証明書を比べられるようになる前に、サーバーが自分で名前を移します。問題が何であっても、新しい証明書が名前を持ちます（[詳細](1)）。*Re-certify* のないサーバーもあります（PQCToday KMIP 0.17.0 にはありません）: [その場合の対処](2)。"
 
 #: docs/cli/certificate.md
 msgid "`{\"replaced\", \"id\", \"certificate\": CERTIFICATE, \"problems\": [\"...\", ...]}`; exit status 3 if `problems` is not empty"
-msgstr ""
+msgstr "`{\"replaced\", \"id\", \"certificate\": CERTIFICATE, \"problems\": [\"...\", ...]}`。`problems` が空でなければ終了コードは 3"
 
 #: docs/cli/certificate.md
 msgid "`{\"id\", \"names\", \"state\", \"subject\", \"alternative_names\", \"issuer\", \"serial_number\", \"signature_algorithm\", \"key_algorithm\", \"key_length\" (these three from 1.4.0 on), \"not_before\", \"not_after\" (seconds since 1970), \"public_key\", \"replaced_by\", \"expiring\": true/false/null, \"error\"}`, null where it is not known"
@@ -10731,139 +10731,139 @@ msgstr ""
 
 #: docs/cli/envelope.md
 msgid "Files sealed with envelope encryption"
-msgstr ""
+msgstr "エンベロープ暗号化でシールしたファイル"
 
 #: docs/cli/envelope.md
 msgid "The data are encrypted here, in this machine, with a data key that a key of the KMS encrypts: any size, and only the data key travels ([Envelope encryption](1))."
-msgstr ""
+msgstr "データは、このマシンで、KMS の鍵が暗号化するデータ鍵を使って暗号化します。サイズに制限はなく、通信するのはデータ鍵だけです（[エンベロープ暗号化](1)）。"
 
 #: docs/cli/envelope.md
 msgid "Seals a file with [envelope encryption](1): the KMS key `--key-id ID` encrypts a data key, the data key encrypts the file here. `--out FILE` is written whole or not at all, and **replaces a file of that name** without asking. `--context TEXT` binds the data to a text that must be given again to open it (a file name, a tenant). `--suite 2` (from 1.5.0 on) writes the [suite](2) for programs that must use approved cryptography; versions before 1.5.0 do not open it. The others need no option: they read the suite from the file, and `rewrap` keeps it."
-msgstr ""
+msgstr "[エンベロープ暗号化](1)でファイルをシールします。KMS の鍵 `--key-id ID` がデータ鍵を暗号化し、データ鍵がここでファイルを暗号化します。`--out FILE` は、完全に書かれるか、まったく書かれないかのどちらかで、確認なしに**同じ名前のファイルを置き換えます**。`--context TEXT` は、データをテキスト（ファイル名、テナント）に結び付けます。開くには、同じテキストをもう一度指定しなければなりません。`--suite 2`（1.5.0 以降）は、承認された暗号を使わなければならないプログラムのための[スイート](2)で書きます。1.5.0 より前のバージョンでは開けません。ほかのコマンドにオプションは必要ありません。スイートをファイルから読み取り、`rewrap` はそれを維持します。"
 
 #: docs/cli/envelope.md
 msgid "Opens a sealed file into `--out FILE`, which only its owner can read, written only once the whole file is verified. It **replaces a file of that name** without asking. To the terminal only with `--show`, as it is: with `--json` too, and no `--out`, it is wrong usage (up to 1.3.0, `--json` did nothing there). With both `--out` and `--show`, only to the file, and a line on standard error says so. With `--key-id ID` it opens only what that key sealed; without, it opens with the key the file names. `--context` as when it was sealed."
-msgstr ""
+msgstr "シールしたファイルを開いて `--out FILE` に書き出します。所有者だけが読み取れ、ファイル全体を検証した後にだけ書かれます。確認なしに**同じ名前のファイルを置き換えます**。端末には、`--show` を指定した場合だけ、そのまま表示します。`--out` なしで `--json` も指定すると、使い方の誤りになります（1.3.0 までは、そこでの `--json` に効果はありませんでした）。`--out` と `--show` の両方を指定すると、ファイルにだけ書き、標準エラー出力の 1 行がそのことを示します。`--key-id ID` を指定すると、その鍵でシールしたものだけを開きます。指定しなければ、ファイルが示す鍵で開きます。`--context` は、シールしたときと同じものを指定します。"
 
 #: docs/cli/envelope.md
 msgid "Encrypts the data key of a sealed file for another KMS key, `--to ID`, without decrypting the data: what to do after rotating a KMS key. In place, or into `--out FILE`."
-msgstr ""
+msgstr "データを復号せずに、シールしたファイルのデータ鍵を、別の KMS の鍵 `--to ID` で暗号化し直します。KMS の鍵をローテーションした後に行うことです。その場で書き換えるか、`--out FILE` に書き出します。"
 
 #: docs/cli/envelope.md
 msgid "After a rotation of the KMS key (from 1.2.0 on): moves every sealed file of the PATHs to the new key `--to ID`, in place, without decrypting the data. A folder is walked with its subfolders. The header of each file is read, every time: a file already under `--to` is left alone; any other must be under `--from ID`. If the run stops (Ctrl-C, a reboot, the KMS down), run the same command again. The file it was at is still whole, under the old key or the new one; a hidden `.NAME.kmipkit-....tmp` may stay beside it, which the next run leaves out and you can delete. A file keeps its permissions, its owner and its group; one whose owner or group you may not set fails and is left as it was: run the command as root or as the owner of the files ([more](1)). An error that says that the file was replaced means that it moved, and that only a power cut could undo it: the next run finds it done or moves it again."
-msgstr ""
+msgstr "KMS の鍵をローテーションした後に（1.2.0 以降）、PATH にあるシールしたすべてのファイルを、データを復号せずに、その場で新しい鍵 `--to ID` に移します。フォルダーは、サブフォルダーも含めてたどります。毎回、すべてのファイルのヘッダーを読み取ります。すでに `--to` のものであるファイルはそのままにし、ほかのファイルは `--from ID` のものでなければなりません。実行が止まった場合（Ctrl-C、再起動、KMS の停止）は、同じコマンドをもう一度実行してください。処理中だったファイルは、古い鍵か新しい鍵のもとで完全な状態にあります。その隣に、隠しファイル `.NAME.kmipkit-....tmp` が残ることがあります。次の実行では無視され、削除してもかまいません。ファイルの権限、所有者、グループは維持されます。所有者またはグループを設定する権限がないファイルは失敗し、元のまま残ります。root、またはファイルの所有者としてコマンドを実行してください（[詳細](1)）。ファイルが置き換えられたと示すエラーは、ファイルが移され、元に戻る可能性があるのは停電の場合だけであることを意味します。次の実行では、完了済みと判断されるか、もう一度移されます。"
 
 #: docs/cli/envelope.md
 msgid "The exit status is 1 if anything may still be under the old key, and the output says what:"
-msgstr ""
+msgstr "まだ古い鍵のものである可能性があるものが残っていれば、終了コードは 1 で、出力がそれを示します。"
 
 #: docs/cli/envelope.md
 msgid "A file that failed (not sealed data, sealed with another key). The others still move."
-msgstr ""
+msgstr "失敗したファイル（シールしたデータでない、別の鍵でシールしたもの）。ほかのファイルは、それでも移されます。"
 
 #: docs/cli/envelope.md
 msgid "A link inside a folder, which is not followed. Give what it points to as a PATH too: a link into one of the PATHs is not counted. A link given as a PATH is followed."
-msgstr ""
+msgstr "フォルダーの中のリンク。たどりません。それが指すものも PATH として指定してください。どれかの PATH の中を指すリンクは、数えません。PATH として指定したリンクは、たどります。"
 
 #: docs/cli/envelope.md
 msgid "The whole rotation, without stopping the programs that use the key:"
-msgstr ""
+msgstr "鍵を使うプログラムを止めずに行う、ローテーション全体:"
 
 #: docs/cli/envelope.md
 msgid "`kmipkit key rotate OLD` makes the new key `NEW` (or `kmipkit policy rotate`, by a policy's recipe). `OLD` stays, so what it sealed still opens."
-msgstr ""
+msgstr "`kmipkit key rotate OLD` が、新しい鍵 `NEW` を作ります（ポリシーのレシピで行うには `kmipkit policy rotate`）。`OLD` は残るので、それでシールしたものは引き続き開けます。"
 
 #: docs/cli/envelope.md
 msgid "Programs seal with `NEW` and accept `OLD` (`Envelope::new(NEW).accept(OLD)` in Rust, [envelope.md](1))."
-msgstr ""
+msgstr "プログラムは、`NEW` でシールし、`OLD` を受け入れます（Rust では `Envelope::new(NEW).accept(OLD)`、[envelope.md](1)）。"
 
 #: docs/cli/envelope.md
 msgid "`kmipkit rewrap-all PATH... --from OLD --to NEW`, with every folder that holds sealed files, again until its exit status is 0."
-msgstr ""
+msgstr "シールしたファイルがあるすべてのフォルダーを指定して `kmipkit rewrap-all PATH... --from OLD --to NEW` を、終了コードが 0 になるまで繰り返します。"
 
 #: docs/cli/envelope.md
 msgid "The same command once more proves that nothing is left. It must say `0 rewrapped`, `0 failed` and `0 links left out`. If it rewrapped a file, a program still seals with `OLD`: go back to step 2."
-msgstr ""
+msgstr "同じコマンドをもう一度実行し、何も残っていないことを確かめます。`0 rewrapped`、`0 failed`、`0 links left out` と表示されなければなりません。ファイルが再ラップされた場合は、まだ `OLD` でシールしているプログラムがあります。手順 2 に戻ってください。"
 
 #: docs/cli/envelope.md
 msgid "`kmipkit key revoke OLD --reason superseded` takes `OLD` out of use: it becomes *Deactivated*, which KMIP lets decrypt but never encrypt. Programs stop accepting it."
-msgstr ""
+msgstr "`kmipkit key revoke OLD --reason superseded` で、`OLD` を使えなくします。*Deactivated* になり、KMIP では、復号はできますが、暗号化は決してできません。プログラムは、受け入れをやめます。"
 
 #: docs/cli/envelope.md
 msgid "Before `kmipkit key destroy OLD`, repeat step 4: a file put back from a backup since then is under `OLD` again."
-msgstr ""
+msgstr "`kmipkit key destroy OLD` の前に、手順 4 を繰り返してください。その後にバックアップから戻したファイルは、再び `OLD` のものになっています。"
 
 #: docs/cli/envelope.md
 msgid "**What `OLD` sealed never opens again once it is destroyed.** Backups are not rewrapped: keep `OLD` while you may need one."
-msgstr ""
+msgstr "**`OLD` を破棄すると、それでシールしたものは二度と開けません。** バックアップは再ラップされません。バックアップが必要になる可能性がある間は、`OLD` を残しておいてください。"
 
 #: docs/cli/envelope.md
 msgid "What a sealed file says of itself, without a server: the KMS key (as the file says it: verified only when it is opened) and its sizes."
-msgstr ""
+msgstr "シールしたファイルが、サーバーなしで自身について示すこと: KMS の鍵（ファイルが示すとおりのもので、検証されるのは開いたときだけです）と、そのサイズ。"
 
 #: docs/cli/envelope.md
 msgid "`{\"file\", \"out\", \"key\"}`; `decrypt --show --json` without `--out` is wrong usage"
-msgstr ""
+msgstr "`{\"file\", \"out\", \"key\"}`。`--out` のない `decrypt --show --json` は使い方の誤り"
 
 #: docs/cli/envelope.md
 msgid "`{\"to\", \"from\", \"rewrapped\", \"already\", \"failed\": [{\"file\", \"kind\", \"message\"}], \"links_left_out\": [path]}`; exit status 1 if `failed` or `links_left_out` is not empty"
-msgstr ""
+msgstr "`{\"to\", \"from\", \"rewrapped\", \"already\", \"failed\": [{\"file\", \"kind\", \"message\"}], \"links_left_out\": [path]}`。`failed` または `links_left_out` が空でなければ終了コードは 1"
 
 #: docs/cli/transfer.md
 msgid "The objects of a server moved to another"
-msgstr ""
+msgstr "サーバーのオブジェクトを別のサーバーに移す"
 
 #: docs/cli/transfer.md
 msgid "[Moving the keys of a server to another](1) says how it is prepared."
-msgstr ""
+msgstr "準備の方法は、[サーバーの鍵を別のサーバーに移す](1)にあります。"
 
 #: docs/cli/transfer.md
 msgid "From 1.3.0 on. Moves the keys and other objects of a server to another, wrapped on the way, and says what each became and what it lost. [Its page](1) has what is moved, how to put the wrapping key in both servers and what does not work. Nothing is written in the old server."
-msgstr ""
+msgstr "1.3.0 以降。サーバーの鍵とほかのオブジェクトを、途中はラップして別のサーバーに移し、それぞれがどうなり、何を失ったかを示します。何が移されるか、ラッピング鍵を両方のサーバーに置く方法、動作しないものは、[そのページ](1)にあります。古いサーバーには何も書き込みません。"
 
 #: docs/cli/transfer.md
 msgid "`NAME` is a name you give the old server, and always the same one: it is how a later run knows what it made. The old server is that of [the connection](1). The new one is a server of the configuration file; no flag nor variable `KMIP_...` is for it, `KMIP_PASSWORD` neither: write its `password-file`, or it is asked for."
-msgstr ""
+msgstr "`NAME` は、古いサーバーに付ける名前で、常に同じものを使います。後の実行は、これによって、自身が作ったものを判別します。古いサーバーは、[接続](1)で指定したものです。新しいサーバーは、設定ファイルのサーバーです。そのためのフラグや変数 `KMIP_...` はなく、`KMIP_PASSWORD` も使われません。その `password-file` を書いてください。なければ、パスワードを尋ねます。"
 
 #: docs/cli/transfer.md
 msgid "The new server, of the configuration file. Required"
-msgstr ""
+msgstr "設定ファイルにある、新しいサーバー。必須"
 
 #: docs/cli/transfer.md
 msgid "Where it writes what it did, to go on after a stop. It has identifiers and no key. Required"
-msgstr ""
+msgstr "停止した後に続けられるように、行ったことを書く場所。識別子を含み、鍵は含まない。必須"
 
 #: docs/cli/transfer.md
 msgid "Says what would happen to each object, and changes nothing"
-msgstr ""
+msgstr "各オブジェクトに何が起こるかを示し、何も変更しない"
 
 #: docs/cli/transfer.md
 msgid "The AES key that wraps the others on the way, as each server names it"
-msgstr ""
+msgstr "途中でほかの鍵をラップする AES 鍵。それぞれのサーバーでの識別子で指定する"
 
 #: docs/cli/transfer.md
 msgid "Lets secret keys pass in clear through the memory of this program"
-msgstr ""
+msgstr "秘密にするべき鍵が、平文でこのプログラムのメモリを通ることを許可する"
 
 #: docs/cli/transfer.md
 msgid "*Register* also if the new server has *Import*"
-msgstr ""
+msgstr "新しいサーバーに *Import* があっても *Register* を使う"
 
 #: docs/cli/transfer.md
 msgid "Only these objects, by their old identifiers, separated by commas"
-msgstr ""
+msgstr "これらのオブジェクトだけ。古い識別子をコンマで区切って指定する"
 
 #: docs/cli/transfer.md
 msgid "Uses each key once in both servers"
-msgstr ""
+msgstr "両方のサーバーで、各鍵を 1 回使う"
 
 #: docs/cli/transfer.md
 msgid "The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not. `--dry-run` does not write it"
-msgstr ""
+msgstr "古い識別子と新しい識別子の CSV。以前の実行の表は上書きし、ほかのファイルは上書きしない。`--dry-run` では書かない"
 
 #: docs/cli/transfer.md
 msgid "The exit status is 1 if an object was not moved, or is not the same in both, or if it stopped before the end; the report is printed all the same. Run it again to go on: after a connection that was lost it goes on where it was; a source that gave a key in clear, or that does not list all of its objects, stops it again until that is mended."
-msgstr ""
+msgstr "移されなかったオブジェクトや、両方で同じでないオブジェクトがある場合と、最後まで到達せずに停止した場合、終了コードは 1 です。それでもレポートは表示されます。続けるには、もう一度実行してください。接続が失われた後は、中断したところから続きます。鍵を平文で返した移送元や、すべてのオブジェクトを列挙しない移送元では、それが直るまで、再び停止します。"
 
 #: docs/cli/transfer.md
 msgid "`{\"source\", \"dry_run\", \"complete\", \"stopped\": why it did not get to the end, or null, \"notes\": [...], \"objects\": [{\"source_id\", \"target_id\", \"object_type\", \"name\", \"outcome\": \"moved\"/\"already_there\"/\"would_move\"/\"differs\"/\"not_moved\", \"reason\", \"way\": \"import\"/\"register\", \"material\": \"wrapped\"/\"as_stored\"/\"public\"/\"clear\", \"lost\": [...], \"compared\": [...], \"not_compared\": [...]}]}`; exit status 1 if not `complete`"
@@ -10871,55 +10871,55 @@ msgstr ""
 
 #: docs/cli/policy.md
 msgid "The keys of the server and the policies"
-msgstr ""
+msgstr "サーバーの鍵とポリシー"
 
 #: docs/cli/policy.md
 msgid "What there is in the server, and the policies of [crypto-agility](1) over it."
-msgstr ""
+msgstr "サーバーに何があるかと、それに対する[クリプトアジリティ](1)のポリシー。"
 
 #: docs/cli/policy.md
 msgid "Every key of the server, for who has no policies and wants to know what is in the KMS ([without policies](1)); from 1.4.0 on. Of each key, what `key list` says and whether it resists a quantum computer. It reads every page, and it changes nothing. A key that could not be read says why, in its line. It says nothing of policies: to compare the keys with them, [`kmipkit policy inventory PATH`](2). The exit status is 0 whatever keys there are, and 1 if they cannot be listed."
-msgstr ""
+msgstr "サーバーのすべての鍵を示します。ポリシーを使わずに、KMS に何があるかを知りたい人のためのものです（[ポリシーなし](1)）。1.4.0 以降。各鍵について、`key list` が示すものと、量子コンピューターに耐えるかどうかを示します。すべてのページを読み取り、何も変更しません。読み取れなかった鍵は、その行に理由を示します。ポリシーについては何も示しません。鍵をポリシーと比べるには、[`kmipkit policy inventory PATH`](2) を使ってください。どんな鍵があっても終了コードは 0 で、列挙できなければ 1 です。"
 
 #: docs/cli/policy.md
 msgid "`--format` is that of [`policy inventory`](1): `text`, `json`, `csv` or `cbom`. In the CSV the columns of the policies are there, and empty. With `--certificates`, the CBOM has the certificates of the server too ([what it says of each](2)):"
-msgstr ""
+msgstr "`--format` は、[`policy inventory`](1) のものと同じです: `text`、`json`、`csv`、`cbom`。CSV には、ポリシーの列が空のまま含まれます。`--certificates` を指定すると、CBOM にサーバーの証明書も入ります（[それぞれについて示すこと](2)）。"
 
 #: docs/cli/policy.md
 msgid "Checks a [policy](1) file, or a folder of them, without a server. Each problem with its file, line and column. A folder with a `clients.yaml` is checked as the [central server](2) would publish it. Exit status 3 when there is a problem."
-msgstr ""
+msgstr "[ポリシー](1)のファイル、またはそのフォルダーを、サーバーなしで検査します。それぞれの問題を、ファイル、行、列とともに示します。`clients.yaml` のあるフォルダーは、[中央サーバー](2)が公開するときと同じように検査します。問題があれば、終了コードは 3 です。"
 
 #: docs/cli/policy.md
 msgid "With no policy yet, start from [one for a standard](1)."
-msgstr ""
+msgstr "まだポリシーがなければ、[規格のためのもの](1)から始めてください。"
 
 #: docs/cli/policy.md
 msgid "Whether the KMS can make what each recipe of the policies asks ([Can the KMS do it](1)): `yes`, `no` or `unknown`, with why. Exit status 3 when one is not `yes`."
-msgstr ""
+msgstr "ポリシーの各レシピが求めるものを、KMS が作れるかどうか（[KMS にできるか](1)）: `yes`、`no`、`unknown` を、理由とともに示します。`yes` でないものがあれば、終了コードは 3 です。"
 
 #: docs/cli/policy.md
 msgid "Every key of the server against the policies ([the inventory](1)): under which policies it was made, whether they allow it today, whether it is due to rotate. Exit status 3 when a key breaks them (a rule refuses it)."
-msgstr ""
+msgstr "サーバーのすべての鍵を、ポリシーと照らし合わせます（[インベントリ](1)）: どのポリシーに従って作られたか、現在のポリシーが許可しているか、ローテーションの期限が来ているか。違反している鍵があれば（規則が拒否する場合）、終了コードは 3 です。"
 
 #: docs/cli/policy.md
 msgid "`--format` says how it is written (from 1.2.0 on): `text`, the default, above; `json`, the same document as `--json`; `csv`, a header and a row per key; `cbom`, a CycloneDX 1.6 CBOM in JSON. CSV and CBOM say, for each key, whether it resists a quantum computer ([the formats](1)). The CSV has no place to say that the inventory is not complete: a warning on standard error does. On standard output the CSV rows end with LF, not CRLF. The exit status is the same in every format."
-msgstr ""
+msgstr "`--format` は、書き方を指定します（1.2.0 以降）: `text` はデフォルトで、上のとおり。`json` は `--json` と同じドキュメント。`csv` はヘッダーと鍵ごとに 1 行。`cbom` は JSON の CycloneDX 1.6 CBOM です。CSV と CBOM は、各鍵が量子コンピューターに耐えるかどうかを示します（[形式](1)）。CSV には、インベントリが完全でないことを示す場所がなく、標準エラー出力の警告で示します。標準出力の CSV の行末は、CRLF ではなく LF です。終了コードは、どの形式でも同じです。"
 
 #: docs/cli/policy.md
 msgid "With `--format cbom`, `--certificates` puts the certificates of the server in the CBOM too ([what it says of each](1)); from 1.4.0 on. With another format it is wrong usage. Without policies, the same is [`kmipkit inventory`](2)."
-msgstr ""
+msgstr "`--format cbom` では、`--certificates` を指定すると、CBOM にサーバーの証明書も入ります（[それぞれについて示すこと](1)）。1.4.0 以降。ほかの形式では、使い方の誤りになります。ポリシーなしで同じことを行うのは [`kmipkit inventory`](2) です。"
 
 #: docs/cli/policy.md
 msgid "Rotates, by its recipe, every key that is due (its recipe's `rotate_every` has passed). It says which first and asks; `--dry-run` only says."
-msgstr ""
+msgstr "期限の来た（レシピの `rotate_every` が過ぎた）すべての鍵を、そのレシピでローテーションします。先にどの鍵かを示して確認を求めます。`--dry-run` は、示すだけです。"
 
 #: docs/cli/policy.md
 msgid "`{\"path\", \"valid\", \"problems\": [{\"file\", \"line\", \"column\", \"message\"}]}`; `line` and `column` null for a problem with no place in the file; for a folder with a `clients.yaml`, `file` null too: `message` says which"
-msgstr ""
+msgstr "`{\"path\", \"valid\", \"problems\": [{\"file\", \"line\", \"column\", \"message\"}]}`。ファイルの中に場所のない問題では `line` と `column` が null。`clients.yaml` のあるフォルダーでは `file` も null で、どのファイルかは `message` が示す"
 
 #: docs/cli/policy.md
 msgid "`{\"policies\": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `\"policy\"`"
-msgstr ""
+msgstr "`{\"policies\": [...]}`: ポリシーごとに、クレートの `KmsReport::to_json` のレポートと `\"policy\"`"
 
 #: docs/cli/policy.md
 msgid "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used"
@@ -10927,115 +10927,115 @@ msgstr ""
 
 #: docs/cli/run.md
 msgid "A program with secrets of the server"
-msgstr ""
+msgstr "サーバーのシークレットを使うプログラム"
 
 #: docs/cli/run.md
 msgid "A program runs with secrets of the KMS in its environment ([Secrets in a program's configuration](1))."
-msgstr ""
+msgstr "プログラムが、環境変数に KMS のシークレットを入れて実行されます（[プログラムの設定に含まれるシークレット](1)）。"
 
 #: docs/cli/run.md
 msgid "`kmipkit run -- PROGRAM [ARGUMENT...]` runs a program with secrets of the KMS in its environment (from 1.3.0 on). A variable whose value is `kmip@name=NAME`, or `kmip@ID`, gets the value of that object; the rest of the environment goes as it is."
-msgstr ""
+msgstr "`kmipkit run -- PROGRAM [ARGUMENT...]` は、環境変数に KMS のシークレットを入れてプログラムを実行します（1.3.0 以降）。値が `kmip@name=NAME` または `kmip@ID` の変数には、そのオブジェクトの値が入ります。残りの環境変数は、そのまま渡されます。"
 
 #: docs/cli/run.md
 msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
-msgstr ""
+msgstr "*Secret Data*、*Opaque Object*、証明書を、テキストとして読み取ります（[受け付けるもの](1)）。読み取れないものがあれば、プログラムは実行されず、終了コードは 1 です。その後、Linux と macOS では、`kmipkit` がそのプログラムに *なります*。同じプロセスで、シグナルと終了コードはプログラムのものです。Windows では、終了を待ち、同じ終了コードで終わります。シークレットを示す変数がなければ、プログラムは実行され、KMS には依頼しません。`--` を書いてください。なければ、プログラムのオプションが `kmipkit` のものとみなされます。"
 
 #: docs/cli/run.md
 msgid "**What an environment variable exposes.** It can be read by the same user and by root while the program runs (`/proc/PID/environ`, `ps e`), every process the program starts inherits it, and many tools print it: error pages, crash reports, `env` in a script. It does not change until the program restarts. Prefer that the program reads the secret [itself](1), or a file only it can read (`kmipkit key export ID --out FILE`, for a *Secret Data* or a key; not for an *Opaque Object* or a certificate); use this for a program you cannot change that takes only variables. The variables `KMIP_...` go to the program too: for the password of the connection, use `--password-file`."
-msgstr ""
+msgstr "**環境変数が明かすもの。** プログラムの実行中、同じユーザーと root が読み取れます（`/proc/PID/environ`、`ps e`）。プログラムが起動するすべてのプロセスに引き継がれ、多くのツールが表示します。エラーページ、クラッシュレポート、スクリプトの中の `env` などです。プログラムを再起動するまで変わりません。プログラム[自身](1)がシークレットを読み取るか、プログラムだけが読み取れるファイル（`kmipkit key export ID --out FILE`。*Secret Data* または鍵の場合で、*Opaque Object* と証明書には使えません）を使うことを優先してください。この方法は、変更できず、変数しか受け付けないプログラムに使ってください。変数 `KMIP_...` もプログラムに渡されます。接続のパスワードには `--password-file` を使ってください。"
 
 #: docs/cli/run.md
 msgid "None: the output is the program's"
-msgstr ""
+msgstr "なし: 出力はプログラムのもの"
 
 #: docs/cli/vendor.md
 msgid "The names of a vendor"
-msgstr ""
+msgstr "ベンダーの名前"
 
 #: docs/cli/vendor.md
 msgid "A product may add to KMIP tags, values and attributes of its own ([Vendor extensions](1)). The library knows those of some; the file of another is given with [`--vendor-file`](2)."
-msgstr ""
+msgstr "製品は、独自のタグ、値、属性を KMIP に追加することがあります（[ベンダー拡張](1)）。ライブラリは、一部のベンダーのものを知っています。ほかのベンダーのファイルは、[`--vendor-file`](2) で渡します。"
 
 #: docs/cli/vendor.md
 msgid "From 1.6.0 on. Checks the file with what a vendor's product adds to KMIP ([its format](1)), without a server: for who makes a KMS and [adds it to KMIPKit](2), or loads it in a program. It says all that is wrong at once, each with its line and an example of the right thing. Exit status 3 when there is a problem."
-msgstr ""
+msgstr "1.6.0 以降。ベンダーの製品が KMIP に追加するものを書いたファイルを（[その形式](1)）、サーバーなしで検査します。KMS を開発し、[KMIPKit に追加する](2)人、またはプログラムで読み込む人のためのものです。誤りのすべてを一度に、それぞれの行と正しい例とともに示します。問題があれば、終了コードは 3 です。"
 
 #: docs/cli/vendor.md
 msgid "As [`policy validate`](1), of one file"
-msgstr ""
+msgstr "[`policy validate`](1) と同じ。1 つのファイルについて"
 
 #: docs/cli/send.md
 msgid "Any operation of KMIP, and the messages themselves"
-msgstr ""
+msgstr "KMIP の任意の操作と、メッセージそのもの"
 
 #: docs/cli/send.md
 msgid "From 1.6.0 on. `kmipkit send` is the door to all of KMIP: what no other command does, or not with the field you need, is written in a file and sent. `kmipkit message` reads and converts such files, and the answers, without a server."
-msgstr ""
+msgstr "1.6.0 以降。`kmipkit send` は、KMIP のすべてへの入口です。ほかのどのコマンドも行わないことや、必要なフィールドを指定できないことを、ファイルに書いて送信します。`kmipkit message` は、そのようなファイルとレスポンスを、サーバーなしで読み取り、変換します。"
 
 #: docs/cli/send.md
 msgid "Look first in [the commands](1): one of its own checks what you give it, says what it did and needs no file."
-msgstr ""
+msgstr "まず、[コマンド](1)を確認してください。専用のコマンドは、渡したものを検査し、行ったことを示し、ファイルも必要ありません。"
 
 #: docs/cli/send.md
 msgid "Sends what the file asks for, in JSON, XML or TTLV: its first byte says which. `-` is the standard input. What the file has says how it is sent:"
-msgstr ""
+msgstr "ファイルが依頼するものを、JSON、XML、TTLV で送信します。どれであるかは、最初のバイトが示します。`-` は標準入力です。どう送信するかは、ファイルの内容で決まります。"
 
 #: docs/cli/send.md
 msgid "The file is"
-msgstr ""
+msgstr "ファイルの内容"
 
 #: docs/cli/send.md
 msgid "What is sent"
-msgstr ""
+msgstr "送信されるもの"
 
 #: docs/cli/send.md
 msgid "A *Request Payload*, with `--operation NAME`"
-msgstr ""
+msgstr "`--operation NAME` を指定した *Request Payload*"
 
 #: docs/cli/send.md
 msgid "That operation, with those fields"
-msgstr ""
+msgstr "その操作を、それらのフィールドで"
 
 #: docs/cli/send.md
 msgid "A *Batch Item*"
-msgstr ""
+msgstr "A *Batch Item*"
 
 #: docs/cli/send.md
 msgid "The operation it says"
-msgstr ""
+msgstr "それが示す操作"
 
 #: docs/cli/send.md
 msgid "A *Request Message* without *Request Header*"
-msgstr ""
+msgstr "*Request Header* のない *Request Message*"
 
 #: docs/cli/send.md
 msgid "All its operations, in one message (a batch)"
-msgstr ""
+msgstr "そのすべての操作を、1 つのメッセージ（バッチ）で"
 
 #: docs/cli/send.md
 msgid "A *Request Message* with its *Request Header*"
-msgstr ""
+msgstr "*Request Header* のある *Request Message*"
 
 #: docs/cli/send.md
 msgid "The message as it is: not even the user of the connection is added"
-msgstr ""
+msgstr "そのままのメッセージ: 接続のユーザーも追加されない"
 
 #: docs/cli/send.md
 msgid "In the first three the connection writes the header, with its version of KMIP and its credentials."
-msgstr ""
+msgstr "最初の 3 つでは、接続が、その KMIP バージョンと認証情報を入れたヘッダーを書きます。"
 
 #: docs/cli/send.md
 msgid "An operation of KMIP by its name, one of a vendor by its name (with `--vendor`), or any by its number: `0x80000001`"
-msgstr ""
+msgstr "KMIP の操作の名前、ベンダーの操作の名前（`--vendor` とともに）、または任意の操作の番号: `0x80000001`"
 
 #: docs/cli/send.md
 msgid "What the server does with the rest of a batch when one fails. The default of KMIP is `stop`"
-msgstr ""
+msgstr "1 つが失敗したときに、サーバーがバッチの残りをどうするか。KMIP のデフォルトは `stop`"
 
 #: docs/cli/send.md
 msgid "The server may answer later, or has to. The answer is then a correlation value: ask for the result with *Poll*, sent the same way"
-msgstr ""
+msgstr "サーバーが後で応答してもよい、または後で応答しなければならない。その場合、レスポンスは相関値になる: 同じ方法で *Poll* を送信し、結果を求める"
 
 #: docs/cli/send.md
 msgid "The encoding of what `--out` and `--show` write. Default: that of the file"
