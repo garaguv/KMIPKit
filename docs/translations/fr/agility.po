@@ -1795,7 +1795,7 @@ msgstr "Des politiques gardées hors du programme, tenues à jour."
 
 #: docs/java/agility.md
 msgid "`load(path)` and `loadText(text)`: a [server profile](1) loaded into the agility library, for `Connection.profile`. From 1.6.0 on one loaded with the core's `Profile.load` is there too, and needs no call of this."
-msgstr "`load(path)` et `loadText(text)` : un [profil de serveur](1) chargé dans la bibliothèque de crypto-agilité, pour `Connection.profile`. À partir de la 1.6.0, un profil chargé avec le `Profile.load` du paquet principal y est aussi, sans aucun appel d'ici."
+msgstr "`load(path)` et `loadText(text)` : un [profil de serveur](1) chargé dans la bibliothèque de crypto-agilité, pour `Connection.profile`. À partir de la 1.6.0, un profil chargé avec le `Profile.load` du paquet principal y est aussi, et n'a pas besoin de cet appel."
 
 #: docs/java/agility.md
 msgid "The central server, and the commands validate, deprecate, restore and check."
@@ -2387,7 +2387,7 @@ msgstr "`Source`, `ServerConnection`, `Store`, `StoreOptions`, `Change` (son `Ch
 
 #: docs/csharp/agility.md
 msgid "`Load(path)` and `LoadText(text)`: a [server profile](1) loaded into the agility library, for `ServerConnection.ProfileProduct`. From 1.6.0 on one loaded with the core's `Profile.Load` is there too, and needs no call of this."
-msgstr "`Load(path)` et `LoadText(text)` : un [profil de serveur](1) chargé dans la bibliothèque de crypto-agilité, pour `ServerConnection.ProfileProduct`. À partir de la 1.6.0, un profil chargé avec le `Profile.Load` du paquet principal y est aussi, sans aucun appel d'ici."
+msgstr "`Load(path)` et `LoadText(text)` : un [profil de serveur](1) chargé dans la bibliothèque de crypto-agilité, pour `ServerConnection.ProfileProduct`. À partir de la 1.6.0, un profil chargé avec le `Profile.Load` du paquet principal y est aussi, et n'a pas besoin de cet appel."
 
 #: docs/csharp/agility.md
 msgid "What went wrong: its `Status`, an `AgilityStatus` (`InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `InvalidArgument`, `InvalidRequest`, `Configuration`, `Internal`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `Line`, `Column` and `Key`. What the server or the connection says to the program's client is the core's `KmipException`."
@@ -2823,7 +2823,7 @@ msgstr "La clé que `create_key` a créée ; la requête qu'il envoie, pour l'e
 
 #: docs/cpp/agility.md
 msgid "A [server profile](1) loaded into the agility library, for `Connection::profile_product`. From 1.6.0 on one loaded with the core's `Profile::load` is there too, and needs no call of this."
-msgstr "Un [profil de serveur](1) chargé dans la bibliothèque de crypto-agilité, pour `Connection::profile_product`. À partir de la 1.6.0, un profil chargé avec le `Profile::load` du paquet principal y est aussi, sans aucun appel d'ici."
+msgstr "Un [profil de serveur](1) chargé dans la bibliothèque de crypto-agilité, pour `Connection::profile_product`. À partir de la 1.6.0, un profil chargé avec le `Profile::load` du paquet principal y est aussi, et n'a pas besoin de cet appel."
 
 #: docs/cpp/agility.md
 msgid "The central server and its commands."
@@ -3267,7 +3267,7 @@ msgstr "Le serveur central, et ses commandes."
 
 #: docs/python/agility.md
 msgid "Load a [server profile](1) into the agility library, for `profile` of `Connection`. From 1.6.0 on one loaded with the core's `Profile.load` is there too, and needs no call of this."
-msgstr "Chargent un [profil de serveur](1) dans la bibliothèque de crypto-agilité, pour le `profile` de `Connection`. À partir de la 1.6.0, un profil chargé avec le `Profile.load` du paquet principal y est aussi, sans aucun appel d'ici."
+msgstr "Chargent un [profil de serveur](1) dans la bibliothèque de crypto-agilité, pour le `profile` de `Connection`. À partir de la 1.6.0, un profil chargé avec le `Profile.load` du paquet principal y est aussi, et n'a pas besoin de cet appel."
 
 #: docs/python/agility.md
 msgid "What went wrong: its `status` (`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `line`, `column` and `key`. What the server or the connection says is the core's `KmipError`."
@@ -3707,7 +3707,7 @@ msgstr "[Quels certificats du serveur expirent bientôt, et leur renouvellement]
 
 #: docs/go/agility.md
 msgid "Load a [server profile](1) into the agility library, for `Connection.ProfileProduct`. From 1.6.0 on one loaded with the core's `kmipkit.LoadProfileFile` is there too, and needs no call of this."
-msgstr "Chargent un [profil de serveur](1) dans la bibliothèque de crypto-agilité, pour `Connection.ProfileProduct`. À partir de la 1.6.0, un profil chargé avec le `kmipkit.LoadProfileFile` du paquet principal y est aussi, sans aucun appel d'ici."
+msgstr "Chargent un [profil de serveur](1) dans la bibliothèque de crypto-agilité, pour `Connection.ProfileProduct`. À partir de la 1.6.0, un profil chargé avec le `kmipkit.LoadProfileFile` du paquet principal y est aussi, et n'a pas besoin de cet appel."
 
 #: docs/go/agility.md
 msgid "What went wrong: its `Kind` (`StatusInvalidPolicy`, `StatusIO`, `StatusSignature`, `StatusUnavailable`, `StatusFailed`, `StatusRefused`, `StatusConfiguration`, `StatusInvalidArgument`, `StatusInvalidRequest`, `StatusInternal`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `Line`, `Column` and `Key`; `ErrClosed`, an object used after `Close`. What the server or the connection says is the core's `*kmipkit.Error`."
@@ -4155,7 +4155,7 @@ msgstr "[Le serveur central](1), et ses commandes."
 
 #: docs/node/agility.md
 msgid "Load a [server profile](1) for the `profile` of a `Connection`. From 1.6.0 on one loaded with the core's `Profile.load` is there too, and needs no call of this."
-msgstr "Charge un [profil de serveur](1) pour le `profile` d'une `Connection`. À partir de la 1.6.0, un profil chargé avec le `Profile.load` du paquet principal y est aussi, sans aucun appel d'ici."
+msgstr "Charge un [profil de serveur](1) pour le `profile` d'une `Connection`. À partir de la 1.6.0, un profil chargé avec le `Profile.load` du paquet principal y est aussi, et n'a pas besoin de cet appel."
 
 #: docs/node/agility.md
 msgid "What went wrong: `status`, the same as text in `code` (`KMIP_AGILITY_INVALID_POLICY`), and for a policy that cannot be read, its `line`, `column` and `key` (`AgilityErrorFields`). What the server or the connection says is a `KmipError` of the core."
@@ -5379,7 +5379,7 @@ msgstr "**Ed25519, Ed448, ML-DSA et SLH-DSA n'ont pas de hachage à choisir** :
 
 #: docs/agility.md
 msgid "**Signing and re-encrypting follow the same rules**, if the guard enforces its policies. `sign_dual` signs nothing if one of the two signatures would be refused or \"unknown\" for how its private key signs, and says why. It looks at both keys by the policies in force when it is called: a refresh meanwhile does not mix two versions of them. `reencrypt` does not encrypt with parameters, written or the key's own, that a rule refuses; if nobody says the mode, it is not refused, as in any *Encrypt*. A rule on what nobody says is for `require`: here it sees the real key too, so with `when: {Cryptographic Algorithm: AES}` and `require: true` on *Block Cipher Mode*, a mode that neither the parameters nor the key say is refused. If only the key says it, and other parameters are given, the answer is \"unknown\". Neither uses a key with an algorithm, a length or a curve that the rules would not let be made now, also if its recipe does not say it."
-msgstr "**Signer et chiffrer de nouveau suivent les mêmes règles**, si le garde-fou impose ses politiques. `sign_dual` ne signe rien si l'une des deux signatures serait refusée ou «  inconnu » pour la façon dont signe sa clé privée, et dit pourquoi. Il examine les deux clés selon les politiques en vigueur au moment de l'appel : un rafraîchissement entre-temps n'en mélange pas deux versions. `reencrypt` ne chiffre pas avec des paramètres, écrits ou ceux de la clé, qu'une règle refuse ; si personne ne dit le mode, il n'est pas refusé, comme dans n'importe quel *Encrypt*. Une règle sur ce que personne ne dit est l'affaire de `require` : ici, elle voit aussi la vraie clé. Avec `when: {Cryptographic Algorithm: AES}` et `require: true` sur *Block Cipher Mode*, un mode que ne disent ni les paramètres ni la clé est donc refusé. Si seule la clé le dit, et que d'autres paramètres sont donnés, la réponse est « inconnu ». Ni l'un ni l'autre n'utilise une clé avec un algorithme, une longueur ou une courbe que les règles ne laisseraient pas créer maintenant, même si sa recette ne le dit pas."
+msgstr "**Signer et chiffrer de nouveau suivent les mêmes règles**, si le garde-fou impose ses politiques. `sign_dual` ne signe rien si l'une des deux signatures serait refusée ou « inconnu » pour la façon dont signe sa clé privée, et dit pourquoi. Il examine les deux clés selon les politiques en vigueur au moment de l'appel : un rafraîchissement entre-temps n'en mélange pas deux versions. `reencrypt` ne chiffre pas avec des paramètres, écrits ou ceux de la clé, qu'une règle refuse ; si personne ne dit le mode, il n'est pas refusé, comme dans n'importe quel *Encrypt*. Une règle sur ce que personne ne dit est l'affaire de `require` : ici, elle voit aussi la vraie clé. Avec `when: {Cryptographic Algorithm: AES}` et `require: true` sur *Block Cipher Mode*, un mode que ne disent ni les paramètres ni la clé est donc refusé. Si seule la clé le dit, et que d'autres paramètres sont donnés, la réponse est « inconnu ». Ni l'un ni l'autre n'utilise une clé avec un algorithme, une longueur ou une courbe que les règles ne laisseraient pas créer maintenant, même si sa recette ne le dit pas."
 
 #: docs/agility.md
 msgid "A rule limited to some names is about a key that has one. A migrated key has none, so if the rule would refuse it with a name, the answer is \"unknown\"."
@@ -5487,7 +5487,7 @@ msgstr "**Une source donne au plus 1 024 politiques**, de 16 MiB en tout (à p
 
 #: docs/agility.md
 msgid "**When the policies cannot be had** (the folder or the server cannot be read, the folder holds none, two objects have one name, or the server says it found more objects than it gives, or gives the same ones again when it is asked for the next and does not say how many there are; from a folder, also a policy whose file is gone or cannot be read, or that two files say), the store keeps the last valid ones in force, by default, or refuses every request until they are back (the guards that enforce; one that only warns reports it and sends). Either way it is reported, when it starts and when it ends: never \"no policy\" silently. With a central server it starts when the connection is lost and the first attempt to open it again fails: a server that only restarts fast is not reported. It ends when a later attempt works, or a refresh."
-msgstr "**Quand les politiques ne peuvent pas être obtenues** (le dossier ou le serveur ne peut pas être lu, le dossier n'en contient aucune, deux objets ont un même nom, ou le serveur dit avoir trouvé plus d'objets qu'il n'en donne, ou redonne les mêmes quand on lui demande les suivants et ne dit pas combien il y en a ; depuis un dossier, aussi une politique dont le fichier a disparu ou ne peut pas être lu, ou que disent deux fichiers), le magasin garde en vigueur les dernières valides, par défaut, ou refuse toutes les requêtes jusqu'à leur retour (les garde-fous qui imposent ; celui qui ne fait qu'avertir le signale et envoie). Dans les deux cas, cela est signalé, au début et à la fin : jamais «  aucune politique » en silence. Avec un serveur central, cela commence quand la connexion est perdue et que la première tentative de la rouvrir échoue : un serveur qui ne fait que redémarrer vite n'est pas signalé. Cela finit quand une tentative ultérieure réussit, ou un rafraîchissement."
+msgstr "**Quand les politiques ne peuvent pas être obtenues** (le dossier ou le serveur ne peut pas être lu, le dossier n'en contient aucune, deux objets ont un même nom, ou le serveur dit avoir trouvé plus d'objets qu'il n'en donne, ou redonne les mêmes quand on lui demande les suivants et ne dit pas combien il y en a ; depuis un dossier, aussi une politique dont le fichier a disparu ou ne peut pas être lu, ou que disent deux fichiers), le magasin garde en vigueur les dernières valides, par défaut, ou refuse toutes les requêtes jusqu'à leur retour (les garde-fous qui imposent ; celui qui ne fait qu'avertir le signale et envoie). Dans les deux cas, cela est signalé, au début et à la fin : jamais « aucune politique » en silence. Avec un serveur central, cela commence quand la connexion est perdue et que la première tentative de la rouvrir échoue : un serveur qui ne fait que redémarrer vite n'est pas signalé. Cela finit quand une tentative ultérieure réussit, ou un rafraîchissement."
 
 #: docs/agility.md
 msgid "**What it does is reported** in the log, under the same target, and given to a function of the program's: a version applied, a version invalid, a file of the folder whose policy cannot be known (no valid `name`), a policy deprecated, withdrawn or kept, and the policies unavailable and available again. A function that panics is logged, and the store goes on."
