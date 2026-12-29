@@ -2910,7 +2910,9 @@ msgid "The clients of a pool call the trace from several threads, perhaps at onc
 msgstr "Die Clients eines Pools rufen den Trace aus mehreren Threads auf, vielleicht zugleich: Was er zählt, wird durch einen Lock geschützt."
 
 #: docs/cpp/telemetry.md
-msgid "`Pool::in_use()` says how many connections the pool has lent and not had back, `idle()` how many are open and unused, and `size()` the most it opens; `AsyncPool` has the same three, and `in_flight()`, how many requests and batches sent with it have not finished. A program reads them when its metrics are collected."
+#, fuzzy
+#| msgid "`Pool::in_use()` says how many connections the pool has lent and not had back, `idle()` how many are open and unused, and `size()` the most it opens; `AsyncPool` has the same three, and `in_flight()`, how many requests and batches sent with it have not finished. A program reads them when its metrics are collected."
+msgid "`Pool::in_use()` says how many connections the pool has lent and not had back, `idle()` how many nobody is using, and `size()` the most it opens; `AsyncPool` has the same three, and `in_flight()`, how many requests and batches sent with it have not finished. A program reads them when its metrics are collected."
 msgstr "`Pool::in_use()` sagt, wie viele Verbindungen der Pool ausgeliehen und nicht zurückbekommen hat, `idle()`, wie viele offen und unbenutzt sind, und `size()`, wie viele er höchstens öffnet; `AsyncPool` hat dieselben drei und `in_flight()`, wie viele damit gesendete Anfragen und Batches noch nicht fertig sind. Ein Programm liest sie, wenn seine Metriken eingesammelt werden."
 
 #: docs/cpp/telemetry.md

@@ -1110,7 +1110,9 @@ msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a r
 msgstr "Jede Operation von KMIP 2.0, 2.1 und 3.0 ist eine Funktion dieser Form: eine Anfragestruktur hinein, eine Antwortstruktur heraus, ein `kmip_status` zurück."
 
 #: crates/kmipkit-ffi/README.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
+#, fuzzy
+#| msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
+msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
 msgstr "Version 1.6.0 (das erste stabile Release war 1.0.0), ABI 2, und vor 1.5.0 ABI 1 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases tragen das Tag `c-vX.Y.Z` und enthalten ein von der CI gebautes Archiv je Plattform, auf GitHub ([Releases](1)); kein Systempaket hat sie. Was jedes ändert, steht im [Changelog](2). Die ABI-Nummer ändert sich nur, wenn ein gegen einen älteren Header gebautes Programm die Bibliothek nicht mehr verwenden könnte ([Stabilität](3)). Bisher gegen drei wirkliche Server getestet, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 und den PQCToday-KMIP-Server 0.17.0 ([Interop](4)). Sie hat einen einzigen Maintainer."
 
 #: crates/kmipkit-ffi/README.md
@@ -5730,7 +5732,9 @@ msgid "The KMIP version the pool speaks."
 msgstr "Die KMIP-Version, die der Pool spricht."
 
 #: docs/c/pools.md
-msgid "How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
+#, fuzzy
+#| msgid "How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
+msgid "How many connections it may have, how many nobody is using, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
 msgstr "Wie viele Verbindungen er haben darf, wie viele offen und frei sind, wie viele jetzt an Anfragen ausgeliehen sind (ab 1.2.0) und wie viele Anfragen nicht beendet sind: Eine zählt, bis ihre Abschlussfunktion zurückgekehrt ist, nicht nur, bis ihre Antwort ankommt."
 
 #: docs/c/pools.md
@@ -7090,7 +7094,9 @@ msgid "The texts live only during the call of the trace function: a program that
 msgstr "Die Texte leben nur während des Aufrufs der Trace-Funktion: Ein Programm, das einen als Label behält, kopiert ihn. Die Funktion wird von jedem Thread aufgerufen, der einen Client des Pools verwendet, vielleicht zugleich: Was sie zählt, wird durch einen Lock geschützt."
 
 #: docs/c/telemetry.md
-msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many are open and unused, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
+#, fuzzy
+#| msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many are open and unused, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
+msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many nobody is using, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
 msgstr "`kmip_pool_in_use(pool)` sagt, wie viele Verbindungen der Pool ausgeliehen und nicht zurückbekommen hat, `kmip_pool_idle(pool)`, wie viele offen und unbenutzt sind, und `kmip_pool_size(pool)`, wie viele er höchstens öffnet. `kmip_async_pool_in_use`, `kmip_async_pool_idle` und `kmip_async_pool_size` sind dasselbe für einen asynchronen Pool. Ein Programm liest sie, wenn seine Metriken eingesammelt werden."
 
 #: docs/c/telemetry.md

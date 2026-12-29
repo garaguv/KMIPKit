@@ -4234,7 +4234,9 @@ msgid "**`Close` of a lent client gives its connection back.** A client that is 
 msgstr "**`Close` eines ausgeliehenen Clients gibt seine Verbindung zurück.** Ein Client, der nie geschlossen wird, wird zurückgegeben, wenn die Garbage Collection ihn findet, was viel später sein kann: Bis dahin hat der Pool eine Verbindung weniger."
 
 #: docs/go/concurrency.md
-msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
+#, fuzzy
+#| msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
+msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many nobody is using, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
 msgstr "**`Size`** ist, wie viele Verbindungen der Pool höchstens haben darf, **`Idle`**, wie viele offen und frei sind, und **`InUse`** (ab 1.2.0), wie viele ausgeliehen sind. Alle drei sind 0, sobald der Pool geschlossen ist. **`Closed`** (ab 1.3.0) ist, ob er es ist."
 
 #: docs/go/concurrency.md
