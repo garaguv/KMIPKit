@@ -5407,55 +5407,55 @@ msgstr "对各解析器进行模糊测试；其涵盖和不涵盖的内容见 [s
 
 #: docs/python/safety.md
 msgid "Bytes given to the library are copied once into a C buffer, without another copy in Python, and handed over; when a field can hold a secret (key material, *Data*, `key_pem`, `pkcs12`, passwords inside items), that buffer is overwritten with zeros when the call returns. The library erases its own copies of every secret when it is done with them, as in every language ([secrets.md](1))."
-msgstr ""
+msgstr "交给库的字节只复制一次到 C 缓冲区中，在 Python 中没有另外的副本，然后交出；当字段可能含有机密时（密钥材料、*Data*、`key_pem`、`pkcs12`、条目内的密码），在调用返回时用零覆盖该缓冲区。库在用完每个机密之后擦除自己的副本，与每种语言中相同（[secrets.md](1)）。"
 
 #: docs/python/safety.md
 msgid "Comparing two items and checking a request with a hook make no other copy that stays: the hook's `Item` is read from the library's memory, and what a `Fill` sends is written there."
-msgstr ""
+msgstr "比较两个条目以及用钩子检查请求都不会产生另外留存的副本：钩子的 `Item` 从库的内存中读取，`Fill` 所发送的内容则写在那里。"
 
 #: docs/python/safety.md
 msgid "What is in Python's memory is the program's, and Python cannot erase it:"
-msgstr ""
+msgstr "Python 内存中的内容属于程序，Python 无法擦除它："
 
 #: docs/python/safety.md
 msgid "Python holds"
-msgstr ""
+msgstr "Python 所持有的内容"
 
 #: docs/python/safety.md
 msgid "Erased?"
-msgstr ""
+msgstr "是否擦除？"
 
 #: docs/python/safety.md
 msgid "The `bytes` a program passes (`data=b\"...\"`)"
-msgstr ""
+msgstr "程序所传入的 `bytes`（`data=b\"...\"`）"
 
 #: docs/python/safety.md
 msgid "No: an immutable `bytes` cannot be overwritten. Pass a `bytearray` and zero it after the call (`buffer[:] = bytes(len(buffer))`) to leave no copy of the package's."
-msgstr ""
+msgstr "否：不可变的 `bytes` 无法覆盖。请传入 `bytearray`，并在调用之后将其清零（`buffer[:] = bytes(len(buffer))`），这样软件包不会留下副本。"
 
 #: docs/python/safety.md
 msgid "A `str`: `password`, `pkcs12_password`, `Item.text`"
-msgstr ""
+msgstr "`str`：`password`、`pkcs12_password`、`Item.text`"
 
 #: docs/python/safety.md
 msgid "No: neither the `str` nor its UTF-8 copy can be erased."
-msgstr ""
+msgstr "否：`str` 及其 UTF-8 副本都无法擦除。"
 
 #: docs/python/safety.md
 msgid "What a response returns as `bytes` (`DecryptResponse.data`, `key_bytes()`, `get_bytes()`)"
-msgstr ""
+msgstr "响应以 `bytes` 返回的内容（`DecryptResponse.data`、`key_bytes()`、`get_bytes()`）"
 
 #: docs/python/safety.md
 msgid "No: a new `bytes` object, the program's. The library's copy is erased."
-msgstr ""
+msgstr "否：它是新的 `bytes` 对象，属于程序。库的副本会擦除。"
 
 #: docs/python/safety.md
 msgid "An `Item` (a key in `GetResponse.object`)"
-msgstr ""
+msgstr "`Item`（`GetResponse.object` 中的密钥）"
 
 #: docs/python/safety.md
 msgid "Yes: its value lives in the library's memory, erased when the item is collected. Reading it with `get_bytes` or `key_bytes` makes a Python copy."
-msgstr ""
+msgstr "是：它的值位于库的内存中，在回收该条目时擦除。用 `get_bytes` 或 `key_bytes` 读取它会产生 Python 副本。"
 
 #: docs/python/safety.md
 msgid "`raw_ttlv`, `raw_json`, `raw_xml` of a response"
@@ -5463,79 +5463,79 @@ msgstr "响应的 `raw_ttlv`、`raw_json`、`raw_xml`"
 
 #: docs/python/safety.md
 msgid "No: `bytes`, with everything in the message, key material included."
-msgstr ""
+msgstr "否：为 `bytes`，含有消息中的一切内容，包括密钥材料。"
 
 #: docs/python/safety.md
 msgid "The request a transport of the program's own is handed (`Transport.exchange(request)`, `AsyncTransport.exchange(request)`, [own transport](1))"
-msgstr ""
+msgstr "交给程序自己的传输的请求（`Transport.exchange(request)`、`AsyncTransport.exchange(request)`，[自己的传输](1)）"
 
 #: docs/python/safety.md
 msgid "No: a `bytes` copied from the library's buffer for the call, with everything in the message, key material included. Neither the package nor the transport can overwrite it; it goes when the collector takes it. What `exchange` returns is the program's too; the package erases only the copy it hands to the library. Java, C# and Go erase their copy of the request when `exchange` returns ([secrets.md](1))."
-msgstr ""
+msgstr "否：为该调用从库的缓冲区复制的 `bytes`，含有消息中的一切内容，包括密钥材料。软件包和传输都无法覆盖它；它在收集器将其回收时消失。`exchange` 所返回的内容也属于程序；软件包只擦除它交给库的副本。Java、C# 和 Go 在 `exchange` 返回时擦除自己的请求副本（[secrets.md](1)）。"
 
 #: docs/python/safety.md
 msgid "The request the guard of [`kmipkit-agility`](1) judges, or one given to `guard.decide`"
-msgstr ""
+msgstr "[`kmipkit-agility`](1) 的守卫所判断的请求，或交给 `guard.decide` 的请求"
 
 #: docs/python/safety.md
 msgid "No: a `bytes` with everything in the message, key material included, that goes when it is collected."
-msgstr ""
+msgstr "否：为 `bytes`，含有消息中的一切内容，包括密钥材料，在将其回收时消失。"
 
 #: docs/python/safety.md
 msgid "`KmipError.unread_answer` (`data` and `text`), only with `keep_unread_answer`"
-msgstr ""
+msgstr "`KmipError.unread_answer`（`data` 和 `text`），只在使用 `keep_unread_answer` 时"
 
 #: docs/python/safety.md
 msgid "No: `bytes` and a `str`, copied from the error of the library, which erases its own copy when it is freed. They can hold anything the answer had, a key or a password included ([diagnosing](1))."
-msgstr ""
+msgstr "否：为 `bytes` 和 `str`，从库的错误中复制，库在释放该错误时擦除自己的副本。它们可能含有响应中的任何内容，包括密钥或密码（[诊断](1)）。"
 
 #: docs/python/safety.md
 msgid "The fields that can hold a secret are left out of the `repr` of the dataclasses (settings, requests and responses), and an item shows its value as `describe()` does, without a Byte String or a Big Integer (a key, a digest), which it shows by its size, nor a password:"
-msgstr ""
+msgstr "各 dataclass（设置、请求和响应）的 `repr` 略去可能含有机密的字段；条目与 `describe()` 一样显示其值，但不显示 Byte String 或 Big Integer（密钥、摘要），只显示其大小，也不显示密码："
 
 #: docs/python/safety.md
 msgid "`Attributes` shows its attributes the same way. `describe()`, a trace and a preview show every Byte String and Big Integer by its size only, and passwords not at all ([diagnostics](1)). A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item. The raw messages are not in any `repr`."
-msgstr ""
+msgstr "`Attributes` 以同样的方式显示其各属性。`describe()`、跟踪和预览对每个 Byte String 和 Big Integer 只显示其大小，而完全不显示密码（[诊断](1)）。文本保持在自己的一行：换行或其他控制字符以转义形式书写（`\\n`），这样文本就不能冒充另一个条目。原始消息不在任何 `repr` 中。"
 
 #: docs/python/safety.md
 msgid "In tracebacks and logs"
-msgstr ""
+msgstr "在回溯信息和日志中"
 
 #: docs/python/safety.md
 msgid "A `KmipError` holds no key material: the library's messages name tags, values of enumerations and identifiers; the server's *Result Message* is what the server wrote ([exceptions](1)). The exception is `unread_answer`, the start of an answer that could not be read: `None` unless `keep_unread_answer` asks for it (it is off by default), and shown by no `str`, `repr`, hint or trace; the `UnreadAnswer` shows only its encoding and sizes. A program that prints its `text` or `data` prints what the server sent, secrets included: keep it for diagnosing, not for a log others read."
-msgstr ""
+msgstr "`KmipError` 不含有密钥材料：库的消息指明标签、枚举的值和标识符；服务器的 *Result Message* 是服务器所写的内容（[异常](1)）。例外是 `unread_answer`，即无法读取的响应的开头：除非用 `keep_unread_answer` 要求（默认关闭），否则为 `None`，并且没有任何 `str`、`repr`、提示或跟踪会显示它；`UnreadAnswer` 只显示其编码和各大小。输出其 `text` 或 `data` 的程序会输出服务器所发送的内容，包括机密信息：请只将其用于诊断，不要写入其他人会读取的日志。"
 
 #: docs/python/safety.md
 msgid "`detail` (OpenSSL's errors, the system's) and the [library's logs](1), at any level, have no key, password or data in them. The logs do name hosts, objects and their identifiers: keep their file as the program's other logs."
-msgstr ""
+msgstr "`detail`（OpenSSL 的错误、系统的错误）和任何级别的[库日志](1)中都没有密钥、密码或数据。日志确实会指明主机、对象及其标识符：请像保管程序的其他日志一样保管其文件。"
 
 #: docs/python/safety.md
 msgid "A standard traceback shows source lines, not the values of variables. Tools that do show locals (`traceback.TracebackException(..., capture_locals=True)`, some error-reporting services, a debugger) show them through `repr`, so the rules above hold for the package's objects; a program's own `bytes` of a key are shown as they are."
-msgstr ""
+msgstr "标准的回溯信息显示源代码行，而不显示变量的值。会显示局部变量的工具（`traceback.TracebackException(..., capture_locals=True)`、某些错误报告服务、调试器）通过 `repr` 显示它们，因此上述规则对软件包的各对象有效；程序自己的含有密钥的 `bytes` 则按原样显示。"
 
 #: docs/python/safety.md
 msgid "Of its own, the package logs only a handler's unexpected exception ([answering the server](1)), with its traceback."
-msgstr ""
+msgstr "软件包自身只把处理程序的意外异常（[响应服务器](1)）连同其回溯信息记入日志。"
 
 #: docs/python/safety.md
 msgid "`raw_ttlv` and the others, and anything decoded from them with `encode(Encoding.XML)`, are not for a log."
-msgstr ""
+msgstr "`raw_ttlv` 等，以及从它们解码后用 `encode(Encoding.XML)` 得到的任何内容，都不能记入日志。"
 
 #: docs/python/stability.md
 msgid "What can be relied on today, and what can change. The project's releases and the promises that hold for every language are in [releases](1) and [governance](2); the C interface the package is built on has its own page, [C stability](3), and everything said there holds here."
-msgstr ""
+msgstr "目前可以依赖什么，以及什么可能改变。项目的发布版本以及对每种语言都有效的承诺，见[发布版本](1)和[治理](2)；软件包所基于的 C 接口有自己的页面，即 [C 稳定性](3)，那里所说的一切在这里都有效。"
 
 #: docs/python/stability.md
 msgid "`1.5.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.5.1` today) and its ABI (`kmipkit.abi_version()`, `2`)."
-msgstr ""
+msgstr "`1.5.1`：`kmipkit.__version__`，以及 `pyproject.toml` 中的 `version`（如果两者不同，`cargo xtask check` 会失败）。这是软件包自己的版本：本机库有自己的版本（`kmipkit.library_version()`，目前为 `1.5.1`）和 ABI（`kmipkit.abi_version()`，`2`）。"
 
 #: docs/python/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `python-v1.5.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
-msgstr ""
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1，Git 标签为 `python-v1.5.1`。发布工作流构建每个发布版本：sdist，以及每个平台一个内含库的 wheel（[发布版本](1)），并将它们发布到 PyPI，`pip install kmipkit` 从那里取得它们（[安装](2)）。"
 
 #: docs/python/stability.md
 msgid "Classifier"
-msgstr ""
+msgstr "分类标签"
 
 #: docs/python/stability.md
 msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
@@ -5543,67 +5543,67 @@ msgstr "[`bindings/python/CHANGELOG.md`](1)：每个发布版本一个部分，�
 
 #: docs/python/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
-msgstr ""
+msgstr "按兼容性采用语义化版本。自 1.0.0 起，只有 MAJOR 版本会破坏程序：MINOR 增加内容，PATCH 进行修正，弃用的内容会在移除之前的一个 MINOR 版本中说明（[版本号说明什么](1)）。1.5.0 是唯一的例外（[原因](2)、[需要更改什么](3)）。在两个发布版本之间，`main` 的名称、签名和行为可能在各提交之间改变。"
 
 #: docs/python/stability.md
 msgid "Maintainers"
-msgstr ""
+msgstr "维护者"
 
 #: docs/python/stability.md
 msgid "One."
-msgstr ""
+msgstr "一名。"
 
 #: docs/python/stability.md
 msgid "The package describes every function and structure of the native library to `ctypes` from a table generated from the C headers ([internals](1)), for one binary interface of the library, its ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `2`). When it loads a library, it checks that its ABI (`kmip_abi_version()`) is the package's and that every function it needs is there, and refuses a library of another ABI or that lacks one (`load_library(check_abi=False)` takes a library of another ABI anyway) ([troubleshooting](2))."
-msgstr ""
+msgstr "软件包根据由 C 头文件生成的表（[内部结构](1)），向 `ctypes` 描述本机库的每个函数和结构，针对库的一个二进制接口，即其 ABI（`kmipkit._ffi.KMIP_ABI_VERSION`，`2`）。加载库时，它检查库的 ABI（`kmip_abi_version()`）是否就是软件包的 ABI，以及所需的每个函数是否都存在，并拒绝具有另一个 ABI 或缺少某个函数的库（`load_library(check_abi=False)` 仍会接受具有另一个 ABI 的库）（[故障排查](2)）。"
 
 #: docs/python/stability.md
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.5.1, the tag `c-v1.5.1`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
-msgstr ""
+msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。发布版本的 wheel 内含这样的库。使用 sdist 或克隆的仓库时，**请从同一个检出安装软件包并构建库**（对于 1.5.1 的 sdist，为 Git 标签 `c-v1.5.1`），并一起重新构建两者。声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建，或在关闭检查的情况下加载）会得到加载，然后错误地读取或写入内存；没有任何内容能够检查这一点。"
 
 #: docs/python/stability.md
 msgid "The numbers of `Status` and the exception class of each"
-msgstr ""
+msgstr "`Status` 的编号以及每个编号的异常类"
 
 #: docs/python/stability.md
 msgid "The kinds of error of the library, never renumbered ([decision 0018](1)). A test checks that every class is in [the exceptions](2)."
-msgstr ""
+msgstr "库的错误类别，绝不重新编号（[决策 0018](1)）。有一个测试检查每个类都在[各异常](2)中。"
 
 #: docs/python/stability.md
 msgid "Which kind comes from where (`error.origin`, and whether the class is under `KmipServerError` or `KmipLibraryError`)"
-msgstr ""
+msgstr "哪种类别来自哪里（`error.origin`，以及该类在 `KmipServerError` 还是 `KmipLibraryError` 之下）"
 
 #: docs/python/stability.md
 msgid "The names and numbers of `kmipkit.constants`"
-msgstr ""
+msgstr "`kmipkit.constants` 的名称和编号"
 
 #: docs/python/stability.md
 msgid "KMIP's, generated from the tables of the specification and named as it names them. They change only if the specification does (KMIP 3.0 is still a draft at OASIS)."
-msgstr ""
+msgstr "KMIP 的名称和编号，由规范的各表生成，并按规范的名称命名。只有规范改变时，它们才会改变（KMIP 3.0 在 OASIS 仍是草案）。"
 
 #: docs/python/stability.md
 msgid "The specification's, in snake case; the methods are those of the Rust library."
-msgstr ""
+msgstr "规范的名称，采用 snake_case；各方法则与 Rust 库的相同。"
 
 #: docs/python/stability.md
 msgid "The generated modules match the headers"
-msgstr ""
+msgstr "所生成的模块与头文件一致"
 
 #: docs/python/stability.md
 msgid "`cargo xtask python --check` fails in CI if they do not."
-msgstr ""
+msgstr "如果不一致，`cargo xtask python --check` 会在 CI 中失败。"
 
 #: docs/python/stability.md
 msgid "The public interface is what `kmipkit`, `kmipkit.constants`, `kmipkit.operations`, `kmipkit.structures`, `kmipkit.vendors`, `kmipkit.errors`, `kmipkit.aio`, `kmipkit.probe`, `kmipkit.envelope`, `kmipkit.blind_index`, `kmipkit.byok`, `kmipkit.tape`, `kmipkit.transfer`, `kmipkit.jws`, `kmipkit.cryptography`, `kmipkit.sqlalchemy` and `kmipkit.telemetry` export (their `__all__`), and what this guide describes. `kmipkit.client`, `kmipkit.item`, `kmipkit.attributes`, `kmipkit.batch` and `kmipkit.serve` export nothing that `kmipkit` does not: import their names from `kmipkit`. The modules whose name starts with `_` (`_ffi`, `_library`, `_convert`, `_values`, `_life`, `_names`, `_core`, `_logs`, `_shortcuts`, `_vendor_cosmian`) are not part of it, nor is anything else with a leading `_`."
-msgstr ""
+msgstr "公共接口是 `kmipkit`、`kmipkit.constants`、`kmipkit.operations`、`kmipkit.structures`、`kmipkit.vendors`、`kmipkit.errors`、`kmipkit.aio`、`kmipkit.probe`、`kmipkit.envelope`、`kmipkit.blind_index`、`kmipkit.byok`、`kmipkit.tape`、`kmipkit.transfer`、`kmipkit.jws`、`kmipkit.cryptography`、`kmipkit.sqlalchemy` 和 `kmipkit.telemetry` 所导出的内容（它们的 `__all__`），以及本指南所说明的内容。`kmipkit.client`、`kmipkit.item`、`kmipkit.attributes`、`kmipkit.batch` 和 `kmipkit.serve` 所导出的内容 `kmipkit` 都有：请从 `kmipkit` 导入它们的名称。名称以 `_` 开头的模块（`_ffi`、`_library`、`_convert`、`_values`、`_life`、`_names`、`_core`、`_logs`、`_shortcuts`、`_vendor_cosmian`）不属于公共接口，其他任何以 `_` 开头的内容也不属于。"
 
 #: docs/python/stability.md
 msgid "[The public interface](1) stays as it is until a MAJOR release: the names of classes, methods and keyword arguments, what an argument takes, the fields of a response, the exception classes. A MINOR release adds to it, in the ways below."
-msgstr ""
+msgstr "在 MAJOR 发布版本之前，[公共接口](1)保持不变：类、方法和关键字参数的名称，参数接受什么，响应的各字段，异常类。MINOR 发布版本以下列方式向其中增加内容。"
 
 #: docs/python/stability.md
 msgid "The generated classes follow the C header. A field added to an operation there is one more keyword argument of its method and its request class, which breaks nothing for a program that passes them by keyword, and one more field of its response, which breaks only code that builds a response itself with positional arguments or unpacks it with `dataclasses.astuple`. Read responses by their fields, `response.unique_identifier`, and such a change passes unseen."
-msgstr ""
+msgstr "所生成的类与 C 头文件对应。在那里为操作增加的字段，会使其方法和请求类多一个关键字参数，这对按关键字传入参数的程序没有任何破坏；并使其响应多一个字段，这只会破坏以位置参数自行构造响应或用 `dataclasses.astuple` 将其解包的代码。请按字段读取响应，`response.unique_identifier`，这样就不会受到此类更改的影响。"
 
 #: docs/python/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `setting` and `value`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
@@ -5611,80 +5611,80 @@ msgstr "对于[探测工具](1)所给出的内容，请依据 `ProbeOutcome`、`
 
 #: docs/python/stability.md
 msgid "Nothing: a response gives plain `int`s, so a number with no member yet is received as it is, and `value_name` returns `None` for it."
-msgstr ""
+msgstr "没有：响应给出普通的 `int`，因此还没有成员的数字会按原样接收，`value_name` 对它返回 `None`。"
 
 #: docs/python/stability.md
 msgid "A field of a request or a response"
-msgstr ""
+msgstr "请求或响应的字段"
 
 #: docs/python/stability.md
 msgid "Pass fields by keyword: the methods of operations take only keywords, but for the arguments of the Rust call that the 24 shortcuts take first, by position or by name, in Rust's order ([shortcuts](1)). New fields come with a default."
-msgstr ""
+msgstr "请按关键字传入各字段：操作的方法只接受关键字参数，但 24 个快捷方法首先接受的 Rust 调用参数除外，它们按位置或按名称给出，采用 Rust 的顺序（[快捷方法](1)）。新的字段带有默认值。"
 
 #: docs/python/stability.md
 msgid "A kind of error (`Status`)"
-msgstr ""
+msgstr "错误类别（`Status`）"
 
 #: docs/python/stability.md
 msgid "A kind of a newer native library that this package does not know is raised as an `InternalError`, of kind `Status.INTERNAL`. Catch `KmipError` last, as [what to catch](1) does, and a new subclass is caught too."
-msgstr ""
+msgstr "该软件包不知道的、来自更新的本机库的类别，以 `InternalError` 引发，类别为 `Status.INTERNAL`。请像[捕获什么](1)那样最后捕获 `KmipError`，这样也会捕获新的子类。"
 
 #: docs/python/stability.md
 msgid "`message`, `hint`, `detail` and the lines of the logs are for people, and change between versions: decide by the class, `kind`, `origin` and `result_reason`."
-msgstr ""
+msgstr "`message`、`hint`、`detail` 和日志的各行供人阅读，并在各版本之间改变：请依据类、`kind`、`origin` 和 `result_reason` 作出决定。"
 
 #: docs/python/stability.md
 msgid "`Event.kind` is a plain `int` for a kind this package has no `EventKind` member for: ignore what you do not know."
-msgstr ""
+msgstr "对于该软件包没有 `EventKind` 成员的类别，`Event.kind` 是普通的 `int`：请忽略你不知道的内容。"
 
 #: docs/python/stability.md
 msgid "A new field of `Options`, `Call`, `Batch` and `Settings`, with a default that keeps today's behaviour."
-msgstr ""
+msgstr "`Options`、`Call`、`Batch` 和 `Settings` 的新字段，其默认值保持目前的行为。"
 
 #: docs/python/stability.md
 msgid "A [shortcut](1), or a keyword of one"
-msgstr ""
+msgstr "[快捷方法](1)，或它的关键字参数"
 
 #: docs/python/stability.md
 msgid "A new method or keyword argument; nothing changes for what exists."
-msgstr ""
+msgstr "新的方法或关键字参数；对现有的内容没有任何改变。"
 
 #: docs/python/stability.md
 msgid "Read the changelog of the package between the two versions."
-msgstr ""
+msgstr "请阅读两个版本之间软件包的变更日志。"
 
 #: docs/python/stability.md
 msgid "Install the new version (`pip install kmipkit==X.Y.Z`, or the new pin in the project's requirements). mypy (`--strict` finds the most) finds what was renamed. What it cannot find is a change of behaviour, and those are the entries to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "请安装新的版本（`pip install kmipkit==X.Y.Z`，或项目依赖项中新的固定版本）。mypy（使用 `--strict` 发现得最多）会发现重命名的内容。它无法发现的是行为的更改，这些就是应阅读的条目：默认值、什么会重试、检查什么。"
 
 #: docs/python/stability.md
 msgid "A wheel carries its library: a fix of the library reaches a program as a new release of the package, whose wheels carry the fixed library ([releases](1)). With the sdist, the library is built again from the `kmipkit_c` of the same GitHub release, or a newer one of the same ABI."
-msgstr ""
+msgstr "wheel 带有自己的库：库的修正以软件包的新发布版本到达程序，其 wheel 带有已修正的库（[发布版本](1)）。使用 sdist 时，要从同一 GitHub 发布页的 `kmipkit_c` 或具有相同 ABI 的更新版本再次构建库。"
 
 #: docs/python/stability.md
 msgid "**A program that installs commits of `main`** stays at one commit and writes down which (`git rev-parse HEAD`, or the commit in the Git address: [install](1)); to move, it reads `git log <old>..<new> -- bindings/python crates/kmipkit-ffi crates/kmipkit`, installs the package and builds the library again, both from the new commit, and deploys them together, never one of them alone ([the package and the library](2))."
-msgstr ""
+msgstr "**安装 `main` 的提交的程序**应停留在一个提交上，并记下是哪个（`git rev-parse HEAD`，或 Git 地址中的提交：[安装](1)）；要更换时，请阅读 `git log <old>..<new> -- bindings/python crates/kmipkit-ffi crates/kmipkit`，从新的提交安装软件包并再次构建库，并一起部署两者，绝不要只部署其中一个（[软件包和库](2)）。"
 
 #: docs/python/stability.md
 msgid "A program that keeps the package behind an interface of its own has one place to change ([how](1))."
-msgstr ""
+msgstr "把软件包放在自己的接口之后的程序只需要更改一处（[做法](1)）。"
 
 #: docs/python/stability.md
 msgid "Python versions"
-msgstr ""
+msgstr "Python 版本"
 
 #: docs/python/stability.md
 msgid "Python 3.10 and later, as `requires-python` says; CI tests the oldest and the newest, 3.10 and 3.15 ([install](1)). There is no policy yet for when a version stops being supported. The free-threaded build is not tested."
-msgstr ""
+msgstr "Python 3.10 及更高版本，由 `requires-python` 说明；CI 测试最旧和最新的版本，即 3.10 和 3.15（[安装](1)）。目前还没有关于何时停止支持某个版本的政策。没有测试自由线程构建。"
 
 #: docs/python/stability.md
 msgid "A wheel for a system other than the five of the release (Linux on musl, a glibc older than 2.34, Windows on arm64): there pip takes the sdist, and the library is built from source ([from PyPI](1))."
-msgstr ""
+msgstr "用于发布版本的五种系统以外的 wheel（使用 musl 的 Linux、比 2.34 更旧的 glibc、arm64 上的 Windows）：在那里 pip 使用 sdist，并从源代码构建库（[来自 PyPI](1)）。"
 
 #: docs/python/stability.md
 msgid "A list of what changed between two commits other than the commit log; the changelog lists what changes between releases."
-msgstr ""
+msgstr "除提交日志之外，两个提交之间所作更改的列表；变更日志列出各发布版本之间的更改。"
 
 #: docs/python/stability.md
 msgid "A pure-Python implementation, or one that does not need the native library."
-msgstr ""
+msgstr "纯 Python 的实现，或不需要本机库的实现。"

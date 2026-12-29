@@ -5209,7 +5209,7 @@ msgstr ""
 
 #: docs/go/request-hook.md
 msgid "On a client that exists, `client.SetRequestHook(hook)` sets another from its next request, and `client.SetRequestHook(nil)` stops asking. A client lent by a pool gets the pool's back when it is given back. `pool.SetRequestHook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPoolOver`, without `Options`, gets a hook."
-msgstr ""
+msgstr "对于已存在的客户端，`client.SetRequestHook(hook)` 从其下一个请求起设置另一个钩子，`client.SetRequestHook(nil)` 则停止询问。由连接池借出的客户端在归还时恢复连接池的钩子。`pool.SetRequestHook(hook)` 在 `AsyncPool` 上这样做，可以在请求进行期间使用（[更改连接池](1)）：用 `AsyncPoolOver` 创建而没有 `Options` 的连接池，就以这种方式得到钩子。"
 
 #: docs/go/request-hook.md
 msgid "The rules in Go"

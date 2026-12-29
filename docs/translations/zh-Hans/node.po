@@ -3931,7 +3931,7 @@ msgstr ""
 
 #: docs/node/field-encryption.md
 msgid "The key of the fingerprints is made once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and kept with the settings of the program."
-msgstr ""
+msgstr "指纹的密钥只创建一次，使用 `BlindIndex.newKey(envelope, client)` 或[命令行](1)，并与程序的设置保存在一起。"
 
 #: docs/node/field-encryption.md
 msgid "`BlindIndex.open(envelope, client, sealedKey, context)` asks the KMS, once: when the program starts. `fingerprint` asks nothing, gives `null` for `null`, and is synchronous, so the hook or the transformer of any library can call it."
@@ -3983,7 +3983,7 @@ msgstr ""
 
 #: docs/node/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `jwkSet` makes it, and `key.jwk` is the JSON Web Key of one alone:"
-msgstr ""
+msgstr "程序在 `/.well-known/jwks.json` 上响应的内容：进行签名的密钥，以及仍在发布或已经发布的其他密钥。`jwkSet` 创建它，`key.jwk` 是单个密钥的 JSON Web Key："
 
 #: docs/node/jwt.md
 msgid "Publish it over HTTPS: whoever can change what that address answers can sign tokens."
