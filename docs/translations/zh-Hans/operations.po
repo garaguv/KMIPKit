@@ -4583,11 +4583,11 @@ msgstr "验证针对摘要的 RSASSA-PSS 签名，并区分三种不同的情况
 
 #: docs/c/operations/signature-verify.md
 msgid "Whatever is not `GOOD` is not accepted."
-msgstr ""
+msgstr "凡是不是 `GOOD` 的，一律不接受。"
 
 #: docs/c/operations/signature-verify.md
 msgid "*Validity Indicator*: valid, invalid or unknown. Values of `ValidityIndicator`; 0 if absent."
-msgstr ""
+msgstr "*Validity Indicator*：有效、无效或未知。`ValidityIndicator` 的值；没有给出时为 0。"
 
 #: docs/c/operations/mac.md
 msgid "MAC (C)"
@@ -4595,11 +4595,11 @@ msgstr "MAC（C）"
 
 #: docs/c/operations/mac.md
 msgid "Makes an HMAC-SHA256 of a message with a key of the server."
-msgstr ""
+msgstr "用服务器的密钥生成一条消息的 HMAC-SHA256。"
 
 #: docs/c/operations/mac.md
 msgid "Makes the code of data that arrives little by little, such as a log or a download, without having all of it in memory."
-msgstr ""
+msgstr "为逐步到达的数据（例如日志或下载内容）生成认证码，而不必把全部数据放在内存中。"
 
 #: docs/c/operations/mac-verify.md
 msgid "MAC Verify (C)"
@@ -4607,11 +4607,11 @@ msgstr "MAC Verify（C）"
 
 #: docs/c/operations/mac-verify.md
 msgid "Checks the code of a message, made as in the basic example of [MAC](1). The call succeeds also for a wrong code: the answer is in the *Validity Indicator*."
-msgstr ""
+msgstr "检查一条消息的认证码，它按 [MAC](1) 的基本示例生成。认证码错误时调用同样是成功的：答案在 *Validity Indicator* 中。"
 
 #: docs/c/operations/mac-verify.md
 msgid "Accepts or rejects a token that came from outside: its text, followed by 32 bytes of HMAC-SHA256. Any answer that is not a clear yes is a no: a short token, a wrong code, a refusal, a server that does not answer."
-msgstr ""
+msgstr "接受或拒绝来自外部的令牌：其文本，后接 32 字节的 HMAC-SHA256。任何不是明确肯定的答案都是否定：令牌过短、认证码错误、遭到拒绝、服务器没有响应。"
 
 #: docs/c/operations/hash.md
 msgid "Hash (C)"
@@ -4619,15 +4619,15 @@ msgstr "Hash（C）"
 
 #: docs/c/operations/hash.md
 msgid "Computes the SHA-256 of some data. There is no key: the algorithm goes in the *Cryptographic Parameters*."
-msgstr ""
+msgstr "计算一些数据的 SHA-256。没有密钥：算法写在 *Cryptographic Parameters* 中。"
 
 #: docs/c/operations/hash.md
 msgid "Computes the SHA-256 of a file of any size, in parts. Use it when a rule asks for the digest to come from the server's cryptographic module; in any other case it is faster to compute it in the program."
-msgstr ""
+msgstr "分部分计算任意大小文件的 SHA-256。如果规定要求摘要来自服务器的密码模块，请使用这种方式；在其他任何情况下，在程序中计算更快。"
 
 #: docs/c/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS`."
-msgstr ""
+msgstr "**必需。** *Cryptographic Parameters*：哈希算法。标签为 `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS` 的条目。"
 
 #: docs/c/operations/encapsulate.md
 msgid "Encapsulate (C)"
@@ -4635,11 +4635,11 @@ msgstr "Encapsulate（C）"
 
 #: docs/c/operations/encapsulate.md
 msgid "Makes a shared secret for the holder of an ML-KEM private key. The secret stays in the server, under the identifier of the answer; the *Data* of the answer is what is sent."
-msgstr ""
+msgstr "为 ML-KEM 私钥的持有者生成一个共享秘密。秘密留在服务器中，标识符在响应中给出；要发送的是响应的 *Data*。"
 
 #: docs/c/operations/encapsulate.md
 msgid "The whole agreement between two ends, each with its own connection. The sender encapsulates, the receiver decapsulates, and a *MAC* made by one and verified by the other confirms that both have the same secret. ML-KEM does not say by itself that they do not."
-msgstr ""
+msgstr "两端之间的完整协商，各用自己的连接。发送方封装，接收方解封装，然后由一方生成 *MAC*、另一方验证，以确认双方拥有同一个秘密。如果双方的秘密不同，ML-KEM 本身不会说明。"
 
 #: docs/c/operations/decapsulate.md
 msgid "Decapsulate (C)"
@@ -4647,11 +4647,11 @@ msgstr "Decapsulate（C）"
 
 #: docs/c/operations/decapsulate.md
 msgid "Recovers the secret that the other end encapsulated. The secret stays in the server: the answer has its identifier."
-msgstr ""
+msgstr "恢复另一端封装的秘密。秘密留在服务器中：响应中有它的标识符。"
 
 #: docs/c/operations/decapsulate.md
 msgid "Recovers the secret and derives an AES-256 key from it, which is what encrypts the data of the session. The *Attributes* of *Decapsulate* give the secret the usage *Derive Key* and make it Active."
-msgstr ""
+msgstr "恢复秘密，并由它派生一个 AES-256 密钥，用来加密会话的数据。*Decapsulate* 的 *Attributes* 为秘密设置用途 *Derive Key*，并使它成为 Active。"
 
 #: docs/c/operations/rng-retrieve.md
 msgid "RNG Retrieve (C)"
@@ -4659,11 +4659,11 @@ msgstr "RNG Retrieve（C）"
 
 #: docs/c/operations/rng-retrieve.md
 msgid "Asks for 32 random bytes."
-msgstr ""
+msgstr "请求 32 个随机字节。"
 
 #: docs/c/operations/rng-retrieve.md
 msgid "Fills a buffer of any size, asking for at most 1024 bytes each time. A server may return fewer bytes than it was asked for, so the loop counts what arrives."
-msgstr ""
+msgstr "填满任意大小的缓冲区，每次最多请求 1024 字节。服务器返回的字节可能比所请求的少，因此循环会计算实际到达的数量。"
 
 #: docs/c/operations/rng-seed.md
 msgid "RNG Seed (C)"
@@ -4671,11 +4671,11 @@ msgstr "RNG Seed（C）"
 
 #: docs/c/operations/rng-seed.md
 msgid "Gives the server's generator some bytes to mix in, and prints how many it used."
-msgstr ""
+msgstr "向服务器的生成器提供一些要混入的字节，并输出它使用了多少。"
 
 #: docs/c/operations/rng-seed.md
 msgid "Gives a seed, for example from a hardware generator of the program, and then asks for random bytes. The seed is a help and not a condition: a server that uses none of it, or does not have the operation, still gives good random bytes."
-msgstr ""
+msgstr "提供一个种子，例如来自程序的硬件生成器，然后请求随机字节。种子是一种帮助，不是必要条件：一个字节也不使用或没有该操作的服务器，仍会给出良好的随机字节。"
 
 #: docs/c/operations/certify.md
 msgid "Certify (C)"
@@ -4683,15 +4683,15 @@ msgstr "Certify（C）"
 
 #: docs/c/operations/certify.md
 msgid "Asks for an X.509 certificate for a public key of the server, and reads it. The subject goes in the attributes."
-msgstr ""
+msgstr "为服务器的一个公钥申请 X.509 证书，并读取它。主体写在属性中。"
 
 #: docs/c/operations/certify.md
 msgid "Signs a certificate request (PKCS#10) that was made outside the server, for example by a web server that keeps its own key. The *Link* to a private key says which authority signs, when the server has more than one."
-msgstr ""
+msgstr "为在服务器之外创建的证书请求（PKCS#10）签发证书，例如由自己保管密钥的 Web 服务器创建的请求。当服务器有多个 CA 时，指向私钥的 *Link* 说明由哪个 CA 签发。"
 
 #: docs/c/operations/certify.md
 msgid "*Certificate Request Type*, if the request carries a certificate request. Values of `CertificateRequestType`; 0 if absent."
-msgstr ""
+msgstr "*Certificate Request Type*，如果请求带有证书请求。`CertificateRequestType` 的值；没有给出时为 0。"
 
 #: docs/c/operations/re-certify.md
 msgid "Re-certify (C)"
@@ -4699,15 +4699,15 @@ msgstr "Re-certify（C）"
 
 #: docs/c/operations/re-certify.md
 msgid "Renews a certificate. `id` is the one that is about to expire."
-msgstr ""
+msgstr "续期一个证书。`id` 是即将过期的证书。"
 
 #: docs/c/operations/re-certify.md
 msgid "Renews a certificate with new dates, and finds later which one is current. With an *Offset* of 0 the new certificate is valid from now on, for as long as the old one was; without it, it has the same dates. The name passes to the new certificate, so the one that has the name is the current one."
-msgstr ""
+msgstr "用新的日期续期证书，之后再找出哪一个是当前的。*Offset* 为 0 时，新证书从现在起有效，有效期与旧证书一样长；没有它时，日期与旧证书相同。名称会转到新证书，因此具有该名称的就是当前的证书。"
 
 #: docs/c/operations/re-certify.md
 msgid "*Unique Identifier* of the certificate to renew. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "要续期的证书的 *Unique Identifier*。没有给出时表示 ID Placeholder，只适用于 KMIP 2.x。"
 
 #: docs/c/operations/validate.md
 msgid "Validate (C)"
@@ -4715,19 +4715,19 @@ msgstr "Validate（C）"
 
 #: docs/c/operations/validate.md
 msgid "Asks whether a certificate of the server is valid today. `id` is its identifier."
-msgstr ""
+msgstr "询问服务器的某个证书今天是否有效。`id` 是它的标识符。"
 
 #: docs/c/operations/validate.md
 msgid "Checks a chain that the program received, at the date of a signature: a certificate that has expired since then was still good on that day. The certificates are sent as they are, and the server stores none of them."
-msgstr ""
+msgstr "检查程序收到的证书链在某个签名日期是否有效：在那之后才过期的证书，在当天仍然有效。证书按原样发送，服务器不存储其中任何一个。"
 
 #: docs/c/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `KMIP_TAG_CERTIFICATE`."
-msgstr ""
+msgstr "*Certificate*：证书链中的证书，直接给出其值。标签为 `KMIP_TAG_CERTIFICATE` 的条目。"
 
 #: docs/c/operations/validate.md
 msgid "*Validity Indicator*: valid, invalid or unknown. Values of `ValidityIndicator`."
-msgstr ""
+msgstr "*Validity Indicator*：有效、无效或未知。`ValidityIndicator` 的值。"
 
 #: docs/c/operations/re-provision.md
 msgid "Re-Provision (C)"
@@ -4735,23 +4735,23 @@ msgstr "Re-Provision（C）"
 
 #: docs/c/operations/re-provision.md
 msgid "Asks for a new certificate for this client, with a certificate request made with a new key."
-msgstr ""
+msgstr "为该客户端申请新证书，使用由新密钥生成的证书请求。"
 
 #: docs/c/operations/re-provision.md
 msgid "Goes from the old certificate to the new one without being locked out: it reads the new certificate, stores it, and connects with it. The old connection is closed only when the new one works."
-msgstr ""
+msgstr "从旧证书换到新证书，而不会把自己锁在外面：读取新证书，将其存储，并用它连接。只有当新证书可用时，才关闭旧连接。"
 
 #: docs/c/operations/re-provision.md
 msgid "Store the new private key before sending *Re-Provision*: from its answer on, the server may refuse the old certificate."
-msgstr ""
+msgstr "请在发送 *Re-Provision* 之前存储新私钥：从它的响应开始，服务器可能就会拒绝旧证书。"
 
 #: docs/c/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `KMIP_TAG_CERTIFICATE_REQUEST`."
-msgstr ""
+msgstr "由服务器签发的 *Certificate Request*。标签为 `KMIP_TAG_CERTIFICATE_REQUEST` 的条目。"
 
 #: docs/c/operations/re-provision.md
 msgid "*Certificate* to replace the current one with. An item with tag `KMIP_TAG_CERTIFICATE`."
-msgstr ""
+msgstr "用来替换当前证书的 *Certificate*。标签为 `KMIP_TAG_CERTIFICATE` 的条目。"
 
 #: docs/c/operations/discover-versions.md
 msgid "Discover Versions (C)"
@@ -4759,23 +4759,23 @@ msgstr "Discover Versions（C）"
 
 #: docs/c/operations/discover-versions.md
 msgid "Prints the versions of KMIP that the server has, its preferred one first."
-msgstr ""
+msgstr "输出服务器支持的 KMIP 版本，它优先的在前。"
 
 #: docs/c/operations/discover-versions.md
 msgid "Sends the versions that this program accepts, and takes the first one that both ends have. Use it to say clearly why a server does not serve, before the program starts."
-msgstr ""
+msgstr "发送该程序接受的版本，并采用两端都支持的第一个。可以用它在程序启动之前清楚地说明为什么某台服务器不适用。"
 
 #: docs/c/operations/discover-versions.md
 msgid "To use the version, give it in `version` of the options when connecting ([connecting](1))."
-msgstr ""
+msgstr "要使用该版本，请在连接时写在选项的 `version` 中（[连接](1)）。"
 
 #: docs/c/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `KMIP_TAG_PROTOCOL_VERSION`."
-msgstr ""
+msgstr "*Protocol Version*：发送方支持的版本，优先的在前。为空时，接收方返回自己的全部版本。标签为 `KMIP_TAG_PROTOCOL_VERSION` 的条目。"
 
 #: docs/c/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `KMIP_TAG_PROTOCOL_VERSION`."
-msgstr ""
+msgstr "*Protocol Version*：所询问的版本中接收方支持的版本，它优先的在前。标签为 `KMIP_TAG_PROTOCOL_VERSION` 的条目。"
 
 #: docs/c/operations/query.md
 msgid "Query (C)"
@@ -4783,67 +4783,67 @@ msgstr "Query（C）"
 
 #: docs/c/operations/query.md
 msgid "Asks for the operations the server has, and for its name and version."
-msgstr ""
+msgstr "询问服务器有哪些操作，以及它的名称和版本。"
 
 #: docs/c/operations/query.md
 msgid "Checks, before the program starts its work, that the server has what it needs: an operation, an object type and a profile. One clear message at the start is better than a refusal in the middle."
-msgstr ""
+msgstr "在程序开始工作之前，检查服务器是否具备它所需的内容：一个操作、一个对象类型和一个 profile。开始时给出一条清楚的消息，好过中途遭到拒绝。"
 
 #: docs/c/operations/query.md
 msgid "*Query Function*, once for each thing asked. Values of `QueryFunction`."
-msgstr ""
+msgstr "*Query Function*，每项要询问的内容一个。`QueryFunction` 的值。"
 
 #: docs/c/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `KMIP_TAG_OBJECT_GROUPS`."
-msgstr ""
+msgstr "*Object Groups*：只针对这些组的成员作出响应。标签为 `KMIP_TAG_OBJECT_GROUPS` 的条目。"
 
 #: docs/c/operations/query.md
 msgid "*Operation*, once for each one supported. Values of `Operation`."
-msgstr ""
+msgstr "*Operation*，每个支持的操作一个。`Operation` 的值。"
 
 #: docs/c/operations/query.md
 msgid "*Object Type*, once for each one supported. Values of `ObjectType`."
-msgstr ""
+msgstr "*Object Type*，每个支持的对象类型一个。`ObjectType` 的值。"
 
 #: docs/c/operations/query.md
 msgid "*Server Information*. An item with tag `KMIP_TAG_SERVER_INFORMATION`."
-msgstr ""
+msgstr "*Server Information*。标签为 `KMIP_TAG_SERVER_INFORMATION` 的条目。"
 
 #: docs/c/operations/query.md
 msgid "*Extension Information*, once for each extension. Items with tag `KMIP_TAG_EXTENSION_INFORMATION`."
-msgstr ""
+msgstr "*Extension Information*，每个扩展一个。标签为 `KMIP_TAG_EXTENSION_INFORMATION` 的条目。"
 
 #: docs/c/operations/query.md
 msgid "*Attestation Type*, once for each one supported. Values of `AttestationType`."
-msgstr ""
+msgstr "*Attestation Type*，每个支持的一个。`AttestationType` 的值。"
 
 #: docs/c/operations/query.md
 msgid "*RNG Parameters*, once for each random number generator. Items with tag `KMIP_TAG_RNG_PARAMETERS`."
-msgstr ""
+msgstr "*RNG Parameters*，每个随机数生成器一个。标签为 `KMIP_TAG_RNG_PARAMETERS` 的条目。"
 
 #: docs/c/operations/query.md
 msgid "*Profile Information*, once for each profile. Items with tag `KMIP_TAG_PROFILE_INFORMATION`."
-msgstr ""
+msgstr "*Profile Information*，每个 profile 一个。标签为 `KMIP_TAG_PROFILE_INFORMATION` 的条目。"
 
 #: docs/c/operations/query.md
 msgid "*Validation Information*, once for each validation. Items with tag `KMIP_TAG_VALIDATION_INFORMATION`."
-msgstr ""
+msgstr "*Validation Information*，每项验证一个。标签为 `KMIP_TAG_VALIDATION_INFORMATION` 的条目。"
 
 #: docs/c/operations/query.md
 msgid "*Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `KMIP_TAG_CAPABILITY_INFORMATION`."
-msgstr ""
+msgstr "*Capability Information*。KMIP 2.x 允许多个；KMIP 3.0 只允许服务器给出一个。标签为 `KMIP_TAG_CAPABILITY_INFORMATION` 的条目。"
 
 #: docs/c/operations/query.md
 msgid "*Client Registration Method*, once for each one supported. Values of `ClientRegistrationMethod`."
-msgstr ""
+msgstr "*Client Registration Method*，每个支持的一个。`ClientRegistrationMethod` 的值。"
 
 #: docs/c/operations/query.md
 msgid "*Defaults Information*. An item with tag `KMIP_TAG_DEFAULTS_INFORMATION`."
-msgstr ""
+msgstr "*Defaults Information*。标签为 `KMIP_TAG_DEFAULTS_INFORMATION` 的条目。"
 
 #: docs/c/operations/query.md
 msgid "*Credential Information*. KMIP 3.0. An item with tag `KMIP_TAG_CREDENTIAL_INFORMATION`."
-msgstr ""
+msgstr "*Credential Information*。KMIP 3.0。标签为 `KMIP_TAG_CREDENTIAL_INFORMATION` 的条目。"
 
 #: docs/c/operations/ping.md
 msgid "Ping (C)"
@@ -4851,15 +4851,15 @@ msgstr "Ping（C）"
 
 #: docs/c/operations/ping.md
 msgid "Asks whether the server answers. There is nothing to read in the answer."
-msgstr ""
+msgstr "询问服务器是否响应。响应中没有可以读取的内容。"
 
 #: docs/c/operations/ping.md
 msgid "A check for a monitor, which must not wait long. The call has a time limit of its own, so the check uses the program's connection. It tells a server that does not answer from one that answers with an error."
-msgstr ""
+msgstr "供监控使用的检查，不得等待太久。该调用有自己的时间限制，因此检查可以使用程序的连接。它能区分没有响应的服务器和以错误响应的服务器。"
 
 #: docs/c/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. If the connection was lost, opening it again has the limits of the connection (`connect_timeout_ms`). A *Ping* whose connection fails is not sent again, unless the `also` of the connection's `retry` has it. A connection over a transport of the program's own (`kmip_client_over`) limits one exchange only if it has `limit_next_exchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "该限制涵盖发送请求和读取响应。如果连接已断开，重新打开时使用连接的限制（`connect_timeout_ms`）。连接失败的 *Ping* 不会重发，除非连接的 `retry` 的 `also` 中有它。使用程序自己的传输的连接（`kmip_client_over`），只有在具有 `limit_next_exchange` 时才能限制单次交互：没有它，调用会在发送任何内容之前失败。"
 
 #: docs/c/operations/log.md
 msgid "Log (C)"
@@ -4867,11 +4867,11 @@ msgstr "Log（C）"
 
 #: docs/c/operations/log.md
 msgid "Writes a message in the log of the server."
-msgstr ""
+msgstr "在服务器的日志中写入一条消息。"
 
 #: docs/c/operations/log.md
 msgid "Marks the steps of a job with its own number, to find later in the log of the server what the job did. A server may not have *Log*, and the job must not fail because of that."
-msgstr ""
+msgstr "用任务自己的编号标记它的各个步骤，以便之后在服务器的日志中查明该任务做了什么。服务器可能没有 *Log*，而任务不得因此失败。"
 
 #: docs/c/operations/login.md
 msgid "Login (C)"
@@ -4879,27 +4879,27 @@ msgstr "Login（C）"
 
 #: docs/c/operations/login.md
 msgid "Gets a ticket and sends it with every request that follows on this connection, as a *Credential*."
-msgstr ""
+msgstr "取得一个票据，并随该连接上之后的每个请求以 *Credential* 的形式发送它。"
 
 #: docs/c/operations/login.md
 msgid "Does some work with a ticket that lasts ten minutes and a hundred requests at most, and ends it whatever the result. If the ticket is stolen or the program stops half way, it is soon of no use."
-msgstr ""
+msgstr "用一个最多有效十分钟、最多一百个请求的票据完成一些工作，无论结果如何都使其失效。如果票据被盗，或程序中途停止，它很快就不再有用。"
 
 #: docs/c/operations/login.md
 msgid "`session` goes on without the ticket: it can be used again, or logged in again."
-msgstr ""
+msgstr "`session` 在没有票据的情况下继续：可以再次使用，或再次登录。"
 
 #: docs/c/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `KMIP_TAG_LEASE_TIME`."
-msgstr ""
+msgstr "*Lease Time*：票据应该有效多久。标签为 `KMIP_TAG_LEASE_TIME` 的条目。"
 
 #: docs/c/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `KMIP_TAG_USAGE_LIMITS`."
-msgstr ""
+msgstr "用该票据执行的操作的 *Usage Limits*。标签为 `KMIP_TAG_USAGE_LIMITS` 的条目。"
 
 #: docs/c/operations/login.md
 msgid "*Ticket*: the ticket. An item with tag `KMIP_TAG_TICKET`."
-msgstr ""
+msgstr "*Ticket*：票据。标签为 `KMIP_TAG_TICKET` 的条目。"
 
 #: docs/c/operations/delegated-login.md
 msgid "Delegated Login (C)"
@@ -4907,23 +4907,23 @@ msgstr "Delegated Login（C）"
 
 #: docs/c/operations/delegated-login.md
 msgid "Gets a ticket that can only encrypt, and only with one key. It can be given to a program that must not do anything else."
-msgstr ""
+msgstr "取得一个只能加密、并且只能使用一个密钥的票据。可以把它交给一个不得做其他任何事的程序。"
 
 #: docs/c/operations/delegated-login.md
 msgid "**Check every `kmip_item_add`**, as `built` does. It returns `false`, and adds nothing, if the identifier is null or not UTF-8. The right would then have no object, and a right without objects is over every object."
-msgstr ""
+msgstr "**检查每个 `kmip_item_add`**，就像 `built` 所做的那样。如果标识符为空指针或不是 UTF-8，它会返回 `false`，并且不添加任何内容。这时权利中就没有对象，而没有对象的权利适用于所有对象。"
 
 #: docs/c/operations/delegated-login.md
 msgid "Gives a worker two rights: to encrypt a thousand times with one key, and to verify with another without a limit. The worker sends the ticket on its own connection, and can do nothing else with it."
-msgstr ""
+msgstr "给一个工作程序两项权利：用一个密钥加密一千次，以及用另一个密钥验证，没有限制。工作程序在自己的连接上发送该票据，不能用它做其他任何事。"
 
 #: docs/c/operations/delegated-login.md
 msgid "When the worker is another program, send it the ticket as you would send a password."
-msgstr ""
+msgstr "如果工作程序是另一个程序，请像发送密码那样把票据发送给它。"
 
 #: docs/c/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `KMIP_TAG_RIGHTS`."
-msgstr ""
+msgstr "**必需。** 票据赋予其持有者的 *Rights*。标签为 `KMIP_TAG_RIGHTS` 的条目。"
 
 #: docs/c/operations/logout.md
 msgid "Logout (C)"
@@ -4931,15 +4931,15 @@ msgstr "Logout（C）"
 
 #: docs/c/operations/logout.md
 msgid "Ends a ticket. `login` is the answer of [Login](1), which still holds it."
-msgstr ""
+msgstr "使一个票据失效。`login` 是 [Login](1) 的响应，其中仍有该票据。"
 
 #: docs/c/operations/logout.md
 msgid "Ends the ticket on every way out of a function. All the steps that can fail jump to the same place, where the ticket is ended and freed. A ticket that expired before is already what was wanted, so that refusal is not a problem."
-msgstr ""
+msgstr "在函数的每条退出路径上都使票据失效。所有可能失败的步骤都跳转到同一处，在那里使票据失效并将其释放。之前就已过期的票据正是想要的结果，因此这种拒绝不是问题。"
 
 #: docs/c/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `KMIP_TAG_TICKET`."
-msgstr ""
+msgstr "**必需。** 要使其失效的 *Ticket*。标签为 `KMIP_TAG_TICKET` 的条目。"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (C)"
@@ -4947,23 +4947,23 @@ msgstr "Set Endpoint Role（C）"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Exchanges the roles and answers what the server sends on this connection. `kmip_client_serve` sends *Set Endpoint Role* and goes on to serve, until the server gives the role back or closes."
-msgstr ""
+msgstr "交换角色，并响应服务器在该连接上发送的内容。`kmip_client_serve` 发送 *Set Endpoint Role*，然后开始提供服务，直到服务器归还角色或关闭连接。"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Each wait for a request of the server ends with the `timeout_ms` of the connection. `kmip_set_endpoint_role` sends the operation alone: after it the library does not answer the server, so it is of use only for tests."
-msgstr ""
+msgstr "每次等待服务器的请求，都受连接的 `timeout_ms` 限制。`kmip_set_endpoint_role` 只发送该操作：之后库不会响应服务器，因此它只对测试有用。"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Gives the server a connection of its own to send its news, so that the program keeps sending requests on another one. It waits for as long as it takes, and it tells a server without this operation from a failure: in that case the program has to ask by itself from time to time."
-msgstr ""
+msgstr "为服务器提供一个单独的连接来发送它的通知，这样程序可以在另一个连接上继续发送请求。它会一直等待，无论需要多久，并且能区分没有该操作的服务器和失败：前一种情况下，程序必须自己不时地询问。"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "**Required.** *Endpoint Role* the receiver should take. Values of `EndpointRole`."
-msgstr ""
+msgstr "**必需。** 接收方应采用的 *Endpoint Role*。`EndpointRole` 的值。"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "*Endpoint Role* the receiver took. Values of `EndpointRole`."
-msgstr ""
+msgstr "接收方采用的 *Endpoint Role*。`EndpointRole` 的值。"
 
 #: docs/c/operations/get-constraints.md
 msgid "Get Constraints (C)"
@@ -4971,19 +4971,19 @@ msgstr "Get Constraints（C）"
 
 #: docs/c/operations/get-constraints.md
 msgid "Prints the constraints that the server applies."
-msgstr ""
+msgstr "输出服务器所应用的约束。"
 
 #: docs/c/operations/get-constraints.md
 msgid "Checks a planned AES key against the constraints before making it, to choose another length or to tell the user why it cannot be done."
-msgstr ""
+msgstr "在创建之前，把计划中的 AES 密钥与约束对照，以便选择另一个长度，或告诉用户为什么不能创建。"
 
 #: docs/c/operations/get-constraints.md
 msgid "It reads the length of a constraint as the shortest allowed. KMIP does not say whether it is that or the only one: look at what your server does. The last word is the server's, which refuses a key with the *Result Reason* *Constraint Violation*."
-msgstr ""
+msgstr "它把约束中的长度理解为允许的最短长度。KMIP 没有说明它是最短长度还是唯一允许的长度：请查看你的服务器的实际做法。最终由服务器决定，它会以 *Result Reason* *Constraint Violation* 拒绝密钥。"
 
 #: docs/c/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `KMIP_TAG_CONSTRAINTS`."
-msgstr ""
+msgstr "服务器所应用的 *Constraints*。标签为 `KMIP_TAG_CONSTRAINTS` 的条目。"
 
 #: docs/c/operations/set-constraints.md
 msgid "Set Constraints (C)"
@@ -4991,23 +4991,23 @@ msgstr "Set Constraints（C）"
 
 #: docs/c/operations/set-constraints.md
 msgid "From now on the server only takes AES keys of 256 bits. This replaces every constraint there was."
-msgstr ""
+msgstr "从现在起，服务器只接受 256 位的 AES 密钥。这会替换原有的每个约束。"
 
 #: docs/c/operations/set-constraints.md
 msgid "KMIP does not say whether a length in a constraint is the shortest allowed or the only one. With 256, the longest of AES, it is the same."
-msgstr ""
+msgstr "KMIP 没有说明约束中的长度是允许的最短长度还是唯一的长度。对于 256，即 AES 的最大长度，两者是一样的。"
 
 #: docs/c/operations/set-constraints.md
 msgid "Adds one constraint and keeps those that other people set: it reads them, adds the new one, and writes them all back. The second function removes them all."
-msgstr ""
+msgstr "增加一个约束，并保留其他人设置的约束：读取它们，加上新的，然后全部写回。第二个函数会移除全部约束。"
 
 #: docs/c/operations/set-constraints.md
 msgid "Nothing stops another program from writing between the two requests: let only one program change them."
-msgstr ""
+msgstr "没有任何机制阻止另一个程序在两个请求之间写入：请只让一个程序更改它们。"
 
 #: docs/c/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `KMIP_TAG_CONSTRAINTS`."
-msgstr ""
+msgstr "从现在起要应用的 *Constraints*。标签为 `KMIP_TAG_CONSTRAINTS` 的条目。"
 
 #: docs/c/operations/set-defaults.md
 msgid "Set Defaults (C)"
@@ -5015,19 +5015,19 @@ msgstr "Set Defaults（C）"
 
 #: docs/c/operations/set-defaults.md
 msgid "A symmetric key that is made without a length is of 256 bits from now on. This replaces every default there was."
-msgstr ""
+msgstr "从现在起，创建时没有给出长度的对称密钥为 256 位。这会替换原有的每个默认值。"
 
 #: docs/c/operations/set-defaults.md
 msgid "Adds the defaults of one more object type and keeps the others. There is no operation to read them: *Query* does it, with *Query Defaults Information*."
-msgstr ""
+msgstr "为另一个对象类型增加默认值，并保留其他的。没有专门读取它们的操作：由 *Query* 通过 *Query Defaults Information* 完成。"
 
 #: docs/c/operations/set-defaults.md
 msgid "It replaces all the defaults there were. A request without `defaults_information` removes them."
-msgstr ""
+msgstr "它会替换原有的全部默认值。没有 `defaults_information` 的请求会移除它们。"
 
 #: docs/c/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `KMIP_TAG_DEFAULTS_INFORMATION`."
-msgstr ""
+msgstr "*Defaults Information*：新的默认值。没有给出时，服务器会移除它原有的每个默认值。标签为 `KMIP_TAG_DEFAULTS_INFORMATION` 的条目。"
 
 #: docs/c/operations/pkcs11.md
 msgid "PKCS#11 (C)"
@@ -5035,11 +5035,11 @@ msgstr "PKCS#11（C）"
 
 #: docs/c/operations/pkcs11.md
 msgid "Calls `C_Initialize` through the server. The return code of the function is in the answer, apart from the status of the call."
-msgstr ""
+msgstr "通过服务器调用 `C_Initialize`。函数的返回码在响应中，与调用的状态分开。"
 
 #: docs/c/operations/pkcs11.md
 msgid "A whole session: it starts, asks for the information of the module, and ends. An answer may bring a *Correlation Value*: it goes back in the next request, so that the server knows the calls belong together."
-msgstr ""
+msgstr "一个完整的会话：开始，请求模块的信息，然后结束。响应可能带有 *Correlation Value*：要在下一个请求中送回，这样服务器就知道这些调用属于一组。"
 
 #: docs/c/operations/interop.md
 msgid "Interop (C)"
@@ -5047,15 +5047,15 @@ msgstr "Interop（C）"
 
 #: docs/c/operations/interop.md
 msgid "Tells the server that a test case begins, and that it ends."
-msgstr ""
+msgstr "告诉服务器某个测试用例开始，以及它结束。"
 
 #: docs/c/operations/interop.md
 msgid "Runs several test cases one after another. Each starts from a clean server, and *End* is sent also when the case fails, so that one failure does not spoil the next case."
-msgstr ""
+msgstr "依次运行多个测试用例。每个用例都从干净的服务器开始，用例失败时也会发送 *End*，这样一个失败不会影响下一个用例。"
 
 #: docs/c/operations/interop.md
 msgid "**Required.** *Interop Function*: begin, end or reset. Values of `InteropFunction`."
-msgstr ""
+msgstr "**必需。** *Interop Function*：开始、结束或重置。`InteropFunction` 的值。"
 
 #: docs/c/operations/poll.md
 msgid "Poll (C)"
@@ -5063,15 +5063,15 @@ msgstr "Poll（C）"
 
 #: docs/c/operations/poll.md
 msgid "Asks for a key that the server may make later, and then asks until it is made. `kmip_call` carries the permission to answer later."
-msgstr ""
+msgstr "请求一个服务器可以稍后再创建的密钥，然后一直询问，直到创建完成。`kmip_call` 带有允许稍后响应的许可。"
 
 #: docs/c/operations/poll.md
 msgid "Waits for a limited time. After it, the program asks the server to cancel, so that the work does not go on when nobody wants its result."
-msgstr ""
+msgstr "等待一段有限的时间。之后程序要求服务器取消，这样在没有人需要结果时，工作就不会继续进行。"
 
 #: docs/c/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `kmip_client_version(client)`, or `kmip_async_pool_version(pool)`. The fields of a vendor that came with it are in the response. For an operation known only when the program runs, `kmip_from_poll(polled, operation, version, response, &error)` takes its number."
-msgstr ""
+msgstr "*Poll* 的响应没有说明它是用哪个版本书写的，因此由程序说明：即连接的版本 `kmip_client_version(client)`，或 `kmip_async_pool_version(pool)`。随它而来的厂商字段在响应中。对于只有在程序运行时才知道的操作，`kmip_from_poll(polled, operation, version, response, &error)` 接受其编号。"
 
 #: docs/c/operations/cancel.md
 msgid "Cancel (C)"
@@ -5079,19 +5079,19 @@ msgstr "Cancel（C）"
 
 #: docs/c/operations/cancel.md
 msgid "Asks the server to stop a request that is pending, and reads whether it did. `value` is the *Asynchronous Correlation Value* that came with *Operation Pending*."
-msgstr ""
+msgstr "要求服务器停止一个待处理的请求，并读取它是否已停止。`value` 是随 *Operation Pending* 而来的 *Asynchronous Correlation Value*。"
 
 #: docs/c/operations/cancel.md
 msgid "Cancels the creation of a key and makes sure that no key is left behind. Each *Cancellation Result* asks for something different, and if it was too late the key is looked for by its name and destroyed. The name has to be one that no other key has."
-msgstr ""
+msgstr "取消密钥的创建，并确保不留下任何密钥。每种 *Cancellation Result* 需要不同的处理；如果为时已晚，则按名称查找密钥并将其销毁。该名称必须是其他密钥都没有的。"
 
 #: docs/c/operations/cancel.md
 msgid "**Check what `kmip_attributes_add_*` returns before a *Destroy***: it is `false`, and nothing is added, if the text is null or not UTF-8 ([Locate](1))."
-msgstr ""
+msgstr "**在 *Destroy* 之前，请检查 `kmip_attributes_add_*` 的返回值**：如果文本为空指针或不是 UTF-8，它为 `false`，并且没有添加任何内容（[Locate](1)）。"
 
 #: docs/c/operations/cancel.md
 msgid "*Cancellation Result*: whether it was cancelled. Values of `CancellationResult`."
-msgstr ""
+msgstr "*Cancellation Result*：是否已取消。`CancellationResult` 的值。"
 
 #: docs/c/operations/process.md
 msgid "Process (C)"
@@ -5099,11 +5099,11 @@ msgstr "Process（C）"
 
 #: docs/c/operations/process.md
 msgid "Asks the server to do a pending request now, and then takes the result with *Poll*. `value` is the *Asynchronous Correlation Value* of the request."
-msgstr ""
+msgstr "要求服务器立即执行一个待处理的请求，然后用 *Poll* 取得结果。`value` 是该请求的 *Asynchronous Correlation Value*。"
 
 #: docs/c/operations/process.md
 msgid "Finishes everything that is pending, for example before the server is stopped or when the program starts again after a failure. *Query Asynchronous Requests* says what there is."
-msgstr ""
+msgstr "完成所有待处理的内容，例如在服务器停止之前，或程序在失败后重新启动时。*Query Asynchronous Requests* 说明有哪些。"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (C)"
@@ -5111,23 +5111,23 @@ msgstr "Query Asynchronous Requests（C）"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Lists the requests that the server still has: which operation each one is, and whether it is done."
-msgstr ""
+msgstr "列出服务器仍保留的请求：每个是哪个操作，以及是否已完成。"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Asks, after a restart, for the keys that the program had asked for and whose *Asynchronous Correlation Value* it had stored. One that is not in the answer was collected before, or the server forgot it."
-msgstr ""
+msgstr "在重启之后，查询程序之前请求过、并且存储了其 *Asynchronous Correlation Value* 的密钥。不在响应中的请求，或是之前已取走结果，或是服务器已忘记它。"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `KMIP_TAG_ASYNCHRONOUS_CORRELATION_VALUES`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*：只返回这些请求。标签为 `KMIP_TAG_ASYNCHRONOUS_CORRELATION_VALUES` 的条目。"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `KMIP_TAG_OPERATIONS`."
-msgstr ""
+msgstr "*Operations*：只返回这些操作的请求。标签为 `KMIP_TAG_OPERATIONS` 的条目。"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `KMIP_TAG_ASYNCHRONOUS_REQUEST`."
-msgstr ""
+msgstr "*Asynchronous Request*，每个匹配的请求一个。标签为 `KMIP_TAG_ASYNCHRONOUS_REQUEST` 的条目。"
 
 #: docs/c/operations/create-user.md
 msgid "Create User (C)"
@@ -5135,15 +5135,15 @@ msgstr "Create User（C）"
 
 #: docs/c/operations/create-user.md
 msgid "Makes a user with a name, and links to it a credential that was made before with [Create Credential](1). `id` is the credential."
-msgstr ""
+msgstr "创建一个带名称的用户，并把之前用 [Create Credential](1) 创建的凭据链接到它。`id` 是该凭据。"
 
 #: docs/c/operations/create-user.md
 msgid "Makes a user ready to work: its password, and the user with that password and in a group. If the user cannot be made, the credential is destroyed, so that no password is left that belongs to nobody."
-msgstr ""
+msgstr "创建一个可以直接工作的用户：它的密码，以及使用该密码并属于某个组的用户。如果无法创建用户，则销毁凭据，这样就不会留下不属于任何人的密码。"
 
 #: docs/c/operations/create-user.md
 msgid "If the connection is lost during *Create User*, the user may exist: look for its name before trying again."
-msgstr ""
+msgstr "如果在 *Create User* 期间连接断开，用户可能已经存在：再次尝试之前，请先查找它的名称。"
 
 #: docs/c/operations/create-group.md
 msgid "Create Group (C)"
@@ -5151,15 +5151,15 @@ msgstr "Create Group（C）"
 
 #: docs/c/operations/create-group.md
 msgid "Makes a group with a name."
-msgstr ""
+msgstr "创建一个带名称的组。"
 
 #: docs/c/operations/create-group.md
 msgid "Puts in the group a key that already exists, and lists who is in it. The membership is in the member, as a *Group Link* to the group: the group itself has no list."
-msgstr ""
+msgstr "把一个已存在的密钥放入组中，并列出组中有哪些成员。成员关系记录在成员上，即指向该组的 *Group Link*：组本身没有列表。"
 
 #: docs/c/operations/create-group.md
 msgid "A new key can be in the group from the start: give the same *Group Link* in the attributes of [Create](1)."
-msgstr ""
+msgstr "新密钥可以从一开始就在组中：在 [Create](1) 的属性中给出同样的 *Group Link*。"
 
 #: docs/c/operations/create-credential.md
 msgid "Create Credential (C)"
@@ -5167,27 +5167,27 @@ msgstr "Create Credential（C）"
 
 #: docs/c/operations/create-credential.md
 msgid "Makes a password credential. The password comes from the environment, and never from the code."
-msgstr ""
+msgstr "创建一个密码凭据。密码来自环境，绝不来自代码。"
 
 #: docs/c/operations/create-credential.md
 msgid "A credential alone lets nobody in: link it to a user with [Create User](1)."
-msgstr ""
+msgstr "只有凭据不能让任何人进入：请用 [Create User](1) 把它链接到用户。"
 
 #: docs/c/operations/create-credential.md
 msgid "Makes two stronger credentials: a certificate, for a program, and one-time passwords (TOTP), for a person with an application in the telephone."
-msgstr ""
+msgstr "创建两个更强的凭据：供程序使用的证书，以及供使用手机应用的人使用的一次性密码（TOTP）。"
 
 #: docs/c/operations/create-credential.md
 msgid "The caller reads `created->unique_identifier.text` and frees `created` with `kmip_response_free`."
-msgstr ""
+msgstr "调用方读取 `created->unique_identifier.text`，并用 `kmip_response_free` 释放 `created`。"
 
 #: docs/c/operations/create-credential.md
 msgid "**Required.** *Credential Type* of the credential. Values of `CredentialType`."
-msgstr ""
+msgstr "**必需。** 凭据的 *Credential Type*。`CredentialType` 的值。"
 
 #: docs/c/operations/create-credential.md
 msgid "**Required.** The credential: a *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* or *Certificate*. An item whose tag is the type of the object."
-msgstr ""
+msgstr "**必需。** 凭据：*Password Credential*、*Device Credential*、*Hashed Password Credential*、*OTP Credential* 或 *Certificate*。一个条目，其标签就是对象的类型。"
 
 #: docs/c/operations/server/put.md
 msgid "Put, sent by the server (C)"
@@ -5195,195 +5195,195 @@ msgstr "Put，由服务器发送（C）"
 
 #: docs/c/operations/server/put.md
 msgid "A function that stores the key that the server sends. What it returns is the answer: 0 accepts. It is given to the library as `on_put` of a `kmip_handler` ([how to listen](1))."
-msgstr ""
+msgstr "一个存储服务器所发送密钥的函数。它的返回值就是响应：0 表示接受。它作为 `kmip_handler` 的 `on_put` 交给库（[如何监听](1)）。"
 
 #: docs/c/operations/server/put.md
 msgid "Takes only symmetric keys, and replaces the old key when the server says so. The old one is removed only after the new one is stored, so the program is never without a key."
-msgstr ""
+msgstr "只接受对称密钥，并在服务器要求时替换旧密钥。只有在存储新密钥之后才移除旧密钥，因此程序绝不会处于没有密钥的状态。"
 
 #: docs/c/operations/server/put.md
 msgid "**Required.** *Put Function*: whether the object is new or replaces another. Values of `PutFunction`."
-msgstr ""
+msgstr "**必需。** *Put Function*：对象是新的，还是取代另一个。`PutFunction` 的值。"
 
 #: docs/c/operations/server/notify.md
 msgid "Notify, sent by the server (C)"
-msgstr ""
+msgstr "Notify，由服务器发送（C）"
 
 #: docs/c/operations/server/notify.md
 msgid "A function that prints what changed. It is given to the library as `on_notify` of a `kmip_handler` ([how to listen](1))."
-msgstr ""
+msgstr "一个输出变化内容的函数。它作为 `kmip_handler` 的 `on_notify` 交给库（[如何监听](1)）。"
 
 #: docs/c/operations/server/notify.md
 msgid "Keeps a local copy of some keys up to date. The notification does not bring the object, so the function only forgets the copy. The next time the key is needed, it is read again with *Get*, on the connection of the client."
-msgstr ""
+msgstr "使某些密钥的本地副本保持最新。通知不带有对象，因此该函数只忘记副本。下次需要该密钥时，再在客户端的连接上用 *Get* 重新读取。"
 
 #: docs/c/operations/server/notify.md
 msgid "The function runs in the thread that listens. If another thread uses the cache, protect both functions with a mutex, and keep it while the object is in use."
-msgstr ""
+msgstr "该函数在监听的线程中运行。如果有另一个线程使用该缓存，请用互斥锁保护这两个函数，并在使用对象期间一直持有它。"
 
 #: docs/c/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*，每个已删除的属性一个。标签为 `KMIP_TAG_ATTRIBUTE_REFERENCE` 的条目。"
 
 #: docs/c/operations/server/query.md
 msgid "Query, sent by the server (C)"
-msgstr ""
+msgstr "Query，由服务器发送（C）"
 
 #: docs/c/operations/server/query.md
 msgid "There is nothing to write. A handler without `on_query` answers with what the library does; here it listens for one connection."
-msgstr ""
+msgstr "不需要编写任何内容。没有 `on_query` 的处理程序会给出库的响应；这里它监听一个连接。"
 
 #: docs/c/operations/server/query.md
 msgid "Says who this client is, so that the administrator of the server can tell it from others. `on_query` receives the answer of the library already filled, and changes only what it wants."
-msgstr ""
+msgstr "说明该客户端是谁，这样服务器的管理员就能把它与其他客户端区分开。`on_query` 收到的是库已填写好的响应，只更改它想更改的内容。"
 
 #: docs/c/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C)"
-msgstr ""
+msgstr "Discover Versions，由服务器发送（C）"
 
 #: docs/c/operations/server/discover-versions.md
 msgid "There is nothing to write: no function of `kmip_handler` is for this operation. Any program that listens answers it."
-msgstr ""
+msgstr "不需要编写任何内容：`kmip_handler` 中没有用于该操作的函数。任何进行监听的程序都会响应它。"
 
 #: docs/c/operations/server/discover-versions.md
 msgid "Learns which version the server chose. After *Discover Versions* the server sends its messages in one of the versions, and `on_message` is told the version of every message, before the function that answers it. Use it to know when no server needs an old version any more."
-msgstr ""
+msgstr "得知服务器选择了哪个版本。在 *Discover Versions* 之后，服务器用其中一个版本发送消息，而 `on_message` 会在响应消息的函数之前得到每条消息的版本。可以用它来了解何时不再有服务器需要旧版本。"
 
 #: docs/c/operations/server/discover-versions.md
 msgid "*Discover Versions* itself is a message too, in a version that the server chose before it knew yours: what counts is the last one."
-msgstr ""
+msgstr "*Discover Versions* 本身也是一条消息，使用的是服务器在知道你的版本之前所选的版本：应以最后一条为准。"
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C)"
-msgstr ""
+msgstr "Set Endpoint Role，由服务器发送（C）"
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Answers the server on the client's own connection until the server gives the role back. The library answers this operation, and `kmip_client_serve` returns: the next request is the client's."
-msgstr ""
+msgstr "在客户端自己的连接上响应服务器，直到服务器归还角色。库会响应该操作，然后 `kmip_client_serve` 返回：下一个请求由客户端发出。"
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Handles the two endings. When the server gives the role back, the client does its own work and offers its turn again. When the server closes, there is no connection left, so a new one is opened."
-msgstr ""
+msgstr "处理两种结束方式。当服务器归还角色时，客户端做自己的工作，然后再次让出自己的一轮。当服务器关闭时，连接已不存在，因此打开一个新的。"
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "With `connect_retry` in the options, `kmip_connect` waits for a server that is restarting ([connecting](1))."
-msgstr ""
+msgstr "在选项中使用 `connect_retry` 时，`kmip_connect` 会等待正在重启的服务器（[连接](1)）。"
 
 #: docs/java/operations.md
 msgid "Part of the [Java guide](1). KMIP has an operation for each thing a client asks of a server. Each one has a page here, with a basic and an advanced example, its fields and what can go wrong."
-msgstr ""
+msgstr "属于 [Java 指南](1)。客户端向服务器请求的每件事，KMIP 都有一个操作。这里每个操作有一个页面，包括一个基本示例和一个进阶示例、它的字段，以及可能出现的问题。"
 
 #: docs/java/operations.md
 msgid "Every operation is a method of `Client` that takes its request and returns its response: *Create* is `client.create(new CreateRequest()...)`, which returns a `CreateResponse`. The ones programs use most also start with a [shortcut](1), which fills the request and ends with `.send()`:"
-msgstr ""
+msgstr "每个操作都是 `Client` 的一个方法，接受请求并返回响应：*Create* 是 `client.create(new CreateRequest()...)`，返回 `CreateResponse`。程序最常用的操作还可以从一个[快捷方法](1)开始，它会填写请求，并以 `.send()` 结束："
 
 #: docs/java/operations.md
 msgid "Both throw a `KmipException` if it does not go well ([errors](1)). `AsyncPool` has the same methods, each returning a `CompletableFuture` of the same response ([the asynchronous pool](2))."
-msgstr ""
+msgstr "两者在不成功时都抛出 `KmipException`（[错误](1)）。`AsyncPool` 有同样的方法，每个都返回同一响应的 `CompletableFuture`（[异步连接池](2)）。"
 
 #: docs/java/operations.md
 msgid "In the tables, *KMIP* is the versions that have the operation. One that the version of the connection does not have is refused before anything is sent, with a `KmipException` whose `isNotInVersion()` is true ([versioning.md](1)). One that the server does not have is refused by the server (kind `SERVER`, reason *Operation Not Supported*)."
-msgstr ""
+msgstr "在各表中，*KMIP* 一列是有该操作的版本。连接的版本中没有的操作，会在发送任何内容之前遭到拒绝，抛出 `isNotInVersion()` 为 true 的 `KmipException`（[versioning.md](1)）。服务器没有的操作由服务器拒绝（类别 `SERVER`，原因 *Operation Not Supported*）。"
 
 #: docs/java/operations.md
 msgid "One line for each operation, in the request form, with the fields it usually needs. The comment names the operation and, in parentheses, the KMIP versions that have it when they are not all three."
-msgstr ""
+msgstr "每个操作一行，使用请求形式，带有它通常需要的字段。注释给出操作的名称，如果不是三个版本都有，还在括号中给出有它的 KMIP 版本。"
 
 #: docs/java/operations.md
 msgid "This page is complete by construction: a test of the binding (`GuideTest`) fails if a method of `Operations`, the interface of these methods, is missing from it, and compiles every block of it and of the page of each operation."
-msgstr ""
+msgstr "本页必然是完整的：如果这些方法所在的接口 `Operations` 中有方法没有出现在本页，绑定的一个测试（`GuideTest`）会失败；它还会编译本页以及每个操作页面中的所有代码块。"
 
 #: docs/java/operations.md
 msgid "The setters of a request are the fields of the specification. The compiler does not see a required field that was left out; the library does, before sending: `client.create(new CreateRequest())` throws a `KmipException` of the kind `INVALID_ARGUMENT` that says `objectType: is required`, the name of the setter that was not called."
-msgstr ""
+msgstr "请求的 setter 就是规范中的字段。编译器看不出遗漏了必需的字段；库会在发送之前发现：`client.create(new CreateRequest())` 抛出类别为 `INVALID_ARGUMENT` 的 `KmipException`，内容为 `objectType: is required`，即没有调用的 setter 的名称。"
 
 #: docs/java/operations.md
 msgid "In the fragments, `key`, `privateKey`, `publicKey` and `certificate` are identifiers (`String`), `data` and `signature` are `byte[]`, and `client` is a connected `Client`, as in the [rest of the guide](1)."
-msgstr ""
+msgstr "在这些代码片段中，`key`、`privateKey`、`publicKey` 和 `certificate` 是标识符（`String`），`data` 和 `signature` 是 `byte[]`，`client` 是已连接的 `Client`，与[指南的其他部分](1)相同。"
 
 #: docs/java/operations.md
 msgid "Objects and certificates"
-msgstr ""
+msgstr "对象和证书"
 
 #: docs/java/operations.md
 msgid "Guides: [keys, certificates and attributes](1); [importing and exporting keys](2) for *Register*, *Export* and *Import*."
-msgstr ""
+msgstr "指南：[密钥、证书和属性](1)；*Register*、*Export* 和 *Import* 见[导入和导出密钥](2)。"
 
 #: docs/java/operations.md
 msgid "Guide: [attributes](1)."
-msgstr ""
+msgstr "指南：[属性](1)。"
 
 #: docs/java/operations.md
 msgid "Encryption, signatures, random bytes"
-msgstr ""
+msgstr "加密、签名、随机字节"
 
 #: docs/java/operations.md
 msgid "Guide: [cryptography on the server](1)."
-msgstr ""
+msgstr "指南：[在服务器上进行密码运算](1)。"
 
 #: docs/java/operations.md
 msgid "The server, sessions and pending requests"
-msgstr ""
+msgstr "服务器、会话和待处理的请求"
 
 #: docs/java/operations.md
 msgid "Guides: [what the server supports](1), [asynchronous operations](2), [another credential](3) for the ticket of *Login*. `client.serve(handler)` sends *Set Endpoint Role* itself ([answering the server](4))."
-msgstr ""
+msgstr "指南：[服务器支持什么](1)、[异步操作](2)，*Login* 的票据见[使用另一个凭据](3)。`client.serve(handler)` 会自行发送 *Set Endpoint Role*（[响应服务器](4)）。"
 
 #: docs/java/operations.md
 msgid "Put and Notify"
-msgstr ""
+msgstr "Put 和 Notify"
 
 #: docs/java/operations.md
 msgid "*Put* and *Notify* go from the server to the client. A program receives them with a `Handler` ([answering the server](1)). The two methods exist for a program that plays the server's part, as the tests of the binding and of a listener do:"
-msgstr ""
+msgstr "*Put* 和 *Notify* 由服务器发送给客户端。程序用 `Handler` 接收它们（[响应服务器](1)）。这两个方法供扮演服务器一方的程序使用，例如绑定和监听器的测试："
 
 #: docs/java/operations.md
 msgid "Not methods of `Operations`"
-msgstr ""
+msgstr "不是 `Operations` 方法的内容"
 
 #: docs/java/operations.md
 msgid "A request started from what it always needs, as in Rust"
-msgstr ""
+msgstr "从始终需要的内容开始构造的请求，与 Rust 相同"
 
 #: docs/java/operations.md
 msgid "`client.createAesKey(256)`, `client.get(key)`... and `.send()` ([shortcuts](1))"
-msgstr ""
+msgstr "`client.createAesKey(256)`、`client.get(key)`……以及 `.send()`（[快捷方法](1)）"
 
 #: docs/java/operations.md
 msgid "`client.retire(id, reason).send()`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`client.retire(id, reason).send()`：*Get Attributes*，如果是 Active 则 *Revoke*（在 KMIP 3.0 中为 *Deactivate*，除非已泄露），然后 *Destroy*，每个都在单独的消息中（[快捷方法](1)）"
 
 #: docs/java/operations.md
 msgid "Any request, with a `Call` (asynchronous indicator, vendor fields, the settings of that request)"
-msgstr ""
+msgstr "任何请求，带有一个 `Call`（异步指示、厂商字段、该请求的设置）"
 
 #: docs/java/operations.md
 msgid "`client.send(request, call)` ([a call](1))"
-msgstr ""
+msgstr "`client.send(request, call)`（[一次调用](1)）"
 
 #: docs/java/operations.md
 msgid "A response the library does not read into a record"
-msgstr ""
+msgstr "库没有读取为 record 的响应"
 
 #: docs/java/operations.md
 msgid "`client.sendRaw(request)` or `sendRaw(request, call)`, the same of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.sendRaw(request)` 或 `sendRaw(request, call)`，`AsyncPool` 也相同（[请求](1)）"
 
 #: docs/java/operations.md
 msgid "A payload you write yourself, for an operation of KMIP or of a vendor"
-msgstr ""
+msgstr "你自己书写的载荷，用于 KMIP 或厂商的操作"
 
 #: docs/java/operations.md
 msgid "`client.sendOperation(number, fields)`, the same of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.sendOperation(number, fields)`，`AsyncPool` 也相同（[请求](1)）"
 
 #: docs/java/operations.md
 msgid "A whole message already encoded"
-msgstr ""
+msgstr "一整条已经编码的消息"
 
 #: docs/java/operations.md
 msgid "`client.exchange(message)`, the same of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.exchange(message)`，`AsyncPool` 也相同（[请求](1)）"
 
 #: docs/java/operations.md
 msgid "`client.validateRequest(request)`, `client.previewRequest(request)` ([diagnostics](1))"
@@ -5391,19 +5391,19 @@ msgstr "`client.validateRequest(request)`、`client.previewRequest(request)`（[
 
 #: docs/java/operations.md
 msgid "The key of a managed object as bytes"
-msgstr ""
+msgstr "托管对象的密钥，以字节形式"
 
 #: docs/java/operations.md
 msgid "`client.keyBytes(object)` ([keys](1))"
-msgstr ""
+msgstr "`client.keyBytes(object)`（[密钥](1)）"
 
 #: docs/java/operations.md
 msgid "An identifier inside an item, typed for the connection's version"
-msgstr ""
+msgstr "条目中的标识符，使用连接的版本所对应的类型"
 
 #: docs/java/operations.md
 msgid "`client.uniqueIdentifier(tag, text)` ([items](1))"
-msgstr ""
+msgstr "`client.uniqueIdentifier(tag, text)`（[条目](1)）"
 
 #: docs/java/operations/create.md
 msgid "Create (Java)"
@@ -5411,23 +5411,23 @@ msgstr "Create（Java）"
 
 #: docs/java/operations/create.md
 msgid "Part of the [Java guide](1): [every operation](2)."
-msgstr ""
+msgstr "属于 [Java 指南](1)：[所有操作](2)。"
 
 #: docs/java/operations/create.md
 msgid "An AES-256 key with a name, for encrypting and decrypting. The server makes it and answers with its identifier."
-msgstr ""
+msgstr "一个带名称的 AES-256 密钥，用于加密和解密。服务器创建它，并在响应中给出标识符。"
 
 #: docs/java/operations/create.md
 msgid "The key is *Pre-Active*: it cannot be used until the program [activates](1) it."
-msgstr ""
+msgstr "该密钥是 *Pre-Active*：在程序将其[激活](1)之前无法使用。"
 
 #: docs/java/operations/create.md
 msgid "A key that can be used at once and that never leaves the server. Its *Activation Date* is now, so it needs no *Activate*, and *Extractable* is false, so the server refuses every *Get* of the key. This is the full request, with each attribute written by hand."
-msgstr ""
+msgstr "一个可以立即使用、并且从不离开服务器的密钥。它的 *Activation Date* 是当前时间，因此不需要 *Activate*；*Extractable* 为 false，因此服务器会拒绝对该密钥的每次 *Get*。这是完整的请求，每个属性都是手工书写的。"
 
 #: docs/java/operations/create.md
 msgid "With *Sensitive* true and *Extractable* true, the key can leave the server only [wrapped with another key](1). If the clock of the server is behind the program's, the key is *Pre-Active* until that date."
-msgstr ""
+msgstr "当 *Sensitive* 为 true 并且 *Extractable* 为 true 时，密钥只能在[用另一个密钥包装](1)之后离开服务器。如果服务器的时钟比程序的慢，在到达该日期之前，密钥是 *Pre-Active*。"
 
 #: docs/java/operations/create-key-pair.md
 msgid "Create Key Pair (Java)"
@@ -5435,11 +5435,11 @@ msgstr "Create Key Pair（Java）"
 
 #: docs/java/operations/create-key-pair.md
 msgid "An RSA pair of 3072 bits to sign with: the private key signs and the public key verifies. The answer has an identifier for each key."
-msgstr ""
+msgstr "一个用于签名的 3072 位 RSA 密钥对：私钥用于签名，公钥用于验证。响应中每个密钥有一个标识符。"
 
 #: docs/java/operations/create-key-pair.md
 msgid "An elliptic curve pair, which makes shorter signatures than RSA. The curve goes in the *Cryptographic Domain Parameters*. Each key has a name of its own, so that a program can find the one it needs with [Locate](1)."
-msgstr ""
+msgstr "一个椭圆曲线密钥对，其签名比 RSA 的短。曲线写在 *Cryptographic Domain Parameters* 中。每个密钥都有自己的名称，这样程序就能用 [Locate](1) 找到所需的那个。"
 
 #: docs/java/operations/register.md
 msgid "Register (Java)"
@@ -5447,19 +5447,19 @@ msgstr "Register（Java）"
 
 #: docs/java/operations/register.md
 msgid "Stores an AES-256 key the program already has, in `material`. `register` reads the type of the object from the object."
-msgstr ""
+msgstr "存储程序已有的、位于 `material` 中的 AES-256 密钥。`register` 从对象中读取对象的类型。"
 
 #: docs/java/operations/register.md
 msgid "The program still has its copy of the key. Fill the array with zeros when it is no longer needed ([secrets](1))."
-msgstr ""
+msgstr "程序仍持有它自己的密钥副本。不再需要时，请用零填充该数组（[机密信息](1)）。"
 
 #: docs/java/operations/register.md
 msgid "A certificate and its private key, read from two DER files: what a program does to move the identity of a service from the disk to the server. The key is in PKCS#8, not encrypted."
-msgstr ""
+msgstr "一个证书及其私钥，从两个 DER 文件读取：程序就是这样把某个服务的身份从磁盘移到服务器的。密钥为 PKCS#8 格式，未加密。"
 
 #: docs/java/operations/register.md
 msgid "The algorithm and the length given with the key must be those of the key in the file."
-msgstr ""
+msgstr "随密钥给出的算法和长度，必须与文件中的密钥一致。"
 
 #: docs/java/operations/import.md
 msgid "Import (Java)"
@@ -5467,15 +5467,15 @@ msgstr "Import（Java）"
 
 #: docs/java/operations/import.md
 msgid "Copies a key from one server to another. *Export* gives the object with all its attributes, and *Import* stores it in the other server with the same identifier."
-msgstr ""
+msgstr "把一个密钥从一台服务器复制到另一台。*Export* 给出对象及其全部属性，*Import* 以相同的标识符把它存储到另一台服务器。"
 
 #: docs/java/operations/import.md
 msgid "The key passes through the program in the clear. To avoid it, ask for it [wrapped](1). The method ends with `_` because `import` is a word of Java."
-msgstr ""
+msgstr "密钥以明文形式经过程序。要避免这一点，请以[包装形式](1)请求它。该方法以 `_` 结尾，因为 `import` 是 Java 的关键字。"
 
 #: docs/java/operations/import.md
 msgid "A copy that is made again, for example each night. The first time the object is new. After that the server refuses it, and the program decides whether the object it has now takes the place of the old one."
-msgstr ""
+msgstr "反复进行的复制，例如每晚一次。第一次时对象是新的。之后服务器会拒绝它，由程序决定现在的对象是否取代旧的。"
 
 #: docs/java/operations/derive-key.md
 msgid "Derive Key (Java)"
@@ -5483,23 +5483,23 @@ msgstr "Derive Key（Java）"
 
 #: docs/java/operations/derive-key.md
 msgid "An AES-256 key from a password, with PBKDF2. The password is stored first as a *Secret Data* that may be used to derive."
-msgstr ""
+msgstr "用 PBKDF2 由密码得到一个 AES-256 密钥。先把密码存储为可用于派生的 *Secret Data*。"
 
 #: docs/java/operations/derive-key.md
 msgid "The salt is random, 16 bytes or more, and different for each password. It is not secret: store it, because the same key needs the same salt."
-msgstr ""
+msgstr "盐值是随机的，16 字节或更长，每个密码都不同。它不是机密：请存储它，因为要得到相同的密钥，就需要相同的盐值。"
 
 #: docs/java/operations/derive-key.md
 msgid "One key for each customer from one master key, with HKDF. Nothing has to be stored for each customer: the same master key and the same customer always give the same key. The *Derivation Data* is what makes each key different."
-msgstr ""
+msgstr "用 HKDF 由一个主密钥为每个客户得到一个密钥。不必为每个客户存储任何内容：同一个主密钥和同一个客户总是得到相同的密钥。使每个密钥不同的是 *Derivation Data*。"
 
 #: docs/java/operations/derive-key.md
 msgid "The master key needs *Derive Key* in its *Cryptographic Usage Mask* and must be active. The other keys cannot be used to find it."
-msgstr ""
+msgstr "主密钥的 *Cryptographic Usage Mask* 中需要有 *Derive Key*，并且必须是 Active。不能用其他密钥推出主密钥。"
 
 #: docs/java/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag.DERIVATION_PARAMETERS`."
-msgstr ""
+msgstr "**必需。** *Derivation Parameters*。标签为 `Tag.DERIVATION_PARAMETERS` 的条目。"
 
 #: docs/java/operations/create-split-key.md
 msgid "Create Split Key (Java)"
@@ -5507,15 +5507,15 @@ msgstr "Create Split Key（Java）"
 
 #: docs/java/operations/create-split-key.md
 msgid "A new AES-256 key in three parts. With the method XOR all the parts are needed to have the key again, so the threshold is three too."
-msgstr ""
+msgstr "一个分为三个份额的新 AES-256 密钥。使用 XOR 方法时，需要全部份额才能重新得到密钥，因此门限也是三。"
 
 #: docs/java/operations/create-split-key.md
 msgid "Splits a key the server already has so that any two of three people can rebuild it: one part may be lost, and one person alone can do nothing. This needs a method of polynomials; XOR always needs every part."
-msgstr ""
+msgstr "拆分服务器已有的一个密钥，使三个人中的任意两个就能重建它：可以丢失一个份额，而一个人单独什么也做不了。这需要多项式方法；XOR 总是需要每个份额。"
 
 #: docs/java/operations/create-split-key.md
 msgid "The key that was split is still whole in the server. [Destroy](1) it if only the parts must remain."
-msgstr ""
+msgstr "被拆分的密钥仍完整地留在服务器中。如果只应保留份额，请将其[销毁](1)。"
 
 #: docs/java/operations/join-split-key.md
 msgid "Join Split Key (Java)"
@@ -5523,15 +5523,15 @@ msgstr "Join Split Key（Java）"
 
 #: docs/java/operations/join-split-key.md
 msgid "Makes the AES key again from its three parts. The server stores the result as a new object."
-msgstr ""
+msgstr "由三个份额重新构建 AES 密钥。服务器把结果存储为新对象。"
 
 #: docs/java/operations/join-split-key.md
 msgid "Makes a secret again, for example the password of an emergency account, from enough of its parts. The result has a name, and the parts are destroyed because the secret is whole again."
-msgstr ""
+msgstr "用足够的份额重新构建一个机密，例如应急账户的密码。结果带有名称，并且因为该机密已重新完整，所以销毁各份额。"
 
 #: docs/java/operations/join-split-key.md
 msgid "Give all the parts there are, not only the ones that were joined, if none of them must remain."
-msgstr ""
+msgstr "如果一个份额都不得保留，请给出现有的全部份额，而不只是用来合并的那些。"
 
 #: docs/java/operations/get.md
 msgid "Get (Java)"
@@ -5539,23 +5539,23 @@ msgstr "Get（Java）"
 
 #: docs/java/operations/get.md
 msgid "Reads a symmetric key and takes its bytes."
-msgstr ""
+msgstr "读取一个对称密钥并取出其字节。"
 
 #: docs/java/operations/get.md
 msgid "The key is now in the memory of the program. If it is only for encrypting or signing, the server can [do it](1) and the key never leaves it."
-msgstr ""
+msgstr "密钥现在位于程序的内存中。如果只用于加密或签名，服务器可以[代为完成](1)，密钥就从不离开它。"
 
 #: docs/java/operations/get.md
 msgid "Reads a key wrapped (encrypted) with another key of the server, so that it is never in the clear outside: to store it next to the data it protects, or to give it to a device that has the wrapping key. The wrapping is AES Key Wrap (RFC 3394)."
-msgstr ""
+msgstr "读取用服务器的另一个密钥包装（加密）的密钥，因此它在外部绝不会以明文形式出现：用来与它所保护的数据一起存储，或交给拥有包装密钥的设备。包装方式为 AES Key Wrap（RFC 3394）。"
 
 #: docs/java/operations/get.md
 msgid "The wrapping key must be active, with *Wrap Key* in its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "包装密钥必须是 Active，并且 *Cryptographic Usage Mask* 中有 *Wrap Key*。"
 
 #: docs/java/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag.KEY_WRAPPING_SPECIFICATION`."
-msgstr ""
+msgstr "*Key Wrapping Specification*：在返回密钥之前将其包装。标签为 `Tag.KEY_WRAPPING_SPECIFICATION` 的条目。"
 
 #: docs/java/operations/export.md
 msgid "Export (Java)"
@@ -5563,19 +5563,19 @@ msgstr "Export（Java）"
 
 #: docs/java/operations/export.md
 msgid "Reads an object with all its attributes and prints some of them."
-msgstr ""
+msgstr "读取一个对象及其全部属性，并输出其中一些。"
 
 #: docs/java/operations/export.md
 msgid "`exported.object()` has the key itself, as in a [Get](1)."
-msgstr ""
+msgstr "`exported.object()` 中有密钥本身，与 [Get](1) 相同。"
 
 #: docs/java/operations/export.md
 msgid "Exports a key wrapped, ready for another server that has the same wrapping key with the same identifier. The program that carries it never sees the key."
-msgstr ""
+msgstr "导出一个已包装的密钥，可直接用于拥有相同包装密钥且标识符相同的另一台服务器。负责搬运的程序从不会看到密钥。"
 
 #: docs/java/operations/export.md
 msgid "Without *Key Wrap Type* in the *Import*, the target stores the key wrapped, as it arrived."
-msgstr ""
+msgstr "如果 *Import* 中没有 *Key Wrap Type*，目标会按到达时的样子以包装形式存储密钥。"
 
 #: docs/java/operations/locate.md
 msgid "Locate (Java)"
@@ -5583,15 +5583,15 @@ msgstr "Locate（Java）"
 
 #: docs/java/operations/locate.md
 msgid "Finds the objects with a name. The answer has their identifiers, not the objects."
-msgstr ""
+msgstr "查找具有某个名称的对象。响应中有它们的标识符，而不是对象本身。"
 
 #: docs/java/operations/locate.md
 msgid "Every active AES key created between two dates, fifty at a time, for example to list the keys of last year that are still in use. An object matches only if it has all the attributes given. The same date attribute given twice is a range."
-msgstr ""
+msgstr "在两个日期之间创建的每个 Active 的 AES 密钥，每次五十个，例如用来列出去年创建且仍在使用的密钥。只有具有全部所给属性的对象才匹配。同一个日期属性给出两次表示一个范围。"
 
 #: docs/java/operations/locate.md
 msgid "The loop ends with an empty page, not with a short one, because a server may return fewer than it was asked for. If keys change state while the loop runs, the pages move and it may miss one."
-msgstr ""
+msgstr "循环在遇到空页时结束，而不是在遇到不足的一页时结束，因为服务器返回的数量可能比请求的少。如果循环运行期间有密钥改变状态，各页会发生移动，可能会遗漏一个。"
 
 #: docs/java/operations/check.md
 msgid "Check (Java)"
@@ -5651,7 +5651,7 @@ msgstr ""
 
 #: docs/java/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag.REVOCATION_REASON`."
-msgstr ""
+msgstr "*Revocation Reason*。在 KMIP 2.x 中是必需的。标签为 `Tag.REVOCATION_REASON` 的条目。"
 
 #: docs/java/operations/deactivate.md
 msgid "Deactivate (Java)"
@@ -5667,7 +5667,7 @@ msgstr ""
 
 #: docs/java/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag.DEACTIVATION_REASON`."
-msgstr ""
+msgstr "*Deactivation Reason*。标签为 `Tag.DEACTIVATION_REASON` 的条目。"
 
 #: docs/java/operations/destroy.md
 msgid "Destroy (Java)"
@@ -5839,7 +5839,7 @@ msgstr ""
 
 #: docs/java/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*：所需的属性；为空时表示全部。标签为 `Tag.ATTRIBUTE_REFERENCE` 的条目。"
 
 #: docs/java/operations/get-attribute-list.md
 msgid "Get Attribute List (Java)"
@@ -5855,7 +5855,7 @@ msgstr ""
 
 #: docs/java/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*：对象具有的属性。标签为 `Tag.ATTRIBUTE_REFERENCE` 的条目。"
 
 #: docs/java/operations/add-attribute.md
 msgid "Add Attribute (Java)"
@@ -5919,7 +5919,7 @@ msgstr ""
 
 #: docs/java/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag.ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*：要删除的属性，包括它的所有值。标签为 `Tag.ATTRIBUTE_REFERENCE` 的条目。"
 
 #: docs/java/operations/adjust-attribute.md
 msgid "Adjust Attribute (Java)"
@@ -5943,11 +5943,11 @@ msgstr ""
 
 #: docs/java/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag.ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "**必需。** *Attribute Reference*：要调整的属性。标签为 `Tag.ATTRIBUTE_REFERENCE` 的条目。"
 
 #: docs/java/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent). An item with tag `Tag.ADJUSTMENT_VALUE`."
-msgstr ""
+msgstr "*Adjustment Value*：变化多少（没有给出时为一）。标签为 `Tag.ADJUSTMENT_VALUE` 的条目。"
 
 #: docs/java/operations/encrypt.md
 msgid "Encrypt (Java)"
@@ -5967,7 +5967,7 @@ msgstr ""
 
 #: docs/java/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`."
-msgstr ""
+msgstr "*Cryptographic Parameters*（模式、填充、哈希算法……）；没有给出时使用密钥的。标签为 `Tag.CRYPTOGRAPHIC_PARAMETERS` 的条目。"
 
 #: docs/java/operations/decrypt.md
 msgid "Decrypt (Java)"
@@ -6647,7 +6647,7 @@ msgstr ""
 
 #: docs/java/operations/server/notify.md
 msgid "Notify, sent by the server (Java)"
-msgstr ""
+msgstr "Notify，由服务器发送（Java）"
 
 #: docs/java/operations/server/notify.md
 msgid "A handler that prints what changed in an object, and what was deleted."
@@ -6671,7 +6671,7 @@ msgstr ""
 
 #: docs/java/operations/server/query.md
 msgid "Query, sent by the server (Java)"
-msgstr ""
+msgstr "Query，由服务器发送（Java）"
 
 #: docs/java/operations/server/query.md
 msgid "There is nothing to write. A handler without `onQuery` answers with the operations the library accepts from a server and the object types of the KMIP version."
@@ -6687,7 +6687,7 @@ msgstr ""
 
 #: docs/java/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Java)"
-msgstr ""
+msgstr "Discover Versions，由服务器发送（Java）"
 
 #: docs/java/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no function."
@@ -6703,7 +6703,7 @@ msgstr ""
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Java)"
-msgstr ""
+msgstr "Set Endpoint Role，由服务器发送（Java）"
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `serve` returns then, and the same client sends requests again."
@@ -6823,7 +6823,7 @@ msgstr "Derive Key（C#）"
 
 #: docs/csharp/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag.DerivationParameters`."
-msgstr ""
+msgstr "**必需。** *Derivation Parameters*。标签为 `Tag.DerivationParameters` 的条目。"
 
 #: docs/csharp/operations/create-split-key.md
 msgid "Create Split Key (C#)"
@@ -6839,7 +6839,7 @@ msgstr "Get（C#）"
 
 #: docs/csharp/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag.KeyWrappingSpecification`."
-msgstr ""
+msgstr "*Key Wrapping Specification*：在返回密钥之前将其包装。标签为 `Tag.KeyWrappingSpecification` 的条目。"
 
 #: docs/csharp/operations/export.md
 msgid "Export (C#)"
@@ -6875,7 +6875,7 @@ msgstr "Revoke（C#）"
 
 #: docs/csharp/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag.RevocationReason`."
-msgstr ""
+msgstr "*Revocation Reason*。在 KMIP 2.x 中是必需的。标签为 `Tag.RevocationReason` 的条目。"
 
 #: docs/csharp/operations/deactivate.md
 msgid "Deactivate (C#)"
@@ -6883,7 +6883,7 @@ msgstr "Deactivate（C#）"
 
 #: docs/csharp/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag.DeactivationReason`."
-msgstr ""
+msgstr "*Deactivation Reason*。标签为 `Tag.DeactivationReason` 的条目。"
 
 #: docs/csharp/operations/destroy.md
 msgid "Destroy (C#)"
@@ -6947,7 +6947,7 @@ msgstr ""
 
 #: docs/csharp/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag.AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*：所需的属性；为空时表示全部。标签为 `Tag.AttributeReference` 的条目。"
 
 #: docs/csharp/operations/get-attribute-list.md
 msgid "Get Attribute List (C#)"
@@ -6955,7 +6955,7 @@ msgstr "Get Attribute List（C#）"
 
 #: docs/csharp/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag.AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*：对象具有的属性。标签为 `Tag.AttributeReference` 的条目。"
 
 #: docs/csharp/operations/add-attribute.md
 msgid "Add Attribute (C#)"
@@ -6979,7 +6979,7 @@ msgstr "Delete Attribute（C#）"
 
 #: docs/csharp/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag.AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*：要删除的属性，包括它的所有值。标签为 `Tag.AttributeReference` 的条目。"
 
 #: docs/csharp/operations/adjust-attribute.md
 msgid "Adjust Attribute (C#)"
@@ -6987,11 +6987,11 @@ msgstr "Adjust Attribute（C#）"
 
 #: docs/csharp/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag.AttributeReference`."
-msgstr ""
+msgstr "**必需。** *Attribute Reference*：要调整的属性。标签为 `Tag.AttributeReference` 的条目。"
 
 #: docs/csharp/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent). An item with tag `Tag.AdjustmentValue`."
-msgstr ""
+msgstr "*Adjustment Value*：变化多少（没有给出时为一）。标签为 `Tag.AdjustmentValue` 的条目。"
 
 #: docs/csharp/operations/encrypt.md
 msgid "Encrypt (C#)"
@@ -6999,7 +6999,7 @@ msgstr "Encrypt（C#）"
 
 #: docs/csharp/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CryptographicParameters`."
-msgstr ""
+msgstr "*Cryptographic Parameters*（模式、填充、哈希算法……）；没有给出时使用密钥的。标签为 `Tag.CryptographicParameters` 的条目。"
 
 #: docs/csharp/operations/decrypt.md
 msgid "Decrypt (C#)"
@@ -7307,7 +7307,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/notify.md
 msgid "Notify, sent by the server (C#)"
-msgstr ""
+msgstr "Notify，由服务器发送（C#）"
 
 #: docs/csharp/operations/server/notify.md
 msgid "`printing` goes to a [listener](1) or to [`client.Serve`](2)."
@@ -7319,7 +7319,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/query.md
 msgid "Query, sent by the server (C#)"
-msgstr ""
+msgstr "Query，由服务器发送（C#）"
 
 #: docs/csharp/operations/server/query.md
 msgid "There is nothing to write. A handler without `OnQuery` answers with the operations the library accepts from a server and the object types of the KMIP version."
@@ -7335,7 +7335,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C#)"
-msgstr ""
+msgstr "Discover Versions，由服务器发送（C#）"
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no callback."
@@ -7351,7 +7351,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C#)"
-msgstr ""
+msgstr "Set Endpoint Role，由服务器发送（C#）"
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `Serve` returns then, and the same client sends requests again."
@@ -7463,7 +7463,7 @@ msgstr ""
 
 #: docs/cpp/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag::DerivationParameters`."
-msgstr ""
+msgstr "**必需。** *Derivation Parameters*。标签为 `Tag::DerivationParameters` 的条目。"
 
 #: docs/cpp/operations/create-split-key.md
 msgid "Create Split Key (C++)"
@@ -7519,7 +7519,7 @@ msgstr ""
 
 #: docs/cpp/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag::KeyWrappingSpecification`."
-msgstr ""
+msgstr "*Key Wrapping Specification*：在返回密钥之前将其包装。标签为 `Tag::KeyWrappingSpecification` 的条目。"
 
 #: docs/cpp/operations/export.md
 msgid "Export (C++)"
@@ -7587,7 +7587,7 @@ msgstr ""
 
 #: docs/cpp/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag::RevocationReason`."
-msgstr ""
+msgstr "*Revocation Reason*。在 KMIP 2.x 中是必需的。标签为 `Tag::RevocationReason` 的条目。"
 
 #: docs/cpp/operations/deactivate.md
 msgid "Deactivate (C++)"
@@ -7603,7 +7603,7 @@ msgstr ""
 
 #: docs/cpp/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag::DeactivationReason`."
-msgstr ""
+msgstr "*Deactivation Reason*。标签为 `Tag::DeactivationReason` 的条目。"
 
 #: docs/cpp/operations/destroy.md
 msgid "Destroy (C++)"
@@ -7715,7 +7715,7 @@ msgstr ""
 
 #: docs/cpp/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag::AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*：所需的属性；为空时表示全部。标签为 `Tag::AttributeReference` 的条目。"
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "Get Attribute List (C++)"
@@ -7731,7 +7731,7 @@ msgstr ""
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag::AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*：对象具有的属性。标签为 `Tag::AttributeReference` 的条目。"
 
 #: docs/cpp/operations/add-attribute.md
 msgid "Add Attribute (C++)"
@@ -7783,7 +7783,7 @@ msgstr ""
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag::AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*：要删除的属性，包括它的所有值。标签为 `Tag::AttributeReference` 的条目。"
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "Adjust Attribute (C++)"
@@ -7803,11 +7803,11 @@ msgstr ""
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag::AttributeReference`."
-msgstr ""
+msgstr "**必需。** *Attribute Reference*：要调整的属性。标签为 `Tag::AttributeReference` 的条目。"
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent). An item with tag `Tag::AdjustmentValue`."
-msgstr ""
+msgstr "*Adjustment Value*：变化多少（没有给出时为一）。标签为 `Tag::AdjustmentValue` 的条目。"
 
 #: docs/cpp/operations/encrypt.md
 msgid "Encrypt (C++)"
@@ -7823,7 +7823,7 @@ msgstr ""
 
 #: docs/cpp/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag::CryptographicParameters`."
-msgstr ""
+msgstr "*Cryptographic Parameters*（模式、填充、哈希算法……）；没有给出时使用密钥的。标签为 `Tag::CryptographicParameters` 的条目。"
 
 #: docs/cpp/operations/decrypt.md
 msgid "Decrypt (C++)"
@@ -8375,7 +8375,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/notify.md
 msgid "Notify, sent by the server (C++)"
-msgstr ""
+msgstr "Notify，由服务器发送（C++）"
 
 #: docs/cpp/operations/server/notify.md
 msgid "Handle attribute change notifications pushed by the server via `Handler::on_notify`:"
@@ -8391,7 +8391,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/query.md
 msgid "Query, sent by the server (C++)"
-msgstr ""
+msgstr "Query，由服务器发送（C++）"
 
 #: docs/cpp/operations/server/query.md
 msgid "Say who the client is, in the answer the library has made, with `Handler::on_query`:"
@@ -8403,7 +8403,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C++)"
-msgstr ""
+msgstr "Discover Versions，由服务器发送（C++）"
 
 #: docs/cpp/operations/server/discover-versions.md
 msgid "The library answers server-sent *Discover Versions* automatically; `Handler::on_message` is told the KMIP version of each message that arrives:"
@@ -8415,7 +8415,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C++)"
-msgstr ""
+msgstr "Set Endpoint Role，由服务器发送（C++）"
 
 #: docs/cpp/operations/server/set-endpoint-role.md
 msgid "When the server sends *Set Endpoint Role* (`Client`), `serve()` automatically ends and returns `ServeEnd::RolesRestored`:"
@@ -9615,7 +9615,7 @@ msgstr ""
 
 #: docs/python/operations/server/notify.md
 msgid "Notify, sent by the server (Python)"
-msgstr ""
+msgstr "Notify，由服务器发送（Python）"
 
 #: docs/python/operations/server/notify.md
 msgid "A handler that prints what changed in an object."
@@ -9635,7 +9635,7 @@ msgstr ""
 
 #: docs/python/operations/server/query.md
 msgid "Query, sent by the server (Python)"
-msgstr ""
+msgstr "Query，由服务器发送（Python）"
 
 #: docs/python/operations/server/query.md
 msgid "There is nothing to write: a handler without `on_query` already answers *Query*. This one only cares about the keys it receives."
@@ -9651,7 +9651,7 @@ msgstr ""
 
 #: docs/python/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Python)"
-msgstr ""
+msgstr "Discover Versions，由服务器发送（Python）"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the handler does, the library answers with 3.0, 2.1 and 2.0, in that order."
@@ -9667,7 +9667,7 @@ msgstr ""
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Python)"
-msgstr ""
+msgstr "Set Endpoint Role，由服务器发送（Python）"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. `serve` returns when that happens."
@@ -9731,7 +9731,7 @@ msgstr ""
 
 #: docs/go/operations.md
 msgid "`client.NewBatch()`, `client.SendBatch` ([batches](1))"
-msgstr ""
+msgstr "`client.NewBatch()`、`client.SendBatch`（[批处理](1)）"
 
 #: docs/go/operations.md
 msgid "`client.Retire(ctx, id, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([Destroy](1))"
@@ -9867,7 +9867,7 @@ msgstr ""
 
 #: docs/go/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `TagDerivationParameters`."
-msgstr ""
+msgstr "**必需。** *Derivation Parameters*。标签为 `TagDerivationParameters` 的条目。"
 
 #: docs/go/operations/create-split-key.md
 msgid "Create Split Key (Go)"
@@ -9915,7 +9915,7 @@ msgstr ""
 
 #: docs/go/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `TagKeyWrappingSpecification`."
-msgstr ""
+msgstr "*Key Wrapping Specification*：在返回密钥之前将其包装。标签为 `TagKeyWrappingSpecification` 的条目。"
 
 #: docs/go/operations/export.md
 msgid "Export (Go)"
@@ -9991,7 +9991,7 @@ msgstr ""
 
 #: docs/go/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `TagRevocationReason`."
-msgstr ""
+msgstr "*Revocation Reason*。在 KMIP 2.x 中是必需的。标签为 `TagRevocationReason` 的条目。"
 
 #: docs/go/operations/deactivate.md
 msgid "Deactivate (Go)"
@@ -10007,7 +10007,7 @@ msgstr ""
 
 #: docs/go/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `TagDeactivationReason`."
-msgstr ""
+msgstr "*Deactivation Reason*。标签为 `TagDeactivationReason` 的条目。"
 
 #: docs/go/operations/destroy.md
 msgid "Destroy (Go)"
@@ -10135,7 +10135,7 @@ msgstr ""
 
 #: docs/go/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `TagAttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*：所需的属性；为空时表示全部。标签为 `TagAttributeReference` 的条目。"
 
 #: docs/go/operations/get-attribute-list.md
 msgid "Get Attribute List (Go)"
@@ -10151,7 +10151,7 @@ msgstr ""
 
 #: docs/go/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `TagAttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*：对象具有的属性。标签为 `TagAttributeReference` 的条目。"
 
 #: docs/go/operations/add-attribute.md
 msgid "Add Attribute (Go)"
@@ -10207,7 +10207,7 @@ msgstr ""
 
 #: docs/go/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `TagAttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*：要删除的属性，包括它的所有值。标签为 `TagAttributeReference` 的条目。"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Adjust Attribute (Go)"
@@ -10231,11 +10231,11 @@ msgstr ""
 
 #: docs/go/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `TagAttributeReference`."
-msgstr ""
+msgstr "**必需。** *Attribute Reference*：要调整的属性。标签为 `TagAttributeReference` 的条目。"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent). An item with tag `TagAdjustmentValue`."
-msgstr ""
+msgstr "*Adjustment Value*：变化多少（没有给出时为一）。标签为 `TagAdjustmentValue` 的条目。"
 
 #: docs/go/operations/encrypt.md
 msgid "Encrypt (Go)"
@@ -10255,7 +10255,7 @@ msgstr ""
 
 #: docs/go/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `TagCryptographicParameters`."
-msgstr ""
+msgstr "*Cryptographic Parameters*（模式、填充、哈希算法……）；没有给出时使用密钥的。标签为 `TagCryptographicParameters` 的条目。"
 
 #: docs/go/operations/decrypt.md
 msgid "Decrypt (Go)"
@@ -10847,7 +10847,7 @@ msgstr ""
 
 #: docs/go/operations/server/notify.md
 msgid "Notify, sent by the server (Go)"
-msgstr ""
+msgstr "Notify，由服务器发送（Go）"
 
 #: docs/go/operations/server/notify.md
 msgid "A handler that prints what changed."
@@ -10867,7 +10867,7 @@ msgstr ""
 
 #: docs/go/operations/server/query.md
 msgid "Query, sent by the server (Go)"
-msgstr ""
+msgstr "Query，由服务器发送（Go）"
 
 #: docs/go/operations/server/query.md
 msgid "There is nothing to write: an empty `Handler` gives the library's answer."
@@ -10879,7 +10879,7 @@ msgstr ""
 
 #: docs/go/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Go)"
-msgstr ""
+msgstr "Discover Versions，由服务器发送（Go）"
 
 #: docs/go/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the `Handler` has, the library answers this one by itself."
@@ -10891,7 +10891,7 @@ msgstr ""
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Go)"
-msgstr ""
+msgstr "Set Endpoint Role，由服务器发送（Go）"
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Serves on the client's own connection, and goes on as a client when the server gives the roles back."
@@ -11391,11 +11391,11 @@ msgstr ""
 
 #: docs/node/operations/server/notify.md
 msgid "Notify, sent by the server (Node.js)"
-msgstr ""
+msgstr "Notify，由服务器发送（Node.js）"
 
 #: docs/node/operations/server/query.md
 msgid "Query, sent by the server (Node.js)"
-msgstr ""
+msgstr "Query，由服务器发送（Node.js）"
 
 #: docs/node/operations/server/query.md
 msgid "There is nothing to write: a handler without `onQuery` already answers *Query*. This one only cares about the keys it receives."
@@ -11407,7 +11407,7 @@ msgstr ""
 
 #: docs/node/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Node.js)"
-msgstr ""
+msgstr "Discover Versions，由服务器发送（Node.js）"
 
 #: docs/node/operations/server/discover-versions.md
 msgid "A handler is not told which versions were asked for. The version the server uses in each message is told to [`onMessage`](1), before the functions for its requests; `onQuery` receives it too."
@@ -11415,7 +11415,7 @@ msgstr ""
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Node.js)"
-msgstr ""
+msgstr "Set Endpoint Role，由服务器发送（Node.js）"
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. The promise of `serve` resolves when that happens."
