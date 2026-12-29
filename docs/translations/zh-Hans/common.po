@@ -519,7 +519,7 @@ msgstr "[把密钥带到云平台](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The keys of tapes](1)"
-msgstr ""
+msgstr "[磁带的密钥](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Moving keys to another server](1)"
@@ -775,11 +775,11 @@ msgstr "[命令行：kmipkit](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The server and the connection](1)"
-msgstr ""
+msgstr "[服务器与连接](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The keys themselves: made, exported, imported](1)"
-msgstr ""
+msgstr "[密钥本身：创建、导出、导入](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The life of a key](1)"
@@ -787,35 +787,35 @@ msgstr "[密钥的生命周期](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The certificates of the server](1)"
-msgstr ""
+msgstr "[服务器的证书](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Files sealed with envelope encryption](1)"
-msgstr ""
+msgstr "[用信封加密密封的文件](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The objects of a server moved to another](1)"
-msgstr ""
+msgstr "[把一台服务器的对象转移到另一台](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The keys of the server and the policies](1)"
-msgstr ""
+msgstr "[服务器的密钥与策略](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[A program with secrets of the server](1)"
-msgstr ""
+msgstr "[使用服务器中机密的程序](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The names of a vendor](1)"
-msgstr ""
+msgstr "[厂商的名称](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Any operation of KMIP, and the messages themselves](1)"
-msgstr ""
+msgstr "[KMIP 的任意操作，以及消息本身](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[What the library does, and with which command](1)"
-msgstr ""
+msgstr "[库的功能以及对应的命令](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Its README](1)"
@@ -939,7 +939,7 @@ msgstr "[服务器一览（英文）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[What has passed against a real server](1)"
-msgstr ""
+msgstr "[对真实服务器通过了什么（英文）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Cosmian KMS 5.31.0](1)"
@@ -1063,7 +1063,7 @@ msgstr "[从 1.4.0 升级到 1.5.0](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Upgrading from 1.5.0 to 1.5.1](1)"
-msgstr ""
+msgstr "[从 1.5.0 升级到 1.5.1](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Rust](1)"
@@ -1547,7 +1547,7 @@ msgstr "[0086. Crypto-agility does the same in the eight languages](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0087. The OpenSSL inside the packages is one that OpenSSL supports](1)"
-msgstr ""
+msgstr "[0087. The OpenSSL inside the packages is one that OpenSSL supports](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0088. The documentation in several languages](1)"
@@ -1635,15 +1635,15 @@ msgstr "Node.js"
 
 #: README.md
 msgid "Client profile"
-msgstr ""
+msgstr "客户端 profile"
 
 #: README.md
 msgid "KMIP 2.0"
-msgstr ""
+msgstr "KMIP 2.0"
 
 #: README.md
 msgid "KMIP 2.1"
-msgstr ""
+msgstr "KMIP 2.1"
 
 #: README.md
 msgid "KMIP 3.0"
@@ -1651,75 +1651,75 @@ msgstr "KMIP 3.0"
 
 #: README.md
 msgid "Baseline Client"
-msgstr ""
+msgstr "Baseline Client"
 
 #: README.md
 msgid "HTTPS Client"
-msgstr ""
+msgstr "HTTPS Client"
 
 #: README.md
 msgid "XML Client"
-msgstr ""
+msgstr "XML Client"
 
 #: README.md
 msgid "JSON Client"
-msgstr ""
+msgstr "JSON Client"
 
 #: README.md
 msgid "Symmetric Key Lifecycle Client"
-msgstr ""
+msgstr "Symmetric Key Lifecycle Client"
 
 #: README.md
 msgid "Basic Symmetric Key Foundry Client"
-msgstr ""
+msgstr "Basic Symmetric Key Foundry Client"
 
 #: README.md
 msgid "Intermediate Symmetric Key Foundry Client"
-msgstr ""
+msgstr "Intermediate Symmetric Key Foundry Client"
 
 #: README.md
 msgid "Advanced Symmetric Key Foundry Client"
-msgstr ""
+msgstr "Advanced Symmetric Key Foundry Client"
 
 #: README.md
 msgid "Asymmetric Key Lifecycle Client"
-msgstr ""
+msgstr "Asymmetric Key Lifecycle Client"
 
 #: README.md
 msgid "Basic Cryptographic Client"
-msgstr ""
+msgstr "Basic Cryptographic Client"
 
 #: README.md
 msgid "Advanced Cryptographic Client"
-msgstr ""
+msgstr "Advanced Cryptographic Client"
 
 #: README.md
 msgid "RNG Cryptographic Client"
-msgstr ""
+msgstr "RNG Cryptographic Client"
 
 #: README.md
 msgid "Opaque Managed Object Store Client"
-msgstr ""
+msgstr "Opaque Managed Object Store Client"
 
 #: README.md
 msgid "Storage Array with Self-Encrypting Drives Client"
-msgstr ""
+msgstr "Storage Array with Self-Encrypting Drives Client"
 
 #: README.md
 msgid "Tape Library Client"
-msgstr ""
+msgstr "Tape Library Client"
 
 #: README.md
 msgid "AES XTS Client"
-msgstr ""
+msgstr "AES XTS Client"
 
 #: README.md
 msgid "Quantum Safe Client"
-msgstr ""
+msgstr "Quantum Safe Client"
 
 #: README.md
 msgid "PKCS#11 Client"
-msgstr ""
+msgstr "PKCS#11 Client"
 
 #: README.md
 msgid "Where to go next"
@@ -2243,7 +2243,7 @@ msgstr "把 KMS 中的密钥带到 AWS、Azure 或 Google，并按它们的导�
 
 #: docs/rust.md
 msgid "Name the key of a tape, and find it by what the tape says, as the *Tape Library Client* profile asks (from 1.6.0 on)"
-msgstr ""
+msgstr "按 *Tape Library Client* profile 的要求，为磁带的密钥命名，并根据磁带上的信息查找它（自 1.6.0 起）"
 
 #: docs/rust.md
 msgid "Move the keys of a server to another (from 1.3.0 on)"
@@ -2399,7 +2399,7 @@ msgstr "由 KMS 为 AWS、Azure 或 Google 包装 KMS 中的一个密钥，写�
 
 #: crates/kmipkit/examples/README.md
 msgid "The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](1)). From 1.6.0 on"
-msgstr ""
+msgstr "磁带的密钥，按 *Tape Library Client* profile 的要求：用磁带的条形码和 KAD 创建，并通过 KAD 查找（[指南](1)）。自 1.6.0 起"
 
 #: crates/kmipkit/examples/README.md
 msgid "The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](1)."
@@ -2862,10 +2862,8 @@ msgid "Importing and exporting keys"
 msgstr "导入和导出密钥"
 
 #: docs/rust/keys.md
-#, fuzzy
-#| msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should be neither."
 msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should never be let out."
-msgstr "**取出，明文形式。** *Get* 返回该对象。只有当密钥可提取且不敏感时，服务器才允许取出；而许多密钥两个条件都不应该满足。"
+msgstr "**取出，明文形式。** *Get* 返回该对象。只有当密钥可提取且不敏感时，服务器才允许取出；而许多密钥绝不应该允许取出。"
 
 #: docs/rust/keys.md
 msgid "A secret for the program's settings"
@@ -3873,11 +3871,11 @@ msgstr "已包装的密钥，用于 `gcloud kms keys versions import`"
 
 #: docs/rust/tape.md
 msgid "From 1.6.0 on. What each attribute is for, what the profile gives as limits and what is left to your program are on the [page for every language](1)."
-msgstr ""
+msgstr "自 1.6.0 起。每个属性的用途、profile 规定的限制以及留给你的程序处理的事项，见[适用于所有语言的页面](1)。"
 
 #: docs/rust/tape.md
 msgid "When the tape is back in the drive, its KAD finds the key:"
-msgstr ""
+msgstr "磁带回到驱动器时，用它的 KAD 就能找到密钥："
 
 #: docs/rust/tape.md
 msgid "Function"
@@ -3885,15 +3883,15 @@ msgstr "函数"
 
 #: docs/rust/tape.md
 msgid "Only the second"
-msgstr ""
+msgstr "仅第二个"
 
 #: docs/rust/tape.md
 msgid "The text that the second has, `6261636B75702D3030303432` here: for a log, or for the table of tapes of the program"
-msgstr ""
+msgstr "第二个所含的文本，这里是 `6261636B75702D3030303432`：用于日志，或用于程序的磁带表"
 
 #: docs/rust/tape.md
 msgid "`TapeFormat` is `Lto`, `Lto4`, `Lto5`, `Lto6` or `Lto7` ([the formats](1))."
-msgstr ""
+msgstr "`TapeFormat` 是 `Lto`、`Lto4`、`Lto5`、`Lto6` 或 `Lto7`（[各种格式](1)）。"
 
 #: docs/rust/transfer.md
 msgid "From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are on the [page for every language](1)."
@@ -4381,11 +4379,11 @@ msgstr "Date Time"
 
 #: docs/c/messages.md
 msgid "Date Time Extended"
-msgstr ""
+msgstr "Date Time Extended"
 
 #: docs/c/messages.md
 msgid "Interval"
-msgstr ""
+msgstr "Interval"
 
 #: docs/c/messages.md
 msgid "What to know of them ([decision 0065](1)):"
@@ -4881,7 +4879,7 @@ msgstr "从响应中无法判断。"
 
 #: docs/c/vendors.md
 msgid "To have the constants of the product in the library, for everybody: [adding a vendor](1)."
-msgstr ""
+msgstr "要让库为所有人提供该产品的常量，参见[添加厂商](1)。"
 
 #: docs/c/diagnostics.md
 msgid "To find out"
@@ -5333,7 +5331,7 @@ msgstr "由 KMS 为 AWS、Azure 或 Google 包装 KMS 中的一个密钥，写�
 
 #: bindings/java/examples/README.md
 msgid "The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](1)). From 1.6.0 on."
-msgstr ""
+msgstr "磁带的密钥，按 *Tape Library Client* profile 的要求：用磁带的条形码和 KAD 创建，并通过 KAD 查找（[指南](1)）。自 1.6.0 起。"
 
 #: bindings/java/examples/README.md
 msgid "The server is named with environment variables, the same ones as for the Rust and C examples:"
@@ -6345,19 +6343,19 @@ msgstr "KMS 拒绝了某个步骤，消息会指明是哪一步。`hint()` 说�
 
 #: docs/java/tape.md
 msgid "The *Alternative Name* and the *Application Specific Information*"
-msgstr ""
+msgstr "*Alternative Name* 和 *Application Specific Information*"
 
 #: docs/java/tape.md
 msgid "The text that the second has: for a log, or for the table of tapes of the program"
-msgstr ""
+msgstr "第二个所含的文本：用于日志，或用于程序的磁带表"
 
 #: docs/java/tape.md
 msgid "`TapeFormat` is `LTO`, `LTO4`, `LTO5`, `LTO6` or `LTO7` ([the formats](1))."
-msgstr ""
+msgstr "`TapeFormat` 是 `LTO`、`LTO4`、`LTO5`、`LTO6` 或 `LTO7`（[各种格式](1)）。"
 
 #: docs/java/tape.md
 msgid "A KAD is longer than its format allows, both are empty, or the barcode is. The message says which. Nothing was sent"
-msgstr ""
+msgstr "某个 KAD 超过了其格式允许的长度，或者两个 KAD 都为空，或者条形码为空。消息会指明是哪一种。没有发送任何内容"
 
 #: docs/java/transfer.md
 msgid "Its identifier in each server"
@@ -6889,7 +6887,7 @@ msgstr "一个 `Client` 同一时间只用于一个调用；在使用[连接池]
 
 #: docs/csharp/tape.md
 msgid "`Tape` has three functions. They ask nothing of the KMS: two of them give a list of attributes, to which the program adds the rest of the request. To make the key:"
-msgstr ""
+msgstr "`Tape` 有三个函数。它们不向 KMS 请求任何内容：其中两个返回一个属性列表，由程序补上请求的其余部分。创建密钥："
 
 #: docs/csharp/transfer.md
 msgid "Both clients are the same one, or only one identifier of the wrapping key is given. Nothing was sent"
@@ -7029,7 +7027,7 @@ msgstr "报告"
 
 #: docs/cpp/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP. From 1.6.0 on."
-msgstr ""
+msgstr "产品自有的枚举以其标签命名，用该标签来请求它的值，就像用 KMIP 的标签请求 KMIP 的枚举值一样。自 1.6.0 起。"
 
 #: docs/cpp/byok.md
 msgid "`kek_id` is missing for Azure, or given for another. Nothing was sent"
@@ -7804,10 +7802,8 @@ msgid "Sending and reading"
 msgstr "发送与读取"
 
 #: docs/python/vendors.md
-#, fuzzy
-#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr "之后，JSON 和 XML 中的名称、供人阅读的文本以及对产品版本的检查，都与其他任何产品相同。再次加载同一个文件不会改变任何内容。如果文件不符合格式，或者其内容与库已有的该产品的表不一致，就会遭到拒绝，并给出原因以及不符合格式之处的行号：`InvalidArgument`。文件中的厂商属性会接受检查，但不会保留：它们不需要表（[按厂商和名称](1)）。自 1.5.0 起。要让库为所有人提供该产品的常量，参见[添加厂商](2)。"
+msgstr "之后，JSON 和 XML 中的名称、供人阅读的文本以及对产品版本的检查，都与其他任何产品相同。再次加载同一个文件不会改变任何内容。不符合格式的文件会遭到拒绝，一条错误的文本中会列出所有问题，每个问题都附有行号以及应有的内容（`kmipkit vendor check` 会给出同样的说明，[而且早于程序](1)）；如果其内容与库已有的该产品的表不一致，也会遭到拒绝：`InvalidArgument`。文件中的厂商属性会接受检查，但不会保留：它们不需要表（[按厂商和名称](2)）。自 1.5.0 起；当时没有 `format` 的文件仍然可以加载。"
 
 #: docs/python/diagnostics.md
 msgid "Also in the event"
@@ -7839,7 +7835,7 @@ msgstr "KMS 拒绝了某个步骤，消息会指明是哪一步。`hint` 说明�
 
 #: docs/python/tape.md
 msgid "The *Alternative Name* and the *Application Specific Information*, as `Attributes`"
-msgstr ""
+msgstr "*Alternative Name* 和 *Application Specific Information*，以 `Attributes` 形式给出"
 
 #: docs/python/transfer.md
 msgid "Another `KmipError`"
@@ -7971,7 +7967,7 @@ msgstr "Windows 10 或更高版本"
 
 #: docs/node/settings.md
 msgid "[Below](1)"
-msgstr ""
+msgstr "[见下文](1)"
 
 #: docs/node/settings.md
 msgid "Read by"
@@ -8031,7 +8027,7 @@ msgstr "Utimaco ESKM 8.54.9"
 
 #: docs/tape.md
 msgid "What is refused"
-msgstr ""
+msgstr "哪些会遭到拒绝"
 
 #: docs/transfer.md
 msgid "State"
@@ -8099,7 +8095,7 @@ msgstr "运行"
 
 #: docs/agility/central-server.md
 msgid "Commands"
-msgstr ""
+msgstr "命令"
 
 #: docs/agility/central-server.md
 msgid "Command"
@@ -8135,7 +8131,7 @@ msgstr "JSON"
 
 #: docs/cli/coverage.md
 msgid "With"
-msgstr ""
+msgstr "使用的命令"
 
 #: docs/terraform.md
 msgid "Destroying"
@@ -8155,7 +8151,7 @@ msgstr "运行"
 
 #: docs/vendors.md
 msgid "In code"
-msgstr ""
+msgstr "在代码中"
 
 #: docs/profiles.md
 msgid "Point"
