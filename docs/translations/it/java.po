@@ -2098,10 +2098,8 @@ msgid "For the kind `PENDING`, what to give to *Poll*; empty otherwise."
 msgstr "Per il tipo `PENDING`, ciò che si deve dare a *Poll*; altrimenti vuoto."
 
 #: docs/java/errors.md
-#, fuzzy
-#| msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
 msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr "Se è certo che il server non ha ricevuto nulla. False una volta che una chiamata che invia più richieste (`retire`, `rewrap`, un trasferimento) ne ha inviata una, qualunque cosa la fermi (dalla 1.6.0)."
+msgstr "Se è certo che il server non ha ricevuto nulla. False una volta che una chiamata che invia più richieste (`retire`, `rewrap`, un trasferimento, un compito di [agilità crittografica](1)) ne ha inviata una, qualunque cosa la fermi (dalla 1.6.0)."
 
 #: docs/java/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`; `UNKNOWN` is one of a newer kmipkit_c), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is null, empty or 0 (`ttlvOffset` is then -1). Empty if the failure has none of them."
@@ -2208,10 +2206,8 @@ msgid "The request hook (`ClientOptions.requestHook`) refused the request, or ga
 msgstr "L'hook delle richieste (`ClientOptions.requestHook`) ha rifiutato la richiesta, o ne ha restituita una che cambia ciò che ha scritto il programma; il suo motivo è nel messaggio ([controllare le richieste](1))."
 
 #: docs/java/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothingWasSent()` says (from 1.6.0 on)."
-msgstr "No, tranne per una chiamata che invia più richieste (`retire`, `rewrap`, un trasferimento) e che viene rifiutata dopo la prima: lo dice `nothing_was_sent` (dalla 1.6.0)"
+msgstr "No, tranne per una chiamata che invia più richieste (`retire`, `rewrap`, un trasferimento, un compito di [agilità crittografica](1)) e che viene rifiutata dopo la prima: lo dice `nothingWasSent()` (dalla 1.6.0)."
 
 #: docs/java/errors.md
 msgid "The binding was given something it cannot pass on: no host in the options, a field the operation requires left out (`objectType: is required`, the setter's name), a text with a NUL character (U+0000) or half of a surrogate pair, an item whose tag is not one, a product the library has no tables for; a profile the library does not have, a version not written `major.minor.patch` (`Profile.find`), a profile file that cannot be read or is refused, or that lacks the version asked for (`Profile.fromFile`, `Profile.load`, `Profile.validate`)."
@@ -5826,10 +5822,8 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5
 msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 e 1.5.1, con il tag `java-v1.5.1`. Il workflow di release compila ognuna, con il jar, i suoi sorgenti, il suo Javadoc e il pom, e pubblica quei file su Maven Central, firmati, come `io.github.kmipkit:kmipkit:X.Y.Z` ([release](1)). Il Javadoc è il `-javadoc.jar` pubblicato con esso; il progetto non ospita nessun sito web del Javadoc."
 
 #: docs/java/stability.md
-#, fuzzy
-#| msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
 msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
-msgstr "[`bindings/java/CHANGELOG.md`](1): una sezione per release, e ciò che non è ancora pubblicato sotto *Unreleased*."
+msgstr "[`bindings/java/CHANGELOG.md`](1): una sezione per release, e ciò che non è ancora pubblicato sotto *Unreleased* e in [`docs/changes`](2)."
 
 #: docs/java/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). Between two releases, the interface of `main` can change from one commit to the next."
