@@ -3855,7 +3855,7 @@ msgstr ""
 
 #: docs/java/concurrency.md
 msgid "A `Transport`"
-msgstr ""
+msgstr "Un `Transport`"
 
 #: docs/java/concurrency.md
 msgid "An `AsyncTransport`"
