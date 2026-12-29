@@ -2883,143 +2883,143 @@ msgstr "`Settings` 汇集了 `ClientOptions`、`Call`、`Batch` 和 `Client.SetS
 
 #: docs/csharp/settings.md
 msgid "Callback invoked for every request, response, reconnection, retry, and failure ([diagnostics](1))."
-msgstr ""
+msgstr "对每个请求、响应、重新连接、重试和失败调用的回调（[诊断](1)）。"
 
 #: docs/csharp/settings.md
 msgid "Function asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1))."
-msgstr ""
+msgstr "在每个请求离开之前询问的函数：发送它、拒绝它，或加上字段后发送（[检查请求](1)）。"
 
 #: docs/csharp/settings.md
 msgid "`null` (off)"
-msgstr ""
+msgstr "`null`（关闭）"
 
 #: docs/csharp/settings.md
 msgid "Maximum bytes kept of an unreadable response in `KmipException.UnreadAnswer` ([below](1)). `0` disables over a connection default; negative throws `ArgumentOutOfRangeException`."
-msgstr ""
+msgstr "在 `KmipException.UnreadAnswer` 中最多保留多少字节的无法读取的响应（[见下文](1)）。`0` 关闭它，优先于连接的默认值；负数会抛出 `ArgumentOutOfRangeException`。"
 
 #: docs/csharp/settings.md
 msgid "When a server answer arrives whole but cannot be decoded as KMIP, `WithKeepUnreadAnswer(bytes)` retains up to `bytes` (capped at `UnreadAnswer.Max`, 1 MiB) inside `KmipLibraryException.UnreadAnswer`:"
-msgstr ""
+msgstr "当服务器的响应完整到达而不能解码为 KMIP 时，`WithKeepUnreadAnswer(bytes)` 会在 `KmipLibraryException.UnreadAnswer` 中最多保留 `bytes` 个字节（上限为 `UnreadAnswer.Max`，1 MiB）："
 
 #: docs/csharp/settings.md
 msgid "Effect"
-msgstr ""
+msgstr "作用"
 
 #: docs/csharp/settings.md
 msgid "Inherit next level (off at connection level)."
-msgstr ""
+msgstr "继承下一级（在连接级别为关闭）。"
 
 #: docs/csharp/settings.md
 msgid "Explicitly disable (useful on `Call` or `Batch` to override a connection setting)."
-msgstr ""
+msgstr "明确关闭（在 `Call` 或 `Batch` 上用于覆盖连接的设置）。"
 
 #: docs/csharp/settings.md
 msgid "Positive `int`"
-msgstr ""
+msgstr "正的 `int`"
 
 #: docs/csharp/settings.md
 msgid "Keep up to that many bytes (capped at 1 MiB)."
-msgstr ""
+msgstr "最多保留这么多字节（上限为 1 MiB）。"
 
 #: docs/csharp/settings.md
 msgid "Negative `int`"
-msgstr ""
+msgstr "负的 `int`"
 
 #: docs/csharp/settings.md
 msgid "Throws `ArgumentOutOfRangeException`."
-msgstr ""
+msgstr "抛出 `ArgumentOutOfRangeException`。"
 
 #: docs/csharp/settings.md
 msgid "Off by default and never enabled by any profile because an unreadable answer may contain keys or passwords. Call `error.UnreadAnswer?.Erase()` after inspection ([secrets](1))."
-msgstr ""
+msgstr "默认关闭，也绝不会由任何 profile 启用，因为无法读取的响应可能含有密钥或密码。请在查看之后调用 `error.UnreadAnswer?.Erase()`（[机密信息](1)）。"
 
 #: docs/csharp/settings.md
 msgid "After `Client.Connect`, these methods update the connection for subsequent calls (on a `Pool`-lent `Client`, changes revert when the client is disposed):"
-msgstr ""
+msgstr "在 `Client.Connect` 之后，以下方法为后续的调用更新连接（在 `Pool` 借出的 `Client` 上，更改在释放客户端时恢复）："
 
 #: docs/csharp/settings.md
 msgid "`Client` method"
-msgstr ""
+msgstr "`Client` 的方法"
 
 #: docs/csharp/settings.md
 msgid "Overrides compatibility settings from now on; unset fields stay unchanged."
-msgstr ""
+msgstr "从现在起覆盖兼容性设置；没有设置的字段保持不变。"
 
 #: docs/csharp/settings.md
 msgid "Returns the effective `Settings` currently in force."
-msgstr ""
+msgstr "返回当前有效的 `Settings`。"
 
 #: docs/csharp/settings.md
 msgid "Appends a KMIP Credential sent on subsequent requests."
-msgstr ""
+msgstr "追加一个随后续请求发送的 KMIP Credential。"
 
 #: docs/csharp/settings.md
 msgid "Removes all matching credentials; returns `true` if any were removed."
-msgstr ""
+msgstr "移除所有相符的凭据；如果移除了任何凭据则返回 `true`。"
 
 #: docs/csharp/settings.md
 msgid "Enables a vendor extension product on this connection."
-msgstr ""
+msgstr "在该连接上启用一个厂商扩展产品。"
 
 #: docs/csharp/settings.md
 msgid "Shorthand for updating `UnreadableAttributes`."
-msgstr ""
+msgstr "更新 `UnreadableAttributes` 的简写。"
 
 #: docs/csharp/settings.md
 msgid "Installs, replaces, or clears (`null`) the trace callback."
-msgstr ""
+msgstr "设置、替换或清除（`null`）跟踪回调。"
 
 #: docs/csharp/settings.md
 msgid "Installs, replaces, or clears (`null`) the request hook ([checking requests](1))."
-msgstr ""
+msgstr "设置、替换或清除（`null`）请求钩子（[检查请求](1)）。"
 
 #: docs/csharp/settings.md
 msgid "`Pool` settings are fixed at creation; override per request using a `Call`. An `AsyncPool` has the methods of this table; they do not wait, and change it for every thread ([changing the pool](1))."
-msgstr ""
+msgstr "`Pool` 的设置在创建时固定；请用 `Call` 针对单个请求覆盖它们。`AsyncPool` 有此表中的各方法；它们不等待，并为每个线程更改它（[更改连接池](1)）。"
 
 #: docs/csharp/settings.md
 msgid "`Call` holds per-request overrides for `client.Send(request, call)`, `client.SendRaw(request, call)`, `client.ValidateRequest(request, call)`, `client.PreviewRequest(request, call)`, and the corresponding `AsyncPool` methods:"
-msgstr ""
+msgstr "`Call` 含有针对单个请求的覆盖设置，用于 `client.Send(request, call)`、`client.SendRaw(request, call)`、`client.ValidateRequest(request, call)`、`client.PreviewRequest(request, call)` 以及相应的 `AsyncPool` 方法："
 
 #: docs/csharp/settings.md
 msgid "*Asynchronous Indicator* (`KmipKit.Spec.AsynchronousIndicator`)."
-msgstr ""
+msgstr "*Asynchronous Indicator*（`KmipKit.Spec.AsynchronousIndicator`）。"
 
 #: docs/csharp/settings.md
 msgid "Appends a vendor extension field to the request payload."
-msgstr ""
+msgstr "在请求载荷中追加一个厂商扩展字段。"
 
 #: docs/csharp/settings.md
 msgid "Sends enumeration values without version-table validation."
-msgstr ""
+msgstr "发送枚举值而不对照版本的表进行检查。"
 
 #: docs/csharp/settings.md
 msgid "`null` (inherit)"
-msgstr ""
+msgstr "`null`（继承）"
 
 #: docs/csharp/settings.md
 msgid "Same meaning as on `ClientOptions`, scoped to this call."
-msgstr ""
+msgstr "含义与 `ClientOptions` 上的相同，只用于该调用。"
 
 #: docs/csharp/settings.md
 msgid "Per-call exchange deadline (`TimeSpan.Zero` refused; negative disables bound). Over a transport of the program's own, `Client.Over` refuses it before anything is sent, unless the transport has `LimitNextExchange`; `AsyncPool.Over` applies it."
-msgstr ""
+msgstr "针对单个调用的交互期限（`TimeSpan.Zero` 会遭到拒绝；负数表示取消限制）。使用程序自己的传输时，除非该传输有 `LimitNextExchange`，否则 `Client.Over` 会在发送任何内容之前拒绝它；`AsyncPool.Over` 则会应用它。"
 
 #: docs/csharp/settings.md
 msgid "`null`: none is sent"
-msgstr ""
+msgstr "`null`：不发送"
 
 #: docs/csharp/settings.md
 msgid "`null`: the connection's"
-msgstr ""
+msgstr "`null`：连接的设置"
 
 #: docs/csharp/settings.md
 msgid "Applies all non-null fields from `Settings`."
-msgstr ""
+msgstr "应用 `Settings` 中所有不为 null 的字段。"
 
 #: docs/csharp/settings.md
 msgid "`Batch` exposes the same override methods (`WithOnError`, `WithAsynchronous`, `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`, `WithClientCorrelationValue`, `WithHeaderFields`, `WithSettings`), applied to the entire batch message ([batches](1)). Here `WithKeepUnreadAnswer` takes an `int`, not null, and `WithClientCorrelationValue(null)` throws `ArgumentNullException`. `WithValuesAsGiven()`, from 1.5.0 on, is for the requests added after. `Extensions(receipt, items)` gives fields of a vendor to one of its requests. `WithKeepPayloads(bool)`, off by default, says whether `BatchResults.Payload` gives the payload of every answer, from 1.5.0 on ([each item has its own outcome](2))."
-msgstr ""
+msgstr "`Batch` 提供同样的覆盖方法（`WithOnError`、`WithAsynchronous`、`WithTagNames`、`WithEnumerationNames`、`WithMaskNames`、`WithExtensionNames`、`WithJsonNumbers`、`WithJsonDateTimes`、`WithStructureTypes`、`WithXmlNamespace`、`WithTextReading`、`WithUnreadableAttributes`、`WithKeepUnreadAnswer`、`WithIdentifierCheck`、`WithExchangeTimeout`、`WithClientCorrelationValue`、`WithHeaderFields`、`WithSettings`），应用于批处理的整条消息（[批处理](1)）。在这里，`WithKeepUnreadAnswer` 接受 `int` 而不接受 null，`WithClientCorrelationValue(null)` 会抛出 `ArgumentNullException`。`WithValuesAsGiven()`（自 1.5.0 起）用于之后加入的请求。`Extensions(receipt, items)` 为其中一个请求给出厂商的字段。默认关闭的 `WithKeepPayloads(bool)` 说明 `BatchResults.Payload` 是否给出每个响应的载荷，自 1.5.0 起（[每个条目有自己的结果](2)）。"
 
 #: docs/csharp/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientOptions.HeaderFields`), for a call (`Call.HeaderFields`) or for a batch (`Batch.WithHeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
@@ -3035,55 +3035,55 @@ msgstr "*Time Stamp*：`TimeStamp.Omitted`、`TimeStamp.Now`，或使用 `TimeSt
 
 #: docs/csharp/settings.md
 msgid "`ListenerOptions` constructor takes the bind address (`\"0.0.0.0:5696\"` or `\"127.0.0.1:0\"`):"
-msgstr ""
+msgstr "`ListenerOptions` 的构造函数接受绑定地址（`\"0.0.0.0:5696\"` 或 `\"127.0.0.1:0\"`）："
 
 #: docs/csharp/settings.md
 msgid "required (one form)"
-msgstr ""
+msgstr "必需（其中一种形式）"
 
 #: docs/csharp/settings.md
 msgid "Listener certificate and private key PEM files."
-msgstr ""
+msgstr "监听器的证书和私钥 PEM 文件。"
 
 #: docs/csharp/settings.md
 msgid "Same, in memory."
-msgstr ""
+msgstr "同上，在内存中。"
 
 #: docs/csharp/settings.md
 msgid "Same, as PKCS#12."
-msgstr ""
+msgstr "同上，为 PKCS#12。"
 
 #: docs/csharp/settings.md
 msgid "Passphrase for an encrypted PEM private key."
-msgstr ""
+msgstr "已加密 PEM 私钥的口令。"
 
 #: docs/csharp/settings.md
 msgid "Trusted CA certificates for verifying connecting servers."
-msgstr ""
+msgstr "用来验证所连接服务器的受信任 CA 证书。"
 
 #: docs/csharp/settings.md
 msgid "Accept any peer without client cert verification. Tests only. `options.VerifiesClients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on)."
-msgstr ""
+msgstr "接受任何对端，不验证客户端证书。只用于测试。`options.VerifiesClients` 说明使用这些选项的监听器是否要求该证书：除非设置了此项，否则为 true（自 1.4.0 起）。"
 
 #: docs/csharp/settings.md
 msgid "Wire encoding over raw TLS."
-msgstr ""
+msgstr "直接基于 TLS 时的传输编码。"
 
 #: docs/csharp/settings.md
 msgid "raw TLS"
-msgstr ""
+msgstr "直接 TLS"
 
 #: docs/csharp/settings.md
 msgid "Accept HTTPS `POST` requests (default path `\"/kmip\"`). A path turns `Https` on by itself."
-msgstr ""
+msgstr "接受 HTTPS `POST` 请求（默认路径为 `\"/kmip\"`）。给出路径自身就会开启 `Https`。"
 
 #: docs/csharp/settings.md
 msgid "Read/write timeout on accepted connections (`TimeSpan.Zero` refused)."
-msgstr ""
+msgstr "已接受的连接上的读写超时（`TimeSpan.Zero` 会遭到拒绝）。"
 
 #: docs/csharp/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused."
-msgstr ""
+msgstr "与已连接的服务器进行的整个 TLS 握手可以用多长时间，无论其各次读取和写入如何分布：超过之后，握手失败并关闭连接，这样偶尔发送一个字节的一方就无法一直占用它。负数：除每次读取和写入的 `Timeout` 之外没有限制；`TimeSpan.Zero` 会遭到拒绝。"
 
 #: docs/csharp/settings.md
 msgid "120 seconds, or `Timeout` if that is longer; none if that is off"
@@ -3091,7 +3091,7 @@ msgstr "120 秒；如果 `Timeout` 更长，则以它为准；如果它已关闭
 
 #: docs/csharp/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `ErrorKind.Timeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused. From 1.2.0 on."
-msgstr ""
+msgstr "一条完整消息在连接上可以用多长时间，从第一个字节到最后一个字节，无论各字节如何分布：包括所接收的内容（使用 HTTPS 时为整个请求）和所发送的响应。超过之后，`Serve` 以 `ErrorKind.Timeout` 失败并关闭连接，这样偶尔发送一个字节的一方就无法一直占用它。其中不包括对下一条消息的等待：那是 `Timeout`。负数：除每次读取和写入的 `Timeout` 之外没有限制；`TimeSpan.Zero` 会遭到拒绝。自 1.2.0 起。"
 
 #: docs/csharp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake (`ErrorKind.Tls` from `Accept`). From 1.2.0 on."
@@ -3103,71 +3103,71 @@ msgstr "所接受的 TLS 1.2 密码套件和 TLS 1.3 密码套件，各采用 Op
 
 #: docs/csharp/settings.md
 msgid "Timeout for `Listener.Accept()`. `TimeSpan.Zero` does not wait: it takes a server that has already connected. Negative waits forever."
-msgstr ""
+msgstr "`Listener.Accept()` 的超时。`TimeSpan.Zero` 表示不等待：只接受已经连接的服务器。负数表示一直等待。"
 
 #: docs/csharp/settings.md
 msgid "Largest accepted request."
-msgstr ""
+msgstr "所接受的最大请求。"
 
 #: docs/csharp/settings.md
 msgid "64 (max 128)"
-msgstr ""
+msgstr "64（最多 128）"
 
 #: docs/csharp/settings.md
 msgid "Maximum structure nesting depth."
-msgstr ""
+msgstr "结构的最大嵌套深度。"
 
 #: docs/csharp/settings.md
 msgid "standard"
-msgstr ""
+msgstr "标准"
 
 #: docs/csharp/settings.md
 msgid "JSON/XML formatting and vendor names."
-msgstr ""
+msgstr "JSON/XML 的格式和厂商的名称。"
 
 #: docs/csharp/settings.md
 msgid "`Naming` configures JSON/XML serialization for `ListenerOptions.WithNaming`, `item.Encode(encoding, naming)`, and `Item.Decode(encoding, bytes, naming)`:"
-msgstr ""
+msgstr "`Naming` 配置 `ListenerOptions.WithNaming`、`item.Encode(encoding, naming)` 和 `Item.Decode(encoding, bytes, naming)` 的 JSON/XML 序列化："
 
 #: docs/csharp/settings.md
 msgid "Add a vendor product name (`Cosmian.Product`) understood during decoding."
-msgstr ""
+msgstr "增加一个在解码期间理解的厂商产品名称（`Cosmian.Product`）。"
 
 #: docs/csharp/settings.md
 msgid "Write vendor items by name instead of hex."
-msgstr ""
+msgstr "用名称而不是十六进制书写厂商的条目。"
 
 #: docs/csharp/settings.md
 msgid "Write KMIP enumerations in hex."
-msgstr ""
+msgstr "以十六进制书写 KMIP 的枚举。"
 
 #: docs/csharp/settings.md
 msgid "Write KMIP tags in hex."
-msgstr ""
+msgstr "以十六进制书写 KMIP 的标签。"
 
 #: docs/csharp/settings.md
 msgid "Write bitmasks as integers."
-msgstr ""
+msgstr "把位掩码写成整数。"
 
 #: docs/csharp/settings.md
 msgid "JSON: write integers/booleans as hex strings."
-msgstr ""
+msgstr "JSON：把整数和布尔值写成十六进制字符串。"
 
 #: docs/csharp/settings.md
 msgid "JSON: write Date-Times as hex strings."
-msgstr ""
+msgstr "JSON：把 Date-Time 写成十六进制字符串。"
 
 #: docs/csharp/settings.md
 msgid "Include explicit `Structure` type."
-msgstr ""
+msgstr "包括明确的 `Structure` 类型。"
 
 #: docs/csharp/settings.md
 msgid "XML: emit KMIP namespace."
-msgstr ""
+msgstr "XML：写出 KMIP 的命名空间。"
 
 #: docs/csharp/settings.md
 msgid "Enforce strict JSON/XML reading."
-msgstr ""
+msgstr "强制严格读取 JSON/XML。"
 
 #: docs/csharp/settings.md
 msgid "What `ToString()` shows"
@@ -3175,11 +3175,11 @@ msgstr "`ToString()` 显示什么"
 
 #: docs/csharp/settings.md
 msgid "`ClientOptions.ToString()` and `ListenerOptions.ToString()` print non-secret settings and redact sensitive fields as `<set>`:"
-msgstr ""
+msgstr "`ClientOptions.ToString()` 和 `ListenerOptions.ToString()` 输出不属于机密信息的设置，并把敏感字段隐去为 `<set>`："
 
 #: docs/csharp/batches.md
 msgid "Part of the [C# guide](1). Two KMIP concepts whose names differ from common .NET terminology: a *batch* is multiple KMIP requests sent in a single message, and an *asynchronous operation* is a request the server chooses to execute later (polled via *Poll*). Neither is about .NET threads or `Task<T>`; those are covered in [threads, pools and tasks](2)."
-msgstr ""
+msgstr "[C# 指南](1)的一部分。有两个 KMIP 概念的名称与常见的 .NET 术语不同：*批处理*是在一条消息中发送的多个 KMIP 请求，*异步操作*是服务器选择稍后执行的请求（通过 *Poll* 轮询）。两者都与 .NET 线程或 `Task<T>` 无关；那些内容见[线程、连接池和任务](2)。"
 
 #: docs/csharp/batches.md
 msgid "Program: [`BatchExample.cs`](1)."
@@ -3187,23 +3187,23 @@ msgstr "程序：[`BatchExample.cs`](1)。"
 
 #: docs/csharp/batches.md
 msgid "**`client.Batch()`** creates an empty `Batch` (implementing `IDisposable`). It is sent once: after that `Add`, `Send` and its settings throw, and another batch has to be made. If the exception says that nothing was sent (`NothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "**`client.Batch()`** 创建一个空的 `Batch`（实现 `IDisposable`）。它只发送一次：之后 `Add`、`Send` 及其各设置都会抛出异常，必须创建另一个批处理。如果异常表明没有发送任何内容（`NothingWasSent`：没有请求的批处理、请求钩子拒绝、无法连接的服务器），批处理会保持原样，并可以再次发送。"
 
 #: docs/csharp/batches.md
 msgid "**`batch.Add(request)`** returns a `Receipt<TResponse>` typed by the operation's response. Pass a request directly (`new CreateRequest()...`) or `.Request` from a [shortcut](1). A request that the connection's KMIP version does not have, or that cannot be written, is refused: `Add` throws, and the batch keeps the others."
-msgstr ""
+msgstr "**`batch.Add(request)`** 返回 `Receipt<TResponse>`，其类型由该操作的响应决定。请直接传入请求（`new CreateRequest()...`），或传入[快捷方法](1)的 `.Request`。连接的 KMIP 版本所没有的或无法书写的请求会遭到拒绝：`Add` 抛出异常，批处理保留其他请求。"
 
 #: docs/csharp/batches.md
 msgid "**`Id.Placeholder()`** (equivalent to `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`) references the *ID Placeholder* maintained by the server across items in the same batch."
-msgstr ""
+msgstr "**`Id.Placeholder()`**（等同于 `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`）引用由服务器在同一批处理的各条目之间维护的 *ID Placeholder*。"
 
 #: docs/csharp/batches.md
 msgid "**Data chaining.** `OperationData.OutputOf(Data.Encrypt)` references the output of an earlier operation in the batch (`KmipKit.Spec.Data` lists the others), and `OperationData.Index(n)` references the nth data item, counting from 0; a negative number counts back. The cryptographic shortcuts take one in place of the bytes, from 1.3.0 on: `batch.Add(client.Sign(key, OperationData.OutputOf(Data.Decrypt)).Request)`."
-msgstr ""
+msgstr "**数据的衔接。** `OperationData.OutputOf(Data.Encrypt)` 引用批处理中先前某个操作的输出（`KmipKit.Spec.Data` 列出其他值），`OperationData.Index(n)` 引用第 n 个数据条目，从 0 开始计数；负数往回计数。自 1.3.0 起，密码运算快捷方法接受它来代替字节：`batch.Add(client.Sign(key, OperationData.OutputOf(Data.Decrypt)).Request)`。"
 
 #: docs/csharp/batches.md
 msgid "**Single-threaded use.** Build and send a batch from one thread at a time."
-msgstr ""
+msgstr "**由单个线程使用。** 请一次从一个线程构造和发送批处理。"
 
 #: docs/csharp/batches.md
 msgid "Program: [`ReencryptExample.cs`](1)."
@@ -3215,7 +3215,7 @@ msgstr "批处理的每个请求都以其输出作出响应。请求也可以要
 
 #: docs/csharp/batches.md
 msgid "**`batch.Ephemeral(receipt)`** marks a request already added and returns the batch; a receipt of another batch, or of one already sent, is an `ArgumentException`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `Data`."
-msgstr ""
+msgstr "**`batch.Ephemeral(receipt)`** 标记已加入的请求，并返回该批处理；属于另一个批处理或已发送的批处理的回执为 `ArgumentException`。KMIP 2.0 和 2.1 把它写成布尔值 true，KMIP 3.0 写成 *Ephemeral* 枚举 *Data*；两者都表示“不返回该操作的 Data 输出”。该请求的响应中 `Data` 为 null。"
 
 #: docs/csharp/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: `results.Get` throws for them. Use it with those whose output another request takes."
@@ -3223,47 +3223,47 @@ msgstr "**响应中必须有 *Data* 的操作**（*RNG Retrieve*、*Encapsulate*
 
 #: docs/csharp/batches.md
 msgid "`batch.Send()` throws only if the message exchange itself failed or the overall response could not be decoded. Individual operation refusals do not fail `Send()`: instead, `results.Get(receipt)` throws that item's `KmipException`."
-msgstr ""
+msgstr "只有当消息交互本身失败或整个响应无法解码时，`batch.Send()` 才会抛出异常。单个操作遭到拒绝不会使 `Send()` 失败：而是由 `results.Get(receipt)` 抛出该条目的 `KmipException`。"
 
 #: docs/csharp/batches.md
 msgid "returns `TResponse`"
-msgstr ""
+msgstr "返回 `TResponse`"
 
 #: docs/csharp/batches.md
 msgid "The server performed the operation."
-msgstr ""
+msgstr "服务器执行了该操作。"
 
 #: docs/csharp/batches.md
 msgid "throws `KmipServerException` (`ErrorKind.Server`)"
-msgstr ""
+msgstr "抛出 `KmipServerException`（`ErrorKind.Server`）"
 
 #: docs/csharp/batches.md
 msgid "The server refused or failed this item."
-msgstr ""
+msgstr "服务器拒绝了该条目，或该条目失败。"
 
 #: docs/csharp/batches.md
 msgid "throws `KmipServerException` (`ErrorKind.NotPerformed`)"
-msgstr ""
+msgstr "抛出 `KmipServerException`（`ErrorKind.NotPerformed`）"
 
 #: docs/csharp/batches.md
 msgid "The server skipped this item because an earlier item failed."
-msgstr ""
+msgstr "服务器跳过了该条目，因为先前的某个条目失败。"
 
 #: docs/csharp/batches.md
 msgid "throws `KmipLibraryException` (`ErrorKind.InvalidResponse`)"
-msgstr ""
+msgstr "抛出 `KmipLibraryException`（`ErrorKind.InvalidResponse`）"
 
 #: docs/csharp/batches.md
 msgid "The item response was invalid or named a different object than requested ([decision 0029](1)). Disable via `batch.WithIdentifierCheck(IdentifierCheck.Off)`."
-msgstr ""
+msgstr "该条目的响应无效，或指明的对象与所请求的不同（[决策 0029](1)）。通过 `batch.WithIdentifierCheck(IdentifierCheck.Off)` 关闭该检查。"
 
 #: docs/csharp/batches.md
 msgid "throws `KmipServerException` (`ErrorKind.Pending`)"
-msgstr ""
+msgstr "抛出 `KmipServerException`（`ErrorKind.Pending`）"
 
 #: docs/csharp/batches.md
 msgid "The server deferred this item asynchronously ([below](1))."
-msgstr ""
+msgstr "服务器异步推迟了该条目（[见下文](1)）。"
 
 #: docs/csharp/batches.md
 msgid "**`results.Payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `AddOperation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `ArgumentException`, unless the batch was told `WithKeepPayloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
@@ -3271,23 +3271,23 @@ msgstr "**`results.Payload(receipt)`** 是无法读取的响应的载荷，为�
 
 #: docs/csharp/batches.md
 msgid "`results.Succeeded(receipt)` checks without throwing, and `results.Error(receipt)`, from 1.5.0 on, gives the error, or null. Control what the server does after an item fails with `WithOnError`:"
-msgstr ""
+msgstr "`results.Succeeded(receipt)` 进行检查而不抛出异常，`results.Error(receipt)`（自 1.5.0 起）给出错误或 null。用 `WithOnError` 控制某个条目失败之后服务器做什么："
 
 #: docs/csharp/batches.md
 msgid "`BatchErrorContinuationOption.Stop` is the default; `Continue` runs remaining items; `Undo` asks the server to roll back earlier items where supported."
-msgstr ""
+msgstr "`BatchErrorContinuationOption.Stop` 是默认值；`Continue` 会运行其余条目；`Undo` 要求服务器在支持的情况下回滚先前的条目。"
 
 #: docs/csharp/batches.md
 msgid "**Retries.** After a dropped connection, a batch is automatically retried only if every request in it is read-only, or is of an operation `WithAlso` names ([connections.md](1))."
-msgstr ""
+msgstr "**重试。** 连接断开之后，只有当批处理中的每个请求都只进行读取，或属于 `WithAlso` 所指明的操作时，才会自动重试它（[connections.md](1)）。"
 
 #: docs/csharp/batches.md
 msgid "**Credentials** configured on the client are sent with the batch."
-msgstr ""
+msgstr "在客户端上配置的**凭据**随批处理一起发送。"
 
 #: docs/csharp/batches.md
 msgid "**Per-call `Call` options do not enter `batch.Add`.** `.WithCall(...)`, `.WithAsynchronous(...)`, and `.WithExtensionField(...)` on a shortcut are not part of `.Request`; configure batch-wide options on the `Batch` itself (`WithAsynchronous`, `WithMaskNames`, etc.). `WithValuesAsGiven()`, from 1.5.0 on, sends the enumeration values of every request in it as given."
-msgstr ""
+msgstr "**针对单个调用的 `Call` 选项不会进入 `batch.Add`。** 快捷方法上的 `.WithCall(...)`、`.WithAsynchronous(...)` 和 `.WithExtensionField(...)` 不属于 `.Request`；请在 `Batch` 自身上配置整个批处理的选项（`WithAsynchronous`、`WithMaskNames` 等）。`WithValuesAsGiven()`（自 1.5.0 起）按所给的内容发送其中每个请求的枚举值。"
 
 #: docs/csharp/batches.md
 msgid "**Vendor fields** are given to one request: `batch.Extensions(receipt, [item])` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
@@ -3295,23 +3295,23 @@ msgstr "**厂商字段**交给一个请求：`batch.Extensions(receipt, [item])`
 
 #: docs/csharp/batches.md
 msgid "**Raw bytes.** `results.RawTtlv`, `results.RawJson`, `results.RawXml`, and `results.Raw(encoding)` return copies of the wire message even when items failed."
-msgstr ""
+msgstr "**原始字节。** 即使有条目失败，`results.RawTtlv`、`results.RawJson`、`results.RawXml` 和 `results.Raw(encoding)` 也会返回所传输消息的副本。"
 
 #: docs/csharp/batches.md
 msgid "**JSON and Cosmian KMS.** Cosmian KMS 5.30.0 requires hexadecimal enumerations for batch placeholders in JSON, which `Profile.Find(\"Cosmian KMS\", \"5.30.0\")` sets automatically."
-msgstr ""
+msgstr "**JSON 和 Cosmian KMS。** Cosmian KMS 5.30.0 要求 JSON 中的批处理占位符使用十六进制枚举，`Profile.Find(\"Cosmian KMS\", \"5.30.0\")` 会自动设置这一点。"
 
 #: docs/csharp/batches.md
 msgid "A batch created from an [`AsyncPool`](1) (`using var batch = pool.Batch();`) is sent with `await batch.SendAsync()` (calling `Send()` on an async pool's batch or `SendAsync()` on a `Client`'s batch throws `InvalidOperationException`)."
-msgstr ""
+msgstr "从 [`AsyncPool`](1) 创建的批处理（`using var batch = pool.Batch();`）用 `await batch.SendAsync()` 发送（对异步连接池的批处理调用 `Send()`，或对 `Client` 的批处理调用 `SendAsync()`，会抛出 `InvalidOperationException`）。"
 
 #: docs/csharp/batches.md
 msgid "Because a batch is a single KMIP message, it supports the same wire and response overrides as a `Call`: `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`, `WithClientCorrelationValue`, `WithHeaderFields`, and `WithSettings(Settings)`. Each overrides the connection and profile settings for that batch:"
-msgstr ""
+msgstr "由于批处理是单条 KMIP 消息，它支持与 `Call` 相同的传输形式和响应覆盖设置：`WithTagNames`、`WithEnumerationNames`、`WithMaskNames`、`WithExtensionNames`、`WithJsonNumbers`、`WithJsonDateTimes`、`WithStructureTypes`、`WithXmlNamespace`、`WithTextReading`、`WithUnreadableAttributes`、`WithKeepUnreadAnswer`、`WithIdentifierCheck`、`WithExchangeTimeout`、`WithClientCorrelationValue`、`WithHeaderFields` 和 `WithSettings(Settings)`。每个都为该批处理覆盖连接和 profile 的设置："
 
 #: docs/csharp/batches.md
 msgid "Over TTLV only `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`, `WithClientCorrelationValue`, and `WithHeaderFields` have an effect."
-msgstr ""
+msgstr "使用 TTLV 时，只有 `WithUnreadableAttributes`、`WithKeepUnreadAnswer`、`WithIdentifierCheck`、`WithExchangeTimeout`、`WithClientCorrelationValue` 和 `WithHeaderFields` 有作用。"
 
 #: docs/csharp/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.WithAnyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind.InvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -3323,119 +3323,119 @@ msgstr "此时，每个响应都必须说明它对应哪个请求（*Unique Batc
 
 #: docs/csharp/batches.md
 msgid "A KMIP server may accept a request and execute it later when the request sets an *Asynchronous Indicator* via `Call.WithAsynchronous` (or `.WithAsynchronous(...)` on a shortcut, or `batch.WithAsynchronous(...)`):"
-msgstr ""
+msgstr "当请求通过 `Call.WithAsynchronous`（或快捷方法上的 `.WithAsynchronous(...)`，或 `batch.WithAsynchronous(...)`）设置 *Asynchronous Indicator* 时，KMIP 服务器可以接受请求而稍后执行："
 
 #: docs/csharp/batches.md
 msgid "Server behavior"
-msgstr ""
+msgstr "服务器的行为"
 
 #: docs/csharp/batches.md
 msgid "omitted or `Prohibited`"
-msgstr ""
+msgstr "没有给出，或 `Prohibited`"
 
 #: docs/csharp/batches.md
 msgid "Must complete synchronously."
-msgstr ""
+msgstr "必须同步完成。"
 
 #: docs/csharp/batches.md
 msgid "May reply *Operation Pending*: throws `KmipServerException` with `Kind == ErrorKind.Pending` and `CorrelationValue` populated."
-msgstr ""
+msgstr "可以响应 *Operation Pending*：抛出 `Kind == ErrorKind.Pending` 的 `KmipServerException`，并填写 `CorrelationValue`。"
 
 #: docs/csharp/batches.md
 msgid "Must execute asynchronously."
-msgstr ""
+msgstr "必须异步执行。"
 
 #: docs/csharp/batches.md
 msgid "With the correlation value: `client.Poll(...)` retrieves the result, which `FromPoll` of the response of the operation reads, `client.Cancel(...)` requests cancellation, and from KMIP 2.1 onward `client.Process(...)` prompts execution and `client.QueryAsynchronousRequests(...)` lists pending requests."
-msgstr ""
+msgstr "有了该关联值：`client.Poll(...)` 取得结果，由该操作的响应的 `FromPoll` 读取；`client.Cancel(...)` 请求取消；自 KMIP 2.1 起，`client.Process(...)` 促使其执行，`client.QueryAsynchronousRequests(...)` 列出待处理的请求。"
 
 #: docs/csharp/batches.md
 msgid "`ErrorKind.Pending` is the one `KmipException` kind that represents a deferred operation rather than a failure."
-msgstr ""
+msgstr "`ErrorKind.Pending` 是唯一表示推迟的操作而不表示失败的 `KmipException` 类别。"
 
 #: docs/csharp/concurrency.md
 msgid "Threads, pools and tasks"
-msgstr ""
+msgstr "线程、连接池和任务"
 
 #: docs/csharp/concurrency.md
 msgid "Part of the [C# guide](1). What can be shared across threads, what blocks, and the three ways to talk to a KMIP server concurrently."
-msgstr ""
+msgstr "[C# 指南](1)的一部分。哪些内容可以在线程之间共用，哪些会阻塞，以及同时与 KMIP 服务器通信的三种方式。"
 
 #: docs/csharp/concurrency.md
 msgid "One thread / sequential code"
-msgstr ""
+msgstr "一个线程 / 顺序执行的代码"
 
 #: docs/csharp/concurrency.md
 msgid "blocks the calling thread until the answer arrives."
-msgstr ""
+msgstr "阻塞进行调用的线程，直到响应到达。"
 
 #: docs/csharp/concurrency.md
 msgid "Dedicated worker threads"
-msgstr ""
+msgstr "专用的工作线程"
 
 #: docs/csharp/concurrency.md
 msgid "`Pool`: borrow a `Client`, use it, dispose it to return"
-msgstr ""
+msgstr "`Pool`：借用一个 `Client`，使用它，然后将其释放以归还"
 
 #: docs/csharp/concurrency.md
 msgid "blocks the calling thread."
-msgstr ""
+msgstr "阻塞进行调用的线程。"
 
 #: docs/csharp/concurrency.md
 msgid "`async`/`await`, ASP.NET Core, high concurrency"
-msgstr ""
+msgstr "`async`/`await`、ASP.NET Core、高并发"
 
 #: docs/csharp/concurrency.md
 msgid "`AsyncPool`: returns `Task<T>` without blocking threads"
-msgstr ""
+msgstr "`AsyncPool`：返回 `Task<T>` 而不阻塞线程"
 
 #: docs/csharp/concurrency.md
 msgid "blocks no .NET thread."
-msgstr ""
+msgstr "不阻塞任何 .NET 线程。"
 
 #: docs/csharp/concurrency.md
 msgid "Reconnection and retry rules are identical across all three: [connections.md](1)."
-msgstr ""
+msgstr "重新连接和重试的规则对三者都相同：[connections.md](1)。"
 
 #: docs/csharp/concurrency.md
 msgid "A `Client` holds one connection and runs one request at a time, guarded by an internal `HandleLock`. Two threads sharing a single `Client` will not corrupt state — they wait in turn. Sharing one `Client` is therefore safe but serial; for parallel requests, use `Pool` or `AsyncPool`."
-msgstr ""
+msgstr "`Client` 持有一个连接，一次运行一个请求，由内部的 `HandleLock` 保护。共用同一个 `Client` 的两个线程不会破坏状态，而是依次等待。因此共用一个 `Client` 是安全的，但为串行；要并行发送请求，请使用 `Pool` 或 `AsyncPool`。"
 
 #: docs/csharp/concurrency.md
 msgid "Thread-safety of every type in the binding:"
-msgstr ""
+msgstr "绑定中每种类型的线程安全性："
 
 #: docs/csharp/concurrency.md
 msgid "Concurrent use from multiple threads"
-msgstr ""
+msgstr "从多个线程同时使用"
 
 #: docs/csharp/concurrency.md
 msgid "Safe; serialized one call at a time. `SetSettings`, `AddCredential`, `SetTrace`, etc. wait their turn and apply to subsequent calls."
-msgstr ""
+msgstr "安全；依次进行，一次一个调用。`SetSettings`、`AddCredential`、`SetTrace` 等依次等待，并适用于后续的调用。"
 
 #: docs/csharp/concurrency.md
 msgid "Thread-safe by design."
-msgstr ""
+msgstr "按设计就是线程安全的。"
 
 #: docs/csharp/concurrency.md
 msgid "Synchronized internally, but intended to be built and sent by one caller at a time."
-msgstr ""
+msgstr "内部进行同步，但应该一次由一个调用方构造和发送。"
 
 #: docs/csharp/concurrency.md
 msgid "Plain mutable objects with no lock. Configure on one thread; once no longer mutated, safe to pass across calls."
-msgstr ""
+msgstr "没有锁的普通可变对象。请在一个线程上配置；不再更改之后，可以安全地在各调用之间传递。"
 
 #: docs/csharp/concurrency.md
 msgid "Safe to read: nothing in the library changes them. The arrays of a `*Response` (`DecryptResponse.Data`) and its `Attributes` are its own, not copies: what you write in them, every thread that has the response sees. Its `RawTtlv`, `RawJson` and `RawXml`, and the bytes of an `Item` or an `OperationData`, are copies."
-msgstr ""
+msgstr "可以安全读取：库中没有任何内容会更改它们。`*Response` 的数组（`DecryptResponse.Data`）及其 `Attributes` 是它自己的，而不是副本：你写入其中的内容，持有该响应的每个线程都会看到。它的 `RawTtlv`、`RawJson` 和 `RawXml`，以及 `Item` 或 `OperationData` 的字节，则是副本。"
 
 #: docs/csharp/concurrency.md
 msgid "One thread calls `Accept()`; each accepted `Connection` is served on its own thread ([answering the server](1))."
-msgstr ""
+msgstr "由一个线程调用 `Accept()`；每个已接受的 `Connection` 在自己的线程上提供服务（[响应服务器](1)）。"
 
 #: docs/csharp/concurrency.md
 msgid "A thread blocked inside a synchronous `Client` call or `Pool.Get()` is waiting inside native code. `Dispose()` from another thread waits for the active call to finish rather than aborting the socket. Bound waits with `ClientOptions.Timeout` (30 s per read/write by default) and `ClientOptions.ExchangeTimeout` (120 s per exchange by default) ([settings](1)). Do not configure infinite timeouts in services that need bounded shutdown. A request of an `AsyncPool` is cancelled with a `CancellationToken`."
-msgstr ""
+msgstr "在同步的 `Client` 调用或 `Pool.Get()` 内部阻塞的线程，是在本机代码内部等待。从另一个线程调用 `Dispose()` 会等待正在进行的调用完成，而不会中止套接字。请用 `ClientOptions.Timeout`（默认每次读取或写入 30 秒）和 `ClientOptions.ExchangeTimeout`（默认每次交互 120 秒）限制等待（[设置](1)）。对于需要在有限时间内关闭的服务，不要配置无限的超时。`AsyncPool` 的请求用 `CancellationToken` 取消。"
 
 #: docs/csharp/concurrency.md
 msgid "Program: [`PoolExample.cs`](1)."
@@ -3443,11 +3443,11 @@ msgstr "程序：[`PoolExample.cs`](1)。"
 
 #: docs/csharp/concurrency.md
 msgid "`Pool.Open(options, size)` manages up to `size` connections opened on demand:"
-msgstr ""
+msgstr "`Pool.Open(options, size)` 管理最多 `size` 个按需打开的连接："
 
 #: docs/csharp/concurrency.md
 msgid "`pool.Get()` waits for an available connection; `pool.TryGet()` returns `null` immediately if all connections are busy. Exceeding `ClientOptions.PoolWait` throws `KmipLibraryException` with `ErrorKind.PoolTimeout`."
-msgstr ""
+msgstr "`pool.Get()` 等待可用的连接；如果全部连接都忙，`pool.TryGet()` 会立即返回 `null`。超过 `ClientOptions.PoolWait` 时，抛出带有 `ErrorKind.PoolTimeout` 的 `KmipLibraryException`。"
 
 #: docs/csharp/concurrency.md
 msgid "`pool.Send(request)` and `pool.Send(request, call)` send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the short calls (`client.Encrypt(...)`), take a client. From 1.5.0 on."
@@ -3459,31 +3459,31 @@ msgstr "`pool.ValidateRequest(request)` 和 `pool.PreviewRequest(request)` 检�
 
 #: docs/csharp/concurrency.md
 msgid "Disposing a borrowed `Client` returns the connection to the pool without closing the TCP/TLS session."
-msgstr ""
+msgstr "释放借用的 `Client` 会把连接归还给连接池，而不关闭 TCP/TLS 会话。"
 
 #: docs/csharp/concurrency.md
 msgid "The first connection negotiates the KMIP version; subsequent connections reuse it without re-asking."
-msgstr ""
+msgstr "第一个连接协商 KMIP 版本；后续连接重复使用它而不再次询问。"
 
 #: docs/csharp/concurrency.md
 msgid "A dropped connection reconnects automatically on its next use."
-msgstr ""
+msgstr "断开的连接会在下次使用时自动重新连接。"
 
 #: docs/csharp/concurrency.md
 msgid "Borrow a `Client` only for the duration of the KMIP work, never for the lifetime of a thread."
-msgstr ""
+msgstr "请只在进行 KMIP 工作期间借用 `Client`，绝不要在线程的整个生命周期中持有它。"
 
 #: docs/csharp/concurrency.md
 msgid "Mutations on a lent `Client` (`SetSettings`, `AddCredential`, `AddVendor`, `SetTrace`, `SetRequestHook`, `SetUnreadableAttributes`) last only until the client is disposed back to the pool."
-msgstr ""
+msgstr "对借出的 `Client` 所做的更改（`SetSettings`、`AddCredential`、`AddVendor`、`SetTrace`、`SetRequestHook`、`SetUnreadableAttributes`）只持续到释放客户端而将其归还给连接池。"
 
 #: docs/csharp/concurrency.md
 msgid "`pool.Size` is the maximum capacity; `pool.Idle` is the number of currently open idle connections, and `pool.InUse` (from 1.2.0 on) that of the lent ones. On a closed pool the three throw `ObjectDisposedException`."
-msgstr ""
+msgstr "`pool.Size` 是最大容量；`pool.Idle` 是当前已打开的空闲连接数，`pool.InUse`（自 1.2.0 起）是已借出的连接数。对于已关闭的连接池，三者都抛出 `ObjectDisposedException`。"
 
 #: docs/csharp/concurrency.md
 msgid "`pool.Dispose()` closes the clients it lent, waiting for a call one of them is making, then the pool. Using such a client afterwards throws `ObjectDisposedException`; disposing it does nothing. A `pool.Get()` that waits in another thread throws `ObjectDisposedException` too."
-msgstr ""
+msgstr "`pool.Dispose()` 先关闭它借出的客户端，并等待其中某个正在进行的调用，然后关闭连接池。之后使用这样的客户端会抛出 `ObjectDisposedException`；释放它则没有任何作用。在另一个线程中等待的 `pool.Get()` 也会抛出 `ObjectDisposedException`。"
 
 #: docs/csharp/concurrency.md
 msgid "Program: [`AsyncPoolExample.cs`](1)."
@@ -3491,47 +3491,47 @@ msgstr "程序：[`AsyncPoolExample.cs`](1)。"
 
 #: docs/csharp/concurrency.md
 msgid "In `async`/`await` code (ASP.NET Core, background services, high fan-out), prefer `AsyncPool` over `Pool` so you never block .NET thread-pool threads on native I/O or wait locks."
-msgstr ""
+msgstr "在 `async`/`await` 代码中（ASP.NET Core、后台服务、大量并发请求），请优先使用 `AsyncPool` 而不是 `Pool`，这样绝不会使 .NET 线程池的线程阻塞在本机 I/O 或等待锁上。"
 
 #: docs/csharp/concurrency.md
 msgid "All in-flight requests on an `AsyncPool` are multiplexed onto a single native worker thread inside `kmipkit_c`. Every completion uses `TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously)` so `await` continuations resume on the .NET thread pool rather than blocking the native worker thread."
-msgstr ""
+msgstr "`AsyncPool` 上所有进行中的请求都在 `kmipkit_c` 内部的单个本机工作线程上复用。每次完成都使用 `TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously)`，因此 `await` 的后续部分在 .NET 线程池上恢复，而不会阻塞本机工作线程。"
 
 #: docs/csharp/concurrency.md
 msgid "`AsyncPool` implements `IAsyncOperations` (`CreateAsync`, `GetAsync`, `EncryptAsync`..., each accepting an optional `CancellationToken`), `IAsyncShortcuts` (all 24 shortcuts whose `.Send()` returns `Task<TResponse>`), `Retire(...)`, `DetectProfileAsync(...)`, `SendRawAsync(...)`, `Batch()`, `GetAsync()` for [one connection to keep](1), `IDisposable`, and `IAsyncDisposable`:"
-msgstr ""
+msgstr "`AsyncPool` 实现 `IAsyncOperations`（`CreateAsync`、`GetAsync`、`EncryptAsync`……，每个都接受可选的 `CancellationToken`）、`IAsyncShortcuts`（全部 24 个快捷方法，其 `.Send()` 返回 `Task<TResponse>`）、`Retire(...)`、`DetectProfileAsync(...)`、`SendRawAsync(...)`、`Batch()`、用于[保留一个连接](1)的 `GetAsync()`、`IDisposable` 和 `IAsyncDisposable`："
 
 #: docs/csharp/concurrency.md
 msgid "**Opening connects.** `AsyncPool.Open(options, size)` opens the first connection synchronously to negotiate the KMIP version. Use `await AsyncPool.OpenAsync(options, size, cancellationToken)` in async code so the initial handshake runs off the caller's thread."
-msgstr ""
+msgstr "**打开时会进行连接。** `AsyncPool.Open(options, size)` 同步打开第一个连接，以协商 KMIP 版本。在异步代码中，请使用 `await AsyncPool.OpenAsync(options, size, cancellationToken)`，使初始握手不在调用方的线程上进行。"
 
 #: docs/csharp/concurrency.md
 msgid "**Failures fault the returned `Task`.** Both server refusals (`KmipServerException`) and library errors (`KmipLibraryException`, including validation errors) fault the `Task`. `await` throws the `KmipException` directly. If you observe a task synchronously with `.Wait()` or `.Result`, use `KmipException.From(ex)` to unwrap single-inner `AggregateException`s. Calling a disposed pool faults the task with `ObjectDisposedException`."
-msgstr ""
+msgstr "**失败会使所返回的 `Task` 出错。** 服务器的拒绝（`KmipServerException`）和库的错误（`KmipLibraryException`，包括检查的错误）都会使 `Task` 出错。`await` 会直接抛出 `KmipException`。如果用 `.Wait()` 或 `.Result` 同步观察任务，请用 `KmipException.From(ex)` 取出只有一个内部异常的 `AggregateException`。对已释放的连接池进行调用，会使任务以 `ObjectDisposedException` 出错。"
 
 #: docs/csharp/concurrency.md
 msgid "**`CancellationToken` behavior.** `SendAsync`, `SendRawAsync`, `DetectProfileAsync`, every `*Async` operation method, `Send(cancellationToken)` of a shortcut and of `Retire`, and `Batch.SendAsync(cancellationToken)` take one. When it is cancelled the request is abandoned, and with it the task: one that was waiting for a connection is not sent; the connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. The `TaskCanceledException` says which it was: its `InnerException` is a `KmipException` of the kind `Cancelled`, whose `NothingWasSent` is true if the request had not left (from 1.4.0 on). **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1)). With a token cancelled before the call nothing is sent, and a batch keeps its requests."
-msgstr ""
+msgstr "**`CancellationToken` 的行为。** `SendAsync`、`SendRawAsync`、`DetectProfileAsync`、每个 `*Async` 操作方法、快捷方法和 `Retire` 的 `Send(cancellationToken)`，以及 `Batch.SendAsync(cancellationToken)` 都接受它。取消时会放弃该请求以及相应的任务：正在等待连接的请求不会发送；对于已经发送的请求，会关闭其连接，下一个请求会打开另一个。没有进行中内容的连接保持打开。`TaskCanceledException` 说明是哪一种：其 `InnerException` 是类别为 `Cancelled` 的 `KmipException`，如果请求尚未离开，则其 `NothingWasSent` 为 true（自 1.4.0 起）。**服务器仍可能已经执行了它**：不会撤销那里的任何内容。要查明，请在再次发送之前，按所给的名称用 *Locate* 查找它所创建的内容，或读取它所更改内容的状态（[是否发送了内容](1)）。如果令牌在调用之前就已取消，则不发送任何内容，批处理保留其请求。"
 
 #: docs/csharp/concurrency.md
 msgid "**Batches.** `using var batch = pool.Batch();` creates a batch sent with `await batch.SendAsync()`, or `SendAsync(cancellationToken)`."
-msgstr ""
+msgstr "**批处理。** `using var batch = pool.Batch();` 创建一个批处理，用 `await batch.SendAsync()` 或 `SendAsync(cancellationToken)` 发送。"
 
 #: docs/csharp/concurrency.md
 msgid "**Counters.** `pool.Version`, `pool.Size`, `pool.Idle`, `pool.InUse` (from 1.2.0 on), and `pool.InFlight`, the requests and batches not answered yet."
-msgstr ""
+msgstr "**计数。** `pool.Version`、`pool.Size`、`pool.Idle`、`pool.InUse`（自 1.2.0 起），以及 `pool.InFlight`，即尚未得到响应的请求和批处理。"
 
 #: docs/csharp/concurrency.md
 msgid "**Closing safely (`Dispose` / `DisposeAsync`).** `Dispose()` gives back the clients taken with `GetAsync()`, waits for all in-flight operations to finish, closes every connection, and stops the native worker thread. Use `await using` (`DisposeAsync()`) in async methods so shutdown does not block the caller's thread."
-msgstr ""
+msgstr "**安全地关闭（`Dispose` / `DisposeAsync`）。** `Dispose()` 归还用 `GetAsync()` 取得的客户端，等待所有进行中的操作完成，关闭每个连接，并停止本机工作线程。在异步方法中，请使用 `await using`（`DisposeAsync()`），使关闭不会阻塞调用方的线程。"
 
 #: docs/csharp/concurrency.md
 msgid "**Avoiding deadlocks on the pool thread.** `AsyncPool.Dispose()` and `DisposeAsync()` throw `InvalidOperationException` if called from a function that an `AsyncPool` calls, this or another: its trace, its request hook (also when `ValidateRequest` or `PreviewRequest` asks it) or its transport; or from a `LogSink`, which may run on the pool's native thread. So they do in what the transport of the pool does after an `await`, or in a task it started, while its exchange is not answered. It could wait for itself. Any other function, such as a trace of a `Client`, may close it."
-msgstr ""
+msgstr "**避免在连接池线程上死锁。** 如果从某个 `AsyncPool`（该连接池或另一个）所调用的函数中调用 `AsyncPool.Dispose()` 和 `DisposeAsync()`，它们会抛出 `InvalidOperationException`：即它的跟踪、请求钩子（包括由 `ValidateRequest` 或 `PreviewRequest` 询问时）或传输；从可能在连接池本机线程上运行的 `LogSink` 中调用也是如此。在交互尚未得到响应时，对于该连接池的传输在 `await` 之后所做的内容，或在它所启动的任务中，也同样如此。否则它可能会等待自己。其他任何函数，例如 `Client` 的跟踪，都可以关闭它。"
 
 #: docs/csharp/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.GetAsync()` gives an `AsyncClient`. Dispose of it to give the connection back. From 1.5.0 on."
-msgstr ""
+msgstr "每个请求使用任意空闲的连接。对于必须通过同一个连接的多个请求，例如服务器与其连接绑定的会话，`pool.GetAsync()` 给出一个 `AsyncClient`。请将其释放来归还连接。自 1.5.0 起。"
 
 #: docs/csharp/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `GetAsync` waits for one, as long as `WithPoolWait` says."
@@ -3539,11 +3539,11 @@ msgstr "在将其关闭之前，**其他请求可用的连接会少一个**。�
 
 #: docs/csharp/concurrency.md
 msgid "**A token that is cancelled** ends the waiting and never loses a connection: if the client was already on its way, the task gives it, to be disposed of as any other. `Task.WaitAsync` does not cancel: a client that arrives later goes back when the garbage collector finds it."
-msgstr ""
+msgstr "**取消令牌**会结束等待，并且绝不会丢失连接：如果客户端已在交付途中，任务会给出它，要像其他任何客户端一样释放。`Task.WaitAsync` 不会取消：之后到达的客户端会在垃圾收集器发现它时归还。"
 
 #: docs/csharp/concurrency.md
 msgid "**Closing it does not wait**, and may be done on the pool's native thread: its requests in flight end first. A client that is lost without closing goes back when the garbage collector finds it, which may be never."
-msgstr ""
+msgstr "**关闭它时不等待**，并且可以在连接池的本机线程上进行：它的进行中的请求会先结束。没有关闭就丢失的客户端，会在垃圾收集器发现它时归还，而这可能永远不会发生。"
 
 #: docs/csharp/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the methods of a connected client: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` and `SetRequestHook` ([what each does](1)). To renew a ticket, for one:"
@@ -3551,7 +3551,7 @@ msgstr "可以在使用连接池期间更改选项所指定的内容，使用已
 
 #: docs/csharp/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any thread may call them, the library's own (a trace, for one) included, and so may the request hook when `ValidateRequest` or `PreviewRequest` asks it. The hook cannot call those two itself: it throws `InvalidOperationException`."
-msgstr ""
+msgstr "它们不发送任何内容，也不等待，无论有什么正在进行。任何线程都可以调用它们，包括库自己的线程（例如跟踪），由 `ValidateRequest` 或 `PreviewRequest` 询问时的请求钩子也可以。钩子自身不能调用那两个方法：会抛出 `InvalidOperationException`。"
 
 #: docs/csharp/concurrency.md
 msgid "`AsyncPool.Over(transport, version)` is [`Client.Over`](1) for an `AsyncPool`. The transport is an `IAsyncTransport`: `ExchangeAsync` starts sending the message and returns the `Task<byte[]>` of the answer."
@@ -3559,31 +3559,31 @@ msgstr "`AsyncPool.Over(transport, version)` 就是用于 `AsyncPool` 的 [`Clie
 
 #: docs/csharp/concurrency.md
 msgid "The pool has one connection: `ExchangeAsync` is called for one request at a time, on the library's thread, and must not block. The task may end at once or later, on any thread."
-msgstr ""
+msgstr "该连接池只有一个连接：在库的线程上，一次为一个请求调用 `ExchangeAsync`，它不得阻塞。该任务可以立即结束或之后结束，在任何线程上都可以。"
 
 #: docs/csharp/concurrency.md
 msgid "What `ExchangeAsync` throws, or what its task fails with, fails the request with `ErrorKind.Connection` and its message; so does an answer of null."
-msgstr ""
+msgstr "`ExchangeAsync` 所抛出的内容，或使其任务失败的内容，会使请求以 `ErrorKind.Connection` 及其消息失败；为 null 的响应也是如此。"
 
 #: docs/csharp/concurrency.md
 msgid "If that is a `KmipException` with `ErrorKind.Configuration`, it says that nothing was sent: the request fails with that kind, `NothingWasSent` is true, and the transport stays for the next one."
-msgstr ""
+msgstr "如果它是带有 `ErrorKind.Configuration` 的 `KmipException`，则表示没有发送任何内容：请求以该类别失败，`NothingWasSent` 为 true，并为下一个请求保留该传输。"
 
 #: docs/csharp/concurrency.md
 msgid "An exchange that is not answered in 120 seconds, or in the `WithExchangeTimeout` of its `Call`, fails with `ErrorKind.Timeout`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `LimitNextExchange(timeout)`, which is called before `ExchangeAsync`."
-msgstr ""
+msgstr "在 120 秒之内，或在其 `Call` 的 `WithExchangeTimeout` 之内没有得到响应的交互，以 `ErrorKind.Timeout` 失败。之后到达的响应会丢弃。继续传递调用限制的传输要实现 `LimitNextExchange(timeout)`，它在 `ExchangeAsync` 之前调用。"
 
 #: docs/csharp/concurrency.md
 msgid "The array `ExchangeAsync` is given is filled with zeros when the task ends, or when the transport is closed."
-msgstr ""
+msgstr "交给 `ExchangeAsync` 的数组，在该任务结束或传输关闭时用零填充。"
 
 #: docs/csharp/concurrency.md
 msgid "`Dispose()` of the transport is called once: when an exchange fails or runs out of time, before the task of its request ends, or when the pool is closed."
-msgstr ""
+msgstr "传输的 `Dispose()` 只调用一次：某次交互失败或超时时，在其请求的任务结束之前；或在关闭连接池时。"
 
 #: docs/csharp/concurrency.md
 msgid "The pool cannot open the transport again: after a failure every request fails with `ErrorKind.Connection` without sending anything. Make a new pool over a new transport."
-msgstr ""
+msgstr "连接池不能再次打开该传输：失败之后，每个请求都以 `ErrorKind.Connection` 失败，不发送任何内容。请基于新的传输创建新的连接池。"
 
 #: docs/csharp/concurrency.md
 msgid "Without a version (null), `AsyncPool.Over` asks the other end and waits for the answer: it must not need the thread that made the call."
@@ -3591,27 +3591,27 @@ msgstr "没有给出版本（null）时，`AsyncPool.Over` 会询问对端并等
 
 #: docs/csharp/concurrency.md
 msgid "Which thread runs your callbacks"
-msgstr ""
+msgstr "你的回调在哪个线程上运行"
 
 #: docs/csharp/concurrency.md
 msgid "Callback"
-msgstr ""
+msgstr "回调"
 
 #: docs/csharp/concurrency.md
 msgid "`ClientOptions.Trace` / `Client.SetTrace` on a `Client` or `Pool`"
-msgstr ""
+msgstr "`Client` 或 `Pool` 上的 `ClientOptions.Trace` / `Client.SetTrace`"
 
 #: docs/csharp/concurrency.md
 msgid "The thread calling the client."
-msgstr ""
+msgstr "调用客户端的线程。"
 
 #: docs/csharp/concurrency.md
 msgid "`ClientOptions.Trace` / `AsyncPool.SetTrace` on an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` 上的 `ClientOptions.Trace` / `AsyncPool.SetTrace`"
 
 #: docs/csharp/concurrency.md
 msgid "The native pool worker thread: must be fast, must not block, and must not dispose the pool."
-msgstr ""
+msgstr "连接池的本机工作线程：必须很快，不得阻塞，也不得释放连接池。"
 
 #: docs/csharp/concurrency.md
 msgid "A request hook (`ClientOptions.RequestHook`, `Client.SetRequestHook`) of a `Client` or `Pool`"
@@ -3619,131 +3619,131 @@ msgstr "`Client` 或 `Pool` 的请求钩子（`ClientOptions.RequestHook`、`Cli
 
 #: docs/csharp/concurrency.md
 msgid "The thread calling the client, before the request is sent."
-msgstr ""
+msgstr "调用客户端的线程，在发送请求之前。"
 
 #: docs/csharp/concurrency.md
 msgid "The native pool worker thread, with the same rules as its trace. In `ValidateRequest` and `PreviewRequest`, the thread that calls them."
-msgstr ""
+msgstr "连接池的本机工作线程，规则与其跟踪相同。在 `ValidateRequest` 和 `PreviewRequest` 中，为调用它们的线程。"
 
 #: docs/csharp/concurrency.md
 msgid "The thread calling the client; `Dispose`, of a `Client` nobody disposed, the .NET thread pool."
-msgstr ""
+msgstr "调用客户端的线程；对于没有释放的 `Client`，其 `Dispose` 在 .NET 线程池上。"
 
 #: docs/csharp/concurrency.md
 msgid "The native pool worker thread; `Dispose` also on the thread that closes the pool. Neither may block."
-msgstr ""
+msgstr "连接池的本机工作线程；`Dispose` 也可能在关闭连接池的线程上。两者都不得阻塞。"
 
 #: docs/csharp/concurrency.md
 msgid "`Handler` callbacks (`OnPut`, `OnNotify`, `OnQuery`, `OnMessage`)"
-msgstr ""
+msgstr "`Handler` 的各回调（`OnPut`、`OnNotify`、`OnQuery`、`OnMessage`）"
 
 #: docs/csharp/concurrency.md
 msgid "The thread calling `Serve` or `Kmip.Respond`."
-msgstr ""
+msgstr "调用 `Serve` 或 `Kmip.Respond` 的线程。"
 
 #: docs/csharp/concurrency.md
 msgid "`await` continuations on `AsyncPool` tasks"
-msgstr ""
+msgstr "`AsyncPool` 任务的 `await` 后续部分"
 
 #: docs/csharp/concurrency.md
 msgid "Where `await` resumes: the context of the caller, if it has one (a user interface's thread), or the .NET thread pool. Never the library's thread (`RunContinuationsAsynchronously`)."
-msgstr ""
+msgstr "`await` 恢复的位置：调用方的上下文（如果有，例如用户界面的线程），或 .NET 线程池。绝不在库的线程上（`RunContinuationsAsynchronously`）。"
 
 #: docs/csharp/concurrency.md
 msgid "The thread calling `Probe.Run` or `Probe.Cleanup`. It must not call `Environment.Exit` ([the probe](1))."
-msgstr ""
+msgstr "调用 `Probe.Run` 或 `Probe.Cleanup` 的线程。它不得调用 `Environment.Exit`（[探测工具](1)）。"
 
 #: docs/csharp/concurrency.md
 msgid "Rules for all callbacks invoked from native code are in [safety](1)."
-msgstr ""
+msgstr "适用于从本机代码调用的所有回调的规则，见[安全](1)。"
 
 #: docs/csharp/server-requests.md
 msgid "Part of the [C# guide](1). KMIP defines five *server-to-client* operations in which the server initiates the request and the client answers:"
-msgstr ""
+msgstr "[C# 指南](1)的一部分。KMIP 定义了五个*服务器到客户端*的操作，由服务器发起请求，客户端作出响应："
 
 #: docs/csharp/server-requests.md
 msgid "Your `Handler.OnPut` (`PutHandler`)."
-msgstr ""
+msgstr "你的 `Handler.OnPut`（`PutHandler`）。"
 
 #: docs/csharp/server-requests.md
 msgid "reports that attributes of an object changed or were deleted."
-msgstr ""
+msgstr "报告对象的属性已更改或删除。"
 
 #: docs/csharp/server-requests.md
 msgid "Your `Handler.OnNotify` (`NotifyHandler`)."
-msgstr ""
+msgstr "你的 `Handler.OnNotify`（`NotifyHandler`）。"
 
 #: docs/csharp/server-requests.md
 msgid "The library; `Handler.OnQuery` (`QueryHandler`) to customize."
-msgstr ""
+msgstr "库；用 `Handler.OnQuery`（`QueryHandler`）定制。"
 
 #: docs/csharp/server-requests.md
 msgid "exchanges endpoint roles on an existing connection."
-msgstr ""
+msgstr "在现有连接上交换端点角色。"
 
 #: docs/csharp/server-requests.md
 msgid "Any other operation sent by the server is refused with *Operation Not Supported*."
-msgstr ""
+msgstr "服务器发送的其他任何操作都以 *Operation Not Supported* 拒绝。"
 
 #: docs/csharp/server-requests.md
 msgid "A `Handler` defines how to answer them, and works in three modes: inbound connections accepted by a `Listener`, role reversal on a `Client` (`client.Serve`), or message-by-message (`Kmip.Respond`)."
-msgstr ""
+msgstr "`Handler` 规定如何对它们作出响应，并以三种方式工作：由 `Listener` 接受的传入连接、`Client` 上的角色反转（`client.Serve`），或逐条处理消息（`Kmip.Respond`）。"
 
 #: docs/csharp/server-requests.md
 msgid "Program: [`ListenerExample.cs`](1). It requires a certificate/key pair to present and the CA that signed the servers allowed to connect:"
-msgstr ""
+msgstr "程序：[`ListenerExample.cs`](1)。它需要要出示的证书和密钥，以及为允许连接的服务器签名的 CA："
 
 #: docs/csharp/server-requests.md
 msgid "Configure a `Handler` with callbacks for the operations you want to accept:"
-msgstr ""
+msgstr "请为要接受的操作配置带有回调的 `Handler`："
 
 #: docs/csharp/server-requests.md
 msgid "Bind a `Listener` and accept connections in a loop:"
-msgstr ""
+msgstr "绑定 `Listener`，并在循环中接受连接："
 
 #: docs/csharp/server-requests.md
 msgid "`connection.Serve(handler)` processes requests until the server closes the connection or restores roles. `listener.Accept()` waits up to `AcceptTimeout` (5 minutes by default) and then throws `KmipLibraryException` with `ErrorKind.Timeout` — the listener remains usable, so simply call `Accept()` again. With `TimeSpan.Zero` it does not wait: it takes a server that has already connected, or throws `Timeout` at once. An untrusted peer throws `ErrorKind.Tls`, and disposing the listener from another thread causes `Accept()` to throw `ErrorKind.ListenerClosed` ([stopping](1)). A peer that connected has `ListenerOptions.Timeout`, or `HandshakeTimeout` if it is set, for its whole TLS handshake."
-msgstr ""
+msgstr "`connection.Serve(handler)` 处理各请求，直到服务器关闭连接或恢复角色。`listener.Accept()` 最多等待 `AcceptTimeout`（默认 5 分钟），然后抛出带有 `ErrorKind.Timeout` 的 `KmipLibraryException`；监听器仍可使用，因此只需再次调用 `Accept()`。使用 `TimeSpan.Zero` 时它不等待：只接受已经连接的服务器，否则立即抛出 `Timeout`。不受信任的对端会抛出 `ErrorKind.Tls`，从另一个线程释放监听器会使 `Accept()` 抛出 `ErrorKind.ListenerClosed`（[停止](1)）。已连接的对端进行整个 TLS 握手的时间为 `ListenerOptions.Timeout`，如果设置了 `HandshakeTimeout` 则为它。"
 
 #: docs/csharp/server-requests.md
 msgid "Callback outcome"
-msgstr ""
+msgstr "回调的结果"
 
 #: docs/csharp/server-requests.md
 msgid "KMIP answer sent to server"
-msgstr ""
+msgstr "发送给服务器的 KMIP 响应"
 
 #: docs/csharp/server-requests.md
 msgid "returns normally"
-msgstr ""
+msgstr "正常返回"
 
 #: docs/csharp/server-requests.md
 msgid "*Operation Failed* with that `KmipKit.Spec.ResultReason` and message."
-msgstr ""
+msgstr "*Operation Failed*，带有该 `KmipKit.Spec.ResultReason` 和消息。"
 
 #: docs/csharp/server-requests.md
 msgid "throws any other `Exception`"
-msgstr ""
+msgstr "抛出其他任何 `Exception`"
 
 #: docs/csharp/server-requests.md
 msgid "*Operation Failed*, `ResultReason.GeneralFailure`, with the fixed message `\"the client failed to handle the request\"`."
-msgstr ""
+msgstr "*Operation Failed*、`ResultReason.GeneralFailure`，带有固定的消息 `\"the client failed to handle the request\"`。"
 
 #: docs/csharp/server-requests.md
 msgid "callback not set (`null`)"
-msgstr ""
+msgstr "没有设置回调（`null`）"
 
 #: docs/csharp/server-requests.md
 msgid "*Put* and *Notify*: `ResultReason.OperationNotSupported`. *Query*: the library's default answer."
-msgstr ""
+msgstr "*Put* 和 *Notify*：`ResultReason.OperationNotSupported`。*Query*：库的默认响应。"
 
 #: docs/csharp/server-requests.md
 msgid "Unexpected exceptions are never forwarded verbatim to the server (preventing file paths, stack traces, or internal details from leaking over the wire): `Upcalls` catches them at the `[UnmanagedCallersOnly]` boundary and replies with the redacted generic refusal `\"the client failed to handle the request\"`, while keeping the connection intact. The exception itself, with its stack trace, is written to `System.Diagnostics.Trace`, on this side only."
-msgstr ""
+msgstr "意外的异常绝不会原样转发给服务器（以防止文件路径、栈跟踪或内部细节通过传输泄漏）：`Upcalls` 在 `[UnmanagedCallersOnly]` 边界处捕获它们，并以隐去细节的通用拒绝 `\"the client failed to handle the request\"` 响应，同时保持连接不变。异常本身及其栈跟踪只在本端写到 `System.Diagnostics.Trace`。"
 
 #: docs/csharp/server-requests.md
 msgid "Requests passed to callbacks (`PutRequest`, `NotifyRequest`, `QueryRequest`) are managed copies valid even after the callback returns. An object delivered by *Put* contains key material in .NET memory ([secrets](1)); extract key bytes with `Kmip.ObjectKeyBytes(put.Object!, version)` or `put.Object!.Find(Tag.KeyMaterial)`."
-msgstr ""
+msgstr "传给回调的请求（`PutRequest`、`NotifyRequest`、`QueryRequest`）是托管的副本，在回调返回之后仍然有效。由 *Put* 交付的对象含有密钥材料，位于 .NET 的内存中（[机密信息](1)）；请用 `Kmip.ObjectKeyBytes(put.Object!, version)` 或 `put.Object!.Find(Tag.KeyMaterial)` 提取密钥字节。"
 
 #: docs/csharp/server-requests.md
 msgid "To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or null for none. If it does not understand one that is critical, it throws `KmipRefusal` with `ResultReason.UnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
@@ -3751,35 +3751,35 @@ msgstr "要读取它们（自 1.5.0 起），请设置 `Handler` 的 `OnMessageE
 
 #: docs/csharp/server-requests.md
 msgid "`OnMessage` (`Action<KmipVersion>`) fires when each server message arrives, before its items are dispatched, so your `OnPut` callback knows the message's `KmipVersion`:"
-msgstr ""
+msgstr "`OnMessage`（`Action<KmipVersion>`）在每条服务器消息到达时、在分派其各条目之前触发，使你的 `OnPut` 回调知道该消息的 `KmipVersion`："
 
 #: docs/csharp/server-requests.md
 msgid "It has nothing to refuse: what it throws is written to `System.Diagnostics.Trace`, and the message is answered."
-msgstr ""
+msgstr "它没有可以拒绝的内容：它所抛出的内容会写到 `System.Diagnostics.Trace`，并对该消息作出响应。"
 
 #: docs/csharp/server-requests.md
 msgid "Callbacks run synchronously on the thread calling `Serve` or `Kmip.Respond` ([what they may do](1))."
-msgstr ""
+msgstr "各回调在调用 `Serve` 或 `Kmip.Respond` 的线程上同步运行（[它们可以做什么](1)）。"
 
 #: docs/csharp/server-requests.md
 msgid "A listener is a TLS server requiring both a certificate/key pair to present and trusted CA certificates for verifying connecting KMIP servers; omitting either makes `Listener.Bind` fail with `ErrorKind.Configuration`. **Only servers whose certificates chain to that CA are accepted** (unless `WithInsecureAcceptAnyone()` is enabled for tests)."
-msgstr ""
+msgstr "监听器是 TLS 服务器，既需要要出示的证书和密钥，也需要用来验证所连接的 KMIP 服务器的受信任 CA 证书；缺少其中任何一个都会使 `Listener.Bind` 以 `ErrorKind.Configuration` 失败。**只接受证书链到该 CA 的服务器**（除非为测试启用了 `WithInsecureAcceptAnyone()`）。"
 
 #: docs/csharp/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`WithInsecureAcceptAnyone()`), the certificate, its dates and its authority are looked at each time. This is in the native library: the one inside the package does it, and one of your own, or installed on the system ([which is used](1)), has to be `kmipkit_c` 1.5.1 or newer."
-msgstr ""
+msgstr "自 1.5.1 起，每个连接都进行完整的握手：监听器不保存 TLS 会话，也不为其给出票据。除非它接受任何人（`WithInsecureAcceptAnyone()`），否则每次都会查看证书、它的日期和它的 CA。这属于本机库：软件包内的库就是如此；你自己的库或安装在系统上的库（[使用哪一个](1)），必须是 `kmipkit_c` 1.5.1 或更新的版本。"
 
 #: docs/csharp/server-requests.md
 msgid "Every option on `ListenerOptions` is listed in [settings](1). `connection.Peer` returns the peer's `host:port`, `connection.PeerCertificate()` returns the peer's DER certificate (or `null`), and `listener.Port` returns the bound port (useful when binding to port `0`), and `listener.Address` the whole address (from 1.4.0 on). From 1.3.0 on the two of the peer answer in any thread, inside a function of the handler too, and once the connection is disposed."
-msgstr ""
+msgstr "`ListenerOptions` 的每个选项都列在[设置](1)中。`connection.Peer` 返回对端的 `host:port`，`connection.PeerCertificate()` 返回对端的 DER 证书（或 `null`），`listener.Port` 返回所绑定的端口（在绑定到端口 `0` 时很有用），`listener.Address` 返回完整的地址（自 1.4.0 起）。自 1.3.0 起，关于对端的两项在任何线程中都可以使用，包括在处理程序的函数内部，以及在释放连接之后。"
 
 #: docs/csharp/server-requests.md
 msgid "When serving over JSON or XML, customize wire formatting with `ListenerOptions.WithNaming(Naming)` ([settings](1)):"
-msgstr ""
+msgstr "使用 JSON 或 XML 提供服务时，请用 `ListenerOptions.WithNaming(Naming)` 定制传输形式（[设置](1)）："
 
 #: docs/csharp/server-requests.md
 msgid "`Accept()` yields one `Connection`, and `Serve(handler)` runs until that connection ends. To handle multiple servers concurrently, dispatch each `Connection` to a dedicated worker thread (`new Thread(...) { IsBackground = true }` or `TaskCreationOptions.LongRunning`), sharing a thread-safe `Handler`:"
-msgstr ""
+msgstr "`Accept()` 给出一个 `Connection`，`Serve(handler)` 一直运行到该连接结束。要同时处理多台服务器，请把每个 `Connection` 分派给专用的工作线程（`new Thread(...) { IsBackground = true }` 或 `TaskCreationOptions.LongRunning`），并共用一个线程安全的 `Handler`："
 
 #: docs/csharp/server-requests.md
 msgid "`Accept()` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`HandshakeTimeout`). From 1.4.0 on `Incoming()` only waits, and gives an `Incoming`: its `Peer` is the address of the server, and its `Handshake()`, in a thread of its own, gives the `Connection`:"
@@ -3787,7 +3787,7 @@ msgstr "`Accept()` 做两件事：等待服务器连接，并与它进行 TLS �
 
 #: docs/csharp/server-requests.md
 msgid "`Incoming()` fails as `Accept()` does, but for the handshake. Disposing an `Incoming` whose handshake was not made closes its connection, and `IsClosed` says whether the handshake can no longer be made."
-msgstr ""
+msgstr "除握手之外，`Incoming()` 的失败方式与 `Accept()` 相同。释放没有进行握手的 `Incoming` 会关闭其连接，`IsClosed` 说明是否已不能再进行握手。"
 
 #: docs/csharp/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.ReadExactly(length)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
@@ -3795,35 +3795,35 @@ msgstr "透传 TLS 的负载均衡器可以在 TLS 握手之前发送一个头�
 
 #: docs/csharp/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`HandshakeTimeout`), which is for all of them and the handshake together. Past it, the read fails with a `KmipException` of kind `Timeout`; if the other end closes the connection before, with one of kind `Connection`. After either the connection is of no use: dispose of it."
-msgstr ""
+msgstr "其中第一次读取会开始计算握手的时间（`HandshakeTimeout`），该时间由所有这些读取和握手共用。超过之后，读取以类别为 `Timeout` 的 `KmipException` 失败；如果对端在此之前关闭了连接，则类别为 `Connection`。发生其中任何一种之后，该连接都不再有用：请释放它。"
 
 #: docs/csharp/server-requests.md
 msgid "Calling `listener.Dispose()` from another thread signals `kmip_listener_close` immediately: any waiting `listener.Accept()` wakes within milliseconds and throws `KmipLibraryException` with `ErrorKind.ListenerClosed`, and every subsequent `Accept()` throws the same. `Dispose()` waits for `Accept()` to return and releases the listening socket; `listener.IsClosed` is true from then on. Already-accepted `Connection`s are unaffected; `ListenerOptions.Timeout` (30 s default) bounds how long `connection.Serve` waits for the next request, and `ListenerOptions.MessageTimeout` (120 s, or `Timeout` if that is longer; none if that is off) a whole message, however its bytes are spread."
-msgstr ""
+msgstr "从另一个线程调用 `listener.Dispose()` 会立即通知 `kmip_listener_close`：任何正在等待的 `listener.Accept()` 都会在几毫秒之内唤醒，并抛出带有 `ErrorKind.ListenerClosed` 的 `KmipLibraryException`，之后的每个 `Accept()` 也抛出同样的异常。`Dispose()` 等待 `Accept()` 返回，并释放监听套接字；从那时起 `listener.IsClosed` 为 true。已接受的 `Connection` 不受影响；`ListenerOptions.Timeout`（默认 30 秒）限制 `connection.Serve` 等待下一个请求的时间，`ListenerOptions.MessageTimeout`（120 秒，如果 `Timeout` 更长则为它；如果后者已关闭，则没有限制）限制一条完整消息，无论其各字节如何分布。"
 
 #: docs/csharp/server-requests.md
 msgid "To end a connection another thread serves, call `connection.Dispose()`: its `Serve` fails with `ErrorKind.Connection` at once (or when the handler's function it is in returns), and `Dispose()` waits for that. A handler's function may call it for its own connection: it returns at once, and `Serve` fails when that function has returned. `ClosedHere` of the exception is true in both cases: the program closed the connection, it was not lost."
-msgstr ""
+msgstr "要结束由另一个线程提供服务的连接，请调用 `connection.Dispose()`：其 `Serve` 立即（或在它所处的处理程序函数返回时）以 `ErrorKind.Connection` 失败，`Dispose()` 会等待这一点。处理程序的函数可以对自己的连接调用它：它会立即返回，`Serve` 在该函数返回之后失败。两种情况下，异常的 `ClosedHere` 都为 true：连接是由程序关闭的，而不是丢失的。"
 
 #: docs/csharp/server-requests.md
 msgid "A server can send server-to-client requests over a persistent connection opened by the client after exchanging roles via *Set Endpoint Role*. `client.Serve(handler)` performs the role switch and serves until the server restores roles or closes:"
-msgstr ""
+msgstr "在通过 *Set Endpoint Role* 交换角色之后，服务器可以通过由客户端打开的持久连接发送服务器到客户端的请求。`client.Serve(handler)` 进行角色切换，并提供服务，直到服务器恢复角色或关闭连接："
 
 #: docs/csharp/server-requests.md
 msgid "`client.Serve` requires `ConnectionMode.Persistent` (the default) straight over TLS: over HTTPS, or with a connection per request, it fails before anything is sent. It honors `ClientOptions.Timeout` (use `.WithTimeout(TimeSpan.FromSeconds(-1))` to wait indefinitely)."
-msgstr ""
+msgstr "`client.Serve` 需要直接基于 TLS 的 `ConnectionMode.Persistent`（默认）：使用 HTTPS 或每个请求一个连接时，它会在发送任何内容之前失败。它遵守 `ClientOptions.Timeout`（使用 `.WithTimeout(TimeSpan.FromSeconds(-1))` 可以无限期等待）。"
 
 #: docs/csharp/server-requests.md
 msgid "By default the library answers *Query* with the five server-to-client operations and every object type of the connection's KMIP version. `OnQuery` receives `(QueryRequest request, KmipVersion version, QueryResponse current)` and returns a modified copy (using `QueryResponse.With...` methods) or `null`/the original instance to keep the default:"
-msgstr ""
+msgstr "默认情况下，库以五个服务器到客户端的操作以及连接的 KMIP 版本的每种对象类型来响应 *Query*。`OnQuery` 得到 `(QueryRequest request, KmipVersion version, QueryResponse current)`，并返回修改过的副本（使用 `QueryResponse.With...` 方法），或返回 `null` 或原来的实例以保留默认值："
 
 #: docs/csharp/server-requests.md
 msgid "`Kmip.Respond(handler, requestBytes)` handles a single raw TTLV server-to-client request message without any socket, returning a `Reply` with `Bytes` and the resulting `Role` (`KmipKit.Spec.EndpointRole`):"
-msgstr ""
+msgstr "`Kmip.Respond(handler, requestBytes)` 不使用套接字，处理单条原始 TTLV 的服务器到客户端请求消息，并返回含有 `Bytes` 和结果 `Role`（`KmipKit.Spec.EndpointRole`）的 `Reply`："
 
 #: docs/csharp/server-requests.md
 msgid "It also takes `timeStamp`, the *Time Stamp* of the response (null: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "它还接受 `timeStamp`，即响应的 *Time Stamp*（null：当前时间），以及 `maxMessageSize` 和 `maxDepth`，即读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。"
 
 #: docs/csharp/server-requests.md
 msgid "On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve` does, one message at a time: for a program that does something between two of them. `Receive()` returns null when the server closed the connection. The times and the limits are those of the listener."
@@ -3831,27 +3831,27 @@ msgstr "在监听器的连接上，`Receive()` 和 `Reply(response)` 做 `Serve`
 
 #: docs/csharp/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.HandOverUnreadable`, `Receive()` throws a `KmipException` with `ErrorKind.InvalidResponse`, as it does without HTTPS, and the connection goes on: answer with `Reply`, and receive again. `Serve` ends with that error, unanswered; after `Reply` it can be called again. The answer to give is that of `Kmip.Respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "对于无法读取其 JSON 或 XML 的 HTTPS 请求，以 `400 Bad Request` 响应，程序不会得知。使用 `ListenerOptions.HandOverUnreadable` 时，`Receive()` 会与没有 HTTPS 时一样抛出带有 `ErrorKind.InvalidResponse` 的 `KmipException`，而连接会继续：请用 `Reply` 响应，然后再次接收。`Serve` 会以该错误结束，不作响应；在 `Reply` 之后可以再次调用它。应给出的响应，就是 `Kmip.Respond` 对不是 KMIP 的内容所给出的响应，即 *Invalid Message*。"
 
 #: docs/csharp/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `Receive()` and `Serve` fail with `ErrorKind.Http`, and the connection is over: the next `Receive()` gives null."
-msgstr ""
+msgstr "对于无法读取其 HTTP 头部的请求，以 `400 Bad Request` 响应；对于超过最大大小的请求，以 `413 Content Too Large` 响应。然后 `Receive()` 和 `Serve` 以 `ErrorKind.Http` 失败，连接到此结束：下一个 `Receive()` 给出 null。"
 
 #: docs/csharp/server-requests.md
 msgid "**Blocking only.** `AsyncPool` does not serve server-to-client requests."
-msgstr ""
+msgstr "**只有阻塞方式。** `AsyncPool` 不为服务器到客户端的请求提供服务。"
 
 #: docs/csharp/server-requests.md
 msgid "**Server-request credentials are ignored.** Authentication happens via mTLS when the connection is accepted."
-msgstr ""
+msgstr "**忽略服务器请求中的凭据。** 身份验证在接受连接时通过双向 TLS 进行。"
 
 #: docs/csharp/server-requests.md
 msgid "**Vendor extension fields in inbound server requests are not retained** ([vendors.md](1))."
-msgstr ""
+msgstr "**不保留传入的服务器请求中的厂商扩展字段**（[vendors.md](1)）。"
 
 #: docs/csharp/server-requests.md
 msgid "**Tested over loopback TLS** using KMIPKit's own client acting as the server."
-msgstr ""
+msgstr "**通过回环接口上的 TLS 测试**，由 KMIPKit 自己的客户端扮演服务器。"
 
 #: docs/csharp/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in C#."

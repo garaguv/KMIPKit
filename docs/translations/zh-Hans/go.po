@@ -3015,7 +3015,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "`nil`: none"
-msgstr ""
+msgstr "`nil`：没有"
 
 #: docs/go/settings.md
 msgid "The certificate the client presents (with its chain), a PEM file."
