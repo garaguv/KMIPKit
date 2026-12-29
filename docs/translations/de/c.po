@@ -42,20 +42,16 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "Ein KMIP-Server oder -Proxy, ein Schlüsselspeicher oder eine Kryptografiebibliothek: Der Server erzeugt und verwendet seine Schlüssel, und was im Programm berechnet wird (TLS, [Envelope-Verschlüsselung](1) und ihr Blind-Index, die Prüfung einer Signatur), kommt von OpenSSL. Für C++ gibt es ein [Binding](2) darüber; C++ kann auch den C-Header einbinden."
 
 #: docs/c-abi.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
 msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
-msgstr "Version 1.5.1 (das erste stabile Release war 1.0.0), ABI 2, und vor 1.5.0 ABI 1 (`KMIP_ABI_VERSION`). Releases tragen das Tag `c-vX.Y.Z` und enthalten vorgefertigte Bibliotheken für Linux, macOS und Windows auf GitHub; kein Systempaket und kein C-Paketmanager hat sie. Jedes Release hat seinen Abschnitt des [Changelogs](1) ([Releases](2)); die ABI-Nummer ändert sich nur, wenn ein gegen einen älteren Header gebautes Programm die Bibliothek nicht mehr verwenden könnte ([Stabilität](3)). Bisher gegen drei wirkliche Server getestet ([was getestet wurde](4))."
+msgstr "Version 1.6.0 (das erste stabile Release war 1.0.0), ABI 2, und vor 1.5.0 ABI 1 (`KMIP_ABI_VERSION`). Releases tragen das Tag `c-vX.Y.Z` und enthalten vorgefertigte Bibliotheken für Linux, macOS und Windows auf GitHub; kein Systempaket und kein C-Paketmanager hat sie. Jedes Release hat seinen Abschnitt des [Changelogs](1) ([Releases](2)); die ABI-Nummer ändert sich nur, wenn ein gegen einen älteren Header gebautes Programm die Bibliothek nicht mehr verwenden könnte ([Stabilität](3)). Bisher gegen drei wirkliche Server getestet ([was getestet wurde](4))."
 
 #: docs/c-abi.md
 msgid "Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 msgstr "Verwendung aus Rust, Java, C#, C++, Python, Go oder Node.js: [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 
 #: docs/c-abi.md
-#, fuzzy
-#| msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive per platform: `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
 msgid "The GitHub release [`v1.6.0`](1) has a prebuilt archive per platform: `kmipkit_c-1.6.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.0-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
-msgstr "Das GitHub-Release [`v1.5.1`](1) hat ein vorgefertigtes Archiv je Plattform: `kmipkit_c-1.5.1-<platform>.tar.gz` für `linux-x86_64`, `linux-aarch64`, `macos-arm64` und `macos-x86_64` und `kmipkit_c-1.5.1-windows-x86_64.zip`. Jedes enthält die drei Header, die dynamische und die statische Bibliothek und, außer unter Windows, `lib/pkgconfig/kmipkit.pc` ([was es enthält und auf welchen Systemen es läuft](2)). Rust wird nicht gebraucht. Unter Linux x86-64:"
+msgstr "Das GitHub-Release [`v1.6.0`](1) hat ein vorgefertigtes Archiv je Plattform: `kmipkit_c-1.6.0-<platform>.tar.gz` für `linux-x86_64`, `linux-aarch64`, `macos-arm64` und `macos-x86_64` und `kmipkit_c-1.6.0-windows-x86_64.zip`. Jedes enthält die drei Header, die dynamische und die statische Bibliothek und, außer unter Windows, `lib/pkgconfig/kmipkit.pc` ([was es enthält und auf welchen Systemen es läuft](2)). Rust wird nicht gebraucht. Unter Linux x86-64:"
 
 #: docs/c-abi.md
 msgid "A program is then built with what pkg-config says. The archive's `kmipkit.pc` finds the rest from where it is unpacked and adds no rpath, so the command names the directory the program finds the library in when it runs ([from a release archive](1)):"
@@ -490,10 +486,8 @@ msgid "Building, installing and linking"
 msgstr "Bauen, installieren und linken"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.5.1`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
 msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.6.0`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
-msgstr "Teil der [C-Anleitung](1). Jedes Release der C-Bibliothek (`c-vX.Y.Z`, das neueste `c-v1.5.1`) enthält ein vorgefertigtes Archiv je Plattform mit dem, was `make dist` erzeugt: Entpackt braucht es keinen Build ([aus dem Archiv eines Releases](2)). Diese Seite sagt auch, wie die Bibliothek aus einem Klon des Repositorys mit cargo gebaut wird und wie ein C-Programm gegen beides linkt. Kein Systempaket (deb, rpm, Homebrew) und kein C-Paketmanager hat sie ([Releases](3))."
+msgstr "Teil der [C-Anleitung](1). Jedes Release der C-Bibliothek (`c-vX.Y.Z`, das neueste `c-v1.6.0`) enthält ein vorgefertigtes Archiv je Plattform mit dem, was `make dist` erzeugt: Entpackt braucht es keinen Build ([aus dem Archiv eines Releases](2)). Diese Seite sagt auch, wie die Bibliothek aus einem Klon des Repositorys mit cargo gebaut wird und wie ein C-Programm gegen beides linkt. Kein Systempaket (deb, rpm, Homebrew) und kein C-Paketmanager hat sie ([Releases](3))."
 
 #: docs/c/building.md
 msgid "1.94 or later, with cargo"
@@ -708,10 +702,8 @@ msgid "The systems each runs on are in [releases](1); why the OpenSSL differs, i
 msgstr "Auf welchen Systemen jedes läuft, steht unter [Releases](1); warum das OpenSSL verschieden ist, unter [OpenSSL in den vorgefertigten Bibliotheken](2). Entpacken Sie es an einem beliebigen Ort, und lassen Sie pkg-config darauf zeigen:"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
 msgid "`gh release download v1.6.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.0` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
-msgstr "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` holt dieselben zwei Dateien; `gh attestation verify` sagt, welcher Workflow-Lauf das Archiv gebaut hat ([einen Download prüfen](1))."
+msgstr "`gh release download v1.6.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.0` holt dieselben zwei Dateien; `gh attestation verify` sagt, welcher Workflow-Lauf das Archiv gebaut hat ([einen Download prüfen](1))."
 
 #: docs/c/building.md
 msgid "Its `kmipkit.pc` gives where the headers and the library are, not where the program finds the library when it runs: pkg-config files do not carry an rpath, so `--libs` adds none. Without `-Wl,-rpath,<archive>/lib` the program links and then stops when it starts, as below; any fix of the next section works, with `<archive>/lib` as the directory. A program that is shipped carries the library with it (next to it, with `-Wl,-rpath,'$ORIGIN'` on Linux or `@executable_path` on macOS) or installs it where the system's loader looks."
@@ -890,10 +882,8 @@ msgid "Checking what you built"
 msgstr "Prüfen, was Sie gebaut haben"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "prints `KMIPKit 1.5.1`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
 msgid "prints `KMIPKit 1.6.0`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
-msgstr "gibt `KMIPKit 1.5.1` aus. Die Version ist die eigene der C-Bibliothek (`crates/kmipkit-ffi/Cargo.toml`, veröffentlicht als `c-vX.Y.Z`); `kmip_abi_version()` liefert die Nummer ihrer Binärschnittstelle, `2`, die ein Programm mit `KMIP_ABI_VERSION` des Headers vergleichen kann, mit dem es kompiliert wurde. Ein Build aus einem Klon dessen, was nicht veröffentlicht ist, wird durch den Commit des Klons bezeichnet ([Stabilität](1), [Releases](2))."
+msgstr "gibt `KMIPKit 1.6.0` aus. Die Version ist die eigene der C-Bibliothek (`crates/kmipkit-ffi/Cargo.toml`, veröffentlicht als `c-vX.Y.Z`); `kmip_abi_version()` liefert die Nummer ihrer Binärschnittstelle, `2`, die ein Programm mit `KMIP_ABI_VERSION` des Headers vergleichen kann, mit dem es kompiliert wurde. Ein Build aus einem Klon dessen, was nicht veröffentlicht ist, wird durch den Commit des Klons bezeichnet ([Stabilität](1), [Releases](2))."
 
 #: docs/c/building.md
 msgid "If something on this page does not work, see [troubleshooting](1)."
@@ -1120,10 +1110,8 @@ msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a r
 msgstr "Jede Operation von KMIP 2.0, 2.1 und 3.0 ist eine Funktion dieser Form: eine Anfragestruktur hinein, eine Antwortstruktur heraus, ein `kmip_status` zurück."
 
 #: crates/kmipkit-ffi/README.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
-msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
-msgstr "Version 1.5.1 (das erste stabile Release war 1.0.0), ABI 2, und vor 1.5.0 ABI 1 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases tragen das Tag `c-vX.Y.Z` und enthalten ein von der CI gebautes Archiv je Plattform, auf GitHub ([Releases](1)); kein Systempaket hat sie. Was jedes ändert, steht im [Changelog](2). Die ABI-Nummer ändert sich nur, wenn ein gegen einen älteren Header gebautes Programm die Bibliothek nicht mehr verwenden könnte ([Stabilität](3)). Bisher gegen drei wirkliche Server getestet, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 und den PQCToday-KMIP-Server 0.17.0 ([Interop](4)). Sie hat einen einzigen Maintainer."
+msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
+msgstr "Version 1.6.0 (das erste stabile Release war 1.0.0), ABI 2, und vor 1.5.0 ABI 1 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases tragen das Tag `c-vX.Y.Z` und enthalten ein von der CI gebautes Archiv je Plattform, auf GitHub ([Releases](1)); kein Systempaket hat sie. Was jedes ändert, steht im [Changelog](2). Die ABI-Nummer ändert sich nur, wenn ein gegen einen älteren Header gebautes Programm die Bibliothek nicht mehr verwenden könnte ([Stabilität](3)). Bisher gegen drei wirkliche Server getestet, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 und den PQCToday-KMIP-Server 0.17.0 ([Interop](4)). Sie hat einen einzigen Maintainer."
 
 #: crates/kmipkit-ffi/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). The client speaks the first version of the server's list, its order of preference, that it also has."
@@ -1174,10 +1162,8 @@ msgid "`include/kmipkit.h`, which includes `kmipkit_operations.h` and `kmipkit_c
 msgstr "`include/kmipkit.h`, der `kmipkit_operations.h` und `kmipkit_constants.h` einbindet. C99 und C++11. Aus dem Rust-Quelltext von `cargo xtask ffi` generiert: nie von Hand bearbeitet."
 
 #: crates/kmipkit-ffi/README.md
-#, fuzzy
-#| msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.5.1-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
 msgid "The GitHub release [`v1.6.0`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.6.0-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.6.0-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
-msgstr "Das GitHub-Release [`v1.5.1`](1) hat ein vorgefertigtes Archiv für `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) und `windows-x86_64` (`kmipkit_c-1.5.1-windows-x86_64.zip`): die Header, die dynamische und die statische Bibliothek und, außer unter Windows, eine `kmipkit.pc`, die funktioniert, wo auch immer das Archiv entpackt wird. Die für Linux verwenden das OpenSSL 3 des Systems; in die anderen ist es eingebaut. Rust wird nicht gebraucht ([aus dem Archiv eines Releases](2)):"
+msgstr "Das GitHub-Release [`v1.6.0`](1) hat ein vorgefertigtes Archiv für `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.6.0-<platform>.tar.gz`) und `windows-x86_64` (`kmipkit_c-1.6.0-windows-x86_64.zip`): die Header, die dynamische und die statische Bibliothek und, außer unter Windows, eine `kmipkit.pc`, die funktioniert, wo auch immer das Archiv entpackt wird. Die für Linux verwenden das OpenSSL 3 des Systems; in die anderen ist es eingebaut. Rust wird nicht gebraucht ([aus dem Archiv eines Releases](2)):"
 
 #: crates/kmipkit-ffi/README.md
 msgid "From source, it needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler. On Linux and macOS:"
@@ -3633,7 +3619,7 @@ msgstr "Eine Einstellung lässt sich nicht verwenden: ein Zertifikat oder Schlü
 
 #: docs/c/errors.md
 msgid "No for a setting. Perhaps for a key, an [envelope](1), a cloud or a [transfer](2), which may fail after their first request, as when a signature cannot be checked here: `kmip_error_nothing_was_sent` is false of them, whenever it came (true before 1.6.0)."
-msgstr ""
+msgstr "Nein bei einer Einstellung. Vielleicht bei einem Schlüssel, einem [Envelope](1), einer Cloud oder einer [Übertragung](2), die nach ihrer ersten Anfrage fehlschlagen können, etwa wenn sich eine Signatur hier nicht prüfen lässt: `kmip_error_nothing_was_sent` ist bei ihnen false, wann auch immer der Fehler kam (vor 1.6.0 true)."
 
 #: docs/c/errors.md
 msgid "The connection could not be opened, or was lost."
@@ -5601,7 +5587,7 @@ msgstr "Wie viele Verbindungen der Pool haben darf."
 
 #: docs/c/pools.md
 msgid "How many nobody is using. One that was closed, after a failure, a cancelled request or each request, counts too: its next request opens it again."
-msgstr ""
+msgstr "Wie viele niemand verwendet. Eine, die geschlossen wurde, nach einem Fehler, einer abgebrochenen Anfrage oder nach jeder Anfrage, zählt auch: Ihre nächste Anfrage öffnet sie wieder."
 
 #: docs/c/pools.md
 msgid "How many it has lent and not had back. From 1.2.0 on."
@@ -5744,8 +5730,8 @@ msgid "The KMIP version the pool speaks."
 msgstr "Die KMIP-Version, die der Pool spricht."
 
 #: docs/c/pools.md
-msgid "How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
-msgstr "Wie viele Verbindungen er haben darf, wie viele offen und frei sind, wie viele jetzt an Anfragen ausgeliehen sind (ab 1.2.0) und wie viele Anfragen nicht beendet sind: Eine zählt, bis ihre Abschlussfunktion zurückgekehrt ist, nicht nur, bis ihre Antwort ankommt."
+msgid "How many connections it may have, how many nobody is using, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
+msgstr "Wie viele Verbindungen er haben darf, wie viele niemand verwendet, wie viele jetzt an Anfragen ausgeliehen sind (ab 1.2.0) und wie viele Anfragen nicht beendet sind: Eine zählt, bis ihre Abschlussfunktion zurückgekehrt ist, nicht nur, bis ihre Antwort ankommt."
 
 #: docs/c/pools.md
 msgid "What every `kmip_async_<operation>` calls: the operation as a number, and with a `kmip_call` ([more than the fields of a request](1))."
@@ -7072,10 +7058,8 @@ msgid "Which library is loaded"
 msgstr "Welche Bibliothek geladen ist"
 
 #: docs/c/diagnostics.md
-#, fuzzy
-#| msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.5.1\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
 msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.6.0\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
-msgstr "`kmip_library_version()` ist die Version der Bibliothek, mit der das Programm läuft (`\"1.5.1\"`), und `kmip_abi_version()` die Nummer ihrer Binärschnittstelle (`2`). Der Header hat keine eigene Version; er hat die ABI, die er beschreibt, `KMIP_ABI_VERSION`. Ein Programm, das beide beim Start vergleicht, findet eine Bibliothek, die es nicht verwenden kann, vor seinem ersten Aufruf ([die ABI](1), [Stabilität](2)). `kmip_openssl_version()` (ab 1.1.0) ist das OpenSSL, mit dem es läuft, wie OpenSSL sich selbst nennt (`\"OpenSSL 3.5.5 27 Jan 2026\"`): das des Systems oder das eingebaute, um zu wissen, ob eine Sicherheitsmeldung von OpenSSL das Programm betrifft ([OpenSSL](3))."
+msgstr "`kmip_library_version()` ist die Version der Bibliothek, mit der das Programm läuft (`\"1.6.0\"`), und `kmip_abi_version()` die Nummer ihrer Binärschnittstelle (`2`). Der Header hat keine eigene Version; er hat die ABI, die er beschreibt, `KMIP_ABI_VERSION`. Ein Programm, das beide beim Start vergleicht, findet eine Bibliothek, die es nicht verwenden kann, vor seinem ersten Aufruf ([die ABI](1), [Stabilität](2)). `kmip_openssl_version()` (ab 1.1.0) ist das OpenSSL, mit dem es läuft, wie OpenSSL sich selbst nennt (`\"OpenSSL 3.5.5 27 Jan 2026\"`): das des Systems oder das eingebaute, um zu wissen, ob eine Sicherheitsmeldung von OpenSSL das Programm betrifft ([OpenSSL](3))."
 
 #: docs/c/diagnostics.md
 msgid "From 1.5.0 on, `kmip_copy_fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module. Each place may be null; the two texts are freed with `kmip_string_free`."
@@ -7106,8 +7090,8 @@ msgid "The texts live only during the call of the trace function: a program that
 msgstr "Die Texte leben nur während des Aufrufs der Trace-Funktion: Ein Programm, das einen als Label behält, kopiert ihn. Die Funktion wird von jedem Thread aufgerufen, der einen Client des Pools verwendet, vielleicht zugleich: Was sie zählt, wird durch einen Lock geschützt."
 
 #: docs/c/telemetry.md
-msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many are open and unused, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
-msgstr "`kmip_pool_in_use(pool)` sagt, wie viele Verbindungen der Pool ausgeliehen und nicht zurückbekommen hat, `kmip_pool_idle(pool)`, wie viele offen und unbenutzt sind, und `kmip_pool_size(pool)`, wie viele er höchstens öffnet. `kmip_async_pool_in_use`, `kmip_async_pool_idle` und `kmip_async_pool_size` sind dasselbe für einen asynchronen Pool. Ein Programm liest sie, wenn seine Metriken eingesammelt werden."
+msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many nobody is using, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
+msgstr "`kmip_pool_in_use(pool)` sagt, wie viele Verbindungen der Pool ausgeliehen und nicht zurückbekommen hat, `kmip_pool_idle(pool)`, wie viele niemand verwendet, und `kmip_pool_size(pool)`, wie viele er höchstens öffnet. `kmip_async_pool_in_use`, `kmip_async_pool_idle` und `kmip_async_pool_size` sind dasselbe für einen asynchronen Pool. Ein Programm liest sie, wenn seine Metriken eingesammelt werden."
 
 #: docs/c/telemetry.md
 msgid "OpenTelemetry has no library for C, so the adapter uses the one for C++, [opentelemetry-cpp](1), 1.12 or later. It is a header that has its own source, `kmipkit_otel.h`, beside `kmipkit.h`. The library does not depend on it: a program that does not include it needs nothing."
@@ -8086,10 +8070,8 @@ msgid "Part of the [C guide](1). What can be relied on today, what can change, a
 msgstr "Teil der [C-Anleitung](1). Worauf heute Verlass ist, was sich ändern kann und wie der Header dafür geschrieben wurde zu wachsen. Die Releases des Projekts und die Zusagen, die für jede Sprache gelten, stehen unter [Governance](2)."
 
 #: docs/c/stability.md
-#, fuzzy
-#| msgid "`1.5.1`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
 msgid "`1.6.0`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
-msgstr "`1.5.1`: `kmip_library_version()` und `Version` in `kmipkit.pc`. Ihre eigene Linie, veröffentlicht als `c-vX.Y.Z` ([Releases](1))."
+msgstr "`1.6.0`: `kmip_library_version()` und `Version` in `kmipkit.pc`. Ihre eigene Linie, veröffentlicht als `c-vX.Y.Z` ([Releases](1))."
 
 #: docs/c/stability.md
 msgid "ABI"
@@ -8100,10 +8082,8 @@ msgid "`2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_a
 msgstr "`2` ab 1.5.0, vorher `1`: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_abi_version()` in der Bibliothek."
 
 #: docs/c/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, [`v1.5.1`](1). 1.5.0 and 1.5.1 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, [`v1.6.0`](1). 1.5.0, 1.5.1 and 1.6.0 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 und 1.5.1, [`v1.5.1`](1). 1.5.0 und 1.5.1 haben ABI 2 und die davor ABI 1. Von der CI gebaut: ein Archiv je Plattform mit den Headern, der dynamischen und der statischen Bibliothek und `kmipkit.pc`, mit Prüfsummen, SBOM und Herkunftsnachweis ([was ein Release enthält](2)). Die Bibliothek lässt sich auch aus einem Klon bauen ([bauen](3)). Kein Paket für ein System."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 und 1.6.0, [`v1.6.0`](1). 1.5.0, 1.5.1 und 1.6.0 haben ABI 2 und die davor ABI 1. Von der CI gebaut: ein Archiv je Plattform mit den Headern, der dynamischen und der statischen Bibliothek und `kmipkit.pc`, mit Prüfsummen, SBOM und Herkunftsnachweis ([was ein Release enthält](2)). Die Bibliothek lässt sich auch aus einem Klon bauen ([bauen](3)). Kein Paket für ein System."
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."
