@@ -1927,7 +1927,7 @@ msgstr "**放入。** *Register* 存储程序所具有的对象。`Structures` �
 
 #: docs/java/keys.md
 msgid "The item copied the bytes: erasing `material` does not erase the item's copy, which lives until the garbage collector frees it. `Structures.privateKey(keyBlock)` and `Structures.publicKey(keyBlock)` are the keys of a pair (in `PKCS_8`, `PKCS_1` or `X_509`), `Structures.secretData(SecretDataType.PASSWORD, Structures.keyBlock(KeyFormatType.OPAQUE, bytes))` a secret, and `Structures.certificate(CertificateType.X_509, der)` a certificate. The other kinds of object (opaque objects, split keys, PGP keys) are built as the structure the specification gives each, with `Item.structure`."
-msgstr "条目复制了字节：擦除 `material` 不会擦除条目的副本，后者会一直存在到垃圾收集器将其释放。`Structures.privateKey(keyBlock)` 和 `Structures.publicKey(keyBlock)` 是密钥对的两个密钥（采用 `PKCS_8`、`PKCS_1` 或 `X_509`），`Structures.secretData(SecretDataType.PASSWORD, Structures.keyBlock(KeyFormatType.OPAQUE, bytes))` 是机密，`Structures.certificate(CertificateType.X_509, der)` 是证书。其他种类的对象（不透明对象、拆分密钥、PGP 密钥）用 `Item.structure` 按规范为每种规定的结构构造。"
+msgstr "条目复制了字节：擦除 `material` 不会擦除条目的副本，后者会一直存在到垃圾收集器将其释放。`Structures.privateKey(keyBlock)` 和 `Structures.publicKey(keyBlock)` 是密钥对的两个密钥（采用 `PKCS_8`、`PKCS_1` 或 `X_509`），`Structures.secretData(SecretDataType.PASSWORD, Structures.keyBlock(KeyFormatType.OPAQUE, bytes))` 是机密，`Structures.certificate(CertificateType.X_509, der)` 是证书。其他种类的对象（不透明对象、拆分密钥、PGP 密钥）按规范为每种对象规定的结构，用 `Item.structure` 构造。"
 
 #: docs/java/keys.md
 msgid "**From one server to another.** *Export* returns an object with all its attributes, and *Import* stores it elsewhere under the identifier it had (neither has a shortcut: the request form):"
