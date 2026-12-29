@@ -6259,7 +6259,7 @@ msgstr "ML-DSA には、[KMIP 3.0 のサーバー](1)、プログラム側の Op
 
 #: docs/jwt.md
 msgid "**`HS256` is not here.** It is a MAC: who verifies a token has the key that signs it, so there is nothing to publish, and the key would have to leave the KMS or the KMS be asked for each verification. A set is made only of `JwsKey`, which only a public key gives: **a symmetric or a private key cannot get into it**."
-msgstr ""
+msgstr "**`HS256` はありません。** これは MAC で、トークンを検証する側が、署名する鍵を持つことになります。公開するものは何もなく、鍵を KMS から取り出すか、検証のたびに KMS に依頼しなければなりません。セットは、公開鍵からしか作れない `JwsKey` だけから作られます。**共通鍵や秘密鍵がセットに入ることはありえません**。"
 
 #: docs/jwt.md
 msgid "It is the thumbprint of the public key (RFC 7638, SHA-256): 43 characters that anybody can compute from the key itself, always the same. It is not the *Unique Identifier*, because a JWKS is public and that would tell strangers how the KMS names its objects."
@@ -7515,1043 +7515,1043 @@ msgstr "`moved`。`already_there`: 以前の実行で移したもの。`would_mo
 
 #: docs/transfer.md
 msgid "`import` or `register`; `wrapped`, `as_stored` (the source keeps it wrapped), `public` or `clear`"
-msgstr ""
+msgstr "`import` または `register`。`wrapped`、`as_stored`（移送元がラップされたまま保管しているもの）、`public`、`clear` のいずれか"
 
 #: docs/transfer.md
 msgid "What both say the same of: type, algorithm, length, usage, *Sensitive*, *Extractable*, state and *Digest*"
-msgstr ""
+msgstr "両方が同じ内容を示すもの: 種類、アルゴリズム、長さ、用途、*Sensitive*、*Extractable*、状態、*Digest*"
 
 #: docs/transfer.md
 msgid "What could not be compared, and why"
-msgstr ""
+msgstr "比べられなかったものと、その理由"
 
 #: docs/transfer.md
 msgid "**What says that it is the same key** is *Digest* under `compared`, or `Use`; the rest are attributes, which the target may only repeat as they were given to it. The *Digest* compared is the one the target makes: that of the source is never sent. If the target gives none, or none of the same hash and *Key Format Type*, `not_compared` has `the material`, and the object is `moved` all the same: then only `--check-use` shows that the key is the same, and of the keys it does not take, nothing does."
-msgstr ""
+msgstr "**同じ鍵であることを示すもの**は、`compared` の下の *Digest*、または `Use` です。ほかは属性で、移送先は、渡されたものをそのまま繰り返しているだけかもしれません。比べる *Digest* は、移送先が作ったものです。移送元のものが送信されることは決してありません。移送先が *Digest* を返さない場合や、ハッシュと *Key Format Type* が同じものを返さない場合は、`not_compared` に `the material` が入り、それでもオブジェクトは `moved` になります。そのとき、鍵が同じであることを示すのは `--check-use` だけで、それが扱えない鍵については、示すものは何もありません。"
 
 #: docs/transfer.md
 msgid "Of the wrapping key itself, its usage and its *Digest* are under `not_compared`: it may be only for *Wrap Key* in the source and only for *Unwrap Key* in the target. That it is the same in both is looked at before anything is moved."
-msgstr ""
+msgstr "ラッピング鍵そのものについては、用途と *Digest* は `not_compared` の下に入ります。移送元では *Wrap Key* だけ、移送先では *Unwrap Key* だけに使う鍵かもしれないためです。両方で同じ鍵であることは、何かを移す前に確認します。"
 
 #: docs/transfer.md
 msgid "`--check-use` (`check_use`) uses each key: the target encrypts and the source decrypts, or the target signs and the signature is verified here with the public key of the source. It takes Active AES keys and private keys that sign (RSA, P-256, P-384, P-521, Ed25519) whose usage allows it, with PSS and SHA-384 or SHA-512 if the *Cryptographic Parameters* of the key say so; of a public key it reads both, and compares them; of the others it says why not. It counts as a use of the key in both servers. If the target refuses, the object `differs` and the reason says so: that is not proof of another key."
-msgstr ""
+msgstr "`--check-use`（`check_use`）は、各鍵を実際に使います。移送先で暗号化して移送元で復号するか、移送先で署名し、その署名を移送元の公開鍵を使ってここで検証します。対象は、用途が許す、Active の AES 鍵と、署名する秘密鍵（RSA、P-256、P-384、P-521、Ed25519）です。鍵の *Cryptographic Parameters* が指定していれば、PSS と、SHA-384 または SHA-512 を使います。公開鍵は、両方を読み取って比べます。そのほかについては、使わない理由を示します。両方のサーバーで、鍵の使用として数えられます。移送先が拒否すると、オブジェクトは `differs` になり、理由がそのことを示します。それは、別の鍵であることの証明ではありません。"
 
 #: docs/transfer.md
 msgid "A server may give a *Digest* that is not of the key, as Cosmian KMS 5.30.0 does ([below](1)). `Digest: it is not the same key` may be only that: run it again with `--check-use`. If the use is right, the *Digest* is told under `not_compared` and the object no longer `differs`."
-msgstr ""
+msgstr "サーバーは、Cosmian KMS 5.30.0 のように、鍵のものではない *Digest* を返すことがあります（[下](1)）。`Digest: it is not the same key` は、それだけのことかもしれません。`--check-use` を付けて、もう一度実行してください。使用した結果が正しければ、*Digest* は `not_compared` の下に示され、オブジェクトは `differs` ではなくなります。"
 
 #: docs/transfer.md
 msgid "Afterwards"
-msgstr ""
+msgstr "その後"
 
 #: docs/transfer.md
 msgid "Keep the source until your applications work with the new identifiers, and until every key you need has *Digest* or `Use` under `compared`, or was tried by hand. Then, with what there is:"
-msgstr ""
+msgstr "アプリケーションが新しい識別子で動作し、必要なすべての鍵について、`compared` の下に *Digest* または `Use` があるか、または人が試して確認するまで、移送元を残しておいてください。その後、残っているものを使って、次のことを行います。"
 
 #: docs/transfer.md
 msgid "Revoke the keys in the source, so that nothing uses them there: `kmipkit key revoke ID --reason superseded`. What still fails in some application is what was forgotten."
-msgstr ""
+msgstr "移送元で鍵を失効させ、そこでは何も使わないようにします: `kmipkit key revoke ID --reason superseded`。それでもアプリケーションで失敗するものがあれば、それが移行し忘れたものです。"
 
 #: docs/transfer.md
 msgid "After as long as you would need to go back, `kmipkit key destroy ID`."
-msgstr ""
+msgstr "元に戻す必要が生じうる期間が過ぎたら、`kmipkit key destroy ID` を実行します。"
 
 #: docs/transfer.md
 msgid "Data sealed with the [envelope](1) has the identifier of its KMS key inside. If the target kept it, there is nothing to do. If it gave another, the target does not find the key of what was sealed before: open those data with the source and seal them with the target (`kmipkit decrypt`, `kmipkit encrypt`) while the source is there."
-msgstr ""
+msgstr "[エンベロープ](1)でシールしたデータには、KMS の鍵の識別子が入っています。移送先がそれを保持していれば、何もする必要はありません。別の識別子を付けた場合、移送先は、以前にシールしたものの鍵を見つけられません。移送元があるうちに、それらのデータを移送元で開き、移送先でシールしてください（`kmipkit decrypt`、`kmipkit encrypt`）。"
 
 #: docs/transfer.md
 msgid "What each server does"
-msgstr ""
+msgstr "各サーバーの動作"
 
 #: docs/transfer.md
 msgid "Transfers were run on Cosmian KMS and on Utimaco ESKM on 2026-12-23. PQCToday is read from what it answered in [its report](1)."
-msgstr ""
+msgstr "移送は、2026-12-23 に Cosmian KMS と Utimaco ESKM で実行しました。PQCToday については、[そのレポート](1)での応答から判断したものです。"
 
 #: docs/transfer.md
 msgid "As the source"
-msgstr ""
+msgstr "移送元として"
 
 #: docs/transfer.md
 msgid "As the target"
-msgstr ""
+msgstr "移送先として"
 
 #: docs/transfer.md
 msgid "Cosmian KMS 5.30.0 (KMIP 2.x)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0（KMIP 2.x）"
 
 #: docs/transfer.md
 msgid "Works, wrapped and in clear, for symmetric keys, RSA, EC and Ed25519 pairs, secrets and certificates, in every state. **Use `--check-use`**: the *Digest* of the AES and RSA keys it made is not of the key ([D33](1)), so without it such a key ends as `differs`; and so does one that is not Active, which cannot be used"
-msgstr ""
+msgstr "動作する。ラップしても平文でも、共通鍵、RSA、EC、Ed25519 の鍵ペア、シークレット、証明書を、どの状態でも移せる。**`--check-use` を使ってください**: サーバーが作った AES と RSA の鍵の *Digest* は、鍵のものではありません（[D33](1)）。そのため、指定しなければ、このような鍵は `differs` で終わります。使うことのできない、Active でない鍵も同じです"
 
 #: docs/transfer.md
 msgid "Works, with the new state, names and links. It keeps the *Alternative Name* and does not search by it: it gives other objects, so all of them are read once. An EC pair (the public key only, with `--register-only`) becomes one of ECDH there ([D34](1)), and is told as `differs`; Ed25519 does not change. With `--register-only` a wrapped key stays wrapped, and it uses it so"
-msgstr ""
+msgstr "動作する。新しい状態、名前、リンクとともに移せる。*Alternative Name* は保持するが、それでは検索できない: ほかのオブジェクトを返すので、すべてを 1 回ずつ読み取ります。EC の鍵ペア（`--register-only` では公開鍵だけ）は、そこでは ECDH のものになり（[D34](1)）、`differs` と報告されます。Ed25519 は変わりません。`--register-only` では、ラップされた鍵はラップされたままになり、サーバーはそのまま使います"
 
 #: docs/transfer.md
 msgid "Works, wrapped, for symmetric keys, RSA and EC pairs, secrets and certificates, in every state. It does not wrap with RSA-OAEP: the wrapping key has to be put there in another way. A key that is not *Extractable* does not leave"
-msgstr ""
+msgstr "動作する。ラップして、共通鍵、RSA と EC の鍵ペア、シークレット、証明書を、どの状態でも移せる。RSA-OAEP ではラップできないので、ラッピング鍵は別の方法で置かなければなりません。*Extractable* でない鍵は取り出せません"
 
 #: docs/transfer.md
 msgid "**Use `--register-only`**: its *Import* gives another identifier, and what it makes of an *Active* key can never be revoked nor destroyed. Works, with the new state, names and links, and it finds an object by its *Alternative Name*. It unwraps a key that is registered wrapped, and `--check-use` says that it is the same. What it does not keep: the *Initial Date*, the *Compromise Date*, the *Revocation Reason* of a *Deactivated* key and what was left of *Usage Limits*. It refuses the *Name* of another of its objects, as KMIP says, and *Object Group*. A *Deactivated* key arrives as *Deactivated* over KMIP 2.1 and 3.0, though in 3.0 it refuses the operation *Deactivate*"
-msgstr ""
+msgstr "**`--register-only` を使ってください**: *Import* は別の識別子を付け、*Active* の鍵から作ったものは、決して失効も破棄もできません。動作する。新しい状態、名前、リンクとともに移せ、オブジェクトを *Alternative Name* で見つけられる。ラップして登録した鍵をアンラップし、`--check-use` は同じ鍵であることを示します。保持しないもの: *Initial Date*、*Compromise Date*、*Deactivated* の鍵の *Revocation Reason*、*Usage Limits* の残り。KMIP が定めるとおり、サーバーの別のオブジェクトの *Name* を拒否し、*Object Group* も拒否します。*Deactivated* の鍵は、KMIP 2.1 でも 3.0 でも *Deactivated* として届きます。ただし、3.0 では操作 *Deactivate* を拒否します"
 
 #: docs/transfer.md
 msgid "PQCToday KMIP 0.17.0 (KMIP 3.0)"
-msgstr ""
+msgstr "PQCToday KMIP 0.17.0（KMIP 3.0）"
 
 #: docs/transfer.md
 msgid "*Export* works. What it wraps with AES is always in TTLV, and not the *No Encoding* that a transfer asks for: only in clear. Its own private keys do not leave it"
-msgstr ""
+msgstr "*Export* は動作する。AES でラップしたものは常に TTLV で、移送が求める *No Encoding* ではないので、平文に限られます。サーバー自身の秘密鍵は取り出せません"
 
 #: docs/transfer.md
 msgid "*Import* forgets the state, which is then rebuilt, and stores a wrapped key as if its bytes were the key: only in clear. It refuses to search by *Alternative Name*"
-msgstr ""
+msgstr "*Import* は状態を忘れるので、後から再現します。また、ラップされた鍵を、そのバイト列が鍵であるかのように保管するので、平文に限られます。*Alternative Name* による検索を拒否します"
 
 #: docs/transfer.md
 msgid "For another server, or another version, run [the verifications](1) against a test one: they say what it does of what a transfer needs."
-msgstr ""
+msgstr "ほかのサーバーや別のバージョンでは、テスト用のものに対して[検証](1)を実行してください。移送に必要なことのうち、何ができるかがわかります。"
 
 #: docs/transfer.md
 msgid "A transfer of four objects to Cosmian KMS was cut at each of its 48 requests, and one to Utimaco ESKM at each of its 32, before and after the server had it: the next run, with the journal or without it, always ended with each object once."
-msgstr ""
+msgstr "Cosmian KMS への 4 つのオブジェクトの移送を 48 個のリクエストのそれぞれで、Utimaco ESKM への移送を 32 個のリクエストのそれぞれで、サーバーに届く前と後に中断しました。次の実行は、ジャーナルがあってもなくても、常に、各オブジェクトが 1 つずつある状態で終わりました。"
 
 #: docs/transfer.md
 msgid "Only your pair of servers can tell which attributes the target refuses, whether the *Digest* of both are of the same format, whether a wrapped private key of one opens in the other, whether old dates are taken, and how long some thousands of objects take."
-msgstr ""
+msgstr "次のことは、自分のサーバーの組み合わせでしかわかりません。移送先がどの属性を拒否するか、両方の *Digest* が同じ形式のものか、一方でラップした秘密鍵を他方で開けるか、過去の日付が受け付けられるか、数千のオブジェクトにどれだけ時間がかかるか。"
 
 #: docs/transfer.md
 msgid "**A key that is not *Extractable***, or one of an HSM that lets none out"
-msgstr ""
+msgstr "***Extractable* でない鍵**、または鍵を一切取り出せない HSM の鍵"
 
 #: docs/transfer.md
 msgid "No KMIP client can move it. Make a new key in the target and [migrate the data](1), or ask both makers for their own tool"
-msgstr ""
+msgstr "どの KMIP クライアントでも移せません。移送先に新しい鍵を作って[データを移行する](1)か、両方の開発元に専用のツールを求めてください"
 
 #: docs/transfer.md
 msgid "A *Sensitive* key without a wrapping key"
-msgstr ""
+msgstr "ラッピング鍵がない場合の、*Sensitive* の鍵"
 
 #: docs/transfer.md
 msgid "Give a wrapping key: KMIP lets it leave wrapped"
-msgstr ""
+msgstr "ラッピング鍵を指定してください。KMIP では、ラップすれば取り出せます"
 
 #: docs/transfer.md
 msgid "An *Opaque Object* without `--allow-clear-material`"
-msgstr ""
+msgstr "`--allow-clear-material` を指定しない場合の、*Opaque Object*"
 
 #: docs/transfer.md
 msgid "KMIP cannot wrap it. Allow it for those alone, with `--only`"
-msgstr ""
+msgstr "KMIP ではラップできません。`--only` で、それらだけに許可してください"
 
 #: docs/transfer.md
 msgid "**A target without *Import*, with a wrapping key**: the keys stay wrapped there"
-msgstr ""
+msgstr "***Import* のない移送先で、ラッピング鍵を使う場合**: 鍵は、そこでラップされたままになります"
 
 #: docs/transfer.md
 msgid "See with `--check-use` whether the target uses them so. If it says `differs`, it does not: `--allow-clear-material` without a wrapping key"
-msgstr ""
+msgstr "移送先がそのまま使えるかどうかを、`--check-use` で確認してください。`differs` になれば、使えていません。その場合は、ラッピング鍵なしで `--allow-clear-material` を使います"
 
 #: docs/transfer.md
 msgid "**A server of KMIP 3.0 that takes back only a *Reference***"
-msgstr ""
+msgstr "***Reference* しか受け付けない KMIP 3.0 のサーバー**"
 
 #: docs/transfer.md
 msgid "The journal, the report and `--only` keep each identifier as a text, and the transfer sends it as an *Identifier*: such a server does not find the object, and nothing is moved. Use KMIP 2.1 with it, if it speaks it"
-msgstr ""
+msgstr "ジャーナル、レポート、`--only` は、各識別子をテキストとして保持し、移送はそれを *Identifier* として送信します。このようなサーバーはオブジェクトを見つけられず、何も移されません。サーバーが対応していれば、KMIP 2.1 を使ってください"
 
 #: docs/transfer.md
 msgid "Objects your user cannot see"
-msgstr ""
+msgstr "自分のユーザーに見えないオブジェクト"
 
 #: docs/transfer.md
 msgid "They are not listed, so the report cannot name them. Run it as a user who sees all"
-msgstr ""
+msgstr "一覧に現れないので、レポートにも示せません。すべてが見えるユーザーで実行してください"
 
 #: docs/transfer.md
 msgid "A source that does not list all of its objects: it says that it has more, or gives the same page again"
-msgstr ""
+msgstr "すべてのオブジェクトを列挙しない移送元: まだあると示すもの、または同じページを繰り返し返すもの"
 
 #: docs/transfer.md
 msgid "What it lists is moved, and the run ends as stopped, with why. Name the rest with `--only`"
-msgstr ""
+msgstr "列挙したものは移され、実行は、理由とともに、停止したものとして終わります。残りは `--only` で指定してください"
 
 #: docs/transfer.md
 msgid "More than 1,048,576 objects in a server: the list is taken for one that does not end"
-msgstr ""
+msgstr "サーバーに 1,048,576 個を超えるオブジェクトがある場合: 一覧が終わらないものとみなされます"
 
 #: docs/transfer.md
 msgid "Name those to move with `--only`"
-msgstr ""
+msgstr "移すものを `--only` で指定してください"
 
 #: docs/transfer.md
 msgid "Archived objects"
-msgstr ""
+msgstr "アーカイブされたオブジェクト"
 
 #: docs/transfer.md
 msgid "They are told. *Recover* them in the source, and run it again"
-msgstr ""
+msgstr "報告されます。移送元で *Recover* し、もう一度実行してください"
 
 #: docs/transfer.md
 msgid "Destroyed objects"
-msgstr ""
+msgstr "破棄されたオブジェクト"
 
 #: docs/transfer.md
 msgid "There is nothing to move. Their record stays in the source"
-msgstr ""
+msgstr "移すものはありません。その記録は移送元に残ります"
 
 #: docs/transfer.md
 msgid "Users, groups and credentials of KMIP 3.0"
-msgstr ""
+msgstr "KMIP 3.0 のユーザー、グループ、認証情報"
 
 #: docs/transfer.md
 msgid "They are told, and not moved: make them in the target"
-msgstr ""
+msgstr "報告されますが、移されません。移送先で作ってください"
 
 #: docs/transfer.md
 msgid "Who may use each key: KMIP has no attribute for it"
-msgstr ""
+msgstr "誰が各鍵を使えるか: KMIP には、そのための属性がありません"
 
 #: docs/transfer.md
 msgid "Give the permissions in the target with its own tools"
-msgstr ""
+msgstr "移送先の専用のツールで、権限を設定してください"
 
 #: docs/transfer.md
 msgid "A state the target does not let be reached"
-msgstr ""
+msgstr "移送先が許可しない状態"
 
 #: docs/transfer.md
 msgid "It is told as `differs`"
-msgstr ""
+msgstr "`differs` と報告されます"
 
 #: docs/transfer.md
 msgid "A *State* the source gives and cannot be read"
-msgstr ""
+msgstr "移送元が返す、読み取れない *State*"
 
 #: docs/transfer.md
 msgid "It is told under `lost`: the object may be revoked or destroyed there. See its state in the target before you use it"
-msgstr ""
+msgstr "`lost` の下に報告されます。そのオブジェクトは、そこで失効または破棄されているかもしれません。使う前に、移送先での状態を確認してください"
 
 #: docs/transfer.md
 msgid "A link to an object that was not moved"
-msgstr ""
+msgstr "移されなかったオブジェクトへのリンク"
 
 #: docs/transfer.md
 msgid "It is told. It is written if a later run moves that object"
-msgstr ""
+msgstr "報告されます。後の実行でそのオブジェクトが移されれば、書き込まれます"
 
 #: docs/transfer.md
 msgid "Attributes of a KMIP version the target does not speak"
-msgstr ""
+msgstr "移送先が対応していない KMIP バージョンの属性"
 
 #: docs/transfer.md
 msgid "They are told as lost. Between 2.x and 3.0 the links and the names are translated"
-msgstr ""
+msgstr "失われたものとして報告されます。2.x と 3.0 の間では、リンクと名前は変換されます"
 
 #: docs/transfer.md
 msgid "Two servers used at once, with keys that change in both"
-msgstr ""
+msgstr "同時に使う 2 つのサーバーで、両方で鍵が変わる場合"
 
 #: docs/transfer.md
 msgid "It copies what is missing, and does not follow changes"
-msgstr ""
+msgstr "足りないものをコピーするだけで、変更には追従しません"
 
 #: docs/transfer.md
 msgid "Asynchronous calls, but in Node.js, where it gives a promise"
-msgstr ""
+msgstr "非同期の呼び出し。ただし Node.js は、Promise を返すので除きます"
 
 #: docs/transfer.md
 msgid "It is run once by an operator: call it from a thread"
-msgstr ""
+msgstr "運用担当者が 1 回だけ実行するものです。スレッドから呼び出してください"
 
 #: docs/transfer.md
 msgid "What stops it before the first object. What happens to each object is in the report."
-msgstr ""
+msgstr "最初のオブジェクトの前に停止させるもの。各オブジェクトに起こることは、レポートにあります。"
 
 #: docs/transfer.md
 msgid "Letters, digits, `-`, `_` and `.`: it goes in the mark"
-msgstr ""
+msgstr "英字、数字、`-`、`_`、`.` だけです。印に使われます"
 
 #: docs/transfer.md
 msgid "It is another file. Each source has its own"
-msgstr ""
+msgstr "別のファイルです。移送元ごとに、それぞれのジャーナルがあります"
 
 #: docs/transfer.md
 msgid "Wait for it, or stop it"
-msgstr ""
+msgstr "終わるのを待つか、停止してください"
 
 #: docs/transfer.md
 msgid "It is not Active, not AES, not for wrapping, or, with *Register*, not the same key in both by its *Digest*. With *Import* that is a note of the report: a target with another key unwraps nothing"
-msgstr ""
+msgstr "Active でない、AES でない、ラップ用でない、または *Register* の場合に、*Digest* によれば両方で同じ鍵ではない。*Import* の場合、最後のものはレポートの注記になります。別の鍵を持つ移送先は、何もアンラップできません"
 
 #: docs/transfer.md
 msgid "The server does not write it as KMIP says, so that the key may not be Active. Use another key"
-msgstr ""
+msgstr "サーバーが KMIP の定めるとおりに書かないので、鍵が Active でない可能性があります。別の鍵を使ってください"
 
 #: docs/transfer.md
 msgid "Your user there has neither *Import* nor *Register*"
-msgstr ""
+msgstr "そこでは、自分のユーザーが *Import* も *Register* も使えません"
 
 #: docs/transfer.md
 msgid "A refusal of *Locate*"
-msgstr ""
+msgstr "*Locate* の拒否"
 
 #: docs/transfer.md
 msgid "Your user cannot list the source"
-msgstr ""
+msgstr "自分のユーザーは、移送元のオブジェクトを列挙できません"
 
 #: docs/certificates.md
 msgid "Certificates: which end soon, and their renewal"
-msgstr ""
+msgstr "証明書: 期限が近いものと、その更新"
 
 #: docs/certificates.md
 msgid "A KMS that keeps certificates does not say when one is about to end: KMIP has no attribute with the dates of an X.509 certificate, and the *Deactivation Date* of the object is another thing, which a server may leave empty. KMIPKit reads each certificate and says it, and has one issued again when it is time:"
-msgstr ""
+msgstr "証明書を保管する KMS は、いつ期限が近づくかを知らせません。KMIP には X.509 証明書の日付を持つ属性がなく、オブジェクトの *Deactivation Date* は別のもので、サーバーが空のままにすることもあります。KMIPKit は、各証明書を読み取ってそれを示し、時期が来れば再発行させます。"
 
 #: docs/certificates.md
 msgid "**the list**: every certificate the client sees, with its subject, its dates and whether it ends within the time you ask for;"
-msgstr ""
+msgstr "**一覧**: クライアントに見えるすべての証明書と、そのサブジェクト、日付、指定した期間内に期限が切れるかどうか。"
 
 #: docs/certificates.md
 msgid "**the renewal**: a new certificate for the same key pair or for a new one, with the names and the links KMIP gives a replacement, and the old one kept until you revoke it."
-msgstr ""
+msgstr "**更新**: 同じ鍵ペアまたは新しい鍵ペアの、新しい証明書。KMIP が置き換えに付ける名前とリンクがあり、古い証明書は、自分で失効させるまで残ります。"
 
 #: docs/certificates.md
 msgid "They are in the packages of [crypto-agility](1) (from 1.3.0 on for Java, C#, C++, Python and Node.js, and from 1.2.0 on for Rust, C and Go) and in the command line (from 1.3.0 on), and need no policy and no `Guard`: a client is enough. The private key is never asked for: it stays in the KMS."
-msgstr ""
+msgstr "[クリプトアジリティ](1)のパッケージ（Java、C#、C++、Python、Node.js では 1.3.0 以降、Rust、C、Go では 1.2.0 以降）と、コマンドライン（1.3.0 以降）にあります。ポリシーも `Guard` も必要なく、クライアントだけで使えます。秘密鍵を求めることは決してなく、秘密鍵は KMS に残ります。"
 
 #: docs/certificates.md
 msgid "The renewal"
-msgstr ""
+msgstr "更新"
 
 #: docs/certificates.md
 msgid "The CBOM of the KMS can have the certificates too, with the keys ([The certificates in the CBOM](1))."
-msgstr ""
+msgstr "KMS の CBOM には、鍵とともに証明書を含めることもできます（[CBOM の証明書](1)）。"
 
 #: docs/certificates.md
 msgid "Which end soon"
-msgstr ""
+msgstr "どれの期限が近いか"
 
 #: docs/certificates.md
 msgid "Every certificate has one of three answers:"
-msgstr ""
+msgstr "どの証明書も、3 つの答えのうちの 1 つになります。"
 
 #: docs/certificates.md
 msgid "It ends within that time, or has ended already."
-msgstr ""
+msgstr "その期間内に期限が切れる、またはすでに切れている。"
 
 #: docs/certificates.md
 msgid "It lasts longer; or it is out of use in the KMS: it was revoked, its *Deactivation Date* has passed, or another one that is in use replaces it."
-msgstr ""
+msgstr "もっと長く有効である。または、KMS で使われなくなっている: 失効している、*Deactivation Date* が過ぎている、使用中の別の証明書に置き換えられている。"
 
 #: docs/certificates.md
 msgid "not known"
-msgstr ""
+msgstr "不明"
 
 #: docs/certificates.md
 msgid "Its value or its dates could not be read, or it ends within that time and the one that replaces it, or the *State* of that one, could not be read; `error` says why. **It is not a no**: a program that warns has to warn of these too."
-msgstr ""
+msgstr "値または日付を読み取れなかった。または、その期間内に期限が切れ、置き換えた証明書かその *State* を読み取れなかった。理由は `error` が示します。**「いいえ」ではありません**。警告するプログラムは、これらも警告しなければなりません。"
 
 #: docs/certificates.md
 msgid "The answer is about the KMS, which does not know where a certificate is installed. One whose *Deactivation Date* passed is a no although the certificate inside may last longer and still be on a server: look at `state` and `not_after` for those. And while the one that replaces it is in use, the old one is a no: if a renewal went wrong, [revoke the new one](1) and the old one warns again."
-msgstr ""
+msgstr "この答えは KMS についてのもので、KMS は、証明書がどこにインストールされているかを知りません。*Deactivation Date* が過ぎたものは「いいえ」になりますが、中の証明書はもっと長く有効で、まだサーバーで使われているかもしれません。それらについては、`state` と `not_after` を確認してください。また、置き換えた証明書が使用中の間、古い証明書は「いいえ」になります。更新がうまくいかなかった場合は、[新しい証明書を失効させる](1)と、古い証明書が再び警告の対象になります。"
 
 #: docs/certificates.md
 msgid "The list is not complete if the server gave fewer certificates than it says it has, which it also says (`complete`)."
-msgstr ""
+msgstr "サーバーが、あると示した数より少ない証明書しか返さなかった場合、一覧は完全ではありません。そのことも示されます（`complete`）。"
 
 #: docs/certificates.md
 msgid "The dates are read by OpenSSL from the certificate itself. So it costs a *Locate* for each page and, for each certificate, a *Get Attributes* and a *Get*: once a day is plenty. It changes nothing on the server. A certificate that is not X.509 (PGP) is told as not known."
-msgstr ""
+msgstr "日付は、OpenSSL が証明書そのものから読み取ります。そのため、ページごとに 1 回の *Locate* と、証明書ごとに 1 回の *Get Attributes* と 1 回の *Get* が必要です。1 日 1 回で十分です。サーバーでは何も変わりません。X.509 でない証明書（PGP）は、不明と報告されます。"
 
 #: docs/certificates.md
 msgid "If the server gives a *State* that cannot be read, `state` is empty and `error` says it: the certificate may be revoked. It still warns if it ends."
-msgstr ""
+msgstr "サーバーが、読み取れない *State* を返した場合、`state` は空になり、`error` がそのことを示します。その証明書は失効しているかもしれません。期限が近ければ、それでも警告します。"
 
 #: docs/certificates.md
 msgid "From a monitor"
-msgstr ""
+msgstr "監視から"
 
 #: docs/certificates.md
 msgid "The exit status is made for it: 0, every certificate in use lasts longer; 3, at least one ends soon; 1, none does, but one could not be read, the list is not complete, or the server did not answer. Anything but 0 is a warning, so the service of a systemd timer that runs it fails when there is something to do. Nagios and those that read its plugins take a 3 for *unknown*; give them a 2, *critical*:"
-msgstr ""
+msgstr "終了コードは、このためのものです。0 は、使用中のすべての証明書がもっと長く有効であること、3 は、少なくとも 1 つの期限が近いこと、1 は、期限が近いものはないが、1 つを読み取れなかったか、一覧が完全でないか、サーバーが応答しなかったことを示します。0 以外はすべて警告なので、これを実行する systemd タイマーのサービスは、対応が必要なときに失敗します。Nagios と、そのプラグインを読み取るものは、3 を *unknown* とみなします。*critical* の 2 を渡してください。"
 
 #: docs/certificates.md
 msgid "As a metric"
-msgstr ""
+msgstr "メトリクスとして"
 
 #: docs/certificates.md
 msgid "The [telemetry](1) of KMIPKit measures the calls a program makes, and there is no metric of certificates in it: the library has no thread that asks the server by itself. The date is what a metric needs, and the alert is a rule on it. For Prometheus, through the textfile collector of its node exporter:"
-msgstr ""
+msgstr "KMIPKit の[テレメトリ](1)は、プログラムが行う呼び出しを測定するもので、証明書のメトリクスはありません。ライブラリには、自分からサーバーに問い合わせるスレッドがないためです。メトリクスに必要なのは日付で、アラートはそれに対するルールです。Prometheus では、node exporter の textfile コレクターを使います。"
 
 #: docs/certificates.md
 msgid "A program that has a gauge of its own sets it from `not_after` each time it asks for the list."
-msgstr ""
+msgstr "独自のゲージを持つプログラムは、一覧を求めるたびに、`not_after` からそれを設定します。"
 
 #: docs/certificates.md
 msgid "Renewing one"
-msgstr ""
+msgstr "証明書を更新する"
 
 #: docs/certificates.md
 msgid "Three ways, and what you give says which:"
-msgstr ""
+msgstr "3 つの方法があり、何を渡すかで決まります。"
 
 #: docs/certificates.md
 msgid "What the server is asked"
-msgstr ""
+msgstr "サーバーに依頼すること"
 
 #: docs/certificates.md
 msgid "The new certificate is of"
-msgstr ""
+msgstr "新しい証明書の対象"
 
 #: docs/certificates.md
 msgid "The same key pair"
-msgstr ""
+msgstr "同じ鍵ペア"
 
 #: docs/certificates.md
 msgid "The public key of a new pair of the server"
-msgstr ""
+msgstr "サーバーの新しい鍵ペアの公開鍵"
 
 #: docs/certificates.md
 msgid "The new pair"
-msgstr ""
+msgstr "新しい鍵ペア"
 
 #: docs/certificates.md
 msgid "A PKCS#10 request, DER or PEM"
-msgstr ""
+msgstr "PKCS#10 リクエスト、DER または PEM"
 
 #: docs/certificates.md
 msgid "*Re-certify* if its key is that of the certificate; otherwise *Certify*"
-msgstr ""
+msgstr "その鍵が証明書のものなら *Re-certify*、そうでなければ *Certify*"
 
 #: docs/certificates.md
 msgid "The key of the request"
-msgstr ""
+msgstr "リクエストの鍵"
 
 #: docs/certificates.md
 msgid "For a new key, make the pair first (*Create Key Pair*, or [by recipe](1)) and give its public key. The renewal does not call *Re-key Key Pair* itself: that moves the names of the pair, and on some servers deactivates the old key (Cosmian KMS 5.30.0 does), before there is a certificate for the new one."
-msgstr ""
+msgstr "新しい鍵にするには、先に鍵ペアを作り（*Create Key Pair*、または[レシピで](1)）、その公開鍵を渡します。更新が自分で *Re-key Key Pair* を呼び出すことはありません。それは鍵ペアの名前を移し、サーバーによっては（Cosmian KMS 5.30.0 がそうです）、新しい鍵の証明書ができる前に、古い鍵を非アクティブ化するためです。"
 
 #: docs/certificates.md
 msgid "KMIP has no attribute to ask for *Subject Alternative Names* with: the one that has them, *X.509 Certificate Subject*, is set by the server. If the old certificate has them, which any for a web server does, one for a new public key is refused before anything is sent: give a PKCS#10 request, which has them, or the attributes your server reads for it. With *Re-certify* the server copies them."
-msgstr ""
+msgstr "KMIP には、*Subject Alternative Names* を要求するための属性がありません。それを持つ *X.509 Certificate Subject* は、サーバーが設定します。古い証明書にそれがある場合（Web サーバー用のものには必ずあります）、新しい公開鍵のための更新は、何かを送信する前に拒否されます。それを含む PKCS#10 リクエストか、サーバーがそのために読み取る属性を渡してください。*Re-certify* では、サーバーがコピーします。"
 
 #: docs/certificates.md
 msgid "What it does, in this order"
-msgstr ""
+msgstr "行うことと、その順序"
 
 #: docs/certificates.md
 msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again."
-msgstr ""
+msgstr "古い証明書を読み取ります。読み取れなければ停止します。新しい証明書が正しいかどうかを、誰も判断できないためです。*State* を読み取れない場合も同じです。*Compromised* かもしれず、その鍵を再び使ってはなりません。"
 
 #: docs/certificates.md
 msgid "It asks the server for the new one. **Until here an error is an error**, and nothing has changed."
-msgstr ""
+msgstr "新しい証明書をサーバーに求めます。**ここまでのエラーは、そのままエラーになり**、何も変わっていません。"
 
 #: docs/certificates.md
 msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed) and not ended by then."
-msgstr ""
+msgstr "新しい証明書を読み取り、比べます。サブジェクトが同じこと、代替名が少なくとも同じだけあること、鍵が求めたものであること、今（または `offset` が過ぎた時点で）有効で、その時点で期限が切れていないことを確認します。"
 
 #: docs/certificates.md
 msgid "It activates it if the server did not, and it does not have to wait (`offset`)."
-msgstr ""
+msgstr "サーバーがアクティブ化しておらず、待つ必要（`offset`）もなければ、アクティブ化します。"
 
 #: docs/certificates.md
 msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one."
-msgstr ""
+msgstr "KMIP が置き換えに付けるリンク（*Replacement Object Link*、*Replaced Object Link*）をサーバーが書いていなければ書き、古い証明書の名前を新しい証明書に移します。証明書を名前で検索するプログラムは、新しい証明書を見つけるようになります。"
 
 #: docs/certificates.md
 msgid "It reads both again and says how they were left."
-msgstr ""
+msgstr "両方をもう一度読み取り、どうなったかを示します。"
 
 #: docs/certificates.md
 msgid "From step 3 on it does not fail: the server has a certificate, and its identifier is what matters. What is not right is in `problems`, and a problem that leaves the new certificate in doubt stops there. Who has the names then depends on the operation:"
-msgstr ""
+msgstr "手順 3 以降は失敗しません。サーバーにはすでに証明書があり、重要なのはその識別子だからです。正しくないものは `problems` に入ります。新しい証明書に疑いが残る問題があれば、そこで停止します。そのときどちらが名前を持つかは、操作によって異なります。"
 
 #: docs/certificates.md
 msgid "With *Certify*, **the old one**: the names move last, in step 5."
-msgstr ""
+msgstr "*Certify* では、**古い証明書**です。名前は最後に、手順 5 で移ります。"
 
 #: docs/certificates.md
 msgid "With *Re-certify*, **the new one**. KMIP has the server move the names, write the links and lead the public key to the new certificate in the operation itself (2.1 §6.1.45), before anybody can compare anything. KMIPKit cannot prevent it; the problem says it, and [this is how it is undone](1)."
-msgstr ""
+msgstr "*Re-certify* では、**新しい証明書**です。KMIP では、サーバーが操作そのものの中で、名前を移し、リンクを書き、公開鍵を新しい証明書に結び付けます（2.1 §6.1.45）。誰かが何かを比べる前のことです。KMIPKit がこれを防ぐことはできません。問題がそのことを示します。[元に戻す方法](1)もあります。"
 
 #: docs/certificates.md
 msgid "If a program takes its certificate from the KMS by name, and what the authority issues may differ, renew with *Certify*: a new pair, or a PKCS#10 request of another key."
-msgstr ""
+msgstr "プログラムが KMS から名前で証明書を取得し、認証局の発行するものが異なる可能性がある場合は、*Certify* で更新してください。新しい鍵ペア、または別の鍵の PKCS#10 リクエストを使います。"
 
 #: docs/certificates.md
 msgid "**The old certificate is neither revoked nor destroyed**, and it is still valid for whoever receives it. Install the new one everywhere, and then revoke the old one."
-msgstr ""
+msgstr "**古い証明書は、失効も破棄もされません。** 受け取る側にとっては、まだ有効です。新しい証明書をすべての場所にインストールしてから、古い証明書を失効させてください。"
 
 #: docs/certificates.md
 msgid "The renewal can be called again. After a cut, or a problem that was put right, the same call goes on with the certificate that was made, and does not ask for another: it finds it by the link of the old one, by that of the public key or by its name (`NAME-renewing`, with the constant `RENEWING_SUFFIX`, which a *Certify* gives it until it takes the name of the old one; if the old one has several names, each is written so before it moves). An old certificate without a name that is renewed for a PKCS#10 request of another key leaves nothing to find it by: see what the server has before you call it again. It does not go on with one that was revoked."
-msgstr ""
+msgstr "更新は、もう一度呼び出せます。中断した後や、問題を解決した後に同じ呼び出しを行うと、すでに作られた証明書で続行し、別の証明書は求めません。古い証明書のリンク、公開鍵のリンク、または名前で見つけます（`NAME-renewing`、定数は `RENEWING_SUFFIX`。*Certify* では、古い証明書の名前を引き継ぐまでこの名前になります。古い証明書に複数の名前がある場合は、移る前にそれぞれがこのように書かれます）。名前のない古い証明書を、別の鍵の PKCS#10 リクエストで更新した場合は、見つける手がかりが何も残りません。もう一度呼び出す前に、サーバーに何があるかを確認してください。失効させた証明書で続行することはありません。"
 
 #: docs/certificates.md
 msgid "What to do with each problem"
-msgstr ""
+msgstr "それぞれの問題への対処"
 
 #: docs/certificates.md
 msgid "Problem"
-msgstr ""
+msgstr "問題"
 
 #: docs/certificates.md
 msgid "Not as replaced"
-msgstr ""
+msgstr "置き換え対象と一致しない"
 
 #: docs/certificates.md
 msgid "The new one is for another subject, lacks an alternative name, or is of another key, or no link says of which public key it is; or the server answered with the old one."
-msgstr ""
+msgstr "新しい証明書のサブジェクトが別のもの、代替名が足りない、鍵が別のもの、どの公開鍵のものかを示すリンクがない、またはサーバーが古い証明書を返した。"
 
 #: docs/certificates.md
 msgid "Do not install it. See what the authority behind the KMS issues, and [undo it](1)."
-msgstr ""
+msgstr "インストールしないでください。KMS の背後の認証局が何を発行しているかを確認し、[元に戻してください](1)。"
 
 #: docs/certificates.md
 msgid "Dates"
-msgstr ""
+msgstr "日付"
 
 #: docs/certificates.md
 msgid "It has ended already, it is not valid yet, or it does not last longer than the old one: many authorities end a certificate when they end themselves."
-msgstr ""
+msgstr "すでに期限が切れている、まだ有効でない、または古い証明書より長く有効でない。多くの認証局は、自身の期限に合わせて証明書の期限を終わらせます。"
 
 #: docs/certificates.md
 msgid "Look at `not_before` and `not_after`. If it is not valid yet, call it again when it is. If it had ended, or ends before it is *Active*, [undo it](1). If it only ends too soon, the renewal went on."
-msgstr ""
+msgstr "`not_before` と `not_after` を確認してください。まだ有効でない場合は、有効になったらもう一度呼び出します。期限が切れていた場合や、*Active* になる前に切れる場合は、[元に戻してください](1)。期限が早すぎるだけなら、更新は続行されています。"
 
 #: docs/certificates.md
 msgid "Not active"
-msgstr ""
+msgstr "アクティブでない"
 
 #: docs/certificates.md
 msgid "It could not be activated."
-msgstr ""
+msgstr "アクティブ化できなかった。"
 
 #: docs/certificates.md
 msgid "Put the cause right and call it again."
-msgstr ""
+msgstr "原因を取り除き、もう一度呼び出してください。"
 
 #: docs/certificates.md
 msgid "Not linked"
-msgstr ""
+msgstr "リンクされていない"
 
 #: docs/certificates.md
 msgid "A link could not be written, or leads to another certificate; or the server did not link the public key to the new one."
-msgstr ""
+msgstr "リンクを書けなかった、またはリンクが別の証明書を指している。あるいは、サーバーが公開鍵を新しい証明書にリンクしなかった。"
 
 #: docs/certificates.md
 msgid "If it leads to another, somebody else renewed it too. If it is that of the public key, the new certificate is good and has the names: only who looks for it from the key does not find it. Otherwise, call it again."
-msgstr ""
+msgstr "別の証明書を指している場合は、ほかの誰かも更新しています。公開鍵のリンクの場合、新しい証明書は正しく、名前もあります。鍵から検索する場合にだけ見つかりません。そのほかの場合は、もう一度呼び出してください。"
 
 #: docs/certificates.md
 msgid "Name not moved"
-msgstr ""
+msgstr "名前が移っていない"
 
 #: docs/certificates.md
 msgid "The new one does not have the names."
-msgstr ""
+msgstr "新しい証明書に、名前がない。"
 
 #: docs/certificates.md
 msgid "Who looks for it by name still finds the old one: call it again."
-msgstr ""
+msgstr "名前で検索すると、まだ古い証明書が見つかります。もう一度呼び出してください。"
 
 #: docs/certificates.md
 msgid "Replaced not active"
-msgstr ""
+msgstr "置き換えられた証明書がアクティブでない"
 
 #: docs/certificates.md
 msgid "The server took the old one out of use at once."
-msgstr ""
+msgstr "サーバーが、古い証明書をすぐに使えなくした。"
 
 #: docs/certificates.md
 msgid "Install the new one now."
-msgstr ""
+msgstr "今すぐ新しい証明書をインストールしてください。"
 
 #: docs/certificates.md
 msgid "Unread"
-msgstr ""
+msgstr "読み取れない"
 
 #: docs/certificates.md
 msgid "Something could not be read, so it is not known to be right."
-msgstr ""
+msgstr "読み取れないものがあったため、正しいかどうかがわからない。"
 
 #: docs/certificates.md
 msgid "Call it again."
-msgstr ""
+msgstr "もう一度呼び出してください。"
 
 #: docs/certificates.md
 msgid "When the new certificate is not to be used"
-msgstr ""
+msgstr "新しい証明書を使ってはならないとき"
 
 #: docs/certificates.md
 msgid "Revoking it is not enough: names are unique in a server, and it has one. With its identifier, `NEW`, and that of the old one, `OLD`, from any of the [languages](1) (the command line has nothing for attributes):"
-msgstr ""
+msgstr "失効させるだけでは不十分です。名前はサーバーの中で一意で、新しい証明書がそれを持っているためです。その識別子 `NEW` と、古い証明書の識別子 `OLD` を使い、どれかの[言語](1)から次のことを行います（コマンドラインには、属性を扱うものがありません）。"
 
 #: docs/certificates.md
 msgid "*Delete Attribute* of each *Name* of `NEW`: after a *Certify*, `NAME-renewing`; after a *Re-certify*, those of `OLD`."
-msgstr ""
+msgstr "`NEW` の各 *Name* を *Delete Attribute* します。*Certify* の後では `NAME-renewing`、*Re-certify* の後では `OLD` のものです。"
 
 #: docs/certificates.md
 msgid "After a *Re-certify*, *Add Attribute* of those names to `OLD`: programs that look for it by name find it again."
-msgstr ""
+msgstr "*Re-certify* の後では、それらの名前を `OLD` に *Add Attribute* します。名前で検索するプログラムが、再び古い証明書を見つけるようになります。"
 
 #: docs/certificates.md
 msgid "*Revoke* `NEW`. From now on the list warns of `OLD` again, by its date."
-msgstr ""
+msgstr "`NEW` を *Revoke* します。以後、一覧は、日付に基づいて `OLD` を再び警告します。"
 
 #: docs/certificates.md
 msgid "After a *Re-certify*, *Delete Attribute* of the *Replacement Object Link* of `OLD` (in KMIP 2.x, the *Link* of that type). Until then a renewal of `OLD` is refused, and says this: that link says it was renewed."
-msgstr ""
+msgstr "*Re-certify* の後では、`OLD` の *Replacement Object Link*（KMIP 2.x では、その種類の *Link*）を *Delete Attribute* します。それまでは、`OLD` の更新は拒否され、そのことが示されます。そのリンクが、更新済みであることを示しているためです。"
 
 #: docs/certificates.md
 msgid "Then renew `OLD` again. If you destroy `NEW` and it was for a new public key, the key may keep a *Certificate Link* to it: take that away too, or make another pair. Until then a renewal for that key is refused, and says this."
-msgstr ""
+msgstr "その後、`OLD` をもう一度更新します。`NEW` を破棄し、それが新しい公開鍵のものだった場合、鍵に、それへの *Certificate Link* が残ることがあります。それも取り除くか、別の鍵ペアを作ってください。それまでは、その鍵のための更新は拒否され、そのことが示されます。"
 
 #: docs/certificates.md
 msgid "The dates of the object are not those of the certificate"
-msgstr ""
+msgstr "オブジェクトの日付は、証明書の日付ではない"
 
 #: docs/certificates.md
 msgid "*Re-certify* without an *Offset* copies the *Activation Date* and the *Deactivation Date* of the old object (KMIP 2.1 §6.1.45): the new certificate would stop being usable in the KMS when the old one did. So if the old object has a *Deactivation Date*, KMIPKit sends an *Offset* of 0, and the server moves both. `offset` with another number says after how many seconds the new one is *Active* in the KMS. An *Activation Date* among the attributes is refused if there is an `offset`, or if the old object has a *Deactivation Date*: give the `offset`. Who receives the certificate looks only at the dates inside it."
-msgstr ""
+msgstr "*Offset* のない *Re-certify* は、古いオブジェクトの *Activation Date* と *Deactivation Date* をコピーします（KMIP 2.1 §6.1.45）。そのままでは、新しい証明書は、古い証明書と同じ時点で KMS で使えなくなります。そのため、古いオブジェクトに *Deactivation Date* があれば、KMIPKit は 0 の *Offset* を送信し、サーバーが両方を移動させます。別の数の `offset` は、新しい証明書が何秒後に KMS で *Active* になるかを示します。`offset` がある場合や、古いオブジェクトに *Deactivation Date* がある場合、属性に含めた *Activation Date* は拒否されます。`offset` を指定してください。証明書を受け取る側が見るのは、その中の日付だけです。"
 
 #: docs/certificates.md
 msgid "A server that cannot renew"
-msgstr ""
+msgstr "更新できないサーバー"
 
 #: docs/certificates.md
 msgid "A KMIP server only certifies if it has a certificate authority behind it, and not every one has: of the three below, PQCToday has none, and that of Utimaco ESKM is off until its administrator turns it on. What the reports of [`docs/interop/`](1) say:"
-msgstr ""
+msgstr "KMIP サーバーは、背後に認証局がなければ証明書を発行できず、すべてのサーバーにあるわけではありません。次の 3 つのうち、PQCToday にはなく、Utimaco ESKM のものは、管理者が有効にするまで無効です。[`docs/interop/`](1) のレポートには、次のことが示されています。"
 
 #: docs/certificates.md
 msgid "*Certify* for a new public key"
-msgstr ""
+msgstr "新しい公開鍵の *Certify*"
 
 #: docs/certificates.md
 msgid "Yes, of one that is Active or Deactivated, and it deactivates the old certificate at once: install the new one now, as the problem `ReplacedNotActive` says ([D32](1))"
-msgstr ""
+msgstr "できる。Active または Deactivated のものが対象で、古い証明書をすぐに非アクティブ化します。問題 `ReplacedNotActive` が示すとおり、今すぐ新しい証明書をインストールしてください（[D32](1)）"
 
 #: docs/certificates.md
 msgid "Only with the subject in [a structure of its own](1) (D13), which you give in the attributes. A PKCS#10 request needs among them a link to the private key of the issuer."
-msgstr ""
+msgstr "サブジェクトを[独自の構造体](1)（D13）に入れた場合だけです。それを属性で渡します。PKCS#10 リクエストでは、その中に、発行者の秘密鍵へのリンクが必要です。"
 
 #: docs/certificates.md
 msgid "Only with the PKCS#10 request again (`--request`), for the same key or another, and with its local authority turned on. Without it: *General Failure*, `StoreCA not enabled`"
-msgstr ""
+msgstr "同じ鍵でも別の鍵でも、PKCS#10 リクエストをもう一度渡し（`--request`）、ローカル認証局を有効にした場合だけです。それがなければ: *General Failure*、`StoreCA not enabled`"
 
 #: docs/certificates.md
 msgid "No: it takes only a PKCS#10 request"
-msgstr ""
+msgstr "できない: PKCS#10 リクエストしか受け付けません"
 
 #: docs/certificates.md
 msgid "PQCToday 0.17.0"
-msgstr ""
+msgstr "PQCToday 0.17.0"
 
 #: docs/certificates.md
 msgid "It gives a certificate inside a structure of another type: every one is not known"
-msgstr ""
+msgstr "別の種類の構造体の中に証明書を返します。どれも不明になります"
 
 #: docs/certificates.md
 msgid "The list and the three ways to renew were run on Cosmian KMS and on Utimaco ESKM on 2026-12-23. The row of PQCToday comes from its report. The rows `Certificates:` of [`verifications/`](1) try them on yours, and `kmipkit info` says whether a server has *Re-certify* and *Certify* among its operations."
-msgstr ""
+msgstr "一覧と、更新の 3 つの方法は、2026-12-23 に Cosmian KMS と Utimaco ESKM で実行しました。PQCToday の行は、そのレポートに基づきます。[`verifications/`](1) の `Certificates:` の行で、自分のサーバーについて試せます。サーバーの操作に *Re-certify* と *Certify* があるかどうかは、`kmipkit info` が示します。"
 
 #: docs/certificates.md
 msgid "Without them the renewal is an error of the server (*Operation Not Supported*), with nothing changed, and the list is as useful as before. The certificate comes from outside then:"
-msgstr ""
+msgstr "これらがない場合、更新はサーバーのエラー（*Operation Not Supported*）になり、何も変わりません。一覧は、これまでどおり役に立ちます。その場合、証明書は外部から取得します。"
 
 #: docs/certificates.md
 msgid "Ask your authority for it, with a PKCS#10 request signed by the key. KMIPKit does not write one: with the key in the KMS, use the tool your authority gives for it (one that works through PKCS#11 takes [the module](1))."
-msgstr ""
+msgstr "鍵で署名した PKCS#10 リクエストを使い、認証局に証明書を求めます。KMIPKit はリクエストを作りません。鍵が KMS にある場合は、認証局がそのために提供するツールを使ってください（PKCS#11 を通して動作するものは、[このモジュール](1)を使えます）。"
 
 #: docs/certificates.md
 msgid "*Register* the new certificate in the KMS, with the link to its public key and another name."
-msgstr ""
+msgstr "新しい証明書を、公開鍵へのリンクと別の名前を付けて、KMS に *Register* します。"
 
 #: docs/certificates.md
 msgid "Once it is installed, move the name and revoke the old one."
-msgstr ""
+msgstr "インストールが終わったら、名前を移し、古い証明書を失効させます。"
 
 #: docs/certificates.md
 msgid "It does not renew by itself: no thread, no calendar. Call it from a scheduled task, and from one place."
-msgstr ""
+msgstr "自分から更新することはありません。スレッドもスケジュールもありません。定期実行のタスクから、1 か所だけで呼び出してください。"
 
 #: docs/certificates.md
 msgid "It does not install the certificate where it is used, nor check a chain or a revocation list."
-msgstr ""
+msgstr "証明書を使う場所へのインストールも、チェーンや失効リストの検査も行いません。"
 
 #: docs/certificates.md
 msgid "It does not speak ACME, EST or SCEP: only KMIP."
-msgstr ""
+msgstr "ACME、EST、SCEP には対応しません。KMIP だけです。"
 
 #: docs/certificates.md
 msgid "Why it is like this: [decision 0059](1)."
-msgstr ""
+msgstr "このようにした理由: [決定記録 0059](1)。"
 
 #: docs/request-hook.md
 msgid "A client can be given a function, the **request hook**, that sees every request message before it is sent, and says one of three things:"
-msgstr ""
+msgstr "クライアントには、**リクエストフック**という関数を渡せます。これは、すべてのリクエストメッセージを送信前に受け取り、次の 3 つのうちの 1 つを返します。"
 
 #: docs/request-hook.md
 msgid "**send it** as it is;"
-msgstr ""
+msgstr "**送信する**: そのまま送信します。"
 
 #: docs/request-hook.md
 msgid "**refuse it**, with a reason: the call fails with the kind of error `REFUSED`, and nothing reaches the server;"
-msgstr ""
+msgstr "**拒否する**: 理由を示します。呼び出しは種類 `REFUSED` のエラーで失敗し、サーバーには何も届きません。"
 
 #: docs/request-hook.md
 msgid "**fill it**: send it with fields the program did not write, such as the length of a key or the group it goes in."
-msgstr ""
+msgstr "**補う**: 鍵の長さや、鍵を入れるグループなど、プログラムが書かなかったフィールドを加えて送信します。"
 
 #: docs/request-hook.md
 msgid "Nothing is asked by default, and the library sends what the program wrote. The hook is the one point through which every request passes, whatever the call: a single request, a batch, the synchronous or the asynchronous client, every client of a pool. So a rule written there holds for the whole program, and no call can forget it."
-msgstr ""
+msgstr "デフォルトでは何も問い合わせず、ライブラリは、プログラムが書いたものを送信します。フックは、呼び出しの種類にかかわらず、すべてのリクエストが通るただ 1 つの場所です。1 つのリクエスト、バッチ、同期または非同期のクライアント、プールのすべてのクライアントが対象です。そのため、そこに書いた規則はプログラム全体に適用され、どの呼び出しも漏れることはありません。"
 
 #: docs/request-hook.md
 msgid "**It is a building block, not where policies are written.** A policy of algorithms (only AES, how each key is made) is a file that [`kmipkit-agility`](1) reads and applies through this hook, with no code of the program's, in every language. A program writes a hook of its own for what a policy does not cover: to refuse an operation it must never make, or to measure or log in a way of its own. The examples on these pages write a small rule by hand only to show what a hook can answer."
-msgstr ""
+msgstr "**これは部品であり、ポリシーを書く場所ではありません。** アルゴリズムのポリシー（AES だけ、各鍵の作り方など）はファイルで、[`kmipkit-agility`](1) がそれを読み取り、このフックを通して適用します。どの言語でも、プログラムのコードは必要ありません。プログラムが独自のフックを書くのは、ポリシーが対象としないもののためです。決して行ってはならない操作を拒否する場合や、独自の方法で測定またはログに記録する場合です。これらのページのサンプルが小さな規則を手書きしているのは、フックが何を返せるかを示すためだけです。"
 
 #: docs/request-hook.md
 msgid "How each language gives it: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "各言語での指定方法: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
 
 #: docs/request-hook.md
 msgid "What the hook sees"
-msgstr ""
+msgstr "フックが受け取るもの"
 
 #: docs/request-hook.md
 msgid "**The whole request message**, as it will be sent: header and batch items. Rust gives it as a `RequestMessage`, C as the bytes of its TTLV, which `kmip_item_decode` reads, and the bindings as an `Item`."
-msgstr ""
+msgstr "**リクエストメッセージの全体**。送信されるとおりの、ヘッダーとバッチの項目です。Rust では `RequestMessage`、C では `kmip_item_decode` が読み取れる TTLV のバイト列、バインディングでは `Item` として渡されます。"
 
 #: docs/request-hook.md
 msgid "**Without the credentials of the header.** The hook decides on what is asked, not on who asks. The message that is sent keeps them. **The rest is there**, with its secrets: the key of a *Register*, the password of a *Create Credential*, the ticket of a *Logout*. A hook does not log a message nor keep it."
-msgstr ""
+msgstr "**ヘッダーの認証情報は除きます。** フックが判断するのは、何が依頼されているかで、誰が依頼しているかではありません。送信されるメッセージには残っています。**残りはそのままあり**、シークレットも含まれます。*Register* の鍵、*Create Credential* のパスワード、*Logout* のチケットです。フックでは、メッセージをログに記録したり、保持したりしません。"
 
 #: docs/request-hook.md
 msgid "**A batch as one message**, once: the hook sees all its requests together, and a refusal fails the whole batch."
-msgstr ""
+msgstr "**バッチは 1 つのメッセージとして**、1 回だけ渡されます。フックはすべてのリクエストをまとめて受け取り、拒否するとバッチ全体が失敗します。"
 
 #: docs/request-hook.md
 msgid "**A message the program encoded itself**, too (`exchange_message` in Rust, `kmip_client_exchange` in C, `exchange` in the others). It is sent as it is, so the hook may only let it go or refuse it: one it would add fields to is refused, and so is one that is not a request message, which it cannot be shown."
-msgstr ""
+msgstr "**プログラム自身がエンコードしたメッセージ**も含みます（Rust の `exchange_message`、C の `kmip_client_exchange`、ほかの言語の `exchange`）。そのまま送信されるものなので、フックにできるのは、通すか拒否するかだけです。フックがフィールドを加えようとしたメッセージは拒否されます。リクエストメッセージでないものは、フックに渡せないので、これも拒否されます。"
 
 #: docs/request-hook.md
 msgid "**Not the agreement on the KMIP version**: the *Discover Versions* that a client sends while it connects, before it has a hook to ask."
-msgstr ""
+msgstr "**KMIP バージョンの合意は含みません**: クライアントが接続中、問い合わせるフックを持つ前に送信する *Discover Versions* です。"
 
 #: docs/request-hook.md
 msgid "**`preview` and `validate` too.** They show what would be sent, so they show what the hook makes of it; a refusal makes them fail the same way."
-msgstr ""
+msgstr "**`preview` と `validate` も含みます。** 何が送信されるかを示すものなので、フックが作った結果を示します。拒否すると、同じように失敗します。"
 
 #: docs/request-hook.md
 msgid "The call fails before anything is written to the connection:"
-msgstr ""
+msgstr "呼び出しは、接続に何かを書き込む前に失敗します。"
 
 #: docs/request-hook.md
 msgid "Kind of error"
-msgstr ""
+msgstr "エラーの種類"
 
 #: docs/request-hook.md
 msgid "`REFUSED`, number 14 in every language"
-msgstr ""
+msgstr "`REFUSED`。どの言語でも番号は 14"
 
 #: docs/request-hook.md
 msgid "Origin"
-msgstr ""
+msgstr "発生元"
 
 #: docs/request-hook.md
 msgid "Always true: asking again sends nothing either, unless the hook changes its mind"
-msgstr ""
+msgstr "常に真: もう一度依頼しても、フックの判断が変わらない限り、やはり何も送信されない"
 
 #: docs/request-hook.md
 msgid "`KMIPKit: the request was refused before it was sent: ` and the hook's reason"
-msgstr ""
+msgstr "`KMIPKit: the request was refused before it was sent: ` と、フックの理由"
 
 #: docs/request-hook.md
 msgid "The reason is the hook's: say in it what was refused and why, for whoever reads the error."
-msgstr ""
+msgstr "理由は、フックが書いたものです。エラーを読む人のために、何をなぜ拒否したかを示してください。"
 
 #: docs/request-hook.md
 msgid "The hook gives back a request message: the same one with fields added. The library takes only its batch items (the header stays the client's, with its credentials), and checks that they only add to what the program wrote:"
-msgstr ""
+msgstr "フックが返すのは、リクエストメッセージです。同じものに、フィールドを加えたものです。ライブラリは、そのバッチの項目だけを取り出し（ヘッダーは、認証情報を含むクライアントのもののままです）、プログラムが書いたものへの追加だけであることを検査します。"
 
 #: docs/request-hook.md
 msgid "every field the program wrote is still there, with the same value, and in the same order;"
-msgstr ""
+msgstr "プログラムが書いたすべてのフィールドが、同じ値で、同じ順序で残っていること。"
 
 #: docs/request-hook.md
 msgid "new fields may go anywhere between them, inside structures too;"
-msgstr ""
+msgstr "新しいフィールドは、構造体の中も含め、それらの間のどこに入れてもかまいません。"
 
 #: docs/request-hook.md
 msgid "a new field never has the tag of one the program wrote in the same structure: a second *Unique Identifier* or *Cryptographic Algorithm*, read by a server that takes the first, would change the program's choice without changing its field. A field the program did not write may be added more than once (two *Names* where it wrote none);"
-msgstr ""
+msgstr "新しいフィールドのタグが、同じ構造体の中でプログラムが書いたもののタグと同じになることは、決してありません。2 つ目の *Unique Identifier* や *Cryptographic Algorithm* があると、最初のものを採用するサーバーでは、プログラムのフィールドを変えずに、その選択を変えてしまうためです。プログラムが書かなかったフィールドは、2 つ以上加えてもかまいません（プログラムが 1 つも書いていないところに 2 つの *Name*）。"
 
 #: docs/request-hook.md
 msgid "the batch has the same number of items."
-msgstr ""
+msgstr "バッチの項目の数が同じであること。"
 
 #: docs/request-hook.md
 msgid "A message that changes or takes away anything the program wrote fails the call with `REFUSED`, and is not sent. A field that the KMIP version of the connection does not have fails it with `INVALID_REQUEST`. A rule that wants another value than the program's refuses the request and says so: it never changes the program's choice behind its back."
-msgstr ""
+msgstr "プログラムが書いたものを変更または削除したメッセージがあると、呼び出しは `REFUSED` で失敗し、送信されません。接続の KMIP バージョンにないフィールドがあると、`INVALID_REQUEST` で失敗します。プログラムのものとは別の値を求める規則は、リクエストを拒否し、そのことを示します。プログラムの知らないところでその選択を変えることは、決してありません。"
 
 #: docs/request-hook.md
 msgid "The examples of these pages add an *Object Group* to each *Create*. KMIP 3.0 does not have that attribute, so they are for 2.0 and 2.1: in 3.0 those requests fail. A rule for every new key also looks at *Create Key Pair*, *Register*, *Import*, *Derive Key* and the rest."
-msgstr ""
+msgstr "これらのページのサンプルは、各 *Create* に *Object Group* を加えます。KMIP 3.0 にはその属性がないので、2.0 と 2.1 のためのものです。3.0 では、これらのリクエストは失敗します。すべての新しい鍵に対する規則では、*Create Key Pair*、*Register*、*Import*、*Derive Key* なども対象にします。"
 
 #: docs/request-hook.md
 msgid "The [trace](1) shows the message as it was sent, filled."
-msgstr ""
+msgstr "[トレース](1)は、補った後の、送信されたとおりのメッセージを示します。"
 
 #: docs/request-hook.md
 msgid "The rules of a hook"
-msgstr ""
+msgstr "フックの規則"
 
 #: docs/request-hook.md
 msgid "**It runs inside the call**, on the thread that makes it; with a pool, on any of the threads that use the pool, perhaps several at once; with an asynchronous client or pool, on the thread that runs it. It must be quick and must not block: a hook that waits for the network makes every request wait. A policy that comes from somewhere else is fetched apart and kept where the hook reads it."
-msgstr ""
+msgstr "**フックは呼び出しの中で動作します。** 呼び出しを行うスレッドで動きます。プールでは、それを使うスレッドのどれかで、同時に複数のスレッドで動くこともあります。非同期のクライアントまたはプールでは、それを動かすスレッドで動きます。すばやく終わらなければならず、ブロックしてはなりません。ネットワークを待つフックは、すべてのリクエストを待たせます。ほかの場所から来るポリシーは、別に取得しておき、フックが読み取れる場所に保持します。"
 
 #: docs/request-hook.md
 msgid "**It must not use the client it was given to**: that client is in the middle of the request."
-msgstr ""
+msgstr "**渡した先のクライアントを使ってはなりません。** そのクライアントは、リクエストの途中です。"
 
 #: docs/request-hook.md
 msgid "**What it is given lives only during the call**: the message, and in C the verdict. What is to be kept is copied."
-msgstr ""
+msgstr "**渡されたものが存在するのは、呼び出しの間だけです**: メッセージと、C では判定です。保持するものはコピーします。"
 
 #: docs/request-hook.md
 msgid "**It fails closed.** A hook that fails (an exception; a panic in Rust and Go), answers something that is not a verdict, or refuses with a reason that cannot be read, refuses the request: a request the rule could not judge is not sent. Before 1.5.0 a panic in Rust went on through the call. A program built with `panic = \"abort\"` ends there: nothing can catch a panic in it."
-msgstr ""
+msgstr "**失敗したときは拒否します。** フックが失敗した場合（例外、Rust と Go ではパニック）、判定でないものを返した場合、読み取れない理由で拒否した場合は、リクエストが拒否されます。規則が判断できなかったリクエストは送信されません。1.5.0 より前は、Rust のパニックは呼び出しを越えて伝わりました。`panic = \"abort\"` でビルドしたプログラムは、そこで終了します。その中でパニックを捕捉できるものはありません。"
 
 #: docs/request-hook.md
 msgid "**It is set where the client is made**, and every client of a pool made there asks it; or on a client that exists, which then asks the new one from its next request. Setting none stops asking."
-msgstr ""
+msgstr "**クライアントを作るところで設定します。** そこで作ったプールのすべてのクライアントが、このフックに問い合わせます。既存のクライアントにも設定でき、その場合は次のリクエストから新しいフックに問い合わせます。フックなしを設定すると、問い合わせをやめます。"
 
 #: docs/request-hook.md
 msgid "**An asynchronous pool can change it while requests run**, in every language: the requests that take a connection from then on ask the new one. A request already on a connection was judged, or is judged, by the one it had, so none is sent unjudged because of the change. It is how a pool over a transport of the program, which is made without options, is given a hook. The old one is let go once the requests sent before are answered; in C, the program frees what it points to ([when](1))."
-msgstr ""
+msgstr "**非同期プールでは、リクエストの実行中に変更できます。** どの言語でも同じです。それ以後に接続を得るリクエストは、新しいフックに問い合わせます。すでに接続にあるリクエストは、それまでのフックが判断済みか、これから判断するので、変更のために判断されずに送信されるものはありません。オプションなしで作られる、プログラムのトランスポートの上のプールには、この方法でフックを渡します。古いフックは、それ以前に送信したリクエストへの応答が終わると手放されます。C では、それが指すものをプログラムが解放します（[時期](1)）。"
 
 #: docs/envelope.md
 msgid "From 1.1.0 on. Encrypt data in the program, with a key of its own that a key of the KMS protects. The KMS never sees the data, its key never leaves it, and changing that key does not mean encrypting the data again."
-msgstr ""
+msgstr "1.1.0 以降。KMS の鍵が保護する専用の鍵を使い、プログラムの中でデータを暗号化します。KMS がデータを見ることは決してなく、KMS の鍵が KMS から出ることも決してありません。その鍵を変えても、データを暗号化し直す必要はありません。"
 
 #: docs/envelope.md
 msgid "**Sealing** makes a random *data key* (32 bytes, from OpenSSL), encrypts the data with it here (AES-256-GCM, in segments), and asks the KMS to encrypt the data key with the *KMS key* (one *Encrypt*). The sealed data holds both: the data encrypted, and the data key that only the KMS can open."
-msgstr ""
+msgstr "**シール**では、ランダムな *データ鍵*（OpenSSL が作る 32 バイト）を作り、それを使ってここでデータを暗号化し（AES-256-GCM、セグメントごと）、データ鍵を *KMS の鍵* で暗号化するよう KMS に依頼します（1 回の *Encrypt*）。シールしたデータには、暗号化したデータと、KMS だけが開けるデータ鍵の両方が入っています。"
 
 #: docs/envelope.md
 msgid "**Opening** asks the KMS to decrypt the data key (one *Decrypt*) and decrypts the data here."
-msgstr ""
+msgstr "**開封**では、データ鍵の復号を KMS に依頼し（1 回の *Decrypt*）、ここでデータを復号します。"
 
 #: docs/envelope.md
 msgid "**The context** is bytes of yours, such as `table=users;column=iban;id=42`, that are not stored and must be the same to open. Sealed data copied to another row, column or file does not open there."
-msgstr ""
+msgstr "**コンテキスト**は、`table=users;column=iban;id=42` のような、自分で決めるバイト列です。保存されず、開くには同じものでなければなりません。シールしたデータを別の行、列、ファイルにコピーしても、そこでは開けません。"
 
 #: docs/envelope.md
 msgid "The format of what is sealed, and its cryptography, are in [envelope/format.md](1); why it is made so, in [decision 0043](2)."
-msgstr ""
+msgstr "シールしたデータの形式と、その暗号については [envelope/format.md](1) に、このようにした理由は[決定記録 0043](2) にあります。"
 
 #: docs/envelope.md
 msgid "When to use it, and when not"
-msgstr ""
+msgstr "使うべきときと、使うべきでないとき"
 
 #: docs/envelope.md
 msgid "Use it for"
-msgstr ""
+msgstr "使うとよいもの"
 
 #: docs/envelope.md
 msgid "Rather not for"
-msgstr ""
+msgstr "あまり向かないもの"
 
 #: docs/envelope.md
 msgid "Fields of a database: an IBAN, a document number, a column of personal data."
-msgstr ""
+msgstr "データベースのフィールド: IBAN、証明書類の番号、個人データの列。"
 
 #: docs/envelope.md
 msgid "A few bytes that the KMS can encrypt itself, if a call per value is acceptable: *Encrypt* with the KMS key is simpler ([the operation](1))."
-msgstr ""
+msgstr "値ごとに呼び出しを行ってもよいなら、KMS 自身が暗号化できる数バイトのデータ: KMS の鍵による *Encrypt* のほうが簡単です（[この操作](1)）。"
 
 #: docs/envelope.md
 msgid "Files, backups, exports, of any size: the KMS sees 32 bytes per file."
-msgstr ""
+msgstr "任意のサイズの、ファイル、バックアップ、エクスポート: KMS が見るのは、ファイルごとに 32 バイトです。"
 
 #: docs/envelope.md
 msgid "Data that must be searched or sorted while encrypted: it is opaque. Only an exact value can be found, with [a second column](1)."
-msgstr ""
+msgstr "暗号化したまま検索または並べ替えをする必要があるデータ: 中身はわかりません。[2 つ目の列](1)を使えば、完全に一致する値だけは検索できます。"
 
 #: docs/envelope.md
 msgid "Many messages at a rate the KMS would not take one by one (with [reuse](1))."
-msgstr ""
+msgstr "KMS が 1 つずつ処理しきれない頻度の、多くのメッセージ（[再利用](1)を使います）。"
 
 #: docs/envelope.md
 msgid "Keys of a protocol (TLS, signatures): those are the KMS's keys, not data."
-msgstr ""
+msgstr "プロトコルの鍵（TLS、署名）: それは KMS の鍵で、データではありません。"
 
 #: docs/envelope.md
 msgid "Rotating the KMS key without touching the data ([rewrap](1))."
-msgstr ""
+msgstr "データに触れずに、KMS の鍵をローテーションする（[再ラップ](1)）。"
 
 #: docs/envelope.md
 msgid "Data another program must open without KMIPKit: the format is KMIPKit's own, documented, but no other tool reads it today."
-msgstr ""
+msgstr "KMIPKit を使わない別のプログラムが開く必要のあるデータ: 形式は KMIPKit 独自のもので、文書化されていますが、現在、読み取れるほかのツールはありません。"
 
 #: docs/envelope.md
 msgid "The KMS key is an AES key, *Active*, whose *Cryptographic Usage Mask* has *Encrypt* and *Decrypt*, on a server that does AES-GCM with additional data ([which servers](1))."
-msgstr ""
+msgstr "KMS の鍵は、*Active* の AES 鍵で、*Cryptographic Usage Mask* に *Encrypt* と *Decrypt* があり、追加認証データ付きの AES-GCM に対応するサーバーにあるものです（[どのサーバーか](1)）。"
 
 #: docs/envelope.md
 msgid "The simplest example"
-msgstr ""
+msgstr "最も簡単なサンプル"
 
 #: docs/envelope.md
 msgid "Seal a field and open it, in each language. The client is a connected client (or one taken from a pool), and `key` the *Unique Identifier* of the KMS key."
-msgstr ""
+msgstr "各言語で、フィールドをシールして開きます。クライアントは接続済みのもの（またはプールから取り出したもの）で、`key` は KMS の鍵の *Unique Identifier* です。"
 
 #: docs/envelope.md
 msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the envelope the identifier as the server gave it. The sealed data keeps only its text, so the program that opens it says the kind: with the key of the envelope, or with each older key that it accepts. An envelope that accepts any key takes the kind of its own."
-msgstr ""
+msgstr "KMIP 3.0 のサーバーは、鍵を *Reference* で名付け、それ以外を受け付けないことがあります。エンベロープには、サーバーが返したとおりの識別子を渡してください。シールしたデータはそのテキストだけを保持するので、開くプログラムが種類を指定します。エンベロープの鍵で、または受け入れる古い鍵のそれぞれで指定します。任意の鍵を受け入れるエンベロープは、自身の鍵の種類を使います。"
 
 #: docs/envelope.md
 msgid "Rust ([`envelope.rs`](1)):"
-msgstr ""
+msgstr "Rust（[`envelope.rs`](1)）:"
 
 #: docs/envelope.md
 msgid "C ([`envelope.c`](1)):"
-msgstr ""
+msgstr "C（[`envelope.c`](1)）:"
 
 #: docs/envelope.md
 msgid "Java ([`EnvelopeExample.java`](1)):"
-msgstr ""
+msgstr "Java（[`EnvelopeExample.java`](1)）:"
 
 #: docs/envelope.md
 msgid "C# ([`EnvelopeExample.cs`](1)):"
-msgstr ""
+msgstr "C#（[`EnvelopeExample.cs`](1)）:"
 
 #: docs/envelope.md
 msgid "C++ ([`envelope.cpp`](1)):"
-msgstr ""
+msgstr "C++（[`envelope.cpp`](1)）:"
 
 #: docs/envelope.md
 msgid "Python ([`envelope.py`](1)):"
-msgstr ""
+msgstr "Python（[`envelope.py`](1)）:"
 
 #: docs/envelope.md
 msgid "Go ([`envelope`](1)):"
-msgstr ""
+msgstr "Go（[`envelope`](1)）:"
 
 #: docs/envelope.md
 msgid "Node.js ([`envelope.ts`](1)):"
-msgstr ""
+msgstr "Node.js（[`envelope.ts`](1)）:"
 
 #: docs/envelope.md
 msgid "Every language goes through the C library: the cryptography is written once, in Rust. Each language's page: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "どの言語も C ライブラリを通します。暗号の処理は、Rust で一度だけ書かれています。各言語のページ: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
 
 #: docs/envelope.md
 msgid "It is **synchronous only**, in every language but Node.js, where every call gives a promise: the asynchronous clients have no envelope in this version. With a pool, take a client from it for each call; one envelope serves many threads at once."
-msgstr ""
+msgstr "すべての呼び出しが Promise を返す Node.js を除き、どの言語でも**同期だけ**です。このバージョンの非同期クライアントに、エンベロープはありません。プールでは、呼び出しごとにクライアントを取り出してください。1 つのエンベロープを、多くのスレッドが同時に使えます。"
 
 #: docs/envelope.md
 msgid "Fields of a database"
-msgstr ""
+msgstr "データベースのフィールド"
 
 #: docs/envelope.md
 msgid "Seal each value with a context that names where it lives, and store the sealed bytes (a `BYTEA`, a `VARBINARY`, base64 in a text column). A value of up to 64 KiB takes one segment: the sealed bytes are the value plus 16 bytes of tag (28 bytes with [suite 2](1)), plus a header of 179 bytes when the key's identifier is a UUID (76 fixed; then the method, and the key's identifier, IV, tag and data key encrypted by the KMS, each with its length)."
-msgstr ""
+msgstr "値がある場所を示すコンテキストを付けて、それぞれの値をシールし、シールしたバイト列を保存します（`BYTEA`、`VARBINARY`、テキスト列の base64）。64 KiB までの値は、1 つのセグメントに収まります。シールしたバイト列は、値に、16 バイトのタグ（[スイート 2](1) では 28 バイト）と、鍵の識別子が UUID の場合は 179 バイトのヘッダーを加えたものです（固定の 76 バイトの後に、方式、鍵の識別子、IV、タグ、KMS が暗号化したデータ鍵が、それぞれの長さとともに続きます）。"
 
 #: docs/envelope.md
 msgid "**The context**: the table, the column and the row's own key (`users.iban.42`). A value copied to another row does not open there. Do not put in it what changes (a version, a date): the same context is needed to open."
-msgstr ""
+msgstr "**コンテキスト**: テーブル、列、行自身のキー（`users.iban.42`）。別の行にコピーした値は、そこでは開けません。変わるもの（バージョン、日付）を入れないでください。開くには、同じコンテキストが必要です。"
 
 #: docs/envelope.md
 msgid "**One call to the KMS per value**, to seal and to open. For many values at once, [reuse and cache](1) cut that, at a cost."
-msgstr ""
+msgstr "**値ごとに KMS の呼び出しが 1 回**、シールにも開封にも必要です。多くの値を一度に扱う場合は、[再利用とキャッシュ](1)で減らせますが、代償があります。"
 
 #: docs/envelope.md
 msgid "To mark a column once and have it sealed and opened by JPA, Entity Framework Core, SQLAlchemy or `database/sql`: [encrypted columns](1) (from 1.2.0 on). To find a row by the exact value of one: [a blind index](2) (from 1.3.0 on), and what it reveals."
-msgstr ""
+msgstr "列に 1 回だけ印を付け、JPA、Entity Framework Core、SQLAlchemy、`database/sql` にシールと開封をさせるには: [暗号化列](1)（1.2.0 以降）。値が完全に一致する行を検索するには: [ブラインドインデックス](2)（1.3.0 以降）と、それが明かすもの。"
 
 #: docs/envelope.md
 msgid "`seal_file` and `open_file` (with each language's spelling) take two paths, and stream: memory stays at two segments whatever the size."
-msgstr ""
+msgstr "`seal_file` と `open_file`（書き方は各言語に合わせます）は、2 つのパスを受け取り、ストリームで処理します。サイズにかかわらず、メモリは 2 セグメント分だけです。"
 
 #: docs/envelope.md
 msgid "The target is written to a new file beside it, with a random name, and renamed to the target only at the end: it is whole or untouched."
-msgstr ""
+msgstr "出力先は、その隣に、ランダムな名前の新しいファイルとして書かれ、最後にだけ出力先の名前に変更されます。出力先は、完全なものになるか、元のままかのどちらかです。"
 
 #: docs/envelope.md
 msgid "Opening writes that new file with permissions for its owner only (on Unix; on Windows it gets those of its directory) and renames it only once the last segment is verified. A failure removes it and leaves the target as it was: no plaintext is left behind."
-msgstr ""
+msgstr "開封では、その新しいファイルを、所有者だけに権限を与えて書き（Unix の場合。Windows では、ディレクトリの権限になります）、最後のセグメントを検証した後にだけ名前を変更します。失敗した場合は、そのファイルを削除し、出力先は元のままにします。平文は残りません。"
 
 #: docs/envelope.md
 msgid "One failure comes after the rename. On Unix the folder is then written to the disk, so that a power cut does not undo the rename. If that fails, the call fails and its error says that the target **was replaced** and is whole: what is not known is whether it outlasts a power cut. Sealing, opening or rewrapping again is safe."
-msgstr ""
+msgstr "名前の変更の後に起こる失敗が 1 つあります。Unix では、その後、停電で名前の変更が元に戻らないように、フォルダーをディスクに書き込みます。これが失敗すると、呼び出しは失敗し、エラーは、出力先が**置き換えられ**、完全であることを示します。わからないのは、停電の後にもそれが残るかどうかです。シール、開封、再ラップをもう一度行っても安全です。"
 
 #: docs/envelope.md
 msgid "Windows does not replace a file that another program has open: from 1.3.0 on it is tried for a second, and then the call fails."
-msgstr ""
+msgstr "Windows は、別のプログラムが開いているファイルを置き換えません。1.3.0 以降、1 秒間試み、その後は呼び出しが失敗します。"
 
 #: docs/envelope.md
 msgid "Sealing writes its new file for its owner only too: a target that others could read is the owner's alone afterwards (`chmod` it again if a group must read the sealed file)."
-msgstr ""
+msgstr "シールでも、新しいファイルは所有者だけのものとして書かれます。ほかの人が読めた出力先は、その後、所有者だけのものになります（シールしたファイルをグループが読む必要があれば、もう一度 `chmod` してください）。"
 
 #: docs/envelope.md
 msgid "Rewrapping keeps, from 1.2.0 on, what the target had: its permissions, its owner and its group (on Unix). Only root may give a file to another user, and another user only a group it is in: a file whose owner, or whose group if it has any permission on it, cannot be kept is **left as it was**, and the call fails (in `rewrap_files`, that file is among the failed) and says as whom to run it. Otherwise whoever used the file could not open it any more. Access lists and extended attributes are not kept. If the target is a link, the file it points to is the one replaced; a link to nothing is an error. A target that did not exist is its owner's alone."
-msgstr ""
+msgstr "再ラップは、1.2.0 以降、出力先にあったものを維持します（Unix）: 権限、所有者、グループ。ファイルを別のユーザーのものにできるのは root だけで、ほかのユーザーは、自分が属するグループにしか変更できません。所有者を維持できないファイルと、グループに何らかの権限があるのにそのグループを維持できないファイルは、**元のまま残され**、呼び出しは失敗して（`rewrap_files` では、そのファイルは失敗したものに入ります）、どのユーザーで実行するべきかを示します。そうしなければ、そのファイルを使っていた人が、もう開けなくなるためです。アクセス制御リストと拡張属性は維持されません。出力先がリンクの場合、置き換えられるのは、それが指すファイルです。何も指していないリンクはエラーになります。存在しなかった出力先は、所有者だけのものになります。"
 
 #: docs/envelope.md
 msgid "The streams (`seal_stream`, `open_stream`) are for data that is not a file: a socket, an upload. **Opening a stream writes data before its end is verified**: each segment is authenticated before it is written, but data cut short at a segment's edge is found only at the end. When it fails, discard everything it wrote."
-msgstr ""
+msgstr "ストリーム（`seal_stream`、`open_stream`）は、ファイルでないデータのためのものです: ソケット、アップロード。**ストリームの開封では、終わりを検証する前にデータが書き込まれます。** 各セグメントは書き込む前に認証されますが、セグメントの境界で途切れたデータは、最後になって初めて見つかります。失敗した場合は、書き込んだものをすべて破棄してください。"
 
 #: docs/envelope.md
 msgid "The KMS key can be replaced by a new one without stopping the programs that use it and without decrypting any data:"
-msgstr ""
+msgstr "KMS の鍵は、それを使うプログラムを止めず、データを復号することもなく、新しいものに置き換えられます。"
 
 #: docs/envelope.md
 msgid "Make the new KMS key: `kmipkit key rotate OLD` ([command line](1)), *Re-key* from a program, or `rotate` of [crypto-agility](2), which does it by name. The old key stays in the KMS."
-msgstr ""
+msgstr "新しい KMS の鍵を作ります: `kmipkit key rotate OLD`（[コマンドライン](1)）、プログラムからの *Re-key*、または名前で行う[クリプトアジリティ](2)の `rotate`。古い鍵は KMS に残ります。"
 
 #: docs/envelope.md
 msgid "Make the envelope with the new key and `accept` the old one, and deploy the programs: what they seal uses the new key, and they open what either key sealed."
-msgstr ""
+msgstr "新しい鍵でエンベロープを作り、古い鍵を `accept` して、プログラムをデプロイします。シールには新しい鍵を使い、どちらの鍵でシールしたものも開けます。"
 
 #: docs/envelope.md
 msgid "Rewrap the stored data, when convenient. `rewrap(client, sealed, new_key)` asks the KMS to decrypt the data key with the old key and encrypt it with the new one. Only the key part changes: the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for one file, in place if asked. `rewrap_files(client, files)` (from 1.2.0 on) does it for many files, as the next part says."
-msgstr ""
+msgstr "都合のよいときに、保存したデータを再ラップします。`rewrap(client, sealed, new_key)` は、古い鍵でデータ鍵を復号し、新しい鍵で暗号化するよう KMS に依頼します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`rewrap_file` は 1 つのファイルに対して行い、指定すればその場で置き換えます。`rewrap_files(client, files)`（1.2.0 以降）は、次に説明するとおり、多くのファイルに対して行います。"
 
 #: docs/envelope.md
 msgid "Prove that nothing is left: rewrap everything again. It must find nothing to move. It reads the header of every file, every time, so its answer is about the files as they are now. If it moved one, a program still seals with the old key: find it, and repeat."
-msgstr ""
+msgstr "残っているものがないことを確かめます。すべてをもう一度再ラップしてください。移すものが見つからないはずです。毎回、すべてのファイルのヘッダーを読み取るので、結果は、現在のファイルについてのものです。1 つでも移したなら、まだ古い鍵でシールしているプログラムがあります。それを見つけて、繰り返してください。"
 
 #: docs/envelope.md
 msgid "Revoke the old key in the KMS (`kmipkit key revoke OLD --reason superseded`) and stop accepting it. It becomes *Deactivated*: KMIP lets it decrypt but never encrypt, so nothing new is sealed with it. From a program, in KMIP 3.0 send *Deactivate* and not *Revoke*, which there makes the key *Compromised* whatever the reason is (`kmipkit key revoke` does it for you)."
-msgstr ""
+msgstr "KMS で古い鍵を失効させ（`kmipkit key revoke OLD --reason superseded`）、受け入れをやめます。鍵は *Deactivated* になります。KMIP では、復号はできますが、暗号化は決してできないので、新しいものがこの鍵でシールされることはありません。プログラムからは、KMIP 3.0 では *Revoke* ではなく *Deactivate* を送信してください。3.0 の *Revoke* は、理由が何であっても鍵を *Compromised* にします（`kmipkit key revoke` は、これを自動的に行います）。"
 
 #: docs/envelope.md
 msgid "**Before you destroy the old key, repeat step 4**, over every place that holds sealed data: what was put back from a backup since then is under the old key again. Backups themselves are not rewrapped: keep the key while you may need one. What it sealed never opens again once it is destroyed."
-msgstr ""
+msgstr "**古い鍵を破棄する前に、手順 4 を繰り返してください。** シールしたデータがあるすべての場所が対象です。その後にバックアップから戻したものは、再び古い鍵のものになっています。バックアップそのものは再ラップされません。バックアップが必要になる可能性がある間は、鍵を残しておいてください。鍵を破棄すると、その鍵でシールしたものは二度と開けません。"
 
 #: docs/envelope.md
 msgid "The command line does steps 3 and 4 for files: [the whole rotation](1), command by command."
-msgstr ""
+msgstr "コマンドラインは、ファイルについて手順 3 と 4 を行います: コマンドごとの[ローテーション全体](1)。"
 
 #: docs/envelope.md
 msgid "`info(sealed)` and `info_file(path)` say which KMS key a piece of sealed data names, and its sizes, without the KMS: to find what is left to rewrap."
-msgstr ""
+msgstr "`info(sealed)` と `info_file(path)` は、シールしたデータがどの KMS の鍵を示しているかと、そのサイズを、KMS を使わずに示します。再ラップが残っているものを見つけるために使います。"
 
 #: docs/envelope.md
 msgid "`rewrap_files` takes a list of sealed files:"
-msgstr ""
+msgstr "`rewrap_files` は、シールしたファイルのリストを受け取ります。"
 
 #: docs/envelope.md
 msgid "The header of each file is read. A file that names the envelope's key is left alone and counted as already done; any other is rewrapped in place (to a new file beside it, renamed over it at the end), so its key must be one the envelope accepts. Nothing but the file itself says that it is done: files put back from a backup, a second rotation and paths relative to another folder are all seen as they are."
-msgstr ""
+msgstr "各ファイルのヘッダーを読み取ります。エンベロープの鍵を示すファイルは、そのままにして、完了済みとして数えます。ほかのファイルは、その場で再ラップします（隣に新しいファイルを書き、最後に名前を変更して置き換えます）。そのため、その鍵は、エンベロープが受け入れるものでなければなりません。完了したことを示すのは、ファイルそのものだけです。バックアップから戻したファイル、2 回目のローテーション、別のフォルダーからの相対パスも、すべて実際の状態のとおりに扱われます。"
 
 #: docs/envelope.md
 msgid "If the run stops (the program killed, the machine restarted), run it again: each file is whole, under the old key or the new one, and those already moved cost one small read. On Unix the rename is written to the disk before the file is counted."
-msgstr ""
+msgstr "実行が止まった場合（プログラムの強制終了、マシンの再起動）は、もう一度実行してください。各ファイルは、古い鍵か新しい鍵のもとで完全な状態にあり、すでに移したものには小さな読み取りが 1 回かかるだけです。Unix では、ファイルを数える前に、名前の変更をディスクに書き込みます。"
 
 #: docs/envelope.md
 msgid "A program killed while it writes leaves the new file, hidden and maybe half written: `.NAME.kmipkit-....tmp`. A program that walks a folder to make its list leaves those out, as `kmipkit rewrap-all` does; delete them when no run is going on."
