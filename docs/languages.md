@@ -351,6 +351,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A function or a return code of PKCS#11 read by its name: `item_of_pkcs11_by_its_name`.
 - A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`.
 - An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`.
+- The same text as an identifier: `request_with_a_zero_in_a_text`.
 - Whether two items are equal: `item_equal_to_another`.
 - Checking and showing a request without sending it: `secrets_are_not_shown`.
 - The same with a pool for threads, without a connection: `pool_checks_without_a_connection`.

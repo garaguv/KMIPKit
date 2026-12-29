@@ -409,6 +409,8 @@ impl Core {
         let sent_as_it_is = CallOptions {
             settings: options.settings,
             timeout: options.timeout,
+            // The C library says it in every call.
+            texts_as_given: options.texts_as_given,
             ..CallOptions::new()
         };
         if *options != sent_as_it_is {
