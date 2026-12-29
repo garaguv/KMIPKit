@@ -123,7 +123,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "Each starts from a program of [`bindings/csharp/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "それぞれ、どの KMIP サーバーに対しても実行できる [`bindings/csharp/examples/`](1) のプログラムから始まります。"
 
 #: docs/csharp.md
 msgid "Build it, add the NuGet package, locate `kmipkit_c`"
@@ -743,7 +743,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "`.WithInsecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
-msgstr ""
+msgstr "`.WithInsecureSkipVerification(true)` は、任意の証明書を受け入れます。その場合、接続は暗号化されますが、認証されません。通信を傍受できる者は、すべてのメッセージを読み取り、変更できます。使い捨ての証明書を持つサーバーに対するテスト専用で、ほかには使わないでください。"
 
 #: docs/csharp/connecting.md
 msgid "Without `KeyPassphrase`, an encrypted key fails with `KmipLibraryException` of kind `ErrorKind.Configuration` at once, with a hint naming the setting: nothing prompts on the terminal. An unencrypted key ignores it."
@@ -799,7 +799,7 @@ msgstr "`CrlPem` は、同じリストをメモリから受け取ります。リ
 
 #: docs/csharp/connecting.md
 msgid "`ClientOptions.CheckTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`ClientOptions.CheckTls` は、接続するときと同じようにファイルを読み取り、すべてを OpenSSL に渡し、何も保持しません。何も送信せず、名前の解決も行わないので、プログラムは、起動時に設定の誤りを示せます。"
 
 #: docs/csharp/connecting.md
 msgid "The library sends any of the three encodings over either transport. Which combinations a server accepts depends on the server: Cosmian KMS 5.30.0, for example, accepts TTLV over both and JSON over HTTPS only ([interop.md](1)). An unsupported combination shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."

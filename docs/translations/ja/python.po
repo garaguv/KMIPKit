@@ -687,15 +687,15 @@ msgstr ""
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "サーバーのプロファイルの製品とバージョン。そのサーバーでは `Cosmian KMS 5.30.0`（[プロファイル](1)）: すべてのサンプルがこれを使って接続し、`certificate.py` は、Cosmian 独自の構造体で主体者を送ります。`profiles.py` では 2 つ目のサーバーのプロファイルで、1 つ目にはありません。"
 
 #: bindings/python/examples/README.md
 msgid "none, standard KMIP (`profiles.py`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "なし、標準の KMIP（`profiles.py`: `Cosmian KMS 5.30.0`）"
 
 #: bindings/python/examples/README.md
 msgid "For `profiles.py`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "`profiles.py` 用: `KMIP_HOST` での 2 つ目のサーバーのポートと、それが HTTPS を使うかどうか（その場合は JSON）。"
 
 #: bindings/python/examples/README.md
 msgid "For `profiles.py`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
@@ -895,7 +895,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`Options.check_tls` は、接続するときと同じようにファイルを読み取り、すべてを OpenSSL に渡し、何も保持しません。何も送信せず、名前の解決も行わないので、プログラムは、起動時に設定の誤りを示せます。"
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"

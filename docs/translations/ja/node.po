@@ -591,15 +591,15 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.ts` then sends the subject in Cosmian's own structure. For `profiles.ts`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "サーバーのプロファイルの製品とバージョン。そのサーバーでは `Cosmian KMS 5.30.0`（[プロファイル](1)）: すべてのサンプルがこれを使って接続し、`certificate.ts` は、Cosmian 独自の構造体で主体者を送ります。`profiles.ts` では 2 つ目のサーバーのプロファイルで、1 つ目にはありません。"
 
 #: bindings/node/examples/README.md
 msgid "none, standard KMIP (`profiles.ts`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "なし、標準の KMIP（`profiles.ts`: `Cosmian KMS 5.30.0`）"
 
 #: bindings/node/examples/README.md
 msgid "For `profiles.ts`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "`profiles.ts` 用: `KMIP_HOST` での 2 つ目のサーバーのポートと、それが HTTPS を使うかどうか（その場合は JSON）。"
 
 #: bindings/node/examples/README.md
 msgid "For `profiles.ts`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
@@ -835,7 +835,7 @@ msgstr "ファイルには、ルートも含め、チェーンの**すべて**�
 
 #: docs/node/connecting.md
 msgid "`checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`checkTls` は、接続するときと同じようにファイルを読み取り、すべてを OpenSSL に渡し、何も保持しません。何も送信せず、名前の解決も行わないので、プログラムは、起動時に設定の誤りを示せます。"
 
 #: docs/node/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may take KMIP in HTTPS requests too, perhaps on another port, and in JSON or XML:"

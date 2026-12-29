@@ -131,7 +131,7 @@ msgstr ""
 
 #: docs/java.md
 msgid "Each starts from a program of [`bindings/java/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "それぞれ、どの KMIP サーバーに対しても実行できる [`bindings/java/examples/`](1) のプログラムから始まります。"
 
 #: docs/java.md
 msgid "Build it, add it to a Maven or Gradle project, start the JVM"
@@ -659,15 +659,15 @@ msgstr ""
 
 #: bindings/java/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `Certificate.java` then sends the subject in Cosmian's own structure. For `Profiles.java`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "サーバーのプロファイルの製品とバージョン。そのサーバーでは `Cosmian KMS 5.30.0`（[プロファイル](1)）: すべてのサンプルがこれを使って接続し、`Certificate.java` は、Cosmian 独自の構造体で主体者を送ります。`Profiles.java` では 2 つ目のサーバーのプロファイルで、1 つ目にはありません。"
 
 #: bindings/java/examples/README.md
 msgid "none, standard KMIP (`Profiles.java`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "なし、標準の KMIP（`Profiles.java`: `Cosmian KMS 5.30.0`）"
 
 #: bindings/java/examples/README.md
 msgid "For `Profiles.java`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "`Profiles.java` 用: `KMIP_HOST` での 2 つ目のサーバーのポートと、それが HTTPS を使うかどうか（その場合は JSON）。"
 
 #: bindings/java/examples/README.md
 msgid "For `Profiles.java`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
@@ -887,7 +887,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "`.insecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
-msgstr ""
+msgstr "`.insecureSkipVerification(true)` は、任意の証明書を受け入れます。その場合、接続は暗号化されますが、認証されません。通信を傍受できる者は、すべてのメッセージを読み取り、変更できます。使い捨ての証明書を持つサーバーに対するテスト専用で、ほかには使わないでください。"
 
 #: docs/java/connecting.md
 msgid "Without `keyPassphrase`, an encrypted key is a `KmipException` of kind `CONFIGURATION` at once, with a hint that names the setting: nothing asks for the passphrase on the terminal. A key that is not encrypted ignores it."
@@ -923,7 +923,7 @@ msgstr "ファイルには、ルートも含め、チェーンの**すべて**�
 
 #: docs/java/connecting.md
 msgid "`ClientOptions.checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`ClientOptions.checkTls` は、接続するときと同じようにファイルを読み取り、すべてを OpenSSL に渡し、何も保持しません。何も送信せず、名前の解決も行わないので、プログラムは、起動時に設定の誤りを示せます。"
 
 #: docs/java/connecting.md
 msgid "The HTTPS requests are made by the native library too, not by `java.net.http`: no proxy setting of the JVM applies."
@@ -1035,7 +1035,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "By default `Client.connect` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
-msgstr ""
+msgstr "デフォルトでは、`Client.connect` は、サーバーにどのバージョンに対応しているかを尋ね（*Discover Versions*）、その一覧のうち、クライアントも対応している最初のものを使います。プログラムは、それを絞り込めます。"
 
 #: docs/java/connecting.md
 msgid "`client.version()` says which one the connection speaks. All those the server lists, those this library does not speak too, are in its answer to *Discover Versions*, which `ProtocolVersion` reads:"
