@@ -100,6 +100,15 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     const auto ciphers = c_text(options.cipher_list);
     const auto suites = c_text(options.cipher_suites);
     const auto keys = detail::c_keys(options.signed_by);
+    const auto lists = c_text(options.crl_file);
+    std::vector<std::string> names;
+    std::vector<const char*> server_names;
+    for (const std::string& name : options.server_names) {
+        names.push_back(c_text(name));
+    }
+    for (const std::string& name : names) {
+        server_names.push_back(name.c_str());
+    }
     kmip_agility_central_options given = KMIP_AGILITY_CENTRAL_OPTIONS_INIT;
     given.folder = folder.c_str();
     given.certificate_file = certificate.empty() ? nullptr : certificate.c_str();
@@ -130,6 +139,11 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     given.max_message_size = options.max_message_size;
     given.max_depth = options.max_depth;
     given.max_connections_per_client = options.max_connections_per_client;
+    given.crl_file = detail::c_str(lists);
+    given.crl_pem = detail::c_bytes(options.crl_pem);
+    given.server_names = server_names.data();
+    given.server_names_count = server_names.size();
+    given.max_message_items = options.max_message_items;
     given.cipher_list = detail::c_str(ciphers);
     given.cipher_suites = detail::c_str(suites);
     if (options.minimum_tls_version) {

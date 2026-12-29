@@ -115,6 +115,36 @@ Client::~Client() noexcept {
     }
 }
 
+namespace {
+
+/// The library that a client was given to is done with it.
+extern "C" void relay_close_trampoline(void* user) {
+    // It frees the client, and then what its trace, its hook and its transport are.
+    delete static_cast<std::shared_ptr<detail::ClientState>*>(user);
+}
+
+} // namespace
+
+void detail::relay(Client client, const std::function<void(const kmip_relay*)>& take) {
+    auto kept = std::make_unique<std::shared_ptr<ClientState>>();
+    kmip_relay given = KMIP_RELAY_INIT;
+    {
+        const Use<ClientState> use(client.state_);
+        if (use->handle == nullptr) {
+            throw_closed(ClientState::kName);
+        }
+        kmip_error* error = nullptr;
+        const kmip_status status = kmip_client_relay(use->handle, &given, &error);
+        if (status != KMIP_STATUS_OK) {
+            throw_error(status, error);
+        }
+    }
+    *kept = std::move(client.state_);
+    given.close = &relay_close_trampoline;
+    given.close_user = kept.release();
+    take(&given);
+}
+
 void Client::close() {
     detail::close_client(state_);
 }

@@ -68,6 +68,9 @@ void check_abi(std::uint32_t found) {
                  std::to_string(KMIP_AGILITY_ABI_VERSION) +
                  ": install a matching kmipkit_agility_c, or build the program again against its headers");
     }
+    // The first thing the package does with the library: its logs go where the program said.
+    static const bool logged = (kmipkit::detail::logs_too(&kmip_agility_log_set), true);
+    static_cast<void>(logged);
 }
 
 std::string c_text(std::string_view value) {
@@ -129,20 +132,50 @@ CConnection::CConnection(const Connection& connection)
     value_.timeout_ms = c_millis(connection.timeout, "the timeout");
 }
 
+namespace {
+
+/// Refuses the fields that `options`, or `client`, say already.
+void refuse_more(const Connection& connection) {
+    if (!connection.host.empty() || connection.port != 0 || connection.ca_file ||
+        !connection.certificate_file.empty() || !connection.key_file.empty() ||
+        connection.version || connection.profile_product || connection.profile_version ||
+        connection.timeout.count() != 0 || (connection.options && connection.client)) {
+        fail(Status::InvalidArgument,
+             "a Connection with options, or with a client, takes everything from them");
+    }
+}
+
+} // namespace
+
+bool needs_a_client(const Connection& connection) {
+    return connection.options && (connection.options->trace || connection.options->request_hook);
+}
+
+std::optional<Client> client_of(const Connection& connection) {
+    if (!connection.client && !needs_a_client(connection)) {
+        return std::nullopt;
+    }
+    refuse_more(connection);
+    if (connection.client) {
+        return std::move(*connection.client);
+    }
+    return Client::connect(*connection.options);
+}
+
 void with_connection(
     const Connection& connection,
     const std::function<void(const kmip_agility_connection*)>& use) {
+    if (connection.client) {
+        fail(Status::InvalidArgument,
+             "a client is for one connection, and a store opens several: give a function that makes one "
+             "each time");
+    }
     if (!connection.options) {
         const CConnection given(connection);
         use(given.get());
         return;
     }
-    if (!connection.host.empty() || connection.port != 0 || connection.ca_file ||
-        !connection.certificate_file.empty() || !connection.key_file.empty() ||
-        connection.version || connection.profile_product || connection.profile_version ||
-        connection.timeout.count() != 0) {
-        fail(Status::InvalidArgument, "a Connection with options takes everything from them");
-    }
+    refuse_more(connection);
     // The credentials are items of the other library: this one takes them in TTLV.
     ClientOptions given = *connection.options;
     std::optional<Secret> credentials;
@@ -167,6 +200,16 @@ namespace kmipkit::agility {
 void load_profile(std::string_view path) {
     const std::string file = detail::c_text(path);
     detail::call_c([&](auto error) { return kmip_agility_profile_load_file(file.c_str(), error); });
+}
+
+void LoadedVendors::load(std::string_view path) {
+    const std::string file = detail::c_text(path);
+    detail::call_c([&](auto error) { return kmip_agility_vendor_load_file(file.c_str(), error); });
+}
+
+void LoadedVendors::load_text(std::string_view text) {
+    const std::string yaml = detail::c_text(text);
+    detail::call_c([&](auto error) { return kmip_agility_vendor_load_text(yaml.c_str(), error); });
 }
 
 void load_profile_text(std::string_view text) {
