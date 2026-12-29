@@ -1319,7 +1319,7 @@ msgstr "Уничтожается только объект, который не 
 
 #: docs/rust/operations/destroy.md
 msgid "**It cannot be undone**: what only that key could decrypt is lost."
-msgstr "**Это нельзя отменить**: то, что мог расшифровать только этот ключ, потеряно."
+msgstr "**Это нельзя отменить**: то, что можно было расшифровать только этим ключом, потеряно."
 
 #: docs/rust/operations/destroy.md
 msgid "This destroys a key that is already *Deactivated*. Its value cannot be recovered, and data encrypted with it can no longer be read."
@@ -1367,7 +1367,7 @@ msgstr "*Destroy* оставляет атрибуты как запись, а э
 
 #: docs/rust/operations/obliterate.md
 msgid "**It cannot be undone, and leaves no record** of the object: what only that key could decrypt is lost."
-msgstr "**Это нельзя отменить, и никакой записи** об объекте не остаётся: то, что мог расшифровать только этот ключ, потеряно."
+msgstr "**Это нельзя отменить, и никакой записи** об объекте не остаётся: то, что можно было расшифровать только этим ключом, потеряно."
 
 #: docs/rust/operations/obliterate.md
 msgid "This removes an object from the server with its attributes. Nothing remains to be found."
@@ -1555,7 +1555,7 @@ msgstr "Сервер может отказаться изменить длину
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "Keep the old public key and its certificate: they verify what the old private key signed."
-msgstr "Храните старый открытый ключ и его сертификат: они проверяют то, что подписал старый закрытый."
+msgstr "Храните старый открытый ключ и его сертификат: они проверяют то, что подписано старым закрытым."
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "The identifier of the private key of the pair to replace. `None`, only in KMIP 2.x, means the ID Placeholder."
@@ -1571,7 +1571,7 @@ msgstr "**Сертификат — для старого открытого кл
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "**The old public key is still needed** to verify what the old private key signed."
-msgstr "**Старый открытый ключ ещё нужен**, чтобы проверять то, что подписал старый закрытый."
+msgstr "**Старый открытый ключ ещё нужен**, чтобы проверять то, что подписано старым закрытым."
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "**The request names the private key**, not the public one."
@@ -3575,7 +3575,7 @@ msgstr "Программа, к которой подключается серв�
 
 #: docs/rust/operations/server/put.md
 msgid "This keeps symmetric keys, refuses any other object, and takes out the key that the new one replaces. It answers only after the key is stored: if it answered before and then failed, the server would believe that the client has the key."
-msgstr "Здесь симметричные ключи сохраняются, любой другой объект отклоняется, а ключ, который заменяет новый, убирается. Ответ отправляется только после того, как ключ сохранён: если бы программа ответила раньше, а затем произошёл сбой, сервер считал бы, что ключ у клиента есть."
+msgstr "Здесь симметричные ключи сохраняются, любой другой объект отклоняется, а ключ, на смену которому приходит новый, убирается. Ответ отправляется только после того, как ключ сохранён: если бы программа ответила раньше, а затем произошёл сбой, сервер считал бы, что ключ у клиента есть."
 
 #: docs/rust/operations/server/put.md
 msgid "The server reads the *Result Reason* and the text of each `Refusal`. A store that writes to disk must also return a `Refusal` when the write fails."
@@ -4175,7 +4175,7 @@ msgstr "В KMIP 3.0 используйте для этого [Deactivate](1): т
 
 #: docs/c/operations/revoke.md
 msgid "Marks a key as compromised, with the date since when it may have been known to others. Everything the key protected after that date is in doubt, so the date is worth giving. The *State* is read after, to be sure."
-msgstr "Помечает ключ как скомпрометированный, с датой, начиная с которой его могли знать другие. Всё, что ключ защищал после этой даты, вызывает сомнение, поэтому дату стоит указать. Затем для уверенности читается *State*."
+msgstr "Помечает ключ как скомпрометированный, с датой, начиная с которой его могли знать другие. Всё, что было защищено этим ключом после этой даты, вызывает сомнение, поэтому дату стоит указать. Затем для уверенности читается *State*."
 
 #: docs/c/operations/revoke.md
 msgid "*Unique Identifier* of the object to revoke. Absent, only in KMIP 2.x, means the ID Placeholder."
@@ -9863,7 +9863,7 @@ msgstr "`salt` — это не меньше 16 случайных байт, со
 
 #: docs/go/operations/derive-key.md
 msgid "One key for each customer, all from one master key, with HKDF. The identifier of the customer is the derivation data, so a key that is lost can be made again, and what one customer's key protects is not readable with another's."
-msgstr "По одному ключу на каждого заказчика, все из одного главного ключа, с HKDF. Данные для выработки — это идентификатор заказчика, поэтому потерянный ключ можно создать снова, а то, что защищает ключ одного заказчика, нельзя прочитать ключом другого."
+msgstr "По одному ключу на каждого заказчика, все из одного главного ключа, с HKDF. Данные для выработки — это идентификатор заказчика, поэтому потерянный ключ можно создать снова, а то, что защищено ключом одного заказчика, нельзя прочитать ключом другого."
 
 #: docs/go/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `TagDerivationParameters`."
@@ -10191,7 +10191,7 @@ msgstr "Меняет одно имя ключа, у которого их нес
 
 #: docs/go/operations/modify-attribute.md
 msgid "Any other error is returned as it is. If `from` cannot be a name (it has a zero byte, or is not UTF-8), nothing is sent, from 1.6.0 on: without the current name the server would change whichever the key has."
-msgstr ""
+msgstr "Любая другая ошибка возвращается как есть. Если `from` не может быть именем (содержит нулевой байт или записано не в UTF-8), ничего не отправляется, начиная с 1.6.0: без текущего имени сервер изменил бы любое из тех, что есть у ключа."
 
 #: docs/go/operations/delete-attribute.md
 msgid "Delete Attribute (Go)"
@@ -10839,7 +10839,7 @@ msgstr "Обработчик, который сохраняет объект, а
 
 #: docs/go/operations/server/put.md
 msgid "A store of keys that takes nothing else, and that respects the *Put Function*: an object that replaces another takes its place. Nothing is answered before the key is stored."
-msgstr "Хранилище ключей, которое не принимает ничего другого и соблюдает *Put Function*: объект, который заменяет другой, занимает его место. Пока ключ не сохранён, ответа нет."
+msgstr "Хранилище ключей, которое не принимает ничего другого и соблюдает *Put Function*: объект, приходящий на смену другому, занимает его место. Пока ключ не сохранён, ответа нет."
 
 #: docs/go/operations/server/put.md
 msgid "It is used with `&kmipkit.Handler{OnPut: store.onPut}`. A program that has to keep the keys after it stops writes them to disk, encrypted, before the `return nil`."
