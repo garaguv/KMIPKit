@@ -915,7 +915,7 @@ msgstr "**Un gruppo ibrido ha bisogno di OpenSSL 3.5 o successivo**, da questa p
 
 #: docs/java/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `ErrorKind.CONFIGURATION` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
-msgstr "I nomi sono quelli di OpenSSL, separati da due punti, il preferito per primo (`mldsa87` richiede OpenSSL 3.5 o successiva). Un nome che OpenSSL non ha è un `ErrorKind.CONFIGURATION` alla connessione, e il messaggio dice quale. Un server il cui certificato ha una chiave di un altro tipo viene rifiutato. TLS annuncia l'elenco anche per le firme dei certificati, quindi elenca quelle dell'intera catena. I dettagli di TLS non dicono quale è stato usato. Dalla 1.5.0."
+msgstr "I nomi sono quelli di OpenSSL, separati da due punti, il preferito per primo (`mldsa87` richiede OpenSSL 3.5 o successivo). Un nome che OpenSSL non ha è un `ErrorKind.CONFIGURATION` alla connessione, e il messaggio dice quale. Un server il cui certificato ha una chiave di un altro tipo viene rifiutato. TLS annuncia l'elenco anche per le firme dei certificati, quindi elenca quelle dell'intera catena. I dettagli di TLS non dicono quale è stato usato. Dalla 1.5.0."
 
 #: docs/java/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`ErrorKind.TLS`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
@@ -4423,7 +4423,7 @@ msgstr "Ciò che imposta il programma vince sulla proprietà, e la proprietà su
 
 #: docs/java/diagnostics.md
 msgid "The logger is called inside the call the line is about, on its thread or on the library's, so a handler must not use the binding. Only `enableLogging` and `disableLogging` may be called there; the lines of other threads are then not waited for. Anywhere else they wait for them, so do not call them holding a lock the handler needs. `AsyncPool.close()` throws `IllegalStateException` there if the line is on the thread of an `AsyncPool`, for which it would wait. What a handler throws is dropped."
-msgstr "Il logger si chiama dentro la chiamata a cui si riferisce la riga, nel suo thread o in quello della libreria, quindi un handler non deve usare il binding. Lì si possono chiamare solo `enableLogging` e `disableLogging`; allora non si aspettano le righe di altri thread. In qualsiasi altro posto le aspettano, quindi non chiamarli tenendo un lock di cui ha bisogno l'handler. Lì `AsyncPool.close()` lancia `IllegalStateException` se la riga è nel thread di un `AsyncPool`, che aspetterebbe. Ciò che lancia un handler si scarta."
+msgstr "Il logger si chiama dentro la chiamata a cui si riferisce la riga, nel suo thread o in quello della libreria, quindi un handler non deve usare il binding. Lì si possono chiamare solo `enableLogging` e `disableLogging`; allora non si aspettano le righe di altri thread. In qualsiasi altro posto le aspettano, quindi non chiamarli tenendo un lock di cui ha bisogno l'handler. Lì `AsyncPool.close()` lancia `IllegalStateException` se la riga è nel thread di un `AsyncPool`, perché aspetterebbe quel thread. Ciò che lancia un handler si scarta."
 
 #: docs/java/diagnostics.md
 msgid "Every response, and `BatchResults`, keeps the message it was read from, byte for byte, in the one of the three that is the connection's encoding; the other two are null. Unlike the trace, it has everything in it, the key of a *Get* included, and Java cannot erase it: it lives until the response is collected ([secrets](1)). Do not log it."
@@ -4855,7 +4855,7 @@ msgstr "`KmipFieldEncryption.index` dà il [`BlindIndex`](1) di una colonna. Chi
 
 #: docs/java/field-encryption.md
 msgid "**The callbacks do not run** for an `UPDATE` in JPQL, a native query or a `StatelessSession`: those set both columns."
-msgstr "**Le callback non si eseguono** per un `UPDATE` in JPQL, una query nativa o una `StatelessSession`: in questi casi si impostano entrambe le colonne."
+msgstr "**Le callback non si eseguono** per un `UPDATE` in JPQL, una query nativa o una `StatelessSession`: sono questi a dover impostare entrambe le colonne."
 
 #: docs/java/field-encryption.md
 msgid "[The steps](1) are the same for both. While the key is being changed, `index-keys` has two: the old one first. The entity has both columns, the second with `KmipFieldEncryption.index(\"customers.iban\", 1)`. The walk, with plain JDBC:"
@@ -5487,7 +5487,7 @@ msgstr "**Dovrebbero essere veloci.** Le aspetta la richiesta, o l'intero pool a
 
 #: docs/java/safety.md
 msgid "How it is made: there is one native entry point per kind of function for the whole JVM, not one per client. The library passes back a number that names the Java object in a table; it never holds an address of the Java heap, and the garbage collector is free to move everything. The table refers weakly to a trace and a request hook, which their client or pool keeps alive."
-msgstr "Come è fatto: c'è un solo punto di ingresso nativo per ogni tipo di funzione per l'intera JVM, non uno per client. La libreria ridà un numero che indica l'oggetto Java in una tabella; non contiene mai un indirizzo dello heap di Java, e il garbage collector è libero di spostare tutto. La tabella ha un riferimento debole a una traccia e a un hook delle richieste, che mantiene in vita il loro client o pool."
+msgstr "Come è fatto: c'è un solo punto di ingresso nativo per ogni tipo di funzione per l'intera JVM, non uno per client. La libreria ridà un numero che indica l'oggetto Java in una tabella; non contiene mai un indirizzo dello heap di Java, e il garbage collector è libero di spostare tutto. La tabella ha un riferimento debole a una traccia e a un hook delle richieste, che il loro client o pool mantiene in vita."
 
 #: docs/java/safety.md
 msgid "There are three ways, and they look different."
