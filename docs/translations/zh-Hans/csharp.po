@@ -4135,7 +4135,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "The client certificate and its key in one PKCS#12 archive, instead of `Cert` and `Key`, and its password. From 1.5.0 on."
-msgstr ""
+msgstr "放在一个 PKCS#12 归档中的客户端证书及其密钥，代替 `Cert` 和 `Key`，以及它的密码。自 1.5.0 起。"
 
 #: docs/csharp/aspnetcore.md
 msgid "A [profile file](1) to load first; `Profile` then names it."
@@ -4143,7 +4143,7 @@ msgstr "首先加载的 [profile 文件](1)；然后用 `Profile` 指定它。"
 
 #: docs/csharp/aspnetcore.md
 msgid "How long each read and each write may take, and the whole TLS handshake; connecting too, unless `KmipKit:ConnectTimeout` is set: `00:00:10`. It is not the limit of a whole request: that is `KmipKit:ExchangeTimeout`."
-msgstr ""
+msgstr "每次读取和每次写入以及整个 TLS 握手可以用多长时间；没有设置 `KmipKit:ConnectTimeout` 时，也用于连接：`00:00:10`。它不是整个请求的限制：那是 `KmipKit:ExchangeTimeout`。"
 
 #: docs/csharp/aspnetcore.md
 msgid "How long opening the TCP connection may take, for each address of the host."
@@ -4151,7 +4151,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "The longest a thread waits for a connection when all are in use; then the call fails with the kind `PoolTimeout`. From 1.5.0 on."
-msgstr ""
+msgstr "当全部连接都在使用中时，线程等待连接的最长时间；之后调用以类别 `PoolTimeout` 失败。自 1.5.0 起。"
 
 #: docs/csharp/aspnetcore.md
 msgid "`true`: metrics and activities of every call and of the pool, named `kmipkit` ([metrics and traces](1)): the trace of the options is `Telemetry.Record`, and the pool is observed as `kmipkit`. A `Client` delegate that sets its own trace replaces it. From 1.2.0 on."
@@ -4187,7 +4187,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "A wrong setting of TLS fails the start, by its name: a file of `KmipKit:Ca` or `KmipKit:CrlFile` that cannot be read or has something else, or a name in a list that OpenSSL does not have. One of the certificate or the key fails the first connection, which is at the start with `KmipKit:ConnectAtStart`. From 1.5.0 on."
-msgstr ""
+msgstr "错误的 TLS 设置会使启动失败，并指明其名称：`KmipKit:Ca` 或 `KmipKit:CrlFile` 的文件无法读取或含有其他内容，或列表中有 OpenSSL 所没有的名称。证书或密钥的错误会使第一次连接失败，使用 `KmipKit:ConnectAtStart` 时即在启动时。自 1.5.0 起。"
 
 #: docs/csharp/aspnetcore.md
 msgid "From 1.3.0 on. `KmipKit:Secrets` lists the settings whose value is in the KMS, by the name of the object or by its Unique Identifier:"
@@ -4287,7 +4287,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "No object has that name, it was destroyed, or the certificate of `KmipKit:Cert` may not see it."
-msgstr ""
+msgstr "没有对象具有该名称，该对象已销毁，或 `KmipKit:Cert` 的证书不能看到它。"
 
 #: docs/csharp/aspnetcore.md
 msgid "The KMS does not answer, and the secrets are not `optional`."
@@ -4315,7 +4315,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "The server is slow or does not answer; the pool may also be busy (`PoolSize`)."
-msgstr ""
+msgstr "服务器缓慢或没有响应；连接池也可能忙（`PoolSize`）。"
 
 #: docs/csharp/aspnetcore.md
 msgid "No C library: a package before 1.1.0, or `KMIPKIT_LIBRARY` pointing nowhere ([install](1))."
@@ -5289,7 +5289,7 @@ msgstr ""
 
 #: docs/csharp/safety.md
 msgid "`Dispose()` of"
-msgstr ""
+msgstr "对以下对象调用 `Dispose()`"
 
 #: docs/csharp/safety.md
 msgid "Sends TLS `close_notify`, closes socket, frees handle, unregisters the trace callback and the request hook."

@@ -5735,11 +5735,11 @@ msgstr "两个文件，分别发布。jar 是针对 C 库的一个 ABI（`Abi.AB
 
 #: docs/java/stability.md
 msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.5.1 also says `1.5.1`. For such a build, the commit it was built from is what tells it apart from the release:"
-msgstr ""
+msgstr "从克隆的仓库构建的 jar 会显示其 `pom.xml` 的版本，在准备下一个发布版本之前，它一直是上一个发布版本的版本：在 1.5.1 之后对 `main` 的构建同样显示 `1.5.1`。对于这样的构建，用来将其与发布版本区分的是构建时所用的提交："
 
 #: docs/java/stability.md
 msgid "Write it down where a reviewer reads it (the project's README, the image's labels), since the jar in the local Maven repository does not carry it."
-msgstr ""
+msgstr "请将其写在审查者会阅读的地方（项目的 README、映像的标签），因为本地 Maven 仓库中的 jar 不带有它。"
 
 #: docs/java/stability.md
 msgid "The number of each `ErrorKind` (`kind.number()`)"
@@ -5747,172 +5747,172 @@ msgstr "每个 `ErrorKind` 的编号（`kind.number()`）"
 
 #: docs/java/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test of the library holds the list, and the Java enum is generated from the C header."
-msgstr ""
+msgstr "编号绝不更改，也绝不再次使用；新的类别使用下一个编号（[决策 0018](1)）。由库的一个测试保证该列表，Java 枚举根据 C 头文件生成。"
 
 #: docs/java/stability.md
 msgid "Which kind comes from where (`origin()`, and whether the exception is a `KmipServerException` or a `KmipLibraryException`)"
-msgstr ""
+msgstr "哪个类别来自哪里（`origin()`，以及异常是 `KmipServerException` 还是 `KmipLibraryException`）"
 
 #: docs/java/stability.md
 msgid "The constants of `io.github.kmipkit.spec`"
-msgstr ""
+msgstr "`io.github.kmipkit.spec` 的常量"
 
 #: docs/java/stability.md
 msgid "Tags, enumerations and masks are generated from the tables of the specification, named as it names them ([codegen.md](1)). A value never changes: it is the specification's number."
-msgstr ""
+msgstr "标签、枚举和掩码由规范的表生成，并按规范的名称命名（[codegen.md](1)）。值绝不改变：它是规范的数字。"
 
 #: docs/java/stability.md
 msgid "The oldest Java"
-msgstr ""
+msgstr "最旧的 Java"
 
 #: docs/java/stability.md
 msgid "22: the build refuses an older JDK (the enforcer rule of `pom.xml`), and CI runs every test on 22 and on 25 ([where it is tested](1))."
-msgstr ""
+msgstr "22：构建会拒绝更旧的 JDK（`pom.xml` 的 enforcer 规则），并由 CI 在 22 和 25 上运行每个测试（[在哪里测试](1)）。"
 
 #: docs/java/stability.md
 msgid "No dependency that a program gets"
-msgstr ""
+msgstr "没有程序会得到的依赖项"
 
 #: docs/java/stability.md
 msgid "The jar uses `java.base`. The only dependency of its `pom.xml` is optional: the OpenTelemetry API, which a program that uses [`Telemetry`](1) adds itself. Another would be a change of `pom.xml` that a reviewer sees."
-msgstr ""
+msgstr "jar 使用 `java.base`。它的 `pom.xml` 只有一个依赖项，并且是可选的：OpenTelemetry API，由使用 [`Telemetry`](1) 的程序自行加入。增加另一个就是对 `pom.xml` 的更改，审查者会看到。"
 
 #: docs/java/stability.md
 msgid "The Maven coordinates"
-msgstr ""
+msgstr "Maven 坐标"
 
 #: docs/java/stability.md
 msgid "`io.github.kmipkit:kmipkit:<version>`, and the Java package `io.github.kmipkit` (with `io.github.kmipkit.spec`, `io.github.kmipkit.types`, `io.github.kmipkit.vendors` and `io.github.kmipkit.telemetry`), which is also the name of the automatic module."
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit:<version>`，以及 Java 软件包 `io.github.kmipkit`（连同 `io.github.kmipkit.spec`、`io.github.kmipkit.types`、`io.github.kmipkit.vendors` 和 `io.github.kmipkit.telemetry`），它也是自动模块的名称。"
 
 #: docs/java/stability.md
 msgid "**They are expected to move.** `io.github.kmipkit` is the namespace that the GitHub organisation `KMIPKit` gives on Maven Central, without a domain. When the project has a domain of its own, the group id and the Java package move to it:"
-msgstr ""
+msgstr "**预计它们会改变。** `io.github.kmipkit` 是 GitHub 组织 `KMIPKit` 在没有域名的情况下在 Maven Central 上得到的命名空间。当项目有了自己的域名时，group id 和 Java 软件包会改为使用它："
 
 #: docs/java/stability.md
 msgid "in a **MAJOR** release of the Java binding (a program has to change its imports and its dependency), announced in its [changelog](1) before it is made;"
-msgstr ""
+msgstr "在 Java 绑定的一个 **MAJOR** 发布版本中（程序必须更改其导入和依赖项），并在此之前于其[变更日志](1)中宣布；"
 
 #: docs/java/stability.md
 msgid "with a **relocation pom** published under the old coordinates, so that Maven and Gradle tell whoever asks for `io.github.kmipkit:kmipkit` where the new artifact is."
-msgstr ""
+msgstr "在旧的坐标下发布一个**重定位 pom**，使 Maven 和 Gradle 告知请求 `io.github.kmipkit:kmipkit` 的使用者新的构件在哪里。"
 
 #: docs/java/stability.md
 msgid "No domain has been chosen, and there is no date. Until then the coordinates and the package do not change."
-msgstr ""
+msgstr "尚未选定域名，也没有日期。在此之前，坐标和软件包不会改变。"
 
 #: docs/java/stability.md
 msgid "Everything public of the jar stays as it is until a MAJOR release: the names of classes and methods, what a setter takes, what a response gives. A MINOR release adds to it, in the ways below."
-msgstr ""
+msgstr "jar 的全部公共内容在下一个 MAJOR 发布版本之前保持不变：类和方法的名称、设置方法所接受的内容、响应所给出的内容。MINOR 发布版本以下列方式增加内容。"
 
 #: docs/java/stability.md
 msgid "The generated classes follow the C header. A field added to an operation there is one more setter of its request, which breaks nothing, and one more component of its response record, which breaks code that calls the record's constructor or takes it apart with a record pattern (`if (response instanceof GetResponse(var a, var b, ...))`). Read responses with their accessors, `response.uniqueIdentifier()`, and such a change passes unseen. A new KMIP version that adds a field is a MINOR release of the jar, so this is the one change of a MINOR that such code has to follow. The records written by hand may grow too, at their end and with the constructor they had: 1.2.0 adds components to `Event` and, in kmipkit-agility, to `InventoryKey` and `Inventory`."
-msgstr ""
+msgstr "所生成的类跟随 C 头文件。在那里为操作增加的字段，会成为其请求的又一个设置方法，这不会破坏任何内容；也会成为其响应 record 的又一个组件，这会破坏调用该 record 的构造函数或用 record 模式分解它的代码（`if (response instanceof GetResponse(var a, var b, ...))`）。请用访问方法读取响应，即 `response.uniqueIdentifier()`，这样就不会受到这种更改的影响。增加字段的新 KMIP 版本对应 jar 的 MINOR 发布版本，因此这是此类代码在 MINOR 版本中唯一必须跟随的更改。手工编写的 record 也可能增长，在其末尾增加，并保留原有的构造函数：1.2.0 为 `Event` 增加了组件，在 kmipkit-agility 中则为 `InventoryKey` 和 `Inventory` 增加了组件。"
 
 #: docs/java/stability.md
 msgid "`io.github.kmipkit.NativeLibraries` is public only so that the jar of kmipkit-agility can load its library as the core's does: it is not part of the interface and may change in any release. What is stable of the library inside the jar (from 1.1.0 on) is how to choose it: `KMIPKIT_OPENSSL`, `-Dkmipkit.openssl`, `-Dkmipkit.library.extractDir`, and that a library named or installed comes first ([installing](1)); where in the jar it is, and its file names, are not."
-msgstr ""
+msgstr "`io.github.kmipkit.NativeLibraries` 是公共的，只是为了使 kmipkit-agility 的 jar 能够像核心库那样加载其库：它不属于接口，可能会在任何发布版本中改变。对于 jar 内的库（自 1.1.0 起），稳定的是如何选择它：`KMIPKIT_OPENSSL`、`-Dkmipkit.openssl`、`-Dkmipkit.library.extractDir`，以及所指明的或已安装的库优先（[安装](1)）；它在 jar 中的位置及其文件名则不是稳定的。"
 
 #: docs/java/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `setting()` and `value()`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
-msgstr ""
+msgstr "对于[探测工具](1)所给出的内容，请依据 `ProbeOutcome`、`ProbeRemains`、`ProbeExit`，以及 `setting()` 和 `value()` 中的名称作出决定。它的文本、报告以及其命令所输出的内容供人阅读，会在各版本之间改变（[什么可能会改变](2)）。"
 
 #: docs/java/stability.md
 msgid "Nothing: enumerations are `int`, so a value the jar has no constant for is sent and received as it is, and `Kmip.valueName` returns null for it."
-msgstr ""
+msgstr "没有影响：枚举是 `int`，因此 jar 没有其常量的值会按原样发送和接收，`Kmip.valueName` 对它返回 null。"
 
 #: docs/java/stability.md
 msgid "`ErrorKind` is a Java `enum`. A kind of a newer native library that this jar does not know is read as `INTERNAL`. A `switch` over `kind()` with a `default` keeps compiling when a jar adds a constant; one without needs a new case."
-msgstr ""
+msgstr "`ErrorKind` 是 Java 的 `enum`。该 jar 所不认识的、更新的本机库的类别会读取为 `INTERNAL`。当 jar 增加常量时，带有 `default` 的、针对 `kind()` 的 `switch` 仍可编译；没有它的则需要新的 case。"
 
 #: docs/java/stability.md
 msgid "The text of an exception"
-msgstr ""
+msgstr "异常的文本"
 
 #: docs/java/stability.md
 msgid "`getMessage()`, `hint()`, `detail()` and the lines of the logs are for people, and change between versions: decide by the class, `kind()` and `resultReason()`."
-msgstr ""
+msgstr "`getMessage()`、`hint()`、`detail()` 和日志的各行供人阅读，会在各版本之间改变：请依据类、`kind()` 和 `resultReason()` 作出决定。"
 
 #: docs/java/stability.md
 msgid "What the probe found (`ProbeOutcome`, `ProbeRemains`, `ProbeExit`)"
-msgstr ""
+msgstr "探测工具发现了什么（`ProbeOutcome`、`ProbeRemains`、`ProbeExit`）"
 
 #: docs/java/stability.md
 msgid "A number of a newer native library that this jar does not know is kept, in `number()`. They are classes with constants, not `enum`s, so a `switch` is over `number()`."
-msgstr ""
+msgstr "该 jar 所不认识的、更新的本机库的数字会保留在 `number()` 中。它们是带有常量的类，而不是 `enum`，因此 `switch` 针对 `number()`。"
 
 #: docs/java/stability.md
 msgid "A kind of a newer native library is `EventKind.OTHER`, with its `text()`. A newer jar adds constants (`CALL` and `POOL_WAITED` in 1.2.0), and a trace receives them: a `switch` over `kind()` needs a `default` that ignores what it does not know."
-msgstr ""
+msgstr "更新的本机库的类别为 `EventKind.OTHER`，带有其 `text()`。更新的 jar 会增加常量（1.2.0 中的 `CALL` 和 `POOL_WAITED`），跟踪会得到它们：针对 `kind()` 的 `switch` 需要 `default`，以忽略它所不认识的内容。"
 
 #: docs/java/stability.md
 msgid "A new setter of `ClientOptions`. A setting not set is the library's default."
-msgstr ""
+msgstr "`ClientOptions` 的新设置方法。没有设置的内容使用库的默认值。"
 
 #: docs/java/stability.md
 msgid "A [shortcut](1) or a method of one"
-msgstr ""
+msgstr "一个[快捷方法](1)或快捷方法的方法"
 
 #: docs/java/stability.md
 msgid "Nothing: a start is a new method of `Shortcuts` and `AsyncShortcuts`, which no class outside the binding can implement (they are sealed), and a refinement a new method of its class."
-msgstr ""
+msgstr "没有影响：起始方法是 `Shortcuts` 和 `AsyncShortcuts` 的新方法，绑定之外的任何类都不能实现它们（它们是密封的），附加设置则是其类的新方法。"
 
 #: docs/java/stability.md
 msgid "The JVM"
-msgstr ""
+msgstr "JVM"
 
 #: docs/java/stability.md
 msgid "Final since Java 22 (JEP 454): nothing of the binding uses a preview or incubator API."
-msgstr ""
+msgstr "自 Java 22 起为正式版（JEP 454）：绑定没有使用任何预览或孵化 API。"
 
 #: docs/java/stability.md
 msgid "Without it, Java 22 to 25 warn. Java has said that a future release will refuse instead (JEP 472); the flag is what keeps a program working then ([native access](1))."
-msgstr ""
+msgstr "没有它时，Java 22 到 25 会发出警告。Java 已宣布将来的某个发布版本会改为拒绝（JEP 472）；到那时，正是该标志使程序仍能工作（[本机访问](1)）。"
 
 #: docs/java/stability.md
 msgid "A native call pins its virtual thread in every Java so far ([virtual threads](1)). If a later Java changes that, the binding needs no change to benefit."
-msgstr ""
+msgstr "到目前为止，在每个 Java 版本中，本机调用都会固定其虚拟线程（[虚拟线程](1)）。如果以后的 Java 改变了这一点，绑定不需要更改就能受益。"
 
 #: docs/java/stability.md
 msgid "Not decided: there is no policy, such as \"the last two long-term-support releases\". Raising it changes `maven.compiler.release` and the enforcer rule, so the build says so."
-msgstr ""
+msgstr "尚未决定：没有例如“最近两个长期支持版本”这样的政策。提高它会更改 `maven.compiler.release` 和 enforcer 规则，因此构建会说明这一点。"
 
 #: docs/java/stability.md
 msgid "Read the changelog of the Java binding between the two versions, and that of the C library if its release changes too."
-msgstr ""
+msgstr "请阅读两个版本之间的 Java 绑定变更日志；如果 C 库的发布版本也改变，还要阅读 C 库的变更日志。"
 
 #: docs/java/stability.md
 msgid "Change the version of the dependency. The compiler finds what was renamed. What it cannot find is a change of behaviour, and those are the entries to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "请更改依赖项的版本。编译器会发现重命名的内容。它无法发现的是行为的改变，因此要阅读这些条目：默认值、重试什么、检查什么。"
 
 #: docs/java/stability.md
 msgid "A new jar may need a newer `kmipkit_c`: the release that has the jar has that library too, and says its ABI. A newer release of `kmipkit_c` of the same ABI can replace the library alone: that is how a fix of the library reaches a program ([releases](1))."
-msgstr ""
+msgstr "新的 jar 可能需要更新的 `kmipkit_c`：含有该 jar 的发布版本也含有该库，并说明其 ABI。具有相同 ABI 的更新的 `kmipkit_c` 发布版本可以单独替换库：库的修正就是这样到达程序的（[发布版本](1)）。"
 
 #: docs/java/stability.md
 msgid "**A program built from commits of `main`** stays at one commit and writes down which; to move, it reads `git log <old>..<new> -- bindings/java crates/kmipkit-ffi crates/kmipkit`, builds both parts again from the new commit, and deploys the new jar and the new native library together, never one of them alone ([when native code fails](1))."
-msgstr ""
+msgstr "**从 `main` 的提交构建的程序**保持在一个提交上，并记下是哪一个；要更换时，阅读 `git log <old>..<new> -- bindings/java crates/kmipkit-ffi crates/kmipkit`，从新的提交重新构建两个部分，并同时部署新的 jar 和新的本机库，绝不单独部署其中之一（[当本机代码失败时](1)）。"
 
 #: docs/java/stability.md
 msgid "A hosted Javadoc web site: the Javadoc is the `-javadoc.jar` on Maven Central, or built from a clone."
-msgstr ""
+msgstr "Javadoc 网站：Javadoc 就是 Maven Central 上的 `-javadoc.jar`，或从克隆的仓库构建。"
 
 #: docs/java/stability.md
 msgid "A native library inside the jar for a platform the C release has no archive for (Linux on musl, 32-bit systems, Windows on arm64): it is built from source there ([building from source](1))."
-msgstr ""
+msgstr "对于 C 发布版本没有相应归档的平台（使用 musl 的 Linux、32 位系统、arm64 上的 Windows），jar 内没有本机库：在那里要从源代码构建（[从源代码构建](1)）。"
 
 #: docs/java/stability.md
 msgid "A check, when loading, that the native library is the very build the jar was made with: the jar checks the ABI, not the release ([the library and the jar](1))."
-msgstr ""
+msgstr "加载时检查本机库是否正是创建 jar 时所用的那个构建：jar 检查的是 ABI，而不是发布版本（[库和 jar](1)）。"
 
 #: docs/java/stability.md
 msgid "No tool in CI compares the Java interface between commits."
-msgstr ""
+msgstr "CI 中没有工具比较各提交之间的 Java 接口。"
 
 #: docs/java/stability.md
 msgid "A policy for raising the minimum Java."
-msgstr ""
+msgstr "提高最低 Java 版本的政策。"
 
 #: docs/java/stability.md
 msgid "A recipe for publishing the jar to an organisation's repository manager."
-msgstr ""
+msgstr "把 jar 发布到组织的仓库管理器的方法说明。"
