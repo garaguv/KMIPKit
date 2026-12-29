@@ -4031,287 +4031,287 @@ msgstr "Er wird nie in dem Thread freigegeben, in dem er eingesammelt wurde, der
 
 #: docs/python/concurrency.md
 msgid "Its trace is not called any more once the pool is collected: what the library traces while it frees the pool (connections closing) is dropped. A request its hook would still be asked about is refused. Either may refer to its pool; that does not keep the pool alive."
-msgstr ""
+msgstr "Sein Trace wird nicht mehr aufgerufen, sobald der Pool eingesammelt ist: Was die Bibliothek mitschneidet, während sie den Pool freigibt (sich schließende Verbindungen), wird verworfen. Eine Anfrage, zu der sein Hook noch befragt würde, wird abgelehnt. Beide dürfen auf ihren Pool verweisen; das hält den Pool nicht am Leben."
 
 #: docs/python/concurrency.md
 msgid "While"
-msgstr ""
+msgstr "Während"
 
 #: docs/python/concurrency.md
 msgid "A trace of a `Client` or a `Pool` (`Options.trace`)"
-msgstr ""
+msgstr "Ein Trace eines `Client` oder eines `Pool` (`Options.trace`)"
 
 #: docs/python/concurrency.md
 msgid "The thread that made the call"
-msgstr ""
+msgstr "Dem Thread, der den Aufruf gemacht hat"
 
 #: docs/python/concurrency.md
 msgid "the call"
-msgstr ""
+msgstr "des Aufrufs"
 
 #: docs/python/concurrency.md
 msgid "The pool's own thread"
-msgstr ""
+msgstr "Dem eigenen Thread des Pools"
 
 #: docs/python/concurrency.md
 msgid "it works on a request"
-msgstr ""
+msgstr "er an einer Anfrage arbeitet"
 
 #: docs/python/concurrency.md
 msgid "A request hook of a `Client` or a `Pool` (`Options.request_hook`)"
-msgstr ""
+msgstr "Ein Anfrage-Hook eines `Client` oder eines `Pool` (`Options.request_hook`)"
 
 #: docs/python/concurrency.md
 msgid "the call, before the request is sent"
-msgstr ""
+msgstr "des Aufrufs, vor dem Senden der Anfrage"
 
 #: docs/python/concurrency.md
 msgid "The pool's own thread; in `validate_request` and `preview_request`, the one that calls them"
-msgstr ""
+msgstr "Dem eigenen Thread des Pools; bei `validate_request` und `preview_request` dem, der sie aufruft"
 
 #: docs/python/concurrency.md
 msgid "`exchange` and `close` of a transport (`Client.over`)"
-msgstr ""
+msgstr "`exchange` und `close` eines Transports (`Client.over`)"
 
 #: docs/python/concurrency.md
 msgid "The thread that made the call, or closed the client"
-msgstr ""
+msgstr "Dem Thread, der den Aufruf gemacht oder den Client geschlossen hat"
 
 #: docs/python/concurrency.md
 msgid "`exchange` and `close` of a transport of an `AsyncPool` (`AsyncPool.over`)"
-msgstr ""
+msgstr "`exchange` und `close` eines Transports eines `AsyncPool` (`AsyncPool.over`)"
 
 #: docs/python/concurrency.md
 msgid "The event loop that awaited `over`"
-msgstr ""
+msgstr "Der Ereignisschleife, die auf `over` gewartet hat"
 
 #: docs/python/concurrency.md
 msgid "it works on a request, or is closed"
-msgstr ""
+msgstr "er an einer Anfrage arbeitet oder geschlossen wird"
 
 #: docs/python/concurrency.md
 msgid "The methods of a `Handler`"
-msgstr ""
+msgstr "Die Methoden eines `Handler`"
 
 #: docs/python/concurrency.md
 msgid "The thread that called `serve` (or `respond`)"
-msgstr ""
+msgstr "Dem Thread, der `serve` (oder `respond`) aufgerufen hat"
 
 #: docs/python/concurrency.md
 msgid "serving"
-msgstr ""
+msgstr "des Bedienens"
 
 #: docs/python/concurrency.md
 msgid "What resumes a coroutine of an `AsyncPool`"
-msgstr ""
+msgstr "Was eine Koroutine eines `AsyncPool` fortsetzt"
 
 #: docs/python/concurrency.md
 msgid "Its event loop, through `call_soon_threadsafe`"
-msgstr ""
+msgstr "Ihrer Ereignisschleife, über `call_soon_threadsafe`"
 
 #: docs/python/concurrency.md
 msgid "A function the library calls cannot use, or close, the object that is calling it: that raises `RuntimeError` (`the client is already in a call on this thread...`). It would deadlock or free what is in use. Nor can one that a client lent by a `Pool` calls close the pool, or wait in its `get`."
-msgstr ""
+msgstr "Eine Funktion, die die Bibliothek aufruft, kann das Objekt, das sie gerade aufruft, nicht verwenden oder schließen: Das löst `RuntimeError` aus (`the client is already in a call on this thread...`). Es würde in einen Deadlock geraten oder freigeben, was in Verwendung ist. Ebenso kann eine, die ein von einem `Pool` ausgeliehener Client aufruft, weder den Pool schließen noch in dessen `get` warten."
 
 #: docs/python/concurrency.md
 msgid "An `AsyncPool` cannot be closed, by `close()` or `aclose()`, from its own thread (from a trace of it, or from what runs while an answer is delivered), nor from a handler of the [library's logs](1), which may run on it: `RuntimeError`. A trace of it may [change it](2)."
-msgstr ""
+msgstr "Ein `AsyncPool` lässt sich weder mit `close()` noch mit `aclose()` aus seinem eigenen Thread schließen (aus einem Trace von ihm oder aus dem, was läuft, während eine Antwort zugestellt wird), und auch nicht aus einem Handler der [Logs der Bibliothek](1), der darin laufen kann: `RuntimeError`. Ein Trace von ihm darf [ihn ändern](2)."
 
 #: docs/python/concurrency.md
 msgid "An exception a trace raises does not reach the client: it is logged on `kmipkit` (`a trace failed; the call goes on`), Python reports it through `sys.unraisablehook` too, and the request goes on. An exception a transport raises fails that request; one a handler raises refuses the server's request ([answering the server](1))."
-msgstr ""
+msgstr "Eine Exception, die ein Trace auslöst, erreicht den Client nicht: Sie wird unter `kmipkit` geloggt (`a trace failed; the call goes on`), auch Python meldet sie über `sys.unraisablehook`, und die Anfrage läuft weiter. Eine Exception, die ein Transport auslöst, lässt diese Anfrage fehlschlagen; eine, die ein Handler auslöst, lehnt die Anfrage des Servers ab ([dem Server antworten](1))."
 
 #: docs/python/concurrency.md
 msgid "A function given to a client lives as long as the client; one that refers to its client does not keep it alive forever."
-msgstr ""
+msgstr "Eine einem Client gegebene Funktion lebt so lange wie der Client; eine, die auf ihren Client verweist, hält ihn nicht ewig am Leben."
 
 #: docs/python/concurrency.md
 msgid "Processes and fork"
-msgstr ""
+msgstr "Prozesse und fork"
 
 #: docs/python/concurrency.md
 msgid "Nothing is done about `fork`: a client, pool or listener made before a `fork` must not be used in the child (the connection, and the TLS state in it, would be shared by two processes). Make them after the fork, or start processes with `spawn` (`multiprocessing.set_start_method(\"spawn\")`), the default on macOS and Windows: each new process loads the library when it first uses the package."
-msgstr ""
+msgstr "Für `fork` wird nichts getan: Ein vor einem `fork` erzeugter Client, Pool oder Listener darf im Kindprozess nicht verwendet werden (die Verbindung und der TLS-Zustand darin würden von zwei Prozessen geteilt). Erzeugen Sie sie nach dem Fork, oder starten Sie Prozesse mit `spawn` (`multiprocessing.set_start_method(\"spawn\")`), der Voreinstellung unter macOS und Windows: Jeder neue Prozess lädt die Bibliothek, wenn er das Paket zum ersten Mal verwendet."
 
 #: docs/python/server-requests.md
 msgid "A KMIP server can send requests to a client: *Put* gives it an object (a new key, or one that replaces another), *Notify* tells it that attributes of an object changed, and *Query* and *Discover Versions* ask what it supports. The program says what to do with *Put* and *Notify* in a `Handler`; the library answers the rest and writes the responses. The requests arrive over a connection the server opens to a `Listener` of the program, or over the client's own connection after the two exchange roles."
-msgstr ""
+msgstr "Ein KMIP-Server kann Anfragen an einen Client senden: *Put* gibt ihm ein Objekt (einen neuen Schlüssel oder einen, der einen anderen ersetzt), *Notify* teilt ihm mit, dass sich Attribute eines Objekts geändert haben, und *Query* und *Discover Versions* fragen, was er unterstützt. Das Programm sagt in einem `Handler`, was mit *Put* und *Notify* zu tun ist; die Bibliothek beantwortet den Rest und schreibt die Antworten. Die Anfragen kommen über eine Verbindung an, die der Server zu einem `Listener` des Programms öffnet, oder über die eigene Verbindung des Clients, nachdem die beiden die Rollen getauscht haben."
 
 #: docs/python/server-requests.md
 msgid "To read them (from 1.5.0 on), define `on_message_extensions` in the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension` of `kmipkit.structures`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or `None`. If it does not understand one that is critical, it raises `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "Um sie zu lesen (ab 1.5.0), definieren Sie `on_message_extensions` im `Handler`. Es wird einmal für jede Anfrage aufgerufen, die welche hat, bevor eine Anfrage der Nachricht ausgeführt wird, mit der Operation, der Liste ihrer Erweiterungen (jede eine `MessageExtension` aus `kmipkit.structures`: *Vendor Identification*, *Criticality Indicator* und *Vendor Extension*) und der KMIP-Version. Es gibt die Erweiterungen zurück, die in die Antwort kommen, oder `None`. Versteht es eine kritische nicht, löst es `Refusal` aus, mit `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, und die ganze Nachricht wird abgelehnt; dieselbe Ablehnung, wenn keine kritisch ist, bedeutet, dass sie ignoriert werden. Jede andere Ablehnung lehnt die ganze Nachricht ab."
 
 #: docs/python/server-requests.md
 msgid "Know what a handler's methods may do"
-msgstr ""
+msgstr "Wissen, was die Methoden eines Handlers dürfen"
 
 #: docs/python/server-requests.md
 msgid "Choose the address and certificates of the listener"
-msgstr ""
+msgstr "Adresse und Zertifikate des Listeners wählen"
 
 #: docs/python/server-requests.md
 msgid "Serve several servers; stop"
-msgstr ""
+msgstr "Mehrere Server bedienen; beenden"
 
 #: docs/python/server-requests.md
 msgid "[More than one server, and stopping](1)"
-msgstr ""
+msgstr "[Mehr als ein Server und das Beenden](1)"
 
 #: docs/python/server-requests.md
 msgid "[Answering on the client's connection](1)"
-msgstr ""
+msgstr "[Auf der Verbindung des Clients antworten](1)"
 
 #: docs/python/server-requests.md
 msgid "[`examples/listener.py`](1) accepts the connections a server opens and prints what it is sent:"
-msgstr ""
+msgstr "[`examples/listener.py`](1) nimmt die Verbindungen an, die ein Server öffnet, und gibt aus, was ihm gesendet wird:"
 
 #: docs/python/server-requests.md
 msgid "What it printed in the tests, where this package's own client played the server's part on the loopback interface (the addresses and ports are the ones of that run):"
-msgstr ""
+msgstr "Was es in den Tests ausgegeben hat, wo der eigene Client dieses Pakets auf der Loopback-Schnittstelle die Rolle des Servers spielte (die Adressen und Ports sind die jenes Laufs):"
 
 #: docs/python/server-requests.md
 msgid "To try it by hand, any certificate and key do for the listener, and the authority is the one that signed the certificates of the servers to accept:"
-msgstr ""
+msgstr "Um es von Hand auszuprobieren, genügen für den Listener ein beliebiges Zertifikat und ein beliebiger Schlüssel, und die Zertifizierungsstelle ist die, die die Zertifikate der zu akzeptierenden Server signiert hat:"
 
 #: docs/python/server-requests.md
 msgid "A `Handler` is subclassed with the methods of the operations to answer:"
-msgstr ""
+msgstr "Von `Handler` wird eine Unterklasse mit den Methoden der zu beantwortenden Operationen abgeleitet:"
 
 #: docs/python/server-requests.md
 msgid "Called with"
-msgstr ""
+msgstr "Aufgerufen mit"
 
 #: docs/python/server-requests.md
 msgid "a `PutRequest`: `unique_identifier`, `put_function` (`PutFunction.NEW` or `REPLACE`), `replaced_unique_identifier`, `object` (an `Item`), `attributes`"
-msgstr ""
+msgstr "einem `PutRequest`: `unique_identifier`, `put_function` (`PutFunction.NEW` oder `REPLACE`), `replaced_unique_identifier`, `object` (ein `Item`), `attributes`"
 
 #: docs/python/server-requests.md
 msgid "raise `Refusal(reason, message)`"
-msgstr ""
+msgstr "`Refusal(reason, message)` auslösen"
 
 #: docs/python/server-requests.md
 msgid "a `NotifyRequest`: `unique_identifier`, `attributes` (the changed ones, with their new values), `deleted_attributes`"
-msgstr ""
+msgstr "einem `NotifyRequest`: `unique_identifier`, `attributes` (die geänderten, mit ihren neuen Werten), `deleted_attributes`"
 
 #: docs/python/server-requests.md
 msgid "raise `Refusal`"
-msgstr ""
+msgstr "`Refusal` auslösen"
 
 #: docs/python/server-requests.md
 msgid "a `QueryRequest`, the KMIP version (a `Version`), and the library's answer"
-msgstr ""
+msgstr "einem `QueryRequest`, der KMIP-Version (einer `Version`) und der Antwort der Bibliothek"
 
 #: docs/python/server-requests.md
 msgid "return `None`, or another `QueryResponse` ([below](1))"
-msgstr ""
+msgstr "`None` zurückgeben oder eine andere `QueryResponse` ([unten](1))"
 
 #: docs/python/server-requests.md
 msgid "the KMIP version (a `Version`) of each message the server sends, before the methods above are called for its requests"
-msgstr ""
+msgstr "der KMIP-Version (einer `Version`) jeder Nachricht, die der Server sendet, bevor die Methoden oben für ihre Anfragen aufgerufen werden"
 
 #: docs/python/server-requests.md
 msgid "nothing to refuse: an exception is logged, and the serving goes on"
-msgstr ""
+msgstr "nichts abzulehnen: Eine Exception wird geloggt, und das Bedienen läuft weiter"
 
 #: docs/python/server-requests.md
 msgid "the operation, the list of its *Message Extensions* (each a `MessageExtension`) and the version, before the requests of the message"
-msgstr ""
+msgstr "der Operation, der Liste ihrer *Message Extensions* (jede eine `MessageExtension`) und der Version, vor den Anfragen der Nachricht"
 
 #: docs/python/server-requests.md
 msgid "return `None`, or the *Message Extensions* to answer with"
-msgstr ""
+msgstr "`None` zurückgeben oder die *Message Extensions*, mit denen geantwortet wird"
 
 #: docs/python/server-requests.md
 msgid "raise `Refusal`: with `UNKNOWN_MESSAGE_EXTENSION`, only if one is critical"
-msgstr ""
+msgstr "`Refusal` auslösen: mit `UNKNOWN_MESSAGE_EXTENSION` nur, wenn eine kritisch ist"
 
 #: docs/python/server-requests.md
 msgid "The methods are functions, not coroutines (`async def`): a `TypeError` when the handler is given. One that returns an awaitable refuses the request, since nobody would await it."
-msgstr ""
+msgstr "Die Methoden sind Funktionen, keine Koroutinen (`async def`): sonst ein `TypeError`, wenn der Handler angegeben wird. Eine, die ein Awaitable zurückgibt, lehnt die Anfrage ab, da niemand darauf warten würde."
 
 #: docs/python/server-requests.md
 msgid "A method the handler does not define is refused as not supported (*Put*, *Notify*) or answered by the library (*Query*, *Discover Versions*)."
-msgstr ""
+msgstr "Eine Methode, die der Handler nicht definiert, wird als nicht unterstützt abgelehnt (*Put*, *Notify*) oder von der Bibliothek beantwortet (*Query*, *Discover Versions*)."
 
 #: docs/python/server-requests.md
 msgid "What a method receives is a copy in Python's memory: it can be kept after the method returns. The library's own copy of the key material is erased when the method returns."
-msgstr ""
+msgstr "Was eine Methode bekommt, ist eine Kopie im Speicher von Python: Sie lässt sich behalten, nachdem die Methode zurückgekehrt ist. Die eigene Kopie der Bibliothek vom Schlüsselmaterial wird gelöscht, wenn die Methode zurückkehrt."
 
 #: docs/python/server-requests.md
 msgid "`Refusal(reason, message)` answers with that *Result Reason* (`ResultReason`, default `GENERAL_FAILURE`) and *Result Message*. A zero byte in the message becomes a space; a reason that is not a number of 32 bits becomes *General Failure*."
-msgstr ""
+msgstr "`Refusal(reason, message)` antwortet mit diesem *Result Reason* (`ResultReason`, standardmäßig `GENERAL_FAILURE`) und dieser *Result Message*. Aus einem Byte mit dem Wert 0 in der Meldung wird ein Leerzeichen; aus einem Grund, der keine Zahl mit 32 Bit ist, wird *General Failure*."
 
 #: docs/python/server-requests.md
 msgid "**Any other exception** is answered as *General Failure* with a fixed message, `the client failed to handle the request`, the same in every language: its own text is not sent, because it may tell the server what it should not know. It is logged, with its traceback, to the logger `kmipkit` at `ERROR` (`a handler failed; the request is refused`). Whatever the handler does, the library gets a defined answer and the connection goes on."
-msgstr ""
+msgstr "**Jede andere Exception** wird als *General Failure* mit einer festen Meldung beantwortet, `the client failed to handle the request`, in jeder Sprache dieselbe: Ihr eigener Text wird nicht gesendet, weil er dem Server sagen könnte, was er nicht wissen soll. Sie wird mit ihrem Traceback in den Logger `kmipkit` auf `ERROR` geloggt (`a handler failed; the request is refused`). Was auch immer der Handler tut, die Bibliothek bekommt eine definierte Antwort, und die Verbindung läuft weiter."
 
 #: docs/python/server-requests.md
 msgid "A method runs on the thread that called `serve`, and cannot use the `Connection` or `Client` that is serving, nor close the `Client` (`RuntimeError`). It can read `connection.peer` and `connection.peer_certificate`, and [close the connection](1)."
-msgstr ""
+msgstr "Eine Methode läuft in dem Thread, der `serve` aufgerufen hat, und kann die `Connection` oder den `Client`, der gerade bedient, nicht verwenden und den `Client` nicht schließen (`RuntimeError`). Sie kann `connection.peer` und `connection.peer_certificate` lesen und [die Verbindung schließen](1)."
 
 #: docs/python/server-requests.md
 msgid "`ListenerOptions` says where to listen and whom to accept:"
-msgstr ""
+msgstr "`ListenerOptions` sagt, wo gelauscht und wer akzeptiert wird:"
 
 #: docs/python/server-requests.md
 msgid "Where to listen: `\"0.0.0.0:5697\"`, `\"127.0.0.1:0\"` (any free port; `listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on)."
-msgstr ""
+msgstr "Wo gelauscht wird: `\"0.0.0.0:5697\"`, `\"127.0.0.1:0\"` (ein beliebiger freier Port; `listener.port` sagt, welcher, und `listener.address` liefert ab 1.4.0 die ganze Adresse)."
 
 #: docs/python/server-requests.md
 msgid "The certificate the listener presents, as for a client ([connecting](1))."
-msgstr ""
+msgstr "Das Zertifikat, das der Listener vorlegt, wie bei einem Client ([verbinden](1))."
 
 #: docs/python/server-requests.md
 msgid "`None`: an encrypted key is a `ConfigurationError` of `Listener`"
-msgstr ""
+msgstr "`None`: Ein verschlüsselter Schlüssel ist ein `ConfigurationError` von `Listener`"
 
 #: docs/python/server-requests.md
 msgid "`ca_file`, `ca_files` (a list) or `ca_pem`"
-msgstr ""
+msgstr "`ca_file`, `ca_files` (eine Liste) oder `ca_pem`"
 
 #: docs/python/server-requests.md
 msgid "required, unless `insecure_accept_anyone`"
-msgstr ""
+msgstr "erforderlich, außer mit `insecure_accept_anyone`"
 
 #: docs/python/server-requests.md
 msgid "The authorities whose servers are accepted: what connects must present a certificate they signed."
-msgstr ""
+msgstr "Die Zertifizierungsstellen, deren Server akzeptiert werden: Was sich verbindet, muss ein von ihnen signiertes Zertifikat vorlegen."
 
 #: docs/python/server-requests.md
 msgid "Accept whoever connects, with or without a certificate. For tests. `options.verifies_clients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on)."
-msgstr ""
+msgstr "Jeden akzeptieren, der sich verbindet, mit oder ohne Zertifikat. Für Tests. `options.verifies_clients` sagt, ob ein Listener mit den Optionen dieses Zertifikat verlangt: true, es sei denn, dies ist gesetzt (ab 1.4.0)."
 
 #: docs/python/server-requests.md
 msgid "The encoding the servers speak."
-msgstr ""
+msgstr "Die Kodierung, die die Server sprechen."
 
 #: docs/python/server-requests.md
 msgid "Expect the messages in HTTPS POST requests, at that path. A path turns `https` on by itself."
-msgstr ""
+msgstr "Die Nachrichten in HTTPS-POST-Anfragen erwarten, unter diesem Pfad. Ein Pfad schaltet `https` von selbst ein."
 
 #: docs/python/server-requests.md
 msgid "the library's (30 s)"
-msgstr ""
+msgstr "der Standardwert der Bibliothek (30 s)"
 
 #: docs/python/server-requests.md
 msgid "How long to wait for a server to speak; negative: forever."
-msgstr ""
+msgstr "Wie lange darauf gewartet wird, dass ein Server spricht; negativ: unbegrenzt."
 
 #: docs/python/server-requests.md
 msgid "`None`: 5 minutes"
-msgstr ""
+msgstr "`None`: 5 Minuten"
 
 #: docs/python/server-requests.md
 msgid "How long `accept` waits for a server to connect before it raises `TimeoutFailure` (hint: \"accept again\"); the listener is still usable, and a loop that serves accepts again. 0: it does not wait, and takes a server that has already connected. Negative: for as long as it takes. `listener.close()` interrupts the wait either way."
-msgstr ""
+msgstr "Wie lange `accept` darauf wartet, dass sich ein Server verbindet, bevor es `TimeoutFailure` auslöst (Hinweis: „accept again“); der Listener ist weiterhin verwendbar, und eine Schleife, die bedient, nimmt wieder an. 0: Es wartet nicht und nimmt einen Server, der sich schon verbunden hat. Negativ: so lange es dauert. In jedem Fall unterbricht `listener.close()` das Warten."
 
 #: docs/python/server-requests.md
 msgid "`None`: 120 seconds, or `timeout_ms` if that is longer; none if that is off"
-msgstr ""
+msgstr "`None`: 120 Sekunden, oder `timeout_ms`, wenn das länger ist; keiner, wenn dieser ausgeschaltet ist"
 
 #: docs/python/server-requests.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` raises `TimeoutFailure` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout_ms`. Negative: no bound beyond `timeout_ms` for each read and write. From 1.2.0 on."
-msgstr ""
+msgstr "Wie lange eine ganze Nachricht auf einer Verbindung dauern darf, von ihrem ersten Byte bis zum letzten, wie auch immer ihre Bytes verteilt sind: was empfangen wird (über HTTPS die ganze Anfrage) und die gesendete Antwort. Darüber hinaus löst `serve` `TimeoutFailure` aus, und die Verbindung wird geschlossen, damit jemand, der ab und zu ein Byte sendet, sie nicht festhalten kann. Das Warten auf die nächste Nachricht gehört nicht dazu: Das ist `timeout_ms`. Negativ: keine Grenze außer `timeout_ms` für jedes Lesen und Schreiben. Ab 1.2.0."
 
 #: docs/python/server-requests.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept`). From 1.2.0 on."
@@ -4319,7 +4319,7 @@ msgstr "Die älteste TLS-Version, die von dem akzeptiert wird, der sich verbinde
 
 #: docs/python/server-requests.md
 msgid "`None`: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
-msgstr ""
+msgstr "`None`: Mozillas Liste „intermediate“ für Server (ECDHE und DHE mit AES-GCM oder ChaCha20-Poly1305); die drei Suiten von TLS 1.3"
 
 #: docs/python/server-requests.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
@@ -4327,55 +4327,55 @@ msgstr "Die akzeptierten Cipher-Suites für TLS 1.2 und die für TLS 1.3, jeweil
 
 #: docs/python/server-requests.md
 msgid "the library's (16 MiB, 64)"
-msgstr ""
+msgstr "die der Bibliothek (16 MiB, 64)"
 
 #: docs/python/server-requests.md
 msgid "The largest and most deeply nested message accepted. The depth is at most 128."
-msgstr ""
+msgstr "Die größte und am tiefsten verschachtelte Nachricht, die akzeptiert wird. Die Tiefe ist höchstens 128."
 
 #: docs/python/server-requests.md
 msgid "`None`: the standard's forms, KMIP's names only"
-msgstr ""
+msgstr "`None`: die Formen des Standards, nur die Namen von KMIP"
 
 #: docs/python/server-requests.md
 msgid "How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: a [`Naming`](1) ([below](2))."
-msgstr ""
+msgstr "Wie die Antworten in JSON und XML geschrieben werden, wie streng die Anfragen gelesen werden und die Namen welcher Produkte verstanden werden: ein [`Naming`](1) ([unten](2))."
 
 #: docs/python/server-requests.md
 msgid "In the other three times a 0 is refused (`ValueError`): `None` is the default."
-msgstr ""
+msgstr "In den anderen drei Zeiten wird eine 0 abgelehnt (`ValueError`): `None` ist die Voreinstellung."
 
 #: docs/python/server-requests.md
 msgid "`listener.closed` says whether `close` was called: nothing is accepted any more."
-msgstr ""
+msgstr "`listener.closed` sagt, ob `close` aufgerufen wurde: Es wird nichts mehr angenommen."
 
 #: docs/python/server-requests.md
 msgid "A listener accepts only servers whose certificate the authority signed: what arrives is key material, to be trusted only from a server the program trusts. `key_pem`, `pkcs12`, `pkcs12_password` and `key_passphrase` are left out of the `repr` of `ListenerOptions`."
-msgstr ""
+msgstr "Ein Listener akzeptiert nur Server, deren Zertifikat die Zertifizierungsstelle signiert hat: Was ankommt, ist Schlüsselmaterial, dem nur zu vertrauen ist, wenn es von einem Server kommt, dem das Programm vertraut. `key_pem`, `pkcs12`, `pkcs12_password` und `key_passphrase` fehlen im `repr` von `ListenerOptions`."
 
 #: docs/python/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time. This is in the native library: the one inside a wheel does it, and another ([which is used](1)) has to be `kmipkit_c` 1.5.1 or newer."
-msgstr ""
+msgstr "Ab 1.5.1 macht jede Verbindung einen ganzen Handshake: Der Listener behält keine TLS-Session und gibt kein Ticket dafür aus. Wenn er nicht jeden akzeptiert (`insecure_accept_anyone`), werden das Zertifikat, seine Daten und seine Zertifizierungsstelle jedes Mal angesehen. Das ist in der nativen Bibliothek: Die in einem Wheel tut es, und eine andere ([welche verwendet wird](1)) muss `kmipkit_c` 1.5.1 oder neuer sein."
 
 #: docs/python/server-requests.md
 msgid "How the answers are written"
-msgstr ""
+msgstr "Wie die Antworten geschrieben werden"
 
 #: docs/python/server-requests.md
 msgid "Over JSON or XML, a listener writes its answers in the forms of the standard, as a client writes its requests. A server that reads only the other forms KMIP allows gets them from a `Naming`, the same choices as the settings of a client ([profiles.md](1)), as flags:"
-msgstr ""
+msgstr "Über JSON oder XML schreibt ein Listener seine Antworten in den Formen des Standards, wie ein Client seine Anfragen schreibt. Ein Server, der nur die anderen von KMIP erlaubten Formen liest, bekommt sie durch ein `Naming`, dieselben Auswahlen wie die Einstellungen eines Clients ([profiles.md](1)), als Flags:"
 
 #: docs/python/server-requests.md
 msgid "More than one server, and stopping"
-msgstr ""
+msgstr "Mehr als ein Server und das Beenden"
 
 #: docs/python/server-requests.md
 msgid "`listener.accept()` waits for a server to connect and does the TLS handshake; it returns a `Connection`, whose `serve(handler)` answers until the server closes the connection (`ServeEnd.CLOSED`) or gives the roles back (`ServeEnd.ROLES_RESTORED`). `connection.peer` is the server's address and `connection.peer_certificate` the certificate it presented, in DER. From 1.3.0 on both answer in any thread, inside a method of the handler too, and once the connection is closed."
-msgstr ""
+msgstr "`listener.accept()` wartet darauf, dass sich ein Server verbindet, und macht den TLS-Handshake; es gibt eine `Connection` zurück, deren `serve(handler)` antwortet, bis der Server die Verbindung schließt (`ServeEnd.CLOSED`) oder die Rollen zurückgibt (`ServeEnd.ROLES_RESTORED`). `connection.peer` ist die Adresse des Servers und `connection.peer_certificate` das Zertifikat, das er vorgelegt hat, in DER. Ab 1.3.0 antworten beide in jedem Thread, auch in einer Methode des Handlers und wenn die Verbindung geschlossen ist."
 
 #: docs/python/server-requests.md
 msgid "A server that fails the handshake makes `accept` raise `TlsError`, and an accept timeout (5 minutes unless `accept_timeout_ms` says otherwise) `TimeoutFailure`, whose hint says \"accept again\": the listener can go on accepting either way. Several threads may call `accept` on one listener, each serving what it got, to serve several servers at once:"
-msgstr ""
+msgstr "Ein Server, dessen Handshake fehlschlägt, lässt `accept` `TlsError` auslösen und ein Timeout für das Annehmen (5 Minuten, wenn `accept_timeout_ms` nichts anderes sagt) `TimeoutFailure`, dessen Hinweis „accept again“ sagt: In beiden Fällen kann der Listener weiter annehmen. Mehrere Threads dürfen `accept` an einem Listener aufrufen, jeder bedient dann, was er bekommen hat, um mehrere Server zugleich zu bedienen:"
 
 #: docs/python/server-requests.md
 msgid "`accept` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`handshake_timeout_ms`). From 1.4.0 on `listener.incoming()` only waits, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
@@ -4383,67 +4383,67 @@ msgstr "`accept` tut zwei Dinge: Es wartet, bis sich ein Server verbindet, und m
 
 #: docs/python/server-requests.md
 msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `Incoming` whose handshake was not made closes its connection."
-msgstr ""
+msgstr "`incoming` schlägt fehl wie `accept`, bis auf den Handshake. `close` eines `Incoming`, dessen Handshake nicht gemacht wurde, schließt seine Verbindung."
 
 #: docs/python/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
-msgstr ""
+msgstr "Das erste dieser Lesen startet die Zeit des Handshakes (`handshake_timeout_ms`), die für sie alle und den Handshake zusammen gilt. Darüber hinaus schlägt das Lesen mit einem `TimeoutFailure` fehl; schließt die andere Seite die Verbindung vorher, mit einem `ConnectionFailure`. Nach beidem ist die Verbindung unbrauchbar: Schließen Sie sie."
 
 #: docs/python/server-requests.md
 msgid "**Stopping**: `listener.close()`, from any thread, interrupts an `accept` that waits within a few milliseconds (the library looks every 10 ms), whatever `accept_timeout_ms` says: that `accept` raises `ListenerClosed`, and so does every `accept` after it, which is where the loops above end. `close` waits for those calls to return, then releases the port; the connections already accepted are not touched:"
-msgstr ""
+msgstr "**Beenden**: `listener.close()`, aus einem beliebigen Thread, unterbricht ein wartendes `accept` innerhalb weniger Millisekunden (die Bibliothek sieht alle 10 ms nach), was auch immer `accept_timeout_ms` sagt: Dieses `accept` löst `ListenerClosed` aus, und ebenso jedes `accept` danach, womit die Schleifen oben enden. `close` wartet, bis diese Aufrufe zurückkehren, und gibt dann den Port frei; die schon angenommenen Verbindungen werden nicht angerührt:"
 
 #: docs/python/server-requests.md
 msgid "A handshake under way when the listener is closed is finished first; it has `handshake_timeout_ms` (`timeout_ms` unless it is set) for the whole handshake."
-msgstr ""
+msgstr "Ein laufender Handshake wird beim Schließen des Listeners zuerst beendet; er hat `handshake_timeout_ms` (`timeout_ms`, wenn es nicht gesetzt ist) für den ganzen Handshake."
 
 #: docs/python/server-requests.md
 msgid "`Connection.close()`, from another thread, ends a `serve` in progress: it raises `ConnectionFailure` at once, or when the handler's method it is in returns, and `close` waits for that. A method of the handler may call it for its own connection: it returns at once, and `serve` raises when that method has returned. `closed_here` of the exception is true in both cases: the program closed the connection, it was not lost."
-msgstr ""
+msgstr "`Connection.close()`, aus einem anderen Thread, beendet ein laufendes `serve`: Es löst sofort `ConnectionFailure` aus oder, wenn die Methode des Handlers, in der es ist, zurückkehrt, und `close` wartet darauf. Eine Methode des Handlers darf es für ihre eigene Verbindung aufrufen: Es kehrt sofort zurück, und `serve` löst die Exception aus, wenn diese Methode zurückgekehrt ist. `closed_here` der Exception ist in beiden Fällen true: Das Programm hat die Verbindung geschlossen, sie ging nicht verloren."
 
 #: docs/python/server-requests.md
 msgid "A server may ask a client it is connected to for the roles to be exchanged (*Set Endpoint Role*), and then send its requests over the same connection. `client.serve(handler)` does that and answers with the handler until the server closes the connection or gives the roles back, which it returns. Only a connection over TLS that stays open can receive the server's requests: over HTTPS, with a connection per request (`Connection.PER_REQUEST`), or over a [transport of the program's](1) without `receive` and `reply`, it raises `ConfigurationError` (`this transport cannot receive requests from the server`) before anything is sent. A server that takes another role than the one asked makes it raise `InvalidResponse`. Waiting for each request is subject to the client's timeout (30 seconds): connect with a negative `timeout_ms` to wait for as long as it takes."
-msgstr ""
+msgstr "Ein Server kann einen Client, mit dem er verbunden ist, bitten, die Rollen zu tauschen (*Set Endpoint Role*), und dann seine Anfragen über dieselbe Verbindung senden. `client.serve(handler)` tut das und antwortet mit dem Handler, bis der Server die Verbindung schließt oder die Rollen zurückgibt, was es zurückgibt. Nur eine Verbindung über TLS, die offen bleibt, kann die Anfragen des Servers empfangen: über HTTPS, mit einer Verbindung je Anfrage (`Connection.PER_REQUEST`) oder über einem [Transport des Programms](1) ohne `receive` und `reply` löst es `ConfigurationError` aus (`this transport cannot receive requests from the server`), bevor etwas gesendet wird. Ein Server, der eine andere Rolle als die verlangte annimmt, lässt es `InvalidResponse` auslösen. Für das Warten auf jede Anfrage gilt der Timeout des Clients (30 Sekunden): Verbinden Sie sich mit einem negativen `timeout_ms`, um so lange zu warten, wie es dauert."
 
 #: docs/python/server-requests.md
 msgid "The library answers *Query* with what it supports. `on_query` can change that answer, with `dataclasses.replace` of the response it is given:"
-msgstr ""
+msgstr "Die Bibliothek beantwortet *Query* mit dem, was sie unterstützt. `on_query` kann diese Antwort ändern, mit `dataclasses.replace` der Antwort, die es bekommt:"
 
 #: docs/python/server-requests.md
 msgid "`respond(handler, message)` answers one request message (TTLV bytes) of a server and returns the response message and the role the client has after it (`EndpointRole`): for a program that receives the messages its own way. Here it answers the messages of a client in the same process, as a [transport](1) would carry them:"
-msgstr ""
+msgstr "`respond(handler, message)` beantwortet eine Anfragenachricht (TTLV-Bytes) eines Servers und gibt die Antwortnachricht und die Rolle zurück, die der Client danach hat (`EndpointRole`): für ein Programm, das die Nachrichten auf eigene Weise empfängt. Hier beantwortet es die Nachrichten eines Clients im selben Prozess, wie ein [Transport](1) sie übertragen würde:"
 
 #: docs/python/server-requests.md
 msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "`respond` nimmt auch `time_stamp`, den *Time Stamp* der Antwort in Sekunden seit 1970 (`None`: jetzt), und `max_message_size` und `max_depth`, die Grenzen, mit denen die Anfrage gelesen wird (0: 16 MiB und 64 Ebenen). Eine Anfrage darüber wird mit *Invalid Message* beantwortet."
 
 #: docs/python/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns `None` when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "Auf einer Verbindung eines Listeners tun `receive()` und `reply(response)`, was `serve` tut, eine Nachricht nach der anderen: für ein Programm, das zwischen zweien etwas tut. `receive()` gibt `None` zurück, wenn der Server die Verbindung geschlossen hat. Die Zeiten und die Grenzen sind die des Listeners."
 
 #: docs/python/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.hand_over_unreadable`, `receive()` raises `InvalidResponse`, as it does without HTTPS, and the connection goes on: answer with `reply`, and receive again. `serve` ends with that error, unanswered; after `reply` it can be called again. The answer to give is that of `respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "Eine Anfrage über HTTPS, deren JSON oder XML sich nicht lesen lässt, wird mit `400 Bad Request` beantwortet, und das Programm erfährt nichts davon. Mit `ListenerOptions.hand_over_unreadable` löst `receive()` `InvalidResponse` aus, wie ohne HTTPS, und die Verbindung läuft weiter: Antworten Sie mit `reply`, und empfangen Sie wieder. `serve` endet mit diesem Fehler, ohne zu antworten; nach `reply` lässt es sich wieder aufrufen. Die zu gebende Antwort ist die von `respond` auf das, was kein KMIP ist, *Invalid Message*."
 
 #: docs/python/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `receive()` and `serve` fail with `HttpError`, and the connection is over: the next `receive()` gives `None`."
-msgstr ""
+msgstr "Eine Anfrage, deren HTTP-Kopf sich nicht lesen lässt, wird mit `400 Bad Request` beantwortet und eine über der größten Größe mit `413 Content Too Large`. Dann schlagen `receive()` und `serve` mit `HttpError` fehl, und die Verbindung ist zu Ende: Das nächste `receive()` liefert `None`."
 
 #: docs/python/server-requests.md
 msgid "**Blocking only.** `AsyncPool` does not answer the server's requests: an `asyncio` program runs a listener on a thread of its own (`asyncio.to_thread`)."
-msgstr ""
+msgstr "**Nur blockierend.** `AsyncPool` beantwortet die Anfragen des Servers nicht: Ein `asyncio`-Programm führt einen Listener in einem eigenen Thread aus (`asyncio.to_thread`)."
 
 #: docs/python/probe.md
 msgid "The probe from Python"
-msgstr ""
+msgstr "Die Sonde aus Python"
 
 #: docs/python/probe.md
 msgid "Part of the [Python guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing of its own on the server that can be used. [The guide of the probe](3) says how it measures, what it leaves, what its account needs and how its report is read; this page is how Python uses it."
-msgstr ""
+msgstr "Teil der [Python-Anleitung](1). Die Sonde misst, was ein KMIP-Server über den Standard hinaus braucht, und schreibt es als [Profil](2), ohne etwas Eigenes auf dem Server zurückzulassen, das sich verwenden ließe. [Die Anleitung der Sonde](3) sagt, wie sie misst, was sie zurücklässt, was ihr Konto braucht und wie ihr Bericht gelesen wird; diese Seite ist, wie Python sie verwendet."
 
 #: docs/python/probe.md
 msgid "the [command `kmipkit-probe`](1), which installing the package brings;"
-msgstr ""
+msgstr "der [Befehl `kmipkit-probe`](1), den die Installation des Pakets mitbringt;"
 
 #: docs/python/probe.md
 msgid "[`kmipkit.probe.run`](1), to measure from the program's own code."
@@ -4451,11 +4451,11 @@ msgstr "[`kmipkit.probe.run`](1), um aus dem eigenen Code des Programms zu messe
 
 #: docs/python/probe.md
 msgid "Both need a library built with the probe, as the one inside a wheel is. With one built without it they raise `RuntimeError` (`the KMIPKit library was built without the probe`)."
-msgstr ""
+msgstr "Beide brauchen eine mit der Sonde gebaute Bibliothek, wie es die in einem Wheel ist. Mit einer ohne sie gebauten lösen sie `RuntimeError` aus (`the KMIPKit library was built without the probe`)."
 
 #: docs/python/probe.md
 msgid "It is in every release from 0.3.0 on. The wheel has the library inside, so nothing else is needed; with the sdist or a clone, `KMIPKIT_LIBRARY` names the library, as for the package ([how the library is found](1))."
-msgstr ""
+msgstr "Sie ist in jedem Release ab 0.3.0. Das Wheel enthält die Bibliothek, sonst ist also nichts nötig; beim sdist oder einem Klon nennt `KMIPKIT_LIBRARY` die Bibliothek, wie beim Paket ([wie die Bibliothek gefunden wird](1))."
 
 #: docs/python/probe.md
 msgid "`probe.command(arguments, stop)` runs it inside a program and gives its exit code; it writes on the file descriptors of the process, not on `sys.stdout`. `probe.main()` is the entry point of the command."
