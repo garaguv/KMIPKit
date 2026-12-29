@@ -6103,519 +6103,519 @@ msgstr "验证用例集在本端计算用来与服务器响应比较的内容（
 
 #: verifications/java/README.md
 msgid "What the JDK lacks is written here, small and checked against the test vectors of its standard, rather than adding a dependency:"
-msgstr ""
+msgstr "JDK 所缺少的内容写在这里，规模很小，并用其标准的测试向量检查过，而不是增加依赖："
 
 #: verifications/java/README.md
 msgid "AES-CMAC, AES-XTS and AES-CCM: the JDK has none of them."
-msgstr ""
+msgstr "AES-CMAC、AES-XTS 和 AES-CCM：JDK 一个也没有。"
 
 #: verifications/java/README.md
 msgid "PBKDF2 over any bytes (the JDK takes the password as characters) and HKDF (the JDK's key derivation API is newer than Java 22)."
-msgstr ""
+msgstr "针对任意字节的 PBKDF2（JDK 以字符形式接受密码）和 HKDF（JDK 的密钥派生 API 比 Java 22 更新）。"
 
 #: verifications/java/README.md
 msgid "RSA-PSS verification with any salt length, as OpenSSL's \"auto\" does (the JDK checks one salt length given in advance), and the primes of an RSA key from n, e and d."
-msgstr ""
+msgstr "任意盐长度的 RSA-PSS 验证，与 OpenSSL 的 “auto” 相同（JDK 只检查事先给出的一个盐长度），以及由 n、e 和 d 求 RSA 密钥的素数。"
 
 #: verifications/java/README.md
 msgid "Elliptic curves P-256, P-384, P-521 and secp256k1 (`Ec.java`): the JDK dropped secp256k1, and one implementation keeps the handling of EC keys the same for all four. It is not constant-time: it computes only with public keys and the battery's own throwaway keys."
-msgstr ""
+msgstr "椭圆曲线 P-256、P-384、P-521 和 secp256k1（`Ec.java`）：JDK 去掉了 secp256k1，而使用同一个实现可以使四种曲线的 EC 密钥处理方式保持一致。它不是恒定时间的：只用公钥和验证用例集自己的一次性密钥进行计算。"
 
 #: verifications/java/README.md
 msgid "DER, X.509 certificates and PKCS #10 requests (`Der.java`): the JDK reads certificates but cannot build them."
-msgstr ""
+msgstr "DER、X.509 证书和 PKCS #10 请求（`Der.java`）：JDK 能读取证书，但不能构造它们。"
 
 #: verifications/java/README.md
 msgid "The catalogue is the same, check for check, and so are the outcomes: against Cosmian KMS 5.30.0 the three reports have the same numbers in every configuration. Like the C battery, it says one thing differently from the Rust one, because the C ABI under the binding gives it differently:"
-msgstr ""
+msgstr "目录逐项相同，结果也相同：针对 Cosmian KMS 5.30.0，三份报告在每种配置中的数字都相同。与 C 验证用例集一样，它有一处说法与 Rust 的不同，因为绑定之下的 C ABI 给出它的方式不同："
 
 #: verifications/java/README.md
 msgid "Against the C battery's report, the Java one differs only in the values the server makes anew each run (dates, random bytes) and the line that names the program."
-msgstr ""
+msgstr "与 C 验证用例集的报告相比，Java 的报告只在服务器每次运行都重新生成的值（日期、随机字节）以及指明程序的那一行上有所不同。"
 
 #: verifications/csharp/README.md
 msgid "kmipkit-verify-csharp"
-msgstr ""
+msgstr "kmipkit-verify-csharp"
 
 #: verifications/csharp/README.md
 msgid "The verification battery of KMIPKit, written in C# on the C# (.NET 8) binding (`bindings/csharp`) and its package of crypto-agility (`bindings/csharp-agility`). It is the counterpart of `verifications/rust`, `verifications/c`, `verifications/cpp`, `verifications/go`, `verifications/java`, `verifications/python` and `verifications/node`: the same command line, the same claims files (`verifications/claims`), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
-msgstr ""
+msgstr "用 C# 基于 C#（.NET 8）绑定（`bindings/csharp`）及其密码敏捷性包（`bindings/csharp-agility`）编写的 KMIPKit 验证用例集。它与 `verifications/rust`、`verifications/c`、`verifications/cpp`、`verifications/go`、`verifications/java`、`verifications/python` 和 `verifications/node` 相对应：命令行相同，claims 文件相同（`verifications/claims`），检查的目录相同，报告也相同，因此对同一台服务器的各份报告可以逐行比较。该验证用例集是什么以及如何阅读其报告，见 [`../README.md`](1)。"
 
 #: verifications/csharp/README.md
 msgid "Its second purpose is to prove the C# binding: every check the Rust battery makes with the Rust API is made here with the binding. The binding's guide is [`docs/csharp.md`](1)."
-msgstr ""
+msgstr "它的第二个用途是证明 C# 绑定：Rust 验证用例集用 Rust API 所做的每项检查，在这里都用该绑定来做。该绑定的指南是 [`docs/csharp.md`](1)。"
 
 #: verifications/csharp/README.md
 msgid ".NET 8 or later, with zero external NuGet dependencies: it references only the projects of the two packages, which are built with it."
-msgstr ""
+msgstr ".NET 8 或更高版本，没有任何外部 NuGet 依赖：它只引用两个包的项目，它们会随之一起构建。"
 
 #: verifications/csharp/README.md
 msgid "`--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), left objects on the server, or the constraints or the defaults of the server are not those of before."
-msgstr ""
+msgstr "`--help` 列出每个选项；除只有 Rust 验证用例集才有的之外，它们与其相同，并且每个也可以来自环境（`KMIPKIT_INTEROP_<OPTION>`）。报告写到 `<output>/<name>-results.md`。验证用例集运行完毕时，无论服务器响应什么，程序都以 0 结束；无法运行（选项错误、没有连接）、在服务器上留下了对象，或服务器的约束或默认值与之前的不同时，以 1 结束。"
 
 #: verifications/csharp/README.md
 msgid "`--suite` says what is tried, and `--list-suites` what there is: `kmip`, what the standard defines, is the default, and `vendor`, what a product adds, runs too with `--vendor`. Each suite has its own result, and a check that needs an option or an operation that is not there is *not run*, which is no failure. The suites `oasis`, `security`, `load` and `tools` are only in the program of Rust ([why](1))."
-msgstr ""
+msgstr "`--suite` 指定试用什么，`--list-suites` 说明有哪些：默认为 `kmip`，即标准所定义的内容；使用 `--vendor` 时还会运行 `vendor`，即产品增加的内容。每个套件有自己的结果；需要某个选项或操作而那里没有的检查为*未运行*，这不算失败。套件 `oasis`、`security`、`load` 和 `tools` 只在 Rust 的程序中（[原因](1)）。"
 
 #: verifications/csharp/README.md
 msgid "In `KmipKit.Verify/`:"
-msgstr ""
+msgstr "在 `KmipKit.Verify/` 中："
 
 #: verifications/csharp/README.md
 msgid "A folder for the files of a check, the data of the common tests and the post-quantum keys to register"
-msgstr ""
+msgstr "用于检查所需文件的文件夹、共同测试的数据，以及要注册的后量子密钥"
 
 #: verifications/csharp/README.md
 msgid "Batches, the Asynchronous Indicator, the Maximum Response Size and the Client Correlation Value"
-msgstr ""
+msgstr "批处理、Asynchronous Indicator、Maximum Response Size 和 Client Correlation Value"
 
 #: verifications/csharp/README.md
 msgid "The package of crypto-agility, `bindings/csharp-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures, the certificates that end soon and one issued again ([what these rows are](1))"
-msgstr ""
+msgstr "针对服务器使用密码敏捷性的包 `bindings/csharp-agility`：按配方创建的密钥，规则所拒绝、填写和报告的内容，标记，清单，来自文件夹的新版本，轮换，迁移，重新加密，两个签名，即将到期的证书以及再次签发的证书（[这些行是什么](1)）"
 
 #: verifications/csharp/README.md
 msgid "Where the policies are kept: in the KMS, in a signed folder, and in a central server of this machine. .NET 8 has no Ed25519, so the key that signs them is ECDSA P-256"
-msgstr ""
+msgstr "策略保存在哪里：在 KMS 中，在经过签名的文件夹中，以及在本机的中央服务器中。.NET 8 没有 Ed25519，因此为它们签名的密钥是 ECDSA P-256"
 
 #: verifications/csharp/README.md
 msgid "Envelope encryption against the server: values, streams, files, and the change of key ([what these rows are](1)). A `Stream` of .NET takes all it is given or fails, so the row of a writer that takes a part is not run"
-msgstr ""
+msgstr "针对服务器使用信封加密：值、流、文件，以及更换密钥（[这些行是什么](1)）。.NET 的 `Stream` 要么接受所给的全部内容，要么失败，因此写入方只接受一部分的那一行不运行"
 
 #: verifications/csharp/README.md
 msgid "The columns of a database, the index to find them by, and the secrets of a configuration, with the packages this program has: what `KmipKit.AspNetCore` puts in Entity Framework Core and in `IConfiguration` has its own tests"
-msgstr ""
+msgstr "数据库的列、用来查找它们的索引，以及配置中的机密，使用该程序所具有的包：`KmipKit.AspNetCore` 放入 Entity Framework Core 和 `IConfiguration` 的内容有自己的测试"
 
 #: verifications/csharp/README.md
 msgid "A key of the KMS as the `RSA` and the `ECDsa` of .NET, and the keys of tokens. The row of the TLS server is not run: `SslStream` takes no such key in .NET 8, and the TLS of Bouncy Castle is a package that this program does not have"
-msgstr ""
+msgstr "把 KMS 的密钥用作 .NET 的 `RSA` 和 `ECDsa`，以及令牌的密钥。TLS 服务器的那一行不运行：在 .NET 8 中 `SslStream` 不接受这样的密钥，而 Bouncy Castle 的 TLS 是该程序没有的包"
 
 #: verifications/csharp/README.md
 msgid "A key wrapped for a cloud, and keys moved to a second server"
-msgstr ""
+msgstr "为云包装的密钥，以及转移到第二台服务器的密钥"
 
 #: verifications/csharp/README.md
 msgid "What the library does between the program and the server: pools, cancelling, batches, what is sent again, hooks, the log, errors, the listener and the profile"
-msgstr ""
+msgstr "库在程序与服务器之间所做的事：连接池、取消、批处理、再次发送的内容、钩子、日志、错误、监听器和 profile"
 
 #: verifications/csharp/README.md
 msgid "What Cosmian KMS adds to KMIP that no other check is near to. The cases in files (`--vendor-cases`) are only in the program of Rust"
-msgstr ""
+msgstr "Cosmian KMS 为 KMIP 增加的、与其他任何检查都不相近的内容。文件中的用例（`--vendor-cases`）只在 Rust 的程序中"
 
 #: verifications/csharp/README.md
 msgid "The relay of this program that loses connections for `Checks/ClientChecks.cs`"
-msgstr ""
+msgstr "该程序中为 `Checks/ClientChecks.cs` 丢失连接的中继"
 
 #: verifications/csharp/README.md
 msgid "A check is a `Session.Body` given to `session.Check(area, row, variant, sent, body)`; the first `Fail` it throws is its outcome. The objects it creates are tracked by the session and revoked and destroyed when it ends."
-msgstr ""
+msgstr "检查是传给 `session.Check(area, row, variant, sent, body)` 的 `Session.Body`；它抛出的第一个 `Fail` 就是它的结果。它创建的对象由会话跟踪，并在结束时吊销并销毁。"
 
 #: verifications/csharp/README.md
 msgid "The battery computes on its own side what it compares with the server's answers (a signature the server makes is verified here, a key it wraps is unwrapped here). It uses .NET 8 `System.Security.Cryptography` (MD5, SHA-1, SHA-256, SHA-384, SHA-512, AES-ECB, AES-CBC, AES-GCM, 3DES-CBC, RSA, DSA, ECDsa, X.509 PKCS #12 export) and small self-contained implementations for what .NET 8 does not expose directly (SHA-224, SHA-512/224, SHA-512/256, SHA-3, HMAC, AES-CTR/CFB/OFB/CMAC/XTS/CCM, AES Key Wrap RFC 3394/5649, ChaCha20/ChaCha20-Poly1305, PBKDF2 over raw bytes, HKDF, RSA-PSS auto salt length verification, prime-field EC including secp256k1, Ed25519/Ed448 verification, and ASN.1 DER)."
-msgstr ""
+msgstr "验证用例集在本端计算用来与服务器响应比较的内容（服务器生成的签名在这里验证，它包装的密钥在这里解包）。它使用 .NET 8 的 `System.Security.Cryptography`（MD5、SHA-1、SHA-256、SHA-384、SHA-512、AES-ECB、AES-CBC、AES-GCM、3DES-CBC、RSA、DSA、ECDsa、X.509 PKCS #12 导出），并为 .NET 8 没有直接提供的内容使用自成一体的小型实现（SHA-224、SHA-512/224、SHA-512/256、SHA-3、HMAC、AES-CTR/CFB/OFB/CMAC/XTS/CCM、AES Key Wrap RFC 3394/5649、ChaCha20/ChaCha20-Poly1305、针对原始字节的 PBKDF2、HKDF、自动确定盐长度的 RSA-PSS 验证、包括 secp256k1 的素域 EC、Ed25519/Ed448 验证，以及 ASN.1 DER）。"
 
 #: verifications/cpp/README.md
 msgid "kmipkit-verify-cpp"
-msgstr ""
+msgstr "kmipkit-verify-cpp"
 
 #: verifications/cpp/README.md
 msgid "The verification battery of KMIPKit, written in C++20 on the C++ binding (`bindings/cpp`, `kmipkit::cpp`) and its package of crypto-agility (`bindings/cpp-agility`, `kmipkit::agility_cpp`). It is the counterpart of `verifications/rust`: the same command line, the same claims files (`verifications/claims`), the same catalogue of checks and the same Markdown report, so that reports from every language can be compared row by row. What the battery is and how to read its report is in [`../README.md`](1)."
-msgstr ""
+msgstr "用 C++20 基于 C++ 绑定（`bindings/cpp`、`kmipkit::cpp`）及其密码敏捷性包（`bindings/cpp-agility`、`kmipkit::agility_cpp`）编写的 KMIPKit 验证用例集。它与 `verifications/rust` 相对应：命令行相同，claims 文件相同（`verifications/claims`），检查的目录相同，Markdown 报告也相同，因此各语言的报告可以逐行比较。该验证用例集是什么以及如何阅读其报告，见 [`../README.md`](1)。"
 
 #: verifications/cpp/README.md
 msgid "Its second purpose is to exercise the C++ binding end to end against real KMIP servers: every request a check makes goes through it, never through the C API."
-msgstr ""
+msgstr "它的第二个用途是针对真实的 KMIP 服务器从头到尾试用 C++ 绑定：检查所发出的每个请求都通过该绑定，从不通过 C API。"
 
 #: verifications/cpp/README.md
 msgid "With AddressSanitizer and UndefinedBehaviorSanitizer:"
-msgstr ""
+msgstr "使用 AddressSanitizer 和 UndefinedBehaviorSanitizer："
 
 #: verifications/cpp/README.md
 msgid "It needs a C++20 compiler with `std::format` (CI builds it with the GCC of `ubuntu-latest`), a C11 compiler, CMake 3.21+, the KMIPKit C libraries (`kmipkit_c` and `kmipkit_agility_c`), and OpenSSL 3 (`libcrypto` and headers) for local cryptographic cross-checking."
-msgstr ""
+msgstr "它需要带有 `std::format` 的 C++20 编译器（CI 使用 `ubuntu-latest` 的 GCC 构建）、C11 编译器、CMake 3.21+、KMIPKit 的 C 库（`kmipkit_c` 和 `kmipkit_agility_c`），以及用于本地密码运算交叉检查的 OpenSSL 3（`libcrypto` 和头文件）。"
 
 #: verifications/cpp/README.md
 msgid "`--help` lists every option; each one can also be passed via the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), it left objects on the server, or the constraints or the defaults of the server are not those of before."
-msgstr ""
+msgstr "`--help` 列出每个选项；每个也可以通过环境传递（`KMIPKIT_INTEROP_<OPTION>`）。报告写到 `<output>/<name>-results.md`。验证用例集运行完毕时，无论服务器响应什么，程序都以 0 结束；无法运行（选项错误、没有连接）、在服务器上留下了对象，或服务器的约束或默认值与之前的不同时，以 1 结束。"
 
 #: verifications/cpp/README.md
 msgid "Sources"
-msgstr ""
+msgstr "源代码"
 
 #: verifications/cpp/README.md
 msgid "What makes no KMIP request is not written again: `CMakeLists.txt` compiles the files of [`verifications/c`](1) that hold it, so the options, the records and the report are the same by construction."
-msgstr ""
+msgstr "不发出 KMIP 请求的部分没有重新编写：`CMakeLists.txt` 编译 [`verifications/c`](1) 中含有它的文件，因此选项、记录和报告从构造上就相同。"
 
 #: verifications/cpp/README.md
 msgid "From `../c`"
-msgstr ""
+msgstr "来自 `../c`"
 
 #: verifications/cpp/README.md
 msgid "Entry point, transport and version loop, writing the report"
-msgstr ""
+msgstr "入口点、按传输方式和版本的循环、写出报告"
 
 #: verifications/cpp/README.md
 msgid "Command-line flags and `KMIPKIT_INTEROP_*` environment variables"
-msgstr ""
+msgstr "命令行标志和 `KMIPKIT_INTEROP_*` 环境变量"
 
 #: verifications/cpp/README.md
 msgid "Claims file parser (`verifications/claims/*.claims`)"
-msgstr ""
+msgstr "claims 文件的解析器（`verifications/claims/*.claims`）"
 
 #: verifications/cpp/README.md
 msgid "The suites, the tables of the report and all their rows"
-msgstr ""
+msgstr "各套件、报告的各表及其所有行"
 
 #: verifications/cpp/README.md
 msgid "Standard and flexible ways, outcomes, records, clean-up"
-msgstr ""
+msgstr "标准方式和灵活方式、结果、记录、清理"
 
 #: verifications/cpp/README.md
 msgid "Local OpenSSL 3 cryptography, to check what the server answers"
-msgstr ""
+msgstr "使用 OpenSSL 3 的本地密码运算，用来检查服务器的响应"
 
 #: verifications/cpp/README.md
 msgid "The Markdown report, and texts"
-msgstr ""
+msgstr "Markdown 报告，以及各种文本"
 
 #: verifications/cpp/README.md
 msgid "`Session` and `Fail`, and the connection: the functions `connection_*` that `../c/verify.h` asks of each program"
-msgstr ""
+msgstr "`Session` 和 `Fail`，以及连接：`../c/verify.h` 要求每个程序具有的 `connection_*` 函数"
 
 #: verifications/cpp/README.md
 msgid "Steps many checks share: create, activate, register, read, compare"
-msgstr ""
+msgstr "很多检查共用的步骤：创建、激活、注册、读取、比较"
 
 #: verifications/cpp/README.md
 msgid "Reading the constraints and the defaults, and putting them back"
-msgstr ""
+msgstr "读取约束和默认值，并将其恢复原样"
 
 #: verifications/cpp/README.md
 msgid "What the files of checks use of each other"
-msgstr ""
+msgstr "各检查文件相互使用的内容"
 
 #: verifications/cpp/README.md
 msgid "The checks: connection, messages, operations, objects, algorithms, attributes, versions, crypto-agility, the package of crypto-agility (`checks_policies.cpp`: [what its rows are](1)), where its policies are kept (`checks_policy_places.cpp`: in the KMS, signed, and in a central server that the program starts), envelope encryption (`checks_envelope.cpp`: [what its rows are](2)), the columns of a database, the blind index and the secrets of a configuration (`checks_data.cpp`), signing with a key of the KMS (`checks_signing.cpp`), keys moved to another server or wrapped for a cloud (`checks_transfer.cpp`), and what the library does between the program and the server: pools, cancelling, batches, lost connections, hooks, the log, errors, the listener and the profile (`checks_client.cpp`), and what a product adds to KMIP (`checks_vendor.cpp`; the cases in files are only in Rust). Each is the counterpart of the C file of the same name, with the same checks in the same order"
-msgstr ""
+msgstr "各项检查：连接、消息、操作、对象、算法、属性、版本、密码敏捷性、密码敏捷性的包（`checks_policies.cpp`：[它的各行是什么](1)）、其策略保存在哪里（`checks_policy_places.cpp`：在 KMS 中，经过签名，以及在程序启动的中央服务器中）、信封加密（`checks_envelope.cpp`：[它的各行是什么](2)）、数据库的列、盲索引和配置中的机密（`checks_data.cpp`）、用 KMS 的密钥签名（`checks_signing.cpp`）、转移到另一台服务器或为云包装的密钥（`checks_transfer.cpp`），以及库在程序与服务器之间所做的事：连接池、取消、批处理、丢失的连接、钩子、日志、错误、监听器和 profile（`checks_client.cpp`），还有产品为 KMIP 增加的内容（`checks_vendor.cpp`；文件中的用例只在 Rust 中）。每个都与同名的 C 文件相对应，检查相同，顺序也相同"
 
 #: verifications/cpp/README.md
 msgid "A check is a function `void body(Session&)` given to `Session::check()`. It passes if it returns; a step that fails throws `Fail`, which says why."
-msgstr ""
+msgstr "检查是传给 `Session::check()` 的函数 `void body(Session&)`。它返回就表示通过；失败的步骤会抛出 `Fail`，其中说明原因。"
 
 #: verifications/python/README.md
 msgid "kmipkit-verify-python"
-msgstr ""
+msgstr "kmipkit-verify-python"
 
 #: verifications/python/README.md
 msgid "The verification battery of KMIPKit, written in Python on the package `kmipkit` ([`bindings/python`](1)) and, for crypto-agility, `kmipkit-agility` ([`bindings/python-agility`](2)). It is the counterpart of [`verifications/rust`](3) and [`verifications/c`](4): the same command line, the same claims files ([`verifications/claims`](5)), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](6)."
-msgstr ""
+msgstr "用 Python 基于包 `kmipkit`（[`bindings/python`](1)）以及用于密码敏捷性的 `kmipkit-agility`（[`bindings/python-agility`](2)）编写的 KMIPKit 验证用例集。它与 [`verifications/rust`](3) 和 [`verifications/c`](4) 相对应：命令行相同，claims 文件相同（[`verifications/claims`](5)），检查的目录相同，报告也相同，因此对同一台服务器的各份报告可以逐行比较。该验证用例集是什么以及如何阅读其报告，见 [`../README.md`](6)。"
 
 #: verifications/python/README.md
 msgid "Its second purpose is to prove the Python package: every check the Rust battery makes with the Rust API is made here with the Python one. How the package is used is in its guide, [`docs/python.md`](1); how it finds the library named below, in [install](2)."
-msgstr ""
+msgstr "它的第二个用途是证明 Python 包：Rust 验证用例集用 Rust API 所做的每项检查，在这里都用 Python 的来做。如何使用该包，见其指南 [`docs/python.md`](1)；它如何找到下面指明的库，见[安装](2)。"
 
 #: verifications/python/README.md
 msgid "It needs Python 3.10 or later, the KMIPKit packages and libraries, and the package `cryptography`, which is what the battery computes with on its own side, to compare with what the server answers (a signature the server makes is verified here, a key the server wraps is unwrapped here); the Rust battery uses the `openssl` crate and the C battery OpenSSL for the same. The KMIP client itself is only `kmipkit`, which needs nothing. An installation made before the battery used `kmipkit-agility` needs the second `uv pip install` again."
-msgstr ""
+msgstr "它需要 Python 3.10 或更高版本、KMIPKit 的包和库，以及包 `cryptography`；验证用例集在本端用后者进行计算，以便与服务器的响应比较（服务器生成的签名在这里验证，服务器包装的密钥在这里解包）；Rust 验证用例集为此使用 `openssl` crate，C 验证用例集使用 OpenSSL。KMIP 客户端本身只有 `kmipkit`，它不需要其他任何内容。在验证用例集使用 `kmipkit-agility` 之前所做的安装，需要再次运行第二条 `uv pip install`。"
 
 #: verifications/python/README.md
 msgid "`python -m kmipkit_verify` is the same program. `--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), left objects on the server, or left it with other constraints or defaults."
-msgstr ""
+msgstr "`python -m kmipkit_verify` 是同一个程序。`--help` 列出每个选项；除只有 Rust 验证用例集才有的之外，它们与其相同，并且每个也可以来自环境（`KMIPKIT_INTEROP_<OPTION>`）。报告写到 `<output>/<name>-results.md`。验证用例集运行完毕时，无论服务器响应什么，程序都以 0 结束；无法运行（选项错误、没有连接）、在服务器上留下了对象，或使服务器留有不同的约束或默认值时，以 1 结束。"
 
 #: verifications/python/README.md
 msgid "`--suite` chooses what is verified, and `--list-suites` shows what there is to choose; without it, the suite is `kmip`, and `vendor` too with `--vendor`. The suites that only the program of Rust has are named there, and refused here:"
-msgstr ""
+msgstr "`--suite` 选择验证什么，`--list-suites` 显示有哪些可供选择；没有它时，套件为 `kmip`，使用 `--vendor` 时还有 `vendor`。只有 Rust 的程序才有的套件会在那里列出，而在这里会遭到拒绝："
 
 #: verifications/python/README.md
 msgid "The constraints and defaults of the server, before and after"
-msgstr ""
+msgstr "服务器在运行前后的约束和默认值"
 
 #: verifications/python/README.md
 msgid "The tables of the report and their rows"
-msgstr ""
+msgstr "报告的各表及其各行"
 
 #: verifications/python/README.md
 msgid "Cryptography on this side, with `cryptography`"
-msgstr ""
+msgstr "本端的密码运算，使用 `cryptography`"
 
 #: verifications/python/README.md
 msgid "One check or more for every operation; from 1.3.0 on, *Import* and *Register* of [a key of another server](1)"
-msgstr ""
+msgstr "每个操作一项或多项检查；自 1.3.0 起，还有对[另一台服务器的密钥](1)执行 *Import* 和 *Register*"
 
 #: verifications/python/README.md
 msgid "Algorithms: generation, encryption, signature, MAC, hash, derivation, wrapping; from 1.3.0 on, tokens signed with `JwsKey` ([what these rows are](1)), signing a digest, and wrapping a key for a cloud"
-msgstr ""
+msgstr "算法：生成、加密、签名、MAC、哈希、派生、包装；自 1.3.0 起，还有用 `JwsKey` 签署的令牌（[这些行是什么](1)）、对摘要签名，以及为云包装密钥"
 
 #: verifications/python/README.md
 msgid "What each KMIP version defines of its own, and what KMIP 3.0 adds"
-msgstr ""
+msgstr "每个 KMIP 版本自己定义的内容，以及 KMIP 3.0 增加的内容"
 
 #: verifications/python/README.md
 msgid "Crypto-agility: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*)"
-msgstr ""
+msgstr "密码敏捷性：执行 Re-key 时 Name 归到哪里，查找正在使用的密钥，在一个批处理中重新加密而不返回明文（*Ephemeral*），替换链接，自动轮换，*Quantum Safe*，是否应用 *Protect Stop Date* 和 *Set Constraints*，以及 `kmipkit-agility` 在每个对象中写入的 *Application Specific Information* 在哪里得到保留（两个实例、长文本、密钥对的共同属性、*Register*、*Re-key*）"
 
 #: verifications/python/README.md
 msgid "The package of crypto-agility, `kmipkit_agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1)); from 1.3.0 on, the certificates that end soon and their renewal ([certificates](2))"
-msgstr ""
+msgstr "针对服务器使用密码敏捷性的包 `kmipkit_agility`：按配方创建的密钥，规则所拒绝、填写和报告的内容，标记，清单，来自文件夹的新版本，轮换，迁移，重新加密和两个签名（[这些行是什么](1)）；自 1.3.0 起，还有即将到期的证书及其续期（[证书](2)）"
 
 #: verifications/python/README.md
 msgid "Where policies are kept: in the KMS, signed in a folder, in those of `--policy`, and in a central server that the program starts on its own machine"
-msgstr ""
+msgstr "策略保存在哪里：在 KMS 中，在文件夹中并经过签名，在 `--policy` 的策略中，以及在程序于自己的机器上启动的中央服务器中"
 
 #: verifications/python/README.md
 msgid "Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrap_files` of a folder, streams, files and data keys used again ([what these rows are](1))"
-msgstr ""
+msgstr "针对服务器使用信封加密：密封和解封，拒绝被更改的字节或另一个上下文，为第二个密钥重新包装，对文件夹执行 `rewrap_files`，流、文件和重用的数据密钥（[这些行是什么](1)）"
 
 #: verifications/python/README.md
 msgid "The suite `data`: a column, a blind index and a secret of the configuration"
-msgstr ""
+msgstr "套件 `data`：一个列、一个盲索引和配置中的一项机密"
 
 #: verifications/python/README.md
 msgid "The suite `signing`: the keys of tokens over a change, and a key of the KMS as a private key of the package `cryptography`. `ssl` takes no such key: the TLS server is another process, with the PKCS#11 module that `--pkcs11-module` names, and is not run without it"
-msgstr ""
+msgstr "套件 `signing`：更换前后的令牌密钥，以及把 KMS 的密钥用作包 `cryptography` 的私钥。`ssl` 不接受这样的密钥：TLS 服务器是另一个进程，使用 `--pkcs11-module` 指定的 PKCS#11 模块，没有该选项时不运行"
 
 #: verifications/python/README.md
 msgid "The suite `transfer`: keys wrapped for the clouds, and keys moved within the server and to that of `--to-host`"
-msgstr ""
+msgstr "套件 `transfer`：为各个云包装的密钥，以及在服务器内部和向 `--to-host` 的服务器转移的密钥"
 
 #: verifications/python/README.md
 msgid "The suite `client`: pools, cancelling, batches, lost connections, hooks, errors, calls, the listener and the profiles"
-msgstr ""
+msgstr "套件 `client`：连接池、取消、批处理、丢失的连接、钩子、错误、调用、监听器和 profile"
 
 #: verifications/python/README.md
 msgid "The suite `vendor`: what the product that `--vendor` names adds to KMIP; the rows of its algorithms are beside those of KMIP. The cases in files are only in Rust"
-msgstr ""
+msgstr "套件 `vendor`：`--vendor` 指明的产品为 KMIP 增加的内容；其算法的各行与 KMIP 的各行并列。文件中的用例只在 Rust 中"
 
 #: verifications/python/README.md
 msgid "A check is a function `body(s: Session, argument) -> bool` given to `Session.check()`. Every step that can fail returns a false value (`False`, or `None` where it gives something) after recording why in the session; the first failure is the one that counts. Code adapted to one server carries an `INTEROP` block, as in the other batteries."
-msgstr ""
+msgstr "检查是传给 `Session.check()` 的函数 `body(s: Session, argument) -> bool`。每个可能失败的步骤，都会在会话中记录原因之后返回一个假值（`False`，如果它会给出内容则为 `None`）；以第一个失败为准。为某台服务器调整过的代码带有 `INTEROP` 块，与其他验证用例集相同。"
 
 #: verifications/python/README.md
 msgid "Checking the code"
-msgstr ""
+msgstr "检查代码"
 
 #: verifications/python/README.md
 msgid "CI (the `checks` and `verifier` jobs of [`python.yml`](1)) runs these, installs the battery, reads its `--help` and checks that it fails as it should without a server. Against a server it runs [every night](2)."
-msgstr ""
+msgstr "CI（[`python.yml`](1) 的任务 `checks` 和 `verifier`）会运行这些命令，安装验证用例集，读取其 `--help`，并检查没有服务器时它会如预期那样失败。针对服务器，它[每晚](2)运行。"
 
 #: verifications/python/README.md
 msgid "The last runs, against the three servers, are in [the status of the battery](1). The first ones of this program:"
-msgstr ""
+msgstr "针对三台服务器的最近几次运行，见[验证用例集的状态](1)。该程序最早的几次运行："
 
 #: verifications/python/README.md
 msgid "Cosmian KMS 5.30.0; KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0；KMIP 2.0 和 2.1，使用 TTLV/TLS、TTLV/HTTPS 和 JSON/HTTPS"
 
 #: verifications/python/README.md
 msgid "The counts of every configuration are those of the Rust and C batteries (3216 checks: 2038 pass, 360 pass only the flexible way, 458 refused, 30 library errors, 243 wrong results, 87 not in the version, 0 transport errors). The report differs from the C one only in the lines naming the program, the dates and random values the server returned, and one note: `cryptography` cannot read an SLH-DSA public key, which OpenSSL 3.5 can."
-msgstr ""
+msgstr "每种配置的数量都与 Rust 和 C 验证用例集相同（3216 项检查：2038 项通过，360 项只以灵活方式通过，458 项遭到拒绝，30 项库错误，243 项错误结果，87 项不在该版本中，0 项传输错误）。该报告与 C 的报告只在指明程序的各行、服务器返回的日期和随机值，以及一条备注上有所不同：`cryptography` 不能读取 SLH-DSA 公钥，而 OpenSSL 3.5 可以。"
 
 #: verifications/python/README.md
 msgid "Cosmian KMS 5.30.0, the same configurations; masks written by name by default, and when both ways fail the flexible way's outcome recorded"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，同样的配置；默认按名称书写掩码，两种方式都失败时记录灵活方式的结果"
 
 #: verifications/python/README.md
 msgid "The report is the Rust one, line for line but for the notes (3216 checks: 1662 pass, 736 pass only the flexible way, 416 refused, 4 library errors, 311 wrong results, 87 not in the version, 0 transport errors), and the C one but for the values the server makes anew in each run."
-msgstr ""
+msgstr "除备注外，该报告与 Rust 的逐行相同（3216 项检查：1662 项通过，736 项只以灵活方式通过，416 项遭到拒绝，4 项库错误，311 项错误结果，87 项不在该版本中，0 项传输错误）；除服务器在每次运行中重新生成的值外，与 C 的也相同。"
 
 #: verifications/python/README.md
 msgid "Cosmian KMS 5.30.0, the same configurations, with the table *Crypto-agility* and TLS 1.3 with `X25519MLKEM768`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，同样的配置，包括*密码敏捷性*的表，以及使用 `X25519MLKEM768` 的 TLS 1.3"
 
 #: verifications/python/README.md
 msgid "`cargo xtask verify`: every check has the same outcome as in the other four languages (3588 checks: 1756 pass, 765 pass only the flexible way, 437 refused, 4 library errors, 320 wrong results, 306 not in the version, 0 transport errors)."
-msgstr ""
+msgstr "`cargo xtask verify`：每项检查的结果都与其他四种语言相同（3588 项检查：1756 项通过，765 项只以灵活方式通过，437 项遭到拒绝，4 项库错误，320 项错误结果，306 项不在该版本中，0 项传输错误）。"
 
 #: verifications/python/README.md
 msgid "Cosmian KMS 5.30.0, the same configurations, with the checks of *Application Specific Information* (the mark of `kmipkit-agility`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，同样的配置，包括对 *Application Specific Information*（`kmipkit-agility` 的标记）的检查"
 
 #: verifications/python/README.md
 msgid "`cargo xtask verify`: every check has the same outcome as in the other four languages (3618 checks: 1772 pass, 773 pass only the flexible way, 443 refused, 4 library errors, 320 wrong results, 306 not in the version, 0 transport errors)."
-msgstr ""
+msgstr "`cargo xtask verify`：每项检查的结果都与其他四种语言相同（3618 项检查：1772 项通过，773 项只以灵活方式通过，443 项遭到拒绝，4 项库错误，320 项错误结果，306 项不在该版本中，0 项传输错误）。"
 
 #: verifications/go/README.md
 msgid "kmipkit-verify-go"
-msgstr ""
+msgstr "kmipkit-verify-go"
 
 #: verifications/go/README.md
 msgid "The verification battery of KMIPKit, written in Go with the Go package (`bindings/go`). It is the counterpart of `verifications/rust` and of those of the other languages: the same command line, the same claims files (`verifications/claims`), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
-msgstr ""
+msgstr "用 Go 基于 Go 包（`bindings/go`）编写的 KMIPKit 验证用例集。它与 `verifications/rust` 以及其他语言的验证用例集相对应：命令行相同，claims 文件相同（`verifications/claims`），检查的目录相同，报告也相同，因此对同一台服务器的各份报告可以逐行比较。该验证用例集是什么以及如何阅读其报告，见 [`../README.md`](1)。"
 
 #: verifications/go/README.md
 msgid "Its second purpose is to prove the Go package: every check the Rust battery makes with the Rust API is made here with the package's types and methods."
-msgstr ""
+msgstr "它的第二个用途是证明 Go 包：Rust 验证用例集用 Rust API 所做的每项检查，在这里都用该包的类型和方法来做。"
 
 #: verifications/go/README.md
 msgid "It is a module of its own, which uses the package of this repository and the one of crypto-agility (`replace ... => ../../bindings/go` and `../../bindings/go-agility` in `go.mod`), so the C libraries are found as they find them: with the `kmipkit.pc` and the `kmipkit_agility.pc` that `make` in `bindings/go-agility` writes ([installing and building](1))."
-msgstr ""
+msgstr "它是一个单独的模块，使用本仓库的包以及密码敏捷性的包（`go.mod` 中的 `replace ... => ../../bindings/go` 和 `../../bindings/go-agility`），因此查找各 C 库的方式与它们相同：使用在 `bindings/go-agility` 中运行 `make` 所写出的 `kmipkit.pc` 和 `kmipkit_agility.pc`（[安装和构建](1)）。"
 
 #: verifications/go/README.md
 msgid "On macOS, with OpenSSL 3 from Homebrew, its `.pc` files are added:"
-msgstr ""
+msgstr "在 macOS 上，使用 Homebrew 的 OpenSSL 3 时，还要加上它的 `.pc` 文件："
 
 #: verifications/go/README.md
 msgid "It needs Go 1.24 or later, a C compiler (cgo), the two KMIPKit libraries and their headers, and OpenSSL 3 (`libcrypto` and its headers, found with pkg-config). Linux and macOS are the targets; Windows, where the C battery does not build either, has not been tried."
-msgstr ""
+msgstr "它需要 Go 1.24 或更高版本、C 编译器（cgo）、KMIPKit 的两个库及其头文件，以及 OpenSSL 3（`libcrypto` 及其头文件，用 pkg-config 查找）。目标平台是 Linux 和 macOS；没有在 Windows 上试用过，C 验证用例集在那里也无法构建。"
 
 #: verifications/go/README.md
 msgid "Why OpenSSL, and not Go's crypto"
-msgstr ""
+msgstr "为什么使用 OpenSSL，而不是 Go 的 crypto"
 
 #: verifications/go/README.md
 msgid "The battery computes on its own side, to compare with what the server answers: a signature the server makes is verified here, a key the server wraps is unwrapped here, a key pair the server generates is checked to be one. Go's standard library covers part of that and not the rest: it has no Ed448 or X448, no secp256k1, no finite-field Diffie-Hellman (and its DSA is deprecated), no CCM, XTS or plain ChaCha20, no AES Key Wrap (RFC 3394 and 5649), no CMAC, no RIPEMD-160, and does not write PKCS #12. A module outside the standard library for each would be several dependencies, each computing its own way. OpenSSL does all of it, is what the Rust battery (the `openssl` crate) and the C battery compute with, and is already linked by the library under test, so the three batteries compute the same thing the same way and their reports can be compared line for line. `local.c` holds the OpenSSL code; `local.go` the Go side of it. The KMIP client itself is only the Go package."
-msgstr ""
+msgstr "验证用例集在本端进行计算，以便与服务器的响应比较：服务器生成的签名在这里验证，服务器包装的密钥在这里解包，服务器生成的密钥对在这里检查是否确实成对。Go 的标准库涵盖其中一部分，但不包括其余部分：它没有 Ed448 或 X448，没有 secp256k1，没有有限域 Diffie-Hellman（并且它的 DSA 已弃用），没有 CCM、XTS 或单独的 ChaCha20，没有 AES Key Wrap（RFC 3394 和 5649），没有 CMAC，没有 RIPEMD-160，也不能写出 PKCS #12。如果每一项都使用标准库之外的模块，就会有多个依赖，各自按自己的方式计算。OpenSSL 能完成全部内容，Rust 验证用例集（`openssl` crate）和 C 验证用例集也用它计算，并且被测试的库已经链接了它，因此三个验证用例集以相同的方式计算相同的内容，它们的报告可以逐行比较。`local.c` 含有 OpenSSL 的代码；`local.go` 含有它的 Go 部分。KMIP 客户端本身只有 Go 包。"
 
 #: verifications/go/README.md
 msgid "`--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), it left objects on the server (it removes every object it creates, and names those it could not), or the constraints or the defaults of the server are not those of before."
-msgstr ""
+msgstr "`--help` 列出每个选项；除只有 Rust 验证用例集才有的之外，它们与其相同，并且每个也可以来自环境（`KMIPKIT_INTEROP_<OPTION>`）。报告写到 `<output>/<name>-results.md`。验证用例集运行完毕时，无论服务器响应什么，程序都以 0 结束；无法运行（选项错误、没有连接）、在服务器上留下了对象（它会移除自己创建的每个对象，并指明无法移除的那些），或服务器的约束或默认值与之前的不同时，以 1 结束。"
 
 #: verifications/go/README.md
 msgid "The versions of TLS the server accepts, the hybrid post-quantum key exchange, and reaching it at an IPv6 address"
-msgstr ""
+msgstr "服务器接受的 TLS 版本、混合后量子密钥交换，以及通过 IPv6 地址连接它"
 
 #: verifications/go/README.md
 msgid "What each KMIP version defines of its own: what the server lists in each, links and groups, what 2.1 and 3.0 add"
-msgstr ""
+msgstr "每个 KMIP 版本自己定义的内容：服务器在每个版本中列出什么、链接和组，以及 2.1 和 3.0 增加的内容"
 
 #: verifications/go/README.md
 msgid "What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*)"
-msgstr ""
+msgstr "随时间更改密钥和算法对服务器的需要：执行 Re-key 时 Name 归到哪里，查找正在使用的密钥，在一个批处理中重新加密而不返回明文（*Ephemeral*），替换链接，自动轮换，*Quantum Safe*，是否应用 *Protect Stop Date* 和 *Set Constraints*，以及 `kmipkit-agility` 在每个对象中写入的 *Application Specific Information* 在哪里得到保留（两个实例、长文本、密钥对的共同属性、*Register*、*Re-key*）"
 
 #: verifications/go/README.md
 msgid "The package of crypto-agility, `bindings/go-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures and certificates ([what these rows are](1))"
-msgstr ""
+msgstr "针对服务器使用密码敏捷性的包 `bindings/go-agility`：按配方创建的密钥，规则所拒绝、填写和报告的内容，标记，清单，来自文件夹的新版本，轮换，迁移，重新加密，两个签名和证书（[这些行是什么](1)）"
 
 #: verifications/go/README.md
 msgid "The columns of a database (the package `sqlfield`), the blind index, and a secret of a configuration"
-msgstr ""
+msgstr "数据库的列（`sqlfield` 包）、盲索引，以及配置中的机密"
 
 #: verifications/go/README.md
 msgid "A key of the server as a `crypto.Signer` and a `crypto.Decrypter`: signatures, RSA-OAEP, a certificate request and a TLS server; and the keys of tokens over a change"
-msgstr ""
+msgstr "把服务器的密钥用作 `crypto.Signer` 和 `crypto.Decrypter`：签名、RSA-OAEP、证书请求和 TLS 服务器；以及更换前后的令牌密钥"
 
 #: verifications/go/README.md
 msgid "A check is a function `func(s *session) bool` given to `s.check`. A step that fails records why and returns false, and the check returns false in turn. `s.send(step, request, response)` sends with the way of the attempt (standard or flexible) and records a refusal; objects the check creates are tracked by the session and destroyed when the attempt ends. The program runs on one OS thread (`runtime.LockOSThread`), because OpenSSL keeps its errors per thread."
-msgstr ""
+msgstr "检查是传给 `s.check` 的函数 `func(s *session) bool`。失败的步骤会记录原因并返回 false，检查随之返回 false。`s.send(step, request, response)` 按该次尝试的方式（标准或灵活）发送，并记录拒绝；检查所创建的对象由会话跟踪，并在该次尝试结束时销毁。程序在一个操作系统线程上运行（`runtime.LockOSThread`），因为 OpenSSL 按线程保存它的错误。"
 
 #: verifications/go/README.md
 msgid "The catalogue is the same, check for check, and so are the outcomes: against Cosmian KMS 5.30.0, in KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS, the report has the numbers of the Rust and C reports in every configuration. Its text is that of the C battery's report, line for line, but for the dates and random bytes the server returns; with the Rust one it differs where the C battery's does, because both are on the C ABI:"
-msgstr ""
+msgstr "目录逐项相同，结果也相同：针对 Cosmian KMS 5.30.0，在 KMIP 2.0 和 2.1 中，使用 TTLV/TLS、TTLV/HTTPS 和 JSON/HTTPS，该报告在每种配置中的数字都与 Rust 和 C 的报告相同。除服务器返回的日期和随机字节外，它的文本与 C 验证用例集的报告逐行相同；与 Rust 的报告相比，不同之处与 C 验证用例集的相同，因为两者都基于 C ABI："
 
 #: verifications/go/README.md
 msgid "**Notes that print a value** show it as the library describes it (`State: Active`), not as Rust's `Debug` does (`State(Known(Active))`)."
-msgstr ""
+msgstr "**输出值的备注**按库描述它的方式显示（`State: Active`），而不是按 Rust 的 `Debug`（`State(Known(Active))`）。"
 
 #: verifications/go/README.md
 msgid "**A batch.** Adding a request to a batch cannot fail in Go (a batch is Go values until it is sent), so a request the library cannot write is refused when the batch is sent; the step and the outcome are the same."
-msgstr ""
+msgstr "**批处理。** 在 Go 中，把请求加入批处理不会失败（批处理在发送之前只是 Go 的值），因此库无法写出的请求会在发送批处理时遭到拒绝；步骤和结果都相同。"
 
 #: verifications/go/README.md
 msgid "Cosmian KMS 5.30.0; KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS; masks written by name by default, and when both ways fail the flexible way's outcome recorded"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0；KMIP 2.0 和 2.1，使用 TTLV/TLS、TTLV/HTTPS 和 JSON/HTTPS；默认按名称书写掩码，两种方式都失败时记录灵活方式的结果"
 
 #: verifications/go/README.md
 msgid "The counts of every configuration are those of the Rust and C batteries (3216 checks: 1662 pass, 736 pass only the flexible way, 416 refused, 4 library errors, 311 wrong results, 87 not in the version, 0 transport errors). The report differs from the C one only in the lines naming the program and the values the server makes anew in each run (dates, random bytes). [The report published now](1) is of a later run, with more checks."
-msgstr ""
+msgstr "每种配置的数量都与 Rust 和 C 验证用例集相同（3216 项检查：1662 项通过，736 项只以灵活方式通过，416 项遭到拒绝，4 项库错误，311 项错误结果，87 项不在该版本中，0 项传输错误）。该报告与 C 的报告只在指明程序的各行以及服务器在每次运行中重新生成的值（日期、随机字节）上有所不同。[目前发布的报告](1)来自之后的一次运行，检查更多。"
 
 #: verifications/node/README.md
 msgid "kmipkit-verify-node"
-msgstr ""
+msgstr "kmipkit-verify-node"
 
 #: verifications/node/README.md
 msgid "The verification battery of KMIPKit, written in TypeScript on the package `kmipkit` ([`bindings/node`](1)) and, for crypto-agility, `kmipkit-agility` ([`bindings/node-agility`](2)). It is the counterpart of [`verifications/rust`](3) and [`verifications/c`](4): the same command line, the same claims files ([`verifications/claims`](5)), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](6)."
-msgstr ""
+msgstr "用 TypeScript 基于包 `kmipkit`（[`bindings/node`](1)）以及用于密码敏捷性的 `kmipkit-agility`（[`bindings/node-agility`](2)）编写的 KMIPKit 验证用例集。它与 [`verifications/rust`](3) 和 [`verifications/c`](4) 相对应：命令行相同，claims 文件相同（[`verifications/claims`](5)），检查的目录相同，报告也相同，因此对同一台服务器的各份报告可以逐行比较。该验证用例集是什么以及如何阅读其报告，见 [`../README.md`](6)。"
 
 #: verifications/node/README.md
 msgid "Its second purpose is to prove the Node.js package: every check the Rust battery makes with the Rust API is made here with the Node.js one. How the package is used is in its guide, [`docs/node.md`](1); how it finds the library named below, in [install](2)."
-msgstr ""
+msgstr "它的第二个用途是证明 Node.js 包：Rust 验证用例集用 Rust API 所做的每项检查，在这里都用 Node.js 的来做。如何使用该包，见其指南 [`docs/node.md`](1)；它如何找到下面指明的库，见[安装](2)。"
 
 #: verifications/node/README.md
 msgid "It needs Node.js 22.18 or later, which runs TypeScript as it is, and the two packages, taken from their folders. What the battery computes on its own side, to compare with what the server answers (a signature the server makes is verified here, a key the server wraps is unwrapped here), it does with `node:crypto`, the OpenSSL of Node.js; the Rust battery uses the `openssl` crate and the C battery OpenSSL for the same. No other package is needed."
-msgstr ""
+msgstr "它需要 Node.js 22.18 或更高版本（可以直接运行 TypeScript），以及从各自文件夹取得的两个包。验证用例集在本端计算用来与服务器响应比较的内容（服务器生成的签名在这里验证，服务器包装的密钥在这里解包），使用的是 `node:crypto`，即 Node.js 的 OpenSSL；Rust 验证用例集为此使用 `openssl` crate，C 验证用例集使用 OpenSSL。不需要其他任何包。"
 
 #: verifications/node/README.md
 msgid "If at the end they are not those of before, the program says which there were, and ends with 1. It does not show a value that may say something of somebody: write yours down first, with _Get Constraints_, and _Query_ with _Query Defaults Information_."
-msgstr ""
+msgstr "如果最后它们与之前的不同，程序会说明原来有哪些，并以 1 结束。对于可能透露他人信息的值，它不会显示：请先用 _Get Constraints_，以及带 _Query Defaults Information_ 的 _Query_，把你的记录下来。"
 
 #: verifications/node/README.md
 msgid "`--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), left objects on the server, or left it with other constraints or defaults."
-msgstr ""
+msgstr "`--help` 列出每个选项；除只有 Rust 验证用例集才有的之外，它们与其相同，并且每个也可以来自环境（`KMIPKIT_INTEROP_<OPTION>`）。报告写到 `<output>/<name>-results.md`。验证用例集运行完毕时，无论服务器响应什么，程序都以 0 结束；无法运行（选项错误、没有连接）、在服务器上留下了对象，或使服务器留有不同的约束或默认值时，以 1 结束。"
 
 #: verifications/node/README.md
 msgid "Cryptography on this side, with `node:crypto`"
-msgstr ""
+msgstr "本端的密码运算，使用 `node:crypto`"
 
 #: verifications/node/README.md
 msgid "The DER those need: certificates, requests, PKCS#12"
-msgstr ""
+msgstr "它们所需的 DER：证书、请求、PKCS#12"
 
 #: verifications/node/README.md
 msgid "Crypto-agility: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (_Ephemeral_), replacement links, automatic rotation, _Quantum Safe_, and whether _Protect Stop Date_ and _Set Constraints_ are applied, and where the _Application Specific Information_ that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, _Register_, _Re-key_)"
-msgstr ""
+msgstr "密码敏捷性：执行 Re-key 时 Name 归到哪里，查找正在使用的密钥，在一个批处理中重新加密而不返回明文（_Ephemeral_），替换链接，自动轮换，_Quantum Safe_，是否应用 _Protect Stop Date_ 和 _Set Constraints_，以及 `kmipkit-agility` 在每个对象中写入的 _Application Specific Information_ 在哪里得到保留（两个实例、长文本、密钥对的共同属性、_Register_、_Re-key_）"
 
 #: verifications/node/README.md
 msgid "The package of crypto-agility, `kmipkit-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1))"
-msgstr ""
+msgstr "针对服务器使用密码敏捷性的包 `kmipkit-agility`：按配方创建的密钥，规则所拒绝、填写和报告的内容，标记，清单，来自文件夹的新版本，轮换，迁移，重新加密和两个签名（[这些行是什么](1)）"
 
 #: verifications/node/README.md
 msgid "Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrapFiles` of a folder, streams, files and data keys used again ([what these rows are](1))"
-msgstr ""
+msgstr "针对服务器使用信封加密：密封和解封，拒绝被更改的字节或另一个上下文，为第二个密钥重新包装，对文件夹执行 `rewrapFiles`，流、文件和重用的数据密钥（[这些行是什么](1)）"
 
 #: verifications/node/README.md
 msgid "The suite `signing`: the keys of tokens over a change, and a key of the KMS as a `KmipKey`. `node:tls` takes no such key: the TLS server is another process, with the PKCS#11 module that `--pkcs11-module` names, and is not run without it"
-msgstr ""
+msgstr "套件 `signing`：更换前后的令牌密钥，以及把 KMS 的密钥用作 `KmipKey`。`node:tls` 不接受这样的密钥：TLS 服务器是另一个进程，使用 `--pkcs11-module` 指定的 PKCS#11 模块，没有该选项时不运行"
 
 #: verifications/node/README.md
 msgid "A check is a function `body(s: Session, argument)` given to `Session.check()`, which resolves to whether it passed. Every step that can fail gives a false value (`false`, or `null` where it gives something) after recording why in the session; the first failure is the one that counts. Code adapted to one server carries an `INTEROP` block, as in the other batteries."
-msgstr ""
+msgstr "检查是传给 `Session.check()` 的函数 `body(s: Session, argument)`，解析结果为它是否通过。每个可能失败的步骤，都会在会话中记录原因之后给出一个假值（`false`，如果它会给出内容则为 `null`）；以第一个失败为准。为某台服务器调整过的代码带有 `INTEROP` 块，与其他验证用例集相同。"
 
 #: verifications/node/README.md
 msgid "CI (the `checks` and `verifier` jobs of [`node.yml`](1)) runs these, installs the battery, reads its `--help` and checks that it fails as it should without a server. Against a server it runs [every night](2)."
-msgstr ""
+msgstr "CI（[`node.yml`](1) 的任务 `checks` 和 `verifier`）会运行这些命令，安装验证用例集，读取其 `--help`，并检查没有服务器时它会如预期那样失败。针对服务器，它[每晚](2)运行。"
 
 #: verifications/node/README.md
 msgid "The test server of the repository (`kmipkit-test-server`): KMIP 2.1 over TTLV/TLS, and 2.0 and 3.0 over JSON/HTTPS and XML/HTTPS"
-msgstr ""
+msgstr "仓库的测试服务器（`kmipkit-test-server`）：使用 TTLV/TLS 的 KMIP 2.1，以及使用 JSON/HTTPS 和 XML/HTTPS 的 2.0 和 3.0"
 
 #: verifications/node/README.md
 msgid "Every check has the same outcome, with the same text (but for the words of the crypto library), as in the Python battery."
-msgstr ""
+msgstr "每项检查的结果都与 Python 验证用例集相同，文本也相同（密码库的措辞除外）。"
 
 #: verifications/node/README.md
 msgid "Cosmian KMS 5.30.0 in a container, in the run of every night: KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS"
-msgstr ""
+msgstr "容器中的 Cosmian KMS 5.30.0，在每晚的运行中：KMIP 2.0 和 2.1，使用 TTLV/TLS、TTLV/HTTPS 和 JSON/HTTPS"
 
 #: verifications/node/README.md
 msgid "`cargo xtask verify`: every check has the same outcome as in the other seven languages."
-msgstr ""
+msgstr "`cargo xtask verify`：每项检查的结果都与其他七种语言相同。"
 
 #: verifications/cosmian/README.md
 msgid "Cosmian KMS for the verification battery"
-msgstr ""
+msgstr "用于验证用例集的 Cosmian KMS"
 
 #: verifications/cosmian/README.md
 msgid "Cosmian KMS 5.31.0 in a container, set up as the published report of it ([`docs/interop/cosmian-kms-5.31.0.md`](1)) was made: KMIP in TTLV over TLS on port 5696, and in TTLV and JSON over HTTPS on port 9998, both with client certificates."
-msgstr ""
+msgstr "容器中的 Cosmian KMS 5.31.0，设置与制作其已发布的报告（[`docs/interop/cosmian-kms-5.31.0.md`](1)）时相同：端口 5696 上为基于 TLS 的 TTLV，端口 9998 上为基于 HTTPS 的 TTLV 和 JSON，两者都使用客户端证书。"
 
 #: verifications/cosmian/README.md
 msgid "Starts the container `cosmian-kms` (the image pinned by its digest) and waits until both ports answer. Makes the certificates in `DIR` first if they are not there. With `KMIPKIT_START_UNLESS=HOST:PORT`, it does not start if something answers there: another server under test that must not run at the same time. Its ports are published on 127.0.0.1, or on the address of `KMIPKIT_COSMIAN_BIND` (`0.0.0.0` for a client on another machine, as the benchmark in the cloud has)."
-msgstr ""
+msgstr "启动容器 `cosmian-kms`（镜像按摘要固定），并等待两个端口都响应。如果 `DIR` 中没有证书，会先创建。使用 `KMIPKIT_START_UNLESS=HOST:PORT` 时，如果那里有程序响应，则不启动：即另一台不得同时运行的被测服务器。它的端口在 127.0.0.1 上发布，或在 `KMIPKIT_COSMIAN_BIND` 的地址上发布（`0.0.0.0` 用于客户端在另一台机器上的情况，云中的基准测试就是如此）。"
 
 #: verifications/cosmian/README.md
 msgid "A certificate authority, a certificate for `localhost` and a client certificate (Common Name `kmipkit`), valid 30 days. Test keys, made fresh."
-msgstr ""
+msgstr "一个 CA、一个用于 `localhost` 的证书和一个客户端证书（Common Name 为 `kmipkit`），有效期 30 天。它们是测试密钥，每次重新创建。"
 
 #: verifications/cosmian/README.md
 msgid "The server's settings."
-msgstr ""
+msgstr "服务器的设置。"
 
 #: verifications/cosmian/README.md
 msgid "The examples of the core package of every language, or of those named."
-msgstr ""
+msgstr "每种语言或所指定语言的核心包的示例。"
 
 #: verifications/cosmian/README.md
 msgid "The examples of crypto-agility of every language (a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration, the certificates that expire), and of [envelope encryption](1), against the started server, with the certificates of `DIR`; the central server's certificate is the KMS's. Built first as its header says."
-msgstr ""
+msgstr "每种语言的密码敏捷性示例（策略、文件夹形式的存储、中央服务器、检查 KMS 能做什么、轮换、迁移、到期的证书）以及[信封加密](1)示例，针对已启动的服务器运行，使用 `DIR` 的证书；中央服务器的证书就是 KMS 的证书。按其文件头所说先进行构建。"
 
 #: verifications/cosmian/README.md
 msgid "The workflow `interop.yml` runs that every night, then the suites that try what KMIPKit does with the server, and in another job `examples.sh` and `agility-examples.sh`: every example must end well. The eight programs must say the same of every check, and the summary of the Rust report must be the published one. When a change is meant to move it (a check added, a fix of the library), the report is made again in the same commit, and `cargo xtask server-pages --report` copies its tables and checks into [the page of the server](1):"
