@@ -161,7 +161,7 @@ def test_common_agility_serials_of_each_key(tmp_path: Path) -> None:
     def taken(trusted: str, signer: str, serial: str) -> bool:
         with SigningKey(pairs[signer][0]) as signing:
             signed = signing.sign(f"format: 1\nname: orders\nserial: {serial}\n")
-        (policies / "orders.yaml").write_text(signed)
+        (policies / "orders.yaml").write_bytes(signed.encode())
         names = ("one", "two") if trusted == "both" else (trusted,)
         signed_by = [TrustedKey(pairs[name][1]) for name in names]
         with Store(Source.folder(policies), signed_by=signed_by, remember_serials=serials) as store:
