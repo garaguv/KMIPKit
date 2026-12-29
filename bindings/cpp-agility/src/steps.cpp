@@ -270,11 +270,14 @@ public:
         return asked_;
     }
 
-    void give(Answer answer) {
+    /// Of what it is, and made where it stays: GCC 15 takes an `Answer` that is moved
+    /// there for one that was never set.
+    template <typename What>
+    void give(What answer) {
         if (!handed_) {
             fail(Status::InvalidArgument, "there is no request to answer: next() gives it");
         }
-        given_.push_back(std::move(answer));
+        given_.emplace_back(std::in_place_type<What>, std::move(answer));
     }
 
     void close() {
