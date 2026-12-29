@@ -4155,7 +4155,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "`ProbeObject` has the `uniqueIdentifier`, the `name` and the `kind` of the object, what the server answered to *Destroy* (`destroyed`), and what `remains` of it, in words in `remainsText`:"
-msgstr ""
+msgstr "`ProbeObject`에는 객체의 `uniqueIdentifier`, `name`, `kind`, 서버가 *Destroy*에 응답한 것(`destroyed`), 남은 것인 `remains`가 있으며, `remainsText`에는 이것이 말로 있습니다:"
 
 #: docs/java/probe.md
 msgid "These and `ProbeExit` are not a Java `enum`: each constant is one object, which `==` compares, and a number that a newer native library gives and this jar does not know is kept, in `number()`."
@@ -4273,7 +4273,7 @@ msgstr "그다음에는 JSON과 XML의 이름, 사람이 읽는 텍스트, 제�
 
 #: docs/java/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
-msgstr ""
+msgstr "제품 자체의 열거형은 이름이 그 태그의 이름이며, KMIP의 값을 KMIP의 태그로 요청하는 것처럼 값은 그 태그로 요청합니다: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. 1.6.0부터."
 
 #: docs/java/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.addOperation`, whose answer `BatchResults.payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."

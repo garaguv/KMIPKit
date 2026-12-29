@@ -4629,7 +4629,7 @@ msgstr "그다음에는 JSON과 XML의 이름, 사람이 읽는 텍스트, 제�
 
 #: docs/csharp/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
-msgstr ""
+msgstr "제품 자체의 열거형은 이름이 그 태그의 이름이며, KMIP의 값을 KMIP의 태그로 요청하는 것처럼 값은 그 태그로 요청합니다: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. 1.6.0부터."
 
 #: docs/csharp/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperationAsync`). What comes back is the *Response Payload* as the server sent it:"

@@ -4635,7 +4635,7 @@ msgstr "`ProbeObservation`은 [추가로 살펴본 것](1)입니다. KMIP의 이
 
 #: docs/go/probe.md
 msgid "`ProbeObject` has the `UniqueIdentifier`, the `Name` and the `Kind` of the object, what the server answered to *Destroy* (`Destroyed`), and what `Remains` of it, in words in `RemainsText`:"
-msgstr ""
+msgstr "`ProbeObject`에는 객체의 `UniqueIdentifier`, `Name`, `Kind`, 서버가 *Destroy*에 응답한 것(`Destroyed`), 남은 것인 `Remains`가 있으며, `RemainsText`에는 이것이 말로 있습니다:"
 
 #: docs/go/probe.md
 msgid "Whatever ends the run, its objects are destroyed before `Probe` returns. It can be asked at any moment: [the rule is that of every language](1)."
@@ -4651,7 +4651,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "With `Ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `kmipkit.ProbeCleanup` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "`Ledger`가 있으면 실행은 객체를 요청하기 전에 그 이름을, 얻은 뒤에는 식별자를 그 파일에 씁니다. 프로세스가 강제로 종료된 뒤 `kmipkit.ProbeCleanup`은 파일에 나열된 것만 파기하고 다른 것은 파기하지 않습니다:"
 
 #: docs/go/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it once it has started: the context is looked at before."
@@ -4659,7 +4659,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `Run` itself), `ProbeCleanup` with `Run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**생성 기록이 없으면** 강제로 종료된 프로세스는 무엇을 만들었는지 말하는 것을 남기지 않습니다. 프로그램이 실행의 식별자를 알면(`Run`을 직접 설정했음) `Run`을 준 `ProbeCleanup`이 이름으로 객체를 찾습니다. 이름으로 객체를 찾고 각각의 *Name*을 말하는 서버에서만 동작합니다. 어느 것도 없으면 서버의 도구로 객체를 찾아야 합니다. 이름은 `kmipkit-probe-`로 시작합니다."
 
 #: docs/go/probe.md
 msgid "The ledger is the only file `Probe` and `ProbeCleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExitFailed`. Once nothing is left the file can be deleted; the library does not."

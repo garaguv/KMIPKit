@@ -6179,15 +6179,15 @@ msgstr "`kmip_respond`는 연결을 건드리지 않고 서버의 요청 메시�
 
 #: docs/c/server-requests.md
 msgid "A request the library cannot read is still answered: the reply is then a KMIP error response for the server, and the call succeeds."
-msgstr ""
+msgstr "라이브러리가 읽을 수 없는 요청에도 응답합니다. 그때 reply는 서버를 위한 KMIP 오류 응답이며, 호출은 성공합니다."
 
 #: docs/c/server-requests.md
 msgid "`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds since 1970 (null: now), and the largest size and the deepest nesting of the request (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "`kmip_respond_with`는 응답의 *Time Stamp*(1970년부터의 초. 널이면 지금)와, 요청의 최대 크기와 가장 깊은 중첩(0: 16 MiB와 64단계)도 받습니다. 이를 넘는 요청에는 *Invalid Message*로 응답합니다."
 
 #: docs/c/server-requests.md
 msgid "On a connection of a listener, `kmip_connection_receive` and `kmip_connection_reply` do what `kmip_connection_serve` does, one message at a time: for a program that does something between two of them. The `data` of the request is null when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "리스너의 연결에서 `kmip_connection_receive`와 `kmip_connection_reply`는 `kmip_connection_serve`가 하는 일을 한 번에 메시지 하나씩 합니다. 두 메시지 사이에 무언가를 하는 프로그램을 위한 것입니다. 서버가 연결을 닫았으면 요청의 `data`가 널입니다. 시간과 한도는 리스너의 것입니다."
 
 #: docs/c/server-requests.md
 msgid "Over HTTPS each request chooses its encoding: `kmip_connection_encoding` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
@@ -6195,63 +6195,63 @@ msgstr "HTTPS에서는 요청마다 인코딩을 정합니다. `kmip_connection_
 
 #: docs/c/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `hand_over_unreadable` in the options, `kmip_connection_receive` returns `KMIP_STATUS_INVALID_RESPONSE`, as it does without HTTPS, and the connection goes on: answer with `kmip_connection_reply`, and receive again. `kmip_connection_serve` ends with that error, unanswered; after `kmip_connection_reply` it can be called again. The answer to give is that of `kmip_respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "JSON이나 XML을 읽을 수 없는 HTTPS 요청에는 `400 Bad Request`로 응답하며, 프로그램은 이를 알지 못합니다. 옵션에 `hand_over_unreadable`이 있으면 HTTPS가 아닐 때처럼 `kmip_connection_receive`가 `KMIP_STATUS_INVALID_RESPONSE`를 반환하고 연결은 계속됩니다. `kmip_connection_reply`로 응답하고 다시 받으세요. `kmip_connection_serve`는 응답하지 않은 채 그 오류로 끝나며, `kmip_connection_reply` 뒤에 다시 호출할 수 있습니다. 줄 응답은 KMIP가 아닌 것에 `kmip_respond`가 주는 *Invalid Message*입니다."
 
 #: docs/c/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `kmip_connection_receive` and `kmip_connection_serve` fail with `KMIP_STATUS_HTTP`, and the connection is over: the next `kmip_connection_receive` gives a null `data`."
-msgstr ""
+msgstr "HTTP 헤더 부분을 읽을 수 없는 요청에는 `400 Bad Request`로, 최대 크기를 넘는 요청에는 `413 Content Too Large`로 응답합니다. 그러면 `kmip_connection_receive`와 `kmip_connection_serve`가 `KMIP_STATUS_HTTP`로 실패하고 연결은 끝납니다. 다음 `kmip_connection_receive`는 널인 `data`를 줍니다."
 
 #: docs/c/server-requests.md
 msgid "These are from 1.5.0 on."
-msgstr ""
+msgstr "이들은 1.5.0부터 있습니다."
 
 #: docs/c/server-requests.md
 msgid "**Blocking only.** The asynchronous pool does not answer the server's requests; a listener runs on a thread of the program."
-msgstr ""
+msgstr "**블로킹만 됩니다.** 비동기 풀은 서버의 요청에 응답하지 않습니다. 리스너는 프로그램의 스레드에서 실행합니다."
 
 #: docs/c/server-requests.md
 msgid "**Tested without a real server.** No server that sends these requests was at hand: the tests play the server's part with the library's own client, over real TLS on the loopback interface. `cargo test -p kmipkit-ffi` runs `listener.c` that way, and compares what it prints with this page."
-msgstr ""
+msgstr "**실제 서버 없이 테스트했습니다.** 이런 요청을 보내는 서버를 구할 수 없었습니다. 테스트는 루프백 인터페이스에서 실제 TLS를 통해, 라이브러리 자체의 클라이언트로 서버 역할을 합니다. `cargo test -p kmipkit-ffi`는 `listener.c`를 그렇게 실행하고, 출력하는 것을 이 페이지와 비교합니다."
 
 #: docs/c/probe.md
 msgid "The probe from C"
-msgstr ""
+msgstr "C에서 쓰는 프로브"
 
 #: docs/c/probe.md
 msgid "Part of the [C guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing of its own on the server that can be used. [The guide of the probe](3) says how it measures, what it leaves, what its account needs and how its report is read; this page is how a C program uses it."
-msgstr ""
+msgstr "[C 가이드](1)의 일부입니다. 프로브는 KMIP 서버에 표준 외에 필요한 것을 측정해 [프로필](2)로 쓰며, 사용할 수 있는 자신의 것을 서버에 하나도 남기지 않습니다. 측정하는 방법, 남기는 것, 계정에 필요한 것, 보고서를 읽는 방법은 [프로브 가이드](3)에 있습니다. 이 페이지는 C 프로그램에서 사용하는 방법입니다."
 
 #: docs/c/probe.md
 msgid "[`kmip_probe_run`](1), to measure from the program's own code;"
-msgstr ""
+msgstr "프로그램 자체의 코드에서 측정하는 [`kmip_probe_run`](1)."
 
 #: docs/c/probe.md
 msgid "[`kmip_probe_command`](1), the whole command `kmipkit-probe`, to give it to people."
-msgstr ""
+msgstr "사람들에게 제공하기 위한, `kmipkit-probe` 명령 전체인 [`kmip_probe_command`](1)."
 
 #: docs/c/probe.md
 msgid "Both are in a library built with its feature `probe`, which is on by default ([building](1)). A program for a library without it defines `KMIP_NO_PROBE`."
-msgstr ""
+msgstr "둘 다 기본적으로 켜진 `probe` feature로 빌드한 라이브러리에 있습니다([빌드하기](1)). 이것이 없는 라이브러리를 위한 프로그램은 `KMIP_NO_PROBE`를 정의합니다."
 
 #: docs/c/probe.md
 msgid "[`probe.c`](1) is a whole program. The steps:"
-msgstr ""
+msgstr "[`probe.c`](1)는 완전한 프로그램입니다. 단계는 다음과 같습니다:"
 
 #: docs/c/probe.md
 msgid "It opens its own connections, so it takes options and not a `kmip_client`, and lasts from some seconds to minutes. Other threads can use the library meanwhile. The probe works in a thread of the library's own, with a stack of its own, while the thread that called waits: a caller with a small stack cannot cut it."
-msgstr ""
+msgstr "자체 연결을 열므로 `kmip_client`가 아니라 옵션을 받으며, 몇 초에서 몇 분까지 걸립니다. 그동안 다른 스레드는 라이브러리를 사용할 수 있습니다. 프로브는 호출한 스레드가 기다리는 동안, 자체 스택이 있는 라이브러리의 스레드에서 동작합니다. 스택이 작은 호출자가 이를 끊을 수 없습니다."
 
 #: docs/c/probe.md
 msgid "**What is an error.** Options that cannot be (`KMIP_STATUS_INVALID_ARGUMENT`), and a system that gives no thread (`KMIP_STATUS_INTERNAL`): both before anything is sent. A setting the server refuses, a server that does not answer and a run that was stopped are results: `kmip_probe_result_exit` says how it ended and `kmip_probe_result_problem_at` why."
-msgstr ""
+msgstr "**오류인 것.** 있을 수 없는 옵션(`KMIP_STATUS_INVALID_ARGUMENT`)과 스레드를 주지 않는 시스템(`KMIP_STATUS_INTERNAL`)이며, 둘 다 무언가를 보내기 전입니다. 서버가 거부하는 설정, 응답하지 않는 서버, 멈춘 실행은 결과입니다. 어떻게 끝났는지는 `kmip_probe_result_exit`가, 이유는 `kmip_probe_result_problem_at`이 말합니다."
 
 #: docs/c/probe.md
 msgid "`kmip_probe_options`, from `KMIP_PROBE_OPTIONS_INIT`:"
-msgstr ""
+msgstr "`KMIP_PROBE_OPTIONS_INIT`으로 시작하는 `kmip_probe_options`:"
 
 #: docs/c/probe.md
 msgid "A `kmip_options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr ""
+msgstr "`host`, TLS의 필드, 대기 시간(`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password`, `credentials`, `https_path`, 그리고 `versions`에 측정할 버전이 있는 `kmip_options`. 나머지는 모두 프로브가 스스로 정합니다. 설정한 다른 필드는 그 이름을 말하며 거부합니다."
 
 #: docs/c/probe.md
 msgid "Which ways of talking to the server to measure: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -6263,23 +6263,23 @@ msgstr "서버가 말하는 것. [서버가 말하지 않으면](1) 실행은 �
 
 #: docs/c/probe.md
 msgid "Keep every exchange, without credentials or key material, for `kmip_probe_result_transcript`."
-msgstr ""
+msgstr "`kmip_probe_result_transcript`를 위해, 모든 교환을 자격 증명과 키 자료 없이 보관합니다."
 
 #: docs/c/probe.md
 msgid "A function (`kmip_probe_progress`) told each request before it is sent: its number and what it asks. It is called by the thread that called `kmip_probe_run`, and the request waits until it returns."
-msgstr ""
+msgstr "요청마다 보내기 전에 통지받는 함수(`kmip_probe_progress`): 번호와 묻는 것. `kmip_probe_run`을 호출한 스레드가 호출하며, 반환할 때까지 요청이 기다립니다."
 
 #: docs/c/probe.md
 msgid "A `kmip_probe_stop` ([below](1))."
-msgstr ""
+msgstr "`kmip_probe_stop`([아래](1))."
 
 #: docs/c/probe.md
 msgid "The result"
-msgstr ""
+msgstr "결과"
 
 #: docs/c/probe.md
 msgid "Everything a `kmip_probe_result` gives lives until `kmip_probe_result_free`. A text that is not there is null."
-msgstr ""
+msgstr "`kmip_probe_result`가 주는 모든 것은 `kmip_probe_result_free`까지 삽니다. 없는 텍스트는 널입니다."
 
 #: docs/c/probe.md
 msgid "`KMIP_PROBE_EXIT_DONE` (0), `KMIP_PROBE_EXIT_FAILED` (1) or `KMIP_PROBE_EXIT_NEEDS_PERSON` (2): [the exit codes of the command](1)."
@@ -6287,7 +6287,7 @@ msgstr "`KMIP_PROBE_EXIT_DONE`(0), `KMIP_PROBE_EXIT_FAILED`(1), `KMIP_PROBE_EXIT
 
 #: docs/c/probe.md
 msgid "Whether it was [told to stop](1), while it measured or cleaned up."
-msgstr ""
+msgstr "측정하거나 정리하는 동안 [멈추라는 지시를 받았는지](1)."
 
 #: docs/c/probe.md
 msgid "Why it did not end with `KMIP_PROBE_EXIT_DONE`."
@@ -6311,207 +6311,207 @@ msgstr "객체가 있는지 알 수 없을 때 `kmip_probe_lost`: `names`와 `wh
 
 #: docs/c/probe.md
 msgid "The profile, as text: for a file, or for `kmip_profile_load_text`. Null if it could not be written."
-msgstr ""
+msgstr "텍스트로 된 프로필. 파일에 쓰거나 `kmip_profile_load_text`에 줄 수 있습니다. 쓸 수 없었으면 널."
 
 #: docs/c/probe.md
 msgid "`kmip_probe_finding` has the `setting` by its name in a profile, the `outcome`, and with it:"
-msgstr ""
+msgstr "`kmip_probe_finding`에는 프로필에 쓰는 이름으로 된 `setting`, `outcome`, 그리고 그에 따라 다음이 있습니다:"
 
 #: docs/c/probe.md
 msgid "`text` is the outcome in words, `evidence` the numbers of the requests that show it in the report, and `details` what happened on each transport and version."
-msgstr ""
+msgstr "`text`는 말로 된 결과, `evidence`는 보고서에서 이를 보여 주는 요청의 번호, `details`는 전송 방식과 버전마다 일어난 일입니다."
 
 #: docs/c/probe.md
 msgid "`kmip_probe_observation` is [something else it looked at](1): the `subject` by its name in KMIP (`Query Extension Map`), the `transport` and the `version` (`KMIP_VERSION_*`) it was seen in, what was seen in `text`, the requests that show it in `evidence`, and the `verdict`:"
-msgstr ""
+msgstr "`kmip_probe_observation`은 [그 밖에 본 것](1)입니다: KMIP의 이름으로 된 `subject`(`Query Extension Map`), 본 곳인 `transport`와 `version`(`KMIP_VERSION_*`), 본 것인 `text`, 이를 보여 주는 요청인 `evidence`, 그리고 `verdict`:"
 
 #: docs/c/probe.md
 msgid "`kmip_probe_object` has the `unique_identifier`, the `name` and the `kind` of the object, what the server answered to *Destroy* (`destroyed`), and what `remains` of it, in words in `remains_text`:"
-msgstr ""
+msgstr "`kmip_probe_object`에는 객체의 `unique_identifier`, `name`, `kind`, 서버가 *Destroy*에 응답한 것(`destroyed`), 남은 것인 `remains`가 있으며, `remains_text`에는 이것이 말로 있습니다:"
 
 #: docs/c/probe.md
 msgid "Whatever ends the run, its cleanup runs before the function returns: the end of the measure, a failure, or a stop, at any moment ([the rule](1)). To stop it, give it a `kmip_probe_stop` and call `kmip_probe_stop_now` from another thread or from a signal handler (it only writes a flag):"
-msgstr ""
+msgstr "실행이 무엇으로 끝나든, 함수가 반환하기 전에 정리를 실행합니다: 측정의 끝, 실패, 또는 어느 순간의 중지([규칙](1)). 멈추려면 `kmip_probe_stop`을 주고, 다른 스레드나 시그널 핸들러에서 `kmip_probe_stop_now`를 호출하세요(플래그를 쓰기만 함):"
 
 #: docs/c/probe.md
 msgid "The connection or the request under way is waited for (at most `exchange_timeout_ms`), the cleanup runs, and `kmip_probe_result_stopped` says it: the result has `KMIP_PROBE_EXIT_FAILED`, no profile, and the settings that were not reached as `KMIP_PROBE_OUTCOME_NOT_PROBED`. Told to stop before it starts, a run sends nothing."
-msgstr ""
+msgstr "진행 중인 연결이나 요청을 기다리고(최대 `exchange_timeout_ms`), 정리를 실행하며, `kmip_probe_result_stopped`가 그렇다고 말합니다. 결과에는 `KMIP_PROBE_EXIT_FAILED`가 있고 프로필은 없으며, 도달하지 못한 설정은 `KMIP_PROBE_OUTCOME_NOT_PROBED`로 있습니다. 시작하기 전에 멈추라는 지시를 받은 실행은 아무것도 보내지 않습니다."
 
 #: docs/c/probe.md
 msgid "A program that ends (`exit`, the return of `main`) while another thread is in `kmip_probe_run` cuts the run. Stop it and wait for that thread first."
-msgstr ""
+msgstr "다른 스레드가 `kmip_probe_run`에 있는 동안 끝나는 프로그램(`exit`, `main`의 반환)은 실행을 끊습니다. 먼저 실행을 멈추고 그 스레드를 기다리세요."
 
 #: docs/c/probe.md
 msgid "The library catches no signal. **A program that does not catch them dies of a Ctrl-C in the middle of a run**, and the objects of the run stay on the server until they are cleaned up."
-msgstr ""
+msgstr "라이브러리는 시그널을 잡지 않습니다. **시그널을 잡지 않는 프로그램은 실행 도중에 Ctrl-C로 죽으며**, 실행의 객체는 정리할 때까지 서버에 남습니다."
 
 #: docs/c/probe.md
 msgid "With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `kmip_probe_cleanup` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "`ledger`가 있으면 실행은 객체를 요청하기 전에 그 이름을, 얻은 뒤에는 식별자를 그 파일에 씁니다. 프로세스가 강제로 종료된 뒤 `kmip_probe_cleanup`은 파일에 나열된 것만 파기하고 다른 것은 파기하지 않습니다:"
 
 #: docs/c/probe.md
 msgid "`result` has the objects, what remains of them and a report. The server, the ports, `https_path`, `server_name` and `transports` must be those of the run. Of the other options the function reads only `ledger`, `run` and `read_only`, and it refuses a `read_only` that is set: a cleanup destroys objects. It can be repeated, and nothing stops it. What the server does not prove to be of the run [is not touched](1), and is in `kmip_probe_result_lost_at`."
-msgstr ""
+msgstr "`result`에는 객체, 남은 것, 보고서가 있습니다. 서버, 포트, `https_path`, `server_name`, `transports`는 그 실행의 것이어야 합니다. 다른 옵션 중에서는 `ledger`, `run`, `read_only`만 읽으며, 설정된 `read_only`는 거부합니다. 정리는 객체를 파기하기 때문입니다. 되풀이할 수 있으며, 이를 멈추는 것은 없습니다. 서버가 그 실행의 것임을 증명하지 않는 것은 [건드리지 않으며](1) `kmip_probe_result_lost_at`에 있습니다."
 
 #: docs/c/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `run` itself), `kmip_probe_cleanup` with `run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**생성 기록이 없으면** 강제로 종료된 프로세스는 무엇을 만들었는지 말하는 것을 남기지 않습니다. 프로그램이 실행의 식별자를 알면(`run`을 직접 설정했음) `run`을 준 `kmip_probe_cleanup`이 이름으로 객체를 찾습니다. 이름으로 객체를 찾고 각각의 *Name*을 말하는 서버에서만 동작합니다. 어느 것도 없으면 서버의 도구로 객체를 찾아야 합니다. 이름은 `kmipkit-probe-`로 시작합니다."
 
 #: docs/c/probe.md
 msgid "The ledger is the only file a run writes (`kmip_probe_command` writes the files its options name), its owner's alone. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `KMIP_PROBE_EXIT_FAILED`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "생성 기록은 실행이 쓰는 유일한 파일이며(`kmip_probe_command`는 옵션이 지정한 파일을 씀), 소유자만 접근할 수 있습니다. 실행에는 아직 파일이 없는 경로가 필요합니다. 파일을 만들 수 없으면 아무것도 측정하지 않고 `KMIP_PROBE_EXIT_FAILED`로 끝납니다. 남은 것이 없으면 파일을 삭제해도 됩니다. 라이브러리는 삭제하지 않습니다."
 
 #: docs/c/probe.md
 msgid "[`kmipkit_probe.c`](1) is the command `kmipkit-probe` in C. `kmip_probe_command` reads the [options](2) from the list it is given and from the variables `KMIPKIT_PROBE_*`, prints, writes the files and gives the exit code; the program adds the signals:"
-msgstr ""
+msgstr "[`kmipkit_probe.c`](1)는 C로 쓴 `kmipkit-probe` 명령입니다. `kmip_probe_command`는 받은 목록과 `KMIPKIT_PROBE_*` 변수에서 [옵션](2)을 읽고, 출력하고, 파일을 쓰고, 종료 코드를 줍니다. 프로그램은 시그널을 추가합니다:"
 
 #: docs/c/probe.md
 msgid "Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them."
-msgstr ""
+msgstr "비밀번호는 다른 사용자가 보지 못하는 환경 변수로 주세요(`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`)."
 
 #: docs/c/vendors.md
 msgid "Part of the [C guide](1). KMIP lets a vendor add tags and enumeration values of its own. How the library treats them, and why, is in [vendors.md](2); this page is how each thing there is written in C."
-msgstr ""
+msgstr "[C 가이드](1)의 일부입니다. KMIP에서는 벤더가 자체 태그와 열거형 값을 추가할 수 있습니다. 라이브러리가 이를 다루는 방법과 이유는 [vendors.md](2)에 있습니다. 이 페이지는 거기 있는 것을 각각 C로 쓰는 방법입니다."
 
 #: docs/c/vendors.md
 msgid "A program that uses only what KMIP defines needs nothing of this page."
-msgstr ""
+msgstr "KMIP가 정의하는 것만 사용하는 프로그램에는 이 페이지의 어떤 것도 필요 없습니다."
 
 #: docs/c/vendors.md
 msgid "What the header has for a vendor"
-msgstr ""
+msgstr "헤더에 있는 벤더의 것"
 
 #: docs/c/vendors.md
 msgid "A vendor's tags and values are numbers like the standard ones, in the ranges KMIP leaves to vendors:"
-msgstr ""
+msgstr "벤더의 태그와 값은 표준의 것처럼 숫자이며, KMIP가 벤더에 남겨 둔 범위에 있습니다:"
 
 #: docs/c/vendors.md
 msgid "Constant"
-msgstr ""
+msgstr "상수"
 
 #: docs/c/vendors.md
 msgid "The range of tags of vendors: `0x540000` to `0x54FFFF`."
-msgstr ""
+msgstr "벤더 태그의 범위: `0x540000`부터 `0x54FFFF`까지."
 
 #: docs/c/vendors.md
 msgid "The first enumeration value of vendors: `0x80000000`."
-msgstr ""
+msgstr "벤더의 첫 번째 열거형 값: `0x80000000`."
 
 #: docs/c/vendors.md
 msgid "A tag a product adds: `KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`."
-msgstr ""
+msgstr "제품이 추가하는 태그: `KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`."
 
 #: docs/c/vendors.md
 msgid "A value a product adds to an enumeration of KMIP: `KMIP_COSMIAN_BLOCK_CIPHER_MODE_GCM_SIV`."
-msgstr ""
+msgstr "제품이 KMIP의 열거형에 추가하는 값: `KMIP_COSMIAN_BLOCK_CIPHER_MODE_GCM_SIV`."
 
 #: docs/c/vendors.md
 msgid "The constants are generated from the same tables as the Rust ones (`vendors/` in the repository). One product is included, Cosmian KMS ([what is included](1))."
-msgstr ""
+msgstr "상수는 Rust의 것과 같은 표(저장소의 `vendors/`)에서 생성합니다. 포함된 제품은 Cosmian KMS 하나입니다([포함된 것](1))."
 
 #: docs/c/vendors.md
 msgid "The same numbers can be looked up by name when the program runs, for a product chosen then:"
-msgstr ""
+msgstr "프로그램이 실행될 때 고른 제품에 대해, 같은 숫자를 이름으로 찾을 수 있습니다:"
 
 #: docs/c/vendors.md
 msgid "The products the library has the extensions of, by full name."
-msgstr ""
+msgstr "라이브러리에 확장이 있는 제품의 전체 이름들."
 
 #: docs/c/vendors.md
 msgid "The full name of a product from its name or its first word: `\"Cosmian KMS\"` for `\"cosmian\"`. Null if the library knows none called so."
-msgstr ""
+msgstr "이름이나 첫 단어로 찾은 제품의 전체 이름: `\"cosmian\"`이면 `\"Cosmian KMS\"`. 라이브러리가 그런 이름을 모르면 널."
 
 #: docs/c/vendors.md
 msgid "The number of a tag from the name the vendor writes it with in JSON and XML: `kmip_vendor_tag(\"Cosmian KMS\", \"CertificateAttributes\")`. 0 if not known."
-msgstr ""
+msgstr "벤더가 JSON과 XML에서 쓰는 이름으로 찾은 태그의 번호: `kmip_vendor_tag(\"Cosmian KMS\", \"CertificateAttributes\")`. 모르면 0."
 
 #: docs/c/vendors.md
 msgid "The number of a value the vendor adds to the enumeration of the standard tag `tag`. 0 if not known."
-msgstr ""
+msgstr "벤더가 표준 태그 `tag`의 열거형에 추가하는 값의 번호. 모르면 0."
 
 #: docs/c/vendors.md
 msgid "Every tag the product adds, each a `kmip_vendor_entry`: its number, names and type, and the versions of the product that have it. From 1.4.0 on."
-msgstr ""
+msgstr "제품이 추가하는 모든 태그. 각각 `kmip_vendor_entry`이며 번호, 이름들, 타입, 이것이 있는 제품의 버전이 있습니다. 1.4.0부터."
 
 #: docs/c/vendors.md
 msgid "The same for every value it adds to an enumeration, with the name of the enumeration and its tags. From 1.4.0 on."
-msgstr ""
+msgstr "열거형에 추가하는 모든 값에 대한 같은 것. 열거형의 이름과 그 태그들도 있습니다. 1.4.0부터."
 
 #: docs/c/vendors.md
 msgid "A `kmip_vendor_entry` is lent by the library, for as long as the program runs:"
-msgstr ""
+msgstr "`kmip_vendor_entry`는 프로그램이 실행되는 동안 라이브러리가 빌려줍니다:"
 
 #: docs/c/vendors.md
 msgid "The number of the tag, or of the value."
-msgstr ""
+msgstr "태그나 값의 번호."
 
 #: docs/c/vendors.md
 msgid "The type of a tag's value (`KMIP_ITEM_TYPE_*`); 0 for an enumeration value."
-msgstr ""
+msgstr "태그가 담는 값의 타입(`KMIP_ITEM_TYPE_*`). 열거형 값이면 0."
 
 #: docs/c/vendors.md
 msgid "A name for people, and the one the product uses in JSON and XML (null if it is always written in hexadecimal)."
-msgstr ""
+msgstr "사람을 위한 이름과, 제품이 JSON과 XML에서 쓰는 이름(항상 16진수로 쓰면 널)."
 
 #: docs/c/vendors.md
 msgid "For a value: the name of its enumeration, and the standard tags that hold it."
-msgstr ""
+msgstr "값이면 그 열거형의 이름과, 이를 담는 표준 태그들."
 
 #: docs/c/vendors.md
 msgid "The first version of the product known to have it, whether it was introduced there or that is only the oldest version checked, and the last version that has it (null while it is still there)."
-msgstr ""
+msgstr "이것이 있다고 알려진 제품의 첫 버전, 거기서 도입되었는지 아니면 확인한 가장 오래된 버전일 뿐인지, 그리고 이것이 있는 마지막 버전(아직 있으면 널)."
 
 #: docs/c/vendors.md
 msgid "A vendor's item goes where the standard one would."
-msgstr ""
+msgstr "벤더의 항목은 표준의 것이 들어갈 곳에 들어갑니다."
 
 #: docs/c/vendors.md
 msgid "A vendor's value is always sent as the number given: the library does not check it against the KMIP version."
-msgstr ""
+msgstr "벤더의 값은 항상 받은 숫자 그대로 보냅니다. 라이브러리는 KMIP 버전과 비교해 확인하지 않습니다."
 
 #: docs/c/vendors.md
 msgid "`extensions` belongs to one call of `kmip_send_with` (or `kmip_async_send_with`). `kmip_batch_set_extensions` gives fields to one request of a batch."
-msgstr ""
+msgstr "`extensions`는 `kmip_send_with`(또는 `kmip_async_send_with`)의 호출 하나에 속합니다. `kmip_batch_set_extensions`는 배치의 요청 하나에 필드를 줍니다."
 
 #: docs/c/vendors.md
 msgid "An attribute with a tag of the vendor is asked for and deleted by that tag, as a standard one is: `kmip_item_attribute_reference(KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES)`."
-msgstr ""
+msgstr "벤더의 태그가 있는 속성은 표준의 것처럼 그 태그로 요청하고 삭제합니다: `kmip_item_attribute_reference(KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES)`."
 
 #: docs/c/vendors.md
 msgid "[`certificate.c`](1) sends a vendor's attribute this way when it is told the server is that product."
-msgstr ""
+msgstr "[`certificate.c`](1)는 서버가 그 제품이라고 지정했을 때 이렇게 벤더의 속성을 보냅니다."
 
 #: docs/c/vendors.md
 msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Identification* and its *Attribute Name*, both compared exactly ([vendors.md](1)). Four functions of the header take the two texts:"
-msgstr ""
+msgstr "*Vendor Attribute*에는 자체 태그가 없습니다. *Vendor Identification*과 *Attribute Name*으로 지정하며, 둘 다 정확히 비교합니다([vendors.md](1)). 헤더의 함수 네 개가 두 텍스트를 받습니다:"
 
 #: docs/c/vendors.md
 msgid "The value is an item of any type whose tag is `KMIP_TAG_ATTRIBUTE_VALUE`; the attribute becomes its owner. The value that is read belongs to the list, and is null if the attribute is not there. A list of attributes takes one with `kmip_attributes_add_vendor_attribute`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "값은 태그가 `KMIP_TAG_ATTRIBUTE_VALUE`인 아무 타입의 항목이며, 속성이 그 소유자가 됩니다. 읽은 값은 목록에 속하며, 속성이 없으면 널입니다. 속성 목록은 `kmip_attributes_add_vendor_attribute`로 하나를 받습니다. Cosmian KMS의 이름은 각각 벤더가 있는 상수입니다([목록](1)). 1년 동안 유효한 인증서:"
 
 #: docs/c/vendors.md
 msgid "A server that was given another vendor takes that text instead of `KMIP_COSMIAN_VENDOR_IDENTIFICATION`."
-msgstr ""
+msgstr "다른 벤더를 지정한 서버는 `KMIP_COSMIAN_VENDOR_IDENTIFICATION` 대신 그 텍스트를 받습니다."
 
 #: docs/c/vendors.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own *Certificate Attributes* structure (`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`), and refuses it unless it has all 24 fields (*Certificate Subject CN* to *Certificate Issuer DN Qualifier*, the attributes of KMIP 2.1 §4.6), the empty ones too ([the server's discrepancies](1)). `kmip_item_cosmian_certificate_attributes` makes it from named fields: a field left null is written empty. It goes into the list of attributes with `kmip_attributes_add_item`, as any attribute (Rust's `.attribute(subject)`); `kmip_attributes_add_raw` would also send it, unchecked, and is not needed. When the server refuses the standard subject attributes (\"Certify from Subject: the subject name is not found in the attributes\"), the error's hint names this function. [`certificate.c`](2) sends this structure when `KMIP_PROFILE` names Cosmian KMS, and the standard attributes otherwise."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0은 *Certify*의 주체를 자체 *Certificate Attributes* 구조체(`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`)에서만 읽으며, 빈 것까지 필드 24개(*Certificate Subject CN*부터 *Certificate Issuer DN Qualifier*까지, KMIP 2.1 §4.6의 속성)가 모두 있지 않으면 거부합니다([서버의 차이](1)). `kmip_item_cosmian_certificate_attributes`는 이름이 있는 필드로 이를 만들며, 널로 둔 필드는 비어 있는 것으로 씁니다. 다른 모든 속성처럼 `kmip_attributes_add_item`으로 속성 목록에 넣습니다(Rust의 `.attribute(subject)`). `kmip_attributes_add_raw`도 확인하지 않고 이를 보내지만 필요하지 않습니다. 서버가 표준 주체 속성을 거부하면(\"Certify from Subject: the subject name is not found in the attributes\") 오류의 힌트가 이 함수를 말합니다. [`certificate.c`](2)는 `KMIP_PROFILE`이 Cosmian KMS를 지정하면 이 구조체를, 아니면 표준 속성을 보냅니다."
 
 #: docs/c/vendors.md
 msgid "The fields are those of the Rust type [`kmipkit::vendors::cosmian::CertificateAttributes`](1), by the same names: `subject_cn`, `subject_o`, `subject_ou`, `subject_email`, `subject_c`, `subject_st`, `subject_l`, `subject_uid`, `subject_serial_number`, `subject_title`, `subject_dc`, `subject_dn_qualifier`, and the same twelve for the issuer: `issuer_cn`, `issuer_o`, `issuer_ou`, `issuer_email`, `issuer_c`, `issuer_st`, `issuer_l`, `issuer_uid`, `issuer_serial_number`, `issuer_title`, `issuer_dc`, `issuer_dn_qualifier`."
-msgstr ""
+msgstr "필드는 Rust 타입 [`kmipkit::vendors::cosmian::CertificateAttributes`](1)의 것이며 이름도 같습니다: `subject_cn`, `subject_o`, `subject_ou`, `subject_email`, `subject_c`, `subject_st`, `subject_l`, `subject_uid`, `subject_serial_number`, `subject_title`, `subject_dc`, `subject_dn_qualifier`, 그리고 발급자의 같은 열두 개: `issuer_cn`, `issuer_o`, `issuer_ou`, `issuer_email`, `issuer_c`, `issuer_st`, `issuer_l`, `issuer_uid`, `issuer_serial_number`, `issuer_title`, `issuer_dc`, `issuer_dn_qualifier`."
 
 #: docs/c/vendors.md
 msgid "Nothing is interpreted until the program asks: a response arrives with a tag `0x540001` and the library cannot know whose it is."
-msgstr ""
+msgstr "프로그램이 요청할 때까지 아무것도 해석하지 않습니다. 태그 `0x540001`이 있는 응답이 도착해도 라이브러리는 누구의 것인지 알 수 없습니다."
 
 #: docs/c/vendors.md
 msgid "A vendor's value of a standard enumeration arrives as its number in the field: compare it with the `KMIP_<VENDOR>_...` constant. `kmip_value_name` and `kmip_tag_name` answer null for it, because they name only what the standard defines."
-msgstr ""
+msgstr "표준 열거형에 있는 벤더의 값은 필드에 숫자로 도착합니다. `KMIP_<VENDOR>_...` 상수와 비교하세요. `kmip_value_name`과 `kmip_tag_name`은 표준이 정의하는 것만 이름을 말하므로 이에는 널로 답합니다."
 
 #: docs/c/vendors.md
 msgid "It is optional, and never changes what a request means ([the version of the product](1))."
-msgstr ""
+msgstr "선택 사항이며, 요청의 의미를 바꾸는 일은 절대 없습니다([제품의 버전](1))."
 
 #: docs/c/vendors.md
 msgid "Field of `kmip_vendor`"
@@ -6519,23 +6519,23 @@ msgstr "`kmip_vendor`의 필드"
 
 #: docs/c/vendors.md
 msgid "`sizeof(kmip_vendor)`, as `KMIP_VENDOR_INIT` sets it; in a list, the same in every element (the library steps through the array by it). 0 is `KMIP_STATUS_INVALID_ARGUMENT`."
-msgstr ""
+msgstr "`KMIP_VENDOR_INIT`이 설정하는 대로 `sizeof(kmip_vendor)`. 목록에서는 모든 요소에 같은 값입니다(라이브러리가 이것으로 배열을 따라감). 0은 `KMIP_STATUS_INVALID_ARGUMENT`입니다."
 
 #: docs/c/vendors.md
 msgid "The product, by its full name or its first word. A name the library does not know is `KMIP_STATUS_INVALID_ARGUMENT`."
-msgstr ""
+msgstr "제품. 전체 이름이나 첫 단어로. 라이브러리가 모르는 이름은 `KMIP_STATUS_INVALID_ARGUMENT`입니다."
 
 #: docs/c/vendors.md
 msgid "Whether the three numbers below are given. `false`: any version of the product."
-msgstr ""
+msgstr "아래의 세 숫자를 주었는지. `false`: 제품의 모든 버전."
 
 #: docs/c/vendors.md
 msgid "`kmip_client_add_vendor` says the same of a client that is already connected. With a version, a request that uses something of that vendor which the version does not have fails with `KMIP_STATUS_INVALID_REQUEST`, before anything is sent. It also gives the names the product uses in JSON and XML: from then on every exchange reads them, and writes them with `extension_names` by name, as with a vendor of `kmip_options` from the start ([below](1))."
-msgstr ""
+msgstr "`kmip_client_add_vendor`는 이미 연결된 클라이언트에 같은 것을 지정합니다. 버전이 있으면, 그 버전에 없는 벤더의 것을 사용하는 요청은 무언가를 보내기 전에 `KMIP_STATUS_INVALID_REQUEST`로 실패합니다. 제품이 JSON과 XML에서 쓰는 이름도 알려 줍니다. 그때부터, 처음부터 `kmip_options`에 있던 벤더처럼, 모든 교환이 이 이름을 읽고 `extension_names`가 이름으로 되어 있으면 그 이름으로 씁니다([아래](1))."
 
 #: docs/c/vendors.md
 msgid "In JSON and XML a vendor's item is written in hexadecimal unless told otherwise, which is what the KMIP profiles say ([why, and what is read](1))."
-msgstr ""
+msgstr "JSON과 XML에서 벤더의 항목은 달리 지정하지 않으면 KMIP 프로필이 정한 대로 16진수로 씁니다([이유와 읽는 것](1))."
 
 #: docs/c/vendors.md
 msgid "Field of `kmip_options`"
@@ -6543,77 +6543,75 @@ msgstr "`kmip_options`의 필드"
 
 #: docs/c/vendors.md
 msgid "The products whose own names are read, besides those of KMIP."
-msgstr ""
+msgstr "KMIP의 이름 외에, 자체 이름을 읽는 제품들."
 
 #: docs/c/vendors.md
 msgid "`KMIP_EXTENSION_NAMES_BY_NAME` writes the items of the declared products by their names."
-msgstr ""
+msgstr "`KMIP_EXTENSION_NAMES_BY_NAME`은 선언한 제품의 항목을 이름으로 씁니다."
 
 #: docs/c/vendors.md
 msgid "`KMIP_ENUMERATION_NAMES_HEXADECIMAL` writes the enumeration values of KMIP itself as numbers, for a server that does not read every name."
-msgstr ""
+msgstr "`KMIP_ENUMERATION_NAMES_HEXADECIMAL`은 모든 이름을 읽지는 않는 서버를 위해 KMIP 자체의 열거형 값을 숫자로 씁니다."
 
 #: docs/c/vendors.md
 msgid "For an item written or read outside a connection, `kmip_item_encode_naming` and `kmip_item_decode_naming` take the same three things in a `kmip_naming`:"
-msgstr ""
+msgstr "연결 밖에서 쓰거나 읽는 항목에는 `kmip_item_encode_naming`과 `kmip_item_decode_naming`이 `kmip_naming`으로 같은 세 가지를 받습니다:"
 
 #: docs/c/vendors.md
 msgid "The first line has the vendor's name; the second, from `kmip_item_encode` or with `vendor_names` left `false`, has the tag in hexadecimal. `hexadecimal_enumerations` is the third field: the values of KMIP's own enumerations as numbers (`\"value\":\"0x00000002\"` instead of `\"value\":\"Active\"`). The others choose the other forms the Profiles allow for KMIP's own items (`mask_numbers`, `hexadecimal_tags`...: [options](1)). TTLV has no names, so none of this applies to it."
-msgstr ""
+msgstr "첫 줄에는 벤더의 이름이 있고, `kmip_item_encode`로 쓰거나 `vendor_names`를 `false`로 둔 두 번째 줄에는 16진수로 된 태그가 있습니다. `hexadecimal_enumerations`는 세 번째 필드입니다: KMIP 자체 열거형의 값을 숫자로(`\"value\":\"Active\"` 대신 `\"value\":\"0x00000002\"`). 나머지는 KMIP 자체의 항목에 대해 Profiles가 허용하는 다른 형식을 고릅니다(`mask_numbers`, `hexadecimal_tags`...: [옵션](1)). TTLV에는 이름이 없으므로 어느 것도 적용되지 않습니다."
 
 #: docs/c/vendors.md
 msgid "A server profile (`profile_product` and `profile_version` of `kmip_options`) may declare its product, as `vendors` would: the profile of Cosmian KMS 5.30.0 does, and writes its items by name ([profiles.md](1))."
-msgstr ""
+msgstr "서버 프로필(`kmip_options`의 `profile_product`와 `profile_version`)은 `vendors`처럼 그 제품을 선언할 수 있습니다. Cosmian KMS 5.30.0의 프로필은 그렇게 하며, 그 항목을 이름으로 씁니다([profiles.md](1))."
 
 #: docs/c/vendors.md
 msgid "What a server accepts and KMIP does not say"
-msgstr ""
+msgstr "서버는 받아들이지만 KMIP에는 없는 것"
 
 #: docs/c/vendors.md
 msgid "The library sends what KMIP says, and checks a request against the version of the connection before sending it ([standard first](1)). Three things let a program step outside that, each only where it is asked for:"
-msgstr ""
+msgstr "라이브러리는 KMIP가 정한 것을 보내며, 보내기 전에 요청을 연결의 버전과 비교해 확인합니다([표준 우선](1)). 세 가지로 프로그램이 그 밖으로 나갈 수 있으며, 각각 요청한 곳에서만 그렇습니다:"
 
 #: docs/c/vendors.md
 msgid "Sends enumeration values as the numbers given, without checking that the KMIP version of the connection defines them. Everything else is checked as always."
-msgstr ""
+msgstr "연결의 KMIP 버전이 정의하는지 확인하지 않고 열거형 값을 받은 숫자 그대로 보냅니다. 나머지는 모두 평소처럼 확인합니다."
 
 #: docs/c/vendors.md
 msgid "A value of KMIP 3.0 on a 2.1 connection to a server that accepts it. Never needed for a vendor's value. In a batch, from 1.5.0 on, with `kmip_batch_set_call`."
-msgstr ""
+msgstr "이를 받아들이는 서버에, 2.1 연결에서 보내는 KMIP 3.0의 값. 벤더의 값에는 절대 필요하지 않습니다. 배치에서는 1.5.0부터 `kmip_batch_set_call`로."
 
 #: docs/c/vendors.md
 msgid "Adds an attribute that is sent as it is: its type, and whether the version has it, are not checked. The list takes the item."
-msgstr ""
+msgstr "그대로 보내는 속성을 추가합니다. 타입과, 버전에 있는지를 확인하지 않습니다. 목록이 항목을 넘겨받습니다."
 
 #: docs/c/vendors.md
 msgid "An attribute written as another version writes it; testing a server."
-msgstr ""
+msgstr "다른 버전이 쓰는 대로 쓴 속성. 서버 테스트하기."
 
 #: docs/c/vendors.md
 msgid "Sends a request and gives the payload of the response as the server wrote it, unread (the second through an asynchronous pool, to its completion)."
-msgstr ""
+msgstr "요청을 보내고 응답의 페이로드를 서버가 쓴 그대로, 읽지 않고 줍니다(두 번째 것은 비동기 풀을 통해 완료 함수에)."
 
 #: docs/c/vendors.md
 msgid "Seeing what a server that does not follow KMIP answered ([diagnostics](1))."
-msgstr ""
+msgstr "KMIP를 따르지 않는 서버가 응답한 것 보기([진단](1))."
 
 #: docs/c/vendors.md
 msgid "On a KMIP 2.1 connection, without `values_as_given`, that request is refused before it is sent:"
-msgstr ""
+msgstr "`values_as_given`이 없으면 KMIP 2.1 연결에서 그 요청은 보내기 전에 거부됩니다:"
 
 #: docs/c/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `kmip_vendor_load_file` reads for the rest of the program (`kmip_vendor_load_text`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "라이브러리에 없는 제품은 [라이브러리 자체 표의 형식](1)으로 된 `vendor.yaml` 파일에 기술하며, `kmip_vendor_load_file`이 프로그램이 끝날 때까지 쓰도록 이를 읽습니다(`kmip_vendor_load_text`는 그 텍스트를 읽음). 그때부터 라이브러리는 제품의 이름을 받는 곳이면 어디서든 이 제품의 이름을 받습니다:"
 
 #: docs/c/vendors.md
-#, fuzzy
-#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: `KMIP_STATUS_INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr "그다음에는 JSON과 XML의 이름, 사람이 읽는 텍스트, 제품 버전 검사가 다른 제품과 똑같이 동작합니다. 같은 파일을 다시 불러와도 바뀌는 것은 없습니다. 파일이 형식에 맞지 않거나, 라이브러리에 있는 그 제품의 표와 내용이 다르면 이유와 함께 거부합니다(`InvalidArgument`). 형식에 맞지 않으면 해당하는 줄도 알려 줍니다. 파일의 벤더 속성은 검사만 하고 보관하지 않습니다. 벤더 속성에는 표가 필요 없기 때문입니다([벤더와 이름으로](1)). 1.5.0부터. 제품의 상수를 라이브러리에 넣어 모두가 쓸 수 있게 하려면 [벤더 추가하기](2)를 보세요."
+msgstr "그다음에는 JSON과 XML의 이름, 사람이 읽는 텍스트, 제품 버전 검사가 다른 제품과 똑같이 동작합니다. 같은 파일을 다시 불러와도 바뀌는 것은 없습니다. 형식에 맞지 않는 파일은 잘못된 것을 모두, 각각 줄과 무엇이어야 하는지와 함께 오류 하나의 텍스트에서 말하며 거부합니다(`kmipkit vendor check`는 [프로그램보다 먼저](1) 같은 것을 알려 줌). 라이브러리에 있는 그 제품의 표와 다른 것을 말하는 파일도 거부합니다: `KMIP_STATUS_INVALID_ARGUMENT`. 파일의 벤더 속성은 확인하지만 보관하지 않습니다. 표가 필요 없기 때문입니다([벤더와 이름으로](2)). 1.5.0부터. `format`이 없는 그때의 파일도 여전히 불러옵니다."
 
 #: docs/c/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `kmip_vendor_value(acme, kmip_vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
-msgstr ""
+msgstr "제품 자체의 열거형은 이름이 그 태그의 이름이며, KMIP의 값을 KMIP의 태그로 요청하는 것처럼 값은 그 태그로 요청합니다: `kmip_vendor_value(acme, kmip_vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. 1.6.0부터."
 
 #: docs/c/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `kmip_send_operation` (or `kmip_async_send_operation`). What comes back is the *Response Payload* as the server sent it:"
@@ -6621,111 +6619,111 @@ msgstr "KMIP가 정의하지 않은 작업(번호가 `0x80000000`부터 `0x8FFFF
 
 #: docs/c/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `kmip_batch_add_operation`, whose answer `kmip_batch_get_payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([messages](1))."
-msgstr ""
+msgstr "다른 것과 같은 호출입니다: 연결의 버전, 자격 증명, 헤더, 오류, 추적. 라이브러리는 작업이 무엇을 하는지 알 수 없으므로, 요청의 어떤 부분도 보내지 않았을 때만 다시 보냅니다. 배치에서는 `kmip_batch_add_operation`이며, 그 응답은 `kmip_batch_get_payload`가 줍니다. 1.4.0부터. 이 셋은 프로그램 자체의 페이로드를 위해 KMIP 작업의 번호도 받습니다([메시지](1))."
 
 #: docs/c/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, each an item that `kmip_message_extension_from_item` reads, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `kmip_batch_set_message_extensions` gives them to one request. `kmip_send_raw` and `kmip_send_operation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "응답의 확장 중 필수(critical)가 아닌 것은 프로그램이 볼 수 있도록 응답의 `message_extensions`에 오며, 각각 `kmip_message_extension_from_item`이 읽는 항목입니다. 라이브러리는 아는 것이 없으므로, 필수인 것이 있는 응답은 KMIP가 정한 대로 오류입니다. 배치에서는 `kmip_batch_set_message_extensions`가 요청 하나에 줍니다. `kmip_send_raw`와 `kmip_send_operation`은 이를 보내고 응답의 페이로드만 줍니다. 1.5.0부터."
 
 #: docs/c/vendors.md
 msgid "They are those of the library ([limits](1)), and one more that is the header's:"
-msgstr ""
+msgstr "라이브러리의 것과 같으며([한계](1)), 헤더에만 있는 것이 하나 더 있습니다:"
 
 #: docs/c/vendors.md
 msgid "**No typed readers.** Rust has a method per tag of a vendor; in C a vendor's item is read like any other item, by its tag."
-msgstr ""
+msgstr "**타입이 있는 읽기 함수가 없습니다.** Rust에는 벤더의 태그마다 메서드가 있습니다. C에서 벤더의 항목은 다른 모든 항목처럼 태그로 읽습니다."
 
 #: docs/c/diagnostics.md
 msgid "Diagnostics: seeing what happens"
-msgstr ""
+msgstr "진단: 일어나는 일 보기"
 
 #: docs/c/diagnostics.md
 msgid "Part of the [C guide](1). The tools are the same in every language and are explained once in [diagnostics.md](2); this page is how each is used from C."
-msgstr ""
+msgstr "[C 가이드](1)의 일부입니다. 도구는 모든 언어에서 같으며 [diagnostics.md](2)에 한 번 설명되어 있습니다. 이 페이지는 각각 C에서 사용하는 방법입니다."
 
 #: docs/c/diagnostics.md
 msgid "What sort of failure it is"
-msgstr ""
+msgstr "어떤 종류의 실패인지"
 
 #: docs/c/diagnostics.md
 msgid "The status ([errors](1))"
-msgstr ""
+msgstr "상태([오류](1))"
 
 #: docs/c/diagnostics.md
 msgid "`kmip_error_hint` ([errors](1))"
-msgstr ""
+msgstr "`kmip_error_hint`([오류](1))"
 
 #: docs/c/diagnostics.md
 msgid "Whether a request is valid, and what would be sent, without a server answering"
-msgstr ""
+msgstr "요청이 유효한지, 무엇을 보낼지. 서버의 응답 없이"
 
 #: docs/c/diagnostics.md
 msgid "What a server answered that the library does not read"
-msgstr ""
+msgstr "서버가 응답한 것 중 라이브러리가 읽지 않는 것"
 
 #: docs/c/diagnostics.md
 msgid "What a server answered that cannot be read at all (not TTLV, JSON or XML that is not KMIP)"
-msgstr ""
+msgstr "서버가 응답한 것 중 전혀 읽을 수 없는 것(TTLV가 아닌 것, KMIP가 아닌 JSON이나 XML)"
 
 #: docs/c/diagnostics.md
 msgid "What a number of KMIP means"
-msgstr ""
+msgstr "KMIP의 숫자가 뜻하는 것"
 
 #: docs/c/diagnostics.md
 msgid "[`kmip_value_name` and the like](1)"
-msgstr ""
+msgstr "[`kmip_value_name` 등](1)"
 
 #: docs/c/diagnostics.md
 msgid "What the library itself did: connections, pools, profiles, each request in short"
-msgstr ""
+msgstr "라이브러리 자체가 한 일: 연결, 풀, 프로필, 간략한 요청 각각"
 
 #: docs/c/diagnostics.md
 msgid "[Its logs](1): `kmip_log_set`, or `KMIPKIT_LOG` without touching the program"
-msgstr ""
+msgstr "[로그](1): `kmip_log_set`, 또는 프로그램을 건드리지 않고 `KMIPKIT_LOG`"
 
 #: docs/c/diagnostics.md
 msgid "The errors met first when starting, with what each looks like and its cure, are in [troubleshooting](1). [`diagnostics.c`](2) uses these tools against a server."
-msgstr ""
+msgstr "시작할 때 처음 만나는 오류는 각각의 모습과 해결 방법과 함께 [문제 해결](1)에 있습니다. [`diagnostics.c`](2)는 서버를 상대로 이 도구들을 사용합니다."
 
 #: docs/c/diagnostics.md
 msgid "Both take what `kmip_send_with` takes: the client, the number of the operation, the request and a `kmip_call` or null."
-msgstr ""
+msgstr "둘 다 `kmip_send_with`가 받는 것을 받습니다: 클라이언트, 작업의 번호, 요청, `kmip_call` 또는 널."
 
 #: docs/c/diagnostics.md
 msgid "`kmip_request_validate` makes, without sending anything, every check that needs no server: the request can be written in the KMIP version of the connection, uses nothing of a vendor that the declared product lacks, and fits in a message. Sending makes the same checks, so validating first is never required. It does not know what a particular server supports ([what it checks and what it does not](1))."
-msgstr ""
+msgstr "`kmip_request_validate`는 아무것도 보내지 않고 서버가 필요 없는 모든 확인을 합니다: 요청을 연결의 KMIP 버전으로 쓸 수 있는지, 선언한 제품에 없는 벤더의 것을 사용하지 않는지, 메시지에 들어가는지. 보낼 때도 같은 확인을 하므로 먼저 검증하는 것이 필수인 경우는 절대 없습니다. 특정 서버가 무엇을 지원하는지는 모릅니다([확인하는 것과 확인하지 않는 것](1))."
 
 #: docs/c/diagnostics.md
 msgid "`kmip_request_preview` gives the whole message as text, credentials included, without its secrets. The text is the caller's, to free with `kmip_string_free`."
-msgstr ""
+msgstr "`kmip_request_preview`는 시크릿을 제외하고, 자격 증명까지 포함한 메시지 전체를 텍스트로 줍니다. 텍스트는 호출자의 것이며 `kmip_string_free`로 해제합니다."
 
 #: docs/c/diagnostics.md
 msgid "Both need a client, and so a connection, because the checks depend on the KMIP version agreed with the server. A pool for threads has both too (from 1.4.0 on, [pools](1)) and opens no connection: before the first one, the request is checked for the newest version the options allow."
-msgstr ""
+msgstr "확인은 서버와 협상한 KMIP 버전에 달려 있으므로 둘 다 클라이언트, 즉 연결이 필요합니다. 스레드를 위한 풀에도 둘 다 있으며(1.4.0부터, [풀](1)) 연결을 열지 않습니다. 첫 연결 전에는 옵션이 허용하는 최신 버전으로 요청을 확인합니다."
 
 #: docs/c/diagnostics.md
 msgid "A function of the program that the client calls as each thing happens:"
-msgstr ""
+msgstr "일이 일어날 때마다 클라이언트가 호출하는 프로그램의 함수:"
 
 #: docs/c/diagnostics.md
 msgid "It is set where the client is made:"
-msgstr ""
+msgstr "클라이언트를 만드는 곳에서 설정합니다:"
 
 #: docs/c/diagnostics.md
 msgid "or on a client that already exists, with `kmip_client_set_trace(client, on_event, log, &error)`; a null function there removes the trace. `kmip_async_pool_set_trace` does it on an asynchronous pool ([changing the pool](1))."
-msgstr ""
+msgstr "또는 이미 있는 클라이언트에 `kmip_client_set_trace(client, on_event, log, &error)`로 설정하며, 널 함수를 주면 추적을 제거합니다. 비동기 풀에서는 `kmip_async_pool_set_trace`가 합니다([풀 바꾸기](1))."
 
 #: docs/c/diagnostics.md
 msgid "The text of a request, as `event->text` has it, and the message of its response, as `event->message` has it (against the test server, a *Get* of a key):"
-msgstr ""
+msgstr "`event->text`에 있는 대로의 요청의 텍스트와, `event->message`에 있는 대로의 그 응답의 메시지(테스트 서버를 상대로, 키의 *Get*):"
 
 #: docs/c/diagnostics.md
 msgid "The `text` of a response is its first line, `kmip: response after` and how long the server took, followed by that message. The key material is shown as its size only."
-msgstr ""
+msgstr "응답의 `text`는 `kmip: response after`와 서버가 걸린 시간이 있는 첫 줄이며, 그 메시지가 뒤따릅니다. 키 자료는 크기로만 보여 줍니다."
 
 #: docs/c/diagnostics.md
 msgid "What an event has"
-msgstr ""
+msgstr "이벤트에 있는 것"
 
 #: docs/c/diagnostics.md
 msgid "Field of `kmip_event`"
@@ -6733,195 +6731,195 @@ msgstr "`kmip_event`의 필드"
 
 #: docs/c/diagnostics.md
 msgid "Set for"
-msgstr ""
+msgstr "설정되는 이벤트"
 
 #: docs/c/diagnostics.md
 msgid "`sizeof(kmip_event)` of the library that made it: a field added in a later release is there only if `size` reaches it."
-msgstr ""
+msgstr "이를 만든 라이브러리의 `sizeof(kmip_event)`. 이후 릴리스에서 추가한 필드는 `size`가 거기에 미칠 때만 있습니다."
 
 #: docs/c/diagnostics.md
 msgid "All."
-msgstr ""
+msgstr "모두."
 
 #: docs/c/diagnostics.md
 msgid "Which event it is: the table below."
-msgstr ""
+msgstr "어떤 이벤트인지: 아래의 표."
 
 #: docs/c/diagnostics.md
 msgid "The whole event as text for a log. Its first line says what happened; a message follows on the next lines, and a hint on a line of its own."
-msgstr ""
+msgstr "로그를 위한 텍스트로 된 이벤트 전체. 첫 줄은 무슨 일이 일어났는지 말하고, 메시지는 다음 줄들에, 힌트는 별도의 줄에 있습니다."
 
 #: docs/c/diagnostics.md
 msgid "How long the server took, in microseconds."
-msgstr ""
+msgstr "서버가 걸린 시간. 마이크로초 단위."
 
 #: docs/c/diagnostics.md
 msgid "How long the whole call took, or how long it waited for a connection, in microseconds. From 1.2.0 on."
-msgstr ""
+msgstr "호출 전체가 걸린 시간, 또는 연결을 기다린 시간. 마이크로초 단위. 1.2.0부터."
 
 #: docs/c/diagnostics.md
 msgid "The kind of error (`KMIP_STATUS_*`) the call failed with; 0 if it succeeded. From 1.2.0 on."
-msgstr ""
+msgstr "호출이 실패한 오류의 종류(`KMIP_STATUS_*`). 성공했으면 0. 1.2.0부터."
 
 #: docs/c/diagnostics.md
 msgid "The server's *Result Reason* as KMIP names it (`Item Not Found`), or null. From 1.2.0 on."
-msgstr ""
+msgstr "KMIP가 부르는 대로의 서버의 *Result Reason*(`Item Not Found`), 또는 널. 1.2.0부터."
 
 #: docs/c/diagnostics.md
 msgid "The request of an asynchronous pool the event is of: the `user` given with its completion function. Null in the events of a client. From 1.4.0 on."
-msgstr ""
+msgstr "이벤트가 속한 비동기 풀의 요청: 완료 함수와 함께 준 `user`. 클라이언트의 이벤트에서는 널. 1.4.0부터."
 
 #: docs/c/diagnostics.md
 msgid "All, in an asynchronous pool."
-msgstr ""
+msgstr "비동기 풀에서는 모두."
 
 #: docs/c/diagnostics.md
 msgid "A field that is not set for an event is null or 0."
-msgstr ""
+msgstr "이벤트에 설정되지 않은 필드는 널이나 0입니다."
 
 #: docs/c/diagnostics.md
 msgid "A request message is about to be sent."
-msgstr ""
+msgstr "요청 메시지를 보내려는 참입니다."
 
 #: docs/c/diagnostics.md
 msgid "A response message arrived, before it is interpreted. Only one that is KMIP in its encoding: for JSON or XML that is not KMIP, or TTLV that is not valid, there is only `KMIP_EVENT_FAILED`."
-msgstr ""
+msgstr "해석하기 전에, 응답 메시지가 도착했습니다. 그 인코딩의 KMIP인 것만입니다. KMIP가 아닌 JSON이나 XML, 유효하지 않은 TTLV에는 `KMIP_EVENT_FAILED`만 있습니다."
 
 #: docs/c/diagnostics.md
 msgid "The connection was lost and is being opened again."
-msgstr ""
+msgstr "연결이 끊겨 다시 열고 있습니다."
 
 #: docs/c/diagnostics.md
 msgid "A request is being sent again, or connecting is being tried again (`connect_retry`)."
-msgstr ""
+msgstr "요청을 다시 보내고 있거나, 연결을 다시 시도하고 있습니다(`connect_retry`)."
 
 #: docs/c/diagnostics.md
 msgid "A call ended, once per call, after its `KMIP_EVENT_FAILED` if it failed: what metrics are made of ([metrics and traces](1)). From 1.2.0 on. From 1.4.0 on, also a request of an asynchronous pool that was cancelled under way (`kmip_async_pool_cancel`), with `error_kind` `KMIP_STATUS_CANCELLED`."
-msgstr ""
+msgstr "호출이 끝났습니다. 호출마다 한 번이며, 실패했으면 그 `KMIP_EVENT_FAILED` 뒤입니다: 메트릭의 재료입니다([메트릭과 트레이스](1)). 1.2.0부터. 1.4.0부터 진행 중에 취소된 비동기 풀의 요청(`kmip_async_pool_cancel`)도 `error_kind`가 `KMIP_STATUS_CANCELLED`인 이벤트를 줍니다."
 
 #: docs/c/diagnostics.md
 msgid "A program built for an older library ignores a `kind` it does not know."
-msgstr ""
+msgstr "더 오래된 라이브러리를 위해 빌드한 프로그램은 모르는 `kind`를 무시합니다."
 
 #: docs/c/diagnostics.md
 msgid "The rules of a trace function"
-msgstr ""
+msgstr "추적 함수의 규칙"
 
 #: docs/c/diagnostics.md
 msgid "**The event is lent.** It and its texts live only during the call: copy what is to be kept."
-msgstr ""
+msgstr "**이벤트는 빌려준 것입니다.** 이벤트와 그 텍스트는 호출하는 동안에만 사므로 보관할 것은 복사하세요."
 
 #: docs/c/diagnostics.md
 msgid "**It runs on the thread that made the request**, inside that request. With a pool, that is any of the threads that use the pool, perhaps several at once; with an asynchronous pool, the pool's own thread. A function that writes to something shared protects it."
-msgstr ""
+msgstr "요청 안에서, **요청을 한 스레드에서 실행됩니다.** 풀에서는 풀을 사용하는 스레드 중 어느 것이든 될 수 있고 여러 개가 동시일 수도 있습니다. 비동기 풀에서는 풀 자체의 스레드입니다. 공유하는 것에 쓰는 함수는 이를 보호합니다."
 
 #: docs/c/diagnostics.md
 msgid "**It must not use the client it traces.** The client is in the middle of a request."
-msgstr ""
+msgstr "**추적하는 클라이언트를 사용해서는 안 됩니다.** 클라이언트는 요청 중입니다."
 
 #: docs/c/diagnostics.md
 msgid "**`trace_user` must stay valid** for as long as the client, or the pool, that was given it; one replaced on an asynchronous pool, until the requests sent before have completed."
-msgstr ""
+msgstr "**`trace_user`는** 이를 받은 클라이언트나 풀만큼 오래 **유효해야 합니다.** 비동기 풀에서 대체된 것은 그 전에 보낸 요청이 완료될 때까지입니다."
 
 #: docs/c/diagnostics.md
 msgid "A trace is the program's, for one client: it sees every exchange of that client and nothing else. The library's own lines, for every client at once, are [its logs](1)."
-msgstr ""
+msgstr "추적은 프로그램의 것이고 클라이언트 하나에 대한 것입니다. 그 클라이언트의 모든 교환을 보며 다른 것은 보지 않습니다. 모든 클라이언트를 한꺼번에 다루는 라이브러리 자체의 줄은 [로그](1)입니다."
 
 #: docs/c/diagnostics.md
 msgid "Every Byte String and Big Integer is replaced by its size (`(32 bytes, hidden)`): keys, plaintext, ciphertext, IVs, signatures and digests are all hidden. A password, or another secret that is a text or a number, is replaced by `(hidden)`, without its size. Names and identifiers are shown ([what a trace never shows](1))."
-msgstr ""
+msgstr "모든 Byte String과 Big Integer는 크기로 대체됩니다(`(32 bytes, hidden)`). 키, 평문, 암호문, IV, 서명, 다이제스트가 모두 숨겨집니다. 비밀번호나, 텍스트나 숫자인 다른 시크릿은 크기 없이 `(hidden)`으로 대체됩니다. 이름과 식별자는 보여 줍니다([추적이 절대 보여 주지 않는 것](1))."
 
 #: docs/c/diagnostics.md
 msgid "Every response has three fields more than those of KMIP: `raw_ttlv`, `raw_json` and `raw_xml`. The one of the encoding the connection uses has the message the response was read from, byte for byte; the other two are empty. This one does have the secrets in it. It is the response's, and is erased and freed by `kmip_response_free`."
-msgstr ""
+msgstr "모든 응답에는 KMIP의 필드 외에 세 개가 더 있습니다: `raw_ttlv`, `raw_json`, `raw_xml`. 연결이 사용하는 인코딩의 것에 응답을 읽어 온 메시지가 바이트 그대로 있고 나머지 둘은 비어 있습니다. 여기에는 시크릿이 들어 있습니다. 응답의 것이며, `kmip_response_free`가 지우고 해제합니다."
 
 #: docs/c/diagnostics.md
 msgid "The payload as the server wrote it"
-msgstr ""
+msgstr "서버가 쓴 그대로의 페이로드"
 
 #: docs/c/diagnostics.md
 msgid "`kmip_send_raw` sends a request like `kmip_send_with` does and gives the payload of the response as an item, without the library reading it into a structure. It is for a server that answers something the library refuses (`KMIP_STATUS_INVALID_RESPONSE`), to see what it was. Nothing is set apart or rewritten: with `KMIP_UNREADABLE_ATTRIBUTES_KEEP` in the call, the connection or its profile, the attributes a typed response would put in `unread_attributes` are still where the server put them ([profiles](1)). It reads the message as `kmip_send_with` does until the payload: JSON or XML that is not KMIP (`the server's answer is not KMIP in JSON: ...`) fails here too, and over TTLV (`encoding` left at 0) the same request may be read ([diagnostics](2)), or `keep_unread_answer` keeps the answer in the error ([below](3)). The identifier check runs on a raw send too: a payload about another object than the request named is `KMIP_STATUS_INVALID_RESPONSE`, unless `identifier_check` is `KMIP_IDENTIFIER_CHECK_OFF` in the call or the connection ([options](4))."
-msgstr ""
+msgstr "`kmip_send_raw`는 `kmip_send_with`처럼 요청을 보내고, 라이브러리가 구조체로 읽지 않은 응답의 페이로드를 항목으로 줍니다. 라이브러리가 거부하는 것(`KMIP_STATUS_INVALID_RESPONSE`)을 응답하는 서버에서 그것이 무엇이었는지 보기 위한 것입니다. 따로 두거나 다시 쓰는 것은 없습니다. 호출, 연결, 그 프로필에 `KMIP_UNREADABLE_ATTRIBUTES_KEEP`이 있어도, 타입이 있는 응답이 `unread_attributes`에 넣을 속성은 여전히 서버가 둔 자리에 있습니다([프로필](1)). 페이로드까지는 `kmip_send_with`처럼 메시지를 읽습니다. KMIP가 아닌 JSON이나 XML(`the server's answer is not KMIP in JSON: ...`)은 여기서도 실패합니다. TTLV(0으로 둔 `encoding`)로는 같은 요청을 읽을 수도 있고([진단](2)), `keep_unread_answer`로 응답을 오류에 보관할 수도 있습니다([아래](3)). 식별자 확인은 원시 전송에도 실행됩니다. 요청이 지정한 것과 다른 객체에 관한 페이로드는, 호출이나 연결의 `identifier_check`가 `KMIP_IDENTIFIER_CHECK_OFF`가 아니면 `KMIP_STATUS_INVALID_RESPONSE`입니다([옵션](4))."
 
 #: docs/c/diagnostics.md
 msgid "`kmip_item_describe` gives any item as the same text a trace has, secrets hidden, one item per line (a line break in a text is written `\\n`, [diagnostics](1)); `kmip_item_encode` gives it in TTLV, JSON or XML with everything in it ([items and the three encodings](2)). The item is the caller's, to free with `kmip_item_free`; it is a *Response Payload* with no fields if the server sent no payload."
-msgstr ""
+msgstr "`kmip_item_describe`는 시크릿을 숨기고 한 줄에 항목 하나씩(텍스트의 줄 바꿈은 `\\n`으로 씀, [진단](1)), 추적에 있는 것과 같은 텍스트로 아무 항목이나 줍니다. `kmip_item_encode`는 모든 것이 들어 있는 TTLV, JSON, XML로 줍니다([항목과 세 인코딩](2)). 항목은 호출자의 것이며 `kmip_item_free`로 해제합니다. 서버가 페이로드를 보내지 않았으면 필드가 없는 *Response Payload*입니다."
 
 #: docs/c/diagnostics.md
 msgid "Through an asynchronous pool, `kmip_async_send_raw` does the same without waiting, with the same guarantee: the completion's `response` is the payload, a `const kmip_item *` lent for the call, with nothing set apart whatever `unreadable_attributes` says; `kmip_item_clone` keeps it."
-msgstr ""
+msgstr "비동기 풀에서는 `kmip_async_send_raw`가 기다리지 않고 같은 보장으로 같은 일을 합니다. 완료 함수의 `response`는 호출 동안 빌려주는 `const kmip_item *`인 페이로드이며, `unreadable_attributes`가 무엇이든 따로 두는 것이 없습니다. 보관하려면 `kmip_item_clone`을 쓰세요."
 
 #: docs/c/diagnostics.md
 msgid "An answer that cannot be read at all"
-msgstr ""
+msgstr "전혀 읽을 수 없는 응답"
 
 #: docs/c/diagnostics.md
 msgid "TTLV that is not valid, or JSON or XML that is not KMIP, gives no item: the trace has only the failure, and a raw send fails the same way. Tell the connection (`kmip_options.keep_unread_answer`) or the call (`kmip_call.keep_unread_answer`) how many bytes to keep, and read them from the error: `kmip_error_unread_answer` (the bytes as they arrived), `kmip_error_unread_answer_length` (the whole answer), `kmip_error_unread_answer_encoding`, and `kmip_error_unread_answer_text` (text, TTLV in hexadecimal, with a last line `[truncated: 12 of 93 bytes kept]` when only the start was kept). The example and the values are in [errors](1) and [options](2)."
-msgstr ""
+msgstr "유효하지 않은 TTLV나 KMIP가 아닌 JSON이나 XML은 항목을 주지 않습니다. 추적에는 실패만 있고 원시 전송도 똑같이 실패합니다. 연결(`kmip_options.keep_unread_answer`)이나 호출(`kmip_call.keep_unread_answer`)에 몇 바이트를 보관할지 지정하고 오류에서 읽으세요: `kmip_error_unread_answer`(도착한 그대로의 바이트), `kmip_error_unread_answer_length`(응답 전체), `kmip_error_unread_answer_encoding`, `kmip_error_unread_answer_text`(텍스트. TTLV는 16진수로, 앞부분만 보관했으면 마지막 줄은 `[truncated: 12 of 93 bytes kept]`). 예제와 값은 [오류](1)와 [옵션](2)에 있습니다."
 
 #: docs/c/diagnostics.md
 msgid "It is off by default: the answer can hold keys and passwords, and neither the message, the hint nor the trace shows it. Keep it while diagnosing, and do not write it to a log others read."
-msgstr ""
+msgstr "응답에는 키와 비밀번호가 있을 수 있고, 메시지도 힌트도 추적도 이를 보여 주지 않으므로 기본적으로 꺼져 있습니다. 진단하는 동안 보관하고, 다른 사람이 읽는 로그에는 쓰지 마세요."
 
 #: docs/c/diagnostics.md
 msgid "Names for numbers"
-msgstr ""
+msgstr "숫자의 이름"
 
 #: docs/c/diagnostics.md
 msgid "A field of a response is a number. These functions give the text KMIP has for it; each returns text that is the library's and lasts as long as the program, or null for a number it does not know (a vendor's, or one of a newer KMIP)."
-msgstr ""
+msgstr "응답의 필드는 숫자입니다. 다음 함수들은 KMIP에 있는 그 텍스트를 줍니다. 각각 라이브러리의 것이며 프로그램만큼 오래가는 텍스트를 반환하고, 모르는 숫자(벤더의 것이나 더 새로운 KMIP의 것)이면 널을 반환합니다."
 
 #: docs/c/diagnostics.md
 msgid "The name of a value of the enumeration that the field with that tag holds."
-msgstr ""
+msgstr "그 태그의 필드가 담는 열거형의 값의 이름."
 
 #: docs/c/diagnostics.md
 msgid "`kmip_value_name(KMIP_TAG_STATE, 2)` is `\"Active\"`"
-msgstr ""
+msgstr "`kmip_value_name(KMIP_TAG_STATE, 2)`는 `\"Active\"`"
 
 #: docs/c/diagnostics.md
 msgid "The name of an operation: the tag says which enumeration."
-msgstr ""
+msgstr "작업의 이름: 태그가 어느 열거형인지 말합니다."
 
 #: docs/c/diagnostics.md
 msgid "The name of a tag."
-msgstr ""
+msgstr "태그의 이름."
 
 #: docs/c/diagnostics.md
 msgid "The name of a status of the library."
-msgstr ""
+msgstr "라이브러리의 상태의 이름."
 
 #: docs/c/diagnostics.md
 msgid "A KMIP version (`kmip_client_version`, `KMIP_VERSION_*`, `kmip_item_get_protocol_version`) as people write it; also one the library does not speak."
-msgstr ""
+msgstr "사람이 쓰는 대로의 KMIP 버전(`kmip_client_version`, `KMIP_VERSION_*`, `kmip_item_get_protocol_version`). 라이브러리가 쓰지 않는 버전도 됩니다."
 
 #: docs/c/diagnostics.md
 msgid "The bits of a mask, by name; a bit KMIP does not define is written as its number. The text is the caller's, to free with `kmip_string_free`."
-msgstr ""
+msgstr "이름으로 된 마스크의 비트들. KMIP가 정의하지 않는 비트는 숫자로 씁니다. 텍스트는 호출자의 것이며 `kmip_string_free`로 해제합니다."
 
 #: docs/c/diagnostics.md
 msgid "Whether a KMIP version defines a tag."
-msgstr ""
+msgstr "KMIP 버전이 태그를 정의하는지."
 
 #: docs/c/diagnostics.md
 msgid "`false` for `KMIP_TAG_PROTECTION_STORAGE_MASK` and `KMIP_VERSION_2_0`"
-msgstr ""
+msgstr "`KMIP_TAG_PROTECTION_STORAGE_MASK`와 `KMIP_VERSION_2_0`이면 `false`"
 
 #: docs/c/diagnostics.md
 msgid "The library can say what it does, as lines of text: connections opened and closed, pools, profiles, listeners, each request and response in short, each message without its secrets. They are off by default, and cost nothing then. Two ways turn them on."
-msgstr ""
+msgstr "라이브러리는 자신이 하는 일을 텍스트 줄로 말할 수 있습니다: 열고 닫은 연결, 풀, 프로필, 리스너, 간략한 요청과 응답 각각, 시크릿을 제외한 메시지 각각. 기본적으로 꺼져 있으며 그때는 비용이 들지 않습니다. 켜는 방법은 두 가지입니다."
 
 #: docs/c/diagnostics.md
 msgid "**Without touching the program**, from the environment, which the library reads once, when it is first used:"
-msgstr ""
+msgstr "**프로그램을 건드리지 않고**, 라이브러리가 처음 사용될 때 한 번 읽는 환경 변수로:"
 
 #: docs/c/diagnostics.md
 msgid "The level is `off`, `error`, `warn`, `info`, `debug` or `trace`, in any case. A value that is not one leaves the logs off and says so in one line on the standard error. The file is appended to, never truncated, and made readable by its owner only (mode 0600 on Unix); if it cannot be opened, the lines go to the standard error, and one line says why. `kmip_abi_version` and `kmip_library_version` do not read the environment; every other function does, the first time."
-msgstr ""
+msgstr "수준은 대소문자와 관계없이 `off`, `error`, `warn`, `info`, `debug`, `trace`입니다. 이 중 하나가 아닌 값이면 로그는 꺼진 채로 있으며, 표준 오류에 한 줄로 그렇다고 말합니다. 파일은 절대 자르지 않고 뒤에 덧붙이며, 소유자만 읽을 수 있게 만듭니다(Unix에서 모드 0600). 열 수 없으면 줄은 표준 오류로 가고, 한 줄이 이유를 말합니다. `kmip_abi_version`과 `kmip_library_version`은 환경 변수를 읽지 않습니다. 다른 모든 함수는 처음에 읽습니다."
 
 #: docs/c/diagnostics.md
 msgid "**From the program**, with `kmip_log_set`: the level (`KMIP_LOG_OFF` to `KMIP_LOG_TRACE`), and a `kmip_log_function` that receives each line, or null for the standard error. What the program says wins over the environment, and if `kmip_log_set` is called before anything else the environment is not read: its file is not opened. `kmip_log_level` says the level in force."
-msgstr ""
+msgstr "**프로그램에서**, `kmip_log_set`으로: 수준(`KMIP_LOG_OFF`부터 `KMIP_LOG_TRACE`까지)과, 줄마다 받는 `kmip_log_function` 또는 표준 오류를 뜻하는 널. 프로그램이 지정한 것이 환경 변수보다 우선하며, 무엇보다 먼저 `kmip_log_set`을 호출하면 환경 변수를 읽지 않고 그 파일도 열지 않습니다. `kmip_log_level`은 적용 중인 수준을 말합니다."
 
 #: docs/c/diagnostics.md
 msgid "The rules of the function: it is called from any thread, also from several at once, so what it writes to is protected; it must return; its texts are lent for the call only. A line the function itself makes the library write is dropped, not sent back to it. `kmip_log_set` does not call it: its first line is of what the library does next."
