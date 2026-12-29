@@ -1047,7 +1047,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`InsecureSkipVerification: true` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
-msgstr ""
+msgstr "`InsecureSkipVerification: true` akzeptiert jedes Zertifikat. Die Verbindung ist dann verschlüsselt, aber nicht authentifiziert: Wer sie abfangen kann, liest und ändert jede Nachricht. Es ist für Tests gegen Server mit Wegwerfzertifikaten da, und für nichts anderes."
 
 #: docs/go/connecting.md
 msgid "A KMIP server identifies the user by the certificate the client presents: the profiles of KMIP 2.0 and 2.1 require it, and those of 3.0 recommend it. The certificate and its private key are given in one of three forms:"
@@ -1103,7 +1103,7 @@ msgstr "`CRLPEM` nimmt dieselben Listen aus dem Speicher, für ein Programm ohne
 
 #: docs/go/connecting.md
 msgid "`Options.CheckTLS` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`Options.CheckTLS` liest die Dateien und gibt alles an OpenSSL, wie es das Verbinden tut, und behält nichts. Es wird nichts gesendet und kein Name aufgelöst, ein Programm kann also bei seinem Start sagen, was an seiner Konfiguration falsch ist:"
 
 #: docs/go/connecting.md
 msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one field, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
@@ -1235,7 +1235,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "By default `Connect` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
-msgstr ""
+msgstr "Standardmäßig fragt `Connect` den Server, welche Versionen er spricht (*Discover Versions*), und verwendet die erste seiner Liste, die der Client auch hat. Das Programm kann das einengen:"
 
 #: docs/go/connecting.md
 msgid "`client.Version()` says which one the connection speaks (`Version30`, `Version21`, `Version20`; it prints as `2.1`). The methods are the same in every version. What a version does not have is refused before it is sent, with an `*Error` whose `NotInVersion` is true ([versioning.md](1))."

@@ -1323,7 +1323,7 @@ msgstr "Die Datei braucht die Liste **jeder** Zertifizierungsstelle der Kette, a
 
 #: docs/c/connecting.md
 msgid "`kmip_options_check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`kmip_options_check_tls` liest die Dateien und gibt alles an OpenSSL, wie es das Verbinden tut, und behält nichts. Es wird nichts gesendet und kein Name aufgelöst, ein Programm kann also bei seinem Start sagen, was an seiner Konfiguration falsch ist:"
 
 #: docs/c/connecting.md
 msgid "KMIP travels in two ways, each usually on its own port of the server: straight over TLS (the default) or as HTTPS `POST` requests. The port is 5696 if it is not said, for both; Cosmian KMS has HTTPS on 9998. And in three encodings: TTLV (the default, which every KMIP server has), JSON or XML."

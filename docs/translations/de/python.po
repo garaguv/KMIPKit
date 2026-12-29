@@ -895,7 +895,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`Options.check_tls` liest die Dateien und gibt alles an OpenSSL, wie es das Verbinden tut, und behält nichts. Es wird nichts gesendet und kein Name aufgelöst, ein Programm kann also bei seinem Start sagen, was an seiner Konfiguration falsch ist:"
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"

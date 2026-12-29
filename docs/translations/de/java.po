@@ -887,7 +887,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "`.insecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
-msgstr ""
+msgstr "`.insecureSkipVerification(true)` akzeptiert jedes Zertifikat. Die Verbindung ist dann verschlüsselt, aber nicht authentifiziert: Wer sie abfangen kann, liest und ändert jede Nachricht. Es ist für Tests gegen Server mit Wegwerfzertifikaten da, und für nichts anderes."
 
 #: docs/java/connecting.md
 msgid "Without `keyPassphrase`, an encrypted key is a `KmipException` of kind `CONFIGURATION` at once, with a hint that names the setting: nothing asks for the passphrase on the terminal. A key that is not encrypted ignores it."
@@ -923,7 +923,7 @@ msgstr "Die Datei braucht die Liste **jeder** Zertifizierungsstelle der Kette, a
 
 #: docs/java/connecting.md
 msgid "`ClientOptions.checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`ClientOptions.checkTls` liest die Dateien und gibt alles an OpenSSL, wie es das Verbinden tut, und behält nichts. Es wird nichts gesendet und kein Name aufgelöst, ein Programm kann also bei seinem Start sagen, was an seiner Konfiguration falsch ist:"
 
 #: docs/java/connecting.md
 msgid "The HTTPS requests are made by the native library too, not by `java.net.http`: no proxy setting of the JVM applies."
@@ -1035,7 +1035,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "By default `Client.connect` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
-msgstr ""
+msgstr "Standardmäßig fragt `Client.connect` den Server, welche Versionen er spricht (*Discover Versions*), und verwendet die erste seiner Liste, die der Client auch hat. Das Programm kann das einengen:"
 
 #: docs/java/connecting.md
 msgid "`client.version()` says which one the connection speaks. All those the server lists, those this library does not speak too, are in its answer to *Discover Versions*, which `ProtocolVersion` reads:"
