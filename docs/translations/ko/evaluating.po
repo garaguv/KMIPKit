@@ -1071,7 +1071,7 @@ msgstr "따라서 이 라이브러리는 전송 보안과 프로그램에서 하
 
 #: docs/evaluating/licensing.md
 msgid "What the project is under the European Cyber Resilience Act is in [Preparing an audit](1)."
-msgstr "유럽 사이버 복원력법(Cyber Resilience Act)에서 이 프로젝트가 무엇인지는 [감사 준비하기](1)에 있습니다."
+msgstr "유럽 사이버 복원력법(Cyber Resilience Act)에서 이 프로젝트가 무엇인지는 [감사 준비](1)에 있습니다."
 
 #: docs/evaluating/licensing.md
 msgid "KMIPKit is not affiliated with or endorsed by OASIS, nor by any vendor whose product is named in this repository. Product names are used to say what was tested."
@@ -5295,7 +5295,7 @@ msgstr "봉투 암호화는 프로젝트 밖의 누구도 검토하지 않았으
 
 #: docs/evaluating/stack.md
 msgid "The stack of the caller's thread"
-msgstr "호출하는 스레드의 스택"
+msgstr "호출한 스레드의 스택"
 
 #: docs/evaluating/stack.md
 msgid "How much stack each call of the library uses, measured: what a thread must have left when it calls, from any language. The calls run in the thread that makes them, except those of the [probe](1) and what an asynchronous pool does in its own."
@@ -6199,7 +6199,7 @@ msgstr "1.2.0까지의 편집기 플러그인 두 개(`vscode`와 `jetbrains`)�
 
 #: docs/evaluating/audits.md
 msgid "Preparing an audit"
-msgstr "감사 준비하기"
+msgstr "감사 준비"
 
 #: docs/evaluating/audits.md
 msgid "For whoever has to show an auditor how a system with KMIPKit meets a standard. Each table says what the text asks, what the library gives and what stays with your organisation."
@@ -6839,4 +6839,4 @@ msgstr "없다고 알려진 것"
 
 #: docs/evaluating/audits.md
 msgid "[Known gaps](1)"
-msgstr "[알려진 부족한 점](1)"
+msgstr "[아직 없는 기능](1)"
