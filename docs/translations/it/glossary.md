@@ -82,6 +82,7 @@ parola che qui manca la aggiunge nella stessa modifica.
 | completion function | funzione di completamento |
 | compromise (the reason of a *Revoke*) | compromissione |
 | connect, connection | connettersi, connessione |
+| constraints (of a server) | vincoli |
 | credential | credenziale |
 | crypto-agility | agilità crittografica |
 | cryptography | crittografia |
@@ -200,6 +201,7 @@ parola che qui manca la aggiunge nella stessa modifica.
 | sample | esempio |
 | seal, open (an envelope) | sigillare, aprire |
 | secret | segreto |
+| seed | seme |
 | serial (of a policy) | numero di serie |
 | server profile | profilo del server; «il profilo di un server», «i profili dei server» |
 | shared secret | segreto condiviso |
@@ -220,6 +222,7 @@ parola che qui manca la aggiunge nella stessa modifica.
 | tape, tape library, drive | nastro, libreria di nastri, unità |
 | test vector | vettore di test |
 | threat model | modello delle minacce |
+| TLS session | sessione TLS |
 | throwaway certificates | certificati usa e getta |
 | trace | traccia |
 | transport | trasporto |
@@ -230,6 +233,7 @@ parola che qui manca la aggiunge nella stessa modifica.
 | vendor, vendor extension | produttore, estensione del produttore |
 | verification | verifica |
 | warning (the block) | avviso |
+| whole handshake | handshake intero |
 | win over, come before (a setting) | prevalere su |
 | wrap, unwrap | fare il wrapping, annullare il wrapping |
 | wrapped key | chiave con wrapping |

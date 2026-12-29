@@ -12463,7 +12463,7 @@ msgstr "Una chiave i cui dati si possono cifrare di nuovo, data una volta per og
 
 #: docs/cli/crypto.md
 msgid "Lets the data come here in clear and go back, for a server that does not decrypt and encrypt in one message. They are erased, and never written"
-msgstr "Lascia che i dati vengano qui in chiaro e tornino indietro, per un server che non decifra e cifra in un solo messaggio. Si cancellano, e non si scrivono mai"
+msgstr "Lascia che i dati vengano qui in chiaro e tornino indietro, per un server che non sa decifrare e cifrare in un solo messaggio. Si cancellano, e non si scrivono mai"
 
 #: docs/cli/crypto.md
 msgid "Without `--old-key`, the key `ID` has to be the one in use, or one that it replaced, as the links of the server say (`policy rotate` and `policy migrate` make them), and the data have to have a tag of 12 bytes or more that the server checks (GCM, CCM). With `--old-key`, the data may be of a key that no link leads to, or in a mode without a tag: that they are what that key encrypted, you say it ([why](1))."
