@@ -2875,107 +2875,107 @@ msgstr "서버와 포트는 그 실행의 것이어야 합니다. 되풀이할 �
 
 #: docs/rust/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `run_id` itself), `cleanup_run` with `run_id` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**생성 기록이 없으면** 강제로 종료된 프로세스는 무엇을 만들었는지 말하는 것을 남기지 않습니다. 프로그램이 실행의 식별자를 알면(`run_id`를 직접 설정했음) `run_id`를 준 `cleanup_run`이 이름으로 객체를 찾습니다. 이름으로 객체를 찾고 각각의 *Name*을 말하는 서버에서만 동작합니다. 어느 것도 없으면 서버의 도구로 객체를 찾아야 합니다. 이름은 `kmipkit-probe-`로 시작합니다."
 
 #: docs/rust/probe.md
 msgid "The ledger is the only file `run` and `cleanup_run` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `Exit::Failed`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "생성 기록은 `run`과 `cleanup_run`이 쓰는 유일한 파일입니다. 실행에는 아직 파일이 없는 경로가 필요합니다. 파일을 만들 수 없으면 아무것도 측정하지 않고 `Exit::Failed`로 끝납니다. 남은 것이 없으면 파일을 삭제해도 됩니다. 라이브러리는 삭제하지 않습니다."
 
 #: docs/rust/vendors.md
 msgid "Part of the [Rust guide](1). KMIP lets a product add tags of its own (`540000` to `54FFFF`) and values to the enumerations of the standard (from `80000000`). A program that uses only what KMIP defines needs nothing of this page. Why the library never takes a vendor's number for anything until the program says whose it is, how the tables are made, and how a vendor is added, is the same in every language and is in [vendors.md](2)."
-msgstr ""
+msgstr "[Rust 가이드](1)의 일부입니다. KMIP에서는 제품이 자체 태그(`540000`부터 `54FFFF`까지)와 표준 열거형의 값(`80000000`부터)을 추가할 수 있습니다. KMIP가 정의하는 것만 사용하는 프로그램에는 이 페이지의 어떤 것도 필요 없습니다. 프로그램이 누구의 것인지 말할 때까지 라이브러리가 벤더의 번호를 절대 무엇으로도 해석하지 않는 이유, 표를 만드는 방법, 벤더를 추가하는 방법은 모든 언어에서 같으며 [vendors.md](2)에 있습니다."
 
 #: docs/rust/vendors.md
 msgid "What the crate has"
-msgstr ""
+msgstr "크레이트에 있는 것"
 
 #: docs/rust/vendors.md
 msgid "`kmipkit::vendors` has a module per product the library has the tables of, generated from them: today one, `vendors::cosmian`, for Cosmian KMS ([what is included](1)). Each module has the product's tables as data (`VENDOR`), the product at a version (`version(major, minor, patch)`), its tags (`Tag`), one enum per enumeration it extends, and the trait `Extensions` that reads its items from a response ([the generated module](2))."
-msgstr ""
+msgstr "`kmipkit::vendors`에는 라이브러리에 표가 있는 제품마다, 표에서 생성한 모듈이 있습니다. 현재는 Cosmian KMS를 위한 `vendors::cosmian` 하나입니다([포함된 것](1)). 모듈마다 데이터로 된 제품의 표(`VENDOR`), 한 버전의 제품(`version(major, minor, patch)`), 태그(`Tag`), 확장하는 열거형마다의 열거형, 그리고 응답에서 항목을 읽는 트레이트 `Extensions`가 있습니다([생성된 모듈](2))."
 
 #: docs/rust/vendors.md
 msgid "A vendor's enumeration value converts into the `Enumerated<..>` of the standard enumeration, so it is accepted wherever that one is (as a number, for the enumerations KMIP defines no values for, like *Opaque Data Type*)."
-msgstr ""
+msgstr "벤더의 열거형 값은 표준 열거형의 `Enumerated<..>`로 변환되므로, 그 열거형을 받는 곳이면 어디서든 받습니다(*Opaque Data Type*처럼 KMIP가 값을 정의하지 않는 열거형에서는 숫자로)."
 
 #: docs/rust/vendors.md
 msgid "`Tag::item(value)` and `Tag::structure(fields)` build an item with a vendor's tag."
-msgstr ""
+msgstr "`Tag::item(value)`와 `Tag::structure(fields)`는 벤더의 태그가 있는 항목을 만듭니다."
 
 #: docs/rust/vendors.md
 msgid "`attribute` takes a vendor's item as it takes a KMIP attribute: an item is `Attribute::Other(item)`, sent as it is. `extension_field` adds a field of the request payload, not an attribute; it belongs to the call, not to the request structure: a request put in a `Batch` with `into_request()` does not carry it. There, `Batch::extensions(&receipt, fields)` gives it to one request."
-msgstr ""
+msgstr "`attribute`는 KMIP 속성처럼 벤더의 항목도 받습니다. 항목은 그대로 보내는 `Attribute::Other(item)`입니다. `extension_field`는 속성이 아니라 요청 페이로드의 필드를 추가합니다. 요청 구조체가 아니라 호출에 속하므로, `into_request()`로 `Batch`에 넣은 요청은 이를 옮기지 않습니다. 거기에서는 `Batch::extensions(&receipt, fields)`로 한 요청에 줍니다."
 
 #: docs/rust/vendors.md
 msgid "`.values_as_given()` of a call, of `CallOptions` or of a `Batch` (from 1.5.0 on) sends the values of enumerations as the numbers given, without checking that the KMIP version of the connection defines them: a value of KMIP 3.0 on a 2.1 connection, to a server that accepts it. Everything else is checked as always. A vendor's value never needs it. In a batch, say it before adding the requests."
-msgstr ""
+msgstr "호출, `CallOptions`, `Batch`의 `.values_as_given()`(1.5.0부터)은 연결의 KMIP 버전이 정의하는지 확인하지 않고 열거형의 값을 받은 숫자 그대로 보냅니다. 2.1 연결에서 KMIP 3.0의 값을, 이를 받아들이는 서버에 보내는 경우입니다. 나머지는 모두 평소처럼 확인합니다. 벤더의 값에는 절대 필요하지 않습니다. 배치에서는 요청을 추가하기 전에 지정하세요."
 
 #: docs/rust/vendors.md
 msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Identification* and its *Attribute Name*, both compared exactly ([vendors.md](1)). The pair is the name wherever one is taken:"
-msgstr ""
+msgstr "*Vendor Attribute*에는 자체 태그가 없습니다. *Vendor Identification*과 *Attribute Name*으로 지정하며, 둘 다 정확히 비교합니다([vendors.md](1)). 이름을 받는 곳이면 어디서든 이 쌍이 이름입니다:"
 
 #: docs/rust/vendors.md
 msgid "`VendorAttribute::find` gives the *Attribute Value* of the first attribute with this name that has one, or `None` if none has. A request with a list of attributes takes one with `.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "`VendorAttribute::find`는 이 이름의 속성 중 *Attribute Value*가 있는 첫 번째 것의 값을 주며, 하나도 없으면 `None`입니다. 속성 목록이 있는 요청은 `.vendor_attribute(name, value)`로 하나를 받습니다. Cosmian KMS의 이름은 각각 벤더가 있는 상수입니다([목록](1)). 1년 동안 유효한 인증서:"
 
 #: docs/rust/vendors.md
 msgid "The value is a `ttlv::Value`, which these convert into:"
-msgstr ""
+msgstr "값은 `ttlv::Value`이며, 다음이 이것으로 변환됩니다:"
 
 #: docs/rust/vendors.md
 msgid "A constant is of an enum, `cosmian::Attribute`: `name()` is the *Attribute Name*, and `cosmian::Attribute::VENDOR_IDENTIFICATION` the vendor. For a server that was given another vendor, write the pair: `(\"other\", cosmian::Attribute::Tag.name())`."
-msgstr ""
+msgstr "상수는 열거형 `cosmian::Attribute`의 것입니다. `name()`은 *Attribute Name*이고, `cosmian::Attribute::VENDOR_IDENTIFICATION`은 벤더입니다. 다른 벤더를 지정한 서버에는 쌍을 쓰세요: `(\"other\", cosmian::Attribute::Tag.name())`."
 
 #: docs/rust/vendors.md
 msgid "A vendor's structure that programs need often has a type of its own, written by hand next to the generated module (`crates/kmipkit/src/vendors/structures/`) and reached through it. Cosmian KMS has one: `cosmian::CertificateAttributes`, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too; `to_ttlv()` writes them all ([interop.md](1))."
-msgstr ""
+msgstr "프로그램에 자주 필요한 벤더의 구조체에는, 생성된 모듈 옆에 직접 작성하고(`crates/kmipkit/src/vendors/structures/`) 그 모듈을 통해 접근하는 자체 타입이 있습니다. Cosmian KMS에는 하나가 있습니다: *Certify*의 주체와 발급자인 `cosmian::CertificateAttributes`이며, KMIP 2.1 §4.6의 필드 24개가 이름으로 있습니다. 서버는 빈 것까지 모든 필드가 들어 있지 않으면 구조체를 거부합니다. `to_ttlv()`는 모두 씁니다([interop.md](1))."
 
 #: docs/rust/vendors.md
 msgid "Every response has an `extensions` field: the fields of its payload whose tag is in the extension range, as they arrived ([vendors.md](1)). An attribute the library has no variant for is `Attribute::Other`. A vendor's trait reads them:"
-msgstr ""
+msgstr "모든 응답에는 `extensions` 필드가 있습니다. 페이로드에서 태그가 확장 범위에 있는 필드이며, 도착한 그대로입니다([vendors.md](1)). 라이브러리에 변형이 없는 속성은 `Attribute::Other`입니다. 벤더의 트레이트가 이를 읽습니다:"
 
 #: docs/rust/vendors.md
 msgid "A method returns `None` if the item is not there and fails if it is there with another type (which is what happens when the server is not that vendor's). `ExtensionItems::extension_item(tag)` gives any item by tag, for what no table has."
-msgstr ""
+msgstr "메서드는 항목이 없으면 `None`을 반환하고, 다른 타입으로 있으면 실패합니다(서버가 그 벤더의 것이 아닐 때 일어나는 일입니다). `ExtensionItems::extension_item(tag)`는 표에 없는 것을 위해 태그로 아무 항목이나 줍니다."
 
 #: docs/rust/vendors.md
 msgid "`Client::add_vendor` says it after connecting, with the same effect from then on, JSON and XML names included. A server's profile may say it too: `profiles::cosmian_kms(\"5.30.0\")` declares `vendors::cosmian` at 5.30.0. With a version, a request that uses something of that vendor which the version does not have fails with `Error::NotInProduct`, before anything is sent ([what \"does not have\" means](1))."
-msgstr ""
+msgstr "`Client::add_vendor`는 연결한 뒤에 이를 지정하며, 그때부터 JSON과 XML의 이름까지 효과가 같습니다. 서버의 프로필도 지정할 수 있습니다. `profiles::cosmian_kms(\"5.30.0\")`은 5.30.0의 `vendors::cosmian`을 선언합니다. 버전이 있으면, 그 버전에 없는 벤더의 것을 사용하는 요청은 무언가를 보내기 전에 `Error::NotInProduct`로 실패합니다([\"없다\"의 의미](1))."
 
 #: docs/rust/vendors.md
 msgid "With `.vendor(..)`, the names of that vendor are read, after those of KMIP. `.extension_names(ExtensionNames::ByName)` writes the items of the declared vendors by name; the default, `Hexadecimal`, is the standard form. A call or a batch may say it for its own message (`client.certify(..).extension_names(ExtensionNames::ByName)`), and the server's profile may say it for the connection ([why](1))."
-msgstr ""
+msgstr "`.vendor(..)`가 있으면 KMIP의 이름 다음으로 그 벤더의 이름을 읽습니다. `.extension_names(ExtensionNames::ByName)`은 선언한 벤더의 항목을 이름으로 씁니다. 기본값인 `Hexadecimal`은 표준 형식입니다. 호출이나 배치는 자신의 메시지에(`client.certify(..).extension_names(ExtensionNames::ByName)`), 서버의 프로필은 연결에 이를 지정할 수 있습니다([이유](1))."
 
 #: docs/rust/vendors.md
 msgid "For a transport built by hand, `TlsTransport::with_naming` and `HttpsTransport::with_naming` take a `codec::Naming` (which also says which of the forms the Profiles allow KMIP's own items are written in: [profiles.md](1)); `Settings::naming` makes one from the settings of a client. The codec functions are `json::encode_naming` / `decode_naming` and the same in `xml`; `codec::describe_naming` writes an item as text for a person with what is of its vendors by name."
-msgstr ""
+msgstr "직접 만든 전송에서는 `TlsTransport::with_naming`과 `HttpsTransport::with_naming`이 `codec::Naming`을 받습니다(Profiles가 허용하는 형식 중 KMIP 자체의 항목을 어느 것으로 쓰는지도 여기서 지정함: [profiles.md](1)). `Settings::naming`은 클라이언트의 설정에서 이를 만듭니다. 코덱 함수는 `json::encode_naming` / `decode_naming`과 `xml`의 같은 것입니다. `codec::describe_naming`은 벤더의 것을 이름으로 보여 주며, 사람을 위한 텍스트로 항목을 씁니다."
 
 #: docs/rust/vendors.md
 msgid "An application can describe a vendor this library does not include, in its own code, with the same types the generated modules use:"
-msgstr ""
+msgstr "애플리케이션은 이 라이브러리에 없는 벤더를, 생성된 모듈이 사용하는 것과 같은 타입으로 자체 코드에서 기술할 수 있습니다:"
 
 #: docs/rust/vendors.md
 msgid "Or it reads the description from a file, a `vendor.yaml` in [the format of the library's own tables](1), with the feature `profile-files`: the way the other seven languages have."
-msgstr ""
+msgstr "또는 `profile-files` feature로, [라이브러리 자체 표의 형식](1)으로 된 `vendor.yaml` 파일에서 기술을 읽습니다. 다른 일곱 언어에 있는 방법입니다."
 
 #: docs/rust/vendors.md
 msgid "The file is loaded for the rest of the program, and `vendors::find` and `vendors::all` have it too. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be: a `vendors::LoadError`, whose text has them all, and whose `others` are those after the first (`kmipkit vendor check` says the same [before a program does](1)). One that says something else than the tables the library has of that product is refused too. Its vendor attributes are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr ""
+msgstr "파일은 프로그램이 끝날 때까지 불러온 상태로 있으며, `vendors::find`와 `vendors::all`에도 있습니다. 같은 파일을 다시 불러와도 바뀌는 것은 없습니다. 형식에 맞지 않는 파일은 잘못된 것을 모두, 각각 줄과 무엇이어야 하는지와 함께 말하며 거부합니다. `vendors::LoadError`이며, 텍스트에 모두 있고 `others`는 첫 번째 뒤의 것들입니다(`kmipkit vendor check`는 [프로그램보다 먼저](1) 같은 것을 알려 줌). 라이브러리에 있는 그 제품의 표와 다른 것을 말하는 파일도 거부합니다. 벤더 속성은 확인하지만 보관하지 않습니다. 표가 필요 없기 때문입니다([벤더와 이름으로](2)). 1.5.0부터. `format`이 없는 그때의 파일도 여전히 불러옵니다."
 
 #: docs/rust/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag: `acme.value_named(tag.id(), \"DarkRed\")`, `tag` being the one that `acme.tag_named(\"RackColor\")` gives. From 1.6.0 on."
-msgstr ""
+msgstr "제품 자체의 열거형은 이름이 그 태그의 이름이며, 값은 그 태그로 요청합니다: `acme.value_named(tag.id(), \"DarkRed\")`. `tag`는 `acme.tag_named(\"RackColor\")`가 주는 것입니다. 1.6.0부터."
 
 #: docs/rust/vendors.md
 msgid "To have the types of the product in the library, for everybody: [adding a vendor](1)."
-msgstr ""
+msgstr "모두를 위해 제품의 타입을 라이브러리에 넣으려면: [벤더 추가하기](1)."
 
 #: docs/rust/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client::send_operation` (or the same method of `aio::Client`). What comes back is the *Response Payload* as the server sent it:"
-msgstr ""
+msgstr "KMIP가 정의하지 않는, 번호가 `0x80000000`부터 `0x8FFFFFFF`까지인 작업은 번호와 *Request Payload*의 필드로, `Client::send_operation`(또는 `aio::Client`의 같은 메서드)으로 요청합니다. 돌아오는 것은 서버가 보낸 그대로의 *Response Payload*입니다:"
 
 #: docs/rust/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch::add_operation`, whose answer `BatchResults::payload` gives. From 1.4.0 on. The same two take the number of an operation of KMIP, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "다른 것과 같은 호출입니다: 연결의 버전, 자격 증명, 헤더, 오류, 추적. 라이브러리는 작업이 무엇을 하는지 알 수 없으므로, 요청의 어떤 부분도 보내지 않았을 때만 다시 보냅니다. 배치에서는 `Batch::add_operation`이며, 그 응답은 `BatchResults::payload`가 줍니다. 1.4.0부터. 이 둘은 프로그램 자체의 페이로드를 위해 KMIP 작업의 번호도 받습니다([요청](1))."
 
 #: docs/rust/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch::message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -2983,223 +2983,223 @@ msgstr "응답의 확장 중 필수(critical)가 아닌 것은 프로그램이 �
 
 #: docs/rust/vendors.md
 msgid "Those of [vendors.md](1)."
-msgstr ""
+msgstr "[vendors.md](1)의 것과 같습니다."
 
 #: docs/rust/diagnostics.md
 msgid "Part of the [Rust guide](1). How to find out why something does not work, in the order that usually finds it soonest: the kind of the error and its hint, the request checked and seen before sending it, a trace of every exchange, the library's own logs, the message as it arrived, and an answer that could not be read. What each tool shows, and what it never shows, is the same in every language and is in [diagnostics.md](2); the first failures people meet, with their messages, are in [troubleshooting](3). [`crates/kmipkit/examples/diagnostics.rs`](4) uses every tool on this page."
-msgstr ""
+msgstr "[Rust 가이드](1)의 일부입니다. 무언가가 동작하지 않는 이유를, 보통 가장 빨리 찾게 되는 순서로 알아내는 방법입니다: 오류의 종류와 힌트, 보내기 전에 확인하고 보는 요청, 모든 교환의 추적, 라이브러리 자체의 로그, 도착한 그대로의 메시지, 읽을 수 없었던 응답. 도구마다 보여 주는 것과 절대 보여 주지 않는 것은 모든 언어에서 같으며 [diagnostics.md](2)에 있습니다. 사람들이 처음 만나는 실패는 메시지와 함께 [문제 해결](3)에 있습니다. [`crates/kmipkit/examples/diagnostics.rs`](4)는 이 페이지의 모든 도구를 사용합니다."
 
 #: docs/rust/diagnostics.md
 msgid "`Error::kind()` says which of fifteen kinds a failure is ([the table](1)): what a program decides by before, or instead of, looking inside the error."
-msgstr ""
+msgstr "`Error::kind()`는 실패가 열다섯 종류 중 무엇인지 말합니다([표](1)). 프로그램이 오류 안을 보기 전에, 또는 보는 대신, 판단하는 기준입니다."
 
 #: docs/rust/diagnostics.md
 msgid "Every variant of `Error`, and the three questions a program asks of one, are in [errors](1)."
-msgstr ""
+msgstr "`Error`의 모든 변형과, 프로그램이 오류에 묻는 세 가지 질문은 [오류](1)에 있습니다."
 
 #: docs/rust/diagnostics.md
 msgid "`Error` says what happened. `Error::hint()` says, when the library can tell, what may fix it: a setting to check, an option to turn on, a question to ask the server. It is not part of `Display`, and it is `None` when the error says all there is to say."
-msgstr ""
+msgstr "`Error`는 무슨 일이 일어났는지 말합니다. `Error::hint()`는 라이브러리가 알 수 있을 때 무엇으로 고칠 수 있을지 말합니다: 확인할 설정, 켤 옵션, 서버에 물을 것. `Display`에는 들어 있지 않으며, 오류가 말할 것을 모두 말했으면 `None`입니다."
 
 #: docs/rust/diagnostics.md
 msgid "Which failures have a hint is in [diagnostics.md](1)."
-msgstr ""
+msgstr "어떤 실패에 힌트가 있는지는 [diagnostics.md](1)에 있습니다."
 
 #: docs/rust/diagnostics.md
 msgid "`validate` makes every check `send` makes and sends nothing; `preview` returns the whole message as text, credentials included, without its secrets ([what they check](1))."
-msgstr ""
+msgstr "`validate`는 `send`가 하는 모든 확인을 하고 아무것도 보내지 않습니다. `preview`는 시크릿을 제외하고, 자격 증명까지 포함한 메시지 전체를 텍스트로 반환합니다([확인하는 것](1))."
 
 #: docs/rust/diagnostics.md
 msgid "For a request built by hand, the one given to `Client::send` or `Client::send_with`, the same two are `Client::validate_request` and `Client::preview_request`, which take the same `CallOptions` as `send_with` (the preview is written in the forms they say: [profiles.md](1)). A `Pool` and an `aio::Pool` have the same two, `validate_request` and `preview_request`, in the version the pool speaks: they need no connection, and neither open one nor wait for one."
-msgstr ""
+msgstr "`Client::send`나 `Client::send_with`에 주는, 직접 만든 요청에는 같은 두 가지가 `Client::validate_request`와 `Client::preview_request`이며, `send_with`와 같은 `CallOptions`를 받습니다(미리 보기는 이것이 말하는 형식으로 씀: [profiles.md](1)). `Pool`과 `aio::Pool`에도 같은 둘 `validate_request`와 `preview_request`가 있으며, 풀이 쓰는 버전으로 합니다. 연결이 필요 없으므로 열지도 기다리지도 않습니다."
 
 #: docs/rust/diagnostics.md
 msgid "The function is given an `Event` as each thing happens: `Request`, `Response` (with the time it took), `Reconnecting`, `Retrying`, `Failed` (with the error and its hint) and, from 1.2.0 on, `Call` (a call ended) and `PoolWaited` ([metrics and traces](1)); from 1.4.0 on, `Cancelled` (the future of an asynchronous call was dropped before the call ended). `to_string()` gives the event as text; a program that logs the exchanges its own way calls its macro there. A trace is the program's, for one client; the library's own lines, for every client, are [its logs](2). `client.set_trace(function)` sets it on a client already connected, and `set_trace` of an `aio::Pool` on the pool; `clear_trace()`, from 1.3.0 on, stops it on either. A function that panics is logged at `error`, `a trace failed; the call goes on`; in a program built with `panic = \"abort\"` the panic ends the program."
-msgstr ""
+msgstr "함수는 일이 일어날 때마다 `Event`를 받습니다: `Request`, `Response`(걸린 시간이 있음), `Reconnecting`, `Retrying`, `Failed`(오류와 힌트가 있음), 1.2.0부터 `Call`(호출이 끝남)과 `PoolWaited`([메트릭과 트레이스](1)), 1.4.0부터 `Cancelled`(호출이 끝나기 전에 비동기 호출의 future가 드롭됨). `to_string()`은 이벤트를 텍스트로 줍니다. 교환을 자체 방식으로 로그에 남기는 프로그램은 거기서 자신의 매크로를 호출합니다. 추적은 프로그램의 것이고 클라이언트 하나에 대한 것입니다. 모든 클라이언트에 대한 라이브러리 자체의 줄은 [로그](2)입니다. `client.set_trace(function)`은 이미 연결된 클라이언트에, `aio::Pool`의 `set_trace`는 풀에 이를 설정합니다. 1.3.0부터 `clear_trace()`는 어느 쪽에서든 멈춥니다. 패닉하는 함수는 `error`로 `a trace failed; the call goes on`이라고 로그에 남깁니다. `panic = \"abort\"`로 빌드한 프로그램에서는 패닉이 프로그램을 끝냅니다."
 
 #: docs/rust/diagnostics.md
 msgid "The function must be `Send + Sync`: it is called on the thread that makes the call, by every client of a pool, so it can be called from several threads at once ([safety](1)). What a trace looks like, and what it never shows, is in [diagnostics.md](2)."
-msgstr ""
+msgstr "함수는 `Send + Sync`여야 합니다. 호출하는 스레드에서 풀의 모든 클라이언트가 부르므로 여러 스레드에서 동시에 호출될 수 있습니다([안전](1)). 추적이 어떤 모습인지와 절대 보여 주지 않는 것은 [diagnostics.md](2)에 있습니다."
 
 #: docs/rust/diagnostics.md
 msgid "The library can say what it does: connections opened and closed, pools, profiles, listeners, each request and response in short, each message without its secrets. It writes to the [`log`](1) facade, so the lines go to whatever logger the program installs; without one they go nowhere, and a line that is off is never formatted. The crate never installs a logger."
-msgstr ""
+msgstr "라이브러리는 자신이 하는 일을 말할 수 있습니다: 열고 닫은 연결, 풀, 프로필, 리스너, 간략한 요청과 응답 각각, 시크릿을 제외한 메시지 각각. [`log`](1) 퍼사드에 쓰므로 줄은 프로그램이 설치한 로거로 갑니다. 로거가 없으면 어디에도 가지 않으며, 꺼진 줄은 절대 포맷하지 않습니다. 크레이트가 로거를 설치하는 일은 절대 없습니다."
 
 #: docs/rust/diagnostics.md
 msgid "With [`env_logger`](1), which reads `RUST_LOG`:"
-msgstr ""
+msgstr "`RUST_LOG`를 읽는 [`env_logger`](1)로:"
 
 #: docs/rust/diagnostics.md
 msgid "With `tracing`, `tracing-subscriber` collects the lines of `log` too (its feature `tracing-log`, on by default)."
-msgstr ""
+msgstr "`tracing`을 쓰면 `tracing-subscriber`가 `log`의 줄도 모읍니다(기본적으로 켜진 `tracing-log` feature)."
 
 #: docs/rust/diagnostics.md
 msgid "`KMIPKIT_LOG`, which turns the logs on in a program of any other language, is read by the C library, not by the crate: a Rust program already has its logger's way. One that wants to honour it too asks `kmipkit::logging::env_level()` for the level and sets its logger with it, as [`examples/diagnostics.rs`](1) does. `kmipkit::logging` also has the name of each target (`logging::CLIENT`, `TRANSPORT`, `POOL`, `PROFILES`, `LISTENER`, `FFI`)."
-msgstr ""
+msgstr "다른 언어의 프로그램에서 로그를 켜는 `KMIPKIT_LOG`는 크레이트가 아니라 C 라이브러리가 읽습니다. Rust 프로그램에는 이미 로거의 방식이 있습니다. 이것도 따르려는 프로그램은 [`examples/diagnostics.rs`](1)처럼 `kmipkit::logging::env_level()`에 수준을 묻고 로거를 그에 맞게 설정합니다. `kmipkit::logging`에는 대상(target)마다의 이름도 있습니다(`logging::CLIENT`, `TRANSPORT`, `POOL`, `PROFILES`, `LISTENER`, `FFI`)."
 
 #: docs/rust/diagnostics.md
 msgid "What each level adds, what `conn=N call=M` at the start of every line means, and what a line never carries are the same in every language ([the library's logs](1)). `tests/logs.rs` runs a key's whole life at `trace` and looks for its secrets in the lines."
-msgstr ""
+msgstr "수준마다 더하는 것, 모든 줄의 시작에 있는 `conn=N call=M`의 의미, 줄에 절대 들어가지 않는 것은 모든 언어에서 같습니다([라이브러리의 로그](1)). `tests/logs.rs`는 `trace`로 키의 수명 주기 전체를 실행하고 줄에서 그 시크릿을 찾아봅니다."
 
 #: docs/rust/diagnostics.md
 msgid "Every response keeps the message it was read from, byte for byte, in `raw_ttlv`, `raw_json` or `raw_xml` (whichever the connection uses): `raw_ttlv.bytes()`, `raw_json.text()`, `raw_xml.text()`. This one does have the secrets, and is erased from memory when the response is dropped ([secrets.md](1))."
-msgstr ""
+msgstr "모든 응답은 읽어 온 메시지를 바이트 그대로 `raw_ttlv`, `raw_json`, `raw_xml`(연결이 사용하는 것)에 보관합니다: `raw_ttlv.bytes()`, `raw_json.text()`, `raw_xml.text()`. 여기에는 시크릿이 있으며, 응답을 드롭할 때 메모리에서 지웁니다([secrets.md](1))."
 
 #: docs/rust/diagnostics.md
 msgid "`kmipkit::codec::xml::encode` of a tree gives the standard XML form with everything in it. `Client::send_raw` (and `aio::Client::send_raw`, without blocking) sends a request and gives the payload of its response as a tree, unread, with every attribute where the server put it ([requests](1)). Which of these shows what, for each way an answer can fail, is in [diagnostics.md](2)."
-msgstr ""
+msgstr "트리의 `kmipkit::codec::xml::encode`는 모든 것이 들어 있는 표준 XML 형식을 줍니다. `Client::send_raw`(그리고 블록하지 않는 `aio::Client::send_raw`)는 요청을 보내고 응답의 페이로드를 읽지 않은 트리로 주며, 모든 속성은 서버가 둔 자리에 있습니다([요청](1)). 응답이 실패할 수 있는 경우마다 이 중 어느 것이 무엇을 보여 주는지는 [diagnostics.md](2)에 있습니다."
 
 #: docs/rust/diagnostics.md
 msgid "The setting `keep_unread_answer` keeps the start of an answer that arrived whole and cannot be read (TTLV that is not valid, `Error::Decode`; JSON or XML that is not KMIP, `Error::DecodeText`) in the error, and `Error::unread_answer` gives it:"
-msgstr ""
+msgstr "설정 `keep_unread_answer`는 온전히 도착했지만 읽을 수 없는 응답(유효하지 않은 TTLV인 `Error::Decode`, KMIP가 아닌 JSON이나 XML인 `Error::DecodeText`)의 앞부분을 오류에 보관하고, `Error::unread_answer`가 이를 줍니다:"
 
 #: docs/rust/diagnostics.md
 msgid "What a server that answers with a tag KMIP does not have (`kmipkit-test-server --unreadable`, [testing.md](1)) makes it print:"
-msgstr ""
+msgstr "KMIP에 없는 태그로 응답하는 서버(`kmipkit-test-server --unreadable`, [testing.md](1))가 출력하게 하는 것:"
 
 #: docs/rust/diagnostics.md
 msgid "One call can ask for it alone (`client.get(&id).keep_unread_answer(4096)`), a batch too, and a call can turn it off over the connection with 0. The answer is an `UnreadAnswer`: at most the limit given, and never more than `UnreadAnswer::MAX`, 1 MiB. A longer answer is kept truncated: `is_truncated()` says so, `length()` is the whole answer's, and `text()` ends with `[truncated: 4096 of 10000 bytes kept]`. `bytes()` is what arrived; `text()` is it for a person, TTLV in hexadecimal, as a `Secret<String>`. It is never in the error's `Display` or `Debug`, which give its sizes only, and it is erased from memory with the error. Why it is off by default, and what it does not cover, is in [diagnostics.md](1)."
-msgstr ""
+msgstr "호출 하나만 이를 요청할 수도 있고(`client.get(&id).keep_unread_answer(4096)`) 배치도 그렇습니다. 호출은 0으로 연결의 것을 끌 수 있습니다. 응답은 `UnreadAnswer`이며, 최대 지정한 한도까지이고, `UnreadAnswer::MAX`인 1 MiB를 절대 넘지 않습니다. 더 긴 응답은 잘라서 보관합니다. `is_truncated()`가 그렇다고 말하고, `length()`는 응답 전체의 길이이며, `text()`는 `[truncated: 4096 of 10000 bytes kept]`로 끝납니다. `bytes()`는 도착한 것입니다. `text()`는 사람을 위한 것이며, TTLV는 16진수로, `Secret<String>`으로 줍니다. 크기만 주는 오류의 `Display`나 `Debug`에는 절대 들어가지 않으며, 오류와 함께 메모리에서 지웁니다. 기본적으로 꺼져 있는 이유와 다루지 않는 것은 [diagnostics.md](1)에 있습니다."
 
 #: docs/rust/diagnostics.md
 msgid "Which OpenSSL"
-msgstr ""
+msgstr "어떤 OpenSSL인지"
 
 #: docs/rust/diagnostics.md
 msgid "`kmipkit::openssl_version()` (from 1.1.0 on) is the OpenSSL the program runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's, or the one built in when the program turns on OpenSSL's feature `vendored` ([platforms](1)). Whether an advisory of OpenSSL concerns the program is a question of this version."
-msgstr ""
+msgstr "`kmipkit::openssl_version()`(1.1.0부터)은 프로그램이 사용하는 OpenSSL이며, OpenSSL이 스스로 부르는 대로입니다(`\"OpenSSL 3.5.5 27 Jan 2026\"`): 시스템의 것, 또는 프로그램이 OpenSSL의 `vendored` feature를 켰을 때 내장된 것([플랫폼](1)). OpenSSL의 보안 권고가 프로그램에 해당하는지는 이 버전에 달려 있습니다."
 
 #: docs/rust/telemetry.md
 msgid "Metrics and traces in Rust"
-msgstr ""
+msgstr "Rust의 메트릭과 트레이스"
 
 #: docs/rust/telemetry.md
 msgid "Every client gives its [trace](1) an `Event::Call` when a call ends, and a pool an `Event::PoolWaited` when a call waited for a connection. A program that has its own metrics reads them:"
-msgstr ""
+msgstr "모든 클라이언트는 호출이 끝날 때 [추적](1)에 `Event::Call`을 주고, 풀은 호출이 연결을 기다렸을 때 `Event::PoolWaited`를 줍니다. 자체 메트릭이 있는 프로그램은 이를 읽습니다:"
 
 #: docs/rust/telemetry.md
 msgid "`error` is an `ErrorKind`, `None` when the call succeeded; `reason` is the server's *Result Reason* as KMIP spells it."
-msgstr ""
+msgstr "`error`는 `ErrorKind`이며, 호출이 성공했으면 `None`입니다. `reason`은 KMIP가 표기하는 대로의 서버의 *Result Reason*입니다."
 
 #: docs/rust/telemetry.md
 msgid "**A call whose future is dropped**, from 1.4.0 on. An asynchronous call that `tokio::time::timeout` or `select!` gives up, or whose task is aborted, never returns: its trace is given an `Event::Cancelled` with the `operation` and the `duration` it had taken, in the place of its `Call`, by whoever drops the future. Its `sent` (from 1.5.0 on) is `false` if the server certainly received nothing of it, and `true` if it may have done it. Before 1.4.0 such a call left no event. A future dropped while it waited for a connection (`pool.get()`) had made no call, and has no event: nothing was sent. The adapter below measures a cancelled call as any other, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "1.4.0부터 **future가 드롭된 호출.** `tokio::time::timeout`이나 `select!`가 포기하거나 태스크가 중단된 비동기 호출은 절대 반환하지 않습니다. 추적은 `Call` 대신, `operation`과 그때까지 걸린 `duration`이 있는 `Event::Cancelled`를 future를 드롭한 쪽에서 받습니다. 그 `sent`(1.5.0부터)는 서버가 확실히 아무것도 받지 않았으면 `false`, 수행했을 수 있으면 `true`입니다. 1.4.0 전에는 이런 호출이 이벤트를 남기지 않았습니다. 연결을 기다리는 동안(`pool.get()`) 드롭한 future는 호출을 하지 않은 것이며 이벤트가 없습니다. 아무것도 보내지 않았습니다. 아래의 어댑터는 취소된 호출을 다른 것처럼 측정하며, `error.type`은 `CANCELLED`입니다."
 
 #: docs/rust/telemetry.md
 msgid "A pool says how many connections it has lent with `in_use()`, next to `idle()` and `size()` (the asynchronous pool too)."
-msgstr ""
+msgstr "풀은 `idle()`과 `size()` 옆에 있는 `in_use()`로 몇 개의 연결을 빌려주었는지 말합니다(비동기 풀도 마찬가지)."
 
 #: docs/rust/telemetry.md
 msgid "The feature `opentelemetry` adds `kmipkit::telemetry::Telemetry`, which uses the crate `opentelemetry` (the API, 0.33) and the global providers the program installs, or its own:"
-msgstr ""
+msgstr "`opentelemetry` feature는 `kmipkit::telemetry::Telemetry`를 추가합니다. 크레이트 `opentelemetry`(API, 0.33)와, 프로그램이 설치한 전역 프로바이더나 자체 프로바이더를 사용합니다:"
 
 #: docs/rust/telemetry.md
 msgid "`Telemetry::new()` makes the instruments, with the global meter and tracer providers. `Telemetry::with_providers(&meters, &tracers)`, from 1.3.0 on, makes them with those the program gives, such as an `SdkMeterProvider` and an `SdkTracerProvider`, and leaves the global ones alone."
-msgstr ""
+msgstr "`Telemetry::new()`는 전역 미터 프로바이더와 트레이서 프로바이더로 계측기를 만듭니다. 1.3.0부터 `Telemetry::with_providers(&meters, &tracers)`는 `SdkMeterProvider`와 `SdkTracerProvider`처럼 프로그램이 주는 것으로 만들며, 전역 프로바이더는 건드리지 않습니다."
 
 #: docs/rust/telemetry.md
 msgid "`record(&event)` is what the trace calls: a `Call` becomes a measure and a span, a `Cancelled` too, and a `PoolWaited` a measure; the other events are not used."
-msgstr ""
+msgstr "`record(&event)`는 추적이 호출하는 것입니다. `Call`은 측정값과 스팬이 되고, `Cancelled`도 그렇고, `PoolWaited`는 측정값이 됩니다. 다른 이벤트는 사용하지 않습니다."
 
 #: docs/rust/telemetry.md
 msgid "The span of a call is made when the call ends, so its parent is the span that is current then: with `aio`, in the task that made the call (or that dropped its future)."
-msgstr ""
+msgstr "호출의 스팬은 호출이 끝날 때 만들므로, 부모는 그때의 현재 스팬입니다. `aio`에서는 호출한(또는 그 future를 드롭한) 태스크의 것입니다."
 
 #: docs/rust/telemetry.md
 msgid "`observe_pool(name, &pool)` and, with `tokio`, `observe_async_pool` report the connections of a pool while it lives, or until `stop_observing_pool(&pool)` or `stop_observing_async_pool(&pool)`, from 1.4.0 on, which leave the other pools observed."
-msgstr ""
+msgstr "`observe_pool(name, &pool)`과, `tokio`가 있으면 `observe_async_pool`은 풀이 살아 있는 동안 그 연결을 보고합니다. 또는 1.4.0부터 `stop_observing_pool(&pool)`이나 `stop_observing_async_pool(&pool)`까지이며, 이들은 다른 풀의 관찰을 그대로 둡니다."
 
 #: docs/rust/telemetry.md
 msgid "The program installs the SDK with its exporter (OTLP, Prometheus) before it makes the `Telemetry`. This example keeps what is measured in memory and prints it:"
-msgstr ""
+msgstr "프로그램은 `Telemetry`를 만들기 전에 익스포터(OTLP, Prometheus)가 있는 SDK를 설치합니다. 이 예제는 측정한 것을 메모리에 보관하고 출력합니다:"
 
 #: docs/rust/telemetry.md
 msgid "To log the trace as well, call both from one function: `.trace(move |event| { recorder.record(event); eprintln!(\"{event}\") })`."
-msgstr ""
+msgstr "추적을 로그에도 남기려면 한 함수에서 둘 다 호출하세요: `.trace(move |event| { recorder.record(event); eprintln!(\"{event}\") })`."
 
 #: docs/rust/post-quantum.md
 msgid "Post-quantum keys in Rust"
-msgstr ""
+msgstr "Rust의 양자 내성 키"
 
 #: docs/rust/post-quantum.md
 msgid "[`post_quantum.rs`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`post_quantum.rs`](1)는 한쪽이 암호화하고 다른 쪽이 복호화하는 메시지까지, 이 모든 것을 합니다. 실행하는 방법과 변수는 [예제의 README](2)에 있습니다."
 
 #: docs/rust/jwt.md
 msgid "Signing JSON Web Tokens in Rust"
-msgstr ""
+msgstr "Rust에서 JSON Web Token에 서명하기"
 
 #: docs/rust/jwt.md
 msgid "An RSA key signs with RS256, and an Ed25519 or Ed448 key with EdDSA; for [another algorithm of the key](1), say which:"
-msgstr ""
+msgstr "RSA 키는 RS256으로, Ed25519나 Ed448 키는 EdDSA로 서명합니다. [키의 다른 알고리즘](1)을 쓰려면 어느 것인지 지정하세요:"
 
 #: docs/rust/jwt.md
 msgid "A `JwsKey` is shared by reference among threads, each with a client of the [pool](1)."
-msgstr ""
+msgstr "`JwsKey`는 각각 [풀](1)의 클라이언트가 있는 스레드 사이에서 참조로 공유합니다."
 
 #: docs/rust/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `key.jwk()` is the JSON Web Key of one alone."
-msgstr ""
+msgstr "프로그램이 `/.well-known/jwks.json`에서 응답하는 것: 서명하는 키와, 아직 게시되어 있거나 이미 게시한 나머지. `key.jwk()`는 하나만의 JSON Web Key입니다."
 
 #: docs/rust/jwt.md
 msgid "`Error::Key`, of the kind `Configuration`: the key cannot sign tokens, or not with the algorithm asked for, or OpenSSL could not check the signature here. `Error::UnexpectedResponse`: the signature of the server is not right for the public key; each one is checked before it is given. Any other error is of the *Get* or the *Sign*."
-msgstr ""
+msgstr "종류가 `Configuration`인 `Error::Key`: 키가 토큰에 서명할 수 없거나, 요청한 알고리즘으로는 할 수 없거나, OpenSSL이 여기서 서명을 확인할 수 없었습니다. `Error::UnexpectedResponse`: 서버의 서명이 공개 키에 맞지 않습니다. 각각 넘겨주기 전에 확인합니다. 다른 오류는 *Get*이나 *Sign*의 것입니다."
 
 #: docs/rust/jwt.md
 msgid "It is synchronous. With `kmipkit::aio`, call it in `spawn_blocking` with a `Client` of its own."
-msgstr ""
+msgstr "동기입니다. `kmipkit::aio`를 쓸 때는 `spawn_blocking` 안에서 자체 `Client`로 호출하세요."
 
 #: docs/rust/jwt.md
 msgid "[`jwt.rs`](1) writes the tokens, verifies them with the crate `josekit` and changes the key. The library does not depend on josekit."
-msgstr ""
+msgstr "[`jwt.rs`](1)는 토큰을 쓰고, 크레이트 `josekit`으로 검증하고, 키를 바꿉니다. 라이브러리는 josekit에 의존하지 않습니다."
 
 #: docs/rust/platform-keys.md
 msgid "A key of the KMS for rustls and others, in Rust"
-msgstr ""
+msgstr "Rust에서 rustls 등에 쓰는 KMS의 키"
 
 #: docs/rust/platform-keys.md
 msgid "A `SigningKey` is a pair of the KMS. The public key is read once with one *Get*:"
-msgstr ""
+msgstr "`SigningKey`는 KMS의 키 쌍입니다. 공개 키는 *Get* 하나로 한 번 읽습니다:"
 
 #: docs/rust/platform-keys.md
 msgid "`sign` takes the message, and says the signature with the hash and the padding of KMIP:"
-msgstr ""
+msgstr "`sign`은 메시지를 받으며, KMIP의 해시와 패딩으로 어떤 서명인지 지정합니다:"
 
 #: docs/rust/platform-keys.md
 msgid "`sign_digest(client, hash, padding, digest)` is for a library that has hashed already. Its hash is a `HashingAlgorithm`, not an `Option`, and an Ed25519 key cannot use it. Not every server signs a digest as it is: [who hashes](1)."
-msgstr ""
+msgstr "`sign_digest(client, hash, padding, digest)`는 이미 해시한 라이브러리를 위한 것입니다. 해시는 `Option`이 아니라 `HashingAlgorithm`이며, Ed25519 키는 이를 사용할 수 없습니다. 모든 서버가 다이제스트를 그대로 서명하지는 않습니다: [누가 해시하는지](1)."
 
 #: docs/rust/platform-keys.md
 msgid "A `SigningKey` is shared by reference among threads, each with a client of the [pool](1). It is synchronous: with `kmipkit::aio`, call it in `spawn_blocking` with a `Client` of its own."
-msgstr ""
+msgstr "`SigningKey`는 각각 [풀](1)의 클라이언트가 있는 스레드 사이에서 참조로 공유합니다. 동기입니다. `kmipkit::aio`를 쓸 때는 `spawn_blocking` 안에서 자체 `Client`로 호출하세요."
 
 #: docs/rust/platform-keys.md
 msgid "With rustls"
-msgstr ""
+msgstr "rustls와 함께"
 
 #: docs/rust/platform-keys.md
 msgid "rustls signs through two traits, `SigningKey` and `Signer`. [The example](1) has both over a pool, `KmsKey` and `KmsSigner`, to copy: some fifty lines, that work with any provider of rustls. A `CertifiedKey` made with it goes into `ServerConfig` with `with_cert_resolver`, and into `ClientConfig` with `with_client_cert_resolver`."
-msgstr ""
+msgstr "rustls는 두 트레이트 `SigningKey`와 `Signer`로 서명합니다. [예제](1)에는 풀 위에 구현한 둘, `KmsKey`와 `KmsSigner`가 복사할 수 있게 있습니다. 50줄 정도이며 rustls의 어떤 프로바이더와도 동작합니다. 이것으로 만든 `CertifiedKey`는 `with_cert_resolver`로 `ServerConfig`에, `with_client_cert_resolver`로 `ClientConfig`에 넣습니다."
 
 #: docs/rust/platform-keys.md
 msgid "KMIPKit does not depend on rustls. A trait of another crate would bind the version of yours to that of KMIPKit."
-msgstr ""
+msgstr "KMIPKit은 rustls에 의존하지 않습니다. 다른 크레이트의 트레이트는 여러분의 버전을 KMIPKit의 버전에 묶게 됩니다."
 
 #: docs/rust/platform-keys.md
 msgid "rustls calls the signer in the thread that has the connection. In a server with tokio, that stops the others of that thread for one call to the KMS; if it matters, do the handshake in `spawn_blocking`."
-msgstr ""
+msgstr "rustls는 연결이 있는 스레드에서 서명자를 호출합니다. tokio를 쓰는 서버에서는 KMS 호출 한 번 동안 그 스레드의 나머지를 멈춥니다. 이것이 문제가 되면 `spawn_blocking` 안에서 핸드셰이크를 하세요."
 
 #: docs/rust/platform-keys.md
 msgid "With another crate"
-msgstr ""
+msgstr "다른 크레이트와 함께"
 
 #: docs/rust/platform-keys.md
 msgid "`x509-cert` and `rcgen` make certificates with a signer of the program: implement their trait over `sign` in the same way. The crates `openssl` and `native-tls` take no signer: [PKCS#11](1)."
-msgstr ""
+msgstr "`x509-cert`와 `rcgen`은 프로그램의 서명자로 인증서를 만듭니다. 같은 방법으로 `sign` 위에 그 트레이트를 구현하세요. 크레이트 `openssl`과 `native-tls`는 서명자를 받지 않습니다: [PKCS#11](1)."
 
 #: docs/rust/byok.md
 msgid "Taking a key of the KMS to a cloud, in Rust"
-msgstr ""
+msgstr "Rust에서 KMS의 키를 클라우드로 가져가기"
 
 #: docs/rust/byok.md
 msgid "`byok::wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
@@ -3207,227 +3207,227 @@ msgstr "`byok::wrap`은 KMS에 있는 키의 식별자와 클라우드가 준 �
 
 #: docs/rust/byok.md
 msgid "Cloud"
-msgstr ""
+msgstr "클라우드"
 
 #: docs/rust/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. `kek_id` is the `kid` of the key exchange key, with its version"
-msgstr ""
+msgstr "`az keyvault key import --byok-file`에 쓰는 키 전송 블롭. `kek_id`는 버전까지 포함한 키 교환 키의 `kid`임"
 
 #: docs/rust/byok.md
 msgid "What the cloud does not import, or a wrapping key that is not one of it, is `Error::Key`, and nothing was made in the KMS. What fails later is `Error::Byok`, with the step in its message and what the KMS lacks in its `hint()`; `cause()` is the error itself, for the *Result Reason* of the server."
-msgstr ""
+msgstr "클라우드가 가져오지 않는 것이나 클라우드의 것이 아닌 래핑 키는 `Error::Key`이며, KMS에 아무것도 만들지 않았습니다. 그 뒤에 실패하는 것은 `Error::Byok`이며, 메시지에 단계가, `hint()`에 KMS에 없는 것이 있습니다. `cause()`는 서버의 *Result Reason*을 볼 수 있는 오류 자체입니다."
 
 #: docs/rust/byok.md
 msgid "[The example](1) makes a key in the KMS and writes the file for AWS:"
-msgstr ""
+msgstr "[예제](1)는 KMS에 키를 만들고 AWS를 위한 파일을 씁니다:"
 
 #: docs/rust/tape.md
 msgid "The keys of tapes, in Rust"
-msgstr ""
+msgstr "Rust에서 테이프의 키"
 
 #: docs/rust/tape.md
 msgid "The module `tape` has three functions. They ask nothing of the KMS: they give attributes, which `with` adds to the call:"
-msgstr ""
+msgstr "모듈 `tape`에는 함수 세 개가 있습니다. KMS에 아무것도 묻지 않습니다. 속성을 주며, `with`가 이를 호출에 추가합니다:"
 
 #: docs/rust/tape.md
 msgid "The *Alternative Name* and the *Application Specific Information*, as a `Vec<Attribute>`"
-msgstr ""
+msgstr "`Vec<Attribute>`로 된 *Alternative Name*과 *Application Specific Information*"
 
 #: docs/rust/tape.md
 msgid "A KAD longer than its format allows, two empty ones and an empty barcode are `Error::InvalidRequest`, with the reason in the message. Nothing was sent."
-msgstr ""
+msgstr "형식이 허용하는 것보다 긴 KAD, 둘 다 빈 KAD, 빈 바코드는 메시지에 이유가 있는 `Error::InvalidRequest`입니다. 아무것도 보내지 않았습니다."
 
 #: docs/rust/tape.md
 msgid "With `kmipkit::aio` it is the same: the functions wait for nothing. [The example](1) makes the key of a tape and finds it:"
-msgstr ""
+msgstr "`kmipkit::aio`에서도 같습니다. 함수들은 아무것도 기다리지 않습니다. [예제](1)는 테이프의 키를 만들고 찾습니다:"
 
 #: docs/rust/transfer.md
 msgid "Moving the keys of a server to another, in Rust"
-msgstr ""
+msgstr "Rust에서 한 서버의 키를 다른 서버로 이전하기"
 
 #: docs/rust/transfer.md
 msgid "`transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`transfer`는 서버마다의 클라이언트, 직접 정해서 보관하는 원본의 이름, 저널 파일, 옵션을 받고 보고서를 줍니다:"
 
 #: docs/rust/transfer.md
 msgid "Secret material may pass through the memory of this program in clear"
-msgstr ""
+msgstr "비밀 자료가 평문으로 이 프로그램의 메모리를 지나갈 수 있음"
 
 #: docs/rust/transfer.md
 msgid "What happened to each object is in `report.objects`, and no error of one stops the others:"
-msgstr ""
+msgstr "객체마다 일어난 일은 `report.objects`에 있으며, 한 객체의 오류가 나머지를 멈추지 않습니다:"
 
 #: docs/rust/transfer.md
 msgid "`report.is_complete()` says whether the run got to its end with every object in the target and nothing different, and `report.notes` has what is of the run and of no object. Of each object, its `outcome` is `Moved`, `AlreadyThere`, `WouldMove` (in a rehearsal), `Differs` or `NotMoved`; `target_id` is its identifier in the target; `way` (`Import` or `Register`) and `material` (`Wrapped`, `AsStored`, `Public` or `Clear`) say how it went; `lost` has what the target does not have of it, and `compared` and `not_compared` what was compared and what could not be. These enumerations are `#[non_exhaustive]`: a `match` needs a `_` arm."
-msgstr ""
+msgstr "`report.is_complete()`는 모든 객체가 대상에 있고 다른 것이 하나도 없이 실행이 끝까지 갔는지 말하고, `report.notes`에는 어떤 객체의 것도 아닌 실행의 것이 있습니다. 객체마다 `outcome`은 `Moved`, `AlreadyThere`, `WouldMove`(모의 실행에서), `Differs`, `NotMoved` 중 하나입니다. `target_id`는 대상에서의 식별자입니다. `way`(`Import`나 `Register`)와 `material`(`Wrapped`, `AsStored`, `Public`, `Clear`)은 어떻게 갔는지 말합니다. `lost`에는 객체의 것 중 대상에 없는 것이, `compared`와 `not_compared`에는 비교한 것과 비교할 수 없었던 것이 있습니다. 이 열거형들은 `#[non_exhaustive]`이므로 `match`에는 `_` 갈래가 필요합니다."
 
 #: docs/rust/transfer.md
 msgid "`Error::Transfer`, of the kind *Configuration*, is of what no object can go without: a name, a journal or a wrapping key that cannot be used. A connection that is lost before the first object is the error it always is; after it, the report has it in `stopped`."
-msgstr ""
+msgstr "종류가 *Configuration*인 `Error::Transfer`는 어떤 객체도 없이는 갈 수 없는 것에 대한 것입니다: 사용할 수 없는 이름, 저널, 래핑 키. 첫 객체 전에 끊긴 연결은 늘 그렇듯이 그 오류입니다. 그 뒤에는 보고서의 `stopped`에 있습니다."
 
 #: docs/rust/transfer.md
 msgid "It is synchronous. With `kmipkit::aio`, call it in `spawn_blocking` with two `Client` of its own."
-msgstr ""
+msgstr "동기입니다. `kmipkit::aio`를 쓸 때는 `spawn_blocking` 안에서 자체 `Client` 두 개로 호출하세요."
 
 #: docs/rust/transfer.md
 msgid "[The example](1) puts the same wrapping key in both servers without it being in clear, rehearses and moves a key:"
-msgstr ""
+msgstr "[예제](1)는 평문이 되지 않게 두 서버에 같은 래핑 키를 넣고, 모의 실행을 하고, 키를 이전합니다:"
 
 #: docs/rust/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in Rust."
-msgstr ""
+msgstr "요청 훅이 무엇인지, 무엇을 보는지, 그 규칙은 모든 언어에서 같으며 [request-hook.md](1)에 한 번 설명되어 있습니다. 이 페이지는 Rust에서 작성하고 지정하는 방법입니다."
 
 #: docs/rust/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1): it reads the file and gives the client its hook, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**구성 요소이지 정책을 작성하는 곳이 아닙니다.** 일부 알고리즘만 허용하거나 모든 키를 만드는 방법을 정하려면 [`kmipkit-agility`](1)의 정책 파일을 작성하세요. 이 패키지가 파일을 읽고 클라이언트에 훅을 주므로 직접 작성할 코드가 없습니다. 정책이 다루지 않는 것, 즉 프로그램 자체의 규칙이나 보내는 것의 로그에는 훅을 직접 작성하세요."
 
 #: docs/rust/request-hook.md
 msgid "A request hook is any `Fn(&RequestMessage) -> Verdict + Send + Sync`. It is given the request message as it will be sent, without the credentials of its header, and answers with a `Verdict`:"
-msgstr ""
+msgstr "요청 훅은 `Fn(&RequestMessage) -> Verdict + Send + Sync`이면 무엇이든 됩니다. 헤더의 자격 증명을 제외하고 보낼 그대로의 요청 메시지를 받고, `Verdict`로 답합니다:"
 
 #: docs/rust/request-hook.md
 msgid "The call fails with `Error::Refused(reason)`, of kind `ErrorKind::Refused`; nothing is sent."
-msgstr ""
+msgstr "호출이 종류가 `ErrorKind::Refused`인 `Error::Refused(reason)`으로 실패합니다. 아무것도 보내지 않습니다."
 
 #: docs/rust/request-hook.md
 msgid "The simplest refuses one operation:"
-msgstr ""
+msgstr "가장 간단한 것은 작업 하나를 거부합니다:"
 
 #: docs/rust/request-hook.md
 msgid "Reading and filling a request"
-msgstr ""
+msgstr "요청 읽고 채우기"
 
 #: docs/rust/request-hook.md
 msgid "The payload of each batch item is a list of TTLV items. `Payload::decode` reads it as the request of its operation, and `Payload::encode` writes it back, in the version of the message. This one puts every new key in a group (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "배치 항목마다 페이로드는 TTLV 항목의 목록입니다. `Payload::decode`는 이를 해당 작업의 요청으로 읽고, `Payload::encode`는 메시지의 버전으로 다시 씁니다. 다음은 모든 새 키를 그룹에 넣습니다(*Object Group*. KMIP 3.0에는 없음: [이것이 있는 요청은 실패함](1)):"
 
 #: docs/rust/request-hook.md
 msgid "A message that changes or takes away what the program wrote fails the call with `Error::Refused`; a field the version of the connection does not have, with `Error::InvalidRequest`. In both, nothing is sent."
-msgstr ""
+msgstr "프로그램이 쓴 것을 바꾸거나 없애는 메시지는 `Error::Refused`로, 연결의 버전에 없는 필드는 `Error::InvalidRequest`로 호출을 실패하게 합니다. 둘 다 아무것도 보내지 않습니다."
 
 #: docs/rust/request-hook.md
 msgid "Where the client is made, with `ClientBuilder::request_hook`: that client, every client of a [`Pool`](1) made from the builder, and the asynchronous client and pool (`connect_async`, `pool_async`) ask it."
-msgstr ""
+msgstr "클라이언트를 만드는 곳에서 `ClientBuilder::request_hook`으로 지정합니다. 그 클라이언트, 그 빌더로 만든 [`Pool`](1)의 모든 클라이언트, 비동기 클라이언트와 풀(`connect_async`, `pool_async`)이 훅에 묻습니다."
 
 #: docs/rust/request-hook.md
 msgid "On a client that exists, `set_request_hook` sets another from its next request, and `clear_request_hook` stops asking:"
-msgstr ""
+msgstr "이미 있는 클라이언트에서는 `set_request_hook`이 다음 요청부터 다른 훅을 설정하고, `clear_request_hook`이 더 이상 묻지 않게 합니다:"
 
 #: docs/rust/request-hook.md
 msgid "The asynchronous client has the same two methods; its hook is called from the task that makes the call, and must not block it. So has an [`aio::Pool`](1), from any task, also one made with `aio::Pool::over`: they hold for every client taken from then on, and a client already lent goes on asking the hook it had."
-msgstr ""
+msgstr "비동기 클라이언트에도 같은 두 메서드가 있습니다. 그 훅은 호출하는 태스크에서 부르며, 태스크를 블록해서는 안 됩니다. [`aio::Pool`](1)에도 있으며 어느 태스크에서든 쓸 수 있고, `aio::Pool::over`로 만든 것도 그렇습니다. 그때부터 가져가는 모든 클라이언트에 적용되며, 이미 빌려준 클라이언트는 원래 있던 훅에 계속 묻습니다."
 
 #: docs/rust/request-hook.md
 msgid "`error.kind()` is `ErrorKind::Refused` (number 14), `error.kind().nothing_was_sent()` is true, and the message starts with `KMIPKit: the request was refused before it was sent: ` and the reason."
-msgstr ""
+msgstr "`error.kind()`는 `ErrorKind::Refused`(번호 14)이고, `error.kind().nothing_was_sent()`는 참이며, 메시지는 `KMIPKit: the request was refused before it was sent: `와 이유로 시작합니다."
 
 #: docs/rust/envelope.md
 msgid "Part of the [Rust guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the Rust of it: the module [`kmipkit::envelope`](4)."
-msgstr ""
+msgstr "[Rust 가이드](1)의 일부입니다. 1.1.0부터. 데이터는 한 번만 쓰는 자체 키로 프로그램 안에서 봉인하고, KMS는 자신의 키 중 하나로 그 키만 암호화합니다. 무엇인지, 언제 쓰고 언제 쓰지 않는지, 설정마다 드는 비용은 [envelope.md](2)에, 바이트는 [형식](3)에 있습니다. 이 페이지는 그 Rust 부분인 모듈 [`kmipkit::envelope`](4)입니다."
 
 #: docs/rust/envelope.md
 msgid "It is synchronous only: `kmipkit::aio::Client` has no envelope in this version. The example is [`envelope.rs`](1)."
-msgstr ""
+msgstr "동기만 됩니다. 이 버전에서 `kmipkit::aio::Client`에는 봉투가 없습니다. 예제는 [`envelope.rs`](1)입니다."
 
 #: docs/rust/envelope.md
 msgid "`Envelope::new` takes the *Unique Identifier* of the KMS key (an AES key, *Active*, that may *Encrypt* and *Decrypt*). `seal` makes the sealed bytes with one *Encrypt* of the client; `open` gives the data back as a `Secret`, erased when dropped, with one *Decrypt*. The context is bytes of yours, not stored, that must be the same to open."
-msgstr ""
+msgstr "`Envelope::new`는 KMS 키(*Encrypt*와 *Decrypt*를 할 수 있는 *Active*인 AES 키)의 *Unique Identifier*를 받습니다. `seal`은 클라이언트의 *Encrypt* 하나로 봉인한 바이트를 만들고, `open`은 *Decrypt* 하나로 데이터를 드롭할 때 지우는 `Secret`으로 돌려줍니다. 컨텍스트는 저장하지 않는, 직접 정하는 바이트이며, 열 때 같아야 합니다."
 
 #: docs/rust/envelope.md
 msgid "An `Envelope` is `Send + Sync`: one serves many threads, each with its own client. A `PooledClient` is a client (`&mut *pooled`):"
-msgstr ""
+msgstr "`Envelope`는 `Send + Sync`입니다. 하나로 각각 자체 클라이언트가 있는 많은 스레드가 사용합니다. `PooledClient`도 클라이언트입니다(`&mut *pooled`):"
 
 #: docs/rust/envelope.md
 msgid "There is no adapter for sqlx or Diesel ([why](1)): seal before `bind` and open after the fetch, with the column in the context. What to know about a sealed column (size, `NULL`, no search, rotation) is on the [page for every language](2)."
-msgstr ""
+msgstr "sqlx나 Diesel을 위한 어댑터는 없습니다([이유](1)). 컨텍스트에 컬럼을 넣고, `bind` 전에 봉인하고 가져온 뒤에 여세요. 봉인한 컬럼에 대해 알아 둘 것(크기, `NULL`, 검색 불가, 교체)은 [모든 언어를 위한 페이지](2)에 있습니다."
 
 #: docs/rust/envelope.md
 msgid "With sqlx, `.bind(column.seal(iban.as_bytes())?)` to write, and `column.open(row.get(\"iban\"))?` to read. Both wait for the KMS: in an async program call them in `spawn_blocking`."
-msgstr ""
+msgstr "sqlx에서는 쓸 때 `.bind(column.seal(iban.as_bytes())?)`, 읽을 때 `column.open(row.get(\"iban\"))?`입니다. 둘 다 KMS를 기다리므로 비동기 프로그램에서는 `spawn_blocking` 안에서 호출하세요."
 
 #: docs/rust/envelope.md
 msgid "A `BlindIndex` is of one column, and many threads use it at once (`&self`). It does not ask the KMS again. A missing value is `NULL` in both columns. To add it to a column with data, or to change its key: [the steps](1)."
-msgstr ""
+msgstr "`BlindIndex`는 컬럼 하나의 것이며, 많은 스레드가 동시에 사용합니다(`&self`). KMS에 다시 묻지 않습니다. 없는 값은 두 컬럼 모두에서 `NULL`입니다. 데이터가 있는 컬럼에 추가하거나 키를 바꾸려면: [단계](1)."
 
 #: docs/rust/envelope.md
 msgid "The data was changed, or the context or the KMS key is another (one text for all), or it is not sealed data (with what)."
-msgstr ""
+msgstr "데이터가 바뀌었거나, 컨텍스트나 KMS 키가 다르거나(모두 같은 텍스트), 봉인한 데이터가 아닙니다(무엇 때문인지 말함)."
 
 #: docs/rust/envelope.md
 msgid "A KMS key the envelope does not accept, a segment size out of bounds, a file or stream that cannot be read or written."
-msgstr ""
+msgstr "봉투가 받아들이지 않는 KMS 키, 범위를 벗어난 세그먼트 크기, 읽거나 쓸 수 없는 파일이나 스트림."
 
 #: docs/rust/envelope.md
 msgid "its own"
-msgstr ""
+msgstr "자체 종류"
 
 #: docs/rust/envelope.md
 msgid "From the *Encrypt* or *Decrypt* of the client: the server, the connection, the request hook."
-msgstr ""
+msgstr "클라이언트의 *Encrypt*나 *Decrypt*에서 옵니다: 서버, 연결, 요청 훅."
 
 #: docs/rust/envelope.md
 msgid "Each is a method that takes and returns the envelope:"
-msgstr ""
+msgstr "각각 봉투를 받아 봉투를 반환하는 메서드입니다:"
 
 #: docs/rust/envelope.md
 msgid "Also opens data sealed with this KMS key: an older one, after a rotation."
-msgstr ""
+msgstr "이 KMS 키로 봉인한 데이터도 엽니다: 교체 뒤의 이전 키."
 
 #: docs/rust/envelope.md
 msgid "The size of the segments it seals, `MIN_SEGMENT_SIZE` (16) to `MAX_SEGMENT_SIZE` (16 MiB). Out of those, sealing fails."
-msgstr ""
+msgstr "봉인하는 세그먼트의 크기. `MIN_SEGMENT_SIZE`(16)부터 `MAX_SEGMENT_SIZE`(16 MiB)까지. 이를 벗어나면 봉인이 실패합니다."
 
 #: docs/rust/envelope.md
 msgid "`SEGMENT_SIZE`, 64 KiB."
-msgstr ""
+msgstr "`SEGMENT_SIZE`, 64 KiB."
 
 #: docs/rust/envelope.md
 msgid "One data key for up to `messages` messages, `MAX_REUSE_MESSAGES` (2^32) at most, within `time`. Zero for either turns it off."
-msgstr ""
+msgstr "메시지 최대 `messages`개에 데이터 키 하나. `time` 안에서 최대 `MAX_REUSE_MESSAGES`(2^32)개. 어느 쪽이든 0이면 끕니다."
 
 #: docs/rust/envelope.md
 msgid "How many bytes a reused data key seals, up to `MAX_REUSE_BYTES`, 1 TiB (from 1.3.0 on). Zero turns the reuse off."
-msgstr ""
+msgstr "재사용한 데이터 키가 봉인하는 바이트 수. 최대 `MAX_REUSE_BYTES`인 1 TiB(1.3.0부터). 0이면 재사용을 끕니다."
 
 #: docs/rust/envelope.md
 msgid "`REUSE_BYTES`, 1 GiB."
-msgstr ""
+msgstr "`REUSE_BYTES`, 1 GiB."
 
 #: docs/rust/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for `time`. Zero for either turns it off."
-msgstr ""
+msgstr "연 데이터 키를 최대 `entries`개, 각각 `time` 동안 보관합니다. 어느 쪽이든 0이면 끕니다."
 
 #: docs/rust/envelope.md
 msgid "`envelope.key()` is the identifier of the KMS key it seals with, an `Identifier`."
-msgstr ""
+msgstr "`envelope.key()`는 봉인에 쓰는 KMS 키의 식별자이며 `Identifier`입니다."
 
 #: docs/rust/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS; any thread may call it. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**데이터 키를 재사용하거나 캐시하는 동안에는, 폐기한 KMS 키도** 지정한 시간이 지날 때까지 **계속 동작합니다.** `envelope.clear_data_keys()`(1.3.0부터)는 다음 호출이 KMS에 묻도록 보관한 데이터 키를 지웁니다. 어느 스레드에서든 호출할 수 있습니다. 이 설정들에 드는 다른 비용과 숫자를 고르는 방법은 [envelope.md](1)에 있습니다."
 
 #: docs/rust/envelope.md
 msgid "Streams and files"
-msgstr ""
+msgstr "스트림과 파일"
 
 #: docs/rust/envelope.md
 msgid "`seal_stream` and `open_stream` take any `Read` and `Write`, a segment at a time; `seal_file` and `open_file` take two paths."
-msgstr ""
+msgstr "`seal_stream`과 `open_stream`은 아무 `Read`와 `Write`나 받아 한 번에 세그먼트 하나씩 처리합니다. `seal_file`과 `open_file`은 경로 두 개를 받습니다."
 
 #: docs/rust/envelope.md
 msgid "A target file is written to a new file beside it and renamed at the end. When opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr ""
+msgstr "대상 파일은 옆에 있는 새 파일에 쓰고 마지막에 이름을 바꿉니다. 열 때 그 파일은 소유자만 읽을 수 있으며(Unix), 실패하면 이를 제거하고 대상을 그대로 둡니다. Unix에서는 더 나중에 오는 실패가 하나 있습니다. 디스크에 기록할 수 없는 이름 변경입니다. 그 오류는 대상이 대체되었다고 말합니다([자세히](1))."
 
 #: docs/rust/envelope.md
 msgid "**`open_stream` writes data before its end is verified**: each segment is authenticated before it is written, but data cut short is found only at the end. When it fails, discard everything it wrote."
-msgstr ""
+msgstr "**`open_stream`은 끝이 검증되기 전에 데이터를 씁니다.** 세그먼트마다 쓰기 전에 인증하지만, 잘린 데이터는 끝에서야 드러납니다. 실패하면 쓴 것을 모두 버리세요."
 
 #: docs/rust/envelope.md
 msgid "`rewrap(client, sealed, new_key)` gives the same sealed data for another KMS key: only the key part changes, the data is copied, and the context is not needed. The old key must be one the envelope accepts. `rewrap_file` does it for a file; the target may be the source."
-msgstr ""
+msgstr "`rewrap(client, sealed, new_key)`는 다른 KMS 키를 위한 같은 봉인 데이터를 줍니다. 키 부분만 바뀌고, 데이터는 복사되며, 컨텍스트는 필요 없습니다. 이전 키는 봉투가 받아들이는 것이어야 합니다. `rewrap_file`은 파일에 같은 일을 하며, 대상이 원본과 같아도 됩니다."
 
 #: docs/rust/envelope.md
 msgid "`rewrap_files(client, files)` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `failed` with its error, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "`rewrap_files(client, files)`(1.2.0부터)는 봉인한 많은 파일을 제자리에서 봉투 자체의 키로 옮깁니다. 이미 그 키 아래에 있는 파일은 그대로 두며, 나머지는 봉투가 받아들이는 키 아래에 있어야 합니다. 매번 파일마다 헤더를 읽으므로, 멈춘 뒤에 다시 실행하면 있던 곳에서 계속합니다. 실패한 파일은 보고서의 `failed`에 오류와 함께 있으며, 다른 파일은 그대로 옮깁니다. 파일이 유지하는 것과 이전 키를 파기하기 전에 확인할 것: [envelope.md](1)."
 
 #: docs/rust/envelope.md
 msgid "`envelope::info(&sealed)` and `envelope::info_file(path)` read the header without the KMS: an `Info` with `key` (the KMS key it names), `segment_size`, `header_size`, `sealed_size` and `plaintext_size`. Nothing of it is authenticated until the data is opened."

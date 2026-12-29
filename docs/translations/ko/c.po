@@ -7091,7 +7091,7 @@ msgstr "크기는 알고리즘이 정합니다. 그래서 요청에 길이가 �
 
 #: docs/c/post-quantum.md
 msgid "[`post_quantum.c`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`post_quantum.c`](1)는 한쪽이 암호화하고 다른 쪽이 복호화하는 메시지까지, 이 모든 것을 합니다. 실행하는 방법과 변수는 [예제의 README](2)에 있습니다."
 
 #: docs/c/jwt.md
 msgid "Signing JSON Web Tokens in C"
@@ -7295,7 +7295,7 @@ msgstr ""
 
 #: docs/c/transfer.md
 msgid "`kmip_transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`kmip_transfer`는 서버마다의 클라이언트, 직접 정해서 보관하는 원본의 이름, 저널 파일, 옵션을 받고 보고서를 줍니다:"
 
 #: docs/c/transfer.md
 msgid "`NULL` items: all the client can see"
