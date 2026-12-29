@@ -674,10 +674,8 @@ msgid "On a key of an HSM"
 msgstr "HSM의 키에 있음"
 
 #: docs/vendors.md
-#, fuzzy
-#| msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0."
 msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0. The product documents its vendor attributes in [a page of its own](2), which is of its version in development: it also has some that 5.31.0 does not have, or that no request of a client uses, and those are not here."
-msgstr "Cosmian의 행은 5.30.0에서 `verified`입니다. 그 태그의 소스에서 읽었고 이전 버전은 확인하지 않았습니다([interop.md](1)). 벤더 속성 하나인 `hsm-label`은 5.31.0에서 `introduced`되었습니다."
+msgstr "Cosmian의 행은 5.30.0에서 `verified`입니다. 그 태그의 소스에서 읽었고 이전 버전은 확인하지 않았습니다([interop.md](1)). 벤더 속성 하나인 `hsm-label`은 5.31.0에서 `introduced`되었습니다. 이 제품은 자신의 벤더 속성을 [별도의 페이지](2)에 문서로 제공하며, 그 페이지는 개발 중인 버전의 것입니다. 거기에는 5.31.0에 없는 것이나 클라이언트의 어떤 요청도 사용하지 않는 것도 있으며, 그런 것은 여기에 없습니다."
 
 #: docs/vendors.md
 msgid "Vendor items are kept at two places: the fields of a response payload and the attributes. A vendor field inside another structure of KMIP (a *Key Block*, for example) is still an unexpected field."
@@ -2192,10 +2190,8 @@ msgid "An object found by its name is the probe's only if the server, asked for 
 msgstr "이름으로 찾은 객체는, 서버에 그 식별자의 *Name*과 *Object Type*을 물었을 때(*Get Attributes*) 정확히 찾는 이름만 있고 다른 이름은 없으며 타입이 프로브가 그 이름으로 만드는 것일 때만 프로브의 것입니다. 이름이나 타입이 다르거나, 없거나, 읽을 수 없거나, 오류이면 객체를 건드리지 않습니다. 이름마다 최대 네 개까지 묻습니다."
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
 msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, or gives the same ones again when it is asked for the next ones without saying how many there are, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
-msgstr "실행은 이름마다 객체를 하나씩 만듭니다. 그 이름이 있는 것이 둘 이상이거나, *Locate*가 준 것보다 더 많다고 하면, 찾은 것 중 어느 것도 건드리지 않고 이름을 보고합니다. `--run`이 같은 다른 실행의 것일 수 있습니다."
+msgstr "실행은 이름마다 객체를 하나씩 만듭니다. 그 이름이 있는 것이 둘 이상이거나, *Locate*가 주는 것보다 더 많다고 하거나, 다음 것을 요청했을 때 몇 개인지 말하지 않으면서 같은 것을 다시 주면, 찾은 것 중 어느 것도 건드리지 않고 이름을 보고합니다. `--run`이 같은 다른 실행의 것일 수 있습니다."
 
 #: docs/probe.md
 msgid "The port of TLS and the port of HTTPS may lead to two servers. An object is destroyed at the port it was made at."

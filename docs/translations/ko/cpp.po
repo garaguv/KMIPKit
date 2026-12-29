@@ -42,10 +42,8 @@ msgid "A cryptographic provider or HSM implementation: cryptographic operations 
 msgstr "암호 프로바이더나 HSM 구현: 암호 작업은 KMIP 서버에서 실행됩니다. 프로그램에서 실행되는 [봉투 암호화와 블라인드 인덱스](1), 서명 확인은 예외입니다. KMIP 서버가 아닙니다."
 
 #: docs/cpp.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0), tagged [`cpp-v1.6.0`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0). 태그는 [`cpp-v1.5.1`](1)입니다. `kmipkit-cpp`로 패키징되며(`find_package(kmipkit-cpp)`와 `pkg-config`) [변경 이력](2)이 있습니다. MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 실제 서버 세 개를 상대로 테스트했습니다([테스트한 것](4)). [안정성](5)을 참고하세요."
+msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0). 태그는 [`cpp-v1.6.0`](1)입니다. `kmipkit-cpp`로 패키징되며(`find_package(kmipkit-cpp)`와 `pkg-config`) [변경 이력](2)이 있습니다. MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 실제 서버 세 개를 상대로 테스트했습니다([테스트한 것](4)). [안정성](5)을 참고하세요."
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
@@ -288,10 +286,8 @@ msgid "or in a project that adds the binding with `add_subdirectory` or `FetchCo
 msgstr "또는 `add_subdirectory`나 `FetchContent`로 바인딩을 추가하는 프로젝트에서 그 앞에 `set(KMIPKIT_CPP_FETCH_C ON)`. 이미 찾은 라이브러리(`KMIPKIT_C_LIBRARY`, 저장소의 `target/`, 시스템의 것)가 있으면 대신 그것을 사용합니다. Linux에서 아카이브의 라이브러리는 시스템의 OpenSSL 3(`libssl.so.3`)을 사용하며, 이것이 설치되어 있어야 합니다. Windows에서는 프로그램을 실행할 때 그 `bin/`이 `PATH`에 있어야 합니다. `cmake --install`은 C 라이브러리를 설치하지 않습니다. 설치된 바인딩이면 (`build/_kmipkit/`이나 아래의 아카이브에서) 같은 접두사의 `lib` 폴더에 복사하거나, 프로그램을 구성할 때 `-DKMIPKIT_C_LIBRARY`로 지정하세요. 프로그램이 어떤 OpenSSL을 사용하는지는 `kmipkit::openssl_version()`이 말하고, FIPS 프로바이더로 실행하는 방법은 [FIPS 140](1)에 있습니다. `KMIPKIT_AGILITY_CPP_FETCH_C`는 [암호 민첩성](2)에 대해, 복제본에서는 코어의 라이브러리에 대해서도 같은 일을 합니다."
 
 #: docs/cpp/install.md
-#, fuzzy
-#| msgid "Download the C library archive for your platform from the GitHub release [`v1.5.1`](1) and the C++ source archive `kmipkit-cpp-1.5.1.tar.gz` from the same one:"
 msgid "Download the C library archive for your platform from the GitHub release [`v1.6.0`](1) and the C++ source archive `kmipkit-cpp-1.6.0.tar.gz` from the same one:"
-msgstr "GitHub 릴리스 [`v1.5.1`](1)에서 플랫폼에 맞는 C 라이브러리 아카이브와, 같은 릴리스에서 C++ 소스 아카이브 `kmipkit-cpp-1.5.1.tar.gz`를 내려받으세요:"
+msgstr "GitHub 릴리스 [`v1.6.0`](1)에서 플랫폼에 맞는 C 라이브러리 아카이브와, 같은 릴리스에서 C++ 소스 아카이브 `kmipkit-cpp-1.6.0.tar.gz`를 내려받으세요:"
 
 #: docs/cpp/install.md
 msgid "Verify downloads against their checksums as described in [releases.md](1)."
@@ -626,10 +622,8 @@ msgid "**No other dependencies**: builds with CMake 3.21+ and a C++20 compiler a
 msgstr "**다른 의존성 없음**: CMake 3.21 이상과 C++20 컴파일러로 `kmipkit_c`를 상대로 빌드합니다. GCC, Apple Clang, MSVC로 테스트합니다([어디서](1))."
 
 #: bindings/cpp/README.md
-#, fuzzy
-#| msgid "The release [`v1.5.1`](1) has the sources, `kmipkit-cpp-1.5.1.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
 msgid "The release [`v1.6.0`](1) has the sources, `kmipkit-cpp-1.6.0.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
-msgstr "릴리스 [`v1.5.1`](1)에는 소스 `kmipkit-cpp-1.5.1.tar.gz`와 플랫폼에 맞는 라이브러리 `kmipkit_c`가 있습니다. CMake로 전자를 후자를 상대로 빌드하세요([방법](2)). 1.1.0부터 `-DKMIPKIT_CPP_FETCH_C=ON`은 CMake가 후자를 직접 내려받아 확인하게 합니다([방법](3))."
+msgstr "릴리스 [`v1.6.0`](1)에는 소스 `kmipkit-cpp-1.6.0.tar.gz`와 플랫폼에 맞는 라이브러리 `kmipkit_c`가 있습니다. CMake로 전자를 후자를 상대로 빌드하세요([방법](2)). 1.1.0부터 `-DKMIPKIT_CPP_FETCH_C=ON`은 CMake가 후자를 직접 내려받아 확인하게 합니다([방법](3))."
 
 #: bindings/cpp/README.md
 msgid "From the repository root:"
@@ -1332,10 +1326,8 @@ msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
 msgstr "`correlation_value()`: `PendingError`의 비동기 상관 토큰."
 
 #: docs/cpp/errors.md
-#, fuzzy
-#| msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError` of a key, an envelope, a cloud or a transfer, the first is false, whenever it came; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
-msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: 재시도와 버전에 관한 술어. 첫 번째 것은 `ConfigurationError`에서는 키, 봉투, 이전이 첫 요청 뒤에 실패하면 false이고, 어떤 오류에서든 요청을 여러 개 보내는 호출(`retire`, `rewrap`, 이전, [암호 민첩성](1) 작업)이 요청을 하나라도 보낸 뒤에는 false입니다(1.6.0부터)."
+msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: 재시도와 버전에 관한 술어. 첫 번째 것은 키, 봉투, 클라우드, 이전의 `ConfigurationError`에서는 언제 나온 것이든 false이고, 어떤 오류에서든 요청을 여러 개 보내는 호출(`retire`, `rewrap`, 이전, [암호 민첩성](1) 작업)이 요청을 하나라도 보낸 뒤에는 false입니다(1.6.0부터)."
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."

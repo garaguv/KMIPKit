@@ -6946,10 +6946,8 @@ msgid "`client.Exchange` sends a whole request message that the program encoded,
 msgstr "`client.Exchange`는 프로그램이 TTLV로 인코딩한 요청 메시지 전체를 클라이언트의 연결로 보내고, 응답을 TTLV로 돌려줍니다. 보관해 둔 메시지를 다시 보내거나, 유효하지 않은 메시지에 서버가 어떻게 반응하는지 볼 때 사용합니다. 1.5.0부터."
 
 #: docs/csharp/errors.md
-#, fuzzy
-#| msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `NothingWasSent` says (from 1.6.0 on)."
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `NothingWasSent` is false, whenever it came (from 1.6.0 on)."
-msgstr "아니요. 단, 서명하지 못하는 키, 여기에서 확인할 수 없는 서명, 첫 요청 뒤에 실패한 [봉투](1)나 [이전](2)은 예외입니다. `NothingWasSent`가 알려 줍니다(1.6.0부터)."
+msgstr "아니요. 단, 서명하지 못하는 키, 여기에서 확인할 수 없는 서명, 첫 요청 뒤에 실패한 [봉투](1)나 [이전](2)은 예외입니다. 키, 봉투, 클라우드, 이전의 오류이면 언제 나온 것이든 `NothingWasSent`가 거짓입니다(1.6.0부터)."
 
 #: docs/csharp/errors.md
 msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."

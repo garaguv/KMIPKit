@@ -42,10 +42,8 @@ msgid "Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](1)). A c
 msgstr "순수한 Go: `CGO_ENABLED=0`으로는 빌드되지 않습니다([cgo와 그 대가](1)). 암호 라이브러리: 계산은 서버가 하며, 프로그램에서 만드는 [봉투](2)가 봉인하는 데이터와 [블라인드 인덱스](3)의 지문은 예외입니다. KMIP 서버."
 
 #: docs/go.md
-#, fuzzy
-#| msgid "Version 1.5.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.5.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.0`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "버전 1.5.1(`kmipkit.ModuleVersion`. 첫 안정 릴리스는 1.0.0): `go get`이 가져오는 태그 `bindings/go/v1.5.1`([설치](1)). 릴리스마다 태그 `bindings/go/vX.Y.Z`이며 [변경 이력](2)이 있습니다. 프로그램에는 빌드한 대상 ABI의 `kmipkit_c`가 필요합니다([릴리스](3)). 지금까지 실제 서버 세 개를 상대로 테스트했습니다([테스트한 것](4)). [안정성](5)을 참고하세요."
+msgstr "버전 1.6.0(`kmipkit.ModuleVersion`. 첫 안정 릴리스는 1.0.0): `go get`이 가져오는 태그 `bindings/go/v1.6.0`([설치](1)). 릴리스마다 태그 `bindings/go/vX.Y.Z`이며 [변경 이력](2)이 있습니다. 프로그램에는 빌드한 대상 ABI의 `kmipkit_c`가 필요합니다([릴리스](3)). 지금까지 실제 서버 세 개를 상대로 테스트했습니다([테스트한 것](4)). [안정성](5)을 참고하세요."
 
 #: docs/go.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Node.js](7)."
@@ -332,10 +330,8 @@ msgid "The package imports nothing outside the standard library: `go.mod` has no
 msgstr "패키지는 표준 라이브러리 밖의 것을 import하지 않습니다. `go.mod`에는 `require`가 없습니다."
 
 #: docs/go/install.md
-#, fuzzy
-#| msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.5.1`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
 msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.6.0`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
-msgstr "모듈은 태그 `bindings/go/vX.Y.Z`로 릴리스됩니다(저장소의 하위 디렉터리에 있는 모듈에 Go가 요구하는 형식). 처음은 `bindings/go/v0.1.0`이었고 최신은 `bindings/go/v1.5.1`입니다. 두 가지가 필요합니다: `go get`이 가져오는 Go 패키지와, `go get`이 가져오지 않는 네이티브 라이브러리 `kmipkit_c`(Go 모듈에 넣으면 저장소를 내려받을 때마다 무거워짐). 1.1.0부터 명령 하나가 이를 가져옵니다:"
+msgstr "모듈은 태그 `bindings/go/vX.Y.Z`로 릴리스됩니다(저장소의 하위 디렉터리에 있는 모듈에 Go가 요구하는 형식). 처음은 `bindings/go/v0.1.0`이었고 최신은 `bindings/go/v1.6.0`입니다. 두 가지가 필요합니다: `go get`이 가져오는 Go 패키지와, `go get`이 가져오지 않는 네이티브 라이브러리 `kmipkit_c`(Go 모듈에 넣으면 저장소를 내려받을 때마다 무거워짐). 1.1.0부터 명령 하나가 이를 가져옵니다:"
 
 #: docs/go/install.md
 msgid "On Linux the library uses the system's OpenSSL 3 (`libssl.so.3`), which must be installed; on macOS and Windows it carries its own. To run with a FIPS provider: [FIPS 140](1). `kmipkit.OpenSSLVersion()` returns which OpenSSL the program runs with."
@@ -378,10 +374,8 @@ msgid "It is written with the standard library only, and builds without cgo and 
 msgstr "표준 라이브러리만으로 작성했으며 cgo와 C 라이브러리 없이 빌드됩니다. 이것이 하는 일을 직접 하는 방법은 다음 절에 있습니다."
 
 #: docs/go/install.md
-#, fuzzy
-#| msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.5.1`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.5.1 are of ABI 2, the ABI the module 1.5.1 is built for: it does not compile against the headers of a library before 1.5.0, of ABI 1. Take the library 1.5.1. That of 1.5.0 works too, without what 1.5.1 [corrects in it](4). No Rust, cargo or clone is needed:"
 msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.6.0`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.6.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.0-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.6.0 are of ABI 2, the ABI the module 1.6.0 is built for. The module does not compile against the headers of an earlier library, which has not all the functions it calls. No Rust, cargo or clone is needed:"
-msgstr "C 라이브러리의 릴리스 `c-vX.Y.Z`(최신은 `c-v1.5.1`)마다 [GitHub 릴리스](1)에 플랫폼별 아카이브가 있습니다: `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`용 `kmipkit_c-1.5.1-<platform>.tar.gz`와 `kmipkit_c-1.5.1-windows-x86_64.zip`([들어 있는 것](2), [내려받은 것을 확인하는 방법](3)). 1.5.1의 아카이브는 모듈 1.5.1을 빌드하는 대상 ABI인 ABI 2입니다. 모듈은 ABI 1인 1.5.0 전의 라이브러리의 헤더로는 컴파일되지 않습니다. 라이브러리 1.5.1을 사용하세요. 1.5.0의 것도 동작하지만 1.5.1이 [거기에서 고친 것](4)은 없습니다. Rust, cargo, 복제본은 필요 없습니다:"
+msgstr "C 라이브러리의 릴리스 `c-vX.Y.Z`(최신은 `c-v1.6.0`)마다 [GitHub 릴리스](1)에 플랫폼별 아카이브가 있습니다: `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`용 `kmipkit_c-1.6.0-<platform>.tar.gz`와 `kmipkit_c-1.6.0-windows-x86_64.zip`([들어 있는 것](2), [내려받은 것을 확인하는 방법](3)). 1.6.0의 아카이브는 모듈 1.6.0을 빌드하는 대상 ABI인 ABI 2입니다. 모듈은 이전 라이브러리의 헤더로는 컴파일되지 않습니다. 모듈이 호출하는 함수가 거기에 모두 있지는 않기 때문입니다. Rust, cargo, 복제본은 필요 없습니다:"
 
 #: docs/go/install.md
 msgid "Unpack it anywhere, and point pkg-config at its `lib/pkgconfig`. Its `kmipkit.pc` finds the headers and the library from where it is, but adds no rpath, so the program must also be told where the library is when it runs: with an rpath written into it when it is linked, or, on Linux, with `LD_LIBRARY_PATH` each time it runs. On macOS the library is named `@rpath/libkmipkit_c.2.dylib`, so the rpath is the way. With `<archive>` the directory it was unpacked into:"
@@ -396,10 +390,8 @@ msgid "The Linux archives link the system's OpenSSL 3 (`libssl.so.3`), which mus
 msgstr "Linux 아카이브는 시스템의 OpenSSL 3(`libssl.so.3`)에 링크하며 이것이 설치되어 있어야 합니다. macOS와 Windows 아카이브에는 OpenSSL이 들어 있습니다. Windows 아카이브에는 `kmipkit.pc`가 없습니다. [Windows에서](1)처럼 태그 `kmipkit_manual`로, `CGO_CFLAGS`에 그 `include/`를, `CGO_LDFLAGS`에 그 `bin/kmipkit_c.dll`을, `PATH`에 `bin/`을 넣어 빌드하세요(아카이브로는 시도하지 않았음. CI는 Windows에서 cargo로 라이브러리를 빌드함). 라이브러리가 어디에서 오는지 바꾼 뒤에는 `go build -a`로 한 번 빌드하세요([빌드 캐시](2))."
 
 #: docs/go/install.md
-#, fuzzy
-#| msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.5.1`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
 msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.6.0`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
-msgstr "아카이브가 없는 플랫폼, 다른 feature가 있는 라이브러리, 아직 릴리스되지 않은 변경에는: 릴리스의 태그(`c-v1.5.1`)나 `main`에서, 복제본에서 빌드하세요. Rust 1.94 이상과 헤더가 있는 OpenSSL 3이 필요합니다([platforms.md](1))."
+msgstr "아카이브가 없는 플랫폼, 다른 feature가 있는 라이브러리, 아직 릴리스되지 않은 변경에는: 릴리스의 태그(`c-v1.6.0`)나 `main`에서, 복제본에서 빌드하세요. Rust 1.94 이상과 헤더가 있는 OpenSSL 3이 필요합니다([platforms.md](1))."
 
 #: docs/go/install.md
 msgid "`make install` builds the library for release with cargo and installs the headers, the shared library named for its ABI (`libkmipkit_c.so.2`, and the link `libkmipkit_c.so`; macOS `libkmipkit_c.2.dylib` and `libkmipkit_c.dylib`), `libkmipkit_c.a`, and `lib/pkgconfig/kmipkit.pc` ([the C guide](1) has the details). With the default `PREFIX=/usr/local` (and `sudo`), pkg-config and the system's loader already look there; under another prefix, say where:"
@@ -410,10 +402,8 @@ msgid "The package, with go get"
 msgstr "go get으로 가져오는 패키지"
 
 #: docs/go/install.md
-#, fuzzy
-#| msgid "`@v1.5.1` is the tag `bindings/go/v1.5.1`, published with 1.5.1. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
 msgid "`@v1.6.0` is the tag `bindings/go/v1.6.0`, published with 1.6.0. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
-msgstr "`@v1.5.1`은 1.5.1과 함께 게시된 태그 `bindings/go/v1.5.1`입니다. 태그를 만들 때 릴리스 워크플로가 proxy.golang.org에 그 버전을 요청해, 프록시가 이를 보관하고 pkg.go.dev가 나열하게 했습니다([릴리스](1)). 버전이 없으면 `go get`은 최신 릴리스를 사용합니다. `@main`이나 `@<commit>`은 릴리스되지 않은 커밋을 의사 버전(태그 뒤의 커밋이면 `v1.4.1-0.<date and time>-<commit>`)으로 사용하며, 같은 커밋에서 빌드한 네이티브 라이브러리가 필요합니다."
+msgstr "`@v1.6.0`은 1.6.0과 함께 게시된 태그 `bindings/go/v1.6.0`입니다. 태그를 만들 때 릴리스 워크플로가 proxy.golang.org에 그 버전을 요청해, 프록시가 이를 보관하고 pkg.go.dev가 나열하게 했습니다([릴리스](1)). 버전이 없으면 `go get`은 최신 릴리스를 사용합니다. `@main`이나 `@<commit>`은 릴리스되지 않은 커밋을 의사 버전(태그 뒤의 커밋이면 `v1.4.1-0.<date and time>-<commit>`)으로 사용하며, 같은 커밋에서 빌드한 네이티브 라이브러리가 필요합니다."
 
 #: docs/go/install.md
 msgid "`go get` brings only the Go package: until the native library is installed, `go build` stops with `Package kmipkit was not found in the pkg-config search path` ([troubleshooting](1))."
@@ -988,10 +978,8 @@ msgid "The guide is [`docs/go.md`](1); the examples, one program per task, are i
 msgstr "가이드는 [`docs/go.md`](1)입니다. 작업마다 프로그램 하나인 예제는 [`examples`](2)에 있고, 모든 타입과 함수의 참조 문서는 `go doc`에 있습니다."
 
 #: bindings/go/README.md
-#, fuzzy
-#| msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.5.1`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
 msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.6.0`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
-msgstr "두 부분입니다: `go get`이 가져오는 Go 패키지와, ABI 2의 네이티브 라이브러리 `kmipkit_c`. 후자는 C 라이브러리 릴리스의 아카이브(`c-v1.5.1`. Linux x86-64와 arm64, macOS arm64와 x86-64, Windows x86-64용)이거나 저장소의 복제본에서 빌드한 것(Rust 1.94와, 헤더가 있는 OpenSSL 3)입니다. pkg-config(`kmipkit.pc`)로, 또는 빌드 태그 `kmipkit_manual`과 `CGO_CFLAGS`/`CGO_LDFLAGS`로 찾습니다. 모든 cgo 패키지처럼 C 컴파일러가 필요합니다. 없으면 Go가 cgo를 끄고 빌드가 `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`로 멈춥니다."
+msgstr "두 부분입니다: `go get`이 가져오는 Go 패키지와, ABI 2의 네이티브 라이브러리 `kmipkit_c`. 후자는 C 라이브러리 릴리스의 아카이브(`c-v1.6.0`. Linux x86-64와 arm64, macOS arm64와 x86-64, Windows x86-64용)이거나 저장소의 복제본에서 빌드한 것(Rust 1.94와, 헤더가 있는 OpenSSL 3)입니다. pkg-config(`kmipkit.pc`)로, 또는 빌드 태그 `kmipkit_manual`과 `CGO_CFLAGS`/`CGO_LDFLAGS`로 찾습니다. 모든 cgo 패키지처럼 C 컴파일러가 필요합니다. 없으면 Go가 cgo를 끄고 빌드가 `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`로 멈춥니다."
 
 #: bindings/go/README.md
 msgid "From 1.1.0 on the command `kmipkit-library` fetches that archive for your platform, checks it against the release's `SHA256SUMS`, unpacks it in your cache and prints what to set (it needs neither cgo nor the library):"
@@ -1002,20 +990,16 @@ msgid "The archive can also be taken by hand ([installing](1))."
 msgstr "아카이브를 직접 가져올 수도 있습니다([설치](1))."
 
 #: bindings/go/README.md
-#, fuzzy
-#| msgid "`go get` fetches the tag `bindings/go/v1.5.1`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
 msgid "`go get` fetches the tag `bindings/go/v1.6.0`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
-msgstr "`go get`은 Go 1.24 이상에서 기본 모듈 프록시를 거쳐, 또는 Git에서 직접(`GOPROXY=direct`) 태그 `bindings/go/v1.5.1`을 가져옵니다. Go 패키지만 가져옵니다. `go build`에는 pkg-config로 찾는 위의 네이티브 라이브러리가 필요합니다. 소스에서 빌드한 라이브러리와, 아직 릴리스되지 않은 변경을 위한 `replace`를 쓰는 복제본도 동작합니다. Windows, 빌드 태그, 정적 링크, 크로스 컴파일, 레이스 감지기까지 모두 [설치와 빌드](1)에 있습니다."
+msgstr "`go get`은 Go 1.24 이상에서 기본 모듈 프록시를 거쳐, 또는 Git에서 직접(`GOPROXY=direct`) 태그 `bindings/go/v1.6.0`을 가져옵니다. Go 패키지만 가져옵니다. `go build`에는 pkg-config로 찾는 위의 네이티브 라이브러리가 필요합니다. 소스에서 빌드한 라이브러리와, 아직 릴리스되지 않은 변경을 위한 `replace`를 쓰는 복제본도 동작합니다. Windows, 빌드 태그, 정적 링크, 크로스 컴파일, 레이스 감지기까지 모두 [설치와 빌드](1)에 있습니다."
 
 #: bindings/go/README.md
 msgid "`operations_gen.go`, `constants_gen.go` and `hints_gen.go` are generated by `cargo xtask go`, from the same source as the C header and from the headers: never edit them. The tests start the fake servers with the workspace's `crates/kmipkit-test-server`, which they build with cargo."
 msgstr "`operations_gen.go`, `constants_gen.go`, `hints_gen.go`는 C 헤더와 같은 소스와 헤더에서 `cargo xtask go`가 생성합니다. 절대 고치지 마세요. 테스트는 cargo로 빌드하는, 워크스페이스의 `crates/kmipkit-test-server`로 테스트 서버들을 시작합니다."
 
 #: bindings/go/README.md
-#, fuzzy
-#| msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.5.1), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.5.1. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
 msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.6.0), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.6.0. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
-msgstr "모듈에는 [`version.go`](1)의 `ModuleVersion`인 자체 버전(1.5.1)이 있으며, CI가 태그 `bindings/go/vX.Y.Z`(저장소의 하위 디렉터리에 있는 모듈에 Go가 요구하는 형식)로 릴리스합니다([릴리스](2)). 바뀌는 것은 [변경 이력](3)에 있습니다. 첫 릴리스는 0.1.0이었고 최신은 1.5.1입니다. C 라이브러리에는 자체 버전이 있습니다. 맞아야 하는 것은 ABI(`kmipkit.ABI`, 2)입니다. ABI가 다른 라이브러리로 실행한 프로그램은 시작할 때 멈춥니다([안정성](4)). Apache-2.0, KMIPKit 기여자([`LICENSE`](5))."
+msgstr "모듈에는 [`version.go`](1)의 `ModuleVersion`인 자체 버전(1.6.0)이 있으며, CI가 태그 `bindings/go/vX.Y.Z`(저장소의 하위 디렉터리에 있는 모듈에 Go가 요구하는 형식)로 릴리스합니다([릴리스](2)). 바뀌는 것은 [변경 이력](3)에 있습니다. 첫 릴리스는 0.1.0이었고 최신은 1.6.0입니다. C 라이브러리에는 자체 버전이 있습니다. 맞아야 하는 것은 ABI(`kmipkit.ABI`, 2)입니다. ABI가 다른 라이브러리로 실행한 프로그램은 시작할 때 멈춥니다([안정성](4)). Apache-2.0, KMIPKit 기여자([`LICENSE`](5))."
 
 #: docs/go/connecting.md
 msgid "Part of the [Go guide](1). The program to start from is [`examples/connect`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
@@ -1906,10 +1890,8 @@ msgid "Every mask is a type whose bits combine with `|`: `CryptographicUsageMask
 msgstr "모든 마스크는 비트를 `|`로 합치는 타입입니다: `CryptographicUsageMaskEncrypt | CryptographicUsageMaskDecrypt`는 `Encrypt | Decrypt`로 출력됩니다."
 
 #: docs/go/requests.md
-#, fuzzy
-#| msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.5.1`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
 msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
-msgstr "실행 중에 `ValueName(tag, value)`는 태그가 담는 열거형의 값(또는 마스크의 비트)의 이름을, `DescribeMask(tag, bits)`는 모든 비트의 이름을 줍니다. 둘 다 숫자에서 얻습니다. `LibraryVersion()`은 네이티브 라이브러리의 버전(`1.5.1`), `LibraryPath()`(1.3.0부터)는 그 파일, `ABIVersion()`은 그 바이너리 인터페이스(`2`. `ABI`여야 함), `ModuleVersion`은 이 모듈의 버전입니다."
+msgstr "실행 중에 `ValueName(tag, value)`는 태그가 담는 열거형의 값(또는 마스크의 비트)의 이름을, `DescribeMask(tag, bits)`는 모든 비트의 이름을 줍니다. 둘 다 숫자에서 얻습니다. `LibraryVersion()`은 네이티브 라이브러리의 버전(`1.6.0`), `LibraryPath()`(1.3.0부터)는 그 파일, `ABIVersion()`은 그 바이너리 인터페이스(`2`. `ABI`여야 함), `ModuleVersion`은 이 모듈의 버전입니다."
 
 #: docs/go/shortcuts.md
 msgid "Shortcuts: the Rust calls in Go"
@@ -3032,10 +3014,8 @@ msgid "A panic of the Rust library is not a crash: it becomes an error of the ki
 msgstr "Rust 라이브러리의 패닉은 비정상 종료가 아닙니다. 종류가 `INTERNAL`인 오류가 됩니다."
 
 #: docs/go/troubleshooting.md
-#, fuzzy
-#| msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.5.1`, or a pseudo-version for a commit not released)."
 msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.6.0`, or a pseudo-version for a commit not released)."
-msgstr "네이티브 라이브러리의 버전과 ABI인 `kmipkit.LibraryVersion()`과 `kmipkit.ABIVersion()`. 라이브러리가 어디에서 왔는지(C 릴리스의 아카이브와 그 플랫폼, 또는 빌드한 커밋: 복제본에서 `git rev-parse HEAD`). 그리고 `go.mod`에 있는 대로의 모듈 버전(`v1.5.1`, 또는 릴리스되지 않은 커밋의 의사 버전)."
+msgstr "네이티브 라이브러리의 버전과 ABI인 `kmipkit.LibraryVersion()`과 `kmipkit.ABIVersion()`. 라이브러리가 어디에서 왔는지(C 릴리스의 아카이브와 그 플랫폼, 또는 빌드한 커밋: 복제본에서 `git rev-parse HEAD`). 그리고 `go.mod`에 있는 대로의 모듈 버전(`v1.6.0`, 또는 릴리스되지 않은 커밋의 의사 버전)."
 
 #: docs/go/troubleshooting.md
 msgid "`go version`, `go env CGO_ENABLED CC`, the system and processor, the OpenSSL the library runs with (`kmipkit.OpenSSLVersion()`), and from 1.3.0 on the file that was loaded (`kmipkit.LibraryPath()`)."
@@ -5946,16 +5926,12 @@ msgid "Part of the [Go guide](1). What can be relied on today, what can change, 
 msgstr "[Go 가이드](1)의 일부입니다. 오늘 무엇에 기댈 수 있는지, 무엇이 바뀔 수 있는지, 그에 어떻게 대비하는지 설명합니다. 모든 언어에 적용되는 프로젝트의 릴리스, 버전, 약속은 [릴리스](2)와 [거버넌스](3)에 있으며, 이 페이지는 그것이 Go 프로그램에 무엇을 뜻하는지입니다."
 
 #: docs/go/stability.md
-#, fuzzy
-#| msgid "`1.5.1`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.5.1` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
 msgid "`1.6.0`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.6.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.6.0` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
-msgstr "모듈 자체의 것인 `1.5.1`: `bindings/go/version.go`의 `ModuleVersion`이며, 태그 `bindings/go/v1.5.1`로 릴리스했습니다(`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [설치](1)). 네이티브 라이브러리에는 자체 버전(`kmipkit.LibraryVersion()`, 현재 `1.5.1`)과 ABI(`kmipkit.ABIVersion()`, `2`)가 있습니다."
+msgstr "모듈 자체의 것인 `1.6.0`: `bindings/go/version.go`의 `ModuleVersion`이며, 태그 `bindings/go/v1.6.0`로 릴리스했습니다(`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`: [설치](1)). 네이티브 라이브러리에는 자체 버전(`kmipkit.LibraryVersion()`, 현재 `1.6.0`)과 ABI(`kmipkit.ABIVersion()`, `2`)가 있습니다."
 
 #: docs/go/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1. 릴리스 워크플로는 모듈에 `bindings/go/vX.Y.Z` 태그(하위 디렉터리에 있는 모듈에 Go가 요구하는 형식)를 붙이고, 어떤 `kmipkit_c`와 어떤 ABI가 필요한지 노트에 쓴 GitHub 릴리스를 만듭니다. `go get ...@vX.Y.Z`가 이를 가져오며, 레지스트리는 관여하지 않습니다. 태그 뒤에 워크플로는 proxy.golang.org에 새 버전을 요청해, 프록시가 이를 보관하고 pkg.go.dev가 알게 합니다([릴리스](1))."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0. 릴리스 워크플로는 모듈에 `bindings/go/vX.Y.Z` 태그(하위 디렉터리에 있는 모듈에 Go가 요구하는 형식)를 붙이고, 어떤 `kmipkit_c`와 어떤 ABI가 필요한지 노트에 쓴 GitHub 릴리스를 만듭니다. `go get ...@vX.Y.Z`가 이를 가져오며, 레지스트리는 관여하지 않습니다. 태그 뒤에 워크플로는 proxy.golang.org에 새 버전을 요청해, 프록시가 이를 보관하고 pkg.go.dev가 알게 합니다([릴리스](1))."
 
 #: docs/go/stability.md
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
@@ -5974,10 +5950,8 @@ msgid "Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When 
 msgstr "C 헤더를 상대로, 그 ABI(`kmipkit.ABI`, `2`)를 위해 컴파일됩니다. 프로그램이 시작할 때 ABI가 다른 라이브러리이면 멈춥니다([문제 해결](1)). ABI가 같고 라이브러리가 헤더의 릴리스이거나 더 새로운 것이면 함께 동작합니다."
 
 #: docs/go/stability.md
-#, fuzzy
-#| msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.5.1` for 1.5.1), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
 msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.6.0`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.6.0` for 1.6.0), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
-msgstr "릴리스를 사용하는 프로그램은 `go.mod`에 그 버전이 있고(`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), 그 ABI의 `kmipkit_c`와 함께 실행됩니다: 노트에 나온 C 릴리스(1.5.1이면 `c-v1.5.1`)나 그 ABI의 더 새로운 것. 릴리스되지 않은 커밋을 사용하는 프로그램은 대신 `go.mod`에 의사 버전이 있으며, 바로 그 커밋에서 빌드한 네이티브 라이브러리가 필요합니다:"
+msgstr "릴리스를 사용하는 프로그램은 `go.mod`에 그 버전이 있고(`github.com/garaguv/KMIPKit/bindings/go v1.6.0`), 그 ABI의 `kmipkit_c`와 함께 실행됩니다: 노트에 나온 C 릴리스(1.6.0이면 `c-v1.6.0`)나 그 ABI의 더 새로운 것. 릴리스되지 않은 커밋을 사용하는 프로그램은 대신 `go.mod`에 의사 버전이 있으며, 바로 그 커밋에서 빌드한 네이티브 라이브러리가 필요합니다:"
 
 #: docs/go/stability.md
 msgid "Keep the two the same, and write the commit down where a reviewer reads it (the project's README, the image's labels)."

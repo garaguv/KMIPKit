@@ -206,22 +206,20 @@ msgid "If it was the *Re-key* that failed, and not because the server or the hoo
 msgstr "실패한 것이 *Re-key*이고 서버나 훅이 거부했기 때문이 아니라면, 서버가 키를 만들었을 수 있습니다. 다시 시도하기 전에 이름으로 요청해 보세요([이유](1))."
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "In a function that returns the library's `Error`, `?` makes one of it: that of `Client`, or an `Error::Refused` with the text, in an `Error::LaterRequest` (from 1.6.0 on)."
 msgid "In a function that returns the library's `Error`, `?` makes one of the `KeyError`:"
-msgstr "라이브러리의 `Error`를 반환하는 함수에서는 `?`가 이를 그 오류로 바꿉니다: `Client`의 것이거나, `Error::LaterRequest` 안에 든, 텍스트가 있는 `Error::Refused`(1.6.0부터)."
+msgstr "라이브러리의 `Error`를 반환하는 함수에서는 `?`가 `KeyError`를 다음과 같이 그 오류로 바꿉니다:"
 
 #: docs/rust/agility.md
 msgid "of `Client(error)`, that same `error`;"
-msgstr ""
+msgstr "`Client(error)`이면 바로 그 `error`."
 
 #: docs/rust/agility.md
 msgid "of a `NotVerified` whose `nothing_was_sent` is true (as when the same key or the same signature is given twice), an `Error::Refused` with its text;"
-msgstr ""
+msgstr "`nothing_was_sent`가 참인 `NotVerified`(같은 키나 같은 서명을 두 번 준 경우 등)이면 그 텍스트가 있는 `Error::Refused`."
 
 #: docs/rust/agility.md
 msgid "of any other, an `Error::LaterRequest` (from 1.6.0 on) that has inside an `Error::Refused` with its text."
-msgstr ""
+msgstr "다른 모든 것이면, 그 텍스트가 있는 `Error::Refused`가 안에 든 `Error::LaterRequest`(1.6.0부터)."
 
 #: docs/rust/agility.md
 msgid "`inventory` returns the `keys`, each an `InventoryKey`, and `complete`, `false` if the server did not give every key it says it has. Of each key, `made_under` is a `MadeUnder` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](1)), `quantum_safe` is `Some(true)`, `Some(false)` or `None` when it is not known (from 1.1.0 on), `today` a `RulesToday` (`Allowed`, `Refused` with the policy, the rule and why, `Unknown` with what was missing; `NotAsked`), `due` is `None` when it is not known, or when the recipe is not, and `error` says why the key could not be read. The names come from the server: escape them before printing them."
@@ -376,10 +374,8 @@ msgid "Of `reencrypt`: what the server encrypted does not decrypt to the same, o
 msgstr "`reencrypt`의 것: 서버가 암호화한 것이 같은 것으로 복호화되지 않거나 태그가 없습니다. 이전 데이터를 보관하세요."
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "Of `verify_dual`: the signatures are not what was asked for. `checks` is what each is; `None` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length."
 msgid "Of `verify_dual`: the signatures are not what was asked for. `checks` is what each is; `None` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. `nothing_was_sent` (from 1.6.0 on) is true if it was refused before any request."
-msgstr "`verify_dual`의 것: 서명이 요청한 것이 아닙니다. `checks`는 각각이 무엇인지이며, 키 하나나 서명 하나가 두 번이거나, 알고리즘과 길이가 같은 키 두 개여서 살펴보지 않았으면 `None`입니다."
+msgstr "`verify_dual`의 것: 서명이 요청한 것이 아닙니다. `checks`는 각각이 무엇인지이며, 키 하나나 서명 하나가 두 번이거나, 알고리즘과 길이가 같은 키 두 개여서 살펴보지 않았으면 `None`입니다. 요청을 하나도 보내기 전에 거부되었으면 `nothing_was_sent`(1.6.0부터)가 참입니다."
 
 #: docs/rust/agility.md
 msgid "With the feature `tokio`, each has its `_async`."
@@ -4490,16 +4486,12 @@ msgid "**When.** In Enforce mode, in every request that makes an object (*Create
 msgstr "**언제.** Enforce 모드에서는 속성이 있고 객체를 만드는 모든 요청(*Create*, *Create Key Pair*(공통 속성에), *Register*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Import*)에 씁니다. Warn 모드에서는 정책이 적용되지 않았으므로 절대 쓰지 않습니다. 레시피로 만든 키는 레시피대로 만들었으므로 어떤 모드에서든 표시합니다. 범위를 좁히게 될 *Locate*에는 절대 쓰지 않습니다."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**Never over the program's.** A request that has a mark of this namespace already, in any of its lists of attributes, keeps it. A *Description* is a mark only if it is exactly the JSON object above. Rules do not see the mark: a rule on *Application Specific Information* applies to the program's only."
 msgid "**Never over the program's.** A request that has a mark already, in any of its lists of attributes, keeps it. In each of its places, a text is a mark only if it is exactly the JSON object above: another one, also with this namespace, is the program's. Rules do not see the mark: a rule on *Application Specific Information* applies to the program's only."
-msgstr "**프로그램의 것은 절대 덮어쓰지 않습니다.** 속성 목록 어디에든 이 네임스페이스의 표시가 이미 있는 요청은 그것을 유지합니다. *Description*은 정확히 위의 JSON 객체일 때만 표시입니다. 규칙은 표시를 보지 않습니다. *Application Specific Information*에 대한 규칙은 프로그램의 것에만 적용됩니다."
+msgstr "**프로그램의 것은 절대 덮어쓰지 않습니다.** 속성 목록 어디에든 표시가 이미 있는 요청은 그것을 유지합니다. 표시가 들어가는 어느 자리에서든, 텍스트는 정확히 위의 JSON 객체일 때만 표시입니다. 다른 텍스트는 이 네임스페이스의 것이어도 프로그램의 것입니다. 규칙은 표시를 보지 않습니다. *Application Specific Information*에 대한 규칙은 프로그램의 것에만 적용됩니다."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**Not marked when the program wrote the attribute.** A request that makes an object with an *Application Specific Information* of the program's own (another namespace), or, with the mark in a *Vendor Attribute*, a vendor attribute of its own, is sent unmarked: a request hook may add fields, never a second one of a field the program wrote, and KMIPKit refuses a hook that does. It is neither refused nor changed, and the guard reports a finding of kind `NotMarked` that says why."
 msgid "**Not marked when the program wrote the attribute.** A request that makes an object with an *Application Specific Information* of the program's own, or, with the mark in a *Vendor Attribute*, a vendor attribute of its own, is sent unmarked: a request hook may add fields, never a second one of a field the program wrote, and KMIPKit refuses a hook that does. It is neither refused nor changed, and the guard reports a finding of kind `NotMarked` that says why."
-msgstr "**프로그램이 그 속성을 썼으면 표시하지 않습니다.** 프로그램 자체의 *Application Specific Information*(다른 네임스페이스)이 있거나, 표시를 *Vendor Attribute*에 쓸 때 자체 벤더 속성이 있는, 객체를 만드는 요청은 표시 없이 보냅니다. 요청 훅은 필드를 추가할 수 있지만 프로그램이 쓴 필드를 하나 더 추가할 수는 절대 없으며, 그렇게 하는 훅은 KMIPKit이 거부합니다. 요청은 거부되지도 바뀌지도 않으며, 가드가 이유를 말하는 `NotMarked` 종류의 발견 사항을 보고합니다."
+msgstr "**프로그램이 그 속성을 썼으면 표시하지 않습니다.** 프로그램 자체의 *Application Specific Information*이 있거나, 표시를 *Vendor Attribute*에 쓸 때 자체 벤더 속성이 있는, 객체를 만드는 요청은 표시 없이 보냅니다. 요청 훅은 필드를 추가할 수 있지만 프로그램이 쓴 필드를 하나 더 추가할 수는 절대 없으며, 그렇게 하는 훅은 KMIPKit이 거부합니다. 요청은 거부되지도 바뀌지도 않으며, 가드가 이유를 말하는 `NotMarked` 종류의 발견 사항을 보고합니다."
 
 #: docs/agility.md
 msgid "**Elsewhere, or off.** For a server that refuses the attribute, the mark can go in a *Vendor Attribute* (`kmipkit`, `agility-policy`), in the *Description* (only if the request has none), or nowhere. The creation fails with the server's error otherwise: nothing is retried without it."
@@ -4527,7 +4519,7 @@ msgstr "프로그램은 *Name*으로 키를 요청하고 *Active*인 것의 식�
 
 #: docs/agility.md
 msgid "From 1.6.0 on, it is an error too if the server may have another key with the name that it does not give. One that says how many it found (*Located Items*) is asked once; one that does not, a second time, for those after the first (*Offset Items*). If it gives the same key again, nothing says that it is the only one: use its identifier with such a server."
-msgstr ""
+msgstr "1.6.0부터는 서버에 같은 이름의 다른 키가 있는데 주지 않은 것일 수 있을 때도 오류입니다. 몇 개를 찾았는지 말하는 서버(*Located Items*)에는 한 번 묻습니다. 말하지 않는 서버에는 첫 번째 다음의 것을 두 번째로 묻습니다(*Offset Items*). 서버가 같은 키를 다시 주면, 그것이 유일한 키라고 말해 주는 것이 없습니다. 그런 서버에서는 키의 식별자를 사용하세요."
 
 #: docs/agility.md
 msgid "A key just made is *Pre-Active*: the program activates it (*Activate*), each key of a pair, before it is found by name. Nothing is remembered: a program that asks again after a rotation gets the new key."
@@ -4546,10 +4538,8 @@ msgid "A rotation gives the key new material: a *Re-key*, or a *Re-key Key Pair*
 msgstr "교체는 키에 새 자료를 줍니다: *Re-key* 또는 *Re-key Key Pair*. 서버가 같은 속성의 새 키를 만들고 한 단계로 이름을 거기로 옮깁니다."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "Before the *Re-key* is sent, the key in use is compared with the recipe. If its type, algorithm, length or usage mask is another, the rotation is refused and the error says both values: *Re-key* does not change them. So it is if the server does not say one of them. And, from 1.6.0 on, if the recipe says `Sensitive: true` or `Extractable: false` and the server says that the key is not so: the new one could leave the server too. The way out is a [migration](1), which makes a new key by the recipe."
 msgid "Before the *Re-key* is sent, the key in use is compared with the recipe. If its type, algorithm, length or usage mask is another, the rotation is refused and the error says both values: *Re-key* does not change them. So it is if the server does not say one of them. And, from 1.6.0 on, if the recipe says `Sensitive: true` or `Extractable: false` and the server says that the key is not so, or says it in a way that cannot be read: the new one could leave the server too. The way out is a [migration](1), which makes a new key by the recipe."
-msgstr "*Re-key*를 보내기 전에 사용 중인 키를 레시피와 비교합니다. 타입, 알고리즘, 길이, 사용 마스크가 다르면 교체를 거부하고 오류가 두 값을 모두 알려 줍니다. *Re-key*는 이들을 바꾸지 않습니다. 서버가 그중 하나를 말하지 않아도 마찬가지입니다. 1.6.0부터는 레시피가 `Sensitive: true`나 `Extractable: false`를 말하는데 서버가 키는 그렇지 않다고 말하는 경우에도 거부합니다. 새 키도 서버를 벗어날 수 있기 때문입니다. 해결책은 레시피로 새 키를 만드는 [마이그레이션](1)입니다."
+msgstr "*Re-key*를 보내기 전에 사용 중인 키를 레시피와 비교합니다. 타입, 알고리즘, 길이, 사용 마스크가 다르면 교체를 거부하고 오류가 두 값을 모두 알려 줍니다. *Re-key*는 이들을 바꾸지 않습니다. 서버가 그중 하나를 말하지 않아도 마찬가지입니다. 1.6.0부터는 레시피가 `Sensitive: true`나 `Extractable: false`를 말하는데 서버가 키는 그렇지 않다고 말하거나 읽을 수 없는 방식으로 말하는 경우에도 거부합니다. 새 키도 서버를 벗어날 수 있기 때문입니다. 해결책은 레시피로 새 키를 만드는 [마이그레이션](1)입니다."
 
 #: docs/agility.md
 msgid "If its mark names another recipe, the rotation is refused too. A key without a mark, or whose mark names no recipe, is compared only by its attributes. So keep the name of a recipe while there are keys made by it."
@@ -4705,7 +4695,7 @@ msgstr "`fill` 규칙도 실행합니다. 다른 규칙이 채워 넣는 필드�
 
 #: docs/agility.md
 msgid "A rule limited by `when` to a field that the key does not have (*Block Cipher Mode*, of a key without *Cryptographic Parameters*) is not about that key."
-msgstr ""
+msgstr "키에 없는 필드(*Cryptographic Parameters*가 없는 키의 *Block Cipher Mode*)로 `when`을 한정한 규칙은 그 키에 대한 규칙이 아닙니다."
 
 #: docs/agility.md
 msgid "A rule limited by `names` looks at the names the key has. It does not apply to a replaced key, which has none, nor to the public key of a pair, unless a name of the rule is also its own (`orders-*`, or `orders-public`)."
@@ -4884,10 +4874,8 @@ msgid "**Who has the name is read each time**, whatever the server answered. If 
 msgstr "서버가 무엇을 응답했든 **누구에게 이름이 있는지는 매번 읽습니다.** 새 키가 이름을 받지 못했으면 이전 키가 돌려받습니다."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**Calling it again is safe.** It goes on only with a key that is proved to be the replacement: what the recipe says now, and linked both ways. If not, it changes nothing and fails as *unfinished*. That happens if the connection was lost before both keys were linked, or if the recipe changed or went back before the end."
 msgid "**Calling it again is safe.** It goes on only with a key that is proved to be the replacement: what the recipe says now, and linked both ways. If not, it changes nothing and fails as *unfinished*. That happens if the connection was lost before both keys were linked, or if the recipe changed or went back before the end. Of a pair, the public key is looked at too."
-msgstr "**다시 호출해도 안전합니다.** 대체하는 키임이 증명된 키로만 계속합니다: 지금 레시피가 말하는 것이고 양방향으로 링크된 키. 아니면 아무것도 바꾸지 않고 *unfinished*로 실패합니다. 두 키가 링크되기 전에 연결이 끊겼거나, 끝나기 전에 레시피가 바뀌거나 되돌아갔을 때 그렇습니다."
+msgstr "**다시 호출해도 안전합니다.** 대체하는 키임이 증명된 키로만 계속합니다: 지금 레시피가 말하는 것이고 양방향으로 링크된 키. 아니면 아무것도 바꾸지 않고 *unfinished*로 실패합니다. 두 키가 링크되기 전에 연결이 끊겼거나, 끝나기 전에 레시피가 바뀌거나 되돌아갔을 때 그렇습니다. 키 쌍이면 공개 키도 봅니다."
 
 #: docs/agility.md
 msgid "**Unfinished has the keys apart**: the one with the name, the old one and the new one. **The old one has the data: never destroy it.** If the recipe changed, put the one of the new key back and migrate again. If not, and no other program is at it, look at whether something was encrypted or signed with the new key. If nothing was, take it away, with the links to it; if no key has the name, give it back to the old one; and migrate again."
@@ -4950,16 +4938,12 @@ msgid "A mode that does not authenticate (CBC, CTR) decrypts to something also w
 msgstr "인증하지 않는 모드(CBC, CTR)는 IV가 틀려도 무언가로 복호화되며 아무도 알 수 없습니다. 데이터를 온전히 주세요."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**What the data says of its key and its parameters is not believed** (from 1.6.0 on), since the new data has a good tag whatever the old was. The data is decrypted only if its key is the one in use, or one it replaced, and it has a tag that the server checks (GCM, CCM, ChaCha20-Poly1305), whole or of 12 bytes at least. If neither the data nor its key says the mode, the server chooses it, and the tag has to be there: to say the mode yourself, give the old key with its parameters, as below. Other data is refused, and no *Decrypt* is sent. Which keys it replaced, the *Replaced Object Link* of each says, from the key in use back, up to 64 of them: a rotation and a migration write it."
 msgid "**What the data says of its key and its parameters is not believed** (from 1.6.0 on), since the new data has a good tag whatever the old was. The data is decrypted only if its key is the one in use, or one it replaced, and it has a tag that the server checks (GCM, CCM, ChaCha20-Poly1305), of 12 bytes at least and as long as the *Tag Length* says, if the parameters of the data or the key's own say one. If neither the data nor its key says the mode, the server chooses it, and the tag has to be there: to say the mode yourself, give the old key with its parameters, as below. Other data is refused, and no *Decrypt* is sent. Which keys it replaced, the *Replaced Object Link* of each says, from the key in use back, up to 64 of them: a rotation and a migration write it."
-msgstr "**데이터가 자신의 키와 매개변수에 대해 말하는 것은 믿지 않습니다**(1.6.0부터). 이전 데이터가 무엇이었든 새 데이터에는 올바른 태그가 생기기 때문입니다. 데이터는 그 키가 사용 중인 키이거나 그 키가 대체한 키이고, 서버가 확인하는 태그(GCM, CCM, ChaCha20-Poly1305)가 전체 길이로 또는 최소 12바이트로 있을 때만 복호화합니다. 데이터도 그 키도 모드를 말하지 않으면 서버가 모드를 고르며, 태그는 있어야 합니다. 모드를 직접 지정하려면 아래처럼 이전 키를 매개변수와 함께 주세요. 다른 데이터는 거부하며 *Decrypt*를 보내지 않습니다. 어떤 키들을 대체했는지는 각 키의 *Replaced Object Link*가 말합니다. 사용 중인 키에서 거슬러 올라가며 64개까지 봅니다. 교체와 마이그레이션이 이 링크를 씁니다."
+msgstr "**데이터가 자신의 키와 매개변수에 대해 말하는 것은 믿지 않습니다**(1.6.0부터). 이전 데이터가 무엇이었든 새 데이터에는 올바른 태그가 생기기 때문입니다. 데이터는 그 키가 사용 중인 키이거나 그 키가 대체한 키이고, 서버가 확인하는 태그(GCM, CCM, ChaCha20-Poly1305)가 최소 12바이트이고, 데이터의 매개변수나 키 자체의 매개변수가 *Tag Length*를 말하면 그 길이일 때만 복호화합니다. 데이터도 그 키도 모드를 말하지 않으면 서버가 모드를 고르며, 태그는 있어야 합니다. 모드를 직접 지정하려면 아래처럼 이전 키를 매개변수와 함께 주세요. 다른 데이터는 거부하며 *Decrypt*를 보내지 않습니다. 어떤 키들을 대체했는지는 각 키의 *Replaced Object Link*가 말합니다. 사용 중인 키에서 거슬러 올라가며 64개까지 봅니다. 교체와 마이그레이션이 이 링크를 씁니다."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**Or the program says which old keys it accepts** (`old_keys`), each with the *Cryptographic Parameters* of its data: then the key and the parameters of the data have to be those of one of them, all the parameters, and the links are not looked at. It is what needs the data of a server that does not keep the links, or of a mode that does not authenticate (CBC, CTR). Write the list from what the program knows, and not from what it kept with the data, unless something else says that nobody changed it. If the mode authenticates, the tag has to be there all the same, as long as the *Tag Length* says."
 msgid "**Or the program says which old keys it accepts** (`old_keys`), each with the *Cryptographic Parameters* of its data: then the key and the parameters of the data have to be those of one of them, all the parameters, and the links are not looked at. It is what needs the data of a server that does not keep the links, or of a mode that does not authenticate (CBC, CTR). Write the list from what the program knows, and not from what it kept with the data, unless something else says that nobody changed it. If the mode authenticates, the tag has to be there all the same, as long as the *Tag Length* says: that of the parameters or, if they leave it out, the key's own."
-msgstr "**또는 프로그램이 받아들일 이전 키를 지정합니다**(`old_keys`). 각각 그 데이터의 *Cryptographic Parameters*와 함께 지정합니다. 그러면 데이터의 키와 매개변수는 그중 하나의 것이어야 하고, 매개변수는 모두 맞아야 하며, 링크는 보지 않습니다. 링크를 보관하지 않는 서버의 데이터나, 인증하지 않는 모드(CBC, CTR)의 데이터에는 이것이 필요합니다. 목록은 프로그램이 아는 것으로 쓰세요. 데이터와 함께 보관한 것으로는, 아무도 바꾸지 않았다는 것을 다른 무언가가 보장하지 않는 한 쓰지 마세요. 인증하는 모드이면 그래도 태그가 *Tag Length*가 말하는 길이로 있어야 합니다."
+msgstr "**또는 프로그램이 받아들일 이전 키를 지정합니다**(`old_keys`). 각각 그 데이터의 *Cryptographic Parameters*와 함께 지정합니다. 그러면 데이터의 키와 매개변수는 그중 하나의 것이어야 하고, 매개변수는 모두 맞아야 하며, 링크는 보지 않습니다. 링크를 보관하지 않는 서버의 데이터나, 인증하지 않는 모드(CBC, CTR)의 데이터에는 이것이 필요합니다. 목록은 프로그램이 아는 것으로 쓰세요. 데이터와 함께 보관한 것으로는, 아무도 바꾸지 않았다는 것을 다른 무언가가 보장하지 않는 한 쓰지 마세요. 인증하는 모드이면 그래도 태그가 *Tag Length*가 말하는 길이로 있어야 합니다. 그 길이는 매개변수의 것이며, 매개변수에 없으면 키 자체의 것입니다."
 
 #: docs/agility.md
 msgid "The parameters of the new data are the program's to say, or the key's own. They cannot be written in a recipe. What those of the program leave out, the server may take from the key's own: a rule that refuses what those say refuses it."
@@ -5058,10 +5042,8 @@ msgid "**Whose the keys are, the program has to know.** Identifiers that come wi
 msgstr "**키가 누구의 것인지는 프로그램이 알아야 합니다.** 다른 누군가에게서 문서와 함께 온 식별자는 아무것도 증명하지 않습니다. 매개변수도 마찬가지입니다. 해시에 대한 규칙이 없으면 보내는 쪽이 해시를 고릅니다."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**How a rule on the parameters is applied.** A request names a key and no more. Here the rules see also the type, the names, the algorithm and the length of the real key, so `object_types`, `names` and `when` work. If the signature has no parameters, they are the key's own. The rules see:"
 msgid "**How a rule on the parameters is applied.** A request names a key and no more. Here the rules see also the type, the names, the algorithm and the length of the real key, so `object_types`, `names` and `when` work. If the signature has no parameters, they are the key's own: those of the public key and those of the private one, which signed. The rules see:"
-msgstr "**매개변수에 대한 규칙을 적용하는 방법.** 요청은 키만 지정하고 그 이상은 말하지 않습니다. 여기서는 규칙이 실제 키의 타입, 이름, 알고리즘, 길이도 보므로 `object_types`, `names`, `when`이 동작합니다. 서명에 매개변수가 없으면 키 자체의 것을 씁니다. 규칙이 보는 것은 다음과 같습니다:"
+msgstr "**매개변수에 대한 규칙을 적용하는 방법.** 요청은 키만 지정하고 그 이상은 말하지 않습니다. 여기서는 규칙이 실제 키의 타입, 이름, 알고리즘, 길이도 보므로 `object_types`, `names`, `when`이 동작합니다. 서명에 매개변수가 없으면 키 자체의 것을 씁니다: 공개 키의 것과, 서명한 개인 키의 것. 규칙이 보는 것은 다음과 같습니다:"
 
 #: docs/agility.md
 msgid "the *Hashing Algorithm* and the *Padding Method* that are written, and those in the name of the *Digital Signature Algorithm* (*SHA-1 with RSA Encryption*). If they contradict each other, both are looked at;"
@@ -5084,10 +5066,8 @@ msgid "**Ed25519, Ed448, ML-DSA and SLH-DSA have no hash to choose**: it is part
 msgstr "**Ed25519, Ed448, ML-DSA, SLH-DSA에는 고를 해시가 없습니다.** 알고리즘의 일부입니다. *Hashing Algorithm*에 대한 규칙은 `allow: [SHA-256]`이라도 이들에 적용되지 않으며, 패딩에 대한 규칙도 마찬가지입니다. 프로그램은 해시를 쓰지 않고 다른 일도 하지 않으며, 서명은 인정됩니다. 이 중 하나를 거부하려면 *Cryptographic Algorithm*에 대한 규칙을 쓰세요. 그래도 누군가 해시를 쓰면 그것을 봅니다. 먼저 해시하는 변형은 이름에 해시가 있습니다(*Hash-ML-DSA-65-with-SHA512*). SHAKE를 쓰는 것의 해시에는 KMIP에 이름이 없으므로, 해시에 대한 규칙이 있으면 \"알 수 없음\"입니다."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**Signing and re-encrypting follow the same rules**, if the guard enforces its policies. `sign_dual` signs nothing if one of the two signatures would be refused or \"unknown\" for how its private key signs, and says why. It looks at both keys by the policies in force when it is called: a refresh meanwhile does not mix two versions of them. `reencrypt` does not encrypt with parameters, written or the key's own, that a rule refuses; if nobody says the mode, it is not refused, as in any *Encrypt*. A rule on what nobody says is for `require`."
 msgid "**Signing and re-encrypting follow the same rules**, if the guard enforces its policies. `sign_dual` signs nothing if one of the two signatures would be refused or \"unknown\" for how its private key signs, and says why. It looks at both keys by the policies in force when it is called: a refresh meanwhile does not mix two versions of them. `reencrypt` does not encrypt with parameters, written or the key's own, that a rule refuses; if nobody says the mode, it is not refused, as in any *Encrypt*. A rule on what nobody says is for `require`: here it sees the real key too, so with `when: {Cryptographic Algorithm: AES}` and `require: true` on *Block Cipher Mode*, a mode that neither the parameters nor the key say is refused. If only the key says it, and other parameters are given, the answer is \"unknown\". Neither uses a key with an algorithm, a length or a curve that the rules would not let be made now, also if its recipe does not say it."
-msgstr "가드가 정책을 강제하면 **서명하기와 다시 암호화하기도 같은 규칙을 따릅니다.** 개인 키가 서명하는 방법 때문에 두 서명 중 하나라도 거부되거나 \"알 수 없음\"이 되면, `sign_dual`은 아무것도 서명하지 않고 이유를 말합니다. 두 키를 모두 호출할 때 적용 중인 정책으로 봅니다. 그 사이에 새로 고쳐도 정책의 두 버전이 섞이지 않습니다. `reencrypt`는 쓰여 있는 것이든 키 자체의 것이든 규칙이 거부하는 매개변수로 암호화하지 않습니다. 아무도 모드를 말하지 않으면, 모든 *Encrypt*와 마찬가지로 거부하지 않습니다. 아무도 말하지 않는 것에 대한 규칙은 `require`의 일입니다."
+msgstr "가드가 정책을 강제하면 **서명하기와 다시 암호화하기도 같은 규칙을 따릅니다.** 개인 키가 서명하는 방법 때문에 두 서명 중 하나라도 거부되거나 \"알 수 없음\"이 되면, `sign_dual`은 아무것도 서명하지 않고 이유를 말합니다. 두 키를 모두 호출할 때 적용 중인 정책으로 봅니다. 그 사이에 새로 고쳐도 정책의 두 버전이 섞이지 않습니다. `reencrypt`는 쓰여 있는 것이든 키 자체의 것이든 규칙이 거부하는 매개변수로 암호화하지 않습니다. 아무도 모드를 말하지 않으면, 모든 *Encrypt*와 마찬가지로 거부하지 않습니다. 아무도 말하지 않는 것에 대한 규칙은 `require`의 일입니다. 여기서는 규칙이 실제 키도 봅니다. 그래서 `when: {Cryptographic Algorithm: AES}`와 함께 *Block Cipher Mode*에 `require: true`가 있으면, 매개변수도 키도 말하지 않는 모드는 거부합니다. 키만 모드를 말하는데 다른 매개변수를 주었으면 답은 \"알 수 없음\"입니다. 규칙이 지금 만들지 못하게 할 알고리즘, 길이, 곡선의 키는 서명하기도 다시 암호화하기도 사용하지 않습니다. 레시피가 이를 말하지 않아도 마찬가지입니다."
 
 #: docs/agility.md
 msgid "A rule limited to some names is about a key that has one. A migrated key has none, so if the rule would refuse it with a name, the answer is \"unknown\"."
@@ -5194,10 +5174,8 @@ msgid "**A source gives at most 1,024 policies**, of 16 MiB in all (from 1.6.0 o
 msgstr "**원본은 정책을 최대 1,024개, 모두 합해 16 MiB까지 줍니다**(1.6.0부터). 서버의 정책을 읽는 데는 최대 10분입니다. 이를 넘으면 정책을 받을 수 없습니다. 서버가 자신이 주지 않는 이름으로 보낸 것은, 절대 적용할 수 없으면(예를 들어 서명되지 않음) 아무것도 보관하지 않습니다. 버전을 거부한 이유는 4,096바이트까지 보관합니다."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**When the policies cannot be had** (the folder or the server cannot be read, the folder holds none, two objects have one name, or the server says it found more objects than it gave; from a folder, also a policy whose file is gone or cannot be read, or that two files say), the store keeps the last valid ones in force, by default, or refuses every request until they are back (the guards that enforce; one that only warns reports it and sends). Either way it is reported, when it starts and when it ends: never \"no policy\" silently. With a central server it starts when the connection is lost and the first attempt to open it again fails: a server that only restarts fast is not reported. It ends when a later attempt works, or a refresh."
 msgid "**When the policies cannot be had** (the folder or the server cannot be read, the folder holds none, two objects have one name, or the server says it found more objects than it gives, or gives the same ones again when it is asked for the next and does not say how many there are; from a folder, also a policy whose file is gone or cannot be read, or that two files say), the store keeps the last valid ones in force, by default, or refuses every request until they are back (the guards that enforce; one that only warns reports it and sends). Either way it is reported, when it starts and when it ends: never \"no policy\" silently. With a central server it starts when the connection is lost and the first attempt to open it again fails: a server that only restarts fast is not reported. It ends when a later attempt works, or a refresh."
-msgstr "**정책을 얻을 수 없으면**(폴더나 서버를 읽을 수 없거나, 폴더에 하나도 없거나, 두 객체의 이름이 같거나, 서버가 준 것보다 더 많은 객체를 찾았다고 할 때. 폴더에서는 파일이 없어졌거나 읽을 수 없거나 파일 두 개가 같은 이름을 말하는 정책도), 저장소는 기본적으로 마지막으로 유효했던 것을 계속 적용하거나, 돌아올 때까지 모든 요청을 거부합니다(강제하는 가드. 경고만 하는 가드는 보고하고 보냅니다). 어느 쪽이든 시작할 때와 끝날 때 보고합니다. 조용히 \"정책 없음\"이 되는 일은 절대 없습니다. 중앙 서버에서는 연결이 끊기고 다시 열려는 첫 시도가 실패할 때 시작합니다. 빨리 다시 시작하기만 한 서버는 보고하지 않습니다. 이후의 시도나 새로 고침이 성공하면 끝납니다."
+msgstr "**정책을 얻을 수 없으면**(폴더나 서버를 읽을 수 없거나, 폴더에 하나도 없거나, 두 객체의 이름이 같거나, 서버가 주는 것보다 더 많은 객체를 찾았다고 하거나, 다음 것을 요청했을 때 같은 것을 다시 주면서 몇 개인지 말하지 않을 때. 폴더에서는 파일이 없어졌거나 읽을 수 없거나 파일 두 개가 같은 이름을 말하는 정책도), 저장소는 기본적으로 마지막으로 유효했던 것을 계속 적용하거나, 돌아올 때까지 모든 요청을 거부합니다(강제하는 가드. 경고만 하는 가드는 보고하고 보냅니다). 어느 쪽이든 시작할 때와 끝날 때 보고합니다. 조용히 \"정책 없음\"이 되는 일은 절대 없습니다. 중앙 서버에서는 연결이 끊기고 다시 열려는 첫 시도가 실패할 때 시작합니다. 빨리 다시 시작하기만 한 서버는 보고하지 않습니다. 이후의 시도나 새로 고침이 성공하면 끝납니다."
 
 #: docs/agility.md
 msgid "**What it does is reported** in the log, under the same target, and given to a function of the program's: a version applied, a version invalid, a file of the folder whose policy cannot be known (no valid `name`), a policy deprecated, withdrawn or kept, and the policies unavailable and available again. A function that panics is logged, and the store goes on."
@@ -5252,10 +5230,8 @@ msgid "It runs as a program, `kmipkit-agility-server`, or inside a Rust program.
 msgstr "프로그램인 `kmipkit-agility-server`로, 또는 Rust 프로그램 안에서 실행합니다."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**One trusted certificate can hold every connection.** The server limits the connections open in all, not those of one program: whoever has a certificate of its authority can take them all, and the other programs get no new version meanwhile. Give it an authority of its own."
 msgid "**Many trusted certificates can hold every connection.** The server limits the connections open in all, and those of one Common Name: 256 unless told otherwise, and 32 for all the clients without a line in `clients.yaml`, together (from 1.6.0 on). Whoever has certificates of its authority with enough names that have a line can still take them all, and the other programs get no new version meanwhile. Give it an authority of its own."
-msgstr "**신뢰하는 인증서 하나가 모든 연결을 차지할 수 있습니다.** 서버는 한 프로그램의 것이 아니라 전체로 열려 있는 연결을 제한합니다. 그 인증 기관의 인증서가 있는 쪽은 연결을 모두 차지할 수 있고, 그동안 다른 프로그램은 새 버전을 받지 못합니다. 전용 인증 기관을 두세요."
+msgstr "**신뢰하는 인증서가 많으면 모든 연결을 차지할 수 있습니다.** 서버는 열려 있는 전체 연결과, Common Name 하나의 연결을 제한합니다. 후자는 달리 지정하지 않으면 256개이고, `clients.yaml`에 줄이 없는 클라이언트는 모두 합쳐 32개입니다(1.6.0부터). 줄이 있는 이름으로 된 그 인증 기관의 인증서를 충분히 가진 쪽은 여전히 연결을 모두 차지할 수 있고, 그동안 다른 프로그램은 새 버전을 받지 못합니다. 전용 인증 기관을 두세요."
 
 #: docs/agility.md
 msgid "[How to run it, and what it does](1)."
@@ -5851,13 +5827,11 @@ msgstr "속성(*Attribute Reference*)"
 
 #: docs/agility/policy-format.md
 msgid "its name, as a value of an enumeration. A request of KMIP 3.0 that names it with a text (what to wrap with a key) is seen too"
-msgstr ""
+msgstr "속성의 이름을 열거형의 값으로. 속성을 텍스트로 지정하는 KMIP 3.0의 요청(키로 래핑할 것)도 봄"
 
 #: docs/agility/policy-format.md
-#, fuzzy
-#| msgid "The type is the field's: the one the library reads the attribute with (`Object Group: \"2019\"` is a text, `Cryptographic Length: abc` is a mistake), or, for a field inside one, the one it reads it with there (*Tag Length*, inside *Cryptographic Parameters*, is a number). For a field whose type the library cannot tell (*Application Data*, which it does not read alone), the values say it, and must all be of one type: `[4, abc]` is a mistake; a number or `true` so written also matches a text that is written the same, so `\"007\"` matches the text `007` and not `7`. A range takes `at_least`, `at_most` or both, is for numbers only (not for a field whose type the library cannot tell), and may not be empty."
 msgid "The type is the field's: the one the library reads the attribute with (`Object Group: \"2019\"` is a text, `Cryptographic Length: abc` is a mistake), or, for a field inside one, the one it reads it with there (*Tag Length*, inside *Cryptographic Parameters*, is a number). For a field whose type the library cannot tell (*Application Data*, which it does not read alone), the values say it, and must all be of one type: `[4, abc]` is a mistake (not so bytes and Big Integers, `[\"01\", \"0a\"]` or `[3, 0x11]`: they are written with digits alone or with letters too); a number or `true` so written also matches a text that is written the same, so `\"007\"` matches the text `007` and not `7`. A range takes `at_least`, `at_most` or both, is for numbers only (not for a field whose type the library cannot tell), and may not be empty."
-msgstr "타입은 필드의 것입니다: 라이브러리가 속성을 읽는 타입(`Object Group: \"2019\"`는 텍스트이고 `Cryptographic Length: abc`는 실수), 또는 속성 안에 있는 필드이면 거기서 읽는 타입(*Cryptographic Parameters* 안의 *Tag Length*는 숫자). 라이브러리가 타입을 알 수 없는 필드(단독으로는 읽지 않는 *Application Data*)에서는 값이 타입을 말하며, 모두 한 타입이어야 합니다. `[4, abc]`는 실수입니다. 그렇게 쓴 숫자나 `true`는 똑같이 쓰인 텍스트와도 맞으므로, `\"007\"`은 텍스트 `007`과 맞고 `7`과는 맞지 않습니다. 범위에는 `at_least`, `at_most`, 또는 둘 다를 쓰며, 숫자에만 쓸 수 있고(라이브러리가 타입을 알 수 없는 필드에는 안 됨) 비어 있을 수 없습니다."
+msgstr "타입은 필드의 것입니다: 라이브러리가 속성을 읽는 타입(`Object Group: \"2019\"`는 텍스트이고 `Cryptographic Length: abc`는 실수), 또는 속성 안에 있는 필드이면 거기서 읽는 타입(*Cryptographic Parameters* 안의 *Tag Length*는 숫자). 라이브러리가 타입을 알 수 없는 필드(단독으로는 읽지 않는 *Application Data*)에서는 값이 타입을 말하며, 모두 한 타입이어야 합니다. `[4, abc]`는 실수입니다(바이트와 Big Integer는 그렇지 않습니다. `[\"01\", \"0a\"]`나 `[3, 0x11]`처럼, 숫자만으로 쓰기도 하고 글자를 섞어 쓰기도 하기 때문입니다). 그렇게 쓴 숫자나 `true`는 똑같이 쓰인 텍스트와도 맞으므로, `\"007\"`은 텍스트 `007`과 맞고 `7`과는 맞지 않습니다. 범위에는 `at_least`, `at_most`, 또는 둘 다를 쓰며, 숫자에만 쓸 수 있고(라이브러리가 타입을 알 수 없는 필드에는 안 됨) 비어 있을 수 없습니다."
 
 #: docs/agility/policy-format.md
 msgid "The order"
@@ -5924,10 +5898,8 @@ msgid "The signature is over the exact bytes before that line, the last newline 
 msgstr "서명은 마지막 줄바꿈까지 포함해 그 줄 앞의 정확한 바이트에 대한 것입니다. 그 줄 뒤에는 자신의 줄 끝 외에 아무것도 올 수 없습니다. YAML 리더는 이 줄을 주석으로 보므로 서명된 정책도 여전히 유효한 정책이며, 파일이나 객체는 정책과 서명을 함께 담습니다. 서명을 포함한 파일 전체가 256 KiB에 들어가야 합니다. SLH-DSA 서명은 그중 최대 약 66 KiB를 차지합니다."
 
 #: docs/agility/policy-format.md
-#, fuzzy
-#| msgid "**An older version cannot come back.** A store that asks for signatures takes a new version only if its [`serial`](1) is higher than the serial of the version in force, so a version signed in the past, which an attacker who controls the folder or the server could put back, is refused. Raise `serial` with every version. The store remembers the serial in force while it runs. A program that starts again takes the signed version it finds, unless it keeps its serials in a file of its own (`remember_serials` in Rust; a version is put in force once its serial is written there, and while it cannot be, the policies count as unavailable): then it takes only the version it had, or a later one, and a policy it applied is not dropped because its file or its object is gone: the source counts as unavailable until it is given again, unless its last version taken was a deprecation. Off by default, since the library writes no file it was not asked for: a store that asks for signatures says at `warn` that it has none. The processes of one program may share the file (from 1.6.0 on): each keeps the higher serials that the others wrote, and they take turns with a file beside it, of the same name and `.lock`. Two programs need two files, since each asks its source for every policy of its file. Without the file the [local floor](2) stays the defence of what must never be allowed. A deprecation is a version like any other: with the file, an older version cannot undo it after a restart either."
 msgid "**An older version cannot come back.** A store that asks for signatures takes a new version only if its [`serial`](1) is higher than the serial of the version in force, so a version signed in the past, which an attacker who controls the folder or the server could put back, is refused. Raise `serial` with every version. The store remembers the serial in force while it runs. A program that starts again takes the signed version it finds, unless it keeps its serials in a file of its own (`remember_serials` in Rust; a version is put in force once its serial is written there, and while it cannot be, the policies count as unavailable): then it takes only the version it had, or a later one, and a policy it applied is not dropped because its file or its object is gone: the source counts as unavailable until it is given again, unless its last version taken was a deprecation. Off by default, since the library writes no file it was not asked for: a store that asks for signatures says at `warn` that it has none. The processes of one program may share the file (from 1.6.0 on): before each new version, a process reads it again, takes nothing older than what the others took, and keeps their higher serials. They take turns with a file beside it, of the same name and `.lock`, which cannot be a link on Linux and macOS. Two programs need two files, since each asks its source for every policy of its file. Without the file the [local floor](2) stays the defence of what must never be allowed. A deprecation is a version like any other: with the file, an older version cannot undo it after a restart either."
-msgstr "**이전 버전은 돌아올 수 없습니다.** 서명을 요구하는 저장소는 [`serial`](1)이 적용 중인 버전의 것보다 높을 때만 새 버전을 받아들이므로, 폴더나 서버를 통제하는 공격자가 되돌려 놓을 수 있는, 과거에 서명한 버전은 거부됩니다. 버전마다 `serial`을 올리세요. 저장소는 실행되는 동안 적용 중인 일련번호를 기억합니다. 다시 시작한 프로그램은 일련번호를 자체 파일에 보관하지 않으면 찾은 서명된 버전을 받아들입니다(Rust의 `remember_serials`. 버전은 일련번호를 거기에 쓴 뒤에 적용하며, 쓸 수 없는 동안 정책은 사용할 수 없는 것으로 봄). 보관하면 가지고 있던 버전이나 그보다 나중 것만 받아들이고, 적용했던 정책은 파일이나 객체가 없어졌다고 해서 버리지 않습니다. 한 프로그램의 여러 프로세스는 파일을 함께 쓸 수 있습니다(1.6.0부터). 각각 다른 프로세스가 쓴 더 높은 일련번호를 유지하며, 옆에 있는 같은 이름에 `.lock`이 붙은 파일로 차례를 정합니다. 프로그램이 둘이면 파일도 두 개가 필요합니다. 각각 자기 파일에 있는 모든 정책을 자신의 원본에 요구하기 때문입니다. 마지막으로 받아들인 버전이 사용 중단이 아니었으면, 다시 받을 때까지 원본을 사용할 수 없는 것으로 봅니다. 라이브러리는 요청받지 않은 파일을 쓰지 않으므로 기본적으로 꺼져 있으며, 서명을 요구하는 저장소는 이것이 없다고 `warn`으로 말합니다. 파일이 없으면, 절대 허용해서는 안 되는 것에 대한 방어는 여전히 [로컬 floor](2)입니다. 사용 중단도 다른 것과 같은 버전입니다. 파일이 있으면 다시 시작한 뒤에도 이전 버전이 이를 되돌릴 수 없습니다."
+msgstr "**이전 버전은 돌아올 수 없습니다.** 서명을 요구하는 저장소는 [`serial`](1)이 적용 중인 버전의 것보다 높을 때만 새 버전을 받아들이므로, 폴더나 서버를 통제하는 공격자가 되돌려 놓을 수 있는, 과거에 서명한 버전은 거부됩니다. 버전마다 `serial`을 올리세요. 저장소는 실행되는 동안 적용 중인 일련번호를 기억합니다. 다시 시작한 프로그램은 일련번호를 자체 파일에 보관하지 않으면 찾은 서명된 버전을 받아들입니다(Rust의 `remember_serials`. 버전은 일련번호를 거기에 쓴 뒤에 적용하며, 쓸 수 없는 동안 정책은 사용할 수 없는 것으로 봄). 보관하면 가지고 있던 버전이나 그보다 나중 것만 받아들이고, 적용했던 정책은 파일이나 객체가 없어졌다고 해서 버리지 않습니다. 한 프로그램의 여러 프로세스는 파일을 함께 쓸 수 있습니다(1.6.0부터). 프로세스는 새 버전을 받아들이기 전마다 파일을 다시 읽고, 다른 프로세스가 받아들인 것보다 오래된 것은 받아들이지 않으며, 그들의 더 높은 일련번호를 유지합니다. 차례는 옆에 있는 같은 이름에 `.lock`이 붙은 파일로 정하며, 이 파일은 Linux와 macOS에서 링크일 수 없습니다. 프로그램이 둘이면 파일도 두 개가 필요합니다. 각각 자기 파일에 있는 모든 정책을 자신의 원본에 요구하기 때문입니다. 마지막으로 받아들인 버전이 사용 중단이 아니었으면, 다시 받을 때까지 원본을 사용할 수 없는 것으로 봅니다. 라이브러리는 요청받지 않은 파일을 쓰지 않으므로 기본적으로 꺼져 있으며, 서명을 요구하는 저장소는 이것이 없다고 `warn`으로 말합니다. 파일이 없으면, 절대 허용해서는 안 되는 것에 대한 방어는 여전히 [로컬 floor](2)입니다. 사용 중단도 다른 것과 같은 버전입니다. 파일이 있으면 다시 시작한 뒤에도 이전 버전이 이를 되돌릴 수 없습니다."
 
 #: docs/agility/policy-format.md
 msgid "**The file has the highest serial of each key** (from 1.6.0 on), and only those of the keys trusted now count. So **if a signing key was stolen**, stop trusting it and sign the policies with another: whatever serials were signed with the old one, the versions of the new are taken, and no older version of the new than the last. The serials of the old key stay in the file, and count again if it is trusted again. The log says at `warn` that the highest serial does not count. A policy that only the old key signed is not dropped for that: give it signed with the new one, or a deprecation of it."
@@ -7718,10 +7690,8 @@ msgid "0 if all is valid, 1 if not"
 msgstr "모두 유효하면 0, 아니면 1"
 
 #: docs/agility/central-server.md
-#, fuzzy
-#| msgid "Writes a new version of the file whose `name:` is the policy: `serial` raised by one (refused at the largest serial there is), `deprecated: true` added; its rules and recipes stay. A signed file is signed again with `--sign-with`, which it then needs: the key that signed it, since what the file says is checked against its signature first. With `--sign-with`, a file not signed by that key, or changed since, is refused: read it, and sign it yourself if it is right. So is a version older than the one published last, as the journal in `--state` says (`<folder>/.state` by default, if there is one): signed again, it would come after it. Written whole, and the serial it has now is said; the server in force sees it at its next read"
 msgid "Writes a new version of the file whose `name:` is the policy: `serial` raised by one (refused at the largest serial there is), `deprecated: true` added; its rules and recipes stay. A signed file is signed again with `--sign-with`, which it then needs: the key that signed it, since what the file says is checked against its signature first. With `--sign-with`, a file not signed by that key, or changed since, is refused: read it, and sign it yourself if it is right. So is a version older than the last one published, with a signature the last one that key signed, as the journal in `--state` says (`<folder>/.state` by default, if there is one): signed again, it would come after it. Written whole, and the serial it has now is said; the server in force sees it at its next read"
-msgstr "`name:`이 그 정책인 파일의 새 버전을 씀: `serial`을 하나 올리고(가능한 가장 큰 일련번호이면 거부함) `deprecated: true`를 추가함. 규칙과 레시피는 남음. 서명된 파일은 `--sign-with`로 다시 서명하며 이때 이것이 필요함. 먼저 파일이 말하는 것을 그 서명으로 확인하므로 서명한 바로 그 키여야 함. `--sign-with`가 있으면, 그 키로 서명하지 않았거나 그 뒤에 바뀐 파일은 거부함. 파일을 읽어 보고 올바르면 직접 서명하세요. `--state`의 저널(기본값은 `<folder>/.state`, 있으면)에 마지막으로 게시했다고 적힌 것보다 오래된 버전도 거부함: 다시 서명하면 그 뒤에 오는 버전이 되기 때문임. 온전히 쓰고 새 일련번호를 말하며, 실행 중인 서버는 다음에 읽을 때 봄"
+msgstr "`name:`이 그 정책인 파일의 새 버전을 씀: `serial`을 하나 올리고(가능한 가장 큰 일련번호이면 거부함) `deprecated: true`를 추가함. 규칙과 레시피는 남음. 서명된 파일은 `--sign-with`로 다시 서명하며 이때 이것이 필요함. 먼저 파일이 말하는 것을 그 서명으로 확인하므로 서명한 바로 그 키여야 함. `--sign-with`가 있으면, 그 키로 서명하지 않았거나 그 뒤에 바뀐 파일은 거부함. 파일을 읽어 보고 올바르면 직접 서명하세요. `--state`의 저널(기본값은 `<folder>/.state`, 있으면)에 마지막으로 게시했다고 적힌 것보다, 서명이 있으면 그 키가 마지막으로 서명했다고 적힌 것보다 오래된 버전도 거부함: 다시 서명하면 그 뒤에 오는 버전이 되기 때문임. 온전히 쓰고 새 일련번호를 말하며, 실행 중인 서버는 다음에 읽을 때 봄"
 
 #: docs/agility/central-server.md
 msgid "0, or 2 with why"
@@ -8004,10 +7974,8 @@ msgid "**So has what it keeps** (from 1.6.0 on): it reads 256 MiB of its journal
 msgstr "**서버가 보관하는 것에도 한도가 있습니다**(1.6.0부터): 저널은 최대 256 MiB, `status` 명령은 `status.json`을 최대 64 MiB 읽습니다. 동시에 진행하는 [확인](1)은 8개입니다. 상태의 문제 하나는 4,096자에서, `kmipkit-agility-server`의 로그 한 줄은 8,192자에서 자릅니다."
 
 #: docs/agility/central-server.md
-#, fuzzy
-#| msgid "**A connection ends with the certificate** of the program that opened it, as a new one would be refused."
 msgid "**A connection ends with the certificate** of the program that opened it, as a new one would be refused: nothing is sent on it from then on."
-msgstr "**연결은 이를 연 프로그램의 인증서가 만료되면 끝납니다.** 그때는 새 연결도 거부될 것이기 때문입니다."
+msgstr "**연결은 이를 연 프로그램의 인증서가 만료되면 끝납니다.** 그때는 새 연결도 거부될 것이기 때문입니다. 그때부터 그 연결로는 아무것도 보내지 않습니다."
 
 #: docs/agility/central-server.md
 msgid "**A connection that says nothing is closed**: within 5 seconds if its TLS handshake has not ended (`--handshake-timeout`, all told, however its bytes are spread), within 10 if it has and sends no request (`--timeout`), within 120 if it has begun one and its bytes trickle (`--message-timeout`), and when it does not answer the server's question if it listens. At most 64 handshakes are made at once, 8 from one address (of IPv6, one network of 64 bits); a connection past those is closed at once. Many addresses can still take them all for 5 seconds at a time: keep the port behind a firewall where others than the programs can reach it."
@@ -8078,10 +8046,8 @@ msgid "**`policies: []`** gives a program no policy, on purpose: its store appli
 msgstr "**`policies: []`** 는 일부러 프로그램에 정책을 주지 않습니다. 그 저장소는 로컬 floor만 적용합니다."
 
 #: docs/agility/clients-format.md
-#, fuzzy
-#| msgid "**A program that no line matches** is refused: every request but asking who the server is fails with *Permission Denied*, and the connection is closed. Its store fails when it is first asked for a guard, and says why. The server logs it, and shows it among the clients, with no policies."
 msgid "**A program that no line matches** is refused: every request but asking who the server is fails with *Permission Denied*, also one that cannot be read, and the connection is closed. Its store fails when it is first asked for a guard, and says why. The server logs it, and shows it among the clients, with no policies."
-msgstr "**맞는 줄이 없는 프로그램**은 거부됩니다. 서버가 누구인지 묻는 것을 제외한 모든 요청이 *Permission Denied*로 실패하고 연결은 닫힙니다. 그 저장소는 가드를 처음 요청할 때 실패하며 이유를 말합니다. 서버는 로그에 남기고, 정책이 없는 클라이언트로 보여 줍니다."
+msgstr "**맞는 줄이 없는 프로그램**은 거부됩니다. 서버가 누구인지 묻는 것을 제외한 모든 요청이, 읽을 수 없는 요청까지, *Permission Denied*로 실패하고 연결은 닫힙니다. 그 저장소는 가드를 처음 요청할 때 실패하며 이유를 말합니다. 서버는 로그에 남기고, 정책이 없는 클라이언트로 보여 줍니다."
 
 #: docs/agility/clients-format.md
 msgid "**A certificate without a Common Name** matches no line, not even `\"*\"`: it is refused."

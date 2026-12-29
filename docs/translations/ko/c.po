@@ -42,20 +42,16 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "KMIP 서버나 프록시, 키 저장소, 암호 라이브러리: 키는 서버가 만들고 사용하며, 프로그램에서 계산하는 것(TLS, [봉투 암호화](1)와 그 블라인드 인덱스, 서명 확인)은 OpenSSL의 것입니다. C++에는 이 위에 있는 [바인딩](2)이 있습니다. C++에서 C 헤더를 포함할 수도 있습니다."
 
 #: docs/c-abi.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
 msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
-msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0), ABI 2이며 1.5.0 전에는 1입니다(`KMIP_ABI_VERSION`). 릴리스에는 `c-vX.Y.Z` 태그를 붙이고 GitHub에 Linux, macOS, Windows용으로 미리 빌드한 라이브러리가 있습니다. 어떤 시스템 패키지나 C 패키지 관리자에도 없습니다. 릴리스마다 [변경 이력](1)에 절이 있습니다([릴리스](2)). ABI 번호는 이전 헤더로 빌드한 프로그램이 라이브러리를 더 이상 사용할 수 없게 될 때만 바뀝니다([안정성](3)). 지금까지 실제 서버 세 개에서 테스트했습니다([테스트한 내용](4))."
+msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0), ABI 2이며 1.5.0 전에는 1입니다(`KMIP_ABI_VERSION`). 릴리스에는 `c-vX.Y.Z` 태그를 붙이고 GitHub에 Linux, macOS, Windows용으로 미리 빌드한 라이브러리가 있습니다. 어떤 시스템 패키지나 C 패키지 관리자에도 없습니다. 릴리스마다 [변경 이력](1)에 절이 있습니다([릴리스](2)). ABI 번호는 이전 헤더로 빌드한 프로그램이 라이브러리를 더 이상 사용할 수 없게 될 때만 바뀝니다([안정성](3)). 지금까지 실제 서버 세 개에서 테스트했습니다([테스트한 내용](4))."
 
 #: docs/c-abi.md
 msgid "Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 msgstr "Rust, Java, C#, C++, Python, Go, Node.js에서 사용하기: [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 
 #: docs/c-abi.md
-#, fuzzy
-#| msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive per platform: `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
 msgid "The GitHub release [`v1.6.0`](1) has a prebuilt archive per platform: `kmipkit_c-1.6.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.0-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
-msgstr "GitHub 릴리스 [`v1.5.1`](1)에는 플랫폼마다 미리 빌드한 아카이브가 있습니다: `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`용 `kmipkit_c-1.5.1-<platform>.tar.gz`와 `kmipkit_c-1.5.1-windows-x86_64.zip`. 각각 헤더 세 개, 공유 라이브러리와 정적 라이브러리, 그리고 Windows를 제외하고 `lib/pkgconfig/kmipkit.pc`가 들어 있습니다([들어 있는 것과 실행되는 시스템](2)). Rust는 필요 없습니다. Linux x86-64에서:"
+msgstr "GitHub 릴리스 [`v1.6.0`](1)에는 플랫폼마다 미리 빌드한 아카이브가 있습니다: `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`용 `kmipkit_c-1.6.0-<platform>.tar.gz`와 `kmipkit_c-1.6.0-windows-x86_64.zip`. 각각 헤더 세 개, 공유 라이브러리와 정적 라이브러리, 그리고 Windows를 제외하고 `lib/pkgconfig/kmipkit.pc`가 들어 있습니다([들어 있는 것과 실행되는 시스템](2)). Rust는 필요 없습니다. Linux x86-64에서:"
 
 #: docs/c-abi.md
 msgid "A program is then built with what pkg-config says. The archive's `kmipkit.pc` finds the rest from where it is unpacked and adds no rpath, so the command names the directory the program finds the library in when it runs ([from a release archive](1)):"
@@ -490,10 +486,8 @@ msgid "Building, installing and linking"
 msgstr "빌드, 설치, 링크"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.5.1`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
 msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.6.0`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
-msgstr "[C 가이드](1)의 일부입니다. C 라이브러리의 릴리스마다(`c-vX.Y.Z`, 최신은 `c-v1.5.1`) `make dist`가 만드는 것이 있는 미리 빌드한 아카이브가 플랫폼마다 있습니다. 압축을 풀면 빌드가 필요 없습니다([릴리스 아카이브에서](2)). 이 페이지에는 저장소의 복제본에서 cargo로 라이브러리를 빌드하는 방법과, C 프로그램이 둘 중 어느 것에든 링크하는 방법도 있습니다. 어떤 시스템 패키지(deb, rpm, Homebrew)나 C 패키지 관리자에도 없습니다([릴리스](3))."
+msgstr "[C 가이드](1)의 일부입니다. C 라이브러리의 릴리스마다(`c-vX.Y.Z`, 최신은 `c-v1.6.0`) `make dist`가 만드는 것이 있는 미리 빌드한 아카이브가 플랫폼마다 있습니다. 압축을 풀면 빌드가 필요 없습니다([릴리스 아카이브에서](2)). 이 페이지에는 저장소의 복제본에서 cargo로 라이브러리를 빌드하는 방법과, C 프로그램이 둘 중 어느 것에든 링크하는 방법도 있습니다. 어떤 시스템 패키지(deb, rpm, Homebrew)나 C 패키지 관리자에도 없습니다([릴리스](3))."
 
 #: docs/c/building.md
 msgid "1.94 or later, with cargo"
@@ -708,10 +702,8 @@ msgid "The systems each runs on are in [releases](1); why the OpenSSL differs, i
 msgstr "각각 실행되는 시스템은 [릴리스](1)에, OpenSSL이 다른 이유는 [미리 빌드한 라이브러리의 OpenSSL](2)에 있습니다. 어디에든 풀고 pkg-config가 이를 가리키게 하세요:"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
 msgid "`gh release download v1.6.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.0` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
-msgstr "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1`은 같은 두 파일을 가져옵니다. `gh attestation verify`는 어떤 워크플로 실행이 아카이브를 빌드했는지 말합니다([다운로드 확인하기](1))."
+msgstr "`gh release download v1.6.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.0`은 같은 두 파일을 가져옵니다. `gh attestation verify`는 어떤 워크플로 실행이 아카이브를 빌드했는지 말합니다([다운로드 확인하기](1))."
 
 #: docs/c/building.md
 msgid "Its `kmipkit.pc` gives where the headers and the library are, not where the program finds the library when it runs: pkg-config files do not carry an rpath, so `--libs` adds none. Without `-Wl,-rpath,<archive>/lib` the program links and then stops when it starts, as below; any fix of the next section works, with `<archive>/lib` as the directory. A program that is shipped carries the library with it (next to it, with `-Wl,-rpath,'$ORIGIN'` on Linux or `@executable_path` on macOS) or installs it where the system's loader looks."
@@ -890,10 +882,8 @@ msgid "Checking what you built"
 msgstr "빌드한 것 확인하기"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "prints `KMIPKit 1.5.1`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
 msgid "prints `KMIPKit 1.6.0`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
-msgstr "위 명령은 `KMIPKit 1.5.1`을 출력합니다. 버전은 C 라이브러리 자체의 것입니다(`crates/kmipkit-ffi/Cargo.toml`, `c-vX.Y.Z`로 릴리스함). `kmip_abi_version()`은 바이너리 인터페이스의 번호 `2`를 주며, 프로그램은 이를 컴파일할 때 쓴 헤더의 `KMIP_ABI_VERSION`과 비교할 수 있습니다. 릴리스되지 않은 것을 복제본에서 빌드했으면 복제본의 커밋으로 식별합니다([안정성](1), [릴리스](2))."
+msgstr "위 명령은 `KMIPKit 1.6.0`을 출력합니다. 버전은 C 라이브러리 자체의 것입니다(`crates/kmipkit-ffi/Cargo.toml`, `c-vX.Y.Z`로 릴리스함). `kmip_abi_version()`은 바이너리 인터페이스의 번호 `2`를 주며, 프로그램은 이를 컴파일할 때 쓴 헤더의 `KMIP_ABI_VERSION`과 비교할 수 있습니다. 릴리스되지 않은 것을 복제본에서 빌드했으면 복제본의 커밋으로 식별합니다([안정성](1), [릴리스](2))."
 
 #: docs/c/building.md
 msgid "If something on this page does not work, see [troubleshooting](1)."
@@ -1120,10 +1110,8 @@ msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a r
 msgstr "KMIP 2.0, 2.1, 3.0의 모든 작업은 이런 형태의 함수입니다: 요청 구조체를 넣고, 응답 구조체를 받고, `kmip_status`를 돌려받습니다."
 
 #: crates/kmipkit-ffi/README.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
 msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
-msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0), ABI 2이며 1.5.0 전에는 1입니다(`KMIP_ABI_VERSION`, `kmip_abi_version()`). 릴리스에는 `c-vX.Y.Z` 태그를 붙이고 GitHub에 CI가 빌드한 아카이브가 플랫폼마다 있습니다([릴리스](1)). 어떤 시스템 패키지에도 없습니다. 각각 바뀐 것은 [변경 이력](2)에 있습니다. ABI 번호는 이전 헤더로 빌드한 프로그램이 라이브러리를 더 이상 사용할 수 없게 될 때만 바뀝니다([안정성](3)). 지금까지 실제 서버 세 개인 Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 서버 0.17.0에서 테스트했습니다([상호 운용성](4)). 관리자는 한 명입니다."
+msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0), ABI 2이며 1.5.0 전에는 1입니다(`KMIP_ABI_VERSION`, `kmip_abi_version()`). 릴리스에는 `c-vX.Y.Z` 태그를 붙이고 GitHub에 CI가 빌드한 아카이브가 플랫폼마다 있습니다([릴리스](1)). 어떤 시스템 패키지에도 없습니다. 각각 바뀐 것은 [변경 이력](2)에 있습니다. ABI 번호는 이전 헤더로 빌드한 프로그램이 라이브러리를 더 이상 사용할 수 없게 될 때만 바뀝니다([안정성](3)). 지금까지 실제 서버 세 개인 Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 서버 0.17.0에서 테스트했습니다([상호 운용성](4)). 관리자는 한 명입니다."
 
 #: crates/kmipkit-ffi/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). The client speaks the first version of the server's list, its order of preference, that it also has."
@@ -1174,10 +1162,8 @@ msgid "`include/kmipkit.h`, which includes `kmipkit_operations.h` and `kmipkit_c
 msgstr "`include/kmipkit.h`. `kmipkit_operations.h`와 `kmipkit_constants.h`를 포함합니다. C99와 C++11. `cargo xtask ffi`가 Rust 소스에서 생성하며, 직접 편집하는 일은 절대 없습니다."
 
 #: crates/kmipkit-ffi/README.md
-#, fuzzy
-#| msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.5.1-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
 msgid "The GitHub release [`v1.6.0`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.6.0-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.6.0-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
-msgstr "GitHub 릴리스 [`v1.5.1`](1)에는 `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`(`kmipkit_c-1.5.1-<platform>.tar.gz`)와 `windows-x86_64`(`kmipkit_c-1.5.1-windows-x86_64.zip`)용으로 미리 빌드한 아카이브가 있습니다: 헤더, 공유 라이브러리와 정적 라이브러리, 그리고 Windows를 제외하고 아카이브를 어디에 풀든 동작하는 `kmipkit.pc`. Linux의 것은 시스템의 OpenSSL 3을 사용하고 나머지에는 내장되어 있습니다. Rust는 필요 없습니다([릴리스 아카이브에서](2)):"
+msgstr "GitHub 릴리스 [`v1.6.0`](1)에는 `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`(`kmipkit_c-1.6.0-<platform>.tar.gz`)와 `windows-x86_64`(`kmipkit_c-1.6.0-windows-x86_64.zip`)용으로 미리 빌드한 아카이브가 있습니다: 헤더, 공유 라이브러리와 정적 라이브러리, 그리고 Windows를 제외하고 아카이브를 어디에 풀든 동작하는 `kmipkit.pc`. Linux의 것은 시스템의 OpenSSL 3을 사용하고 나머지에는 내장되어 있습니다. Rust는 필요 없습니다([릴리스 아카이브에서](2)):"
 
 #: crates/kmipkit-ffi/README.md
 msgid "From source, it needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler. On Linux and macOS:"
@@ -3633,7 +3619,7 @@ msgstr "설정을 사용할 수 없습니다: 읽을 수 없는 인증서나 키
 
 #: docs/c/errors.md
 msgid "No for a setting. Perhaps for a key, an [envelope](1), a cloud or a [transfer](2), which may fail after their first request, as when a signature cannot be checked here: `kmip_error_nothing_was_sent` is false of them, whenever it came (true before 1.6.0)."
-msgstr ""
+msgstr "설정이면 아니요. 키, [봉투](1), 클라우드, [이전](2)이면 아마도. 여기에서 확인할 수 없는 서명처럼, 이들은 첫 요청 뒤에 실패할 수도 있습니다. 이들의 `kmip_error_nothing_was_sent`는 언제 나온 것이든 거짓입니다(1.6.0 전에는 참)."
 
 #: docs/c/errors.md
 msgid "The connection could not be opened, or was lost."
@@ -5601,7 +5587,7 @@ msgstr "풀에 있을 수 있는 연결의 수."
 
 #: docs/c/pools.md
 msgid "How many nobody is using. One that was closed, after a failure, a cancelled request or each request, counts too: its next request opens it again."
-msgstr ""
+msgstr "아무도 사용하지 않는 연결의 수. 실패나 취소된 요청 뒤에, 또는 요청마다 닫힌 연결도 셉니다. 다음 요청이 이를 다시 엽니다."
 
 #: docs/c/pools.md
 msgid "How many it has lent and not had back. From 1.2.0 on."
@@ -7072,10 +7058,8 @@ msgid "Which library is loaded"
 msgstr "어떤 라이브러리가 로드되었는지"
 
 #: docs/c/diagnostics.md
-#, fuzzy
-#| msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.5.1\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
 msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.6.0\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
-msgstr "`kmip_library_version()`은 프로그램이 사용하는 라이브러리의 버전(`\"1.5.1\"`)이고, `kmip_abi_version()`은 그 바이너리 인터페이스의 번호(`2`)입니다. 헤더에는 자체 버전이 없고, 기술하는 ABI인 `KMIP_ABI_VERSION`이 있습니다. 시작할 때 둘을 비교하는 프로그램은 첫 호출 전에 사용할 수 없는 라이브러리임을 알게 됩니다([ABI](1), [안정성](2)). `kmip_openssl_version()`(1.1.0부터)은 사용하는 OpenSSL이며, OpenSSL이 스스로 부르는 대로입니다(`\"OpenSSL 3.5.5 27 Jan 2026\"`). 시스템의 것이거나 내장된 것이며, OpenSSL의 보안 권고가 프로그램에 해당하는지 알 수 있습니다([OpenSSL](3))."
+msgstr "`kmip_library_version()`은 프로그램이 사용하는 라이브러리의 버전(`\"1.6.0\"`)이고, `kmip_abi_version()`은 그 바이너리 인터페이스의 번호(`2`)입니다. 헤더에는 자체 버전이 없고, 기술하는 ABI인 `KMIP_ABI_VERSION`이 있습니다. 시작할 때 둘을 비교하는 프로그램은 첫 호출 전에 사용할 수 없는 라이브러리임을 알게 됩니다([ABI](1), [안정성](2)). `kmip_openssl_version()`(1.1.0부터)은 사용하는 OpenSSL이며, OpenSSL이 스스로 부르는 대로입니다(`\"OpenSSL 3.5.5 27 Jan 2026\"`). 시스템의 것이거나 내장된 것이며, OpenSSL의 보안 권고가 프로그램에 해당하는지 알 수 있습니다([OpenSSL](3))."
 
 #: docs/c/diagnostics.md
 msgid "From 1.5.0 on, `kmip_copy_fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module. Each place may be null; the two texts are freed with `kmip_string_free`."
@@ -8086,10 +8070,8 @@ msgid "Part of the [C guide](1). What can be relied on today, what can change, a
 msgstr "[C 가이드](1)의 일부입니다. 지금 의지할 수 있는 것, 바뀔 수 있는 것, 헤더가 늘어날 수 있도록 작성된 방식을 설명합니다. 프로젝트의 릴리스와 모든 언어에 적용되는 약속은 [거버넌스](2)에 있습니다."
 
 #: docs/c/stability.md
-#, fuzzy
-#| msgid "`1.5.1`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
 msgid "`1.6.0`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
-msgstr "`1.5.1`: `kmip_library_version()`과 `kmipkit.pc`의 `Version`. `c-vX.Y.Z`로 릴리스하는 자체 버전입니다([릴리스](1))."
+msgstr "`1.6.0`: `kmip_library_version()`과 `kmipkit.pc`의 `Version`. `c-vX.Y.Z`로 릴리스하는 자체 버전입니다([릴리스](1))."
 
 #: docs/c/stability.md
 msgid "ABI"
@@ -8100,10 +8082,8 @@ msgid "`2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_a
 msgstr "1.5.0부터 `2`, 전에는 `1`: `kmipkit.h`의 `KMIP_ABI_VERSION`, 라이브러리의 `kmip_abi_version()`."
 
 #: docs/c/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, [`v1.5.1`](1). 1.5.0 and 1.5.1 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, [`v1.6.0`](1). 1.5.0, 1.5.1 and 1.6.0 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, [`v1.5.1`](1). 1.5.0과 1.5.1은 ABI 2, 그 전의 것은 ABI 1입니다. CI가 빌드합니다: 헤더, 공유 라이브러리와 정적 라이브러리, `kmipkit.pc`가 있는 플랫폼마다의 아카이브와, 체크섬, SBOM, 출처 증명([릴리스에 들어 있는 것](2)). 복제본에서 라이브러리를 빌드할 수도 있습니다([빌드하기](3)). 시스템용 패키지는 없습니다."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0, [`v1.6.0`](1). 1.5.0, 1.5.1, 1.6.0은 ABI 2, 그 전의 것은 ABI 1입니다. CI가 빌드합니다: 헤더, 공유 라이브러리와 정적 라이브러리, `kmipkit.pc`가 있는 플랫폼마다의 아카이브와, 체크섬, SBOM, 출처 증명([릴리스에 들어 있는 것](2)). 복제본에서 라이브러리를 빌드할 수도 있습니다([빌드하기](3)). 시스템용 패키지는 없습니다."
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."
