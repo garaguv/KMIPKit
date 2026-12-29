@@ -4902,8 +4902,10 @@ msgid "null: nothing is checked"
 msgstr "null: 何も確認しない"
 
 #: docs/c/server-requests.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on."
-msgstr "接続してくる相手の証明書とそのチェーンを探す失効リスト。指定したすべてのものの、どのリストも対象になる。1.6.0 以降。"
+#, fuzzy
+#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on."
+msgstr "接続してくる相手の証明書とそのチェーンを探す失効リスト。指定したすべてのものの、どのリストも対象になる。1.6.0 以降"
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
@@ -5266,7 +5268,9 @@ msgid "A request is started with a shortcut, refined, and sent:"
 msgstr "リクエストは、ショートカットで始め、指定を追加し、送信します。"
 
 #: docs/java.md
-msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
+#, fuzzy
+#| msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
+msgid "The request form is for a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
 msgstr "リクエスト形式は、ショートカットのない操作（*Query*、*Export*、*Derive Key* など）、ショートカットが扱わないフィールド、任意の操作のリクエストを扱うコードのためのものです（[リクエスト](1)）。"
 
 #: docs/java.md

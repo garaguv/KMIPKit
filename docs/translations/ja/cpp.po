@@ -2602,7 +2602,9 @@ msgid "`lopts.message_timeout` does the same for each whole message after it, re
 msgstr "`lopts.message_timeout` は、その後の、受け取るか送るそれぞれのメッセージ全体について、同じことを行います。設定しなければ 120 秒、または `lopts.timeout` のほうが長ければその値で、それが無効なら制限はありません。過ぎると、`serve()` は `kmipkit::TimeoutError` をスローし、接続は閉じられます。次のメッセージを待つ時間は含まれません。それは `lopts.timeout` です。"
 
 #: docs/cpp/server-requests.md
-msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+#, fuzzy
+#| msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
 msgstr "1.6.0 以降の `incoming.socket()` は、そのソケットの番号（ファイル記述子、Windows では `SOCKET`）です。リスナーに設定がないものを `setsockopt` で指定するためのものです。ソケットは引き続きライブラリのものです。閉じたり、読み書きしたり、ハンドシェイクの後に使ったりしないでください。"
 
 #: docs/cpp/server-requests.md
