@@ -5979,7 +5979,7 @@ msgstr "Onde se guardam as políticas do pacote: no KMS, em uma pasta e assinada
 
 #: verifications/c/README.md
 msgid "Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrap_files` of a folder, the two suites, a data key used again, streams that come in pieces or fail, a large file ([what these rows are](1))"
-msgstr "A criptografia de envelope contra o servidor: selar e abrir, um byte alterado ou outro contexto recusados, empacotar de novo para uma segunda chave, `rewrap_files` de uma pasta, as duas suítes, uma chave de dados usada de novo, streams que vêm em pedaços ou falham, um arquivo grande ([o que são estas linhas](1))"
+msgstr "A criptografia de envelope contra o servidor: selar e abrir, um byte alterado ou outro contexto recusados, empacotar de novo para uma segunda chave, `rewrap_files` de uma pasta, as duas suítes, uma chave de dados usada de novo, fluxos que vêm em pedaços ou falham, um arquivo grande ([o que são estas linhas](1))"
 
 #: verifications/c/README.md
 msgid "The columns of a database, the blind index, and a secret of a configuration"
@@ -6179,7 +6179,7 @@ msgstr "Onde se guardam as políticas: no KMS, em uma pasta assinada, e em um se
 
 #: verifications/csharp/README.md
 msgid "Envelope encryption against the server: values, streams, files, and the change of key ([what these rows are](1)). A `Stream` of .NET takes all it is given or fails, so the row of a writer that takes a part is not run"
-msgstr "A criptografia de envelope contra o servidor: valores, streams, arquivos, e a mudança de chave ([o que são estas linhas](1)). Um `Stream` do .NET aceita tudo o que lhe dão ou falha, portanto a linha de um escritor que aceita uma parte não é executada"
+msgstr "A criptografia de envelope contra o servidor: valores, fluxos, arquivos, e a mudança de chave ([o que são estas linhas](1)). Um `Stream` do .NET aceita tudo o que lhe dão ou falha, portanto a linha de um escritor que aceita uma parte não é executada"
 
 #: verifications/csharp/README.md
 msgid "The columns of a database, the index to find them by, and the secrets of a configuration, with the packages this program has: what `KmipKit.AspNetCore` puts in Entity Framework Core and in `IConfiguration` has its own tests"
@@ -6363,7 +6363,7 @@ msgstr "Onde se guardam as políticas: no KMS, assinadas em uma pasta, nas de `-
 
 #: verifications/python/README.md
 msgid "Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrap_files` of a folder, streams, files and data keys used again ([what these rows are](1))"
-msgstr "A criptografia de envelope contra o servidor: selar e abrir, um byte alterado ou outro contexto recusados, empacotar de novo para uma segunda chave, `rewrap_files` de uma pasta, streams, arquivos e chaves de dados usadas de novo ([o que são estas linhas](1))"
+msgstr "A criptografia de envelope contra o servidor: selar e abrir, um byte alterado ou outro contexto recusados, empacotar de novo para uma segunda chave, `rewrap_files` de uma pasta, fluxos, arquivos e chaves de dados usadas de novo ([o que são estas linhas](1))"
 
 #: verifications/python/README.md
 msgid "The suite `data`: a column, a blind index and a secret of the configuration"
@@ -6463,7 +6463,7 @@ msgstr "Por que o OpenSSL, e não o crypto de Go"
 
 #: verifications/go/README.md
 msgid "The battery computes on its own side, to compare with what the server answers: a signature the server makes is verified here, a key the server wraps is unwrapped here, a key pair the server generates is checked to be one. Go's standard library covers part of that and not the rest: it has no Ed448 or X448, no secp256k1, no finite-field Diffie-Hellman (and its DSA is deprecated), no CCM, XTS or plain ChaCha20, no AES Key Wrap (RFC 3394 and 5649), no CMAC, no RIPEMD-160, and does not write PKCS #12. A module outside the standard library for each would be several dependencies, each computing its own way. OpenSSL does all of it, is what the Rust battery (the `openssl` crate) and the C battery compute with, and is already linked by the library under test, so the three batteries compute the same thing the same way and their reports can be compared line for line. `local.c` holds the OpenSSL code; `local.go` the Go side of it. The KMIP client itself is only the Go package."
-msgstr "A bateria calcula de seu lado, para comparar com o que o servidor responde: uma assinatura que o servidor faz é verificada aqui, uma chave que o servidor empacota é desempacotada aqui, de um par de chaves que o servidor gera se verifica que é um par. A biblioteca padrão de Go cobre parte disso e não o resto: não tem Ed448 nem X448, nem secp256k1, nem Diffie-Hellman de corpo finito (e seu DSA está obsoleto), nem CCM, XTS ou ChaCha20 simples, nem AES Key Wrap (RFC 3394 e 5649), nem CMAC, nem RIPEMD-160, e não escreve PKCS #12. Um módulo de fora da biblioteca padrão para cada um seriam várias dependências, cada uma calculando a seu modo. O OpenSSL faz tudo isso, é com o que a bateria de Rust (o crate `openssl`) e a de C calculam, e já está vinculado pela biblioteca que se testa, portanto as três baterias calculam a mesma coisa do mesmo modo e seus relatórios podem ser comparados linha a linha. `local.c` contém o código do OpenSSL; `local.go`, o lado de Go. O cliente KMIP em si é só o pacote de Go."
+msgstr "A bateria calcula de seu lado, para comparar com o que o servidor responde: uma assinatura que o servidor faz é verificada aqui, uma chave que o servidor empacota é desempacotada aqui, de um par de chaves que o servidor gera se verifica que é um par. A biblioteca padrão de Go cobre parte disso e não o resto: não tem Ed448 nem X448, nem secp256k1, nem Diffie-Hellman de corpo finito (e seu DSA está obsoleto), nem CCM, XTS ou ChaCha20 simples, nem AES Key Wrap (RFC 3394 e 5649), nem CMAC, nem RIPEMD-160, e não escreve PKCS #12. Um módulo de fora da biblioteca padrão para cada um seriam várias dependências, cada uma calculando a seu modo. O OpenSSL faz tudo isso, é com o que a bateria de Rust (o crate `openssl`) e a de C calculam, e já está linkado pela biblioteca que se testa, portanto as três baterias calculam a mesma coisa do mesmo modo e seus relatórios podem ser comparados linha a linha. `local.c` contém o código do OpenSSL; `local.go`, o lado de Go. O cliente KMIP em si é só o pacote de Go."
 
 #: verifications/go/README.md
 msgid "`--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), it left objects on the server (it removes every object it creates, and names those it could not), or the constraints or the defaults of the server are not those of before."
@@ -6559,7 +6559,7 @@ msgstr "O pacote de agilidade criptográfica, `kmipkit-agility`, contra o servid
 
 #: verifications/node/README.md
 msgid "Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrapFiles` of a folder, streams, files and data keys used again ([what these rows are](1))"
-msgstr "A criptografia de envelope contra o servidor: selar e abrir, um byte alterado ou outro contexto recusados, empacotar de novo para uma segunda chave, `rewrapFiles` de uma pasta, streams, arquivos e chaves de dados usadas de novo ([o que são estas linhas](1))"
+msgstr "A criptografia de envelope contra o servidor: selar e abrir, um byte alterado ou outro contexto recusados, empacotar de novo para uma segunda chave, `rewrapFiles` de uma pasta, fluxos, arquivos e chaves de dados usadas de novo ([o que são estas linhas](1))"
 
 #: verifications/node/README.md
 msgid "The suite `signing`: the keys of tokens over a change, and a key of the KMS as a `KmipKey`. `node:tls` takes no such key: the TLS server is another process, with the PKCS#11 module that `--pkcs11-module` names, and is not run without it"
@@ -6603,7 +6603,7 @@ msgstr "Inicia o contêiner `cosmian-kms` (a imagem fixada por seu digest) e esp
 
 #: verifications/cosmian/README.md
 msgid "A certificate authority, a certificate for `localhost` and a client certificate (Common Name `kmipkit`), valid 30 days. Test keys, made fresh."
-msgstr "Uma autoridade de certificação, um certificado para `localhost` e um certificado de cliente (Common Name `kmipkit`), válidos por 30 dias. Chaves de teste, feitas na hora."
+msgstr "Uma autoridade certificadora, um certificado para `localhost` e um certificado de cliente (Common Name `kmipkit`), válidos por 30 dias. Chaves de teste, feitas na hora."
 
 #: verifications/cosmian/README.md
 msgid "The server's settings."
