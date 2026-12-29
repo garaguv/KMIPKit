@@ -3495,7 +3495,7 @@ msgstr ""
 
 #: docs/node/vendors.md
 msgid "`vendorTags(product)` and `vendorValues(product)` list everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "`vendorTags(product)`와 `vendorValues(product)`는 제품이 추가하는 모든 것을 나열합니다. 각각 `VendorEntry`이며, 번호(`value`), 이름들(사람을 위한 `name`, JSON과 XML의 `wireName`), 태그의 타입(`itemType`)이나 값의 열거형(`enumeration`과, 이를 담는 `tags`), 이것이 있는 제품의 버전(`since`, `until`. `introduced`는 첫 버전에서 나타났는지 아니면 확인한 가장 오래된 버전일 뿐인지)이 있습니다(1.4.0부터)."
 
 #: docs/node/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `loadVendor` reads for the rest of the program (`loadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
@@ -3983,7 +3983,7 @@ msgstr ""
 
 #: docs/node/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `jwkSet` makes it, and `key.jwk` is the JSON Web Key of one alone:"
-msgstr ""
+msgstr "프로그램이 `/.well-known/jwks.json`에서 응답하는 것: 서명하는 키와, 아직 또는 이미 게시된 다른 키. `jwkSet`이 이를 만들고, `key.jwk`는 하나만의 JSON Web Key입니다:"
 
 #: docs/node/jwt.md
 msgid "Publish it over HTTPS: whoever can change what that address answers can sign tokens."

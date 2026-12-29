@@ -4563,7 +4563,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr ""
+msgstr "`Host`, TLS의 필드, 대기 시간(`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password`, `Credentials`, `HTTPSPath`, 그리고 `Versions`에 측정할 버전이 있는 `Options`. 나머지는 모두 프로브가 스스로 정합니다. 설정한 다른 필드는 그 이름을 말하며 거부합니다."
 
 #: docs/go/probe.md
 msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4889,7 +4889,7 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "What the program sets wins over the environment. A value of `KMIPKIT_LOG` that is not a level leaves the logs off, and one line on the standard error says so. The environment is read once, when the native library is first used: not at all if `EnableLogging` comes first."
-msgstr ""
+msgstr "프로그램이 설정한 것이 환경 변수보다 우선합니다. 수준이 아닌 `KMIPKIT_LOG` 값이면 로그는 꺼진 채로 있으며, 표준 오류에 한 줄로 그렇다고 말합니다. 환경 변수는 네이티브 라이브러리를 처음 사용할 때 한 번 읽습니다. `EnableLogging`이 먼저 오면 전혀 읽지 않습니다."
 
 #: docs/go/diagnostics.md
 msgid "Each line has the part of the library that wrote it in the attribute `target` (`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`), and starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another in a pool."
