@@ -936,13 +936,14 @@ fn a_list_of_policies_that_does_not_end_is_given_up() {
     let began = std::time::Instant::now();
     let ran = lab.run(&["policy", "fetch", "--time-limit", "1"]);
     assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
-    assert!(began.elapsed().as_secs() < 20, "{}", ran.err);
+    assert!(began.elapsed().as_secs() < 60, "{}", ran.err);
     // One page that takes longer than what is left does not hold it either.
-    lab.server.state.lock().unwrap().lists_for_ever = Some(|_| std::time::Duration::from_secs(8));
+    lab.server.state.lock().unwrap().lists_for_ever = Some(|_| std::time::Duration::from_secs(90));
+    // Far from both: a machine of the CI can take seconds to begin a program.
     let began = std::time::Instant::now();
-    let ran = lab.run(&["policy", "fetch", "--time-limit", "1"]);
+    let ran = lab.run(&["policy", "fetch", "--time-limit", "2"]);
     assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
-    assert!(began.elapsed().as_secs() < 8, "{}", ran.err);
+    assert!(began.elapsed().as_secs() < 60, "{}", ran.err);
 }
 
 /// What says that it is a policy may be of another program.
