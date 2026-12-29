@@ -11851,575 +11851,575 @@ msgstr "Bis er dort ist, oder auf einer Maschine ohne Internet, legen Sie das ZI
 
 #: docs/terraform.md
 msgid "(On Windows, `%APPDATA%\\terraform.d\\plugins`; for OpenTofu, `registry.opentofu.org` in place of `registry.terraform.io`.) How to check a download: [releases.md](1)."
-msgstr ""
+msgstr "(Unter Windows `%APPDATA%\\terraform.d\\plugins`; für OpenTofu `registry.opentofu.org` statt `registry.terraform.io`.) Wie ein Download geprüft wird: [releases.md](1)."
 
 #: docs/terraform.md
 msgid "Any Linux, Alpine too (the image `hashicorp/terraform`): it is linked to musl, whole"
-msgstr ""
+msgstr "Jedes Linux, auch Alpine (das Image `hashicorp/terraform`): Es ist vollständig gegen musl gelinkt"
 
 #: docs/terraform.md
 msgid "macOS 13 or newer"
-msgstr ""
+msgstr "macOS 13 oder neuer"
 
 #: docs/terraform.md
 msgid "Use it"
-msgstr ""
+msgstr "Verwenden"
 
 #: docs/terraform.md
 msgid "The settings have the environment variables of the [command line](1) (`KMIP_HOST`, `KMIP_CA`, ...; not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`), so a pipeline can give them without writing them; only `insecure` and `vendors` have none. The variables of the time limits are in seconds. The certificates can be the PEM text itself, which is how another provider gives them. A server with habits of its own is told as in the rest of KMIPKit: `profile = \"Cosmian KMS 5.30.0\"` ([profiles](2)), or only its names, `vendors = [\"Cosmian KMS 5.30.0\"]`."
-msgstr ""
+msgstr "Die Einstellungen haben die Umgebungsvariablen der [Kommandozeile](1) (`KMIP_HOST`, `KMIP_CA`, ...; nicht `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` oder `KMIP_SERVER`), eine Pipeline kann sie also angeben, ohne sie niederzuschreiben; nur `insecure` und `vendors` haben keine. Die Variablen der Zeitlimits sind in Sekunden. Die Zertifikate können der PEM-Text selbst sein, so wie ein anderer Provider sie liefert. Ein Server mit eigenen Gewohnheiten wird angegeben wie im übrigen KMIPKit: `profile = \"Cosmian KMS 5.30.0\"` ([Profile](2)), oder nur seine Namen, `vendors = [\"Cosmian KMS 5.30.0\"]`."
 
 #: docs/terraform.md
 msgid "`activate = true`, the default, leaves the object *Active*, ready to use. With `false` it stays as the server makes it, *Pre-Active* by KMIP, for who activates it another way."
-msgstr ""
+msgstr "`activate = true`, der Standardwert, lässt das Objekt *Active*, bereit zur Verwendung. Mit `false` bleibt es, wie der Server es erzeugt, nach KMIP *Pre-Active*, für alle, die es auf andere Weise aktivieren."
 
 #: docs/terraform.md
 msgid "The names, the custom attributes and the activation change in place. KMIP lets nobody change the algorithm, the length, the curve, the usage or the value of an object: changing one **replaces** the object, with a warning."
-msgstr ""
+msgstr "Die Namen, die eigenen Attribute und die Aktivierung ändern sich an Ort und Stelle. KMIP lässt niemanden den Algorithmus, die Länge, die Kurve, die Verwendung oder den Wert eines Objekts ändern: Eines davon zu ändern **ersetzt** das Objekt, mit einer Warnung."
 
 #: docs/terraform.md
 msgid "**Two names on Utimaco ESKM 8.54.9.** That server answers that it changed a name and may keep the old one too. After the first change of the `name` of an object it is right; from the second on, the object has the new name and the one before ([E30](1)). Terraform says nothing: the name wanted is there. The old one still finds the object, and no other object can have it."
-msgstr ""
+msgstr "**Zwei Namen auf Utimaco ESKM 8.54.9.** Dieser Server antwortet, dass er einen Namen geändert hat, und kann auch den alten behalten. Nach der ersten Änderung des `name` eines Objekts stimmt es; ab der zweiten hat das Objekt den neuen Namen und den davor ([E30](1)). Terraform sagt nichts: Der gewünschte Name ist da. Über den alten wird das Objekt weiterhin gefunden, und kein anderes Objekt kann ihn haben."
 
 #: docs/terraform.md
 msgid "From 1.5.0 on the provider has the settings of TLS for who has [a list to follow](1): `minimum_tls_version`, `maximum_tls_version`, `cipher_list`, `cipher_suites`, `groups` and `signature_algorithms`; and `crl_file`, the [revocation lists](2) of the server's certificate, read for each connection. Also from 1.5.0 on: a PKCS#12 archive (`pkcs12`), `https_path`, the time limits `connect_timeout` and `exchange_timeout`, `connection = \"per-request\"` for a server that closes the connection after its answer, and the *Device* credential (`device_serial_number` and the rest). A wrong setting of TLS is said before connecting, by its name; one of the certificate or the key, when it connects. [All of them](3)."
-msgstr ""
+msgstr "Ab 1.5.0 hat der Provider die TLS-Einstellungen für alle, die [einer Liste folgen müssen](1): `minimum_tls_version`, `maximum_tls_version`, `cipher_list`, `cipher_suites`, `groups` und `signature_algorithms`; und `crl_file`, die [Sperrlisten](2) für das Zertifikat des Servers, für jede Verbindung gelesen. Ebenfalls ab 1.5.0: ein PKCS#12-Archiv (`pkcs12`), `https_path`, die Zeitlimits `connect_timeout` und `exchange_timeout`, `connection = \"per-request\"` für einen Server, der die Verbindung nach seiner Antwort schließt, und die *Device*-Zugangsdaten (`device_serial_number` und die übrigen). Eine falsche TLS-Einstellung wird vor dem Verbinden mit ihrem Namen gemeldet; eine des Zertifikats oder des Schlüssels beim Verbinden. [Alle](3)."
 
 #: docs/terraform.md
 msgid "A custom attribute `team` is the attribute `team` of the vendor `x`, the one KMIP keeps for those a client makes; `acme:team` is that of the vendor `acme`. The provider changes and removes only the ones the configuration has, or had."
-msgstr ""
+msgstr "Ein eigenes Attribut `team` ist das Attribut `team` des Herstellers `x`, den KMIP für die Attribute vorsieht, die ein Client anlegt; `acme:team` ist das des Herstellers `acme`. Der Provider ändert und entfernt nur die, die die Konfiguration hat oder hatte."
 
 #: docs/terraform.md
 msgid "What changes outside Terraform"
-msgstr ""
+msgstr "Was sich außerhalb von Terraform ändert"
 
 #: docs/terraform.md
 msgid "`terraform plan` asks the server for each object. What somebody changed shows as a change to put back; an object that was destroyed, or is not there, leaves the state, and the plan makes another. An object revoked outside, *Deactivated* or *Compromised*, is said with a warning and not replaced, since what it protects may still have to be opened: `terraform apply -replace=ADDRESS` replaces it. If the server gives a *State* that cannot be read, `state` is null and a warning says it: the object may have been revoked."
-msgstr ""
+msgstr "`terraform plan` fragt den Server nach jedem Objekt. Was jemand geändert hat, erscheint als Änderung, die zurückzunehmen ist; ein Objekt, das vernichtet wurde oder nicht da ist, verlässt den State, und der Plan erzeugt ein anderes. Ein außerhalb widerrufenes Objekt, *Deactivated* oder *Compromised*, wird mit einer Warnung gemeldet und nicht ersetzt, weil das, was es schützt, womöglich noch geöffnet werden muss: `terraform apply -replace=ADDRESS` ersetzt es. Gibt der Server einen *State* zurück, der sich nicht lesen lässt, ist `state` null, und eine Warnung sagt es: Das Objekt kann widerrufen worden sein."
 
 #: docs/terraform.md
 msgid "What a server does not say stays as it was: the usage, if it leaves it out, and the type of a secret, which KMIP has no attribute for."
-msgstr ""
+msgstr "Was ein Server nicht sagt, bleibt, wie es war: die Verwendung, wenn er sie auslässt, und der Typ eines Geheimnisses, für den KMIP kein Attribut hat."
 
 #: docs/terraform.md
 msgid "Adopt keys that exist"
-msgstr ""
+msgstr "Vorhandene Schlüssel übernehmen"
 
 #: docs/terraform.md
 msgid "By name, if only one object of that type has it, or by Unique Identifier:"
-msgstr ""
+msgstr "Nach Namen, wenn nur ein Objekt dieses Typs ihn hat, oder nach Unique Identifier:"
 
 #: docs/terraform.md
 msgid "Or with an `import` block, which shows the plan first:"
-msgstr ""
+msgstr "Oder mit einem Block `import`, der zuerst den Plan zeigt:"
 
 #: docs/terraform.md
 msgid "If an apply fails because the answer of the server did not arrive (a timeout, a connection that dropped), the server may have made the object, and the state does not have it. The error says so. Look for its name on the server before applying again, which would make a second object with the same name, and import it if it is there."
-msgstr ""
+msgstr "Schlägt ein Apply fehl, weil die Antwort des Servers nicht ankam (ein Timeout, eine abgebrochene Verbindung), kann der Server das Objekt erzeugt haben, und der State enthält es nicht. Der Fehler sagt es. Suchen Sie auf dem Server nach seinem Namen, bevor Sie noch einmal ein Apply ausführen, das ein zweites Objekt mit demselben Namen erzeugen würde, und importieren Sie es, wenn es da ist."
 
 #: docs/terraform.md
 msgid "Look at the plan of an import before applying it: if the configuration says another algorithm, length or usage than the key has, the plan is to **replace the key**. Write in the configuration what the key is. `prevent_destroy` stops it too."
-msgstr ""
+msgstr "Sehen Sie sich den Plan eines Imports an, bevor Sie ihn anwenden: Gibt die Konfiguration einen anderen Algorithmus, eine andere Länge oder Verwendung an, als der Schlüssel hat, ist der Plan, **den Schlüssel zu ersetzen**. Schreiben Sie in die Konfiguration, was der Schlüssel ist. `prevent_destroy` verhindert auch das."
 
 #: docs/terraform.md
 msgid "Destroying a resource, or replacing it, revokes the object if it is *Active* (Deactivate in KMIP 3.0) and destroys it on the server. KMIP has no way back. A server may deny it over KMIP 3.0 and allow it over 2.1, as Utimaco ESKM 8.54.9 does: the object and the state stay as they were, and with `kmip_version = \"2.1\"` in the provider it is destroyed. The plan warns with the identifier of each object, and there are three ways not to:"
-msgstr ""
+msgstr "Eine Ressource zu vernichten oder zu ersetzen widerruft das Objekt, wenn es *Active* ist (Deactivate in KMIP 3.0), und vernichtet es auf dem Server. KMIP kennt keinen Weg zurück. Ein Server kann es über KMIP 3.0 verweigern und über 2.1 erlauben, wie Utimaco ESKM 8.54.9: Das Objekt und der State bleiben, wie sie waren, und mit `kmip_version = \"2.1\"` im Provider wird es vernichtet. Der Plan warnt mit der Kennung jedes Objekts, und es gibt drei Wege, es zu vermeiden:"
 
 #: docs/terraform.md
 msgid "Terraform refuses the whole plan."
-msgstr ""
+msgstr "Terraform lehnt den ganzen Plan ab."
 
 #: docs/terraform.md
 msgid "Every key that protects data"
-msgstr ""
+msgstr "Jeder Schlüssel, der Daten schützt"
 
 #: docs/terraform.md
 msgid "Terraform forgets the object, which stays on the server as it is. Apply it **before** the destroy: what counts is the state."
-msgstr ""
+msgstr "Terraform vergisst das Objekt, das auf dem Server bleibt, wie es ist. Wenden Sie es **vor** dem Destroy an: Was zählt, ist der State."
 
 #: docs/terraform.md
 msgid "Environments that go and whose keys stay"
-msgstr ""
+msgstr "Umgebungen, die verschwinden und deren Schlüssel bleiben"
 
 #: docs/terraform.md
 msgid "A `removed` block with `destroy = false`, or `terraform state rm`"
-msgstr ""
+msgstr "Ein Block `removed` mit `destroy = false`, oder `terraform state rm`"
 
 #: docs/terraform.md
 msgid "Takes one resource out of the state."
-msgstr ""
+msgstr "Nimmt eine einzelne Ressource aus dem State."
 
 #: docs/terraform.md
 msgid "Once, to hand a key over"
-msgstr ""
+msgstr "Einmal, um einen Schlüssel zu übergeben"
 
 #: docs/terraform.md
 msgid "To move to a new key while what the old one encrypted is still read, do not change the resource: write a second one, and take the first away when nothing needs it. The [envelope](1) and [crypto-agility](2) are for that move."
-msgstr ""
+msgstr "Um auf einen neuen Schlüssel umzuziehen, während noch gelesen wird, was der alte verschlüsselt hat, ändern Sie die Ressource nicht: Schreiben Sie eine zweite, und entfernen Sie die erste, wenn nichts sie mehr braucht. Der [Envelope](1) und die [Kryptoagilität](2) sind für diesen Umzug da."
 
 #: docs/terraform.md
 msgid "No key is ever in the state, in a plan or in a log: the provider never asks for one. The state has identifiers, names, states and attributes."
-msgstr ""
+msgstr "Kein Schlüssel steht je im State, in einem Plan oder in einem Log: Der Provider verlangt nie einen. Der State enthält Kennungen, Namen, Zustände und Attribute."
 
 #: docs/terraform.md
 msgid "The value of a `kmip_secret_data` comes from you, and is a *write-only* argument (`value_wo`): Terraform gives it to the provider and writes it nowhere. So Terraform cannot see that it changed: raise `value_wo_version` with it. Give it from an ephemeral variable or an ephemeral resource, not written in the file."
-msgstr ""
+msgstr "Der Wert eines `kmip_secret_data` kommt von Ihnen und ist ein *Write-only-Argument* (`value_wo`): Terraform übergibt ihn dem Provider und schreibt ihn nirgendwohin. Terraform kann also nicht sehen, dass er sich geändert hat: Erhöhen Sie dabei `value_wo_version`. Geben Sie ihn aus einer flüchtigen Variable oder einer flüchtigen Ressource an, nicht in der Datei geschrieben."
 
 #: docs/terraform.md
 msgid "What it does not have"
-msgstr ""
+msgstr "Was er nicht hat"
 
 #: docs/terraform.md
 msgid "Certificates, the registration of keys made elsewhere, an activation date, custom attributes that are not text and the public key as an output. The [command line](1) and the library do them."
-msgstr ""
+msgstr "Zertifikate, das Registrieren anderswo erzeugter Schlüssel, ein Aktivierungsdatum, eigene Attribute, die kein Text sind, und den öffentlichen Schlüssel als Ausgabe. Die [Kommandozeile](1) und die Bibliothek können sie."
 
 #: docs/terraform.md
 msgid "Build and test it"
-msgstr ""
+msgstr "Bauen und testen"
 
 #: docs/terraform.md
 msgid "The tests run the provider through Terraform's protocol against the fake server of the repository, without Terraform. One, `TestAcceptance`, runs `terraform` or `tofu` itself with the [examples](1) as they are, and is skipped if neither is in `PATH`; the workflow [`terraform.yml`](2) runs it with the oldest and the newest of both, and with the program of each platform as it is released."
-msgstr ""
+msgstr "Die Tests führen den Provider über das Protokoll von Terraform gegen den simulierten Server des Repositorys aus, ohne Terraform. Einer, `TestAcceptance`, führt `terraform` oder `tofu` selbst mit den [Beispielen](1) aus, wie sie sind, und wird übersprungen, wenn keines im `PATH` ist; der Workflow [`terraform.yml`](2) führt ihn mit der ältesten und der neuesten Version von beiden aus, und mit dem Programm jeder Plattform, wie es veröffentlicht wird."
 
 #: docs/terraform.md
 msgid "On 2026-12-24 the released file of 1.3.0 for `linux_amd64` was tried with OpenTofu 1.13.13 against Cosmian KMS 5.30.0, over KMIP 2.1, installed from the zip as [above](1). What this page says of its use works there, without a profile: the examples, with other names; a second plan with nothing to do; the changes in place and the replacements; the imports; what was revoked, destroyed or renamed outside; the three ways not to destroy; and pairs of RSA, P-256, P-384, P-521 and Ed25519. With the KMS stopped in the middle of an apply, what had been made was in the state, and the next apply made the rest and nothing twice (if the answer of the server is what is lost, [look first](2)). Two things to know of that server:"
-msgstr ""
+msgstr "Am 2026-12-24 wurde die veröffentlichte Datei von 1.3.0 für `linux_amd64` mit OpenTofu 1.13.13 gegen Cosmian KMS 5.30.0 ausprobiert, über KMIP 2.1, aus dem ZIP installiert wie [oben](1). Was diese Seite über seine Verwendung sagt, funktioniert dort, ohne Profil: die Beispiele, mit anderen Namen; ein zweiter Plan, in dem nichts zu tun ist; die Änderungen an Ort und Stelle und die Ersetzungen; die Importe; was außerhalb widerrufen, vernichtet oder umbenannt wurde; die drei Wege, nicht zu vernichten; und Paare von RSA, P-256, P-384, P-521 und Ed25519. Bei einem mitten in einem Apply angehaltenen KMS stand im State, was erzeugt worden war, und das nächste Apply erzeugte den Rest und nichts doppelt (geht die Antwort des Servers verloren, [sehen Sie zuerst nach](2)). Zweierlei ist über diesen Server zu wissen:"
 
 #: docs/terraform.md
 msgid "Over `json-https` it needs `profile = \"Cosmian KMS 5.30.0\"`."
-msgstr ""
+msgstr "Über `json-https` braucht er `profile = \"Cosmian KMS 5.30.0\"`."
 
 #: docs/terraform.md
 msgid "ML-DSA and ML-KEM cannot be made: they are of KMIP 3.0, which it does not speak."
-msgstr ""
+msgstr "ML-DSA und ML-KEM lassen sich nicht erzeugen: Sie gehören zu KMIP 3.0, das er nicht spricht."
 
 #: docs/terraform.md
 msgid "The same day it was tried against Utimaco ESKM 8.54.9, over KMIP 3.0, which is what the two agree on, and over 2.1, without a profile. The same works (it offers no KMIP over HTTPS), and also a connection cut in the middle of an apply, but for this:"
-msgstr ""
+msgstr "Am selben Tag wurde es gegen Utimaco ESKM 8.54.9 ausprobiert, über KMIP 3.0, worauf sich die beiden einigen, und über 2.1, ohne Profil. Dasselbe funktioniert (es bietet kein KMIP über HTTPS), auch eine mitten in einem Apply getrennte Verbindung, außer Folgendem:"
 
 #: docs/terraform.md
 msgid "Over KMIP 3.0 no *Active* object can be destroyed nor replaced ([E10](1)). Give the provider `kmip_version = \"2.1\"`, with which everything else here was tried too."
-msgstr ""
+msgstr "Über KMIP 3.0 lässt sich kein Objekt, das *Active* ist, vernichten oder ersetzen ([E10](1)). Geben Sie dem Provider `kmip_version = \"2.1\"`, womit auch alles andere hier ausprobiert wurde."
 
 #: docs/terraform.md
 msgid "It makes no EC pairs ([E6](1)), such as that of the example: only RSA was made."
-msgstr ""
+msgstr "Es erzeugt keine EC-Paare ([E6](1)), wie das des Beispiels: Nur RSA wurde erzeugt."
 
 #: docs/terraform.md
 msgid "A second change of a name leaves the one before ([above](1))."
-msgstr ""
+msgstr "Eine zweite Änderung eines Namens lässt den davor bestehen ([siehe oben](1))."
 
 #: docs/terraform.md
 msgid "Terraform itself has not been tried against a real KMS, only OpenTofu."
-msgstr ""
+msgstr "Terraform selbst wurde nicht gegen ein echtes KMS ausprobiert, nur OpenTofu."
 
 #: docs/terraform.md
 msgid "To use a program built here, tell Terraform where it is, in `~/.terraformrc`, and skip `terraform init`:"
-msgstr ""
+msgstr "Um ein hier gebautes Programm zu verwenden, sagen Sie Terraform in `~/.terraformrc`, wo es ist, und überspringen Sie `terraform init`:"
 
 #: docs/kubernetes.md
 msgid "Kubernetes"
-msgstr ""
+msgstr "Kubernetes"
 
 #: docs/kubernetes.md
 msgid "From 1.3.0 on. Pods get keys and secrets from a KMS without code of their own, and a team declares its keys as Kubernetes objects, on any server of KMIP 2.0, 2.1 or 3.0. It is one image, `ghcr.io/garaguv/kmipkit-kubernetes`, with two uses. Install one or both:"
-msgstr ""
+msgstr "Ab 1.3.0. Pods bekommen Schlüssel und Geheimnisse aus einem KMS ohne eigenen Code, und ein Team deklariert seine Schlüssel als Kubernetes-Objekte, auf jedem Server mit KMIP 2.0, 2.1 oder 3.0. Es ist ein einziges Image, `ghcr.io/garaguv/kmipkit-kubernetes`, mit zwei Verwendungen. Installieren Sie eine oder beide:"
 
 #: docs/kubernetes.md
 msgid "Use it when"
-msgstr ""
+msgstr "Verwenden, wenn"
 
 #: docs/kubernetes.md
 msgid "[The operator](1)"
-msgstr ""
+msgstr "[Der Operator](1)"
 
 #: docs/kubernetes.md
 msgid "Makes the keys you declare be in the KMS, and keeps [Secrets](1) in step with it"
-msgstr ""
+msgstr "Sorgt dafür, dass die deklarierten Schlüssel im KMS sind, und hält [Secrets](1) damit im Gleichschritt"
 
 #: docs/kubernetes.md
 msgid "The program reads a Secret (environment variables, an Ingress, a chart you do not control), or you want keys declared and reviewed as the rest"
-msgstr ""
+msgstr "Das Programm liest ein Secret (Umgebungsvariablen, ein Ingress, ein Chart, das Sie nicht kontrollieren), oder Schlüssel sollen deklariert und geprüft werden wie der Rest"
 
 #: docs/kubernetes.md
 msgid "[The CSI provider](1)"
-msgstr ""
+msgstr "[Der CSI-Provider](1)"
 
 #: docs/kubernetes.md
 msgid "Mounts objects of the KMS as files of a pod, through the [Secrets Store CSI Driver](1)"
-msgstr ""
+msgstr "Bindet Objekte des KMS als Dateien eines Pods ein, über den [Secrets Store CSI Driver](1)"
 
 #: docs/kubernetes.md
 msgid "The program reads a file. The value is in no Secret, so not in etcd either"
-msgstr ""
+msgstr "Das Programm liest eine Datei. Der Wert steht in keinem Secret, also auch nicht in etcd"
 
 #: docs/kubernetes.md
 msgid "A program that uses a key without taking it out of the KMS (to encrypt, to sign) needs neither: it needs [the library](1). Why this is as it is: [decision 0053](2)."
-msgstr ""
+msgstr "Ein Programm, das einen Schlüssel verwendet, ohne ihn aus dem KMS zu holen (zum Verschlüsseln, zum Signieren), braucht keines von beiden: Es braucht [die Bibliothek](1). Warum dies so ist, wie es ist: [Entscheidung 0053](2)."
 
 #: docs/kubernetes.md
 msgid "The resources are `v1alpha1`: until they are `v1`, a MINOR may change them, and its [changelog](1) says how to go on."
-msgstr ""
+msgstr "Die Ressourcen sind `v1alpha1`: Bis sie `v1` sind, kann eine MINOR-Version sie ändern, und ihr [Changelog](1) sagt, wie es weitergeht."
 
 #: docs/kubernetes.md
 msgid "Kubernetes 1.33 or later, on Linux nodes (amd64 or arm64):"
-msgstr ""
+msgstr "Kubernetes ab 1.33, auf Linux-Knoten (amd64 oder arm64):"
 
 #: docs/kubernetes.md
 msgid "They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a release name the image by its digest. The image of a release is on `ghcr.io` a little after its files; while pulling it answers `denied`, copy `kmipkit-kubernetes-1.5.1-image.tar` of the release to a registry of yours, and name it there in the `image:` of the last two. Those of the repository ([`manifests/`](1)) name it by its version."
-msgstr ""
+msgstr "Es sind einfache Dateien, für `kubectl`, Kustomize, Argo CD oder Flux. Die eines Release nennen das Image mit seinem Digest. Das Image eines Release ist kurz nach seinen Dateien auf `ghcr.io`; solange das Herunterladen mit `denied` beantwortet wird, kopieren Sie `kmipkit-kubernetes-1.5.1-image.tar` des Release in eine eigene Registry, und nennen Sie es dort im `image:` der letzten beiden. Die des Repositorys ([`manifests/`](1)) nennen es mit seiner Version."
 
 #: docs/kubernetes.md
 msgid "Let it into a namespace"
-msgstr ""
+msgstr "Ihn in einen Namespace lassen"
 
 #: docs/kubernetes.md
 msgid "The operator starts without access to any Secret. In each namespace that is to use it, an administrator says so:"
-msgstr ""
+msgstr "Der Operator startet ohne Zugriff auf irgendein Secret. In jedem Namespace, der ihn verwenden soll, erlaubt es ein Administrator:"
 
 #: docs/kubernetes.md
 msgid "Until then the resources of that namespace say `Forbidden`. Never bind `kmipkit-secrets` with a ClusterRoleBinding: it would open every Secret of the cluster. The CSI provider needs nothing of this."
-msgstr ""
+msgstr "Bis dahin sagen die Ressourcen dieses Namespace `Forbidden`. Binden Sie `kmipkit-secrets` nie mit einem ClusterRoleBinding: Das würde jedes Secret des Clusters öffnen. Der CSI-Provider braucht nichts davon."
 
 #: docs/kubernetes.md
 msgid "Connect"
-msgstr ""
+msgstr "Verbinden"
 
 #: docs/kubernetes.md
 msgid "The KMS knows each team by a certificate. Put it in a Secret of the team's namespace, and name it in a `KmipConnection`:"
-msgstr ""
+msgstr "Das KMS erkennt jedes Team an einem Zertifikat. Legen Sie es in ein Secret im Namespace des Teams, und nennen Sie es in einer `KmipConnection`:"
 
 #: docs/kubernetes.md
 msgid "`kubectl get kmipconnections` says whether the KMS answers this client: the operator connects and sends a *Query* with the credential, every `refreshSeconds` (3600) and when the connection changes."
-msgstr ""
+msgstr "`kubectl get kmipconnections` sagt, ob das KMS diesem Client antwortet: Der Operator verbindet sich und sendet ein *Query* mit den Zugangsdaten, alle `refreshSeconds` (3600) und wenn sich die Verbindung ändert."
 
 #: docs/kubernetes.md
 msgid "Ready"
-msgstr ""
+msgstr "Ready"
 
 #: docs/kubernetes.md
 msgid "True"
-msgstr ""
+msgstr "True"
 
 #: docs/kubernetes.md
 msgid "The server took the client. If it does not have *Query*, or denies it to this client, the message says so: what the client may do with each object is seen only when it is used"
-msgstr ""
+msgstr "Der Server hat den Client angenommen. Hat er kein *Query* oder verweigert er es diesem Client, sagt es die Meldung: Was der Client mit jedem Objekt tun darf, zeigt sich erst, wenn es verwendet wird"
 
 #: docs/kubernetes.md
 msgid "False"
-msgstr ""
+msgstr "False"
 
 #: docs/kubernetes.md
 msgid "The server refused the certificate, or the user name, the password or the device of the Secret"
-msgstr ""
+msgstr "Der Server hat das Zertifikat abgelehnt, oder den Benutzernamen, das Passwort oder das Gerät aus dem Secret"
 
 #: docs/kubernetes.md
 msgid "Something is wrong or missing in the namespace. The message says what"
-msgstr ""
+msgstr "Im Namespace stimmt etwas nicht oder fehlt. Die Meldung sagt, was"
 
 #: docs/kubernetes.md
 msgid "The server or the connection failed. The message is the library's ([diagnosing](1))"
-msgstr ""
+msgstr "Der Server oder die Verbindung ist ausgefallen. Die Meldung ist die der Bibliothek ([Diagnose](1))"
 
 #: docs/kubernetes.md
 msgid "The keys of the Secret are those cert-manager writes, so a `Certificate` can keep it renewed: each look at the KMS reads the Secret again."
-msgstr ""
+msgstr "Die Schlüssel des Secrets sind die, die cert-manager schreibt, ein `Certificate` kann es also erneuert halten: Jedes Nachsehen im KMS liest das Secret neu."
 
 #: docs/kubernetes.md
 msgid "Key of the Secret"
-msgstr ""
+msgstr "Schlüssel des Secrets"
 
 #: docs/kubernetes.md
 msgid "The certificate of the client and its private key, in PEM, without a passphrase"
-msgstr ""
+msgstr "Das Zertifikat des Clients und sein privater Schlüssel, in PEM, ohne Passphrase"
 
 #: docs/kubernetes.md
 msgid "The authority that signed the certificate of the server. `spec.ca` can have it instead. One of the two is needed: the image trusts no authority by itself"
-msgstr ""
+msgstr "Die Zertifizierungsstelle, die das Zertifikat des Servers signiert hat. Stattdessen kann sie in `spec.ca` stehen. Eines von beiden ist nötig: Das Image vertraut von sich aus keiner Zertifizierungsstelle"
 
 #: docs/kubernetes.md
 msgid "Optional, from 1.5.0 on: the [revocation lists](1) that the certificate of the server and its chain are looked for in, in PEM. `spec.crl` can have them instead. Without either, nothing is checked"
-msgstr ""
+msgstr "Optional, ab 1.5.0: die [Sperrlisten](1), in denen das Zertifikat des Servers und seine Kette gesucht werden, in PEM. Stattdessen können sie in `spec.crl` stehen. Ohne beides wird nichts geprüft"
 
 #: docs/kubernetes.md
 msgid "Optional, for a server that asks for them"
-msgstr ""
+msgstr "Optional, für einen Server, der sie verlangt"
 
 #: docs/kubernetes.md
 msgid "Optional, from 1.5.0 on: the fields of the *Device* credential, for a server that knows its clients by it. One of them, but the password alone, is enough to send it"
-msgstr ""
+msgstr "Optional, ab 1.5.0: die Felder der *Device*-Zugangsdaten, für einen Server, der seine Clients daran erkennt. Eines davon, außer dem Passwort allein, genügt, damit sie gesendet werden"
 
 #: docs/kubernetes.md
 msgid "A new list is used from the next look on, as a new certificate is."
-msgstr ""
+msgstr "Eine neue Liste wird ab dem nächsten Nachsehen verwendet, wie ein neues Zertifikat auch."
 
 #: docs/kubernetes.md
 msgid "The rest of a connection, each with the default of the library ([configuration](1)): `port`, `transport` (`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`), `serverName`, `kmipVersion`, `vendors`, and `profile` for a server with habits of its own, as in `profile: Cosmian KMS 5.30.0` ([profiles](2)). From 1.5.0 on, those of TLS for who has [a list to follow](3): `minimumTlsVersion`, `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups` and `signatureAlgorithms`. And these:"
-msgstr ""
+msgstr "Der Rest einer Verbindung, jeweils mit dem Standardwert der Bibliothek ([Konfiguration](1)): `port`, `transport` (`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`), `serverName`, `kmipVersion`, `vendors`, und `profile` für einen Server mit eigenen Gewohnheiten, wie in `profile: Cosmian KMS 5.30.0` ([Profile](2)). Ab 1.5.0 die TLS-Einstellungen für alle, die [einer Liste folgen müssen](3): `minimumTlsVersion`, `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups` und `signatureAlgorithms`. Und diese:"
 
 #: docs/kubernetes.md
 msgid "The path of the requests over HTTPS"
-msgstr ""
+msgstr "Der Pfad der Anfragen über HTTPS"
 
 #: docs/kubernetes.md
 msgid "The longest that connecting, a read or a write may take"
-msgstr ""
+msgstr "Wie lange Verbinden, Lesen oder Schreiben höchstens dauern darf"
 
 #: docs/kubernetes.md
 msgid "The longest that connecting may take"
-msgstr ""
+msgstr "Wie lange das Verbinden höchstens dauern darf"
 
 #: docs/kubernetes.md
 msgid "The longest that a request and its whole answer may take"
-msgstr ""
+msgstr "Wie lange eine Anfrage und ihre ganze Antwort höchstens dauern dürfen"
 
 #: docs/kubernetes.md
 msgid "`per-request` for a server that closes the connection after its answer"
-msgstr ""
+msgstr "`per-request` für einen Server, der die Verbindung nach seiner Antwort schließt"
 
 #: docs/kubernetes.md
 msgid "The operator has no time limit but those. A volume has: the kubelet gives two minutes to mount it. The provider gives up at nine tenths of the time that the driver tells it, with `KmipTimeout` in the events of the pod. With the defaults, a KMS that is not there or says nothing is known before; one that answers very slowly is not: to be told which request it was, set `exchangeTimeoutSeconds` to less than 100."
-msgstr ""
+msgstr "Der Operator hat keine Zeitlimits außer diesen. Ein Volume hat eines: Das Kubelet gibt zwei Minuten, um es einzubinden. Der Provider gibt nach neun Zehnteln der Zeit auf, die ihm der Treiber nennt, mit `KmipTimeout` in den Ereignissen des Pods. Mit den Standardwerten ist ein KMS, das nicht da ist oder nichts sagt, vorher bekannt; eines, das sehr langsam antwortet, nicht: Um zu erfahren, welche Anfrage es war, setzen Sie `exchangeTimeoutSeconds` auf weniger als 100."
 
 #: docs/kubernetes.md
 msgid "`kubectl explain kmipconnection.spec` describes each, as for every resource here."
-msgstr ""
+msgstr "`kubectl explain kmipconnection.spec` beschreibt jede, wie bei jeder Ressource hier."
 
 #: docs/kubernetes.md
 msgid "A connection serves its own namespace and no other. No resource can name one of another namespace: there is no field for it."
-msgstr ""
+msgstr "Eine Verbindung dient ihrem eigenen Namespace und keinem anderen. Keine Ressource kann eine aus einem anderen Namespace nennen: Dafür gibt es kein Feld."
 
 #: docs/kubernetes.md
 msgid "Declare keys"
-msgstr ""
+msgstr "Schlüssel deklarieren"
 
 #: docs/kubernetes.md
 msgid "The operator looks for an object with that name and makes it if there is none. In place of `symmetricKey`:"
-msgstr ""
+msgstr "Der Operator sucht nach einem Objekt mit diesem Namen und erzeugt es, wenn es keines gibt. Anstelle von `symmetricKey`:"
 
 #: docs/kubernetes.md
 msgid "A private key, with the name `spec.name`, and its public key"
-msgstr ""
+msgstr "Ein privater Schlüssel mit dem Namen `spec.name`, und sein öffentlicher Schlüssel"
 
 #: docs/kubernetes.md
 msgid "[key-pair.yaml](1)"
-msgstr ""
+msgstr "[key-pair.yaml](1)"
 
 #: docs/kubernetes.md
 msgid "A secret of yours, read once from a Secret and registered. That Secret can be deleted when the resource is Ready"
-msgstr ""
+msgstr "Ein Geheimnis von Ihnen, einmal aus einem Secret gelesen und registriert. Dieses Secret kann gelöscht werden, wenn die Ressource Ready ist"
 
 #: docs/kubernetes.md
 msgid "[secret-data.yaml](1)"
-msgstr ""
+msgstr "[secret-data.yaml](1)"
 
 #: docs/kubernetes.md
 msgid "Algorithms, curves, usages and types have the names of KMIP. The API server refuses any other."
-msgstr ""
+msgstr "Algorithmen, Kurven, Verwendungen und Typen haben die Namen von KMIP. Der API-Server lehnt jeden anderen ab."
 
 #: docs/kubernetes.md
 msgid "`activate`, true by default, activates an object that is *Pre-Active*. With `false` it is left as the server made it."
-msgstr ""
+msgstr "`activate`, standardmäßig true, aktiviert ein Objekt, das *Pre-Active* ist. Mit `false` bleibt es, wie der Server es erzeugt hat."
 
 #: docs/kubernetes.md
 msgid "KMIP lets nobody change a key, so the API server refuses a change of what `spec` says of it. Declare another."
-msgstr ""
+msgstr "KMIP lässt niemanden einen Schlüssel ändern, deshalb lehnt der API-Server eine Änderung an dem ab, was `spec` über ihn sagt. Deklarieren Sie einen anderen."
 
 #: docs/kubernetes.md
 msgid "When the resource is deleted"
-msgstr ""
+msgstr "Wenn die Ressource gelöscht wird"
 
 #: docs/kubernetes.md
 msgid "`Retain`, the default"
-msgstr ""
+msgstr "`Retain`, der Standardwert"
 
 #: docs/kubernetes.md
 msgid "The object stays in the KMS as it is"
-msgstr ""
+msgstr "Das Objekt bleibt im KMS, wie es ist"
 
 #: docs/kubernetes.md
 msgid "The object is revoked if it is Active and destroyed, **for ever**: what it encrypted can never be opened again"
-msgstr ""
+msgstr "Das Objekt wird widerrufen, wenn es Active ist, und vernichtet, **für immer**: Was es verschlüsselt hat, lässt sich nie wieder öffnen"
 
 #: docs/kubernetes.md
 msgid "**`Destroy` deletes the key with the resource**, and with its namespace: what it encrypted is lost. Leave `Retain` for every key that protects data."
-msgstr ""
+msgstr "**`Destroy` löscht den Schlüssel mit der Ressource** und mit ihrem Namespace: Was er verschlüsselt hat, ist verloren. Lassen Sie `Retain` bei jedem Schlüssel, der Daten schützt."
 
 #: docs/kubernetes.md
 msgid "With `Destroy`, the resource stays until the KMS has destroyed the object. If the KMS is gone for good, set `Retain` and the resource goes, once the attempt that is under way ends: about 30 seconds, if the KMS does not answer. What is destroyed is the object in the status, or, if it was rotated since the last look, the one object that has the name now and is as declared. The ones before it, which lost the name, stay. If the operator never had the object as declared, nothing is destroyed, and nothing holds the resource."
-msgstr ""
+msgstr "Mit `Destroy` bleibt die Ressource, bis das KMS das Objekt vernichtet hat. Gibt es das KMS endgültig nicht mehr, setzen Sie `Retain`, und die Ressource verschwindet, sobald der laufende Versuch endet: etwa 30 Sekunden, wenn das KMS nicht antwortet. Vernichtet wird das Objekt im Status oder, wenn es seit dem letzten Nachsehen rotiert wurde, das eine Objekt, das jetzt den Namen hat und wie deklariert ist. Die davor, die den Namen verloren haben, bleiben. Hatte der Operator das Objekt nie so, wie es deklariert ist, wird nichts vernichtet, und nichts hält die Ressource fest."
 
 #: docs/kubernetes.md
 msgid "**Before you delete a namespace, delete its resources with `Destroy`**, and wait for them to go: `kubectl delete kmipobjects --all --namespace team`. Kubernetes deletes the contents of a namespace in no order, so the `KmipConnection`, its Secret and the RoleBinding are usually gone before the operator has used them, and nothing can be created again in a namespace that is being deleted. The object is then not destroyed, and the namespace stays in `Terminating` until each of those resources is set to `Retain`, which leaves the object in the KMS for you to destroy there."
-msgstr ""
+msgstr "**Bevor Sie einen Namespace löschen, löschen Sie seine Ressourcen mit `Destroy`**, und warten Sie, bis sie verschwunden sind: `kubectl delete kmipobjects --all --namespace team`. Kubernetes löscht den Inhalt eines Namespace ohne Reihenfolge, die `KmipConnection`, ihr Secret und das RoleBinding sind also meist weg, bevor der Operator sie verwendet hat, und in einem Namespace, der gelöscht wird, lässt sich nichts wieder anlegen. Das Objekt wird dann nicht vernichtet, und der Namespace bleibt in `Terminating`, bis jede dieser Ressourcen auf `Retain` gesetzt ist, was das Objekt im KMS lässt, damit Sie es dort vernichten."
 
 #: docs/kubernetes.md
 msgid "`kubectl get kmipobjects` shows the condition `Ready` and its reason. The operator looks every `refreshSeconds` (3600; at least 10), when the resource or its connection changes, and, when something fails, sooner. To make it look now, change any annotation: `kubectl annotate kmipobject payments look=1`."
-msgstr ""
+msgstr "`kubectl get kmipobjects` zeigt die Condition `Ready` und ihren Grund. Der Operator sieht alle `refreshSeconds` nach (3600; mindestens 10), wenn sich die Ressource oder ihre Verbindung ändert, und früher, wenn etwas fehlschlägt. Damit er jetzt nachsieht, ändern Sie eine beliebige Annotation: `kubectl annotate kmipobject payments look=1`."
 
 #: docs/kubernetes.md
 msgid "It was made, or it was there"
-msgstr ""
+msgstr "Es wurde erzeugt, oder es war da"
 
 #: docs/kubernetes.md
 msgid "It is as declared again, after a failure"
-msgstr ""
+msgstr "Es ist nach einem Fehler wieder, wie deklariert"
 
 #: docs/kubernetes.md
 msgid "The name leads to another object: the status has the new identifier"
-msgstr ""
+msgstr "Der Name führt zu einem anderen Objekt: Der Status enthält die neue Kennung"
 
 #: docs/kubernetes.md
 msgid "The object with that name is not as declared: another algorithm, length, usage. Nothing is changed"
-msgstr ""
+msgstr "Das Objekt mit diesem Namen ist nicht wie deklariert: anderer Algorithmus, andere Länge oder Verwendung. Es wird nichts geändert"
 
 #: docs/kubernetes.md
 msgid "Somebody revoked it, or it is no longer there. No other is made: it would not open what the first one encrypted. To have a new one, delete the resource and declare it again. First, what still has the name (the revoked object, or the half of a pair that is left) must be destroyed in the KMS or lose the name"
-msgstr ""
+msgstr "Jemand hat es widerrufen, oder es ist nicht mehr da. Es wird kein anderes erzeugt: Es würde nicht öffnen, was das erste verschlüsselt hat. Um ein neues zu bekommen, löschen Sie die Ressource und deklarieren Sie sie noch einmal. Vorher muss, was noch den Namen hat (das widerrufene Objekt oder die übrige Hälfte eines Paars), im KMS vernichtet werden oder den Namen verlieren"
 
 #: docs/kubernetes.md
 msgid "Several objects have that name. Take the name from the others"
-msgstr ""
+msgstr "Mehrere Objekte haben diesen Namen. Nehmen Sie den anderen den Namen"
 
 #: docs/kubernetes.md
 msgid "The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000. No object is made, since the one with that name may be among the others"
-msgstr ""
+msgstr "Die Suche nach dem Namen hat nicht jedes Objekt ergeben: Das KMS sagt, dass es mehr hat, als es zurückgibt, oder es gibt mehr als 100,000 zurück. Es wird kein Objekt erzeugt, weil das mit diesem Namen unter den anderen sein kann"
 
 #: docs/kubernetes.md
 msgid "Something is missing in the namespace. The message says what"
-msgstr ""
+msgstr "Im Namespace fehlt etwas. Die Meldung sagt, was"
 
 #: docs/kubernetes.md
 msgid "The server refused who the client is: see [the connection](1)"
-msgstr ""
+msgstr "Der Server hat abgelehnt, wer der Client ist: siehe [die Verbindung](1)"
 
 #: docs/kubernetes.md
 msgid "What the object may do beyond what was declared is in `status.extraUsage`; it is not an error."
-msgstr ""
+msgstr "Was das Objekt über das Deklarierte hinaus tun darf, steht in `status.extraUsage`; es ist kein Fehler."
 
 #: docs/kubernetes.md
 msgid "A Secret kept in step"
-msgstr ""
+msgstr "Ein Secret im Gleichschritt halten"
 
 #: docs/kubernetes.md
 msgid "The operator makes the Secret `database` and keeps in it what the KMS has: secret data, or a key the server lets out (its *Extractable* attribute, and permission for this client). The Secret belongs to the resource and goes with it. One that exists already and is not its own is not touched (`SecretNotOurs`)."
-msgstr ""
+msgstr "Der Operator erzeugt das Secret `database` und hält darin, was das KMS hat: ein Geheimnis (Secret Data) oder einen Schlüssel, den der Server hinauslässt (sein Attribut *Extractable*, und die Berechtigung für diesen Client). Das Secret gehört der Ressource und verschwindet mit ihr. Eines, das es schon gibt und das nicht ihr eigenes ist, wird nicht angefasst (`SecretNotOurs`)."
 
 #: docs/kubernetes.md
 msgid "**Rotation**: `name` leads to the object in use, so the Secret changes when the name moves to another object: at the next look, or at once if a `KmipObject` of the namespace declares that name and saw it first. `uniqueIdentifier`, in place of `name`, is always the same object."
-msgstr ""
+msgstr "**Rotation**: `name` führt zu dem Objekt in Gebrauch, das Secret ändert sich also, wenn der Name zu einem anderen Objekt umzieht: beim nächsten Nachsehen, oder sofort, wenn ein `KmipObject` des Namespace diesen Namen deklariert und es zuerst gesehen hat. `uniqueIdentifier`, anstelle von `name`, ist immer dasselbe Objekt."
 
 #: docs/kubernetes.md
 msgid "**Drift**: a Secret somebody changed or deleted is put back at the next look, and the status says `Restored` and when."
-msgstr ""
+msgstr "**Abweichung**: Ein Secret, das jemand geändert oder gelöscht hat, wird beim nächsten Nachsehen wiederhergestellt, und der Status sagt `Restored` und wann."
 
 #: docs/kubernetes.md
 msgid "**If the KMS does not answer**, or the object was revoked, the Secret stays as it was and the status says why."
-msgstr ""
+msgstr "**Antwortet das KMS nicht** oder wurde das Objekt widerrufen, bleibt das Secret, wie es war, und der Status sagt, warum."
 
 #: docs/kubernetes.md
 msgid "**What it says**: `Synced`, `Restored`, or `AsDeclared` after a failure; and `NotFound` if no object has the name. The others are those of [a declared key](1)."
-msgstr ""
+msgstr "**Was es sagt**: `Synced`, `Restored`, oder `AsDeclared` nach einem Fehler; und `NotFound`, wenn kein Objekt den Namen hat. Die anderen sind die [eines deklarierten Schlüssels](1)."
 
 #: docs/kubernetes.md
 msgid "An object that is not active yet (*Pre-Active*) is given: KMIP limits what a key does in that state, not reading it."
-msgstr ""
+msgstr "Ein Objekt, das noch nicht aktiv ist (*Pre-Active*), wird herausgegeben: KMIP begrenzt, was ein Schlüssel in diesem Zustand tut, nicht, ihn zu lesen."
 
 #: docs/kubernetes.md
 msgid "The bytes are the ones the server gives: a password as it is, a symmetric key as raw bytes, a certificate in DER."
-msgstr ""
+msgstr "Die Bytes sind die, die der Server zurückgibt: ein Passwort, wie es ist, ein symmetrischer Schlüssel als rohe Bytes, ein Zertifikat in DER."
 
 #: docs/kubernetes.md
 msgid "A pod that has the Secret as a volume sees the change in about a minute. One that has it in environment variables sees it when it restarts."
-msgstr ""
+msgstr "Ein Pod, der das Secret als Volume hat, sieht die Änderung nach etwa einer Minute. Einer, der es in Umgebungsvariablen hat, sieht sie, wenn er neu startet."
 
 #: docs/kubernetes.md
 msgid "Files in a pod"
-msgstr ""
+msgstr "Dateien in einem Pod"
 
 #: docs/kubernetes.md
 msgid "Install the [driver](1), 1.6 or later, and `csi-provider.yaml`. A `SecretProviderClass` says which objects, and the pod mounts it:"
-msgstr ""
+msgstr "Installieren Sie den [Treiber](1), ab 1.6, und `csi-provider.yaml`. Eine `SecretProviderClass` sagt, welche Objekte, und der Pod bindet sie ein:"
 
 #: docs/kubernetes.md
 msgid "`nodePublishSecretRef` is needed: the kubelet gives that Secret to the driver with each call, so the provider has no permission to read Secrets on any node. As in the operator, an object is given by `name` or by `uniqueIdentifier`. A volume has 64 files at most, and none of them may be the folder of another."
-msgstr ""
+msgstr "`nodePublishSecretRef` ist nötig: Das Kubelet übergibt dem Treiber dieses Secret mit jedem Aufruf, der Provider hat also keine Berechtigung, auf irgendeinem Knoten Secrets zu lesen. Wie beim Operator wird ein Objekt mit `name` oder mit `uniqueIdentifier` angegeben. Ein Volume hat höchstens 64 Dateien, und keine davon darf der Ordner einer anderen sein."
 
 #: docs/kubernetes.md
 msgid "The driver's own features work as its documentation says:"
-msgstr ""
+msgstr "Die eigenen Funktionen des Treibers arbeiten, wie seine Dokumentation es sagt:"
 
 #: docs/kubernetes.md
 msgid "[rotation](1) (`enableSecretRotation=true` in its chart): the files change when the name leads to another object. The version of each file, in the `SecretProviderClassPodStatus`, is the Unique Identifier;"
-msgstr ""
+msgstr "[Rotation](1) (`enableSecretRotation=true` in seinem Chart): Die Dateien ändern sich, wenn der Name zu einem anderen Objekt führt. Die Version jeder Datei, im `SecretProviderClassPodStatus`, ist der Unique Identifier;"
 
 #: docs/kubernetes.md
 msgid "[a Secret besides the files](1) (`syncSecret.enabled=true`, and `secretObjects` in the class), while a pod mounts them."
-msgstr ""
+msgstr "[ein Secret neben den Dateien](1) (`syncSecret.enabled=true`, und `secretObjects` in der Klasse), solange ein Pod sie einbindet."
 
 #: docs/kubernetes.md
 msgid "A pod that cannot mount says why in its events: `kubectl describe pod web`."
-msgstr ""
+msgstr "Ein Pod, der nicht einbinden kann, sagt in seinen Ereignissen, warum: `kubectl describe pod web`."
 
 #: docs/kubernetes.md
 msgid "What it may do"
-msgstr ""
+msgstr "Was er darf"
 
 #: docs/kubernetes.md
 msgid "Verbs"
-msgstr ""
+msgstr "Verben"
 
 #: docs/kubernetes.md
 msgid "Operator, the whole cluster"
-msgstr ""
+msgstr "Operator, der ganze Cluster"
 
 #: docs/kubernetes.md
 msgid "To see what is declared"
-msgstr ""
+msgstr "Um zu sehen, was deklariert ist"
 
 #: docs/kubernetes.md
 msgid "The connection a resource names"
-msgstr ""
+msgstr "Die Verbindung, die eine Ressource nennt"
 
 #: docs/kubernetes.md
 msgid "The `status` of the three"
-msgstr ""
+msgstr "Der `status` der drei"
 
 #: docs/kubernetes.md
 msgid "To say what it did"
-msgstr ""
+msgstr "Um zu sagen, was er getan hat"
 
 #: docs/kubernetes.md
 msgid "The finalizer of `deletionPolicy: Destroy`. Kubernetes has no narrower verb"
-msgstr ""
+msgstr "Der Finalizer von `deletionPolicy: Destroy`. Kubernetes hat kein engeres Verb"
 
 #: docs/kubernetes.md
 msgid "Operator, only the namespaces that [let it in](1)"
-msgstr ""
+msgstr "Operator, nur die Namespaces, die [ihn hineinlassen](1)"
 
 #: docs/kubernetes.md
 msgid "That of a connection, the value of a `secretData`, and the one it keeps in step"
-msgstr ""
+msgstr "Das einer Verbindung, der Wert eines `secretData` und das, das er im Gleichschritt hält"
 
 #: docs/kubernetes.md
 msgid "The one it keeps in step"
-msgstr ""
+msgstr "Das, das er im Gleichschritt hält"
 
 #: docs/kubernetes.md
 msgid "CSI provider, the whole cluster"
-msgstr ""
+msgstr "CSI-Provider, der ganze Cluster"
 
 #: docs/kubernetes.md
 msgid "The connection a volume names. There is no secret in it"
-msgstr ""
+msgstr "Die Verbindung, die ein Volume nennt. Sie enthält kein Geheimnis"
 
 #: docs/kubernetes.md
 msgid "It never lists nor watches Secrets, nor deletes them: the garbage collector of Kubernetes does. The operator runs as an ordinary user. The provider runs as root, without any capability, because the directory of the driver's sockets belongs to root. Both have a read-only file system."
-msgstr ""
+msgstr "Er listet Secrets nie auf und beobachtet oder löscht sie nicht: Das Löschen übernimmt der Garbage Collector von Kubernetes. Der Operator läuft als gewöhnlicher Benutzer. Der Provider läuft als root, ohne jede Capability, weil das Verzeichnis der Sockets des Treibers root gehört. Beide haben ein schreibgeschütztes Dateisystem."
 
 #: docs/kubernetes.md
 msgid "**Who may write these resources may use what the operator reads.** With `create` on `kmipobjects` and `kmipconnections` of a namespace, somebody can have the operator send a value of any Secret of *that* namespace to a server of theirs. Give those permissions only to who may read its Secrets, as with pods, which can mount them. No role of Kubernetes (`edit`, `admin`) gets them by itself. A connection also makes the operator connect to the host it names: a NetworkPolicy that lets it out only to your KMS closes that."
-msgstr ""
+msgstr "**Wer diese Ressourcen schreiben darf, darf verwenden, was der Operator liest.** Mit `create` auf `kmipobjects` und `kmipconnections` eines Namespace kann jemand den Operator einen Wert aus einem beliebigen Secret *dieses* Namespace an einen eigenen Server senden lassen. Geben Sie diese Berechtigungen nur denen, die seine Secrets lesen dürfen, wie bei Pods, die sie einbinden können. Keine Rolle von Kubernetes (`edit`, `admin`) bekommt sie von selbst. Eine Verbindung lässt den Operator sich auch mit dem Host verbinden, den sie nennt: Eine NetworkPolicy, die ihn nur zu Ihrem KMS hinauslässt, schließt das."
 
 #: docs/kubernetes.md
 msgid "**Secrets in memory.** The operator keeps none between two looks: it opens a connection, does what is needed, closes it, and erases the keys and values it held. The buffers of the HTTP and gRPC libraries that Kubernetes is spoken with are freed and not erased. No key, value or hash of one is in a status, an event or a log. `KMIPKIT_LOG` ([logs](1)) in the Deployment turns on the library's lines, which have none either."
