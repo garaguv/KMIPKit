@@ -4299,7 +4299,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "`Options.Trace` of an `AsyncPool`"
-msgstr ""
+msgstr "`Options.Trace` у `AsyncPool`"
 
 #: docs/go/concurrency.md
 msgid "the pool's thread (a C thread Go adopts for the call)"
@@ -4315,7 +4315,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "`Options.RequestHook` of an `AsyncPool`"
-msgstr ""
+msgstr "`Options.RequestHook` у `AsyncPool`"
 
 #: docs/go/concurrency.md
 msgid "the pool's thread; in `ValidateRequest` and `PreviewRequest`, the goroutine that calls them"
@@ -4327,7 +4327,7 @@ msgstr "`Transport.Exchange` для `Client`"
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of an `AsyncPool`"
-msgstr ""
+msgstr "`Transport.Exchange` у `AsyncPool`"
 
 #: docs/go/concurrency.md
 msgid "a goroutine of its own for each exchange"
@@ -5053,7 +5053,7 @@ msgstr ""
 
 #: docs/go/jwt.md
 msgid "From `ReadJWSKey`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `Sign`: OpenSSL could not check the signature here, and it is not given"
-msgstr ""
+msgstr "От `ReadJWSKey`: это не открытый ключ, в JOSE нет для него алгоритма, он не того алгоритма, который запрошен, или это ключ RSA меньше 2048 бит. От `Sign`: OpenSSL не смогла проверить подпись здесь, и подпись не отдаётся"
 
 #: docs/go/jwt.md
 msgid "[The example](1) signs with go-jose, verifies with it and changes the key."
@@ -5353,7 +5353,7 @@ msgstr ""
 
 #: docs/go/field-encryption.md
 msgid "The example is [`field_encryption`](1)."
-msgstr ""
+msgstr "Пример — [`field_encryption`](1)."
 
 #: docs/go/field-encryption.md
 msgid "`Fingerprint(index)` of a value gives the argument for the second column, and for the query: the 64 digits, or `NULL` for a `NULL`."
@@ -5729,7 +5729,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "An `*Item` (the object of a *Get*, a credential built by hand)"
-msgstr ""
+msgstr "`*Item` (объект из *Get*, учётные данные, построенные вручную)"
 
 #: docs/go/safety.md
 msgid "Its `Bytes` are a plain slice: `item.Wipe()` overwrites them, and those of every item inside."
@@ -5765,7 +5765,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "`fmt` and `json.Marshal` of an `*Item`"
-msgstr ""
+msgstr "`fmt` и `json.Marshal` у `*Item`"
 
 #: docs/go/safety.md
 msgid "Its description (`Item.String`, `GoString`, `Format`, `MarshalJSON`), for every verb: every Byte String and Big Integer as its size, `KeyMaterial: (32 bytes, hidden)`; a *Password* as `Password: (hidden)`. A text stays on its line: a line break or another control character is written escaped (`\\n`)."
@@ -5773,7 +5773,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "`fmt` of `Options`, `ListenerOptions`"
-msgstr ""
+msgstr "`fmt` у `Options`, `ListenerOptions`"
 
 #: docs/go/safety.md
 msgid "`KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password` as `<redacted>`. The user name, the host and the paths of files are shown. `json.Marshal` of an `Options` fails (its `Trace` is a function)."
@@ -5845,7 +5845,7 @@ msgstr ""
 
 #: docs/go/stability.md
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
-msgstr ""
+msgstr "[`bindings/go/CHANGELOG.md`](1): по разделу на релиз, а ещё не выпущенное — в *Unreleased*."
 
 #: docs/go/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing."

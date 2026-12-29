@@ -5015,7 +5015,7 @@ msgstr ""
 
 #: docs/python/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `compared` say that it is the same key"
-msgstr ""
+msgstr "О чём оба сервера говорят одинаково и что сравнить не удалось. Что это тот же ключ, говорят только `Digest` и `Use` в `compared`"
 
 #: docs/python/transfer.md
 msgid "Neither client serves another thread meanwhile, and Python does not see Ctrl-C until the end: a process that is killed goes on where it was when it is run again. [The example](1) rehearses and moves a key:"
@@ -5191,7 +5191,7 @@ msgstr ""
 
 #: docs/python/field-encryption.md
 msgid "`Integrity` when a row is read"
-msgstr ""
+msgstr "`Integrity` при чтении строки"
 
 #: docs/python/field-encryption.md
 msgid "The value was changed, or belongs to another column. Or it was never sealed: the message then says `this is not sealed data`."
@@ -5199,7 +5199,7 @@ msgstr ""
 
 #: docs/python/field-encryption.md
 msgid "`binascii.Error` when a row is read"
-msgstr ""
+msgstr "`binascii.Error` при чтении строки"
 
 #: docs/python/field-encryption.md
 msgid "The text column holds something that is not base64, such as most values in clear. One that happens to be base64 is an `Integrity`."
@@ -5215,7 +5215,7 @@ msgstr ""
 
 #: docs/python/field-encryption.md
 msgid "`ValueError` when a row is written"
-msgstr ""
+msgstr "`ValueError` при записи строки"
 
 #: docs/python/field-encryption.md
 msgid "The value is not text (or not bytes, for `EncryptedBytes`), or has half a surrogate pair, which is not valid Unicode. The error names the column, never the value."
@@ -5539,7 +5539,7 @@ msgstr ""
 
 #: docs/python/stability.md
 msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
-msgstr ""
+msgstr "[`bindings/python/CHANGELOG.md`](1): по разделу на релиз, а ещё не выпущенное — в *Unreleased*."
 
 #: docs/python/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
