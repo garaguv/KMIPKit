@@ -2711,375 +2711,375 @@ msgstr "それぞれの読み取りと書き込みで待つ時間。1 以上。�
 
 #: docs/probe.md
 msgid "In seconds: how long to wait for the connection to open (default: `--timeout`), and how long a request and its whole answer may take (default: 120). From 1.5.0 on."
-msgstr ""
+msgstr "秒単位: 接続が開くまで待つ時間（デフォルト: `--timeout`）と、リクエストとそのレスポンス全体にかけてよい時間（デフォルト: 120）。1.5.0 以降。"
 
 #: docs/probe.md
 msgid "`persistent` (default), or `per-request`: a connection for each request, for a server that closes it after its answer. From 1.5.0 on."
-msgstr ""
+msgstr "`persistent`（デフォルト）、または `per-request`: リクエストごとに 1 つの接続を使います。レスポンスの後で接続を閉じるサーバー向けです。1.5.0 以降。"
 
 #: docs/probe.md
 msgid "A *Username and Password* credential in every request."
-msgstr ""
+msgstr "すべてのリクエストに付ける *Username and Password* の認証情報。"
 
 #: docs/probe.md
 msgid "A *Device* credential in every request, with the former or without. Any of its fields but the password sends it. From 1.5.0 on."
-msgstr ""
+msgstr "すべてのリクエストに付ける *Device* の認証情報。前のものと併用しても、しなくてもかまいません。パスワードを除くどのフィールドを指定しても、送信されます。1.5.0 以降。"
 
 #: docs/probe.md
 msgid "The product's [vendor tables](1), if KMIPKit has them (`cosmian`): the profile then has `vendor`, and `extension_names` is measured."
-msgstr ""
+msgstr "KMIPKit にある場合の、製品の[ベンダーテーブル](1)（`cosmian`）。プロファイルに `vendor` が入り、`extension_names` を測定します。"
 
 #: docs/probe.md
 msgid "What the profile says the product is, instead of what the server says. Required when [the server does not say it](1)."
-msgstr ""
+msgstr "サーバーが述べるものの代わりに、プロファイルに書く製品。[サーバーが述べない場合](1)は必須です。"
 
 #: docs/probe.md
 msgid "Where the files go, never over one that is there. Default: the current directory."
-msgstr ""
+msgstr "ファイルを置く場所。すでにあるファイルを上書きすることは決してありません。デフォルト: 現在のディレクトリ。"
 
 #: docs/probe.md
 msgid "[Finish a run that was cut](1). Not with `--read-only`, `--replay` or `--transcript`."
-msgstr ""
+msgstr "[中断された実行の後片付けを完了させます](1)。`--read-only`、`--replay`、`--transcript` とは併用できません。"
 
 #: docs/probe.md
 msgid "With `--cleanup`, the run to finish. Without it, the identifier of this run."
-msgstr ""
+msgstr "`--cleanup` では、完了させる実行。それ以外では、この実行の識別子。"
 
 #: docs/probe.md
 msgid "Also write every exchange in a new file, [without credentials or key material](1), to play the run back."
-msgstr ""
+msgstr "すべてのやり取りも、[認証情報と鍵マテリアルを除いて](1)、新しいファイルに書きます。実行を再生するためのものです。"
 
 #: docs/probe.md
 msgid "Play a transcript back instead of talking to a server: the same `--run`, `--date`, `--vendor`... as the run it records. Not with `--transcript`."
-msgstr ""
+msgstr "サーバーと通信する代わりに、トランスクリプトを再生します。`--run`、`--date`、`--vendor` などは、記録した実行と同じものを指定します。`--transcript` とは併用できません。"
 
 #: docs/probe.md
 msgid "A wrong setting of TLS is said before the run, by the name it was given with, `--crl-file` or `KMIPKIT_PROBE_CRL_FILE`: a file that cannot be read or has something else, a passphrase that does not open the key, a name that OpenSSL does not have. A key in a device is asked for then, once more than the connections of the run ask for it. From 1.5.0 on."
-msgstr ""
+msgstr "TLS の設定の誤りは、実行の前に、指定したときの名前（`--crl-file` または `KMIPKIT_PROBE_CRL_FILE`）で示されます。読み取れないか、ほかのものが入っているファイル、鍵を開けないパスフレーズ、OpenSSL にない名前などです。デバイスの中の鍵は、そのときに要求されるので、実行の接続が要求する回数より 1 回多くなります。1.5.0 以降。"
 
 #: docs/probe.md
 msgid "What a transcript has"
-msgstr ""
+msgstr "トランスクリプトに入っているもの"
 
 #: docs/probe.md
 msgid "Every request and answer, in TTLV and in the text that was sent, without what may be secret: the *Authentication* of the requests is taken out, the bytes of every Byte String and Big Integer are zeros (but a certificate and the number of a request), and so is everything inside *Key Value*, *Key Material*, *Opaque Data Value*, *Credential*, *Password* and the others that hold secrets. **An answer that could not be read is left out**, because nobody can say what it has: the transcript says that there was one. Like the report, it has the names and the messages of the server: read it before you publish it."
-msgstr ""
+msgstr "すべてのリクエストとレスポンスが、TTLV と、送信したテキストで入ります。シークレットである可能性のあるものは除きます。リクエストの *Authentication* は取り除き、すべての Byte String と Big Integer のバイトはゼロにします（証明書とリクエストの番号を除きます）。*Key Value*、*Key Material*、*Opaque Data Value*、*Credential*、*Password* など、シークレットを持つものの中身も、すべて同じです。**読み取れなかったレスポンスは入れません**。何が入っているか、誰にも分からないためです。トランスクリプトには、それがあったことが示されます。レポートと同じように、サーバーの名前とメッセージが入っているので、公開する前に読んでください。"
 
 #: docs/probe.md
 msgid "A program can measure a server itself, and have the findings, the objects, the profile and the report as values:"
-msgstr ""
+msgstr "プログラムは、自分でサーバーを測定し、結果、オブジェクト、プロファイル、レポートを値として得られます。"
 
 #: docs/probe.md
 msgid "Finish a run that was killed"
-msgstr ""
+msgstr "強制終了された実行の後片付けを完了させる"
 
 #: docs/probe.md
 msgid "How it is stopped"
-msgstr ""
+msgstr "止め方"
 
 #: docs/probe.md
 msgid "The flag `Options::stop`"
-msgstr ""
+msgstr "フラグ `Options::stop`"
 
 #: docs/probe.md
 msgid "`kmip_probe_stop_now`, from any thread or a signal handler"
-msgstr ""
+msgstr "任意のスレッドまたはシグナルハンドラーから `kmip_probe_stop_now`"
 
 #: docs/probe.md
 msgid "`Thread.interrupt()`, or the end of the JVM"
-msgstr ""
+msgstr "`Thread.interrupt()`、または JVM の終了"
 
 #: docs/probe.md
 msgid "A `CancellationToken`, Ctrl-C, or the end of the process"
-msgstr ""
+msgstr "`CancellationToken`、Ctrl-C、またはプロセスの終了"
 
 #: docs/probe.md
 msgid "`ProbeStop::stop()`, from any thread"
-msgstr ""
+msgstr "任意のスレッドから `ProbeStop::stop()`"
 
 #: docs/probe.md
 msgid "Ctrl-C (`KeyboardInterrupt`), or a `ProbeStop`"
-msgstr ""
+msgstr "Ctrl-C（`KeyboardInterrupt`）、または `ProbeStop`"
 
 #: docs/probe.md
 msgid "The end of the context"
-msgstr ""
+msgstr "コンテキストの終了"
 
 #: docs/probe.md
 msgid "An `AbortSignal` in `signal`"
-msgstr ""
+msgstr "`signal` の `AbortSignal`"
 
 #: docs/probe.md
 msgid "In all of them:"
-msgstr ""
+msgstr "すべてに共通:"
 
 #: docs/probe.md
 msgid "What is measured, the rules of [what it leaves](1) and the result are the same: there is one implementation."
-msgstr ""
+msgstr "測定するもの、[何を残すか](1)の規則、結果は同じです。実装は 1 つです。"
 
 #: docs/probe.md
 msgid "However the run ends, the cleanup has run when the call returns ([the rule](1)). The library catches no signal: the program does, as each language's page says."
-msgstr ""
+msgstr "実行がどのように終わっても、呼び出しが戻るときには、後片付けは済んでいます（[規則](1)）。ライブラリはシグナルを捕捉しません。各言語のページにあるとおり、プログラムが行います。"
 
 #: docs/probe.md
 msgid "The only file it writes is the ledger, if it is given a path. Without one, nothing says what a process that is killed had made: only the identifier of the run, if the program knows it, finds it again."
-msgstr ""
+msgstr "書くファイルは、パスを指定した場合の台帳だけです。台帳がなければ、強制終了されたプロセスが何を作ったかを示すものはありません。見つけ直す手段は、プログラムが知っている場合の、実行の識別子だけです。"
 
 #: docs/probe.md
 msgid "A function of the program's can be told each request before it is sent."
-msgstr ""
+msgstr "プログラムの関数に、送信する前の各リクエストを伝えられます。"
 
 #: docs/probe.md
 msgid "The profile is for programs, and its format is settled ([`format: 1`](1)). So are the exit codes and the names of the settings and their values. The report, what the command prints and the words of a finding or of an observation are for people, and change between versions; so do the requests of a run and their numbers, so a transcript may play back only with the version that recorded it. A later version may measure more settings."
-msgstr ""
+msgstr "プロファイルはプログラムのためのもので、その形式は確定しています（[`format: 1`](1)）。終了コードと、設定の名前とその値も同じです。レポート、コマンドが表示するもの、結果や観察の文面は人のためのもので、バージョンによって変わります。実行のリクエストとその番号も変わるので、トランスクリプトは、記録したバージョンでしか再生できないことがあります。後のバージョンは、より多くの設定を測定することがあります。"
 
 #: docs/probe.md
 msgid "How it is tested, and against what: [testing.md](1). Why it is made this way: [decision 0033](2)."
-msgstr ""
+msgstr "どのように、何に対してテストしているか: [testing.md](1)。なぜこのように作られているか: [決定 0033](2)。"
 
 #: crates/kmipkit-probe/README.md
 msgid "kmipkit-probe"
-msgstr ""
+msgstr "kmipkit-probe"
 
 #: crates/kmipkit-probe/README.md
 msgid "Measures what a KMIP server needs from its clients beyond the standard, and writes it as a [KMIPKit](1) server profile, with a report of every request."
-msgstr ""
+msgstr "KMIP サーバーが標準のほかにクライアントに何を求めるかを測定し、[KMIPKit](1) のサーバープロファイルとして書きます。すべてのリクエストのレポートも付きます。"
 
 #: crates/kmipkit-probe/README.md
 msgid "KMIP servers differ in the forms of JSON and XML they read and in the attributes they write. A profile holds the settings that make a client work with one product. This program finds them: it tries each setting against the server and compares the answer with the same request in TTLV, or, if the server has only JSON or XML, with the same request without what the setting changes."
-msgstr ""
+msgstr "KMIP サーバーは、読み取る JSON と XML の形式や、書く属性が異なります。プロファイルは、クライアントを 1 つの製品と動作させる設定を保持します。このプログラムは、それを見つけます。それぞれの設定をサーバーに対して試し、レスポンスを、TTLV での同じリクエストと比較します。サーバーに JSON または XML しかなければ、設定が変える部分のない同じリクエストと比較します。"
 
 #: crates/kmipkit-probe/README.md
 msgid "A server that does not say its name, its version or its vendor is not measured until you give them (`--product`, `--product-version`, `--product-vendor`): a profile is of one product at one version."
-msgstr ""
+msgstr "名前、バージョン、ベンダーのどれかを述べないサーバーは、それを指定するまで測定しません（`--product`、`--product-version`、`--product-vendor`）。プロファイルは、あるバージョンの 1 つの製品のものだからです。"
 
 #: crates/kmipkit-probe/README.md
 msgid "It writes `<product>-<version>-profile.yaml`, which KMIPKit loads at run time in Rust, C, Java, C#, C++, Python, Go and Node.js, and `<product>-<version>-report.md`."
-msgstr ""
+msgstr "`<product>-<version>-profile.yaml` と `<product>-<version>-report.md` を書きます。前者は、Rust、C、Java、C#、C++、Python、Go、Node.js の KMIPKit が実行時に読み込みます。"
 
 #: crates/kmipkit-probe/README.md
 msgid "The report also says what the server has and what departs from KMIP where no setting can help: each *Query Function*, the operations it lists and those it has, the versions, the attributes it writes otherwise."
-msgstr ""
+msgstr "レポートは、サーバーが何を持っているかと、どの設定でも対処できないところで何が KMIP から外れているかも示します。それぞれの *Query Function*、一覧にある操作と実際に持っている操作、バージョン、異なる形で書く属性です。"
 
 #: crates/kmipkit-probe/README.md
 msgid "**What it leaves on the server.** Nine of the eleven settings are measured without creating anything. For the other two it makes objects of its own, named `kmipkit-probe-<run>-<n>`, destroys them whatever happens (an error, a panic, Ctrl-C, SIGTERM) and checks with the server that none can be used. It touches no other object: one that it finds by its name counts as its own only when the server says it has that name. `--read-only` makes none. KMIP cannot erase the record a server may keep of a destroyed object, nor its logs: [what that means](1)."
-msgstr ""
+msgstr "**サーバーに何を残すか。** 11 の設定のうち 9 つは、何も作らずに測定します。残りの 2 つでは、`kmipkit-probe-<run>-<n>` という名前の自身のオブジェクトを作り、何が起こっても（エラー、パニック、Ctrl-C、SIGTERM）それらを破棄し、どれも使えないことをサーバーで確認します。ほかのオブジェクトには触れません。名前で見つけたものを自身のものとみなすのは、サーバーが、それがその名前を持つと述べた場合だけです。`--read-only` では何も作りません。破棄したオブジェクトについてサーバーが保持しうる記録と、サーバーのログは、KMIP では消去できません: [その意味](1)。"
 
 #: crates/kmipkit-probe/README.md
 msgid "Every setting was decided or says why it was not probed."
-msgstr ""
+msgstr "すべての設定が決まったか、測定しなかった理由が示されています。"
 
 #: crates/kmipkit-probe/README.md
 msgid "Something needs a person: no value of a setting works, two channels need different ones, or no profile could be written."
-msgstr ""
+msgstr "人の判断が必要です。設定のどの値も機能しないか、2 つのチャネルが異なる値を必要とするか、プロファイルを書けませんでした。"
 
 #: crates/kmipkit-probe/README.md
 msgid "The run could not be done (nothing says which product it is, no channel answers...) or was interrupted, or an object of its own may be left."
-msgstr ""
+msgstr "実行できなかった（どの製品かを示すものがない、応答するチャネルがないなど）か、中断されたか、自身のオブジェクトが残っている可能性があります。"
 
 #: crates/kmipkit-probe/README.md
 msgid "[The guide](1) has every option, what the account needs, how each setting is measured and how to read the report. The crate is also a library, `kmipkit_probe::run`: [the probe from Rust](2), with a whole program, [`examples/probe.rs`](3)."
-msgstr ""
+msgstr "[ガイド](1)に、すべてのオプション、アカウントに必要なもの、各設定の測定方法、レポートの読み方があります。クレートはライブラリ `kmipkit_probe::run` でもあります: [Rust からのプローブ](2)。完全なプログラムは [`examples/probe.rs`](3) です。"
 
 #: crates/kmipkit-probe/README.md
 msgid "The crate needs Rust 1.94 or later and OpenSSL with its headers, as `kmipkit` does; with the feature `vendored-openssl` it compiles an OpenSSL in. The programs of the [releases](1) need no Rust."
-msgstr ""
+msgstr "クレートには、`kmipkit` と同じように、Rust 1.94 以降と、ヘッダー付きの OpenSSL が必要です。機能 `vendored-openssl` を使うと、OpenSSL をコンパイルして組み込みます。[リリース](1)のプログラムに、Rust は必要ありません。"
 
 #: crates/kmipkit-probe/README.md
 msgid "Licensed under the Apache License 2.0."
-msgstr ""
+msgstr "Apache License 2.0 の下でライセンスされています。"
 
 #: docs/interop.md
 msgid "Interoperability: real servers"
-msgstr ""
+msgstr "相互運用: 実際のサーバー"
 
 #: docs/interop.md
 msgid "A KMIP server implements the part of the standard it needs, and not always as the standard says. This page is about meeting real ones:"
-msgstr ""
+msgstr "KMIP サーバーは、標準のうち必要な部分を実装し、それが標準のとおりであるとは限りません。このページは、実際のサーバーに対処するためのものです。"
 
 #: docs/interop.md
 msgid "[Standard first, flexible on request](1): what the library does when a server is not strict."
-msgstr ""
+msgstr "[まず標準、求めに応じて柔軟に](1): サーバーが厳密でないときに、ライブラリが何をするか。"
 
 #: docs/interop.md
 msgid "[Quick tests against a real server](1): six tests of the library, and one more of its asynchronous client; a minute."
-msgstr ""
+msgstr "[実際のサーバーに対する簡単なテスト](1): ライブラリの 6 つのテストと、非同期クライアントの 1 つのテスト。1 分で終わります。"
 
 #: docs/interop.md
 msgid "[Verifying a server completely](1): some 620 checks and a report."
-msgstr ""
+msgstr "[サーバーの完全な検証](1): 約 620 の検査とレポート。"
 
 #: docs/interop.md
 msgid "[Servers tested](1): the record. Three so far: Cosmian KMS 5.31.0 (first as 5.30.0), Utimaco ESKM 8.54.9 (first as 8.50.0) and the PQCToday KMIP server 0.17.0."
-msgstr ""
+msgstr "[テスト済みのサーバー](1): 記録です。今のところ 3 つ: Cosmian KMS 5.31.0（最初は 5.30.0）、Utimaco ESKM 8.54.9（最初は 8.50.0）、PQCToday KMIP server 0.17.0。"
 
 #: docs/interop.md
 msgid "[Marking code written for a server](1): the `INTEROP` note."
-msgstr ""
+msgstr "[サーバーのために書いたコードの印](1): `INTEROP` 注記。"
 
 #: docs/interop.md
 msgid "Standard first, flexible on request"
-msgstr ""
+msgstr "まず標準、求めに応じて柔軟に"
 
 #: docs/interop.md
 msgid "The library does what KMIP says, and only that, unless it is told otherwise. What a server needs beyond that is a setting, never a change of the default, and the settings a known server needs are kept together in its **profile** ([profiles.md](1)):"
-msgstr ""
+msgstr "ライブラリは、別の指示がない限り、KMIP が定めることを、そのとおりに行います。サーバーがそれ以外に必要とするものは設定で、デフォルトを変えることは決してありません。既知のサーバーが必要とする設定は、その **プロファイル** にまとめてあります（[profiles.md](1)）。"
 
 #: docs/interop.md
 msgid "A program that talks to several servers gives each connection its server's profile and never asks which server it talks to. What the connection or a call says explicitly comes before the profile, and the profile before the standard ([decision 0022](1))."
-msgstr ""
+msgstr "複数のサーバーと通信するプログラムは、それぞれの接続にそのサーバーのプロファイルを指定し、どのサーバーと通信しているかを調べる必要は決してありません。接続または呼び出しが明示的に指定するものはプロファイルより優先され、プロファイルは標準より優先されます（[決定 0022](1)）。"
 
 #: docs/interop.md
 msgid "Which profile a server needs can be asked of it: `client.detect_profile()` sends *Query* and names the product and its profile, without applying anything. A server the library has no profile for gets one as a file, loaded at run time (`Profile::from_file`, with the feature `profile-files`; the C library and the bindings always have it), in the [format of the built-in ones](1) ([decision 0031](2); [profiles.md](3))."
-msgstr ""
+msgstr "サーバーにどのプロファイルが必要かは、サーバーに尋ねられます。`client.detect_profile()` は、*Query* を送信し、製品とそのプロファイルの名前を示しますが、何も適用しません。ライブラリにプロファイルがないサーバーには、[組み込みのものと同じ形式](1)のファイルを使い、実行時に読み込みます（`Profile::from_file`、機能 `profile-files`。C ライブラリとバインディングには常にあります）（[決定 0031](2)、[profiles.md](3)）。"
 
 #: docs/interop.md
 msgid "The settings that change what is written or read, each also on a call (`client.get(id).mask_names(MaskNames::Number)`) and on a batch:"
-msgstr ""
+msgstr "書くもの、または読み取るものを変える設定です。それぞれ、呼び出し（`client.get(id).mask_names(MaskNames::Number)`）とバッチでも指定できます。"
 
 #: docs/interop.md
 msgid "Setting (`Client::builder`, a call, a batch)"
-msgstr ""
+msgstr "設定（`Client::builder`、呼び出し、バッチ）"
 
 #: docs/interop.md
 msgid "Default: the standard"
-msgstr ""
+msgstr "デフォルト: 標準"
 
 #: docs/interop.md
 msgid "The alternative"
-msgstr ""
+msgstr "代わりになるもの"
 
 #: docs/interop.md
 msgid "`ByName`: `\"SHA_256\"`, the form of KMIP's examples and test cases."
-msgstr ""
+msgstr "`ByName`: `\"SHA_256\"`。KMIP の例とテストケースの形式です。"
 
 #: docs/interop.md
 msgid "`Hexadecimal`: `\"0x00000006\"`, the other form the Profiles define (2.1 §5.4.1.6.7, §5.5.1.6.7)."
-msgstr ""
+msgstr "`Hexadecimal`: `\"0x00000006\"`。Profiles が定めるもう 1 つの形式です（2.1 §5.4.1.6.7、§5.5.1.6.7）。"
 
 #: docs/interop.md
 msgid "A server that does not read every name in JSON or XML."
-msgstr ""
+msgstr "JSON または XML で、すべての名前を読み取るわけではないサーバー。"
 
 #: docs/interop.md
 msgid "`ByName`: `\"Encrypt\\|Decrypt\"` (XML: `\"Encrypt Decrypt\"`), the form of every mask of KMIP's test cases."
-msgstr ""
+msgstr "`ByName`: `\"Encrypt\\|Decrypt\"`（XML: `\"Encrypt Decrypt\"`）。KMIP のテストケースのすべてのマスクの形式です。"
 
 #: docs/interop.md
 msgid "`Number`: `12`, the other form the Profiles define (2.1 §5.4.1.6.4, §5.5.1.6.4)."
-msgstr ""
+msgstr "`Number`: `12`。Profiles が定めるもう 1 つの形式です（2.1 §5.4.1.6.4、§5.5.1.6.4）。"
 
 #: docs/interop.md
 msgid "A server that reads masks only as numbers."
-msgstr ""
+msgstr "マスクを数値でだけ読み取るサーバー。"
 
 #: docs/interop.md
 msgid "`Fail`: a response with an attribute that is not as KMIP defines it is not read."
-msgstr ""
+msgstr "`Fail`: KMIP の定義と異なる属性を持つレスポンスは読み取りません。"
 
 #: docs/interop.md
 msgid "`Keep`: the response is read without those attributes, which stay, as they arrived, in its `unread_attributes` field."
-msgstr ""
+msgstr "`Keep`: それらの属性を除いてレスポンスを読み取り、属性は、届いたまま `unread_attributes` フィールドに残ります。"
 
 #: docs/interop.md
 msgid "A server whose attributes are not all as KMIP defines them."
-msgstr ""
+msgstr "すべての属性が KMIP の定義どおりではないサーバー。"
 
 #: docs/interop.md
 msgid "`Hexadecimal`: a vendor's items have no name in KMIP."
-msgstr ""
+msgstr "`Hexadecimal`: KMIP では、ベンダーのものに名前がありません。"
 
 #: docs/interop.md
 msgid "`ByName`: the names of the declared vendors ([vendors.md](1))."
-msgstr ""
+msgstr "`ByName`: 宣言したベンダーの名前（[vendors.md](1)）。"
 
 #: docs/interop.md
 msgid "A product that only reads its own items by name."
-msgstr ""
+msgstr "自身のものを名前でだけ読み取る製品。"
 
 #: docs/interop.md
 msgid "The forms of KMIP's examples."
-msgstr ""
+msgstr "KMIP の例の形式。"
 
 #: docs/interop.md
 msgid "The other forms the Profiles define."
-msgstr ""
+msgstr "Profiles が定めるほかの形式。"
 
 #: docs/interop.md
 msgid "A server that reads only those ([profiles.md](1))."
-msgstr ""
+msgstr "それらだけを読み取るサーバー（[profiles.md](1)）。"
 
 #: docs/interop.md
 msgid "`Lenient`: also reads a name that differs from KMIP's only in underscores or in upper and lower case, and a short hexadecimal number."
-msgstr ""
+msgstr "`Lenient`: アンダースコア、または大文字と小文字だけが KMIP のものと異なる名前と、桁の少ない 16 進数も読み取ります。"
 
 #: docs/interop.md
 msgid "`Strict`: only the forms the Profiles define."
-msgstr ""
+msgstr "`Strict`: Profiles が定める形式だけ。"
 
 #: docs/interop.md
 msgid "A test of a server's conformance."
-msgstr ""
+msgstr "サーバーの適合性のテスト。"
 
 #: docs/interop.md
 msgid "`.negotiation(Negotiation::...)`, the connection only"
-msgstr ""
+msgstr "`.negotiation(Negotiation::...)`、接続だけ"
 
 #: docs/interop.md
 msgid "`UnreadableIsRefusal`: an unreadable answer to *Discover Versions* is a refusal of that version."
-msgstr ""
+msgstr "`UnreadableIsRefusal`: *Discover Versions* の読み取れないレスポンスを、そのバージョンの拒否とみなします。"
 
 #: docs/interop.md
 msgid "`OnlyRefusals`: it ends the agreement with its error."
-msgstr ""
+msgstr "`OnlyRefusals`: そのエラーで合意を終えます。"
 
 #: docs/interop.md
 msgid "To see that error."
-msgstr ""
+msgstr "そのエラーを見たい場合。"
 
 #: docs/interop.md
 msgid "Reading always accepts every form the Profiles define, whatever the settings say."
-msgstr ""
+msgstr "読み取りでは、設定にかかわらず、Profiles が定めるすべての形式を常に受け付けます。"
 
 #: docs/interop.md
 msgid "Quick tests against a real server"
-msgstr ""
+msgstr "実際のサーバーに対する簡単なテスト"
 
 #: docs/interop.md
 msgid "`crates/kmipkit/tests/interop.rs` runs the client against a real KMIP server. The tests are ignored by default (the checks of a change have no server); they run when asked for, with the server described in environment variables:"
-msgstr ""
+msgstr "`crates/kmipkit/tests/interop.rs` は、クライアントを実際の KMIP サーバーに対して実行します。このテストは、デフォルトでは無視されます（変更の検査にサーバーはありません）。環境変数でサーバーを指定し、求めた場合に実行されます。"
 
 #: docs/interop.md
 msgid "Variable (`KMIPKIT_INTEROP_...`)"
-msgstr ""
+msgstr "変数（`KMIPKIT_INTEROP_...`）"
 
 #: docs/interop.md
 msgid "Host name or address of the server. Required."
-msgstr ""
+msgstr "サーバーのホスト名またはアドレス。必須です。"
 
 #: docs/interop.md
 msgid "A PKCS#12 archive with the client certificate and key, instead of `CERT` and `KEY`."
-msgstr ""
+msgstr "`CERT` と `KEY` の代わりに使う、クライアントの証明書と鍵の PKCS#12 アーカイブ。"
 
 #: docs/interop.md
 msgid "The name in the server's certificate, when it is not `HOST`."
-msgstr ""
+msgstr "`HOST` と異なる場合の、サーバーの証明書の名前。"
 
 #: docs/interop.md
 msgid "`1`, `true`, `yes` or `on`: accept any server certificate."
-msgstr ""
+msgstr "`1`、`true`、`yes`、`on`: 任意のサーバー証明書を受け入れます。"
 
 #: docs/interop.md
 msgid "TLS 1.2 cipher suites, in OpenSSL's format."
-msgstr ""
+msgstr "OpenSSL の形式での、TLS 1.2 の暗号スイート。"
 
 #: docs/interop.md
 msgid "OpenSSL's defaults"
-msgstr ""
+msgstr "OpenSSL のデフォルト"
 
 #: docs/interop.md
 msgid "Use HTTPS, with this path (`/kmip`)."
-msgstr ""
+msgstr "このパスで HTTPS を使います（`/kmip`）。"
 
 #: docs/interop.md
 msgid "`ttlv`, `json` or `xml`."
@@ -3087,811 +3087,811 @@ msgstr "`ttlv`、`json`、または `xml`。"
 
 #: docs/interop.md
 msgid "negotiated with *Discover Versions*"
-msgstr ""
+msgstr "*Discover Versions* で合意したもの"
 
 #: docs/interop.md
 msgid "`cosmian`: tells the client the server is Cosmian KMS 5.30.0 ([vendors.md](1)) and runs the test of its extensions."
-msgstr ""
+msgstr "`cosmian`: サーバーが Cosmian KMS 5.30.0 であることをクライアントに伝え（[vendors.md](1)）、その拡張のテストを実行します。"
 
 #: docs/interop.md
 msgid "no vendor"
-msgstr ""
+msgstr "ベンダーなし"
 
 #: docs/interop.md
 msgid "`hexadecimal` or `names`: how vendor items are written in JSON and XML."
-msgstr ""
+msgstr "`hexadecimal` または `names`: JSON と XML で、ベンダーのものをどう書くか。"
 
 #: docs/interop.md
 msgid "`names` or `hexadecimal`: how KMIP's enumeration values are written in JSON and XML (`EnumerationNames`)."
-msgstr ""
+msgstr "`names` または `hexadecimal`: JSON と XML で、KMIP の列挙型の値をどう書くか（`EnumerationNames`）。"
 
 #: docs/interop.md
 msgid "`persistent` or `per-request`: whether the connection stays open between requests or one is opened and closed for each (`Connection`)."
-msgstr ""
+msgstr "`persistent` または `per-request`: リクエストの間も接続を開いたままにするか、リクエストごとに開いて閉じるか（`Connection`）。"
 
 #: docs/interop.md
 msgid "`fail` or `keep`: what to do with an attribute of a response that is not as KMIP defines it (`UnreadableAttributes`)."
-msgstr ""
+msgstr "`fail` または `keep`: KMIP の定義と異なる、レスポンスの属性をどうするか（`UnreadableAttributes`）。"
 
 #: docs/interop.md
 msgid "`names` or `numbers`: how masks are written in JSON and XML (`MaskNames`)."
-msgstr ""
+msgstr "`names` または `numbers`: JSON と XML で、マスクをどう書くか（`MaskNames`）。"
 
 #: docs/interop.md
 msgid "A server profile, the product and its version: `Cosmian KMS 5.30.0` ([profiles.md](1)). A variable above comes before it, unless it says its own default: that one does not undo what the profile sets."
-msgstr ""
+msgstr "サーバープロファイル。製品とそのバージョンです: `Cosmian KMS 5.30.0`（[profiles.md](1)）。上の変数のほうが優先されます。ただし、変数が自身のデフォルトを指定している場合は、プロファイルの設定を取り消しません。"
 
 #: docs/interop.md
 msgid "What the tests do"
-msgstr ""
+msgstr "テストが行うこと"
 
 #: docs/interop.md
 msgid "Discover Versions, Query; prints the answers. Run it first."
-msgstr ""
+msgstr "Discover Versions、Query。レスポンスを表示します。最初に実行してください。"
 
 #: docs/interop.md
 msgid "Create, Get, Get Attributes, Locate, Activate, Revoke, Destroy."
-msgstr ""
+msgstr "Create、Get、Get Attributes、Locate、Activate、Revoke、Destroy。"
 
 #: docs/interop.md
 msgid "Register, Get, Destroy."
-msgstr ""
+msgstr "Register、Get、Destroy。"
 
 #: docs/interop.md
 msgid "Create, Activate and Get in one message, the last two on the ID Placeholder."
-msgstr ""
+msgstr "1 つのメッセージで Create、Activate、Get。後の 2 つは ID Placeholder に対して。"
 
 #: docs/interop.md
 msgid "Create, Activate, Encrypt, Decrypt (AES-GCM), Revoke, Destroy."
-msgstr ""
+msgstr "Create、Activate、Encrypt、Decrypt（AES-GCM）、Revoke、Destroy。"
 
 #: docs/interop.md
 msgid "Only with `VENDOR=cosmian`: Create Key Pair, Activate, Certify with the subject in Cosmian's own structure, Get; Create Key Pair (Ed25519), Get Attributes, whose curve is a value of Cosmian's. In JSON it needs `EXTENSION_NAMES=names` (see below)."
-msgstr ""
+msgstr "`VENDOR=cosmian` を指定した場合だけ: Create Key Pair、Activate、Cosmian 独自の構造体に主体者を入れた Certify、Get。Create Key Pair（Ed25519）、曲線が Cosmian の値である Get Attributes。JSON では `EXTENSION_NAMES=names` が必要です（下記を参照）。"
 
 #: docs/interop.md
 msgid "Only with `--features tokio`: the asynchronous client and its pool. Create, Get, Locate, Activate; Get Attributes and Get Attribute List in one message; Encrypt and Decrypt (AES-GCM) from six tasks over three connections; Revoke, Destroy."
-msgstr ""
+msgstr "`--features tokio` を指定した場合だけ: 非同期クライアントとそのプール。Create、Get、Locate、Activate。1 つのメッセージで Get Attributes と Get Attribute List。3 つの接続を使う 6 つのタスクから Encrypt と Decrypt（AES-GCM）。Revoke、Destroy。"
 
 #: docs/interop.md
 msgid "Each test creates the objects it uses, with names starting with `kmipkit-interop-`, and destroys them at the end. A test that fails halfway may leave its object behind."
-msgstr ""
+msgstr "それぞれのテストは、使うオブジェクトを `kmipkit-interop-` で始まる名前で作り、最後に破棄します。途中で失敗したテストは、オブジェクトを残すことがあります。"
 
 #: docs/interop.md
 msgid "Verifying a server completely"
-msgstr ""
+msgstr "サーバーの完全な検証"
 
 #: docs/interop.md
 msgid "The tests above are a quick look. The complete verification is a project of its own, [`verifications/`](1), so that the same checks run against any KMIP server and return the same document."
-msgstr ""
+msgstr "上のテストは、簡単な確認です。完全な検証は、独立したプロジェクト [`verifications/`](1) です。同じ検査を、どの KMIP サーバーに対しても実行でき、同じ文書が得られます。"
 
 #: docs/interop.md
 msgid "Run it against a test server, never against the one with your keys. It creates, revokes and destroys objects."
-msgstr ""
+msgstr "テストサーバーに対して実行し、自分の鍵があるサーバーに対しては決して実行しないでください。オブジェクトを作り、失効させ、破棄します。"
 
 #: docs/interop.md
 msgid "**Constraints or defaults that the server has of its own change the results**: it may refuse or fill in what a check sends, so a failure may be theirs. The program asks for them before the first check, and warns on the screen and at the top of the report."
-msgstr ""
+msgstr "**サーバーが独自に持つ制約またはデフォルトは、結果を変えます**。検査が送るものを拒否したり、補ったりすることがあるので、失敗の原因がそれらである可能性があります。プログラムは、最初の検査の前にそれらを尋ね、画面とレポートの先頭で警告します。"
 
 #: docs/interop.md
 msgid "**`--server-settings` changes them for every client** while some checks run. They are put back after each check, but not if the run is stopped (Ctrl-C). Without the option they are not touched."
-msgstr ""
+msgstr "**`--server-settings` は、一部の検査を実行している間、すべてのクライアントについてそれらを変更します**。それぞれの検査の後で元に戻しますが、実行が止められた場合（Ctrl-C）は戻しません。このオプションがなければ、それらに触れません。"
 
 #: docs/interop.md
 msgid "If at the end they are not those of before, the program says which there were, and ends with 1. It does not show a value that may say something of somebody: write yours down first, with *Get Constraints*, and *Query* with *Query Defaults Information*."
-msgstr ""
+msgstr "終わったときに以前のものと異なれば、プログラムは、何があったかを示し、1 で終わります。誰かについて何かを示す可能性のある値は表示しません。先に、*Get Constraints* と、*Query Defaults Information* を指定した *Query* を使って、自分のものを書き留めてください。"
 
 #: docs/interop.md
 msgid "It tries everything KMIP defines (operations, messages, object types, key formats, algorithms, attributes: some 620 checks) in every KMIP version the server offers and over every transport asked for, and writes `<server>-results.md`: table by table, what the server does, and for every check that did not pass, what was sent and what came back. `cargo xtask server-pages --report <server>-results.md` copies it into the page of the server in `docs/interop/`."
-msgstr ""
+msgstr "サーバーが提供するすべての KMIP バージョンで、求められたすべてのトランスポートを使い、KMIP が定めるすべて（操作、メッセージ、オブジェクトの種類、鍵の形式、アルゴリズム、属性。約 620 の検査）を試し、`<server>-results.md` を書きます。サーバーが何をするかの表と、合格しなかったすべての検査について、何を送り、何が返ってきたかです。`cargo xtask server-pages --report <server>-results.md` が、`docs/interop/` のサーバーのページにコピーします。"
 
 #: docs/interop.md
 msgid "Every check is tried two ways: first **the standard way** (the library as it is by default, strictly what KMIP says), and, only if that does not pass, **the flexible way** (with `EnumerationNames::Hexadecimal`, `MaskNames::Number` and `UnreadableAttributes::Keep` of [the section above](1), and the vendor's names when it is given). A check that passes either way counts as compatible, and the report says which; it fails only if both ways fail, and then the report shows the flexible way's outcome, the furthest the check got, with the standard way's failure as a note."
-msgstr ""
+msgstr "すべての検査を 2 つの方法で試します。まず **標準の方法**（デフォルトのままのライブラリで、厳密に KMIP のとおり）で、それが合格しない場合だけ **柔軟な方法**（[上の節](1)の `EnumerationNames::Hexadecimal`、`MaskNames::Number`、`UnreadableAttributes::Keep` と、指定された場合はベンダーの名前）で試します。どちらかで合格した検査は互換性があると数え、どちらであったかをレポートに示します。失敗とするのは、両方が失敗した場合だけです。その場合、レポートには、検査がより先まで進んだ柔軟な方法の結果を示し、標準の方法の失敗を注記にします。"
 
 #: docs/interop.md
 msgid "The same verification exists in C, Java, C#, C++, Python, Go and Node.js, written with each language's library, with the same options and the same report: [`verifications/`](1) has them all, and `cargo xtask verify` with the same options runs the eight and compares them; with `--published`, on the packages that the registries serve."
-msgstr ""
+msgstr "同じ検証が、C、Java、C#、C++、Python、Go、Node.js にもあります。それぞれの言語のライブラリで書かれ、オプションもレポートも同じです。すべて [`verifications/`](1) にあります。`cargo xtask verify` に同じオプションを指定すると、8 つを実行して比較します。`--published` を付けると、レジストリが提供しているパッケージで実行します。"
 
 #: docs/interop.md
 msgid "With `--profile FILE`, it takes the flexible way from a profile instead ([how](1)). The whole way with a server nobody has tried is in [adding-a-server.md](2)."
-msgstr ""
+msgstr "`--profile FILE` を指定すると、代わりにプロファイルを柔軟な方法として使います（[方法](1)）。誰も試したことのないサーバーでの全体の手順は、[adding-a-server.md](2) にあります。"
 
 #: docs/interop.md
 msgid "To find out which settings a server needs, and not everything it does, use [`kmipkit-probe`](1): it measures each setting, writes the server's profile, and destroys the few objects it makes. It is the same from every language, so one run is enough for all."
-msgstr ""
+msgstr "サーバーが何をするかのすべてではなく、どの設定が必要かだけを調べるには、[`kmipkit-probe`](1) を使ってください。それぞれの設定を測定し、サーバーのプロファイルを書き、作った少数のオブジェクトを破棄します。どの言語からでも同じなので、すべての言語について 1 回の実行で十分です。"
 
 #: docs/interop.md
 msgid "Servers tested"
-msgstr ""
+msgstr "テスト済みのサーバー"
 
 #: docs/interop.md
 msgid "When a server is tested, a row is added here with the date, the server and its version, the KMIP version negotiated, the transports and encodings tried, and what failed. A difference between a server and the specification is recorded as a row first; whether and where the code accommodates it is decided afterwards."
-msgstr ""
+msgstr "サーバーをテストすると、日付、サーバーとそのバージョン、合意した KMIP バージョン、試したトランスポートとエンコーディング、失敗したものとともに、ここに行を追加します。サーバーと仕様の違いは、まず行として記録します。コードがそれに対応するかどうか、どこで対応するかは、その後に決めます。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0 (Docker, non-FIPS, mutual TLS)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0（Docker、非 FIPS、相互 TLS）"
 
 #: docs/interop.md
 msgid "2.1 (negotiated), 2.0"
-msgstr ""
+msgstr "2.1（合意）、2.0"
 
 #: docs/interop.md
 msgid "TTLV over TLS, port 5696"
-msgstr ""
+msgstr "TLS での TTLV、ポート 5696"
 
 #: docs/interop.md
 msgid "All four tests pass."
-msgstr ""
+msgstr "4 つのテストすべてに合格。"
 
 #: docs/interop.md
 msgid "TTLV over HTTPS, port 9998, `/kmip`"
-msgstr ""
+msgstr "HTTPS での TTLV、ポート 9998、`/kmip`"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, port 9998, `/kmip`"
-msgstr ""
+msgstr "HTTPS での JSON、ポート 9998、`/kmip`"
 
 #: docs/interop.md
 msgid "XML over HTTPS; JSON over TLS"
-msgstr ""
+msgstr "HTTPS での XML、TLS での JSON"
 
 #: docs/interop.md
 msgid "Not offered by the server (HTTP 422; connection closed)."
-msgstr ""
+msgstr "サーバーが提供していません（HTTP 422、接続が閉じられる）。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, its extensions (`VENDOR=cosmian`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、その拡張（`VENDOR=cosmian`）"
 
 #: docs/interop.md
 msgid "TTLV over TLS and over HTTPS"
-msgstr ""
+msgstr "TLS と HTTPS での TTLV"
 
 #: docs/interop.md
 msgid "`cosmian_takes_and_gives_its_own_items` passes."
-msgstr ""
+msgstr "`cosmian_takes_and_gives_its_own_items` に合格。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, its extensions"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、その拡張"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, `EXTENSION_NAMES=names`"
-msgstr ""
+msgstr "HTTPS での JSON、`EXTENSION_NAMES=names`"
 
 #: docs/interop.md
 msgid "Passes: the server takes its structure by name and its curve name is read."
-msgstr ""
+msgstr "合格: サーバーは、その構造体を名前で受け取り、曲線の名前も読み取れます。"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, vendor items in hexadecimal"
-msgstr ""
+msgstr "HTTPS での JSON、ベンダーのものは 16 進数"
 
 #: docs/interop.md
 msgid "*Certify* refused (\"the subject name is not found in the attributes\"): the server does not read its own tag written `0x540001`."
-msgstr ""
+msgstr "*Certify* が拒否されました（「the subject name is not found in the attributes」）。サーバーは、`0x540001` と書かれた自身のタグを読み取りません。"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, `ENUMERATION_NAMES=hexadecimal`, `UNREADABLE_ATTRIBUTES=keep`, `VENDOR=cosmian`, `EXTENSION_NAMES=names`"
-msgstr ""
+msgstr "HTTPS での JSON、`ENUMERATION_NAMES=hexadecimal`、`UNREADABLE_ATTRIBUTES=keep`、`VENDOR=cosmian`、`EXTENSION_NAMES=names`"
 
 #: docs/interop.md
 msgid "All six tests pass, the batch with the ID Placeholder included."
-msgstr ""
+msgstr "ID Placeholder を使うバッチも含め、6 つのテストすべてに合格。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, `CONNECTION=per-request`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、`CONNECTION=per-request`"
 
 #: docs/interop.md
 msgid "TTLV over TLS; TTLV and JSON over HTTPS (JSON with `ENUMERATION_NAMES=hexadecimal`, `EXTENSION_NAMES=names`)"
-msgstr ""
+msgstr "TLS での TTLV、HTTPS での TTLV と JSON（JSON では `ENUMERATION_NAMES=hexadecimal`、`EXTENSION_NAMES=names`）"
 
 #: docs/interop.md
 msgid "All six tests pass."
-msgstr ""
+msgstr "6 つのテストすべてに合格。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the asynchronous client (`--features tokio`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、非同期クライアント（`--features tokio`）"
 
 #: docs/interop.md
 msgid "TTLV over TLS (also with `CONNECTION=per-request`); TTLV and JSON over HTTPS (JSON with the flexible options)"
-msgstr ""
+msgstr "TLS での TTLV（`CONNECTION=per-request` でも）、HTTPS での TTLV と JSON（JSON では柔軟なオプションを使用）"
 
 #: docs/interop.md
 msgid "`the_asynchronous_client_does_the_same` passes: the life of a key, a batch, and six tasks encrypting over a pool of three connections."
-msgstr ""
+msgstr "`the_asynchronous_client_does_the_same` に合格: 鍵のライフサイクル、バッチ、3 接続のプールで暗号化する 6 つのタスク。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, measured by `kmipkit-probe` 0.1.0 (`--vendor cosmian`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、`kmipkit-probe` 0.1.0 で測定（`--vendor cosmian`）"
 
 #: docs/interop.md
 msgid "TTLV over TLS; TTLV and JSON over HTTPS"
-msgstr ""
+msgstr "TLS での TTLV、HTTPS での TTLV と JSON"
 
 #: docs/interop.md
 msgid "The same six settings as `profiles/cosmian-kms/profile.yaml`. Its five other settings: four work as the standard says, and `xml_namespace` cannot be measured without XML. [What was left on the server](1): the records of the six objects, *Destroyed*."
-msgstr ""
+msgstr "`profiles/cosmian-kms/profile.yaml` と同じ 6 つの設定。ほかの 5 つの設定のうち 4 つは標準のとおりに機能し、`xml_namespace` は XML がなければ測定できません。[サーバーに残ったもの](1): 6 つのオブジェクトの、*Destroyed* の記録。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in Rust, C, Java, Python and Go, with the table *Crypto-agility* and TLS 1.3 with `X25519MLKEM768`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、Rust、C、Java、Python、Go での完全な検証。表 *Crypto-agility* と、`X25519MLKEM768` を使う TLS 1.3 を含む"
 
 #: docs/interop.md
 msgid "2521 of 3588 checks pass (1756 the standard way), the same in the five languages. TLS 1.3 with `X25519MLKEM768` alone works; re-encrypting in one batch with *Ephemeral* does not (D27), nor *Rotate Automatic* as shipped (D28), and *Register* leaves no *Last Change Date* (D29)."
-msgstr ""
+msgstr "3588 の検査のうち 2521 に合格（標準の方法では 1756）、5 つの言語で同じ。`X25519MLKEM768` だけを使う TLS 1.3 は機能します。*Ephemeral* を使った 1 つのバッチでの再暗号化（D27）と、出荷状態での *Rotate Automatic*（D28）は機能せず、*Register* は *Last Change Date* を残しません（D29）。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the five languages, with the checks of the mark of `kmipkit-agility`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、5 つの言語での完全な検証。`kmipkit-agility` の印の検査を含む"
 
 #: docs/interop.md
 msgid "2545 of 3618 checks pass (1772 the standard way), the same in the five languages. One *Application Specific Information* is kept by *Create*, *Create Key Pair* (both keys), *Register* and *Re-key*, with 1024 characters of data; two in one request are refused (D30). [What it means for the mark](1)."
-msgstr ""
+msgstr "3618 の検査のうち 2545 に合格（標準の方法では 1772）、5 つの言語で同じ。1024 文字のデータを持つ 1 つの *Application Specific Information* を、*Create*、*Create Key Pair*（両方の鍵）、*Register*、*Re-key* が保持します。1 つのリクエストに 2 つあると拒否されます（D30）。[印にとっての意味](1)。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the rotation and the inventory of `kmipkit-agility` (example `policy_rotate`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、`kmipkit-agility` のローテーションとインベントリ（サンプル `policy_rotate`）"
 
 #: docs/interop.md
 msgid "Works for a symmetric key and an RSA pair. The old key is deactivated at once, also with an *Offset*, which leaves no *Active* key until it passes. After a *Re-key* the *Rotate Interval* comes as a Long Integer (D7): the rotation and the inventory read the rest with `UnreadableAttributes::Keep` on their own calls, and take that attribute for unknown."
-msgstr ""
+msgstr "共通鍵と RSA の鍵ペアで機能します。古い鍵は、*Offset* を指定してもすぐに非アクティブ化され、その時間が過ぎるまで *Active* の鍵がなくなります。*Re-key* の後、*Rotate Interval* は Long Integer で届きます（D7）。ローテーションとインベントリは、自身の呼び出しで `UnreadableAttributes::Keep` を使って残りを読み取り、その属性を不明とみなします。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the migration, the re-encryption and the two signatures of `kmipkit-agility` (example `policy_migrate`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、`kmipkit-agility` の移行、再暗号化、2 つの署名（サンプル `policy_migrate`）"
 
 #: docs/interop.md
 msgid "Works: AES-128 to AES-256, the links written by the client, the name moved with *Delete Attribute* and *Modify Attribute*, and signatures of RSA and Ed25519. The data is re-encrypted only through the client (D27). An object whose only name was deleted says a *Name* with nothing in it, which is taken for none; two keys may have the same name."
-msgstr ""
+msgstr "機能します: AES-128 から AES-256 への移行、クライアントが書くリンク、*Delete Attribute* と *Modify Attribute* で移す名前、RSA と Ed25519 の署名。データの再暗号化は、クライアントを通してだけです（D27）。唯一の名前を削除したオブジェクトは、中身のない *Name* を返し、これは名前なしとみなします。2 つの鍵が同じ名前を持つことがあります。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of policies (*Policy: ...*), done with the crypto-agility package of each"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、7 つの言語での完全な検証。各言語のクリプトアジリティのパッケージで行うポリシーの検査（*Policy: ...*）を含む"
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1834 the standard way), the same in the seven languages. Keys by recipe, rules, the mark, the inventory, rotation, migration and two signatures work; re-encrypting inside the server does not (D27), and through the program it does."
-msgstr ""
+msgstr "3714 の検査のうち 2635 に合格（標準の方法では 1834）、7 つの言語で同じ。レシピによる鍵、規則、印、インベントリ、ローテーション、移行、2 つの署名は機能します。サーバーの中での再暗号化は機能せず（D27）、プログラムを通せば機能します。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with stricter checks"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、7 つの言語での完全な検証。より厳しい検査"
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1828 the standard way), the same in the seven languages. The six that changed pass over JSON only the flexible way: the checks of the *Login* ticket now create a key with it. Over HTTPS the server closes the connection after a *Validate* that answers Invalid ([D31](1))."
-msgstr ""
+msgstr "3714 の検査のうち 2635 に合格（標準の方法では 1828）、7 つの言語で同じ。変わった 6 つは、JSON では柔軟な方法でだけ合格します。*Login* のチケットの検査が、それを使って鍵を作るようになったためです。HTTPS では、Invalid と答える *Validate* の後、サーバーが接続を閉じます（[D31](1)）。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.50.0 (virtual appliance, mutual TLS), measured by `kmipkit-probe` 0.1.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.50.0（仮想アプライアンス、相互 TLS）、`kmipkit-probe` 0.1.0 で測定"
 
 #: docs/interop.md
 msgid "3.0 (negotiated), 2.1, 2.0"
-msgstr ""
+msgstr "3.0（合意）、2.1、2.0"
 
 #: docs/interop.md
 msgid "One setting needed, in 2.0 and 2.1: `unreadable_attributes: keep` (the server sends *Object Class*, an attribute of 3.0). The record of its one object is left, *Destroyed*."
-msgstr ""
+msgstr "2.0 と 2.1 で、必要な設定が 1 つ: `unreadable_attributes: keep`（サーバーが、3.0 の属性である *Object Class* を送ります）。作った 1 つのオブジェクトの記録が、*Destroyed* として残っています。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.50.0, the complete verification in Rust, C, Java, Python and Go"
-msgstr ""
+msgstr "Utimaco ESKM 8.50.0、Rust、C、Java、Python、Go での完全な検証"
 
 #: docs/interop.md
 msgid "339, 360 and 358 of 575 checks pass, the same in the five languages. The server offers no KMIP over HTTPS, JSON or XML. The report is in the history of the repository (commit `afc069d`)."
-msgstr ""
+msgstr "575 の検査のうち 339、360、358 に合格、5 つの言語で同じ。サーバーは、HTTPS、JSON、XML での KMIP を提供していません。レポートは、リポジトリの履歴にあります（コミット `afc069d`）。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9 (the same appliance, upgraded), measured by `kmipkit-probe` 0.1.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9（同じアプライアンスをアップグレードしたもの）、`kmipkit-probe` 0.1.0 で測定"
 
 #: docs/interop.md
 msgid "The same one setting, now the built-in profile `utimaco_eskm`."
-msgstr ""
+msgstr "同じ 1 つの設定。今は組み込みのプロファイル `utimaco_eskm` です。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in the five languages, compared with what its guide documents"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9、5 つの言語での完全な検証。そのガイドが文書化しているものとの比較"
 
 #: docs/interop.md
 msgid "367, 389 and 384 of 582 checks pass, the same in the five languages; 184 of the 206 things the guide documents pass with every check."
-msgstr ""
+msgstr "582 の検査のうち 367、389、384 に合格、5 つの言語で同じ。ガイドが文書化している 206 のもののうち 184 が、すべての検査に合格しました。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in Rust, C, Java, C#, C++, Python and Go, with the table *Crypto-agility*"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9、Rust、C、Java、C#、C++、Python、Go での完全な検証。表 *Crypto-agility* を含む"
 
 #: docs/interop.md
 msgid "396, 418 and 411 of 615 checks pass, the same in the seven languages. [Report and analysis](1)."
-msgstr ""
+msgstr "615 の検査のうち 396、418、411 に合格、7 つの言語で同じ。[レポートと分析](1)。"
 
 #: docs/interop.md
 msgid "PQCToday KMIP server 0.17.0, the complete verification in Rust, C, Java, C#, C++, Python and Go, with the table *Crypto-agility*"
-msgstr ""
+msgstr "PQCToday KMIP server 0.17.0、Rust、C、Java、C#、C++、Python、Go での完全な検証。表 *Crypto-agility* を含む"
 
 #: docs/interop.md
 msgid "TTLV over TLS 1.3, port 5696, a connection for each request"
-msgstr ""
+msgstr "TLS 1.3 での TTLV、ポート 5696、リクエストごとに 1 つの接続"
 
 #: docs/interop.md
 msgid "296 of 615 checks pass, the same in the seven languages. [Report and analysis](1)."
-msgstr ""
+msgstr "615 の検査のうち 296 に合格、7 つの言語で同じ。[レポートと分析](1)。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of envelope encryption (*Envelope: ...*), and what is new in 1.2.0"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、7 つの言語での完全な検証。エンベロープ暗号化の検査（*Envelope: ...*）と、1.2.0 の新機能を含む"
 
 #: docs/interop.md
 msgid "2659 of 3738 checks pass (1844 the standard way), the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, metrics and traces, the encrypted columns and the 98 runs of examples of crypto-agility and envelopes work."
-msgstr ""
+msgstr "3738 の検査のうち 2659 に合格（標準の方法では 1844）、7 つの言語で同じ。変わったのは、新しい 4 行だけです。`kmipkit rewrap-all`、4 つの形式でのインベントリ、メトリクスとトレース、暗号化列、クリプトアジリティとエンベロープのサンプルの 98 回の実行が機能します。"
 
 #: docs/interop.md
 msgid "PQCToday KMIP server 0.17.0, the same"
-msgstr ""
+msgstr "PQCToday KMIP server 0.17.0、同じもの"
 
 #: docs/interop.md
 msgid "300 of 619 checks pass, the same in the seven languages; only the four new rows changed. The same works, and the post-quantum examples; but not replacing a policy kept on the KMS ([P36](1))."
-msgstr ""
+msgstr "619 の検査のうち 300 に合格、7 つの言語で同じ。変わったのは、新しい 4 行だけです。同じものと、耐量子のサンプルが機能します。ただし、KMS に保管したポリシーの置き換えは機能しません（[P36](1)）。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in the seven languages, with the checks of envelope encryption, and what is new in 1.2.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9、7 つの言語での完全な検証。エンベロープ暗号化の検査と、1.2.0 の新機能を含む"
 
 #: docs/interop.md
 msgid "400, 422 and 415 of 619 checks pass, the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, the envelope, metrics and traces, the encrypted columns, and 84 of the 91 runs of examples of crypto-agility work; the server has neither the post-quantum algorithms ([E11](1)) nor the Ed25519 that the second signature of the other seven needs."
-msgstr ""
+msgstr "619 の検査のうち 400、422、415 に合格、7 つの言語で同じ。変わったのは、新しい 4 行だけです。`kmipkit rewrap-all`、4 つの形式でのインベントリ、エンベロープ、メトリクスとトレース、暗号化列、クリプトアジリティのサンプルの 91 回の実行のうち 84 回が機能します。残りの 7 回では、耐量子のアルゴリズム（[E11](1)）か、2 つ目の署名に必要な Ed25519 が、サーバーにありません。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in Rust and Python, with the ten checks of 1.3.0 (JWS, keys for a cloud, certificates, moving keys), and what is new in 1.3.0"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、Rust と Python での完全な検証。1.3.0 の 10 の検査（JWS、クラウド用の鍵、証明書、鍵の移送）と、1.3.0 の新機能を含む"
 
 #: docs/interop.md
 msgid "2713 of 3798 checks pass (1880 the standard way), the same in both; nothing that was there before changed. Of the new ones only *Certificates: one issued again* does not pass ([D32](1)). [Moving keys](2), [keys for a cloud](3), [JWT](4), [platform keys](5), secrets as settings, the envelope, the blind index and the [PKCS#11 module](6) work; Ed448 keys do not leave the server."
-msgstr ""
+msgstr "3798 の検査のうち 2713 に合格（標準の方法では 1880）、両方で同じ。以前からあるものは何も変わっていません。新しいもののうち、合格しないのは *Certificates: one issued again* だけです（[D32](1)）。[鍵の移送](2)、[クラウド用の鍵](3)、[JWT](4)、[プラットフォームの鍵](5)、設定としてのシークレット、エンベロープ、ブラインドインデックス、[PKCS#11 モジュール](6)が機能します。Ed448 の鍵は、サーバーから取り出せません。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in Rust and Python, with the same ten checks, and what is new in 1.3.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9、Rust と Python での完全な検証。同じ 10 の検査と、1.3.0 の新機能を含む"
 
 #: docs/interop.md
 msgid "405, 427 and 420 of 629 checks pass, the same in both; nothing that was there before changed. Of the new ones five pass and five do not: a signature with RSASSA-PSS ([E29](1)), one of a digest with PKCS#1 v1.5 ([E5](2)), an EC pair made there (E6), Ed25519, and a key wrapped for a cloud (E4). [Moving keys](3), [JWT](4) and [platform keys](5) with RSA PKCS#1 v1.5 and registered EC keys, [certificates](6) and their renewal, secrets as settings, the envelope, the blind index and the [PKCS#11 module](7) work."
-msgstr ""
+msgstr "629 の検査のうち 405、427、420 に合格、両方で同じ。以前からあるものは何も変わっていません。新しいもののうち、5 つが合格し、5 つが合格しません。RSASSA-PSS の署名（[E29](1)）、PKCS#1 v1.5 でのダイジェストの署名（[E5](2)）、サーバーで作る EC の鍵ペア（E6）、Ed25519、クラウド用にラップした鍵（E4）です。RSA PKCS#1 v1.5 と登録した EC の鍵を使う[鍵の移送](3)、[JWT](4)、[プラットフォームの鍵](5)と、[証明書](6)とその更新、設定としてのシークレット、エンベロープ、ブラインドインデックス、[PKCS#11 モジュール](7)が機能します。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (1.37.0) and PKCS#11 (a token with a PIN; `pkcs11-tool`, OpenSSL and nginx)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、1.3.0 のリリースのファイル: Terraform（OpenTofu 1.13.13）、Kubernetes（1.37.0）、PKCS#11（PIN のあるトークン、`pkcs11-tool`、OpenSSL、nginx）"
 
 #: docs/interop.md
 msgid "TTLV over TLS; the first two also JSON over HTTPS, with the profile"
-msgstr ""
+msgstr "TLS での TTLV。最初の 2 つは、プロファイルを使った HTTPS での JSON も"
 
 #: docs/interop.md
 msgid "[Terraform](1) and [Kubernetes](2) work, also when the KMS stops half way, and so do [the programs](3). The server takes [any PIN](4)."
-msgstr ""
+msgstr "[Terraform](1) と [Kubernetes](2) は、KMS が途中で止まった場合も機能します。[プログラム](3)も機能します。サーバーは[任意の PIN](4) を受け付けます。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (the operator and the CSI provider without a cluster) and PKCS#11 (`pkcs11-tool`, OpenSSL and nginx)"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9、1.3.0 のリリースのファイル: Terraform（OpenTofu 1.13.13）、Kubernetes（クラスターなしのオペレーターと CSI プロバイダー）、PKCS#11（`pkcs11-tool`、OpenSSL、nginx）"
 
 #: docs/interop.md
 msgid "3.0 (negotiated), 2.1"
-msgstr ""
+msgstr "3.0（合意）、2.1"
 
 #: docs/interop.md
 msgid "[Terraform](1) and [Kubernetes](2) work, but destroying needs KMIP 2.1 ([E10](3)) and there are no EC pairs (E6). A second change of a name leaves the old one ([E30](4)). [TLS](5) works with an EC key, not with RSA (E29)."
-msgstr ""
+msgstr "[Terraform](1) と [Kubernetes](2) は機能しますが、破棄には KMIP 2.1 が必要で（[E10](3)）、EC の鍵ペアはありません（E6）。2 回目の名前の変更では、古い名前が残ります（[E30](4)）。[TLS](5) は EC の鍵で機能し、RSA では機能しません（E29）。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the eight languages, with the check of the longest response a client takes (*Maximum Response Size*)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、8 つの言語での完全な検証。クライアントが受け取る最長のレスポンス（*Maximum Response Size*）の検査を含む"
 
 #: docs/interop.md
 msgid "2719 of 3804 checks pass (1886 the standard way), the same in the eight languages; nothing that was there before changed."
-msgstr ""
+msgstr "3804 の検査のうち 2719 に合格（標準の方法では 1886）、8 つの言語で同じ。以前からあるものは何も変わっていません。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.31.0, the complete verification in the eight languages, with the suites of KMIPKit 1.5.0"
-msgstr ""
+msgstr "Cosmian KMS 5.31.0、8 つの言語での完全な検証。KMIPKit 1.5.0 のスイート"
 
 #: docs/interop.md
 msgid "2583 of 3336 checks of the suite `kmip` pass (1770 the standard way), and 135 of 141 of what it adds to KMIP. Rust did it all, and the eight said the same of KMIP 2.1 over TTLV on TLS. [What changed from 5.30.0, and the other suites](1)."
-msgstr ""
+msgstr "スイート `kmip` の 3336 の検査のうち 2583（標準の方法では 1770）と、KMIP に加えるものの 141 のうち 135 に合格。Rust がすべてを実行し、TLS での TTLV の KMIP 2.1 については、8 つの結果が同じでした。[5.30.0 から変わったことと、ほかのスイート](1)。"
 
 #: docs/interop.md
 msgid "319 of 614 checks of the suite `kmip` pass, the same in the eight languages. [What changed, and the other suites](1)."
-msgstr ""
+msgstr "スイート `kmip` の 614 の検査のうち 319 に合格、8 つの言語で同じ。[変わったことと、ほかのスイート](1)。"
 
 #: docs/interop.md
 msgid "No other server has been tested."
-msgstr ""
+msgstr "ほかのサーバーはテストしていません。"
 
 #: docs/interop.md
 msgid "The server supports KMIP 1.0 to 2.1, not 3.0. What it does differently from the specification, and what the library does about it is in the table below."
-msgstr ""
+msgstr "サーバーは KMIP 1.0 から 2.1 に対応し、3.0 には対応していません。仕様と異なるところと、それに対してライブラリが何をするかは、下の表にあります。"
 
 #: docs/interop.md
 msgid "The differences were reported to Cosmian (<https://github.com/Cosmian/kms/issues/1674>), which accepted most of them as defects of the server and asked nothing of the client: [what Cosmian answered](1) has the issue that tracks each. 5.31.0, run on 2026-12-27, has the first fixes: an *Asynchronous Indicator* Mandatory is refused, *Rotate Name* is read as KMIP 2.1 writes it, and a public key is given in X.509. None is of this table: every row is as it was, and 5.31.0 needs the same settings, those of the profile of 5.30.0. When a release no longer needs a setting, its row in `profiles/cosmian-kms/profile.yaml` gets an `until`. Two differences of this table are not in that report: masks as numbers in JSON, and the answer to KMIP 3.0."
-msgstr ""
+msgstr "違いは Cosmian に報告しました（<https://github.com/Cosmian/kms/issues/1674>）。Cosmian は、その大半をサーバーの不具合と認め、クライアントには何も求めませんでした。それぞれを追跡するイシューは、[Cosmian の回答](1)にあります。2026-12-27 に実行した 5.31.0 には、最初の修正が入っています。Mandatory の *Asynchronous Indicator* は拒否され、*Rotate Name* は KMIP 2.1 の書き方で読み取られ、公開鍵は X.509 で返されます。どれも、この表のものではありません。すべての行は以前のままで、5.31.0 には、5.30.0 のプロファイルと同じ設定が必要です。設定を必要としないリリースが出ると、`profiles/cosmian-kms/profile.yaml` の行に `until` が付きます。この表の違いのうち 2 つは、報告に含まれていません。JSON でのマスクの数値と、KMIP 3.0 に対するレスポンスです。"
 
 #: docs/interop.md
 msgid "Every setting below is in the profile `profiles::cosmian_kms(\"5.30.0\")` (`profiles/cosmian-kms/profile.yaml`, the row of the setting's name), with its date, change, reason, standard and test: a connection with the profile needs nothing else to be read. **It does not mend what the server does wrong and answers with *Success***: the first three rows."
-msgstr ""
+msgstr "以下のすべての設定は、プロファイル `profiles::cosmian_kms(\"5.30.0\")`（`profiles/cosmian-kms/profile.yaml` の、設定の名前の行）に、日付、変更、理由、標準、テストとともにあります。プロファイルを使う接続は、レスポンスを読み取るために、ほかに何も必要としません。**サーバーが誤って行い、*Success* と答えるものは直しません**。最初の 3 行です。"
 
 #: docs/interop.md
 msgid "Difference"
-msgstr ""
+msgstr "違い"
 
 #: docs/interop.md
 msgid "Handling"
-msgstr ""
+msgstr "対処"
 
 #: docs/interop.md
 msgid "Profile row"
-msgstr ""
+msgstr "プロファイルの行"
 
 #: docs/interop.md
 msgid "*Sign* with RSA and *Padding Method* PKCS#1 v1.5 gives a signature of another scheme, RSASSA-PSS, and says *Success* ([D10](1))."
-msgstr ""
+msgstr "RSA と *Padding Method* PKCS#1 v1.5 を指定した *Sign* が、別の方式 RSASSA-PSS の署名を返し、*Success* と答えます（[D10](1)）。"
 
 #: docs/interop.md
 msgid "Not detected in a *Sign* of the program: say the scheme with the *Digital Signature Algorithm*. [JWS](1) does, and checks what comes back."
-msgstr ""
+msgstr "プログラムの *Sign* では検出しません。*Digital Signature Algorithm* で方式を指定してください。[JWS](1) はそうしていて、返されたものを検証します。"
 
 #: docs/interop.md
 msgid "*Sign* with ECDSA P-384 or P-521 ignores the *Hashing Algorithm* and signs over SHA-256, and says *Success* ([D11](1))."
-msgstr ""
+msgstr "ECDSA P-384 または P-521 の *Sign* が、*Hashing Algorithm* を無視して SHA-256 で署名し、*Success* と答えます（[D11](1)）。"
 
 #: docs/interop.md
 msgid "The same: the hash is honoured in the *Digital Signature Algorithm*."
-msgstr ""
+msgstr "同じです。*Digital Signature Algorithm* で指定したハッシュには従います。"
 
 #: docs/interop.md
 msgid "*Locate* ignores the attributes it does not index, and gives objects that do not have them ([D12](1))."
-msgstr ""
+msgstr "*Locate* が、インデックスのない属性を無視し、その属性を持たないオブジェクトも返します（[D12](1)）。"
 
 #: docs/interop.md
 msgid "Not detected. Before revoking or destroying what it gives, search by *Name*, *Object Group*, *Link*, *Application Specific Information* or *State*, which do filter, or read each object's attributes."
-msgstr ""
+msgstr "検出しません。返されたものを失効または破棄する前に、実際に絞り込みを行う *Name*、*Object Group*、*Link*、*Application Specific Information*、*State* で検索するか、それぞれのオブジェクトの属性を読み取ってください。"
 
 #: docs/interop.md
 msgid "A request in KMIP 3.0 is answered with a message that says 3.0 in its header but has the 2.x layout (*Batch Count*); in JSON, with an unknown *Result Reason* name."
-msgstr ""
+msgstr "KMIP 3.0 のリクエストに、ヘッダーでは 3.0 と述べながら 2.x の構成（*Batch Count*）を持つメッセージで応答します。JSON では、未知の *Result Reason* の名前で応答します。"
 
 #: docs/interop.md
 msgid "`Negotiation::UnreadableIsRefusal`, the default: an answer the client cannot read is a refusal of that version, and the next one is tried."
-msgstr ""
+msgstr "デフォルトの `Negotiation::UnreadableIsRefusal`: クライアントが読み取れないレスポンスを、そのバージョンの拒否とみなし、次を試します。"
 
 #: docs/interop.md
 msgid "In JSON, mask values written as bit names (`\"Encrypt\\|Decrypt\"`) are rejected; numbers are required."
-msgstr ""
+msgstr "JSON で、ビットの名前で書いたマスクの値（`\"Encrypt\\|Decrypt\"`）が拒否されます。数値が必要です。"
 
 #: docs/interop.md
 msgid "**Setting:** `MaskNames::Number` writes masks as numbers, the other form the Profiles define. The default writes names, the form of KMIP's test cases. Reading accepts both."
-msgstr ""
+msgstr "**設定:** `MaskNames::Number` は、マスクを、Profiles が定めるもう 1 つの形式である数値で書きます。デフォルトは、KMIP のテストケースの形式である名前で書きます。読み取りでは、どちらも受け付けます。"
 
 #: docs/interop.md
 msgid "In JSON, enumeration names do not follow the Profiles' normalization: `Invalid_Message`, `SHA256` (normalized: `InvalidMessage`, `SHA_256`)."
-msgstr ""
+msgstr "JSON で、列挙型の名前が Profiles の正規化に従っていません: `Invalid_Message`、`SHA256`（正規化したもの: `InvalidMessage`、`SHA_256`）。"
 
 #: docs/interop.md
 msgid "`TextReading::Lenient`, the default: the XML and JSON decoders accept a name that differs from one value's only in underscores or in upper and lower case. The encoders write the normalized name."
-msgstr ""
+msgstr "デフォルトの `TextReading::Lenient`: XML と JSON のデコーダーは、アンダースコア、または大文字と小文字だけが、ある 1 つの値の名前と異なるものを受け付けます。エンコーダーは、正規化した名前を書きます。"
 
 #: docs/interop.md
 msgid "In JSON, twelve tags of its answers are not in the Profiles' normalization: `CertificateSubjectCn` (normalized: `CertificateSubjectCN`), and so `OU`, `ST`, `UID`, `DC` and `DNQualifier`, of the subject and of the issuer. Every *Get Attributes* of a certificate has them ([D35](1))."
-msgstr ""
+msgstr "JSON で、レスポンスの 12 のタグが Profiles の正規化に従っていません: `CertificateSubjectCn`（正規化したもの: `CertificateSubjectCN`）と、同じように、主体者と発行者の `OU`、`ST`、`UID`、`DC`、`DNQualifier`。証明書のすべての *Get Attributes* にあります（[D35](1)）。"
 
 #: docs/interop.md
 msgid "The same setting: from 1.5.0 on it reads the names of tags too, and in any case. Before, the whole answer was refused: use TTLV."
-msgstr ""
+msgstr "同じ設定です。1.5.0 以降は、タグの名前も、大文字と小文字を区別せずに読み取ります。それより前は、レスポンス全体が拒否されていました。その場合は TTLV を使ってください。"
 
 #: docs/interop.md
 msgid "In JSON, the server rejects every normalized enumeration name that has an underscore (`SHA_256`, `PKCS_8`, `X_509`, `P_256`): discrepancy D1 of the [full report](1). It reads the numbers."
-msgstr ""
+msgstr "JSON で、アンダースコアのある正規化された列挙型の名前（`SHA_256`、`PKCS_8`、`X_509`、`P_256`）を、サーバーがすべて拒否します: [完全なレポート](1)の相違 D1。数値は読み取ります。"
 
 #: docs/interop.md
 msgid "**Setting:** `EnumerationNames::Hexadecimal` writes every enumeration value as its number in hexadecimal, which the Profiles define too."
-msgstr ""
+msgstr "**設定:** `EnumerationNames::Hexadecimal` は、すべての列挙型の値を 16 進数の番号で書きます。これも Profiles が定めています。"
 
 #: docs/interop.md
 msgid "*Certify* reads the subject only from a structure with a tag of its own (`540001`, *Certificate Attributes*); in JSON, only when that tag is written by name, not in hexadecimal as the Profiles say. Its JSON responses name its own enumeration values (`CURVEED25519`)."
-msgstr ""
+msgstr "*Certify* が、主体者を、独自のタグ（`540001`、*Certificate Attributes*）の構造体からだけ読み取ります。JSON では、そのタグが、Profiles の定める 16 進数ではなく、名前で書かれている場合だけです。JSON のレスポンスは、独自の列挙型の値を名前で示します（`CURVEED25519`）。"
 
 #: docs/interop.md
 msgid "Not an accommodation of the standard code: the items are in `vendors/cosmian/`, used through `vendors::cosmian` ([vendors.md](1)); `cosmian::CertificateAttributes` builds the structure with every field the server requires ([by name](2)), in every binding. In JSON, `.vendor(cosmian::version(5, 30, 0))` reads the names (the profile tells it) and `.extension_names(ExtensionNames::ByName)` writes them."
-msgstr ""
+msgstr "標準のコードでの対応ではありません。`vendors/cosmian/` にあり、`vendors::cosmian` を通して使います（[vendors.md](1)）。`cosmian::CertificateAttributes` は、サーバーが必須とするすべてのフィールドを持つ構造体を、すべてのバインディングで組み立てます（[名前で](2)）。JSON では、`.vendor(cosmian::version(5, 30, 0))` で名前を読み取り（プロファイルが指定します）、`.extension_names(ExtensionNames::ByName)` で名前を書きます。"
 
 #: docs/interop.md
 msgid "*Certify* of a public key, in a request that names no authority, gives a self-signed certificate: its issuer is its subject, and its signature is verified with its own public key. Not a difference from the standard: KMIP leaves to the server which authority signs then. Measured on 2026-12-25 over KMIP 2.1, TTLV over TLS, with `bindings/python/examples/certificate.py`."
-msgstr ""
+msgstr "認証局を指定しないリクエストでの公開鍵の *Certify* は、自己署名証明書を返します。発行者は主体者と同じで、署名はその公開鍵で検証できます。標準との違いではありません。その場合にどの認証局が署名するかを、KMIP はサーバーに任せています。2026-12-25 に、KMIP 2.1、TLS での TTLV で、`bindings/python/examples/certificate.py` を使って測定しました。"
 
 #: docs/interop.md
 msgid "Nothing. The certificate examples of Rust, C, Java, Python, Go and Node.js make that private key with *Certificate Sign*."
-msgstr ""
+msgstr "ありません。Rust、C、Java、Python、Go、Node.js の証明書のサンプルは、その秘密鍵を *Certificate Sign* を付けて作ります。"
 
 #: docs/interop.md
 msgid "none needed"
-msgstr ""
+msgstr "不要"
 
 #: docs/interop.md
 msgid "The TLS port keeps the connection open after a response."
-msgstr ""
+msgstr "TLS のポートで、レスポンスの後も接続を開いたままにします。"
 
 #: docs/interop.md
 msgid "Nothing: the client reuses it."
-msgstr ""
+msgstr "ありません。クライアントは接続を再利用します。"
 
 #: docs/interop.md
 msgid "In JSON, a *Unique Identifier* written as the Enumeration `IDPlaceholder` is taken for the text of an identifier (\"object not found for identifier IDPlaceholder\"). In TTLV the same request works, and in JSON so does leaving the identifier out (valid in KMIP 2.x only)."
-msgstr ""
+msgstr "JSON で、列挙型 `IDPlaceholder` として書いた *Unique Identifier* が、識別子のテキストとみなされます（「object not found for identifier IDPlaceholder」）。TTLV では同じリクエストが機能し、JSON でも、識別子を省けば機能します（KMIP 2.x だけで有効）。"
 
 #: docs/interop.md
 msgid "The same setting: with `EnumerationNames::Hexadecimal` the placeholder travels as `\"0x00000001\"` and the server takes it. By default `a_batch_creates_activates_and_reads_a_key` fails over JSON for this reason (discrepancy D2)."
-msgstr ""
+msgstr "同じ設定です。`EnumerationNames::Hexadecimal` を使うと、プレースホルダーは `\"0x00000001\"` として送られ、サーバーが受け付けます。デフォルトでは、この理由により、JSON で `a_batch_creates_activates_and_reads_a_key` が失敗します（相違 D2）。"
 
 #: docs/interop.md
 msgid "Attributes that are not as KMIP defines them in the answer to an ordinary *Get Attributes* or *Export*: *Short Unique Identifier* as a Text String, *Rotate Interval* and others as a Long Integer, KMIP 2.1 attributes in a 2.0 response (D6, D7, D9)."
-msgstr ""
+msgstr "通常の *Get Attributes* または *Export* のレスポンスに、KMIP の定義と異なる属性があります: Text String の *Short Unique Identifier*、Long Integer の *Rotate Interval* など、2.0 のレスポンスの中の KMIP 2.1 の属性（D6、D7、D9）。"
 
 #: docs/interop.md
 msgid "**Setting:** `UnreadableAttributes::Keep` reads the response without them and keeps them in `unread_attributes`. By default the response fails."
-msgstr ""
+msgstr "**設定:** `UnreadableAttributes::Keep` は、それらを除いてレスポンスを読み取り、`unread_attributes` に保持します。デフォルトでは、レスポンスは失敗します。"
 
 #: docs/interop.md
 msgid "An Ed25519 public key is given as a *Transparent EC Public Key* with a *Recommended Curve* of its own (`80000001`)."
-msgstr ""
+msgstr "Ed25519 の公開鍵が、独自の *Recommended Curve*（`80000001`）を持つ *Transparent EC Public Key* として返されます。"
 
 #: docs/interop.md
 msgid "None needed by the caller: [signing for other libraries](1) and [JWS](2) read the key by its *Cryptographic Algorithm* and its size."
-msgstr ""
+msgstr "呼び出し元に必要なことはありません。[ほかのライブラリのための署名](1)と [JWS](2) は、*Cryptographic Algorithm* とサイズから鍵を読み取ります。"
 
 #: docs/interop.md
 msgid "*Get* of a symmetric key wrapped is refused if it names a *Key Format Type*, *Raw* included."
-msgstr ""
+msgstr "ラップされた共通鍵の *Get* が、*Key Format Type* を指定すると、*Raw* も含めて拒否されます。"
 
 #: docs/interop.md
 msgid "None needed by the caller: [taking a key to a cloud](1) names none for them, checks the one that comes, and names PKCS#8 for private keys."
-msgstr ""
+msgstr "呼び出し元に必要なことはありません。[クラウドへの鍵の持ち込み](1)は、共通鍵には何も指定せず、返されたものを検査します。秘密鍵には PKCS#8 を指定します。"
 
 #: docs/interop.md
 msgid "The *Digest* of AES and RSA keys it makes, and of keys it keeps wrapped, is not that of the *Key Material* ([D33](1))."
-msgstr ""
+msgstr "サーバーが作る AES と RSA の鍵、ラップしたまま保管する鍵の *Digest* が、*Key Material* のものではありません（[D33](1)）。"
 
 #: docs/interop.md
 msgid "Moving keys to another server takes a key whose use was checked for the same one, whatever its *Digest* says, and with *Import* a wrapping key with another *Digest* is a note ([transfer.md](1))."
-msgstr ""
+msgstr "別のサーバーへの鍵の移送は、*Digest* が何を述べていても、使って確かめた鍵を同じものとみなします。*Import* では、*Digest* の異なるラッピング鍵は注記になります（[transfer.md](1)）。"
 
 #: docs/interop.md
 msgid "An EC or ECDSA key that is registered or imported is said to be of ECDH ([D34](1))."
-msgstr ""
+msgstr "登録またはインポートした EC または ECDSA の鍵が、ECDH のものと示されます（[D34](1)）。"
 
 #: docs/interop.md
 msgid "None: the key signs all the same. A pair that is [moved to it](1) is told as `differs`."
-msgstr ""
+msgstr "ありません。それでも鍵で署名できます。[移送した](1)鍵ペアは `differs` と報告されます。"
 
 #: docs/interop.md
 msgid "A key wrapped with AES-GCM has its IV inside, and that of *Key Wrapping Data* is not read ([D36](1))."
-msgstr ""
+msgstr "AES-GCM でラップした鍵では、IV がその中に入っていて、*Key Wrapping Data* のものは読み取られません（[D36](1)）。"
 
 #: docs/interop.md
 msgid "None: the bytes are given as they come. Who unwraps takes the IV from the first 12, or uses AES Key Wrap with Padding."
-msgstr ""
+msgstr "ありません。バイト列は、届いたまま返します。アンラップする側は、最初の 12 バイトから IV を取り出すか、AES Key Wrap with Padding を使います。"
 
 #: docs/interop.md
 msgid "When the server refuses a request for one of these reasons, the hint of the error ([diagnostics](1)) names the setting and the profile; a request refused as malformed in JSON or XML on a connection without a profile, and every hint that names the profiles, also say to detect the server's (`client.detect_profile()`). The profile recognises the server by the *Vendor Identification* `cosmian` and the *Server Name* `Cosmian KMS` of its answer to *Query*, and the version by its *Server Version* (`5.30.0`; measured over TTLV and JSON on 2026-12-10)."
-msgstr ""
+msgstr "サーバーがこれらのどれかの理由でリクエストを拒否すると、エラーのヒント（[診断](1)）が、設定とプロファイルを示します。プロファイルのない接続で、JSON または XML のリクエストが形式の誤りとして拒否された場合と、プロファイルに触れるすべてのヒントは、サーバーのプロファイルを検出すること（`client.detect_profile()`）も示します。プロファイルは、*Query* のレスポンスの *Vendor Identification* `cosmian` と *Server Name* `Cosmian KMS` でサーバーを認識し、*Server Version* でバージョンを認識します（`5.30.0`。2026-12-10 に TTLV と JSON で測定）。"
 
 #: docs/interop.md
 msgid "The quick tests do not exercise key pairs, signatures, MAC, certificates, attribute changes, *Export*/*Import*, *Re-key* or split keys against this server; the complete verification does."
-msgstr ""
+msgstr "簡単なテストは、このサーバーに対して、鍵ペア、署名、MAC、証明書、属性の変更、*Export* と *Import*、*Re-key*、分割鍵を試しません。完全な検証は試します。"
 
 #: docs/interop.md
 msgid "The complete verification"
-msgstr ""
+msgstr "完全な検証"
 
 #: docs/interop.md
 msgid "Each verified server has one page in `docs/interop/`, for Cosmian KMS [`cosmian-kms-5.31.0.md`](1):"
-msgstr ""
+msgstr "検証したサーバーごとに、`docs/interop/` に 1 つのページがあります。Cosmian KMS では [`cosmian-kms-5.31.0.md`](1) です。"
 
 #: docs/interop.md
 msgid "the tables of what was measured, next to what Cosmian's documentation claims (`verifications/claims/cosmian-kms-5.30.0.claims`), with a comment on each row that does not pass: whose it is, and the difference that explains it. Generated, but for the analysis."
-msgstr ""
+msgstr "測定結果の表。Cosmian のドキュメントが対応していると述べているもの（`verifications/claims/cosmian-kms-5.30.0.claims`）を並べ、合格しないそれぞれの行に、誰の問題かと、それを説明する違いについてのコメントを付けています。分析を除き、生成したものです。"
 
 #: docs/interop.md
 msgid "[the differences](1): each one, the evidence, what the standard says and whose it is."
-msgstr ""
+msgstr "[違い](1): それぞれについて、根拠、標準が述べること、誰の問題か。"
 
 #: docs/interop.md
 msgid "[what to change, and where](1): what the library could change for this server, and what to report instead."
-msgstr ""
+msgstr "[何をどこで変えるか](1): このサーバーのためにライブラリで変えられることと、代わりに報告すること。"
 
 #: docs/interop.md
 msgid "[every check](1): what was sent and what came back. Generated."
-msgstr ""
+msgstr "[すべての検査](1): 何を送り、何が返ってきたか。生成したものです。"
 
 #: docs/interop.md
 msgid "To generate the first again (five minutes; 628 checks of the suite `kmip` and 25 of `vendor` in each of six configurations), with the server in a container ([`verifications/cosmian`](1)); the workflow `interop.yml` does the same every night, in the eight languages, and fails if the summary is not the published one:"
-msgstr ""
+msgstr "最初のものをもう一度生成するには（5 分。6 つの構成のそれぞれで、スイート `kmip` の 628 の検査と `vendor` の 25 の検査）、サーバーをコンテナーで動かします（[`verifications/cosmian`](1)）。ワークフロー `interop.yml` が、毎晩、8 つの言語で同じことを行い、要約が公開されているものと異なれば失敗します。"
 
 #: docs/interop.md
 msgid "The second command copies the tables and the checks into the page, and the third takes from it what the server can make."
-msgstr ""
+msgstr "2 つ目のコマンドは、表と検査をページにコピーし、3 つ目は、サーバーが何を作れるかをページから取り出します。"
 
 #: docs/interop.md
 msgid "The same verification in C, [`verifications/c`](1), is how the C ABI is checked against a real server: `kmipkit-verify-c` (built with `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c`) takes the same options and writes the same report. Against Cosmian KMS 5.30.0 both gave the same numbers in each of the six configurations (of 3714 checks, 1834 passed the standard way and 801 more only the flexible way; with the stricter checks of 2026-12-16, 1828 and 807; with those of envelope encryption, 1844 and 815 of 3738; with those of 1.3.0, run in Rust and Python, 1880 and 833 of 3798; with that of the longest response, in the eight languages, 1886 and 833 of 3804: over JSON the library writes masks by name by default, which this server refuses, and its profile writes numbers); the reports are the same line for line, but for how some notes print a value."
-msgstr ""
+msgstr "C での同じ検証 [`verifications/c`](1) で、実際のサーバーに対して C ABI を確認しています。`kmipkit-verify-c`（`cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c` でビルド）は、同じオプションを受け取り、同じレポートを書きます。Cosmian KMS 5.30.0 に対しては、6 つの構成のそれぞれで、両方が同じ数字を出しました（3714 の検査のうち、標準の方法で 1834、柔軟な方法でだけ 801 が合格。2026-12-16 のより厳しい検査では 1828 と 807。エンベロープ暗号化の検査を加えると 3738 のうち 1844 と 815。Rust と Python で実行した 1.3.0 の検査を加えると 3798 のうち 1880 と 833。最長のレスポンスの検査を加えると、8 つの言語で、3804 のうち 1886 と 833。JSON では、ライブラリはデフォルトでマスクを名前で書き、このサーバーはそれを拒否します。プロファイルは数値で書きます）。一部の注記での値の表示方法を除き、レポートは 1 行ずつ同じです。"
 
 #: docs/interop.md
 msgid "The bindings are checked the same way: [`verifications/java`](1), [`verifications/csharp`](2), [`verifications/cpp`](3), [`verifications/python`](4), [`verifications/go`](5) and [`verifications/node`](6) are the same battery written with each binding, with the same options and report. The first reports of the table above were made before C# and C++ had theirs, and none has that of Node.js, which `interop.yml` compares with the rest every night. Against Cosmian KMS 5.30.0, those of Java, Python and Go give the report of Rust and C in the six configurations, and the text of the C report, notes included, but for the values the server makes anew in each run (dates, random bytes)."
-msgstr ""
+msgstr "バインディングも同じ方法で確認しています。[`verifications/java`](1)、[`verifications/csharp`](2)、[`verifications/cpp`](3)、[`verifications/python`](4)、[`verifications/go`](5)、[`verifications/node`](6) は、それぞれのバインディングで書いた同じ検証スイートで、オプションもレポートも同じです。上の表の最初のいくつかのレポートは、C# と C++ のものができる前に作られました。Node.js のものを含むレポートは表になく、`interop.yml` が毎晩、ほかと比較しています。Cosmian KMS 5.30.0 に対して、Java、Python、Go のものは、6 つの構成で Rust と C と同じレポートを出し、サーバーが実行ごとに新しく作る値（日付、ランダムなバイト列）を除き、注記も含めて C のレポートと同じテキストになります。"
 
 #: docs/interop.md
 msgid "What it does differently is in [its page](1), and what the library does about it is one setting, in [its profile](2), and this:"
-msgstr ""
+msgstr "何が異なるかは[そのページ](1)にあります。ライブラリの対処は、[そのプロファイル](2)の 1 つの設定と、次のものです。"
 
 #: docs/interop.md
 msgid "What the server does"
-msgstr ""
+msgstr "サーバーが行うこと"
 
 #: docs/interop.md
 msgid "What KMIPKit does"
-msgstr ""
+msgstr "KMIPKit が行うこと"
 
 #: docs/interop.md
 msgid "How to turn it on"
-msgstr ""
+msgstr "有効にする方法"
 
 #: docs/interop.md
 msgid "*Sign* with the *Digital Signature Algorithm* RSASSA-PSS is refused, `NOT_SUPPORTED` ([E29](1))."
-msgstr ""
+msgstr "*Digital Signature Algorithm* に RSASSA-PSS を指定した *Sign* が、`NOT_SUPPORTED` で拒否されます（[E29](1)）。"
 
 #: docs/interop.md
 msgid "PSS is asked for by its parts only (*Padding Method*, *Hashing Algorithm*, *Mask Generator*, *Salt Length*), which is as KMIP has it: [JWS](1), [platform keys](2) and the [PKCS#11 module](3)."
-msgstr ""
+msgstr "PSS は、KMIP が定めるとおり、その構成要素（*Padding Method*、*Hashing Algorithm*、*Mask Generator*、*Salt Length*）だけで求めます: [JWS](1)、[プラットフォームの鍵](2)、[PKCS#11 モジュール](3)。"
 
 #: docs/interop.md
 msgid "Over KMIP 3.0, *Deactivate* is denied to every user; the same user may *Revoke* and *Destroy*, over 3.0 too: there a *Revoke* whose reason is not a compromise leaves the key *Deactivated*. `retire`, Terraform and the operator send *Deactivate* over 3.0, and fail ([E10](1))."
-msgstr ""
+msgstr "KMIP 3.0 では、*Deactivate* がすべてのユーザーに拒否されます。同じユーザーは、3.0 でも *Revoke* と *Destroy* を行えます。そこでは、理由が危殆化でない *Revoke* により、鍵は *Deactivated* になります。`retire`、Terraform、オペレーターは、3.0 では *Deactivate* を送信するので失敗します（[E10](1)）。"
 
 #: docs/interop.md
 msgid "The errors of the [Terraform provider](1) and of the [operator](2) name the setting to try. Neither changes the version by itself."
-msgstr ""
+msgstr "[Terraform プロバイダー](1)と[オペレーター](2)のエラーが、試すべき設定を示します。どちらも、自分でバージョンを変えることはありません。"
 
 #: docs/interop.md
 msgid "Marking code written for a server"
-msgstr ""
+msgstr "サーバーのために書いたコードの印"
 
 #: docs/interop.md
 msgid "Code that exists only because a particular server (or device) behaves differently from the specification carries a note **at the place where it does so**, in this form:"
-msgstr ""
+msgstr "特定のサーバー（またはデバイス）が仕様と異なる動作をするためだけに存在するコードには、**その場所に**、次の形で注記を付けます。"
 
 #: docs/interop.md
 msgid "Content"
-msgstr ""
+msgstr "内容"
 
 #: docs/interop.md
 msgid "When the difference was observed, `YYYY-MM-DD`."
-msgstr ""
+msgstr "違いを観察した日付、`YYYY-MM-DD`。"
 
 #: docs/interop.md
 msgid "Product and exact version. Several lines if several servers need the same change."
-msgstr ""
+msgstr "製品と正確なバージョン。複数のサーバーが同じ変更を必要とする場合は、複数の行。"
 
 #: docs/interop.md
 msgid "The behaviour added, and what stays as the specification says."
-msgstr ""
+msgstr "加えた動作と、仕様のとおりのままであるもの。"
 
 #: docs/interop.md
 msgid "What the server sent or refused. Facts, not guesses about why."
-msgstr ""
+msgstr "サーバーが何を送り、または拒否したか。理由の推測ではなく、事実です。"
 
 #: docs/interop.md
 msgid "The rule the server departs from, with document and section, so that a reader can check it."
-msgstr ""
+msgstr "サーバーが外れている規則。読者が確認できるように、文書と節を付けます。"
 
 #: docs/interop.md
 msgid "A test that runs without the server and reproduces what it does."
-msgstr ""
+msgstr "サーバーなしで実行でき、その動作を再現するテスト。"
 
 #: docs/interop.md
 msgid "Where what the code does for a server is a setting, the note is in the server's profile instead ([profiles.md](1)): a row of `profiles/<product>/profile.yaml` has the same fields (`date`, `change`, `reason`, `standard`, and `evidence` for `Tested`; the server is the profile's product and the row's versions; [the format](2)). The code that applies the setting keeps a short note that points to it:"
-msgstr ""
+msgstr "コードがサーバーのために行うことが設定である場合、注記は、代わりにサーバーのプロファイルにあります（[profiles.md](1)）。`profiles/<product>/profile.yaml` の行に、同じフィールドがあります（`date`、`change`、`reason`、`standard` と、`Tested` に当たる `evidence`。サーバーは、プロファイルの製品と行のバージョンです。[形式](2)）。設定を適用するコードには、それを指す短い注記を残します。"
 
 #: docs/interop.md
 msgid "Rules:"
-msgstr ""
+msgstr "規則:"
 
 #: docs/interop.md
 msgid "The word `INTEROP` alone on the first line, so that `grep -rn \"INTEROP\" crates/` lists every accommodation in the code."
-msgstr ""
+msgstr "最初の行には、単語 `INTEROP` だけを書きます。`grep -rn \"INTEROP\" crates/` で、コードの中のすべての対応を一覧できます。"
 
 #: docs/interop.md
 msgid "Every note has a row in the table of its server ([Servers tested](1)), and every row that says the library does something has a note, or a row in the server's profile."
-msgstr ""
+msgstr "すべての注記は、サーバーの表に行があります（[テスト済みのサーバー](1)）。ライブラリが何かを行うと述べるすべての行には、注記、またはサーバーのプロファイルの行があります。"
 
 #: docs/interop.md
 msgid "An accommodation must not change what is sent to servers that follow the specification in a way they could reject. If it would, it becomes an option instead of the default."
-msgstr ""
+msgstr "対応が、仕様に従うサーバーに送るものを、サーバーが拒否しうる形に変えてはなりません。そうなる場合は、デフォルトではなく、オプションにします。"
 
 #: docs/interop.md
 msgid "When a server version stops needing a change, the note says so (a second `Date` line; in a profile, the row's `until`); the code is removed when no supported version needs it."
-msgstr ""
+msgstr "サーバーのあるバージョンが変更を必要としなくなったら、注記にそう書きます（2 つ目の `Date` 行。プロファイルでは、行の `until`）。サポート対象のどのバージョンも必要としなくなったら、コードを取り除きます。"
 
 #: docs/client-profiles.md
 msgid "The KMIP client profiles"
-msgstr ""
+msgstr "KMIP のクライアントプロファイル"
 
 #: docs/client-profiles.md
 msgid "*KMIP Profiles* says what a conforming client is: a list of client profiles, each with its clauses, in its chapter 6 (*Conformance*). This page goes through that chapter for KMIP 2.0, 2.1 and 3.0 and says, clause by clause, what the library does and which test shows it."
-msgstr ""
+msgstr "*KMIP Profiles* は、適合するクライアントが何であるかを、第 6 章（*Conformance*）で定めています。クライアントプロファイルの一覧で、それぞれに条項があります。このページは、KMIP 2.0、2.1、3.0 のその章をたどり、条項ごとに、ライブラリが何をするかと、どのテストがそれを示すかを述べます。"
 
 #: docs/client-profiles.md
 msgid "**It is the statement of this project, not a certificate.** Nobody but the project has checked it, and OASIS certifies no product. Only what a test shows is claimed. The clauses are quoted by the numbers they have in the three documents, which are the same unless a row says otherwise."
-msgstr ""
+msgstr "**これは、このプロジェクトの宣言で、認証ではありません。** プロジェクトのほかに確認した人はおらず、OASIS は製品を認証しません。主張するのは、テストが示すものだけです。条項は、3 つの文書での番号で示します。行に別の記載がない限り、番号は 3 つとも同じです。"
 
 #: docs/client-profiles.md
 msgid "The documents are *KMIP Profiles* 2.0 and 2.1, which are OASIS Standards, and *KMIP Profiles* 3.0, **which is not a standard**: it is the Committee Specification Draft 02, of 21 May 2026. The specification of KMIP 3.0 is a draft too. A later one may change what is claimed for 3.0. [The table of the documents](1) has the rest."
-msgstr ""
+msgstr "文書は、OASIS 標準である *KMIP Profiles* 2.0 と 2.1、そして **標準ではない** *KMIP Profiles* 3.0 です。3.0 は、2026 年 5 月 21 日の Committee Specification Draft 02 です。KMIP 3.0 の仕様もドラフトです。3.0 について主張するものは、後の版によって変わることがあります。ほかの情報は、[文書の表](1)にあります。"
 
 #: docs/client-profiles.md
 msgid "What is claimed"
-msgstr ""
+msgstr "主張するもの"
 
 #: docs/client-profiles.md
 msgid "With the [TLS settings below](1). **With the default settings the library claims no profile**: it offers cipher suites that the profiles do not list."
-msgstr ""
+msgstr "[下記の TLS 設定](1)を使った場合です。**デフォルトの設定では、ライブラリはどのプロファイルも主張しません**。プロファイルの一覧にない暗号スイートを提示するためです。"
 
 #: docs/client-profiles.md
 msgid "Mandatory test cases that pass"
-msgstr ""
+msgstr "合格した必須のテストケース"
 
 #: docs/client-profiles.md
 msgid "Shown by"
-msgstr ""
+msgstr "示すもの"
 
 #: docs/client-profiles.md
 msgid "yes, [with the attributes of tapes](1)"
-msgstr ""
+msgstr "はい、[テープの属性を使う場合](1)"
 
 #: docs/client-profiles.md
 msgid "yes, with OpenSSL 3.5 or later"
-msgstr ""
+msgstr "はい、OpenSSL 3.5 以降を使う場合"
 
 #: docs/client-profiles.md
 msgid "[in part](1)"
-msgstr ""
+msgstr "[一部](1)"
 
 #: docs/client-profiles.md
 msgid "*Yes* is a claim: the clauses of the profile are met, and **all** its mandatory test cases pass. *In part* is none: [what is missing](1). The table of the [README](2) is made of this one by `cargo xtask client-profiles`, which counts the cases."
-msgstr ""
+msgstr "*はい* は主張です。プロファイルの条項を満たし、その必須のテストケースの **すべて** に合格します。*一部* は主張ではありません: [欠けているもの](1)。[README](2) の表は、`cargo xtask client-profiles` がこの表から作り、ケースを数えています。"
 
 #: docs/client-profiles.md
 msgid "The tests are of the Rust library. The other seven languages use that same library through its C interface, with the same settings."
-msgstr ""
+msgstr "テストは Rust のライブラリのものです。ほかの 7 つの言語は、C インターフェイスを通して、同じ設定で、同じライブラリを使います。"
 
 #: docs/client-profiles.md
 msgid "A program that uses the library can break a clause that the library keeps: by other TLS settings, or by what it stores. The claim is of the library."
-msgstr ""
+msgstr "ライブラリを使うプログラムは、別の TLS 設定や、保存するものによって、ライブラリが守っている条項に反することがあります。この主張は、ライブラリについてのものです。"
 
 #: docs/client-profiles.md
 msgid "**Tape Library Client is claimed only for a program that gives the key of each tape [the attributes that the library makes for it](1)** when it creates the key, and looks for the key by the ones to locate it. The library cannot do it alone: only the program knows its tapes."
-msgstr ""
+msgstr "**Tape Library Client を主張するのは、プログラムが、鍵を作るときに、それぞれのテープの鍵に[ライブラリがそのために作る属性](1)を与え、検索用の属性で鍵を探す場合だけです。** ライブラリだけでは実現できません。自分のテープを知っているのは、プログラムだけです。"
 
 #: docs/client-profiles.md
 msgid "The TLS settings"
-msgstr ""
+msgstr "TLS の設定"
 
 #: docs/client-profiles.md
 msgid "Each client profile asks for an *Authentication Suite*: the versions of TLS, the cipher suites and who proves who they are. The settings that exist are enough; there is no preset."
-msgstr ""
+msgstr "各クライアントプロファイルは、*Authentication Suite* を求めます。TLS のバージョン、暗号スイート、誰が自身を証明するかです。既存の設定で十分で、専用のプリセットはありません。"
 
 #: docs/client-profiles.md
 msgid "**Basic (3.1) and HTTPS (3.2), with TLS 1.3 only.** The simplest, and the one that also works with a strict FIPS provider ([FIPS 140](1)):"
-msgstr ""
+msgstr "**TLS 1.3 だけを使う Basic（3.1）と HTTPS（3.2）。** 最も簡単で、厳格な FIPS プロバイダーでも機能します（[FIPS 140](1)）。"
 
 #: docs/client-profiles.md
 msgid "Oldest TLS"
