@@ -902,10 +902,8 @@ msgid "`Client::builder` covers TLS and HTTPS. For anything else (a tunnel, a te
 msgstr "`Client::builder` 涵盖 TLS 和 HTTPS。对于其他任何情况（隧道、测试替身、库所没有的传输），请实现 `kmipkit::transport::Transport`，即一个接受已编码的请求并返回已编码的响应的方法，并把它交给 `Client::over`（指明 KMIP 版本）或 `Client::negotiate`（询问版本）："
 
 #: docs/rust/connecting.md
-#, fuzzy
-#| msgid "A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. After a failure that leaves the connection in an unknown state (a timeout, a lost connection, an answer that could not be framed), or an asynchronous call cancelled half way, it drops the transport, and every later call fails at once with kind `Connection` and nothing sent: make a new client. A refusal of the server, a request that could not be written, or a JSON or XML answer that arrived whole but is not KMIP leaves the connection as it was, and the client keeps it. So does an `Error::Configuration` of the transport itself, which says that it sent nothing (a message too large for the tunnel, a tunnel that is not up yet). The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to `aio::Client::over` or, for several tasks, to [`aio::Pool::over`](1)."
 msgid "A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. After a failure that leaves the connection in an unknown state (a timeout, a lost connection, an answer that could not be framed), or an asynchronous call cancelled half way, it drops the transport, and every later call fails at once with kind `Connection` and nothing sent: make a new client. A refusal of the server, a request that could not be written, or a JSON or XML answer that arrived whole but is not KMIP leaves the connection as it was, and the client keeps it. So does an `Error::Configuration` of the transport itself, which says that it sent nothing (a message too large for the tunnel, a tunnel that is not up yet). The error of the transport says the kind of the call's: an `Error::Io` of kind `TimedOut` is `Timeout`, and any other `Connection`; `Error::Handshake` is `Tls`, `Error::Http` is `Http`, and `Error::Framing(DecodeError::other(why))`, from 1.6.0 on, is `InvalidResponse`. The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to `aio::Client::over` or, for several tasks, to [`aio::Pool::over`](1)."
-msgstr "以这种方式创建的客户端，连接是给定的，不能打开另一个：它不会重新连接，也不重复任何内容。如果发生使连接处于未知状态的失败（超时、连接丢失、无法确定边界的响应），或异步调用中途取消，它会丢弃该传输，之后的每个调用都会立即以类别 `Connection` 失败，并且不发送任何内容：请创建新的客户端。服务器的拒绝、无法写出的请求，或完整到达但不是 KMIP 的 JSON 或 XML 响应，会使连接保持原样，客户端继续使用它。传输自身的 `Error::Configuration` 也是如此，它表示没有发送任何内容（消息对隧道来说过大、隧道尚未建立）。异步的对应内容是 `kmipkit::aio::AsyncTransport`，交给 `aio::Client::over`，或在有多个任务时交给 [`aio::Pool::over`](1)。"
+msgstr "以这种方式创建的客户端，连接是给定的，不能打开另一个：它不会重新连接，也不重复任何内容。如果发生使连接处于未知状态的失败（超时、连接丢失、无法确定边界的响应），或异步调用中途取消，它会丢弃该传输，之后的每个调用都会立即以类别 `Connection` 失败，并且不发送任何内容：请创建新的客户端。服务器的拒绝、无法写出的请求，或完整到达但不是 KMIP 的 JSON 或 XML 响应，会使连接保持原样，客户端继续使用它。传输自身的 `Error::Configuration` 也是如此，它表示没有发送任何内容（消息对隧道来说过大、隧道尚未建立）。传输的错误决定调用错误的类别：类别为 `TimedOut` 的 `Error::Io` 是 `Timeout`，其他任何类别的则是 `Connection`；`Error::Handshake` 是 `Tls`，`Error::Http` 是 `Http`，`Error::Framing(DecodeError::other(why))`（自 1.6.0 起）是 `InvalidResponse`。异步的对应内容是 `kmipkit::aio::AsyncTransport`，交给 `aio::Client::over`，或在有多个任务时交给 [`aio::Pool::over`](1)。"
 
 #: docs/rust/connecting.md
 msgid "A transport may also say which encoding its messages travel in (`Transport::encoding`; the library's own say it, and so does the C transport of `kmip_client_over`). The client then knows how a refused request was written, and the [hint](1) of a refusal fits it; one that does not say gets a hint that covers every encoding. What TLS agreed on (`Transport::tls_details`) is a `TlsDetails::new(version)`, with its other two fields set after."
@@ -1073,7 +1071,7 @@ msgstr "这也是发送含有零字节的文本的方法。在请求的字段（
 
 #: docs/rust/requests.md
 msgid "Each tag and each value of an enumeration has its two names: `name()`, that of the specification (`\"Symmetric Key\"`), and `wire_name()`, that of JSON and XML (`\"SymmetricKey\"`); `Enumeration::ENTRIES` and `Mask::FLAGS` are the lists of all. For a tag that is known only when the program runs, `kmipkit::spec` has the same by the tag: `value_name`, `value_wire_name`, `value_from_name`, `value_in_version` and `values_of`. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. The last four, and those names, from 1.6.0 on."
-msgstr ""
+msgstr "每个标签以及枚举的每个值都有两个名称：`name()` 是规范中的名称（`\"Symmetric Key\"`），`wire_name()` 是 JSON 和 XML 中的名称（`\"SymmetricKey\"`）；`Enumeration::ENTRIES` 和 `Mask::FLAGS` 是全部内容的列表。对于在程序运行时才知道的标签，`kmipkit::spec` 按标签提供同样的内容：`value_name`、`value_wire_name`、`value_from_name`、`value_in_version` 和 `values_of`。*PKCS#11 Function* 和 *PKCS#11 Return Code* 使用 PKCS#11 的名称（`C_Initialize`、`OK`），而消息中含有的是它们的编号。后四个函数以及这些名称自 1.6.0 起。"
 
 #: docs/rust/requests.md
 msgid "`Client::exchange_message` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
@@ -1092,10 +1090,8 @@ msgid "A shortcut builds the same request the request form builds ([requests](1)
 msgstr "快捷方法所构造的请求与请求形式所构造的相同（[请求](1)）。每个快捷方法在其参数之外填写什么，在每种语言中都相同，见 [shortcuts.md](2)；在 C、Java、C#、C++、Python、Go 和 Node.js 中如何书写，见 [shortcuts.md](3)。"
 
 #: docs/rust/shortcuts.md
-#, fuzzy
-#| msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"); for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
 msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"), with their refinements. Java, C#, C++ and Go have the other calls too, from 1.6.0 on, with the same arguments; in Python and Node.js the method of each operation takes every field. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
-msgstr "对于客户端发送的 64 个操作，Rust 客户端各有一个调用。各绑定有下面的 24 个开始方法，即程序最常用的那些（标为“全部”）；对于其他操作，以及快捷方法没有涵盖的任何字段，它们使用具有全部内容的请求形式。每个调用及其始终需要的参数，见[操作](1)以及 `kmipkit::Client` 的 rustdoc。"
+msgstr "对于客户端发送的 64 个操作，Rust 客户端各有一个调用。各绑定有下面的 24 个开始方法，即程序最常用的那些（标为“全部”），以及它们的附加设置。自 1.6.0 起，Java、C#、C++ 和 Go 也有其他各调用，参数相同；在 Python 和 Node.js 中，每个操作的方法接受每个字段。每个调用及其始终需要的参数，见[操作](1)以及 `kmipkit::Client` 的 rustdoc。"
 
 #: docs/rust/shortcuts.md
 msgid "Builds"
@@ -2431,7 +2427,7 @@ msgstr "`pool.close()` 关闭连接池（对其所有克隆有效）以及它所
 
 #: docs/rust/concurrency.md
 msgid "`pool.close()` does not wait for the calls under way. `pool.close_and_wait()`, from 1.6.0 on, does, and not for the clients to be dropped. In `aio` it is awaited, and the requests of `send` that wait for a connection are sent too."
-msgstr ""
+msgstr "`pool.close()` 不等待进行中的调用。`pool.close_and_wait()`（自 1.6.0 起）会等待这些调用，但不等待各客户端被丢弃。在 `aio` 中要对它使用 await，并且 `send` 的那些正在等待连接的请求也会发送。"
 
 #: docs/rust/concurrency.md
 msgid "What holds for every pool, in every language (the first connection agrees the version, a broken connection is opened again, a client is held for one unit of work) is in [connections.md](1)."
@@ -3055,7 +3051,7 @@ msgstr "文件在加载之后对程序的其余部分一直有效，`vendors::fi
 
 #: docs/rust/vendors.md
 msgid "`vendors::check(text)` checks the text of a file without loading it, as `kmipkit vendor check` does, and gives the same `LoadError`: there, a file without `format` is refused. From 1.6.0 on."
-msgstr ""
+msgstr "`vendors::check(text)` 检查文件的文本但不加载它，与 `kmipkit vendor check` 相同，并给出同样的 `LoadError`：在这项检查中，没有 `format` 的文件会遭到拒绝。自 1.6.0 起。"
 
 #: docs/rust/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag: `acme.value_named(tag.id(), \"DarkRed\")`, `tag` being the one that `acme.tag_named(\"RackColor\")` gives. From 1.6.0 on."
