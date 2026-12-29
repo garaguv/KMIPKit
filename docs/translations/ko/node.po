@@ -2739,103 +2739,103 @@ msgstr "배치는 메시지 하나입니다. 각각 응답이 오는 대로 받�
 
 #: docs/node/batches.md
 msgid "`client.batch()` makes one; an `AsyncPool` has it too. Every operation is a method of it, which adds its request and gives a `Receipt`:"
-msgstr ""
+msgstr "`client.batch()`가 배치를 만들며, `AsyncPool`에도 있습니다. 모든 작업이 그 메서드이며, 요청을 추가하고 `Receipt`를 줍니다:"
 
 #: docs/node/batches.md
 msgid "[Its settings](1), and `errorContinuation`: what the server does after a failure"
-msgstr ""
+msgstr "[그 설정](1), 그리고 실패한 뒤 서버가 할 일인 `errorContinuation`"
 
 #: docs/node/batches.md
 msgid "Whether `results.payload` gives the payload of every answer, those `get` reads too, each then kept twice. Off by default; in `batch.options` too. From 1.5.0 on."
-msgstr ""
+msgstr "`results.payload`가 `get`이 읽는 것까지 모든 응답의 페이로드를 주는지. 그때는 각각 두 번 보관됩니다. 기본적으로 꺼져 있으며 `batch.options`에도 있습니다. 1.5.0부터."
 
 #: docs/node/batches.md
 msgid "the operations, `batch.add(request)`"
-msgstr ""
+msgstr "작업, `batch.add(request)`"
 
 #: docs/node/batches.md
 msgid "Add one request; give its `Receipt`"
-msgstr ""
+msgstr "요청 하나를 추가하고 그 `Receipt`를 줌"
 
 #: docs/node/batches.md
 msgid "Sends fields of a vendor in that request, after its own, and in no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "그 요청에서만, 자체의 것 뒤에 벤더의 필드를 보냅니다. 다시 호출하면 추가합니다. 1.4.0부터([벤더](1))."
 
 #: docs/node/batches.md
 msgid "Sends it, once, and gives its `BatchResults`. The batch is of that client"
-msgstr ""
+msgstr "한 번 보내고 그 `BatchResults`를 줍니다. 배치는 그 클라이언트의 것입니다"
 
 #: docs/node/batches.md
 msgid "The response of that request, with its type, or throws its error"
-msgstr ""
+msgstr "타입이 있는 그 요청의 응답. 또는 그 오류를 던짐"
 
 #: docs/node/batches.md
 msgid "The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to a request of `addOperation` ([a payload you write yourself](1)). Throws the error of a request the server refused; for a response that was read, a `RangeError`, unless the batch says `keepPayloads`."
-msgstr ""
+msgstr "`get`이 읽을 수 없는 응답의 페이로드를 서버가 보낸 모든 필드가 있는 `Item`으로 주고, `addOperation`의 요청에 대한 응답의 페이로드도 줍니다([직접 쓰는 페이로드](1)). 서버가 거부한 요청이면 그 오류를 던집니다. 읽은 응답이면, 배치에 `keepPayloads`를 지정하지 않은 한 `RangeError`입니다."
 
 #: docs/node/batches.md
 msgid "Its error, or `null`"
-msgstr ""
+msgstr "그 오류, 또는 `null`"
 
 #: docs/node/batches.md
 msgid "The response message as it arrived"
-msgstr ""
+msgstr "도착한 그대로의 응답 메시지"
 
 #: docs/node/batches.md
 msgid "A receipt of another batch is a `RangeError`."
-msgstr ""
+msgstr "다른 배치의 접수 번호는 `RangeError`입니다."
 
 #: docs/node/batches.md
 msgid "A batch is sent once: after that, adding to it and sending it again are an `InvalidRequest`, and another has to be made. If the error of `sendBatch` says that nothing was sent (`error.nothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "배치는 한 번 보냅니다. 그 뒤에 추가하거나 다시 보내는 것은 `InvalidRequest`이며, 다른 배치를 만들어야 합니다. `sendBatch`의 오류가 아무것도 보내지 않았다고 말하면(`error.nothingWasSent`: 요청이 없는 배치, 거부한 요청 훅, 도달할 수 없는 서버) 배치는 그대로 남으며 다시 보낼 수 있습니다."
 
 #: docs/node/batches.md
 msgid "A request is read when it is added. One that the KMIP version of the connection does not have, or that cannot be written, is refused there, and the batch keeps the others. An object can be changed and added again, and a `Buffer` of it can be erased at once."
-msgstr ""
+msgstr "요청은 추가할 때 읽습니다. 연결의 KMIP 버전에 없거나 쓸 수 없는 것은 거기서 거부하며, 배치는 다른 것들을 유지합니다. 객체를 바꿔 다시 추가할 수 있고, 그 `Buffer`는 바로 지울 수 있습니다."
 
 #: docs/node/batches.md
 msgid "`sendBatch` rejects only if the message could not be exchanged. A request that the server refuses is the error of that request alone, thrown by `results.get`: a `ServerError`, or `NotPerformed` if the server skipped it because an earlier one failed. **A program that does not call `get` or `error` for each receipt does not see that something failed.**"
-msgstr ""
+msgstr "`sendBatch`는 메시지를 교환할 수 없었을 때만 거부(reject)됩니다. 서버가 거부한 요청은 그 요청만의 오류이며 `results.get`이 던집니다: `ServerError`, 또는 앞선 것이 실패해 서버가 건너뛰었으면 `NotPerformed`. **접수 번호마다 `get`이나 `error`를 호출하지 않는 프로그램은 무언가가 실패한 것을 보지 못합니다.**"
 
 #: docs/node/batches.md
 msgid "KMIP's default is to stop at the first failure. `BatchErrorContinuationOption.CONTINUE` goes on, and `UNDO` asks the server to undo what was done."
-msgstr ""
+msgstr "KMIP의 기본값은 처음 실패했을 때 멈추는 것입니다. `BatchErrorContinuationOption.CONTINUE`는 계속하고, `UNDO`는 한 것을 되돌리라고 서버에 요청합니다."
 
 #: docs/node/batches.md
 msgid "Chaining requests"
-msgstr ""
+msgstr "요청 연결하기"
 
 #: docs/node/batches.md
 msgid "A request can name what an earlier one of the same batch made:"
-msgstr ""
+msgstr "요청은 같은 배치의 앞선 것이 만든 것을 지정할 수 있습니다:"
 
 #: docs/node/batches.md
 msgid "The object of the request before"
-msgstr ""
+msgstr "앞 요청의 객체"
 
 #: docs/node/batches.md
 msgid "The `n`th identifier of the batch, counting from 0; a negative number counts back"
-msgstr ""
+msgstr "0부터 세어 배치의 `n`번째 식별자. 음수는 뒤에서부터 셈"
 
 #: docs/node/batches.md
 msgid "What an earlier *Encrypt* gave (`Data.DECRYPT`, `Data.HASH`...)"
-msgstr ""
+msgstr "앞선 *Encrypt*가 준 것(`Data.DECRYPT`, `Data.HASH`...)"
 
 #: docs/node/batches.md
 msgid "The `n`th data of the batch, counting from 0; a negative number counts back"
-msgstr ""
+msgstr "0부터 세어 배치의 `n`번째 데이터. 음수는 뒤에서부터 셈"
 
 #: docs/node/batches.md
 msgid "Not every server has these references: Cosmian KMS 5.30.0 takes the one to an earlier output for the data itself ([below](1)). The [battery](2) says what a server does with them."
-msgstr ""
+msgstr "모든 서버에 이런 참조가 있지는 않습니다. Cosmian KMS 5.30.0은 앞선 출력에 대한 참조를 데이터 자체로 봅니다([아래](1)). 서버가 이를 어떻게 하는지는 [검증 모음](2)이 말합니다."
 
 #: docs/node/batches.md
 msgid "Each request answers with its output. `batch.ephemeral(receipt)` asks the server to keep the *Data* of that one, for a later request to name. So data moves to a new key without the plaintext ever reaching the program ([`reencrypt.ts`](1)):"
-msgstr ""
+msgstr "요청마다 그 출력으로 응답합니다. `batch.ephemeral(receipt)`는 나중 요청이 지정할 수 있도록 그 요청의 *Data*를 보관하라고 서버에 요청합니다. 이렇게 하면 평문이 프로그램에 절대 도달하지 않고 데이터가 새 키로 옮겨집니다([`reencrypt.ts`](1)):"
 
 #: docs/node/batches.md
 msgid "**Try it against each server with a test key first.** One that ignores *Ephemeral* returns the plaintext anyway, and one may encrypt something else, as Cosmian KMS 5.30.0 does ([D27](1))."
-msgstr ""
+msgstr "**먼저 테스트 키로 서버마다 시도해 보세요.** *Ephemeral*을 무시하는 서버는 그래도 평문을 반환하며, Cosmian KMS 5.30.0처럼 다른 것을 암호화하는 서버도 있을 수 있습니다([D27](1))."
 
 #: docs/node/batches.md
 msgid "A server performs the requests in the order they were added in. `BatchOptions.anyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -2843,19 +2843,19 @@ msgstr "서버는 추가한 순서대로 요청을 수행합니다. 다른 요�
 
 #: docs/node/batches.md
 msgid "This is KMIP's word for a server that answers later; it has nothing to do with promises. With `asynchronous` in the [`call`](1) (or in the options of a batch), the server may leave the request pending. The call is then a `Pending` error, whose `correlationValue` is what *Poll* and *Cancel* take:"
-msgstr ""
+msgstr "이는 나중에 응답하는 서버를 KMIP가 부르는 말이며, Promise와는 관계가 없습니다. [`call`](1)(또는 배치의 옵션)에 `asynchronous`가 있으면 서버는 요청을 대기 중으로 둘 수 있습니다. 그러면 호출은 `Pending` 오류이며, 그 `correlationValue`를 *Poll*과 *Cancel*이 받습니다:"
 
 #: docs/node/batches.md
 msgid "Every response has `fromPoll`. `client.cancel({ asynchronousCorrelationValue })` gives up on it."
-msgstr ""
+msgstr "모든 응답에 `fromPoll`이 있습니다. `client.cancel({ asynchronousCorrelationValue })`는 이를 포기합니다."
 
 #: docs/node/concurrency.md
 msgid "Pools and the event loop"
-msgstr ""
+msgstr "풀과 이벤트 루프"
 
 #: docs/node/concurrency.md
 msgid "No call that waits for the server blocks the event loop: each gives a promise, and runs on a thread of the library. What a program chooses is how many connections it has."
-msgstr ""
+msgstr "서버를 기다리는 호출은 이벤트 루프를 블록하지 않습니다. 각각 Promise를 주고 라이브러리의 스레드에서 실행됩니다. 프로그램이 고르는 것은 연결이 몇 개인지입니다."
 
 #: docs/node/concurrency.md
 msgid "A `Client`"
@@ -2871,87 +2871,87 @@ msgstr "A `Pool`"
 
 #: docs/node/concurrency.md
 msgid "up to `size`"
-msgstr ""
+msgstr "최대 `size`개"
 
 #: docs/node/concurrency.md
 msgid "Many requests at once"
-msgstr ""
+msgstr "동시에 많은 요청"
 
 #: docs/node/concurrency.md
 msgid "one after the other, in the order of the calls"
-msgstr ""
+msgstr "호출한 순서대로 하나씩"
 
 #: docs/node/concurrency.md
 msgid "as many as `size` at once; the rest wait for their turn"
-msgstr ""
+msgstr "동시에 `size`개까지. 나머지는 차례를 기다림"
 
 #: docs/node/concurrency.md
 msgid "one for each client lent"
-msgstr ""
+msgstr "빌려준 클라이언트마다 하나"
 
 #: docs/node/concurrency.md
 msgid "A script, a job, a program with little to do"
-msgstr ""
+msgstr "스크립트, 배치 작업, 할 일이 적은 프로그램"
 
 #: docs/node/concurrency.md
 msgid "**A server**, and anything with many requests"
-msgstr ""
+msgstr "**서버**, 그리고 요청이 많은 모든 것"
 
 #: docs/node/concurrency.md
 msgid "Several requests that need the same connection, and the [envelope](1)'s fields"
-msgstr ""
+msgstr "같은 연결이 필요한 여러 요청과, [봉투](1)의 필드"
 
 #: docs/node/concurrency.md
 msgid "Has"
-msgstr ""
+msgstr "있는 것"
 
 #: docs/node/concurrency.md
 msgid "every operation"
-msgstr ""
+msgstr "모든 작업"
 
 #: docs/node/concurrency.md
 msgid "`get`, `tryGet` and `use`, which lend clients"
-msgstr ""
+msgstr "클라이언트를 빌려주는 `get`, `tryGet`, `use`"
 
 #: docs/node/concurrency.md
 msgid "[`async-pool.ts`](1) is a whole program."
-msgstr ""
+msgstr "[`async-pool.ts`](1)는 완전한 프로그램입니다."
 
 #: docs/node/concurrency.md
 msgid "`AsyncPool.connect` opens the first connection and agrees on the version; the others are opened when they are needed, and opened again when they are lost."
-msgstr ""
+msgstr "`AsyncPool.connect`는 첫 연결을 열고 버전을 협상합니다. 다른 연결은 필요할 때 열고, 끊기면 다시 엽니다."
 
 #: docs/node/concurrency.md
 msgid "A few connections serve many requests: start with 4 to 8, and look at how long requests wait (`EventKind.POOL_WAITED` of the [trace](1), or the [metrics](2)) before asking for more. A server may limit how many it accepts."
-msgstr ""
+msgstr "연결 몇 개로 많은 요청을 처리합니다. 4개에서 8개로 시작하고, 더 늘리기 전에 요청이 얼마나 기다리는지 보세요([트레이스](1)의 `EventKind.POOL_WAITED`, 또는 [메트릭](2)). 서버가 받아들이는 수를 제한할 수도 있습니다."
 
 #: docs/node/concurrency.md
 msgid "A request waits for a connection without a limit, unless `poolWaitMs` says one: then it is a `PoolTimeout`."
-msgstr ""
+msgstr "요청은 제한 없이 연결을 기다립니다. `poolWaitMs`가 제한을 말하면 그때는 `PoolTimeout`입니다."
 
 #: docs/node/concurrency.md
 msgid "`size`, `idle`, `inUse` and `inFlight` say how the pool is now. `inFlight` can still count a request for a moment after its promise resolves: `close()` is what waits for all of them."
-msgstr ""
+msgstr "`size`, `idle`, `inUse`, `inFlight`는 풀의 현재 상태를 말합니다. `inFlight`는 Promise가 이행된 뒤에도 잠시 요청을 셀 수 있습니다. 모두를 기다리는 것은 `close()`입니다."
 
 #: docs/node/concurrency.md
 msgid "`sendBatch`, `send`, `sendRaw`, `retire`, `detectProfile`, `validateRequest` and `previewRequest` are there too. `serve` is not: it needs a connection of its own."
-msgstr ""
+msgstr "`sendBatch`, `send`, `sendRaw`, `retire`, `detectProfile`, `validateRequest`, `previewRequest`도 있습니다. `serve`는 없습니다. 자체 연결이 필요하기 때문입니다."
 
 #: docs/node/concurrency.md
 msgid "`sendOperation` and `exchange` send [a payload you write yourself](1) and [a message already encoded](2), and `acquire` gives [one connection to keep](3)."
-msgstr ""
+msgstr "`sendOperation`과 `exchange`는 [직접 쓰는 페이로드](1)와 [이미 인코딩된 메시지](2)를 보내고, `acquire`는 [계속 쓸 연결 하나](3)를 줍니다."
 
 #: docs/node/concurrency.md
 msgid "`close()` closes the clients taken with `acquire`, and waits for every request in flight."
-msgstr ""
+msgstr "`close()`는 `acquire`로 가져간 클라이언트를 닫고, 처리 중인 모든 요청을 기다립니다."
 
 #: docs/node/concurrency.md
 msgid "In `Promise.all`, the first request that fails rejects, and the others go on: `Promise.allSettled` tells the outcome of each."
-msgstr ""
+msgstr "`Promise.all`에서는 처음 실패한 요청이 거부(reject)되고 다른 것은 계속됩니다. `Promise.allSettled`는 각각의 결과를 알려 줍니다."
 
 #: docs/node/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `await pool.acquire()` gives an `AsyncClient`, and its `close()` gives the connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on."
-msgstr ""
+msgstr "요청은 각각 비어 있는 아무 연결이나 사용합니다. 서버가 연결에 묶는 세션처럼 같은 연결로 가야 하는 여러 요청에는 `await pool.acquire()`가 `AsyncClient`를 주며, 그 `close()`가 연결을 돌려줍니다. (`pool.get`은 작업 *Get*입니다.) 1.5.0부터."
 
 #: docs/node/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `acquire` waits for one, as long as `Options.poolWaitMs` says."
@@ -2959,35 +2959,35 @@ msgstr "닫을 때까지 **나머지가 쓸 연결이 하나 줄어듭니다.** 
 
 #: docs/node/concurrency.md
 msgid "**A wait that is cancelled** (`pool.acquire({ signal })`) loses no connection: a client that was already on its way goes back by itself."
-msgstr ""
+msgstr "**취소한 대기**(`pool.acquire({ signal })`) 때문에 연결을 잃지는 않습니다. 이미 오고 있던 클라이언트는 스스로 돌아갑니다."
 
 #: docs/node/concurrency.md
 msgid "**Closing it** gives the connection back once its requests in flight end, which is when the promise of `close()` is kept. Do not wait for it inside a request hook of the pool or of the client: it is a `StateError`. One that is lost without closing goes back when the garbage collector takes it."
-msgstr ""
+msgstr "**닫으면** 처리 중인 요청이 끝났을 때 연결을 돌려주며, 그때 `close()`의 Promise가 이행됩니다. 풀이나 클라이언트의 요청 훅 안에서 이를 기다리지 마세요: `StateError`입니다. 닫지 않고 잃어버린 것은 가비지 컬렉터가 수거할 때 돌아갑니다."
 
 #: docs/node/concurrency.md
 msgid "`setSettings`, `setUnreadableAttributes`, `addCredential`, `removeCredential`, `addVendor`, `setTrace` and `setRequestHook` act at once, without a promise, on the requests that take a connection after them. `settings()` gives the settings, without a promise too."
-msgstr ""
+msgstr "`setSettings`, `setUnreadableAttributes`, `addCredential`, `removeCredential`, `addVendor`, `setTrace`, `setRequestHook`은 Promise 없이 바로, 그 뒤에 연결을 가져가는 요청에 적용됩니다. `settings()`도 Promise 없이 설정을 줍니다."
 
 #: docs/node/concurrency.md
 msgid "`AsyncPool.over(transport, version)`, with the same `Transport` as a client ([connecting](1)). It has one connection. The `signal` that `exchange` receives is aborted when nobody waits for the answer any more. An exchange may take 120 seconds, or the `exchangeTimeoutMs` of its call, which `limitNextExchange` is told before it. A `ConfigurationError` that `exchange` throws says that nothing was sent, and the transport stays for the next request."
-msgstr ""
+msgstr "클라이언트에서와 같은 `Transport`를 쓰는 `AsyncPool.over(transport, version)`([연결](1)). 연결이 하나 있습니다. `exchange`가 받는 `signal`은 더 이상 아무도 응답을 기다리지 않을 때 중단(abort)됩니다. 교환에는 120초, 또는 그 호출의 `exchangeTimeoutMs`까지 걸릴 수 있으며, `limitNextExchange`가 그 전에 이를 통지받습니다. `exchange`가 던지는 `ConfigurationError`는 아무것도 보내지 않았다는 뜻이며, 전송 계층은 다음 요청을 위해 남습니다."
 
 #: docs/node/concurrency.md
 msgid "A pool that lends clients"
-msgstr ""
+msgstr "클라이언트를 빌려주는 풀"
 
 #: docs/node/concurrency.md
 msgid "[`pool.ts`](1) is a whole program."
-msgstr ""
+msgstr "[`pool.ts`](1)는 완전한 프로그램입니다."
 
 #: docs/node/concurrency.md
 msgid "`pool.get()` gives a client that `close()` gives back, and `pool.tryGet()` gives `null` instead of waiting. A client that is never closed is never given back: prefer `use`. What a program changes in a lent client lasts until it is given back."
-msgstr ""
+msgstr "`pool.get()`은 `close()`로 돌려주는 클라이언트를 주고, `pool.tryGet()`은 기다리는 대신 `null`을 줍니다. 끝내 닫지 않은 클라이언트는 끝내 돌아오지 않으므로 `use`를 우선하세요. 프로그램이 빌린 클라이언트에서 바꾼 것은 돌려줄 때까지 유지됩니다."
 
 #: docs/node/concurrency.md
 msgid "`await pool.send(request, call)` (from 1.5.0 on) sends one request, made with the class of its operation (`new EncryptRequest({...})`), without taking a client: the pool takes one for it and has it back at the end."
-msgstr ""
+msgstr "`await pool.send(request, call)`(1.5.0부터)은 작업의 클래스로 만든(`new EncryptRequest({...})`) 요청 하나를 클라이언트를 가져가지 않고 보냅니다. 풀이 이를 위해 클라이언트를 하나 쓰고 끝나면 되돌려 받습니다."
 
 #: docs/node/concurrency.md
 msgid "`await pool.validateRequest(request)` and `await pool.previewRequest(request)` (from 1.4.0 on) check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `Options.versions` ([diagnostics](1))."
@@ -2995,103 +2995,103 @@ msgstr "`await pool.validateRequest(request)`와 `await pool.previewRequest(requ
 
 #: docs/node/concurrency.md
 msgid "`pool.close()` closes the clients it lent, each after the call it is in, and waits for them. On a closed pool `size`, `idle` and `inUse` throw a `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is waiting for (a request hook): it is a `StateError`."
-msgstr ""
+msgstr "`pool.close()`는 빌려준 클라이언트를 각각 하고 있는 호출이 끝난 뒤에 닫으며 이를 기다립니다. 닫힌 풀에서 `size`, `idle`, `inUse`는 `StateError`를 던지고, 클라이언트를 기다리는 `get`은 `StateError`로 거부(reject)됩니다. 호출이 기다리는 함수(요청 훅) 안에서 이것이나 `get`을 호출하지 마세요: `StateError`입니다."
 
 #: docs/node/concurrency.md
 msgid "One client from several places"
-msgstr ""
+msgstr "여러 곳에서 쓰는 클라이언트 하나"
 
 #: docs/node/concurrency.md
 msgid "The calls of a client wait for each other, in the order they were made, so `Promise.all` over one client is correct and gains nothing. To change its [settings](1) for some requests while others use it, give them in the `call` of each request."
-msgstr ""
+msgstr "클라이언트의 호출은 한 순서대로 서로 기다리므로, 한 클라이언트에 대한 `Promise.all`은 올바르지만 얻는 것이 없습니다. 다른 곳에서 사용하는 동안 일부 요청의 [설정](1)을 바꾸려면 요청마다 `call`에 주세요."
 
 #: docs/node/concurrency.md
 msgid "`await client.setSettings(...)` waits for the calls before it, and holds for those after it."
-msgstr ""
+msgstr "`await client.setSettings(...)`는 앞의 호출을 기다리고, 그 뒤의 호출에 적용됩니다."
 
 #: docs/node/concurrency.md
 msgid "A request of an `AsyncPool` takes the `signal` of an `AbortController` in its call, and fails with a `CancelledError` when it is aborted, unless its answer arrived first:"
-msgstr ""
+msgstr "`AsyncPool`의 요청은 호출에서 `AbortController`의 `signal`을 받으며, 응답이 먼저 도착하지 않았으면 중단(abort)될 때 `CancelledError`로 실패합니다:"
 
 #: docs/node/concurrency.md
 msgid "One that was waiting for a connection is not sent. The connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1))."
-msgstr ""
+msgstr "연결을 기다리던 것은 보내지 않습니다. 이미 보낸 것의 연결은 닫으며, 다음 요청이 다른 연결을 엽니다. 진행 중인 것이 없는 연결은 열린 채로 남습니다. **그래도 서버가 이를 했을 수 있으며**, 서버에서 되돌리는 것은 없습니다. 다시 보내기 전에 알아내려면, 만든 것을 준 이름으로 *Locate*하거나 바꾼 것의 상태를 읽으세요([무언가를 보냈는지](1))."
 
 #: docs/node/concurrency.md
 msgid "A `CancelledError` is a `KmipError` of the kind `CANCELLED`. Its `nothingWasSent` says whether the request had not left, as when the signal was aborted before the call; and its `cause` is the `reason` of the signal: the `AbortError` of `abort()`, the `TimeoutError` of `AbortSignal.timeout`, or what the program gave `abort`. So an `AbortError` thrown as it is comes from something else that the program aborted with the same signal, a `fetch` for example, and not from this library. `retire`, `sendBatch` and `detectProfile` take the signal in an object of their own, as last argument: `asyncPool.sendBatch(batch, { signal })`."
-msgstr ""
+msgstr "`CancelledError`는 종류가 `CANCELLED`인 `KmipError`입니다. 그 `nothingWasSent`는 호출 전에 시그널이 중단되었을 때처럼 요청이 나가지 않았는지 말합니다. 그 `cause`는 시그널의 `reason`입니다: `abort()`의 `AbortError`, `AbortSignal.timeout`의 `TimeoutError`, 또는 프로그램이 `abort`에 준 것. 따라서 그대로 던져진 `AbortError`는 이 라이브러리가 아니라, 예를 들어 `fetch`처럼 프로그램이 같은 시그널로 중단한 다른 것에서 옵니다. `retire`, `sendBatch`, `detectProfile`은 마지막 인수인 자체 객체로 시그널을 받습니다: `asyncPool.sendBatch(batch, { signal })`."
 
 #: docs/node/concurrency.md
 msgid "Nothing interrupts a request of a `Client`, nor of one lent by a `Pool`: a `signal` in its call is an error. What bounds it is its time, `exchangeTimeoutMs`, for the connection or in one `call`."
-msgstr ""
+msgstr "`Client`나 `Pool`이 빌려준 클라이언트의 요청은 아무것도 중단하지 못합니다. 그 호출의 `signal`은 오류입니다. 이를 제한하는 것은 연결이나 `call` 하나에 대한 시간인 `exchangeTimeoutMs`입니다."
 
 #: docs/node/concurrency.md
 msgid "The package makes its own threads, one for each call in progress of a `Client`, and one for all the requests of an `AsyncPool`; a thread without work ends after ten seconds. Calls that wait for their turn in a client, or for a client of a `Pool`, have none: a list of thousands of values opened at once through a pool of 4 uses 4 threads. What has no such turn takes one for each call in progress, however many there are: the `accept()` of a listener, the `serve` of each connection, and `validateRequest` and `previewRequest` of an `AsyncPool`. A call for which the system gives no thread rejects, and nothing was sent. They are not those of libuv (`UV_THREADPOOL_SIZE` does not matter), so a slow KMS does not hold up files or DNS."
-msgstr ""
+msgstr "패키지는 자체 스레드를 만듭니다: `Client`의 진행 중인 호출마다 하나, `AsyncPool`의 모든 요청에 하나. 할 일이 없는 스레드는 10초 뒤에 끝납니다. 클라이언트에서 차례를 기다리거나 `Pool`의 클라이언트를 기다리는 호출에는 스레드가 없습니다. 크기가 4인 풀로 한꺼번에 여는 값 수천 개의 목록은 스레드 4개를 씁니다. 그런 차례가 없는 것은 몇 개이든 진행 중인 호출마다 하나를 씁니다: 리스너의 `accept()`, 연결마다의 `serve`, `AsyncPool`의 `validateRequest`와 `previewRequest`. 시스템이 스레드를 주지 않은 호출은 거부(reject)되며 아무것도 보내지 않습니다. libuv의 스레드가 아니므로(`UV_THREADPOOL_SIZE`는 관계없음) 느린 KMS가 파일이나 DNS를 막지 않습니다."
 
 #: docs/node/concurrency.md
 msgid "What runs on the event loop is short: checking and copying the arguments, and copying the answer. What asks nothing of the network is synchronous: `Item`, `Attributes`, `Envelope.info`, the profiles. So is what reads a small file: `Envelope.infoFile`, `Profile.fromFile`."
-msgstr ""
+msgstr "이벤트 루프에서 실행되는 것은 짧습니다: 인수를 확인하고 복사하기, 응답을 복사하기. 네트워크에 아무것도 묻지 않는 것은 동기식입니다: `Item`, `Attributes`, `Envelope.info`, 프로필. 작은 파일을 읽는 것도 그렇습니다: `Envelope.infoFile`, `Profile.fromFile`."
 
 #: docs/node/concurrency.md
 msgid "**Worker threads.** Each loads the package for itself; the native library is one for the process. An object of the package cannot be sent to another thread: connect in each. Close what a worker opened before it ends. One that is terminated, or calls `process.exit()`, during a call does no harm to the rest of the process: the call goes on without it until it ends, a request hook or a transport of the worker counts as failed (a request it had not judged is not sent), and the connections it left open stay so until the process ends."
-msgstr ""
+msgstr "**워커 스레드.** 각각 패키지를 따로 불러오며, 네이티브 라이브러리는 프로세스에 하나입니다. 패키지의 객체는 다른 스레드로 보낼 수 없으므로 각각에서 연결하세요. 워커가 연 것은 끝나기 전에 닫으세요. 호출하는 동안 강제로 종료되거나 `process.exit()`을 호출한 워커는 프로세스의 나머지에 해를 끼치지 않습니다. 호출은 끝날 때까지 워커 없이 계속되고, 워커의 요청 훅이나 전송 계층은 실패한 것으로 보며(판단하지 않은 요청은 보내지 않음), 열어 둔 연결은 프로세스가 끝날 때까지 그대로입니다."
 
 #: docs/node/concurrency.md
 msgid "**`cluster` and child processes.** Connect in the child: a connection is not shared."
-msgstr ""
+msgstr "**`cluster`와 자식 프로세스.** 자식에서 연결하세요. 연결은 공유되지 않습니다."
 
 #: docs/node/concurrency.md
 msgid "When the process ends"
-msgstr ""
+msgstr "프로세스가 끝날 때"
 
 #: docs/node/concurrency.md
 msgid "An open client or pool does not keep the process running; a call in progress does, and so does a `Listener` that waits in `accept()`. Close the pool when the server stops, so that the requests in progress end:"
-msgstr ""
+msgstr "열려 있는 클라이언트나 풀은 프로세스를 계속 실행하게 하지 않습니다. 진행 중인 호출은 그렇게 하며, `accept()`에서 기다리는 `Listener`도 그렇습니다. 진행 중인 요청이 끝나도록, 서버가 멈출 때 풀을 닫으세요:"
 
 #: docs/node/server-requests.md
 msgid "A KMIP server can send requests to a client: *Put* gives it an object, *Notify* tells it that attributes of an object changed, and *Query* and *Discover Versions* ask what it supports. The program says what to do with *Put* and *Notify* in a `Handler`; the library answers the rest and writes the responses. The requests arrive over a connection that the server opens to a `Listener` of the program, or over the client's own connection after the two exchange roles."
-msgstr ""
+msgstr "KMIP 서버는 클라이언트에 요청을 보낼 수 있습니다. *Put*은 객체를 주고, *Notify*는 객체의 속성이 바뀌었다고 알리며, *Query*와 *Discover Versions*는 무엇을 지원하는지 묻습니다. 프로그램은 `Handler`에서 *Put*과 *Notify*로 무엇을 할지 말하고, 라이브러리가 나머지에 응답하고 응답을 씁니다. 요청은 서버가 프로그램의 `Listener`로 여는 연결로, 또는 둘이 역할을 바꾼 뒤 클라이언트 자체의 연결로 도착합니다."
 
 #: docs/node/server-requests.md
 msgid "To read them (from 1.5.0 on), set `onMessageExtensions` of the handler. It is called once for each request that has any, before any request of the message is performed, with the operation, the array of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or nothing. If it does not understand one that is critical, it throws `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "이를 읽으려면(1.5.0부터) 핸들러의 `onMessageExtensions`를 설정하세요. 확장이 있는 요청마다 한 번, 메시지의 어떤 요청도 수행하기 전에, 작업, 확장의 배열(각각 *Vendor Identification*, *Criticality Indicator*, *Vendor Extension*이 있는 `MessageExtension`), KMIP 버전과 함께 호출됩니다. 응답에 넣을 확장을 반환하거나 아무것도 반환하지 않습니다. 이해하지 못하는 필수(critical) 확장이 있으면 `ResultReason.UNKNOWN_MESSAGE_EXTENSION`인 `Refusal`을 던지며, 메시지 전체를 거부합니다. 필수인 것이 없을 때의 같은 거부는 무시한다는 뜻입니다. 다른 거부는 모두 메시지 전체를 거부합니다."
 
 #: docs/node/server-requests.md
 msgid "Know what the functions of a handler may do"
-msgstr ""
+msgstr "핸들러의 함수가 할 수 있는 것 알기"
 
 #: docs/node/server-requests.md
 msgid "Choose the address and certificates"
-msgstr ""
+msgstr "주소와 인증서 고르기"
 
 #: docs/node/server-requests.md
 msgid "[On the client's connection](1)"
-msgstr ""
+msgstr "[클라이언트의 연결에서](1)"
 
 #: docs/node/server-requests.md
 msgid "[`examples/listener.ts`](1) accepts the connections a server opens and prints what it is sent. A loop that serves several servers at once, and ends when the listener is closed:"
-msgstr ""
+msgstr "[`examples/listener.ts`](1)는 서버가 여는 연결을 수락하고 받은 것을 출력합니다. 동시에 여러 서버에 서비스하고 리스너를 닫으면 끝나는 루프:"
 
 #: docs/node/server-requests.md
 msgid "`accept()` does the TLS handshake and gives an `AcceptedConnection`, with `peer` (the address of the server) and `peerCertificate` (in DER)."
-msgstr ""
+msgstr "`accept()`는 TLS 핸드셰이크를 하고 `peer`(서버의 주소)와 `peerCertificate`(DER)가 있는 `AcceptedConnection`을 줍니다."
 
 #: docs/node/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecureAcceptAnyone`), the certificate, its dates and its authority are looked at each time. This is in the native library: the one inside the package does it, and one of your own ([which is used](1)) has to be `kmipkit_c` 1.5.1 or newer."
-msgstr ""
+msgstr "1.5.1부터 모든 연결은 핸드셰이크를 온전히 합니다. 리스너는 TLS 세션을 보관하지 않고 세션 티켓도 주지 않습니다. 누구나 받아들이는 것(`insecureAcceptAnyone`)이 아니면, 매번 인증서와 그 날짜, 인증 기관을 확인합니다. 이는 네이티브 라이브러리에 있습니다. 패키지 안의 것은 이렇게 하며, 자체 라이브러리([어느 것을 사용하는지](1))이면 `kmipkit_c` 1.5.1이거나 더 새로운 것이어야 합니다."
 
 #: docs/node/server-requests.md
 msgid "`incoming()`, from 1.4.0 on, only waits for a server to connect, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()` gives the `AcceptedConnection`. A loop that does not wait for `handshake()` accepts the next server meanwhile, so that a slow one holds no other. `close()` of one whose handshake was not made closes its connection, and `closed` says whether the handshake can no longer be made."
-msgstr ""
+msgstr "1.4.0부터 `incoming()`은 서버가 연결하기를 기다리기만 하고 `Incoming`을 줍니다. 그 `peer`는 서버의 주소이고, `handshake()`는 `AcceptedConnection`을 줍니다. `handshake()`를 기다리지 않는 루프는 그동안 다음 서버를 수락하므로, 느린 서버가 다른 서버를 붙잡지 않습니다. 핸드셰이크를 하지 않은 것의 `close()`는 그 연결을 닫으며, `closed`는 핸드셰이크를 더 이상 할 수 없는지 말합니다."
 
 #: docs/node/server-requests.md
 msgid "`serve(handler)` gives a `ServeEnd`: the server closed the connection (`CLOSED`), or gave the roles back (`ROLES_RESTORED`)."
-msgstr ""
+msgstr "`serve(handler)`는 `ServeEnd`를 줍니다: 서버가 연결을 닫았거나(`CLOSED`) 역할을 되돌려주었음(`ROLES_RESTORED`)."
 
 #: docs/node/server-requests.md
 msgid "`listener.close()` ends the `accept` that waits, and releases the port. The connections accepted before go on: `connection.close()` ends each. Its `serve` fails with a `ConnectionFailure` whose `closedHere` is true: the program closed the connection, it was not lost. A function of the handler may call it for its own connection: it does not wait, and `serve` fails when that function has ended. `listener.closed` and `connection.closed` say whether `close` was called."
-msgstr ""
+msgstr "`listener.close()`는 기다리는 `accept`를 끝내고 포트를 놓습니다. 이미 수락한 연결은 계속되며, `connection.close()`가 각각을 끝냅니다. 그 `serve`는 `closedHere`가 참인 `ConnectionFailure`로 실패합니다. 연결이 끊긴 것이 아니라 프로그램이 닫았습니다. 핸들러의 함수가 자신의 연결에 대해 호출할 수도 있습니다. 기다리지 않으며, 그 함수가 끝났을 때 `serve`가 실패합니다. `listener.closed`와 `connection.closed`는 `close`가 호출되었는지 말합니다."
 
 #: docs/node/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeoutMs`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
@@ -3099,79 +3099,79 @@ msgstr "이 읽기 중 첫 번째가 핸드셰이크의 시간(`handshakeTimeout
 
 #: docs/node/server-requests.md
 msgid "A `Handler` is an object, or an instance of a class, with a function for each operation to answer:"
-msgstr ""
+msgstr "`Handler`는 응답할 작업마다 함수가 있는 객체나 클래스의 인스턴스입니다:"
 
 #: docs/node/server-requests.md
 msgid "Is given"
-msgstr ""
+msgstr "받는 것"
 
 #: docs/node/server-requests.md
 msgid "a `PutRequest`: `uniqueIdentifier`, `putFunction` (`PutFunction.NEW` or `REPLACE`), `replacedUniqueIdentifier`, `object`, `attributes`"
-msgstr ""
+msgstr "`PutRequest`: `uniqueIdentifier`, `putFunction`(`PutFunction.NEW`나 `REPLACE`), `replacedUniqueIdentifier`, `object`, `attributes`"
 
 #: docs/node/server-requests.md
 msgid "throw `new Refusal(reason, message)`"
-msgstr ""
+msgstr "`new Refusal(reason, message)`를 던짐"
 
 #: docs/node/server-requests.md
 msgid "a `NotifyRequest`: `uniqueIdentifier`, `attributes` (those that changed), `deletedAttributes`"
-msgstr ""
+msgstr "`NotifyRequest`: `uniqueIdentifier`, `attributes`(바뀐 것), `deletedAttributes`"
 
 #: docs/node/server-requests.md
 msgid "a `QueryRequest`, the KMIP version, and the library's answer"
-msgstr ""
+msgstr "`QueryRequest`, KMIP 버전, 라이브러리의 응답"
 
 #: docs/node/server-requests.md
 msgid "return nothing, or another `QueryResponse`"
-msgstr ""
+msgstr "아무것도 반환하지 않거나 다른 `QueryResponse`를 반환함"
 
 #: docs/node/server-requests.md
 msgid "the KMIP version of each message, before the others"
-msgstr ""
+msgstr "다른 것보다 먼저, 메시지마다의 KMIP 버전"
 
 #: docs/node/server-requests.md
 msgid "nothing waits for it"
-msgstr ""
+msgstr "이를 기다리는 것은 없음"
 
 #: docs/node/server-requests.md
 msgid "the *Message Extensions* of a request, before the requests of the message"
-msgstr ""
+msgstr "메시지의 요청보다 먼저, 요청의 *Message Extensions*"
 
 #: docs/node/server-requests.md
 msgid "nothing, or an array of those to answer with"
-msgstr ""
+msgstr "없음, 또는 응답에 넣을 것의 배열"
 
 #: docs/node/server-requests.md
 msgid "They may be asynchronous: the answer to the server waits for the promise."
-msgstr ""
+msgstr "비동기일 수 있습니다. 서버에 대한 응답이 Promise를 기다립니다."
 
 #: docs/node/server-requests.md
 msgid "A function that is not there is refused as not supported (*Put*, *Notify*) or answered by the library (*Query*)."
-msgstr ""
+msgstr "없는 함수는 지원하지 않는 것으로 거부하거나(*Put*, *Notify*) 라이브러리가 응답합니다(*Query*)."
 
 #: docs/node/server-requests.md
 msgid "What they are given is a copy, key material included: it may be kept, and is then the program's to erase (`request.object?.dispose()`)."
-msgstr ""
+msgstr "받는 것은 키 자료까지 포함한 사본입니다. 보관할 수 있으며, 그러면 지우는 것은 프로그램의 몫입니다(`request.object?.dispose()`)."
 
 #: docs/node/server-requests.md
 msgid "`Refusal` answers with that *Result Reason* (`ResultReason`) and *Result Message*."
-msgstr ""
+msgstr "`Refusal`은 그 *Result Reason*(`ResultReason`)과 *Result Message*로 응답합니다."
 
 #: docs/node/server-requests.md
 msgid "**Any other error** is answered as *General Failure* with a fixed message. Its own text is not sent, because it may tell the server what it should not know. It is a warning of the process (`KmipkitWarning`)."
-msgstr ""
+msgstr "**다른 오류는 모두** 고정된 메시지가 있는 *General Failure*로 응답합니다. 서버가 알지 않는 것이 좋은 것을 알려 줄 수 있으므로 그 자체의 텍스트는 보내지 않습니다. 프로세스의 경고입니다(`KmipkitWarning`)."
 
 #: docs/node/server-requests.md
 msgid "They cannot use the client or the connection that is serving: a `StateError`. They can close the connection."
-msgstr ""
+msgstr "서비스하고 있는 클라이언트나 연결을 사용할 수 없습니다: `StateError`. 연결을 닫을 수는 있습니다."
 
 #: docs/node/server-requests.md
 msgid "A batch of the server stops at the first request that fails, unless it asks to continue; one that asks to undo is refused whole."
-msgstr ""
+msgstr "서버의 배치는 계속하라고 요청하지 않으면 처음 실패한 요청에서 멈춥니다. 되돌리라고 요청하는 것은 전체를 거부합니다."
 
 #: docs/node/server-requests.md
 msgid "Where to listen: `'0.0.0.0:5697'`, or `'127.0.0.1:0'` for any free port (`listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on)"
-msgstr ""
+msgstr "수신할 곳: `'0.0.0.0:5697'`, 또는 비어 있는 아무 포트나 쓰려면 `'127.0.0.1:0'`(1.4.0부터, 어느 것인지는 `listener.port`가 말하고 `listener.address`는 주소 전체를 줌)"
 
 #: docs/node/server-requests.md
 msgid "`certificateFile` and `keyFile`, or `certificatePem` and `keyPem`, or `pkcs12` and `pkcs12Password`"
@@ -3179,11 +3179,11 @@ msgstr "`certificateFile`과 `keyFile`, 또는 `certificatePem`과 `keyPem`, 또
 
 #: docs/node/server-requests.md
 msgid "The certificate the listener presents"
-msgstr ""
+msgstr "리스너가 제시하는 인증서"
 
 #: docs/node/server-requests.md
 msgid "The passphrase of the private key"
-msgstr ""
+msgstr "개인 키의 패스프레이즈"
 
 #: docs/node/server-requests.md
 msgid "`caFile`, `caFiles` (a list) or `caPem`"
@@ -3191,27 +3191,27 @@ msgstr "`caFile`, `caFiles`(목록), `caPem`"
 
 #: docs/node/server-requests.md
 msgid "The authorities whose servers are accepted"
-msgstr ""
+msgstr "그 서버를 받아들이는 인증 기관"
 
 #: docs/node/server-requests.md
 msgid "Accept whoever connects. For tests only: what arrives is key material to trust. `verifiesClients(options)` says whether a listener with the options asks for a certificate: true unless this is set (from 1.4.0 on)."
-msgstr ""
+msgstr "연결하는 누구나 받아들입니다. 테스트에만 사용하세요. 도착하는 것은 신뢰할 키 자료입니다. `verifiesClients(options)`는 이 옵션의 리스너가 인증서를 요구하는지 말합니다. 이를 설정하지 않았으면 참입니다(1.4.0부터)."
 
 #: docs/node/server-requests.md
 msgid "What the servers speak. A path turns `https` on by itself"
-msgstr ""
+msgstr "서버가 쓰는 것. 경로는 스스로 `https`를 켬"
 
 #: docs/node/server-requests.md
 msgid "How long to wait for a server to speak"
-msgstr ""
+msgstr "서버가 말하기를 기다리는 시간"
 
 #: docs/node/server-requests.md
 msgid "How long `accept` waits before a `TimeoutFailure`; accept again. 0 does not wait: it takes a server that has already connected"
-msgstr ""
+msgstr "`TimeoutFailure` 전에 `accept`가 기다리는 시간. 그때는 다시 수락하세요. 0이면 기다리지 않고, 이미 연결한 서버를 받음"
 
 #: docs/node/server-requests.md
 msgid "The longest a whole TLS handshake may take"
-msgstr ""
+msgstr "TLS 핸드셰이크 전체에 걸릴 수 있는 최대 시간"
 
 #: docs/node/server-requests.md
 msgid "120 seconds, or `timeoutMs` if that is longer; none if that is off"
@@ -3219,155 +3219,155 @@ msgstr "120초, `timeoutMs`이 더 길면 그 값. 그 설정이 꺼져 있으�
 
 #: docs/node/server-requests.md
 msgid "The longest a whole message may take, so that who sends a byte now and then cannot hold a connection"
-msgstr ""
+msgstr "메시지 하나 전체에 걸릴 수 있는 최대 시간. 이따금 한 바이트씩 보내는 쪽이 연결을 붙잡을 수 없습니다"
 
 #: docs/node/server-requests.md
 msgid "Mozilla's \"intermediate\" list"
-msgstr ""
+msgstr "Mozilla의 \"intermediate\" 목록"
 
 #: docs/node/server-requests.md
 msgid "The TLS 1.2 and TLS 1.3 suites accepted"
-msgstr ""
+msgstr "받아들이는 TLS 1.2와 TLS 1.3 스위트"
 
 #: docs/node/server-requests.md
 msgid "The largest and most deeply nested message accepted"
-msgstr ""
+msgstr "받아들이는 메시지의 최대 크기와 최대 중첩"
 
 #: docs/node/server-requests.md
 msgid "the standard's forms"
-msgstr ""
+msgstr "표준의 형식"
 
 #: docs/node/server-requests.md
 msgid "How the answers are written in JSON and XML ([`Naming`](1))"
-msgstr ""
+msgstr "JSON과 XML에서 응답을 쓰는 방법([`Naming`](1))"
 
 #: docs/node/server-requests.md
 msgid "Whether the program is told of a request over HTTPS whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request`. From 1.5.0 on."
-msgstr ""
+msgstr "JSON이나 XML을 읽을 수 없는 HTTPS 요청에 `400 Bad Request`로 응답하는 대신, 직접 응답하도록 프로그램에 알리는지. 1.5.0부터."
 
 #: docs/node/server-requests.md
 msgid "A negative time is no limit. A time of 0 is refused, but in `acceptTimeoutMs`, where it does not wait."
-msgstr ""
+msgstr "음의 시간은 제한 없음입니다. 0인 시간은 거부하며, 기다리지 않는다는 뜻인 `acceptTimeoutMs`는 예외입니다."
 
 #: docs/node/server-requests.md
 msgid "A server may ask a client for the roles to be exchanged (*Set Endpoint Role*), and then send its requests over the same connection. `client.serve(handler)` does that, and gives the `ServeEnd`. It needs a connection straight over TLS that stays open: over HTTPS, with `Connection.PER_REQUEST` or over a [transport of the program](1) without `receive` and `reply`, it is a `ConfigurationError` before anything is sent. Waiting for each request is subject to the client's timeout (30 seconds): connect with a negative `timeoutMs` to wait for as long as it takes."
-msgstr ""
+msgstr "서버는 클라이언트에 역할을 바꾸자고 요청하고(*Set Endpoint Role*) 같은 연결로 자신의 요청을 보낼 수 있습니다. `client.serve(handler)`가 이를 하고 `ServeEnd`를 줍니다. 바로 TLS로 하는, 열려 있는 연결이 필요합니다. HTTPS이거나, `Connection.PER_REQUEST`이거나, `receive`와 `reply`가 없는 [프로그램의 전송 계층](1) 위이면, 무언가를 보내기 전에 `ConfigurationError`입니다. 요청마다의 대기에는 클라이언트의 타임아웃(30초)이 적용되므로, 얼마가 걸리든 기다리려면 음의 `timeoutMs`로 연결하세요."
 
 #: docs/node/server-requests.md
 msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "`respond(handler, message)`는 요청 메시지 하나(TTLV)에 응답하고, 돌려보낼 메시지인 `response`와 그 뒤에 클라이언트가 맡는 `EndpointRole`인 `role`을 줍니다. 자체 방식으로 메시지를 받는 프로그램을 위한 것입니다. 세 번째 인수인 `RespondOptions`에는 1970년부터의 초로 된 응답의 *Time Stamp*인 `timeStamp`(주지 않으면 지금)와, 요청을 읽는 한도인 `maxMessageSize`와 `maxDepth`(주지 않으면 16 MiB와 64단계)가 있습니다. 한도를 넘는 요청에는 *Invalid Message*로 응답합니다."
 
 #: docs/node/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` gives null when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "리스너의 연결에서 `receive()`와 `reply(response)`는 `serve`가 하는 일을 한 번에 메시지 하나씩 합니다. 메시지 사이에 무언가를 하는 프로그램을 위한 것입니다. `receive()`는 서버가 연결을 닫았으면 null을 줍니다. 시간과 한도는 리스너의 것입니다."
 
 #: docs/node/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.handOverUnreadable`, `receive()` fails with an `InvalidResponse`, as it does without HTTPS, and the connection goes on: answer with `reply`, and receive again. `serve` ends with that error, unanswered; after `reply` it can be called again. The answer to give is that of `respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "JSON이나 XML을 읽을 수 없는 HTTPS 요청에는 `400 Bad Request`로 응답하며, 프로그램에는 알리지 않습니다. `ListenerOptions.handOverUnreadable`이면 `receive()`가 HTTPS가 아닐 때처럼 `InvalidResponse`로 실패하고 연결은 계속됩니다. `reply`로 응답하고 다시 받으세요. `serve`는 응답하지 않은 채 그 오류로 끝나며, `reply` 뒤에 다시 호출할 수 있습니다. 줄 응답은 KMIP가 아닌 것에 대한 `respond`의 응답인 *Invalid Message*입니다."
 
 #: docs/node/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `receive()` and `serve` fail with an `HttpError`, and the connection is over: the next `receive()` gives null."
-msgstr ""
+msgstr "HTTP 헤드를 읽을 수 없는 요청에는 `400 Bad Request`로, 최대 크기를 넘는 것에는 `413 Content Too Large`로 응답합니다. 그러면 `receive()`와 `serve`가 `HttpError`로 실패하고 연결은 끝납니다. 다음 `receive()`는 null을 줍니다."
 
 #: docs/node/server-requests.md
 msgid "`respond` also serves to test a handler, without a network:"
-msgstr ""
+msgstr "`respond`는 네트워크 없이 핸들러를 테스트하는 데에도 씁니다:"
 
 #: docs/node/server-requests.md
 msgid "An `AsyncPool` does not answer the server's requests: use a listener, or a client of its own."
-msgstr ""
+msgstr "`AsyncPool`은 서버의 요청에 응답하지 않습니다. 리스너나 자체 클라이언트를 사용하세요."
 
 #: docs/node/server-requests.md
 msgid "Credentials in the server's requests are not looked at: TLS authenticates the server when the connection is opened."
-msgstr ""
+msgstr "서버의 요청에 있는 자격 증명은 살펴보지 않습니다. 연결을 열 때 TLS가 서버를 인증합니다."
 
 #: docs/node/server-requests.md
 msgid "Vendor fields in the server's requests are not kept ([vendors.md](1))."
-msgstr ""
+msgstr "서버의 요청에 있는 벤더 필드는 보관하지 않습니다([vendors.md](1))."
 
 #: docs/node/server-requests.md
 msgid "**Tested without a real server.** No server that sends these requests was at hand: the tests play its part with the library's own client."
-msgstr ""
+msgstr "**실제 서버 없이 테스트했습니다.** 이런 요청을 보내는, 쓸 수 있는 서버가 없었습니다. 테스트가 라이브러리 자체의 클라이언트로 그 역할을 합니다."
 
 #: docs/node/probe.md
 msgid "Part of the [Node.js guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing usable on the server. [Its guide](3) says how it measures, what its account needs and how its report is read; this page is how Node.js uses it."
-msgstr ""
+msgstr "[Node.js 가이드](1)의 일부입니다. 프로브는 KMIP 서버에 표준 외에 필요한 것을 측정해 [프로필](2)로 쓰며, 사용할 수 있는 것을 서버에 하나도 남기지 않습니다. 측정하는 방법, 계정에 필요한 것, 보고서를 읽는 방법은 [그 가이드](3)에 있습니다. 이 페이지는 Node.js에서 사용하는 방법입니다."
 
 #: docs/node/probe.md
 msgid "The package brings `kmipkit-probe`:"
-msgstr ""
+msgstr "패키지에는 `kmipkit-probe`가 들어 있습니다:"
 
 #: docs/node/probe.md
 msgid "Its [options](1), files, output and exit codes are those of the command in every language. Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`), where other users do not see them. Ctrl+C and SIGTERM stop the measuring: it destroys what it made and ends ([the rule](2))."
-msgstr ""
+msgstr "그 [옵션](1), 파일, 출력, 종료 코드는 모든 언어에서 그 명령의 것과 같습니다. 비밀번호는 다른 사용자가 볼 수 없는 환경 변수(`KMIPKIT_PROBE_PASSWORD`)로 주세요. Ctrl+C와 SIGTERM은 측정을 멈춥니다. 만든 것을 파기하고 끝납니다([규칙](2))."
 
 #: docs/node/probe.md
 msgid "`probe.command(args, { signal })` runs it inside a program and gives its exit code. It writes on the file descriptors of the process, not on `process.stdout`."
-msgstr ""
+msgstr "`probe.command(args, { signal })`는 프로그램 안에서 이를 실행하고 종료 코드를 줍니다. `process.stdout`이 아니라 프로세스의 파일 디스크립터에 씁니다."
 
 #: docs/node/probe.md
 msgid "`import { run } from 'kmipkit/probe'` is the same. It lasts from some seconds to minutes, off the event loop. [`probe.ts`](1) is a whole program."
-msgstr ""
+msgstr "`import { run } from 'kmipkit/probe'`는 같은 것입니다. 이벤트 루프 밖에서 몇 초에서 몇 분까지 걸립니다. [`probe.ts`](1)는 완전한 프로그램입니다."
 
 #: docs/node/probe.md
 msgid "**What is an error**: only options that cannot be, before anything is sent. A server that does not answer and a run that was stopped are results: `exit` says how it ended and `problems` why."
-msgstr ""
+msgstr "**무엇이 오류인지**: 무언가를 보내기 전의, 있을 수 없는 옵션뿐입니다. 응답하지 않는 서버와 멈춘 실행은 결과입니다. `exit`은 어떻게 끝났는지, `problems`는 이유를 말합니다."
 
 #: docs/node/probe.md
 msgid "`Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, and in `versions` those to measure. Any other field is refused, by its name: the probe decides it."
-msgstr ""
+msgstr "호스트, TLS, 시간, `maxMessageSize`, `maxDepth`, 자격 증명, `httpsPath`가 있고 `versions`에 측정할 버전이 있는 `Options`. 다른 필드는 그 이름을 말하며 거부합니다. 프로브가 정하는 것입니다."
 
 #: docs/node/probe.md
 msgid "The ports of KMIP over TLS and over HTTPS"
-msgstr ""
+msgstr "TLS와 HTTPS로 하는 KMIP의 포트"
 
 #: docs/node/probe.md
 msgid "Which ways to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "측정할 방법: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. TTLV인 것이 있으면 더 많이 알려 줍니다. JSON과 XML을 그것과 비교합니다([없으면](1))."
 
 #: docs/node/probe.md
 msgid "The four"
-msgstr ""
+msgstr "네 가지 모두"
 
 #: docs/node/probe.md
 msgid "The [vendor tables](1) of the product, `'cosmian'`"
-msgstr ""
+msgstr "제품의 [벤더 표](1), `'cosmian'`"
 
 #: docs/node/probe.md
 msgid "What the profile says the product is"
-msgstr ""
+msgstr "프로필이 말하는 제품"
 
 #: docs/node/probe.md
 msgid "What the server says"
-msgstr ""
+msgstr "서버가 말하는 것"
 
 #: docs/node/probe.md
 msgid "The identifier of the run, in the names of its objects, and the date of the notes"
-msgstr ""
+msgstr "객체의 이름에 들어가는 실행의 식별자와, 메모의 날짜"
 
 #: docs/node/probe.md
 msgid "New, today"
-msgstr ""
+msgstr "새것, 오늘"
 
 #: docs/node/probe.md
 msgid "The file that lists the run's objects as it goes. It must not be there: if it is, nothing is measured and `exit` is `ProbeExit.FAILED`. The program removes it when a run ends well ([below](1))"
-msgstr ""
+msgstr "진행하면서 실행의 객체를 기록하는 파일. 이미 있으면 안 됩니다. 있으면 아무것도 측정하지 않고 `exit`은 `ProbeExit.FAILED`입니다. 실행이 잘 끝나면 프로그램이 제거합니다([아래](1))"
 
 #: docs/node/probe.md
 msgid "Send nothing that creates or changes anything"
-msgstr ""
+msgstr "무언가를 만들거나 바꾸는 것을 아무것도 보내지 않음"
 
 #: docs/node/probe.md
 msgid "Keep every exchange, without secrets, in `result.transcript`; or play one back"
-msgstr ""
+msgstr "시크릿을 뺀 모든 교환을 `result.transcript`에 보관하거나, 하나를 재생함"
 
 #: docs/node/probe.md
 msgid "A function told each request before it is sent"
-msgstr ""
+msgstr "요청을 보내기 전에 매번 통지받는 함수"
 
 #: docs/node/probe.md
 msgid "An `AbortSignal` that stops the run: its objects are destroyed first"
-msgstr ""
+msgstr "실행을 멈추는 `AbortSignal`: 그 객체를 먼저 파기함"
 
 #: docs/node/probe.md
 msgid "`ProbeExit.DONE`, `ProbeExit.FAILED` or `ProbeExit.NEEDS_PERSON`"
@@ -3375,103 +3375,103 @@ msgstr "`ProbeExit.DONE`, `ProbeExit.FAILED` 또는 `ProbeExit.NEEDS_PERSON`"
 
 #: docs/node/probe.md
 msgid "Whether it was stopped, its identifier, and why it did not end with `DONE`"
-msgstr ""
+msgstr "멈췄는지, 그 식별자, `DONE`으로 끝나지 않은 이유"
 
 #: docs/node/probe.md
 msgid "What the server said of itself"
-msgstr ""
+msgstr "서버가 자신에 대해 말한 것"
 
 #: docs/node/probe.md
 msgid "A `ProbeFinding` for each setting: `setting`, `outcome`, `value`, `why`, `text`, `evidence`, `details`"
-msgstr ""
+msgstr "설정마다 `ProbeFinding`: `setting`, `outcome`, `value`, `why`, `text`, `evidence`, `details`"
 
 #: docs/node/probe.md
 msgid "A `ProbeObservation` for what no setting changes: `subject`, `verdict`, `text`..."
-msgstr ""
+msgstr "어떤 설정으로도 바뀌지 않는 것에 대한 `ProbeObservation`: `subject`, `verdict`, `text`..."
 
 #: docs/node/probe.md
 msgid "A `ProbeObject` for each object it made, with what `remains` of it; a `ProbeLost` where it cannot know"
-msgstr ""
+msgstr "만든 객체마다, 무엇이 남았는지(`remains`) 있는 `ProbeObject`. 알 수 없는 곳에는 `ProbeLost`"
 
 #: docs/node/probe.md
 msgid "The profile and the report (Markdown), as text"
-msgstr ""
+msgstr "텍스트로 된 프로필과 보고서(Markdown)"
 
 #: docs/node/probe.md
 msgid "The exchanges, and where a run played back differed"
-msgstr ""
+msgstr "교환들과, 재생한 실행이 어디서 달랐는지"
 
 #: docs/node/probe.md
 msgid "The form of the standard works"
-msgstr ""
+msgstr "표준의 형식이 동작함"
 
 #: docs/node/probe.md
 msgid "The server needs `value`"
-msgstr ""
+msgstr "서버에 `value`가 필요함"
 
 #: docs/node/probe.md
 msgid "None does: for a person"
-msgstr ""
+msgstr "동작하는 것이 없음: 사람이 볼 것"
 
 #: docs/node/probe.md
 msgid "No answer needed the setting; it was not measured (`why`)"
-msgstr ""
+msgstr "이 설정이 필요한 응답이 없었음. 측정하지 않음(`why`)"
 
 #: docs/node/probe.md
 msgid "One transport or version needs what another refuses"
-msgstr ""
+msgstr "한 전송 방식이나 버전에 필요한 것을 다른 것이 거부함"
 
 #: docs/node/probe.md
 msgid "`verdict` is a `ProbeVerdict`: `AS_STANDARD`, `DEVIATES`, `NOT_SUPPORTED` or `UNCLEAR`. `remains` is a `ProbeRemains`: `NOTHING`, `RECORD` (a record in the state *Destroyed*, which KMIP cannot erase), `UNUSABLE`, or `LEFT`: it may still be usable, clean up."
-msgstr ""
+msgstr "`verdict`는 `ProbeVerdict`입니다: `AS_STANDARD`, `DEVIATES`, `NOT_SUPPORTED`, `UNCLEAR`. `remains`는 `ProbeRemains`입니다: `NOTHING`, `RECORD`(*Destroyed* 상태의 기록이며 KMIP로는 지울 수 없음), `UNUSABLE`, `LEFT`(아직 사용할 수 있는 것일 수 있으므로 정리하세요)."
 
 #: docs/node/probe.md
 msgid "A process that is killed leaves the objects of that moment. With `ledger`, or with the `run` of its names, `cleanup` destroys them, and nothing else:"
-msgstr ""
+msgstr "강제로 종료된 프로세스는 그 순간의 객체를 남깁니다. `ledger`나 그 이름의 `run`이 있으면 `cleanup`이 이들을 파기하며, 다른 것은 파기하지 않습니다:"
 
 #: docs/node/vendors.md
 msgid "Part of the [Node.js guide](1). KMIP lets a product add tags of its own and values to the enumerations. Two products may give one number different meanings, so the library takes a vendor's number for nothing until the program says whose it is. A program that uses only what KMIP defines needs nothing of this page. The design, and how a vendor's tables are added: [vendors.md](2)."
-msgstr ""
+msgstr "[Node.js 가이드](1)의 일부입니다. KMIP에서 제품은 자체 태그와 열거형의 값을 추가할 수 있습니다. 두 제품이 한 번호에 다른 뜻을 줄 수 있으므로, 라이브러리는 누구의 것인지 프로그램이 말할 때까지 벤더의 번호를 아무것으로도 보지 않습니다. KMIP가 정의하는 것만 사용하는 프로그램에는 이 페이지의 어떤 것도 필요 없습니다. 설계와 벤더의 표를 추가하는 방법: [vendors.md](2)."
 
 #: docs/node/vendors.md
 msgid "The package has an object for each product that the library has the tables of: today one, `Cosmian`, for Cosmian KMS, read at version 5.30.0."
-msgstr ""
+msgstr "패키지에는 라이브러리에 표가 있는 제품마다 객체가 있습니다: 현재 하나, 버전 5.30.0에서 읽은 Cosmian KMS의 `Cosmian`."
 
 #: docs/node/vendors.md
 msgid "Its name, `'Cosmian KMS'`"
-msgstr ""
+msgstr "그 이름, `'Cosmian KMS'`"
 
 #: docs/node/vendors.md
 msgid "The tags it adds: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`"
-msgstr ""
+msgstr "추가하는 태그: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`"
 
 #: docs/node/vendors.md
 msgid "The values it adds to that enumeration"
-msgstr ""
+msgstr "그 열거형에 추가하는 값"
 
 #: docs/node/vendors.md
 msgid "Its *Certificate Attributes* ([below](1))"
-msgstr ""
+msgstr "그 *Certificate Attributes*([아래](1))"
 
 #: docs/node/vendors.md
 msgid "A vendor's value goes where the standard ones go. A vendor's tag makes an `Item`, and goes among attributes with `addItem`."
-msgstr ""
+msgstr "벤더의 값은 표준의 값이 들어가는 곳에 넣습니다. 벤더의 태그는 `Item`을 만들며, `addItem`으로 속성 사이에 넣습니다."
 
 #: docs/node/vendors.md
 msgid "A field of the request with a vendor's tag goes in `call: { extensions: [item] }`, or, in a batch, to one request with `batch.extensions(receipt, [item])`."
-msgstr ""
+msgstr "벤더의 태그가 있는 요청의 필드는 `call: { extensions: [item] }`에, 또는 배치에서는 `batch.extensions(receipt, [item])`으로 요청 하나에 넣습니다."
 
 #: docs/node/vendors.md
 msgid "What a response has with a vendor's tag is in `response.extensions`, or among its attributes."
-msgstr ""
+msgstr "응답에 있는 벤더의 태그가 있는 것은 `response.extensions`나 그 속성 사이에 있습니다."
 
 #: docs/node/vendors.md
 msgid "The pair is the type `VendorAttributeName`, and the value a `VendorAttributeValue`. A list of attributes takes one with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "쌍은 타입 `VendorAttributeName`이고 값은 `VendorAttributeValue`입니다. 속성 목록은 `addVendorAttribute(name, value)`로 하나를 받습니다. Cosmian KMS의 이름은 각각 벤더가 있는 상수입니다([목록](1)). 1년 동안 유효한 인증서:"
 
 #: docs/node/vendors.md
 msgid "Integer: a whole one of 32 bits"
-msgstr ""
+msgstr "Integer: 32비트 정수"
 
 #: docs/node/vendors.md
 msgid "For a server that was given another vendor, write the pair: `['other', Cosmian.Attribute.TAG[1]]`."
@@ -3479,19 +3479,19 @@ msgstr "다른 벤더를 지정한 서버에는 쌍을 쓰세요: `['other', Cos
 
 #: docs/node/vendors.md
 msgid "Cosmian KMS 5.30.0 refuses the attributes that KMIP has for the subject of *Certify* and reads a structure of its own, with 24 fields. `Cosmian.certificateAttributes` builds it from those the program gives (their type is `CertificateAttributesFields`, exported from 1.4.0 on):"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0은 *Certify*의 주체에 대해 KMIP에 있는 속성을 거부하고, 필드가 24개인 자체 구조체를 읽습니다. `Cosmian.certificateAttributes`는 프로그램이 준 필드로 이를 만듭니다(그 타입은 1.4.0부터 내보내는 `CertificateAttributesFields`):"
 
 #: docs/node/vendors.md
 msgid "[`certificate.ts`](1) sends it when `KMIP_PROFILE` names Cosmian KMS. It is an adaptation to one server, recorded in [interop.md](2), and nothing sends it unless the program does."
-msgstr ""
+msgstr "[`certificate.ts`](1)는 `KMIP_PROFILE`이 Cosmian KMS를 지정할 때 이를 보냅니다. [interop.md](2)에 기록한, 한 서버에 맞춘 것이며, 프로그램이 보내지 않으면 아무것도 이를 보내지 않습니다."
 
 #: docs/node/vendors.md
 msgid "`vendors` in the options, or `client.addVendor(...)`, says which products the server is: a name, or `{ product, version }`. It never changes what a request means. It names the vendor's values in traces and previews, reads its names in JSON and XML, writes them with `extensionNames: ExtensionNames.BY_NAME`, and with a `version` refuses what that version does not have. A [profile](1) declares its product."
-msgstr ""
+msgstr "옵션의 `vendors`나 `client.addVendor(...)`는 서버가 어떤 제품인지 말합니다: 이름, 또는 `{ product, version }`. 요청의 뜻을 바꾸는 일은 절대 없습니다. 트레이스와 미리 보기에서 벤더의 값에 이름을 붙이고, JSON과 XML에서 그 이름을 읽고, `extensionNames: ExtensionNames.BY_NAME`이면 이름으로 쓰며, `version`이 있으면 그 버전에 없는 것을 거부합니다. [프로필](1)은 자신의 제품을 지정합니다."
 
 #: docs/node/vendors.md
 msgid "`vendorProducts()` lists the products the library has, `vendorProduct('cosmian')` gives the full name of one, and `vendorTag(product, name)` and `vendorValue(product, tag, name)` the numbers of the names a vendor writes (0 if not known)."
-msgstr ""
+msgstr "`vendorProducts()`는 라이브러리에 있는 제품을 나열하고, `vendorProduct('cosmian')`은 하나의 전체 이름을, `vendorTag(product, name)`과 `vendorValue(product, tag, name)`은 벤더가 쓰는 이름의 숫자를 줍니다(모르면 0)."
 
 #: docs/node/vendors.md
 msgid "`vendorTags(product)` and `vendorValues(product)` list everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
@@ -3507,7 +3507,7 @@ msgstr "제품 자체의 열거형은 이름이 그 태그의 이름이며, KMIP
 
 #: docs/node/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.addOperation`, whose answer `BatchResults.get` gives. From 1.4.0 on. Both take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "다른 것과 같은 호출입니다: 연결의 버전, 자격 증명, 헤더와 그 오류, 트레이스. 라이브러리는 작업이 무엇을 하는지 알 수 없으므로, 아무것도 보내지 않았을 때만 요청을 다시 보냅니다. 배치에서는 `Batch.addOperation`이며, 그 응답은 `BatchResults.get`이 줍니다. 1.4.0부터. 둘 다 프로그램 자체의 페이로드를 위해 KMIP 작업의 번호도 받습니다([요청](1))."
 
 #: docs/node/vendors.md
 msgid "The extensions of the answer that are not critical come in `messageExtensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and `sendOperation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -3515,103 +3515,103 @@ msgstr "응답의 확장 중 필수(critical)가 아닌 것은 프로그램이 �
 
 #: docs/node/vendors.md
 msgid "A vendor's field is kept in a payload and among attributes, not inside another structure of KMIP ([vendors.md](1))."
-msgstr ""
+msgstr "벤더의 필드는 페이로드와 속성 사이에서는 보관하며, KMIP의 다른 구조체 안에서는 보관하지 않습니다([vendors.md](1))."
 
 #: docs/node/diagnostics.md
 msgid "Part of the [Node.js guide](1). How to find out why something does not work, in the order that usually finds it soonest. The same tools in every language are in [diagnostics.md](2); the failures met first are in [troubleshooting](3)."
-msgstr ""
+msgstr "[Node.js 가이드](1)의 일부입니다. 무언가가 동작하지 않는 이유를 알아내는 방법을, 보통 가장 빨리 찾는 순서로 설명합니다. 모든 언어의 같은 도구는 [diagnostics.md](2)에, 처음에 만나는 실패는 [문제 해결](3)에 있습니다."
 
 #: docs/node/diagnostics.md
 msgid "The error and its hint"
-msgstr ""
+msgstr "오류와 그 힌트"
 
 #: docs/node/diagnostics.md
 msgid "Print the whole error: `String(error)` has the message and the hint, which names the setting or the method to look at, and `error.detail` what OpenSSL or the operating system said ([errors](1))."
-msgstr ""
+msgstr "오류 전체를 출력하세요. `String(error)`에는 메시지와, 살펴볼 설정이나 메서드의 이름을 말하는 힌트가 있고, `error.detail`에는 OpenSSL이나 운영 체제가 말한 것이 있습니다([오류](1))."
 
 #: docs/node/diagnostics.md
 msgid "`validateRequest` makes every check `send` makes and sends nothing. `previewRequest` gives the whole message as text, with the size of its Byte Strings and not their value, and `(hidden)` in the place of a password:"
-msgstr ""
+msgstr "`validateRequest`는 `send`가 하는 모든 확인을 하고 아무것도 보내지 않습니다. `previewRequest`는 메시지 전체를 텍스트로 주며, Byte String은 값이 아니라 크기로, 비밀번호 자리에는 `(hidden)`으로 나옵니다:"
 
 #: docs/node/diagnostics.md
 msgid "Both work without a server too, over a transport that sends nothing ([requests](1))."
-msgstr ""
+msgstr "둘 다 아무것도 보내지 않는 전송 계층 위에서 서버 없이도 동작합니다([요청](1))."
 
 #: docs/node/diagnostics.md
 msgid "`trace` in the options, or `client.setTrace(function)` later, gives a function an `Event` as each thing happens:"
-msgstr ""
+msgstr "옵션의 `trace`나 나중에 하는 `client.setTrace(function)`은 일이 일어날 때마다 함수에 `Event`를 줍니다:"
 
 #: docs/node/diagnostics.md
 msgid "A message is about to be sent"
-msgstr ""
+msgstr "메시지를 곧 보냄"
 
 #: docs/node/diagnostics.md
 msgid "A message arrived"
-msgstr ""
+msgstr "메시지가 도착함"
 
 #: docs/node/diagnostics.md
 msgid "The connection is opened again"
-msgstr ""
+msgstr "연결을 다시 엶"
 
 #: docs/node/diagnostics.md
 msgid "A request is sent again, or connecting is tried again"
-msgstr ""
+msgstr "요청을 다시 보내거나 연결을 다시 시도함"
 
 #: docs/node/diagnostics.md
 msgid "A call failed"
-msgstr ""
+msgstr "호출이 실패함"
 
 #: docs/node/diagnostics.md
 msgid "A call ended, well or not: what [metrics](1) are made of"
-msgstr ""
+msgstr "잘되었든 아니든 호출이 끝남: [메트릭](1)을 만드는 것"
 
 #: docs/node/diagnostics.md
 msgid "A call waited for a connection of a pool"
-msgstr ""
+msgstr "호출이 풀의 연결을 기다렸음"
 
 #: docs/node/diagnostics.md
 msgid "`event.text` is all of it as text."
-msgstr ""
+msgstr "`event.text`는 텍스트로 된 그 전체입니다."
 
 #: docs/node/diagnostics.md
 msgid "**It never shows** a key, data, an IV, a signature or a password: only the size of the first ones, and `(hidden)` for a password. It does show names, identifiers and numbers."
-msgstr ""
+msgstr "키, 데이터, IV, 서명, 비밀번호를 **절대 보여 주지 않습니다.** 앞의 것들은 크기만, 비밀번호는 `(hidden)`만 보여 줍니다. 이름, 식별자, 숫자는 보여 줍니다."
 
 #: docs/node/diagnostics.md
 msgid "It is told a moment after the thing happens, and nothing waits for it: a slow function delays the rest of the program, not the exchange. What it throws is a warning of the process."
-msgstr ""
+msgstr "일이 일어나고 잠시 뒤에 통지받으며 이를 기다리는 것은 없습니다. 느린 함수는 교환이 아니라 프로그램의 나머지를 늦춥니다. 던진 것은 프로세스의 경고입니다."
 
 #: docs/node/diagnostics.md
 msgid "`setTrace(null)` stops it."
-msgstr ""
+msgstr "`setTrace(null)`이 이를 멈춥니다."
 
 #: docs/node/diagnostics.md
 msgid "The library can say what it does, for all the clients at once. The logs are off by default. **Without touching the program**, to the standard error or to a file:"
-msgstr ""
+msgstr "라이브러리는 모든 클라이언트에 대해 한꺼번에 자신이 하는 일을 말할 수 있습니다. 로그는 기본적으로 꺼져 있습니다. **프로그램을 건드리지 않고** 표준 오류나 파일로:"
 
 #: docs/node/diagnostics.md
 msgid "**From the program**, to a function, for the logger it has:"
-msgstr ""
+msgstr "**프로그램에서**, 프로그램에 있는 로거를 위해 함수로:"
 
 #: docs/node/diagnostics.md
 msgid "Each call that failed: its message, its kind and its hint"
-msgstr ""
+msgstr "실패한 호출마다: 그 메시지, 종류, 힌트"
 
 #: docs/node/diagnostics.md
 msgid "What the library tolerated: a request sent again, a connection opened again"
-msgstr ""
+msgstr "라이브러리가 넘어간 것: 다시 보낸 요청, 다시 연 연결"
 
 #: docs/node/diagnostics.md
 msgid "Connections opened and closed, pools, profiles, listeners"
-msgstr ""
+msgstr "열고 닫은 연결, 풀, 프로필, 리스너"
 
 #: docs/node/diagnostics.md
 msgid "Each request and response in short, the settings in force, the technical detail of each failure"
-msgstr ""
+msgstr "요청과 응답마다의 요약, 적용 중인 설정, 실패마다의 기술적인 세부 정보"
 
 #: docs/node/diagnostics.md
 msgid "Each message as text without its secrets, and the steps of TLS"
-msgstr ""
+msgstr "시크릿을 뺀 텍스트로 된 메시지마다와, TLS의 단계"
 
 #: docs/node/diagnostics.md
 msgid "A line (`LogLine`) starts with `conn=N call=M`, so that the lines of one request can be told from the others. It never has a secret; it does have host names and the names and identifiers of objects. What the program sets wins over the environment, which is read once. The logs are of the whole process: a worker thread that turns them on takes them from the function they had, and once it ends their lines go nowhere until another thread turns them on. Do it on the thread that lasts. `LogLevel` has the numbers that the C library gives the levels; no function here takes them. More: [the library's logs](1)."
