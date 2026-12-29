@@ -125,8 +125,8 @@ for (;;) {
 `incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor
 or, on Windows, a `SOCKET`), for an option that the listener has no setting for.
 It is for a native module: Node.js sets no option of a socket it did not open.
-The socket stays the library's: it is not closed, read nor written, nor used
-after the handshake.
+The socket stays the library's: do not close it, read from it or write to it,
+nor use it after the handshake.
 
 ## Behind a balancer
 
@@ -206,7 +206,7 @@ to continue; one that asks to undo is refused whole.
 | `keyPassphrase` | none | The passphrase of the private key |
 | `caFile`, `caFiles` (a list) or `caPem` | required | The authorities whose servers are accepted. A revocation list in them is refused by `Listener.bind`: nobody would look at it |
 | `serverNames` (a list) | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses. From 1.6.0 on |
-| `crlFile`, `crlFiles` (a list), `crlPem` | none: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on |
+| `crlFile`, `crlFiles` (a list), `crlPem` | none: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on |
 | `maxHandshakes`, `maxHandshakesPerAddress` | 64, 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on |
 | `insecureAcceptAnyone` | `false` | Accept whoever connects. For tests only: what arrives is key material to trust. `verifiesClients(options)` says whether a listener with the options asks for a certificate: true unless this is set (from 1.4.0 on). |
 | `encoding`, `https`, `httpsPath` | TTLV over TLS | What the servers speak. A path turns `https` on by itself |

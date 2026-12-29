@@ -109,10 +109,6 @@ GetAttributesResponse read = client.GetAttributes(key)
 client.DeleteAttribute(key, tier).Send();
 ```
 
-Operations without shortcuts (*Query*, *Export*, *Import*, *Derive Key*...) use
-the request form (`client.Query(new QueryRequest()...)`), listed in
-[operations](operations.md).
-
 ## The other operations
 
 From 1.6.0 on there is one for each other operation too, which takes what Rust's
