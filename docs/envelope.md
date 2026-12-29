@@ -186,7 +186,7 @@ paths, and stream: memory stays at two segments whatever the size.
   it leads to.
 - **There is no lock: programs that write the same file have to take turns.** Of two that
   rewrap it at once, the one that ends later usually fails, and the file is whole and
-  moved. No system looks and renames in one step, so if both do it in the same
+  under its new key. No system looks and renames in one step, so if both do it in the same
   instant the later one replaces the other: two rewraps have the same data, for
   the key of the later, but what another program had just put there is lost.
 - What is opened or rewrapped, and what `info_file` reads, is a regular file:

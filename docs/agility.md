@@ -626,8 +626,8 @@ way with Cosmian KMS 5.30.0.
 - **What the data says of its key and its parameters is not believed** (from 1.6.0 on), since the
   new data has a good tag whatever the old was. The data is decrypted only if its key is the
   one in use, or one it replaced, and it has a tag that the server checks (GCM, CCM,
-  ChaCha20-Poly1305), of 12 bytes at least and as long as the *Tag Length* says, if the
-  parameters of the data or the key's own say one. If neither the data nor its key says the
+  ChaCha20-Poly1305), of 12 bytes at least and, if the parameters of the data or the
+  key's own say a *Tag Length*, of exactly that length. If neither the data nor its key says the
   mode, the server chooses it, and the tag has to be there: to say the mode yourself, give the
   old key with its parameters, as below. Other data is refused, and no
   *Decrypt* is sent. Which keys it replaced, the *Replaced Object Link* of each says, from the key in
