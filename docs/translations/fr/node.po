@@ -1035,31 +1035,31 @@ msgstr "`Client.over(transport, version)` donne un client qui remet chaque messa
 
 #: docs/node/connecting.md
 msgid "`exchange` gives the response message or a promise of it. What it throws fails that request as a `ConnectionFailure` with the text of the error."
-msgstr ""
+msgstr "`exchange` donne le message de réponse ou une promesse de celui-ci. Ce qu'il lève fait échouer cette requête comme une `ConnectionFailure` avec le texte de l'erreur."
 
 #: docs/node/connecting.md
 msgid "`exchange` also receives an `AbortSignal`, its second argument, of use in an `AsyncPool` ([there](1)): a client waits for each exchange until it ends."
-msgstr ""
+msgstr "`exchange` reçoit aussi un `AbortSignal`, son deuxième argument, utile dans un `AsyncPool` ([là](1)) : un client attend chaque échange jusqu'à ce qu'il finisse."
 
 #: docs/node/connecting.md
 msgid "`version` is the KMIP version to speak; without it, the server is asked with a first exchange."
-msgstr ""
+msgstr "`version` est la version de KMIP à parler ; sans elle, on la demande au serveur avec un premier échange."
 
 #: docs/node/connecting.md
 msgid "Nothing is sent twice and nothing is opened again. Once an exchange fails, the transport is closed and every later call is a `ConnectionFailure`: a late answer must not be read as the answer to the next request. Make a new client then."
-msgstr ""
+msgstr "Rien n'est envoyé deux fois et rien n'est rouvert. Une fois qu'un échange échoue, le transport est fermé et tout appel ultérieur est une `ConnectionFailure` : une réponse tardive ne doit pas être lue comme la réponse à la requête suivante. Construisez alors un nouveau client."
 
 #: docs/node/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `throw new ConfigurationError(why)`. The call fails with one too, whose `nothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "Un transport qui découvre, avant d'écrire quoi que ce soit, qu'il ne peut pas envoyer (un message trop grand pour le tunnel, un tunnel qui n'est pas encore établi) le dit avec `throw new ConfigurationError(why)`. L'appel échoue aussi avec une telle erreur, dont le `nothingWasSent` est vrai. Le transport n'est pas fermé : l'appel suivant l'utilise. À partir de la 1.5.0."
 
 #: docs/node/connecting.md
 msgid "`exchange` cannot use the client that called it: a `StateError`."
-msgstr ""
+msgstr "`exchange` ne peut pas utiliser le client qui l'a appelé : une `StateError`."
 
 #: docs/node/connecting.md
 msgid "`request` is the whole message, key material included: the transport owns it, and can erase it."
-msgstr ""
+msgstr "`request` est le message entier, matériel de clé compris : il est au transport, qui peut l'effacer."
 
 #: docs/node/connecting.md
 msgid "A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Read each time that is."
@@ -1067,19 +1067,19 @@ msgstr "Un `TlsDetails` : ce dont a convenu TLS pour la connexion qu'a ouverte 
 
 #: docs/node/connecting.md
 msgid "Called before `exchange` for a call of a client with `exchangeTimeoutMs`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true, or a promise of it. A pool keeps the time itself, and only tells it."
-msgstr ""
+msgstr "Appelé avant `exchange` pour un appel d'un client avec `exchangeTimeoutMs`, avec ce que peut prendre cet échange (négatif : aucune limite). C'est le transport qui la fait respecter, puisque la bibliothèque ne peut pas interrompre `exchange`, et il renvoie vrai, ou une promesse de cela. Un pool tient lui-même le temps, et ne fait que le lui dire."
 
 #: docs/node/connecting.md
 msgid "Such a call is a `ConfigurationError`, nothing sent"
-msgstr ""
+msgstr "Un tel appel est une `ConfigurationError`, sans rien envoyer"
 
 #: docs/node/connecting.md
 msgid "The next request of the server (null: it closed the connection) and the response to it, or promises of them, for [`client.serve`](1)."
-msgstr ""
+msgstr "La requête suivante du serveur (null : il a fermé la connexion) et la réponse à celle-ci, ou des promesses de celles-ci, pour [`client.serve`](1)."
 
 #: docs/node/connecting.md
 msgid "`serve` is a `ConfigurationError`, nothing sent"
-msgstr ""
+msgstr "`serve` est une `ConfigurationError`, sans rien envoyer"
 
 #: docs/node/connecting.md
 msgid "`maxMessageSize` and `maxDepth`"
@@ -1091,19 +1091,19 @@ msgstr "Un transport sur un flux lit les 8 premiers octets de la réponse, deman
 
 #: docs/node/connecting.md
 msgid "`AsyncPool.over(transport, version)` is the same for a pool, whose requests then go one after the other."
-msgstr ""
+msgstr "`AsyncPool.over(transport, version)` est la même chose pour un pool, dont les requêtes vont alors l'une après l'autre."
 
 #: docs/node/requests.md
 msgid "Requests, responses and attributes"
-msgstr ""
+msgstr "Requêtes, réponses et attributs"
 
 #: docs/node/requests.md
 msgid "Part of the [Node.js guide](1). What a request and a response are made of, and how each piece of KMIP is written in TypeScript."
-msgstr ""
+msgstr "Fait partie du [guide de Node.js](1). De quoi sont faites une requête et une réponse, et comment s'écrit chaque pièce de KMIP en TypeScript."
 
 #: docs/node/requests.md
 msgid "Build a request first and send it later"
-msgstr ""
+msgstr "Construire d'abord une requête et l'envoyer plus tard"
 
 #: docs/node/requests.md
 msgid "[More than the fields: `call`](1)"
@@ -1111,11 +1111,11 @@ msgstr "[Plus que les champs : `call`](1)"
 
 #: docs/node/requests.md
 msgid "Every operation has a request class and a response class (`CreateRequest`, `CreateResponse`), generated from the same tables as those of the other languages. The fields have the names of the specification in camel case. A method of the client takes them in an object."
-msgstr ""
+msgstr "Chaque opération a une classe de requête et une classe de réponse (`CreateRequest`, `CreateResponse`), générées à partir des mêmes tables que celles des autres langages. Les champs ont les noms de la spécification en camel case. Une méthode du client les prend dans un objet."
 
 #: docs/node/requests.md
 msgid "`Identifier`: a `string`, or an [`Id`](1)"
-msgstr ""
+msgstr "`Identifier` : une `string`, ou un [`Id`](1)"
 
 #: docs/node/requests.md
 msgid "`string` (an `Id` only for the forms that are not text)"
@@ -1123,11 +1123,11 @@ msgstr "`string` (un `Id` seulement pour les formes qui ne sont pas du texte)"
 
 #: docs/node/requests.md
 msgid "`number`. `0` is \"not given\" where KMIP has no such value."
-msgstr ""
+msgstr "`number`. `0` est « non donné » là où KMIP n'a pas une telle valeur."
 
 #: docs/node/requests.md
 msgid "A 64-bit number"
-msgstr ""
+msgstr "Un nombre de 64 bits"
 
 #: docs/node/requests.md
 msgid "`number` or `bigint`"
@@ -1135,91 +1135,91 @@ msgstr "`number` ou `bigint`"
 
 #: docs/node/requests.md
 msgid "A Boolean"
-msgstr ""
+msgstr "Un Boolean"
 
 #: docs/node/requests.md
 msgid "`Uint8Array` (a `Buffer` is one). *Data* can also be a `DataSource` in a batch ([batches](1))."
-msgstr ""
+msgstr "`Uint8Array` (un `Buffer` en est un). *Data* peut aussi être une `DataSource` dans un lot ([lots](1))."
 
 #: docs/node/requests.md
 msgid "seconds since 1970-01-01 UTC, `number` or `bigint`: `Math.floor(date.getTime() / 1000)`. A `Date` is a `TypeError`."
-msgstr ""
+msgstr "en secondes depuis 1970-01-01 UTC, `number` ou `bigint` : `Math.floor(date.getTime() / 1000)`. Une `Date` est une `TypeError`."
 
 #: docs/node/requests.md
 msgid "seconds, a `bigint`"
-msgstr ""
+msgstr "en secondes, un `bigint`"
 
 #: docs/node/requests.md
 msgid "A structure, or the object (*Symmetric Key*, *Certificate*...)"
-msgstr ""
+msgstr "Une structure, ou l'objet (*Symmetric Key*, *Certificate*...)"
 
 #: docs/node/requests.md
 msgid "an array"
-msgstr ""
+msgstr "un tableau"
 
 #: docs/node/requests.md
 msgid "A field left out, `null` or `undefined` is not sent. One that did not come is `null`."
-msgstr ""
+msgstr "Un champ omis, `null` ou `undefined` n'est pas envoyé. Celui qui n'est pas venu est `null`."
 
 #: docs/node/requests.md
 msgid "Every response also has `rawTtlv`, `rawJson` and `rawXml` (the whole message as it arrived, in the encoding of the connection; the others are `null`), `extensions` (the fields with a vendor's tag) and `unreadAttributes` (what a lenient client could not read: [settings](1)). `console.log` and `JSON.stringify` of a response show none of the five: look at each by its name."
-msgstr ""
+msgstr "Chaque réponse a aussi `rawTtlv`, `rawJson` et `rawXml` (le message entier tel qu'il est arrivé, dans l'encodage de la connexion ; les autres sont `null`), `extensions` (les champs avec le tag d'un fournisseur) et `unreadAttributes` (ce qu'un client tolérant n'a pas pu lire : [paramètres](1)). Ni `console.log` ni `JSON.stringify` d'une réponse ne montrent aucun des cinq : regardez chacun par son nom."
 
 #: docs/node/requests.md
 msgid "What a request holds is read when it is sent. A response is a copy: it stays valid after the client is closed. A zero byte in a text of the server is U+FFFD there; an `Item` has the text whole."
-msgstr ""
+msgstr "Ce que contient une requête est lu à son envoi. Une réponse est une copie : elle reste valide après la fermeture du client. Un octet zéro dans un texte du serveur y est U+FFFD ; un `Item` a le texte entier."
 
 #: docs/node/requests.md
 msgid "Almost every identifier is the text a server returned. `Id` makes the other forms:"
-msgstr ""
+msgstr "Presque tous les identifiants sont le texte qu'a renvoyé un serveur. `Id` fait les autres formes :"
 
 #: docs/node/requests.md
 msgid "In a batch, the object of the request before ([batches](1)). `Id.placeholder(value)` gives another value of the enumeration `UniqueIdentifier`."
-msgstr ""
+msgstr "Dans un lot, l'objet de la requête d'avant ([lots](1)). `Id.placeholder(value)` donne une autre valeur de l'énumération `UniqueIdentifier`."
 
 #: docs/node/requests.md
 msgid "In a batch, the `n`th identifier of the batch, counting from 0; a negative number counts back"
-msgstr ""
+msgstr "Dans un lot, le `n`ième identifiant du lot, en comptant à partir de 0 ; un nombre négatif compte à rebours"
 
 #: docs/node/requests.md
 msgid "KMIP 3.0: a *Reference*"
-msgstr ""
+msgstr "KMIP 3.0 : une *Reference*"
 
 #: docs/node/requests.md
 msgid "KMIP 3.0: the object whose *Name* is the text"
-msgstr ""
+msgstr "KMIP 3.0 : l'objet dont le *Name* est le texte"
 
 #: docs/node/requests.md
 msgid "`null` or `undefined` as the identifier of a [shortcut](1) (`client.destroy(null)`, `batch.get(null)`) is a `TypeError`: without an identifier, in a batch, the server takes the object of the request before. Write `Id.placeholder()` when it is what you mean. An empty text is sent as it is, and the server says that there is no such object. `certify` takes `null` with a `certificateRequestValue`, which has the key in it. A request object is sent as written, and so is an operation whose fields are all optional (`client.archive()`): without an identifier, the server uses the placeholder. `null` as the data is a `TypeError` too, and an empty `Uint8Array` is no data. It is right where the call gives a digest (`digestedData`) or says that it is a part of a longer operation (`correlationValue`, `initIndicator`, `finalIndicator`)."
-msgstr ""
+msgstr "`null` ou `undefined` comme identifiant d'un [raccourci](1) (`client.destroy(null)`, `batch.get(null)`) est une `TypeError` : sans identifiant, dans un lot, le serveur prend l'objet de la requête d'avant. Écrivez `Id.placeholder()` quand c'est ce que vous voulez dire. Un texte vide est envoyé tel quel, et c'est le serveur qui dit qu'il n'y a pas un tel objet. `certify` accepte `null` avec une `certificateRequestValue`, qui contient la clé. Un objet de requête est envoyé tel qu'il est écrit, et une opération dont tous les champs sont facultatifs (`client.archive()`) aussi : sans identifiant, le serveur utilise le placeholder. `null` comme données est aussi une `TypeError`, et un `Uint8Array` vide est l'absence de données. C'est correct là où l'appel donne un hash (`digestedData`) ou dit qu'il est une partie d'une opération plus longue (`correlationValue`, `initIndicator`, `finalIndicator`)."
 
 #: docs/node/requests.md
 msgid "`id.kind` is a member of `IdKind`. A form the KMIP version of the connection does not have is refused before it is sent. Inside an item built by hand, `Item.uniqueIdentifier(tag, text, client.version)` writes an identifier as that version does."
-msgstr ""
+msgstr "`id.kind` est un membre d'`IdKind`. Une forme que n'a pas la version de KMIP de la connexion est refusée avant l'envoi. À l'intérieur d'un item construit à la main, `Item.uniqueIdentifier(tag, text, client.version)` écrit un identifiant comme le fait cette version."
 
 #: docs/node/requests.md
 msgid "`Attributes` is a list of items, each an attribute. Its `add...` methods check that the attribute can have that type, and return the list, so that they chain. Whether the version of the connection has it is checked when the request is sent."
-msgstr ""
+msgstr "`Attributes` est une liste d'items, chacun un attribut. Ses méthodes `add...` vérifient que l'attribut peut avoir ce type, et renvoient la liste, pour qu'elles s'enchaînent. Si la version de la connexion l'a se vérifie à l'envoi de la requête."
 
 #: docs/node/requests.md
 msgid "*Cryptographic Usage Mask*, what `usage` of a shortcut adds"
-msgstr ""
+msgstr "*Cryptographic Usage Mask*, ce qu'ajoute le `usage` d'un raccourci"
 
 #: docs/node/requests.md
 msgid "an attribute whose value is of that type: `(tag, value)`"
-msgstr ""
+msgstr "un attribut dont la valeur est de ce type : `(tag, value)`"
 
 #: docs/node/requests.md
 msgid "a Date Time, an Interval"
-msgstr ""
+msgstr "un Date Time, un Interval"
 
 #: docs/node/requests.md
 msgid "any item, sent as it is and not checked: for what a server accepts that KMIP does not say"
-msgstr ""
+msgstr "n'importe quel item, envoyé tel quel et sans vérification : pour ce qu'un serveur accepte et que KMIP ne dit pas"
 
 #: docs/node/requests.md
 msgid "`new Attributes(...items)` makes a list with copies of the items. A list is read with `length`, `at(index)`, iteration, `has(tag)`, `get(tag)` (the first with that tag, or `null`), `getAll(tag)` and `name` (the text of the first *Name*). What is read is a copy. `clone()` copies the list, to change it apart."
-msgstr ""
+msgstr "`new Attributes(...items)` fait une liste avec des copies des items. Une liste se lit avec `length`, `at(index)`, l'itération, `has(tag)`, `get(tag)` (le premier avec ce tag, ou `null`), `getAll(tag)` et `name` (le texte du premier *Name*). Ce qui en est lu est une copie. `clone()` copie la liste, pour la changer à part."
 
 #: docs/node/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `fromItem` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
@@ -1227,19 +1227,19 @@ msgstr "C'est le premier attribut de ce nom qui est lu, et `null` si la liste n'
 
 #: docs/node/requests.md
 msgid "An `Item` is a tag, a type and a value, or a structure of items: anything the specification defines."
-msgstr ""
+msgstr "Un `Item` est un tag, un type et une valeur, ou une structure d'items : tout ce que définit la spécification."
 
 #: docs/node/requests.md
 msgid "`Item.structure(tag, ...children)`; `item.add(...children)` adds more"
-msgstr ""
+msgstr "`Item.structure(tag, ...children)` ; `item.add(...children)` en ajoute d'autres"
 
 #: docs/node/requests.md
 msgid "`Item.integer`, `Item.longInteger`, `Item.bigInteger` (a `bigint`, or the bytes of the two's complement)"
-msgstr ""
+msgstr "`Item.integer`, `Item.longInteger`, `Item.bigInteger` (un `bigint`, ou les octets du complément à deux)"
 
 #: docs/node/requests.md
 msgid "`Item.text`, `Item.bytes`. The text of an item can have a zero character (`'\\0'`), from 1.4.0 on, but it cannot be written in XML; a text field of a request or a structure refuses one"
-msgstr ""
+msgstr "`Item.text`, `Item.bytes`. Le texte d'un item peut avoir un caractère zéro (`'\\0'`), à partir de la 1.4.0, mais il ne peut pas s'écrire en XML ; un champ de texte d'une requête ou d'une structure le refuse"
 
 #: docs/node/requests.md
 msgid "`Item.dateTime` (seconds), `Item.dateTimeExtended` (microseconds), `Item.interval` (seconds)"
@@ -1247,71 +1247,71 @@ msgstr "`Item.dateTime` (secondes), `Item.dateTimeExtended` (microsecondes), `It
 
 #: docs/node/requests.md
 msgid "*Link*"
-msgstr ""
+msgstr "*Link*"
 
 #: docs/node/requests.md
 msgid "`Item.link(linkType, uniqueIdentifier, version)`; `item.asLink()` reads one, in the form of any version"
-msgstr ""
+msgstr "`Item.link(linkType, uniqueIdentifier, version)` ; `item.asLink()` en lit un, dans la forme de n'importe quelle version"
 
 #: docs/node/requests.md
 msgid "`Item.protocolVersion(version)`; read with `getProtocolVersion()`"
-msgstr ""
+msgstr "`Item.protocolVersion(version)` ; se lit avec `getProtocolVersion()`"
 
 #: docs/node/requests.md
 msgid "`Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, a `DecodeLimits`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it fails with `InvalidArgument`. One of the two left out, or 0, is 16 MiB or 64 levels. Without the object, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
-msgstr ""
+msgstr "`Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, une `DecodeLimits` : le plus grand nombre d'octets lus, dans les trois encodages, et l'imbrication la plus profonde (au plus 128) ; au-delà de l'un ou de l'autre, il échoue avec `InvalidArgument`. Celui des deux qui est omis, ou 0, est 16 MiB ou 64 niveaux. Sans l'objet, du TTLV de n'importe quelle taille et du JSON et du XML jusqu'à 16 MiB, imbriqués sur 64 niveaux au plus. À partir de la 1.4.0"
 
 #: docs/node/requests.md
 msgid "`item.tag`, `item.type` (an `ItemType`)"
-msgstr ""
+msgstr "`item.tag`, `item.type` (un `ItemType`)"
 
 #: docs/node/requests.md
 msgid "`getInteger()`, `getLongInteger()`, `getEnumeration()`, `getBoolean()`, `getDateTime()`, `getInterval()`, `getText()`, `getBytes()`: `null` if it is not of that type. Or `value`, whatever the type."
-msgstr ""
+msgstr "`getInteger()`, `getLongInteger()`, `getEnumeration()`, `getBoolean()`, `getDateTime()`, `getInterval()`, `getText()`, `getBytes()` : `null` s'il n'est pas de ce type. Ou `value`, quel que soit le type."
 
 #: docs/node/requests.md
 msgid "`length`, `at(index)`, iteration, `child(tag)` (the first directly inside), `children(tag)`, `find(tag)` (the first at any depth)"
-msgstr ""
+msgstr "`length`, `at(index)`, l'itération, `child(tag)` (le premier directement à l'intérieur), `children(tag)`, `find(tag)` (le premier à n'importe quelle profondeur)"
 
 #: docs/node/requests.md
 msgid "`item.keyBytes(version)`: the *Key Material* of a key or a secret, in a format whose material is bytes, not wrapped. Anything else is an `InvalidArgument` whose hint says what to read instead (a certificate's bytes are its `child(Tag.CERTIFICATE_VALUE)`)."
-msgstr ""
+msgstr "`item.keyBytes(version)` : le *Key Material* d'une clé ou d'un secret, dans un format dont le matériel est des octets, non enveloppé. Toute autre chose est une `InvalidArgument` dont l'indication dit ce qu'il faut lire à la place (les octets d'un certificat sont son `child(Tag.CERTIFICATE_VALUE)`)."
 
 #: docs/node/requests.md
 msgid "`item.describe()`, one item on each line; `String(item)`, all on one line. `item.describe({ vendors: [Cosmian.PRODUCT] })` writes what is of those products by its name instead of its number (from 1.4.0 on)"
-msgstr ""
+msgstr "`item.describe()`, un item sur chaque ligne ; `String(item)`, tous sur une seule ligne. `item.describe({ vendors: [Cosmian.PRODUCT] })` écrit ce qui est de ces produits par son nom au lieu de son numéro (à partir de la 1.4.0)"
 
 #: docs/node/requests.md
 msgid "`item.encode(encoding?, naming?)`: a `Buffer` of TTLV, or of the UTF-8 text of JSON or XML"
-msgstr ""
+msgstr "`item.encode(encoding?, naming?)` : un `Buffer` de TTLV, ou du texte UTF-8 de JSON ou de XML"
 
 #: docs/node/requests.md
 msgid "What is read from an item is a copy: changing it does not change its parent, and the reverse. `item.clone()` copies the whole."
-msgstr ""
+msgstr "Ce qui est lu d'un item est une copie : la changer ne change pas son parent, et l'inverse non plus. `item.clone()` copie le tout."
 
 #: docs/node/requests.md
 msgid "`item.equals(other)` compares tag, type and value all the way down. `===` compares the two objects."
-msgstr ""
+msgstr "`item.equals(other)` compare le tag, le type et la valeur à tous les niveaux. `===` compare les deux objets."
 
 #: docs/node/requests.md
 msgid "`describe()`, `String(item)`, `console.log(item)` and `JSON.stringify(item)` show the size of a Byte String or a Big Integer, which may be a key, and nothing of a password. `encode`, `value` and `getBytes()` give the value."
-msgstr ""
+msgstr "`describe()`, `String(item)`, `console.log(item)` et `JSON.stringify(item)` montrent la taille d'un Byte String ou d'un Big Integer, qui peut être une clé, et rien d'un mot de passe. `encode`, `value` et `getBytes()` donnent la valeur."
 
 #: docs/node/requests.md
 msgid "An item is memory of the library. It is erased and freed when the object is collected, or at once with `item.dispose()`, which `Attributes` has too ([what is erased](1))."
-msgstr ""
+msgstr "Un item est de la mémoire de la bibliothèque. Elle est effacée et libérée quand le ramasse-miettes prend l'objet, ou immédiatement avec `item.dispose()`, qu'a aussi `Attributes` ([ce qui est effacé](1))."
 
 #: docs/node/requests.md
 msgid "`naming` (`Naming`) says, for JSON and XML, which vendors' names are understood and how enumerations are written ([vendors](1))."
-msgstr ""
+msgstr "`naming` (`Naming`) dit, pour JSON et XML, les noms de quels fournisseurs sont compris et comment s'écrivent les énumérations ([fournisseurs](1))."
 
 #: docs/node/requests.md
 msgid "Every structure of KMIP can be written and read [by its fields](1). Those a program builds most also have a function that gives the item:"
-msgstr ""
+msgstr "Chaque structure de KMIP peut s'écrire et se lire [par ses champs](1). Celles que construit le plus un programme ont aussi une fonction qui donne l'item :"
 
 #: docs/node/requests.md
 msgid "*Cryptographic Parameters*, every field optional (`CryptographicParametersFields`)"
-msgstr ""
+msgstr "*Cryptographic Parameters*, tous les champs facultatifs (`CryptographicParametersFields`)"
 
 #: docs/node/requests.md
 msgid "`cryptographicParameters` of Encrypt, Sign, MAC...; an attribute"
@@ -1319,19 +1319,19 @@ msgstr "les `cryptographicParameters` d'Encrypt, Sign, MAC... ; un attribut"
 
 #: docs/node/requests.md
 msgid "*Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`)"
-msgstr ""
+msgstr "*Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`)"
 
 #: docs/node/requests.md
 msgid "Adjust Attribute, Delete Attribute"
-msgstr ""
+msgstr "Adjust Attribute, Delete Attribute"
 
 #: docs/node/requests.md
 msgid "*Key Block* in the clear (`KeyBlockFields`)"
-msgstr ""
+msgstr "*Key Block* en clair (`KeyBlockFields`)"
 
 #: docs/node/requests.md
 msgid "the objects, from the same fields"
-msgstr ""
+msgstr "les objets, à partir des mêmes champs"
 
 #: docs/node/requests.md
 msgid "`register` ([keys](1))"
@@ -1339,15 +1339,15 @@ msgstr "`register` ([clés](1))"
 
 #: docs/node/requests.md
 msgid "An enumeration takes any number, a vendor's too. A value of the wrong type is a `TypeError` that names the field; a field of KMIP 3.0 (`kemAlgorithm`, `deterministic`...) makes a request of an older version fail before anything leaves."
-msgstr ""
+msgstr "Une énumération prend n'importe quel nombre, aussi celui d'un fournisseur. Une valeur du mauvais type est une `TypeError` qui nomme le champ ; un champ de KMIP 3.0 (`kemAlgorithm`, `deterministic`...) fait échouer une requête d'une version antérieure avant que quoi que ce soit parte."
 
 #: docs/node/requests.md
 msgid "`types` (also `kmipkit/types`) has each structure the Rust API has as a type, as a plain object with the same fields: `types.usageLimits`, `types.keyWrappingSpecification`, `types.digest`, `types.splitKey`, `types.opaqueObject`, `types.keyBlock` and the rest. `toItem` makes the `Item` that a request, a list of attributes or another item takes, and `fromItem` reads the one of a response. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "`types` (aussi `kmipkit/types`) a chaque structure que l'API Rust a comme un type, comme un simple objet avec les mêmes champs : `types.usageLimits`, `types.keyWrappingSpecification`, `types.digest`, `types.splitKey`, `types.opaqueObject`, `types.keyBlock` et les autres. `toItem` fait l'`Item` que prend une requête, une liste d'attributs ou un autre item, et `fromItem` lit celui d'une réponse. Celle qui est à l'intérieur d'une autre se donne telle quelle, sans item entre les deux :"
 
 #: docs/node/requests.md
 msgid "**Two types for each**: `types.UsageLimits` is what `fromItem` gives, every field there and `null` (or no elements) if absent; `types.Given<types.UsageLimits>` is what `toItem` takes, where what may be absent can be left out. What was read can be given again."
-msgstr ""
+msgstr "**Deux types pour chacune** : `types.UsageLimits` est ce que donne `fromItem`, avec tous les champs et `null` (ou aucun élément) s'ils sont absents ; `types.Given<types.UsageLimits>` est ce que prend `toItem`, où ce qui peut être absent peut être omis. Ce qui a été lu peut être donné de nouveau."
 
 #: docs/node/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the structure has no place for, a required one that is absent or one repeated where it cannot be is an `InvalidArgument` that names it, and the item can still be read by tag."
@@ -1355,7 +1355,7 @@ msgstr "**Rien ne se perd sans un mot.** Une valeur d'une énumération que la b
 
 #: docs/node/requests.md
 msgid "**The key of a key block is one of three**: `keyMaterial`, the bytes of most formats; `keyMaterialStructure`, an item that `types.transparentRsaPrivateKey` and the other transparent formats make and read (and `types.seedPrivateKey`); or `wrappedKeyValue`, with `keyWrappingData`."
-msgstr ""
+msgstr "**La clé d'un Key Block est l'une de ces trois choses** : `keyMaterial`, les octets de la plupart des formats ; `keyMaterialStructure`, un item que font et lisent `types.transparentRsaPrivateKey` et les autres formats transparents (et `types.seedPrivateKey`) ; ou `wrappedKeyValue`, avec `keyWrappingData`."
 
 #: docs/node/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `types.keyInformation` is an *Encryption Key Information* or, with `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `types.rngParameters` is *RNG Parameters* or, with `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. Absent is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
@@ -1363,39 +1363,39 @@ msgstr "**Deux d'entre elles ont un `tag`**, parce que leur item peut en avoir u
 
 #: docs/node/requests.md
 msgid "**A credential for a request's header** is `types.credentialDevice`, `credentialAttestation`, `credentialOneTimePassword`, `credentialHashedPassword`, `credentialTicket`, `credentialUsernameAndPassword` or, in KMIP 3.0 only, `credentialPassword` and `credentialCertificate`: its item goes in `credentials` of the options or `client.addCredential`. The credentials KMIP 3.0 stores as objects are `types.passwordCredential`, `deviceCredential`, `otpCredential` and `hashedPasswordCredential`."
-msgstr ""
+msgstr "**Les informations d'identification pour l'en-tête d'une requête** sont `types.credentialDevice`, `credentialAttestation`, `credentialOneTimePassword`, `credentialHashedPassword`, `credentialTicket`, `credentialUsernameAndPassword` ou, en KMIP 3.0 seulement, `credentialPassword` et `credentialCertificate` : leur item va dans les `credentials` des options ou dans `client.addCredential`. Les informations d'identification que KMIP 3.0 stocke comme des objets sont `types.passwordCredential`, `deviceCredential`, `otpCredential` et `hashedPasswordCredential`."
 
 #: docs/node/requests.md
 msgid "**Keys and passwords**: `console.log` and `JSON.stringify` show `<redacted>` for those of what `fromItem` gave (not of a copy made with `{ ...it }`, nor of an object of the program). A key is a `Buffer`, to erase with `fill(0)`; a password is a string, which JavaScript cannot erase."
-msgstr ""
+msgstr "**Clés et mots de passe** : `console.log` et `JSON.stringify` montrent `<redacted>` pour ceux de ce qu'a donné `fromItem` (pas ceux d'une copie faite avec `{ ...it }`, ni ceux d'un objet du programme). Une clé est un `Buffer`, à effacer avec `fill(0)` ; un mot de passe est une chaîne, que JavaScript ne peut pas effacer."
 
 #: docs/node/requests.md
 msgid "Every number of KMIP 2.0, 2.1 and 3.0, from the tables of the specification (`spec/` in the repository), named as the specification names them. They are plain numbers: `Tag.STATE`, `State.ACTIVE`. Each table is an object and a type, so `State` is also the type of a field."
-msgstr ""
+msgstr "Tous les nombres de KMIP 2.0, 2.1 et 3.0, à partir des tableaux de la spécification (`spec/` dans le dépôt), nommés comme elle les nomme. Ce sont de simples nombres : `Tag.STATE`, `State.ACTIVE`. Chaque table est un objet et un type : `State` est donc aussi le type d'un champ."
 
 #: docs/node/requests.md
 msgid "`Tag`: every tag."
-msgstr ""
+msgstr "`Tag` : tous les tags."
 
 #: docs/node/requests.md
 msgid "An object for each enumeration: `AdjustmentType`, `AlternativeNameType`, `AsynchronousIndicator`, `AttestationType`, `BatchErrorContinuationOption`, `BlockCipherMode`, `CancellationResult`, `CertificateRequestType`, `CertificateType`, `ClientRegistrationMethod`, `CredentialType`, `CryptographicAlgorithm`, `Data`, `DeactivationReasonCode`, `DerivationMethod`, `DestroyAction`, `DigitalSignatureAlgorithm`, `DrbgAlgorithm`, `EncodingOption`, `EndpointRole`, `Ephemeral`, `Fips186Variation`, `HashingAlgorithm`, `InteropFunction`, `ItemType`, `KemAlgorithm`, `KeyCompressionType`, `KeyFormatType`, `KeyRoleType`, `KeyValueLocationType`, `KeyWrapType`, `LinkType`, `MaskGenerator`, `NameType`, `NistKeyType`, `ObjectClass`, `ObjectGroupMember`, `ObjectType`, `Operation`, `OtpAlgorithm`, `PaddingMethod`, `Pkcs11Function`, `Pkcs11ReturnCode`, `ProcessingStage`, `ProfileName`, `ProtectionLevel`, `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`, `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`, `RotateNameType`, `SecretDataType`, `ShreddingAlgorithm`, `SplitKeyMethod`, `SplitKeyPolynomial`, `State`, `TicketType`, `UniqueIdentifier`, `UnwrapMode`, `UsageLimitsUnit`, `ValidationAuthorityType`, `ValidationType`, `ValidityIndicator`, `WrappingMethod`."
-msgstr ""
+msgstr "Un objet pour chaque énumération : `AdjustmentType`, `AlternativeNameType`, `AsynchronousIndicator`, `AttestationType`, `BatchErrorContinuationOption`, `BlockCipherMode`, `CancellationResult`, `CertificateRequestType`, `CertificateType`, `ClientRegistrationMethod`, `CredentialType`, `CryptographicAlgorithm`, `Data`, `DeactivationReasonCode`, `DerivationMethod`, `DestroyAction`, `DigitalSignatureAlgorithm`, `DrbgAlgorithm`, `EncodingOption`, `EndpointRole`, `Ephemeral`, `Fips186Variation`, `HashingAlgorithm`, `InteropFunction`, `ItemType`, `KemAlgorithm`, `KeyCompressionType`, `KeyFormatType`, `KeyRoleType`, `KeyValueLocationType`, `KeyWrapType`, `LinkType`, `MaskGenerator`, `NameType`, `NistKeyType`, `ObjectClass`, `ObjectGroupMember`, `ObjectType`, `Operation`, `OtpAlgorithm`, `PaddingMethod`, `Pkcs11Function`, `Pkcs11ReturnCode`, `ProcessingStage`, `ProfileName`, `ProtectionLevel`, `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`, `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`, `RotateNameType`, `SecretDataType`, `ShreddingAlgorithm`, `SplitKeyMethod`, `SplitKeyPolynomial`, `State`, `TicketType`, `UniqueIdentifier`, `UnwrapMode`, `UsageLimitsUnit`, `ValidationAuthorityType`, `ValidationType`, `ValidityIndicator`, `WrappingMethod`."
 
 #: docs/node/requests.md
 msgid "One for each mask, whose bits are joined with `|`: `CryptographicUsageMask`, `ObjectClassMask`, `ProtectionStorageMask`, `StorageStatusMask`."
-msgstr ""
+msgstr "Un pour chaque masque, dont les bits se joignent avec `|` : `CryptographicUsageMask`, `ObjectClassMask`, `ProtectionStorageMask`, `StorageStatusMask`."
 
 #: docs/node/requests.md
 msgid "`TAG_EXTENSION_FIRST`, `TAG_EXTENSION_LAST` and `ENUMERATION_EXTENSION_FIRST`: where the numbers KMIP leaves to extensions start and end."
-msgstr ""
+msgstr "`TAG_EXTENSION_FIRST`, `TAG_EXTENSION_LAST` et `ENUMERATION_EXTENSION_FIRST` : où commencent et finissent les nombres que KMIP laisse aux extensions."
 
 #: docs/node/requests.md
 msgid "The compiler does not say that a value belongs to another enumeration: a vendor's number, or one of a later version, may go in any. The library checks it when the request is sent."
-msgstr ""
+msgstr "Le compilateur ne dit pas qu'une valeur appartient à une autre énumération : le nombre d'un fournisseur, ou celui d'une version ultérieure, peut aller dans n'importe laquelle. La bibliothèque le vérifie à l'envoi de la requête."
 
 #: docs/node/requests.md
 msgid "Table"
-msgstr ""
+msgstr "Table"
 
 #: docs/node/requests.md
 msgid "`error.kind` ([errors](1))"
@@ -1403,11 +1403,11 @@ msgstr "`error.kind` ([erreurs](1))"
 
 #: docs/node/requests.md
 msgid "`V2_0`, `V2_1`, `V3_0`: the major in the high byte, the minor in the low (`0x0201`)"
-msgstr ""
+msgstr "`V2_0`, `V2_1`, `V3_0` : la majeure dans l'octet haut, la mineure dans le bas (`0x0201`)"
 
 #: docs/node/requests.md
 msgid "[settings](1)"
-msgstr ""
+msgstr "[paramètres](1)"
 
 #: docs/node/requests.md
 msgid "`event.kind` ([diagnostics](1))"
@@ -1415,71 +1415,71 @@ msgstr "`event.kind` ([diagnostic](1))"
 
 #: docs/node/requests.md
 msgid "what `serve` gives ([answering the server](1))"
-msgstr ""
+msgstr "ce que donne `serve` ([répondre au serveur](1))"
 
 #: docs/node/requests.md
 msgid "The name of a tag in the specification (`'Unique Identifier'`), or `null`"
-msgstr ""
+msgstr "Le nom d'un tag dans la spécification (`'Unique Identifier'`), ou `null`"
 
 #: docs/node/requests.md
 msgid "The name of a value of the enumeration that the tag holds, or of one bit of its mask; or `null`"
-msgstr ""
+msgstr "Le nom d'une valeur de l'énumération que contient le tag, ou d'un bit de son masque ; ou `null`"
 
 #: docs/node/requests.md
 msgid "The bits of a mask by name, joined with `' \\| '`"
-msgstr ""
+msgstr "Les bits d'un masque par leur nom, joints par `' \\| '`"
 
 #: docs/node/requests.md
 msgid "Whether that version has the tag"
-msgstr ""
+msgstr "Si cette version a le tag"
 
 #: docs/node/requests.md
 msgid "`'2.1'` for `Version.V2_1`; of a version the library does not speak too"
-msgstr ""
+msgstr "`'2.1'` pour `Version.V2_1` ; aussi d'une version que ne parle pas la bibliothèque"
 
 #: docs/node/requests.md
 msgid "The name of a `Status` (`'TIMEOUT'`)"
-msgstr ""
+msgstr "Le nom d'un `Status` (`'TIMEOUT'`)"
 
 #: docs/node/requests.md
 msgid "The name of a member in any table of this page: `enumName(State, 2)` is `'ACTIVE'`"
-msgstr ""
+msgstr "Le nom d'un membre dans n'importe quelle table de cette page : `enumName(State, 2)` est `'ACTIVE'`"
 
 #: docs/node/requests.md
 msgid "`libraryVersion()`, `abiVersion()`, `opensslVersion()` and `libraryPath()` say which library is loaded ([installation](1)). A vendor's tags and values are in [vendors](2)."
-msgstr ""
+msgstr "`libraryVersion()`, `abiVersion()`, `opensslVersion()` et `libraryPath()` disent quelle bibliothèque est chargée ([installation](1)). Les tags et les valeurs d'un fournisseur sont dans [fournisseurs](2)."
 
 #: docs/node/requests.md
 msgid "A method of the client builds the request and sends it. The request can be built first, to keep it, check it, show it, put it in a batch or send it later:"
-msgstr ""
+msgstr "Une méthode du client construit la requête et l'envoie. La requête peut être construite d'abord, pour la garder, la vérifier, la montrer, la mettre dans un lot ou l'envoyer plus tard :"
 
 #: docs/node/requests.md
 msgid "Sends any `Request` and gives its `Response`: the type of one follows from the other"
-msgstr ""
+msgstr "Envoie n'importe quelle `Request` et donne sa `Response` : le type de l'une découle de l'autre"
 
 #: docs/node/requests.md
 msgid "Sends it and gives the payload of the response as an `Item`, without reading it: to see what a server that does not follow KMIP answered"
-msgstr ""
+msgstr "L'envoie et donne la charge utile de la réponse comme un `Item`, sans la lire : pour voir ce qu'a répondu un serveur qui ne suit pas KMIP"
 
 #: docs/node/requests.md
 msgid "Sends an operation with a payload you write ([below](1))"
-msgstr ""
+msgstr "Envoie une opération avec une charge utile que vous écrivez ([ci-dessous](1))"
 
 #: docs/node/requests.md
 msgid "Sends a message you encoded ([below](1))"
-msgstr ""
+msgstr "Envoie un message que vous avez encodé ([ci-dessous](1))"
 
 #: docs/node/requests.md
 msgid "Every check `send` makes before sending ([diagnostics](1))"
-msgstr ""
+msgstr "Toutes les vérifications que fait `send` avant l'envoi ([diagnostic](1))"
 
 #: docs/node/requests.md
 msgid "The whole message as text, without what may be secret"
-msgstr ""
+msgstr "Le message entier comme du texte, sans ce qui peut être secret"
 
 #: docs/node/requests.md
 msgid "`AsyncPool` has them all. `REQUESTS` maps the number of each operation (`Operation.GET`) to its request class."
-msgstr ""
+msgstr "`AsyncPool` les a toutes. `REQUESTS` associe le numéro de chaque opération (`Operation.GET`) à sa classe de requête."
 
 #: docs/node/requests.md
 msgid "More than the fields: `call`"
@@ -1487,7 +1487,7 @@ msgstr "Plus que les champs : `call`"
 
 #: docs/node/requests.md
 msgid "`call` says what a request is sent with besides its own fields. Every method of an operation takes it, among the fields:"
-msgstr ""
+msgstr "`call` dit avec quoi s'envoie une requête en plus de ses propres champs. Chaque méthode d'une opération le prend, parmi les champs :"
 
 #: docs/node/requests.md
 msgid "Field of `Call`"
@@ -1495,47 +1495,47 @@ msgstr "Champ de `Call`"
 
 #: docs/node/requests.md
 msgid "nothing is said, which a server takes as Prohibited"
-msgstr ""
+msgstr "rien n'est dit, ce qu'un serveur prend pour Prohibited"
 
 #: docs/node/requests.md
 msgid "Whether the server may answer later; an answer left pending is a `Pending` error ([batches](1))"
-msgstr ""
+msgstr "Si le serveur peut répondre plus tard ; une réponse laissée en attente est une erreur `Pending` ([lots](1))"
 
 #: docs/node/requests.md
 msgid "Items with a vendor's tag, sent after the fields of the request ([vendors](1))"
-msgstr ""
+msgstr "Des items avec le tag d'un fournisseur, envoyés après les champs de la requête ([fournisseurs](1))"
 
 #: docs/node/requests.md
 msgid "Send enumeration values as given, without checking that the KMIP version in use defines them"
-msgstr ""
+msgstr "Envoyer les valeurs d'énumération telles quelles, sans vérifier que la version de KMIP utilisée les définit"
 
 #: docs/node/requests.md
 msgid "the connection's"
-msgstr ""
+msgstr "celui de la connexion"
 
 #: docs/node/requests.md
 msgid "The longest the exchange of this request may take, in milliseconds"
-msgstr ""
+msgstr "Le plus longtemps que peut prendre l'échange de cette requête, en millisecondes"
 
 #: docs/node/requests.md
 msgid "An `AbortSignal` that [cancels it](1). Of an `AsyncPool` only"
-msgstr ""
+msgstr "Un `AbortSignal` qui [l'annule](1). D'un `AsyncPool` seulement"
 
 #: docs/node/requests.md
 msgid "The *Client Correlation Value* of the header: a text a server may write in its logs"
-msgstr ""
+msgstr "La *Client Correlation Value* de l'en-tête : un texte qu'un serveur peut écrire dans ses logs"
 
 #: docs/node/requests.md
 msgid "Other fields of the header, such as the *Maximum Response Size* ([settings](1))"
-msgstr ""
+msgstr "D'autres champs de l'en-tête, comme la *Maximum Response Size* ([paramètres](1))"
 
 #: docs/node/requests.md
 msgid "the fields of `Settings`"
-msgstr ""
+msgstr "les champs de `Settings`"
 
 #: docs/node/requests.md
 msgid "How this request is written and read ([settings](1))"
-msgstr ""
+msgstr "Comment s'écrit et se lit cette requête ([paramètres](1))"
 
 #: docs/node/requests.md
 msgid "`client.sendOperation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
@@ -1543,67 +1543,67 @@ msgstr "`client.sendOperation` prend le numéro d'une opération de KMIP, à par
 
 #: docs/node/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `InvalidRequest`, and nothing is sent. `AsyncPool.sendOperation` does it in a pool, and `Batch.addOperation` in a batch, whose answer `BatchResults.get` gives."
-msgstr ""
+msgstr "Les champs sont envoyés tels qu'ils sont donnés : la bibliothèque n'en vérifie aucun, et c'est le serveur qui dit ce qui est faux en eux. Le reste est comme dans la requête propre à l'opération : les informations d'identification, le hook de requêtes, si elle est renvoyée, et que la réponse porte sur l'objet que nomme la charge utile. Une opération que n'a pas la version de KMIP de la connexion, et un numéro qui n'est celui d'aucune opération, sont une `InvalidRequest`, et rien n'est envoyé. `AsyncPool.sendOperation` le fait dans un pool, et `Batch.addOperation` dans un lot, dont `BatchResults.get` donne la réponse."
 
 #: docs/node/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.exchangeTimeoutMs` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.exchange` does it in a pool."
-msgstr ""
+msgstr "**Les informations d'identification du client ne sont pas ajoutées** : le message doit avoir les siennes, ou le serveur doit connaître le client par son certificat. Le message est envoyé tel quel, et la réponse n'est pas jugée : un refus du serveur est une réponse comme une autre, pas une exception. Ce qui appartient à la connexion vaut : ses limites de taille, ses limites de temps (`Call.exchangeTimeoutMs` pour ce message), son encodage (une connexion en JSON ou en XML traduit les deux), sa réouverture quand elle s'est perdue, et la trace. Un message qui a peut-être atteint le serveur n'est jamais renvoyé. Le [hook de requêtes](1) le voit, et le laisse partir ou le refuse. `AsyncPool.exchange` le fait dans un pool."
 
 #: docs/node/requests.md
 msgid "Over a [transport](1) that sends nothing, every request can be checked and shown in any version: for tests, and to see what a request will look like before a server is at hand."
-msgstr ""
+msgstr "Sur un [transport](1) qui n'envoie rien, toute requête peut être vérifiée et montrée dans n'importe quelle version : pour des tests, et pour voir à quoi ressemblera une requête avant d'avoir un serveur sous la main."
 
 #: docs/node/shortcuts.md
 msgid "The operations used most have a method that takes what they need first, in the order of the Rust library, and everything else by name. What each fills in is the same in every language ([shortcuts.md](1)), so a program in one can be read by who knows another."
-msgstr ""
+msgstr "Les opérations les plus utilisées ont une méthode qui prend d'abord ce dont elles ont besoin, dans l'ordre de la bibliothèque Rust, et tout le reste par nom. Ce que remplit chacune est pareil dans tous les langages ([shortcuts.md](1)) : qui en connaît un peut donc lire un programme écrit dans un autre."
 
 #: docs/node/shortcuts.md
 msgid "`Client` and `AsyncPool` have these methods, and so does `Batch`, where each adds its request and gives its receipt. A `Pool` lends clients, which have them."
-msgstr ""
+msgstr "`Client` et `AsyncPool` ont ces méthodes, et `Batch` aussi, où chacune ajoute sa requête et donne son receipt. Un `Pool` prête des clients, qui les ont."
 
 #: docs/node/shortcuts.md
 msgid "The methods"
-msgstr ""
+msgstr "Les méthodes"
 
 #: docs/node/shortcuts.md
 msgid "the same, AES"
-msgstr ""
+msgstr "de même, AES"
 
 #: docs/node/shortcuts.md
 msgid "*Locate*. A `name` of `null` or `undefined` is none, and finds every object"
-msgstr ""
+msgstr "*Locate*. Un `name` à `null` ou `undefined` est l'absence de nom, et trouve tous les objets"
 
 #: docs/node/shortcuts.md
 msgid "*Get*, *Get Attributes*"
-msgstr ""
+msgstr "*Get*, *Get Attributes*"
 
 #: docs/node/shortcuts.md
 msgid "*Activate*, *Destroy*"
-msgstr ""
+msgstr "*Activate*, *Destroy*"
 
 #: docs/node/shortcuts.md
 msgid "*Set Attribute*, *Modify Attribute*"
-msgstr ""
+msgstr "*Set Attribute*, *Modify Attribute*"
 
 #: docs/node/shortcuts.md
 msgid "`deleteAttribute(key, Tag.CONTACT_INFORMATION)`: a tag, the name of a vendor attribute (`[vendor, name]`), or an *Attribute Reference* item"
-msgstr ""
+msgstr "`deleteAttribute(key, Tag.CONTACT_INFORMATION)` : un tag, le nom d'un attribut de fournisseur (`[vendor, name]`), ou un item *Attribute Reference*"
 
 #: docs/node/shortcuts.md
 msgid "*Re-key*, *Re-key Key Pair*"
-msgstr ""
+msgstr "*Re-key*, *Re-key Key Pair*"
 
 #: docs/node/shortcuts.md
 msgid "*MAC*, *MAC Verify*"
-msgstr ""
+msgstr "*MAC*, *MAC Verify*"
 
 #: docs/node/shortcuts.md
 msgid "The other operations take only the object with their fields: `client.check({ uniqueIdentifier: key })` ([every operation](1))."
-msgstr ""
+msgstr "Les autres opérations ne prennent que l'objet avec leurs champs : `client.check({ uniqueIdentifier: key })` ([toutes les opérations](1))."
 
 #: docs/node/shortcuts.md
 msgid "What Rust says with a method"
-msgstr ""
+msgstr "Ce que Rust dit avec une méthode"
 
 #: docs/node/shortcuts.md
 msgid "`name: ['signing', 'verifying']`; one name for both is a `TypeError`: in KMIP a name is of one object only"
@@ -1611,11 +1611,11 @@ msgstr "`name: ['signing', 'verifying']` ; un seul nom pour les deux est une `T
 
 #: docs/node/shortcuts.md
 msgid "the same as `.name`"
-msgstr ""
+msgstr "de même que `.name`"
 
 #: docs/node/shortcuts.md
 msgid "`attributes`; `commonAttributes`, `privateKeyAttributes`, `publicKeyAttributes` for a pair"
-msgstr ""
+msgstr "`attributes` ; `commonAttributes`, `privateKeyAttributes`, `publicKeyAttributes` pour une paire"
 
 #: docs/node/shortcuts.md
 msgid "`attributes: new Attributes().addVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
@@ -1627,43 +1627,43 @@ msgstr "`keyWrappingSpecification` ([clés](1))"
 
 #: docs/node/shortcuts.md
 msgid "the cryptographic ones"
-msgstr ""
+msgstr "les cryptographiques"
 
 #: docs/node/shortcuts.md
 msgid "`.asynchronous(indicator)`, `.extension_field(item)`, a setting"
-msgstr ""
+msgstr "`.asynchronous(indicator)`, `.extension_field(item)`, un paramètre"
 
 #: docs/node/shortcuts.md
 msgid "the method itself"
-msgstr ""
+msgstr "la méthode elle-même"
 
 #: docs/node/shortcuts.md
 msgid "the function: `createAesKeyRequest(256, { name: 'k' })`"
-msgstr ""
+msgstr "la fonction : `createAesKeyRequest(256, { name: 'k' })`"
 
 #: docs/node/shortcuts.md
 msgid "The tables are in [shortcuts.md](1). What is particular to Node.js:"
-msgstr ""
+msgstr "Les tableaux sont dans [shortcuts.md](1). Ce qui est particulier à Node.js :"
 
 #: docs/node/shortcuts.md
 msgid "**The attributes given are not changed.** When the shortcut adds something (`name`, `usage`, the algorithm), the request gets a new list: its own first, then a copy of those given."
-msgstr ""
+msgstr "**Les attributs donnés ne sont pas changés.** Quand le raccourci ajoute quelque chose (`name`, `usage`, l'algorithme), la requête reçoit une nouvelle liste : d'abord les siens, puis une copie de ceux qui ont été donnés."
 
 #: docs/node/shortcuts.md
 msgid "**`createKeyPair`** starts its `commonAttributes` with the algorithm and the length. A pair without them is `client.send(new CreateKeyPairRequest({ commonAttributes }))`."
-msgstr ""
+msgstr "**`createKeyPair`** commence ses `commonAttributes` avec l'algorithme et la longueur. Une paire sans eux est `client.send(new CreateKeyPairRequest({ commonAttributes }))`."
 
 #: docs/node/shortcuts.md
 msgid "**`register(object)`** reads the *Object Type* from the object; `objectType` says it for an object the library does not know."
-msgstr ""
+msgstr "**`register(object)`** lit l'*Object Type* dans l'objet ; `objectType` le dit pour un objet que ne connaît pas la bibliothèque."
 
 #: docs/node/shortcuts.md
 msgid "The request, without sending it"
-msgstr ""
+msgstr "La requête, sans l'envoyer"
 
 #: docs/node/shortcuts.md
 msgid "Each method of the table has a function with the same arguments, named with `Request`, that gives the request it would send: `encryptRequest(key, data)`. It can be sent (`client.send`), checked, shown, kept or added to a batch (`batch.add`). In a batch:"
-msgstr ""
+msgstr "Chaque méthode du tableau a une fonction avec les mêmes arguments, dont le nom ajoute `Request`, qui donne la requête qu'elle enverrait : `encryptRequest(key, data)`. Elle peut être envoyée (`client.send`), vérifiée, montrée, gardée ou ajoutée à un lot (`batch.add`). Dans un lot :"
 
 #: docs/node/shortcuts.md
 msgid "`client.retire(uniqueIdentifier, reason, state?)` is not one request but three, each in a message of its own: *Get Attributes* of the *State*, *Revoke* only if the object is Active, and *Destroy*. In KMIP 3.0, where *Revoke* always makes the object Compromised, it sends *Deactivate* instead unless the reason is a compromise. A `state` that the program knows saves the first request."
