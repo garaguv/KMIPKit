@@ -4753,7 +4753,7 @@ msgstr ""
 
 #: docs/java/envelope.md
 msgid "It is synchronous only. The example is [`EnvelopeExample.java`](1)."
-msgstr ""
+msgstr "Es ist nur synchron. Das Beispiel ist [`EnvelopeExample.java`](1)."
 
 #: docs/java/envelope.md
 msgid "`new Envelope(key)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open; null is none, as an empty array. `open` opens them with one *Decrypt*; the array it returns is yours to erase. `close` frees the envelope and the data keys it kept."
@@ -5433,7 +5433,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "A trace (`Consumer<Event>`)"
-msgstr ""
+msgstr "Ein Trace (`Consumer<Event>`)"
 
 #: docs/java/safety.md
 msgid "Any request of the client or pool it was given to."
@@ -5441,7 +5441,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "A request hook (`RequestHook`)"
-msgstr ""
+msgstr "Ein Anfrage-Hook (`RequestHook`)"
 
 #: docs/java/safety.md
 msgid "Any request of the client or pool it was given to, before it is sent ([checking requests](1))."
