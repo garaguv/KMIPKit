@@ -703,7 +703,7 @@ msgstr "服务器 profile 和设置"
 
 #: docs/profiles.md
 msgid "KMIP servers differ: in the forms they read where KMIP allows two, and in what they do where they do not follow KMIP. This library does what KMIP says unless it is told otherwise, and keeps what each known server needs in a **profile**: the settings that make the client work with one product at one version, each with the reason."
-msgstr "各个 KMIP 服务器有所不同：在 KMIP 允许两种形式的地方，它们读取的形式不同；在不遵循 KMIP 的地方，它们的行为不同。除非另行指定，本库按 KMIP 的规定行事，并把每个已知服务器所需的内容保存在一个 **profile** 中：即使客户端能与某个产品的某个版本配合的各项设置，每项都附有理由。"
+msgstr "各个 KMIP 服务器有所不同：在 KMIP 允许两种形式的地方，它们读取的形式不同；在不遵循 KMIP 的地方，它们的行为不同。除非另行指定，本库按 KMIP 的规定行事，并把每个已知服务器所需的内容保存在一个 **profile** 中：也就是让客户端能与某个产品的某个版本配合的各项设置，每项都附有理由。"
 
 #: docs/profiles.md
 msgid "The examples of this page use the profile of Cosmian KMS 5.30.0 because it was the first one written. Nothing here is particular to it: any profile, built in or loaded from a file, is used the same way."
@@ -995,1003 +995,1003 @@ msgstr "`set_settings`（按各语言的写法）更改一个连接的设置：�
 
 #: docs/profiles.md
 msgid "**A client** serves one call at a time. In C the caller keeps that rule, as for every function that takes a `kmip_client`; Java, C#, C++, Python, Go and Node.js hold a lock, so a change made from another thread waits for the call in progress and is never seen half-way by one."
-msgstr ""
+msgstr "**客户端**一次只处理一个调用。在 C 中，与每个接受 `kmip_client` 的函数一样，由调用方遵守这条规则；Java、C#、C++、Python、Go 和 Node.js 持有锁，因此从另一个线程所做的更改会等待进行中的调用，任何调用都不会看到只完成一半的更改。"
 
 #: docs/profiles.md
 msgid "**A client lent by a pool** keeps the change until it goes back to the pool, which lends it again as the pool's options say: the next borrower never sees what the last one set."
-msgstr ""
+msgstr "**由连接池借出的客户端**会保留更改，直到归还给连接池；连接池再次借出它时，会恢复连接池选项所指定的设置：下一个借用者绝不会看到上一个所设置的内容。"
 
 #: docs/profiles.md
 msgid "**A pool** has no settings to change once made. Its threads (tasks, goroutines) share them, and what a request would use would depend on when it ran. A request that needs other settings says so itself: a call, or a batch."
-msgstr ""
+msgstr "**连接池**创建之后没有可以更改的设置。它的线程（任务、goroutine）共用这些设置，否则一个请求使用什么会取决于它何时运行。需要其他设置的请求由自己指定：通过调用或批处理。"
 
 #: docs/profiles.md
 msgid "**An asynchronous pool** can be changed: `aio::Pool::set_settings` in Rust, `kmip_async_pool_set_settings` in C, `AsyncPool.setSettings` in Java, `AsyncPool.set_settings` in Python, `AsyncPool::set_settings` in C++ and `AsyncPool.SetSettings` in C# and Go, `AsyncPool.setSettings` in Node.js. The change does not wait, and holds for the requests that take a connection after it; one already on a connection keeps what it had."
-msgstr ""
+msgstr "**异步连接池**可以更改：Rust 中为 `aio::Pool::set_settings`，C 中为 `kmip_async_pool_set_settings`，Java 中为 `AsyncPool.setSettings`，Python 中为 `AsyncPool.set_settings`，C++ 中为 `AsyncPool::set_settings`，C# 和 Go 中为 `AsyncPool.SetSettings`，Node.js 中为 `AsyncPool.setSettings`。更改不会等待，并对之后取得连接的请求有效；已经在连接上的请求保持原有的设置。"
 
 #: docs/profiles.md
 msgid "Negotiation is not among them: the version is agreed once, when the connection opens."
-msgstr ""
+msgstr "版本协商不在其中：版本只在打开连接时协商一次。"
 
 #: docs/profiles.md
 msgid "The profiles built into the library:"
-msgstr ""
+msgstr "内置在库中的 profile："
 
 #: docs/profiles.md
 msgid "Versions known"
-msgstr ""
+msgstr "已知的版本"
 
 #: docs/profiles.md
 msgid "Vendor tables"
-msgstr ""
+msgstr "厂商的表"
 
 #: docs/profiles.md
 msgid "What it sets, and the server measured"
-msgstr ""
+msgstr "它设置什么，以及实测的服务器"
 
 #: docs/profiles.md
 msgid "Cosmian KMS"
-msgstr ""
+msgstr "Cosmian KMS"
 
 #: docs/profiles.md
 msgid "[Cosmian KMS](1); 5.31.0 needs the same"
-msgstr ""
+msgstr "[Cosmian KMS](1)；5.31.0 的需要相同"
 
 #: docs/profiles.md
 msgid "Utimaco ESKM"
-msgstr ""
+msgstr "Utimaco ESKM"
 
 #: docs/profiles.md
 msgid "A server that is not in the table gets its profile from a file ([loading one](1)), which [the probe](2) writes."
-msgstr ""
+msgstr "不在表中的服务器从文件取得 profile（[加载](1)），该文件由[探测工具](2)写出。"
 
 #: docs/profiles.md
 msgid "`profiles::find(product, version)` finds one by the product's name, in any case (`\"Cosmian KMS\"`), or by its name, in lower case with `_` between its words (`\"cosmian_kms\"`, also the name of a built-in profile's function): for a program whose configuration names the server. It finds the profiles built into the library and those [loaded](1); `profiles::tables()` lists them all, `profiles::ALL` the built-in ones."
-msgstr ""
+msgstr "`profiles::find(product, version)` 按产品的名称查找，不区分大小写（`\"Cosmian KMS\"`），或按 profile 的名称查找，即单词之间用 `_` 的小写形式（`\"cosmian_kms\"`，也是内置 profile 的函数名）：适用于由配置指定服务器的程序。它能找到内置在库中的 profile 和[已加载](1)的 profile；`profiles::tables()` 列出全部，`profiles::ALL` 列出内置的。"
 
 #: docs/profiles.md
 msgid "**A profile knows only the versions it was prepared for.** Any other is an error, `profiles::Error::UnknownVersion`, that lists the known ones and, if there is an older one, says to ask for it explicitly:"
-msgstr ""
+msgstr "**profile 只知道它所针对的那些版本。** 其他任何版本都是错误 `profiles::Error::UnknownVersion`，它会列出已知的版本；如果有更旧的版本，还会说明要明确请求它："
 
 #: docs/profiles.md
 msgid "A newer server may have fixed what the profile works around, or broken something else: only the program can decide to use the profile of another version, and the library does not guess."
-msgstr ""
+msgstr "更新的服务器可能已经修正了 profile 所规避的问题，也可能破坏了其他内容：只有程序才能决定使用另一个版本的 profile，库不会猜测。"
 
 #: docs/profiles.md
 msgid "A profile is not about the items a vendor adds to KMIP, which are named by their type where they are used ([vendors.md](1)). It may name its product's vendor tables: the connection is then told the product, as `.vendor(..)` would, so that their names are read in JSON and XML."
-msgstr ""
+msgstr "profile 不涉及厂商为 KMIP 增加的条目，它们在使用之处用类型来指明（[vendors.md](1)）。它可以指明其产品的厂商表：这时连接会像用 `.vendor(..)` 那样得知产品，从而在 JSON 和 XML 中读取其名称。"
 
 #: docs/profiles.md
 msgid "What each profile sets, and why, is on the page of its server ([tested KMS servers](1))."
-msgstr ""
+msgstr "每个 profile 设置什么以及原因，见其服务器的页面（[测试过的 KMS 服务器](1)）。"
 
 #: docs/profiles.md
 msgid "A program that does not know which server it talks to can ask it. The server says who it is in its answer to *Query* (*Vendor Identification*, and the *Server Name*, *Product Name* and *Server Version* of *Server Information*); each profile says how its product names itself (`identifies` in [its file](1))."
-msgstr ""
+msgstr "不知道自己在与哪台服务器通信的程序可以询问它。服务器在对 *Query* 的响应中说明自己是谁（*Vendor Identification*，以及 *Server Information* 的 *Server Name*、*Product Name* 和 *Server Version*）；每个 profile 说明其产品如何称呼自己（[其文件](1)中的 `identifies`）。"
 
 #: docs/profiles.md
 msgid "**Detection only suggests.** It sends one *Query*, and the connection goes on exactly as it was: no setting changes, no profile is applied, and no connection ever asks the server what it is by itself. What it gives (`Detected`; `kmip_detected` in C, [in each language](1)):"
-msgstr ""
+msgstr "**检测只提出建议。** 它发送一次 *Query*，连接则完全保持原样：不更改任何设置，不应用任何 profile，也没有任何连接会自行询问服务器是什么。它给出的内容（`Detected`；C 中为 `kmip_detected`，[各语言中的情况](1)）："
 
 #: docs/profiles.md
 msgid "What the server wrote, without the spaces around it."
-msgstr ""
+msgstr "服务器所写的内容，去掉两端的空格。"
 
 #: docs/profiles.md
 msgid "The product a profile recognises in the answer, or none."
-msgstr ""
+msgstr "profile 在响应中识别出的产品，或没有。"
 
 #: docs/profiles.md
 msgid "`profiles` (`profile()`, the first)"
-msgstr ""
+msgstr "`profiles`（`profile()`，第一个）"
 
 #: docs/profiles.md
 msgid "The profiles prepared for that product at that version: those [loaded](1) first, then the built-in one. Mostly one."
-msgstr ""
+msgstr "为该产品的该版本准备的 profile：先是[已加载](1)的，然后是内置的。通常只有一个。"
 
 #: docs/profiles.md
 msgid "When there is none for that version: the profile of the nearest **older** version known; of two for that version, the first in the order of `profiles` (loaded before built in). Never one for this server: a newer server may have fixed what it works around, or broken something else. Only the program can decide to try it, as with `UnknownVersion`."
-msgstr ""
+msgstr "没有针对该版本的 profile 时：已知的最接近的**更旧**版本的 profile；如果该版本有两个，则按 `profiles` 的顺序取第一个（已加载的在内置的之前）。它绝不是针对这台服务器的 profile：更新的服务器可能已经修正了它所规避的问题，也可能破坏了其他内容。只有程序才能决定试用它，与 `UnknownVersion` 相同。"
 
 #: docs/profiles.md
 msgid "Texts are compared whole, without regard to ASCII case. A server whose answer no profile recognises gives what it said, and no product. A refusal of *Query*, or an answer that cannot be read, is the error of that call. `profiles::identify(&answer)` does the same with an answer to *Query* the program already has: over the asynchronous client, a pool, or a *Query* of its own. The asynchronous client also has `detect_profile().await`, and so has the asynchronous pool of each language: `kmip_async_detect_profile` in C (its completion receives the `kmip_detected`), `pool.detectProfile()` in Java (a future), `await pool.DetectProfileAsync()` in C#, `pool.detect_profile()` in C++ (a future), `await pool.detect_profile()` in Python, `pool.DetectProfile(ctx)` in Go, `await pool.detectProfile()` in Node.js."
-msgstr ""
+msgstr "文本按整体比较，不区分 ASCII 大小写。如果没有任何 profile 能识别服务器的响应，则给出它所说的内容，没有产品。*Query* 遭到拒绝，或响应无法读取，就是该调用的错误。`profiles::identify(&answer)` 对程序已有的 *Query* 响应做同样的事：来自异步客户端、连接池或程序自己的 *Query*。异步客户端也有 `detect_profile().await`，每种语言的异步连接池也有：C 中为 `kmip_async_detect_profile`（其完成函数收到 `kmip_detected`），Java 中为 `pool.detectProfile()`（future），C# 中为 `await pool.DetectProfileAsync()`，C++ 中为 `pool.detect_profile()`（future），Python 中为 `await pool.detect_profile()`，Go 中为 `pool.DetectProfile(ctx)`，Node.js 中为 `await pool.detectProfile()`。"
 
 #: docs/profiles.md
 msgid "The [hints](1) say to detect: a request refused as malformed (*Invalid Message*, *Invalid Field* or no reason) in JSON or XML, on a connection without a profile, and every hint that names the profiles, point to `client.detect_profile()`."
-msgstr ""
+msgstr "[提示](1)会说明何时进行检测：在没有 profile 的连接上，JSON 或 XML 请求因格式错误而遭到拒绝（*Invalid Message*、*Invalid Field* 或没有原因），以及每个提到 profile 的提示，都会指向 `client.detect_profile()`。"
 
 #: docs/profiles.md
 msgid "In Rust this is the feature `profile-files` (off by default, so that a program that does not load profiles has no YAML parser); the C library and the bindings always have it. Every language has the same functions ([in each language](1))."
-msgstr ""
+msgstr "在 Rust 中，这是 feature `profile-files`（默认关闭，这样不加载 profile 的程序就没有 YAML 解析器）；C 库和各绑定始终具有它。每种语言都有同样的函数（[各语言中的情况](1)）。"
 
 #: docs/profiles.md
 msgid "**The file is checked as a built-in one is**, by the same code, and strictly: a file may come from anyone. A refusal names the file and, for what is wrong in its text, the line, the column and the key (`the profile acme-kms.yaml was refused: line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`). `validate` checks a text without loading it (and without comparing it with the profiles the library has)."
-msgstr ""
+msgstr "**对文件的检查与内置 profile 相同**，使用同样的代码，并且严格进行：文件可能来自任何人。拒绝时会指出文件；对于文本中的错误，还会指出行、列和键（`the profile acme-kms.yaml was refused: line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`）。`validate` 检查文本而不加载它（也不与库中已有的 profile 比较）。"
 
 #: docs/profiles.md
 msgid "**Loading at a version** (`Profile::from_file(path, version)`) loads the whole file first: if the file has no such version the call fails, and the profile stays loaded at the versions it has."
-msgstr ""
+msgstr "**按版本加载**（`Profile::from_file(path, version)`）会先加载整个文件：如果文件中没有该版本，调用会失败，而 profile 仍以它所具有的版本保持加载。"
 
 #: docs/profiles.md
 msgid "**A loaded profile belongs to the library**, for as long as the program runs: `find`, detection, the list of profiles and the hints see it as they see the built-in ones, and it is never freed nor changed. So a profile stays a small value that can be copied, and in C a pointer to it stays valid, from any thread."
-msgstr ""
+msgstr "**已加载的 profile 属于库**，在程序运行期间一直如此：`find`、检测、profile 列表和提示都能像看到内置 profile 一样看到它，并且它绝不会释放或更改。因此 profile 始终是一个可以复制的小值，在 C 中指向它的指针在任何线程中都保持有效。"
 
 #: docs/profiles.md
 msgid "**Loading the same profile twice gives the first.** The file of a built-in profile, loaded, gives the built-in profile."
-msgstr ""
+msgstr "**两次加载同一个 profile，得到的是第一个。** 加载内置 profile 的文件，得到的是内置的 profile。"
 
 #: docs/profiles.md
 msgid "**One profile per product and version.** A profile of a product and version the library already has (built in or loaded) is refused, unless it says exactly the same: a loaded profile never replaces one. Another version of the same product is another profile, found by the same name."
-msgstr ""
+msgstr "**每个产品的每个版本只有一个 profile。** 如果库已有某个产品和版本的 profile（内置的或已加载的），则会拒绝同一产品和版本的另一个，除非两者内容完全相同：已加载的 profile 绝不会替换另一个。同一产品的另一个版本是另一个 profile，用相同的名称可以找到。"
 
 #: docs/profiles.md
 msgid "**At most 256 profile files** are loaded in one program, since none is freed."
-msgstr ""
+msgstr "一个程序**最多加载 256 个 profile 文件**，因为它们都不会释放。"
 
 #: docs/profiles.md
 msgid "**A profile sets only the settings above**, never TLS, credentials, the host, the port, the path, `identifier_check` or `keep_unread_answer` ([what a profile never sets](1))."
-msgstr ""
+msgstr "**profile 只设置上面的设置**，绝不设置 TLS、凭据、主机、端口、路径、`identifier_check` 或 `keep_unread_answer`（[profile 绝不设置什么](1)）。"
 
 #: docs/profiles.md
 msgid "Making a profile with the probe"
-msgstr ""
+msgstr "用探测工具制作 profile"
 
 #: docs/profiles.md
 msgid "[`kmipkit-probe`](1) measures a server setting by setting and writes its profile, ready to load, with a report of every request. Nine of the eleven settings are measured without creating anything on the server; for the other two it creates objects of its own and destroys them, and with `--read-only` it skips those two. It comes with KMIPKit in every language, as a command and as a function. [Its guide](2) says how to install and run it, what it leaves on the server and how to read what it writes."
-msgstr ""
+msgstr "[`kmipkit-probe`](1) 逐项实测服务器的各设置，并写出可以直接加载的 profile，以及一份包含每个请求的报告。十一项设置中有九项的实测不会在服务器上创建任何内容；对于另外两项，它会创建自己的对象并将其销毁，使用 `--read-only` 时则跳过这两项。它在每种语言中都随 KMIPKit 提供，既是命令也是函数。[它的指南](2)说明了如何安装和运行，它在服务器上留下什么，以及如何阅读它写出的内容。"
 
 #: docs/profiles.md
 msgid "Every point where servers differ"
-msgstr ""
+msgstr "服务器有所不同的每一处"
 
 #: docs/profiles.md
 msgid "Every place where the client makes a choice that a server may need made otherwise. \"Per call\" says whether a call can change it; what belongs to the connection, which all its calls share, cannot. The C names are the fields of `kmip_options` and `kmip_call` of the same name, with the constants `KMIP_<SETTING>_<VALUE>` (`KMIP_MASK_NAMES_NUMBER`)."
-msgstr ""
+msgstr "客户端所作的选择中，某台服务器可能需要改变的每一处。“单次调用”说明调用能否更改它；属于连接、由所有调用共用的内容则不能。C 名称就是 `kmip_options` 和 `kmip_call` 的同名字段，常量为 `KMIP_<SETTING>_<VALUE>`（`KMIP_MASK_NAMES_NUMBER`）。"
 
 #: docs/profiles.md
 msgid "How JSON and XML are written"
-msgstr ""
+msgstr "如何书写 JSON 和 XML"
 
 #: docs/profiles.md
 msgid "The KMIP Profiles (2.1 §5.4 for XML, §5.5 for JSON) allow two forms of these; a server must read both. The default is the form of KMIP's own examples and test cases."
-msgstr ""
+msgstr "对于以下内容，KMIP Profiles（XML 为 2.1 §5.4，JSON 为 §5.5）允许两种形式；服务器必须两种都能读取。默认采用 KMIP 自己的示例和测试用例所用的形式。"
 
 #: docs/profiles.md
 msgid "Standard default"
-msgstr ""
+msgstr "标准的默认值"
 
 #: docs/profiles.md
 msgid "Example: the profile of Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "示例：Cosmian KMS 5.30.0 的 profile"
 
 #: docs/profiles.md
 msgid "Tags of KMIP (§5.4.1.3, §5.5.1.3)"
-msgstr ""
+msgstr "KMIP 的标签（§5.4.1.3、§5.5.1.3）"
 
 #: docs/profiles.md
 msgid "by name: `\"ActivationDate\"`"
-msgstr ""
+msgstr "按名称：`\"ActivationDate\"`"
 
 #: docs/profiles.md
 msgid "`tag_names`: `TagNames::Hexadecimal` writes `\"0x420001\"`, in XML `<TTLV tag=\"0x420001\" ...>`"
-msgstr ""
+msgstr "`tag_names`：`TagNames::Hexadecimal` 写成 `\"0x420001\"`，在 XML 中为 `<TTLV tag=\"0x420001\" ...>`"
 
 #: docs/profiles.md
 msgid "Enumeration values (§5.4.1.6.7, §5.5.1.6.7)"
-msgstr ""
+msgstr "枚举值（§5.4.1.6.7、§5.5.1.6.7）"
 
 #: docs/profiles.md
 msgid "by name: `\"SymmetricKey\"`"
-msgstr ""
+msgstr "按名称：`\"SymmetricKey\"`"
 
 #: docs/profiles.md
 msgid "`enumeration_names`: `EnumerationNames::Hexadecimal` writes `\"0x00000002\"`"
-msgstr ""
+msgstr "`enumeration_names`：`EnumerationNames::Hexadecimal` 写成 `\"0x00000002\"`"
 
 #: docs/profiles.md
 msgid "Masks (§5.4.1.6.4, §5.5.1.6.4)"
-msgstr ""
+msgstr "掩码（§5.4.1.6.4、§5.5.1.6.4）"
 
 #: docs/profiles.md
 msgid "the names of the bits: `\"Encrypt\\|Decrypt\"`, in XML `\"Encrypt Decrypt\"`"
-msgstr ""
+msgstr "各个位的名称：`\"Encrypt\\|Decrypt\"`，在 XML 中为 `\"Encrypt Decrypt\"`"
 
 #: docs/profiles.md
 msgid "`mask_names`: `MaskNames::Number` writes `12`"
-msgstr ""
+msgstr "`mask_names`：`MaskNames::Number` 写成 `12`"
 
 #: docs/profiles.md
 msgid "A vendor's items (§5.4.1.3, §5.5.1.3: no name of their own)"
-msgstr ""
+msgstr "厂商的条目（§5.4.1.3、§5.5.1.3：没有自己的名称）"
 
 #: docs/profiles.md
 msgid "hexadecimal"
-msgstr ""
+msgstr "十六进制"
 
 #: docs/profiles.md
 msgid "`extension_names`: `ExtensionNames::ByName` writes the names of the declared products"
-msgstr ""
+msgstr "`extension_names`：`ExtensionNames::ByName` 写出所声明产品的名称"
 
 #: docs/profiles.md
 msgid "JSON: Integer, Long Integer, Interval, Date-Time Extended, Boolean (§5.5.1.6)"
-msgstr ""
+msgstr "JSON：Integer、Long Integer、Interval、Date-Time Extended、Boolean（§5.5.1.6）"
 
 #: docs/profiles.md
 msgid "JSON numbers and booleans: `10`, `true`"
-msgstr ""
+msgstr "JSON 数字和布尔值：`10`、`true`"
 
 #: docs/profiles.md
 msgid "`json_numbers`: `JsonNumbers::Hexadecimal` writes `\"0x0000000A\"`, `\"0x0000000000000001\"`"
-msgstr ""
+msgstr "`json_numbers`：`JsonNumbers::Hexadecimal` 写成 `\"0x0000000A\"`、`\"0x0000000000000001\"`"
 
 #: docs/profiles.md
 msgid "JSON: Date-Time (§5.5.1.6.11)"
-msgstr ""
+msgstr "JSON：Date-Time（§5.5.1.6.11）"
 
 #: docs/profiles.md
 msgid "ISO 8601 text in UTC"
-msgstr ""
+msgstr "UTC 的 ISO 8601 文本"
 
 #: docs/profiles.md
 msgid "`json_date_times`: `JsonDateTimes::Hexadecimal` writes `\"0x000000003A505520\"`"
-msgstr ""
+msgstr "`json_date_times`：`JsonDateTimes::Hexadecimal` 写成 `\"0x000000003A505520\"`"
 
 #: docs/profiles.md
 msgid "The type of a structure (§5.4.1.4, §5.5.1.4: optional)"
-msgstr ""
+msgstr "结构的类型（§5.4.1.4、§5.5.1.4：可选）"
 
 #: docs/profiles.md
 msgid "left out"
-msgstr ""
+msgstr "省略"
 
 #: docs/profiles.md
 msgid "`structure_types`: `StructureTypes::Written` writes `\"type\":\"Structure\"`, `type=\"Structure\"`"
-msgstr ""
+msgstr "`structure_types`：`StructureTypes::Written` 写成 `\"type\":\"Structure\"`、`type=\"Structure\"`"
 
 #: docs/profiles.md
 msgid "XML namespace (§5.4: \"if namespaces are required\")"
-msgstr ""
+msgstr "XML 命名空间（§5.4：“if namespaces are required”，如果需要命名空间）"
 
 #: docs/profiles.md
 msgid "`xml_namespace`: `XmlNamespace::Written` puts the root element in `urn:oasis:tc:kmip:xmlns`"
-msgstr ""
+msgstr "`xml_namespace`：`XmlNamespace::Written` 把根元素放在 `urn:oasis:tc:kmip:xmlns` 中"
 
 #: docs/profiles.md
 msgid "What allows two forms and is not a setting, and why:"
-msgstr ""
+msgstr "哪些内容允许两种形式而不是设置，以及原因："
 
 #: docs/profiles.md
 msgid "Written"
-msgstr ""
+msgstr "书写形式"
 
 #: docs/profiles.md
 msgid "Why not a setting"
-msgstr ""
+msgstr "为什么不是设置"
 
 #: docs/profiles.md
 msgid "JSON: a Long Integer or Date-Time Extended beyond ±2^52"
-msgstr ""
+msgstr "JSON：超出 ±2^52 的 Long Integer 或 Date-Time Extended"
 
 #: docs/profiles.md
 msgid "a hexadecimal string"
-msgstr ""
+msgstr "十六进制字符串"
 
 #: docs/profiles.md
 msgid "A JSON number cannot hold it exactly; the Profiles give the string for that case. With `JsonNumbers::Hexadecimal` every one is a string."
-msgstr ""
+msgstr "JSON 数字无法精确容纳它；Profiles 为这种情况规定了字符串。使用 `JsonNumbers::Hexadecimal` 时，全部都是字符串。"
 
 #: docs/profiles.md
 msgid "JSON: Big Integer"
-msgstr ""
+msgstr "JSON：Big Integer"
 
 #: docs/profiles.md
 msgid "A JSON number cannot hold most of them exactly; the string is always valid."
-msgstr ""
+msgstr "JSON 数字无法精确容纳其中大多数；字符串始终有效。"
 
 #: docs/profiles.md
 msgid "JSON: an enumeration value as a JSON number"
-msgstr ""
+msgstr "JSON：用 JSON 数字表示枚举值"
 
 #: docs/profiles.md
 msgid "never: a name, or a hexadecimal string"
-msgstr ""
+msgstr "从不：使用名称或十六进制字符串"
 
 #: docs/profiles.md
 msgid "The hexadecimal string is the form both encodings share, and every reader must read it."
-msgstr ""
+msgstr "十六进制字符串是两种编码共有的形式，每个读取方都必须能读取它。"
 
 #: docs/profiles.md
 msgid "The `name` that may go with a tag in hexadecimal"
-msgstr ""
+msgstr "可以与十六进制标签放在一起的 `name`"
 
 #: docs/profiles.md
 msgid "It repeats the tag; nothing reads it."
-msgstr ""
+msgstr "它只是重复标签；没有任何程序读取它。"
 
 #: docs/profiles.md
 msgid "Hexadecimal digits"
-msgstr ""
+msgstr "十六进制数字"
 
 #: docs/profiles.md
 msgid "upper case"
-msgstr ""
+msgstr "大写"
 
 #: docs/profiles.md
 msgid "Both cases are KMIP's and every reader must read both."
-msgstr ""
+msgstr "KMIP 允许两种大小写，每个读取方都必须两种都能读取。"
 
 #: docs/profiles.md
 msgid "XML: Integer and the other numbers"
-msgstr ""
+msgstr "XML：Integer 和其他数字"
 
 #: docs/profiles.md
 msgid "decimal, as XML Schema says"
-msgstr ""
+msgstr "十进制，按 XML Schema 的规定"
 
 #: docs/profiles.md
 msgid "XML has one form."
-msgstr ""
+msgstr "XML 只有一种形式。"
 
 #: docs/profiles.md
 msgid "Spaces and line breaks"
-msgstr ""
+msgstr "空格和换行"
 
 #: docs/profiles.md
 msgid "none in JSON; one element per line in XML"
-msgstr ""
+msgstr "JSON 中没有；XML 中每行一个元素"
 
 #: docs/profiles.md
 msgid "They mean nothing."
-msgstr ""
+msgstr "它们没有含义。"
 
 #: docs/profiles.md
 msgid "How a response is read"
-msgstr ""
+msgstr "如何读取响应"
 
 #: docs/profiles.md
 msgid "Whatever the settings say, every form the Profiles define is read."
-msgstr ""
+msgstr "无论设置如何，都会读取 Profiles 所定义的每种形式。"
 
 #: docs/profiles.md
 msgid "A name of a tag or of a value that differs from KMIP's only in underscores or in upper and lower case (`SHA256` for `SHA_256`, `CertificateSubjectCn` for `CertificateSubjectCN`), and a hexadecimal number with fewer digits than its width (`0x0000008`, as in the Profiles' own example of a mask)"
-msgstr ""
+msgstr "与 KMIP 的名称只在下划线或大小写上不同的标签名或值名（用 `SHA256` 表示 `SHA_256`，用 `CertificateSubjectCn` 表示 `CertificateSubjectCN`），以及位数少于其宽度的十六进制数（`0x0000008`，如 Profiles 自己的掩码示例）"
 
 #: docs/profiles.md
 msgid "read: neither can mean something else"
-msgstr ""
+msgstr "予以读取：两者都不可能表示其他含义"
 
 #: docs/profiles.md
 msgid "`text_reading`: `TextReading::Strict` reads only the forms the Profiles define"
-msgstr ""
+msgstr "`text_reading`：`TextReading::Strict` 只读取 Profiles 定义的形式"
 
 #: docs/profiles.md
 msgid "An attribute not as KMIP defines it (a Text String where KMIP says Byte String, an attribute of another version)"
-msgstr ""
+msgstr "不符合 KMIP 定义的属性（KMIP 规定为 Byte String 而给出 Text String，或属于另一个版本的属性）"
 
 #: docs/profiles.md
 msgid "the response fails: it is not KMIP"
-msgstr ""
+msgstr "响应失败：它不是 KMIP"
 
 #: docs/profiles.md
 msgid "`unreadable_attributes`: `UnreadableAttributes::Keep` reads the rest and keeps those as they arrived, in `unread_attributes`; a raw send is never changed ([below](1))"
-msgstr ""
+msgstr "`unreadable_attributes`：`UnreadableAttributes::Keep` 读取其余内容，并把这些属性按到达时的样子保留在 `unread_attributes` 中；原始发送从不更改（[见下文](1)）"
 
 #: docs/profiles.md
 msgid "`Lenient` is on by default because it only reads more: no server that follows KMIP writes those forms, and reading them harms none ([decision 0022](1))."
-msgstr ""
+msgstr "`Lenient` 默认开启，因为它只是读取得更多：遵循 KMIP 的服务器不会写出这些形式，而读取它们不会造成损害（[决策 0022](1)）。"
 
 #: docs/profiles.md
 msgid "Not a point where servers differ either: KMIP says it, and a server that follows KMIP never trips it. It is carried by the same levels so that a server known to differ can be told apart:"
-msgstr ""
+msgstr "以下内容也不是服务器有所不同之处：这是 KMIP 的规定，遵循 KMIP 的服务器绝不会触发它。它由同样的各级设置，以便单独处理已知有所不同的服务器："
 
 #: docs/profiles.md
 msgid "The response to an operation on one object (Get, Activate, Destroy, Encrypt...) names another object than its request did"
-msgstr ""
+msgstr "对单个对象进行操作（Get、Activate、Destroy、Encrypt……）的响应，指明的对象与请求中的不同"
 
 #: docs/profiles.md
 msgid "the call fails with `Error::IdentifierMismatch` (kind `InvalidResponse`); in a batch, that request's result"
-msgstr ""
+msgstr "调用以 `Error::IdentifierMismatch`（类别 `InvalidResponse`）失败；在批处理中，则是该请求的结果"
 
 #: docs/profiles.md
 msgid "`identifier_check`: `IdentifierCheck::Off` does not compare"
-msgstr ""
+msgstr "`identifier_check`：`IdentifierCheck::Off` 不进行比较"
 
 #: docs/profiles.md
 msgid "yes, and per batch"
-msgstr ""
+msgstr "可以，也可以针对批处理"
 
 #: docs/profiles.md
 msgid "No profile sets it ([decision 0029](1))."
-msgstr ""
+msgstr "没有任何 profile 设置它（[决策 0029](1)）。"
 
 #: docs/profiles.md
 msgid "Seeing an answer that cannot be read"
-msgstr ""
+msgstr "查看无法读取的响应"
 
 #: docs/profiles.md
 msgid "Not a point where servers differ, but carried by the same levels, so that a call can ask for it alone:"
-msgstr ""
+msgstr "这不是服务器有所不同之处，但由同样的各级设置，以便可以只为一次调用请求它："
 
 #: docs/profiles.md
 msgid "An answer that arrived whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP)"
-msgstr ""
+msgstr "完整到达却无法读取的响应（无效的 TTLV，不是 KMIP 的 JSON 或 XML）"
 
 #: docs/profiles.md
 msgid "nothing of it is kept: the error says what is wrong and where"
-msgstr ""
+msgstr "不保留其中任何内容：错误说明哪里有误以及位置"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer(bytes)`: keeps its start, up to 1 MiB, for `Error::unread_answer` ([diagnostics](1))"
-msgstr ""
+msgstr "`keep_unread_answer(bytes)`：保留其开头，最多 1 MiB，供 `Error::unread_answer` 使用（[诊断](1)）"
 
 #: docs/profiles.md
 msgid "**No profile sets it, and none can**: the reader of profiles refuses it, with why, both for a built-in profile (`cargo xtask codegen` fails) and for one loaded at run time. What it keeps can hold secrets, so keeping it is a decision of whoever diagnoses a server, never a property of the server ([decision 0024](1)). A raw send keeps it as any other call does, as the settings of the call or the connection say."
-msgstr ""
+msgstr "**没有任何 profile 设置它，也不能设置**：profile 的读取程序会拒绝它并说明原因，无论是内置的 profile（`cargo xtask codegen` 会失败）还是运行时加载的。它保留的内容可能含有机密信息，因此是否保留由诊断服务器的人决定，绝不是服务器的属性（[决策 0024](1)）。原始发送与其他任何调用一样，按调用或连接的设置保留它。"
 
 #: docs/profiles.md
 msgid "What a raw send gives"
-msgstr ""
+msgstr "原始发送给出什么"
 
 #: docs/profiles.md
 msgid "A raw send (`Client::send_raw` in Rust, `kmip_send_raw` in C, `Client.sendRaw` in Java and Node.js, `Client.SendRaw` in C# and Go, `Client::send_raw` in C++, `Client.send_raw` in Python, and without waiting `aio::Client::send_raw` in Rust, `kmip_async_send_raw` in C, `AsyncPool.sendRaw` in Java and Node.js, `AsyncPool.SendRawAsync` in C#, `AsyncPool::send_raw` in C++, `AsyncPool.send_raw` in Python, `AsyncPool.SendRaw` and `AsyncPool.GoRaw` in Go) gives the payload of the response as the server sent it, for a server the library will not read. No setting rewrites it, whoever says it (the call, the connection, the pool or its profile):"
-msgstr ""
+msgstr "原始发送（Rust 中为 `Client::send_raw`，C 中为 `kmip_send_raw`，Java 和 Node.js 中为 `Client.sendRaw`，C# 和 Go 中为 `Client.SendRaw`，C++ 中为 `Client::send_raw`，Python 中为 `Client.send_raw`；不等待的有 Rust 的 `aio::Client::send_raw`、C 的 `kmip_async_send_raw`、Java 和 Node.js 的 `AsyncPool.sendRaw`、C# 的 `AsyncPool.SendRawAsync`、C++ 的 `AsyncPool::send_raw`、Python 的 `AsyncPool.send_raw`、Go 的 `AsyncPool.SendRaw` 和 `AsyncPool.GoRaw`）按服务器发送的样子给出响应的载荷，用于库无法读取的服务器。无论由谁指定（调用、连接、连接池或其 profile），任何设置都不会改写它："
 
 #: docs/profiles.md
 msgid "In a raw send"
-msgstr ""
+msgstr "在原始发送中"
 
 #: docs/profiles.md
 msgid "does not apply: `Keep` sets nothing apart, and every attribute is where the server put it"
-msgstr ""
+msgstr "不适用：`Keep` 不会单独保存任何内容，每个属性都在服务器放置的位置上"
 
 #: docs/profiles.md
 msgid "applies: it says how JSON and XML are read into items, and `Strict` refuses a form the Profiles do not define"
-msgstr ""
+msgstr "适用：它说明如何把 JSON 和 XML 读取为条目，`Strict` 会拒绝 Profiles 没有定义的形式"
 
 #: docs/profiles.md
 msgid "The settings of how JSON and XML are written (`tag_names` to `xml_namespace`)"
-msgstr ""
+msgstr "关于如何书写 JSON 和 XML 的设置（从 `tag_names` 到 `xml_namespace`）"
 
 #: docs/profiles.md
 msgid "apply to the request, as in every call"
-msgstr ""
+msgstr "适用于请求，与每个调用一样"
 
 #: docs/profiles.md
 msgid "not a setting of a call: it is used only when the version is agreed"
-msgstr ""
+msgstr "不是调用的设置：只在协商版本时使用"
 
 #: docs/profiles.md
 msgid "applies: the payload is not changed, but one about another object than the request named fails as in any other call"
-msgstr ""
+msgstr "适用：不更改载荷，但如果它涉及的对象与请求指明的不同，会像其他任何调用一样失败"
 
 #: docs/profiles.md
 msgid "applies: an answer the raw send cannot read either (JSON or XML that is not KMIP, TTLV that is not valid) is kept in the error as the call or the connection says"
-msgstr ""
+msgstr "适用：原始发送同样无法读取的响应（不是 KMIP 的 JSON 或 XML，无效的 TTLV），按调用或连接的设置保留在错误中"
 
 #: docs/profiles.md
 msgid "So what a raw send gives differs from the message on the wire only by the decoding of its encoding: in TTLV it is the bytes the server sent, read as items; in JSON or XML, the items the text says. A text that does not say items of KMIP (a name KMIP does not define, a document that is not JSON or XML) fails in a raw send as in any other, with the same error (`the server's answer is not KMIP in JSON: ...`); `keep_unread_answer` keeps that answer in the error, and over TTLV, which has no names, a raw send of the same request shows what the server answered."
-msgstr ""
+msgstr "因此，原始发送给出的内容与实际传输的消息之间，只差对其编码的解码：使用 TTLV 时，是服务器发送的字节读取成的条目；使用 JSON 或 XML 时，是文本所表示的条目。如果文本不表示 KMIP 的条目（KMIP 没有定义的名称，或不是 JSON 或 XML 的文档），原始发送会像其他发送一样以同样的错误失败（`the server's answer is not KMIP in JSON: ...`）；`keep_unread_answer` 会把该响应保留在错误中；而 TTLV 没有名称，因此通过它对同一个请求进行原始发送，会显示服务器的响应。"
 
 #: docs/profiles.md
 msgid "How the version is agreed"
-msgstr ""
+msgstr "如何协商版本"
 
 #: docs/profiles.md
 msgid "The versions the client may agree on"
-msgstr ""
+msgstr "客户端可以协商的版本"
 
 #: docs/profiles.md
 msgid "2.0, 2.1 and 3.0: the first of the server's list that is one of them"
-msgstr ""
+msgstr "2.0、2.1 和 3.0：服务器列表中属于其中之一的第一个"
 
 #: docs/profiles.md
 msgid "`versions([..])`, or `version(v)` without asking"
-msgstr ""
+msgstr "`versions([..])`，或用 `version(v)` 而不询问"
 
 #: docs/profiles.md
 msgid "no: the version is agreed once, for the connection"
-msgstr ""
+msgstr "不可以：版本为连接协商一次"
 
 #: docs/profiles.md
 msgid "An answer to *Discover Versions* that cannot be read"
-msgstr ""
+msgstr "对 *Discover Versions* 的响应无法读取"
 
 #: docs/profiles.md
 msgid "a refusal of the version it was asked in: the next is tried"
-msgstr ""
+msgstr "视为拒绝询问时所用的版本：尝试下一个"
 
 #: docs/profiles.md
 msgid "`negotiation`: `Negotiation::OnlyRefusals` ends the agreement with that error"
-msgstr ""
+msgstr "`negotiation`：`Negotiation::OnlyRefusals` 以该错误结束协商"
 
 #: docs/profiles.md
 msgid "no, as above"
-msgstr ""
+msgstr "不可以，同上"
 
 #: docs/profiles.md
 msgid "`UnreadableIsRefusal` is the default because a server that speaks KMIP answers a version it does not have with a refusal, which is read the same either way: the default harms none, and lets the client agree with a server that answers in a layout of its own."
-msgstr ""
+msgstr "`UnreadableIsRefusal` 是默认值，因为使用 KMIP 的服务器会以拒绝来响应它不支持的版本，而拒绝在两种情况下的读取方式相同：该默认值不会造成损害，并使客户端能与以自己的布局来响应的服务器协商。"
 
 #: docs/profiles.md
 msgid "HTTP"
-msgstr ""
+msgstr "HTTP"
 
 #: docs/profiles.md
 msgid "The path (HTTPS Profile: SHOULD be `/kmip`, SHALL be configurable)"
-msgstr ""
+msgstr "路径（HTTPS Profile：SHOULD 为 `/kmip`，SHALL 可以配置）"
 
 #: docs/profiles.md
 msgid "no: the transport belongs to the connection"
-msgstr ""
+msgstr "不可以：传输属于连接"
 
 #: docs/profiles.md
 msgid "Keeping the connection"
-msgstr ""
+msgstr "保持连接"
 
 #: docs/profiles.md
 msgid "kept (`Connection: keep-alive`)"
-msgstr ""
+msgstr "保持（`Connection: keep-alive`）"
 
 #: docs/profiles.md
 msgid "as the HTTPS Profile says"
-msgstr ""
+msgstr "按 HTTPS Profile 的规定"
 
 #: docs/profiles.md
 msgid "none: the Profile says SHALL"
-msgstr ""
+msgstr "没有：Profile 规定为 SHALL"
 
 #: docs/profiles.md
 msgid "`POST`, HTTP/1.1, `Host`, `Pragma: no-cache`"
-msgstr ""
+msgstr "`POST`、HTTP/1.1、`Host`、`Pragma: no-cache`"
 
 #: docs/profiles.md
 msgid "always"
-msgstr ""
+msgstr "始终"
 
 #: docs/profiles.md
 msgid "none: what every HTTP server reads"
-msgstr ""
+msgstr "没有：每个 HTTP 服务器都能读取"
 
 #: docs/profiles.md
 msgid "The rest of the connection"
-msgstr ""
+msgstr "连接的其余部分"
 
 #: docs/profiles.md
 msgid "The encoding"
-msgstr ""
+msgstr "编码"
 
 #: docs/profiles.md
 msgid "TTLV, which every server must offer"
-msgstr ""
+msgstr "TTLV，每台服务器都必须提供"
 
 #: docs/profiles.md
 msgid "HTTPS or straight over TLS"
-msgstr ""
+msgstr "使用 HTTPS 还是直接使用 TLS"
 
 #: docs/profiles.md
 msgid "straight over TLS, port 5696"
-msgstr ""
+msgstr "直接使用 TLS，端口 5696"
 
 #: docs/profiles.md
 msgid "TLS: oldest version, cipher suites, verification"
-msgstr ""
+msgstr "TLS：最旧版本、密码套件、验证"
 
 #: docs/profiles.md
 msgid "TLS 1.2, OpenSSL's suites, verified"
-msgstr ""
+msgstr "TLS 1.2，OpenSSL 的套件，进行验证"
 
 #: docs/profiles.md
 msgid "`TlsConfig` ([configuration.md](1))"
-msgstr ""
+msgstr "`TlsConfig`（[configuration.md](1)）"
 
 #: docs/profiles.md
 msgid "no: TLS belongs to the connection"
-msgstr ""
+msgstr "不可以：TLS 属于连接"
 
 #: docs/profiles.md
 msgid "Which products the server is"
-msgstr ""
+msgstr "服务器是哪些产品"
 
 #: docs/profiles.md
 msgid "the product's vendor tables, if any"
-msgstr ""
+msgstr "产品的厂商表，如果有"
 
 #: docs/profiles.md
 msgid "Whether the server may answer later"
-msgstr ""
+msgstr "服务器是否可以稍后响应"
 
 #: docs/profiles.md
 msgid "nothing said (Prohibited)"
-msgstr ""
+msgstr "不指定（Prohibited）"
 
 #: docs/profiles.md
 msgid "yes: `Call::asynchronous`"
-msgstr ""
+msgstr "可以：`Call::asynchronous`"
 
 #: docs/profiles.md
 msgid "Fields of a vendor in a request"
-msgstr ""
+msgstr "请求中的厂商字段"
 
 #: docs/profiles.md
 msgid "yes: `Call::extension_field`"
-msgstr ""
+msgstr "可以：`Call::extension_field`"
 
 #: docs/profiles.md
 msgid "Everything else the client decides (timeouts, retries, pools, limits) is in [configuration.md](1): those differ between programs, not between servers."
-msgstr ""
+msgstr "客户端所决定的其他一切（超时、重试、连接池、限制）见 [configuration.md](1)：它们因程序而异，而不是因服务器而异。"
 
 #: docs/profiles.md
 msgid "Adding a profile"
-msgstr ""
+msgstr "增加一个 profile"
 
 #: docs/profiles.md
 msgid "A profile is data: one file, `profiles/<product>/profile.yaml`, in [the format](1). The same file serves a program that loads it at run time and, once contributed, the library, which builds it in."
-msgstr ""
+msgstr "profile 是数据：一个文件 `profiles/<product>/profile.yaml`，采用[规定的格式](1)。同一个文件既可以由程序在运行时加载，也可以在贡献之后由库内置。"
 
 #: docs/profiles.md
 msgid "**Measure the server** with [`kmipkit-probe`](1), which tries every setting and writes the file and a report:"
-msgstr ""
+msgstr "用 [`kmipkit-probe`](1) **实测服务器**，它会试用每个设置，并写出该文件和一份报告："
 
 #: docs/profiles.md
 msgid "It leaves no object on the server that can be used ([what it leaves](1))."
-msgstr ""
+msgstr "它不会在服务器上留下任何可以使用的对象（[它留下什么](1)）。"
 
 #: docs/profiles.md
 msgid "**Read the file and the report.** The notes say what the server did, with the numbers of the requests in the report. Improve the text where you know more: the version that fixes it, the issue you opened. A file can also be written by hand: `product`, `versions` (those you measured), `source` (what you ran), `identifies` (what its answer to *Query* says: `client.detect_profile()` shows the raw texts), one row per setting with its note, and `vendor` if the library has the product's vendor tables."
-msgstr ""
+msgstr "**阅读该文件和报告。** 说明文字写明了服务器的行为，并带有报告中的请求编号。如果你了解得更多，请改进文字：修正它的版本、你提交的 issue。文件也可以手工编写：`product`、`versions`（你实测过的版本）、`source`（你运行了什么）、`identifies`（服务器对 *Query* 的响应所说的内容：`client.detect_profile()` 会显示原始文本）、每个设置一行并附有说明，以及 `vendor`，如果库有该产品的厂商表。"
 
 #: docs/profiles.md
 msgid "**Use it.** `Profile::from_file(path, version)` (or its equivalent in your language), on the connections to that server. `validate` checks the file in a build or a test."
-msgstr ""
+msgstr "**使用它。** 在到该服务器的连接上使用 `Profile::from_file(path, version)`（或你的语言中对应的函数）。`validate` 可以在构建或测试中检查该文件。"
 
 #: docs/profiles.md
 msgid "**Contribute it** ([CONTRIBUTING](1)): the file in `profiles/<name>/`, named after the product (`Acme KMS` is `acme-kms/`), and `cargo xtask generate` writes `crates/kmipkit/src/profiles/generated.rs` (a function `profiles::acme_kms` and its table) and the JSON Schema, with the same checks as the loader. The pull request has the report of the probe; tests of the settings it uses that run without the server, if the existing ones do not cover them; the table of [Profiles](2); the page of the server among the [tested KMS servers](3), with what the profile sets ([an example](4)); and the rows of [interop.md](5)."
-msgstr ""
+msgstr "**贡献它**（[CONTRIBUTING](1)）：文件放在 `profiles/<name>/` 中，以产品命名（`Acme KMS` 为 `acme-kms/`），`cargo xtask generate` 会写出 `crates/kmipkit/src/profiles/generated.rs`（函数 `profiles::acme_kms` 及其表）和 JSON Schema，检查与加载程序相同。拉取请求中包括探测工具的报告；对它所用设置的测试，这些测试不需要服务器就能运行（如果现有的测试没有涵盖）；[Profile](2) 的表；[测试过的 KMS 服务器](3)中该服务器的页面，写明 profile 设置什么（[示例](4)）；以及 [interop.md](5) 的各行。"
 
 #: docs/profiles.md
 msgid "A server that needs something no setting does is a reason for a new setting, with the standard as its default, not for code that asks which server it is."
-msgstr ""
+msgstr "如果服务器需要的内容没有任何设置能做到，应该增加一个以标准为默认值的新设置，而不是编写询问它是哪台服务器的代码。"
 
 #: docs/profiles.md
 msgid "The tests are in `crates/kmipkit/tests/profiles.rs` (every form on the wire, for the connection and for a call, and which level wins), `crates/kmipkit-ffi/tests/c/abi.c` (the same in C), and in each binding: `ProfilesTest` in Java, `ProfilesAndProbeTest` in C#, `tests/test_profiles_probe.cpp` in C++, `tests/test_profiles.py` in Python, `profiles_test.go` in Go, `tests/client.test.ts` in Node.js. All of them send to a server that answers with the request as it arrived (`kmipkit-test-server --echo`, [testing.md](1)), so what they check is what reached the wire."
-msgstr ""
+msgstr "测试在 `crates/kmipkit/tests/profiles.rs` 中（实际传输的每种形式，针对连接和调用，以及哪个级别优先），`crates/kmipkit-ffi/tests/c/abi.c` 中（在 C 中做同样的事），以及每个绑定中：Java 的 `ProfilesTest`、C# 的 `ProfilesAndProbeTest`、C++ 的 `tests/test_profiles_probe.cpp`、Python 的 `tests/test_profiles.py`、Go 的 `profiles_test.go`、Node.js 的 `tests/client.test.ts`。它们都发送到一台按到达时的样子返回请求的服务器（`kmipkit-test-server --echo`，[testing.md](1)），因此检查的就是实际传输的内容。"
 
 #: docs/profiles/format.md
 msgid "The format of a server profile"
-msgstr ""
+msgstr "服务器 profile 的格式"
 
 #: docs/profiles/format.md
 msgid "A server profile says what a client needs, beyond KMIP, to talk to one product at the versions it was prepared for: the settings, each with why ([profiles](1)). This page specifies the file that holds one, for the profiles built into KMIPKit (`profiles/<product>/profile.yaml`) and for those a program loads at run time. It is an open format: any tool may read or write it."
-msgstr ""
+msgstr "服务器 profile 说明客户端在 KMIP 之外还需要什么，才能与某个产品在其所针对的版本上通信：即各项设置，每项都附有原因（[profile](1)）。本页规定保存它的文件，适用于内置在 KMIPKit 中的 profile（`profiles/<product>/profile.yaml`）和程序在运行时加载的 profile。它是开放格式：任何工具都可以读取或书写。"
 
 #: docs/profiles/format.md
 msgid "`format: 1` is settled: a file written as this page says will be read the same way by every later version of the libraries. What does not fit in it gets a new number, and this one is still read. A new setting or a new value of one is not a new format: an older library says it does not know it, with its line ([decision 0033](1)). [`kmipkit-probe`](2) writes these files by measuring a server."
-msgstr ""
+msgstr "`format: 1` 已经确定：按本页书写的文件，在库以后的每个版本中读取方式都相同。放不进去的内容会使用新的编号，而这一格式仍可读取。新的设置或某个设置的新值不构成新格式：较旧的库会说明自己不认识它，并指出所在行（[决策 0033](1)）。[`kmipkit-probe`](2) 通过实测服务器来写出这些文件。"
 
 #: docs/profiles/format.md
 msgid "[An example](1)"
-msgstr ""
+msgstr "[示例](1)"
 
 #: docs/profiles/format.md
 msgid "[The keys](1)"
-msgstr ""
+msgstr "[各个键](1)"
 
 #: docs/profiles/format.md
 msgid "[What a reader refuses](1)"
-msgstr ""
+msgstr "[读取程序拒绝什么](1)"
 
 #: docs/profiles/format.md
 msgid "[What a profile never sets](1)"
-msgstr ""
+msgstr "[profile 绝不设置什么](1)"
 
 #: docs/profiles/format.md
 msgid "[The JSON Schema](1)"
-msgstr ""
+msgstr "[JSON Schema](1)"
 
 #: docs/profiles/format.md
 msgid "[Loading a file](1)"
-msgstr ""
+msgstr "[加载文件](1)"
 
 #: docs/profiles/format.md
 msgid "The profile of Cosmian KMS, [`profiles/cosmian-kms/profile.yaml`](1), is a complete one."
-msgstr ""
+msgstr "Cosmian KMS 的 profile，即 [`profiles/cosmian-kms/profile.yaml`](1)，是一个完整的示例。"
 
 #: docs/profiles/format.md
 msgid "One YAML document: a mapping with these keys and no others. **Every value is text**: `1.2.0`, `1` and `true` are the texts they spell, so a version needs no quotes (quotes are allowed). An empty value is no value. A text may span lines with a block scalar (`>-` folds the lines into one, `|` keeps them); a value marked \"one line\" may not."
-msgstr ""
+msgstr "一个 YAML 文档：只含有以下键的映射。**每个值都是文本**：`1.2.0`、`1` 和 `true` 就是它们所写的文本，因此版本不需要引号（可以加引号）。空值不是值。文本可以用块标量跨多行（`>-` 把各行折叠为一行，`|` 保留各行）；标明“一行”的值则不行。"
 
 #: docs/profiles/format.md
 msgid "`1`: the version of this format. A reader refuses a format it does not know."
-msgstr ""
+msgstr "`1`：该格式的版本。读取程序会拒绝它不认识的格式。"
 
 #: docs/profiles/format.md
 msgid "The product, as people call it (`Cosmian KMS`); one line, with at least one ASCII letter or digit. Its **name** is the same in lower case with `_` for every run of characters that are not ASCII letters or digits (`cosmian_kms`); a built-in profile's directory is the name with `-` (`cosmian-kms/`), and its Rust function the name."
-msgstr ""
+msgstr "产品，使用人们称呼它的名称（`Cosmian KMS`）；一行，至少含有一个 ASCII 字母或数字。它的**名称**是同样内容的小写形式，每一串非 ASCII 字母或数字的字符都换成 `_`（`cosmian_kms`）；内置 profile 的目录是用 `-` 书写的名称（`cosmian-kms/`），其 Rust 函数就是该名称。"
 
 #: docs/profiles/format.md
 msgid "The vendor tables of the product's own items, by the name of their directory in [`vendors/`](1) (`cosmian`): one the library has. A connection with the profile is then told the product, so that its items are read by name in JSON and XML ([vendors](2))."
-msgstr ""
+msgstr "产品自有条目的厂商表，用其在 [`vendors/`](1) 中的目录名指明（`cosmian`）：必须是库所具有的。使用该 profile 的连接会得知产品，从而在 JSON 和 XML 中按名称读取其条目（[厂商](2)）。"
 
 #: docs/profiles/format.md
 msgid "How the answer to *Query* names the product, for [detection](1). A mapping, below."
-msgstr ""
+msgstr "*Query* 的响应如何称呼该产品，用于[检测](1)。它是一个映射，见下。"
 
 #: docs/profiles/format.md
 msgid "The versions of the product the profile was prepared for: a list of at least one `major.minor.patch`, each once. Any other version is refused by the library, never guessed."
-msgstr ""
+msgstr "profile 所针对的产品版本：至少含有一个 `major.minor.patch` 的列表，每个只出现一次。库会拒绝其他任何版本，绝不猜测。"
 
 #: docs/profiles/format.md
 msgid "Where what the profile says was measured."
-msgstr ""
+msgstr "profile 所说的内容是在哪里实测的。"
 
 #: docs/profiles/format.md
 msgid "A list of rows, below; it may be empty (`[]`)."
-msgstr ""
+msgstr "由行组成的列表，见下；可以为空（`[]`）。"
 
 #: docs/profiles/format.md
 msgid "*Vendor Identification* of the answer to *Query*, compared whole, without regard to ASCII case. One line."
-msgstr ""
+msgstr "*Query* 的响应中的 *Vendor Identification*，按整体比较，不区分 ASCII 大小写。一行。"
 
 #: docs/profiles/format.md
 msgid "*Server Name* of *Server Information*, if it must match too, compared the same way."
-msgstr ""
+msgstr "*Server Information* 的 *Server Name*，如果它也必须匹配，以同样的方式比较。"
 
 #: docs/profiles/format.md
 msgid "*Product Name* of *Server Information*, likewise."
-msgstr ""
+msgstr "*Server Information* 的 *Product Name*，同上。"
 
 #: docs/profiles/format.md
 msgid "Where the product's version is: `server_version` (*Server Version* of *Server Information*), the only value of format 1."
-msgstr ""
+msgstr "产品的版本在哪里：`server_version`（*Server Information* 的 *Server Version*），这是格式 1 的唯一值。"
 
 #: docs/profiles/format.md
 msgid "A row of `settings`:"
-msgstr ""
+msgstr "`settings` 的一行："
 
 #: docs/profiles/format.md
 msgid "The name of a setting, below."
-msgstr ""
+msgstr "设置的名称，见下。"
 
 #: docs/profiles/format.md
 msgid "One of its values."
-msgstr ""
+msgstr "它的一个值。"
 
 #: docs/profiles/format.md
 msgid "The first version of the product that needs it."
-msgstr ""
+msgstr "需要它的第一个产品版本。"
 
 #: docs/profiles/format.md
 msgid "The last one, when a later version does not; absent while the newest still does."
-msgstr ""
+msgstr "需要它的最后一个版本，如果之后的版本不再需要；只要最新版本仍需要，就不写它。"
 
 #: docs/profiles/format.md
 msgid "Why: the fields of an `INTEROP` note ([interop.md](1)), every one required."
-msgstr ""
+msgstr "原因：`INTEROP` 说明的各字段（[interop.md](1)），每个都是必需的。"
 
 #: docs/profiles/format.md
 msgid "When the server's behaviour was observed: `YYYY-MM-DD`."
-msgstr ""
+msgstr "观察到服务器行为的时间：`YYYY-MM-DD`。"
 
 #: docs/profiles/format.md
 msgid "What the client does with the setting that it would not do without it."
-msgstr ""
+msgstr "客户端使用该设置时做什么，而没有它时不会做。"
 
 #: docs/profiles/format.md
 msgid "What the server does, as observed."
-msgstr ""
+msgstr "所观察到的服务器行为。"
 
 #: docs/profiles/format.md
 msgid "What the specification or the KMIP Profiles say, with the section."
-msgstr ""
+msgstr "规范或 KMIP Profiles 的规定，并注明章节。"
 
 #: docs/profiles/format.md
 msgid "What shows it: a test that runs without the server, or the request that measured it. In the libraries it is the note's `tested`."
-msgstr ""
+msgstr "由什么来证明：不需要服务器就能运行的测试，或实测它的请求。在库中，它就是该说明的 `tested`。"
 
 #: docs/profiles/format.md
 msgid "Two rows may not set the same setting for one version of `versions`; one row may say what the standard already does (the profile then keeps working if a default changes)."
-msgstr ""
+msgstr "两行不得针对 `versions` 中的同一个版本设置同一个设置；一行可以写明标准本来就有的行为（这样即使默认值改变，profile 仍能工作）。"
 
 #: docs/profiles/format.md
 msgid "The settings and their values"
-msgstr ""
+msgstr "各项设置及其值"
 
 #: docs/profiles/format.md
 msgid "The default, the standard's, first. They are the settings of [docs/profiles.md](1), in `snake_case`:"
-msgstr ""
+msgstr "默认值，即标准的值，在前。它们就是 [docs/profiles.md](1) 的各项设置，写成 `snake_case`："
 
 #: docs/profiles/format.md
 msgid "What a reader refuses"
-msgstr ""
+msgstr "读取程序拒绝什么"
 
 #: docs/profiles/format.md
 msgid "A file may come from someone else, so the reader of KMIPKit is strict, and every refusal says the line, the column and the key (`line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`). It refuses:"
-msgstr ""
+msgstr "文件可能来自他人，因此 KMIPKit 的读取程序是严格的，每次拒绝都会指出行、列和键（`line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`）。它拒绝："
 
 #: docs/profiles/format.md
 msgid "anchors (`&a`), aliases (`*a`) and tags (`!x`, `!!str`);"
-msgstr ""
+msgstr "锚点（`&a`）、别名（`*a`）和标签（`!x`、`!!str`）；"
 
 #: docs/profiles/format.md
 msgid "more than one document, and an empty one;"
-msgstr ""
+msgstr "多于一个文档，以及空文档；"
 
 #: docs/profiles/format.md
 msgid "a key given twice in one mapping, and a key this page does not list;"
-msgstr ""
+msgstr "在一个映射中给出两次的键，以及本页没有列出的键；"
 
 #: docs/profiles/format.md
 msgid "a file larger than 64 KiB (65 536 bytes), mappings and lists nested more than four deep, a list of more than 256 items;"
-msgstr ""
+msgstr "大于 64 KiB（65 536 字节）的文件，嵌套深于四级的映射和列表，超过 256 项的列表；"
 
 #: docs/profiles/format.md
 msgid "text that is not UTF-8, and a control character in a value (a tab or a line break only where a value may span lines);"
-msgstr ""
+msgstr "不是 UTF-8 的文本，以及值中的控制字符（制表符或换行符只能出现在可以跨多行的值中）；"
 
 #: docs/profiles/format.md
 msgid "a setting, a value or a vendor it does not know, a version or a date not written as this page says (`major.minor.patch`, `YYYY-MM-DD`), a required key that is missing, an `until` before its `since`, and two rows that set one thing for the same version."
-msgstr ""
+msgstr "它不认识的设置、值或厂商，没有按本页规定书写的版本或日期（`major.minor.patch`、`YYYY-MM-DD`），缺少必需的键，早于其 `since` 的 `until`，以及针对同一个版本设置同一项内容的两行。"
 
 #: docs/profiles/format.md
 msgid "What a profile never sets"
-msgstr ""
+msgstr "profile 绝不设置什么"
 
 #: docs/profiles/format.md
 msgid "A profile says how to talk to a product, not who the client is or where the server is, and nothing that hides a fault or keeps secrets. These are refused by name, with why, as the `setting` of a row or as a key anywhere in the file:"
-msgstr ""
+msgstr "profile 说明如何与产品通信，而不说明客户端是谁或服务器在哪里，也不说明任何会掩盖故障或保留机密信息的内容。以下各项会按名称遭到拒绝，并说明原因，无论它们是一行的 `setting`，还是出现在文件任何位置的键："
 
 #: docs/profiles/format.md
 msgid "Never"
-msgstr ""
+msgstr "绝不设置"
 
 #: docs/profiles/format.md
 msgid "A response about another object is a fault whatever the server; only the program may stop checking it ([decision 0029](1))."
-msgstr ""
+msgstr "响应涉及另一个对象是故障，无论是什么服务器；只有程序才能停止检查它（[决策 0029](1)）。"
 
 #: docs/profiles/format.md
 msgid "What it keeps can hold secrets: keeping it is a decision of whoever diagnoses a server ([decision 0024](1))."
-msgstr ""
+msgstr "它保留的内容可能含有机密信息：是否保留由诊断服务器的人决定（[决策 0024](1)）。"
 
 #: docs/profiles/format.md
 msgid "TLS and who the client is belong to the program."
-msgstr ""
+msgstr "TLS 以及客户端是谁，由程序决定。"
 
 #: docs/profiles/format.md
 msgid "Where the server is belongs to the program."
-msgstr ""
+msgstr "服务器在哪里，由程序决定。"
 
 #: docs/profiles/format.md
 msgid "The JSON Schema"
-msgstr ""
+msgstr "The JSON Schema"
 
 #: docs/profiles/format.md
 msgid "[`kmip-profile.schema.json`](1) describes the same keys for editors that check YAML against a JSON Schema (with the YAML extension of VS Code, for example, a first line `# yaml-language-server: $schema=https://garaguv.github.io/KMIPKit/docs/schemas/kmip-profile.schema.json`; the [plugins](2) apply it to files named `*.kmip-profile.yaml`). It is generated from the table of settings of the reader (`cargo xtask codegen`; CI fails if it is out of date). The reader is what decides. It refuses what a schema cannot see: anchors, tags, keys given twice, or two rows that set one thing for a version. And it reads every value as text, so a value the schema wants as a string but YAML reads as a number (`source: 2024`) is flagged by an editor and accepted by the reader; quoting it satisfies both."
-msgstr ""
+msgstr "[`kmip-profile.schema.json`](1) 为能对照 JSON Schema 检查 YAML 的编辑器描述同样的键（例如，使用 VS Code 的 YAML 扩展时，第一行写 `# yaml-language-server: $schema=https://garaguv.github.io/KMIPKit/docs/schemas/kmip-profile.schema.json`；[插件](2)会把它应用于名称为 `*.kmip-profile.yaml` 的文件）。它由读取程序的设置表生成（`cargo xtask codegen`；如果过时，CI 会失败）。以读取程序为准。它会拒绝 schema 无法发现的内容：锚点、标签、给出两次的键，或针对同一个版本设置同一项内容的两行。并且它把每个值都作为文本读取，因此 schema 要求为字符串而 YAML 读取为数字的值（`source: 2024`），编辑器会标出错误，而读取程序会接受；加上引号则两者都满足。"
 
 #: docs/profiles/format.md
 msgid "Loading a file"
-msgstr ""
+msgstr "加载文件"
 
 #: docs/profiles/format.md
 msgid "Load, and give the profile at a version"
-msgstr ""
+msgstr "加载，并给出某个版本的 profile"
 
 #: docs/profiles/format.md
 msgid "Load only"
-msgstr ""
+msgstr "只加载"
 
 #: docs/profiles/format.md
 msgid "Check only"
-msgstr ""
+msgstr "只检查"
 
 #: docs/profiles/format.md
 msgid "Rust (feature `profile-files`)"
-msgstr ""
+msgstr "Rust（feature `profile-files`）"
 
 #: docs/profiles/format.md
 msgid "`profiles::load_file(path)`, `profiles::load_str(text)`: the table, whose `at(version)` gives a profile"
-msgstr ""
+msgstr "`profiles::load_file(path)`、`profiles::load_str(text)`：即该表，其 `at(version)` 给出 profile"
 
 #: docs/profiles/format.md
 msgid "the same, with `version` null"
-msgstr ""
+msgstr "同上，`version` 为空指针"
 
 #: docs/profiles/format.md
 msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. [docs/profiles.md](1) says more."
-msgstr ""
+msgstr "在程序运行期间，已加载的 profile 一直属于库：`find` 和检测能像看到内置 profile 一样看到它。两次加载同一个 profile，得到的是第一个；如果库已有某个产品和版本的 profile，则会拒绝同一产品和版本的另一个，除非两者内容完全相同（加载内置 profile 的文件，得到的是内置的）；一个程序最多加载 256 个 profile 文件。详见 [docs/profiles.md](1)。"
 
 #: docs/probe.md
 msgid "The profile probe: `kmipkit-probe`"
-msgstr ""
+msgstr "Profile 探测工具：`kmipkit-probe`"
 
 #: docs/probe.md
 msgid "A KMIP server may need something from its clients that KMIP does not say: masks written as numbers, names in hexadecimal, an answer read with a setting. A [server profile](1) holds what one product needs. `kmipkit-probe` finds it out: it talks to the server, tries each setting, and writes"
-msgstr ""
+msgstr "KMIP 服务器可能需要客户端做一些 KMIP 没有规定的事：掩码写成数字，名称写成十六进制，读取响应时使用某个设置。[服务器 profile](1) 保存某个产品所需的内容。`kmipkit-probe` 可以查明它们：它与服务器通信，试用每个设置，并写出"
 
 #: docs/probe.md
 msgid "the **profile**, a file every KMIPKit library loads, each setting with why and the requests that show it;"
-msgstr ""
+msgstr "**profile**，即每个 KMIPKit 库都能加载的文件，每个设置都附有原因以及证明它的请求；"
 
 #: docs/probe.md
 msgid "a **report** of everything it tried and what the server answered."
-msgstr ""
+msgstr "**报告**，包括它试过的一切以及服务器的响应。"
 
 #: docs/probe.md
 msgid "It decides by rules, with the same result for the same answers, and it **leaves nothing of its own on the server that can be used** ([what that means exactly](1))."
-msgstr ""
+msgstr "它按规则作出判断，相同的响应得到相同的结果，并且**不会在服务器上留下任何可以使用的自有内容**（[确切的含义](1)）。"
 
 #: docs/probe.md
 msgid "[Installing it](1)"
-msgstr ""
+msgstr "[安装](1)"
 
 #: docs/probe.md
 msgid "[What the server says it is](1)"
-msgstr ""
+msgstr "[服务器如何说明自己](1)"
 
 #: docs/probe.md
 msgid "[What it leaves on the server](1)"
-msgstr ""
+msgstr "[它在服务器上留下什么](1)"
 
 #: docs/probe.md
 msgid "[Stopping a run](1)"
-msgstr ""
+msgstr "[停止一次运行](1)"
 
 #: docs/probe.md
 msgid "[If a run is cut](1)"
-msgstr ""
+msgstr "[如果运行中断](1)"
 
 #: docs/probe.md
 msgid "[What the account needs](1)"
-msgstr ""
+msgstr "[账户需要什么](1)"
 
 #: docs/probe.md
 msgid "[How each setting is measured](1)"
-msgstr ""
+msgstr "[如何实测每个设置](1)"
 
 #: docs/probe.md
 msgid "[What else it looks at](1)"
-msgstr ""
+msgstr "[它还查看什么](1)"
 
 #: docs/probe.md
 msgid "[Reading the report](1)"
-msgstr ""
+msgstr "[阅读报告](1)"
 
 #: docs/probe.md
 msgid "[When something needs a person](1)"
-msgstr ""
+msgstr "[需要人工处理时](1)"
 
 #: docs/probe.md
 msgid "[Using the profile](1)"
-msgstr ""
+msgstr "[使用 profile](1)"
 
 #: docs/probe.md
 msgid "[Options](1)"
-msgstr ""
+msgstr "[选项](1)"
 
 #: docs/probe.md
 msgid "Installing it"
-msgstr ""
+msgstr "安装"
 
 #: docs/probe.md
 msgid "The command comes with KMIPKit in every language. It is one program, inside the library: the options, the files it writes, what it prints and the exit codes are the same everywhere, so take it from the language you have:"
-msgstr ""
+msgstr "该命令在每种语言中都随 KMIPKit 提供。它是库内部的同一个程序：选项、写出的文件、输出的内容和退出码在各处都相同，因此从你所用的语言取得即可："
 
 #: docs/probe.md
 msgid "Install it"
-msgstr ""
+msgstr "如何安装"
 
 #: docs/probe.md
 msgid "What it needs"
-msgstr ""
+msgstr "需要什么"
 
 #: docs/probe.md
 msgid "Nothing else: the wheel has the library inside."
-msgstr ""
+msgstr "没有其他需要：wheel 内部带有库。"
 
 #: docs/probe.md
 msgid "[the jar and the native library](1)"
-msgstr ""
+msgstr "[jar 和原生库](1)"
 
 #: docs/probe.md
 msgid "`KMIPKIT_LIBRARY`, the path of the library (from 1.1.0 on, only to use another than the jar's)."
