@@ -1439,7 +1439,7 @@ msgstr "Имя тега в спецификации (`'Unique Identifier'`) ил
 
 #: docs/node/requests.md
 msgid "The name of a value of the enumeration that the tag holds, or of one bit of its mask; or `null`"
-msgstr "Имя значения того перечисления, которое содержит тег, или одного бита его маски; или `null`"
+msgstr "Имя значения перечисления, содержащегося в теге, или одного бита его маски; или `null`"
 
 #: docs/node/requests.md
 msgid "The bits of a mask by name, joined with `' \\| '`"

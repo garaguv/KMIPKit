@@ -1907,7 +1907,7 @@ msgstr "Имя тега в спецификации: `\"Unique Identifier\"`. Nu
 
 #: docs/c/messages.md
 msgid "The name of a value of the enumeration the tag holds: `kmip_value_name(KMIP_TAG_STATE, KMIP_STATE_ACTIVE)` is `\"Active\"`. The enumeration of an operation is `KMIP_TAG_OPERATION`; of a *Result Reason*, `KMIP_TAG_RESULT_REASON`. Null for a value the standard does not define."
-msgstr "Имя значения того перечисления, которое содержит тег: `kmip_value_name(KMIP_TAG_STATE, KMIP_STATE_ACTIVE)` — это `\"Active\"`. Перечисление операций — `KMIP_TAG_OPERATION`; перечисление *Result Reason* — `KMIP_TAG_RESULT_REASON`. Null для значения, которого стандарт не определяет."
+msgstr "Имя значения перечисления, содержащегося в теге: `kmip_value_name(KMIP_TAG_STATE, KMIP_STATE_ACTIVE)` — это `\"Active\"`. Перечисление операций — `KMIP_TAG_OPERATION`; перечисление *Result Reason* — `KMIP_TAG_RESULT_REASON`. Null для значения, которого стандарт не определяет."
 
 #: docs/c/messages.md
 msgid "The same names as JSON and XML have them: `\"UniqueIdentifier\"`, `\"SymmetricKey\"`. From 1.6.0 on."

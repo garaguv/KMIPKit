@@ -1659,7 +1659,7 @@ msgstr "Имя тега в спецификации (`\"Unique Identifier\"`) и
 
 #: docs/python/requests.md
 msgid "The name of a value of the enumeration the tag holds (`\"Active\"` for `Tag.STATE`, `State.ACTIVE`), or of one bit of its mask; `None` if not defined."
-msgstr "Имя значения того перечисления, которое содержит тег (`\"Active\"` для `Tag.STATE`, `State.ACTIVE`), или одного бита его маски; `None`, если не определено."
+msgstr "Имя значения перечисления, содержащегося в теге (`\"Active\"` для `Tag.STATE`, `State.ACTIVE`), или одного бита его маски; `None`, если не определено."
 
 #: docs/python/requests.md
 msgid "The bits of a mask by name, joined with `\" \\| \"`."
