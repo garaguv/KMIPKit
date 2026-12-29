@@ -2767,35 +2767,35 @@ msgstr "라이브러리에 프로필이 없을 때: 작성해서 불러올 수 �
 
 #: docs/python/troubleshooting.md
 msgid "Otherwise, set the field the hint names in `Options`, or in the `Call` of the one request that needs it ([settings](1))."
-msgstr ""
+msgstr "그렇지 않으면 힌트가 알려 주는 필드를 `Options`에서, 또는 이것이 필요한 요청 하나의 `Call`에서 설정하세요([설정](1))."
 
 #: docs/python/troubleshooting.md
 msgid "Over TTLV none of this arises: TTLV has one form."
-msgstr ""
+msgstr "TTLV에서는 이런 일이 생기지 않습니다. TTLV의 형식은 하나입니다."
 
 #: docs/python/troubleshooting.md
 msgid "`InvalidResponse` (`Status.INVALID_RESPONSE`): the answer is not what KMIP defines for that request. The server may have done what was asked."
-msgstr ""
+msgstr "`InvalidResponse`(`Status.INVALID_RESPONSE`): 응답이 KMIP가 그 요청에 정의한 것이 아닙니다. 서버가 요청받은 것을 했을 수 있습니다."
 
 #: docs/python/troubleshooting.md
 msgid "Turn on [a trace](1) and look at the message. JSON or XML that is not KMIP, and TTLV that is not valid (step 3), are not in it: the trace has only the failure, and the message of the error says where and what was found. To see that answer, `keep_unread_answer` keeps its start in the error, as `error.unread_answer` ([diagnostics](2)); only while diagnosing, since it can hold secrets."
-msgstr ""
+msgstr "[트레이스](1)를 켜고 메시지를 보세요. KMIP가 아닌 JSON이나 XML과 유효하지 않은 TTLV(3단계)는 거기에 없습니다. 트레이스에는 실패만 있으며, 오류의 메시지가 어디에서 무엇이 발견되었는지 말합니다. 그 응답을 보려면 `keep_unread_answer`가 앞부분을 오류의 `error.unread_answer`에 보관합니다([진단](2)). 시크릿이 있을 수 있으므로 진단하는 동안에만 사용하세요."
 
 #: docs/python/troubleshooting.md
 msgid "If the message names attributes that are not as KMIP defines them, the hint names the setting: `unreadable_attributes=UnreadableAttributes.KEEP` in `Options` (or in the `Call` of one request) reads the rest and keeps those attributes as they arrived, in the response's `unread_attributes`."
-msgstr ""
+msgstr "메시지가 KMIP가 정의한 대로가 아닌 속성을 말하면, 힌트가 설정을 알려 줍니다. `Options`(또는 요청 하나의 `Call`)의 `unreadable_attributes=UnreadableAttributes.KEEP`은 나머지를 읽고, 그 속성은 도착한 그대로 응답의 `unread_attributes`에 보관합니다."
 
 #: docs/python/troubleshooting.md
 msgid "If the message says `the server's answer is not KMIP in JSON` (or `in XML`), the answer arrived whole but is not KMIP in that encoding: a name KMIP does not define, a document that is not JSON or XML. A server that writes names of its own is read with its profile (`Options.profile`, [connecting](1)). The same request over TTLV, which has no names, may be read, and there `client.send_raw` (below) shows what the server answered; in JSON or XML a raw send cannot read this answer either, and `keep_unread_answer` is what shows it. This is not a failure of the connection: the exchange worked."
-msgstr ""
+msgstr "메시지가 `the server's answer is not KMIP in JSON`(또는 `in XML`)이라고 하면, 응답은 온전히 도착했지만 그 인코딩의 KMIP가 아닙니다: KMIP가 정의하지 않은 이름, JSON이나 XML이 아닌 문서. 자체 이름을 쓰는 서버는 그 프로필(`Options.profile`, [연결](1))로 읽습니다. 이름이 없는 TTLV로는 같은 요청을 읽을 수도 있으며, 거기서는 `client.send_raw`(아래)가 서버가 무엇으로 응답했는지 보여 줍니다. JSON이나 XML에서는 원시 전송도 이 응답을 읽을 수 없으며, 이를 보여 주는 것은 `keep_unread_answer`입니다. 연결의 실패가 아닙니다. 교환은 이루어졌습니다."
 
 #: docs/python/troubleshooting.md
 msgid "If the message says `the server's answer is about the object ..., not the one the request named`, the server answered about another object than the request named, and may have done what was asked to either: check that object before going on. For a server known to write identifiers in a form of its own, the hint names the setting: `identifier_check=IdentifierCheck.OFF` in `Options` (or in the `Call` of one request) stops the comparison ([settings](1))."
-msgstr ""
+msgstr "메시지가 `the server's answer is about the object ..., not the one the request named`라고 하면, 서버가 요청이 지정한 것과 다른 객체에 대해 응답했으며, 요청받은 것을 둘 중 어느 쪽에든 했을 수 있습니다. 계속하기 전에 그 객체를 확인하세요. 식별자를 자체 형식으로 쓴다고 알려진 서버이면 힌트가 설정을 알려 줍니다: `Options`(또는 요청 하나의 `Call`)의 `identifier_check=IdentifierCheck.OFF`는 비교를 멈춥니다([설정](1))."
 
 #: docs/python/troubleshooting.md
 msgid "If the server is a product with items of its own, see [vendors](1)."
-msgstr ""
+msgstr "서버가 자체 항목이 있는 제품이면 [벤더](1)를 참고하세요."
 
 #: docs/python/troubleshooting.md
 msgid "To see what the server answered, as items, `client.send_raw(request)` sends the request as always and gives the payload unread. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](1)):"
@@ -2803,131 +2803,131 @@ msgstr "서버가 응답한 것을 항목으로 보려면, `client.send_raw(requ
 
 #: docs/python/troubleshooting.md
 msgid "`await async_pool.send_raw(request)` of an `AsyncPool` does the same, with the same guarantee."
-msgstr ""
+msgstr "`AsyncPool`의 `await async_pool.send_raw(request)`는 같은 보장과 함께 같은 일을 합니다."
 
 #: docs/python/troubleshooting.md
 msgid "A profile is prepared for the versions of the product it was measured against, and `Profile.find` refuses any other:"
-msgstr ""
+msgstr "프로필은 측정한 제품의 버전을 위해 준비되며, `Profile.find`는 다른 버전을 거부합니다:"
 
 #: docs/python/troubleshooting.md
 msgid "A newer version may have fixed what the profile works around, or broken something else: the library does not guess. If the server behaves as the version named did, ask for that one; if not, set the fields of `Options` it needs ([settings](1)), or write a profile for that version and load it ([loading a profile](2)). `client.detect_profile()` on such a server gives no profile, and in `nearest` the one of the nearest older version: only for the program to decide to try."
-msgstr ""
+msgstr "더 새로운 버전은 프로필이 우회하는 것을 고쳤거나 다른 것을 망가뜨렸을 수 있습니다. 라이브러리는 추측하지 않습니다. 서버가 메시지에 나온 버전처럼 동작하면 그 버전을 요청하세요. 그렇지 않으면 필요한 `Options`의 필드를 설정하거나([설정](1)), 그 버전의 프로필을 작성해 불러오세요([프로필 불러오기](2)). 이런 서버에서 `client.detect_profile()`은 프로필을 주지 않으며, `nearest`에 가장 가까운 더 오래된 버전의 것을 줍니다. 시도할지는 프로그램만 정합니다."
 
 #: docs/python/troubleshooting.md
 msgid "Every connection was lent for longer than `pool_wait_ms` (here 1 ms):"
-msgstr ""
+msgstr "모든 연결이 `pool_wait_ms`(여기서는 1 ms)보다 오래 빌려 간 상태였습니다:"
 
 #: docs/python/troubleshooting.md
 msgid "Give clients back sooner (the end of their `with` block), make the pool larger, or wait longer ([concurrency](1)). By default a pool waits forever, which looks like a call that hangs."
-msgstr ""
+msgstr "클라이언트를 더 일찍 돌려주거나(`with` 블록의 끝), 풀을 키우거나, 더 오래 기다리세요([동시성](1)). 기본적으로 풀은 영원히 기다리며, 이는 멈춘 호출처럼 보입니다."
 
 #: docs/python/troubleshooting.md
 msgid "A call waits for the server for `timeout_ms` (30 seconds by default) for each read and write; a server that answers a few bytes at a time can make one exchange last longer, up to `exchange_timeout_ms` (120 seconds by default, no bound if negative; [waiting](1)). Ctrl+C is not seen until it returns ([concurrency](2)). A `Pool.get` waits forever unless `pool_wait_ms` says otherwise, and a listener's `accept` 5 minutes unless `accept_timeout_ms` says otherwise (another thread can end it within a few milliseconds with `listener.close()`: [stopping](3)). A trace shows the last thing that happened ([diagnostics](4)); in a program that is stuck, `py-spy dump --pid` shows where each thread is (and a program started with `python -X faulthandler` prints it when sent `SIGABRT`, which also ends it)."
-msgstr ""
+msgstr "호출은 읽기와 쓰기마다 `timeout_ms`(기본적으로 30초) 동안 서버를 기다립니다. 한 번에 몇 바이트씩 응답하는 서버는 교환 하나를 더 오래, 최대 `exchange_timeout_ms`(기본적으로 120초, 음수이면 제한 없음)까지 끌 수 있습니다([대기](1)). Ctrl+C는 반환할 때까지 보이지 않습니다([동시성](2)). `Pool.get`은 `pool_wait_ms`가 달리 말하지 않으면 영원히, 리스너의 `accept`는 `accept_timeout_ms`가 달리 말하지 않으면 5분 동안 기다립니다(다른 스레드가 `listener.close()`로 몇 밀리초 안에 끝낼 수 있음: [멈추기](3)). 트레이스는 마지막에 일어난 일을 보여 줍니다([진단](4)). 멈춘 프로그램에서 `py-spy dump --pid`는 스레드마다 어디 있는지 보여 줍니다(`python -X faulthandler`로 시작한 프로그램은 `SIGABRT`를 받으면 이를 출력하며, 이 신호는 프로그램을 끝내기도 함)."
 
 #: docs/python/troubleshooting.md
 msgid "`InternalError` (kind `INTERNAL`, `the library panicked: this is a defect, report it`) is a defect of the native library, not of the program: the call failed and the process goes on. Close that client and make another, and report it with the request that caused it, as `client.preview_request(request)` prints it."
-msgstr ""
+msgstr "`InternalError`(종류 `INTERNAL`, `the library panicked: this is a defect, report it`)는 프로그램이 아니라 네이티브 라이브러리의 결함입니다. 호출은 실패했고 프로세스는 계속됩니다. 그 클라이언트를 닫고 다른 것을 만들고, `client.preview_request(request)`가 출력하는 대로 원인이 된 요청과 함께 보고해 주세요."
 
 #: docs/python/troubleshooting.md
 msgid "[Diagnostics](1) has the tools in the order that finds things soonest. The project has one maintainer: when reporting what is wrong, give the exception with its `detail`, the library's logs at `debug` (`KMIPKIT_LOG=debug`; they show no key material, but they do show hosts and names: read them first) and the versions: `python -c \"import kmipkit; print(kmipkit.__version__, kmipkit.library_version(), kmipkit.abi_version())\"`."
-msgstr ""
+msgstr "[진단](1)에는 가장 빨리 찾을 수 있는 순서로 도구가 있습니다. 프로젝트의 유지 관리자는 한 명입니다. 잘못된 것을 보고할 때는 `detail`이 있는 예외, `debug` 수준의 라이브러리 로그(`KMIPKIT_LOG=debug`. 키 자료는 보여 주지 않지만 호스트와 이름은 보여 주므로 먼저 읽어 보세요), 그리고 버전을 주세요: `python -c \"import kmipkit; print(kmipkit.__version__, kmipkit.library_version(), kmipkit.abi_version())\"`."
 
 #: docs/python/settings.md
 msgid "Every setting of the package, with its default. The settings are dataclasses with keyword arguments; a field left as it is (`0`, `None`, `False`, empty) takes the library's default, the same in every language. Why each default is what it is, and when to change it, is in [configuration.md](1)."
-msgstr ""
+msgstr "패키지의 모든 설정과 그 기본값입니다. 설정은 키워드 인수가 있는 데이터 클래스입니다. 그대로 둔 필드(`0`, `None`, `False`, 비어 있음)에는 모든 언어에서 같은 라이브러리의 기본값이 적용됩니다. 기본값마다 왜 그런지와 바꿀 때는 [configuration.md](1)에 있습니다."
 
 #: docs/python/settings.md
 msgid "Everything about a connection to a server."
-msgstr ""
+msgstr "서버로 가는 연결에 관한 모든 것."
 
 #: docs/python/settings.md
 msgid "When to send a request again after the connection failed."
-msgstr ""
+msgstr "연결이 실패한 뒤 요청을 다시 보내는 경우."
 
 #: docs/python/settings.md
 msgid "A product the server is."
-msgstr ""
+msgstr "서버의 제품."
 
 #: docs/python/settings.md
 msgid "A server product at a version, whose settings the library keeps."
-msgstr ""
+msgstr "라이브러리가 설정을 가지고 있는, 한 버전의 서버 제품."
 
 #: docs/python/settings.md
 msgid "The settings of `Options`, a `Call` or a profile as one value."
-msgstr ""
+msgstr "값 하나로 된 `Options`, `Call`, 프로필의 설정."
 
 #: docs/python/settings.md
 msgid "What one request is sent with besides its fields, and its own settings."
-msgstr ""
+msgstr "요청 하나를 그 필드 외에 무엇과 함께 보내는지, 그리고 자체 설정."
 
 #: docs/python/settings.md
 msgid "`call=` of every operation"
-msgstr ""
+msgstr "모든 작업의 `call=`"
 
 #: docs/python/settings.md
 msgid "What the server does with a batch, and the batch's own settings."
-msgstr ""
+msgstr "서버가 배치로 하는 일과, 배치 자체의 설정."
 
 #: docs/python/settings.md
 msgid "Where servers connect to."
-msgstr ""
+msgstr "서버가 연결하는 곳."
 
 #: docs/python/settings.md
 msgid "`Options` is not frozen (a program may build it step by step), but a client reads it once, when it is made: changing it afterwards changes nothing. `dataclasses.replace(options, ...)` makes a changed copy for another client. Values of the wrong type or out of range are refused when the client is made, before anything is sent ([values](1))."
-msgstr ""
+msgstr "`Options`는 고정되어 있지 않지만(프로그램이 단계적으로 만들 수 있음), 클라이언트는 만들 때 한 번 읽습니다. 그 뒤에 바꿔도 아무것도 바뀌지 않습니다. `dataclasses.replace(options, ...)`는 다른 클라이언트를 위한, 바꾼 사본을 만듭니다. 타입이 잘못되었거나 범위를 벗어난 값은 클라이언트를 만들 때, 무언가를 보내기 전에 거부합니다([값](1))."
 
 #: docs/python/settings.md
 msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`ConfigurationError`)."
-msgstr ""
+msgstr "서버: 이름, IPv4 주소, 또는 대괄호 없는 IPv6 주소(`::1`, `fe80::1%eth0`). 자체 설정인 포트를 절대 넣지 마세요. `kms.example.com:5696`, `[::1]`, 또는 `/`, `?`, `#`, `@`, `\\`, `%`(IPv6 주소의 존은 제외), 공백, 제어 문자가 있는 호스트는 연결하기 전에 거부합니다(`ConfigurationError`)."
 
 #: docs/python/settings.md
 msgid "Its port (KMIP's). A 0 is refused (`ValueError`)."
-msgstr ""
+msgstr "그 포트(KMIP의 것). 0은 거부합니다(`ValueError`)."
 
 #: docs/python/settings.md
 msgid "A PEM file of the authorities to trust. Several go in one PEM, one after another. With neither this nor `ca_pem`, the system's."
-msgstr ""
+msgstr "신뢰할 인증 기관의 PEM 파일. 여러 개이면 PEM 하나에 차례로 넣습니다. 이것도 `ca_pem`도 없으면 시스템의 것입니다."
 
 #: docs/python/settings.md
 msgid "A list of more such files: the authorities of all of them are trusted. From 1.5.0 on."
-msgstr ""
+msgstr "이런 파일의 목록 더: 모든 파일의 인증 기관을 신뢰합니다. 1.5.0부터."
 
 #: docs/python/settings.md
 msgid "The same, as `bytes`."
-msgstr ""
+msgstr "같은 것. `bytes`로."
 
 #: docs/python/settings.md
 msgid "The client's certificate (and its chain), a PEM file."
-msgstr ""
+msgstr "클라이언트의 인증서(와 그 체인), PEM 파일."
 
 #: docs/python/settings.md
 msgid "The certificate, as `bytes`."
-msgstr ""
+msgstr "`bytes`로 된 인증서."
 
 #: docs/python/settings.md
 msgid "The key, as `bytes`. Not in the `repr`."
-msgstr ""
+msgstr "`bytes`로 된 키. `repr`에 없습니다."
 
 #: docs/python/settings.md
 msgid "Certificate and key as the bytes of a PKCS #12 archive. Not in the `repr`."
-msgstr ""
+msgstr "PKCS #12 아카이브의 바이트로 된 인증서와 키. `repr`에 없습니다."
 
 #: docs/python/settings.md
 msgid "The password of the archive. Not in the `repr`."
-msgstr ""
+msgstr "아카이브의 비밀번호. `repr`에 없습니다."
 
 #: docs/python/settings.md
 msgid "`None`: an encrypted key is a `ConfigurationError` when connecting"
-msgstr ""
+msgstr "`None`: 암호화된 키는 연결할 때 `ConfigurationError`"
 
 #: docs/python/settings.md
 msgid "The passphrase of the PEM private key, if it is encrypted. Nothing asks for it on the terminal. Not in the `repr`."
-msgstr ""
+msgstr "암호화되어 있으면 PEM 개인 키의 패스프레이즈. 터미널에서 묻는 것은 없습니다. `repr`에 없습니다."
 
 #: docs/python/settings.md
 msgid "`None`: `host`, an IPv6 address without its zone"
-msgstr ""
+msgstr "`None`: `host`, IPv6 주소이면 존 제외"
 
 #: docs/python/settings.md
 msgid "`TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`."
@@ -2935,43 +2935,43 @@ msgstr "`TlsVersion.TLS_1_2` 또는 `TlsVersion.TLS_1_3`."
 
 #: docs/python/settings.md
 msgid "`0`: the newest"
-msgstr ""
+msgstr "`0`: 최신"
 
 #: docs/python/settings.md
 msgid "The newest TLS offered: `TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`."
-msgstr ""
+msgstr "제안하는 최신 TLS: `TlsVersion.TLS_1_2`나 `TlsVersion.TLS_1_3`."
 
 #: docs/python/settings.md
 msgid "`None`: OpenSSL's"
-msgstr ""
+msgstr "`None`: OpenSSL의 것"
 
 #: docs/python/settings.md
 msgid "The TLS 1.2 ciphers, in OpenSSL's syntax."
-msgstr ""
+msgstr "OpenSSL 문법으로 된 TLS 1.2 암호."
 
 #: docs/python/settings.md
 msgid "The TLS 1.3 suites, in OpenSSL's syntax."
-msgstr ""
+msgstr "OpenSSL 문법으로 된 TLS 1.3 스위트."
 
 #: docs/python/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's syntax (`\"X25519MLKEM768:x25519\"`); `client.tls_details` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "OpenSSL 문법으로 된(`\"X25519MLKEM768:x25519\"`), 제안할 키 교환 그룹. 어느 것에 합의했는지는 `client.tls_details`가 말합니다([양자 내성 TLS](1))."
 
 #: docs/python/settings.md
 msgid "`None`: nothing is checked"
-msgstr ""
+msgstr "`None`: 아무것도 확인하지 않음"
 
 #: docs/python/settings.md
 msgid "How to use them: [connecting](1)."
-msgstr ""
+msgstr "사용하는 방법: [연결](1)."
 
 #: docs/python/settings.md
 msgid "Send the messages in HTTPS POST requests, not straight over TLS."
-msgstr ""
+msgstr "메시지를 바로 TLS로가 아니라 HTTPS POST 요청으로 보냅니다."
 
 #: docs/python/settings.md
 msgid "`0`: TTLV"
-msgstr ""
+msgstr "`0`: TTLV"
 
 #: docs/python/settings.md
 msgid "`Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML`."
@@ -2979,11 +2979,11 @@ msgstr "`Encoding.TTLV`, `Encoding.JSON` 또는 `Encoding.XML`."
 
 #: docs/python/settings.md
 msgid "empty: the one the server prefers"
-msgstr ""
+msgstr "비어 있음: 서버가 선호하는 것"
 
 #: docs/python/settings.md
 msgid "The KMIP versions to accept (`Version`). The server is asked also if there is one."
-msgstr ""
+msgstr "받아들이는 KMIP 버전(`Version`). 하나만 있어도 서버에 묻습니다."
 
 #: docs/python/settings.md
 msgid "`None`: one of `versions` is agreed on"
@@ -2991,63 +2991,63 @@ msgstr "`None`: `versions` 중 하나로 협상함"
 
 #: docs/python/settings.md
 msgid "The KMIP version to speak (`Version`), without asking the server; `versions` does nothing then. From 1.5.0 on."
-msgstr ""
+msgstr "서버에 묻지 않고 사용할 KMIP 버전(`Version`). 그러면 `versions`는 아무 일도 하지 않습니다. 1.5.0부터."
 
 #: docs/python/settings.md
 msgid "The *Username* of a credential sent with every request."
-msgstr ""
+msgstr "모든 요청과 함께 보내는 자격 증명의 *Username*."
 
 #: docs/python/settings.md
 msgid "Its *Password*. Not in the `repr`."
-msgstr ""
+msgstr "그 *Password*. `repr`에 없습니다."
 
 #: docs/python/settings.md
 msgid "More credentials, of any type, sent with every request: *Credential* structures ([how](1)). Not in the `repr`. From 1.4.0 on."
-msgstr ""
+msgstr "모든 요청과 함께 보내는, 아무 종류의 자격 증명 더: *Credential* 구조체([방법](1)). `repr`에 없습니다. 1.4.0부터."
 
 #: docs/python/settings.md
 msgid "`0`: persistent"
-msgstr ""
+msgstr "`0`: 지속"
 
 #: docs/python/settings.md
 msgid "`Connection.PERSISTENT`, or `Connection.PER_REQUEST`: one connection per request."
-msgstr ""
+msgstr "`Connection.PERSISTENT`, 또는 `Connection.PER_REQUEST`: 요청마다 연결 하나."
 
 #: docs/python/settings.md
 msgid "`None`: 30 seconds"
-msgstr ""
+msgstr "`None`: 30초"
 
 #: docs/python/settings.md
 msgid "How long to wait for each read and each write (sending a request, each read of its answer), and for the whole TLS handshake. Also for the connection to open, unless `connect_timeout_ms` says otherwise. Negative: forever. 0 is refused, as in the two below."
-msgstr ""
+msgstr "읽기와 쓰기마다(요청 보내기, 그 응답의 읽기마다), 그리고 TLS 핸드셰이크 전체를 기다리는 시간. `connect_timeout_ms`가 달리 말하지 않으면 연결이 열리기를 기다리는 시간이기도 함. 음수: 영원히. 아래의 둘에서처럼 0은 거부합니다."
 
 #: docs/python/settings.md
 msgid "How long to wait for the connection to open (TCP), for each address the host has. Negative: for as long as the system waits."
-msgstr ""
+msgstr "호스트의 주소마다 연결(TCP)이 열리기를 기다리는 시간. 음수: 시스템이 기다리는 만큼."
 
 #: docs/python/settings.md
 msgid "The longest a whole exchange may take: writing a request and reading its whole answer. When it passes, the call raises `TimeoutFailure`, and is sent again only as `retry` says. Negative: no bound beyond `timeout_ms`."
-msgstr ""
+msgstr "교환 전체, 즉 요청을 쓰고 그 응답 전체를 읽는 데 걸릴 수 있는 최대 시간. 지나면 호출이 `TimeoutFailure`를 일으키며, `retry`가 말하는 대로만 다시 보냅니다. 음수: `timeout_ms` 외에 제한 없음."
 
 #: docs/python/settings.md
 msgid "`None`: forever"
-msgstr ""
+msgstr "`None`: 영원히"
 
 #: docs/python/settings.md
 msgid "How long `Pool.get`, or a request of an `AsyncPool`, waits for a free connection before `PoolTimeout`; then the request has the waits above. Negative: forever too. 0: it does not wait."
-msgstr ""
+msgstr "`PoolTimeout` 전에 `Pool.get`이나 `AsyncPool`의 요청이 비어 있는 연결을 기다리는 시간. 그 뒤 요청에는 위의 대기 시간이 적용됩니다. 음수: 역시 영원히. 0: 기다리지 않습니다."
 
 #: docs/python/settings.md
 msgid "`None`: once more, at once, the operations that only read"
-msgstr ""
+msgstr "`None`: 읽기만 하는 작업을 즉시 한 번 더"
 
 #: docs/python/settings.md
 msgid "When to send again after the connection failed ([`Retry`](1))."
-msgstr ""
+msgstr "연결이 실패한 뒤 다시 보내는 경우([`Retry`](1))."
 
 #: docs/python/settings.md
 msgid "How many more times connecting is tried when the first connection cannot be opened, and the waits ([`Retry`](1); `also` means nothing here). For a server that is starting or restarting ([connecting to a server that is not ready](2))."
-msgstr ""
+msgstr "첫 연결을 열 수 없을 때 연결을 몇 번 더 시도하는지와 그 대기 시간([`Retry`](1). `also`는 여기서 아무 의미가 없음). 시작하거나 다시 시작하고 있는 서버를 위한 것입니다([준비되지 않은 서버에 연결하기](2))."
 
 #: docs/python/settings.md
 msgid "`None`: none"
@@ -3055,39 +3055,39 @@ msgstr "`None`: 없음"
 
 #: docs/python/settings.md
 msgid "Which wins: opening the connection waits `connect_timeout_ms` if it is set and `timeout_ms` if not; everything after it (the handshake, and every request and answer) waits `timeout_ms`, whatever `connect_timeout_ms` says. Each is a bound on one wait, not on the whole call: a call that opens the connection, sends and reads its answer in several reads, or is tried again (`retry`), can take longer than either, and a server that answers a few bytes at a time could stretch an exchange for as long as it liked. `exchange_timeout_ms` (120 seconds by default) bounds each exchange as a whole (a request and its whole answer), on top of `timeout_ms` for each read and write; opening the connection is not part of it. When one runs out the call raises `TimeoutFailure`, and the connection is closed (the next request opens another). One request can have a limit of its own: `Call(exchange_timeout_ms=...)` ([below](1)). Nothing else bounds a call: a call cannot be interrupted from Python ([concurrency](2))."
-msgstr ""
+msgstr "어느 것이 우선하는지: 연결을 열 때는 설정했으면 `connect_timeout_ms`를, 아니면 `timeout_ms`를 기다립니다. 그 뒤의 모든 것(핸드셰이크, 모든 요청과 응답)은 `connect_timeout_ms`가 무엇이든 `timeout_ms`를 기다립니다. 각각 호출 전체가 아니라 대기 하나의 제한입니다. 연결을 열고, 보내고, 응답을 여러 번에 걸쳐 읽거나 다시 시도하는(`retry`) 호출은 어느 쪽보다도 오래 걸릴 수 있으며, 한 번에 몇 바이트씩 응답하는 서버는 교환을 원하는 만큼 늘릴 수 있을 것입니다. `exchange_timeout_ms`(기본적으로 120초)는 읽기와 쓰기마다의 `timeout_ms`에 더해, 교환마다 그 전체(요청과 그 응답 전체)를 제한합니다. 연결을 여는 것은 여기에 들어가지 않습니다. 하나라도 다 되면 호출이 `TimeoutFailure`를 일으키고 연결을 닫습니다(다음 요청이 다른 연결을 엶). 요청 하나에 자체 제한을 둘 수 있습니다: `Call(exchange_timeout_ms=...)`([아래](1)). 호출을 제한하는 다른 것은 없으며, Python에서 호출을 중단할 수 없습니다([동시성](2))."
 
 #: docs/python/settings.md
 msgid "Where KMIP allows two forms, or a server does not follow KMIP, the default is what KMIP says. What a known server needs is its `profile`; a field of `Options` comes before the profile, and the same field of a [`Call`](1) or a [`Batch`](2) before `Options`. `0`, or `None` for `keep_unread_answer`, leaves it unset: the next level decides. Every point, and the same names in the other languages: [profiles.md](3). Which profile a server needs, `client.detect_profile()` asks it, and a profile the library does not have is loaded from a file, `Profile.from_file(path, version)` ([connecting](4)): nothing is applied by itself, the program gives the profile here."
-msgstr ""
+msgstr "KMIP가 두 형식을 허용하거나 서버가 KMIP를 따르지 않는 곳에서 기본값은 KMIP가 정한 것입니다. 알려진 서버에 필요한 것은 그 `profile`입니다. `Options`의 필드는 프로필보다, [`Call`](1)이나 [`Batch`](2)의 같은 필드는 `Options`보다 우선합니다. `0`(`keep_unread_answer`는 `None`)은 설정하지 않은 것이며 다음 단계가 정합니다. 모든 항목과 다른 언어에서의 같은 이름: [profiles.md](3). 서버에 어떤 프로필이 필요한지는 `client.detect_profile()`이 서버에 묻고, 라이브러리에 없는 프로필은 파일에서 불러옵니다: `Profile.from_file(path, version)`([연결](4)). 스스로 적용되는 것은 없으며, 프로그램이 여기에 프로필을 줍니다."
 
 #: docs/python/settings.md
 msgid "`None`: the standard"
-msgstr ""
+msgstr "`None`: 표준"
 
 #: docs/python/settings.md
 msgid "The server's [`Profile`](1), built in or loaded: `Profile.find(\"Cosmian KMS\", \"5.30.0\")`. Its settings apply where these fields are `0`, and the product is declared as `vendors` would."
-msgstr ""
+msgstr "내장되었거나 불러온 서버의 [`Profile`](1): `Profile.find(\"Cosmian KMS\", \"5.30.0\")`. 이 필드들이 `0`인 곳에 그 설정이 적용되며, 제품은 `vendors`로 하듯이 선언됩니다."
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or (`EnumerationNames.HEXADECIMAL`) as numbers. Both are always read."
-msgstr ""
+msgstr "JSON과 XML에서 열거형 값을 이름으로 쓰는지, (`EnumerationNames.HEXADECIMAL`) 숫자로 쓰는지. 둘 다 항상 읽습니다."
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or (`MaskNames.NUMBER`) as its number (`12`). Both are always read."
-msgstr ""
+msgstr "JSON과 XML에서 마스크를 비트의 이름으로 쓰는지(`\"Encrypt\\|Decrypt\"`), (`MaskNames.NUMBER`) 숫자로 쓰는지(`12`). 둘 다 항상 읽습니다."
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether KMIP's tags are written by name or (`TagNames.HEXADECIMAL`) as numbers (`\"0x420001\"`)."
-msgstr ""
+msgstr "JSON과 XML에서 KMIP의 태그를 이름으로 쓰는지, (`TagNames.HEXADECIMAL`) 숫자로 쓰는지(`\"0x420001\"`)."
 
 #: docs/python/settings.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or (`JsonNumbers.HEXADECIMAL`) hexadecimal strings."
-msgstr ""
+msgstr "JSON에서 Integer, Long Integer, Interval, Date-Time Extended, Boolean 값이 JSON 숫자인지, (`JsonNumbers.HEXADECIMAL`) 16진수 문자열인지."
 
 #: docs/python/settings.md
 msgid "In JSON, whether Date-Time values are ISO 8601 text or (`JsonDateTimes.HEXADECIMAL`) hexadecimal."
-msgstr ""
+msgstr "JSON에서 Date-Time 값이 ISO 8601 텍스트인지, (`JsonDateTimes.HEXADECIMAL`) 16진수인지."
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether a structure says its type (`StructureTypes.WRITTEN`)."
@@ -3103,55 +3103,55 @@ msgstr "JSON이나 XML 응답이 KMIP의 것과 밑줄이나 대소문자만 다
 
 #: docs/python/settings.md
 msgid "An attribute of a response that is not as KMIP defines it fails the response; with `UnreadableAttributes.KEEP` the response is read without it, and the attribute is kept, as it came, in `unread_attributes`. `Client.set_unreadable_attributes` changes it later."
-msgstr ""
+msgstr "KMIP가 정의한 대로가 아닌 응답의 속성은 응답을 실패하게 합니다. `UnreadableAttributes.KEEP`이면 응답을 그 속성 없이 읽고, 속성은 온 그대로 `unread_attributes`에 보관합니다. 나중에 `Client.set_unreadable_attributes`로 바꿉니다."
 
 #: docs/python/settings.md
 msgid "`None`: nothing is kept"
-msgstr ""
+msgstr "`None`: 아무것도 보관하지 않음"
 
 #: docs/python/settings.md
 msgid "The start of an answer that arrives whole and cannot be read, kept in the error, up to this many bytes: [below](1). For diagnosing only; no profile sets it."
-msgstr ""
+msgstr "온전히 도착했지만 읽을 수 없는 응답의 앞부분을 최대 이만큼의 바이트까지 오류에 보관함: [아래](1). 진단에만 사용하세요. 어떤 프로필도 이를 설정하지 않습니다."
 
 #: docs/python/settings.md
 msgid "Whether a response must be about the object its request named: [below](1). `IdentifierCheck.OFF` does not compare. No profile sets it."
-msgstr ""
+msgstr "응답이 요청이 지정한 객체에 관한 것이어야 하는지: [아래](1). `IdentifierCheck.OFF`는 비교하지 않습니다. 어떤 프로필도 이를 설정하지 않습니다."
 
 #: docs/python/settings.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or, with `Negotiation.ONLY_REFUSALS`, ends the agreement with its error. The connection's only: a call cannot change it."
-msgstr ""
+msgstr "읽을 수 없는 *Discover Versions* 응답을 그 버전의 거부로 보는지(다음 것을 시도함), 아니면 `Negotiation.ONLY_REFUSALS`로 그 오류와 함께 협상을 끝내는지. 연결에만 있으며 호출이 바꿀 수 없습니다."
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether the items of the `vendors` are written as numbers or (`ExtensionNames.BY_NAME`) by their names."
-msgstr ""
+msgstr "JSON과 XML에서 `vendors`의 항목을 숫자로 쓰는지, (`ExtensionNames.BY_NAME`) 이름으로 쓰는지."
 
 #: docs/python/settings.md
 msgid "The products the server is ([`Vendor`](1), or the name): [vendors](2). `Client.add_vendor` adds one later."
-msgstr ""
+msgstr "서버의 제품([`Vendor`](1), 또는 이름): [벤더](2). 나중에 `Client.add_vendor`로 추가합니다."
 
 #: docs/python/settings.md
 msgid "`0`: 16 MiB"
-msgstr ""
+msgstr "`0`: 16 MiB"
 
 #: docs/python/settings.md
 msgid "The largest response read, in bytes."
-msgstr ""
+msgstr "읽는 응답의 최대 크기(바이트)."
 
 #: docs/python/settings.md
 msgid "The deepest nesting of structures read. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "읽는 구조체의 최대 중첩. 최대 128: 메시지가 읽는 스레드의 스택을 넘치게 할 수 없도록, 더 큰 것은 128로 봅니다."
 
 #: docs/python/settings.md
 msgid "A function given an `Event` for every exchange ([diagnostics](1)). `set_trace` of a `Client` or an `AsyncPool` changes it later."
-msgstr ""
+msgstr "교환마다 `Event`를 받는 함수([진단](1)). 나중에 `Client`나 `AsyncPool`의 `set_trace`로 바꿉니다."
 
 #: docs/python/settings.md
 msgid "Of these, the twelve that a [`Call`](1) also has (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`) change on a connected client with `Client.set_settings` ([below](2)), `vendors` with `Client.add_vendor`, `trace` with `Client.set_trace` and `request_hook` with `Client.set_request_hook`. The rest belongs to the connection, which is open already: TLS, the transport, the version and `negotiation`. A call or a batch says otherwise for itself."
-msgstr ""
+msgstr "이 중 [`Call`](1)에도 있는 열두 개(`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`)는 연결된 클라이언트에서 `Client.set_settings`로([아래](2)), `vendors`는 `Client.add_vendor`로, `trace`는 `Client.set_trace`로, `request_hook`은 `Client.set_request_hook`으로 바꿉니다. 나머지는 이미 열려 있는 연결에 속합니다: TLS, 전송 방식, 버전, `negotiation`. 호출이나 배치는 자신에 대해 달리 지정합니다."
 
 #: docs/python/settings.md
 msgid "When the server's answer arrives whole but cannot be read (TTLV that is not valid, or JSON or XML that is not KMIP), the client raises `InvalidResponse`, whose message says the reason and where in the answer. Nobody sees the answer itself: a trace is made of messages that were read, and `send_raw` fails the same way. `keep_unread_answer` keeps its start in the error, as `KmipError.unread_answer` ([exceptions](1)):"
-msgstr ""
+msgstr "서버의 응답이 온전히 도착했지만 읽을 수 없으면(유효하지 않은 TTLV, 또는 KMIP가 아닌 JSON이나 XML) 클라이언트는 `InvalidResponse`를 일으키며, 메시지가 이유와 응답의 어디인지 말합니다. 응답 자체는 아무도 보지 못합니다. 트레이스는 읽은 메시지로 만들고, `send_raw`도 똑같이 실패합니다. `keep_unread_answer`는 그 앞부분을 오류의 `KmipError.unread_answer`에 보관합니다([예외](1)):"
 
 #: docs/python/settings.md
 msgid "`None`, the default"
@@ -3159,23 +3159,23 @@ msgstr "`None`, 기본값"
 
 #: docs/python/settings.md
 msgid "What the next level says: a `Call` or `Batch` leaves it unset, and the connection decides; on `Options`, nothing."
-msgstr ""
+msgstr "다음 단계가 말하는 것: `Call`이나 `Batch`는 설정하지 않은 것이며 연결이 정합니다. `Options`에서는 아무것도 보관하지 않습니다."
 
 #: docs/python/settings.md
 msgid "Nothing: a call turns off what the connection keeps. A negative number is refused (`ValueError`)."
-msgstr ""
+msgstr "아무것도 보관하지 않음: 연결이 보관하는 것을 호출이 끕니다. 음수는 거부합니다(`ValueError`)."
 
 #: docs/python/settings.md
 msgid "Up to that many bytes; a larger number keeps `UnreadAnswer.MAX` (1 MiB)."
-msgstr ""
+msgstr "최대 그만큼의 바이트. 더 큰 수는 `UnreadAnswer.MAX`(1 MiB)를 보관합니다."
 
 #: docs/python/settings.md
 msgid "It is off by default because the answer can hold secrets: a key, a password, data. The kept bytes are in no message, hint, `str`, `repr`, trace or log: only `KmipError.unread_answer` gives them, as Python `bytes` and a `str` that cannot be erased ([safety](1)). Keep it on while diagnosing a server, not in production. It is not a property of a server, so no profile sets it. It also applies to `send_raw`, to a batch, to the asynchronous pool, and to the agreement on the version when the client connects with `negotiation=Negotiation.ONLY_REFUSALS`."
-msgstr ""
+msgstr "응답에는 키, 비밀번호, 데이터 같은 시크릿이 있을 수 있으므로 기본적으로 꺼져 있습니다. 보관한 바이트는 어떤 메시지, 힌트, `str`, `repr`, 트레이스, 로그에도 없습니다. `KmipError.unread_answer`만 이를 주며, 지울 수 없는 Python `bytes`와 `str`입니다([안전](1)). 운영 환경이 아니라 서버를 진단하는 동안 켜 두세요. 서버의 성질이 아니므로 어떤 프로필도 이를 설정하지 않습니다. `send_raw`, 배치, 비동기 풀, 그리고 클라이언트가 `negotiation=Negotiation.ONLY_REFUSALS`로 연결할 때의 버전 협상에도 적용됩니다."
 
 #: docs/python/settings.md
 msgid "KMIP says the response to an operation on one object (Get, Activate, Revoke, Destroy, Encrypt, Decrypt, Sign, Get Attributes and the others whose response returns the *Unique Identifier*) names the object its request named. One that names another raises `InvalidResponse`, whose message names both: the server may have mixed up two requests, and may have done what was asked to either object. In a batch, the request that got such an answer has that error (`BatchResults.get`), and an answer to a request by `Id.placeholder()` or `Id.index(n)` must name an object that an earlier request of the batch returned. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. Nothing changes on the wire."
-msgstr ""
+msgstr "KMIP는 객체 하나에 대한 작업(Get, Activate, Revoke, Destroy, Encrypt, Decrypt, Sign, Get Attributes와, 응답이 *Unique Identifier*를 반환하는 다른 것)의 응답이 요청이 지정한 객체를 지정한다고 정합니다. 다른 것을 지정하는 응답은 메시지가 둘 다 말하는 `InvalidResponse`를 일으킵니다. 서버가 두 요청을 혼동했을 수 있으며, 요청받은 것을 둘 중 어느 객체에든 했을 수 있습니다. 배치에서는 그런 응답을 받은 요청에 그 오류가 있으며(`BatchResults.get`), `Id.placeholder()`나 `Id.index(n)`으로 된 요청의 응답은 배치의 앞선 요청이 반환한 객체를 지정해야 합니다. 다중 파트 작업을 이어 가는 식별자 없는 요청(*Correlation Value*가 있음)은 비교하지 않습니다. 그 키는 이어 가는 작업의 것입니다. 주고받는 것은 바뀌지 않습니다."
 
 #: docs/python/settings.md
 msgid "`0`, the default"
@@ -3183,63 +3183,63 @@ msgstr "`0`, 기본값"
 
 #: docs/python/settings.md
 msgid "What the next level says: a `Call` or `Batch` leaves it unset, and the connection decides; on `Options`, `MATCH`."
-msgstr ""
+msgstr "다음 단계가 말하는 것: `Call`이나 `Batch`는 설정하지 않은 것이며 연결이 정합니다. `Options`에서는 `MATCH`입니다."
 
 #: docs/python/settings.md
 msgid "Nothing is compared: for a server known to write identifiers in a form of its own."
-msgstr ""
+msgstr "아무것도 비교하지 않음: 식별자를 자체 형식으로 쓴다고 알려진 서버를 위한 것입니다."
 
 #: docs/python/settings.md
 msgid "It is set on `Options`, on a connected client with `Client.set_settings`, on a `Call` for one request and on a `Batch` for its message; a call's `MATCH` comes before the connection's `OFF`. No profile sets it. The check runs wherever a response is read: `send_raw`, a batch, and the requests of an `AsyncPool` too ([decision 0029](1))."
-msgstr ""
+msgstr "`Options`에서, 연결된 클라이언트에서는 `Client.set_settings`로, 요청 하나에는 `Call`에서, 메시지에는 `Batch`에서 설정합니다. 호출의 `MATCH`는 연결의 `OFF`보다 우선합니다. 어떤 프로필도 이를 설정하지 않습니다. 확인은 응답을 읽는 모든 곳에서 합니다: `send_raw`, 배치, `AsyncPool`의 요청에서도([결정 0029](1))."
 
 #: docs/python/settings.md
 msgid "What the [`Settings`](1) say, over what the client had (its `Options`, their profile, and what it was told since). A `Call` still comes first. `Client.set_unreadable_attributes(value)` is the same for that one setting."
-msgstr ""
+msgstr "클라이언트에 있던 것(그 `Options`, 프로필, 그 뒤에 지정한 것)보다 우선하는, [`Settings`](1)가 말하는 것. `Call`은 여전히 이보다 우선합니다. `Client.set_unreadable_attributes(value)`는 그 설정 하나에 대한 같은 것입니다."
 
 #: docs/python/settings.md
 msgid "The client's settings now, as `Settings`: what it was told and, where it was told nothing, its profile's; `0` where neither says anything, which is the standard."
-msgstr ""
+msgstr "`Settings`로 된 클라이언트의 현재 설정: 지정한 것과, 아무것도 지정하지 않은 곳에서는 프로필의 것. 어느 쪽도 말하지 않은 곳은 표준인 `0`입니다."
 
 #: docs/python/settings.md
 msgid "One more credential in every request from now on, or one fewer (`True` if it was there)."
-msgstr ""
+msgstr "지금부터 모든 요청에 자격 증명을 하나 더하거나 하나 뺌(있었으면 `True`)."
 
 #: docs/python/settings.md
 msgid "One more product the server is, as `Options.vendors` says from the start."
-msgstr ""
+msgstr "`Options.vendors`가 처음부터 말하는 것처럼, 서버의 제품을 하나 더함."
 
 #: docs/python/settings.md
 msgid "Another trace or [request hook](1), or `None` for none."
-msgstr ""
+msgstr "다른 트레이스나 [요청 훅](1), 없애려면 `None`."
 
 #: docs/python/settings.md
 msgid "A client is used by one call at a time: `set_settings` from another thread waits for the call in progress, and the new settings apply to the calls that start after it returns, and to the connections the client opens again. On a client lent by a `Pool` they last until it is given back: the pool lends it again with its own `Options`. A `Pool` has no settings to change once made, since every thread shares them: a request that needs others says so with `call=Call(...)` ([concurrency](1)). An `AsyncPool` has the same methods; they do not wait, and change it for every task ([changing the pool](2))."
-msgstr ""
+msgstr "클라이언트는 한 번에 호출 하나가 사용합니다. 다른 스레드의 `set_settings`는 진행 중인 호출을 기다리며, 새 설정은 이것이 반환한 뒤에 시작하는 호출과 클라이언트가 다시 여는 연결에 적용됩니다. `Pool`이 빌려준 클라이언트에서는 돌려줄 때까지 유지됩니다. 풀은 자신의 `Options`로 이를 다시 빌려줍니다. 모든 스레드가 설정을 함께 쓰므로 `Pool`에는 만든 뒤에 바꿀 설정이 없습니다. 다른 설정이 필요한 요청은 `call=Call(...)`로 말합니다([동시성](1)). `AsyncPool`에는 같은 메서드가 있으며, 기다리지 않고 모든 태스크에 대해 바꿉니다([풀 바꾸기](2))."
 
 #: docs/python/settings.md
 msgid "What `repr` shows"
-msgstr ""
+msgstr "`repr`이 보여 주는 것"
 
 #: docs/python/settings.md
 msgid "`0`: never"
-msgstr ""
+msgstr "`0`: 하지 않음"
 
 #: docs/python/settings.md
 msgid "How many times more, at most. At 0 the other fields mean nothing: one that is given is refused (`ValueError`)."
-msgstr ""
+msgstr "최대 몇 번 더 시도할지. 0이면 다른 필드는 아무 의미가 없습니다. 주었으면 거부합니다(`ValueError`)."
 
 #: docs/python/settings.md
 msgid "`0`: at once"
-msgstr ""
+msgstr "`0`: 즉시"
 
 #: docs/python/settings.md
 msgid "How long to wait before the first, in milliseconds."
-msgstr ""
+msgstr "첫 번째 전에 기다리는 시간. 밀리초."
 
 #: docs/python/settings.md
 msgid "`30_000`: 30 seconds"
-msgstr ""
+msgstr "`30_000`: 30초"
 
 #: docs/python/settings.md
 msgid "Operations (`Operation`) sent again besides those that only read."
@@ -3247,139 +3247,139 @@ msgstr "읽기만 하는 것 외에 다시 보내는 작업(`Operation`)."
 
 #: docs/python/settings.md
 msgid "`Options(retry=None)`, the default, is one more attempt at once; a `Retry` given replaces it, so `Retry()` with its own defaults is **never**. What is sent again, and why only what only reads: [connections.md](1)."
-msgstr ""
+msgstr "기본값인 `Options(retry=None)`은 즉시 한 번 더 시도합니다. 준 `Retry`가 이를 대체하므로, 자체 기본값인 `Retry()`는 **다시 시도하지 않음**입니다. 무엇을 다시 보내는지와, 왜 읽기만 하는 것만인지: [connections.md](1)."
 
 #: docs/python/settings.md
 msgid "`\"Cosmian KMS\"`, or its first word, `\"cosmian\"`."
-msgstr ""
+msgstr "`\"Cosmian KMS\"`, 또는 그 첫 단어인 `\"cosmian\"`."
 
 #: docs/python/settings.md
 msgid "`None`: any"
-msgstr ""
+msgstr "`None`: 아무 버전"
 
 #: docs/python/settings.md
 msgid "The version of the product, `(major, minor, patch)`. With it, what that version does not have is refused before it is sent."
-msgstr ""
+msgstr "제품의 버전인 `(major, minor, patch)`. 이것이 있으면 그 버전에 없는 것을 보내기 전에 거부합니다."
 
 #: docs/python/settings.md
 msgid "A server product at one version, whose settings the library keeps: built into the library, or loaded from a file ([profiles.md](1)). A frozen dataclass."
-msgstr ""
+msgstr "라이브러리가 설정을 가지고 있는, 한 버전의 서버 제품: 라이브러리에 내장되었거나 파일에서 불러온 것입니다([profiles.md](1)). 고정된(frozen) 데이터 클래스입니다."
 
 #: docs/python/settings.md
 msgid "The profile, or `InvalidArgument` if the library has none: the message names the products it has or the versions it knows, and suggests the nearest older one to ask for explicitly. The product is its name in any case (`\"Cosmian KMS\"`) or its name, in lower case with `_` between its words (`\"cosmian_kms\"`); the profile found has the product's own name."
-msgstr ""
+msgstr "프로필, 또는 라이브러리에 없으면 `InvalidArgument`: 메시지가 있는 제품이나 아는 버전을 말하고, 명시적으로 요청할 가장 가까운 더 오래된 버전을 제안합니다. 제품은 대소문자와 관계없는 이름(`\"Cosmian KMS\"`)이거나, 단어 사이에 `_`를 넣은 소문자 이름(`\"cosmian_kms\"`)입니다. 찾은 프로필에는 제품 자체의 이름이 있습니다."
 
 #: docs/python/settings.md
 msgid "Every profile the library has, one per product and version: the built-in ones, then those loaded, in the order they were loaded. Read again at each call, so it has those loaded since."
-msgstr ""
+msgstr "라이브러리에 있는 모든 프로필. 제품과 버전마다 하나씩이며, 내장된 것 다음에 불러온 것이 불러온 순서대로 있습니다. 호출할 때마다 다시 읽으므로 그 뒤에 불러온 것도 있습니다."
 
 #: docs/python/settings.md
 msgid "Which profile the server that gave an answer to *Query* needs: a `DetectedProfile`, as `client.detect_profile()` gives ([connecting](1))."
-msgstr ""
+msgstr "*Query*에 응답한 서버에 어떤 프로필이 필요한지: `client.detect_profile()`이 주는 것과 같은 `DetectedProfile`([연결](1))."
 
 #: docs/python/settings.md
 msgid "A profile from a file or a text, for the rest of the program ([connecting](1)); a refusal is `InvalidArgument` with the line and the key."
-msgstr ""
+msgstr "프로그램이 끝날 때까지 쓰는, 파일이나 텍스트에서 온 프로필([연결](1)). 거부는 줄과 키가 있는 `InvalidArgument`입니다."
 
 #: docs/python/settings.md
 msgid "The product, as people call it: `\"Cosmian KMS\"`."
-msgstr ""
+msgstr "사람이 부르는 이름으로 된 제품: `\"Cosmian KMS\"`."
 
 #: docs/python/settings.md
 msgid "The version: `\"5.30.0\"`."
-msgstr ""
+msgstr "버전: `\"5.30.0\"`."
 
 #: docs/python/settings.md
 msgid "The product in lower case with `_` between its words, which `find` also accepts, and the name of its Rust function if it is built in: `\"cosmian_kms\"`."
-msgstr ""
+msgstr "단어 사이에 `_`를 넣은 소문자 제품 이름. `find`도 이를 받으며, 내장되어 있으면 그 Rust 함수의 이름입니다: `\"cosmian_kms\"`."
 
 #: docs/python/settings.md
 msgid "Whether it is built into the library; `False` for one loaded."
-msgstr ""
+msgstr "라이브러리에 내장되어 있는지. 불러온 것이면 `False`."
 
 #: docs/python/settings.md
 msgid "Where what it sets was measured: the `source` of its file."
-msgstr ""
+msgstr "설정하는 것을 어디에서 측정했는지: 파일의 `source`."
 
 #: docs/python/settings.md
 msgid "How the server says it is the product in its answer to *Query*: a `ProfileIdentity` (`vendor_identification`, `server_name`, `product_name`, `version_from`), or `None` if the profile does not say."
-msgstr ""
+msgstr "서버가 *Query*의 응답에서 자신이 그 제품이라고 말하는 방법: `ProfileIdentity`(`vendor_identification`, `server_name`, `product_name`, `version_from`), 프로필이 말하지 않으면 `None`."
 
 #: docs/python/settings.md
 msgid "The product whose extensions the connection is told, at the profile's version (`Vendor(\"Cosmian KMS\", (5, 30, 0))`), or `None`."
-msgstr ""
+msgstr "연결에 그 확장을 알려 주는, 프로필의 버전의 제품(`Vendor(\"Cosmian KMS\", (5, 30, 0))`), 또는 `None`."
 
 #: docs/python/settings.md
 msgid "What it sets, each a `ProfileEntry`: `setting` (`\"mask_names\"`), `value` (`MaskNames.NUMBER`), `since` and `until` (the versions of the product that need it; `until` is `None` when the later ones do too), and `note`, a `ProfileNote` with why: `date`, `change`, `reason`, `standard`, `tested`."
-msgstr ""
+msgstr "설정하는 것. 각각 `ProfileEntry`: `setting`(`\"mask_names\"`), `value`(`MaskNames.NUMBER`), `since`와 `until`(이것이 필요한 제품의 버전. 이후의 것에도 필요하면 `until`은 `None`), 그리고 이유가 있는 `ProfileNote`인 `note`: `date`, `change`, `reason`, `standard`, `tested`."
 
 #: docs/python/settings.md
 msgid "What it sets, as [`Settings`](1)."
-msgstr ""
+msgstr "[`Settings`](1)로 된, 설정하는 것."
 
 #: docs/python/settings.md
 msgid "What it says of the agreement on the version (`Negotiation`), or `0`."
-msgstr ""
+msgstr "버전 협상에 대해 말하는 것(`Negotiation`), 또는 `0`."
 
 #: docs/python/settings.md
 msgid "A `Profile` made directly, without `find`, is checked when the client is made: an unknown one is `InvalidArgument` then, `Options.profile: ...`; its methods raise the same."
-msgstr ""
+msgstr "`find` 없이 직접 만든 `Profile`은 클라이언트를 만들 때 확인합니다. 알 수 없는 것은 그때 `InvalidArgument`(`Options.profile: ...`)이며, 그 메서드도 같은 것을 일으킵니다."
 
 #: docs/python/settings.md
 msgid "`Settings` holds the twelve settings that a call can also give (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), each `0` (`None` for `keep_unread_answer`) or the value of the field of `Options` of the same name: for a program that reads them from its configuration. A frozen dataclass; `negotiation` is not in it, since the version is agreed once, when the connection opens. No profile sets `keep_unread_answer` or `identifier_check`, so `profile.settings()` never says them."
-msgstr ""
+msgstr "`Settings`에는 호출도 줄 수 있는 설정 열두 개(`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`)가 있으며, 각각 `0`(`keep_unread_answer`는 `None`)이거나 `Options`의 같은 이름의 필드의 값입니다. 구성에서 이를 읽는 프로그램을 위한 것입니다. 고정된(frozen) 데이터 클래스입니다. 버전은 연결이 열릴 때 한 번 협상하므로 `negotiation`은 없습니다. 어떤 프로필도 `keep_unread_answer`나 `identifier_check`를 설정하지 않으므로 `profile.settings()`는 이들을 절대 말하지 않습니다."
 
 #: docs/python/settings.md
 msgid "These settings, and those of `fallback` for what these do not say: a call's over a connection's."
-msgstr ""
+msgstr "이 설정과, 이것이 말하지 않는 것에 대해서는 `fallback`의 설정: 연결의 것 위에 호출의 것."
 
 #: docs/python/settings.md
 msgid "A copy of the `Options` with what `settings` says over its fields."
-msgstr ""
+msgstr "필드 위에 `settings`가 말하는 것을 적용한 `Options`의 사본."
 
 #: docs/python/settings.md
 msgid "The same for a [`Call`](1)."
-msgstr ""
+msgstr "[`Call`](1)에 대한 같은 것."
 
 #: docs/python/settings.md
 msgid "The same for a [`Batch`](1), in place."
-msgstr ""
+msgstr "[`Batch`](1)에 대한 같은 것. 제자리에서."
 
 #: docs/python/settings.md
 msgid "A connected client's ([above](1))."
-msgstr ""
+msgstr "연결된 클라이언트의 것([위](1))."
 
 #: docs/python/settings.md
 msgid "`0`: not said (a server takes it as Prohibited)"
-msgstr ""
+msgstr "`0`: 말하지 않음(서버는 Prohibited로 봄)"
 
 #: docs/python/settings.md
 msgid "`AsynchronousIndicator`: whether the server may answer later ([batches](1))."
-msgstr ""
+msgstr "`AsynchronousIndicator`: 서버가 나중에 응답해도 되는지([배치](1))."
 
 #: docs/python/settings.md
 msgid "Items with a vendor's tag, sent after the request's fields."
-msgstr ""
+msgstr "요청의 필드 뒤에 보내는, 벤더의 태그가 있는 항목."
 
 #: docs/python/settings.md
 msgid "Send enumeration values as given, without checking that the version has them."
-msgstr ""
+msgstr "버전에 있는지 확인하지 않고 열거형 값을 받은 그대로 보냅니다."
 
 #: docs/python/settings.md
 msgid "`0`, or `None` for `keep_unread_answer`: what the connection says"
-msgstr ""
+msgstr "`0`, `keep_unread_answer`는 `None`: 연결이 말하는 것"
 
 #: docs/python/settings.md
 msgid "This request's own settings, before those of `Options` and its profile: the [fields of `Options`](1) of the same names, with the same values. `negotiation` is not among them: the version is agreed once, for the connection."
-msgstr ""
+msgstr "`Options`와 그 프로필의 것보다 우선하는, 이 요청 자체의 설정: 이름과 값이 같은 [`Options`의 필드](1). 버전은 연결에서 한 번 협상하므로 `negotiation`은 그중에 없습니다."
 
 #: docs/python/settings.md
 msgid "`None`: what the connection says"
-msgstr ""
+msgstr "`None`: 연결이 말하는 것"
 
 #: docs/python/settings.md
 msgid "The longest the exchange of this request may take, in milliseconds, instead of `Options.exchange_timeout_ms`; negative: no limit. When it passes the call raises `TimeoutFailure` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limit_next_exchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it."
-msgstr ""
+msgstr "`Options.exchange_timeout_ms` 대신, 이 요청의 교환에 걸릴 수 있는 최대 시간. 밀리초. 음수: 제한 없음. 지나면 호출이 `TimeoutFailure`를 일으키고 연결을 닫습니다. 서버는 그래도 요청받은 것을 할 수 있습니다. 프로그램 자체의 전송 계층 위에서는(`Client.over`), 전송 계층에 `limit_next_exchange`가 없으면 무언가를 보내기 전에 호출이 실패합니다. 그 위의 `AsyncPool`(`AsyncPool.over`)은 이를 적용합니다."
 
 #: docs/python/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.message_extensions` gives them to one request. From 1.5.0 on."
@@ -3387,47 +3387,47 @@ msgstr "벤더가 클라이언트에게 요청의 페이로드와 별도로 전�
 
 #: docs/python/settings.md
 msgid "A call that keeps it while the connection does not, and what it prints: [diagnostics](1)."
-msgstr ""
+msgstr "연결은 보관하지 않는데 호출이 보관하는 경우와 그 출력: [진단](1)."
 
 #: docs/python/settings.md
 msgid "`validate_request`, `preview_request`, `send` and `send_raw` take the same `Call`, and so do the methods of an `AsyncPool`."
-msgstr ""
+msgstr "`validate_request`, `preview_request`, `send`, `send_raw`는 같은 `Call`을 받으며, `AsyncPool`의 메서드도 그렇습니다."
 
 #: docs/python/settings.md
 msgid "It has the fields of a `Call` (`values_as_given` from 1.5.0 on, for the requests added after it is set) but `extensions`, which the method `batch.extensions(receipt, items)` gives to one request."
-msgstr ""
+msgstr "`Call`의 필드가 있으며(1.5.0부터 `values_as_given`은 설정한 뒤에 추가하는 요청에 적용됨) `extensions`는 예외입니다. 이는 메서드 `batch.extensions(receipt, items)`가 요청 하나에 줍니다."
 
 #: docs/python/settings.md
 msgid "`0`: not said (KMIP: stop)"
-msgstr ""
+msgstr "`0`: 말하지 않음(KMIP: 멈춤)"
 
 #: docs/python/settings.md
 msgid "`BatchErrorContinuationOption`: `STOP`, `CONTINUE` or `UNDO` after a request fails."
-msgstr ""
+msgstr "`BatchErrorContinuationOption`: 요청이 실패한 뒤 `STOP`, `CONTINUE`, `UNDO`."
 
 #: docs/python/settings.md
 msgid "`0`: not said"
-msgstr ""
+msgstr "`0`: 말하지 않음"
 
 #: docs/python/settings.md
 msgid "`AsynchronousIndicator`, for the whole batch."
-msgstr ""
+msgstr "배치 전체에 대한 `AsynchronousIndicator`."
 
 #: docs/python/settings.md
 msgid "The settings of the message of the batch, as those of a [`Call`](1); keyword arguments of `Batch(...)`, and attributes."
-msgstr ""
+msgstr "[`Call`](1)의 것과 같은, 배치 메시지의 설정. `Batch(...)`의 키워드 인수이자 속성."
 
 #: docs/python/settings.md
 msgid "The longest the exchange of the batch may take, as that of a [`Call`](1)."
-msgstr ""
+msgstr "[`Call`](1)의 것과 같은, 배치의 교환에 걸릴 수 있는 최대 시간."
 
 #: docs/python/settings.md
 msgid "The *Client Correlation Value* of the header of the batch, as that of a [`Call`](1)."
-msgstr ""
+msgstr "[`Call`](1)의 것과 같은, 배치 헤더의 *Client Correlation Value*."
 
 #: docs/python/settings.md
 msgid "`BatchResults.payload` gives the payload of every answer ([batches](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`BatchResults.payload`가 모든 응답의 페이로드를 줌([배치](1)). 1.5.0부터."
 
 #: docs/python/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`Options.header_fields`), for a call (`Call.header_fields`) or for a batch (`Batch(client, header_fields=...)`); the nearest that says one is heard, field by field. From 1.4.0 on."
@@ -3443,131 +3443,131 @@ msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, 또는 `time_stamp_a
 
 #: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."
-msgstr ""
+msgstr "C 라이브러리의 `kmip_naming`에 있는 대로, 플래그로 된 같은 선택입니다. 리스너(`ListenerOptions.naming`, [서버에 응답하기](1))와 `Item.encode`, `Item.decode`([벤더](2))를 위한 것입니다. 고정된(frozen) 데이터 클래스이며, 모든 플래그는 기본적으로 표준의 형식인 `False`입니다."
 
 #: docs/python/settings.md
 msgid "Meaning, when `True`"
-msgstr ""
+msgstr "`True`일 때의 의미"
 
 #: docs/python/settings.md
 msgid "(A list of products, `vendor_product`.) Their names are understood when reading."
-msgstr ""
+msgstr "(제품의 목록, `vendor_product`.) 읽을 때 그 이름을 이해합니다."
 
 #: docs/python/settings.md
 msgid "Their items are written by name instead of in hexadecimal."
-msgstr ""
+msgstr "그 항목을 16진수 대신 이름으로 씁니다."
 
 #: docs/python/settings.md
 msgid "The values of KMIP's enumerations are written in hexadecimal instead of by name."
-msgstr ""
+msgstr "KMIP 열거형의 값을 이름 대신 16진수로 씁니다."
 
 #: docs/python/settings.md
 msgid "KMIP's tags are written in hexadecimal instead of by name."
-msgstr ""
+msgstr "KMIP의 태그를 이름 대신 16진수로 씁니다."
 
 #: docs/python/settings.md
 msgid "Masks are written as their numbers instead of the names of their bits."
-msgstr ""
+msgstr "마스크를 비트의 이름 대신 숫자로 씁니다."
 
 #: docs/python/settings.md
 msgid "JSON only: Integer, Long Integer, Interval, Date-Time Extended and Boolean values are hexadecimal strings."
-msgstr ""
+msgstr "JSON만: Integer, Long Integer, Interval, Date-Time Extended, Boolean 값이 16진수 문자열입니다."
 
 #: docs/python/settings.md
 msgid "JSON only: Date-Time values are written in hexadecimal."
-msgstr ""
+msgstr "JSON만: Date-Time 값을 16진수로 씁니다."
 
 #: docs/python/settings.md
 msgid "Only the forms the KMIP Profiles define are read."
-msgstr ""
+msgstr "KMIP Profiles가 정의하는 형식만 읽습니다."
 
 #: docs/python/settings.md
 msgid "The package reads one: `KMIPKIT_LIBRARY`, the path of the native library ([install](1)). The native library reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](2)). The command `kmipkit-probe` reads its options from `KMIPKIT_PROBE_...` too ([the probe](3)). The examples read their own (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`, ...; [examples](4)), and the tests read `KMIPKIT_TEST_SERVER` ([internals](5)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) when no authority is given."
-msgstr ""
+msgstr "패키지는 하나를 읽습니다: 네이티브 라이브러리의 경로인 `KMIPKIT_LIBRARY`([설치](1)). 네이티브 라이브러리는 처음 사용할 때 한 번 두 개를 읽습니다: 로그의 수준인 `KMIPKIT_LOG`와, 표준 오류 대신 로그가 가는 파일인 `KMIPKIT_LOG_FILE`([라이브러리의 로그](2)). 명령 `kmipkit-probe`는 옵션을 `KMIPKIT_PROBE_...`에서도 읽습니다([프로브](3)). 예제는 자체 변수를 읽고(`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`, .... [예제](4)), 테스트는 `KMIPKIT_TEST_SERVER`를 읽습니다([내부 구조](5)). 인증 기관을 주지 않으면 OpenSSL이 자신의 것(`SSL_CERT_FILE`, `SSL_CERT_DIR`)을 읽습니다."
 
 #: docs/python/batches.md
 msgid "A KMIP message carries one or more requests, which the server performs in order and answers in one message. That saves round trips, and it lets a request act on what the one before it made. And a server may answer a request later rather than at once. The program is [`batch.py`](1):"
-msgstr ""
+msgstr "KMIP 메시지에는 요청이 하나 이상 있으며, 서버는 순서대로 수행하고 메시지 하나로 응답합니다. 왕복이 줄고, 요청이 바로 앞의 것이 만든 것에 작용할 수 있습니다. 그리고 서버는 요청에 바로 응답하지 않고 나중에 응답할 수 있습니다. 프로그램은 [`batch.py`](1)입니다:"
 
 #: docs/python/batches.md
 msgid "Against the test server of the repository:"
-msgstr ""
+msgstr "저장소의 테스트 서버를 상대로:"
 
 #: docs/python/batches.md
 msgid "[Chaining requests in a batch](1)"
-msgstr ""
+msgstr "[배치에서 요청 연결하기](1)"
 
 #: docs/python/batches.md
 msgid "Keep that output on the server: change the key under data without seeing it"
-msgstr ""
+msgstr "그 출력을 서버에 두기: 데이터를 보지 않고 데이터의 키 바꾸기"
 
 #: docs/python/batches.md
 msgid "`client.batch()` gives a `Batch`, to which requests are added. Every operation is a method of it that adds the request built from its arguments (`batch.create(...)`, `batch.get(...)`) and returns a `Receipt`, the shortcuts of the Rust client included (`batch.create_aes_key(256)`, `batch.get(key)`: [shortcuts](1)); `batch.add(request)` adds a request object, and `receipt.request` is the request a method built. Nothing is sent until `client.send_batch(batch)`, which exchanges the whole batch in one message and returns `BatchResults`:"
-msgstr ""
+msgstr "`client.batch()`는 요청을 추가하는 `Batch`를 줍니다. Rust 클라이언트의 단축 호출(`batch.create_aes_key(256)`, `batch.get(key)`: [단축 호출](1))을 포함해, 모든 작업은 인수로 만든 요청을 추가하고(`batch.create(...)`, `batch.get(...)`) `Receipt`를 반환하는 메서드입니다. `batch.add(request)`는 요청 객체를 추가하고, `receipt.request`는 메서드가 만든 요청입니다. 배치 전체를 메시지 하나로 교환하고 `BatchResults`를 반환하는 `client.send_batch(batch)`까지 아무것도 보내지 않습니다:"
 
 #: docs/python/batches.md
 msgid "A batch is sent once: after that, adding to it and sending it again raise `InvalidRequest`, and another has to be made. If the error of `send_batch` says that nothing was sent (`error.nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "배치는 한 번 보냅니다. 그 뒤에 추가하거나 다시 보내면 `InvalidRequest`를 일으키므로 다른 배치를 만들어야 합니다. `send_batch`의 오류가 아무것도 보내지 않았다고 말하면(`error.nothing_was_sent`: 요청이 없는 배치, 거부한 요청 훅, 접근할 수 없는 서버) 배치는 그대로 남아 있어 다시 보낼 수 있습니다."
 
 #: docs/python/batches.md
 msgid "A request is read when it is added. One that the KMIP version of the connection does not have, or that cannot be written, is refused there, and the batch keeps the others. An object can be changed and added again, and a `bytearray` of it can be erased at once."
-msgstr ""
+msgstr "요청은 추가할 때 읽습니다. 연결의 KMIP 버전에 없거나 쓸 수 없는 것은 거기서 거부하며, 배치는 나머지를 유지합니다. 객체를 바꿔 다시 추가할 수 있고, 그 `bytearray`는 바로 지울 수 있습니다."
 
 #: docs/python/batches.md
 msgid "What the server does after a failure (`BatchErrorContinuationOption`: `STOP`, `CONTINUE`, `UNDO`; 0, the server's default, which KMIP says is `STOP`), and whether it may answer later (`AsynchronousIndicator`). `client.batch()` is a batch without options; `client` may be an `AsyncPool` or a client of it. Both are attributes of the batch too, checked when it is sent: a number that is not of 32 bits is a `ValueError`, `True` a `TypeError`. `batch.requests` is a tuple of them, in their order: only `add` changes it."
-msgstr ""
+msgstr "실패한 뒤 서버가 하는 일(`BatchErrorContinuationOption`: `STOP`, `CONTINUE`, `UNDO`. 0은 서버의 기본값이며 KMIP는 이를 `STOP`이라고 정함), 그리고 나중에 응답해도 되는지(`AsynchronousIndicator`). `client.batch()`는 옵션이 없는 배치입니다. `client`는 `AsyncPool`이나 그 클라이언트일 수도 있습니다. 둘 다 배치의 속성이기도 하며 보낼 때 확인합니다. 32비트가 아닌 숫자는 `ValueError`, `True`는 `TypeError`입니다. `batch.requests`는 순서대로 된 요청의 튜플이며, `add`만 이를 바꿉니다."
 
 #: docs/python/batches.md
 msgid "The settings of the message of the batch, before those of the connection and its profile: the twelve of a [`Call`](1) (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), keyword arguments and attributes, 0 to leave it to the connection ([profiles.md](2)). `values_as_given`, from 1.5.0 on, sends the enumeration values of the requests added after it is set as given. `exchange_timeout_ms` and `client_correlation_value` are those of a `Call` too, and `batch.set_settings(settings)` sets several at once ([settings](3))."
-msgstr ""
+msgstr "연결과 그 프로필의 것보다 우선하는, 배치 메시지의 설정: [`Call`](1)의 열두 개(`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`). 키워드 인수이자 속성이며, 0은 연결에 맡깁니다([profiles.md](2)). 1.5.0부터 `values_as_given`은 설정한 뒤에 추가하는 요청의 열거형 값을 받은 그대로 보냅니다. `exchange_timeout_ms`와 `client_correlation_value`도 `Call`의 것과 같고, `batch.set_settings(settings)`는 여러 개를 한 번에 설정합니다([설정](3))."
 
 #: docs/python/batches.md
 msgid "Whether `results.payload` gives the payload of every answer, those `get` reads too, each then kept twice. Off by default; an attribute of the batch too. From 1.5.0 on."
-msgstr ""
+msgstr "`get`이 읽는 것까지 모든 응답의 페이로드를 `results.payload`가 주는지. 그러면 각각 두 번 보관됩니다. 기본적으로 꺼져 있으며, 배치의 속성이기도 합니다. 1.5.0부터."
 
 #: docs/python/batches.md
 msgid "`batch.add(request)` and the methods of the operations"
-msgstr ""
+msgstr "`batch.add(request)`와 작업의 메서드"
 
 #: docs/python/batches.md
 msgid "Add one request; give its `Receipt`, which knows its index and its type. One that cannot be sent is an error here, and the batch keeps the others."
-msgstr ""
+msgstr "요청 하나를 추가하고, 인덱스와 타입을 아는 `Receipt`를 줍니다. 보낼 수 없는 것은 여기서 오류이며, 배치는 나머지를 유지합니다."
 
 #: docs/python/batches.md
 msgid "Ask the server to keep the *Data* output of that request instead of returning it ([below](1))."
-msgstr ""
+msgstr "그 요청의 *Data* 출력을 반환하는 대신 보관하라고 서버에 요청합니다([아래](1))."
 
 #: docs/python/batches.md
 msgid "Send fields of a vendor in that request, after its own, and in no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "그 요청의 자체 필드 뒤에만 벤더의 필드를 보내고 다른 요청에는 보내지 않습니다. 다시 호출하면 추가합니다. 1.4.0부터([벤더](1))."
 
 #: docs/python/batches.md
 msgid "How many requests it has."
-msgstr ""
+msgstr "요청이 몇 개인지."
 
 #: docs/python/batches.md
 msgid "Send it, with what it was made for."
-msgstr ""
+msgstr "만들 때의 대상으로 보냅니다."
 
 #: docs/python/batches.md
 msgid "That request's response, typed (`Receipt[CreateResponse]` gives a `CreateResponse`), or raises the error it had."
-msgstr ""
+msgstr "타입이 있는(`Receipt[CreateResponse]`는 `CreateResponse`를 줌) 그 요청의 응답. 오류가 있었으면 이를 일으킵니다."
 
 #: docs/python/batches.md
 msgid "The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to a request of `add_operation` ([a payload you write yourself](1)). Raises the error of a request the server refused; for a response that was read, a `ValueError`, unless the batch says `keep_payloads`. From 1.4.0 on."
-msgstr ""
+msgstr "`get`이 읽을 수 없는 응답의 페이로드를 서버가 보낸 모든 필드가 있는 `Item`으로, 그리고 `add_operation`의 요청에 대한 응답의 페이로드를 줍니다([직접 쓰는 페이로드](1)). 서버가 거부한 요청이면 그 오류를 일으킵니다. 읽은 응답이면, 배치가 `keep_payloads`라고 하지 않았으면 `ValueError`입니다. 1.4.0부터."
 
 #: docs/python/batches.md
 msgid "That request's error (a `KmipError`), or `None` if it worked. A receipt of another batch is a `ValueError`, for `get` too."
-msgstr ""
+msgstr "그 요청의 오류(`KmipError`), 성공했으면 `None`. 다른 배치의 접수 번호는 `get`에서도 `ValueError`입니다."
 
 #: docs/python/batches.md
 msgid "How many results; the response message as it arrived."
-msgstr ""
+msgstr "결과가 몇 개인지. 도착한 그대로의 응답 메시지."
 
 #: docs/python/batches.md
 msgid "`send_batch` raises only if the message could not be exchanged (the connection, TLS, a response that cannot be read). A request the server refuses is the error of that request alone, raised by `results.get` for its receipt: a `ServerError` as it would be alone, or `NotPerformed` for a request the server skipped because an earlier one failed and the batch says `STOP`. A request not performed can be sent again. A response about another object than its request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared) is that request's `InvalidResponse` ([decision 0029](1)); `Batch(client, identifier_check=IdentifierCheck.OFF)` does not compare."
-msgstr ""
+msgstr "`send_batch`는 메시지를 교환할 수 없었을 때만(연결, TLS, 읽을 수 없는 응답) 예외를 일으킵니다. 서버가 거부한 요청은 그 요청만의 오류이며, 그 접수 번호에 대해 `results.get`이 일으킵니다: 단독으로 보냈을 때와 같은 `ServerError`, 또는 앞선 요청이 실패했고 배치가 `STOP`이라고 해서 서버가 건너뛴 요청이면 `NotPerformed`. 수행하지 않은 요청은 다시 보낼 수 있습니다. 요청이 지정한 것과 다른 객체에 관한 응답(자리 표시자로 된 요청이면, 배치의 앞선 어떤 요청도 응답받지 않은 객체에 관한 것. *Correlation Value*로 다중 파트 작업을 이어 가는 요청은 비교하지 않음)은 그 요청의 `InvalidResponse`입니다([결정 0029](1)). `Batch(client, identifier_check=IdentifierCheck.OFF)`는 비교하지 않습니다."
 
 #: docs/python/batches.md
 msgid "A batch is all or nothing only if the server undoes what was done (`BatchErrorContinuationOption.UNDO`), and not every server does."
