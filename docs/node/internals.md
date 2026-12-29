@@ -89,6 +89,25 @@ does not do it.
 The battery [`verifications/node`](../../verifications/node/README.md) runs
 every check of the Rust battery against a real server, with this package.
 
+## Two versions of TypeScript
+
+TypeScript 7 builds and checks the two packages and the battery: `tsc` is that of
+`@typescript/native`, the name their `package.json` gives to `typescript` 7. The package
+`typescript` is still 6.0, because two things need its JavaScript API, which 7 replaced with
+another: `typescript-eslint`, which takes nothing above 6.0, and the compiler of the
+[guide's fragments](#how-the-guide-is-checked) (`tests/docs.ts`). Both packages have a
+`tsc`, and npm links that of the first by name, `@typescript/native`.
+
+`node.yml` fails when `tsc` is not 7, and when the versions that `typescript-eslint` takes
+change. If 7 is one of them then:
+
+1. Write `compileFragments` of `tests/docs.ts` with the API of 7.
+2. In the three `package.json`, make `typescript` the 7 and take out `@typescript/native`.
+3. Take out that step of `node.yml`, and the rule for `typescript` in `.github/dependabot.yml`.
+
+Until then a new TypeScript 7 is raised by hand: Dependabot does not read a package with
+another name.
+
 ## How the guide is checked
 
 `tests/docs.test.ts` reads `docs/node.md`, `docs/node/`, the README of the
@@ -96,7 +115,7 @@ package and those of its examples and of the battery:
 
 | What | How |
 |---|---|
-| A fragment (a `ts` block without a marker) | The compiler checks it as a module of its own, with the names a page takes as given (`client`, `pool`, `key`, `data`...) declared for it |
+| A fragment (a `ts` block without a marker) | The compiler (TypeScript 6) checks it as a module of its own, with the names a page takes as given (`client`, `pool`, `key`, `data`...) declared for it |
 | A block after `<!-- node-example: path#part -->` | It is that file, or the lines of the file between `// [part]` and `// [/part]` |
 | A block after `<!-- node-output: name -->` | It is what `examples/<name>.ts`, or that part of `tests/guide.ts`, printed against the test server. Compared on Linux, without durations and long numbers |
 | A command | Every path of the repository it names exists |

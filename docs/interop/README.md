@@ -17,6 +17,9 @@ A check that does not pass is most often something the server does not
 offer and refuses cleanly, or something its KMIP version does not define:
 the page of each server says which are which.
 
+Which checks have passed against a real server, in each of the eight languages, is in
+[one table](../verification-table.md).
+
 ## What each page has
 
 - **The server and the run**: the version, how it was set up, when, and the

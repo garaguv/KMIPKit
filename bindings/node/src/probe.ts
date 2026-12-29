@@ -58,8 +58,8 @@ export interface ProbeOptions {
   tlsPort?: number | undefined;
   /** The port of KMIP over HTTPS. 0: 5696. */
   httpsPort?: number | undefined;
-  /** The ways of talking to the server to measure. None of them: the four. Keep one in TTLV: JSON and
-   * XML are compared with it. */
+  /** The ways of talking to the server to measure. None of them: the four. One in TTLV says
+   * more: JSON and XML are compared with it. */
   transports?: readonly ProbeTransport[] | undefined;
   /** The vendor tables of the product (`'cosmian'`): `extensionNames` is measured with them. Not
    * given: it is not. */

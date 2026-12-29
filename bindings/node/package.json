@@ -1,6 +1,6 @@
 {
   "name": "kmipkit",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "A KMIP 2.0, 2.1 and 3.0 client: every operation, over TLS or HTTPS, in TTLV, JSON or XML (the KMIPKit C library through Node-API).",
   "license": "Apache-2.0",
   "author": "The KMIPKit contributors",
@@ -61,6 +61,7 @@
     "@opentelemetry/sdk-metrics": "3.2.0",
     "@opentelemetry/sdk-trace": "3.2.0",
     "@types/node": "22.20.8",
+    "@typescript/native": "npm:typescript@7.1.2",
     "eslint": "10.17.0",
     "node-api-headers": "1.9.0",
     "prettier": "3.10.3",

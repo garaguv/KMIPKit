@@ -93,7 +93,8 @@ but for the files a program loads (`profiles::load_file`, `vendors::load_file`, 
 Over `client` are the modules that do a whole task with it: `envelope` and
 `blind_index` ([envelope.md](envelope.md), [blind-index.md](blind-index.md)),
 `signing` and `jws` ([platform-keys.md](platform-keys.md), [jwt.md](jwt.md)),
-`byok` ([byok.md](byok.md)) and `transfer` ([transfer.md](transfer.md)).
+`byok` ([byok.md](byok.md)) and `transfer` ([transfer.md](transfer.md)). `tape`
+([tape.md](tape.md)) makes attributes, and sends nothing.
 `envelope` and `transfer` also read and write the files the program names.
 `telemetry` turns what a trace is told into metrics and spans
 ([telemetry.md](telemetry.md)).
@@ -106,8 +107,8 @@ used everywhere to say "this exists in these versions".
 
 ### `spec` (generated)
 One Rust enum per KMIP concept: `Tag` (414 tags), 66 enumerations such as
-`ObjectType`, `Operation` or `ResultReason` (and `Pkcs11Function`, whose
-names are PKCS#11's), and 4 bit-mask types such as
+`ObjectType`, `Operation` or `ResultReason` (and `Pkcs11Function` and
+`Pkcs11ReturnCode`, whose names are PKCS#11's), and 4 bit-mask types such as
 `CryptographicUsageMask`. Every tag, value and bit knows the versions in which
 it is defined. This is the **only** place where protocol numbers appear.
 Shared behaviour lives in the hand-written traits `Enumeration` and `Mask`

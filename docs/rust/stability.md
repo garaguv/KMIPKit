@@ -10,8 +10,8 @@ is what they mean for a Rust program.
 
 | | Today |
 |---|---|
-| Version | `1.5.0` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](../releases.md#each-package-has-its-own-version)). |
-| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0 and 1.5.0. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](https://crates.io/crates/kmipkit) ([releases](../releases.md#cratesio)), from where docs.rs builds its documentation ([docs.rs/kmipkit](https://docs.rs/kmipkit)). |
+| Version | `1.5.1` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](../releases.md#each-package-has-its-own-version)). |
+| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](https://crates.io/crates/kmipkit) ([releases](../releases.md#cratesio)), from where docs.rs builds its documentation ([docs.rs/kmipkit](https://docs.rs/kmipkit)). |
 | Changelog | [`crates/kmipkit/CHANGELOG.md`](../../crates/kmipkit/CHANGELOG.md): a section per release; what is on `main` and not released yet is under *Unreleased*. |
 | Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). 1.5.0 is the one exception ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). On `main`, between two releases, the interface can change from one commit to the next. |
 
@@ -93,6 +93,7 @@ from its constructor or `default()` and changed field by field:
 | `transport::tls::TlsDetails` | Something more of a connection. |
 | `envelope::{Info, RewrapReport}` | Something more of sealed data, or of a run. |
 | `byok::Cloud` | A cloud. |
+| `tape::TapeFormat` | A format of a tape. |
 | `transfer::{TransferOutcome, TransferWay, TransferMaterial, TransferredObject, TransferReport}` | An outcome, a way, a field of the report. |
 | `s2c::{End, Refusal, Reply}` | An end of a request a server sends; a field. |
 | `protocol::{Credential, Identifier, ManagedObject, KeyMaterial, Attribute, AdjustmentValue, Data, LeaseTime, EphemeralSetting}` | A kind of credential, object, key material or attribute a later KMIP adds. |

@@ -167,6 +167,24 @@ def _revoked(s: Session) -> None:
 
 
 def run(s: Session) -> None:
+    # [data-field-encryption/a-value-opens-in-its-column-and-in-no]
+    # A value that is encrypted for a column is decrypted for it, and is refused if it is moved to
+    # another one.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Encrypt"/>
+    #   <RequestPayload>
+    #     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    #     <CryptographicParameters>
+    #       <BlockCipherMode type="Enumeration" value="GCM"/>
+    #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    #       <IVLength type="Integer" value="96"/>
+    #       <TagLength type="Integer" value="16"/>
+    #     </CryptographicParameters>
+    #     <Data type="ByteString" value="(32 bytes)"/>
+    #     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    #     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    #         value="4B4B45560101000000010000"/>
+    #   </RequestPayload>
     s.check(
         Area.FIELDS,
         "Columns: a value opens in its column and in no other",
@@ -175,6 +193,24 @@ def run(s: Session) -> None:
         checked(_one_column),
         needs=NEEDS,
     )
+    # [data-field-encryption/values-moved-to-another-kms-key]
+    # Values of the old key and of the new one are decrypted after the column moves to another key
+    # of the KMS.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Encrypt"/>
+    #   <RequestPayload>
+    #     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    #     <CryptographicParameters>
+    #       <BlockCipherMode type="Enumeration" value="GCM"/>
+    #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    #       <IVLength type="Integer" value="96"/>
+    #       <TagLength type="Integer" value="16"/>
+    #     </CryptographicParameters>
+    #     <Data type="ByteString" value="(32 bytes)"/>
+    #     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    #     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    #         value="4B4B45560101000000010000"/>
+    #   </RequestPayload>
     s.check(
         Area.FIELDS,
         "Columns: values moved to another KMS key",
@@ -183,6 +219,24 @@ def run(s: Session) -> None:
         checked(_column_moved),
         needs=NEEDS,
     )
+    # [data-blind-index/a-new-key-opened-twice]
+    # The same value has the same fingerprint when the key of the index is opened again, and another
+    # value has another.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Encrypt"/>
+    #   <RequestPayload>
+    #     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    #     <CryptographicParameters>
+    #       <BlockCipherMode type="Enumeration" value="GCM"/>
+    #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    #       <IVLength type="Integer" value="96"/>
+    #       <TagLength type="Integer" value="16"/>
+    #     </CryptographicParameters>
+    #     <Data type="ByteString" value="(32 bytes)"/>
+    #     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    #     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    #         value="4B4B45560101000000010000"/>
+    #   </RequestPayload>
     s.check(
         Area.BLIND_INDEX,
         "Blind index: a new key, opened twice",
@@ -191,6 +245,24 @@ def run(s: Session) -> None:
         checked(_index_twice),
         needs=NEEDS,
     )
+    # [data-blind-index/its-key-moved-to-another-kms-key]
+    # The fingerprints do not change when the key of the index is protected by another key of the
+    # KMS.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Encrypt"/>
+    #   <RequestPayload>
+    #     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    #     <CryptographicParameters>
+    #       <BlockCipherMode type="Enumeration" value="GCM"/>
+    #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    #       <IVLength type="Integer" value="96"/>
+    #       <TagLength type="Integer" value="16"/>
+    #     </CryptographicParameters>
+    #     <Data type="ByteString" value="(32 bytes)"/>
+    #     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    #     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    #         value="4B4B45560101000000010000"/>
+    #   </RequestPayload>
     s.check(
         Area.BLIND_INDEX,
         "Blind index: its key moved to another KMS key",
@@ -200,6 +272,18 @@ def run(s: Session) -> None:
         checked(_index_moved),
         needs=NEEDS,
     )
+    # [data-secrets/one-by-its-name]
+    # A setting that names a secret by its Name has the value of the KMS.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Locate"/>
+    #   <RequestPayload>
+    #     <Attributes>
+    #       <Name>
+    #         <NameValue type="TextString" value="$NAME_0"/>
+    #         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    #       </Name>
+    #     </Attributes>
+    #   </RequestPayload>
     s.check(
         Area.SECRETS,
         "Secrets: one by its Name",
@@ -208,6 +292,13 @@ def run(s: Session) -> None:
         checked(_by_name),
         needs=("Register", "Locate", "Get"),
     )
+    # [data-secrets/one-by-its-identifier]
+    # A setting that names a secret by its identifier has the value of the KMS.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="Get"/>
+    #   <RequestPayload>
+    #     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    #   </RequestPayload>
     s.check(
         Area.SECRETS,
         "Secrets: one by its identifier",
@@ -216,6 +307,14 @@ def run(s: Session) -> None:
         checked(_by_identifier),
         needs=("Register", "Get"),
     )
+    # [data-secrets/a-revoked-one-is-refused]
+    # A secret that was revoked is not given, and the error says why.
+    # It sends, in KMIP 2.1:
+    #   <Operation type="Enumeration" value="GetAttributes"/>
+    #   <RequestPayload>
+    #     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    #     <AttributeReference type="Enumeration" value="State"/>
+    #   </RequestPayload>
     s.check(
         Area.SECRETS,
         "Secrets: a revoked one is refused",

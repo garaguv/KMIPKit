@@ -95,6 +95,6 @@ has a certificate for the KMS, in a cluster or not.
 - Each secret of Spring is a connection to the KMS at the start, since they are
   resolved one by one; .NET and the command line use one for all.
 - An environment variable is seen by more than a setting in memory. The page of
-  [the command line](../cli.md#kmipkit-run) says by whom.
+  [the command line](../cli/run.md#kmipkit-run) says by whom.
 - `verifications/` gets no check: the KMS sees *Locate*, *Get Attributes* and *Get*,
   whose checks are there.

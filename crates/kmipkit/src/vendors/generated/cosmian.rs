@@ -3,7 +3,7 @@
 
 //! Cosmian KMS: the tags and enumeration values it adds to KMIP.
 //!
-//! From `vendors/cosmian/`; the tables come from <https://github.com/Cosmian/kms>.
+//! From `vendors/cosmian/`. Its page is <https://github.com/Cosmian/kms>.
 
 #[allow(unused_imports)]
 use crate::protocol::{self, Enumerated};
@@ -43,9 +43,11 @@ static TAGS: [TagEntry; 1] = [TagEntry {
 /// The tags of Cosmian KMS.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Tag {
-    /// `Certificate Attributes` (`0x0054_0001`, `CertificateAttributes`), a Structure; verified in 5.30.0 (earlier versions not checked).
+    /// Certificate Attributes, a tag of a Structure; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0; sent to a 5.30.0 server.
+    /// `0x0054_0001`, `CertificateAttributes` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0; sent to a 5.30.0 server`.
     CertificateAttributes,
 }
 
@@ -419,13 +421,17 @@ static VALUES: [ValueEntry; 26] = [
 /// The values Cosmian KMS adds to *Block Cipher Mode*.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum BlockCipherMode {
-    /// `GCM-SIV` (`0x8000_0002`, `GCMSIV`); verified in 5.30.0 (earlier versions not checked).
+    /// GCM-SIV, a value of Block Cipher Mode; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0; sent to a 5.30.0 server.
+    /// `0x8000_0002`, `GCMSIV` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0; sent to a 5.30.0 server`.
     GcmSiv,
-    /// `Legacy NIST Key Wrap` (`0x8000_000D`, `LegacyNISTKeyWrap`); verified in 5.30.0 (earlier versions not checked).
+    /// Legacy NIST Key Wrap, a value of Block Cipher Mode; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0.
+    /// `0x8000_000D`, `LegacyNISTKeyWrap` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0`.
     LegacyNistKeyWrap,
 }
 
@@ -467,9 +473,11 @@ impl From<BlockCipherMode> for Enumerated<spec::BlockCipherMode> {
 /// The values Cosmian KMS adds to *Certificate Type*.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum CertificateType {
-    /// `PKCS#7` (`0x8000_0001`, `PKCS7`); verified in 5.30.0 (earlier versions not checked).
+    /// PKCS#7, a value of Certificate Type; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0.
+    /// `0x8000_0001`, `PKCS7` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0`.
     Pkcs7,
 }
 
@@ -511,29 +519,41 @@ impl From<CertificateType> for Enumerated<spec::CertificateType> {
 /// The values Cosmian KMS adds to *Cryptographic Algorithm*.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum CryptographicAlgorithm {
-    /// `FPE-FF1` (`0x8880_0001`, `FPE_FF1`); verified in 5.30.0 (earlier versions not checked).
+    /// FPE-FF1, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8880_0001`, `FPE_FF1` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     FpeFf1,
-    /// `Configurable KEM` (`0x8880_0003`, `ConfigurableKEM`); verified in 5.30.0 (earlier versions not checked).
+    /// Configurable KEM, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8880_0003`, `ConfigurableKEM` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     ConfigurableKem,
-    /// `Covercrypt` (`0x8880_0004`, `CoverCrypt`); verified in 5.30.0 (earlier versions not checked).
+    /// Covercrypt, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8880_0004`, `CoverCrypt` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     Covercrypt,
-    /// `Covercrypt Bulk` (`0x8880_0005`, `CoverCryptBulk`); verified in 5.30.0 (earlier versions not checked).
+    /// Covercrypt Bulk, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8880_0005`, `CoverCryptBulk` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     CovercryptBulk,
-    /// `X25519 ML-KEM-768` (`0x8880_0006`, ``); verified in 5.30.0 (earlier versions not checked).
+    /// X25519 ML-KEM-768, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0; no name here: the product's (X25519MLKEM768) is the one KMIP 3.0 gives to 0000005C.
+    /// `0x8880_0006`.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     X25519MlKem768,
-    /// `X448 ML-KEM-1024` (`0x8880_0007`, `X448MLKEM1024`); verified in 5.30.0 (earlier versions not checked).
+    /// X448 ML-KEM-1024, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8880_0007`, `X448MLKEM1024` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     X448MlKem1024,
 }
 
@@ -584,45 +604,65 @@ impl From<CryptographicAlgorithm> for Enumerated<spec::CryptographicAlgorithm> {
 /// The values Cosmian KMS adds to *Key Format Type*.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum KeyFormatType {
-    /// `PKCS#12 Legacy` (`0x8880_0001`, `Pkcs12Legacy`); verified in 5.30.0 (earlier versions not checked).
+    /// PKCS#12 Legacy, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). Non-FIPS builds only.
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0; non-FIPS builds only.
+    /// `0x8880_0001`, `Pkcs12Legacy` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     Pkcs12Legacy,
-    /// `PKCS#7` (`0x8880_0002`, `PKCS7`); verified in 5.30.0 (earlier versions not checked).
+    /// PKCS#7, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8880_0002`, `PKCS7` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     Pkcs7,
-    /// `Configurable KEM Secret Key` (`0x8880_0003`, `ConfigurableKEMSecretKey`); verified in 5.30.0 (earlier versions not checked).
+    /// Configurable KEM Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8880_0003`, `ConfigurableKEMSecretKey` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     ConfigurableKemSecretKey,
-    /// `Configurable KEM Public Key` (`0x8880_0004`, `ConfigurableKEMPublicKey`); verified in 5.30.0 (earlier versions not checked).
+    /// Configurable KEM Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8880_0004`, `ConfigurableKEMPublicKey` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     ConfigurableKemPublicKey,
-    /// `Enclave EC Key Pair` (`0x8880_0005`, `EnclaveECKeyPair`); verified in 5.30.0 (earlier versions not checked).
+    /// Enclave EC Key Pair, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8880_0005`, `EnclaveECKeyPair` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     EnclaveEcKeyPair,
-    /// `Enclave EC Shared Key` (`0x8880_0006`, `EnclaveECSharedKey`); verified in 5.30.0 (earlier versions not checked).
+    /// Enclave EC Shared Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8880_0006`, `EnclaveECSharedKey` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     EnclaveEcSharedKey,
-    /// `OpenPGP Secret Key` (`0x8880_0007`, `OpenPgpSecretKey`); verified in 5.30.0 (earlier versions not checked).
+    /// OpenPGP Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0; received from a 5.30.0 server.
+    /// `0x8880_0007`, `OpenPgpSecretKey` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0; received from a 5.30.0 server`.
     OpenPGPSecretKey,
-    /// `OpenPGP Public Key` (`0x8880_0008`, `OpenPgpPublicKey`); verified in 5.30.0 (earlier versions not checked).
+    /// OpenPGP Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8880_0008`, `OpenPgpPublicKey` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     OpenPGPPublicKey,
-    /// `Covercrypt Secret Key` (`0x8880_000C`, `CoverCryptSecretKey`); verified in 5.30.0 (earlier versions not checked).
+    /// Covercrypt Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8880_000C`, `CoverCryptSecretKey` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     CovercryptSecretKey,
-    /// `Covercrypt Public Key` (`0x8880_000D`, `CoverCryptPublicKey`); verified in 5.30.0 (earlier versions not checked).
+    /// Covercrypt Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8880_000D`, `CoverCryptPublicKey` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     CovercryptPublicKey,
 }
 
@@ -675,13 +715,17 @@ impl From<KeyFormatType> for Enumerated<spec::KeyFormatType> {
 /// The values Cosmian KMS adds to *Opaque Data Type*.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum OpaqueDataType {
-    /// `Unknown` (`0x8000_0001`, `Unknown`); verified in 5.30.0 (earlier versions not checked).
+    /// Unknown, a value of Opaque Data Type; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8000_0001`, `Unknown` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     Unknown,
-    /// `Vendor` (`0x8012_3456`, `Vendor`); verified in 5.30.0 (earlier versions not checked).
+    /// Vendor, a value of Opaque Data Type; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0.
+    /// `0x8012_3456`, `Vendor` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0`.
     Vendor,
 }
 
@@ -714,13 +758,17 @@ impl From<OpaqueDataType> for u32 {
 /// The values Cosmian KMS adds to *Recommended Curve*.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum RecommendedCurve {
-    /// `Curve Ed25519` (`0x8000_0001`, `CURVEED25519`); verified in 5.30.0 (earlier versions not checked).
+    /// Curve Ed25519, a value of Recommended Curve; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0; received from a 5.30.0 server.
+    /// `0x8000_0001`, `CURVEED25519` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0; received from a 5.30.0 server`.
     CurveEd25519,
-    /// `Curve Ed448` (`0x8000_0002`, `CURVEED448`); verified in 5.30.0 (earlier versions not checked).
+    /// Curve Ed448, a value of Recommended Curve; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0; received from a 5.30.0 server.
+    /// `0x8000_0002`, `CURVEED448` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0; received from a 5.30.0 server`.
     CurveEd448,
 }
 
@@ -762,17 +810,23 @@ impl From<RecommendedCurve> for Enumerated<spec::RecommendedCurve> {
 /// The values Cosmian KMS adds to *Revocation Reason Code*.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum RevocationReasonCode {
-    /// `Certificate Hold` (`0x8000_0001`, ``); verified in 5.30.0 (earlier versions not checked).
+    /// Certificate Hold, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0; no name here: the product's (CertificateHold) is the one KMIP 3.0 gives to 00000008.
+    /// `0x8000_0001`.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0`.
     CertificateHold,
-    /// `Remove From CRL` (`0x8000_0002`, ``); verified in 5.30.0 (earlier versions not checked).
+    /// Remove From CRL, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0; no name here: the product's (RemoveFromCRL) is the one KMIP 3.0 gives to 00000009.
+    /// `0x8000_0002`.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0`.
     RemoveFromCrl,
-    /// `AA Compromise` (`0x8000_0003`, `AaCompromise`); verified in 5.30.0 (earlier versions not checked).
+    /// AA Compromise, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked).
     ///
-    /// Source: crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0.
+    /// `0x8000_0003`, `AaCompromise` in JSON and XML.
+    ///
+    /// Evidence: `crate/kmip/src/kmip_0/kmip_types.rs at tag 5.30.0`.
     AaCompromise,
 }
 
@@ -825,55 +879,55 @@ impl From<RevocationReasonCode> for Enumerated<spec::RevocationReasonCode> {
 pub enum Attribute {
     /// `tag`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). A JSON array of texts; Get Attributes gives it only when it is asked for.
     ///
-    /// Source: crate/kmip/src/kmip_2_1/extra/tagging.rs at tag 5.30.0.
+    /// Evidence: `crate/kmip/src/kmip_2_1/extra/tagging.rs at tag 5.30.0`.
     Tag,
     /// `x509-extension`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify: a configuration file of OpenSSL with a section v3_ca.
     ///
-    /// Source: crate/kmip/src/kmip_2_1/extra/mod.rs and certificates.rs at tag 5.30.0.
+    /// Evidence: `crate/kmip/src/kmip_2_1/extra/mod.rs and certificates.rs at tag 5.30.0`.
     X509Extension,
     /// `requested_validity_days`, an Integer that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify.
     ///
-    /// Source: crate/kmip/src/kmip_2_1/extra/certificates.rs at tag 5.30.0.
+    /// Evidence: `crate/kmip/src/kmip_2_1/extra/certificates.rs at tag 5.30.0`.
     RequestedValidityDays,
     /// `wrapping_key_id`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). The key that wraps the new object.
     ///
-    /// Source: crate/kmip/src/kmip_2_1/extra/wrap_on_create.rs at tag 5.30.0.
+    /// Evidence: `crate/kmip/src/kmip_2_1/extra/wrap_on_create.rs at tag 5.30.0`.
     WrappingKeyId,
     /// `pgp-user-id`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair; not in the FIPS builds of the server.
     ///
-    /// Source: crate/kmip/src/kmip_2_1/extra/mod.rs and requests/create.rs at tag 5.30.0.
+    /// Evidence: `crate/kmip/src/kmip_2_1/extra/mod.rs and requests/create.rs at tag 5.30.0`.
     PgpUserId,
     /// `cover_crypt_access_structure`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair: JSON; not in the FIPS builds of the server.
     ///
-    /// Source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0.
+    /// Evidence: `crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0`.
     CovercryptAccessStructure,
     /// `cover_crypt_access_policy`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create: the policy as UTF-8 text; not in the FIPS builds of the server.
     ///
-    /// Source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0.
+    /// Evidence: `crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0`.
     CovercryptAccessPolicy,
     /// `cover_crypt_attributes`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Locate: a JSON array of texts; not in the FIPS builds of the server.
     ///
-    /// Source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0.
+    /// Evidence: `crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0`.
     CovercryptAttributes,
     /// `cover_crypt_rekey_action`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Re-key Key Pair: JSON; not in the FIPS builds of the server.
     ///
-    /// Source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0.
+    /// Evidence: `crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0`.
     CovercryptRekeyAction,
     /// `x-cosmian-crypto-officer-ceremony`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Split Key: the text true; its vendor is always cosmian.
     ///
-    /// Source: crate/server/src/core/operations/create_split_key.rs at tag 5.30.0.
+    /// Evidence: `crate/server/src/core/operations/create_split_key.rs at tag 5.30.0`.
     CryptoOfficerCeremony,
     /// `x-cosmian-split-key-source`, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian.
     ///
-    /// Source: crate/server/src/core/operations/create_split_key.rs and attributes/policy.rs at tag 5.30.0.
+    /// Evidence: `crate/server/src/core/operations/create_split_key.rs and attributes/policy.rs at tag 5.30.0`.
     SplitKeySource,
     /// `x-cosmian-share-wrapping-key`, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian.
     ///
-    /// Source: crate/server/src/core/operations/create_split_key.rs and attributes/policy.rs at tag 5.30.0.
+    /// Evidence: `crate/server/src/core/operations/create_split_key.rs and attributes/policy.rs at tag 5.30.0`.
     ShareWrappingKey,
     /// `hsm-label`, a Text String that a client only reads; introduced in 5.31.0. On a key of an HSM.
     ///
-    /// Source: crate/kmip/src/kmip_2_1/extra/mod.rs and crate/interfaces/src/hsm/hsm_store.rs at tag 5.31.0.
+    /// Evidence: `crate/kmip/src/kmip_2_1/extra/mod.rs and crate/interfaces/src/hsm/hsm_store.rs at tag 5.31.0`.
     HsmLabel,
 }
 

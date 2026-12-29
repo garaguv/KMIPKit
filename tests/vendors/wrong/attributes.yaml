@@ -1,0 +1,14 @@
+format: 1
+product: Acme KMS
+attributes:
+  vendor_identification: Acme KMS
+  rows:
+    - { attribute_name: rack room, name: A, type: Integer, client: sets }
+    - { attribute_name: tier, name: B, type: Integer, client: sets }
+    - { attribute_name: tier, name: C, type: Integer, client: reads }
+    - { name: D, type: Integer, client: reads, value: "54A001" }
+#! 4:26 attributes.vendor_identification: "Acme KMS" is not right
+#! 6:25 attributes[0].attribute_name: "rack room" is not right
+#! 8:25 attributes[2].attribute_name: "tier" appears twice: line 7 has it too
+#! 9:7 attributes[3].attribute_name: is required
+#! 9:48 attributes[3].value: an attribute does not have this key, which is of a tag, a value, a bit

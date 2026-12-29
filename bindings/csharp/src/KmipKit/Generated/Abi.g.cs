@@ -498,6 +498,31 @@ public static class Abi
     public const uint CloudGoogle = 3u;
 
     /// <summary>
+    /// <c>LIBRARY-LTO</c>: any format. The profile gives it no limits.
+    /// </summary>
+    public const uint TapeFormatLto = 1u;
+
+    /// <summary>
+    /// <c>LIBRARY-LTO4</c>: at most 32 unauthenticated and 12 authenticated bytes.
+    /// </summary>
+    public const uint TapeFormatLto4 = 2u;
+
+    /// <summary>
+    /// <c>LIBRARY-LTO5</c>: at most 32 unauthenticated and 60 authenticated bytes.
+    /// </summary>
+    public const uint TapeFormatLto5 = 3u;
+
+    /// <summary>
+    /// <c>LIBRARY-LTO6</c>: at most 32 unauthenticated and 60 authenticated bytes.
+    /// </summary>
+    public const uint TapeFormatLto6 = 4u;
+
+    /// <summary>
+    /// <c>LIBRARY-LTO7</c>. The profile gives it no limits.
+    /// </summary>
+    public const uint TapeFormatLto7 = 5u;
+
+    /// <summary>
     /// This run put the object in the target, and both servers say the same of it.
     /// </summary>
     public const uint TransferOutcomeMoved = 1u;

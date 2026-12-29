@@ -250,6 +250,9 @@ fn a_translation_that_loses_something_is_reported() {
     );
     assert_eq!(wrong("It is *not* so", "*No* es así"), 0);
     assert_eq!(wrong("*Crypto-agility*", "*Criptoagilidad*"), 0);
+    // It is a list, and the number is its own.
+    assert_eq!(wrong("Port. Default: 5696", "5696. Es el puerto"), 2);
+    assert_eq!(wrong("Port. Default: 5696", "5696\\. Es el puerto"), 0);
     assert_eq!(wrong("[Create](1)", "[Create](1) (en inglés)"), 1);
     assert_eq!(wrong("a", "- a"), 1);
     assert_eq!(wrong("a", "a | b"), 1);

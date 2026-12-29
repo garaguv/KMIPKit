@@ -1,0 +1,4 @@
+format: 1
+product: COSMIAN KMS
+short_name: acme
+#! 3:13 short_name: KMIPKit has Cosmian KMS already, as `short_name: cosmian`

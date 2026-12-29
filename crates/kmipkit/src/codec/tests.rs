@@ -267,6 +267,38 @@ mod values {
     }
 
     #[test]
+    fn pkcs11_names_are_read_and_never_written() {
+        let strict = Naming {
+            strict_reading: true,
+            ..Naming::default()
+        };
+        let function = TagId::from(Tag::Pkcs11Function);
+        let return_code = TagId::from(Tag::Pkcs11ReturnCode);
+        for (tag, name, value) in [
+            (function, "C_Initialize", 1),
+            (function, "C_MessageVerifyFinal", 92),
+            (return_code, "OK", 0),
+            (return_code, "SESSION_HANDLE_INVALID", 0xB3),
+        ] {
+            let number = format!("0x{value:08X}");
+            for syntax in [Syntax::Json, Syntax::Xml] {
+                for naming in [&NONE, &strict] {
+                    let read =
+                        |text| value_from_text(tag, ItemType::Enumeration, text, syntax, naming);
+                    assert_eq!(read(name), Ok(Value::Enumeration(value)));
+                    assert_eq!(read(&number), Ok(Value::Enumeration(value)));
+                    assert!(read("CKR_OK").is_err());
+                }
+                let written = value_text(tag, &Value::Enumeration(value), syntax, &NONE);
+                assert_eq!(written, number);
+            }
+        }
+        // They are not names of KMIP's.
+        assert_eq!(crate::spec::value_name(Tag::Pkcs11Function, 1), None);
+        assert_eq!(crate::spec::value_name(Tag::Pkcs11ReturnCode, 0), None);
+    }
+
+    #[test]
     fn enumerations_fall_back_to_hex() {
         let tag = TagId::from(Tag::ObjectType);
         assert_eq!(enumeration_text(tag, 2, &NONE), "SymmetricKey");
@@ -940,6 +972,34 @@ mod shared {
         assert!(xml::decode_naming(&other, &limits, &names).is_err());
         // Without the vendor, the tag is nobody's here: any name is read.
         assert!(json::decode(&own).is_ok());
+    }
+
+    /// `serde_json` gives a number as an object with a member of its own when
+    /// a crate of the program turns `arbitrary_precision` on, as
+    /// `--features serde_json/arbitrary_precision` does here. The same object
+    /// in the text of a server is no number, with the feature and without it.
+    #[test]
+    fn an_object_is_never_read_as_a_number() {
+        let read = |value: &str| {
+            json::decode(&format!(
+                r#"{{"tag":"ProtocolVersionMajor","type":"Integer","value":{value}}}"#
+            ))
+        };
+        assert_eq!(read("2").unwrap().value, Value::Integer(2));
+        for key in [
+            "$serde_json::private::Number",
+            r"\u0024serde_json::private::Number",
+        ] {
+            for value in [r#""2""#, r#""\u0032""#, "2", r#"{"tag":"BatchItem"}"#] {
+                let text = format!(r#"{{"{key}":{value}}}"#);
+                let error = read(&text).unwrap_err();
+                assert_eq!(
+                    error.message, "invalid Integer value: a JSON object",
+                    "{text}"
+                );
+                assert!(json::decode(&text).is_err(), "{text}");
+            }
+        }
     }
 
     #[test]

@@ -1,0 +1,6 @@
+format: 1
+product: Acme KMS
+tags:
+  rows:
+	- { value: "54A001", name: A, type: Integer }
+#! 5:2 : not YAML: tabs disallowed within this context (block indentation)

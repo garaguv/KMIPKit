@@ -325,7 +325,7 @@ cargo run -p kmipkit --example wrap_export
 ```
 
 **Out, in the clear.** *Get* returns the object. A server lets a key out
-only if it is extractable and not sensitive; many keys should be neither.
+only if it is extractable and not sensitive; many keys should never be let out.
 
 ```rust
 let got = client.get(&key).send()?;
@@ -501,7 +501,7 @@ Do not derive `Debug` for a structure that has it: it would print the value. If 
 secret cannot be read it is an error, and the program should end there: do not go on
 with an empty password. For a new value, restart the program.
 
-To do it without code, [`kmipkit run`](../cli.md#kmipkit-run) gives the secret to the program
+To do it without code, [`kmipkit run`](../cli/run.md#kmipkit-run) gives the secret to the program
 in an environment variable.
 
 ## Certificates

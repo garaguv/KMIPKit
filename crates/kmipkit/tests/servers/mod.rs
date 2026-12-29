@@ -533,22 +533,11 @@ pub const PROXY_HEADER: [u8; 28] = *b"\r\n\r\n\0\r\nQUIT\n\x21\x11\0\x0c\
 /// `cut`: four bytes of that header, and the end; `slow`: that header, a byte each 50
 /// milliseconds. The two are `closed`. What every language tests its listener with.
 pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
-    let post = |media: &str, body: &[u8]| {
-        let head = format!(
-            "POST /kmip HTTP/1.1\r\nHost: localhost\r\nContent-Type: {media}\r\n\
-             Content-Length: {}\r\n\r\n",
-            body.len()
-        );
-        [head.as_bytes(), body].concat()
-    };
-    let query = RequestBatchItem::new(Operation::Query, Vec::new());
-    let query = RequestMessage::new(Version::V2_1, vec![query]).encode();
-    let query = ttlv::encode(&query.unwrap()).unwrap();
     let requests = match what {
         "unreadable" => vec![
             post("application/json", b"{\"secret\": 1"),
             post("text/xml", b"<A"),
-            post("application/octet-stream", &query),
+            posted_query(),
         ],
         "head" => vec![b"POST /kmip HTTP/1.1\r\nContent-Length : 4\r\n\r\n".to_vec()],
         "large" => {
@@ -558,7 +547,7 @@ pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
             );
             vec![head.into_bytes()]
         }
-        "balanced" => vec![post("application/octet-stream", &query)],
+        "balanced" => vec![posted_query()],
         "cut" | "slow" => {
             let mut tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
             if what == "cut" {
@@ -586,11 +575,35 @@ pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
     if what == "balanced" {
         tcp.write_all(&PROXY_HEADER).unwrap();
     }
-    let mut stream = BufReader::new(tls.build().connect("localhost", tcp).unwrap());
+    answers_to(tls.build().connect("localhost", tcp).unwrap(), &requests)
+}
+
+/// A request over HTTPS whose body is `body`.
+fn post(media: &str, body: &[u8]) -> Vec<u8> {
+    let head = format!(
+        "POST /kmip HTTP/1.1\r\nHost: localhost\r\nContent-Type: {media}\r\n\
+         Cache-Control: no-cache\r\nContent-Length: {}\r\n\r\n",
+        body.len()
+    );
+    [head.as_bytes(), body].concat()
+}
+
+/// A *Query* in TTLV, as a request over HTTPS.
+pub fn posted_query() -> Vec<u8> {
+    let query = RequestBatchItem::new(Operation::Query, Vec::new());
+    let query = RequestMessage::new(Version::V2_1, vec![query]).encode();
+    let query = ttlv::encode(&query.unwrap()).unwrap();
+    post("application/octet-stream", &query)
+}
+
+/// Sends `requests` over `stream`, one after the answer to another, and gives those
+/// answers as [`post_to`] does; `closed` in the place of the one that does not come.
+pub fn answers_to(stream: impl Read + Write, requests: &[Vec<u8>]) -> String {
+    let mut stream = BufReader::new(stream);
     let mut answers = Vec::new();
     for request in requests {
-        stream.get_mut().write_all(&request).unwrap();
-        let Some(answer) = read_request(&mut stream) else {
+        let sent = stream.get_mut().write_all(request);
+        let Some(answer) = sent.ok().and_then(|()| read_request(&mut stream)) else {
             answers.push("closed".to_string());
             break;
         };

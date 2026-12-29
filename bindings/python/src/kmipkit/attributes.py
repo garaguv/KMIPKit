@@ -227,8 +227,8 @@ class Attributes(StandardAttributes):
         return self.add_item(Item.vendor_attribute(name, value))
 
     def vendor_attribute(self, name: tuple[str, str]) -> Item | None:
-        """The value of the first vendor attribute with this name, or None if
-        it is not there: `attributes.vendor_attribute(("example", "tier"))`,
+        """The value of the first vendor attribute with this name that has one,
+        or None if none has: `attributes.vendor_attribute(("example", "tier"))`,
         an item (`Item.value`, `Item.get_text`...). Both parts of the name are
         compared exactly."""
         vendor, attribute = _vendor_name(name)
