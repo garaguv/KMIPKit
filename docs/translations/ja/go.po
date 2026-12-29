@@ -927,7 +927,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "[`internal/common`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
-msgstr ""
+msgstr "[`internal/common`](1) には、共有しているもの（変数の読み取り、エラーの報告、鍵の作成、オブジェクトの削除）があり、サンプルではありません。"
 
 #: bindings/go/examples/README.md
 msgid "All pass; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). `quickstart`, `batch` and `listener` did not exist yet."
@@ -1079,7 +1079,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `StatusConfiguration` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`MinimumTLSVersion: kmipkit.TLS13`), and check the group agreed on (`client.TLSDetails()`)."
-msgstr ""
+msgstr "**ハイブリッドグループには、こちら側に OpenSSL 3.5 以降**、相手側に、TLS が ML-KEM のハイブリッドを持つサーバーが必要です。この OpenSSL にない名前は、接続時に種類が `StatusConfiguration` のエラーになります。ハイブリッドグループだけを指定すると、どれも持たないサーバーは TLS 1.3 を拒否しますが、デフォルトで許可されている TLS 1.2 では、グループを使わない鍵交換（RSA、有限体の Diffie-Hellman）で合意することがあり、それは耐量子ではありません。ハイブリッドグループを必須とするには、最小も TLS 1.3 に設定し（`MinimumTLSVersion: kmipkit.TLS13`）、合意したグループを確認してください（`client.TLSDetails()`）。"
 
 #: docs/go/connecting.md
 msgid "An `AsyncPool` has it too (`pool.TLSDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
@@ -1319,7 +1319,7 @@ msgstr "`Receive` が返してよいリクエストの最大の大きさと、�
 
 #: docs/go/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.MessageLength(header, 0)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "ストリームの上のトランスポートは、レスポンスの最初の 8 バイトを読み取り、メッセージ全体の長さを `kmipkit.MessageLength(header, 0)` に尋ね、残りを読み取ります。届いたものが KMIP メッセージの先頭でないか、メッセージが 渡された上限（なければ 16 MiB）より大きければ、失敗します。1.4.0 以降。"
 
 #: docs/go/connecting.md
 msgid "The same `Transport` serves an `AsyncPool`, with `kmipkit.AsyncPoolOver`. The pool keeps the time of each call itself, and tells it to `LimitNextExchange`, whose result does not matter there: [over a transport of your own](1)."
@@ -2275,7 +2275,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Field of `Error`"
-msgstr ""
+msgstr "`Error` のフィールド"
 
 #: docs/go/errors.md
 msgid "What happened, as text for a person. It starts with `KMIP server: ` or `KMIPKit: `, where it comes from. The library writes it for every language; the binding puts the Go names in it (`Client.Locate`, `Options.Timeout`, a field of a request such as `ObjectType`, `Encoding*` for any `Encoding`). What the server wrote is never changed."
