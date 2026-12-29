@@ -2595,7 +2595,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "Negative (`TimeSpan.FromSeconds(-1)`)"
-msgstr ""
+msgstr "음수(`TimeSpan.FromSeconds(-1)`)"
 
 #: docs/csharp/settings.md
 msgid "Wait forever (no timeout bound)."
@@ -3023,7 +3023,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientOptions.HeaderFields`), for a call (`Call.HeaderFields`) or for a batch (`Batch.WithHeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "라이브러리는 *Request Header*에 자신이 아는 것을 씁니다: 버전, 자격 증명, 요청의 수. 다음 필드는 프로그램만 말할 수 있으며, 연결에(`ClientOptions.HeaderFields`), 호출에(`Call.HeaderFields`), 배치에(`Batch.WithHeaderFields`) 지정합니다. 필드마다, 값을 말하는 것 중 가장 가까운 것을 따릅니다. 1.4.0부터."
 
 #: docs/csharp/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.ResponseTooLarge`). It is never taken from `ClientOptions.MaxMessageSize`, which is what the library reads. 0 is refused."
@@ -3095,11 +3095,11 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake (`ErrorKind.Tls` from `Accept`). From 1.2.0 on."
-msgstr ""
+msgstr "연결하는 쪽에서 받아들이는 가장 오래된 TLS. `TlsVersion.Tls1_3`이면 TLS 1.2만 제안하는 쪽은 핸드셰이크에 실패합니다(`Accept`의 `ErrorKind.Tls`). 1.2.0부터."
 
 #: docs/csharp/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `ErrorKind.Configuration` from `Listener.Bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "받아들이는 TLS 1.2 암호 스위트와 TLS 1.3 암호 스위트. 각각 OpenSSL의 구문으로 쓰며, `ClientOptions`에서처럼 두 설정입니다. 공통된 것이 없는 쪽은 핸드셰이크에 실패합니다. OpenSSL이 받아들이지 않는 목록은 `Listener.Bind`의 `ErrorKind.Configuration`입니다. KMIP Profiles 2.1(3.1.2)은 기본값에 없는 TLS 1.2의 `\"AES256-SHA256:AES128-SHA256\"`을 요구합니다. 1.2.0부터."
 
 #: docs/csharp/settings.md
 msgid "Timeout for `Listener.Accept()`. `TimeSpan.Zero` does not wait: it takes a server that has already connected. Negative waits forever."
@@ -3171,7 +3171,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "What `ToString()` shows"
-msgstr ""
+msgstr "`ToString()`이 보여 주는 것"
 
 #: docs/csharp/settings.md
 msgid "`ClientOptions.ToString()` and `ListenerOptions.ToString()` print non-secret settings and redact sensitive fields as `<set>`:"

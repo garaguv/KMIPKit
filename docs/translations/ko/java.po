@@ -2635,331 +2635,331 @@ msgstr "더 새로운 버전은 프로필이 우회하는 것을 고쳤을 수�
 
 #: docs/java/troubleshooting.md
 msgid "This happens only when `poolWait` was set: by default `pool.get()` waits for as long as it takes. A client goes back to the pool when it is closed, so the usual cause is a client held across work that does not use it, or taken without a try-with-resources. From virtual threads it can also happen with connections free: [virtual threads](1)."
-msgstr ""
+msgstr "`poolWait`를 설정했을 때만 일어납니다. 기본적으로 `pool.get()`은 얼마가 걸리든 기다립니다. 클라이언트는 닫을 때 풀로 돌아가므로, 보통은 클라이언트를 사용하지 않는 작업 동안에도 가지고 있거나 try-with-resources 없이 가져간 것이 원인입니다. 가상 스레드에서는 비어 있는 연결이 있어도 일어날 수 있습니다: [가상 스레드](1)."
 
 #: docs/java/troubleshooting.md
 msgid "`Thread.interrupt()` does not stop a request"
-msgstr ""
+msgstr "`Thread.interrupt()`가 요청을 멈추지 않습니다"
 
 #: docs/java/troubleshooting.md
 msgid "The thread is in native code."
-msgstr ""
+msgstr "스레드가 네이티브 코드에 있습니다."
 
 #: docs/java/troubleshooting.md
 msgid "Bound the wait with `exchangeTimeout`, for a whole exchange, and `timeout`, for each read and write ([threads](1))."
-msgstr ""
+msgstr "교환 전체는 `exchangeTimeout`으로, 읽기와 쓰기마다는 `timeout`으로 대기를 제한하세요([스레드](1))."
 
 #: docs/java/troubleshooting.md
 msgid "`close()` of a client does not return"
-msgstr ""
+msgstr "클라이언트의 `close()`가 반환하지 않습니다"
 
 #: docs/java/troubleshooting.md
 msgid "It waits for the call another thread is making with it."
-msgstr ""
+msgstr "다른 스레드가 그 클라이언트로 하고 있는 호출을 기다립니다."
 
 #: docs/java/troubleshooting.md
 msgid "Bound that call with `exchangeTimeout` and `timeout`. A listener's `close()` does not wait for a server: it interrupts the `accept` in a few milliseconds ([stopping](1))."
-msgstr ""
+msgstr "`exchangeTimeout`과 `timeout`으로 그 호출을 제한하세요. 리스너의 `close()`는 서버를 기다리지 않고 몇 밀리초 안에 `accept`를 중단합니다([멈추기](1))."
 
 #: docs/java/troubleshooting.md
 msgid "Many virtual threads, and nothing moves"
-msgstr ""
+msgstr "가상 스레드가 많은데 아무것도 진행되지 않습니다"
 
 #: docs/java/troubleshooting.md
 msgid "Virtual threads waiting in `pool.get()` pin every carrier thread."
-msgstr ""
+msgstr "`pool.get()`에서 기다리는 가상 스레드가 모든 캐리어 스레드를 고정(pin)합니다."
 
 #: docs/java/troubleshooting.md
 msgid "Use the `AsyncPool`, or a `Semaphore` in front of the pool ([virtual threads](1))."
-msgstr ""
+msgstr "`AsyncPool`을 사용하거나 풀 앞에 `Semaphore`를 두세요([가상 스레드](1))."
 
 #: docs/java/troubleshooting.md
 msgid "`listener.accept()` throws a `KmipException` of the kind `TIMEOUT`"
-msgstr ""
+msgstr "`listener.accept()`가 종류가 `TIMEOUT`인 `KmipException`을 던집니다"
 
 #: docs/java/troubleshooting.md
 msgid "No server connected in the accept timeout, 5 minutes unless `ListenerOptions.acceptTimeout` says otherwise. Nothing is wrong: the listener is still usable."
-msgstr ""
+msgstr "연결 수락 타임아웃 안에 연결한 서버가 없었습니다. `ListenerOptions.acceptTimeout`으로 달리 지정하지 않으면 5분입니다. 잘못된 것은 없으며 리스너는 여전히 사용할 수 있습니다."
 
 #: docs/java/troubleshooting.md
 msgid "Accept again in the loop; stop it with `listener.close()` from another thread, after which `accept()` throws `LISTENER_CLOSED` ([stopping](1))."
-msgstr ""
+msgstr "반복문에서 다시 수락하세요. 다른 스레드에서 `listener.close()`로 멈추며, 그 뒤에 `accept()`는 `LISTENER_CLOSED`를 던집니다([멈추기](1))."
 
 #: docs/java/troubleshooting.md
 msgid "`client.serve(...)` returns with the kind `TIMEOUT`"
-msgstr ""
+msgstr "`client.serve(...)`가 종류 `TIMEOUT`으로 반환합니다"
 
 #: docs/java/troubleshooting.md
 msgid "`.timeout(Duration.ofSeconds(-1))` on that client ([answering the server](1))."
-msgstr ""
+msgstr "그 클라이언트에 `.timeout(Duration.ofSeconds(-1))`([서버에 응답하기](1))."
 
 #: docs/java/troubleshooting.md
 msgid "`jcmd <pid> Thread.print` shows where each thread is; a thread in a request shows `io.github.kmipkit.Native.kmip_...` at the top of its Java frames."
-msgstr ""
+msgstr "`jcmd <pid> Thread.print`는 스레드마다 어디에 있는지 보여 줍니다. 요청 중인 스레드는 Java 프레임의 맨 위에 `io.github.kmipkit.Native.kmip_...`이 있습니다."
 
 #: docs/java/troubleshooting.md
 msgid "The JVM crashes"
-msgstr ""
+msgstr "JVM이 비정상 종료됩니다"
 
 #: docs/java/troubleshooting.md
 msgid "A memory fault in native code ends the process, without an exception ([when native code fails](1)). The JVM prints:"
-msgstr ""
+msgstr "네이티브 코드의 메모리 오류는 예외 없이 프로세스를 끝냅니다([네이티브 코드가 실패할 때](1)). JVM은 다음을 출력합니다:"
 
 #: docs/java/troubleshooting.md
 msgid "That one was made on purpose, by calling the C ABI by hand with a pointer that is not one: the binding does not let a program do that. The *problematic frame* says whose code it was: `libkmipkit_c` is this project's, `libssl` or `libcrypto` is OpenSSL's, `libjvm` is the JVM's. The name after it is the Rust function, mangled; with a debug build of the library the report's native frames also give the file and line of the source (`c_str.rs:572` in this one)."
-msgstr ""
+msgstr "이것은 포인터가 아닌 포인터로 C ABI를 직접 호출해 일부러 만든 것입니다. 바인딩은 프로그램이 그렇게 하게 두지 않습니다. *problematic frame*은 누구의 코드였는지 말합니다: `libkmipkit_c`는 이 프로젝트의 것, `libssl`이나 `libcrypto`는 OpenSSL의 것, `libjvm`은 JVM의 것입니다. 그 뒤의 이름은 맹글링된 Rust 함수입니다. 라이브러리의 디버그 빌드이면 보고서의 네이티브 프레임에 소스의 파일과 줄도 있습니다(여기서는 `c_str.rs:572`)."
 
 #: docs/java/troubleshooting.md
 msgid "The report file is written in the working directory, or where `-XX:ErrorFile=/var/log/app/hs_err_pid%p.log` says. Under its *Native frames* and *Java frames* are the two halves of the stack: the Java frames show which method of the binding was called (`io.github.kmipkit.Client...`). A core dump is written only if the system allows it (`ulimit -c unlimited`)."
-msgstr ""
+msgstr "보고서 파일은 작업 디렉터리에, 또는 `-XX:ErrorFile=/var/log/app/hs_err_pid%p.log`가 말하는 곳에 씁니다. 그 *Native frames*와 *Java frames* 아래에 스택의 두 절반이 있습니다. Java 프레임은 바인딩의 어떤 메서드를 호출했는지 보여 줍니다(`io.github.kmipkit.Client...`). 코어 덤프는 시스템이 허용할 때만(`ulimit -c unlimited`) 씁니다."
 
 #: docs/java/troubleshooting.md
 msgid "On Windows, without a report"
-msgstr ""
+msgstr "Windows에서 보고서 없이"
 
 #: docs/java/troubleshooting.md
 msgid "A JVM that ends on Windows with the exit code -1073741819 (0xC0000005) and prints nothing, with no `hs_err` file, may have met a defect of the JDK, [JDK-8394484](1): a thread of Java can be left with as little as 32 KB of stack for native functions, whatever the size of its stack, and the process ends if one needs more."
-msgstr ""
+msgstr "Windows에서 `hs_err` 파일 없이, 아무것도 출력하지 않고 종료 코드 -1073741819(0xC0000005)로 끝나는 JVM은 JDK의 결함인 [JDK-8394484](1)를 만난 것일 수 있습니다. 스택의 크기와 관계없이 Java의 스레드에 네이티브 함수를 위한 스택이 32 KB밖에 남지 않을 수 있으며, 함수에 더 필요하면 프로세스가 끝납니다."
 
 #: docs/java/troubleshooting.md
 msgid "This library is not affected from the version that has [decision 0034](1) on: each of its functions makes the stack it needs ready before it uses it, with nothing to set in the JVM. Answers as deep as [`maxDepth`](2) allows by default are read in threads the defect has reached, in a test that runs on Windows with JDK 22 and 25 (`DeepAnswersTest`)."
-msgstr ""
+msgstr "이 라이브러리는 [결정 0034](1)가 들어간 버전부터 영향을 받지 않습니다. 함수마다 필요한 스택을 사용하기 전에 준비하며, JVM에 설정할 것은 없습니다. Windows에서 JDK 22와 25로 실행하는 테스트(`DeepAnswersTest`)에서, [`maxDepth`](2)가 기본적으로 허용하는 만큼 깊은 응답을 결함의 영향을 받은 스레드에서 읽습니다."
 
 #: docs/java/troubleshooting.md
 msgid "Another native library in the same process can still meet it. What is known, and from where:"
-msgstr ""
+msgstr "같은 프로세스의 다른 네이티브 라이브러리는 여전히 이를 만날 수 있습니다. 알려진 것과 그 출처는 다음과 같습니다:"
 
 #: docs/java/troubleshooting.md
 msgid "It is repaired in JDK 28 (commit `eb4e83bddc`, first in the build 28+24)."
-msgstr ""
+msgstr "JDK 28에서 고쳐졌습니다(커밋 `eb4e83bddc`, 빌드 28+24에 처음 들어감)."
 
 #: docs/java/troubleshooting.md
 msgid "[openjdk/jdk, pull request 33729](1)"
-msgstr ""
+msgstr "[openjdk/jdk, pull request 33729](1)"
 
 #: docs/java/troubleshooting.md
 msgid "It is on Windows only, on x64 and ARM64. The repair for JDK 27 was proposed, and not integrated on 2026-12-11."
-msgstr ""
+msgstr "Windows에만, x64와 ARM64에 있습니다. JDK 27을 위한 수정은 제안되었고, 2026-12-11에는 통합되지 않았습니다."
 
 #: docs/java/troubleshooting.md
 msgid "[openjdk/jdk27u, pull request 206](1)"
-msgstr ""
+msgstr "[openjdk/jdk27u, pull request 206](1)"
 
 #: docs/java/troubleshooting.md
 msgid "JDK 22 and 25 have it, on Windows x64. No repair for a JDK between 22 and 26 was found on 2026-12-11."
-msgstr ""
+msgstr "JDK 22와 25에는 Windows x64에 있습니다. 22와 26 사이의 JDK를 위한 수정은 2026-12-11에 찾지 못했습니다."
 
 #: docs/java/troubleshooting.md
 msgid "Measured, and looked for in their repositories, by this project"
-msgstr ""
+msgstr "이 프로젝트가 측정하고 그 저장소들에서 찾아봄"
 
 #: docs/java/troubleshooting.md
 msgid "The JVM's option `-XX:StackShadowPages=38` avoids it: the JVM then keeps 152 KB for native functions and not 32 KB."
-msgstr ""
+msgstr "JVM의 옵션 `-XX:StackShadowPages=38`로 피할 수 있습니다. 그러면 JVM이 네이티브 함수를 위해 32 KB가 아니라 152 KB를 남겨 둡니다."
 
 #: docs/java/troubleshooting.md
 msgid "Measured by this project with JDK 25; OpenJDK does not say it"
-msgstr ""
+msgstr "이 프로젝트가 JDK 25로 측정함. OpenJDK가 말하는 것은 아님"
 
 #: docs/java/troubleshooting.md
 msgid "The version of the jar (that of the dependency, or of its file name) and of the native library (`Kmip.libraryVersion()` and `Kmip.abiVersion()`, which say nothing of the jar), and the releases they came from or the commit both were built from (`git rev-parse HEAD` in the clone)."
-msgstr ""
+msgstr "jar의 버전(의존성의 것, 또는 파일 이름의 것)과 네이티브 라이브러리의 버전(jar에 대해서는 말하지 않는 `Kmip.libraryVersion()`과 `Kmip.abiVersion()`), 그리고 이들이 나온 릴리스나 둘을 빌드한 커밋(복제본에서 `git rev-parse HEAD`)."
 
 #: docs/java/troubleshooting.md
 msgid "`java -version`, the system and processor, the OpenSSL the library runs with (`Kmip.openSslVersion()`; before 1.1.0, `openssl version` on the machine), and from 1.3.0 on the file that was loaded (`Kmip.libraryPath()`)."
-msgstr ""
+msgstr "`java -version`, 시스템과 프로세서, 라이브러리가 사용하는 OpenSSL(`Kmip.openSslVersion()`. 1.1.0 전에는 컴퓨터에서 `openssl version`), 그리고 1.3.0부터 로드한 파일(`Kmip.libraryPath()`)."
 
 #: docs/java/troubleshooting.md
 msgid "The server, its version, and the KMIP version of the connection (`client.version()`)."
-msgstr ""
+msgstr "서버와 그 버전, 연결의 KMIP 버전(`client.version()`)."
 
 #: docs/java/troubleshooting.md
 msgid "The exception with its kind, message and hint (`error.toString()` has the three), and its stack trace."
-msgstr ""
+msgstr "종류, 메시지, 힌트가 있는 예외(`error.toString()`에 셋 다 있음)와 그 스택 트레이스."
 
 #: docs/java/troubleshooting.md
 msgid "For a crash, the `hs_err_pid*.log` file. It has the command line, the environment variables the JVM reads, the paths of every library loaded and the memory near the fault: read it before posting it, as it may hold values of your program."
-msgstr ""
+msgstr "비정상 종료이면 `hs_err_pid*.log` 파일. 명령줄, JVM이 읽는 환경 변수, 로드한 모든 라이브러리의 경로, 오류가 난 곳 근처의 메모리가 있습니다. 프로그램의 값이 들어 있을 수 있으므로 게시하기 전에 읽어 보세요."
 
 #: docs/java/troubleshooting.md
 msgid "For `INTERNAL` (`the library panicked: this is a defect, report it`), the request that caused it, as `client.previewRequest(request)` prints it."
-msgstr ""
+msgstr "`INTERNAL`(`the library panicked: this is a defect, report it`)이면 이를 일으킨 요청. `client.previewRequest(request)`가 출력하는 대로."
 
 #: docs/java/settings.md
 msgid "Part of the [Java guide](1). Every setter of `ClientOptions`, `ListenerOptions`, `Call`, `Batch` and `Naming`, with its default. The settings and their defaults are the same in every language: [configuration.md](2) says what each decides and when to change it, with the Rust names; this page is how Java spells them. A test of the binding fails if a setter of `ClientOptions`, `ListenerOptions` or `Call` is missing from this page."
-msgstr ""
+msgstr "[Java 가이드](1)의 일부입니다. `ClientOptions`, `ListenerOptions`, `Call`, `Batch`, `Naming`의 모든 setter와 그 기본값입니다. 설정과 기본값은 모든 언어에서 같습니다. 각각 무엇을 정하고 언제 바꾸는지는 [configuration.md](2)가 Rust의 이름으로 말하며, 이 페이지는 Java에서 쓰는 방법입니다. `ClientOptions`, `ListenerOptions`, `Call`의 setter가 이 페이지에 하나라도 없으면 바인딩의 테스트가 실패합니다."
 
 #: docs/java/settings.md
 msgid "Each setter returns the options, so they chain. A setting that is not set is the library's default. The options are read when a `Client`, `Pool` or `AsyncPool` is made from them."
-msgstr ""
+msgstr "setter마다 옵션을 반환하므로 이어 쓸 수 있습니다. 설정하지 않은 것은 라이브러리의 기본값입니다. 옵션은 이것으로 `Client`, `Pool`, `AsyncPool`을 만들 때 읽습니다."
 
 #: docs/java/settings.md
 msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (kind `CONFIGURATION`)."
-msgstr ""
+msgstr "서버: 이름, IPv4 주소, 또는 대괄호 없는 IPv6 주소(`::1`, `fe80::1%eth0`). 별도의 설정인 포트와 함께 쓰는 일은 절대 없습니다. `kms.example.com:5696`, `[::1]`, 또는 `/`, `?`, `#`, `@`, `\\`, `%`(IPv6 주소의 존은 제외), 공백, 제어 문자가 있는 호스트는 연결하기 전에 거부합니다(종류 `CONFIGURATION`)."
 
 #: docs/java/settings.md
 msgid "The certificate the client presents (with its chain) and its private key, PEM files."
-msgstr ""
+msgstr "클라이언트가 제시하는 인증서(체인 포함)와 그 개인 키. PEM 파일입니다."
 
 #: docs/java/settings.md
 msgid "The same as a PKCS#12 archive and its password (null if it has none)."
-msgstr ""
+msgstr "PKCS#12 아카이브로 된 같은 것과 그 비밀번호(없으면 null)."
 
 #: docs/java/settings.md
 msgid "none: an encrypted key is `CONFIGURATION` when connecting"
-msgstr ""
+msgstr "없음: 암호화된 키는 연결할 때 `CONFIGURATION`"
 
 #: docs/java/settings.md
 msgid "The passphrase of the PEM private key, if it is encrypted. Nothing asks for it on the terminal."
-msgstr ""
+msgstr "PEM 개인 키가 암호화되어 있을 때의 패스프레이즈. 터미널에서 이를 묻는 일은 없습니다."
 
 #: docs/java/settings.md
 msgid "A *Username and Password* credential sent with every request; the password may be null."
-msgstr ""
+msgstr "요청마다 보내는 *Username and Password* 자격 증명. 비밀번호는 null이어도 됩니다."
 
 #: docs/java/settings.md
 msgid "One more credential of any type, a *Credential* structure, sent with every request ([how](1)). From 1.4.0 on."
-msgstr ""
+msgstr "모든 요청과 함께 보내는, 타입과 관계없는 자격 증명 하나 더. *Credential* 구조체입니다([방법](1)). 1.4.0부터."
 
 #: docs/java/settings.md
 msgid "How long to wait for each read and each write on the connection, and for the whole TLS handshake; also for the connection to open, unless `connectTimeout` is set."
-msgstr ""
+msgstr "연결에서 읽기와 쓰기마다, 그리고 TLS 핸드셰이크 전체를 기다리는 시간. `connectTimeout`을 설정하지 않았으면 연결이 열리기를 기다리는 시간이기도 합니다."
 
 #: docs/java/settings.md
 msgid "How long to wait for the connection to open (TCP), each address of the host in turn."
-msgstr ""
+msgstr "연결이 열리기를(TCP) 기다리는 시간. 호스트의 주소마다 차례로 적용됩니다."
 
 #: docs/java/settings.md
 msgid "The longest a whole exchange may take: writing a request and reading its whole response. Opening the connection is not part of it. When it passes, the call fails with `TIMEOUT` and the connection is closed. One request can have its own: `Call.exchangeTimeout` ([a call](1))."
-msgstr ""
+msgstr "교환 전체에 걸릴 수 있는 최대 시간: 요청을 쓰고 응답 전체를 읽기. 연결을 여는 시간은 들어가지 않습니다. 지나면 호출이 `TIMEOUT`으로 실패하고 연결을 닫습니다. 요청 하나에 자체 시간을 둘 수 있습니다: `Call.exchangeTimeout`([호출](1))."
 
 #: docs/java/settings.md
 msgid "How long `pool.get()` waits when every connection is in use, before throwing `POOL_TIMEOUT`."
-msgstr ""
+msgstr "모든 연결이 사용 중일 때 `pool.get()`이 `POOL_TIMEOUT`을 던지기 전에 기다리는 시간."
 
 #: docs/java/settings.md
 msgid "Which applies to what, and which wins:"
-msgstr ""
+msgstr "어느 것이 무엇에 적용되고, 무엇이 우선하는지:"
 
 #: docs/java/settings.md
 msgid "**Opening** the TCP connection waits `connectTimeout` when it is set, and `timeout` when it is not: the two never add up for this step. A host with several addresses gives each that long."
-msgstr ""
+msgstr "TCP 연결 **열기**는 `connectTimeout`을 설정했으면 그만큼, 설정하지 않았으면 `timeout`만큼 기다립니다. 이 단계에서 둘이 더해지는 일은 절대 없습니다. 주소가 여러 개인 호스트는 각각 그만큼씩 기다립니다."
 
 #: docs/java/settings.md
 msgid "**The TLS handshake**, as a whole, has `timeout`, however its reads and writes are spread."
-msgstr ""
+msgstr "**TLS 핸드셰이크**는 읽기와 쓰기가 어떻게 나뉘든 전체에 `timeout`이 적용됩니다."
 
 #: docs/java/settings.md
 msgid "**Every exchange** waits `timeout` for each read and each write, over TLS and over HTTPS alike. It bounds each step, not the whole request: a server that answers slowly, but keeps answering, can take longer in total. A timeout is the kind `TIMEOUT`, and the request may have reached the server ([timeouts](1))."
-msgstr ""
+msgstr "**모든 교환**은 TLS에서든 HTTPS에서든 읽기와 쓰기마다 `timeout`만큼 기다립니다. 요청 전체가 아니라 단계마다 제한하므로, 느리지만 계속 응답하는 서버는 모두 합쳐 더 오래 걸릴 수 있습니다. 타임아웃의 종류는 `TIMEOUT`이며, 요청은 서버에 도달했을 수 있습니다([타임아웃](1))."
 
 #: docs/java/settings.md
 msgid "**`exchangeTimeout`** bounds the whole exchange: writing the request and reading its whole response, each read and write still within `timeout`. When it passes, the request fails with the kind `TIMEOUT`, and is sent again only as `retry` says. It is 120 seconds unless set: without a bound, a server that answers a few bytes at a time could stretch a request for as long as each read stays within `timeout`. A negative duration sets no bound."
-msgstr ""
+msgstr "**`exchangeTimeout`** 은 교환 전체를 제한합니다: 요청을 쓰고 응답 전체를 읽기. 읽기와 쓰기는 여전히 각각 `timeout` 안에 있어야 합니다. 지나면 요청이 종류 `TIMEOUT`으로 실패하며, `retry`가 말하는 대로만 다시 보냅니다. 설정하지 않으면 120초입니다. 제한이 없으면 한 번에 몇 바이트씩 응답하는 서버가 읽기마다 `timeout` 안에 있는 한 요청을 계속 늘릴 수 있습니다. 음의 기간이면 제한을 두지 않습니다."
 
 #: docs/java/settings.md
 msgid "**A retry** (`retry(Retry)`) is a new attempt with the same timeouts; the delays of the retry are added between attempts."
-msgstr ""
+msgstr "**재시도**(`retry(Retry)`)는 같은 타임아웃을 쓰는 새 시도이며, 재시도의 지연 시간은 시도 사이에 더해집니다."
 
 #: docs/java/settings.md
 msgid "**`poolWait`** is only the wait for a free connection of a `Pool` or `AsyncPool`, before any of the above; a request then has its own timeouts."
-msgstr ""
+msgstr "**`poolWait`** 는 위의 모든 것보다 먼저, `Pool`이나 `AsyncPool`의 빈 연결을 기다리는 시간일 뿐입니다. 그 뒤 요청에는 자체 타임아웃이 있습니다."
 
 #: docs/java/settings.md
 msgid "These are settings of the connection: a `Call` or a profile does not change them. There is one of each, here; the Rust library's two places for the same timeout (`ClientBuilder` and `TlsConfig`) are one in Java."
-msgstr ""
+msgstr "이들은 연결의 설정이며, `Call`이나 프로필은 이를 바꾸지 않습니다. 각각 여기에 하나씩 있습니다. 같은 타임아웃을 두 곳(`ClientBuilder`와 `TlsConfig`)에 두는 Rust 라이브러리와 달리 Java에서는 하나입니다."
 
 #: docs/java/settings.md
 msgid "A `Duration` here means:"
-msgstr ""
+msgstr "여기서 `Duration`의 의미:"
 
 #: docs/java/settings.md
 msgid "Negative (`Duration.ofSeconds(-1)`)"
-msgstr ""
+msgstr "음수(`Duration.ofSeconds(-1)`)"
 
 #: docs/java/settings.md
 msgid "Waits forever (`exchangeTimeout`: no bound beyond `timeout`)."
-msgstr ""
+msgstr "무제한으로 기다림(`exchangeTimeout`: `timeout` 외에는 제한 없음)."
 
 #: docs/java/settings.md
 msgid "Waits forever."
-msgstr ""
+msgstr "무제한으로 기다림."
 
 #: docs/java/settings.md
 msgid "Refused with `IllegalArgumentException`: every read would fail at once."
-msgstr ""
+msgstr "`IllegalArgumentException`으로 거부함: 모든 읽기가 바로 실패하게 되므로."
 
 #: docs/java/settings.md
 msgid "Less than a millisecond"
-msgstr ""
+msgstr "1밀리초 미만"
 
 #: docs/java/settings.md
 msgid "When a request is sent again after the connection failed."
-msgstr ""
+msgstr "연결이 실패한 뒤 요청을 언제 다시 보내는지."
 
 #: docs/java/settings.md
 msgid "null: one attempt"
-msgstr ""
+msgstr "null: 한 번 시도"
 
 #: docs/java/settings.md
 msgid "How many more times `Client.connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: for a server that is starting or restarting ([connecting to a server that is not ready](1)). `also` means nothing here."
-msgstr ""
+msgstr "`Client.connect`가(그리고 연결을 여는 풀이) 첫 연결을 여는 일을 몇 번 더 시도하는지와 그 대기 시간. 시작하는 중이거나 다시 시작하는 중인 서버를 위한 것입니다([준비되지 않은 서버에 연결하기](1)). 여기서 `also`는 의미가 없습니다."
 
 #: docs/java/settings.md
 msgid "null: none"
-msgstr ""
+msgstr "null: 없음"
 
 #: docs/java/settings.md
 msgid "`Retry` is a record: `new Retry(attempts, delay, backoff, maxDelay, also)`, or `Retry.of(attempts, delay)` for the usual case."
-msgstr ""
+msgstr "`Retry`는 레코드입니다: `new Retry(attempts, delay, backoff, maxDelay, also)`, 또는 일반적인 경우 `Retry.of(attempts, delay)`."
 
 #: docs/java/settings.md
 msgid "Component"
-msgstr ""
+msgstr "구성 요소"
 
 #: docs/java/settings.md
 msgid "How many more times, at most. 0 is never, and then saying anything else is refused."
-msgstr ""
+msgstr "최대 몇 번 더. 0은 절대 안 함이며, 이때 다른 것을 지정하면 거부합니다."
 
 #: docs/java/settings.md
 msgid "The wait before the first repetition. `Duration.ZERO` for none, and less than a millisecond is one; null is refused."
-msgstr ""
+msgstr "첫 되풀이 전의 대기. 없으면 `Duration.ZERO`이며, 1밀리초 미만은 1밀리초입니다. null은 거부합니다."
 
 #: docs/java/settings.md
 msgid "2 with `Retry.of`"
-msgstr ""
+msgstr "`Retry.of`이면 2"
 
 #: docs/java/settings.md
 msgid "By how much the wait is multiplied each time. 1 waits the same every time; 0 is refused."
-msgstr ""
+msgstr "매번 대기 시간에 곱하는 수. 1은 매번 같은 시간을 기다립니다. 0은 거부합니다."
 
 #: docs/java/settings.md
 msgid "null, which means 30 seconds"
-msgstr ""
+msgstr "null. 30초를 뜻함"
 
 #: docs/java/settings.md
 msgid "The longest wait, however much it has grown. `Duration.ZERO`, from 1.5.0 on, is no wait, whatever `delay` says (it was 1 ms), and less than a millisecond is one."
-msgstr ""
+msgstr "얼마나 늘어났든 가장 긴 대기. 1.5.0부터 `Duration.ZERO`는 `delay`가 무엇이든 기다리지 않음이며(전에는 1 ms), 1밀리초 미만은 1밀리초입니다."
 
 #: docs/java/settings.md
 msgid "an empty list"
-msgstr ""
+msgstr "빈 목록"
 
 #: docs/java/settings.md
 msgid "Operations (`io.github.kmipkit.spec.Operation`) sent again besides those that only read."
-msgstr ""
+msgstr "읽기만 하는 것 외에 다시 보내는 작업(`io.github.kmipkit.spec.Operation`)."
 
 #: docs/java/settings.md
 msgid "A negative number or duration is refused with `IllegalArgumentException`. What is sent again by default, and why nothing else is, is in [connections.md](1)."
-msgstr ""
+msgstr "음수나 음의 기간은 `IllegalArgumentException`으로 거부합니다. 기본적으로 다시 보내는 것과, 다른 것은 보내지 않는 이유는 [connections.md](1)에 있습니다."
 
 #: docs/java/settings.md
 msgid "Whether the connection stays open between requests, or one is opened and closed for each (`PER_REQUEST`)."
-msgstr ""
+msgstr "요청 사이에 연결을 열어 두는지, 요청마다 하나씩 열고 닫는지(`PER_REQUEST`)."
 
 #: docs/java/settings.md
 msgid "The path of those requests. It turns HTTPS on by itself."
-msgstr ""
+msgstr "그 요청의 경로. 스스로 HTTPS를 켭니다."
 
 #: docs/java/settings.md
 msgid "`TTLV`, `JSON` or `XML`."
@@ -2967,295 +2967,295 @@ msgstr "`TTLV`, `JSON` 또는 `XML`."
 
 #: docs/java/settings.md
 msgid "The size of a pool is the second argument of `Pool.open(options, size)` and `AsyncPool.open(options, size)`; the executor on which an asynchronous pool's futures complete, the third of `AsyncPool.open(options, size, executor)` (`ForkJoinPool.commonPool()` if not given)."
-msgstr ""
+msgstr "풀의 크기는 `Pool.open(options, size)`와 `AsyncPool.open(options, size)`의 두 번째 인수이고, 비동기 풀의 future가 완료되는 실행기는 `AsyncPool.open(options, size, executor)`의 세 번째 인수입니다(주지 않으면 `ForkJoinPool.commonPool()`)."
 
 #: docs/java/settings.md
 msgid "The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them."
-msgstr ""
+msgstr "클라이언트가 서버와 협상할 수 있는 KMIP 버전: 서버가 선호하는 순서인 서버의 목록에서, 이 중 하나인 첫 번째 것을 사용합니다."
 
 #: docs/java/settings.md
 msgid "The largest response read, in bytes. 0 is the default."
-msgstr ""
+msgstr "읽을 수 있는 가장 큰 응답. 바이트 단위. 0은 기본값입니다."
 
 #: docs/java/settings.md
 msgid "The most deeply nested response read. 0 is the default. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "읽을 수 있는 가장 깊이 중첩된 응답. 0은 기본값입니다. 최대 128이며, 어떤 메시지도 읽는 스레드의 스택을 넘치게 할 수 없도록 더 크면 128로 봅니다."
 
 #: docs/java/settings.md
 msgid "The oldest TLS accepted: `TLS_1_2` or `TLS_1_3`."
-msgstr ""
+msgstr "받아들이는 가장 오래된 TLS: `TLS_1_2`나 `TLS_1_3`."
 
 #: docs/java/settings.md
 msgid "The newest TLS offered: `TLS_1_2` to see whether a server accepts TLS 1.2."
-msgstr ""
+msgstr "제안하는 가장 새로운 TLS: 서버가 TLS 1.2를 받아들이는지 보려면 `TLS_1_2`."
 
 #: docs/java/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `client.tlsDetails()` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "OpenSSL의 형식으로 쓴, 제안할 키 교환 그룹(`\"X25519MLKEM768:x25519\"`). 어느 것을 협상했는지는 `client.tlsDetails()`가 말합니다([양자 내성 TLS](1))."
 
 #: docs/java/settings.md
 msgid "Where KMIP servers differ, the default is what KMIP says ([interop.md](1)). What a known server needs is its **profile**; what the options say comes before the profile, and what a call or a batch says comes before the options ([profiles.md](2), the same in every language):"
-msgstr ""
+msgstr "KMIP 서버마다 다른 곳에서 기본값은 KMIP가 정한 것입니다([interop.md](1)). 알려진 서버에 필요한 것은 그 **프로필**입니다. 옵션이 말하는 것이 프로필보다, 호출이나 배치가 말하는 것이 옵션보다 우선합니다([profiles.md](2), 모든 언어에서 같음):"
 
 #: docs/java/settings.md
 msgid "`Profile.find(product, version)` finds the profile of a product, named as people name it (`\"Cosmian KMS\"`, in any case) or by its name, in lower case with `_` between its words (`\"cosmian_kms\"`), at one version. A version the profile was not prepared for throws `KmipException` of kind `INVALID_ARGUMENT`, whose message names the versions it knows: a newer server may have fixed what the profile works around, or broken something else, so only the program can decide to use the profile of another version. `profile.product()` and `profile.version()` are what was found, with the product's own name whatever name was given (`\"Cosmian KMS\"` for `\"cosmian_kms\"`); `toString()` is `\"Cosmian KMS 5.30.0\"`."
-msgstr ""
+msgstr "`Profile.find(product, version)`은 사람이 부르는 이름(대소문자와 관계없이 `\"Cosmian KMS\"`)이나, 단어 사이에 `_`를 넣어 소문자로 쓴 이름(`\"cosmian_kms\"`)으로 지정한 제품의, 한 버전의 프로필을 찾습니다. 프로필이 준비되지 않은 버전이면 종류가 `INVALID_ARGUMENT`인 `KmipException`을 던지며, 메시지가 아는 버전을 말합니다. 더 새로운 서버는 프로필이 우회하는 것을 고쳤을 수도, 다른 것을 망가뜨렸을 수도 있으므로, 다른 버전의 프로필을 사용할지는 프로그램만 정할 수 있습니다. `profile.product()`와 `profile.version()`은 찾은 것이며, 어떤 이름을 주었든 제품 자체의 이름입니다(`\"cosmian_kms\"`이면 `\"Cosmian KMS\"`). `toString()`은 `\"Cosmian KMS 5.30.0\"`입니다."
 
 #: docs/java/settings.md
 msgid "What a profile is, a program can read: every one of them, what each sets and why (the fields of the note the library keeps with each setting, [profiles.md](1)). Which one a server needs, the server can be asked (`client.detectProfile()`, only a suggestion), and a profile the library does not have is loaded from its file (`Profile.fromFile(path, version)`): both are in [connecting](2)."
-msgstr ""
+msgstr "프로필이 무엇인지는 프로그램이 읽을 수 있습니다: 모든 프로필, 각각 무엇을 왜 설정하는지(라이브러리가 설정마다 보관하는 메모의 필드, [profiles.md](1)). 서버에 어느 것이 필요한지는 서버에 물을 수 있으며(`client.detectProfile()`, 제안일 뿐임), 라이브러리에 없는 프로필은 파일에서 불러옵니다(`Profile.fromFile(path, version)`). 둘 다 [연결](2)에 있습니다."
 
 #: docs/java/settings.md
 msgid "Every profile the library has, one per product and version: the built-in ones, then those [loaded](1), as they are when it is called."
-msgstr ""
+msgstr "제품과 버전마다 하나씩 있는, 라이브러리의 모든 프로필: 내장된 것, 그다음 [불러온](1) 것. 호출한 시점의 것입니다."
 
 #: docs/java/settings.md
 msgid "The product in lower case with `_` between its words, which `find` also accepts, and the name of its function in Rust for a built-in one: `\"cosmian_kms\"`."
-msgstr ""
+msgstr "단어 사이에 `_`를 넣어 소문자로 쓴 제품. `find`도 이를 받으며, 내장된 것이면 Rust 함수의 이름입니다: `\"cosmian_kms\"`."
 
 #: docs/java/settings.md
 msgid "Whether it is built into the library (false: loaded), and where what it sets was measured (the `source` of its file)."
-msgstr ""
+msgstr "라이브러리에 내장된 것인지(거짓: 불러옴)와, 설정하는 것을 어디에서 측정했는지(파일의 `source`)."
 
 #: docs/java/settings.md
 msgid "How the server says it is the product, in its answer to *Query*: a `Profile.Identifies` (`vendorIdentification()`, `serverName()`, `productName()`, `versionFrom()`), or null if the profile cannot be detected."
-msgstr ""
+msgstr "서버가 *Query*의 응답에서 자신이 그 제품이라고 말하는 방식: `Profile.Identifies`(`vendorIdentification()`, `serverName()`, `productName()`, `versionFrom()`). 감지할 수 없는 프로필이면 null."
 
 #: docs/java/settings.md
 msgid "The product the connection is told, at the profile's version (`Vendor.of(\"Cosmian KMS\", 5, 30, 0)`), or null if the library has no extensions of it."
-msgstr ""
+msgstr "프로필의 버전으로 연결에 알려 주는 제품(`Vendor.of(\"Cosmian KMS\", 5, 30, 0)`). 라이브러리에 그 확장이 없으면 null."
 
 #: docs/java/settings.md
 msgid "What it sets: a list of `Profile.Entry`, each `setting()` (`\"mask_names\"`), `value()` (the constant: `MaskNames.NUMBER`), `since()` and `until()` (the versions that need it; `until()` null for every later one the profile knows), and `note()`: a `Profile.Note` with `date()`, `change()`, `reason()`, `standard()` and `tested()`."
-msgstr ""
+msgstr "설정하는 것: `Profile.Entry`의 목록이며, 각각 `setting()`(`\"mask_names\"`), `value()`(상수: `MaskNames.NUMBER`), `since()`와 `until()`(이것이 필요한 버전. 프로필이 아는 이후의 모든 버전이면 `until()`이 null), `note()`가 있습니다. 메모는 `date()`, `change()`, `reason()`, `standard()`, `tested()`가 있는 `Profile.Note`입니다."
 
 #: docs/java/settings.md
 msgid "The same as one [`Settings`](1), null where it says nothing."
-msgstr ""
+msgstr "[`Settings`](1) 하나로 된 같은 것. 말하지 않는 곳은 null입니다."
 
 #: docs/java/settings.md
 msgid "What it says of the agreement on the version, or null."
-msgstr ""
+msgstr "버전 협상에 대해 말하는 것, 또는 null."
 
 #: docs/java/settings.md
 msgid "The settings below that one product at one version needs; the product is also told, as `vendor` would ([profiles.md](1))."
-msgstr ""
+msgstr "아래의 설정 중 한 제품의 한 버전에 필요한 것. `vendor`처럼 제품도 알려 줍니다([profiles.md](1))."
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or in hexadecimal (`HEXADECIMAL`). Both are always read."
-msgstr ""
+msgstr "JSON과 XML에서 열거형 값을 이름으로 쓰는지 16진수로 쓰는지(`HEXADECIMAL`). 읽을 때는 항상 둘 다 읽습니다."
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or as its number (`NUMBER`: `12`). Both are always read."
-msgstr ""
+msgstr "JSON과 XML에서 마스크를 비트의 이름으로 쓰는지(`\"Encrypt\\|Decrypt\"`) 숫자로 쓰는지(`NUMBER`: `12`). 읽을 때는 항상 둘 다 읽습니다."
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether KMIP's tags are written by name or in hexadecimal (`HEXADECIMAL`: `\"0x420001\"`)."
-msgstr ""
+msgstr "JSON과 XML에서 KMIP의 태그를 이름으로 쓰는지 16진수로 쓰는지(`HEXADECIMAL`: `\"0x420001\"`)."
 
 #: docs/java/settings.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or hexadecimal strings (`HEXADECIMAL`)."
-msgstr ""
+msgstr "JSON에서 Integer, Long Integer, Interval, Date-Time Extended, Boolean 값이 JSON 숫자인지 16진수 문자열인지(`HEXADECIMAL`)."
 
 #: docs/java/settings.md
 msgid "In JSON, whether Date-Time values are ISO 8601 text or hexadecimal (`HEXADECIMAL`)."
-msgstr ""
+msgstr "JSON에서 Date-Time 값이 ISO 8601 텍스트인지 16진수인지(`HEXADECIMAL`)."
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether a structure says its type (`WRITTEN`)."
-msgstr ""
+msgstr "JSON과 XML에서 구조체가 그 타입을 말하는지(`WRITTEN`)."
 
 #: docs/java/settings.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`WRITTEN`)."
-msgstr ""
+msgstr "XML에서 메시지가 `urn:oasis:tc:kmip:xmlns`에 있는지(`WRITTEN`)."
 
 #: docs/java/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number (`STRICT`: only the forms of the Profiles)."
-msgstr ""
+msgstr "JSON이나 XML로 된 응답이 밑줄이나 대소문자만 KMIP의 것과 다른 이름이나 짧은 16진수도 쓸 수 있는지(`STRICT`: Profiles의 형식만)."
 
 #: docs/java/settings.md
 msgid "What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`KEEP`) is read without it, and the attribute is in `response.unreadAttributes()`."
-msgstr ""
+msgstr "KMIP가 정의한 대로가 아닌 속성이 있는 응답을 어떻게 하는지: 응답이 실패하거나, (`KEEP`) 이를 빼고 읽으며 속성은 `response.unreadAttributes()`에 있습니다."
 
 #: docs/java/settings.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement (`ONLY_REFUSALS`). The connection's only: the version is agreed once."
-msgstr ""
+msgstr "읽을 수 없는 *Discover Versions* 응답을 그 버전의 거부로 보는지(다음 것을 시도함), 협상을 끝내는지(`ONLY_REFUSALS`). 연결에만 있습니다. 버전은 한 번 협상하기 때문입니다."
 
 #: docs/java/settings.md
 msgid "Which product the server is. It adds one: call it once per product ([vendor extensions](1))."
-msgstr ""
+msgstr "서버가 어떤 제품인지. 하나를 추가하므로 제품마다 한 번 호출하세요([벤더 확장](1))."
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether a vendor's items are written in hexadecimal or by the product's names (`BY_NAME`)."
-msgstr ""
+msgstr "JSON과 XML에서 벤더의 항목을 16진수로 쓰는지 제품의 이름으로 쓰는지(`BY_NAME`)."
 
 #: docs/java/settings.md
 msgid "Whether a response to an operation on one object (Get, Activate, Revoke, Destroy, Encrypt, Decrypt, Sign, Get Attributes...) must carry the *Unique Identifier* its request named, as KMIP says: one about another object fails with `INVALID_RESPONSE`. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. `OFF` does not compare it, for a server known to write identifiers in a form of its own. Nothing changes on the wire, and no profile sets it ([decision 0029](1))."
-msgstr ""
+msgstr "객체 하나에 대한 작업(Get, Activate, Revoke, Destroy, Encrypt, Decrypt, Sign, Get Attributes...)의 응답에 KMIP가 정한 대로 요청이 지정한 *Unique Identifier*가 있어야 하는지. 다른 객체에 관한 응답은 `INVALID_RESPONSE`로 실패합니다. 다중 파트 작업을 이어 가는 식별자 없는 요청(*Correlation Value*가 있음)은 비교하지 않습니다. 그 키는 이어 가는 작업의 것입니다. `OFF`는 식별자를 자체 형식으로 쓴다고 알려진 서버를 위해 비교하지 않습니다. 주고받는 것은 바뀌지 않으며, 어떤 프로필도 이를 설정하지 않습니다([결정 0029](1))."
 
 #: docs/java/settings.md
 msgid "Sets the eleven settings above that are not `profile`, `negotiation` or `vendor` at once, from one [`Settings`](1), and [`keepUnreadAnswer`](2): what it says over what was set."
-msgstr ""
+msgstr "위의 설정 중 `profile`, `negotiation`, `vendor`가 아닌 열한 개와 [`keepUnreadAnswer`](2)를 [`Settings`](1) 하나로 한꺼번에 설정합니다. 이것이 말하는 것이 설정되어 있던 것보다 우선합니다."
 
 #: docs/java/settings.md
 msgid "The default of each is what applies when neither a call, nor the options, nor the profile says anything; null leaves it to the next level. Each value is an enum with the number the C ABI gives it (`MaskNames.NUMBER.number()`, `MaskNames.of(2)`). Over TTLV only `unreadableAttributes`, `identifierCheck` and [`keepUnreadAnswer`](1) change anything: TTLV has one form."
-msgstr ""
+msgstr "각각의 기본값은 호출도 옵션도 프로필도 말하지 않을 때 적용되는 것이며, null이면 다음 단계에 맡깁니다. 값마다 C ABI가 주는 번호가 있는 열거형입니다(`MaskNames.NUMBER.number()`, `MaskNames.of(2)`). TTLV에서는 `unreadableAttributes`, `identifierCheck`, [`keepUnreadAnswer`](1)만 무언가를 바꿉니다. TTLV의 형식은 하나입니다."
 
 #: docs/java/settings.md
 msgid "`Settings` holds the twelve settings that a connection, a call and a batch share (all of the table above but `profile`, `negotiation` and `vendor`, and [`keepUnreadAnswer`](1); no profile sets it or `identifierCheck`), for a program that reads them from its configuration or passes them around. It is immutable: `new Settings()` says nothing, and each wither returns a new value; the getters of the same names (`maskNames()`) give the value or null."
-msgstr ""
+msgstr "`Settings`에는 연결, 호출, 배치에 공통된 설정 열두 개(위의 표에서 `profile`, `negotiation`, `vendor`를 제외한 모두와 [`keepUnreadAnswer`](1). 어떤 프로필도 이것이나 `identifierCheck`를 설정하지 않음)가 있으며, 구성에서 읽거나 여기저기 넘기는 프로그램을 위한 것입니다. 불변입니다. `new Settings()`는 아무것도 말하지 않고, wither마다 새 값을 반환합니다. 이름이 같은 getter(`maskNames()`)는 값이나 null을 줍니다."
 
 #: docs/java/settings.md
 msgid "Set what the settings say over what was set; what they do not say stays."
-msgstr ""
+msgstr "이 설정이 말하는 것을 설정되어 있던 것 위에 설정합니다. 말하지 않는 것은 그대로입니다."
 
 #: docs/java/settings.md
 msgid "These settings, and those of `fallback` for what these do not say."
-msgstr ""
+msgstr "이 설정과, 말하지 않는 것은 `fallback`의 것."
 
 #: docs/java/settings.md
 msgid "The connection's, later ([below](1))."
-msgstr ""
+msgstr "나중에 바꾸는 연결의 것([아래](1))."
 
 #: docs/java/settings.md
 msgid "A function told about every exchange, reconnection and retry ([diagnostics](1))."
-msgstr ""
+msgstr "모든 교환, 다시 연결, 재시도를 통지받는 함수([진단](1))."
 
 #: docs/java/settings.md
 msgid "A function asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1))."
-msgstr ""
+msgstr "모든 요청이 나가기 전에 묻는 함수: 보내거나, 거부하거나, 필드를 추가해 보냅니다([요청 확인하기](1))."
 
 #: docs/java/settings.md
 msgid "null: off"
-msgstr ""
+msgstr "null: 꺼짐"
 
 #: docs/java/settings.md
 msgid "Keeps up to this many bytes of an answer that arrived whole and cannot be read in the exception, for `unreadAnswer()` ([below](1)). 0 keeps nothing. It can hold secrets."
-msgstr ""
+msgstr "온전히 도착했지만 읽을 수 없는 응답을 최대 이만큼의 바이트까지 `unreadAnswer()`를 위해 예외에 보관합니다([아래](1)). 0은 아무것도 보관하지 않습니다. 시크릿이 있을 수 있습니다."
 
 #: docs/java/settings.md
 msgid "When an answer arrives whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP), the exception says where and what was found, and nobody sees the answer: the trace is made of messages that were read, and `sendRaw` fails the same way. `keepUnreadAnswer(bytes)` keeps its start in the exception, where `error.unreadAnswer()` gives it ([exceptions](1)):"
-msgstr ""
+msgstr "온전히 도착했지만 읽을 수 없는 응답(유효하지 않은 TTLV, KMIP가 아닌 JSON이나 XML)이면, 예외는 어디에서 무엇이 발견되었는지 말하며 응답은 아무도 보지 못합니다. 트레이스는 읽은 메시지로 만들고, `sendRaw`도 똑같이 실패합니다. `keepUnreadAnswer(bytes)`는 앞부분을 예외에 보관하고, 거기에서 `error.unreadAnswer()`가 이를 줍니다([예외](1)):"
 
 #: docs/java/settings.md
 msgid "null (the default)"
-msgstr ""
+msgstr "null(기본값)"
 
 #: docs/java/settings.md
 msgid "What the next level says; at the connection, nothing."
-msgstr ""
+msgstr "다음 단계가 말하는 것. 연결에서는 아무것도 보관하지 않음."
 
 #: docs/java/settings.md
 msgid "Nothing, whatever the connection says: how a call turns it off."
-msgstr ""
+msgstr "연결이 무엇이라고 하든 아무것도 보관하지 않음: 호출이 이를 끄는 방법입니다."
 
 #: docs/java/settings.md
 msgid "A number of bytes"
-msgstr ""
+msgstr "바이트 수"
 
 #: docs/java/settings.md
 msgid "Up to that many, the start of the answer. More than `UnreadAnswer.MAX` (1 MiB) keeps 1 MiB."
-msgstr ""
+msgstr "최대 그만큼, 응답의 앞부분. `UnreadAnswer.MAX`(1 MiB)보다 크면 1 MiB를 보관합니다."
 
 #: docs/java/settings.md
 msgid "Negative"
-msgstr ""
+msgstr "음수"
 
 #: docs/java/settings.md
 msgid "Refused: `IllegalArgumentException`."
-msgstr ""
+msgstr "거부함: `IllegalArgumentException`."
 
 #: docs/java/settings.md
 msgid "It is off by default, and no profile turns it on, because the answer can hold secrets: a key the server sent, a password. Keeping it is a decision for someone diagnosing a server, not a property of the server. It applies to every answer read: those of the operations and of `send`, of `sendRaw`, of a batch, of an `AsyncPool`, and of the agreement on the version when connecting (with `negotiation(Negotiation.ONLY_REFUSALS)` an answer to *Discover Versions* that cannot be read fails the connection, and keeps it). A call, a batch and `Client.setSettings` say it over the connection; `client.settings().keepUnreadAnswer()` reads it back (null, 0 or the number). What is kept, and what never shows it, is in [secrets](1)."
-msgstr ""
+msgstr "응답에는 서버가 보낸 키나 비밀번호 같은 시크릿이 있을 수 있으므로, 기본적으로 꺼져 있고 어떤 프로필도 켜지 않습니다. 보관할지는 서버의 성질이 아니라 서버를 진단하는 사람이 정할 일입니다. 읽는 모든 응답에 적용됩니다: 작업과 `send`, `sendRaw`, 배치, `AsyncPool`의 응답, 그리고 연결할 때의 버전 협상(`negotiation(Negotiation.ONLY_REFUSALS)`이면 읽을 수 없는 *Discover Versions* 응답이 연결을 실패하게 하고, 이를 보관함). 호출, 배치, `Client.setSettings`가 연결보다 우선하며, `client.settings().keepUnreadAnswer()`로 다시 읽습니다(null, 0, 또는 숫자). 무엇을 보관하는지와 절대 보여 주지 않는 것은 [시크릿](1)에 있습니다."
 
 #: docs/java/settings.md
 msgid "Unless its logs are turned on ([from the program, or with `KMIPKIT_LOG` or `-Dkmipkit.log`](1)), the library writes nothing anywhere by itself: no standard output, no file. The one exception is the message of a panic of the library (a defect), on standard error ([safety](2)). It reads no system property and no environment variable to decide how to connect; OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities. (Finding the native library is the binding's own business, and does read one of each: [install](3).)"
-msgstr ""
+msgstr "로그를 켜지 않았으면([프로그램에서, 또는 `KMIPKIT_LOG`나 `-Dkmipkit.log`로](1)) 라이브러리는 표준 출력에도 파일에도, 스스로 어디에도 아무것도 쓰지 않습니다. 유일한 예외는 표준 오류에 쓰는, 라이브러리의 패닉(결함) 메시지입니다([안전](2)). 연결하는 방법을 정하려고 시스템 속성이나 환경 변수를 읽지 않습니다. OpenSSL은 시스템의 인증 기관을 찾기 위해 자체 변수(`SSL_CERT_FILE`, `SSL_CERT_DIR`)를 읽습니다. (네이티브 라이브러리를 찾는 것은 바인딩 자체의 일이며, 이때는 각각 하나씩 읽습니다: [설치](3).)"
 
 #: docs/java/settings.md
 msgid "After `Client.connect`, these change the client from now on; a call or a batch still says otherwise for its own message. What belongs to the connection itself (TLS, the transport, the encoding, the version and `negotiation`) does not change."
-msgstr ""
+msgstr "`Client.connect` 뒤에 다음은 그때부터 클라이언트를 바꿉니다. 호출이나 배치는 여전히 자신의 메시지에 달리 지정할 수 있습니다. 연결 자체에 속한 것(TLS, 전송 방식, 인코딩, 버전, `negotiation`)은 바뀌지 않습니다."
 
 #: docs/java/settings.md
 msgid "The settings of how the library behaves with a server: what it says over what the client had (its options, their profile, what it was told since); what it does not say stays."
-msgstr ""
+msgstr "라이브러리가 서버와 어떻게 동작할지에 대한 설정: 이것이 말하는 것이 클라이언트에 있던 것(옵션, 그 프로필, 그 뒤에 지정한 것)보다 우선하며, 말하지 않는 것은 그대로입니다."
 
 #: docs/java/settings.md
 msgid "The settings of the connection: what it was told, and its profile's where it was told nothing. Null in it is the standard."
-msgstr ""
+msgstr "연결의 설정: 지정받은 것, 지정받지 않은 곳에서는 프로필의 것. 그 안의 null은 표준입니다."
 
 #: docs/java/settings.md
 msgid "Stops sending a credential: every one equal to the item given is removed, added this way or given in the options. Returns whether there was one."
-msgstr ""
+msgstr "자격 증명을 더 이상 보내지 않습니다. 이렇게 추가했든 옵션에 주었든, 받은 항목과 같은 것을 모두 제거합니다. 있었는지를 반환합니다."
 
 #: docs/java/settings.md
 msgid "One more product the server is, as the option `vendor` says from the start: a request that uses what its version does not have fails without being sent, and from now on its names in JSON and XML (tags, enumerations...) are written and read as that product does."
-msgstr ""
+msgstr "서버가 어떤 제품이기도 한지 하나 더. 옵션 `vendor`가 처음부터 말하는 것과 같습니다. 그 버전에 없는 것을 사용하는 요청은 보내지 않고 실패하며, 그때부터 JSON과 XML의 이름(태그, 열거형...)을 그 제품처럼 쓰고 읽습니다."
 
 #: docs/java/settings.md
 msgid "As the option; the same as `setSettings(new Settings().unreadableAttributes(..))`."
-msgstr ""
+msgstr "옵션과 같음. `setSettings(new Settings().unreadableAttributes(..))`와 같습니다."
 
 #: docs/java/settings.md
 msgid "Another trace function, or null for none."
-msgstr ""
+msgstr "다른 트레이스 함수, 또는 없음을 뜻하는 null."
 
 #: docs/java/settings.md
 msgid "Another request hook, or null for none ([checking requests](1))."
-msgstr ""
+msgstr "다른 요청 훅, 또는 없음을 뜻하는 null([요청 확인하기](1))."
 
 #: docs/java/settings.md
 msgid "A client is used by one call at a time: a change waits for a call another thread is making on it to end, and applies to the calls that start after. On a client lent by a `Pool` the changes last until it is closed, which gives it back: the pool lends the connection again with its own options. A `Pool` has nothing to change once made, since all its threads share it: a request that needs other settings says so with a `Call` ([concurrency](1)). An `AsyncPool` has the methods of this table; they do not wait, and change it for every thread ([changing the pool](2))."
-msgstr ""
+msgstr "클라이언트는 한 번에 호출 하나가 사용합니다. 변경은 다른 스레드가 하고 있는 호출이 끝나기를 기다렸다가 그 뒤에 시작하는 호출에 적용됩니다. `Pool`이 빌려준 클라이언트에서는 닫을 때, 즉 돌려줄 때까지 변경이 유지되며, 풀은 자체 옵션으로 연결을 다시 빌려줍니다. `Pool`은 모든 스레드가 함께 쓰므로 만든 뒤에 바꿀 것이 없습니다. 다른 설정이 필요한 요청은 `Call`로 지정합니다([동시성](1)). `AsyncPool`에는 이 표의 메서드가 있습니다. 기다리지 않고, 모든 스레드에 대해 풀을 바꿉니다([풀 바꾸기](2))."
 
 #: docs/java/settings.md
 msgid "`Call` is what one request is sent with besides its fields (`client.send(request, call)`; also `validateRequest`, `previewRequest`, `sendRaw`, and the same methods of `AsyncPool`)."
-msgstr ""
+msgstr "`Call`은 요청 하나를 필드 외에 무엇과 함께 보내는지입니다(`client.send(request, call)`. `validateRequest`, `previewRequest`, `sendRaw`와, `AsyncPool`의 같은 메서드도)."
 
 #: docs/java/settings.md
 msgid "Whether the server may perform the request later: a value of `AsynchronousIndicator` ([asynchronous operations](1))."
-msgstr ""
+msgstr "서버가 요청을 나중에 수행해도 되는지: `AsynchronousIndicator`의 값([비동기 작업](1))."
 
 #: docs/java/settings.md
 msgid "A vendor's field, sent after the request's own. Call it once per field ([vendor extensions](1))."
-msgstr ""
+msgstr "요청 자체의 것 뒤에 보내는 벤더의 필드. 필드마다 한 번 호출하세요([벤더 확장](1))."
 
 #: docs/java/settings.md
 msgid "As the option of the same name, for this request only."
-msgstr ""
+msgstr "이름이 같은 옵션과 같으며, 이 요청에만 적용됩니다."
 
 #: docs/java/settings.md
 msgid "The same, for the response to this request."
-msgstr ""
+msgstr "이 요청의 응답에 대한 같은 것."
 
 #: docs/java/settings.md
 msgid "How many bytes of an answer to this request that cannot be read the exception keeps; 0 keeps nothing, over the connection ([above](1)). It can hold secrets."
-msgstr ""
+msgstr "이 요청에 대한 읽을 수 없는 응답을 예외가 몇 바이트까지 보관하는지. 0은 연결의 것과 관계없이 아무것도 보관하지 않습니다([위](1)). 시크릿이 있을 수 있습니다."
 
 #: docs/java/settings.md
 msgid "The longest the exchange of this request may take, instead of the option `exchangeTimeout`; negative: no limit. When it passes the call fails with `TIMEOUT` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limitNextExchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it."
-msgstr ""
+msgstr "옵션 `exchangeTimeout` 대신, 이 요청의 교환에 걸릴 수 있는 최대 시간. 음수이면 제한이 없습니다. 지나면 호출이 `TIMEOUT`으로 실패하고 연결을 닫습니다. 서버는 요청받은 것을 그래도 할 수 있습니다. 프로그램 자체의 전송 계층(`Client.over`)에서는 `limitNextExchange`가 없으면 호출이 무언가를 보내기 전에 실패합니다. 그 위의 `AsyncPool`(`AsyncPool.over`)은 이를 제한합니다."
 
 #: docs/java/settings.md
 msgid "One more *Message Extension*. What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.messageExtensions` gives them to one request. From 1.5.0 on."
-msgstr ""
+msgstr "*Message Extension* 하나 더. 벤더가 클라이언트에게 페이로드 외에 요청에 대해 말할 수 있게 하는 것입니다([vendors.md](1)). 배치는 이를 거부하며, `Batch.messageExtensions`로 요청 하나에 줍니다. 1.5.0부터."
 
 #: docs/java/settings.md
 msgid "Sets the twelve of `Settings` at once (the rows above from `tagNames` to `identifierCheck`), from one [`Settings`](1): what it says over what the call said."
-msgstr ""
+msgstr "`Settings`의 열두 개(위에서 `tagNames`부터 `identifierCheck`까지의 행)를 [`Settings`](1) 하나로 한꺼번에 설정합니다. 이것이 말하는 것이 호출이 말하던 것보다 우선합니다."
 
 #: docs/java/settings.md
 msgid "A call cannot change what belongs to the connection, which every call shares: TLS, the transport, the encoding, and the agreement on the version (`negotiation`)."
-msgstr ""
+msgstr "호출은 모든 호출이 공유하는, 연결에 속한 것을 바꿀 수 없습니다: TLS, 전송 방식, 인코딩, 버전 협상(`negotiation`)."
 
 #: docs/java/settings.md
 msgid "A `Batch` is one message, and takes the settings of a call for it: the same setters, `asynchronous`, `tagNames`, `enumerationNames`, `maskNames`, `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`, `xmlNamespace`, `textReading`, `unreadableAttributes`, `keepUnreadAnswer` (an `int`, 0 for none), `identifierCheck`, `exchangeTimeout`, `clientCorrelationValue` and `headerFields`, and `settings(Settings)` for the twelve of `Settings` at once, which return the batch ([batches](1)). `valuesAsGiven()`, from 1.5.0 on, is for the requests added after it. `extensions(Receipt, List)` gives fields of a vendor to one of its requests. Three setters are the batch's alone: `onError(int)`, what the server does with the rest when a request fails; `anyOrder()`, which lets the server perform the requests in any order; and `keepPayloads(boolean)`, off by default, whether `BatchResults.payload` gives the payload of every answer, from 1.5.0 on ([each request has its own outcome](2)). Each of the settings comes before the connection's for the batch's message, and adds to those given before. None of them takes null, which in a `Call` leaves the setting to the connection: it is a `NullPointerException`."
-msgstr ""
+msgstr "`Batch`는 메시지 하나이며, 이를 위해 호출의 설정을 받습니다. 배치를 반환하는 같은 setter `asynchronous`, `tagNames`, `enumerationNames`, `maskNames`, `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`, `xmlNamespace`, `textReading`, `unreadableAttributes`, `keepUnreadAnswer`(`int`. 없으면 0), `identifierCheck`, `exchangeTimeout`, `clientCorrelationValue`, `headerFields`와, `Settings`의 열두 개를 한꺼번에 설정하는 `settings(Settings)`가 있습니다([배치](1)). 1.5.0부터 `valuesAsGiven()`은 그 뒤에 추가하는 요청을 위한 것입니다. `extensions(Receipt, List)`는 요청 하나에 벤더의 필드를 줍니다. 배치에만 있는 setter는 세 개입니다: 요청 하나가 실패하면 서버가 나머지를 어떻게 할지 정하는 `onError(int)`, 서버가 어떤 순서로든 요청을 수행하게 하는 `anyOrder()`, 그리고 1.5.0부터 `BatchResults.payload`가 모든 응답의 페이로드를 주는지 정하는, 기본적으로 꺼진 `keepPayloads(boolean)`([요청마다 자체 결과가 있음](2)). 설정은 각각 배치의 메시지에 대해 연결의 것보다 우선하며, 전에 준 것에 더해집니다. 어느 것도 `Call`에서 설정을 연결에 맡기는 null을 받지 않습니다. null이면 `NullPointerException`입니다."
 
 #: docs/java/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientOptions.headerFields`), for a call (`Call.headerFields`) or for a batch (`Batch.headerFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "라이브러리는 *Request Header*에 자신이 아는 것을 씁니다: 버전, 자격 증명, 요청의 수. 다음 필드는 프로그램만 말할 수 있으며, 연결에(`ClientOptions.headerFields`), 호출에(`Call.headerFields`), 배치에(`Batch.headerFields`) 지정합니다. 필드마다, 값을 말하는 것 중 가장 가까운 것을 따릅니다. 1.4.0부터."
 
 #: docs/java/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `ClientOptions.maxMessageSize`, which is what the library reads. 0 is refused."
@@ -3263,123 +3263,123 @@ msgstr "*Maximum Response Size*: 프로그램이 받을 수 있는 TTLV의 최�
 
 #: docs/java/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `timeStampAt(Instant)`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, 또는 `timeStampAt(Instant)`."
 
 #: docs/java/settings.md
 msgid "`ListenerOptions` is for a program that receives what a server sends ([answering the server](1)). Its constructor takes the address to listen on: `new ListenerOptions(\"0.0.0.0:5696\")`; port 0 lets the system choose one, which `listener.port()` then says."
-msgstr ""
+msgstr "`ListenerOptions`는 서버가 보내는 것을 받는 프로그램을 위한 것입니다([서버에 응답하기](1)). 생성자는 수신할 주소를 받습니다: `new ListenerOptions(\"0.0.0.0:5696\")`. 포트 0이면 시스템이 고르며, 그때 `listener.port()`가 이를 말합니다."
 
 #: docs/java/settings.md
 msgid "The certificate and private key this end presents, PEM files."
-msgstr ""
+msgstr "이쪽이 제시하는 인증서와 개인 키. PEM 파일입니다."
 
 #: docs/java/settings.md
 msgid "The same as a PKCS#12 archive and its password."
-msgstr ""
+msgstr "PKCS#12 아카이브로 된 같은 것과 그 비밀번호."
 
 #: docs/java/settings.md
 msgid "none: an encrypted key is `CONFIGURATION` from `bind`"
-msgstr ""
+msgstr "없음: 암호화된 키는 `bind`의 `CONFIGURATION`"
 
 #: docs/java/settings.md
 msgid "Messages arrive as HTTPS `POST` requests to this path (null: `/kmip`), each in the encoding its `Content-Type` says."
-msgstr ""
+msgstr "메시지가 이 경로(null: `/kmip`)로 가는 HTTPS `POST` 요청으로, 각각 `Content-Type`이 말하는 인코딩으로 도착합니다."
 
 #: docs/java/settings.md
 msgid "How long to wait for each read and write, and so for a server's next request. Negative waits forever; zero is refused."
-msgstr ""
+msgstr "읽기와 쓰기마다, 따라서 서버의 다음 요청을 기다리는 시간. 음수는 무제한으로 기다리고, 0은 거부합니다."
 
 #: docs/java/settings.md
 msgid "How long `listener.accept()` waits for a server to connect before it throws `TIMEOUT` (hint: \"accept again\"); the listener is still usable, and a loop that serves accepts again. Zero does not wait: it takes a server that has already connected. Negative waits forever. `listener.close()` interrupts the wait either way."
-msgstr ""
+msgstr "서버가 연결할 때까지 `listener.accept()`가 기다리다가 `TIMEOUT`(힌트: \"accept again\")을 던지는 시간. 리스너는 여전히 사용할 수 있으며, 서비스하는 반복문은 다시 수락합니다. 0은 기다리지 않고, 이미 연결한 서버를 받습니다. 음수는 무제한으로 기다립니다. 어느 쪽이든 `listener.close()`가 대기를 중단합니다."
 
 #: docs/java/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `timeout` of each read and write; zero is refused."
-msgstr ""
+msgstr "읽기와 쓰기가 어떻게 나뉘든, 연결한 서버와의 TLS 핸드셰이크 전체에 걸릴 수 있는 시간. 이를 넘으면 핸드셰이크가 실패하고 연결을 닫으므로, 가끔 한 바이트씩 보내는 쪽이 붙잡고 있을 수 없습니다. 음수: 읽기와 쓰기마다의 `timeout` 외에는 제한 없음. 0은 거부합니다."
 
 #: docs/java/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` throws a `KmipException` of the kind `TIMEOUT` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. Negative: no bound beyond the `timeout` of each read and write; zero is refused. From 1.2.0 on."
-msgstr ""
+msgstr "바이트가 어떻게 나뉘어 오든, 연결에서 메시지 전체에 첫 바이트부터 마지막 바이트까지 걸릴 수 있는 시간: 받는 것(HTTPS에서는 요청 전체)과 보내는 응답. 이를 넘으면 `serve`가 종류가 `TIMEOUT`인 `KmipException`을 던지고 연결을 닫으므로, 가끔 한 바이트씩 보내는 쪽이 붙잡고 있을 수 없습니다. 다음 메시지를 기다리는 시간은 여기에 들어가지 않습니다. 그것은 `timeout`입니다. 음수: 읽기와 쓰기마다의 `timeout` 외에는 제한 없음. 0은 거부합니다. 1.2.0부터."
 
 #: docs/java/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TLS` from `accept`). From 1.2.0 on."
-msgstr ""
+msgstr "연결하는 쪽에서 받아들이는 가장 오래된 TLS. `TlsVersion.TLS_1_3`이면 TLS 1.2만 제안하는 쪽은 핸드셰이크에 실패합니다(`accept`의 `TLS`). 1.2.0부터."
 
 #: docs/java/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "받아들이는 TLS 1.2 암호 스위트와 TLS 1.3 암호 스위트. 각각 OpenSSL의 구문으로 쓰며, `ClientOptions`에서처럼 두 설정입니다. 공통된 것이 없는 쪽은 핸드셰이크에 실패합니다. OpenSSL이 받아들이지 않는 목록은 `bind`의 `CONFIGURATION`입니다. KMIP Profiles 2.1(3.1.2)은 기본값에 없는 TLS 1.2의 `\"AES256-SHA256:AES128-SHA256\"`을 요구합니다. 1.2.0부터."
 
 #: docs/java/settings.md
 msgid "Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `options.verifiesClients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on)."
-msgstr ""
+msgstr "인증서가 있든 없든 모든 상대방을 받아들입니다. 그러면 포트에 접근하는 누구나 프로그램으로 키를 보낼 수 있습니다. 테스트에만 사용하세요. `options.verifiesClients()`는 이 옵션이 있는 리스너가 그 인증서를 요구하는지 말하며, 이것을 설정하지 않았으면 참입니다(1.4.0부터)."
 
 #: docs/java/settings.md
 msgid "null: the forms of the standard, KMIP's names only"
-msgstr ""
+msgstr "null: 표준의 형식, KMIP의 이름만"
 
 #: docs/java/settings.md
 msgid "How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: for a server that reads only some forms, as for a client."
-msgstr ""
+msgstr "JSON과 XML에서 응답을 쓰는 방법, 요청을 얼마나 엄격하게 읽는지, 어떤 제품의 이름을 이해하는지. 클라이언트에서처럼, 일부 형식만 읽는 서버를 위한 것입니다."
 
 #: docs/java/settings.md
 msgid "`Naming` says how JSON and XML are written and read, with flags, as `kmip_naming` does in C: for a listener (`ListenerOptions.naming`) and for `item.encode(encoding, naming)` and `Item.decode(encoding, bytes, naming)` ([vendors](1)). A new `Naming()` is the standard's forms with KMIP's names only; each setter returns it."
-msgstr ""
+msgstr "`Naming`은 C의 `kmip_naming`처럼 JSON과 XML을 쓰고 읽는 방법을 플래그로 말합니다: 리스너(`ListenerOptions.naming`)와, `item.encode(encoding, naming)`과 `Item.decode(encoding, bytes, naming)`을 위한 것입니다([벤더](1)). 새 `Naming()`은 KMIP의 이름만 쓰는 표준의 형식이며, setter마다 이를 반환합니다."
 
 #: docs/java/settings.md
 msgid "A product (`Kmip.vendorProduct`) whose names are understood when reading. Call it once per product."
-msgstr ""
+msgstr "읽을 때 이름을 이해하는 제품(`Kmip.vendorProduct`). 제품마다 한 번 호출하세요."
 
 #: docs/java/settings.md
 msgid "Writes their items by name instead of in hexadecimal."
-msgstr ""
+msgstr "그 항목을 16진수 대신 이름으로 씁니다."
 
 #: docs/java/settings.md
 msgid "Writes the enumeration values of KMIP in hexadecimal instead of by name."
-msgstr ""
+msgstr "KMIP의 열거형 값을 이름 대신 16진수로 씁니다."
 
 #: docs/java/settings.md
 msgid "Writes the tags of KMIP in hexadecimal instead of by name."
-msgstr ""
+msgstr "KMIP의 태그를 이름 대신 16진수로 씁니다."
 
 #: docs/java/settings.md
 msgid "Writes masks as their numbers instead of the names of their bits."
-msgstr ""
+msgstr "마스크를 비트의 이름 대신 숫자로 씁니다."
 
 #: docs/java/settings.md
 msgid "JSON only: writes Integer, Long Integer, Interval, Date-Time Extended and Boolean values as hexadecimal strings."
-msgstr ""
+msgstr "JSON만: Integer, Long Integer, Interval, Date-Time Extended, Boolean 값을 16진수 문자열로 씁니다."
 
 #: docs/java/settings.md
 msgid "JSON only: writes Date-Time values in hexadecimal instead of ISO 8601 text."
-msgstr ""
+msgstr "JSON만: Date-Time 값을 ISO 8601 텍스트 대신 16진수로 씁니다."
 
 #: docs/java/settings.md
 msgid "Writes structures with their type."
-msgstr ""
+msgstr "구조체를 그 타입과 함께 씁니다."
 
 #: docs/java/settings.md
 msgid "XML only: puts the root element in KMIP's namespace."
-msgstr ""
+msgstr "XML만: 루트 요소를 KMIP의 네임스페이스에 둡니다."
 
 #: docs/java/settings.md
 msgid "Reads only the forms the KMIP Profiles define."
-msgstr ""
+msgstr "KMIP Profiles가 정의하는 형식만 읽습니다."
 
 #: docs/java/settings.md
 msgid "What `toString()` shows"
-msgstr ""
+msgstr "`toString()`이 보여 주는 것"
 
 #: docs/java/settings.md
 msgid "`ClientOptions.toString()` and `ListenerOptions.toString()` show every setting but the functions (`trace`, `requestHook`), and of the secrets only that they are there:"
-msgstr ""
+msgstr "`ClientOptions.toString()`과 `ListenerOptions.toString()`은 함수(`trace`, `requestHook`)를 제외한 모든 설정을 보여 주며, 시크릿은 있다는 것만 보여 줍니다:"
 
 #: docs/java/settings.md
 msgid "An item in a `Call` or anywhere else prints as items do: sizes of bytes and of secret texts, never their content ([secrets](1))."
-msgstr ""
+msgstr "`Call`이나 다른 곳에 있는 항목은 항목이 출력되는 대로 출력됩니다: 바이트와 비밀 텍스트의 크기이며, 내용은 절대 보여 주지 않습니다([시크릿](1))."
 
 #: docs/java/batches.md
 msgid "Part of the [Java guide](1). Two things KMIP calls by names that mean something else in Java: a *batch* is several requests in one message, and an *asynchronous operation* is one the server performs later. Neither is about threads or futures; those are in [threads, pools and futures](2)."
-msgstr ""
+msgstr "[Java 가이드](1)의 일부입니다. KMIP가 Java에서 다른 것을 뜻하는 이름으로 부르는 두 가지를 다룹니다. *배치*는 메시지 하나에 담은 여러 요청이고, *비동기 작업*은 서버가 나중에 수행하는 작업입니다. 어느 것도 스레드나 future에 관한 것이 아닙니다. 그것은 [스레드, 풀, future](2)에 있습니다."
 
 #: docs/java/batches.md
 msgid "Program: [`BatchExample.java`](1)."

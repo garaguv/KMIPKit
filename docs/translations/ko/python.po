@@ -3091,11 +3091,11 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether a structure says its type (`StructureTypes.WRITTEN`)."
-msgstr ""
+msgstr "JSON과 XML에서 구조체가 그 타입을 말하는지(`StructureTypes.WRITTEN`)."
 
 #: docs/python/settings.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XmlNamespace.WRITTEN`)."
-msgstr ""
+msgstr "XML에서 메시지가 `urn:oasis:tc:kmip:xmlns`에 있는지(`XmlNamespace.WRITTEN`)."
 
 #: docs/python/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReading.STRICT` reads only the Profiles' forms."
@@ -3243,7 +3243,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "Operations (`Operation`) sent again besides those that only read."
-msgstr ""
+msgstr "읽기만 하는 것 외에 다시 보내는 작업(`Operation`)."
 
 #: docs/python/settings.md
 msgid "`Options(retry=None)`, the default, is one more attempt at once; a `Retry` given replaces it, so `Retry()` with its own defaults is **never**. What is sent again, and why only what only reads: [connections.md](1)."
@@ -3431,7 +3431,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`Options.header_fields`), for a call (`Call.header_fields`) or for a batch (`Batch(client, header_fields=...)`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "라이브러리는 *Request Header*에 자신이 아는 것을 씁니다: 버전, 자격 증명, 요청의 수. 다음 필드는 프로그램만 말할 수 있으며, 연결에(`Options.header_fields`), 호출에(`Call.header_fields`), 배치에(`Batch(client, header_fields=...)`) 지정합니다. 필드마다, 값을 말하는 것 중 가장 가까운 것을 따릅니다. 1.4.0부터."
 
 #: docs/python/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.max_message_size`, which is what the library reads. 0 is refused."
@@ -4315,7 +4315,7 @@ msgstr ""
 
 #: docs/python/server-requests.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept`). From 1.2.0 on."
-msgstr ""
+msgstr "연결하는 쪽에서 받아들이는 가장 오래된 TLS. `TlsVersion.TLS_1_3`이면 TLS 1.2만 제안하는 쪽은 핸드셰이크에 실패합니다(`accept`의 `TlsError`). 1.2.0부터."
 
 #: docs/python/server-requests.md
 msgid "`None`: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
