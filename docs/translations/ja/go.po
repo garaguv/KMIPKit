@@ -3683,7 +3683,7 @@ msgstr "接続してきたサーバーとの TLS ハンドシェイク全体に�
 
 #: docs/go/settings.md
 msgid "0: 120 seconds, or `Timeout` if that is longer; none if that is off"
-msgstr ""
+msgstr "0: 120 秒、または `Timeout` のほうが長ければその値。それが無効ならなし"
 
 #: docs/go/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `StatusTimeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond `Timeout` for each read and write. From 1.2.0 on."
@@ -3899,11 +3899,11 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.AnyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is a `StatusInvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "サーバーは、追加した順にリクエストを実行します。どのリクエストも別のもののオブジェクトを示していない場合、`Batch.AnyOrder` で、サーバーに順序を選ばせることができます（*Batch Order Option* が false）。KMIP 2.0 と 2.1 だけです。3.0 にそのフィールドはなく、バッチの送信は、何も送信せずに `StatusInvalidRequest` になります。1.4.0 以降。"
 
 #: docs/go/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is a `StatusInvalidResponse`, with `IdentifierCheckOff` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "その場合、各レスポンスは、どのリクエストに対するものかを示さなければなりません（*Unique Batch Item ID*）。複数のうち 1 つでも示していなければ、バッチの送信は `StatusInvalidResponse` になります。`IdentifierCheckOff` でも同じです。この場合、レスポンスの順序は何も示しません。"
 
 #: docs/go/batches.md
 msgid "A server may take a request and perform it later. It does so only when the request lets it, with [`CallOptions`](1) (Rust's `.asynchronous(...)`; the request may be one a shortcut built, `kmipkit.NewAESKeyRequest(256)`):"

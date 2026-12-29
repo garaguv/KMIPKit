@@ -4959,7 +4959,7 @@ msgstr "プログラムは、ライブラリにプロファイルがないサー
 
 #: docs/c/options.md
 msgid "Loads the profile in the file for the rest of the program; with a `version`, `profile` receives it at that version (with null, it is only loaded). From then on `kmip_profile_find`, `profile_product`, the detection and the hints know it. The same profile loaded again is the first one. A `version` with `profile` null, or not UTF-8, is `KMIP_STATUS_INVALID_ARGUMENT` before anything is loaded."
-msgstr ""
+msgstr "ファイルのプロファイルを、プログラムの残りの間、読み込みます。`version` を指定すると、`profile` がそのバージョンのものを受け取ります（null では、読み込むだけです）。以後、`kmip_profile_find`、`profile_product`、検出、ヒントがそれを知っています。もう一度読み込んだ同じプロファイルは、最初のものです。`profile` を null にして `version` を指定した場合と、それが UTF-8 ではない場合は、何かを読み込む前に `KMIP_STATUS_INVALID_ARGUMENT` になります。"
 
 #: docs/c/options.md
 msgid "The same, from the text of a file."
@@ -5135,179 +5135,179 @@ msgstr "KMIP の列挙型の値を番号で書くかどうか。"
 
 #: docs/c/options.md
 msgid "Whether the tags of KMIP are written as numbers."
-msgstr ""
+msgstr "KMIP のタグを番号で書くかどうか。"
 
 #: docs/c/options.md
 msgid "`false`: the names of the bits"
-msgstr ""
+msgstr "`false`: ビットの名前"
 
 #: docs/c/options.md
 msgid "Whether masks are written as numbers."
-msgstr ""
+msgstr "マスクを番号で書くかどうか。"
 
 #: docs/c/options.md
 msgid "`false`: JSON numbers"
-msgstr ""
+msgstr "`false`: JSON の数値"
 
 #: docs/c/options.md
 msgid "JSON only: whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are hexadecimal strings."
-msgstr ""
+msgstr "JSON だけ: Integer、Long Integer、Interval、Date-Time Extended、Boolean の値を 16 進数の文字列にするかどうか。"
 
 #: docs/c/options.md
 msgid "`false`: text"
-msgstr ""
+msgstr "`false`: テキスト"
 
 #: docs/c/options.md
 msgid "JSON only: whether Date-Time values are hexadecimal."
-msgstr ""
+msgstr "JSON だけ: Date-Time の値を 16 進数にするかどうか。"
 
 #: docs/c/options.md
 msgid "Whether structures are written with their type."
-msgstr ""
+msgstr "構造体に型を付けて書くかどうか。"
 
 #: docs/c/options.md
 msgid "XML only: whether the root element is in KMIP's namespace."
-msgstr ""
+msgstr "XML だけ: ルート要素が KMIP の名前空間に入るかどうか。"
 
 #: docs/c/options.md
 msgid "`false`: lenient"
-msgstr ""
+msgstr "`false`: 寛容"
 
 #: docs/c/options.md
 msgid "Whether only the forms of the Profiles are read ([profiles.md](1))."
-msgstr ""
+msgstr "Profiles の形式だけを読み取るかどうか（[profiles.md](1)）。"
 
 #: docs/c/options.md
 msgid "A listener: `kmip_listener_options`"
-msgstr ""
+msgstr "リスナー: `kmip_listener_options`"
 
 #: docs/c/options.md
 msgid "Given to `kmip_listener_bind` ([what the listener accepts](1))."
-msgstr ""
+msgstr "`kmip_listener_bind` に渡します（[リスナーが受け入れるもの](1)）。"
 
 #: docs/c/options.md
 msgid "null: an encrypted PEM key is `KMIP_STATUS_CONFIGURATION`"
-msgstr ""
+msgstr "null: 暗号化された PEM の鍵は `KMIP_STATUS_CONFIGURATION`"
 
 #: docs/c/options.md
 msgid "`ca_file`, `ca_files` (a list of more files), `ca_pem`"
-msgstr ""
+msgstr "`ca_file`、`ca_files`（さらに指定するファイルのリスト）、`ca_pem`"
 
 #: docs/c/options.md
 msgid "`false`; `/kmip`. A path turns `https` on by itself"
-msgstr ""
+msgstr "`false`。`/kmip`。パスを指定すると、それだけで `https` が有効になる"
 
 #: docs/c/options.md
 msgid "0: `kmip_listener_accept` waits 5 minutes, then returns `KMIP_STATUS_TIMEOUT` (accept again); `KMIP_NO_WAIT` (from 1.5.0 on): it does not wait, and takes a server that has already connected; another negative: for as long as it takes. `kmip_listener_close` interrupts it either way"
-msgstr ""
+msgstr "0: `kmip_listener_accept` は 5 分待ち、その後 `KMIP_STATUS_TIMEOUT` を返す（もう一度受け入れる）。`KMIP_NO_WAIT`（1.5.0 以降）: 待たずに、すでに接続しているサーバーを受け入れる。ほかの負の値: 必要なだけ。どの場合も `kmip_listener_close` で中断される"
 
 #: docs/c/options.md
 msgid "0: the whole TLS handshake with a server may take `timeout_ms`; negative: no bound beyond `timeout_ms` for each read and write"
-msgstr ""
+msgstr "0: サーバーとの TLS ハンドシェイク全体にかけてよい時間は `timeout_ms`。負の値: それぞれの読み取りと書き込みの `timeout_ms` のほかに制限なし"
 
 #: docs/c/options.md
 msgid "0: a whole message may take 120 seconds on a connection, from its first byte to its last, or `timeout_ms` if that is longer or for ever; negative: no bound beyond `timeout_ms` for each read and write"
-msgstr ""
+msgstr "0: 接続で、最初のバイトから最後のバイトまで、メッセージ全体にかけてよい時間は 120 秒。`timeout_ms` のほうが長いか無制限なら、その値。負の値: それぞれの読み取りと書き込みの `timeout_ms` のほかに制限なし"
 
 #: docs/c/options.md
 msgid "0: TLS 1.2. `KMIP_TLS_1_3`: whoever offers only TLS 1.2 fails the handshake"
-msgstr ""
+msgstr "0: TLS 1.2。`KMIP_TLS_1_3`: TLS 1.2 だけを提示する相手はハンドシェイクに失敗する"
 
 #: docs/c/options.md
 msgid "null: the TLS 1.2 list of Mozilla's \"intermediate\" configuration for servers, and `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256` for TLS 1.3"
-msgstr ""
+msgstr "null: Mozilla のサーバー向け「intermediate」設定の TLS 1.2 のリスト。TLS 1.3 では `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`"
 
 #: docs/c/options.md
 msgid "false: a request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. True: it is told, and answers ([one message at a time](1)). From 1.5.0 on"
-msgstr ""
+msgstr "false: JSON または XML を読み取れない HTTPS のリクエストには `400 Bad Request` で応答し、プログラムには伝わらない。true: プログラムに伝わり、プログラムが応答する（[1 度に 1 つのメッセージ](1)）。1.5.0 以降"
 
 #: docs/c/options.md
 msgid "16 MiB, 64 levels; the depth is at most 128"
-msgstr ""
+msgstr "16 MiB、64 階層。深さは最大 128"
 
 #: docs/c/options.md
 msgid "null: the forms of the standard, KMIP's names only. A `kmip_naming`: how the answers are written, how the requests are read"
-msgstr ""
+msgstr "null: 標準の形式で、KMIP の名前だけ。`kmip_naming`: レスポンスをどう書き、リクエストをどう読み取るか"
 
 #: docs/c/options.md
 msgid "The structures of functions"
-msgstr ""
+msgstr "関数の構造体"
 
 #: docs/c/options.md
 msgid "Three structures hold functions of the program instead of settings, and a fourth, `kmip_event`, is what a trace function is given. Each starts with its `size`, as every other structure does: a transport and a handler start from `KMIP_TRANSPORT_INIT` (`KMIP_ASYNC_TRANSPORT_INIT`) and `KMIP_HANDLER_INIT`, and the functions are set after; the library makes and lends `kmip_event`, with its `size` set."
-msgstr ""
+msgstr "3 つの構造体は、設定ではなくプログラムの関数を持ち、4 つ目の `kmip_event` は、トレース関数が受け取るものです。ほかのすべての構造体と同じように、それぞれ `size` から始まります。トランスポートとハンドラーは `KMIP_TRANSPORT_INIT`（`KMIP_ASYNC_TRANSPORT_INIT`）と `KMIP_HANDLER_INIT` から始め、その後に関数を設定します。`kmip_event` は、`size` を設定した状態で、ライブラリが作り、貸し出します。"
 
 #: docs/c/options.md
 msgid "[A transport of your own](1)"
-msgstr ""
+msgstr "[独自のトランスポート](1)"
 
 #: docs/c/options.md
 msgid "[The handler](1)"
-msgstr ""
+msgstr "[ハンドラー](1)"
 
 #: docs/c/options.md
 msgid "`size`, `kind`, `text`, `message`, `elapsed_us`, `host`, `port`, `attempt`, `attempts`, `error`, `hint` and, from 1.2.0 on, `operation`, `duration_us`, `error_kind`, `result_reason` (what [metrics](1) need): filled by the library, read by a trace function"
-msgstr ""
+msgstr "`size`、`kind`、`text`、`message`、`elapsed_us`、`host`、`port`、`attempt`、`attempts`、`error`、`hint` と、1.2.0 以降は `operation`、`duration_us`、`error_kind`、`result_reason`（[メトリクス](1)に必要なもの）: ライブラリが値を入れ、トレース関数が読み取る"
 
 #: docs/c/options.md
 msgid "[Tracing every exchange](1)"
-msgstr ""
+msgstr "[すべてのやり取りのトレース](1)"
 
 #: docs/c/options.md
 msgid "Envelopes and transfers"
-msgstr ""
+msgstr "エンベロープと移送"
 
 #: docs/c/options.md
 msgid "The settings of an envelope are functions, `kmip_envelope_set_*` and `kmip_envelope_accept`: [each with its default](1). Those of a transfer to another server are `kmip_transfer_options`, from `KMIP_TRANSFER_OPTIONS_INIT`: [its fields and their defaults](2)."
-msgstr ""
+msgstr "エンベロープの設定は、関数 `kmip_envelope_set_*` と `kmip_envelope_accept` です: [それぞれとデフォルト](1)。別のサーバーへの移送の設定は、`KMIP_TRANSFER_OPTIONS_INIT` から始める `kmip_transfer_options` です: [フィールドとデフォルト](2)。"
 
 #: docs/c/options.md
 msgid "`kmip_probe_options`, from `KMIP_PROBE_OPTIONS_INIT`, is what a run of the probe is asked: [its fields and their defaults](1)."
-msgstr ""
+msgstr "`KMIP_PROBE_OPTIONS_INIT` から始める `kmip_probe_options` は、プローブの実行に求めるものです: [フィールドとデフォルト](1)。"
 
 #: docs/c/options.md
 msgid "The same things as in every language ([what is not a setting](1)). One more is the header's:"
-msgstr ""
+msgstr "すべての言語と同じものです（[設定ではないもの](1)）。もう 1 つ、ヘッダー独自のものがあります。"
 
 #: docs/c/options.md
 msgid "**The thread of an asynchronous pool.** There is one, and the library starts it; its name, priority and affinity are not settings."
-msgstr ""
+msgstr "**非同期プールのスレッド。** 1 つあり、ライブラリが起動します。その名前、優先度、アフィニティは設定ではありません。"
 
 #: docs/c/batches.md
 msgid "Part of the [C guide](1). Two things that are said about the message rather than about one request: several requests in one message, and a server that answers later."
-msgstr ""
+msgstr "[C のガイド](1)の一部です。1 つのリクエストではなく、メッセージについて指定する 2 つのことを説明します: 1 つのメッセージの中の複数のリクエストと、後で応答するサーバーです。"
 
 #: docs/c/batches.md
 msgid "Program: [`batch.c`](1). Against the test server of the repository ([how to start it](2)):"
-msgstr ""
+msgstr "プログラム: [`batch.c`](1)。リポジトリのテストサーバーに対して（[起動方法](2)）:"
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_add_<operation>`** takes the request structure of the operation, copies it, and gives a receipt: a number to ask for that request's result with. It fails for what it cannot read (a structure without its `_INIT`, a required field that is missing: `KMIP_STATUS_INVALID_ARGUMENT`), and for a request that the KMIP version of the connection does not have or that cannot be written (`KMIP_STATUS_INVALID_REQUEST`). The batch then keeps the others."
-msgstr ""
+msgstr "**`kmip_batch_add_<operation>`** は、操作のリクエストの構造体を受け取り、コピーし、レシートを返します。そのリクエストの結果を求めるための番号です。読み取れないもの（`_INIT` のない構造体、足りない必須のフィールド: `KMIP_STATUS_INVALID_ARGUMENT`）と、接続の KMIP バージョンにないか書けないリクエスト（`KMIP_STATUS_INVALID_REQUEST`）では失敗します。その場合、バッチはほかのものを保ちます。"
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_send`** sends the batch, once: after that it takes no more requests and is not sent again (`KMIP_STATUS_INVALID_REQUEST`); free it and make another. If the error says that nothing was sent (`kmip_error_nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "**`kmip_batch_send`** は、バッチを 1 回だけ送信します。その後は、リクエストを受け取らず、再び送信されません（`KMIP_STATUS_INVALID_REQUEST`）。解放し、別のものを作ってください。エラーが、何も送信されなかったことを示す場合は（`kmip_error_nothing_was_sent`: リクエストのないバッチ、拒否したリクエストフック、到達できないサーバー）、バッチは以前のままで、もう一度送信できます。"
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_get_<operation>`** fills the response structure of the operation from the results. The receipt must be one of that operation: another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure."
-msgstr ""
+msgstr "**`kmip_batch_get_<operation>`** は、結果から、操作のレスポンスの構造体に値を入れます。レシートは、その操作のものでなければなりません。別のものでは、誤った構造体ではなく `KMIP_STATUS_INVALID_ARGUMENT` になります。"
 
 #: docs/c/batches.md
 msgid "**A receipt is of its batch.** Another batch and its results refuse it, with `KMIP_STATUS_INVALID_ARGUMENT`. It is a number to give back, and nothing else: not the index of an array."
-msgstr ""
+msgstr "**レシートはそのバッチのものです。** 別のバッチとその結果は、`KMIP_STATUS_INVALID_ARGUMENT` で拒否します。返すための番号にすぎず、配列のインデックスではありません。"
 
 #: docs/c/batches.md
 msgid "**`KMIP_ID_PLACEHOLDER`** with `KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER` is the *ID Placeholder*: the object of the last request of the batch that had one ([identifiers](1)). The server keeps it; the client never sees the identifier in between."
-msgstr ""
+msgstr "`KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER` を指定した **`KMIP_ID_PLACEHOLDER`** は *ID Placeholder* です。オブジェクトを持っていた、バッチの最後のリクエストのオブジェクトを示します（[識別子](1)）。サーバーが保持し、クライアントが途中の識別子を見ることは決してありません。"
 
 #: docs/c/batches.md
 msgid "**The batch borrows its client.** The client must outlive the batch, and is not used for anything else until the batch is sent or freed. It is freed with `kmip_batch_free`, sent or not ([memory](1))."
-msgstr ""
+msgstr "**バッチはクライアントを借用します。** クライアントは、バッチより長く存在しなければならず、バッチを送信または解放するまで、ほかのことには使えません。送信したかどうかにかかわらず、バッチは `kmip_batch_free` で解放します（[メモリ](1)）。"
 
 #: docs/c/batches.md
 msgid "`kmip_batch_add` and `kmip_batch_get` are the two functions behind the typed ones: they take the operation as a number ([for a binding](1))."
-msgstr ""
+msgstr "`kmip_batch_add` と `kmip_batch_get` は、型付きの関数の後ろにある 2 つの関数で、操作を番号で受け取ります（[バインディング向け](1)）。"
 
 #: docs/c/batches.md
 msgid "`kmip_batch_send` fails only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses is not a failure of `kmip_batch_send`: its error is what `kmip_batch_get_<operation>` returns for that request."
@@ -5319,63 +5319,63 @@ msgstr "`kmip_batch_get_<operation>` が返すもの"
 
 #: docs/c/batches.md
 msgid "The server performed it: the response is filled."
-msgstr ""
+msgstr "サーバーが実行しました。レスポンスに値が入っています。"
 
 #: docs/c/batches.md
 msgid "The server refused or failed this request: the error has its *Result Reason*."
-msgstr ""
+msgstr "サーバーがこのリクエストを拒否したか、失敗しました。エラーに *Result Reason* があります。"
 
 #: docs/c/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared): `identifier_check` of the `kmip_call` given with `kmip_batch_set_call` ([options](1))."
-msgstr ""
+msgstr "それへの応答が有効でないか、リクエストが示したものとは別のオブジェクトについてのものです（プレースホルダーを使ったリクエストでは、バッチの前のどのリクエストのレスポンスにもなかったオブジェクトについて。複数パートの操作を *Correlation Value* で続けるリクエストは、比較しません）: `kmip_batch_set_call` で渡した `kmip_call` の `identifier_check`（[オプション](1)）。"
 
 #: docs/c/batches.md
 msgid "`kmip_batch_get_payload(results, receipt, &payload, &error)` gives the payload of the answer as the server sent it, an item with every field it has, also when the typed function cannot read it. Free it with `kmip_item_free`."
-msgstr ""
+msgstr "`kmip_batch_get_payload(results, receipt, &payload, &error)` は、型付きの関数が読み取れない場合も含めて、レスポンスのペイロードを、サーバーが送ったまま、すべてのフィールドを持つアイテムとして返します。`kmip_item_free` で解放してください。"
 
 #: docs/c/batches.md
 msgid "What the server does with the rest of a batch when a request fails is said on the batch, before sending it:"
-msgstr ""
+msgstr "リクエストが失敗したときに、サーバーがバッチの残りをどうするかは、送信する前にバッチで指定します。"
 
 #: docs/c/batches.md
 msgid "Stops at the first failure. What happens when nothing is said."
-msgstr ""
+msgstr "最初の失敗で止まります。指定しない場合の動作です。"
 
 #: docs/c/batches.md
 msgid "Goes on with the next request."
-msgstr ""
+msgstr "次のリクエストに進みます。"
 
 #: docs/c/batches.md
 msgid "Undoes the requests already performed, where it can."
-msgstr ""
+msgstr "できる場合、すでに実行したリクエストを元に戻します。"
 
 #: docs/c/batches.md
 msgid "The second half of `batch.c` is this: it destroys a key and then asks for it, with *Continue*, and prints the two outcomes shown at the top."
-msgstr ""
+msgstr "`batch.c` の後半がこれです。*Continue* を使って、鍵を破棄してから、それを求め、上に示した 2 つの結果を表示します。"
 
 #: docs/c/batches.md
 msgid "**Retries.** After a lost connection a batch is sent again only if every request in it only reads, or is of an operation in the `also` of the `kmip_retry` ([connections.md](1))."
-msgstr ""
+msgstr "**再試行。** 接続が失われた後にバッチが再送されるのは、その中のすべてのリクエストが、読み取るだけのものであるか、`kmip_retry` の `also` にある操作のものである場合に限ります（[connections.md](1)）。"
 
 #: docs/c/batches.md
 msgid "**Vendor fields.** A `kmip_call` belongs to one call of `kmip_send_with`. In a batch, `kmip_batch_set_extensions(batch, receipt, items, count, &error)` gives them to one request, after its own fields, and to no other. The items are copied. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**ベンダーのフィールド。** `kmip_call` は、`kmip_send_with` の 1 回の呼び出しに属します。バッチでは、`kmip_batch_set_extensions(batch, receipt, items, count, &error)` が、1 つのリクエストだけに、そのフィールドの後に与えます。アイテムはコピーされます。もう一度呼び出すと、追加されます。1.4.0 以降（[ベンダー](1)）。"
 
 #: docs/c/batches.md
 msgid "**Settings.** A batch is one message, written and read in one form. `kmip_batch_set_call(batch, &call, &error)` gives it the settings of a `kmip_call` (`mask_names`, `unreadable_attributes`, `identifier_check`...) and its `asynchronous`, before those of the connection and its profile ([options](1)). Its `values_as_given`, from 1.5.0 on, is for the requests added after. Its `extensions` must be empty."
-msgstr ""
+msgstr "**設定。** バッチは 1 つのメッセージで、1 つの形式で書かれ、読み取られます。`kmip_batch_set_call(batch, &call, &error)` は、`kmip_call` の設定（`mask_names`、`unreadable_attributes`、`identifier_check` など）と `asynchronous` をバッチに与え、接続とそのプロファイルのものより優先されます（[オプション](1)）。その `values_as_given` は、1.5.0 以降、後で追加するリクエストのためのものです。`extensions` は空でなければなりません。"
 
 #: docs/c/batches.md
 msgid "**How many.** `kmip_batch_results_count` says how many requests the batch had."
-msgstr ""
+msgstr "**個数。** `kmip_batch_results_count` は、バッチにあったリクエストの数を返します。"
 
 #: docs/c/batches.md
 msgid "**The raw message.** `kmip_batch_results_raw(results, KMIP_ENCODING_TTLV)` is the response message as it arrived (null `.data` if it arrived in another encoding), readable even when no request succeeded. It belongs to the results, and holds every secret of the answer."
-msgstr ""
+msgstr "**生のメッセージ。** `kmip_batch_results_raw(results, KMIP_ENCODING_TTLV)` は、届いたままのレスポンスメッセージで（別のエンコーディングで届いた場合、`.data` は null）、成功したリクエストが 1 つもなくても読み取れます。結果に属し、レスポンスのすべてのシークレットを含みます。"
 
 #: docs/c/batches.md
 msgid "**The output of one request as the data of the next**: [cryptography](1)."
-msgstr ""
+msgstr "**あるリクエストの出力を、次のデータにする**: [暗号](1)。"
 
 #: docs/c/batches.md
 msgid "Program: [`reencrypt.c`](1)."
@@ -5387,519 +5387,519 @@ msgstr "バッチのリクエストは、*Data* を返す代わりに保持す�
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_set_ephemeral(batch, receipt, &error)`** marks a request already added. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `data`."
-msgstr ""
+msgstr "**`kmip_batch_set_ephemeral(batch, receipt, &error)`** は、すでに追加したリクエストに印を付けます。KMIP 2.0 と 2.1 では Boolean の true、KMIP 3.0 では *Ephemeral* の列挙型 *Data* として書かれます。どちらも「操作の Data の出力を返さない」という意味です。そのリクエストのレスポンスは `data` が null です。"
 
 #: docs/c/batches.md
 msgid "**`KMIP_DATA_OUTPUT_OF`** with a value of the *Data* enumeration (`KMIP_DATA_DECRYPT`, `KMIP_DATA_ENCRYPT`, `KMIP_DATA_HASH`...) is the output of the last request of that operation earlier in the batch; `KMIP_DATA_INDEX` names one by its place."
-msgstr ""
+msgstr "*Data* の列挙型の値（`KMIP_DATA_DECRYPT`、`KMIP_DATA_ENCRYPT`、`KMIP_DATA_HASH` など）を指定した **`KMIP_DATA_OUTPUT_OF`** は、バッチの前にある、その操作の最後のリクエストの出力です。`KMIP_DATA_INDEX` は、位置で指定します。"
 
 #: docs/c/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: their response to an ephemeral request fails. Use it with those whose output another request takes."
-msgstr ""
+msgstr "**レスポンスに *Data* が必須の操作**（*RNG Retrieve*、*Encapsulate*）は、それがないと読み取れません。ephemeral のリクエストへのレスポンスは失敗します。別のリクエストが受け取る出力を持つ操作に使ってください。"
 
 #: docs/c/batches.md
 msgid "Without waiting"
-msgstr ""
+msgstr "待たずに送信する"
 
 #: docs/c/batches.md
 msgid "A batch made with `kmip_async_batch_new` is filled the same way and sent through an [asynchronous pool](1) with `kmip_async_batch_send`. Its results are lent to a `kmip_batch_completion` function:"
-msgstr ""
+msgstr "`kmip_async_batch_new` で作ったバッチも、同じように追加し、`kmip_async_batch_send` で[非同期プール](1)を通して送信します。結果は、`kmip_batch_completion` 関数に貸し出されます。"
 
 #: docs/c/batches.md
 msgid "A server performs the requests in the order they were added in. `kmip_batch_set_any_order` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is a `KMIP_STATUS_INVALID_REQUEST`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "サーバーは、追加した順にリクエストを実行します。どのリクエストも別のもののオブジェクトを示していない場合、`kmip_batch_set_any_order` で、サーバーに順序を選ばせることができます（*Batch Order Option* が false）。KMIP 2.0 と 2.1 だけです。3.0 にそのフィールドはなく、バッチの送信は、何も送信せずに `KMIP_STATUS_INVALID_REQUEST` になります。1.4.0 以降。"
 
 #: docs/c/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is a `KMIP_STATUS_INVALID_RESPONSE`, with `KMIP_IDENTIFIER_CHECK_OFF` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "その場合、各レスポンスは、どのリクエストに対するものかを示さなければなりません（*Unique Batch Item ID*）。複数のうち 1 つでも示していなければ、バッチの送信は `KMIP_STATUS_INVALID_RESPONSE` になります。`KMIP_IDENTIFIER_CHECK_OFF` でも同じです。この場合、レスポンスの順序は何も示しません。"
 
 #: docs/c/batches.md
 msgid "A server may take a request and perform it later. KMIP calls these *asynchronous operations*; they have nothing to do with the asynchronous pool, and any client has them. The server does so only when the request lets it, with an *Asynchronous Indicator* in a `kmip_call` ([more than the fields of a request](1)):"
-msgstr ""
+msgstr "サーバーは、リクエストを受け取り、後で実行することがあります。KMIP は、これを *非同期操作* と呼びます。非同期プールとは関係なく、どのクライアントにもあります。サーバーがそうするのは、`kmip_call` の *Asynchronous Indicator* で、リクエストが許している場合だけです（[リクエストのフィールドのほか](1)）。"
 
 #: docs/c/batches.md
 msgid "0 (not said), or `KMIP_ASYNCHRONOUS_INDICATOR_PROHIBITED`"
-msgstr ""
+msgstr "0（未指定）、または `KMIP_ASYNCHRONOUS_INDICATOR_PROHIBITED`"
 
 #: docs/c/batches.md
 msgid "Must answer now."
-msgstr ""
+msgstr "すぐに応答しなければなりません。"
 
 #: docs/c/batches.md
 msgid "May answer *Operation Pending*: the call returns `KMIP_STATUS_PENDING`, and the error has the *Asynchronous Correlation Value*."
-msgstr ""
+msgstr "*Operation Pending* で応答することがあります: 呼び出しは `KMIP_STATUS_PENDING` を返し、エラーに *Asynchronous Correlation Value* があります。"
 
 #: docs/c/batches.md
 msgid "Must perform it asynchronously."
-msgstr ""
+msgstr "非同期で実行しなければなりません。"
 
 #: docs/c/batches.md
 msgid "For an operation, `KMIP_STATUS_PENDING` is the one status other than `KMIP_STATUS_OK` that is not a failure. The response structure is not filled, so there is nothing in it to free."
-msgstr ""
+msgstr "操作については、`KMIP_STATUS_OK` のほかで失敗ではないステータスは、`KMIP_STATUS_PENDING` だけです。レスポンスの構造体に値は入らないので、中に解放するものはありません。"
 
 #: docs/c/batches.md
 msgid "The server chooses the length of the correlation value. A program that stores it, to ask after a restart, stores all of its bytes: with a part of them the result is lost."
-msgstr ""
+msgstr "相関値の長さは、サーバーが選びます。再起動の後で尋ねるためにそれを保存するプログラムは、すべてのバイトを保存してください。一部だけでは、結果が失われます。"
 
 #: docs/c/batches.md
 msgid "With the correlation value: `kmip_poll` asks for the result, `kmip_cancel` asks the server to stop and, from KMIP 2.1, `kmip_process` asks it to start without waiting and `kmip_query_asynchronous_requests` lists what is pending."
-msgstr ""
+msgstr "相関値を使って、`kmip_poll` は結果を求め、`kmip_cancel` はサーバーにやめるよう求めます。KMIP 2.1 以降では、`kmip_process` が、待たずに開始するよう求め、`kmip_query_asynchronous_requests` が、保留中のものを一覧にします。"
 
 #: docs/c/batches.md
 msgid "`kmip_poll_response` has the fields of the answer as items (`fields`). `kmip_<operation>_from_poll` reads them, in the version of the connection (`kmip_client_version`), as the response structure of the operation polled, which is freed as always, with `kmip_response_free`. For an operation known only when the program runs, `kmip_from_poll` takes its number."
-msgstr ""
+msgstr "`kmip_poll_response` には、レスポンスのフィールドがアイテムとしてあります（`fields`）。`kmip_<operation>_from_poll` は、接続のバージョン（`kmip_client_version`）で、それを、尋ねた操作のレスポンスの構造体として読み取ります。いつもどおり `kmip_response_free` で解放します。プログラムの実行時に初めて分かる操作には、番号を受け取る `kmip_from_poll` を使います。"
 
 #: docs/c/batches.md
 msgid "For a whole batch the indicator is said on the batch, with `kmip_batch_set_asynchronous(batch, KMIP_ASYNCHRONOUS_INDICATOR_OPTIONAL, &error)`; each `kmip_batch_get_<operation>` may then return `KMIP_STATUS_PENDING`. `kmip_batch_set_call` takes the same indicator, and the settings of the message (`mask_names`...), from a `kmip_call` ([options](1))."
-msgstr ""
+msgstr "バッチ全体では、`kmip_batch_set_asynchronous(batch, KMIP_ASYNCHRONOUS_INDICATOR_OPTIONAL, &error)` で、バッチに指標を指定します。その場合、それぞれの `kmip_batch_get_<operation>` が `KMIP_STATUS_PENDING` を返すことがあります。`kmip_batch_set_call` は、同じ指標と、メッセージの設定（`mask_names` など）を `kmip_call` から受け取ります（[オプション](1)）。"
 
 #: docs/c/batches.md
 msgid "Of the [servers tested](1), the PQCToday KMIP server 0.17.0 answers *Operation Pending*; the [verification program in C](2) asks for it. The tests of the Rust library play such a server for the Rust client, and those of the C ABI check the pending status and `kmip_<operation>_from_poll`, each on its own. The loop with *Poll* is compiled and not run."
-msgstr ""
+msgstr "[テストしたサーバー](1)のうち、PQCToday KMIP server 0.17.0 は *Operation Pending* で応答し、[C の検証プログラム](2)がそれを求めます。Rust ライブラリのテストは、Rust クライアントのために、そのようなサーバーの役を務め、C ABI のテストは、保留中のステータスと `kmip_<operation>_from_poll` を別々に検査します。*Poll* のループは、コンパイルされますが、実行はされません。"
 
 #: docs/c/pools.md
 msgid "Several requests at once: pools"
-msgstr ""
+msgstr "同時に複数のリクエスト: プール"
 
 #: docs/c/pools.md
 msgid "Part of the [C guide](1). A client is one connection, and one connection carries one request at a time. A program that talks to the server from several places at once shares a pool of connections. There are two:"
-msgstr ""
+msgstr "[C のガイド](1)の一部です。クライアントは 1 つの接続で、1 つの接続は一度に 1 つのリクエストを運びます。同時に複数の場所からサーバーと通信するプログラムは、接続のプールを共有します。2 種類あります。"
 
 #: docs/c/pools.md
 msgid "Blocks the thread that sends it until the answer arrives."
-msgstr ""
+msgstr "レスポンスが届くまで、送信したスレッドをブロックします。"
 
 #: docs/c/pools.md
 msgid "Returns at once; the answer is given to a function of yours."
-msgstr ""
+msgstr "すぐに戻ります。レスポンスは自分の関数に渡されます。"
 
 #: docs/c/pools.md
 msgid "Yours: one per request in flight."
-msgstr ""
+msgstr "自分のもの: 処理中のリクエストごとに 1 つ。"
 
 #: docs/c/pools.md
 msgid "One, of the library, for every request in flight."
-msgstr ""
+msgstr "処理中のすべてのリクエストに、ライブラリの 1 つ。"
 
 #: docs/c/pools.md
 msgid "The same as for one client: `kmip_<operation>`, `kmip_retire`."
-msgstr ""
+msgstr "1 つのクライアントと同じもの: `kmip_<operation>`、`kmip_retire`。"
 
 #: docs/c/pools.md
 msgid "`kmip_async_<operation>`, `kmip_async_retire` ([retiring](1))."
-msgstr ""
+msgstr "`kmip_async_<operation>`、`kmip_async_retire`（[廃止](1)）。"
 
 #: docs/c/pools.md
 msgid "Nothing more."
-msgstr ""
+msgstr "ほかに何もありません。"
 
 #: docs/c/pools.md
 msgid "The feature `async` of the library, which is on unless it was built without ([building](1))."
-msgstr ""
+msgstr "ライブラリの機能 `async`。除いてビルドした場合を除き、有効です（[ビルド](1)）。"
 
 #: docs/c/pools.md
 msgid "What both do when a connection is lost, and what is sent again, is the same as for one client: [connections.md](1)."
-msgstr ""
+msgstr "接続が失われたときに両方が何をするかと、何が再送されるかは、1 つのクライアントと同じです: [connections.md](1)。"
 
 #: docs/c/pools.md
 msgid "`kmip_pool_new` makes a pool of at most so many connections, from the same `kmip_options` as `kmip_connect`. Nothing is opened yet: connections are made when first needed."
-msgstr ""
+msgstr "`kmip_pool_new` は、`kmip_connect` と同じ `kmip_options` から、最大で指定した数の接続のプールを作ります。まだ何も開きません。接続は、最初に必要になったときに作られます。"
 
 #: docs/c/pools.md
 msgid "Each thread takes a client, uses it for one unit of work and gives it back:"
-msgstr ""
+msgstr "それぞれのスレッドがクライアントを取り出し、1 つの作業単位に使い、戻します。"
 
 #: docs/c/pools.md
 msgid "Takes a connection, waiting for one if all are in use. With `pool_wait_ms` set in the options, it waits at most that long and then fails with `KMIP_STATUS_POOL_TIMEOUT`."
-msgstr ""
+msgstr "接続を取り出します。すべて使用中なら、1 つ待ちます。オプションで `pool_wait_ms` を設定していれば、最長でその時間だけ待ち、その後 `KMIP_STATUS_POOL_TIMEOUT` で失敗します。"
 
 #: docs/c/pools.md
 msgid "The same without waiting: if every connection is in use it succeeds and `client` receives null."
-msgstr ""
+msgstr "待たずに同じことを行います。すべての接続が使用中なら、成功し、`client` は null を受け取ります。"
 
 #: docs/c/pools.md
 msgid "Gives a client of a pool back to it, still connected."
-msgstr ""
+msgstr "プールのクライアントを、接続したままプールに戻します。"
 
 #: docs/c/pools.md
 msgid "Sends one request without taking a client, as `kmip_send_with`: the pool takes one for it, waiting as `kmip_pool_get`, and has it back at the end, also after an error. For several requests one after another, take a client. From 1.5.0 on."
-msgstr ""
+msgstr "クライアントを取り出さずに、`kmip_send_with` のように 1 つのリクエストを送信します。プールが、`kmip_pool_get` と同じように待って 1 つを使い、エラーの後も含めて、最後に戻します。続けて送る複数のリクエストには、クライアントを取り出してください。1.5.0 以降。"
 
 #: docs/c/pools.md
 msgid "How many connections the pool may have."
-msgstr ""
+msgstr "プールが持てる接続の数。"
 
 #: docs/c/pools.md
 msgid "How many are open and not in use."
-msgstr ""
+msgstr "開いていて、使われていない数。"
 
 #: docs/c/pools.md
 msgid "How many it has lent and not had back. From 1.2.0 on."
-msgstr ""
+msgstr "貸し出して、まだ戻っていない数。1.2.0 以降。"
 
 #: docs/c/pools.md
 msgid "Check and describe a request as a client of the pool would send it ([diagnostics](1)), without a connection: none is opened or waited for. The version of KMIP is the one the first connection agreed on; before it, the newest of `versions`. From 1.4.0 on."
-msgstr ""
+msgstr "プールのクライアントが送信するとおりに、リクエストを検査し、記述します（[診断](1)）。接続は必要なく、開くことも、待つこともありません。KMIP のバージョンは、最初の接続が合意したもので、その前は `versions` の最新のものです。1.4.0 以降。"
 
 #: docs/c/pools.md
 msgid "Closes the pool and the clients it lent, each after the call it is in, from any thread. From then on `kmip_pool_get`, one that waits too, and every call of those clients fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. The clients, and then the pool, are still to be freed. From 1.5.0 on."
-msgstr ""
+msgstr "どのスレッドからでも、プールと、貸し出したクライアントを、それぞれ実行中の呼び出しの後に閉じます。以後、待っているものも含めて `kmip_pool_get` と、それらのクライアントのすべての呼び出しは `KMIP_STATUS_CONFIGURATION` で失敗し、何も送信されません。クライアントと、その後にプールは、まだ解放する必要があります。1.5.0 以降。"
 
 #: docs/c/pools.md
 msgid "Closes the pool, as `kmip_pool_close` does, and frees it: no other call may be using the pool. A client it lent may be freed before or after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`."
-msgstr ""
+msgstr "`kmip_pool_close` と同じようにプールを閉じ、解放します。ほかの呼び出しがプールを使っていてはなりません。貸し出したクライアントは、前に解放しても後に解放してもかまいません。それまで、その呼び出しは `KMIP_STATUS_CONFIGURATION` で失敗します。"
 
 #: docs/c/pools.md
 msgid "The pool itself can be used by every thread at once. A client taken from it is, like any client, for one thread at a time."
-msgstr ""
+msgstr "プール自体は、すべてのスレッドが同時に使えます。そこから取り出したクライアントは、ほかのクライアントと同じように、一度に 1 つのスレッドのためのものです。"
 
 #: docs/c/pools.md
 msgid "A client whose connection fails is not thrown away: it connects again by itself when next used."
-msgstr ""
+msgstr "接続に失敗したクライアントは捨てられません。次に使うときに、自動的に再接続します。"
 
 #: docs/c/pools.md
 msgid "What was changed on a lent client (a trace, a credential, a vendor, its settings) ends when it goes back: the pool lends every connection as it made it."
-msgstr ""
+msgstr "貸し出したクライアントで変えたもの（トレース、認証情報、ベンダー、設定）は、戻すと終わります。プールは、どの接続も、作ったときのとおりに貸し出します。"
 
 #: docs/c/pools.md
 msgid "[`pool.c`](1) is a complete program: eight threads encrypt through three connections."
-msgstr ""
+msgstr "[`pool.c`](1) は完全なプログラムです。8 つのスレッドが、3 つの接続を通して暗号化します。"
 
 #: docs/c/pools.md
 msgid "Without waiting: the asynchronous pool"
-msgstr ""
+msgstr "待たずに送信する: 非同期プール"
 
 #: docs/c/pools.md
 msgid "`kmip_async_<operation>` returns as soon as the request is read. The answer is given to a *completion function* of yours, on a thread the pool owns, where all the requests in flight advance: a hundred requests are one thread, not a hundred."
-msgstr ""
+msgstr "`kmip_async_<operation>` は、リクエストを読み取るとすぐに戻ります。レスポンスは、自分の *完了関数* に渡されます。プールが所有するスレッドで呼び出され、処理中のすべてのリクエストがそのスレッドで進みます。100 のリクエストに使うのは、100 ではなく 1 つのスレッドです。"
 
 #: docs/c/pools.md
 msgid "The completion functions, and what they share with the rest of the program:"
-msgstr ""
+msgstr "完了関数と、それがプログラムの残りと共有するもの:"
 
 #: docs/c/pools.md
 msgid "And the program that sends twenty requests and waits for them all:"
-msgstr ""
+msgstr "20 のリクエストを送信し、すべてを待つプログラム:"
 
 #: docs/c/pools.md
 msgid "A completion function has this shape, whatever the operation (`kmip_completion`):"
-msgstr ""
+msgstr "完了関数は、どの操作でもこの形です（`kmip_completion`）。"
 
 #: docs/c/pools.md
 msgid "The pointer given with the request. It must stay valid until the function has been called."
-msgstr ""
+msgstr "リクエストとともに渡したポインター。関数が呼び出されるまで、有効でなければなりません。"
 
 #: docs/c/pools.md
 msgid "How it went: what the blocking function would have returned."
-msgstr ""
+msgstr "結果: ブロッキングの関数が返したはずのもの。"
 
 #: docs/c/pools.md
 msgid "If it went well, the response structure of the operation: cast it to `const kmip_<operation>_response *` (its `size`, set by the library, says which fields it has). For `kmip_async_send_raw` and `kmip_async_send_operation`, the payload: a `const kmip_item *`; for `kmip_async_exchange`, the answer: a `const kmip_bytes *`; for `kmip_async_detect_profile`, a `const kmip_detected *`. Otherwise null."
-msgstr ""
+msgstr "成功した場合は、操作のレスポンスの構造体です。`const kmip_<operation>_response *` にキャストしてください（ライブラリが設定した `size` が、どのフィールドがあるかを示します）。`kmip_async_send_raw` と `kmip_async_send_operation` ではペイロードの `const kmip_item *`、`kmip_async_exchange` ではレスポンスの `const kmip_bytes *`、`kmip_async_detect_profile` では `const kmip_detected *` です。ほかの場合は null です。"
 
 #: docs/c/pools.md
 msgid "If it did not, the details. Otherwise null."
-msgstr ""
+msgstr "失敗した場合は、その詳細です。ほかの場合は null です。"
 
 #: docs/c/pools.md
 msgid "The rules a completion function lives by:"
-msgstr ""
+msgstr "完了関数の規則:"
 
 #: docs/c/pools.md
 msgid "It is called exactly once for each request that was accepted"
-msgstr ""
+msgstr "受け付けられたリクエストごとに、ちょうど 1 回呼び出される"
 
 #: docs/c/pools.md
 msgid "If `kmip_async_<operation>` itself fails (a request the library cannot read), the function is never called for it, and the error is returned the usual way. If the library loses a request it accepted (a defect: it panicked), the function is still called, with `KMIP_STATUS_INTERNAL`."
-msgstr ""
+msgstr "`kmip_async_<operation>` 自体が失敗した場合（ライブラリが読み取れないリクエスト）、それについて関数が呼び出されることは決してなく、エラーは普通の方法で返されます。受け付けたリクエストをライブラリが失った場合（欠陥: パニックを起こした）も、関数は `KMIP_STATUS_INTERNAL` とともに呼び出されます。"
 
 #: docs/c/pools.md
 msgid "It runs on the pool's thread, not on yours"
-msgstr ""
+msgstr "自分のスレッドではなく、プールのスレッドで実行される"
 
 #: docs/c/pools.md
 msgid "What it shares with the rest of the program needs a lock, as `count` above has."
-msgstr ""
+msgstr "プログラムの残りと共有するものには、上の `count` のようにロックが必要です。"
 
 #: docs/c/pools.md
 msgid "`response` and `error` are lent"
-msgstr ""
+msgstr "`response` と `error` は貸し出されたもの"
 
 #: docs/c/pools.md
 msgid "They live only during the call. Copy what is kept (`kmip_error_clone` for the error) and free nothing ([memory](1))."
-msgstr ""
+msgstr "呼び出しの間だけ存在します。保持するものはコピーし（エラーは `kmip_error_clone`）、何も解放しないでください（[メモリ](1)）。"
 
 #: docs/c/pools.md
 msgid "It may send more requests"
-msgstr ""
+msgstr "さらにリクエストを送信してもよい"
 
 #: docs/c/pools.md
 msgid "`kmip_async_<operation>` from inside it is fine, as `on_key_created` does."
-msgstr ""
+msgstr "`on_key_created` のように、中から `kmip_async_<operation>` を呼び出してかまいません。"
 
 #: docs/c/pools.md
 msgid "It must not block for long"
-msgstr ""
+msgstr "長くブロックしてはならない"
 
 #: docs/c/pools.md
 msgid "Every other answer waits for it."
-msgstr ""
+msgstr "ほかのすべてのレスポンスが、それを待ちます。"
 
 #: docs/c/pools.md
 msgid "It must not call `kmip_async_pool_free`"
-msgstr ""
+msgstr "`kmip_async_pool_free` を呼び出してはならない"
 
 #: docs/c/pools.md
 msgid "It waits for the pool, which is waiting for the function. `kmip_async_request_validate`, `kmip_async_request_preview` and the functions that [change the pool](1) are fine: they need no connection."
-msgstr ""
+msgstr "それはプールを待ち、プールは関数を待っています。`kmip_async_request_validate`、`kmip_async_request_preview` と、[プールを変更する](1)関数は、接続を必要としないので、呼び出してかまいません。"
 
 #: docs/c/pools.md
 msgid "Makes the pool and starts its thread. It opens the first connection now, to agree the KMIP version: if the server cannot be reached, this is what fails."
-msgstr ""
+msgstr "プールを作り、そのスレッドを起動します。KMIP のバージョンに合意するために、ここで最初の接続を開きます。サーバーに到達できなければ、これが失敗します。"
 
 #: docs/c/pools.md
 msgid "The same over [a transport of yours](1)."
-msgstr ""
+msgstr "[独自のトランスポート](1)の上の、同じもの。"
 
 #: docs/c/pools.md
 msgid "Waits until every request given has been answered and its function has returned, closes the connections and stops the thread. This is how a program waits for everything it sent."
-msgstr ""
+msgstr "渡されたすべてのリクエストに応答があり、その関数が戻るまで待ち、接続を閉じ、スレッドを止めます。送信したすべてをプログラムが待つ方法は、これです。"
 
 #: docs/c/pools.md
 msgid "Cancels the requests in flight given with a `user` ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "ある `user` とともに渡した、処理中のリクエストを取り消します（[下記](1)）。1.4.0 以降。"
 
 #: docs/c/pools.md
 msgid "The KMIP version the pool speaks."
-msgstr ""
+msgstr "プールが使っている KMIP バージョン。"
 
 #: docs/c/pools.md
 msgid "How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
-msgstr ""
+msgstr "持てる接続の数、開いていて空いている数、今リクエストに貸し出している数（1.2.0 以降）、終わっていないリクエストの数。リクエストは、レスポンスが届くまでではなく、完了関数が戻るまで数えられます。"
 
 #: docs/c/pools.md
 msgid "What every `kmip_async_<operation>` calls: the operation as a number, and with a `kmip_call` ([more than the fields of a request](1))."
-msgstr ""
+msgstr "すべての `kmip_async_<operation>` が呼び出すもの: 操作を番号で受け取り、`kmip_call` も受け取ります（[リクエストのフィールドのほか](1)）。"
 
 #: docs/c/pools.md
 msgid "`kmip_send_raw` through the pool: the completion's `response` is the payload as the server sent it, a `const kmip_item *` lent for the call ([diagnostics](1))."
-msgstr ""
+msgstr "プールを通した `kmip_send_raw`: 完了関数の `response` は、サーバーが送ったままのペイロードで、呼び出しの間だけ貸し出される `const kmip_item *` です（[診断](1)）。"
 
 #: docs/c/pools.md
 msgid "A payload the program writes, and a message it encoded itself ([messages](1))."
-msgstr ""
+msgstr "プログラムが書くペイロードと、自分でエンコードしたメッセージ（[メッセージ](1)）。"
 
 #: docs/c/pools.md
 msgid "A client of the pool to keep for several calls ([below](1)). From 1.5.0 on."
-msgstr ""
+msgstr "複数の呼び出しのために保持する、プールのクライアント（[下記](1)）。1.5.0 以降。"
 
 #: docs/c/pools.md
 msgid "Check and describe a request as the pool would send it, in the version of KMIP the pool speaks ([diagnostics](1)). They need no connection: they neither open one nor wait for one, send nothing, and may be called from any thread, a completion function included."
-msgstr ""
+msgstr "プールが使う KMIP バージョンで、プールが送信するとおりに、リクエストを検査し、記述します（[診断](1)）。接続は必要ありません。開くことも、待つこともなく、何も送信せず、完了関数も含めて、どのスレッドからでも呼び出せます。"
 
 #: docs/c/pools.md
 msgid "A batch through the pool ([batches](1))."
-msgstr ""
+msgstr "プールを通したバッチ（[バッチ](1)）。"
 
 #: docs/c/pools.md
 msgid "`kmip_retire` through the pool: its requests are sent one after the other on one of its connections, and the completion receives the `kmip_destroy_response` ([retiring an object](1))."
-msgstr ""
+msgstr "プールを通した `kmip_retire`: リクエストは 1 つの接続で順に送信され、完了関数が `kmip_destroy_response` を受け取ります（[オブジェクトの廃止](1)）。"
 
 #: docs/c/pools.md
 msgid "`kmip_profile_detect` through the pool: the completion's `response` is the `const kmip_detected *`, lent for the call; the profiles it gives live as long as the program, its texts are copied to be kept, and it is not freed ([detecting the server's profile](1)). Only a suggestion: the pool goes on as it was."
-msgstr ""
+msgstr "プールを通した `kmip_profile_detect`: 完了関数の `response` は `const kmip_detected *` で、呼び出しの間だけ貸し出されます。それが返すプロファイルはプログラムが終わるまで存在し、テキストは保持するためにコピーし、それ自体は解放しません（[サーバーのプロファイルの検出](1)）。提案にすぎず、プールは以前のまま続きます。"
 
 #: docs/c/pools.md
 msgid "The pool can be used by every thread at once. More requests than connections is fine: the ones that do not have a connection yet wait for one inside the pool, without blocking the caller."
-msgstr ""
+msgstr "プールは、すべてのスレッドが同時に使えます。接続より多いリクエストがあってもかまいません。まだ接続のないものは、呼び出し元をブロックせずに、プールの中で待ちます。"
 
 #: docs/c/pools.md
 msgid "There is no way to be told from another event loop (a file descriptor to poll): the completion function is the only notification. A program with its own event loop has the function wake it up."
-msgstr ""
+msgstr "別のイベントループから通知を受ける方法（ポーリングするファイル記述子）はありません。通知は完了関数だけです。独自のイベントループを持つプログラムは、その関数でループを起こします。"
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_cancel` cancels the requests in flight that were given with a `user`, and returns how many: give each request a `user` of its own to cancel one alone. It returns 0 if they had all been answered."
-msgstr ""
+msgstr "`kmip_async_pool_cancel` は、ある `user` とともに渡した処理中のリクエストを取り消し、その数を返します。1 つだけを取り消すには、それぞれのリクエストに専用の `user` を渡してください。すべてに応答があった場合は 0 を返します。"
 
 #: docs/c/pools.md
 msgid "The completion function is still called once, on the pool's thread, soon after; it is what says that `user` can be freed. Its status is `KMIP_STATUS_CANCELLED`, unless the answer arrived first."
-msgstr ""
+msgstr "完了関数は、それでも、直後にプールのスレッドで 1 回呼び出されます。`user` を解放してよいことは、これで分かります。先にレスポンスが届いた場合を除き、ステータスは `KMIP_STATUS_CANCELLED` です。"
 
 #: docs/c/pools.md
 msgid "A request that was waiting for a connection, or whose request hook was being asked, is not sent, and `kmip_error_nothing_was_sent` says so. The connection of one already sent is closed before its completion function is called, and the next request opens another. **The server may have done it all the same**, or be doing it: cancelling undoes nothing there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1))."
-msgstr ""
+msgstr "接続を待っていたか、リクエストフックに問い合わせている途中だったリクエストは送信されず、`kmip_error_nothing_was_sent` がそれを示します。すでに送信したリクエストの接続は、完了関数が呼び出される前に閉じられ、次のリクエストが別の接続を開きます。**それでも、サーバーが行った可能性**、または行っている途中である可能性があります。取り消しても、サーバーの側では何も元に戻りません。調べるには、もう一度送信する前に、作ったものを付けた名前で *Locate* で探すか、変更したものの状態を読み取ってください（[何かが送信されたか](1)）。"
 
 #: docs/c/pools.md
 msgid "A batch and a `kmip_async_retire` are cancelled the same way; the requests that a retire had not sent yet are not sent, nor is its hook asked about them."
-msgstr ""
+msgstr "バッチと `kmip_async_retire` も、同じように取り消されます。廃止がまだ送信していなかったリクエストは、送信されず、フックに問い合わせられることもありません。"
 
 #: docs/c/pools.md
 msgid "A connection with nothing under way stays in the pool: that of a request its hook cancelled, or of a retire between two of its requests. So does a transport of your own."
-msgstr ""
+msgstr "進行中のものがない接続は、プールに残ります: フックが取り消したリクエストの接続や、2 つのリクエストの間にある廃止の接続です。独自のトランスポートも同じです。"
 
 #: docs/c/pools.md
 msgid "Never give the `user` of a request whose function has returned: a new request may have the same address."
-msgstr ""
+msgstr "関数が戻ったリクエストの `user` を、決して渡さないでください。新しいリクエストが同じアドレスを持つことがあります。"
 
 #: docs/c/pools.md
 msgid "A `kmip_client` and a `kmip_pool` have no way to: the request is bounded by `exchange_timeout_ms`."
-msgstr ""
+msgstr "`kmip_client` と `kmip_pool` に取り消す方法はありません。リクエストは `exchange_timeout_ms` で制限します。"
 
 #: docs/c/pools.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, take a client from the pool and give it back at the end. From 1.5.0 on."
-msgstr ""
+msgstr "それぞれのリクエストは、空いている接続のどれかを使います。サーバーが接続に結び付けるセッションのように、同じ接続を通さなければならない複数のリクエストには、プールからクライアントを取り出し、最後に戻してください。1.5.0 以降。"
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_get(pool, on_client, user, &error)` asks for it. The function it takes is a `kmip_async_client_completion`: as any completion, but **the client is yours**, to free with `kmip_async_client_free`, also if you had stopped waiting for it."
-msgstr ""
+msgstr "`kmip_async_pool_get(pool, on_client, user, &error)` がそれを求めます。受け取る関数は `kmip_async_client_completion` で、ほかの完了関数と同じですが、**クライアントは自分のもの** になり、待つのをやめていた場合も、`kmip_async_client_free` で解放します。"
 
 #: docs/c/pools.md
 msgid "**Its calls go one after the other**, however many you give at once."
-msgstr ""
+msgstr "同時にいくつ渡しても、**その呼び出しは順に実行されます**。"
 
 #: docs/c/pools.md
 msgid "**It is one connection less for the others** until it is freed. If all are in use, `kmip_async_pool_get` waits for one, as long as `pool_wait_ms` says; it is a request in flight, which `kmip_async_pool_cancel` ends. A cancel that comes too late does not lose the client: the function is called with it."
-msgstr ""
+msgstr "解放するまで、**ほかが使える接続が 1 つ減ります**。すべてが使用中なら、`kmip_async_pool_get` は、`pool_wait_ms` が示す時間まで 1 つを待ちます。これは処理中のリクエストで、`kmip_async_pool_cancel` で終わらせられます。取り消しが間に合わなくても、クライアントは失われません。関数は、クライアントとともに呼び出されます。"
 
 #: docs/c/pools.md
 msgid "**What you change through it is its own** (a credential, the settings, the trace, the request hook) and ends when it goes back."
-msgstr ""
+msgstr "**それを通して変更したことは、それ自身だけのものです**（認証情報、設定、トレース、リクエストフック）。戻すと終わります。"
 
 #: docs/c/pools.md
 msgid "**If its connection is lost**, or a call of it is cancelled half way, its next call opens another, as in a pool. What the server kept of the first is gone."
-msgstr ""
+msgstr "**接続が失われた場合**、またはその呼び出しが途中で取り消された場合は、プールと同じように、次の呼び出しが別の接続を開きます。サーバーが最初の接続のために保持していたものは失われます。"
 
 #: docs/c/pools.md
 msgid "`kmip_async_client_free` never waits, and may be called in a completion function: the calls in flight end first."
-msgstr ""
+msgstr "`kmip_async_client_free` が待つことは決してなく、完了関数の中で呼び出してもかまいません。処理中の呼び出しは先に終わります。"
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_free` closes the clients too: from then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. It does not wait for them to be freed, and the connection of each, and the thread of the pool, end when the last of them is. Free them before, for nothing to be left."
-msgstr ""
+msgstr "`kmip_async_pool_free` は、クライアントも閉じます。以後、その呼び出しは `KMIP_STATUS_CONFIGURATION` で失敗し、何も送信されません。クライアントが解放されるのは待たず、それぞれの接続とプールのスレッドは、最後のクライアントが解放されると終わります。何も残さないためには、先にクライアントを解放してください。"
 
 #: docs/c/pools.md
 msgid "What the options said can be changed while the pool is used:"
-msgstr ""
+msgstr "オプションで指定したものは、プールを使っている間に変えられます。"
 
 #: docs/c/pools.md
 msgid "The credentials sent with every request: a ticket that is renewed, for one."
-msgstr ""
+msgstr "すべてのリクエストとともに送る認証情報: たとえば、更新されるチケット。"
 
 #: docs/c/pools.md
 msgid "One more product the server is ([vendors](1))."
-msgstr ""
+msgstr "サーバーがどの製品であるかを、さらに 1 つ（[ベンダー](1)）。"
 
 #: docs/c/pools.md
 msgid "What is done with attributes the library cannot read."
-msgstr ""
+msgstr "ライブラリが読み取れない属性をどうするか。"
 
 #: docs/c/pools.md
 msgid "How messages are written and read, as one `kmip_settings`; a field that is 0 stays as it was. `kmip_async_pool_settings` reads them back."
-msgstr ""
+msgstr "メッセージの書き方と読み取り方を、1 つの `kmip_settings` で指定します。0 のフィールドは、以前のままです。`kmip_async_pool_settings` が読み返します。"
 
 #: docs/c/pools.md
 msgid "The function told what the requests do; null removes it."
-msgstr ""
+msgstr "リクエストが行うことを伝えられる関数。null では取り除きます。"
 
 #: docs/c/pools.md
 msgid "The function asked about every request before it leaves ([checking requests](1)); null removes it. A pool [over a transport](2), which has no options, is given its hook here."
-msgstr ""
+msgstr "送信前のすべてのリクエストについて問い合わせられる関数（[リクエストの検査](1)）。null では取り除きます。オプションのない、[トランスポートの上](2)のプールには、ここでフックを渡します。"
 
 #: docs/c/pools.md
 msgid "Each takes what the function of the same name for a client takes ([changing a connected client](1))."
-msgstr ""
+msgstr "それぞれ、クライアント用の同じ名前の関数と同じものを受け取ります（[接続済みのクライアントの変更](1)）。"
 
 #: docs/c/pools.md
 msgid "Any thread may call them, a completion function included. They do not wait and send nothing."
-msgstr ""
+msgstr "完了関数も含めて、どのスレッドからでも呼び出せます。待つことはなく、何も送信しません。"
 
 #: docs/c/pools.md
 msgid "A change holds for the requests that take a connection after it, over a connection that was already open or a new one. A request already on a connection keeps what it had. `kmip_async_request_validate` and `kmip_async_request_preview` see the change at once."
-msgstr ""
+msgstr "変更は、すでに開いていた接続でも新しい接続でも、その後に接続を使い始めるリクエストに適用されます。すでに接続を使っているリクエストは、それまでのものを保ちます。`kmip_async_request_validate` と `kmip_async_request_preview` には、すぐに変更が反映されます。"
 
 #: docs/c/pools.md
 msgid "**The old trace function** may still be called by the requests sent before `kmip_async_pool_set_trace` returned, each until its completion function is called. After the last of those completions, the old function and its `user` can be freed. `kmip_async_pool_in_flight` saying 0 once, after the change, is enough to know; so is `kmip_async_pool_free` having returned."
-msgstr ""
+msgstr "**古いトレース関数** は、`kmip_async_pool_set_trace` が戻る前に送信されたリクエストによって、それぞれの完了関数が呼び出されるまで、まだ呼び出されることがあります。それらの最後の完了の後は、古い関数とその `user` を解放できます。変更の後で `kmip_async_pool_in_flight` が 1 回でも 0 を返せば、それで十分に分かります。`kmip_async_pool_free` が戻ったことでも分かります。"
 
 #: docs/c/pools.md
 msgid "**The old request hook** is free at the same moment as an old trace, and not before the `kmip_async_request_validate` and `kmip_async_request_preview` in progress have returned, which call it too. Until then it judges the requests that were already on a connection: no request is sent unjudged because of the change."
-msgstr ""
+msgstr "**古いリクエストフック** は、古いトレースと同じ時点で解放できますが、実行中の `kmip_async_request_validate` と `kmip_async_request_preview` が戻る前には解放できません。これらもフックを呼び出すためです。それまで、すでに接続を使っていたリクエストを判定します。変更のために、判定されずに送信されるリクエストはありません。"
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_over` makes a pool of one connection that carries its messages through functions of yours, as `kmip_client_over` does for a client ([custom transports](1)), without blocking: `exchange` starts sending and returns, and the answer is given later."
-msgstr ""
+msgstr "`kmip_async_pool_over` は、`kmip_client_over` がクライアントについて行うように（[独自のトランスポート](1)）、自分の関数を通してメッセージを運ぶ、1 つの接続のプールを作ります。ブロックはしません。`exchange` は送信を始めて戻り、レスポンスは後で渡します。"
 
 #: docs/c/pools.md
 msgid "Called on the pool's thread, once for each message, one at a time. It must not block: no other answer is delivered meanwhile."
-msgstr ""
+msgstr "プールのスレッドで、メッセージごとに 1 回、一度に 1 つずつ呼び出されます。ブロックしてはなりません。その間、ほかのレスポンスは届けられません。"
 
 #: docs/c/pools.md
 msgid "The bytes of the request"
-msgstr ""
+msgstr "リクエストのバイト列"
 
 #: docs/c/pools.md
 msgid "Live only until `exchange` returns. Copy what is needed later, and erase the copy: it can carry a key or a password."
-msgstr ""
+msgstr "`exchange` が戻るまでしか存在しません。後で必要なものはコピーし、コピーは消去してください。鍵またはパスワードを含むことがあります。"
 
 #: docs/c/pools.md
 msgid "Yours from the moment `exchange` is called. Give it back **exactly once**, with `kmip_async_reply_set`, `kmip_async_reply_fail` or `kmip_async_reply_fail_unsent`, inside `exchange` or later, from any thread. They free it."
-msgstr ""
+msgstr "`exchange` が呼び出された時点から自分のものです。`kmip_async_reply_set`、`kmip_async_reply_fail`、`kmip_async_reply_fail_unsent` のどれかで、`exchange` の中か後で、どのスレッドからでも、**ちょうど 1 回** 返してください。それらの関数が解放します。"
 
 #: docs/c/pools.md
 msgid "`kmip_async_reply_fail_unsent` says it, for what the transport finds before it writes: the call fails with `KMIP_STATUS_CONFIGURATION`, and the pool keeps the transport for the next one. From 1.5.0 on."
-msgstr ""
+msgstr "書き出す前にトランスポートが気付いたものは、`kmip_async_reply_fail_unsent` で示します。呼び出しは `KMIP_STATUS_CONFIGURATION` で失敗し、プールは次のためにトランスポートを保ちます。1.5.0 以降。"
 
 #: docs/c/pools.md
 msgid "An answer that comes late"
-msgstr ""
+msgstr "遅れて来るレスポンス"
 
 #: docs/c/pools.md
 msgid "If the call ran out of time or was cancelled, or the pool was freed, the answer is ignored and the reply is freed. A late reply must still be given, or it leaks."
-msgstr ""
+msgstr "呼び出しが時間切れになったか取り消された場合、またはプールが解放された場合、レスポンスは無視され、返信は解放されます。遅れた返信も渡さなければならず、渡さなければリークします。"
 
 #: docs/c/pools.md
 msgid "An answer that never comes"
-msgstr ""
+msgstr "決して来ないレスポンス"
 
 #: docs/c/pools.md
 msgid "The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of its `kmip_call`. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
-msgstr ""
+msgstr "呼び出しは、120 秒の後、またはその `kmip_call` の `exchange_timeout_ms` の後に、`KMIP_STATUS_TIMEOUT` で失敗します。それまで、`kmip_async_pool_free` はそれを待ちます。制限のない（負の値の）呼び出しは、返信が渡されるまで待ち、解放も同じです。"
 
 #: docs/c/pools.md
 msgid "Called once, when no more messages will be given: when an exchange fails, runs out of time or is cancelled, before that request's completion function; when the pool is freed, before `kmip_async_pool_free` returns; or by `kmip_async_pool_over` when it fails after taking the transport. It runs on the pool's thread, or on the one that frees or makes the pool. Not called if the structure is refused (a `size` not set, no `exchange`). May be null."
-msgstr ""
+msgstr "もうメッセージが渡されないときに、1 回だけ呼び出されます。やり取りが失敗したか、時間切れになったか、取り消されたときは、そのリクエストの完了関数の前に。プールが解放されるときは、`kmip_async_pool_free` が戻る前に。または、トランスポートを引き取った後に失敗した `kmip_async_pool_over` によって。プールのスレッド、またはプールを解放するか作るスレッドで実行されます。構造体が拒否された場合（`size` が設定されていない、`exchange` がない）は、呼び出されません。null でもかまいません。"
 
 #: docs/c/pools.md
 msgid "Must stay valid until `close` has been called. A reply still not given does not need it."
-msgstr ""
+msgstr "`close` が呼び出されるまで、有効でなければなりません。まだ渡していない返信には、必要ありません。"
 
 #: docs/c/pools.md
 msgid "As in [`kmip_transport`](1): messages in JSON or XML, and what `kmip_async_pool_copy_tls_details` says. From 1.4.0 on."
-msgstr ""
+msgstr "[`kmip_transport`](1) と同じ: JSON または XML のメッセージと、`kmip_async_pool_copy_tls_details` が示すもの。1.4.0 以降。"
 
 #: docs/c/pools.md
 msgid "As in `kmip_transport`: called each time `kmip_async_pool_copy_tls_details` asks while no request is under way, on its thread, and once when the pool is made. From 1.5.0 on."
-msgstr ""
+msgstr "`kmip_transport` と同じ: 進行中のリクエストがないときに `kmip_async_pool_copy_tls_details` が尋ねるたびに、そのスレッドで呼び出され、プールを作るときにも 1 回呼び出されます。1.5.0 以降。"
 
 #: docs/c/pools.md
 msgid "Told, before the `exchange` of a call with an `exchange_timeout_ms` of its own, the milliseconds that exchange may take (negative: no limit). For a transport that passes it on: the pool ends the exchange by itself. On the pool's thread; it must not block. May be null. From 1.5.0 on."
-msgstr ""
+msgstr "独自の `exchange_timeout_ms` を持つ呼び出しの `exchange` の前に、そのやり取りにかけてよいミリ秒数を受け取ります（負の値: 制限なし）。それをさらに伝えるトランスポートのためのもので、やり取りはプールが自分で終わらせます。プールのスレッドで呼び出され、ブロックしてはなりません。null でもかまいません。1.5.0 以降。"
 
 #: docs/c/pools.md
 msgid "With 0, `kmip_async_pool_over` asks the server and waits for the answer: it must not depend on the thread that made the call (an event loop of yours, for one)."
-msgstr ""
+msgstr "0 の場合、`kmip_async_pool_over` はサーバーに尋ね、レスポンスを待ちます。レスポンスが、呼び出しを行ったスレッド（たとえば独自のイベントループ）に依存してはなりません。"
 
 #: docs/c/pools.md
 msgid "The pool cannot open the transport again. After `close`, every later request fails with `KMIP_STATUS_CONNECTION` without sending anything: free the pool and make another over a new transport."
-msgstr ""
+msgstr "プールはトランスポートを開き直せません。`close` の後は、以後のすべてのリクエストが、何も送信せずに `KMIP_STATUS_CONNECTION` で失敗します。プールを解放し、新しいトランスポートの上に別のものを作ってください。"
 
 #: docs/c/pools.md
 msgid "[`async_pool.c`](1) is a complete program, with a condition variable to wait for the answers without freeing the pool."
-msgstr ""
+msgstr "[`async_pool.c`](1) は、プールを解放せずにレスポンスを待つために条件変数を使う、完全なプログラムです。"
 
 #: docs/c/server-requests.md
 msgid "Part of the [C guide](1). KMIP has five *server-to-client* operations, in which the server sends the request and the client answers:"
-msgstr ""
+msgstr "[C のガイド](1)の一部です。KMIP には、サーバーがリクエストを送り、クライアントが応答する、5 つの *サーバーからクライアントへの* 操作があります。"
 
 #: docs/c/server-requests.md
 msgid "Your `on_put`."
@@ -5911,79 +5911,79 @@ msgstr "自分の `on_notify`。"
 
 #: docs/c/server-requests.md
 msgid "The library; your `on_query` to say more."
-msgstr ""
+msgstr "ライブラリ。さらに示すには自分の `on_query`。"
 
 #: docs/c/server-requests.md
 msgid "To read them, set `on_message_extensions` of `kmip_handler` (from 1.5.0 on). It is called once for each request that has any, before any request of the message is performed, with the operation, a structure whose items are the extensions (`kmip_message_extension_from_item` reads each, and `kmip_message_extension_to_item` makes one), the KMIP version, and the structure the extensions for the response are added to with `kmip_item_add`. Both structures are the library's. It returns 0 if it understood every one that is critical. If it did not, it returns `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same reason when none is critical means that they are ignored. Any other reason refuses the whole message."
-msgstr ""
+msgstr "それらを読み取るには、`kmip_handler` の `on_message_extensions` を設定します（1.5.0 以降）。それがあるリクエストごとに 1 回、メッセージのどのリクエストも実行される前に呼び出されます。受け取るのは、操作、拡張をアイテムとして持つ構造体（それぞれを `kmip_message_extension_from_item` が読み取り、`kmip_message_extension_to_item` が作ります）、KMIP バージョン、レスポンス用の拡張を `kmip_item_add` で追加する構造体です。どちらの構造体もライブラリのものです。クリティカルなものをすべて理解した場合は 0 を返します。理解しなかった場合は `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION` を返し、メッセージ全体が拒否されます。クリティカルなものがない場合に同じ理由を返すと、拡張は無視されます。ほかの理由では、メッセージ全体が拒否されます。"
 
 #: docs/c/server-requests.md
 msgid "A server opens connections to clients that listen for it. This program accepts them and prints what arrives. It is [`listener.c`](1), and like the first program of the guide it uses nothing of the other examples."
-msgstr ""
+msgstr "サーバーは、待ち受けているクライアントに接続を開きます。このプログラムは、それを受け入れ、届いたものを表示します。[`listener.c`](1) で、ガイドの最初のプログラムと同じように、ほかのサンプルのものを使っていません。"
 
 #: docs/c/server-requests.md
 msgid "When a server connects, sends a *Put* with a 256-bit key and then a *Notify*, and closes:"
-msgstr ""
+msgstr "サーバーが接続し、256 ビットの鍵を持つ *Put* と、次に *Notify* を送り、閉じた場合:"
 
 #: docs/c/server-requests.md
 msgid "That output is from the tests, where this library's own client plays the server's part on the loopback interface: the address and the port are the test's."
-msgstr ""
+msgstr "この出力はテストのもので、このライブラリ自身のクライアントが、ループバックインターフェイス上でサーバーの役を務めています。アドレスとポートはテストのものです。"
 
 #: docs/c/server-requests.md
 msgid "The handler"
-msgstr ""
+msgstr "ハンドラー"
 
 #: docs/c/server-requests.md
 msgid "A `kmip_handler` is five functions and a `user` pointer given to each. It starts from `KMIP_HANDLER_INIT`, which sets its `size`, as every structure does. A function that is null is answered by the library: *Put* and *Notify* are refused as not supported, *Query* gets the library's own answer. The fourth, `on_message`, answers nothing: it is told the KMIP version (`KMIP_VERSION_*`) of each message the server sends, before the other functions are called for its requests. The fifth, `on_message_extensions`, is explained at the start of this page."
-msgstr ""
+msgstr "`kmip_handler` は、5 つの関数と、それぞれに渡される `user` ポインターです。すべての構造体と同じように、`size` を設定する `KMIP_HANDLER_INIT` から始めます。null の関数にはライブラリが応答します。*Put* と *Notify* は対応していないものとして拒否し、*Query* にはライブラリ自身の応答を返します。4 つ目の `on_message` は、何にも応答しません。リクエストのためにほかの関数が呼び出される前に、サーバーが送る各メッセージの KMIP バージョン（`KMIP_VERSION_*`）を受け取ります。5 つ目の `on_message_extensions` は、このページの初めで説明しています。"
 
 #: docs/c/server-requests.md
 msgid "Return 0"
-msgstr ""
+msgstr "0 を返す"
 
 #: docs/c/server-requests.md
 msgid "The request is accepted: the server is told *Success*."
-msgstr ""
+msgstr "リクエストを受け入れます。サーバーには *Success* が伝えられます。"
 
 #: docs/c/server-requests.md
 msgid "Return a `KMIP_RESULT_REASON_*`"
-msgstr ""
+msgstr "`KMIP_RESULT_REASON_*` を返す"
 
 #: docs/c/server-requests.md
 msgid "The request is refused with that *Result Reason*, and with the *Result Message* given to `kmip_refusal_set_message`, if any."
-msgstr ""
+msgstr "リクエストを、その *Result Reason* と、`kmip_refusal_set_message` に渡した *Result Message*（あれば）で拒否します。"
 
 #: docs/c/server-requests.md
 msgid "The request (`put`, `notification`)"
-msgstr ""
+msgstr "リクエスト（`put`、`notification`）"
 
 #: docs/c/server-requests.md
 msgid "The same structure a client would fill to send that operation, filled by the library. It is lent: it and everything it points to live only during the call ([memory](1)). The key material of a *Put* is erased afterwards."
-msgstr ""
+msgstr "クライアントがその操作を送るために値を入れるのと同じ構造体で、ライブラリが値を入れます。貸し出されたもので、それと、それが指すすべては、呼び出しの間だけ存在します（[メモリ](1)）。*Put* の鍵マテリアルは、その後に消去されます。"
 
 #: docs/c/server-requests.md
 msgid "To keep an object"
-msgstr ""
+msgstr "オブジェクトを保持するには"
 
 #: docs/c/server-requests.md
 msgid "`kmip_item_clone(put->object)`: a copy to free with `kmip_item_free`."
-msgstr ""
+msgstr "`kmip_item_clone(put->object)`: `kmip_item_free` で解放するコピー。"
 
 #: docs/c/server-requests.md
 msgid "The thread"
-msgstr ""
+msgstr "スレッド"
 
 #: docs/c/server-requests.md
 msgid "The functions are called by the thread that is inside `kmip_connection_serve`, one at a time."
-msgstr ""
+msgstr "関数は、`kmip_connection_serve` の中にいるスレッドが、一度に 1 つずつ呼び出します。"
 
 #: docs/c/server-requests.md
 msgid "A handler function for *Put* and *Notify* is not told the KMIP version of the request. `on_message` is: keep the version it receives in `user` for `kmip_object_key_bytes`, which needs it, or read the *Key Material* straight from the item with `kmip_item_find`, as the example does."
-msgstr ""
+msgstr "*Put* と *Notify* のハンドラー関数は、リクエストの KMIP バージョンを受け取りません。`on_message` は受け取ります。それが必要な `kmip_object_key_bytes` のために、受け取ったバージョンを `user` に保持するか、サンプルのように、`kmip_item_find` でアイテムから *Key Material* を直接読み取ってください。"
 
 #: docs/c/server-requests.md
 msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `kmip_listener_bind` fails with `KMIP_STATUS_CONFIGURATION`. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
-msgstr ""
+msgstr "リスナーは TLS サーバーです。提示する証明書と、受け入れるサーバーの証明書に署名した認証局を渡さなければなりません。どちらかがなければ、`kmip_listener_bind` は `KMIP_STATUS_CONFIGURATION` で失敗します。**その認証局の証明書を持つサーバーだけが入れます**。ここに届くのは、信頼して使う鍵マテリアルだからです。"
 
 #: docs/c/server-requests.md
 msgid "Field of `kmip_listener_options`"
@@ -5991,135 +5991,135 @@ msgstr "`kmip_listener_options` のフィールド"
 
 #: docs/c/server-requests.md
 msgid "Where to listen: `\"0.0.0.0:5696\"`. Port 0 lets the system choose; `kmip_listener_port` says which it chose."
-msgstr ""
+msgstr "待ち受ける場所: `\"0.0.0.0:5696\"`。ポート 0 ではシステムが選び、`kmip_listener_port` がどれかを示します。"
 
 #: docs/c/server-requests.md
 msgid "The authorities whose servers are accepted: those of all of them."
-msgstr ""
+msgstr "サーバーを受け入れる認証局: 指定したすべてのもの。"
 
 #: docs/c/server-requests.md
 msgid "The encoding of the messages, straight over TLS: a `KMIP_ENCODING_*`."
-msgstr ""
+msgstr "TLS で直接運ぶ場合の、メッセージのエンコーディング: `KMIP_ENCODING_*`。"
 
 #: docs/c/server-requests.md
 msgid "How long to wait for a server to speak, and so for its next request. Negative: forever."
-msgstr ""
+msgstr "サーバーからの送信を待つ時間、つまりその次のリクエストを待つ時間。負の値: 無制限。"
 
 #: docs/c/server-requests.md
 msgid "How long `kmip_listener_accept` waits for a server to connect before it returns `KMIP_STATUS_TIMEOUT`, after which the listener is still usable: accept again. `KMIP_NO_WAIT` (from 1.5.0 on): it does not wait, and takes a server that has already connected. Another negative: for as long as it takes. Either way `kmip_listener_close` interrupts the wait."
-msgstr ""
+msgstr "サーバーが接続するのを `kmip_listener_accept` が待つ時間。過ぎると `KMIP_STATUS_TIMEOUT` を返しますが、リスナーはまだ使えます。もう一度受け入れてください。`KMIP_NO_WAIT`（1.5.0 以降）: 待たずに、すでに接続しているサーバーを受け入れます。ほかの負の値: 必要なだけ待ちます。どの場合も、`kmip_listener_close` で中断されます。"
 
 #: docs/c/server-requests.md
 msgid "0: 120 seconds, or `timeout_ms` if that is longer; none if that is off"
-msgstr ""
+msgstr "0: 120 秒、または `timeout_ms` のほうが長ければその値。それが無効ならなし"
 
 #: docs/c/server-requests.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `kmip_connection_serve` returns `KMIP_STATUS_TIMEOUT` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout_ms`. Negative: no bound beyond `timeout_ms` for each read and write. From 1.2.0 on."
-msgstr ""
+msgstr "接続で、最初のバイトから最後のバイトまで、メッセージ全体にかけてよい時間。バイトがどのように分かれて届いても適用されます。受け取るもの（HTTPS ではリクエスト全体）と、送るレスポンスが対象です。過ぎると、`kmip_connection_serve` は `KMIP_STATUS_TIMEOUT` を返し、接続は閉じられるので、ときどき 1 バイトずつ送る相手が占有することはできません。次のメッセージを待つ時間は含まれません。それは `timeout_ms` です。負の値: それぞれの読み取りと書き込みの `timeout_ms` のほかに制限はありません。1.2.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "The oldest TLS accepted from whoever connects: `KMIP_TLS_1_2` or `KMIP_TLS_1_3`. With `KMIP_TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`KMIP_STATUS_TLS` from `kmip_listener_accept`). From 1.2.0 on."
-msgstr ""
+msgstr "接続してくる相手から受け入れる、最も古い TLS: `KMIP_TLS_1_2` または `KMIP_TLS_1_3`。`KMIP_TLS_1_3` では、TLS 1.2 だけを提示する相手はハンドシェイクに失敗します（`kmip_listener_accept` からの `KMIP_STATUS_TLS`）。1.2.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `kmip_options`. Whoever shares none fails the handshake; a list OpenSSL does not accept fails `kmip_listener_bind` with `KMIP_STATUS_CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "受け入れる TLS 1.2 の暗号スイートと TLS 1.3 の暗号スイート。それぞれ OpenSSL の構文で書く、`kmip_options` と同じ、2 つの設定です。共通のものがない相手はハンドシェイクに失敗します。OpenSSL が受け付けない一覧では、`kmip_listener_bind` が `KMIP_STATUS_CONFIGURATION` で失敗します。KMIP Profiles 2.1（3.1.2）は、TLS 1.2 で `\"AES256-SHA256:AES128-SHA256\"` を必須としますが、デフォルトには含まれていません。1.2.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "The largest and most deeply nested request read. The depth is at most 128."
-msgstr ""
+msgstr "読み取る最大のリクエストと最も深いネスト。深さは最大 128 です。"
 
 #: docs/c/server-requests.md
 msgid "null: the forms of the standard"
-msgstr ""
+msgstr "null: 標準の形式"
 
 #: docs/c/server-requests.md
 msgid "In JSON and XML, a `kmip_naming`: the forms the answers are written in, how strictly the requests are read, and which products' names are understood ([options](1))."
-msgstr ""
+msgstr "JSON と XML での `kmip_naming`: レスポンスを書く形式、リクエストをどれだけ厳密に読み取るか、どの製品の名前を理解するか（[オプション](1)）。"
 
 #: docs/c/server-requests.md
 msgid "Whether the program is told of a request over HTTPS whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([below](1)). From 1.5.0 on."
-msgstr ""
+msgstr "JSON または XML を読み取れない HTTPS のリクエストに `400 Bad Request` を返す代わりに、プログラムに伝えて応答を任せるかどうか（[下記](1)）。1.5.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "In the four times a 0 is one not given: its default. A negative one is no limit."
-msgstr ""
+msgstr "4 つの時間では、0 は指定なしで、デフォルトになります。負の値は制限なしです。"
 
 #: docs/c/server-requests.md
 msgid "Starts listening."
-msgstr ""
+msgstr "待ち受けを始めます。"
 
 #: docs/c/server-requests.md
 msgid "The port it listens at."
-msgstr ""
+msgstr "待ち受けているポート。"
 
 #: docs/c/server-requests.md
 msgid "The whole address, `\"127.0.0.1:5697\"`, to free with `kmip_string_free`. From 1.4.0 on."
-msgstr ""
+msgstr "アドレスの全体、`\"127.0.0.1:5697\"`。`kmip_string_free` で解放します。1.4.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "Whether `kmip_listener_close` was called: nothing is accepted any more. Any thread may ask. From 1.4.0 on."
-msgstr ""
+msgstr "`kmip_listener_close` が呼び出されたかどうか: もう何も受け入れません。どのスレッドからでも調べられます。1.4.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "Whether a listener with those `kmip_listener_options` asks whoever connects for a certificate its authorities sign: true unless `insecure_accept_anyone` is set. For a program that takes its options from elsewhere and must not start open to anyone. From 1.4.0 on."
-msgstr ""
+msgstr "その `kmip_listener_options` を使うリスナーが、接続してくる相手に、認証局が署名した証明書を求めるかどうか: `insecure_accept_anyone` を設定していなければ true です。別のところからオプションを受け取り、誰にでも開いた状態で起動してはならないプログラムのためのものです。1.4.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "Waits for a server to connect and does the TLS handshake with it. It waits for `accept_timeout_ms` (5 minutes unless told otherwise) and then returns `KMIP_STATUS_TIMEOUT`: accept again. Once the listener is closed it returns `KMIP_STATUS_LISTENER_CLOSED`."
-msgstr ""
+msgstr "サーバーが接続するのを待ち、TLS ハンドシェイクを行います。`accept_timeout_ms`（指定しなければ 5 分）待ち、その後 `KMIP_STATUS_TIMEOUT` を返します。もう一度受け入れてください。リスナーが閉じられると、`KMIP_STATUS_LISTENER_CLOSED` を返します。"
 
 #: docs/c/server-requests.md
 msgid "The first half of `kmip_listener_accept`: waits for a server to connect and gives a `kmip_incoming`, before the TLS handshake. From 1.4.0 on."
-msgstr ""
+msgstr "`kmip_listener_accept` の前半: サーバーが接続するのを待ち、TLS ハンドシェイクの前に `kmip_incoming` を返します。1.4.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "The address that server connected from, to free with `kmip_string_free`."
-msgstr ""
+msgstr "そのサーバーの接続元のアドレス。`kmip_string_free` で解放します。"
 
 #: docs/c/server-requests.md
 msgid "The next bytes of what comes before the TLS handshake, as many as asked for ([behind a balancer](1)). From 1.5.0 on."
-msgstr ""
+msgstr "TLS ハンドシェイクの前に来るものの次のバイト列を、求めた数だけ返します（[ロードバランサーの後ろ](1)）。1.5.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread, so that a slow server holds no other."
-msgstr ""
+msgstr "後半: ハンドシェイクを行い、接続を返します。失敗した場合も、`kmip_incoming` を引き取ります。遅いサーバーがほかを占有しないように、別のスレッドで実行できます。"
 
 #: docs/c/server-requests.md
 msgid "Closes the connection of a server whose handshake was not made."
-msgstr ""
+msgstr "ハンドシェイクを行わなかったサーバーの接続を閉じます。"
 
 #: docs/c/server-requests.md
 msgid "The address of the server that connected, to free with `kmip_string_free`. Any thread may ask, also while the connection serves (from 1.3.0 on)."
-msgstr ""
+msgstr "接続したサーバーのアドレス。`kmip_string_free` で解放します。接続が応答している間も含めて、どのスレッドからでも調べられます（1.3.0 以降）。"
 
 #: docs/c/server-requests.md
 msgid "The certificate it presented, in DER, in a `kmip_buffer`: to tell servers apart. Any thread, as the one above."
-msgstr ""
+msgstr "提示された証明書を、DER で `kmip_buffer` に入れたもの: サーバーを区別するためのものです。上のものと同じく、どのスレッドからでも使えます。"
 
 #: docs/c/server-requests.md
 msgid "Answers what the server sends until it closes the connection or gives the roles back. `how` receives which: `KMIP_SERVE_END_CLOSED` or `KMIP_SERVE_END_ROLES_RESTORED`."
-msgstr ""
+msgstr "サーバーが接続を閉じるか、役割を元に戻すまで、送られてくるものに応答します。どちらかは `how` が受け取ります: `KMIP_SERVE_END_CLOSED` または `KMIP_SERVE_END_ROLES_RESTORED`。"
 
 #: docs/c/server-requests.md
 msgid "The two halves of it, for one message at a time ([below](1)). From 1.5.0 on."
-msgstr ""
+msgstr "それを 2 つに分けたもので、一度に 1 つのメッセージのためのものです（[下記](1)）。1.5.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "Interrupts a `kmip_listener_accept` that waits, in any thread, within a few milliseconds: it returns `KMIP_STATUS_LISTENER_CLOSED`, and so does every call after it. The connections already accepted are not touched."
-msgstr ""
+msgstr "どのスレッドでも、待っている `kmip_listener_accept` を数ミリ秒以内に中断します。それは `KMIP_STATUS_LISTENER_CLOSED` を返し、以後のすべての呼び出しも同じです。すでに受け入れた接続には影響しません。"
 
 #: docs/c/server-requests.md
 msgid "The encoding of the last request received. From 1.5.0 on."
-msgstr ""
+msgstr "最後に受け取ったリクエストのエンコーディング。1.5.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "Ends a connection from another thread, from 1.2.0 on: what it is doing, a `kmip_connection_serve` that waits included, returns `KMIP_STATUS_CONNECTION` at once, or when the handler's function it is in returns, and so does everything after it. A function of the handler may call it for its own connection. `kmip_error_closed_here` of the error is then true (from 1.5.0 on): the program closed the connection, it was not lost. It frees nothing."
-msgstr ""
+msgstr "1.2.0 以降、別のスレッドから接続を終わらせます。待っている `kmip_connection_serve` も含めて、接続が行っていることは、すぐに、または実行中のハンドラーの関数が戻ったときに `KMIP_STATUS_CONNECTION` を返し、以後のすべても同じです。ハンドラーの関数が、自身の接続について呼び出してもかまいません。その場合、エラーの `kmip_error_closed_here` は true です（1.5.0 以降）。接続は失われたのではなく、プログラムが閉じました。何も解放しません。"
 
 #: docs/c/server-requests.md
 msgid "Close the connection; stop listening and free the listener (interrupting an accept that waits, as `kmip_listener_close` does, and waiting for it to return)."
-msgstr ""
+msgstr "接続を閉じます。待ち受けをやめ、リスナーを解放します（`kmip_listener_close` と同じように、待っている受け入れを中断し、それが戻るのを待ちます）。"
 
 #: docs/c/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time."
@@ -6127,7 +6127,7 @@ msgstr "1.5.1 以降、すべての接続が完全なハンドシェイクを行
 
 #: docs/c/server-requests.md
 msgid "A server that is not accepted makes `kmip_listener_accept` fail with `KMIP_STATUS_TLS`, and an accept timeout with `KMIP_STATUS_TIMEOUT` (no other failure of `kmip_listener_accept` has that status, and its hint says \"accept again\"): the listener is still usable either way, and the example goes on to the next connection. A loop that serves treats both as \"accept again\", and `KMIP_STATUS_LISTENER_CLOSED` as the end. **Any other status is a failure of the listener itself**, such as no file descriptors left (`KMIP_STATUS_CONNECTION`): the next call would fail at once with the same, so a loop that ignores it spins. Say what happened and leave the loop, or wait before calling again."
-msgstr ""
+msgstr "受け入れられないサーバーでは、`kmip_listener_accept` は `KMIP_STATUS_TLS` で失敗し、受け入れのタイムアウトでは `KMIP_STATUS_TIMEOUT` で失敗します（`kmip_listener_accept` のほかの失敗がこのステータスになることはなく、ヒントは「もう一度受け入れる」です）。どちらの場合もリスナーはまだ使え、サンプルは次の接続に進みます。応答を続けるループは、両方を「もう一度受け入れる」、`KMIP_STATUS_LISTENER_CLOSED` を終わりとして扱います。**ほかのステータスは、リスナー自体の失敗です**。たとえば、ファイル記述子が残っていない場合です（`KMIP_STATUS_CONNECTION`）。次の呼び出しも同じようにすぐ失敗するので、それを無視するループは空回りします。何が起こったかを示してループを抜けるか、もう一度呼び出す前に待ってください。"
 
 #: docs/c/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `kmip_incoming_read_exactly` gives the program the next bytes of the connection, as many as it asks for and none beyond."
@@ -6135,27 +6135,27 @@ msgstr "TLS をそのまま通すロードバランサーは、接続してき�
 
 #: docs/c/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with `KMIP_STATUS_TIMEOUT`; if the other end closes the connection before, with `KMIP_STATUS_CONNECTION`. After either the connection is of no use: `kmip_incoming_free`."
-msgstr ""
+msgstr "これらの最初の読み取りで、ハンドシェイクの時間（`handshake_timeout_ms`）が始まります。それは、すべての読み取りとハンドシェイクを合わせたものです。過ぎると、読み取りは、`KMIP_STATUS_TIMEOUT` で失敗します。その前に相手が接続を閉じると、`KMIP_STATUS_CONNECTION` で失敗します。どちらの後も、接続はもう使えません。`kmip_incoming_free` を呼び出してください。"
 
 #: docs/c/server-requests.md
 msgid "`kmip_listener_close` stops a thread that accepts: the call that waits returns `KMIP_STATUS_LISTENER_CLOSED` within a few milliseconds (the library looks every 10 ms), whatever `accept_timeout_ms` says, and so does every call after it. The thread ends its loop there; the program waits for it, then frees the listener:"
-msgstr ""
+msgstr "`kmip_listener_close` は、受け入れているスレッドを止めます。`accept_timeout_ms` の指定にかかわらず、待っている呼び出しは数ミリ秒以内に `KMIP_STATUS_LISTENER_CLOSED` を返し（ライブラリは 10 ms ごとに確認します）、以後のすべての呼び出しも同じです。スレッドはそこでループを終え、プログラムはそれを待ち、その後にリスナーを解放します。"
 
 #: docs/c/server-requests.md
 msgid "`kmip_listener_free` also interrupts a call that waits, and waits for it to return before it frees; what it cannot do is stop a thread from starting another call with a listener already freed. That is why the thread is joined between the two. A handshake already under way when the listener is closed is finished first; the whole of it has the `handshake_timeout_ms` of the options, which is their `timeout_ms` unless set."
-msgstr ""
+msgstr "`kmip_listener_free` も、待っている呼び出しを中断し、解放する前にそれが戻るのを待ちます。できないのは、すでに解放されたリスナーで、スレッドが別の呼び出しを始めるのを止めることです。そのため、2 つの間でスレッドを join します。リスナーが閉じられたときに、すでに進行中のハンドシェイクは先に終わります。その全体には、オプションの `handshake_timeout_ms` が適用され、設定していなければ `timeout_ms` です。"
 
 #: docs/c/server-requests.md
 msgid "The connections already accepted go on. To end one that another thread serves, call `kmip_connection_close` with it: its `kmip_connection_serve` returns `KMIP_STATUS_CONNECTION` at once. The connection is freed after that, when no thread uses it:"
-msgstr ""
+msgstr "すでに受け入れた接続は続きます。別のスレッドが応答しているものを終わらせるには、その接続を指定して `kmip_connection_close` を呼び出します。その `kmip_connection_serve` は、すぐに `KMIP_STATUS_CONNECTION` を返します。接続は、その後、どのスレッドも使わなくなってから解放します。"
 
 #: docs/c/server-requests.md
 msgid "`kmip_listener_accept` hands out one connection, and `kmip_connection_serve` stays on it until it ends. The listener can be shared between threads; a connection is for one thread. To serve several servers at once, give each connection to a thread:"
-msgstr ""
+msgstr "`kmip_listener_accept` は 1 つの接続を渡し、`kmip_connection_serve` は、それが終わるまで続きます。リスナーはスレッドの間で共有できます。接続は 1 つのスレッドのためのものです。同時に複数のサーバーに応答するには、それぞれの接続をスレッドに渡してください。"
 
 #: docs/c/server-requests.md
 msgid "The functions of a handler shared by several threads are then called by several threads at once: what they share needs a lock."
-msgstr ""
+msgstr "その場合、複数のスレッドが共有するハンドラーの関数は、同時に複数のスレッドから呼び出されます。関数が共有するものには、ロックが必要です。"
 
 #: docs/c/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `kmip_client_serve` asks for the exchange and answers until the server gives the role back or closes:"
@@ -6163,31 +6163,31 @@ msgstr "サーバーは、*Set Endpoint Role* で両者が役割を入れ替え�
 
 #: docs/c/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with `KMIP_CONNECTION_PER_REQUEST`, it fails with `KMIP_STATUS_CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: connect with a negative `timeout_ms` to wait for as long as it takes."
-msgstr ""
+msgstr "TLS で直接の、持続的な接続（デフォルト）が必要です。HTTPS、または `KMIP_CONNECTION_PER_REQUEST` では、何かを送信する前に `KMIP_STATUS_CONFIGURATION` で失敗します。それぞれのリクエストを待つ時間には、クライアントのタイムアウトが適用されます。必要なだけ待つには、負の `timeout_ms` を指定して接続してください。"
 
 #: docs/c/server-requests.md
 msgid "By default the library answers *Query* with the five operations above and every object type of the request's KMIP version. `on_query` receives that answer already filled and changes what it wants:"
-msgstr ""
+msgstr "デフォルトでは、ライブラリは *Query* に、上の 5 つの操作と、リクエストの KMIP バージョンのすべてのオブジェクトの種類で応答します。`on_query` は、その値がすでに入った応答を受け取り、必要なものを変えます。"
 
 #: docs/c/server-requests.md
 msgid "This is the one function where memory goes the other way: what it puts in the response is read by the library **after** the function returns. It must stay valid until the request has been answered, that is, until the next function of the handler is called or the serving call returns. Text and arrays that live as long as the program, as here, are the simple way. The fields the library filled belong to the library: replace their pointers, do not free them."
-msgstr ""
+msgstr "メモリの向きが逆になるのは、この関数だけです。レスポンスに入れたものは、関数が戻った **後に** ライブラリが読み取ります。リクエストに応答するまで、つまり、ハンドラーの次の関数が呼び出されるか、応答している呼び出しが戻るまで、有効でなければなりません。ここでのように、プログラムが終わるまで存在するテキストと配列を使うのが簡単です。ライブラリが値を入れたフィールドは、ライブラリのものです。ポインターを置き換え、解放はしないでください。"
 
 #: docs/c/server-requests.md
 msgid "`kmip_respond` turns one request message of a server into its response, without touching a connection: for a program that receives the bytes some other way."
-msgstr ""
+msgstr "`kmip_respond` は、接続には触れずに、サーバーの 1 つのリクエストメッセージを、そのレスポンスに変えます。ほかの方法でバイト列を受け取るプログラムのためのものです。"
 
 #: docs/c/server-requests.md
 msgid "A request the library cannot read is still answered: the reply is then a KMIP error response for the server, and the call succeeds."
-msgstr ""
+msgstr "ライブラリが読み取れないリクエストにも、応答は返します。返信は、サーバーのための KMIP のエラーレスポンスで、呼び出しは成功します。"
 
 #: docs/c/server-requests.md
 msgid "`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds since 1970 (null: now), and the largest size and the deepest nesting of the request (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "`kmip_respond_with` は、レスポンスの *Time Stamp*（1970 年からの秒数。null: 現在）と、リクエストの最大のサイズと最も深いネスト（0: 16 MiB と 64 階層）も受け取ります。それを超えるリクエストには、*Invalid Message* で応答します。"
 
 #: docs/c/server-requests.md
 msgid "On a connection of a listener, `kmip_connection_receive` and `kmip_connection_reply` do what `kmip_connection_serve` does, one message at a time: for a program that does something between two of them. The `data` of the request is null when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "リスナーの接続では、`kmip_connection_receive` と `kmip_connection_reply` が、`kmip_connection_serve` の行うことを、一度に 1 つのメッセージについて行います。2 つのメッセージの間に何かを行うプログラムのためのものです。サーバーが接続を閉じた場合、リクエストの `data` は null です。時間と上限は、リスナーのものです。"
 
 #: docs/c/server-requests.md
 msgid "Over HTTPS each request chooses its encoding: `kmip_connection_encoding` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
@@ -6195,31 +6195,31 @@ msgstr "HTTPS では、リクエストごとにエンコーディングが選ば
 
 #: docs/c/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `hand_over_unreadable` in the options, `kmip_connection_receive` returns `KMIP_STATUS_INVALID_RESPONSE`, as it does without HTTPS, and the connection goes on: answer with `kmip_connection_reply`, and receive again. `kmip_connection_serve` ends with that error, unanswered; after `kmip_connection_reply` it can be called again. The answer to give is that of `kmip_respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "JSON または XML を読み取れない HTTPS のリクエストには `400 Bad Request` で応答し、プログラムには伝わりません。オプションで `hand_over_unreadable` を指定すると、HTTPS を使わない場合と同じように、`kmip_connection_receive` が `KMIP_STATUS_INVALID_RESPONSE` を返し、接続は続きます。`kmip_connection_reply` で応答し、もう一度受け取ってください。`kmip_connection_serve` は、応答せずにそのエラーで終わり、`kmip_connection_reply` の後にもう一度呼び出せます。返すべき応答は、KMIP ではないものに `kmip_respond` が返すもの、*Invalid Message* です。"
 
 #: docs/c/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `kmip_connection_receive` and `kmip_connection_serve` fail with `KMIP_STATUS_HTTP`, and the connection is over: the next `kmip_connection_receive` gives a null `data`."
-msgstr ""
+msgstr "HTTP ヘッダー部を読み取れないリクエストには `400 Bad Request` で、最大のサイズを超えるものには `413 Content Too Large` で応答します。その後、`kmip_connection_receive` と `kmip_connection_serve` は `KMIP_STATUS_HTTP` で失敗し、接続は終わりです。次の `kmip_connection_receive` は、null の `data` を返します。"
 
 #: docs/c/server-requests.md
 msgid "These are from 1.5.0 on."
-msgstr ""
+msgstr "これらは 1.5.0 以降のものです。"
 
 #: docs/c/server-requests.md
 msgid "**Blocking only.** The asynchronous pool does not answer the server's requests; a listener runs on a thread of the program."
-msgstr ""
+msgstr "**ブロッキングだけです。** 非同期プールは、サーバーのリクエストに応答しません。リスナーは、プログラムのスレッドで動作します。"
 
 #: docs/c/server-requests.md
 msgid "**Tested without a real server.** No server that sends these requests was at hand: the tests play the server's part with the library's own client, over real TLS on the loopback interface. `cargo test -p kmipkit-ffi` runs `listener.c` that way, and compares what it prints with this page."
-msgstr ""
+msgstr "**実際のサーバーではテストしていません。** これらのリクエストを送るサーバーは手元にありませんでした。テストでは、ライブラリ自身のクライアントがサーバーの役を務め、ループバックインターフェイス上の実際の TLS を使います。`cargo test -p kmipkit-ffi` は、その方法で `listener.c` を実行し、表示するものをこのページと比較します。"
 
 #: docs/c/probe.md
 msgid "The probe from C"
-msgstr ""
+msgstr "C からのプローブ"
 
 #: docs/c/probe.md
 msgid "Part of the [C guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing of its own on the server that can be used. [The guide of the probe](3) says how it measures, what it leaves, what its account needs and how its report is read; this page is how a C program uses it."
-msgstr ""
+msgstr "[C のガイド](1)の一部です。プローブは、KMIP サーバーが標準のほかに何を必要とするかを測定し、[プロファイル](2)として書きます。使える状態の自身のものを、サーバーに何も残しません。どう測定し、何を残し、アカウントに何が必要で、レポートをどう読むかは、[プローブのガイド](3)にあります。このページは、C のプログラムからの使い方です。"
 
 #: docs/c/probe.md
 msgid "[`kmip_probe_run`](1), to measure from the program's own code;"
