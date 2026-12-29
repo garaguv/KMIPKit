@@ -3175,7 +3175,7 @@ msgstr "0: 없음"
 
 #: docs/go/settings.md
 msgid "0, which means 2"
-msgstr ""
+msgstr "0(2를 뜻함)"
 
 #: docs/go/settings.md
 msgid "By how much the wait is multiplied each time. 1 waits the same every time."
@@ -3183,7 +3183,7 @@ msgstr "매번 대기 시간에 곱하는 수. 1이면 매번 똑같이 기다�
 
 #: docs/go/settings.md
 msgid "0, which means 30 seconds"
-msgstr ""
+msgstr "0(30초를 뜻함)"
 
 #: docs/go/settings.md
 msgid "Operations (`kmipkit.OperationEncrypt`...) sent again besides those that only read."
@@ -3575,47 +3575,47 @@ msgstr "`Batch`는 메시지 하나로 보내며, 그 메시지를 어떻게 쓰
 
 #: docs/go/settings.md
 msgid "0: the server's default"
-msgstr ""
+msgstr "0: 서버의 기본값"
 
 #: docs/go/settings.md
 msgid "What the server does with the rest of the batch when one request fails: a `BatchErrorContinuationOption`."
-msgstr ""
+msgstr "요청 하나가 실패했을 때 서버가 배치의 나머지를 어떻게 할지: `BatchErrorContinuationOption`."
 
 #: docs/go/settings.md
 msgid "0: not said"
-msgstr ""
+msgstr "0: 지정하지 않음"
 
 #: docs/go/settings.md
 msgid "Whether the server may answer later: an `AsynchronousIndicator`."
-msgstr ""
+msgstr "서버가 나중에 응답해도 되는지: `AsynchronousIndicator`."
 
 #: docs/go/settings.md
 msgid "As the field of `CallOptions`, for the batch's message."
-msgstr ""
+msgstr "배치의 메시지에 적용되는, `CallOptions`의 필드와 같은 것."
 
 #: docs/go/settings.md
 msgid "The same, for the batch's response."
-msgstr ""
+msgstr "배치의 응답에 적용되는 같은 것."
 
 #: docs/go/settings.md
 msgid "The same, for the batch's answer: kept in the error of the batch (`SendBatch`, `GoBatch`)."
-msgstr ""
+msgstr "배치에 대한 응답에 적용되는 같은 것: 배치의 오류에 보관함(`SendBatch`, `GoBatch`)."
 
 #: docs/go/settings.md
 msgid "The same, for each response of the batch."
-msgstr ""
+msgstr "배치의 응답마다 적용되는 같은 것."
 
 #: docs/go/settings.md
 msgid "The same, for the exchange of the batch."
-msgstr ""
+msgstr "배치의 교환에 적용되는 같은 것."
 
 #: docs/go/settings.md
 msgid "\"\": none is sent"
-msgstr ""
+msgstr "\"\": 보내지 않음"
 
 #: docs/go/settings.md
 msgid "The same, for the header of the batch."
-msgstr ""
+msgstr "배치의 헤더에 적용되는 같은 것."
 
 #: docs/go/settings.md
 msgid "`BatchResults.Payload` gives the payload of every answer ([batches](1)). From 1.5.0 on."
@@ -3631,35 +3631,35 @@ msgstr "*Maximum Response Size*: 프로그램이 받을 수 있는 TTLV의 최�
 
 #: docs/go/settings.md
 msgid "*Time Stamp*: `TimeStampOmitted`, `TimeStampNow`, or `TimeStampAt` with the field `TimeStampAt`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStampOmitted`, `TimeStampNow`, 또는 필드 `TimeStampAt`과 함께 `TimeStampAt`."
 
 #: docs/go/settings.md
 msgid "Where \"\" means \"not given\", in any text of these pages, `kmipkit.EmptyText` (from 1.5.0 on) is an empty text that is given."
-msgstr ""
+msgstr "이 페이지들의 텍스트에서 \"\"이 \"주지 않음\"을 뜻하는 곳이면, `kmipkit.EmptyText`(1.5.0부터)는 빈 텍스트를 주는 것입니다."
 
 #: docs/go/settings.md
 msgid "`ListenerOptions` is for a program that receives what a server sends ([answering the server](1)), given to `kmipkit.Listen`."
-msgstr ""
+msgstr "`ListenerOptions`는 서버가 보내는 것을 받는 프로그램을 위한 것이며([서버에 응답하기](1)) `kmipkit.Listen`에 줍니다."
 
 #: docs/go/settings.md
 msgid "Where to listen: `\"0.0.0.0:5696\"`; port 0 lets the system choose one, which `listener.Port()` then says."
-msgstr ""
+msgstr "수신할 곳: `\"0.0.0.0:5696\"`. 포트 0이면 시스템이 고르고, 그다음 `listener.Port()`가 말합니다."
 
 #: docs/go/settings.md
 msgid "The certificate this end presents (with its chain), a PEM file."
-msgstr ""
+msgstr "이쪽이 제시하는 인증서(와 그 체인), PEM 파일."
 
 #: docs/go/settings.md
 msgid "The key, in memory."
-msgstr ""
+msgstr "메모리에 있는 키."
 
 #: docs/go/settings.md
 msgid "Both as a PKCS #12 archive."
-msgstr ""
+msgstr "둘 다 PKCS #12 아카이브로."
 
 #: docs/go/settings.md
 msgid "The archive's password."
-msgstr ""
+msgstr "아카이브의 비밀번호."
 
 #: docs/go/settings.md
 msgid "none: an encrypted key is `StatusConfiguration` from `Listen`"
@@ -3667,15 +3667,15 @@ msgstr "없음: 암호화된 키는 `Listen`의 `StatusConfiguration`"
 
 #: docs/go/settings.md
 msgid "Whether messages arrive as HTTPS `POST` requests, each in the encoding its `Content-Type` says."
-msgstr ""
+msgstr "메시지가 각각 `Content-Type`이 말하는 인코딩의 HTTPS `POST` 요청으로 도착하는지."
 
 #: docs/go/settings.md
 msgid "How long to wait for each read and write, and so for a server's next request. Negative waits forever."
-msgstr ""
+msgstr "읽기와 쓰기마다, 따라서 서버의 다음 요청을 기다리는 시간. 음수이면 영원히 기다립니다."
 
 #: docs/go/settings.md
 msgid "How long `listener.Accept()` waits for a server to connect before it fails with `StatusTimeout` (hint: \"accept again\"); the listener is still usable, and a loop that serves accepts again. `NoWait`: it does not wait, and takes a server that has already connected. Another negative: for as long as it takes. `listener.Close()` interrupts the wait either way."
-msgstr ""
+msgstr "`listener.Accept()`가 `StatusTimeout`으로 실패하기 전에 서버가 연결하기를 기다리는 시간(힌트: \"accept again\"). 리스너는 여전히 사용할 수 있으며, 서비스하는 루프는 다시 수락합니다. `NoWait`: 기다리지 않고, 이미 연결한 서버를 받습니다. 다른 음수: 얼마가 걸리든 기다립니다. 어느 쪽이든 `listener.Close()`가 대기를 중단합니다."
 
 #: docs/go/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write."
@@ -3687,11 +3687,11 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `StatusTimeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond `Timeout` for each read and write. From 1.2.0 on."
-msgstr ""
+msgstr "바이트가 어떻게 나뉘어 오든, 첫 바이트부터 마지막 바이트까지 연결에서 메시지 하나 전체에 걸릴 수 있는 시간: 받는 것(HTTPS이면 요청 전체)과 보내는 응답. 지나면 `Serve`가 `StatusTimeout`으로 실패하고 연결을 닫으므로, 이따금 한 바이트씩 보내는 쪽이 연결을 붙잡을 수 없습니다. 다음 메시지를 기다리는 시간은 여기에 들지 않으며, 그것은 `Timeout`입니다. 음수: 읽기와 쓰기마다의 `Timeout` 외에 제한 없음. 1.2.0부터."
 
 #: docs/go/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake (`StatusTLS` from `Accept`). From 1.2.0 on."
-msgstr ""
+msgstr "연결하는 쪽에서 받아들이는 가장 오래된 TLS. `kmipkit.TLS13`이면 TLS 1.2만 제공하는 쪽은 핸드셰이크에 실패합니다(`Accept`에서 `StatusTLS`). 1.2.0부터."
 
 #: docs/go/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `Listen`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
@@ -3699,151 +3699,151 @@ msgstr "받아들이는 TLS 1.2 암호 스위트와 TLS 1.3 암호 스위트. �
 
 #: docs/go/settings.md
 msgid "`nil`: the forms of the standard, KMIP's names only"
-msgstr ""
+msgstr "`nil`: 표준의 형식, KMIP의 이름만"
 
 #: docs/go/settings.md
 msgid "How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: a `*Naming`, below ([answering the server](1))."
-msgstr ""
+msgstr "JSON과 XML에서 응답을 쓰는 방법, 요청을 얼마나 엄격하게 읽는지, 어떤 제품의 이름을 이해하는지: 아래의 `*Naming`([서버에 응답하기](1))."
 
 #: docs/go/settings.md
 msgid "In the four times a 0 is one not given: its default."
-msgstr ""
+msgstr "네 가지 시간에서 0은 주지 않은 것이며, 그 기본값입니다."
 
 #: docs/go/settings.md
 msgid "`Naming` says how `EncodeNaming` and `DecodeNaming` write and read names in JSON and XML ([vendors](1)), and how a listener writes its answers (`ListenerOptions.Naming`); `nil` is the forms of the standard, with the specification's names only. Its flags are the settings of a client, said as the C ABI's `kmip_naming` says them: true is the other form."
-msgstr ""
+msgstr "`Naming`은 `EncodeNaming`과 `DecodeNaming`이 JSON과 XML의 이름을 쓰고 읽는 방법과([벤더](1)), 리스너가 응답을 쓰는 방법(`ListenerOptions.Naming`)을 말합니다. `nil`은 명세의 이름만 있는 표준의 형식입니다. 플래그는 C ABI의 `kmip_naming`처럼 표현한 클라이언트의 설정입니다: 참이면 다른 형식입니다."
 
 #: docs/go/settings.md
 msgid "The products (`VendorProduct`) whose names are understood when reading."
-msgstr ""
+msgstr "읽을 때 이름을 이해하는 제품(`VendorProduct`)."
 
 #: docs/go/settings.md
 msgid "Writes their items by name instead of in hexadecimal (`ExtensionNamesByName`)."
-msgstr ""
+msgstr "그 항목을 16진수 대신 이름으로 씀(`ExtensionNamesByName`)."
 
 #: docs/go/settings.md
 msgid "Writes the enumeration values of KMIP in hexadecimal instead of by name (`EnumerationNamesHexadecimal`)."
-msgstr ""
+msgstr "KMIP의 열거형 값을 이름 대신 16진수로 씀(`EnumerationNamesHexadecimal`)."
 
 #: docs/go/settings.md
 msgid "Writes KMIP's tags in hexadecimal (`TagNamesHexadecimal`)."
-msgstr ""
+msgstr "KMIP의 태그를 16진수로 씀(`TagNamesHexadecimal`)."
 
 #: docs/go/settings.md
 msgid "Writes masks as numbers (`MaskNamesNumber`)."
-msgstr ""
+msgstr "마스크를 숫자로 씀(`MaskNamesNumber`)."
 
 #: docs/go/settings.md
 msgid "JSON: writes numbers and booleans as hexadecimal strings (`JSONNumbersHexadecimal`)."
-msgstr ""
+msgstr "JSON: 숫자와 불리언을 16진수 문자열로 씀(`JSONNumbersHexadecimal`)."
 
 #: docs/go/settings.md
 msgid "JSON: writes Date-Time values in hexadecimal (`JSONDateTimesHexadecimal`)."
-msgstr ""
+msgstr "JSON: Date-Time 값을 16진수로 씀(`JSONDateTimesHexadecimal`)."
 
 #: docs/go/settings.md
 msgid "Writes structures with their type (`StructureTypesWritten`)."
-msgstr ""
+msgstr "구조체를 타입과 함께 씀(`StructureTypesWritten`)."
 
 #: docs/go/settings.md
 msgid "XML: puts the message in KMIP's namespace (`XMLNamespaceWritten`)."
-msgstr ""
+msgstr "XML: 메시지를 KMIP의 네임스페이스에 넣음(`XMLNamespaceWritten`)."
 
 #: docs/go/settings.md
 msgid "Reads only the forms the KMIP Profiles define (`TextReadingStrict`)."
-msgstr ""
+msgstr "KMIP Profiles가 정의하는 형식만 읽음(`TextReadingStrict`)."
 
 #: docs/go/settings.md
 msgid "What printing shows"
-msgstr ""
+msgstr "출력하면 보이는 것"
 
 #: docs/go/settings.md
 msgid "`fmt` prints an `Options` as any struct, except the secrets: `KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase` and `Password` print as `<redacted>` ([secrets](1)). `encoding/json` cannot encode an `Options` at all, because `Trace` and `RequestHook` are functions (even when `nil`): a configuration file is read into a struct of your own and copied into `Options`."
-msgstr ""
+msgstr "`fmt`는 시크릿을 제외하고 다른 구조체처럼 `Options`를 출력합니다. `KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password`는 `<redacted>`로 출력됩니다([시크릿](1)). `Trace`와 `RequestHook`이 (`nil`이어도) 함수이므로 `encoding/json`은 `Options`를 전혀 인코딩할 수 없습니다. 구성 파일은 자체 구조체로 읽어 `Options`로 복사합니다."
 
 #: docs/go/settings.md
 msgid "An item in `CallOptions` or anywhere else prints as items do: sizes of bytes, never their content."
-msgstr ""
+msgstr "`CallOptions`나 다른 곳에 있는 항목은 다른 항목처럼 출력됩니다: 바이트의 크기만 나오고 내용은 절대 나오지 않습니다."
 
 #: docs/go/batches.md
 msgid "Part of the [Go guide](1). Two things KMIP calls by names that mean something else in Go: a *batch* is several requests in one message, and an *asynchronous operation* is one the server performs later. Neither is about goroutines or channels; those are in [goroutines, pools and contexts](2)."
-msgstr ""
+msgstr "[Go 가이드](1)의 일부입니다. KMIP가 부르는 이름이 Go에서는 다른 것을 뜻하는 두 가지입니다. *배치*는 메시지 하나에 있는 여러 요청이고, *비동기 작업*은 서버가 나중에 수행하는 것입니다. 어느 쪽도 고루틴이나 채널에 관한 것이 아니며, 그것은 [고루틴, 풀, 컨텍스트](2)에 있습니다."
 
 #: docs/go/batches.md
 msgid "The program is [`examples/batch`](1):"
-msgstr ""
+msgstr "프로그램은 [`examples/batch`](1)입니다:"
 
 #: docs/go/batches.md
 msgid "Against the test server of the repository, with the variables of [the first request](1) and `go run ./examples/batch`, it prints:"
-msgstr ""
+msgstr "저장소의 테스트 서버를 상대로, [첫 요청](1)의 변수와 `go run ./examples/batch`로 실행하면 다음을 출력합니다:"
 
 #: docs/go/batches.md
 msgid "**`client.NewBatch()`** makes an empty batch, for one goroutine at a time, sent once ([below](1)). An `AsyncPool` has it too. If the client is closed, using the batch says it (`ErrClosed`)."
-msgstr ""
+msgstr "**`client.NewBatch()`** 는 한 번에 고루틴 하나가 쓰고 한 번 보내는([아래](1)) 빈 배치를 만듭니다. `AsyncPool`에도 있습니다. 클라이언트가 닫혔으면 배치를 사용할 때 그렇다고 말합니다(`ErrClosed`)."
 
 #: docs/go/batches.md
 msgid "**`batch.Add(request, response)`** adds a request with the response it is to fill (`nil` when only success matters, as for the *Destroy* above), and returns a `Receipt`, which is of this batch: any other refuses it. The request is read here: what you change in it afterwards is not sent, and a `[]byte` of it can be erased at once. One that the KMIP version of the connection does not have, or that cannot be written, is an error here, and the batch keeps the others. The request is one a [shortcut](1) builds (`kmipkit.NewAESKeyRequest(256, ...)`, Rust's `client.create_aes_key(256).into_request()`) or one written whole. The response must be of the request's operation. `batch.Len()` is how many it has; printing a batch names its operations and nothing of what they hold."
-msgstr ""
+msgstr "**`batch.Add(request, response)`** 는 요청을 채울 응답과 함께 추가하고(위의 *Destroy*처럼 성공했는지만 중요하면 `nil`) `Receipt`를 반환합니다. 이는 이 배치의 것이며 다른 배치는 거부합니다. 요청은 여기서 읽습니다. 그 뒤에 바꾼 것은 보내지 않으며, 그 `[]byte`는 바로 지울 수 있습니다. 연결의 KMIP 버전에 없거나 쓸 수 없는 요청은 여기서 오류이며, 배치는 다른 것들을 유지합니다. 요청은 [단축 호출](1)이 만든 것(`kmipkit.NewAESKeyRequest(256, ...)`, Rust의 `client.create_aes_key(256).into_request()`)이거나 모두 쓴 것입니다. 응답은 요청의 작업의 것이어야 합니다. `batch.Len()`은 요청이 몇 개인지입니다. 배치를 출력하면 작업의 이름만 나오고 거기에 있는 것은 아무것도 나오지 않습니다."
 
 #: docs/go/batches.md
 msgid "**`kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)`** is the *ID Placeholder*: the object of the last request of the batch that had one. The server keeps it; the client never sees the identifier in between. Other values of `UniqueIdentifier` name other objects the server remembers, and `kmipkit.IndexID(n)` is the nth identifier of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "**`kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)`** 는 *ID Placeholder*, 즉 배치에서 객체가 있었던 마지막 요청의 객체입니다. 서버가 이를 보관하며, 클라이언트는 중간에 식별자를 절대 보지 않습니다. `UniqueIdentifier`의 다른 값은 서버가 기억하는 다른 객체를 가리키고, `kmipkit.IndexID(n)`은 0부터 세어 배치의 n번째 식별자입니다. 음수는 뒤에서부터 셉니다."
 
 #: docs/go/batches.md
 msgid "**Data, too.** `kmipkit.DataOutputOf(kmipkit.DataEncrypt)` in place of `DataBytes` is the output of an earlier *Encrypt* of the batch, and `kmipkit.DataIndex(n)` the nth data the batch produced, counting from 0 (a request that gives no data does not count); a negative number counts back. The shortcuts take data as bytes: set `Data` on the request one built ([how](1))."
-msgstr ""
+msgstr "**데이터도 됩니다.** `DataBytes` 자리의 `kmipkit.DataOutputOf(kmipkit.DataEncrypt)`는 배치의 앞선 *Encrypt*의 출력이고, `kmipkit.DataIndex(n)`은 0부터 세어 배치가 만든 n번째 데이터입니다(데이터를 주지 않는 요청은 세지 않음). 음수는 뒤에서부터 셉니다. 단축 호출은 데이터를 바이트로 받으므로, 단축 호출이 만든 요청에 `Data`를 설정하세요([방법](1))."
 
 #: docs/go/batches.md
 msgid "**`client.SendBatch(ctx, batch)`** sends it and waits, as any request. The batch is of that client."
-msgstr ""
+msgstr "**`client.SendBatch(ctx, batch)`** 는 다른 요청처럼 이를 보내고 기다립니다. 배치는 그 클라이언트의 것입니다."
 
 #: docs/go/batches.md
 msgid "A batch is sent once"
-msgstr ""
+msgstr "배치는 한 번 보냄"
 
 #: docs/go/batches.md
 msgid "Sending a batch again would repeat every request it has, also those that worked (a second key, a second destruction). So after it is sent, adding to it and sending it again are an error of kind `StatusInvalidRequest`, and another has to be made. If the error of `SendBatch` says that nothing was sent (`NothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), or is that of a context that had ended, the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "배치를 다시 보내면 성공한 것까지 모든 요청을 되풀이하게 됩니다(두 번째 키, 두 번째 파기). 그래서 보낸 뒤에 추가하거나 다시 보내는 것은 종류가 `StatusInvalidRequest`인 오류이며, 다른 배치를 만들어야 합니다. `SendBatch`의 오류가 아무것도 보내지 않았다고 말하거나(`NothingWasSent`: 요청이 없는 배치, 거부한 요청 훅, 도달할 수 없는 서버) 이미 끝난 컨텍스트의 오류이면, 배치는 그대로 남으며 다시 보낼 수 있습니다."
 
 #: docs/go/batches.md
 msgid "A batch with no request fails with `StatusInvalidRequest`, and nothing is sent."
-msgstr ""
+msgstr "요청이 없는 배치는 `StatusInvalidRequest`로 실패하며 아무것도 보내지 않습니다."
 
 #: docs/go/batches.md
 msgid "`SendBatch` returns an error only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses does not: its error is what `results.Err(receipt)` returns for that request, the same `*Error` it would have been alone."
-msgstr ""
+msgstr "`SendBatch`는 메시지를 교환할 수 없었거나 응답이 유효한 KMIP가 아닐 때만 오류를 반환합니다. 서버가 거부한 요청으로는 그러지 않습니다. 그 오류는 그 요청에 대해 `results.Err(receipt)`가 반환하는 것이며, 단독으로 보냈을 때와 같은 `*Error`입니다."
 
 #: docs/go/batches.md
 msgid "**`results.Payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `AddOperation` ([a payload you write yourself](1)). For a request the server refused it returns its error. For a response that was read it is an error of kind `StatusInvalidArgument`, unless the batch said `KeepPayloads` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.Payload(receipt)`** 는 읽을 수 없었던 응답의 페이로드를 서버가 보낸 모든 필드가 있는 항목으로 주고, `AddOperation`의 요청에 대한 응답의 페이로드도 줍니다([직접 쓰는 페이로드](1)). 서버가 거부한 요청이면 그 오류를 반환합니다. 읽은 응답이면 종류가 `StatusInvalidArgument`인 오류입니다. 1.5.0부터, 보내기 전에 배치에 `KeepPayloads`를 지정했으면 예외입니다. 그러면 모든 응답에 페이로드가 있으며 두 번 보관됩니다."
 
 #: docs/go/batches.md
 msgid "The server performed it, and its response was filled."
-msgstr ""
+msgstr "서버가 수행했고 응답을 채웠습니다."
 
 #: docs/go/batches.md
 msgid "an `*Error` of the kind `StatusServer`"
-msgstr ""
+msgstr "종류가 `StatusServer`인 `*Error`"
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusNotPerformed`"
-msgstr ""
+msgstr "종류가 `StatusNotPerformed`인 것"
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusInvalidResponse`"
-msgstr ""
+msgstr "종류가 `StatusInvalidResponse`인 것"
 
 #: docs/go/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](1)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` does not compare."
-msgstr ""
+msgstr "이에 대한 응답이 유효하지 않거나, 요청이 지정한 것과 다른 객체에 관한 것입니다(자리 표시자로 한 요청이면, 배치의 앞선 요청의 응답에 없었던 객체에 관한 것. *Correlation Value*로 다중 파트 작업을 이어 가는 요청은 비교하지 않음. [결정 0029](1)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff`는 비교하지 않습니다."
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusPending`"
-msgstr ""
+msgstr "종류가 `StatusPending`인 것"
 
 #: docs/go/batches.md
 msgid "What the server does with the rest of a batch when a request fails is `batch.ErrorContinuation`: `BatchErrorContinuationOptionStop` is what happens when nothing is said, `BatchErrorContinuationOptionContinue` goes on with the next request, `BatchErrorContinuationOptionUndo` asks the server to undo those already performed, where it can."
-msgstr ""
+msgstr "요청이 실패했을 때 서버가 배치의 나머지를 어떻게 할지는 `batch.ErrorContinuation`입니다. `BatchErrorContinuationOptionStop`은 아무것도 지정하지 않았을 때 일어나는 것이고, `BatchErrorContinuationOptionContinue`는 다음 요청으로 계속하며, `BatchErrorContinuationOptionUndo`는 이미 수행한 것을 할 수 있으면 되돌리라고 서버에 요청합니다."
 
 #: docs/go/batches.md
 msgid "**Retries.** After a lost connection a batch is sent again only if every request in it only reads, or is of an operation `Retry` names (`Also`) ([connections.md](1))."
@@ -3851,7 +3851,7 @@ msgstr "**재시도.** 연결이 끊어진 뒤에는 배치의 모든 요청이 
 
 #: docs/go/batches.md
 msgid "**`CallOptions` do not go into a batch.** `batch.Add` takes the request alone; the batch itself says what a call would, for its whole message: `batch.Asynchronous` whether the server may answer later, and `batch.MaskNames`, `batch.EnumerationNames` and the other settings of [`CallOptions`](1) how the message is written and its response read, before what the connection and its profile say. A batch that says nothing is written as the connection says (an example [below](2)). `batch.ValuesAsGiven`, from 1.5.0 on, is for the requests added after it is set."
-msgstr ""
+msgstr "**`CallOptions`는 배치에 들어가지 않습니다.** `batch.Add`는 요청만 받습니다. 호출이 말할 것을 배치 자체가 메시지 전체에 대해 말합니다. `batch.Asynchronous`는 서버가 나중에 응답해도 되는지, `batch.MaskNames`, `batch.EnumerationNames`와 [`CallOptions`](1)의 다른 설정은 메시지를 쓰고 그 응답을 읽는 방법이며, 연결과 그 프로필이 말하는 것보다 우선합니다. 아무것도 말하지 않는 배치는 연결이 말하는 대로 씁니다(예는 [아래](2)). 1.5.0부터 `batch.ValuesAsGiven`은 이를 설정한 뒤에 추가한 요청에 적용됩니다."
 
 #: docs/go/batches.md
 msgid "**Vendor fields** are given to one request: `batch.Extensions(receipt, []*kmipkit.Item{item})` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
@@ -3859,31 +3859,31 @@ msgstr "**벤더의 필드**는 요청 하나에 줍니다. `batch.Extensions(re
 
 #: docs/go/batches.md
 msgid "**Each response names its object.** A response to a request on one object must name the object the request named, and one to a request by the ID placeholder an object an earlier request of the batch was answered with (one that goes on with a multi-part operation, by its *Correlation Value*, is not compared); otherwise `results.Err(receipt)` is an error of kind `StatusInvalidResponse`. `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` stops the comparison for the batch ([settings](1))."
-msgstr ""
+msgstr "**응답은 각각 그 객체를 지정합니다.** 객체 하나에 대한 요청의 응답은 요청이 지정한 객체를, ID 자리 표시자로 한 요청의 응답은 배치의 앞선 요청의 응답에 있던 객체를 지정해야 합니다(*Correlation Value*로 다중 파트 작업을 이어 가는 것은 비교하지 않음). 그렇지 않으면 `results.Err(receipt)`가 종류가 `StatusInvalidResponse`인 오류입니다. `batch.IdentifierCheck = kmipkit.IdentifierCheckOff`는 그 배치에서 비교를 멈춥니다([설정](1))."
 
 #: docs/go/batches.md
 msgid "**The raw message.** `results.Raw(kmipkit.EncodingTTLV)` (or JSON, XML) is the response message as it arrived, readable even when no request succeeded; `results.Wipe()` erases it. `results.Len()` is how many requests there were, and printing the results says how many failed, never what they held."
-msgstr ""
+msgstr "**원시 메시지.** `results.Raw(kmipkit.EncodingTTLV)`(또는 JSON, XML)는 도착한 그대로의 응답 메시지이며, 성공한 요청이 없어도 읽을 수 있습니다. `results.Wipe()`가 이를 지웁니다. `results.Len()`은 요청이 몇 개였는지입니다. 결과를 출력하면 몇 개가 실패했는지 나오고, 거기에 있던 것은 절대 나오지 않습니다."
 
 #: docs/go/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([connecting](1), [interop.md](2)). In TTLV it does."
-msgstr ""
+msgstr "**JSON과 한 서버.** Cosmian KMS 5.30.0은 클라이언트가 열거형을 16진수로 쓰지 않으면 JSON에서 자리 표시자를 읽지 못하며, 그 프로필이 그렇게 합니다([연결](1), [interop.md](2)). TTLV에서는 읽습니다."
 
 #: docs/go/batches.md
 msgid "**Pools.** A `Pool` has no `SendBatch`: `Acquire` a client and send the batch with it. An `AsyncPool` has `SendBatch` and `GoBatch` ([the asynchronous pool](1))."
-msgstr ""
+msgstr "**풀.** `Pool`에는 `SendBatch`가 없습니다. 클라이언트를 `Acquire`해 그것으로 배치를 보내세요. `AsyncPool`에는 `SendBatch`와 `GoBatch`가 있습니다([비동기 풀](1))."
 
 #: docs/go/batches.md
 msgid "A batch's own settings"
-msgstr ""
+msgstr "배치 자체의 설정"
 
 #: docs/go/batches.md
 msgid "A batch is one message, and says how that message is written with the same fields `CallOptions` has ([settings](1)):"
-msgstr ""
+msgstr "배치는 메시지 하나이며, 그 메시지를 어떻게 쓰는지 `CallOptions`에 있는 것과 같은 필드로 말합니다([설정](1)):"
 
 #: docs/go/batches.md
 msgid "Program: [`reencrypt`](1). Against the test server, `go run ./examples/reencrypt` prints:"
-msgstr ""
+msgstr "프로그램: [`reencrypt`](1). 테스트 서버를 상대로 `go run ./examples/reencrypt`를 실행하면 다음을 출력합니다:"
 
 #: docs/go/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `kmipkit.DataOutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -3891,11 +3891,11 @@ msgstr "배치의 요청마다 그 출력으로 응답합니다. 요청은 대�
 
 #: docs/go/batches.md
 msgid "**`batch.Ephemeral(receipt)`** marks a request already added; a receipt the batch does not have is an error of the kind `StatusInvalidArgument`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a nil `Data`."
-msgstr ""
+msgstr "**`batch.Ephemeral(receipt)`** 는 이미 추가한 요청을 표시합니다. 배치에 없는 접수 번호는 종류가 `StatusInvalidArgument`인 오류입니다. KMIP 2.0과 2.1은 이를 불리언 참으로, KMIP 3.0은 *Ephemeral* 열거형의 *Data*로 쓰며, 둘 다 \"작업의 Data 출력을 반환하지 않음\"을 뜻합니다. 그 요청의 응답에서 `Data`는 nil입니다."
 
 #: docs/go/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: `results.Err` is an error for them. Use it with those whose output another request takes."
-msgstr ""
+msgstr "**응답에 *Data*가 있어야 하는 작업**(*RNG Retrieve*, *Encapsulate*)은 이것 없이 읽을 수 없으며, 이들에 대해 `results.Err`는 오류입니다. 다른 요청이 그 출력을 사용하는 작업에 쓰세요."
 
 #: docs/go/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.AnyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is a `StatusInvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -3907,7 +3907,7 @@ msgstr "그러면 응답마다 어떤 요청의 것인지 말해야 합니다(*U
 
 #: docs/go/batches.md
 msgid "A server may take a request and perform it later. It does so only when the request lets it, with [`CallOptions`](1) (Rust's `.asynchronous(...)`; the request may be one a shortcut built, `kmipkit.NewAESKeyRequest(256)`):"
-msgstr ""
+msgstr "서버는 요청을 받아 나중에 수행할 수 있습니다. 요청이 [`CallOptions`](1)로 허용할 때만 그렇게 합니다(Rust의 `.asynchronous(...)`. 요청은 단축 호출이 만든 `kmipkit.NewAESKeyRequest(256)`일 수 있음):"
 
 #: docs/go/batches.md
 msgid "`0`, or `AsynchronousIndicatorProhibited`"
@@ -3915,363 +3915,363 @@ msgstr "`0` 또는 `AsynchronousIndicatorProhibited`"
 
 #: docs/go/batches.md
 msgid "may answer *Operation Pending*: the call returns an `*Error` of the kind `StatusPending`, with the *Asynchronous Correlation Value* in `CorrelationValue`."
-msgstr ""
+msgstr "*Operation Pending*으로 응답할 수 있습니다. 호출은 `CorrelationValue`에 *Asynchronous Correlation Value*가 있는, 종류가 `StatusPending`인 `*Error`를 반환합니다."
 
 #: docs/go/batches.md
 msgid "With the correlation value: `client.Poll` asks for the result, which `PollResponse.Into` reads as the response of the operation, `client.Cancel` asks the server to stop, and, from KMIP 2.1, `client.Process` asks it to start without waiting and `client.QueryAsynchronousRequests` lists what is pending."
-msgstr ""
+msgstr "상관 값으로 `client.Poll`은 결과를 요청하며, `PollResponse.Into`가 이를 작업의 응답으로 읽습니다. `client.Cancel`은 서버에 멈추라고 요청하고, KMIP 2.1부터 `client.Process`는 기다리지 말고 시작하라고 요청하며 `client.QueryAsynchronousRequests`는 대기 중인 것을 나열합니다."
 
 #: docs/go/batches.md
 msgid "`StatusPending` is the one kind of error that is not a failure. Waiting between polls is the program's; the loop above waits with the context, so cancelling it stops the polling."
-msgstr ""
+msgstr "`StatusPending`은 실패가 아닌 유일한 오류 종류입니다. 폴링 사이에 기다리는 것은 프로그램의 몫입니다. 위의 루프는 컨텍스트와 함께 기다리므로, 컨텍스트를 취소하면 폴링이 멈춥니다."
 
 #: docs/go/concurrency.md
 msgid "Goroutines, pools and contexts"
-msgstr ""
+msgstr "고루틴, 풀, 컨텍스트"
 
 #: docs/go/concurrency.md
 msgid "Part of the [Go guide](1). How to use a server from many goroutines, what a `context.Context` does and does not stop, and what waiting in C costs. The programs are [`examples/pool`](2) and [`examples/async_pool`](3)."
-msgstr ""
+msgstr "[Go 가이드](1)의 일부입니다. 많은 고루틴에서 서버를 사용하는 방법, `context.Context`가 멈추는 것과 멈추지 않는 것, C에서 기다리는 대가를 설명합니다. 프로그램은 [`examples/pool`](2)과 [`examples/async_pool`](3)입니다."
 
 #: docs/go/concurrency.md
 msgid "Shared by goroutines"
-msgstr ""
+msgstr "고루틴의 공유"
 
 #: docs/go/concurrency.md
 msgid "yes: they take turns"
-msgstr ""
+msgstr "예: 차례로 사용함"
 
 #: docs/go/concurrency.md
 msgid "the calling goroutine is in C, on an OS thread of its own"
-msgstr ""
+msgstr "호출한 고루틴이 자체 OS 스레드에서 C에 있음"
 
 #: docs/go/concurrency.md
 msgid "the same, one thread per request in flight"
-msgstr ""
+msgstr "같음. 처리 중인 요청마다 스레드 하나"
 
 #: docs/go/concurrency.md
 msgid "Up to *n* connections, driven by one thread of the library"
-msgstr ""
+msgstr "라이브러리의 스레드 하나가 처리하는 최대 *n*개의 연결"
 
 #: docs/go/concurrency.md
 msgid "yes: hundreds in flight"
-msgstr ""
+msgstr "예: 수백 개를 처리 중으로"
 
 #: docs/go/concurrency.md
 msgid "the goroutine waits on a channel, in Go; no thread is held"
-msgstr ""
+msgstr "고루틴이 Go에서 채널을 기다림. 잡고 있는 스레드가 없음"
 
 #: docs/go/concurrency.md
 msgid "The three have the same methods for the operations (`Create`, `Get`, `Encrypt`...) with the same requests and responses: code written against one works with another. An interface of your own with the methods you use lets the program choose:"
-msgstr ""
+msgstr "셋 모두에 작업의 같은 메서드(`Create`, `Get`, `Encrypt`...)가 같은 요청과 응답으로 있습니다. 하나를 위해 쓴 코드는 다른 것으로도 동작합니다. 사용하는 메서드만 있는 자체 인터페이스로 프로그램이 고를 수 있습니다:"
 
 #: docs/go/concurrency.md
 msgid "A `Client` is one connection, which carries one request at a time. Its methods may be called from several goroutines: they take turns, each waiting for the one before (a `sync.Mutex` inside). That is right for a program that sends now and then; one that sends from many goroutines at once wants a pool."
-msgstr ""
+msgstr "`Client`는 한 번에 요청 하나를 나르는 연결 하나입니다. 여러 고루틴에서 메서드를 호출할 수 있으며, 각각 앞의 것을 기다리며 차례로 사용합니다(안에 `sync.Mutex`가 있음). 이따금 보내는 프로그램에는 이것이 맞고, 많은 고루틴에서 동시에 보내는 프로그램에는 풀이 맞습니다."
 
 #: docs/go/concurrency.md
 msgid "`Close` takes the same turn: it waits for the request in progress, then closes. A client closed while others wait makes them fail with `KMIPKit: the client is closed`."
-msgstr ""
+msgstr "`Close`도 똑같이 차례를 기다립니다. 진행 중인 요청을 기다린 다음 닫습니다. 다른 고루틴이 기다리는 동안 클라이언트를 닫으면 그들은 `KMIPKit: the client is closed`로 실패합니다."
 
 #: docs/go/concurrency.md
 msgid "What a context does"
-msgstr ""
+msgstr "컨텍스트가 하는 일"
 
 #: docs/go/concurrency.md
 msgid "The context is the first argument of every call, as everywhere in Go, and it is honoured as far as the library can be stopped:"
-msgstr ""
+msgstr "Go의 다른 곳에서처럼 컨텍스트는 모든 호출의 첫 번째 인수이며, 라이브러리를 멈출 수 있는 데까지 이를 따릅니다:"
 
 #: docs/go/concurrency.md
 msgid "Context done before the call"
-msgstr ""
+msgstr "호출 전에 끝난 컨텍스트"
 
 #: docs/go/concurrency.md
 msgid "Context done during the call"
-msgstr ""
+msgstr "호출 중에 끝난 컨텍스트"
 
 #: docs/go/concurrency.md
 msgid "`Client`: every operation, `Send`, `SendBatch`, `SendRaw`"
-msgstr ""
+msgstr "`Client`: 모든 작업, `Send`, `SendBatch`, `SendRaw`"
 
 #: docs/go/concurrency.md
 msgid "fails with [`StatusCancelled`](1); nothing sent"
-msgstr ""
+msgstr "[`StatusCancelled`](1)로 실패함. 아무것도 보내지 않음"
 
 #: docs/go/concurrency.md
 msgid "**not noticed**: the request goes on until it is answered or `Options.Timeout` (a read or write) or `Options.ExchangeTimeout` (the whole exchange) passes"
-msgstr ""
+msgstr "**알아차리지 못함**: 요청은 응답을 받거나 `Options.Timeout`(읽기나 쓰기 하나)이나 `Options.ExchangeTimeout`(교환 전체)이 지날 때까지 계속됨"
 
 #: docs/go/concurrency.md
 msgid "`Pool`: every operation, `Send`"
-msgstr ""
+msgstr "`Pool`: 모든 작업, `Send`"
 
 #: docs/go/concurrency.md
 msgid "**not noticed** while waiting for a free connection (`Options.PoolWait` bounds that), but looked at again once there is one: the same error, and nothing sent. **Not noticed** while the request is out"
-msgstr ""
+msgstr "비어 있는 연결을 기다리는 동안에는 **알아차리지 못하지만**(`Options.PoolWait`가 이를 제한함), 연결이 생기면 다시 살펴봄: 같은 오류이며 아무것도 보내지 않음. 요청이 나가 있는 동안에는 **알아차리지 못함**"
 
 #: docs/go/concurrency.md
 msgid "the same error"
-msgstr ""
+msgstr "같은 오류"
 
 #: docs/go/concurrency.md
 msgid "**not noticed** while waiting: `Options.PoolWait`"
-msgstr ""
+msgstr "기다리는 동안 **알아차리지 못함**: `Options.PoolWait`"
 
 #: docs/go/concurrency.md
 msgid "`AsyncPool`: every operation, `Send`, `SendBatch`, `SendRaw`, `Retire`, `DetectProfile`"
-msgstr ""
+msgstr "`AsyncPool`: 모든 작업, `Send`, `SendBatch`, `SendRaw`, `Retire`, `DetectProfile`"
 
 #: docs/go/concurrency.md
 msgid "**fails with it at once** and leaves the response as it was; **the request is abandoned**: one that waits for a connection is not sent, the connection of one already sent is closed, and one with nothing under way stays open"
-msgstr ""
+msgstr "**바로 그 오류로 실패하고** 응답은 그대로 둠. **요청은 버려짐**: 연결을 기다리는 것은 보내지 않고, 이미 보낸 것의 연결은 닫으며, 진행 중인 것이 없는 연결은 열린 채로 남음"
 
 #: docs/go/concurrency.md
 msgid "take no context"
-msgstr ""
+msgstr "컨텍스트를 받지 않음"
 
 #: docs/go/concurrency.md
 msgid "`Options.ConnectTimeout` and `Options.Timeout`; `Options.ConnectRetry` tries again a first connection that fails"
-msgstr ""
+msgstr "`Options.ConnectTimeout`과 `Options.Timeout`. `Options.ConnectRetry`는 실패한 첫 연결을 다시 시도함"
 
 #: docs/go/concurrency.md
 msgid "The error is always a `*kmipkit.Error` of kind `StatusCancelled`, and `errors.Is(err, context.Canceled)` (or `context.DeadlineExceeded`) is true of it; `err == context.Canceled` is not:"
-msgstr ""
+msgstr "오류는 항상 종류가 `StatusCancelled`인 `*kmipkit.Error`이며, 이에 대해 `errors.Is(err, context.Canceled)`(또는 `context.DeadlineExceeded`)는 참이고 `err == context.Canceled`는 참이 아닙니다:"
 
 #: docs/go/concurrency.md
 msgid "Why not more in a `Client`: its request is in C, in the middle of a TLS exchange, on the thread that called. So a request that is out there is bounded by time, not by a context:"
-msgstr ""
+msgstr "`Client`에서 그 이상 하지 않는 이유: 그 요청은 호출한 스레드에서, TLS 교환 도중에 C에 있습니다. 그래서 나가 있는 요청은 컨텍스트가 아니라 시간으로 제한합니다:"
 
 #: docs/go/concurrency.md
 msgid "**`Options.Timeout`** bounds each wait for the server (30 seconds by default); a request that times out is a `StatusTimeout` error and the connection is closed and opened again for the next one ([connections.md](1))."
-msgstr ""
+msgstr "**`Options.Timeout`** 은 서버를 기다리는 대기마다 제한합니다(기본적으로 30초). 시간이 다 된 요청은 `StatusTimeout` 오류이며, 연결을 닫고 다음 요청을 위해 다시 엽니다([connections.md](1))."
 
 #: docs/go/concurrency.md
 msgid "**`Options.ExchangeTimeout`** bounds a whole exchange, the request written and the whole answer read (120 seconds by default; negative: no bound beyond `Timeout`): a server that answers a few bytes at a time cannot stretch it. It is a `StatusTimeout` error too."
-msgstr ""
+msgstr "**`Options.ExchangeTimeout`** 은 교환 전체, 즉 요청 쓰기와 응답 전체 읽기를 제한합니다(기본적으로 120초. 음수: `Timeout` 외에 제한 없음). 한 번에 몇 바이트씩 응답하는 서버가 이를 늘릴 수 없습니다. 역시 `StatusTimeout` 오류입니다."
 
 #: docs/go/concurrency.md
 msgid "**`Options.ConnectTimeout`** bounds opening a connection."
-msgstr ""
+msgstr "**`Options.ConnectTimeout`** 은 연결을 여는 것을 제한합니다."
 
 #: docs/go/concurrency.md
 msgid "**`Options.PoolWait`** bounds waiting for a free connection of a pool: `StatusPoolTimeout` when it passes (no limit by default; `kmipkit.NoWait` does not wait)."
-msgstr ""
+msgstr "**`Options.PoolWait`** 는 풀의 비어 있는 연결을 기다리는 것을 제한합니다. 지나면 `StatusPoolTimeout`입니다(기본적으로 제한 없음. `kmipkit.NoWait`는 기다리지 않음)."
 
 #: docs/go/concurrency.md
 msgid "A program that serves requests with deadlines sets `Timeout` below them, or uses an `AsyncPool`, whose requests end with the context. Even then nothing is undone on the server: **a *Create* that was abandoned may have created the key**, or be creating it. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1)). **`AsyncPool.Retire`** is up to three requests: those not sent yet are not sent, and the object may be left revoked (or deactivated) and not destroyed. `Retire` again goes on from there. What `Go`, `GoRaw` and `GoBatch` gave, which take no context, is abandoned with `Pending.Cancel`: its `Pending` is still sent on `Done`, with an `Err` of kind `StatusCancelled`, whose `NothingWasSent` says whether the request had not left. If a [request hook](2) is running, its end is waited for, because it decides whether the request leaves. The server's own *Cancel* is for asynchronous operations ([batches](3))."
-msgstr ""
+msgstr "마감 시간이 있는 요청을 처리하는 프로그램은 `Timeout`을 그보다 짧게 설정하거나, 요청이 컨텍스트와 함께 끝나는 `AsyncPool`을 사용합니다. 그때에도 서버에서 되돌리는 것은 없습니다. **버려진 *Create*가 키를 만들었을 수 있으며**, 만들고 있을 수도 있습니다. 다시 보내기 전에 알아내려면, 만든 것을 준 이름으로 *Locate*하거나 바꾼 것의 상태를 읽으세요([무언가를 보냈는지](1)). **`AsyncPool.Retire`** 는 최대 세 요청입니다. 아직 보내지 않은 것은 보내지 않으며, 객체가 폐기(또는 비활성화)되었지만 파기되지 않은 채로 남을 수 있습니다. 다시 `Retire`하면 거기서부터 이어 갑니다. 컨텍스트를 받지 않는 `Go`, `GoRaw`, `GoBatch`가 준 것은 `Pending.Cancel`로 버립니다. 그 `Pending`은 여전히 `Done`으로 보내지며, 종류가 `StatusCancelled`인 `Err`가 있고, 그 `NothingWasSent`가 요청이 나가지 않았는지 말합니다. [요청 훅](2)이 실행 중이면, 요청이 나갈지를 훅이 정하므로 그것이 끝나기를 기다립니다. 서버 자체의 *Cancel*은 비동기 작업을 위한 것입니다([배치](3))."
 
 #: docs/go/concurrency.md
 msgid "Whether it had been sent"
-msgstr ""
+msgstr "이미 보냈는지"
 
 #: docs/go/concurrency.md
 msgid "`NothingWasSent` of that error says whether the request can be sent again without doing anything twice:"
-msgstr ""
+msgstr "그 오류의 `NothingWasSent`는 어떤 일도 두 번 하지 않고 요청을 다시 보낼 수 있는지 말합니다:"
 
 #: docs/go/concurrency.md
 msgid "`failure.Unwrap()` gives the context's error. The call returns once the library has let the request go, at once, and not when the server answers; if the answer arrived first, the call returns it."
-msgstr ""
+msgstr "`failure.Unwrap()`은 컨텍스트의 오류를 줍니다. 호출은 서버가 응답할 때가 아니라 라이브러리가 요청을 놓자마자 바로 반환합니다. 응답이 먼저 도착했으면 호출은 그것을 반환합니다."
 
 #: docs/go/concurrency.md
 msgid "What blocks in C"
-msgstr ""
+msgstr "C에서 블록하는 것"
 
 #: docs/go/concurrency.md
 msgid "Every call that reaches the server is a cgo call that waits there: the goroutine stays on its OS thread until it returns, and the Go scheduler starts another thread for the other goroutines. Which calls:"
-msgstr ""
+msgstr "서버에 도달하는 모든 호출은 거기서 기다리는 cgo 호출입니다. 고루틴은 호출이 반환할 때까지 OS 스레드에 머물고, Go 스케줄러는 다른 고루틴을 위해 다른 스레드를 시작합니다. 어떤 호출인지:"
 
 #: docs/go/concurrency.md
 msgid "Waits in C"
-msgstr ""
+msgstr "C에서 기다리는 것"
 
 #: docs/go/concurrency.md
 msgid "the TCP connection, TLS, *Discover Versions*: `NewAsyncPool` opens its first connection to agree on the version. `NewPool` opens nothing."
-msgstr ""
+msgstr "TCP 연결, TLS, *Discover Versions*: `NewAsyncPool`은 버전을 협상하려고 첫 연결을 엽니다. `NewPool`은 아무것도 열지 않습니다."
 
 #: docs/go/concurrency.md
 msgid "Every operation of a `Client` or a `Pool`, their `Send` and `SendWith`; `SendBatch`, `SendRaw` and `Serve` of a `Client`"
-msgstr ""
+msgstr "`Client`나 `Pool`의 모든 작업과 그 `Send`와 `SendWith`. `Client`의 `SendBatch`, `SendRaw`, `Serve`"
 
 #: docs/go/concurrency.md
 msgid "the answer, up to `Options.Timeout` per read or write and `Options.ExchangeTimeout` in all"
-msgstr ""
+msgstr "응답. 읽기나 쓰기마다 최대 `Options.Timeout`, 모두 합해 최대 `Options.ExchangeTimeout`"
 
 #: docs/go/concurrency.md
 msgid "`Pool.Acquire` (and the methods of a `Pool` that send)"
-msgstr ""
+msgstr "`Pool.Acquire`(와 보내는 `Pool`의 메서드)"
 
 #: docs/go/concurrency.md
 msgid "a free connection, up to `Options.PoolWait`, then the request"
-msgstr ""
+msgstr "최대 `Options.PoolWait` 동안 비어 있는 연결, 그다음 요청"
 
 #: docs/go/concurrency.md
 msgid "the TLS close, a short write"
-msgstr ""
+msgstr "TLS 닫기, 짧은 쓰기"
 
 #: docs/go/concurrency.md
 msgid "every request in flight to be answered"
-msgstr ""
+msgstr "처리 중인 모든 요청이 응답을 받는 것"
 
 #: docs/go/concurrency.md
 msgid "the next connection, up to `ListenerOptions.AcceptTimeout` (5 minutes by default), which `Listener.Close` interrupts within a few milliseconds; then its TLS handshake, up to `ListenerOptions.HandshakeTimeout`"
-msgstr ""
+msgstr "최대 `ListenerOptions.AcceptTimeout`(기본적으로 5분) 동안 다음 연결. `Listener.Close`가 몇 밀리초 안에 중단함. 그다음 최대 `ListenerOptions.HandshakeTimeout` 동안 그 TLS 핸드셰이크"
 
 #: docs/go/concurrency.md
 msgid "the server's requests, until it ends the connection"
-msgstr ""
+msgstr "서버가 연결을 끝낼 때까지 서버의 요청"
 
 #: docs/go/concurrency.md
 msgid "**Not** in C"
-msgstr ""
+msgstr "C에 있지 **않은** 것"
 
 #: docs/go/concurrency.md
 msgid "`AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (wait on a channel), `ValidateRequest` and `PreviewRequest` of a `Client` or a `Pool`, building requests, `Encode`, `Decode` (short C calls that return at once)"
-msgstr ""
+msgstr "`AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw`(채널에서 기다림), `Client`나 `Pool`의 `ValidateRequest`와 `PreviewRequest`, 요청 만들기, `Encode`, `Decode`(바로 반환하는 짧은 C 호출)"
 
 #: docs/go/concurrency.md
 msgid "So: **a goroutine waiting in a `Client` or `Pool` call holds an OS thread.** A thousand goroutines sending through a `Pool` of ten connections are ten threads sending and up to 990 threads waiting in `Pool.Acquire`, each a real thread with its stack. Go allows 10 000 threads by default (`runtime/debug.SetMaxThreads`) and stops the program beyond that."
-msgstr ""
+msgstr "따라서 **`Client`나 `Pool`의 호출에서 기다리는 고루틴은 OS 스레드를 잡고 있습니다.** 연결 열 개인 `Pool`로 보내는 고루틴 천 개는, 보내는 스레드 열 개와 `Pool.Acquire`에서 기다리는 최대 990개의 스레드이며, 각각 자체 스택이 있는 실제 스레드입니다. Go는 기본적으로 스레드 10 000개를 허용하고(`runtime/debug.SetMaxThreads`) 그것을 넘으면 프로그램을 멈춥니다."
 
 #: docs/go/concurrency.md
 msgid "To keep the number of threads bounded, either use the `AsyncPool`, whose waits are on channels and whose requests in flight are advanced by one thread of the library whatever their number, or bound the goroutines that call with a semaphore the size of the pool, so that the waiting happens in Go:"
-msgstr ""
+msgstr "스레드 수를 제한하려면, 대기가 채널에서 이루어지고 처리 중인 요청이 몇 개이든 라이브러리의 스레드 하나가 진행시키는 `AsyncPool`을 사용하거나, 기다림이 Go에서 일어나도록 풀과 같은 크기의 세마포어로 호출하는 고루틴을 제한하세요:"
 
 #: docs/go/concurrency.md
 msgid "The same semaphore makes the wait for a connection honour the context. `golang.org/x/sync/semaphore` does the same with weights."
-msgstr ""
+msgstr "같은 세마포어 덕분에 연결을 기다리는 것도 컨텍스트를 따릅니다. `golang.org/x/sync/semaphore`는 가중치와 함께 같은 일을 합니다."
 
 #: docs/go/concurrency.md
 msgid "Several goroutines: a pool"
-msgstr ""
+msgstr "여러 고루틴: 풀"
 
 #: docs/go/concurrency.md
 msgid "`NewPool(options, size)` takes the same `Options` as `Connect`, and opens up to `size` connections as they are needed. Its methods take a connection, send, and give it back. For several requests in a row on one connection (a batch, a *Login* followed by what it allows), take a client:"
-msgstr ""
+msgstr "`NewPool(options, size)`는 `Connect`와 같은 `Options`를 받고, 필요할 때마다 최대 `size`개의 연결을 엽니다. 그 메서드는 연결을 가져가 보내고 돌려줍니다. 연결 하나에서 여러 요청을 잇달아 보내려면(배치, *Login*과 그다음 이것이 허용하는 것) 클라이언트를 가져가세요:"
 
 #: docs/go/concurrency.md
 msgid "A `Pool` has the methods of the [shortcuts](1) that send (`pool.CreateAESKey(ctx, 256, ...)`, `pool.CreateSymmetricKey(...)`, `pool.Retire(ctx, id, reason)`), and takes the requests the others build, as a `Client` does."
-msgstr ""
+msgstr "`Pool`에는 보내는 [단축 호출](1)의 메서드(`pool.CreateAESKey(ctx, 256, ...)`, `pool.CreateSymmetricKey(...)`, `pool.Retire(ctx, id, reason)`)가 있고, `Client`처럼 다른 단축 호출이 만드는 요청을 받습니다."
 
 #: docs/go/concurrency.md
 msgid "**`Acquire`** waits as long as `Options.PoolWait` says (no limit by default), then fails with `StatusPoolTimeout` ([troubleshooting](1)). **`TryAcquire`** does not wait: it returns `nil` and no error when every connection is in use."
-msgstr ""
+msgstr "**`Acquire`** 는 `Options.PoolWait`가 말하는 만큼(기본적으로 제한 없음) 기다린 다음 `StatusPoolTimeout`으로 실패합니다([문제 해결](1)). **`TryAcquire`** 는 기다리지 않습니다. 모든 연결이 사용 중이면 `nil`을 오류 없이 반환합니다."
 
 #: docs/go/concurrency.md
 msgid "**`Close` of a lent client gives its connection back.** A client that is never closed is given back when the garbage collector finds it, which may be much later: until then the pool has one connection fewer."
-msgstr ""
+msgstr "**빌린 클라이언트의 `Close`는 연결을 돌려줍니다.** 끝내 닫지 않은 클라이언트는 가비지 컬렉터가 찾았을 때 돌아가며, 훨씬 나중일 수 있습니다. 그때까지 풀에는 연결이 하나 적습니다."
 
 #: docs/go/concurrency.md
 msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
-msgstr ""
+msgstr "**`Size`** 는 풀에 있을 수 있는 최대 연결 수, **`Idle`** 은 열려 있고 비어 있는 수, **`InUse`**(1.2.0부터)는 빌려준 수입니다. 풀을 닫으면 셋 다 0입니다. **`Closed`**(1.3.0부터)는 닫혔는지입니다."
 
 #: docs/go/concurrency.md
 msgid "**`ValidateRequest` and `PreviewRequest`** are those of a client ([diagnostics](1)) for a request that would go through the pool. They take no connection, send nothing and do not wait: the request is checked for the version the pool's first connection agreed on."
-msgstr ""
+msgstr "**`ValidateRequest`와 `PreviewRequest`** 는 풀로 보낼 요청에 대한, 클라이언트의 것과 같은 메서드입니다([진단](1)). 연결을 가져가지 않고, 아무것도 보내지 않으며, 기다리지 않습니다. 요청은 풀의 첫 연결이 협상한 버전에 대해 확인합니다."
 
 #: docs/go/concurrency.md
 msgid "**`Pool.Close`** closes the pool and the clients it lent, each after the call it is in, which it waits for. Every later call of theirs fails with `kmipkit.ErrClosed`, as an `Acquire` that was waiting does, and nothing is sent."
-msgstr ""
+msgstr "**`Pool.Close`** 는 풀과 빌려준 클라이언트를 닫습니다. 클라이언트는 각각 하고 있는 호출이 끝난 뒤에 닫으며 이를 기다립니다. 기다리던 `Acquire`처럼 그 뒤의 모든 호출은 `kmipkit.ErrClosed`로 실패하며, 아무것도 보내지 않습니다."
 
 #: docs/go/concurrency.md
 msgid "**What is changed on a lent client** (`SetSettings`, `SetTrace`, `SetRequestHook`, `AddCredential`...) is that borrower's until `Close`: the next one gets the connection as the pool's `Options` say. The pool itself, which all its goroutines share, has no settings to change once made; a request that needs others says so in its `CallOptions` ([settings](1))."
-msgstr ""
+msgstr "**빌린 클라이언트에서 바꾼 것**(`SetSettings`, `SetTrace`, `SetRequestHook`, `AddCredential`...)은 `Close`할 때까지 빌린 쪽의 것입니다. 다음 쪽은 풀의 `Options`가 말하는 대로 연결을 받습니다. 모든 고루틴이 공유하는 풀 자체에는 만든 뒤에 바꿀 설정이 없습니다. 다른 설정이 필요한 요청은 `CallOptions`에서 말합니다([설정](1))."
 
 #: docs/go/concurrency.md
 msgid "When a connection breaks, which requests are sent again, and how a pool opens new ones is in [connections.md](1)."
-msgstr ""
+msgstr "연결이 끊겼을 때 어떤 요청을 다시 보내는지와 풀이 새 연결을 여는 방법은 [connections.md](1)에 있습니다."
 
 #: docs/go/concurrency.md
 msgid "Its methods are those of a `Client`, the [shortcuts](1) `CreateAESKey` and `CreateSymmetricKey` among them, and `Retire`, whose requests the pool sends one after the other on one of its connections; `Go` takes the request a shortcut builds as any other."
-msgstr ""
+msgstr "메서드는 `Client`의 것이며, [단축 호출](1) `CreateAESKey`와 `CreateSymmetricKey`, 그리고 풀이 연결 하나에서 요청을 차례로 보내는 `Retire`도 있습니다. `Go`는 단축 호출이 만든 요청을 다른 요청처럼 받습니다."
 
 #: docs/go/concurrency.md
 msgid "The `AsyncPool` hands each request to the library, which advances all of them over its connections on one thread of its own (a tokio runtime in the native library); the answer is handed back to Go when it arrives. In Go a waiting goroutine is cheap, so the pool is used as any other sender: its methods wait, on a channel, and honour the context while they do."
-msgstr ""
+msgstr "`AsyncPool`은 요청을 각각 라이브러리에 넘기고, 라이브러리는 자체 스레드 하나(네이티브 라이브러리 안의 tokio 런타임)에서 연결들로 모두를 진행시킵니다. 응답은 도착하면 Go에 돌려줍니다. Go에서 기다리는 고루틴은 비용이 적으므로 풀은 다른 보내는 것처럼 사용합니다. 메서드는 채널에서 기다리고, 기다리는 동안 컨텍스트를 따릅니다."
 
 #: docs/go/concurrency.md
 msgid "**Many requests at once, from one goroutine**: `Go` sends without waiting, as `net/rpc`'s `Client.Go` does, and returns a `*kmipkit.Pending`, which is sent on a channel when the answer arrives:"
-msgstr ""
+msgstr "**고루틴 하나에서 동시에 많은 요청**: `Go`는 `net/rpc`의 `Client.Go`처럼 기다리지 않고 보내며, 응답이 도착하면 채널로 보내지는 `*kmipkit.Pending`을 반환합니다:"
 
 #: docs/go/concurrency.md
 msgid "**`done` must be buffered**, with room for every request that shares it: the answer is sent from the pool's thread, which must not wait for the program. `Go` panics on an unbuffered channel; `nil` makes a channel of one for that request (`pending.Done`)."
-msgstr ""
+msgstr "**`done`에는 버퍼가 있어야 하며**, 이를 공유하는 모든 요청의 자리가 있어야 합니다. 응답은 풀의 스레드에서 보내는데, 이 스레드는 프로그램을 기다려서는 안 됩니다. `Go`는 버퍼 없는 채널이면 패닉합니다. `nil`이면 그 요청을 위해 크기가 1인 채널을 만듭니다(`pending.Done`)."
 
 #: docs/go/concurrency.md
 msgid "**A `Pending`** has the `Request`, the `Response` that was filled, `Err`, and for a batch its `Results`. Printing it names the operation and says how it went, never what it holds."
-msgstr ""
+msgstr "**`Pending`** 에는 `Request`, 채워진 `Response`, `Err`, 그리고 배치이면 `Results`가 있습니다. 출력하면 작업의 이름과 어떻게 되었는지가 나오고, 거기에 있는 것은 절대 나오지 않습니다."
 
 #: docs/go/concurrency.md
 msgid "**`Go` returns an error** only for a request the library cannot read: then nothing was sent, and nothing arrives on `done`. Otherwise its `Pending` always arrives: a request the library loses (a panic inside it) arrives with an error of kind `StatusInternal`."
-msgstr ""
+msgstr "**`Go`는** 라이브러리가 읽을 수 없는 요청에만 **오류를 반환합니다.** 그때는 아무것도 보내지 않았고 `done`에 아무것도 도착하지 않습니다. 그 밖에는 `Pending`이 항상 도착합니다. 라이브러리가 잃은 요청(그 안의 패닉)은 종류가 `StatusInternal`인 오류와 함께 도착합니다."
 
 #: docs/go/concurrency.md
 msgid "**The request is read before `Go` returns**: it can be changed or reused at once. The response is written by the pool's thread before the `Pending` is sent: read it after receiving."
-msgstr ""
+msgstr "**요청은 `Go`가 반환하기 전에 읽습니다.** 바로 바꾸거나 다시 사용할 수 있습니다. 응답은 `Pending`을 보내기 전에 풀의 스레드가 쓰므로, 받은 뒤에 읽으세요."
 
 #: docs/go/concurrency.md
 msgid "**`GoBatch` and `SendBatch`** do the same for a [batch](1)."
-msgstr ""
+msgstr "**`GoBatch`와 `SendBatch`** 는 [배치](1)에 대해 같은 일을 합니다."
 
 #: docs/go/concurrency.md
 msgid "**`DetectProfile`** is that of a client ([a server's profile](1)): its *Query* goes on a connection of the pool, and it waits as `Send` does. Only a suggestion: the pool goes on as it was."
-msgstr ""
+msgstr "**`DetectProfile`** 은 클라이언트의 것과 같습니다([서버의 프로필](1)). 그 *Query*는 풀의 연결로 나가며 `Send`처럼 기다립니다. 제안일 뿐이며, 풀은 있던 그대로 계속됩니다."
 
 #: docs/go/concurrency.md
 msgid "**`Exchange`** and **`GoExchange`** send [a message already encoded](1), and **`Acquire`** takes [one connection to keep](2)."
-msgstr ""
+msgstr "**`Exchange`** 와 **`GoExchange`** 는 [이미 인코딩된 메시지](1)를 보내고, **`Acquire`** 는 [계속 쓸 연결 하나](2)를 가져갑니다."
 
 #: docs/go/concurrency.md
 msgid "**`InFlight`** is how many requests are in flight, **`Size`**, **`Idle`**, **`InUse`** and **`Closed`** as for a `Pool`, **`Version`** the KMIP version agreed when the pool was made. `ValidateRequest` and `PreviewRequest` are those of a client ([diagnostics](1)), against that version: they need no connection of the pool, so they do not wait while every connection is in use."
-msgstr ""
+msgstr "**`InFlight`** 는 처리 중인 요청 수, **`Size`**, **`Idle`**, **`InUse`**, **`Closed`** 는 `Pool`에서와 같고, **`Version`** 은 풀을 만들 때 협상한 KMIP 버전입니다. `ValidateRequest`와 `PreviewRequest`는 그 버전에 대해 확인하는, 클라이언트의 것과 같은 메서드입니다([진단](1)). 풀의 연결이 필요 없으므로 모든 연결이 사용 중이어도 기다리지 않습니다."
 
 #: docs/go/concurrency.md
 msgid "**`Close`** closes the clients taken with `Acquire`, and waits for the requests in flight to be answered or to fail: longer than `Options.Timeout`, which bounds each read and write, since a request may wait for a connection, take up to its `ExchangeTimeout`, and be [sent again](1). Then it closes the connections and stops the thread. A request given after `Close` fails with `the asynchronous pool is closed`."
-msgstr ""
+msgstr "**`Close`** 는 `Acquire`로 가져간 클라이언트를 닫고, 처리 중인 요청이 응답을 받거나 실패하기를 기다립니다. 요청은 연결을 기다리고, 최대 `ExchangeTimeout`까지 걸리고, [다시 보내질](1) 수 있으므로, 읽기와 쓰기마다 제한하는 `Options.Timeout`보다 오래 걸립니다. 그다음 연결을 닫고 스레드를 멈춥니다. `Close` 뒤에 준 요청은 `the asynchronous pool is closed`로 실패합니다."
 
 #: docs/go/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.Acquire(ctx)` gives an `AsyncClient`. `Close` it to give the connection back. From 1.5.0 on."
-msgstr ""
+msgstr "요청은 각각 비어 있는 아무 연결이나 사용합니다. 서버가 연결에 묶는 세션처럼 같은 연결로 가야 하는 여러 요청에는 `pool.Acquire(ctx)`가 `AsyncClient`를 줍니다. 연결을 돌려주려면 `Close`하세요. 1.5.0부터."
 
 #: docs/go/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `Acquire` waits for one, as long as `Options.PoolWait` says."
-msgstr ""
+msgstr "닫을 때까지 **다른 쪽이 쓸 연결이 하나 적습니다.** 모두 사용 중이면 `Acquire`는 `Options.PoolWait`가 말하는 만큼 하나를 기다립니다."
 
 #: docs/go/concurrency.md
 msgid "**A context that ends** while `Acquire` waits loses no connection: a client that was already on its way goes back by itself."
-msgstr ""
+msgstr "`Acquire`가 기다리는 동안 **끝난 컨텍스트** 때문에 연결을 잃지는 않습니다. 이미 오고 있던 클라이언트는 스스로 돌아갑니다."
 
 #: docs/go/concurrency.md
 msgid "**Closing it does not wait**, and may be done in a function the library calls, but for the request hook that its own `ValidateRequest` or `PreviewRequest` asks: its requests in flight end first. One that is lost without closing goes back when the garbage collector finds it."
-msgstr ""
+msgstr "**닫을 때 기다리지 않으며**, 라이브러리가 호출하는 함수 안에서도 닫을 수 있습니다. 그 자체의 `ValidateRequest`나 `PreviewRequest`가 묻는 요청 훅은 예외입니다. 처리 중인 요청이 먼저 끝납니다. 닫지 않고 잃어버린 것은 가비지 컬렉터가 찾았을 때 돌아갑니다."
 
 #: docs/go/concurrency.md
 msgid "What the `Options` said can be changed while the pool is used, with the methods of a connected client: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` and `SetRequestHook` ([what each does](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "`Options`가 말한 것은 풀을 사용하는 동안 연결된 클라이언트의 메서드로 바꿀 수 있습니다: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace`, `SetRequestHook`([각각 하는 일](1)). 예를 들어 티켓을 갱신하려면:"
 
 #: docs/go/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any goroutine may call them, and so may the pool's trace. `SetTrace` and `SetRequestHook` wait for the `ValidateRequest` and `PreviewRequest` in progress, which ask the hook."
-msgstr ""
+msgstr "무엇이 처리 중이든 아무것도 보내지 않고 기다리지 않습니다. 어느 고루틴이나 호출할 수 있으며 풀의 트레이스도 그렇습니다. `SetTrace`와 `SetRequestHook`은 훅에 묻는, 진행 중인 `ValidateRequest`와 `PreviewRequest`를 기다립니다."
 
 #: docs/go/concurrency.md
 msgid "`kmipkit.AsyncPoolOver(transport, version)` is `ClientOver` for an `AsyncPool`, with the same [`Transport`](1). Version 0 asks the other end."
-msgstr ""
+msgstr "`kmipkit.AsyncPoolOver(transport, version)`은 같은 [`Transport`](1)를 쓰는, `AsyncPool`을 위한 `ClientOver`입니다. 버전 0은 상대방에 묻습니다."
 
 #: docs/go/concurrency.md
 msgid "The pool has one connection. `Exchange` is called for one request at a time, in a goroutine of its own, so it may block: the other goroutines go on. It cannot close the pool, which waits for it: `Close` is an error there. The slice it is given is erased when it returns."
-msgstr ""
+msgstr "풀에는 연결이 하나 있습니다. `Exchange`는 한 번에 요청 하나에 대해 자체 고루틴에서 호출되므로 블록해도 되며, 다른 고루틴은 계속됩니다. 자신을 기다리는 풀을 닫을 수는 없습니다. 거기서 `Close`는 오류입니다. 받은 슬라이스는 반환할 때 지워집니다."
 
 #: docs/go/concurrency.md
 msgid "An exchange that is not answered in 120 seconds, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
-msgstr ""
+msgstr "120초 안에, 또는 `CallOptions`의 `ExchangeTimeout` 안에 응답받지 못한 교환은 `StatusTimeout`으로 실패합니다. `Exchange`는 중단되지 않으므로, 전송 계층의 `Close`가 이를 반환하게 하는 것이 좋습니다. 그때 반환한 것은 버립니다. 전송 계층에 `LimitNextExchange`가 있으면 `Exchange` 전에, 풀의 스레드에서 그 제한을 알려 줍니다."
 
 #: docs/go/concurrency.md
 msgid "An `*Error` of kind `StatusConfiguration` that `Exchange` returns says that nothing was sent: the request fails with that kind, its `NothingWasSent` is true, and the transport stays for the next one. From 1.5.0 on."
-msgstr ""
+msgstr "`Exchange`가 반환하는 종류 `StatusConfiguration`의 `*Error`는 아무것도 보내지 않았다는 뜻입니다. 요청은 그 종류로 실패하고 그 `NothingWasSent`는 참이며, 전송 계층은 다음 요청을 위해 남습니다. 1.5.0부터."
 
 #: docs/go/concurrency.md
 msgid "`Close`, if the transport has it, is called once: when an exchange fails, runs out of time or is abandoned, before its request is answered, or when the pool is closed. It runs on the pool's thread, or in the pool's `Close`: it must not wait for long."
-msgstr ""
+msgstr "전송 계층에 `Close`가 있으면 한 번 호출됩니다: 교환이 실패하거나, 시간이 다 되거나, 버려졌을 때 그 요청이 응답을 받기 전에, 또는 풀을 닫을 때. 풀의 스레드나 풀의 `Close`에서 실행되므로 오래 기다려서는 안 됩니다."
 
 #: docs/go/concurrency.md
 msgid "The pool cannot open the transport again: after a failure every request fails with `StatusConnection` without sending anything. Make a new pool over a new transport."
@@ -4279,23 +4279,23 @@ msgstr "풀은 전송 계층을 다시 열 수 없습니다. 실패한 뒤에는
 
 #: docs/go/concurrency.md
 msgid "The `AsyncPool` exists only when the native library was built with its asynchronous pool (the default) and the package without the tag `kmipkit_no_async` ([build tags](1)). The background, and how it compares with the other languages, is in [connections.md](2)."
-msgstr ""
+msgstr "`AsyncPool`은 네이티브 라이브러리를 비동기 풀을 넣어 빌드하고(기본값) 패키지를 태그 `kmipkit_no_async` 없이 빌드했을 때만 있습니다([빌드 태그](1)). 배경과 다른 언어와의 비교는 [connections.md](2)에 있습니다."
 
 #: docs/go/concurrency.md
 msgid "Which goroutine runs your functions"
-msgstr ""
+msgstr "어느 고루틴이 함수를 실행하는지"
 
 #: docs/go/concurrency.md
 msgid "The library calls Go in four places: `Options.Trace`, `Options.RequestHook`, a `Transport`'s `Exchange`, and the functions of a `Handler`."
-msgstr ""
+msgstr "라이브러리는 네 곳에서 Go를 호출합니다: `Options.Trace`, `Options.RequestHook`, `Transport`의 `Exchange`, 그리고 `Handler`의 함수."
 
 #: docs/go/concurrency.md
 msgid "`Options.Trace` of a `Client`, a `Pool`'s clients"
-msgstr ""
+msgstr "`Client`와 `Pool`의 클라이언트의 `Options.Trace`"
 
 #: docs/go/concurrency.md
 msgid "the goroutine that made the call, inside it"
-msgstr ""
+msgstr "호출한 고루틴, 그 호출 안에서"
 
 #: docs/go/concurrency.md
 msgid "`Options.Trace` of an `AsyncPool`"
@@ -4303,15 +4303,15 @@ msgstr "`AsyncPool`의 `Options.Trace`"
 
 #: docs/go/concurrency.md
 msgid "the pool's thread (a C thread Go adopts for the call)"
-msgstr ""
+msgstr "풀의 스레드(호출을 위해 Go가 받아들이는 C 스레드)"
 
 #: docs/go/concurrency.md
 msgid "`Options.RequestHook` of a `Client`, a `Pool`'s clients"
-msgstr ""
+msgstr "`Client`와 `Pool`의 클라이언트의 `Options.RequestHook`"
 
 #: docs/go/concurrency.md
 msgid "the goroutine that made the call, inside it, before the request is sent"
-msgstr ""
+msgstr "호출한 고루틴, 그 호출 안에서, 요청을 보내기 전에"
 
 #: docs/go/concurrency.md
 msgid "`Options.RequestHook` of an `AsyncPool`"
@@ -4319,7 +4319,7 @@ msgstr "`AsyncPool`의 `Options.RequestHook`"
 
 #: docs/go/concurrency.md
 msgid "the pool's thread; in `ValidateRequest` and `PreviewRequest`, the goroutine that calls them"
-msgstr ""
+msgstr "풀의 스레드. `ValidateRequest`와 `PreviewRequest`에서는 이를 호출하는 고루틴"
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of a `Client`"
@@ -4331,23 +4331,23 @@ msgstr "`AsyncPool`의 `Transport.Exchange`"
 
 #: docs/go/concurrency.md
 msgid "a goroutine of its own for each exchange"
-msgstr ""
+msgstr "교환마다 자체 고루틴"
 
 #: docs/go/concurrency.md
 msgid "`Handler` functions"
-msgstr ""
+msgstr "`Handler`의 함수"
 
 #: docs/go/concurrency.md
 msgid "the goroutine that called `Serve`"
-msgstr ""
+msgstr "`Serve`를 호출한 고루틴"
 
 #: docs/go/concurrency.md
 msgid "They may run at the same time on several goroutines when several calls do; a function shared between them protects what it shares. While it runs, the call that called it waits, and with it the client's turn: a trace must not call the same client (it would wait for itself). What these functions may and may not do, and what becomes of a panic in them, is in [safety](1)."
-msgstr ""
+msgstr "여러 호출이 동시에 진행되면 여러 고루틴에서 동시에 실행될 수 있으므로, 함께 쓰는 함수는 공유하는 것을 보호해야 합니다. 실행되는 동안 이를 부른 호출이 기다리고, 그와 함께 클라이언트의 차례도 기다립니다. 트레이스는 같은 클라이언트를 호출해서는 안 됩니다(자기 자신을 기다리게 됨). 이 함수들이 할 수 있는 것과 할 수 없는 것, 그 안의 패닉이 어떻게 되는지는 [안전](1)에 있습니다."
 
 #: docs/go/server-requests.md
 msgid "Part of the [Go guide](1). KMIP has five *server-to-client* operations, in which the server sends the request and the client answers:"
-msgstr ""
+msgstr "[Go 가이드](1)의 일부입니다. KMIP에는 서버가 요청을 보내고 클라이언트가 응답하는 *서버에서 클라이언트로 가는* 작업이 다섯 개 있습니다:"
 
 #: docs/go/server-requests.md
 msgid "Your `Handler.OnPut`."
@@ -4363,7 +4363,7 @@ msgstr "라이브러리. 더 말하려면 `Handler.OnQuery`."
 
 #: docs/go/server-requests.md
 msgid "To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the slice of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or nil. If it does not understand one that is critical, it returns a `Refusal` with `ResultReasonUnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "이를 읽으려면(1.5.0부터) `Handler`의 `OnMessageExtensions`를 설정하세요. 확장이 있는 요청마다 한 번, 메시지의 어떤 요청도 수행하기 전에, 작업, 확장의 슬라이스(각각 *Vendor Identification*, *Criticality Indicator*, *Vendor Extension*이 있는 `MessageExtension`), KMIP 버전과 함께 호출됩니다. 응답에 넣을 확장이나 nil을 반환합니다. 이해하지 못하는 필수(critical) 확장이 있으면 `ResultReasonUnknownMessageExtension`인 `Refusal`을 반환하며, 메시지 전체를 거부합니다. 필수인 것이 없을 때의 같은 거부는 무시한다는 뜻입니다. 다른 거부는 모두 메시지 전체를 거부합니다."
 
 #: docs/go/server-requests.md
 msgid "A `*kmipkit.Handler` says what to do with them. It serves in one of three places: connections a server opens to a `Listener`, the client's own connection (`client.Serve`), or message by message (`kmipkit.Respond`)."
@@ -4371,15 +4371,15 @@ msgstr "`*kmipkit.Handler`는 이들로 무엇을 할지 말합니다. 세 곳 �
 
 #: docs/go/server-requests.md
 msgid "The program is [`examples/listener`](1). It needs a certificate to present and the authority that signed the servers it accepts:"
-msgstr ""
+msgstr "프로그램은 [`examples/listener`](1)입니다. 제시할 인증서와, 수락하는 서버에 서명한 인증 기관이 필요합니다:"
 
 #: docs/go/server-requests.md
 msgid "A server that connects, pushes a 256-bit key with *Put*, says with *Notify* that its state changed, and closes, makes it print (the tests of the binding play that server, with the library's own client, and compare; the ports differ from run to run):"
-msgstr ""
+msgstr "연결해 *Put*으로 256비트 키를 보내고, *Notify*로 그 상태가 바뀌었다고 말한 다음 닫는 서버이면 다음을 출력합니다(바인딩의 테스트가 라이브러리 자체의 클라이언트로 그 서버 역할을 하고 비교함. 포트는 실행마다 다름):"
 
 #: docs/go/server-requests.md
 msgid "`connection.Serve(handler)` reads each request, calls the handler, writes the response and returns when the server closes the connection (`ServeEndClosed`) or gives the roles back (`ServeEndRolesRestored`). A `ServeEnd` prints as `CLOSED` or `ROLES_RESTORED`, the names Java and Python give them."
-msgstr ""
+msgstr "`connection.Serve(handler)`는 요청을 각각 읽고, 핸들러를 호출하고, 응답을 쓰며, 서버가 연결을 닫거나(`ServeEndClosed`) 역할을 돌려주면(`ServeEndRolesRestored`) 반환합니다. `ServeEnd`는 Java와 Python이 붙인 이름인 `CLOSED`나 `ROLES_RESTORED`로 출력됩니다."
 
 #: docs/go/server-requests.md
 msgid "returns `nil`"
