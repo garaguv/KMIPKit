@@ -29,10 +29,12 @@ use crate::version::{Version, VersionSet};
 mod generated {
     pub mod enumerations;
     pub mod masks;
+    pub mod operation_lines;
     pub mod tag_values;
     pub mod tags;
 }
 
+pub(crate) use generated::operation_lines::operation_line;
 #[cfg(feature = "profile-files")]
 pub(crate) use generated::tag_values::EXTENSIBLE;
 pub(crate) use generated::tag_values::tag_values;

@@ -34,6 +34,12 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   versions are optional. A file of 1.5.0, without `format`, is still loaded.
 - An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
   JSON and XML, and `Vendor::value` and `Vendor::value_named` take the tag of the vendor.
+- `protocol::description`: what the request and the response of each operation are made
+  of, for a program that runs. For a version of KMIP it gives the fields in their order,
+  with the tag, the types, whether each is required and repeated, and what it is made of,
+  down to the last structure, enumeration, mask and attribute, so a program that shows
+  messages or draws a form for them needs no operation written by hand
+  ([docs/rust/requests.md](../../docs/rust/requests.md#what-a-message-is-made-of)).
 
 ### Changed
 
@@ -41,6 +47,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   it must be and an example. `LoadError::others` has those after the first.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
   that of its attributes did.
+- When a structure that is read has several faults at once, the error may name another
+  of them than before: its fields are read in the order of the standard.
 
 ### Fixed
 

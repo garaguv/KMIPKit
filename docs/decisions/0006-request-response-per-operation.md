@@ -27,7 +27,8 @@ fake server of the tests).
 
 The payloads are declared as tables of fields (`payload!`, in
 `protocol/layout.rs`), one line per row of the specification's table; the
-macro writes the struct and its `Payload` implementation. A payload a table
+macro writes the struct, its `Payload` implementation and its description
+(`protocol::description`), which a program can ask for. A payload a table
 cannot express is written by hand in the same file.
 
 The fluent API in `client` is a thin layer that builds these request values.

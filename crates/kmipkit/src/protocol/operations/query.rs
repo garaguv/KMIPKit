@@ -7,101 +7,44 @@
 //! *Credential Information*.
 
 use super::{DefaultsInformation, ObjectGroups};
-use crate::Version;
 use crate::protocol::Enumerated;
 use crate::protocol::attributes::RngParameters;
-use crate::protocol::fields::{Item, Reader, Result, Writer};
 use crate::protocol::layout::{
-    Boolean, Enumerate, Field, Integer, Optional, Repeated, Required, StorageMasks, TextString,
+    Boolean, Enumerate, Integer, Optional, Repeated, Required, Rest, StorageMasks, TextString,
     Typed,
 };
 use crate::spec::{
     AttestationType, ClientRegistrationMethod, CredentialType, DestroyAction, ItemType, ObjectType,
-    Operation, ProfileName, ProtectionStorageMask, QueryFunction, RngMode, ShreddingAlgorithm, Tag,
+    Operation, ProfileName, ProtectionStorageMask, QueryFunction, RngMode, ShreddingAlgorithm,
     UnwrapMode, ValidationAuthorityType, ValidationType,
 };
 use crate::ttlv::Ttlv;
 
-/// *Server Information*: what a server says about itself. All of it is for
-/// people to read; none of it has a format.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct ServerInformation {
-    /// *Server Name*.
-    pub server_name: Option<String>,
-    /// *Server Serial Number*.
-    pub server_serial_number: Option<String>,
-    /// *Server Version*.
-    pub server_version: Option<String>,
-    /// *Server Load*.
-    pub server_load: Option<String>,
-    /// *Product Name*.
-    pub product_name: Option<String>,
-    /// *Build Level*.
-    pub build_level: Option<String>,
-    /// *Build Date*.
-    pub build_date: Option<String>,
-    /// *Cluster Info*.
-    pub cluster_info: Option<String>,
-    /// *Alternate Failover Endpoints*.
-    pub alternate_failover_endpoints: Vec<String>,
-    /// Any other items, which each vendor defines.
-    pub vendor_specific: Vec<Ttlv>,
-}
-
-// Written by hand: the structure ends with items of any tag.
-impl Item for ServerInformation {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut information = Writer::new(tag, version)?;
-        for (tag, text) in self.texts() {
-            <Optional<TextString>>::put(&mut information, tag, text)?;
-        }
-        <Repeated<TextString>>::put(
-            &mut information,
-            Tag::AlternateFailoverEndpoints,
-            &self.alternate_failover_endpoints,
-        )?;
-        for item in &self.vendor_specific {
-            information.put_item(item.clone());
-        }
-        Ok(information.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<ServerInformation> {
-        let mut information = Reader::new(item, tag, version)?;
-        let mut text = |tag| <Optional<TextString>>::take(&mut information, tag);
-        let decoded = ServerInformation {
-            server_name: text(Tag::ServerName)?,
-            server_serial_number: text(Tag::ServerSerialNumber)?,
-            server_version: text(Tag::ServerVersion)?,
-            server_load: text(Tag::ServerLoad)?,
-            product_name: text(Tag::ProductName)?,
-            build_level: text(Tag::BuildLevel)?,
-            build_date: text(Tag::BuildDate)?,
-            cluster_info: text(Tag::ClusterInfo)?,
-            alternate_failover_endpoints: <Repeated<TextString>>::take(
-                &mut information,
-                Tag::AlternateFailoverEndpoints,
-            )?,
-            vendor_specific: information.rest().into_iter().cloned().collect(),
-        };
-        information.finish()?;
-        Ok(decoded)
-    }
-}
-
-impl ServerInformation {
-    /// The optional Text String fields, in the order of the specification.
-    fn texts(&self) -> [(Tag, &Option<String>); 8] {
-        [
-            (Tag::ServerName, &self.server_name),
-            (Tag::ServerSerialNumber, &self.server_serial_number),
-            (Tag::ServerVersion, &self.server_version),
-            (Tag::ServerLoad, &self.server_load),
-            (Tag::ProductName, &self.product_name),
-            (Tag::BuildLevel, &self.build_level),
-            (Tag::BuildDate, &self.build_date),
-            (Tag::ClusterInfo, &self.cluster_info),
-        ]
+structure! {
+    /// *Server Information*: what a server says about itself. All of it is for
+    /// people to read; none of it has a format.
+    #[derive(Default)]
+    pub struct ServerInformation {
+        /// *Server Name*.
+        pub server_name: Option<String> = Optional<TextString>[ServerName],
+        /// *Server Serial Number*.
+        pub server_serial_number: Option<String> = Optional<TextString>[ServerSerialNumber],
+        /// *Server Version*.
+        pub server_version: Option<String> = Optional<TextString>[ServerVersion],
+        /// *Server Load*.
+        pub server_load: Option<String> = Optional<TextString>[ServerLoad],
+        /// *Product Name*.
+        pub product_name: Option<String> = Optional<TextString>[ProductName],
+        /// *Build Level*.
+        pub build_level: Option<String> = Optional<TextString>[BuildLevel],
+        /// *Build Date*.
+        pub build_date: Option<String> = Optional<TextString>[BuildDate],
+        /// *Cluster Info*.
+        pub cluster_info: Option<String> = Optional<TextString>[ClusterInfo],
+        /// *Alternate Failover Endpoints*.
+        pub alternate_failover_endpoints: Vec<String> = Repeated<TextString>[AlternateFailoverEndpoints],
+        /// Any other items, which each vendor defines.
+        pub vendor_specific: Vec<Ttlv> = Rest,
     }
 }
 

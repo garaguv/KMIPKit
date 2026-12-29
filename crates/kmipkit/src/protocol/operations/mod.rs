@@ -176,7 +176,7 @@ pub use validate::{ValidateRequest, ValidateResponse};
 
 pub use raw::{Raw, RawMessages};
 
-use super::fields::{Reader, Result};
+use super::fields::Result;
 use super::message::MessageExtension;
 use super::objects::ManagedObject;
 use super::{Enumerated, Error};
@@ -246,17 +246,4 @@ fn check_object_type(declared: Enumerated<ObjectType>, object: &ManagedObject) -
         });
     }
     Ok(())
-}
-
-/// Reads the managed object of a payload ("Any Object" in the
-/// specification's tables): the field whose tag is that of an object.
-fn take_object(payload: &mut Reader<'_>) -> Result<ManagedObject> {
-    let version = payload.version();
-    let object = payload
-        .optional_where(ManagedObject::is_object_tag)
-        .ok_or(Error::Invalid {
-            tag: payload.parent(),
-            reason: "has no managed object".into(),
-        })?;
-    ManagedObject::decode(object, version)
 }

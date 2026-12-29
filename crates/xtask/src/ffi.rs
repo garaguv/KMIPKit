@@ -646,13 +646,17 @@ fn payloads(source: &str) -> Vec<Payload> {
     found
 }
 
-/// `name: Type` or, in a payload table, `name: Type = Layout[Tag]`.
+/// `name: Type` or, in a table, `name: Type = Layout[Tag]`, whose tag may be
+/// left out.
 fn field(declaration: &str, docs: Vec<String>) -> Option<Field> {
     let (name, rest) = declaration.split_once(": ")?;
     let (rust_type, tag) = match rest.split_once(" = ") {
         Some((rust_type, layout)) => {
-            let tag = layout.rsplit_once('[')?.1.strip_suffix(']')?;
-            (rust_type, Some(tag.to_string()))
+            // An object has a tag of its own: its line of the table has none.
+            let tag = layout
+                .rsplit_once('[')
+                .and_then(|(_, tag)| tag.strip_suffix(']'));
+            (rust_type, tag.map(str::to_string))
         }
         None => (rest, None),
     };
@@ -674,7 +678,7 @@ fn field(declaration: &str, docs: Vec<String>) -> Option<Field> {
 }
 
 /// The `use` items of a file, as paths from outside the crate. What the
-/// library keeps to itself (how a payload is laid out) is left out.
+/// library keeps to itself (how a payload is laid out and described) is left out.
 fn uses(source: &str) -> Vec<String> {
     let mut found = Vec::new();
     let mut current = String::new();
@@ -690,7 +694,13 @@ fn uses(source: &str) -> Vec<String> {
         let item = item
             .replace("use crate::", "use kmipkit::")
             .replace("use super::", "use kmipkit::protocol::operations::");
-        let private = ["::layout", "::fields", "use std::"];
+        let private = [
+            "::layout",
+            "::fields",
+            "::description",
+            "::version",
+            "use std::",
+        ];
         if !private.iter().any(|path| item.contains(path)) {
             found.push(item);
         }
@@ -1571,7 +1581,10 @@ payload! {
     pub struct GetRequest in RequestPayload {
         /// The key.
         pub unique_identifier: Option<Identifier> = Target[UniqueIdentifier],
+        /// The object.
+        pub object: ManagedObject = AnyObject,
     }
+    check |payload| rule(payload)
 }
 
 operation!(GetRequest, Get, GetResponse);
@@ -1591,6 +1604,8 @@ pub struct GetResponse {
             payloads[0].fields[0].tag.as_deref(),
             Some("UniqueIdentifier")
         );
+        assert_eq!(payloads[0].fields[1].name, "object");
+        assert_eq!(payloads[0].fields[1].tag, None, "its tag is its own");
         assert_eq!(payloads[1].fields.len(), 1, "raw_ttlv is common to all");
         assert_eq!(
             declared(source),

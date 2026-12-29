@@ -20,6 +20,7 @@ use crate::Secret;
 use std::fmt;
 
 use super::fields::{self, Item, Reader, Result, Writer};
+use super::layout::{Enumerate, Required, SecretByteString};
 use super::objects::{Certificate, PasswordCredential};
 use super::{Enumerated, Error};
 use crate::Version;
@@ -127,13 +128,14 @@ pub enum Credential {
     },
 }
 
-/// A *Ticket*, returned by the *Login* operation.
-#[derive(Clone, PartialEq, Eq)]
-pub struct Ticket {
-    /// *Ticket Type*.
-    pub ticket_type: Enumerated<TicketType>,
-    /// *Ticket Value*.
-    pub ticket_value: Secret<Vec<u8>>,
+structure! {
+    /// A *Ticket*, returned by the *Login* operation.
+    pub struct Ticket without Debug {
+        /// *Ticket Type*.
+        pub ticket_type: Enumerated<TicketType> = Required<Enumerate<TicketType>>[TicketType],
+        /// *Ticket Value*.
+        pub ticket_value: Secret<Vec<u8>> = Required<SecretByteString>[TicketValue],
+    }
 }
 
 /// A *Nonce*: issued by the server in a response header and returned by the
@@ -392,34 +394,12 @@ fn says_a_password(credential: &PasswordCredential) -> bool {
 impl Ticket {
     /// Writes the *Ticket* structure.
     pub fn encode(&self, version: Version) -> Result<Ttlv> {
-        let mut ticket = Writer::new(Tag::Ticket, version)?;
-        ticket.put_enumeration(Tag::TicketType, self.ticket_type)?;
-        ticket.put(
-            Tag::TicketValue,
-            Value::ByteString(self.ticket_value.to_vec()),
-        )?;
-        Ok(ticket.finish())
+        Item::encode(self, Tag::Ticket, version)
     }
 
     /// Reads a *Ticket* structure.
     pub fn decode(item: &Ttlv, version: Version) -> Result<Ticket> {
-        let mut ticket = Reader::new(item, Tag::Ticket, version)?;
-        let decoded = Ticket {
-            ticket_type: fields::enumeration(ticket.required(Tag::TicketType)?)?,
-            ticket_value: fields::bytes(ticket.required(Tag::TicketValue)?)?,
-        };
-        ticket.finish()?;
-        Ok(decoded)
-    }
-}
-
-impl Item for Ticket {
-    fn encode(&self, _tag: Tag, version: Version) -> Result<Ttlv> {
-        Ticket::encode(self, version)
-    }
-
-    fn decode(item: &Ttlv, _tag: Tag, version: Version) -> Result<Ticket> {
-        Ticket::decode(item, version)
+        Item::decode(item, Tag::Ticket, version)
     }
 }
 

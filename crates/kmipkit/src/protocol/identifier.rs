@@ -2,6 +2,7 @@
 
 use std::fmt;
 
+use super::description::{Described, Form, V2, V3};
 use super::fields::{self, Result};
 use super::{Enumerated, Error};
 use crate::Version;
@@ -121,6 +122,17 @@ impl Identifier {
             _ => Err(fields::wrong_type(item, text_type)),
         }
     }
+}
+
+impl Described for Identifier {
+    const FORMS: &'static [Form] = &[
+        Form::plain(ItemType::TextString).only(V2),
+        Form::plain(ItemType::Identifier).only(V3),
+        Form::plain(ItemType::Reference).only(V3),
+        Form::plain(ItemType::NameReference).only(V3),
+        Form::enumeration::<spec::UniqueIdentifier>(),
+        Form::plain(ItemType::Integer),
+    ];
 }
 
 impl From<&str> for Identifier {

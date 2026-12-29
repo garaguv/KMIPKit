@@ -3,8 +3,12 @@
 //! Each type cites its section of *Object Attributes* (KMIP 2.0, 2.1 and 3.0);
 //! unless a version is named, the three versions define the same structure.
 
+use crate::protocol::description::{Described, Form, V2, V3, wire_name};
 use crate::protocol::fields::{self, Item, Reader, Result, Writer};
-use crate::protocol::layout::Encoding;
+use crate::protocol::layout::{
+    Any, Boolean, ByteString, Encoding, Enumerate, Integer, LongInteger, Optional, Repeated,
+    Required, SecretByteString, TextString, Typed,
+};
 use crate::protocol::operations::AttributeReference;
 use crate::protocol::{Enumerated, Error, Identifier};
 use crate::{Secret, Version};
@@ -13,33 +17,14 @@ use super::Attribute;
 use crate::spec::{
     AlternativeNameType, BlockCipherMode, CryptographicAlgorithm, DeactivationReasonCode,
     DigitalSignatureAlgorithm, DrbgAlgorithm, Enumeration as _, Fips186Variation, HashingAlgorithm,
-    KemAlgorithm, KeyFormatType, KeyRoleType, KeyValueLocationType, LinkType, MaskGenerator,
-    NameType, PaddingMethod, RecommendedCurve, RevocationReasonCode, RngAlgorithm, RotateNameType,
-    Tag, UsageLimitsUnit,
+    ItemType, KemAlgorithm, KeyFormatType, KeyRoleType, KeyValueLocationType, LinkType,
+    MaskGenerator, NameType, PaddingMethod, RecommendedCurve, RevocationReasonCode, RngAlgorithm,
+    RotateNameType, Tag, UniqueIdentifier, UsageLimitsUnit,
 };
 use crate::ttlv::{Ttlv, Value};
 
-/// Reads an optional field: `optional!(reader, Tag, fields::integer)`.
-macro_rules! optional {
-    ($reader:expr, $tag:ident, $read:path) => {
-        $reader.optional(Tag::$tag).map($read).transpose()?
-    };
-}
-
 fn text(text: &str) -> Value {
     Value::TextString(text.to_string())
-}
-
-fn optional_text(text: &Option<String>) -> Option<Value> {
-    text.clone().map(Value::TextString)
-}
-
-fn bytes(bytes: &[u8]) -> Value {
-    Value::ByteString(bytes.to_vec())
-}
-
-fn optional_bytes(bytes: Option<&Vec<u8>>) -> Option<Value> {
-    bytes.cloned().map(Value::ByteString)
 }
 
 /// *Name*: a name people use for an object.
@@ -75,6 +60,20 @@ impl From<String> for Name {
     fn from(value: String) -> Name {
         Name::new(value)
     }
+}
+
+impl Described for Name {
+    const FORMS: &'static [Form] = &[
+        Form::structure(
+            wire_name::<Tag>(Tag::Name as usize),
+            &[
+                table_line!(row ["*Name Value*."] Required<TextString>, NameValue),
+                table_line!(row ["*Name Type*."] Required<Enumerate<NameType>>, NameType),
+            ],
+        )
+        .only(V2),
+        Form::plain(ItemType::TextString).only(V3),
+    ];
 }
 
 impl Item for Name {
@@ -136,6 +135,20 @@ impl RotateName {
     }
 }
 
+impl Described for RotateName {
+    const FORMS: &'static [Form] = &[
+        Form::structure(
+            wire_name::<Tag>(Tag::RotateName as usize),
+            &[
+                table_line!(row ["*Rotate Name Value*."] Required<TextString>, RotateNameValue),
+                table_line!(row ["*Rotate Name Type*."] Required<Enumerate<RotateNameType>>, RotateNameType),
+            ],
+        )
+        .only(V2),
+        Form::plain(ItemType::TextString).only(V3),
+    ];
+}
+
 impl Item for RotateName {
     fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
         match version {
@@ -173,72 +186,38 @@ impl Item for RotateName {
     }
 }
 
-/// *Alternative Name*: another way to identify an object (a URI, an e-mail
-/// address, a DNS name, ...).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AlternativeName {
-    /// *Alternative Name Value*.
-    pub value: String,
-    /// *Alternative Name Type*.
-    pub name_type: Enumerated<AlternativeNameType>,
-}
-
-impl Item for AlternativeName {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut name = Writer::new(tag, version)?;
-        name.put(Tag::AlternativeNameValue, text(&self.value))?;
-        name.put_enumeration(Tag::AlternativeNameType, self.name_type)?;
-        Ok(name.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<AlternativeName> {
-        let mut name = Reader::new(item, tag, version)?;
-        let decoded = AlternativeName {
-            value: fields::text(name.required(Tag::AlternativeNameValue)?)?,
-            name_type: fields::enumeration(name.required(Tag::AlternativeNameType)?)?,
-        };
-        name.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Alternative Name*: another way to identify an object (a URI, an e-mail
+    /// address, a DNS name, ...).
+    pub struct AlternativeName {
+        /// *Alternative Name Value*.
+        pub value: String = Required<TextString>[AlternativeNameValue],
+        /// *Alternative Name Type*.
+        pub name_type: Enumerated<AlternativeNameType> = Required<Enumerate<AlternativeNameType>>[AlternativeNameType],
     }
 }
 
-/// *Application Specific Information*: data an application attaches to an
-/// object, under its own namespace.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ApplicationSpecificInformation {
-    /// *Application Namespace*.
-    pub namespace: String,
-    /// *Application Data*; if absent in a request, the server generates it.
-    pub data: Option<String>,
-}
-
-impl Item for ApplicationSpecificInformation {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut information = Writer::new(tag, version)?;
-        information.put(Tag::ApplicationNamespace, text(&self.namespace))?;
-        information.put_optional(Tag::ApplicationData, optional_text(&self.data))?;
-        Ok(information.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<ApplicationSpecificInformation> {
-        let mut information = Reader::new(item, tag, version)?;
-        let decoded = ApplicationSpecificInformation {
-            namespace: fields::text(information.required(Tag::ApplicationNamespace)?)?,
-            data: optional!(information, ApplicationData, fields::text),
-        };
-        information.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Application Specific Information*: data an application attaches to an
+    /// object, under its own namespace.
+    pub struct ApplicationSpecificInformation {
+        /// *Application Namespace*.
+        pub namespace: String = Required<TextString>[ApplicationNamespace],
+        /// *Application Data*; if absent in a request, the server generates it.
+        pub data: Option<String> = Optional<TextString>[ApplicationData],
     }
 }
 
-/// *Cryptographic Domain Parameters*: parameters for generating an asymmetric
-/// key pair.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct CryptographicDomainParameters {
-    /// *Qlength*: the bit length of Q, for DSA and DH.
-    pub qlength: Option<i32>,
-    /// *Recommended Curve*, for elliptic curve keys.
-    pub recommended_curve: Option<Enumerated<RecommendedCurve>>,
+structure! {
+    /// *Cryptographic Domain Parameters*: parameters for generating an asymmetric
+    /// key pair.
+    #[derive(Default)]
+    pub struct CryptographicDomainParameters {
+        /// *Qlength*: the bit length of Q, for DSA and DH.
+        pub qlength: Option<i32> = Optional<Integer>[Qlength],
+        /// *Recommended Curve*, for elliptic curve keys.
+        pub recommended_curve: Option<Enumerated<RecommendedCurve>> = Optional<Enumerate<RecommendedCurve>>[RecommendedCurve],
+    }
 }
 
 impl CryptographicDomainParameters {
@@ -259,80 +238,63 @@ impl CryptographicDomainParameters {
     }
 }
 
-impl Item for CryptographicDomainParameters {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut parameters = Writer::new(tag, version)?;
-        parameters.put_optional(Tag::Qlength, self.qlength.map(Value::Integer))?;
-        parameters.put_optional_enumeration(Tag::RecommendedCurve, self.recommended_curve)?;
-        Ok(parameters.finish())
+structure! {
+    /// *Cryptographic Parameters*: how a key is used in a cryptographic
+    /// operation. Every field is optional. Also used directly by operations such
+    /// as Encrypt and Sign.
+    #[derive(Default)]
+    pub struct CryptographicParameters {
+        /// *Block Cipher Mode*.
+        pub block_cipher_mode: Option<Enumerated<BlockCipherMode>> = Optional<Enumerate<BlockCipherMode>>[BlockCipherMode],
+        /// *Padding Method*.
+        pub padding_method: Option<Enumerated<PaddingMethod>> = Optional<Enumerate<PaddingMethod>>[PaddingMethod],
+        /// *Hashing Algorithm*.
+        pub hashing_algorithm: Option<Enumerated<HashingAlgorithm>> = Optional<Enumerate<HashingAlgorithm>>[HashingAlgorithm],
+        /// *Key Role Type*.
+        pub key_role_type: Option<Enumerated<KeyRoleType>> = Optional<Enumerate<KeyRoleType>>[KeyRoleType],
+        /// *Digital Signature Algorithm*.
+        pub digital_signature_algorithm: Option<Enumerated<DigitalSignatureAlgorithm>> = Optional<Enumerate<DigitalSignatureAlgorithm>>[DigitalSignatureAlgorithm],
+        /// *Cryptographic Algorithm*.
+        pub cryptographic_algorithm: Option<Enumerated<CryptographicAlgorithm>> = Optional<Enumerate<CryptographicAlgorithm>>[CryptographicAlgorithm],
+        /// *Random IV*: whether the server generates the IV.
+        pub random_iv: Option<bool> = Optional<Boolean>[RandomIv],
+        /// *IV Length*, in bits (96 for GCM).
+        pub iv_length: Option<i32> = Optional<Integer>[IvLength],
+        /// *Tag Length*, in bytes, for authenticated encryption.
+        pub tag_length: Option<i32> = Optional<Integer>[TagLength],
+        /// *Fixed Field Length*, in bits.
+        pub fixed_field_length: Option<i32> = Optional<Integer>[FixedFieldLength],
+        /// *Invocation Field Length*, in bits.
+        pub invocation_field_length: Option<i32> = Optional<Integer>[InvocationFieldLength],
+        /// *Counter Length*, in bits.
+        pub counter_length: Option<i32> = Optional<Integer>[CounterLength],
+        /// *Initial Counter Value*.
+        pub initial_counter_value: Option<i32> = Optional<Integer>[InitialCounterValue],
+        /// *Salt Length*, in bytes.
+        pub salt_length: Option<i32> = Optional<Integer>[SaltLength],
+        /// *Mask Generator*; MGF1 if absent.
+        pub mask_generator: Option<Enumerated<MaskGenerator>> = Optional<Enumerate<MaskGenerator>>[MaskGenerator],
+        /// *Mask Generator Hashing Algorithm*; SHA-1 if absent.
+        pub mask_generator_hashing_algorithm: Option<Enumerated<HashingAlgorithm>> = Optional<Enumerate<HashingAlgorithm>>[MaskGeneratorHashingAlgorithm],
+        /// *P Source*: the encoding input P of OAEP.
+        pub p_source: Option<Vec<u8>> = Optional<ByteString>[PSource],
+        /// *Trailer Field* of PSS.
+        pub trailer_field: Option<i32> = Optional<Integer>[TrailerField],
+        /// *KEM Algorithm*. KMIP 3.0.
+        pub kem_algorithm: Option<Enumerated<KemAlgorithm>> = Optional<Enumerate<KemAlgorithm>>[KemAlgorithm],
+        /// *Deterministic*. KMIP 3.0.
+        pub deterministic: Option<bool> = Optional<Boolean>[Deterministic],
+        /// *Context String*. KMIP 3.0.
+        pub context_string: Option<Vec<u8>> = Optional<ByteString>[ContextString],
+        /// *Input Key Material*. KMIP 3.0.
+        pub input_key_material: Option<Secret<Vec<u8>>> = Optional<SecretByteString>[InputKeyMaterial],
+        /// *Internal*. KMIP 3.0.
+        pub internal: Option<bool> = Optional<Boolean>[Internal],
+        /// *External Mu*, for ML-DSA. KMIP 3.0.
+        pub external_mu: Option<bool> = Optional<Boolean>[ExternalMu],
+        /// *Random*. KMIP 3.0.
+        pub random: Option<Secret<Vec<u8>>> = Optional<SecretByteString>[Random],
     }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<CryptographicDomainParameters> {
-        let mut parameters = Reader::new(item, tag, version)?;
-        let decoded = CryptographicDomainParameters {
-            qlength: optional!(parameters, Qlength, fields::integer),
-            recommended_curve: optional!(parameters, RecommendedCurve, fields::enumeration),
-        };
-        parameters.finish()?;
-        Ok(decoded)
-    }
-}
-
-/// *Cryptographic Parameters*: how a key is used in a cryptographic
-/// operation. Every field is optional. Also used directly by operations such
-/// as Encrypt and Sign.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct CryptographicParameters {
-    /// *Block Cipher Mode*.
-    pub block_cipher_mode: Option<Enumerated<BlockCipherMode>>,
-    /// *Padding Method*.
-    pub padding_method: Option<Enumerated<PaddingMethod>>,
-    /// *Hashing Algorithm*.
-    pub hashing_algorithm: Option<Enumerated<HashingAlgorithm>>,
-    /// *Key Role Type*.
-    pub key_role_type: Option<Enumerated<KeyRoleType>>,
-    /// *Digital Signature Algorithm*.
-    pub digital_signature_algorithm: Option<Enumerated<DigitalSignatureAlgorithm>>,
-    /// *Cryptographic Algorithm*.
-    pub cryptographic_algorithm: Option<Enumerated<CryptographicAlgorithm>>,
-    /// *Random IV*: whether the server generates the IV.
-    pub random_iv: Option<bool>,
-    /// *IV Length*, in bits (96 for GCM).
-    pub iv_length: Option<i32>,
-    /// *Tag Length*, in bytes, for authenticated encryption.
-    pub tag_length: Option<i32>,
-    /// *Fixed Field Length*, in bits.
-    pub fixed_field_length: Option<i32>,
-    /// *Invocation Field Length*, in bits.
-    pub invocation_field_length: Option<i32>,
-    /// *Counter Length*, in bits.
-    pub counter_length: Option<i32>,
-    /// *Initial Counter Value*.
-    pub initial_counter_value: Option<i32>,
-    /// *Salt Length*, in bytes.
-    pub salt_length: Option<i32>,
-    /// *Mask Generator*; MGF1 if absent.
-    pub mask_generator: Option<Enumerated<MaskGenerator>>,
-    /// *Mask Generator Hashing Algorithm*; SHA-1 if absent.
-    pub mask_generator_hashing_algorithm: Option<Enumerated<HashingAlgorithm>>,
-    /// *P Source*: the encoding input P of OAEP.
-    pub p_source: Option<Vec<u8>>,
-    /// *Trailer Field* of PSS.
-    pub trailer_field: Option<i32>,
-    /// *KEM Algorithm*. KMIP 3.0.
-    pub kem_algorithm: Option<Enumerated<KemAlgorithm>>,
-    /// *Deterministic*. KMIP 3.0.
-    pub deterministic: Option<bool>,
-    /// *Context String*. KMIP 3.0.
-    pub context_string: Option<Vec<u8>>,
-    /// *Input Key Material*. KMIP 3.0.
-    pub input_key_material: Option<Secret<Vec<u8>>>,
-    /// *Internal*. KMIP 3.0.
-    pub internal: Option<bool>,
-    /// *External Mu*, for ML-DSA. KMIP 3.0.
-    pub external_mu: Option<bool>,
-    /// *Random*. KMIP 3.0.
-    pub random: Option<Secret<Vec<u8>>>,
 }
 
 impl CryptographicParameters {
@@ -534,201 +496,40 @@ impl CryptographicParameters {
     }
 }
 
-impl Item for CryptographicParameters {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut parameters = Writer::new(tag, version)?;
-        parameters.put_optional_enumeration(Tag::BlockCipherMode, self.block_cipher_mode)?;
-        parameters.put_optional_enumeration(Tag::PaddingMethod, self.padding_method)?;
-        parameters.put_optional_enumeration(Tag::HashingAlgorithm, self.hashing_algorithm)?;
-        parameters.put_optional_enumeration(Tag::KeyRoleType, self.key_role_type)?;
-        parameters.put_optional_enumeration(
-            Tag::DigitalSignatureAlgorithm,
-            self.digital_signature_algorithm,
-        )?;
-        parameters
-            .put_optional_enumeration(Tag::CryptographicAlgorithm, self.cryptographic_algorithm)?;
-        parameters.put_optional(Tag::RandomIv, self.random_iv.map(Value::Boolean))?;
-        parameters.put_optional(Tag::IvLength, self.iv_length.map(Value::Integer))?;
-        parameters.put_optional(Tag::TagLength, self.tag_length.map(Value::Integer))?;
-        parameters.put_optional(
-            Tag::FixedFieldLength,
-            self.fixed_field_length.map(Value::Integer),
-        )?;
-        parameters.put_optional(
-            Tag::InvocationFieldLength,
-            self.invocation_field_length.map(Value::Integer),
-        )?;
-        parameters.put_optional(Tag::CounterLength, self.counter_length.map(Value::Integer))?;
-        parameters.put_optional(
-            Tag::InitialCounterValue,
-            self.initial_counter_value.map(Value::Integer),
-        )?;
-        parameters.put_optional(Tag::SaltLength, self.salt_length.map(Value::Integer))?;
-        parameters.put_optional_enumeration(Tag::MaskGenerator, self.mask_generator)?;
-        parameters.put_optional_enumeration(
-            Tag::MaskGeneratorHashingAlgorithm,
-            self.mask_generator_hashing_algorithm,
-        )?;
-        parameters.put_optional(Tag::PSource, optional_bytes(self.p_source.as_ref()))?;
-        parameters.put_optional(Tag::TrailerField, self.trailer_field.map(Value::Integer))?;
-        parameters.put_optional_enumeration(Tag::KemAlgorithm, self.kem_algorithm)?;
-        parameters.put_optional(Tag::Deterministic, self.deterministic.map(Value::Boolean))?;
-        parameters.put_optional(
-            Tag::ContextString,
-            optional_bytes(self.context_string.as_ref()),
-        )?;
-        parameters.put_optional(
-            Tag::InputKeyMaterial,
-            optional_bytes(self.input_key_material.as_deref()),
-        )?;
-        parameters.put_optional(Tag::Internal, self.internal.map(Value::Boolean))?;
-        parameters.put_optional(Tag::ExternalMu, self.external_mu.map(Value::Boolean))?;
-        parameters.put_optional(Tag::Random, optional_bytes(self.random.as_deref()))?;
-        Ok(parameters.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<CryptographicParameters> {
-        let mut parameters = Reader::new(item, tag, version)?;
-        let decoded = CryptographicParameters {
-            block_cipher_mode: optional!(parameters, BlockCipherMode, fields::enumeration),
-            padding_method: optional!(parameters, PaddingMethod, fields::enumeration),
-            hashing_algorithm: optional!(parameters, HashingAlgorithm, fields::enumeration),
-            key_role_type: optional!(parameters, KeyRoleType, fields::enumeration),
-            digital_signature_algorithm: optional!(
-                parameters,
-                DigitalSignatureAlgorithm,
-                fields::enumeration
-            ),
-            cryptographic_algorithm: optional!(
-                parameters,
-                CryptographicAlgorithm,
-                fields::enumeration
-            ),
-            random_iv: optional!(parameters, RandomIv, fields::boolean),
-            iv_length: optional!(parameters, IvLength, fields::integer),
-            tag_length: optional!(parameters, TagLength, fields::integer),
-            fixed_field_length: optional!(parameters, FixedFieldLength, fields::integer),
-            invocation_field_length: optional!(parameters, InvocationFieldLength, fields::integer),
-            counter_length: optional!(parameters, CounterLength, fields::integer),
-            initial_counter_value: optional!(parameters, InitialCounterValue, fields::integer),
-            salt_length: optional!(parameters, SaltLength, fields::integer),
-            mask_generator: optional!(parameters, MaskGenerator, fields::enumeration),
-            mask_generator_hashing_algorithm: optional!(
-                parameters,
-                MaskGeneratorHashingAlgorithm,
-                fields::enumeration
-            ),
-            p_source: optional!(parameters, PSource, fields::bytes),
-            trailer_field: optional!(parameters, TrailerField, fields::integer),
-            kem_algorithm: optional!(parameters, KemAlgorithm, fields::enumeration),
-            deterministic: optional!(parameters, Deterministic, fields::boolean),
-            context_string: optional!(parameters, ContextString, fields::bytes),
-            input_key_material: optional!(parameters, InputKeyMaterial, fields::bytes),
-            internal: optional!(parameters, Internal, fields::boolean),
-            external_mu: optional!(parameters, ExternalMu, fields::boolean),
-            random: optional!(parameters, Random, fields::bytes),
-        };
-        parameters.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Digest*: a hash of the object's key material or content.
+    pub struct Digest {
+        /// *Hashing Algorithm*.
+        pub hashing_algorithm: Enumerated<HashingAlgorithm> = Required<Enumerate<HashingAlgorithm>>[HashingAlgorithm],
+        /// *Digest Value*: present if the server has the key material.
+        pub digest_value: Option<Vec<u8>> = Optional<ByteString>[DigestValue],
+        /// *Key Format Type*: the format that was hashed, for keys and secret
+        /// data.
+        pub key_format_type: Option<Enumerated<KeyFormatType>> = Optional<Enumerate<KeyFormatType>>[KeyFormatType],
     }
 }
 
-/// *Digest*: a hash of the object's key material or content.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Digest {
-    /// *Hashing Algorithm*.
-    pub hashing_algorithm: Enumerated<HashingAlgorithm>,
-    /// *Digest Value*: present if the server has the key material.
-    pub digest_value: Option<Vec<u8>>,
-    /// *Key Format Type*: the format that was hashed, for keys and secret
-    /// data.
-    pub key_format_type: Option<Enumerated<KeyFormatType>>,
-}
-
-impl Item for Digest {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut digest = Writer::new(tag, version)?;
-        digest.put_enumeration(Tag::HashingAlgorithm, self.hashing_algorithm)?;
-        digest.put_optional(Tag::DigestValue, optional_bytes(self.digest_value.as_ref()))?;
-        digest.put_optional_enumeration(Tag::KeyFormatType, self.key_format_type)?;
-        Ok(digest.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<Digest> {
-        let mut digest = Reader::new(item, tag, version)?;
-        let decoded = Digest {
-            hashing_algorithm: fields::enumeration(digest.required(Tag::HashingAlgorithm)?)?,
-            digest_value: optional!(digest, DigestValue, fields::bytes),
-            key_format_type: optional!(digest, KeyFormatType, fields::enumeration),
-        };
-        digest.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Key Value Location*: where the key material is, when the server does not
+    /// hold it.
+    pub struct KeyValueLocation {
+        /// *Key Value Location Value*.
+        pub value: String = Required<TextString>[KeyValueLocationValue],
+        /// *Key Value Location Type*.
+        pub location_type: Enumerated<KeyValueLocationType> = Required<Enumerate<KeyValueLocationType>>[KeyValueLocationType],
     }
 }
 
-/// *Key Value Location*: where the key material is, when the server does not
-/// hold it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct KeyValueLocation {
-    /// *Key Value Location Value*.
-    pub value: String,
-    /// *Key Value Location Type*.
-    pub location_type: Enumerated<KeyValueLocationType>,
-}
-
-impl Item for KeyValueLocation {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut location = Writer::new(tag, version)?;
-        location.put(Tag::KeyValueLocationValue, text(&self.value))?;
-        location.put_enumeration(Tag::KeyValueLocationType, self.location_type)?;
-        Ok(location.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<KeyValueLocation> {
-        let mut location = Reader::new(item, tag, version)?;
-        let decoded = KeyValueLocation {
-            value: fields::text(location.required(Tag::KeyValueLocationValue)?)?,
-            location_type: fields::enumeration(location.required(Tag::KeyValueLocationType)?)?,
-        };
-        location.finish()?;
-        Ok(decoded)
-    }
-}
-
-/// *Link* (KMIP 2.0 and 2.1): a typed link from one object to another.
-///
-/// KMIP 3.0 replaces it with one attribute per kind of link (*Public Key
-/// Link*, *Parent Link*, ...).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Link {
-    /// *Link Type*.
-    pub link_type: Enumerated<LinkType>,
-    /// *Linked Object Identifier*.
-    pub linked_object: Identifier,
-}
-
-impl Item for Link {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut link = Writer::new(tag, version)?;
-        link.put_enumeration(Tag::LinkType, self.link_type)?;
-        link.put_item(
-            self.linked_object
-                .encode(Tag::LinkedObjectIdentifier, version)?,
-        );
-        Ok(link.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<Link> {
-        let mut link = Reader::new(item, tag, version)?;
-        let decoded = Link {
-            link_type: fields::enumeration(link.required(Tag::LinkType)?)?,
-            linked_object: Identifier::decode(
-                link.required(Tag::LinkedObjectIdentifier)?,
-                version,
-            )?,
-        };
-        link.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Link* (KMIP 2.0 and 2.1): a typed link from one object to another.
+    ///
+    /// KMIP 3.0 replaces it with one attribute per kind of link (*Public Key
+    /// Link*, *Parent Link*, ...).
+    pub struct Link {
+        /// *Link Type*.
+        pub link_type: Enumerated<LinkType> = Required<Enumerate<LinkType>>[LinkType],
+        /// *Linked Object Identifier*.
+        pub linked_object: Identifier = Required<Typed<Identifier>>[LinkedObjectIdentifier],
     }
 }
 
@@ -863,72 +664,37 @@ impl Attribute {
     }
 }
 
-/// *RNG Parameters*: a random number generator. It is the value of the
-/// *Random Number Generator* attribute.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RngParameters {
-    /// *RNG Algorithm*.
-    pub rng_algorithm: Enumerated<RngAlgorithm>,
-    /// *Cryptographic Algorithm*.
-    pub cryptographic_algorithm: Option<Enumerated<CryptographicAlgorithm>>,
-    /// *Cryptographic Length*.
-    pub cryptographic_length: Option<i32>,
-    /// *Hashing Algorithm*.
-    pub hashing_algorithm: Option<Enumerated<HashingAlgorithm>>,
-    /// *DRBG Algorithm*.
-    pub drbg_algorithm: Option<Enumerated<DrbgAlgorithm>>,
-    /// *Recommended Curve*.
-    pub recommended_curve: Option<Enumerated<RecommendedCurve>>,
-    /// *FIPS186 Variation*.
-    pub fips186_variation: Option<Enumerated<Fips186Variation>>,
-    /// *Prediction Resistance*.
-    pub prediction_resistance: Option<bool>,
-}
-
-impl Item for RngParameters {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut rng = Writer::new(tag, version)?;
-        rng.put_enumeration(Tag::RngAlgorithm, self.rng_algorithm)?;
-        rng.put_optional_enumeration(Tag::CryptographicAlgorithm, self.cryptographic_algorithm)?;
-        rng.put_optional(
-            Tag::CryptographicLength,
-            self.cryptographic_length.map(Value::Integer),
-        )?;
-        rng.put_optional_enumeration(Tag::HashingAlgorithm, self.hashing_algorithm)?;
-        rng.put_optional_enumeration(Tag::DrbgAlgorithm, self.drbg_algorithm)?;
-        rng.put_optional_enumeration(Tag::RecommendedCurve, self.recommended_curve)?;
-        rng.put_optional_enumeration(Tag::Fips186Variation, self.fips186_variation)?;
-        rng.put_optional(
-            Tag::PredictionResistance,
-            self.prediction_resistance.map(Value::Boolean),
-        )?;
-        Ok(rng.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<RngParameters> {
-        let mut rng = Reader::new(item, tag, version)?;
-        let decoded = RngParameters {
-            rng_algorithm: fields::enumeration(rng.required(Tag::RngAlgorithm)?)?,
-            cryptographic_algorithm: optional!(rng, CryptographicAlgorithm, fields::enumeration),
-            cryptographic_length: optional!(rng, CryptographicLength, fields::integer),
-            hashing_algorithm: optional!(rng, HashingAlgorithm, fields::enumeration),
-            drbg_algorithm: optional!(rng, DrbgAlgorithm, fields::enumeration),
-            recommended_curve: optional!(rng, RecommendedCurve, fields::enumeration),
-            fips186_variation: optional!(rng, Fips186Variation, fields::enumeration),
-            prediction_resistance: optional!(rng, PredictionResistance, fields::boolean),
-        };
-        rng.finish()?;
-        Ok(decoded)
+structure! {
+    /// *RNG Parameters*: a random number generator. It is the value of the
+    /// *Random Number Generator* attribute.
+    pub struct RngParameters {
+        /// *RNG Algorithm*.
+        pub rng_algorithm: Enumerated<RngAlgorithm> = Required<Enumerate<RngAlgorithm>>[RngAlgorithm],
+        /// *Cryptographic Algorithm*.
+        pub cryptographic_algorithm: Option<Enumerated<CryptographicAlgorithm>> = Optional<Enumerate<CryptographicAlgorithm>>[CryptographicAlgorithm],
+        /// *Cryptographic Length*.
+        pub cryptographic_length: Option<i32> = Optional<Integer>[CryptographicLength],
+        /// *Hashing Algorithm*.
+        pub hashing_algorithm: Option<Enumerated<HashingAlgorithm>> = Optional<Enumerate<HashingAlgorithm>>[HashingAlgorithm],
+        /// *DRBG Algorithm*.
+        pub drbg_algorithm: Option<Enumerated<DrbgAlgorithm>> = Optional<Enumerate<DrbgAlgorithm>>[DrbgAlgorithm],
+        /// *Recommended Curve*.
+        pub recommended_curve: Option<Enumerated<RecommendedCurve>> = Optional<Enumerate<RecommendedCurve>>[RecommendedCurve],
+        /// *FIPS186 Variation*.
+        pub fips186_variation: Option<Enumerated<Fips186Variation>> = Optional<Enumerate<Fips186Variation>>[Fips186Variation],
+        /// *Prediction Resistance*.
+        pub prediction_resistance: Option<bool> = Optional<Boolean>[PredictionResistance],
     }
 }
 
-/// *Revocation Reason*: why an object was revoked.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RevocationReason {
-    /// *Revocation Reason Code*.
-    pub code: Enumerated<RevocationReasonCode>,
-    /// *Revocation Message*.
-    pub message: Option<String>,
+structure! {
+    /// *Revocation Reason*: why an object was revoked.
+    pub struct RevocationReason {
+        /// *Revocation Reason Code*.
+        pub code: Enumerated<RevocationReasonCode> = Required<Enumerate<RevocationReasonCode>>[RevocationReasonCode],
+        /// *Revocation Message*.
+        pub message: Option<String> = Optional<TextString>[RevocationMessage],
+    }
 }
 
 impl RevocationReason {
@@ -947,204 +713,61 @@ impl RevocationReason {
     }
 }
 
-impl Item for RevocationReason {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut reason = Writer::new(tag, version)?;
-        reason.put_enumeration(Tag::RevocationReasonCode, self.code)?;
-        reason.put_optional(Tag::RevocationMessage, optional_text(&self.message))?;
-        Ok(reason.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<RevocationReason> {
-        let mut reason = Reader::new(item, tag, version)?;
-        let decoded = RevocationReason {
-            code: fields::enumeration(reason.required(Tag::RevocationReasonCode)?)?,
-            message: optional!(reason, RevocationMessage, fields::text),
-        };
-        reason.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Deactivation Reason*: why an object was deactivated. KMIP 3.0.
+    pub struct DeactivationReason {
+        /// *Deactivation Reason Code*.
+        pub code: Enumerated<DeactivationReasonCode> = Required<Enumerate<DeactivationReasonCode>>[DeactivationReasonCode],
+        /// *Deactivation Message*.
+        pub message: Option<String> = Optional<TextString>[DeactivationMessage],
     }
 }
 
-/// *Deactivation Reason*: why an object was deactivated. KMIP 3.0.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DeactivationReason {
-    /// *Deactivation Reason Code*.
-    pub code: Enumerated<DeactivationReasonCode>,
-    /// *Deactivation Message*.
-    pub message: Option<String>,
-}
-
-impl Item for DeactivationReason {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut reason = Writer::new(tag, version)?;
-        reason.put_enumeration(Tag::DeactivationReasonCode, self.code)?;
-        reason.put_optional(Tag::DeactivationMessage, optional_text(&self.message))?;
-        Ok(reason.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<DeactivationReason> {
-        let mut reason = Reader::new(item, tag, version)?;
-        let decoded = DeactivationReason {
-            code: fields::enumeration(reason.required(Tag::DeactivationReasonCode)?)?,
-            message: optional!(reason, DeactivationMessage, fields::text),
-        };
-        reason.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Usage Limits*: how much data or how many objects a key may still protect.
+    ///
+    /// Specification: *Usage Limits* in *Object Attributes* and in *Object Data
+    /// Structures*. The structure table marks *Usage Limits Count* as required,
+    /// but the attribute rules let a client set only the total and the unit, and
+    /// the OASIS test cases do so; the count is therefore optional here.
+    pub struct UsageLimits {
+        /// *Usage Limits Total*: the limit for the whole life of the object.
+        pub total: i64 = Required<LongInteger>[UsageLimitsTotal],
+        /// *Usage Limits Count*: what remains of it.
+        pub count: Option<i64> = Optional<LongInteger>[UsageLimitsCount],
+        /// *Usage Limits Unit*.
+        pub unit: Enumerated<UsageLimitsUnit> = Required<Enumerate<UsageLimitsUnit>>[UsageLimitsUnit],
     }
 }
 
-/// *Usage Limits*: how much data or how many objects a key may still protect.
-///
-/// Specification: *Usage Limits* in *Object Attributes* and in *Object Data
-/// Structures*. The structure table marks *Usage Limits Count* as required,
-/// but the attribute rules let a client set only the total and the unit, and
-/// the OASIS test cases do so; the count is therefore optional here.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UsageLimits {
-    /// *Usage Limits Total*: the limit for the whole life of the object.
-    pub total: i64,
-    /// *Usage Limits Count*: what remains of it.
-    pub count: Option<i64>,
-    /// *Usage Limits Unit*.
-    pub unit: Enumerated<UsageLimitsUnit>,
-}
-
-impl Item for UsageLimits {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut limits = Writer::new(tag, version)?;
-        limits.put(Tag::UsageLimitsTotal, Value::LongInteger(self.total))?;
-        limits.put_optional(Tag::UsageLimitsCount, self.count.map(Value::LongInteger))?;
-        limits.put_enumeration(Tag::UsageLimitsUnit, self.unit)?;
-        Ok(limits.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<UsageLimits> {
-        let mut limits = Reader::new(item, tag, version)?;
-        let decoded = UsageLimits {
-            total: fields::long_integer(limits.required(Tag::UsageLimitsTotal)?)?,
-            count: optional!(limits, UsageLimitsCount, fields::long_integer),
-            unit: fields::enumeration(limits.required(Tag::UsageLimitsUnit)?)?,
-        };
-        limits.finish()?;
-        Ok(decoded)
+structure! {
+    /// *X.509 Certificate Identifier*: the issuer and serial number of a
+    /// certificate, DER-encoded.
+    pub struct X509CertificateIdentifier {
+        /// *Issuer Distinguished Name*.
+        pub issuer_distinguished_name: Vec<u8> = Required<ByteString>[IssuerDistinguishedName],
+        /// *Certificate Serial Number*.
+        pub certificate_serial_number: Vec<u8> = Required<ByteString>[CertificateSerialNumber],
     }
 }
 
-/// *X.509 Certificate Identifier*: the issuer and serial number of a
-/// certificate, DER-encoded.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct X509CertificateIdentifier {
-    /// *Issuer Distinguished Name*.
-    pub issuer_distinguished_name: Vec<u8>,
-    /// *Certificate Serial Number*.
-    pub certificate_serial_number: Vec<u8>,
-}
-
-impl Item for X509CertificateIdentifier {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut identifier = Writer::new(tag, version)?;
-        identifier.put(
-            Tag::IssuerDistinguishedName,
-            bytes(&self.issuer_distinguished_name),
-        )?;
-        identifier.put(
-            Tag::CertificateSerialNumber,
-            bytes(&self.certificate_serial_number),
-        )?;
-        Ok(identifier.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<X509CertificateIdentifier> {
-        let mut identifier = Reader::new(item, tag, version)?;
-        let decoded = X509CertificateIdentifier {
-            issuer_distinguished_name: fields::bytes(
-                identifier.required(Tag::IssuerDistinguishedName)?,
-            )?,
-            certificate_serial_number: fields::bytes(
-                identifier.required(Tag::CertificateSerialNumber)?,
-            )?,
-        };
-        identifier.finish()?;
-        Ok(decoded)
+structure! {
+    /// *X.509 Certificate Issuer*, DER-encoded.
+    pub struct X509CertificateIssuer {
+        /// *Issuer Distinguished Name*.
+        pub issuer_distinguished_name: Vec<u8> = Required<ByteString>[IssuerDistinguishedName],
+        /// *Issuer Alternative Name*, any number of them.
+        pub issuer_alternative_names: Vec<Vec<u8>> = Repeated<ByteString>[IssuerAlternativeName],
     }
 }
 
-/// *X.509 Certificate Issuer*, DER-encoded.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct X509CertificateIssuer {
-    /// *Issuer Distinguished Name*.
-    pub issuer_distinguished_name: Vec<u8>,
-    /// *Issuer Alternative Name*, any number of them.
-    pub issuer_alternative_names: Vec<Vec<u8>>,
-}
-
-impl Item for X509CertificateIssuer {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut issuer = Writer::new(tag, version)?;
-        issuer.put(
-            Tag::IssuerDistinguishedName,
-            bytes(&self.issuer_distinguished_name),
-        )?;
-        for name in &self.issuer_alternative_names {
-            issuer.put(Tag::IssuerAlternativeName, bytes(name))?;
-        }
-        Ok(issuer.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<X509CertificateIssuer> {
-        let mut issuer = Reader::new(item, tag, version)?;
-        let decoded = X509CertificateIssuer {
-            issuer_distinguished_name: fields::bytes(
-                issuer.required(Tag::IssuerDistinguishedName)?,
-            )?,
-            issuer_alternative_names: issuer
-                .repeated(Tag::IssuerAlternativeName)
-                .into_iter()
-                .map(fields::bytes)
-                .collect::<Result<_>>()?,
-        };
-        issuer.finish()?;
-        Ok(decoded)
-    }
-}
-
-/// *X.509 Certificate Subject*, DER-encoded.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct X509CertificateSubject {
-    /// *Subject Distinguished Name*; may be empty.
-    pub subject_distinguished_name: Vec<u8>,
-    /// *Subject Alternative Name*, any number of them.
-    pub subject_alternative_names: Vec<Vec<u8>>,
-}
-
-impl Item for X509CertificateSubject {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut subject = Writer::new(tag, version)?;
-        subject.put(
-            Tag::SubjectDistinguishedName,
-            bytes(&self.subject_distinguished_name),
-        )?;
-        for name in &self.subject_alternative_names {
-            subject.put(Tag::SubjectAlternativeName, bytes(name))?;
-        }
-        Ok(subject.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<X509CertificateSubject> {
-        let mut subject = Reader::new(item, tag, version)?;
-        let decoded = X509CertificateSubject {
-            subject_distinguished_name: fields::bytes(
-                subject.required(Tag::SubjectDistinguishedName)?,
-            )?,
-            subject_alternative_names: subject
-                .repeated(Tag::SubjectAlternativeName)
-                .into_iter()
-                .map(fields::bytes)
-                .collect::<Result<_>>()?,
-        };
-        subject.finish()?;
-        Ok(decoded)
+structure! {
+    /// *X.509 Certificate Subject*, DER-encoded.
+    pub struct X509CertificateSubject {
+        /// *Subject Distinguished Name*; may be empty.
+        pub subject_distinguished_name: Vec<u8> = Required<ByteString>[SubjectDistinguishedName],
+        /// *Subject Alternative Name*, any number of them.
+        pub subject_alternative_names: Vec<Vec<u8>> = Repeated<ByteString>[SubjectAlternativeName],
     }
 }
 
@@ -1169,30 +792,31 @@ impl<V: Into<String>, N: Into<String>> From<(V, N)> for VendorAttributeName {
     }
 }
 
-/// A vendor attribute: one the specification does not define, named by a
-/// vendor identification and an attribute name.
-///
-/// ```
-/// use kmipkit::protocol::attributes::{VendorAttribute, WithAttributes};
-/// use kmipkit::ttlv::Value;
-///
-/// let attributes = Vec::new().vendor_attribute(("example", "tier"), "gold");
-/// assert_eq!(
-///     VendorAttribute::find(&attributes, ("example", "tier")),
-///     Some(&Value::TextString("gold".into()))
-/// );
-/// assert_eq!(VendorAttribute::find(&attributes, ("example", "colour")), None);
-/// ```
-///
-/// Specification: *Vendor Attribute* in *Object Attributes*.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct VendorAttribute {
-    /// *Vendor Identification*: letters, digits, underscores and periods.
-    pub vendor_identification: String,
-    /// *Attribute Name*.
-    pub attribute_name: String,
-    /// *Attribute Value*, of any type; absent only in the Notify operation.
-    pub attribute_value: Option<Value>,
+structure! {
+    /// A vendor attribute: one the specification does not define, named by a
+    /// vendor identification and an attribute name.
+    ///
+    /// ```
+    /// use kmipkit::protocol::attributes::{VendorAttribute, WithAttributes};
+    /// use kmipkit::ttlv::Value;
+    ///
+    /// let attributes = Vec::new().vendor_attribute(("example", "tier"), "gold");
+    /// assert_eq!(
+    ///     VendorAttribute::find(&attributes, ("example", "tier")),
+    ///     Some(&Value::TextString("gold".into()))
+    /// );
+    /// assert_eq!(VendorAttribute::find(&attributes, ("example", "colour")), None);
+    /// ```
+    ///
+    /// Specification: *Vendor Attribute* in *Object Attributes*.
+    pub struct VendorAttribute as "VendorAttribute" {
+        /// *Vendor Identification*: letters, digits, underscores and periods.
+        pub vendor_identification: String = Required<TextString>[VendorIdentification],
+        /// *Attribute Name*.
+        pub attribute_name: String = Required<TextString>[AttributeName],
+        /// *Attribute Value*, of any type; absent only in the Notify operation.
+        pub attribute_value: Option<Value> = Optional<Any>[AttributeValue],
+    }
 }
 
 impl VendorAttribute {
@@ -1230,36 +854,20 @@ impl From<VendorAttribute> for Attribute {
     }
 }
 
-impl Item for VendorAttribute {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut attribute = Writer::new(tag, version)?;
-        attribute.put(Tag::VendorIdentification, text(&self.vendor_identification))?;
-        attribute.put(Tag::AttributeName, text(&self.attribute_name))?;
-        attribute.put_optional(Tag::AttributeValue, self.attribute_value.clone())?;
-        Ok(attribute.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<VendorAttribute> {
-        let mut attribute = Reader::new(item, tag, version)?;
-        let decoded = VendorAttribute {
-            vendor_identification: fields::text(attribute.required(Tag::VendorIdentification)?)?,
-            attribute_name: fields::text(attribute.required(Tag::AttributeName)?)?,
-            attribute_value: attribute
-                .optional(Tag::AttributeValue)
-                .map(|item| item.value.clone()),
-        };
-        attribute.finish()?;
-        Ok(decoded)
-    }
-}
-
 /// An attribute of KMIP 3.0 that points to another object (*Public Key
 /// Link*...): a Reference or a Name Reference, never an Identifier, which
-/// names the object of a request (KMIP 3.0 §4.35).
+/// names the object of a request (KMIP 3.0 §4.35). An Identifier is read as
+/// what a server means by it, and is not one of its forms.
 pub(crate) struct Pointer;
 
 impl Encoding for Pointer {
     type Value = Identifier;
+    const FORMS: &'static [Form] = &[
+        Form::plain(ItemType::Reference),
+        Form::plain(ItemType::NameReference),
+        Form::enumeration::<UniqueIdentifier>(),
+        Form::plain(ItemType::Integer),
+    ];
 
     fn encode(value: &Identifier, tag: Tag, version: Version) -> Result<Ttlv> {
         match value {

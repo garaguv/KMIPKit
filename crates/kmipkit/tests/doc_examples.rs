@@ -6786,6 +6786,48 @@ mod docs_rust_requests_3 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let tag: Vec<u8> = todo!();
+        let fields: Vec<Ttlv> = todo!();
+        let object: kmipkit::protocol::objects::ManagedObject = todo!();
+        use kmipkit::Version;
+        use kmipkit::protocol::description::{self, FieldDescription, MadeOf};
+        use kmipkit::spec::Enumeration;
+
+        /// Shows fields, and those of the structures in them.
+        fn show(fields: &[FieldDescription], version: Version, depth: usize) {
+            for field in fields {
+                // An object has no tag here: it is the name of each of its forms.
+                let name = field.tag.map_or("(object)", |tag| tag.wire_name());
+                let types: Vec<_> = field.forms.iter().map(|form| form.item_type.name()).collect();
+                let must = if field.required { "required" } else { "optional" };
+                println!("{:depth$}{name}: {}, {must}: {}", "", types.join(" or "), field.doc);
+                for form in &field.forms {
+                    match form.made_of {
+                        MadeOf::Structure(structure) => show(&structure.fields(version), version, depth + 2),
+                        MadeOf::Enumeration(values) => {
+                            println!("{:depth$}  one of {}", "", values.entries(version).len());
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
+
+        let version = Version::V3_0;
+        for operation in description::operations(version) {
+            println!("{}: {}", operation.operation.name(), operation.doc);
+            show(&operation.request, version, 2);
+        }
+        Ok(())
+    }
+}
+
+/// `docs/rust/requests.md`, example 4.
+#[rustfmt::skip]
+mod docs_rust_requests_4 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         use kmipkit::client::CallOptions;
@@ -6798,9 +6840,9 @@ mod docs_rust_requests_3 {
     }
 }
 
-/// `docs/rust/requests.md`, example 4.
+/// `docs/rust/requests.md`, example 5.
 #[rustfmt::skip]
-mod docs_rust_requests_4 {
+mod docs_rust_requests_5 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -6818,9 +6860,9 @@ mod docs_rust_requests_4 {
     }
 }
 
-/// `docs/rust/requests.md`, example 5.
+/// `docs/rust/requests.md`, example 6.
 #[rustfmt::skip]
-mod docs_rust_requests_5 {
+mod docs_rust_requests_6 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -6839,9 +6881,9 @@ mod docs_rust_requests_5 {
     }
 }
 
-/// `docs/rust/requests.md`, example 6.
+/// `docs/rust/requests.md`, example 7.
 #[rustfmt::skip]
-mod docs_rust_requests_6 {
+mod docs_rust_requests_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {

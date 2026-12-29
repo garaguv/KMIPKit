@@ -7,10 +7,12 @@
 
 use crate::Version;
 use crate::protocol::attributes::RevocationReason;
+use crate::protocol::description::{Described, Form, V2};
 use crate::protocol::fields::{Reader, Result, Writer};
 use crate::protocol::layout::{DateTime, Field, Optional, Required, Target, Typed};
 use crate::protocol::{Error, Identifier};
 use crate::spec::Tag;
+use crate::version::VersionSet;
 
 payload! {
     /// The request payload of *Revoke*.
@@ -42,6 +44,8 @@ struct Reason;
 
 impl Field for Reason {
     type Value = Option<RevocationReason>;
+    const FORMS: &'static [Form] = RevocationReason::FORMS;
+    const REQUIRED: VersionSet = V2;
 
     fn put(request: &mut Writer, tag: Tag, reason: &Option<RevocationReason>) -> Result<()> {
         match (request.version(), reason) {

@@ -54,10 +54,11 @@ pub use structures::{
     X509CertificateIdentifier, X509CertificateIssuer, X509CertificateSubject,
 };
 
+use super::description::Row;
 use super::fields::{self, Item, Reader, Result, Writer};
 use super::layout::{
     BitMask, Boolean, ByteString, DateTime, Encoding, Enumerate, ExtensionEnumeration, Integer,
-    Interval, LongInteger, TextString, Typed,
+    Interval, LongInteger, Repeated, TextString, Typed,
 };
 use super::{Enumerated, Identifier};
 use crate::Version;
@@ -71,14 +72,14 @@ use structures::Pointer;
 /// `Variant(Rust value) = Encoding => method`. The variant has the name of
 /// the attribute's tag in [`Tag`]; the method is that name in snake case.
 macro_rules! attributes {
-    ($( $(#[$doc:meta])* $name:ident($value:ty) = $encoding:ty => $method:ident, )*) => {
+    ($( $(#[doc = $doc:literal])* $name:ident($value:ty) = $encoding:ty => $method:ident, )*) => {
         /// One attribute of a managed object.
         ///
         /// See the [module documentation](self).
         #[derive(Debug, Clone, PartialEq, Eq)]
         #[non_exhaustive]
         pub enum Attribute {
-            $( $(#[$doc])* $name($value), )*
+            $( $(#[doc = $doc])* $name($value), )*
             /// A vendor attribute, in the standard *Attribute* structure.
             Vendor(VendorAttribute),
             /// An item this library has no variant for, kept as received.
@@ -125,7 +126,7 @@ macro_rules! attributes {
             }
 
             $(
-                $(#[$doc])*
+                $(#[doc = $doc])*
                 fn $method(self, value: impl Into<$value>) -> Self {
                     self.attribute(Attribute::$name(value.into()))
                 }
@@ -133,6 +134,14 @@ macro_rules! attributes {
         }
 
         impl Attribute {
+            /// What [`description::attributes`](super::description::attributes)
+            /// gives.
+            pub(crate) const ROWS: &'static [Row] = &[
+                $( table_line!(row [$($doc)*] Repeated<$encoding>, $name), )*
+                table_line!(row ["A vendor attribute, in the standard *Attribute* structure."]
+                    Repeated<Typed<VendorAttribute>>, Attribute),
+            ];
+
             /// The tag this attribute is written with.
             pub fn tag(&self) -> crate::ttlv::TagId {
                 match self {

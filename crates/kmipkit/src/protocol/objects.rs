@@ -27,7 +27,12 @@ use std::fmt;
 
 use super::attributes::{Attribute, CryptographicParameters};
 use super::credential::REDACTED;
+use super::description::{Described, Form, Row, Table, versions, wire_name};
 use super::fields::{self, Item, Reader, Result, Writer};
+use super::layout::{
+    Any, Attributes, BigInteger, ByteString, Enumerate, ExtensionEnumeration, Field, Integer,
+    Interval, Optional, Required, Rest, SecretByteString, SecretOf, TextString, Typed, Untagged,
+};
 use super::{Enumerated, Error, Identifier};
 use crate::Version;
 use crate::spec::{
@@ -39,31 +44,6 @@ use crate::ttlv::{Ttlv, Value};
 
 fn bytes(bytes: &[u8]) -> Value {
     Value::ByteString(bytes.to_vec())
-}
-
-fn optional_bytes(bytes: &Option<impl AsRef<[u8]>>) -> Option<Value> {
-    bytes.as_ref().map(|bytes| self::bytes(bytes.as_ref()))
-}
-
-fn big(number: &[u8]) -> Value {
-    Value::BigInteger(number.to_vec())
-}
-
-fn optional_big(number: &Option<impl AsRef<[u8]>>) -> Option<Value> {
-    number.as_ref().map(|number| big(number.as_ref()))
-}
-
-fn optional_text(text: &Option<impl AsRef<str>>) -> Option<Value> {
-    let text = text.as_ref()?;
-    Some(Value::TextString(text.as_ref().to_string()))
-}
-
-fn number<B: From<Vec<u8>>>(reader: &mut Reader<'_>, tag: Tag) -> Result<B> {
-    reader.required(tag).and_then(fields::big_integer)
-}
-
-fn optional_number<B: From<Vec<u8>>>(reader: &mut Reader<'_>, tag: Tag) -> Result<Option<B>> {
-    reader.optional(tag).map(fields::big_integer).transpose()
 }
 
 /// `Some("<redacted>")` if the secret is present: what `Debug` shows for it.
@@ -87,6 +67,22 @@ macro_rules! managed_objects {
         }
 
         impl ManagedObject {
+            /// The form of the object that is written with this tag, for the
+            /// constants that describe a payload.
+            pub(crate) const fn form(tag: Tag) -> Form {
+                match tag {
+                    $( Tag::$name => Form::structure(
+                        wire_name::<Tag>(Tag::$name as usize),
+                        <$value as Table>::ROWS,
+                    )
+                    .only(versions::<Tag>(Tag::$name as usize)), )*
+                    _ => panic!("not the tag of a managed object"),
+                }
+            }
+
+            /// The form of every object.
+            pub(crate) const FORMS: &'static [Form] = &[$( ManagedObject::form(Tag::$name), )*];
+
             /// The tag this object is written with.
             pub fn tag(&self) -> Tag {
                 match self {
@@ -218,14 +214,15 @@ impl ManagedObject {
     }
 }
 
-/// *Certificate*.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Certificate {
-    /// *Certificate Type*.
-    pub certificate_type: Enumerated<CertificateType>,
-    /// *Certificate Value*: the certificate, in the encoding of its type (DER
-    /// for X.509).
-    pub certificate_value: Vec<u8>,
+structure! {
+    /// *Certificate*.
+    pub struct Certificate {
+        /// *Certificate Type*.
+        pub certificate_type: Enumerated<CertificateType> = Required<Enumerate<CertificateType>>[CertificateType],
+        /// *Certificate Value*: the certificate, in the encoding of its type (DER
+        /// for X.509).
+        pub certificate_value: Vec<u8> = Required<ByteString>[CertificateValue],
+    }
 }
 
 impl Certificate {
@@ -242,127 +239,45 @@ impl Certificate {
     }
 }
 
-impl Item for Certificate {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut certificate = Writer::new(tag, version)?;
-        certificate.put_enumeration(Tag::CertificateType, self.certificate_type)?;
-        certificate.put(Tag::CertificateValue, bytes(&self.certificate_value))?;
-        Ok(certificate.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<Certificate> {
-        let mut certificate = Reader::new(item, tag, version)?;
-        let decoded = Certificate {
-            certificate_type: fields::enumeration(certificate.required(Tag::CertificateType)?)?,
-            certificate_value: fields::bytes(certificate.required(Tag::CertificateValue)?)?,
-        };
-        certificate.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Certificate Request*.
+    pub struct CertificateRequest {
+        /// *Certificate Request Type*.
+        pub certificate_request_type: Enumerated<CertificateRequestType> = Required<Enumerate<CertificateRequestType>>[CertificateRequestType],
+        /// *Certificate Request Value*.
+        pub certificate_request_value: Vec<u8> = Required<ByteString>[CertificateRequestValue],
     }
 }
 
-/// *Certificate Request*.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CertificateRequest {
-    /// *Certificate Request Type*.
-    pub certificate_request_type: Enumerated<CertificateRequestType>,
-    /// *Certificate Request Value*.
-    pub certificate_request_value: Vec<u8>,
-}
-
-impl Item for CertificateRequest {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut request = Writer::new(tag, version)?;
-        request.put_enumeration(Tag::CertificateRequestType, self.certificate_request_type)?;
-        request.put(
-            Tag::CertificateRequestValue,
-            bytes(&self.certificate_request_value),
-        )?;
-        Ok(request.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<CertificateRequest> {
-        let mut request = Reader::new(item, tag, version)?;
-        let decoded = CertificateRequest {
-            certificate_request_type: fields::enumeration(
-                request.required(Tag::CertificateRequestType)?,
-            )?,
-            certificate_request_value: fields::bytes(
-                request.required(Tag::CertificateRequestValue)?,
-            )?,
-        };
-        request.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Opaque Object*.
+    pub struct OpaqueObject {
+        /// *Opaque Data Type*: the specification defines no values, only the
+        /// extension range.
+        pub opaque_data_type: u32 = Required<ExtensionEnumeration>[OpaqueDataType],
+        /// *Opaque Data Value*.
+        pub opaque_data_value: Secret<Vec<u8>> = Required<SecretByteString>[OpaqueDataValue],
     }
 }
 
-/// *Opaque Object*.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct OpaqueObject {
-    /// *Opaque Data Type*: the specification defines no values, only the
-    /// extension range.
-    pub opaque_data_type: u32,
-    /// *Opaque Data Value*.
-    pub opaque_data_value: Secret<Vec<u8>>,
-}
-
-impl Item for OpaqueObject {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut object = Writer::new(tag, version)?;
-        object.put(
-            Tag::OpaqueDataType,
-            Value::Enumeration(self.opaque_data_type),
-        )?;
-        object.put(Tag::OpaqueDataValue, bytes(&self.opaque_data_value))?;
-        Ok(object.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<OpaqueObject> {
-        let mut object = Reader::new(item, tag, version)?;
-        let decoded = OpaqueObject {
-            opaque_data_type: fields::extension_enumeration(object.required(Tag::OpaqueDataType)?)?,
-            opaque_data_value: fields::bytes(object.required(Tag::OpaqueDataValue)?)?,
-        };
-        object.finish()?;
-        Ok(decoded)
+structure! {
+    /// *PGP Key*.
+    pub struct PgpKey {
+        /// *PGP Key Version*.
+        pub pgp_key_version: i32 = Required<Integer>[PgpKeyVersion],
+        /// *Key Block*.
+        pub key_block: KeyBlock = Required<Typed<KeyBlock>>[KeyBlock],
     }
 }
 
-/// *PGP Key*.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PgpKey {
-    /// *PGP Key Version*.
-    pub pgp_key_version: i32,
-    /// *Key Block*.
-    pub key_block: KeyBlock,
-}
-
-impl Item for PgpKey {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut key = Writer::new(tag, version)?;
-        key.put(Tag::PgpKeyVersion, Value::Integer(self.pgp_key_version))?;
-        key.put_item(self.key_block.encode(Tag::KeyBlock, version)?);
-        Ok(key.finish())
+structure! {
+    /// *Secret Data*.
+    pub struct SecretData {
+        /// *Secret Data Type*.
+        pub secret_data_type: Enumerated<SecretDataType> = Required<Enumerate<SecretDataType>>[SecretDataType],
+        /// *Key Block*.
+        pub key_block: KeyBlock = Required<Typed<KeyBlock>>[KeyBlock],
     }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<PgpKey> {
-        let mut key = Reader::new(item, tag, version)?;
-        let decoded = PgpKey {
-            pgp_key_version: fields::integer(key.required(Tag::PgpKeyVersion)?)?,
-            key_block: KeyBlock::decode(key.required(Tag::KeyBlock)?, Tag::KeyBlock, version)?,
-        };
-        key.finish()?;
-        Ok(decoded)
-    }
-}
-
-/// *Secret Data*.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SecretData {
-    /// *Secret Data Type*.
-    pub secret_data_type: Enumerated<SecretDataType>,
-    /// *Key Block*.
-    pub key_block: KeyBlock,
 }
 
 impl SecretData {
@@ -388,76 +303,45 @@ impl SecretData {
     }
 }
 
-impl Item for SecretData {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut secret = Writer::new(tag, version)?;
-        secret.put_enumeration(Tag::SecretDataType, self.secret_data_type)?;
-        secret.put_item(self.key_block.encode(Tag::KeyBlock, version)?);
-        Ok(secret.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<SecretData> {
-        let mut secret = Reader::new(item, tag, version)?;
-        let decoded = SecretData {
-            secret_data_type: fields::enumeration(secret.required(Tag::SecretDataType)?)?,
-            key_block: KeyBlock::decode(secret.required(Tag::KeyBlock)?, Tag::KeyBlock, version)?,
-        };
-        secret.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Split Key*.
+    pub struct SplitKey {
+        /// *Split Key Parts*: how many parts the key was split into.
+        pub split_key_parts: i32 = Required<Integer>[SplitKeyParts],
+        /// *Key Part Identifier*: which part this is.
+        pub key_part_identifier: i32 = Required<Integer>[KeyPartIdentifier],
+        /// *Split Key Threshold*: how many parts rebuild the key.
+        pub split_key_threshold: i32 = Required<Integer>[SplitKeyThreshold],
+        /// *Split Key Method*.
+        pub split_key_method: Enumerated<SplitKeyMethod> = Required<Enumerate<SplitKeyMethod>>[SplitKeyMethod],
+        /// *Prime Field Size*, a big integer; only for the methods that use one.
+        pub prime_field_size: Option<Vec<u8>> = Optional<BigInteger>[PrimeFieldSize],
+        /// *Key Block*.
+        pub key_block: KeyBlock = Required<Typed<KeyBlock>>[KeyBlock],
     }
 }
 
-/// *Split Key*.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SplitKey {
-    /// *Split Key Parts*: how many parts the key was split into.
-    pub split_key_parts: i32,
-    /// *Key Part Identifier*: which part this is.
-    pub key_part_identifier: i32,
-    /// *Split Key Threshold*: how many parts rebuild the key.
-    pub split_key_threshold: i32,
-    /// *Split Key Method*.
-    pub split_key_method: Enumerated<SplitKeyMethod>,
-    /// *Prime Field Size*, a big integer; only for the methods that use one.
-    pub prime_field_size: Option<Vec<u8>>,
-    /// *Key Block*.
-    pub key_block: KeyBlock,
+/// The fields of a key object, not those of the block: see `Item`.
+impl Table for KeyBlock {
+    const ROWS: &'static [Row] =
+        &[table_line!(row ["*Key Block*."] Required<Typed<KeyBlock>>, KeyBlock)];
 }
 
-impl Item for SplitKey {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut split = Writer::new(tag, version)?;
-        split.put(Tag::SplitKeyParts, Value::Integer(self.split_key_parts))?;
-        split.put(
-            Tag::KeyPartIdentifier,
-            Value::Integer(self.key_part_identifier),
-        )?;
-        split.put(
-            Tag::SplitKeyThreshold,
-            Value::Integer(self.split_key_threshold),
-        )?;
-        split.put_enumeration(Tag::SplitKeyMethod, self.split_key_method)?;
-        split.put_optional(Tag::PrimeFieldSize, optional_big(&self.prime_field_size))?;
-        split.put_item(self.key_block.encode(Tag::KeyBlock, version)?);
-        Ok(split.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<SplitKey> {
-        let mut split = Reader::new(item, tag, version)?;
-        let decoded = SplitKey {
-            split_key_parts: fields::integer(split.required(Tag::SplitKeyParts)?)?,
-            key_part_identifier: fields::integer(split.required(Tag::KeyPartIdentifier)?)?,
-            split_key_threshold: fields::integer(split.required(Tag::SplitKeyThreshold)?)?,
-            split_key_method: fields::enumeration(split.required(Tag::SplitKeyMethod)?)?,
-            prime_field_size: split
-                .optional(Tag::PrimeFieldSize)
-                .map(fields::big_integer)
-                .transpose()?,
-            key_block: KeyBlock::decode(split.required(Tag::KeyBlock)?, Tag::KeyBlock, version)?,
-        };
-        split.finish()?;
-        Ok(decoded)
-    }
+impl Described for KeyBlock {
+    const FORMS: &'static [Form] = &[Form::structure(
+        wire_name::<Tag>(Tag::KeyBlock as usize),
+        &[
+            table_line!(row ["*Key Format Type*: how the key material is laid out."] Required<Enumerate<KeyFormatType>>, KeyFormatType),
+            table_line!(row ["*Key Compression Type*, for elliptic curve public keys."] Optional<Enumerate<KeyCompressionType>>, KeyCompressionType),
+            Row {
+                forms: KeyValue::FORMS,
+                ..table_line!(row ["*Key Value*. A server omits it when it returns only the description of a key."] Optional<Any>, KeyValue)
+            },
+            table_line!(row ["*Cryptographic Algorithm*."] Optional<Enumerate<CryptographicAlgorithm>>, CryptographicAlgorithm),
+            table_line!(row ["*Cryptographic Length*, in bits."] Optional<Integer>, CryptographicLength),
+            table_line!(row ["*Key Wrapping Data*: present if, and only if, the key is wrapped."] Optional<Typed<KeyWrappingData>>, KeyWrappingData),
+        ],
+    )];
 }
 
 /// The key objects are a structure with a *Key Block* and nothing else.
@@ -650,6 +534,22 @@ pub enum KeyValue {
     },
 }
 
+impl Described for KeyValue {
+    const FORMS: &'static [Form] = &[
+        Form::structure(
+            wire_name::<Tag>(Tag::KeyValue as usize),
+            &[
+                Row {
+                    forms: KeyMaterial::FORMS,
+                    ..table_line!(row ["*Key Material*: the key. The *Key Format Type* says its form: a Byte String, or the structure with its name."] Required<Any>, KeyMaterial)
+                },
+                table_line!(row ["*Attributes* that travel with the key; usually none."] Optional<Attributes>, Attributes),
+            ],
+        ),
+        Form::plain(ItemType::ByteString).secret(),
+    ];
+}
+
 impl KeyValue {
     fn encode(&self, format: Enumerated<KeyFormatType>, version: Version) -> Result<Ttlv> {
         match self {
@@ -686,142 +586,203 @@ impl KeyValue {
     }
 }
 
-/// *Key Material*: the bytes or numbers of a key.
-///
-/// Which variant applies is decided by the *Key Format Type* of the key
-/// block: [`KeyMaterial::Bytes`] for the formats that are a Byte String, and
-/// one variant for each *Transparent* format. The numbers are big integers
-/// (see the [module documentation](self)), named as in the specification.
-#[derive(Clone, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum KeyMaterial {
-    /// Raw, Opaque, PKCS#1, PKCS#8, X.509, ECPrivateKey, PKCS#12, PKCS#10 and
-    /// vendor formats that are a Byte String.
-    Bytes(Secret<Vec<u8>>),
+/// Declares [`KeyMaterial`] from a table for each layout: the variant, which
+/// has the name of its *Key Format Type*, and its fields, as in the tables of
+/// [`layout`](super::layout).
+macro_rules! key_material {
+    ($(
+        $(#[$meta:meta])*
+        $layout:ident {
+            $( $(#[doc = $doc:literal])* $field:ident: $value:ty = $kind:ty [$tag:ident], )*
+        },
+    )*) => {
+        /// *Key Material*: the bytes or numbers of a key.
+        ///
+        /// Which variant applies is decided by the *Key Format Type* of the key
+        /// block: [`KeyMaterial::Bytes`] for the formats that are a Byte String, and
+        /// one variant for each *Transparent* format. The numbers are big integers
+        /// (see the [module documentation](self)), named as in the specification.
+        #[derive(Clone, PartialEq, Eq)]
+        #[non_exhaustive]
+        pub enum KeyMaterial {
+            /// Raw, Opaque, PKCS#1, PKCS#8, X.509, ECPrivateKey, PKCS#12, PKCS#10 and
+            /// vendor formats that are a Byte String.
+            Bytes(Secret<Vec<u8>>),
+            $(
+                $(#[$meta])*
+                $layout { $( $(#[doc = $doc])* $field: $value, )* },
+            )*
+            /// The fields of a structure in a format this library has no layout for
+            /// (a vendor format), kept as received.
+            Other(Vec<Ttlv>),
+        }
+
+        impl Described for KeyMaterial {
+            const FORMS: &'static [Form] = &[
+                Form::plain(ItemType::ByteString).secret(),
+                $( Form::structure(
+                    wire_name::<KeyFormatType>(KeyFormatType::$layout as usize),
+                    &[$( table_line!(row [$($doc)*] $kind, $tag), )*],
+                )
+                .only(versions::<KeyFormatType>(KeyFormatType::$layout as usize)), )*
+            ];
+        }
+
+        impl KeyMaterial {
+            /// The *Key Format Type* this layout belongs to, if it is tied to one.
+            pub fn format(&self) -> Option<KeyFormatType> {
+                match self {
+                    KeyMaterial::Bytes(_) | KeyMaterial::Other(_) => None,
+                    $( KeyMaterial::$layout { .. } => Some(KeyFormatType::$layout), )*
+                }
+            }
+
+            /// Writes the fields of a layout.
+            fn put(&self, material: &mut Writer) -> Result<()> {
+                match self {
+                    KeyMaterial::Bytes(_) => {}
+                    KeyMaterial::Other(items) => <Rest as Untagged>::put(material, items)?,
+                    $( KeyMaterial::$layout { $( $field, )* } => {
+                        $( <$kind as Field>::put(material, Tag::$tag, $field)?; )*
+                    } )*
+                }
+                Ok(())
+            }
+
+            /// Reads the fields of the layout of `format`; `None` if its
+            /// material is a Byte String.
+            fn take(material: &mut Reader<'_>, format: KeyFormatType) -> Result<Option<Self>> {
+                Ok(match format {
+                    $( KeyFormatType::$layout => Some(KeyMaterial::$layout {
+                        $( $field: <$kind as Field>::take(material, Tag::$tag)?, )*
+                    }), )*
+                    // The compiler asks for the line of a format that is added.
+                    KeyFormatType::Raw
+                    | KeyFormatType::Opaque
+                    | KeyFormatType::Pkcs1
+                    | KeyFormatType::Pkcs8
+                    | KeyFormatType::X509
+                    | KeyFormatType::ECPrivateKey
+                    | KeyFormatType::Pkcs12
+                    | KeyFormatType::Pkcs10 => None,
+                })
+            }
+        }
+
+        /// Whether the key material of `format` may be a Byte String: that of the
+        /// *Transparent* formats and of *Seed Private Key* is a structure, and that
+        /// of a vendor's either.
+        fn may_be_bytes(format: Enumerated<KeyFormatType>) -> bool {
+            !matches!(format.known(), Some($( KeyFormatType::$layout )|*))
+        }
+    };
+}
+
+key_material! {
     /// *Transparent Symmetric Key*.
     TransparentSymmetricKey {
         /// *Key*.
-        key: Secret<Vec<u8>>,
+        key: Secret<Vec<u8>> = Required<SecretByteString>[Key],
     },
     /// *Transparent DSA Private Key*.
     TransparentDsaPrivateKey {
         /// *P*.
-        p: Vec<u8>,
+        p: Vec<u8> = Required<BigInteger>[P],
         /// *Q*.
-        q: Vec<u8>,
+        q: Vec<u8> = Required<BigInteger>[Q],
         /// *G*.
-        g: Vec<u8>,
+        g: Vec<u8> = Required<BigInteger>[G],
         /// *X*.
-        x: Secret<Vec<u8>>,
+        x: Secret<Vec<u8>> = Required<SecretOf<BigInteger>>[X],
     },
     /// *Transparent DSA Public Key*.
     TransparentDsaPublicKey {
         /// *P*.
-        p: Vec<u8>,
+        p: Vec<u8> = Required<BigInteger>[P],
         /// *Q*.
-        q: Vec<u8>,
+        q: Vec<u8> = Required<BigInteger>[Q],
         /// *G*.
-        g: Vec<u8>,
+        g: Vec<u8> = Required<BigInteger>[G],
         /// *Y*.
-        y: Vec<u8>,
+        y: Vec<u8> = Required<BigInteger>[Y],
     },
     /// *Transparent RSA Private Key*.
     TransparentRsaPrivateKey {
         /// *Modulus*.
-        modulus: Vec<u8>,
+        modulus: Vec<u8> = Required<BigInteger>[Modulus],
         /// *Private Exponent*.
-        private_exponent: Option<Secret<Vec<u8>>>,
+        private_exponent: Option<Secret<Vec<u8>>> = Optional<SecretOf<BigInteger>>[PrivateExponent],
         /// *Public Exponent*.
-        public_exponent: Option<Vec<u8>>,
+        public_exponent: Option<Vec<u8>> = Optional<BigInteger>[PublicExponent],
         /// *P*.
-        p: Option<Secret<Vec<u8>>>,
+        p: Option<Secret<Vec<u8>>> = Optional<SecretOf<BigInteger>>[P],
         /// *Q*.
-        q: Option<Secret<Vec<u8>>>,
+        q: Option<Secret<Vec<u8>>> = Optional<SecretOf<BigInteger>>[Q],
         /// *Prime Exponent P*.
-        prime_exponent_p: Option<Secret<Vec<u8>>>,
+        prime_exponent_p: Option<Secret<Vec<u8>>> = Optional<SecretOf<BigInteger>>[PrimeExponentP],
         /// *Prime Exponent Q*.
-        prime_exponent_q: Option<Secret<Vec<u8>>>,
+        prime_exponent_q: Option<Secret<Vec<u8>>> = Optional<SecretOf<BigInteger>>[PrimeExponentQ],
         /// *CRT Coefficient*.
-        crt_coefficient: Option<Secret<Vec<u8>>>,
+        crt_coefficient: Option<Secret<Vec<u8>>> = Optional<SecretOf<BigInteger>>[CrtCoefficient],
     },
     /// *Transparent RSA Public Key*.
     TransparentRsaPublicKey {
         /// *Modulus*.
-        modulus: Vec<u8>,
+        modulus: Vec<u8> = Required<BigInteger>[Modulus],
         /// *Public Exponent*.
-        public_exponent: Vec<u8>,
+        public_exponent: Vec<u8> = Required<BigInteger>[PublicExponent],
     },
     /// *Transparent DH Private Key*.
     TransparentDhPrivateKey {
         /// *P*.
-        p: Vec<u8>,
+        p: Vec<u8> = Required<BigInteger>[P],
         /// *Q*.
-        q: Option<Vec<u8>>,
+        q: Option<Vec<u8>> = Optional<BigInteger>[Q],
         /// *G*.
-        g: Vec<u8>,
+        g: Vec<u8> = Required<BigInteger>[G],
         /// *J*.
-        j: Option<Vec<u8>>,
+        j: Option<Vec<u8>> = Optional<BigInteger>[J],
         /// *X*.
-        x: Secret<Vec<u8>>,
+        x: Secret<Vec<u8>> = Required<SecretOf<BigInteger>>[X],
     },
     /// *Transparent DH Public Key*.
     TransparentDhPublicKey {
         /// *P*.
-        p: Vec<u8>,
+        p: Vec<u8> = Required<BigInteger>[P],
         /// *Q*.
-        q: Option<Vec<u8>>,
+        q: Option<Vec<u8>> = Optional<BigInteger>[Q],
         /// *G*.
-        g: Vec<u8>,
+        g: Vec<u8> = Required<BigInteger>[G],
         /// *J*.
-        j: Option<Vec<u8>>,
+        j: Option<Vec<u8>> = Optional<BigInteger>[J],
         /// *Y*.
-        y: Vec<u8>,
+        y: Vec<u8> = Required<BigInteger>[Y],
     },
     /// *Transparent EC Private Key*.
     TransparentEcPrivateKey {
         /// *Recommended Curve*.
-        recommended_curve: Enumerated<RecommendedCurve>,
+        recommended_curve: Enumerated<RecommendedCurve> = Required<Enumerate<RecommendedCurve>>[RecommendedCurve],
         /// *D*.
-        d: Secret<Vec<u8>>,
+        d: Secret<Vec<u8>> = Required<SecretOf<BigInteger>>[D],
     },
     /// *Transparent EC Public Key*.
     TransparentEcPublicKey {
         /// *Recommended Curve*.
-        recommended_curve: Enumerated<RecommendedCurve>,
+        recommended_curve: Enumerated<RecommendedCurve> = Required<Enumerate<RecommendedCurve>>[RecommendedCurve],
         /// *Q String*: the public point, as a Byte String.
-        q_string: Vec<u8>,
+        q_string: Vec<u8> = Required<ByteString>[QString],
     },
     /// *Seed Private Key*: the seed a private key is derived from, the
     /// expanded key, or both. KMIP 3.0.
     SeedPrivateKey {
         /// *Seed*.
-        seed: Option<Secret<Vec<u8>>>,
+        seed: Option<Secret<Vec<u8>>> = Optional<SecretByteString>[Seed],
         /// *Key*.
-        key: Option<Secret<Vec<u8>>>,
+        key: Option<Secret<Vec<u8>>> = Optional<SecretByteString>[Key],
     },
-    /// The fields of a structure in a format this library has no layout for
-    /// (a vendor format), kept as received.
-    Other(Vec<Ttlv>),
 }
 
 impl KeyMaterial {
-    /// The *Key Format Type* this layout belongs to, if it is tied to one.
-    pub fn format(&self) -> Option<KeyFormatType> {
-        Some(match self {
-            KeyMaterial::Bytes(_) | KeyMaterial::Other(_) => return None,
-            KeyMaterial::TransparentSymmetricKey { .. } => KeyFormatType::TransparentSymmetricKey,
-            KeyMaterial::TransparentDsaPrivateKey { .. } => KeyFormatType::TransparentDsaPrivateKey,
-            KeyMaterial::TransparentDsaPublicKey { .. } => KeyFormatType::TransparentDsaPublicKey,
-            KeyMaterial::TransparentRsaPrivateKey { .. } => KeyFormatType::TransparentRsaPrivateKey,
-            KeyMaterial::TransparentRsaPublicKey { .. } => KeyFormatType::TransparentRsaPublicKey,
-            KeyMaterial::TransparentDhPrivateKey { .. } => KeyFormatType::TransparentDhPrivateKey,
-            KeyMaterial::TransparentDhPublicKey { .. } => KeyFormatType::TransparentDhPublicKey,
-            KeyMaterial::TransparentEcPrivateKey { .. } => KeyFormatType::TransparentEcPrivateKey,
-            KeyMaterial::TransparentEcPublicKey { .. } => KeyFormatType::TransparentEcPublicKey,
-            KeyMaterial::SeedPrivateKey { .. } => KeyFormatType::SeedPrivateKey,
-        })
-    }
-
     fn encode(&self, format: Enumerated<KeyFormatType>, version: Version) -> Result<Ttlv> {
         if let Some(own) = self.format()
             && format != own
@@ -832,89 +793,16 @@ impl KeyMaterial {
             });
         }
         let mut material = Writer::new(Tag::KeyMaterial, version)?;
-        match self {
-            KeyMaterial::Bytes(_) if !may_be_bytes(format) => {
+        if let KeyMaterial::Bytes(value) = self {
+            if !may_be_bytes(format) {
                 return Err(Error::Invalid {
                     tag: Tag::KeyMaterial.into(),
                     reason: format!("bytes in a key block of format {format}, a structure"),
                 });
             }
-            KeyMaterial::Bytes(value) => {
-                return fields::item(Tag::KeyMaterial, bytes(value), version);
-            }
-            KeyMaterial::Other(items) => items.iter().for_each(|i| material.put_item(i.clone())),
-            KeyMaterial::TransparentSymmetricKey { key } => material.put(Tag::Key, bytes(key))?,
-            KeyMaterial::TransparentDsaPrivateKey { p, q, g, x } => {
-                material.put(Tag::P, big(p))?;
-                material.put(Tag::Q, big(q))?;
-                material.put(Tag::G, big(g))?;
-                material.put(Tag::X, big(x))?;
-            }
-            KeyMaterial::TransparentDsaPublicKey { p, q, g, y } => {
-                material.put(Tag::P, big(p))?;
-                material.put(Tag::Q, big(q))?;
-                material.put(Tag::G, big(g))?;
-                material.put(Tag::Y, big(y))?;
-            }
-            KeyMaterial::TransparentRsaPrivateKey {
-                modulus,
-                private_exponent,
-                public_exponent,
-                p,
-                q,
-                prime_exponent_p,
-                prime_exponent_q,
-                crt_coefficient,
-            } => {
-                material.put(Tag::Modulus, big(modulus))?;
-                material.put_optional(Tag::PrivateExponent, optional_big(private_exponent))?;
-                material.put_optional(Tag::PublicExponent, optional_big(public_exponent))?;
-                material.put_optional(Tag::P, optional_big(p))?;
-                material.put_optional(Tag::Q, optional_big(q))?;
-                material.put_optional(Tag::PrimeExponentP, optional_big(prime_exponent_p))?;
-                material.put_optional(Tag::PrimeExponentQ, optional_big(prime_exponent_q))?;
-                material.put_optional(Tag::CrtCoefficient, optional_big(crt_coefficient))?;
-            }
-            KeyMaterial::TransparentRsaPublicKey {
-                modulus,
-                public_exponent,
-            } => {
-                material.put(Tag::Modulus, big(modulus))?;
-                material.put(Tag::PublicExponent, big(public_exponent))?;
-            }
-            KeyMaterial::TransparentDhPrivateKey { p, q, g, j, x } => {
-                material.put(Tag::P, big(p))?;
-                material.put_optional(Tag::Q, optional_big(q))?;
-                material.put(Tag::G, big(g))?;
-                material.put_optional(Tag::J, optional_big(j))?;
-                material.put(Tag::X, big(x))?;
-            }
-            KeyMaterial::TransparentDhPublicKey { p, q, g, j, y } => {
-                material.put(Tag::P, big(p))?;
-                material.put_optional(Tag::Q, optional_big(q))?;
-                material.put(Tag::G, big(g))?;
-                material.put_optional(Tag::J, optional_big(j))?;
-                material.put(Tag::Y, big(y))?;
-            }
-            KeyMaterial::TransparentEcPrivateKey {
-                recommended_curve,
-                d,
-            } => {
-                material.put_enumeration(Tag::RecommendedCurve, *recommended_curve)?;
-                material.put(Tag::D, big(d))?;
-            }
-            KeyMaterial::TransparentEcPublicKey {
-                recommended_curve,
-                q_string,
-            } => {
-                material.put_enumeration(Tag::RecommendedCurve, *recommended_curve)?;
-                material.put(Tag::QString, bytes(q_string))?;
-            }
-            KeyMaterial::SeedPrivateKey { seed, key } => {
-                material.put_optional(Tag::Seed, optional_bytes(seed))?;
-                material.put_optional(Tag::Key, optional_bytes(key))?;
-            }
+            return fields::item(Tag::KeyMaterial, bytes(value), version);
         }
+        self.put(&mut material)?;
         Ok(material.finish())
     }
 
@@ -926,116 +814,12 @@ impl KeyMaterial {
         let Some(format) = format.known() else {
             return Ok(KeyMaterial::Other(fields::structure(item)?.to_vec()));
         };
-        let decoded = match format {
-            KeyFormatType::TransparentSymmetricKey => KeyMaterial::TransparentSymmetricKey {
-                key: fields::bytes(material.required(Tag::Key)?)?,
-            },
-            KeyFormatType::TransparentDsaPrivateKey => KeyMaterial::TransparentDsaPrivateKey {
-                p: number(&mut material, Tag::P)?,
-                q: number(&mut material, Tag::Q)?,
-                g: number(&mut material, Tag::G)?,
-                x: number(&mut material, Tag::X)?,
-            },
-            KeyFormatType::TransparentDsaPublicKey => KeyMaterial::TransparentDsaPublicKey {
-                p: number(&mut material, Tag::P)?,
-                q: number(&mut material, Tag::Q)?,
-                g: number(&mut material, Tag::G)?,
-                y: number(&mut material, Tag::Y)?,
-            },
-            KeyFormatType::TransparentRsaPrivateKey => {
-                let modulus = number(&mut material, Tag::Modulus)?;
-                KeyMaterial::TransparentRsaPrivateKey {
-                    modulus,
-                    private_exponent: optional_number(&mut material, Tag::PrivateExponent)?,
-                    public_exponent: optional_number(&mut material, Tag::PublicExponent)?,
-                    p: optional_number(&mut material, Tag::P)?,
-                    q: optional_number(&mut material, Tag::Q)?,
-                    prime_exponent_p: optional_number(&mut material, Tag::PrimeExponentP)?,
-                    prime_exponent_q: optional_number(&mut material, Tag::PrimeExponentQ)?,
-                    crt_coefficient: optional_number(&mut material, Tag::CrtCoefficient)?,
-                }
-            }
-            KeyFormatType::TransparentRsaPublicKey => KeyMaterial::TransparentRsaPublicKey {
-                modulus: number(&mut material, Tag::Modulus)?,
-                public_exponent: number(&mut material, Tag::PublicExponent)?,
-            },
-            KeyFormatType::TransparentDhPrivateKey => {
-                let (p, g, x) = (
-                    number(&mut material, Tag::P)?,
-                    number(&mut material, Tag::G)?,
-                    number(&mut material, Tag::X)?,
-                );
-                KeyMaterial::TransparentDhPrivateKey {
-                    p,
-                    q: optional_number(&mut material, Tag::Q)?,
-                    g,
-                    j: optional_number(&mut material, Tag::J)?,
-                    x,
-                }
-            }
-            KeyFormatType::TransparentDhPublicKey => {
-                let (p, g, y) = (
-                    number(&mut material, Tag::P)?,
-                    number(&mut material, Tag::G)?,
-                    number(&mut material, Tag::Y)?,
-                );
-                KeyMaterial::TransparentDhPublicKey {
-                    p,
-                    q: optional_number(&mut material, Tag::Q)?,
-                    g,
-                    j: optional_number(&mut material, Tag::J)?,
-                    y,
-                }
-            }
-            KeyFormatType::TransparentEcPrivateKey => KeyMaterial::TransparentEcPrivateKey {
-                recommended_curve: fields::enumeration(material.required(Tag::RecommendedCurve)?)?,
-                d: number(&mut material, Tag::D)?,
-            },
-            KeyFormatType::TransparentEcPublicKey => KeyMaterial::TransparentEcPublicKey {
-                recommended_curve: fields::enumeration(material.required(Tag::RecommendedCurve)?)?,
-                q_string: fields::bytes(material.required(Tag::QString)?)?,
-            },
-            KeyFormatType::SeedPrivateKey => KeyMaterial::SeedPrivateKey {
-                seed: material
-                    .optional(Tag::Seed)
-                    .map(fields::bytes)
-                    .transpose()?,
-                key: material.optional(Tag::Key).map(fields::bytes).transpose()?,
-            },
-            // These formats are a Byte String, handled above.
-            KeyFormatType::Raw
-            | KeyFormatType::Opaque
-            | KeyFormatType::Pkcs1
-            | KeyFormatType::Pkcs8
-            | KeyFormatType::X509
-            | KeyFormatType::ECPrivateKey
-            | KeyFormatType::Pkcs12
-            | KeyFormatType::Pkcs10 => return Err(fields::wrong_type(item, ItemType::ByteString)),
+        let Some(decoded) = KeyMaterial::take(&mut material, format)? else {
+            return Err(fields::wrong_type(item, ItemType::ByteString));
         };
         material.finish()?;
         Ok(decoded)
     }
-}
-
-/// Whether the key material of `format` may be a Byte String: that of the
-/// *Transparent* formats and of *Seed Private Key* is a structure, and that
-/// of a vendor's either.
-fn may_be_bytes(format: Enumerated<KeyFormatType>) -> bool {
-    !matches!(
-        format.known(),
-        Some(
-            KeyFormatType::TransparentSymmetricKey
-                | KeyFormatType::TransparentDsaPrivateKey
-                | KeyFormatType::TransparentDsaPublicKey
-                | KeyFormatType::TransparentRsaPrivateKey
-                | KeyFormatType::TransparentRsaPublicKey
-                | KeyFormatType::TransparentDhPrivateKey
-                | KeyFormatType::TransparentDhPublicKey
-                | KeyFormatType::TransparentEcPrivateKey
-                | KeyFormatType::TransparentEcPublicKey
-                | KeyFormatType::SeedPrivateKey
-        )
-    )
 }
 
 impl fmt::Debug for KeyMaterial {
@@ -1049,171 +833,52 @@ impl fmt::Debug for KeyMaterial {
     }
 }
 
-/// *Key Wrapping Data*: how a wrapped key value was wrapped.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct KeyWrappingData {
-    /// *Wrapping Method*.
-    pub wrapping_method: Enumerated<WrappingMethod>,
-    /// *Encryption Key Information*: the key that encrypted the key value.
-    pub encryption_key_information: Option<KeyInformation>,
-    /// *MAC/Signature Key Information*: the key that MACed or signed it.
-    pub mac_signature_key_information: Option<KeyInformation>,
-    /// *MAC/Signature* of the key value.
-    pub mac_signature: Option<Vec<u8>>,
-    /// *IV/Counter/Nonce*, if the wrapping method needs one.
-    pub iv_counter_nonce: Option<Vec<u8>>,
-    /// *Encoding Option*: how the key value was encoded before wrapping
-    /// (TTLV if absent).
-    pub encoding_option: Option<Enumerated<EncodingOption>>,
-}
-
-impl Item for KeyWrappingData {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut wrapping = Writer::new(tag, version)?;
-        wrapping.put_enumeration(Tag::WrappingMethod, self.wrapping_method)?;
-        if let Some(information) = &self.encryption_key_information {
-            wrapping.put_item(information.encode(Tag::EncryptionKeyInformation, version)?);
-        }
-        if let Some(information) = &self.mac_signature_key_information {
-            wrapping.put_item(information.encode(Tag::MacSignatureKeyInformation, version)?);
-        }
-        wrapping.put_optional(Tag::MacSignature, optional_bytes(&self.mac_signature))?;
-        wrapping.put_optional(Tag::IvCounterNonce, optional_bytes(&self.iv_counter_nonce))?;
-        wrapping.put_optional_enumeration(Tag::EncodingOption, self.encoding_option)?;
-        Ok(wrapping.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<KeyWrappingData> {
-        let mut wrapping = Reader::new(item, tag, version)?;
-        let mut information = |tag| {
-            wrapping
-                .optional(tag)
-                .map(|item| KeyInformation::decode(item, tag, version))
-                .transpose()
-        };
-        let decoded = KeyWrappingData {
-            encryption_key_information: information(Tag::EncryptionKeyInformation)?,
-            mac_signature_key_information: information(Tag::MacSignatureKeyInformation)?,
-            wrapping_method: fields::enumeration(wrapping.required(Tag::WrappingMethod)?)?,
-            mac_signature: wrapping
-                .optional(Tag::MacSignature)
-                .map(fields::bytes)
-                .transpose()?,
-            iv_counter_nonce: wrapping
-                .optional(Tag::IvCounterNonce)
-                .map(fields::bytes)
-                .transpose()?,
-            encoding_option: wrapping
-                .optional(Tag::EncodingOption)
-                .map(fields::enumeration)
-                .transpose()?,
-        };
-        wrapping.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Key Wrapping Data*: how a wrapped key value was wrapped.
+    pub struct KeyWrappingData {
+        /// *Wrapping Method*.
+        pub wrapping_method: Enumerated<WrappingMethod> = Required<Enumerate<WrappingMethod>>[WrappingMethod],
+        /// *Encryption Key Information*: the key that encrypted the key value.
+        pub encryption_key_information: Option<KeyInformation> = Optional<Typed<KeyInformation>>[EncryptionKeyInformation],
+        /// *MAC/Signature Key Information*: the key that MACed or signed it.
+        pub mac_signature_key_information: Option<KeyInformation> = Optional<Typed<KeyInformation>>[MacSignatureKeyInformation],
+        /// *MAC/Signature* of the key value.
+        pub mac_signature: Option<Vec<u8>> = Optional<ByteString>[MacSignature],
+        /// *IV/Counter/Nonce*, if the wrapping method needs one.
+        pub iv_counter_nonce: Option<Vec<u8>> = Optional<ByteString>[IvCounterNonce],
+        /// *Encoding Option*: how the key value was encoded before wrapping
+        /// (TTLV if absent).
+        pub encoding_option: Option<Enumerated<EncodingOption>> = Optional<Enumerate<EncodingOption>>[EncodingOption],
     }
 }
 
-/// *Encryption Key Information* and *MAC/Signature Key Information*: a key
-/// and the parameters to use it with.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct KeyInformation {
-    /// *Unique Identifier* of the key.
-    pub unique_identifier: Identifier,
-    /// *Cryptographic Parameters*.
-    pub cryptographic_parameters: Option<CryptographicParameters>,
-}
-
-impl Item for KeyInformation {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut information = Writer::new(tag, version)?;
-        information.put_item(
-            self.unique_identifier
-                .encode(Tag::UniqueIdentifier, version)?,
-        );
-        if let Some(parameters) = &self.cryptographic_parameters {
-            information.put_item(parameters.encode(Tag::CryptographicParameters, version)?);
-        }
-        Ok(information.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<KeyInformation> {
-        let mut information = Reader::new(item, tag, version)?;
-        let decoded = KeyInformation {
-            unique_identifier: Identifier::decode(
-                information.required(Tag::UniqueIdentifier)?,
-                version,
-            )?,
-            cryptographic_parameters: information
-                .optional(Tag::CryptographicParameters)
-                .map(|item| {
-                    CryptographicParameters::decode(item, Tag::CryptographicParameters, version)
-                })
-                .transpose()?,
-        };
-        information.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Encryption Key Information* and *MAC/Signature Key Information*: a key
+    /// and the parameters to use it with.
+    pub struct KeyInformation as "KeyInformation" {
+        /// *Unique Identifier* of the key.
+        pub unique_identifier: Identifier = Required<Typed<Identifier>>[UniqueIdentifier],
+        /// *Cryptographic Parameters*.
+        pub cryptographic_parameters: Option<CryptographicParameters> = Optional<Typed<CryptographicParameters>>[CryptographicParameters],
     }
 }
 
 // --- Credential objects (KMIP 3.0) -------------------------------------------------
 
-/// *Password Credential*: a password a server stores for a user, in the clear
-/// or salted and hashed. KMIP 3.0.
-#[derive(Clone, PartialEq, Eq)]
-pub struct PasswordCredential {
-    /// *Password*.
-    pub password: Option<Secret<String>>,
-    /// *Password Salt*.
-    pub password_salt: Option<Vec<u8>>,
-    /// *Password Salt Algorithm*.
-    pub password_salt_algorithm: Option<Enumerated<CryptographicAlgorithm>>,
-    /// *Salted Password*.
-    pub salted_password: Option<Secret<Vec<u8>>>,
-    /// *Iteration Count*.
-    pub iteration_count: Option<i32>,
-}
-
-impl Item for PasswordCredential {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut credential = Writer::new(tag, version)?;
-        credential.put_optional(Tag::Password, optional_text(&self.password))?;
-        credential.put_optional(Tag::PasswordSalt, optional_bytes(&self.password_salt))?;
-        credential
-            .put_optional_enumeration(Tag::PasswordSaltAlgorithm, self.password_salt_algorithm)?;
-        credential.put_optional(Tag::SaltedPassword, optional_bytes(&self.salted_password))?;
-        credential.put_optional(
-            Tag::IterationCount,
-            self.iteration_count.map(Value::Integer),
-        )?;
-        Ok(credential.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<PasswordCredential> {
-        let mut credential = Reader::new(item, tag, version)?;
-        let decoded = PasswordCredential {
-            password: credential
-                .optional(Tag::Password)
-                .map(fields::text)
-                .transpose()?,
-            password_salt: credential
-                .optional(Tag::PasswordSalt)
-                .map(fields::bytes)
-                .transpose()?,
-            password_salt_algorithm: credential
-                .optional(Tag::PasswordSaltAlgorithm)
-                .map(fields::enumeration)
-                .transpose()?,
-            salted_password: credential
-                .optional(Tag::SaltedPassword)
-                .map(fields::bytes)
-                .transpose()?,
-            iteration_count: credential
-                .optional(Tag::IterationCount)
-                .map(fields::integer)
-                .transpose()?,
-        };
-        credential.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Password Credential*: a password a server stores for a user, in the clear
+    /// or salted and hashed. KMIP 3.0.
+    pub struct PasswordCredential without Debug {
+        /// *Password*.
+        pub password: Option<Secret<String>> = Optional<SecretOf<TextString>>[Password],
+        /// *Password Salt*.
+        pub password_salt: Option<Vec<u8>> = Optional<ByteString>[PasswordSalt],
+        /// *Password Salt Algorithm*.
+        pub password_salt_algorithm: Option<Enumerated<CryptographicAlgorithm>> = Optional<Enumerate<CryptographicAlgorithm>>[PasswordSaltAlgorithm],
+        /// *Salted Password*.
+        pub salted_password: Option<Secret<Vec<u8>>> = Optional<SecretByteString>[SaltedPassword],
+        /// *Iteration Count*.
+        pub iteration_count: Option<i32> = Optional<Integer>[IterationCount],
     }
 }
 
@@ -1229,114 +894,39 @@ impl fmt::Debug for PasswordCredential {
     }
 }
 
-/// *Device Credential*: what identifies a device. KMIP 3.0.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct DeviceCredential {
-    /// *Device Serial Number*.
-    pub device_serial_number: Option<String>,
-    /// *Device Identifier*.
-    pub device_identifier: Option<String>,
-    /// *Network Identifier*.
-    pub network_identifier: Option<String>,
-    /// *Machine Identifier*.
-    pub machine_identifier: Option<String>,
-    /// *Media Identifier*.
-    pub media_identifier: Option<String>,
-}
-
-impl DeviceCredential {
-    fn fields(&self) -> [(Tag, &Option<String>); 5] {
-        [
-            (Tag::DeviceSerialNumber, &self.device_serial_number),
-            (Tag::DeviceIdentifier, &self.device_identifier),
-            (Tag::NetworkIdentifier, &self.network_identifier),
-            (Tag::MachineIdentifier, &self.machine_identifier),
-            (Tag::MediaIdentifier, &self.media_identifier),
-        ]
+structure! {
+    /// *Device Credential*: what identifies a device. KMIP 3.0.
+    #[derive(Default)]
+    pub struct DeviceCredential {
+        /// *Device Serial Number*.
+        pub device_serial_number: Option<String> = Optional<TextString>[DeviceSerialNumber],
+        /// *Device Identifier*.
+        pub device_identifier: Option<String> = Optional<TextString>[DeviceIdentifier],
+        /// *Network Identifier*.
+        pub network_identifier: Option<String> = Optional<TextString>[NetworkIdentifier],
+        /// *Machine Identifier*.
+        pub machine_identifier: Option<String> = Optional<TextString>[MachineIdentifier],
+        /// *Media Identifier*.
+        pub media_identifier: Option<String> = Optional<TextString>[MediaIdentifier],
     }
 }
 
-impl Item for DeviceCredential {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut credential = Writer::new(tag, version)?;
-        for (tag, value) in self.fields() {
-            credential.put_optional(tag, optional_text(value))?;
-        }
-        Ok(credential.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<DeviceCredential> {
-        let mut credential = Reader::new(item, tag, version)?;
-        let mut text = |tag| credential.optional(tag).map(fields::text).transpose();
-        let decoded = DeviceCredential {
-            device_serial_number: text(Tag::DeviceSerialNumber)?,
-            device_identifier: text(Tag::DeviceIdentifier)?,
-            network_identifier: text(Tag::NetworkIdentifier)?,
-            machine_identifier: text(Tag::MachineIdentifier)?,
-            media_identifier: text(Tag::MediaIdentifier)?,
-        };
-        credential.finish()?;
-        Ok(decoded)
-    }
-}
-
-/// *One Time Password Credential*: the parameters of a one-time password
-/// generator. KMIP 3.0.
-#[derive(Clone, PartialEq, Eq)]
-pub struct OtpCredential {
-    /// *OTP Algorithm*.
-    pub otp_algorithm: Enumerated<OtpAlgorithm>,
-    /// *OTP Digest*.
-    pub otp_digest: Option<Enumerated<CryptographicAlgorithm>>,
-    /// *OTP Serial*.
-    pub otp_serial: Option<String>,
-    /// *OTP Seed*.
-    pub otp_seed: Option<Secret<Vec<u8>>>,
-    /// *OTP Interval*, in seconds.
-    pub otp_interval: Option<u32>,
-    /// *OTP Digits*.
-    pub otp_digits: Option<i32>,
-}
-
-impl Item for OtpCredential {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut credential = Writer::new(tag, version)?;
-        credential.put_enumeration(Tag::OtpAlgorithm, self.otp_algorithm)?;
-        credential.put_optional_enumeration(Tag::OtpDigest, self.otp_digest)?;
-        credential.put_optional(Tag::OtpSerial, optional_text(&self.otp_serial))?;
-        credential.put_optional(Tag::OtpSeed, optional_bytes(&self.otp_seed))?;
-        credential.put_optional(Tag::OtpInterval, self.otp_interval.map(Value::Interval))?;
-        credential.put_optional(Tag::OtpDigits, self.otp_digits.map(Value::Integer))?;
-        Ok(credential.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<OtpCredential> {
-        let mut credential = Reader::new(item, tag, version)?;
-        let decoded = OtpCredential {
-            otp_algorithm: fields::enumeration(credential.required(Tag::OtpAlgorithm)?)?,
-            otp_digest: credential
-                .optional(Tag::OtpDigest)
-                .map(fields::enumeration)
-                .transpose()?,
-            otp_serial: credential
-                .optional(Tag::OtpSerial)
-                .map(fields::text)
-                .transpose()?,
-            otp_seed: credential
-                .optional(Tag::OtpSeed)
-                .map(fields::bytes)
-                .transpose()?,
-            otp_interval: credential
-                .optional(Tag::OtpInterval)
-                .map(fields::interval)
-                .transpose()?,
-            otp_digits: credential
-                .optional(Tag::OtpDigits)
-                .map(fields::integer)
-                .transpose()?,
-        };
-        credential.finish()?;
-        Ok(decoded)
+structure! {
+    /// *One Time Password Credential*: the parameters of a one-time password
+    /// generator. KMIP 3.0.
+    pub struct OtpCredential without Debug {
+        /// *OTP Algorithm*.
+        pub otp_algorithm: Enumerated<OtpAlgorithm> = Required<Enumerate<OtpAlgorithm>>[OtpAlgorithm],
+        /// *OTP Digest*.
+        pub otp_digest: Option<Enumerated<CryptographicAlgorithm>> = Optional<Enumerate<CryptographicAlgorithm>>[OtpDigest],
+        /// *OTP Serial*.
+        pub otp_serial: Option<String> = Optional<TextString>[OtpSerial],
+        /// *OTP Seed*.
+        pub otp_seed: Option<Secret<Vec<u8>>> = Optional<SecretByteString>[OtpSeed],
+        /// *OTP Interval*, in seconds.
+        pub otp_interval: Option<u32> = Optional<Interval>[OtpInterval],
+        /// *OTP Digits*.
+        pub otp_digits: Option<i32> = Optional<Integer>[OtpDigits],
     }
 }
 
@@ -1353,49 +943,16 @@ impl fmt::Debug for OtpCredential {
     }
 }
 
-/// *Hashed Password Credential*: the two hashes a server compares a hashed
-/// password credential against. KMIP 3.0.
-#[derive(Clone, PartialEq, Eq)]
-pub struct HashedPasswordCredential {
-    /// *Hashing Algorithm*.
-    pub hashing_algorithm: Option<Enumerated<HashingAlgorithm>>,
-    /// *Hashed Username Password*: the hash of username then password.
-    pub hashed_username_password: Secret<Vec<u8>>,
-    /// *Hashed Password Username*: the hash of password then username.
-    pub hashed_password_username: Secret<Vec<u8>>,
-}
-
-impl Item for HashedPasswordCredential {
-    fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
-        let mut credential = Writer::new(tag, version)?;
-        credential.put_optional_enumeration(Tag::HashingAlgorithm, self.hashing_algorithm)?;
-        credential.put(
-            Tag::HashedUsernamePassword,
-            bytes(&self.hashed_username_password),
-        )?;
-        credential.put(
-            Tag::HashedPasswordUsername,
-            bytes(&self.hashed_password_username),
-        )?;
-        Ok(credential.finish())
-    }
-
-    fn decode(item: &Ttlv, tag: Tag, version: Version) -> Result<HashedPasswordCredential> {
-        let mut credential = Reader::new(item, tag, version)?;
-        let decoded = HashedPasswordCredential {
-            hashing_algorithm: credential
-                .optional(Tag::HashingAlgorithm)
-                .map(fields::enumeration)
-                .transpose()?,
-            hashed_username_password: fields::bytes(
-                credential.required(Tag::HashedUsernamePassword)?,
-            )?,
-            hashed_password_username: fields::bytes(
-                credential.required(Tag::HashedPasswordUsername)?,
-            )?,
-        };
-        credential.finish()?;
-        Ok(decoded)
+structure! {
+    /// *Hashed Password Credential*: the two hashes a server compares a hashed
+    /// password credential against. KMIP 3.0.
+    pub struct HashedPasswordCredential without Debug {
+        /// *Hashing Algorithm*.
+        pub hashing_algorithm: Option<Enumerated<HashingAlgorithm>> = Optional<Enumerate<HashingAlgorithm>>[HashingAlgorithm],
+        /// *Hashed Username Password*: the hash of username then password.
+        pub hashed_username_password: Secret<Vec<u8>> = Required<SecretByteString>[HashedUsernamePassword],
+        /// *Hashed Password Username*: the hash of password then username.
+        pub hashed_password_username: Secret<Vec<u8>> = Required<SecretByteString>[HashedPasswordUsername],
     }
 }
 
