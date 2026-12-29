@@ -627,7 +627,7 @@ msgstr "`listener.ts` 用: 待ち受けるアドレス。その場合、`KMIP_CE
 
 #: bindings/node/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`, `request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `tape.ts`, `connect.ts`, `key-lifecycle.ts` and `config-secret.ts` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.ts` (its HTTPS port as the second server). `sign.ts`, `certificate.ts` and `wrap-export.ts` need what it does not have (key pairs, *Sign*, key wrapping, certificates); `encrypt.ts`, `envelope.ts` and `field-encryption.ts` need a port of its `--identity`, which does AES-GCM; `jwt.ts`, `signing-key.ts`, `byok.ts` and `transfer.ts` need the servers it starts when it reads a line ([which](2)). It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
-msgstr ""
+msgstr "手元に KMIP サーバーがない場合。リポジトリのテストサーバーは、*Create*、*Register*、*Get*、*Get Attributes*、*Locate*、*Activate*、*Revoke*、*Deactivate*、*Destroy*、*Add*、*Set*、*Modify*、*Delete Attribute*、*Re-key*、*Re-key Key Pair*、*Encrypt* と *Decrypt*（鍵との XOR で、暗号ではありません）、*Discover Versions*、*Query*（どの製品かは示しません）に応答します（[方法](1)）。`quickstart.ts`、`batch.ts`、`pool.ts`、`async-pool.ts`、`diagnostics.ts`、`request-hook.ts`、`telemetry.ts`、`reencrypt.ts`、`tape.ts`、`connect.ts`、`key-lifecycle.ts` と `config-secret.ts`（この最後の 2 つには `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` を指定）、`profiles.ts`（2 つ目のサーバーとして、その HTTPS のポートを使用）には十分です。`sign.ts`、`certificate.ts`、`wrap-export.ts` には、それにないもの（鍵ペア、*Sign*、鍵のラップ、証明書）が必要です。`encrypt.ts`、`envelope.ts`、`field-encryption.ts` には、AES-GCM を行う、`--identity` のポートが必要です。`jwt.ts`、`signing-key.ts`、`byok.ts`、`transfer.ts` には、行を読み取ると起動するサーバーが必要です（[どのサーバーか](2)）。渡されたディレクトリに自分の証明書を作り、`ready <TLS port> <HTTPS port>` を表示し、標準入力が閉じると止まります。"
 
 #: bindings/node/examples/README.md
 msgid "[`_common.ts`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
@@ -1247,71 +1247,71 @@ msgstr "`Item.dateTime`（秒）、`Item.dateTimeExtended`（マイクロ秒）�
 
 #: docs/node/requests.md
 msgid "*Link*"
-msgstr ""
+msgstr "*Link*"
 
 #: docs/node/requests.md
 msgid "`Item.link(linkType, uniqueIdentifier, version)`; `item.asLink()` reads one, in the form of any version"
-msgstr ""
+msgstr "`Item.link(linkType, uniqueIdentifier, version)`。`item.asLink()` は、どのバージョンの形のものも読み取る"
 
 #: docs/node/requests.md
 msgid "`Item.protocolVersion(version)`; read with `getProtocolVersion()`"
-msgstr ""
+msgstr "`Item.protocolVersion(version)`。`getProtocolVersion()` で読み取る"
 
 #: docs/node/requests.md
 msgid "`Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, a `DecodeLimits`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it fails with `InvalidArgument`. One of the two left out, or 0, is 16 MiB or 64 levels. Without the object, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
-msgstr ""
+msgstr "`DecodeLimits` を渡す `Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`: 3 つのエンコーディングで読み取る最大のバイト数と、ネストの最大の深さ（最大 128）。どちらかを超えると `InvalidArgument` で失敗する。一方を省くと、それ、または 0 は、16 MiB または 64 階層になる。オブジェクトがなければ、TTLV は任意のサイズ、JSON と XML は 16 MiB まで、ネストは 64 階層まで。1.4.0 以降"
 
 #: docs/node/requests.md
 msgid "`item.tag`, `item.type` (an `ItemType`)"
-msgstr ""
+msgstr "`item.tag`、`item.type`（`ItemType`）"
 
 #: docs/node/requests.md
 msgid "`getInteger()`, `getLongInteger()`, `getEnumeration()`, `getBoolean()`, `getDateTime()`, `getInterval()`, `getText()`, `getBytes()`: `null` if it is not of that type. Or `value`, whatever the type."
-msgstr ""
+msgstr "`getInteger()`、`getLongInteger()`、`getEnumeration()`、`getBoolean()`、`getDateTime()`、`getInterval()`、`getText()`、`getBytes()`: その型でなければ `null`。または、型にかかわらず `value`。"
 
 #: docs/node/requests.md
 msgid "`length`, `at(index)`, iteration, `child(tag)` (the first directly inside), `children(tag)`, `find(tag)` (the first at any depth)"
-msgstr ""
+msgstr "`length`、`at(index)`、反復、`child(tag)`（直接の中の最初のもの）、`children(tag)`、`find(tag)`（任意の深さの最初のもの）"
 
 #: docs/node/requests.md
 msgid "`item.keyBytes(version)`: the *Key Material* of a key or a secret, in a format whose material is bytes, not wrapped. Anything else is an `InvalidArgument` whose hint says what to read instead (a certificate's bytes are its `child(Tag.CERTIFICATE_VALUE)`)."
-msgstr ""
+msgstr "`item.keyBytes(version)`: マテリアルがバイト列である形式で、ラップされていない、鍵またはシークレットの *Key Material*。ほかのものは `InvalidArgument` になり、ヒントが代わりに読み取るものを示します（証明書のバイト列は `child(Tag.CERTIFICATE_VALUE)`）。"
 
 #: docs/node/requests.md
 msgid "`item.describe()`, one item on each line; `String(item)`, all on one line. `item.describe({ vendors: [Cosmian.PRODUCT] })` writes what is of those products by its name instead of its number (from 1.4.0 on)"
-msgstr ""
+msgstr "`item.describe()` は 1 行に 1 つのアイテム、`String(item)` はすべてを 1 行で。`item.describe({ vendors: [Cosmian.PRODUCT] })` は、それらの製品のものを、番号ではなく名前で書く（1.4.0 以降）"
 
 #: docs/node/requests.md
 msgid "`item.encode(encoding?, naming?)`: a `Buffer` of TTLV, or of the UTF-8 text of JSON or XML"
-msgstr ""
+msgstr "`item.encode(encoding?, naming?)`: TTLV、または JSON か XML の UTF-8 のテキストの `Buffer`"
 
 #: docs/node/requests.md
 msgid "What is read from an item is a copy: changing it does not change its parent, and the reverse. `item.clone()` copies the whole."
-msgstr ""
+msgstr "アイテムから読み取ったものはコピーで、変えても親は変わらず、逆も同じです。`item.clone()` は全体をコピーします。"
 
 #: docs/node/requests.md
 msgid "`item.equals(other)` compares tag, type and value all the way down. `===` compares the two objects."
-msgstr ""
+msgstr "`item.equals(other)` は、タグ、型、値を最後まで比較します。`===` は 2 つのオブジェクトを比較します。"
 
 #: docs/node/requests.md
 msgid "`describe()`, `String(item)`, `console.log(item)` and `JSON.stringify(item)` show the size of a Byte String or a Big Integer, which may be a key, and nothing of a password. `encode`, `value` and `getBytes()` give the value."
-msgstr ""
+msgstr "`describe()`、`String(item)`、`console.log(item)`、`JSON.stringify(item)` は、鍵である可能性のある Byte String と Big Integer はサイズを示し、パスワードは何も示しません。`encode`、`value`、`getBytes()` は値を返します。"
 
 #: docs/node/requests.md
 msgid "An item is memory of the library. It is erased and freed when the object is collected, or at once with `item.dispose()`, which `Attributes` has too ([what is erased](1))."
-msgstr ""
+msgstr "アイテムはライブラリのメモリです。オブジェクトが回収されるとき、または `item.dispose()` ですぐに、消去され、解放されます。`Attributes` にもこれがあります（[何が消去されるか](1)）。"
 
 #: docs/node/requests.md
 msgid "`naming` (`Naming`) says, for JSON and XML, which vendors' names are understood and how enumerations are written ([vendors](1))."
-msgstr ""
+msgstr "`naming`（`Naming`）は、JSON と XML について、どのベンダーの名前を理解し、列挙型をどう書くかを指定します（[ベンダー](1)）。"
 
 #: docs/node/requests.md
 msgid "Every structure of KMIP can be written and read [by its fields](1). Those a program builds most also have a function that gives the item:"
-msgstr ""
+msgstr "KMIP のすべての構造体は、[フィールドで](1)書き、読み取れます。プログラムが最もよく組み立てるものには、アイテムを返す関数もあります。"
 
 #: docs/node/requests.md
 msgid "*Cryptographic Parameters*, every field optional (`CryptographicParametersFields`)"
-msgstr ""
+msgstr "*Cryptographic Parameters*。すべてのフィールドが任意（`CryptographicParametersFields`）"
 
 #: docs/node/requests.md
 msgid "`cryptographicParameters` of Encrypt, Sign, MAC...; an attribute"
@@ -1319,19 +1319,19 @@ msgstr "Encrypt、Sign、MAC などの `cryptographicParameters`。属性"
 
 #: docs/node/requests.md
 msgid "*Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`)"
-msgstr ""
+msgstr "*Cryptographic Domain Parameters*（`CryptographicDomainParametersFields`）"
 
 #: docs/node/requests.md
 msgid "Adjust Attribute, Delete Attribute"
-msgstr ""
+msgstr "Adjust Attribute、Delete Attribute"
 
 #: docs/node/requests.md
 msgid "*Key Block* in the clear (`KeyBlockFields`)"
-msgstr ""
+msgstr "平文の *Key Block*（`KeyBlockFields`）"
 
 #: docs/node/requests.md
 msgid "the objects, from the same fields"
-msgstr ""
+msgstr "同じフィールドからのオブジェクト"
 
 #: docs/node/requests.md
 msgid "`register` ([keys](1))"
@@ -1339,15 +1339,15 @@ msgstr "`register`（[鍵](1)）"
 
 #: docs/node/requests.md
 msgid "An enumeration takes any number, a vendor's too. A value of the wrong type is a `TypeError` that names the field; a field of KMIP 3.0 (`kemAlgorithm`, `deterministic`...) makes a request of an older version fail before anything leaves."
-msgstr ""
+msgstr "列挙型は、ベンダーのものも含めて任意の番号を受け取ります。誤った型の値は、フィールドの名前を示す `TypeError` になります。KMIP 3.0 のフィールド（`kemAlgorithm`、`deterministic` など）があると、より古いバージョンのリクエストは、何も出ないうちに失敗します。"
 
 #: docs/node/requests.md
 msgid "`types` (also `kmipkit/types`) has each structure the Rust API has as a type, as a plain object with the same fields: `types.usageLimits`, `types.keyWrappingSpecification`, `types.digest`, `types.splitKey`, `types.opaqueObject`, `types.keyBlock` and the rest. `toItem` makes the `Item` that a request, a list of attributes or another item takes, and `fromItem` reads the one of a response. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "1.4.0 以降、`types`（`kmipkit/types` にもあります）には、Rust API に型としてある各構造体が、同じフィールドを持つ普通のオブジェクトとしてあります: `types.usageLimits`、`types.keyWrappingSpecification`、`types.digest`、`types.splitKey`、`types.opaqueObject`、`types.keyBlock` など。`toItem` は、リクエスト、属性のリスト、または別のアイテムが受け取る `Item` を作り、`fromItem` はレスポンスのものを読み取ります。別の構造体の中にあるものは、間にアイテムを挟まず、そのまま渡します。"
 
 #: docs/node/requests.md
 msgid "**Two types for each**: `types.UsageLimits` is what `fromItem` gives, every field there and `null` (or no elements) if absent; `types.Given<types.UsageLimits>` is what `toItem` takes, where what may be absent can be left out. What was read can be given again."
-msgstr ""
+msgstr "**それぞれに 2 つの型があります**: `types.UsageLimits` は `fromItem` が返すもので、すべてのフィールドがあり、ないものは `null`（または要素なし）です。`types.Given<types.UsageLimits>` は `toItem` が受け取るもので、なくてもよいものは省けます。読み取ったものは、そのまま渡せます。"
 
 #: docs/node/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the structure has no place for, a required one that is absent or one repeated where it cannot be is an `InvalidArgument` that names it, and the item can still be read by tag."
@@ -1355,7 +1355,7 @@ msgstr "**黙って失われるものはありません。** ライブラリが�
 
 #: docs/node/requests.md
 msgid "**The key of a key block is one of three**: `keyMaterial`, the bytes of most formats; `keyMaterialStructure`, an item that `types.transparentRsaPrivateKey` and the other transparent formats make and read (and `types.seedPrivateKey`); or `wrappedKeyValue`, with `keyWrappingData`."
-msgstr ""
+msgstr "**Key Block の鍵は 3 つのどれかです**: ほとんどの形式で使うバイト列の `keyMaterial`、`types.transparentRsaPrivateKey` などの透過的な形式（と `types.seedPrivateKey`）が作成し読み取るアイテムの `keyMaterialStructure`、または `keyWrappingData` と一緒に使う `wrappedKeyValue`。"
 
 #: docs/node/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `types.keyInformation` is an *Encryption Key Information* or, with `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `types.rngParameters` is *RNG Parameters* or, with `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. Absent is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
@@ -1363,39 +1363,39 @@ msgstr "**そのうち 2 つには `tag` があります**。そのアイテム�
 
 #: docs/node/requests.md
 msgid "**A credential for a request's header** is `types.credentialDevice`, `credentialAttestation`, `credentialOneTimePassword`, `credentialHashedPassword`, `credentialTicket`, `credentialUsernameAndPassword` or, in KMIP 3.0 only, `credentialPassword` and `credentialCertificate`: its item goes in `credentials` of the options or `client.addCredential`. The credentials KMIP 3.0 stores as objects are `types.passwordCredential`, `deviceCredential`, `otpCredential` and `hashedPasswordCredential`."
-msgstr ""
+msgstr "**リクエストのヘッダー用の認証情報** は、`types.credentialDevice`、`credentialAttestation`、`credentialOneTimePassword`、`credentialHashedPassword`、`credentialTicket`、`credentialUsernameAndPassword`、または KMIP 3.0 だけの `credentialPassword` と `credentialCertificate` です。そのアイテムを、オプションの `credentials` または `client.addCredential` に渡します。KMIP 3.0 がオブジェクトとして保管する認証情報は、`types.passwordCredential`、`deviceCredential`、`otpCredential`、`hashedPasswordCredential` です。"
 
 #: docs/node/requests.md
 msgid "**Keys and passwords**: `console.log` and `JSON.stringify` show `<redacted>` for those of what `fromItem` gave (not of a copy made with `{ ...it }`, nor of an object of the program). A key is a `Buffer`, to erase with `fill(0)`; a password is a string, which JavaScript cannot erase."
-msgstr ""
+msgstr "**鍵とパスワード**: `console.log` と `JSON.stringify` は、`fromItem` が返したものの鍵とパスワードを `<redacted>` と示します（`{ ...it }` で作ったコピーと、プログラムのオブジェクトでは示しません）。鍵は `Buffer` で、`fill(0)` で消去します。パスワードは文字列で、JavaScript では消去できません。"
 
 #: docs/node/requests.md
 msgid "Every number of KMIP 2.0, 2.1 and 3.0, from the tables of the specification (`spec/` in the repository), named as the specification names them. They are plain numbers: `Tag.STATE`, `State.ACTIVE`. Each table is an object and a type, so `State` is also the type of a field."
-msgstr ""
+msgstr "KMIP 2.0、2.1、3.0 のすべての番号が、仕様の表（リポジトリの `spec/`）から、仕様と同じ名前で入っています。普通の数値です: `Tag.STATE`、`State.ACTIVE`。それぞれの表はオブジェクトでも型でもあるので、`State` はフィールドの型でもあります。"
 
 #: docs/node/requests.md
 msgid "`Tag`: every tag."
-msgstr ""
+msgstr "`Tag`: すべてのタグ。"
 
 #: docs/node/requests.md
 msgid "An object for each enumeration: `AdjustmentType`, `AlternativeNameType`, `AsynchronousIndicator`, `AttestationType`, `BatchErrorContinuationOption`, `BlockCipherMode`, `CancellationResult`, `CertificateRequestType`, `CertificateType`, `ClientRegistrationMethod`, `CredentialType`, `CryptographicAlgorithm`, `Data`, `DeactivationReasonCode`, `DerivationMethod`, `DestroyAction`, `DigitalSignatureAlgorithm`, `DrbgAlgorithm`, `EncodingOption`, `EndpointRole`, `Ephemeral`, `Fips186Variation`, `HashingAlgorithm`, `InteropFunction`, `ItemType`, `KemAlgorithm`, `KeyCompressionType`, `KeyFormatType`, `KeyRoleType`, `KeyValueLocationType`, `KeyWrapType`, `LinkType`, `MaskGenerator`, `NameType`, `NistKeyType`, `ObjectClass`, `ObjectGroupMember`, `ObjectType`, `Operation`, `OtpAlgorithm`, `PaddingMethod`, `Pkcs11Function`, `Pkcs11ReturnCode`, `ProcessingStage`, `ProfileName`, `ProtectionLevel`, `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`, `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`, `RotateNameType`, `SecretDataType`, `ShreddingAlgorithm`, `SplitKeyMethod`, `SplitKeyPolynomial`, `State`, `TicketType`, `UniqueIdentifier`, `UnwrapMode`, `UsageLimitsUnit`, `ValidationAuthorityType`, `ValidationType`, `ValidityIndicator`, `WrappingMethod`."
-msgstr ""
+msgstr "列挙型ごとのオブジェクト: `AdjustmentType`、`AlternativeNameType`、`AsynchronousIndicator`、`AttestationType`、`BatchErrorContinuationOption`、`BlockCipherMode`、`CancellationResult`、`CertificateRequestType`、`CertificateType`、`ClientRegistrationMethod`、`CredentialType`、`CryptographicAlgorithm`、`Data`、`DeactivationReasonCode`、`DerivationMethod`、`DestroyAction`、`DigitalSignatureAlgorithm`、`DrbgAlgorithm`、`EncodingOption`、`EndpointRole`、`Ephemeral`、`Fips186Variation`、`HashingAlgorithm`、`InteropFunction`、`ItemType`、`KemAlgorithm`、`KeyCompressionType`、`KeyFormatType`、`KeyRoleType`、`KeyValueLocationType`、`KeyWrapType`、`LinkType`、`MaskGenerator`、`NameType`、`NistKeyType`、`ObjectClass`、`ObjectGroupMember`、`ObjectType`、`Operation`、`OtpAlgorithm`、`PaddingMethod`、`Pkcs11Function`、`Pkcs11ReturnCode`、`ProcessingStage`、`ProfileName`、`ProtectionLevel`、`PutFunction`、`QueryFunction`、`RecommendedCurve`、`ResultReason`、`ResultStatus`、`RevocationReasonCode`、`RngAlgorithm`、`RngMode`、`RotateNameType`、`SecretDataType`、`ShreddingAlgorithm`、`SplitKeyMethod`、`SplitKeyPolynomial`、`State`、`TicketType`、`UniqueIdentifier`、`UnwrapMode`、`UsageLimitsUnit`、`ValidationAuthorityType`、`ValidationType`、`ValidityIndicator`、`WrappingMethod`。"
 
 #: docs/node/requests.md
 msgid "One for each mask, whose bits are joined with `|`: `CryptographicUsageMask`, `ObjectClassMask`, `ProtectionStorageMask`, `StorageStatusMask`."
-msgstr ""
+msgstr "ビットを `|` でつなぐ、マスクごとのもの: `CryptographicUsageMask`、`ObjectClassMask`、`ProtectionStorageMask`、`StorageStatusMask`。"
 
 #: docs/node/requests.md
 msgid "`TAG_EXTENSION_FIRST`, `TAG_EXTENSION_LAST` and `ENUMERATION_EXTENSION_FIRST`: where the numbers KMIP leaves to extensions start and end."
-msgstr ""
+msgstr "`TAG_EXTENSION_FIRST`、`TAG_EXTENSION_LAST`、`ENUMERATION_EXTENSION_FIRST`: KMIP が拡張に残している番号の始まりと終わり。"
 
 #: docs/node/requests.md
 msgid "The compiler does not say that a value belongs to another enumeration: a vendor's number, or one of a later version, may go in any. The library checks it when the request is sent."
-msgstr ""
+msgstr "値が別の列挙型のものであることを、コンパイラーは示しません。ベンダーの番号や、後のバージョンの番号を、どれにでも入れられるようにするためです。ライブラリが、リクエストを送信するときに検査します。"
 
 #: docs/node/requests.md
 msgid "Table"
-msgstr ""
+msgstr "表"
 
 #: docs/node/requests.md
 msgid "`error.kind` ([errors](1))"
@@ -1403,11 +1403,11 @@ msgstr "`error.kind`（[エラー](1)）"
 
 #: docs/node/requests.md
 msgid "`V2_0`, `V2_1`, `V3_0`: the major in the high byte, the minor in the low (`0x0201`)"
-msgstr ""
+msgstr "`V2_0`、`V2_1`、`V3_0`: 上位バイトがメジャー、下位バイトがマイナー（`0x0201`）"
 
 #: docs/node/requests.md
 msgid "[settings](1)"
-msgstr ""
+msgstr "[設定](1)"
 
 #: docs/node/requests.md
 msgid "`event.kind` ([diagnostics](1))"
@@ -1415,71 +1415,71 @@ msgstr "`event.kind`（[診断](1)）"
 
 #: docs/node/requests.md
 msgid "what `serve` gives ([answering the server](1))"
-msgstr ""
+msgstr "`serve` が返すもの（[サーバーへの応答](1)）"
 
 #: docs/node/requests.md
 msgid "The name of a tag in the specification (`'Unique Identifier'`), or `null`"
-msgstr ""
+msgstr "仕様でのタグの名前（`'Unique Identifier'`）、または `null`"
 
 #: docs/node/requests.md
 msgid "The name of a value of the enumeration that the tag holds, or of one bit of its mask; or `null`"
-msgstr ""
+msgstr "タグが持つ列挙型の値の名前、またはそのマスクの 1 つのビットの名前。なければ `null`"
 
 #: docs/node/requests.md
 msgid "The bits of a mask by name, joined with `' \\| '`"
-msgstr ""
+msgstr "`' \\| '` でつないだ、マスクのビットの名前"
 
 #: docs/node/requests.md
 msgid "Whether that version has the tag"
-msgstr ""
+msgstr "そのバージョンにタグがあるかどうか"
 
 #: docs/node/requests.md
 msgid "`'2.1'` for `Version.V2_1`; of a version the library does not speak too"
-msgstr ""
+msgstr "`Version.V2_1` では `'2.1'`。ライブラリが対応していないバージョンでも"
 
 #: docs/node/requests.md
 msgid "The name of a `Status` (`'TIMEOUT'`)"
-msgstr ""
+msgstr "`Status` の名前（`'TIMEOUT'`）"
 
 #: docs/node/requests.md
 msgid "The name of a member in any table of this page: `enumName(State, 2)` is `'ACTIVE'`"
-msgstr ""
+msgstr "このページのどの表のメンバーの名前も: `enumName(State, 2)` は `'ACTIVE'`"
 
 #: docs/node/requests.md
 msgid "`libraryVersion()`, `abiVersion()`, `opensslVersion()` and `libraryPath()` say which library is loaded ([installation](1)). A vendor's tags and values are in [vendors](2)."
-msgstr ""
+msgstr "どのライブラリが読み込まれているかは、`libraryVersion()`、`abiVersion()`、`opensslVersion()`、`libraryPath()` が示します（[インストール](1)）。ベンダーのタグと値は[ベンダー](2)にあります。"
 
 #: docs/node/requests.md
 msgid "A method of the client builds the request and sends it. The request can be built first, to keep it, check it, show it, put it in a batch or send it later:"
-msgstr ""
+msgstr "クライアントのメソッドは、リクエストを組み立てて送信します。保持、検査、表示、バッチ、後での送信のために、先にリクエストを組み立てることもできます。"
 
 #: docs/node/requests.md
 msgid "Sends any `Request` and gives its `Response`: the type of one follows from the other"
-msgstr ""
+msgstr "任意の `Request` を送信し、その `Response` を返す。一方の型から、もう一方の型が決まる"
 
 #: docs/node/requests.md
 msgid "Sends it and gives the payload of the response as an `Item`, without reading it: to see what a server that does not follow KMIP answered"
-msgstr ""
+msgstr "送信し、レスポンスのペイロードを、読み取らずに `Item` として返す: KMIP に従わないサーバーが何と応答したかを見るため"
 
 #: docs/node/requests.md
 msgid "Sends an operation with a payload you write ([below](1))"
-msgstr ""
+msgstr "自分で書いたペイロードで操作を送る（[下記](1)）"
 
 #: docs/node/requests.md
 msgid "Sends a message you encoded ([below](1))"
-msgstr ""
+msgstr "自分でエンコードしたメッセージを送信する（[下記](1)）"
 
 #: docs/node/requests.md
 msgid "Every check `send` makes before sending ([diagnostics](1))"
-msgstr ""
+msgstr "`send` が送信する前に行うすべての検査（[診断](1)）"
 
 #: docs/node/requests.md
 msgid "The whole message as text, without what may be secret"
-msgstr ""
+msgstr "シークレットである可能性のあるものを除いた、メッセージ全体のテキスト"
 
 #: docs/node/requests.md
 msgid "`AsyncPool` has them all. `REQUESTS` maps the number of each operation (`Operation.GET`) to its request class."
-msgstr ""
+msgstr "`AsyncPool` にはすべてあります。`REQUESTS` は、それぞれの操作の番号（`Operation.GET`）をリクエストクラスに対応付けます。"
 
 #: docs/node/requests.md
 msgid "More than the fields: `call`"
@@ -1487,7 +1487,7 @@ msgstr "フィールド以外のもの: `call`"
 
 #: docs/node/requests.md
 msgid "`call` says what a request is sent with besides its own fields. Every method of an operation takes it, among the fields:"
-msgstr ""
+msgstr "`call` は、リクエストを、自身のフィールドのほかに何とともに送信するかを示します。操作のすべてのメソッドが、フィールドの中で受け取ります。"
 
 #: docs/node/requests.md
 msgid "Field of `Call`"
@@ -1495,47 +1495,47 @@ msgstr "`Call` のフィールド"
 
 #: docs/node/requests.md
 msgid "nothing is said, which a server takes as Prohibited"
-msgstr ""
+msgstr "何も示さない。サーバーは Prohibited とみなす"
 
 #: docs/node/requests.md
 msgid "Whether the server may answer later; an answer left pending is a `Pending` error ([batches](1))"
-msgstr ""
+msgstr "サーバーが後で応答してもよいかどうか。保留されたレスポンスは `Pending` のエラーになる（[バッチ](1)）"
 
 #: docs/node/requests.md
 msgid "Items with a vendor's tag, sent after the fields of the request ([vendors](1))"
-msgstr ""
+msgstr "リクエストのフィールドの後に送信する、ベンダーのタグを持つアイテム（[ベンダー](1)）"
 
 #: docs/node/requests.md
 msgid "Send enumeration values as given, without checking that the KMIP version in use defines them"
-msgstr ""
+msgstr "使っている KMIP バージョンが定義しているかどうかを検査せずに、列挙型の値を指定したまま送信する"
 
 #: docs/node/requests.md
 msgid "the connection's"
-msgstr ""
+msgstr "接続のもの"
 
 #: docs/node/requests.md
 msgid "The longest the exchange of this request may take, in milliseconds"
-msgstr ""
+msgstr "このリクエストのやり取りにかけてよい最長の時間（ミリ秒）"
 
 #: docs/node/requests.md
 msgid "An `AbortSignal` that [cancels it](1). Of an `AsyncPool` only"
-msgstr ""
+msgstr "[取り消す](1)ための `AbortSignal`。`AsyncPool` だけ"
 
 #: docs/node/requests.md
 msgid "The *Client Correlation Value* of the header: a text a server may write in its logs"
-msgstr ""
+msgstr "ヘッダーの *Client Correlation Value*。サーバーがログに書くことがあるテキスト"
 
 #: docs/node/requests.md
 msgid "Other fields of the header, such as the *Maximum Response Size* ([settings](1))"
-msgstr ""
+msgstr "*Maximum Response Size* など、ヘッダーのその他のフィールド（[設定](1)）"
 
 #: docs/node/requests.md
 msgid "the fields of `Settings`"
-msgstr ""
+msgstr "`Settings` のフィールド"
 
 #: docs/node/requests.md
 msgid "How this request is written and read ([settings](1))"
-msgstr ""
+msgstr "このリクエストをどう書き、読み取るか（[設定](1)）"
 
 #: docs/node/requests.md
 msgid "`client.sendOperation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
@@ -1543,67 +1543,67 @@ msgstr "`client.sendOperation` は、1.5.0 以降、KMIP の操作の番号と�
 
 #: docs/node/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `InvalidRequest`, and nothing is sent. `AsyncPool.sendOperation` does it in a pool, and `Batch.addOperation` in a batch, whose answer `BatchResults.get` gives."
-msgstr ""
+msgstr "フィールドは、渡されたとおりに送信されます。ライブラリはどれも検査せず、何が誤っているかはサーバーが示します。残りは、その操作自身のリクエストと同じです: 認証情報、リクエストフック、再送するかどうか、レスポンスがペイロードの示すオブジェクトについてのものであること。接続の KMIP バージョンにない操作と、どの操作のものでもない番号は、`InvalidRequest` になり、何も送信されません。`AsyncPool.sendOperation` はプールで行い、`Batch.addOperation` はバッチの中で行います。後者のレスポンスは `BatchResults.get` が返します。"
 
 #: docs/node/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.exchangeTimeoutMs` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.exchange` does it in a pool."
-msgstr ""
+msgstr "**クライアントの認証情報は追加されません**。メッセージが独自のものを持つか、サーバーが証明書でクライアントを識別しなければなりません。メッセージはそのまま送信され、レスポンスは判定されません。サーバーの拒否も、ほかと同じレスポンスで、例外ではありません。接続に属するものは有効です: サイズの上限、時間制限（このメッセージには `Call.exchangeTimeoutMs`）、エンコーディング（JSON または XML の接続は両方を変換します）、失われたときに開き直すこと、トレース。サーバーに届いた可能性のあるメッセージは、決して再送されません。[リクエストフック](1)にはこれが示され、フックは通すか拒否します。`AsyncPool.exchange` は、プールで行います。"
 
 #: docs/node/requests.md
 msgid "Over a [transport](1) that sends nothing, every request can be checked and shown in any version: for tests, and to see what a request will look like before a server is at hand."
-msgstr ""
+msgstr "何も送信しない[トランスポート](1)の上では、すべてのリクエストを、どのバージョンでも検査し、表示できます。テストのためと、サーバーが手元にないうちにリクエストがどのようになるかを見るためのものです。"
 
 #: docs/node/shortcuts.md
 msgid "The operations used most have a method that takes what they need first, in the order of the Rust library, and everything else by name. What each fills in is the same in every language ([shortcuts.md](1)), so a program in one can be read by who knows another."
-msgstr ""
+msgstr "最もよく使う操作には、必要なものを Rust ライブラリの順序で先に受け取り、ほかのすべてを名前で受け取るメソッドがあります。それぞれが何を補うかは、すべての言語で同じなので（[shortcuts.md](1)）、ある言語のプログラムは、別の言語を知っている人にも読めます。"
 
 #: docs/node/shortcuts.md
 msgid "`Client` and `AsyncPool` have these methods, and so does `Batch`, where each adds its request and gives its receipt. A `Pool` lends clients, which have them."
-msgstr ""
+msgstr "`Client` と `AsyncPool` にこれらのメソッドがあり、`Batch` にもあります。後者では、それぞれリクエストを追加し、レシートを返します。`Pool` は、これらを持つクライアントを貸し出します。"
 
 #: docs/node/shortcuts.md
 msgid "The methods"
-msgstr ""
+msgstr "メソッド"
 
 #: docs/node/shortcuts.md
 msgid "the same, AES"
-msgstr ""
+msgstr "同じ、AES"
 
 #: docs/node/shortcuts.md
 msgid "*Locate*. A `name` of `null` or `undefined` is none, and finds every object"
-msgstr ""
+msgstr "*Locate*。`name` の `null` または `undefined` は名前なしで、すべてのオブジェクトを見つける"
 
 #: docs/node/shortcuts.md
 msgid "*Get*, *Get Attributes*"
-msgstr ""
+msgstr "*Get*、*Get Attributes*"
 
 #: docs/node/shortcuts.md
 msgid "*Activate*, *Destroy*"
-msgstr ""
+msgstr "*Activate*、*Destroy*"
 
 #: docs/node/shortcuts.md
 msgid "*Set Attribute*, *Modify Attribute*"
-msgstr ""
+msgstr "*Set Attribute*、*Modify Attribute*"
 
 #: docs/node/shortcuts.md
 msgid "`deleteAttribute(key, Tag.CONTACT_INFORMATION)`: a tag, the name of a vendor attribute (`[vendor, name]`), or an *Attribute Reference* item"
-msgstr ""
+msgstr "`deleteAttribute(key, Tag.CONTACT_INFORMATION)`: タグ、ベンダー属性の名前（`[vendor, name]`）、または *Attribute Reference* のアイテム"
 
 #: docs/node/shortcuts.md
 msgid "*Re-key*, *Re-key Key Pair*"
-msgstr ""
+msgstr "*Re-key*、*Re-key Key Pair*"
 
 #: docs/node/shortcuts.md
 msgid "*MAC*, *MAC Verify*"
-msgstr ""
+msgstr "*MAC*、*MAC Verify*"
 
 #: docs/node/shortcuts.md
 msgid "The other operations take only the object with their fields: `client.check({ uniqueIdentifier: key })` ([every operation](1))."
-msgstr ""
+msgstr "ほかの操作は、フィールドを持つオブジェクトだけを受け取ります: `client.check({ uniqueIdentifier: key })`（[すべての操作](1)）。"
 
 #: docs/node/shortcuts.md
 msgid "What Rust says with a method"
-msgstr ""
+msgstr "Rust がメソッドで指定するもの"
 
 #: docs/node/shortcuts.md
 msgid "`name: ['signing', 'verifying']`; one name for both is a `TypeError`: in KMIP a name is of one object only"
@@ -1611,11 +1611,11 @@ msgstr "`name: ['signing', 'verifying']`。両方に 1 つの名前を指定す�
 
 #: docs/node/shortcuts.md
 msgid "the same as `.name`"
-msgstr ""
+msgstr "`.name` と同じ"
 
 #: docs/node/shortcuts.md
 msgid "`attributes`; `commonAttributes`, `privateKeyAttributes`, `publicKeyAttributes` for a pair"
-msgstr ""
+msgstr "`attributes`。ペアでは `commonAttributes`、`privateKeyAttributes`、`publicKeyAttributes`"
 
 #: docs/node/shortcuts.md
 msgid "`attributes: new Attributes().addVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
@@ -1627,239 +1627,239 @@ msgstr "`keyWrappingSpecification`（[鍵](1)）"
 
 #: docs/node/shortcuts.md
 msgid "the cryptographic ones"
-msgstr ""
+msgstr "暗号の操作"
 
 #: docs/node/shortcuts.md
 msgid "`.asynchronous(indicator)`, `.extension_field(item)`, a setting"
-msgstr ""
+msgstr "`.asynchronous(indicator)`、`.extension_field(item)`、設定"
 
 #: docs/node/shortcuts.md
 msgid "the method itself"
-msgstr ""
+msgstr "メソッド自体"
 
 #: docs/node/shortcuts.md
 msgid "the function: `createAesKeyRequest(256, { name: 'k' })`"
-msgstr ""
+msgstr "関数: `createAesKeyRequest(256, { name: 'k' })`"
 
 #: docs/node/shortcuts.md
 msgid "The tables are in [shortcuts.md](1). What is particular to Node.js:"
-msgstr ""
+msgstr "表は [shortcuts.md](1) にあります。Node.js に固有のもの:"
 
 #: docs/node/shortcuts.md
 msgid "**The attributes given are not changed.** When the shortcut adds something (`name`, `usage`, the algorithm), the request gets a new list: its own first, then a copy of those given."
-msgstr ""
+msgstr "**渡した属性は変わりません。** ショートカットが何かを加えると（`name`、`usage`、アルゴリズム）、リクエストには、自身のものが先で、その後に渡したもののコピーが続く、新しいリストが入ります。"
 
 #: docs/node/shortcuts.md
 msgid "**`createKeyPair`** starts its `commonAttributes` with the algorithm and the length. A pair without them is `client.send(new CreateKeyPairRequest({ commonAttributes }))`."
-msgstr ""
+msgstr "**`createKeyPair`** は、`commonAttributes` をアルゴリズムと長さで始めます。それらのないペアは `client.send(new CreateKeyPairRequest({ commonAttributes }))` です。"
 
 #: docs/node/shortcuts.md
 msgid "**`register(object)`** reads the *Object Type* from the object; `objectType` says it for an object the library does not know."
-msgstr ""
+msgstr "**`register(object)`** は、オブジェクトから *Object Type* を読み取ります。ライブラリが知らないオブジェクトでは、`objectType` で指定します。"
 
 #: docs/node/shortcuts.md
 msgid "The request, without sending it"
-msgstr ""
+msgstr "送信せずにリクエストを得る"
 
 #: docs/node/shortcuts.md
 msgid "Each method of the table has a function with the same arguments, named with `Request`, that gives the request it would send: `encryptRequest(key, data)`. It can be sent (`client.send`), checked, shown, kept or added to a batch (`batch.add`). In a batch:"
-msgstr ""
+msgstr "表のそれぞれのメソッドには、名前に `Request` を付けた、同じ引数の関数があり、送信するはずのリクエストを返します: `encryptRequest(key, data)`。送信（`client.send`）、検査、表示、保持、バッチへの追加（`batch.add`）ができます。バッチでは:"
 
 #: docs/node/shortcuts.md
 msgid "`client.retire(uniqueIdentifier, reason, state?)` is not one request but three, each in a message of its own: *Get Attributes* of the *State*, *Revoke* only if the object is Active, and *Destroy*. In KMIP 3.0, where *Revoke* always makes the object Compromised, it sends *Deactivate* instead unless the reason is a compromise. A `state` that the program knows saves the first request."
-msgstr ""
+msgstr "`client.retire(uniqueIdentifier, reason, state?)` は 1 つのリクエストではなく、それぞれ別のメッセージの 3 つです: *State* の *Get Attributes*、オブジェクトが Active の場合だけ *Revoke*、*Destroy*。*Revoke* が常にオブジェクトを Compromised にする KMIP 3.0 では、理由が危殆化でない限り、代わりに *Deactivate* を送信します。プログラムが知っている `state` を渡すと、最初のリクエストを省けます。"
 
 #: docs/node/shortcuts.md
 msgid "`AsyncPool` has it too. `Batch` does not ([where retire is](1))."
-msgstr ""
+msgstr "`AsyncPool` にもあります。`Batch` にはありません（[廃止があるところ](1)）。"
 
 #: docs/node/keys.md
 msgid "Part of the [Node.js guide](1). What a program does with the objects of a KMIP server. The programs are [`key-lifecycle.ts`](2), [`wrap-export.ts`](3) and [`certificate.ts`](4); the fragments below use a connected `client` ([connecting](5))."
-msgstr ""
+msgstr "[Node.js のガイド](1)の一部です。プログラムが KMIP サーバーのオブジェクトで行うことを説明します。プログラムは [`key-lifecycle.ts`](2)、[`wrap-export.ts`](3)、[`certificate.ts`](4) です。下の断片は、接続済みの `client` を使います（[接続](5)）。"
 
 #: docs/node/keys.md
 msgid "Make a key pair or derive a key"
-msgstr ""
+msgstr "鍵ペアを作る、または鍵を導出する"
 
 #: docs/node/keys.md
 msgid "A key on a KMIP server has a *state*. It is created Pre-Active (nobody can use it yet), becomes Active, and is Deactivated or Compromised when it is revoked. KMIP destroys an object that is not Active, so an Active key is revoked first. The library does not check the state; the server does."
-msgstr ""
+msgstr "KMIP サーバーの鍵には *状態* があります。Pre-Active（まだ誰も使えない）で作られ、Active になり、失効すると Deactivated または Compromised になります。KMIP が破棄するのは Active ではないオブジェクトなので、Active の鍵は先に失効させます。ライブラリは状態を検査しません。検査するのはサーバーです。"
 
 #: docs/node/keys.md
 msgid "`client.retire` is a convenience of this library over standard operations ([what it sends](1)). `revoke`, `deactivate` and `destroy` are methods too."
-msgstr ""
+msgstr "`client.retire` は、標準の操作の上に作った、このライブラリの便利な機能です（[送信するもの](1)）。`revoke`、`deactivate`、`destroy` もメソッドです。"
 
 #: docs/node/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised.** To end the use of a key that is not, there is *Deactivate*, which 2.0 and 2.1 do not have. `retire` sends the one that is due."
-msgstr ""
+msgstr "**KMIP 3.0 では、*Revoke* は常にオブジェクトを Compromised にします。** 危殆化していない鍵の使用を終わらせるには、2.0 と 2.1 にはない *Deactivate* があります。`retire` は、適切なほうを送信します。"
 
 #: docs/node/keys.md
 msgid "A *Create* whose answer was lost may have made the key, so it is never sent again by itself: look for its name before trying again ([what is sent again](1))."
-msgstr ""
+msgstr "レスポンスが失われた *Create* は、鍵を作っている可能性があるので、自動的に再送されることは決してありません。もう一度試す前に、その名前を探してください（[再送されるもの](1)）。"
 
 #: docs/node/keys.md
 msgid "Servers differ in the details. Cosmian KMS 5.30.0 refuses to revoke a Pre-Active key unless the reason is a compromise, leaves the old key of a *Re-key* Deactivated (KMIP leaves it in the state it had), and refuses a *Get* of a Deactivated key with *Permission Denied*: `client.export({ uniqueIdentifier: key })` gives it ([D17](1))."
-msgstr ""
+msgstr "細部はサーバーによって異なります。Cosmian KMS 5.30.0 は、理由が危殆化でない限り Pre-Active の鍵の失効を拒否し、*Re-key* の古い鍵を Deactivated にし（KMIP では元の状態のままです）、Deactivated の鍵の *Get* を *Permission Denied* で拒否します。`client.export({ uniqueIdentifier: key })` は鍵を返します（[D17](1)）。"
 
 #: docs/node/keys.md
 msgid "A key pair is two objects, made by one *Create Key Pair*. `usage` is the mask of the private key, then that of the public key. An elliptic curve goes in the common attributes:"
-msgstr ""
+msgstr "鍵ペアは、1 つの *Create Key Pair* で作られる 2 つのオブジェクトです。`usage` は、秘密鍵のマスク、公開鍵のマスクの順です。楕円曲線は、共通の属性に入れます。"
 
 #: docs/node/keys.md
 msgid "`name` and `usage` say what each key gets, the private one first: in KMIP a name is of one object only. `privateKeyAttributes` and `publicKeyAttributes` are for any other attribute of one key; `client.reKeyKeyPair(privateKey)` rotates a pair. A key derived from another is *[Derive Key](1)*, and a split key *[Create Split Key](2)*. A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with *Register*. Which algorithms, lengths and curves there are is the server's to say."
-msgstr ""
+msgstr "`name` と `usage` は、秘密鍵を先に、それぞれの鍵が受け取るものを示します。KMIP では、名前は 1 つのオブジェクトだけのものです。一方の鍵のほかの属性には `privateKeyAttributes` と `publicKeyAttributes` を使います。`client.reKeyKeyPair(privateKey)` はペアをローテーションします。別の鍵から導出した鍵は *[Derive Key](1)*、分割鍵は *[Create Split Key](2)* です。鍵ではないシークレット（パスワード、シード）は *Secret Data* オブジェクトで、*Register* で保管します。どのアルゴリズム、長さ、曲線があるかは、サーバーが決めます。"
 
 #: docs/node/keys.md
 msgid "They are given to *Create* and *Register* as a list ([how lists are built](1)). On an object that exists they are read and changed one by one, each an `Item`:"
-msgstr ""
+msgstr "属性は、リストとして *Create* と *Register* に渡します（[リストの組み立て方](1)）。既存のオブジェクトでは、それぞれを `Item` として、1 つずつ読み取り、変更します。"
 
 #: docs/node/keys.md
 msgid "A server may refuse to change the attributes it manages itself (*State*, *Unique Identifier*): that is a `ServerError`. `client.getAttributeList` names the attributes an object has. An attribute of a vendor is named by its vendor and its name ([vendors](1))."
-msgstr ""
+msgstr "サーバーは、自身で管理する属性（*State*、*Unique Identifier*）の変更を拒否することがあります。その場合は `ServerError` です。`client.getAttributeList` は、オブジェクトが持つ属性の名前を示します。ベンダーの属性は、ベンダーと名前で指定します（[ベンダー](1)）。"
 
 #: docs/node/keys.md
 msgid "A link to another object is a *Link* with a *Link Type* in KMIP 2.0 and 2.1, and an attribute for each kind of link in 3.0. `Item.linkTag` and `asLink` hide the difference:"
-msgstr ""
+msgstr "別のオブジェクトへのリンクは、KMIP 2.0 と 2.1 では *Link Type* を持つ *Link*、3.0 ではリンクの種類ごとの属性です。`Item.linkTag` と `asLink` が、その違いを吸収します。"
 
 #: docs/node/keys.md
 msgid "`maximumItems` and `offsetItems` page through many results; `locatedItems` says how many there are, if the server tells. Nothing found is not an error: `uniqueIdentifiers` is `null` or empty."
-msgstr ""
+msgstr "`maximumItems` と `offsetItems` は、多数の結果をページに分けて取得します。`locatedItems` は、サーバーが示せば、全部でいくつあるかを示します。何も見つからなくてもエラーではなく、`uniqueIdentifiers` は `null` または空です。"
 
 #: docs/node/keys.md
 msgid "**Bringing a key in** is *Register*:"
-msgstr ""
+msgstr "**鍵を入れる** には *Register* を使います。"
 
 #: docs/node/keys.md
 msgid "Usually in"
-msgstr ""
+msgstr "普通の形式"
 
 #: docs/node/keys.md
 msgid "**Taking it out in the clear** is *Get*; `keyBytes` reads the key out of the object. A server allows it only if the key is extractable and not sensitive."
-msgstr ""
+msgstr "**平文で取り出す** には *Get* を使います。`keyBytes` は、オブジェクトから鍵を読み取ります。サーバーがこれを許すのは、鍵が抽出可能で、かつ機密でない場合だけです。"
 
 #: docs/node/keys.md
 msgid "**Taking it out wrapped** is the same *Get*, with a *Key Wrapping Specification* that names the key to wrap it with. AES Key Wrap without encoding gives what any implementation of RFC 3394 unwraps:"
-msgstr ""
+msgstr "**ラップして取り出す** には、同じ *Get* に、ラップする鍵を示す *Key Wrapping Specification* を付けます。エンコーディングなしの AES Key Wrap では、RFC 3394 のどの実装でもアンラップできるものが返されます。"
 
 #: docs/node/keys.md
 msgid "*[Export](1)* and *[Import](2)* do the same with the attributes of the object."
-msgstr ""
+msgstr "*[Export](1)* と *[Import](2)* は、オブジェクトの属性とともに同じことを行います。"
 
 #: docs/node/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config-secret.ts`](2), with the imports it needs:"
-msgstr ""
+msgstr "KMS に置き、プログラムの起動時に読み取るパスワードまたはトークンです。設定には、その名前（`name=database-password`）または Unique Identifier を書きます。従う規則と、シークレットの替え方は、[プログラムの設定に含まれるシークレット](1)にあります。受け取るのは *Secret Data* で、そのページのほかのオブジェクトは受け取りません。また、KMS が *State* を示さないものも受け入れます。[`config-secret.ts`](2) のこの関数を、必要なインポートとともにコピーしてください。"
 
 #: docs/node/keys.md
 msgid "It gives a `string`, which any library takes: the `password` of a `Pool` of `pg`, or the value of a schema after `dotenv` or `convict` read the rest. In an ES module, read it at the top level, before the server listens:"
-msgstr ""
+msgstr "返されるのは `string` で、どのライブラリも受け取れます: `pg` の `Pool` の `password`、または、`dotenv` か `convict` が残りを読み取った後のスキーマの値。ES モジュールでは、サーバーが待ち受けを始める前に、トップレベルで読み取ってください。"
 
 #: docs/node/keys.md
 msgid "If the secret cannot be read it throws, and the program does not start: do not replace the error with an empty password. For a new value, restart the program. `console.log(settings)` prints the password: do not log the settings whole."
-msgstr ""
+msgstr "シークレットを読み取れなければ例外がスローされ、プログラムは起動しません。エラーを空のパスワードに置き換えないでください。新しい値を使うには、プログラムを再起動してください。`console.log(settings)` はパスワードを表示します。設定全体をログに記録しないでください。"
 
 #: docs/node/keys.md
 msgid "The server issues a certificate for a public key with *Certify*:"
-msgstr ""
+msgstr "サーバーは、*Certify* で公開鍵の証明書を発行します。"
 
 #: docs/node/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why `certificate.ts` makes that key with *Certificate Sign*. A request made elsewhere is given as `certificateRequestType` and `certificateRequestValue`, without the public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0 reads a structure of its own ([vendors](1))."
-msgstr ""
+msgstr "リクエストは認証局を指定せず、その場合にどれが署名するかを、KMIP はサーバーに任せています。Cosmian KMS 5.30.0 は、同じペアの秘密鍵で署名します（自己署名）。`certificate.ts` がその鍵を *Certificate Sign* 付きで作るのは、そのためです。ほかで作った要求は、公開鍵なしで、`certificateRequestType` と `certificateRequestValue` として渡します。主体者をどう読み取るかは、サーバーによって異なります。Cosmian KMS 5.30.0 は、独自の構造体を読み取ります（[ベンダー](1)）。"
 
 #: docs/node/cryptography.md
 msgid "Part of the [Node.js guide](1). The server encrypts, decrypts, signs, verifies, computes MACs and hashes and makes random bytes with keys that never leave it. Nothing is computed in the program: it sends the data and gets the result. To encrypt in the program, with a key that a key of the server protects, use the [envelope](2). The programs are [`encrypt.ts`](3) and [`sign.ts`](4)."
-msgstr ""
+msgstr "[Node.js のガイド](1)の一部です。サーバーは、サーバーの外に決して出ない鍵で、暗号化、復号、署名、検証、MAC とハッシュの計算、ランダムなバイト列の生成を行います。プログラムの中では何も計算しません。データを送信し、結果を受け取ります。サーバーの鍵が保護する鍵を使って、プログラムの中で暗号化するには、[エンベロープ](2)を使ってください。プログラムは [`encrypt.ts`](3) と [`sign.ts`](4) です。"
 
 #: docs/node/cryptography.md
 msgid "How to compute is a *Cryptographic Parameters* structure ([structures from named fields](1)). Saying it in every request, and not relying on the defaults of the key, gives the same result on every server."
-msgstr ""
+msgstr "どう計算するかは、*Cryptographic Parameters* 構造体で指定します（[名前付きフィールドからの構造体](1)）。鍵のデフォルトに頼らず、すべてのリクエストで指定すれば、どのサーバーでも同じ結果になります。"
 
 #: docs/node/cryptography.md
 msgid "`randomIv: true` asks the server to make the IV, and the answer has it. Without that, and without an IV in the request, Utimaco ESKM 8.54.9 refuses. A program that gives its own (`ivCounterNonce`) must never repeat it with the same key."
-msgstr ""
+msgstr "`randomIv: true` は、サーバーに IV を作らせ、レスポンスにそれが入ります。それがなく、リクエストに IV もなければ、Utimaco ESKM 8.54.9 は拒否します。独自の IV（`ivCounterNonce`）を渡すプログラムは、同じ鍵で決して繰り返してはなりません。"
 
 #: docs/node/cryptography.md
 msgid "Other modes are other fields: `BlockCipherMode.CBC` with `paddingMethod: PaddingMethod.PKCS5`; for RSA, `PaddingMethod.OAEP` with a `hashingAlgorithm`."
-msgstr ""
+msgstr "ほかのモードは、ほかのフィールドです: `BlockCipherMode.CBC` と `paddingMethod: PaddingMethod.PKCS5`、RSA では `PaddingMethod.OAEP` と `hashingAlgorithm`。"
 
 #: docs/node/cryptography.md
 msgid "The plaintext is a `Buffer` of the program: `fill(0)` erases it when it is no longer needed ([secrets](1))."
-msgstr ""
+msgstr "平文は、プログラムの `Buffer` です。必要なくなったら `fill(0)` で消去します（[シークレット](1)）。"
 
 #: docs/node/cryptography.md
 msgid "RSASSA-PSS with SHA-256, with a pair made by `createKeyPair`:"
-msgstr ""
+msgstr "`createKeyPair` で作ったペアによる、SHA-256 を使う RSASSA-PSS:"
 
 #: docs/node/cryptography.md
 msgid "**A signature that does not match is not an error**: the promise resolves, and `validityIndicator` says `INVALID`. Always look at it. A digest computed elsewhere goes in `digestedData`, with `null` in place of the data. ML-DSA and SLH-DSA are in [post-quantum keys](1)."
-msgstr ""
+msgstr "**一致しない署名はエラーではありません**。promise は解決し、`validityIndicator` が `INVALID` を示します。常に確認してください。ほかで計算したダイジェストは、データの代わりに `null` を渡し、`digestedData` に入れます。ML-DSA と SLH-DSA は、[耐量子の鍵](1)にあります。"
 
 #: docs/node/cryptography.md
 msgid "Data too large for one message is sent in parts: the first request says `initIndicator: true`, the server answers with a `correlationValue`, each part after it gives that back, and the last says `finalIndicator: true`."
-msgstr ""
+msgstr "1 つのメッセージには大きすぎるデータは、分割して送信します。最初のリクエストは `initIndicator: true` を指定し、サーバーは `correlationValue` で応答します。その後のそれぞれの部分がそれを返し、最後は `finalIndicator: true` を指定します。"
 
 #: docs/node/cryptography.md
 msgid "*Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and *Hash* have the three fields. Not every server offers it: PQCToday KMIP 0.17.0 does not. A part cannot be repeated, so after a lost connection the library does not send one again, and the program starts over. It does if `retry.also` names the operation ([retries](1)): do not name one that you send in parts. For large data, the [envelope](2) needs one small request."
-msgstr ""
+msgstr "*Encrypt*、*Decrypt*、*Sign*、*Signature Verify*、*MAC*、*MAC Verify*、*Hash* に 3 つのフィールドがあります。すべてのサーバーが提供しているわけではありません。PQCToday KMIP 0.17.0 は提供していません。一部だけを繰り返すことはできないので、接続が失われた後、ライブラリは再送せず、プログラムが最初からやり直します。`retry.also` がその操作を指定していると再送します（[再試行](1)）。分割して送信する操作は指定しないでください。大きなデータでは、[エンベロープ](2)に必要なのは 1 つの小さなリクエストです。"
 
 #: docs/node/cryptography.md
 msgid "In a batch, the data of a request can be what an earlier one produced, and its key the object an earlier one made, so that neither leaves the server ([batches](1))."
-msgstr ""
+msgstr "バッチでは、リクエストのデータに前のリクエストが生成したものを、鍵に前のリクエストが作ったオブジェクトを使えるので、どちらもサーバーの外に出ません（[バッチ](1)）。"
 
 #: docs/node/errors.md
 msgid "A call that fails rejects with a `KmipError`, of one of two sorts: a `KmipServerError` (the server answered, and refused) or a `KmipLibraryError` (there is no answer of the server to act on). A mistake of the program is a `TypeError`, a `RangeError` or a `StateError` instead, before anything is sent."
-msgstr ""
+msgstr "失敗した呼び出しは、`KmipError` で失敗します。2 つの系統のどちらかです: `KmipServerError`（サーバーが応答し、拒否した）または `KmipLibraryError`（もとになるサーバーのレスポンスがない）。プログラムの誤りは、代わりに、何かを送信する前の `TypeError`、`RangeError`、`StateError` です。"
 
 #: docs/node/errors.md
 msgid "What each error means"
-msgstr ""
+msgstr "それぞれのエラーの意味"
 
 #: docs/node/errors.md
 msgid "[The errors](1)"
-msgstr ""
+msgstr "[エラーの一覧](1)"
 
 #: docs/node/errors.md
 msgid "What an error carries"
-msgstr ""
+msgstr "エラーが持つもの"
 
 #: docs/node/errors.md
 msgid "What the program's own mistakes give"
-msgstr ""
+msgstr "プログラム自身の誤りが返すもの"
 
 #: docs/node/errors.md
 msgid "What fails without an error"
-msgstr ""
+msgstr "エラーなしで失敗するもの"
 
 #: docs/node/errors.md
 msgid "[What is not an error](1)"
-msgstr ""
+msgstr "[エラーではないもの](1)"
 
 #: docs/node/errors.md
 msgid "**`KmipServerError`**: the server answered in KMIP, and its answer is not a success. The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`KmipServerError`**: サーバーが KMIP で応答し、そのレスポンスが成功ではありません。メッセージは `KMIP server: ` で始まり、操作、理由、サーバー自身の言葉を示します。"
 
 #: docs/node/errors.md
 msgid "**`KmipLibraryError`**: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request. The message starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`KmipLibraryError`**: 設定、ネットワーク、TLS、タイムアウト、有効な KMIP ではないレスポンス、プール、ライブラリ自身によるリクエストの拒否。メッセージは `KMIPKit: ` で始まります。"
 
 #: docs/node/errors.md
 msgid "`error.origin` says the same as a value: `Origin.SERVER` or `Origin.LIBRARY`. Which kind comes from where is the same in every language ([where an error comes from](1))."
-msgstr ""
+msgstr "`error.origin` は、同じことを値で示します: `Origin.SERVER` または `Origin.LIBRARY`。どの種類がどこから来るかは、すべての言語で同じです（[エラーがどこから来るか](1)）。"
 
 #: docs/node/errors.md
 msgid "The errors"
-msgstr ""
+msgstr "エラーの一覧"
 
 #: docs/node/errors.md
 msgid "`ServerError`, `Pending` and `NotPerformed` are the server's; the others are the library's. `kind` is a member of `Status`, the same number in every language, and `code` its name (`'KMIP_TIMEOUT'`)."
-msgstr ""
+msgstr "`ServerError`、`Pending`、`NotPerformed` はサーバーのもので、ほかはライブラリのものです。`kind` は `Status` のメンバーで、すべての言語で同じ番号、`code` はその名前（`'KMIP_TIMEOUT'`）です。"
 
 #: docs/node/errors.md
 msgid "A setting cannot be used: a file that is not there, a key that cannot be read, a host that is not a name or an address alone"
-msgstr ""
+msgstr "設定を使えません: 存在しないファイル、読み取れない鍵、名前またはアドレスだけではないホスト"
 
 #: docs/node/errors.md
 msgid "The server cannot be reached, or the connection broke"
-msgstr ""
+msgstr "サーバーに到達できないか、接続が切れた"
 
 #: docs/node/errors.md
 msgid "`nothingWasSent` says"
@@ -1867,191 +1867,191 @@ msgstr "`nothingWasSent` が示します"
 
 #: docs/node/errors.md
 msgid "The server did not answer in time. From `listener.accept()`: no server connected in time; accept again."
-msgstr ""
+msgstr "サーバーが時間内に応答しなかった。`listener.accept()` から: 時間内にサーバーが接続しなかった。もう一度受け入れる"
 
 #: docs/node/errors.md
 msgid "Maybe: `nothingWasSent` says"
-msgstr ""
+msgstr "可能性あり: `nothingWasSent` が示す"
 
 #: docs/node/errors.md
 msgid "The TLS handshake failed: the server's certificate is not trusted, or is for another name"
-msgstr ""
+msgstr "TLS ハンドシェイクが失敗した: サーバーの証明書が信頼されていないか、別の名前のもの"
 
 #: docs/node/errors.md
 msgid "The request is not valid KMIP in the version in use (`isNotInVersion`), or uses what the declared product does not have"
-msgstr ""
+msgstr "リクエストが、使っているバージョンの有効な KMIP ではないか（`isNotInVersion`）、宣言した製品にないものを使っている"
 
 #: docs/node/errors.md
 msgid "The answer is not a KMIP response that the library can read, or is about [another object](1)"
-msgstr ""
+msgstr "レスポンスが、ライブラリが読み取れる KMIP のレスポンスではないか、[別のオブジェクト](1)についてのもの"
 
 #: docs/node/errors.md
 msgid "Yes: it may have done it"
-msgstr ""
+msgstr "はい: 行った可能性がある"
 
 #: docs/node/errors.md
 msgid "The server refused or failed: `resultReason` says why"
-msgstr ""
+msgstr "サーバーが拒否したか、失敗した: 理由は `resultReason` が示す"
 
 #: docs/node/errors.md
 msgid "Not a failure: the server will do it later ([batches](1))"
-msgstr ""
+msgstr "失敗ではない: サーバーが後で行う（[バッチ](1)）"
 
 #: docs/node/errors.md
 msgid "In a batch: not done, because an earlier request failed"
-msgstr ""
+msgstr "バッチの中: 前のリクエストが失敗したため、行われなかった"
 
 #: docs/node/errors.md
 msgid "Every connection of the pool was in use for `poolWaitMs`"
-msgstr ""
+msgstr "プールのすべての接続が、`poolWaitMs` の間、使われていた"
 
 #: docs/node/errors.md
 msgid "The server speaks none of the KMIP versions asked for"
-msgstr ""
+msgstr "サーバーは、求めた KMIP バージョンのどれにも対応していない"
 
 #: docs/node/errors.md
 msgid "The HTTPS server answered without a KMIP message"
-msgstr ""
+msgstr "HTTPS サーバーが KMIP メッセージなしで応答した"
 
 #: docs/node/errors.md
 msgid "`listener.accept()` on a listener that was closed: the end of accepting"
-msgstr ""
+msgstr "閉じられたリスナーの `listener.accept()`: 受け入れの終わり"
 
 #: docs/node/errors.md
 msgid "The [request hook](1) refused the request; its reason is in the message"
-msgstr ""
+msgstr "[リクエストフック](1)がリクエストを拒否した。理由はメッセージにある"
 
 #: docs/node/errors.md
 msgid "Sealed data of the [envelope](1) does not open: it was changed, or the context or the key is another. One message for all, which does not say which."
-msgstr ""
+msgstr "[エンベロープ](1)のシールしたデータを開けません: 変更されたか、コンテキストまたは鍵が違います。すべてに同じメッセージで、どれかは示しません。"
 
 #: docs/node/errors.md
 msgid "*Decrypt* of the data key, perhaps"
-msgstr ""
+msgstr "データ鍵の *Decrypt* は、可能性あり"
 
 #: docs/node/errors.md
 msgid "The program gave something only the library can check: a required field left out, a profile it does not have"
-msgstr ""
+msgstr "ライブラリだけが検査できるものを、プログラムが指定した: 必須のフィールドの省略、ライブラリにないプロファイル"
 
 #: docs/node/errors.md
 msgid "A defect of the library, to report"
-msgstr ""
+msgstr "報告するべき、ライブラリの欠陥"
 
 #: docs/node/errors.md
 msgid "The program cancelled the request with the `signal` of its call, whose `reason` is the `cause` ([cancelling](1))"
-msgstr ""
+msgstr "プログラムが、呼び出しの `signal` でリクエストを取り消した。その `reason` が `cause` になる（[取り消し](1)）"
 
 #: docs/node/errors.md
 msgid "The `Status`, its name, and whose it is"
-msgstr ""
+msgstr "`Status`、その名前、どちらのものか"
 
 #: docs/node/errors.md
 msgid "What happened, in English"
-msgstr ""
+msgstr "何が起こったかを、英語で"
 
 #: docs/node/errors.md
 msgid "What may fix it, or `null`. `String(error)` puts it on a second line."
-msgstr ""
+msgstr "何をすれば直るか、または `null`。`String(error)` は 2 行目に置きます。"
 
 #: docs/node/errors.md
 msgid "What OpenSSL or the operating system said, or where in the answer the problem is; or `null`. It is not in the message: write it in a log."
-msgstr ""
+msgstr "OpenSSL またはオペレーティングシステムが示したもの、またはレスポンスのどこに問題があるか。なければ `null`。メッセージには含まれないので、ログに書いてください。"
 
 #: docs/node/errors.md
 msgid "The server's *Result Status*, *Result Reason* (`ResultReason`) and *Result Message*: `0`, `0` and `null` if the error is not the server's"
-msgstr ""
+msgstr "サーバーの *Result Status*、*Result Reason*（`ResultReason`）、*Result Message*。サーバーのエラーでなければ `0`、`0`、`null`"
 
 #: docs/node/errors.md
 msgid "Of a `Pending`, what to give to *Poll*; empty otherwise"
-msgstr ""
+msgstr "`Pending` の場合の、*Poll* に渡すもの。ほかの場合は空"
 
 #: docs/node/errors.md
 msgid "Whether it is certain that the server received nothing"
-msgstr ""
+msgstr "サーバーが何も受け取っていないことが確実かどうか"
 
 #: docs/node/errors.md
 msgid "Whether the connection is what failed"
-msgstr ""
+msgstr "失敗したのが接続かどうか"
 
 #: docs/node/errors.md
 msgid "Whether the request uses what the KMIP version of the connection does not have"
-msgstr ""
+msgstr "接続の KMIP バージョンにないものを、リクエストが使っているかどうか"
 
 #: docs/node/errors.md
 msgid "Whether an `AcceptedConnection` ended because this program closed it, and was not lost ([the listener](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`AcceptedConnection` が、失われたのではなく、このプログラムが閉じたために終わったかどうか（[リスナー](1)）。1.5.0 以降。"
 
 #: docs/node/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waitedMs` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about, a `bigint` that `JSON.stringify` writes as a text), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them."
-msgstr ""
+msgstr "プログラムがテキストの中を探さなくて済むように、エラーが値として知っているもの、`ErrorValues`: `requestedIdentifier` と `answeredIdentifier`（別のオブジェクトについてのレスポンス）、`unreadableAttributes`（読み取れなかった属性のタグ）、`serverVersions`（共通のものがないときに、サーバーが提供したもの。`\"1.4\"` のように）、`waitedMs`（すべての接続が使われていたプールの場合。ミリ秒単位で、1 ミリ秒未満は切り捨て）、`itemName` と `kmipVersion`、または `product` と `productVersion`（KMIP の、またはベンダーの製品のそのバージョンにないもの）、`productVersions`（別のものを求められたときに、プロファイルが知っているもの）、`tag`、`parentTag`、`expectedTag`、`expectedType`、`foundType`（KMIP の定義と異なるメッセージのアイテム、それが入っている構造体、求められていたもの）、`missing` と `unexpected`（その構造体にアイテムがないのか、あるべきではないのにあるか、KMIP が許すより多くあるのか）、`ttlvProblem`（`TtlvProblem`）、`ttlvOffset` と `ttlvValue`（TTLV の何が、どのバイトで誤っているかと、関係する数値。`JSON.stringify` がテキストとして書く `bigint`）、`itemPath`（JSON または XML の文書のどこが誤っているか）、`problem`（値、文書、プロファイルの何が誤っているか。場所は示さない）、`step`（クラウド用の鍵のラップが何をしていたか）、`profileFile`、`profileLine`、`profileColumn`、`profileKey`（プロファイルのどこが誤っているか）。`setting` は使えない TLS の設定で、[すべての言語で同じ語](1)で示します（1.5.0 以降）。その失敗のものではないものは、`null`、空、0 です。失敗にどれもなければ `null` です。"
 
 #: docs/node/errors.md
 msgid "[Below](1); or `null`"
-msgstr ""
+msgstr "[下記](1)。なければ `null`"
 
 #: docs/node/errors.md
 msgid "The texts are for people and change between versions: decide by the class, `kind` and `resultReason`, not by `resultMessage`, which differs between servers. The names in a hint are those of this package (`Client.locate`, `Options.timeoutMs`). No error holds key material, nor has the data of the call in its `cause`: the library's messages name tags and identifiers, never values, and the *Result Message* is what the server chose to write."
-msgstr ""
+msgstr "テキストは人のためのもので、バージョンによって変わります。サーバーによって異なる `resultMessage` ではなく、クラス、`kind`、`resultReason` で判断してください。ヒントの中の名前は、このパッケージのものです（`Client.locate`、`Options.timeoutMs`）。鍵マテリアルを持つエラーも、`cause` に呼び出しのデータを持つエラーもありません。ライブラリのメッセージはタグと識別子を示し、値は決して示しません。*Result Message* は、サーバーが書くことにしたものです。"
 
 #: docs/node/errors.md
 msgid "A program can make one, for a test: `new TimeoutFailure('...')`. Its other fields are the second argument (`KmipErrorFields`)."
-msgstr ""
+msgstr "テストのために、プログラムが作ることもできます: `new TimeoutFailure('...')`。ほかのフィールドは 2 つ目の引数（`KmipErrorFields`）です。"
 
 #: docs/node/errors.md
 msgid "The question after a failed *Create* or *Destroy* is whether the server may have done it. `nothingWasSent` is true only when it is certain that it did not:"
-msgstr ""
+msgstr "*Create* または *Destroy* が失敗した後の質問は、サーバーがそれを行った可能性があるかどうかです。`nothingWasSent` が true になるのは、行っていないことが確実な場合だけです。"
 
 #: docs/node/errors.md
 msgid "The library already sends again what is safe to send again ([connections.md](1)): an error that reaches the program is of a request that it did not, or could not, repeat."
-msgstr ""
+msgstr "ライブラリは、再送しても安全なものを、すでに再送しています（[connections.md](1)）。プログラムに届くエラーは、ライブラリが繰り返さなかったか、できなかったリクエストのものです。"
 
 #: docs/node/errors.md
 msgid "With `keepUnreadAnswer` ([settings](1)), an `InvalidResponse` keeps the start of the answer in `unreadAnswer`, an `UnreadAnswer`:"
-msgstr ""
+msgstr "`keepUnreadAnswer`（[設定](1)）を指定すると、`InvalidResponse` は、レスポンスの先頭部分を `UnreadAnswer` として `unreadAnswer` に保持します。"
 
 #: docs/node/errors.md
 msgid "The `Encoding` it arrived in"
-msgstr ""
+msgstr "届いたときの `Encoding`"
 
 #: docs/node/errors.md
 msgid "The start that was kept, exactly as received"
-msgstr ""
+msgstr "保持した先頭部分。届いたままのもの"
 
 #: docs/node/errors.md
 msgid "The length of the whole answer, and whether only its start was kept"
-msgstr ""
+msgstr "レスポンス全体の長さと、先頭部分だけを保持したかどうか"
 
 #: docs/node/errors.md
 msgid "The answer for a person: JSON and XML as they are, TTLV in hexadecimal"
-msgstr ""
+msgstr "人のためのレスポンス: JSON と XML はそのまま、TTLV は 16 進数"
 
 #: docs/node/errors.md
 msgid "It can hold a key or a password. `console.log` of the error, or of the `UnreadAnswer`, shows only the encoding and the sizes: only `data` and `text` give the rest. How to use it: [diagnostics](1)."
-msgstr ""
+msgstr "鍵またはパスワードを含むことがあります。エラー、または `UnreadAnswer` の `console.log` は、エンコーディングとサイズだけを示します。残りを返すのは `data` と `text` だけです。使い方: [診断](1)。"
 
 #: docs/node/errors.md
 msgid "A value of the wrong type (a `string` where bytes go), a field that does not exist, a required argument left out"
-msgstr ""
+msgstr "誤った型の値（バイト列が入るところの `string`）、存在しないフィールド、必須の引数の省略"
 
 #: docs/node/errors.md
 msgid "A value out of range (a port of 70000), a zero byte in a text"
-msgstr ""
+msgstr "範囲外の値（70000 のポート）、テキストの中のゼロのバイト"
 
 #: docs/node/errors.md
 msgid "A client, a pool or another object used after `close()`"
-msgstr ""
+msgstr "`close()` の後に使ったクライアント、プールなどのオブジェクト"
 
 #: docs/node/errors.md
 msgid "A client used from a function that the same call is waiting for (a request hook, a transport, a handler): it would wait for itself for ever"
-msgstr ""
+msgstr "同じ呼び出しが待っている関数（リクエストフック、トランスポート、ハンドラー）から使ったクライアント: いつまでも自分自身を待つことになる"
 
 #: docs/node/errors.md
 msgid "The native library cannot be loaded, or has another ABI ([troubleshooting](1))"
-msgstr ""
+msgstr "ネイティブライブラリを読み込めないか、別の ABI のもの（[トラブルシューティング](1)）"
 
 #: docs/node/errors.md
 msgid "The library loaded was built without the asynchronous pool or the probe, and one of them is used"
-msgstr ""
+msgstr "読み込んだライブラリが非同期プールまたはプローブなしでビルドされていて、そのどちらかを使った"
 
 #: docs/node/errors.md
 msgid "These are not a `KmipError` and have no `nothingWasSent`: nothing was sent."
@@ -2059,11 +2059,11 @@ msgstr "これらは `KmipError` ではなく、`nothingWasSent` もありませ
 
 #: docs/node/errors.md
 msgid "What a function of a handler throws refuses the request of the server ([answering the server](1)). What a trace or a log function throws has nobody waiting for it: it is a warning of the process (`process.on('warning')`), named `KmipkitWarning`, and the call goes on. That of a trace says `a trace failed; the call goes on`, with what it threw."
-msgstr ""
+msgstr "ハンドラーの関数がスローしたものは、サーバーのリクエストを拒否します（[サーバーへの応答](1)）。トレースまたはログの関数がスローしたものには、待っているものがありません。`KmipkitWarning` という名前の、プロセスの警告になり（`process.on('warning')`）、呼び出しは続きます。トレースのものは、`a trace failed; the call goes on` と、スローしたものを示します。"
 
 #: docs/node/errors.md
 msgid "A signature or a MAC that does not verify: `validityIndicator` is `ValidityIndicator.INVALID` ([cryptography](1))."
-msgstr ""
+msgstr "検証に合格しない署名または MAC: `validityIndicator` が `ValidityIndicator.INVALID` になります（[暗号](1)）。"
 
 #: docs/node/errors.md
 msgid "*Locate* that finds nothing: `uniqueIdentifiers` is `null` or empty."
@@ -2071,295 +2071,295 @@ msgstr "何も見つからない *Locate*: `uniqueIdentifiers` が `null` また
 
 #: docs/node/errors.md
 msgid "A request of a batch that failed: `sendBatch` resolves, and `results.get(receipt)` throws the error of that request ([batches](1))."
-msgstr ""
+msgstr "バッチの中の失敗したリクエスト: `sendBatch` は解決し、`results.get(receipt)` がそのリクエストのエラーをスローします（[バッチ](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "Part of the [Node.js guide](1). The failures met first, by what is seen. Start by printing the whole error: `String(error)` has the hint, and `error.detail` what OpenSSL or the operating system said."
-msgstr ""
+msgstr "[Node.js のガイド](1)の一部です。最初に出会うことの多い失敗を、見えるものごとに示します。まず、エラーの全体を表示してください。`String(error)` にはヒントが、`error.detail` には OpenSSL またはオペレーティングシステムが示したものがあります。"
 
 #: docs/node/troubleshooting.md
 msgid "The native library `kmipkit_c` is loaded the first time it is used. When none of the places it is looked for in has it ([how it is found](1)):"
-msgstr ""
+msgstr "ネイティブライブラリ `kmipkit_c` は、最初に使われるときに読み込まれます。探すところのどこにもない場合（[見つけ方](1)）:"
 
 #: docs/node/troubleshooting.md
 msgid "The message says each file that was tried and why it failed."
-msgstr ""
+msgstr "メッセージは、試したそれぞれのファイルと、失敗した理由を示します。"
 
 #: docs/node/troubleshooting.md
 msgid "**After `npm install`**, the package has no library for the system: Alpine (musl), a glibc older than 2.34, another processor ([requirements](1)). Build it [from a clone](2)."
-msgstr ""
+msgstr "**`npm install` の後**: パッケージに、システム用のライブラリがありません: Alpine（musl）、2.34 より古い glibc、別のプロセッサー（[要件](1)）。[クローンから](2)ビルドしてください。"
 
 #: docs/node/troubleshooting.md
 msgid "**With `KMIPKIT_LIBRARY` set**, only that file is tried. Unset it to use the one in the package."
-msgstr ""
+msgstr "**`KMIPKIT_LIBRARY` を設定した場合**: そのファイルだけを試します。パッケージのものを使うには、設定を外してください。"
 
 #: docs/node/troubleshooting.md
 msgid "**In a bundle**, the package cannot find its own folder ([bundlers](1))."
-msgstr ""
+msgstr "**バンドルの中**: パッケージが自身のフォルダーを見つけられません（[バンドラー](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "**`libssl.so.3: cannot open shared object file`**: the library is linked to the system's OpenSSL 3, which is not installed. The other one of the package has it built in (`KMIPKIT_OPENSSL=bundled`)."
-msgstr ""
+msgstr "**`libssl.so.3: cannot open shared object file`**: ライブラリがシステムの OpenSSL 3 にリンクしていて、それがインストールされていません。パッケージのもう 1 つのものは、OpenSSL を内蔵しています（`KMIPKIT_OPENSSL=bundled`）。"
 
 #: docs/node/troubleshooting.md
 msgid "**A library for another processor** may give `No such file or directory` on Linux, although it is there. Compare `file` of the library with `node -p process.arch`."
-msgstr ""
+msgstr "**別のプロセッサー用のライブラリ** では、Linux で、存在するのに `No such file or directory` となることがあります。ライブラリの `file` を `node -p process.arch` と比較してください。"
 
 #: docs/node/troubleshooting.md
 msgid "**`it has ABI 1 of kmipkit_c, and this package needs ABI 2`**, or `it is not kmipkit_c`: use the library of the same release as the package ([releases](1))."
-msgstr ""
+msgstr "**`it has ABI 1 of kmipkit_c, and this package needs ABI 2`**、または `it is not kmipkit_c`: パッケージと同じリリースのライブラリを使ってください（[リリース](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "`ERR_KMIP_LIBRARY_FEATURE` is another thing: the library works, and was built without the asynchronous pool or the probe, which the program uses."
-msgstr ""
+msgstr "`ERR_KMIP_LIBRARY_FEATURE` は別のものです。ライブラリは動作しますが、プログラムが使う非同期プールまたはプローブなしでビルドされています。"
 
 #: docs/node/troubleshooting.md
 msgid "The build of the library that does not find OpenSSL is the same in every language ([Rust](1))."
-msgstr ""
+msgstr "ライブラリのビルドが OpenSSL を見つけない場合は、すべての言語で同じです（[Rust](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "Without `caFile` the client trusts the authorities of the system, and the one that signed the server's certificate may be a private one:"
-msgstr ""
+msgstr "`caFile` がなければ、クライアントはシステムの認証局を信頼します。サーバーの証明書に署名したのは、プライベートな認証局かもしれません。"
 
 #: docs/node/troubleshooting.md
 msgid "Give the authority that signed it: `caFile`, in PEM. `NODE_EXTRA_CA_CERTS` does nothing here."
-msgstr ""
+msgstr "署名した認証局を、PEM 形式で `caFile` に指定してください。`NODE_EXTRA_CA_CERTS` は、ここでは何の効果もありません。"
 
 #: docs/node/troubleshooting.md
 msgid "The certificate is trusted, but is for another name. It is usual when connecting by IP address or through a tunnel:"
-msgstr ""
+msgstr "証明書は信頼されていますが、別の名前のものです。IP アドレスで、またはトンネルを通して接続するときによくあります。"
 
 #: docs/node/troubleshooting.md
 msgid "Use the name in the certificate as `host`, or give it as `serverName`. To see what a server presents: `openssl s_client -connect host:5696 -showcerts </dev/null`."
-msgstr ""
+msgstr "証明書の名前を `host` として使うか、`serverName` に指定してください。サーバーが何を提示するかを見るには: `openssl s_client -connect host:5696 -showcerts </dev/null`。"
 
 #: docs/node/troubleshooting.md
 msgid "Under TLS 1.3 the server says so after the handshake, so it is a `ConnectionFailure` and not a `TlsError`:"
-msgstr ""
+msgstr "TLS 1.3 では、サーバーはハンドシェイクの後にそのことを示すので、`TlsError` ではなく `ConnectionFailure` になります。"
 
 #: docs/node/troubleshooting.md
 msgid "If the server closed first, it reads `the other end closed the connection`. Give `certificateFile` and `keyFile`. A server that does not know the certificate given ends in the same way."
-msgstr ""
+msgstr "サーバーが先に閉じた場合は `the other end closed the connection` となります。`certificateFile` と `keyFile` を指定してください。指定した証明書を知らないサーバーでも、同じように終わります。"
 
 #: docs/node/troubleshooting.md
 msgid "A key that is not the certificate's:"
-msgstr ""
+msgstr "証明書のものではない鍵:"
 
 #: docs/node/troubleshooting.md
 msgid "A certificate in DER where PEM is expected (`openssl x509 -in ca.der -inform DER -out ca.pem` converts it):"
-msgstr ""
+msgstr "PEM が求められるところの、DER の証明書（`openssl x509 -in ca.der -inform DER -out ca.pem` で変換できます）:"
 
 #: docs/node/troubleshooting.md
 msgid "A private key encrypted with a passphrase needs `keyPassphrase`. Without it the message says `the private key is encrypted and no passphrase was given for it`."
-msgstr ""
+msgstr "パスフレーズで暗号化された秘密鍵には `keyPassphrase` が必要です。なければ、メッセージは `the private key is encrypted and no passphrase was given for it` と示します。"
 
 #: docs/node/troubleshooting.md
 msgid "The host is a name or an address alone. `kms.example.com:5696`, or an IPv6 address in brackets, is a `ConfigurationError`:"
-msgstr ""
+msgstr "ホストは、名前またはアドレスだけです。`kms.example.com:5696`、または角括弧付きの IPv6 アドレスは `ConfigurationError` になります。"
 
 #: docs/node/troubleshooting.md
 msgid "TTLV over TLS sent to a port that expects HTTPS: both ends wait, until the timeout (here half a second):"
-msgstr ""
+msgstr "HTTPS を求めるポートに TLS で TTLV を送った場合: 両側が、タイムアウト（ここでは 0.5 秒）まで待ちます。"
 
 #: docs/node/troubleshooting.md
 msgid "HTTPS sent to a port that expects TTLV:"
-msgstr ""
+msgstr "TTLV を求めるポートに HTTPS を送った場合:"
 
 #: docs/node/troubleshooting.md
 msgid "5696 is KMIP's port. A server may have HTTPS on another (Cosmian KMS 5.30.0 has it on 9998), with `https: true` and perhaps another `httpsPath`. A name that cannot be found reads `could not find the address of ...`: check the spelling, and the DNS."
-msgstr ""
+msgstr "5696 は KMIP のポートです。サーバーの HTTPS は別のポートのことがあり（Cosmian KMS 5.30.0 では 9998）、`https: true` と、場合によっては別の `httpsPath` を指定します。見つからない名前では `could not find the address of ...` となります。つづりと DNS を確認してください。"
 
 #: docs/node/troubleshooting.md
 msgid "A request that uses what the version of the connection does not have is refused before it is sent. *Deactivate* is KMIP 3.0's, and the test server speaks 2.1:"
-msgstr ""
+msgstr "接続のバージョンにないものを使うリクエストは、送信する前に拒否されます。*Deactivate* は KMIP 3.0 のもので、テストサーバーが対応しているのは 2.1 です。"
 
 #: docs/node/troubleshooting.md
 msgid "[Every operation](1) says which versions have it. A program for servers of several versions looks at `client.version` first (`client.version >= Version.V3_0`)."
-msgstr ""
+msgstr "どのバージョンにあるかは、[すべての操作](1)が示します。複数のバージョンのサーバーのためのプログラムは、先に `client.version` を確認します（`client.version >= Version.V3_0`）。"
 
 #: docs/node/troubleshooting.md
 msgid "A KMIP 1.x server cannot be used: `NoCommonVersion`, whose message lists what the server offers. A server that does not answer *Discover Versions* is given the version, and is not asked: `version: Version.V2_1`."
-msgstr ""
+msgstr "KMIP 1.x のサーバーは使えません: `NoCommonVersion` になり、メッセージが、サーバーが提供するものを挙げます。*Discover Versions* に応答しないサーバーには、尋ねずに、バージョンを指定します: `version: Version.V2_1`。"
 
 #: docs/node/troubleshooting.md
 msgid "The request was understood and refused: a `ServerError`. The message has KMIP's *Result Reason* and the server's own words. The test server has no *Sign*:"
-msgstr ""
+msgstr "リクエストは理解され、拒否されました: `ServerError` です。メッセージには、KMIP の *Result Reason* とサーバー自身の言葉があります。テストサーバーに *Sign* はありません。"
 
 #: docs/node/troubleshooting.md
 msgid "None of the servers tested has every operation. `client.query` lists what it says it has ([connecting](1))."
-msgstr ""
+msgstr "テストしたサーバーに、すべての操作を持つものはありません。`client.query` は、サーバーが持っていると示すものを一覧にします（[接続](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "No such identifier, or the object belongs to another user: a server may answer the same to both"
-msgstr ""
+msgstr "その識別子が存在しないか、オブジェクトが別のユーザーのものです。サーバーは、どちらの場合にも同じ応答をすることがあります"
 
 #: docs/node/troubleshooting.md
 msgid "A key that is not Active does not encrypt; an Active one is not destroyed. `client.retire` does the right thing ([the life of a key](1))."
-msgstr ""
+msgstr "Active ではない鍵は暗号化を行わず、Active の鍵は破棄されません。`client.retire` は正しいことを行います（[鍵の存続期間](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "The user may not do that, or the server's policy denies it in that state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key ([keys](1))"
-msgstr ""
+msgstr "ユーザーがそれを行えないか、その状態ではサーバーのポリシーが拒否しています: Cosmian KMS 5.30.0 は、Deactivated の鍵の *Get* を拒否します（[鍵](1)）"
 
 #: docs/node/troubleshooting.md
 msgid "The server does not take something the request has. [A preview](1) shows what is sent."
-msgstr ""
+msgstr "サーバーが、リクエストにある何かを受け付けません。[プレビュー](1)が、送信されるものを示します。"
 
 #: docs/node/troubleshooting.md
 msgid "In JSON and XML, KMIP allows two forms of some values: a mask by the names of its bits or as a number, an enumeration by name or in hexadecimal. A server that reads only one refuses the other, and the hint of the error says which setting writes it. The first of these that applies:"
-msgstr ""
+msgstr "JSON と XML では、KMIP は一部の値に 2 つの形を許します: ビットの名前または数値によるマスク、名前または 16 進数による列挙型。一方だけを読み取るサーバーはもう一方を拒否し、エラーのヒントが、どの設定がそれを書くかを示します。次のうち、最初に当てはまるものです。"
 
 #: docs/node/troubleshooting.md
 msgid "The library has a profile for the server: give it as `profile`. If the product is not known, `client.detectProfile()` asks ([connecting](1))."
-msgstr ""
+msgstr "ライブラリに、サーバーのプロファイルがある: `profile` に指定してください。製品が分からなければ、`client.detectProfile()` が尋ねます（[接続](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "Write a profile and [load it](1)."
-msgstr ""
+msgstr "プロファイルを書き、[読み込む](1)。"
 
 #: docs/node/troubleshooting.md
 msgid "Set the field that the hint names, in the options or in one `call` ([settings](1))."
-msgstr ""
+msgstr "ヒントが示すフィールドを、オプション、または 1 つの `call` で設定する（[設定](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "TTLV has one form: none of this happens there."
-msgstr ""
+msgstr "TTLV の形は 1 つで、そこではこのようなことは起こりません。"
 
 #: docs/node/troubleshooting.md
 msgid "`InvalidResponse`: the answer is not what KMIP defines for that request. The server may have done what was asked."
-msgstr ""
+msgstr "`InvalidResponse`: レスポンスが、そのリクエストについて KMIP が定めるものではありません。求めたことを、サーバーが行った可能性はあります。"
 
 #: docs/node/troubleshooting.md
 msgid "**It names attributes** that are not as KMIP says: `unreadableAttributes: UnreadableAttributes.KEEP` reads the rest, and keeps those in `unreadAttributes`."
-msgstr ""
+msgstr "**属性を示す場合**: KMIP が定めるとおりではない属性です。`unreadableAttributes: UnreadableAttributes.KEEP` は残りを読み取り、それらを `unreadAttributes` に保持します。"
 
 #: docs/node/troubleshooting.md
 msgid "**`the server's answer is not KMIP in JSON`** (or XML): a name KMIP does not have, or a document that is not JSON. A profile may read it; the same request in TTLV, which has no names, may too. `keepUnreadAnswer` shows the answer ([diagnostics](1))."
-msgstr ""
+msgstr "**`the server's answer is not KMIP in JSON`**（または XML）: KMIP にない名前、または JSON ではない文書です。プロファイルで読み取れることがあり、名前のない TTLV での同じリクエストも読み取れることがあります。`keepUnreadAnswer` がレスポンスを示します（[診断](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "**`the server's answer is about the object ...`**: look at that object before going on. For a server known to write identifiers in a form of its own, `identifierCheck: IdentifierCheck.OFF` ([settings](1))."
-msgstr ""
+msgstr "**`the server's answer is about the object ...`**: 続ける前に、そのオブジェクトを確認してください。識別子を独自の形で書くことが分かっているサーバーでは、`identifierCheck: IdentifierCheck.OFF` を指定します（[設定](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "`client.sendRaw(request)` gives the payload of an answer as items, without reading it into a class."
-msgstr ""
+msgstr "`client.sendRaw(request)` は、レスポンスのペイロードを、クラスに読み取らずに、アイテムとして返します。"
 
 #: docs/node/troubleshooting.md
 msgid "A newer version may have fixed what the profile works around. If the server behaves as the version named did, ask for that one; if not, set what it needs in the options."
-msgstr ""
+msgstr "新しいバージョンでは、プロファイルが回避していることが修正されているかもしれません。サーバーの動作が、示されたバージョンと同じなら、それを指定してください。そうでなければ、必要なものをオプションで設定してください。"
 
 #: docs/node/troubleshooting.md
 msgid "Every connection was lent for longer than `poolWaitMs`:"
-msgstr ""
+msgstr "すべての接続が、`poolWaitMs` より長く貸し出されていました。"
 
 #: docs/node/troubleshooting.md
 msgid "A client taken with `pool.get()` and not closed is never given back: `pool.use(...)` gives it back always. If every client is in use for good reason, the pool is too small ([pools](1))."
-msgstr ""
+msgstr "`pool.get()` で取り出して閉じなかったクライアントは、決して戻りません。`pool.use(...)` は必ず戻します。正当な理由ですべてのクライアントが使用中なら、プールが小さすぎます（[プール](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "Each wait has a limit: 30 seconds for a read, 120 for an exchange. What has none is the wait for a connection of a pool (`poolWaitMs`), and a client used from two places: a call waits for the one before it. A client used from a function its own call is waiting for would hang for ever, and is a `StateError` instead."
-msgstr ""
+msgstr "それぞれの待ち時間には制限があります: 読み取りは 30 秒、やり取りは 120 秒。制限がないのは、プールの接続を待つこと（`poolWaitMs`）と、2 か所から使うクライアントです。呼び出しは、前のものを待ちます。自身の呼び出しが待っている関数から使ったクライアントは、いつまでも止まったままになるはずなので、代わりに `StateError` になります。"
 
 #: docs/node/troubleshooting.md
 msgid "If the process does not end, a call is in progress, or a `Listener` waits in `accept()`: close it."
-msgstr ""
+msgstr "プロセスが終わらない場合は、呼び出しが進行中か、`Listener` が `accept()` で待っています。閉じてください。"
 
 #: docs/node/troubleshooting.md
 msgid "Turn on the [trace](1) and the [logs](2): `KMIPKIT_LOG=debug`."
-msgstr ""
+msgstr "[トレース](1)と[ログ](2)を有効にしてください: `KMIPKIT_LOG=debug`。"
 
 #: docs/node/troubleshooting.md
 msgid "Try [`examples/connect.ts`](1) against the server, with nothing of the program around it."
-msgstr ""
+msgstr "周りにプログラムのものがない状態で、サーバーに対して [`examples/connect.ts`](1) を試してください。"
 
 #: docs/node/troubleshooting.md
 msgid "Say in [an issue](1) what `libraryVersion()`, `opensslVersion()`, `libraryPath()` and `process.version` are, the server and its version, and the error. The logs and the trace have no secrets; `keepUnreadAnswer` and a packet capture do."
-msgstr ""
+msgstr "[イシュー](1)で、`libraryVersion()`、`opensslVersion()`、`libraryPath()`、`process.version` が何か、サーバーとそのバージョン、エラーを示してください。ログとトレースにシークレットは含まれません。`keepUnreadAnswer` とパケットキャプチャーには含まれます。"
 
 #: docs/node/settings.md
 msgid "Part of the [Node.js guide](1). Every setting of the package, with its default. What is not given, or is `null`, takes the default (an empty text is a value: leave the field out instead), which is the same in every language: why it is that, and when to change it, is in [configuration.md](2). What a `0` does is in [its table](3): many fields refuse it."
-msgstr ""
+msgstr "[Node.js のガイド](1)の一部です。パッケージのすべての設定を、デフォルトとともに示します。指定しないもの、または `null` のものは、デフォルトになります（空のテキストは値なので、代わりにフィールドを省いてください）。デフォルトはすべての言語で同じで、その理由と、いつ変えるかは [configuration.md](2) にあります。`0` が何をするかは[その表](3)にあり、多くのフィールドは拒否します。"
 
 #: docs/node/settings.md
 msgid "Everything about a connection"
-msgstr ""
+msgstr "接続についてのすべて"
 
 #: docs/node/settings.md
 msgid "When to try again after the connection failed"
-msgstr ""
+msgstr "接続が失敗した後、いつ再試行するか"
 
 #: docs/node/settings.md
 msgid "A product the server is"
-msgstr ""
+msgstr "サーバーがどの製品か"
 
 #: docs/node/settings.md
 msgid "What a server product needs, at a version"
-msgstr ""
+msgstr "あるバージョンのサーバー製品に必要なもの"
 
 #: docs/node/settings.md
 msgid "What one request is sent with, and its own settings"
-msgstr ""
+msgstr "1 つのリクエストを何とともに送るかと、その独自の設定"
 
 #: docs/node/settings.md
 msgid "`call`, in any operation"
-msgstr ""
+msgstr "任意の操作の `call`"
 
 #: docs/node/settings.md
 msgid "The same for a batch"
-msgstr ""
+msgstr "バッチについて同じもの"
 
 #: docs/node/settings.md
 msgid "The settings of server compatibility, as one value"
-msgstr ""
+msgstr "1 つの値としての、サーバーとの互換性の設定"
 
 #: docs/node/settings.md
 msgid "Where servers connect to"
-msgstr ""
+msgstr "サーバーが接続するところ"
 
 #: docs/node/settings.md
 msgid "How names and numbers are written in JSON and XML"
-msgstr ""
+msgstr "JSON と XML で名前と数値をどう書くか"
 
 #: docs/node/settings.md
 msgid "They are plain objects. An unknown name is a `TypeError`, and so is a value of the wrong type; one out of range is a `RangeError`. All that is checked before anything is sent. A client reads its options once: changing them later changes nothing. **An object of options with a password in it prints the password**: do not log it ([secrets](1))."
-msgstr ""
+msgstr "普通のオブジェクトです。知らない名前と、誤った型の値は `TypeError`、範囲外の値は `RangeError` になります。すべて、何かを送信する前に検査されます。クライアントはオプションを 1 回だけ読み取り、後で変えても何も変わりません。**パスワードが入ったオプションのオブジェクトは、パスワードを表示します**。ログに記録しないでください（[シークレット](1)）。"
 
 #: docs/node/settings.md
 msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets. Never with a port."
-msgstr ""
+msgstr "サーバー: 名前、IPv4 アドレス、または角括弧のない IPv6 アドレス。ポートは決して付けないでください。"
 
 #: docs/node/settings.md
 msgid "Its port. 0 is refused."
-msgstr ""
+msgstr "そのポート。0 は拒否されます。"
 
 #: docs/node/settings.md
 msgid "The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another."
-msgstr ""
+msgstr "信頼する認証局を、PEM ファイルまたはメモリで。複数のものは、1 つの PEM に順に並べます。"
 
 #: docs/node/settings.md
 msgid "A list of more files of authorities: those of all of them are trusted. From 1.5.0 on"
-msgstr ""
+msgstr "認証局の追加のファイルのリスト: すべてのファイルの認証局が信頼される。1.5.0 以降"
 
 #: docs/node/settings.md
 msgid "The client's certificate (with its chain) and private key, as PEM files"
-msgstr ""
+msgstr "クライアントの証明書（とそのチェーン）と秘密鍵の PEM ファイル"
 
 #: docs/node/settings.md
 msgid "The same, as the bytes of a PKCS #12 archive, and its password"
-msgstr ""
+msgstr "同じものを PKCS #12 アーカイブのバイト列で。およびそのパスワード"
 
 #: docs/node/settings.md
 msgid "none: an encrypted key is a `ConfigurationError`"
-msgstr ""
+msgstr "なし: 暗号化された鍵は `ConfigurationError` になる"
 
 #: docs/node/settings.md
 msgid "The passphrase of the PEM private key"
-msgstr ""
+msgstr "PEM の秘密鍵のパスフレーズ"
 
 #: docs/node/settings.md
 msgid "The name the server's certificate must have"
-msgstr ""
+msgstr "サーバーの証明書になければならない名前"
 
 #: docs/node/settings.md
 msgid "`TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`"
@@ -2367,19 +2367,19 @@ msgstr "`TlsVersion.TLS_1_2` または `TlsVersion.TLS_1_3`"
 
 #: docs/node/settings.md
 msgid "The newest TLS offered"
-msgstr ""
+msgstr "提示する最も新しい TLS"
 
 #: docs/node/settings.md
 msgid "The TLS 1.2 ciphers and the TLS 1.3 suites, in OpenSSL's syntax"
-msgstr ""
+msgstr "TLS 1.2 の暗号と TLS 1.3 の暗号スイート。OpenSSL の構文"
 
 #: docs/node/settings.md
 msgid "The key exchange groups to offer ([post-quantum TLS](1))"
-msgstr ""
+msgstr "提示する鍵交換グループ（[耐量子の TLS](1)）"
 
 #: docs/node/settings.md
 msgid "Send the messages in HTTPS POST requests, not straight over TLS"
-msgstr ""
+msgstr "メッセージを、TLS で直接ではなく、HTTPS の POST リクエストで送信する"
 
 #: docs/node/settings.md
 msgid "`Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML`"
@@ -2387,71 +2387,71 @@ msgstr "`Encoding.TTLV`、`Encoding.JSON`、`Encoding.XML` のいずれか"
 
 #: docs/node/settings.md
 msgid "the one the server prefers"
-msgstr ""
+msgstr "サーバーが優先するもの"
 
 #: docs/node/settings.md
 msgid "The KMIP versions to accept. The server is asked also if there is one."
-msgstr ""
+msgstr "受け入れる KMIP バージョン。1 つしかない場合も、サーバーに問い合わせます。"
 
 #: docs/node/settings.md
 msgid "A credential sent with every request"
-msgstr ""
+msgstr "すべてのリクエストと一緒に送る認証情報"
 
 #: docs/node/settings.md
 msgid "More credentials, of any type: *Credential* structures ([how](1)). From 1.4.0 on."
-msgstr ""
+msgstr "任意の種類の追加の認証情報: *Credential* 構造体（[方法](1)）。1.4.0 以降。"
 
 #: docs/node/settings.md
 msgid "One connection kept open, or one per request (`Connection.PER_REQUEST`)"
-msgstr ""
+msgstr "1 つの接続を開いたままにするか、リクエストごとに 1 つ使うか（`Connection.PER_REQUEST`）"
 
 #: docs/node/settings.md
 msgid "In milliseconds; a fraction of one is rounded up. A negative number is no limit."
-msgstr ""
+msgstr "ミリ秒単位で、端数は切り上げられます。負の数は無制限です。"
 
 #: docs/node/settings.md
 msgid "How long to wait for each read and each write. Also for the connection to open, unless `connectTimeoutMs` says otherwise. 0 is refused, as in the two below."
-msgstr ""
+msgstr "それぞれの読み取りと書き込みを待つ時間。`connectTimeoutMs` で指定しない限り、接続が開くのを待つ時間でもあります。下の 2 つと同じく、0 は拒否されます。"
 
 #: docs/node/settings.md
 msgid "How long to wait for the connection to open, for each address the host has"
-msgstr ""
+msgstr "ホストのアドレスごとに、接続が開くのを待つ時間"
 
 #: docs/node/settings.md
 msgid "The longest a whole exchange may take: writing a request and reading its whole answer"
-msgstr ""
+msgstr "やり取り全体にかけてよい最長の時間: リクエストの書き出しと、そのレスポンス全体の読み取り"
 
 #: docs/node/settings.md
 msgid "no limit"
-msgstr ""
+msgstr "無制限"
 
 #: docs/node/settings.md
 msgid "How long a pool makes a caller wait for a free connection before `PoolTimeout`. 0: it does not wait."
-msgstr ""
+msgstr "`PoolTimeout` になる前に、プールが、空いている接続を呼び出し元に待たせる時間。0: 待たせません。"
 
 #: docs/node/settings.md
 msgid "once more, at once, what only reads"
-msgstr ""
+msgstr "読み取るだけのものを、すぐにもう 1 回"
 
 #: docs/node/settings.md
 msgid "When to send again after the connection failed ([`Retry`](1))"
-msgstr ""
+msgstr "接続が失敗した後、いつ再送するか（[`Retry`](1)）"
 
 #: docs/node/settings.md
 msgid "How to try again to open the first connection; its `also` means nothing"
-msgstr ""
+msgstr "最初の接続を開くことをどう再試行するか。ここでの `also` に意味はない"
 
 #: docs/node/settings.md
 msgid "`timeoutMs` bounds each wait, and `exchangeTimeoutMs` the exchange as a whole. When one runs out the call is a `TimeoutFailure` and the connection is closed; the next request opens another. Opening the connection, waiting for a pool and each new try of `retry` have their own time."
-msgstr ""
+msgstr "`timeoutMs` はそれぞれの待ち時間を、`exchangeTimeoutMs` はやり取り全体を制限します。どちらかが過ぎると、呼び出しは `TimeoutFailure` になり、接続は閉じられ、次のリクエストが別の接続を開きます。接続を開くこと、プールを待つこと、`retry` の新しい試みのそれぞれには、独自の時間があります。"
 
 #: docs/node/settings.md
 msgid "Where KMIP allows two forms, or a server does not follow KMIP, the default is what KMIP says. What a known server needs is its `profile` ([connecting](1)). A [`call`](2) or a [`Batch`](3) comes before the options, and the options before the profile. Every point, and its name in the other languages: [profiles.md](4)."
-msgstr ""
+msgstr "KMIP が 2 つの形を許すところや、サーバーが KMIP に従っていないところでは、デフォルトは KMIP が定めるとおりです。既知のサーバーに必要なものは、その `profile` です（[接続](1)）。[`call`](2) または [`Batch`](3) はオプションより、オプションはプロファイルより優先されます。すべての点と、ほかの言語での名前: [profiles.md](4)。"
 
 #: docs/node/settings.md
 msgid "the standard"
-msgstr ""
+msgstr "標準"
 
 #: docs/node/settings.md
 msgid "The server's [`Profile`](1)"
@@ -2459,71 +2459,71 @@ msgstr ""
 
 #: docs/node/settings.md
 msgid "In JSON and XML, enumeration values by name or as hexadecimal numbers"
-msgstr ""
+msgstr "JSON と XML で、列挙型の値を、名前で書くか、16 進数で書くか"
 
 #: docs/node/settings.md
 msgid "In JSON and XML, a mask by the names of its bits or as its number"
-msgstr ""
+msgstr "JSON と XML で、マスクを、ビットの名前で書くか、数値で書くか"
 
 #: docs/node/settings.md
 msgid "In JSON and XML, KMIP's tags by name or as numbers"
-msgstr ""
+msgstr "JSON と XML で、KMIP のタグを、名前で書くか、番号で書くか"
 
 #: docs/node/settings.md
 msgid "In JSON and XML, the items of the `vendors` as numbers or by name"
-msgstr ""
+msgstr "JSON と XML で、`vendors` のアイテムを、番号で書くか、名前で書くか"
 
 #: docs/node/settings.md
 msgid "In JSON, numbers as JSON numbers or as hexadecimal strings"
-msgstr ""
+msgstr "JSON で、数値を、JSON の数値で書くか、16 進数の文字列で書くか"
 
 #: docs/node/settings.md
 msgid "In JSON, dates as ISO 8601 text or in hexadecimal"
-msgstr ""
+msgstr "JSON で、日付を、ISO 8601 のテキストで書くか、16 進数で書くか"
 
 #: docs/node/settings.md
 msgid "Whether a structure says its type"
-msgstr ""
+msgstr "構造体が型を示すかどうか"
 
 #: docs/node/settings.md
 msgid "Whether an XML message is in KMIP's namespace"
-msgstr ""
+msgstr "XML のメッセージを KMIP の名前空間に入れるかどうか"
 
 #: docs/node/settings.md
 msgid "Whether a response in JSON or XML may also use close forms of KMIP's names, or only the exact ones (`STRICT`)"
-msgstr ""
+msgstr "JSON または XML のレスポンスで、KMIP の名前に近い形も認めるか、正確なものだけを認めるか（`STRICT`）"
 
 #: docs/node/settings.md
 msgid "An attribute of a response that is not as KMIP says: fail the response, or read it without that attribute, kept in `unreadAttributes` (`KEEP`)"
-msgstr ""
+msgstr "KMIP が定めるとおりではない属性がレスポンスにある場合: レスポンスを失敗とするか、その属性を除いて読み取り、`unreadAttributes` に保持するか（`KEEP`）"
 
 #: docs/node/settings.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version, or the error of the connection (`ONLY_REFUSALS`)"
-msgstr ""
+msgstr "*Discover Versions* への読み取れないレスポンスを、そのバージョンの拒否とみなすか、接続のエラーとするか（`ONLY_REFUSALS`）"
 
 #: docs/node/settings.md
 msgid "The products the server is ([`Vendor`](1), or the name): [vendors](2)"
-msgstr ""
+msgstr "サーバーがどの製品か（[`Vendor`](1)、または名前）: [ベンダー](2)"
 
 #: docs/node/settings.md
 msgid "The largest response read, in bytes"
-msgstr ""
+msgstr "読み取る最大のレスポンス（バイト数）"
 
 #: docs/node/settings.md
 msgid "The deepest nesting of structures read; at most 128"
-msgstr ""
+msgstr "読み取る構造体の最も深いネスト。最大 128"
 
 #: docs/node/settings.md
 msgid "A function told of every exchange ([diagnostics](1))"
-msgstr ""
+msgstr "すべてのやり取りが伝えられる関数（[診断](1)）"
 
 #: docs/node/settings.md
 msgid "A function asked about every request before it leaves ([request hook](1))"
-msgstr ""
+msgstr "すべてのリクエストについて、出る前に問い合わせる関数（[リクエストフック](1)）"
 
 #: docs/node/settings.md
 msgid "An answer that arrives whole but is not KMIP is an `InvalidResponse`, whose message says why and where. `keepUnreadAnswer` keeps the start of the answer in the error, as `error.unreadAnswer`: a positive number is how many bytes at most (never more than `UnreadAnswer.MAX`, 1 MiB); a 0, in a call, turns off what the connection keeps. It is off by default because the answer may hold a key or a password. The bytes are in no message, hint, trace or log. Use it to diagnose a server, not in production ([errors](1))."
-msgstr ""
+msgstr "全体が届いたものの KMIP ではないレスポンスは `InvalidResponse` になり、メッセージが理由と位置を示します。`keepUnreadAnswer` は、レスポンスの先頭部分を `error.unreadAnswer` としてエラーに保持します。正の数は最大のバイト数（`UnreadAnswer.MAX`、1 MiB を超えることは決してありません）、呼び出しの 0 は、接続が保持するものを無効にします。レスポンスは鍵またはパスワードを含むことがあるので、デフォルトでは無効です。バイト列は、メッセージ、ヒント、トレース、ログのどれにもありません。本番環境ではなく、サーバーの診断に使ってください（[エラー](1)）。"
 
 #: docs/node/settings.md
 msgid "The response to an operation on one object must name the object its request named. One that names another is an `InvalidResponse`: the server may have mixed up two requests, and may have done what was asked to either object. `IdentifierCheck.OFF`, for the connection or one call, does not compare: only for a server known to write identifiers in a form of its own ([decision 0029](1))."
