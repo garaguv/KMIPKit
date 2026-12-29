@@ -199,7 +199,7 @@ msgstr ""
 
 #: docs/go.md
 msgid "Give `crypto/tls` or `crypto/x509` a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "Dare a `crypto/tls` o a `crypto/x509` una chiave privata che resta nel KMS (dalla 1.3.0)"
 
 #: docs/go.md
 msgid "Know which certificates of the KMS end soon, and have them issued again (from 1.2.0 of the crypto-agility module on)"
@@ -855,7 +855,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.RequestHook`, [the guide](1))."
-msgstr ""
+msgstr "Una regola per le chiavi che il programma chiede di creare al server, in un solo posto: una funzione che vede ogni richiesta prima che parta rifiuta un *Create* che non è di AES e ogni *Create Key Pair*, e mette in un gruppo la chiave di un *Create*. *Register*, *Import*, *Derive Key* e le altre che creano chiavi passano (`Options.RequestHook`, [la guida](1))."
 
 #: bindings/go/examples/README.md
 msgid "Metrics of every call from the events of the trace, and the connections a pool has lent; the module `bindings/go/otel` makes OpenTelemetry metrics and spans of them ([the guide](1)). From 1.2.0 on."
@@ -1043,7 +1043,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`CAFile: \"ca.pem\"`. Then only that authority is trusted, not the system's."
-msgstr ""
+msgstr "`CAFile: \"ca.pem\"`. Allora è attendibile solo quell'autorità, non quelle del sistema."
 
 #: docs/go/connecting.md
 msgid "`InsecureSkipVerification: true` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
@@ -1287,15 +1287,15 @@ msgstr "`EncodingJSON` o `EncodingXML`: `Exchange` riceve quel testo, e ciò che
 
 #: docs/go/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.TLSDetails()`. Asked each time that is."
-msgstr ""
+msgstr "Ciò che ha concordato TLS per la connessione aperta dal trasporto, per `client.TLSDetails()`. Si chiede ogni volta che si chiama quello."
 
 #: docs/go/connecting.md
 msgid "Called before `Exchange` for a call with `CallOptions.ExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true."
-msgstr ""
+msgstr "Chiamato prima di `Exchange` per una chiamata con `CallOptions.ExchangeTimeout`, con ciò che può impiegare quello scambio (negativo: nessun limite). Lo fa rispettare il trasporto, dato che la libreria non può interrompere `Exchange`, e restituisce true."
 
 #: docs/go/connecting.md
 msgid "Such a call fails with `StatusConfiguration`, nothing sent"
-msgstr ""
+msgstr "Una chiamata simile dà l'errore `StatusConfiguration`, senza inviare nulla"
 
 #: docs/go/connecting.md
 msgid "`Receive() ([]byte, error)` and `Reply(response []byte) error`, the interface `Responder`"
@@ -1307,7 +1307,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`Serve` fails with `StatusConfiguration`, nothing sent"
-msgstr ""
+msgstr "`Serve` dà l'errore `StatusConfiguration`, senza inviare nulla"
 
 #: docs/go/connecting.md
 msgid "`MaxMessageSize() int` and `MaxDepth() int`, beside `Receive`"

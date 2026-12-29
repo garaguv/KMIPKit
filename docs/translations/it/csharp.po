@@ -11,7 +11,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](1)); the 22 asked most also start with a shortcut named as in Rust (24 in all), `client.CreateAesKey(256).WithName(\"k\").Send()` ([shortcuts](2)). The server-to-client ones are answered ([guide](3))."
-msgstr ""
+msgstr "Ogni operazione dal client al server di quelle versioni è un metodo di `Client` che prende la sua richiesta ([l'elenco](1)); le 22 più richieste cominciano anche con una scorciatoia chiamata come in Rust (24 in tutto), `client.CreateAesKey(256).WithName(\"k\").Send()` ([scorciatoie](2)). A quelle dal server al client si risponde ([guida](3))."
 
 #: docs/csharp.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by `SslStream` or `HttpClient`."
@@ -99,7 +99,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "**A request** is a plain object: `CreateRequest`, `GetRequest`... A shortcut fills one (`.Request` gives it). Nothing happens until it is sent. Before that it can be checked (`.Validate()`, `client.ValidateRequest(request)`) and printed (`.Preview()`, `client.PreviewRequest(request)`) without a server ([diagnostics](1))."
-msgstr ""
+msgstr "**Una richiesta** è un semplice oggetto: `CreateRequest`, `GetRequest`... Una scorciatoia ne riempie una (la dà `.Request`). Non succede nulla finché non si invia. Prima si può controllare (`.Validate()`, `client.ValidateRequest(request)`) e stampare (`.Preview()`, `client.PreviewRequest(request)`) senza un server ([diagnostica](1))."
 
 #: docs/csharp.md
 msgid "**A response** is an immutable managed object with the fields the specification gives that operation: `response.UniqueIdentifier`, `response.Object`, `response.Data`. It is a copy in .NET memory: it stays valid after the client is disposed."
@@ -111,7 +111,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "**The numbers of the protocol** (tags, enumeration values, mask bits) are `uint` constants in `KmipKit.Spec`: `ObjectType.SymmetricKey`, `Tag.CryptographicLength`. A structure of KMIP that is not a field of a request is an `Item`; the attributes of an object are an `Attributes` list ([requests, responses, attributes and items](1))."
-msgstr ""
+msgstr "**I numeri del protocollo** (tag, valori di enumerazione, bit delle maschere) sono costanti `uint` in `KmipKit.Spec`: `ObjectType.SymmetricKey`, `Tag.CryptographicLength`. Una struttura di KMIP che non è un campo di una richiesta è un `Item`; gli attributi di un oggetto sono un elenco `Attributes` ([richieste, risposte, attributi e item](1))."
 
 #: docs/csharp.md
 msgid "The names are the specification's in C# PascalCase: *Re-key* is `client.ReKey(key)` and `client.ReKey(new ReKeyRequest())`, *Unique Identifier* is `UniqueIdentifier`, *Import* is `client.Import(...)`, and *PKCS#11* *Interface* is `Pkcs11Request.Interface`."
@@ -227,7 +227,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`Encrypt`, `Decrypt`, `NewKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "Un programma che vuole poter passare a un'altra libreria tiene questa dietro una propria interfaccia con le poche cose che fa (`Encrypt`, `Decrypt`, `NewKey`...); [adozione](1) mostra come. Nulla nella libreria lo ostacola: gli identificatori sono testo, e le chiavi e i dati escono come `byte[]`. Ciò che resta dall'altra parte, nel server (le chiavi, i loro nomi e attributi) è di KMIP, non di questa libreria: lo legge qualsiasi altro client KMIP."
 
 #: docs/csharp/install.md
 msgid "Part of the [C# guide](1). What the binding needs, how to add it to a .NET project, how it locates `kmipkit_c`, and how to build or ship it."
@@ -391,11 +391,11 @@ msgstr ""
 
 #: docs/csharp/install.md
 msgid "`kmipkit_c-system`: linked to the system's OpenSSL 3"
-msgstr ""
+msgstr "`kmipkit_c-system`: collegata all'OpenSSL 3 del sistema"
 
 #: docs/csharp/install.md
 msgid "`kmipkit_c-bundled`: OpenSSL built in"
-msgstr ""
+msgstr "`kmipkit_c-bundled`: OpenSSL incluso"
 
 #: docs/csharp/install.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled` takes only that one; `system` on macOS or Windows is an error, as is any other value ([configuration](1)). `Kmip.OpenSslVersion` says which OpenSSL is in use. A fix of OpenSSL reaches the `bundled` library only with a new release of the package ([releases](2)). The names differ from `kmipkit_c` so that a library of your own, with that name, is never mistaken for the package's."
@@ -703,7 +703,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "Everything about a connection is said once, in a `ClientOptions`, and `Client.Connect` reads it:"
-msgstr ""
+msgstr "Tutto di una connessione si dice una volta sola, in un `ClientOptions`, e lo legge `Client.Connect`:"
 
 #: docs/csharp/connecting.md
 msgid "The rest of this page is what to add when the server wants something else. Every property and fluent `With...` setter, with its default, is in [settings](1); when to change each is in [configuration.md](2)."
@@ -739,7 +739,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "`.WithCaFile(\"ca.pem\")`. Then only that authority is trusted, not the system's."
-msgstr ""
+msgstr "`.WithCaFile(\"ca.pem\")`. Allora è attendibile solo quell'autorità, non quelle del sistema."
 
 #: docs/csharp/connecting.md
 msgid "`.WithInsecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
@@ -971,7 +971,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `new KmipException(ErrorKind.Configuration, why)`. The call fails with that kind and `NothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "Un trasporto che scopre, prima di scrivere qualsiasi cosa, che non può inviare (un messaggio troppo grande per il tunnel, un tunnel che non è ancora attivo) lo dice con `new KmipException(ErrorKind.Configuration, why)`. La chiamata dà un errore di quel tipo e `NothingWasSent` è true. Il trasporto non si chiude: lo usa la chiamata successiva. Dalla 1.5.0."
 
 #: docs/csharp/connecting.md
 msgid "A client created with `Client.Over` cannot reconnect or retry on its own. `Exchange` runs synchronously on the calling thread inside the native call ([what such a callback may do](1))."
@@ -987,31 +987,31 @@ msgstr "`Json` o `Xml`: `Exchange` riceve quel testo, e ciò che restituisce si 
 
 #: docs/csharp/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.TlsDetails()`. Asked each time that is."
-msgstr ""
+msgstr "Ciò che ha concordato TLS per la connessione aperta dal trasporto, per `client.TlsDetails()`. Si chiede ogni volta che si chiama quello."
 
 #: docs/csharp/connecting.md
 msgid "Called before `Exchange` for a call with `WithExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true."
-msgstr ""
+msgstr "Chiamato prima di `Exchange` per una chiamata con `WithExchangeTimeout`, con ciò che può impiegare quello scambio (negativo: nessun limite). Lo fa rispettare il trasporto, dato che la libreria non può interrompere `Exchange`, e restituisce true."
 
 #: docs/csharp/connecting.md
 msgid "Such a call fails with `Configuration`, nothing sent"
-msgstr ""
+msgstr "Una chiamata simile dà l'errore `Configuration`, senza inviare nulla"
 
 #: docs/csharp/connecting.md
 msgid "`Receive()` and `Reply(response)`, of the interface `IResponder`"
-msgstr ""
+msgstr "`Receive()` e `Reply(response)`, dell'interfaccia `IResponder`"
 
 #: docs/csharp/connecting.md
 msgid "The next request of the server (null: it closed the connection) and the response to it, for [`client.Serve`](1): the class implements `ITransport` and `IResponder`."
-msgstr ""
+msgstr "La richiesta successiva del server (null: ha chiuso la connessione) e la sua risposta, per [`client.Serve`](1): la classe implementa `ITransport` e `IResponder`."
 
 #: docs/csharp/connecting.md
 msgid "`Serve` fails with `Configuration`, nothing sent"
-msgstr ""
+msgstr "`Serve` dà l'errore `Configuration`, senza inviare nulla"
 
 #: docs/csharp/connecting.md
 msgid "`MaxMessageSize` and `MaxDepth`, of `IResponder`"
-msgstr ""
+msgstr "`MaxMessageSize` e `MaxDepth`, di `IResponder`"
 
 #: docs/csharp/connecting.md
 msgid "The largest request `Receive` may give, and its deepest nesting. A larger one ends `Serve`. Asked once, by `Over`. From 1.5.0 on."
@@ -1023,7 +1023,7 @@ msgstr "Un trasporto su uno stream legge i primi 8 byte della risposta, chiede a
 
 #: docs/csharp/connecting.md
 msgid "For an `AsyncPool` there is `IAsyncTransport`, whose `ExchangeAsync` returns the answer as a `Task<byte[]>`, with the same `Encoding` and `TlsDetails`. The pool keeps the time of each call itself, and tells it to `LimitNextExchange(timeout)`, which returns nothing here: [over a transport of your own](1)."
-msgstr ""
+msgstr "Per un `AsyncPool` c'è `IAsyncTransport`, il cui `ExchangeAsync` restituisce la risposta come `Task<byte[]>`, con gli stessi `Encoding` e `TlsDetails`. Il tempo di ogni chiamata lo fa rispettare il pool stesso, che lo comunica a `LimitNextExchange(timeout)`, che qui non restituisce nulla: [su un tuo trasporto](1)."
 
 #: docs/csharp/requests.md
 msgid "Part of the [C# guide](1). How KMIP concepts look in C#: operation fields, object attributes, and arbitrary KMIP structures."
@@ -1251,7 +1251,7 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `Of` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "Si legge il primo attributo di quel nome, e si dà `null` se l'elenco non ne ha nessuno, o ce l'ha con un tipo diverso da quello che dice KMIP: il suo item è comunque lì, per tag. Uno che è una struttura lancia ciò che lancia `Of` ([qui sotto](1)). I link di KMIP 3.0 (*Private Key Link*, *Next Link*...) sono ognuno un attributo che ha solo la 3.0; *Link* è quello di 2.0 e 2.1."
 
 #: docs/csharp/requests.md
 msgid "An `Item` is an immutable tagged KMIP value (scalar or structure of child items) holding no native memory between calls:"

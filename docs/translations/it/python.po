@@ -659,7 +659,7 @@ msgstr ""
 
 #: bindings/python/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.request_hook`, [the guide](1))."
-msgstr ""
+msgstr "Una regola per le chiavi che il programma chiede di creare al server, in un solo posto: una funzione che vede ogni richiesta prima che parta rifiuta un *Create* che non è di AES e ogni *Create Key Pair*, e mette in un gruppo la chiave di un *Create*. *Register*, *Import*, *Derive Key* e le altre che creano chiavi passano (`Options.request_hook`, [la guida](1))."
 
 #: bindings/python/examples/README.md
 msgid "A column of a database sealed on write and opened on read, through SQLAlchemy (`kmipkit.sqlalchemy.EncryptedString`, [the guide](1)). It needs `kmipkit[sqlalchemy]`, and a server as `envelope.py` does. From 1.2.0 on."
@@ -699,7 +699,7 @@ msgstr "Per `profiles.py`: la porta del secondo server, su `KMIP_HOST`, e se par
 
 #: bindings/python/examples/README.md
 msgid "For `profiles.py`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "Per `profiles.py`: un profilo da caricare prima, dal suo file ([caricare un profilo](1)), che poi `KMIP_PROFILE` può indicare."
 
 #: bindings/python/examples/README.md
 msgid "For `listener.py`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required)."
@@ -939,7 +939,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "A program that does not know which server it talks to can ask it. `client.detect_profile()` sends one *Query* (*Query Server Information*) and gives a `DetectedProfile`: what the server says it is, and the profile there is for it, built in or [loaded](1) ([profiles.md](2)). **It only suggests**: the connection goes on exactly as it was, no setting changes, and no connection ever asks this by itself. The program decides whether to connect again with the profile:"
-msgstr ""
+msgstr "Un programma che non sa con quale server parla può chiederglielo. `client.detect_profile()` invia un solo *Query* (*Query Server Information*) e dà un `DetectedProfile`: cosa dice di essere il server, e il profilo che c'è per esso, integrato o [caricato](1) ([profiles.md](2)). **Suggerisce soltanto**: la connessione continua esattamente com'era, non cambia nessuna impostazione, e nessuna connessione lo chiede mai da sé. Il programma decide se connettersi di nuovo con il profilo:"
 
 #: docs/python/connecting.md
 msgid "What the server wrote, without the spaces around it; `None` for what it did not say."
@@ -983,11 +983,11 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "**A loaded profile belongs to the library** for as long as the program runs: `Profile.find`, `Profile.all()` (after the built-in ones), `detect_profile()` and the hints of the errors see it as they see the built-in ones. It is never freed nor changed, and can be used from any thread."
-msgstr ""
+msgstr "**Un profilo caricato appartiene alla libreria** finché il programma è in esecuzione: `Profile.find`, `Profile.all()` (dopo quelli integrati), `detect_profile()` e i suggerimenti degli errori lo vedono come vedono quelli integrati. Non si libera né si cambia mai, e si può usare da qualsiasi thread."
 
 #: docs/python/connecting.md
 msgid "**A profile sets only the settings of [server compatibility](1)**: never TLS, credentials, the host, the port, `identifier_check` or `keep_unread_answer`."
-msgstr ""
+msgstr "**Un profilo imposta solo le impostazioni di [compatibilità con il server](1)**: mai TLS, le credenziali, l'host, la porta, `identifier_check` o `keep_unread_answer`."
 
 #: docs/python/connecting.md
 msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure. `credentials` is in the options from 1.4.0 on. `add_credential` is for a credential the program gets later, such as the ticket of a *Login*."
