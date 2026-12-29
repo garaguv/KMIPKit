@@ -835,7 +835,7 @@ msgstr "В файле должен быть список **каждого** це
 
 #: docs/node/connecting.md
 msgid "`checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`checkTls` читает файлы и передаёт всё в OpenSSL, как при подключении, и ничего не сохраняет. Ничего не отправляется, и ни одно имя не разрешается, поэтому программа может при запуске сказать, что не так в её конфигурации:"
 
 #: docs/node/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may take KMIP in HTTPS requests too, perhaps on another port, and in JSON or XML:"
