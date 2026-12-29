@@ -15723,791 +15723,791 @@ msgstr "잘못되었을 수 있는 것"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, or has no certificate in PEM"
-msgstr ""
+msgstr "파일을 읽을 수 없거나, 파일에 PEM 형식의 인증서가 없습니다"
 
 #: docs/tls-recipes.md
 msgid "There is no certificate in PEM"
-msgstr ""
+msgstr "PEM 형식의 인증서가 없습니다"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, or has no certificate in PEM, or OpenSSL refuses it"
-msgstr ""
+msgstr "파일을 읽을 수 없거나, PEM 형식의 인증서가 없거나, OpenSSL이 거부합니다"
 
 #: docs/tls-recipes.md
 msgid "The same, of the text"
-msgstr ""
+msgstr "텍스트에 대해 위와 같음"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read or is not a private key in PEM, or the key is of another certificate"
-msgstr ""
+msgstr "파일을 읽을 수 없거나, PEM 형식의 개인 키가 아니거나, 다른 인증서의 키입니다"
 
 #: docs/tls-recipes.md
 msgid "The key is encrypted, and the passphrase is missing or wrong"
-msgstr ""
+msgstr "키가 암호화되어 있는데 패스프레이즈가 없거나 틀립니다"
 
 #: docs/tls-recipes.md
 msgid "It is not a PKCS#12 archive, or has no private key, or not that of its certificate"
-msgstr ""
+msgstr "PKCS#12 아카이브가 아니거나, 개인 키가 없거나, 인증서의 개인 키가 아닙니다"
 
 #: docs/tls-recipes.md
 msgid "The password does not open the archive. In Java it is given with the archive, in `pkcs12`"
-msgstr ""
+msgstr "비밀번호로 아카이브가 열리지 않습니다. Java에서는 아카이브와 함께 `pkcs12`로 넘깁니다"
 
 #: docs/tls-recipes.md
 msgid "It is empty, or not a name a certificate can have"
-msgstr ""
+msgstr "비어 있거나, 인증서에 있을 수 있는 이름이 아닙니다"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL has none of those cipher suites. One it does not know beside others that it does is passed over, as OpenSSL's format has it"
-msgstr ""
+msgstr "OpenSSL에 그 암호 스위트가 하나도 없습니다. 아는 것과 모르는 것이 함께 있으면 OpenSSL의 형식대로 모르는 것은 넘어갑니다"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of them, misspelt or of an algorithm that its FIPS provider lacks: the message says which"
-msgstr ""
+msgstr "OpenSSL에 그중 하나가 없습니다. 철자가 틀렸거나 FIPS 프로바이더에 없는 알고리즘의 것이며, 어느 것인지는 메시지가 알려 줍니다"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of the groups"
-msgstr ""
+msgstr "OpenSSL에 그 그룹 중 하나가 없습니다"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of them: the message says which"
-msgstr ""
+msgstr "OpenSSL에 그중 하나가 없습니다. 어느 것인지는 메시지가 알려 줍니다"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL refuses that version"
-msgstr ""
+msgstr "OpenSSL이 그 버전을 거부합니다"
 
 #: docs/tls-recipes.md
 msgid "It is older than the minimum"
-msgstr ""
+msgstr "최소 버전보다 오래된 것입니다"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, has no revocation list, or has something else in PEM"
-msgstr ""
+msgstr "파일을 읽을 수 없거나, 폐기 목록이 없거나, PEM에 다른 것이 있습니다"
 
 #: docs/tls-recipes.md
 msgid "It is zero (the languages that refuse a zero say it with an error of their own)"
-msgstr ""
+msgstr "0입니다(0을 거부하는 언어는 자체 오류로 알려 줍니다)"
 
 #: docs/tls-recipes.md
 msgid "What to show"
-msgstr ""
+msgstr "보여 줄 것"
 
 #: docs/tls-recipes.md
 msgid "After connecting, the TLS details of the client give the version, the suite and the group: write them in your program's log. They do not give the signature. With one name in the list, a connection means that one; else `openssl s_client -connect kms.example.com:5696` shows it."
-msgstr ""
+msgstr "연결한 뒤 클라이언트의 TLS 세부 정보가 버전, 스위트, 그룹을 알려 줍니다. 프로그램의 로그에 쓰세요. 서명은 알려 주지 않습니다. 목록에 이름이 하나면 연결되었다는 것이 곧 그것이라는 뜻입니다. 아니면 `openssl s_client -connect kms.example.com:5696`이 보여 줍니다."
 
 #: docs/tls-recipes.md
 msgid "What the settings do not cover"
-msgstr ""
+msgstr "이 설정이 다루지 않는 것"
 
 #: docs/tls-recipes.md
 msgid "**Whether a certificate was revoked**, unless you give [the lists](1). The CNSA profile asks for it."
-msgstr ""
+msgstr "[목록](1)을 넘기지 않으면 **인증서가 폐기되었는지 여부**. CNSA 프로필이 이를 요구합니다."
 
 #: docs/tls-recipes.md
 msgid "**The KMS.** It has to have the suite and the group. No real server was tried with these settings."
-msgstr ""
+msgstr "**KMS.** 스위트와 그룹이 KMS에 있어야 합니다. 이 설정으로 시험한 실제 서버는 없습니다."
 
 #: docs/tls-recipes.md
 msgid "**The key lengths of the certificates**: ACM 3.0 and the BSI take RSA only from 3000 bits."
-msgstr ""
+msgstr "**인증서의 키 길이**: ACM 3.0과 BSI는 RSA를 3000비트부터만 받아들입니다."
 
 #: docs/tls-recipes.md
 msgid "What was read"
-msgstr ""
+msgstr "읽은 문서"
 
 #: docs/tls-recipes.md
 msgid "On 2026-12-26, in the publisher's own text:"
-msgstr ""
+msgstr "2026-12-26에 발행 기관의 원문으로 읽었습니다:"
 
 #: docs/tls-recipes.md
 msgid "Document"
-msgstr ""
+msgstr "문서"
 
 #: docs/tls-recipes.md
 msgid "Edition"
-msgstr ""
+msgstr "판"
 
 #: docs/tls-recipes.md
 msgid "[CNSA 2.0 profile for TLS](1), Internet-Draft by the NSA"
-msgstr ""
+msgstr "NSA의 Internet-Draft인 [TLS용 CNSA 2.0 프로필](1)"
 
 #: docs/tls-recipes.md
 msgid "07, 6 December 2026"
-msgstr ""
+msgstr "07, 2026년 12월 6일"
 
 #: docs/tls-recipes.md
 msgid "[ECCG Agreed Cryptographic Mechanisms](1)"
-msgstr ""
+msgstr "[ECCG Agreed Cryptographic Mechanisms](1)"
 
 #: docs/tls-recipes.md
 msgid "3.0, 3 December 2026"
-msgstr ""
+msgstr "3.0, 2026년 12월 3일"
 
 #: docs/tls-recipes.md
 msgid "[BSI TR-02102-2](1), on TLS"
-msgstr ""
+msgstr "TLS에 대한 [BSI TR-02102-2](1)"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [*Transition post-quantique de TLS 1.3*](1) (FT-115)"
-msgstr ""
+msgstr "ANSSI, [*Transition post-quantique de TLS 1.3*](1) (FT-115)"
 
 #: docs/tls-recipes.md
 msgid "1.0, 2 February 2026"
-msgstr ""
+msgstr "1.0, 2026년 2월 2일"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [guide of cryptographic mechanisms](1) (PG-083)"
-msgstr ""
+msgstr "ANSSI, [암호 메커니즘 가이드](1)(PG-083)"
 
 #: docs/tls-recipes.md
 msgid "3.00, 20 March 2026"
-msgstr ""
+msgstr "3.00, 2026년 3월 20일"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [guide of TLS](1) (NT-35)"
-msgstr ""
+msgstr "ANSSI, [TLS 가이드](1)(NT-35)"
 
 #: docs/tls-recipes.md
 msgid "1.2, 26 March 2020"
-msgstr ""
+msgstr "1.2, 2020년 3월 26일"
 
 #: docs/tls-recipes.md
 msgid "**Not read**: the NSA's FAQ on CNSA 2.0, whose site refuses automated reading ([what that leaves open](1)); part 1 of TR-02102; ANSSI's statement on elliptic curves of December 2026, whose page came empty."
-msgstr ""
+msgstr "**읽지 못한 것**: 자동 읽기를 거부하는 사이트에 있는 NSA의 CNSA 2.0 FAQ([그래서 확인되지 않은 것](1)), TR-02102의 1부, 페이지가 비어 있던 ANSSI의 2026년 12월 타원 곡선에 대한 성명."
 
 #: docs/tls-recipes.md
 msgid "[`crates/kmipkit/tests/tls_recipes.rs`](1) connects with each row to a server of the tests, which asks for a client certificate, and reads the version, the suite and the group agreed on. The server takes one signature algorithm and no other, so a connection means both sides signed with it. A server that has only classical groups must be refused by the rows that have none, and one with a certificate of another algorithm by all. The tests that need ML-KEM or ML-DSA say that they were not tried where OpenSSL is older than 3.5. The revocation lists are tried in [`tls.rs`](2), with a chain of three."
-msgstr ""
+msgstr "[`crates/kmipkit/tests/tls_recipes.rs`](1)는 행마다의 설정으로, 클라이언트 인증서를 요구하는 테스트 서버에 연결해서 협상한 버전, 스위트, 그룹을 읽습니다. 서버는 서명 알고리즘 하나만 받으므로, 연결되었다는 것은 양쪽이 그것으로 서명했다는 뜻입니다. 고전적인 그룹만 있는 서버는 그런 그룹이 없는 행에서 거부되어야 하고, 다른 알고리즘의 인증서를 가진 서버는 모든 행에서 거부되어야 합니다. ML-KEM이나 ML-DSA가 필요한 테스트는 OpenSSL이 3.5보다 오래되면 시험하지 않았다고 알려 줍니다. 폐기 목록은 [`tls.rs`](2)에서 인증서 세 개짜리 체인으로 시험합니다."
 
 #: docs/tls-recipes.md
 msgid "Run on 2026-12-26 on Linux with OpenSSL 3.5.5, and again with a FIPS provider compiled from the source of OpenSSL 3.6.3, which is not a validated module. The day after, both ways too with OpenSSL 4.0.4, which the [packages have inside](1) from 1.5.1 on. The tests are of the Rust library; the other seven languages use it through its C interface, with the same settings."
-msgstr ""
+msgstr "2026-12-26에 Linux에서 OpenSSL 3.5.5로 실행했고, OpenSSL 3.6.3의 소스에서 컴파일한 FIPS 프로바이더로도 다시 실행했습니다. 이 프로바이더는 검증된 모듈이 아닙니다. 다음 날에는 1.5.1부터 [패키지에 들어 있는](1) OpenSSL 4.0.4로 두 방식 모두 실행했습니다. 테스트는 Rust 라이브러리의 것입니다. 나머지 일곱 언어는 C 인터페이스를 통해 같은 설정으로 이를 사용합니다."
 
 #: SECURITY.md
 msgid "Security policy"
-msgstr ""
+msgstr "보안 정책"
 
 #: SECURITY.md
 msgid "KMIPKit carries cryptographic keys and credentials between an application and a key management server. A defect in it can expose them."
-msgstr ""
+msgstr "KMIPKit은 애플리케이션과 키 관리 서버 사이에서 암호 키와 자격 증명을 나릅니다. 결함이 있으면 이들이 노출될 수 있습니다."
 
 #: SECURITY.md
 msgid "Reporting a vulnerability"
-msgstr ""
+msgstr "취약점 신고하기"
 
 #: SECURITY.md
 msgid "**Do not open a public issue.** Report it privately with GitHub's [private vulnerability reporting](1): on the repository's page, *Security*, then *Report a vulnerability*."
-msgstr ""
+msgstr "**공개 이슈를 열지 마세요.** GitHub의 [비공개 취약점 신고](1)로 알려 주세요. 저장소의 페이지에서 *Security*, 그다음 *Report a vulnerability*를 선택합니다."
 
 #: SECURITY.md
 msgid "Say what you found, how to reproduce it (a message, a program, the input a fuzzer found), which release or commit you used, and what you think an attacker gains."
-msgstr ""
+msgstr "무엇을 발견했는지, 어떻게 재현하는지(메시지, 프로그램, 퍼저가 찾은 입력), 어떤 릴리스나 커밋을 썼는지, 공격자가 무엇을 얻는다고 생각하는지 적어 주세요."
 
 #: SECURITY.md
 msgid "What to expect"
-msgstr ""
+msgstr "신고한 뒤의 절차"
 
 #: SECURITY.md
 msgid "The project has one maintainer and makes no promise of response times. The maintainer will acknowledge the report, keep you informed of what is done with it, and credit you in the fix unless you prefer otherwise."
-msgstr ""
+msgstr "이 프로젝트의 관리자는 한 명이며 응답 시간을 약속하지 않습니다. 관리자는 신고를 받았다고 알리고, 처리 상황을 계속 알려 주며, 원하지 않는다고 하지 않는 한 수정 사항에 신고자의 이름을 밝힙니다."
 
 #: SECURITY.md
 msgid "There is no bug bounty and no fixed disclosure timetable."
-msgstr ""
+msgstr "버그 포상금이나 정해진 공개 일정은 없습니다."
 
 #: SECURITY.md
 msgid "Supported versions"
-msgstr ""
+msgstr "지원하는 버전"
 
 #: SECURITY.md
 msgid "Supported"
-msgstr ""
+msgstr "지원 여부"
 
 #: SECURITY.md
 msgid "Each of the seven (Rust, C, Java, C#, C++, Python, Go)"
-msgstr ""
+msgstr "일곱 언어 각각(Rust, C, Java, C#, C++, Python, Go)"
 
 #: SECURITY.md
 msgid "Its latest release: 1.5.1"
-msgstr ""
+msgstr "최신 릴리스: 1.5.1"
 
 #: SECURITY.md
 msgid "Node.js (`kmipkit` and `kmipkit-agility` of npm)"
-msgstr ""
+msgstr "Node.js(npm의 `kmipkit`과 `kmipkit-agility`)"
 
 #: SECURITY.md
 msgid "Crypto-agility (`kmipkit-agility`, in every language)"
-msgstr ""
+msgstr "암호 민첩성(모든 언어의 `kmipkit-agility`)"
 
 #: SECURITY.md
 msgid "The profile probe (`kmipkit-probe`)"
-msgstr ""
+msgstr "프로필 프로브(`kmipkit-probe`)"
 
 #: SECURITY.md
 msgid "The command line (`kmipkit-cli`), the Spring Boot starter and `KmipKit.AspNetCore`"
-msgstr ""
+msgstr "명령줄(`kmipkit-cli`), Spring Boot 스타터, `KmipKit.AspNetCore`"
 
 #: SECURITY.md
 msgid "The plugins of the editors"
-msgstr ""
+msgstr "편집기의 플러그인"
 
 #: SECURITY.md
 msgid "Their latest release: 1.5.0"
-msgstr ""
+msgstr "최신 릴리스: 1.5.0"
 
 #: SECURITY.md
 msgid "The Terraform provider"
-msgstr ""
+msgstr "Terraform 프로바이더"
 
 #: SECURITY.md
 msgid "The image for Kubernetes"
-msgstr ""
+msgstr "Kubernetes용 이미지"
 
 #: SECURITY.md
 msgid "The PKCS#11 module"
-msgstr ""
+msgstr "PKCS#11 모듈"
 
 #: SECURITY.md
 msgid "Earlier releases, every 0.x among them, get no fixes: upgrade to the latest."
-msgstr ""
+msgstr "모든 0.x를 포함해 이전 릴리스에는 수정이 제공되지 않습니다. 최신 버전으로 업그레이드하세요."
 
 #: SECURITY.md
 msgid "The latest release of each package gets security fixes, as a PATCH released as soon as it is ready, from `main` or from a `hotfix/` branch cut from the release's tag ([what is supported](1), [branching](2)). The fix of a reported vulnerability is prepared in private, in the temporary private fork of its draft security advisory, not in a public pull request, until its release is out."
-msgstr ""
+msgstr "패키지마다 최신 릴리스에 보안 수정을 제공합니다. `main`이나 릴리스의 태그에서 만든 `hotfix/` 브랜치에서, 준비되는 대로 PATCH로 릴리스합니다([지원하는 것](1), [브랜치](2)). 신고된 취약점의 수정은 릴리스가 나올 때까지 공개 pull request가 아니라, 보안 권고 초안의 임시 비공개 포크에서 비공개로 준비합니다."
 
 #: SECURITY.md
 msgid "Scope"
-msgstr ""
+msgstr "범위"
 
 #: SECURITY.md
 msgid "In scope, in the code of this repository and in the files a release ships:"
-msgstr ""
+msgstr "이 저장소의 코드와 릴리스가 제공하는 파일에서 범위에 속하는 것:"
 
 #: SECURITY.md
 msgid "anything a KMIP server, or anyone on the network, can send that makes the library crash, hang, read or write memory it should not, or misreport what the server answered;"
-msgstr ""
+msgstr "KMIP 서버나 네트워크의 누군가가 보내서, 라이브러리가 비정상 종료하거나, 멈추거나, 읽거나 써서는 안 되는 메모리에 접근하거나, 서버의 응답을 잘못 알려 주게 하는 모든 것"
 
 #: SECURITY.md
 msgid "a secret (key material, a password, plaintext) shown in a trace, a preview, a line of the library's logs, an error message or `Debug` output, or left in memory where [docs/secrets.md](1) says it is erased;"
-msgstr ""
+msgstr "트레이스, 미리 보기, 라이브러리의 로그 줄, 오류 메시지, `Debug` 출력에 나타나거나, [docs/secrets.md](1)가 지운다고 한 메모리에 남아 있는 시크릿(키 자료, 비밀번호, 평문)"
 
 #: SECURITY.md
 msgid "a TLS connection accepted that should have been refused: a certificate or a host name not verified, a protocol older than TLS 1.2;"
-msgstr ""
+msgstr "거부했어야 하는데 받아들인 TLS 연결: 검증하지 않은 인증서나 호스트 이름, TLS 1.2보다 오래된 프로토콜"
 
 #: SECURITY.md
 msgid "a request sent twice that the library says it does not repeat;"
-msgstr ""
+msgstr "라이브러리가 반복하지 않는다고 했는데 두 번 보낸 요청"
 
 #: SECURITY.md
 msgid "memory errors in the C ABI or in a binding, for a caller that keeps the rules of the header;"
-msgstr ""
+msgstr "헤더의 규칙을 지키는 호출자에게 생기는, C ABI나 바인딩의 메모리 오류"
 
 #: SECURITY.md
 msgid "anything in the build, the generated code or the workflows that would let someone else change what is built;"
-msgstr ""
+msgstr "빌드, 생성된 코드, 워크플로에서 다른 사람이 빌드 결과를 바꿀 수 있게 하는 모든 것"
 
 #: SECURITY.md
 msgid "a known vulnerability of OpenSSL in a file a release ships with OpenSSL built in: the macOS and Windows archives of the C libraries, of the probe and of the command line; the Python wheels, the jars, the NuGet and the npm packages; the Terraform provider, the PKCS#11 module and the image for Kubernetes. There the OpenSSL is the project's to update, with a new release of each package that carries it ([OpenSSL in the prebuilt libraries](1), [what is supported](2))."
-msgstr ""
+msgstr "OpenSSL을 넣어 빌드한 릴리스 파일에 있는, OpenSSL의 알려진 취약점: C 라이브러리, 프로브, 명령줄의 macOS와 Windows 아카이브. Python 휠, jar, NuGet 패키지, npm 패키지. Terraform 프로바이더, PKCS#11 모듈, Kubernetes용 이미지. 여기 있는 OpenSSL은 이 프로젝트가 업데이트해야 하며, 이를 담은 패키지마다 새 릴리스를 냅니다([미리 빌드한 라이브러리의 OpenSSL](1), [지원하는 것](2))."
 
 #: SECURITY.md
 msgid "Not vulnerabilities of this project, though worth knowing:"
-msgstr ""
+msgstr "이 프로젝트의 취약점은 아니지만 알아 둘 만한 것:"
 
 #: SECURITY.md
 msgid "what a particular KMIP server does wrong: report it to its vendor (the differences this project has found are in [docs/interop/](1));"
-msgstr ""
+msgstr "특정 KMIP 서버가 잘못하는 것: 그 벤더에 신고하세요(이 프로젝트가 발견한 차이는 [docs/interop/](1)에 있습니다)"
 
 #: SECURITY.md
 msgid "vulnerabilities in OpenSSL where the library uses the system's: built from source, and the Linux archives of the C libraries, of the probe and of the command line. The system's updates fix them;"
-msgstr ""
+msgstr "라이브러리가 시스템의 OpenSSL을 사용하는 곳의 OpenSSL 취약점: 소스에서 빌드한 것, 그리고 C 라이브러리, 프로브, 명령줄의 Linux 아카이브. 시스템의 업데이트로 해결됩니다"
 
 #: SECURITY.md
 msgid "the effects of options that say what they do: `insecure_skip_verification`, `insecure_accept_anyone`;"
-msgstr ""
+msgstr "이름 그대로 동작하는 옵션의 결과: `insecure_skip_verification`, `insecure_accept_anyone`"
 
 #: SECURITY.md
 msgid "the limits already listed under \"What is not erased\" in [docs/secrets.md](1);"
-msgstr ""
+msgstr "[docs/secrets.md](1)의 \"지우지 않는 것\"에 이미 나온 한계"
 
 #: SECURITY.md
 msgid "the fake server of the tests (`kmipkit-test-server`), which is not meant to face a network."
-msgstr ""
+msgstr "네트워크에 노출하기 위한 것이 아닌, 테스트용 테스트 서버(`kmipkit-test-server`)"
 
 #: SECURITY.md
 msgid "More information"
-msgstr ""
+msgstr "추가 정보"
 
 #: SECURITY.md
 msgid "The threat model, what is parsed from the network and how it is fuzzed, where `unsafe` code is, and the checks that run on every change are in [docs/evaluating/security.md](1)."
-msgstr ""
+msgstr "위협 모델, 네트워크에서 받아 해석하는 것과 그 퍼징 방법, `unsafe` 코드가 있는 곳, 변경마다 실행하는 검사는 [docs/evaluating/security.md](1)에 있습니다."
 
 #: docs/versioning.md
 msgid "Handling KMIP versions"
-msgstr ""
+msgstr "KMIP 버전 다루기"
 
 #: docs/versioning.md
 msgid "KMIPKit supports KMIP **2.0**, **2.1** and **3.0** in one code base, and a program written against it works with a server of any of the three. The first part of this page is what a program sees; the second, from [The model](1) on, is how the library is built and the rules for whoever changes it. It is the same in every language; the code is Rust."
-msgstr ""
+msgstr "KMIPKit은 KMIP **2.0**, **2.1**, **3.0**을 코드 베이스 하나로 지원하며, 이를 사용해 작성한 프로그램은 셋 중 어느 버전의 서버와도 동작합니다. 이 페이지의 앞부분은 프로그램에 보이는 것이고, [모델](1)부터의 뒷부분은 라이브러리를 만든 방식과 이를 바꾸는 사람을 위한 규칙입니다. 모든 언어에서 같으며, 코드는 Rust입니다."
 
 #: docs/versioning.md
 msgid "KMIP 1.x is not supported. KMIP 3.0 is still a draft at OASIS, and what the library has of it follows the draft."
-msgstr ""
+msgstr "KMIP 1.x는 지원하지 않습니다. KMIP 3.0은 OASIS에서 아직 초안이며, 라이브러리에 있는 3.0의 내용은 초안을 따릅니다."
 
 #: docs/versioning.md
 msgid "Which version a connection speaks"
-msgstr ""
+msgstr "연결이 사용하는 버전"
 
 #: docs/versioning.md
 msgid "One connection speaks one version, from its first message to its last."
-msgstr ""
+msgstr "연결 하나는 첫 메시지부터 마지막까지 버전 하나를 사용합니다."
 
 #: docs/versioning.md
 msgid "When connecting, the client asks the server which versions it speaks (*Discover Versions*) and takes the first of the server's list that the client also speaks. The server lists them in its order of preference: Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 list the newest first, so with them that is the newest both have."
-msgstr ""
+msgstr "연결할 때 클라이언트는 서버에 어떤 버전을 사용하는지 묻고(*Discover Versions*), 서버의 목록에서 클라이언트도 사용하는 첫 번째 것을 고릅니다. 서버는 선호하는 순서로 나열합니다. Cosmian KMS 5.30.0과 Utimaco ESKM 8.54.9는 최신 것부터 나열하므로, 이들과는 양쪽에 있는 최신 버전이 됩니다."
 
 #: docs/versioning.md
 msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered)."
-msgstr ""
+msgstr "서버에 그중 하나도 없으면 연결이 실패합니다(`Error::NoCommonVersion`, 서버가 제안한 버전 포함)."
 
 #: docs/versioning.md
 msgid "When the connection is lost and opened again, it speaks the version agreed the first time, without asking again. The connections of a pool all speak the version the first one agreed."
-msgstr ""
+msgstr "연결이 끊겨서 다시 열 때는 다시 묻지 않고 처음 협상한 버전을 사용합니다. 풀의 연결은 모두 첫 연결이 협상한 버전을 사용합니다."
 
 #: docs/versioning.md
 msgid "Agrees only on one of these."
-msgstr ""
+msgstr "이 중 하나로만 협상합니다."
 
 #: docs/versioning.md
 msgid "The program must not speak one the library has."
-msgstr ""
+msgstr "라이브러리에 있는 버전 중 프로그램이 사용해서는 안 되는 것이 있을 때."
 
 #: docs/versioning.md
 msgid "Speaks this one, and asks nothing."
-msgstr ""
+msgstr "이 버전을 사용하고 아무것도 묻지 않습니다."
 
 #: docs/versioning.md
 msgid "The server does not answer *Discover Versions*."
-msgstr ""
+msgstr "서버가 *Discover Versions*에 응답하지 않을 때."
 
 #: docs/versioning.md
 msgid "What a program sees of the differences"
-msgstr ""
+msgstr "버전의 차이 중 프로그램에 보이는 것"
 
 #: docs/versioning.md
 msgid "Nothing, most of the time: a call is written once, and the library writes the message as the connection's version wants it. *Name* is a structure in 2.x and a text in 3.0, and a batch is laid out differently in 3.0: the same `.name(\"backups\")` and the same `client.batch()` produce each."
-msgstr ""
+msgstr "대부분은 아무것도 보이지 않습니다. 호출은 한 번만 작성하고, 라이브러리가 연결의 버전에 맞게 메시지를 씁니다. *Name*은 2.x에서는 구조체이고 3.0에서는 텍스트이며, 3.0의 배치는 구성이 다릅니다. 같은 `.name(\"backups\")`와 같은 `client.batch()`가 각각을 만들어 냅니다."
 
 #: docs/versioning.md
 msgid "What does show:"
-msgstr ""
+msgstr "보이는 것은 다음과 같습니다:"
 
 #: docs/versioning.md
 msgid "An operation the version does not have (*Ping* in 2.0, *Deactivate* before 3.0)"
-msgstr ""
+msgstr "그 버전에 없는 작업(2.0의 *Ping*, 3.0 전의 *Deactivate*)"
 
 #: docs/versioning.md
 msgid "The call fails before anything is sent: `Operation Deactivate does not exist in KMIP 2.1`. [Every call](1) says which versions have it."
-msgstr ""
+msgstr "호출이 아무것도 보내기 전에 실패합니다: `Operation Deactivate does not exist in KMIP 2.1`. 어느 버전에 있는지는 [모든 호출](1)에 있습니다."
 
 #: docs/versioning.md
 msgid "A value the version does not have (an object type, an algorithm, a way to refer to an object by name)"
-msgstr ""
+msgstr "그 버전에 없는 값(객체 타입, 알고리즘, 객체를 이름으로 가리키는 방법)"
 
 #: docs/versioning.md
 msgid "The same: `a Name Reference does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "위와 같음: `a Name Reference does not exist in KMIP 2.1`."
 
 #: docs/versioning.md
 msgid "A value the library does not know (a newer version's, or a vendor's) in a response"
-msgstr ""
+msgstr "응답에 있는, 라이브러리가 모르는 값(더 새로운 버전이나 벤더의 것)"
 
 #: docs/versioning.md
 msgid "It is kept as its number; the response is read ([vendors.md](1))."
-msgstr ""
+msgstr "숫자 그대로 보관하며, 응답은 읽습니다([vendors.md](1))."
 
 #: docs/versioning.md
 msgid "The error is of the kind `InvalidRequest`: nothing was sent, and it says which version the thing does not exist in. `call.validate()` makes the same check without sending ([diagnostics.md](1))."
-msgstr ""
+msgstr "오류의 종류는 `InvalidRequest`입니다. 아무것도 보내지 않았으며, 어느 버전에 없는지 알려 줍니다. `call.validate()`는 보내지 않고 같은 확인을 합니다([diagnostics.md](1))."
 
 #: docs/versioning.md
 msgid "What exists in which version can be asked of the library itself, without a connection: [In code](1)."
-msgstr ""
+msgstr "어느 버전에 무엇이 있는지는 연결 없이 라이브러리 자체에 물을 수 있습니다: [코드에서](1)."
 
 #: docs/versioning.md
 msgid "The rest of this page is for contributors. Getting version handling wrong is the easiest way to make the code unreadable, so it sets firm rules. The reasoning is in [decision 0004](1)."
-msgstr ""
+msgstr "이 페이지의 나머지는 기여자를 위한 것입니다. 버전을 잘못 다루는 것은 코드를 읽을 수 없게 만드는 가장 쉬운 방법이므로 엄격한 규칙을 둡니다. 근거는 [결정 0004](1)에 있습니다."
 
 #: docs/versioning.md
 msgid "The model"
-msgstr ""
+msgstr "모델"
 
 #: docs/versioning.md
 msgid "There is **one** type per KMIP concept, covering all versions: one `Tag` enum, one `ObjectType` enum, one `CreateRequest` struct. There are no per-version copies such as `v2_1::CreateRequest`."
-msgstr ""
+msgstr "KMIP의 개념마다 모든 버전을 다루는 타입이 **하나** 있습니다: `Tag` 열거형 하나, `ObjectType` 열거형 하나, `CreateRequest` 구조체 하나. `v2_1::CreateRequest` 같은 버전별 사본은 없습니다."
 
 #: docs/versioning.md
 msgid "Every generated tag, enumeration value and mask bit carries a `VersionSet` saying in which versions it exists."
-msgstr ""
+msgstr "생성된 모든 태그, 열거형 값, 마스크 비트에는 어느 버전에 있는지를 나타내는 `VersionSet`이 있습니다."
 
 #: docs/versioning.md
 msgid "Every encode and decode function receives the `Version` it works for, as an explicit argument. There is no global or implicit \"current version\"."
-msgstr ""
+msgstr "모든 인코딩과 디코딩 함수는 대상 `Version`을 명시적인 인수로 받습니다. 전역이거나 암시적인 \"현재 버전\"은 없습니다."
 
 #: docs/versioning.md
 msgid "Where each kind of difference lives"
-msgstr ""
+msgstr "차이의 종류마다 두는 곳"
 
 #: docs/versioning.md
 msgid "Kind of difference"
-msgstr ""
+msgstr "차이의 종류"
 
 #: docs/versioning.md
 msgid "Where it is handled"
-msgstr ""
+msgstr "처리하는 곳"
 
 #: docs/versioning.md
 msgid "A tag, value or mask bit exists only in some versions"
-msgstr ""
+msgstr "태그, 값, 마스크 비트가 일부 버전에만 있음"
 
 #: docs/versioning.md
 msgid "`ObjectType::User` is 3.0 only"
-msgstr ""
+msgstr "`ObjectType::User`는 3.0에만 있음"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet`. Encoding a value outside its versions is an error."
-msgstr ""
+msgstr "생성된 `VersionSet`. 해당 버전이 아닌 곳에서 값을 인코딩하면 오류입니다."
 
 #: docs/versioning.md
 msgid "A tag changes type between versions"
-msgstr ""
+msgstr "버전에 따라 태그의 타입이 바뀜"
 
 #: docs/versioning.md
 msgid "*Name* is a Structure in 2.x and a Text String in 3.0; *Unique Identifier* is a Text String in 2.x and an Identifier in 3.0"
-msgstr ""
+msgstr "*Name*은 2.x에서 Structure이고 3.0에서 Text String. *Unique Identifier*는 2.x에서 Text String이고 3.0에서 Identifier"
 
 #: docs/versioning.md
 msgid "The type of that value in `protocol` (`attributes::Name`, `Identifier`), with an exhaustive `match` on `Version`. The specification's tag tables do not record types, so this is not generated."
-msgstr ""
+msgstr "`Version`에 대한 빠짐없는 `match`가 있는, `protocol`에 있는 그 값의 타입(`attributes::Name`, `Identifier`). 명세의 태그 표에는 타입이 없으므로 생성하지 않습니다."
 
 #: docs/versioning.md
 msgid "A concept is modelled differently"
-msgstr ""
+msgstr "개념의 모델이 다름"
 
 #: docs/versioning.md
 msgid "2.x has one *Link* attribute with a *Link Type*; 3.0 has one attribute per kind of link"
-msgstr ""
+msgstr "2.x에는 *Link Type*이 있는 *Link* 속성 하나가 있고, 3.0에는 링크의 종류마다 속성이 하나씩 있음"
 
 #: docs/versioning.md
 msgid "Both models exist as they are in the specification (`Attribute::Link`, `Attribute::PublicKeyLink`, ...); each is only valid in its versions. Unifying them is the job of the fluent `client` layer."
-msgstr ""
+msgstr "두 모델 모두 명세에 있는 그대로 있으며(`Attribute::Link`, `Attribute::PublicKeyLink`, ...), 각각 해당 버전에서만 유효합니다. 이를 통합하는 것은 플루언트 `client` 계층의 일입니다."
 
 #: docs/versioning.md
 msgid "An object exists only in some versions"
-msgstr ""
+msgstr "객체가 일부 버전에만 있음"
 
 #: docs/versioning.md
 msgid "The credential objects (*Password Credential*, ...) and the *Seed Private Key* key format are 3.0 only"
-msgstr ""
+msgstr "자격 증명 객체(*Password Credential*, ...)와 *Seed Private Key* 키 형식은 3.0에만 있음"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet` of the object's tag and of the *Key Format Type* value; `protocol::objects` has no version comparison of its own."
-msgstr ""
+msgstr "객체의 태그와 *Key Format Type* 값의 생성된 `VersionSet`. `protocol::objects`에는 자체 버전 비교가 없습니다."
 
 #: docs/versioning.md
 msgid "A tag becomes reserved"
-msgstr ""
+msgstr "태그가 예약됨"
 
 #: docs/versioning.md
 msgid "*Batch Count* is reserved in 3.0"
-msgstr ""
+msgstr "*Batch Count*는 3.0에서 예약됨"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet` (the tag simply is not in 3.0). `fields::Reader` and `fields::Writer` refuse to read or write a tag outside its versions, so most such differences need no code at all."
-msgstr ""
+msgstr "생성된 `VersionSet`(태그가 3.0에 없을 뿐입니다). `fields::Reader`와 `fields::Writer`는 해당 버전이 아닌 태그를 읽거나 쓰기를 거부하므로, 이런 차이에는 대부분 코드가 전혀 필요 없습니다."
 
 #: docs/versioning.md
 msgid "The message layout changes"
-msgstr ""
+msgstr "메시지의 구성이 바뀜"
 
 #: docs/versioning.md
 msgid "3.0 drops *Batch Count* and *Unique Batch Item ID* and matches batch items by position"
-msgstr ""
+msgstr "3.0은 *Batch Count*와 *Unique Batch Item ID*를 없애고 배치 항목을 위치로 맞춤"
 
 #: docs/versioning.md
 msgid "`protocol::message`, and only there (its module documentation has the full table)."
-msgstr ""
+msgstr "`protocol::message`, 오직 거기에만(전체 표는 모듈의 문서에 있습니다)."
 
 #: docs/versioning.md
 msgid "An operation's payload changes"
-msgstr ""
+msgstr "작업의 페이로드가 바뀜"
 
 #: docs/versioning.md
 msgid "*Unique Identifier* is optional in the requests of 2.x (ID Placeholder) and required in 3.0"
-msgstr ""
+msgstr "*Unique Identifier*는 2.x의 요청에서 선택 사항이고(ID Placeholder) 3.0에서 필수임"
 
 #: docs/versioning.md
 msgid "A field *kind* with an exhaustive `match` on `Version`, used in that operation's table: `Target` in `protocol/layout.rs` for this rule, which many operations share; a kind local to the operation's file otherwise (`Reason` in `revoke.rs`)."
-msgstr ""
+msgstr "`Version`에 대한 빠짐없는 `match`가 있는 필드의 *종류(kind)*. 그 작업의 표에서 사용합니다. 많은 작업이 공유하는 이 규칙에는 `protocol/layout.rs`의 `Target`, 그 밖에는 작업의 파일에만 있는 종류입니다(`revoke.rs`의 `Reason`)."
 
 #: docs/versioning.md
 msgid "**No scattered version checks.** Do not write `if version.major() >= 3` in random places. Version logic goes in the location given by the table above."
-msgstr ""
+msgstr "**버전 확인을 흩어 놓지 않습니다.** 아무 데나 `if version.major() >= 3`을 쓰지 마세요. 버전에 대한 논리는 위의 표가 정한 곳에 둡니다."
 
 #: docs/versioning.md
 msgid "**Match exhaustively.** When behaviour differs, `match` on `Version` and list every version. Adding a version must produce compile errors at every place that needs a decision."
-msgstr ""
+msgstr "**빠짐없이 맞춥니다.** 동작이 다르면 `Version`에 `match`를 쓰고 모든 버전을 나열하세요. 버전을 추가하면 결정이 필요한 모든 곳에서 컴파일 오류가 나야 합니다."
 
 #: docs/versioning.md
 msgid "**Cite every version.** Doc comments name the specification section for each version they implement."
-msgstr ""
+msgstr "**모든 버전을 인용합니다.** 문서 주석에는 구현하는 버전마다 명세의 절을 적습니다."
 
 #: docs/versioning.md
 msgid "**Fail clearly.** Using something unavailable in the negotiated version returns an error that says what does not exist and in which version, for example `Operation Deactivate does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "**분명하게 실패합니다.** 협상한 버전에 없는 것을 사용하면, 무엇이 어느 버전에 없는지 알려 주는 오류를 반환합니다. 예를 들어 `Operation Deactivate does not exist in KMIP 2.1`입니다."
 
 #: docs/versioning.md
 msgid "**Unknown values are not fatal.** Servers may send values from newer versions or vendor extensions. Generated enums only list the values the specification defines (`ObjectType::from_value` returns `None` for others); the protocol layer keeps unknown values as raw numbers instead of failing to decode the whole message. Masks keep undefined bits."
-msgstr ""
+msgstr "**모르는 값은 치명적이지 않습니다.** 서버는 더 새로운 버전이나 벤더 확장의 값을 보낼 수 있습니다. 생성된 열거형에는 명세가 정의한 값만 있습니다(다른 값에 대해 `ObjectType::from_value`는 `None`을 반환합니다). 프로토콜 계층은 메시지 전체의 디코딩에 실패하는 대신 모르는 값을 숫자 그대로 보관합니다. 마스크는 정의되지 않은 비트를 유지합니다."
 
 #: docs/versioning.md
 msgid "Adding a new KMIP version"
-msgstr ""
+msgstr "새 KMIP 버전 추가하기"
 
 #: docs/versioning.md
 msgid "Add the variant to `Version` and fix every resulting compile error."
-msgstr ""
+msgstr "`Version`에 항목을 추가하고, 그 결과 생기는 모든 컴파일 오류를 고칩니다."
 
 #: docs/versioning.md
 msgid "Add the specification documents and extract the tables into `spec/`."
-msgstr ""
+msgstr "명세 문서를 추가하고 표를 `spec/`으로 추출합니다."
 
 #: docs/versioning.md
 msgid "Regenerate; review the diff of `VersionSet`s."
-msgstr ""
+msgstr "다시 생성하고, `VersionSet`의 diff를 검토합니다."
 
 #: docs/versioning.md
 msgid "Walk through the specification's change log and update `protocol::message` and each affected operation."
-msgstr ""
+msgstr "명세의 변경 기록을 따라가며 `protocol::message`와 영향을 받는 작업을 각각 업데이트합니다."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Upgrading from 1.4.0 to 1.5.0"
-msgstr ""
+msgstr "1.4.0에서 1.5.0으로 업그레이드하기"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What a program written for 1.4.0 has to change. 1.5.0 is the one MINOR version that breaks a program: it makes the eight languages do the same ([why](1)). This page has what most programs meet. **The whole list is in the changelog of each package**, under *Changed*, first word *Breaking*, with what to write now; each language below links to its own."
-msgstr ""
+msgstr "1.4.0용으로 작성한 프로그램이 바꿔야 하는 것입니다. 1.5.0은 프로그램의 호환성을 깨는 유일한 MINOR 버전입니다. 여덟 언어가 똑같이 동작하게 하기 위해서입니다([이유](1)). 이 페이지에는 대부분의 프로그램이 만나는 것이 있습니다. **전체 목록은 패키지마다의 변경 이력에 있습니다.** *Changed* 아래에 *Breaking*으로 시작하는 항목이며, 이제 무엇을 써야 하는지도 있습니다. 아래의 언어마다 해당하는 변경 이력으로 가는 링크가 있습니다."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What 1.x stored is still read: envelopes, sealed files and columns, journals of a transfer, signed policies."
-msgstr ""
+msgstr "1.x가 저장한 것은 여전히 읽습니다: 봉투, 봉인한 파일과 컬럼, 이전의 저널, 서명된 정책."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Update every package of KMIPKit together, crypto-agility too: the C library has ABI 2, and what was made for ABI 1 refuses it."
-msgstr ""
+msgstr "암호 민첩성을 포함해 KMIPKit의 모든 패키지를 함께 업데이트하세요. C 라이브러리의 ABI는 2이며, ABI 1용으로 만든 것은 이를 거부합니다."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compile, or run the type checker (`mypy`, `tsc`). It finds most of what is below."
-msgstr ""
+msgstr "컴파일하거나 타입 검사기(`mypy`, `tsc`)를 실행하세요. 아래의 대부분을 찾아 줍니다."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Look for what the compiler does not find: the next table."
-msgstr ""
+msgstr "컴파일러가 찾지 못하는 것을 살펴보세요. 다음 표에 있습니다."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What compiles and does another thing"
-msgstr ""
+msgstr "컴파일되지만 다르게 동작하는 것"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "In 1.4.0"
-msgstr ""
+msgstr "1.4.0에서"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "In 1.5.0"
-msgstr ""
+msgstr "1.5.0에서"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The port over HTTPS of the command line, the probe, the PKCS#11 module, the Terraform provider, the image for Kubernetes, Spring Boot and ASP.NET Core, if it is not said"
-msgstr ""
+msgstr "지정하지 않았을 때 명령줄, 프로브, PKCS#11 모듈, Terraform 프로바이더, Kubernetes용 이미지, Spring Boot, ASP.NET Core의 HTTPS 포트"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "5696, as KMIP's *Profiles* say"
-msgstr ""
+msgstr "KMIP의 *Profiles*가 정한 5696"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "For Cosmian KMS, write 9998."
-msgstr ""
+msgstr "Cosmian KMS라면 9998을 쓰세요."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An HTTPS path, with nothing that asks for HTTPS (not Rust)"
-msgstr ""
+msgstr "HTTPS를 요청하는 것이 없는 HTTPS 경로(Rust 제외)"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Ignored: TTLV over TLS"
-msgstr ""
+msgstr "무시됨: TLS 위의 TTLV"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Take the path out if you want TLS."
-msgstr ""
+msgstr "TLS를 원하면 경로를 빼세요."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A list of one version (not Rust)"
-msgstr ""
+msgstr "버전이 하나인 목록(Rust 제외)"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Spoken without asking"
-msgstr ""
+msgstr "묻지 않고 사용함"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The server is asked"
-msgstr ""
+msgstr "서버에 물음"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Set `version`, and not `versions`."
-msgstr ""
+msgstr "`versions`가 아니라 `version`을 지정하세요."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A port of 0 in Java, C#, C++, Python and Node.js; a time limit of 0 in Python and Node.js"
-msgstr ""
+msgstr "Java, C#, C++, Python, Node.js에서 0인 포트. Python과 Node.js에서 0인 시간 제한"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Not given: the default"
-msgstr ""
+msgstr "지정하지 않은 것: 기본값"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Refused; a wait for a pool of 0 is no wait"
-msgstr ""
+msgstr "거부됨. 풀을 기다리는 시간이 0이면 기다리지 않음"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Leave it out, also in the connection given to the probe."
-msgstr ""
+msgstr "생략하세요. 프로브에 넘기는 연결에서도 마찬가지입니다."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A TLS 1.3 suite that this OpenSSL does not have, misspelt or not in its FIPS provider, beside one that it has"
-msgstr ""
+msgstr "사용하는 OpenSSL에 없는 TLS 1.3 스위트(철자가 틀렸거나 FIPS 프로바이더에 없는 것)가 있는 스위트와 함께 있을 때"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Passed over without a word"
-msgstr ""
+msgstr "아무 말 없이 넘어감"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Refused by its name, before connecting"
-msgstr ""
+msgstr "연결하기 전에 그 이름과 함께 거부됨"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Correct it, or take it out of the list."
-msgstr ""
+msgstr "고치거나 목록에서 빼세요."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A batch, after it was sent"
-msgstr ""
+msgstr "이미 보낸 배치"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Python, Go and Node.js sent it again; C, Java and C# left it empty, to be filled again"
-msgstr ""
+msgstr "Python, Go, Node.js는 다시 보냄. C, Java, C#은 다시 채울 수 있도록 비워 둠"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Make another."
-msgstr ""
+msgstr "새로 만드세요."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A batch of an asynchronous pool, sent through another pool of the same version of KMIP"
-msgstr ""
+msgstr "KMIP 버전이 같은 다른 풀로 보낸 비동기 풀의 배치"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Sent"
-msgstr ""
+msgstr "전송됨"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error, and nothing is sent"
-msgstr ""
+msgstr "오류이며 아무것도 보내지 않음"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Make it with the pool that sends it, or with a client taken from it."
-msgstr ""
+msgstr "보낼 풀이나 거기서 꺼낸 클라이언트로 만드세요."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A request that the version of KMIP does not have, in a batch (not Rust)"
-msgstr ""
+msgstr "배치에 넣은, 그 KMIP 버전에 없는 요청(Rust 제외)"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error when the batch is sent"
-msgstr ""
+msgstr "배치를 보낼 때 오류"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error when it is added"
-msgstr ""
+msgstr "추가할 때 오류"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Look at the error of adding it. In Go a `batch.Add(...)` alone still compiles, and loses it."
-msgstr ""
+msgstr "추가할 때의 오류를 확인하세요. Go에서 `batch.Add(...)`만 쓴 것은 여전히 컴파일되고 오류를 잃습니다."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The number of a request in a batch, in place of its receipt, in C and Go: `results.Err(0)`"
-msgstr ""
+msgstr "C와 Go에서 접수 번호 대신 쓴, 배치 안의 요청 순번: `results.Err(0)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The result in that place"
-msgstr ""
+msgstr "그 위치의 결과"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Keep what adding the request gave."
-msgstr ""
+msgstr "요청을 추가할 때 받은 것을 보관하세요."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Transfer` with no list in `Only`, in Go"
-msgstr ""
+msgstr "Go에서 `Only`에 목록이 없는 `Transfer`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Moved every object"
-msgstr ""
+msgstr "모든 객체를 이전함"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Moves nothing"
-msgstr ""
+msgstr "아무것도 이전하지 않음"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Set `Everything: true` to move all."
-msgstr ""
+msgstr "모두 이전하려면 `Everything: true`를 지정하세요."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Closing a pool in C and Go"
-msgstr ""
+msgstr "C와 Go에서 풀 닫기"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The clients it lent could go on"
-msgstr ""
+msgstr "빌려준 클라이언트는 계속할 수 있었음"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "They are closed too"
-msgstr ""
+msgstr "그것들도 닫힘"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Close it when their work is done."
-msgstr ""
+msgstr "클라이언트의 작업이 끝났을 때 닫으세요."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A call that is stopped, in Go"
-msgstr ""
+msgstr "Go에서 중단된 호출"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An `*Error` of kind `StatusCancelled`"
-msgstr ""
+msgstr "종류가 `StatusCancelled`인 `*Error`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`errors.Is(err, context.Canceled)`, which was right before too."
-msgstr ""
+msgstr "`errors.Is(err, context.Canceled)`. 전에도 맞는 방법이었습니다."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A call that is stopped, in C++"
-msgstr ""
+msgstr "C++에서 중단된 호출"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A `TimeoutError`"
-msgstr ""
+msgstr "A `TimeoutError`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A `CancelledError`, which is not one"
@@ -16515,83 +16515,83 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Catch `CancelledError`."
-msgstr ""
+msgstr "`CancelledError`를 잡으세요."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Client::over(transport)` and `AsyncPool::over(transport)` in C++, with no version"
-msgstr ""
+msgstr "C++에서 버전 없는 `Client::over(transport)`와 `AsyncPool::over(transport)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Spoke 2.1"
-msgstr ""
+msgstr "2.1을 사용함"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The other end is asked, by a *Discover Versions*"
-msgstr ""
+msgstr "*Discover Versions*로 상대방에게 물음"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The handler of *Message Extensions* with its old name, in Python and in Node.js with JavaScript"
-msgstr ""
+msgstr "Python에서, 그리고 JavaScript를 쓰는 Node.js에서 이전 이름으로 된 *Message Extensions* 핸들러"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Called"
-msgstr ""
+msgstr "호출됨"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Never called, with no error"
-msgstr ""
+msgstr "오류 없이, 절대 호출되지 않음"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Rename it: `on_message_extensions`, `onMessageExtensions`. It takes and gives a list."
-msgstr ""
+msgstr "이름을 바꾸세요: `on_message_extensions`, `onMessageExtensions`. 목록을 받고 목록을 반환합니다."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`id.equals(\"...\")`, and `contains` in a collection of texts, with an identifier of crypto-agility, `envelope.key()` or `privateKeyId()`, in Java"
-msgstr ""
+msgstr "Java에서 암호 민첩성의 식별자, `envelope.key()`, `privateKeyId()`에 쓴 `id.equals(\"...\")`와 텍스트 컬렉션의 `contains`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compared the texts"
-msgstr ""
+msgstr "텍스트를 비교함"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Always false"
-msgstr ""
+msgstr "항상 false"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Use `id.text()`."
-msgstr ""
+msgstr "`id.text()`를 사용하세요."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`printf(\"%s\", ...)` of an identifier in C: `kmip_envelope_key`, `kmip_signing_key_private_key`, the results of crypto-agility"
-msgstr ""
+msgstr "C에서 식별자의 `printf(\"%s\", ...)`: `kmip_envelope_key`, `kmip_signing_key_private_key`, 암호 민첩성의 결과"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The text"
-msgstr ""
+msgstr "텍스트"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Undefined: only a warning"
-msgstr ""
+msgstr "정의되지 않은 동작: 경고만 나옴"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Write `->text`, or `key.unique_identifier.text`."
-msgstr ""
+msgstr "`->text`나 `key.unique_identifier.text`를 쓰세요."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_envelope_new(\"key\", ...)`, `kmip_retire` and others that took a text, in C before GCC 14"
-msgstr ""
+msgstr "GCC 14 전의 C에서 텍스트를 받던 `kmip_envelope_new(\"key\", ...)`, `kmip_retire` 등"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Build once with `-Werror=incompatible-pointer-types`."
-msgstr ""
+msgstr "`-Werror=incompatible-pointer-types`로 한 번 빌드하세요."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`builder.pool_async(8).await?`, which opens the first connection"
-msgstr ""
+msgstr "첫 연결을 여는 `builder.pool_async(8).await?`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`let mut batch = client.batch()`, to send it"
-msgstr ""
+msgstr "보내려면 `let mut batch = client.batch()`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`envelope.key()`, a `&str`"
@@ -16599,11 +16599,11 @@ msgstr "`envelope.key()`, a `&str`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`match` on `transport::Error::Configuration`"
-msgstr ""
+msgstr "`match` on `transport::Error::Configuration`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`transport::Error::Setting` too, for the settings of TLS"
-msgstr ""
+msgstr "TLS 설정에는 `transport::Error::Setting`도"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Event::Cancelled { operation, duration, sent }`, or `..`"
@@ -16611,15 +16611,15 @@ msgstr "`Event::Cancelled { operation, duration, sent }` 또는 `..`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit`](1), [crypto-agility](2)."
-msgstr ""
+msgstr "변경 이력: [`kmipkit`](1), [암호 민첩성](2)."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`libkmipkit_c.so.2`: compile again"
-msgstr ""
+msgstr "`libkmipkit_c.so.2`: 다시 컴파일하세요"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_retire(client, id, ...)`, and the envelope, JWS, signing and BYOK functions"
-msgstr ""
+msgstr "`kmip_retire(client, id, ...)`, 그리고 봉투, JWS, 서명, BYOK 함수"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_retire(client, &(kmip_id){.text = id}, ...)`, or `&created.unique_identifier`"
@@ -16627,67 +16627,67 @@ msgstr "`kmip_retire(client, &(kmip_id){.text = id}, ...)` 또는 `&created.uniq
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`on_message_extension` of `kmip_handler`"
-msgstr ""
+msgstr "`kmip_handler`의 `on_message_extension`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_agility_step key = KMIP_AGILITY_STEP_INIT;` and `&key`; the identifier is `key.unique_identifier`"
-msgstr ""
+msgstr "`kmip_agility_step key = KMIP_AGILITY_STEP_INIT;`와 `&key`. 식별자는 `key.unique_identifier`입니다"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit_c`](1), [crypto-agility](2)."
-msgstr ""
+msgstr "변경 이력: [`kmipkit_c`](1), [암호 민첩성](2)."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A class compiled with 1.4.0"
-msgstr ""
+msgstr "1.4.0으로 컴파일한 클래스"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compile it again"
-msgstr ""
+msgstr "다시 컴파일하세요"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.text()` for the text"
-msgstr ""
+msgstr "`Id key = ...`, 텍스트는 `key.text()`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.expectedTag() == 0`, and the other tags and types of `ErrorValues`"
-msgstr ""
+msgstr "`values.expectedTag() == 0`, 그리고 `ErrorValues`의 나머지 태그와 타입"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.expectedTag() == null`; `int tag = values.tag()` still compiles, and fails if there is none"
-msgstr ""
+msgstr "`values.expectedTag() == null`. `int tag = values.tag()`는 여전히 컴파일되며, 태그가 없으면 실패합니다"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit`](1), [crypto-agility](2), [Spring Boot](3)."
-msgstr ""
+msgstr "변경 이력: [`kmipkit`](1), [암호 민첩성](2), [Spring Boot](3)."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An assembly compiled with 1.4.0"
-msgstr ""
+msgstr "1.4.0으로 컴파일한 어셈블리"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.Text` for the text"
-msgstr ""
+msgstr "`Id key = ...`, 텍스트는 `key.Text`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.ExpectedTag == 0`, and the other tags and types of `ErrorValues`"
-msgstr ""
+msgstr "`values.ExpectedTag == 0`, 그리고 `ErrorValues`의 나머지 태그와 타입"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`KmipKit`](1), [crypto-agility](2), [ASP.NET Core](3)."
-msgstr ""
+msgstr "변경 이력: [`KmipKit`](1), [암호 민첩성](2), [ASP.NET Core](3)."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`options.port = 5696`, with Visual C++ and `/W4`"
-msgstr ""
+msgstr "Visual C++와 `/W4`에서 `options.port = 5696`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`options.port = std::uint16_t{5696}`: the port is a `std::optional` now, and the compiler warns of the `int`"
-msgstr ""
+msgstr "`options.port = std::uint16_t{5696}`: 포트가 이제 `std::optional`이며, 컴파일러가 `int`에 대해 경고합니다"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`catch` of `LibraryError`, or of `ServerError`, before the others"
-msgstr ""
+msgstr "나머지보다 먼저 쓴 `LibraryError`나 `ServerError`의 `catch`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "After them: it is the class of all of them, and `ServerError` of `PendingError`"
@@ -16695,35 +16695,35 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.text` for the text"
-msgstr ""
+msgstr "`Id key = ...`, 텍스트는 `key.text`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.destroy(None)`, in a batch"
-msgstr ""
+msgstr "배치에서 `client.destroy(None)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmipkit.WithName(\"signing\")` for a pair"
-msgstr ""
+msgstr "키 쌍에 `kmipkit.WithName(\"signing\")`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmipkit.NewEnvelope(\"key\")`, and those of JWS, signing and BYOK"
-msgstr ""
+msgstr "`kmipkit.NewEnvelope(\"key\")`, 그리고 JWS, 서명, BYOK의 것"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`CryptographicLength: 256` in a `KeyBlock`"
-msgstr ""
+msgstr "`KeyBlock` 안의 `CryptographicLength: 256`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`CryptographicLength: &bits`, an `*int32`"
-msgstr ""
+msgstr "`*int32`인 `CryptographicLength: &bits`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`cosmian.TagCertificateAttributes`, of the package `kmipkit/cosmian`"
-msgstr ""
+msgstr "`kmipkit/cosmian` 패키지의 `cosmian.TagCertificateAttributes`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`TransferOptions{Only: list}`; `Everything: true` moves all"
-msgstr ""
+msgstr "`TransferOptions{Only: list}`. `Everything: true`는 모두 이전합니다"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`key, err := guard.Key(ctx, client, name)`, a `string`"
@@ -16731,7 +16731,7 @@ msgstr "`key, err := guard.Key(ctx, client, name)`, a `string`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The same, an `ID`: `key.Text` for the text, `key.IsZero()` for none"
-msgstr ""
+msgstr "같은 것이며 `ID`입니다. 텍스트는 `key.Text`, 없는지는 `key.IsZero()`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.batch(options)`, or `asyncPool.batch(options)`"
@@ -16739,199 +16739,199 @@ msgstr "`client.batch(options)` 또는 `asyncPool.batch(options)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.destroy(null)`, in a batch"
-msgstr ""
+msgstr "배치에서 `client.destroy(null)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The programs"
-msgstr ""
+msgstr "프로그램"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Only the port over HTTPS, at the top of this page, changes for most of them. The health checks of Spring Boot and ASP.NET Core, and the *Ready* of Kubernetes, now need a credential that the KMS takes: one that was up with a wrong password is not any more."
-msgstr ""
+msgstr "대부분의 프로그램에서는 이 페이지 맨 위에 있는 HTTPS 포트만 바뀝니다. Spring Boot와 ASP.NET Core의 상태 확인, Kubernetes의 *Ready*에는 이제 KMS가 받아들이는 자격 증명이 필요합니다. 비밀번호가 틀려도 정상이던 것이 더 이상 정상이 아닙니다."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [command line](1), [probe](2), [PKCS#11 module](3), [Kubernetes](4), [Terraform](5)."
-msgstr ""
+msgstr "변경 이력: [명령줄](1), [프로브](2), [PKCS#11 모듈](3), [Kubernetes](4), [Terraform](5)."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Upgrading from 1.5.0 to 1.5.1"
-msgstr ""
+msgstr "1.5.0에서 1.5.1로 업그레이드하기"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "1.5.1 changes the OpenSSL that KMIPKit carries inside: 4.0.4 in place of 3.6.3, whose line has no support ([why this one](1)). No function changes, nor what a program has to write. **Update every package of KMIPKit that a program uses.**"
-msgstr ""
+msgstr "1.5.1은 KMIPKit 안에 들어 있는 OpenSSL을 바꿉니다. 지원이 없는 계열인 3.6.3 대신 4.0.4입니다([이것을 고른 이유](1)). 바뀌는 함수는 없고 프로그램이 써야 하는 것도 그대로입니다. **프로그램이 사용하는 KMIPKit의 모든 패키지를 업데이트하세요.**"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "It is for who uses a package that [has OpenSSL inside](1): the Python wheels; the Terraform provider, the image for Kubernetes and the PKCS#11 module, but for its archives `-system-openssl`; on macOS and Windows, everything prebuilt; and on Linux the packages of Java, C# and Node.js where the system has no OpenSSL 3, or with `KMIPKIT_OPENSSL=bundled`. The rest uses the OpenSSL of the system, which has its own updates. `openssl_version()`, in the form of each language, says which one a program runs with ([configuration](2))."
-msgstr ""
+msgstr "[OpenSSL이 들어 있는](1) 패키지를 사용하는 경우를 위한 것입니다: Python 휠. Terraform 프로바이더, Kubernetes용 이미지, PKCS#11 모듈(`-system-openssl` 아카이브 제외). macOS와 Windows에서 미리 빌드한 모든 것. Linux에서는 시스템에 OpenSSL 3이 없거나 `KMIPKIT_OPENSSL=bundled`일 때의 Java, C#, Node.js 패키지. 나머지는 자체 업데이트가 있는 시스템의 OpenSSL을 사용합니다. 프로그램이 어느 것으로 실행되는지는 언어마다의 형식으로 된 `openssl_version()`이 알려 줍니다([구성](2))."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What it corrects"
-msgstr ""
+msgstr "바로잡는 것"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A [listener](1) of the program, and a central server of crypto-agility, let in a client that comes back with a TLS ticket of its last connection, which was refused. They give no tickets now, so every connection makes a whole handshake. A program changes nothing."
-msgstr ""
+msgstr "프로그램의 [리스너](1)와 암호 민첩성의 중앙 서버가, 지난 연결의 TLS 티켓으로 다시 연결하는 클라이언트를 받아들입니다. 전에는 거부했습니다. 이제 티켓을 주지 않으므로 연결마다 전체 핸드셰이크를 합니다. 프로그램에서 바꿀 것은 없습니다."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "**The fix is in the native libraries.** Who installs `kmipkit_c` or `kmipkit_agility_c` apart, as in C, C++ and Go, or chooses the file by hand in any language ([`KMIPKIT_LIBRARY` and its like](1)), takes 1.5.1 of them too. Those of 1.5.0 have the same ABI: they load, without the fix."
-msgstr ""
+msgstr "**수정은 네이티브 라이브러리에 있습니다.** C, C++, Go처럼 `kmipkit_c`나 `kmipkit_agility_c`를 따로 설치하거나, 어떤 언어에서든 파일을 직접 고른다면([`KMIPKIT_LIBRARY`와 그에 해당하는 것](1)), 이들도 1.5.1을 받으세요. 1.5.0의 것은 ABI가 같으므로, 수정이 없는 채로 불러와집니다."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What a connection offers"
-msgstr ""
+msgstr "연결이 제안하는 것"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The versions of TLS, the suites and the least strength that OpenSSL asks for are the same. A program that does not set `groups` nor `signature_algorithms` offers what it did, **and four things more**:"
-msgstr ""
+msgstr "TLS의 버전, 스위트, OpenSSL이 요구하는 최소 강도는 같습니다. `groups`와 `signature_algorithms`를 지정하지 않은 프로그램은 전에 제안하던 것에 **네 가지를 더** 제안합니다:"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "More than with 3.6.3"
-msgstr ""
+msgstr "3.6.3보다 더 제안하는 것"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "`SecP256r1MLKEM768` and `curveSM2MLKEM768`, after `X25519MLKEM768`; and `curveSM2`, after P-521"
-msgstr ""
+msgstr "`X25519MLKEM768` 뒤에 `SecP256r1MLKEM768`과 `curveSM2MLKEM768`. P-521 뒤에 `curveSM2`"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "`sm2sig_sm3`, the last"
-msgstr ""
+msgstr "맨 뒤에 `sm2sig_sm3`"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The keys it sends first are of the same two groups, `X25519MLKEM768` and `x25519`. A server that has one of the new groups and prefers it can choose it: then the TLS details of the client give another group than before. Those of SM2 have no name there yet, and are a number: `0x11ee` is `curveSM2MLKEM768`, and `0x0029` is `curveSM2`."
-msgstr ""
+msgstr "처음에 보내는 키는 전과 같은 두 그룹 `X25519MLKEM768`과 `x25519`의 것입니다. 새 그룹 중 하나를 가지고 있고 이를 선호하는 서버는 그것을 고를 수 있습니다. 그러면 클라이언트의 TLS 세부 정보가 전과 다른 그룹을 알려 줍니다. SM2의 것은 거기에 아직 이름이 없어서 숫자로 나옵니다. `0x11ee`는 `curveSM2MLKEM768`이고 `0x0029`는 `curveSM2`입니다."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "To offer the groups that 1.5.0 did, and the same first keys, set `groups` to this, which is what OpenSSL 3.6.3 had by default (`?` leaves a group out if the provider in use does not have it):"
-msgstr ""
+msgstr "1.5.0과 같은 그룹과 같은 첫 키를 제안하려면 `groups`를 다음으로 지정하세요. OpenSSL 3.6.3의 기본값입니다(`?`는 사용 중인 프로바이더에 없는 그룹을 뺍니다):"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What is not there any more"
-msgstr ""
+msgstr "더 이상 없는 것"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What OpenSSL 4 took out was not offered by default, and a program meets it only if it asked for it:"
-msgstr ""
+msgstr "OpenSSL 4가 없앤 것은 기본적으로 제안하지 않던 것이며, 프로그램이 직접 요청했을 때만 문제가 됩니다:"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "In 1.5.1, with OpenSSL inside"
-msgstr ""
+msgstr "OpenSSL이 들어 있는 1.5.1에서"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A list of `groups` that names an old curve of TLS: P-192, P-224, `secp256k1`, `sect283k1` and the others that [RFC 8422](1) took out"
-msgstr ""
+msgstr "TLS의 오래된 곡선을 지정한 `groups` 목록: P-192, P-224, `secp256k1`, `sect283k1`, 그리고 [RFC 8422](1)가 없앤 나머지"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Refused before connecting, by its name: `the key exchange group \"secp256k1\" is not one this OpenSSL has`"
-msgstr ""
+msgstr "연결하기 전에 그 이름과 함께 거부됨: `the key exchange group \"secp256k1\" is not one this OpenSSL has`"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Take it out of the list. If the KMS has no other, use a library that links [the system's OpenSSL](1), while it has them. With the FIPS provider of an OpenSSL 3 the groups are those of that provider, which has P-224 and some `sect` curves still."
-msgstr ""
+msgstr "목록에서 빼세요. KMS에 다른 것이 없으면, [시스템의 OpenSSL](1)에 이들이 있는 동안 거기에 링크한 라이브러리를 사용하세요. OpenSSL 3의 FIPS 프로바이더를 쓰면 그룹은 그 프로바이더의 것이며, 거기에는 아직 P-224와 일부 `sect` 곡선이 있습니다."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A private key of the client, in PEM, on an elliptic curve written with its parameters and that is none of the known ones"
-msgstr ""
+msgstr "알려진 곡선이 아닌 타원 곡선을 매개변수로 쓴, PEM 형식의 클라이언트 개인 키"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Make another key. One with the parameters of a known curve, such as P-256, is read as before."
-msgstr ""
+msgstr "다른 키를 만드세요. P-256처럼 알려진 곡선의 매개변수가 있는 키는 전처럼 읽습니다."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "SSLv3"
-msgstr ""
+msgstr "SSLv3"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "KMIPKit speaks TLS 1.2 and 1.3 only, and never had it"
-msgstr ""
+msgstr "KMIPKit은 TLS 1.2와 1.3만 사용하며, 이것이 있었던 적이 없습니다"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "**A configuration of OpenSSL with a line `engines = ...`** (the file that `OPENSSL_CONF` names). OpenSSL 4 has no engines: it stops at that line, says nothing, and does not read what comes after it in the same section. If the lines of the FIPS provider or `alg_section` come after, **they no longer count**, and the program goes on without them. Take the line out. Then ask **from inside the program**, with [`fips_state()`](1) in its language, whether the module is in use. The command `kmipkit fips-state` speaks of its own OpenSSL, which on Linux is that of the system, and not of the one inside a Python wheel."
-msgstr ""
+msgstr "**`engines = ...` 줄이 있는 OpenSSL의 구성**(`OPENSSL_CONF`가 지정하는 파일). OpenSSL 4에는 엔진이 없습니다. 그 줄에서 멈추고, 아무 말도 하지 않으며, 같은 섹션에서 그 뒤에 오는 것을 읽지 않습니다. FIPS 프로바이더의 줄이나 `alg_section`이 그 뒤에 있으면 **더 이상 적용되지 않으며**, 프로그램은 이들 없이 계속합니다. 그 줄을 빼세요. 그다음 모듈을 사용 중인지 **프로그램 안에서**, 해당 언어의 [`fips_state()`](1)로 물으세요. `kmipkit fips-state` 명령은 자기 OpenSSL에 대해 말합니다. Linux에서 그것은 시스템의 OpenSSL이며, Python 휠 안에 있는 것이 아닙니다."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The FIPS provider of an OpenSSL 3 works with the OpenSSL 4 inside, with the [same limits as before](1): it serves one OpenSSL in each process, a static program loads none, and the PKCS#11 module with OpenSSL inside reads no configuration."
-msgstr ""
+msgstr "OpenSSL 3의 FIPS 프로바이더는 안에 있는 OpenSSL 4와 함께 동작하며, [전과 같은 한계](1)가 있습니다. 프로세스마다 OpenSSL 하나에서만 동작하고, 정적 프로그램은 프로바이더를 불러오지 않으며, OpenSSL이 들어 있는 PKCS#11 모듈은 구성을 읽지 않습니다."
 
 #: bindings/README.md
 msgid "Language bindings"
-msgstr ""
+msgstr "언어 바인딩"
 
 #: bindings/README.md
 msgid "KMIPKit in other languages. Each binding has every operation of KMIP with all its fields, and nearly everything else the Rust library has ([what it has not](1)), with its guide, its examples and its verification of a server."
-msgstr ""
+msgstr "다른 언어로 쓰는 KMIPKit입니다. 바인딩마다 KMIP의 모든 작업이 모든 필드와 함께 있고, Rust 라이브러리에 있는 나머지도 거의 모두 있습니다([없는 것](1)). 가이드, 예제, 서버 검증도 함께 있습니다."
 
 #: bindings/README.md
 msgid "Verification"
-msgstr ""
+msgstr "검증"
 
 #: bindings/README.md
 msgid "The Foreign Function & Memory API: no JNI"
-msgstr ""
+msgstr "Foreign Function & Memory API: JNI 없음"
 
 #: bindings/README.md
 msgid "Java 22 or later"
-msgstr ""
+msgstr "Java 22 이상"
 
 #: bindings/README.md
 msgid "Source-generated `[LibraryImport]` P/Invoke (NativeAOT compatible)"
-msgstr ""
+msgstr "소스 생성 `[LibraryImport]` P/Invoke(NativeAOT 호환)"
 
 #: bindings/README.md
 msgid ".NET 8 or later"
-msgstr ""
+msgstr ".NET 8 이상"
 
 #: bindings/README.md
 msgid "C++20 compiler, CMake 3.21+"
-msgstr ""
+msgstr "C++20 컴파일러, CMake 3.21 이상"
 
 #: bindings/README.md
 msgid "`ctypes`: pure Python"
-msgstr ""
+msgstr "`ctypes`: 순수 Python"
 
 #: bindings/README.md
 msgid "Go 1.24 or later, a C compiler"
-msgstr ""
+msgstr "Go 1.24 이상, C 컴파일러"
 
 #: bindings/README.md
 msgid "Node.js 22.13 or later"
-msgstr ""
+msgstr "Node.js 22.13 이상"
 
 #: bindings/README.md
 msgid "C uses the C ABI directly ([docs/c-abi.md](1)), in [`crates/kmipkit-ffi`](2)."
-msgstr ""
+msgstr "C는 [`crates/kmipkit-ffi`](2)에 있는 C ABI를 직접 사용합니다([docs/c-abi.md](1))."
 
 #: bindings/README.md
 msgid "Next to each is its package of [crypto-agility](1), `<language>-agility/`, with its own version, changelog and tag (`java-agility-vX.Y.Z`...)."
-msgstr ""
+msgstr "각각의 옆에는 자체 버전, 변경 이력, 태그(`java-agility-vX.Y.Z`...)가 있는 [암호 민첩성](1) 패키지 `<language>-agility/`가 있습니다."
 
 #: bindings/README.md
 msgid "Over the Java and C# bindings, two integrations with frameworks: [`java-spring-boot/`](1), the Spring Boot starter ([docs/java/spring-boot.md](2)), and [`csharp-aspnetcore/`](3), `KmipKit.AspNetCore` ([docs/csharp/aspnetcore.md](4)). Over the Go binding, [`go-terraform/`](5), the Terraform provider ([docs/terraform.md](6))."
-msgstr ""
+msgstr "Java와 C# 바인딩 위에는 프레임워크 통합이 두 개 있습니다: Spring Boot 스타터인 [`java-spring-boot/`](1)([docs/java/spring-boot.md](2))와 `KmipKit.AspNetCore`인 [`csharp-aspnetcore/`](3)([docs/csharp/aspnetcore.md](4)). Go 바인딩 위에는 Terraform 프로바이더인 [`go-terraform/`](5)이 있습니다([docs/terraform.md](6))."
 
 #: bindings/README.md
 msgid "What only Rust has"
-msgstr ""
+msgstr "Rust에만 있는 것"
 
 #: bindings/README.md
 msgid "[What each language has](1) says it, row by row, and what there is instead: some types, and details of errors and of a connection. C has little more than its bindings, which can do what the C library can."
-msgstr ""
+msgstr "[언어별 제공 기능](1)에 행마다, 대신 무엇이 있는지와 함께 있습니다. 일부 타입, 그리고 오류와 연결의 세부 사항입니다. C에 있는 것은 바인딩보다 조금 더 많을 뿐이며, 바인딩은 C 라이브러리가 할 수 있는 것을 할 수 있습니다."
 
 #: bindings/README.md
 msgid "All six are built the same way ([decision 0020](1)):"
-msgstr ""
+msgstr "여섯 개 모두 같은 방식으로 만들었습니다([결정 0020](1)):"
 
 #: bindings/README.md
 msgid "**On the C ABI and nothing else.** A binding loads the native library `kmipkit_c` and calls it. None reads the Rust crate or reimplements any of it: what the ABI cannot do is added to the ABI, for all."
-msgstr ""
+msgstr "**C ABI만 사용합니다.** 바인딩은 네이티브 라이브러리 `kmipkit_c`를 불러와서 호출합니다. Rust 크레이트를 읽거나 그 일부라도 다시 구현하는 바인딩은 없습니다. ABI가 할 수 없는 것은 모두를 위해 ABI에 추가합니다."
 
 #: bindings/README.md
 msgid "**No dependency** outside the language's standard library, and no glue code to compile except what cgo needs: the addon of Node.js comes built in its package ([supply chain](1))."
-msgstr ""
+msgstr "언어의 표준 라이브러리 외에는 **의존성이 없으며**, cgo에 필요한 것을 제외하면 컴파일할 연결 코드도 없습니다. Node.js의 애드온은 패키지에 빌드된 상태로 들어 있습니다([공급망](1))."
 
 #: bindings/README.md
 msgid "**What KMIP defines is generated**: the request and the response of each operation, the structures inside them, the tags, the enumerations, the masks and the vendors' constants, by `cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node`, from the C headers and `spec/`. Nothing of KMIP is typed by hand in a binding."
-msgstr ""
+msgstr "**KMIP가 정의하는 것은 생성합니다**: 작업마다의 요청과 응답, 그 안의 구조체, 태그, 열거형, 마스크, 벤더의 상수. `cargo xtask java`, `csharp`, `cpp`, `python`, `go`, `node`가 C 헤더와 `spec/`에서 생성합니다. 바인딩에서 KMIP에 관한 것을 손으로 입력한 곳은 없습니다."
 
 #: bindings/README.md
 msgid "**What is written by hand is a small runtime** in the idiom of the language: finding the library, clients and pools that close, errors as the language's own, the asynchronous pool as `CompletableFuture`, `Task<T>`, `std::future`, `asyncio`, channels and promises."
