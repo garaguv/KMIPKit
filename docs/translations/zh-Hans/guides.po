@@ -6715,887 +6715,887 @@ msgstr "**.NET 中把它与证书合并**（`CopyWithPrivateKey`）：它会复�
 
 #: docs/platform-keys.md
 msgid "**ECDH and the RSA key exchange of TLS 1.2**: these keys sign, and decrypt OAEP."
-msgstr ""
+msgstr "**ECDH 和 TLS 1.2 的 RSA 密钥交换**：这些密钥只用于签名和 OAEP 解密。"
 
 #: docs/platform-keys.md
 msgid "If TLS has no way in your language, end it in front of the program, in a proxy that takes the key by PKCS#11, such as nginx."
-msgstr ""
+msgstr "如果你的语言中没有办法用于 TLS，就在程序前面的代理中终止 TLS，由代理通过 PKCS#11 使用密钥，例如 nginx。"
 
 #: docs/platform-keys.md
 msgid "Not a public key, or one that is not in the table above; a hash, a padding or a salt that is not either; the material of the key"
-msgstr ""
+msgstr "不是公钥，或不在上表中的公钥；同样不在表中的哈希、填充或盐值；请求密钥的材料"
 
 #: docs/platform-keys.md
 msgid "`Configuration`: nothing was sent"
-msgstr ""
+msgstr "`Configuration`：没有发送任何内容"
 
 #: docs/platform-keys.md
 msgid "The signature is not of the public key: the private key is of another pair, or the server signs in another way"
-msgstr ""
+msgstr "签名与公钥不对应：私钥属于另一个密钥对，或服务器用另一种方式签名"
 
 #: docs/platform-keys.md
 msgid "The signature could not be checked here, because OpenSSL failed: it says nothing of the server, and the signature is not given"
-msgstr ""
+msgstr "由于 OpenSSL 失败，无法在本机检查签名：这不说明服务器有任何问题，签名也不会给出"
 
 #: docs/platform-keys.md
 msgid "Each platform wraps them in its own way: Java, in a `SignatureException` whose cause is the `KmipException`; TLS stacks, in the error of the handshake, and the other side sees only that it failed. In C#, asking for the material is a `CryptographicException`, as with any key that cannot be exported."
-msgstr ""
+msgstr "各平台用自己的方式包裹这些错误：Java 放在 `SignatureException` 中，其 cause 是 `KmipException`；TLS 栈放在握手的错误中，而对端只能看到握手失败。在 C# 中，请求密钥材料会得到 `CryptographicException`，与任何无法导出的密钥相同。"
 
 #: docs/platform-keys.md
 msgid "Your server"
-msgstr ""
+msgstr "你的服务器"
 
 #: docs/platform-keys.md
 msgid "[The verifications](1) say whether yours works: the rows `JWS:` for a message, and the rows `Digested Data` for a digest."
-msgstr ""
+msgstr "[验证程序](1)会说明它是否适用于你的服务器：消息看 `JWS:` 各行，摘要看 `Digested Data` 各行。"
 
 #: docs/byok.md
 msgid "Taking a key of the KMS to AWS, Azure or Google"
-msgstr ""
+msgstr "把 KMS 的密钥带到 AWS、Azure 或 Google"
 
 #: docs/byok.md
 msgid "From 1.3.0 on. AWS KMS, Azure Key Vault and Google Cloud KMS let you *bring your own key* (BYOK): the key is made in your KMS, and a copy of it is imported in the cloud. The cloud gives a public key, your key is wrapped (encrypted) with it, and the cloud imports that. KMIPKit asks **the KMS** to wrap it and writes the file the cloud's own command line takes. The key is never in clear outside the KMS, nor in the memory of your program."
-msgstr ""
+msgstr "从 1.3.0 起。AWS KMS、Azure Key Vault 和 Google Cloud KMS 允许*自带密钥*（BYOK）：密钥在你的 KMS 中创建，然后把一份副本导入云中。云提供一个公钥，用它包装（加密）你的密钥，再由云导入。KMIPKit 请求 **KMS** 来包装，并写出云自己的命令行所接受的文件。密钥在 KMS 之外绝不会以明文形式出现，也不会出现在你的程序的内存中。"
 
 #: docs/byok.md
 msgid "The same in a program: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). If the key must not leave your KMS at all, AWS KMS can call it there instead: [an external key store](9). KMIPKit calls no cloud: the commands before and after are [below](10)."
-msgstr ""
+msgstr "在程序中做同样的事：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。如果密钥完全不能离开你的 KMS，AWS KMS 可以改为到那里去调用它：[外部密钥存储](9)。KMIPKit 不调用任何云：之前和之后的命令见[下文](10)。"
 
 #: docs/byok.md
 msgid "**The import itself has not been tried in any cloud.** The project has no account in them. What is tested is that each file opens with OpenSSL as each provider's documentation says it opens it, and gives the key back. Try yours first with a key that protects nothing."
-msgstr ""
+msgstr "**导入这一步还没有在任何云中试过。** 本项目在这些云中没有账户。经过测试的是：每个文件都能用 OpenSSL 按各提供商文档所说的打开方式打开，并还原出密钥。请先用一个不保护任何内容的密钥来试。"
 
 #: docs/byok.md
 msgid "Why it is made so, and which pages of each provider it was read from: [decision 0061](1)."
-msgstr ""
+msgstr "为什么这样设计，以及依据了各提供商的哪些页面：[决策 0061](1)。"
 
 #: docs/byok.md
 msgid "What each cloud takes"
-msgstr ""
+msgstr "各个云接受什么"
 
 #: docs/byok.md
 msgid "You choose the cloud; the kind of key decides how it is wrapped, and you have to tell the cloud the same thing:"
-msgstr ""
+msgstr "你选择云；密钥的种类决定如何包装，你必须把同样的信息告诉云："
 
 #: docs/byok.md
 msgid "Key in the KMS"
-msgstr ""
+msgstr "KMS 中的密钥"
 
 #: docs/byok.md
 msgid "AWS KMS"
-msgstr ""
+msgstr "AWS KMS"
 
 #: docs/byok.md
 msgid "Azure Key Vault"
-msgstr ""
+msgstr "Azure Key Vault"
 
 #: docs/byok.md
 msgid "Google Cloud KMS"
-msgstr ""
+msgstr "Google Cloud KMS"
 
 #: docs/byok.md
 msgid "AES"
-msgstr ""
+msgstr "AES"
 
 #: docs/byok.md
 msgid "256 bits. `RSAES_OAEP_SHA_256`"
-msgstr ""
+msgstr "256 位。`RSAES_OAEP_SHA_256`"
 
 #: docs/byok.md
 msgid "128, 192 or 256 bits, only in a Managed HSM"
-msgstr ""
+msgstr "128、192 或 256 位，仅限 Managed HSM"
 
 #: docs/byok.md
 msgid "128 or 256 bits. `rsa-oaep-3072-sha256`"
-msgstr ""
+msgstr "128 或 256 位。`rsa-oaep-3072-sha256`"
 
 #: docs/byok.md
 msgid "HMAC"
-msgstr ""
+msgstr "HMAC"
 
 #: docs/byok.md
 msgid "SHA-224 to SHA-512, from the length of the hash to 1024 bits. `RSAES_OAEP_SHA_256`"
-msgstr ""
+msgstr "SHA-224 到 SHA-512，长度从哈希的长度到 1024 位。`RSAES_OAEP_SHA_256`"
 
 #: docs/byok.md
 msgid "SHA-1 to SHA-512, exactly as long as the hash. `rsa-oaep-3072-sha256`"
-msgstr ""
+msgstr "SHA-1 到 SHA-512，长度必须与哈希完全相同。`rsa-oaep-3072-sha256`"
 
 #: docs/byok.md
 msgid "RSA private key, 2048, 3072 or 4096 bits"
-msgstr ""
+msgstr "RSA 私钥，2048、3072 或 4096 位"
 
 #: docs/byok.md
 msgid "EC private key"
-msgstr ""
+msgstr "EC 私钥"
 
 #: docs/byok.md
 msgid "P-256, P-384, P-521, secp256k1. `RSA_AES_KEY_WRAP_SHA_256`"
-msgstr ""
+msgstr "P-256、P-384、P-521、secp256k1。`RSA_AES_KEY_WRAP_SHA_256`"
 
 #: docs/byok.md
 msgid "P-256, P-384, P-521, secp256k1"
-msgstr ""
+msgstr "P-256、P-384、P-521、secp256k1"
 
 #: docs/byok.md
 msgid "P-256, P-384, secp256k1. `rsa-oaep-3072-sha256-aes-256`"
-msgstr ""
+msgstr "P-256、P-384、secp256k1。`rsa-oaep-3072-sha256-aes-256`"
 
 #: docs/byok.md
 msgid "Ed25519 private key"
-msgstr ""
+msgstr "Ed25519 私钥"
 
 #: docs/byok.md
 msgid "Its public key to wrap with"
-msgstr ""
+msgstr "云用于包装的公钥"
 
 #: docs/byok.md
 msgid "RSA 2048, 3072 or 4096"
-msgstr ""
+msgstr "RSA 2048、3072 或 4096"
 
 #: docs/byok.md
 msgid "RSA 3072 or 4096 (`-4096-` in the names above)"
-msgstr ""
+msgstr "RSA 3072 或 4096（上面的名称中改为 `-4096-`）"
 
 #: docs/byok.md
 msgid "Azure has one way for all of them, and takes no name for it. Any other key is refused after asking the KMS what it is, and before anything is made there."
-msgstr ""
+msgstr "Azure 对所有密钥只有一种方式，不需要名称。其他任何密钥都会遭到拒绝：在询问 KMS 它是什么之后，在 KMS 中创建任何内容之前。"
 
 #: docs/byok.md
 msgid "There are two ways of wrapping:"
-msgstr ""
+msgstr "有两种包装方式："
 
 #: docs/byok.md
 msgid "**RSA-OAEP** encrypts the key itself with the public key of the cloud. A private key does not fit in it."
-msgstr ""
+msgstr "**RSA-OAEP** 用云的公钥直接加密密钥本身。私钥太大，放不进去。"
 
 #: docs/byok.md
 msgid "**RSA AES key wrap** (`CKM_RSA_AES_KEY_WRAP` in PKCS#11) makes an AES key that is used once, wraps it with RSA-OAEP, wraps your key with it (AES Key Wrap with Padding, RFC 5649), and puts one after the other."
-msgstr ""
+msgstr "**RSA AES 密钥包装**（PKCS#11 中的 `CKM_RSA_AES_KEY_WRAP`）创建一个只用一次的 AES 密钥，用 RSA-OAEP 包装它，再用它包装你的密钥（AES Key Wrap with Padding，RFC 5649），然后把两者前后相接。"
 
 #: docs/byok.md
 msgid "The hash is SHA-256, also in the mask. For Azure it is **SHA-1**, because its specification says so and offers no other. SHA-1 is broken for signatures, and not known to be weak inside OAEP."
-msgstr ""
+msgstr "哈希为 SHA-256，掩码也是。对 Azure 则是 **SHA-1**，因为它的规范这样规定，并且没有提供其他选择。SHA-1 用于签名已被攻破，但在 OAEP 中没有已知的弱点。"
 
 #: docs/byok.md
 msgid "For a private key the wrapping algorithm is `RSA_AES_KEY_WRAP_SHA_256`. The regions of China do not have it."
-msgstr ""
+msgstr "对于私钥，包装算法是 `RSA_AES_KEY_WRAP_SHA_256`。中国的区域没有它。"
 
 #: docs/byok.md
 msgid "Azure Key Vault and Managed HSM"
-msgstr ""
+msgstr "Azure Key Vault 和 Managed HSM"
 
 #: docs/byok.md
 msgid "`--kek-id` is that `kid`, with its version: Azure finds the KEK with it. For an EC key add `--kty EC --curve P-256` to the import. For a Managed HSM every command takes `--hsm-name` in place of `--vault-name`; an AES key also `--kty oct`. A vault needs the Premium tier."
-msgstr ""
+msgstr "`--kek-id` 就是那个 `kid`，包括其版本：Azure 用它找到 KEK。对于 EC 密钥，在导入命令中加上 `--kty EC --curve P-256`。对于 Managed HSM，每条命令都用 `--hsm-name` 代替 `--vault-name`；AES 密钥还要加 `--kty oct`。保管库需要 Premium 层级。"
 
 #: docs/byok.md
 msgid "Azure's pages say that this import is \"available only for supported HSMs\", and list their vendors. The file has the format they publish, and says in `generator` that KMIPKit made it. Whether Azure refuses it for that has not been tried."
-msgstr ""
+msgstr "Azure 的页面说这种导入 “available only for supported HSMs”（仅适用于受支持的 HSM），并列出了其厂商。该文件采用它们公布的格式，并在 `generator` 中注明由 KMIPKit 生成。Azure 是否会因此拒绝它，还没有试过。"
 
 #: docs/byok.md
 msgid "For a private key the import method is `rsa-oaep-3072-sha256-aes-256`, and `--algorithm` that of the key. After importing a symmetric key, make it the primary version with `gcloud kms keys set-primary-version`."
-msgstr ""
+msgstr "对于私钥，导入方法是 `rsa-oaep-3072-sha256-aes-256`，`--algorithm` 是该密钥的算法。导入对称密钥后，用 `gcloud kms keys set-primary-version` 把它设为主版本。"
 
 #: docs/byok.md
 msgid "What happens in the KMS"
-msgstr ""
+msgstr "KMS 中发生了什么"
 
 #: docs/byok.md
 msgid "*Get Attributes*: what the key is. If the cloud does not import it, it ends here."
-msgstr ""
+msgstr "*Get Attributes*：查明密钥是什么。如果云不能导入它，到此结束。"
 
 #: docs/byok.md
 msgid "*Register* of the public key of the cloud, to wrap with it, and *Activate*."
-msgstr ""
+msgstr "对云的公钥执行 *Register*，以便用它包装，然后执行 *Activate*。"
 
 #: docs/byok.md
 msgid "For RSA AES key wrap, *Create* of an AES key of 256 bits that can only leave wrapped (*Sensitive*), and *Activate*. A KMS that makes its keys *Active* may refuse this one: with the reason *Wrong Key Lifecycle State*, as KMIP has it, that is no obstacle; with any other the function stops there, says so, and takes away what it made. Cosmian KMS 5.30.0 leaves the keys it makes *Pre-Active*."
-msgstr ""
+msgstr "对于 RSA AES 密钥包装，用 *Create* 创建一个只能以包装形式离开的 256 位 AES 密钥（*Sensitive*），然后执行 *Activate*。创建的密钥已经是 *Active* 的 KMS 可能会拒绝这一步：如果原因是 KMIP 规定的 *Wrong Key Lifecycle State*，则不构成障碍；如果是其他原因，函数会在此停止、说明情况，并清除已创建的内容。Cosmian KMS 5.30.0 创建的密钥是 *Pre-Active*。"
 
 #: docs/byok.md
 msgid "One *Get* of your key wrapped, or two: the AES key wrapped by the public key, and your key by the AES key."
-msgstr ""
+msgstr "对你的密钥执行一次 *Get*，得到包装后的密钥；或执行两次：用公钥包装的 AES 密钥，以及用该 AES 密钥包装的你的密钥。"
 
 #: docs/byok.md
 msgid "*Revoke* and *Destroy* of what was made, **also after an error**."
-msgstr ""
+msgstr "对所创建的内容执行 *Revoke* 和 *Destroy*，**出错之后也会执行**。"
 
 #: docs/byok.md
 msgid "Your key is not changed. The other two are named `kmipkit-byok-` and a random number, so that they can be found if the program is killed halfway."
-msgstr ""
+msgstr "你的密钥不会改变。另外两个密钥的名称是 `kmipkit-byok-` 加一个随机数，这样即使程序中途被终止也能找到它们。"
 
 #: docs/byok.md
 msgid "What the KMS has to support"
-msgstr ""
+msgstr "KMS 必须支持什么"
 
 #: docs/byok.md
 msgid "*Get* with a *Key Wrapping Specification*: *Encrypt*, *No Encoding*, with an RSA public key and RSA-OAEP. For RSA AES key wrap, also with an AES key and `AESKeyWrapPadding`, and private keys in PKCS#8."
-msgstr ""
+msgstr "带 *Key Wrapping Specification* 的 *Get*：*Encrypt*、*No Encoding*，使用 RSA 公钥和 RSA-OAEP。对于 RSA AES 密钥包装，还要支持 AES 密钥和 `AESKeyWrapPadding`，以及 PKCS#8 格式的私钥。"
 
 #: docs/byok.md
 msgid "*Register* of a public key in X.509, with *Wrap Key* as its usage."
-msgstr ""
+msgstr "对 X.509 格式的公钥执行 *Register*，用途为 *Wrap Key*。"
 
 #: docs/byok.md
 msgid "That your user may register, create, activate, revoke and destroy keys."
-msgstr ""
+msgstr "你的用户可以注册、创建、激活、吊销和销毁密钥。"
 
 #: docs/byok.md
 msgid "**Of your key: that it is *Extractable*.** One made with *Extractable* false cannot be taken anywhere, wrapped or not, and that cannot be changed later: make another. *Sensitive* is no obstacle in KMIP, which only asks that it leaves wrapped."
-msgstr ""
+msgstr "**对你的密钥的要求：它必须是 *Extractable*。** 创建时 *Extractable* 为 false 的密钥，无论是否包装，都不能带到任何地方，而且以后无法更改：请另外创建一个。*Sensitive* 在 KMIP 中不构成障碍，它只要求密钥以包装形式离开。"
 
 #: docs/byok.md
 msgid "Of the servers with [a report](1). This function was run on Cosmian KMS and Utimaco ESKM; of PQCToday, it is read from what it answered there:"
-msgstr ""
+msgstr "以下是有[报告](1)的服务器的情况。该功能已在 Cosmian KMS 和 Utimaco ESKM 上运行；PQCToday 的情况则根据它在报告中的响应得出："
 
 #: docs/byok.md
 msgid "Able?"
-msgstr ""
+msgstr "能否使用"
 
 #: docs/byok.md
 msgid "**Yes**, tried on 2026-12-23 for the three clouds with registered keys of AES, HMAC, RSA, P-256, P-384, P-521, secp256k1 and Ed25519, and for AWS with pairs the server made. Each file was opened here with the private key of the \"cloud\" and had the same key. It refuses a *Deactivated* key (*Permission Denied*)."
-msgstr ""
+msgstr "**能**，2026-12-23 针对三个云试过，使用已注册的 AES、HMAC、RSA、P-256、P-384、P-521、secp256k1 和 Ed25519 密钥；针对 AWS 还使用了服务器创建的密钥对。每个文件都在本机用“云”的私钥打开，得到的是同一个密钥。它拒绝 *Deactivated* 的密钥（*Permission Denied*）。"
 
 #: docs/byok.md
 msgid "**No**, tried on 2026-12-23 for the three clouds with AES, P-256 and RSA keys: it refuses to wrap with an RSA public key (*Cryptographic Failure*, `CRYPTO`). Over KMIP 3.0 it also refuses *Deactivate*, so what was made to wrap stays there: the error names it, and over KMIP 2.1 `kmipkit key revoke` and `kmipkit key destroy` remove it."
-msgstr ""
+msgstr "**不能**，2026-12-23 针对三个云用 AES、P-256 和 RSA 密钥试过：它拒绝用 RSA 公钥包装（*Cryptographic Failure*，`CRYPTO`）。在 KMIP 3.0 上它还拒绝 *Deactivate*，因此为包装而创建的内容会留在那里：错误会指出它，可以在 KMIP 2.1 上用 `kmipkit key revoke` 和 `kmipkit key destroy` 删除。"
 
 #: docs/byok.md
 msgid "PQCToday KMIP 0.17.0"
-msgstr ""
+msgstr "PQCToday KMIP 0.17.0"
 
 #: docs/byok.md
 msgid "**No**: it refuses to wrap with an RSA public key."
-msgstr ""
+msgstr "**不能**：它拒绝用 RSA 公钥包装。"
 
 #: docs/byok.md
 msgid "**The KMS does not wrap with an RSA public key.** The error says so. There is no fallback, because every other way has the key, or one that opens it, in clear in this program."
-msgstr ""
+msgstr "**KMS 不用 RSA 公钥包装。** 错误会说明这一点。没有后备办法，因为其他任何方式都会让该密钥，或能打开它的密钥，以明文形式出现在本程序中。"
 
 #: docs/byok.md
 msgid "Ask the maker of the KMS for its own tool for that cloud. Or use the cloud's service for external keys ([AWS XKS](1), Google EKM), where the key does not leave the KMS."
-msgstr ""
+msgstr "向 KMS 的制造商索取用于该云的专用工具。或者使用云的外部密钥服务（[AWS XKS](1)、Google EKM），那样密钥不会离开 KMS。"
 
 #: docs/byok.md
 msgid "**The key is not *Extractable*.**"
-msgstr ""
+msgstr "**密钥不是 *Extractable*。**"
 
 #: docs/byok.md
 msgid "Make a new key that is, and use it for the cloud."
-msgstr ""
+msgstr "创建一个是 *Extractable* 的新密钥，并把它用于云。"
 
 #: docs/byok.md
 msgid "ML-DSA and ML-KEM keys. AWS and Azure import none; Google does it in another way (HPKE)."
-msgstr ""
+msgstr "ML-DSA 和 ML-KEM 密钥。AWS 和 Azure 都不能导入；Google 使用另一种方式（HPKE）。"
 
 #: docs/byok.md
 msgid "Google's own procedure."
-msgstr ""
+msgstr "Google 自己的流程。"
 
 #: docs/byok.md
 msgid "Google and P-521; Azure and HMAC or Ed25519; AWS and AES of 128 bits."
-msgstr ""
+msgstr "Google 与 P-521；Azure 与 HMAC 或 Ed25519；AWS 与 128 位的 AES。"
 
 #: docs/byok.md
 msgid "The cloud does not import them, whoever wraps them."
-msgstr ""
+msgstr "无论由谁包装，云都不导入它们。"
 
 #: docs/byok.md
 msgid "Other algorithms of AWS and Google, such as those with SHA-1."
-msgstr ""
+msgstr "AWS 和 Google 的其他算法，例如使用 SHA-1 的算法。"
 
 #: docs/byok.md
 msgid "Ask the cloud for those of the table: it is chosen there."
-msgstr ""
+msgstr "向云请求表中的算法：算法在云那边选择。"
 
 #: docs/byok.md
 msgid "Asynchronous calls, but in Node.js, where it gives a promise."
-msgstr ""
+msgstr "异步调用，Node.js 除外，它在那里返回 promise。"
 
 #: docs/byok.md
 msgid "It is done once for each key: call it from a thread."
-msgstr ""
+msgstr "每个密钥只做一次：从一个线程中调用。"
 
 #: docs/byok.md
 msgid "Keeping both copies the same. A key rotated in the KMS is not rotated in the cloud, and one destroyed in the KMS is still in the cloud."
-msgstr ""
+msgstr "让两份副本保持一致。在 KMS 中轮换的密钥不会在云中轮换，在 KMS 中销毁的密钥仍在云中。"
 
 #: docs/byok.md
 msgid "Import each new version, and delete the old one in the cloud."
-msgstr ""
+msgstr "导入每个新版本，并在云中删除旧版本。"
 
 #: docs/byok.md
 msgid "The kind, the length or the curve is not one of [the table](1). Nothing was made."
-msgstr ""
+msgstr "种类、长度或曲线不在[表](1)中。没有创建任何内容。"
 
 #: docs/byok.md
 msgid "The file is not the public key of that cloud. That of AWS is in base64 inside JSON, and is decoded first."
-msgstr ""
+msgstr "该文件不是那个云的公钥。AWS 的公钥以 base64 形式放在 JSON 中，要先解码。"
 
 #: docs/byok.md
 msgid "The KMS's error, and `(while wrapping ...)`"
-msgstr ""
+msgstr "KMS 的错误，以及 `(while wrapping ...)`"
 
 #: docs/byok.md
 msgid "The step that failed. The hint says what the KMS lacks."
-msgstr ""
+msgstr "失败的步骤。提示会说明 KMS 缺少什么。"
 
 #: docs/byok.md
 msgid "The KMS did not heed the wrapping. The key was erased from memory and not given to you, but **it travelled in clear inside TLS**: decide whether it is still good."
-msgstr ""
+msgstr "KMS 没有理会包装要求。密钥已从内存中擦除，也没有交给你，但**它曾以明文形式在 TLS 内部传输**：请判断它是否仍然可用。"
 
 #: docs/byok.md
 msgid "What was made could not be destroyed. Destroy the objects it names."
-msgstr ""
+msgstr "所创建的内容无法销毁。请销毁错误中指出的对象。"
 
 #: docs/tape.md
 msgid "The keys of tapes"
-msgstr ""
+msgstr "磁带的密钥"
 
 #: docs/tape.md
 msgid "From 1.6.0 on. An encrypted tape says which key it was written with in a few bytes of its own format, its *Key Associated Data* (KAD). KMIP has a profile for the program that makes those keys and finds them again, the *Tape Library Client* (KMIP Profiles, section 5.12, the same in KMIP 2.0, 2.1 and 3.0). Each key has to have the first of these attributes, and should have the second. KMIPKit writes both:"
-msgstr ""
+msgstr "从 1.6.0 起。加密的磁带用自身格式中的几个字节说明它是用哪个密钥写入的，这就是 *Key Associated Data*（KAD）。KMIP 为创建并找回这些密钥的程序规定了一个 profile，即 *Tape Library Client*（KMIP Profiles，第 5.12 节，在 KMIP 2.0、2.1 和 3.0 中相同）。每个密钥必须有以下属性中的第一个，并且应该有第二个。KMIPKit 两个都写："
 
 #: docs/tape.md
 msgid "Attribute of the key"
-msgstr ""
+msgstr "密钥的属性"
 
 #: docs/tape.md
 msgid "What it is for"
-msgstr ""
+msgstr "用途"
 
 #: docs/tape.md
 msgid "*Alternative Name*, of the type *Uninterpreted Text String*"
-msgstr ""
+msgstr "*Alternative Name*，类型为 *Uninterpreted Text String*"
 
 #: docs/tape.md
 msgid "The barcode of the cartridge, as a person reads it"
-msgstr ""
+msgstr "磁带盒的条形码，与人看到的一样"
 
 #: docs/tape.md
 msgid "The people who administer the KMS: which keys are of the cartridge that was lost"
-msgstr ""
+msgstr "管理 KMS 的人员：丢失的磁带盒用了哪些密钥"
 
 #: docs/tape.md
 msgid "*Application Specific Information*"
-msgstr ""
+msgstr "*Application Specific Information*"
 
 #: docs/tape.md
 msgid "A namespace, such as `LIBRARY-LTO6`, and the **key identifier**: the KAD as a text"
-msgstr ""
+msgstr "一个命名空间，例如 `LIBRARY-LTO6`，以及**密钥标识符**：文本形式的 KAD"
 
 #: docs/tape.md
 msgid "The program: which key is of the tape in the drive"
-msgstr ""
+msgstr "程序：驱动器中的磁带用的是哪个密钥"
 
 #: docs/tape.md
 msgid "There are three functions. None asks the KMS: they give attributes, which the program adds to the *Create* (or the *Register*) and to the *Locate* that it sends."
-msgstr ""
+msgstr "共有三个函数。它们都不向 KMS 发送请求：它们给出属性，由程序加到自己发送的 *Create*（或 *Register*）和 *Locate* 中。"
 
 #: docs/tape.md
 msgid "The key identifier"
-msgstr ""
+msgstr "密钥标识符"
 
 #: docs/tape.md
 msgid "To create the key"
-msgstr ""
+msgstr "用于创建密钥"
 
 #: docs/tape.md
 msgid "To locate it"
-msgstr ""
+msgstr "用于查找密钥"
 
 #: docs/tape.md
 msgid "KMIPKit does not speak to the tape drive. Your program writes the KAD on the tape and reads it back."
-msgstr ""
+msgstr "KMIPKit 不与磁带驱动器通信。由你的程序把 KAD 写到磁带上，并读回来。"
 
 #: docs/tape.md
 msgid "The KAD has two fields, one that the drive authenticates and one that it does not. The identifier is each byte as two hexadecimal digits in upper case, first those of the unauthenticated KAD and then those of the authenticated one:"
-msgstr ""
+msgstr "KAD 有两个字段，一个由驱动器认证，另一个不认证。标识符把每个字节写成两个大写的十六进制数字，先写未认证 KAD 的字节，再写已认证 KAD 的字节："
 
 #: docs/tape.md
 msgid "Unauthenticated KAD"
-msgstr ""
+msgstr "未认证的 KAD"
 
 #: docs/tape.md
 msgid "Authenticated KAD"
-msgstr ""
+msgstr "已认证的 KAD"
 
 #: docs/tape.md
 msgid "Key identifier"
-msgstr ""
+msgstr "密钥标识符"
 
 #: docs/tape.md
 msgid "**Give each field with the length it has on the tape**, not filled with zeros up to its maximum: those are other bytes, so another identifier, and the key is not found."
-msgstr ""
+msgstr "**给出每个字段时，使用它在磁带上的长度**，不要用零填充到最大长度：那是不同的字节，因而是不同的标识符，就找不到密钥。"
 
 #: docs/tape.md
 msgid "One of the two can be empty."
-msgstr ""
+msgstr "两者之一可以为空。"
 
 #: docs/tape.md
 msgid "The same bytes in the other field give the same identifier if the other is empty. Which field they are in is not in the text."
-msgstr ""
+msgstr "如果另一个字段为空，相同的字节放在哪个字段中，得到的标识符都相同。文本中没有说明它们在哪个字段。"
 
 #: docs/tape.md
 msgid "The formats"
-msgstr ""
+msgstr "各种格式"
 
 #: docs/tape.md
 msgid "Namespace"
-msgstr ""
+msgstr "命名空间"
 
 #: docs/tape.md
 msgid "LTO-4"
-msgstr ""
+msgstr "LTO-4"
 
 #: docs/tape.md
 msgid "32 bytes at most"
-msgstr ""
+msgstr "最多 32 字节"
 
 #: docs/tape.md
 msgid "12 bytes at most"
-msgstr ""
+msgstr "最多 12 字节"
 
 #: docs/tape.md
 msgid "LTO-5"
-msgstr ""
+msgstr "LTO-5"
 
 #: docs/tape.md
 msgid "60 bytes at most"
-msgstr ""
+msgstr "最多 60 字节"
 
 #: docs/tape.md
 msgid "LTO-6"
-msgstr ""
+msgstr "LTO-6"
 
 #: docs/tape.md
 msgid "LTO-7"
-msgstr ""
+msgstr "LTO-7"
 
 #: docs/tape.md
 msgid "the profile gives no limit"
-msgstr ""
+msgstr "profile 没有给出限制"
 
 #: docs/tape.md
 msgid "Any other, or any LTO"
-msgstr ""
+msgstr "其他任何格式，或任何 LTO"
 
 #: docs/tape.md
 msgid "KMIPKit checks the limits that the profile gives, and only those. In the last two **what the drive takes is for the program to know**. Look for a key in the namespace it was made in. In another one it is not found, and that is no error."
-msgstr ""
+msgstr "KMIPKit 检查 profile 给出的限制，并且只检查这些。对于最后两行，**驱动器接受什么由程序来掌握**。请在创建密钥时所用的命名空间中查找它。在另一个命名空间中找不到它，而这不是错误。"
 
 #: docs/tape.md
 msgid "Before anything is sent, and as each language says that an argument is wrong:"
-msgstr ""
+msgstr "以下情况会在发送任何内容之前遭到拒绝，方式与各语言报告参数错误相同："
 
 #: docs/tape.md
 msgid "a KAD longer than its format allows;"
-msgstr ""
+msgstr "KAD 的长度超过其格式允许的长度；"
 
 #: docs/tape.md
 msgid "two empty KADs, which identify nothing;"
-msgstr ""
+msgstr "两个 KAD 都为空，这不能标识任何内容；"
 
 #: docs/tape.md
 msgid "an empty barcode."
-msgstr ""
+msgstr "条形码为空。"
 
 #: docs/tape.md
 msgid "What is left to the program"
-msgstr ""
+msgstr "由程序负责的事项"
 
 #: docs/tape.md
 msgid "**A KAD that is not repeated.** The profile asks that an identifier be unique in its namespace. If two keys have the same, *Locate* gives both and nothing says which one is of the tape: take more than one as an error."
-msgstr ""
+msgstr "**不重复的 KAD。** profile 要求标识符在其命名空间中唯一。如果两个密钥的标识符相同，*Locate* 会把两个都给出，而没有任何信息说明磁带用的是哪一个：得到多于一个时，请当作错误处理。"
 
 #: docs/tape.md
 msgid "**The attributes from the beginning.** The barcode has to be in the key the first time that it encrypts, so give both when you create it. The algorithm (AES, 256 bits), the usage and a *Name*, if you want one, are yours to add."
-msgstr ""
+msgstr "**从一开始就有这些属性。** 密钥第一次加密时就必须带有条形码，因此请在创建时同时给出这两个属性。算法（AES，256 位）、用途以及 *Name*（如果需要）由你添加。"
 
 #: docs/tape.md
 msgid "**Never look for a key by its barcode.** The profile forbids it: a cartridge that is written again has the same barcode and another key."
-msgstr ""
+msgstr "**绝不要用条形码查找密钥。** profile 禁止这样做：重新写入的磁带盒条形码相同，密钥却不同。"
 
 #: docs/tape.md
 msgid "**Do not *Re-key* the key of a tape.** The new key takes the attributes of the old one, which keeps them too, and *Locate* finds both. What is written again has a new KAD, and so a new key, made with *Create*."
-msgstr ""
+msgstr "**不要对磁带的密钥执行 *Re-key*。** 新密钥会取得旧密钥的属性，而旧密钥也保留它们，*Locate* 会把两个都找出来。重新写入的内容使用新的 KAD，因此也要用 *Create* 创建新的密钥。"
 
 #: docs/tape.md
 msgid "**An attribute of a vendor with the barcode** (`x-Barcode`), which the profile allows, is not written: the *Alternative Name* has it."
-msgstr ""
+msgstr "profile 允许用**一个带条形码的厂商属性**（`x-Barcode`），这里不写：*Alternative Name* 中已经有条形码。"
 
 #: docs/tape.md
 msgid "[Crypto-agility](1) writes its mark in another *Application Specific Information* of the key, with a namespace of its own. KMIP lets a key have several, but not every KMS does ([what each one does](2)): with one that does not, put the mark in another place."
-msgstr ""
+msgstr "[密码敏捷性](1)把它的标记写在该密钥的另一个 *Application Specific Information* 中，使用自己的命名空间。KMIP 允许一个密钥有多个，但并非每个 KMS 都支持（[各服务器的情况](2)）：如果不支持，请把标记放在别处。"
 
 #: docs/tape.md
 msgid "What the KMS has to do"
-msgstr ""
+msgstr "KMS 必须做到什么"
 
 #: docs/tape.md
 msgid "Keep the two attributes, and find a key by its *Application Specific Information*. The servers that the project has measured do both ([interop](1)). These functions have been tried with the test server of the repository and, the example of Rust, with Cosmian KMS 5.31.0: it keeps the two attributes and finds the key by the second."
-msgstr ""
+msgstr "保留这两个属性，并能按 *Application Specific Information* 找到密钥。本项目实测过的服务器两项都能做到（[互操作](1)）。这些函数已用仓库的测试服务器试过，Rust 的示例还用 Cosmian KMS 5.31.0 试过：它保留这两个属性，并能按第二个找到密钥。"
 
 #: docs/tape.md
 msgid "The profile"
-msgstr ""
+msgstr "该 profile"
 
 #: docs/tape.md
 msgid "A program that gives the key of each tape these attributes, and connects with the [TLS settings of the profiles](1), does what the profile asks of a client. [The client profiles](2) says which tests show it."
-msgstr ""
+msgstr "程序只要为每盘磁带的密钥设置这些属性，并使用 [profile 的 TLS 设置](1)连接，就做到了该 profile 对客户端的要求。[客户端 profile](2) 说明了由哪些测试来证明。"
 
 #: docs/transfer.md
 msgid "Moving the keys of a KMIP server to another"
-msgstr ""
+msgstr "把一台 KMIP 服务器的密钥转移到另一台"
 
 #: docs/transfer.md
 msgid "From 1.3.0 on. For a change of vendor, a consolidation of two servers or a copy for disaster recovery: every key, secret, certificate and other object of one server (the *source*) is made in another (the *target*), with its attributes, its state and its links. The end is a report and the table of old and new identifiers that your applications need."
-msgstr ""
+msgstr "从 1.3.0 起。适用于更换厂商、合并两台服务器，或为灾难恢复制作副本：把一台服务器（*源*）的每个密钥、机密、证书和其他对象，连同其属性、状态和链接，在另一台服务器（*目标*）中重新创建。最后得到一份报告，以及你的应用所需的新旧标识符对照表。"
 
 #: docs/transfer.md
 msgid "The same in a program: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "在程序中做同样的事：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
 
 #: docs/transfer.md
 msgid "**Of the real servers, it has been run on Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 only, and never from one to the other**: between two connections to each, and between each and the test server of the project ([what each server does](1)). Begin with a rehearsal, then move two or three keys that protect nothing (`--only`), and look at them in the target."
-msgstr ""
+msgstr "**在真实的服务器中，它只在 Cosmian KMS 5.30.0 和 Utimaco ESKM 8.54.9 上运行过，并且从未在这两者之间转移过**：只在到同一台服务器的两个连接之间，以及每台服务器与本项目的测试服务器之间运行过（[各服务器的情况](1)）。请先演练，再转移两三个不保护任何内容的密钥（`--only`），并在目标中查看它们。"
 
 #: docs/transfer.md
 msgid "It is **not** the [migration of crypto-agility](1), which moves *data* from an old key to a new one, under a policy and in one server. Here the keys move, and the data stays as it is."
-msgstr ""
+msgstr "它**不是**[密码敏捷性的迁移](1)：后者按照策略，在同一台服务器中把*数据*从旧密钥移到新密钥。这里移动的是密钥，数据保持不变。"
 
 #: docs/transfer.md
 msgid "Why it is made so: [decision 0062](1)."
-msgstr ""
+msgstr "为什么这样设计：[决策 0062](1)。"
 
 #: docs/transfer.md
 msgid "For each object of the source that your user can see:"
-msgstr ""
+msgstr "对源中你的用户能看到的每个对象："
 
 #: docs/transfer.md
 msgid "*Get Attributes*: what it is. What cannot be moved is told, and the rest goes on."
-msgstr ""
+msgstr "*Get Attributes*：查明它是什么。无法转移的会报告出来，其余的继续进行。"
 
 #: docs/transfer.md
 msgid "It looks in the journal, and then in the target, for whether it was moved already."
-msgstr ""
+msgstr "先在转移记录中，再在目标中，查找它是否已经转移过。"
 
 #: docs/transfer.md
 msgid "*Export* or *Get*: its material, [wrapped](1)."
-msgstr ""
+msgstr "*Export* 或 *Get*：它的材料，[已包装](1)。"
 
 #: docs/transfer.md
 msgid "*Import* or *Register* in the target, and what is missing after it: attributes, *Activate*, *Revoke* or *Deactivate*."
-msgstr ""
+msgstr "在目标中执行 *Import* 或 *Register*，然后补上缺少的内容：属性、*Activate*、*Revoke* 或 *Deactivate*。"
 
 #: docs/transfer.md
 msgid "*Get Attributes* in the target: both servers are compared."
-msgstr ""
+msgstr "在目标中执行 *Get Attributes*：比较两台服务器。"
 
 #: docs/transfer.md
 msgid "At the end, the links between objects (public and private key, certificate, replaced and replacement, wrapping key...) are written with the new identifiers. In the source, everything it does only reads. One thing the source changes by itself: *Get*, asked of a source without *Export* and in a rehearsal too, makes the *Fresh* of a key false, as any *Get* does. A key that was not *Fresh* in the source is made so in the target."
-msgstr ""
+msgstr "最后，用新的标识符写入对象之间的链接（公钥和私钥、证书、被替换者和替换者、包装密钥……）。在源中，它所做的一切都只是读取。有一点会由源自行改变：如果源没有 *Export* 而使用 *Get*（演练时也是如此），密钥的 *Fresh* 会变为 false，任何 *Get* 都会这样。在源中不是 *Fresh* 的密钥，在目标中也会设为不是。"
 
 #: docs/transfer.md
 msgid "The two ways"
-msgstr ""
+msgstr "两种方式"
 
 #: docs/transfer.md
 msgid "It asks the target what it can do, and uses *Import* if it has it. `--register-only` (`register_only`) makes it use *Register* anyway, for [a server whose *Import* does less than it says](1)."
-msgstr ""
+msgstr "它询问目标能做什么，如果目标有 *Import* 就使用它。`--register-only`（`register_only`）让它无论如何都使用 *Register*，用于[其 *Import* 的实际效果不如所声明的服务器](1)。"
 
 #: docs/transfer.md
 msgid "Identifier"
-msgstr ""
+msgstr "标识符"
 
 #: docs/transfer.md
 msgid "The same, unless another object of the target has it"
-msgstr ""
+msgstr "相同，除非目标的另一个对象已经使用它"
 
 #: docs/transfer.md
 msgid "A new one. In KMIP 3.0 the same, if it is a UUID and is free"
-msgstr ""
+msgstr "新的标识符。在 KMIP 3.0 中，如果它是 UUID 并且未被使用，则相同"
 
 #: docs/transfer.md
 msgid "The same, reached with *Activate*, *Revoke* or *Deactivate*"
-msgstr ""
+msgstr "相同，通过 *Activate*、*Revoke* 或 *Deactivate* 达到"
 
 #: docs/transfer.md
 msgid "When it was made"
-msgstr ""
+msgstr "创建时间"
 
 #: docs/transfer.md
 msgid "*Initial Date* is that of the run. The old one is written in *Original Creation Date*"
-msgstr ""
+msgstr "*Initial Date* 是本次运行的时间。旧的时间写在 *Original Creation Date* 中"
 
 #: docs/transfer.md
 msgid "When it was deactivated or compromised"
-msgstr ""
+msgstr "停用或泄露的时间"
 
 #: docs/transfer.md
 msgid "That of the run. When the compromise happened (*Compromise Occurrence Date*) is kept"
-msgstr ""
+msgstr "本次运行的时间。泄露发生的时间（*Compromise Occurrence Date*）会保留"
 
 #: docs/transfer.md
 msgid "Other attributes only a server sets: *Always Sensitive*, *Never Extractable*, *Revocation Reason*, *Rotate Generation*, counters"
-msgstr ""
+msgstr "只由服务器设置的其他属性：*Always Sensitive*、*Never Extractable*、*Revocation Reason*、*Rotate Generation*、各计数器"
 
 #: docs/transfer.md
 msgid "The target's"
-msgstr ""
+msgstr "目标自己的值"
 
 #: docs/transfer.md
 msgid "*Usage Limits*"
-msgstr ""
+msgstr "*Usage Limits*"
 
 #: docs/transfer.md
 msgid "With its count"
-msgstr ""
+msgstr "连同其计数"
 
 #: docs/transfer.md
 msgid "The count begins again at the total"
-msgstr ""
+msgstr "计数从总量重新开始"
 
 #: docs/transfer.md
 msgid "A key that comes wrapped"
-msgstr ""
+msgstr "以包装形式到来的密钥"
 
 #: docs/transfer.md
 msgid "The target unwraps it and stores the key"
-msgstr ""
+msgstr "目标将其解包并存储密钥"
 
 #: docs/transfer.md
 msgid "**The target stores it wrapped**, and needs the wrapping key to use it"
-msgstr ""
+msgstr "**目标以包装形式存储它**，使用时需要包装密钥"
 
 #: docs/transfer.md
 msgid "That is what KMIP says. What a server does is in the report: after each object, all that the source says and the target does not is under `lost`."
-msgstr ""
+msgstr "以上是 KMIP 的规定。某台服务器的实际做法见报告：每个对象之后，凡是源有而目标没有的内容，都列在 `lost` 之下。"
 
 #: docs/transfer.md
 msgid "The key that wraps the others"
-msgstr ""
+msgstr "用来包装其他密钥的密钥"
 
 #: docs/transfer.md
 msgid "No key has to be in clear between the two servers if both have the same AES key to wrap with: the source wraps each object with it (AES Key Wrap with Padding, RFC 5649) and the target unwraps it."
-msgstr ""
+msgstr "如果两台服务器都有同一个 AES 密钥用于包装，那么任何密钥都不必在两者之间以明文形式出现：源用它包装每个对象（AES Key Wrap with Padding，RFC 5649），目标将其解包。"
 
 #: docs/transfer.md
 msgid "In the source"
-msgstr ""
+msgstr "在源中"
 
 #: docs/transfer.md
 msgid "In the target"
-msgstr ""
+msgstr "在目标中"
 
 #: docs/transfer.md
 msgid "*Get* or *Export* with a *Key Wrapping Specification*"
-msgstr ""
+msgstr "带 *Key Wrapping Specification* 的 *Get* 或 *Export*"
 
 #: docs/transfer.md
 msgid "*Import* with *Key Wrap Type* *Not Wrapped*"
-msgstr ""
+msgstr "*Key Wrap Type* 为 *Not Wrapped* 的 *Import*"
 
 #: docs/transfer.md
 msgid "AES, of 256 bits if it wraps any so long, Active, for *Wrap Key*"
-msgstr ""
+msgstr "AES；如果要包装 256 位的密钥，它也必须是 256 位；Active，用途为 *Wrap Key*"
 
 #: docs/transfer.md
 msgid "The same, Active, for *Unwrap Key*"
-msgstr ""
+msgstr "同一个密钥，Active，用途为 *Unwrap Key*"
 
 #: docs/transfer.md
 msgid "Its *Cryptographic Parameters*"
-msgstr ""
+msgstr "它的 *Cryptographic Parameters*"
 
 #: docs/transfer.md
 msgid "*Block Cipher Mode* `AESKeyWrapPadding`: the server refuses what the key does not say"
-msgstr ""
+msgstr "*Block Cipher Mode* 为 `AESKeyWrapPadding`：密钥没有声明的，服务器会拒绝"
 
 #: docs/transfer.md
 msgid "To have the same key in both:"
-msgstr ""
+msgstr "让两台服务器拥有同一个密钥的办法："
 
 #: docs/transfer.md
 msgid "**Without it being in clear anywhere**: the target makes an RSA key pair, its public key is registered in the source, the source wraps a new AES key with it, and the target imports it. The source has to wrap with RSA-OAEP. [The example of Rust](1) does all of it."
-msgstr ""
+msgstr "**任何地方都不出现明文**：目标创建一个 RSA 密钥对，把其公钥注册到源中，源用它包装一个新的 AES 密钥，再由目标导入。源必须能用 RSA-OAEP 包装。[Rust 的示例](1)会完成全部步骤。"
 
 #: docs/transfer.md
 msgid "With what the makers of both servers have for this: components, smart cards, a PKCS#11 wrapping."
-msgstr ""
+msgstr "使用两台服务器的制造商为此提供的手段：密钥分量、智能卡、PKCS#11 包装。"
 
 #: docs/transfer.md
 msgid "*Register* of the same 32 random bytes in both, from a machine you trust, erased afterwards. That key was in clear once, and whoever saw it can open what was wrapped with it."
-msgstr ""
+msgstr "从一台你信任的机器上，用 *Register* 把相同的 32 个随机字节注册到两台服务器中，之后将其擦除。该密钥曾以明文形式出现过一次，看到它的人都能打开用它包装的内容。"
 
 #: docs/transfer.md
 msgid "Destroy it in both servers when you finish."
-msgstr ""
+msgstr "完成后，在两台服务器中都销毁它。"
 
 #: docs/transfer.md
 msgid "**Without a wrapping key nothing secret is moved**, unless you say `--allow-clear-material` (`allow_clear_material`). Then the keys pass in clear through the memory of the program, inside TLS on each side. They are erased after use, and are never in the journal, the report, a log or an error. Use it on a machine you would trust with all of your keys. Certificates and public keys are not secret, and are always moved."
-msgstr ""
+msgstr "**没有包装密钥，就不会转移任何机密内容**，除非你指定 `--allow-clear-material`（`allow_clear_material`）。这时密钥会以明文形式经过程序的内存，在两侧都处于 TLS 内部。它们在使用后会擦除，绝不会出现在转移记录、报告、日志或错误中。只在你愿意把自己所有密钥都托付给它的机器上使用这个选项。证书和公钥不是机密，总是会转移。"
 
 #: docs/transfer.md
 msgid "**A source that answers with a key in clear when it was asked for it wrapped stops the run**, in a rehearsal too. That key is erased and is not sent, but it did travel in clear inside TLS, and the others would. What it stores wrapped with another key is asked for as it is stored; if the first comes in clear, the rest are asked for wrapped with the wrapping key, or, without one and with `--allow-clear-material`, in clear. A *Sensitive* key is never sent in clear, nor asked for in clear. One that it says is wrapped with another key, or in another way than it was asked, is not sent: the object is told as not moved."
-msgstr ""
+msgstr "**如果请求的是包装后的密钥，而源以明文密钥作出响应，运行就会停止**，演练时也是如此。该密钥会擦除，不会发送出去，但它确实已在 TLS 内部以明文形式传输过，其他密钥也会如此。源用另一个密钥包装存储的内容，会按其存储的样子请求；如果第一个以明文形式到来，其余的会请求用包装密钥来包装；如果没有包装密钥而指定了 `--allow-clear-material`，则以明文形式请求。*Sensitive* 密钥绝不会以明文形式发送，也绝不会以明文形式请求。如果源说某个密钥是用另一个密钥包装的，或包装方式与请求的不同，则不会发送它：该对象会报告为未转移。"
 
 #: docs/transfer.md
 msgid "The rehearsal"
-msgstr ""
+msgstr "演练"
 
 #: docs/transfer.md
 msgid "`--dry-run` asks both servers and writes nothing: neither has a new object nor attribute, and no journal is written. It asks for the material of what goes wrapped, so that a refusal is known. Of what would go in clear it does not, and says so. `--table` is not written."
-msgstr ""
+msgstr "`--dry-run` 向两台服务器询问，不写入任何内容：两者都不会有新的对象或属性，也不会写转移记录。对于将以包装形式传输的内容，它会请求其材料，以便知道是否会遭到拒绝。对于将以明文形式传输的内容，它不请求，并会说明这一点。不会写出 `--table`。"
 
 #: docs/transfer.md
 msgid "It cannot know whether the target will take each object: only making it tells that."
-msgstr ""
+msgstr "它无法知道目标是否会接受每个对象：只有真正创建才能知道。"
 
 #: docs/transfer.md
 msgid "Stopping and going on"
-msgstr ""
+msgstr "停止与继续"
 
 #: docs/transfer.md
 msgid "Stop it as you like, also with the machine: run the same command again. The journal is a text file with the identifiers of what was begun and what was ended, and no key. On Unix only its owner can read it."
-msgstr ""
+msgstr "可以随时以任何方式停止它，包括关闭机器：再次运行同一条命令即可。转移记录是一个文本文件，含有已开始和已结束的内容的标识符，不含任何密钥。在 Unix 上，只有其所有者可以读取。"
 
 #: docs/transfer.md
 msgid "What was ended is compared and **not changed**, since it may be in use. Only the links to objects that were moved later are added."
-msgstr ""
+msgstr "已结束的内容会进行比较，**但不会更改**，因为它可能正在使用。只会加上指向后来转移的对象的链接。"
 
 #: docs/transfer.md
 msgid "What was cut in the middle is looked for in the target, and finished."
-msgstr ""
+msgstr "中途中断的内容会在目标中查找，并予以完成。"
 
 #: docs/transfer.md
 msgid "What somebody destroyed in the target is not made again."
-msgstr ""
+msgstr "有人在目标中销毁的内容，不会重新创建。"
 
 #: docs/transfer.md
 msgid "**Without the journal**, an object is known by its *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`, where NAME is the name you gave the source. Use always the same name for the same server. Two sources into one target take two names and two journals; one source into two targets, two journals. If the target keeps the name, an object of the journal that does not have it is told as not moved."
-msgstr ""
+msgstr "**没有转移记录时**，通过对象的 *Alternative Name* 来识别它，即 `kmipkit-transfer:NAME:OLD-IDENTIFIER`，其中 NAME 是你给源起的名称。对同一台服务器始终使用相同的名称。两个源转移到一个目标，用两个名称和两份转移记录；一个源转移到两个目标，用两份转移记录。如果目标会保留该名称，那么转移记录中的对象若没有该名称，会报告为未转移。"
 
 #: docs/transfer.md
 msgid "If the target does not keep the *Alternative Name*, the journal is all there is: do not lose it. If it keeps it and does not search by it, it depends on what it answers:"
-msgstr ""
+msgstr "如果目标不保留 *Alternative Name*，转移记录就是唯一的依据：不要丢失它。如果目标保留它但不能按它查找，则取决于目标的响应："
 
 #: docs/transfer.md
 msgid "Other objects: every object of the target is asked once in each run for its *Alternative Name*, a request for each, to find the marks. If none gives one, they are asked once more for all their attributes, since a server may not give that one alone."
-msgstr ""
+msgstr "返回其他对象：每次运行会对目标的每个对象询问一次 *Alternative Name*，每个对象一个请求，以找到这些标记。如果没有任何对象给出，会再询问一次它们的全部属性，因为服务器可能不会单独给出该属性。"
 
 #: docs/transfer.md
 msgid "None, or a refusal: an object is known without the journal only where it kept its identifier, as *Import* does."
-msgstr ""
+msgstr "没有返回，或遭到拒绝：没有转移记录时，只有保留了原标识符的对象才能识别，*Import* 就会保留。"
 
 #: docs/transfer.md
 msgid "An object of the target whose answer cannot be read does not stop the others. A note of the report says how many there are: any of them may be what an earlier run moved, so without the journal an object may be moved again."
-msgstr ""
+msgstr "目标中某个对象的响应无法读取时，其他对象不会因此停止。报告中有一条说明指出有多少个这样的对象：其中任何一个都可能是之前某次运行转移的，因此没有转移记录时，对象可能会再次转移。"
 
 #: docs/transfer.md
 msgid "What was cut goes last in the next run. It may then end as \"the target does not say whether it did\", if nothing else was moved that shows that the target keeps the names, or the identifiers: look for it there, and do what the reason says."
-msgstr ""
+msgstr "中断的内容在下一次运行中排在最后。如果没有转移其他内容来证明目标会保留名称或标识符，它的结果可能是 “the target does not say whether it did”（目标没有说明是否已执行）：请在目标中查找它，并按原因所说的去做。"
 
 #: docs/transfer.md
 msgid "The *Alternative Name* stays. When no other run is needed you may delete it with *Delete Attribute*."
-msgstr ""
+msgstr "*Alternative Name* 会保留下来。不再需要其他运行时，可以用 *Delete Attribute* 删除它。"
 
 #: docs/transfer.md
 msgid "As text, as JSON (`--json`), and the table as CSV (`--table FILE`). Of each object:"
-msgstr ""
+msgstr "可以是文本，也可以是 JSON（`--json`），对照表为 CSV（`--table FILE`）。每个对象有："
 
 #: docs/transfer.md
 msgid "The old and the new identifier"
-msgstr ""
+msgstr "旧标识符和新标识符"
 
 #: docs/transfer.md
 msgid "`moved`; `already_there`, by an earlier run; `would_move`, in a rehearsal; `differs`: it is there, and the servers say different things of it or it could not be compared; `not_moved`"
-msgstr ""
+msgstr "`moved`；`already_there`，由之前的某次运行转移；`would_move`，在演练中；`differs`：它在目标中，但两台服务器对它的说法不同，或无法比较；`not_moved`"
 
 #: docs/transfer.md
 msgid "`import` or `register`; `wrapped`, `as_stored` (the source keeps it wrapped), `public` or `clear`"
-msgstr ""
+msgstr "`import` 或 `register`；`wrapped`、`as_stored`（源以包装形式保存它）、`public` 或 `clear`"
 
 #: docs/transfer.md
 msgid "What both say the same of: type, algorithm, length, usage, *Sensitive*, *Extractable*, state and *Digest*"
-msgstr ""
+msgstr "两者说法一致的内容：类型、算法、长度、用途、*Sensitive*、*Extractable*、状态和 *Digest*"
 
 #: docs/transfer.md
 msgid "What could not be compared, and why"
-msgstr ""
+msgstr "无法比较的内容，以及原因"
 
 #: docs/transfer.md
 msgid "**What says that it is the same key** is *Digest* under `compared`, or `Use`; the rest are attributes, which the target may only repeat as they were given to it. The *Digest* compared is the one the target makes: that of the source is never sent. If the target gives none, or none of the same hash and *Key Format Type*, `not_compared` has `the material`, and the object is `moved` all the same: then only `--check-use` shows that the key is the same, and of the keys it does not take, nothing does."
-msgstr ""
+msgstr "**能说明是同一个密钥的**，是 `compared` 下的 *Digest* 或 `Use`；其余都是属性，目标可能只是照原样重复收到的内容。用来比较的 *Digest* 是目标自己生成的：源的 *Digest* 从不发送。如果目标没有给出，或没有哈希和 *Key Format Type* 都相同的 *Digest*，`not_compared` 中会有 `the material`，而该对象仍为 `moved`：这时只有 `--check-use` 能证明密钥相同；对于它不处理的密钥，则没有任何办法能证明。"
 
 #: docs/transfer.md
 msgid "Of the wrapping key itself, its usage and its *Digest* are under `not_compared`: it may be only for *Wrap Key* in the source and only for *Unwrap Key* in the target. That it is the same in both is looked at before anything is moved."
-msgstr ""
+msgstr "对于包装密钥本身，它的用途和 *Digest* 列在 `not_compared` 下：它在源中可能只用于 *Wrap Key*，在目标中只用于 *Unwrap Key*。在转移任何内容之前，会检查两者中的包装密钥是否相同。"
 
 #: docs/transfer.md
 msgid "`--check-use` (`check_use`) uses each key: the target encrypts and the source decrypts, or the target signs and the signature is verified here with the public key of the source. It takes Active AES keys and private keys that sign (RSA, P-256, P-384, P-521, Ed25519) whose usage allows it, with PSS and SHA-384 or SHA-512 if the *Cryptographic Parameters* of the key say so; of a public key it reads both, and compares them; of the others it says why not. It counts as a use of the key in both servers. If the target refuses, the object `differs` and the reason says so: that is not proof of another key."
-msgstr ""
+msgstr "`--check-use`（`check_use`）会使用每个密钥：目标加密而源解密，或目标签名，然后在本机用源的公钥验证签名。它处理用途允许的 Active AES 密钥和用于签名的私钥（RSA、P-256、P-384、P-521、Ed25519），如果密钥的 *Cryptographic Parameters* 有相应声明，则使用 PSS 和 SHA-384 或 SHA-512；对于公钥，它读取两边的公钥并进行比较；对于其他对象，它会说明为什么不处理。这在两台服务器中都算作对密钥的一次使用。如果目标拒绝，该对象为 `differs`，原因会说明这一点：这不能证明是另一个密钥。"
 
 #: docs/transfer.md
 msgid "A server may give a *Digest* that is not of the key, as Cosmian KMS 5.30.0 does ([below](1)). `Digest: it is not the same key` may be only that: run it again with `--check-use`. If the use is right, the *Digest* is told under `not_compared` and the object no longer `differs`."
-msgstr ""
+msgstr "服务器给出的 *Digest* 可能不是该密钥的，Cosmian KMS 5.30.0 就是如此（[见下文](1)）。`Digest: it is not the same key` 可能只是这种情况：请加上 `--check-use` 再运行一次。如果使用结果正确，*Digest* 会列在 `not_compared` 下，该对象不再是 `differs`。"
 
 #: docs/transfer.md
 msgid "Afterwards"
-msgstr ""
+msgstr "之后"
 
 #: docs/transfer.md
 msgid "Keep the source until your applications work with the new identifiers, and until every key you need has *Digest* or `Use` under `compared`, or was tried by hand. Then, with what there is:"
-msgstr ""
+msgstr "请保留源，直到你的应用能够使用新的标识符，并且你需要的每个密钥在 `compared` 下都有 *Digest* 或 `Use`，或已人工试过。然后，针对源中的内容："
 
 #: docs/transfer.md
 msgid "Revoke the keys in the source, so that nothing uses them there: `kmipkit key revoke ID --reason superseded`. What still fails in some application is what was forgotten."
-msgstr ""
+msgstr "在源中吊销密钥，使那里不再有程序使用它们：`kmipkit key revoke ID --reason superseded`。如果还有应用因此失败，那就是遗漏的地方。"
 
 #: docs/transfer.md
 msgid "After as long as you would need to go back, `kmipkit key destroy ID`."
-msgstr ""
+msgstr "过了你可能需要回退的时间之后，执行 `kmipkit key destroy ID`。"
 
 #: docs/transfer.md
 msgid "Data sealed with the [envelope](1) has the identifier of its KMS key inside. If the target kept it, there is nothing to do. If it gave another, the target does not find the key of what was sealed before: open those data with the source and seal them with the target (`kmipkit decrypt`, `kmipkit encrypt`) while the source is there."
-msgstr ""
+msgstr "用[信封](1)密封的数据，内部含有其 KMS 密钥的标识符。如果目标保留了该标识符，就无需处理。如果目标给了另一个标识符，它就找不到之前密封的数据所用的密钥：请趁源还在，用源解封这些数据，再用目标密封（`kmipkit decrypt`、`kmipkit encrypt`）。"
 
 #: docs/transfer.md
 msgid "What each server does"
-msgstr ""
+msgstr "各服务器的情况"
 
 #: docs/transfer.md
 msgid "Transfers were run on Cosmian KMS and on Utimaco ESKM on 2026-12-23. PQCToday is read from what it answered in [its report](1)."
-msgstr ""
+msgstr "2026-12-23 在 Cosmian KMS 和 Utimaco ESKM 上运行过转移。PQCToday 的情况则根据它在[其报告](1)中的响应得出。"
 
 #: docs/transfer.md
 msgid "As the source"
-msgstr ""
+msgstr "作为源"
 
 #: docs/transfer.md
 msgid "As the target"
-msgstr ""
+msgstr "作为目标"
 
 #: docs/transfer.md
 msgid "Cosmian KMS 5.30.0 (KMIP 2.x)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0（KMIP 2.x）"
 
 #: docs/transfer.md
 msgid "Works, wrapped and in clear, for symmetric keys, RSA, EC and Ed25519 pairs, secrets and certificates, in every state. **Use `--check-use`**: the *Digest* of the AES and RSA keys it made is not of the key ([D33](1)), so without it such a key ends as `differs`; and so does one that is not Active, which cannot be used"
-msgstr ""
+msgstr "可以，包装形式和明文形式都行，适用于对称密钥、RSA、EC 和 Ed25519 密钥对、机密和证书，任何状态都可以。**请使用 `--check-use`**：它创建的 AES 和 RSA 密钥的 *Digest* 不是该密钥的（[D33](1)），因此不加该选项时，这样的密钥结果为 `differs`；不是 Active 的密钥无法使用，结果也是如此"
 
 #: docs/transfer.md
 msgid "Works, with the new state, names and links. It keeps the *Alternative Name* and does not search by it: it gives other objects, so all of them are read once. An EC pair (the public key only, with `--register-only`) becomes one of ECDH there ([D34](1)), and is told as `differs`; Ed25519 does not change. With `--register-only` a wrapped key stays wrapped, and it uses it so"
-msgstr ""
+msgstr "可以，使用新的状态、名称和链接。它保留 *Alternative Name*，但不能按它查找：它会返回其他对象，因此要把所有对象读取一遍。EC 密钥对（使用 `--register-only` 时只有公钥）在那里会变成 ECDH 密钥对（[D34](1)），并报告为 `differs`；Ed25519 不会改变。使用 `--register-only` 时，已包装的密钥保持包装形式，并以这种形式使用"
 
 #: docs/transfer.md
 msgid "Works, wrapped, for symmetric keys, RSA and EC pairs, secrets and certificates, in every state. It does not wrap with RSA-OAEP: the wrapping key has to be put there in another way. A key that is not *Extractable* does not leave"
-msgstr ""
+msgstr "可以，以包装形式，适用于对称密钥、RSA 和 EC 密钥对、机密和证书，任何状态都可以。它不用 RSA-OAEP 包装：包装密钥必须用其他办法放进去。不是 *Extractable* 的密钥不能离开"
 
 #: docs/transfer.md
 msgid "**Use `--register-only`**: its *Import* gives another identifier, and what it makes of an *Active* key can never be revoked nor destroyed. Works, with the new state, names and links, and it finds an object by its *Alternative Name*. It unwraps a key that is registered wrapped, and `--check-use` says that it is the same. What it does not keep: the *Initial Date*, the *Compromise Date*, the *Revocation Reason* of a *Deactivated* key and what was left of *Usage Limits*. It refuses the *Name* of another of its objects, as KMIP says, and *Object Group*. A *Deactivated* key arrives as *Deactivated* over KMIP 2.1 and 3.0, though in 3.0 it refuses the operation *Deactivate*"
-msgstr ""
+msgstr "**请使用 `--register-only`**：它的 *Import* 会给出另一个标识符，而且由 *Active* 密钥导入得到的对象永远无法吊销或销毁。可以，使用新的状态、名称和链接，并能按 *Alternative Name* 找到对象。它会解包以包装形式注册的密钥，`--check-use` 确认密钥相同。它不保留的内容：*Initial Date*、*Compromise Date*、*Deactivated* 密钥的 *Revocation Reason*，以及 *Usage Limits* 的剩余量。它拒绝与自己的另一个对象重复的 *Name*（符合 KMIP 的规定），也拒绝 *Object Group*。*Deactivated* 密钥在 KMIP 2.1 和 3.0 上到达后都是 *Deactivated*，尽管它在 3.0 中拒绝 *Deactivate* 操作"
 
 #: docs/transfer.md
 msgid "PQCToday KMIP 0.17.0 (KMIP 3.0)"
