@@ -3,479 +3,479 @@ msgstr "Language: pt-BR\nContent-Type: text/plain; charset=UTF-8\nContent-Transf
 
 #: docs/cpp.md
 msgid "KMIPKit for C++"
-msgstr ""
+msgstr "KMIPKit para C++"
 
 #: docs/cpp.md
 msgid "`kmipkit::cpp` is a C++20 client library for [KMIP](1), the OASIS protocol spoken by key management servers (KMS) and HSM front ends. It lets a C++ program create, store, retrieve and use keys, certificates and secrets on a KMIP server, with handles that close themselves and typed exceptions. It needs only the C++20 standard library and `kmipkit_c`."
-msgstr ""
+msgstr "`kmipkit::cpp` é uma biblioteca cliente em C++20 de [KMIP](1), o protocolo da OASIS que falam os servidores de gerenciamento de chaves (KMS) e os front-ends de HSM. Com ela um programa em C++ cria, guarda, obtém e usa chaves, certificados e segredos em um servidor KMIP, com handles que se fecham sozinhos e exceções tipadas. Só precisa da biblioteca padrão de C++20 e de `kmipkit_c`."
 
 #: docs/cpp.md
 msgid "Every client-to-server operation of those versions is a method on `kmipkit::Client` taking its request struct ([the list](1)); the ones asked most also have fluent shortcuts, 24 in all, as in Rust (`client.create_aes_key(256).name(\"k\").send()`, [shortcuts](2)). Server-to-client operations are answered via `kmipkit::Handler` ([guide](3))."
-msgstr ""
+msgstr "Toda operação do cliente para o servidor dessas versões é um método de `kmipkit::Client` que recebe sua estrutura de requisição ([a lista](1)); as que mais se pedem também têm atalhos encadeáveis, 24 ao todo, como em Rust (`client.create_aes_key(256).name(\"k\").send()`, [atalhos](2)). Às operações do servidor para o cliente se responde com `kmipkit::Handler` ([guia](3))."
 
 #: docs/cpp.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3 via OpenSSL inside `kmipkit_c`."
-msgstr ""
+msgstr "TTLV, JSON ou XML; diretamente sobre TLS (porta 5696) ou como requisições HTTPS. TLS 1.2 e 1.3 com o OpenSSL dentro de `kmipkit_c`."
 
 #: docs/cpp.md
 msgid "Blocking RAII `Client`, thread-safe `Pool`, and non-blocking `AsyncPool` returning `std::future<T>`. Move-only handles; `Secret` erases its buffer on destruction."
-msgstr ""
+msgstr "Um `Client` RAII bloqueante, um `Pool` seguro entre threads, e um `AsyncPool` que não bloqueia e retorna `std::future<T>`. Handles que só podem ser movidos; `Secret` apaga seu buffer ao ser destruído."
 
 #: docs/cpp.md
 msgid "A C++20 wrapper over the Rust library behind its [C ABI](1). Public headers under `include/kmipkit/` never include `<kmipkit.h>`, preventing C macro pollution."
-msgstr ""
+msgstr "Uma camada em C++20 sobre a biblioteca Rust atrás de sua [ABI de C](1). Os headers públicos de `include/kmipkit/` nunca incluem `<kmipkit.h>`, para que as macros de C não cheguem ao programa."
 
 #: docs/cpp.md
 msgid "A C++20 compiler with its standard library (built and tested with the GCC of `ubuntu-latest`, the Apple Clang of `macos-latest` and the MSVC of `windows-latest`; no older one is tried), CMake 3.21+, and `kmipkit_c`: the archive of its C release (fetched by CMake with `KMIPKIT_CPP_FETCH_C` from 1.1.0 on), or built from the same commit (with Rust 1.94 and OpenSSL 3: [platforms.md](1))."
-msgstr ""
+msgstr "Um compilador de C++20 com sua biblioteca padrão (compilado e testado com o GCC de `ubuntu-latest`, o Apple Clang de `macos-latest` e o MSVC de `windows-latest`; não se testa nenhum mais antigo), CMake 3.21 ou posterior, e `kmipkit_c`: o pacote compactado de sua release de C (que o CMake baixa com `KMIPKIT_CPP_FETCH_C` a partir da 1.1.0), ou compilada a partir do mesmo commit (com Rust 1.94 e OpenSSL 3: [platforms.md](1))."
 
 #: docs/cpp.md
 msgid "Linux and macOS (x86-64 and arm64) and Windows (x86-64). Tested on Linux, macOS and Windows in CI on every change ([where it is tested](1))."
-msgstr ""
+msgstr "Linux e macOS (x86-64 e arm64) e Windows (x86-64). Testado em Linux, macOS e Windows na CI a cada mudança ([onde é testado](1))."
 
 #: docs/cpp.md
 msgid "Only the C++20 standard library and `kmipkit_c`, which needs OpenSSL 3 where it runs unless it was built with it inside ([building](1))."
-msgstr ""
+msgstr "Só a biblioteca padrão de C++20 e `kmipkit_c`, que precisa do OpenSSL 3 onde é executada a menos que tenha sido compilada com ele dentro ([compilar](1))."
 
 #: docs/cpp.md
 msgid "A cryptographic provider or HSM implementation: cryptographic operations run on the KMIP server, except [envelope encryption and the blind index](1) and the check of a signature, which run in the program. Not a KMIP server."
-msgstr ""
+msgstr "Um provider criptográfico ou uma implementação de HSM: as operações criptográficas são executadas no servidor KMIP, menos a [criptografia de envelope e o índice cego](1) e a verificação de uma assinatura, que são executadas no programa. Não é um servidor KMIP."
 
 #: docs/cpp.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
-msgstr ""
+msgstr "Versão 1.5.1 (a primeira release estável foi a 1.0.0), com a tag [`cpp-v1.5.1`](1). Empacotada como `kmipkit-cpp` (`find_package(kmipkit-cpp)` e `pkg-config`), com um [registro de mudanças](2). Só uma versão MAJOR quebra um programa, menos a 1.5.0, a única exceção. Testada até agora contra três servidores reais ([o que foi testado](3)). Veja [estabilidade](4)."
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "Para usá-la a partir de outra linguagem: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
 
 #: docs/cpp.md
 msgid "The binding is released as sources, built with CMake 3.21 or later. From 1.1.0 on the option `KMIPKIT_CPP_FETCH_C` downloads the library `kmipkit_c` for your platform, from the release the binding was made with, and checks it against the release's checksums, when it is not installed. On Linux x86-64:"
-msgstr ""
+msgstr "O binding é publicado como código-fonte, que se compila com CMake 3.21 ou posterior. A partir da 1.1.0 a opção `KMIPKIT_CPP_FETCH_C` baixa a biblioteca `kmipkit_c` para sua plataforma, da release com que o binding foi feito, e a verifica contra as somas de verificação da release, quando ela não está instalada. Em Linux x86-64:"
 
 #: docs/cpp.md
 msgid "Without the option, the library is found installed, or named with `-DKMIPKIT_C_INCLUDE_DIR` and `-DKMIPKIT_C_LIBRARY`, as up to 1.0.0."
-msgstr ""
+msgstr "Sem a opção, a biblioteca é encontrada instalada, ou nomeada com `-DKMIPKIT_C_INCLUDE_DIR` e `-DKMIPKIT_C_LIBRARY`, como até a 1.0.0."
 
 #: docs/cpp.md
 msgid "Other platforms, and building from a clone, are in [installing and building](1)."
-msgstr ""
+msgstr "As outras plataformas, e compilar a partir de um clone, estão em [instalar e compilar](1)."
 
 #: docs/cpp.md
 msgid "`cmake --install` does not install the C library. Copy the one it downloaded next to the binding, where the package looks for it:"
-msgstr ""
+msgstr "`cmake --install` não instala a biblioteca C. Copie a que ele baixou para o lado do binding, onde o pacote a procura:"
 
 #: docs/cpp.md
 msgid "Then consume it in your own `CMakeLists.txt`, configured with `-DCMAKE_PREFIX_PATH=\"$HOME/.local\"`:"
-msgstr ""
+msgstr "Depois use-o em seu próprio `CMakeLists.txt`, configurado com `-DCMAKE_PREFIX_PATH=\"$HOME/.local\"`:"
 
 #: docs/cpp.md
 msgid "Or via `pkg-config`, once `make install` in `crates/kmipkit-ffi` has installed the C library's `kmipkit.pc` too ([how](1)):"
-msgstr ""
+msgstr "Ou com `pkg-config`, uma vez que `make install` em `crates/kmipkit-ffi` tenha instalado também o `kmipkit.pc` da biblioteca C ([como](1)):"
 
 #: docs/cpp.md
 msgid "[Installing and building](1) covers prebuilt C release archives, CMake options (`KMIPKIT_C_INCLUDE_DIR`, `KMIPKIT_C_LIBRARY`), `FetchContent` / `add_subdirectory`, Windows/macOS/Linux runtime library paths, and CTest."
-msgstr ""
+msgstr "[Instalar e compilar](1) cobre os pacotes compactados já compilados das releases de C, as opções do CMake (`KMIPKIT_C_INCLUDE_DIR`, `KMIPKIT_C_LIBRARY`), `FetchContent` / `add_subdirectory`, onde a biblioteca é encontrada em tempo de execução em Windows, macOS e Linux, e o CTest."
 
 #: docs/cpp.md
 msgid "[`bindings/cpp/examples/quickstart.cpp`](1) connects to a server, has it make an AES-256 key, reads the key back and destroys it. It uses nothing of the other examples, to be the first file of a project:"
-msgstr ""
+msgstr "[`bindings/cpp/examples/quickstart.cpp`](1) conecta a um servidor, faz com que ele crie uma chave AES-256, lê a chave de volta e a destrói. Não usa nada dos outros exemplos, para ser o primeiro arquivo de um projeto:"
 
 #: docs/cpp.md
 msgid "**No KMIP server at hand?** Run the repository's test server in one terminal:"
-msgstr ""
+msgstr "**Sem um servidor KMIP à mão?** Execute em um terminal o servidor de testes do repositório:"
 
 #: docs/cpp.md
 msgid "Then, with the binding and its examples built in the clone ([how](1)), run the example with the first port it printed, which is KMIP over TLS:"
-msgstr ""
+msgstr "Depois, com o binding e seus exemplos compilados no clone ([como](1)), execute o exemplo com a primeira porta que ele imprimiu, que é KMIP sobre TLS:"
 
 #: docs/cpp.md
 msgid "Every operation has a request struct (`CreateRequest`, `GetRequest`, ...) and a method on `Client` (`client.create(req)`, `client.get(req)`). The ones used most also have fluent shortcuts ending in `.send()`, 24 in all:"
-msgstr ""
+msgstr "Toda operação tem uma estrutura de requisição (`CreateRequest`, `GetRequest`, ...) e um método em `Client` (`client.create(req)`, `client.get(req)`). As que mais se usam também têm atalhos encadeáveis que terminam em `.send()`, 24 ao todo:"
 
 #: docs/cpp.md
 msgid "**`Client`** is a move-only RAII connection opened with `Client::connect(options)`. Its destructor closes the underlying native handle cleanly."
-msgstr ""
+msgstr "**`Client`** é uma conexão RAII que só pode ser movida, aberta com `Client::connect(options)`. Seu destrutor fecha de forma limpa o handle nativo que está por baixo."
 
 #: docs/cpp.md
 msgid "**Requests and responses** are plain C++ value structs. Secret fields use `kmipkit::Secret` (zeroed on destruction); every request and response also exposes `.wipe() noexcept`."
-msgstr ""
+msgstr "**As requisições e as respostas** são estruturas simples de valores de C++. Os campos secretos usam `kmipkit::Secret` (preenchido com zeros ao ser destruído); toda requisição e resposta tem também `.wipe() noexcept`."
 
 #: docs/cpp.md
 msgid "**Errors** throw `kmipkit::Error` (subclass of `std::runtime_error`), with two families: `ServerError`, the server answered and refused, and `LibraryError`, every other. Under them there is a class for each `ErrorKind` (`PendingError`, `ConfigurationError`, `ConnectionError`, `TlsError`, `TimeoutError`, `InvalidRequestError`, ...) ([errors](1))."
-msgstr ""
+msgstr "**Os erros** lançam `kmipkit::Error` (subclasse de `std::runtime_error`), com duas famílias: `ServerError`, o servidor respondeu e recusou, e `LibraryError`, todos os outros. Debaixo delas há uma classe para cada `ErrorKind` (`PendingError`, `ConfigurationError`, `ConnectionError`, `TlsError`, `TimeoutError`, `InvalidRequestError`, ...) ([erros](1))."
 
 #: docs/cpp.md
 msgid "**Protocol constants** live in `kmipkit::spec` (`spec::Tag`, `spec::ObjectType`, `spec::CryptographicUsageMask`, ...). Bitmasks support `|`, `&`, `^`, `~`, and `has(...)`. The field `interface` of *PKCS#11* is `interface_`: the other name is a macro of `windows.h`."
-msgstr ""
+msgstr "**As constantes do protocolo** estão em `kmipkit::spec` (`spec::Tag`, `spec::ObjectType`, `spec::CryptographicUsageMask`, ...). As máscaras de bits aceitam `|`, `&`, `^`, `~` e `has(...)`. O campo `interface` de *PKCS#11* é `interface_`: o outro nome é uma macro de `windows.h`."
 
 #: docs/cpp.md
 msgid "**C++ keywords**: `register`, `export` and `import` are named `register_object`, `export_object` and `import_object` on `Client` and `AsyncPool`, and `add_register_object`, `add_export_object` and `add_import_object` on `Batch`."
-msgstr ""
+msgstr "**Palavras reservadas de C++**: `register`, `export` e `import` se chamam `register_object`, `export_object` e `import_object` em `Client` e `AsyncPool`, e `add_register_object`, `add_export_object` e `add_import_object` em `Batch`."
 
 #: docs/cpp.md
 msgid "In the pages of this guide, a fragment that is not a whole function takes these as given: `client` (a connected `Client`), `async_pool` (an `AsyncPool`), `listener` (a `Listener`), `handler` (a `Handler`), `opts` (a `ClientOptions`) and `req` (a `CreateRequest`); `key`, `certificate` and the like are identifiers (`std::string`), and `data`, `signature` and the like, bytes (`std::vector<std::uint8_t>`). [`guide_given.hpp`](1) declares them all."
-msgstr ""
+msgstr "Nas páginas deste guia, um fragmento que não é uma função inteira dá por dados estes: `client` (um `Client` conectado), `async_pool` (um `AsyncPool`), `listener` (um `Listener`), `handler` (um `Handler`), `opts` (um `ClientOptions`) e `req` (uma `CreateRequest`); `key`, `certificate` e semelhantes são identificadores (`std::string`), e `data`, `signature` e semelhantes, bytes (`std::vector<std::uint8_t>`). [`guide_given.hpp`](1) declara todos."
 
 #: docs/cpp.md
 msgid "Each topic corresponds to a runnable example under [`bindings/cpp/examples/`](1)."
-msgstr ""
+msgstr "A cada tema corresponde um exemplo executável em [`bindings/cpp/examples/`](1)."
 
 #: docs/cpp.md
 msgid "Build, install, link with CMake or pkg-config"
-msgstr ""
+msgstr "Compilar, instalar, linkar com CMake ou pkg-config"
 
 #: docs/cpp.md
 msgid "Connect: TLS, mTLS, HTTPS, JSON/XML, credentials, profiles"
-msgstr ""
+msgstr "Conectar: TLS, TLS mútuo, HTTPS, JSON e XML, credenciais, perfis"
 
 #: docs/cpp.md
 msgid "Write the common operations fluently"
-msgstr ""
+msgstr "Escrever as operações mais comuns encadeando chamadas"
 
 #: docs/cpp.md
 msgid "Build any request, read responses, attributes and `Item` trees"
-msgstr ""
+msgstr "Montar qualquer requisição, ler respostas, atributos e árvores de `Item`"
 
 #: docs/cpp.md
 msgid "Create, activate, rotate, retire, wrap, export and certify keys"
-msgstr ""
+msgstr "Criar, ativar, rotacionar, aposentar, empacotar, exportar e certificar chaves"
 
 #: docs/cpp.md
 msgid "Encrypt, decrypt, sign, verify, MAC, hash and RNG on the server"
-msgstr ""
+msgstr "Criptografar, descriptografar, assinar, verificar, MAC, hash e números aleatórios no servidor"
 
 #: docs/cpp.md
 msgid "Handle typed exceptions, hints and server reasons"
-msgstr ""
+msgstr "Tratar as exceções tipadas, as dicas e os motivos do servidor"
 
 #: docs/cpp.md
 msgid "Diagnose failures, preview/validate requests and capture logs"
-msgstr ""
+msgstr "Diagnosticar falhas, ver e validar requisições antes de enviar e receber os logs"
 
 #: docs/cpp.md
 msgid "[Diagnostics](1), [Troubleshooting](2)"
-msgstr ""
+msgstr "[Diagnóstico](1), [Solução de problemas](2)"
 
 #: docs/cpp.md
 msgid "Every KMIP operation has its own reference page with basic and advanced C++20 examples: [all operations](1), including [server-sent operations](2)."
-msgstr ""
+msgstr "Toda operação do KMIP tem sua própria página de referência com exemplos básicos e avançados em C++20: [todas as operações](1), incluídas as [que o servidor envia](2)."
 
 #: docs/cpp.md
 msgid "Every field of `ClientOptions`, `CallOptions`, `ListenerOptions`, `RetryPolicy` and `Naming`, with its default"
-msgstr ""
+msgstr "Cada campo de `ClientOptions`, `CallOptions`, `ListenerOptions`, `RetryPolicy` e `Naming`, com seu valor padrão"
 
 #: docs/cpp.md
 msgid "Send several requests in one message; handle asynchronous responses"
-msgstr ""
+msgstr "Enviar várias requisições em uma mensagem; tratar as respostas assíncronas"
 
 #: docs/cpp.md
 msgid "Keep the cryptography in a policy file: make keys by recipe, refuse what the policy forbids, rotate and migrate keys, and follow the policies of a folder, a KMS or a central server (a package of its own)"
-msgstr ""
+msgstr "Manter a criptografia em um arquivo de política: criar as chaves segundo uma receita, recusar o que a política proíbe, rotacionar e migrar chaves, e seguir as políticas de uma pasta, de um KMS ou de um servidor central (um pacote próprio)"
 
 #: docs/cpp.md
 msgid "Share connections across threads with `Pool` and `AsyncPool`"
-msgstr ""
+msgstr "Compartilhar conexões entre threads com `Pool` e `AsyncPool`"
 
 #: docs/cpp.md
 msgid "Answer server-to-client *Put*, *Notify* and *Query*"
-msgstr ""
+msgstr "Responder aos *Put*, *Notify* e *Query* do servidor ao cliente"
 
 #: docs/cpp.md
 msgid "Measure what a server differs in and write its profile"
-msgstr ""
+msgstr "Medir em que um servidor difere e escrever seu perfil"
 
 #: docs/cpp.md
 msgid "Use vendor extensions (`kmipkit::vendors::cosmian`)"
-msgstr ""
+msgstr "Usar extensões de fabricante (`kmipkit::vendors::cosmian`)"
 
 #: docs/cpp.md
 msgid "None: the samples of that page"
-msgstr ""
+msgstr "Nenhum: as amostras dessa página"
 
 #: docs/cpp.md
 msgid "Every setting and its default"
-msgstr ""
+msgstr "Cada configuração e seu valor padrão"
 
 #: docs/cpp.md
 msgid "[cpp/settings.md](1); when to change each: [configuration.md](2)"
-msgstr ""
+msgstr "[cpp/settings.md](1); quando mudar cada uma: [configuration.md](2)"
 
 #: docs/cpp.md
 msgid "Reconnection, retries and pools"
-msgstr ""
+msgstr "Reconexão, novas tentativas e pools"
 
 #: docs/cpp.md
 msgid "[cpp/operations.md](1)"
-msgstr ""
+msgstr "[cpp/operations.md](1)"
 
 #: docs/cpp.md
 msgid "Every shortcut across languages"
-msgstr ""
+msgstr "Cada atalho em todas as linguagens"
 
 #: docs/cpp.md
 msgid "[cpp/shortcuts.md](1), [shortcuts.md](2)"
-msgstr ""
+msgstr "[cpp/shortcuts.md](1), [shortcuts.md](2)"
 
 #: docs/cpp.md
 msgid "[cpp/errors.md](1), [diagnostics.md](2)"
-msgstr ""
+msgstr "[cpp/errors.md](1), [diagnostics.md](2)"
 
 #: docs/cpp.md
 msgid "RAII, thread safety, callbacks and `Secret` zeroization"
-msgstr ""
+msgstr "RAII, segurança entre threads, funções de callback e como `Secret` se preenche com zeros"
 
 #: docs/cpp.md
 msgid "[cpp/safety.md](1), [secrets.md](2)"
-msgstr ""
+msgstr "[cpp/safety.md](1), [secrets.md](2)"
 
 #: docs/cpp.md
 msgid "What is stable, what may change, supported compilers"
-msgstr ""
+msgstr "O que é estável, o que pode mudar, os compiladores aceitos"
 
 #: docs/cpp.md
 msgid "[cpp/stability.md](1)"
-msgstr ""
+msgstr "[cpp/stability.md](1)"
 
 #: docs/cpp.md
 msgid "How the binding is generated and tested"
-msgstr ""
+msgstr "Como o binding é gerado e testado"
 
 #: docs/cpp.md
 msgid "[cpp/internals.md](1)"
-msgstr ""
+msgstr "[cpp/internals.md](1)"
 
 #: docs/cpp.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`encrypt`, `decrypt`, `new_key`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as bytes. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "Um programa que quer poder passar a outra biblioteca mantém esta atrás de uma interface própria com as poucas coisas que faz (`encrypt`, `decrypt`, `new_key`...); [adoção](1) mostra como. Nada na biblioteca vai contra isso: os identificadores são texto, e as chaves e os dados saem como bytes. O que fica do outro lado do servidor (as chaves, seus nomes e atributos) é do KMIP, não desta biblioteca: qualquer outro cliente KMIP o lê."
 
 #: docs/cpp/install.md
 msgid "Part of the [C++ guide](1). `kmipkit::cpp` is a C++20 static library (`libkmipkit_cpp.a` / `kmipkit_cpp.lib`) that links against `kmipkit_c` of ABI 2: the one whose headers it is built with, or a newer one."
-msgstr ""
+msgstr "Parte do [guia de C++](1). `kmipkit::cpp` é uma biblioteca estática em C++20 (`libkmipkit_cpp.a` / `kmipkit_cpp.lib`) que é linkada com uma `kmipkit_c` da ABI 2: aquela com cujos headers foi compilada, ou uma mais nova."
 
 #: docs/cpp/install.md
 msgid "Prerequisites"
-msgstr ""
+msgstr "O que é necessário"
 
 #: docs/cpp/install.md
 msgid "**A C++20 compiler with its standard library**: the headers use `std::span` and `std::stop_token`. It is built and tested with the GCC of `ubuntu-latest`, the Apple Clang of `macos-latest` and the MSVC of `windows-latest` ([below](1)); no older compiler is tested."
-msgstr ""
+msgstr "**Um compilador de C++20 com sua biblioteca padrão**: os headers usam `std::span` e `std::stop_token`. É compilado e testado com o GCC de `ubuntu-latest`, o Apple Clang de `macos-latest` e o MSVC de `windows-latest` ([abaixo](1)); não se testa nenhum compilador mais antigo."
 
 #: docs/cpp/install.md
 msgid "**CMake 3.21** or later."
-msgstr ""
+msgstr "**CMake 3.21** ou posterior."
 
 #: docs/cpp/install.md
 msgid "**`kmipkit_c` (ABI 2)** headers (`kmipkit.h`, `kmipkit_constants.h`, `kmipkit_operations.h`) and shared or static library (`libkmipkit_c.so`, `libkmipkit_c.dylib`, or `kmipkit_c.dll.lib` + `kmipkit_c.dll`)."
-msgstr ""
+msgstr "Os headers de **`kmipkit_c` (ABI 2)** (`kmipkit.h`, `kmipkit_constants.h`, `kmipkit_operations.h`) e a biblioteca compartilhada ou estática (`libkmipkit_c.so`, `libkmipkit_c.dylib`, ou `kmipkit_c.dll.lib` + `kmipkit_c.dll`)."
 
 #: docs/cpp/install.md
 msgid "No other C++ libraries are required at compile time or runtime."
-msgstr ""
+msgstr "Não é preciso nenhuma outra biblioteca de C++ ao compilar nem em tempo de execução."
 
 #: docs/cpp/install.md
 msgid "Fetching the C library with CMake"
-msgstr ""
+msgstr "Baixar a biblioteca C com o CMake"
 
 #: docs/cpp/install.md
 msgid "From 1.1.0 on, the option `KMIPKIT_CPP_FETCH_C` (off by default) lets CMake get `kmipkit_c` when it does not find it: it downloads the archive of the C release this binding was released with, for this platform, from GitHub over HTTPS, checks it against the SHA-256 that the checksums of the release give (`file(DOWNLOAD ... EXPECTED_HASH)`), checks that no entry or link leaves the archive's directory, and unpacks it under the build directory (`_kmipkit/`); its header and library are then used, and the programs get an rpath to it. With the C++ source archive:"
-msgstr ""
+msgstr "A partir da 1.1.0, a opção `KMIPKIT_CPP_FETCH_C` (desativada por padrão) deixa o CMake obter `kmipkit_c` quando não a encontra: baixa do GitHub, por HTTPS, o pacote compactado da release de C com que este binding foi publicado, para esta plataforma, verifica-o contra o SHA-256 que dão as somas de verificação da release (`file(DOWNLOAD ... EXPECTED_HASH)`), verifica que nenhuma entrada nem link saia do diretório do pacote, e o descompacta no diretório de compilação (`_kmipkit/`); usam-se então seu header e sua biblioteca, e os programas recebem um rpath para ela. Com o pacote compactado do código-fonte de C++:"
 
 #: docs/cpp/install.md
 msgid "or in a project that adds the binding with `add_subdirectory` or `FetchContent`, `set(KMIPKIT_CPP_FETCH_C ON)` before it. A library already found (`KMIPKIT_C_LIBRARY`, the repository's `target/`, the system's) is used instead. On Linux the archive's library uses the system's OpenSSL 3 (`libssl.so.3`), which must be installed; on Windows its `bin/` must be in `PATH` when the program runs. `cmake --install` does not install the C library: for an installed binding, copy it to the `lib` folder of the same prefix (from `build/_kmipkit/`, or from the archive below), or name it with `-DKMIPKIT_C_LIBRARY` when the program is configured. `kmipkit::openssl_version()` says which OpenSSL the program runs with; [FIPS 140](1) says how to run it with a FIPS provider. `KMIPKIT_AGILITY_CPP_FETCH_C` does the same for [crypto-agility](2), and in a clone for the core's library too."
-msgstr ""
+msgstr "ou em um projeto que acrescenta o binding com `add_subdirectory` ou `FetchContent`, `set(KMIPKIT_CPP_FETCH_C ON)` antes dele. Usa-se em vez disso uma biblioteca já encontrada (`KMIPKIT_C_LIBRARY`, o `target/` do repositório, a do sistema). Em Linux a biblioteca do pacote usa o OpenSSL 3 do sistema (`libssl.so.3`), que tem que estar instalado; no Windows seu `bin/` tem que estar no `PATH` quando o programa é executado. `cmake --install` não instala a biblioteca C: para um binding instalado, copie-a para a pasta `lib` do mesmo prefixo (de `build/_kmipkit/`, ou do pacote abaixo), ou nomeie-a com `-DKMIPKIT_C_LIBRARY` ao configurar o programa. `kmipkit::openssl_version()` diz com qual OpenSSL o programa funciona; [FIPS 140](1) diz como executá-lo com um provider FIPS. `KMIPKIT_AGILITY_CPP_FETCH_C` faz o mesmo para a [agilidade criptográfica](2), e em um clone também para a biblioteca principal."
 
 #: docs/cpp/install.md
 msgid "Download the C library archive for your platform from the GitHub release [`v1.5.1`](1) and the C++ source archive `kmipkit-cpp-1.5.1.tar.gz` from the same one:"
-msgstr ""
+msgstr "Baixe o pacote compactado da biblioteca C para sua plataforma da release do GitHub [`v1.5.1`](1) e o do código-fonte de C++, `kmipkit-cpp-1.5.1.tar.gz`, da mesma:"
 
 #: docs/cpp/install.md
 msgid "Verify downloads against their checksums as described in [releases.md](1)."
-msgstr ""
+msgstr "Verifique o que você baixa contra suas somas de verificação, como descreve [releases.md](1)."
 
 #: docs/cpp/install.md
 msgid "From a repository clone"
-msgstr ""
+msgstr "A partir de um clone do repositório"
 
 #: docs/cpp/install.md
 msgid "Inside the repository, CMake automatically discovers `crates/kmipkit-ffi/include` and `target/{debug,release}/libkmipkit_c.*`:"
-msgstr ""
+msgstr "Dentro do repositório, o CMake encontra sozinho `crates/kmipkit-ffi/include` e `target/{debug,release}/libkmipkit_c.*`:"
 
 #: docs/cpp/install.md
 msgid "CMake options"
-msgstr ""
+msgstr "Opções do CMake"
 
 #: docs/cpp/install.md
 msgid "auto-detected"
-msgstr ""
+msgstr "detectado automaticamente"
 
 #: docs/cpp/install.md
 msgid "Directory containing `kmipkit.h`."
-msgstr ""
+msgstr "O diretório que contém `kmipkit.h`."
 
 #: docs/cpp/install.md
 msgid "Path to `libkmipkit_c.so` / `.dylib` / `kmipkit_c.dll.lib`."
-msgstr ""
+msgstr "O caminho de `libkmipkit_c.so` / `.dylib` / `kmipkit_c.dll.lib`."
 
 #: docs/cpp/install.md
 msgid "From 1.1.0 on: download the release archive of `kmipkit_c` when it is not found ([above](1))."
-msgstr ""
+msgstr "A partir da 1.1.0: baixar o pacote compactado da release de `kmipkit_c` quando ela não é encontrada ([acima](1))."
 
 #: docs/cpp/install.md
 msgid "Build CTest integration suites under `tests/`."
-msgstr ""
+msgstr "Compilar as suítes de integração de CTest de `tests/`."
 
 #: docs/cpp/install.md
 msgid "Build the examples under `examples/`."
-msgstr ""
+msgstr "Compilar os exemplos de `examples/`."
 
 #: docs/cpp/install.md
 msgid "From 1.4.0 on: build the example and the test of the [adapter for OpenTelemetry](1), which need opentelemetry-cpp."
-msgstr ""
+msgstr "A partir da 1.4.0: compilar o exemplo e o teste do [adaptador para OpenTelemetry](1), que precisam do opentelemetry-cpp."
 
 #: docs/cpp/install.md
 msgid "Compile with `-Werror` / `/WX`."
-msgstr ""
+msgstr "Compilar com `-Werror` / `/WX`."
 
 #: docs/cpp/install.md
 msgid "Using `kmipkit::cpp` in your project"
-msgstr ""
+msgstr "Usar `kmipkit::cpp` em seu projeto"
 
 #: docs/cpp/install.md
 msgid "CMake (`find_package`)"
-msgstr ""
+msgstr "CMake (`find_package`)"
 
 #: docs/cpp/install.md
 msgid "If installed to a custom prefix, pass `-DCMAKE_PREFIX_PATH=/path/to/prefix`. The package looks for `kmipkit_c` in its own prefix and in those; elsewhere, pass `-DKMIPKIT_C_LIBRARY=/path/to/libkmipkit_c.so`. The installed package may be moved."
-msgstr ""
+msgstr "Se está instalado em um prefixo próprio, dê `-DCMAKE_PREFIX_PATH=/path/to/prefix`. O pacote procura `kmipkit_c` em seu próprio prefixo e nesses; em outro lugar, dê `-DKMIPKIT_C_LIBRARY=/path/to/libkmipkit_c.so`. O pacote instalado pode ser movido."
 
 #: docs/cpp/install.md
 msgid "CMake (`add_subdirectory` / `FetchContent`)"
-msgstr ""
+msgstr "CMake (`add_subdirectory` / `FetchContent`)"
 
 #: docs/cpp/install.md
 msgid "Set `KMIPKIT_C_INCLUDE_DIR` and `KMIPKIT_C_LIBRARY` before calling `add_subdirectory(bindings/cpp)`, then link `kmipkit::cpp`."
-msgstr ""
+msgstr "Defina `KMIPKIT_C_INCLUDE_DIR` e `KMIPKIT_C_LIBRARY` antes de chamar `add_subdirectory(bindings/cpp)`, depois linke `kmipkit::cpp`."
 
 #: docs/cpp/install.md
 msgid "`kmipkit-cpp.pc` requires the C library's `kmipkit.pc`, which neither `cargo build` nor the install above writes: it comes in the C release archive, or with `make install` in `crates/kmipkit-ffi` ([building](1))."
-msgstr ""
+msgstr "`kmipkit-cpp.pc` exige o `kmipkit.pc` da biblioteca C, que nem `cargo build` nem a instalação acima escrevem: vem no pacote compactado da release de C, ou com `make install` em `crates/kmipkit-ffi` ([compilar](1))."
 
 #: docs/cpp/install.md
 msgid "Runtime library path"
-msgstr ""
+msgstr "Onde se encontra a biblioteca em tempo de execução"
 
 #: docs/cpp/install.md
 msgid "Because `kmipkit::cpp` links against `kmipkit_c`:"
-msgstr ""
+msgstr "Como `kmipkit::cpp` é linkada com `kmipkit_c`:"
 
 #: docs/cpp/install.md
 msgid "**Linux**: install `libkmipkit_c.so` into a standard library path, pass `-Wl,-rpath,<dir>`, or set `LD_LIBRARY_PATH=<dir>`."
-msgstr ""
+msgstr "**Linux**: instale `libkmipkit_c.so` em um dos caminhos padrão de bibliotecas, dê `-Wl,-rpath,<dir>`, ou defina `LD_LIBRARY_PATH=<dir>`."
 
 #: docs/cpp/install.md
 msgid "**macOS**: set `DYLD_LIBRARY_PATH=<dir>` or add `-Wl,-rpath,<dir>`."
-msgstr ""
+msgstr "**macOS**: defina `DYLD_LIBRARY_PATH=<dir>` ou acrescente `-Wl,-rpath,<dir>`."
 
 #: docs/cpp/install.md
 msgid "**Windows**: place `kmipkit_c.dll` (and OpenSSL DLLs if dynamically linked) next to your `.exe` or on `PATH`."
-msgstr ""
+msgstr "**Windows**: ponha `kmipkit_c.dll` (e as DLL do OpenSSL se são linkadas dinamicamente) ao lado de seu `.exe` ou no `PATH`."
 
 #: docs/cpp/install.md
 msgid "Every pull request and every push to `main` builds the binding, runs its CTest suites and `cmake --install` on:"
-msgstr ""
+msgstr "Cada pull request e cada push em `main` compila o binding, e executa suas suítes de CTest e `cmake --install` em:"
 
 #: docs/cpp/install.md
 msgid "`ubuntu-latest` (Linux x86-64, GCC)"
-msgstr ""
+msgstr "`ubuntu-latest` (Linux x86-64, GCC)"
 
 #: docs/cpp/install.md
 msgid "`macos-latest` (macOS arm64, Apple Clang)"
-msgstr ""
+msgstr "`macos-latest` (macOS arm64, Apple Clang)"
 
 #: docs/cpp/install.md
 msgid "`windows-latest` (Windows x86-64, MSVC)"
-msgstr ""
+msgstr "`windows-latest` (Windows x86-64, MSVC)"
 
 #: docs/cpp/install.md
 msgid "and builds the verification battery `verifications/cpp` on Linux. The battery runs against Cosmian KMS 5.30.0 every night, with those of the other languages ([interop](1))."
-msgstr ""
+msgstr "e compila a bateria de verificação `verifications/cpp` em Linux. A bateria é executada contra o Cosmian KMS 5.30.0 todas as noites, com as das outras linguagens ([interop](1))."
 
 #: bindings/cpp/examples/README.md
 msgid "Examples in C++"
-msgstr ""
+msgstr "Exemplos em C++"
 
 #: bindings/cpp/examples/README.md
 msgid "Complete programs in C++20, one per task, that run against any KMIP server. They are the examples of the other languages, step by step, and print the same. The full guide is [`docs/cpp.md`](1)."
-msgstr ""
+msgstr "Programas completos em C++20, um por tarefa, que são executados contra qualquer servidor KMIP. São os exemplos das outras linguagens, passo a passo, e imprimem o mesmo. O guia completo é [`docs/cpp.md`](1)."
 
 #: bindings/cpp/examples/README.md
 msgid "The first request: connect, create a key, read it back, destroy it. One file that uses nothing of the others, to copy as the start of a project"
-msgstr ""
+msgstr "A primeira requisição: conectar, criar uma chave, lê-la de volta, destruí-la. Um só arquivo que não usa nada dos outros, para copiar como o começo de um projeto"
 
 #: bindings/cpp/examples/README.md
 msgid "Connect with mutual TLS; ask the server which KMIP versions, operations and objects it offers; print the TLS version, cipher suite and key exchange group agreed on. **Run this first against a new server**"
-msgstr ""
+msgstr "Conectar com TLS mútuo; perguntar ao servidor quais versões do KMIP, operações e objetos ele oferece; imprimir a versão do TLS, o conjunto de cifras e o grupo de troca de chaves combinados. **Execute este primeiro contra um servidor novo**"
 
 #: bindings/cpp/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `client.retire` (revoked only if Active, then destroyed)"
-msgstr ""
+msgstr "Criar uma chave, encontrá-la pelo nome, ativá-la, rotacioná-la, e aposentá-la com `client.retire` (só é revogada se está Active, depois é destruída)"
 
 #: bindings/cpp/examples/README.md
 msgid "Encrypt and decrypt (AES-GCM, with additional authenticated data) with a key that never leaves the server"
-msgstr ""
+msgstr "Criptografar e descriptografar (AES-GCM, com dados adicionais autenticados) com uma chave que nunca sai do servidor"
 
 #: bindings/cpp/examples/README.md
 msgid "Create a key pair; sign (RSASSA-PSS) on the server and verify"
-msgstr ""
+msgstr "Criar um par de chaves; assinar (RSASSA-PSS) no servidor e verificar"
 
 #: bindings/cpp/examples/README.md
 msgid "Take a key out of the server wrapped with another key (AES Key Wrap)"
-msgstr ""
+msgstr "Tirar uma chave do servidor empacotada com outra chave (AES Key Wrap)"
 
 #: bindings/cpp/examples/README.md
 msgid "Have the server issue an X.509 certificate for a key pair; write it as PEM. Also how a vendor's extension is used"
-msgstr ""
+msgstr "Fazer o servidor emitir um certificado X.509 para um par de chaves; escrevê-lo como PEM. Também como se usa a extensão de um fabricante"
 
 #: bindings/cpp/examples/README.md
 msgid "Share a pool of connections between threads; retries"
-msgstr ""
+msgstr "Compartilhar um pool de conexões entre threads; novas tentativas"
 
 #: bindings/cpp/examples/README.md
 msgid "The asynchronous pool, with `std::future`: requests in flight without a thread for each"
-msgstr ""
+msgstr "O pool assíncrono, com `std::future`: requisições em andamento sem uma thread para cada uma"
 
 #: bindings/cpp/examples/README.md
 msgid "Several requests in one message: create a key and get it through a placeholder; what a failed request does to the others"
-msgstr ""
+msgstr "Várias requisições em uma mensagem: criar uma chave e obtê-la através de um placeholder; o que uma requisição que falha faz às outras"
 
 #: bindings/cpp/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](1))"
-msgstr ""
+msgstr "Criptografia de envelope: selar dados aqui com uma chave própria que uma chave do KMS protege, abri-los, e ver como se recusa outro contexto ([o guia](1))"
 
 #: bindings/cpp/examples/README.md
 msgid "Change the key under encrypted data without the plaintext reaching the program (`Batch::ephemeral`)"
-msgstr ""
+msgstr "Trocar a chave que está sob uns dados criptografados sem que o texto em claro chegue ao programa (`Batch::ephemeral`)"
 
 #: bindings/cpp/examples/README.md
 msgid "A rule every request passes before it leaves: refuse it, or add fields to it"
-msgstr ""
+msgstr "Uma regra pela qual passa toda requisição antes de sair: recusá-la, ou acrescentar-lhe campos"
 
 #: bindings/cpp/examples/README.md
 msgid "Metrics of every call from the events of the trace, and the connections a pool has lent ([the guide](1)); from 1.2.0 on"
-msgstr ""
+msgstr "Métricas de cada chamada a partir dos eventos do trace, e as conexões que um pool emprestou ([o guia](1)); a partir da 1.2.0"
 
 #: bindings/cpp/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry (`kmipkit::Telemetry`), with the span of each call under that of the program ([the guide](1)); from 1.4.0 on. Built with `-DKMIPKIT_CPP_OPENTELEMETRY=ON`: it needs opentelemetry-cpp"
-msgstr ""
+msgstr "Métricas e spans de cada chamada através do OpenTelemetry (`kmipkit::Telemetry`), com o span de cada chamada debaixo do do programa ([o guia](1)); a partir da 1.4.0. Compila-se com `-DKMIPKIT_CPP_OPENTELEMETRY=ON`: precisa do opentelemetry-cpp"
 
 #: bindings/cpp/examples/README.md
 msgid "The callback that a TLS library calls to sign, with a private key that never leaves the KMS and a pool ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "A função de callback que uma biblioteca TLS chama para assinar, com uma chave privada que nunca sai do KMS e um pool ([o guia](1)). A partir da 1.3.0"
 
 #: bindings/cpp/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS, on Windows, macOS and Linux, with BoringSSL or AWS-LC ([the guide](1)). From 1.4.0 on. Built only with `KMIPKIT_CPP_BORINGSSL`, as below"
-msgstr ""
+msgstr "Um servidor TLS cuja chave privada nunca sai do KMS, em Windows, macOS e Linux, com BoringSSL ou AWS-LC ([o guia](1)). A partir da 1.4.0. Só se compila com `KMIPKIT_CPP_BORINGSSL`, como abaixo"
 
 #: bindings/cpp/examples/README.md
 msgid "A setting of a program that comes from the KMS, read once when it starts: [`config_secret.hpp`](1) has the function to copy ([the guide](2)). From 1.5.0 on"
@@ -483,183 +483,183 @@ msgstr "Uma configuração de um programa que vem do KMS, lida uma vez quando el
 
 #: bindings/cpp/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints"
-msgstr ""
+msgstr "Dois servidores que precisam de coisas diferentes, com o mesmo código: um como diz o KMIP, um com seu perfil de servidor (Cosmian KMS 5.30.0); uma requisição com uma configuração própria. A cada servidor se pergunta qual produto ele é e qual perfil há para ele, o que o programa só imprime"
 
 #: bindings/cpp/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, take the library's logs (`ScopedLogger`)"
-msgstr ""
+msgstr "Fazer um trace das mensagens, ver e validar uma requisição antes de enviá-la, distinguir os erros do servidor dos da biblioteca, ler a dica e o detalhe de um erro, receber os logs da biblioteca (`ScopedLogger`)"
 
 #: bindings/cpp/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the guide](1)); Ctrl-C stops it and nothing is left on the server"
-msgstr ""
+msgstr "Medir o que um servidor precisa além do padrão KMIP a partir do código do próprio programa ([o guia](1)); um Ctrl-C a interrompe e não se deixa nada no servidor"
 
 #: bindings/cpp/examples/README.md
 msgid "Accept the connections a server opens and answer its *Put* and *Notify*. Runs until stopped (Ctrl-C)"
-msgstr ""
+msgstr "Aceitar as conexões que um servidor abre e responder a seus *Put* e *Notify*. Funciona até ser interrompido (Ctrl-C)"
 
 #: bindings/cpp/examples/README.md
 msgid "`common.hpp` has what they share (the options read from the environment, how a failure is reported, the removal of what an example made) and is not an example."
-msgstr ""
+msgstr "`common.hpp` tem o que eles compartilham (as opções lidas do ambiente, como se informa uma falha, a remoção do que um exemplo criou) e não é um exemplo."
 
 #: bindings/cpp/examples/README.md
 msgid "`tls_key.cpp` needs BoringSSL, whose CMake package is called `OpenSSL`: add `-DKMIPKIT_CPP_BORINGSSL=ON -DCMAKE_PREFIX_PATH=<where BoringSSL is installed>`, and the build has it and a test that runs it. On Linux, if `libkmipkit_c.so` uses the OpenSSL of the system (as one built here does, and those of the releases for Linux too), add also `-DCMAKE_EXE_LINKER_FLAGS=-Wl,--exclude-libs,ALL`: without it the BoringSSL in the program answers the calls that the library makes to OpenSSL."
-msgstr ""
+msgstr "`tls_key.cpp` precisa do BoringSSL, cujo pacote de CMake se chama `OpenSSL`: acrescente `-DKMIPKIT_CPP_BORINGSSL=ON -DCMAKE_PREFIX_PATH=<where BoringSSL is installed>`, e a compilação o terá, com um teste que o executa. Em Linux, se `libkmipkit_c.so` usa o OpenSSL do sistema (como faz uma compilada aqui, e também as das releases para Linux), acrescente também `-DCMAKE_EXE_LINKER_FLAGS=-Wl,--exclude-libs,ALL`: sem isso o BoringSSL do programa responde às chamadas que a biblioteca faz ao OpenSSL."
 
 #: bindings/cpp/examples/README.md
 msgid "Host name of the server"
-msgstr ""
+msgstr "O nome do host do servidor"
 
 #: bindings/cpp/examples/README.md
 msgid "Port"
-msgstr ""
+msgstr "A porta"
 
 #: bindings/cpp/examples/README.md
 msgid "PEM file with the authority that signed the server's certificate"
-msgstr ""
+msgstr "O arquivo PEM com a autoridade que assinou o certificado do servidor"
 
 #: bindings/cpp/examples/README.md
 msgid "PEM files with the client certificate and its private key"
-msgstr ""
+msgstr "Os arquivos PEM com o certificado de cliente e sua chave privada"
 
 #: bindings/cpp/examples/README.md
 msgid "Set to anything to print every message exchanged, without its secrets"
-msgstr ""
+msgstr "Defina-a com qualquer valor para imprimir cada mensagem trocada, sem seus segredos"
 
 #: bindings/cpp/examples/README.md
 msgid "`per-request`: a connection for each request, for a server that closes it after each answer"
-msgstr ""
+msgstr "`per-request`: uma conexão para cada requisição, para um servidor que a fecha depois de cada resposta"
 
 #: bindings/cpp/examples/README.md
 msgid "one that stays open"
-msgstr ""
+msgstr "uma que fica aberta"
 
 #: bindings/cpp/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server: every example connects with it. For `profiles.cpp`, the profile of the second server"
-msgstr ""
+msgstr "O produto e a versão do perfil do servidor, `Cosmian KMS 5.30.0` para esse servidor: todos os exemplos conectam com ele. Para `profiles.cpp`, o perfil do segundo servidor"
 
 #: bindings/cpp/examples/README.md
 msgid "none (`profiles.cpp`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "nenhum (`profiles.cpp`: `Cosmian KMS 5.30.0`)"
 
 #: bindings/cpp/examples/README.md
 msgid "For `profiles.cpp`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)"
-msgstr ""
+msgstr "Para `profiles.cpp`: a porta do segundo servidor, em `KMIP_HOST`, e se ele fala HTTPS (então em JSON)"
 
 #: bindings/cpp/examples/README.md
 msgid "For `profiles.cpp`: a profile to load first, from its file"
-msgstr ""
+msgstr "Para `profiles.cpp`: um perfil a carregar primeiro, de seu arquivo"
 
 #: bindings/cpp/examples/README.md
 msgid "For `probe.cpp`: the HTTPS port of the server"
-msgstr ""
+msgstr "Para `probe.cpp`: a porta HTTPS do servidor"
 
 #: bindings/cpp/examples/README.md
 msgid "For `probe.cpp`: the table of vendor extensions to try (`cosmian`)"
-msgstr ""
+msgstr "Para `probe.cpp`: a tabela de extensões de fabricante a experimentar (`cosmian`)"
 
 #: bindings/cpp/examples/README.md
 msgid "For `probe.cpp`: what the server is, for the profile it writes"
-msgstr ""
+msgstr "Para `probe.cpp`: o que é o servidor, para o perfil que ele escreve"
 
 #: bindings/cpp/examples/README.md
 msgid "For `probe.cpp`: set to anything to send only requests that change nothing"
-msgstr ""
+msgstr "Para `probe.cpp`: defina-a com qualquer valor para só enviar requisições que não mudam nada"
 
 #: bindings/cpp/examples/README.md
 msgid "For `diagnostics.cpp`: set to anything to receive the library's logs in the program"
-msgstr ""
+msgstr "Para `diagnostics.cpp`: defina-a com qualquer valor para receber no programa os logs da biblioteca"
 
 #: bindings/cpp/examples/README.md
 msgid "For `listener.cpp`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's, and `KMIP_CA` the authority of the servers it accepts"
-msgstr ""
+msgstr "Para `listener.cpp`: o endereço em que escutar. `KMIP_CERT` e `KMIP_KEY` são então os do listener, e `KMIP_CA` a autoridade dos servidores que ele aceita"
 
 #: bindings/cpp/examples/README.md
 msgid "The name in the server's certificate; `1` for KMIP over HTTPS; `json` or `xml`"
-msgstr ""
+msgstr "O nome no certificado do servidor; `1` para KMIP sobre HTTPS; `json` ou `xml`"
 
 #: bindings/cpp/examples/README.md
 msgid "`KMIP_HOST`; TLS; TTLV"
-msgstr ""
+msgstr "`KMIP_HOST`; TLS; TTLV"
 
 #: bindings/cpp/examples/README.md
 msgid "`1` does not check the server's certificate: for a test only"
-msgstr ""
+msgstr "`1` não verifica o certificado do servidor: só para um teste"
 
 #: bindings/cpp/examples/README.md
 msgid "checked"
-msgstr ""
+msgstr "verificado"
 
 #: bindings/cpp/examples/README.md
 msgid "Every example removes what it creates. When one fails it prints what happened and, when the library can tell, a hint of what to check."
-msgstr ""
+msgstr "Cada exemplo remove o que cria. Quando um falha imprime o que aconteceu e, quando a biblioteca pode dizê-lo, uma dica do que verificar."
 
 #: bindings/cpp/README.md
 msgid "C++20 client library for **KMIP 2.0, 2.1, and 3.0** over the KMIPKit C ABI (`kmipkit_c`). It needs only the C++20 standard library and `kmipkit_c`."
-msgstr ""
+msgstr "Biblioteca cliente em C++20 de **KMIP 2.0, 2.1 e 3.0** sobre a ABI de C do KMIPKit (`kmipkit_c`). Só precisa da biblioteca padrão de C++20 e de `kmipkit_c`."
 
 #: bindings/cpp/README.md
 msgid "**KMIP 2.0, 2.1 and 3.0**: all 66 KMIP operations (client-to-server and server-to-client), 24 fluent shortcuts, batching with typed receipts, a hook that checks every request before it leaves, TTLV / JSON / XML encodings over TLS and HTTPS."
-msgstr ""
+msgstr "**KMIP 2.0, 2.1 e 3.0**: as 66 operações do KMIP (do cliente para o servidor e do servidor para o cliente), 24 atalhos encadeáveis, lotes com recibos tipados, um hook que verifica cada requisição antes que ela saia, as codificações TTLV / JSON / XML sobre TLS e HTTPS."
 
 #: bindings/cpp/README.md
 msgid "**A C++20 API**: RAII handles (`Client`, `Pool`, `AsyncPool`, `Listener`, `Batch`, `Secret`), typed exception hierarchy (`kmipkit::Error` and subclasses with `ErrorOrigin` and `UnreadAnswer`), `std::future<T>` + `std::stop_token` asynchronous pool, C++20 designated initializers, and public headers that never include the C header."
-msgstr ""
+msgstr "**Uma API de C++20**: handles RAII (`Client`, `Pool`, `AsyncPool`, `Listener`, `Batch`, `Secret`), uma hierarquia de exceções tipadas (`kmipkit::Error` e suas subclasses com `ErrorOrigin` e `UnreadAnswer`), um pool assíncrono com `std::future<T>` + `std::stop_token`, inicializadores designados de C++20, e headers públicos que nunca incluem o header de C."
 
 #: bindings/cpp/README.md
 msgid "**Envelope encryption** (from 1.1.0 on): `kmipkit::Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again ([envelope encryption](1))."
-msgstr ""
+msgstr "**Criptografia de envelope** (a partir da 1.1.0): `kmipkit::Envelope` sela dados no programa com uma chave própria que uma chave do KMS protege, e rotaciona a chave do KMS sem criptografar os dados de novo ([criptografia de envelope](1))."
 
 #: bindings/cpp/README.md
 msgid "**From 1.3.0 on**: [the keys of a server moved to another](1), [a key of the KMS taken to a cloud](2), [JSON Web Tokens signed in the KMS](3), [a key of the KMS for a TLS library](4) and [a row found by an encrypted value](5)."
-msgstr ""
+msgstr "**A partir da 1.3.0**: [as chaves de um servidor movidas para outro](1), [uma chave do KMS levada a uma nuvem](2), [JSON Web Tokens assinados no KMS](3), [uma chave do KMS para uma biblioteca TLS](4) e [uma linha encontrada por um valor criptografado](5)."
 
 #: bindings/cpp/README.md
 msgid "**No other dependencies**: builds with CMake 3.21+ and a C++20 compiler against `kmipkit_c`. It is tested with GCC, Apple Clang and MSVC ([where](1))."
-msgstr ""
+msgstr "**Nenhuma outra dependência**: é compilada com CMake 3.21 ou posterior e um compilador de C++20 contra `kmipkit_c`. É testada com GCC, Apple Clang e MSVC ([onde](1))."
 
 #: bindings/cpp/README.md
 msgid "The release [`v1.5.1`](1) has the sources, `kmipkit-cpp-1.5.1.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
-msgstr ""
+msgstr "A release [`v1.5.1`](1) tem o código-fonte, `kmipkit-cpp-1.5.1.tar.gz`, e a biblioteca `kmipkit_c` para sua plataforma. Compile o primeiro com a segunda usando o CMake ([como](2)); a partir da 1.1.0, `-DKMIPKIT_CPP_FETCH_C=ON` faz com que o próprio CMake baixe e verifique a segunda ([como](3))."
 
 #: bindings/cpp/README.md
 msgid "From the repository root:"
-msgstr ""
+msgstr "A partir da raiz do repositório:"
 
 #: bindings/cpp/README.md
 msgid "Quick example"
-msgstr ""
+msgstr "Um exemplo rápido"
 
 #: bindings/cpp/README.md
 msgid "See [`docs/cpp.md`](1) for installation, connecting, operations, shortcuts, batches, pools, server-to-client requests, profiles, diagnostics, and safety."
-msgstr ""
+msgstr "Veja em [`docs/cpp.md`](1) a instalação, conectar, as operações, os atalhos, os lotes, os pools, as requisições do servidor ao cliente, os perfis, o diagnóstico e a segurança."
 
 #: docs/cpp/connecting.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/connect.cpp`](2)."
-msgstr ""
+msgstr "Parte do [guia de C++](1). O exemplo completo: [`bindings/cpp/examples/connect.cpp`](2)."
 
 #: docs/cpp/connecting.md
 msgid "TLS and mutual TLS"
-msgstr ""
+msgstr "TLS e TLS mútuo"
 
 #: docs/cpp/connecting.md
 msgid "A connection starts from `kmipkit::ClientOptions`:"
-msgstr ""
+msgstr "Uma conexão parte de `kmipkit::ClientOptions`:"
 
 #: docs/cpp/connecting.md
 msgid "Certificates and keys can also be passed in memory (`ca_pem`, `certificate_pem`, `key_pem`, `key_passphrase`) or as a PKCS#12 bundle (`pkcs12` + `pkcs12_password`). Private keys and passwords are stored in `kmipkit::Secret` and zeroed on destruction or `opts.wipe()`."
-msgstr ""
+msgstr "Os certificados e as chaves também podem ser dados na memória (`ca_pem`, `certificate_pem`, `key_pem`, `key_passphrase`) ou como um arquivo PKCS#12 (`pkcs12` + `pkcs12_password`). As chaves privadas e as senhas são guardadas em `kmipkit::Secret` e preenchidas com zeros ao serem destruídas ou com `opts.wipe()`."
 
 #: docs/cpp/connecting.md
 msgid "To verify the server certificate against a hostname different from `host`, set `opts.server_name`. To restrict TLS versions or cipher suites, configure `opts.minimum_tls_version`, `opts.maximum_tls_version`, `opts.cipher_list` (TLS 1.2) and `opts.cipher_suites` (TLS 1.3)."
-msgstr ""
+msgstr "Para verificar o certificado do servidor contra um nome de host diferente de `host`, defina `opts.server_name`. Para restringir as versões do TLS ou os conjuntos de cifras, defina `opts.minimum_tls_version`, `opts.maximum_tls_version`, `opts.cipher_list` (TLS 1.2) e `opts.cipher_suites` (TLS 1.3)."
 
 #: docs/cpp/connecting.md
 msgid "`client.tls_details()` is an optional `kmipkit::TlsDetails`, with `version`, `cipher_suite` and `group`."
-msgstr ""
+msgstr "`client.tls_details()` é um `kmipkit::TlsDetails` opcional, com `version`, `cipher_suite` e `group`."
 
 #: docs/cpp/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have throws `ConfigurationError` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`opts.minimum_tls_version = kmipkit::TlsVersion::Tls1_3`), and check the group agreed on."
-msgstr ""
+msgstr "**Um grupo híbrido precisa do OpenSSL 3.5 ou posterior**, neste lado, e de um servidor cujo TLS tenha os híbridos de ML-KEM. Um nome que este OpenSSL não tem lança `ConfigurationError` ao conectar. Só com grupos híbridos, um servidor que não tem nenhum deles recusa o TLS 1.3; mas o TLS 1.2, permitido por padrão, ainda pode combinar uma troca de chaves sem nenhum grupo (RSA, Diffie-Hellman de corpo finito), que não é pós-quântica. Para exigir um grupo híbrido, defina também o mínimo como TLS 1.3 (`opts.minimum_tls_version = kmipkit::TlsVersion::Tls1_3`), e verifique o grupo combinado."
 
 #: docs/cpp/connecting.md
 msgid "An `AsyncPool` has it too (`pool.tls_details()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
@@ -671,59 +671,59 @@ msgstr "`ClientOptions::check_tls` lê os arquivos e dá tudo ao OpenSSL, como s
 
 #: docs/cpp/connecting.md
 msgid "Transports and encodings"
-msgstr ""
+msgstr "Transportes e codificações"
 
 #: docs/cpp/connecting.md
 msgid "The default is TTLV over TLS (`https = false`, `encoding = Encoding::Ttlv`, port 5696). Enable HTTPS and select JSON, XML, or TTLV encoding on `ClientOptions`. The port stays 5696 if it is not said; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr ""
+msgstr "O valor padrão é TTLV sobre TLS (`https = false`, `encoding = Encoding::Ttlv`, porta 5696). Ative o HTTPS e escolha a codificação JSON, XML ou TTLV em `ClientOptions`. A porta continua sendo a 5696 se não se diz; o Cosmian KMS tem HTTPS na 9998, como aqui:"
 
 #: docs/cpp/connecting.md
 msgid "Available values of `kmipkit::Encoding`:"
-msgstr ""
+msgstr "Os valores de `kmipkit::Encoding`:"
 
 #: docs/cpp/connecting.md
 msgid "`Encoding::Ttlv`: binary TTLV."
-msgstr ""
+msgstr "`Encoding::Ttlv`: TTLV binário."
 
 #: docs/cpp/connecting.md
 msgid "`Encoding::Json`: KMIP JSON."
-msgstr ""
+msgstr "`Encoding::Json`: KMIP em JSON."
 
 #: docs/cpp/connecting.md
 msgid "`Encoding::Xml`: KMIP XML."
-msgstr ""
+msgstr "`Encoding::Xml`: KMIP em XML."
 
 #: docs/cpp/connecting.md
 msgid "Each one goes straight over TLS or over HTTPS, as `https` says; the profiles of KMIP define JSON and XML over HTTPS, which is where servers read them."
-msgstr ""
+msgstr "Cada uma vai diretamente sobre TLS ou sobre HTTPS, como `https` diz; os perfis do KMIP definem JSON e XML sobre HTTPS, que é onde os servidores os leem."
 
 #: docs/cpp/connecting.md
 msgid "In addition to mutual TLS, pass a username and password on `ClientOptions`:"
-msgstr ""
+msgstr "Além do TLS mútuo, dê um nome de usuário e uma senha em `ClientOptions`:"
 
 #: docs/cpp/connecting.md
 msgid "The other types of KMIP (device, attestation, one-time password, hashed password, ticket and, in KMIP 3.0, password and certificate) are *Credential* structures, given as items (from 1.4.0 on):"
-msgstr ""
+msgstr "Os outros tipos do KMIP (dispositivo, atestação, senha de uso único, senha com hash, ticket e, no KMIP 3.0, senha e certificado) são estruturas *Credential*, dadas como itens (a partir da 1.4.0):"
 
 #: docs/cpp/connecting.md
 msgid "A credential the program gets later, such as the ticket of a *Login*, is attached to an open connection with `client.add_credential(item)` and removed with `client.remove_credential(item)`. An `AsyncPool` has both too, for every thread that shares it ([changing the pool](1)). With a `Pool`, it is added to each client it lends, where it lasts until the client is returned."
-msgstr ""
+msgstr "Uma credencial que o programa obtém depois, como o ticket de um *Login*, é acrescentada a uma conexão aberta com `client.add_credential(item)` e removida com `client.remove_credential(item)`. Um `AsyncPool` também tem os dois, para todas as threads que o compartilham ([mudar o pool](1)). Com um `Pool`, é acrescentada a cada cliente que ele empresta, em que dura até que o cliente seja devolvido."
 
 #: docs/cpp/connecting.md
 msgid "`Structures::username_password_credential` copies the password into an `Item`, which erases it when destroyed."
-msgstr ""
+msgstr "`Structures::username_password_credential` copia a senha para um `Item`, que a apaga ao ser destruído."
 
 #: docs/cpp/connecting.md
 msgid "`Client::over(transport, version)` speaks KMIP over a `kmipkit::CustomTransport` instead of TLS. Without a `version` the client asks the server which to speak; with one, it asks nothing. The messages are in TTLV unless the transport says another encoding."
-msgstr ""
+msgstr "`Client::over(transport, version)` fala KMIP sobre um `kmipkit::CustomTransport` em vez de TLS. Sem uma `version` o cliente pergunta ao servidor qual falar; com uma, não pergunta nada. As mensagens vão em TTLV a menos que o transporte diga outra codificação."
 
 #: docs/cpp/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `throw kmipkit::LibraryError(kmipkit::ErrorKind::Configuration, why)`. The call fails with a `ConfigurationError` whose `nothing_was_sent()` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "Um transporte que descobre, antes de escrever qualquer coisa, que não pode enviar (uma mensagem grande demais para o túnel, um túnel que ainda não está levantado) o diz com `throw kmipkit::LibraryError(kmipkit::ErrorKind::Configuration, why)`. A chamada falha com um `ConfigurationError` cujo `nothing_was_sent()` é verdadeiro. O transporte não é fechado: a próxima chamada o usa. A partir da 1.5.0."
 
 #: docs/cpp/connecting.md
 msgid "Besides `exchange` and `close`, a transport may override these. From 1.4.0 on."
-msgstr ""
+msgstr "Além de `exchange` e `close`, um transporte pode redefinir estes. A partir da 1.4.0."
 
 #: docs/cpp/connecting.md
 msgid "`Encoding::Json` or `Encoding::Xml`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
@@ -739,15 +739,15 @@ msgstr "Chamado antes de `exchange` para uma chamada com `CallOptions::exchange_
 
 #: docs/cpp/connecting.md
 msgid "Such a call throws a `ConfigurationError`, nothing sent"
-msgstr ""
+msgstr "Uma chamada assim lança um `ConfigurationError`, sem enviar nada"
 
 #: docs/cpp/connecting.md
 msgid "A `kmipkit::Responder` (often the transport itself, which derives from both): `receive()` gives the next request of the server, or none if it closed the connection, and `reply(response)` sends the response to it, for [`client.serve`](1)."
-msgstr ""
+msgstr "Um `kmipkit::Responder` (muitas vezes o próprio transporte, que deriva dos dois): `receive()` dá a próxima requisição do servidor, ou nenhuma se ele fechou a conexão, e `reply(response)` envia a resposta a ela, para [`client.serve`](1)."
 
 #: docs/cpp/connecting.md
 msgid "`serve` throws a `ConfigurationError`, nothing sent"
-msgstr ""
+msgstr "`serve` lança um `ConfigurationError`, sem enviar nada"
 
 #: docs/cpp/connecting.md
 msgid "`max_message_size()` and `max_depth()`, of `Responder`"
@@ -759,83 +759,83 @@ msgstr "Um transporte sobre um fluxo lê os primeiros 8 bytes da resposta, pergu
 
 #: docs/cpp/connecting.md
 msgid "For an `AsyncPool` there is `kmipkit::AsyncTransport`, which does not block a thread, with the same `encoding()` and `tls_details()`. The pool keeps the time of each call itself, and tells it to `limit_next_exchange(timeout)`, which returns nothing here: [over a transport of your own](1)."
-msgstr ""
+msgstr "Para um `AsyncPool` há `kmipkit::AsyncTransport`, que não bloqueia uma thread, com os mesmos `encoding()` e `tls_details()`. É o próprio pool que cumpre o tempo de cada chamada, e o diz a `limit_next_exchange(timeout)`, que aqui não retorna nada: [sobre um transporte seu](1)."
 
 #: docs/cpp/connecting.md
 msgid "KMIP version negotiation"
-msgstr ""
+msgstr "O acordo sobre a versão do KMIP"
 
 #: docs/cpp/connecting.md
 msgid "By default `Client::connect` sends *Discover Versions* and takes the first version of the server's answer that the client also speaks (2.0, 2.1 and 3.0), which is usually the newest. You can restrict the versions, or speak one without asking the server:"
-msgstr ""
+msgstr "Por padrão `Client::connect` envia *Discover Versions* e toma a primeira versão da resposta do servidor que o cliente também fala (2.0, 2.1 e 3.0), que costuma ser a mais nova. Você pode restringir as versões, ou falar uma sem perguntar ao servidor:"
 
 #: docs/cpp/connecting.md
 msgid "`client.version()` says which one is spoken, also after the client is closed; `version_name(client.version())` is its text."
-msgstr ""
+msgstr "`client.version()` diz qual se fala, também depois de o cliente ser fechado; `version_name(client.version())` é seu texto."
 
 #: docs/cpp/connecting.md
 msgid "A profile says in what a server differs from the standard. Those of Cosmian KMS and Utimaco ESKM are built in ([profiles](1)). Apply one by product name and version before connecting:"
-msgstr ""
+msgstr "Um perfil diz em que um servidor difere do padrão KMIP. Os do Cosmian KMS e do Utimaco ESKM estão incorporados ([perfis](1)). Aplique um pelo nome e a versão do produto antes de conectar:"
 
 #: docs/cpp/connecting.md
 msgid "List every available profile with `kmipkit::Profile::all()`."
-msgstr ""
+msgstr "Liste todos os perfis disponíveis com `kmipkit::Profile::all()`."
 
 #: docs/cpp/connecting.md
 msgid "On an open connection, ask the server who it is and look up matching profiles:"
-msgstr ""
+msgstr "Em uma conexão aberta, pergunte ao servidor quem ele é e procure os perfis que lhe correspondem:"
 
 #: docs/cpp/connecting.md
 msgid "Detecting only suggests: nothing is applied to the connection. `detected.text` says it in a sentence. When no profile is for the server's version, `detected.profiles` is empty and `detected.nearest` is the profile of the nearest older version: not one for this server, only what the program may decide to try. `Profile::identify(answer)` does the same with a *Query* answer the program already has."
-msgstr ""
+msgstr "Detectar só sugere: não se aplica nada à conexão. `detected.text` o diz em uma frase. Quando nenhum perfil é para a versão do servidor, `detected.profiles` está vazio e `detected.nearest` é o perfil da versão anterior mais próxima: não um para este servidor, só o que o programa pode decidir experimentar. `Profile::identify(answer)` faz o mesmo com uma resposta a *Query* que o programa já tem."
 
 #: docs/cpp/connecting.md
 msgid "`Profile::check(product, version)` throws, naming the products or the versions the library knows, if it has no such profile: for a program that reads its server from a configuration, to say so before it connects. A `Profile` has `entries()`, each setting it changes with the note of why, and `settings()`."
-msgstr ""
+msgstr "`Profile::check(product, version)` lança, nomeando os produtos ou as versões que a biblioteca conhece, se ela não tem um perfil assim: para que um programa que lê seu servidor de uma configuração o diga antes de conectar. Um `Profile` tem `entries()`, cada configuração que muda com a nota do porquê, e `settings()`."
 
 #: docs/cpp/connecting.md
 msgid "Custom profiles (for example generated by `kmipkit-probe` or `Probe::run`) can be loaded from disk or YAML text and registered into the process registry:"
-msgstr ""
+msgstr "Os perfis próprios (por exemplo os gerados por `kmipkit-probe` ou `Probe::run`) podem ser carregados do disco ou de um texto YAML e registrados no processo:"
 
 #: docs/cpp/connecting.md
 msgid "The version is the one of your server: a file may have entries for several. `Profile::from_string` does the same with a text. `Profile::load` and `Profile::load_text` only register the profiles, for `Profile::find`. `Profile::validate(yaml)` checks a text as they would, without loading it: it throws saying where and what is wrong."
-msgstr ""
+msgstr "A versão é a de seu servidor: um arquivo pode ter entradas para várias. `Profile::from_string` faz o mesmo com um texto. `Profile::load` e `Profile::load_text` só registram os perfis, para `Profile::find`. `Profile::validate(yaml)` verifica um texto como eles fariam, sem carregá-lo: lança dizendo onde e o que está errado."
 
 #: docs/cpp/connecting.md
 msgid "See [profiles.md](1) for the profile file format and precedence."
-msgstr ""
+msgstr "Veja em [profiles.md](1) o formato de um arquivo de perfil e o que prevalece."
 
 #: docs/cpp/connecting.md
 msgid "Use `Query` to inspect supported operations, object types and server identification:"
-msgstr ""
+msgstr "Use `Query` para ver as operações e os tipos de objeto que o servidor oferece, e como ele se identifica:"
 
 #: docs/cpp/requests.md
 msgid "Part of the [C++ guide](1)."
-msgstr ""
+msgstr "Parte do [guia de C++](1)."
 
 #: docs/cpp/requests.md
 msgid "Request and response structs"
-msgstr ""
+msgstr "As estruturas de requisição e de resposta"
 
 #: docs/cpp/requests.md
 msgid "Every KMIP operation has a generated `<Operation>Request` and `<Operation>Response` struct in `kmipkit/generated/operations.hpp` (included by `<kmipkit/kmipkit.hpp>`). Every struct supports C++20 designated initializers and exposes `static constexpr spec::Operation operation` plus `wipe() noexcept`."
-msgstr ""
+msgstr "Toda operação do KMIP tem uma estrutura gerada `<Operation>Request` e outra `<Operation>Response` em `kmipkit/generated/operations.hpp` (incluído por `<kmipkit/kmipkit.hpp>`). Toda estrutura aceita inicializadores designados de C++20 e tem `static constexpr spec::Operation operation` mais `wipe() noexcept`."
 
 #: docs/cpp/requests.md
 msgid "Every response also carries a `ResponseInfo info` field containing:"
-msgstr ""
+msgstr "Toda resposta leva também um campo `ResponseInfo info`, que contém:"
 
 #: docs/cpp/requests.md
 msgid "`raw_ttlv`, `raw_json`, `raw_xml`: raw response bytes when available, each a `Secret` (they hold the same keys and data as the response)."
-msgstr ""
+msgstr "`raw_ttlv`, `raw_json`, `raw_xml`: os bytes brutos da resposta quando estão disponíveis, cada um um `Secret` (contêm as mesmas chaves e os mesmos dados que a resposta)."
 
 #: docs/cpp/requests.md
 msgid "`extensions`: any vendor extension items returned by the server."
-msgstr ""
+msgstr "`extensions`: os itens de extensões de fabricante que o servidor retornou."
 
 #: docs/cpp/requests.md
 msgid "`unread_attributes`: attributes preserved when `unreadable_attributes = UnreadableAttributes::Keep`."
-msgstr ""
+msgstr "`unread_attributes`: os atributos guardados quando `unreadable_attributes = UnreadableAttributes::Keep`."
 
 #: docs/cpp/requests.md
 msgid "Identifiers (`Id`)"
@@ -843,91 +843,91 @@ msgstr "Identificadores (`Id`)"
 
 #: docs/cpp/requests.md
 msgid "KMIP identifies objects by text string, by placeholder (inside a batch), by batch item index, or, in KMIP 3.0, by name/reference:"
-msgstr ""
+msgstr "O KMIP identifica os objetos por um texto, por um placeholder (dentro de um lote), pelo índice de um item do lote, ou, no KMIP 3.0, por um nome ou uma referência:"
 
 #: docs/cpp/requests.md
 msgid "An identifier that is missing cannot be written in a shortcut, and is never taken for the placeholder, which is said with `Id::placeholder()`; an empty text (`Id::of(\"\")`) is sent as it is, and the server says that there is no such object. In a request written with its fields, a field that needs an `Id` and has none (`Id{}`) is refused before it is sent."
-msgstr ""
+msgstr "Um identificador que falta não pode ser escrito em um atalho, e nunca é tomado pelo placeholder, que se diz com `Id::placeholder()`; um texto vazio (`Id::of(\"\")`) é enviado como está, e o servidor diz que esse objeto não existe. Em uma requisição escrita com seus campos, um campo que precisa de um `Id` e não tem nenhum (`Id{}`) é recusado antes de ser enviado."
 
 #: docs/cpp/requests.md
 msgid "`Id::by_name(name)` and `Id::reference(name)` are the two of KMIP 3.0: the object that has that *Name*, and a reference."
-msgstr ""
+msgstr "`Id::by_name(name)` e `Id::reference(name)` são os dois do KMIP 3.0: o objeto que tem esse *Name*, e uma referência."
 
 #: docs/cpp/requests.md
 msgid "In the same way, the data of a cryptographic operation in a batch can be what an earlier operation gave: `OperationData::output_of(spec::Data::Decrypt)`, or `OperationData::output_of(index)` for the nth data of the batch, counting from 0; a negative number counts back. The shortcuts `encrypt` and `decrypt` take one in place of the bytes, and from 1.3.0 on `sign`, `signature_verify`, `mac` and `mac_verify` too. So that this output does not leave the server either, mark the earlier request ephemeral ([batches](1))."
-msgstr ""
+msgstr "Do mesmo modo, os dados de uma operação criptográfica em um lote podem ser o que uma operação anterior deu: `OperationData::output_of(spec::Data::Decrypt)`, ou `OperationData::output_of(index)` para os n-ésimos dados do lote, contando a partir de 0; um número negativo conta para trás. Os atalhos `encrypt` e `decrypt` recebem um em lugar dos bytes, e a partir da 1.3.0 também `sign`, `signature_verify`, `mac` e `mac_verify`. Para que esse resultado também não saia do servidor, marque como ephemeral a requisição anterior ([lotes](1))."
 
 #: docs/cpp/requests.md
 msgid "Shortcut methods on `Client` and `AsyncPool` have overloads accepting both `std::string_view` and `kmipkit::Id`."
-msgstr ""
+msgstr "Os atalhos de `Client` e `AsyncPool` têm sobrecargas que aceitam `std::string_view` e também `kmipkit::Id`."
 
 #: docs/cpp/requests.md
 msgid "`kmipkit::Attributes` is a fluent builder around KMIP attribute `Item`s:"
-msgstr ""
+msgstr "`kmipkit::Attributes` é um construtor encadeável de `Item`s de atributos do KMIP:"
 
 #: docs/cpp/requests.md
 msgid "Typed fluent builders (`name`, `object_group`, `object_type`, `state`, `unique_identifier`, `cryptographic_algorithm`, `cryptographic_length`, `cryptographic_domain_parameters`, `cryptographic_parameters`, `usage`, `sensitive`, `always_sensitive`, `extractable`, `never_extractable`, `activation_date`, `deactivation_date`, `process_start_date`, `protect_stop_date`, `lease_time`, `link`, `vendor_attribute`) and low-level TTLV helpers (`add_integer`, `add_long_integer`, `add_enumeration`, `add_mask`, `add_boolean`, `add_text`, `add_bytes`, `add_date_time`, `add_interval`, `add_item`) cover every KMIP attribute. `link(type, id, version)` takes the version of the client, since KMIP 3.0 has an attribute for each type of link. `append(other)` adds the attributes of another list, and `add_raw(item)` adds one that is sent without being checked. Inspect attributes returned by *Get Attributes* via `attrs.items()`, `attrs.at(index)`, `attrs.get(tag)` and `attrs.all(tag)`, or by name: `attrs.name()`, `attrs.state()`, `attrs.usage()`, `attrs.object_type()`, `attrs.cryptographic_algorithm()`, `attrs.cryptographic_length()` and `attrs.unique_identifier()`, each empty if the list does not have it. `attrs.is_raw(index)` says whether one was added with `add_raw`."
-msgstr ""
+msgstr "Os métodos encadeáveis tipados (`name`, `object_group`, `object_type`, `state`, `unique_identifier`, `cryptographic_algorithm`, `cryptographic_length`, `cryptographic_domain_parameters`, `cryptographic_parameters`, `usage`, `sensitive`, `always_sensitive`, `extractable`, `never_extractable`, `activation_date`, `deactivation_date`, `process_start_date`, `protect_stop_date`, `lease_time`, `link`, `vendor_attribute`) e os de baixo nível para TTLV (`add_integer`, `add_long_integer`, `add_enumeration`, `add_mask`, `add_boolean`, `add_text`, `add_bytes`, `add_date_time`, `add_interval`, `add_item`) cobrem todos os atributos do KMIP. `link(type, id, version)` recebe a versão do cliente, já que o KMIP 3.0 tem um atributo para cada tipo de link. `append(other)` acrescenta os atributos de outra lista, e `add_raw(item)` acrescenta um que é enviado sem ser verificado. Examine os atributos retornados por *Get Attributes* com `attrs.items()`, `attrs.at(index)`, `attrs.get(tag)` e `attrs.all(tag)`, ou pelo nome: `attrs.name()`, `attrs.state()`, `attrs.usage()`, `attrs.object_type()`, `attrs.cryptographic_algorithm()`, `attrs.cryptographic_length()` e `attrs.unique_identifier()`, cada um vazio se a lista não o tem. `attrs.is_raw(index)` diz se um foi acrescentado com `add_raw`."
 
 #: docs/cpp/requests.md
 msgid "From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its value, and one of the same name, without arguments, that reads it, so that no tag is needed:"
-msgstr ""
+msgstr "A partir da 1.4.0, cada atributo do KMIP tem também um método que o acrescenta, com o tipo de seu valor, e um de mesmo nome, sem argumentos, que o lê, para que não seja preciso nenhuma tag:"
 
 #: docs/cpp/requests.md
 msgid "The first attribute of that name is read, and `std::nullopt` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what its `from_item` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "Lê-se o primeiro atributo com esse nome, e `std::nullopt` se a lista não tem nenhum, ou o tem com outro tipo que o que o KMIP diz: seu item continua ali, por tag. Um que é uma estrutura lança o que lança seu `from_item` ([abaixo](1)). Os links do KMIP 3.0 (*Private Key Link*, *Next Link*...) são cada um um atributo que só o 3.0 tem; *Link* é o do 2.0 e 2.1."
 
 #: docs/cpp/requests.md
 msgid "Structures that KMIP allows to vary in shape (managed objects, cryptographic parameters, revocation reasons, vendor extensions) are represented as `kmipkit::Item`, a recursive value tree matching TTLV:"
-msgstr ""
+msgstr "As estruturas a que o KMIP permite variar de forma (objetos gerenciados, parâmetros criptográficos, motivos de revogação, extensões de fabricante) são representadas como `kmipkit::Item`, uma árvore recursiva de valores que corresponde ao TTLV:"
 
 #: docs/cpp/requests.md
 msgid "Use `kmipkit::Structures` helpers for common KMIP objects (`key_block`, `symmetric_key`, `public_key`, `private_key`, `certificate`, `secret_data`, `opaque_object`, `revocation_reason`, `link`, `name`, `attribute_reference`, `vendor_attribute`, `unique_identifier`, `username_password_credential`, `key_wrapping_specification`, `cryptographic_domain_parameters`) and `kmipkit::CryptographicParameters` for cipher/hash/padding parameters. Those with an identifier inside (`link`, `unique_identifier`, `key_wrapping_specification`) take the KMIP version to write it for, `client.version()`; `client.unique_identifier(tag, text)` makes an identifier with another tag, for the version of that client."
-msgstr ""
+msgstr "Use as funções de `kmipkit::Structures` para os objetos mais comuns do KMIP (`key_block`, `symmetric_key`, `public_key`, `private_key`, `certificate`, `secret_data`, `opaque_object`, `revocation_reason`, `link`, `name`, `attribute_reference`, `vendor_attribute`, `unique_identifier`, `username_password_credential`, `key_wrapping_specification`, `cryptographic_domain_parameters`) e `kmipkit::CryptographicParameters` para os parâmetros de cifra, hash e padding. As que têm um identificador dentro (`link`, `unique_identifier`, `key_wrapping_specification`) recebem a versão do KMIP para a qual escrevê-lo, `client.version()`; `client.unique_identifier(tag, text)` cria um identificador com outra tag, para a versão desse cliente."
 
 #: docs/cpp/requests.md
 msgid "Three more read an item: `object_type_of(object)` says which type of object it is, and `link_type_of(link)` and `linked_object_of(link)`, the type of a *Link* and the object it names. Each is empty if the item does not say."
-msgstr ""
+msgstr "Três mais leem um item: `object_type_of(object)` diz que tipo de objeto é, e `link_type_of(link)` e `linked_object_of(link)`, o tipo de um *Link* e o objeto que ele nomeia. Cada uma está vazia se o item não o diz."
 
 #: docs/cpp/requests.md
 msgid "The identifiers of KMIP 3.0 have types of their own (`Item::identifier`, `Item::reference`, `Item::name_reference`); `as_text()` reads them as it reads a Text String. Two items are equal (`==`) if their tag, type and value are."
-msgstr ""
+msgstr "Os identificadores do KMIP 3.0 têm tipos próprios (`Item::identifier`, `Item::reference`, `Item::name_reference`); `as_text()` os lê como lê um Text String. Dois itens são iguais (`==`) se sua tag, seu tipo e seu valor o são."
 
 #: docs/cpp/requests.md
 msgid "`child(tag)` looks directly inside a structure and `find(tag)` at any depth; `children_with(tag)` gives every direct child with that tag, and `count()` how many items a structure has. `find`, `at(index)` and `children()` of an item that is not `const` give the items inside to change in place, and `add(child)` puts one more at the end."
-msgstr ""
+msgstr "`child(tag)` olha diretamente dentro de uma estrutura e `find(tag)` em qualquer profundidade; `children_with(tag)` dá todos os filhos diretos com essa tag, e `count()` quantos itens uma estrutura tem. O `find`, `at(index)` e `children()` de um item que não é `const` dão os itens de dentro para mudá-los no lugar, e `add(child)` põe mais um no fim."
 
 #: docs/cpp/requests.md
 msgid "The value is read with the function of its type: `as_integer`, `as_long_integer`, `as_enumeration`, `as_mask`, `as_boolean`, `as_text`, `as_bytes`, `as_date_time`, `as_interval` and `as_protocol_version`. Each is empty if the item is of another type; `type()` says which it is, an `ItemType`. Besides the constructors of the examples there are `Item::mask`, `Item::boolean`, `Item::long_integer`, `Item::big_integer`, `Item::bytes`, `Item::date_time`, `Item::date_time_extended` (in microseconds) and `Item::interval`."
-msgstr ""
+msgstr "O valor é lido com a função de seu tipo: `as_integer`, `as_long_integer`, `as_enumeration`, `as_mask`, `as_boolean`, `as_text`, `as_bytes`, `as_date_time`, `as_interval` e `as_protocol_version`. Cada uma está vazia se o item é de outro tipo; `type()` diz qual é, um `ItemType`. Além dos construtores dos exemplos há `Item::mask`, `Item::boolean`, `Item::long_integer`, `Item::big_integer`, `Item::bytes`, `Item::date_time`, `Item::date_time_extended` (em microssegundos) e `Item::interval`."
 
 #: docs/cpp/requests.md
 msgid "An item can be written and read outside a connection, in any of the three encodings, and shown as text:"
-msgstr ""
+msgstr "Um item pode ser escrito e lido fora de uma conexão, em qualquer uma das três codificações, e mostrado como texto:"
 
 #: docs/cpp/requests.md
 msgid "`Item::decode` reads TTLV of any size, and JSON or XML up to 16 MiB. Both take a [`Naming`](1) for the forms of JSON and XML that are not the standard's."
-msgstr ""
+msgstr "`Item::decode` lê TTLV de qualquer tamanho, e JSON ou XML de até 16 MiB. Os dois recebem um [`Naming`](1) para as formas de JSON e XML que não são as do padrão KMIP."
 
 #: docs/cpp/requests.md
 msgid "For bytes the program does not trust, `Item::decode_with(encoding, bytes, max_message_size, max_depth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one throws `LibraryError` of kind `InvalidArgument`. And `item.describe(naming)` writes what is of the products in `naming.vendors` by its name instead of its number. Both from 1.4.0 on."
-msgstr ""
+msgstr "Para bytes em que o programa não confia, `Item::decode_with(encoding, bytes, max_message_size, max_depth)` lê dentro de limites: o máximo de bytes, nas três codificações, e o aninhamento mais profundo (no máximo 128); 0 é o valor padrão de cada um, 16 MiB e 64 níveis. O que passa de um deles lança um `LibraryError` do tipo `InvalidArgument`. E `item.describe(naming)` escreve o que é dos produtos de `naming.vendors` pelo nome em vez do número. Os dois a partir da 1.4.0."
 
 #: docs/cpp/requests.md
 msgid "An item that cannot be written throws `InvalidArgumentError`, and nothing is sent: an empty `Item` inside another, a tag that is not one, or a text that is not UTF-8. The text of an item can have a zero character, from 1.4.0 on, so an item that was read is written again as it was, but in XML, which has no such character. A text field of a request or a structure still refuses one. In such a field of a response it is given as U+FFFD; an `Item` has the text whole."
-msgstr ""
+msgstr "Um item que não pode ser escrito lança `InvalidArgumentError`, e nada é enviado: um `Item` vazio dentro de outro, uma tag que não é uma tag, ou um texto que não é UTF-8. O texto de um item pode ter um caractere zero, a partir da 1.4.0, portanto um item que foi lido é escrito de novo como era, menos em XML, que não tem esse caractere. Um campo de texto de uma requisição ou de uma estrutura ainda recusa um. Em um campo assim de uma resposta é dado como U+FFFD; um `Item` tem o texto inteiro."
 
 #: docs/cpp/requests.md
 msgid "`kmipkit::types` has a structure for each one of KMIP the Rust API has as a type, with the same fields: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` and the rest. `to_item()` makes the item that a request, a list of attributes or another item takes, and `from_item(item)` reads the one of a response. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "`kmipkit::types` tem uma estrutura para cada uma das do KMIP que a API de Rust tem como um tipo, com os mesmos campos: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` e o resto. `to_item()` cria o item que uma requisição, uma lista de atributos ou outro item recebe, e `from_item(item)` lê o de uma resposta. Uma dentro de outra é dada como está, sem nenhum item no meio:"
 
 #: docs/cpp/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the structure has no place for, a required one that is absent or one repeated where it cannot be is an `InvalidArgumentError` that names it, and the item can still be read by tag."
-msgstr ""
+msgstr "**Nada se perde sem aviso.** Um valor de uma enumeração que a biblioteca não conhece é seu número. Um campo para o qual a estrutura não tem lugar, um obrigatório que está ausente ou um repetido onde não pode estar é um `InvalidArgumentError` que o nomeia, e o item ainda pode ser lido por tag."
 
 #: docs/cpp/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `KeyInformation` is an *Encryption Key Information* or, with `Tag::MACSignatureKeyInformation`, a *MAC/Signature Key Information*; `RngParameters` is *RNG Parameters* or, with `Tag::RandomNumberGenerator`, a *Random Number Generator*. Absent is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr ""
+msgstr "**Duas delas têm uma `tag`**, porque seu item pode ter uma de duas. `KeyInformation` é uma *Encryption Key Information* ou, com `Tag::MACSignatureKeyInformation`, uma *MAC/Signature Key Information*; `RngParameters` são *RNG Parameters* ou, com `Tag::RandomNumberGenerator`, um *Random Number Generator*. Ausente é a primeira. Ler um item a preenche, portanto o que se lê é escrito com a mesma tag; dentro de outra estrutura quem a decide é o campo."
 
 #: docs/cpp/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `ClientOptions::credentials` or `client.add_credential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
@@ -935,31 +935,31 @@ msgstr "**Uma credencial para o cabeçalho de uma requisição** é `CredentialD
 
 #: docs/cpp/requests.md
 msgid "**Keys and passwords are a `Secret`**, erased when it is destroyed; `wipe()` erases those of a structure before ([secrets](1))."
-msgstr ""
+msgstr "**As chaves e as senhas são um `Secret`**, apagado ao ser destruído; `wipe()` apaga antes os de uma estrutura ([segredos](1))."
 
 #: docs/cpp/requests.md
 msgid "The key inside an object"
-msgstr ""
+msgstr "A chave que há dentro de um objeto"
 
 #: docs/cpp/requests.md
 msgid "`client.key_bytes(object)` gives the key or secret of an object that *Get* returned, as a `Secret`, and `Structures::key_bytes(object, version)` does it without a client. It throws `InvalidArgumentError`, saying why, if the object has no key in bytes (a wrapped key, a certificate)."
-msgstr ""
+msgstr "`client.key_bytes(object)` dá a chave ou o segredo de um objeto que *Get* retornou, como um `Secret`, e `Structures::key_bytes(object, version)` o faz sem um cliente. Lança `InvalidArgumentError`, dizendo por quê, se o objeto não tem uma chave em bytes (uma chave empacotada, um certificado)."
 
 #: docs/cpp/requests.md
 msgid "The names of the specification"
-msgstr ""
+msgstr "Os nomes da especificação"
 
 #: docs/cpp/requests.md
 msgid "`tag_name`, `value_name`, `mask_describe`, `version_name` and `link_tag` (`kmipkit/version.hpp`) say how the specification calls a number, `tag_in_version(tag, version)` whether a version of KMIP has a tag, and `library_version()` and `abi_version()` which `kmipkit_c` is running, and `openssl_version()` (from 1.1.0 on) which OpenSSL it runs with, and `fips_state()` (from 1.5.0 on) whether [its FIPS module is in use](1)."
-msgstr ""
+msgstr "`tag_name`, `value_name`, `mask_describe`, `version_name` e `link_tag` (`kmipkit/version.hpp`) dizem como a especificação chama um número, `tag_in_version(tag, version)` se uma versão do KMIP tem uma tag, `library_version()` e `abi_version()` qual `kmipkit_c` está em execução, `openssl_version()` (a partir da 1.1.0) com qual OpenSSL ela funciona, e `fips_state()` (a partir da 1.5.0) se [seu módulo FIPS está em uso](1)."
 
 #: docs/cpp/requests.md
 msgid "More than the fields: a call"
-msgstr ""
+msgstr "Mais que os campos: uma chamada"
 
 #: docs/cpp/requests.md
 msgid "To attach per-call overrides (asynchronous indicator, custom vendor extension items, server-compatibility settings, or an exchange timeout), pass `kmipkit::CallOptions` to `client.send(req, call_opts)` or `client.send_raw(req, call_opts)`:"
-msgstr ""
+msgstr "Para dar configurações próprias de uma chamada (o indicador assíncrono, itens de extensões de fabricante, configurações de compatibilidade com o servidor, ou um timeout da troca), dê `kmipkit::CallOptions` a `client.send(req, call_opts)` ou `client.send_raw(req, call_opts)`:"
 
 #: docs/cpp/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind::InvalidRequest`, and nothing is sent. `AsyncPool::send_operation` does it without waiting, and `Batch::add_operation` in a batch, whose answer `BatchResults::get` gives."
@@ -971,303 +971,303 @@ msgstr "**As credenciais do cliente não são acrescentadas**: a mensagem tem qu
 
 #: docs/cpp/requests.md
 msgid "`client.send_raw(req)` and `client.send_raw(req, call)` execute any operation and return the raw response payload as a `kmipkit::Item` without parsing it into a typed response struct. The same method exists on `AsyncPool`."
-msgstr ""
+msgstr "`client.send_raw(req)` e `client.send_raw(req, call)` executam qualquer operação e retornam o conteúdo da resposta como um `kmipkit::Item`, sem interpretá-lo em uma estrutura de resposta tipada. O mesmo método existe em `AsyncPool`."
 
 #: docs/cpp/shortcuts.md
 msgid "Part of the [C++ guide](1). See also [the shortcuts, language by language](2)."
-msgstr ""
+msgstr "Parte do [guia de C++](1). Veja também [os atalhos, linguagem por linguagem](2)."
 
 #: docs/cpp/shortcuts.md
 msgid "The 22 operations used most often have fluent builder methods directly on `kmipkit::Client` and `kmipkit::AsyncPool`: 24 shortcuts, since *Create* has three. Each builder fills the underlying request struct, lets you refine fields with chained methods, and sends the request with `.send()` (returning `Response` on `Client` or `std::future<Response>` on `AsyncPool`). Before sending, inspect or check any shortcut with `.validate()`, `.preview()`, and `.request()`. The identifier may be a text or an `Id`, such as `Batch::id_placeholder()`."
-msgstr ""
+msgstr "As 22 operações que mais se usam têm métodos construtores encadeáveis diretamente em `kmipkit::Client` e `kmipkit::AsyncPool`: 24 atalhos, já que *Create* tem três. Cada construtor preenche a estrutura de requisição que está por baixo, deixa completar os campos com métodos encadeados, e envia a requisição com `.send()` (que retorna `Response` em `Client` ou `std::future<Response>` em `AsyncPool`). Antes de enviar, examine ou verifique qualquer atalho com `.validate()`, `.preview()` e `.request()`. O identificador pode ser um texto ou um `Id`, como `Batch::id_placeholder()`."
 
 #: docs/cpp/shortcuts.md
 msgid "A shortcut that is kept is sent where its client was open when it was made, also if the client has moved since; if that was closed or destroyed, it throws `LibraryError` and sends nothing."
-msgstr ""
+msgstr "Um atalho que se guarda é enviado por onde seu cliente estava aberto quando foi criado, também se o cliente foi movido desde então; se esse foi fechado ou destruído, lança `LibraryError` e não envia nada."
 
 #: docs/cpp/shortcuts.md
 msgid "The 24 shortcuts"
-msgstr ""
+msgstr "Os 24 atalhos"
 
 #: docs/cpp/shortcuts.md
 msgid "Shortcut"
-msgstr ""
+msgstr "Atalho"
 
 #: docs/cpp/shortcuts.md
 msgid "Create Key Pair"
-msgstr ""
+msgstr "Create Key Pair"
 
 #: docs/cpp/shortcuts.md
 msgid "Get Attributes"
-msgstr ""
+msgstr "Get Attributes"
 
 #: docs/cpp/shortcuts.md
 msgid "Activate"
-msgstr ""
+msgstr "Activate"
 
 #: docs/cpp/shortcuts.md
 msgid "Revoke"
-msgstr ""
+msgstr "Revoke"
 
 #: docs/cpp/shortcuts.md
 msgid "Destroy"
-msgstr ""
+msgstr "Destroy"
 
 #: docs/cpp/shortcuts.md
 msgid "Add Attribute"
-msgstr ""
+msgstr "Add Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "Set Attribute"
-msgstr ""
+msgstr "Set Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "Modify Attribute"
-msgstr ""
+msgstr "Modify Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "Delete Attribute"
-msgstr ""
+msgstr "Delete Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "`client.delete_attribute(key, spec::Tag::Comment).send()`; for a vendor's attribute, a [reference](1) instead of the tag"
-msgstr ""
+msgstr "`client.delete_attribute(key, spec::Tag::Comment).send()`; para o atributo de um fabricante, uma [referência](1) em vez da tag"
 
 #: docs/cpp/shortcuts.md
 msgid "Re-key"
-msgstr ""
+msgstr "Re-key"
 
 #: docs/cpp/shortcuts.md
 msgid "Re-key Key Pair"
-msgstr ""
+msgstr "Re-key Key Pair"
 
 #: docs/cpp/shortcuts.md
 msgid "Certify"
-msgstr ""
+msgstr "Certify"
 
 #: docs/cpp/shortcuts.md
 msgid "Signature Verify"
-msgstr ""
+msgstr "Signature Verify"
 
 #: docs/cpp/shortcuts.md
 msgid "MAC"
-msgstr ""
+msgstr "MAC"
 
 #: docs/cpp/shortcuts.md
 msgid "MAC Verify"
-msgstr ""
+msgstr "MAC Verify"
 
 #: docs/cpp/shortcuts.md
 msgid "Every builder also takes what is said for one call: `.call(CallOptions)`, `.settings(Settings)`, one method for each setting (`.mask_names(...)`, `.json_numbers(...)`, `.text_reading(...)`...), `.values_as_given()`, `.extension(item)`, `.asynchronous(indicator)`, `.exchange_timeout(...)`, `.client_correlation_value(...)`, `.header_fields(...)` and `.message_extension(extension)`."
-msgstr ""
+msgstr "Todo construtor recebe também o que se diz para uma chamada: `.call(CallOptions)`, `.settings(Settings)`, um método para cada configuração (`.mask_names(...)`, `.json_numbers(...)`, `.text_reading(...)`...), `.values_as_given()`, `.extension(item)`, `.asynchronous(indicator)`, `.exchange_timeout(...)`, `.client_correlation_value(...)`, `.header_fields(...)` e `.message_extension(extension)`."
 
 #: docs/cpp/shortcuts.md
 msgid "Each builder has methods for the fields of its own request:"
-msgstr ""
+msgstr "Cada construtor tem métodos para os campos de sua própria requisição:"
 
 #: docs/cpp/shortcuts.md
 msgid "Builder of"
-msgstr ""
+msgstr "Construtor de"
 
 #: docs/cpp/shortcuts.md
 msgid "Its methods"
-msgstr ""
+msgstr "Seus métodos"
 
 #: docs/cpp/shortcuts.md
 msgid "`name(private, public)`, `curve`, `usage(private, public)`, `common_attribute(item)` (or `attribute`), `private_attribute(item)`, `public_attribute(item)`"
-msgstr ""
+msgstr "`name(private, public)`, `curve`, `usage(private, public)`, `common_attribute(item)` (ou `attribute`), `private_attribute(item)`, `public_attribute(item)`"
 
 #: docs/cpp/shortcuts.md
 msgid "`attribute(tag)`, `attribute({vendor, name})`, `attribute(reference)`: the attributes asked for; none asks for all"
-msgstr ""
+msgstr "`attribute(tag)`, `attribute({vendor, name})`, `attribute(reference)`: os atributos que se pedem; nenhum pede todos"
 
 #: docs/cpp/shortcuts.md
 msgid "`compromise_occurrence_date(seconds)`, or `compromised_at(when)` with a time point"
-msgstr ""
+msgstr "`compromise_occurrence_date(seconds)`, ou `compromised_at(when)` com um time point"
 
 #: docs/cpp/shortcuts.md
 msgid "`current_attribute(item)`: the value to change, of an attribute that has several"
-msgstr ""
+msgstr "`current_attribute(item)`: o valor a mudar, de um atributo que tem vários"
 
 #: docs/cpp/shortcuts.md
 msgid "`cryptographic_parameters`, `iv`, `authenticated_encryption_additional_data`, and for *Decrypt* `authenticated_encryption_tag`"
-msgstr ""
+msgstr "`cryptographic_parameters`, `iv`, `authenticated_encryption_additional_data`, e para *Decrypt* `authenticated_encryption_tag`"
 
 #: docs/cpp/shortcuts.md
 msgid "*Sign*, *Signature Verify*, *MAC*, *MAC Verify*"
-msgstr ""
+msgstr "*Sign*, *Signature Verify*, *MAC*, *MAC Verify*"
 
 #: docs/cpp/shortcuts.md
 msgid "The six cryptographic ones work in parts too: `first_part()` on the first request (*Init Indicator*), `correlation_value(bytes)` with the value the answer before gave, and `last_part()` on the last (*Final Indicator*)."
-msgstr ""
+msgstr "Os seis criptográficos trabalham também por partes: `first_part()` na primeira requisição (*Init Indicator*), `correlation_value(bytes)` com o valor que a resposta anterior deu, e `last_part()` na última (*Final Indicator*)."
 
 #: docs/cpp/shortcuts.md
 msgid "For any other field, take the request with `.into_request()`, change it and send it with `client.send(req)`."
-msgstr ""
+msgstr "Para qualquer outro campo, tome a requisição com `.into_request()`, mude-a e envie-a com `client.send(req)`."
 
 #: docs/cpp/shortcuts.md
 msgid "`client.retire(id, reason)` (and `async_pool.retire(id, reason)`) is a compound helper that safely takes a key out of service regardless of its current state:"
-msgstr ""
+msgstr "`client.retire(id, reason)` (e `async_pool.retire(id, reason)`) é uma função composta que tira de serviço uma chave com segurança, seja qual for seu estado:"
 
 #: docs/cpp/shortcuts.md
 msgid "Reads the object's state (*Get Attributes*), unless `known_state` is passed."
-msgstr ""
+msgstr "Lê o estado do objeto (*Get Attributes*), a menos que se dê `known_state`."
 
 #: docs/cpp/shortcuts.md
 msgid "If *Active*, sends *Revoke* (or *Deactivate* in KMIP 3.0 when not compromised)."
-msgstr ""
+msgstr "Se está *Active*, envia *Revoke* (ou no KMIP 3.0 *Deactivate* quando não está comprometida)."
 
 #: docs/cpp/shortcuts.md
 msgid "Sends *Destroy*."
-msgstr ""
+msgstr "Envia *Destroy*."
 
 #: docs/cpp/shortcuts.md
 msgid "`retire` takes a text or an `Id`: of a response, pass `created.unique_identifier`, which may be a *Reference* of KMIP 3.0. A key that was exposed needs its own reason (`KeyCompromise`), or nobody will know."
-msgstr ""
+msgstr "`retire` recebe um texto ou um `Id`: de uma resposta, dê `created.unique_identifier`, que pode ser uma *Reference* do KMIP 3.0. Uma chave que ficou exposta precisa de seu próprio motivo (`KeyCompromise`), ou ninguém saberá."
 
 #: docs/cpp/keys.md
 msgid "Part of the [C++ guide](1). Complete examples: [`key_lifecycle.cpp`](2), [`wrap_export.cpp`](3), and [`certificate.cpp`](4)."
-msgstr ""
+msgstr "Parte do [guia de C++](1). Os exemplos completos: [`key_lifecycle.cpp`](2), [`wrap_export.cpp`](3) e [`certificate.cpp`](4)."
 
 #: docs/cpp/keys.md
 msgid "Newly created keys start in the *Pre-Active* state. Activate a key before encrypting or signing, rotate it with *Re-key*, and retire it when it is no longer needed:"
-msgstr ""
+msgstr "As chaves recém-criadas começam no estado *Pre-Active*. Ative uma chave antes de criptografar ou assinar, rotacione-a com *Re-key*, e aposente-a quando não for mais necessária:"
 
 #: docs/cpp/keys.md
 msgid "Read attributes with `get_attributes`, mutate them with `add_attribute`, `set_attribute`, `modify_attribute`, `delete_attribute`, or `adjust_attribute`, and search by attributes with `locate`:"
-msgstr ""
+msgstr "Leia os atributos com `get_attributes`, mude-os com `add_attribute`, `set_attribute`, `modify_attribute`, `delete_attribute` ou `adjust_attribute`, e procure por atributos com `locate`:"
 
 #: docs/cpp/keys.md
 msgid "Build managed objects using `Structures::key_block` + `Structures::symmetric_key` (or `public_key`, `private_key`, `secret_data`, `opaque_object`), upload them with `register_object`, and extract raw key material from a *Get* response with `client.key_bytes(object)`:"
-msgstr ""
+msgstr "Monte os objetos gerenciados com `Structures::key_block` + `Structures::symmetric_key` (ou `public_key`, `private_key`, `secret_data`, `opaque_object`), leve-os ao servidor com `register_object`, e extraia o material de chave de uma resposta de *Get* com `client.key_bytes(object)`:"
 
 #: docs/cpp/keys.md
 msgid "To export a key wrapped under a Key Encryption Key (KEK), set `key_wrapping_specification` on `GetRequest` or `ExportRequest` to the item of a [`types::KeyWrappingSpecification`](1) (see [`wrap_export.cpp`](2)). `Structures::key_wrapping_specification(...)` makes the usual one in one call; its last argument is the KMIP version to write it for (`client.version()`)."
-msgstr ""
+msgstr "Para exportar uma chave empacotada com uma chave de empacotamento (KEK), defina `key_wrapping_specification` em `GetRequest` ou `ExportRequest` com o item de uma [`types::KeyWrappingSpecification`](1) (veja [`wrap_export.cpp`](2)). `Structures::key_wrapping_specification(...)` cria a habitual em uma chamada; seu último argumento é a versão do KMIP para a qual escrevê-la (`client.version()`)."
 
 #: docs/cpp/keys.md
 msgid "It gives a `std::string`, which any library of settings takes. If the secret cannot be read it throws, and the program should end there: do not go on with an empty password. The text is the program's own copy, and nothing erases it ([what is not erased](1)). For a new value, restart the program. [`config_secret.cpp`](2) uses it."
-msgstr ""
+msgstr "Dá uma `std::string`, que qualquer biblioteca de configuração aceita. Se o segredo não pode ser lido lança, e o programa deveria terminar ali: não continue com uma senha vazia. O texto é a cópia do próprio programa, e nada o apaga ([o que não é apagado](1)). Para um valor novo, reinicie o programa. [`config_secret.cpp`](2) a usa."
 
 #: docs/cpp/keys.md
 msgid "Register an X.509 certificate with `Structures::certificate` or ask a KMIP CA to certify a public key from a PKCS#10 CSR:"
-msgstr ""
+msgstr "Registre um certificado X.509 com `Structures::certificate` ou peça a uma autoridade certificadora do KMIP que certifique uma chave pública a partir de um CSR PKCS#10:"
 
 #: docs/cpp/cryptography.md
 msgid "Part of the [C++ guide](1). Complete examples: [`encrypt.cpp`](2) and [`sign.cpp`](3)."
-msgstr ""
+msgstr "Parte do [guia de C++](1). Os exemplos completos: [`encrypt.cpp`](2) e [`sign.cpp`](3)."
 
 #: docs/cpp/cryptography.md
 msgid "Every operation on this page executes on the KMIP server; private and symmetric keys do not need to leave the KMS. To encrypt in the program, with a key that a key of the server protects, use the [envelope](1)."
-msgstr ""
+msgstr "Cada operação desta página é executada no servidor KMIP; as chaves privadas e simétricas não precisam sair do KMS. Para criptografar no programa, com uma chave que uma chave do servidor protege, use o [envelope](1)."
 
 #: docs/cpp/cryptography.md
 msgid "`enc.data` and `dec.data` are `std::optional<Secret>` so decrypted plaintext is erased from memory automatically when `dec` leaves scope."
-msgstr ""
+msgstr "`enc.data` e `dec.data` são `std::optional<Secret>`, portanto o texto em claro descriptografado é apagado automaticamente da memória quando `dec` sai de escopo."
 
 #: docs/cpp/cryptography.md
 msgid "For multi-part streaming encryption, decryption, signing, MAC or hashing, set `correlation_value`, `init_indicator`, and `final_indicator` on `EncryptRequest`, `DecryptRequest`, `SignRequest`, `MACRequest`, or `HashRequest`."
-msgstr ""
+msgstr "Para criptografar, descriptografar, assinar, MAC ou hash em várias partes, defina `correlation_value`, `init_indicator` e `final_indicator` em `EncryptRequest`, `DecryptRequest`, `SignRequest`, `MACRequest` ou `HashRequest`."
 
 #: docs/cpp/errors.md
 msgid "Part of the [C++ guide](1). See also [error kinds](2)."
-msgstr ""
+msgstr "Parte do [guia de C++](1). Veja também [os tipos de erro](2)."
 
 #: docs/cpp/errors.md
 msgid "Every failure in `kmipkit::cpp` throws a `kmipkit::Error`, which derives from `std::runtime_error`, of one of two families:"
-msgstr ""
+msgstr "Toda falha em `kmipkit::cpp` lança um `kmipkit::Error`, que deriva de `std::runtime_error`, de uma de duas famílias:"
 
 #: docs/cpp/errors.md
 msgid "`ServerError`: the server answered, and it was not a success. Under it are `PendingError` and `NotPerformedError`."
-msgstr ""
+msgstr "`ServerError`: o servidor respondeu, e não foi um sucesso. Debaixo dela estão `PendingError` e `NotPerformedError`."
 
 #: docs/cpp/errors.md
 msgid "`LibraryError`: every other, with no KMIP answer to act on. Under it is every other class below, one for each `ErrorKind`."
-msgstr ""
+msgstr "`LibraryError`: todos os outros, sem uma resposta KMIP sobre a qual agir. Debaixo dela estão todas as outras classes abaixo, uma para cada `ErrorKind`."
 
 #: docs/cpp/errors.md
 msgid "A `catch` of a class goes before that of its family."
-msgstr ""
+msgstr "O `catch` de uma classe vai antes do de sua família."
 
 #: docs/cpp/errors.md
 msgid "Exception class"
-msgstr ""
+msgstr "Classe da exceção"
 
 #: docs/cpp/errors.md
 msgid "When thrown"
-msgstr ""
+msgstr "Quando é lançada"
 
 #: docs/cpp/errors.md
 msgid "The KMIP server responded with a non-Success `Result Status`. The family of the next two."
-msgstr ""
+msgstr "O servidor KMIP respondeu com um `Result Status` diferente de Success. A família das duas seguintes."
 
 #: docs/cpp/errors.md
 msgid "The server accepted an asynchronous request (`Result Status = Pending`). Exposes `correlation_value()`."
-msgstr ""
+msgstr "O servidor aceitou uma requisição assíncrona (`Result Status = Pending`). Tem `correlation_value()`."
 
 #: docs/cpp/errors.md
 msgid "A batch item was not performed because an earlier item failed."
-msgstr ""
+msgstr "Um item de um lote não foi executado porque um anterior falhou."
 
 #: docs/cpp/errors.md
 msgid "Invalid client, TLS, or profile configuration before connecting."
-msgstr ""
+msgstr "Uma configuração do cliente, do TLS ou do perfil que não é válida, antes de conectar."
 
 #: docs/cpp/errors.md
 msgid "TCP connection failed or dropped unexpectedly."
-msgstr ""
+msgstr "A conexão TCP falhou ou caiu inesperadamente."
 
 #: docs/cpp/errors.md
 msgid "Connect or exchange timed out."
-msgstr ""
+msgstr "Esgotou-se o tempo de conectar ou de uma troca."
 
 #: docs/cpp/errors.md
 msgid "The `std::stop_token` of the call was stopped ([cancellation](1)). Its `kind()` is `ErrorKind::Cancelled`. `nothing_was_sent()` says if it was not sent. From 1.4.0 on."
-msgstr ""
+msgstr "Parou-se o `std::stop_token` da chamada ([cancelamento](1)). Seu `kind()` é `ErrorKind::Cancelled`. `nothing_was_sent()` diz se ela não foi enviada. A partir da 1.4.0."
 
 #: docs/cpp/errors.md
 msgid "TLS handshake or certificate verification failed."
-msgstr ""
+msgstr "O handshake TLS ou a verificação do certificado falhou."
 
 #: docs/cpp/errors.md
 msgid "HTTPS transport returned an HTTP-level error."
-msgstr ""
+msgstr "O transporte HTTPS retornou um erro no nível do HTTP."
 
 #: docs/cpp/errors.md
 msgid "Request failed validation or is unsupported in the negotiated KMIP version (`is_not_in_version()`)."
-msgstr ""
+msgstr "A requisição não passou na validação ou a versão combinada do KMIP não a tem (`is_not_in_version()`)."
 
 #: docs/cpp/errors.md
 msgid "Response could not be decoded (`unread_answer()` holds raw bytes when `keep_unread_answer` is set)."
-msgstr ""
+msgstr "A resposta não pôde ser decodificada (`unread_answer()` contém os bytes quando se define `keep_unread_answer`)."
 
 #: docs/cpp/errors.md
 msgid "`Pool::get()` timed out waiting for a free connection."
-msgstr ""
+msgstr "Esgotou-se o tempo de `Pool::get()` à espera de uma conexão livre."
 
 #: docs/cpp/errors.md
 msgid "Client and server share no compatible KMIP version."
-msgstr ""
+msgstr "O cliente e o servidor não têm nenhuma versão do KMIP em comum."
 
 #: docs/cpp/errors.md
 msgid "`Listener::accept()` or `Listener::incoming()` returned because `close()` was called."
-msgstr ""
+msgstr "`Listener::accept()` ou `Listener::incoming()` retornou porque se chamou `close()`."
 
 #: docs/cpp/errors.md
 msgid "The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: nothing was sent, and its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "O hook de requisições (`ClientOptions::request_hook`) recusou a requisição, ou devolveu uma que muda o que o programa escreveu: nada foi enviado, e seu motivo está na mensagem ([verificar as requisições](1))."
 
 #: docs/cpp/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong (`ErrorKind::Integrity`, from 1.1.0 on)."
-msgstr ""
+msgstr "Os dados selados da [criptografia de envelope](1) não se abrem: foram alterados, ou o contexto ou a chave do KMS não são aqueles com que foram selados, com uma só mensagem para todos, que não diz qual; ou não são dados selados, e a mensagem diz o que está errado (`ErrorKind::Integrity`, a partir da 1.1.0)."
 
 #: docs/cpp/errors.md
 msgid "A mistake of the program: a value that cannot be, or an object misused. Nothing was sent."
-msgstr ""
+msgstr "Um erro do programa: um valor que não pode ser, ou um objeto mal usado. Nada foi enviado."
 
 #: docs/cpp/errors.md
 msgid "An `InvalidArgumentError`: an object used after its `close()`, or a batch after it was sent. From 1.4.0 on."
-msgstr ""
+msgstr "Um `InvalidArgumentError`: um objeto usado depois de seu `close()`, ou um lote depois de enviado. A partir da 1.4.0."
 
 #: docs/cpp/errors.md
 msgid "Unexpected internal error."
