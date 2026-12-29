@@ -867,199 +867,199 @@ msgstr "기본적으로 클라이언트는 KMIP가 정한 대로 쓰고 읽습�
 
 #: docs/node/connecting.md
 msgid "A program that talks to several servers gives each client its own options, and the code that uses them is the same:"
-msgstr ""
+msgstr "여러 서버와 통신하는 프로그램은 클라이언트마다 자체 옵션을 주며, 이를 사용하는 코드는 같습니다:"
 
 #: docs/node/connecting.md
 msgid "Four levels decide what a message uses, the most specific first: the [`call`](1) (or the [`Batch`](2)), the options, the profile, the standard. [`examples/profiles.ts`](3) is a whole program with two servers, a profile, and one request with a setting of its own."
-msgstr ""
+msgstr "메시지가 무엇을 사용할지는 네 단계가 정하며, 가장 구체적인 것이 먼저입니다: [`call`](1)(또는 [`Batch`](2)), 옵션, 프로필, 표준. [`examples/profiles.ts`](3)는 서버 두 개, 프로필 하나, 자체 설정이 있는 요청 하나가 있는 완전한 프로그램입니다."
 
 #: docs/node/connecting.md
 msgid "`Profile.find` knows only the versions a profile was prepared for: another is an `InvalidArgument`, whose message names the ones it knows. A version that is not there may need nothing, or something else: do not take the nearest without trying it. Which profiles exist, what each sets and why: [profiles.md](1). `profile.entries()` gives the same in the program, with the reason of each setting."
-msgstr ""
+msgstr "`Profile.find`는 프로필이 준비된 버전만 압니다. 다른 버전은 `InvalidArgument`이며, 메시지가 아는 것을 말합니다. 거기에 없는 버전에는 아무것도 필요 없거나 다른 것이 필요할 수 있습니다. 시도해 보지 않고 가장 가까운 것을 쓰지 마세요. 어떤 프로필이 있고 각각 무엇을 왜 설정하는지: [profiles.md](1). `profile.entries()`는 프로그램에서 같은 것을 설정마다의 이유와 함께 줍니다."
 
 #: docs/node/connecting.md
 msgid "`client.detectProfile()` sends one *Query* and gives a `DetectedProfile`: what the server says it is, and the profile there is for it. **It only suggests**: no setting changes, and no connection asks this by itself."
-msgstr ""
+msgstr "`client.detectProfile()`은 *Query* 하나를 보내고 `DetectedProfile`을 줍니다: 서버가 자신이 무엇이라고 하는지와 그에 맞는 프로필. **제안만 합니다.** 어떤 설정도 바뀌지 않으며, 어떤 연결도 스스로 이를 묻지 않습니다."
 
 #: docs/node/connecting.md
 msgid "What the server wrote; `null` for what it did not say"
-msgstr ""
+msgstr "서버가 쓴 것. 말하지 않은 것은 `null`"
 
 #: docs/node/connecting.md
 msgid "The *Server Version*, when it is `major.minor.patch`; `null` otherwise"
-msgstr ""
+msgstr "`major.minor.patch`이면 *Server Version*. 그 밖에는 `null`"
 
 #: docs/node/connecting.md
 msgid "The product a profile recognises in the answer, or `null`"
-msgstr ""
+msgstr "프로필이 응답에서 알아본 제품, 또는 `null`"
 
 #: docs/node/connecting.md
 msgid "The profiles for that product at that version, loaded ones first; `profile` is the first, or `null`"
-msgstr ""
+msgstr "그 버전의 그 제품을 위한 프로필. 불러온 것이 먼저. `profile`은 첫 번째 것, 또는 `null`"
 
 #: docs/node/connecting.md
 msgid "When there is none for that version, the profile of the nearest **older** one, or `null`. Not a profile for this server: only the program can decide to try it."
-msgstr ""
+msgstr "그 버전의 것이 없을 때, 가장 가까운 **더 오래된** 버전의 프로필, 또는 `null`. 이 서버를 위한 프로필이 아닙니다. 시도할지는 프로그램만 정할 수 있습니다."
 
 #: docs/node/connecting.md
 msgid "All of it in one sentence"
-msgstr ""
+msgstr "이 모두를 한 문장으로"
 
 #: docs/node/connecting.md
 msgid "`asyncPool.detectProfile()` does the same. With an answer to *Query* that the program already has, `Profile.identify(answer)` gives it without asking. How a profile recognises its product is `profile.identifies`, a `ProfileIdentity`, whose `versionFrom` is a member of `VersionFrom`."
-msgstr ""
+msgstr "`asyncPool.detectProfile()`도 같은 일을 합니다. 프로그램에 이미 있는 *Query* 응답이면 `Profile.identify(answer)`가 묻지 않고 이를 줍니다. 프로필이 제품을 알아보는 방법은 `ProfileIdentity`인 `profile.identifies`이며, 그 `versionFrom`은 `VersionFrom`의 멤버입니다."
 
 #: docs/node/connecting.md
 msgid "A server the library has no profile for gets one as a file, in the format of the built-in ones ([format](1)):"
-msgstr ""
+msgstr "라이브러리에 프로필이 없는 서버에는 내장된 것과 같은 형식의 파일로 프로필을 줍니다([형식](1)):"
 
 #: docs/node/connecting.md
 msgid "Load a profile, and give it at that version"
-msgstr ""
+msgstr "프로필을 불러오고 그 버전의 것을 줌"
 
 #: docs/node/connecting.md
 msgid "Load it, every version: `Profile.find` names it after"
-msgstr ""
+msgstr "모든 버전을 불러옴: 그 뒤에 `Profile.find`가 지정함"
 
 #: docs/node/connecting.md
 msgid "Check the text as loading would, without loading it"
-msgstr ""
+msgstr "불러오지 않고, 불러올 때처럼 텍스트를 확인함"
 
 #: docs/node/connecting.md
 msgid "Every profile, the built-in ones first"
-msgstr ""
+msgstr "모든 프로필. 내장된 것이 먼저"
 
 #: docs/node/connecting.md
 msgid "Whether it is built into the library, and where what it sets was measured"
-msgstr ""
+msgstr "라이브러리에 내장되어 있는지와, 설정하는 것을 어디에서 측정했는지"
 
 #: docs/node/connecting.md
 msgid "**The file is checked strictly**: it may come from anyone. A refusal is an `InvalidArgument` that names the file, the line, the column and the key."
-msgstr ""
+msgstr "파일은 누구에게서든 올 수 있으므로 **엄격하게 확인합니다.** 거부는 파일, 줄, 열, 키를 말하는 `InvalidArgument`입니다."
 
 #: docs/node/connecting.md
 msgid "**A loaded profile stays** for as long as the program runs, and never replaces one the library has: the same product and version is refused unless it says exactly the same. At most 256 files are loaded."
-msgstr ""
+msgstr "**불러온 프로필은** 프로그램이 실행되는 동안 **유지되며**, 라이브러리에 있는 것을 절대 대체하지 않습니다. 같은 제품과 버전은 정확히 같은 것을 말하지 않으면 거부합니다. 최대 256개의 파일을 불러옵니다."
 
 #: docs/node/connecting.md
 msgid "**It sets only [server compatibility](1)**: never TLS, credentials, the host or the port."
-msgstr ""
+msgstr "**[서버 호환성](1)만 설정합니다.** TLS, 자격 증명, 호스트, 포트는 절대 설정하지 않습니다."
 
 #: docs/node/connecting.md
 msgid "These functions read the file on the thread of JavaScript, like `readFileSync`: call them when the program starts."
-msgstr ""
+msgstr "이 함수들은 `readFileSync`처럼 JavaScript의 스레드에서 파일을 읽습니다. 프로그램이 시작할 때 호출하세요."
 
 #: docs/node/connecting.md
 msgid "`username` and `password` make a *Username and Password* credential, sent in the header of every request, besides the client certificate. A trace or a preview shows `(hidden)` in the place of the password. Any other credential is a *Credential* structure, given in `credentials` (from 1.4.0 on):"
-msgstr ""
+msgstr "`username`과 `password`는 클라이언트 인증서와 별도로 모든 요청의 헤더에 보내는 *Username and Password* 자격 증명을 만듭니다. 트레이스나 미리 보기는 비밀번호 자리에 `(hidden)`을 보여 줍니다. 다른 자격 증명은 `credentials`에 주는 *Credential* 구조체입니다(1.4.0부터):"
 
 #: docs/node/connecting.md
 msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure. A credential the program gets later, such as the ticket of a *Login*, is added to a client:"
-msgstr ""
+msgstr "이 옵션으로 맺은 모든 연결이 이를 보냅니다: `Pool`이나 `AsyncPool`의 연결과, 실패한 뒤 다시 연 연결. *Login*의 티켓처럼 프로그램이 나중에 얻는 자격 증명은 클라이언트에 추가합니다:"
 
 #: docs/node/connecting.md
 msgid "`removeCredential` removes every credential equal to the one given. A program does this with the ticket of a *[Login](1)*. An `AsyncPool` has both methods too, for all its requests. With a `Pool`, a credential is added to each client it lends, where it lasts until the client is given back."
-msgstr ""
+msgstr "`removeCredential`은 준 것과 같은 자격 증명을 모두 제거합니다. 프로그램은 *[Login](1)* 의 티켓에 이를 합니다. `AsyncPool`에도 모든 요청에 적용되는 두 메서드가 있습니다. `Pool`에서는 빌려주는 클라이언트마다 자격 증명을 추가하며, 클라이언트를 돌려줄 때까지 유지됩니다."
 
 #: docs/node/connecting.md
 msgid "not given"
-msgstr ""
+msgstr "주지 않음"
 
 #: docs/node/connecting.md
 msgid "Asks the server (*Discover Versions*) and speaks the first of its list that the client has too"
-msgstr ""
+msgstr "서버에 묻고(*Discover Versions*) 그 목록에서 클라이언트에도 있는 첫 번째 것을 씀"
 
 #: docs/node/connecting.md
 msgid "Agrees on the first of the server's list that is one of those"
-msgstr ""
+msgstr "서버의 목록에서 이들 중 하나인 첫 번째 것으로 협상함"
 
 #: docs/node/connecting.md
 msgid "Speaks that one without asking: for a server that does not answer *Discover Versions*"
-msgstr ""
+msgstr "묻지 않고 그것을 씀: *Discover Versions*에 응답하지 않는 서버를 위한 것"
 
 #: docs/node/connecting.md
 msgid "`client.version` is the version agreed, a number (`Version.V2_1` is `0x0201`); `versionName(client.version)` is `'2.1'`. Every request is checked against that version before it is sent: what it does not have is an `InvalidRequest` whose `isNotInVersion` is true ([versioning](1)). A server that speaks none of them rejects with `NoCommonVersion`."
-msgstr ""
+msgstr "`client.version`은 협상한 버전이며 숫자입니다(`Version.V2_1`은 `0x0201`). `versionName(client.version)`은 `'2.1'`입니다. 모든 요청은 보내기 전에 그 버전에 대해 확인합니다. 없는 것은 `isNotInVersion`이 참인 `InvalidRequest`입니다([버전 관리](1)). 그중 어느 것도 쓰지 않는 서버이면 `NoCommonVersion`으로 거부(reject)됩니다."
 
 #: docs/node/connecting.md
 msgid "How long to wait for each read and write; also for the connection to open when `connectTimeoutMs` is not given. Negative: forever."
-msgstr ""
+msgstr "읽기와 쓰기마다 기다리는 시간. `connectTimeoutMs`를 주지 않았으면 연결이 열리기를 기다리는 시간도. 음수: 영원히."
 
 #: docs/node/connecting.md
 msgid "How long to wait for the connection to open"
-msgstr ""
+msgstr "연결이 열리기를 기다리는 시간"
 
 #: docs/node/connecting.md
 msgid "The longest a whole exchange may take, against a server that answers a few bytes at a time. Negative: no bound beyond `timeoutMs`."
-msgstr ""
+msgstr "한 번에 몇 바이트씩 응답하는 서버에 대비한, 교환 전체에 걸릴 수 있는 최대 시간. 음수: `timeoutMs` 외에 제한 없음."
 
 #: docs/node/connecting.md
 msgid "one more try of what only reads"
-msgstr ""
+msgstr "읽기만 하는 것을 한 번 더 시도함"
 
 #: docs/node/connecting.md
 msgid "When to send a request again after the connection failed"
-msgstr ""
+msgstr "연결이 실패한 뒤 요청을 다시 보내는 경우"
 
 #: docs/node/connecting.md
 msgid "How to try again to open the first connection: for a server that is starting ([more](1))"
-msgstr ""
+msgstr "첫 연결 열기를 다시 시도하는 방법: 시작하고 있는 서버를 위한 것([자세히](1))"
 
 #: docs/node/connecting.md
 msgid "One connection kept open, or one for each request (`Connection.PER_REQUEST`)"
-msgstr ""
+msgstr "열어 두는 연결 하나, 또는 요청마다 하나(`Connection.PER_REQUEST`)"
 
 #: docs/node/connecting.md
 msgid "A connection that the server closed, or that failed, is opened again by the next request, speaking the version agreed the first time. A request that may have reached the server is sent again only if it only reads, unless `retry.also` names its operation:"
-msgstr ""
+msgstr "서버가 닫았거나 실패한 연결은 다음 요청이 처음에 협상한 버전을 쓰며 다시 엽니다. 서버에 도달했을 수 있는 요청은 읽기만 할 때만 다시 보냅니다. `retry.also`가 그 작업을 지정하면 예외입니다:"
 
 #: docs/node/connecting.md
 msgid "Do not name in `also` an operation that the program sends in parts: a part sent twice gives another result."
-msgstr ""
+msgstr "프로그램이 여러 부분으로 나눠 보내는 작업을 `also`에 지정하지 마세요. 한 부분을 두 번 보내면 다른 결과가 나옵니다."
 
 #: docs/node/connecting.md
 msgid "`retry: { attempts: 0 }` never sends anything twice. How the waits add up is the same in every language: [connections.md](1). A call of an `AsyncPool` takes an `AbortSignal` too ([cancelling a request](2))."
-msgstr ""
+msgstr "`retry: { attempts: 0 }`은 아무것도 절대 두 번 보내지 않습니다. 대기 시간이 어떻게 합해지는지는 모든 언어에서 같습니다: [connections.md](1). `AsyncPool`의 호출은 `AbortSignal`도 받습니다([요청 취소하기](2))."
 
 #: docs/node/connecting.md
 msgid "`await client.close()` waits for the calls in progress and closes the connection; closing again does nothing, and a later call is a `StateError`. `Client` has `Symbol.asyncDispose`, so with TypeScript, or with Node.js 24 and later, the block can be shorter:"
-msgstr ""
+msgstr "`await client.close()`는 진행 중인 호출을 기다리고 연결을 닫습니다. 다시 닫으면 아무 일도 없으며, 그 뒤의 호출은 `StateError`입니다. `Client`에는 `Symbol.asyncDispose`가 있으므로 TypeScript나 Node.js 24 이상에서는 블록을 더 짧게 쓸 수 있습니다:"
 
 #: docs/node/connecting.md
 msgid "A client nobody closed is closed when it is collected, which may be never ([safety](1)). An open client does not keep the process running; a call in progress does."
-msgstr ""
+msgstr "아무도 닫지 않은 클라이언트는 수거될 때 닫히며, 끝내 수거되지 않을 수도 있습니다([안전](1)). 열려 있는 클라이언트는 프로세스를 계속 실행하게 하지 않으며, 진행 중인 호출은 그렇게 합니다."
 
 #: docs/node/connecting.md
 msgid "`Client.over(transport, version)` gives a client that hands each message to an object of the program, to carry KMIP over something the library does not have (a tunnel, a message queue, a test double):"
-msgstr ""
+msgstr "`Client.over(transport, version)`은 라이브러리에 없는 것(터널, 메시지 큐, 테스트 대역)으로 KMIP를 나르도록, 메시지를 각각 프로그램의 객체에 넘기는 클라이언트를 줍니다:"
 
 #: docs/node/connecting.md
 msgid "`exchange` gives the response message or a promise of it. What it throws fails that request as a `ConnectionFailure` with the text of the error."
-msgstr ""
+msgstr "`exchange`는 응답 메시지나 그 Promise를 줍니다. 던진 것은 오류의 텍스트가 있는 `ConnectionFailure`로 그 요청을 실패하게 합니다."
 
 #: docs/node/connecting.md
 msgid "`exchange` also receives an `AbortSignal`, its second argument, of use in an `AsyncPool` ([there](1)): a client waits for each exchange until it ends."
-msgstr ""
+msgstr "`exchange`는 두 번째 인수로 `AbortSignal`도 받으며, `AsyncPool`에서 쓸모가 있습니다([거기 참고](1)). 클라이언트는 교환마다 끝날 때까지 기다립니다."
 
 #: docs/node/connecting.md
 msgid "`version` is the KMIP version to speak; without it, the server is asked with a first exchange."
-msgstr ""
+msgstr "`version`은 사용할 KMIP 버전입니다. 없으면 첫 교환으로 서버에 묻습니다."
 
 #: docs/node/connecting.md
 msgid "Nothing is sent twice and nothing is opened again. Once an exchange fails, the transport is closed and every later call is a `ConnectionFailure`: a late answer must not be read as the answer to the next request. Make a new client then."
-msgstr ""
+msgstr "아무것도 두 번 보내지 않고 아무것도 다시 열지 않습니다. 교환이 실패하면 전송 계층을 닫으며 이후의 모든 호출은 `ConnectionFailure`입니다. 늦은 응답을 다음 요청의 응답으로 읽어서는 안 되기 때문입니다. 그때는 새 클라이언트를 만드세요."
 
 #: docs/node/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `throw new ConfigurationError(why)`. The call fails with one too, whose `nothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "무언가를 쓰기 전에 보낼 수 없음을 알게 된 전송 계층(터널에 너무 큰 메시지, 아직 열리지 않은 터널)은 `throw new ConfigurationError(why)`로 그렇다고 알립니다. 호출도 `nothingWasSent`가 참인 이 오류로 실패합니다. 전송 계층은 닫지 않으며 다음 호출이 이를 사용합니다. 1.5.0부터."
 
 #: docs/node/connecting.md
 msgid "`exchange` cannot use the client that called it: a `StateError`."
-msgstr ""
+msgstr "`exchange`는 자신을 호출한 클라이언트를 사용할 수 없습니다: `StateError`."
 
 #: docs/node/connecting.md
 msgid "`request` is the whole message, key material included: the transport owns it, and can erase it."
-msgstr ""
+msgstr "`request`는 키 자료까지 포함한 메시지 전체입니다. 전송 계층의 것이며 지울 수 있습니다."
 
 #: docs/node/connecting.md
 msgid "A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Read each time that is."
@@ -1067,19 +1067,19 @@ msgstr "`TlsDetails`: 전송 계층이 연 연결에서 TLS가 합의한 것. `c
 
 #: docs/node/connecting.md
 msgid "Called before `exchange` for a call of a client with `exchangeTimeoutMs`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true, or a promise of it. A pool keeps the time itself, and only tells it."
-msgstr ""
+msgstr "`exchangeTimeoutMs`가 있는 클라이언트의 호출에서, 그 교환에 걸릴 수 있는 시간(음수: 제한 없음)과 함께 `exchange` 전에 호출됩니다. 라이브러리가 `exchange`를 중단할 수 없으므로 전송 계층이 시간을 지키고, true나 그 Promise를 반환합니다. 풀은 시간을 직접 재며, 알려 주기만 합니다."
 
 #: docs/node/connecting.md
 msgid "Such a call is a `ConfigurationError`, nothing sent"
-msgstr ""
+msgstr "이런 호출은 `ConfigurationError`이며 아무것도 보내지 않음"
 
 #: docs/node/connecting.md
 msgid "The next request of the server (null: it closed the connection) and the response to it, or promises of them, for [`client.serve`](1)."
-msgstr ""
+msgstr "[`client.serve`](1)를 위한, 서버의 다음 요청(null: 연결을 닫았음)과 그에 대한 응답, 또는 그 Promise."
 
 #: docs/node/connecting.md
 msgid "`serve` is a `ConfigurationError`, nothing sent"
-msgstr ""
+msgstr "`serve`는 `ConfigurationError`이며 아무것도 보내지 않음"
 
 #: docs/node/connecting.md
 msgid "`maxMessageSize` and `maxDepth`"
@@ -1091,19 +1091,19 @@ msgstr "스트림 위의 전송은 응답의 처음 8바이트를 읽고, 전체
 
 #: docs/node/connecting.md
 msgid "`AsyncPool.over(transport, version)` is the same for a pool, whose requests then go one after the other."
-msgstr ""
+msgstr "`AsyncPool.over(transport, version)`은 풀에 대한 같은 것이며, 그때 요청은 차례로 나갑니다."
 
 #: docs/node/requests.md
 msgid "Requests, responses and attributes"
-msgstr ""
+msgstr "요청, 응답, 속성"
 
 #: docs/node/requests.md
 msgid "Part of the [Node.js guide](1). What a request and a response are made of, and how each piece of KMIP is written in TypeScript."
-msgstr ""
+msgstr "[Node.js 가이드](1)의 일부입니다. 요청과 응답이 무엇으로 이루어지는지와 KMIP의 각 부분을 TypeScript로 쓰는 방법을 설명합니다."
 
 #: docs/node/requests.md
 msgid "Build a request first and send it later"
-msgstr ""
+msgstr "요청을 먼저 만들고 나중에 보내기"
 
 #: docs/node/requests.md
 msgid "[More than the fields: `call`](1)"
@@ -1111,11 +1111,11 @@ msgstr "[필드 외의 것: `call`](1)"
 
 #: docs/node/requests.md
 msgid "Every operation has a request class and a response class (`CreateRequest`, `CreateResponse`), generated from the same tables as those of the other languages. The fields have the names of the specification in camel case. A method of the client takes them in an object."
-msgstr ""
+msgstr "모든 작업에는 다른 언어의 것과 같은 표에서 생성한 요청 클래스와 응답 클래스(`CreateRequest`, `CreateResponse`)가 있습니다. 필드의 이름은 명세의 것을 카멜 케이스로 쓴 것입니다. 클라이언트의 메서드는 이를 객체로 받습니다."
 
 #: docs/node/requests.md
 msgid "`Identifier`: a `string`, or an [`Id`](1)"
-msgstr ""
+msgstr "`Identifier`: `string`, 또는 [`Id`](1)"
 
 #: docs/node/requests.md
 msgid "`string` (an `Id` only for the forms that are not text)"
@@ -1123,11 +1123,11 @@ msgstr "`string`(텍스트가 아닌 형식일 때만 `Id`)"
 
 #: docs/node/requests.md
 msgid "`number`. `0` is \"not given\" where KMIP has no such value."
-msgstr ""
+msgstr "`number`. KMIP에 그런 값이 없는 곳에서 `0`은 \"주지 않음\"입니다."
 
 #: docs/node/requests.md
 msgid "A 64-bit number"
-msgstr ""
+msgstr "64비트 숫자"
 
 #: docs/node/requests.md
 msgid "`number` or `bigint`"
@@ -1135,111 +1135,111 @@ msgstr "`number` 또는 `bigint`"
 
 #: docs/node/requests.md
 msgid "A Boolean"
-msgstr ""
+msgstr "불리언"
 
 #: docs/node/requests.md
 msgid "`Uint8Array` (a `Buffer` is one). *Data* can also be a `DataSource` in a batch ([batches](1))."
-msgstr ""
+msgstr "`Uint8Array`(`Buffer`가 그중 하나). 배치에서 *Data*는 `DataSource`일 수도 있음([배치](1))."
 
 #: docs/node/requests.md
 msgid "seconds since 1970-01-01 UTC, `number` or `bigint`: `Math.floor(date.getTime() / 1000)`. A `Date` is a `TypeError`."
-msgstr ""
+msgstr "UTC 1970-01-01부터의 초, `number`나 `bigint`: `Math.floor(date.getTime() / 1000)`. `Date`는 `TypeError`입니다."
 
 #: docs/node/requests.md
 msgid "seconds, a `bigint`"
-msgstr ""
+msgstr "초, `bigint`"
 
 #: docs/node/requests.md
 msgid "A structure, or the object (*Symmetric Key*, *Certificate*...)"
-msgstr ""
+msgstr "구조체, 또는 객체(*Symmetric Key*, *Certificate*...)"
 
 #: docs/node/requests.md
 msgid "an array"
-msgstr ""
+msgstr "배열"
 
 #: docs/node/requests.md
 msgid "A field left out, `null` or `undefined` is not sent. One that did not come is `null`."
-msgstr ""
+msgstr "생략했거나 `null`이나 `undefined`인 필드는 보내지 않습니다. 오지 않은 것은 `null`입니다."
 
 #: docs/node/requests.md
 msgid "Every response also has `rawTtlv`, `rawJson` and `rawXml` (the whole message as it arrived, in the encoding of the connection; the others are `null`), `extensions` (the fields with a vendor's tag) and `unreadAttributes` (what a lenient client could not read: [settings](1)). `console.log` and `JSON.stringify` of a response show none of the five: look at each by its name."
-msgstr ""
+msgstr "모든 응답에는 `rawTtlv`, `rawJson`, `rawXml`(연결의 인코딩으로 도착한 그대로의 메시지 전체. 다른 것은 `null`), `extensions`(벤더의 태그가 있는 필드), `unreadAttributes`(관대한 클라이언트가 읽을 수 없었던 것: [설정](1))도 있습니다. 응답의 `console.log`와 `JSON.stringify`는 이 다섯을 하나도 보여 주지 않으므로, 각각 이름으로 살펴보세요."
 
 #: docs/node/requests.md
 msgid "What a request holds is read when it is sent. A response is a copy: it stays valid after the client is closed. A zero byte in a text of the server is U+FFFD there; an `Item` has the text whole."
-msgstr ""
+msgstr "요청에 있는 것은 보낼 때 읽습니다. 응답은 사본이며 클라이언트를 닫은 뒤에도 유효합니다. 서버의 텍스트에 있는 0 바이트는 거기서 U+FFFD이며, `Item`에는 텍스트가 온전히 있습니다."
 
 #: docs/node/requests.md
 msgid "Almost every identifier is the text a server returned. `Id` makes the other forms:"
-msgstr ""
+msgstr "거의 모든 식별자는 서버가 반환한 텍스트입니다. `Id`는 다른 형식을 만듭니다:"
 
 #: docs/node/requests.md
 msgid "In a batch, the object of the request before ([batches](1)). `Id.placeholder(value)` gives another value of the enumeration `UniqueIdentifier`."
-msgstr ""
+msgstr "배치에서, 앞 요청의 객체([배치](1)). `Id.placeholder(value)`는 열거형 `UniqueIdentifier`의 다른 값을 줍니다."
 
 #: docs/node/requests.md
 msgid "In a batch, the `n`th identifier of the batch, counting from 0; a negative number counts back"
-msgstr ""
+msgstr "배치에서, 0부터 세어 배치의 `n`번째 식별자. 음수는 뒤에서부터 셈"
 
 #: docs/node/requests.md
 msgid "KMIP 3.0: a *Reference*"
-msgstr ""
+msgstr "KMIP 3.0: *Reference*"
 
 #: docs/node/requests.md
 msgid "KMIP 3.0: the object whose *Name* is the text"
-msgstr ""
+msgstr "KMIP 3.0: *Name*이 그 텍스트인 객체"
 
 #: docs/node/requests.md
 msgid "`null` or `undefined` as the identifier of a [shortcut](1) (`client.destroy(null)`, `batch.get(null)`) is a `TypeError`: without an identifier, in a batch, the server takes the object of the request before. Write `Id.placeholder()` when it is what you mean. An empty text is sent as it is, and the server says that there is no such object. `certify` takes `null` with a `certificateRequestValue`, which has the key in it. A request object is sent as written, and so is an operation whose fields are all optional (`client.archive()`): without an identifier, the server uses the placeholder. `null` as the data is a `TypeError` too, and an empty `Uint8Array` is no data. It is right where the call gives a digest (`digestedData`) or says that it is a part of a longer operation (`correlationValue`, `initIndicator`, `finalIndicator`)."
-msgstr ""
+msgstr "[단축 호출](1)의 식별자가 `null`이나 `undefined`이면(`client.destroy(null)`, `batch.get(null)`) `TypeError`입니다. 배치에서 식별자가 없으면 서버가 앞 요청의 객체를 쓰기 때문입니다. 그것을 뜻할 때는 `Id.placeholder()`라고 쓰세요. 빈 텍스트는 그대로 보내며, 서버가 그런 객체가 없다고 말합니다. `certify`는 키가 들어 있는 `certificateRequestValue`와 함께이면 `null`을 받습니다. 요청 객체는 쓴 그대로 보내며, 필드가 모두 선택적인 작업(`client.archive()`)도 그렇습니다. 식별자가 없으면 서버가 자리 표시자를 사용합니다. 데이터로 준 `null`도 `TypeError`이고, 빈 `Uint8Array`는 데이터가 없는 것입니다. 호출이 다이제스트를 주거나(`digestedData`) 더 긴 작업의 한 부분이라고 말하는(`correlationValue`, `initIndicator`, `finalIndicator`) 곳에서는 올바릅니다."
 
 #: docs/node/requests.md
 msgid "`id.kind` is a member of `IdKind`. A form the KMIP version of the connection does not have is refused before it is sent. Inside an item built by hand, `Item.uniqueIdentifier(tag, text, client.version)` writes an identifier as that version does."
-msgstr ""
+msgstr "`id.kind`는 `IdKind`의 멤버입니다. 연결의 KMIP 버전에 없는 형식은 보내기 전에 거부합니다. 직접 만든 항목 안에서는 `Item.uniqueIdentifier(tag, text, client.version)`이 그 버전이 하는 대로 식별자를 씁니다."
 
 #: docs/node/requests.md
 msgid "`Attributes` is a list of items, each an attribute. Its `add...` methods check that the attribute can have that type, and return the list, so that they chain. Whether the version of the connection has it is checked when the request is sent."
-msgstr ""
+msgstr "`Attributes`는 각각 속성인 항목의 목록입니다. `add...` 메서드는 속성이 그 타입일 수 있는지 확인하고, 이어서 호출할 수 있도록 목록을 반환합니다. 연결의 버전에 있는지는 요청을 보낼 때 확인합니다."
 
 #: docs/node/requests.md
 msgid "*Cryptographic Usage Mask*, what `usage` of a shortcut adds"
-msgstr ""
+msgstr "*Cryptographic Usage Mask*. 단축 호출의 `usage`가 추가하는 것"
 
 #: docs/node/requests.md
 msgid "an attribute whose value is of that type: `(tag, value)`"
-msgstr ""
+msgstr "값이 그 타입인 속성: `(tag, value)`"
 
 #: docs/node/requests.md
 msgid "a Date Time, an Interval"
-msgstr ""
+msgstr "Date Time, Interval"
 
 #: docs/node/requests.md
 msgid "any item, sent as it is and not checked: for what a server accepts that KMIP does not say"
-msgstr ""
+msgstr "있는 그대로, 확인하지 않고 보내는 아무 항목: KMIP가 정하지 않았지만 서버가 받아들이는 것을 위한 것"
 
 #: docs/node/requests.md
 msgid "`new Attributes(...items)` makes a list with copies of the items. A list is read with `length`, `at(index)`, iteration, `has(tag)`, `get(tag)` (the first with that tag, or `null`), `getAll(tag)` and `name` (the text of the first *Name*). What is read is a copy. `clone()` copies the list, to change it apart."
-msgstr ""
+msgstr "`new Attributes(...items)`는 항목의 사본으로 목록을 만듭니다. 목록은 `length`, `at(index)`, 반복, `has(tag)`, `get(tag)`(그 태그의 첫 번째 것, 또는 `null`), `getAll(tag)`, `name`(첫 *Name*의 텍스트)으로 읽습니다. 읽은 것은 사본입니다. `clone()`은 따로 바꿀 수 있도록 목록을 복사합니다."
 
 #: docs/node/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `fromItem` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "그 이름의 첫 번째 속성을 읽으며, 목록에 없거나 KMIP가 정한 것과 다른 타입이면 `null`입니다. 그 항목은 여전히 태그로 얻을 수 있습니다. 구조체인 것은 `fromItem`이 던지는 것을 던집니다([아래](1)). KMIP 3.0의 링크(*Private Key Link*, *Next Link*...)는 각각 3.0에만 있는 속성이고, *Link*는 2.0과 2.1의 것입니다."
 
 #: docs/node/requests.md
 msgid "An `Item` is a tag, a type and a value, or a structure of items: anything the specification defines."
-msgstr ""
+msgstr "`Item`은 태그, 타입, 값이거나 항목들의 구조체입니다: 명세가 정의하는 무엇이든 됩니다."
 
 #: docs/node/requests.md
 msgid "`Item.structure(tag, ...children)`; `item.add(...children)` adds more"
-msgstr ""
+msgstr "`Item.structure(tag, ...children)`. `item.add(...children)`은 더 추가함"
 
 #: docs/node/requests.md
 msgid "`Item.integer`, `Item.longInteger`, `Item.bigInteger` (a `bigint`, or the bytes of the two's complement)"
-msgstr ""
+msgstr "`Item.integer`, `Item.longInteger`, `Item.bigInteger`(`bigint`, 또는 2의 보수의 바이트)"
 
 #: docs/node/requests.md
 msgid "`Item.text`, `Item.bytes`. The text of an item can have a zero character (`'\\0'`), from 1.4.0 on, but it cannot be written in XML; a text field of a request or a structure refuses one"
-msgstr ""
+msgstr "`Item.text`, `Item.bytes`. 1.4.0부터 항목의 텍스트에는 0 문자(`'\\0'`)가 있을 수 있지만 XML로는 쓸 수 없음. 요청이나 구조체의 텍스트 필드는 이를 거부함"
 
 #: docs/node/requests.md
 msgid "`Item.dateTime` (seconds), `Item.dateTimeExtended` (microseconds), `Item.interval` (seconds)"
@@ -1247,71 +1247,71 @@ msgstr "`Item.dateTime`(초), `Item.dateTimeExtended`(마이크로초), `Item.in
 
 #: docs/node/requests.md
 msgid "*Link*"
-msgstr ""
+msgstr "*Link*"
 
 #: docs/node/requests.md
 msgid "`Item.link(linkType, uniqueIdentifier, version)`; `item.asLink()` reads one, in the form of any version"
-msgstr ""
+msgstr "`Item.link(linkType, uniqueIdentifier, version)`. `item.asLink()`는 어느 버전의 형식이든 읽음"
 
 #: docs/node/requests.md
 msgid "`Item.protocolVersion(version)`; read with `getProtocolVersion()`"
-msgstr ""
+msgstr "`Item.protocolVersion(version)`. `getProtocolVersion()`으로 읽음"
 
 #: docs/node/requests.md
 msgid "`Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, a `DecodeLimits`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it fails with `InvalidArgument`. One of the two left out, or 0, is 16 MiB or 64 levels. Without the object, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
-msgstr ""
+msgstr "`Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, `DecodeLimits`: 세 인코딩 모두에서 읽는 최대 바이트 수와 가장 깊은 중첩(최대 128). 어느 쪽이든 넘으면 `InvalidArgument`로 실패함. 둘 중 하나를 생략하거나 0이면 16 MiB나 64단계. 객체가 없으면 TTLV는 크기와 관계없이, JSON과 XML은 최대 16 MiB, 최대 64단계 중첩까지. 1.4.0부터"
 
 #: docs/node/requests.md
 msgid "`item.tag`, `item.type` (an `ItemType`)"
-msgstr ""
+msgstr "`item.tag`, `item.type`(`ItemType`)"
 
 #: docs/node/requests.md
 msgid "`getInteger()`, `getLongInteger()`, `getEnumeration()`, `getBoolean()`, `getDateTime()`, `getInterval()`, `getText()`, `getBytes()`: `null` if it is not of that type. Or `value`, whatever the type."
-msgstr ""
+msgstr "`getInteger()`, `getLongInteger()`, `getEnumeration()`, `getBoolean()`, `getDateTime()`, `getInterval()`, `getText()`, `getBytes()`: 그 타입이 아니면 `null`. 또는 타입과 관계없이 `value`."
 
 #: docs/node/requests.md
 msgid "`length`, `at(index)`, iteration, `child(tag)` (the first directly inside), `children(tag)`, `find(tag)` (the first at any depth)"
-msgstr ""
+msgstr "`length`, `at(index)`, 반복, `child(tag)`(바로 안의 첫 번째 것), `children(tag)`, `find(tag)`(깊이와 관계없이 첫 번째 것)"
 
 #: docs/node/requests.md
 msgid "`item.keyBytes(version)`: the *Key Material* of a key or a secret, in a format whose material is bytes, not wrapped. Anything else is an `InvalidArgument` whose hint says what to read instead (a certificate's bytes are its `child(Tag.CERTIFICATE_VALUE)`)."
-msgstr ""
+msgstr "`item.keyBytes(version)`: 래핑되지 않았고 자료가 바이트인 형식의, 키나 시크릿의 *Key Material*. 다른 것은 힌트가 대신 읽을 것을 말하는 `InvalidArgument`입니다(인증서의 바이트는 `child(Tag.CERTIFICATE_VALUE)`)."
 
 #: docs/node/requests.md
 msgid "`item.describe()`, one item on each line; `String(item)`, all on one line. `item.describe({ vendors: [Cosmian.PRODUCT] })` writes what is of those products by its name instead of its number (from 1.4.0 on)"
-msgstr ""
+msgstr "줄마다 항목 하나인 `item.describe()`. 모두 한 줄인 `String(item)`. `item.describe({ vendors: [Cosmian.PRODUCT] })`는 그 제품에 속한 것을 번호 대신 이름으로 씀(1.4.0부터)"
 
 #: docs/node/requests.md
 msgid "`item.encode(encoding?, naming?)`: a `Buffer` of TTLV, or of the UTF-8 text of JSON or XML"
-msgstr ""
+msgstr "`item.encode(encoding?, naming?)`: TTLV나, JSON이나 XML의 UTF-8 텍스트의 `Buffer`"
 
 #: docs/node/requests.md
 msgid "What is read from an item is a copy: changing it does not change its parent, and the reverse. `item.clone()` copies the whole."
-msgstr ""
+msgstr "항목에서 읽은 것은 사본입니다. 이를 바꿔도 부모는 바뀌지 않으며 그 반대도 그렇습니다. `item.clone()`은 전체를 복사합니다."
 
 #: docs/node/requests.md
 msgid "`item.equals(other)` compares tag, type and value all the way down. `===` compares the two objects."
-msgstr ""
+msgstr "`item.equals(other)`는 태그, 타입, 값을 끝까지 내려가며 비교합니다. `===`는 두 객체를 비교합니다."
 
 #: docs/node/requests.md
 msgid "`describe()`, `String(item)`, `console.log(item)` and `JSON.stringify(item)` show the size of a Byte String or a Big Integer, which may be a key, and nothing of a password. `encode`, `value` and `getBytes()` give the value."
-msgstr ""
+msgstr "`describe()`, `String(item)`, `console.log(item)`, `JSON.stringify(item)`은 키일 수 있는 Byte String이나 Big Integer의 크기를 보여 주고, 비밀번호는 아무것도 보여 주지 않습니다. `encode`, `value`, `getBytes()`는 값을 줍니다."
 
 #: docs/node/requests.md
 msgid "An item is memory of the library. It is erased and freed when the object is collected, or at once with `item.dispose()`, which `Attributes` has too ([what is erased](1))."
-msgstr ""
+msgstr "항목은 라이브러리의 메모리입니다. 객체가 수거될 때, 또는 `Attributes`에도 있는 `item.dispose()`로 바로 지우고 해제합니다([지우는 것](1))."
 
 #: docs/node/requests.md
 msgid "`naming` (`Naming`) says, for JSON and XML, which vendors' names are understood and how enumerations are written ([vendors](1))."
-msgstr ""
+msgstr "`naming`(`Naming`)은 JSON과 XML에서 어떤 벤더의 이름을 이해하는지와 열거형을 어떻게 쓰는지 말합니다([벤더](1))."
 
 #: docs/node/requests.md
 msgid "Every structure of KMIP can be written and read [by its fields](1). Those a program builds most also have a function that gives the item:"
-msgstr ""
+msgstr "KMIP의 모든 구조체는 [필드로](1) 쓰고 읽을 수 있습니다. 프로그램이 가장 많이 만드는 것에는 항목을 주는 함수도 있습니다:"
 
 #: docs/node/requests.md
 msgid "*Cryptographic Parameters*, every field optional (`CryptographicParametersFields`)"
-msgstr ""
+msgstr "*Cryptographic Parameters*. 모든 필드가 선택적임(`CryptographicParametersFields`)"
 
 #: docs/node/requests.md
 msgid "`cryptographicParameters` of Encrypt, Sign, MAC...; an attribute"
@@ -1319,19 +1319,19 @@ msgstr "Encrypt, Sign, MAC 등의 `cryptographicParameters`. 속성"
 
 #: docs/node/requests.md
 msgid "*Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`)"
-msgstr ""
+msgstr "*Cryptographic Domain Parameters*(`CryptographicDomainParametersFields`)"
 
 #: docs/node/requests.md
 msgid "Adjust Attribute, Delete Attribute"
-msgstr ""
+msgstr "Adjust Attribute, Delete Attribute"
 
 #: docs/node/requests.md
 msgid "*Key Block* in the clear (`KeyBlockFields`)"
-msgstr ""
+msgstr "평문으로 된 *Key Block*(`KeyBlockFields`)"
 
 #: docs/node/requests.md
 msgid "the objects, from the same fields"
-msgstr ""
+msgstr "같은 필드로 만드는 객체"
 
 #: docs/node/requests.md
 msgid "`register` ([keys](1))"
@@ -1339,23 +1339,23 @@ msgstr "`register`([키](1))"
 
 #: docs/node/requests.md
 msgid "An enumeration takes any number, a vendor's too. A value of the wrong type is a `TypeError` that names the field; a field of KMIP 3.0 (`kemAlgorithm`, `deterministic`...) makes a request of an older version fail before anything leaves."
-msgstr ""
+msgstr "열거형은 벤더의 것을 포함해 아무 숫자나 받습니다. 타입이 잘못된 값은 필드의 이름을 말하는 `TypeError`이며, KMIP 3.0의 필드(`kemAlgorithm`, `deterministic`...)가 있으면 더 오래된 버전의 요청은 무언가가 나가기 전에 실패합니다."
 
 #: docs/node/requests.md
 msgid "`types` (also `kmipkit/types`) has each structure the Rust API has as a type, as a plain object with the same fields: `types.usageLimits`, `types.keyWrappingSpecification`, `types.digest`, `types.splitKey`, `types.opaqueObject`, `types.keyBlock` and the rest. `toItem` makes the `Item` that a request, a list of attributes or another item takes, and `fromItem` reads the one of a response. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "`types`(`kmipkit/types`이기도 함)에는 Rust API에 타입으로 있는 구조체가 각각, 필드가 같은 평범한 객체로 있습니다: `types.usageLimits`, `types.keyWrappingSpecification`, `types.digest`, `types.splitKey`, `types.opaqueObject`, `types.keyBlock` 등. `toItem`은 요청, 속성 목록, 다른 항목이 받는 `Item`을 만들고, `fromItem`은 응답의 것을 읽습니다. 다른 것 안에 있는 것은 사이에 항목 없이 그대로 줍니다:"
 
 #: docs/node/requests.md
 msgid "**Two types for each**: `types.UsageLimits` is what `fromItem` gives, every field there and `null` (or no elements) if absent; `types.Given<types.UsageLimits>` is what `toItem` takes, where what may be absent can be left out. What was read can be given again."
-msgstr ""
+msgstr "**각각 타입이 두 개입니다.** `types.UsageLimits`는 `fromItem`이 주는 것이며, 모든 필드가 있고 없는 것은 `null`(또는 요소 없음)입니다. `types.Given<types.UsageLimits>`는 `toItem`이 받는 것이며, 없어도 되는 것은 생략할 수 있습니다. 읽은 것은 다시 줄 수 있습니다."
 
 #: docs/node/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the structure has no place for, a required one that is absent or one repeated where it cannot be is an `InvalidArgument` that names it, and the item can still be read by tag."
-msgstr ""
+msgstr "**말없이 잃는 것은 없습니다.** 라이브러리가 모르는 열거형의 값은 그 숫자입니다. 구조체에 자리가 없는 필드, 없는 필수 필드, 되풀이될 수 없는데 되풀이된 필드는 그 이름을 말하는 `InvalidArgument`이며, 항목은 여전히 태그로 읽을 수 있습니다."
 
 #: docs/node/requests.md
 msgid "**The key of a key block is one of three**: `keyMaterial`, the bytes of most formats; `keyMaterialStructure`, an item that `types.transparentRsaPrivateKey` and the other transparent formats make and read (and `types.seedPrivateKey`); or `wrappedKeyValue`, with `keyWrappingData`."
-msgstr ""
+msgstr "**키 블록의 키는 셋 중 하나입니다**: 대부분의 형식의 바이트인 `keyMaterial`, `types.transparentRsaPrivateKey`와 다른 transparent 형식(과 `types.seedPrivateKey`)이 만들고 읽는 항목인 `keyMaterialStructure`, 또는 `keyWrappingData`와 함께인 `wrappedKeyValue`."
 
 #: docs/node/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `types.keyInformation` is an *Encryption Key Information* or, with `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `types.rngParameters` is *RNG Parameters* or, with `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. Absent is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
@@ -1363,39 +1363,39 @@ msgstr "**그중 둘에는 `tag`가 있습니다.** 그 항목이 둘 중 하나
 
 #: docs/node/requests.md
 msgid "**A credential for a request's header** is `types.credentialDevice`, `credentialAttestation`, `credentialOneTimePassword`, `credentialHashedPassword`, `credentialTicket`, `credentialUsernameAndPassword` or, in KMIP 3.0 only, `credentialPassword` and `credentialCertificate`: its item goes in `credentials` of the options or `client.addCredential`. The credentials KMIP 3.0 stores as objects are `types.passwordCredential`, `deviceCredential`, `otpCredential` and `hashedPasswordCredential`."
-msgstr ""
+msgstr "**요청 헤더의 자격 증명**은 `types.credentialDevice`, `credentialAttestation`, `credentialOneTimePassword`, `credentialHashedPassword`, `credentialTicket`, `credentialUsernameAndPassword`, 또는 KMIP 3.0에만 있는 `credentialPassword`와 `credentialCertificate`입니다. 그 항목은 옵션의 `credentials`나 `client.addCredential`에 넣습니다. KMIP 3.0이 객체로 저장하는 자격 증명은 `types.passwordCredential`, `deviceCredential`, `otpCredential`, `hashedPasswordCredential`입니다."
 
 #: docs/node/requests.md
 msgid "**Keys and passwords**: `console.log` and `JSON.stringify` show `<redacted>` for those of what `fromItem` gave (not of a copy made with `{ ...it }`, nor of an object of the program). A key is a `Buffer`, to erase with `fill(0)`; a password is a string, which JavaScript cannot erase."
-msgstr ""
+msgstr "**키와 비밀번호**: `console.log`와 `JSON.stringify`는 `fromItem`이 준 것에 있는 키와 비밀번호를 `<redacted>`로 보여 줍니다(`{ ...it }`로 만든 사본이나 프로그램의 객체에서는 그렇지 않음). 키는 `fill(0)`으로 지울 `Buffer`이고, 비밀번호는 JavaScript가 지울 수 없는 문자열입니다."
 
 #: docs/node/requests.md
 msgid "Every number of KMIP 2.0, 2.1 and 3.0, from the tables of the specification (`spec/` in the repository), named as the specification names them. They are plain numbers: `Tag.STATE`, `State.ACTIVE`. Each table is an object and a type, so `State` is also the type of a field."
-msgstr ""
+msgstr "명세의 표(저장소의 `spec/`)에서 가져온, 명세가 붙인 이름을 쓰는 KMIP 2.0, 2.1, 3.0의 모든 숫자입니다. 평범한 숫자입니다: `Tag.STATE`, `State.ACTIVE`. 표는 각각 객체이자 타입이므로, `State`는 필드의 타입이기도 합니다."
 
 #: docs/node/requests.md
 msgid "`Tag`: every tag."
-msgstr ""
+msgstr "`Tag`: 모든 태그."
 
 #: docs/node/requests.md
 msgid "An object for each enumeration: `AdjustmentType`, `AlternativeNameType`, `AsynchronousIndicator`, `AttestationType`, `BatchErrorContinuationOption`, `BlockCipherMode`, `CancellationResult`, `CertificateRequestType`, `CertificateType`, `ClientRegistrationMethod`, `CredentialType`, `CryptographicAlgorithm`, `Data`, `DeactivationReasonCode`, `DerivationMethod`, `DestroyAction`, `DigitalSignatureAlgorithm`, `DrbgAlgorithm`, `EncodingOption`, `EndpointRole`, `Ephemeral`, `Fips186Variation`, `HashingAlgorithm`, `InteropFunction`, `ItemType`, `KemAlgorithm`, `KeyCompressionType`, `KeyFormatType`, `KeyRoleType`, `KeyValueLocationType`, `KeyWrapType`, `LinkType`, `MaskGenerator`, `NameType`, `NistKeyType`, `ObjectClass`, `ObjectGroupMember`, `ObjectType`, `Operation`, `OtpAlgorithm`, `PaddingMethod`, `Pkcs11Function`, `Pkcs11ReturnCode`, `ProcessingStage`, `ProfileName`, `ProtectionLevel`, `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`, `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`, `RotateNameType`, `SecretDataType`, `ShreddingAlgorithm`, `SplitKeyMethod`, `SplitKeyPolynomial`, `State`, `TicketType`, `UniqueIdentifier`, `UnwrapMode`, `UsageLimitsUnit`, `ValidationAuthorityType`, `ValidationType`, `ValidityIndicator`, `WrappingMethod`."
-msgstr ""
+msgstr "열거형마다 객체 하나: `AdjustmentType`, `AlternativeNameType`, `AsynchronousIndicator`, `AttestationType`, `BatchErrorContinuationOption`, `BlockCipherMode`, `CancellationResult`, `CertificateRequestType`, `CertificateType`, `ClientRegistrationMethod`, `CredentialType`, `CryptographicAlgorithm`, `Data`, `DeactivationReasonCode`, `DerivationMethod`, `DestroyAction`, `DigitalSignatureAlgorithm`, `DrbgAlgorithm`, `EncodingOption`, `EndpointRole`, `Ephemeral`, `Fips186Variation`, `HashingAlgorithm`, `InteropFunction`, `ItemType`, `KemAlgorithm`, `KeyCompressionType`, `KeyFormatType`, `KeyRoleType`, `KeyValueLocationType`, `KeyWrapType`, `LinkType`, `MaskGenerator`, `NameType`, `NistKeyType`, `ObjectClass`, `ObjectGroupMember`, `ObjectType`, `Operation`, `OtpAlgorithm`, `PaddingMethod`, `Pkcs11Function`, `Pkcs11ReturnCode`, `ProcessingStage`, `ProfileName`, `ProtectionLevel`, `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`, `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`, `RotateNameType`, `SecretDataType`, `ShreddingAlgorithm`, `SplitKeyMethod`, `SplitKeyPolynomial`, `State`, `TicketType`, `UniqueIdentifier`, `UnwrapMode`, `UsageLimitsUnit`, `ValidationAuthorityType`, `ValidationType`, `ValidityIndicator`, `WrappingMethod`."
 
 #: docs/node/requests.md
 msgid "One for each mask, whose bits are joined with `|`: `CryptographicUsageMask`, `ObjectClassMask`, `ProtectionStorageMask`, `StorageStatusMask`."
-msgstr ""
+msgstr "비트를 `|`로 합치는 마스크마다 하나: `CryptographicUsageMask`, `ObjectClassMask`, `ProtectionStorageMask`, `StorageStatusMask`."
 
 #: docs/node/requests.md
 msgid "`TAG_EXTENSION_FIRST`, `TAG_EXTENSION_LAST` and `ENUMERATION_EXTENSION_FIRST`: where the numbers KMIP leaves to extensions start and end."
-msgstr ""
+msgstr "`TAG_EXTENSION_FIRST`, `TAG_EXTENSION_LAST`, `ENUMERATION_EXTENSION_FIRST`: KMIP가 확장에 남겨 둔 번호가 시작하고 끝나는 곳."
 
 #: docs/node/requests.md
 msgid "The compiler does not say that a value belongs to another enumeration: a vendor's number, or one of a later version, may go in any. The library checks it when the request is sent."
-msgstr ""
+msgstr "컴파일러는 값이 다른 열거형의 것이라고 말하지 않습니다. 벤더의 번호나 이후 버전의 번호가 어디에나 들어갈 수 있습니다. 라이브러리가 요청을 보낼 때 확인합니다."
 
 #: docs/node/requests.md
 msgid "Table"
-msgstr ""
+msgstr "표"
 
 #: docs/node/requests.md
 msgid "`error.kind` ([errors](1))"
@@ -1403,11 +1403,11 @@ msgstr "`error.kind`([오류](1))"
 
 #: docs/node/requests.md
 msgid "`V2_0`, `V2_1`, `V3_0`: the major in the high byte, the minor in the low (`0x0201`)"
-msgstr ""
+msgstr "`V2_0`, `V2_1`, `V3_0`: 상위 바이트에 주 버전, 하위 바이트에 부 버전(`0x0201`)"
 
 #: docs/node/requests.md
 msgid "[settings](1)"
-msgstr ""
+msgstr "[설정](1)"
 
 #: docs/node/requests.md
 msgid "`event.kind` ([diagnostics](1))"
@@ -1415,71 +1415,71 @@ msgstr "`event.kind`([진단](1))"
 
 #: docs/node/requests.md
 msgid "what `serve` gives ([answering the server](1))"
-msgstr ""
+msgstr "`serve`가 주는 것([서버에 응답하기](1))"
 
 #: docs/node/requests.md
 msgid "The name of a tag in the specification (`'Unique Identifier'`), or `null`"
-msgstr ""
+msgstr "명세에서 태그의 이름(`'Unique Identifier'`), 또는 `null`"
 
 #: docs/node/requests.md
 msgid "The name of a value of the enumeration that the tag holds, or of one bit of its mask; or `null`"
-msgstr ""
+msgstr "태그가 담는 열거형의 값이나 그 마스크의 비트 하나의 이름, 또는 `null`"
 
 #: docs/node/requests.md
 msgid "The bits of a mask by name, joined with `' \\| '`"
-msgstr ""
+msgstr "`' \\| '`로 이은, 마스크 비트의 이름"
 
 #: docs/node/requests.md
 msgid "Whether that version has the tag"
-msgstr ""
+msgstr "그 버전에 태그가 있는지"
 
 #: docs/node/requests.md
 msgid "`'2.1'` for `Version.V2_1`; of a version the library does not speak too"
-msgstr ""
+msgstr "`Version.V2_1`이면 `'2.1'`. 라이브러리가 쓰지 않는 버전에도 됨"
 
 #: docs/node/requests.md
 msgid "The name of a `Status` (`'TIMEOUT'`)"
-msgstr ""
+msgstr "`Status`의 이름(`'TIMEOUT'`)"
 
 #: docs/node/requests.md
 msgid "The name of a member in any table of this page: `enumName(State, 2)` is `'ACTIVE'`"
-msgstr ""
+msgstr "이 페이지의 아무 표에서나 멤버의 이름: `enumName(State, 2)`는 `'ACTIVE'`"
 
 #: docs/node/requests.md
 msgid "`libraryVersion()`, `abiVersion()`, `opensslVersion()` and `libraryPath()` say which library is loaded ([installation](1)). A vendor's tags and values are in [vendors](2)."
-msgstr ""
+msgstr "`libraryVersion()`, `abiVersion()`, `opensslVersion()`, `libraryPath()`는 어떤 라이브러리를 불러왔는지 말합니다([설치](1)). 벤더의 태그와 값은 [벤더](2)에 있습니다."
 
 #: docs/node/requests.md
 msgid "A method of the client builds the request and sends it. The request can be built first, to keep it, check it, show it, put it in a batch or send it later:"
-msgstr ""
+msgstr "클라이언트의 메서드는 요청을 만들어 보냅니다. 보관하거나, 확인하거나, 보여 주거나, 배치에 넣거나, 나중에 보내려고 요청을 먼저 만들 수 있습니다:"
 
 #: docs/node/requests.md
 msgid "Sends any `Request` and gives its `Response`: the type of one follows from the other"
-msgstr ""
+msgstr "아무 `Request`나 보내고 그 `Response`를 줌: 하나의 타입이 다른 하나에서 정해짐"
 
 #: docs/node/requests.md
 msgid "Sends it and gives the payload of the response as an `Item`, without reading it: to see what a server that does not follow KMIP answered"
-msgstr ""
+msgstr "보내고, 응답의 페이로드를 읽지 않고 `Item`으로 줌: KMIP를 따르지 않는 서버가 무엇으로 응답했는지 보기 위한 것"
 
 #: docs/node/requests.md
 msgid "Sends an operation with a payload you write ([below](1))"
-msgstr ""
+msgstr "직접 쓴 페이로드로 작업을 보냄([아래](1))"
 
 #: docs/node/requests.md
 msgid "Sends a message you encoded ([below](1))"
-msgstr ""
+msgstr "직접 인코딩한 메시지를 보냄([아래](1))"
 
 #: docs/node/requests.md
 msgid "Every check `send` makes before sending ([diagnostics](1))"
-msgstr ""
+msgstr "`send`가 보내기 전에 하는 모든 확인([진단](1))"
 
 #: docs/node/requests.md
 msgid "The whole message as text, without what may be secret"
-msgstr ""
+msgstr "비밀일 수 있는 것을 뺀, 텍스트로 된 메시지 전체"
 
 #: docs/node/requests.md
 msgid "`AsyncPool` has them all. `REQUESTS` maps the number of each operation (`Operation.GET`) to its request class."
-msgstr ""
+msgstr "`AsyncPool`에는 모두 있습니다. `REQUESTS`는 작업의 번호(`Operation.GET`)를 그 요청 클래스에 대응시킵니다."
 
 #: docs/node/requests.md
 msgid "More than the fields: `call`"
@@ -1487,7 +1487,7 @@ msgstr "필드 외의 것: `call`"
 
 #: docs/node/requests.md
 msgid "`call` says what a request is sent with besides its own fields. Every method of an operation takes it, among the fields:"
-msgstr ""
+msgstr "`call`은 요청을 자체 필드 외에 무엇과 함께 보내는지 말합니다. 작업의 모든 메서드가 필드 사이에 이를 받습니다:"
 
 #: docs/node/requests.md
 msgid "Field of `Call`"
@@ -1495,47 +1495,47 @@ msgstr "`Call`의 필드"
 
 #: docs/node/requests.md
 msgid "nothing is said, which a server takes as Prohibited"
-msgstr ""
+msgstr "아무것도 말하지 않으며, 서버는 이를 Prohibited로 봄"
 
 #: docs/node/requests.md
 msgid "Whether the server may answer later; an answer left pending is a `Pending` error ([batches](1))"
-msgstr ""
+msgstr "서버가 나중에 응답해도 되는지. 대기 중으로 남은 응답은 `Pending` 오류임([배치](1))"
 
 #: docs/node/requests.md
 msgid "Items with a vendor's tag, sent after the fields of the request ([vendors](1))"
-msgstr ""
+msgstr "요청의 필드 뒤에 보내는, 벤더의 태그가 있는 항목([벤더](1))"
 
 #: docs/node/requests.md
 msgid "Send enumeration values as given, without checking that the KMIP version in use defines them"
-msgstr ""
+msgstr "사용 중인 KMIP 버전이 정의하는지 확인하지 않고, 열거형 값을 받은 그대로 보냄"
 
 #: docs/node/requests.md
 msgid "the connection's"
-msgstr ""
+msgstr "연결의 값"
 
 #: docs/node/requests.md
 msgid "The longest the exchange of this request may take, in milliseconds"
-msgstr ""
+msgstr "이 요청의 교환에 걸릴 수 있는 최대 시간(밀리초)"
 
 #: docs/node/requests.md
 msgid "An `AbortSignal` that [cancels it](1). Of an `AsyncPool` only"
-msgstr ""
+msgstr "이를 [취소하는](1) `AbortSignal`. `AsyncPool`에만 있음"
 
 #: docs/node/requests.md
 msgid "The *Client Correlation Value* of the header: a text a server may write in its logs"
-msgstr ""
+msgstr "헤더의 *Client Correlation Value*: 서버가 로그에 쓸 수 있는 텍스트"
 
 #: docs/node/requests.md
 msgid "Other fields of the header, such as the *Maximum Response Size* ([settings](1))"
-msgstr ""
+msgstr "*Maximum Response Size* 같은 헤더의 다른 필드([설정](1))"
 
 #: docs/node/requests.md
 msgid "the fields of `Settings`"
-msgstr ""
+msgstr "`Settings`의 필드"
 
 #: docs/node/requests.md
 msgid "How this request is written and read ([settings](1))"
-msgstr ""
+msgstr "이 요청을 쓰고 읽는 방법([설정](1))"
 
 #: docs/node/requests.md
 msgid "`client.sendOperation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
@@ -1543,67 +1543,67 @@ msgstr "`client.sendOperation`은 1.5.0부터 KMIP 작업의 번호와, 직접 �
 
 #: docs/node/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `InvalidRequest`, and nothing is sent. `AsyncPool.sendOperation` does it in a pool, and `Batch.addOperation` in a batch, whose answer `BatchResults.get` gives."
-msgstr ""
+msgstr "필드는 받은 그대로 보냅니다. 라이브러리는 어느 것도 확인하지 않으며, 잘못된 것은 서버가 말합니다. 나머지는 그 작업 자체의 요청에서와 같습니다: 자격 증명, 요청 훅, 다시 보내는지, 그리고 응답이 페이로드가 지정한 객체에 관한 것인지. 연결의 KMIP 버전에 없는 작업과 어떤 작업의 것도 아닌 번호는 `InvalidRequest`이며, 아무것도 보내지 않습니다. 풀에서는 `AsyncPool.sendOperation`이 이를 하고, 배치에서는 `Batch.addOperation`이 하며 그 응답은 `BatchResults.get`이 줍니다."
 
 #: docs/node/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.exchangeTimeoutMs` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.exchange` does it in a pool."
-msgstr ""
+msgstr "**클라이언트의 자격 증명은 추가하지 않습니다.** 메시지에 자체 자격 증명이 있거나, 서버가 인증서로 클라이언트를 알아야 합니다. 메시지는 그대로 보내고 응답은 판단하지 않습니다. 서버의 거부는 예외가 아니라 다른 것과 같은 응답입니다. 연결에 속한 것은 그대로 적용됩니다: 크기 한도, 시간 제한(이 메시지에는 `Call.exchangeTimeoutMs`), 인코딩(JSON이나 XML인 연결은 둘 다 변환함), 끊겼을 때 다시 열기, 트레이스. 서버에 도달했을 수 있는 메시지는 절대 다시 보내지 않습니다. [요청 훅](1)은 이를 보고 통과시키거나 거부합니다. 풀에서는 `AsyncPool.exchange`가 이를 합니다."
 
 #: docs/node/requests.md
 msgid "Over a [transport](1) that sends nothing, every request can be checked and shown in any version: for tests, and to see what a request will look like before a server is at hand."
-msgstr ""
+msgstr "아무것도 보내지 않는 [전송 계층](1) 위에서는 모든 요청을 아무 버전으로나 확인하고 보여 줄 수 있습니다. 테스트와, 쓸 수 있는 서버가 생기기 전에 요청이 어떤 모습일지 보기 위한 것입니다."
 
 #: docs/node/shortcuts.md
 msgid "The operations used most have a method that takes what they need first, in the order of the Rust library, and everything else by name. What each fills in is the same in every language ([shortcuts.md](1)), so a program in one can be read by who knows another."
-msgstr ""
+msgstr "가장 많이 쓰는 작업에는 필요한 것을 먼저 Rust 라이브러리의 순서로, 나머지는 모두 이름으로 받는 메서드가 있습니다. 각각 채우는 것은 모든 언어에서 같으므로([shortcuts.md](1)), 한 언어로 된 프로그램을 다른 언어를 아는 사람이 읽을 수 있습니다."
 
 #: docs/node/shortcuts.md
 msgid "`Client` and `AsyncPool` have these methods, and so does `Batch`, where each adds its request and gives its receipt. A `Pool` lends clients, which have them."
-msgstr ""
+msgstr "`Client`와 `AsyncPool`에 이 메서드들이 있고, `Batch`에도 있습니다. 거기서는 각각 요청을 추가하고 접수 번호를 줍니다. `Pool`은 이들이 있는 클라이언트를 빌려줍니다."
 
 #: docs/node/shortcuts.md
 msgid "The methods"
-msgstr ""
+msgstr "메서드"
 
 #: docs/node/shortcuts.md
 msgid "the same, AES"
-msgstr ""
+msgstr "같음, AES"
 
 #: docs/node/shortcuts.md
 msgid "*Locate*. A `name` of `null` or `undefined` is none, and finds every object"
-msgstr ""
+msgstr "*Locate*. `name`이 `null`이나 `undefined`이면 이름이 없는 것이며 모든 객체를 찾음"
 
 #: docs/node/shortcuts.md
 msgid "*Get*, *Get Attributes*"
-msgstr ""
+msgstr "*Get*, *Get Attributes*"
 
 #: docs/node/shortcuts.md
 msgid "*Activate*, *Destroy*"
-msgstr ""
+msgstr "*Activate*, *Destroy*"
 
 #: docs/node/shortcuts.md
 msgid "*Set Attribute*, *Modify Attribute*"
-msgstr ""
+msgstr "*Set Attribute*, *Modify Attribute*"
 
 #: docs/node/shortcuts.md
 msgid "`deleteAttribute(key, Tag.CONTACT_INFORMATION)`: a tag, the name of a vendor attribute (`[vendor, name]`), or an *Attribute Reference* item"
-msgstr ""
+msgstr "`deleteAttribute(key, Tag.CONTACT_INFORMATION)`: 태그, 벤더 속성의 이름(`[vendor, name]`), 또는 *Attribute Reference* 항목"
 
 #: docs/node/shortcuts.md
 msgid "*Re-key*, *Re-key Key Pair*"
-msgstr ""
+msgstr "*Re-key*, *Re-key Key Pair*"
 
 #: docs/node/shortcuts.md
 msgid "*MAC*, *MAC Verify*"
-msgstr ""
+msgstr "*MAC*, *MAC Verify*"
 
 #: docs/node/shortcuts.md
 msgid "The other operations take only the object with their fields: `client.check({ uniqueIdentifier: key })` ([every operation](1))."
-msgstr ""
+msgstr "다른 작업은 필드가 있는 객체만 받습니다: `client.check({ uniqueIdentifier: key })`([모든 작업](1))."
 
 #: docs/node/shortcuts.md
 msgid "What Rust says with a method"
-msgstr ""
+msgstr "Rust가 메서드로 말하는 것"
 
 #: docs/node/shortcuts.md
 msgid "`name: ['signing', 'verifying']`; one name for both is a `TypeError`: in KMIP a name is of one object only"
@@ -1611,11 +1611,11 @@ msgstr "`name: ['signing', 'verifying']`. 둘에 이름 하나를 주면 `TypeEr
 
 #: docs/node/shortcuts.md
 msgid "the same as `.name`"
-msgstr ""
+msgstr "`.name`과 같음"
 
 #: docs/node/shortcuts.md
 msgid "`attributes`; `commonAttributes`, `privateKeyAttributes`, `publicKeyAttributes` for a pair"
-msgstr ""
+msgstr "`attributes`. 쌍이면 `commonAttributes`, `privateKeyAttributes`, `publicKeyAttributes`"
 
 #: docs/node/shortcuts.md
 msgid "`attributes: new Attributes().addVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
@@ -1627,135 +1627,135 @@ msgstr "`keyWrappingSpecification`([키](1))"
 
 #: docs/node/shortcuts.md
 msgid "the cryptographic ones"
-msgstr ""
+msgstr "암호 작업"
 
 #: docs/node/shortcuts.md
 msgid "`.asynchronous(indicator)`, `.extension_field(item)`, a setting"
-msgstr ""
+msgstr "`.asynchronous(indicator)`, `.extension_field(item)`, 설정"
 
 #: docs/node/shortcuts.md
 msgid "the method itself"
-msgstr ""
+msgstr "메서드 자체"
 
 #: docs/node/shortcuts.md
 msgid "the function: `createAesKeyRequest(256, { name: 'k' })`"
-msgstr ""
+msgstr "함수: `createAesKeyRequest(256, { name: 'k' })`"
 
 #: docs/node/shortcuts.md
 msgid "The tables are in [shortcuts.md](1). What is particular to Node.js:"
-msgstr ""
+msgstr "표는 [shortcuts.md](1)에 있습니다. Node.js에만 해당하는 것:"
 
 #: docs/node/shortcuts.md
 msgid "**The attributes given are not changed.** When the shortcut adds something (`name`, `usage`, the algorithm), the request gets a new list: its own first, then a copy of those given."
-msgstr ""
+msgstr "**준 속성은 바꾸지 않습니다.** 단축 호출이 무언가를 추가하면(`name`, `usage`, 알고리즘) 요청은 새 목록을 받습니다: 먼저 자체의 것, 그다음 준 것의 사본."
 
 #: docs/node/shortcuts.md
 msgid "**`createKeyPair`** starts its `commonAttributes` with the algorithm and the length. A pair without them is `client.send(new CreateKeyPairRequest({ commonAttributes }))`."
-msgstr ""
+msgstr "**`createKeyPair`** 는 `commonAttributes`를 알고리즘과 길이로 시작합니다. 이들이 없는 쌍은 `client.send(new CreateKeyPairRequest({ commonAttributes }))`입니다."
 
 #: docs/node/shortcuts.md
 msgid "**`register(object)`** reads the *Object Type* from the object; `objectType` says it for an object the library does not know."
-msgstr ""
+msgstr "**`register(object)`** 는 객체에서 *Object Type*을 읽습니다. 라이브러리가 모르는 객체이면 `objectType`이 이를 말합니다."
 
 #: docs/node/shortcuts.md
 msgid "The request, without sending it"
-msgstr ""
+msgstr "보내지 않고 요청만"
 
 #: docs/node/shortcuts.md
 msgid "Each method of the table has a function with the same arguments, named with `Request`, that gives the request it would send: `encryptRequest(key, data)`. It can be sent (`client.send`), checked, shown, kept or added to a batch (`batch.add`). In a batch:"
-msgstr ""
+msgstr "표의 메서드마다 인수가 같고 이름에 `Request`가 붙은 함수가 있으며, 보낼 요청을 줍니다: `encryptRequest(key, data)`. 보내거나(`client.send`), 확인하거나, 보여 주거나, 보관하거나, 배치에 추가할 수 있습니다(`batch.add`). 배치에서:"
 
 #: docs/node/shortcuts.md
 msgid "`client.retire(uniqueIdentifier, reason, state?)` is not one request but three, each in a message of its own: *Get Attributes* of the *State*, *Revoke* only if the object is Active, and *Destroy*. In KMIP 3.0, where *Revoke* always makes the object Compromised, it sends *Deactivate* instead unless the reason is a compromise. A `state` that the program knows saves the first request."
-msgstr ""
+msgstr "`client.retire(uniqueIdentifier, reason, state?)`는 요청 하나가 아니라 각각 별도의 메시지로 보내는 세 요청입니다: *State*의 *Get Attributes*, 객체가 Active일 때만 *Revoke*, 그리고 *Destroy*. *Revoke*가 항상 객체를 Compromised로 만드는 KMIP 3.0에서는, 사유가 침해가 아니면 대신 *Deactivate*를 보냅니다. 프로그램이 아는 `state`를 주면 첫 요청을 아낍니다."
 
 #: docs/node/shortcuts.md
 msgid "`AsyncPool` has it too. `Batch` does not ([where retire is](1))."
-msgstr ""
+msgstr "`AsyncPool`에도 있습니다. `Batch`에는 없습니다([retire가 있는 곳](1))."
 
 #: docs/node/keys.md
 msgid "Part of the [Node.js guide](1). What a program does with the objects of a KMIP server. The programs are [`key-lifecycle.ts`](2), [`wrap-export.ts`](3) and [`certificate.ts`](4); the fragments below use a connected `client` ([connecting](5))."
-msgstr ""
+msgstr "[Node.js 가이드](1)의 일부입니다. 프로그램이 KMIP 서버의 객체로 하는 일입니다. 프로그램은 [`key-lifecycle.ts`](2), [`wrap-export.ts`](3), [`certificate.ts`](4)이며, 아래의 조각은 연결된 `client`를 사용합니다([연결](5))."
 
 #: docs/node/keys.md
 msgid "Make a key pair or derive a key"
-msgstr ""
+msgstr "키 쌍 만들기 또는 키 파생하기"
 
 #: docs/node/keys.md
 msgid "A key on a KMIP server has a *state*. It is created Pre-Active (nobody can use it yet), becomes Active, and is Deactivated or Compromised when it is revoked. KMIP destroys an object that is not Active, so an Active key is revoked first. The library does not check the state; the server does."
-msgstr ""
+msgstr "KMIP 서버의 키에는 *상태*가 있습니다. Pre-Active로 만들어지고(아직 아무도 사용할 수 없음), Active가 되며, 폐기하면 Deactivated나 Compromised가 됩니다. KMIP는 Active가 아닌 객체를 파기하므로, Active인 키는 먼저 폐기합니다. 라이브러리는 상태를 확인하지 않으며 서버가 확인합니다."
 
 #: docs/node/keys.md
 msgid "`client.retire` is a convenience of this library over standard operations ([what it sends](1)). `revoke`, `deactivate` and `destroy` are methods too."
-msgstr ""
+msgstr "`client.retire`는 표준 작업 위에 있는 이 라이브러리의 편의 기능입니다([보내는 것](1)). `revoke`, `deactivate`, `destroy`도 메서드입니다."
 
 #: docs/node/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised.** To end the use of a key that is not, there is *Deactivate*, which 2.0 and 2.1 do not have. `retire` sends the one that is due."
-msgstr ""
+msgstr "**KMIP 3.0에서 *Revoke*는 항상 객체를 Compromised로 만듭니다.** 침해되지 않은 키의 사용을 끝내려면, 2.0과 2.1에는 없는 *Deactivate*가 있습니다. `retire`는 알맞은 것을 보냅니다."
 
 #: docs/node/keys.md
 msgid "A *Create* whose answer was lost may have made the key, so it is never sent again by itself: look for its name before trying again ([what is sent again](1))."
-msgstr ""
+msgstr "응답을 잃은 *Create*는 키를 만들었을 수 있으므로 절대 스스로 다시 보내지 않습니다. 다시 시도하기 전에 그 이름을 찾아보세요([다시 보내는 것](1))."
 
 #: docs/node/keys.md
 msgid "Servers differ in the details. Cosmian KMS 5.30.0 refuses to revoke a Pre-Active key unless the reason is a compromise, leaves the old key of a *Re-key* Deactivated (KMIP leaves it in the state it had), and refuses a *Get* of a Deactivated key with *Permission Denied*: `client.export({ uniqueIdentifier: key })` gives it ([D17](1))."
-msgstr ""
+msgstr "세부적인 것은 서버마다 다릅니다. Cosmian KMS 5.30.0은 사유가 침해가 아니면 Pre-Active인 키의 폐기를 거부하고, *Re-key*의 이전 키를 Deactivated로 두며(KMIP는 있던 상태 그대로 둠), Deactivated인 키의 *Get*을 *Permission Denied*로 거부합니다. `client.export({ uniqueIdentifier: key })`는 이를 줍니다([D17](1))."
 
 #: docs/node/keys.md
 msgid "A key pair is two objects, made by one *Create Key Pair*. `usage` is the mask of the private key, then that of the public key. An elliptic curve goes in the common attributes:"
-msgstr ""
+msgstr "키 쌍은 *Create Key Pair* 하나로 만든 두 객체입니다. `usage`는 개인 키의 마스크, 그다음 공개 키의 마스크입니다. 타원 곡선은 공통 속성에 넣습니다:"
 
 #: docs/node/keys.md
 msgid "`name` and `usage` say what each key gets, the private one first: in KMIP a name is of one object only. `privateKeyAttributes` and `publicKeyAttributes` are for any other attribute of one key; `client.reKeyKeyPair(privateKey)` rotates a pair. A key derived from another is *[Derive Key](1)*, and a split key *[Create Split Key](2)*. A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with *Register*. Which algorithms, lengths and curves there are is the server's to say."
-msgstr ""
+msgstr "`name`과 `usage`는 키마다 무엇을 받는지 개인 키의 것부터 말합니다. KMIP에서 이름은 객체 하나만의 것입니다. `privateKeyAttributes`와 `publicKeyAttributes`는 한쪽 키의 다른 속성을 위한 것이고, `client.reKeyKeyPair(privateKey)`는 쌍을 교체합니다. 다른 키에서 파생한 키는 *[Derive Key](1)*, 나눈 키는 *[Create Split Key](2)* 입니다. 키가 아닌 시크릿(비밀번호, 시드)은 *Register*로 저장하는 *Secret Data* 객체입니다. 어떤 알고리즘, 길이, 곡선이 있는지는 서버가 말합니다."
 
 #: docs/node/keys.md
 msgid "They are given to *Create* and *Register* as a list ([how lists are built](1)). On an object that exists they are read and changed one by one, each an `Item`:"
-msgstr ""
+msgstr "*Create*와 *Register*에는 목록으로 줍니다([목록을 만드는 방법](1)). 이미 있는 객체에서는 하나씩, 각각 `Item`으로 읽고 바꿉니다:"
 
 #: docs/node/keys.md
 msgid "A server may refuse to change the attributes it manages itself (*State*, *Unique Identifier*): that is a `ServerError`. `client.getAttributeList` names the attributes an object has. An attribute of a vendor is named by its vendor and its name ([vendors](1))."
-msgstr ""
+msgstr "서버는 직접 관리하는 속성(*State*, *Unique Identifier*)을 바꾸는 것을 거부할 수 있습니다: 그것은 `ServerError`입니다. `client.getAttributeList`는 객체에 있는 속성의 이름을 줍니다. 벤더의 속성은 벤더와 이름으로 지정합니다([벤더](1))."
 
 #: docs/node/keys.md
 msgid "A link to another object is a *Link* with a *Link Type* in KMIP 2.0 and 2.1, and an attribute for each kind of link in 3.0. `Item.linkTag` and `asLink` hide the difference:"
-msgstr ""
+msgstr "다른 객체로 가는 링크는 KMIP 2.0과 2.1에서는 *Link Type*이 있는 *Link*이고, 3.0에서는 링크 종류마다 속성 하나입니다. `Item.linkTag`와 `asLink`가 차이를 숨깁니다:"
 
 #: docs/node/keys.md
 msgid "`maximumItems` and `offsetItems` page through many results; `locatedItems` says how many there are, if the server tells. Nothing found is not an error: `uniqueIdentifiers` is `null` or empty."
-msgstr ""
+msgstr "`maximumItems`와 `offsetItems`는 많은 결과를 페이지로 나눕니다. 서버가 알려 주면 `locatedItems`는 몇 개인지 말합니다. 찾은 것이 없는 것은 오류가 아닙니다. `uniqueIdentifiers`가 `null`이거나 비어 있습니다."
 
 #: docs/node/keys.md
 msgid "**Bringing a key in** is *Register*:"
-msgstr ""
+msgstr "**키를 들여오는 것**은 *Register*입니다:"
 
 #: docs/node/keys.md
 msgid "Usually in"
-msgstr ""
+msgstr "흔히 쓰는 곳"
 
 #: docs/node/keys.md
 msgid "**Taking it out in the clear** is *Get*; `keyBytes` reads the key out of the object. A server allows it only if the key is extractable and not sensitive."
-msgstr ""
+msgstr "**평문으로 내보내는 것**은 *Get*이며, `keyBytes`가 객체에서 키를 읽습니다. 서버는 키를 추출할 수 있고 민감하지 않을 때만 이를 허용합니다."
 
 #: docs/node/keys.md
 msgid "**Taking it out wrapped** is the same *Get*, with a *Key Wrapping Specification* that names the key to wrap it with. AES Key Wrap without encoding gives what any implementation of RFC 3394 unwraps:"
-msgstr ""
+msgstr "**래핑해서 내보내는 것**은 래핑할 키를 지정하는 *Key Wrapping Specification*이 있는 같은 *Get*입니다. 인코딩 없는 AES Key Wrap은 RFC 3394의 모든 구현이 래핑을 풀 수 있는 것을 줍니다:"
 
 #: docs/node/keys.md
 msgid "*[Export](1)* and *[Import](2)* do the same with the attributes of the object."
-msgstr ""
+msgstr "*[Export](1)* 와 *[Import](2)* 는 객체의 속성과 함께 같은 일을 합니다."
 
 #: docs/node/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config-secret.ts`](2), with the imports it needs:"
-msgstr ""
+msgstr "KMS에 있고 프로그램이 시작할 때 읽는 비밀번호나 토큰입니다. 구성에는 그 이름(`name=database-password`)이나 Unique Identifier가 있습니다. 따르는 규칙과 시크릿을 바꾸는 방법은 [프로그램 구성의 시크릿](1)에 있습니다. 그 페이지의 객체 중 *Secret Data*만 받고 다른 것은 받지 않으며, KMS가 *State*를 주지 않는 것도 받아들입니다. [`config-secret.ts`](2)에서 이 함수를 필요한 import와 함께 복사하세요:"
 
 #: docs/node/keys.md
 msgid "It gives a `string`, which any library takes: the `password` of a `Pool` of `pg`, or the value of a schema after `dotenv` or `convict` read the rest. In an ES module, read it at the top level, before the server listens:"
-msgstr ""
+msgstr "모든 라이브러리가 받는 `string`을 줍니다: `pg`의 `Pool`의 `password`, 또는 `dotenv`나 `convict`가 나머지를 읽은 뒤 스키마의 값. ES 모듈에서는 서버가 수신하기 전에 최상위에서 읽으세요:"
 
 #: docs/node/keys.md
 msgid "If the secret cannot be read it throws, and the program does not start: do not replace the error with an empty password. For a new value, restart the program. `console.log(settings)` prints the password: do not log the settings whole."
-msgstr ""
+msgstr "시크릿을 읽을 수 없으면 예외를 던지고 프로그램은 시작하지 않습니다. 오류를 빈 비밀번호로 바꾸지 마세요. 새 값을 쓰려면 프로그램을 다시 시작하세요. `console.log(settings)`는 비밀번호를 출력하므로 설정 전체를 로그에 남기지 마세요."
 
 #: docs/node/keys.md
 msgid "The server issues a certificate for a public key with *Certify*:"
