@@ -786,6 +786,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_options.pool_wait_ms': 'Options.poolWaitMs',
   'kmip_options.port': 'Options.port',
   'kmip_options.request_hook': 'Options.requestHook',
+  'kmip_options.require_subject_alt_name': 'Options.requireSubjectAltName',
   'kmip_options.retry': 'Options.retry',
   'kmip_options.server_name': 'Options.serverName',
   'kmip_options.signature_algorithms': 'Options.signatureAlgorithms',

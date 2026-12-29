@@ -2403,6 +2403,7 @@ kmip_options.pkcs12_password	ClientOptions.Pkcs12Password
 kmip_options.pool_wait_ms	ClientOptions.PoolWait
 kmip_options.port	ClientOptions.Port
 kmip_options.request_hook	ClientOptions.RequestHook
+kmip_options.require_subject_alt_name	ClientOptions.RequireSubjectAltName
 kmip_options.retry	ClientOptions.Retry
 kmip_options.server_name	ClientOptions.ServerName
 kmip_options.signature_algorithms	ClientOptions.SignatureAlgorithms
@@ -2753,6 +2754,7 @@ replace_existing	ImportRequest.ReplaceExisting
 replaced_unique_identifier	PutRequest.ReplacedUniqueIdentifier
 request_count	RequestCount
 request_hook	ClientOptions.RequestHook
+require_subject_alt_name	ClientOptions.RequireSubjectAltName
 return_code	Pkcs11Response.ReturnCode
 revocation_reason	RevokeRequest.RevocationReason
 rng_algorithm	RngParameters.RngAlgorithm

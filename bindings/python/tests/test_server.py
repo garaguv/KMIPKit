@@ -379,6 +379,17 @@ def test_common_revocation_lists_from_text(servers: Servers) -> None:
         Client(options(servers, crl_pem=(lists / "revoked.crl").read_bytes()))
 
 
+def test_common_server_named_by_its_common_name(servers: Servers) -> None:
+    named = {
+        "host": "127.0.0.1",
+        "port": servers.another("common-name"),
+        "server_name": "kms.example.com",
+    }
+    Client(options(servers, **named)).close()
+    with pytest.raises(kmipkit.TlsError, match="Subject Alternative Name"):
+        Client(options(servers, **named, require_subject_alt_name=True))
+
+
 ENCRYPTED_KEY_PASSPHRASE = "kmipkit test passphrase"
 
 

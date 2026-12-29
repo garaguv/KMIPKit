@@ -14,6 +14,16 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 - A program may unload the library (`dlclose`) while a thread that called it is alive: the library stays in
   memory once it was used, on Linux and macOS. With OpenSSL inside, the program ended when that thread did.
+- The name of the server is looked for in the same places of its certificate with every version of OpenSSL.
+  With OpenSSL 4.1 or later, a certificate that has it only in the *Common Name* was refused, and with an older
+  one it was not.
+
+### Added
+
+- `kmip_options.require_subject_alt_name`: the name of the server is looked for only in the
+  *Subject Alternative Name* of its certificate, as RFC 9525 asks, and a certificate without a host name there
+  is an error of TLS that says so. Without it, as before, the *Common Name* of such a certificate counts
+  ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
 
 ## [1.5.1] - 2026-12-28
 

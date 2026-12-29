@@ -326,6 +326,12 @@ server test
 do Connects with the lists in memory: one that revokes nothing, the same and that of a file, and one that revokes the certificate of the server.
 then The first two connect. The last is a TLS error that says `certificate revoked`.
 
+case server_named_by_its_common_name
+row Looking for the name of the server only
+server test
+do Connects, by its address and with the name `kms.example.com`, to a server whose certificate has that name in the Common Name and no Subject Alternative Name; then with the setting that asks for the second.
+then The first connects, whatever version of OpenSSL there is. The second is a TLS error that says `Subject Alternative Name`.
+
 # Listeners.
 
 case listener_that_reads_what_it_cannot

@@ -398,6 +398,7 @@ class kmip_options(Structure):
         ("version", c_uint32),
         ("ca_files", kmip_text_list),
         ("crl_pem", kmip_bytes),
+        ("require_subject_alt_name", c_bool),
     ]
 
 

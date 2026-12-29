@@ -177,6 +177,7 @@ language have a type as objects.
 | The authorities to trust in several files, for a client and for a listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Lowest and highest version of TLS, ciphers, groups, the name of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Signature algorithms of TLS; the lists of revoked certificates, from a file or from memory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Looking for the name of the server only in the *Subject Alternative Name* of its certificate; without that, the same places with every version of OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Checking the settings of TLS without connecting, and which one is wrong ([the words](tls-recipes.md#which-setting-is-wrong)) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The version, cipher and group of an open connection: client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same: asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -355,6 +356,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - The same: *Attribute Reference*: `attribute_reference_of_a_tag`.
 - Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`.
 - Signature algorithms of TLS; the lists of revoked certificates: `revocation_lists_from_text`.
+- Looking for the name of the server only: `server_named_by_its_common_name`.
 - Checking the settings of TLS without connecting: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`.
 - A pool of connections: `pool_shared_by_threads`.
 - An asynchronous pool: `async_pool_with_many_at_once`.

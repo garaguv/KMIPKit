@@ -93,6 +93,13 @@ public sealed class ClientOptions
     /// <summary>Skips TLS server certificate verification. For tests only.</summary>
     public bool InsecureSkipVerification { get; set; }
 
+    /// <summary>
+    /// Looks for the name of the server only in the Subject Alternative Name of its certificate, as RFC 9525 asks
+    /// (default: a certificate that has no host name there is taken by its Common Name). With it, such a certificate
+    /// fails with <see cref="ErrorKind.Tls"/>, and the message says so. From 1.6.0 on.
+    /// </summary>
+    public bool RequireSubjectAltName { get; set; }
+
     /// <summary>OpenSSL TLS 1.2 cipher list.</summary>
     public string? CipherList { get; set; }
 
@@ -320,6 +327,9 @@ public sealed class ClientOptions
 
     /// <summary>Sets <see cref="InsecureSkipVerification"/>.</summary>
     public ClientOptions WithInsecureSkipVerification(bool insecure = true) { InsecureSkipVerification = insecure; return this; }
+
+    /// <summary>Sets <see cref="RequireSubjectAltName"/>.</summary>
+    public ClientOptions WithRequireSubjectAltName(bool required = true) { RequireSubjectAltName = required; return this; }
 
     /// <summary>Sets <see cref="CipherList"/>.</summary>
     public ClientOptions WithCipherList(string? ciphers) { CipherList = ciphers; return this; }
@@ -606,6 +616,7 @@ public sealed class ClientOptions
         o->KeyPassphrase = arena.WriteText(KeyPassphrase, "ClientOptions.KeyPassphrase");
         o->ServerName = arena.WriteText(ServerName, "ClientOptions.ServerName");
         o->InsecureSkipVerification = InsecureSkipVerification ? (byte)1 : (byte)0;
+        o->RequireSubjectAltName = RequireSubjectAltName ? (byte)1 : (byte)0;
         o->CipherList = arena.WriteText(CipherList, "ClientOptions.CipherList");
         o->CipherSuites = arena.WriteText(CipherSuites, "ClientOptions.CipherSuites");
         o->Groups = arena.WriteText(Groups, "ClientOptions.Groups");
@@ -692,6 +703,7 @@ public sealed class ClientOptions
         "KeyPassphrase", KeyPassphrase is null ? null : "<set>",
         "ServerName", ServerName,
         "InsecureSkipVerification", InsecureSkipVerification ? true : null,
+        "RequireSubjectAltName", RequireSubjectAltName ? true : null,
         "CipherList", CipherList,
         "CipherSuites", CipherSuites,
         "Groups", Groups,

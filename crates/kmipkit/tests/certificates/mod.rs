@@ -242,6 +242,15 @@ impl Certificates {
         }
     }
 
+    /// The same, but for a server whose name, `kms.example.com`, is in the
+    /// *Common Name* of its certificate and nowhere else.
+    pub fn with_only_a_common_name(&self) -> Certificates {
+        Certificates {
+            server: identity("kms.example.com", Some(&self.authority), None),
+            ..self.clone()
+        }
+    }
+
     /// The certificate of the client in PEM, followed by the one that
     /// signed it if that is not the authority.
     pub fn client_pem(&self) -> Vec<u8> {

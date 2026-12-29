@@ -2842,6 +2842,13 @@ typedef struct kmip_options {
      * makes another. From 1.5.0 on.
      */
     kmip_bytes crl_pem;
+    /**
+     * Look for the name of the server only in the *Subject Alternative Name*
+     * of its certificate, as RFC 9525 asks. `false`: a certificate that has no
+     * host name there is taken by its *Common Name*. With it, such a certificate
+     * fails with `KMIP_STATUS_TLS`, and the message says so. From 1.6.0 on.
+     */
+    bool require_subject_alt_name;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */

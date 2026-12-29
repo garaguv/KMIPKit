@@ -1204,3 +1204,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0085. Revocation lists from memory, and the settings of TLS checked before connecting](../decisions/0085-revocation-lists-from-memory.md)
   - [0086. Crypto-agility does the same in the eight languages](../decisions/0086-one-behaviour-of-crypto-agility.md)
   - [0087. The OpenSSL inside the packages is one that OpenSSL supports](../decisions/0087-the-openssl-inside-has-support.md)
+  - [0090. The name of the server, in the same places with every OpenSSL](../decisions/0090-the-name-of-the-server.md)

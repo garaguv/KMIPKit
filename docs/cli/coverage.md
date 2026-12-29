@@ -166,6 +166,7 @@ that is not in these pages, is an error.
 | The authorities to trust in several files, for a client and for a listener | `--ca`, a file with all of them |
 | Lowest and highest version of TLS, ciphers, groups, the name of the server | `--minimum-tls-version`, `--maximum-tls-version`, `--cipher-list`, `--cipher-suites`, `--groups`, `--server-name` |
 | Signature algorithms of TLS; the lists of revoked certificates, from a file or from memory | `--signature-algorithms`, `--crl-file` |
+| Looking for the name of the server only in the *Subject Alternative Name* of its certificate; without that, the same places with every version of OpenSSL | The same places, by every command. To come: `kmipkit` with `--require-subject-alt-name` |
 | Checking the settings of TLS without connecting, and which one is wrong (the words) | `kmipkit config check` with `--offline` |
 | The version, cipher and group of an open connection: client | `kmipkit config check` |
 | The same: asynchronous pool | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |

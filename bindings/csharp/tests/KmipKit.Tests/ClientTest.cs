@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -326,6 +327,18 @@ public sealed class ClientTest
             () => Client.Connect(server.Options().WithCrlPem(revoked)));
         Assert.Equal(ErrorKind.Tls, refused.Kind);
         Assert.Contains("certificate revoked", refused.Message);
+    }
+
+    [Fact]
+    public void CommonServerNamedByItsCommonName()
+    {
+        var server = TestServer.Get();
+        int port = int.Parse(server.Ask("common-name").Split(' ')[1], CultureInfo.InvariantCulture);
+        ClientOptions Named() => server.Options().WithHost("127.0.0.1").WithPort(port).WithServerName("kms.example.com");
+        Client.Connect(Named()).Dispose();
+        var refused = Assert.Throws<KmipLibraryException>(() => Client.Connect(Named().WithRequireSubjectAltName()));
+        Assert.Equal(ErrorKind.Tls, refused.Kind);
+        Assert.Contains("Subject Alternative Name", refused.Message);
     }
 
     [Fact]

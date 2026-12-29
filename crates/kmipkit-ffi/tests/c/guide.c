@@ -1168,6 +1168,19 @@ static void common_revocation_lists_from_text(kmip_options options)
     CHECK(strstr(said, "certificate revoked") != NULL);
 }
 
+/* A certificate with its name in the Common Name alone. */
+static void common_server_named_by_its_common_name(kmip_options options)
+{
+    char said[1024];
+    options.host = "127.0.0.1";
+    options.port = (uint16_t)atoi(getenv("KMIP_TEST_COMMON_NAME_PORT"));
+    options.server_name = "kms.example.com";
+    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_OK);
+    options.require_subject_alt_name = true;
+    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_TLS);
+    CHECK(strstr(said, "Subject Alternative Name") != NULL);
+}
+
 /* Which setting kmip_options_check_tls says is wrong, "" for none. */
 static void checked(const kmip_options *options, const char *setting)
 {
@@ -1277,6 +1290,7 @@ int main(void)
     the_signature_algorithms(options);
     the_revocation_lists(options);
     common_revocation_lists_from_text(options);
+    common_server_named_by_its_common_name(options);
     common_tls_checked_without_connecting(options);
     several_threads(options);
 #ifndef KMIP_NO_ASYNC

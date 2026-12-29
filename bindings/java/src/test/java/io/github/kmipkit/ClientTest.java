@@ -324,6 +324,18 @@ class ClientTest {
     }
 
     @Test
+    void commonServerNamedByItsCommonName() throws IOException {
+        TestServer server = TestServer.get();
+        int port = Integer.parseInt(server.ask("common-name").split(" ")[1]);
+        ClientOptions named = server.options().host("127.0.0.1").port(port).serverName("kms.example.com");
+        Client.connect(named).close();
+        KmipException refused = assertThrows(KmipException.class,
+            () -> Client.connect(named.requireSubjectAltName(true)));
+        assertEquals(ErrorKind.TLS, refused.kind());
+        assertTrue(refused.getMessage().contains("Subject Alternative Name"), refused.getMessage());
+    }
+
+    @Test
     void commonTlsCheckedWithoutConnecting() {
         TestServer server = TestServer.get();
         Path none = server.file("no-such-file");

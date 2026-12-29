@@ -198,6 +198,7 @@ kmip_options Arena::build_options(
     c.pkcs12_password = optional_secret_text(opts.pkcs12_password);
     c.server_name = optional_text(opts.server_name);
     c.insecure_skip_verification = opts.insecure_skip_verification;
+    c.require_subject_alt_name = opts.require_subject_alt_name;
     c.cipher_list = optional_text(opts.cipher_list);
     c.cipher_suites = optional_text(opts.cipher_suites);
     c.groups = optional_text(opts.groups);

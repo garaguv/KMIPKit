@@ -95,6 +95,10 @@
 //! another object has, and is answered with `first-alone <port>`: what the tests of the
 //! secrets in the configuration ask.
 //!
+//! The line `common-name` starts, each time, a server like the first whose certificate
+//! has its name, `kms.example.com`, in the *Common Name* alone, and is answered with
+//! `common-name <port>`.
+//!
 //! The line `post-quantum` starts, the first time, a server like the first
 //! but of KMIP 3.0, which makes ML-DSA-65 and ML-KEM-768 key pairs, signs,
 //! verifies, encapsulates, decapsulates, derives a key with *HMAC* and
@@ -445,6 +449,12 @@ fn main() {
                 (state.longest_page, state.repeats_names) = (1, true);
                 drop(state);
                 let answer = format!("first-alone {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            _ if line == "common-name" => {
+                let server = servers::serve(&certificates.with_only_a_common_name(), 0);
+                let answer = format!("common-name {}", server.port);
                 authorities.push(server);
                 answer
             }

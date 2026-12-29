@@ -354,7 +354,8 @@ final class Structs {
         ADDRESS.withName("crl_file"),
         JAVA_INT.withName("version"),
         Structs.KMIP_TEXT_LIST.withName("ca_files"),
-        Structs.KMIP_BYTES.withName("crl_pem"));
+        Structs.KMIP_BYTES.withName("crl_pem"),
+        JAVA_BOOLEAN.withName("require_subject_alt_name"));
 
     /**
      * The settings of a connection, a call or a profile as one value: what a

@@ -3,8 +3,9 @@
 //! AES-GCM with a nonce of the module's own, which has to be read
 //! afterwards, KBKDF (`docs/decisions/0071-envelope-suite-2.md`), a
 //! revocation list that is not in a file
-//! (`docs/decisions/0085-revocation-lists-from-memory.md`), and the ciphers
-//! a TLS context was left with. It is the only file of the library with `unsafe`, which `cargo xtask check`
+//! (`docs/decisions/0085-revocation-lists-from-memory.md`), the ciphers
+//! a TLS context was left with, and where the name of a server is looked for in its
+//! certificate (`docs/decisions/0090-the-name-of-the-server.md`). It is the only file of the library with `unsafe`, which `cargo xtask check`
 //! looks after. Every function called here is a public one of OpenSSL 3.0
 //! and later.
 #![allow(unsafe_code)]
@@ -17,8 +18,8 @@ use openssl::cipher::Cipher;
 use openssl::cipher_ctx::CipherCtx;
 use openssl::error::ErrorStack;
 use openssl::ssl::SslContextBuilder;
-use openssl::x509::X509CrlRef;
 use openssl::x509::store::X509StoreBuilderRef;
+use openssl::x509::{GeneralNameRef, X509CrlRef, X509Ref};
 use openssl_sys as ffi;
 
 use crate::Secret;
@@ -58,7 +59,16 @@ unsafe extern "C" {
     fn OSSL_PARAM_construct_end() -> ffi::OSSL_PARAM;
     fn SSL_CTX_get_ciphers(context: *const ffi::SSL_CTX) -> *const ffi::OPENSSL_STACK;
     fn X509_STORE_add_crl(store: *mut ffi::X509_STORE, list: *mut ffi::X509_CRL) -> c_int;
+    fn SSL_CTX_set_cert_verify_callback(
+        context: *mut ffi::SSL_CTX,
+        verify: Option<Verify>,
+        data: *mut c_void,
+    );
+    fn X509_STORE_CTX_get0_cert(chain: *const ffi::X509_STORE_CTX) -> *mut ffi::X509;
+    fn X509_STORE_CTX_get0_param(chain: *const ffi::X509_STORE_CTX) -> *mut ffi::X509_VERIFY_PARAM;
 }
+
+type Verify = unsafe extern "C" fn(*mut ffi::X509_STORE_CTX, *mut c_void) -> c_int;
 
 type Inspect = unsafe extern "C" fn(*mut c_void, *mut c_void) -> c_int;
 
@@ -159,6 +169,72 @@ pub(crate) fn add_revocation_list(
     match added == 1 {
         true => Ok(()),
         false => Err(ErrorStack::get()),
+    }
+}
+
+/// Has the connections of `context` look for the name of the server in the same
+/// places of its certificate whatever OpenSSL does by itself: in the *Common Name*
+/// too if there is no host name in the *Subject Alternative Name*, or never there
+/// (`alt_name_only`).
+pub(crate) fn look_for_the_name(context: &mut SslContextBuilder, alt_name_only: bool) {
+    let verify: Verify = match alt_name_only {
+        true => verify::<true>,
+        false => verify::<false>,
+    };
+    // SAFETY: the context is alive and lent to nobody else; the function is one of
+    // the type OpenSSL asks for, and takes no data.
+    unsafe { SSL_CTX_set_cert_verify_callback(context.as_ptr(), Some(verify), ptr::null_mut()) }
+}
+
+/// What OpenSSL calls to verify a chain, in place of its `X509_verify_cert`, which
+/// this calls once it has said where the name is. A certificate that has no host
+/// name in the only place that counts ends with a number that OpenSSL leaves for
+/// who verifies in its place, `X509_V_ERR_APPLICATION_VERIFICATION`.
+unsafe extern "C" fn verify<const ALT_NAME_ONLY: bool>(
+    chain: *mut ffi::X509_STORE_CTX,
+    _: *mut c_void,
+) -> c_int {
+    // SAFETY: OpenSSL lends the chain for this call. The certificate and the
+    // parameters are its own and live as long; either may be null, and is then left
+    // alone. Nothing keeps them.
+    unsafe {
+        let certificate = X509_STORE_CTX_get0_cert(chain);
+        let parameters = X509_STORE_CTX_get0_param(chain);
+        let mut unnamed = false;
+        if !certificate.is_null() && !parameters.is_null() {
+            let place = common_name(X509Ref::from_ptr(certificate));
+            unnamed = place == LOOK;
+            let place = if ALT_NAME_ONLY { LEAVE } else { place };
+            ffi::X509_VERIFY_PARAM_set_hostflags(parameters, WHOLE_LABELS | place);
+        }
+        let verified = ffi::X509_verify_cert(chain);
+        if ALT_NAME_ONLY
+            && unnamed
+            && ffi::X509_STORE_CTX_get_error(chain) == ffi::X509_V_ERR_HOSTNAME_MISMATCH
+        {
+            ffi::X509_STORE_CTX_set_error(chain, ffi::X509_V_ERR_APPLICATION_VERIFICATION);
+        }
+        // Below 0 it could not verify, which is not verified.
+        verified.max(0)
+    }
+}
+
+// X509_CHECK_FLAG_NO_PARTIAL_WILDCARDS, X509_CHECK_FLAG_ALWAYS_CHECK_SUBJECT and
+// X509_CHECK_FLAG_NEVER_CHECK_SUBJECT of OpenSSL's x509v3.h.
+const WHOLE_LABELS: c_uint = 0x4;
+const LOOK: c_uint = 0x1;
+const LEAVE: c_uint = 0x20;
+
+/// What OpenSSL is told of the Common Name: to look at it if the certificate has
+/// no host name, and only then. OpenSSL 3 and 4.0 do that when they are told
+/// nothing, and 4.1 looks at no Common Name.
+fn common_name(certificate: &X509Ref) -> c_uint {
+    let names = certificate.subject_alt_names();
+    // SAFETY: the name is alive while its list is, and says of which kind it is.
+    let is_host = |name: &GeneralNameRef| unsafe { (*name.as_ptr()).type_ == ffi::GEN_DNS };
+    match names.is_some_and(|names| names.iter().any(is_host)) {
+        true => LEAVE,
+        false => LOOK,
     }
 }
 

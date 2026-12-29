@@ -19,6 +19,7 @@ import (
 	"regexp"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -604,6 +605,21 @@ func TestCommonRevocationListsFromText(t *testing.T) {
 	options.CRLFile, options.CRLPEM = "", read("revoked.crl")
 	_, err := kmipkit.Connect(options)
 	expect(t, errors.Is(err, kmipkit.StatusTLS) && strings.Contains(err.Error(), "certificate revoked"), "revoked")
+}
+
+func TestCommonServerNamedByItsCommonName(t *testing.T) {
+	s := needServer(t)
+	port, err := strconv.Atoi(strings.Fields(s.ask(t, "common-name"))[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	options := s.options()
+	options.Host, options.Port, options.ServerName = "127.0.0.1", uint16(port), "kms.example.com"
+	s.connect(t, options).Close()
+	options.RequireSubjectAltName = true
+	_, err = kmipkit.Connect(options)
+	expect(t, errors.Is(err, kmipkit.StatusTLS) && strings.Contains(err.Error(), "Subject Alternative Name"),
+		fmt.Sprint(err))
 }
 
 func TestCommonTlsCheckedWithoutConnecting(t *testing.T) {

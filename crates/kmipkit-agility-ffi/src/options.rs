@@ -147,6 +147,7 @@ pub struct kmip_options {
     pub version: u32,
     pub ca_files: kmip_list<*const c_char>,
     pub crl_pem: kmip_bytes,
+    pub require_subject_alt_name: bool,
 }
 
 /// The text at `pointer` of the field `field`, or `None` if it is null.
@@ -277,6 +278,9 @@ unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure> {
     }
     if options.insecure_skip_verification {
         tls = tls.insecure_skip_verification();
+    }
+    if options.require_subject_alt_name {
+        tls = tls.require_subject_alt_name();
     }
     if let Some(list) = text(options.cipher_list, "cipher_list")? {
         tls = tls.cipher_list(list);

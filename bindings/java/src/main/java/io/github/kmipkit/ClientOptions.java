@@ -48,6 +48,7 @@ public final class ClientOptions {
     private static final long PKCS12_PASSWORD = offset("pkcs12_password");
     private static final long SERVER_NAME = offset("server_name");
     private static final long INSECURE = offset("insecure_skip_verification");
+    private static final long REQUIRE_SUBJECT_ALT_NAME = offset("require_subject_alt_name");
     private static final long CIPHER_LIST = offset("cipher_list");
     private static final long CIPHER_SUITES = offset("cipher_suites");
     private static final long GROUPS = offset("groups");
@@ -114,6 +115,7 @@ public final class ClientOptions {
     private String keyPassphrase;
     private String serverName;
     private boolean insecureSkipVerification;
+    private boolean requireSubjectAltName;
     private String cipherList;
     private String cipherSuites;
     private String groups;
@@ -316,6 +318,21 @@ public final class ClientOptions {
      */
     public ClientOptions insecureSkipVerification(boolean insecure) {
         this.insecureSkipVerification = insecure;
+        return this;
+    }
+
+    /**
+     * Looks for the name of the server only in the <i>Subject Alternative
+     * Name</i> of its certificate, as RFC 9525 asks. Default: a certificate that
+     * has no host name there is taken by its <i>Common Name</i>. With it, such a
+     * certificate is an error of kind {@link ErrorKind#TLS} that says so. From
+     * 1.6.0 on.
+     *
+     * @param required true to look nowhere else
+     * @return these options
+     */
+    public ClientOptions requireSubjectAltName(boolean required) {
+        this.requireSubjectAltName = required;
         return this;
     }
 
@@ -1075,6 +1092,7 @@ public final class ClientOptions {
         o.set(ADDRESS, KEY_PASSPHRASE, marshal.cText(keyPassphrase, "ClientOptions.keyPassphrase"));
         o.set(ADDRESS, SERVER_NAME, marshal.cText(serverName, "ClientOptions.serverName"));
         o.set(JAVA_BOOLEAN, INSECURE, insecureSkipVerification);
+        o.set(JAVA_BOOLEAN, REQUIRE_SUBJECT_ALT_NAME, requireSubjectAltName);
         o.set(ADDRESS, CIPHER_LIST, marshal.cText(cipherList, "ClientOptions.cipherList"));
         o.set(ADDRESS, CIPHER_SUITES, marshal.cText(cipherSuites, "ClientOptions.cipherSuites"));
         o.set(ADDRESS, GROUPS, marshal.cText(groups, "ClientOptions.groups"));
@@ -1164,6 +1182,7 @@ public final class ClientOptions {
             "keyPassphrase", keyPassphrase == null ? null : "<set>",
             "serverName", serverName,
             "insecureSkipVerification", insecureSkipVerification ? true : null,
+            "requireSubjectAltName", requireSubjectAltName ? true : null,
             "cipherList", cipherList,
             "cipherSuites", cipherSuites,
             "groups", groups,

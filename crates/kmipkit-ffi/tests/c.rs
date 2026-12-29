@@ -667,6 +667,8 @@ struct Ground {
     unreadable_port: u16,
     /// The one whose answers name another object than their request did.
     other_identifier: servers::Server,
+    /// The one whose name is only in the Common Name of its certificate.
+    common_name: servers::Server,
     /// The one that answers a byte at a time, 20 ms apart.
     trickling_port: u16,
     /// The one that posts to the listener of the program what cannot be read, or
@@ -690,6 +692,7 @@ impl Ground {
         let echo_port = servers::serve_echo(&certificates);
         let unreadable_port = servers::serve_unreadable(&certificates);
         let other_identifier = servers::serve_other_identifier(&certificates);
+        let common_name = servers::serve(&certificates.with_only_a_common_name(), 0);
         let trickling_port =
             servers::serve_trickling(&certificates, std::time::Duration::from_millis(20));
         let identified = [
@@ -752,6 +755,7 @@ impl Ground {
             echo_port,
             unreadable_port,
             other_identifier,
+            common_name,
             trickling_port,
             posting_port,
             identified,
@@ -802,6 +806,10 @@ impl Ground {
             .env(
                 "KMIP_TEST_OTHER_IDENTIFIER_PORT",
                 self.other_identifier.port.to_string(),
+            )
+            .env(
+                "KMIP_TEST_COMMON_NAME_PORT",
+                self.common_name.port.to_string(),
             )
             .env("KMIP_TEST_TRICKLING_PORT", self.trickling_port.to_string())
             .env("KMIP_TEST_POSTING_PORT", self.posting_port.to_string())
