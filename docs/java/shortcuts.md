@@ -126,12 +126,6 @@ GetAttributesResponse read = client.getAttributes(key).attribute(Tag.STATE).attr
 client.deleteAttribute(key, tier).send();
 ```
 
-The other operations of KMIP (*Query*, *Export*, *Derive Key*...) have no
-shortcut in Java: Rust's calls for them, and for the starts above, are in
-[rust/operations.md](../rust/operations.md); in Java they are the request
-form, `client.query(new QueryRequest()...)`, as [operations](operations.md)
-lists.
-
 ## The other operations
 
 From 1.6.0 on there is one for each other operation too, which takes what Rust's

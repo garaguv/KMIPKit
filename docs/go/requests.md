@@ -64,9 +64,6 @@ the rest:
   *Re-key*, a *Certificate Request* for *Certify*, data an earlier item of
   a batch produced. Either set it on the request a shortcut returned, or
   write the request whole.
-- **An operation without a shortcut**: *Export*, *Check*, *Derive Key*,
-  *Query*, *Hash*, *RNG Retrieve* and every other operation that is not
-  among the 24 ([which have one](shortcuts.md#every-starting-call)).
 - **A request built from data**, or by code that handles requests of any
   operation ([Send](#sending-any-request-send)).
 
@@ -754,7 +751,7 @@ as `tag.InVersion(version)` does of a tag. `tag.WireName()` and
 `ValueWireName(tag, value)` give the name of JSON and XML; `AllTags()` is
 every tag, and `ValuesOf(tag)` every value of the enumeration a tag holds, or
 every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11
-(`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on.
+(`C_Initialize`, `OK`), which a message has as their number. `ValueName`, `DescribeMask` and `tag.InVersion` were there before; the rest is from 1.6.0 on.
 
 `LibraryVersion()` is the version of the native library
 (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary

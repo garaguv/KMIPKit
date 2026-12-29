@@ -522,8 +522,8 @@ gives its answer, until there are no more. The requests and the result are those
 
 A task that is not run to its end is closed. If the server had already made a new key, the result
 has it, as when the call is cancelled. The task lives in the memory of the program: if the program ends in the
-middle, begin again. A rotation that was cut is seen by looking for the key by its name, and a migration goes on by
-itself.
+middle, begin again. A rotation that was cut is seen by looking for the key by its name. A migration that was cut stays as it
+is until the program begins it again, and then goes on with the [new key it had made](#replacing-a-key), if it can.
 
 The requests may have a plaintext: do not log them, nor write them to a disk.
 
@@ -950,7 +950,7 @@ registers no KMS answers that it has none to check.
 
 A program that keeps the reports, or hands them to another one, has each as one JSON document. It is
 the same in the eight languages, and [the C library](c/agility.md) gives nothing else. A later version
-may add a key, and does not change one; the order of the keys says nothing. No document has a key, a password or a PIN. The texts of a
+may add a field, and does not change one; the order of the fields says nothing. No document has the bytes of a cryptographic key, a password or a PIN. The texts of a
 server and of a program are in them as they came: JSON has their control characters escaped, and
 whoever shows them has to do it again.
 
@@ -965,8 +965,8 @@ whoever shows them has to do it again.
 It is `to_json()` in Rust, `json()` in Java, `Json` in C#, `json` in C++, Python and Node.js, and
 `JSON` in Go, where the first one is a `KMSReport`. In Rust, and in the first three of Java, it is
 written from the fields that the value has; elsewhere it is what the library gave, and in a value that
-the program made it is empty or null. For the keys that a program left, the
-[CSV and the CBOM](#the-inventory) are written from the fields in every language.
+the program made it is empty or null. The
+[CSV and the CBOM](#the-inventory) of an inventory that the program filtered have the keys that remain in it, in every language.
 
 A `KmsReport`:
 
