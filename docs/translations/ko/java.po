@@ -5363,71 +5363,71 @@ msgstr "그 클라이언트 중 하나가 하고 있는 요청."
 
 #: docs/java/safety.md
 msgid "Gives the connection back to the pool once its requests in flight end."
-msgstr ""
+msgstr "처리 중인 요청이 끝나면 연결을 풀에 돌려줍니다."
 
 #: docs/java/safety.md
 msgid "Stops taking requests, closes the clients it lent, then closes its connections and its thread."
-msgstr ""
+msgstr "요청을 더 받지 않고, 빌려준 클라이언트를 닫은 다음, 자신의 연결과 스레드를 닫습니다."
 
 #: docs/java/safety.md
 msgid "Every answer still expected."
-msgstr ""
+msgstr "아직 기다리는 모든 응답."
 
 #: docs/java/safety.md
 msgid "Frees the batch."
-msgstr ""
+msgstr "배치를 해제합니다."
 
 #: docs/java/safety.md
 msgid "Interrupts an `accept()` another thread is in (it throws `LISTENER_CLOSED` within a few milliseconds), then stops listening."
-msgstr ""
+msgstr "다른 스레드가 들어가 있는 `accept()`를 중단한 다음(몇 밀리초 안에 `LISTENER_CLOSED`를 던짐) 수신을 멈춥니다."
 
 #: docs/java/safety.md
 msgid "That `accept()` to return, which is at once ([stopping](1))."
-msgstr ""
+msgstr "그 `accept()`가 반환하기를. 바로 반환합니다([멈추기](1))."
 
 #: docs/java/safety.md
 msgid "Closes the connection to the server, if its handshake was not made."
-msgstr ""
+msgstr "핸드셰이크를 하지 않았으면 서버와의 연결을 닫습니다."
 
 #: docs/java/safety.md
 msgid "Ends a `serve` another thread is in (it throws the kind `CONNECTION`), then closes the connection to the server."
-msgstr ""
+msgstr "다른 스레드가 들어가 있는 `serve`를 끝낸 다음(종류 `CONNECTION`을 던짐) 서버와의 연결을 닫습니다."
 
 #: docs/java/safety.md
 msgid "That `serve` to return, which is at once unless a handler's function is running ([stopping](1))."
-msgstr ""
+msgstr "그 `serve`가 반환하기를. 핸들러의 함수가 실행 중이 아니면 바로 반환합니다([멈추기](1))."
 
 #: docs/java/safety.md
 msgid "A `JwsKey` and a `KmipKey` also own something native, with nothing secret in it: they have no `close()`, and the garbage collector frees it."
-msgstr ""
+msgstr "`JwsKey`와 `KmipKey`도 네이티브인 것을 소유하지만 그 안에 비밀인 것은 없습니다. `close()`가 없으며 가비지 컬렉터가 해제합니다."
 
 #: docs/java/safety.md
 msgid "**Closing twice does nothing.** `isClosed()` says whether it is closed, on every one but `Batch` and `BlindIndex`; on others than `Client`, from 1.3.0 on."
-msgstr ""
+msgstr "**두 번 닫으면 아무 일도 하지 않습니다.** 닫혔는지는 `Batch`와 `BlindIndex`를 제외한 모두에서 `isClosed()`가 말합니다. `Client`가 아닌 것에서는 1.3.0부터입니다."
 
 #: docs/java/safety.md
 msgid "**Using a closed object throws `IllegalStateException`** (`the client is closed`). It never reaches native code: a closed handle cannot be used after it is freed."
-msgstr ""
+msgstr "**닫은 객체를 사용하면 `IllegalStateException`을 던집니다**(`the client is closed`). 네이티브 코드에 절대 도달하지 않습니다. 닫힌 핸들은 해제된 뒤에 사용될 수 없습니다."
 
 #: docs/java/safety.md
 msgid "**What is never closed** is freed when the garbage collector finds it unreachable (a `java.lang.ref.Cleaner`). That is a safety net: the connection stays open until the collector runs, which may be never. A test of the binding checks that a forgotten client is freed. A trace or a request hook may refer to the client or the pool it was given to. But close what these refer to, or it is never freed: a transport, its own client or pool; a function of a client, a batch of it; one of a pool, a client it lent."
-msgstr ""
+msgstr "**끝내 닫지 않은 것**은 가비지 컬렉터가 도달할 수 없음을 알게 되면 해제됩니다(`java.lang.ref.Cleaner`). 이는 안전망입니다. 컬렉터가 실행될 때까지 연결이 열려 있으며, 이는 영영 일어나지 않을 수도 있습니다. 바인딩의 테스트는 잊힌 클라이언트가 해제되는지 확인합니다. 트레이스나 요청 훅은 이를 받은 클라이언트나 풀을 참조해도 됩니다. 그러나 다음이 참조하는 것은 닫으세요. 닫지 않으면 절대 해제되지 않습니다: 자신의 클라이언트나 풀을 참조하는 전송 계층, 클라이언트의 배치를 참조하는 그 클라이언트의 함수, 풀이 빌려준 클라이언트를 참조하는 그 풀의 함수."
 
 #: docs/java/safety.md
 msgid "**A process that ends** without closing (`System.exit`, a kill) closes its sockets as any process does; the server sees the connection end."
-msgstr ""
+msgstr "닫지 않고 **끝나는 프로세스**(`System.exit`, 강제 종료)는 다른 모든 프로세스처럼 소켓을 닫습니다. 서버는 연결이 끝나는 것을 봅니다."
 
 #: docs/java/safety.md
 msgid "What a request or a response holds needs no closing. A request is copied into native memory for the length of one call; a response is copied out into Java before the method returns, and what the library allocated for it is freed then. Nothing in a response points into the library, so it can outlive the client."
-msgstr ""
+msgstr "요청이나 응답이 가지고 있는 것은 닫을 필요가 없습니다. 요청은 호출 하나 동안 네이티브 메모리로 복사하고, 응답은 메서드가 반환하기 전에 Java로 복사하며, 라이브러리가 이를 위해 할당한 것은 그때 해제합니다. 응답에는 라이브러리 안을 가리키는 것이 없으므로 클라이언트보다 오래 남을 수 있습니다."
 
 #: docs/java/safety.md
 msgid "Eight kinds of function of the program are called by the library, from native code, inside a call the program made or on a thread of the library:"
-msgstr ""
+msgstr "프로그램의 함수 중 여덟 종류를 라이브러리가 네이티브 코드에서, 프로그램이 한 호출 안이나 라이브러리의 스레드에서 호출합니다:"
 
 #: docs/java/safety.md
 msgid "Called during"
-msgstr ""
+msgstr "호출되는 때"
 
 #: docs/java/safety.md
 msgid "A trace (`Consumer<Event>`)"
@@ -5435,7 +5435,7 @@ msgstr "추적(`Consumer<Event>`)"
 
 #: docs/java/safety.md
 msgid "Any request of the client or pool it was given to."
-msgstr ""
+msgstr "이를 받은 클라이언트나 풀의 모든 요청."
 
 #: docs/java/safety.md
 msgid "A request hook (`RequestHook`)"
@@ -5443,11 +5443,11 @@ msgstr "요청 훅(`RequestHook`)"
 
 #: docs/java/safety.md
 msgid "Any request of the client or pool it was given to, before it is sent ([checking requests](1))."
-msgstr ""
+msgstr "이를 받은 클라이언트나 풀의 모든 요청에서, 보내기 전([요청 확인하기](1))."
 
 #: docs/java/safety.md
 msgid "Any request of the client made with `Client.over`."
-msgstr ""
+msgstr "`Client.over`로 만든 클라이언트의 모든 요청."
 
 #: docs/java/safety.md
 msgid "`AsyncTransport.exchange` and `close`"
@@ -5455,247 +5455,247 @@ msgstr "`AsyncTransport.exchange`와 `close`"
 
 #: docs/java/safety.md
 msgid "Any request of the pool made with `AsyncPool.over`."
-msgstr ""
+msgstr "`AsyncPool.over`로 만든 풀의 모든 요청."
 
 #: docs/java/safety.md
 msgid "Anything the library does, once its [logs](1) are on."
-msgstr ""
+msgstr "[로그](1)가 켜진 뒤 라이브러리가 하는 모든 일."
 
 #: docs/java/safety.md
 msgid "The `InputStream` and the `OutputStream` of an `Envelope`"
-msgstr ""
+msgstr "`Envelope`의 `InputStream`과 `OutputStream`"
 
 #: docs/java/safety.md
 msgid "`sealStream` and `openStream`."
-msgstr ""
+msgstr "`sealStream`과 `openStream`."
 
 #: docs/java/safety.md
 msgid "**They cannot use or close the object the call is for**: the client (and its batch and its pool), the connection being served (`peer()` and `peerCertificate()` are the exception, and `close()`: the connection ends when the function returns). Doing so throws `IllegalStateException` in the function, instead of freeing memory the call still uses or waiting for itself (of a `Pool`, `get` and `close`). Other objects (another client, a queue, a logger) they may use. What a call of an `Envelope` calls, its streams among them, cannot close that envelope nor change its settings either: the same exception (up to 1.3.0, it waited for ever). Those of an `AsyncPool` may use the pool ([change it](1), send a request) but not close it nor another `AsyncPool`, nor wait for an answer."
-msgstr ""
+msgstr "**호출의 대상인 객체를 사용하거나 닫을 수 없습니다**: 클라이언트(와 그 배치와 풀), 서비스 중인 연결(`peer()`와 `peerCertificate()`는 예외이며 `close()`도 그렇습니다. 연결은 함수가 반환할 때 끝남). 그렇게 하면 호출이 아직 사용하는 메모리를 해제하거나 자신을 기다리는(`Pool`에서는 `get`과 `close`) 대신, 함수에서 `IllegalStateException`을 던집니다. 다른 객체(다른 클라이언트, 큐, 로거)는 사용할 수 있습니다. 스트림을 포함해 `Envelope`의 호출이 부르는 것은 그 봉투를 닫거나 설정을 바꿀 수도 없습니다: 같은 예외(1.3.0까지는 영원히 기다렸음). `AsyncPool`의 것은 풀을 사용할 수 있지만([바꾸거나](1) 요청을 보내기), 그 풀이나 다른 `AsyncPool`을 닫거나 응답을 기다릴 수는 없습니다."
 
 #: docs/java/safety.md
 msgid "**Nothing they throw crosses into native code.** What a trace throws is dropped, and the request goes on. What a request hook throws refuses the request, with what it threw as the reason. What a `Transport` or an `AsyncTransport` throws, or what its stage fails with, fails the request, as a `KmipException` with its message. What a handler's function throws refuses the server's request ([which way](1)). What a progress function or a logger throws is dropped. What a stream of an `Envelope` throws ends the call, and `sealStream` or `openStream` throws it. An `Error` (`OutOfMemoryError`, `StackOverflowError`) is caught the same way."
-msgstr ""
+msgstr "**이들이 던진 것은 네이티브 코드로 넘어가지 않습니다.** 트레이스가 던진 것은 버리며 요청은 계속됩니다. 요청 훅이 던진 것은 이를 이유로 요청을 거부합니다. `Transport`나 `AsyncTransport`가 던진 것이나 그 stage가 실패한 것은 그 메시지가 있는 `KmipException`으로 요청을 실패하게 합니다. 핸들러의 함수가 던진 것은 서버의 요청을 거부합니다([어떤 방식으로](1)). 진행 상황 함수나 로거가 던진 것은 버립니다. `Envelope`의 스트림이 던진 것은 호출을 끝내며, `sealStream`이나 `openStream`이 이를 던집니다. `Error`(`OutOfMemoryError`, `StackOverflowError`)도 같은 방식으로 잡습니다."
 
 #: docs/java/safety.md
 msgid "**They run on a thread the JVM knows** ([which one](1)). On an `AsyncPool` that is the library's own thread, attached to the JVM as a daemon thread: it has no context class loader of an application server and no thread-local of yours."
-msgstr ""
+msgstr "**JVM이 아는 스레드에서 실행됩니다**([어떤 것인지](1)). `AsyncPool`에서는 데몬 스레드로 JVM에 연결된 라이브러리 자체의 스레드입니다. 애플리케이션 서버의 컨텍스트 클래스 로더도 여러분의 스레드 로컬도 없습니다."
 
 #: docs/java/safety.md
 msgid "**They should be quick.** The request, or the whole asynchronous pool, waits for them."
-msgstr ""
+msgstr "**빨라야 좋습니다.** 요청이나 비동기 풀 전체가 이들을 기다립니다."
 
 #: docs/java/safety.md
 msgid "How it is made: there is one native entry point per kind of function for the whole JVM, not one per client. The library passes back a number that names the Java object in a table; it never holds an address of the Java heap, and the garbage collector is free to move everything. The table refers weakly to a trace and a request hook, which their client or pool keeps alive."
-msgstr ""
+msgstr "만드는 방식: 네이티브 진입점은 클라이언트마다가 아니라 JVM 전체에서 함수의 종류마다 하나입니다. 라이브러리는 표에서 Java 객체를 가리키는 숫자를 돌려주며, Java 힙의 주소를 가지는 일이 절대 없으므로 가비지 컬렉터는 모든 것을 자유롭게 옮길 수 있습니다. 표는 트레이스와 요청 훅을 약하게 참조하며, 그 클라이언트나 풀이 이들을 살아 있게 합니다."
 
 #: docs/java/safety.md
 msgid "There are three ways, and they look different."
-msgstr ""
+msgstr "세 가지 방식이 있으며 모습이 서로 다릅니다."
 
 #: docs/java/safety.md
 msgid "**1. The library reports an error.** Almost everything: a refused connection, a bad certificate, a server that says no, a response that is not KMIP. It is a `KmipException` ([exceptions](1)). The JVM is fine."
-msgstr ""
+msgstr "**1. 라이브러리가 오류를 보고합니다.** 거의 모든 경우입니다: 거부된 연결, 잘못된 인증서, 안 된다고 하는 서버, KMIP가 아닌 응답. `KmipException`입니다([예외](1)). JVM은 정상입니다."
 
 #: docs/java/safety.md
 msgid "**2. The library panics.** A defect in the Rust code that Rust itself detects (an index out of range, an arithmetic overflow in a debug build). Every function of the C ABI catches it at the boundary. One that returns a status returns an error: the program sees a `KmipException` of the kind `INTERNAL` with the message `the library panicked: this is a defect, report it`. One that returns a value (a getter of a response, an item's field) returns an empty one instead, null, 0 or `false`, not an error; one that returns nothing (a `_free`) just returns ([the C table](1)). The panic's message goes to standard error. The JVM goes on. Close that client and open another; report it."
-msgstr ""
+msgstr "**2. 라이브러리가 패닉합니다.** Rust 자체가 감지하는 Rust 코드의 결함입니다(범위를 벗어난 인덱스, 디버그 빌드의 산술 오버플로). C ABI의 모든 함수가 경계에서 이를 잡습니다. 상태를 반환하는 함수는 오류를 반환하며, 프로그램은 메시지가 `the library panicked: this is a defect, report it`인 종류 `INTERNAL`의 `KmipException`을 봅니다. 값을 반환하는 함수(응답의 getter, 항목의 필드)는 대신 오류가 아니라 빈 값인 null, 0, `false`를 반환하고, 아무것도 반환하지 않는 함수(`_free`)는 그냥 반환합니다([C의 표](1)). 패닉의 메시지는 표준 오류로 갑니다. JVM은 계속됩니다. 그 클라이언트를 닫고 다른 것을 열고, 보고해 주세요."
 
 #: docs/java/safety.md
 msgid "**3. Native code crashes.** A memory fault (`SIGSEGV`, an access violation on Windows) in the library or in OpenSSL cannot be caught: the operating system ends the process. No exception is thrown, no `finally` runs, no shutdown hook runs. The JVM writes a crash log, `hs_err_pid<pid>.log`, in the working directory (or where `-XX:ErrorFile=` says), that starts like this:"
-msgstr ""
+msgstr "**3. 네이티브 코드가 비정상 종료됩니다.** 라이브러리나 OpenSSL의 메모리 오류(`SIGSEGV`, Windows에서는 접근 위반)는 잡을 수 없습니다. 운영 체제가 프로세스를 끝냅니다. 예외도 던지지 않고, `finally`도 종료 훅도 실행되지 않습니다. JVM은 작업 디렉터리에(또는 `-XX:ErrorFile=`이 말하는 곳에) 비정상 종료 로그 `hs_err_pid<pid>.log`를 쓰며, 다음과 같이 시작합니다:"
 
 #: docs/java/safety.md
 msgid "and has, further down, the stack of the thread, with the Java frames that led there (`io.github.kmipkit.Native.kmip_...`, then `Client.send`)."
-msgstr ""
+msgstr "더 아래에는 스레드의 스택이, 거기까지 이른 Java 프레임과 함께 있습니다(`io.github.kmipkit.Native.kmip_...`, 그다음 `Client.send`)."
 
 #: docs/java/safety.md
 msgid "What the project does so that the third does not happen:"
-msgstr ""
+msgstr "세 번째가 일어나지 않도록 프로젝트가 하는 것:"
 
 #: docs/java/safety.md
 msgid "The Rust library has no `unsafe` code of its own, but a few calls to OpenSSL in one file; the C ABI, which must have it, is where the pointers of other languages are checked ([security](1))."
-msgstr ""
+msgstr "Rust 라이브러리에는 파일 하나에 있는 몇 번의 OpenSSL 호출을 제외하고 자체 `unsafe` 코드가 없습니다. 이것이 있어야 하는 C ABI가 다른 언어의 포인터를 확인하는 곳입니다([보안](1))."
 
 #: docs/java/safety.md
 msgid "The binding never gives the library a pointer it could misuse from Java: closed objects are refused in Java, callbacks cannot free what is in use, and every structure is laid out as the C header says, which a test (`LayoutTest`) computes from the header itself."
-msgstr ""
+msgstr "바인딩은 라이브러리가 잘못 사용할 수 있는 포인터를 Java에서 절대 주지 않습니다. 닫힌 객체는 Java에서 거부하고, 콜백은 사용 중인 것을 해제할 수 없으며, 모든 구조체의 레이아웃은 C 헤더가 말하는 대로입니다. 테스트(`LayoutTest`)가 헤더 자체에서 이를 계산합니다."
 
 #: docs/java/safety.md
 msgid "The tests of the C ABI run under the address and undefined-behaviour sanitizers on Linux and macOS ([testing.md](1))."
-msgstr ""
+msgstr "C ABI의 테스트는 Linux와 macOS에서 주소 및 정의되지 않은 동작 새니타이저를 켜고 실행합니다([testing.md](1))."
 
 #: docs/java/safety.md
 msgid "What it cannot rule out: a defect in OpenSSL, one of the JVM itself ([the one of Windows before JDK 28](1) is worked around), and **a native library that does not agree with the jar**. When it loads the library, the jar checks its binary interface: a library of another ABI is refused ([troubleshooting](2)), unless `-Dkmipkit.library.checkAbi=false` turns the check off. A function that is missing is detected when it is called. A library that claims the jar's ABI and lays out a structure otherwise (one built apart from a modified source, or with the check turned off) is not detected, and using it is undefined. Ship the jar with a library of its ABI, the release it was generated against or newer, or both built from the same commit ([releases](3))."
-msgstr ""
+msgstr "배제할 수 없는 것: OpenSSL의 결함, JVM 자체의 결함([JDK 28 전의 Windows의 것](1)은 우회함), 그리고 **jar와 맞지 않는 네이티브 라이브러리**. 라이브러리를 로드할 때 jar는 바이너리 인터페이스를 확인합니다. `-Dkmipkit.library.checkAbi=false`로 확인을 끄지 않았으면 다른 ABI의 라이브러리를 거부합니다([문제 해결](2)). 없는 함수는 호출할 때 감지합니다. jar의 ABI라고 하면서 구조체의 레이아웃이 다른 라이브러리(고친 소스에서 따로 빌드했거나 확인을 끈 것)는 감지하지 못하며, 이를 사용하는 것은 정의되지 않은 동작입니다. jar는 그 ABI인 라이브러리 중 생성에 쓴 릴리스나 더 새로운 것과 함께, 또는 둘 다 같은 커밋에서 빌드해 배포하세요([릴리스](3))."
 
 #: docs/java/safety.md
 msgid "`Kmip.libraryVersion()` says the version of the loaded library and `Kmip.abiVersion()` its ABI, for a start-up check or a log line. What to send when reporting a crash is in [troubleshooting](1)."
-msgstr ""
+msgstr "시작할 때의 확인이나 로그 줄을 위해, `Kmip.libraryVersion()`은 로드한 라이브러리의 버전을, `Kmip.abiVersion()`은 그 ABI를 말합니다. 비정상 종료를 보고할 때 보낼 것은 [문제 해결](1)에 있습니다."
 
 #: docs/java/safety.md
 msgid "Everything read from the network is read by the Rust library, not by Java, and is bounded and parsed into errors:"
-msgstr ""
+msgstr "네트워크에서 읽는 모든 것은 Java가 아니라 Rust 라이브러리가 읽으며, 한도가 있고 파싱하지 못하면 오류가 됩니다:"
 
 #: docs/java/safety.md
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`maxMessageSize`, `maxDepth` change both; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr ""
+msgstr "16 MiB보다 크거나 64단계보다 깊이 중첩된 응답은 메모리를 확보하기 전에 거부합니다(`maxMessageSize`, `maxDepth`로 둘 다 바꿈. 메시지가 읽는 스택을 넘치게 할 수 없도록 128을 넘는 깊이는 받아들이지 않음)."
 
 #: docs/java/safety.md
 msgid "A response that is not valid KMIP is a `KmipException` of the kind `INVALID_RESPONSE`, never skipped over in silence."
-msgstr ""
+msgstr "유효한 KMIP가 아닌 응답은 종류가 `INVALID_RESPONSE`인 `KmipException`이며, 조용히 건너뛰는 일은 절대 없습니다."
 
 #: docs/java/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1). Nothing received is deserialized into Java classes by name, and nothing is loaded or run: a response becomes records, `Item`s, numbers, texts and `byte[]`."
-msgstr ""
+msgstr "파서는 퍼징합니다. 무엇을 다루고 무엇을 다루지 않는지는 [security.md](1)에 있습니다. 받은 것을 이름으로 Java 클래스에 역직렬화하지 않으며, 아무것도 로드하거나 실행하지 않습니다. 응답은 레코드, `Item`, 숫자, 텍스트, `byte[]`가 됩니다."
 
 #: docs/java/safety.md
 msgid "The full account for the library, with what is **not** erased, is [secrets.md](1). The JVM adds its own part: Java cannot erase what the garbage collector manages, except an array the program fills itself."
-msgstr ""
+msgstr "지우지 **않는** 것까지 포함한 라이브러리에 대한 전체 설명은 [secrets.md](1)입니다. JVM은 자신의 몫을 더합니다. Java는 프로그램이 직접 채우는 배열을 제외하고, 가비지 컬렉터가 관리하는 것을 지울 수 없습니다."
 
 #: docs/java/safety.md
 msgid "Native memory the binding uses to pass a request or read a response"
-msgstr ""
+msgstr "바인딩이 요청을 넘기거나 응답을 읽는 데 사용하는 네이티브 메모리"
 
 #: docs/java/safety.md
 msgid "Lives for one call, in a confined `Arena`. Every text and byte string written there is overwritten with zeros when the call ends, then freed."
-msgstr ""
+msgstr "제한된(confined) `Arena`에서 호출 하나 동안 삽니다. 거기에 쓴 모든 텍스트와 바이트 문자열은 호출이 끝날 때 0으로 덮어쓴 다음 해제합니다."
 
 #: docs/java/safety.md
 msgid "A `byte[]` the program gave (`data(bytes)`, `Item.bytes(tag, bytes)`)"
-msgstr ""
+msgstr "프로그램이 준 `byte[]`(`data(bytes)`, `Item.bytes(tag, bytes)`)"
 
 #: docs/java/safety.md
 msgid "The program's. A request keeps the array it was given; an `Item` keeps a copy."
-msgstr ""
+msgstr "프로그램의 것. 요청은 받은 배열을 보관하고, `Item`은 사본을 보관합니다."
 
 #: docs/java/safety.md
 msgid "A `byte[]` in a response (`data()`, `client.keyBytes(...)`)"
-msgstr ""
+msgstr "응답의 `byte[]`(`data()`, `client.keyBytes(...)`)"
 
 #: docs/java/safety.md
 msgid "A fresh array on the Java heap. The program can fill it with zeros when done; a response returns its own array each time, so that erases the response's copy too."
-msgstr ""
+msgstr "Java 힙의 새 배열. 프로그램은 끝나면 0으로 채울 수 있습니다. 응답은 매번 자체 배열을 반환하므로, 그러면 응답의 사본도 지워집니다."
 
 #: docs/java/safety.md
 msgid "The raw message of a response (`rawTtlv()`...)"
-msgstr ""
+msgstr "응답의 원시 메시지(`rawTtlv()`...)"
 
 #: docs/java/safety.md
 msgid "A `byte[]` with everything in it, the key of a *Get* included, kept by the response until the collector frees it."
-msgstr ""
+msgstr "*Get*의 키까지 모든 것이 들어 있는 `byte[]`. 컬렉터가 해제할 때까지 응답이 보관합니다."
 
 #: docs/java/safety.md
 msgid "An answer that could not be read (`error.unreadAnswer()`)"
-msgstr ""
+msgstr "읽을 수 없었던 응답(`error.unreadAnswer()`)"
 
 #: docs/java/safety.md
 msgid "Only if the program turned `keepUnreadAnswer` on. The library's copy is erased when the exception is made; the exception holds a copy, its bytes and its text as arrays, until it is collected. `bytes()` is that array: `erase()` fills both with zeros. A `String` from `text()` cannot be erased. Serializing the exception leaves it out."
-msgstr ""
+msgstr "프로그램이 `keepUnreadAnswer`를 켰을 때만. 라이브러리의 사본은 예외를 만들 때 지웁니다. 예외는 수집될 때까지 바이트와 텍스트를 배열로 된 사본으로 가지고 있습니다. `bytes()`가 그 배열이며, `erase()`가 둘 다 0으로 채웁니다. `text()`가 준 `String`은 지울 수 없습니다. 예외를 직렬화할 때는 빠집니다."
 
 #: docs/java/safety.md
 msgid "The request a `Transport` is handed (`exchange(byte[] request)`, [own transport](1))"
-msgstr ""
+msgstr "`Transport`가 받는 요청(`exchange(byte[] request)`, [자체 전송 계층](1))"
 
 #: docs/java/safety.md
 msgid "A copy of the whole message, key material included, filled with zeros as soon as `exchange` returns or throws. What the transport copied from it, and the array it returns, are the program's; the binding erases its own native copy of the answer."
-msgstr ""
+msgstr "키 자료까지 포함한 메시지 전체의 사본이며, `exchange`가 반환하거나 던지는 즉시 0으로 채웁니다. 전송 계층이 거기에서 복사한 것과 반환하는 배열은 프로그램의 것입니다. 바인딩은 응답에 대한 자신의 네이티브 사본을 지웁니다."
 
 #: docs/java/safety.md
 msgid "The request an `AsyncTransport` is handed"
-msgstr ""
+msgstr "`AsyncTransport`가 받는 요청"
 
 #: docs/java/safety.md
 msgid "The same, filled with zeros when the stage ends, when `exchange` throws, or when the transport is closed."
-msgstr ""
+msgstr "같은 것이며, stage가 끝날 때, `exchange`가 던질 때, 또는 전송 계층을 닫을 때 0으로 채웁니다."
 
 #: docs/java/safety.md
 msgid "An `Item` (the object of a *Get*, a credential built by hand)"
-msgstr ""
+msgstr "`Item`(*Get*의 객체, 직접 만든 자격 증명)"
 
 #: docs/java/safety.md
 msgid "Immutable: its bytes cannot be erased, only collected."
-msgstr ""
+msgstr "불변: 바이트를 지울 수 없고 수집될 뿐입니다."
 
 #: docs/java/safety.md
 msgid "A `String` (a password, a PKCS#12 password)"
-msgstr ""
+msgstr "`String`(비밀번호, PKCS#12 비밀번호)"
 
 #: docs/java/safety.md
 msgid "Cannot be erased in Java."
-msgstr ""
+msgstr "Java에서 지울 수 없습니다."
 
 #: docs/java/safety.md
 msgid "So a key the program reads with *Get* is in the Java heap, in more than one place, until the collector runs; and a heap dump of the JVM contains it. That is true of any Java program that holds a key. The way not to have it there is not to take it out: [use the key on the server](1)."
-msgstr ""
+msgstr "따라서 프로그램이 *Get*으로 읽은 키는 컬렉터가 실행될 때까지 Java 힙의 여러 곳에 있으며, JVM의 힙 덤프에도 들어갑니다. 키를 가지고 있는 모든 Java 프로그램이 그렇습니다. 거기에 두지 않는 방법은 꺼내지 않는 것입니다: [서버에서 키를 사용하세요](1)."
 
 #: docs/java/safety.md
 msgid "`toString()` of a request, a response, `Attributes`, a `Call`"
-msgstr ""
+msgstr "요청, 응답, `Attributes`, `Call`의 `toString()`"
 
 #: docs/java/safety.md
 msgid "Sizes in place of bytes: `EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`."
-msgstr ""
+msgstr "바이트 자리에 크기: `EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`."
 
 #: docs/java/safety.md
 msgid "`toString()` and `describe()` of an `Item`"
-msgstr ""
+msgstr "`Item`의 `toString()`과 `describe()`"
 
 #: docs/java/safety.md
 msgid "The same, for every Byte String and Big Integer: `Key Material=<32 bytes>`, `KeyMaterial: (32 bytes, hidden)`. A *Password* is `<6 characters>`. A text stays on its line: a line break is written `\\n`."
-msgstr ""
+msgstr "모든 Byte String과 Big Integer에 대해 같음: `Key Material=<32 bytes>`, `KeyMaterial: (32 bytes, hidden)`. *Password*는 `<6 characters>`입니다. 텍스트는 자신의 줄에 머물며, 줄 바꿈은 `\\n`으로 씁니다."
 
 #: docs/java/safety.md
 msgid "`toString()` of `ClientOptions`, `ListenerOptions`"
-msgstr ""
+msgstr "`ClientOptions`, `ListenerOptions`의 `toString()`"
 
 #: docs/java/safety.md
 msgid "`keyPem=<set>`, `pkcs12=<set>`, `password=<set>`. The user name, the host and the paths of files are shown."
-msgstr ""
+msgstr "`keyPem=<set>`, `pkcs12=<set>`, `password=<set>`. 사용자 이름, 호스트, 파일의 경로는 보여 줍니다."
 
 #: docs/java/safety.md
 msgid "A trace event, `client.previewRequest(...)`"
-msgstr ""
+msgstr "트레이스의 이벤트, `client.previewRequest(...)`"
 
 #: docs/java/safety.md
 msgid "`getMessage()`, `hint()`, `detail()`, `toString()` of a `KmipException`"
-msgstr ""
+msgstr "`KmipException`의 `getMessage()`, `hint()`, `detail()`, `toString()`"
 
 #: docs/java/safety.md
 msgid "What was wrong and what the server said (its *Result Message*). Not the values of a request or a response, nor the answer `unreadAnswer()` gives."
-msgstr ""
+msgstr "잘못된 것과 서버가 말한 것(그 *Result Message*). 요청이나 응답의 값도, `unreadAnswer()`가 주는 응답도 없음."
 
 #: docs/java/safety.md
 msgid "`toString()` of an `UnreadAnswer`"
-msgstr ""
+msgstr "`UnreadAnswer`의 `toString()`"
 
 #: docs/java/safety.md
 msgid "Its encoding and sizes: `UnreadAnswer[encoding=JSON, length=93, kept=9, bytes=<redacted>]`."
-msgstr ""
+msgstr "인코딩과 크기: `UnreadAnswer[encoding=JSON, length=93, kept=9, bytes=<redacted>]`."
 
 #: docs/java/safety.md
 msgid "`bytes()`, `text()` of an `UnreadAnswer`"
-msgstr ""
+msgstr "`UnreadAnswer`의 `bytes()`, `text()`"
 
 #: docs/java/safety.md
 msgid "**Everything** that was kept of the answer."
-msgstr ""
+msgstr "응답에서 보관한 **모든 것**."
 
 #: docs/java/safety.md
 msgid "`rawTtlv()`, `rawJson()`, `rawXml()` of a response or of `BatchResults`"
-msgstr ""
+msgstr "응답이나 `BatchResults`의 `rawTtlv()`, `rawJson()`, `rawXml()`"
 
 #: docs/java/safety.md
 msgid "The `byte[]` itself (`Arrays.toString`, `HexFormat`)"
-msgstr ""
+msgstr "`byte[]` 자체(`Arrays.toString`, `HexFormat`)"
 
 #: docs/java/safety.md
 msgid "So: log exceptions, events, requests, responses and items freely; never log a raw message, an encoded item, an array or the text of an unread answer. A test of the binding (`SecretsTest`) goes over every request and response class by reflection and fails if a `toString()` shows the bytes it was given."
-msgstr ""
+msgstr "따라서 예외, 이벤트, 요청, 응답, 항목은 자유롭게 로그에 남기고, 원시 메시지, 인코딩된 항목, 배열, 읽지 못한 응답의 텍스트는 절대 로그에 남기지 마세요. 바인딩의 테스트(`SecretsTest`)는 리플렉션으로 모든 요청과 응답 클래스를 훑어보고, `toString()`이 받은 바이트를 보여 주면 실패합니다."
 
 #: docs/java/safety.md
 msgid "A tree cannot tell a key from a certificate, so the sizes replace all bytes: ciphertexts, IVs, signatures and certificates too."
-msgstr ""
+msgstr "트리는 키와 인증서를 구별할 수 없으므로 크기가 모든 바이트를 대신합니다. 암호문, IV, 서명, 인증서도 그렇습니다."
 
 #: docs/java/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`insecureSkipVerification(true)`) has encryption without knowing who is at the other end."
@@ -5703,43 +5703,43 @@ msgstr "**전송 중에.** 모든 것이 TLS 안에서 오갑니다. 검증을 �
 
 #: docs/java/stability.md
 msgid "Stability of the Java interface"
-msgstr ""
+msgstr "Java 인터페이스의 안정성"
 
 #: docs/java/stability.md
 msgid "Part of the [Java guide](1). What can be relied on today, what can change, and how to live with that. The project's releases, versions and promises that hold for every language are in [releases](2) and [governance](3); this page is what they mean for a Java program."
-msgstr ""
+msgstr "[Java 가이드](1)의 일부입니다. 지금 의지할 수 있는 것, 바뀔 수 있는 것, 이에 대처하는 방법을 설명합니다. 모든 언어에 적용되는 프로젝트의 릴리스, 버전, 약속은 [릴리스](2)와 [거버넌스](3)에 있습니다. 이 페이지는 Java 프로그램에 어떤 의미인지입니다."
 
 #: docs/java/stability.md
 msgid "`1.5.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
-msgstr ""
+msgstr "`bindings/java/pom.xml`의 `1.5.1`. jar 자체의 것이며, C 라이브러리에는 자체 버전이 있습니다([릴리스](1))."
 
 #: docs/java/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `java-v1.5.1`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
-msgstr ""
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1. 태그는 `java-v1.5.1`. 릴리스 워크플로가 각각 jar, 그 소스, 그 Javadoc, pom과 함께 빌드하고, 그 파일들에 서명해 Maven Central에 `io.github.kmipkit:kmipkit:X.Y.Z`로 게시합니다([릴리스](1)). Javadoc은 함께 게시되는 `-javadoc.jar`입니다. 프로젝트가 호스팅하는 Javadoc 웹 사이트는 없습니다."
 
 #: docs/java/stability.md
 msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
-msgstr ""
+msgstr "[`bindings/java/CHANGELOG.md`](1): 릴리스마다 절 하나. 아직 릴리스되지 않은 것은 *Unreleased* 아래에 있습니다."
 
 #: docs/java/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the interface of `main` can change from one commit to the next."
-msgstr ""
+msgstr "호환성에 따른 Semantic Versioning. 1.0.0부터 MAJOR 버전만 프로그램의 호환성을 깹니다. MINOR는 추가하고, PATCH는 고치며, 사용 중단 예정인 것은 제거하기 한 MINOR 전에 알립니다([버전 번호의 의미](1)). 1.5.0이 유일한 예외입니다([이유](2), [바꿀 것](3)). 두 릴리스 사이에 `main`의 인터페이스는 커밋마다 바뀔 수 있습니다."
 
 #: docs/java/stability.md
 msgid "The jar and the native library"
-msgstr ""
+msgstr "jar와 네이티브 라이브러리"
 
 #: docs/java/stability.md
 msgid "Two files, released apart. The jar is generated for one ABI of the C library (`Abi.ABI_VERSION`, `2`) and refuses a library of another when it loads it (`-Dkmipkit.library.checkAbi=false` turns that off). They work together when they have the same ABI and the library is the release the jar was generated against or newer ([the library and the jar](1))."
-msgstr ""
+msgstr "따로 릴리스하는 두 파일입니다. jar는 C 라이브러리의 한 ABI(`Abi.ABI_VERSION`, `2`)를 위해 생성되며, 로드할 때 다른 ABI의 라이브러리를 거부합니다(`-Dkmipkit.library.checkAbi=false`로 끔). ABI가 같고 라이브러리가 jar의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([라이브러리와 jar](1))."
 
 #: docs/java/stability.md
 msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.5.1 also says `1.5.1`. For such a build, the commit it was built from is what tells it apart from the release:"
-msgstr ""
+msgstr "복제본에서 빌드한 jar는 `pom.xml`의 버전을 말하며, 이는 다음 릴리스를 준비할 때까지 마지막 릴리스의 것입니다. 1.5.1 뒤의 `main`을 빌드한 것도 `1.5.1`이라고 합니다. 이런 빌드를 릴리스와 구별하는 것은 빌드한 커밋입니다:"
 
 #: docs/java/stability.md
 msgid "Write it down where a reviewer reads it (the project's README, the image's labels), since the jar in the local Maven repository does not carry it."
-msgstr ""
+msgstr "로컬 Maven 저장소의 jar에는 이것이 없으므로, 검토하는 사람이 읽는 곳(프로젝트의 README, 이미지의 레이블)에 적어 두세요."
 
 #: docs/java/stability.md
 msgid "The number of each `ErrorKind` (`kind.number()`)"
@@ -5747,172 +5747,172 @@ msgstr "`ErrorKind`마다의 번호(`kind.number()`)"
 
 #: docs/java/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test of the library holds the list, and the Java enum is generated from the C header."
-msgstr ""
+msgstr "번호는 절대 바뀌거나 다시 사용되지 않습니다. 새 종류는 다음 번호를 받습니다([결정 0018](1)). 라이브러리의 테스트가 목록을 지키며, Java 열거형은 C 헤더에서 생성합니다."
 
 #: docs/java/stability.md
 msgid "Which kind comes from where (`origin()`, and whether the exception is a `KmipServerException` or a `KmipLibraryException`)"
-msgstr ""
+msgstr "어느 종류가 어디에서 오는지(`origin()`, 그리고 예외가 `KmipServerException`인지 `KmipLibraryException`인지)"
 
 #: docs/java/stability.md
 msgid "The constants of `io.github.kmipkit.spec`"
-msgstr ""
+msgstr "`io.github.kmipkit.spec`의 상수"
 
 #: docs/java/stability.md
 msgid "Tags, enumerations and masks are generated from the tables of the specification, named as it names them ([codegen.md](1)). A value never changes: it is the specification's number."
-msgstr ""
+msgstr "태그, 열거형, 마스크는 명세의 표에서 생성하며 명세가 부르는 대로 이름을 붙입니다([codegen.md](1)). 값은 절대 바뀌지 않습니다. 명세의 숫자이기 때문입니다."
 
 #: docs/java/stability.md
 msgid "The oldest Java"
-msgstr ""
+msgstr "가장 오래된 Java"
 
 #: docs/java/stability.md
 msgid "22: the build refuses an older JDK (the enforcer rule of `pom.xml`), and CI runs every test on 22 and on 25 ([where it is tested](1))."
-msgstr ""
+msgstr "22: 더 오래된 JDK는 빌드가 거부하며(`pom.xml`의 enforcer 규칙), CI가 22와 25에서 모든 테스트를 실행합니다([테스트하는 곳](1))."
 
 #: docs/java/stability.md
 msgid "No dependency that a program gets"
-msgstr ""
+msgstr "프로그램에 딸려 오는 의존성이 없음"
 
 #: docs/java/stability.md
 msgid "The jar uses `java.base`. The only dependency of its `pom.xml` is optional: the OpenTelemetry API, which a program that uses [`Telemetry`](1) adds itself. Another would be a change of `pom.xml` that a reviewer sees."
-msgstr ""
+msgstr "jar는 `java.base`를 사용합니다. `pom.xml`의 유일한 의존성은 선택적입니다: [`Telemetry`](1)를 사용하는 프로그램이 직접 추가하는 OpenTelemetry API. 다른 것을 추가하면 검토하는 사람이 보는 `pom.xml`의 변경이 됩니다."
 
 #: docs/java/stability.md
 msgid "The Maven coordinates"
-msgstr ""
+msgstr "Maven 좌표"
 
 #: docs/java/stability.md
 msgid "`io.github.kmipkit:kmipkit:<version>`, and the Java package `io.github.kmipkit` (with `io.github.kmipkit.spec`, `io.github.kmipkit.types`, `io.github.kmipkit.vendors` and `io.github.kmipkit.telemetry`), which is also the name of the automatic module."
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit:<version>`과, Java 패키지 `io.github.kmipkit`(`io.github.kmipkit.spec`, `io.github.kmipkit.types`, `io.github.kmipkit.vendors`, `io.github.kmipkit.telemetry` 포함). 이는 자동 모듈의 이름이기도 합니다."
 
 #: docs/java/stability.md
 msgid "**They are expected to move.** `io.github.kmipkit` is the namespace that the GitHub organisation `KMIPKit` gives on Maven Central, without a domain. When the project has a domain of its own, the group id and the Java package move to it:"
-msgstr ""
+msgstr "**옮길 예정입니다.** `io.github.kmipkit`은 도메인 없이 GitHub 조직 `KMIPKit`이 Maven Central에서 얻는 네임스페이스입니다. 프로젝트에 자체 도메인이 생기면 그룹 id와 Java 패키지를 거기로 옮깁니다:"
 
 #: docs/java/stability.md
 msgid "in a **MAJOR** release of the Java binding (a program has to change its imports and its dependency), announced in its [changelog](1) before it is made;"
-msgstr ""
+msgstr "Java 바인딩의 **MAJOR** 릴리스에서(프로그램이 import와 의존성을 바꿔야 함), 하기 전에 [변경 이력](1)에 알리고."
 
 #: docs/java/stability.md
 msgid "with a **relocation pom** published under the old coordinates, so that Maven and Gradle tell whoever asks for `io.github.kmipkit:kmipkit` where the new artifact is."
-msgstr ""
+msgstr "Maven과 Gradle이 `io.github.kmipkit:kmipkit`을 요청하는 쪽에 새 아티팩트가 어디 있는지 알려 주도록, 기존 좌표에 **relocation pom**을 게시해서."
 
 #: docs/java/stability.md
 msgid "No domain has been chosen, and there is no date. Until then the coordinates and the package do not change."
-msgstr ""
+msgstr "도메인은 정하지 않았으며 날짜도 없습니다. 그때까지 좌표와 패키지는 바뀌지 않습니다."
 
 #: docs/java/stability.md
 msgid "Everything public of the jar stays as it is until a MAJOR release: the names of classes and methods, what a setter takes, what a response gives. A MINOR release adds to it, in the ways below."
-msgstr ""
+msgstr "jar의 공개된 모든 것은 MAJOR 릴리스까지 그대로 있습니다: 클래스와 메서드의 이름, setter가 받는 것, 응답이 주는 것. MINOR 릴리스는 아래의 방식으로 여기에 추가합니다."
 
 #: docs/java/stability.md
 msgid "The generated classes follow the C header. A field added to an operation there is one more setter of its request, which breaks nothing, and one more component of its response record, which breaks code that calls the record's constructor or takes it apart with a record pattern (`if (response instanceof GetResponse(var a, var b, ...))`). Read responses with their accessors, `response.uniqueIdentifier()`, and such a change passes unseen. A new KMIP version that adds a field is a MINOR release of the jar, so this is the one change of a MINOR that such code has to follow. The records written by hand may grow too, at their end and with the constructor they had: 1.2.0 adds components to `Event` and, in kmipkit-agility, to `InventoryKey` and `Inventory`."
-msgstr ""
+msgstr "생성된 클래스는 C 헤더를 따릅니다. 거기에서 작업에 필드를 추가하면, 요청에는 아무것도 깨지 않는 setter가 하나 더 생기고, 응답 레코드에는 구성 요소가 하나 더 생깁니다. 후자는 레코드의 생성자를 호출하거나 레코드 패턴으로 분해하는(`if (response instanceof GetResponse(var a, var b, ...))`) 코드를 깨뜨립니다. 접근자 `response.uniqueIdentifier()`로 응답을 읽으면 이런 변경은 문제가 되지 않습니다. 필드를 추가하는 새 KMIP 버전은 jar의 MINOR 릴리스이므로, MINOR의 변경 중 그런 코드가 따라가야 하는 것은 이것 하나입니다. 직접 작성한 레코드도 끝에서, 있던 생성자를 유지한 채 늘어날 수 있습니다. 1.2.0은 `Event`와, kmipkit-agility의 `InventoryKey`와 `Inventory`에 구성 요소를 추가합니다."
 
 #: docs/java/stability.md
 msgid "`io.github.kmipkit.NativeLibraries` is public only so that the jar of kmipkit-agility can load its library as the core's does: it is not part of the interface and may change in any release. What is stable of the library inside the jar (from 1.1.0 on) is how to choose it: `KMIPKIT_OPENSSL`, `-Dkmipkit.openssl`, `-Dkmipkit.library.extractDir`, and that a library named or installed comes first ([installing](1)); where in the jar it is, and its file names, are not."
-msgstr ""
+msgstr "`io.github.kmipkit.NativeLibraries`는 kmipkit-agility의 jar가 코어처럼 자신의 라이브러리를 로드할 수 있도록 공개되어 있을 뿐입니다. 인터페이스의 일부가 아니며 어느 릴리스에서든 바뀔 수 있습니다. jar 안의 라이브러리(1.1.0부터)에서 안정된 것은 고르는 방법입니다: `KMIPKIT_OPENSSL`, `-Dkmipkit.openssl`, `-Dkmipkit.library.extractDir`, 그리고 지정하거나 설치한 라이브러리가 우선한다는 것([설치](1)). jar의 어디에 있는지와 파일 이름은 그렇지 않습니다."
 
 #: docs/java/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `setting()` and `value()`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
-msgstr ""
+msgstr "[프로브](1)가 주는 것 중 `ProbeOutcome`, `ProbeRemains`, `ProbeExit`와, `setting()`과 `value()`의 이름으로 판단하세요. 그 텍스트, 보고서, 명령이 출력하는 것은 사람을 위한 것이며 버전에 따라 바뀝니다([바뀔 수 있는 것](2))."
 
 #: docs/java/stability.md
 msgid "Nothing: enumerations are `int`, so a value the jar has no constant for is sent and received as it is, and `Kmip.valueName` returns null for it."
-msgstr ""
+msgstr "없음: 열거형은 `int`이므로 jar에 상수가 없는 값도 그대로 보내고 받으며, `Kmip.valueName`은 이에 null을 반환합니다."
 
 #: docs/java/stability.md
 msgid "`ErrorKind` is a Java `enum`. A kind of a newer native library that this jar does not know is read as `INTERNAL`. A `switch` over `kind()` with a `default` keeps compiling when a jar adds a constant; one without needs a new case."
-msgstr ""
+msgstr "`ErrorKind`는 Java의 `enum`입니다. 이 jar가 모르는, 더 새로운 네이티브 라이브러리의 종류는 `INTERNAL`로 읽습니다. `default`가 있는 `kind()`에 대한 `switch`는 jar가 상수를 추가해도 계속 컴파일됩니다. 없는 것에는 새 case가 필요합니다."
 
 #: docs/java/stability.md
 msgid "The text of an exception"
-msgstr ""
+msgstr "예외의 텍스트"
 
 #: docs/java/stability.md
 msgid "`getMessage()`, `hint()`, `detail()` and the lines of the logs are for people, and change between versions: decide by the class, `kind()` and `resultReason()`."
-msgstr ""
+msgstr "`getMessage()`, `hint()`, `detail()`, 로그의 줄은 사람을 위한 것이며 버전에 따라 바뀝니다. 클래스, `kind()`, `resultReason()`으로 판단하세요."
 
 #: docs/java/stability.md
 msgid "What the probe found (`ProbeOutcome`, `ProbeRemains`, `ProbeExit`)"
-msgstr ""
+msgstr "프로브가 찾은 것(`ProbeOutcome`, `ProbeRemains`, `ProbeExit`)"
 
 #: docs/java/stability.md
 msgid "A number of a newer native library that this jar does not know is kept, in `number()`. They are classes with constants, not `enum`s, so a `switch` is over `number()`."
-msgstr ""
+msgstr "이 jar가 모르는, 더 새로운 네이티브 라이브러리의 숫자는 `number()`에 보관합니다. `enum`이 아니라 상수가 있는 클래스이므로 `switch`는 `number()`에 대해 씁니다."
 
 #: docs/java/stability.md
 msgid "A kind of a newer native library is `EventKind.OTHER`, with its `text()`. A newer jar adds constants (`CALL` and `POOL_WAITED` in 1.2.0), and a trace receives them: a `switch` over `kind()` needs a `default` that ignores what it does not know."
-msgstr ""
+msgstr "더 새로운 네이티브 라이브러리의 종류는 `text()`가 있는 `EventKind.OTHER`입니다. 더 새로운 jar는 상수를 추가하고(1.2.0의 `CALL`과 `POOL_WAITED`) 트레이스가 이를 받습니다. `kind()`에 대한 `switch`에는 모르는 것을 무시하는 `default`가 필요합니다."
 
 #: docs/java/stability.md
 msgid "A new setter of `ClientOptions`. A setting not set is the library's default."
-msgstr ""
+msgstr "`ClientOptions`의 새 setter. 설정하지 않은 것은 라이브러리의 기본값입니다."
 
 #: docs/java/stability.md
 msgid "A [shortcut](1) or a method of one"
-msgstr ""
+msgstr "[단축 호출](1), 또는 그 메서드"
 
 #: docs/java/stability.md
 msgid "Nothing: a start is a new method of `Shortcuts` and `AsyncShortcuts`, which no class outside the binding can implement (they are sealed), and a refinement a new method of its class."
-msgstr ""
+msgstr "없음: 시작 호출은 `Shortcuts`와 `AsyncShortcuts`의 새 메서드이며, 바인딩 밖의 어떤 클래스도 이를 구현할 수 없습니다(sealed임). 세부 지정은 그 클래스의 새 메서드입니다."
 
 #: docs/java/stability.md
 msgid "The JVM"
-msgstr ""
+msgstr "JVM"
 
 #: docs/java/stability.md
 msgid "Final since Java 22 (JEP 454): nothing of the binding uses a preview or incubator API."
-msgstr ""
+msgstr "Java 22부터 확정(JEP 454): 바인딩의 어떤 것도 미리 보기나 인큐베이터 API를 사용하지 않습니다."
 
 #: docs/java/stability.md
 msgid "Without it, Java 22 to 25 warn. Java has said that a future release will refuse instead (JEP 472); the flag is what keeps a program working then ([native access](1))."
-msgstr ""
+msgstr "없으면 Java 22부터 25까지는 경고합니다. Java는 이후 릴리스가 대신 거부한다고 밝혔습니다(JEP 472). 그때 프로그램이 계속 동작하게 하는 것이 이 플래그입니다([네이티브 접근](1))."
 
 #: docs/java/stability.md
 msgid "A native call pins its virtual thread in every Java so far ([virtual threads](1)). If a later Java changes that, the binding needs no change to benefit."
-msgstr ""
+msgstr "지금까지의 모든 Java에서 네이티브 호출은 가상 스레드를 고정합니다([가상 스레드](1)). 이후의 Java가 이를 바꾸면 바인딩을 바꾸지 않아도 혜택을 받습니다."
 
 #: docs/java/stability.md
 msgid "Not decided: there is no policy, such as \"the last two long-term-support releases\". Raising it changes `maven.compiler.release` and the enforcer rule, so the build says so."
-msgstr ""
+msgstr "정하지 않았습니다. \"마지막 장기 지원 릴리스 두 개\" 같은 정책은 없습니다. 올리면 `maven.compiler.release`와 enforcer 규칙이 바뀌므로 빌드가 이를 알려 줍니다."
 
 #: docs/java/stability.md
 msgid "Read the changelog of the Java binding between the two versions, and that of the C library if its release changes too."
-msgstr ""
+msgstr "두 버전 사이의 Java 바인딩의 변경 이력을, C 라이브러리의 릴리스도 바뀌면 그 변경 이력도 읽으세요."
 
 #: docs/java/stability.md
 msgid "Change the version of the dependency. The compiler finds what was renamed. What it cannot find is a change of behaviour, and those are the entries to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "의존성의 버전을 바꾸세요. 이름이 바뀐 것은 컴파일러가 찾습니다. 컴파일러가 찾을 수 없는 것은 동작의 변경이며, 그런 항목을 읽어야 합니다: 기본값, 재시도하는 것, 검증하는 것."
 
 #: docs/java/stability.md
 msgid "A new jar may need a newer `kmipkit_c`: the release that has the jar has that library too, and says its ABI. A newer release of `kmipkit_c` of the same ABI can replace the library alone: that is how a fix of the library reaches a program ([releases](1))."
-msgstr ""
+msgstr "새 jar에는 더 새로운 `kmipkit_c`가 필요할 수 있습니다. jar가 있는 릴리스에 그 라이브러리도 있고 ABI도 나와 있습니다. ABI가 같은 `kmipkit_c`의 더 새로운 릴리스로 라이브러리만 대체할 수 있습니다. 라이브러리의 수정은 이렇게 프로그램에 도달합니다([릴리스](1))."
 
 #: docs/java/stability.md
 msgid "**A program built from commits of `main`** stays at one commit and writes down which; to move, it reads `git log <old>..<new> -- bindings/java crates/kmipkit-ffi crates/kmipkit`, builds both parts again from the new commit, and deploys the new jar and the new native library together, never one of them alone ([when native code fails](1))."
-msgstr ""
+msgstr "**`main`의 커밋에서 빌드한 프로그램은** 한 커밋에 머물고 어느 것인지 적어 둡니다. 옮기려면 `git log <old>..<new> -- bindings/java crates/kmipkit-ffi crates/kmipkit`을 읽고, 새 커밋에서 두 부분을 모두 다시 빌드하고, 새 jar와 새 네이티브 라이브러리를 함께 배포합니다. 절대 하나만 배포하지 마세요([네이티브 코드가 실패할 때](1))."
 
 #: docs/java/stability.md
 msgid "A hosted Javadoc web site: the Javadoc is the `-javadoc.jar` on Maven Central, or built from a clone."
-msgstr ""
+msgstr "호스팅하는 Javadoc 웹 사이트: Javadoc은 Maven Central의 `-javadoc.jar`이거나 복제본에서 빌드한 것입니다."
 
 #: docs/java/stability.md
 msgid "A native library inside the jar for a platform the C release has no archive for (Linux on musl, 32-bit systems, Windows on arm64): it is built from source there ([building from source](1))."
-msgstr ""
+msgstr "C 릴리스에 아카이브가 없는 플랫폼(musl의 Linux, 32비트 시스템, arm64의 Windows)을 위한 jar 안의 네이티브 라이브러리: 거기서는 소스에서 빌드합니다([소스에서 빌드하기](1))."
 
 #: docs/java/stability.md
 msgid "A check, when loading, that the native library is the very build the jar was made with: the jar checks the ABI, not the release ([the library and the jar](1))."
-msgstr ""
+msgstr "로드할 때 네이티브 라이브러리가 jar를 만들 때의 바로 그 빌드인지에 대한 확인: jar는 릴리스가 아니라 ABI를 확인합니다([라이브러리와 jar](1))."
 
 #: docs/java/stability.md
 msgid "No tool in CI compares the Java interface between commits."
-msgstr ""
+msgstr "커밋 사이의 Java 인터페이스를 비교하는 도구는 CI에 없습니다."
 
 #: docs/java/stability.md
 msgid "A policy for raising the minimum Java."
-msgstr ""
+msgstr "최소 Java를 올리는 정책."
 
 #: docs/java/stability.md
 msgid "A recipe for publishing the jar to an organisation's repository manager."
-msgstr ""
+msgstr "조직의 저장소 관리자에 jar를 게시하는 방법."
