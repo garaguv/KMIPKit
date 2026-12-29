@@ -4175,7 +4175,7 @@ msgstr "Для `fork` ничего не делается: клиентом, пу
 
 #: docs/python/server-requests.md
 msgid "A KMIP server can send requests to a client: *Put* gives it an object (a new key, or one that replaces another), *Notify* tells it that attributes of an object changed, and *Query* and *Discover Versions* ask what it supports. The program says what to do with *Put* and *Notify* in a `Handler`; the library answers the rest and writes the responses. The requests arrive over a connection the server opens to a `Listener` of the program, or over the client's own connection after the two exchange roles."
-msgstr "Сервер KMIP может отправлять запросы клиенту: *Put* даёт ему объект (новый ключ или тот, который заменяет другой), *Notify* сообщает, что у объекта изменились атрибуты, а *Query* и *Discover Versions* спрашивают, что он поддерживает. Что делать с *Put* и *Notify*, программа говорит в `Handler`; на остальное отвечает библиотека, и она же пишет ответы. Запросы приходят по соединению, которое сервер открывает к `Listener` программы, или по собственному соединению клиента, после того как стороны поменялись ролями."
+msgstr "Сервер KMIP может отправлять запросы клиенту: *Put* даёт ему объект (новый ключ или тот, который приходит на смену другому), *Notify* сообщает, что у объекта изменились атрибуты, а *Query* и *Discover Versions* спрашивают, что он поддерживает. Что делать с *Put* и *Notify*, программа говорит в `Handler`; на остальное отвечает библиотека, и она же пишет ответы. Запросы приходят по соединению, которое сервер открывает к `Listener` программы, или по собственному соединению клиента, после того как стороны поменялись ролями."
 
 #: docs/python/server-requests.md
 msgid "To read them (from 1.5.0 on), define `on_message_extensions` in the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension` of `kmipkit.structures`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or `None`. If it does not understand one that is critical, it raises `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
@@ -5063,7 +5063,7 @@ msgstr "У `TransferReport` есть `objects`, `notes`, `complete`, `stopped`, 
 
 #: docs/python/transfer.md
 msgid "Its identifier in each server. `target_id` is `None` if it is not in the target. One with a zero byte is not given (empty, and `None`), and `reason` says so"
-msgstr "Его идентификатор на каждом сервере. `target_id` — `None`, если в приёмнике его нет Идентификатор с нулевым байтом не приводится (пусто и `None`), и об этом говорит `reason`"
+msgstr "Его идентификатор на каждом сервере. `target_id` — `None`, если в приёмнике его нет. Идентификатор с нулевым байтом не приводится (пусто и `None`), и об этом говорит `reason`"
 
 #: docs/python/transfer.md
 msgid "A `TransferWay`: `IMPORT` or `REGISTER`. `None` if it did not get to the target"

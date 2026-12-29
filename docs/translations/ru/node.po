@@ -3055,7 +3055,7 @@ msgstr "Запрос `Client`, в том числе выданного из `Poo
 
 #: docs/node/concurrency.md
 msgid "The package makes its own threads, one for each call in progress of a `Client`, and one for all the requests of an `AsyncPool`; a thread without work ends after ten seconds. Calls that wait for their turn in a client, or for a client of a `Pool`, have none: a list of thousands of values opened at once through a pool of 4 uses 4 threads. What has no such turn takes one for each call in progress, however many there are: the `accept()` of a listener, the `serve` of each connection, and `validateRequest` and `previewRequest` of an `AsyncPool`. A call for which the system gives no thread rejects, and nothing was sent. The threads are not those of libuv (`UV_THREADPOOL_SIZE` does not matter), so a slow KMS does not hold up files or DNS."
-msgstr "Пакет создаёт собственные потоки, по одному на каждый выполняющийся вызов `Client` и один на все запросы `AsyncPool`; поток без работы завершается через десять секунд. У вызовов, которые ждут своей очереди в клиенте или клиента из `Pool`, потока нет: список из тысяч значений, открываемых сразу через пул из 4, использует 4 потока. То, у чего такой очереди нет, берёт по потоку на каждый выполняющийся вызов, сколько бы их ни было: `accept()` слушателя, `serve` каждого соединения и `validateRequest` и `previewRequest` у `AsyncPool`. Вызов, для которого система не дала потока, отклоняется, и ничего не отправлено. Эти потоки — не потоки libuv (`UV_THREADPOOL_SIZE` не имеет значения), поэтому медленная KMS не задерживает файлы и DNS."
+msgstr "Пакет создаёт собственные потоки, по одному на каждый выполняющийся вызов `Client` и один на все запросы `AsyncPool`; поток без работы завершается через десять секунд. У вызовов, которые ждут своей очереди в клиенте или клиента из `Pool`, потока нет: список из тысяч значений, открываемых сразу через пул из 4, использует 4 потока. То, у чего такой очереди нет, берёт по потоку на каждый выполняющийся вызов, сколько бы их ни было: `accept()` слушателя, `serve` каждого соединения и `validateRequest` и `previewRequest` у `AsyncPool`. Вызов, для которого система не дала потока, отклоняется, и ничего не отправлено. Эти потоки — не потоки libuv (`UV_THREADPOOL_SIZE` не имеет значения), поэтому медленный KMS не задерживает файлы и DNS."
 
 #: docs/node/concurrency.md
 msgid "A listener has 64 servers at most between connecting and the end of their handshake, and 16 from one address, those of `incoming()` too ([`maxHandshakes`](1), from 1.6.0 on). The connections it has let in have no such limit: the program says how many it serves at once."
@@ -4195,7 +4195,7 @@ msgstr "У `TransferReport` есть `objects`, `notes`, `complete`, `stopped`, 
 
 #: docs/node/transfer.md
 msgid "Its identifiers, `null` in the target if it is not there, its *Object Type* and its first *Name*. An identifier with a zero character is not given (empty, and `null`), and `reason` says so"
-msgstr "Его идентификаторы, для приёмника — `null`, если его там нет, его *Object Type* и первое *Name* Идентификатор с нулевым символом не приводится (пусто и `null`), и об этом говорит `reason`"
+msgstr "Его идентификаторы, для приёмника — `null`, если его там нет, его *Object Type* и первое *Name*. Идентификатор с нулевым символом не приводится (пусто и `null`), и об этом говорит `reason`"
 
 #: docs/node/transfer.md
 msgid "`MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED`"

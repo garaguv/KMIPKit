@@ -3055,7 +3055,7 @@ msgstr "Что было сказано прогону"
 
 #: docs/cpp/transfer.md
 msgid "The old identifier and the new one, empty if it is not in the target. Of an identifier with a zero byte, empty too, and `reason` says so"
-msgstr "Старый идентификатор и новый, пусто, если в приёмнике его нет Для идентификатора с нулевым байтом — тоже пусто, и об этом говорит `reason`"
+msgstr "Старый идентификатор и новый, пусто, если в приёмнике его нет. Для идентификатора с нулевым байтом — тоже пусто, и об этом говорит `reason`"
 
 #: docs/cpp/transfer.md
 msgid "What it is, empty if it is not known"

@@ -5175,7 +5175,7 @@ msgstr "**Что криптогибкость принимает извне** (�
 
 #: docs/configuration.md
 msgid "**How much is taken from a KMS that goes on giving** (from 1.6.0 on), which each page says: [a transfer](1), [the probe](2), [the PKCS#11 module](3), [the Terraform provider](4), [the operator and the provider of Kubernetes](5), and [the secrets](6) of Spring Boot and ASP.NET Core. The time of [an inventory](7), an hour, and that of [a search of the PKCS#11 module](8), a day, are settings."
-msgstr "**Сколько принимается от KMS, которая отдаёт без конца** (начиная с 1.6.0), сказано на странице каждого: [перенос](1), [зонд](2), [модуль PKCS#11](3), [провайдер Terraform](4), [оператор и провайдер Kubernetes](5) и [секреты](6) в Spring Boot и ASP.NET Core. Время [инвентаризации](7), час, и время [поиска в модуле PKCS#11](8), сутки, — это настройки."
+msgstr "**Сколько принимается от KMS, который отдаёт без конца** (начиная с 1.6.0), сказано на странице каждого: [перенос](1), [зонд](2), [модуль PKCS#11](3), [провайдер Terraform](4), [оператор и провайдер Kubernetes](5) и [секреты](6) в Spring Boot и ASP.NET Core. Время [инвентаризации](7), час, и время [поиска в модуле PKCS#11](8), сутки, — это настройки."
 
 #: docs/configuration.md
 msgid "**`TCP_NODELAY`**, always on: a KMIP request is one small write that must leave at once."
@@ -10443,7 +10443,7 @@ msgstr "Если имя есть у двух объектов, не берётс
 
 #: docs/config-secrets.md
 msgid "A server may give more objects than those with the name, and each is asked about. From 1.6.0 on, Spring Boot and ASP.NET Core go through them for as long as a request may take (`kmipkit.exchange-timeout`, `KmipKit:ExchangeTimeout`: 120 seconds by default). After that it is as if the KMS did not answer."
-msgstr "Сервер может отдать больше объектов, чем тех, у которых есть это имя, и о каждом делается запрос. Начиная с 1.6.0, Spring Boot и ASP.NET Core перебирают их не дольше, чем может занять запрос (`kmipkit.exchange-timeout`, `KmipKit:ExchangeTimeout`: по умолчанию 120 секунд). После этого считается, что KMS не ответила."
+msgstr "Сервер может отдать больше объектов, чем тех, у которых есть это имя, и о каждом делается запрос. Начиная с 1.6.0, Spring Boot и ASP.NET Core перебирают их не дольше, чем может занять запрос (`kmipkit.exchange-timeout`, `KmipKit:ExchangeTimeout`: по умолчанию 120 секунд). После этого считается, что KMS не ответил."
 
 #: docs/config-secrets.md
 msgid "What it may be"
@@ -11831,7 +11831,7 @@ msgstr "Уничтожает ключ. Ни один сервер не унич�
 
 #: docs/cli/key.md
 msgid "**It cannot be undone**: what only that key opens is lost for ever, backups included."
-msgstr "**Это нельзя отменить**: то, что открывает только этот ключ, теряется навсегда, включая резервные копии."
+msgstr "**Это нельзя отменить**: то, что можно открыть только этим ключом, теряется навсегда, включая резервные копии."
 
 #: docs/cli/key.md
 msgid "Replaces a key with a new one of the same kind: *Re-key*, or *Re-key Key Pair* given the private key of a pair. The old key stays, to decrypt what it encrypted. To rotate by a policy's recipe, see `kmipkit policy rotate`."
@@ -11843,7 +11843,7 @@ msgstr "Выводит ключ из эксплуатации, в каком б�
 
 #: docs/cli/key.md
 msgid "**It cannot be undone**: it destroys the key, and what only that key opens is lost for ever, backups included. It asks first; `--dry-run` shows the first of its requests that changes something, and sends none."
-msgstr "**Это нельзя отменить**: ключ уничтожается, и то, что открывает только этот ключ, теряется навсегда, включая резервные копии. Сначала команда спрашивает; `--dry-run` показывает первый из её запросов, который что-то меняет, и не отправляет ни одного."
+msgstr "**Это нельзя отменить**: ключ уничтожается, и то, что можно открыть только этим ключом, теряется навсегда, включая резервные копии. Сначала команда спрашивает; `--dry-run` показывает первый из её запросов, который что-то меняет, и не отправляет ни одного."
 
 #: docs/cli/key.md
 msgid "Removes an object and all that the server knows of it (*Obliterate*, only in KMIP 3.0). A destroyed key leaves its attributes, so that it is known that there was one; an obliterated one leaves nothing, and its identifier is free again."
@@ -12115,7 +12115,7 @@ msgstr "Без `--replace` объект, который там уже есть, 
 
 #: docs/cli/stored.md
 msgid "`--replace` cannot be undone: the object that the server had with that identifier is lost, and with it what only that key could open, if it was another. Make a backup of it before."
-msgstr "`--replace` нельзя отменить: объект, который был на сервере с этим идентификатором, теряется, а вместе с ним, если это был другой, и то, что мог открыть только он. Сначала сделайте его резервную копию."
+msgstr "`--replace` нельзя отменить: объект, который был на сервере с этим идентификатором, теряется, а вместе с ним, если это был другой ключ, и то, что можно было открыть только им. Сначала сделайте его резервную копию."
 
 #: docs/cli/certificate.md
 msgid "The certificates of the server"
@@ -12979,7 +12979,7 @@ msgstr "Начиная с 1.6.0. Центральный сервер храни�
 
 #: docs/cli/central.md
 msgid "They need no KMS: of the options of the connection, only the server uses some, as its own."
-msgstr "KMS им не нужна: некоторые из параметров соединения использует только сервер, как свои собственные."
+msgstr "KMS им не нужен: некоторые из параметров соединения использует только сервер, как свои собственные."
 
 #: docs/cli/central.md
 msgid "Runs until you stop it (Ctrl-C). It writes `listening on ADDRESS` on standard output, and its log on standard error: each version published or left out, each connection and what each program answers. `KMIPKIT_LOG=debug` says more, and `KMIPKIT_LOG=warn` less."
@@ -14235,7 +14235,7 @@ msgstr "Объявление ключей"
 
 #: docs/kubernetes.md
 msgid "The operator looks for an object with that name and makes it if there is none. One that is there is compared with the declaration and taken: KMIP does not say who made it, so give the team names that no other client of that KMS can give to an object. In place of `symmetricKey`:"
-msgstr "Оператор ищет объект с этим именем и создаёт его, если такого нет. Имеющийся сравнивается с объявлением и берётся: KMIP не говорит, кто его создал, поэтому дайте команде имена, которые ни один другой клиент этой KMS не может дать объекту. Вместо `symmetricKey`:"
+msgstr "Оператор ищет объект с этим именем и создаёт его, если такого нет. Имеющийся сравнивается с объявлением и берётся: KMIP не говорит, кто его создал, поэтому дайте команде имена, которые ни один другой клиент этого KMS не может дать объекту. Вместо `symmetricKey`:"
 
 #: docs/kubernetes.md
 msgid "A private key, with the name `spec.name`, and its public key"
@@ -14247,7 +14247,7 @@ msgstr "[key-pair.yaml](1)"
 
 #: docs/kubernetes.md
 msgid "A secret of yours, read once from a Secret and registered. That Secret can be deleted when the resource is Ready. If the KMS has one of that name already, it must be of the same type and have the same value (from 1.6.0 on)"
-msgstr "Ваш секрет, один раз прочитанный из Secret и зарегистрированный. Когда ресурс в состоянии Ready, этот Secret можно удалить Если в KMS уже есть объект с этим именем, он должен быть того же типа и с тем же значением (начиная с 1.6.0)"
+msgstr "Ваш секрет, один раз прочитанный из Secret и зарегистрированный. Когда ресурс в состоянии Ready, этот Secret можно удалить. Если в KMS уже есть объект с этим именем, он должен быть того же типа и с тем же значением (начиная с 1.6.0)"
 
 #: docs/kubernetes.md
 msgid "[secret-data.yaml](1)"
@@ -14339,7 +14339,7 @@ msgstr "Сервер не принял клиента: см. [соединени
 
 #: docs/kubernetes.md
 msgid "The KMS did not answer in time, or [the look](1) had no time left"
-msgstr "KMS не ответила вовремя, или на [обращение](1) не осталось времени"
+msgstr "KMS не ответил вовремя, или на [обращение](1) не осталось времени"
 
 #: docs/kubernetes.md
 msgid "A message has 1024 characters at most, and so has an identifier that the KMS gives: a longer one is refused. What the object may do beyond what was declared is in `status.extraUsage`; it is not an error."
@@ -14419,7 +14419,7 @@ msgstr "Сколько ресурсов может занять одно про�
 
 #: docs/kubernetes.md
 msgid "From 1.6.0 on. One operator, and one provider in each node, serve every namespace, and each namespace names its own KMS. So that one that is slow, or gives too much, costs the others nothing, each look at a KMS has a limit. Whoever runs the program sets them, in its environment; nothing in a namespace changes them:"
-msgstr "Начиная с 1.6.0. Все пространства имён обслуживают один оператор и один провайдер на каждом узле, а каждое пространство имён называет свою KMS. Чтобы медленная KMS или та, что отдаёт слишком много, ничего не стоила остальным, у каждого обращения к KMS есть предел. Пределы задаёт тот, кто запускает программу, в её окружении; ничто в пространстве имён их не меняет:"
+msgstr "Начиная с 1.6.0. Все пространства имён обслуживают один оператор и один провайдер на каждом узле, а каждое пространство имён называет свой KMS. Чтобы медленный KMS или тот, что отдаёт слишком много, ничего не стоила остальным, у каждого обращения к KMS есть предел. Пределы задаёт тот, кто запускает программу, в её окружении; ничто в пространстве имён их не меняет:"
 
 #: docs/kubernetes.md
 msgid "The longest a look at a KMS may take: all the requests for one resource, or for one volume. After it nothing more is asked, and the reason is `KmipTimeout`. The request that is under way ends by the limits of [its connection](1), none of which is longer than this"
@@ -14775,7 +14775,7 @@ msgstr "Сколько может длиться поиск"
 
 #: docs/pkcs11.md
 msgid "From 1.6.0 on. A search is many requests: the pages of a list, and up to four for each object that the module had not seen. Each has the time limits above, and a KMS that answers each one in time may still never end its list. `find-timeout` is for that: it is the time of the whole search, all of it in `C_FindObjectsInit`, and of the search for the key when the module is [a provider of OpenSSL](1)."
-msgstr "Начиная с 1.6.0. Поиск — это много запросов: страницы списка и до четырёх на каждый объект, которого модуль ещё не видел. У каждого действуют ограничения времени, описанные выше, но KMS, которая вовремя отвечает на каждый, может так никогда и не закончить свой список. Для этого есть `find-timeout`: это время поиска целиком, а он весь происходит в `C_FindObjectsInit`, и время поиска ключа, когда модуль работает как [провайдер OpenSSL](1)."
+msgstr "Начиная с 1.6.0. Поиск — это много запросов: страницы списка и до четырёх на каждый объект, которого модуль ещё не видел. У каждого действуют ограничения времени, описанные выше, но KMS, который вовремя отвечает на каждый, может так никогда и не закончить свой список. Для этого есть `find-timeout`: это время поиска целиком, а он весь происходит в `C_FindObjectsInit`, и время поиска ключа, когда модуль работает как [провайдер OpenSSL](1)."
 
 #: docs/pkcs11.md
 msgid "**When it passes, the search is an error and gives nothing**: `CKR_DEVICE_ERROR`, and the log says that it was `find-timeout`. A list that is not whole is never given as if it were. The objects that it had read are remembered, so the next search has fewer to read."
@@ -15239,7 +15239,7 @@ msgstr "Модуль не загружен, или файл не из тех, г
 
 #: docs/pkcs11.md
 msgid "What follows it, if the program prints it; if not, `KMIPKIT_LOG=error` says why. From 1.6.0 on, most often that the key is not in [`keys`](1)"
-msgstr "То, что идёт следом, если программа это печатает; если нет, причину говорит `KMIPKIT_LOG=error` Начиная с 1.6.0, чаще всего — что ключа нет в [`keys`](1)"
+msgstr "То, что идёт следом, если программа это печатает; если нет, причину говорит `KMIPKIT_LOG=error`. Начиная с 1.6.0, чаще всего — что ключа нет в [`keys`](1)"
 
 #: docs/pkcs11.md
 msgid "Decryption with RSA, Ed25519, post-quantum signatures, other modes of AES, HMAC, wrapping and deriving keys, making and destroying objects, the interfaces of PKCS#11 3, and authentication for each use of a key. If a program needs one, open an [issue](1)."
@@ -15403,11 +15403,11 @@ msgstr "Прокси находит ключ по метке, а в KMIP это 
 
 #: docs/aws-external-key-store.md
 msgid "**Use a name that only one key has.** If two have it, the proxy uses the one that the server gives first, and says nothing. That order may change, and what one key encrypted, the other does not decrypt. Not every server refuses a second key with the name of another."
-msgstr "**Используйте имя, которое есть только у одного ключа.** Если оно есть у двух, прокси берёт тот, который сервер отдаёт первым, и ничего об этом не говорит. Порядок может измениться, а то, что зашифровал один ключ, другой не расшифрует. Не каждый сервер отклоняет второй ключ с именем другого."
+msgstr "**Используйте имя, которое есть только у одного ключа.** Если оно есть у двух, прокси берёт тот, который сервер отдаёт первым, и ничего об этом не говорит. Порядок может измениться, а то, что зашифровано одним ключом, другим не расшифровать. Не каждый сервер отклоняет второй ключ с именем другого."
 
 #: docs/aws-external-key-store.md
 msgid "**Never rotate this key in the KMIP server.** *Re-key* gives the name to the new key, and what the old one encrypted no longer opens. Turn off any automatic rotation. To change it, make another key with another name, and a new KMS key in AWS with it."
-msgstr "**Никогда не ротируйте этот ключ на сервере KMIP.** *Re-key* передаёт имя новому ключу, и то, что зашифровал старый, больше не открывается. Выключите любую автоматическую ротацию. Чтобы сменить его, создайте другой ключ с другим именем и новый ключ KMS в AWS с ним."
+msgstr "**Никогда не ротируйте этот ключ на сервере KMIP.** *Re-key* передаёт имя новому ключу, и то, что зашифровано старым, больше не открывается. Выключите любую автоматическую ротацию. Чтобы сменить его, создайте другой ключ с другим именем и новый ключ KMS в AWS с ним."
 
 #: docs/aws-external-key-store.md
 msgid "2. The user of the KMIP server"
@@ -16295,7 +16295,7 @@ msgstr "*Destroy*, ответ которого он и возвращает."
 
 #: docs/shortcuts.md
 msgid "**The object is destroyed, and that cannot be undone**: what only that key opens is lost."
-msgstr "**Объект уничтожается, и отменить это нельзя**: то, что открывает только этот ключ, потеряно."
+msgstr "**Объект уничтожается, и отменить это нельзя**: то, что можно открыть только этим ключом, потеряно."
 
 #: docs/shortcuts.md
 msgid "An object whose state the server does not give is destroyed without revoking it. The first request that fails ends the call with its error, and what was done stays done."
@@ -17839,7 +17839,7 @@ msgstr "Клиент ищет имя, к которому подключаетс
 
 #: docs/tls-recipes.md
 msgid "RFC 9525 no longer takes the *Common Name*. From 1.6.0 on a setting asks for that rule, and a certificate without a host name in its *Subject Alternative Name* is then refused, with an error that says so. It is off by default; turn it on once the certificate of your KMS has its name there:"
-msgstr "RFC 9525 больше не принимает *Common Name*. Начиная с 1.6.0 этого правила требует настройка, и тогда сертификат без имени хоста в *Subject Alternative Name* отклоняется с ошибкой, которая об этом говорит. По умолчанию она выключена; включите её, когда имя в сертификате вашей KMS будет там:"
+msgstr "RFC 9525 больше не принимает *Common Name*. Начиная с 1.6.0 этого правила требует настройка, и тогда сертификат без имени хоста в *Subject Alternative Name* отклоняется с ошибкой, которая об этом говорит. По умолчанию она выключена; включите её, когда имя в сертификате вашего KMS будет там:"
 
 #: docs/tls-recipes.md
 msgid "C, C++, Python"
@@ -19851,7 +19851,7 @@ msgstr "При проверке подписи у KMS запрашивается
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Count on the KMS to answer"
-msgstr "Учитывайте, что для этого KMS должна отвечать"
+msgstr "Учитывайте, что для этого KMS должен отвечать"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The objects of a volume have 1 MiB, all together"

@@ -595,7 +595,7 @@ msgstr "Wrapping Key ID"
 
 #: docs/vendors.md
 msgid "The key that wraps the new object"
-msgstr "Ключ, который обёртывает новый объект"
+msgstr "Ключ, которым обёрнут новый объект"
 
 #: docs/vendors.md
 msgid "PGP User ID"

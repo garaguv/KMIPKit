@@ -59,7 +59,7 @@
 | Всё, что выделено курсивом и пишется с прописной буквы: *Create*, *Unique Identifier*, *Active* | Это имена из стандарта KMIP. Так они выглядят в спецификации, в трассировках и в ошибках. |
 | Типы KMIP: Text String, Byte String, Date Time, Big Integer | Так же. |
 | Всё, что оформлено как `код`, команды, имена настроек и файлов, тексты ошибок | Читатель ищет их в том виде, в каком их вывела программа. |
-| KMS, HSM, TTLV, TLS, mTLS, PKCS#11, JWT, JWK Set, KEM, MAC, IV, nonce, C ABI, BYOK, CRL, PEM, DER | Так говорят и по-русски. |
+| KMS (мужской род: «KMS ответил»), HSM, TTLV, TLS, mTLS, PKCS#11, JWT, JWK Set, KEM, MAC, IV, nonce, C ABI, BYOK, CRL, PEM, DER | Так говорят и по-русски. |
 | guard, feature (в Cargo), future, wheel, workflow, pull request, commit | Русские варианты длиннее или понятны хуже; guard ещё и имя класса во всех языках. Не склоняются. |
 | Rust, Java, Spring Boot, Terraform и другие названия продуктов | Имена собственные. |
 
@@ -272,5 +272,15 @@
 | target (a file that is written) | файл назначения |
 | to cost (a setting, in time or calls) | стоить |
 | unread (an item, a payload) | без разбора |
+| asset, principal, sink, surface (of the threat model) | ценность, субъект, приёмник, поверхность |
+| at most | не больше |
+| constraints, defaults (of a server) | ограничения, значения по умолчанию |
+| look (at a KMS, of the operator) | обращение |
+| namespace | пространство имён |
+| TLS session, reusing a session | сессия TLS, повторное использование сессии |
+| to let in, to get in (a listener) | впустить, войти |
+| to migrate, migration (of a key) | выполнить миграцию, миграция |
+| a program with more rights than who started it (setuid) | больше прав, чем у того, кто её запустил |
+| seed | seed |
 
-**Что чем защищено.** «Ключ, который защищает ключ KMS» читается в обе стороны: пишем «ключ, который защищён ключом KMS» (a key that a KMS key protects).
+**Что чем защищено.** «Ключ, который защищает ключ KMS» читается в обе стороны: пишем «ключ, который защищён ключом KMS» (a key that a KMS key protects). Так же с *open*, *encrypt*, *sign*, *wrap* и *replace*, когда по-русски именительный и винительный падежи совпадают: не «то, что открывает только этот ключ», а «то, что можно открыть только этим ключом»; не «ключ, который заменяет новый», а «ключ, на смену которому приходит новый».

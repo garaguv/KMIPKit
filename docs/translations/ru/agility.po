@@ -1119,7 +1119,7 @@ msgstr "Всё это делает [`policy_migrate.c`](1), с политико�
 
 #: docs/c/agility.md
 msgid "What the old key encrypted, `kept`, under the new one:"
-msgstr "То, что зашифровал старый ключ, `kept`, — под новым:"
+msgstr "То, что зашифровано старым ключом, `kept`, — под новым:"
 
 #: docs/c/agility.md
 msgid "Two signatures, and whether both are good:"
@@ -5691,7 +5691,7 @@ msgstr "Правило ищет своё поле **в любом месте п�
 
 #: docs/agility/policy-format.md
 msgid "**The algorithm of the key that wraps another is not that of the key.** A *Register* or an *Import* of a wrapped key may say, in its *Key Wrapping Data*, the *Cryptographic Algorithm* of the key that wraps it. A rule with `operations` or `object_types` judges the key itself and does not look at that one, and neither does any rule's `when`, nor a `fill`. A rule with neither is about all that the request says, and does look at it: to refuse what is wrapped with 3DES, deny 3DES in a rule without `operations`. Up to 1.1.0 of the crate, the C library and the Go module, and up to 1.2.0 of the other packages, every rule looked at it. The rest of the *Key Wrapping Data* (its *Block Cipher Mode*, its *Padding Method*) is looked at by every rule, as any field."
-msgstr "**Алгоритм ключа, который обёртывает другой, — это не алгоритм самого ключа.** *Register* или *Import* обёрнутого ключа может называть в *Key Wrapping Data* *Cryptographic Algorithm* обёртывающего. Правило с `operations` или `object_types` судит сам ключ и на тот алгоритм не смотрит, как не смотрит и `when` любого правила, и `fill`. Правило без того и другого относится ко всему, что говорит запрос, и на него смотрит: чтобы отклонять то, что обёрнуто с 3DES, запретите 3DES в правиле без `operations`. До 1.1.0 включительно у крейта, библиотеки C и модуля Go и до 1.2.0 включительно у остальных пакетов на него смотрело каждое правило. На остальное в *Key Wrapping Data* (*Block Cipher Mode*, *Padding Method*) смотрит каждое правило, как на любое поле."
+msgstr "**Алгоритм обёртывающего ключа — это не алгоритм ключа, который им обёрнут.** *Register* или *Import* обёрнутого ключа может называть в *Key Wrapping Data* *Cryptographic Algorithm* обёртывающего. Правило с `operations` или `object_types` судит сам ключ и на тот алгоритм не смотрит, как не смотрит и `when` любого правила, и `fill`. Правило без того и другого относится ко всему, что говорит запрос, и на него смотрит: чтобы отклонять то, что обёрнуто с 3DES, запретите 3DES в правиле без `operations`. До 1.1.0 включительно у крейта, библиотеки C и модуля Go и до 1.2.0 включительно у остальных пакетов на него смотрело каждое правило. На остальное в *Key Wrapping Data* (*Block Cipher Mode*, *Padding Method*) смотрит каждое правило, как на любое поле."
 
 #: docs/agility/policy-format.md
 msgid "A value that may be a secret (a *Password*, any bytes) is compared all the same, and what a rule says of it has `(hidden)` in its place. Bytes are written in hexadecimal, whole, with `0x` before them or not (`IV/Counter/Nonce`, `deny: 0x000000000000000000000000`); a Big Integer, as the *Public Exponent* of an RSA key registered in its parts, as a whole number (`deny: 3`) or in hexadecimal after `0x` (both from 1.6.0 on). A field that is a structure (*Cryptographic Parameters*) has no value to compare: write the rule on the field inside it."
@@ -6619,7 +6619,7 @@ msgstr "**Источник** по алгоритмам, если это не NIS
 
 #: docs/agility/packs/pci-dss.md
 msgid "**Which keys it applies to.** PCI DSS asks for this of keys that protect account data; the pack looks at every key the program makes. If yours have a name of their own, add `names: [cards-*]` to the rules."
-msgstr "**К каким ключам она относится.** PCI DSS требует этого для ключей, которые защищают данные платёжных карт; набор смотрит на каждый ключ, который создаёт программа. Если у ваших есть собственные имена, добавьте в правила `names: [cards-*]`."
+msgstr "**К каким ключам она относится.** PCI DSS требует этого для ключей, защищающих данные платёжных карт; набор смотрит на каждый ключ, который создаёт программа. Если у ваших есть собственные имена, добавьте в правила `names: [cards-*]`."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**When 128 bits stops being a recommendation** for you."
