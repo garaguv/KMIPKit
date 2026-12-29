@@ -3011,815 +3011,815 @@ msgstr "Ce garde met fin au ticket quand il sort de sa portée, y compris quand 
 
 #: docs/rust/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate."
-msgstr ""
+msgstr "**Obligatoire.** *Ticket* à invalider."
 
 #: docs/rust/operations/logout.md
 msgid "**The ticket already expired**: there is nothing left to end, and a refusal needs no action."
-msgstr ""
+msgstr "**Le ticket a déjà expiré** : il n'y a plus rien à terminer, et un refus ne demande aucune action."
 
 #: docs/rust/operations/logout.md
 msgid "[Login](1), [Delegated Login](2)."
-msgstr ""
+msgstr "[Login](1), [Delegated Login](2)."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Rust)"
-msgstr ""
+msgstr "Set Endpoint Role (Rust)"
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "After it, the server sends requests on the same connection and the client answers them, which lets a server reach a client that nobody can connect to. The library sends it when a program asks to serve on its connection, and goes on to answer: a program hardly ever sends it itself."
-msgstr ""
+msgstr "Après elle, le serveur envoie des requêtes sur la même connexion et le client y répond, ce qui permet à un serveur d'atteindre un client auquel personne ne peut se connecter. La bibliothèque l'envoie quand un programme demande à servir sur sa connexion, puis se met à répondre : un programme ne l'envoie presque jamais lui-même."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "The usual way is `serve`: it sends this operation and then answers the requests of the server with your handler ([Answering the server](1))."
-msgstr ""
+msgstr "La façon habituelle est `serve` : il envoie cette opération, puis répond aux requêtes du serveur avec votre handler ([Répondre au serveur](1))."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "This uses a client of its own for the server's requests, which waits for them with no time limit, and asks first whether the server has the operation. After each turn it does its own work, if the server gave the role back."
-msgstr ""
+msgstr "Ceci utilise un client à part pour les requêtes du serveur, qui les attend sans limite de temps, et demande d'abord si le serveur a l'opération. Après chaque tour, il fait son propre travail, si le serveur a rendu le rôle."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "`client.set_endpoint_role(EndpointRole::Server)` sends only the request. After it the connection waits for requests from the server, and `Client` has no call to answer them: use `serve`."
-msgstr ""
+msgstr "`client.set_endpoint_role(EndpointRole::Server)` n'envoie que la requête. Après elle, la connexion attend des requêtes du serveur, et `Client` n'a pas d'appel pour y répondre : utilisez `serve`."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "**Required.** *Endpoint Role* the receiver should take."
-msgstr ""
+msgstr "**Obligatoire.** *Endpoint Role* que le destinataire devrait prendre."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "*Endpoint Role* the receiver took."
-msgstr ""
+msgstr "*Endpoint Role* que le destinataire a pris."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "**The connection has to stay open**: with one connection for each request there is nobody to ask."
-msgstr ""
+msgstr "**La connexion doit rester ouverte** : avec une connexion par requête, il n'y a personne à qui demander."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "**Nothing else can be sent meanwhile**: until the roles are exchanged back, this end only answers."
-msgstr ""
+msgstr "**Rien d'autre ne peut être envoyé entre-temps** : jusqu'à ce que les rôles soient échangés de nouveau, cette extrémité ne fait que répondre."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
-msgstr ""
+msgstr "**Tous les serveurs ne l'ont pas** : parmi les serveurs testés, PQCToday KMIP 0.17.0 l'a ; Cosmian KMS 5.30.0 et Utimaco ESKM 8.54.9 la refusent."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "[Put](1), [Notify](2), [Query](3)."
-msgstr ""
+msgstr "[Put](1), [Notify](2), [Query](3)."
 
 #: docs/rust/operations/get-constraints.md
 msgid "Get Constraints (Rust)"
-msgstr ""
+msgstr "Get Constraints (Rust)"
 
 #: docs/rust/operations/get-constraints.md
 msgid "The answer has the *Constraints*: for some object types or groups, the attributes a new object has to have, such as a length. KMIP does not say if a length is the minimum or the only one allowed: ask the maker of the server. It is new in KMIP 2.1."
-msgstr ""
+msgstr "La réponse contient les *Constraints* : pour certains types ou groupes d'objets, les attributs qu'un nouvel objet doit avoir, comme une longueur. KMIP ne dit pas si une longueur est la minimale ou la seule permise : demandez-le à l'éditeur du serveur. C'est nouveau dans KMIP 2.1."
 
 #: docs/rust/operations/get-constraints.md
 msgid "This prints what the server demands of new objects."
-msgstr ""
+msgstr "Ceci affiche ce que le serveur exige des nouveaux objets."
 
 #: docs/rust/operations/get-constraints.md
 msgid "This looks for a *Cryptographic Length* for AES keys before it creates one, and uses it if the planned length is shorter. The user then gets a key instead of an error."
-msgstr ""
+msgstr "Ceci cherche une *Cryptographic Length* pour les clés AES avant d'en créer une, et l'utilise si la longueur prévue est plus courte. L'utilisateur reçoit alors une clé au lieu d'une erreur."
 
 #: docs/rust/operations/get-constraints.md
 msgid "A constraint with no object types is for all of them."
-msgstr ""
+msgstr "Une contrainte sans types d'objet vaut pour tous."
 
 #: docs/rust/operations/get-constraints.md
 msgid "*Constraints* the server applies."
-msgstr ""
+msgstr "*Constraints* que le serveur applique."
 
 #: docs/rust/operations/get-constraints.md
 msgid "**An empty answer**: there are none."
-msgstr ""
+msgstr "**Une réponse vide** : il n'y en a pas."
 
 #: docs/rust/operations/get-constraints.md
 msgid "[Set Constraints](1), [Set Defaults](2)."
-msgstr ""
+msgstr "[Set Constraints](1), [Set Defaults](2)."
 
 #: docs/rust/operations/set-constraints.md
 msgid "Set Constraints (Rust)"
-msgstr ""
+msgstr "Set Constraints (Rust)"
 
 #: docs/rust/operations/set-constraints.md
 msgid "From then on the server refuses what does not keep to them: a key of a length that is not allowed, for example. The request has all of them, not only the ones that change; without any, there are no constraints. It is new in KMIP 2.1."
-msgstr ""
+msgstr "À partir de là, le serveur refuse ce qui ne les respecte pas : une clé d'une longueur qui n'est pas permise, par exemple. La requête les contient toutes, pas seulement celles qui changent ; sans aucune, il n'y a pas de contraintes. C'est nouveau dans KMIP 2.1."
 
 #: docs/rust/operations/set-constraints.md
 msgid "**It is for the whole server**, not for this client, and it replaces them all: those not in the request are gone. Read the current ones first with *Get Constraints*."
-msgstr ""
+msgstr "**C'est pour tout le serveur**, pas pour ce client, et cela les remplace toutes : celles qui ne sont pas dans la requête disparaissent. Lisez d'abord les actuelles avec *Get Constraints*."
 
 #: docs/rust/operations/set-constraints.md
 msgid "This demands 256 bits for AES keys."
-msgstr ""
+msgstr "Ceci exige 256 bits pour les clés AES."
 
 #: docs/rust/operations/set-constraints.md
 msgid "This replaces all the constraints that the server had. It is for an administrator: it changes what every client can create."
-msgstr ""
+msgstr "Ceci remplace toutes les contraintes que le serveur avait. C'est pour un administrateur : cela change ce que chaque client peut créer."
 
 #: docs/rust/operations/set-constraints.md
 msgid "To change one constraint and keep the others, read them all, change the one, and write them all back. Here RSA private keys go to 3072 bits."
-msgstr ""
+msgstr "Pour changer une contrainte et garder les autres, lisez-les toutes, changez celle-là, et réécrivez-les toutes. Ici, les clés privées RSA passent à 3072 bits."
 
 #: docs/rust/operations/set-constraints.md
 msgid "If another administrator writes between the read and the write, that change is lost: KMIP has no lock for it."
-msgstr ""
+msgstr "Si un autre administrateur écrit entre la lecture et l'écriture, son changement est perdu : KMIP n'a pas de verrou pour cela."
 
 #: docs/rust/operations/set-constraints.md
 msgid "*Constraints* to apply from now on."
-msgstr ""
+msgstr "*Constraints* à appliquer désormais."
 
 #: docs/rust/operations/set-constraints.md
 msgid "**The server refuses**: expect to need an administrator's permission."
-msgstr ""
+msgstr "**Le serveur refuse** : attendez-vous à avoir besoin de la permission d'un administrateur."
 
 #: docs/rust/operations/set-constraints.md
 msgid "[Get Constraints](1), [Set Defaults](2)."
-msgstr ""
+msgstr "[Get Constraints](1), [Set Defaults](2)."
 
 #: docs/rust/operations/set-defaults.md
 msgid "Set Defaults (Rust)"
-msgstr ""
+msgstr "Set Defaults (Rust)"
 
 #: docs/rust/operations/set-defaults.md
 msgid "For example, a length of 256 for every AES key that is made without one. The request has all of them, by object type; without any, there are no defaults. *Query* reads them (*Query Defaults Information*). It is new in KMIP 2.1."
-msgstr ""
+msgstr "Par exemple, une longueur de 256 pour chaque clé AES créée sans longueur. La requête les contient toutes, par type d'objet ; sans aucune, il n'y a pas de valeurs par défaut. *Query* les lit (*Query Defaults Information*). C'est nouveau dans KMIP 2.1."
 
 #: docs/rust/operations/set-defaults.md
 msgid "**It is for the whole server**, not for this client, and it replaces them all: those not in the request are gone. Read the current ones first with *Query*."
-msgstr ""
+msgstr "**C'est pour tout le serveur**, pas pour ce client, et cela les remplace toutes : celles qui ne sont pas dans la requête disparaissent. Lisez d'abord les actuelles avec *Query*."
 
 #: docs/rust/operations/set-defaults.md
 msgid "This gives 256 bits to the AES keys that are made without a length."
-msgstr ""
+msgstr "Ceci donne 256 bits aux clés AES créées sans longueur."
 
 #: docs/rust/operations/set-defaults.md
 msgid "This replaces all the defaults that the server had."
-msgstr ""
+msgstr "Ceci remplace toutes les valeurs par défaut que le serveur avait."
 
 #: docs/rust/operations/set-defaults.md
 msgid "To add one default and keep the others, read the current ones with *Query*, add it, and write them all back. Here private keys cannot be read unless the request that creates them says so."
-msgstr ""
+msgstr "Pour ajouter une valeur par défaut et garder les autres, lisez les actuelles avec *Query*, ajoutez-la, et réécrivez-les toutes. Ici, les clés privées ne peuvent pas être lues, sauf si la requête qui les crée le dit."
 
 #: docs/rust/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had."
-msgstr ""
+msgstr "*Defaults Information* : les nouvelles valeurs par défaut. S'il est absent, le serveur supprime toutes les valeurs par défaut qu'il avait."
 
 #: docs/rust/operations/set-defaults.md
 msgid "[Set Constraints](1), [Query](2)."
-msgstr ""
+msgstr "[Set Constraints](1), [Query](2)."
 
 #: docs/rust/operations/pkcs11.md
 msgid "PKCS#11 (Rust)"
-msgstr ""
+msgstr "PKCS#11 (Rust)"
 
 #: docs/rust/operations/pkcs11.md
 msgid "For programs that speak PKCS#11 to a module that is behind a KMIP server. The request has the number of the function and its parameters as bytes, encoded as the *PKCS#11 profile* of KMIP says; the answer, the output as bytes and the return code. The library carries them and does not read them."
-msgstr ""
+msgstr "Pour les programmes qui parlent PKCS#11 à un module placé derrière un serveur KMIP. La requête contient le numéro de la fonction et ses paramètres sous forme d'octets, encodés comme le dit le *PKCS#11 profile* de KMIP ; la réponse, la sortie sous forme d'octets et le code de retour. La bibliothèque les transporte et ne les lit pas."
 
 #: docs/rust/operations/pkcs11.md
 msgid "The number of each function and of each return code is a constant of the library. In JSON and XML both are written as that number, in hexadecimal, and read by their name in PKCS#11 too: `C_Initialize`, `OK`."
-msgstr ""
+msgstr "Le numéro de chaque fonction et de chaque code de retour est une constante de la bibliothèque. En JSON et en XML, les deux s'écrivent sous la forme de ce numéro, en hexadécimal, et se lisent aussi par leur nom dans PKCS#11 : `C_Initialize`, `OK`."
 
 #: docs/rust/operations/pkcs11.md
 msgid "This calls `C_Initialize`, the first function of PKCS#11, and reads its return code. A function is named by its place in the list of functions of PKCS#11, which starts at 1: `Pkcs11Function` has them all."
-msgstr ""
+msgstr "Ceci appelle `C_Initialize`, la première fonction de PKCS#11, et lit son code de retour. Une fonction se désigne par sa place dans la liste des fonctions de PKCS#11, qui commence à 1 : `Pkcs11Function` les a toutes."
 
 #: docs/rust/operations/pkcs11.md
 msgid "The call succeeds when the server ran the function. The function itself may have failed: look at the return code."
-msgstr ""
+msgstr "L'appel réussit quand le serveur a exécuté la fonction. La fonction elle-même a peut-être échoué : regardez le code de retour."
 
 #: docs/rust/operations/pkcs11.md
 msgid "An answer may bring a *Correlation Value*: it goes back in the next request, so that the server knows the calls belong together. This starts a session, reads the version of the module and ends it."
-msgstr ""
+msgstr "Une réponse peut apporter une *Correlation Value* : elle repart dans la requête suivante, pour que le serveur sache que les appels vont ensemble. Ceci commence une session, lit la version du module et la termine."
 
 #: docs/rust/operations/pkcs11.md
 msgid "*PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent)."
-msgstr ""
+msgstr "*PKCS#11 Interface* : le nom de l'interface (celle par défaut de PKCS#11 3.0, s'il est absent)."
 
 #: docs/rust/operations/pkcs11.md
 msgid "**Required.** *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1."
-msgstr ""
+msgstr "**Obligatoire.** *PKCS#11 Function* : la fonction, par sa place dans la liste des fonctions de PKCS#11 3.0, à partir de 1."
 
 #: docs/rust/operations/pkcs11.md
 msgid "*Correlation Value*: the one an earlier response had, if any; it must be sent back."
-msgstr ""
+msgstr "*Correlation Value* : celle qu'avait une réponse précédente, s'il y en a une ; elle doit être renvoyée."
 
 #: docs/rust/operations/pkcs11.md
 msgid "*PKCS#11 Input Parameters*, encoded as the PKCS#11 profile says."
-msgstr ""
+msgstr "*PKCS#11 Input Parameters*, encodés comme le dit le profil PKCS#11."
 
 #: docs/rust/operations/pkcs11.md
 msgid "*PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1."
-msgstr ""
+msgstr "*PKCS#11 Function* : la fonction, par sa place dans la liste des fonctions de PKCS#11 3.0, à partir de 1."
 
 #: docs/rust/operations/pkcs11.md
 msgid "*Correlation Value*: a value of the server's, which the next request must send back."
-msgstr ""
+msgstr "*Correlation Value* : une valeur du serveur, que la requête suivante doit renvoyer."
 
 #: docs/rust/operations/pkcs11.md
 msgid "*PKCS#11 Output Parameters*, encoded as the PKCS#11 profile says."
-msgstr ""
+msgstr "*PKCS#11 Output Parameters*, encodés comme le dit le profil PKCS#11."
 
 #: docs/rust/operations/pkcs11.md
 msgid "*PKCS#11 Return Code*: a `CK_RV` value."
-msgstr ""
+msgstr "*PKCS#11 Return Code* : une valeur `CK_RV`."
 
 #: docs/rust/operations/pkcs11.md
 msgid "**The return code is not an error of KMIP**: a function that fails is a successful answer with another code than `CKR_OK`."
-msgstr ""
+msgstr "**Le code de retour n'est pas une erreur de KMIP** : une fonction qui échoue est une réponse réussie avec un autre code que `CKR_OK`."
 
 #: docs/rust/operations/pkcs11.md
 msgid "**The correlation value has to be sent back**: the one an answer brings goes in the next request."
-msgstr ""
+msgstr "**La valeur de corrélation doit être renvoyée** : celle qu'apporte une réponse va dans la requête suivante."
 
 #: docs/rust/operations/pkcs11.md
 msgid "**None of the servers tested carried it out**: Cosmian KMS 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 does not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP."
-msgstr ""
+msgstr "**Aucun des serveurs testés ne l'a exécutée** : Cosmian KMS 5.30.0 demande un Crypto Officer qui n'était pas configuré, Utimaco ESKM 8.54.9 ne l'a pas, et ce que répond PQCToday KMIP 0.17.0 n'est pas du KMIP valide."
 
 #: docs/rust/operations/interop.md
 msgid "Interop (Rust)"
-msgstr ""
+msgstr "Interop (Rust)"
 
 #: docs/rust/operations/interop.md
 msgid "For the interoperability tests of OASIS: the client says that a test case begins or has ended, and *Reset* takes the server back to the state it had when the tests began. A server in production must not have it."
-msgstr ""
+msgstr "Pour les tests d'interopérabilité d'OASIS : le client dit qu'un cas de test commence ou a fini, et *Reset* ramène le serveur à l'état qu'il avait au début des tests. Un serveur en production ne doit pas l'avoir."
 
 #: docs/rust/operations/interop.md
 msgid "***Reset* may empty the server**: never send it to one with keys that matter."
-msgstr ""
+msgstr "***Reset* peut vider le serveur** : ne l'envoyez jamais à un serveur qui a des clés qui comptent."
 
 #: docs/rust/operations/interop.md
 msgid "This tells a test server that a test case starts, and then that it ends."
-msgstr ""
+msgstr "Ceci indique à un serveur de test qu'un cas de test commence, puis qu'il finit."
 
 #: docs/rust/operations/interop.md
 msgid "This small runner puts the server in its first state before each case, and ends the case also when it fails, so that the next one can run."
-msgstr ""
+msgstr "Ce petit programme met le serveur dans son état initial avant chaque cas, et termine le cas même quand il échoue, pour que le suivant puisse s'exécuter."
 
 #: docs/rust/operations/interop.md
 msgid "**Required.** *Interop Function*: begin, end or reset."
-msgstr ""
+msgstr "**Obligatoire.** *Interop Function* : begin, end ou reset."
 
 #: docs/rust/operations/interop.md
 msgid "**Required.** *Interop Identifier*: the name of the test case."
-msgstr ""
+msgstr "**Obligatoire.** *Interop Identifier* : le nom du cas de test."
 
 #: docs/rust/operations/interop.md
 msgid "**The server refuses it**: that is how it should be outside a test."
-msgstr ""
+msgstr "**Le serveur la refuse** : c'est ainsi que cela devrait être en dehors d'un test."
 
 #: docs/rust/operations/interop.md
 msgid "[Query](1), [Log](2)."
-msgstr ""
+msgstr "[Query](1), [Log](2)."
 
 #: docs/rust/operations/poll.md
 msgid "Poll (Rust)"
-msgstr ""
+msgstr "Poll (Rust)"
 
 #: docs/rust/operations/poll.md
 msgid "A request sent with an *Asynchronous Indicator* may be answered with an *Asynchronous Correlation Value* instead of a result. *Poll* asks for that result: it is pending, or it is the answer the request would have had."
-msgstr ""
+msgstr "À une requête envoyée avec un *Asynchronous Indicator*, le serveur peut répondre avec une *Asynchronous Correlation Value* au lieu d'un résultat. *Poll* demande ce résultat : il est en attente, ou c'est la réponse que la requête aurait eue."
 
 #: docs/rust/operations/poll.md
 msgid "This lets the server create a key later, and asks every second until it is done."
-msgstr ""
+msgstr "Ceci laisse le serveur créer une clé plus tard, et demande chaque seconde jusqu'à ce que ce soit fait."
 
 #: docs/rust/operations/poll.md
 msgid "This waits for an RSA pair at most one minute, with longer and longer pauses, and then cancels the request. Use it when a slow server must not stop the program."
-msgstr ""
+msgstr "Ceci attend une paire RSA au plus une minute, avec des pauses de plus en plus longues, puis annule la requête. À utiliser quand un serveur lent ne doit pas arrêter le programme."
 
 #: docs/rust/operations/poll.md
 msgid "The pair may exist even after the cancel, if it was too late: [Cancel](1) shows what to do."
-msgstr ""
+msgstr "La paire peut exister même après l'annulation, si elle est arrivée trop tard : [Cancel](1) montre quoi faire."
 
 #: docs/rust/operations/poll.md
 msgid "`response(version)` (from 1.5.0 on) reads the answer in the version it is given, that of the connection, with all that came with it: the fields of a vendor, the message as it arrived and the attributes that were not read. `payload(version)` reads only the fields of the operation; the rest stays in the `PollResponse`."
-msgstr ""
+msgstr "`response(version)` (à partir de la 1.5.0) lit la réponse dans la version qu'on lui donne, celle de la connexion, avec tout ce qui est venu avec elle : les champs d'un fournisseur, le message tel qu'il est arrivé et les attributs qui n'ont pas été lus. `payload(version)` ne lit que les champs de l'opération ; le reste demeure dans la `PollResponse`."
 
 #: docs/rust/operations/poll.md
 msgid "**Required.** *Asynchronous Correlation Value* of the request polled."
-msgstr ""
+msgstr "**Obligatoire.** *Asynchronous Correlation Value* de la requête interrogée."
 
 #: docs/rust/operations/poll.md
 msgid "The fields of the payload, except those with a vendor's tag."
-msgstr ""
+msgstr "Les champs de la charge utile, sauf ceux qui ont un tag de fournisseur."
 
 #: docs/rust/operations/poll.md
 msgid "**Asking without a pause**: wait between one and the next."
-msgstr ""
+msgstr "**Demander sans pause** : attendez entre une demande et la suivante."
 
 #: docs/rust/operations/poll.md
 msgid "**A limit looked at between requests**: one on its way can take as long as the timeout of the connection."
-msgstr ""
+msgstr "**Une limite vérifiée entre les requêtes** : une requête en chemin peut durer autant que le délai d'attente de la connexion."
 
 #: docs/rust/operations/poll.md
 msgid "**The value may be of no use twice**: once the result is given, the server may forget it."
-msgstr ""
+msgstr "**La valeur peut ne pas servir deux fois** : une fois le résultat donné, le serveur peut l'oublier."
 
 #: docs/rust/operations/poll.md
 msgid "**The server did it at once**: one that is asked to answer later may not, and the first answer is the result."
-msgstr ""
+msgstr "**Le serveur l'a fait immédiatement** : un serveur à qui on demande de répondre plus tard peut ne pas le faire, et la première réponse est alors le résultat."
 
 #: docs/rust/operations/poll.md
 msgid "[Cancel](1), [Process](2), [Query Asynchronous Requests](3)."
-msgstr ""
+msgstr "[Cancel](1), [Process](2), [Query Asynchronous Requests](3)."
 
 #: docs/rust/operations/cancel.md
 msgid "Cancel (Rust)"
-msgstr ""
+msgstr "Cancel (Rust)"
 
 #: docs/rust/operations/cancel.md
 msgid "The answer has a *Cancellation Result*: *Canceled*, *Unable to Cancel*, *Completed* (it was already done), *Failed* or *Unavailable* (the server knows no such request)."
-msgstr ""
+msgstr "La réponse a un *Cancellation Result* : *Canceled*, *Unable to Cancel*, *Completed* (c'était déjà fait), *Failed* ou *Unavailable* (le serveur ne connaît pas cette requête)."
 
 #: docs/rust/operations/cancel.md
 msgid "This stops a request that the server is still working on, and prints what happened to it."
-msgstr ""
+msgstr "Ceci arrête une requête sur laquelle le serveur travaille encore, et affiche ce qu'elle est devenue."
 
 #: docs/rust/operations/cancel.md
 msgid "The answer to *Cancel* is not always that the request was canceled: it may have finished first. This handles each result for a *Create* with a name, and looks for the key if it may exist."
-msgstr ""
+msgstr "La réponse à *Cancel* n'est pas toujours que la requête a été annulée : elle a peut-être fini avant. Ceci traite chaque résultat pour un *Create* avec un nom, et cherche la clé si elle peut exister."
 
 #: docs/rust/operations/cancel.md
 msgid "**Required.** *Asynchronous Correlation Value* of the request to cancel."
-msgstr ""
+msgstr "**Obligatoire.** *Asynchronous Correlation Value* de la requête à annuler."
 
 #: docs/rust/operations/cancel.md
 msgid "*Asynchronous Correlation Value* of the request."
-msgstr ""
+msgstr "*Asynchronous Correlation Value* de la requête."
 
 #: docs/rust/operations/cancel.md
 msgid "*Cancellation Result*: whether it was cancelled."
-msgstr ""
+msgstr "*Cancellation Result* : dit si elle a été annulée."
 
 #: docs/rust/operations/cancel.md
 msgid "**Looking only at whether the call failed**: the answer may be that it was not canceled."
-msgstr ""
+msgstr "**Regarder seulement si l'appel a échoué** : la réponse peut être qu'elle n'a pas été annulée."
 
 #: docs/rust/operations/cancel.md
 msgid "**What was half done**: after a cancel that did not arrive in time, the object may exist. Look for it."
-msgstr ""
+msgstr "**Ce qui était à moitié fait** : après une annulation qui n'est pas arrivée à temps, l'objet peut exister. Cherchez-le."
 
 #: docs/rust/operations/cancel.md
 msgid "[Poll](1), [Query Asynchronous Requests](2)."
-msgstr ""
+msgstr "[Poll](1), [Query Asynchronous Requests](2)."
 
 #: docs/rust/operations/process.md
 msgid "Process (Rust)"
-msgstr ""
+msgstr "Process (Rust)"
 
 #: docs/rust/operations/process.md
 msgid "The next *Poll* of that request will have its result, and not be pending. It is new in KMIP 2.1."
-msgstr ""
+msgstr "Le prochain *Poll* de cette requête aura son résultat, et ne sera pas en attente. C'est nouveau dans KMIP 2.1."
 
 #: docs/rust/operations/process.md
 msgid "This asks the server to finish a pending request now. The next *Poll* waits for the result instead of answering that it is pending."
-msgstr ""
+msgstr "Ceci demande au serveur de terminer maintenant une requête en attente. Le prochain *Poll* attend le résultat au lieu de répondre qu'elle est en attente."
 
 #: docs/rust/operations/process.md
 msgid "Before a program ends, this finishes every request of this client that is still pending. One that fails does not stop the others."
-msgstr ""
+msgstr "Avant la fin d'un programme, ceci termine toutes les requêtes de ce client qui sont encore en attente. Celle qui échoue n'arrête pas les autres."
 
 #: docs/rust/operations/process.md
 msgid "Each of these *Poll* requests may take as long as the operation itself. The time limit of the client has to allow it."
-msgstr ""
+msgstr "Chacune de ces requêtes *Poll* peut durer autant que l'opération elle-même. La limite de temps du client doit le permettre."
 
 #: docs/rust/operations/process.md
 msgid "**Required.** *Asynchronous Correlation Value* of the request to process."
-msgstr ""
+msgstr "**Obligatoire.** *Asynchronous Correlation Value* de la requête à traiter."
 
 #: docs/rust/operations/process.md
 msgid "**It does not return the result**: *Poll* does."
-msgstr ""
+msgstr "**Elle ne renvoie pas le résultat** : c'est *Poll* qui le fait."
 
 #: docs/rust/operations/process.md
 msgid "**The requests before it in the same batch** may have to be done first."
-msgstr ""
+msgstr "**Les requêtes qui la précèdent dans le même lot** peuvent devoir être faites d'abord."
 
 #: docs/rust/operations/process.md
 msgid "[Poll](1), [Cancel](2), [Query Asynchronous Requests](3)."
-msgstr ""
+msgstr "[Poll](1), [Cancel](2), [Query Asynchronous Requests](3)."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Rust)"
-msgstr ""
+msgstr "Query Asynchronous Requests (Rust)"
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "With nothing in the request, all of this client's; with correlation values or operations, those alone. Each comes with its state. It finds again the requests of a program that was stopped. It is new in KMIP 2.1."
-msgstr ""
+msgstr "Sans rien dans la requête, toutes celles de ce client ; avec des valeurs de corrélation ou des opérations, celles-là seulement. Chacune vient avec son état. L'opération retrouve les requêtes d'un programme qui a été arrêté. C'est nouveau dans KMIP 2.1."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "This lists the requests of this client that the server performs later."
-msgstr ""
+msgstr "Ceci liste les requêtes de ce client que le serveur exécute plus tard."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "A program that was stopped does not have its correlation values any more. This asks only for its *Create* requests, and waits for the ones that are not finished."
-msgstr ""
+msgstr "Un programme qui a été arrêté n'a plus ses valeurs de corrélation. Ceci ne demande que ses requêtes *Create*, et attend celles qui ne sont pas terminées."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "`submission_date` is in microseconds since 1970. A program that did keep its values asks for those alone, in `asynchronous_correlation_values`."
-msgstr ""
+msgstr "`submission_date` est en microsecondes depuis 1970. Un programme qui a gardé ses valeurs ne demande que celles-là, dans `asynchronous_correlation_values`."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests."
-msgstr ""
+msgstr "*Asynchronous Correlation Values* : ces requêtes seulement."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations."
-msgstr ""
+msgstr "*Operations* : seulement les requêtes de ces opérations."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches."
-msgstr ""
+msgstr "*Asynchronous Request*, une fois pour chaque requête qui correspond."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "**An empty list**: every result was collected, or the server does not keep them."
-msgstr ""
+msgstr "**Une liste vide** : tous les résultats ont été récupérés, ou le serveur ne les garde pas."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "[Poll](1), [Process](2), [Cancel](3)."
-msgstr ""
+msgstr "[Poll](1), [Process](2), [Cancel](3)."
 
 #: docs/rust/operations/create-user.md
 msgid "Create User (Rust)"
-msgstr ""
+msgstr "Create User (Rust)"
 
 #: docs/rust/operations/create-user.md
 msgid "An object that stands for who uses the server, with its name and, by a *Credential Link*, what it authenticates with. It is new in KMIP 3.0: before, users are managed outside KMIP."
-msgstr ""
+msgstr "Un objet qui représente celui qui utilise le serveur, avec son nom et, par un *Credential Link*, ce avec quoi il s'authentifie. C'est nouveau dans KMIP 3.0 : avant, les utilisateurs se gèrent en dehors de KMIP."
 
 #: docs/rust/operations/create-user.md
 msgid "This creates a user with a name and a link to the credential that the user authenticates with."
-msgstr ""
+msgstr "Ceci crée un utilisateur avec un nom et un lien vers les informations d'identification avec lesquelles il s'authentifie."
 
 #: docs/rust/operations/create-user.md
 msgid "A new user needs a credential and a group. This makes the three in order. If a step fails, it destroys what it made before, so that nothing is left without an owner."
-msgstr ""
+msgstr "Un nouvel utilisateur a besoin d'informations d'identification et d'un groupe. Ceci crée les trois dans l'ordre. Si une étape échoue, il détruit ce qu'il a créé avant, pour que rien ne reste sans propriétaire."
 
 #: docs/rust/operations/create-user.md
 msgid "**The server refuses**: making users is for administrators."
-msgstr ""
+msgstr "**Le serveur refuse** : créer des utilisateurs est réservé aux administrateurs."
 
 #: docs/rust/operations/create-user.md
 msgid "**A user without a credential** cannot authenticate: make the credential first."
-msgstr ""
+msgstr "**Un utilisateur sans informations d'identification** ne peut pas s'authentifier : créez-les d'abord."
 
 #: docs/rust/operations/create-user.md
 msgid "[Create Credential](1), [Create Group](2), [Deactivate](3), [Destroy](4)."
-msgstr ""
+msgstr "[Create Credential](1), [Create Group](2), [Deactivate](3), [Destroy](4)."
 
 #: docs/rust/operations/create-group.md
 msgid "Create Group (Rust)"
-msgstr ""
+msgstr "Create Group (Rust)"
 
 #: docs/rust/operations/create-group.md
 msgid "An object that others join with a *Group Link*. It is new in KMIP 3.0, where it takes the place of the *Object Group* attribute of 2.0 and 2.1."
-msgstr ""
+msgstr "Un objet que d'autres rejoignent avec un *Group Link*. C'est nouveau dans KMIP 3.0, où il prend la place de l'attribut *Object Group* de 2.0 et 2.1."
 
 #: docs/rust/operations/create-group.md
 msgid "This creates a group with a name."
-msgstr ""
+msgstr "Ceci crée un groupe avec un nom."
 
 #: docs/rust/operations/create-group.md
 msgid "An object joins a group with a *Group Link*. This puts a key that already exists in a new group, and then lists the members of the group."
-msgstr ""
+msgstr "Un objet rejoint un groupe avec un *Group Link*. Ceci met une clé qui existe déjà dans un nouveau groupe, puis liste les membres du groupe."
 
 #: docs/rust/operations/create-group.md
 msgid "For a new key, give the link when you create it: `.group_link(...)` on `create_aes_key`."
-msgstr ""
+msgstr "Pour une nouvelle clé, donnez le lien à la création : `.group_link(...)` sur `create_aes_key`."
 
 #: docs/rust/operations/create-group.md
 msgid "**The connection is in 2.0 or 2.1**: the library refuses it before sending anything. There, give the objects an *Object Group*."
-msgstr ""
+msgstr "**La connexion est en 2.0 ou 2.1** : la bibliothèque la refuse avant d'envoyer quoi que ce soit. Là, donnez aux objets un *Object Group*."
 
 #: docs/rust/operations/create-group.md
 msgid "**The server refuses**: making groups may be for administrators."
-msgstr ""
+msgstr "**Le serveur refuse** : créer des groupes peut être réservé aux administrateurs."
 
 #: docs/rust/operations/create-group.md
 msgid "[Create User](1), [Create Credential](2), [Add Attribute](3)."
-msgstr ""
+msgstr "[Create User](1), [Create Credential](2), [Add Attribute](3)."
 
 #: docs/rust/operations/create-credential.md
 msgid "Create Credential (Rust)"
-msgstr ""
+msgstr "Create Credential (Rust)"
 
 #: docs/rust/operations/create-credential.md
 msgid "A password, a certificate or another credential, as an object a user is linked to. It is new in KMIP 3.0."
-msgstr ""
+msgstr "Un mot de passe, un certificat ou d'autres informations d'identification, sous la forme d'un objet auquel un utilisateur est lié. C'est nouveau dans KMIP 3.0."
 
 #: docs/rust/operations/create-credential.md
 msgid "This stores a password as a credential. The password comes from the environment, not from the code."
-msgstr ""
+msgstr "Ceci stocke un mot de passe comme informations d'identification. Le mot de passe vient de l'environnement, pas du code."
 
 #: docs/rust/operations/create-credential.md
 msgid "Link it to a user with [Create User](1)."
-msgstr ""
+msgstr "Liez-les à un utilisateur avec [Create User](1)."
 
 #: docs/rust/operations/create-credential.md
 msgid "This makes a credential for one time passwords of six digits that change every 30 seconds (TOTP). The seed comes from the generator of the server, and the user puts the same seed in an authenticator program."
-msgstr ""
+msgstr "Ceci crée des informations d'identification pour des mots de passe à usage unique de six chiffres qui changent toutes les 30 secondes (TOTP). La graine vient du générateur du serveur, et l'utilisateur met la même graine dans un programme d'authentification."
 
 #: docs/rust/operations/create-credential.md
 msgid "HMAC-SHA1 is what most authenticator programs expect."
-msgstr ""
+msgstr "HMAC-SHA1 est ce qu'attendent la plupart des programmes d'authentification."
 
 #: docs/rust/operations/create-credential.md
 msgid "**Required.** *Credential Type* of the credential."
-msgstr ""
+msgstr "**Obligatoire.** *Credential Type* des informations d'identification."
 
 #: docs/rust/operations/create-credential.md
 msgid "*Attributes* to give the new object."
-msgstr ""
+msgstr "*Attributes* à donner au nouvel objet."
 
 #: docs/rust/operations/create-credential.md
 msgid "**Required.** The credential: a *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* or *Certificate*."
-msgstr ""
+msgstr "**Obligatoire.** Les informations d'identification : une *Password Credential*, une *Device Credential*, une *Hashed Password Credential*, une *OTP Credential* ou un *Certificate*."
 
 #: docs/rust/operations/create-credential.md
 msgid "**The server refuses**: making credentials is for administrators."
-msgstr ""
+msgstr "**Le serveur refuse** : créer des informations d'identification est réservé aux administrateurs."
 
 #: docs/rust/operations/create-credential.md
 msgid "**The type and the credential have to agree**: the *Credential Type* says which structure follows."
-msgstr ""
+msgstr "**Le type et les informations d'identification doivent s'accorder** : le *Credential Type* dit quelle structure suit."
 
 #: docs/rust/operations/create-credential.md
 msgid "[Create User](1), [Create Group](2), [Login](3)."
-msgstr ""
+msgstr "[Create User](1), [Create Group](2), [Login](3)."
 
 #: docs/rust/operations/server/put.md
 msgid "Put, sent by the server (Rust)"
-msgstr ""
+msgstr "Put, envoyé par le serveur (Rust)"
 
 #: docs/rust/operations/server/put.md
 msgid "The server sends a key, a certificate or another object without being asked: a new one, or one that takes the place of another (*Put Function*). The client answers that it has it, with nothing else, or refuses it."
-msgstr ""
+msgstr "Le serveur envoie une clé, un certificat ou un autre objet sans qu'on le lui demande : un nouveau, ou un qui prend la place d'un autre (*Put Function*). Le client répond qu'il l'a, sans rien d'autre, ou le refuse."
 
 #: docs/rust/operations/server/put.md
 msgid "Who sends it"
-msgstr ""
+msgstr "Qui l'envoie"
 
 #: docs/rust/operations/server/put.md
 msgid "The server; the client answers ([how](1))"
-msgstr ""
+msgstr "Le serveur ; c'est le client qui répond ([comment](1))"
 
 #: docs/rust/operations/server/put.md
 msgid "A handler receives each object that the server sends. `Ok(())` tells the server that the client has it."
-msgstr ""
+msgstr "Un handler reçoit chaque objet que le serveur envoie. `Ok(())` dit au serveur que le client l'a."
 
 #: docs/rust/operations/server/put.md
 msgid "A program that the server connects to uses the same handler with a [listener](1)."
-msgstr ""
+msgstr "Un programme auquel le serveur se connecte utilise le même handler avec un [listener](1)."
 
 #: docs/rust/operations/server/put.md
 msgid "This keeps symmetric keys, refuses any other object, and takes out the key that the new one replaces. It answers only after the key is stored: if it answered before and then failed, the server would believe that the client has the key."
-msgstr ""
+msgstr "Ceci garde les clés symétriques, refuse tout autre objet, et retire la clé que la nouvelle remplace. Il ne répond qu'une fois la clé stockée : s'il répondait avant puis échouait, le serveur croirait que le client a la clé."
 
 #: docs/rust/operations/server/put.md
 msgid "The server reads the *Result Reason* and the text of each `Refusal`. A store that writes to disk must also return a `Refusal` when the write fails."
-msgstr ""
+msgstr "Le serveur lit la *Result Reason* et le texte de chaque `Refusal`. Un magasin qui écrit sur disque doit aussi renvoyer un `Refusal` quand l'écriture échoue."
 
 #: docs/rust/operations/server/put.md
 msgid "What the server sends"
-msgstr ""
+msgstr "Ce que le serveur envoie"
 
 #: docs/rust/operations/server/put.md
 msgid "**Required.** *Unique Identifier* of the object."
-msgstr ""
+msgstr "**Obligatoire.** *Unique Identifier* de l'objet."
 
 #: docs/rust/operations/server/put.md
 msgid "**Required.** *Put Function*: whether the object is new or replaces another."
-msgstr ""
+msgstr "**Obligatoire.** *Put Function* : dit si l'objet est nouveau ou en remplace un autre."
 
 #: docs/rust/operations/server/put.md
 msgid "*Replaced Unique Identifier* of the object this one replaces. If the client does not have that object, this one is new to it."
-msgstr ""
+msgstr "*Replaced Unique Identifier* de l'objet que celui-ci remplace. Si le client n'a pas cet objet, celui-ci est nouveau pour lui."
 
 #: docs/rust/operations/server/put.md
 msgid "*Attributes* the server sends with the object."
-msgstr ""
+msgstr "*Attributes* que le serveur envoie avec l'objet."
 
 #: docs/rust/operations/server/put.md
 msgid "What the client answers"
-msgstr ""
+msgstr "Ce que le client répond"
 
 #: docs/rust/operations/server/put.md
 msgid "**Answering before storing it**: the server understands that the client has the object. Store it first."
-msgstr ""
+msgstr "**Répondre avant de le stocker** : le serveur comprend que le client a l'objet. Stockez-le d'abord."
 
 #: docs/rust/operations/server/put.md
 msgid "**Replacing one that is not there**: KMIP says to take it as new."
-msgstr ""
+msgstr "**Remplacer un objet qui n'est pas là** : KMIP dit de le prendre comme nouveau."
 
 #: docs/rust/operations/server/put.md
 msgid "**It is key material from outside**: what arrives is trusted because of the certificate of who sends it. Never accept a server without one."
-msgstr ""
+msgstr "**C'est du matériel de clé venu de l'extérieur** : ce qui arrive est digne de confiance grâce au certificat de celui qui l'envoie. N'acceptez jamais un serveur sans certificat."
 
 #: docs/rust/operations/server/put.md
 msgid "[Notify](1), [Get](2), [Set Endpoint Role](3)."
-msgstr ""
+msgstr "[Notify](1), [Get](2), [Set Endpoint Role](3)."
 
 #: docs/rust/operations/server/notify.md
 msgid "Notify, sent by the server (Rust)"
-msgstr ""
+msgstr "Notify, envoyé par le serveur (Rust)"
 
 #: docs/rust/operations/server/notify.md
 msgid "For a client that keeps a copy of what the server has: the notification has the identifier of the object, the attributes that changed, with their new values, and those that were deleted."
-msgstr ""
+msgstr "Pour un client qui garde une copie de ce que le serveur a : la notification contient l'identifiant de l'objet, les attributs qui ont changé, avec leurs nouvelles valeurs, et ceux qui ont été supprimés."
 
 #: docs/rust/operations/server/notify.md
 msgid "This prints what changed in the objects of the server."
-msgstr ""
+msgstr "Ceci affiche ce qui a changé dans les objets du serveur."
 
 #: docs/rust/operations/server/notify.md
 msgid "A program that keeps copies of keys uses the notification to drop the copy. The next time that it needs the key, it reads it from the server again. The handler does not read it: while it runs, the connection belongs to the server."
-msgstr ""
+msgstr "Un programme qui garde des copies de clés utilise la notification pour abandonner la copie. La prochaine fois qu'il a besoin de la clé, il la relit sur le serveur. Le handler ne la lit pas : pendant qu'il s'exécute, la connexion appartient au serveur."
 
 #: docs/rust/operations/server/notify.md
 msgid "*Attributes* that changed, with their new values; the *Last Change Date* is among them."
-msgstr ""
+msgstr "*Attributes* qui ont changé, avec leurs nouvelles valeurs ; la *Last Change Date* en fait partie."
 
 #: docs/rust/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted."
-msgstr ""
+msgstr "*Attribute Reference*, une fois pour chaque attribut supprimé."
 
 #: docs/rust/operations/server/notify.md
 msgid "**It does not bring the object**: if the key changed, read it with *Get*."
-msgstr ""
+msgstr "**Elle n'apporte pas l'objet** : si la clé a changé, lisez-la avec *Get*."
 
 #: docs/rust/operations/server/notify.md
 msgid "**One may be lost** while the client is not listening: do not count on having seen them all."
-msgstr ""
+msgstr "**Une notification peut se perdre** pendant que le client n'écoute pas : ne comptez pas les avoir toutes vues."
 
 #: docs/rust/operations/server/notify.md
 msgid "[Put](1), [Get Attributes](2), [Set Endpoint Role](3)."
-msgstr ""
+msgstr "[Put](1), [Get Attributes](2), [Set Endpoint Role](3)."
 
 #: docs/rust/operations/server/query.md
 msgid "Query, sent by the server (Rust)"
-msgstr ""
+msgstr "Query, envoyé par le serveur (Rust)"
 
 #: docs/rust/operations/server/query.md
 msgid "The library answers by itself, with the operations it accepts from a server and the object types of the KMIP version. A program can change the answer, for example to say its name."
-msgstr ""
+msgstr "La bibliothèque répond d'elle-même, avec les opérations qu'elle accepte d'un serveur et les types d'objet de la version de KMIP. Un programme peut changer la réponse, par exemple pour dire son nom."
 
 #: docs/rust/operations/server/query.md
 msgid "There is nothing to write: a handler that does not have `on_query` gives the default answer, the operations and the object types that the library accepts."
-msgstr ""
+msgstr "Il n'y a rien à écrire : un handler qui n'a pas `on_query` donne la réponse par défaut, les opérations et les types d'objet que la bibliothèque accepte."
 
 #: docs/rust/operations/server/query.md
 msgid "This handler starts from the default answer, adds who the client is, and takes *Put* out of the operations, because this program only wants notifications. The server then knows it before it sends an object."
-msgstr ""
+msgstr "Ce handler part de la réponse par défaut, ajoute qui est le client, et retire *Put* des opérations, parce que ce programme ne veut que des notifications. Le serveur le sait alors avant d'envoyer un objet."
 
 #: docs/rust/operations/server/query.md
 msgid "**Saying more than is done**: the server will send what the answer lists."
-msgstr ""
+msgstr "**Dire plus que ce qui est fait** : le serveur enverra ce que la réponse liste."
 
 #: docs/rust/operations/server/query.md
 msgid "[Put](1), [Notify](2), [Discover Versions](3)."
-msgstr ""
+msgstr "[Put](1), [Notify](2), [Discover Versions](3)."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Rust)"
-msgstr ""
+msgstr "Discover Versions, envoyé par le serveur (Rust)"
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "The library answers by itself with 3.0, 2.1 and 2.0, or with those of the server's list that it has. There is nothing to write in the program."
-msgstr ""
+msgstr "La bibliothèque répond d'elle-même avec 3.0, 2.1 et 2.0, ou avec celles de la liste du serveur qu'elle a. Il n'y a rien à écrire dans le programme."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "There is nothing to write. While the client serves, the library answers this operation and the handler does not see it."
-msgstr ""
+msgstr "Il n'y a rien à écrire. Pendant que le client sert, la bibliothèque répond à cette opération et le handler ne la voit pas."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "A handler can learn in which version of KMIP the server writes each message: the library calls `on_message` before the requests of the message. Use it to write the version in a log, or to read vendor data that depends on it."
-msgstr ""
+msgstr "Un handler peut savoir dans quelle version de KMIP le serveur écrit chaque message : la bibliothèque appelle `on_message` avant les requêtes du message. À utiliser pour écrire la version dans un log, ou pour lire des données de fournisseur qui en dépendent."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "**No version in common**: the answer is an empty list, and the server has nothing to go on with."
-msgstr ""
+msgstr "**Aucune version en commun** : la réponse est une liste vide, et le serveur n'a rien pour continuer."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "[Query](1), [Put](2)."
-msgstr ""
+msgstr "[Query](1), [Put](2)."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Rust)"
-msgstr ""
+msgstr "Set Endpoint Role, envoyé par le serveur (Rust)"
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "On a connection where the roles were exchanged, the server ends its turn with this operation. The library answers it, stops serving and tells the program, which can send requests again."
-msgstr ""
+msgstr "Sur une connexion où les rôles ont été échangés, le serveur termine son tour avec cette opération. La bibliothèque y répond, cesse de servir et prévient le programme, qui peut de nouveau envoyer des requêtes."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "`serve` returns when the server sends this operation. The same client then sends requests again, on the same connection."
-msgstr ""
+msgstr "`serve` se termine quand le serveur envoie cette opération. Le même client envoie ensuite de nouveau des requêtes, sur la même connexion."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "A program that must always be ready for the server handles both endings. If the server gave the role back, it serves again on the same connection. If the connection was closed or failed, it connects again after a pause."
-msgstr ""
+msgstr "Un programme qui doit toujours être prêt pour le serveur traite les deux fins. Si le serveur a rendu le rôle, il sert de nouveau sur la même connexion. Si la connexion a été fermée ou a échoué, il se connecte de nouveau après une pause."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "With `.timeout(None)`, a server that disappears without closing the connection is not noticed. Give a limit that is longer than the silences you expect, if that matters: `serve` then returns the error."
-msgstr ""
+msgstr "Avec `.timeout(None)`, un serveur qui disparaît sans fermer la connexion ne se remarque pas. Donnez une limite plus longue que les silences que vous attendez, si cela compte : `serve` renvoie alors l'erreur."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "**The server closes the connection instead**: the program is told that too, and it is another ending. Connect again."
-msgstr ""
+msgstr "**Le serveur ferme la connexion à la place** : le programme en est averti aussi, et c'est une autre fin. Connectez-vous de nouveau."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "**On a connection the server opened** there is no role to give back: the client only answers there."
-msgstr ""
+msgstr "**Sur une connexion que le serveur a ouverte**, il n'y a pas de rôle à rendre : là, le client ne fait que répondre."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "[Put](1), [Notify](2)."
-msgstr ""
+msgstr "[Put](1), [Notify](2)."
 
 #: docs/c/operations.md
 msgid "Part of the [C guide](1). KMIP 2.0, 2.1 and 3.0 have 66 operations between them, and each one is a function. A call fills a request, sends it, reads the response if the status is `KMIP_STATUS_OK`, and frees the response in every case:"
-msgstr ""
+msgstr "Fait partie du [guide de C](1). KMIP 2.0, 2.1 et 3.0 ont 66 opérations à eux trois, et chacune est une fonction. Un appel remplit une requête, l'envoie, lit la réponse si le statut est `KMIP_STATUS_OK`, et libère la réponse dans tous les cas :"
 
 #: docs/c/operations.md
 msgid "Each operation below has a page with a basic and an advanced example, its fields and what can go wrong. In the examples:"
-msgstr ""
+msgstr "Chaque opération ci-dessous a une page avec un exemple de base et un exemple avancé, ses champs et ce qui peut mal se passer. Dans les exemples :"
 
 #: docs/c/operations.md
 msgid "`client` is a connection that is open ([connecting](1))."
-msgstr ""
+msgstr "`client` est une connexion ouverte ([se connecter](1))."
 
 #: docs/c/operations.md
 msgid "`error` is a `kmip_error *` that starts as `NULL`. After a failure, print it and free it as above: the examples do not repeat that part."
-msgstr ""
+msgstr "`error` est un `kmip_error *` qui commence à `NULL`. Après un échec, affichez-le et libérez-le comme ci-dessus : les exemples ne répètent pas cette partie."
 
 #: docs/c/operations.md
 msgid "`key`, `private_key`, `public_key` and `id` are identifiers of objects that exist."
-msgstr ""
+msgstr "`key`, `private_key`, `public_key` et `id` sont des identifiants d'objets qui existent."
 
 #: docs/c/operations.md
 msgid "A function that returns a `kmip_status` gives its caller the status and, if a call of the library failed, its error ([errors](1)). When the example itself finds the problem, `error` stays `NULL`, and `kmip_error_message(NULL)` is `NULL`: print `kmip_status_name(status)` then."
-msgstr ""
+msgstr "Une fonction qui renvoie un `kmip_status` donne à l'appelant le statut et, si un appel de la bibliothèque a échoué, son erreur ([erreurs](1)). Quand c'est l'exemple lui-même qui trouve le problème, `error` reste à `NULL`, et `kmip_error_message(NULL)` vaut `NULL` : affichez alors `kmip_status_name(status)`."
 
 #: docs/c/operations.md
 msgid "The header has the same set of names for each operation. For *Create Key Pair*:"
-msgstr ""
+msgstr "Le header a le même ensemble de noms pour chaque opération. Pour *Create Key Pair* :"
 
 #: docs/c/operations.md
 msgid "The request, and how it starts"
-msgstr ""
+msgstr "La requête, et comment elle commence"
 
 #: docs/c/operations.md
 msgid "Send it and wait"
-msgstr ""
+msgstr "L'envoyer et attendre"
 
 #: docs/c/operations.md
 msgid "Add it to a batch, and read its result"
-msgstr ""
+msgstr "L'ajouter à un lot, et lire son résultat"
 
 #: docs/c/operations.md
 msgid "`kmip_batch_add_create_key_pair`, `kmip_batch_get_create_key_pair` ([batches](1))"
-msgstr ""
+msgstr "`kmip_batch_add_create_key_pair`, `kmip_batch_get_create_key_pair` ([lots](1))"
 
 #: docs/c/operations.md
 msgid "Send it without waiting"
-msgstr ""
+msgstr "L'envoyer sans attendre"
 
 #: docs/c/operations.md
 msgid "`kmip_async_create_key_pair` ([the asynchronous pool](1))"
-msgstr ""
+msgstr "`kmip_async_create_key_pair` ([le pool asynchrone](1))"
 
 #: docs/c/operations.md
 msgid "Its number, for `kmip_send` and the like"
-msgstr ""
+msgstr "Son numéro, pour `kmip_send` et les fonctions semblables"
 
 #: docs/c/operations.md
 msgid "The name is the specification's in lower case, with `_` for a space or a hyphen: *Re-key Key Pair* is `kmip_re_key_key_pair`. One is irregular: *PKCS#11* is `kmip_pkcs11` (and `KMIP_PKCS11_REQUEST_INIT`), while its number is `KMIP_OPERATION_PKCS_11`."
-msgstr ""
+msgstr "Le nom est celui de la spécification en minuscules, avec `_` à la place d'une espace ou d'un trait d'union : *Re-key Key Pair* est `kmip_re_key_key_pair`. Un seul est irrégulier : *PKCS#11* est `kmip_pkcs11` (et `KMIP_PKCS11_REQUEST_INIT`), alors que son numéro est `KMIP_OPERATION_PKCS_11`."
 
 #: docs/c/operations.md
 msgid "The fields of each request and response, with what each means, are in [`kmipkit_operations.h`](1); how each kind of field is written is in [how KMIP looks in C](2)."
-msgstr ""
+msgstr "Les champs de chaque requête et de chaque réponse, avec ce que chacun signifie, sont dans [`kmipkit_operations.h`](1) ; comment s'écrit chaque sorte de champ est dans [à quoi ressemble KMIP en C](2)."
 
 #: docs/c/operations.md
 msgid "An operation the connection's KMIP version does not have is refused before anything is sent (`KMIP_STATUS_INVALID_REQUEST`; [versioning.md](1)). An operation the server does not have is refused by the server (`KMIP_STATUS_SERVER`, with the *Result Reason* *Operation Not Supported*)."
-msgstr ""
+msgstr "Une opération que la version de KMIP de la connexion n'a pas est refusée avant tout envoi (`KMIP_STATUS_INVALID_REQUEST` ; [versioning.md](1)). Une opération que le serveur n'a pas est refusée par le serveur (`KMIP_STATUS_SERVER`, avec la *Result Reason* *Operation Not Supported*)."
 
 #: docs/c/operations.md
 msgid "Three operations have a function that fills their request for the usual case: *Create* (`kmip_create_request_set_aes_key`, `kmip_create_request_set_symmetric_key`), *Create Key Pair* (`kmip_create_key_pair_request_set_algorithm`) and *Register* (`kmip_register_request_set_object`). For the others, fill the fields of the request ([shortcuts](1))."
-msgstr ""
+msgstr "Trois opérations ont une fonction qui remplit leur requête pour le cas habituel : *Create* (`kmip_create_request_set_aes_key`, `kmip_create_request_set_symmetric_key`), *Create Key Pair* (`kmip_create_key_pair_request_set_algorithm`) et *Register* (`kmip_register_request_set_object`). Pour les autres, remplissez les champs de la requête ([raccourcis](1))."
 
 #: docs/c/operations.md
 msgid "A client receives *Put* and *Notify*, and does not send them. `kmip_put` and `kmip_notify` exist because the structures do: the library's own tests use them to play the server's part."
-msgstr ""
+msgstr "Un client reçoit *Put* et *Notify*, et ne les envoie pas. `kmip_put` et `kmip_notify` existent parce que les structures existent : les tests de la bibliothèque elle-même les utilisent pour jouer le rôle du serveur."
 
 #: docs/c/operations.md
 msgid "This page is complete by construction: `cargo test -p kmipkit-ffi` fails if a `kmip_<operation>` function of the header is missing from the guide."
-msgstr ""
+msgstr "Cette page est complète par construction : `cargo test -p kmipkit-ffi` échoue s'il manque au guide une fonction `kmip_<operation>` du header."
 
 #: docs/c/operations.md
 msgid "Not operations"
-msgstr ""
+msgstr "Ce qui n'est pas une opération"
 
 #: docs/c/operations.md
 msgid "`kmip_batch_new` ([batches](1))"
@@ -3827,43 +3827,43 @@ msgstr "`kmip_batch_new` ([lots](1))"
 
 #: docs/c/operations.md
 msgid "`kmip_retire`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`kmip_retire` : *Get Attributes*, *Revoke* si l'objet est Active (*Deactivate* en KMIP 3.0, sauf si la raison est une compromission), *Destroy*, chacun dans son propre message ([raccourcis](1))"
 
 #: docs/c/operations.md
 msgid "A request with an *Asynchronous Indicator*, or with fields of a vendor"
-msgstr ""
+msgstr "Une requête avec un *Asynchronous Indicator*, ou avec des champs d'un fournisseur"
 
 #: docs/c/operations.md
 msgid "`kmip_send_with` and a `kmip_call` ([more than the fields of a request](1))"
-msgstr ""
+msgstr "`kmip_send_with` et un `kmip_call` ([plus que les champs d'une requête](1))"
 
 #: docs/c/operations.md
 msgid "The answer of *Poll*, read as the response of the operation polled"
-msgstr ""
+msgstr "La réponse de *Poll*, lue comme la réponse de l'opération interrogée"
 
 #: docs/c/operations.md
 msgid "`kmip_<operation>_from_poll` ([poll](1))"
-msgstr ""
+msgstr "`kmip_<operation>_from_poll` ([poll](1))"
 
 #: docs/c/operations.md
 msgid "The response as the server wrote it, unread"
-msgstr ""
+msgstr "La réponse telle que le serveur l'a écrite, sans la lire"
 
 #: docs/c/operations.md
 msgid "`kmip_send_raw`, or `kmip_async_send_raw` through an asynchronous pool ([diagnostics](1))"
-msgstr ""
+msgstr "`kmip_send_raw`, ou `kmip_async_send_raw` par un pool asynchrone ([diagnostic](1))"
 
 #: docs/c/operations.md
 msgid "An operation of a vendor, which has no structure in the header"
-msgstr ""
+msgstr "Une opération d'un fournisseur, qui n'a pas de structure dans le header"
 
 #: docs/c/operations.md
 msgid "`kmip_send_operation`, `kmip_batch_add_operation`, or `kmip_async_send_operation` through an asynchronous pool ([vendors](1)). What a vendor adds *to* a standard operation is sent with `kmip_call.extensions`"
-msgstr ""
+msgstr "`kmip_send_operation`, `kmip_batch_add_operation`, ou `kmip_async_send_operation` par un pool asynchrone ([fournisseurs](1)). Ce qu'un fournisseur ajoute *à* une opération standard s'envoie avec `kmip_call.extensions`"
 
 #: docs/c/operations.md
 msgid "More on each group"
-msgstr ""
+msgstr "En savoir plus sur chaque groupe"
 
 #: docs/c/operations/create.md
 msgid "Create (C)"
@@ -3871,31 +3871,31 @@ msgstr "Create (C)"
 
 #: docs/c/operations/create.md
 msgid "Part of the [C guide](1): [every operation](2)."
-msgstr ""
+msgstr "Fait partie du [guide de C](1) : [toutes les opérations](2)."
 
 #: docs/c/operations/create.md
 msgid "An AES-256 key with a name, to encrypt and decrypt. `kmip_create_request_set_aes_key` fills the type, the algorithm and the length; the program adds the rest."
-msgstr ""
+msgstr "Une clé AES-256 avec un nom, pour chiffrer et déchiffrer. `kmip_create_request_set_aes_key` remplit le type, l'algorithme et la longueur ; le programme ajoute le reste."
 
 #: docs/c/operations/create.md
 msgid "The text of the identifier belongs to the response: copy it before `kmip_response_free` to keep it."
-msgstr ""
+msgstr "Le texte de l'identifiant appartient à la réponse : copiez-le avant `kmip_response_free` pour le garder."
 
 #: docs/c/operations/create.md
 msgid "A key that can be used at once and that the server never gives in clear. Use it when the program only works with the server's *Encrypt* and *Decrypt*. Here every attribute is written by hand."
-msgstr ""
+msgstr "Une clé qui peut être utilisée immédiatement et que le serveur ne donne jamais en clair. À utiliser quand le programme ne travaille qu'avec le *Encrypt* et le *Decrypt* du serveur. Ici, chaque attribut est écrit à la main."
 
 #: docs/c/operations/create.md
 msgid "To let the key out wrapped, but never in clear, leave *Extractable* out or set it to true."
-msgstr ""
+msgstr "Pour laisser sortir la clé enveloppée, mais jamais en clair, omettez *Extractable* ou mettez-le à vrai."
 
 #: docs/c/operations/create.md
 msgid "**Required.** *Object Type*: what to create. Values of `ObjectType`."
-msgstr ""
+msgstr "**Obligatoire.** *Object Type* : ce qu'il faut créer. Valeurs de `ObjectType`."
 
 #: docs/c/operations/create.md
 msgid "*Object Type* of the object created. Values of `ObjectType`."
-msgstr ""
+msgstr "*Object Type* de l'objet créé. Valeurs de `ObjectType`."
 
 #: docs/c/operations/create-key-pair.md
 msgid "Create Key Pair (C)"
@@ -3903,11 +3903,11 @@ msgstr "Create Key Pair (C)"
 
 #: docs/c/operations/create-key-pair.md
 msgid "An RSA-3072 pair: the private key signs and the public key verifies. What both keys share goes in the common attributes, and the usage of each one in its own."
-msgstr ""
+msgstr "Une paire RSA-3072 : la clé privée signe et la clé publique vérifie. Ce que les deux clés partagent va dans les attributs communs, et l'usage de chacune dans les siens."
 
 #: docs/c/operations/create-key-pair.md
 msgid "An elliptic curve pair on P-256, with a name for each key so that other programs can find them with *Locate*. The curve goes in the *Cryptographic Domain Parameters*."
-msgstr ""
+msgstr "Une paire sur courbe elliptique, sur P-256, avec un nom pour chaque clé afin que d'autres programmes puissent les trouver avec *Locate*. La courbe va dans les *Cryptographic Domain Parameters*."
 
 #: docs/c/operations/register.md
 msgid "Register (C)"
@@ -3915,23 +3915,23 @@ msgstr "Register (C)"
 
 #: docs/c/operations/register.md
 msgid "Stores a 32-byte AES key that the program already has, with its name and its usage."
-msgstr ""
+msgstr "Stocke une clé AES de 32 octets que le programme a déjà, avec son nom et son usage."
 
 #: docs/c/operations/register.md
 msgid "Stores an X.509 certificate read from a file in DER, for example one that another authority issued. A certificate has no key block: its bytes are the whole object."
-msgstr ""
+msgstr "Stocke un certificat X.509 lu dans un fichier en DER, par exemple un certificat émis par une autre autorité. Un certificat n'a pas de bloc de clé : ses octets sont l'objet entier."
 
 #: docs/c/operations/register.md
 msgid "A private key in PKCS#8 is registered in the same way, with `kmip_item_private_key` around a `kmip_item_key_block` of the format `KMIP_KEY_FORMAT_TYPE_PKCS_8`."
-msgstr ""
+msgstr "Une clé privée en PKCS#8 s'enregistre de la même façon, avec `kmip_item_private_key` autour d'un `kmip_item_key_block` au format `KMIP_KEY_FORMAT_TYPE_PKCS_8`."
 
 #: docs/c/operations/register.md
 msgid "**Required.** *Object Type* of the object. Values of `ObjectType`."
-msgstr ""
+msgstr "**Obligatoire.** *Object Type* de l'objet. Valeurs de `ObjectType`."
 
 #: docs/c/operations/register.md
 msgid "**Required.** The object. An item whose tag is the type of the object."
-msgstr ""
+msgstr "**Obligatoire.** L'objet. Un item dont le tag est le type de l'objet."
 
 #: docs/c/operations/import.md
 msgid "Import (C)"
@@ -4943,7 +4943,7 @@ msgstr ""
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (C)"
-msgstr ""
+msgstr "Set Endpoint Role (C)"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Exchanges the roles and answers what the server sends on this connection. `kmip_client_serve` sends *Set Endpoint Role* and goes on to serve, until the server gives the role back or closes."
@@ -4967,7 +4967,7 @@ msgstr ""
 
 #: docs/c/operations/get-constraints.md
 msgid "Get Constraints (C)"
-msgstr ""
+msgstr "Get Constraints (C)"
 
 #: docs/c/operations/get-constraints.md
 msgid "Prints the constraints that the server applies."
@@ -4987,7 +4987,7 @@ msgstr ""
 
 #: docs/c/operations/set-constraints.md
 msgid "Set Constraints (C)"
-msgstr ""
+msgstr "Set Constraints (C)"
 
 #: docs/c/operations/set-constraints.md
 msgid "From now on the server only takes AES keys of 256 bits. This replaces every constraint there was."
@@ -5011,7 +5011,7 @@ msgstr ""
 
 #: docs/c/operations/set-defaults.md
 msgid "Set Defaults (C)"
-msgstr ""
+msgstr "Set Defaults (C)"
 
 #: docs/c/operations/set-defaults.md
 msgid "A symmetric key that is made without a length is of 256 bits from now on. This replaces every default there was."
@@ -5031,7 +5031,7 @@ msgstr ""
 
 #: docs/c/operations/pkcs11.md
 msgid "PKCS#11 (C)"
-msgstr ""
+msgstr "PKCS#11 (C)"
 
 #: docs/c/operations/pkcs11.md
 msgid "Calls `C_Initialize` through the server. The return code of the function is in the answer, apart from the status of the call."
@@ -5043,7 +5043,7 @@ msgstr ""
 
 #: docs/c/operations/interop.md
 msgid "Interop (C)"
-msgstr ""
+msgstr "Interop (C)"
 
 #: docs/c/operations/interop.md
 msgid "Tells the server that a test case begins, and that it ends."
@@ -5059,7 +5059,7 @@ msgstr ""
 
 #: docs/c/operations/poll.md
 msgid "Poll (C)"
-msgstr ""
+msgstr "Poll (C)"
 
 #: docs/c/operations/poll.md
 msgid "Asks for a key that the server may make later, and then asks until it is made. `kmip_call` carries the permission to answer later."
@@ -5075,7 +5075,7 @@ msgstr ""
 
 #: docs/c/operations/cancel.md
 msgid "Cancel (C)"
-msgstr ""
+msgstr "Cancel (C)"
 
 #: docs/c/operations/cancel.md
 msgid "Asks the server to stop a request that is pending, and reads whether it did. `value` is the *Asynchronous Correlation Value* that came with *Operation Pending*."
@@ -5095,7 +5095,7 @@ msgstr ""
 
 #: docs/c/operations/process.md
 msgid "Process (C)"
-msgstr ""
+msgstr "Process (C)"
 
 #: docs/c/operations/process.md
 msgid "Asks the server to do a pending request now, and then takes the result with *Poll*. `value` is the *Asynchronous Correlation Value* of the request."
@@ -5107,7 +5107,7 @@ msgstr ""
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (C)"
-msgstr ""
+msgstr "Query Asynchronous Requests (C)"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Lists the requests that the server still has: which operation each one is, and whether it is done."
@@ -5131,7 +5131,7 @@ msgstr ""
 
 #: docs/c/operations/create-user.md
 msgid "Create User (C)"
-msgstr ""
+msgstr "Create User (C)"
 
 #: docs/c/operations/create-user.md
 msgid "Makes a user with a name, and links to it a credential that was made before with [Create Credential](1). `id` is the credential."
@@ -5147,7 +5147,7 @@ msgstr ""
 
 #: docs/c/operations/create-group.md
 msgid "Create Group (C)"
-msgstr ""
+msgstr "Create Group (C)"
 
 #: docs/c/operations/create-group.md
 msgid "Makes a group with a name."
@@ -5163,7 +5163,7 @@ msgstr ""
 
 #: docs/c/operations/create-credential.md
 msgid "Create Credential (C)"
-msgstr ""
+msgstr "Create Credential (C)"
 
 #: docs/c/operations/create-credential.md
 msgid "Makes a password credential. The password comes from the environment, and never from the code."
@@ -5191,7 +5191,7 @@ msgstr ""
 
 #: docs/c/operations/server/put.md
 msgid "Put, sent by the server (C)"
-msgstr ""
+msgstr "Put, envoyé par le serveur (C)"
 
 #: docs/c/operations/server/put.md
 msgid "A function that stores the key that the server sends. What it returns is the answer: 0 accepts. It is given to the library as `on_put` of a `kmip_handler` ([how to listen](1))."
@@ -5207,7 +5207,7 @@ msgstr ""
 
 #: docs/c/operations/server/notify.md
 msgid "Notify, sent by the server (C)"
-msgstr ""
+msgstr "Notify, envoyé par le serveur (C)"
 
 #: docs/c/operations/server/notify.md
 msgid "A function that prints what changed. It is given to the library as `on_notify` of a `kmip_handler` ([how to listen](1))."
@@ -5227,7 +5227,7 @@ msgstr ""
 
 #: docs/c/operations/server/query.md
 msgid "Query, sent by the server (C)"
-msgstr ""
+msgstr "Query, envoyé par le serveur (C)"
 
 #: docs/c/operations/server/query.md
 msgid "There is nothing to write. A handler without `on_query` answers with what the library does; here it listens for one connection."
@@ -5239,7 +5239,7 @@ msgstr ""
 
 #: docs/c/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C)"
-msgstr ""
+msgstr "Discover Versions, envoyé par le serveur (C)"
 
 #: docs/c/operations/server/discover-versions.md
 msgid "There is nothing to write: no function of `kmip_handler` is for this operation. Any program that listens answers it."
@@ -5255,7 +5255,7 @@ msgstr ""
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C)"
-msgstr ""
+msgstr "Set Endpoint Role, envoyé par le serveur (C)"
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Answers the server on the client's own connection until the server gives the role back. The library answers this operation, and `kmip_client_serve` returns: the next request is the client's."
@@ -6383,7 +6383,7 @@ msgstr ""
 
 #: docs/java/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Java)"
-msgstr ""
+msgstr "Set Endpoint Role (Java)"
 
 #: docs/java/operations/set-endpoint-role.md
 msgid "Lets the server send its requests over the connection this client opened. `serve` exchanges the roles and answers with the `handler` until the server gives the role back or closes."
@@ -6399,7 +6399,7 @@ msgstr ""
 
 #: docs/java/operations/get-constraints.md
 msgid "Get Constraints (Java)"
-msgstr ""
+msgstr "Get Constraints (Java)"
 
 #: docs/java/operations/get-constraints.md
 msgid "Prints the limits of the server."
@@ -6419,7 +6419,7 @@ msgstr ""
 
 #: docs/java/operations/set-constraints.md
 msgid "Set Constraints (Java)"
-msgstr ""
+msgstr "Set Constraints (Java)"
 
 #: docs/java/operations/set-constraints.md
 msgid "From now on AES keys have 256 bits."
@@ -6443,7 +6443,7 @@ msgstr ""
 
 #: docs/java/operations/set-defaults.md
 msgid "Set Defaults (Java)"
-msgstr ""
+msgstr "Set Defaults (Java)"
 
 #: docs/java/operations/set-defaults.md
 msgid "An AES key whose request does not give a length has 256 bits from now on."
@@ -6463,7 +6463,7 @@ msgstr ""
 
 #: docs/java/operations/pkcs11.md
 msgid "PKCS#11 (Java)"
-msgstr ""
+msgstr "PKCS#11 (Java)"
 
 #: docs/java/operations/pkcs11.md
 msgid "Calls `C_Initialize`, the first function of PKCS#11. Functions are numbered by their place in the list of PKCS#11, from 1: `Pkcs11Function` has them all."
@@ -6479,7 +6479,7 @@ msgstr ""
 
 #: docs/java/operations/interop.md
 msgid "Interop (Java)"
-msgstr ""
+msgstr "Interop (Java)"
 
 #: docs/java/operations/interop.md
 msgid "Tells the server under test that a test case begins, and that it ends."
@@ -6495,7 +6495,7 @@ msgstr ""
 
 #: docs/java/operations/poll.md
 msgid "Poll (Java)"
-msgstr ""
+msgstr "Poll (Java)"
 
 #: docs/java/operations/poll.md
 msgid "Creates a key asynchronously and asks for the result until it is there. *Operation Pending* is an exception of the kind `PENDING`, and it is not a failure."
@@ -6519,7 +6519,7 @@ msgstr ""
 
 #: docs/java/operations/cancel.md
 msgid "Cancel (Java)"
-msgstr ""
+msgstr "Cancel (Java)"
 
 #: docs/java/operations/cancel.md
 msgid "Asks the server to stop a request it has not finished. `correlation` is the *Asynchronous Correlation Value* the program got with the `PENDING` exception."
@@ -6535,7 +6535,7 @@ msgstr ""
 
 #: docs/java/operations/process.md
 msgid "Process (Java)"
-msgstr ""
+msgstr "Process (Java)"
 
 #: docs/java/operations/process.md
 msgid "Asks the server to finish a request now, and then asks for the result. After *Process*, the server does not answer *Operation Pending* to the next *Poll*."
@@ -6555,7 +6555,7 @@ msgstr ""
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Java)"
-msgstr ""
+msgstr "Query Asynchronous Requests (Java)"
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "Lists the requests that are not finished, or whose result nobody has asked for."
@@ -6579,7 +6579,7 @@ msgstr ""
 
 #: docs/java/operations/create-user.md
 msgid "Create User (Java)"
-msgstr ""
+msgstr "Create User (Java)"
 
 #: docs/java/operations/create-user.md
 msgid "A user with a name and a credential. `credential` is the identifier [Create Credential](1) gave."
@@ -6595,7 +6595,7 @@ msgstr ""
 
 #: docs/java/operations/create-group.md
 msgid "Create Group (Java)"
-msgstr ""
+msgstr "Create Group (Java)"
 
 #: docs/java/operations/create-group.md
 msgid "A group with a name."
@@ -6611,7 +6611,7 @@ msgstr ""
 
 #: docs/java/operations/create-credential.md
 msgid "Create Credential (Java)"
-msgstr ""
+msgstr "Create Credential (Java)"
 
 #: docs/java/operations/create-credential.md
 msgid "A password, which the program reads from the environment and not from the code."
@@ -6631,7 +6631,7 @@ msgstr ""
 
 #: docs/java/operations/server/put.md
 msgid "Put, sent by the server (Java)"
-msgstr ""
+msgstr "Put, envoyé par le serveur (Java)"
 
 #: docs/java/operations/server/put.md
 msgid "A handler that keeps the keys the server sends, in a map of the program. When the function returns, the server is told that the client has the object; nothing has to be written in the answer."
@@ -6647,7 +6647,7 @@ msgstr ""
 
 #: docs/java/operations/server/notify.md
 msgid "Notify, sent by the server (Java)"
-msgstr ""
+msgstr "Notify, envoyé par le serveur (Java)"
 
 #: docs/java/operations/server/notify.md
 msgid "A handler that prints what changed in an object, and what was deleted."
@@ -6671,7 +6671,7 @@ msgstr ""
 
 #: docs/java/operations/server/query.md
 msgid "Query, sent by the server (Java)"
-msgstr ""
+msgstr "Query, envoyé par le serveur (Java)"
 
 #: docs/java/operations/server/query.md
 msgid "There is nothing to write. A handler without `onQuery` answers with the operations the library accepts from a server and the object types of the KMIP version."
@@ -6687,7 +6687,7 @@ msgstr ""
 
 #: docs/java/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Java)"
-msgstr ""
+msgstr "Discover Versions, envoyé par le serveur (Java)"
 
 #: docs/java/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no function."
@@ -6703,7 +6703,7 @@ msgstr ""
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Java)"
-msgstr ""
+msgstr "Set Endpoint Role, envoyé par le serveur (Java)"
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `serve` returns then, and the same client sends requests again."
@@ -7191,7 +7191,7 @@ msgstr ""
 
 #: docs/csharp/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (C#)"
-msgstr ""
+msgstr "Set Endpoint Role (C#)"
 
 #: docs/csharp/operations/set-endpoint-role.md
 msgid "Lets the server send its requests over the connection this client opened. `Serve` exchanges the roles and answers with the `handler` until the server gives the role back or closes."
@@ -7203,7 +7203,7 @@ msgstr ""
 
 #: docs/csharp/operations/get-constraints.md
 msgid "Get Constraints (C#)"
-msgstr ""
+msgstr "Get Constraints (C#)"
 
 #: docs/csharp/operations/get-constraints.md
 msgid "Checks a key before creating it. The program can then say what is wrong in its own words, and not only that the server refused the request. The answer is the problem an AES key of that length has, or null if it has none."
@@ -7215,7 +7215,7 @@ msgstr ""
 
 #: docs/csharp/operations/set-constraints.md
 msgid "Set Constraints (C#)"
-msgstr ""
+msgstr "Set Constraints (C#)"
 
 #: docs/csharp/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `Tag.Constraints`."
@@ -7223,7 +7223,7 @@ msgstr ""
 
 #: docs/csharp/operations/set-defaults.md
 msgid "Set Defaults (C#)"
-msgstr ""
+msgstr "Set Defaults (C#)"
 
 #: docs/csharp/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag.DefaultsInformation`."
@@ -7231,15 +7231,15 @@ msgstr ""
 
 #: docs/csharp/operations/pkcs11.md
 msgid "PKCS#11 (C#)"
-msgstr ""
+msgstr "PKCS#11 (C#)"
 
 #: docs/csharp/operations/interop.md
 msgid "Interop (C#)"
-msgstr ""
+msgstr "Interop (C#)"
 
 #: docs/csharp/operations/poll.md
 msgid "Poll (C#)"
-msgstr ""
+msgstr "Poll (C#)"
 
 #: docs/csharp/operations/poll.md
 msgid "Creates a key asynchronously and asks for the result until it is there. *Operation Pending* is an exception of the kind `ErrorKind.Pending`, and it is not a failure."
@@ -7255,7 +7255,7 @@ msgstr ""
 
 #: docs/csharp/operations/cancel.md
 msgid "Cancel (C#)"
-msgstr ""
+msgstr "Cancel (C#)"
 
 #: docs/csharp/operations/cancel.md
 msgid "Asks the server to stop a request it has not finished. `correlation` is the *Asynchronous Correlation Value* the program got with the `ErrorKind.Pending` exception."
@@ -7263,11 +7263,11 @@ msgstr ""
 
 #: docs/csharp/operations/process.md
 msgid "Process (C#)"
-msgstr ""
+msgstr "Process (C#)"
 
 #: docs/csharp/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (C#)"
-msgstr ""
+msgstr "Query Asynchronous Requests (C#)"
 
 #: docs/csharp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag.AsynchronousCorrelationValues`."
@@ -7283,19 +7283,19 @@ msgstr ""
 
 #: docs/csharp/operations/create-user.md
 msgid "Create User (C#)"
-msgstr ""
+msgstr "Create User (C#)"
 
 #: docs/csharp/operations/create-group.md
 msgid "Create Group (C#)"
-msgstr ""
+msgstr "Create Group (C#)"
 
 #: docs/csharp/operations/create-credential.md
 msgid "Create Credential (C#)"
-msgstr ""
+msgstr "Create Credential (C#)"
 
 #: docs/csharp/operations/server/put.md
 msgid "Put, sent by the server (C#)"
-msgstr ""
+msgstr "Put, envoyé par le serveur (C#)"
 
 #: docs/csharp/operations/server/put.md
 msgid "A handler that keeps the keys the server sends, in a dictionary of the program. When the callback returns, the server is told that the client has the object; nothing has to be written in the answer."
@@ -7307,7 +7307,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/notify.md
 msgid "Notify, sent by the server (C#)"
-msgstr ""
+msgstr "Notify, envoyé par le serveur (C#)"
 
 #: docs/csharp/operations/server/notify.md
 msgid "`printing` goes to a [listener](1) or to [`client.Serve`](2)."
@@ -7319,7 +7319,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/query.md
 msgid "Query, sent by the server (C#)"
-msgstr ""
+msgstr "Query, envoyé par le serveur (C#)"
 
 #: docs/csharp/operations/server/query.md
 msgid "There is nothing to write. A handler without `OnQuery` answers with the operations the library accepts from a server and the object types of the KMIP version."
@@ -7335,7 +7335,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C#)"
-msgstr ""
+msgstr "Discover Versions, envoyé par le serveur (C#)"
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no callback."
@@ -7351,7 +7351,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C#)"
-msgstr ""
+msgstr "Set Endpoint Role, envoyé par le serveur (C#)"
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `Serve` returns then, and the same client sends requests again."
@@ -8167,7 +8167,7 @@ msgstr ""
 
 #: docs/cpp/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (C++)"
-msgstr ""
+msgstr "Set Endpoint Role (C++)"
 
 #: docs/cpp/operations/set-endpoint-role.md
 msgid "Swap roles and answer what the server sends, with `client.serve(handler)`. It sends *Set Endpoint Role* itself:"
@@ -8179,7 +8179,7 @@ msgstr ""
 
 #: docs/cpp/operations/get-constraints.md
 msgid "Get Constraints (C++)"
-msgstr ""
+msgstr "Get Constraints (C++)"
 
 #: docs/cpp/operations/get-constraints.md
 msgid "Query the attribute constraints enforced by a KMIP 2.1+ server:"
@@ -8195,7 +8195,7 @@ msgstr ""
 
 #: docs/cpp/operations/set-constraints.md
 msgid "Set Constraints (C++)"
-msgstr ""
+msgstr "Set Constraints (C++)"
 
 #: docs/cpp/operations/set-constraints.md
 msgid "Asks for 256 bits in every new symmetric key. This is for an administrator: the rules are for all the clients of the server."
@@ -8219,7 +8219,7 @@ msgstr ""
 
 #: docs/cpp/operations/set-defaults.md
 msgid "Set Defaults (C++)"
-msgstr ""
+msgstr "Set Defaults (C++)"
 
 #: docs/cpp/operations/set-defaults.md
 msgid "From now on, a symmetric key asked for without a length has 256 bits. This is for an administrator: it is for all the clients of a KMIP 2.1+ server."
@@ -8239,7 +8239,7 @@ msgstr ""
 
 #: docs/cpp/operations/pkcs11.md
 msgid "PKCS#11 (C++)"
-msgstr ""
+msgstr "PKCS#11 (C++)"
 
 #: docs/cpp/operations/pkcs11.md
 msgid "Invoke a PKCS#11 function through the KMIP server:"
@@ -8251,7 +8251,7 @@ msgstr ""
 
 #: docs/cpp/operations/interop.md
 msgid "Interop (C++)"
-msgstr ""
+msgstr "Interop (C++)"
 
 #: docs/cpp/operations/interop.md
 msgid "Mark the start and end of an interoperability test case on a server under test:"
@@ -8263,7 +8263,7 @@ msgstr ""
 
 #: docs/cpp/operations/poll.md
 msgid "Poll (C++)"
-msgstr ""
+msgstr "Poll (C++)"
 
 #: docs/cpp/operations/poll.md
 msgid "Poll for the completion of an asynchronous request using its correlation value:"
@@ -8279,7 +8279,7 @@ msgstr ""
 
 #: docs/cpp/operations/cancel.md
 msgid "Cancel (C++)"
-msgstr ""
+msgstr "Cancel (C++)"
 
 #: docs/cpp/operations/cancel.md
 msgid "Cancel a pending asynchronous operation using the correlation value from `PendingError`:"
@@ -8291,7 +8291,7 @@ msgstr ""
 
 #: docs/cpp/operations/process.md
 msgid "Process (C++)"
-msgstr ""
+msgstr "Process (C++)"
 
 #: docs/cpp/operations/process.md
 msgid "Ask a KMIP 2.1+ server to execute a deferred asynchronous request immediately:"
@@ -8303,7 +8303,7 @@ msgstr ""
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (C++)"
-msgstr ""
+msgstr "Query Asynchronous Requests (C++)"
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "List all pending or uncollected asynchronous requests on a KMIP 2.1+ server:"
@@ -8327,7 +8327,7 @@ msgstr ""
 
 #: docs/cpp/operations/create-user.md
 msgid "Create User (C++)"
-msgstr ""
+msgstr "Create User (C++)"
 
 #: docs/cpp/operations/create-user.md
 msgid "Create a user on a KMIP 3.0 server:"
@@ -8339,7 +8339,7 @@ msgstr ""
 
 #: docs/cpp/operations/create-group.md
 msgid "Create Group (C++)"
-msgstr ""
+msgstr "Create Group (C++)"
 
 #: docs/cpp/operations/create-group.md
 msgid "Create a group on a KMIP 3.0 server:"
@@ -8351,7 +8351,7 @@ msgstr ""
 
 #: docs/cpp/operations/create-credential.md
 msgid "Create Credential (C++)"
-msgstr ""
+msgstr "Create Credential (C++)"
 
 #: docs/cpp/operations/create-credential.md
 msgid "Store a password credential on a KMIP 3.0 server:"
@@ -8363,7 +8363,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/put.md
 msgid "Put, sent by the server (C++)"
-msgstr ""
+msgstr "Put, envoyé par le serveur (C++)"
 
 #: docs/cpp/operations/server/put.md
 msgid "Keep an object pushed by the server, in `Handler::on_put`. Returning tells the server it was delivered, so it is stored before:"
@@ -8375,7 +8375,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/notify.md
 msgid "Notify, sent by the server (C++)"
-msgstr ""
+msgstr "Notify, envoyé par le serveur (C++)"
 
 #: docs/cpp/operations/server/notify.md
 msgid "Handle attribute change notifications pushed by the server via `Handler::on_notify`:"
@@ -8391,7 +8391,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/query.md
 msgid "Query, sent by the server (C++)"
-msgstr ""
+msgstr "Query, envoyé par le serveur (C++)"
 
 #: docs/cpp/operations/server/query.md
 msgid "Say who the client is, in the answer the library has made, with `Handler::on_query`:"
@@ -8403,7 +8403,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C++)"
-msgstr ""
+msgstr "Discover Versions, envoyé par le serveur (C++)"
 
 #: docs/cpp/operations/server/discover-versions.md
 msgid "The library answers server-sent *Discover Versions* automatically; `Handler::on_message` is told the KMIP version of each message that arrives:"
@@ -8415,7 +8415,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C++)"
-msgstr ""
+msgstr "Set Endpoint Role, envoyé par le serveur (C++)"
 
 #: docs/cpp/operations/server/set-endpoint-role.md
 msgid "When the server sends *Set Endpoint Role* (`Client`), `serve()` automatically ends and returns `ServeEnd::RolesRestored`:"
@@ -9387,7 +9387,7 @@ msgstr ""
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Python)"
-msgstr ""
+msgstr "Set Endpoint Role (Python)"
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "Lets the server send its requests over the connection of the client. `client.serve` sends *Set Endpoint Role* and then answers with the [handler](1) until the server ends."
@@ -9407,7 +9407,7 @@ msgstr ""
 
 #: docs/python/operations/get-constraints.md
 msgid "Get Constraints (Python)"
-msgstr ""
+msgstr "Get Constraints (Python)"
 
 #: docs/python/operations/get-constraints.md
 msgid "Prints the rules that the server applies to new objects."
@@ -9423,7 +9423,7 @@ msgstr ""
 
 #: docs/python/operations/set-constraints.md
 msgid "Set Constraints (Python)"
-msgstr ""
+msgstr "Set Constraints (Python)"
 
 #: docs/python/operations/set-constraints.md
 msgid "The rules in the request replace all the ones the server had. KMIP does not say if the length is the minimum or the only one allowed: see what your server does."
@@ -9439,7 +9439,7 @@ msgstr ""
 
 #: docs/python/operations/set-defaults.md
 msgid "Set Defaults (Python)"
-msgstr ""
+msgstr "Set Defaults (Python)"
 
 #: docs/python/operations/set-defaults.md
 msgid "From now on, a symmetric key that is asked for without a length has 256 bits. This is for an administrator: it is for all the clients of the server."
@@ -9455,7 +9455,7 @@ msgstr ""
 
 #: docs/python/operations/pkcs11.md
 msgid "PKCS#11 (Python)"
-msgstr ""
+msgstr "PKCS#11 (Python)"
 
 #: docs/python/operations/pkcs11.md
 msgid "Calls `C_Initialize`, the first function of PKCS#11, and reads its return code. A function is given by its number, which is its place in the list of functions of PKCS#11: `Pkcs11Function` has them all."
@@ -9475,7 +9475,7 @@ msgstr ""
 
 #: docs/python/operations/interop.md
 msgid "Interop (Python)"
-msgstr ""
+msgstr "Interop (Python)"
 
 #: docs/python/operations/interop.md
 msgid "A small program that runs several cases. Before each one it puts the server back as it was, and it sends the end of the case even if the case fails."
@@ -9487,7 +9487,7 @@ msgstr ""
 
 #: docs/python/operations/poll.md
 msgid "Poll (Python)"
-msgstr ""
+msgstr "Poll (Python)"
 
 #: docs/python/operations/poll.md
 msgid "Asks for a key pair without waiting for it, and then asks until it is ready."
@@ -9511,7 +9511,7 @@ msgstr ""
 
 #: docs/python/operations/cancel.md
 msgid "Cancel (Python)"
-msgstr ""
+msgstr "Cancel (Python)"
 
 #: docs/python/operations/cancel.md
 msgid "Stops a request that the server has not finished. `correlation_value` came with the [`Pending`](1) of that request."
@@ -9523,7 +9523,7 @@ msgstr ""
 
 #: docs/python/operations/process.md
 msgid "Process (Python)"
-msgstr ""
+msgstr "Process (Python)"
 
 #: docs/python/operations/process.md
 msgid "Asks the server to finish now a request that it left for later, and reads its answer. After *Process*, the next *Poll* does not say \"pending\"."
@@ -9543,7 +9543,7 @@ msgstr ""
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Python)"
-msgstr ""
+msgstr "Query Asynchronous Requests (Python)"
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "Lists the requests that the server has not delivered yet."
@@ -9559,7 +9559,7 @@ msgstr ""
 
 #: docs/python/operations/create-user.md
 msgid "Create User (Python)"
-msgstr ""
+msgstr "Create User (Python)"
 
 #: docs/python/operations/create-user.md
 msgid "Creates a user with a name, who enters with a credential the server already has ([Create Credential](1))."
@@ -9571,7 +9571,7 @@ msgstr ""
 
 #: docs/python/operations/create-group.md
 msgid "Create Group (Python)"
-msgstr ""
+msgstr "Create Group (Python)"
 
 #: docs/python/operations/create-group.md
 msgid "Creates a group with a name."
@@ -9583,7 +9583,7 @@ msgstr ""
 
 #: docs/python/operations/create-credential.md
 msgid "Create Credential (Python)"
-msgstr ""
+msgstr "Create Credential (Python)"
 
 #: docs/python/operations/create-credential.md
 msgid "Creates a password for a user. The program reads it from the environment, so it is not written in the code."
@@ -9595,7 +9595,7 @@ msgstr ""
 
 #: docs/python/operations/server/put.md
 msgid "Put, sent by the server (Python)"
-msgstr ""
+msgstr "Put, envoyé par le serveur (Python)"
 
 #: docs/python/operations/server/put.md
 msgid "A handler that stores the object that the server sends. Returning from `on_put` accepts it: the library writes the answer."
@@ -9615,7 +9615,7 @@ msgstr ""
 
 #: docs/python/operations/server/notify.md
 msgid "Notify, sent by the server (Python)"
-msgstr ""
+msgstr "Notify, envoyé par le serveur (Python)"
 
 #: docs/python/operations/server/notify.md
 msgid "A handler that prints what changed in an object."
@@ -9635,7 +9635,7 @@ msgstr ""
 
 #: docs/python/operations/server/query.md
 msgid "Query, sent by the server (Python)"
-msgstr ""
+msgstr "Query, envoyé par le serveur (Python)"
 
 #: docs/python/operations/server/query.md
 msgid "There is nothing to write: a handler without `on_query` already answers *Query*. This one only cares about the keys it receives."
@@ -9651,7 +9651,7 @@ msgstr ""
 
 #: docs/python/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Python)"
-msgstr ""
+msgstr "Discover Versions, envoyé par le serveur (Python)"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the handler does, the library answers with 3.0, 2.1 and 2.0, in that order."
@@ -9667,7 +9667,7 @@ msgstr ""
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Python)"
-msgstr ""
+msgstr "Set Endpoint Role, envoyé par le serveur (Python)"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. `serve` returns when that happens."
@@ -9731,7 +9731,7 @@ msgstr ""
 
 #: docs/go/operations.md
 msgid "`client.NewBatch()`, `client.SendBatch` ([batches](1))"
-msgstr ""
+msgstr "`client.NewBatch()`, `client.SendBatch` ([lots](1))"
 
 #: docs/go/operations.md
 msgid "`client.Retire(ctx, id, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([Destroy](1))"
@@ -10611,7 +10611,7 @@ msgstr ""
 
 #: docs/go/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Go)"
-msgstr ""
+msgstr "Set Endpoint Role (Go)"
 
 #: docs/go/operations/set-endpoint-role.md
 msgid "Lets the server send requests on this connection. `client.Serve` sends *Set Endpoint Role* and then answers with the handler, until the server ends its turn."
@@ -10627,7 +10627,7 @@ msgstr ""
 
 #: docs/go/operations/get-constraints.md
 msgid "Get Constraints (Go)"
-msgstr ""
+msgstr "Get Constraints (Go)"
 
 #: docs/go/operations/get-constraints.md
 msgid "Prints what the server asks of the objects it makes or stores."
@@ -10643,7 +10643,7 @@ msgstr ""
 
 #: docs/go/operations/set-constraints.md
 msgid "Set Constraints (Go)"
-msgstr ""
+msgstr "Set Constraints (Go)"
 
 #: docs/go/operations/set-constraints.md
 msgid "Asks for AES keys of 256 bits, and no other constraint."
@@ -10667,7 +10667,7 @@ msgstr ""
 
 #: docs/go/operations/set-defaults.md
 msgid "Set Defaults (Go)"
-msgstr ""
+msgstr "Set Defaults (Go)"
 
 #: docs/go/operations/set-defaults.md
 msgid "Makes 256 bits the length of every symmetric key that is asked for without one."
@@ -10683,7 +10683,7 @@ msgstr ""
 
 #: docs/go/operations/pkcs11.md
 msgid "PKCS#11 (Go)"
-msgstr ""
+msgstr "PKCS#11 (Go)"
 
 #: docs/go/operations/pkcs11.md
 msgid "Calls `C_Initialize` and looks at its return code."
@@ -10699,7 +10699,7 @@ msgstr ""
 
 #: docs/go/operations/interop.md
 msgid "Interop (Go)"
-msgstr ""
+msgstr "Interop (Go)"
 
 #: docs/go/operations/interop.md
 msgid "Tells a test server where a test case begins and ends."
@@ -10711,7 +10711,7 @@ msgstr ""
 
 #: docs/go/operations/poll.md
 msgid "Poll (Go)"
-msgstr ""
+msgstr "Poll (Go)"
 
 #: docs/go/operations/poll.md
 msgid "Asks for a key pair without waiting for it, and then asks every second whether it is done."
@@ -10735,7 +10735,7 @@ msgstr ""
 
 #: docs/go/operations/cancel.md
 msgid "Cancel (Go)"
-msgstr ""
+msgstr "Cancel (Go)"
 
 #: docs/go/operations/cancel.md
 msgid "Cancels a request that is pending, and reads whether it was."
@@ -10755,7 +10755,7 @@ msgstr ""
 
 #: docs/go/operations/process.md
 msgid "Process (Go)"
-msgstr ""
+msgstr "Process (Go)"
 
 #: docs/go/operations/process.md
 msgid "Asks the server to do a pending request now, and then collects its result."
@@ -10767,7 +10767,7 @@ msgstr ""
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Go)"
-msgstr ""
+msgstr "Query Asynchronous Requests (Go)"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "Lists the requests of this client that the server keeps."
@@ -10795,7 +10795,7 @@ msgstr ""
 
 #: docs/go/operations/create-user.md
 msgid "Create User (Go)"
-msgstr ""
+msgstr "Create User (Go)"
 
 #: docs/go/operations/create-user.md
 msgid "A user with a name, linked to a credential that is already in the server."
@@ -10811,7 +10811,7 @@ msgstr ""
 
 #: docs/go/operations/create-group.md
 msgid "Create Group (Go)"
-msgstr ""
+msgstr "Create Group (Go)"
 
 #: docs/go/operations/create-group.md
 msgid "Puts a key that exists in a group, and lists the members. A group does not have a list of them: each member has a *Group Link* to it, and *Locate* finds them by that."
@@ -10819,7 +10819,7 @@ msgstr ""
 
 #: docs/go/operations/create-credential.md
 msgid "Create Credential (Go)"
-msgstr ""
+msgstr "Create Credential (Go)"
 
 #: docs/go/operations/create-credential.md
 msgid "A password, which the program takes from its environment."
@@ -10831,7 +10831,7 @@ msgstr ""
 
 #: docs/go/operations/server/put.md
 msgid "Put, sent by the server (Go)"
-msgstr ""
+msgstr "Put, envoyé par le serveur (Go)"
 
 #: docs/go/operations/server/put.md
 msgid "A handler that stores the object and then answers. Returning `nil` tells the server that the client has it."
@@ -10847,7 +10847,7 @@ msgstr ""
 
 #: docs/go/operations/server/notify.md
 msgid "Notify, sent by the server (Go)"
-msgstr ""
+msgstr "Notify, envoyé par le serveur (Go)"
 
 #: docs/go/operations/server/notify.md
 msgid "A handler that prints what changed."
@@ -10867,7 +10867,7 @@ msgstr ""
 
 #: docs/go/operations/server/query.md
 msgid "Query, sent by the server (Go)"
-msgstr ""
+msgstr "Query, envoyé par le serveur (Go)"
 
 #: docs/go/operations/server/query.md
 msgid "There is nothing to write: an empty `Handler` gives the library's answer."
@@ -10879,7 +10879,7 @@ msgstr ""
 
 #: docs/go/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Go)"
-msgstr ""
+msgstr "Discover Versions, envoyé par le serveur (Go)"
 
 #: docs/go/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the `Handler` has, the library answers this one by itself."
@@ -10891,7 +10891,7 @@ msgstr ""
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Go)"
-msgstr ""
+msgstr "Set Endpoint Role, envoyé par le serveur (Go)"
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Serves on the client's own connection, and goes on as a client when the server gives the roles back."
@@ -11283,7 +11283,7 @@ msgstr "Logout (Node.js)"
 
 #: docs/node/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Node.js)"
-msgstr ""
+msgstr "Set Endpoint Role (Node.js)"
 
 #: docs/node/operations/set-endpoint-role.md
 msgid "`client.setEndpointRole(...)` sends the request alone. Use `serve`: it also does what comes after it."
@@ -11299,15 +11299,15 @@ msgstr ""
 
 #: docs/node/operations/get-constraints.md
 msgid "Get Constraints (Node.js)"
-msgstr ""
+msgstr "Get Constraints (Node.js)"
 
 #: docs/node/operations/set-constraints.md
 msgid "Set Constraints (Node.js)"
-msgstr ""
+msgstr "Set Constraints (Node.js)"
 
 #: docs/node/operations/set-defaults.md
 msgid "Set Defaults (Node.js)"
-msgstr ""
+msgstr "Set Defaults (Node.js)"
 
 #: docs/node/operations/set-defaults.md
 msgid "It replaces all the defaults there were. Without `defaultsInformation`, it removes them."
@@ -11315,7 +11315,7 @@ msgstr ""
 
 #: docs/node/operations/pkcs11.md
 msgid "PKCS#11 (Node.js)"
-msgstr ""
+msgstr "PKCS#11 (Node.js)"
 
 #: docs/node/operations/pkcs11.md
 msgid "An error of PKCS#11 is in `returnCode`; it is not an error of the call."
@@ -11327,11 +11327,11 @@ msgstr ""
 
 #: docs/node/operations/interop.md
 msgid "Interop (Node.js)"
-msgstr ""
+msgstr "Interop (Node.js)"
 
 #: docs/node/operations/poll.md
 msgid "Poll (Node.js)"
-msgstr ""
+msgstr "Poll (Node.js)"
 
 #: docs/node/operations/poll.md
 msgid "`fromPoll`, which every response has, reads the answer as that of the operation polled. `done.fields` has the same, as items."
@@ -11343,7 +11343,7 @@ msgstr ""
 
 #: docs/node/operations/cancel.md
 msgid "Cancel (Node.js)"
-msgstr ""
+msgstr "Cancel (Node.js)"
 
 #: docs/node/operations/cancel.md
 msgid "Stops a request that the server has not finished. `correlationValue` came with the [`Pending`](1) of that request."
@@ -11351,7 +11351,7 @@ msgstr ""
 
 #: docs/node/operations/process.md
 msgid "Process (Node.js)"
-msgstr ""
+msgstr "Process (Node.js)"
 
 #: docs/node/operations/process.md
 msgid "`correlationValue` came with the [`Pending`](1) of the request."
@@ -11359,7 +11359,7 @@ msgstr ""
 
 #: docs/node/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Node.js)"
-msgstr ""
+msgstr "Query Asynchronous Requests (Node.js)"
 
 #: docs/node/operations/query-asynchronous-requests.md
 msgid "If the program saved its correlation values, it can ask for those only, with `asynchronousCorrelationValues`."
@@ -11367,19 +11367,19 @@ msgstr ""
 
 #: docs/node/operations/create-user.md
 msgid "Create User (Node.js)"
-msgstr ""
+msgstr "Create User (Node.js)"
 
 #: docs/node/operations/create-group.md
 msgid "Create Group (Node.js)"
-msgstr ""
+msgstr "Create Group (Node.js)"
 
 #: docs/node/operations/create-credential.md
 msgid "Create Credential (Node.js)"
-msgstr ""
+msgstr "Create Credential (Node.js)"
 
 #: docs/node/operations/server/put.md
 msgid "Put, sent by the server (Node.js)"
-msgstr ""
+msgstr "Put, envoyé par le serveur (Node.js)"
 
 #: docs/node/operations/server/put.md
 msgid "A handler that stores the object that the server sends. Returning from `onPut` accepts it: the library writes the answer."
@@ -11391,11 +11391,11 @@ msgstr ""
 
 #: docs/node/operations/server/notify.md
 msgid "Notify, sent by the server (Node.js)"
-msgstr ""
+msgstr "Notify, envoyé par le serveur (Node.js)"
 
 #: docs/node/operations/server/query.md
 msgid "Query, sent by the server (Node.js)"
-msgstr ""
+msgstr "Query, envoyé par le serveur (Node.js)"
 
 #: docs/node/operations/server/query.md
 msgid "There is nothing to write: a handler without `onQuery` already answers *Query*. This one only cares about the keys it receives."
@@ -11407,7 +11407,7 @@ msgstr ""
 
 #: docs/node/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Node.js)"
-msgstr ""
+msgstr "Discover Versions, envoyé par le serveur (Node.js)"
 
 #: docs/node/operations/server/discover-versions.md
 msgid "A handler is not told which versions were asked for. The version the server uses in each message is told to [`onMessage`](1), before the functions for its requests; `onQuery` receives it too."
@@ -11415,7 +11415,7 @@ msgstr ""
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Node.js)"
-msgstr ""
+msgstr "Set Endpoint Role, envoyé par le serveur (Node.js)"
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. The promise of `serve` resolves when that happens."
