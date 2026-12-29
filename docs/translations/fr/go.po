@@ -3375,27 +3375,27 @@ msgstr "Pour un `Profile` que n'a pas la bibliothèque (un écrit à la main), c
 
 #: docs/go/settings.md
 msgid "`Settings` holds the twelve settings that a connection, a call and a batch share, with the same names and types as the fields of `Options` (all but `Negotiation`, which belongs to the connection): for a program that reads them from its configuration. 0 leaves a field unset."
-msgstr ""
+msgstr "`Settings` contient les douze paramètres que partagent une connexion, un appel et un lot, avec les mêmes noms et les mêmes types que les champs d'`Options` (tous sauf `Negotiation`, qui appartient à la connexion) : pour un programme qui les lit dans sa configuration. 0 laisse un champ sans valeur."
 
 #: docs/go/settings.md
 msgid "0: nothing said"
-msgstr ""
+msgstr "0 : rien n'est dit"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`."
-msgstr ""
+msgstr "Comme le champ d'`Options`."
 
 #: docs/go/settings.md
 msgid "As the field of `Options` ([below](1)); negative keeps nothing. No profile sets it: `profile.Settings()` has 0."
-msgstr ""
+msgstr "Comme le champ d'`Options` ([ci-dessous](1)) ; négatif ne garde rien. Aucun profil ne le fixe : `profile.Settings()` a 0."
 
 #: docs/go/settings.md
 msgid "As the field of `Options` ([below](1)). No profile sets it: `profile.Settings()` has 0."
-msgstr ""
+msgstr "Comme le champ d'`Options` ([ci-dessous](1)). Aucun profil ne le fixe : `profile.Settings()` a 0."
 
 #: docs/go/settings.md
 msgid "`options.SetSettings(s)`, `callOptions.SetSettings(s)` and `batch.SetSettings(s)` set the fields `s` says over what they said; what `s` does not say stays. `s.Or(fallback)` is `s`, and `fallback` for what `s` does not say: `call.Or(connection)` is what a call uses."
-msgstr ""
+msgstr "`options.SetSettings(s)`, `callOptions.SetSettings(s)` et `batch.SetSettings(s)` fixent les champs que dit `s` par-dessus ce qu'ils disaient ; ce que ne dit pas `s` reste. `s.Or(fallback)` est `s`, et `fallback` pour ce que ne dit pas `s` : `call.Or(connection)` est ce qu'utilise un appel."
 
 #: docs/go/settings.md
 msgid "A `Vendor`:"
@@ -3403,163 +3403,163 @@ msgstr "Un `Vendor` :"
 
 #: docs/go/settings.md
 msgid "The product: `\"Cosmian KMS\"`, or its first word. `kmipkit.VendorProducts()` lists those the library knows."
-msgstr ""
+msgstr "Le produit : `\"Cosmian KMS\"`, ou son premier mot. `kmipkit.VendorProducts()` liste ceux que connaît la bibliothèque."
 
 #: docs/go/settings.md
 msgid "The product's major version, when `Versioned`."
-msgstr ""
+msgstr "La version majeure du produit, quand il y a `Versioned`."
 
 #: docs/go/settings.md
 msgid "Its minor version."
-msgstr ""
+msgstr "Sa version mineure."
 
 #: docs/go/settings.md
 msgid "Its patch version."
-msgstr ""
+msgstr "Sa version de correctif."
 
 #: docs/go/settings.md
 msgid "`nil`: nothing"
-msgstr ""
+msgstr "`nil` : rien"
 
 #: docs/go/settings.md
 msgid "A `func(kmipkit.Event)` told about every exchange, reconnection and retry ([diagnostics](1))."
-msgstr ""
+msgstr "Une `func(kmipkit.Event)` à laquelle on dit chaque échange, chaque reconnexion et chaque nouvelle tentative ([diagnostic](1))."
 
 #: docs/go/settings.md
 msgid "A `kmipkit.RequestHook` asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1))."
-msgstr ""
+msgstr "Un `kmipkit.RequestHook` interrogé sur chaque requête avant qu'elle parte : l'envoyer, la refuser, ou l'envoyer avec des champs en plus ([vérifier les requêtes](1))."
 
 #: docs/go/settings.md
 msgid "0: nothing kept"
-msgstr ""
+msgstr "0 : rien n'est gardé"
 
 #: docs/go/settings.md
 msgid "How many bytes of an answer that cannot be read the error keeps, for `failure.UnreadAnswer()` ([below](1))."
-msgstr ""
+msgstr "Combien d'octets d'une réponse qui ne peut pas être lue garde l'erreur, pour `failure.UnreadAnswer()` ([ci-dessous](1))."
 
 #: docs/go/settings.md
 msgid "Unless its logs are turned on ([from the program or with `KMIPKIT_LOG`](1)), the library writes nothing anywhere by itself: no standard output, no file. The one exception is the message of a panic of the library (a defect), on standard error ([safety](2)). It reads no environment variable to decide how to connect; OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities. Finding the native library is the build's business ([install](3))."
-msgstr ""
+msgstr "Sauf si ses logs sont activés ([depuis le programme ou avec `KMIPKIT_LOG`](1)), la bibliothèque n'écrit rien nulle part d'elle-même : ni sortie standard, ni fichier. La seule exception est le message d'un panic de la bibliothèque (un défaut), dans la sortie d'erreur standard ([sûreté](2)). Elle ne lit aucune variable d'environnement pour décider comment se connecter ; OpenSSL lit les siennes (`SSL_CERT_FILE`, `SSL_CERT_DIR`) pour trouver les autorités du système. Trouver la bibliothèque native est l'affaire de la compilation ([installer](3))."
 
 #: docs/go/settings.md
 msgid "When the server's answer arrives whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP; the kind is `StatusInvalidResponse`), nothing shows it by default: the trace is made of messages the library read, and `SendRaw` cannot read it either. `KeepUnreadAnswer` keeps its start in the error, where `failure.UnreadAnswer()` gives it ([errors](1))."
-msgstr ""
+msgstr "Quand la réponse du serveur arrive entière et ne peut pas être lue (du TTLV qui n'est pas valide, du JSON ou du XML qui n'est pas du KMIP ; le type est `StatusInvalidResponse`), rien ne la montre par défaut : la trace est faite de messages qu'a lus la bibliothèque, et `SendRaw` ne peut pas la lire non plus. `KeepUnreadAnswer` en garde le début dans l'erreur, où `failure.UnreadAnswer()` le donne ([erreurs](1))."
 
 #: docs/go/settings.md
 msgid "Leaves it unset: the next level decides. For the connection, nothing is kept."
-msgstr ""
+msgstr "Le laisse sans valeur : c'est le niveau suivant qui décide. Pour la connexion, rien n'est gardé."
 
 #: docs/go/settings.md
 msgid "Keeps nothing, whatever the connection says: what a call or a batch gives to turn it off for one request."
-msgstr ""
+msgstr "Ne garde rien, quoi que dise la connexion : ce que donne un appel ou un lot pour le désactiver pour une seule requête."
 
 #: docs/go/settings.md
 msgid "Positive"
-msgstr ""
+msgstr "Positif"
 
 #: docs/go/settings.md
 msgid "Keeps up to that many bytes; more than `kmipkit.UnreadAnswerMax` (1 MiB) keeps that many."
-msgstr ""
+msgstr "Garde jusqu'à ce nombre d'octets ; plus que `kmipkit.UnreadAnswerMax` (1 MiB) en garde ce maximum."
 
 #: docs/go/settings.md
 msgid "It is a field of `Options`, `CallOptions`, `Batch` and `Settings`; a call or a batch comes before the connection, as for the settings [above](1), and `client.SetSettings` changes it on a connected client (`client.Settings()` reads it back, `-1` for a connection told to keep nothing). It is for diagnosing, not a property of a server: no profile sets it. It also keeps the answer to *Discover Versions* when connecting, when that answer ends the agreement (`NegotiationOnlyRefusals`), and the answer to a `SendRaw`."
-msgstr ""
+msgstr "C'est un champ d'`Options`, de `CallOptions`, de `Batch` et de `Settings` ; un appel ou un lot passe avant la connexion, comme pour les paramètres [ci-dessus](1), et `client.SetSettings` le change sur un client connecté (`client.Settings()` le relit, `-1` pour une connexion à qui on a dit de ne rien garder). Il est pour le diagnostic, ce n'est pas une propriété d'un serveur : aucun profil ne le fixe. Il garde aussi la réponse à *Discover Versions* à la connexion, quand cette réponse met fin à l'accord (`NegotiationOnlyRefusals`), et la réponse à un `SendRaw`."
 
 #: docs/go/settings.md
 msgid "It is off by default because the answer can hold secrets: the key of a *Get*, a password, a decrypted plaintext. What is kept is shown by `UnreadAnswer()` alone, never by the error's message, its hint, a trace or `fmt` ([secrets](1)). Turn it on while diagnosing a server, and do not log what it gives."
-msgstr ""
+msgstr "Il est désactivé par défaut parce que la réponse peut contenir des secrets : la clé d'un *Get*, un mot de passe, un texte en clair déchiffré. Ce qui est gardé, seule `UnreadAnswer()` le montre, jamais le message de l'erreur, son indication, une trace ni `fmt` ([secrets](1)). Activez-le pendant le diagnostic d'un serveur, et n'écrivez pas dans un log ce qu'il donne."
 
 #: docs/go/settings.md
 msgid "KMIP says the response to an operation on one object (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) names the object its request named. By default a response that names another fails with `StatusInvalidResponse`, and the message names both identifiers: the server may have mixed up two requests, and may have done what was asked to either object. In a batch, a request that names its object by an ID placeholder must be answered with an identifier that an earlier item of the same batch returned. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. Nothing changes on the wire."
-msgstr ""
+msgstr "KMIP dit que la réponse à une opération sur un objet (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) nomme l'objet qu'a nommé sa requête. Par défaut, une réponse qui en nomme un autre échoue avec `StatusInvalidResponse`, et le message nomme les deux identifiants : le serveur a peut-être confondu deux requêtes, et a peut-être fait ce qui a été demandé à l'un ou à l'autre objet. Dans un lot, à une requête qui nomme son objet par un ID Placeholder, il doit être répondu avec un identifiant qu'a renvoyé un item antérieur du même lot. Une requête sans identifiant qui continue une opération en plusieurs parties (elle a une *Correlation Value*) n'est pas comparée : sa clé est celle de l'opération qu'elle continue. Rien ne change dans ce qui est envoyé."
 
 #: docs/go/settings.md
 msgid "Leaves it unset: the next level decides. For the connection, `IdentifierCheckMatch`."
-msgstr ""
+msgstr "Le laisse sans valeur : c'est le niveau suivant qui décide. Pour la connexion, `IdentifierCheckMatch`."
 
 #: docs/go/settings.md
 msgid "The identifiers are not compared: for a server known to write identifiers in a form of its own."
-msgstr ""
+msgstr "Les identifiants ne sont pas comparés : pour un serveur connu pour les écrire dans une forme à lui."
 
 #: docs/go/settings.md
 msgid "It is a field of `Options`, `CallOptions`, `Batch` and `Settings`; a call or a batch comes before the connection, and `client.SetSettings` changes it on a connected client (`client.Settings()` reads it back). No profile sets it."
-msgstr ""
+msgstr "C'est un champ d'`Options`, de `CallOptions`, de `Batch` et de `Settings` ; un appel ou un lot passe avant la connexion, et `client.SetSettings` le change sur un client connecté (`client.Settings()` le relit). Aucun profil ne le fixe."
 
 #: docs/go/settings.md
 msgid "What can change after `Connect`:"
-msgstr ""
+msgstr "Ce qui peut changer après `Connect` :"
 
 #: docs/go/settings.md
 msgid "The twelve fields of [`Settings`](1) (the [table above](2) except `Profile`, `Vendors` and `Negotiation`, and with [`KeepUnreadAnswer`](3)), as one `Settings`: what it says over what the client had; a field that is 0 stays as it was. A call or a batch still comes first ([below](4))."
-msgstr ""
+msgstr "Les douze champs de [`Settings`](1) (le [tableau ci-dessus](2) sauf `Profile`, `Vendors` et `Negotiation`, et avec [`KeepUnreadAnswer`](3)), comme une seule `Settings` : ce qu'elle dit par-dessus ce qu'avait le client ; un champ à 0 reste comme il était. Un appel ou un lot passe toujours avant ([ci-dessous](4))."
 
 #: docs/go/settings.md
 msgid "The connection's settings now: what it was told, and its profile's where it was told nothing; 0 where neither says anything, the standard."
-msgstr ""
+msgstr "Les paramètres de la connexion à ce moment : ce qu'on lui a dit, et ceux de son profil là où on ne lui a rien dit ; 0 là où ni l'un ni l'autre ne dit rien, le standard."
 
 #: docs/go/settings.md
 msgid "As the option."
-msgstr ""
+msgstr "Comme l'option."
 
 #: docs/go/settings.md
 msgid "Stops sending a credential; whether it was there."
-msgstr ""
+msgstr "Cesse d'envoyer des informations d'identification ; si elles y étaient."
 
 #: docs/go/settings.md
 msgid "One more product the server is: from now on, requests are checked against its version and its names in JSON and XML are written and read as it does, as `Options.Vendors` does from the start."
-msgstr ""
+msgstr "Un produit de plus qu'est le serveur : à partir de ce moment, les requêtes sont vérifiées avec sa version et ses noms en JSON et en XML s'écrivent et se lisent comme il le fait, comme le fait `Options.Vendors` dès le début."
 
 #: docs/go/settings.md
 msgid "Another trace function, or `nil` for none."
-msgstr ""
+msgstr "Une autre fonction de trace, ou `nil` pour aucune."
 
 #: docs/go/settings.md
 msgid "Another request hook, or `nil` for none ([checking requests](1))."
-msgstr ""
+msgstr "Un autre hook de requêtes, ou `nil` pour aucun ([vérifier les requêtes](1))."
 
 #: docs/go/settings.md
 msgid "A `Client` makes one call at a time: a change waits for a call another goroutine is making on it, and applies to the calls that start after it returns. On a client lent by a `Pool` the changes last until `Close` gives it back: the pool lends the connection again as its `Options` say. A `Pool` has nothing to change once made, because all its goroutines share its settings: a request that needs others says so in its `CallOptions` (or its `Batch`), which no other request sees. An `AsyncPool` has the methods of this table; they do not wait, and change it for every goroutine ([changing the pool](1))."
-msgstr ""
+msgstr "Un `Client` fait un seul appel à la fois : un changement attend l'appel qu'une autre goroutine est en train de faire avec lui, et s'applique aux appels qui commencent après qu'il se termine. Sur un client que prête un `Pool`, les changements durent jusqu'à ce que `Close` le rende : le pool prête de nouveau la connexion comme le disent ses `Options`. Un `Pool` n'a rien à changer une fois construit, parce que toutes ses goroutines partagent ses paramètres : une requête qui en a besoin d'autres le dit dans ses `CallOptions` (ou son `Batch`), que ne voit aucune autre requête. Un `AsyncPool` a les méthodes de ce tableau ; elles n'attendent pas, et le changent pour toutes les goroutines ([changer le pool](1))."
 
 #: docs/go/settings.md
 msgid "`CallOptions` is what one request is sent with besides its fields (`client.SendWith(ctx, request, response, options)`)."
-msgstr ""
+msgstr "`CallOptions` est ce avec quoi s'envoie une seule requête en plus de ses champs (`client.SendWith(ctx, request, response, options)`)."
 
 #: docs/go/settings.md
 msgid "Whether the server may perform the request later: an `AsynchronousIndicator` ([asynchronous operations](1))."
-msgstr ""
+msgstr "Si le serveur peut exécuter la requête plus tard : un `AsynchronousIndicator` ([opérations asynchrones](1))."
 
 #: docs/go/settings.md
 msgid "A vendor's fields, sent after the request's own ([vendor extensions](1))."
-msgstr ""
+msgstr "Les champs d'un fournisseur, envoyés après ceux de la requête elle-même ([extensions de fournisseur](1))."
 
 #: docs/go/settings.md
 msgid "0: the connection's"
-msgstr ""
+msgstr "0 : celui de la connexion"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for this request only."
-msgstr ""
+msgstr "Comme le champ d'`Options`, pour cette seule requête."
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for the response to this request."
-msgstr ""
+msgstr "Comme le champ d'`Options`, pour la réponse à cette requête."
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for the answer to this request; negative keeps nothing whatever the connection says ([above](1))."
-msgstr ""
+msgstr "Comme le champ d'`Options`, pour la réponse à cette requête ; négatif ne garde rien, quoi que dise la connexion ([ci-dessus](1))."
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for the response to this request ([above](1))."
-msgstr ""
+msgstr "Comme le champ d'`Options`, pour la réponse à cette requête ([ci-dessus](1))."
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for this request only; negative: no limit. When it passes the call fails with `StatusTimeout` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`ClientOver`) the call fails before anything is sent, unless the transport has `LimitNextExchange`. An `AsyncPool` over one (`AsyncPoolOver`) does limit it."
-msgstr ""
+msgstr "Comme le champ d'`Options`, pour cette seule requête ; négatif : aucune limite. Quand il est dépassé, l'appel échoue avec `StatusTimeout` et la connexion est fermée ; le serveur peut encore faire ce qui a été demandé. Sur un transport du programme lui-même (`ClientOver`), l'appel échoue avant que rien ne soit envoyé, sauf si le transport a `LimitNextExchange`. Un `AsyncPool` sur un tel transport (`AsyncPoolOver`) le limite bien."
 
 #: docs/go/settings.md
 msgid "\"\": none is sent; `EmptyText`: an empty one"
-msgstr ""
+msgstr "\"\" : aucune n'est envoyée ; `EmptyText` : une vide"
 
 #: docs/go/settings.md
 msgid "`nil`: the connection's"
@@ -3567,55 +3567,55 @@ msgstr "`nil` : ceux de la connexion"
 
 #: docs/go/settings.md
 msgid "A setting of a call comes before the connection's, which comes before its profile's ([profiles.md](1)). What belongs to the connection, which all its calls share, a call cannot change: TLS, the transport, the version and `Negotiation`."
-msgstr ""
+msgstr "Un paramètre d'un appel passe avant celui de la connexion, qui passe avant celui de son profil ([profiles.md](1)). Ce qui appartient à la connexion, que partagent tous ses appels, un appel ne peut pas le changer : TLS, le transport, la version et `Negotiation`."
 
 #: docs/go/settings.md
 msgid "A `Batch` is sent as one message, and says how that message is written with the same fields as `CallOptions` (`ValuesAsGiven` from 1.5.0 on, for every request in it) but `Extensions` (a method, which gives them to one request), besides its own two ([batches](1)):"
-msgstr ""
+msgstr "Un `Batch` est envoyé comme un seul message, et dit comment s'écrit ce message avec les mêmes champs que `CallOptions` (`ValuesAsGiven` à partir de la 1.5.0, pour chaque requête qu'il contient) sauf `Extensions` (une méthode, qui les donne à une seule requête), en plus de ses deux propres champs ([lots](1)) :"
 
 #: docs/go/settings.md
 msgid "0: the server's default"
-msgstr ""
+msgstr "0 : la valeur par défaut du serveur"
 
 #: docs/go/settings.md
 msgid "What the server does with the rest of the batch when one request fails: a `BatchErrorContinuationOption`."
-msgstr ""
+msgstr "Ce que fait le serveur du reste du lot quand une requête échoue : une `BatchErrorContinuationOption`."
 
 #: docs/go/settings.md
 msgid "0: not said"
-msgstr ""
+msgstr "0 : on ne le dit pas"
 
 #: docs/go/settings.md
 msgid "Whether the server may answer later: an `AsynchronousIndicator`."
-msgstr ""
+msgstr "Si le serveur peut répondre plus tard : un `AsynchronousIndicator`."
 
 #: docs/go/settings.md
 msgid "As the field of `CallOptions`, for the batch's message."
-msgstr ""
+msgstr "Comme le champ de `CallOptions`, pour le message du lot."
 
 #: docs/go/settings.md
 msgid "The same, for the batch's response."
-msgstr ""
+msgstr "De même, pour la réponse du lot."
 
 #: docs/go/settings.md
 msgid "The same, for the batch's answer: kept in the error of the batch (`SendBatch`, `GoBatch`)."
-msgstr ""
+msgstr "De même, pour la réponse du lot : gardée dans l'erreur du lot (`SendBatch`, `GoBatch`)."
 
 #: docs/go/settings.md
 msgid "The same, for each response of the batch."
-msgstr ""
+msgstr "De même, pour chaque réponse du lot."
 
 #: docs/go/settings.md
 msgid "The same, for the exchange of the batch."
-msgstr ""
+msgstr "De même, pour l'échange du lot."
 
 #: docs/go/settings.md
 msgid "\"\": none is sent"
-msgstr ""
+msgstr "\"\" : aucune n'est envoyée"
 
 #: docs/go/settings.md
 msgid "The same, for the header of the batch."
-msgstr ""
+msgstr "De même, pour l'en-tête du lot."
 
 #: docs/go/settings.md
 msgid "`BatchResults.Payload` gives the payload of every answer ([batches](1)). From 1.5.0 on."
@@ -3631,35 +3631,35 @@ msgstr "*Maximum Response Size* : le plus grand nombre d'octets de TTLV que le 
 
 #: docs/go/settings.md
 msgid "*Time Stamp*: `TimeStampOmitted`, `TimeStampNow`, or `TimeStampAt` with the field `TimeStampAt`."
-msgstr ""
+msgstr "*Time Stamp* : `TimeStampOmitted`, `TimeStampNow`, ou `TimeStampAt` avec le champ `TimeStampAt`."
 
 #: docs/go/settings.md
 msgid "Where \"\" means \"not given\", in any text of these pages, `kmipkit.EmptyText` (from 1.5.0 on) is an empty text that is given."
-msgstr ""
+msgstr "Là où \"\" veut dire « non donné », dans n'importe quel texte de ces pages, `kmipkit.EmptyText` (à partir de la 1.5.0) est un texte vide qui est donné."
 
 #: docs/go/settings.md
 msgid "`ListenerOptions` is for a program that receives what a server sends ([answering the server](1)), given to `kmipkit.Listen`."
-msgstr ""
+msgstr "`ListenerOptions` est pour un programme qui reçoit ce qu'envoie un serveur ([répondre au serveur](1)), donné à `kmipkit.Listen`."
 
 #: docs/go/settings.md
 msgid "Where to listen: `\"0.0.0.0:5696\"`; port 0 lets the system choose one, which `listener.Port()` then says."
-msgstr ""
+msgstr "Où écouter : `\"0.0.0.0:5696\"` ; le port 0 laisse le système en choisir un, que dit alors `listener.Port()`."
 
 #: docs/go/settings.md
 msgid "The certificate this end presents (with its chain), a PEM file."
-msgstr ""
+msgstr "Le certificat que présente cette extrémité (avec sa chaîne), un fichier PEM."
 
 #: docs/go/settings.md
 msgid "The key, in memory."
-msgstr ""
+msgstr "La clé, en mémoire."
 
 #: docs/go/settings.md
 msgid "Both as a PKCS #12 archive."
-msgstr ""
+msgstr "Les deux comme une archive PKCS #12."
 
 #: docs/go/settings.md
 msgid "The archive's password."
-msgstr ""
+msgstr "Le mot de passe de l'archive."
 
 #: docs/go/settings.md
 msgid "none: an encrypted key is `StatusConfiguration` from `Listen`"
@@ -3667,15 +3667,15 @@ msgstr "aucune : une clé chiffrée est `StatusConfiguration` de `Listen`"
 
 #: docs/go/settings.md
 msgid "Whether messages arrive as HTTPS `POST` requests, each in the encoding its `Content-Type` says."
-msgstr ""
+msgstr "Si les messages arrivent comme des requêtes HTTPS `POST`, chacun dans l'encodage que dit son `Content-Type`."
 
 #: docs/go/settings.md
 msgid "How long to wait for each read and write, and so for a server's next request. Negative waits forever."
-msgstr ""
+msgstr "Combien de temps attendre chaque lecture et chaque écriture, et donc la requête suivante d'un serveur. Négatif attend pour toujours."
 
 #: docs/go/settings.md
 msgid "How long `listener.Accept()` waits for a server to connect before it fails with `StatusTimeout` (hint: \"accept again\"); the listener is still usable, and a loop that serves accepts again. `NoWait`: it does not wait, and takes a server that has already connected. Another negative: for as long as it takes. `listener.Close()` interrupts the wait either way."
-msgstr ""
+msgstr "Combien de temps `listener.Accept()` attend qu'un serveur se connecte avant d'échouer avec `StatusTimeout` (indication : « accept again ») ; le listener est toujours utilisable, et une boucle qui sert accepte de nouveau. `NoWait` : il n'attend pas, et prend un serveur qui s'est déjà connecté. Une autre valeur négative : aussi longtemps qu'il le faut. Dans tous les cas, `listener.Close()` interrompt l'attente."
 
 #: docs/go/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write."
@@ -3687,7 +3687,7 @@ msgstr "0 : 120 secondes, ou `Timeout` s'il est plus long ; aucun si celui-ci
 
 #: docs/go/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `StatusTimeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond `Timeout` for each read and write. From 1.2.0 on."
-msgstr ""
+msgstr "Combien de temps peut prendre un message entier sur une connexion, de son premier octet à son dernier, quelle que soit la façon dont ses octets s'étalent : ce qui est reçu (sur HTTPS, la requête entière) et la réponse envoyée. Au-delà, `Serve` échoue avec `StatusTimeout` et la connexion est fermée, pour que celui qui envoie un octet de temps en temps ne puisse pas la retenir. L'attente du message suivant n'y est pas comprise : c'est `Timeout`. Négatif : aucune borne au-delà de `Timeout` pour chaque lecture et chaque écriture. À partir de la 1.2.0."
 
 #: docs/go/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake (`StatusTLS` from `Accept`). From 1.2.0 on."
@@ -3699,139 +3699,139 @@ msgstr "Les suites de chiffrement TLS 1.2 acceptées et celles de TLS 1.3, chacu
 
 #: docs/go/settings.md
 msgid "`nil`: the forms of the standard, KMIP's names only"
-msgstr ""
+msgstr "`nil` : les formes du standard, les noms de KMIP uniquement"
 
 #: docs/go/settings.md
 msgid "How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: a `*Naming`, below ([answering the server](1))."
-msgstr ""
+msgstr "Comment s'écrivent les réponses en JSON et en XML, avec quelle rigueur se lisent les requêtes, et les noms de quels produits sont compris : un `*Naming`, ci-dessous ([répondre au serveur](1))."
 
 #: docs/go/settings.md
 msgid "In the four times a 0 is one not given: its default."
-msgstr ""
+msgstr "Dans les quatre temps, un 0 est un temps non donné : sa valeur par défaut."
 
 #: docs/go/settings.md
 msgid "`Naming` says how `EncodeNaming` and `DecodeNaming` write and read names in JSON and XML ([vendors](1)), and how a listener writes its answers (`ListenerOptions.Naming`); `nil` is the forms of the standard, with the specification's names only. Its flags are the settings of a client, said as the C ABI's `kmip_naming` says them: true is the other form."
-msgstr ""
+msgstr "`Naming` dit comment `EncodeNaming` et `DecodeNaming` écrivent et lisent les noms en JSON et en XML ([fournisseurs](1)), et comment un listener écrit ses réponses (`ListenerOptions.Naming`) ; `nil` est les formes du standard, avec les noms de la spécification uniquement. Ses drapeaux sont les paramètres d'un client, dits comme les dit le `kmip_naming` de l'ABI C : vrai est l'autre forme."
 
 #: docs/go/settings.md
 msgid "The products (`VendorProduct`) whose names are understood when reading."
-msgstr ""
+msgstr "Les produits (`VendorProduct`) dont les noms sont compris à la lecture."
 
 #: docs/go/settings.md
 msgid "Writes their items by name instead of in hexadecimal (`ExtensionNamesByName`)."
-msgstr ""
+msgstr "Écrit leurs items par leur nom au lieu de les écrire en hexadécimal (`ExtensionNamesByName`)."
 
 #: docs/go/settings.md
 msgid "Writes the enumeration values of KMIP in hexadecimal instead of by name (`EnumerationNamesHexadecimal`)."
-msgstr ""
+msgstr "Écrit les valeurs d'énumération de KMIP en hexadécimal au lieu de les écrire par leur nom (`EnumerationNamesHexadecimal`)."
 
 #: docs/go/settings.md
 msgid "Writes KMIP's tags in hexadecimal (`TagNamesHexadecimal`)."
-msgstr ""
+msgstr "Écrit les tags de KMIP en hexadécimal (`TagNamesHexadecimal`)."
 
 #: docs/go/settings.md
 msgid "Writes masks as numbers (`MaskNamesNumber`)."
-msgstr ""
+msgstr "Écrit les masques comme des nombres (`MaskNamesNumber`)."
 
 #: docs/go/settings.md
 msgid "JSON: writes numbers and booleans as hexadecimal strings (`JSONNumbersHexadecimal`)."
-msgstr ""
+msgstr "JSON : écrit les nombres et les booléens comme des chaînes hexadécimales (`JSONNumbersHexadecimal`)."
 
 #: docs/go/settings.md
 msgid "JSON: writes Date-Time values in hexadecimal (`JSONDateTimesHexadecimal`)."
-msgstr ""
+msgstr "JSON : écrit les valeurs Date-Time en hexadécimal (`JSONDateTimesHexadecimal`)."
 
 #: docs/go/settings.md
 msgid "Writes structures with their type (`StructureTypesWritten`)."
-msgstr ""
+msgstr "Écrit les structures avec leur type (`StructureTypesWritten`)."
 
 #: docs/go/settings.md
 msgid "XML: puts the message in KMIP's namespace (`XMLNamespaceWritten`)."
-msgstr ""
+msgstr "XML : met le message dans l'espace de noms de KMIP (`XMLNamespaceWritten`)."
 
 #: docs/go/settings.md
 msgid "Reads only the forms the KMIP Profiles define (`TextReadingStrict`)."
-msgstr ""
+msgstr "Ne lit que les formes que définissent les KMIP Profiles (`TextReadingStrict`)."
 
 #: docs/go/settings.md
 msgid "What printing shows"
-msgstr ""
+msgstr "Ce que montre l'affichage"
 
 #: docs/go/settings.md
 msgid "`fmt` prints an `Options` as any struct, except the secrets: `KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase` and `Password` print as `<redacted>` ([secrets](1)). `encoding/json` cannot encode an `Options` at all, because `Trace` and `RequestHook` are functions (even when `nil`): a configuration file is read into a struct of your own and copied into `Options`."
-msgstr ""
+msgstr "`fmt` affiche une `Options` comme n'importe quelle structure, sauf les secrets : `KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase` et `Password` s'affichent comme `<redacted>` ([secrets](1)). `encoding/json` ne peut pas du tout encoder une `Options`, parce que `Trace` et `RequestHook` sont des fonctions (même quand elles sont `nil`) : un fichier de configuration se lit dans une structure à vous et se copie dans `Options`."
 
 #: docs/go/settings.md
 msgid "An item in `CallOptions` or anywhere else prints as items do: sizes of bytes, never their content."
-msgstr ""
+msgstr "Un item dans `CallOptions` ou n'importe où ailleurs s'affiche comme le font les items : des tailles d'octets, jamais leur contenu."
 
 #: docs/go/batches.md
 msgid "Part of the [Go guide](1). Two things KMIP calls by names that mean something else in Go: a *batch* is several requests in one message, and an *asynchronous operation* is one the server performs later. Neither is about goroutines or channels; those are in [goroutines, pools and contexts](2)."
-msgstr ""
+msgstr "Fait partie du [guide de Go](1). Deux choses que KMIP appelle par des noms qui veulent dire autre chose en Go : un *batch* (un lot) est plusieurs requêtes dans un seul message, et une *asynchronous operation* (une opération asynchrone) en est une que le serveur exécute plus tard. Ni l'un ni l'autre ne concerne les goroutines ou les channels ; ceux-ci sont dans [goroutines, pools et contextes](2)."
 
 #: docs/go/batches.md
 msgid "The program is [`examples/batch`](1):"
-msgstr ""
+msgstr "Le programme est [`examples/batch`](1) :"
 
 #: docs/go/batches.md
 msgid "Against the test server of the repository, with the variables of [the first request](1) and `go run ./examples/batch`, it prints:"
-msgstr ""
+msgstr "Avec le serveur de test du dépôt, les variables de [la première requête](1) et `go run ./examples/batch`, il affiche :"
 
 #: docs/go/batches.md
 msgid "**`client.NewBatch()`** makes an empty batch, for one goroutine at a time, sent once ([below](1)). An `AsyncPool` has it too. If the client is closed, using the batch says it (`ErrClosed`)."
-msgstr ""
+msgstr "**`client.NewBatch()`** fait un lot vide, pour une seule goroutine à la fois, envoyé une seule fois ([ci-dessous](1)). Un `AsyncPool` l'a aussi. Si le client est fermé, c'est l'utilisation du lot qui le dit (`ErrClosed`)."
 
 #: docs/go/batches.md
 msgid "**`batch.Add(request, response)`** adds a request with the response it is to fill (`nil` when only success matters, as for the *Destroy* above), and returns a `Receipt`, which is of this batch: any other refuses it. The request is read here: what you change in it afterwards is not sent, and a `[]byte` of it can be erased at once. One that the KMIP version of the connection does not have, or that cannot be written, is an error here, and the batch keeps the others. The request is one a [shortcut](1) builds (`kmipkit.NewAESKeyRequest(256, ...)`, Rust's `client.create_aes_key(256).into_request()`) or one written whole. The response must be of the request's operation. `batch.Len()` is how many it has; printing a batch names its operations and nothing of what they hold."
-msgstr ""
+msgstr "**`batch.Add(request, response)`** ajoute une requête avec la réponse qu'elle doit remplir (`nil` quand seul compte le succès, comme pour le *Destroy* ci-dessus), et renvoie un `Receipt`, qui est de ce lot : tout autre lot le refuse. La requête est lue à ce moment : ce que vous y changez ensuite n'est pas envoyé, et un `[]byte` qu'elle contient peut être effacé immédiatement. Celle que n'a pas la version de KMIP de la connexion, ou qui ne peut pas être écrite, est une erreur à ce moment, et le lot garde les autres. La requête en est une que construit un [raccourci](1) (`kmipkit.NewAESKeyRequest(256, ...)`, le `client.create_aes_key(256).into_request()` de Rust) ou une écrite en entier. La réponse doit être de l'opération de la requête. `batch.Len()` est combien il en a ; afficher un lot nomme ses opérations et rien de ce qu'elles contiennent."
 
 #: docs/go/batches.md
 msgid "**`kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)`** is the *ID Placeholder*: the object of the last request of the batch that had one. The server keeps it; the client never sees the identifier in between. Other values of `UniqueIdentifier` name other objects the server remembers, and `kmipkit.IndexID(n)` is the nth identifier of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "**`kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)`** est l'*ID Placeholder* : l'objet de la dernière requête du lot qui en avait un. C'est le serveur qui le garde ; le client ne voit jamais l'identifiant entre-temps. D'autres valeurs d'`UniqueIdentifier` nomment d'autres objets dont se souvient le serveur, et `kmipkit.IndexID(n)` est le n-ième identifiant du lot, en comptant à partir de 0 ; un nombre négatif compte à rebours."
 
 #: docs/go/batches.md
 msgid "**Data, too.** `kmipkit.DataOutputOf(kmipkit.DataEncrypt)` in place of `DataBytes` is the output of an earlier *Encrypt* of the batch, and `kmipkit.DataIndex(n)` the nth data the batch produced, counting from 0 (a request that gives no data does not count); a negative number counts back. The shortcuts take data as bytes: set `Data` on the request one built ([how](1))."
-msgstr ""
+msgstr "**Les données aussi.** `kmipkit.DataOutputOf(kmipkit.DataEncrypt)` à la place de `DataBytes` est le résultat d'un *Encrypt* antérieur du lot, et `kmipkit.DataIndex(n)` la n-ième donnée qu'a produite le lot, en comptant à partir de 0 (une requête qui ne donne pas de données ne compte pas) ; un nombre négatif compte à rebours. Les raccourcis prennent les données comme des octets : fixez `Data` sur la requête qu'en a construite un ([comment](1))."
 
 #: docs/go/batches.md
 msgid "**`client.SendBatch(ctx, batch)`** sends it and waits, as any request. The batch is of that client."
-msgstr ""
+msgstr "**`client.SendBatch(ctx, batch)`** l'envoie et attend, comme toute requête. Le lot est de ce client."
 
 #: docs/go/batches.md
 msgid "A batch is sent once"
-msgstr ""
+msgstr "Un lot est envoyé une seule fois"
 
 #: docs/go/batches.md
 msgid "Sending a batch again would repeat every request it has, also those that worked (a second key, a second destruction). So after it is sent, adding to it and sending it again are an error of kind `StatusInvalidRequest`, and another has to be made. If the error of `SendBatch` says that nothing was sent (`NothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), or is that of a context that had ended, the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "Envoyer de nouveau un lot répéterait toutes les requêtes qu'il a, y compris celles qui ont fonctionné (une deuxième clé, une deuxième destruction). Après son envoi, y ajouter quelque chose et l'envoyer de nouveau sont donc une erreur du type `StatusInvalidRequest`, et il faut en faire un autre. Si l'erreur de `SendBatch` dit que rien n'a été envoyé (`NothingWasSent` : un lot sans requête, un hook de requêtes qui a refusé, un serveur qui ne peut pas être atteint), ou est celle d'un contexte qui avait fini, le lot reste comme il était, et peut être envoyé de nouveau."
 
 #: docs/go/batches.md
 msgid "A batch with no request fails with `StatusInvalidRequest`, and nothing is sent."
-msgstr ""
+msgstr "Un lot sans requête échoue avec `StatusInvalidRequest`, et rien n'est envoyé."
 
 #: docs/go/batches.md
 msgid "`SendBatch` returns an error only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses does not: its error is what `results.Err(receipt)` returns for that request, the same `*Error` it would have been alone."
-msgstr ""
+msgstr "`SendBatch` ne renvoie une erreur que si le message n'a pas pu être échangé ou si la réponse n'est pas du KMIP valide. Une requête que refuse le serveur n'en fait pas renvoyer : son erreur est ce que renvoie `results.Err(receipt)` pour cette requête, la même `*Error` qu'elle aurait été seule."
 
 #: docs/go/batches.md
 msgid "**`results.Payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `AddOperation` ([a payload you write yourself](1)). For a request the server refused it returns its error. For a response that was read it is an error of kind `StatusInvalidArgument`, unless the batch said `KeepPayloads` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.Payload(receipt)`** est la charge utile d'une réponse qui n'a pas pu être lue, comme un item avec tous les champs qu'a envoyés le serveur, et celle de la réponse à une requête d'`AddOperation` ([une charge utile que vous écrivez vous-même](1)). Pour une requête qu'a refusée le serveur, elle renvoie son erreur. Pour une réponse qui a été lue, c'est une erreur du type `StatusInvalidArgument`, sauf si le lot a dit `KeepPayloads` avant son envoi, à partir de la 1.5.0 : chaque réponse a alors sa charge utile, et est gardée deux fois."
 
 #: docs/go/batches.md
 msgid "The server performed it, and its response was filled."
-msgstr ""
+msgstr "Le serveur l'a exécutée, et sa réponse a été remplie."
 
 #: docs/go/batches.md
 msgid "an `*Error` of the kind `StatusServer`"
-msgstr ""
+msgstr "une `*Error` du type `StatusServer`"
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusNotPerformed`"
-msgstr ""
+msgstr "une du type `StatusNotPerformed`"
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusInvalidResponse`"
-msgstr ""
+msgstr "une du type `StatusInvalidResponse`"
 
 #: docs/go/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](1)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` does not compare."
@@ -3839,11 +3839,11 @@ msgstr "La réponse à celle-ci n'est pas valide, ou porte sur un autre objet qu
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusPending`"
-msgstr ""
+msgstr "une du type `StatusPending`"
 
 #: docs/go/batches.md
 msgid "What the server does with the rest of a batch when a request fails is `batch.ErrorContinuation`: `BatchErrorContinuationOptionStop` is what happens when nothing is said, `BatchErrorContinuationOptionContinue` goes on with the next request, `BatchErrorContinuationOptionUndo` asks the server to undo those already performed, where it can."
-msgstr ""
+msgstr "Ce que fait le serveur du reste d'un lot quand une requête échoue est `batch.ErrorContinuation` : `BatchErrorContinuationOptionStop` est ce qui se passe quand on ne dit rien, `BatchErrorContinuationOptionContinue` continue avec la requête suivante, `BatchErrorContinuationOptionUndo` demande au serveur de défaire celles déjà exécutées, là où il le peut."
 
 #: docs/go/batches.md
 msgid "**Retries.** After a lost connection a batch is sent again only if every request in it only reads, or is of an operation `Retry` names (`Also`) ([connections.md](1))."
@@ -3851,7 +3851,7 @@ msgstr "**Nouvelles tentatives.** Après une connexion perdue, un lot n'est envo
 
 #: docs/go/batches.md
 msgid "**`CallOptions` do not go into a batch.** `batch.Add` takes the request alone; the batch itself says what a call would, for its whole message: `batch.Asynchronous` whether the server may answer later, and `batch.MaskNames`, `batch.EnumerationNames` and the other settings of [`CallOptions`](1) how the message is written and its response read, before what the connection and its profile say. A batch that says nothing is written as the connection says (an example [below](2)). `batch.ValuesAsGiven`, from 1.5.0 on, is for the requests added after it is set."
-msgstr ""
+msgstr "**Les `CallOptions` ne vont pas dans un lot.** `batch.Add` prend la requête seule ; c'est le lot lui-même qui dit ce que dirait un appel, pour tout son message : `batch.Asynchronous` si le serveur peut répondre plus tard, et `batch.MaskNames`, `batch.EnumerationNames` et les autres paramètres de [`CallOptions`](1) comment s'écrit le message et se lit sa réponse, avant ce que disent la connexion et son profil. Un lot qui ne dit rien s'écrit comme le dit la connexion (un exemple [ci-dessous](2)). `batch.ValuesAsGiven`, à partir de la 1.5.0, est pour les requêtes ajoutées après qu'il a été fixé."
 
 #: docs/go/batches.md
 msgid "**Vendor fields** are given to one request: `batch.Extensions(receipt, []*kmipkit.Item{item})` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
@@ -3859,31 +3859,31 @@ msgstr "**Les champs de fournisseur** se donnent à une seule requête : `batch
 
 #: docs/go/batches.md
 msgid "**Each response names its object.** A response to a request on one object must name the object the request named, and one to a request by the ID placeholder an object an earlier request of the batch was answered with (one that goes on with a multi-part operation, by its *Correlation Value*, is not compared); otherwise `results.Err(receipt)` is an error of kind `StatusInvalidResponse`. `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` stops the comparison for the batch ([settings](1))."
-msgstr ""
+msgstr "**Chaque réponse nomme son objet.** Une réponse à une requête sur un objet doit nommer l'objet qu'a nommé la requête, et celle à une requête par l'ID Placeholder un objet avec lequel il a été répondu à une requête antérieure du lot (celle qui continue une opération en plusieurs parties, par sa *Correlation Value*, n'est pas comparée) ; sinon, `results.Err(receipt)` est une erreur du type `StatusInvalidResponse`. `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` arrête la comparaison pour le lot ([paramètres](1))."
 
 #: docs/go/batches.md
 msgid "**The raw message.** `results.Raw(kmipkit.EncodingTTLV)` (or JSON, XML) is the response message as it arrived, readable even when no request succeeded; `results.Wipe()` erases it. `results.Len()` is how many requests there were, and printing the results says how many failed, never what they held."
-msgstr ""
+msgstr "**Le message brut.** `results.Raw(kmipkit.EncodingTTLV)` (ou JSON, XML) est le message de réponse tel qu'il est arrivé, lisible même quand aucune requête n'a réussi ; `results.Wipe()` l'efface. `results.Len()` est combien il y avait de requêtes, et afficher les résultats dit combien ont échoué, jamais ce qu'ils contenaient."
 
 #: docs/go/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([connecting](1), [interop.md](2)). In TTLV it does."
-msgstr ""
+msgstr "**JSON et un serveur.** Cosmian KMS 5.30.0 ne lit pas le placeholder en JSON sauf si le client écrit les énumérations en hexadécimal, ce que fait son profil ([se connecter](1), [interop.md](2)). En TTLV, il le lit."
 
 #: docs/go/batches.md
 msgid "**Pools.** A `Pool` has no `SendBatch`: `Acquire` a client and send the batch with it. An `AsyncPool` has `SendBatch` and `GoBatch` ([the asynchronous pool](1))."
-msgstr ""
+msgstr "**Les pools.** Un `Pool` n'a pas de `SendBatch` : prenez un client avec `Acquire` et envoyez le lot avec lui. Un `AsyncPool` a `SendBatch` et `GoBatch` ([le pool asynchrone](1))."
 
 #: docs/go/batches.md
 msgid "A batch's own settings"
-msgstr ""
+msgstr "Les paramètres propres à un lot"
 
 #: docs/go/batches.md
 msgid "A batch is one message, and says how that message is written with the same fields `CallOptions` has ([settings](1)):"
-msgstr ""
+msgstr "Un lot est un seul message, et dit comment s'écrit ce message avec les mêmes champs qu'a `CallOptions` ([paramètres](1)) :"
 
 #: docs/go/batches.md
 msgid "Program: [`reencrypt`](1). Against the test server, `go run ./examples/reencrypt` prints:"
-msgstr ""
+msgstr "Programme : [`reencrypt`](1). Avec le serveur de test, `go run ./examples/reencrypt` affiche :"
 
 #: docs/go/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `kmipkit.DataOutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -3891,7 +3891,7 @@ msgstr "Chaque requête d'un lot répond avec son résultat. Une requête peut d
 
 #: docs/go/batches.md
 msgid "**`batch.Ephemeral(receipt)`** marks a request already added; a receipt the batch does not have is an error of the kind `StatusInvalidArgument`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a nil `Data`."
-msgstr ""
+msgstr "**`batch.Ephemeral(receipt)`** marque une requête déjà ajoutée ; un receipt que n'a pas le lot est une erreur du type `StatusInvalidArgument`. KMIP 2.0 et 2.1 l'écrivent comme le Boolean true, KMIP 3.0 comme l'énumération *Ephemeral* *Data* ; les deux veulent dire « le résultat Data de l'opération n'est pas renvoyé ». La réponse de cette requête a un `Data` nil."
 
 #: docs/go/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: `results.Err` is an error for them. Use it with those whose output another request takes."
