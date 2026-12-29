@@ -3439,7 +3439,7 @@ msgstr "*Maximum Response Size*: die meisten Bytes TTLV, die das Programm empfan
 
 #: docs/python/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `time_stamp_at`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW` oder `TimeStamp.AT` mit `time_stamp_at`."
 
 #: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."
