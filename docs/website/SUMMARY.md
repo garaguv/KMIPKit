@@ -1076,6 +1076,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [Supply chain](../evaluating/supply-chain.md)
   - [Preparing an audit](../evaluating/audits.md)
   - [Security policy](../../SECURITY.md)
+  - [Threat model, for a review of the code](../../THREAT-MODEL.md)
 - [How it is made]()
   - [Architecture](../architecture.md)
   - [KMIP versions](../versioning.md)
