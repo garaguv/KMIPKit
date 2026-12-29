@@ -63,7 +63,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class CommonCasesTest {
     /** The fields of each {@code data} line of the case {@code name}. */
-    private static List<String[]> rows(String name) throws IOException {
+    static List<String[]> rows(String name) throws IOException {
         String list = Files.readString(TestServer.repository().resolve("tests/common/cases.txt")).replace("\r\n", "\n");
         List<String[]> rows = list.split("\ncase " + name + "\n", 2)[1].split("\ncase ", 2)[0].lines()
             .filter(line -> line.startsWith("data ")).map(line -> line.substring("data ".length()).split(" ")).toList();

@@ -64,11 +64,19 @@ internal sealed class TestServer
     internal int Certificates() => Another("certificates");
 
     /// <summary>The port of a new one of <paramref name="kind"/>.</summary>
-    internal int Another(string kind)
+    internal int Another(string kind) => int.Parse(Say(kind, kind), CultureInfo.InvariantCulture);
+
+    /// <summary>What the server answers to <paramref name="words"/>, after the word <paramref name="answer"/>.</summary>
+    internal string Say(string words, string answer)
     {
-        _process.StandardInput.WriteLine(kind);
-        _process.StandardInput.Flush();
-        return Read(kind);
+        lock (_process)
+        {
+            _process.StandardInput.WriteLine(words);
+            _process.StandardInput.Flush();
+            string? said = _process.StandardOutput.ReadLine();
+            Assert.StartsWith(answer + " ", said);
+            return said![(answer.Length + 1)..];
+        }
     }
 
     internal int Port { get; }

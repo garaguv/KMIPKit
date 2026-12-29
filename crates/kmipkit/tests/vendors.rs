@@ -247,6 +247,11 @@ async fn a_product_told_to_an_asynchronous_pool_is_checked_too() {
     }
     // It was not a failure of the connection.
     assert_eq!(pool.idle(), 1);
+
+    let mut client = kmipkit::aio::Client::over(Unused, VERSION);
+    client.add_vendor(Product::at(&EXAMPLE, ProductVersion::new(1, 0, 0)));
+    let refused = client.send_with(&request, &options).await;
+    assert!(matches!(refused, Err(Error::NotInProduct { .. })));
 }
 
 #[test]

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.telemetry.Telemetry;
+import io.opentelemetry.api.GlobalOpenTelemetry;
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.StatusCode;
@@ -114,6 +115,27 @@ class TelemetryTest {
         names.sort(null);
         assertEquals(List.of("KMIP Discover Versions UNSET", "KMIP Get ERROR"), names);
         sdk.close();
+    }
+
+    /** An asynchronous pool, with the instruments of the whole program. */
+    @Test
+    void anAsynchronousPoolIsObservedToo() throws Exception {
+        InMemoryMetricReader reader = InMemoryMetricReader.create();
+        GlobalOpenTelemetry.resetForTest();
+        try (OpenTelemetrySdk sdk = OpenTelemetrySdk.builder()
+                .setMeterProvider(SdkMeterProvider.builder().registerMetricReader(reader).build())
+                .buildAndRegisterGlobal();
+                AsyncPool pool = AsyncPool.open(TestServer.get().options(), 3)) {
+            AutoCloseable observed = Telemetry.global().observeAsyncPool("later", pool);
+            LongPointData most = metric(reader.collectAllMetrics(), "kmip.client.connection.max")
+                .getLongSumData().getPoints().iterator().next();
+            assertEquals(3, most.getValue());
+            assertEquals("later", most.getAttributes().get(AttributeKey.stringKey("kmip.pool.name")));
+            observed.close();
+            assertTrue(reader.collectAllMetrics().isEmpty());
+        } finally {
+            GlobalOpenTelemetry.resetForTest();
+        }
     }
 
     /** The server chooses the number: the span says it, and the measure, whose attributes a backend keeps, does not. */

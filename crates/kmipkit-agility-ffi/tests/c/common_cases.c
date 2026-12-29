@@ -360,6 +360,60 @@ static void common_agility_link_by_name(void)
     disconnect(on);
 }
 
+static void common_agility_renewal_of_a_reference(void)
+{
+    struct connected on =
+        connected("KMIP_TEST_LINKS_PORT", KMIP_VERSION_3_0, DEK, kmip_agility_hook);
+    kmip_attributes *web = kmip_attributes_new();
+    kmip_attributes_add_name(web, "web", KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
+    kmip_locate_request request = KMIP_LOCATE_REQUEST_INIT;
+    request.attributes = web;
+    kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
+    CHECK(kmip_locate(on.client, &request, &found, NULL) == KMIP_STATUS_OK);
+    CHECK(found.unique_identifiers.count == 1);
+    kmip_attributes *common = kmip_attributes_new();
+    kmip_attributes_add_enumeration(common, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
+                                    KMIP_CRYPTOGRAPHIC_ALGORITHM_EC);
+    kmip_attributes_add_integer(common, KMIP_TAG_CRYPTOGRAPHIC_LENGTH, 256);
+    kmip_create_key_pair_request pair = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
+    pair.common_attributes = common;
+    kmip_create_key_pair_response keys = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
+    CHECK(kmip_create_key_pair(on.client, &pair, &keys, NULL) == KMIP_STATUS_OK);
+    kmip_activate_request use = KMIP_ACTIVATE_REQUEST_INIT;
+    use.unique_identifier = keys.public_key_unique_identifier;
+    kmip_activate_response used = KMIP_ACTIVATE_RESPONSE_INIT;
+    CHECK(kmip_activate(on.client, &use, &used, NULL) == KMIP_STATUS_OK);
+    kmip_response_free(&used);
+    kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
+    renewal.certificate = found.unique_identifiers.items[0];
+    renewal.public_key = keys.public_key_unique_identifier;
+    CHECK(renewal.public_key.kind == KMIP_ID_REFERENCE);
+    char written[192];
+    snprintf(written, sizeof written, "\"public_key\":\"%s\",\"public_key_kind\":1",
+             renewal.public_key.text);
+    for (int reference = 0; reference < 2; reference++) {
+        renewal.public_key.kind = reference ? KMIP_ID_REFERENCE : KMIP_ID_TEXT;
+        kmip_agility_step made = KMIP_AGILITY_STEP_INIT;
+        kmip_error *error = NULL;
+        kmip_status status = kmip_agility_renew_certificate(on.client, &renewal, &made, NULL, &error);
+        CHECK((status == KMIP_STATUS_OK) == (reference == 1));
+        if (reference == 1) {
+            CHECK(made.json != NULL && strstr(made.json, written) != NULL);
+            /* The case before this one renewed it: the new one ends no later. */
+            CHECK(made.problems == 0 || made.problems == KMIP_AGILITY_PROBLEM_DATES);
+        } else {
+            CHECK(error != NULL && strstr(kmip_error_message(error), "reference") != NULL);
+        }
+        kmip_error_free(error);
+        kmip_agility_step_free(&made);
+    }
+    kmip_response_free(&keys);
+    kmip_attributes_free(common);
+    kmip_response_free(&found);
+    kmip_attributes_free(web);
+    disconnect(on);
+}
+
 static void common_agility_page_of_size_zero(struct connected on)
 {
     kmip_agility_created key = make(on, "dek", "c-common-page");
@@ -1092,6 +1146,7 @@ int main(void)
     common_agility_serials_of_each_key();
     common_agility_link_by_name();
     common_agility_defaults_by_name();
+    common_agility_renewal_of_a_reference();
     if (failures != 0) {
         fprintf(stderr, "%d checks failed\n", failures);
         return 1;

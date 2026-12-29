@@ -375,12 +375,12 @@ These hold these rows; what the others say, each language tests in its own way.
 - One call for each operation, with the client and with the asynchronous pool: `async_pool_with_many_at_once`.
 - A request sent by the blocking pool itself: `pool_sends_by_itself`.
 - Each common request from the few values it needs: `shortcut_of_each_operation`.
-- Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_is_empty`.
+- Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_names_by_index`, `batch_that_is_empty`.
 - The payload of an answer of a batch that could not be read: `batch_answer_that_cannot_be_read`.
 - A receipt of another batch is refused: `batch_with_the_receipt_of_another`.
 - A batch has its requests as they were when they were added: `batch_with_the_request_as_it_was_added`.
 - A batch is sent once: `batch_is_sent_once`.
-- The settings of a batch taken back: `batch_setting_taken_back`.
+- The settings of a batch taken back: `batch_setting_taken_back`, `batch_that_may_be_answered_later`.
 - An identifier that is an empty text is sent: `request_with_an_empty_identifier`.
 - An optional text that is given and empty is sent empty: `request_with_an_empty_text`.
 - A *Maximum Response Size* of zero, which no answer has, is never sent: `request_with_limits_of_zero`.
@@ -406,12 +406,15 @@ These hold these rows; what the others say, each language tests in its own way.
 - Any object or structure, as items: `item_text_that_is_no_text`.
 - The same: *Attribute Reference*: `attribute_reference_of_a_tag`.
 - A user name goes before: `credentials_in_their_order`.
+- Any, added to an open client or asynchronous pool, and taken away: `client_changed_while_open`.
+- TTLV, JSON and XML: `naming_of_an_item`.
 - Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`.
 - Signature algorithms of TLS; the lists of revoked certificates: `revocation_lists_from_text`.
 - Reusing the TLS session of an earlier connection, or not: `tls_session_reused`.
 - Looking for the name of the server only: `server_named_by_its_common_name`.
 - Checking the settings of TLS without connecting: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`.
 - The version, the cipher and the group, the three of one connection: `tls_details_of_one_connection`.
+- Opening the connection again, and retrying what is safe to send again: `retry_as_it_was_said`.
 - Limits of the size, the depth and the items of a message: `message_of_too_many_items`, `respond_to_so_many_items`, `listener_that_takes_so_many_items`.
 - A pool of connections: `pool_shared_by_threads`.
 - An asynchronous pool: `async_pool_with_many_at_once`.
@@ -426,6 +429,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A transport of the program's own: `transport_that_throws`.
 - The kind of error of a transport of the program: `transport_that_says_its_error`.
 - The time of an exchange of an asynchronous transport of the program: `async_transport_with_a_time_of_its_own`.
+- The settings of [server compatibility]: `settings_in_each_place`.
 - How a client writes and reads JSON and XML, for an item or a listener: `settings_as_a_naming`.
 - The profiles of the servers known, one from a file or a text: `profile_that_is_refused`.
 - A vendor the library does not know, from its file: `vendor_of_the_program`.
@@ -443,14 +447,14 @@ These hold these rows; what the others say, each language tests in its own way.
 - A server that connects to a listener and says nothing: `listener_that_nobody_holds`.
 - The kind of error, whose it is: `nobody_listens`, `error_with_a_long_identifier`, `error_of_the_server`, `closed_says_so`.
 - The encoding of an answer that cannot be read: `unread_answer_says_its_encoding`.
-- An error of what the server gave: `key_error_after_the_server_was_asked`.
+- An error of what the server gave: `key_error_after_the_server_was_asked`, `transfer_that_cannot_begin`.
 - Every detail as a field: `error_of_the_server`.
 - Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`.
 - The operation, the encoding, the settings and the profile of a request that the server refused: `refusal_says_how_it_was_sent`.
 - A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`.
 - A hook that sees, fills or refuses each request: `hook_refuses`, `later_request_refused`, `hook_that_throws`, `agility_later_request_refused`.
 - A log, and an event for each call and each wait: `trace_that_throws`.
-- Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`.
+- Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`, `envelope_rewrapped_alone`.
 - Its limits as constants: `envelope_limits`.
 - Blind index: `blind_index_vectors`, `blind_index_key_of_a_column`, `blind_index_with_a_new_key`.
 - The sealed key of a blind index is of one column: `blind_index_key_of_a_column`.
@@ -460,6 +464,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Moving keys from a server to another: `transfer_of_a_key`.
 - Policies in YAML: `agility_name_with_a_zero`, `agility_values_of_a_rule`, `agility_empty_list_of_signers`.
 - A store that remembers the serials of its policies: `agility_serials_of_each_key`.
+- Reading them from a KMS over any connection: `agility_settings_of_a_connection`.
 - A store with a client of the program: `agility_store_with_a_client_of_the_program`.
 - A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility: `agility_vendor_of_the_program`.
 - Refusing or reporting what the policy does not allow: `agility_listener_that_throws`.
@@ -469,10 +474,11 @@ These hold these rows; what the others say, each language tests in its own way.
 - The same tasks a request at a time: `agility_task_a_request_at_a_time`.
 - A task that is cancelled once the server made the key: `agility_cancelled_rotation_keeps_the_new_key`.
 - A task over the asynchronous pool that makes nothing: `agility_cancelled_check_ends_its_request`.
-- The key to verify, decrypt or renew with: `agility_reference_stays_one`.
+- The key to verify, decrypt or renew with: `agility_reference_stays_one`, `agility_renewal_of_a_reference`.
 - The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*: `agility_link_by_name`.
 - The report of a KMS, the answers of the programs: `agility_reports_as_json`.
 - Whom a central server lets in: `agility_central_that_looks_at_who_comes`.
+- Its limits: the time to read or write: `agility_central_server_with_a_depth`.
 - Its status, field by field: `agility_status_that_needs_a_person`.
 - A time, a number or a size of zero is the default: `agility_page_of_size_zero`, `agility_listener_with_times_of_zero`.
 - The defaults of a store and of a central server, by name: `agility_defaults_by_name`.

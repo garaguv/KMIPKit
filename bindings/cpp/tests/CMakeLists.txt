@@ -38,6 +38,8 @@ target_include_directories(test_hints PRIVATE
 add_kmipkit_cpp_test(test_windows_macros test_windows_macros.cpp)
 add_kmipkit_cpp_test(test_types test_types.cpp)
 add_kmipkit_cpp_test(test_common_cases test_common_cases.cpp)
+add_kmipkit_cpp_test(test_common_rest test_common_rest.cpp)
+add_kmipkit_cpp_test(test_values test_values.cpp)
 add_kmipkit_cpp_test(test_types_header test_types_header.cpp)
 
 # The adapters for OpenTelemetry, of C++ and of C (kmipkit/telemetry.hpp, kmipkit_otel.h), with the

@@ -204,6 +204,19 @@
 //! is answered with `resumed <port> <n>`: how many of its connections took one up. It is what
 //! the tests of `disable_tls_session_reuse` ask.
 //!
+//! The line `watch <how>` starts a new server each time that keeps what it saw of
+//! each connection (`watching/mod.rs`), and is answered with `watch <port>`. It speaks
+//! KMIP 2.1 and 2.0 in the encoding of the request, over TLS or HTTPS, and has one
+//! object, the policy `orders`. `<how>` is `plain`, or what it does wrong
+//! (`watching::How`): `silent`, `closes-2`... `seen <port> <what>` is answered with
+//! `seen <answer>`: how many `connections` or `requests` it has had; whether a request
+//! was `asked <hex>`, that is, has those bytes, as they came out of TLS (`yes` or `no`);
+//! and, of what the last connection offered in its *ClientHello*, the `versions` of TLS,
+//! the `suites` of TLS 1.3, the `ciphers` of TLS 1.2, the `groups` and the `signatures`,
+//! by their numbers in hexadecimal, the `name` of the server and whether it had a
+//! `session` of TLS 1.3 to take up. It is what the tests of the settings of a connection
+//! ask.
+//!
 //! The line `posts <port> <what>` posts to the listener over HTTPS of a test,
 //! at `<port>` of this machine, what cannot be read (`unreadable`, `head` or
 //! `large`), or what comes after the header of a balancer (`balanced`, `cut` or
@@ -241,6 +254,8 @@ mod receiver;
 mod returning;
 #[path = "../../kmipkit/tests/servers/mod.rs"]
 mod servers;
+#[path = "../../kmipkit/tests/watching/mod.rs"]
+mod watching;
 
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
@@ -359,6 +374,7 @@ fn main() {
     let mut signing = None;
     let mut wrapping: Vec<servers::Server> = Vec::new();
     let mut moving = Vec::new();
+    let mut watched: Vec<watching::Watched> = Vec::new();
     let mut authorities: Vec<servers::Server> = Vec::new();
     let mut scenarios: Vec<deviant::Scenario> = Vec::new();
     out.flush().unwrap();
@@ -592,6 +608,19 @@ fn main() {
                 let answer = format!("transfer {} {}", source.port, target.port);
                 moving.extend([source, target]);
                 answer
+            }
+            Some(("watch", how)) => {
+                let server = watching::watch(&certificates, watching::How::named(how));
+                let answer = format!("watch {}", server.port);
+                watched.push(server);
+                answer
+            }
+            Some(("seen", asked)) => {
+                let (port, what) = asked.split_once(' ').expect("seen <port> <what>");
+                let mut all = watched.iter();
+                let server = all.find(|server| server.port.to_string() == port);
+                let server = server.unwrap_or_else(|| panic!("no server at {port}"));
+                format!("seen {}", server.seen(what))
             }
             Some(("holds", port)) => {
                 let server = moving

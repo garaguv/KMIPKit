@@ -262,7 +262,8 @@ int main() {
             opts.ca_file = (server.dir / "ca.pem").string();
             opts.accept_timeout = std::chrono::milliseconds(150);
 
-            auto listener = Listener::bind(opts);
+            auto bound = Listener::bind(opts);
+            Listener listener(std::move(bound)); // It is the same after it moves.
             KMIP_CHECK(listener.port() > 0);
 
             bool timed_out = false;

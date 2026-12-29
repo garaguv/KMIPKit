@@ -11,7 +11,7 @@ use keys::{At, active, connected, fake, is_refused, over, sent};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::operations::{EncryptRequest, Payload, QueryResponse};
-use kmipkit::spec::{BlockCipherMode, Operation};
+use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, Operation};
 use kmipkit::ttlv::{self, Value};
 use kmipkit::{Client, ErrorKind, Version, client::Verdict};
 use kmipkit_agility::{
@@ -259,6 +259,34 @@ fn common_agility_link_by_name() {
         made.push(renewed.created.unique_identifier);
     }
     assert_eq!(made[0], made[1]);
+}
+
+#[test]
+fn common_agility_renewal_of_a_reference() {
+    let shared = fake::Shared::new(&[Version::V3_0]);
+    let mut server = shared.0.lock().unwrap();
+    server.issues = true;
+    server.stock_certificates(Version::V3_0);
+    (server.refers, server.links_by_name) = (true, true);
+    drop(server);
+    let mut client = Client::over(shared, Version::V3_0);
+    let found = certificates(&mut client, Duration::ZERO, InventoryOptions::default());
+    let found = found.unwrap().certificates;
+    let web = found.iter().find(|one| one.names == ["web"]).unwrap();
+    let pair = client
+        .create_key_pair(CryptographicAlgorithm::Ec, 256)
+        .send();
+    let key = pair.unwrap().public_key_unique_identifier;
+    assert!(matches!(key, Identifier::Reference(_)), "{key:?}");
+    client.activate(&key).send().unwrap();
+    let options = RenewOptions::default().public_key(key.to_string());
+    let as_text = renew_certificate(&mut client, &web.unique_identifier, &options);
+    let why = as_text.map(|made| made.problems).unwrap_err().to_string();
+    assert!(why.contains("reference"), "{why}");
+    let options = RenewOptions::default().public_key(key.clone());
+    let renewed = renew_certificate(&mut client, &web.unique_identifier, &options).unwrap();
+    assert_eq!(renewed.problems, []);
+    assert_eq!(renewed.created.public_key, Some(key.clone()));
 }
 
 #[test]
