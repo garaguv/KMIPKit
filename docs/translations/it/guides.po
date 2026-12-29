@@ -5175,7 +5175,7 @@ msgstr "**Ciò che l'agilità crittografica prende da fuori** (dalla 1.6.0): i s
 
 #: docs/configuration.md
 msgid "**How much is taken from a KMS that goes on giving** (from 1.6.0 on), which each page says: [a transfer](1), [the probe](2), [the PKCS#11 module](3), [the Terraform provider](4), [the operator and the provider of Kubernetes](5), and [the secrets](6) of Spring Boot and ASP.NET Core. The time of [an inventory](7), an hour, and that of [a search of the PKCS#11 module](8), a day, are settings."
-msgstr "**Quanto si prende da un KMS che continua a dare** (dalla 1.6.0), che dice ogni pagina: [un trasferimento](1), [la sonda](2), [il modulo PKCS#11](3), [il provider di Terraform](4), [l'operator e il provider di Kubernetes](5), e [i segreti](6) di Spring Boot e ASP.NET Core. Il tempo di [un inventario](7), un'ora, e quello di [una ricerca del modulo PKCS#11](8), un giorno, sono impostazioni."
+msgstr "**Quanto si prende da un KMS che continua a dare** (dalla 1.6.0), che dice ogni pagina: [un trasferimento](1), [la sonda](2), [il modulo PKCS#11](3), [il provider di Terraform](4), [l'operatore e il provider di Kubernetes](5), e [i segreti](6) di Spring Boot e ASP.NET Core. Il tempo di [un inventario](7), un'ora, e quello di [una ricerca del modulo PKCS#11](8), un giorno, sono impostazioni."
 
 #: docs/configuration.md
 msgid "**`TCP_NODELAY`**, always on: a KMIP request is one small write that must leave at once."
@@ -14419,7 +14419,7 @@ msgstr "Quanto può prendere un solo namespace"
 
 #: docs/kubernetes.md
 msgid "From 1.6.0 on. One operator, and one provider in each node, serve every namespace, and each namespace names its own KMS. So that one that is slow, or gives too much, costs the others nothing, each look at a KMS has a limit. Whoever runs the program sets them, in its environment; nothing in a namespace changes them:"
-msgstr "Dalla 1.6.0. Un solo operator, e un solo provider in ogni nodo, servono ogni namespace, e ogni namespace indica il proprio KMS. Perché uno lento, o che dà troppo, non costi nulla agli altri, ogni controllo di un KMS ha un limite. Li imposta chi esegue il programma, nel suo ambiente; nulla in un namespace li cambia:"
+msgstr "Dalla 1.6.0. Un solo operatore, e un solo provider in ogni nodo, servono ogni namespace, e ogni namespace indica il proprio KMS. Perché uno lento, o che dà troppo, non costi nulla agli altri, ogni controllo di un KMS ha un limite. Li imposta chi esegue il programma, nel suo ambiente; nulla in un namespace li cambia:"
 
 #: docs/kubernetes.md
 msgid "The longest a look at a KMS may take: all the requests for one resource, or for one volume. After it nothing more is asked, and the reason is `KmipTimeout`. The request that is under way ends by the limits of [its connection](1), none of which is longer than this"
@@ -14431,7 +14431,7 @@ msgstr "Il massimo di byte che possono avere gli oggetti di un Secret o di un vo
 
 #: docs/kubernetes.md
 msgid "How many looks there may be at once: in the operator, of each of the three kinds of resource; in the provider, of volumes"
-msgstr "Quanti controlli ci possono essere allo stesso tempo: nell'operator, di ognuno dei tre tipi di risorsa; nel provider, di volumi"
+msgstr "Quanti controlli ci possono essere allo stesso tempo: nell'operatore, di ognuno dei tre tipi di risorsa; nel provider, di volumi"
 
 #: docs/kubernetes.md
 msgid "How many of those may be of one namespace. The rest of its resources wait, and those of another namespace do not wait for them"
@@ -16998,10 +16998,8 @@ msgid "The text of a trace or a preview ([diagnostics.md](1))"
 msgstr "Il testo di una traccia o di un'anteprima ([diagnostics.md](1))"
 
 #: docs/secrets.md
-#, fuzzy
-#| msgid "Not erased, because no secret is in it: `codec::describe` leaves out every Byte String and Big Integer, and what a credential holds."
 msgid "Not erased, because no secret is in it: `codec::describe` leaves out every Byte String and Big Integer, what a credential holds, and the texts and numbers that KMIP does not say what they are (a vendor's)."
-msgstr "Non si cancella, perché non contiene nessun segreto: `codec::describe` omette ogni Byte String e Big Integer, e ciò che contiene una credenziale."
+msgstr "Non si cancella, perché non contiene nessun segreto: `codec::describe` omette ogni Byte String e Big Integer, ciò che contiene una credenziale, e i testi e i numeri di cui KMIP non dice cosa siano (quelli di un produttore)."
 
 #: docs/secrets.md
 msgid "The response message as the server sent it, which every response keeps in `raw_ttlv`, `raw_json` or `raw_xml`"
@@ -17788,10 +17786,8 @@ msgid "**What the file has**: the list of every authority of the chain, the root
 msgstr "**Cosa contiene il file**: la lista di ogni autorità della catena, compresa quella della radice, in PEM, una dopo l'altra. Con una sola autorità è una sola lista. Le autorità di solito le pubblicano in DER:"
 
 #: docs/tls-recipes.md
-#, fuzzy
-#| msgid "A file or a text with no list, or with something in PEM that is not one, is refused."
 msgid "A file or a text with no list, or with something in PEM that is not one, is refused. So is a list among the authorities (`ca_file`, `ca_pem`), from 1.6.0 on: nobody would look at it there."
-msgstr "Un file o un testo senza nessuna lista, o con qualcosa in PEM che non lo è, si rifiuta."
+msgstr "Un file o un testo senza nessuna lista, o con qualcosa in PEM che non lo è, si rifiuta. Lo stesso vale per una lista tra le autorità (`ca_file`, `ca_pem`), dalla 1.6.0: lì nessuno la guarderebbe."
 
 #: docs/tls-recipes.md
 msgid "**What does not connect**: a certificate that is in a list, and one that cannot be checked because the list of an authority is missing, its *Next Update* has passed, or somebody else signed it. The error says which."
@@ -17815,7 +17811,7 @@ msgstr "**Tieni d'occhio la data.** Quando una lista scade e non ce n'è un'altr
 
 #: docs/tls-recipes.md
 msgid "A listener has the two settings too, for the certificate of the server that connects to it, from 1.6.0 on ([decision 0089](1))."
-msgstr ""
+msgstr "Anche un listener ha le due impostazioni, per il certificato del server che gli si connette, dalla 1.6.0 ([decisione 0089](1))."
 
 #: docs/tls-recipes.md
 msgid "OCSP is not used, stapled or not ([decision 0077](1))."
@@ -17835,111 +17831,111 @@ msgstr "Java, Node.js"
 
 #: docs/tls-recipes.md
 msgid "The name of the server"
-msgstr ""
+msgstr "Il nome del server"
 
 #: docs/tls-recipes.md
 msgid "A client looks for the name it connects to (`server_name`, or the host) in the *Subject Alternative Name* of the certificate of the KMS. If the certificate has no host name there, its *Common Name* counts too, as it did with OpenSSL until 4.0, and now with every version of it."
-msgstr ""
+msgstr "Un client cerca il nome a cui si connette (`server_name`, o l'host) nel *Subject Alternative Name* del certificato del KMS. Se lì il certificato non ha nessun nome di host, conta anche il suo *Common Name*, come succedeva con OpenSSL fino alla 4.0, e ora con ogni sua versione."
 
 #: docs/tls-recipes.md
 msgid "RFC 9525 no longer takes the *Common Name*. From 1.6.0 on a setting asks for that rule, and a certificate without a host name in its *Subject Alternative Name* is then refused, with an error that says so. It is off by default; turn it on once the certificate of your KMS has its name there:"
-msgstr ""
+msgstr "RFC 9525 non accetta più il *Common Name*. Dalla 1.6.0 un'impostazione chiede quella regola, e un certificato senza un nome di host nel suo *Subject Alternative Name* allora si rifiuta, con un errore che lo dice. È disattivata di default; attivala una volta che il certificato del tuo KMS ha lì il suo nome:"
 
 #: docs/tls-recipes.md
 msgid "C, C++, Python"
-msgstr ""
+msgstr "C, C++, Python"
 
 #: docs/tls-recipes.md
 msgid "C#, Go"
-msgstr ""
+msgstr "C#, Go"
 
 #: docs/tls-recipes.md
 msgid "The [programs around the library](1) have it too: `require-subject-alt-name` in the configuration file and `--require-subject-alt-name` in the probe, `kmipkit.require-subject-alt-name` in Spring Boot, `KmipKit:RequireSubjectAltName`, `requireSubjectAltName` in Kubernetes and `require_subject_alt_name` in Terraform."
-msgstr ""
+msgstr "Ce l'hanno anche i [programmi intorno alla libreria](1): `require-subject-alt-name` nel file di configurazione e `--require-subject-alt-name` nella sonda, `kmipkit.require-subject-alt-name` in Spring Boot, `KmipKit:RequireSubjectAltName`, `requireSubjectAltName` in Kubernetes e `require_subject_alt_name` in Terraform."
 
 #: docs/tls-recipes.md
 msgid "A TLS session is of one set of settings, so a client that asks for this never [reuses one](1) of a client that does not. The reasons are in [decision 0090](2)."
-msgstr ""
+msgstr "Una sessione TLS è di un solo insieme di impostazioni, quindi un client che chiede questo non [ne riutilizza](1) mai una di un client che non lo chiede. I motivi sono nella [decisione 0090](2)."
 
 #: docs/tls-recipes.md
 msgid "Reusing sessions"
-msgstr ""
+msgstr "Riutilizzare le sessioni"
 
 #: docs/tls-recipes.md
 msgid "From 1.6.0 on, a client does not make a whole TLS handshake for each connection. The server gives it a *session* in the first one, and the client offers it in the next: neither side signs nor sends its certificate again. It is for the connections of a pool, one opened again after it was lost, and those of a client that opens one for each request."
-msgstr ""
+msgstr "Dalla 1.6.0, un client non fa un handshake TLS intero per ogni connessione. Il server gli dà una *sessione* nella prima, e il client la offre nella successiva: nessuna delle due parti firma né invia di nuovo il suo certificato. Serve per le connessioni di un pool, per una riaperta dopo che si era persa, e per quelle di un client che ne apre una per ogni richiesta."
 
 #: docs/tls-recipes.md
 msgid "The certificate of the KMS is not shown in such a handshake, so this is what holds of what a whole one checks:"
-msgstr ""
+msgstr "In un handshake così il certificato del KMS non si mostra, quindi di ciò che controlla uno intero vale questo:"
 
 #: docs/tls-recipes.md
 msgid "What happens to the certificate after the first connection"
-msgstr ""
+msgstr "Cosa succede al certificato dopo la prima connessione"
 
 #: docs/tls-recipes.md
 msgid "What the client does"
-msgstr ""
+msgstr "Cosa fa il client"
 
 #: docs/tls-recipes.md
 msgid "It offers a session for five minutes from the last whole handshake, and then makes another whole one."
-msgstr ""
+msgstr "Offre una sessione per cinque minuti dall'ultimo handshake intero, e poi ne fa un altro intero."
 
 #: docs/tls-recipes.md
 msgid "It ends, or one of its chain does"
-msgstr ""
+msgstr "Scade, o scade uno della sua catena"
 
 #: docs/tls-recipes.md
 msgid "It makes a whole handshake from then on, which refuses it."
-msgstr ""
+msgstr "Da quel momento fa un handshake intero, che lo rifiuta."
 
 #: docs/tls-recipes.md
 msgid "It is revoked, and the client has `crl_file` or `crl_pem`"
-msgstr ""
+msgstr "Si revoca, e il client ha `crl_file` o `crl_pem`"
 
 #: docs/tls-recipes.md
 msgid "It never offers a session: every connection looks the certificate up."
-msgstr ""
+msgstr "Non offre mai una sessione: ogni connessione cerca il certificato nelle liste."
 
 #: docs/tls-recipes.md
 msgid "It is revoked, and the client has no lists"
-msgstr ""
+msgstr "Si revoca, e il client non ha liste"
 
 #: docs/tls-recipes.md
 msgid "Nothing, as always: [nobody looks](1)."
-msgstr ""
+msgstr "Nulla, come sempre: [nessuno guarda](1)."
 
 #: docs/tls-recipes.md
 msgid "**A session is only for the same settings.** It belongs to a client or a pool (in Rust, to a `ClientBuilder` and its copies), and to one host, port and name of the server. A client with another certificate, key, authority or cipher has its own. A certificate that was renewed on disk is used by a new client, whose first handshake is whole."
-msgstr ""
+msgstr "**Una sessione è solo per le stesse impostazioni.** Appartiene a un client o a un pool (in Rust, a un `ClientBuilder` e alle sue copie), e a un solo host, una sola porta e un solo nome del server. Un client con un altro certificato, un'altra chiave, un'altra autorità o un'altra suite di cifratura ha la propria. Un certificato che si è rinnovato su disco lo usa un nuovo client, il cui primo handshake è intero."
 
 #: docs/tls-recipes.md
 msgid "**A server that does not know the session**, because it was started again or is another one behind the same address, makes a whole handshake in the same connection. The program does not notice. If the server fails instead, the client connects once more, without a session, and offers it none again."
-msgstr ""
+msgstr "**Un server che non conosce la sessione**, perché è stato riavviato o perché è un altro dietro lo stesso indirizzo, fa un handshake intero nella stessa connessione. Il programma non se ne accorge. Se il server dà invece un errore, il client si connette un'altra volta, senza una sessione, e non gliene offre più nessuna."
 
 #: docs/tls-recipes.md
 msgid "A ticket of TLS 1.3 is used once. No request is ever sent before the handshake ends (0-RTT)."
-msgstr ""
+msgstr "Un ticket di TLS 1.3 si usa una volta sola. Non si invia mai una richiesta prima che finisca l'handshake (0-RTT)."
 
 #: docs/tls-recipes.md
 msgid "With TLS 1.2 a connection that reuses a session has no key exchange of its own. If your policy asks for one in every connection, turn reuse off or ask for TLS 1.3, which makes one each time."
-msgstr ""
+msgstr "Con TLS 1.2 una connessione che riutilizza una sessione non ha uno scambio di chiavi proprio. Se la tua policy ne chiede uno in ogni connessione, disattiva il riutilizzo o chiedi TLS 1.3, che ne fa uno ogni volta."
 
 #: docs/tls-recipes.md
 msgid "A [listener](1) of KMIPKit gives no sessions: every client that calls it shows its certificate."
-msgstr ""
+msgstr "Un [listener](1) di KMIPKit non dà sessioni: ogni client che gli si connette mostra il suo certificato."
 
 #: docs/tls-recipes.md
 msgid "To make a whole handshake for every connection:"
-msgstr ""
+msgstr "Per fare un handshake intero per ogni connessione:"
 
 #: docs/tls-recipes.md
 msgid "The [programs around the library](1) have it too, but the probe, which never reuses one: `disable-tls-session-reuse` in the configuration file and `kmipkit.disable-tls-session-reuse` in Spring Boot, `KmipKit:DisableTlsSessionReuse`, `disableTlsSessionReuse` in Kubernetes and `disable_tls_session_reuse` in Terraform."
-msgstr ""
+msgstr "Ce l'hanno anche i [programmi intorno alla libreria](1), tranne la sonda, che non ne riutilizza mai una: `disable-tls-session-reuse` nel file di configurazione e `kmipkit.disable-tls-session-reuse` in Spring Boot, `KmipKit:DisableTlsSessionReuse`, `disableTlsSessionReuse` in Kubernetes e `disable_tls_session_reuse` in Terraform."
 
 #: docs/tls-recipes.md
 msgid "The reasons are in [decision 0088](1)."
-msgstr ""
+msgstr "I motivi sono nella [decisione 0088](1)."
 
 #: docs/tls-recipes.md
 msgid "Which setting is wrong"
@@ -18290,374 +18286,372 @@ msgid "More information"
 msgstr "Altre informazioni"
 
 #: SECURITY.md
-#, fuzzy
-#| msgid "The threat model, what is parsed from the network and how it is fuzzed, where `unsafe` code is, and the checks that run on every change are in [docs/evaluating/security.md](1)."
 msgid "The threat model, what is parsed from the network and how it is fuzzed, where `unsafe` code is, and the checks that run on every change are in [docs/evaluating/security.md](1). The short form a review of the code starts from is [THREAT-MODEL.md](2)."
-msgstr "Il modello delle minacce, cosa si legge dalla rete e come se ne fa il fuzzing, dov'è il codice `unsafe`, e i controlli che si eseguono a ogni modifica sono in [docs/evaluating/security.md](1)."
+msgstr "Il modello delle minacce, cosa si legge dalla rete e come se ne fa il fuzzing, dov'è il codice `unsafe`, e i controlli che si eseguono a ogni modifica sono in [docs/evaluating/security.md](1). La forma breve da cui parte una revisione del codice è [THREAT-MODEL.md](2)."
 
 #: THREAT-MODEL.md
 msgid "Threat model: KMIPKit"
-msgstr ""
+msgstr "Modello delle minacce: KMIPKit"
 
 #: THREAT-MODEL.md
 msgid "The page for a reader is [docs/evaluating/security.md](1); this file is the short form that a review of the code starts from: who may send what, what is protected, and where each rule is enforced."
-msgstr ""
+msgstr "La pagina per chi legge è [docs/evaluating/security.md](1); questo file è la forma breve da cui parte una revisione del codice: chi può inviare cosa, cosa si protegge, e dove si fa rispettare ogni regola."
 
 #: THREAT-MODEL.md
 msgid "KMIPKit is a Rust client library for OASIS KMIP (2.0, 2.1, 3.0) with C ABI (`kmipkit-ffi`, `kmipkit-agility-ffi`), crypto-agility policy engine and central server (`kmipkit-agility`), PKCS#11 module and OpenSSL provider (`kmipkit-pkcs11`), Kubernetes operator/CSI provider (`kmipkit-kubernetes`), CLI, probe, and bindings for C, C++, C#, Go, Java, Node.js, and Python. Applications embed KMIPKit to manage keys and perform cryptographic operations against KMIP servers over TLS/HTTPS; `kmipkit-agility` and `kmipkit-kubernetes` also run as long-lived daemons/controllers. `crates/kmipkit-test-server`, `tests/`, `verifications/`, `fuzz/`, `crates/xtask`, and `crates/kmipkit-bench` do not ship for production use."
-msgstr ""
+msgstr "KMIPKit è una libreria client in Rust per OASIS KMIP (2.0, 2.1, 3.0) con un'ABI C (`kmipkit-ffi`, `kmipkit-agility-ffi`), un motore di policy di agilità crittografica e un server centrale (`kmipkit-agility`), un modulo PKCS#11 e provider di OpenSSL (`kmipkit-pkcs11`), un operatore di Kubernetes e provider CSI (`kmipkit-kubernetes`), una riga di comando, una sonda, e binding per C, C++, C#, Go, Java, Node.js e Python. Le applicazioni incorporano KMIPKit per gestire chiavi ed eseguire operazioni crittografiche con server KMIP su TLS/HTTPS; `kmipkit-agility` e `kmipkit-kubernetes` si eseguono anche come daemon/controller di lunga durata. `crates/kmipkit-test-server`, `tests/`, `verifications/`, `fuzz/`, `crates/xtask` e `crates/kmipkit-bench` non si distribuiscono per l'uso in produzione."
 
 #: THREAT-MODEL.md
 msgid "Principals"
-msgstr ""
+msgstr "Attori"
 
 #: THREAT-MODEL.md
 msgid "P1 Network attacker (MitM / unauthenticated peer): anyone on the network between client and KMIP server, or connecting to a KMIP listener / central agility server. Controls: raw TCP/TLS bytes, server/client certificates, HTTP/TTLV/JSON/XML frames. Trusted for: nothing."
-msgstr ""
+msgstr "P1 Attaccante nella rete (MitM / estremità non autenticata): chiunque sia nella rete tra client e server KMIP, o si connetta a un listener KMIP / a un server centrale di agilità. Controlla: byte grezzi di TCP/TLS, certificati di server/client, frame HTTP/TTLV/JSON/XML. Ci si fida di lui per: nulla."
 
 #: THREAT-MODEL.md
 msgid "P2 Malicious or compromised KMIP server: authenticated remote KMIP server (or server-to-client caller). Controls: KMIP responses/requests (TTLV, JSON, XML), HTTP status/headers/chunks, server-sent attributes, wrapped keys, errors. Trusted for: honest cryptographic execution of valid KMIP operations (premise of KMIP), not for memory safety, resource limits, or bypassing client-side invariants."
-msgstr ""
+msgstr "P2 Server KMIP malevolo o compromesso: server KMIP remoto autenticato (o chi chiama da server a client). Controlla: risposte/richieste KMIP (TTLV, JSON, XML), stato/header/chunk HTTP, attributi inviati dal server, chiavi con wrapping, errori. Ci si fida di lui per: l'esecuzione crittografica onesta di operazioni KMIP valide (premessa di KMIP), non per la sicurezza della memoria, i limiti delle risorse, né per aggirare gli invarianti del lato client."
 
 #: THREAT-MODEL.md
 msgid "P3 Untrusted data / ciphertext / policy supplier: party able to modify stored envelope ciphertexts, database blind-index columns, YAML server profiles, signed/unsigned agility policy files, or OpenSSL provider key-address files. Controls: sealed envelope bytes, YAML files, policy signatures, key-address files. Trusted for: nothing unless a valid `TrustedKey` signature verifies."
-msgstr ""
+msgstr "P3 Fornitore di dati / testo cifrato / policy non attendibili: chi può modificare i testi cifrati envelope salvati, le colonne di blind index di un database, i profili di server in YAML, i file di policy di agilità firmati o non firmati, o i file con indirizzi di chiavi del provider di OpenSSL. Controlla: byte di envelope sigillati, file YAML, firme delle policy, file con indirizzi di chiavi. Ci si fida di lui per: nulla, a meno che non si verifichi una firma valida di una `TrustedKey`."
 
 #: THREAT-MODEL.md
 msgid "P4 Kubernetes workload / cluster actor with limited RBAC: pod or namespace user creating `KmipConnection`/`KmipObject`/`KmipSyncedSecret` CRs or CSI mount requests. Controls: CRD specs, CSI volume attributes/object specs, namespace references. Trusted for: only resources permitted by cluster RBAC, not cross-namespace secret access or host path traversal."
-msgstr ""
+msgstr "P4 Workload di Kubernetes / attore del cluster con RBAC limitato: pod o utente di un namespace che crea CR `KmipConnection`/`KmipObject`/`KmipSyncedSecret` o richieste di montaggio CSI. Controlla: specifiche dei CRD, attributi di volume/specifiche di oggetti CSI, riferimenti a namespace. Ci si fida di lui per: solo le risorse permesse dall'RBAC del cluster, non per l'accesso a segreti di altri namespace né per l'attraversamento di percorsi dell'host."
 
 #: THREAT-MODEL.md
 msgid "P5 Local process caller (C ABI / PKCS#11 / Rust application): host application linking KMIPKit or loading `kmipkit-pkcs11`. Controls: API arguments, pointers, buffers, config options. Trusted for: following the C header contract in `kmipkit-ffi` / `kmipkit-agility-ffi`; PKCS#11 callers may pass null/malformed pointers or out-of-order calls."
-msgstr ""
+msgstr "P5 Chiamante nel processo locale (ABI C / PKCS#11 / applicazione Rust): applicazione host che collega KMIPKit o carica `kmipkit-pkcs11`. Controlla: argomenti dell'API, puntatori, buffer, opzioni di configurazione. Ci si fida di lui per: rispettare il contratto degli header C in `kmipkit-ffi` / `kmipkit-agility-ffi`; chi chiama PKCS#11 può passare puntatori null o malformati o fare chiamate fuori ordine."
 
 #: THREAT-MODEL.md
 msgid "Assets"
-msgstr ""
+msgstr "Beni da proteggere"
 
 #: THREAT-MODEL.md
 msgid "A1 Cryptographic key material and plaintext: KMIP keys, wrapped keys, data keys, envelope plaintext, and signing/decryption inputs/outputs passing through memory, logs, traces, or errors."
-msgstr ""
+msgstr "A1 Materiale crittografico delle chiavi e testo in chiaro: chiavi KMIP, chiavi con wrapping, chiavi dati, testo in chiaro degli envelope, e input/output di firma/decifratura che passano per la memoria, i log, le tracce o gli errori."
 
 #: THREAT-MODEL.md
 msgid "A2 Authentication credentials: client TLS private keys/PKCS#12 passphrases, KMIP passwords/OTPs/tickets, Kubernetes Secret credentials, and agility signing keys."
-msgstr ""
+msgstr "A2 Credenziali di autenticazione: chiavi private TLS del client/passphrase PKCS#12, password/OTP/ticket di KMIP, credenziali in Secret di Kubernetes, e chiavi di firma dell'agilità."
 
 #: THREAT-MODEL.md
 msgid "A3 Cryptographic authority and policy integrity: preventing unauthorized key use, revocation, destruction, silent downgrade of TLS/algorithms, or acceptance of forged/expired/withdrawn agility policies."
-msgstr ""
+msgstr "A3 Autorità crittografica e integrità delle policy: impedire l'uso non autorizzato di chiavi, la revoca, la distruzione, l'abbassamento silenzioso di TLS/algoritmi, o l'accettazione di policy di agilità falsificate/scadute/ritirate."
 
 #: THREAT-MODEL.md
 msgid "A4 Process memory safety and availability: preventing UB/memory corruption in `unsafe` FFI/PKCS#11 code and preventing remote panics, hangs, or unbounded allocations from untrusted peers."
-msgstr ""
+msgstr "A4 Sicurezza della memoria del processo e disponibilità: impedire UB/corruzione della memoria nel codice FFI/PKCS#11 `unsafe` e impedire panic remoti, blocchi o allocazioni senza limite provocati da estremità non attendibili."
 
 #: THREAT-MODEL.md
 msgid "Wanted"
-msgstr ""
+msgstr "Cosa si cerca"
 
 #: THREAT-MODEL.md
 msgid "W1 TLS/mTLS verification bypass, downgrade below TLS 1.2, hostname check bypass, or listener accepting unauthenticated peers without explicit `insecure_*` opt-in. Where: S1, S5. Why: exposes A1, A2, A3 to P1."
-msgstr ""
+msgstr "W1 Aggiramento della verifica TLS/mTLS, abbassamento sotto TLS 1.2, aggiramento del controllo del nome di host, o un listener che accetta estremità non autenticate senza una scelta esplicita `insecure_*`. Dove: S1, S5. Perché: espone A1, A2, A3 a P1."
 
 #: THREAT-MODEL.md
 msgid "W2 Decoder, HTTP framing, or protocol parser bugs allowing OOM, stack overflow, panic, request/response smuggling, or misreported server answers. Where: S1, S2. Why: violates A3, A4 from P1/P2."
-msgstr ""
+msgstr "W2 Bug di decodificatori, framing HTTP o parser di protocollo che permettono OOM, overflow dello stack, panic, smuggling di richieste/risposte, o risposte del server riportate male. Dove: S1, S2. Perché: viola A3, A4 da P1/P2."
 
 #: THREAT-MODEL.md
 msgid "W3 Secret disclosure in logs, traces, previews, `Debug` output, errors, or failure to zeroize sensitive buffers where `docs/secrets.md` commits to erasing them. Where: S1, S2, S3, S4, S6, S7. Why: exposes A1, A2."
-msgstr ""
+msgstr "W3 Divulgazione di segreti in log, tracce, anteprime, output `Debug`, errori, o mancato azzeramento dei buffer sensibili dove `docs/secrets.md` si impegna a cancellarli. Dove: S1, S2, S3, S4, S6, S7. Perché: espone A1, A2."
 
 #: THREAT-MODEL.md
 msgid "W4 Envelope encryption integrity, key-commitment, key-allowlist, nonce/reuse-limit, or file-handling flaws (symlink/TOCTOU/permissions). Where: S3. Why: allows P3 to decrypt, forge, or redirect keys for A1."
-msgstr ""
+msgstr "W4 Difetti della cifratura envelope nell'integrità, nel key commitment, nell'elenco delle chiavi permesse, nei nonce/limiti di riutilizzo, o nella gestione dei file (symlink/TOCTOU/permessi). Dove: S3. Perché: permette a P3 di decifrare, falsificare o reindirizzare chiavi per A1."
 
 #: THREAT-MODEL.md
 msgid "W5 Agility policy signature verification bypass, rollback/replay of withdrawn or older policy serials, path traversal in policy/state storage, or central server auth/DoS flaws. Where: S5. Why: undermines A3 from P1/P3."
-msgstr ""
+msgstr "W5 Aggiramento della verifica della firma delle policy di agilità, rollback/replay di policy ritirate o con numeri di serie più vecchi, attraversamento di percorsi nell'archivio di policy/stato, o difetti di autenticazione/DoS del server centrale. Dove: S5. Perché: mina A3 da P1/P3."
 
 #: THREAT-MODEL.md
 msgid "W6 Memory safety bugs (UAF, OOB, double free, panic across FFI, unzeroized secret frees, race conditions) in `unsafe` C ABI or PKCS#11/OpenSSL provider code. Where: S4, S6. Why: violates A1, A4."
-msgstr ""
+msgstr "W6 Bug di sicurezza della memoria (UAF, OOB, doppio free, panic attraverso FFI, segreti liberati senza azzerarli, race condition) nel codice `unsafe` dell'ABI C o di PKCS#11/provider di OpenSSL. Dove: S4, S6. Perché: viola A1, A4."
 
 #: THREAT-MODEL.md
 msgid "W7 Non-idempotent KMIP operations retried silently after bytes were sent, or Kubernetes cross-namespace secret leakage / path traversal / credential exposure. Where: S1, S7. Why: violates A2, A3."
-msgstr ""
+msgstr "W7 Operazioni KMIP non idempotenti ritentate in silenzio dopo l'invio dei byte, o fuga di segreti tra namespace di Kubernetes / attraversamento di percorsi / esposizione di credenziali. Dove: S1, S7. Perché: viola A2, A3."
 
 #: THREAT-MODEL.md
 msgid "Not wanted"
-msgstr ""
+msgstr "Cosa non si cerca"
 
 #: THREAT-MODEL.md
 msgid "N1 Defects in `crates/kmipkit-test-server` or test/example/verification fixtures. Reason: does not ship; not meant to face a network. Source: `SECURITY.md`."
-msgstr ""
+msgstr "N1 Difetti in `crates/kmipkit-test-server` o nelle fixture di test/esempi/verifica. Motivo: non si distribuisce; non è fatto per stare di fronte a una rete. Fonte: `SECURITY.md`."
 
 #: THREAT-MODEL.md
 msgid "N2 Effects of explicit opt-in unsafe options (`insecure_skip_verification`, `insecure_accept_anyone`, `accept_any_key`, `keep_unread_answer`). Reason: accepted risk documented on the option. Source: `SECURITY.md`, `docs/evaluating/security.md`, `docs/envelope.md`."
-msgstr ""
+msgstr "N2 Effetti di opzioni non sicure scelte esplicitamente (`insecure_skip_verification`, `insecure_accept_anyone`, `accept_any_key`, `keep_unread_answer`). Motivo: rischio accettato e documentato nell'opzione. Fonte: `SECURITY.md`, `docs/evaluating/security.md`, `docs/envelope.md`."
 
 #: THREAT-MODEL.md
 msgid "N3 Un-zeroized copies explicitly listed under \"What is not erased\" (OpenSSL buffers, `openssl` crate PKCS#12 `CString`, JSON/XML parser intermediates, HTTPS `BufReader` 8 KiB buffer, application copies, stack/swap). Reason: accepted documented limitation (erasing them would need `unsafe` code that handles secrets). Source: `SECURITY.md`, `docs/secrets.md`."
-msgstr ""
+msgstr "N3 Copie non azzerate elencate esplicitamente in «Cosa non si cancella» (buffer di OpenSSL, `CString` PKCS#12 del crate `openssl`, valori intermedi dei parser JSON/XML, buffer di 8 KiB del `BufReader` di HTTPS, copie dell'applicazione, stack/swap). Motivo: limitazione accettata e documentata (cancellarle richiederebbe codice `unsafe` che maneggia segreti). Fonte: `SECURITY.md`, `docs/secrets.md`."
 
 #: THREAT-MODEL.md
 msgid "N4 A hostile KMIP server returning a well-formed lie (wrong key or false \"destroyed\" response) or OS-level OpenSSL vulnerabilities when linked dynamically. Reason: outside client trust boundary / handled by OS. Source: `SECURITY.md`, `docs/evaluating/security.md`."
-msgstr ""
+msgstr "N4 Un server KMIP ostile che restituisce una bugia ben formata (una chiave sbagliata o una falsa risposta «distrutta») o vulnerabilità di OpenSSL a livello di sistema operativo quando è collegato dinamicamente. Motivo: fuori dal confine di fiducia del client / se ne occupa il sistema operativo. Fonte: `SECURITY.md`, `docs/evaluating/security.md`."
 
 #: THREAT-MODEL.md
 msgid "N5 C ABI caller violating documented header ownership/lifetime preconditions in `kmipkit-ffi` / `kmipkit-agility-ffi` (except panics crossing FFI or null-pointer guards where documented). Reason: caller is inside trust boundary. Source: `docs/evaluating/security.md`."
-msgstr ""
+msgstr "N5 Chi chiama l'ABI C violando le precondizioni documentate negli header su proprietà/durata in `kmipkit-ffi` / `kmipkit-agility-ffi` (tranne i panic che attraversano FFI o i controlli dei puntatori null dove sono documentati). Motivo: chi chiama è dentro il confine di fiducia. Fonte: `docs/evaluating/security.md`."
 
 #: THREAT-MODEL.md
 msgid "Validation"
-msgstr ""
+msgstr "Validazione"
 
 #: THREAT-MODEL.md
 msgid "V1 Every finding must name the principal (P1–P5), exact input/call path through source (`file:line`), missing or broken control, and concrete security impact on A1–A4."
-msgstr ""
+msgstr "V1 Ogni rilievo deve indicare l'attore (P1–P5), l'input e il percorso di chiamata esatti attraverso il sorgente (`file:line`), il controllo mancante o rotto, e l'impatto concreto sulla sicurezza di A1–A4."
 
 #: THREAT-MODEL.md
 msgid "V2 A memory-safety or parser-limit finding must identify the exact size/bounds check bypassed or missing and the concrete violating input shape."
-msgstr ""
+msgstr "V2 Un rilievo sulla sicurezza della memoria o su un limite di un parser deve identificare il controllo esatto di dimensione/limiti che si aggira o che manca e la forma concreta dell'input che lo viola."
 
 #: THREAT-MODEL.md
 msgid "V3 DoS findings require disproportionate remote amplification, hang past timeouts, unbounded allocation, or crash/panic from P1/P2/P3—not minor CPU work by a trusted local caller."
-msgstr ""
+msgstr "V3 I rilievi di DoS richiedono un'amplificazione remota sproporzionata, un blocco oltre i timeout, un'allocazione senza limite, o un crash/panic da P1/P2/P3, non un piccolo lavoro di CPU di un chiamante locale fidato."
 
 #: THREAT-MODEL.md
 msgid "V4 A fix comes with a test that fails without it (and runs under the sanitizers for the C ABI where applicable)."
-msgstr ""
+msgstr "V4 Una correzione arriva con un test che senza di essa non riesce (e che, per l'ABI C, si esegue sotto i sanitizer dove è applicabile)."
 
 #: THREAT-MODEL.md
 msgid "Surfaces"
-msgstr ""
+msgstr "Superfici"
 
 #: THREAT-MODEL.md
 msgid "S1 Network transport, TLS, HTTPS, and client retry/listener"
-msgstr ""
+msgstr "S1 Trasporto di rete, TLS, HTTPS, e nuovi tentativi/listener del client"
 
 #: THREAT-MODEL.md
 msgid "paths: `crates/kmipkit/src/transport/**`, `crates/kmipkit/src/client/**`, `crates/kmipkit/src/s2c/**`, `crates/kmipkit/src/transfer.rs`, `crates/kmipkit/src/telemetry.rs`"
-msgstr ""
+msgstr "percorsi: `crates/kmipkit/src/transport/**`, `crates/kmipkit/src/client/**`, `crates/kmipkit/src/s2c/**`, `crates/kmipkit/src/transfer.rs`, `crates/kmipkit/src/telemetry.rs`"
 
 #: THREAT-MODEL.md
 msgid "reached by: P1, P2, P5"
-msgstr ""
+msgstr "raggiunta da: P1, P2, P5"
 
 #: THREAT-MODEL.md
 msgid "input: TLS handshakes/certificates, HTTP/1.1 responses and listener requests, KMIP streams, retry/pool/timeout state."
-msgstr ""
+msgstr "input: handshake/certificati TLS, risposte HTTP/1.1 e richieste al listener, stream KMIP, stato di nuovi tentativi/pool/timeout."
 
 #: THREAT-MODEL.md
 msgid "invariants:"
-msgstr ""
+msgstr "invarianti:"
 
 #: THREAT-MODEL.md
 msgid "I1 Outbound TLS defaults to >= TLS 1.2 with certificate and hostname verification unless `insecure_skip_verification` is explicitly called. Enforced: `crates/kmipkit/src/transport/tls.rs` `TlsConfig::new`, `TlsTransport::connect`. A TLS session is reused only with the same settings, host, port and name, for five minutes from its whole handshake, and never with revocation lists. Enforced: `crates/kmipkit/src/transport/sessions.rs`."
-msgstr ""
+msgstr "I1 Il TLS in uscita è di default >= TLS 1.2 con verifica del certificato e del nome di host a meno che non si chiami esplicitamente `insecure_skip_verification`. Applicato in: `crates/kmipkit/src/transport/tls.rs` `TlsConfig::new`, `TlsTransport::connect`. Una sessione TLS si riutilizza solo con le stesse impostazioni, lo stesso host, la stessa porta e lo stesso nome, per cinque minuti dal suo handshake intero, e mai con liste di revoca. Applicato in: `crates/kmipkit/src/transport/sessions.rs`."
 
 #: THREAT-MODEL.md
 msgid "I2 HTTP head parsing bounds line length (`MAX_LINE = 8 KiB`), header count (`MAX_HEADERS = 100`), rejects ambiguous framing, and enforces body/timeout limits. Enforced: `crates/kmipkit/src/transport/https.rs` `MAX_LINE`, `MAX_HEADERS`."
-msgstr ""
+msgstr "I2 Il parsing dell'intestazione HTTP limita la lunghezza delle righe (`MAX_LINE = 8 KiB`) e il numero di header (`MAX_HEADERS = 100`), rifiuta un framing ambiguo, e fa rispettare i limiti di corpo/timeout. Applicato in: `crates/kmipkit/src/transport/https.rs` `MAX_LINE`, `MAX_HEADERS`."
 
 #: THREAT-MODEL.md
 msgid "I3 Incoming server-to-client listener requires mTLS client verification unless `insecure_accept_anyone` is set and bounds the time of a handshake. Enforced: `crates/kmipkit/src/transport/listener.rs`."
-msgstr ""
+msgstr "I3 Il listener delle richieste in entrata da server a client richiede la verifica mTLS del client a meno che non sia impostato `insecure_accept_anyone`, e limita il tempo di un handshake. Applicato in: `crates/kmipkit/src/transport/listener.rs`."
 
 #: THREAT-MODEL.md
 msgid "I4 Secret wire buffers are held in `Zeroizing<Vec<u8>>` and redacted from logs/traces/errors; write operations are not auto-retried once sent. Enforced: `crates/kmipkit/src/secret.rs`, `crates/kmipkit/src/client/core.rs`."
-msgstr ""
+msgstr "I4 I buffer segreti della rete si tengono in `Zeroizing<Vec<u8>>` e si omettono da log/tracce/errori; le operazioni di scrittura non si ritentano automaticamente una volta inviate. Applicato in: `crates/kmipkit/src/secret.rs`, `crates/kmipkit/src/client/core.rs`."
 
 #: THREAT-MODEL.md
 msgid "sinks: TLS verification config, socket I/O, response framing, retry dispatch, trace/log emission."
-msgstr ""
+msgstr "destinazioni: configurazione della verifica TLS, I/O dei socket, framing delle risposte, gestione dei nuovi tentativi, emissione di tracce/log."
 
 #: THREAT-MODEL.md
 msgid "S2 Wire codecs, KMIP protocol, and YAML profile parser"
-msgstr ""
+msgstr "S2 Codec di rete, protocollo KMIP, e parser dei profili YAML"
 
 #: THREAT-MODEL.md
 msgid "paths: `crates/kmipkit/src/ttlv/**`, `crates/kmipkit/src/codec/**`, `crates/kmipkit/src/protocol/**`, `crates/kmipkit/src/profiles/**`, `crates/kmipkit/src/spec/**`, `crates/kmipkit/src/vendors/**`, `crates/kmipkit/src/secret.rs`, `crates/kmipkit/src/signing.rs`, `crates/kmipkit/src/lib.rs`, `crates/kmipkit/src/version.rs`"
-msgstr ""
+msgstr "percorsi: `crates/kmipkit/src/ttlv/**`, `crates/kmipkit/src/codec/**`, `crates/kmipkit/src/protocol/**`, `crates/kmipkit/src/profiles/**`, `crates/kmipkit/src/spec/**`, `crates/kmipkit/src/vendors/**`, `crates/kmipkit/src/secret.rs`, `crates/kmipkit/src/signing.rs`, `crates/kmipkit/src/lib.rs`, `crates/kmipkit/src/version.rs`"
 
 #: THREAT-MODEL.md
 msgid "reached by: P1, P2, P3, P5"
-msgstr ""
+msgstr "raggiunta da: P1, P2, P3, P5"
 
 #: THREAT-MODEL.md
 msgid "input: TTLV binary frames, JSON/XML KMIP documents, YAML server profile files, YAML vendor files."
-msgstr ""
+msgstr "input: frame binari TTLV, documenti KMIP in JSON/XML, file YAML di profili di server, file YAML di produttori."
 
 #: THREAT-MODEL.md
 msgid "I5 TTLV framing checks message length before allocation and enforces strict lengths, padding, UTF-8, and nesting depth (<= 128). Enforced: `crates/kmipkit/src/ttlv/decode.rs` `message_length`, `decode_with`."
-msgstr ""
+msgstr "I5 Il framing TTLV controlla la lunghezza del messaggio prima dell'allocazione e fa rispettare lunghezze rigorose, padding, UTF-8 e profondità di annidamento (<= 128). Applicato in: `crates/kmipkit/src/ttlv/decode.rs` `message_length`, `decode_with`."
 
 #: THREAT-MODEL.md
 msgid "I6 XML decoding rejects DTDs and checks depth and the attributes of an element (`MAX_ATTRIBUTES`) before full parsing. Enforced: `crates/kmipkit/src/codec/xml.rs` `decode_naming`, `MAX_ATTRIBUTES`."
-msgstr ""
+msgstr "I6 La decodifica XML rifiuta i DTD e controlla la profondità e gli attributi di un elemento (`MAX_ATTRIBUTES`) prima del parsing completo. Applicato in: `crates/kmipkit/src/codec/xml.rs` `decode_naming`, `MAX_ATTRIBUTES`."
 
 #: THREAT-MODEL.md
 msgid "I7 Profile YAML parsing enforces `MAX_BYTES = 64 KiB`, `MAX_DEPTH = 4`, `MAX_ROWS = 256`, refuses anchors/aliases/tags, and never alters TLS/credentials/endpoint. Enforced: `crates/kmipkit/src/profiles/format.rs` `parse`, `refuse_anchor_and_tag`."
-msgstr ""
+msgstr "I7 Il parsing YAML dei profili fa rispettare `MAX_BYTES = 64 KiB`, `MAX_DEPTH = 4`, `MAX_ROWS = 256`, rifiuta ancore/alias/tag, e non cambia mai TLS/credenziali/endpoint. Applicato in: `crates/kmipkit/src/profiles/format.rs` `parse`, `refuse_anchor_and_tag`."
 
 #: THREAT-MODEL.md
 msgid "I8 Secret-tagged fields use `Secret<...>` with `<redacted>` `Debug`, constant-time eq, and zeroize-on-drop; decode errors do not quote secret values. Enforced: `crates/kmipkit/src/secret.rs`, `crates/kmipkit/src/codec/describe.rs`."
-msgstr ""
+msgstr "I8 I campi con un tag segreto usano `Secret<...>` con `Debug` `<redacted>`, confronto in tempo costante e azzeramento al drop; gli errori di decodifica non citano valori segreti. Applicato in: `crates/kmipkit/src/secret.rs`, `crates/kmipkit/src/codec/describe.rs`."
 
 #: THREAT-MODEL.md
 msgid "sinks: memory allocation, recursive decoding, protocol field validation, error formatting."
-msgstr ""
+msgstr "destinazioni: allocazione di memoria, decodifica ricorsiva, validazione dei campi del protocollo, formattazione degli errori."
 
 #: THREAT-MODEL.md
 msgid "S3 Envelope encryption and blind index"
-msgstr ""
+msgstr "S3 Cifratura envelope e blind index"
 
 #: THREAT-MODEL.md
 msgid "paths: `crates/kmipkit/src/envelope.rs`, `crates/kmipkit/src/blind_index.rs`, `crates/kmipkit/src/byok.rs`, `crates/kmipkit/src/jws.rs`"
-msgstr ""
+msgstr "percorsi: `crates/kmipkit/src/envelope.rs`, `crates/kmipkit/src/blind_index.rs`, `crates/kmipkit/src/byok.rs`, `crates/kmipkit/src/jws.rs`"
 
 #: THREAT-MODEL.md
 msgid "reached by: P2, P3, P5"
-msgstr ""
+msgstr "raggiunta da: P2, P3, P5"
 
 #: THREAT-MODEL.md
 msgid "input: sealed envelopes (bytes/streams/files), AAD context, blind-index inputs, JWS/BYOK payloads."
-msgstr ""
+msgstr "input: envelope sigillati (byte/stream/file), contesto AAD, input dei blind index, payload JWS/BYOK."
 
 #: THREAT-MODEL.md
 msgid "I9 `Envelope::open` / `open_stream` / `open_file` enforces accepted KMS key allowlist (`accepted`) unless `accept_any_key` is set and checks key commitment in constant time before decrypting. Enforced: `crates/kmipkit/src/envelope.rs` `Envelope::accepted`, `Keys::check`."
-msgstr ""
+msgstr "I9 `Envelope::open` / `open_stream` / `open_file` fa rispettare l'elenco delle chiavi del KMS accettate (`accepted`) a meno che non sia impostato `accept_any_key`, e controlla il key commitment in tempo costante prima di decifrare. Applicato in: `crates/kmipkit/src/envelope.rs` `Envelope::accepted`, `Keys::check`."
 
 #: THREAT-MODEL.md
 msgid "I10 STREAM segment encryption authenticates segment counter, position, final-segment flag, header, and context; file output writes atomically to a 0600 temp file and removes on error. Enforced: `crates/kmipkit/src/envelope.rs` `Keys::nonce`, `Keys::open`, `Partial`."
-msgstr ""
+msgstr "I10 La cifratura STREAM a segmenti autentica il contatore del segmento, la posizione, il flag di segmento finale, l'header e il contesto; l'output su file scrive in modo atomico in un file temporaneo 0600 e lo rimuove in caso di errore. Applicato in: `crates/kmipkit/src/envelope.rs` `Keys::nonce`, `Keys::open`, `Partial`."
 
 #: THREAT-MODEL.md
 msgid "I11 Reused and cached data keys enforce message, byte, and TTL bounds and are zeroized on eviction/clear. Enforced: `crates/kmipkit/src/envelope.rs` `Envelope::is_spent`, `Envelope::clear_data_keys`."
-msgstr ""
+msgstr "I11 Le chiavi dati riutilizzate e in cache fanno rispettare i limiti di messaggi, byte e TTL e si azzerano quando si espellono/cancellano. Applicato in: `crates/kmipkit/src/envelope.rs` `Envelope::is_spent`, `Envelope::clear_data_keys`."
 
 #: THREAT-MODEL.md
 msgid "sinks: OpenSSL AES-GCM/HKDF/HMAC calls, filesystem create/rename/chmod, key cache state."
-msgstr ""
+msgstr "destinazioni: chiamate AES-GCM/HKDF/HMAC di OpenSSL, create/rename/chmod del filesystem, stato della cache delle chiavi."
 
 #: THREAT-MODEL.md
 msgid "S4 C FFI boundaries (`kmipkit-ffi`, `kmipkit-agility-ffi`)"
-msgstr ""
+msgstr "S4 Confini FFI di C (`kmipkit-ffi`, `kmipkit-agility-ffi`)"
 
 #: THREAT-MODEL.md
 msgid "paths: `crates/kmipkit-ffi/src/**`, `crates/kmipkit-agility-ffi/src/**`"
-msgstr ""
+msgstr "percorsi: `crates/kmipkit-ffi/src/**`, `crates/kmipkit-agility-ffi/src/**`"
 
 #: THREAT-MODEL.md
 msgid "reached by: P2, P5"
-msgstr ""
+msgstr "raggiunta da: P2, P5"
 
 #: THREAT-MODEL.md
 msgid "input: C pointers, lengths, structs, callbacks, and KMIP responses converted back to C memory."
-msgstr ""
+msgstr "input: puntatori C, lunghezze, struct, callback, e risposte KMIP riconvertite in memoria C."
 
 #: THREAT-MODEL.md
 msgid "I12 No Rust panic crosses any `extern \"C\"` boundary (`catch_unwind` wrapper returns error status/null/0/false). Enforced: `crates/kmipkit-ffi/src/status.rs` `guard`, `guard_pointer`, `guard_value`, `guard_void`."
-msgstr ""
+msgstr "I12 Nessun panic di Rust attraversa un confine `extern \"C\"` (il wrapper `catch_unwind` restituisce uno stato di errore/null/0/false). Applicato in: `crates/kmipkit-ffi/src/status.rs` `guard`, `guard_pointer`, `guard_value`, `guard_void`."
 
 #: THREAT-MODEL.md
 msgid "I13 Secret buffers allocated for C are zeroized before free; `unsafe_op_in_unsafe_fn` is denied. Enforced: `crates/kmipkit-ffi/src/memory.rs`, `[lints.rust]` of both `Cargo.toml`."
-msgstr ""
+msgstr "I13 I buffer segreti allocati per C si azzerano prima di liberarli; `unsafe_op_in_unsafe_fn` è vietato. Applicato in: `crates/kmipkit-ffi/src/memory.rs`, `[lints.rust]` di entrambi i `Cargo.toml`."
 
 #: THREAT-MODEL.md
 msgid "sinks: raw pointer dereference, slice construction from C lengths, allocation/free, async completion callbacks."
-msgstr ""
+msgstr "destinazioni: dereferenziazione di puntatori grezzi, costruzione di slice da lunghezze C, allocazione/liberazione, callback di completamento asincrone."
 
 #: THREAT-MODEL.md
 msgid "S5 Crypto-agility policy engine, signatures, store, and central server"
-msgstr ""
+msgstr "S5 Motore di policy di agilità crittografica, firme, archivio e server centrale"
 
 #: THREAT-MODEL.md
 msgid "paths: `crates/kmipkit-agility/src/**`"
-msgstr ""
+msgstr "percorsi: `crates/kmipkit-agility/src/**`"
 
 #: THREAT-MODEL.md
 msgid "input: YAML policies, signed policy envelopes, `clients.yaml`, central server mTLS push/pull messages, journal/state files."
-msgstr ""
+msgstr "input: policy YAML, buste di policy firmate, `clients.yaml`, messaggi push/pull mTLS del server centrale, file di journal/stato."
 
 #: THREAT-MODEL.md
 msgid "I14 Signed policies are verified against configured `TrustedKey`s before parsing/activation. Enforced: `crates/kmipkit-agility/src/signature.rs` `verified`, `split`."
-msgstr ""
+msgstr "I14 Le policy firmate si verificano rispetto alle `TrustedKey` configurate prima del parsing/dell'attivazione. Applicato in: `crates/kmipkit-agility/src/signature.rs` `verified`, `split`."
 
 #: THREAT-MODEL.md
 msgid "I15 Agility YAML parsing enforces `MAX_BYTES = 256 KiB` and `MAX_DEPTH = 5` and rejects unsafe YAML features. Enforced: `crates/kmipkit-agility/src/yaml.rs` `MAX_BYTES`, `MAX_DEPTH`."
-msgstr ""
+msgstr "I15 Il parsing YAML dell'agilità fa rispettare `MAX_BYTES = 256 KiB` e `MAX_DEPTH = 5` e rifiuta le funzionalità non sicure di YAML. Applicato in: `crates/kmipkit-agility/src/yaml.rs` `MAX_BYTES`, `MAX_DEPTH`."
 
 #: THREAT-MODEL.md
 msgid "I16 Central server uses mTLS listener with handshake/connection limits and persists monotonic policy serials/withdrawals in state journal. Enforced: `crates/kmipkit-agility/src/central.rs` `CentralBuilder::start`, `crates/kmipkit-agility/src/admin.rs` `read_journal`, `record`."
-msgstr ""
+msgstr "I16 Il server centrale usa un listener mTLS con limiti di handshake/connessioni e conserva nel journal di stato i numeri di serie monotoni/i ritiri delle policy. Applicato in: `crates/kmipkit-agility/src/central.rs` `CentralBuilder::start`, `crates/kmipkit-agility/src/admin.rs` `read_journal`, `record`."
 
 #: THREAT-MODEL.md
 msgid "sinks: signature verification, policy state transitions (deprecate/withdraw/rollback), filesystem reads/writes in policy/state dirs, network listener."
-msgstr ""
+msgstr "destinazioni: verifica delle firme, transizioni di stato delle policy (deprecare/ritirare/rollback), letture/scritture del filesystem nelle directory di policy/stato, listener di rete."
 
 #: THREAT-MODEL.md
 msgid "S6 PKCS#11 module and OpenSSL provider"
-msgstr ""
+msgstr "S6 Modulo PKCS#11 e provider di OpenSSL"
 
 #: THREAT-MODEL.md
 msgid "paths: `crates/kmipkit-pkcs11/src/**`"
-msgstr ""
+msgstr "percorsi: `crates/kmipkit-pkcs11/src/**`"
 
 #: THREAT-MODEL.md
 msgid "input: PKCS#11 C API calls (untrusted pointers/lengths/handles/concurrent threads), OpenSSL provider callbacks, key-address files."
-msgstr ""
+msgstr "input: chiamate all'API C di PKCS#11 (puntatori/lunghezze/handle non attendibili/thread concorrenti), callback del provider di OpenSSL, file con indirizzi di chiavi."
 
 #: THREAT-MODEL.md
 msgid "I17 All PKCS#11 C pointers and caller-supplied buffer lengths are validated in `memory.rs` before dereferencing; panics are caught before returning to C. Enforced: `crates/kmipkit-pkcs11/src/memory.rs`, `crates/kmipkit-pkcs11/src/lib.rs`."
-msgstr ""
+msgstr "I17 Tutti i puntatori C di PKCS#11 e le lunghezze dei buffer date da chi chiama si validano in `memory.rs` prima di dereferenziarli; i panic si intercettano prima di tornare a C. Applicato in: `crates/kmipkit-pkcs11/src/memory.rs`, `crates/kmipkit-pkcs11/src/lib.rs`."
 
 #: THREAT-MODEL.md
 msgid "I18 OpenSSL provider key-address file parsing and signing logic use safe Rust without `unsafe`. Enforced: `crates/kmipkit-pkcs11/src/provider/file.rs`, `crates/kmipkit-pkcs11/src/provider/key.rs`."
-msgstr ""
+msgstr "I18 Il parsing dei file con indirizzi di chiavi e la logica di firma del provider di OpenSSL usano Rust sicuro senza `unsafe`. Applicato in: `crates/kmipkit-pkcs11/src/provider/file.rs`, `crates/kmipkit-pkcs11/src/provider/key.rs`."
 
 #: THREAT-MODEL.md
 msgid "sinks: raw pointer reads/writes, global module lock/lifecycle, OpenSSL `OSSL_PARAM` memory writes, KMIP signing calls."
-msgstr ""
+msgstr "destinazioni: letture/scritture di puntatori grezzi, lock/ciclo di vita globale del modulo, scritture in memoria di `OSSL_PARAM` di OpenSSL, chiamate di firma KMIP."
 
 #: THREAT-MODEL.md
 msgid "S7 Kubernetes operator and CSI secrets provider"
-msgstr ""
+msgstr "S7 Operatore di Kubernetes e provider di segreti CSI"
 
 #: THREAT-MODEL.md
 msgid "paths: `crates/kmipkit-kubernetes/src/**`"
-msgstr ""
+msgstr "percorsi: `crates/kmipkit-kubernetes/src/**`"
 
 #: THREAT-MODEL.md
 msgid "reached by: P2, P4, P5"
-msgstr ""
+msgstr "raggiunta da: P2, P4, P5"
 
 #: THREAT-MODEL.md
 msgid "input: Kubernetes CRDs (`KmipConnection`, `KmipObject`, `KmipSyncedSecret`), Kubernetes Secrets, CSI gRPC Unix socket requests."
-msgstr ""
+msgstr "input: CRD di Kubernetes (`KmipConnection`, `KmipObject`, `KmipSyncedSecret`), Secret di Kubernetes, richieste gRPC CSI sul socket Unix."
 
 #: THREAT-MODEL.md
 msgid "I19 Reconciled credentials and synced secret buffers are wiped after use and connections validate TLS specs via `kms::connect`. Enforced: `crates/kmipkit-kubernetes/src/operator.rs` `wipe`, `connection`, `crates/kmipkit-kubernetes/src/kms.rs` `connect`."
-msgstr ""
+msgstr "I19 Le credenziali riconciliate e i buffer dei segreti sincronizzati si cancellano dopo l'uso e le connessioni validano le specifiche TLS attraverso `kms::connect`. Applicato in: `crates/kmipkit-kubernetes/src/operator.rs` `wipe`, `connection`, `crates/kmipkit-kubernetes/src/kms.rs` `connect`."
 
 #: THREAT-MODEL.md
 msgid "I20 CSI provider validates requested object entries before returning secret payloads over the CSI socket. Enforced: `crates/kmipkit-kubernetes/src/csi.rs` `entries`, `serve`."
-msgstr ""
+msgstr "I20 Il provider CSI valida le voci degli oggetti richiesti prima di restituire payload segreti sul socket CSI. Applicato in: `crates/kmipkit-kubernetes/src/csi.rs` `entries`, `serve`."
 
 #: THREAT-MODEL.md
 msgid "sinks: Kubernetes API secret reads/writes, cross-namespace Secret/CR lookups, CSI mount responses, KMIP key creation/destruction."
-msgstr ""
+msgstr "destinazioni: letture/scritture di segreti nell'API di Kubernetes, ricerche di Secret/CR tra namespace, risposte di montaggio CSI, creazione/distruzione di chiavi KMIP."
 
 #: THREAT-MODEL.md
 msgid "Global invariants"
-msgstr ""
+msgstr "Invarianti globali"
 
 #: THREAT-MODEL.md
 msgid "G1 `unsafe_code = \"forbid\"` is the workspace's rule (`kmipkit-agility`, `kmipkit-kubernetes` and the probe among others). `unsafe` is only in `kmipkit-ffi`, `kmipkit-agility-ffi`, `kmipkit-pkcs11` and one file of `kmipkit`, `crates/kmipkit/src/module.rs`: the crate has `unsafe_code = \"deny\"`, and `cargo xtask check` fails if a second file allows it. Enforced: `Cargo.toml` `[workspace.lints.rust]`, `crates/kmipkit/Cargo.toml` `[lints.rust]`."
-msgstr ""
+msgstr "G1 `unsafe_code = \"forbid\"` è la regola del workspace (`kmipkit-agility`, `kmipkit-kubernetes` e la sonda tra gli altri). `unsafe` è solo in `kmipkit-ffi`, `kmipkit-agility-ffi`, `kmipkit-pkcs11` e in un file di `kmipkit`, `crates/kmipkit/src/module.rs`: il crate ha `unsafe_code = \"deny\"`, e `cargo xtask check` dà un errore se lo permette un secondo file. Applicato in: `Cargo.toml` `[workspace.lints.rust]`, `crates/kmipkit/Cargo.toml` `[lints.rust]`."
 
 #: THREAT-MODEL.md
 msgid "G2 No secret material (keys, passwords, plaintext) is emitted to logs, traces, previews, or error messages. Enforced: `crates/kmipkit/src/secret.rs`, `crates/kmipkit/src/codec/describe.rs`."
-msgstr ""
+msgstr "G2 Nessun materiale segreto (chiavi, password, testo in chiaro) si emette in log, tracce, anteprime o messaggi di errore. Applicato in: `crates/kmipkit/src/secret.rs`, `crates/kmipkit/src/codec/describe.rs`."
 
 #: docs/versioning.md
 msgid "Handling KMIP versions"
@@ -18912,10 +18906,8 @@ msgid "Upgrading from 1.4.0 to 1.5.0"
 msgstr "Aggiornare dalla 1.4.0 alla 1.5.0"
 
 #: docs/upgrading-to-1.5.0.md
-#, fuzzy
-#| msgid "What a program written for 1.4.0 has to change. 1.5.0 is the one MINOR version that breaks a program: it makes the eight languages do the same ([why](1)). This page has what most programs meet. **The whole list is in the changelog of each package**, under *Changed*, first word *Breaking*, with what to write now; each language below links to its own."
 msgid "What a program written for 1.4.0 has to change. 1.5.0 is the one MINOR version that goes further than [a MINOR may](1): it makes the eight languages do the same ([why](2)). This page has what most programs meet. **The whole list is in the changelog of each package**, under *Changed*, first word *Breaking*, with what to write now; each language below links to its own."
-msgstr "Cosa deve cambiare un programma scritto per la 1.4.0. La 1.5.0 è l'unica versione MINOR che rompe un programma: fa sì che gli otto linguaggi si comportino allo stesso modo ([perché](1)). Questa pagina contiene ciò che incontra la maggior parte dei programmi. **L'elenco intero è nel changelog di ogni pacchetto**, sotto *Changed*, con *Breaking* come prima parola, e con cosa scrivere ora; ogni linguaggio qui sotto ha un link al proprio."
+msgstr "Cosa deve cambiare un programma scritto per la 1.4.0. La 1.5.0 è l'unica versione MINOR che va oltre ciò che [una MINOR può fare](1): fa sì che gli otto linguaggi si comportino allo stesso modo ([perché](2)). Questa pagina contiene ciò che incontra la maggior parte dei programmi. **L'elenco intero è nel changelog di ogni pacchetto**, sotto *Changed*, con *Breaking* come prima parola, e con cosa scrivere ora; ogni linguaggio qui sotto ha un link al proprio."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What 1.x stored is still read: envelopes, sealed files and columns, journals of a transfer, signed policies."
@@ -19471,471 +19463,467 @@ msgstr "Il provider FIPS di un OpenSSL 3 funziona con l'OpenSSL 4 incluso, con g
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Upgrading from 1.5 to 1.6.0"
-msgstr ""
+msgstr "Aggiornare dalla 1.5 alla 1.6.0"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "1.6.0 puts limits on what a program takes from a server, a file or the environment, and refuses what it cannot trust or check. **Most programs change nothing.** This page has what one may meet, and what to do then. The whole list is in the changelog of each package, under *Changed*, first word *Breaking*."
-msgstr ""
+msgstr "La 1.6.0 mette dei limiti a ciò che un programma prende da un server, da un file o dall'ambiente, e rifiuta ciò di cui non può fidarsi o che non può controllare. **La maggior parte dei programmi non cambia nulla.** Questa pagina contiene ciò che uno può incontrare, e cosa fare allora. L'elenco intero è nel changelog di ogni pacchetto, sotto *Changed*, con *Breaking* come prima parola."
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Only a MAJOR version breaks a program, though [a MINOR may be stricter where that makes a program safer](1): these changes are that."
-msgstr ""
+msgstr "Solo una versione MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa dove questo rende più sicuro un programma](1): queste modifiche sono di quel tipo."
 
 #: docs/upgrading-to-1.6.0.md
 msgid "What 1.x stored is still read: envelopes, sealed files and columns, the sealed keys of blind indexes, signed policies, the file of serials of a store of policies, the journal of a central server, and the journals of a transfer that only their owner can write. The other way round, a program of 1.5 does not open the key of a blind index that 1.6.0 made [for one column](1): update every program that uses the column first."
-msgstr ""
+msgstr "Ciò che ha salvato la 1.x si legge ancora: envelope, file e colonne sigillati, le chiavi sigillate dei blind index, le policy firmate, il file dei numeri di serie di un archivio di policy, il journal di un server centrale, e i journal di un trasferimento che può scrivere solo il loro proprietario. Al contrario, un programma della 1.5 non apre la chiave di un blind index che la 1.6.0 ha creato [per una colonna](1): aggiorna prima ogni programma che usa la colonna."
 
 #: docs/upgrading-to-1.6.0.md
 msgid "**Update every package of KMIPKit that a program uses together**, crypto-agility too."
-msgstr ""
+msgstr "**Aggiorna insieme tutti i pacchetti di KMIPKit che un programma usa**, anche l'agilità crittografica."
 
 #: docs/upgrading-to-1.6.0.md
 msgid "In every language"
-msgstr ""
+msgstr "In ogni linguaggio"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "In 1.6.0"
-msgstr ""
+msgstr "Nella 1.6.0"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A message of many items"
-msgstr ""
+msgstr "Un messaggio con molti item"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "One with more than 262,144 items, counting each structure and each field, is refused. With a larger `max_message_size`, one more for each 64 bytes"
-msgstr ""
+msgstr "Uno con più di 262,144 item, contando ogni struttura e ogni campo, si rifiuta. Con un `max_message_size` più grande, uno in più per ogni 64 byte"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Ask in pages (*Maximum Items*), or set `max_message_items` ([what is accepted](1))"
-msgstr ""
+msgstr "Chiedi a pagine (*Maximum Items*), o imposta `max_message_items` ([cosa si accetta](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "An element has four attributes at most, those KMIP writes, and is in 32 declarations of namespaces at most"
-msgstr ""
+msgstr "Un elemento ha al massimo quattro attributi, quelli che scrive KMIP, ed è dentro al massimo 32 dichiarazioni di namespace"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Nothing, unless a server adds its own: ask for TTLV or JSON"
-msgstr ""
+msgstr "Nulla, a meno che un server non aggiunga i propri: chiedi TTLV o JSON"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "An item, a trace or a preview, as text"
-msgstr ""
+msgstr "Un item, una traccia o un'anteprima, come testo"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A text or a number that KMIP does not say what it is, such as the value of a vendor's attribute, is `(hidden)`; the text is cut at 1 MiB"
-msgstr ""
+msgstr "Un testo o un numero di cui KMIP non dice cosa sia, come il valore di un attributo di un produttore, è `(hidden)`; il testo si taglia a 1 MiB"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Read the value from the item, and not from its text ([what a trace never shows](1))"
-msgstr ""
+msgstr "Leggi il valore dall'item, e non dal suo testo ([cosa una traccia non mostra mai](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The authorities (`ca_file`, `ca_pem`), of a client and of a listener"
-msgstr ""
+msgstr "Le autorità (`ca_file`, `ca_pem`), di un client e di un listener"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A revocation list in them is refused, with the name of the setting"
-msgstr ""
+msgstr "Una lista di revoca tra esse si rifiuta, con il nome dell'impostazione"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Take it out, and give it in `crl_file` or `crl_pem` ([revoked certificates](1))"
-msgstr ""
+msgstr "Toglila, e dalla in `crl_file` o `crl_pem` ([certificati revocati](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`rewrap_file`, with a target that is a link to another file"
-msgstr ""
+msgstr "`rewrap_file`, con una destinazione che è un link a un altro file"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Give the file that the link leads to ([files](1))"
-msgstr ""
+msgstr "Indica il file a cui porta il link ([file](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`open_file`, `rewrap_file`, `rewrap_files`, `info_file`, with a pipe or a device"
-msgstr ""
+msgstr "`open_file`, `rewrap_file`, `rewrap_files`, `info_file`, con una pipe o un dispositivo"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "An error, at once"
-msgstr ""
+msgstr "Un errore, subito"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Open what it gives with `open_stream`"
-msgstr ""
+msgstr "Apri ciò che dà con `open_stream`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The journal of a transfer"
-msgstr ""
+msgstr "Il journal di un trasferimento"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Not read if it is a link or, on Unix, if it is of another user or others can write it. A disk without permissions, as `/mnt/c` in WSL, is one"
-msgstr ""
+msgstr "Non si legge se è un link o, su Unix, se è di un altro utente o altri possono scriverlo. Un disco senza permessi, come `/mnt/c` in WSL, ne è uno"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`chmod 600`, or keep it on another disk ([stopping and going on](1))"
-msgstr ""
+msgstr "`chmod 600`, o conservalo su un altro disco ([fermarsi e continuare](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A transfer without its journal"
-msgstr ""
+msgstr "Un trasferimento senza il suo journal"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Says that an object `differs` when neither its *Digest* nor its use shows that it is the same key"
-msgstr ""
+msgstr "Dice che un oggetto è `differs` quando né il suo *Digest* né il suo uso dimostrano che è la stessa chiave"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Keep the journal, or set `check_use`"
-msgstr ""
+msgstr "Conserva il journal, o imposta `check_use`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A TLS handshake with a listener"
-msgstr ""
+msgstr "Un handshake TLS con un listener"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Has 30 seconds, whatever its `timeout` is; 64 may be under way at once, and 16 from one address"
-msgstr ""
+msgstr "Ha 30 secondi, qualunque sia il suo `timeout`; possono essercene 64 in corso allo stesso tempo, e 16 da uno stesso indirizzo"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`handshake_timeout`, `max_handshakes`, `max_handshakes_per_address`. Behind a balancer every server may come from one address ([listeners](1))"
-msgstr ""
+msgstr "`handshake_timeout`, `max_handshakes`, `max_handshakes_per_address`. Dietro un bilanciatore tutti i server possono arrivare da uno stesso indirizzo ([listener](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The names are those of Rust, C, C++ and Python; each language has them in its own form."
-msgstr ""
+msgstr "I nomi sono quelli di Rust, C, C++ e Python; ogni linguaggio li ha nella propria forma."
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "Where the system's loader looks for a library called `kmipkit_c`"
 msgid "Where a language looks for the native library"
-msgstr "Dove il loader del sistema cerca una libreria che si chiama `kmipkit_c`"
+msgstr "Dove un linguaggio cerca la libreria nativa"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Java and C#, with the library of the package and another installed on the system"
-msgstr ""
+msgstr "Java e C#, con la libreria del pacchetto e un'altra installata nel sistema"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The one of the package is used"
-msgstr ""
+msgstr "Si usa quella del pacchetto"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "To use the installed one, name it: `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY`, or in Java the properties `kmipkit.library.path` and `kmipkit.agility.library.path`"
-msgstr ""
+msgstr "Per usare quella installata, indicala: `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY`, o in Java le proprietà `kmipkit.library.path` e `kmipkit.agility.library.path`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "C# on Windows"
-msgstr ""
+msgstr "C# su Windows"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`PATH` is not looked in"
-msgstr ""
+msgstr "In `PATH` non si cerca"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Put the library beside the program, or name it"
-msgstr ""
+msgstr "Metti la libreria accanto al programma, o indicala"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Java on Windows, with a temporary folder on a disk without access lists (FAT)"
-msgstr ""
+msgstr "Java su Windows, con una cartella temporanea su un disco senza liste di accesso (FAT)"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The library of the jar is not copied there"
-msgstr ""
+msgstr "La libreria del jar non si copia lì"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`-Dkmipkit.library.extractDir` names another folder"
-msgstr ""
+msgstr "`-Dkmipkit.library.extractDir` indica un'altra cartella"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A program with more rights than who started it (setuid, setgid, or a file with capabilities)"
-msgstr ""
+msgstr "Un programma con più permessi di chi lo ha avviato (setuid, setgid, o un file con capability)"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The variables `KMIPKIT_*` are not read, those of the logs included"
-msgstr ""
+msgstr "Le variabili `KMIPKIT_*` non si leggono, comprese quelle dei log"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Say it in the program: the path of the library, and the logs ([configuration](1))"
-msgstr ""
+msgstr "Dillo nel programma: il percorso della libreria, e i log ([configurazione](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "An empty list of trusted keys, for a store, a central server or `validate` (not Rust, nor C++)"
-msgstr ""
+msgstr "Un elenco vuoto di chiavi fidate, per un archivio, un server centrale o `validate` (non in Rust, né in C++)"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Give none at all to ask for no signature. Where the keys are read from somewhere, look that there is one"
-msgstr ""
+msgstr "Non darne nessuno per non chiedere nessuna firma. Dove le chiavi si leggono da qualche parte, guarda che ce ne sia una"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A key that the server says is not *Sensitive*, or is *Extractable*, against its recipe"
-msgstr ""
+msgstr "Una chiave che il server dice che non è *Sensitive*, o che è *Extractable*, contro la sua ricetta"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is not what the recipe says: a rotation refuses it, and a migration makes another"
-msgstr ""
+msgstr "Non è ciò che dice la ricetta: una rotazione la rifiuta, e una migrazione ne crea un'altra"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Migrate it ([another algorithm](1))"
-msgstr ""
+msgstr "Migrala ([un altro algoritmo](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`reencrypt` with OFB or CFB"
-msgstr ""
+msgstr "`reencrypt` con OFB o CFB"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Needs the IV in the server's answer"
-msgstr ""
+msgstr "Ha bisogno dell'IV nella risposta del server"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Ask for *Random IV* in the parameters"
-msgstr ""
+msgstr "Chiedi *Random IV* nei parametri"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`reencrypt` of data whose key the server does not link to the one in use, or without a tag of 12 bytes at least"
-msgstr ""
+msgstr "`reencrypt` di dati la cui chiave il server non collega a quella in uso, o senza un tag di almeno 12 byte"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is refused, and the data is not decrypted"
-msgstr ""
+msgstr "Si rifiuta, e i dati non si decifrano"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Give the old key and the *Cryptographic Parameters* of its data: `old_keys` ([what is refused](1))"
-msgstr ""
+msgstr "Dai la vecchia chiave e i *Cryptographic Parameters* dei suoi dati: `old_keys` ([cosa si rifiuta](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The file of serials of a store, and the journal of a central server"
-msgstr ""
+msgstr "Il file dei numeri di serie di un archivio, e il journal di un server centrale"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Have the highest serial of each key that signed, and only those of the keys trusted now count. What 1.5 wrote counts whatever the keys"
-msgstr ""
+msgstr "Hanno il numero di serie più alto di ogni chiave che ha firmato, e contano solo quelli delle chiavi fidate ora. Ciò che ha scritto la 1.5 conta qualunque siano le chiavi"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Nothing. After a signing key was stolen, delete once the file of serials that 1.5 wrote ([signed policies](1)), or move the journal away once ([what the server keeps](2))"
-msgstr ""
+msgstr "Nulla. Dopo il furto di una chiave di firma, elimina una volta il file dei numeri di serie che ha scritto la 1.5 ([policy firmate](1)), o sposta altrove una volta il journal ([ciò che il server conserva](2))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A rule on a field of bytes or on a Big Integer"
-msgstr ""
+msgstr "Una regola su un campo di byte o su un Big Integer"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is applied"
-msgstr ""
+msgstr "Si applica"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Look at the rules that name one ([the format](1))"
-msgstr ""
+msgstr "Guarda le regole che ne indicano uno ([il formato](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Very large sources"
-msgstr ""
+msgstr "Origini molto grandi"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "1,024 policies and 16 MiB for each source; 65,536 recipes times rules, and a name of 1,024 bytes, for a policy; 256 MiB of text in an inventory; 64 names on a certificate that is renewed"
-msgstr ""
+msgstr "1,024 policy e 16 MiB per ogni origine; 65,536 ricette per regole, e un nome di 1,024 byte, per una policy; 256 MiB di testo in un inventario; 64 nomi su un certificato che si rinnova"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Divide them"
-msgstr ""
+msgstr "Dividile"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Of a central server, inside a program or `kmipkit-agility-server`:"
-msgstr ""
+msgstr "Di un server centrale, dentro un programma o `kmipkit-agility-server`:"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Many copies of a program with one certificate"
-msgstr ""
+msgstr "Molte copie di un programma con un solo certificato"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "256 connections are open at once with one Common Name"
-msgstr ""
+msgstr "256 connessioni sono aperte allo stesso tempo con uno stesso Common Name"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "With more than some 200 copies, raise `max_connections_per_client`"
-msgstr ""
+msgstr "Con più di circa 200 copie, aumenta `max_connections_per_client`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "What a client sends"
-msgstr ""
+msgstr "Ciò che invia un client"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "64 KiB at most; the answer to a check, 2 MiB, or what `max_message_size` says"
-msgstr ""
+msgstr "Al massimo 64 KiB; la risposta a una verifica, 2 MiB, o ciò che dice `max_message_size`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Nothing: the library sends less"
-msgstr ""
+msgstr "Nulla: la libreria invia meno"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`has_trouble`, and the command `status`"
-msgstr ""
+msgstr "`has_trouble`, e il comando `status`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "True also when the status was written over 60 seconds ago"
-msgstr ""
+msgstr "Vero anche quando lo stato è stato scritto più di 60 secondi fa"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Look whether the server runs, and whether it can write its state folder"
-msgstr ""
+msgstr "Guarda se il server è in esecuzione, e se può scrivere la sua cartella di stato"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`deprecate` and `restore`"
-msgstr ""
+msgstr "`deprecate` e `restore`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Refuse a file older than the version published last"
-msgstr ""
+msgstr "Rifiutano un file più vecchio dell'ultima versione pubblicata"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Start from the version in force"
-msgstr ""
+msgstr "Parti dalla versione in vigore"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The command line, `kmipkit`"
-msgstr ""
+msgstr "La riga di comando, `kmipkit`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`kmipkit decrypt` without `--key-id`"
-msgstr ""
+msgstr "`kmipkit decrypt` senza `--key-id`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is wrong usage (exit status 2)"
-msgstr ""
+msgstr "È un uso sbagliato (codice di uscita 2)"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Say the KMS key that sealed the file: `--key-id ID`. [`kmipkit inspect`](1) says which one the file names, and `--any-key` opens it with that one, as 1.5 did"
-msgstr ""
+msgstr "Di' la chiave del KMS che ha sigillato il file: `--key-id ID`. [`kmipkit inspect`](1) dice quale indica il file, e `--any-key` lo apre con quella, come faceva la 1.5"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`kmipkit rewrap` without `--from`"
-msgstr ""
+msgstr "`kmipkit rewrap` senza `--from`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is wrong usage. A file that names another key is refused, and left as it was"
-msgstr ""
+msgstr "È un uso sbagliato. Un file che indica un'altra chiave si rifiuta, e si lascia com'era"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`--from ID`, the key it is sealed with, as in `rewrap-all`"
-msgstr ""
+msgstr "`--from ID`, la chiave con cui è sigillato, come in `rewrap-all`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`--host` or `KMIP_HOST`, with a configuration file whose server has another `host`"
-msgstr ""
+msgstr "`--host` o `KMIP_HOST`, con un file di configurazione il cui server ha un altro `host`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The server of `default:` is not used at all, nor its password or its certificates. One named with `--server` or `KMIP_SERVER` is wrong usage"
-msgstr ""
+msgstr "Il server di `default:` non si usa affatto, né la sua password né i suoi certificati. Uno indicato con `--server` o `KMIP_SERVER` è un uso sbagliato"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Write the other host as another server of the file ([a server is for its host](1))"
-msgstr ""
+msgstr "Scrivi l'altro host come un altro server del file ([un server è per il suo host](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`KMIP_PASSWORD`, with `--server NAME` and a server that has its own `password-file`"
-msgstr ""
+msgstr "`KMIP_PASSWORD`, con `--server NAME` e un server che ha il proprio `password-file`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is wrong usage, and no password is sent. The same for `KMIP_DEVICE_PASSWORD`"
-msgstr ""
+msgstr "È un uso sbagliato, e non si invia nessuna password. Lo stesso per `KMIP_DEVICE_PASSWORD`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins ([the connection](1))"
-msgstr ""
+msgstr "Togli la variabile, o indica il server con `KMIP_SERVER`: allora prevale la variabile ([la connessione](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "In one package only"
-msgstr ""
+msgstr "In un solo pacchetto"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The PKCS#11 module as a provider of OpenSSL"
-msgstr ""
+msgstr "Il modulo PKCS#11 come provider di OpenSSL"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "It uses only the keys that `keys` names, in `openssl.cnf`. **Without `keys` it uses none**"
-msgstr ""
+msgstr "Usa solo le chiavi che indica `keys`, in `openssl.cnf`. **Senza `keys` non ne usa nessuna**"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Write the list, or `keys = *` for any ([as a provider of OpenSSL](1))"
-msgstr ""
+msgstr "Scrivi l'elenco, o `keys = *` per qualsiasi ([come provider di OpenSSL](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A verification asks the KMS for the state of the key: one request each"
-msgstr ""
+msgstr "Una verifica chiede al KMS lo stato della chiave: una richiesta ciascuna"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Count on the KMS to answer"
-msgstr ""
+msgstr "Conta sul fatto che il KMS risponda"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The objects of a volume have 1 MiB, all together"
-msgstr ""
+msgstr "Gli oggetti di un volume hanno 1 MiB, tutti insieme"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`KMIPKIT_LOOK_BYTES` in the provider ([what one namespace may take](1))"
-msgstr ""
+msgstr "`KMIPKIT_LOOK_BYTES` nel provider ([quanto può prendere un solo namespace](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A `secretData` that was in the KMS already must have the type and the value of its Secret, or the reason is `Mismatch`"
-msgstr ""
+msgstr "Un `secretData` che era già nel KMS deve avere il tipo e il valore del suo Secret, o il motivo è `Mismatch`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Make them the same"
-msgstr ""
+msgstr "Rendili uguali"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "With `deletionPolicy: Destroy`, a resource stays while its object is in the KMS without its name: `Renamed`"
-msgstr ""
+msgstr "Con `deletionPolicy: Destroy`, una risorsa resta finché il suo oggetto è nel KMS senza il suo nome: `Renamed`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Destroy the object, give it its name back, or set `Retain`"
-msgstr ""
+msgstr "Distruggi l'oggetto, ridagli il suo nome, o imposta `Retain`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A secret with `#{` in it is an error in an `@Value` and in `Environment.getProperty`"
-msgstr ""
+msgstr "Un segreto che contiene `#{` è un errore in un `@Value` e in `Environment.getProperty`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Bind it with `@ConfigurationProperties` ([the starter](1))"
-msgstr ""
+msgstr "Associalo con `@ConfigurationProperties` ([lo starter](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A text of a request with a zero byte is refused, and nothing is sent, as in the other languages: an identifier, a link, a name, a credential, a correlation value. In C a text ends there, and would name another object"
-msgstr ""
+msgstr "Un testo di una richiesta con un byte zero si rifiuta, e non si invia nulla, come negli altri linguaggi: un identificatore, un link, un nome, una credenziale, un valore di correlazione. In C un testo finisce lì, e indicherebbe un altro oggetto"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Use a text without it. To send one all the same, [make the item](1)"
-msgstr ""
+msgstr "Usa un testo senza. Per inviarne uno comunque, [crea l'item](1)"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Python and Node.js"
-msgstr ""
+msgstr "Python e Node.js"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Two items (`==`, `equals`) are compared by their tags, types and bytes, as in the other languages, and not as TTLV writes them. A *Big Integer* of `01` is no longer equal to one of `00 01`. This is no stricter check but an exception, decided by the owner because nobody uses the library in production yet"
-msgstr ""
+msgstr "Due item (`==`, `equals`) si confrontano per i loro tag, tipi e byte, come negli altri linguaggi, e non come li scrive TTLV. Un *Big Integer* di `01` non è più uguale a uno di `00 01`. Questo non è un controllo più rigoroso ma un'eccezione, decisa dal proprietario perché nessuno usa ancora la libreria in produzione"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "To compare as before, compare `encode()`. To compare the numbers in Python, `int.from_bytes(item.get_bytes(), \"big\", signed=True)`"
-msgstr ""
+msgstr "Per confrontare come prima, confronta `encode()`. Per confrontare i numeri in Python, `int.from_bytes(item.get_bytes(), \"big\", signed=True)`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`WithReplacing(nil)` and `WithWrapping(nil)` are refused when the request is sent"
-msgstr ""
+msgstr "`WithReplacing(nil)` e `WithWrapping(nil)` si rifiutano quando si invia la richiesta"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "Leave them out for the default"
 msgid "Leave the option out"
-msgstr "Omettili per avere il valore predefinito"
+msgstr "Ometti l'opzione"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "An `Item` of type Integer, Enumeration or Interval whose `Number` does not fit in 32 bits is refused when it is sent"
-msgstr ""
+msgstr "Un `Item` di tipo Integer, Enumeration o Interval il cui `Number` non sta in 32 bit si rifiuta quando si invia"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Send a number that fits"
-msgstr ""
+msgstr "Invia un numero che ci stia"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Changelogs: [Rust](1) and [its crypto-agility](2), [C](3) and [its](4), [Java](5) and [its](6), [C#](7) and [its](8), [C++](9) and [its](10), [Python](11) and [its](12), [Go](13) and [its](14), [Node.js](15) and [its](16), [Spring Boot](17), [the command line](18), [the PKCS#11 module](19), [Kubernetes](20)."
-msgstr ""
+msgstr "Changelog: [Rust](1) e la [sua agilità crittografica](2), [C](3) e la [sua](4), [Java](5) e la [sua](6), [C#](7) e la [sua](8), [C++](9) e la [sua](10), [Python](11) e la [sua](12), [Go](13) e la [sua](14), [Node.js](15) e la [sua](16), [Spring Boot](17), [la riga di comando](18), [il modulo PKCS#11](19), [Kubernetes](20)."
 
 #: bindings/README.md
 msgid "Language bindings"
