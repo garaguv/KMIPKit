@@ -595,7 +595,7 @@ languages share, needs no case: a test of the C library is enough.
 
 ### Every operation, with every field
 
-Four of the common tests go over all the operations of KMIP 2.0, 2.1 and 3.0.
+Five of the common tests go over all the operations of KMIP 2.0, 2.1 and 3.0.
 What they send and read is in one list,
 [`operations.txt`](../crates/kmipkit-ffi/tests/operations.txt): for each
 operation and version, the fields of the request and of the response, one to a
@@ -607,7 +607,8 @@ client, its pool, its asynchronous pool and in a batch, to the server
 `operations` of the [test server](#the-fake-server). That server
 gives the whole answer only to a request that is byte for byte that of the
 list. Then every field of the answer has to have the value of the list. The same
-is done in JSON and in XML, and with the answer of a *Poll*.
+is done in JSON and in XML, and with the answer of a *Poll*. Without a server,
+each payload is made an item, and read from one.
 
 The [shortcuts](shortcuts.md) that `crates/xtask/src/starts.rs` lists are called
 with the values of the same requests, and what they make, with the other fields,

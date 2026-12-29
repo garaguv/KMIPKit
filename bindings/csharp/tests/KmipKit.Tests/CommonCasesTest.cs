@@ -1227,13 +1227,17 @@ public sealed class CommonCasesTest
                 }
             });
             using var inHook = new CancellationTokenSource();
+            using var given = new ManualResetEventSlim();
             pool.SetRequestHook(_ =>
             {
+                // Once the call has the token: cancelled before, it is a request that is sent.
+                given.Wait(TimeSpan.FromSeconds(30));
                 inHook.Cancel();
                 return Verdict.Send();
             });
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(
-                () => pool.SendAsync(new DiscoverVersionsRequest(), inHook.Token));
+            Task judged = pool.SendAsync(new DiscoverVersionsRequest(), inHook.Token);
+            given.Set();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => judged);
             pool.SetRequestHook(null);
             using var underWay = new CancellationTokenSource();
             Task request = pool.SendAsync(new DiscoverVersionsRequest(), underWay.Token);

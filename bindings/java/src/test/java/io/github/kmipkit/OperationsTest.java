@@ -23,7 +23,8 @@ import org.junit.jupiter.api.Test;
 /** Every operation, with every field: tests/operations.txt, which Rust wrote. */
 class OperationsTest {
     /** The fields a version has, those it refuses with what the error says, and why it refuses the operation. */
-    private record Sample(List<TypesTest.Line> lines, Map<TypesTest.Line, String> without, String[] refused) {}
+    private record Sample(List<TypesTest.Line> lines, Map<TypesTest.Line, String> without, String[] refused,
+        String[] payload) {}
 
     /** What every response has beside its fields. */
     private static final int COMMON = 6;
@@ -38,7 +39,7 @@ class OperationsTest {
                 TestServer.repository().resolve("crates/kmipkit-ffi/tests/operations.txt"), StandardCharsets.UTF_8)) {
             if (text.startsWith("[")) {
                 List<String> words = List.of(text.substring(1, text.length() - 1).split(" "));
-                last = new Sample(new ArrayList<>(), new LinkedHashMap<>(), new String[1]);
+                last = new Sample(new ArrayList<>(), new LinkedHashMap<>(), new String[1], new String[1]);
                 if (words.subList(2, words.size()).contains(number)) {
                     samples.put(words.get(0) + " " + words.get(1), last);
                 }
@@ -50,7 +51,9 @@ class OperationsTest {
                     last.without().put(without, why);
                 }
                 without = null;
-            } else if (!text.isEmpty() && !text.startsWith("#") && !text.startsWith("= ")) {
+            } else if (text.startsWith("= ")) {
+                last.payload()[0] = text.substring(2);
+            } else if (!text.isEmpty() && !text.startsWith("#")) {
                 String[] parts = text.replaceFirst("^without ", "").split(" ", 3);
                 TypesTest.Line line = new TypesTest.Line(parts[0], parts[1], parts[2]);
                 if (text.startsWith("without ")) {
@@ -284,6 +287,33 @@ class OperationsTest {
                 }
             }
         }
+    }
+
+    @Test
+    void commonOperationsAsItems() throws Exception {
+        for (KmipVersion version : KmipVersion.values()) {
+            for (Map.Entry<String, Sample> each : samples(version).entrySet()) {
+                Sample sample = each.getValue();
+                if (sample.refused()[0] != null) {
+                    continue;
+                }
+                String[] name = each.getKey().split(" ");
+                boolean request = name[1].equals("request");
+                String payload = sample.payload()[0];
+                Class<?> type = Class.forName("io.github.kmipkit." + name[0] + (request ? "Request" : "Response"));
+                Object read = type.getMethod("of", Item.class, KmipVersion.class)
+                    .invoke(null, Item.decode(Encoding.TTLV, HexFormat.of().parseHex(payload)), version);
+                Object made = type.getMethod("item", KmipVersion.class).invoke(read, version);
+                assertEquals(payload, hex((Item) made), each.getKey());
+                if (request) {
+                    assertEquals(payload, hex(build(name[0], sample.lines()).item(version)), each.getKey());
+                }
+            }
+        }
+    }
+
+    private static String hex(Item item) {
+        return HexFormat.of().withUpperCase().formatHex(item.encode(Encoding.TTLV));
     }
 
     /** An argument of a shortcut: each array has a length of its own, by its place. */

@@ -1109,11 +1109,16 @@ int main() {
                     }
                 });
                 std::stop_source in_hook;
+                // Once the call has the token: stopped before, it is a request that is sent.
+                std::promise<void> given;
                 pool.set_request_hook([&](const Item&) {
+                    given.get_future().wait();
                     in_hook.request_stop();
                     return Verdict::send();
                 });
-                fails([&] { (void)pool.send(DiscoverVersionsRequest{}, {}, in_hook.get_token()).get(); });
+                auto judged = pool.send(DiscoverVersionsRequest{}, {}, in_hook.get_token());
+                given.set_value();
+                fails([&] { (void)judged.get(); });
                 pool.set_request_hook({});
                 std::stop_source under_way;
                 auto request = pool.send(DiscoverVersionsRequest{}, {}, under_way.get_token());

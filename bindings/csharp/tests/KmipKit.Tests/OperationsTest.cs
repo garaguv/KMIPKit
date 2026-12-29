@@ -26,6 +26,7 @@ public sealed class OperationsTest
         public List<Line> Lines { get; } = new();
         public List<(Line Line, string Why)> Without { get; } = new();
         public string? Refused { get; set; }
+        public string Payload { get; set; } = "";
     }
 
     /// <summary>The samples of a version by what they are ("Create request").</summary>
@@ -60,7 +61,11 @@ public sealed class OperationsTest
                 }
                 without = null;
             }
-            else if (text.Length > 0 && text[0] != '#' && text[0] != '=')
+            else if (text.StartsWith('='))
+            {
+                last.Payload = text[2..];
+            }
+            else if (text.Length > 0 && text[0] != '#')
             {
                 bool refused = text.StartsWith("without ", StringComparison.Ordinal);
                 string[] parts = (refused ? text["without ".Length..] : text).Split(' ', 3);
@@ -312,6 +317,31 @@ public sealed class OperationsTest
                 Type type = typeof(Client).Assembly.GetType($"KmipKit.{operation}Response", throwOnError: true)!;
                 MethodInfo read = type.GetMethod("FromPoll", [typeof(PollResponse), typeof(KmipVersion)])!;
                 Check(operation, samples[$"{operation} response"], read.Invoke(null, [polled, version])!);
+            }
+        }
+    }
+
+    [Fact]
+    public void CommonOperationsAsItems()
+    {
+        foreach (KmipVersion version in Enum.GetValues<KmipVersion>())
+        {
+            foreach ((string name, Sample sample) in Samples(version).Where(each => each.Value.Refused is null))
+            {
+                string[] words = name.Split(' ');
+                bool request = words[1] == "request";
+                Type type = typeof(Client).Assembly.GetType(
+                    $"KmipKit.{words[0]}{(request ? "Request" : "Response")}", throwOnError: true)!;
+                Item item = Item.Decode(Encoding.Ttlv, Convert.FromHexString(sample.Payload));
+                MethodInfo from = type.GetMethod("FromItem", [typeof(Item), typeof(KmipVersion)])!;
+                Assert.Equal(sample.Payload, Hex(Invoke(from, null!, item, version)));
+                if (request)
+                {
+                    Assert.Equal(sample.Payload, Hex(Build(words[0], sample.Lines)));
+                }
+
+                string Hex(object made) => Convert.ToHexString(
+                    ((Item)Invoke(made.GetType().GetMethod("ToItem", [typeof(KmipVersion)])!, made, version)).Encode(Encoding.Ttlv));
             }
         }
     }

@@ -718,3 +718,28 @@ fn a_key_that_decrypts_something_else_is_not_the_same() {
         "{why}"
     );
 }
+
+/// Objects that the target lists and does not have, as those destroyed meanwhile,
+/// stop nothing and are not told.
+#[test]
+fn an_object_of_the_target_that_is_not_there_any_more_is_no_mark() {
+    let report = moved(
+        AS_IT_IS,
+        |_, answer| {
+            if let Some(fields) = fields_of(answer, Operation::Locate) {
+                fields.retain(|field| field.tag != Tag::LocatedItems);
+                for id in ["nobody", "nobody-2"] {
+                    fields.push(Ttlv::new(
+                        Tag::UniqueIdentifier,
+                        Value::TextString(id.into()),
+                    ));
+                }
+            }
+        },
+        TransferOptions::new().only(["aes"]),
+    )
+    .unwrap();
+    assert_eq!(the_object(&report, "aes").outcome, TransferOutcome::Moved);
+    let text = report.to_text();
+    assert!(!text.contains("nobody"), "{text}");
+}

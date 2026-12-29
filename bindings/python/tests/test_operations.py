@@ -40,6 +40,7 @@ class Sample:
     lines: list[Line] = field(default_factory=list)
     without: list[tuple[Line, str]] = field(default_factory=list)
     refused: str | None = None
+    payload: str = ""
 
 
 def _samples(version: Version) -> dict[str, dict[str, Sample]]:
@@ -60,7 +61,9 @@ def _samples(version: Version) -> dict[str, dict[str, Sample]]:
             else:
                 last.refused = why
             without = None
-        elif line and line[0] not in "#=":
+        elif line.startswith("= "):
+            last.payload = line[2:]
+        elif line and line[0] != "#":
             name, kind, value = line.removeprefix("without ").split(" ", 2)
             if line.startswith("without "):
                 without = (name, kind, value)
@@ -176,3 +179,20 @@ def test_common_operations_polled(servers: Servers, version: Version) -> None:
             polled = client.poll(asynchronous_correlation_value=operation.encode())
             response = getattr(operations, f"{operation}Response").from_poll(polled, version)
             _check(operation, sample, response)
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_common_operations_as_items(version: Version) -> None:
+    for what, samples in _samples(version).items():
+        for operation, sample in samples.items():
+            if sample.refused:
+                continue
+            read = getattr(operations, operation + what.capitalize()).from_item(
+                _item(sample.payload), version
+            )
+            made = [read]
+            if what == "request":
+                made.append(_request(operation, sample.lines))
+            for each in made:
+                encoded = each.to_item(version).encode(Encoding.TTLV)
+                assert encoded.hex() == sample.payload.lower(), f"{operation} {what}"

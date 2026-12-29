@@ -368,6 +368,58 @@ fn a_new_key_that_cannot_be_read_is_told() {
     }
 }
 
+/// Whether the name of the replaced key went to the new one, if it cannot be read after.
+#[test]
+fn the_names_of_a_replaced_key_that_cannot_be_read_are_told() {
+    let (mut client, shared, guard) = connected(V);
+    let old = active(&mut client, &guard, "dek", "a-key").unique_identifier;
+    let mut made = false;
+    let changed = Changed(
+        shared,
+        move |asked: &RequestMessage, answer: &mut ResponseMessage| {
+            made |= asked.batch_items[0].operation == Operation::ReKey;
+            if made && about(asked, &old) {
+                attributes(answer, |its| {
+                    its.retain(|each| each.tag != Tag::Name);
+                    its.push(Ttlv::new(Tag::Name, Value::Integer(1)));
+                });
+            }
+        },
+    );
+    let mut client = over(&guard, changed, V);
+    let rotated = guard.rotate(&mut client, "dek", "a-key", RotateOptions::default());
+    let problems = rotated.unwrap().problems;
+    let told = (problems.iter()).any(|it| {
+        it.kind == Problem::Unread && it.message.contains("it may still be named [\"a-key\"]")
+    });
+    assert!(told, "{problems:?}");
+}
+
+/// A key just made that the server says is replaced already does not get the name.
+#[test]
+fn a_new_key_that_is_replaced_already_does_not_get_the_name() {
+    let (mut client, shared, guard) = connected(V);
+    let old = active(&mut client, &guard, "dek", "a-key").unique_identifier;
+    guard.set_policy(keys::after());
+    let link = Attribute::Link(Link::new(LinkType::ReplacementObjectLink, "another"));
+    let link = link.encode(V).unwrap();
+    let its = old.clone();
+    let changed = Changed(
+        shared,
+        move |asked: &RequestMessage, answer: &mut ResponseMessage| {
+            if !about(asked, &its) {
+                attributes(answer, |its| its.push(link.clone()));
+            }
+        },
+    );
+    let migrated = guard.migrate(&mut over(&guard, changed, V), "dek", "a-key");
+    let migrated = migrated.unwrap().unwrap();
+    let told = (migrated.problems.iter())
+        .any(|it| it.kind == Problem::NotLinked && it.message.contains("replaces it already"));
+    assert!(told, "{:?}", migrated.problems);
+    assert_eq!(guard.key(&mut client, "a-key").unwrap(), old);
+}
+
 /// Data whose old key gives no plaintext, or that the new one encrypts badly.
 #[test]
 fn a_re_encryption_is_looked_at_before_it_is_given() {

@@ -393,7 +393,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - The same with no limit given: `item_read_within_limits`.
 - A function or a return code of PKCS#11 read by its name: `item_of_pkcs11_by_its_name`.
 - A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`.
-- The payload of any request or response as an item, and an item as a request or a response: `payload_as_an_item`.
+- The payload of any request or response as an item, and an item as a request or a response: `operations_as_items`, `payload_as_an_item`.
 - A whole message, with its header, written and read by the program: `message_with_its_header`.
 - An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`.
 - The same text as an identifier: `request_with_a_zero_in_a_text`.

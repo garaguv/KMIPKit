@@ -20,6 +20,7 @@ struct Payload {
     std::vector<Line> lines;
     std::vector<std::pair<Line, std::string>> without;
     std::string refused;
+    std::string payload;
 };
 
 /// The requests and the responses of a version, by operation.
@@ -41,7 +42,11 @@ List list_of(std::string_view version) {
         if (!text.empty() && text.back() == '\r') {
             text.pop_back();
         }
-        if (text.empty() || text.starts_with('#') || text.starts_with("= ")) {
+        if (text.empty() || text.starts_with('#')) {
+            continue;
+        }
+        if (text.starts_with("= ")) {
+            last->payload = text.substr(2);
             continue;
         }
         if (text.starts_with('[')) {
@@ -300,6 +305,38 @@ void operations_polled() {
     }
 }
 
+/// That `made` has the bytes of the list.
+template <typename Made>
+void is_the_payload(const Payload& sample, const Made& made, Version version) {
+    KMIP_CHECK(made.to_item(version) == item_of(sample.payload));
+}
+
+void operations_as_items() {
+    for (const auto& [version, number] : versions) {
+        const List list = list_of(number);
+        for (const auto& [name, sample] : list.requests) {
+            if (sample.refused.empty()) {
+                with_operation(name, [&, &version = version, &sample = sample](
+                                         auto request, auto, auto, auto) {
+                    using Request = decltype(request);
+                    fill(request, sample.lines);
+                    is_the_payload(sample, request, version);
+                    is_the_payload(
+                        sample, Request::from_item(item_of(sample.payload), version), version);
+                });
+            }
+        }
+        for (const auto& [name, sample] : list.responses) {
+            with_operation(name, [&, &version = version, &sample = sample](
+                                     auto request, auto, auto, auto) {
+                using Response = typename OperationTraits<decltype(request)>::response_type;
+                is_the_payload(
+                    sample, Response::from_item(item_of(sample.payload), version), version);
+            });
+        }
+    }
+}
+
 /// What the client's make is in test_shortcuts.
 void every_shortcut_of_the_asynchronous_pool_makes_the_request_of_the_client() {
     auto server = TestServer::start();
@@ -372,6 +409,7 @@ int main() {
         {"common_operations_refused_by_a_version", operations_refused_by_a_version},
         {"common_operations_in_json_and_xml", operations_in_json_and_xml},
         {"common_operations_polled", operations_polled},
+        {"common_operations_as_items", operations_as_items},
         {"every shortcut of the asynchronous pool makes the request of the client",
             every_shortcut_of_the_asynchronous_pool_makes_the_request_of_the_client},
     });

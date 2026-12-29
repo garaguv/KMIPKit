@@ -2159,10 +2159,44 @@ mod tests {
         assert_eq!(guard.policies().len(), 1);
         // One of another policy is no late version of this one.
         let other = "format: 1\nname: other\nserial: 1\n".to_string();
-        assert!(matches!(
-            store.shared.pushed("payments", "5".into(), other),
-            Err(Pushed::Invalid(why)) if why.contains("other")
-        ));
+        let told = Arc::new(Mutex::new(Vec::new()));
+        let sink = Arc::clone(&told);
+        store.on_change(move |change| lock(&sink).push(change.kind));
+        // Pushed again, it has the same answer, and the program is told once.
+        for _ in 0..2 {
+            assert!(matches!(
+                store.shared.pushed("payments", "5".into(), other.clone()),
+                Err(Pushed::Invalid(why)) if why.contains("other")
+            ));
+        }
+        assert_eq!(*lock(&told), [ChangeKind::Invalid]);
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_policy_that_the_others_need_is_kept_and_the_server_is_told_why() {
+        let folder = std::env::temp_dir().join(format!("kmipkit-needed-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        std::fs::create_dir_all(&folder).unwrap();
+        let rule = |name: &str, rule: &str| {
+            let text = format!(
+                "format: 1\nname: {name}\nrules:\n  - rule: r\n    operations: [Create]\n    field: Object Group\n    {rule}\n"
+            );
+            std::fs::write(folder.join(name).with_extension("yaml"), text).unwrap();
+        };
+        // `a` fills in what `b` requires of the key of `c`.
+        rule("a", "fill: payments");
+        rule("b", "require: true");
+        let recipe = "format: 1\nname: c\nrecipes:\n  dek:\n    object_type: Symmetric Key\n    attributes: {Cryptographic Algorithm: AES}\n";
+        std::fs::write(folder.join("c.yaml"), recipe).unwrap();
+        let store = Store::builder(Source::folder(&folder)).build();
+        let guard = store.guard(Mode::Enforce).unwrap();
+        assert_eq!(store.shared.keeps("a-1"), None);
+        std::fs::remove_file(folder.join("a.yaml")).unwrap();
+        store.refresh();
+        let why = store.shared.keeps("a-1").unwrap();
+        assert!(why.contains("the others do not go together"), "{why}");
+        assert_eq!(guard.policies().len(), 3);
         std::fs::remove_dir_all(&folder).unwrap();
     }
 

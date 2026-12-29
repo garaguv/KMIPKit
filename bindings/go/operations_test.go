@@ -24,6 +24,7 @@ type operationSample struct {
 	fields  [][3]string // name, kind, value
 	without []refusedField
 	refused string
+	payload string
 }
 
 type refusedField struct {
@@ -45,7 +46,9 @@ func operationSamples(t *testing.T, version kmipkit.Version) (requests, response
 		line = strings.TrimRight(line, "\r\n")
 		why, refused := strings.CutPrefix(line, "refused: ")
 		switch {
-		case line == "" || line[0] == '#' || line[0] == '=':
+		case line == "" || line[0] == '#':
+		case line[0] == '=':
+			last.payload = line[2:]
 		case line[0] == '[':
 			words := strings.Fields(strings.Trim(line, "[]"))
 			last = &operationSample{name: words[0]}
@@ -393,6 +396,44 @@ func TestCommonOperationsPolled(t *testing.T) {
 			}
 			response := kmipkit.NewResponse(operationNamed(t, sample.name))
 			checkResponse(t, sample, response, polled.Into(response, version))
+		}
+	})
+}
+
+func TestCommonOperationsAsItems(t *testing.T) {
+	type payload interface {
+		ToItem(version kmipkit.Version) (*kmipkit.Item, error)
+		FromItem(payload *kmipkit.Item, version kmipkit.Version) error
+	}
+	forEachVersion(t, func(t *testing.T, version kmipkit.Version) {
+		is := func(sample *operationSample, made any) {
+			t.Helper()
+			item, err := made.(payload).ToItem(version)
+			if err != nil {
+				t.Errorf("%T: %v", made, err)
+				return
+			}
+			if encoded := must(kmipkit.Encode(item, kmipkit.EncodingTTLV)); !strings.EqualFold(hex.EncodeToString(encoded), sample.payload) {
+				t.Errorf("%T: %x, not %s", made, encoded, sample.payload)
+			}
+		}
+		read := func(sample *operationSample, into any) {
+			t.Helper()
+			item := must(kmipkit.Decode(kmipkit.EncodingTTLV, must(hex.DecodeString(sample.payload))))
+			if err := into.(payload).FromItem(item, version); err != nil {
+				t.Errorf("%T: %v", into, err)
+			}
+			is(sample, into)
+		}
+		requests, responses := operationSamples(t, version)
+		for _, sample := range requests {
+			if sample.refused == "" {
+				read(sample, kmipkit.NewRequest(operationNamed(t, sample.name)))
+				is(sample, operationRequest(t, sample))
+			}
+		}
+		for _, sample := range responses {
+			read(sample, kmipkit.NewResponse(operationNamed(t, sample.name)))
 		}
 	})
 }

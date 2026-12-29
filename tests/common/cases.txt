@@ -54,6 +54,13 @@ file crates/kmipkit-ffi/tests/operations.txt
 do Polls the server `operations` with the name of each operation as the correlation value, and reads the answer as the response of that operation.
 then Each field has the value of the file.
 
+case operations_as_items
+row The payload of any request or response as an item, and an item as a request or a response
+server none
+file crates/kmipkit-ffi/tests/operations.txt
+do In each version of KMIP, makes the item of the request of each operation that the version has, with the fields of the file. Then reads the payload of the file, of the request and of the response, as the class of the operation, and makes the item of what was read.
+then Each item has the bytes of the file.
+
 # Items, structures and requests.
 
 case item_written_and_read

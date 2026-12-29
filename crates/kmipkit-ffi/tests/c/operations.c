@@ -130,6 +130,7 @@ struct sample {
     struct line lines[LINES];
     size_t count;
     const char *refused; /* the whole of it */
+    const char *payload;
 };
 
 static struct sample *samples = NULL;
@@ -143,7 +144,11 @@ static void read_list(char *text)
     char *rest = NULL;
     for (char *line = strtok_r(text, "\r\n", &rest); line != NULL;
          line = strtok_r(NULL, "\r\n", &rest)) {
-        if (line[0] == '#' || line[0] == '=') {
+        if (line[0] == '#') {
+            continue;
+        }
+        if (line[0] == '=') {
+            last->payload = line + 2;
             continue;
         }
         if (line[0] == '[') {
@@ -783,6 +788,63 @@ static void common_operations_refused_by_a_version(void)
     }
 }
 
+/* That a payload has become an item, with the bytes of the list. */
+static void is_the_payload(const struct operation *operation, const char *version, const char *what,
+                           kmip_status status, kmip_item *made, const kmip_item *listed,
+                           kmip_error *error)
+{
+    if (status != KMIP_STATUS_OK || !kmip_item_equal(made, listed)) {
+        failed(what, operation, version, error);
+    }
+    kmip_error_free(error);
+    kmip_item_free(made);
+}
+
+static void as_items(void *user, const struct operation *operation, const void *request)
+{
+    const struct forms *forms = user;
+    const uint32_t number = operation->number;
+    struct kept kept = {0};
+    kmip_item *made = NULL;
+    kmip_error *error = NULL;
+    const kmip_item *listed =
+        item_of(&kept, sample_of(operation->name, true, forms->version)->payload);
+    kmip_status status = kmip_request_to_item(number, request, forms->number, &made, &error);
+    is_the_payload(operation, forms->version, "the request", status, made, listed, error);
+
+    room read;
+    memset(&read, 0, sizeof read);
+    *(size_t *)(void *)&read = operation->request_size;
+    kmip_owner *owner = NULL;
+    made = NULL;
+    error = NULL;
+    status = kmip_request_from_item(number, listed, forms->number, &read, &owner, &error);
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_request_to_item(number, &read, forms->number, &made, &error);
+    }
+    is_the_payload(operation, forms->version, "the request read", status, made, listed, error);
+    kmip_owner_free(owner);
+
+    listed = item_of(&kept, sample_of(operation->name, false, forms->version)->payload);
+    made = NULL;
+    error = NULL;
+    status = kmip_response_from_item(number, listed, forms->number, empty(operation, &read), &error);
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_response_to_item(number, &read, forms->number, &made, &error);
+    }
+    is_the_payload(operation, forms->version, "the response read", status, made, listed, error);
+    kmip_response_free(&read);
+    let_go(&kept);
+}
+
+static void common_operations_as_items(void)
+{
+    for (int at = 0; at < 3; at++) {
+        struct forms forms = {.version = VERSIONS[at].name, .number = VERSIONS[at].number};
+        with_requests(forms.version, &forms, as_items);
+    }
+}
+
 int main(void)
 {
     char path[1024];
@@ -804,6 +866,7 @@ int main(void)
     common_operations_refused_by_a_version();
     common_operations_in_json_and_xml();
     common_operations_polled();
+    common_operations_as_items();
     free(samples);
     free(text);
     if (failures != 0) {

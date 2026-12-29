@@ -220,6 +220,24 @@ fn common_operations_polled() {
     }
 }
 
+fn there_and_back<O: Operation>(list: &List) {
+    if let Some(fields) = list.fields::<O>("request", list.version) {
+        let made = list.request::<O>().unwrap().encode(list.version).unwrap();
+        assert_eq!(made, fields, "{:?}", O::OPERATION);
+        let fields = list.fields::<O>("response", list.version).unwrap();
+        list.check::<O>("read", O::Response::decode(&fields, list.version));
+    }
+}
+
+/// A payload is made of its fields here: there is no item of the whole of it.
+#[test]
+fn common_operations_as_items() {
+    for version in Version::ALL {
+        let list = List::new(version);
+        every_operation!(there_and_back(&list));
+    }
+}
+
 /// The shortcuts of a client, with the values of the requests of the list.
 struct Starting<'a> {
     client: &'a mut Client,

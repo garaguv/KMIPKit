@@ -238,3 +238,28 @@ test('a receipt above 2^53 is a number of C as any other', () => {
   assert.notEqual(lib().kmip_batch_set_ephemeral(null, 2n ** 60n, null), 0);
   assert.throws(() => lib().kmip_batch_set_ephemeral(null, 2n ** 64n, null), /argument 2/);
 });
+
+test('what `using` ends is what `dispose` and `close` end', async () => {
+  const ended: string[] = [];
+  for (const [name, one] of Object.entries(kmipkit)) {
+    if (typeof one !== 'function') continue;
+    const made = one.prototype as Partial<Disposable & AsyncDisposable> | undefined;
+    if (made === undefined) continue;
+    const calls: string[] = [];
+    const each = {
+      dispose: () => calls.push('dispose'),
+      close: () => {
+        calls.push('close');
+        return Promise.resolve();
+      },
+    };
+    const now = made[Symbol.dispose];
+    const later = made[Symbol.asyncDispose];
+    if (now === undefined && later === undefined) continue;
+    now?.call(each as unknown as Disposable);
+    await later?.call(each as unknown as AsyncDisposable);
+    assert.equal(calls.length, 1, name);
+    ended.push(name);
+  }
+  assert.ok(ended.length >= 8, ended.join(' '));
+});

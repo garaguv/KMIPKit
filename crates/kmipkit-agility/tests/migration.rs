@@ -645,7 +645,7 @@ fn stopped_after(recipe: &str, last: Operation) -> (Client, keys::fake::Shared, 
 
 #[test]
 fn the_key_with_the_data_is_told_when_nobody_has_the_name() {
-    let (mut client, _, guard, stopped) = stopped_after("dek", Operation::DeleteAttribute);
+    let (mut client, shared, guard, stopped) = stopped_after("dek", Operation::DeleteAttribute);
     let old = stopped.replaced.unique_identifier;
     let new = stopped.created.unique_identifier;
     guard.set_policy(keys::before());
@@ -660,8 +660,22 @@ fn the_key_with_the_data_is_told_when_nobody_has_the_name() {
         "{text}"
     );
     assert_eq!(parts(error), (None, vec![old], vec![new]));
-    // With the recipe it was made by, it ends.
+    // With the recipe it was made by, it ends; if the connection is lost before anything
+    // is changed, the next time.
     guard.set_policy(after());
+    for at in 0.. {
+        shared.0.lock().unwrap().received.clear();
+        let lost = Lost {
+            shared: shared.clone(),
+            at,
+            done: false,
+        };
+        let error = guard.migrate(&mut over(&guard, lost, Version::V2_1), "dek", "k");
+        if error.is_ok() || writes(&shared) {
+            break;
+        }
+        assert!(matches!(error, Err(KeyError::Client(_))), "{at}: {error:?}");
+    }
     let migrated = guard.migrate(&mut client, "dek", "k").unwrap().unwrap();
     assert_eq!(migrated.problems, []);
 }

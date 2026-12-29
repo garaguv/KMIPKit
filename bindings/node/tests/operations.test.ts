@@ -9,7 +9,7 @@ import { after, before, test } from 'node:test';
 import { closing, Server } from './server.ts';
 import type { PollResponse, Receipt, Request, Response } from '../src/index.ts';
 import * as k from '../src/index.ts';
-import { camel, plain, valueOf } from './samples.ts';
+import { camel, decode, hexOf, plain, valueOf } from './samples.ts';
 
 type Line = [name: string, kind: string, value: string];
 /** The fields a version has, those it refuses with what the error says, and why it refuses the
@@ -18,6 +18,7 @@ interface Sample {
   lines: Line[];
   without: [line: Line, why: string][];
   refused?: string;
+  payload?: string;
 }
 type Fields = Record<string, unknown>;
 const VERSIONS = [k.Version.V2_0, k.Version.V2_1, k.Version.V3_0] as const;
@@ -30,8 +31,10 @@ function samplesOf(version: k.Version): Record<'request' | 'response', Map<strin
   let last: Sample = { lines: [], without: [] };
   let without: Line | undefined;
   for (const text of readFileSync(file, 'utf8').split(/\r?\n/)) {
-    if (text === '' || text.startsWith('#') || text.startsWith('= ')) continue;
-    if (text.startsWith('[')) {
+    if (text === '' || text.startsWith('#')) continue;
+    if (text.startsWith('= ')) {
+      last.payload = text.slice(2).toLowerCase();
+    } else if (text.startsWith('[')) {
       const [operation, what, ...versions] = text.slice(1, -1).split(' ');
       last = { lines: [], without: [] };
       if (versions.includes(number)) all[what as 'request' | 'response'].set(operation!, last);
@@ -59,6 +62,7 @@ const classes = k as unknown as Record<
   string,
   (new (fields: Fields) => Request<Response>) & {
     fromPoll(polled: PollResponse, version: k.Version): Response;
+    fromItem(payload: k.Item, version: k.Version): unknown;
     SPECIFICATION: { fields: readonly unknown[] };
   }
 >;
@@ -180,6 +184,26 @@ test('common_operations_polled', async () => {
       const value = Buffer.from(operation);
       const polled = await client.poll({ asynchronousCorrelationValue: value });
       check(operation, sample, classes[`${operation}Response`]!.fromPoll(polled, version));
+    }
+  }
+});
+
+test('common_operations_as_items', () => {
+  for (const version of VERSIONS) {
+    const samples = samplesOf(version);
+    for (const [what, name] of [
+      ['request', 'Request'],
+      ['response', 'Response'],
+    ] as const) {
+      for (const [operation, { lines, payload, refused }] of samples[what]) {
+        if (refused !== undefined) continue;
+        const made = [classes[`${operation}${name}`]!.fromItem(decode(payload!), version)];
+        if (what === 'request') made.push(requestOf(operation, lines));
+        for (const each of made) {
+          const item = (each as { toItem(version: k.Version): k.Item }).toItem(version);
+          assert.equal(hexOf(item), payload, `${operation} ${what}`);
+        }
+      }
     }
   }
 });
