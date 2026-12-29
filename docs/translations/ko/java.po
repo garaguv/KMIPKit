@@ -4031,7 +4031,7 @@ msgstr "이 읽기 중 첫 번째가 핸드셰이크의 시간(`handshakeTimeout
 
 #: docs/java/server-requests.md
 msgid "`listener.close()`, from any thread, stops a loop that accepts: an `accept()` that waits is interrupted within a few milliseconds (the library looks every 10 ms), whatever the accept timeout, and throws a `KmipException` of kind `LISTENER_CLOSED`; so does every `accept()` after it. `close()` waits for that `accept()` to return, then releases the port, and `listener.isClosed()` is true from then on. The connections already accepted are not touched: `connection.close()`, from another thread, ends its `serve`, which throws a `KmipException` of the kind `CONNECTION` at once (or when the handler's function it is in returns), and waits for that. A handler's function may call it for its own connection: it returns at once, and `serve` throws when that function has returned. `closedHere()` of the exception is true in both cases: the program closed the connection, it was not lost."
-msgstr ""
+msgstr "어느 스레드에서든 `listener.close()`는 수락하는 반복문을 멈춥니다. 연결 수락 타임아웃이 무엇이든, 기다리는 `accept()`는 몇 밀리초 안에 중단되어(라이브러리는 10밀리초마다 확인함) 종류가 `LISTENER_CLOSED`인 `KmipException`을 던지고, 그 뒤의 모든 `accept()`도 그렇습니다. `close()`는 그 `accept()`가 반환하기를 기다린 다음 포트를 해제하며, 그때부터 `listener.isClosed()`가 참입니다. 이미 수락한 연결은 건드리지 않습니다. 다른 스레드에서 호출한 `connection.close()`는 그 `serve`를 끝내고 이를 기다립니다. 끝날 때는 바로(또는 안에 있는 핸들러의 함수가 반환할 때) 종류가 `CONNECTION`인 `KmipException`을 던집니다. 핸들러의 함수는 자신의 연결에 대해 이를 호출할 수 있습니다. 바로 반환하며, 그 함수가 반환한 뒤에 `serve`가 예외를 던집니다. 두 경우 모두 예외의 `closedHere()`는 참입니다: 연결이 끊긴 것이 아니라 프로그램이 닫았습니다."
 
 #: docs/java/server-requests.md
 msgid "A handshake under way when the listener is closed is finished first; it has `ListenerOptions.handshakeTimeout` (the `timeout` unless it is set) for the whole handshake. `Thread.interrupt()` does not interrupt `accept()` or `serve`, which wait in native code: `close()` is the way. `ListenerOptions.timeout` bounds how long `serve` waits for a server's next request (30 seconds unless said otherwise): past it, `serve` throws a `KmipException` of the kind `TIMEOUT`. `ListenerOptions.messageTimeout` (120 seconds, or the `timeout` if that is longer; none if that is off) bounds a whole message, however its bytes are spread."
@@ -4563,87 +4563,87 @@ msgstr "`addProvider`는 이를 마지막에 두며, 거기가 제자리입니�
 
 #: docs/java/platform-keys.md
 msgid "RSA"
-msgstr ""
+msgstr "RSA"
 
 #: docs/java/platform-keys.md
 msgid "`RSASSA-PSS`, with a `PSSParameterSpec` whose salt is as long as the hash and whose mask uses the same hash"
-msgstr ""
+msgstr "`RSASSA-PSS`. 솔트의 길이가 해시와 같고 마스크가 같은 해시를 사용하는 `PSSParameterSpec`과 함께"
 
 #: docs/java/platform-keys.md
 msgid "`SHA256withRSAandMGF1` and those of 384 and 512, as Bouncy Castle calls PSS"
-msgstr ""
+msgstr "`SHA256withRSAandMGF1`과 384, 512의 것. Bouncy Castle이 PSS를 부르는 이름"
 
 #: docs/java/platform-keys.md
 msgid "`SHA256withECDSA`, `SHA384withECDSA`, `SHA512withECDSA`; with `inP1363Format` after the name, R and S instead of DER"
-msgstr ""
+msgstr "`SHA256withECDSA`, `SHA384withECDSA`, `SHA512withECDSA`. 이름 뒤에 `inP1363Format`을 붙이면 DER 대신 R과 S"
 
 #: docs/java/platform-keys.md
 msgid "EC"
-msgstr ""
+msgstr "EC"
 
 #: docs/java/platform-keys.md
 msgid "`NONEwithECDSA`, `NONEwithECDSAinP1363Format`: of a digest"
-msgstr ""
+msgstr "`NONEwithECDSA`, `NONEwithECDSAinP1363Format`: 다이제스트의 서명"
 
 #: docs/java/platform-keys.md
 msgid "`NONEwithRSA`: of a `DigestInfo`"
-msgstr ""
+msgstr "`NONEwithRSA`: `DigestInfo`의 서명"
 
 #: docs/java/platform-keys.md
 msgid "`NONEwithRSAandMGF1`, with a `PSSParameterSpec`: of a digest"
-msgstr ""
+msgstr "`PSSParameterSpec`과 함께 쓰는 `NONEwithRSAandMGF1`: 다이제스트의 서명"
 
 #: docs/java/platform-keys.md
 msgid "**The `NONEwith...` are for who has only the digest**, of SHA-256, SHA-384 or SHA-512. The length of the digest says which one to `NONEwithECDSA`. `NONEwithRSA` takes what PKCS#1 pads, as that of the JDK: the `DigestInfo`, which is the digest with the name of its hash. When you can choose, use the others: the KMS hashes the message, and [some servers](1) do not sign a digest well. A message of more than 1 MiB is hashed in the program and sent as a digest too."
-msgstr ""
+msgstr "**`NONEwith...`는** SHA-256, SHA-384, SHA-512의 **다이제스트만 있는 경우를 위한 것입니다.** 어느 것인지는 `NONEwithECDSA`에서는 다이제스트의 길이가 말합니다. `NONEwithRSA`는 JDK의 것처럼 PKCS#1이 패딩하는 것, 즉 해시의 이름이 있는 다이제스트인 `DigestInfo`를 받습니다. 고를 수 있으면 다른 것을 사용하세요. KMS가 메시지를 해시하며, [일부 서버](1)는 다이제스트에 제대로 서명하지 않습니다. 1 MiB보다 큰 메시지도 프로그램에서 해시해 다이제스트로 보냅니다."
 
 #: docs/java/platform-keys.md
 msgid "With `RSASSA-PSS` and `NONEwithRSAandMGF1`, call `initSign` before `setParameter`: until it has a key, Java does not know which provider it is for."
-msgstr ""
+msgstr "`RSASSA-PSS`와 `NONEwithRSAandMGF1`에서는 `setParameter` 전에 `initSign`을 호출하세요. 키가 있을 때까지 Java는 어느 프로바이더의 것인지 모릅니다."
 
 #: docs/java/platform-keys.md
 msgid "An RSA key also decrypts, from 1.4.0 on, with [OAEP only](1). The same `Cipher` that encrypts with the public key, in the JDK, decrypts with the key of the KMS:"
-msgstr ""
+msgstr "1.4.0부터 RSA 키는 [OAEP만](1) 써서 복호화도 합니다. JDK에서 공개 키로 암호화하는 것과 같은 `Cipher`가 KMS의 키로 복호화합니다:"
 
 #: docs/java/platform-keys.md
 msgid "The names are `RSA/ECB/OAEPWithSHA-256AndMGF1Padding`, those with `SHA-1`, `SHA-384` and `SHA-512`, and `RSA/ECB/OAEPPadding`, which is SHA-1. **Without parameters the mask has SHA-1**, whatever the name says, as in the JDK; most other libraries use one hash for both, so give the parameters."
-msgstr ""
+msgstr "이름은 `RSA/ECB/OAEPWithSHA-256AndMGF1Padding`과, `SHA-1`, `SHA-384`, `SHA-512`의 것, 그리고 SHA-1인 `RSA/ECB/OAEPPadding`입니다. **매개변수가 없으면** 이름이 무엇이든 JDK에서처럼 **마스크는 SHA-1입니다.** 다른 라이브러리는 대부분 둘에 한 해시를 사용하므로 매개변수를 주세요."
 
 #: docs/java/platform-keys.md
 msgid "`Cipher.UNWRAP_MODE` gives a `SecretKey`, and no other kind of key."
-msgstr ""
+msgstr "`Cipher.UNWRAP_MODE`는 `SecretKey`만 주며 다른 종류의 키는 주지 않습니다."
 
 #: docs/java/platform-keys.md
 msgid "**The JDK of Oracle loads a `Cipher` only from a provider that they have signed**, and that of KMIPKit is not. There, call `key.decrypt`. OpenJDK (Temurin, Corretto, the packages of the distributions...) has no such limit."
-msgstr ""
+msgstr "**Oracle의 JDK는 자신들이 서명한 프로바이더에서만 `Cipher`를 로드하며**, KMIPKit의 것은 그렇지 않습니다. 거기서는 `key.decrypt`를 호출하세요. OpenJDK(Temurin, Corretto, 배포판의 패키지...)에는 이런 제한이 없습니다."
 
 #: docs/java/platform-keys.md
 msgid "`keyManager` is what `SSLContext` takes, for a server or for a client with a certificate. Give it the certificate of the key, and those of its authorities up to the root; if the first is not of this key, or there is none, it throws an `IllegalArgumentException`:"
-msgstr ""
+msgstr "`keyManager`는 서버나 인증서가 있는 클라이언트를 위해 `SSLContext`가 받는 것입니다. 키의 인증서와, 루트까지 그 인증 기관의 인증서를 주세요. 첫 번째 것이 이 키의 것이 아니거나 하나도 없으면 `IllegalArgumentException`을 던집니다:"
 
 #: docs/java/platform-keys.md
 msgid "The `KmipProvider` must be registered: TLS asks the JCA for the signature. That context is what Tomcat, Jetty, Netty (with the provider `JDK` and not `OPENSSL`) and `HttpClient` take."
-msgstr ""
+msgstr "`KmipProvider`가 등록되어 있어야 합니다. TLS는 JCA에 서명을 요청합니다. 그 컨텍스트는 Tomcat, Jetty, Netty(`OPENSSL`이 아니라 `JDK` 프로바이더), `HttpClient`가 받는 것입니다."
 
 #: docs/java/platform-keys.md
 msgid "**A `KeyStore` file cannot have it**: there is nothing to write in it. A program that only takes a `KeyStore` in its configuration can use the provider of PKCS#11 of the JDK, `SunPKCS11`, with the PKCS#11 module of KMIPKit."
-msgstr ""
+msgstr "**`KeyStore` 파일에는 넣을 수 없습니다.** 파일에 쓸 것이 없습니다. 구성에서 `KeyStore`만 받는 프로그램은 JDK의 PKCS#11 프로바이더인 `SunPKCS11`을 KMIPKit의 PKCS#11 모듈과 함께 사용할 수 있습니다."
 
 #: docs/java/platform-keys.md
 msgid "Java has no public class to make them. [Bouncy Castle](1) does, and takes the key as any other: `new JcaContentSignerBuilder(\"SHA256withECDSA\").build(key.privateKey())`. [The example](2) makes a certificate with it and serves TLS."
-msgstr ""
+msgstr "Java에는 이를 만드는 공개 클래스가 없습니다. [Bouncy Castle](1)에는 있으며, 다른 것처럼 키를 받습니다: `new JcaContentSignerBuilder(\"SHA256withECDSA\").build(key.privateKey())`. [예제](2)는 이것으로 인증서를 만들고 TLS를 서비스합니다."
 
 #: docs/java/platform-keys.md
 msgid "A `SignatureException` whose cause is the `KmipException`, which says the [kind](1); if the pool is closed, its cause is an `IllegalStateException`. In TLS, the `SSLException` of the handshake has it among its causes."
-msgstr ""
+msgstr "원인이 [종류](1)를 말하는 `KmipException`인 `SignatureException`. 풀이 닫혀 있으면 원인은 `IllegalStateException`입니다. TLS에서는 핸드셰이크의 `SSLException`의 원인들 중에 있습니다."
 
 #: docs/java/platform-keys.md
 msgid "A `Cipher` throws a `BadPaddingException` with the same causes, also when it is not the padding what failed, or an `InvalidKeyException` when it unwraps. `KmipKey.decrypt` throws the `KmipException` itself. Parameters that are not of OAEP with those hashes are an `InvalidAlgorithmParameterException`."
-msgstr ""
+msgstr "`Cipher`는 같은 원인이 있는 `BadPaddingException`을, 실패한 것이 패딩이 아닐 때도 던지며, 언래핑할 때는 `InvalidKeyException`을 던집니다. `KmipKey.decrypt`는 `KmipException` 자체를 던집니다. 그 해시들을 쓰는 OAEP의 것이 아닌 매개변수는 `InvalidAlgorithmParameterException`입니다."
 
 #: docs/java/byok.md
 msgid "Taking a key of the KMS to a cloud, in Java"
-msgstr ""
+msgstr "Java에서 KMS의 키를 클라우드로 가져가기"
 
 #: docs/java/byok.md
 msgid "`Byok.wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
@@ -4651,103 +4651,103 @@ msgstr "`Byok.wrap`은 KMS에 있는 키의 식별자와 클라우드가 준 공
 
 #: docs/java/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs one argument more, `kekId`, the `kid` of the key exchange key, with its version: `Byok.wrap(client, key, Cloud.AZURE, wrappingKey, kekId)`"
-msgstr ""
+msgstr "`az keyvault key import --byok-file`에 쓰는 키 전송 블롭. 버전까지 포함한 키 교환 키의 `kid`인 인수 `kekId`가 하나 더 필요함: `Byok.wrap(client, key, Cloud.AZURE, wrappingKey, kekId)`"
 
 #: docs/java/byok.md
 msgid "The `kid` is missing for Azure, or given for another. Nothing was sent"
-msgstr ""
+msgstr "Azure인데 `kid`가 없거나, 다른 클라우드인데 주었습니다. 아무것도 보내지 않았음"
 
 #: docs/java/byok.md
 msgid "`Client` is of one call at a time; from a program with a [pool](1), take one of it. [The example](2) makes a key in the KMS and writes the file for AWS: `WRAPPING_KEY` names the file with the public key."
-msgstr ""
+msgstr "`Client`는 한 번에 호출 하나를 위한 것이므로, [풀](1)이 있는 프로그램에서는 풀의 것을 하나 가져가세요. [예제](2)는 KMS에 키를 만들고 AWS를 위한 파일을 씁니다. `WRAPPING_KEY`는 공개 키가 있는 파일을 지정합니다."
 
 #: docs/java/tape.md
 msgid "The keys of tapes, in Java"
-msgstr ""
+msgstr "Java에서 테이프의 키"
 
 #: docs/java/tape.md
 msgid "`Tape` has three functions. They ask nothing of the KMS: two of them give a list of attributes, to which the program adds the rest of the request:"
-msgstr ""
+msgstr "`Tape`에는 함수 세 개가 있습니다. KMS에 아무것도 묻지 않습니다. 그중 두 개는 속성 목록을 주며, 프로그램이 여기에 요청의 나머지를 추가합니다:"
 
 #: docs/java/tape.md
 msgid "A null argument is a `NullPointerException`: give an empty array for a KAD that the tape does not have. [The example](1) makes the key of a tape and finds it."
-msgstr ""
+msgstr "null 인수는 `NullPointerException`입니다. 테이프에 없는 KAD에는 빈 배열을 주세요. [예제](1)는 테이프의 키를 만들고 찾습니다."
 
 #: docs/java/transfer.md
 msgid "Moving the keys of a server to another, in Java"
-msgstr ""
+msgstr "Java에서 한 서버의 키를 다른 서버로 이전하기"
 
 #: docs/java/transfer.md
 msgid "`Transfer.run` takes a client of each server, a name for the source that you choose and keep (1 to 64 letters, digits, `-`, `_` or `.`), the file of the journal and the options (null for the defaults), and gives a report:"
-msgstr ""
+msgstr "`Transfer.run`은 서버마다의 클라이언트, 직접 정해서 보관하는 원본의 이름(문자, 숫자, `-`, `_`, `.` 1개에서 64개), 저널 파일, 옵션(null이면 기본값)을 받고 보고서를 줍니다:"
 
 #: docs/java/transfer.md
 msgid "`TransferReport` has `objects()`, `notes()`, `complete()`, `stopped()`, `source()` (the name) and `dryRun()`, and as text `text()`, `json()` and `csv()`, the table of identifiers. Of each `TransferredObject` (null is what there is not):"
-msgstr ""
+msgstr "`TransferReport`에는 `objects()`, `notes()`, `complete()`, `stopped()`, `source()`(이름), `dryRun()`이 있고, 텍스트로는 `text()`, `json()`, 그리고 식별자의 표인 `csv()`가 있습니다. `TransferredObject`마다(없는 것은 null):"
 
 #: docs/java/transfer.md
 msgid "A `TransferWay`: `IMPORT` or `REGISTER`"
-msgstr ""
+msgstr "`TransferWay`: `IMPORT`나 `REGISTER`"
 
 #: docs/java/transfer.md
 msgid "A `TransferMaterial`: `WRAPPED`, `AS_STORED`, `PUBLIC` or `CLEAR`"
-msgstr ""
+msgstr "`TransferMaterial`: `WRAPPED`, `AS_STORED`, `PUBLIC`, `CLEAR` 중 하나"
 
 #: docs/java/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `compared()` say that it is the same key"
-msgstr ""
+msgstr "두 서버가 같다고 말하는 것과 비교할 수 없었던 것. 같은 키임을 말하는 것은 `compared()`의 `Digest`와 `Use`뿐임"
 
 #: docs/java/transfer.md
 msgid "Neither client serves another thread meanwhile. It can take long: call it in a thread of its own. [The example](1) rehearses and moves a key; it needs the wrapping key of each server, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`, and the second server in `KMIP_TARGET_HOST` ([the variables](2))."
-msgstr ""
+msgstr "그동안 어느 클라이언트도 다른 스레드를 처리하지 않습니다. 오래 걸릴 수 있으므로 자체 스레드에서 호출하세요. [예제](1)는 모의 실행을 하고 키를 이전합니다. 서버마다의 래핑 키인 `KMIP_WRAPPING_KEY`와 `KMIP_TARGET_WRAPPING_KEY`, 그리고 `KMIP_TARGET_HOST`에 두 번째 서버가 필요합니다([변수](2))."
 
 #: docs/java/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in Java."
-msgstr ""
+msgstr "요청 훅이 무엇인지, 무엇을 보는지, 그 규칙은 모든 언어에서 같으며 [request-hook.md](1)에 한 번 설명되어 있습니다. 이 페이지는 Java에서 작성하고 지정하는 방법입니다."
 
 #: docs/java/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1) ([in Java](2)): it reads the file and gives the client its hook, `guard.hook()`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**구성 요소이지 정책을 작성하는 곳이 아닙니다.** 일부 알고리즘만 허용하거나 모든 키를 만드는 방법을 정하려면 [`kmipkit-agility`](1)의 정책 파일을 작성하세요([Java에서](2)). 이 패키지가 파일을 읽고 클라이언트에 훅 `guard.hook()`을 주므로 직접 작성할 코드가 없습니다. 정책이 다루지 않는 것, 즉 프로그램 자체의 규칙이나 보내는 것의 로그에는 훅을 직접 작성하세요."
 
 #: docs/java/request-hook.md
 msgid "A request hook is a `RequestHook`: a function that is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict`:"
-msgstr ""
+msgstr "요청 훅은 `RequestHook`입니다. 헤더의 자격 증명을 제외한 요청 메시지를 `Item`으로 받고 `Verdict`를 반환하는 함수입니다:"
 
 #: docs/java/request-hook.md
 msgid "The call throws a `KmipLibraryException` of the kind `ErrorKind.REFUSED`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "호출이 메시지에 `reason`이 있는 종류 `ErrorKind.REFUSED`의 `KmipLibraryException`을 던집니다. 아무것도 보내지 않습니다."
 
 #: docs/java/request-hook.md
 msgid "An exception thrown in the hook, or a null it returns, refuses the request too, with what went wrong as its reason: a request the rule could not judge is not sent. `Verdict` is a sealed interface (`Verdict.Send`, `Verdict.Refuse`, `Verdict.Fill`), so a `switch` over one needs no `default`."
-msgstr ""
+msgstr "훅에서 던진 예외나 훅이 반환한 null도 잘못된 것을 이유로 요청을 거부합니다. 규칙이 판단할 수 없었던 요청은 보내지 않습니다. `Verdict`는 sealed 인터페이스(`Verdict.Send`, `Verdict.Refuse`, `Verdict.Fill`)이므로 이에 대한 `switch`에는 `default`가 필요 없습니다."
 
 #: docs/java/request-hook.md
 msgid "The call throws `ErrorKind.REFUSED` (a `KmipLibraryException`, `nothingWasSent()` true), and nothing is sent:"
-msgstr ""
+msgstr "호출은 `ErrorKind.REFUSED`(`KmipLibraryException`, `nothingWasSent()`가 참)를 던지며, 아무것도 보내지 않습니다:"
 
 #: docs/java/request-hook.md
 msgid "An `Item` cannot change. A hook that adds fields builds the message to send, keeping the parts it does not change, and returns it with `Verdict.fill`. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "`Item`은 바뀔 수 없습니다. 필드를 추가하는 훅은 바꾸지 않는 부분을 유지하면서 보낼 메시지를 만들고 `Verdict.fill`로 반환합니다. 다음 훅은 프로그램이 그룹을 지정하지 않았으면 모든 *Create*의 키를 그룹에 넣습니다(*Object Group*. KMIP 3.0에는 없음: [이것이 있는 요청은 실패함](1)):"
 
 #: docs/java/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call throw `ErrorKind.REFUSED` ([the rules](1))."
-msgstr ""
+msgstr "프로그램이 쓴 것을 바꾸거나 없애는 메시지이면 호출이 `ErrorKind.REFUSED`를 던집니다([규칙](1))."
 
 #: docs/java/request-hook.md
 msgid "On a client that exists, `client.setRequestHook(hook)` sets another from its next request, and `client.setRequestHook(null)` stops asking. A client lent by a pool gets the pool's back when it is closed. `pool.setRequestHook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPool.over`, without options, gets a hook."
-msgstr ""
+msgstr "이미 있는 클라이언트에서는 `client.setRequestHook(hook)`이 다음 요청부터 다른 훅을 설정하고, `client.setRequestHook(null)`이 더 이상 묻지 않게 합니다. 풀이 빌려준 클라이언트는 닫을 때 풀의 것을 되찾습니다. `AsyncPool`에서는 요청이 실행되는 동안에도 `pool.setRequestHook(hook)`이 이를 합니다([풀 바꾸기](1)). 옵션 없이 `AsyncPool.over`로 만든 것은 이렇게 훅을 얻습니다."
 
 #: docs/java/request-hook.md
 msgid "The rules in Java"
-msgstr ""
+msgstr "Java에서의 규칙"
 
 #: docs/java/request-hook.md
 msgid "**With an `AsyncPool` it runs on the library's thread** (in `validateRequest` and `previewRequest`, on the one that calls them, perhaps at the same time): it must not block, nor wait for a future of the pool."
-msgstr ""
+msgstr "**`AsyncPool`에서는 라이브러리의 스레드에서 실행됩니다**(`validateRequest`와 `previewRequest`에서는 이를 호출한 스레드에서, 어쩌면 동시에). 블록해서는 안 되며, 풀의 future를 기다려서도 안 됩니다."
 
 #: docs/java/envelope.md
 msgid "Part of the [Java guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the Java of it."
-msgstr ""
+msgstr "[Java 가이드](1)의 일부입니다. 1.1.0부터. 데이터는 한 번만 쓰는 자체 키로 프로그램 안에서 봉인하고, KMS는 자신의 키 중 하나로 그 키만 암호화합니다. 무엇인지, 언제 쓰고 언제 쓰지 않는지, 설정마다 드는 비용은 [envelope.md](2)에, 바이트는 [형식](3)에 있습니다. 이 페이지는 그 Java 부분입니다."
 
 #: docs/java/envelope.md
 msgid "It is synchronous only. The example is [`EnvelopeExample.java`](1)."
@@ -4755,27 +4755,27 @@ msgstr "동기만 됩니다. 예제는 [`EnvelopeExample.java`](1)입니다."
 
 #: docs/java/envelope.md
 msgid "`new Envelope(key)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open; null is none, as an empty array. `open` opens them with one *Decrypt*; the array it returns is yours to erase. `close` frees the envelope and the data keys it kept."
-msgstr ""
+msgstr "`new Envelope(key)`는 KMS 키(그 *Unique Identifier*. *Encrypt*와 *Decrypt*를 할 수 있는 *Active*인 AES 키)를 위한 봉투를 만듭니다. `seal`은 클라이언트의 *Encrypt* 하나로 바이트를 봉인하며, *컨텍스트*에 묶습니다. 저장하지 않는, 직접 정하는 바이트이며, 열 때 같아야 합니다. null은 빈 배열처럼 없다는 뜻입니다. `open`은 *Decrypt* 하나로 엽니다. 반환한 배열은 직접 지워야 합니다. `close`는 봉투와 보관하던 데이터 키를 해제합니다."
 
 #: docs/java/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, fail with a `KmipException` of kind `ErrorKind.INTEGRITY`, with one message that does not say which. Data sealed with a KMS key the envelope does not accept fails with `ErrorKind.CONFIGURATION` before anything is sent."
-msgstr ""
+msgstr "바뀐 데이터, 또는 봉인할 때의 것이 아닌 컨텍스트나 KMS 키이면 종류가 `ErrorKind.INTEGRITY`인 `KmipException`으로 실패하며, 메시지는 하나이고 어느 것인지 말하지 않습니다. 봉투가 받아들이지 않는 KMS 키로 봉인한 데이터는 무언가를 보내기 전에 `ErrorKind.CONFIGURATION`으로 실패합니다."
 
 #: docs/java/envelope.md
 msgid "It is of one column, serves many threads at once, and asks the KMS only when it is opened. `fingerprint` takes a text or a `byte[]`, and gives null for null."
-msgstr ""
+msgstr "컬럼 하나의 것이고, 많은 스레드가 동시에 사용하며, 열 때만 KMS에 묻습니다. `fingerprint`는 텍스트나 `byte[]`를 받고, null이면 null을 줍니다."
 
 #: docs/java/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `Duration`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "메시지 최대 `messages`개(최대 2^32)와 `Duration` 동안 데이터 키 하나. 어느 쪽이든 0이면 끕니다. 1밀리초 미만은 1밀리초로 봅니다."
 
 #: docs/java/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for a `Duration`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "연 데이터 키를 최대 `entries`개, 각각 `Duration` 동안 보관합니다. 어느 쪽이든 0이면 끕니다. 1밀리초 미만은 1밀리초로 봅니다."
 
 #: docs/java/envelope.md
 msgid "A negative number or time is an `IllegalArgumentException`. The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`. `envelope.key()` is the identifier of the KMS key it seals with, an `Id`. All are from 1.4.0 on."
-msgstr ""
+msgstr "음수나 음의 시간은 `IllegalArgumentException`입니다. 표의 숫자는 상수입니다: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE`, `MAX_SEGMENT_SIZE`(세그먼트의 기본 크기와 양 끝), `REUSE_BYTES`, `MAX_REUSE_MESSAGES`, `MAX_REUSE_BYTES`. `envelope.key()`는 봉인에 쓰는 KMS 키의 식별자이며 `Id`입니다. 모두 1.4.0부터 있습니다."
 
 #: docs/java/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clearDataKeys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
@@ -4783,15 +4783,15 @@ msgstr "**데이터 키를 재사용하거나 캐시하는 동안에는 폐기�
 
 #: docs/java/envelope.md
 msgid "`sealStream` and `openStream` read an `InputStream` to its end and write an `OutputStream`, a segment at a time; neither is closed. What a stream throws, the call throws, unchecked exceptions too (from 1.1.1 on). A stream can use neither the client of the call nor `close` and the settings of the envelope: `IllegalStateException` (up to 1.3.0, those two of the envelope waited for the call for ever). So it is in a trace or a request hook of that client."
-msgstr ""
+msgstr "`sealStream`과 `openStream`은 한 번에 세그먼트 하나씩, `InputStream`을 끝까지 읽고 `OutputStream`에 쓰며, 어느 것도 닫지 않습니다. 스트림이 던진 것은 비검사 예외까지 호출이 던집니다(1.1.1부터). 스트림은 호출의 클라이언트도, 봉투의 `close`와 설정도 사용할 수 없습니다: `IllegalStateException`(1.3.0까지 봉투의 그 둘은 호출을 영원히 기다렸음). 그 클라이언트의 트레이스나 요청 훅에서도 그렇습니다."
 
 #: docs/java/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `openStream` throws, discard everything it wrote."
-msgstr ""
+msgstr "**스트림 열기는 끝이 검증되기 전에 데이터를 씁니다.** 세그먼트마다 쓰기 전에 인증하지만, 잘린 데이터는 끝에서야 드러납니다. `openStream`이 예외를 던지면 쓴 것을 모두 버리세요."
 
 #: docs/java/envelope.md
 msgid "`sealFile` and `openFile` take two paths. The target is written to a new file beside it and renamed only at the end; when opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1)). A file that cannot be read or written is a `KmipException` of kind `ErrorKind.CONFIGURATION`, not an `IOException`."
-msgstr ""
+msgstr "`sealFile`과 `openFile`은 경로 두 개를 받습니다. 대상은 옆에 있는 새 파일에 쓰고 마지막에만 이름을 바꿉니다. 열 때 그 파일은 소유자만 읽을 수 있으며(Unix), 실패하면 이를 제거하고 대상을 그대로 둡니다. Unix에서는 더 나중에 오는 실패가 하나 있습니다. 디스크에 기록할 수 없는 이름 변경입니다. 그 오류는 대상이 대체되었다고 말합니다([자세히](1)). 읽거나 쓸 수 없는 파일은 `IOException`이 아니라 종류가 `ErrorKind.CONFIGURATION`인 `KmipException`입니다."
 
 #: docs/java/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
@@ -4799,191 +4799,191 @@ msgstr "`rewrap`은 같은 봉인된 데이터를 다른 KMS 키용으로 만듭
 
 #: docs/java/envelope.md
 msgid "`rewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `failed` map with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "`rewrapFiles`(1.2.0부터)는 봉인한 많은 파일을 제자리에서 봉투 자체의 키로 옮깁니다. 이미 그 키 아래에 있는 파일은 그대로 두며, 나머지는 봉투가 받아들이는 키 아래에 있어야 합니다. 매번 파일마다 헤더를 읽으므로, 멈춘 뒤에 다시 실행하면 있던 곳에서 계속합니다. 실패한 파일은 보고서의 `failed` 맵에 예외와 함께 있으며, 다른 파일은 그대로 옮깁니다. 파일이 유지하는 것과 이전 키를 파기하기 전에 확인할 것: [envelope.md](1)."
 
 #: docs/java/envelope.md
 msgid "`Envelope.info` reads the header of bytes or of a file without the KMS: a `SealedInfo` with the KMS key it names, `segmentSize`, `headerSize`, `sealedSize` and `plaintextSize`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`Envelope.info`는 KMS 없이 바이트나 파일의 헤더를 읽습니다. 헤더가 지정하는 KMS 키, `segmentSize`, `headerSize`, `sealedSize`, `plaintextSize`가 있는 `SealedInfo`입니다. 데이터를 열기 전에는 어느 것도 인증되지 않습니다."
 
 #: docs/java/field-encryption.md
 msgid "Encrypted columns with JPA"
-msgstr ""
+msgstr "JPA로 암호화된 컬럼"
 
 #: docs/java/field-encryption.md
 msgid "From 1.2.0 on. A column that JPA seals on write and opens on read, with the envelope of the application. What is stored, what cannot be done with a sealed column and how the context works are on the [page for every language](1): read it first."
-msgstr ""
+msgstr "1.2.0부터. JPA가 애플리케이션의 봉투로 쓸 때 봉인하고 읽을 때 여는 컬럼입니다. 저장되는 것, 봉인한 컬럼으로 할 수 없는 것, 컨텍스트가 동작하는 방식은 [모든 언어를 위한 페이지](1)에 있으므로 먼저 읽으세요."
 
 #: docs/java/field-encryption.md
 msgid "The converters are in the package `io.github.kmipkit.spring.jpa` of the [Spring Boot starter](1). They are standard JPA (3.0 or later), tested with Hibernate 7, alone and with the entity manager factory that Spring Boot 4.2 makes."
-msgstr ""
+msgstr "변환기는 [Spring Boot 스타터](1)의 패키지 `io.github.kmipkit.spring.jpa`에 있습니다. 표준 JPA(3.0 이상)이며, Hibernate 7로 단독으로, 그리고 Spring Boot 4.2가 만드는 엔티티 매니저 팩터리로 테스트했습니다."
 
 #: docs/java/field-encryption.md
 msgid "Extend `EncryptedStringConverter` (a text column, in base64) or `EncryptedBytesConverter` (a binary column) once per column, with the context of the column, and name it in `@Convert`:"
-msgstr ""
+msgstr "컬럼마다 한 번씩, 컬럼의 컨텍스트로 `EncryptedStringConverter`(base64로 된 텍스트 컬럼)나 `EncryptedBytesConverter`(이진 컬럼)를 확장하고 `@Convert`에 지정하세요:"
 
 #: docs/java/field-encryption.md
 msgid "Set `kmipkit.envelope.key`, and that is all: the starter gives the converters its `Envelope` and `Pool` before any entity manager factory is made."
-msgstr ""
+msgstr "`kmipkit.envelope.key`를 설정하면 됩니다. 스타터는 어떤 엔티티 매니저 팩터리보다 먼저 변환기에 `Envelope`와 `Pool`을 줍니다."
 
 #: docs/java/field-encryption.md
 msgid "**With several `Envelope` beans** (one for each KMS key), mark the one of the encrypted columns `@Primary`. Without it the application starts, and the converters refuse to seal and to open: `no envelope for the encrypted columns`."
-msgstr ""
+msgstr "KMS 키마다 하나씩 **`Envelope` 빈이 여러 개이면** 암호화된 컬럼의 것을 `@Primary`로 표시하세요. 표시하지 않으면 애플리케이션은 시작하지만 변환기가 봉인과 열기를 거부합니다: `no envelope for the encrypted columns`."
 
 #: docs/java/field-encryption.md
 msgid "With Hibernate, put `@Immutable` (`org.hibernate.annotations`) on the converter of a `byte[]`, and replace the array instead of changing it in place. Without it Hibernate copies the array through the converter, which seals and opens it again: more calls to the KMS for the same result."
-msgstr ""
+msgstr "Hibernate에서는 `byte[]`의 변환기에 `@Immutable`(`org.hibernate.annotations`)을 붙이고, 배열을 제자리에서 바꾸는 대신 대체하세요. 붙이지 않으면 Hibernate가 변환기를 거쳐 배열을 복사하면서 다시 봉인하고 엽니다. 같은 결과에 KMS 호출만 늘어납니다."
 
 #: docs/java/field-encryption.md
 msgid "The example is [`FieldEncryptionExample.java`](1)."
-msgstr ""
+msgstr "예제는 [`FieldEncryptionExample.java`](1)입니다."
 
 #: docs/java/field-encryption.md
 msgid "Make the key of the fingerprints, once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and put it in the settings in base64: `kmipkit.envelope.index-keys`."
-msgstr ""
+msgstr "`BlindIndex.newKey(envelope, client)`나 [명령줄](1)로 지문의 키를 한 번 만들고, base64로 설정에 넣으세요: `kmipkit.envelope.index-keys`."
 
 #: docs/java/field-encryption.md
 msgid "Add the column to the entity, and compute it in a callback of JPA, which runs before each insert and each update of an entity that changed."
-msgstr ""
+msgstr "엔티티에 컬럼을 추가하고, 바뀐 엔티티를 삽입하거나 갱신하기 전마다 실행되는 JPA의 콜백에서 이를 계산하세요."
 
 #: docs/java/field-encryption.md
 msgid "Compare it in the queries."
-msgstr ""
+msgstr "쿼리에서 이를 비교하세요."
 
 #: docs/java/field-encryption.md
 msgid "`KmipFieldEncryption.index` gives the [`BlindIndex`](1) of a column. It asks the KMS the first time for each, and never again. Without Spring, give the keys to `KmipFieldEncryption.use(envelope, pool, indexKeys)`."
-msgstr ""
+msgstr "`KmipFieldEncryption.index`는 컬럼의 [`BlindIndex`](1)를 줍니다. 각각 처음에만 KMS에 묻고 다시는 절대 묻지 않습니다. Spring 없이는 `KmipFieldEncryption.use(envelope, pool, indexKeys)`에 키를 주세요."
 
 #: docs/java/field-encryption.md
 msgid "**The callbacks do not run** for an `UPDATE` in JPQL, a native query or a `StatelessSession`: those set both columns."
-msgstr ""
+msgstr "JPQL의 `UPDATE`, 네이티브 쿼리, `StatelessSession`에서는 **콜백이 실행되지 않습니다.** 이런 코드는 두 컬럼을 모두 설정합니다."
 
 #: docs/java/field-encryption.md
 msgid "[The steps](1) are the same for both. While the key is being changed, `index-keys` has two: the old one first. The entity has both columns, the second with `KmipFieldEncryption.index(\"customers.iban\", 1)`. The walk, with plain JDBC:"
-msgstr ""
+msgstr "[단계](1)는 둘 다 같습니다. 키를 바꾸는 동안 `index-keys`에는 키가 두 개 있으며 이전 것이 먼저입니다. 엔티티에는 두 컬럼이 모두 있고, 두 번째 것은 `KmipFieldEncryption.index(\"customers.iban\", 1)`을 씁니다. 일반 JDBC로 순회하는 방법:"
 
 #: docs/java/field-encryption.md
 msgid "At the end, `index-keys` has only the new key, and the entity only the second column, with `KmipFieldEncryption.index(\"customers.iban\")`."
-msgstr ""
+msgstr "끝나면 `index-keys`에는 새 키만, 엔티티에는 `KmipFieldEncryption.index(\"customers.iban\")`을 쓰는 두 번째 컬럼만 있습니다."
 
 #: docs/java/field-encryption.md
 msgid "Make the `Envelope` bean yourself, and the starter uses it ([what each setting costs](1)):"
-msgstr ""
+msgstr "`Envelope` 빈을 직접 만들면 스타터가 이를 사용합니다([설정마다 드는 비용](1)):"
 
 #: docs/java/field-encryption.md
 msgid "Without Spring"
-msgstr ""
+msgstr "Spring 없이"
 
 #: docs/java/field-encryption.md
 msgid "JPA makes the converters itself, so the envelope and the pool are set for the whole program, before the entity manager factory is used:"
-msgstr ""
+msgstr "JPA가 변환기를 직접 만들므로, 엔티티 매니저 팩터리를 사용하기 전에 프로그램 전체에 대해 봉투와 풀을 설정합니다:"
 
 #: docs/java/field-encryption.md
 msgid "`forget` also closes the indexes that `KmipFieldEncryption.index` made, which the program does not close. With Spring, the starter calls both."
-msgstr ""
+msgstr "`forget`은 프로그램이 닫지 않는, `KmipFieldEncryption.index`가 만든 인덱스도 닫습니다. Spring에서는 스타터가 둘 다 호출합니다."
 
 #: docs/java/field-encryption.md
 msgid "There is one envelope for all the converters of the program. In a program with several Spring contexts, it is that of the last one started, and when that one closes, that of the one before it."
-msgstr ""
+msgstr "프로그램의 모든 변환기에 봉투는 하나입니다. Spring 컨텍스트가 여러 개인 프로그램에서는 마지막에 시작한 것의 봉투이며, 그것이 닫히면 그 앞의 것의 봉투입니다."
 
 #: docs/java/field-encryption.md
 msgid "Put the former key in `kmipkit.envelope.accept`, then move the stored values with plain JDBC ([why it is safe while the program runs](1)):"
-msgstr ""
+msgstr "이전 키를 `kmipkit.envelope.accept`에 넣은 다음, 일반 JDBC로 저장된 값을 옮기세요([프로그램이 실행되는 동안에도 안전한 이유](1)):"
 
 #: docs/java/field-encryption.md
 msgid "Call it with a connection in auto-commit, as JDBC opens them: each value is then a transaction of its own, and none waits for the KMS."
-msgstr ""
+msgstr "JDBC가 여는 대로 자동 커밋인 연결로 호출하세요. 그러면 값마다 자체 트랜잭션이며, 어느 것도 KMS를 기다리지 않습니다."
 
 #: docs/java/field-encryption.md
 msgid "No error, and nothing Hibernate writes to its log at its default levels, has the clear value when the KMS or the pool fails."
-msgstr ""
+msgstr "KMS나 풀이 실패할 때 어떤 오류에도, Hibernate가 기본 수준에서 로그에 쓰는 어떤 것에도 평문 값은 없습니다."
 
 #: docs/java/field-encryption.md
 msgid "No `kmipkit.envelope.key` and no `Envelope` bean, several and none `@Primary`, several `Pool` beans and none `@Primary`, or `KmipFieldEncryption.use` was not called."
-msgstr ""
+msgstr "`kmipkit.envelope.key`도 `Envelope` 빈도 없거나, 여러 개인데 `@Primary`가 없거나, `Pool` 빈이 여러 개인데 `@Primary`가 없거나, `KmipFieldEncryption.use`를 호출하지 않았습니다."
 
 #: docs/java/field-encryption.md
 msgid "`the text is not valid Unicode` when a row is written"
-msgstr ""
+msgstr "행을 쓸 때 `the text is not valid Unicode`"
 
 #: docs/java/field-encryption.md
 msgid "`the column does not hold a sealed value: it is not base64` when a row is read"
-msgstr ""
+msgstr "행을 읽을 때 `the column does not hold a sealed value: it is not base64`"
 
 #: docs/java/field-encryption.md
 msgid "`KmipException` of kind `INTEGRITY`, often as the cause of a `PersistenceException`"
-msgstr ""
+msgstr "종류가 `INTEGRITY`인 `KmipException`. 흔히 `PersistenceException`의 원인으로"
 
 #: docs/java/field-encryption.md
 msgid "`@Column(length = ...)` is too short for the [sealed size](1)."
-msgstr ""
+msgstr "`@Column(length = ...)`이 [봉인한 크기](1)에 비해 너무 짧습니다."
 
 #: docs/java/field-encryption.md
 msgid "`kmipkit.envelope.index-keys` is not set."
-msgstr ""
+msgstr "`kmipkit.envelope.index-keys`를 설정하지 않았습니다."
 
 #: docs/java/spring-boot.md
 msgid "From 1.1.0 on, the starter `io.github.kmipkit:kmipkit-spring-boot-starter` ([`bindings/java-spring-boot`](1)) sets KMIPKit up in a Spring Boot application from `application.yml`:"
-msgstr ""
+msgstr "1.1.0부터 스타터 `io.github.kmipkit:kmipkit-spring-boot-starter`([`bindings/java-spring-boot`](1))는 `application.yml`에서 Spring Boot 애플리케이션에 KMIPKit을 설정합니다:"
 
 #: docs/java/spring-boot.md
 msgid "the [`ClientOptions`](1) of the settings `kmipkit.*`, with the same names as the [command line](2), and their metadata, so that an IDE completes and explains them;"
-msgstr ""
+msgstr "[명령줄](2)과 이름이 같은 설정 `kmipkit.*`의 [`ClientOptions`](1)와, IDE가 자동 완성하고 설명할 수 있게 하는 그 메타데이터."
 
 #: docs/java/spring-boot.md
 msgid "a [`Pool`](1) of connections, which connects at its first use and is closed with the context;"
-msgstr ""
+msgstr "처음 사용할 때 연결하고 컨텍스트와 함께 닫히는 연결의 [`Pool`](1)."
 
 #: docs/java/spring-boot.md
 msgid "an [`Envelope`](1) when `kmipkit.envelope.key` is set;"
-msgstr ""
+msgstr "`kmipkit.envelope.key`를 설정했을 때의 [`Envelope`](1)."
 
 #: docs/java/spring-boot.md
 msgid "the guard of a [crypto-agility](1) policy when `kmipkit-agility` is on the class path;"
-msgstr ""
+msgstr "클래스 경로에 `kmipkit-agility`가 있을 때 [암호 민첩성](1) 정책의 가드."
 
 #: docs/java/spring-boot.md
 msgid "[metrics and spans](1) of the calls and of the pool, with OpenTelemetry, when `kmipkit.telemetry` is `true` (from 1.2.0 on);"
-msgstr ""
+msgstr "`kmipkit.telemetry`가 `true`일 때 OpenTelemetry로 호출과 풀의 [메트릭과 스팬](1)(1.2.0부터)."
 
 #: docs/java/spring-boot.md
 msgid "a health indicator for Actuator;"
-msgstr ""
+msgstr "Actuator를 위한 상태 표시기."
 
 #: docs/java/spring-boot.md
 msgid "[secrets of the KMS](1) in any setting of the application (from 1.3.0 on)."
-msgstr ""
+msgstr "애플리케이션의 아무 설정에서나 쓰는 [KMS의 시크릿](1)(1.3.0부터)."
 
 #: docs/java/spring-boot.md
 msgid "Each bean is made only when the application has none of its own of that type, and a `KmipKitOptionsCustomizer` bean changes the options in code. The starter is thin: it uses the public API of the jar `kmipkit` and nothing else."
-msgstr ""
+msgstr "빈마다 애플리케이션에 그 타입의 자체 빈이 없을 때만 만들며, `KmipKitOptionsCustomizer` 빈은 코드에서 옵션을 바꿉니다. 스타터는 얇습니다. jar `kmipkit`의 공개 API만 사용합니다."
 
 #: docs/java/spring-boot.md
 msgid "It is written for **Spring Boot 4.0 and later**, built and tested with 4.2, and needs Java 22 or later, as the binding does. Spring Boot 3 is not supported: its health classes are elsewhere."
-msgstr ""
+msgstr "**Spring Boot 4.0 이상**을 위해 작성했고, 4.2로 빌드하고 테스트하며, 바인딩처럼 Java 22 이상이 필요합니다. Spring Boot 3은 상태 확인 클래스가 다른 곳에 있어 지원하지 않습니다."
 
 #: docs/java/spring-boot.md
 msgid "It brings the jar `kmipkit`, which carries the C library ([install](1)). For the policies, add `io.github.kmipkit:kmipkit-agility` too; for the health indicator, `spring-boot-starter-actuator`. Run the JVM with `--enable-native-access=ALL-UNNAMED`, as every program of the binding."
-msgstr ""
+msgstr "C 라이브러리가 들어 있는 jar `kmipkit`을 가져옵니다([설치](1)). 정책에는 `io.github.kmipkit:kmipkit-agility`도, 상태 표시기에는 `spring-boot-starter-actuator`도 추가하세요. 바인딩의 모든 프로그램처럼 `--enable-native-access=ALL-UNNAMED`로 JVM을 실행하세요."
 
 #: docs/java/spring-boot.md
 msgid "From a clone of the repository, for what is not released yet:"
-msgstr ""
+msgstr "아직 릴리스되지 않은 것은 저장소의 복제본에서:"
 
 #: docs/java/spring-boot.md
 msgid "A connection taken from the pool goes back with `close()`. The example application, [`examples/`](1), also seals and opens a word with the envelope. From the root of the repository, after the commands above, against a server of yours:"
-msgstr ""
+msgstr "풀에서 가져간 연결은 `close()`로 돌아갑니다. 예제 애플리케이션인 [`examples/`](1)는 봉투로 단어를 봉인하고 열기도 합니다. 위의 명령 뒤에 저장소의 루트에서, 사용 중인 서버를 상대로:"
 
 #: docs/java/spring-boot.md
 msgid "Give the paths of the PEM files whole: Maven runs the application in the folder of its `pom.xml`. That `pom.xml` names the C library of Linux; on macOS and Windows, add the path of the one just built, whole too: `-Dkmipkit.library=/path/to/KMIPKit/target/debug/libkmipkit_c.dylib`, or `kmipkit_c.dll`."
-msgstr ""
+msgstr "PEM 파일은 전체 경로로 지정하세요. Maven은 `pom.xml`이 있는 폴더에서 애플리케이션을 실행합니다. 그 `pom.xml`은 Linux의 C 라이브러리를 지정합니다. macOS와 Windows에서는 방금 빌드한 것의 경로를 역시 전체 경로로 추가하세요: `-Dkmipkit.library=/path/to/KMIPKit/target/debug/libkmipkit_c.dylib`, 또는 `kmipkit_c.dll`."
 
 #: docs/java/spring-boot.md
 msgid "Spring reads each setting from the environment too: `KMIPKIT_HOST`, `KMIPKIT_ENVELOPE_KEY`."
-msgstr ""
+msgstr "Spring은 설정마다 환경 변수에서도 읽습니다: `KMIPKIT_HOST`, `KMIPKIT_ENVELOPE_KEY`."
 
 #: docs/java/spring-boot.md
 msgid "The client certificate and its key in one PKCS#12 archive, instead of `cert` and `key`, and its password. From 1.5.0 on."
-msgstr ""
+msgstr "`cert`와 `key` 대신 PKCS#12 아카이브 하나에 든 클라이언트 인증서와 그 키, 그리고 비밀번호. 1.5.0부터."
 
 #: docs/java/spring-boot.md
 msgid "A [profile file](1) to load first; `kmipkit.profile` then names it."
@@ -4991,35 +4991,35 @@ msgstr "먼저 불러올 [프로필 파일](1). 그다음 `kmipkit.profile`로 �
 
 #: docs/java/spring-boot.md
 msgid "How long each read and each write may take, and the whole TLS handshake; connecting too, unless `kmipkit.connect-timeout` is set: `10s`. It is not the limit of a whole request: that is `kmipkit.exchange-timeout`."
-msgstr ""
+msgstr "읽기와 쓰기마다, 그리고 TLS 핸드셰이크 전체에 걸릴 수 있는 시간. `kmipkit.connect-timeout`을 설정하지 않았으면 연결에도 적용됨: `10s`. 요청 전체의 제한이 아닙니다. 그것은 `kmipkit.exchange-timeout`입니다."
 
 #: docs/java/spring-boot.md
 msgid "The time connecting may take."
-msgstr ""
+msgstr "연결에 걸릴 수 있는 시간."
 
 #: docs/java/spring-boot.md
 msgid "The longest a thread waits for a connection when all are in use; then the call fails with the kind `POOL_TIMEOUT`. From 1.5.0 on."
-msgstr ""
+msgstr "모든 연결이 사용 중일 때 스레드가 연결을 기다리는 최대 시간. 그 뒤 호출은 종류 `POOL_TIMEOUT`으로 실패합니다. 1.5.0부터."
 
 #: docs/java/spring-boot.md
 msgid "Connect when the application starts, and fail the start if that fails."
-msgstr ""
+msgstr "애플리케이션이 시작할 때 연결하고, 실패하면 시작을 실패하게 합니다."
 
 #: docs/java/spring-boot.md
 msgid "The KMS key of the `Envelope` bean; without it there is none."
-msgstr ""
+msgstr "`Envelope` 빈의 KMS 키. 없으면 빈도 없습니다."
 
 #: docs/java/spring-boot.md
 msgid "Other KMS keys whose sealed data is opened too: the former keys."
-msgstr ""
+msgstr "봉인한 데이터를 역시 여는 다른 KMS 키: 이전 키들."
 
 #: docs/java/spring-boot.md
 msgid "The sealed keys, in base64, of the fingerprints that [find a row by an encrypted column](1) (from 1.3.0 on): one, or two while it is being changed."
-msgstr ""
+msgstr "[암호화된 컬럼으로 행을 찾는](1) 지문의, base64로 된 봉인한 키(1.3.0부터). 하나이며, 바꾸는 동안에는 두 개입니다."
 
 #: docs/java/spring-boot.md
 msgid "A policy file applied to every request (with `kmipkit-agility`)."
-msgstr ""
+msgstr "모든 요청에 적용하는 정책 파일(`kmipkit-agility` 필요)."
 
 #: docs/java/spring-boot.md
 msgid "`enforce`, `warn` or `off`."
@@ -5027,339 +5027,339 @@ msgstr "`enforce`, `warn` 또는 `off`."
 
 #: docs/java/spring-boot.md
 msgid "`true`: [metrics and spans](1) of every call and of the pool, with the OpenTelemetry API on the class path. From 1.2.0 on."
-msgstr ""
+msgstr "`true`: 모든 호출과 풀의 [메트릭과 스팬](1). 클래스 경로에 OpenTelemetry API가 있어야 합니다. 1.2.0부터."
 
 #: docs/java/spring-boot.md
 msgid "The time the health check may take."
-msgstr ""
+msgstr "상태 확인에 걸릴 수 있는 시간."
 
 #: docs/java/spring-boot.md
 msgid "Spring's switch of the health indicator."
-msgstr ""
+msgstr "상태 표시기를 켜고 끄는 Spring의 스위치."
 
 #: docs/java/spring-boot.md
 msgid "Not to verify the server's certificate is only in code (`insecureSkipVerification`), on purpose: a property of a test environment reaches production in a file or a variable, and then whoever answers gets your credentials and your keys. For a server with a certificate of its own, name its authority in `kmipkit.ca`."
-msgstr ""
+msgstr "서버의 인증서를 검증하지 않는 것은 일부러 코드에서만 할 수 있습니다(`insecureSkipVerification`). 테스트 환경의 속성은 파일이나 변수로 운영 환경에 들어가며, 그러면 응답하는 누구나 자격 증명과 키를 얻습니다. 자체 인증서가 있는 서버이면 `kmipkit.ca`에 그 인증 기관을 지정하세요."
 
 #: docs/java/spring-boot.md
 msgid "Any other setting of [`ClientOptions`](1) is given in code:"
-msgstr ""
+msgstr "[`ClientOptions`](1)의 다른 설정은 코드에서 줍니다:"
 
 #: docs/java/spring-boot.md
 msgid "An application that declares its own `ClientOptions`, `Pool` or `Envelope` bean gets it instead of the starter's. Spring's SSL bundles are not read: the files are given to the library as they are. The certificates and the key are read at the first connection and kept; with `kmipkit.crl-file`, every file is read again for each connection."
-msgstr ""
+msgstr "자체 `ClientOptions`, `Pool`, `Envelope` 빈을 선언한 애플리케이션은 스타터의 것 대신 그것을 얻습니다. Spring의 SSL 번들은 읽지 않으며, 파일은 그대로 라이브러리에 줍니다. 인증서와 키는 첫 연결에서 읽어 보관합니다. `kmipkit.crl-file`이 있으면 연결마다 모든 파일을 다시 읽습니다."
 
 #: docs/java/spring-boot.md
 msgid "A wrong setting of TLS fails the start, by its name: a file of `kmipkit.ca` or `kmipkit.crl-file` that cannot be read or has something else, or a name in a list that OpenSSL does not have. One of the certificate or the key fails the first connection, which is at the start with `kmipkit.pool.connect-at-start`. From 1.5.0 on."
-msgstr ""
+msgstr "잘못된 TLS 설정은 그 이름을 말하며 시작을 실패하게 합니다: 읽을 수 없거나 다른 것이 들어 있는 `kmipkit.ca`나 `kmipkit.crl-file`의 파일, OpenSSL에 없는 목록 안의 이름. 인증서나 키의 잘못된 설정은 첫 연결을 실패하게 하며, `kmipkit.pool.connect-at-start`이면 시작할 때입니다. 1.5.0부터."
 
 #: docs/java/spring-boot.md
 msgid "From 1.3.0 on. Any setting can take its value from the KMS, by the name of the object or by its Unique Identifier:"
-msgstr ""
+msgstr "1.3.0부터. 아무 설정이나 객체의 이름이나 Unique Identifier로 KMS에서 값을 가져올 수 있습니다:"
 
 #: docs/java/spring-boot.md
 msgid "It works wherever Spring resolves `${...}`: `application.yml` and its profiles, environment variables (`SPRING_DATASOURCE_PASSWORD='${kmip@name=...}'`), the command line, `@Value`. It does not in what says which files are read (`spring.config.*`, `spring.profiles.*`), nor in `kmipkit.*`. What an object may be, how it becomes text and how to change one: [secrets in a program's configuration](1)."
-msgstr ""
+msgstr "Spring이 `${...}`를 해석하는 곳이면 어디서든 동작합니다: `application.yml`과 그 프로필, 환경 변수(`SPRING_DATASOURCE_PASSWORD='${kmip@name=...}'`), 명령줄, `@Value`. 어떤 파일을 읽을지 말하는 것(`spring.config.*`, `spring.profiles.*`)과 `kmipkit.*`에서는 동작하지 않습니다. 어떤 객체일 수 있는지, 어떻게 텍스트가 되는지, 바꾸는 방법: [프로그램 구성의 시크릿](1)."
 
 #: docs/java/spring-boot.md
 msgid "By *Name*"
-msgstr ""
+msgstr "*Name*으로"
 
 #: docs/java/spring-boot.md
 msgid "By Unique Identifier"
-msgstr ""
+msgstr "Unique Identifier로"
 
 #: docs/java/spring-boot.md
 msgid "Optional: what follows the first `:` is the value when the KMS does not answer or has no such object. The log says it was left out"
-msgstr ""
+msgstr "선택적: KMS가 응답하지 않거나 그런 객체가 없으면 첫 `:` 뒤의 것이 값입니다. 로그에 빠졌다고 나옴"
 
 #: docs/java/spring-boot.md
 msgid "Without `optional`, a secret that cannot be read stops the start, **also if the setting has a default** (`${kmip@name=x:changeme}`). Write none there: `x:changeme` is the name then, which goes to the KMS and into the errors, and it stops the start also if there is an `x`."
-msgstr ""
+msgstr "`optional`이 없으면 읽을 수 없는 시크릿은 **설정에 기본값이 있어도**(`${kmip@name=x:changeme}`) 시작을 멈춥니다. 거기에는 기본값을 쓰지 마세요. 그러면 `x:changeme`이 이름이 되어 KMS와 오류에 들어가며, `x`가 있어도 시작을 멈춥니다."
 
 #: docs/java/spring-boot.md
 msgid "A name with a colon works without `optional` only (`${kmip@name=app:database}`): in an optional one, what follows the colon is the default."
-msgstr ""
+msgstr "콜론이 있는 이름은 `optional`이 없을 때만 동작합니다(`${kmip@name=app:database}`). 선택적인 것에서는 콜론 뒤가 기본값입니다."
 
 #: docs/java/spring-boot.md
 msgid "**When it is read**: the first time something asks for the setting, with a connection of its own to the KMS, before the pool of the starter exists. A `KmipKitOptionsCustomizer`, or a `ClientOptions` bean, does not reach that connection: it is made of `kmipkit.*` alone. The value is kept until the application stops or is refreshed."
-msgstr ""
+msgstr "**읽는 때**: 무언가가 처음 설정을 요청할 때, 스타터의 풀이 있기 전에 KMS로 가는 자체 연결로 읽습니다. `KmipKitOptionsCustomizer`나 `ClientOptions` 빈은 그 연결에 적용되지 않습니다. `kmipkit.*`만으로 만들기 때문입니다. 값은 애플리케이션이 멈추거나 새로 고쳐질 때까지 보관합니다."
 
 #: docs/java/spring-boot.md
 msgid "**To read them again** without a restart, the application needs Spring Cloud (`spring-cloud-starter`), whose `/actuator/refresh` works as for any setting: the beans of `@ConfigurationProperties` get the new value, and those of `@RefreshScope` are made again. If one cannot be read, the refresh fails and all stay as they were; if the KMS does not answer and every secret is optional, they stay too, with a warning in the log and no failure. A reference that is only in the code, in an `@Value`, keeps its value then, with a warning in the log. The `HikariDataSource` of Spring Boot is not refreshed (Spring Cloud leaves it out): restart the application for a new password of the database."
-msgstr ""
+msgstr "다시 시작하지 않고 **다시 읽으려면** 애플리케이션에 Spring Cloud(`spring-cloud-starter`)가 필요하며, 그 `/actuator/refresh`는 다른 설정에서처럼 동작합니다. `@ConfigurationProperties` 빈은 새 값을 얻고, `@RefreshScope` 빈은 다시 만들어집니다. 하나라도 읽을 수 없으면 새로 고침이 실패하고 모두 그대로 남습니다. KMS가 응답하지 않고 모든 시크릿이 선택적이면, 실패 없이 로그에 경고를 남기고 역시 그대로 남습니다. 코드의 `@Value`에만 있는 참조는 그때 로그에 경고를 남기고 값을 유지합니다. Spring Boot의 `HikariDataSource`는 새로 고쳐지지 않습니다(Spring Cloud가 제외함). 데이터베이스의 새 비밀번호를 쓰려면 애플리케이션을 다시 시작하세요."
 
 #: docs/java/spring-boot.md
 msgid "**Actuator does not show them**: in `/env` and `/configprops` a setting with a value of the KMS is `******`, also with `show-values: always`."
-msgstr ""
+msgstr "**Actuator는 이를 보여 주지 않습니다.** `/env`와 `/configprops`에서 KMS의 값이 있는 설정은 `show-values: always`여도 `******`입니다."
 
 #: docs/java/spring-boot.md
 msgid "With Actuator, the indicator `kmipkit` takes a connection of the pool and asks the server a *Query* with the credential of this client. Up means that the KMS answered this client within `kmipkit.health.timeout`:"
-msgstr ""
+msgstr "Actuator가 있으면 표시기 `kmipkit`이 풀의 연결을 가져가 이 클라이언트의 자격 증명으로 서버에 *Query*를 요청합니다. Up은 KMS가 `kmipkit.health.timeout` 안에 이 클라이언트에 응답했다는 뜻입니다:"
 
 #: docs/java/spring-boot.md
 msgid "Details"
-msgstr ""
+msgstr "세부 정보"
 
 #: docs/java/spring-boot.md
 msgid "Up"
-msgstr ""
+msgstr "Up"
 
 #: docs/java/spring-boot.md
 msgid "`version`, the KMIP version this client speaks; `openssl`, that of the library; `fips`, whether [its FIPS module is in use](1)"
-msgstr ""
+msgstr "`version`: 이 클라이언트가 쓰는 KMIP 버전. `openssl`: 라이브러리의 것. `fips`: [그 FIPS 모듈을 사용 중인지](1)"
 
 #: docs/java/spring-boot.md
 msgid "Up: it took the client"
-msgstr ""
+msgstr "Up: 클라이언트를 받아들였음"
 
 #: docs/java/spring-boot.md
 msgid "Down"
-msgstr ""
+msgstr "Down"
 
 #: docs/java/spring-boot.md
 msgid "`error`: the reason, without the words of the server"
-msgstr ""
+msgstr "`error`: 서버의 말을 뺀 이유"
 
 #: docs/java/spring-boot.md
 msgid "Use it for readiness and not for liveness: restarting the application does not mend the KMS. Spring has it in `/actuator/health`, and in the group `readiness` only if you include it (`management.endpoint.health.group.readiness.include=readinessState,kmipkit`)."
-msgstr ""
+msgstr "liveness가 아니라 readiness에 사용하세요. 애플리케이션을 다시 시작해도 KMS가 고쳐지지 않습니다. Spring은 이를 `/actuator/health`에 두며, `readiness` 그룹에는 포함시켰을 때만 둡니다(`management.endpoint.health.group.readiness.include=readinessState,kmipkit`)."
 
 #: docs/java/spring-boot.md
 msgid "It never shows the password or a key. Off with `management.health.kmipkit.enabled=false`. A check still waiting for the server when the next one comes is not doubled: the next one waits for it."
-msgstr ""
+msgstr "비밀번호나 키를 절대 보여 주지 않습니다. `management.health.kmipkit.enabled=false`로 끕니다. 다음 확인이 올 때 아직 서버를 기다리고 있는 확인은 중복해서 하지 않으며, 다음 것이 이를 기다립니다."
 
 #: docs/java/spring-boot.md
 msgid "Envelope and agility"
-msgstr ""
+msgstr "봉투와 암호 민첩성"
 
 #: docs/java/spring-boot.md
 msgid "With `kmipkit.envelope.key`, inject `Envelope` and use it with a client of the pool ([envelope encryption](1)); a change of the KMS key keeps the former one in `kmipkit.envelope.accept` until everything is [rewrapped](2)."
-msgstr ""
+msgstr "`kmipkit.envelope.key`가 있으면 `Envelope`를 주입해 풀의 클라이언트와 함께 사용하세요([봉투 암호화](1)). KMS 키를 바꿀 때는 모든 것을 [다시 래핑](2)할 때까지 이전 키를 `kmipkit.envelope.accept`에 둡니다."
 
 #: docs/java/spring-boot.md
 msgid "With JPA on the class path, a column can be sealed on write and opened on read with that envelope: [encrypted columns](1) (from 1.2.0 on)."
-msgstr ""
+msgstr "클래스 경로에 JPA가 있으면 그 봉투로 컬럼을 쓸 때 봉인하고 읽을 때 열 수 있습니다: [암호화된 컬럼](1)(1.2.0부터)."
 
 #: docs/java/spring-boot.md
 msgid "With `kmipkit-agility` on the class path and `kmipkit.agility.policy` set, the starter makes a `Guard` of that file and puts its request hook in the options, so every request of the pool goes through the policy ([crypto-agility in Java](1)). For a store or a central server of policies, make the `Guard` bean yourself: the starter then uses it."
-msgstr ""
+msgstr "클래스 경로에 `kmipkit-agility`가 있고 `kmipkit.agility.policy`를 설정했으면, 스타터가 그 파일의 `Guard`를 만들고 그 요청 훅을 옵션에 넣으므로 풀의 모든 요청이 정책을 거칩니다([Java의 암호 민첩성](1)). 정책의 저장소나 중앙 서버를 쓰려면 `Guard` 빈을 직접 만드세요. 그러면 스타터가 이를 사용합니다."
 
 #: docs/java/spring-boot.md
 msgid "An application that signs its own [tokens](1) needs two beans: one that reads the keys and signs, and the address of the JWK Set. The starter does not bring them, since which keys and which tokens is the application's matter. The keys, from the settings:"
-msgstr ""
+msgstr "자체 [토큰](1)에 서명하는 애플리케이션에는 빈 두 개가 필요합니다: 키를 읽고 서명하는 것과 JWK Set의 주소. 어떤 키와 어떤 토큰인지는 애플리케이션의 일이므로 스타터가 제공하지 않습니다. 설정에서 가져오는 키:"
 
 #: docs/java/spring-boot.md
 msgid "And their address:"
-msgstr ""
+msgstr "그리고 그 주소:"
 
 #: docs/java/spring-boot.md
 msgid "If the application has Spring Security, let that address through without a user. The whole of it, with the signer of Nimbus JOSE + JWT (the library Spring Security uses), is [`TokensExample.java`](1). The change of a key is a change of two settings, [one step at a time](2). Another Spring application verifies the tokens as those of any issuer, with `spring.security.oauth2.resourceserver.jwt.jwk-set-uri`."
-msgstr ""
+msgstr "애플리케이션에 Spring Security가 있으면 사용자 없이 그 주소를 허용하세요. Nimbus JOSE + JWT(Spring Security가 사용하는 라이브러리)의 서명자까지 포함한 전체는 [`TokensExample.java`](1)입니다. 키를 바꾸는 것은 두 설정을 [한 번에 한 단계씩](2) 바꾸는 것입니다. 다른 Spring 애플리케이션은 `spring.security.oauth2.resourceserver.jwt.jwk-set-uri`로, 다른 모든 발급자의 것처럼 토큰을 검증합니다."
 
 #: docs/java/spring-boot.md
 msgid "The beans can be replaced as in any Spring test. To run against a server in a test, give the settings in the test's properties; to run without one, give a `Pool` bean of your own, or leave `kmipkit.pool.connect-at-start` off: the starter connects nothing until a connection is taken. The starter's own tests use `ApplicationContextRunner` against the repository's test server ([`bindings/java-spring-boot/src/test`](1))."
-msgstr ""
+msgstr "빈은 모든 Spring 테스트에서처럼 대체할 수 있습니다. 테스트에서 서버를 상대로 실행하려면 테스트의 속성에 설정을 주세요. 서버 없이 실행하려면 자체 `Pool` 빈을 주거나 `kmipkit.pool.connect-at-start`를 끈 채로 두세요. 연결을 가져갈 때까지 스타터는 아무것도 연결하지 않습니다. 스타터 자체의 테스트는 저장소의 테스트 서버를 상대로 `ApplicationContextRunner`를 사용합니다([`bindings/java-spring-boot/src/test`](1))."
 
 #: docs/java/spring-boot.md
 msgid "The start fails with `kmipkit.host: not set` (or another setting)"
-msgstr ""
+msgstr "`kmipkit.host: not set`(또는 다른 설정)으로 시작이 실패함"
 
 #: docs/java/spring-boot.md
 msgid "`UnsatisfiedLinkError` at the first use"
-msgstr ""
+msgstr "처음 사용할 때 `UnsatisfiedLinkError`"
 
 #: docs/java/spring-boot.md
 msgid "No C library: a jar before 1.1.0, or `-Dkmipkit.library.path` pointing nowhere ([install](1))."
-msgstr ""
+msgstr "C 라이브러리가 없습니다: 1.1.0 전의 jar, 또는 아무것도 가리키지 않는 `-Dkmipkit.library.path`([설치](1))."
 
 #: docs/java/spring-boot.md
 msgid "No object has that name, it was destroyed, or the certificate of `kmipkit.cert` may not see it."
-msgstr ""
+msgstr "그 이름의 객체가 없거나, 파기되었거나, `kmipkit.cert`의 인증서로는 볼 수 없습니다."
 
 #: docs/java/spring-boot.md
 msgid "The KMS does not answer, and that secret is not `kmip-optional@`."
-msgstr ""
+msgstr "KMS가 응답하지 않고, 그 시크릿이 `kmip-optional@`이 아닙니다."
 
 #: docs/java/spring-boot.md
 msgid "An optional secret that is not there, in a setting without a default: end it with `:`."
-msgstr ""
+msgstr "기본값이 없는 설정에 있는, 없는 선택적 시크릿입니다. `:`로 끝내세요."
 
 #: docs/java/spring-boot.md
 msgid "No `Envelope` bean"
-msgstr ""
+msgstr "`Envelope` 빈이 없음"
 
 #: docs/java/spring-boot.md
 msgid "`kmipkit.envelope.key` is not set."
-msgstr ""
+msgstr "`kmipkit.envelope.key`를 설정하지 않았습니다."
 
 #: docs/java/spring-boot.md
 msgid "No `Guard` bean"
-msgstr ""
+msgstr "`Guard` 빈이 없음"
 
 #: docs/java/spring-boot.md
 msgid "`kmipkit-agility` is not on the class path, or `kmipkit.agility.policy` is not set."
-msgstr ""
+msgstr "클래스 경로에 `kmipkit-agility`가 없거나 `kmipkit.agility.policy`를 설정하지 않았습니다."
 
 #: docs/java/spring-boot.md
 msgid "`kmipkit.telemetry: true` measures nothing"
-msgstr ""
+msgstr "`kmipkit.telemetry: true`인데 아무것도 측정하지 않음"
 
 #: docs/java/spring-boot.md
 msgid "`io.opentelemetry:opentelemetry-api` is not on the class path; the application has no `OpenTelemetry` bean and no global one; the application's own `ClientOptions` bean, or a customizer that sets a trace, replaced it."
-msgstr ""
+msgstr "클래스 경로에 `io.opentelemetry:opentelemetry-api`가 없거나, 애플리케이션에 `OpenTelemetry` 빈도 전역의 것도 없거나, 애플리케이션 자체의 `ClientOptions` 빈이나 트레이스를 설정하는 커스터마이저가 이를 대체했습니다."
 
 #: docs/java/spring-boot.md
 msgid "Health down: `the server refused who the client is`"
-msgstr ""
+msgstr "상태가 Down: `the server refused who the client is`"
 
 #: docs/java/spring-boot.md
 msgid "Health down: `no answer in PT5S`"
-msgstr ""
+msgstr "상태가 Down: `no answer in PT5S`"
 
 #: docs/java/spring-boot.md
 msgid "The server is slow or does not answer; the pool may also be busy (`kmipkit.pool.size`)."
-msgstr ""
+msgstr "서버가 느리거나 응답하지 않습니다. 풀이 사용 중인 것일 수도 있습니다(`kmipkit.pool.size`)."
 
 #: bindings/java-spring-boot/README.md
 msgid "kmipkit-spring-boot-starter"
-msgstr ""
+msgstr "kmipkit-spring-boot-starter"
 
 #: bindings/java-spring-boot/README.md
 msgid "KMIPKit in [Spring Boot](1) 4.0 and later: `kmipkit.*` in `application.yml`, a `Pool` of connections ready to inject, the [envelope](2), [encrypted columns](3) with JPA (from 1.2.0 on), the policies of [crypto-agility](4), a health indicator for Actuator, and [secrets of the KMS](5) in any setting (from 1.3.0 on). Maven coordinates `io.github.kmipkit:kmipkit-spring-boot-starter`, package `io.github.kmipkit.spring`. It is thin: everything goes through the public API of the core's jar ([`bindings/java`](6))."
-msgstr ""
+msgstr "[Spring Boot](1) 4.0 이상의 KMIPKit: `application.yml`의 `kmipkit.*`, 바로 주입할 수 있는 연결의 `Pool`, [봉투](2), JPA로 [암호화된 컬럼](3)(1.2.0부터), [암호 민첩성](4)의 정책, Actuator를 위한 상태 표시기, 아무 설정에서나 쓰는 [KMS의 시크릿](5)(1.3.0부터). Maven 좌표는 `io.github.kmipkit:kmipkit-spring-boot-starter`, 패키지는 `io.github.kmipkit.spring`입니다. 얇습니다. 모든 것이 코어 jar의 공개 API를 거칩니다([`bindings/java`](6))."
 
 #: bindings/java-spring-boot/README.md
 msgid "The guide: [Spring Boot](1). The example application: [`examples/`](2). The changes: [CHANGELOG.md](3). Licence: Apache-2.0."
-msgstr ""
+msgstr "가이드: [Spring Boot](1). 예제 애플리케이션: [`examples/`](2). 변경: [CHANGELOG.md](3). 라이선스: Apache-2.0."
 
 #: docs/java/safety.md
 msgid "Part of the [Java guide](1). The binding puts native code inside the JVM. This page is what that means for a program: what must be closed, what the functions the library calls may do, what happens when native code fails, and where secrets are. Threads are in [threads, pools and futures](2)."
-msgstr ""
+msgstr "[Java 가이드](1)의 일부입니다. 바인딩은 JVM 안에 네이티브 코드를 넣습니다. 이 페이지는 이것이 프로그램에 어떤 의미인지입니다: 닫아야 하는 것, 라이브러리가 호출하는 함수가 할 수 있는 것, 네이티브 코드가 실패할 때 일어나는 일, 시크릿이 있는 곳. 스레드는 [스레드, 풀, future](2)에 있습니다."
 
 #: docs/java/safety.md
 msgid "Native code in the JVM"
-msgstr ""
+msgstr "JVM 안의 네이티브 코드"
 
 #: docs/java/safety.md
 msgid "Every method of the binding that talks to a server ends in a call to the native library `kmipkit_c`, made with the Foreign Function & Memory API (`java.lang.foreign`). There is no JNI and no C code of the binding's own: the native side is the Rust library of this project and the OpenSSL it links to."
-msgstr ""
+msgstr "서버와 통신하는 바인딩의 모든 메서드는 Foreign Function & Memory API(`java.lang.foreign`)로 하는, 네이티브 라이브러리 `kmipkit_c`의 호출로 끝납니다. JNI도 바인딩 자체의 C 코드도 없습니다. 네이티브 쪽은 이 프로젝트의 Rust 라이브러리와 그것이 링크하는 OpenSSL입니다."
 
 #: docs/java/safety.md
 msgid "What that changes for a Java program:"
-msgstr ""
+msgstr "Java 프로그램에서 달라지는 것:"
 
 #: docs/java/safety.md
 msgid "In pure Java"
-msgstr ""
+msgstr "순수한 Java에서"
 
 #: docs/java/safety.md
 msgid "Starting the JVM"
-msgstr ""
+msgstr "JVM 시작"
 
 #: docs/java/safety.md
 msgid "nothing special"
-msgstr ""
+msgstr "특별한 것 없음"
 
 #: docs/java/safety.md
 msgid "`--enable-native-access` ([install](1))."
-msgstr ""
+msgstr "`--enable-native-access`([설치](1))."
 
 #: docs/java/safety.md
 msgid "A blocked thread"
-msgstr ""
+msgstr "블록된 스레드"
 
 #: docs/java/safety.md
 msgid "can be interrupted"
-msgstr ""
+msgstr "인터럽트할 수 있음"
 
 #: docs/java/safety.md
 msgid "cannot ([threads](1))."
-msgstr ""
+msgstr "할 수 없음([스레드](1))."
 
 #: docs/java/safety.md
 msgid "A virtual thread that blocks"
-msgstr ""
+msgstr "블록하는 가상 스레드"
 
 #: docs/java/safety.md
 msgid "unmounts"
-msgstr ""
+msgstr "분리됨"
 
 #: docs/java/safety.md
 msgid "is pinned ([virtual threads](1))."
-msgstr ""
+msgstr "고정됨([가상 스레드](1))."
 
 #: docs/java/safety.md
 msgid "JSSE, `KeyStore`"
-msgstr ""
+msgstr "JSSE, `KeyStore`"
 
 #: docs/java/safety.md
 msgid "OpenSSL, PEM files ([connecting](1))."
-msgstr ""
+msgstr "OpenSSL, PEM 파일([연결](1))."
 
 #: docs/java/safety.md
 msgid "all on the Java heap"
-msgstr ""
+msgstr "모두 Java 힙에"
 
 #: docs/java/safety.md
 msgid "part of it native, freed by `close()` ([below](1))."
-msgstr ""
+msgstr "일부는 네이티브이며 `close()`가 해제함([아래](1))."
 
 #: docs/java/safety.md
 msgid "A bug in the library"
-msgstr ""
+msgstr "라이브러리의 버그"
 
 #: docs/java/safety.md
 msgid "an exception"
-msgstr ""
+msgstr "예외"
 
 #: docs/java/safety.md
 msgid "an exception, or, for a memory fault in native code, the end of the process ([below](1))."
-msgstr ""
+msgstr "예외, 또는 네이티브 코드의 메모리 오류이면 프로세스의 종료([아래](1))."
 
 #: docs/java/safety.md
 msgid "A security manager, an agent, a heap dump"
-msgstr ""
+msgstr "보안 관리자, 에이전트, 힙 덤프"
 
 #: docs/java/safety.md
 msgid "see everything"
-msgstr ""
+msgstr "모든 것을 봄"
 
 #: docs/java/safety.md
 msgid "do not see inside the native library."
-msgstr ""
+msgstr "네이티브 라이브러리 안은 보지 못함."
 
 #: docs/java/safety.md
 msgid "Nine classes own something native and are `AutoCloseable`. Open them in a try-with-resources."
-msgstr ""
+msgstr "클래스 아홉 개는 네이티브인 것을 소유하며 `AutoCloseable`입니다. try-with-resources로 여세요."
 
 #: docs/java/safety.md
 msgid "`close()` of"
-msgstr ""
+msgstr "`close()`의 대상"
 
 #: docs/java/safety.md
 msgid "Closes the connection, telling the server first as TLS asks, and frees the client."
-msgstr ""
+msgstr "TLS가 요구하는 대로 먼저 서버에 알리고 연결을 닫으며, 클라이언트를 해제합니다."
 
 #: docs/java/safety.md
 msgid "A request another thread is making with it."
-msgstr ""
+msgstr "다른 스레드가 이것으로 하고 있는 요청."
 
 #: docs/java/safety.md
 msgid "A `Client` taken from a `Pool`"
-msgstr ""
+msgstr "`Pool`에서 가져간 `Client`"
 
 #: docs/java/safety.md
 msgid "Gives the connection back to the pool; it stays open."
-msgstr ""
+msgstr "연결을 풀에 돌려줍니다. 연결은 열려 있습니다."
 
 #: docs/java/safety.md
 msgid "Closes the clients it lent, then its connections."
-msgstr ""
+msgstr "빌려준 클라이언트를 닫은 다음 자신의 연결을 닫습니다."
 
 #: docs/java/safety.md
 msgid "A request one of those clients is making."
-msgstr ""
+msgstr "그 클라이언트 중 하나가 하고 있는 요청."
 
 #: docs/java/safety.md
 msgid "Gives the connection back to the pool once its requests in flight end."
