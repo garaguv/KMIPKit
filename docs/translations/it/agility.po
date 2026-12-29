@@ -5767,7 +5767,7 @@ msgstr "ogni regola ha esattamente un effetto, e non ci sono due regole con lo s
 
 #: docs/agility/policy-format.md
 msgid "**every recipe passes the policy's own rules**: the request that makes it (the *Create* or *Create Key Pair*, with a name) is put through the policy as any request is, fills included, in each version of KMIP that has all its attributes, and a recipe its own rules would refuse makes the policy invalid. Rules that depend on the key's name (with `names`, on the field *Name*, or with *Name* in `when`) are left to the request itself, since the program names the key when it makes it. A recipe no version of KMIP can make is a mistake too."
-msgstr ""
+msgstr "**ogni ricetta supera le regole della policy stessa**: la richiesta che la crea (il *Create* o il *Create Key Pair*, con un nome) passa per la policy come qualsiasi richiesta, comprese le regole che completano, in ogni versione di KMIP che ha tutti i suoi attributi, e una ricetta che le sue stesse regole rifiuterebbero rende non valida la policy. Le regole che dipendono dal nome della chiave (con `names`, sul campo *Name*, o con *Name* in `when`) si lasciano alla richiesta stessa, dato che il nome alla chiave lo dà il programma quando la crea. È uno sbaglio anche una ricetta che nessuna versione di KMIP può creare."
 
 #: docs/agility/policy-format.md
 msgid "A program can accept only policies signed by whoever administers them ([the store](1) given a public key). Signing is optional, and off by default. A signed policy is the policy, then one last line with the signature:"
@@ -6999,259 +6999,259 @@ msgstr "metti nell'`allow` di `key-pair-algorithms` gli algoritmi di cui hai anc
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "by the end of 2031, make `classical-until-2031` and `classical-signatures-until-2031` a `deny`."
-msgstr ""
+msgstr "entro la fine del 2031, trasforma `classical-until-2031` e `classical-signatures-until-2031` in un `deny`."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-DSA-87, signs; KMIP 3.0"
-msgstr ""
+msgstr "ML-DSA-87, firma; KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024; KMIP 3.0"
-msgstr ""
+msgstr "ML-KEM-1024; KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "No source was found that says CNSA 2.0 gives any cryptoperiod: 365 days is this pack's. [Post-quantum keys](1) says what servers can make them."
-msgstr ""
+msgstr "Non si è trovata nessuna fonte che dica che CNSA 2.0 dà un crittoperiodo: 365 giorni sono di questo pacchetto. [Chiavi post-quantistiche](1) dice quali server possono crearle."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES, and HMAC with SHA-384 or SHA-512, only"
-msgstr ""
+msgstr "Solo AES, e HMAC con SHA-384 o SHA-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The suite. HMAC is the pack's reading: the list names no MAC"
-msgstr ""
+msgstr "La suite. HMAC è la lettura del pacchetto: l'elenco non indica nessun MAC"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the profile for certificates, but for HMAC"
-msgstr ""
+msgstr "Nel profilo per i certificati, tranne HMAC"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES with 256 bits"
-msgstr ""
+msgstr "AES con 256 bit"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the profile for certificates"
-msgstr ""
+msgstr "Nel profilo per i certificati"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024 and ML-DSA-87 only"
-msgstr ""
+msgstr "Solo ML-KEM-1024 e ML-DSA-87"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "A *Sign*, a *Hash* or a *MAC* names SHA-384 or SHA-512"
-msgstr ""
+msgstr "Un *Sign*, un *Hash* o un *MAC* indica SHA-384 o SHA-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Reports using a classical public key"
-msgstr ""
+msgstr "Riporta l'uso di una chiave pubblica classica"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The timeline of the FAQ"
-msgstr ""
+msgstr "Il calendario delle FAQ"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**No**"
-msgstr ""
+msgstr "**No**"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The length of an HMAC key is not looked at, however short: no source was found that gives one for CNSA 2.0. If you make them, add a rule with yours."
-msgstr ""
+msgstr "La lunghezza di una chiave HMAC non si guarda, per quanto corta: non si è trovata nessuna fonte che ne dia una per CNSA 2.0. Se ne crei, aggiungi una regola con la tua."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "`key-pair-algorithms` also refuses registering somebody else's classical public key. To verify old signatures with one, take *Register* and *Import* out of it."
-msgstr ""
+msgstr "`key-pair-algorithms` rifiuta anche di registrare la chiave pubblica classica di qualcun altro. Per verificare con una vecchie firme, toglile *Register* e *Import*."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**Whether it applies to you at all**: it is asked of NSS. Others follow it by choice."
-msgstr ""
+msgstr "**Se ti riguarda davvero**: si chiede agli NSS. Gli altri la seguono per scelta."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**How to go through the timeline**, and any waiver."
-msgstr ""
+msgstr "**Come percorrere il calendario**, e qualsiasi deroga."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The cryptoperiods.**"
-msgstr ""
+msgstr "**I crittoperiodi.**"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "TLS, IPsec and SSH. For the connection to the KMS there are [settings, tried](1). Nor does it cover validated products (NIAP, FIPS 140, CSfC); hybrids; LMS and XMSS; the age of keys not made by a recipe; people and procedures."
-msgstr ""
+msgstr "TLS, IPsec e SSH. Per la connessione al KMS ci sono delle [impostazioni, provate](1). Non copre nemmeno i prodotti validati (NIAP, FIPS 140, CSfC); gli ibridi; LMS e XMSS; l'età delle chiavi non create con una ricetta; le persone e le procedure."
 
 #: docs/agility/packs/ens.md
 msgid "The policy for the ENS (Spain)"
-msgstr ""
+msgstr "La policy per l'ENS (Spagna)"
 
 #: docs/agility/packs/ens.md
 msgid "[`ens.yaml`](1): the algorithms and parameters the CCN authorises for the *Esquema Nacional de Seguridad*."
-msgstr ""
+msgstr "[`ens.yaml`](1): gli algoritmi e i parametri che il CCN autorizza per l'*Esquema Nacional de Seguridad*."
 
 #: docs/agility/packs/ens.md
 msgid "**A starting point, not an audit.** Passing it is not complying with the ENS. See [what it does not cover](1)."
-msgstr ""
+msgstr "**Un punto di partenza, non un audit.** Superarla non è essere conformi all'ENS. Vedi [cosa non copre](1)."
 
 #: docs/agility/packs/ens.md
 msgid "**The guide was not read whole.** The site of the CCN refused to be read by the tool this pack was written with. What comes from the guide comes from passages of its text that a search engine shows; the table of rules says which. It refused again on 2026-12-26, and nothing here has changed since 2026-12-22. Read the guide before relying on the file."
-msgstr ""
+msgstr "**La guida non si è letta per intero.** Il sito del CCN ha rifiutato la lettura allo strumento con cui si è scritto questo pacchetto. Ciò che viene dalla guida viene da passaggi del suo testo che mostra un motore di ricerca; la tabella delle regole dice quali. Ha rifiutato di nuovo il 2026-12-26, e qui non è cambiato nulla dal 2026-12-22. Leggi la guida prima di fare affidamento sul file."
 
 #: docs/agility/packs/ens.md
 msgid "[Real Decreto 311/2022](1), of 3 May, annex II. Read at the BOE on 2026-12-22."
-msgstr ""
+msgstr "[Real Decreto 311/2022](1), del 3 maggio, allegato II. Letto nel BOE il 2026-12-22."
 
 #: docs/agility/packs/ens.md
 msgid "Guide [CCN-STIC 807](1), *Criptologia de empleo en el Esquema Nacional de Seguridad*, edition of November 2026, [announced on 14 December 2026](2). It is still the guide that applies."
-msgstr ""
+msgstr "Guida [CCN-STIC 807](1), *Criptologia de empleo en el Esquema Nacional de Seguridad*, edizione del novembre 2026, [annunciata il 14 dicembre 2026](2). È ancora la guida che si applica."
 
 #: docs/agility/packs/ens.md
 msgid "Where the new edition was not seen, summaries of the one of May 2022: [GRCreal](1) and [Inza](2)."
-msgstr ""
+msgstr "Dove la nuova edizione non si è vista, riassunti di quella del maggio 2022: [GRCreal](1) e [Inza](2)."
 
 #: docs/agility/packs/ens.md
 msgid "What the decree asks for"
-msgstr ""
+msgstr "Cosa chiede il decreto"
 
 #: docs/agility/packs/ens.md
 msgid "The decree names no algorithm. It asks for \"algoritmos y parametros autorizados por el CCN\", and the guide says which:"
-msgstr ""
+msgstr "Il decreto non indica nessun algoritmo. Chiede \"algoritmos y parametros autorizados por el CCN\", e la guida dice quali:"
 
 #: docs/agility/packs/ens.md
 msgid "Where it asks for them"
-msgstr ""
+msgstr "Dove li chiede"
 
 #: docs/agility/packs/ens.md
 msgid "op.exp.10, protection of keys"
-msgstr ""
+msgstr "op.exp.10, protezione delle chiavi"
 
 #: docs/agility/packs/ens.md
 msgid "Reinforcement R1: categories MEDIA and ALTA"
-msgstr ""
+msgstr "Rinforzo R1: categorie MEDIA e ALTA"
 
 #: docs/agility/packs/ens.md
 msgid "mp.com.2, confidentiality of communications"
-msgstr ""
+msgstr "mp.com.2, riservatezza delle comunicazioni"
 
 #: docs/agility/packs/ens.md
 msgid "R1: MEDIA and ALTA"
-msgstr ""
+msgstr "R1: MEDIA e ALTA"
 
 #: docs/agility/packs/ens.md
 msgid "mp.com.3, integrity and authenticity of communications"
-msgstr ""
+msgstr "mp.com.3, integrità e autenticità delle comunicazioni"
 
 #: docs/agility/packs/ens.md
 msgid "R2: levels MEDIO and ALTO"
-msgstr ""
+msgstr "R2: livelli MEDIO e ALTO"
 
 #: docs/agility/packs/ens.md
 msgid "mp.si.2, media"
-msgstr ""
+msgstr "mp.si.2, supporti"
 
 #: docs/agility/packs/ens.md
 msgid "Levels MEDIO and ALTO; backups, R2, ALTO"
-msgstr ""
+msgstr "Livelli MEDIO e ALTO; backup, R2, ALTO"
 
 #: docs/agility/packs/ens.md
 msgid "R2, or a national or European scheme: levels MEDIO and ALTO"
-msgstr ""
+msgstr "R2, o uno schema nazionale o europeo: livelli MEDIO e ALTO"
 
 #: docs/agility/packs/ens.md
 msgid "**Not checked**: whether R1 of mp.com.2 is asked for by the category of the system, as this table says, or by a level (MEDIO, ALTO), as the measures below it. No rule of the pack depends on it."
-msgstr ""
+msgstr "**Non controllato**: se R1 di mp.com.2 si chiede secondo la categoria del sistema, come dice questa tabella, o secondo un livello (MEDIO, ALTO), come le misure sotto di essa. Nessuna regola del pacchetto dipende da questo."
 
 #: docs/agility/packs/ens.md
 msgid "So in category BASICA this pack asks for more than op.exp.10 does."
-msgstr ""
+msgstr "Quindi nella categoria BASICA questo pacchetto chiede più di quanto chiede op.exp.10."
 
 #: docs/agility/packs/ens.md
 msgid "Recommended and Legacy"
-msgstr ""
+msgstr "Recomendado e Heredado"
 
 #: docs/agility/packs/ens.md
 msgid "The guide marks each mechanism *Recomendado* (R) or *Heredado*, Legacy (L). **The edition of November 2026 changed what they mean**: it calls Recommended only what resists a quantum computer. RSA and elliptic curves, Recommended in May 2022, are Legacy now."
-msgstr ""
+msgstr "La guida contrassegna ogni meccanismo come *Recomendado* (raccomandato, R) o *Heredado* (ereditato, L, da Legacy). **L'edizione del novembre 2026 ha cambiato ciò che significano**: chiama raccomandato solo ciò che resiste a un computer quantistico. RSA e le curve ellittiche, raccomandati nel maggio 2022, ora sono ereditati."
 
 #: docs/agility/packs/ens.md
 msgid "Legacy is authorised; Recommended is advised."
-msgstr ""
+msgstr "Ciò che è ereditato è autorizzato; ciò che è raccomandato è consigliato."
 
 #: docs/agility/packs/ens.md
 msgid "In systems of category ALTA, Legacy public-key mechanisms are authorised only **until 31 December 2027** (section 6 of the guide)."
-msgstr ""
+msgstr "Nei sistemi di categoria ALTA, i meccanismi a chiave pubblica ereditati sono autorizzati solo **fino al 31 dicembre 2027** (sezione 6 della guida)."
 
 #: docs/agility/packs/ens.md
 msgid "So the pack **reports** a new RSA or elliptic curve pair and does not refuse it. Nothing reads a date. For category ALTA, from 1 January 2028, change `legacy-public-key` and `legacy-signatures` from `warn` to `deny`, and take the recipe `ens-signing-pair-legacy` out, which the policy would then refuse."
-msgstr ""
+msgstr "Quindi il pacchetto **riporta** una nuova coppia RSA o su curve ellittiche e non la rifiuta. Nulla legge una data. Per la categoria ALTA, dal 1º gennaio 2028, cambia `legacy-public-key` e `legacy-signatures` da `warn` a `deny`, e togli la ricetta `ens-signing-pair-legacy`, che allora la policy rifiuterebbe."
 
 #: docs/agility/packs/ens.md
 msgid "ML-DSA-65, signs: Recommended; KMIP 3.0"
-msgstr ""
+msgstr "ML-DSA-65, firma: raccomandato; KMIP 3.0"
 
 #: docs/agility/packs/ens.md
 msgid "RSA 3072, signs: Legacy, made and reported"
-msgstr ""
+msgstr "RSA 3072, firma: ereditato, si crea e si riporta"
 
 #: docs/agility/packs/ens.md
 msgid "The decree gives no cryptoperiod, and none was seen in the guide: 365 days is this pack's."
-msgstr ""
+msgstr "Il decreto non dà nessun crittoperiodo, e nella guida non se ne è visto nessuno: 365 giorni sono di questo pacchetto."
 
 #: docs/agility/packs/ens.md
 msgid "\"Seen\" is seen in a passage of the edition of November 2026. \"No\" is not seen there, or only in a summary of the edition of May 2022."
-msgstr ""
+msgstr "\"Visto\" è visto in un passaggio dell'edizione del novembre 2026. \"No\" è non visto lì, o solo in un riassunto dell'edizione del maggio 2022."
 
 #: docs/agility/packs/ens.md
 msgid "A new RSA or DH pair names its length"
-msgstr ""
+msgstr "Una nuova coppia RSA o DH indica la sua lunghezza"
 
 #: docs/agility/packs/ens.md
 msgid "AES, ChaCha20-Poly1305 and HMAC with SHA-2 only"
-msgstr ""
+msgstr "Solo AES, ChaCha20-Poly1305 e HMAC con SHA-2"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, sections 3.2 and 3.8, and the MAC"
-msgstr ""
+msgstr "Guida, sezioni 3.2 e 3.8, e il MAC"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; that 3DES is out follows from the list, and refusing HMAC with SHA-1 (Legacy in May 2022) is the pack's choice"
-msgstr ""
+msgstr "Visto; che 3DES sia fuori segue dall'elenco, e rifiutare HMAC con SHA-1 (ereditato nel maggio 2022) è una scelta del pacchetto"
 
 #: docs/agility/packs/ens.md
 msgid "RSA, DH, elliptic curves; ML-KEM-768 and 1024; ML-DSA-65 and 87; SLH-DSA of 192 and 256 bits"
-msgstr ""
+msgstr "RSA, DH, curve ellittiche; ML-KEM-768 e 1024; ML-DSA-65 e 87; SLH-DSA di 192 e 256 bit"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, section 3"
-msgstr ""
+msgstr "Guida, sezione 3"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; that ML-KEM-512, ML-DSA-44, SLH-DSA of 128 bits and DSA are out was not"
-msgstr ""
+msgstr "Visto; che siano fuori ML-KEM-512, ML-DSA-44, SLH-DSA di 128 bit e DSA non si è visto"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a new classical pair"
-msgstr ""
+msgstr "Riporta una nuova coppia classica"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, definition of R, and section 6"
-msgstr ""
+msgstr "Guida, definizione di R, e sezione 6"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses RSA and DH under 3072"
-msgstr ""
+msgstr "Rifiuta RSA e DH sotto 3072"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, encryption with RSA and Diffie-Hellman groups"
-msgstr ""
+msgstr "Guida, cifratura con RSA e gruppi Diffie-Hellman"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses curves under 256"
-msgstr ""
+msgstr "Rifiuta le curve sotto 256"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, May 2022"
-msgstr ""
+msgstr "Guida, maggio 2022"
 
 #: docs/agility/packs/ens.md
 msgid "The same, by the curve's name. That a curve passes does not mean the guide authorises it"
-msgstr ""
+msgstr "Lo stesso, con il nome della curva. Che una curva passi non significa che la guida la autorizzi"
 
 #: docs/agility/packs/ens.md
 msgid "As `ec-256`; the names are the pack's"
@@ -7259,11 +7259,11 @@ msgstr "Come `ec-256`; i nomi sono del pacchetto"
 
 #: docs/agility/packs/ens.md
 msgid "A *Sign*, a *Hash* or a *MAC* names SHA-2 or SHA-3"
-msgstr ""
+msgstr "Un *Sign*, un *Hash* o un *MAC* indica SHA-2 o SHA-3"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, hash functions"
-msgstr ""
+msgstr "Guida, funzioni di hash"
 
 #: docs/agility/packs/ens.md
 msgid "As `hashes`"
@@ -7271,27 +7271,27 @@ msgstr "Come `hashes`"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a hash of under 128 bits of strength"
-msgstr ""
+msgstr "Riporta un hash con meno di 128 bit di robustezza"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, hash functions; which they are, NIST SP 800-57 table 3"
-msgstr ""
+msgstr "Guida, funzioni di hash; quali siano, NIST SP 800-57 tabella 3"
 
 #: docs/agility/packs/ens.md
 msgid "Reports RSA with PKCS #1 v1.5"
-msgstr ""
+msgstr "Riporta RSA con PKCS #1 v1.5"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, encryption with RSA"
-msgstr ""
+msgstr "Guida, cifratura con RSA"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; for signatures, two passages do not agree"
-msgstr ""
+msgstr "Visto; per le firme, due passaggi non concordano"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a classical signature, by its name"
-msgstr ""
+msgstr "Riporta una firma classica, con il suo nome"
 
 #: docs/agility/packs/ens.md
 msgid "As `legacy-public-key`"
@@ -7299,888 +7299,888 @@ msgstr "Come `legacy-public-key`"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses *Encrypt* in ECB"
-msgstr ""
+msgstr "Rifiuta *Encrypt* in ECB"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, section 3.2; the modes, May 2022"
-msgstr ""
+msgstr "Guida, sezione 3.2; i modi, maggio 2022"
 
 #: docs/agility/packs/ens.md
 msgid "Reports CBC, CTR, CFB and OFB"
-msgstr ""
+msgstr "Riporta CBC, CTR, CFB e OFB"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, sections 3.2, 3.7.1 and 3.8"
-msgstr ""
+msgstr "Guida, sezioni 3.2, 3.7.1 e 3.8"
 
 #: docs/agility/packs/ens.md
 msgid "An elliptic curve pair that names neither its length nor its curve is reported by `legacy-public-key` and passes: no rule can ask for one or the other."
-msgstr ""
+msgstr "Una coppia su curve ellittiche che non indica né la sua lunghezza né la sua curva la riporta `legacy-public-key` e passa: nessuna regola può chiedere l'una o l'altra."
 
 #: docs/agility/packs/ens.md
 msgid "Trust service providers have annex 1 of the guide, which lets them sign with RSA of 1900 to 3000 bits until 31 December 2026: `modulus-3072` refuses those pairs."
-msgstr ""
+msgstr "I prestatori di servizi fiduciari hanno l'allegato 1 della guida, che permette loro di firmare con RSA da 1900 a 3000 bit fino al 31 dicembre 2026: `modulus-3072` rifiuta quelle coppie."
 
 #: docs/agility/packs/ens.md
 msgid "**The category of the system**, and with it whether Legacy is refused from 2028."
-msgstr ""
+msgstr "**La categoria del sistema**, e con essa se ciò che è ereditato si rifiuta dal 2028."
 
 #: docs/agility/packs/ens.md
 msgid "**Whether to refuse what is only advised against** (Legacy) before you must."
-msgstr ""
+msgstr "**Se rifiutare ciò che è soltanto sconsigliato** (ereditato) prima di esservi obbligato."
 
 #: docs/agility/packs/ens.md
 msgid "The life of the keys, with their generation and archive apart from operation (op.exp.10.1 to 10.3); products of the CPSTIC catalogue (op.pl.5); VPN and TLS (mp.com); media and backups (mp.si); certificates and time stamps (mp.info.3, mp.info.4); the age of keys not made by a recipe; people and procedures."
-msgstr ""
+msgstr "Il ciclo di vita delle chiavi, con la loro generazione e archiviazione separate dall'esercizio (da op.exp.10.1 a 10.3); i prodotti del catalogo CPSTIC (op.pl.5); VPN e TLS (mp.com); supporti e backup (mp.si); certificati e marche temporali (mp.info.3, mp.info.4); l'età delle chiavi non create con una ricetta; le persone e le procedure."
 
 #: docs/agility/central-server.md
 msgid "The central server of policies"
-msgstr ""
+msgstr "Il server centrale delle policy"
 
 #: docs/agility/central-server.md
 msgid "A small server that holds the policies of many programs and pushes each new version to them as soon as it is written, over standard KMIP ([decision 0036](1), point 5, as [decision 0037](2) amends it). Each program is given the policies its line of [`clients.yaml`](3) says, by the Common Name of its certificate, and applies them all. Each program answers whether it put each version in force, and the server keeps the answer. It is optional: a program can read its policies from a folder, or from its KMS, without it ([the store](4))."
-msgstr ""
+msgstr "Un piccolo server che contiene le policy di molti programmi e invia loro ogni nuova versione appena si scrive, su KMIP standard ([decisione 0036](1), punto 5, come la modifica la [decisione 0037](2)). A ogni programma si danno le policy che dice la sua riga di [`clients.yaml`](3), secondo il Common Name del suo certificato, e il programma le applica tutte. Ogni programma risponde se ha messo in vigore ogni versione, e il server conserva la risposta. È opzionale: un programma può leggere le sue policy da una cartella, o dal suo KMS, senza di esso ([l'archivio](4))."
 
 #: docs/agility/central-server.md
 msgid "What happens, in KMIP"
-msgstr ""
+msgstr "Cosa succede, in KMIP"
 
 #: docs/agility/central-server.md
 msgid "The program's store opens a connection, with mutual TLS"
-msgstr ""
+msgstr "L'archivio del programma apre una connessione, con TLS reciproco"
 
 #: docs/agility/central-server.md
 msgid "as any client"
-msgstr ""
+msgstr "come qualsiasi client"
 
 #: docs/agility/central-server.md
 msgid "It reads every policy the server gives it: only those its line of `clients.yaml` names"
-msgstr ""
+msgstr "Legge ogni policy che gli dà il server: solo quelle che indica la sua riga di `clients.yaml`"
 
 #: docs/agility/central-server.md
 msgid "*Locate* (the *Opaque Objects*), *Get Attributes* (*Name*, *Digest*), *Get*"
-msgstr ""
+msgstr "*Locate* (gli *Opaque Objects*), *Get Attributes* (*Name*, *Digest*), *Get*"
 
 #: docs/agility/central-server.md
 msgid "A program whose Common Name has no line is refused, and its connection closed"
-msgstr ""
+msgstr "Un programma il cui Common Name non ha una riga si rifiuta, e la sua connessione si chiude"
 
 #: docs/agility/central-server.md
 msgid "*Permission Denied*, with the reason"
-msgstr ""
+msgstr "*Permission Denied*, con il motivo"
 
 #: docs/agility/central-server.md
 msgid "Then, on a connection of its own, it hands the server its turn"
-msgstr ""
+msgstr "Poi, su una connessione propria, cede il turno al server"
 
 #: docs/agility/central-server.md
 msgid "*Set Endpoint Role*: the roles swap, and the connection stays open"
-msgstr ""
+msgstr "*Set Endpoint Role*: i ruoli si scambiano, e la connessione resta aperta"
 
 #: docs/agility/central-server.md
 msgid "The server sends every version in force of what it gives the program, then each new one, and each policy given to it later"
-msgstr ""
+msgstr "Il server invia ogni versione in vigore di ciò che dà al programma, poi ogni nuova versione, e ogni policy che gli si dà in seguito"
 
 #: docs/agility/central-server.md
 msgid "*Put*, the policy as an *Opaque Object* with its *Name*, *Digest* and *Last Change Date*; *Put Function* `New` the first time, `Replace` after"
-msgstr ""
+msgstr "*Put*, la policy come *Opaque Object* con il suo *Name*, *Digest* e *Last Change Date*; *Put Function* `New` la prima volta, `Replace` dopo"
 
 #: docs/agility/central-server.md
 msgid "A policy no longer given to the program"
-msgstr ""
+msgstr "Una policy che non si dà più al programma"
 
 #: docs/agility/central-server.md
 msgid "*Notify*, with the version last sent and a new *Last Change Date*: the program reads its set again, and stops applying it"
-msgstr ""
+msgstr "*Notify*, con l'ultima versione inviata e una nuova *Last Change Date*: il programma rilegge il suo insieme, e smette di applicarla"
 
 #: docs/agility/central-server.md
 msgid "The store answers"
-msgstr ""
+msgstr "L'archivio risponde"
 
 #: docs/agility/central-server.md
 msgid "success: in force (or already was); a failure with its reason and message: refused, and why"
-msgstr ""
+msgstr "successo: in vigore (o lo era già); un errore con il suo motivo e il suo messaggio: rifiutata, e perché"
 
 #: docs/agility/central-server.md
 msgid "Whoever administers the server asks what the KMSs can do of a policy"
-msgstr ""
+msgstr "Chi amministra il server chiede cosa possono fare i KMS di una policy"
 
 #: docs/agility/central-server.md
 msgid "*Query* with a *Message Extension* ([below](1)); asked again until it is answered, and the policies go first"
-msgstr ""
+msgstr "*Query* con una *Message Extension* ([qui sotto](1)); si chiede di nuovo finché non riceve risposta, e le policy vanno per prime"
 
 #: docs/agility/central-server.md
 msgid "When it has nothing to send, the server asks whether the store is there"
-msgstr ""
+msgstr "Quando non ha nulla da inviare, il server chiede se l'archivio c'è"
 
 #: docs/agility/central-server.md
 msgid "*Query*, every 10 seconds"
-msgstr ""
+msgstr "*Query*, ogni 10 secondi"
 
 #: docs/agility/central-server.md
 msgid "After a lost connection, the store reads its set again, then listens"
-msgstr ""
+msgstr "Dopo una connessione persa, l'archivio rilegge il suo insieme, poi ascolta"
 
 #: docs/agility/central-server.md
 msgid "as above: what changed meanwhile is not missed"
-msgstr ""
+msgstr "come sopra: ciò che è cambiato nel frattempo non si perde"
 
 #: docs/agility/central-server.md
 msgid "The program applies every policy it is sent, all at once: a new policy joins its set. The store answers a version it cannot put in force with *Invalid Field* and the reason (invalid, not signed, not later than the version in force, below its floor, at odds with another policy of its set), and keeps the previous one. When another policy of the set changes, the store tries the refused version again, and the server sends it again to know whether it is in force now. A *Notify* from a server makes the store read its set again."
-msgstr ""
+msgstr "Il programma applica ogni policy che gli si invia, tutte insieme: una nuova policy si unisce al suo insieme. A una versione che non può mettere in vigore l'archivio risponde con *Invalid Field* e il motivo (non valida, non firmata, non successiva alla versione in vigore, sotto la sua policy minima, in contrasto con un'altra policy del suo insieme), e mantiene la precedente. Quando cambia un'altra policy dell'insieme, l'archivio prova di nuovo la versione rifiutata, e il server la invia di nuovo per sapere se ora è in vigore. Un *Notify* da un server fa rileggere all'archivio il suo insieme."
 
 #: docs/agility/central-server.md
 msgid "A version of a policy the store was not given at its last read may be new, or a late one of a policy taken away: the store reads its set again to know. If it cannot, it answers *General Failure* and does not apply it; it reads its set again with the server's next message, at most one `--ping` later, and applies then what it is given."
-msgstr ""
+msgstr "Una versione di una policy che non si era data all'archivio alla sua ultima lettura può essere nuova, o una in ritardo di una policy tolta: per saperlo, l'archivio rilegge il suo insieme. Se non può, risponde *General Failure* e non la applica; rilegge il suo insieme con il messaggio successivo del server, al massimo un `--ping` dopo, e applica allora ciò che gli si dà."
 
 #: docs/agility/central-server.md
 msgid "The server also answers batches as KMIP says: a *Get* or *Get Attributes* without an identifier reads what the *Locate* before it found (the *ID Placeholder*), and a failure stops the batch unless the client asked to go on. A batch that asks to be undone (*Undo*) is refused whole, with *Feature Not Supported*. A version replaced lately is still read by *Get* and *Get Attributes* (the last two of each policy), so a store that located it just before reads it whole; *Locate* finds only the version in force. A response is not larger than the *Maximum Response Size* of the request, nor than the largest message the server takes: *Response Too Large*."
-msgstr ""
+msgstr "Il server risponde anche ai batch come dice KMIP: un *Get* o un *Get Attributes* senza un identificatore legge ciò che ha trovato il *Locate* prima di esso (l'*ID Placeholder*), e un errore ferma il batch a meno che il client non abbia chiesto di continuare. Un batch che chiede di essere annullato (*Undo*) si rifiuta per intero, con *Feature Not Supported*. Una versione sostituita di recente si legge ancora con *Get* e *Get Attributes* (le ultime due di ogni policy), quindi un archivio che l'ha trovata appena prima la legge intera; *Locate* trova solo la versione in vigore. Una risposta non è più grande della *Maximum Response Size* della richiesta, né del messaggio più grande che accetta il server: *Response Too Large*."
 
 #: docs/agility/central-server.md
 msgid "The periodic refresh of the store stays on, if it was asked for, and is the same KMIP on the first connection: a version missed while the second connection was down is read then. The connection is TTLV over TLS: the HTTPS transport has no connection to hand over."
-msgstr ""
+msgstr "L'aggiornamento periodico dell'archivio resta attivo, se si è chiesto, ed è lo stesso KMIP sulla prima connessione: una versione persa mentre la seconda connessione era caduta si legge allora. La connessione è TTLV su TLS: il trasporto HTTPS non ha una connessione da cedere."
 
 #: docs/agility/central-server.md
 msgid "The program `kmipkit-agility-server`, from the crate `kmipkit-agility`:"
-msgstr ""
+msgstr "Il programma `kmipkit-agility-server`, del crate `kmipkit-agility`:"
 
 #: docs/agility/central-server.md
 msgid "(From 1.0.0 on. From a clone of the repository: `cargo install --locked --path crates/kmipkit-agility`.)"
-msgstr ""
+msgstr "(Dalla 1.0.0. Da un clone del repository: `cargo install --locked --path crates/kmipkit-agility`.)"
 
 #: docs/agility/central-server.md
 msgid "The policies: every `*.yaml` and `*.yml` file, each the policy its `name:` says; read again every `--every`. And `clients.yaml`, the assignments"
-msgstr ""
+msgstr "Le policy: ogni file `*.yaml` e `*.yml`, ognuno la policy che dice il suo `name:`; si rileggono ogni `--every`. E `clients.yaml`, le assegnazioni"
 
 #: docs/agility/central-server.md
 msgid "The assignments, if not the folder's `clients.yaml` ([its format](1))"
-msgstr ""
+msgstr "Le assegnazioni, se non sono il `clients.yaml` della cartella ([il suo formato](1))"
 
 #: docs/agility/central-server.md
 msgid "The server's own folder: the history, the journal and the status ([what it keeps](1)). It must be writable, or the server does not start"
-msgstr ""
+msgstr "La cartella propria del server: la storia, il journal e lo stato ([cosa conserva](1)). Deve essere scrivibile, o il server non si avvia"
 
 #: docs/agility/central-server.md
 msgid "The server's certificate in PEM, and the chain after it"
-msgstr ""
+msgstr "Il certificato del server in PEM, e la catena dopo di esso"
 
 #: docs/agility/central-server.md
 msgid "Its private key in PEM"
-msgstr ""
+msgstr "La sua chiave privata in PEM"
 
 #: docs/agility/central-server.md
 msgid "The authorities the programs' certificates must be signed by, in PEM"
-msgstr ""
+msgstr "Le autorità da cui devono essere firmati i certificati dei programmi, in PEM"
 
 #: docs/agility/central-server.md
 msgid "Where to listen"
-msgstr ""
+msgstr "Dove mettersi in ascolto"
 
 #: docs/agility/central-server.md
 msgid "How often the folder is read"
-msgstr ""
+msgstr "Ogni quanto si legge la cartella"
 
 #: docs/agility/central-server.md
 msgid "How often each store that listens is asked whether it is there"
-msgstr ""
+msgstr "Ogni quanto si chiede a ogni archivio in ascolto se c'è"
 
 #: docs/agility/central-server.md
 msgid "How long each read and write may wait, and so a program's next request"
-msgstr ""
+msgstr "Quanto può aspettare ogni lettura e scrittura, e quindi la richiesta successiva di un programma"
 
 #: docs/agility/central-server.md
 msgid "How long a whole TLS handshake may take, however its bytes are spread"
-msgstr ""
+msgstr "Quanto può impiegare un intero handshake TLS, comunque siano distribuiti i suoi byte"
 
 #: docs/agility/central-server.md
 msgid "How long a whole message may take, a program's or the answer to it, from its first byte to its last, however its bytes are spread. From 1.1.0 on"
-msgstr ""
+msgstr "Quanto può impiegare un messaggio intero, di un programma o la risposta a esso, dal suo primo byte all'ultimo, comunque siano distribuiti i suoi byte. Dalla 1.1.0"
 
 #: docs/agility/central-server.md
 msgid "120, or `--timeout` if it is longer"
-msgstr ""
+msgstr "120, o `--timeout` se è più lungo"
 
 #: docs/agility/central-server.md
 msgid "The oldest TLS accepted. A program that offers only an older one fails the handshake. From 1.1.0 on"
-msgstr ""
+msgstr "Il TLS più vecchio accettato. Un programma che offre solo uno più vecchio non riesce nell'handshake. Dalla 1.1.0"
 
 #: docs/agility/central-server.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. A list OpenSSL does not accept is an error, and the server does not start. From 1.1.0 on"
-msgstr ""
+msgstr "Le suite di cifratura di TLS 1.2 accettate e quelle di TLS 1.3, ognuna nella sintassi di OpenSSL: due impostazioni. Un elenco che OpenSSL non accetta è un errore, e il server non si avvia. Dalla 1.1.0"
 
 #: docs/agility/central-server.md
 msgid "How many TLS handshakes are made at once, each on a thread of its own; a connection past it is closed"
-msgstr ""
+msgstr "Quanti handshake TLS si fanno insieme, ognuno in un thread proprio; una connessione oltre questo numero si chiude"
 
 #: docs/agility/central-server.md
 msgid "How many of them from one address"
-msgstr ""
+msgstr "Quanti di essi da un solo indirizzo"
 
 #: docs/agility/central-server.md
 msgid "How many connections are kept open at once; past it, new ones wait"
-msgstr ""
+msgstr "Quante connessioni si tengono aperte insieme; oltre questo numero, quelle nuove aspettano"
 
 #: docs/agility/central-server.md
 msgid "Publish only policies signed by this key; can be given more than once"
-msgstr ""
+msgstr "Pubblicare solo policy firmate da questa chiave; si può dare più di una volta"
 
 #: docs/agility/central-server.md
 msgid "Without valid assignments it does not start, and says the shortest that would do (every program, every policy). It prints `listening on <address>` and runs until it is stopped. Its log goes to the standard error: a line for each version published or left out, each connection, and each answer of a program. `KMIPKIT_LOG=debug` for more, `KMIPKIT_LOG=warn` for less; `info` by default."
-msgstr ""
+msgstr "Senza assegnazioni valide non si avvia, e dice le più brevi che andrebbero bene (ogni programma, ogni policy). Stampa `listening on <address>` e resta in esecuzione finché non si ferma. Il suo log va allo standard error: una riga per ogni versione pubblicata o lasciata fuori, ogni connessione, e ogni risposta di un programma. `KMIPKIT_LOG=debug` per avere di più, `KMIPKIT_LOG=warn` per avere di meno; `info` di default."
 
 #: docs/agility/central-server.md
 msgid "The same program, with a command first, does what an administrator does by hand, without the network:"
-msgstr ""
+msgstr "Lo stesso programma, con prima un comando, fa ciò che un amministratore fa a mano, senza la rete:"
 
 #: docs/agility/central-server.md
 msgid "**`deprecate` and `restore` are for every program that has the policy.** With `deprecate`, each stops applying it as soon as the server reads the file, and what only it refused is let through."
-msgstr ""
+msgstr "**`deprecate` e `restore` valgono per ogni programma che ha la policy.** Con `deprecate`, ognuno smette di applicarla appena il server legge il file, e si lascia passare ciò che rifiutava solo essa."
 
 #: docs/agility/central-server.md
 msgid "Checks the folder as the server would publish it: each file (format, names, rules, recipes, and the signature with `--trusted`), two files with one `name:`, `clients.yaml` and that each policy it names exists, each set of policies it gives a program (two recipes of one name, a recipe another policy refuses), and, with `--state`, that no serial goes below the one published last. It writes nothing, not even in `--state`. One line per mistake, as a compiler writes them (`policies/payments.yaml:14:17: rules[0].deny: \"ECD\" is not a value of ...`): for CI, before publishing"
-msgstr ""
+msgstr "Controlla la cartella come la pubblicherebbe il server: ogni file (formato, nomi, regole, ricette, e la firma con `--trusted`), due file con uno stesso `name:`, `clients.yaml` e che esista ogni policy che indica, ogni insieme di policy che dà a un programma (due ricette con uno stesso nome, una ricetta che un'altra policy rifiuta), e, con `--state`, che nessun seriale scenda sotto quello dell'ultima pubblicata. Non scrive nulla, nemmeno in `--state`. Una riga per ogni sbaglio, come le scrive un compilatore (`policies/payments.yaml:14:17: rules[0].deny: \"ECD\" is not a value of ...`): per la CI, prima di pubblicare"
 
 #: docs/agility/central-server.md
 msgid "0 if all is valid, 1 if not"
-msgstr ""
+msgstr "0 se è tutto valido, 1 altrimenti"
 
 #: docs/agility/central-server.md
 msgid "Writes a new version of the file whose `name:` is the policy: `serial` raised by one (refused at the largest serial there is), `deprecated: true` added; its rules and recipes stay. A signed file is signed again with `--sign-with`, which it then needs: the key that signed it, since what the file says is checked against its signature first. With `--sign-with`, a file not signed by that key, or changed since, is refused: read it, and sign it yourself if it is right. Written whole; the server in force sees it at its next read"
-msgstr ""
+msgstr "Scrive una nuova versione del file il cui `name:` è la policy: `serial` aumentato di uno (si rifiuta al seriale più grande che c'è), `deprecated: true` aggiunto; le sue regole e ricette restano. Un file firmato si firma di nuovo con `--sign-with`, di cui ha allora bisogno: la chiave che l'ha firmato, dato che ciò che dice il file si controlla prima rispetto alla sua firma. Con `--sign-with`, un file non firmato da quella chiave, o modificato in seguito, si rifiuta: leggilo, e firmalo tu se è giusto. Si scrive intero; il server in esecuzione lo vede alla sua lettura successiva"
 
 #: docs/agility/central-server.md
 msgid "0, or 2 with why"
-msgstr ""
+msgstr "0, o 2 con il perché"
 
 #: docs/agility/central-server.md
 msgid "The same, taking `deprecated` away"
-msgstr ""
+msgstr "Lo stesso, togliendo `deprecated`"
 
 #: docs/agility/central-server.md
 msgid "Shows what the running server knows (its `status.json`): each policy, each program and where it stands with each policy it is given, and what is wrong"
-msgstr ""
+msgstr "Mostra ciò che sa il server in esecuzione (il suo `status.json`): ogni policy, ogni programma e a che punto è con ogni policy che gli si dà, e cosa non va"
 
 #: docs/agility/central-server.md
 msgid "1 if a version or a program was refused, or something is wrong: ready for an alarm"
-msgstr ""
+msgstr "1 se si è rifiutata una versione o un programma, o qualcosa non va: pronto per un allarme"
 
 #: docs/agility/central-server.md
 msgid "Has the running server ask the programs whose Common Name matches the pattern (`*` for any text) whether their KMSs can make the keys of the policy ([below](1)). `--wait` is how long to wait for them: 30 seconds by default, an hour at most"
-msgstr ""
+msgstr "Fa chiedere al server in esecuzione, ai programmi il cui Common Name corrisponde al modello (`*` per qualsiasi testo), se i loro KMS possono creare le chiavi della policy ([qui sotto](1)). `--wait` è quanto aspettarli: 30 secondi di default, al massimo un'ora"
 
 #: docs/agility/central-server.md
 msgid "0 if every program asked answered and no answer is *no*; 1 if not, if no program matches, or if no server runs; 2 if the policy is not valid"
-msgstr ""
+msgstr "0 se ogni programma a cui si è chiesto ha risposto e nessuna risposta è *no*; 1 altrimenti, se non corrisponde nessun programma, o se non è in esecuzione nessun server; 2 se la policy non è valida"
 
 #: docs/agility/central-server.md
 msgid "`status` shows:"
-msgstr ""
+msgstr "`status` mostra:"
 
 #: docs/agility/central-server.md
 msgid "A program stands, with each policy: `applied` (the version published is in force there), `deprecated` (the deprecated version was taken: it no longer applies the policy), `refused` (and why), `kept` (no longer given to it, and kept, and why: with signatures, only a signed deprecation takes a policy away; or its line is gone and it can no longer read its policies), or `pending` (no answer for the version published yet)."
-msgstr ""
+msgstr "Un programma, con ogni policy, è: `applied` (lì è in vigore la versione pubblicata), `deprecated` (si è accettata la versione deprecata: non applica più la policy), `refused` (e perché), `kept` (non gli si dà più, e la mantiene, e perché: con le firme, solo una deprecazione firmata toglie una policy; oppure la sua riga non c'è più e non può più leggere le sue policy), o `pending` (nessuna risposta ancora per la versione pubblicata)."
 
 #: docs/agility/central-server.md
 msgid "A signed policy taken from a program while it is not connected is kept there, and the program says so (`on_change`), but `status.json` does not: the server only asks for a policy back on a connection where it sent it."
-msgstr ""
+msgstr "Una policy firmata tolta a un programma mentre non è connesso lì si mantiene, e il programma lo dice (`on_change`), ma `status.json` no: il server chiede indietro una policy solo su una connessione in cui l'ha inviata."
 
 #: docs/agility/central-server.md
 msgid "Asking what the KMSs can do"
-msgstr ""
+msgstr "Chiedere cosa possono fare i KMS"
 
 #: docs/agility/central-server.md
 msgid "`check` asks before a policy is published. The file need not be in the folder, nor signed. No program applies it, and nothing is made on a KMS ([what the answers mean](1))."
-msgstr ""
+msgstr "`check` chiede prima di pubblicare una policy. Il file non ha bisogno di essere nella cartella, né di essere firmato. Nessun programma la applica, e in un KMS non si crea nulla ([cosa significano le risposte](1))."
 
 #: docs/agility/central-server.md
 msgid "A program is shown even if it has nothing to say:"
-msgstr ""
+msgstr "Un programma si mostra anche se non ha nulla da dire:"
 
 #: docs/agility/central-server.md
 msgid "It shows"
-msgstr ""
+msgstr "Mostra"
 
 #: docs/agility/central-server.md
 msgid "Fails the command"
-msgstr ""
+msgstr "Fa dare un errore al comando"
 
 #: docs/agility/central-server.md
 msgid "its KMSs, each apart"
-msgstr ""
+msgstr "i suoi KMS, ognuno separato"
 
 #: docs/agility/central-server.md
 msgid "The program registered them (`store.check_with(name, connect)` in Rust, [its like in each language](1)) and checked them"
-msgstr ""
+msgstr "Il programma li ha registrati (`store.check_with(name, connect)` in Rust, [l'equivalente in ogni linguaggio](1)) e li ha controllati"
 
 #: docs/agility/central-server.md
 msgid "if a recipe is *no*"
-msgstr ""
+msgstr "se una ricetta è *no*"
 
 #: docs/agility/central-server.md
 msgid "That KMS cannot be reached, or refused the *Query*; or its report is of a later version of the library. Only the kind of failure is told (the settings, the connection, TLS, a timeout...): the whole error is in the log of the program"
-msgstr ""
+msgstr "Quel KMS non si raggiunge, o ha rifiutato la *Query*; oppure il suo rapporto è di una versione successiva della libreria. Si comunica solo il tipo di errore (le impostazioni, la connessione, TLS, un timeout...): l'errore intero è nel log del programma"
 
 #: docs/agility/central-server.md
 msgid "The program registered none"
-msgstr ""
+msgstr "Il programma non ne ha registrato nessuno"
 
 #: docs/agility/central-server.md
 msgid "An older version of the library, or another program"
-msgstr ""
+msgstr "Una versione più vecchia della libreria, o un altro programma"
 
 #: docs/agility/central-server.md
 msgid "The program's version of the library does not accept it"
-msgstr ""
+msgstr "La versione della libreria del programma non la accetta"
 
 #: docs/agility/central-server.md
 msgid "It refused the question, or its answer cannot be read. Or it was not asked: it still listens, but `clients.yaml` gives it no line any more, and it is sent no policy, the one under check neither"
-msgstr ""
+msgstr "Ha rifiutato la domanda, o la sua risposta non si può leggere. Oppure non gli si è chiesto: è ancora in ascolto, ma `clients.yaml` non gli dà più nessuna riga, e non gli si invia nessuna policy, nemmeno quella che si controlla"
 
 #: docs/agility/central-server.md
 msgid "It did not answer within `--wait`. A KMS that does not respond takes as long as its client waits (30 seconds by default): give it more"
-msgstr ""
+msgstr "Non ha risposto entro `--wait`. Un KMS che non risponde impiega quanto aspetta il suo client (30 secondi di default): dagli di più"
 
 #: docs/agility/central-server.md
 msgid "The server knows the program, from a connection it had since it started or from a name without `*` in `clients.yaml`, and it does not listen now"
-msgstr ""
+msgstr "Il server conosce il programma, da una connessione che ha avuto da quando si è avviato o da un nome senza `*` in `clients.yaml`, e ora non è in ascolto"
 
 #: docs/agility/central-server.md
 msgid "How it travels:"
-msgstr ""
+msgstr "Come viaggia:"
 
 #: docs/agility/central-server.md
 msgid "The command asks the server"
-msgstr ""
+msgstr "Il comando chiede al server"
 
 #: docs/agility/central-server.md
 msgid "A file in `checks/`, in the state folder: the server takes no orders over the network. The answers come back in another, and both are removed"
-msgstr ""
+msgstr "Un file in `checks/`, nella cartella di stato: il server non accetta ordini dalla rete. Le risposte tornano in un altro, ed entrambi si rimuovono"
 
 #: docs/agility/central-server.md
 msgid "The server asks each program"
-msgstr ""
+msgstr "Il server chiede a ogni programma"
 
 #: docs/agility/central-server.md
 msgid "*Query* with a *Message Extension*, not critical, of the vendor `kmipkit_agility`: one Text String (*Attribute Value*) of JSON, `{\"check\": <text>, \"policy\": <text>}`; `check` is the number of the question, in hexadecimal"
-msgstr ""
+msgstr "*Query* con una *Message Extension*, non critica, del produttore `kmipkit_agility`: una sola Text String (*Attribute Value*) di JSON, `{\"check\": <text>, \"policy\": <text>}`; `check` è il numero della domanda, in esadecimale"
 
 #: docs/agility/central-server.md
 msgid "The program checks"
-msgstr ""
+msgstr "Il programma controlla"
 
 #: docs/agility/central-server.md
 msgid "On a thread of its own, one check at a time, each KMS with a *Query*"
-msgstr ""
+msgstr "In un thread proprio, un controllo alla volta, ogni KMS con una *Query*"
 
 #: docs/agility/central-server.md
 msgid "It answers"
-msgstr ""
+msgstr "Risponde"
 
 #: docs/agility/central-server.md
 msgid "In a *Message Extension* too: `{\"state\": \"pending\"}` until it ends, and the server asks again, 100 milliseconds later and up to a second; then `checked`, with a report for each KMS, `no connections`, or `invalid` and why"
-msgstr ""
+msgstr "Anche in una *Message Extension*: `{\"state\": \"pending\"}` finché non finisce, e il server chiede di nuovo, 100 millisecondi dopo e fino a un secondo; poi `checked`, con un rapporto per ogni KMS, `no connections`, o `invalid` e perché"
 
 #: docs/agility/central-server.md
 msgid "In a Rust program, the same server is `CentralServer` ([in Rust](1)), which also gives what it knows of each program."
-msgstr ""
+msgstr "In un programma Rust, lo stesso server è `CentralServer` ([in Rust](1)), che dà anche ciò che sa di ogni programma."
 
 #: docs/agility/central-server.md
 msgid "Writing policies"
-msgstr ""
+msgstr "Scrivere le policy"
 
 #: docs/agility/central-server.md
 msgid "Whoever administers the policies writes them in the server's folder, as for a store of a folder:"
-msgstr ""
+msgstr "Chi amministra le policy le scrive nella cartella del server, come per un archivio in una cartella:"
 
 #: docs/agility/central-server.md
 msgid "**One file per policy**, named as you like, ending in `.yaml` or `.yml`: the policy is the `name:` inside. Two files that say the same name are both left out, and logged, and the version published stays. Files in folders of the folder are not read. A link to a file is read as the file (as Kubernetes mounts a ConfigMap); a folder, a pipe or anything else that is not a file is left out, and logged once."
-msgstr ""
+msgstr "**Un file per ogni policy**, con il nome che vuoi, che finisca in `.yaml` o `.yml`: la policy è il `name:` al suo interno. Due file che dicono lo stesso nome si lasciano fuori entrambi, e si registra nel log, e resta la versione pubblicata. I file nelle cartelle della cartella non si leggono. Un link a un file si legge come il file (come Kubernetes monta una ConfigMap); una cartella, una pipe o qualsiasi altra cosa che non è un file si lascia fuori, e si registra una volta nel log."
 
 #: docs/agility/central-server.md
 msgid "**Write a new version whole**: to another file in the folder, whose name does not end in `.yaml` or `.yml` (`.payments.yaml.new`), then renamed over the old one. A file read half written is invalid at best. So too with `clients.yaml`. On Windows the rename fails with \"access denied\" if it falls on the moment the server reads the file: try again a moment later, as the examples do, for up to a second."
-msgstr ""
+msgstr "**Scrivi intera una nuova versione**: in un altro file della cartella, il cui nome non finisca in `.yaml` o `.yml` (`.payments.yaml.new`), che poi si rinomina al posto del vecchio. Un file letto mentre è scritto a metà nel migliore dei casi non è valido. Lo stesso con `clients.yaml`. Su Windows il cambio di nome non riesce con \"access denied\" se cade nel momento in cui il server legge il file: prova di nuovo un momento dopo, come fanno gli esempi, per al massimo un secondo."
 
 #: docs/agility/central-server.md
 msgid "**Each new version is checked** before it is published: an invalid file is logged once and left out, and the version published stays. With `--trusted`, an unsigned one too."
-msgstr ""
+msgstr "**Ogni nuova versione si controlla** prima di pubblicarla: un file non valido si registra una volta nel log e si lascia fuori, e resta la versione pubblicata. Con `--trusted`, anche uno non firmato."
 
 #: docs/agility/central-server.md
 msgid "**Each version is an object of its own**: its *Unique Identifier* is the name and the start of its SHA-256 (`payments-26cb2313bcb69d98`)."
-msgstr ""
+msgstr "**Ogni versione è un oggetto a sé**: il suo *Unique Identifier* è il nome e l'inizio del suo SHA-256 (`payments-26cb2313bcb69d98`)."
 
 #: docs/agility/central-server.md
 msgid "**Who is given what is `clients.yaml`**, in the same folder ([its format](1)): the first line whose `cn` matches the Common Name of a program's certificate decides. It is read again with the folder: what a change gives a program that listens is sent to it, and what it takes away, told (*Notify*). Assignments that name a policy that is not published (no file says it, or its file is not valid) are not put in force: logged, and the last valid ones stay."
-msgstr ""
+msgstr "**A chi si dà cosa è `clients.yaml`**, nella stessa cartella ([il suo formato](1)): decide la prima riga il cui `cn` corrisponde al Common Name del certificato di un programma. Si rilegge con la cartella: ciò che una modifica dà a un programma in ascolto gli si invia, e ciò che toglie glielo si comunica (*Notify*). Le assegnazioni che indicano una policy che non è pubblicata (non la dice nessun file, o il suo file non è valido) non si mettono in vigore: si registra nel log, e restano le ultime valide."
 
 #: docs/agility/central-server.md
 msgid "**A file removed** takes nothing away: while the assignments name it, its last version stays published, and assignments may still name it. To take a policy away from the programs, deprecate it (`deprecate`, which writes a new version with `deprecated: true`), or take it out of their lines. Nothing is deleted: `restore` brings it back."
-msgstr ""
+msgstr "**Un file rimosso** non toglie nulla: finché le assegnazioni la indicano, la sua ultima versione resta pubblicata, e le assegnazioni possono ancora indicarla. Per togliere una policy ai programmi, deprecala (`deprecate`, che scrive una nuova versione con `deprecated: true`), o toglila dalle loro righe. Non si elimina nulla: `restore` la riporta."
 
 #: docs/agility/central-server.md
 msgid "**The serial never goes down**: a version whose `serial` is below that of the version published last (with `--trusted`, also the same) is not published: an old file put back by mistake. The server remembers the last across restarts, from its journal."
-msgstr ""
+msgstr "**Il seriale non scende mai**: una versione il cui `serial` è sotto quello dell'ultima versione pubblicata (con `--trusted`, anche uguale) non si pubblica: un vecchio file rimesso al suo posto per sbaglio. Il server ricorda l'ultimo attraverso i riavvii, dal suo journal."
 
 #: docs/agility/central-server.md
 msgid "**A restart takes nothing away either**: if, when it starts, the file of a policy is wrong, older, gone while the assignments name it, or one of two with its name, the version published last is published again from the history, and the log says so. A journal whose last line was cut short (the server stopped while writing it) loses that line, with a warning."
-msgstr ""
+msgstr "**Nemmeno un riavvio toglie nulla**: se, quando si avvia, il file di una policy è sbagliato, è più vecchio, non c'è più mentre le assegnazioni la indicano, o è uno di due con il suo nome, l'ultima versione pubblicata si pubblica di nuovo dalla storia, e il log lo dice. Un journal la cui ultima riga è rimasta troncata (il server si è fermato mentre la scriveva) perde quella riga, con un avviso."
 
 #: docs/agility/central-server.md
 msgid "**Raise `serial`** with every version if the programs ask for signed policies: they refuse a version that is not later than theirs."
-msgstr ""
+msgstr "**Aumenta `serial`** a ogni versione se i programmi chiedono policy firmate: rifiutano una versione che non è successiva alla loro."
 
 #: docs/agility/central-server.md
 msgid "The server accepts no policy over the network: whoever can write in its folder decides, and nobody else."
-msgstr ""
+msgstr "Il server non accetta nessuna policy dalla rete: decide chi può scrivere nella sua cartella, e nessun altro."
 
 #: docs/agility/central-server.md
 msgid "What the server keeps"
-msgstr ""
+msgstr "Cosa conserva il server"
 
 #: docs/agility/central-server.md
 msgid "The server writes nothing but its state folder: `--state`, `.state` in the folder of the policies by default. If that folder cannot be written in (a Kubernetes ConfigMap is read only), give it another one with `--state`: it does not start without one it can write in."
-msgstr ""
+msgstr "Il server non scrive nulla tranne la sua cartella di stato: `--state`, di default `.state` nella cartella delle policy. Se in quella cartella non si può scrivere (una ConfigMap di Kubernetes è di sola lettura), dagliene un'altra con `--state`: non si avvia senza una in cui possa scrivere."
 
 #: docs/agility/central-server.md
 msgid "**`history/`**: each version published, byte for byte, signature included, named by its serial and the start of its SHA-256. Plain files: open them, compare them, copy them. Nothing is removed from it; whoever administers the server prunes it if it grows."
-msgstr ""
+msgstr "**`history/`**: ogni versione pubblicata, byte per byte, firma compresa, con il nome del suo seriale e l'inizio del suo SHA-256. Semplici file: aprili, confrontali, copiali. Non se ne rimuove nulla; se cresce, la sfoltisce chi amministra il server."
 
 #: docs/agility/central-server.md
 msgid "A version that cannot be written there is **not published**: the last one stays, the log and `status` say why, and it is tried again at each read."
-msgstr ""
+msgstr "Una versione che lì non si può scrivere **non si pubblica**: resta l'ultima, il log e `status` dicono perché, e si prova di nuovo a ogni lettura."
 
 #: docs/agility/central-server.md
 msgid "**`journal.jsonl`**: a line for each version published: when, the policy, the version, its serial, whether it is a deprecation, and the file it came from. The server reads it at start to know the last serial of each policy."
-msgstr ""
+msgstr "**`journal.jsonl`**: una riga per ogni versione pubblicata: quando, la policy, la versione, il suo seriale, se è una deprecazione, e il file da cui è venuta. Il server lo legge all'avvio per sapere l'ultimo seriale di ogni policy."
 
 #: docs/agility/central-server.md
 msgid "**`status.json`**: what the server knows now (below), rewritten whole within a second of each change. On Windows it cannot be while another program has it open: read it and close it."
-msgstr ""
+msgstr "**`status.json`**: ciò che sa ora il server (qui sotto), riscritto intero entro un secondo da ogni modifica. Su Windows non si può mentre un altro programma lo tiene aperto: leggilo e chiudilo."
 
 #: docs/agility/central-server.md
 msgid "**`checks/`**: the questions of the command `check` and their answers, for as long as they last. A question (`*.question.json`) that cannot be read is removed with a line in the log; any other file left there for two hours is removed too."
-msgstr ""
+msgstr "**`checks/`**: le domande del comando `check` e le loro risposte, per quanto durano. Una domanda (`*.question.json`) che non si può leggere si rimuove con una riga nel log; si rimuove anche qualsiasi altro file lasciato lì per due ore."
 
 #: docs/agility/central-server.md
 msgid "A version is **in force** if it is the last of its policy and not deprecated, **deprecated** if it is the last and says so, and **replaced** otherwise: all three are read off the journal."
-msgstr ""
+msgstr "Una versione è **in vigore** se è l'ultima della sua policy e non è deprecata, **deprecata** se è l'ultima e lo dice, e **sostituita** altrimenti: tutte e tre le cose si leggono dal journal."
 
 #: docs/agility/central-server.md
 msgid "What the server knows of each program"
-msgstr ""
+msgstr "Cosa sa il server di ogni programma"
 
 #: docs/agility/central-server.md
 msgid "For each connection: who opened it (the subject of its certificate), from where, whether it is open, whether it listens, the policies its line of `clients.yaml` gives it (none, if no line matches: it was refused), and, for each policy, the version last sent and the answer: in force, refused and why, kept, or not delivered because the connection ended. `clients()` gives all of it, in every language. `status` and `status.json` have the programs that listen or were refused: who each is, whether it is connected and since when, the line of `clients.yaml` that decides for it, and where it stands with each policy; not from where it connects. The last 256 connections that ended are kept too."
-msgstr ""
+msgstr "Per ogni connessione: chi l'ha aperta (il soggetto del suo certificato), da dove, se è aperta, se è in ascolto, le policy che le dà la sua riga di `clients.yaml` (nessuna, se non corrisponde nessuna riga: si è rifiutata), e, per ogni policy, l'ultima versione inviata e la risposta: in vigore, rifiutata e perché, mantenuta, o non consegnata perché la connessione è terminata. `clients()` dà tutto questo, in ogni linguaggio. `status` e `status.json` hanno i programmi che sono in ascolto o si sono rifiutati: chi è ognuno, se è connesso e da quando, la riga di `clients.yaml` che decide per esso, e a che punto è con ogni policy; non da dove si connette. Si conservano anche le ultime 256 connessioni terminate."
 
 #: docs/agility/central-server.md
 msgid "A program reads its policies from the server with `Source::central(connect)` instead of `Source::kmip(connect, names)`, where `connect` opens a connection to the server ([in Rust](1)). Two connections, both opened by the program, so that firewalls and NAT are no obstacle."
-msgstr ""
+msgstr "Un programma legge le sue policy dal server con `Source::central(connect)` invece di `Source::kmip(connect, names)`, dove `connect` apre una connessione al server ([in Rust](1)). Due connessioni, entrambe aperte dal programma, quindi i firewall e il NAT non sono un ostacolo."
 
 #: docs/agility/central-server.md
 msgid "**When the connection is lost**, the store opens it again after a wait that doubles from 1 second to 5 minutes, less a random part of up to half, so that a thousand programs do not all come back at once. The waits are a setting of the store. If the first attempt fails, the policies [cannot be had](1) until one works: with \"refuse\", that can be as long as the longest wait after the server is back."
-msgstr ""
+msgstr "**Quando la connessione si perde**, l'archivio la apre di nuovo dopo un'attesa che raddoppia da 1 secondo a 5 minuti, meno una parte casuale fino alla metà, perché mille programmi non tornino tutti insieme. Le attese sono un'impostazione dell'archivio. Se il primo tentativo non riesce, le policy [non si possono avere](1) finché non ne riesce uno: con \"refuse\", può durare quanto l'attesa più lunga dopo che il server è tornato."
 
 #: docs/agility/central-server.md
 msgid "**A server that says nothing** for longer than the client's timeout (30 seconds by default) is taken for gone, and the connection opened again: keep `--ping` well under it."
-msgstr ""
+msgstr "**Un server che non dice nulla** per più del timeout del client (30 secondi di default) si considera perso, e la connessione si apre di nuovo: tieni `--ping` ben al di sotto."
 
 #: docs/agility/central-server.md
 msgid "**The server's certificate** must be one the program's client trusts, for the name it connects to."
-msgstr ""
+msgstr "**Il certificato del server** deve essere uno che il client del programma considera attendibile, per il nome a cui si connette."
 
 #: docs/agility/central-server.md
 msgid "**A store that is closed**, or let go with no guard of it in use, refuses what the server sends from then on; the server closes its connection at its next question."
-msgstr ""
+msgstr "**Un archivio che si chiude**, o che si lascia senza che sia in uso nessuna sua guardia, rifiuta da quel momento ciò che invia il server; il server chiude la sua connessione alla sua domanda successiva."
 
 #: docs/agility/central-server.md
 msgid "**Whoever controls the server, or its folder, controls the cryptography of every program that listens to it.** Give each program a [floor](1) of what must never be allowed, and sign the policies ([signed policies](2)) with a key the server does not hold: then a server taken can only send what was signed, and no older version than the one in force."
-msgstr ""
+msgstr "**Chi controlla il server, o la sua cartella, controlla la crittografia di ogni programma che lo ascolta.** Dai a ogni programma una [policy minima](1) di ciò che non si deve mai permettere, e firma le policy ([policy firmate](2)) con una chiave che il server non ha: allora un server compromesso può inviare solo ciò che si è firmato, e nessuna versione più vecchia di quella in vigore."
 
 #: docs/agility/central-server.md
 msgid "**Mutual TLS**: the server accepts only programs whose certificate is signed by an authority of `--ca`, and the programs only a server their client trusts. From 1.5.1 on, every connection makes a whole handshake: the server gives no TLS ticket and keeps no session, so the certificate, its dates and its authority are looked at each time. In the other languages this is in the native library, which has to be `kmipkit_agility_c` 1.5.1 or newer. In Rust, a listener that accepts anyone (`insecure_accept_anyone`) keeps the server from starting."
-msgstr ""
+msgstr "**TLS reciproco**: il server accetta solo programmi il cui certificato è firmato da un'autorità di `--ca`, e i programmi solo un server che il loro client considera attendibile. Dalla 1.5.1, ogni connessione fa un handshake intero: il server non dà nessun ticket TLS e non conserva nessuna sessione, quindi il certificato, le sue date e la sua autorità si guardano ogni volta. Negli altri linguaggi questo è nella libreria nativa, che deve essere `kmipkit_agility_c` 1.5.1 o più recente. In Rust, un listener che accetta chiunque (`insecure_accept_anyone`) impedisce al server di avviarsi."
 
 #: docs/agility/central-server.md
 msgid "**A program sees only the policies its line gives it**: it cannot list or read the others. Who a program is, is the Common Name of its certificate, so whoever signs the certificates decides who is who: use an authority of its own for the programs of the policy server, not the one of the KMS. A program can answer as it likes, and its answers are kept under its certificate's subject."
-msgstr ""
+msgstr "**Un programma vede solo le policy che gli dà la sua riga**: non può elencare né leggere le altre. Chi è un programma lo dice il Common Name del suo certificato, quindi chi firma i certificati decide chi è chi: per i programmi del server delle policy usa un'autorità propria, non quella del KMS. Un programma può rispondere come vuole, e le sue risposte si conservano sotto il soggetto del suo certificato."
 
 #: docs/agility/central-server.md
 msgid "**A check tells the server what KMSs a program uses**: the name it gave each, the product and the version, or the kind of failure if it could not be asked: never the text of the error, which may have paths and addresses of the program. Only those it registered with `check_with`, and a program that registers none tells nothing. Whoever can write in the state folder can ask. A program's answer is not trusted: at most 1 MiB of it is read, and it is shown with its control characters escaped."
-msgstr ""
+msgstr "**Un controllo dice al server quali KMS usa un programma**: il nome che ha dato a ognuno, il prodotto e la versione, o il tipo di errore se non gli si è potuto chiedere: mai il testo dell'errore, che può contenere percorsi e indirizzi del programma. Solo quelli che ha registrato con `check_with`, e un programma che non ne registra nessuno non dice nulla. Può chiedere chiunque possa scrivere nella cartella di stato. Della risposta di un programma non ci si fida: se ne legge al massimo 1 MiB, e si mostra dopo aver fatto l'escape dei suoi caratteri di controllo."
 
 #: docs/agility/central-server.md
 msgid "**A connection that says nothing is closed**: within 5 seconds if its TLS handshake has not ended (`--handshake-timeout`, all told, however its bytes are spread), within 10 if it has and sends no request (`--timeout`), within 120 if it has begun one and its bytes trickle (`--message-timeout`), and when it does not answer the server's question if it listens. At most 64 handshakes are made at once, 8 from one address (of IPv6, one network of 64 bits); a connection past those is closed at once. Many addresses can still take them all for 5 seconds at a time: keep the port behind a firewall where others than the programs can reach it."
-msgstr ""
+msgstr "**Una connessione che non dice nulla si chiude**: entro 5 secondi se il suo handshake TLS non è finito (`--handshake-timeout`, in tutto, comunque siano distribuiti i suoi byte), entro 10 se è finito e non invia nessuna richiesta (`--timeout`), entro 120 se ne ha cominciata una e i suoi byte arrivano a goccia a goccia (`--message-timeout`), e, se è in ascolto, quando non risponde alla domanda del server. Si fanno al massimo 64 handshake insieme, 8 da un solo indirizzo (in IPv6, una rete di 64 bit); una connessione oltre questi si chiude subito. Molti indirizzi possono comunque occuparli tutti per 5 secondi alla volta: tieni la porta dietro un firewall dove possano raggiungerla altri oltre ai programmi."
 
 #: docs/agility/central-server.md
 msgid "A policy in the client is a guard rail for the program, not a security boundary ([what a policy is not](1))."
-msgstr ""
+msgstr "Una policy nel client è una protezione dagli errori per il programma, non un confine di sicurezza ([cosa non è una policy](1))."
 
 #: docs/agility/central-server.md
 msgid "It is small on purpose: one thread and one TLS connection per program that listens, plus one per program that reads, closed when left idle. It suits hundreds or a few thousands of programs, not a hundred thousand. Past `--max-connections`, new connections wait; the system's limit of open files must allow them (on Linux and macOS, `ulimit -n`: 1024 by default on many systems, about 500 programs). After an error accepting (out of open files, say), the server pauses, up to a second, and logs it once. Each server reads its own folder: two servers behind one name need the same folder, copied or shared, and a program listens to one of them at a time."
-msgstr ""
+msgstr "È piccolo di proposito: un thread e una connessione TLS per ogni programma in ascolto, più uno per ogni programma che legge, che si chiude se resta inattivo. È adatto a centinaia o a qualche migliaio di programmi, non a centomila. Oltre `--max-connections`, le nuove connessioni aspettano; deve permetterle il limite di file aperti del sistema (su Linux e macOS, `ulimit -n`: 1024 di default in molti sistemi, circa 500 programmi). Dopo un errore nell'accettare (per esempio, senza più file aperti disponibili), il server fa una pausa, fino a un secondo, e lo registra una volta nel log. Ogni server legge la propria cartella: due server dietro un solo nome hanno bisogno della stessa cartella, copiata o condivisa, e un programma ne ascolta uno alla volta."
 
 #: docs/agility/clients-format.md
 msgid "Who is given which policy: `clients.yaml`"
-msgstr ""
+msgstr "A chi si dà quale policy: `clients.yaml`"
 
 #: docs/agility/clients-format.md
 msgid "The [central server](1) gives each program the policies one line of `clients.yaml` names, and nothing else ([decision 0037](2)). A program is the **Common Name** (CN) of the certificate it connects with: not something it says of itself, so a program cannot choose its own policies. Whoever signs the certificates says who is who."
-msgstr ""
+msgstr "Il [server centrale](1) dà a ogni programma le policy che indica una sola riga di `clients.yaml`, e nient'altro ([decisione 0037](2)). Un programma è il **Common Name** (CN) del certificato con cui si connette: non qualcosa che dice di sé, quindi un programma non può scegliere le proprie policy. Chi firma i certificati dice chi è chi."
 
 #: docs/agility/clients-format.md
 msgid "The file is in the server's folder (or where `--clients` says), next to the policies, and is read again with them. It is required: without a valid one the server does not start."
-msgstr ""
+msgstr "Il file è nella cartella del server (o dove dice `--clients`), accanto alle policy, e si rilegge con esse. È obbligatorio: senza uno valido il server non si avvia."
 
 #: docs/agility/clients-format.md
 msgid "`1`: the version of this format."
-msgstr ""
+msgstr "`1`: la versione di questo formato."
 
 #: docs/agility/clients-format.md
 msgid "The lines, in order."
-msgstr ""
+msgstr "Le righe, in ordine."
 
 #: docs/agility/clients-format.md
 msgid "A Common Name, or a list of them; `*` in one is any text, none included (`pay-*`, `*-eu`, `*`). Quote `\"*\"` alone: YAML reads a bare `*` as something else."
-msgstr ""
+msgstr "Un Common Name, o un elenco di essi; `*` in uno è qualsiasi testo, anche nessuno (`pay-*`, `*-eu`, `*`). Metti tra virgolette `\"*\"` da solo: YAML legge un `*` senza virgolette come qualcos'altro."
 
 #: docs/agility/clients-format.md
 msgid "The names of the policies given (the `name:` inside each), one or a list, each once; `[]` for none."
-msgstr ""
+msgstr "I nomi delle policy che si danno (il `name:` al loro interno), una o un elenco, ognuna una volta sola; `[]` per nessuna."
 
 #: docs/agility/clients-format.md
 msgid "A key the format does not have is a mistake, as in a policy. An editor checks the file as it is typed with its JSON Schema, named in its first line ([editors](1)):"
-msgstr ""
+msgstr "Una chiave che il formato non ha è uno sbaglio, come in una policy. Un editor controlla il file mentre si scrive con il suo JSON Schema, indicato nella sua prima riga ([editor](1)):"
 
 #: docs/agility/clients-format.md
 msgid "A whole folder, with its policies, is among the [samples](1): [`by-client/`](2)."
-msgstr ""
+msgstr "Un'intera cartella, con le sue policy, è tra gli [esempi](1): [`by-client/`](2)."
 
 #: docs/agility/clients-format.md
 msgid "How a program's line is found"
-msgstr ""
+msgstr "Come si trova la riga di un programma"
 
 #: docs/agility/clients-format.md
 msgid "**From the top, the first line whose `cn` matches decides, and only that one.** What a program is given is read off one line: nothing is added up or taken out."
-msgstr ""
+msgstr "**Dall'alto, decide la prima riga il cui `cn` corrisponde, e solo quella.** Ciò che si dà a un programma si legge da una sola riga: non si aggiunge né si toglie nulla."
 
 #: docs/agility/clients-format.md
 msgid "**To keep a policy from a program**, give it a line of its own, higher up, without that policy."
-msgstr ""
+msgstr "**Per non dare una policy a un programma**, dagli una riga propria, più in alto, senza quella policy."
 
 #: docs/agility/clients-format.md
 msgid "**To give a program policies of its own**, a line of its own, higher up, with them."
-msgstr ""
+msgstr "**Per dare a un programma policy proprie**, una riga propria, più in alto, con esse."
 
 #: docs/agility/clients-format.md
 msgid "**`policies: []`** gives a program no policy, on purpose: its store applies nothing but its local floor."
-msgstr ""
+msgstr "**`policies: []`** non dà a un programma nessuna policy, di proposito: il suo archivio non applica nulla tranne la sua policy minima locale."
 
 #: docs/agility/clients-format.md
 msgid "**A program that no line matches** is refused: every request but asking who the server is fails with *Permission Denied*, and the connection is closed. Its store fails when it is first asked for a guard, and says why. The server logs it, and shows it among the clients, with no policies."
-msgstr ""
+msgstr "**Un programma a cui non corrisponde nessuna riga** si rifiuta: ogni richiesta, tranne chiedere chi è il server, dà l'errore *Permission Denied*, e la connessione si chiude. Il suo archivio dà un errore la prima volta che gli si chiede una guardia, e dice perché. Il server lo registra nel log, e lo mostra tra i client, senza policy."
 
 #: docs/agility/clients-format.md
 msgid "**A certificate without a Common Name** matches no line, not even `\"*\"`: it is refused."
-msgstr ""
+msgstr "**Un certificato senza un Common Name** non corrisponde a nessuna riga, nemmeno a `\"*\"`: si rifiuta."
 
 #: docs/agility/clients-format.md
 msgid "Names are compared as they are written: `Pay-07` is not `pay-07`."
-msgstr ""
+msgstr "I nomi si confrontano come sono scritti: `Pay-07` non è `pay-07`."
 
 #: docs/agility/clients-format.md
 msgid "When it changes"
-msgstr ""
+msgstr "Quando cambia"
 
 #: docs/agility/clients-format.md
 msgid "The server reads it again every `--every`, with the policies:"
-msgstr ""
+msgstr "Il server lo rilegge ogni `--every`, con le policy:"
 
 #: docs/agility/clients-format.md
 msgid "**A policy given to a program that listens** is sent to it (*Put*), and its store puts it in force with the others."
-msgstr ""
+msgstr "**Una policy che si dà a un programma in ascolto** gli si invia (*Put*), e il suo archivio la mette in vigore con le altre."
 
 #: docs/agility/clients-format.md
 msgid "**A policy no longer given to it** is told (*Notify*): its store reads its set again and stops applying it (`Withdrawn`), or, if the program asks for signed policies, keeps it and says so (`Kept`): only a signed deprecation takes a signed policy away ([the policy format](1)). It also keeps one that the others do not go together without (it fills in what another requires), until they no longer need it."
-msgstr ""
+msgstr "**Una policy che non gli si dà più** si comunica (*Notify*): il suo archivio rilegge il suo insieme e smette di applicarla (`Withdrawn`), o, se il programma chiede policy firmate, la mantiene e lo dice (`Kept`): solo una deprecazione firmata toglie una policy firmata ([il formato di una policy](1)). Mantiene anche una senza la quale le altre non stanno insieme (completa ciò che un'altra richiede), finché queste non ne hanno più bisogno."
 
 #: docs/agility/clients-format.md
 msgid "**A program that only reads** gets the new assignments at its next read."
-msgstr ""
+msgstr "**Un programma che soltanto legge** riceve le nuove assegnazioni alla sua lettura successiva."
 
 #: docs/agility/clients-format.md
 msgid "**A program whose line is gone** is refused from then on, like one that never had one: its store can no longer read its policies, so it treats them as unavailable (`KeepLast` keeps those in force, `Refuse` refuses every request) and says so to the server, which shows them `kept`. To take policies away from a program, give it a line with fewer."
-msgstr ""
+msgstr "**Un programma la cui riga non c'è più** si rifiuta da quel momento, come uno che non l'ha mai avuta: il suo archivio non può più leggere le sue policy, quindi le tratta come non disponibili (`KeepLast` mantiene quelle in vigore, `Refuse` rifiuta ogni richiesta) e lo dice al server, che le mostra come `kept`. Per togliere policy a un programma, dagli una riga con meno policy."
 
 #: docs/agility/clients-format.md
 msgid "Mistakes"
-msgstr ""
+msgstr "Sbagli"
 
 #: docs/agility/clients-format.md
 msgid "A file that cannot be read, is not valid, or names a policy that is not published (no file of the folder says it, or its file is not valid or not signed) is not put in force: the server logs it once and keeps the last valid assignments. A policy file removed, or broken, by mistake takes nothing away: while the assignments in force name it, its last version stays published, and new assignments may still name it. At start, the same mistakes keep the server from starting, and it says the shortest assignments that would do:"
-msgstr ""
+msgstr "Un file che non si può leggere, non è valido, o indica una policy che non è pubblicata (non la dice nessun file della cartella, o il suo file non è valido o non è firmato) non si mette in vigore: il server lo registra una volta nel log e mantiene le ultime assegnazioni valide. Un file di policy rimosso, o rotto, per sbaglio non toglie nulla: finché le assegnazioni in vigore la indicano, la sua ultima versione resta pubblicata, e nuove assegnazioni possono ancora indicarla. All'avvio, gli stessi sbagli impediscono al server di avviarsi, e questo dice le assegnazioni più brevi che andrebbero bene:"
 
 #: docs/agility/clients-format.md
 msgid "`CentralBuilder::clients(path)` sets the file (`CLIENTS_FILE`, `clients.yaml` in the folder, by default), and `CentralServer::clients()` says, for each connection, the policies its line gives it (`ClientReport::policies`; `None` if no line matched) ([in Rust](1))."
-msgstr ""
+msgstr "`CentralBuilder::clients(path)` imposta il file (`CLIENTS_FILE`, `clients.yaml` nella cartella, di default), e `CentralServer::clients()` dice, per ogni connessione, le policy che le dà la sua riga (`ClientReport::policies`; `None` se non corrispondeva nessuna riga) ([in Rust](1))."
 
 #: crates/kmipkit-agility/README.md
 msgid "kmipkit-agility"
-msgstr ""
+msgstr "kmipkit-agility"
 
 #: crates/kmipkit-agility/README.md
 msgid "Crypto-agility for [KMIPKit](1): a policy kept outside the program says how each kind of key is made and what cryptography is refused, so that a program can change algorithms without changing its code."
-msgstr ""
+msgstr "Agilità crittografica per [KMIPKit](1): una policy conservata fuori dal programma dice come si crea ogni tipo di chiave e quale crittografia si rifiuta, perché un programma possa cambiare algoritmi senza cambiare il suo codice."
 
 #: crates/kmipkit-agility/README.md
 msgid "The same code is the crate's documentation, where it is compiled."
-msgstr ""
+msgstr "Lo stesso codice è la documentazione del crate, dove si compila."
 
 #: crates/kmipkit-agility/README.md
 msgid "The policy can be kept up to date by a store instead, from a folder or a KMIP server, refreshed in the background, and optionally only if signed (by any key OpenSSL verifies with):"
-msgstr ""
+msgstr "La policy la può invece mantenere aggiornata un archivio, da una cartella o da un server KMIP, con aggiornamenti in background, e facoltativamente solo se firmata (con qualsiasi chiave con cui OpenSSL verifica):"
 
 #: crates/kmipkit-agility/README.md
 msgid "A central server of policies, `kmipkit-agility-server` (or `CentralServer` in a program), pushes each new version to every program that listens to it (`Source::central`) over standard KMIP, and keeps what each answered. Its command `check` (`Policy::check` in a program) says, before a policy is published, whether each KMS can make the keys it asks for."
-msgstr ""
+msgstr "Un server centrale di policy, `kmipkit-agility-server` (o `CentralServer` in un programma), invia ogni nuova versione a ogni programma che lo ascolta (`Source::central`) su KMIP standard, e conserva ciò che ha risposto ognuno. Il suo comando `check` (`Policy::check` in un programma) dice, prima di pubblicare una policy, se ogni KMS può creare le chiavi che chiede."
 
 #: crates/kmipkit-agility/README.md
 msgid "`Guard::key` finds the key in use by its name, `Guard::rotate` and `rotate_if_due` (`rotate_every: 90 days` in the recipe) give it new material, and `Guard::inventory` says which keys are no longer as the policy says."
-msgstr ""
+msgstr "`Guard::key` trova la chiave in uso con il suo nome, `Guard::rotate` e `rotate_if_due` (`rotate_every: 90 days` nella ricetta) le danno nuovo materiale, e `Guard::inventory` dice quali chiavi non sono più come dice la policy."
 
 #: crates/kmipkit-agility/README.md
 msgid "`certificates` says which certificates of a KMIP server end soon, and `renew_certificate` renews one ([certificates](1)). They need no policy. Nor does the function `inventory`, which says what keys are in it; with both, `Inventory::cbom_with` writes a CycloneDX CBOM."
-msgstr ""
+msgstr "`certificates` dice quali certificati di un server KMIP scadono presto, e `renew_certificate` ne rinnova uno ([certificati](1)). Non hanno bisogno di una policy. Nemmeno la funzione `inventory`, che dice quali chiavi vi sono; con entrambe, `Inventory::cbom_with` scrive un CBOM CycloneDX."
 
 #: crates/kmipkit-agility/README.md
 msgid "The package is optional: without it, KMIPKit sends exactly what it sends today. It is a guard rail for the program, not a security boundary."
-msgstr ""
+msgstr "Il pacchetto è opzionale: senza di esso, KMIPKit invia esattamente ciò che invia oggi. È una protezione dagli errori per il programma, non un confine di sicurezza."
 
 #: crates/kmipkit-agility/README.md
 msgid "[Crypto-agility](1): what a policy says and how it is applied, in every language."
-msgstr ""
+msgstr "[Agilità crittografica](1): cosa dice una policy e come si applica, in ogni linguaggio."
 
 #: crates/kmipkit-agility/README.md
 msgid "[The format of a policy](1), with an example of every kind of rule, and [sample policies](2), from one of five lines to a company's baseline."
-msgstr ""
+msgstr "[Il formato di una policy](1), con un esempio di ogni tipo di regola, e [policy di esempio](2), da una di cinque righe a quella di base di un'azienda."
 
 #: crates/kmipkit-agility/README.md
 msgid "[Policies for standards](1): PCI DSS, NIST SP 800-57, CNSA 2.0 and Spain's ENS, to start from."
-msgstr ""
+msgstr "[Policy per gli standard](1): PCI DSS, NIST SP 800-57, CNSA 2.0 e l'ENS spagnolo, come punto di partenza."
 
 #: crates/kmipkit-agility/README.md
 msgid "[The central server of policies](1): how to run it, and what it does."
-msgstr ""
+msgstr "[Il server centrale delle policy](1): come eseguirlo, e cosa fa."
 
 #: crates/kmipkit-agility/README.md
 msgid "[Crypto-agility in Rust](1): the API, and the examples `policy`, `policy_rollout`, `policy_tag`, `policy_async`, `policy_store`, `policy_from_kmip`, `policy_signed`, `policy_central`, `policy_targeting`, `policy_deprecate`, `policy_check`, `policy_rotate`, `policy_migrate`, `certificate_expiry` and `kms_cbom`."
-msgstr ""
+msgstr "[Agilità crittografica in Rust](1): l'API, e gli esempi `policy`, `policy_rollout`, `policy_tag`, `policy_async`, `policy_store`, `policy_from_kmip`, `policy_signed`, `policy_central`, `policy_targeting`, `policy_deprecate`, `policy_check`, `policy_rotate`, `policy_migrate`, `certificate_expiry` e `kms_cbom`."
 
 #: crates/kmipkit-agility/README.md
 msgid "[Decision 0036](1): why it is a package of its own, and what comes next."
-msgstr ""
+msgstr "[Decisione 0036](1): perché è un pacchetto a sé, e cosa viene dopo."
 
 #: crates/kmipkit-agility-ffi/README.md
 msgid "kmipkit-agility-ffi"
-msgstr ""
+msgstr "kmipkit-agility-ffi"
 
 #: crates/kmipkit-agility-ffi/README.md
 msgid "The C library of [crypto-agility](1): policies kept outside the program, applied to every request a client sends, and keys made as their recipes say, found by name, rotated and migrated, behind the header [`include/kmipkit_agility.h`](2)."
-msgstr ""
+msgstr "La libreria C di [agilità crittografica](1): policy conservate fuori dal programma, applicate a ogni richiesta che invia un client, e chiavi create come dicono le loro ricette, trovate per nome, ruotate e migrate, dietro l'header [`include/kmipkit_agility.h`](2)."
 
 #: crates/kmipkit-agility-ffi/README.md
 msgid "It is a library of its own, `kmipkit_agility_c`, next to the core's `kmipkit_c` ([`crates/kmipkit-ffi`](1)); a program links both. What passes between them is TTLV and values of C, never a type of either."
-msgstr ""
+msgstr "È una libreria a sé, `kmipkit_agility_c`, accanto a `kmipkit_c`, quella principale ([`crates/kmipkit-ffi`](1)); un programma si collega a entrambe. Ciò che passa tra di esse sono TTLV e valori di C, mai un tipo di nessuna delle due."
 
 #: crates/kmipkit-agility-ffi/README.md
 msgid "The guide: [Crypto-agility in C](1). The examples: [`examples/policy.c`](2) (a policy, keys by recipe), [`examples/policy_rollout.c`](3) (a stricter policy tried in warn mode, then enforced), [`examples/policy_signed.c`](4) (only signed policies, and no older version), [`examples/policy_tag.c`](5) (which policies a key was made under), [`examples/policy_async.c`](6) (one guard for an asynchronous pool), [`examples/store.c`](7) (a store of a folder, changed while the program runs), [`examples/policy_from_kmip.c`](8) (a policy kept on the KMS, and replaced), [`examples/central.c`](9) (a central server, and a program that listens to it), [`examples/policy_targeting.c`](10) (which policies each program is given), [`examples/policy_deprecate.c`](11) (a policy deprecated, and restored), [`examples/policy_check.c`](12) (whether the KMSs can make the keys of a policy), [`examples/policy_rotate.c`](13) (a key by its name, rotated, and the inventory), [`examples/policy_migrate.c`](14) (a key and its data moved to what the policy says now, and two signatures), [`examples/certificate_expiry.c`](15) (the certificates that expire soon, and their renewal) and [`examples/kms_cbom.c`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests ([`tests/c.rs`](17)) build a C program with both libraries, shared and static, under the sanitizers, and run it against the fake server of the core's tests. Changes: [CHANGELOG.md](18)."
-msgstr ""
+msgstr "La guida: [Agilità crittografica in C](1). Gli esempi: [`examples/policy.c`](2) (una policy, chiavi per ricetta), [`examples/policy_rollout.c`](3) (una policy più rigorosa provata in modalità di avviso, poi applicata), [`examples/policy_signed.c`](4) (solo policy firmate, e nessuna versione più vecchia), [`examples/policy_tag.c`](5) (sotto quali policy è stata creata una chiave), [`examples/policy_async.c`](6) (una sola guardia per un pool asincrono), [`examples/store.c`](7) (un archivio in una cartella, cambiata mentre il programma è in esecuzione), [`examples/policy_from_kmip.c`](8) (una policy conservata nel KMS, e sostituita), [`examples/central.c`](9) (un server centrale, e un programma che lo ascolta), [`examples/policy_targeting.c`](10) (quali policy si danno a ogni programma), [`examples/policy_deprecate.c`](11) (una policy deprecata, e ripristinata), [`examples/policy_check.c`](12) (se i KMS possono creare le chiavi di una policy), [`examples/policy_rotate.c`](13) (una chiave con il suo nome, ruotata, e l'inventario), [`examples/policy_migrate.c`](14) (una chiave e i suoi dati portati a ciò che dice ora la policy, e due firme), [`examples/certificate_expiry.c`](15) (i certificati che scadono presto, e il loro rinnovo) e [`examples/kms_cbom.c`](16) (le chiavi e i certificati del KMS in un CBOM, senza policy). I test ([`tests/c.rs`](17)) compilano un programma C con entrambe le librerie, condivise e statiche, con i sanitizer, e lo eseguono contro il server simulato dei test della libreria principale. Modifiche: [CHANGELOG.md](18)."
 
 #: crates/kmipkit-agility-ffi/README.md
 msgid "Released as an archive per platform, `kmipkit_agility_c-X.Y.Z-<platform>`, tagged `c-agility-vX.Y.Z` ([how to use it](1))."
-msgstr ""
+msgstr "Pubblicata come un archivio per piattaforma, `kmipkit_agility_c-X.Y.Z-<platform>`, con il tag `c-agility-vX.Y.Z` ([come usarla](1))."
 
 #: bindings/java-agility/README.md
 msgid "kmipkit-agility for Java"
-msgstr ""
+msgstr "kmipkit-agility per Java"
 
 #: bindings/java-agility/README.md
 msgid "[Crypto-agility](1) in Java: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). Maven coordinates `io.github.kmipkit:kmipkit-agility`, package `io.github.kmipkit.agility`."
-msgstr ""
+msgstr "[Agilità crittografica](1) in Java: policy conservate fuori dal programma, applicate a ogni richiesta che invia un client, chiavi create come dicono le loro ricette, ruotate, migrate ed elencate, e policy mantenute aggiornate da una cartella, da un KMS o da un [server centrale](2). Coordinate Maven `io.github.kmipkit:kmipkit-agility`, pacchetto `io.github.kmipkit.agility`."
 
 #: bindings/java-agility/README.md
 msgid "It is a package of its own, next to the core's jar ([`bindings/java`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as the core's jar runs on `kmipkit_c`. From 1.1.0 on each jar carries its library for the five platforms of a release (up to 1.0.0 both came as archives of the releases of the two C libraries); the jar is on Maven Central ([how to use it](3))."
-msgstr ""
+msgstr "È un pacchetto a sé, accanto al jar principale ([`bindings/java`](1)), di cui non ha bisogno un programma che non usa l'agilità crittografica. Funziona sulla libreria C di agilità crittografica, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), come il jar principale funziona su `kmipkit_c`. Dalla 1.1.0 ogni jar contiene la sua libreria per le cinque piattaforme di una release (fino alla 1.0.0 entrambe arrivavano come archivi delle release delle due librerie C); il jar è su Maven Central ([come usarlo](3))."
 
 #: bindings/java-agility/README.md
 msgid "The guide: [Crypto-agility in Java](1). The examples: [`examples/PolicyExample.java`](2) (a policy, keys by recipe), [`examples/PolicyRolloutExample.java`](3) (a stricter policy tried in warn mode, then enforced), [`examples/PolicySignedExample.java`](4) (only signed policies, and no older version), [`examples/PolicyTagExample.java`](5) (which policies a key was made under), [`examples/PolicyAsyncExample.java`](6) (one guard for an asynchronous pool), [`examples/StoreExample.java`](7) (a store of a folder, changed while the program runs), [`examples/PolicyFromKmipExample.java`](8) (a policy kept on the KMS, and replaced), [`examples/CentralExample.java`](9) (a central server, and a program that listens to it), [`examples/PolicyTargetingExample.java`](10) (which policies each program is given), [`examples/PolicyDeprecateExample.java`](11) (a policy deprecated, and restored), [`examples/PolicyCheckExample.java`](12) (whether the KMSs can make the keys of a policy), [`examples/PolicyRotateExample.java`](13) (a key by its name, its rotation and the inventory), [`examples/PolicyMigrateExample.java`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/CertificateExpiryExample.java`](15) (the certificates that expire soon, and their renewal) and [`examples/KmsCbomExample.java`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
-msgstr ""
+msgstr "La guida: [Agilità crittografica in Java](1). Gli esempi: [`examples/PolicyExample.java`](2) (una policy, chiavi per ricetta), [`examples/PolicyRolloutExample.java`](3) (una policy più rigorosa provata in modalità di avviso, poi applicata), [`examples/PolicySignedExample.java`](4) (solo policy firmate, e nessuna versione più vecchia), [`examples/PolicyTagExample.java`](5) (sotto quali policy è stata creata una chiave), [`examples/PolicyAsyncExample.java`](6) (una sola guardia per un pool asincrono), [`examples/StoreExample.java`](7) (un archivio in una cartella, cambiata mentre il programma è in esecuzione), [`examples/PolicyFromKmipExample.java`](8) (una policy conservata nel KMS, e sostituita), [`examples/CentralExample.java`](9) (un server centrale, e un programma che lo ascolta), [`examples/PolicyTargetingExample.java`](10) (quali policy si danno a ogni programma), [`examples/PolicyDeprecateExample.java`](11) (una policy deprecata, e ripristinata), [`examples/PolicyCheckExample.java`](12) (se i KMS possono creare le chiavi di una policy), [`examples/PolicyRotateExample.java`](13) (una chiave con il suo nome, la sua rotazione e l'inventario), [`examples/PolicyMigrateExample.java`](14) (una chiave di un'altra lunghezza, i suoi dati cifrati di nuovo, e due firme), [`examples/CertificateExpiryExample.java`](15) (i certificati che scadono presto, e il loro rinnovo) e [`examples/KmsCbomExample.java`](16) (le chiavi e i certificati del KMS in un CBOM, senza policy). I test eseguono il pacchetto e gli esempi contro il server simulato dei test della libreria principale, e controllano che la guida mostri ciò che ha il pacchetto. Modifiche: [CHANGELOG.md](17)."
 
 #: bindings/csharp-agility/README.md
 msgid "KmipKit.Agility for C#"
-msgstr ""
+msgstr "KmipKit.Agility per C#"
 
 #: bindings/csharp-agility/README.md
 msgid "[Crypto-agility](1) in C#: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The NuGet package, the assembly and the namespace are `KmipKit.Agility`."
-msgstr ""
+msgstr "[Agilità crittografica](1) in C#: policy conservate fuori dal programma, applicate a ogni richiesta che invia un client, chiavi create come dicono le loro ricette, ruotate, migrate ed elencate, e policy mantenute aggiornate da una cartella, da un KMS o da un [server centrale](2). Il pacchetto NuGet, l'assembly e il namespace sono `KmipKit.Agility`."
 
 #: bindings/csharp-agility/README.md
 msgid "It is a package of its own, next to the core's ([`KmipKit`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as `KmipKit` runs on `kmipkit_c`; the environment variable `KMIPKIT_AGILITY_LIBRARY` names its file. From 1.1.0 on each package carries its library for the five platforms of a release; up to 1.0.0 both came as archives, one per platform, of the releases of the two C libraries."
-msgstr ""
+msgstr "È un pacchetto a sé, accanto a quello principale ([`KmipKit`](1)), di cui non ha bisogno un programma che non usa l'agilità crittografica. Funziona sulla libreria C di agilità crittografica, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), come `KmipKit` funziona su `kmipkit_c`; la variabile d'ambiente `KMIPKIT_AGILITY_LIBRARY` ne indica il file. Dalla 1.1.0 ogni pacchetto contiene la sua libreria per le cinque piattaforme di una release; fino alla 1.0.0 entrambe arrivavano come archivi, uno per piattaforma, delle release delle due librerie C."
 
 #: bindings/csharp-agility/README.md
 msgid "The guide: [Crypto-agility in C#](1). The examples, in [`examples/`](2): `PolicyExample` (a policy, keys by recipe), `PolicyRolloutExample` (a stricter policy tried in warn mode, then enforced), `PolicySignedExample` (only signed policies, and no older version), `PolicyTagExample` (which policies a key was made under), `PolicyAsyncExample` (one guard for an asynchronous pool), `StoreExample` (a store of a folder, changed while the program runs), `PolicyFromKmipExample` (a policy kept on the KMS, and replaced), `CentralExample` (a central server, and a program that listens to it), `PolicyTargetingExample` (which policies each program is given), `PolicyDeprecateExample` (a policy deprecated, and restored), `PolicyCheckExample` (whether the KMSs can make the keys of a policy), `PolicyRotateExample` (a key by its name, its rotation and the inventory), `PolicyMigrateExample` (a key of another length, its data encrypted again, and two signatures), `CertificateExpiryExample` (the certificates that expire soon, and their renewal) and `KmsCbomExample` (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](3)."
-msgstr ""
+msgstr "La guida: [Agilità crittografica in C#](1). Gli esempi, in [`examples/`](2): `PolicyExample` (una policy, chiavi per ricetta), `PolicyRolloutExample` (una policy più rigorosa provata in modalità di avviso, poi applicata), `PolicySignedExample` (solo policy firmate, e nessuna versione più vecchia), `PolicyTagExample` (sotto quali policy è stata creata una chiave), `PolicyAsyncExample` (una sola guardia per un pool asincrono), `StoreExample` (un archivio in una cartella, cambiata mentre il programma è in esecuzione), `PolicyFromKmipExample` (una policy conservata nel KMS, e sostituita), `CentralExample` (un server centrale, e un programma che lo ascolta), `PolicyTargetingExample` (quali policy si danno a ogni programma), `PolicyDeprecateExample` (una policy deprecata, e ripristinata), `PolicyCheckExample` (se i KMS possono creare le chiavi di una policy), `PolicyRotateExample` (una chiave con il suo nome, la sua rotazione e l'inventario), `PolicyMigrateExample` (una chiave di un'altra lunghezza, i suoi dati cifrati di nuovo, e due firme), `CertificateExpiryExample` (i certificati che scadono presto, e il loro rinnovo) e `KmsCbomExample` (le chiavi e i certificati del KMS in un CBOM, senza policy). I test eseguono il pacchetto e gli esempi contro il server simulato dei test della libreria principale, e controllano che la guida mostri ciò che ha il pacchetto. Modifiche: [CHANGELOG.md](3)."
 
 #: bindings/cpp-agility/README.md
 msgid "kmipkit-agility for C++"
-msgstr ""
+msgstr "kmipkit-agility per C++"
 
 #: bindings/cpp-agility/README.md
 msgid "[Crypto-agility](1) in C++: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). CMake package and pkg-config name `kmipkit-agility-cpp`, target `kmipkit::agility_cpp`, namespace `kmipkit::agility`."
-msgstr ""
+msgstr "[Agilità crittografica](1) in C++: policy conservate fuori dal programma, applicate a ogni richiesta che invia un client, chiavi create come dicono le loro ricette, ruotate, migrate ed elencate, e policy mantenute aggiornate da una cartella, da un KMS o da un [server centrale](2). Pacchetto CMake e nome per pkg-config `kmipkit-agility-cpp`, target `kmipkit::agility_cpp`, namespace `kmipkit::agility`."
 
 #: bindings/cpp-agility/README.md
 msgid "It is a package of its own, next to the core's binding ([`bindings/cpp`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as the core's binding runs on `kmipkit_c`. From 1.1.0 on CMake fetches its release archive with `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON` when it is not installed, and in a clone the core's too ([how](3))."
-msgstr ""
+msgstr "È un pacchetto a sé, accanto al binding principale ([`bindings/cpp`](1)), di cui non ha bisogno un programma che non usa l'agilità crittografica. Funziona sulla libreria C di agilità crittografica, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), come il binding principale funziona su `kmipkit_c`. Dalla 1.1.0 CMake ne scarica l'archivio della release con `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON` quando non è installata, e in un clone anche quello della libreria principale ([come](3))."
 
 #: bindings/cpp-agility/README.md
 msgid "The guide: [Crypto-agility in C++](1). The examples: [`examples/policy.cpp`](2) (a policy, keys by recipe), [`examples/policy_rollout.cpp`](3) (a stricter policy tried in warn mode, then enforced), [`examples/policy_signed.cpp`](4) (only signed policies, and no older version), [`examples/policy_tag.cpp`](5) (which policies a key was made under), [`examples/policy_async.cpp`](6) (one guard for an asynchronous pool), [`examples/store.cpp`](7) (a store of a folder, changed while the program runs), [`examples/policy_from_kmip.cpp`](8) (a policy kept on the KMS, and replaced), [`examples/central.cpp`](9) (a central server, and a program that listens to it), [`examples/policy_targeting.cpp`](10) (which policies each program is given), [`examples/policy_deprecate.cpp`](11) (a policy deprecated, and restored), [`examples/policy_check.cpp`](12) (whether the KMSs can make the keys of a policy), [`examples/policy_rotate.cpp`](13) (a key by its name, its rotation and the inventory), [`examples/policy_migrate.cpp`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/certificate_expiry.cpp`](15) (the certificates that expire soon, and their renewal) and [`examples/kms_cbom.cpp`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
-msgstr ""
+msgstr "La guida: [Agilità crittografica in C++](1). Gli esempi: [`examples/policy.cpp`](2) (una policy, chiavi per ricetta), [`examples/policy_rollout.cpp`](3) (una policy più rigorosa provata in modalità di avviso, poi applicata), [`examples/policy_signed.cpp`](4) (solo policy firmate, e nessuna versione più vecchia), [`examples/policy_tag.cpp`](5) (sotto quali policy è stata creata una chiave), [`examples/policy_async.cpp`](6) (una sola guardia per un pool asincrono), [`examples/store.cpp`](7) (un archivio in una cartella, cambiata mentre il programma è in esecuzione), [`examples/policy_from_kmip.cpp`](8) (una policy conservata nel KMS, e sostituita), [`examples/central.cpp`](9) (un server centrale, e un programma che lo ascolta), [`examples/policy_targeting.cpp`](10) (quali policy si danno a ogni programma), [`examples/policy_deprecate.cpp`](11) (una policy deprecata, e ripristinata), [`examples/policy_check.cpp`](12) (se i KMS possono creare le chiavi di una policy), [`examples/policy_rotate.cpp`](13) (una chiave con il suo nome, la sua rotazione e l'inventario), [`examples/policy_migrate.cpp`](14) (una chiave di un'altra lunghezza, i suoi dati cifrati di nuovo, e due firme), [`examples/certificate_expiry.cpp`](15) (i certificati che scadono presto, e il loro rinnovo) e [`examples/kms_cbom.cpp`](16) (le chiavi e i certificati del KMS in un CBOM, senza policy). I test eseguono il pacchetto e gli esempi contro il server simulato dei test della libreria principale, e controllano che la guida mostri ciò che ha il pacchetto. Modifiche: [CHANGELOG.md](17)."
 
 #: bindings/cpp-agility/README.md
 msgid "Released as the source archive `kmipkit-agility-cpp-X.Y.Z.tar.gz`, tagged `cpp-agility-vX.Y.Z` ([how to build it](1)); the commands above are for a clone of the repository."
-msgstr ""
+msgstr "Pubblicato come archivio dei sorgenti `kmipkit-agility-cpp-X.Y.Z.tar.gz`, con il tag `cpp-agility-vX.Y.Z` ([come compilarlo](1)); i comandi qui sopra sono per un clone del repository."
 
 #: bindings/python-agility/README.md
 msgid "kmipkit-agility for Python"
-msgstr ""
+msgstr "kmipkit-agility per Python"
 
 #: bindings/python-agility/README.md
 msgid "[Crypto-agility](1) in Python: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The distribution `kmipkit-agility`, the module `kmipkit_agility`."
-msgstr ""
+msgstr "[Agilità crittografica](1) in Python: policy conservate fuori dal programma, applicate a ogni richiesta che invia un client, chiavi create come dicono le loro ricette, ruotate, migrate ed elencate, e policy mantenute aggiornate da una cartella, da un KMS o da un [server centrale](2). La distribuzione `kmipkit-agility`, il modulo `kmipkit_agility`."
 
 #: bindings/python-agility/README.md
 msgid "It is a package of its own, next to the core's ([`kmipkit`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), through `ctypes`, as `kmipkit` runs on `kmipkit_c`. The wheels, for Linux, macOS and Windows, carry it:"
-msgstr ""
+msgstr "È un pacchetto a sé, accanto a quello principale ([`kmipkit`](1)), di cui non ha bisogno un programma che non usa l'agilità crittografica. Funziona sulla libreria C di agilità crittografica, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), attraverso `ctypes`, come `kmipkit` funziona su `kmipkit_c`. La contengono le wheel, per Linux, macOS e Windows:"
 
 #: bindings/python-agility/README.md
 msgid "From a clone of the repository, or with a library of your own, the environment variable `KMIPKIT_AGILITY_LIBRARY` names its file:"
-msgstr ""
+msgstr "Da un clone del repository, o con una libreria tua, la variabile d'ambiente `KMIPKIT_AGILITY_LIBRARY` ne indica il file:"
 
 #: bindings/python-agility/README.md
 msgid "Both packages from the same checkout: what is not released yet of this one may use what is not released yet of the other."
-msgstr ""
+msgstr "Entrambi i pacchetti dallo stesso checkout: ciò che di questo non è ancora pubblicato può usare ciò che non è ancora pubblicato dell'altro."
 
 #: bindings/python-agility/README.md
 msgid "The guide: [Crypto-agility in Python](1). The examples, in [`examples/`](2): `policy.py` (a policy, keys by recipe), `policy_rollout.py` (a stricter policy tried in warn mode, then enforced), `policy_signed.py` (only signed policies, and no older version), `policy_tag.py` (which policies a key was made under), `policy_async.py` (one guard for an asynchronous pool), `store.py` (a store of a folder, changed while the program runs), `policy_from_kmip.py` (a policy kept on the KMS, and replaced), `central.py` (a central server, and a program that listens to it), `policy_targeting.py` (which policies each program is given), `policy_deprecate.py` (a policy deprecated, and restored), `policy_check.py` (whether the KMSs can make the keys of a policy), `policy_rotate.py` (a key by its name, its rotation and the inventory), `policy_migrate.py` (a key of another length, its data encrypted again, and two signatures), `certificate_expiry.py` (the certificates that expire soon, and their renewal) and `kms_cbom.py` (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](3)."
-msgstr ""
+msgstr "La guida: [Agilità crittografica in Python](1). Gli esempi, in [`examples/`](2): `policy.py` (una policy, chiavi per ricetta), `policy_rollout.py` (una policy più rigorosa provata in modalità di avviso, poi applicata), `policy_signed.py` (solo policy firmate, e nessuna versione più vecchia), `policy_tag.py` (sotto quali policy è stata creata una chiave), `policy_async.py` (una sola guardia per un pool asincrono), `store.py` (un archivio in una cartella, cambiata mentre il programma è in esecuzione), `policy_from_kmip.py` (una policy conservata nel KMS, e sostituita), `central.py` (un server centrale, e un programma che lo ascolta), `policy_targeting.py` (quali policy si danno a ogni programma), `policy_deprecate.py` (una policy deprecata, e ripristinata), `policy_check.py` (se i KMS possono creare le chiavi di una policy), `policy_rotate.py` (una chiave con il suo nome, la sua rotazione e l'inventario), `policy_migrate.py` (una chiave di un'altra lunghezza, i suoi dati cifrati di nuovo, e due firme), `certificate_expiry.py` (i certificati che scadono presto, e il loro rinnovo) e `kms_cbom.py` (le chiavi e i certificati del KMS in un CBOM, senza policy). I test eseguono il pacchetto e gli esempi contro il server simulato dei test della libreria principale, e controllano che la guida mostri ciò che ha il pacchetto. Modifiche: [CHANGELOG.md](3)."
 
 #: bindings/go-agility/README.md
 msgid "kmipkit-agility for Go"
-msgstr ""
+msgstr "kmipkit-agility per Go"
 
 #: bindings/go-agility/README.md
 msgid "[Crypto-agility](1) in Go: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The module `github.com/garaguv/KMIPKit/bindings/go-agility`, package `agility`."
-msgstr ""
+msgstr "[Agilità crittografica](1) in Go: policy conservate fuori dal programma, applicate a ogni richiesta che invia un client, chiavi create come dicono le loro ricette, ruotate, migrate ed elencate, e policy mantenute aggiornate da una cartella, da un KMS o da un [server centrale](2). Il modulo `github.com/garaguv/KMIPKit/bindings/go-agility`, pacchetto `agility`."
 
 #: bindings/go-agility/README.md
 msgid "It is a module of its own, next to the core's ([`bindings/go`](1)), which a program that does not use crypto-agility neither builds nor links. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), through cgo, as the core runs on `kmipkit_c`. Both come as archives, one per platform, in the releases of GitHub, which, from 1.1.0 on, `go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility` fetches."
-msgstr ""
+msgstr "È un modulo a sé, accanto a quello principale ([`bindings/go`](1)): un programma che non usa l'agilità crittografica non lo compila né vi si collega. Funziona sulla libreria C di agilità crittografica, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), attraverso cgo, come quello principale funziona su `kmipkit_c`. Entrambe arrivano come archivi, uno per piattaforma, nelle release di GitHub, che, dalla 1.1.0, scarica `go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility`."
 
 #: bindings/go-agility/README.md
 msgid "The guide: [Crypto-agility in Go](1). The examples: [`examples/policy`](2) (a policy, keys by recipe), [`examples/policy_rollout`](3) (a stricter policy tried in warn mode, then enforced), [`examples/policy_signed`](4) (only signed policies, and no older version), [`examples/policy_tag`](5) (which policies a key was made under), [`examples/policy_async`](6) (one guard for an asynchronous pool), [`examples/store`](7) (a store of a folder, changed while the program runs), [`examples/policy_from_kmip`](8) (a policy kept on the KMS, and replaced), [`examples/central`](9) (a central server, and a program that listens to it), [`examples/policy_targeting`](10) (which policies each program is given), [`examples/policy_deprecate`](11) (a policy deprecated, and restored), [`examples/policy_check`](12) (whether the KMSs can make the keys of a policy), [`examples/policy_rotate`](13) (a key by its name, its rotation and the inventory), [`examples/policy_migrate`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/certificate_expiry`](15) (the certificates that expire soon, and their renewal) and [`examples/kms_cbom`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
-msgstr ""
+msgstr "La guida: [Agilità crittografica in Go](1). Gli esempi: [`examples/policy`](2) (una policy, chiavi per ricetta), [`examples/policy_rollout`](3) (una policy più rigorosa provata in modalità di avviso, poi applicata), [`examples/policy_signed`](4) (solo policy firmate, e nessuna versione più vecchia), [`examples/policy_tag`](5) (sotto quali policy è stata creata una chiave), [`examples/policy_async`](6) (una sola guardia per un pool asincrono), [`examples/store`](7) (un archivio in una cartella, cambiata mentre il programma è in esecuzione), [`examples/policy_from_kmip`](8) (una policy conservata nel KMS, e sostituita), [`examples/central`](9) (un server centrale, e un programma che lo ascolta), [`examples/policy_targeting`](10) (quali policy si danno a ogni programma), [`examples/policy_deprecate`](11) (una policy deprecata, e ripristinata), [`examples/policy_check`](12) (se i KMS possono creare le chiavi di una policy), [`examples/policy_rotate`](13) (una chiave con il suo nome, la sua rotazione e l'inventario), [`examples/policy_migrate`](14) (una chiave di un'altra lunghezza, i suoi dati cifrati di nuovo, e due firme), [`examples/certificate_expiry`](15) (i certificati che scadono presto, e il loro rinnovo) e [`examples/kms_cbom`](16) (le chiavi e i certificati del KMS in un CBOM, senza policy). I test eseguono il pacchetto e gli esempi contro il server simulato dei test della libreria principale, e controllano che la guida mostri ciò che ha il pacchetto. Modifiche: [CHANGELOG.md](17)."
 
 #: bindings/node-agility/README.md
 msgid "kmipkit-agility for Node.js"
-msgstr ""
+msgstr "kmipkit-agility per Node.js"
 
 #: bindings/node-agility/README.md
 msgid "[Crypto-agility](1) in Node.js and TypeScript: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2)."
-msgstr ""
+msgstr "[Agilità crittografica](1) in Node.js e TypeScript: policy conservate fuori dal programma, applicate a ogni richiesta che invia un client, chiavi create come dicono le loro ricette, ruotate, migrate ed elencate, e policy mantenute aggiornate da una cartella, da un KMS o da un [server centrale](2)."
 
 #: bindings/node-agility/README.md
 msgid "It is a package of its own, next to the core's ([`kmipkit`](1)), which a program that does not use crypto-agility does not need:"
-msgstr ""
+msgstr "È un pacchetto a sé, accanto a quello principale ([`kmipkit`](1)), di cui non ha bisogno un programma che non usa l'agilità crittografica:"
 
 #: bindings/node-agility/README.md
 msgid "It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](1)), which the package carries for the same systems as `kmipkit`. The addon that reaches it is that of `kmipkit`, so both packages must be of the same minor version: npm says so if they are not."
-msgstr ""
+msgstr "Funziona sulla libreria C di agilità crittografica, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](1)), che il pacchetto contiene per gli stessi sistemi di `kmipkit`. L'addon che vi arriva è quello di `kmipkit`, quindi entrambi i pacchetti devono essere della stessa versione minor: npm lo dice se non lo sono."
 
 #: bindings/node-agility/README.md
 msgid "The guide: [Crypto-agility in Node.js](1)."
-msgstr ""
+msgstr "La guida: [Agilità crittografica in Node.js](1)."
 
 #: bindings/node-agility/README.md
 msgid "In [`examples/`](1), which Node.js runs as they are:"
-msgstr ""
+msgstr "In [`examples/`](1), che Node.js esegue così come sono:"
 
 #: bindings/node-agility/README.md
 msgid "A policy, and keys by recipe."
-msgstr ""
+msgstr "Una policy, e chiavi per ricetta."
 
 #: bindings/node-agility/README.md
 msgid "A stricter policy tried in warn mode, then enforced."
-msgstr ""
+msgstr "Una policy più rigorosa provata in modalità di avviso, poi applicata."
 
 #: bindings/node-agility/README.md
 msgid "Only signed policies, and no older version."
-msgstr ""
+msgstr "Solo policy firmate, e nessuna versione più vecchia."
 
 #: bindings/node-agility/README.md
 msgid "Which policies a key was made under."
-msgstr ""
+msgstr "Sotto quali policy è stata creata una chiave."
 
 #: bindings/node-agility/README.md
 msgid "One guard for an asynchronous pool."
-msgstr ""
+msgstr "Una sola guardia per un pool asincrono."
 
 #: bindings/node-agility/README.md
 msgid "A store of a folder, changed while the program runs."
-msgstr ""
+msgstr "Un archivio in una cartella, cambiata mentre il programma è in esecuzione."
 
 #: bindings/node-agility/README.md
 msgid "A policy kept on the KMS, and replaced."
-msgstr ""
+msgstr "Una policy conservata nel KMS, e sostituita."
 
 #: bindings/node-agility/README.md
 msgid "A central server, and a program that listens to it."
-msgstr ""
+msgstr "Un server centrale, e un programma che lo ascolta."
 
 #: bindings/node-agility/README.md
 msgid "Which policies each program is given."
-msgstr ""
+msgstr "Quali policy si danno a ogni programma."
 
 #: bindings/node-agility/README.md
 msgid "A policy deprecated, and restored."
-msgstr ""
+msgstr "Una policy deprecata, e ripristinata."
 
 #: bindings/node-agility/README.md
 msgid "Whether the KMSs can make the keys of a policy."
-msgstr ""
+msgstr "Se i KMS possono creare le chiavi di una policy."
 
 #: bindings/node-agility/README.md
 msgid "A key by its name, its rotation and the inventory."
-msgstr ""
+msgstr "Una chiave con il suo nome, la sua rotazione e l'inventario."
 
 #: bindings/node-agility/README.md
 msgid "A key of another length, its data encrypted again, and two signatures."
-msgstr ""
+msgstr "Una chiave di un'altra lunghezza, i suoi dati cifrati di nuovo, e due firme."
 
 #: bindings/node-agility/README.md
 msgid "The certificates that expire soon, and their renewal."
-msgstr ""
+msgstr "I certificati che scadono presto, e il loro rinnovo."
 
 #: bindings/node-agility/README.md
 msgid "The keys and the certificates of the KMS in a CBOM, without policies."
-msgstr ""
+msgstr "Le chiavi e i certificati del KMS in un CBOM, senza policy."
 
 #: bindings/node-agility/README.md
 msgid "In a clone of the repository, with `kmipkit` built first:"
-msgstr ""
+msgstr "In un clone del repository, con `kmipkit` compilato prima:"
 
 #: bindings/node-agility/README.md
 msgid "The environment variables `KMIPKIT_LIBRARY` and `KMIPKIT_AGILITY_LIBRARY` name the files of the two C libraries, to use some of your own. The tests run the package and the examples against the test server of the repository. Changes: [CHANGELOG.md](1)."
-msgstr ""
+msgstr "Le variabili d'ambiente `KMIPKIT_LIBRARY` e `KMIPKIT_AGILITY_LIBRARY` indicano i file delle due librerie C, per usarne di tue. I test eseguono il pacchetto e gli esempi contro il server di test del repository. Modifiche: [CHANGELOG.md](1)."
