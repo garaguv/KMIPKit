@@ -413,6 +413,36 @@ fn a_key_that_is_not_what_its_recipe_says_is_migrated() {
     assert_eq!(lab.run(&gone).code, 1);
 }
 
+/// Its time is also for what it asks of each key after the list.
+#[test]
+fn a_key_that_takes_long_to_compare_is_given_up() {
+    let lab = Lab::new("policy-migrate-time");
+    let policy = write(&lab, "new.yaml", POLICY);
+    lab.ok(&[
+        "key",
+        "create",
+        "--policy",
+        &policy,
+        "--recipe",
+        "dek",
+        "--name",
+        "data",
+        "--activate",
+        "--json",
+    ]);
+    // The list takes one of these, and leaves less than another.
+    lab.server.state.lock().unwrap().attributes_take = std::time::Duration::from_millis(1200);
+    let ran = lab.run(&[
+        "policy",
+        "migrate",
+        &policy,
+        "--dry-run",
+        "--time-limit",
+        "2",
+    ]);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+}
+
 /// One that stopped before the new key had the name is gone on with.
 #[test]
 fn a_migration_that_stopped_is_found() {

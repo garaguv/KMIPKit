@@ -825,6 +825,7 @@ fn differs(
     client: &mut Client,
     key: &InventoryKey,
     recipe: &Recipe,
+    until: Until,
 ) -> Result<Option<String>, Failure> {
     let version = client.version();
     let links = match version < Version::V3_0 {
@@ -838,7 +839,8 @@ fn differs(
     ];
     let mut call = client
         .get_attributes(&key.unique_identifier)
-        .attribute(links);
+        .attribute(links)
+        .timeout(Some(in_time(until)?));
     for tag in compared {
         call = call.attribute(tag);
     }
@@ -922,8 +924,7 @@ fn to_migrate(
                 }
                 (Some(State::Active), None) => {
                     there = true;
-                    in_time(until)?;
-                    differs(client, key, recipe)?
+                    differs(client, key, recipe, until)?
                 }
                 _ => None,
             };

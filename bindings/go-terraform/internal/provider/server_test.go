@@ -172,6 +172,9 @@ func TestAReferenceOverAnEarlierVersion(t *testing.T) {
 	if f := must(other.read(t.Context(), id))(t); f != nil {
 		t.Fatal("it was destroyed")
 	}
+	if err := other.rename(t.Context(), id, "was-a-reference", "b"); err == nil || !strings.Contains(err.Error(), "has no object") {
+		t.Fatal(err)
+	}
 }
 
 // An identifier that the server made to pass for the text around it is quoted.
