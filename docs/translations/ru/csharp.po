@@ -407,299 +407,299 @@ msgstr "Пакет `KmipKit.Agility` делает то же со своей би
 
 #: docs/csharp/install.md
 msgid "A library built from source, one with a newer OpenSSL, or one for a platform the package does not cover: name it with `KMIPKIT_LIBRARY` or `Kmip.LoadLibrary(path)`, put it next to the program, or install it where the system finds libraries (rows 1 to 5 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
-msgstr ""
+msgstr "Библиотека, собранная из исходного кода, с более новой OpenSSL или для платформы, которой нет в пакете: назовите её через `KMIPKIT_LIBRARY` или `Kmip.LoadLibrary(path)`, поместите рядом с программой или установите туда, где библиотеки находит система (строки 1–5 выше). Из архива релиза C, как требовала 1.0.0: [из файлов релиза](1)."
 
 #: docs/csharp/install.md
 msgid "The library and the package"
-msgstr ""
+msgstr "Библиотека и пакет"
 
 #: docs/csharp/install.md
 msgid "The assembly is generated for one binary interface of the C library, its ABI (`Abi.AbiVersion`, `2` today). When the library is loaded, `KmipKit` calls `kmip_abi_version()` and refuses a library of another ABI, or without that function. One that the program or `KMIPKIT_LIBRARY` names, and the package's own, are refused with `InvalidOperationException` naming the file and both ABI numbers ([troubleshooting](1)). One found in rows 3 to 5 is passed over; if no other is found, the `DllNotFoundException` says why it was. `Kmip.AbiVersion` gives the loaded library's ABI and `Kmip.LibraryVersion` its version string. `Kmip.LibraryPath`, from 1.3.0 on, is the file it was loaded from, or only its name when the system's loader or .NET's found it, since they do not say where."
-msgstr ""
+msgstr "Сборка сгенерирована для одного двоичного интерфейса библиотеки C, её ABI (`Abi.AbiVersion`, сегодня `2`). При загрузке библиотеки `KmipKit` вызывает `kmip_abi_version()` и отклоняет библиотеку с другим ABI или без этой функции. Та, которую называют программа или `KMIPKIT_LIBRARY`, и та, что в самом пакете, отклоняются с `InvalidOperationException`, которое называет файл и оба номера ABI ([устранение неполадок](1)). Найденная в строках 3–5 пропускается; если другой не нашлось, почему она пропущена, говорит `DllNotFoundException`. ABI загруженной библиотеки даёт `Kmip.AbiVersion`, а строку с её версией — `Kmip.LibraryVersion`. `Kmip.LibraryPath`, начиная с 1.3.0, — это файл, из которого она загружена, или только её имя, если её нашёл загрузчик системы или .NET, потому что они не говорят где."
 
 #: docs/csharp/install.md
 msgid "`Kmip.HasAsync` and `Kmip.HasProbe` report whether the loaded `kmipkit_c` exports the optional `async` and `probe` features. Calling `AsyncPool.Open` or `Probe.Run` against a library built without the corresponding feature throws `NotSupportedException`."
-msgstr ""
+msgstr "Экспортирует ли загруженная `kmipkit_c` необязательные feature `async` и `probe`, сообщают `Kmip.HasAsync` и `Kmip.HasProbe`. Вызов `AsyncPool.Open` или `Probe.Run` с библиотекой, собранной без соответствующей feature, выбрасывает `NotSupportedException`."
 
 #: docs/csharp/install.md
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1))."
-msgstr ""
+msgstr "Пакет и библиотека работают вместе, если у них один ABI, а библиотека — из того релиза, с которым сгенерирован пакет, или из более нового ([релизы](1))."
 
 #: docs/csharp/install.md
 msgid "NativeAOT compatibility"
-msgstr ""
+msgstr "Поддержка NativeAOT"
 
 #: docs/csharp/install.md
 msgid "`KmipKit.csproj` sets `<IsAotCompatible>true</IsAotCompatible>` and uses source-generated `[LibraryImport(\"kmipkit_c\")]` P/Invoke declarations and `[UnmanagedCallersOnly]` function pointers for all native callbacks. There is no runtime marshalling reflection, no `Marshal.GetFunctionPointerForDelegate`, and no dynamic code generation. The analyzers of trimming and of NativeAOT that `IsAotCompatible` turns on run in every build of `KmipKit`, where a warning is an error: that is what checks it. No job of CI publishes a program with `<PublishAot>true</PublishAot>`. The native library is still loaded dynamically via `NativeLibrary`: from 1.1.0 on, `dotnet publish -r <rid>` puts the package's next to the executable, where it is found; a library of your own goes there too, or in `runtimes/<rid>/native/`."
-msgstr ""
+msgstr "`KmipKit.csproj` задаёт `<IsAotCompatible>true</IsAotCompatible>` и использует генерируемые объявления P/Invoke `[LibraryImport(\"kmipkit_c\")]`, а для всех нативных колбэков — указатели на функции `[UnmanagedCallersOnly]`. Нет ни рефлексии для маршалинга во время выполнения, ни `Marshal.GetFunctionPointerForDelegate`, ни динамической генерации кода. Анализаторы trimming и NativeAOT, которые включает `IsAotCompatible`, выполняются при каждой сборке `KmipKit`, где предупреждение — это ошибка: этим поддержка и проверяется. Ни одно задание CI не публикует программу с `<PublishAot>true</PublishAot>`. Нативная библиотека по-прежнему загружается динамически, через `NativeLibrary`: начиная с 1.1.0 `dotnet publish -r <rid>` помещает библиотеку из пакета рядом с исполняемым файлом, где её и находят; туда же или в `runtimes/<rid>/native/` помещают и собственную."
 
 #: docs/csharp/install.md
 msgid "Included automatically by `dotnet publish` from the NuGet package."
-msgstr ""
+msgstr "Включается автоматически: её добавляет `dotnet publish` из пакета NuGet."
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on, included by `dotnet publish` from the package too: nothing else to ship. A library of your own: one build per OS and architecture the program runs on, of matching ABI (`Abi.AbiVersion`), next to the app, in `runtimes/<rid>/native/`, or pointed to by `KMIPKIT_LIBRARY` or `Kmip.LoadLibrary(path)`."
-msgstr ""
+msgstr "Начиная с 1.1.0 её тоже добавляет `dotnet publish` из пакета: больше поставлять нечего. Собственная библиотека: по сборке на каждую ОС и архитектуру, где работает программа, с подходящим ABI (`Abi.AbiVersion`), рядом с приложением, в `runtimes/<rid>/native/` или названная через `KMIPKIT_LIBRARY` или `Kmip.LoadLibrary(path)`."
 
 #: docs/csharp/install.md
 msgid "OpenSSL 3"
-msgstr ""
+msgstr "OpenSSL 3"
 
 #: docs/csharp/install.md
 msgid "Only for a library of your own built from source or from a Linux release archive: installed on the machine or container image. The package's carries its own where the system has none."
-msgstr ""
+msgstr "Только для собственной библиотеки, собранной из исходного кода или взятой из архива релиза для Linux: устанавливается на машине или в образе контейнера. Библиотека из пакета там, где в системе её нет, несёт собственную."
 
 #: docs/csharp/install.md
 msgid "On Linux the native library also links to the glibc it was built against: build on a system no newer than the oldest target system. The Linux release archives require glibc 2.34 or newer (RHEL 9, Debian 12, Ubuntu 22.04 and newer). Alpine (musl) is not tested."
-msgstr ""
+msgstr "В Linux нативная библиотека линкуется ещё и с той glibc, с которой собрана: собирайте в системе не новее самой старой целевой. Архивам релиза для Linux нужна glibc 2.34 или новее (RHEL 9, Debian 12, Ubuntu 22.04 и новее). Alpine (musl) не тестируется."
 
 #: docs/csharp/install.md
 msgid "On every change, and every week, `.github/workflows/csharp.yml` builds `kmipkit_c` and `kmipkit-test-server`, runs `cargo xtask csharp --check`, runs `dotnet build`, `dotnet test`, and `dotnet pack` on three platforms with .NET 8:"
-msgstr ""
+msgstr "При каждом изменении и каждую неделю `.github/workflows/csharp.yml` собирает `kmipkit_c` и `kmipkit-test-server`, запускает `cargo xtask csharp --check`, а также `dotnet build`, `dotnet test` и `dotnet pack` на трёх платформах с .NET 8:"
 
 #: docs/csharp/install.md
 msgid ".NET 8 (`8.0.x`)"
-msgstr ""
+msgstr ".NET 8 (`8.0.x`)"
 
 #: docs/csharp/install.md
 msgid "Of .NET 9 and later, one thing is tested: on Linux, the [encrypted columns](1) of `KmipKit.AspNetCore` with .NET 10 and EF Core 10. The systems no job covers (Linux arm64, musl, 32-bit systems) are in [platforms.md](2)."
-msgstr ""
+msgstr "Из .NET 9 и новее проверяется одно: в Linux — [зашифрованные столбцы](1) из `KmipKit.AspNetCore` с .NET 10 и EF Core 10. Системы, не охваченные ни одним заданием (Linux arm64, musl, 32-битные системы), перечислены в [platforms.md](2)."
 
 #: bindings/csharp/examples/README.md
 msgid "Examples in C#"
-msgstr ""
+msgstr "Примеры на C#"
 
 #: bindings/csharp/examples/README.md
 msgid "Complete, runnable examples, one per task, that run against any KMIP server. They mirror the Rust, C, Java, C++, Python, Go and Node.js examples. `Common.cs` has what they share (the options read from the environment, how a failure is reported, the removal of what an example made) and is not an example. The full guide is [`docs/csharp.md`](1)."
-msgstr ""
+msgstr "Целые примеры, готовые к запуску, по одному на задачу, которые работают с любым сервером KMIP. Они повторяют примеры на Rust, C, Java, C++, Python, Go и Node.js. В `Common.cs` находится то, что для них общее (параметры, прочитанные из окружения, как сообщается о сбое, удаление того, что создал пример); это не пример. Полное руководство — [`docs/csharp.md`](1)."
 
 #: bindings/csharp/examples/README.md
 msgid "First request: connect, create a key, read it back, destroy it."
-msgstr ""
+msgstr "Первый запрос: подключиться, создать ключ, прочитать его и уничтожить."
 
 #: bindings/csharp/examples/README.md
 msgid "Mutual TLS connection; query supported KMIP versions, operations, and object types; print the TLS version, cipher suite and key exchange group agreed on."
-msgstr ""
+msgstr "Соединение со взаимным TLS; спросить, какие версии KMIP, операции и типы объектов поддерживаются; напечатать согласованные версию TLS, набор шифров и группу обмена ключами."
 
 #: bindings/csharp/examples/README.md
 msgid "Create, locate by name, activate, rotate (Re-key), and retire with `client.Retire`."
-msgstr ""
+msgstr "Создать, найти по имени, активировать, ротировать (Re-key) и вывести из эксплуатации через `client.Retire`."
 
 #: bindings/csharp/examples/README.md
 msgid "Server-side AES-GCM encryption and decryption with AAD."
-msgstr ""
+msgstr "Шифрование и расшифрование AES-GCM с AAD на стороне сервера."
 
 #: bindings/csharp/examples/README.md
 msgid "Create an RSA key pair, sign with RSASSA-PSS on the server, and verify."
-msgstr ""
+msgstr "Создать пару ключей RSA, подписать на сервере по RSASSA-PSS и проверить."
 
 #: bindings/csharp/examples/README.md
 msgid "Wrap and export a key using AES Key Wrap."
-msgstr ""
+msgstr "Обернуть и экспортировать ключ по AES Key Wrap."
 
 #: bindings/csharp/examples/README.md
 msgid "Issue an X.509 certificate for a key pair, write PEM, and use a vendor extension."
-msgstr ""
+msgstr "Выпустить сертификат X.509 для пары ключей, записать PEM и использовать расширение производителя."
 
 #: bindings/csharp/examples/README.md
 msgid "Share a synchronous `Pool` across threads with retries."
-msgstr ""
+msgstr "Общий для потоков синхронный `Pool`, с повторами."
 
 #: bindings/csharp/examples/README.md
 msgid "Non-blocking `AsyncPool` with concurrent `Task<T>` requests."
-msgstr ""
+msgstr "Неблокирующий `AsyncPool` с одновременными запросами `Task<T>`."
 
 #: bindings/csharp/examples/README.md
 msgid "Multiple operations in one message with `Id.Placeholder()` and error continuation."
-msgstr ""
+msgstr "Несколько операций в одном сообщении с `Id.Placeholder()` и продолжением после ошибки."
 
 #: bindings/csharp/examples/README.md
 msgid "Standard KMIP vs a server profile (`Cosmian KMS 5.30.0`), profile detection, and per-call overrides."
-msgstr ""
+msgstr "Стандартный KMIP и профиль сервера (`Cosmian KMS 5.30.0`), определение профиля и настройки отдельного вызова."
 
 #: bindings/csharp/examples/README.md
 msgid "Tracing, `ValidateRequest`, `PreviewRequest`, server vs library exceptions, hints, details, and native logs."
-msgstr ""
+msgstr "Трассировка, `ValidateRequest`, `PreviewRequest`, исключения сервера и библиотеки, подсказки, подробности и нативные логи."
 
 #: bindings/csharp/examples/README.md
 msgid "Measure a server with `Probe.Run` and clean up automatically on cancellation or exit."
-msgstr ""
+msgstr "Измерить сервер через `Probe.Run` и автоматически убрать за собой при отмене или завершении."
 
 #: bindings/csharp/examples/README.md
 msgid "A rule for the keys the program asks the server to create: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`ClientOptions.RequestHook`, [the guide](1))."
-msgstr ""
+msgstr "Правило для ключей, которые программа просит сервер создать: функция, которая видит каждый запрос до отправки, отклоняет *Create* не для AES и любой *Create Key Pair* и помещает ключ из *Create* в группу. *Register*, *Import*, *Derive Key* и остальные операции, которые создают ключи, проходят (`ClientOptions.RequestHook`, [руководство](1))."
 
 #: bindings/csharp/examples/README.md
 msgid "Metrics of every call: calls per operation, duration, failures by kind and reason, the connections of a pool (`Telemetry.Record`, [the guide](1)). From 1.2.0 on."
-msgstr ""
+msgstr "Метрики каждого вызова: вызовы по операциям, длительность, сбои по виду и причине, соединения пула (`Telemetry.Record`, [руководство](1)). Начиная с 1.2.0."
 
 #: bindings/csharp/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with Microsoft.IdentityModel.JsonWebTokens, which it needs ([the guide](1)). From 1.3.0 on."
-msgstr ""
+msgstr "JSON Web Token, подписанные ключом, который никогда не покидает KMS, и JWK Set, который их проверяет, в том числе при смене ключа: с Microsoft.IdentityModel.JsonWebTokens, которая ему нужна ([руководство](1)). Начиная с 1.3.0."
 
 #: bindings/csharp/examples/README.md
 msgid "A certificate request and a certificate, each signed with a key that never leaves the KMS, with `CertificateRequest` ([the guide](1)). From 1.3.0 on."
-msgstr ""
+msgstr "Запрос на сертификат и сертификат, каждый подписан ключом, который никогда не покидает KMS, с `CertificateRequest` ([руководство](1)). Начиная с 1.3.0."
 
 #: bindings/csharp/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS, on Windows, macOS and Linux: with the TLS of Bouncy Castle, which it needs (`BouncyCastle.Cryptography`), since `SslStream` does not take such a key ([the guide](1))."
-msgstr ""
+msgstr "Сервер TLS, закрытый ключ которого никогда не покидает KMS, в Windows, macOS и Linux: с TLS от Bouncy Castle, которая ему нужна (`BouncyCastle.Cryptography`), потому что `SslStream` такой ключ не принимает ([руководство](1))."
 
 #: bindings/csharp/examples/README.md
 msgid "A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](1)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key by its identifier in each, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`. From 1.3.0 on."
-msgstr ""
+msgstr "Ключ, перенесённый на другой сервер KMIP, обёрнутым в пути: пробный прогон, перенос, его отчёт и таблица ([руководство](1)). Нужны второй сервер, `KMIP_TARGET_HOST`, и обёртывающий ключ по его идентификатору на каждом, `KMIP_WRAPPING_KEY` и `KMIP_TARGET_WRAPPING_KEY`. Начиная с 1.3.0."
 
 #: bindings/csharp/examples/README.md
 msgid "Listen for inbound server-to-client connections (*Put*, *Notify*, *Query*)."
-msgstr ""
+msgstr "Слушать входящие соединения от сервера к клиенту (*Put*, *Notify*, *Query*)."
 
 #: bindings/csharp/examples/README.md
 msgid "Build the native library and run any example by name:"
-msgstr ""
+msgstr "Соберите нативную библиотеку и запустите любой пример по имени:"
 
 #: bindings/csharp/examples/README.md
 msgid "Run without arguments to list all available examples."
-msgstr ""
+msgstr "Чтобы увидеть список всех примеров, запустите без аргументов."
 
 #: bindings/csharp/examples/README.md
 msgid "Server host name"
-msgstr ""
+msgstr "Имя хоста сервера"
 
 #: bindings/csharp/examples/README.md
 msgid "Server port"
-msgstr ""
+msgstr "Порт сервера"
 
 #: bindings/csharp/examples/README.md
 msgid "PEM file of trusted CA certificates"
-msgstr ""
+msgstr "Файл PEM с доверенными сертификатами центров"
 
 #: bindings/csharp/examples/README.md
 msgid "system store"
-msgstr ""
+msgstr "хранилище системы"
 
 #: bindings/csharp/examples/README.md
 msgid "Client certificate and private key PEM files"
-msgstr ""
+msgstr "Файлы PEM с клиентским сертификатом и закрытым ключом"
 
 #: bindings/csharp/examples/README.md
 msgid "Set to any non-empty value to print trace events to stderr"
-msgstr ""
+msgstr "Любое непустое значение — печатать события трассировки в stderr"
 
 #: bindings/csharp/examples/README.md
 msgid "Server profile (`\"Cosmian KMS 5.30.0\"`)"
-msgstr ""
+msgstr "Профиль сервера (`\"Cosmian KMS 5.30.0\"`)"
 
 #: bindings/csharp/examples/README.md
 msgid "Second server port and HTTPS toggle for `Profiles`"
-msgstr ""
+msgstr "Порт второго сервера и переключатель HTTPS для `Profiles`"
 
 #: bindings/csharp/examples/README.md
 msgid "External profile YAML file to load for `Profiles`"
-msgstr ""
+msgstr "Внешний файл YAML с профилем, который загружает `Profiles`"
 
 #: bindings/csharp/examples/README.md
 msgid "Bind address for `ListenerExample`"
-msgstr ""
+msgstr "Адрес, на котором слушает `ListenerExample`"
 
 #: bindings/csharp/examples/README.md
 msgid "HTTPS port of the server, for `ProbeExample`"
-msgstr ""
+msgstr "Порт HTTPS сервера, для `ProbeExample`"
 
 #: bindings/csharp/examples/README.md
 msgid "Set to any non-empty value for `ProbeExample` to send only requests that change nothing"
-msgstr ""
+msgstr "Любое непустое значение — `ProbeExample` отправляет только запросы, которые ничего не меняют"
 
 #: bindings/csharp/examples/README.md
 msgid "Vendor table for `ProbeExample` to try (`cosmian`)"
-msgstr ""
+msgstr "Таблица производителя, которую пробует `ProbeExample` (`cosmian`)"
 
 #: bindings/csharp/examples/README.md
 msgid "What the server is, for the profile `ProbeExample` writes"
-msgstr ""
+msgstr "Что такое сервер, для профиля, который записывает `ProbeExample`"
 
 #: bindings/csharp/examples/README.md
 msgid "Set to any non-empty value for `Diagnostics` to receive the library's logs in a `LogSink`"
-msgstr ""
+msgstr "Любое непустое значение — `Diagnostics` получает логи библиотеки в `LogSink`"
 
 #: bindings/csharp/examples/README.md
 msgid "File with the public key the cloud gave, for `ByokExample`"
-msgstr ""
+msgstr "Файл с открытым ключом, который дало облако, для `ByokExample`"
 
 #: bindings/csharp/examples/README.md
 msgid "The AES key both servers have, by its identifier in the source and in the target, for `TransferExample`"
-msgstr ""
+msgstr "Ключ AES, который есть на обоих серверах, по идентификатору в источнике и в приёмнике, для `TransferExample`"
 
 #: bindings/csharp/examples/README.md
 msgid "The server `TransferExample` moves the key to"
-msgstr ""
+msgstr "Сервер, на который `TransferExample` переносит ключ"
 
 #: bindings/csharp/examples/README.md
 msgid "as the source"
-msgstr ""
+msgstr "как у источника"
 
 #: bindings/csharp/examples/README.md
 msgid "Client certificate and private key for that server, together"
-msgstr ""
+msgstr "Клиентский сертификат и закрытый ключ для этого сервера, указываются вместе"
 
 #: bindings/csharp/README.md
 msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and 3.0) for .NET 8 and later: every operation, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a synchronous connection pool (`Pool`) and an asynchronous pool (`AsyncPool`) returning `Task<T>`, and the profiles of the servers that need more than the standard, built in or loaded from a file, with a way to ask the server which one it needs ([profiles](1)). It wraps the Rust library of KMIPKit behind its C ABI through source-generated `[LibraryImport]` P/Invoke: no C glue code, NativeAOT compatible, zero external NuGet runtime dependencies."
-msgstr ""
+msgstr "Клиент Key Management Interoperability Protocol (KMIP 2.0, 2.1 и 3.0) для .NET 8 и новее: все операции, поверх TLS или через HTTPS, в TTLV, JSON или XML, с батчами, синхронным пулом соединений (`Pool`) и асинхронным (`AsyncPool`), который возвращает `Task<T>`, а также с профилями серверов, которым нужно больше стандарта, встроенными или загруженными из файла, и способом спросить сервер, какой ему нужен ([профили](1)). Это библиотека Rust из KMIPKit за её C ABI, вызываемая через генерируемый P/Invoke `[LibraryImport]`: без связующего кода на C, с поддержкой NativeAOT, без внешних зависимостей NuGet во время выполнения."
 
 #: bindings/csharp/README.md
 msgid "The calls are the Rust client's, with the same names in PascalCase (`create_aes_key` is `CreateAesKey`): the [shortcuts](1) start the requests programs write most. Every operation of KMIP also has its request class (`connected.Create(new CreateRequest()...)`), with a property and fluent `With...` setter for every field."
-msgstr ""
+msgstr "Вызовы — те же, что у клиента Rust, с теми же именами в PascalCase (`create_aes_key` — это `CreateAesKey`): с [кратких вызовов](1) начинаются запросы, которые программы пишут чаще всего. У каждой операции KMIP есть и класс запроса (`connected.Create(new CreateRequest()...)`), со свойством и соединяемым в цепочку методом `With...` для каждого поля."
 
 #: bindings/csharp/README.md
 msgid "**The guide is [`docs/csharp.md`](1)**: what it needs, a first request in five minutes, a page per task, every setting, every exception, concurrency, troubleshooting. The examples, one per task, are in [`examples`](2)."
-msgstr ""
+msgstr "**Руководство — [`docs/csharp.md`](1)**: что ей нужно, первый запрос за пять минут, по странице на задачу, все настройки, все исключения, параллельная работа, устранение неполадок. Примеры, по одному на задачу, — в [`examples`](2)."
 
 #: bindings/csharp/README.md
 msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.5.1."
-msgstr ""
+msgstr "Добавьте пакет NuGet `KmipKit` (выпускается как `csharp-vX.Y.Z`: [релизы](1)). Последний — 1.5.1."
 
 #: bindings/csharp/README.md
 msgid "From 1.1.0 on it carries the native library `kmipkit_c` for `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` and `win-x64`; on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 it had none: `kmipkit_c` came from the archive of a C release, or was built from source ([installing](1))."
-msgstr ""
+msgstr "Начиная с 1.1.0 в нём есть нативная библиотека `kmipkit_c` для `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` и `win-x64`; в Linux она использует OpenSSL 3 системы, если она есть, а иначе — собственную. До 1.0.0 включительно её не было: `kmipkit_c` брали из архива релиза C или собирали из исходного кода ([установка](1))."
 
 #: bindings/csharp/README.md
 msgid "A failure is a `KmipServerException` (the server answered, and refused) or a `KmipLibraryException` (no answer to act on), both subclasses of `KmipException`, with a hint of what may fix it ([exceptions](1)). `KMIPKIT_LOG=debug` or `Kmip.EnableLogging` shows what the library does ([diagnostics](2))."
-msgstr ""
+msgstr "Сбой — это `KmipServerException` (сервер ответил и отказал) или `KmipLibraryException` (нет ответа, на который можно опереться), обе — подклассы `KmipException`, с подсказкой, что может помочь ([исключения](1)). Что делает библиотека, показывают `KMIPKIT_LOG=debug` или `Kmip.EnableLogging` ([диагностика](2))."
 
 #: bindings/csharp/README.md
 msgid "For a server the library has no profile for, `Probe.Run` or `Probe.Command` measures what it needs and writes its profile ([the probe](1))."
-msgstr ""
+msgstr "Для сервера, профиля которого в библиотеке нет, `Probe.Run` или `Probe.Command` измеряет, что ему нужно, и записывает его профиль ([зонд](1))."
 
 #: bindings/csharp/README.md
 msgid "From a clone of the repository, with Rust, OpenSSL 3 and its headers, and the .NET 8 SDK:"
-msgstr ""
+msgstr "Из клона репозитория, с Rust, OpenSSL 3 и её заголовочными файлами и .NET 8 SDK:"
 
 #: bindings/csharp/README.md
 msgid "The tests automatically locate `target/debug/libkmipkit_c.{so,dylib,dll}` (or `KMIPKIT_LIBRARY`) and start [`crates/kmipkit-test-server`](1)."
-msgstr ""
+msgstr "Тесты сами находят `target/debug/libkmipkit_c.{so,dylib,dll}` (или `KMIPKIT_LIBRARY`) и запускают [`crates/kmipkit-test-server`](1)."
 
 #: bindings/csharp/README.md
 msgid "The binding finds `kmipkit_c` through `Kmip.LoadLibrary(path)`, the `KMIPKIT_LIBRARY` environment variable, the folder of the application or its `runtimes/<rid>/native/`, or the system dynamic loader, and then (from 1.1.0 on) the one the package carries ([finding the native library](1))."
-msgstr ""
+msgstr "Биндинг находит `kmipkit_c` через `Kmip.LoadLibrary(path)`, переменную окружения `KMIPKIT_LIBRARY`, папку приложения или её `runtimes/<rid>/native/`, динамический загрузчик системы, а затем (начиная с 1.1.0) берёт ту, что в пакете ([поиск нативной библиотеки](1))."
 
 #: bindings/csharp/README.md
 msgid "The library (`KmipKit.csproj`, `net8.0`, `IsAotCompatible=true`, zero NuGet dependencies). `Generated/` holds all `*Request`/`*Response` classes, `IOperations`, `IAsyncOperations`, `Native`, `Structs`, `Abi`, `ErrorKind`, `Spec/`, `Vendors/Cosmian.g.cs`, and `c-names.txt` generated by `cargo xtask csharp`; the rest is written by hand ([internals](1))."
-msgstr ""
+msgstr "Библиотека (`KmipKit.csproj`, `net8.0`, `IsAotCompatible=true`, без зависимостей NuGet). В `Generated/` — все классы `*Request`/`*Response`, `IOperations`, `IAsyncOperations`, `Native`, `Structs`, `Abi`, `ErrorKind`, `Spec/`, `Vendors/Cosmian.g.cs` и `c-names.txt`, которые генерирует `cargo xtask csharp`; остальное написано вручную ([как она устроена](1))."
 
 #: bindings/csharp/README.md
 msgid "xUnit integration and unit tests covering the full binding against `kmipkit-test-server`."
-msgstr ""
+msgstr "Интеграционные и модульные тесты xUnit, которые охватывают весь биндинг, с `kmipkit-test-server`."
 
 #: bindings/csharp/README.md
 msgid "Runnable examples, one per task (`dotnet run --project bindings/csharp/examples -- <name>`)."
-msgstr ""
+msgstr "Примеры, готовые к запуску, по одному на задачу (`dotnet run --project bindings/csharp/examples -- <name>`)."
 
 #: bindings/csharp/README.md
 msgid "Licence: Apache-2.0 ([stability](1), [changelog](2)). The package requires a native `kmipkit_c` matching the ABI it was generated for (`Abi.AbiVersion`, 2)."
-msgstr ""
+msgstr "Лицензия: Apache-2.0 ([стабильность](1), [журнал изменений](2)). Для пакета нужна нативная `kmipkit_c` с тем ABI, для которого он сгенерирован (`Abi.AbiVersion`, 2)."
 
 #: docs/csharp/connecting.md
 msgid "Part of the [C# guide](1). The program to start from is [`Connect.cs`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
-msgstr ""
+msgstr "Часть [руководства по C#](1). Начинать следует с программы [`Connect.cs`](2): она подключается со взаимным TLS и печатает, какие версии KMIP, операции и типы объектов предлагает сервер. С новым сервером запустите сначала её; если она работает, сертификаты верны."
 
 #: docs/csharp/connecting.md
 msgid "Everything about a connection is said once, in a `ClientOptions`, and `Client.Connect` reads it:"
@@ -707,35 +707,35 @@ msgstr "Всё о соединении говорится один раз, в `C
 
 #: docs/csharp/connecting.md
 msgid "The rest of this page is what to add when the server wants something else. Every property and fluent `With...` setter, with its default, is in [settings](1); when to change each is in [configuration.md](2)."
-msgstr ""
+msgstr "Остальная часть страницы — о том, что добавить, если сервер хочет чего-то ещё. Все свойства и методы `With...` со значениями по умолчанию — в разделе [настройки](1); когда менять каждую, сказано в [configuration.md](2)."
 
 #: docs/csharp/connecting.md
 msgid "The options are read when the client is made. Changing the `ClientOptions` afterwards changes nothing in a client that already exists; the same options can make several clients."
-msgstr ""
+msgstr "Параметры читаются при создании клиента. Если изменить `ClientOptions` позже, в уже существующем клиенте ничего не изменится; из одних и тех же параметров можно создать несколько клиентов."
 
 #: docs/csharp/connecting.md
 msgid "OpenSSL, not .NET's TLS"
-msgstr ""
+msgstr "OpenSSL, а не TLS из .NET"
 
 #: docs/csharp/connecting.md
 msgid "`System.Net.Security.SslStream`, `HttpClientHandler`, and `X509Store` take no part."
-msgstr ""
+msgstr "`System.Net.Security.SslStream`, `HttpClientHandler` и `X509Store` не участвуют."
 
 #: docs/csharp/connecting.md
 msgid "The Windows or macOS OS certificate store is not consulted automatically via .NET APIs. \"The system's authorities\" below are the ones OpenSSL finds on the machine (`SSL_CERT_FILE`, `SSL_CERT_DIR`, and OpenSSL's default directory)."
-msgstr ""
+msgstr "Хранилище сертификатов Windows или macOS через API .NET автоматически не используется. «Центры сертификации системы» ниже — это те, которые OpenSSL находит на машине (`SSL_CERT_FILE`, `SSL_CERT_DIR` и её каталог по умолчанию)."
 
 #: docs/csharp/connecting.md
 msgid "Certificates and keys are given as PEM files/bytes, or as a PKCS#12 archive (`.p12`, `.pfx`). If you have an `X509Certificate2`, export it to PEM (`ExportCertificatePem()`) or PKCS#12 (`Export(X509ContentType.Pkcs12, password)`)."
-msgstr ""
+msgstr "Сертификаты и ключи передаются файлами или байтами PEM либо архивом PKCS#12 (`.p12`, `.pfx`). Если у вас есть `X509Certificate2`, экспортируйте его в PEM (`ExportCertificatePem()`) или PKCS#12 (`Export(X509ContentType.Pkcs12, password)`)."
 
 #: docs/csharp/connecting.md
 msgid ".NET proxy settings (`HttpClient.DefaultProxy`, `HTTP_PROXY`) do not apply."
-msgstr ""
+msgstr "Настройки прокси .NET (`HttpClient.DefaultProxy`, `HTTP_PROXY`) не действуют."
 
 #: docs/csharp/connecting.md
 msgid "An authority OpenSSL trusts on the system"
-msgstr ""
+msgstr "Центр, которому OpenSSL доверяет в этой системе"
 
 #: docs/csharp/connecting.md
 msgid "`.WithCaFile(\"ca.pem\")`. Then only that authority is trusted, not the system's."
@@ -747,35 +747,35 @@ msgstr "`.WithInsecureSkipVerification(true)` принимает любой се
 
 #: docs/csharp/connecting.md
 msgid "Without `KeyPassphrase`, an encrypted key fails with `KmipLibraryException` of kind `ErrorKind.Configuration` at once, with a hint naming the setting: nothing prompts on the terminal. An unencrypted key ignores it."
-msgstr ""
+msgstr "Без `KeyPassphrase` зашифрованный ключ сразу завершается `KmipLibraryException` вида `ErrorKind.Configuration`, с подсказкой, которая называет настройку: в терминале ничего не запрашивается. Для незашифрованного ключа она не учитывается."
 
 #: docs/csharp/connecting.md
 msgid "Files are read when connecting, not when the options are built, so a missing or invalid file throws `KmipLibraryException` (`ErrorKind.Configuration`) from `Client.Connect`."
-msgstr ""
+msgstr "Файлы читаются при подключении, а не при создании параметров, поэтому из-за отсутствующего или неверного файла `KmipLibraryException` (`ErrorKind.Configuration`) выбрасывает `Client.Connect`."
 
 #: docs/csharp/connecting.md
 msgid "`ClientOptions` clones any byte arrays it is given and keeps them (along with passwords and passphrases) for as long as it is reachable; `ToString()` shows none of them ([secrets](1))."
-msgstr ""
+msgstr "`ClientOptions` копирует переданные массивы байтов и хранит их (вместе с паролями и парольными фразами), пока объект достижим; `ToString()` ничего из этого не показывает ([секреты](1))."
 
 #: docs/csharp/connecting.md
 msgid "A client reads the CA, certificate and key files once, when it opens its first connection, and builds OpenSSL's context from them; subsequent connections (reconnection after a drop, per-request connections, other connections in a pool) reuse that context without re-reading disk ([performance](1)). A certificate renewed on disk is picked up by clients and pools connected afterwards. With [`CrlFile`](2) they are read for each connection."
-msgstr ""
+msgstr "Клиент читает файлы центров, сертификата и ключа один раз, когда открывает первое соединение, и создаёт из них контекст OpenSSL; следующие соединения (повторное подключение после потери, отдельные на каждый запрос, остальные в пуле) используют этот контекст и не читают диск снова ([производительность](1)). Сертификат, обновлённый на диске, используют клиенты и пулы, подключённые после этого. С [`CrlFile`](2) файлы читаются для каждого соединения."
 
 #: docs/csharp/connecting.md
 msgid "TLS 1.2 and 1.3 are accepted, with the cipher suites OpenSSL offers by default. KMIP allows nothing older than 1.2, so nothing older can be requested."
-msgstr ""
+msgstr "Принимаются TLS 1.2 и 1.3, с наборами шифров, которые OpenSSL предлагает по умолчанию. KMIP не допускает ничего старее 1.2, поэтому и запросить что-либо старее нельзя."
 
 #: docs/csharp/connecting.md
 msgid "Both lists use OpenSSL syntax, not .NET `TlsCipherSuite` names. The library leaves the default choice to OpenSSL ([decision 0008](1))."
-msgstr ""
+msgstr "Оба списка — в синтаксисе OpenSSL, а не с именами `TlsCipherSuite` из .NET. Выбор по умолчанию библиотека оставляет OpenSSL ([решение 0008](1))."
 
 #: docs/csharp/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have throws `ErrorKind.Configuration` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`.WithMinimumTlsVersion(TlsVersion.Tls1_3)`), and check the group agreed on (`client.TlsDetails()`)."
-msgstr ""
+msgstr "**Для гибридной группы нужна OpenSSL 3.5 или новее** на этой стороне и сервер, TLS которого знает гибриды ML-KEM. Имя, которого в этой OpenSSL нет, при подключении выбрасывает `ErrorKind.Configuration`. Если указаны только гибридные группы, сервер, у которого нет ни одной, отклоняет TLS 1.3; но TLS 1.2, разрешённый по умолчанию, всё же может согласовать обмен ключами вообще без группы (RSA, Диффи — Хеллман над конечным полем), а он не постквантовый. Чтобы гибридная группа была обязательной, задайте ещё и наименьшую версию TLS 1.3 (`.WithMinimumTlsVersion(TlsVersion.Tls1_3)`) и проверяйте согласованную группу (`client.TlsDetails()`)."
 
 #: docs/csharp/connecting.md
 msgid "**The group agreed on** is read from the connection, with the version and the cipher suite. It has the same names, and a group with none is its number (`0x11ee`). `Group` is null when TLS 1.2 used RSA key transport or finite-field Diffie-Hellman. Over HTTPS, the details are those of the last connection opened. With a connection for each request, they are those of the last one closed after its request."
-msgstr ""
+msgstr "**Согласованная группа** читается из соединения, вместе с версией и набором шифров. Имена у неё те же, а группа без имени — это её число (`0x11ee`). `Group` равно null, если TLS 1.2 использовал передачу ключа RSA или Диффи — Хеллмана над конечным полем. Через HTTPS это подробности последнего открытого соединения. С отдельным соединением на каждый запрос — последнего, закрытого после своего запроса."
 
 #: docs/csharp/connecting.md
 msgid "An `AsyncPool` has it too (`pool.TlsDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
@@ -803,171 +803,171 @@ msgstr "`ClientOptions.CheckTls` читает файлы и передаёт в�
 
 #: docs/csharp/connecting.md
 msgid "The library sends any of the three encodings over either transport. Which combinations a server accepts depends on the server: Cosmian KMS 5.30.0, for example, accepts TTLV over both and JSON over HTTPS only ([interop.md](1)). An unsupported combination shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
-msgstr ""
+msgstr "Библиотека отправляет любую из трёх кодировок через любой транспорт. Какие сочетания принимает сервер, зависит от него: Cosmian KMS 5.30.0, например, принимает TTLV через оба, а JSON — только через HTTPS ([interop.md](1)). Неподдерживаемое сочетание проявляется закрытым соединением, статусом HTTP или тайм-аутом ([устранение неполадок](2))."
 
 #: docs/csharp/connecting.md
 msgid "The HTTPS requests are performed by the native library, not `HttpClient`."
-msgstr ""
+msgstr "Запросы HTTPS делает нативная библиотека, а не `HttpClient`."
 
 #: docs/csharp/connecting.md
 msgid "The library writes what KMIP specifies unless told otherwise. What a known server needs beyond that is its **profile**: the settings that one product at one version needs, each with its rationale ([profiles.md](1)). Choose it per connection by product and version:"
-msgstr ""
+msgstr "Если не сказано иное, библиотека пишет то, что говорит KMIP. То, что нужно известному серверу сверх этого, — это его **профиль**: настройки, нужные одному продукту одной версии, каждая — с обоснованием ([profiles.md](1)). Выбирайте его для соединения, по продукту и версии:"
 
 #: docs/csharp/connecting.md
 msgid "`Profile.Find` knows only the versions the profile was prepared for: any other throws `KmipLibraryException` with `ErrorKind.InvalidArgument`, whose message lists the known versions so the program can choose one explicitly before connecting."
-msgstr ""
+msgstr "`Profile.Find` знает только те версии, для которых подготовлен профиль: любая другая выбрасывает `KmipLibraryException` с `ErrorKind.InvalidArgument`, сообщение которого перечисляет известные версии, чтобы программа явно выбрала одну до подключения."
 
 #: docs/csharp/connecting.md
 msgid "A program talking to several servers creates one `Client` for each with its server's profile, and sends the same calls to all of them without branching on the server. Settings on `ClientOptions` override the profile, and a [`Call`](1) or [batch](2) overrides `ClientOptions`:"
-msgstr ""
+msgstr "Программа, которая работает с несколькими серверами, создаёт для каждого своего `Client`, с профилем этого сервера, и отправляет всем одни и те же вызовы без ветвления по серверу. Настройки `ClientOptions` важнее профиля, а [`Call`](1) или [батч](2) важнее `ClientOptions`:"
 
 #: docs/csharp/connecting.md
 msgid "[`examples/Profiles.cs`](1) is a complete runnable program demonstrating two servers, profile detection, loading an external profile file, and per-call overrides."
-msgstr ""
+msgstr "[`examples/Profiles.cs`](1) — целая программа, готовая к запуску: два сервера, определение профиля, загрузка внешнего файла профиля и настройки отдельного вызова."
 
 #: docs/csharp/connecting.md
 msgid "A program can inspect what every built-in or loaded profile sets and why via `Profile.All()`, `profile.Entries()`, and `profile.Settings()`:"
-msgstr ""
+msgstr "Что задаёт каждый встроенный или загруженный профиль и почему, программа может посмотреть через `Profile.All()`, `profile.Entries()` и `profile.Settings()`:"
 
 #: docs/csharp/connecting.md
 msgid "Every setting, its default and precedence are in [settings](1)."
-msgstr ""
+msgstr "Все настройки, их значения по умолчанию и что важнее — в разделе [настройки](1)."
 
 #: docs/csharp/connecting.md
 msgid "A program that does not know which server it is talking to can ask it. `client.DetectProfile()` sends one *Query* (*Query Server Information*) and returns a `DetectedProfile`: what the server reports about itself, and any matching profile, built-in or [loaded](1) ([profiles.md](2)). **It only suggests**: the connection continues unchanged, and no connection ever calls it automatically. The program decides whether to reconnect with the suggested profile:"
-msgstr ""
+msgstr "Программа, которая не знает, с каким сервером говорит, может его спросить. `client.DetectProfile()` отправляет один *Query* (*Query Server Information*) и возвращает `DetectedProfile`: что сервер сообщает о себе и подходящий профиль, встроенный или [загруженный](1) ([profiles.md](2)). **Это только подсказка**: соединение продолжает работать без изменений, и само соединение никогда этого не вызывает. Подключаться ли снова с предложенным профилем, решает программа:"
 
 #: docs/csharp/connecting.md
 msgid "Trimmed strings reported by the server; `null` if omitted."
-msgstr ""
+msgstr "Строки, которые сообщил сервер, без пробелов по краям; `null`, если их нет."
 
 #: docs/csharp/connecting.md
 msgid "Parsed `major.minor.patch` version, or `null`."
-msgstr ""
+msgstr "Разобранная версия `major.minor.patch` или `null`."
 
 #: docs/csharp/connecting.md
 msgid "Recognized product name (e.g. `\"Cosmian KMS\"`), or `null`."
-msgstr ""
+msgstr "Имя узнанного продукта (например, `\"Cosmian KMS\"`) или `null`."
 
 #: docs/csharp/connecting.md
 msgid "Exact matching profiles (loaded profiles before built-in ones); `Profile` is the first or `null`."
-msgstr ""
+msgstr "Точно подходящие профили (загруженные раньше встроенных); `Profile` — первый или `null`."
 
 #: docs/csharp/connecting.md
 msgid "When there is no exact match, the profile of the nearest **older** known version, or `null`. Never applied automatically: only the program can choose to try it."
-msgstr ""
+msgstr "Если точного совпадения нет — профиль ближайшей более **старой** известной версии или `null`. Автоматически не применяется никогда: попробовать ли его, может решить только программа."
 
 #: docs/csharp/connecting.md
 msgid "Human-readable one-sentence summary."
-msgstr ""
+msgstr "Краткое описание для человека, одним предложением."
 
 #: docs/csharp/connecting.md
 msgid "`DetectedProfile` is a managed copy with nothing to dispose. `AsyncPool` offers `await pool.DetectProfileAsync(cancellationToken)` without blocking ([concurrency](1))."
-msgstr ""
+msgstr "`DetectedProfile` — это управляемая копия, и освобождать в ней нечего. `AsyncPool` предлагает `await pool.DetectProfileAsync(cancellationToken)`, без блокировки ([параллельная работа](1))."
 
 #: docs/csharp/connecting.md
 msgid "With a `QueryResponse` already in hand, `Profile.Identify(answer)` runs the same matching locally, reading only `VendorIdentification` and `ServerInformation`:"
-msgstr ""
+msgstr "Если `QueryResponse` уже есть, `Profile.Identify(answer)` выполняет то же сопоставление локально, читая только `VendorIdentification` и `ServerInformation`:"
 
 #: docs/csharp/connecting.md
 msgid "`profile.Identifies()` returns a `ProfileIdentifies` record (`VendorIdentification`, `ServerName`, `ProductName`, `VersionFrom`), or `null` if the profile cannot be auto-detected."
-msgstr ""
+msgstr "`profile.Identifies()` возвращает record `ProfileIdentifies` (`VendorIdentification`, `ServerName`, `ProductName`, `VersionFrom`) или `null`, если определить профиль автоматически нельзя."
 
 #: docs/csharp/connecting.md
 msgid "A server the library has no profile for, or a version it has not measured, can load a YAML profile file at run time ([profiles/format.md](1)):"
-msgstr ""
+msgstr "Для сервера, профиля которого в библиотеке нет, или для версии, на которой измерений не было, можно во время работы загрузить файл YAML с профилем ([profiles/format.md](1)):"
 
 #: docs/csharp/connecting.md
 msgid "Load the profile from a file or string into the process registry and return it at `version`."
-msgstr ""
+msgstr "Загружают профиль из файла или строки в реестр процесса и возвращают его для `version`."
 
 #: docs/csharp/connecting.md
 msgid "Load all versions from a file or string so `Profile.Find` and `DetectProfile` can use them."
-msgstr ""
+msgstr "Загружают из файла или строки все версии, чтобы ими могли пользоваться `Profile.Find` и `DetectProfile`."
 
 #: docs/csharp/connecting.md
 msgid "Validate profile YAML text without loading it or comparing against existing profiles."
-msgstr ""
+msgstr "Проверяет текст YAML с профилем, не загружая его и не сравнивая с имеющимися профилями."
 
 #: docs/csharp/connecting.md
 msgid "Whether the profile is built into `kmipkit_c` (`false` if loaded), and its measurement provenance."
-msgstr ""
+msgstr "Встроен ли профиль в `kmipkit_c` (`false`, если загружен) и откуда взяты его измерения."
 
 #: docs/csharp/connecting.md
 msgid "**Strictly validated**: invalid YAML or missing files throw `KmipLibraryException` with `ErrorKind.InvalidArgument`, naming the file, line, column and key."
-msgstr ""
+msgstr "**Строгая проверка**: неверный YAML или отсутствующий файл выбрасывает `KmipLibraryException` с `ErrorKind.InvalidArgument`, которое называет файл, строку, столбец и ключ."
 
 #: docs/csharp/connecting.md
 msgid "**Process-wide**: once loaded, a profile lives for the rest of the process and is visible to `Profile.Find`, `Profile.All()`, `DetectProfile()`, and error hints from any thread."
-msgstr ""
+msgstr "**На весь процесс**: загруженный профиль живёт до конца процесса, и его видят `Profile.Find`, `Profile.All()`, `DetectProfile()` и подсказки ошибок из любого потока."
 
 #: docs/csharp/connecting.md
 msgid "**No silent overwrites**: loading an identical profile returns the first one; conflicting definitions for an existing product and version are refused. At most 256 profile files can be loaded per process."
-msgstr ""
+msgstr "**Без молчаливой замены**: загрузка такого же профиля возвращает первый; противоречащие определения для уже имеющихся продукта и версии отклоняются. На процесс можно загрузить не больше 256 файлов с профилями."
 
 #: docs/csharp/connecting.md
 msgid "**Wire settings only**: a profile sets only the settings under [server compatibility](1) — never TLS, credentials, host, port, `IdentifierCheck` or `KeepUnreadAnswer`."
-msgstr ""
+msgstr "**Только настройки передачи**: профиль задаёт только настройки [совместимости с сервером](1) и никогда — TLS, учётные данные, хост, порт, `IdentifierCheck` или `KeepUnreadAnswer`."
 
 #: docs/csharp/connecting.md
 msgid "Besides a client certificate, a server may require a KMIP credential in every request. Given to `ClientOptions`, it is sent with every call:"
-msgstr ""
+msgstr "Кроме клиентского сертификата, сервер может требовать учётные данные KMIP в каждом запросе. Переданные в `ClientOptions`, они отправляются с каждым вызовом:"
 
 #: docs/csharp/connecting.md
 msgid "Other KMIP credential types (device, attestation, one-time password, hashed password, ticket and, in KMIP 3.0, password and certificate) are built as `Item` structures and given to the options too, one call for each (from 1.4.0 on):"
-msgstr ""
+msgstr "Остальные типы учётных данных KMIP (устройство, аттестация, одноразовый пароль, хешированный пароль, тикет, а в KMIP 3.0 — пароль и сертификат) создаются как структуры `Item` и тоже передаются в параметрах, по вызову на каждый (начиная с 1.4.0):"
 
 #: docs/csharp/connecting.md
 msgid "A credential the program gets later, such as the ticket of a *Login*, is added to a connected client:"
-msgstr ""
+msgstr "Учётные данные, которые программа получает позже, например тикет от *Login*, добавляют подключённому клиенту:"
 
 #: docs/csharp/connecting.md
 msgid "`client.RemoveCredential(cred)` stops sending it and returns `true` if at least one matching credential was removed (for example after `Logout`). An `AsyncPool` has both methods too, for every thread that shares it ([changing the pool](1)). With a `Pool`, add it to each client it lends, where it lasts until the client is returned."
-msgstr ""
+msgstr "`client.RemoveCredential(cred)` перестаёт их отправлять и возвращает `true`, если убраны хотя бы одни подходящие учётные данные (например, после `Logout`). Оба метода есть и у `AsyncPool`, для всех потоков, для которых он общий ([изменение пула](1)). С `Pool` добавляйте их каждому клиенту, которого он выдаёт: там они действуют, пока клиента не вернут."
 
 #: docs/csharp/connecting.md
 msgid "`ClientOptions.ToString()` prints `Password=<set>`, and no preview or trace ever prints a *Password*."
-msgstr ""
+msgstr "`ClientOptions.ToString()` печатает `Password=<set>`, а *Password* никогда не печатают ни просмотр запросов, ни трассировка."
 
 #: docs/csharp/connecting.md
 msgid "By default `Client.Connect` asks the server which versions it speaks (*Discover Versions*) and takes the first of its list, its order of preference, that the client allows. You can narrow or pin it:"
-msgstr ""
+msgstr "По умолчанию `Client.Connect` спрашивает сервер, на каких версиях тот говорит (*Discover Versions*), и берёт первую из его списка, составленного в порядке предпочтения, которую допускает клиент. Выбор можно сузить или закрепить:"
 
 #: docs/csharp/connecting.md
 msgid "`client.Version` reports the negotiated `KmipVersion` (`client.Version.Label()` gives `\"2.0\"`, `\"2.1\"`, or `\"3.0\"`). Every version the server advertises — including older ones like 1.4 — can be read from `DiscoverVersions`:"
-msgstr ""
+msgstr "Согласованную `KmipVersion` сообщает `client.Version` (`client.Version.Label()` даёт `\"2.0\"`, `\"2.1\"` или `\"3.0\"`). Все версии, которые объявляет сервер, включая более старые, например 1.4, можно прочитать из `DiscoverVersions`:"
 
 #: docs/csharp/connecting.md
 msgid "The API is identical across versions. Anything absent from the negotiated version is refused locally before sending, with a `KmipLibraryException` where `IsNotInVersion` is `true` ([versioning.md](1))."
-msgstr ""
+msgstr "API одинаков для всех версий. Всё, чего нет в согласованной, отклоняется локально, до отправки, с `KmipLibraryException`, у которого `IsNotInVersion` равно `true` ([versioning.md](1))."
 
 #: docs/csharp/connecting.md
 msgid "`Connect.cs` prints this along with the versions. An unsupported operation throws `KmipServerException` (`ErrorKind.Server`) with `ResultReason == ResultReason.OperationNotSupported`."
-msgstr ""
+msgstr "`Connect.cs` печатает это вместе с версиями. Неподдерживаемая операция выбрасывает `KmipServerException` (`ErrorKind.Server`) с `ResultReason == ResultReason.OperationNotSupported`."
 
 #: docs/csharp/connecting.md
 msgid "By default a client waits 30 seconds for each read and write (`WithTimeout`, `WithConnectTimeout`), bounds a whole exchange to 120 seconds (`WithExchangeTimeout`), reconnects automatically when a connection drops, and retries read-only requests once. The rules are in [connections.md](1); every timeout and retry knob is in [settings](2)."
-msgstr ""
+msgstr "По умолчанию клиент ждёт 30 секунд при каждом чтении и записи (`WithTimeout`, `WithConnectTimeout`), ограничивает весь обмен 120 секундами (`WithExchangeTimeout`), подключается снова, когда соединение потеряно, и один раз повторяет запросы, которые только читают. Правила — в [connections.md](1); все тайм-ауты и настройки повторов — в разделе [настройки](2)."
 
 #: docs/csharp/connecting.md
 msgid "Initial connection is attempted once by default. If your service may start before the KMS is ready, configure `WithConnectRetry`:"
-msgstr ""
+msgstr "Первое подключение по умолчанию пробуется один раз. Если ваш сервис может запуститься раньше, чем будет готов KMS, задайте `WithConnectRetry`:"
 
 #: docs/csharp/connecting.md
 msgid "A synchronous request blocks inside native code and cannot be cancelled mid-flight; `Timeout` and `ExchangeTimeout` bound the wait. One of an `AsyncPool` takes a `CancellationToken` ([threads](1))."
-msgstr ""
+msgstr "Синхронный запрос блокирует поток внутри нативного кода, и отменить его на ходу нельзя; ожидание ограничивают `Timeout` и `ExchangeTimeout`. Запрос `AsyncPool` принимает `CancellationToken` ([потоки](1))."
 
 #: docs/csharp/connecting.md
 msgid "`Client` implements `IDisposable`: open it with `using`. Disposing sends a clean TLS close_notify alert ([connections.md](1)) and frees the native handle. See [safety](2) for what `Dispose()` waits for and how finalizers act as a safety net."
-msgstr ""
+msgstr "`Client` реализует `IDisposable`: открывайте его через `using`. При освобождении отправляется обычный alert TLS close_notify ([connections.md](1)) и освобождается нативный дескриптор. Чего ждёт `Dispose()` и как подстраховывают финализаторы, сказано в разделе [безопасность](2)."
 
 #: docs/csharp/connecting.md
 msgid "`Client.Connect` covers TLS and HTTPS. For anything else (a tunnel, a test double, or a custom transport), implement `ITransport` — one `Exchange(byte[])` method taking a request and returning the response, both in TTLV unless it says another encoding, plus an optional `Dispose()` — and pass it to `Client.Over`:"
-msgstr ""
+msgstr "`Client.Connect` охватывает TLS и HTTPS. Для всего остального (туннель, тестовая имитация или собственный транспорт) реализуйте `ITransport` — один метод `Exchange(byte[])`, который принимает запрос и возвращает ответ, оба — в TTLV, если он не говорит другую кодировку, и необязательный `Dispose()` — и передайте его в `Client.Over`:"
 
 #: docs/csharp/connecting.md
 msgid "Passing `null` for `version` negotiates with *Discover Versions*. An exception thrown by `Exchange` (or returning `null`) fails the call with `KmipLibraryException`, closes the transport immediately via `Dispose()`, and marks the client closed for further calls (`ErrorKind.Connection`). The request `byte[]` passed to `Exchange` is wiped with `CryptographicOperations.ZeroMemory` as soon as `Exchange` returns or throws, because it may contain key material: copy anything that must outlive the call ([secrets](1))."
-msgstr ""
+msgstr "Если передать `null` в `version`, версия согласуется через *Discover Versions*. Исключение, выброшенное в `Exchange` (или возвращённый `null`), завершает вызов `KmipLibraryException`, сразу закрывает транспорт через `Dispose()` и помечает клиента закрытым для следующих вызовов (`ErrorKind.Connection`). `byte[]` с запросом, переданный в `Exchange`, затирается через `CryptographicOperations.ZeroMemory`, как только `Exchange` вернётся или выбросит исключение, потому что в нём может быть ключевой материал: копируйте всё, что должно пережить вызов ([секреты](1))."
 
 #: docs/csharp/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `new KmipException(ErrorKind.Configuration, why)`. The call fails with that kind and `NothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
@@ -975,11 +975,11 @@ msgstr "Транспорт, который до записи чего бы то 
 
 #: docs/csharp/connecting.md
 msgid "A client created with `Client.Over` cannot reconnect or retry on its own. `Exchange` runs synchronously on the calling thread inside the native call ([what such a callback may do](1))."
-msgstr ""
+msgstr "Клиент, созданный через `Client.Over`, сам не может ни подключиться снова, ни повторить запрос. `Exchange` выполняется синхронно в вызывающем потоке, внутри нативного вызова ([что можно делать такому колбэку](1))."
 
 #: docs/csharp/connecting.md
 msgid "The rest is optional: members of `ITransport` with a default. From 1.4.0 on."
-msgstr ""
+msgstr "Остальное необязательно: это члены `ITransport` со значением по умолчанию. Начиная с 1.4.0."
 
 #: docs/csharp/connecting.md
 msgid "`Json` or `Xml`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
@@ -1027,147 +1027,147 @@ msgstr "Для `AsyncPool` есть `IAsyncTransport`, у которого `Exch
 
 #: docs/csharp/requests.md
 msgid "Part of the [C# guide](1). How KMIP concepts look in C#: operation fields, object attributes, and arbitrary KMIP structures."
-msgstr ""
+msgstr "Часть [руководства по C#](1). Как выглядят в C# понятия KMIP: поля операций, атрибуты объектов и произвольные структуры KMIP."
 
 #: docs/csharp/requests.md
 msgid "This page covers the request form: a request class per operation, with a property and fluent `With...` setter per field, passed to the operation's method on `Client` or `AsyncPool`. The [shortcuts](1) (`client.CreateAesKey(256).WithName(\"k\").Send()`) build the same request objects for the 22 operations programs write most. Use the request form when:"
-msgstr ""
+msgstr "Эта страница — о форме с запросом: класс запроса на каждую операцию, со свойством и соединяемым в цепочку методом `With...` для каждого поля, который передают методу операции у `Client` или `AsyncPool`. [Краткие вызовы](1) (`client.CreateAesKey(256).WithName(\"k\").Send()`) строят те же объекты запросов для 22 операций, которые программы пишут чаще всего. Используйте форму с запросом, когда:"
 
 #: docs/csharp/requests.md
 msgid "calling an operation with no shortcut (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
-msgstr ""
+msgstr "вызываете операцию без краткого вызова (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
 
 #: docs/csharp/requests.md
 msgid "setting a field no shortcut covers, when `.With(req => ...)` on a shortcut is not simpler;"
-msgstr ""
+msgstr "задаёте поле, которого нет ни в одном кратком вызове, если `.With(req => ...)` у краткого вызова не проще;"
 
 #: docs/csharp/requests.md
 msgid "writing generic code over any operation with `client.Send(request)`;"
-msgstr ""
+msgstr "пишете общий код для любой операции с `client.Send(request)`;"
 
 #: docs/csharp/requests.md
 msgid "building a request in one place and sending it in another, or reusing it."
-msgstr ""
+msgstr "строите запрос в одном месте, а отправляете в другом или используете его повторно."
 
 #: docs/csharp/requests.md
 msgid "[`bindings/csharp/examples/Diagnostics.cs`](1) is written in the request form."
-msgstr ""
+msgstr "В форме с запросом написан [`bindings/csharp/examples/Diagnostics.cs`](1)."
 
 #: docs/csharp/requests.md
 msgid "One method per operation (`IOperations`; on `AsyncPool`, `IAsyncOperations` with `CreateAsync`, `GetAsync`...)."
-msgstr ""
+msgstr "По методу на операцию (`IOperations`; у `AsyncPool` — `IAsyncOperations` с `CreateAsync`, `GetAsync`...)."
 
 #: docs/csharp/requests.md
 msgid "A shortcut building a request as Rust does ([shortcuts](1)); `.Request` exposes the underlying request."
-msgstr ""
+msgstr "Краткий вызов, который строит запрос так же, как Rust ([краткие вызовы](1)); сам этот запрос даёт `.Request`."
 
 #: docs/csharp/requests.md
 msgid "The request class (`Request<TResponse>`) and immutable response class (`Response`) of each operation."
-msgstr ""
+msgstr "Класс запроса (`Request<TResponse>`) и неизменяемый класс ответа (`Response`) каждой операции."
 
 #: docs/csharp/requests.md
 msgid "Sends any `Request<TResponse>` and returns `TResponse` (`SendAsync` on `AsyncPool`)."
-msgstr ""
+msgstr "Отправляет любой `Request<TResponse>` и возвращает `TResponse` (у `AsyncPool` — `SendAsync`)."
 
 #: docs/csharp/requests.md
 msgid "Sends any `Request` and returns the raw decoded Response Payload `Item` ([below](1))."
-msgstr ""
+msgstr "Отправляет любой `Request` и возвращает декодированный Response Payload как необработанный `Item` ([ниже](1))."
 
 #: docs/csharp/requests.md
 msgid "A *Unique Identifier*: server text, batch placeholder/index, or KMIP 3.0 reference/name."
-msgstr ""
+msgstr "*Unique Identifier*: текст от сервера, плейсхолдер или номер в батче, ссылка или имя из KMIP 3.0."
 
 #: docs/csharp/requests.md
 msgid "Data for cryptographic operations: raw `byte[]`, batch output reference, or batch index."
-msgstr ""
+msgstr "Данные для криптографических операций: сами `byte[]`, ссылка на результат в батче или номер в батче."
 
 #: docs/csharp/requests.md
 msgid "The attributes of an object: an ordered list of `Item`s."
-msgstr ""
+msgstr "Атрибуты объекта: упорядоченный список `Item`."
 
 #: docs/csharp/requests.md
 msgid "Any KMIP TTLV item (scalar or structure)."
-msgstr ""
+msgstr "Любой элемент TTLV из KMIP (простой или структура)."
 
 #: docs/csharp/requests.md
 msgid "Every tag, enumeration and mask of the specification as `uint` constants."
-msgstr ""
+msgstr "Каждый тег, перечисление и маска спецификации, в виде констант `uint`."
 
 #: docs/csharp/requests.md
 msgid "Library loading, logging, tag/value names, vendor lookups, key extraction, stateless replies."
-msgstr ""
+msgstr "Загрузка библиотеки, логи, имена тегов и значений, поиск по производителям, извлечение ключа, ответы без соединения."
 
 #: docs/csharp/requests.md
 msgid "`client.Create(request)` and `client.Send(request)` do the same thing. `Send` also accepts a [`Call`](1) and works generically over `Request<TResponse>`."
-msgstr ""
+msgstr "`client.Create(request)` и `client.Send(request)` делают одно и то же. `Send` ещё и принимает [`Call`](1) и работает обобщённо, с `Request<TResponse>`."
 
 #: docs/csharp/requests.md
 msgid "Every request class inherits from `Request<TResponse>` (which inherits from `Request`) and exposes both get/set properties and chainable `With...` methods in PascalCase. Every response class inherits from `Response` and exposes read-only properties, value equality (`IEquatable<T>`), and non-mutating `With...` copy methods (useful when customizing `QueryResponse` in a `Handler`)."
-msgstr ""
+msgstr "Каждый класс запроса наследует `Request<TResponse>` (а тот — `Request`) и имеет и свойства для чтения и записи, и соединяемые в цепочку методы `With...` в PascalCase. Каждый класс ответа наследует `Response` и имеет свойства только для чтения, сравнение по значению (`IEquatable<T>`) и методы `With...`, которые копируют, не изменяя (полезны, когда меняют `QueryResponse` в `Handler`)."
 
 #: docs/csharp/requests.md
 msgid "In a request (property / `With...`)"
-msgstr ""
+msgstr "В запросе (свойство / `With...`)"
 
 #: docs/csharp/requests.md
 msgid "In a response (property)"
-msgstr ""
+msgstr "В ответе (свойство)"
 
 #: docs/csharp/requests.md
 msgid "`Id?` (implicit conversion from `string`)"
-msgstr ""
+msgstr "`Id?` (неявное преобразование из `string`)"
 
 #: docs/csharp/requests.md
 msgid "`Id?` (`id.Text` is the text)"
-msgstr ""
+msgstr "`Id?` (текст — это `id.Text`)"
 
 #: docs/csharp/requests.md
 msgid "An enumeration or bitmask"
-msgstr ""
+msgstr "Перечисление или битовая маска"
 
 #: docs/csharp/requests.md
 msgid "`uint` (constants in `KmipKit.Spec`); `0` if absent"
-msgstr ""
+msgstr "`uint` (константы из `KmipKit.Spec`); `0`, если отсутствует"
 
 #: docs/csharp/requests.md
 msgid "`uint`; `0` if absent"
-msgstr ""
+msgstr "`uint`; `0`, если отсутствует"
 
 #: docs/csharp/requests.md
 msgid "An optional integer, long, or boolean"
-msgstr ""
+msgstr "Необязательное целое, длинное целое или логическое значение"
 
 #: docs/csharp/requests.md
 msgid "`int?`, `long?`, `bool?`; `null` if absent"
-msgstr ""
+msgstr "`int?`, `long?`, `bool?`; `null`, если отсутствует"
 
 #: docs/csharp/requests.md
 msgid "`OperationData?` (implicit conversion from `byte[]`)"
-msgstr ""
+msgstr "`OperationData?` (неявное преобразование из `byte[]`)"
 
 #: docs/csharp/requests.md
 msgid "A structure (*Cryptographic Parameters*...), managed object"
-msgstr ""
+msgstr "Структура (*Cryptographic Parameters*...), управляемый объект"
 
 #: docs/csharp/requests.md
 msgid "Repeated fields"
-msgstr ""
+msgstr "Повторяющиеся поля"
 
 #: docs/csharp/requests.md
 msgid "`IReadOnlyList<T>?` (a server that sends none gives an empty list; `null` only for an optional list it left out)"
-msgstr ""
+msgstr "`IReadOnlyList<T>?` (если сервер не отправил ни одного — пустой список; `null` — только для необязательного списка, который он опустил)"
 
 #: docs/csharp/requests.md
 msgid "Requests are plain mutable C# objects: you can build one once and send it multiple times or modify it between calls. Responses are completely managed copies: nothing inside a response points to native memory, and it remains valid after the client is disposed."
-msgstr ""
+msgstr "Запросы — это простые изменяемые объекты C#: можно построить запрос один раз и отправить несколько раз или изменить между вызовами. Ответы — полностью управляемые копии: ничто в ответе не указывает на нативную память, и он остаётся действительным после освобождения клиента."
 
 #: docs/csharp/requests.md
 msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`."
-msgstr ""
+msgstr "Перечисления и маски — это константы `uint`, а не `enum` из C#, чтобы значения, которых биндинг ещё не знает (расширения производителей или более новые редакции KMIP), проходили без изменений. `Kmip.ValueName(Tag.State, value)` возвращает имя значения из спецификации, `Kmip.TagName(tag)` — имя тега, а `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` записывает биты маски, соединённые `\" | \"`."
 
 #: docs/csharp/requests.md
 msgid "An identifier is normally a text assigned by the server (`Id.Of(\"...\")`, or a plain `string` via implicit conversion). Where KMIP supports other forms, `Id` provides static factories:"
-msgstr ""
+msgstr "Идентификатор — это обычно текст, который назначил сервер (`Id.Of(\"...\")` или простая `string` через неявное преобразование). Для других форм, которые есть в KMIP, у `Id` есть статические фабричные методы:"
 
 #: docs/csharp/requests.md
 msgid "`\"7c2e...\"` or `Id.Of(\"7c2e...\")`"
@@ -1175,7 +1175,7 @@ msgstr "`\"7c2e...\"` или `Id.Of(\"7c2e...\")`"
 
 #: docs/csharp/requests.md
 msgid "The object with that server-assigned identifier (`IdKind.Text`)."
-msgstr ""
+msgstr "Объект с этим идентификатором, назначенным сервером (`IdKind.Text`)."
 
 #: docs/csharp/requests.md
 msgid "`Id.Placeholder()` or `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`"
@@ -1183,71 +1183,71 @@ msgstr "`Id.Placeholder()` или `Id.Placeholder(UniqueIdentifier.IdPlaceholder
 
 #: docs/csharp/requests.md
 msgid "The *ID Placeholder*: object produced by the preceding batch item ([batches](1))."
-msgstr ""
+msgstr "*ID Placeholder*: объект, созданный предыдущим элементом батча ([батчи](1))."
 
 #: docs/csharp/requests.md
 msgid "The nth identifier in a batch, counting from 0; a negative number counts back (`IdKind.Index`)."
-msgstr ""
+msgstr "n-й идентификатор в батче, считая с 0; отрицательное число отсчитывается назад (`IdKind.Index`)."
 
 #: docs/csharp/requests.md
 msgid "A KMIP 3.0 Reference (`IdKind.Reference`)."
-msgstr ""
+msgstr "Reference из KMIP 3.0 (`IdKind.Reference`)."
 
 #: docs/csharp/requests.md
 msgid "A KMIP 3.0 Name Reference (`IdKind.Name`)."
-msgstr ""
+msgstr "Name Reference из KMIP 3.0 (`IdKind.Name`)."
 
 #: docs/csharp/requests.md
 msgid "An identifier that is missing (`null`) is refused by the shortcuts: it is never taken for the placeholder, which is said with `Id.Placeholder()`. An empty text (`\"\"`) is sent as it is, and the server says that there is no such object. A form unsupported by the negotiated KMIP version is refused locally before anything is sent. In a response, `id.Text` returns the identifier string and `id.ToString()` formats it. A zero byte in a text of a response is given as U+FFFD; an `Item` has the text whole."
-msgstr ""
+msgstr "Отсутствующий идентификатор (`null`) краткие вызовы отклоняют: он никогда не принимается за плейсхолдер, который указывают через `Id.Placeholder()`. Пустой текст (`\"\"`) отправляется как есть, и сервер говорит, что такого объекта нет. Форма, которой нет в согласованной версии KMIP, отклоняется локально, до отправки чего бы то ни было. В ответе `id.Text` возвращает строку идентификатора, а `id.ToString()` оформляет её. Нулевой байт в тексте ответа отдаётся как U+FFFD; целиком текст есть в `Item`."
 
 #: docs/csharp/requests.md
 msgid "A null inside a list of texts or of bytes is a `KmipException` of kind `InvalidArgument`, and nothing is sent."
-msgstr ""
+msgstr "Null внутри списка текстов или байтов — это `KmipException` вида `InvalidArgument`, и ничего не отправляется."
 
 #: docs/csharp/requests.md
 msgid "Inherited from `Response`:"
-msgstr ""
+msgstr "Унаследовано от `Response`:"
 
 #: docs/csharp/requests.md
 msgid "A copy of the raw response message in the connection's encoding; `null` in the other two ([diagnostics](1))."
-msgstr ""
+msgstr "Копия необработанного сообщения ответа в кодировке соединения; в двух других — `null` ([диагностика](1))."
 
 #: docs/csharp/requests.md
 msgid "Vendor extension items returned alongside standard fields ([vendor extensions](1))."
-msgstr ""
+msgstr "Элементы расширений производителя, которые пришли рядом со стандартными полями ([расширения производителей](1))."
 
 #: docs/csharp/requests.md
 msgid "Attributes kept unread when `UnreadableAttributes.Keep` is active ([interop.md](1))."
-msgstr ""
+msgstr "Атрибуты, сохранённые непрочитанными, если действует `UnreadableAttributes.Keep` ([interop.md](1))."
 
 #: docs/csharp/requests.md
 msgid "Everything a server stores about an object besides its raw bytes is an attribute: name, state, algorithm, length, usage mask, dates, links. `Attributes` implements `IEnumerable<Item>` and provides fluent `Add...` methods:"
-msgstr ""
+msgstr "Всё, что сервер хранит об объекте, кроме самих его байтов, — это атрибут: имя, состояние, алгоритм, длина, маска использования, даты, связи. `Attributes` реализует `IEnumerable<Item>` и имеет методы `Add...`, которые соединяются в цепочку:"
 
 #: docs/csharp/requests.md
 msgid "Scalar attributes of the corresponding KMIP type (`AddDateTime` accepts Unix seconds `long` or `DateTimeOffset`)."
-msgstr ""
+msgstr "Простые атрибуты соответствующего типа KMIP (`AddDateTime` принимает секунды Unix как `long` или `DateTimeOffset`)."
 
 #: docs/csharp/requests.md
 msgid "The *Name* attribute (defaults to `NameType.UninterpretedTextString`)."
-msgstr ""
+msgstr "Атрибут *Name* (по умолчанию `NameType.UninterpretedTextString`)."
 
 #: docs/csharp/requests.md
 msgid "Structured attributes (*Link*, *Digest*...) or vendor attributes built as an `Item`."
-msgstr ""
+msgstr "Атрибуты-структуры (*Link*, *Digest*...) или атрибуты производителя, построенные как `Item`."
 
 #: docs/csharp/requests.md
 msgid "Any `Item`, sent verbatim without client-side attribute validation."
-msgstr ""
+msgstr "Любой `Item`, отправляется дословно, без проверки атрибута на стороне клиента."
 
 #: docs/csharp/requests.md
 msgid "Attributes are validated against the negotiated KMIP version when the request is sent or validated, not when added; a mismatch throws `KmipLibraryException` (`ErrorKind.InvalidRequest`). `AddRaw` bypasses that check for non-standard server attributes."
-msgstr ""
+msgstr "Атрибуты проверяются на соответствие согласованной версии KMIP, когда запрос отправляют или проверяют, а не при добавлении; несоответствие выбрасывает `KmipLibraryException` (`ErrorKind.InvalidRequest`). `AddRaw` обходит эту проверку, для нестандартных атрибутов сервера."
 
 #: docs/csharp/requests.md
 msgid "Responses return the same `Attributes` class: inspect it with `First(tag)`, `All(tag)`, `At(index)`, `Count`, `IsEmpty`, `Name()`, or `foreach`. See [Keys](1) for reading and modifying attributes on the server."
-msgstr ""
+msgstr "Ответы возвращают тот же класс `Attributes`: просматривайте его через `First(tag)`, `All(tag)`, `At(index)`, `Count`, `IsEmpty`, `Name()` или `foreach`. Как читать и изменять атрибуты на сервере, см. [ключи](1)."
 
 #: docs/csharp/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `Of` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
@@ -1255,87 +1255,87 @@ msgstr "Читается первый атрибут с этим именем, �
 
 #: docs/csharp/requests.md
 msgid "An `Item` is an immutable tagged KMIP value (scalar or structure of child items) holding no native memory between calls:"
-msgstr ""
+msgstr "`Item` — это неизменяемое значение KMIP с тегом (простое или структура из дочерних элементов), которое между вызовами не держит нативной памяти:"
 
 #: docs/csharp/requests.md
 msgid "`IsStructure`, `Children`, `Child(tag)`, `ChildrenWith(tag)`, `Find(tag)` (recursive), `At(index)`, `Count`"
-msgstr ""
+msgstr "`IsStructure`, `Children`, `Child(tag)`, `ChildrenWith(tag)`, `Find(tag)` (рекурсивно), `At(index)`, `Count`"
 
 #: docs/csharp/requests.md
 msgid "`Item.DateTime` (`long` seconds or `DateTimeOffset`), `Item.DateTimeExtended` (`long` microseconds)"
-msgstr ""
+msgstr "`Item.DateTime` (секунды `long` или `DateTimeOffset`), `Item.DateTimeExtended` (микросекунды `long`)"
 
 #: docs/csharp/requests.md
 msgid "`Item.Interval` (`uint` seconds)"
-msgstr ""
+msgstr "`Item.Interval` (секунды `uint`)"
 
 #: docs/csharp/requests.md
 msgid "`BytesValue` (`byte[]?`, cloned copy)"
-msgstr ""
+msgstr "`BytesValue` (`byte[]?`, копия)"
 
 #: docs/csharp/requests.md
 msgid "Structure children may be added in any order; the library serializes them in specification order."
-msgstr ""
+msgstr "Дочерние элементы структуры можно добавлять в любом порядке; библиотека записывает их в порядке спецификации."
 
 #: docs/csharp/requests.md
 msgid "`Equals` and `GetHashCode` compare `Tag`, `Type`, and value recursively."
-msgstr ""
+msgstr "`Equals` и `GetHashCode` рекурсивно сравнивают `Tag`, `Type` и значение."
 
 #: docs/csharp/requests.md
 msgid "`ToString()` and `Describe()` show byte lengths and redact passwords, never revealing secret bytes ([secrets](1)). `Describe(naming)` writes what is of the products of a `Naming` by its name instead of its number. From 1.4.0 on."
-msgstr ""
+msgstr "`ToString()` и `Describe()` показывают длину байтов и скрывают пароли, никогда не раскрывая байтов секрета ([секреты](1)). `Describe(naming)` пишет то, что относится к продуктам из `Naming`, по имени, а не по номеру. Начиная с 1.4.0."
 
 #: docs/csharp/requests.md
 msgid "`Item.Decode(encoding, bytes)` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one is `ErrorKind.InvalidArgument`. From 1.4.0 on."
-msgstr ""
+msgstr "`Item.Decode(encoding, bytes)` читает TTLV любого размера, а JSON и XML — до 16 MiB, с вложенностью до 64 уровней. Для байтов, которым программа не доверяет, `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)` читает в заданных пределах: наибольшее число байт, во всех трёх кодировках, и самая глубокая вложенность (не больше 128); 0 — значение по умолчанию для каждого, 16 MiB и 64 уровня. То, что выходит за предел, — это `ErrorKind.InvalidArgument`. Начиная с 1.4.0."
 
 #: docs/csharp/requests.md
 msgid "Inside a hand-built structure, build identifiers with `client.UniqueIdentifier(tag, text)` (or `Item.UniqueIdentifier(tag, text, version)`) so the item uses `TextString` in KMIP 2.x and `Identifier` in KMIP 3.0."
-msgstr ""
+msgstr "Внутри структуры, построенной вручную, создавайте идентификаторы через `client.UniqueIdentifier(tag, text)` (или `Item.UniqueIdentifier(tag, text, version)`), чтобы элемент был `TextString` в KMIP 2.x и `Identifier` в KMIP 3.0."
 
 #: docs/csharp/requests.md
 msgid "`client.KeyBytes(managedObject)` (or `managedObject.KeyBytes(version)`) extracts raw key bytes from an unwrapped managed object ([keys](1))."
-msgstr ""
+msgstr "`client.KeyBytes(managedObject)` (или `managedObject.KeyBytes(version)`) извлекает сами байты ключа из необёрнутого управляемого объекта ([ключи](1))."
 
 #: docs/csharp/requests.md
 msgid "Common KMIP structures have typed builders so you do not have to assemble raw tags by hand:"
-msgstr ""
+msgstr "Для распространённых структур KMIP есть типизированные построители, чтобы не собирать теги вручную:"
 
 #: docs/csharp/requests.md
 msgid "In C#"
-msgstr ""
+msgstr "В C#"
 
 #: docs/csharp/requests.md
 msgid "`new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`: properties and `With...` setters for all fields, including KMIP 3.0 fields."
-msgstr ""
+msgstr "`new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`: свойства и методы `With...` для всех полей, включая поля из KMIP 3.0."
 
 #: docs/csharp/requests.md
 msgid "`Structures.Name(value)` (for `AddAttribute`/`SetAttribute`; inside `Attributes`, use `AddName`)"
-msgstr ""
+msgstr "`Structures.Name(value)` (для `AddAttribute`/`SetAttribute`; внутри `Attributes` используйте `AddName`)"
 
 #: docs/csharp/requests.md
 msgid "*Attribute Reference*"
-msgstr ""
+msgstr "*Attribute Reference*"
 
 #: docs/csharp/requests.md
 msgid "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` defaults to `0`)"
-msgstr ""
+msgstr "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` по умолчанию `0`)"
 
 #: docs/csharp/requests.md
 msgid "*Key Block* and managed objects for *Register*"
-msgstr ""
+msgstr "*Key Block* и управляемые объекты для *Register*"
 
 #: docs/csharp/requests.md
 msgid "`Structures.KeyBlock(format, material, algorithm, length)`; `Structures.SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData`, `Certificate` ([keys](1))"
-msgstr ""
+msgstr "`Structures.KeyBlock(format, material, algorithm, length)`; `Structures.SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData`, `Certificate` ([ключи](1))"
 
 #: docs/csharp/requests.md
 msgid "`item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` from *Discover Versions*, and its `ToItem()` makes one"
-msgstr ""
+msgstr "`item.ProtocolVersionValue()` читает `ProtocolVersion(Major, Minor)` из *Discover Versions*, а создаёт такой элемент его `ToItem()`"
 
 #: docs/csharp/requests.md
 msgid "Cosmian KMS *Certificate Attributes*"
-msgstr ""
+msgstr "*Certificate Attributes* для Cosmian KMS"
 
 #: docs/csharp/requests.md
 msgid "`KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](1))"
@@ -1343,11 +1343,11 @@ msgstr "`KmipKit.Vendors.Cosmian.CertificateAttributes` ([производите
 
 #: docs/csharp/requests.md
 msgid "Every builder returns a standard `Item` that can be inspected, extended with `.With(...)`, or passed anywhere an `Item` is accepted."
-msgstr ""
+msgstr "Каждый построитель возвращает обычный `Item`, который можно просмотреть, дополнить через `.With(...)` или передать туда, где принимается `Item`."
 
 #: docs/csharp/requests.md
 msgid "From 1.4.0 on, each structure of KMIP the Rust API has as a type is a class of `KmipKit.Types`, with the same fields as properties: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` and the rest. `ToItem()` makes the item that a request, a list of attributes or another item takes, and `Of(item)` reads the one of a response. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "Начиная с 1.4.0 каждая структура KMIP, которая в API Rust есть в виде типа, — это класс в `KmipKit.Types`, с теми же полями в виде свойств: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` и остальные. `ToItem()` создаёт элемент, который принимает запрос, список атрибутов или другой элемент, а `Of(item)` читает элемент ответа. Структура внутри другой передаётся как есть, без промежуточного элемента:"
 
 #: docs/csharp/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the class has no place for, a required one that is absent or one repeated where it cannot be is a `KmipException` (`ErrorKind.InvalidArgument`) that names it, and the item can still be read by tag."
@@ -1371,47 +1371,47 @@ msgstr "**Секреты не показываются.** `ToString()` гово�
 
 #: docs/csharp/requests.md
 msgid "`Equals` compares the properties. Bytes and lists are kept as they are given, not copied."
-msgstr ""
+msgstr "`Equals` сравнивает свойства. Байты и списки хранятся такими, какими переданы, без копирования."
 
 #: docs/csharp/requests.md
 msgid "**`using KmipKit.Types;`** goes only where they are used: some have a name of .NET too (`CertificateRequest` of `X509Certificates`)."
-msgstr ""
+msgstr "**`using KmipKit.Types;`** указывайте только там, где они используются: у некоторых то же имя, что и в .NET (`CertificateRequest` из `X509Certificates`)."
 
 #: docs/csharp/requests.md
 msgid "C# has no member with the name of its class, so the only list of `Operations`, `ObjectTypes`, `Constraints` and `Rights` is called `Values`."
-msgstr ""
+msgstr "В C# не бывает члена с именем своего класса, поэтому единственный список у `Operations`, `ObjectTypes`, `Constraints` и `Rights` называется `Values`."
 
 #: docs/csharp/requests.md
 msgid "`Call` carries per-request options alongside a request in `client.Send(request, call)` or `pool.SendAsync(request, call)`:"
-msgstr ""
+msgstr "`Call` несёт параметры отдельного запроса рядом с самим запросом в `client.Send(request, call)` или `pool.SendAsync(request, call)`:"
 
 #: docs/csharp/requests.md
 msgid "Shortcuts accept a `Call` via `.WithCall(call)`, and expose `.WithAsynchronous(...)` and `.WithExtensionField(...)` directly ([shortcuts](1)). See [settings](2) and [batches and asynchronous operations](3)."
-msgstr ""
+msgstr "Краткие вызовы принимают `Call` через `.WithCall(call)`, а `.WithAsynchronous(...)` и `.WithExtensionField(...)` есть у них самих ([краткие вызовы](1)). См. [настройки](2) и [батчи и асинхронные операции](3)."
 
 #: docs/csharp/requests.md
 msgid "A `Call` also overrides wire formatting and response handling for that single request, taking precedence over `ClientOptions` and any server profile ([profiles.md](1)): `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`, or all settings at once via `WithSettings(Settings)`. `WithClientCorrelationValue` puts a text of yours in the request header, for the server's logs ([settings](2))."
-msgstr ""
+msgstr "`Call` определяет для этого одного запроса и формат передачи, и обработку ответа, и это важнее `ClientOptions` и любого профиля сервера ([profiles.md](1)): `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout` или все настройки сразу через `WithSettings(Settings)`. `WithClientCorrelationValue` помещает в заголовок запроса ваш текст, для логов сервера ([настройки](2))."
 
 #: docs/csharp/requests.md
 msgid "The same `Call` can be passed to `client.ValidateRequest(request, call)` and `client.PreviewRequest(request, call)`:"
-msgstr ""
+msgstr "Тот же `Call` можно передать в `client.ValidateRequest(request, call)` и `client.PreviewRequest(request, call)`:"
 
 #: docs/csharp/requests.md
 msgid "A `Call` cannot change connection-level properties: TLS, transport, encoding, or KMIP version."
-msgstr ""
+msgstr "`Call` не может изменить свойства соединения: TLS, транспорт, кодировку и версию KMIP."
 
 #: docs/csharp/requests.md
 msgid "`client.SendRaw(request)` (or `SendRaw(request, call)`) sends the request and returns the decoded Response Payload as a raw `Item` without mapping it into a typed response class. Use it when a server replies with a non-standard payload that causes `Send` to fail with `ErrorKind.InvalidResponse`. Nothing is moved to `UnreadAttributes` even if `UnreadableAttributes.Keep` is set ([profiles](1)):"
-msgstr ""
+msgstr "`client.SendRaw(request)` (или `SendRaw(request, call)`) отправляет запрос и возвращает декодированный Response Payload как необработанный `Item`, не превращая его в типизированный класс ответа. Используйте его, когда сервер отвечает нестандартной полезной нагрузкой, из-за которой `Send` завершается с `ErrorKind.InvalidResponse`. В `UnreadAttributes` ничего не переносится, даже если задано `UnreadableAttributes.Keep` ([профили](1)):"
 
 #: docs/csharp/requests.md
 msgid "`AsyncPool.SendRawAsync(request, call, cancellationToken)` does the same asynchronously:"
-msgstr ""
+msgstr "`AsyncPool.SendRawAsync(request, call, cancellationToken)` делает то же асинхронно:"
 
 #: docs/csharp/requests.md
 msgid "If the response cannot be decoded as KMIP at all (corrupt TTLV or non-KMIP JSON/XML), `SendRaw` fails too; enable `KeepUnreadAnswer` to inspect the raw bytes in `ex.UnreadAnswer` ([exceptions](1))."
-msgstr ""
+msgstr "Если ответ вообще нельзя декодировать как KMIP (повреждённый TTLV либо JSON или XML, который не является KMIP), `SendRaw` тоже завершается ошибкой; чтобы посмотреть сами байты в `ex.UnreadAnswer`, включите `KeepUnreadAnswer` ([исключения](1))."
 
 #: docs/csharp/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind.InvalidRequest`, and nothing is sent. `AsyncPool.SendOperationAsync` does it without waiting, and `Batch.AddOperation` in a batch, whose answer `BatchResults.Payload` gives."
@@ -1423,71 +1423,71 @@ msgstr "**Учётные данные клиента не добавляются
 
 #: docs/csharp/requests.md
 msgid "All identifiers follow C# PascalCase derived from the KMIP specification:"
-msgstr ""
+msgstr "Все идентификаторы — в PascalCase из C#, по спецификации KMIP:"
 
 #: docs/csharp/requests.md
 msgid "*Import*, and *PKCS#11* *Interface*"
-msgstr ""
+msgstr "*Import* и *Interface* у *PKCS#11*"
 
 #: docs/csharp/requests.md
 msgid "No KMIP protocol number is typed by hand anywhere: all constants are generated from `spec/` ([how it is made](1))."
-msgstr ""
+msgstr "Ни одно число протокола KMIP нигде не написано вручную: все константы генерируются из `spec/` ([как это устроено](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "Shortcuts: the Rust calls in C#"
-msgstr ""
+msgstr "Краткие вызовы: вызовы Rust на C#"
 
 #: docs/csharp/shortcuts.md
 msgid "Part of the [C# guide](1). The Rust client starts a request with a method taking what the operation always needs, and adds optional fields with chained methods. `Client` and `AsyncPool` expose the same 24 shortcuts in C# PascalCase ([decision 0028](2)):"
-msgstr ""
+msgstr "Часть [руководства по C#](1). Клиент Rust начинает запрос методом, который принимает то, что операции нужно всегда, а необязательные поля добавляет цепочкой методов. У `Client` и `AsyncPool` те же 24 кратких вызова, в PascalCase из C# ([решение 0028](2)):"
 
 #: docs/csharp/shortcuts.md
 msgid "That builds the exact same `CreateRequest` as the request form:"
-msgstr ""
+msgstr "Это строит тот же самый `CreateRequest`, что и форма с запросом:"
 
 #: docs/csharp/shortcuts.md
 msgid "What is sent on the wire is identical, byte for byte. What each shortcut fills in besides its arguments is the same in every language and is listed in [shortcuts.md](1)."
-msgstr ""
+msgstr "Передаётся то же самое, байт в байт. Что подставляет каждый краткий вызов, кроме своих аргументов, одинаково на каждом языке и перечислено в [shortcuts.md](1)."
 
 #: docs/csharp/shortcuts.md
 msgid "The [request form](1) remains available for every operation and field no shortcut covers ([below](2))."
-msgstr ""
+msgstr "[Форма с запросом](1) остаётся для каждой операции и поля, которых нет ни в одном кратком вызове ([ниже](2))."
 
 #: docs/csharp/shortcuts.md
 msgid "**A start** is a method on `Client` (from `IShortcuts`) and on `AsyncPool` (from `IAsyncShortcuts`), overloaded alongside the request-form method on `Client` (`client.Get(key)` next to `client.Get(new GetRequest()...)`). A `Pool` lends `Client` instances, which inherit all shortcuts."
-msgstr ""
+msgstr "**Начало** — это метод `Client` (из `IShortcuts`) и `AsyncPool` (из `IAsyncShortcuts`), у `Client` — перегрузка рядом с методом формы с запросом (`client.Get(key)` рядом с `client.Get(new GetRequest()...)`). `Pool` выдаёт экземпляры `Client`, у которых есть все краткие вызовы."
 
 #: docs/csharp/shortcuts.md
 msgid "**It returns a fluent builder**: `CreateCall<TResult>`, `GetCall<TResult>`... (one class per operation with specialized refinements; `OperationCall<TRequest, TResult>` for the rest). Its `With...` methods mutate the underlying request and return the builder so they chain. Nothing is sent until `.Send()`."
-msgstr ""
+msgstr "**Он возвращает построитель**: `CreateCall<TResult>`, `GetCall<TResult>`... (по классу на операцию с собственными уточнениями; для остальных — `OperationCall<TRequest, TResult>`). Его методы `With...` изменяют запрос внутри него и возвращают построитель, поэтому соединяются в цепочку. До `.Send()` ничего не отправляется."
 
 #: docs/csharp/shortcuts.md
 msgid "**What `Send()` returns** is `TResult`: the response directly from `Client` (`CreateCall<CreateResponse>`), or `Task<TResponse>` from `AsyncPool` (`CreateCall<Task<CreateResponse>>`)."
-msgstr ""
+msgstr "**То, что возвращает `Send()`**, — это `TResult`: от `Client` — сам ответ (`CreateCall<CreateResponse>`), от `AsyncPool` — `Task<TResponse>` (`CreateCall<Task<CreateResponse>>`)."
 
 #: docs/csharp/shortcuts.md
 msgid "**Arguments** match the request form: identifiers accept `string` or `Id`; data is `byte[]` or, from 1.3.0 on, `OperationData` (in a [batch](1), `OperationData.OutputOf(...)`, what an earlier request produced); algorithms, masks and tags are `uint` constants from `KmipKit.Spec`; structures are `Item` (or `CryptographicParameters` for `WithParameters`)."
-msgstr ""
+msgstr "**Аргументы** — как в форме с запросом: идентификаторы — `string` или `Id`; данные — `byte[]` или, начиная с 1.3.0, `OperationData` (в [батче](1) — `OperationData.OutputOf(...)`, то, что создал более ранний запрос); алгоритмы, маски и теги — константы `uint` из `KmipKit.Spec`; структуры — `Item` (а для `WithParameters` — `CryptographicParameters`)."
 
 #: docs/csharp/shortcuts.md
 msgid "A shortcut can be sent more than once, or modified between sends. Like a request, it is meant for one thread at a time."
-msgstr ""
+msgstr "Краткий вызов можно отправить несколько раз или изменить между отправками. Как и запросом, в каждый момент им пользуется один поток."
 
 #: docs/csharp/shortcuts.md
 msgid "All 24 starts from [the Rust shortcuts](1), taking Rust's arguments in Rust's order. Passing `null` throws `ArgumentNullException` before anything is sent."
-msgstr ""
+msgstr "Все 24 начала из [кратких вызовов Rust](1), с аргументами из Rust в том же порядке. `null` выбрасывает `ArgumentNullException` до отправки чего бы то ни было."
 
 #: docs/csharp/shortcuts.md
 msgid "Returns from `Client`"
-msgstr ""
+msgstr "Что возвращает, от `Client`"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Register(managedObject)` (an `Item`, e.g. `Structures.SymmetricKey(...)`)"
-msgstr ""
+msgstr "`client.Register(managedObject)` (`Item`, например `Structures.SymmetricKey(...)`)"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Get(id)` (`string` or `Id`)"
-msgstr ""
+msgstr "`client.Get(id)` (`string` или `Id`)"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.DeleteAttribute(id, attributeTag)` or `client.DeleteAttribute(id, attributeReference)`"
@@ -1495,27 +1495,27 @@ msgstr "`client.DeleteAttribute(id, attributeTag)` или `client.DeleteAttribut
 
 #: docs/csharp/shortcuts.md
 msgid "`Register` infers *Object Type* from the managed object item and refuses non-managed-object items with `KmipLibraryException` (`ErrorKind.InvalidArgument`) before sending. `DeleteAttribute` and `GetAttributesCall.WithAttribute` accept either form:"
-msgstr ""
+msgstr "`Register` определяет *Object Type* по элементу управляемого объекта, а элемент, который им не является, отклоняет с `KmipLibraryException` (`ErrorKind.InvalidArgument`) до отправки. `DeleteAttribute` и `GetAttributesCall.WithAttribute` принимают любую из форм:"
 
 #: docs/csharp/shortcuts.md
 msgid "**a tag** (`uint` from `KmipKit.Spec.Tag` or a vendor tag like `Cosmian.Tag.CertificateAttributes`), converted into an *Attribute Reference*;"
-msgstr ""
+msgstr "**тег** (`uint` из `KmipKit.Spec.Tag` или тег производителя, например `Cosmian.Tag.CertificateAttributes`), который превращается в *Attribute Reference*;"
 
 #: docs/csharp/shortcuts.md
 msgid "**the name of a vendor attribute**, a `VendorAttributeName`: the pair of its vendor and its name ([vendors](1));"
-msgstr ""
+msgstr "**имя атрибута производителя**, `VendorAttributeName`: пара из производителя и имени ([производители](1));"
 
 #: docs/csharp/shortcuts.md
 msgid "**an *Attribute Reference* `Item`**, sent as given."
-msgstr ""
+msgstr "***Attribute Reference* в виде `Item`**, который отправляется как есть."
 
 #: docs/csharp/shortcuts.md
 msgid "Operations without shortcuts (*Query*, *Export*, *Import*, *Derive Key*...) use the request form (`client.Query(new QueryRequest()...)`), listed in [operations](1)."
-msgstr ""
+msgstr "Операции без кратких вызовов (*Query*, *Export*, *Import*, *Derive Key*...) пишутся в форме с запросом (`client.Query(new QueryRequest()...)`) и перечислены в разделе [операции](1)."
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithName(text)` (*Uninterpreted Text String* *Name*)"
-msgstr ""
+msgstr "`.WithName(text)` (*Name* типа *Uninterpreted Text String*)"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
@@ -1539,139 +1539,139 @@ msgstr "`.WithParameters(item)` или `.WithParameters(CryptographicParameters)
 
 #: docs/csharp/shortcuts.md
 msgid "Refined attributes are appended after those filled by the starting call, in the order called."
-msgstr ""
+msgstr "Атрибуты из уточнений добавляются после подставленных начальным вызовом, в порядке вызовов."
 
 #: docs/csharp/shortcuts.md
 msgid "Inherited from `Shortcut<TRequest, TResult, TSelf>`:"
-msgstr ""
+msgstr "Унаследовано от `Shortcut<TRequest, TResult, TSelf>`:"
 
 #: docs/csharp/shortcuts.md
 msgid "Sends the request with its `Call` and returns the response (or `Task<TResponse>` on `AsyncPool`, where `.Send(cancellationToken)` takes [a token that cancels it](1))."
-msgstr ""
+msgstr "Отправляет запрос с его `Call` и возвращает ответ (или `Task<TResponse>` у `AsyncPool`, где `.Send(cancellationToken)` принимает [токен, который его отменяет](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "The underlying request object, to pass to a [batch](1), send later, or inspect."
-msgstr ""
+msgstr "Сам объект запроса, чтобы передать его в [батч](1), отправить позже или посмотреть."
 
 #: docs/csharp/shortcuts.md
 msgid "Mutates any field of `.Request` ([below](1))."
-msgstr ""
+msgstr "Меняет любое поле `.Request` ([ниже](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "per-call settings"
-msgstr ""
+msgstr "настройки вызова"
 
 #: docs/csharp/shortcuts.md
 msgid "Sets the [`Call`](1) for this send."
-msgstr ""
+msgstr "Задаёт [`Call`](1) для этой отправки."
 
 #: docs/csharp/shortcuts.md
 msgid "Sets *Asynchronous Indicator* on the shortcut's `Call`."
-msgstr ""
+msgstr "Задаёт *Asynchronous Indicator* в `Call` краткого вызова."
 
 #: docs/csharp/shortcuts.md
 msgid "Appends a vendor extension field on the shortcut's `Call`."
-msgstr ""
+msgstr "Добавляет поле расширения производителя в `Call` краткого вызова."
 
 #: docs/csharp/shortcuts.md
 msgid "Validates the request locally without sending it."
-msgstr ""
+msgstr "Проверяет запрос локально, не отправляя его."
 
 #: docs/csharp/shortcuts.md
 msgid "Returns the redacted preview text without sending it."
-msgstr ""
+msgstr "Возвращает текст просмотра без секретов, не отправляя запрос."
 
 #: docs/csharp/shortcuts.md
 msgid "The same starts on `AsyncPool` return the same builder types, with `Send()` returning `Task<TResponse>`:"
-msgstr ""
+msgstr "Те же начала у `AsyncPool` возвращают построители тех же типов, а `Send()` возвращает `Task<TResponse>`:"
 
 #: docs/csharp/shortcuts.md
 msgid "Failures fault the returned `Task` with `KmipException` (`await` unwraps it directly; `.Wait()`/`.Result` wraps it in `AggregateException`, which `KmipException.From(ex)` unwraps). `.Validate()` and `.Preview()` validate and preview against the pool's negotiated version and settings ([concurrency](1))."
-msgstr ""
+msgstr "При сбое возвращённый `Task` завершается `KmipException` (`await` разворачивает его сам; `.Wait()`/`.Result` оборачивает в `AggregateException`, которое разворачивает `KmipException.From(ex)`). `.Validate()` и `.Preview()` проверяют и показывают запрос для согласованной версии и настроек пула ([параллельная работа](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "`Batch.Add` accepts any `Request<TResponse>`; pass `.Request` from a shortcut:"
-msgstr ""
+msgstr "`Batch.Add` принимает любой `Request<TResponse>`; из краткого вызова передавайте `.Request`:"
 
 #: docs/csharp/shortcuts.md
 msgid "Per-call options set via `.WithCall(...)`, `.WithAsynchronous(...)`, or `.WithExtensionField(...)` are not part of `.Request`; configure batch-level settings on the `Batch` itself ([batches](1))."
-msgstr ""
+msgstr "Параметры вызова, заданные через `.WithCall(...)`, `.WithAsynchronous(...)` или `.WithExtensionField(...)`, в `.Request` не входят; настройки батча задают у самого `Batch` ([батчи](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "These forward to `client.ValidateRequest(call.Request, ...)` and `client.PreviewRequest(call.Request, ...)` ([diagnostics](1))."
-msgstr ""
+msgstr "Они передают вызов в `client.ValidateRequest(call.Request, ...)` и `client.PreviewRequest(call.Request, ...)` ([диагностика](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithCall(call)` attaches a [`Call`](1) to override connection or profile settings for that single request. `.WithAsynchronous(indicator)` and `.WithExtensionField(item)` mutate that `Call`, creating one if none was attached:"
-msgstr ""
+msgstr "`.WithCall(call)` присоединяет [`Call`](1), настройки которого для этого одного запроса важнее настроек соединения и профиля. `.WithAsynchronous(indicator)` и `.WithExtensionField(item)` изменяют этот `Call`, а если он не присоединён — создают его:"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithCall(null)` clears any previously attached `Call`."
-msgstr ""
+msgstr "`.WithCall(null)` убирает присоединённый раньше `Call`."
 
 #: docs/csharp/shortcuts.md
 msgid "Three options, from shortest to most general:"
-msgstr ""
+msgstr "Три способа, от самого короткого до самого общего:"
 
 #: docs/csharp/shortcuts.md
 msgid "**Any object attribute**: `.WithAttribute(item)`."
-msgstr ""
+msgstr "**Любой атрибут объекта**: `.WithAttribute(item)`."
 
 #: docs/csharp/shortcuts.md
 msgid "**Any field on the request**: `.With(req => req.WithStorageStatusMask(...))`."
-msgstr ""
+msgstr "**Любое поле запроса**: `.With(req => req.WithStorageStatusMask(...))`."
 
 #: docs/csharp/shortcuts.md
 msgid "**An operation without a shortcut**: use the request form directly."
-msgstr ""
+msgstr "**Операция без краткого вызова**: используйте прямо форму с запросом."
 
 #: docs/csharp/shortcuts.md
 msgid "Role"
-msgstr ""
+msgstr "Роль"
 
 #: docs/csharp/shortcuts.md
 msgid "Interfaces implemented by `Client` and `AsyncPool` declaring all 24 starts."
-msgstr ""
+msgstr "Интерфейсы, которые реализуют `Client` и `AsyncPool` и в которых объявлены все 24 начала."
 
 #: docs/csharp/shortcuts.md
 msgid "Common base: `Send`, `Request`, `With`, `WithCall`, `WithAsynchronous`, `WithExtensionField`, `Validate`, `Preview`."
-msgstr ""
+msgstr "Общая основа: `Send`, `Request`, `With`, `WithCall`, `WithAsynchronous`, `WithExtensionField`, `Validate`, `Preview`."
 
 #: docs/csharp/shortcuts.md
 msgid "Adds `WithName` and `WithAttribute`."
-msgstr ""
+msgstr "Добавляет `WithName` и `WithAttribute`."
 
 #: docs/csharp/shortcuts.md
 msgid "Adds `WithParameters`, `FirstPart`, `NextPart`, `LastPart`."
-msgstr ""
+msgstr "Добавляет `WithParameters`, `FirstPart`, `NextPart`, `LastPart`."
 
 #: docs/csharp/shortcuts.md
 msgid "Operation-specific shortcut builders."
-msgstr ""
+msgstr "Построители кратких вызовов для отдельных операций."
 
 #: docs/csharp/shortcuts.md
 msgid "Shortcut builder for operations with no extra refinements: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*."
-msgstr ""
+msgstr "Построитель краткого вызова для операций без собственных уточнений: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*."
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Retire(id, reason)` is Rust's `client.retire`: not a single KMIP operation, but a `RetireCall<DestroyResponse>` that sends up to three separate messages (*Get Attributes* for *State*, *Revoke* — or *Deactivate* in KMIP 3.0 for non-compromise reasons — if Active, then *Destroy*) and returns the `DestroyResponse`. `.WithState(State.Deactivated)` skips *Get Attributes* when the state is already known."
-msgstr ""
+msgstr "`client.Retire(id, reason)` — это `client.retire` из Rust: не одна операция KMIP, а `RetireCall<DestroyResponse>`, который отправляет до трёх отдельных сообщений (*Get Attributes* для *State*, *Revoke* — а в KMIP 3.0, если причина не компрометация, *Deactivate* — если ключ Active, затем *Destroy*) и возвращает `DestroyResponse`. Если состояние уже известно, `.WithState(State.Deactivated)` пропускает *Get Attributes*."
 
 #: docs/csharp/shortcuts.md
 msgid "`AsyncPool.Retire(id, reason)` returns `RetireCall<Task<DestroyResponse>>` and runs the sequence asynchronously on one pooled connection. Because retire is multi-message, it has no `.Request` for a batch ([where retire is](1))."
-msgstr ""
+msgstr "`AsyncPool.Retire(id, reason)` возвращает `RetireCall<Task<DestroyResponse>>` и асинхронно выполняет всю последовательность на одном соединении пула. Поскольку сообщений в retire несколько, `.Request` для батча у него нет ([где есть retire](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "`ShortcutsTest` in `bindings/csharp/tests/KmipKit.Tests/ShortcutsTest.cs` checks every shortcut start and refinement on both `Client` and `AsyncPool` against the echo server and test server of `kmipkit-test-server`, verifying wire parity with the request form, batches, previews, and retire flows."
-msgstr ""
+msgstr "`ShortcutsTest` в `bindings/csharp/tests/KmipKit.Tests/ShortcutsTest.cs` проверяет каждое начало и уточнение, и у `Client`, и у `AsyncPool`, с эхо-сервером и тестовым сервером из `kmipkit-test-server`: что передаётся то же, что в форме с запросом, а также батчи, просмотр запросов и вывод из эксплуатации."
 
 #: docs/csharp/keys.md
 msgid "Part of the [C# guide](1). The programs named here are in [`bindings/csharp/examples/`](2), which says how to run them."
-msgstr ""
+msgstr "Часть [руководства по C#](1). Программы, названные здесь, находятся в [`bindings/csharp/examples/`](2), где сказано, как их запускать."
 
 #: docs/csharp/keys.md
 msgid "A key on a KMIP server is an *object* with an identifier the server chose, a set of *attributes* (its name, algorithm, length, what it may be used for) and a *state*. [kmip.md](1) explains the model; this page is how to work with it from C#. Requests start with the [shortcuts](2), named as the Rust client's calls; operations that have none use the [request form](3)."
-msgstr ""
+msgstr "Ключ на сервере KMIP — это *объект* с идентификатором, который выбрал сервер, набором *атрибутов* (имя, алгоритм, длина, для чего его можно использовать) и *состоянием*. Модель объясняет [kmip.md](1); эта страница — о том, как работать с ней из C#. Запросы начинаются с [кратких вызовов](2), названных как вызовы клиента Rust; операции, у которых их нет, пишутся в [форме с запросом](3)."
 
 #: docs/csharp/keys.md
 msgid "Program: [`KeyLifecycle.cs`](1)."
@@ -1683,75 +1683,75 @@ msgstr "Ключ создаётся в состоянии *Pre-Active* (поль
 
 #: docs/csharp/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate(...)`), which 2.0 and 2.1 do not have. `client.Retire(...)` sends whichever is appropriate for the negotiated version."
-msgstr ""
+msgstr "**В KMIP 3.0 *Revoke* всегда делает объект Compromised**, какой бы ни была причина (§6.1.51). Чтобы прекратить использование ключа, который не скомпрометирован, есть *Deactivate* (`client.Deactivate(...)`), которой нет в 2.0 и 2.1. `client.Retire(...)` отправляет ту, которая подходит согласованной версии."
 
 #: docs/csharp/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 отклоняет *Get* ключа Deactivated (в том числе старого ключа после *Re-key*) с *Permission Denied*; ключ возвращает `client.Export(...)` ([D17](1))."
 
 #: docs/csharp/keys.md
 msgid "**Revoking** with `RevocationReasonCode.KeyCompromise` (or `CaCompromise`) leaves the key *Compromised*; any other reason leaves it *Deactivated*, but in KMIP 3.0 *Compromised* too (above). `.WithCompromisedAt(seconds)` or `.WithCompromisedAt(DateTimeOffset)` records when."
-msgstr ""
+msgstr "**Отзыв** с `RevocationReasonCode.KeyCompromise` (или `CaCompromise`) оставляет ключ *Compromised*; любая другая причина — *Deactivated*, но в KMIP 3.0 тоже *Compromised* (см. выше). С какого времени, записывает `.WithCompromisedAt(seconds)` или `.WithCompromisedAt(DateTimeOffset)`."
 
 #: docs/csharp/keys.md
 msgid "**Destroying** erases the key material; a server may keep the attributes. KMIP 3.0 adds `client.Deactivate(...)` and `client.Obliterate(...)`, which an older connection refuses locally before sending ([versioning.md](1))."
-msgstr ""
+msgstr "**Уничтожение** стирает ключевой материал; атрибуты сервер может сохранить. KMIP 3.0 добавляет `client.Deactivate(...)` и `client.Obliterate(...)`, которые более старое соединение отклоняет локально, до отправки ([versioning.md](1))."
 
 #: docs/csharp/keys.md
 msgid "**Archive and recover** (`client.Archive`, `client.Recover`) move an object to and from offline storage where supported by the server."
-msgstr ""
+msgstr "**Архивирование и восстановление** (`client.Archive`, `client.Recover`) перемещают объект в автономное хранилище и обратно, если сервер это поддерживает."
 
 #: docs/csharp/keys.md
 msgid "**Retire, whatever the state.** `client.Retire(id, reason)` is a library convenience over standard KMIP operations. `.Send()` sends, in separate messages: *Get Attributes* for *State* (setting aside any unreadable attributes); *Revoke* (or *Deactivate* in KMIP 3.0 for non-compromise reasons) only if *Active*; and *Destroy*, returning `DestroyResponse`. `.WithState(State.Deactivated)` skips *Get Attributes* when the current state is already known ([retiring an object](1))."
-msgstr ""
+msgstr "**Вывести из эксплуатации в любом состоянии.** `client.Retire(id, reason)` — это удобство библиотеки поверх стандартных операций KMIP. `.Send()` отправляет, отдельными сообщениями: *Get Attributes* для *State* (откладывая атрибуты, которые прочитать нельзя); *Revoke* (а в KMIP 3.0, если причина не компрометация, — *Deactivate*), только если ключ *Active*; и *Destroy*, возвращая `DestroyResponse`. Если нынешнее состояние уже известно, `.WithState(State.Deactivated)` пропускает *Get Attributes* ([вывод объекта из эксплуатации](1))."
 
 #: docs/csharp/keys.md
 msgid "Always clean up created keys in a `finally` block so failed tests or scripts leave nothing behind on the server."
-msgstr ""
+msgstr "Всегда убирайте созданные ключи в блоке `finally`, чтобы неудавшиеся тесты и скрипты ничего не оставляли на сервере."
 
 #: docs/csharp/keys.md
 msgid "A key pair creates two objects. Each gets its own usage mask and its own name (in KMIP a name is of one object only); shared attributes go in *Common Attributes*:"
-msgstr ""
+msgstr "Пара ключей создаёт два объекта. У каждого — своя маска использования и своё имя (в KMIP имя принадлежит только одному объекту); общие атрибуты указываются в *Common Attributes*:"
 
 #: docs/csharp/keys.md
 msgid "An elliptic curve pair specifies its curve in *Common Attributes* with *Cryptographic Domain Parameters*:"
-msgstr ""
+msgstr "Пара на эллиптической кривой указывает кривую в *Common Attributes*, через *Cryptographic Domain Parameters*:"
 
 #: docs/csharp/keys.md
 msgid "`.WithPrivateKeyAttribute(item)` and `.WithPublicKeyAttribute(item)` add attributes to one key only."
-msgstr ""
+msgstr "`.WithPrivateKeyAttribute(item)` и `.WithPublicKeyAttribute(item)` добавляют атрибуты только одному ключу."
 
 #: docs/csharp/keys.md
 msgid "Deriving a key with PBKDF2 from a secret on the server (*Derive Key* has no shortcut, so use the request form):"
-msgstr ""
+msgstr "Вывод ключа через PBKDF2 из секрета на сервере (у *Derive Key* краткого вызова нет, поэтому используйте форму с запросом):"
 
 #: docs/csharp/keys.md
 msgid "Non-key secrets (passwords, seeds) are stored as *Secret Data* with [*Register*](1). Split keys use `client.CreateSplitKey` and `client.JoinSplitKey`."
-msgstr ""
+msgstr "Секреты, которые не являются ключами (пароли, начальные значения), сохраняются как *Secret Data* через [*Register*](1). Для разделённых ключей есть `client.CreateSplitKey` и `client.JoinSplitKey`."
 
 #: docs/csharp/keys.md
 msgid "Building and reading `Attributes` and `Item` is covered in [requests, responses, attributes and items](1). Here are the server operations on attributes."
-msgstr ""
+msgstr "Как строят и читают `Attributes` и `Item`, описано в разделе [запросы, ответы, атрибуты и элементы](1). Здесь — операции сервера над атрибутами."
 
 #: docs/csharp/keys.md
 msgid "**Links.** A link to another object is a *Link* structure in KMIP 2.0 and 2.1 (carrying a *Link Type*), and a dedicated attribute per link type in KMIP 3.0 (*Replacement Object Link*...). `Item.LinkTag(linkType, version)` returns the tag for that version, `Item.Link(linkType, linkedObject, version)` builds the attribute, and `item.AsLink()` decodes either form as an `ItemLink?` (`LinkType`, `LinkedObject`):"
-msgstr ""
+msgstr "**Связи.** Связь с другим объектом в KMIP 2.0 и 2.1 — это структура *Link* (с *Link Type*), а в KMIP 3.0 — отдельный атрибут для каждого вида связи (*Replacement Object Link*...). `Item.LinkTag(linkType, version)` возвращает тег для данной версии, `Item.Link(linkType, linkedObject, version)` создаёт атрибут, а `item.AsLink()` декодирует любую форму как `ItemLink?` (`LinkType`, `LinkedObject`):"
 
 #: docs/csharp/keys.md
 msgid "Read-only attributes (algorithm, length) are rejected by the server with `ResultReason.AttributeReadOnly` or `ResultReason.PermissionDenied`."
-msgstr ""
+msgstr "Атрибуты, доступные только для чтения (алгоритм, длина), сервер отклоняет с `ResultReason.AttributeReadOnly` или `ResultReason.PermissionDenied`."
 
 #: docs/csharp/keys.md
 msgid "**Unreadable attributes.** Attributes from newer KMIP versions or vendors are preserved intact. Malformed attributes fail decoding with `ErrorKind.InvalidResponse` unless `UnreadableAttributes.Keep` is set, in which case they appear in `response.UnreadAttributes` ([interop.md](1))."
-msgstr ""
+msgstr "**Атрибуты, которые нельзя прочитать.** Атрибуты из более новых версий KMIP или от производителей сохраняются целиком. Неправильно сформированные приводят к ошибке декодирования, `ErrorKind.InvalidResponse`, если не задано `UnreadableAttributes.Keep`: с ним они находятся в `response.UnreadAttributes` ([interop.md](1))."
 
 #: docs/csharp/keys.md
 msgid "*Locate* returns the identifiers of objects matching all given attributes:"
-msgstr ""
+msgstr "*Locate* возвращает идентификаторы объектов, которые подходят по всем указанным атрибутам:"
 
 #: docs/csharp/keys.md
 msgid "Without attributes, *Locate* returns every object visible to the client. `LocatedItems` is `null` if the server does not send a total count."
-msgstr ""
+msgstr "Без атрибутов *Locate* возвращает все объекты, видимые клиенту. `LocatedItems` равно `null`, если сервер не отправляет общее число."
 
 #: docs/csharp/keys.md
 msgid "Program: [`WrapExport.cs`](1)."
@@ -1759,47 +1759,47 @@ msgstr "Программа: [`WrapExport.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "**Out, in the clear.** *Get* returns the managed object. Servers only release raw key material if the key is extractable and not sensitive:"
-msgstr ""
+msgstr "**Наружу, в открытом виде.** *Get* возвращает управляемый объект. Сам ключевой материал серверы выдают, только если ключ извлекаемый и не помечен как чувствительный (sensitive):"
 
 #: docs/csharp/keys.md
 msgid "`got.Object` is the managed object `Item` (e.g., *Symmetric Key* containing a *Key Block*). `client.KeyBytes(obj)` extracts the raw bytes for unwrapped key formats (`Raw`, `Pkcs1`, `Pkcs8`, `X509`...) and throws `KmipLibraryException` if the object has none (such as a wrapped key). Pass `.WithKeyFormat(KeyFormatType.Pkcs8)` to request a specific format."
-msgstr ""
+msgstr "`got.Object` — это управляемый объект в виде `Item` (например, *Symmetric Key* с *Key Block* внутри). `client.KeyBytes(obj)` извлекает сами байты для форматов необёрнутого ключа (`Raw`, `Pkcs1`, `Pkcs8`, `X509`...) и выбрасывает `KmipLibraryException`, если их в объекте нет (например, в обёрнутом ключе). Чтобы запросить определённый формат, передайте `.WithKeyFormat(KeyFormatType.Pkcs8)`."
 
 #: docs/csharp/keys.md
 msgid "Note that the `GetResponse` still holds its managed `Item` and raw wire bytes in the .NET heap until garbage collected ([secrets](1))."
-msgstr ""
+msgstr "Учтите, что `GetResponse` всё ещё хранит свой управляемый `Item` и необработанные байты сообщения в куче .NET, пока их не соберёт сборщик мусора ([секреты](1))."
 
 #: docs/csharp/keys.md
 msgid "**Out, wrapped.** The server wraps the key with another key before returning it so it never travels in the clear:"
-msgstr ""
+msgstr "**Наружу, обёрнутым.** Сервер перед возвратом обёртывает ключ другим ключом, поэтому он никогда не передаётся в открытом виде:"
 
 #: docs/csharp/keys.md
 msgid "The wrapping key must be Active and have `CryptographicUsageMask.WrapKey`."
-msgstr ""
+msgstr "Обёртывающий ключ должен быть Active и иметь `CryptographicUsageMask.WrapKey`."
 
 #: docs/csharp/keys.md
 msgid "**In.** *Register* imports key material into the server. `Structures` constructs the standard managed objects and `Register` infers *Object Type*:"
-msgstr ""
+msgstr "**Внутрь.** *Register* импортирует ключевой материал на сервер. Стандартные управляемые объекты строит `Structures`, а *Object Type* определяет `Register`:"
 
 #: docs/csharp/keys.md
 msgid "`Structures.PrivateKey(block)` and `Structures.PublicKey(block)` wrap asymmetric keys (`Pkcs8`, `Pkcs1`, `X509`), `Structures.SecretData(SecretDataType.Password, Structures.KeyBlock(KeyFormatType.Opaque, bytes))` wraps opaque secrets, and `Structures.Certificate(CertificateType.X509, der)` wraps X.509 certificates. Other object types can be assembled directly with `Item.Structure`."
-msgstr ""
+msgstr "`Structures.PrivateKey(block)` и `Structures.PublicKey(block)` заключают в объект асимметричные ключи (`Pkcs8`, `Pkcs1`, `X509`), `Structures.SecretData(SecretDataType.Password, Structures.KeyBlock(KeyFormatType.Opaque, bytes))` — непрозрачные секреты, а `Structures.Certificate(CertificateType.X509, der)` — сертификаты X.509. Остальные типы объектов можно собрать прямо через `Item.Structure`."
 
 #: docs/csharp/keys.md
 msgid "**From one server to another.** *Export* returns an object with all its attributes and *Import* stores it on another server under the same identifier:"
-msgstr ""
+msgstr "**С одного сервера на другой.** *Export* возвращает объект со всеми атрибутами, а *Import* сохраняет его на другом сервере под тем же идентификатором:"
 
 #: docs/csharp/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1)."
-msgstr ""
+msgstr "Пароль или токен, который живёт в KMS и читается при запуске программы: в конфигурации — его имя (`name=database-password`) или его Unique Identifier. Каким правилам он следует и как сменить секрет, сказано в разделе [секреты в конфигурации программы](1)."
 
 #: docs/csharp/keys.md
 msgid "With `IConfiguration`, in ASP.NET Core or any .NET host, the package `KmipKit.AspNetCore` does it: [`AddKmipSecrets`](1). Without that package, copy this function, from [`ConfigSecretExample.cs`](2). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give:"
-msgstr ""
+msgstr "С `IConfiguration`, в ASP.NET Core или на любом хосте .NET, это делает пакет `KmipKit.AspNetCore`: [`AddKmipSecrets`](1). Без этого пакета скопируйте такую функцию, из [`ConfigSecretExample.cs`](2). Она принимает *Secret Data* и никакой другой объект с той страницы, а также принимает секрет, *State* которого KMS не сообщает:"
 
 #: docs/csharp/keys.md
 msgid "It gives a `string`, which stays in memory until it is collected. If the secret cannot be read it throws `InvalidOperationException`, and the program should end there: do not go on with an empty password. For a new value, restart the program."
-msgstr ""
+msgstr "Она даёт `string`, которая остаётся в памяти, пока её не соберёт сборщик мусора. Если секрет не удалось прочитать, она выбрасывает `InvalidOperationException`, и на этом программе следует завершиться: не продолжайте с пустым паролем. Чтобы взять новое значение, перезапустите программу."
 
 #: docs/csharp/keys.md
 msgid "Program: [`Certificate.cs`](1)."
@@ -1807,31 +1807,31 @@ msgstr "Программа: [`Certificate.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "*Certify* issues a certificate for a public key (or CSR) on the server, and *Get* retrieves it in DER format:"
-msgstr ""
+msgstr "*Certify* выпускает сертификат для открытого ключа (или CSR) на сервере, а *Get* получает его в формате DER:"
 
 #: docs/csharp/keys.md
 msgid "The DER bytes can be loaded directly into `new X509Certificate2(der)` if needed."
-msgstr ""
+msgstr "Если нужно, байты DER можно загрузить прямо в `new X509Certificate2(der)`."
 
 #: docs/csharp/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed)."
-msgstr ""
+msgstr "Запрос не называет центр сертификации, и какой тогда подписывает, KMIP оставляет решать серверу. Cosmian KMS 5.30.0 подписывает закрытым ключом той же пары (самоподписанный)."
 
 #: docs/csharp/keys.md
 msgid "`client.ReCertify(...)` renews a certificate; `client.Validate(...)` asks the server to validate a certificate chain."
-msgstr ""
+msgstr "`client.ReCertify(...)` обновляет сертификат; `client.Validate(...)` просит сервер проверить цепочку сертификатов."
 
 #: docs/csharp/keys.md
 msgid "An existing certificate is stored with `client.Register(Structures.Certificate(CertificateType.X509, der))`."
-msgstr ""
+msgstr "Имеющийся сертификат сохраняется через `client.Register(Structures.Certificate(CertificateType.X509, der))`."
 
 #: docs/csharp/keys.md
 msgid "Servers vary in how they accept certificate subjects. Cosmian KMS 5.30.0 requires its own *Certificate Attributes* vendor structure, built with `Cosmian.CertificateAttributes` ([vendor extensions](1))."
-msgstr ""
+msgstr "Серверы по-разному принимают субъект сертификата. Cosmian KMS 5.30.0 требует собственную структуру производителя *Certificate Attributes*, которую строит `Cosmian.CertificateAttributes` ([расширения производителей](1))."
 
 #: docs/csharp/cryptography.md
 msgid "Part of the [C# guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing running in the application process can leak the key, and the server enforces usage policy."
-msgstr ""
+msgstr "Часть [руководства по C#](1). Программа отправляет данные и получает результат; ключ никогда не покидает сервер. Для этого и нужен сервер управления ключами: ничто из того, что работает в процессе приложения, не может допустить утечку ключа, а за политикой использования следит сервер."
 
 #: docs/csharp/cryptography.md
 msgid "Every operation on this page is a request to the server: neither the library nor `System.Security.Cryptography` computes any of it. Which algorithms and modes exist is decided by the server (`client.Query(...)`, in [Connecting](1)). What encrypts in the program is [envelope encryption](2); to give a key of the KMS to what takes an `RSA` or an `ECDsa`, see [platform keys](3)."
