@@ -1,0 +1,17 @@
+format: 1
+product: Acme KMS
+tags:
+  rows:
+    - { value: "54A001", name: A, type: int32 }
+    - { value: "54A002", name: B, type: Text }
+    - { value: "54A003", name: C }
+attributes:
+  vendor_identification: acme
+  rows:
+    - { attribute_name: d, name: D, type: Integer, client: both }
+    - { attribute_name: e, name: E, type: Integer }
+#! 5:41 tags[0].type: "int32" is not right
+#! 6:41 tags[1].type: "Text" is not right
+#! 7:7 tags[2].type: is required
+#! 11:60 attributes[0].client: "both" is not right
+#! 12:7 attributes[1].client: is required

@@ -73,7 +73,7 @@ func covercrypt() (*kmipkit.Attributes, error) {
 ```
 
 The names are the ones the product writes in JSON and XML
-([the tables](../vendors.md#the-tables)).
+([`wire_name`](../../vendors/README.md#of-a-row) of its file).
 [`examples/certificate`](../../bindings/go/examples/certificate/main.go) is
 a whole program that sends a vendor's attribute (`KMIP_PROFILE="Cosmian KMS 5.30.0"`).
 The standard way, one attribute per field
@@ -243,11 +243,18 @@ func toAcme(options kmipkit.Options) (*kmipkit.Client, error) {
 
 The names in JSON and XML, the text for a person and the check of the product's
 version are then those of any other product. The same file loaded again changes
-nothing. One that is not in the format, or that says something else than the
-tables the library has of that product, is refused with the reason, and the line of what is not in the format:
+nothing. One that is not in the format is refused with all that is wrong, each thing with its line
+and what it must be, in the text of one error (`kmipkit vendor check` says the same
+[before a program does](../cli/vendor.md#kmipkit-vendor-check-file)); one that says something else than the tables the library
+has of that product is refused too:
 an error of the kind `StatusInvalidArgument`. The vendor attributes of the file are checked and not kept: they need
 no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
-1.5.0 on. To have the constants of the product in the library, for everybody:
+1.5.0 on; a file of then, without `format`, is still loaded.
+
+An enumeration of the product's own has the name of its tag, and its values are asked
+for with that tag, as those of KMIP are with the tag of KMIP. From 1.6.0 on.
+
+To have the constants of the product in the library, for everybody:
 [adding a vendor](../vendors.md#adding-a-vendor).
 
 ## Operations of a vendor

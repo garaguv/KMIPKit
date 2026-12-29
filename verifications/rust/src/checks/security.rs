@@ -49,6 +49,11 @@ fn tls(s: &mut Session) {
         ("TLS 1.0 is refused", SslVersion::TLS1),
         ("TLS 1.1 is refused", SslVersion::TLS1_1),
     ] {
+        // [security-tls/old-version]
+        // A handshake that offers only that old version of TLS has to be refused. That is what
+        // passes.
+        // It makes 2 checks: TLS 1.0 is refused | TLS 1.1 is refused.
+        // No message here: what is tried is the handshake.
         s.check_once(
             AREA,
             row,
@@ -62,6 +67,11 @@ fn tls(s: &mut Session) {
         );
     }
     let sent = "Locate, of a name nobody has, without a credential, after a Query that works";
+    // [security-tls/a-client-without-a-certificate]
+    // A client that shows no certificate and sends no Credential has to be refused, in the
+    // handshake or in its first request.
+    // KMIP: Authentication (9.4).
+    // No message here: what is tried is who is let in; the request is a Query.
     s.check_once(
         AREA,
         "A client without a certificate is refused",
@@ -70,6 +80,11 @@ fn tls(s: &mut Session) {
         &[],
         |s| refused(s, Identity::None),
     );
+    // [security-tls/a-certificate-of-another-authority]
+    // A client whose certificate is of an authority made here, which the server does not know, has
+    // to be refused.
+    // KMIP: Authentication (9.4).
+    // No message here: what is tried is who is let in; the request is a Query.
     s.check_once(
         AREA,
         "A certificate of another authority is refused",
@@ -90,6 +105,10 @@ fn tls(s: &mut Session) {
             )
         },
     );
+    // [security-tls/a-certificate-that-has-ended-is-refused]
+    // A client whose certificate has ended has to be refused.
+    // KMIP: Authentication (9.4).
+    // No message here: what is tried is who is let in; the request is a Query.
     s.check_once(
         AREA,
         "A certificate that has ended is refused",
@@ -222,6 +241,12 @@ const ATTEMPTS: &[(&str, Attempt)] = &[
 
 fn clients(s: &mut Session) {
     for (row, attempt) in ATTEMPTS {
+        // [security-clients/key-of-the-first]
+        // A second client is refused that operation on a key of the first, and the key is as it
+        // was. That is what passes.
+        // It makes 7 checks: Locate | Get | Get Attributes | Encrypt | and more.
+        // No message here: the message is the one of that operation, with the certificate of
+        // another client.
         s.check_if(
             Area::SecurityClients,
             row,
@@ -407,6 +432,13 @@ fn messages(s: &mut Session) {
     // The message after which the server attended nobody.
     let gone: Cell<Option<&str>> = Cell::new(None);
     for &(row, make) in MESSAGES {
+        // [security-messages/sent-once]
+        // A message that is wrong is refused or its connection closed, and the server goes on
+        // attending the others. That is what passes.
+        // It makes 8 checks: Cut: its first four bytes | Cut: half of it | Too long: it says that
+        // it has 2 GB | Too long: a text of 8 MB | and more.
+        // No message here: the message is not KMIP: it is cut, too long, too deep or with a wrong
+        // length.
         s.check_once(
             Area::SecurityMessages,
             row,

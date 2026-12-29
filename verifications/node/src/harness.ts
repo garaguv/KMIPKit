@@ -297,7 +297,6 @@ function refused(step: string, reason: number, said: string | null): Outcome {
 }
 
 const TRANSPORT_FAILURES: readonly number[] = [
-  Status.CONFIGURATION,
   Status.CONNECTION,
   Status.TIMEOUT,
   Status.TLS,
@@ -317,6 +316,8 @@ export function classify(step: string, error: KmipError): Outcome {
     return { kind: Kind.NOT_IN_VERSION, text: `not in this version: ${message}` };
   }
   if (isTransportFailure(error.kind)) return at(Kind.TRANSPORT, step, 'transport error', message);
+  // What the library cannot do with what it has: a public key it cannot read.
+  if (error.kind === Status.CONFIGURATION) return at(Kind.LIBRARY, step, 'library error', message);
   if (error.kind === Status.INVALID_REQUEST || error.kind === Status.INVALID_ARGUMENT) {
     // Nothing was sent.
     return at(Kind.LIBRARY, step, 'library error', `the request cannot be encoded: ${message}`);

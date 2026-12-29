@@ -14,10 +14,12 @@
 //! Profiles allow, so every tree can be converted and nothing is lost. That
 //! includes the items of vendors, unless [`Naming`] says that a product
 //! names its own; and [`Naming`] can ask for the hexadecimal form of KMIP's
-//! enumeration values too.
+//! enumeration values too. A function and a return code of PKCS#11, which KMIP
+//! does not list, are written in hexadecimal and read by their names too
+//! (`C_Initialize`, `OK`), as the *PKCS#11 Profiles* of KMIP write them.
 //!
 //! Decoding a document and decoding the TTLV bytes of the same message give
-//! equal [`Ttlv`](crate::ttlv::Ttlv) trees.
+//! equal [`Ttlv`] trees.
 //!
 //! ```
 //! use kmipkit::codec::{json, xml};
@@ -44,8 +46,8 @@ pub use describe::{describe, describe_naming};
 
 use std::fmt;
 
-use crate::spec::{Enumeration, ItemType, Tag, TagValues, ValueNames, tag_values};
-use crate::ttlv::{TagId, Value};
+use crate::spec::{Enumeration, ItemType, Tag, TagValues, ValueNames, pkcs11_names, tag_values};
+use crate::ttlv::{EncodeError, TagId, Ttlv, Value};
 use crate::vendors::Vendor;
 
 /// How a message is written in XML and JSON, and how strictly it is read:
@@ -174,14 +176,12 @@ impl Naming {
 
     /// The vendor value with this name, of the enumeration `tag` holds.
     fn value_named(&self, tag: TagId, name: &str) -> Option<u32> {
-        let tag = tag.known()?;
         let entry = self.vendors.iter().find_map(|v| v.value_named(tag, name))?;
         Some(entry.value)
     }
 
     /// The name to write a vendor value with, if it is written by name.
     fn value_name(&self, tag: TagId, value: u32) -> Option<&'static str> {
-        let tag = tag.known()?;
         let entry = self.vendors.iter().find_map(|v| v.value(tag, value))?;
         (self.vendor_names && !entry.wire_name.is_empty()).then_some(entry.wire_name)
     }
@@ -386,6 +386,15 @@ fn tag_name(tag: TagId, names: &Naming) -> Option<&'static str> {
     }
 }
 
+/// Fails if an item has [`TagId::REFUSED`], the only one that is no tag. Apart from
+/// the writers, which call themselves: in them it would take stack in each level.
+fn tags_of_kmip(item: &Ttlv) -> Result<(), Error> {
+    match item.find(TagId::REFUSED) {
+        Some(_) => Err(Error::new("", EncodeError::InvalidTag.to_string())),
+        None => Ok(()),
+    }
+}
+
 /// `0x420001`
 fn tag_hex(tag: TagId) -> String {
     format!("0x{:06X}", tag.raw())
@@ -490,7 +499,9 @@ fn value_from_text(
             quoted_value(text)
         )
     };
-    let names = tag.known().and_then(tag_values);
+    let names = tag
+        .known()
+        .and_then(|tag| tag_values(tag).or_else(|| pkcs11_names(tag)));
     let strict = vendors.strict_reading;
     let hex = |text: &str, digits| parse_hex_number(text, digits, strict);
     // A name of KMIP's, one of a vendor's and, unless reading is strict, one

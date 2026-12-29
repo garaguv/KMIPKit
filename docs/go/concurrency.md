@@ -129,12 +129,12 @@ starts another thread for the other goroutines. Which calls:
 |---|---|
 | `Connect`, `NewAsyncPool` | the TCP connection, TLS, *Discover Versions*: `NewAsyncPool` opens its first connection to agree on the version. `NewPool` opens nothing. |
 | Every operation of a `Client` or a `Pool`, their `Send` and `SendWith`; `SendBatch`, `SendRaw` and `Serve` of a `Client` | the answer, up to `Options.Timeout` per read or write and `Options.ExchangeTimeout` in all |
-| `Pool.Acquire` (and the methods of a `Pool`, its `ValidateRequest` and `PreviewRequest` too) | a free connection, up to `Options.PoolWait`, then the request |
+| `Pool.Acquire` (and the methods of a `Pool` that send) | a free connection, up to `Options.PoolWait`, then the request |
 | `Client.Close` | the TLS close, a short write |
 | `AsyncPool.Close` | every request in flight to be answered |
 | `Listener.Accept` | the next connection, up to `ListenerOptions.AcceptTimeout` (5 minutes by default), which `Listener.Close` interrupts within a few milliseconds; then its TLS handshake, up to `ListenerOptions.HandshakeTimeout` |
 | `Connection.Serve` | the server's requests, until it ends the connection |
-| **Not** in C | `AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (wait on a channel), `ValidateRequest` and `PreviewRequest` of a `Client`, building requests, `Encode`, `Decode` (short C calls that return at once) |
+| **Not** in C | `AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (wait on a channel), `ValidateRequest` and `PreviewRequest` of a `Client` or a `Pool`, building requests, `Encode`, `Decode` (short C calls that return at once) |
 
 So: **a goroutine waiting in a `Client` or `Pool` call holds an OS thread.**
 A thousand goroutines sending through a `Pool` of ten connections are ten

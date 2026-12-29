@@ -2358,6 +2358,225 @@ constexpr std::uint32_t to_raw(PKCS11Function value) noexcept {
 /// Name of the *PKCS#11 Function* value, or its hexadecimal number.
 std::string to_string(PKCS11Function value);
 
+/// KMIP *PKCS#11 Return Code* enumeration.
+enum class PKCS11ReturnCode : std::uint32_t {
+    /// *OK*.
+    Ok = 0x00000000u,
+    /// *CANCEL*.
+    Cancel = 0x00000001u,
+    /// *HOST_MEMORY*.
+    HostMemory = 0x00000002u,
+    /// *SLOT_ID_INVALID*.
+    SlotIdInvalid = 0x00000003u,
+    /// *GENERAL_ERROR*.
+    GeneralError = 0x00000005u,
+    /// *FUNCTION_FAILED*.
+    FunctionFailed = 0x00000006u,
+    /// *ARGUMENTS_BAD*.
+    ArgumentsBad = 0x00000007u,
+    /// *NO_EVENT*.
+    NoEvent = 0x00000008u,
+    /// *NEED_TO_CREATE_THREADS*.
+    NeedToCreateThreads = 0x00000009u,
+    /// *CANT_LOCK*.
+    CantLock = 0x0000000Au,
+    /// *ATTRIBUTE_READ_ONLY*.
+    AttributeReadOnly = 0x00000010u,
+    /// *ATTRIBUTE_SENSITIVE*.
+    AttributeSensitive = 0x00000011u,
+    /// *ATTRIBUTE_TYPE_INVALID*.
+    AttributeTypeInvalid = 0x00000012u,
+    /// *ATTRIBUTE_VALUE_INVALID*.
+    AttributeValueInvalid = 0x00000013u,
+    /// *ACTION_PROHIBITED*.
+    ActionProhibited = 0x0000001Bu,
+    /// *DATA_INVALID*.
+    DataInvalid = 0x00000020u,
+    /// *DATA_LEN_RANGE*.
+    DataLenRange = 0x00000021u,
+    /// *DEVICE_ERROR*.
+    DeviceError = 0x00000030u,
+    /// *DEVICE_MEMORY*.
+    DeviceMemory = 0x00000031u,
+    /// *DEVICE_REMOVED*.
+    DeviceRemoved = 0x00000032u,
+    /// *ENCRYPTED_DATA_INVALID*.
+    EncryptedDataInvalid = 0x00000040u,
+    /// *ENCRYPTED_DATA_LEN_RANGE*.
+    EncryptedDataLenRange = 0x00000041u,
+    /// *AEAD_DECRYPT_FAILED*.
+    AeadDecryptFailed = 0x00000042u,
+    /// *FUNCTION_CANCELED*.
+    FunctionCanceled = 0x00000050u,
+    /// *FUNCTION_NOT_PARALLEL*.
+    FunctionNotParallel = 0x00000051u,
+    /// *FUNCTION_NOT_SUPPORTED*.
+    FunctionNotSupported = 0x00000054u,
+    /// *KEY_HANDLE_INVALID*.
+    KeyHandleInvalid = 0x00000060u,
+    /// *KEY_SIZE_RANGE*.
+    KeySizeRange = 0x00000062u,
+    /// *KEY_TYPE_INCONSISTENT*.
+    KeyTypeInconsistent = 0x00000063u,
+    /// *KEY_NOT_NEEDED*.
+    KeyNotNeeded = 0x00000064u,
+    /// *KEY_CHANGED*.
+    KeyChanged = 0x00000065u,
+    /// *KEY_NEEDED*.
+    KeyNeeded = 0x00000066u,
+    /// *KEY_INDIGESTIBLE*.
+    KeyIndigestible = 0x00000067u,
+    /// *KEY_FUNCTION_NOT_PERMITTED*.
+    KeyFunctionNotPermitted = 0x00000068u,
+    /// *KEY_NOT_WRAPPABLE*.
+    KeyNotWrappable = 0x00000069u,
+    /// *KEY_UNEXTRACTABLE*.
+    KeyUnextractable = 0x0000006Au,
+    /// *MECHANISM_INVALID*.
+    MechanismInvalid = 0x00000070u,
+    /// *MECHANISM_PARAM_INVALID*.
+    MechanismParamInvalid = 0x00000071u,
+    /// *OBJECT_HANDLE_INVALID*.
+    ObjectHandleInvalid = 0x00000082u,
+    /// *OPERATION_ACTIVE*.
+    OperationActive = 0x00000090u,
+    /// *OPERATION_NOT_INITIALIZED*.
+    OperationNotInitialized = 0x00000091u,
+    /// *PIN_INCORRECT*.
+    PinIncorrect = 0x000000A0u,
+    /// *PIN_INVALID*.
+    PinInvalid = 0x000000A1u,
+    /// *PIN_LEN_RANGE*.
+    PinLenRange = 0x000000A2u,
+    /// *PIN_EXPIRED*.
+    PinExpired = 0x000000A3u,
+    /// *PIN_LOCKED*.
+    PinLocked = 0x000000A4u,
+    /// *SESSION_CLOSED*.
+    SessionClosed = 0x000000B0u,
+    /// *SESSION_COUNT*.
+    SessionCount = 0x000000B1u,
+    /// *SESSION_HANDLE_INVALID*.
+    SessionHandleInvalid = 0x000000B3u,
+    /// *SESSION_PARALLEL_NOT_SUPPORTED*.
+    SessionParallelNotSupported = 0x000000B4u,
+    /// *SESSION_READ_ONLY*.
+    SessionReadOnly = 0x000000B5u,
+    /// *SESSION_EXISTS*.
+    SessionExists = 0x000000B6u,
+    /// *SESSION_READ_ONLY_EXISTS*.
+    SessionReadOnlyExists = 0x000000B7u,
+    /// *SESSION_READ_WRITE_SO_EXISTS*.
+    SessionReadWriteSoExists = 0x000000B8u,
+    /// *SIGNATURE_INVALID*.
+    SignatureInvalid = 0x000000C0u,
+    /// *SIGNATURE_LEN_RANGE*.
+    SignatureLenRange = 0x000000C1u,
+    /// *TEMPLATE_INCOMPLETE*.
+    TemplateIncomplete = 0x000000D0u,
+    /// *TEMPLATE_INCONSISTENT*.
+    TemplateInconsistent = 0x000000D1u,
+    /// *TOKEN_NOT_PRESENT*.
+    TokenNotPresent = 0x000000E0u,
+    /// *TOKEN_NOT_RECOGNIZED*.
+    TokenNotRecognized = 0x000000E1u,
+    /// *TOKEN_WRITE_PROTECTED*.
+    TokenWriteProtected = 0x000000E2u,
+    /// *UNWRAPPING_KEY_HANDLE_INVALID*.
+    UnwrappingKeyHandleInvalid = 0x000000F0u,
+    /// *UNWRAPPING_KEY_SIZE_RANGE*.
+    UnwrappingKeySizeRange = 0x000000F1u,
+    /// *UNWRAPPING_KEY_TYPE_INCONSISTENT*.
+    UnwrappingKeyTypeInconsistent = 0x000000F2u,
+    /// *USER_ALREADY_LOGGED_IN*.
+    UserAlreadyLoggedIn = 0x00000100u,
+    /// *USER_NOT_LOGGED_IN*.
+    UserNotLoggedIn = 0x00000101u,
+    /// *USER_PIN_NOT_INITIALIZED*.
+    UserPinNotInitialized = 0x00000102u,
+    /// *USER_TYPE_INVALID*.
+    UserTypeInvalid = 0x00000103u,
+    /// *USER_ANOTHER_ALREADY_LOGGED_IN*.
+    UserAnotherAlreadyLoggedIn = 0x00000104u,
+    /// *USER_TOO_MANY_TYPES*.
+    UserTooManyTypes = 0x00000105u,
+    /// *WRAPPED_KEY_INVALID*.
+    WrappedKeyInvalid = 0x00000110u,
+    /// *WRAPPED_KEY_LEN_RANGE*.
+    WrappedKeyLenRange = 0x00000112u,
+    /// *WRAPPING_KEY_HANDLE_INVALID*.
+    WrappingKeyHandleInvalid = 0x00000113u,
+    /// *WRAPPING_KEY_SIZE_RANGE*.
+    WrappingKeySizeRange = 0x00000114u,
+    /// *WRAPPING_KEY_TYPE_INCONSISTENT*.
+    WrappingKeyTypeInconsistent = 0x00000115u,
+    /// *RANDOM_SEED_NOT_SUPPORTED*.
+    RandomSeedNotSupported = 0x00000120u,
+    /// *RANDOM_NO_RNG*.
+    RandomNoRng = 0x00000121u,
+    /// *DOMAIN_PARAMS_INVALID*.
+    DomainParamsInvalid = 0x00000130u,
+    /// *CURVE_NOT_SUPPORTED*.
+    CurveNotSupported = 0x00000140u,
+    /// *BUFFER_TOO_SMALL*.
+    BufferTooSmall = 0x00000150u,
+    /// *SAVED_STATE_INVALID*.
+    SavedStateInvalid = 0x00000160u,
+    /// *INFORMATION_SENSITIVE*.
+    InformationSensitive = 0x00000170u,
+    /// *STATE_UNSAVEABLE*.
+    StateUnsaveable = 0x00000180u,
+    /// *CRYPTOKI_NOT_INITIALIZED*.
+    CryptokiNotInitialized = 0x00000190u,
+    /// *CRYPTOKI_ALREADY_INITIALIZED*.
+    CryptokiAlreadyInitialized = 0x00000191u,
+    /// *MUTEX_BAD*.
+    MutexBad = 0x000001A0u,
+    /// *MUTEX_NOT_LOCKED*.
+    MutexNotLocked = 0x000001A1u,
+    /// *NEW_PIN_MODE*.
+    NewPinMode = 0x000001B0u,
+    /// *NEXT_OTP*.
+    NextOtp = 0x000001B1u,
+    /// *EXCEEDED_MAX_ITERATIONS*.
+    ExceededMaxIterations = 0x000001B5u,
+    /// *FIPS_SELF_TEST_FAILED*.
+    FipsSelfTestFailed = 0x000001B6u,
+    /// *LIBRARY_LOAD_FAILED*.
+    LibraryLoadFailed = 0x000001B7u,
+    /// *PIN_TOO_WEAK*.
+    PinTooWeak = 0x000001B8u,
+    /// *PUBLIC_KEY_INVALID*.
+    PublicKeyInvalid = 0x000001B9u,
+    /// *FUNCTION_REJECTED*.
+    FunctionRejected = 0x00000200u,
+    /// *TOKEN_RESOURCE_EXCEEDED*.
+    TokenResourceExceeded = 0x00000201u,
+    /// *OPERATION_CANCEL_FAILED*.
+    OperationCancelFailed = 0x00000202u,
+    /// *KEY_EXHAUSTED*.
+    KeyExhausted = 0x00000203u,
+    /// *PENDING*.
+    Pending = 0x00000204u,
+    /// *SESSION_ASYNC_NOT_SUPPORTED*.
+    SessionAsyncNotSupported = 0x00000205u,
+    /// *SEED_RANDOM_REQUIRED*.
+    SeedRandomRequired = 0x00000206u,
+    /// *OPERATION_NOT_VALIDATED*.
+    OperationNotValidated = 0x00000207u,
+    /// *TOKEN_NOT_INITIALIZED*.
+    TokenNotInitialized = 0x00000208u,
+    /// *PARAMETER_SET_NOT_SUPPORTED*.
+    ParameterSetNotSupported = 0x00000209u,
+};
+
+constexpr std::uint32_t to_raw(PKCS11ReturnCode value) noexcept {
+    return static_cast<std::uint32_t>(value);
+}
+
+/// Name of the *PKCS#11 Return Code* value, or its hexadecimal number.
+std::string to_string(PKCS11ReturnCode value);
+
 /// KMIP *Padding Method* enumeration.
 enum class PaddingMethod : std::uint32_t {
     /// *None*.
@@ -3540,87 +3759,87 @@ inline constexpr const char* Product = "Cosmian KMS";
 
 /// The tags Cosmian KMS adds.
 namespace Tag {
-/// *Certificate Attributes*.
+/// Certificate Attributes, a tag of a Structure; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::Tag CertificateAttributes = spec::tag_from_raw(0x540001u);
 } // namespace Tag
 
 /// The values Cosmian KMS adds to *Block Cipher Mode*.
 namespace BlockCipherMode {
-/// *GCM-SIV*.
+/// GCM-SIV, a value of Block Cipher Mode; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::BlockCipherMode GCMSIV = static_cast<spec::BlockCipherMode>(0x80000002u);
-/// *Legacy NIST Key Wrap*.
+/// Legacy NIST Key Wrap, a value of Block Cipher Mode; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::BlockCipherMode LegacyNISTKeyWrap = static_cast<spec::BlockCipherMode>(0x8000000Du);
 } // namespace BlockCipherMode
 
 /// The values Cosmian KMS adds to *Certificate Type*.
 namespace CertificateType {
-/// *PKCS#7*.
+/// PKCS#7, a value of Certificate Type; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::CertificateType PKCS7 = static_cast<spec::CertificateType>(0x80000001u);
 } // namespace CertificateType
 
 /// The values Cosmian KMS adds to *Cryptographic Algorithm*.
 namespace CryptographicAlgorithm {
-/// *FPE-FF1*.
+/// FPE-FF1, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::CryptographicAlgorithm FPEFF1 = static_cast<spec::CryptographicAlgorithm>(0x88800001u);
-/// *Configurable KEM*.
+/// Configurable KEM, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::CryptographicAlgorithm ConfigurableKEM = static_cast<spec::CryptographicAlgorithm>(0x88800003u);
-/// *Covercrypt*.
+/// Covercrypt, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::CryptographicAlgorithm Covercrypt = static_cast<spec::CryptographicAlgorithm>(0x88800004u);
-/// *Covercrypt Bulk*.
+/// Covercrypt Bulk, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::CryptographicAlgorithm CovercryptBulk = static_cast<spec::CryptographicAlgorithm>(0x88800005u);
-/// *X25519 ML-KEM-768*.
+/// X25519 ML-KEM-768, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::CryptographicAlgorithm X25519MLKEM768 = static_cast<spec::CryptographicAlgorithm>(0x88800006u);
-/// *X448 ML-KEM-1024*.
+/// X448 ML-KEM-1024, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::CryptographicAlgorithm X448MLKEM1024 = static_cast<spec::CryptographicAlgorithm>(0x88800007u);
 } // namespace CryptographicAlgorithm
 
 /// The values Cosmian KMS adds to *Key Format Type*.
 namespace KeyFormatType {
-/// *PKCS#12 Legacy*.
+/// PKCS#12 Legacy, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). Non-FIPS builds only.
 inline constexpr spec::KeyFormatType PKCS12Legacy = static_cast<spec::KeyFormatType>(0x88800001u);
-/// *PKCS#7*.
+/// PKCS#7, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::KeyFormatType PKCS7 = static_cast<spec::KeyFormatType>(0x88800002u);
-/// *Configurable KEM Secret Key*.
+/// Configurable KEM Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::KeyFormatType ConfigurableKEMSecretKey = static_cast<spec::KeyFormatType>(0x88800003u);
-/// *Configurable KEM Public Key*.
+/// Configurable KEM Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::KeyFormatType ConfigurableKEMPublicKey = static_cast<spec::KeyFormatType>(0x88800004u);
-/// *Enclave EC Key Pair*.
+/// Enclave EC Key Pair, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::KeyFormatType EnclaveECKeyPair = static_cast<spec::KeyFormatType>(0x88800005u);
-/// *Enclave EC Shared Key*.
+/// Enclave EC Shared Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::KeyFormatType EnclaveECSharedKey = static_cast<spec::KeyFormatType>(0x88800006u);
-/// *OpenPGP Secret Key*.
+/// OpenPGP Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::KeyFormatType OpenPGPSecretKey = static_cast<spec::KeyFormatType>(0x88800007u);
-/// *OpenPGP Public Key*.
+/// OpenPGP Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::KeyFormatType OpenPGPPublicKey = static_cast<spec::KeyFormatType>(0x88800008u);
-/// *Covercrypt Secret Key*.
+/// Covercrypt Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::KeyFormatType CovercryptSecretKey = static_cast<spec::KeyFormatType>(0x8880000Cu);
-/// *Covercrypt Public Key*.
+/// Covercrypt Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::KeyFormatType CovercryptPublicKey = static_cast<spec::KeyFormatType>(0x8880000Du);
 } // namespace KeyFormatType
 
 /// The values Cosmian KMS adds to *Opaque Data Type*.
 namespace OpaqueDataType {
-/// *Unknown*.
+/// Unknown, a value of Opaque Data Type; verified in 5.30.0 (earlier versions not checked).
 inline constexpr std::uint32_t Unknown = static_cast<std::uint32_t>(0x80000001u);
-/// *Vendor*.
+/// Vendor, a value of Opaque Data Type; verified in 5.30.0 (earlier versions not checked).
 inline constexpr std::uint32_t Vendor = static_cast<std::uint32_t>(0x80123456u);
 } // namespace OpaqueDataType
 
 /// The values Cosmian KMS adds to *Recommended Curve*.
 namespace RecommendedCurve {
-/// *Curve Ed25519*.
+/// Curve Ed25519, a value of Recommended Curve; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::RecommendedCurve CurveEd25519 = static_cast<spec::RecommendedCurve>(0x80000001u);
-/// *Curve Ed448*.
+/// Curve Ed448, a value of Recommended Curve; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::RecommendedCurve CurveEd448 = static_cast<spec::RecommendedCurve>(0x80000002u);
 } // namespace RecommendedCurve
 
 /// The values Cosmian KMS adds to *Revocation Reason Code*.
 namespace RevocationReasonCode {
-/// *Certificate Hold*.
+/// Certificate Hold, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::RevocationReasonCode CertificateHold = static_cast<spec::RevocationReasonCode>(0x80000001u);
-/// *Remove From CRL*.
+/// Remove From CRL, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::RevocationReasonCode RemoveFromCRL = static_cast<spec::RevocationReasonCode>(0x80000002u);
-/// *AA Compromise*.
+/// AA Compromise, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked).
 inline constexpr spec::RevocationReasonCode AACompromise = static_cast<spec::RevocationReasonCode>(0x80000003u);
 } // namespace RevocationReasonCode
 

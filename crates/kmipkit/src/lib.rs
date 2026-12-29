@@ -43,7 +43,7 @@
 //! | On the wire | TTLV, JSON or XML, straight over TLS (port 5696) or as HTTPS requests. TLS is OpenSSL's. |
 //! | Clients | Blocking ([`Client`]) and, with the feature `tokio`, asynchronous (`kmipkit::aio`). |
 //! | It is not | A KMIP server or a proxy, nor a cryptography library: the server makes and uses the keys. |
-//! | State | Version 1.5.0 (the first stable release was 1.0.0); only a MAJOR version breaks a program. |
+//! | State | Version 1.5.1 (the first stable release was 1.0.0); only a MAJOR version breaks a program. |
 //!
 //! `cargo add kmipkit` (with `--features tokio` for the asynchronous
 //! client) adds it from crates.io
@@ -101,6 +101,7 @@
 //! | Handle an error | [`Error`], [`ErrorKind`], [`Error::hint`] |
 //! | Take a key to AWS, Azure or Google | [`byok`] |
 //! | Move the keys of a server to another | [`transfer`](mod@transfer) |
+//! | Name the key of a tape, and find it by the tape | [`tape`] |
 //! | Use the server from several threads | [`Pool`](client::Pool) |
 //! | Use it from `async` code | `kmipkit::aio`, with the feature `tokio` |
 //! | Send several requests in one message | [`Batch`](client::Batch) |
@@ -194,6 +195,7 @@ pub mod s2c;
 pub mod secret;
 pub mod signing;
 pub mod spec;
+pub mod tape;
 #[cfg(feature = "opentelemetry")]
 pub mod telemetry;
 pub mod transfer;

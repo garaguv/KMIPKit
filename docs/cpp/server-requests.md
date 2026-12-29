@@ -177,6 +177,13 @@ closed, so that whoever sends a byte now and then cannot hold it. Unset, it is
 `lopts.timeout`; negative, there is no bound beyond `timeout` for each read and
 write; zero is refused.
 
+From 1.5.1 on, every connection makes a whole handshake: the listener keeps no
+TLS session and gives no ticket for one. Unless it accepts anyone
+(`insecure_accept_anyone`), the certificate, its dates and its authority are
+looked at each time. This is in the C library: the `kmipkit_c` the program
+runs with has to be 1.5.1 or newer. An older one of the same ABI loads too, and
+does not do it.
+
 From 1.4.0 on `listener.incoming()` only waits for a server to connect, and
 gives an `Incoming`: its `peer()` is the address of the server, and its
 `handshake()`, in a thread of its own, gives the `Connection`, so that a slow

@@ -1043,6 +1043,15 @@ internal static unsafe partial class Native
     internal static partial uint kmip_byok_wrap(nint client, nint key, uint cloud, nint wrappingKey, nuint wrappingKeyLen, nint kekId, nint wrapped, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_tape_key_identifier(uint format, nint unauthenticatedKad, nuint unauthenticatedKadLen, nint authenticatedKad, nuint authenticatedKadLen, nint identifier, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_tape_attributes_to_create(uint format, nint unauthenticatedKad, nuint unauthenticatedKadLen, nint authenticatedKad, nuint authenticatedKadLen, nint barcode, nint attributes, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_tape_attributes_to_locate(uint format, nint unauthenticatedKad, nuint unauthenticatedKadLen, nint authenticatedKad, nuint authenticatedKadLen, nint attributes, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_transfer(nint source, nint target, nint sourceName, nint journal, nint options, nint report, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1502,6 +1511,9 @@ internal static unsafe partial class Native
         "kmip_signing_key_decrypt",
         "kmip_signing_key_free",
         "kmip_byok_wrap",
+        "kmip_tape_key_identifier",
+        "kmip_tape_attributes_to_create",
+        "kmip_tape_attributes_to_locate",
         "kmip_transfer",
         "kmip_transfer_report_complete",
         "kmip_transfer_report_dry_run",

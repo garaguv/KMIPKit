@@ -73,6 +73,9 @@ from . import probe as probe  # isort: skip
 # And `kmipkit.byok`: `kmipkit.byok.wrap`.
 from . import byok as byok  # isort: skip
 
+# And `kmipkit.tape`: `kmipkit.tape.key_identifier`.
+from . import tape as tape  # isort: skip
+
 # And `kmipkit.transfer`: `kmipkit.transfer.run`.
 from . import transfer as transfer  # isort: skip
 from ._core import Call, DataSource, HeaderFields, Id, Receipt, Request, Response, Settings
@@ -192,7 +195,7 @@ from .structures import (
 #: The version of the package, released as `python-vX.Y.Z`: the `version` of
 #: pyproject.toml (`cargo xtask check` holds them equal). The C library has
 #: its own (`library_version()`); what must match is its ABI (`abi_version()`).
-__version__ = "1.5.0"
+__version__ = "1.5.1"
 
 __all__ = [
     "TRACE",

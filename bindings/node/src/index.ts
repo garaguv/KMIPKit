@@ -122,5 +122,6 @@ export { KmipKey } from './signing.ts';
 export type { OaepOptions, SignOptions } from './signing.ts';
 export * from './structures.ts';
 export * as types from './types.ts';
+export * as tape from './tape.ts';
 export * as transfer from './transfer.ts';
 export * from './vendors.ts';

@@ -4,6 +4,11 @@
 [0016](0016-verification-is-its-own-project.md) (another measure of a
 server, next to the verification)
 
+> **Changed on 2026-12-28.** 14 cases are not read, and not 17: the XML decoder
+> reads the names of the functions and of the return codes of PKCS#11, which
+> `PKCS11-M-1` has ([codegen.md](../codegen.md#the-values-of-pkcs11)). The other
+> two names are still refused.
+
 ## Context
 
 The 609 test cases OASIS publishes are in the repository, and until now

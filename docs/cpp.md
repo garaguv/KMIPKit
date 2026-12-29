@@ -41,7 +41,7 @@ kmipkit::EncryptResponse encrypt_with_new_key(
 | **Systems** | Linux and macOS (x86-64 and arm64) and Windows (x86-64). Tested on Linux, macOS and Windows in CI on every change ([where it is tested](cpp/install.md#where-it-is-tested)). |
 | **Brings in** | Only the C++20 standard library and `kmipkit_c`, which needs OpenSSL 3 where it runs unless it was built with it inside ([building](c/building.md#openssl-built-into-the-library)). |
 | **Is not** | A cryptographic provider or HSM implementation: cryptographic operations run on the KMIP server, except [envelope encryption and the blind index](cpp/envelope.md) and the check of a signature, which run in the program. Not a KMIP server. |
-| **State** | Version 1.5.0 (the first stable release was 1.0.0), tagged [`cpp-v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](../bindings/cpp/CHANGELOG.md). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](cpp/stability.md). |
+| **State** | Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](../bindings/cpp/CHANGELOG.md). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](interop.md)). See [stability](cpp/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md),
@@ -56,9 +56,9 @@ and checks it against the release's checksums, when it is not installed.
 On Linux x86-64:
 
 ```bash
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.5.0/kmipkit-cpp-1.5.0.tar.gz
-tar -xzf kmipkit-cpp-1.5.0.tar.gz
-cmake -S kmipkit-cpp-1.5.0 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.5.1/kmipkit-cpp-1.5.1.tar.gz
+tar -xzf kmipkit-cpp-1.5.1.tar.gz
+cmake -S kmipkit-cpp-1.5.1 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
 cmake --build build --parallel 4
 cmake --install build --prefix "$HOME/.local"
 ```
@@ -73,7 +73,7 @@ Other platforms, and building from a clone, are in
 next to the binding, where the package looks for it:
 
 ```bash
-cp build/_kmipkit/kmipkit_c-1.5.0-linux-x86_64/lib/libkmipkit_c.so* "$HOME/.local/lib/"
+cp build/_kmipkit/kmipkit_c-1.5.1-linux-x86_64/lib/libkmipkit_c.so* "$HOME/.local/lib/"
 ```
 
 Then consume it in your own `CMakeLists.txt`, configured with
@@ -329,6 +329,7 @@ examples: [all operations](cpp/operations.md), including
 | Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set (from 1.3.0 on) | [Signing JSON Web Tokens](cpp/jwt.md) | [`jwt.cpp`](../bindings/cpp/examples/jwt.cpp) |
 | Give a TLS library a private key that stays in the KMS (from 1.3.0 on) | [A key of the KMS as a private key](cpp/platform-keys.md) | [`signing_key.cpp`](../bindings/cpp/examples/signing_key.cpp), [`tls_key.cpp`](../bindings/cpp/examples/tls_key.cpp) |
 | Take a key of the KMS to AWS, Azure or Google, wrapped for their import (from 1.3.0 on) | [Taking a key to a cloud](cpp/byok.md) | [`byok.cpp`](../bindings/cpp/examples/byok.cpp) |
+| Name the key of a tape, and find it by what the tape says, as the *Tape Library Client* profile asks (from 1.6.0 on) | [The keys of tapes](cpp/tape.md) | [`tape.cpp`](../bindings/cpp/examples/tape.cpp) |
 | Move the keys of a server to another (from 1.3.0 on) | [Moving keys to another server](cpp/transfer.md) | [`transfer.cpp`](../bindings/cpp/examples/transfer.cpp) |
 | Know which certificates of the KMS end soon, and have them issued again (from 1.3.0 on) | [Certificates that expire, and their renewal](cpp/agility.md#certificates-that-expire-and-their-renewal) | [`certificate_expiry.cpp`](../bindings/cpp-agility/examples/certificate_expiry.cpp) |
 | Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.4.0 on) | [What is in the KMS, without policies](cpp/agility.md#what-is-in-the-kms-without-policies) | [`kms_cbom.cpp`](../bindings/cpp-agility/examples/kms_cbom.cpp) |

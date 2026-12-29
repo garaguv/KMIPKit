@@ -13,53 +13,80 @@ export const Cosmian = {
   certificateAttributes,
   /** The tags Cosmian KMS adds. */
   Tag: {
+    /** Certificate Attributes, a tag of a Structure; verified in 5.30.0 (earlier versions not checked). */
     CERTIFICATE_ATTRIBUTES: 0x540001,
   },
   /** The values Cosmian KMS adds to *Block Cipher Mode*. */
   BlockCipherMode: {
+    /** GCM-SIV, a value of Block Cipher Mode; verified in 5.30.0 (earlier versions not checked). */
     GCM_SIV: 0x80000002,
+    /** Legacy NIST Key Wrap, a value of Block Cipher Mode; verified in 5.30.0 (earlier versions not checked). */
     LEGACY_NIST_KEY_WRAP: 0x8000000d,
   },
   /** The values Cosmian KMS adds to *Certificate Type*. */
   CertificateType: {
+    /** PKCS#7, a value of Certificate Type; verified in 5.30.0 (earlier versions not checked). */
     PKCS_7: 0x80000001,
   },
   /** The values Cosmian KMS adds to *Cryptographic Algorithm*. */
   CryptographicAlgorithm: {
+    /** FPE-FF1, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
     FPE_FF1: 0x88800001,
+    /** Configurable KEM, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
     CONFIGURABLE_KEM: 0x88800003,
+    /** Covercrypt, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
     COVERCRYPT: 0x88800004,
+    /** Covercrypt Bulk, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
     COVERCRYPT_BULK: 0x88800005,
+    /** X25519 ML-KEM-768, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
     X25519_ML_KEM_768: 0x88800006,
+    /** X448 ML-KEM-1024, a value of Cryptographic Algorithm; verified in 5.30.0 (earlier versions not checked). */
     X448_ML_KEM_1024: 0x88800007,
   },
   /** The values Cosmian KMS adds to *Key Format Type*. */
   KeyFormatType: {
+    /** PKCS#12 Legacy, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). Non-FIPS builds only. */
     PKCS_12_LEGACY: 0x88800001,
+    /** PKCS#7, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
     PKCS_7: 0x88800002,
+    /** Configurable KEM Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
     CONFIGURABLE_KEM_SECRET_KEY: 0x88800003,
+    /** Configurable KEM Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
     CONFIGURABLE_KEM_PUBLIC_KEY: 0x88800004,
+    /** Enclave EC Key Pair, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
     ENCLAVE_EC_KEY_PAIR: 0x88800005,
+    /** Enclave EC Shared Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
     ENCLAVE_EC_SHARED_KEY: 0x88800006,
+    /** OpenPGP Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
     OPENPGP_SECRET_KEY: 0x88800007,
+    /** OpenPGP Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
     OPENPGP_PUBLIC_KEY: 0x88800008,
+    /** Covercrypt Secret Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
     COVERCRYPT_SECRET_KEY: 0x8880000c,
+    /** Covercrypt Public Key, a value of Key Format Type; verified in 5.30.0 (earlier versions not checked). */
     COVERCRYPT_PUBLIC_KEY: 0x8880000d,
   },
   /** The values Cosmian KMS adds to *Opaque Data Type*. */
   OpaqueDataType: {
+    /** Unknown, a value of Opaque Data Type; verified in 5.30.0 (earlier versions not checked). */
     UNKNOWN: 0x80000001,
+    /** Vendor, a value of Opaque Data Type; verified in 5.30.0 (earlier versions not checked). */
     VENDOR: 0x80123456,
   },
   /** The values Cosmian KMS adds to *Recommended Curve*. */
   RecommendedCurve: {
+    /** Curve Ed25519, a value of Recommended Curve; verified in 5.30.0 (earlier versions not checked). */
     CURVE_ED25519: 0x80000001,
+    /** Curve Ed448, a value of Recommended Curve; verified in 5.30.0 (earlier versions not checked). */
     CURVE_ED448: 0x80000002,
   },
   /** The values Cosmian KMS adds to *Revocation Reason Code*. */
   RevocationReasonCode: {
+    /** Certificate Hold, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked). */
     CERTIFICATE_HOLD: 0x80000001,
+    /** Remove From CRL, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked). */
     REMOVE_FROM_CRL: 0x80000002,
+    /** AA Compromise, a value of Revocation Reason Code; verified in 5.30.0 (earlier versions not checked). */
     AA_COMPROMISE: 0x80000003,
   },
   /** The names of the *Vendor Attributes* of Cosmian KMS, each with its vendor. */

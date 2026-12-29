@@ -25,8 +25,10 @@ import java.util.function.LongFunction;
  * @param enumeration the name of the enumeration in the specification; null
  *     for a tag
  * @param tags the standard tags whose values are of that enumeration; empty
- *     for a tag
- * @param since the first version of the product known to have it
+ *     for a tag, and for an enumeration of the vendor's own, which has the name
+ *     of its tag
+ * @param since the first version of the product known to have it;
+ *     {@code "0.0.0"} if its file says none
  * @param introduced whether the product introduced it in {@code since}; if
  *     not, that is the oldest version checked
  * @param until the last version that has it, or null while it is still there

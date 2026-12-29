@@ -115,7 +115,7 @@ How to read it:
 | Yes | Yes | The module is in use, also if the default provider is loaded too: OpenSSL takes nothing from it |
 | Yes | No | Nothing works: no provider gives what is asked for. The file of the module is not where OpenSSL looks (`OPENSSL_MODULES`), or `fipsmodule.cnf` is not of that file |
 | No | Yes | The module is there and nothing makes OpenSSL use it, or only it. Reported as not in use. Add `default_properties = fips=yes` |
-| No | No | OpenSSL as it comes. Or a configuration that OpenSSL did not read |
+| No | No | OpenSSL as it comes. Or a configuration that OpenSSL did not read, or not whole: OpenSSL 4, which the packages have inside from 1.5.1 on, [stops at a line `engines`](upgrading-to-1.5.1.md#what-is-not-there-any-more) |
 
 **Which OpenSSL it is about.** The one of the library, always:
 
@@ -141,13 +141,15 @@ OpenSSL reads its configuration once, when a process first uses it.
 Tried on 26 December 2026, on Linux, with the provider of OpenSSL 3.6.3: the eight languages and
 the command line with the system's OpenSSL 3.5.5; Python and Node.js also with a library that has
 OpenSSL 3.6.3 inside. Both have another OpenSSL of their own, and the answer was that of the
-library. On macOS and Windows, only the tests without the module.
+library. The day after, the C library with OpenSSL 4.0.4 inside, which is that of 1.5.1, and the same
+provider: in use. On macOS and Windows, only the tests without the module.
 
 ## What each package can use
 
 "Tried" is what was run for this page, on 26 December 2026, with the provider
 of OpenSSL 3.6.3 compiled from its source: the code of a provider, not a
-validated module.
+validated module. On 27 December, with that provider alone and OpenSSL 4.0.4 inside: the tests of the
+Rust crates `kmipkit` and `kmipkit-agility`, and those of the C library `kmipkit_c`.
 
 | Package | On Linux | On macOS and Windows |
 |---|---|---|
@@ -161,11 +163,16 @@ validated module.
 | Terraform provider, image for Kubernetes | No: on Linux they are static programs, which load no provider. Not tried | OpenSSL inside. Not tried |
 
 An OpenSSL of one version with the provider of another is something OpenSSL
-allows and the auditor has to accept.
+allows and the auditor has to accept. What OpenSSL
+[says](https://github.com/openssl/openssl/blob/openssl-4.0.4/README-FIPS.md) of 4.0, which the packages
+have inside from 1.5.1 on: a provider built from any validated version may be used with the library of any supported release from
+3.0 on, future major ones too. The provider in the source of 4.0 itself has no certificate, and no package brings it.
 
 **One OpenSSL for each process.** A library with OpenSSL inside, in a program that also uses the system's
 OpenSSL, makes two of them, and a `fips.so` serves only the first that loads it. The other gets no
-algorithm, and its configuration loads without an error (tried, with two copies of OpenSSL 3.5.5). It
+algorithm, and its configuration loads without an error (tried, with two copies of OpenSSL 3.5.5). So it
+is with `kmipkit_c` and `kmipkit_agility_c` in one program, both with OpenSSL inside: the second that
+starts says `cannot initialise OpenSSL` (tried with 4.0.4). It
 is a limit of [OpenSSL's provider](decisions/0074-pkcs11-module-with-the-systems-openssl.md#what-was-considered-and-left-out).
 Where a program uses FIPS, take the libraries that link the system's OpenSSL.
 

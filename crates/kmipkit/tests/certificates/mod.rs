@@ -13,7 +13,10 @@ use openssl::hash::MessageDigest;
 use openssl::nid::Nid;
 use openssl::pkey::{PKey, Private};
 use openssl::rsa::Rsa;
-use openssl::ssl::{SslAcceptor, SslAcceptorBuilder, SslMethod, SslVerifyMode, SslVersion};
+use openssl::ssl::{
+    SslAcceptor, SslAcceptorBuilder, SslMethod, SslOptions, SslSessionCacheMode, SslVerifyMode,
+    SslVersion,
+};
 use openssl::x509::extension::{
     AuthorityKeyIdentifier, BasicConstraints, CrlNumber, SubjectAlternativeName,
     SubjectKeyIdentifier,
@@ -278,6 +281,10 @@ impl Certificates {
             .add_cert(self.authority.certificate.clone())
             .unwrap();
         acceptor.set_verify(SslVerifyMode::PEER | SslVerifyMode::FAIL_IF_NO_PEER_CERT);
+        // A whole handshake each time, as `ListenerConfig` does and says why.
+        acceptor.set_options(SslOptions::NO_TICKET);
+        acceptor.set_num_tickets(0).unwrap();
+        acceptor.set_session_cache_mode(SslSessionCacheMode::OFF);
         acceptor
     }
 }

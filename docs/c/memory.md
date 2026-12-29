@@ -263,7 +263,7 @@ return one:
 - `kmip_request_preview`, `kmip_pool_request_preview`, `kmip_async_request_preview`
 - `kmip_client_copy_tls_detail`, `kmip_async_pool_copy_tls_details`,
   `kmip_connection_peer`, `kmip_listener_address`, `kmip_incoming_peer`
-- `kmip_blind_index_fingerprint`, `kmip_jws_jwk_set`
+- `kmip_blind_index_fingerprint`, `kmip_jws_jwk_set`, `kmip_tape_key_identifier`
 
 <!-- c-example: crates/kmipkit-ffi/tests/c/guide.c#memory-buffer -->
 ```c
