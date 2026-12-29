@@ -156,6 +156,10 @@ test('common_agility_inventory_ends_in_time', async () => {
     assert.ok((await inventory(client, 500, { timeLimitMs })).complete);
     assert.ok((await guard.inventory(client, 500, { timeLimitMs })).complete);
   }
+  // The options of the program's other calls, as before there was a time limit.
+  const shared = { signal: new AbortController().signal, trace: true };
+  assert.ok((await inventory(client, 500, shared)).complete);
+  assert.ok((await guard.inventory(client, 500, shared)).complete);
 });
 
 test('common_agility_listener_that_throws', async () => {
