@@ -96,6 +96,7 @@
 | central server | 中央サーバー |
 | certificate, client certificate | 証明書、クライアント証明書 |
 | changelog | 変更履歴 |
+| check, validate（リクエスト、ファイル、ポリシー） | 検査する |
 | cipher suite | 暗号スイート |
 | ciphertext, plaintext | 暗号文、平文 |
 | claim（サーバーの） | 表明 |
@@ -160,9 +161,11 @@
 | inventory | インベントリ |
 | item（メッセージの、一覧の） | アイテム、項目 |
 | journal | ジャーナル |
+| KAD, barcode, cartridge, drive（テープの） | KAD、バーコード、カートリッジ、ドライブ |
 | key block | 鍵ブロック |
 | key exchange group | 鍵交換グループ |
 | key manager | 鍵管理システム |
+| key identifier（テープの） | 鍵識別子 |
 | key material | 鍵マテリアル |
 | key, key pair | 鍵、鍵ペア |
 | known gap | 未対応の事項 |
