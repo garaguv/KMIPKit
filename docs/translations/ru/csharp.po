@@ -1171,7 +1171,7 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "`\"7c2e...\"` or `Id.Of(\"7c2e...\")`"
-msgstr ""
+msgstr "`\"7c2e...\"` или `Id.Of(\"7c2e...\")`"
 
 #: docs/csharp/requests.md
 msgid "The object with that server-assigned identifier (`IdKind.Text`)."
@@ -1179,7 +1179,7 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "`Id.Placeholder()` or `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`"
-msgstr ""
+msgstr "`Id.Placeholder()` или `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`"
 
 #: docs/csharp/requests.md
 msgid "The *ID Placeholder*: object produced by the preceding batch item ([batches](1))."
@@ -1491,7 +1491,7 @@ msgstr ""
 
 #: docs/csharp/shortcuts.md
 msgid "`client.DeleteAttribute(id, attributeTag)` or `client.DeleteAttribute(id, attributeReference)`"
-msgstr ""
+msgstr "`client.DeleteAttribute(id, attributeTag)` или `client.DeleteAttribute(id, attributeReference)`"
 
 #: docs/csharp/shortcuts.md
 msgid "`Register` infers *Object Type* from the managed object item and refuses non-managed-object items with `KmipLibraryException` (`ErrorKind.InvalidArgument`) before sending. `DeleteAttribute` and `GetAttributesCall.WithAttribute` accept either form:"
@@ -1527,15 +1527,15 @@ msgstr ""
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithAttribute(attributeTag)` or `.WithAttribute(referenceItem)`"
-msgstr ""
+msgstr "`.WithAttribute(attributeTag)` или `.WithAttribute(referenceItem)`"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithCompromisedAt(long)` or `.WithCompromisedAt(DateTimeOffset)`"
-msgstr ""
+msgstr "`.WithCompromisedAt(long)` или `.WithCompromisedAt(DateTimeOffset)`"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithParameters(item)` or `.WithParameters(CryptographicParameters)`"
-msgstr ""
+msgstr "`.WithParameters(item)` или `.WithParameters(CryptographicParameters)`"
 
 #: docs/csharp/shortcuts.md
 msgid "Refined attributes are appended after those filled by the starting call, in the order called."
