@@ -3842,7 +3842,9 @@ msgid "Gives the connection back."
 msgstr "Devolve a conexão."
 
 #: docs/python/concurrency.md
-msgid "How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
+#, fuzzy
+#| msgid "How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
+msgid "How many connections it may have; how many nobody is using; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
 msgstr "Quantas conexões ele pode ter; quantas estão abertas e não emprestadas; quantas estão emprestadas (a partir da 1.2.0). Em um pool fechado, um `ClosedError`."
 
 #: docs/python/concurrency.md
@@ -3922,7 +3924,9 @@ msgid "As for a client, in the version the pool speaks. They need no connection:
 msgstr "Como para um cliente, na versão que o pool fala. Não precisam de uma conexão: não abrem uma nem esperam por uma, não enviam nada, e retornam na hora."
 
 #: docs/python/concurrency.md
-msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
+#, fuzzy
+#| msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
+msgid "The version agreed; the most connections; those nobody is using; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
 msgstr "A versão combinada; o máximo de conexões; as abertas e sem uso; as emprestadas a uma requisição (a partir da 1.2.0); as requisições tomadas e ainda não terminadas."
 
 #: docs/python/concurrency.md
