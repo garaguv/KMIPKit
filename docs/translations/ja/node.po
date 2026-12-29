@@ -3771,43 +3771,43 @@ msgstr "[Node.js のガイド](1)の一部です。データは、1 回だけ使
 
 #: docs/node/envelope.md
 msgid "The **context** is bytes of yours, not stored, that must be the same to open: it binds the data to its place."
-msgstr ""
+msgstr "**コンテキスト** は自分のバイト列で、保存されず、開くときに同じでなければなりません。データをその場所に結び付けます。"
 
 #: docs/node/envelope.md
 msgid "Data that was changed, or a context or a key that is not the one it was sealed with, is an `Integrity` error, with one message that does not say which. Data sealed with a key that the envelope does not accept is a `ConfigurationError`, before anything is sent."
-msgstr ""
+msgstr "変更されたデータ、またはシールしたときのものと違うコンテキストか鍵では、`Integrity` のエラーになります。メッセージは 1 つで、どれかは示しません。エンベロープが受け入れない鍵でシールしたデータでは、何かを送信する前に `ConfigurationError` になります。"
 
 #: docs/node/envelope.md
 msgid "One envelope serves many calls at once, each with its own client: `pool.use((client) => envelope.seal(client, data, context))`. It takes a `Client` and not an `AsyncPool`."
-msgstr ""
+msgstr "1 つのエンベロープを、それぞれが自分のクライアントを使う多数の呼び出しで、同時に使えます: `pool.use((client) => envelope.seal(client, data, context))`。受け取るのは、`AsyncPool` ではなく `Client` です。"
 
 #: docs/node/envelope.md
 msgid "The encryption runs off the event loop, with the rest of the call."
-msgstr ""
+msgstr "暗号化は、呼び出しの残りとともに、イベントループの外で行われます。"
 
 #: docs/node/envelope.md
 msgid "The second argument of `new Envelope(key, options)` (`EnvelopeOptions`), or a method of the envelope. Each method gives a promise, which waits for the calls running (`await envelope.accept(key)`):"
-msgstr ""
+msgstr "`new Envelope(key, options)` の 2 つ目の引数（`EnvelopeOptions`）、またはエンベロープのメソッドです。それぞれのメソッドは、実行中の呼び出しを待つ promise を返します（`await envelope.accept(key)`）。"
 
 #: docs/node/envelope.md
 msgid "`accept(key)`, one key in each call"
-msgstr ""
+msgstr "`accept(key)`。呼び出しごとに 1 つの鍵"
 
 #: docs/node/envelope.md
 msgid "Also opens data sealed with another KMS key: an older one, after a rotation"
-msgstr ""
+msgstr "別の KMS の鍵でシールしたデータも開きます。ローテーション後の古い鍵など"
 
 #: docs/node/envelope.md
 msgid "Only the envelope's key"
-msgstr ""
+msgstr "エンベロープの鍵だけ"
 
 #: docs/node/envelope.md
 msgid "Opens data sealed with any key the client may use"
-msgstr ""
+msgstr "クライアントが使えるどの鍵でシールしたデータでも開く"
 
 #: docs/node/envelope.md
 msgid "The size of the segments it seals, 16 bytes to 16 MiB"
-msgstr ""
+msgstr "シールするセグメントの大きさ。16 バイトから 16 MiB まで"
 
 #: docs/node/envelope.md
 msgid "64 KiB"
@@ -3815,119 +3815,119 @@ msgstr "64 KiB"
 
 #: docs/node/envelope.md
 msgid "How it encrypts what it seals, 1 or 2 ([the two suites](1)). It reads both. From 1.5.0 on, in the C library too"
-msgstr ""
+msgstr "シールするものの暗号化方法。1 または 2 です（[2 つのスイート](1)）。読み取りは両方できます。1.5.0 以降で、C ライブラリも同じ"
 
 #: docs/node/envelope.md
 msgid "One data key for up to so many messages (2^32 at most), for so long. Zero for either turns it off"
-msgstr ""
+msgstr "指定した時間、指定した数まで（最大 2^32）のメッセージに 1 つのデータ鍵を使う。どちらかをゼロにすると無効になる"
 
 #: docs/node/envelope.md
 msgid "How many bytes that data key seals, up to 1 TiB. Zero turns the reuse off"
-msgstr ""
+msgstr "そのデータ鍵が何バイトまでシールするか。最大 1 TiB。ゼロでは再利用が無効になる"
 
 #: docs/node/envelope.md
 msgid "Keeps so many opened data keys, each for so long. Zero for either turns it off"
-msgstr ""
+msgstr "開いたデータ鍵を、指定した数まで、それぞれ指定した時間保持する。どちらかをゼロにすると無効になる"
 
 #: docs/node/envelope.md
 msgid "Reusing and caching save calls to the KMS. The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`. `envelope.key` is the identifier of the KMS key it seals with, a `string`, or an `Id` if it was given one. All are from 1.4.0 on."
-msgstr ""
+msgstr "再利用とキャッシュは、KMS への呼び出しを減らします。表の数値は定数です: `Envelope.SEGMENT_SIZE`、`MIN_SEGMENT_SIZE`、`MAX_SEGMENT_SIZE`（セグメントのデフォルトのサイズと、その両端）、`REUSE_BYTES`、`MAX_REUSE_MESSAGES`、`MAX_REUSE_BYTES`。`envelope.key` は、シールに使う KMS の鍵の識別子で、`string`、または、渡されていれば `Id` です。すべて 1.4.0 以降です。"
 
 #: docs/node/envelope.md
 msgid "Each `ms` is a whole number: a fraction, or a negative one, is a `RangeError`."
-msgstr ""
+msgstr "それぞれの `ms` は整数です。端数または負の数は `RangeError` になります。"
 
 #: docs/node/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clearDataKeys()` erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**データ鍵を再利用またはキャッシュしている間は、失効した KMS の鍵も機能し続けます**。指定した時間が過ぎるまで続きます。`envelope.clearDataKeys()` は、保持しているデータ鍵を消去するので、次の呼び出しは KMS に問い合わせます。設定とは異なり、実行中の呼び出しを待ちません。これらの設定のほかの代償と、数値の選び方は、[envelope.md](1) にあります。"
 
 #: docs/node/envelope.md
 msgid "Large data and files"
-msgstr ""
+msgstr "大きなデータとファイル"
 
 #: docs/node/envelope.md
 msgid "The target is written to a new file beside it and renamed at the end: whole or not at all. When opening, only its owner can read that file (on Unix), and a failure leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr ""
+msgstr "出力先のファイルの内容は、まず隣の新しいファイルに書き込まれ、最後に初めて出力先の名前に変更されます。全体があるか、何もないかのどちらかです。開くときは、そのファイルを読めるのは所有者だけです（Unix の場合）。失敗すると、出力先は元のままです。Unix では、その後に起こる失敗が 1 つあります。名前の変更をディスクに書き込めない場合です。そのエラーは、出力先が置き換えられたことを伝えます（[詳細](1)）。"
 
 #: docs/node/envelope.md
 msgid "`sealStream` and `openStream` read a source to its end and write a target, a segment at a time. **Both kinds of streams are taken**: a source is a `Readable` of Node.js, a `ReadableStream` of the web, or any iterable of bytes (`ByteSource`); a target is a `Writable` or a `WritableStream` (`ByteTarget`). Neither is closed."
-msgstr ""
+msgstr "`sealStream` と `openStream` は、入力元を終わりまで読み取り、セグメントごとに出力先に書き出します。**両方の種類のストリームを受け取ります**: 入力元は、Node.js の `Readable`、web の `ReadableStream`、またはバイト列の任意の iterable（`ByteSource`）、出力先は `Writable` または `WritableStream`（`ByteTarget`）です。どちらも閉じません。"
 
 #: docs/node/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `openStream` fails, discard everything it wrote. `openFile` does that for you."
-msgstr ""
+msgstr "**ストリームを開くと、終わりを検証する前にデータが書き出されます。** それぞれのセグメントは書き出す前に認証されますが、途中で切れたデータは、最後になって初めて分かります。`openStream` が失敗した場合は、書き出したものをすべて破棄してください。`openFile` は、それを代わりに行います。"
 
 #: docs/node/envelope.md
 msgid "A stream that fails, fails the call with its own error. The client is taken while the stream runs: use one of a pool. A stream of the program that asks the same client for something would wait for itself: a `StateError`."
-msgstr ""
+msgstr "失敗したストリームは、自身のエラーで呼び出しを失敗させます。ストリームの動作中はクライアントが占有されるので、プールのものを使ってください。同じクライアントに何かを求めるプログラムのストリームは、自分自身を待つことになります: `StateError` になります。"
 
 #: docs/node/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: only its data key is encrypted again, the data is copied and the context is not needed. `rewrapFile` does it for a file. `rewrapFiles` moves many files, in place, to the envelope's own key:"
-msgstr ""
+msgstr "`rewrap` は、同じシールしたデータを、別の KMS の鍵のためのものにして返します。暗号化し直すのはデータ鍵だけで、データはコピーされ、コンテキストは必要ありません。`rewrapFile` は、ファイルについて行います。`rewrapFiles` は、多数のファイルを、その場で、エンベロープ自身の鍵に移します。"
 
 #: docs/node/envelope.md
 msgid "A file already under the new key is left alone, so after a stop it is run again and goes on. One that fails is in the report (`RewrapReport`) and the others still move. What to check before the old key is destroyed: [envelope.md](1)."
-msgstr ""
+msgstr "すでに新しい鍵の下にあるファイルはそのままなので、止まった後にもう一度実行すると、続きから進みます。失敗したファイルはレポート（`RewrapReport`）にあり、ほかのファイルは移されます。古い鍵を破棄する前に何を確認するべきか: [envelope.md](1)。"
 
 #: docs/node/envelope.md
 msgid "`BlindIndex` gives a keyed fingerprint of a value, always the same for the same value, for a second column that finds the rows of an encrypted one. **It shows which rows have equal values**: [what it reveals, and when not to use it](1). [Encrypted fields](2) has it with a table."
-msgstr ""
+msgstr "`BlindIndex` は、値の鍵付きフィンガープリントを返します。同じ値に対しては常に同じになります。これを 2 つ目の列に入れて、暗号化列の行を検索します。**どの行の値が等しいかがわかってしまいます**: [何が明らかになるか、どんなときに使うべきでないか](1)。[暗号化フィールド](2)に、表で使う例があります。"
 
 #: docs/node/envelope.md
 msgid "It is of one column, and asks the KMS only when it is opened: `fingerprint` is synchronous, and gives `null` for `null`."
-msgstr ""
+msgstr "1 つの列のもので、KMS に問い合わせるのは開くときだけです。`fingerprint` は同期で、`null` には `null` を返します。"
 
 #: docs/node/envelope.md
 msgid "`Envelope.info(sealed)` and `Envelope.infoFile(path)` read the header without the KMS: a `SealedInfo` with the `key` it names, `segmentSize`, `headerSize`, `sealedSize` and `plaintextSize`. Nothing of it is authenticated until the data is opened. Both are synchronous: `infoFile` reads the header of the file on the event loop."
-msgstr ""
+msgstr "`Envelope.info(sealed)` と `Envelope.infoFile(path)` は、KMS なしでヘッダーを読み取ります: ヘッダーが示す `key`、`segmentSize`、`headerSize`、`sealedSize`、`plaintextSize` を持つ `SealedInfo`。データを開くまで、そのどれも認証されていません。どちらも同期で、`infoFile` は、イベントループでファイルのヘッダーを読み取ります。"
 
 #: docs/node/field-encryption.md
 msgid "Encrypted fields of a database"
-msgstr ""
+msgstr "データベースの暗号化フィールド"
 
 #: docs/node/field-encryption.md
 msgid "Part of the [Node.js guide](1). A value is sealed before it is written and opened after it is read, so that the database, its backups and its administrators see only sealed bytes. What is stored, what cannot be done with it and how the key is rotated are the same in every language: [field-encryption.md](2). Read there **why a search by an encrypted column finds nothing**; to look for a value, give the table [a column with its fingerprint](3)."
-msgstr ""
+msgstr "[Node.js のガイド](1)の一部です。データベース、そのバックアップ、管理者にシールしたバイト列だけが見えるように、値は、書き込む前にシールし、読み取った後に開きます。何が保存され、それで何ができず、鍵をどうローテーションするかは、すべての言語で同じです: [field-encryption.md](2)。**暗号化した列による検索で何も見つからない理由** を、そこで読んでください。値を探すには、表に[フィンガープリントの列](3)を加えます。"
 
 #: docs/node/field-encryption.md
 msgid "`EncryptedString` seals a text into base64, for a text column, and `EncryptedBytes` bytes, for a binary one. `null` stays `null`. The other languages of KMIPKit read what it wrote."
-msgstr ""
+msgstr "`EncryptedString` は、テキストの列のために、テキストを base64 にシールし、`EncryptedBytes` は、バイナリの列のために、バイト列をシールします。`null` は `null` のままです。書き込んだものは、KMIPKit のほかの言語でも読み取れます。"
 
 #: docs/node/field-encryption.md
 msgid "The third argument is the **context**: the column the value belongs to. A value copied to another one does not open there. To bind it to its row too, put the row's key in the context: `` new EncryptedString(envelope, connections, `customers.iban.${id}`) `` is cheap to make."
-msgstr ""
+msgstr "3 つ目の引数は **コンテキスト**、つまり値が属する列です。別の列にコピーされた値は、そこでは開けません。行にも結び付けるには、行のキーをコンテキストに入れてください: `` new EncryptedString(envelope, connections, `customers.iban.${id}`) `` を作る代償は小さいものです。"
 
 #: docs/node/field-encryption.md
 msgid "The two options of the envelope save calls to the KMS: without them, each value written or read is one ([what they cost](1))."
-msgstr ""
+msgstr "エンベロープの 2 つのオプションは、KMS への呼び出しを減らします。なければ、値の書き込みまたは読み取りごとに 1 回呼び出します（[その代償](1)）。"
 
 #: docs/node/field-encryption.md
 msgid "The envelope and the pool are the program's to close, once nothing uses them."
-msgstr ""
+msgstr "エンベロープとプールは、使うものがなくなったら、プログラムが閉じる必要があります。"
 
 #: docs/node/field-encryption.md
 msgid "No error has the clear value. One that does not open is an `Integrity`; a stored text that is not base64, or a value that is not valid Unicode, a `RangeError` that names the context."
-msgstr ""
+msgstr "平文の値を持つエラーはありません。開けないものは `Integrity`、base64 ではない保存されたテキスト、または有効な Unicode ではない値は、コンテキストを示す `RangeError` になります。"
 
 #: docs/node/field-encryption.md
 msgid "[`examples/field-encryption.ts`](1) is a whole program with `node:sqlite`."
-msgstr ""
+msgstr "[`examples/field-encryption.ts`](1) は、`node:sqlite` を使う完全なプログラムです。"
 
 #: docs/node/field-encryption.md
 msgid "With a database library"
-msgstr ""
+msgstr "データベースライブラリと一緒に使う"
 
 #: docs/node/field-encryption.md
 msgid "There is no adapter for one, on purpose: the converters of the libraries most used (the transformers of TypeORM, the custom types of Drizzle, the getters and setters of Sequelize) are synchronous, and sealing asks the KMS. So the two calls go around the query, in the function that reads or writes the table, and work with any library:"
-msgstr ""
+msgstr "そのためのアダプターは、意図的に用意していません。最もよく使われるライブラリのコンバーター（TypeORM の transformer、Drizzle のカスタム型、Sequelize の getter と setter）は同期で、シールするには KMS に問い合わせるからです。そのため、2 つの呼び出しは、表を読み書きする関数で、クエリの前後に置きます。これは、どのライブラリでも機能します。"
 
 #: docs/node/field-encryption.md
 msgid "A library whose hooks may be asynchronous can have the two calls there: the query extensions of Prisma, the hooks of Knex. Those were not tried with this package."
-msgstr ""
+msgstr "フックが非同期でもかまわないライブラリでは、2 つの呼び出しをそこに置けます: Prisma のクエリ拡張、Knex のフック。それらは、このパッケージでは試していません。"
 
 #: docs/node/field-encryption.md
 msgid "A second column holds a fingerprint of the value, which the queries compare. **It shows which rows have equal values**: read [what it reveals](1) and for which columns not to use it, before anything else."
-msgstr ""
+msgstr "2 つ目の列に値のフィンガープリントを保持し、クエリはそれを比較します。**どの行の値が等しいかがわかってしまいます**。何よりも先に、[何が明らかになるか](1)と、どの列に使うべきでないかを読んでください。"
 
 #: docs/node/field-encryption.md
 msgid "The key of the fingerprints is made once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and kept with the settings of the program."
@@ -3935,51 +3935,51 @@ msgstr "フィンガープリントの鍵は、`BlindIndex.newKey(envelope, clie
 
 #: docs/node/field-encryption.md
 msgid "`BlindIndex.open(envelope, client, sealedKey, context)` asks the KMS, once: when the program starts. `fingerprint` asks nothing, gives `null` for `null`, and is synchronous, so the hook or the transformer of any library can call it."
-msgstr ""
+msgstr "`BlindIndex.open(envelope, client, sealedKey, context)` は、プログラムの起動時に、KMS に 1 回だけ問い合わせます。`fingerprint` は何も問い合わせず、`null` には `null` を返し、同期なので、どのライブラリのフックまたは transformer からも呼び出せます。"
 
 #: docs/node/field-encryption.md
 msgid "`dispose()` erases its key, once nothing uses it."
-msgstr ""
+msgstr "使うものがなくなったら、`dispose()` がその鍵を消去します。"
 
 #: docs/node/field-encryption.md
 msgid "[The steps](1) are the same for both. Another key is another column. The walk:"
-msgstr ""
+msgstr "[手順](1)は、どちらでも同じです。別の鍵は、別の列です。行の処理:"
 
 #: docs/node/field-encryption.md
 msgid "The values here were normalised before they were sealed; if yours were not, normalise each one before its fingerprint. Read a large table in batches, by its primary key."
-msgstr ""
+msgstr "ここの値は、シールする前に正規化されています。そうでなければ、フィンガープリントの前にそれぞれを正規化してください。大きな表は、主キーでまとまりに分けて読み取ってください。"
 
 #: docs/node/field-encryption.md
 msgid "The new envelope has the new key and accepts the old one, so new values are sealed with the new and the old ones open. Then each stored value moves, without its data being decrypted:"
-msgstr ""
+msgstr "新しいエンベロープは、新しい鍵を持ち、古い鍵も受け入れるので、新しい値は新しい鍵でシールされ、古い値も開けます。その後、データを復号せずに、保存されたそれぞれの値を移します。"
 
 #: docs/node/field-encryption.md
 msgid "Write it back only if the column still holds what was read (`update customers set iban = $1 where id = $2 and iban = $3`), in batches by primary key, with no transaction open meanwhile ([the rest](1))."
-msgstr ""
+msgstr "書き戻すのは、列がまだ読み取ったものを持っている場合だけにしてください（`update customers set iban = $1 where id = $2 and iban = $3`）。主キーでまとまりに分け、その間はトランザクションを開いたままにしないでください（[残り](1)）。"
 
 #: docs/node/jwt.md
 msgid "Signing JSON Web Tokens in Node.js"
-msgstr ""
+msgstr "Node.js での JSON Web Token の署名"
 
 #: docs/node/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which: `JwsKey.read(client, publicKey, 'PS256')`. A `JwsKey` has nothing to close, and serves any number of calls at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "RSA の鍵は RS256 で署名します。RSA の別のアルゴリズムでは、どれかを指定してください: `JwsKey.read(client, publicKey, 'PS256')`。`JwsKey` に閉じるものはなく、それぞれ[プール](1)のクライアントを持つ任意の数の呼び出しが、同時に 1 つを使えます。"
 
 #: docs/node/jwt.md
 msgid "A token"
-msgstr ""
+msgstr "トークン"
 
 #: docs/node/jwt.md
 msgid "`sign` takes what JWS signs, `base64url(header) + '.' + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url. That is all there is to a signer: the class `KmsSigner` of [`jwt.ts`](1), to copy:"
-msgstr ""
+msgstr "`sign` は、JWS が署名するもの `base64url(header) + '.' + base64url(claims)` と、秘密鍵の *Unique Identifier* を受け取ります。レスポンスは、base64url にする前の、トークンの 3 つ目の部分です。署名者に必要なのはこれだけです。[`jwt.ts`](1) のクラス `KmsSigner` をコピーして使えます。"
 
 #: docs/node/jwt.md
 msgid "Then `await signer.token({ sub: 'ana', exp: Math.floor(Date.now() / 1000) + 600 })` is the token."
-msgstr ""
+msgstr "そうすると `await signer.token({ sub: 'ana', exp: Math.floor(Date.now() / 1000) + 600 })` がトークンです。"
 
 #: docs/node/jwt.md
 msgid "**The libraries of tokens cannot sign with it.** `jose` and `jsonwebtoken`, the most used, take the key itself and not a function that signs. So the token is written as above, and **the library verifies it**: from the JWK Set, a token of KMIPKit is as any other. Do not write the verification yourself: it is more than the signature."
-msgstr ""
+msgstr "**トークンのライブラリは、これで署名できません。** 最もよく使われる `jose` と `jsonwebtoken` は、署名する関数ではなく、鍵自体を受け取ります。そのため、トークンは上のように書き、**検証はライブラリが行います**。JWK Set から見れば、KMIPKit のトークンはほかのものと同じです。検証を自分で書かないでください。検証は、署名の確認だけではありません。"
 
 #: docs/node/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `jwkSet` makes it, and `key.jwk` is the JSON Web Key of one alone:"
@@ -3987,139 +3987,139 @@ msgstr "プログラムが `/.well-known/jwks.json` で返すもの。署名に�
 
 #: docs/node/jwt.md
 msgid "Publish it over HTTPS: whoever can change what that address answers can sign tokens."
-msgstr ""
+msgstr "HTTPS で公開してください。そのアドレスが返すものを変えられる者は、トークンに署名できてしまいます。"
 
 #: docs/node/jwt.md
 msgid "[`jwt.ts`](1) signs, verifies with `node:crypto` from the JWK Set alone and changes the key:"
-msgstr ""
+msgstr "[`jwt.ts`](1) は、署名し、JWK Set だけから `node:crypto` で検証し、鍵を変えます。"
 
 #: docs/node/platform-keys.md
 msgid "A key of the KMS that signs or decrypts, in Node.js"
-msgstr ""
+msgstr "Node.js での、署名または復号する KMS の鍵"
 
 #: docs/node/platform-keys.md
 msgid "**Node.js has no interface for a private key that is somewhere else.** Its `KeyObject` holds the key, and `sign` of `node:crypto`, `node:tls` and `node:https` have no option for a function that signs in its place. So `KmipKey` is a type of KMIPKit with a function that signs, as in C and C++: for your own code, and for the libraries that ask the program for the signature."
-msgstr ""
+msgstr "**Node.js には、ほかの場所にある秘密鍵のためのインターフェイスがありません。** その `KeyObject` は鍵自体を持ち、`node:crypto` の `sign`、`node:tls`、`node:https` には、代わりに署名する関数を渡すオプションがありません。そのため、`KmipKey` は、C と C++ と同じように、署名する関数を持つ KMIPKit の型です。自分のコードと、プログラムに署名を求めるライブラリのためのものです。"
 
 #: docs/node/platform-keys.md
 msgid "`publicKey` is a `KeyObject`: `signer.publicKey.export({ format: 'pem', type: 'spki' })` is its PEM. `signer.privateKeyId` is the identifier of the private key, a `string` or an `Id`, as it was given. The options of `sign` (`SignOptions`):"
-msgstr ""
+msgstr "`publicKey` は `KeyObject` で、`signer.publicKey.export({ format: 'pem', type: 'spki' })` がその PEM です。`signer.privateKeyId` は秘密鍵の識別子で、渡されたとおりの `string` または `Id` です。`sign` のオプション（`SignOptions`）:"
 
 #: docs/node/platform-keys.md
 msgid "`SHA_256`, `SHA_384` or `SHA_512`; none for Ed25519"
-msgstr ""
+msgstr "`SHA_256`、`SHA_384`、`SHA_512`。Ed25519 ではなし"
 
 #: docs/node/platform-keys.md
 msgid "Of an RSA key, `PKCS1_V1_5` or `PSS`; none for the others"
-msgstr ""
+msgstr "RSA の鍵では `PKCS1_V1_5` または `PSS`。ほかではなし"
 
 #: docs/node/platform-keys.md
 msgid "What is given is the digest already, not the message. The message is better: Utimaco ESKM 8.54.9 [does not sign a digest well](1)"
-msgstr ""
+msgstr "渡すものが、メッセージではなく、すでにダイジェストである。メッセージのほうが適している: Utimaco ESKM 8.54.9 は[ダイジェストに正しく署名しない](1)"
 
 #: docs/node/platform-keys.md
 msgid "Of an RSA key, with a library that gives only the digest:"
-msgstr ""
+msgstr "ダイジェストだけを渡すライブラリで、RSA の鍵を使う場合:"
 
 #: docs/node/platform-keys.md
 msgid "The signature of ECDSA is in DER. For R and S, as the Web Crypto API writes them, read a [`JwsKey`](1), which gives them so."
-msgstr ""
+msgstr "ECDSA の署名は DER 形式です。Web Crypto API と同じ R と S の形式には、その形で返す [`JwsKey`](1) を読み取ってください。"
 
 #: docs/node/platform-keys.md
 msgid "The key has nothing to close, and signs any number of times at once: each takes a client of the pool, and waits if all are in use. **The pool is yours, and has to outlive it.**"
-msgstr ""
+msgstr "鍵に閉じるものはなく、同時に何回でも署名できます。それぞれプールのクライアントを取り出し、すべてが使用中なら待ちます。**プールは自分のもので、鍵より長く存続しなければなりません。**"
 
 #: docs/node/platform-keys.md
 msgid "What it does not sign with is a `ConfigurationError`, and nothing is sent. A signature that is not of its public key is an `InvalidResponse`, and is not given."
-msgstr ""
+msgstr "署名に使えないものは `ConfigurationError` になり、何も送信されません。その公開鍵のものではない署名は `InvalidResponse` になり、渡されません。"
 
 #: docs/node/platform-keys.md
 msgid "The mask has the same hash, as in `node:crypto`. `maskHashingAlgorithm` of `OaepOptions` says another, for what was encrypted elsewhere: Java uses SHA-1 there if nothing says otherwise. The plaintext is a `Buffer`, yours to erase."
-msgstr ""
+msgstr "マスクのハッシュは、`node:crypto` と同じく、同じものです。ほかで暗号化したもののために、`OaepOptions` の `maskHashingAlgorithm` で別のものを指定できます。Java は、指定がなければ、そこで SHA-1 を使います。平文は `Buffer` で、自分で消去する必要があります。"
 
 #: docs/node/platform-keys.md
 msgid "[The example](1) prints the public key and a signature:"
-msgstr ""
+msgstr "[サンプル](1)は、公開鍵と署名を表示します。"
 
 #: docs/node/platform-keys.md
 msgid "**`node:tls`, `node:https`, `node:http2` and what is over them (Express, Fastify, `undici`) do not take this object**: `createSecureContext` takes the key itself in `key`, and there is no option for a function that signs."
-msgstr ""
+msgstr "**`node:tls`、`node:https`、`node:http2` と、その上にあるもの（Express、Fastify、`undici`）は、このオブジェクトを受け取りません**。`createSecureContext` は `key` で鍵自体を受け取り、署名する関数を渡すオプションはありません。"
 
 #: docs/node/platform-keys.md
 msgid "The key stays in the KMS all the same with the PKCS#11 module of KMIPKit, on Linux, macOS and Windows. They are OpenSSL, and the module is [a provider of OpenSSL](1) from 1.4.0 on. That page has the two files it needs: `openssl.cnf`, and the PEM file that has the address of the key."
-msgstr ""
+msgstr "それでも、Linux、macOS、Windows で、KMIPKit の PKCS#11 モジュールを使えば、鍵は KMS に留まります。それらは OpenSSL を使い、モジュールは 1.4.0 以降 [OpenSSL のプロバイダー](1)です。そのページに、必要な 2 つのファイル、`openssl.cnf` と、鍵のアドレスが入った PEM ファイルがあります。"
 
 #: docs/node/platform-keys.md
 msgid "Node.js reads the part of the file that `nodejs_conf` names. With a file that has only `openssl_conf`, it needs `node --openssl-shared-config server.mjs`, and without it says `DECODER routines::unsupported`. The Node.js of nodejs.org works, although it has its own OpenSSL inside: 22, 24 and 26 are tried. Nothing of the package `kmipkit` is used. [A whole server](1) is tried in every change of the module, with keys of RSA and of EC."
-msgstr ""
+msgstr "Node.js は、ファイルのうち `nodejs_conf` が示す部分を読み取ります。`openssl_conf` だけのファイルでは `node --openssl-shared-config server.mjs` が必要で、なければ `DECODER routines::unsupported` と示します。nodejs.org の Node.js は、独自の OpenSSL を内蔵していますが、動作します。22、24、26 を試しています。パッケージ `kmipkit` のものは何も使いません。[サーバーの全体](1)を、モジュールの変更のたびに、RSA と EC の鍵を使って試しています。"
 
 #: docs/node/platform-keys.md
 msgid "On Windows and macOS it is tried in every change too ([`provider.rs`](1)). What does not depend on Node.js is a proxy in front that ends TLS and takes the key by PKCS#11, such as nginx."
-msgstr ""
+msgstr "Windows と macOS でも、変更のたびに試しています（[`provider.rs`](1)）。Node.js に依存しない方法は、nginx のように、前に置いて TLS を終端し、PKCS#11 で鍵を使うプロキシです。"
 
 #: docs/node/byok.md
 msgid "Taking a key of the KMS to a cloud, in Node.js"
-msgstr ""
+msgstr "Node.js での、KMS の鍵のクラウドへの持ち込み"
 
 #: docs/node/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs a fifth argument, `kekId`: the `kid` of the key exchange key, with its version"
-msgstr ""
+msgstr "`az keyvault key import --byok-file` 用の、鍵移送の blob。5 つ目の引数として、バージョンを含む鍵交換鍵の `kid` である `kekId` が必要です"
 
 #: docs/node/byok.md
 msgid "For Azure:"
-msgstr ""
+msgstr "Azure 用:"
 
 #: docs/node/byok.md
 msgid "The client does nothing else until it ends; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS:"
-msgstr ""
+msgstr "クライアントは、終わるまでほかのことを行いません。[プール](1)のあるプログラムでは、プールのクライアントを使ってください。[サンプル](2)は、KMS で鍵を作成し、AWS 用のファイルを書き出します。"
 
 #: docs/node/tape.md
 msgid "The keys of tapes, in Node.js"
-msgstr ""
+msgstr "Node.js でのテープの鍵"
 
 #: docs/node/tape.md
 msgid "`tape` has three functions. They ask nothing of the KMS, and so give no promise: two of them give a list of attributes, for the `attributes` of the call. To make the key:"
-msgstr ""
+msgstr "`tape` には 3 つの関数があります。どれも KMS には問い合わせないので、promise は返しません。そのうち 2 つは、呼び出しの `attributes` に渡す属性のリストを返します。鍵を作るには、次のようにします。"
 
 #: docs/node/tape.md
 msgid "`null` or `undefined` is a `TypeError`: give an empty `Uint8Array` for a KAD that the tape does not have. [The example](1) makes the key of a tape and finds it:"
-msgstr ""
+msgstr "`null` または `undefined` は `TypeError` です。テープにない KAD には空の `Uint8Array` を渡してください。[サンプル](1)は、テープの鍵を作り、見つけます。"
 
 #: docs/node/transfer.md
 msgid "Moving the keys of a server to another, in Node.js"
-msgstr ""
+msgstr "Node.js での、サーバーから別のサーバーへの鍵の移送"
 
 #: docs/node/transfer.md
 msgid "`transfer.run` takes a client of each server, a name for the source that you choose and keep, and the file of the journal, and gives a report. First a rehearsal, which writes nothing:"
-msgstr ""
+msgstr "`transfer.run` は、それぞれのサーバーのクライアント、自分で選んで変えずに使う移送元の名前、ジャーナルのファイルを受け取り、レポートを返します。まず、何も書き込まないリハーサルです。"
 
 #: docs/node/transfer.md
 msgid "Then the transfer. Run it again after a stop, with the same name and the same journal: it goes on where it was."
-msgstr ""
+msgstr "その後、移送です。止まった後は、同じ名前と同じジャーナルでもう一度実行してください。続きから進みます。"
 
 #: docs/node/transfer.md
 msgid "Option (`TransferOptions`)"
-msgstr ""
+msgstr "オプション（`TransferOptions`）"
 
 #: docs/node/transfer.md
 msgid "Only these objects, by their identifier in the source. An empty array moves none"
-msgstr ""
+msgstr "移送元での識別子で指定したオブジェクトだけ。空の配列を渡すと、何も移しません"
 
 #: docs/node/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way: its identifier in the `source` and that in the `target`"
-msgstr ""
+msgstr "移送中にほかの鍵をラップする、両方のサーバーにある AES 鍵: 移送元での識別子 `source` と、移送先での識別子 `target`"
 
 #: docs/node/transfer.md
 msgid "`TransferReport` has `objects`, `notes`, `complete`, `stopped`, `source` and `dryRun`, and as text `text`, `json` and `csv`, the table of identifiers. Of each `TransferredObject`:"
-msgstr ""
+msgstr "`TransferReport` には `objects`、`notes`、`complete`、`stopped`、`source`、`dryRun` と、テキストとして `text`、`json`、識別子の表である `csv` があります。それぞれの `TransferredObject` には次のものがあります。"
 
 #: docs/node/transfer.md
 msgid "Its identifiers, `null` in the target if it is not there, its *Object Type* and its first *Name*"
-msgstr ""
+msgstr "それぞれの識別子（移送先になければ、そこでは `null`）、*Object Type*、最初の *Name*"
 
 #: docs/node/transfer.md
 msgid "`MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED`"
-msgstr ""
+msgstr "`MOVED`、`ALREADY_THERE`、`WOULD_MOVE`、`DIFFERS`、`NOT_MOVED`"
 
 #: docs/node/transfer.md
 msgid "`IMPORT` or `REGISTER`"
@@ -4131,27 +4131,27 @@ msgstr "`WRAPPED`、`AS_STORED`、`PUBLIC`、`CLEAR`"
 
 #: docs/node/transfer.md
 msgid "What the target does not have of it, what both servers say the same of, and what could not be compared"
-msgstr ""
+msgstr "移送先にないもの、両方のサーバーが同じだと示すもの、比較できなかったもの"
 
 #: docs/node/transfer.md
 msgid "What else is asked of either client waits until the end, which may be hours: give the transfer two clients of its own. The event loop goes on meanwhile. **Nothing cancels it** but the end of the process: one that is killed goes on where it was when it is run again."
-msgstr ""
+msgstr "どちらかのクライアントにほかに求めたものは、終わるまで待ちます。それは数時間になることがあるので、移送には専用の 2 つのクライアントを渡してください。その間もイベントループは続きます。プロセスの終了のほかに、**取り消すものはありません**。強制終了されたものは、もう一度実行すると、続きから進みます。"
 
 #: docs/node/transfer.md
 msgid "[The example](1) rehearses and moves a key:"
-msgstr ""
+msgstr "[サンプル](1)は、リハーサルを行い、鍵を移します。"
 
 #: docs/node/safety.md
 msgid "Part of the [Node.js guide](1). What the package closes, checks and erases, and what the program has to do."
-msgstr ""
+msgstr "[Node.js のガイド](1)の一部です。パッケージが何を閉じ、検査し、消去するかと、プログラムが行わなければならないことを説明します。"
 
 #: docs/node/safety.md
 msgid "Closed with"
-msgstr ""
+msgstr "閉じる方法"
 
 #: docs/node/safety.md
 msgid "If it is not"
-msgstr ""
+msgstr "閉じない場合"
 
 #: docs/node/safety.md
 msgid "`await object.close()`, or `await using`"
@@ -4159,83 +4159,83 @@ msgstr "`await object.close()` または `await using`"
 
 #: docs/node/safety.md
 msgid "Freed when it is collected, which may be never. The system closes what is left when the process ends."
-msgstr ""
+msgstr "回収されるときに解放されますが、それは決して来ないことがあります。残ったものは、プロセスが終わるときにシステムが閉じます。"
 
 #: docs/node/safety.md
 msgid "`object.dispose()`, or `using`: erased and freed now"
-msgstr ""
+msgstr "`object.dispose()`、または `using`: すぐに消去され、解放される"
 
 #: docs/node/safety.md
 msgid "The same: normal for what has no secret"
-msgstr ""
+msgstr "同じ。シークレットがないものでは、これで問題ない"
 
 #: docs/node/safety.md
 msgid "`object.close()`, or `using`: its connection is closed, if its handshake was not made"
-msgstr ""
+msgstr "`object.close()`、または `using`: ハンドシェイクを行っていなければ、接続が閉じられる"
 
 #: docs/node/safety.md
 msgid "Nothing: they hold a public key and a name"
-msgstr ""
+msgstr "なし: 公開鍵と名前を持つだけ"
 
 #: docs/node/safety.md
 msgid "Freed when they are collected"
-msgstr ""
+msgstr "回収されるときに解放される"
 
 #: docs/node/safety.md
 msgid "`close()` waits for the calls in progress; calls made after it are a `StateError`. Closing again does nothing. That of a pool closes the clients it lent first."
-msgstr ""
+msgstr "`close()` は、進行中の呼び出しを待ちます。その後に行った呼び出しは `StateError` になります。もう一度閉じても何も起こりません。プールのものは、貸し出したクライアントを先に閉じます。"
 
 #: docs/node/safety.md
 msgid "An object cannot be closed from a function that one of its own calls waits for (a request hook, a transport, a handler): it would wait for itself. That is a `StateError` too. An `AcceptedConnection` can be closed from its handler: it ends when that function does."
-msgstr ""
+msgstr "自身の呼び出しの 1 つが待っている関数（リクエストフック、トランスポート、ハンドラー）から、そのオブジェクトを閉じることはできません。自分自身を待つことになるからです。これも `StateError` になります。`AcceptedConnection` は、そのハンドラーから閉じられ、その関数が終わると終わります。"
 
 #: docs/node/safety.md
 msgid "**A client over a transport of the program is not collected while the transport refers to it**: close it."
-msgstr ""
+msgstr "**プログラムのトランスポートの上のクライアントは、トランスポートがそれを参照している間は回収されません**。閉じてください。"
 
 #: docs/node/safety.md
 msgid "An error, a response and what `keyBytes` gives are copies: they outlive the client."
-msgstr ""
+msgstr "エラー、レスポンス、`keyBytes` が返すものはコピーで、クライアントより長く存続します。"
 
 #: docs/node/safety.md
 msgid "Every value is checked before it crosses to the native library: its type, its range, that a text has no zero byte (that of an `Item` can). What fails is a `TypeError` or a `RangeError` that names the field, and nothing was sent. A name that a type does not have is a `TypeError` as well, so a misspelled option is not ignored. An option that the library loaded is too old to know is a `LibraryError`, not silence."
-msgstr ""
+msgstr "すべての値は、ネイティブライブラリに渡る前に検査されます: 型、範囲、テキストにゼロのバイトがないこと（`Item` のものは含んでもかまいません）。合わないものは、フィールドを示す `TypeError` または `RangeError` になり、何も送信されていません。型にない名前も `TypeError` になるので、つづりを間違えたオプションが無視されることはありません。読み込んだライブラリが古くて知らないオプションは、黙って無視されず、`LibraryError` になります。"
 
 #: docs/node/safety.md
 msgid "What is given is copied when the call is made: a `Buffer` or an array changed later does not change the request. The native memory is written from one reading of each value."
-msgstr ""
+msgstr "渡したものは、呼び出しを行うときにコピーされます。後で変えた `Buffer` や配列が、リクエストを変えることはありません。ネイティブメモリには、それぞれの値を 1 回だけ読み取って書き込みます。"
 
 #: docs/node/safety.md
 msgid "By whom"
-msgstr ""
+msgstr "消去するもの"
 
 #: docs/node/safety.md
 msgid "The copies of keys, passwords, plaintext and messages that a call gives to the library"
-msgstr ""
+msgstr "呼び出しがライブラリに渡す、鍵、パスワード、平文、メッセージのコピー"
 
 #: docs/node/safety.md
 msgid "The package, when the call ends, whether it worked or not"
-msgstr ""
+msgstr "パッケージが、成功しても失敗しても、呼び出しが終わるときに"
 
 #: docs/node/safety.md
 msgid "What the library had of them, and its copies of the answer"
-msgstr ""
+msgstr "それらのうちライブラリが持っていたものと、レスポンスのライブラリのコピー"
 
 #: docs/node/safety.md
 msgid "The key inside an `Item`, that of `results.payload` of a batch included"
-msgstr ""
+msgstr "`Item` の中の鍵。バッチの `results.payload` のものも含む"
 
 #: docs/node/safety.md
 msgid "The library, when it is freed: `dispose()` does it now"
-msgstr ""
+msgstr "ライブラリが、解放されるときに。`dispose()` ではすぐに"
 
 #: docs/node/safety.md
 msgid "A `Buffer` of a response, of `keyBytes`, of `envelope.open`"
-msgstr ""
+msgstr "レスポンス、`keyBytes`、`envelope.open` の `Buffer`"
 
 #: docs/node/safety.md
 msgid "**The program**: `buffer.fill(0)` when it is done. `rawTtlv` of a *Get* has the key too."
-msgstr ""
+msgstr "**プログラム** が、終わったら `buffer.fill(0)` で。*Get* の `rawTtlv` にも鍵が入っています。"
 
 #: docs/node/safety.md
 msgid "A `string`"
@@ -4243,87 +4243,87 @@ msgstr "`string`"
 
 #: docs/node/safety.md
 msgid "**Nobody.** JavaScript cannot erase a string: `password`, `keyPassphrase` and `pkcs12Password` stay in memory until they are collected. Prefer a client certificate."
-msgstr ""
+msgstr "**誰も消去しません。** JavaScript では文字列を消去できません。`password`、`keyPassphrase`、`pkcs12Password` は、回収されるまでメモリに残ります。クライアント証明書を優先して使ってください。"
 
 #: docs/node/safety.md
 msgid "A garbage collector may move or keep a copy of an ordinary array; the memory of a `Buffer` stays where it is, so erasing it erases it. What a program converts to a string, or writes in JSON, is a copy that nobody erases."
-msgstr ""
+msgstr "ガベージコレクターは、普通の配列を移動したり、そのコピーを残したりすることがあります。`Buffer` のメモリは同じ場所に留まるので、消去すれば実際に消去されます。プログラムが文字列に変換したもの、または JSON に書いたものは、誰も消去しないコピーです。"
 
 #: docs/node/safety.md
 msgid "What is printed"
-msgstr ""
+msgstr "表示されるもの"
 
 #: docs/node/safety.md
 msgid "`console.log`, `util.inspect`, `String(...)` and `JSON.stringify` of an item, a response, an error or a client show the size of a key or of data, and nothing of a password. Neither the trace nor the logs have a secret."
-msgstr ""
+msgstr "アイテム、レスポンス、エラー、クライアントの `console.log`、`util.inspect`、`String(...)`、`JSON.stringify` は、鍵またはデータのサイズを示し、パスワードは何も示しません。トレースにもログにも、シークレットは含まれません。"
 
 #: docs/node/safety.md
 msgid "**An object of options is the program's own**: `console.log(options)` prints its `password`. Do not log it."
-msgstr ""
+msgstr "**オプションのオブジェクトは、プログラム自身のものです**。`console.log(options)` は、その `password` を表示します。ログに記録しないでください。"
 
 #: docs/node/safety.md
 msgid "An error has no key material: not in its message, its `cause`, nor its other fields. `unreadAnswer` is the exception, and is `null` unless the program asked for it ([settings](1))."
-msgstr ""
+msgstr "エラーは、メッセージにも、`cause` にも、ほかのフィールドにも、鍵マテリアルを持ちません。例外は `unreadAnswer` で、プログラムが求めない限り `null` です（[設定](1)）。"
 
 #: docs/node/safety.md
 msgid "A crash report (`--report-on-fatalerror`), a heap snapshot and a core file have the memory of the process, secrets included."
-msgstr ""
+msgstr "クラッシュレポート（`--report-on-fatalerror`）、ヒープスナップショット、コアファイルには、シークレットも含めて、プロセスのメモリが入っています。"
 
 #: docs/node/safety.md
 msgid "Threads and the event loop"
-msgstr ""
+msgstr "スレッドとイベントループ"
 
 #: docs/node/safety.md
 msgid "JavaScript has one thread, and no call to the server runs on it ([pools and the event loop](1)). A function of the program is always called on it, never at the same time as another. The addon was run with the address and undefined-behaviour sanitizers only as far as [internals](2) says."
-msgstr ""
+msgstr "JavaScript のスレッドは 1 つで、サーバーへの呼び出しがそこで実行されることはありません（[プールとイベントループ](1)）。プログラムの関数は常にそこで呼び出され、別の関数と同時に呼び出されることは決してありません。アドオンを address と undefined-behaviour のサニタイザーで実行したのは、[内部](2)に示す範囲だけです。"
 
 #: docs/node/safety.md
 msgid "Untrusted input"
-msgstr ""
+msgstr "信頼できない入力"
 
 #: docs/node/safety.md
 msgid "**A server's answer** is read by the library within its limits (`maxMessageSize`, `maxDepth`), which is Rust, and fuzzed ([security](1)). So are `Item.decode` and a profile or a policy from a file."
-msgstr ""
+msgstr "**サーバーのレスポンス** は、Rust で書かれ、ファジングを行っているライブラリが（[セキュリティ](1)）、上限（`maxMessageSize`、`maxDepth`）の中で読み取ります。`Item.decode` と、ファイルからのプロファイルまたはポリシーも同じです。"
 
 #: docs/node/safety.md
 msgid "**Sealed data** names the key it was sealed with, and that name is not trusted: an envelope opens only with its own key and those it accepts."
-msgstr ""
+msgstr "**シールしたデータ** は、シールした鍵を示しますが、その名前は信頼されません。エンベロープは、自身の鍵と、受け入れる鍵でだけ開きます。"
 
 #: docs/node/safety.md
 msgid "**A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the process: who can set the variable, or write the file, runs what they want."
-msgstr ""
+msgstr "**環境変数で指定したライブラリ**（`KMIPKIT_LIBRARY`）は、プロセスの中で動作します。変数を設定できる者、またはファイルを書ける者は、好きなものを実行できます。"
 
 #: docs/node/stability.md
 msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception, 1.5.0 ([why](2), [what to change](3)). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
-msgstr ""
+msgstr "パッケージは新しいものです。そのインターフェイスは、最初のバージョン 1.3.0 からセマンティックバージョニングに従います。プログラムを壊すのは MAJOR だけで（[バージョン番号の意味](1)）、唯一の例外は 1.5.0 です（[理由](2)、[変更するもの](3)）。その下にある Rust ライブラリとその C ABI は、すべてのバインディングが使うもので、1.0.0 以降安定しています。JavaScript の部分には、ほかの言語と同じテストがありますが、私たちが知る限り、本番環境で使った人はまだいません。メンテナーは 1 人です。"
 
 #: docs/node/stability.md
 msgid "The classes of errors, their `code` and their `kind`"
-msgstr ""
+msgstr "エラーのクラス、その `code`、その `kind`"
 
 #: docs/node/stability.md
 msgid "The kinds of error of the library, never renumbered ([decision 0018](1))"
-msgstr ""
+msgstr "ライブラリのエラーの種類で、番号が変わることは決してない（[決定 0018](1)）"
 
 #: docs/node/stability.md
 msgid "Which kind comes from where (`KmipServerError` or `KmipLibraryError`, `error.origin`)"
-msgstr ""
+msgstr "どの種類がどこから来るか（`KmipServerError` または `KmipLibraryError`、`error.origin`）"
 
 #: docs/node/stability.md
 msgid "Part of the interface ([decision 0032](1))"
-msgstr ""
+msgstr "インターフェイスの一部（[決定 0032](1)）"
 
 #: docs/node/stability.md
 msgid "The names and numbers of the constants"
-msgstr ""
+msgstr "定数の名前と番号"
 
 #: docs/node/stability.md
 msgid "KMIP's, generated from the tables of the specification. They change only if the specification does."
-msgstr ""
+msgstr "KMIP のもので、仕様の表から生成されます。変わるのは、仕様が変わった場合だけです。"
 
 #: docs/node/stability.md
 msgid "The specification's, in camel case; the shortcuts are those of the Rust library"
-msgstr ""
+msgstr "仕様のものを、キャメルケースにしたもの。ショートカットは Rust ライブラリのもの"
 
 #: docs/node/stability.md
 msgid "What `kmipkit`, `kmipkit/constants`, `kmipkit/operations`, `kmipkit/types`, `kmipkit/vendors`, `kmipkit/probe` and `kmipkit/telemetry` export, and what this guide describes. `kmipkit/internal` is not part of it: it is for `kmipkit-agility`, which asks for the same minor version for that reason. The text of an error, of a hint and of the logs is for people and changes: decide by the class, `code`, `kind`, `origin` and `resultReason`."
@@ -4331,68 +4331,68 @@ msgstr ""
 
 #: docs/node/stability.md
 msgid "What a MINOR may add"
-msgstr ""
+msgstr "MINOR が追加しうるもの"
 
 #: docs/node/stability.md
 msgid "Nothing: a number with no name yet is received as it is, and `valueName` gives `null` for it. A `switch` needs its `default`."
-msgstr ""
+msgstr "何もありません。まだ名前のない番号もそのまま受け取られ、`valueName` はそれに `null` を返します。`switch` には `default` が必要です。"
 
 #: docs/node/stability.md
 msgid "A field of a request or a response, a setting, a shortcut"
-msgstr ""
+msgstr "リクエストまたはレスポンスのフィールド、設定、ショートカット"
 
 #: docs/node/stability.md
 msgid "Nothing: each is optional, and its default keeps what there was"
-msgstr ""
+msgstr "何もない: それぞれ任意で、デフォルトは以前の動作を保つ"
 
 #: docs/node/stability.md
 msgid "Catch `KmipError` after the classes you know ([what to catch](1)). A kind of a newer library that this package does not know is an `InternalError`."
-msgstr ""
+msgstr "知っているクラスの後に `KmipError` を捕捉してください（[何を捕捉するか](1)）。より新しいライブラリの、このパッケージが知らない種類は `InternalError` です。"
 
 #: docs/node/stability.md
 msgid "Ignore the kinds you do not know"
-msgstr ""
+msgstr "知らない種類は無視する"
 
 #: docs/node/stability.md
 msgid "A type that TypeScript checks better"
-msgstr ""
+msgstr "TypeScript がより正しく検査する型"
 
 #: docs/node/stability.md
 msgid "It may show a mistake that was not seen. A type is made stricter in a PATCH only when it was wrong."
-msgstr ""
+msgstr "見えていなかった誤りを示すことがあります。PATCH で型を厳しくするのは、それが誤っていた場合だけです。"
 
 #: docs/node/stability.md
 msgid "KMIP 3.0 is still a draft at OASIS. What the library has of it follows the draft, and will follow the standard if it changes. The format of a server profile is settled: a file with `format: 1` will be read the same way by every later version ([format](1))."
-msgstr ""
+msgstr "KMIP 3.0 は、OASIS ではまだドラフトです。ライブラリにあるその部分は、ドラフトに従い、変われば標準に従います。サーバープロファイルの形式は確定しています。`format: 1` のファイルは、その後のすべてのバージョンが同じように読み取ります（[形式](1)）。"
 
 #: docs/node/stability.md
 msgid "Versions of Node.js"
-msgstr ""
+msgstr "Node.js のバージョン"
 
 #: docs/node/stability.md
 msgid "22.13 and later. A version stops being supported in a MINOR, not before its long-term support ends: 22 ends on 2027-04-30. The changelog says it."
-msgstr ""
+msgstr "22.13 以降。あるバージョンへの対応は、MINOR で、その長期サポートが終わった後にだけ終了します。22 は 2027-04-30 に終わります。変更履歴で知らせます。"
 
 #: docs/node/stability.md
 msgid "Upgrading"
-msgstr ""
+msgstr "アップグレード"
 
 #: docs/node/stability.md
 msgid "Read the [changelog](1) between the two versions."
-msgstr ""
+msgstr "2 つのバージョンの間の[変更履歴](1)を読んでください。"
 
 #: docs/node/stability.md
 msgid "`npm install kmipkit@X.Y.Z`, and with it the `kmipkit-agility` of the same minor version, if the program has it. The package carries its library: there is nothing else to change, unless `KMIPKIT_LIBRARY` names one."
-msgstr ""
+msgstr "`npm install kmipkit@X.Y.Z` を実行し、プログラムが使っていれば、同じマイナーバージョンの `kmipkit-agility` も一緒にインストールしてください。パッケージにはライブラリが入っているので、`KMIPKIT_LIBRARY` で指定していない限り、ほかに変えるものはありません。"
 
 #: docs/node/stability.md
 msgid "Compile. TypeScript finds what was renamed. What it cannot find is a change of behaviour: those are the entries to read."
-msgstr ""
+msgstr "コンパイルしてください。名前が変わったものは TypeScript が見つけます。見つけられないのは動作の変更で、読むべき項目はそれらです。"
 
 #: docs/node/stability.md
 msgid "Try the program against your server before trusting it. The library is tested against three real servers ([which](1))."
-msgstr ""
+msgstr "信頼する前に、自分のサーバーに対してプログラムを試してください。ライブラリは、3 つの実際のサーバーに対してテストしています（[どのサーバーか](1)）。"
 
 #: docs/node/stability.md
 msgid "What does not work, and what to use then, is in [the guide](1)."
-msgstr ""
+msgstr "動作しないものと、その場合に何を使うかは、[ガイド](1)にあります。"
