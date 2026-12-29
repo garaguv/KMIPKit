@@ -1103,7 +1103,7 @@ msgstr "`CRLPEM` は、同じリストをメモリから受け取ります。リ
 
 #: docs/go/connecting.md
 msgid "The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at most, only with these same options, and never with `CRLFile`: [what is kept, and for how long](1). `DisableTLSSessionReuse` makes a whole handshake for every connection:"
-msgstr ""
+msgstr "短いハンドシェイクでは、サーバーの証明書を改めて検査しません。そのため、セッションを提示するのは最長 5 分間、これらと同じオプションの場合だけで、`CRLFile` を指定したときは決して提示しません（[何がどれだけの間保持されるか](1)）。`DisableTLSSessionReuse` は、すべての接続で完全なハンドシェイクを行います。"
 
 #: docs/go/connecting.md
 msgid "`Options.CheckTLS` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -1327,7 +1327,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "The most items of such a request, counting each structure and each field. Asked once, by `ClientOver`. From 1.6.0 on."
-msgstr ""
+msgstr "そのようなリクエストのアイテムの最大数。構造体とフィールドを 1 つずつ数えます。`ClientOver` が 1 回だけ尋ねます。1.6.0 以降。"
 
 #: docs/go/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.MessageLength(header, 0)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -4523,15 +4523,15 @@ msgstr "リスナーは TLS サーバーで、`*kmipkit.ListenerOptions` を渡�
 
 #: docs/go/server-requests.md
 msgid "**Every certificate of that authority gets in**, not only the one of the KMS. If the authority also signs the certificates of the clients of the KMS, each of them can push keys to this program. Say which servers are expected with `ServerNames` (from 1.6.0 on), or give an authority that signs nothing else."
-msgstr ""
+msgstr "**受け入れられるのは、KMS の証明書だけではなく、その認証局のすべての証明書です。** その認証局が KMS のクライアントの証明書にも署名しているなら、そのどれもが、このプログラムに鍵を送り込めます。`ServerNames` で、どのサーバーを想定しているかを指定するか（1.6.0 以降）、ほかのものに署名しない認証局を渡してください。"
 
 #: docs/go/server-requests.md
 msgid "`ServerNames` takes host names and IP addresses, and a certificate for any of them is enough. They are looked for as a client looks for the name of its server: in the *Subject Alternative Name* of the certificate, or in its *Common Name* if it has no host name there."
-msgstr ""
+msgstr "`ServerNames` はホスト名と IP アドレスを受け取り、証明書がそのどれか 1 つのものであれば十分です。名前は、クライアントがサーバーの名前を探すのと同じように探します。証明書の *Subject Alternative Name*、またはそこにホスト名がなければ *Common Name* です。"
 
 #: docs/go/server-requests.md
 msgid "`CRLFile`, or `CRLPEM` in memory, has the revocation lists of the authorities of the chain, as [for a client](1): whose certificate is in one does not get in. The file is read again for each connection. Replace it before its *Next Update*: **with a list that has ended, or a file that cannot be used, nobody gets in**. Without them nothing looks at whether a certificate was revoked. From 1.6.0 on."
-msgstr ""
+msgstr "`CRLFile`、またはメモリ上の `CRLPEM` は、[クライアントの場合](1)と同じく、チェーンの認証局の失効リストです。証明書がリストにある相手は受け入れられません。ファイルは接続のたびに読み直します。*Next Update* より前に置き換えてください。**期限の切れたリストや、使えないファイルでは、誰も受け入れられません。** これらがなければ、証明書が失効しているかどうかは、何も確認しません。1.6.0 以降。"
 
 #: docs/go/server-requests.md
 msgid "Every field of `ListenerOptions` and its default is in [settings](1); TLS is OpenSSL's, as for a client, with the versions and cipher suites the [Rust guide](2) says."

@@ -12043,7 +12043,7 @@ msgstr "`{\"replaced\", \"id\"}`、鍵ペアでは `{\"replaced\", \"private_key
 
 #: docs/cli/key.md
 msgid "`{\"id\", \"retired\": true, \"state\"}`; `state` null if it could not be read"
-msgstr ""
+msgstr "`{\"id\", \"retired\": true, \"state\"}`。読み取れなかった場合、`state` は null"
 
 #: docs/cli/key.md
 msgid "`{\"id\", \"allowed\", \"denied_usage\": [...], \"denied_count\", \"denied_lease_seconds\"}`; null, and an empty list, for what is not denied"
@@ -12731,7 +12731,7 @@ msgstr ""
 
 #: docs/cli/tokens.md
 msgid "`{\"id\", \"algorithm\", \"kid\", \"file\", \"token\": only with `--show`}`; null where there is none"
-msgstr ""
+msgstr "`{\"id\", \"algorithm\", \"kid\", \"file\", \"token\": only with `--show`}`。なければ null"
 
 #: docs/cli/tokens.md
 msgid "The JWK Set itself, `{\"keys\": [...]}`, with `--json` or without"
@@ -13603,7 +13603,7 @@ msgstr "`--asynchronous` を指定した `kmipkit send`。今後: `kmipkit async
 
 #: docs/cli/coverage.md
 msgid "`kmipkit async poll` with `--out` or `--show`"
-msgstr ""
+msgstr "`--out` または `--show` を指定した `kmipkit async poll`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--as` and `--show` or `--out`"
@@ -13707,7 +13707,7 @@ msgstr "接続せずに TLS の設定を検査し、どれが間違っている�
 
 #: docs/cli/coverage.md
 msgid "`kmipkit config check` with `--offline`"
-msgstr ""
+msgstr "`--offline` を指定した `kmipkit config check`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many"
@@ -13911,7 +13911,7 @@ msgstr "ポリシーが許可しないものの拒否または報告。作られ
 
 #: docs/cli/coverage.md
 msgid "`--policy`, with `--policy-mode`"
-msgstr ""
+msgstr "`--policy-mode` を指定した場合の `--policy`"
 
 #: docs/cli/coverage.md
 #, fuzzy
@@ -13921,7 +13921,7 @@ msgstr "`--recipe` を指定した `kmipkit key create`、`kmipkit policy rotate
 
 #: docs/cli/coverage.md
 msgid "`kmipkit crypto reencrypt`, with `--old-key`"
-msgstr ""
+msgstr "`--old-key` を指定した場合の `kmipkit crypto reencrypt`"
 
 #: docs/cli/coverage.md
 msgid "The CSV and the CBOM of an inventory that the program filtered or changed"
@@ -16129,7 +16129,7 @@ msgstr "シールしたファイルを開く"
 
 #: docs/editors.md
 msgid "`kmipkit decrypt FILE.sealed --key-id ID --out FILE`, in a terminal; it asks for the key and where to write."
-msgstr ""
+msgstr "`kmipkit decrypt FILE.sealed --key-id ID --out FILE`。端末で実行し、鍵と書き込み先を尋ねます。"
 
 #: docs/editors.md
 msgid "Test the connection to the server"
@@ -20011,7 +20011,7 @@ msgstr ""
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`deprecate` and `restore`"
-msgstr ""
+msgstr "`deprecate` と `restore`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Refuse a file older than the version published last"

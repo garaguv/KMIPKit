@@ -74,10 +74,8 @@ msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation,
 msgstr "**何であるか。** KMIP 2.0、2.1、3.0 の KMIP クライアントです。すべての操作、TTLV、JSON、XML に対応し、TLS と HTTPS を使い、Rust、C、Java、C#、C++、Python、Go、Node.js から使えます。サーバーではなく、KMIP 1.x ではなく、暗号ライブラリでもありません（[対象範囲](1)）。"
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0 ([stability](2))."
 msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](2) ([stability](3))."
-msgstr "**成熟度。** 仕様と、その 609 の OASIS テストケースに対しては完全です。ほかのすべての点では、まだ若いプロジェクトです。バージョンは 1.5.1（最初の安定版リリースは 1.0.0）、履歴は 2026-12-07 から、テストした実際のサーバーは 3 つです（[相互運用](1)）。インターフェイスは固まっています。1.0.0 以降、プログラムを壊すのは MAJOR リリースだけです。ただし、1.5.0 は例外です（[安定性](2)）。"
+msgstr "**成熟度。** 仕様と、その 609 の OASIS テストケースに対しては完全です。ほかのすべての点では、まだ若いプロジェクトです。バージョンは 1.5.1（最初の安定版リリースは 1.0.0）、履歴は 2026-12-07 から、テストした実際のサーバーは 3 つです（[相互運用](1)）。インターフェイスは固まっています。1.0.0 以降、プログラムを壊すのは MAJOR リリースだけです。ただし、[MINOR がより厳しくなることはあります](2)（[安定性](3)）。"
 
 #: docs/evaluating/README.md
 msgid "**Cost to learn.** One call shape for every operation, a guide per language that starts from a program that runs, a program per task ([adoption](1))."
@@ -272,10 +270,8 @@ msgid "A compatibility promise"
 msgstr "互換性の約束"
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "SemVer by compatibility: only a MAJOR release breaks a program, but for 1.5.0; the C library's ABI number says whether binaries fit. [Stability](1)"
 msgid "SemVer by compatibility: only a MAJOR release breaks a program, though [a MINOR may be stricter](1); the C library's ABI number says whether binaries fit. [Stability](2)"
-msgstr "互換性に基づく SemVer です。プログラムを壊すのは MAJOR リリースだけですが、1.5.0 は例外です。バイナリが適合するかどうかは、C ライブラリの ABI 番号が示します。[安定性](1)"
+msgstr "互換性に基づく SemVer です。プログラムを壊すのは MAJOR リリースだけですが、[MINOR がより厳しくなることはあります](1)。バイナリが適合するかどうかは、C ライブラリの ABI 番号が示します。[安定性](2)"
 
 #: docs/evaluating/README.md
 msgid "A support contract, response times"
@@ -878,10 +874,8 @@ msgid "`unicode-ident` (used only by the compiler; the Unicode licence covers th
 msgstr "`unicode-ident`（コンパイラーだけが使う。Unicode ライセンスは、中に入っている文字テーブルを対象とする）"
 
 #: docs/evaluating/licensing.md
-#, fuzzy
-#| msgid "Every one can be taken under MIT or Apache-2.0. Without the asynchronous client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and `tokio-openssl` are not there; without profile files (the Rust library by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` and the second `syn`. `nix` is the probe's, on Linux and macOS."
 msgid "Every one can be taken under MIT or Apache-2.0. Without the asynchronous client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and `tokio-openssl` are not there; without profile files (the Rust library by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` and the second `syn`. `nix` is there on Linux and macOS only."
-msgstr "どれも、MIT または Apache-2.0 で利用できます。非同期クライアントがなければ、`bytes`、`mio`、`pin-project-lite`、`socket2`、`tokio`、`tokio-openssl` はありません。プロファイルのファイルがなければ（Rust のライブラリのデフォルト）、`arraydeque`、`saphyr-parser`、`thiserror`、`thiserror-impl` と 2 つ目の `syn` はありません。`nix` は、Linux と macOS でのプローブのものです。"
+msgstr "どれも、MIT または Apache-2.0 で利用できます。非同期クライアントがなければ、`bytes`、`mio`、`pin-project-lite`、`socket2`、`tokio`、`tokio-openssl` はありません。プロファイルのファイルがなければ（Rust のライブラリのデフォルト）、`arraydeque`、`saphyr-parser`、`thiserror`、`thiserror-impl` と 2 つ目の `syn` はありません。`nix` があるのは、Linux と macOS だけです。"
 
 #: docs/evaluating/licensing.md
 msgid "MIT and Apache-2.0 both ask that their notice travel with copies. If you ship a binary that contains KMIPKit, your usual tool for collecting the notices of Rust crates (for example `cargo about` or `cargo license`) collects these; the project does not ship a ready-made attribution file."
@@ -1128,10 +1122,8 @@ msgid "What compatibility is promised?"
 msgstr "どのような互換性を約束しているか"
 
 #: docs/evaluating/governance.md
-#, fuzzy
-#| msgid "Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0. The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](1)."
 msgid "Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](1). The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](2)."
-msgstr "セマンティックバージョニングです。1.0.0 以降、プログラムを壊すのは MAJOR リリースだけですが、1.5.0 は例外です。C ライブラリには、バイナリが適合するかどうかを示す ABI 番号があります。いくつかのことは、すでに恒久的に固定されています。[安定性](1)を参照してください。"
+msgstr "セマンティックバージョニングです。1.0.0 以降、プログラムを壊すのは MAJOR リリースだけですが、[MINOR がより厳しくなることはあります](1)。C ライブラリには、バイナリが適合するかどうかを示す ABI 番号があります。いくつかのことは、すでに恒久的に固定されています。[安定性](2)を参照してください。"
 
 #: docs/evaluating/governance.md
 msgid "What support is there?"
@@ -1310,10 +1302,8 @@ msgid "If you evaluate or use a release, record its version; if you use a commit
 msgstr "リリースを評価または使用する場合は、そのバージョンを記録してください。リリースの間のコミットを使う場合は、ビルドしたコミットを記録してください（[方法](1)）。"
 
 #: docs/evaluating/governance.md
-#, fuzzy
-#| msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language, but for 1.5.0, the one exception ([releases](1)); what is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
 msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language ([releases](1)), with one exception: a MINOR may make the library stricter where that makes a program safer, as with a limit on what it takes ([where, and what a MINOR never does](2)). The changelog marks such a change *Breaking*, and the page of the version says what to do. 1.5.0 is the one version that went further ([why](3), [what to change](4)). What is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
-msgstr "1.0.0 以降、どの言語でも、プログラムを壊すのは MAJOR リリースだけです。唯一の例外は 1.5.0 です（[リリース](1)）。非推奨になったものは、取り除く 1 つ前の MINOR で知らせます。2 つのリリースの間では、`main` のインターフェイスは、コミットごとに変わることがあります。決して変わらないもの、または機械が検査するもの:"
+msgstr "1.0.0 以降、どの言語でも、プログラムを壊すのは MAJOR リリースだけです（[リリース](1)）。例外が 1 つあります。受け取るものの上限のように、プログラムがより安全になるところでは、MINOR がライブラリをより厳しくすることがあります（[どこが厳しくなるか、MINOR が決してしないこと](2)）。変更履歴は、そのような変更に *Breaking* の印を付け、そのバージョンのページが、何をすればよいかを説明します。それより踏み込んだバージョンは、1.5.0 だけです（[理由](3)、[変更が必要なもの](4)）。非推奨になったものは、取り除く 1 つ前の MINOR で知らせます。2 つのリリースの間では、`main` のインターフェイスは、コミットごとに変わることがあります。決して変わらないもの、または機械が検査するもの:"
 
 #: docs/evaluating/governance.md
 msgid "The promise"
@@ -1436,10 +1426,8 @@ msgid "**Files.** It reads and writes only files the program names: it reads the
 msgstr "**ファイル。** 読み書きするのは、プログラムが指定したファイルだけです。読み取るのは、証明書、鍵、PKCS#12 のファイルと、読み込むように指定された[プロファイル](1)です（ほかの認証局を指定しなければ、OpenSSL がシステムの認証局を読み取ります）。読み書きするのは、[エンベロープ暗号化](2)がシール、開封、再ラップするファイル（それぞれの結果は、まず隣の一時ファイルに書かれます）と、[サーバー間の鍵の移送](3)のジャーナルです。また、ログを有効にした場合は `KMIPKIT_LOG_FILE` で指定したファイルにログを書き、プログラムが[プローブ](4)を実行する場合は、プログラムが示した場所に台帳を書きます（プローブのコマンドは、`--out` に、プロファイルとレポートも書きます）。"
 
 #: docs/evaluating/governance.md
-#, fuzzy
-#| msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
 msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. A program with more rights than who started it (setuid) reads none of these, from 1.6.0 on. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
-msgstr "**環境。** Rust のライブラリが、自分で環境変数を読み取ることはありません。C ライブラリと、それを通してすべての言語は、ログを有効にする `KMIPKIT_LOG` と `KMIPKIT_LOG_FILE` を読み取ります。プローブのコマンドは、オプションを `KMIPKIT_PROBE_*` から読み取ります。バインディングは、ネイティブライブラリを見つけるために、文書化されたものを読み取ります（たとえば Python の `KMIPKIT_LIBRARY`）。"
+msgstr "**環境。** Rust のライブラリが、自分で環境変数を読み取ることはありません。C ライブラリと、それを通してすべての言語は、ログを有効にする `KMIPKIT_LOG` と `KMIPKIT_LOG_FILE` を読み取ります。プローブのコマンドは、オプションを `KMIPKIT_PROBE_*` から読み取ります。1.6.0 以降、起動したユーザーより高い権限を持つプログラム（setuid）は、これらのどれも読み取りません。バインディングは、ネイティブライブラリを見つけるために、文書化されたものを読み取ります（たとえば Python の `KMIPKIT_LIBRARY`）。"
 
 #: docs/evaluating/governance.md
 msgid "**Logs.** Off by default; turned on by the program or by `KMIPKIT_LOG`, they go to the program's logger, the standard error or a file, never over the network, and carry no key, password or data ([diagnostics](1)). What it gives a program to log hides key material ([security](2))."
@@ -1747,7 +1735,7 @@ msgstr "新しい接続には、TCP 接続と TLS ハンドシェイク、さら
 
 #: docs/performance.md
 msgid "From 1.6.0 on, a connection after the first [reuses the TLS session](1) of an earlier one if the server gives them, and the figures above are of a whole handshake each time. On a laptop, a *Get* from the instant server over a new connection each time (2026-12-29, OpenSSL 3.5.5, client and server in one process, on a machine that was doing other work):"
-msgstr ""
+msgstr "1.6.0 以降、サーバーが TLS セッションを渡せば、2 つ目からの接続は以前の接続の [TLS セッションを再利用](1)します。上の数値は、毎回完全なハンドシェイクを行ったものです。ノート PC で、毎回新しい接続を使った、即時応答サーバーからの *Get*（2026-12-29、OpenSSL 3.5.5、クライアントとサーバーは 1 つのプロセス、ほかの作業もしていたマシン）:"
 
 #: docs/performance.md
 msgid "p50"
@@ -1755,23 +1743,23 @@ msgstr "p50"
 
 #: docs/performance.md
 msgid "A whole TLS handshake each time"
-msgstr ""
+msgstr "毎回完全な TLS ハンドシェイク"
 
 #: docs/performance.md
 msgid "2.77 ms"
-msgstr ""
+msgstr "2.77 ms"
 
 #: docs/performance.md
 msgid "Reusing the session (the default)"
-msgstr ""
+msgstr "セッションを再利用（デフォルト）"
 
 #: docs/performance.md
 msgid "1.65 ms"
-msgstr ""
+msgstr "1.65 ms"
 
 #: docs/performance.md
 msgid "`kmipkit-bench local --only \"per request\"` measures both."
-msgstr ""
+msgstr "`kmipkit-bench local --only \"per request\"` は、両方を測定します。"
 
 #: docs/performance.md
 msgid "Instant server, time of the message"
@@ -4762,20 +4750,16 @@ msgid "Every connection is TLS (OpenSSL), 1.2 or later; KMIP allows nothing olde
 msgstr "すべての接続は、1.2 以降の TLS（OpenSSL）です。KMIP はそれより古いものを許可せず、提示もしません。サーバーの証明書チェーンとホスト名を、指定された認証局、またはシステムのものに照らして検証します。ライブラリ自身のトランスポートに、平文のモードはありません。"
 
 #: docs/evaluating/security.md
-#, fuzzy
-#| msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
 msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. From 1.6.0 on, a connection may reuse the TLS session of an earlier one with the same settings, for five minutes at most and never with revocation lists; the certificate is not checked again in it ([what is kept](1)). It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
-msgstr "証明書のピン留めは行いません。サーバーの証明書が失効しているかどうかは、失効リストを渡さない限り確認せず（`TlsConfig::crl_file`、1.5.0 以降）、リストをダウンロードすることは決してありません。ほかを指定しない限り（`TlsConfig::cipher_list`、`cipher_suites`）、OpenSSL のデフォルトの暗号スイートを使います。テストのために `insecure_skip_verification()` があり、呼び出した側の検証を無効にします。"
+msgstr "証明書のピン留めは行いません。サーバーの証明書が失効しているかどうかは、失効リストを渡さない限り確認せず（`TlsConfig::crl_file`、1.5.0 以降）、リストをダウンロードすることは決してありません。1.6.0 以降、接続は、同じ設定を使う以前の接続の TLS セッションを再利用することがあります。最長 5 分間で、失効リストがある場合は決して再利用しません。そのとき、証明書は改めて検査されません（[何が保持されるか](1)）。ほかを指定しない限り（`TlsConfig::cipher_list`、`cipher_suites`）、OpenSSL のデフォルトの暗号スイートを使います。テストのために `insecure_skip_verification()` があり、呼び出した側の検証を無効にします。"
 
 #: docs/evaluating/security.md
 msgid "**A server that is hostile, compromised or just wrong**, sending anything at all"
 msgstr "**悪意のある、危殆化した、または単に誤ったサーバー** が、何かを送ってくる"
 
 #: docs/evaluating/security.md
-#, fuzzy
-#| msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB or nested deeper than 64 levels is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth and the number of attributes of an XML are looked at before it is parsed, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
 msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB, nested deeper than 64 levels or of more than 262,144 items, which bounds the memory it takes once it is read, is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth, the items, the attributes and the namespaces of an XML are looked at before it is parsed, the text of a trace is cut at 1 MiB, the answer to a request of the server is no larger than a message may be, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
-msgstr "相手から何を読み取っても、ライブラリがパニックを起こしたり、範囲外を読み取ったりすることはなく、エラーで終わります。デコーダーは厳密で（長さ、パディングのサイズ、UTF-8、ネスト、末尾の余分なバイトの禁止）、上限があります。16 MiB を超える、または 64 階層より深くネストしたレスポンスは拒否します（どの設定でも 128 階層を超えることはできないので、スタックがあふれることはありません。[各呼び出しが使う量](1)）。XML の深さと属性の数は、構文解析の前に確認します。8 KiB を超える HTTP の行と、100 個を超えるヘッダーは拒否します。すべての読み取りにタイムアウトがあり（デフォルトは 30 秒）、やり取り全体にもあるので（デフォルトは 120 秒、`exchange_timeout`）、1 バイトずつ応答するサーバーが、呼び出しをいつまでも引き止めることはできません。[ファジング](2)が例外を探します。"
+msgstr "相手から何を読み取っても、ライブラリがパニックを起こしたり、範囲外を読み取ったりすることはなく、エラーで終わります。デコーダーは厳密で（長さ、パディングのサイズ、UTF-8、ネスト、末尾の余分なバイトの禁止）、上限があります。16 MiB を超えるレスポンス、64 階層より深くネストしたレスポンス、262,144 個を超えるアイテムを含むレスポンスは拒否します。アイテムの数の上限は、読み取った後に使うメモリを制限します（どの設定でも 128 階層を超えることはできないので、スタックがあふれることはありません。[各呼び出しが使う量](1)）。XML の深さ、アイテム、属性、名前空間は、構文解析の前に確認します。トレースのテキストは 1 MiB で切り詰めます。サーバーのリクエストへのレスポンスが、メッセージに許される大きさを超えることはありません。8 KiB を超える HTTP の行と、100 個を超えるヘッダーは拒否します。すべての読み取りにタイムアウトがあり（デフォルトは 30 秒）、やり取り全体にもあるので（デフォルトは 120 秒、`exchange_timeout`）、1 バイトずつ応答するサーバーが、呼び出しをいつまでも引き止めることはできません。[ファジング](2)が例外を探します。"
 
 #: docs/evaluating/security.md
 msgid "It cannot know that a well-formed answer is a lie. A hostile server can return the wrong key or say \"destroyed\" and keep it. Trust in the server is the premise of KMIP."
@@ -4818,14 +4802,12 @@ msgid "**An incoming connection from anyone**, when the program listens for serv
 msgstr "プログラムがサーバーからクライアントへのリクエストを待ち受けるときの、**任意の相手からの接続**"
 
 #: docs/evaluating/security.md
-#, fuzzy
-#| msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`."
 msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`. It can be told the names of its servers (`ListenerConfig::server_name`) and the revocation lists to look in (`crl_file`), from 1.6.0 on. Who has not shown a certificate has 30 seconds at most for it, holds no other, and is one of 64 at once, 16 from one address."
-msgstr "プログラムが開始しない限り、リスナーは無効です。証明書と、受け入れるサーバーの認証局を渡さなければなりません。任意の相手を受け入れるのは `insecure_accept_anyone()` です。"
+msgstr "プログラムが開始しない限り、リスナーは無効です。証明書と、受け入れるサーバーの認証局を渡さなければなりません。任意の相手を受け入れるのは `insecure_accept_anyone()` です。1.6.0 以降は、受け入れるサーバーの名前（`ListenerConfig::server_name`）と、確認する失効リスト（`crl_file`）を指定できます。証明書をまだ提示していない相手に与えられる時間は最長 30 秒で、ほかの相手を待たせることはなく、同時に 64 まで、1 つのアドレスからは 16 までです。"
 
 #: docs/evaluating/security.md
 msgid "Without names, every certificate of that authority is accepted: also the one of another client, if the authority signs them too. Whoever has a certificate that is accepted holds its connection for as long as the times of the listener let it: how many connections are served at once is the program's to limit."
-msgstr ""
+msgstr "名前を指定しなければ、その認証局のすべての証明書が受け入れられます。認証局がほかのクライアントの証明書にも署名していれば、それも含まれます。受け入れられる証明書を持つ相手は、リスナーの時間の設定が許す限り、接続を保持します。同時にいくつの接続に対応するかを制限するのは、プログラムの役割です。"
 
 #: docs/evaluating/security.md
 msgid "Outside what the library defends: the security of the KMIP server; a host that is already compromised; the application's own handling of what it receives; timing and other side channels of the server's operations; vulnerabilities in OpenSSL, which is the system's to patch (except in the files of a release that carry OpenSSL built in, which a new release of KMIPKit patches: [which they are](1))."
@@ -4876,10 +4858,8 @@ msgid "`serde_json`, into `codec::json`"
 msgstr "`codec::json` に読み込む `serde_json`"
 
 #: docs/evaluating/security.md
-#, fuzzy
-#| msgid "The depth is checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
 msgid "The depth and the number of items are checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
-msgstr "テキストを構文解析する前に深さを確認し、JSON のツリーは作りません。各項目を、メッセージの中のその場所に直接読み込みます。KMIP Profiles が許可しないもの（未知のメンバー、小数）は、すべてエラーです。"
+msgstr "テキストを構文解析する前に深さとアイテムの数を確認し、JSON のツリーは作りません。各項目を、メッセージの中のその場所に直接読み込みます。KMIP Profiles が許可しないもの（未知のメンバー、小数）は、すべてエラーです。"
 
 #: docs/evaluating/security.md
 msgid "`roxmltree`, then `codec::xml`"
@@ -5026,16 +5006,12 @@ msgid "**A KMS key that must be rotated or revoked**"
 msgstr "**ローテーションまたは失効させなければならない KMS の鍵**"
 
 #: docs/evaluating/security.md
-#, fuzzy
-#| msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops every new open of data still under it."
 msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops new data being sealed with it."
-msgstr "`rewrap` は、データを復号せずに、新しい KMS の鍵に移します。KMS で古い鍵を失効させると、まだその鍵の下にあるデータの、以後のすべての開封を止められます。"
+msgstr "`rewrap` は、データを復号せずに、新しい KMS の鍵に移します。KMS で古い鍵を失効させると、その鍵で新しいデータがシールされることはなくなります。"
 
 #: docs/evaluating/security.md
-#, fuzzy
-#| msgid "With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
 msgid "Revoking it does not by itself stop opens: KMIP lets a *Deactivated* key decrypt. They stop when the KMS refuses *Decrypt* with it, when it is destroyed, or when no envelope accepts it any more. With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
-msgstr "`reuse_data_key` または `cache_data_keys` を使うと、保持しているデータ鍵は、その時間が過ぎるか `clear_data_keys`（1.3.0 以降）を呼び出すまで、まだシールまたは開封できます。すでに開いたデータは、プログラムのものです。"
+msgstr "失効させるだけでは、開封は止まりません。KMIP は、*Deactivated* の鍵による復号を許しているためです。開封が止まるのは、KMS がその鍵での *Decrypt* を拒否したとき、鍵が破棄されたとき、またはどのエンベロープもその鍵を受け入れなくなったときです。`reuse_data_key` または `cache_data_keys` を使うと、保持しているデータ鍵は、その時間が過ぎるか `clear_data_keys`（1.3.0 以降）を呼び出すまで、まだシールまたは開封できます。すでに開いたデータは、プログラムのものです。"
 
 #: docs/evaluating/security.md
 msgid "**Plaintext left behind**"
@@ -5054,10 +5030,8 @@ msgid "**Someone who reads a column with a [blind index](1)** (from 1.3.0 on)"
 msgstr "**[ブラインドインデックス](1)の列を読み取る誰か**（1.3.0 以降）"
 
 #: docs/evaluating/security.md
-#, fuzzy
-#| msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope: without that key no guess can be computed."
 msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope, from 1.6.0 on for that column alone: without that key no guess can be computed."
-msgstr "フィンガープリントは、エンベロープでシールした専用の鍵を使った HMAC-SHA-256 です。その鍵がなければ、推測した値を計算することはできません。"
+msgstr "フィンガープリントは、エンベロープでシールした専用の鍵を使った HMAC-SHA-256 です。1.6.0 以降、その鍵はその列だけのものです。その鍵がなければ、推測した値を計算することはできません。"
 
 #: docs/evaluating/security.md
 msgid "It shows which rows have equal values and how often: a column of few or uneven values can be read from that alone. Who may also write through the program can confirm a guess, and who has its key can try them all."
@@ -5084,10 +5058,8 @@ msgid "`unsafe` and the boundary with other languages"
 msgstr "`unsafe` と、ほかの言語との境界"
 
 #: docs/evaluating/security.md
-#, fuzzy
-#| msgid "**The Rust library has one file with `unsafe` code**, from 1.5.0 on: [`crates/kmipkit/src/module.rs`](1). It calls what OpenSSL has and the crate `openssl` does not offer, for four things:"
 msgid "**The Rust library has one file with `unsafe` code**, from 1.5.0 on: [`crates/kmipkit/src/module.rs`](1). It calls what OpenSSL has and the crate `openssl` does not offer, for the first four of these things, and the system for the last:"
-msgstr "1.5.0 以降、**Rust のライブラリで `unsafe` のコードがあるファイルは 1 つです**: [`crates/kmipkit/src/module.rs`](1)。OpenSSL にあって、クレート `openssl` が提供しないものを、4 つの目的で呼び出します。"
+msgstr "1.5.0 以降、**Rust のライブラリで `unsafe` のコードがあるファイルは 1 つです**: [`crates/kmipkit/src/module.rs`](1)。次のうち最初の 4 つのためには、OpenSSL にあってクレート `openssl` が提供しないものを、最後の 1 つのためにはシステムを呼び出します。"
 
 #: docs/evaluating/security.md
 msgid "**the state of the FIPS module**: which one is loaded, and whether it is used by default ([decision 0072](1));"
@@ -5102,14 +5074,12 @@ msgid "**the key derivation KBKDF**. This and the nonce are what [suite 2](1) of
 msgstr "**鍵の導出 KBKDF**。これと nonce は、エンベロープの[スイート 2](1) に必要なものです（[決定 0071](2)）。"
 
 #: docs/evaluating/security.md
-#, fuzzy
-#| msgid "**a revocation list that is not in a file**: adding it to the store of the certificates that a connection trusts ([decision 0085](1)). The list is read by the crate `openssl`."
 msgid "**a revocation list that is not in a file**: adding it to the store of the certificates that a connection trusts ([decision 0085](1)). The list is read by the crate `openssl`;"
 msgstr "**ファイルにない失効リスト**: 接続が信頼する証明書のストアへの追加（[決定 0085](1)）。リストは、クレート `openssl` が読み取ります。"
 
 #: docs/evaluating/security.md
 msgid "**whether the program has more rights than who started it** (from 1.6.0 on), to read [nothing of its environment](1) then: `getauxval` on Linux, `issetugid` on the other Unix."
-msgstr ""
+msgstr "**プログラムが、起動したユーザーより高い権限を持っているかどうか**（1.6.0 以降）。その場合に、[環境を何も](1)読み取らないためです。Linux では `getauxval`、ほかの Unix では `issetugid` を使います。"
 
 #: docs/evaluating/security.md
 msgid "Its functions take nothing, slices or values of the crate `openssl`, and give values of Rust: no pointer leaves the file, and each block says why it is sound (a lint fails without it). The test program of the C ABI calls them under the sanitizers."
@@ -5340,10 +5310,8 @@ msgid "FIPS 140 validation. The cryptography is OpenSSL's, and so is the module 
 msgstr "FIPS 140 の検証（validation）。暗号は OpenSSL のもので、検証を受けられるモジュールも OpenSSL のものです。OpenSSL の FIPS プロバイダーを使い、Rust、C、PKCS#11 のクレートを Linux でテストしています。デフォルトのスイート 1 でエンベロープをシールすることは、承認されたサービスではありません（[FIPS 140](1)）。[リリースのファイルに組み込まれた](2) OpenSSL に、FIPS プロバイダーは付いていません。"
 
 #: docs/evaluating/security.md
-#, fuzzy
-#| msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The listener has no setting for it: the certificate of whoever connects is not looked for in any list."
 msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The same holds for the certificate of whoever connects to the listener (`ListenerConfig::crl_file`, from 1.6.0 on)."
-msgstr "OCSP（ステープリングの有無を問わず）によるサーバーの証明書の失効確認と、ライブラリが自分で取得するリスト。ライブラリは、渡されたリストを読み取るだけで、デフォルトでは 1 つもありません（[理由](1)）。リスナーには、そのための設定がありません。接続してくる相手の証明書を、リストで探すことはありません。"
+msgstr "OCSP（ステープリングの有無を問わず）によるサーバーの証明書の失効確認と、ライブラリが自分で取得するリスト。ライブラリは、渡されたリストを読み取るだけで、デフォルトでは 1 つもありません（[理由](1)）。リスナーに接続してくる相手の証明書についても同じです（`ListenerConfig::crl_file`、1.6.0 以降）。"
 
 #: docs/evaluating/security.md
 msgid "Memory protection beyond erasing: no `mlock`, no guard pages."
@@ -5362,10 +5330,8 @@ msgid "How much stack each call of the library uses, measured: what a thread mus
 msgstr "ライブラリの各呼び出しがどれだけスタックを使うかの測定結果です。どの言語からでも、呼び出すときに、スレッドにどれだけ残っていなければならないかが分かります。呼び出しは、それを行うスレッドで動作します。例外は、[プローブ](1)の呼び出しと、非同期プールが自分のスレッドで行うことです。"
 
 #: docs/evaluating/stack.md
-#, fuzzy
-#| msgid "In short, for the release build: an ordinary call uses less than 40 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 106 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 201 KB), with room for what differs between systems."
 msgid "In short, for the release build: an ordinary call uses less than 45 KB, the making of an asynchronous pool less than 65 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 113 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 207 KB), with room for what differs between systems."
-msgstr "要約すると、リリースビルドでは、通常の呼び出しが使うのは 40 KB 未満で、デフォルトの `max_depth` が許す最も深いレスポンス（構造体 64 階層）では 106 KB です。ライブラリを呼び出すスレッドには、320 KB の空きを用意してください。これは、プログラムが許可できる最も深いメッセージ（128 階層、201 KB）に十分で、システムごとの違いのための余裕もあります。"
+msgstr "要約すると、リリースビルドでは、通常の呼び出しが使うのは 45 KB 未満、非同期プールの作成が使うのは 65 KB 未満で、デフォルトの `max_depth` が許す最も深いレスポンス（構造体 64 階層）では 113 KB です。ライブラリを呼び出すスレッドには、320 KB の空きを用意してください。これは、プログラムが許可できる最も深いメッセージ（128 階層、207 KB）に十分で、システムごとの違いのための余裕もあります。"
 
 #: docs/evaluating/stack.md
 msgid "Ordinary calls"
@@ -5464,10 +5430,8 @@ msgid "Connect and Get on the thread of the pool"
 msgstr "プールのスレッドでの接続と Get"
 
 #: docs/evaluating/stack.md
-#, fuzzy
-#| msgid "On macOS (arm64, in CI) the most is 38 KB, for a name that does not exist; the answer in JSON of 64 levels below takes 95 KB there."
 msgid "On macOS (arm64, in CI) the most is 54 KB, for an asynchronous pool, and 41 KB for a name that does not exist; the answer in JSON of 64 levels below takes 106 KB there."
-msgstr "macOS（arm64、CI）での最大は、存在しない名前の場合の 38 KB です。下にある 64 階層の JSON のレスポンスは、macOS では 95 KB を使います。"
+msgstr "macOS（arm64、CI）での最大は、非同期プールの場合の 54 KB で、存在しない名前の場合は 41 KB です。下にある 64 階層の JSON のレスポンスは、macOS では 106 KB を使います。"
 
 #: docs/evaluating/stack.md
 msgid "\"Get\" includes the reading of the answer into the structure of C and its release. The last row is what the pool's thread uses, not the caller's."
@@ -5522,10 +5486,8 @@ msgid "4 or less"
 msgstr "4 以下"
 
 #: docs/evaluating/stack.md
-#, fuzzy
-#| msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 194 KB on Windows."
 msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 207 KB on Windows."
-msgstr "`max_depth` を最大にすると、128 階層の JSON の読み取りは、Linux で 177 KB、Windows で 194 KB を使います。"
+msgstr "`max_depth` を最大にすると、128 階層の JSON の読み取りは、Linux で 177 KB、Windows で 207 KB を使います。"
 
 #: docs/evaluating/stack.md
 msgid "Writing one (`kmip_item_encode`):"
@@ -5568,10 +5530,8 @@ msgid "`crates/kmipkit-ffi/tests/stack.rs` calls the functions of the C ABI. Bef
 msgstr "`crates/kmipkit-ffi/tests/stack.rs` は、C ABI の関数を呼び出します。各呼び出しの前に、その下のスタック 1 MB に決まった値を書き込みます。呼び出しの後、変わった最も下のバイトから、ライブラリ、OpenSSL、システムのどれが動作したかにかかわらず、呼び出しがどこまで深く達したかが分かります。最初の 4 KB は調べません。サーバーはテストのもので、ループバックインターフェイスで、TLS 1.3 を使い、両側に証明書があります。"
 
 #: docs/evaluating/stack.md
-#, fuzzy
-#| msgid "The tables are of 2026-12-11, and the reading of JSON on Linux of 2026-12-28: 1.5.0 had another reader of it, which takes less since 1.6.0. On Windows it is of the old one still. On x86-64: Linux with OpenSSL 3 of the system, and the `windows-latest` machine of GitHub with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows."
 msgid "The figures are those that CI printed on 2026-12-28 for the commit `8035451f6`, on x86-64: the `ubuntu-latest` machine of GitHub with OpenSSL 3 of the system, and the `windows-latest` one with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows, on 2026-12-11."
-msgstr "表は 2026-12-11 のもので、Linux での JSON の読み取りだけは 2026-12-28 のものです。1.5.0 のリーダーは別のもので、1.6.0 以降は使う量が減りました。Windows での値は、まだ古いリーダーのものです。x86-64 で、システムの OpenSSL 3 を使う Linux と、GitHub の `windows-latest` マシンにインストールされた OpenSSL で測定しました。別の OpenSSL、別のバージョンの Windows、独自のモジュールを読み込むネームサービスでは、さらに多く使うことがあります。デバッグビルドは数倍を使います。Windows での 64 階層の JSON のレスポンスでは 430 KB です。"
+msgstr "数値は、2026-12-28 に、コミット `8035451f6` に対して CI が出力したものです。x86-64 で、システムの OpenSSL 3 を使う GitHub の `ubuntu-latest` マシンと、そこにインストールされた OpenSSL を使う `windows-latest` マシンで測定しました。別の OpenSSL、別のバージョンの Windows、独自のモジュールを読み込むネームサービスでは、さらに多く使うことがあります。デバッグビルドは数倍を使います。Windows での 64 階層の JSON のレスポンスでは、2026-12-11 に 430 KB でした。"
 
 #: docs/evaluating/stack.md
 msgid "CI runs it on Linux, macOS and Windows, in debug and in release, and fails if a call uses more than three quarters of what the library makes ready on Windows: 240 KB of 320 in release."
@@ -5594,20 +5554,16 @@ msgid "How many crates does the Rust library bring?"
 msgstr "Rust のライブラリはいくつのクレートを持ち込むか"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "20 on Linux: 8 chosen, 12 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 4 more."
 msgid "21 on Linux: 9 chosen, 12 that those bring. 16 end in your program; 5 only run in the compiler. The same on macOS; on Windows, 20: without `nix`. With the asynchronous client, 6 more; with profile files, 4 more."
-msgstr "Linux では 20 個です。8 個は選んだもの、12 個はそれらが持ち込むものです。15 個がプログラムに入り、5 個はコンパイラーの中だけで動作します。非同期クライアントを使うとさらに 6 個、プロファイルのファイルを使うとさらに 4 個加わります。"
+msgstr "Linux では 21 個です。9 個は選んだもの、12 個はそれらが持ち込むものです。16 個がプログラムに入り、5 個はコンパイラーの中だけで動作します。macOS でも同じで、Windows では `nix` がないため 20 個です。非同期クライアントを使うとさらに 6 個、プロファイルのファイルを使うとさらに 4 個加わります。"
 
 #: docs/evaluating/supply-chain.md
 msgid "And the native library every other language loads?"
 msgstr "ほかのすべての言語が読み込むネイティブライブラリは"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "Those 26, the 4 of [profile files](1) and, on Linux and macOS, `nix`, which the probe uses: 31, and nothing else."
 msgid "Those 27 and the 4 of [profile files](1): 31 on Linux and macOS, and nothing else."
-msgstr "その 26 個と、[プロファイルのファイル](1)の 4 個、Linux と macOS ではプローブが使う `nix` で、合計 31 個です。ほかにはありません。"
+msgstr "その 27 個と、[プロファイルのファイル](1)の 4 個です。Linux と macOS では合計 31 個で、ほかにはありません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What does each binding add?"
@@ -5662,10 +5618,8 @@ msgid "The dependency tree"
 msgstr "依存関係のツリー"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "The eight that were chosen"
 msgid "The nine that were chosen"
-msgstr "選んだ 8 つ"
+msgstr "選んだ 9 つ"
 
 #: docs/evaluating/supply-chain.md
 msgid "What KMIPKit uses it for"
@@ -5689,19 +5643,19 @@ msgstr "Rust のほとんどのログライブラリ（`env_logger`、`tracing-l
 
 #: docs/evaluating/supply-chain.md
 msgid "[`nix`](1), on Linux and macOS (from 1.6.0 on)"
-msgstr ""
+msgstr "[`nix`](1)（Linux と macOS、1.6.0 以降）"
 
 #: docs/evaluating/supply-chain.md
 msgid "Opening and renaming a file in a folder that is open, without waiting for a pipe or following a link, and knowing whose process it is: sealed files and the journal of a transfer ([files](1)). Only its parts `fs` and `user`."
-msgstr ""
+msgstr "開いているフォルダーの中のファイルを、パイプを待ったりリンクをたどったりせずに開くことと、その名前の変更、そして誰のプロセスかを知ること。シールしたファイルと、移送のジャーナルのためです（[ファイル](1)）。使うのは `fs` と `user` の部分だけです。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The standard library has no function for it, and with `nix` the library needs no `unsafe` of its own. The programs of the project had it already."
-msgstr ""
+msgstr "標準ライブラリには、そのための関数がありません。`nix` を使えば、ライブラリは独自の `unsafe` を必要としません。プロジェクトのプログラムは、すでに使っていました。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Nothing that `openssl` does not bring: `bitflags`, `cfg-if` and `libc`."
-msgstr ""
+msgstr "`openssl` が持ち込むもの以外にはありません: `bitflags`、`cfg-if`、`libc`。"
 
 #: docs/evaluating/supply-chain.md
 msgid "TLS; reading certificates, keys and PKCS#12 archives; comparing secrets in constant time; and what is computed in the program: envelope encryption, blind indexes, hashes, the verification of signatures ([the whole list](1))."
@@ -5772,32 +5726,24 @@ msgid "What ends in your program, and what only runs when compiling"
 msgstr "プログラムに入るものと、コンパイル時だけ動作するもの"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "Of the 20, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
 msgid "Of the 21, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
-msgstr "20 個のうち 5 個は、コンパイラーが動作している間だけ存在します（`openssl-macros` と、それを書くのに使われた 4 つのクレート）。コードを生成するもので、バイナリには含まれません。それらを除くと:"
+msgstr "21 個のうち 5 個は、コンパイラーが動作している間だけ存在します（`openssl-macros` と、それを書くのに使われた 4 つのクレート）。コードを生成するもので、バイナリには含まれません。それらを除くと:"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "lists the 15 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
 msgid "lists the 16 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `nix`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
-msgstr "リンクされる 15 個を一覧にします: `bitflags`、`cfg-if`、`foreign-types`、`foreign-types-shared`、`itoa`、`libc`、`log`、`memchr`、`openssl`、`openssl-sys`、`roxmltree`、`serde_core`、`serde_json`、`zeroize`、`zmij`。"
+msgstr "リンクされる 16 個を一覧にします: `bitflags`、`cfg-if`、`foreign-types`、`foreign-types-shared`、`itoa`、`libc`、`log`、`memchr`、`nix`、`openssl`、`openssl-sys`、`roxmltree`、`serde_core`、`serde_json`、`zeroize`、`zmij`。"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
 msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg`. That of `nix`, which asks what the system is, uses one more, `cfg_aliases` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
-msgstr "ビルドでは、システムの OpenSSL を見つける `openssl-sys` のビルドスクリプトも動作します。これは、リンクされることのないクレートをさらに 5 つ使います: `cc`、`find-msvc-tools`、`pkg-config`、`shlex`、`vcpkg`（`cargo tree -p kmipkit -e normal,build --locked` で表示できます）。"
+msgstr "ビルドでは、システムの OpenSSL を見つける `openssl-sys` のビルドスクリプトも動作します。これは、リンクされることのないクレートをさらに 5 つ使います: `cc`、`find-msvc-tools`、`pkg-config`、`shlex`、`vcpkg`。システムが何かを調べる `nix` のビルドスクリプトは、さらに 1 つ、`cfg_aliases` を使います（`cargo tree -p kmipkit -e normal,build --locked` で表示できます）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "With the asynchronous client"
 msgstr "非同期クライアントを使う場合"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 26 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys`."
 msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 27 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys` and `windows-link`."
-msgstr "機能 `tokio` は、デフォルトでは無効です。有効にすると、`tokio`（`net`、`time`、`io-util`、`sync` の部分だけ）と `tokio-openssl` が加わり、これらが `bytes`、`mio`、`pin-project-lite`、`socket2` を持ち込みます。Linux では 26 個になります。Windows では、`tokio` が Microsoft の `windows-sys` も持ち込みます。"
+msgstr "機能 `tokio` は、デフォルトでは無効です。有効にすると、`tokio`（`net`、`time`、`io-util`、`sync` の部分だけ）と `tokio-openssl` が加わり、これらが `bytes`、`mio`、`pin-project-lite`、`socket2` を持ち込みます。Linux では 27 個になります。Windows では、`tokio` が Microsoft の `windows-sys` と `windows-link` も持ち込みます。"
 
 #: docs/evaluating/supply-chain.md
 msgid "With profile files"
@@ -5848,16 +5794,12 @@ msgid "The native library of the other languages"
 msgstr "ほかの言語のネイティブライブラリ"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 30 crates, the 26 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 31. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
 msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 31 crates on Linux and macOS, the 27 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and brings none. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
-msgstr "`kmipkit-ffi`（ライブラリ `kmipkit_c`）は、非同期クライアントとプロファイルのファイルを含む `kmipkit` と、すでにある `tokio`、`zeroize`、`log` に依存します。非同期クライアントの 26 個とプロファイルのファイルの 4 個で、30 個です。このリポジトリのものである [プロファイルプローブ](1) `kmipkit-probe` にも依存します。Linux と macOS では、これがもう 1 つのクレート `nix` を持ち込みます。使うのは `user` の部分だけで、実行の台帳を読み取る前に、誰のプロセスかを知るためです。`nix` が必要とするものは、すでにあります。これで 31 個です。シグナルの処理は、プローブのプログラムだけにあります。Linux のツリーです。macOS も同じです（どのシステムでも `--target` で表示できます）。"
+msgstr "`kmipkit-ffi`（ライブラリ `kmipkit_c`）は、非同期クライアントとプロファイルのファイルを含む `kmipkit` と、すでにある `tokio`、`zeroize`、`log` に依存します。Linux と macOS では、非同期クライアントの 27 個とプロファイルのファイルの 4 個で、31 個です。このリポジトリのものである [プロファイルプローブ](1) `kmipkit-probe` にも依存しますが、これが持ち込むクレートはありません。シグナルの処理は、プローブのプログラムだけにあります。Linux のツリーです。macOS も同じです（どのシステムでも `--target` で表示できます）。"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 4 of profile files."
 msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 21 of the first tree and the 4 of profile files."
-msgstr "`async` 機能なしでビルドすると（`cargo build -p kmipkit-ffi --no-default-features`）、最初のツリーの 20 個と、プロファイルのファイルの 4 個になります。"
+msgstr "`async` 機能なしでビルドすると（`cargo build -p kmipkit-ffi --no-default-features`）、最初のツリーの 21 個と、プロファイルのファイルの 4 個になります。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built with its feature `vendored-openssl`, as the macOS and Windows archives of a release, every Python wheel and [other files](1) are ([why](2)), one more crate comes in: `openssl-src` (400.0.3+4.0.4 in `Cargo.lock`), which carries the source of OpenSSL 4.0.4 ([why this one](3)). Its code runs only at build time, but what it compiles, OpenSSL, is linked into the library: in those files OpenSSL is part of what KMIPKit ships."
@@ -5868,20 +5810,16 @@ msgid "What is in `Cargo.lock` and not in the library"
 msgstr "`Cargo.lock` にあって、ライブラリにないもの"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "`Cargo.lock` lists 150 packages: the 12 of this workspace and 138 from crates.io. More than the trees above, because it also holds:"
 msgid "`Cargo.lock` lists 151 packages: the 12 of this workspace and 139 from crates.io. More than the trees above, because it also holds:"
-msgstr "`Cargo.lock` には 150 個のパッケージがあります。このワークスペースの 12 個と、crates.io の 138 個です。上のツリーより多いのは、次のものも含むためです。"
+msgstr "`Cargo.lock` には 151 個のパッケージがあります。このワークスペースの 12 個と、crates.io の 139 個です。上のツリーより多いのは、次のものも含むためです。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they bring, to read the OASIS documents and generate code, and `pulldown-cmark` with `unicase`, to read the pages of the documentation that are [translated](1). Its output is committed, so building the library never runs it, and the library has no build script of its own;"
 msgstr "**リポジトリのツール** `crates/xtask`: OASIS の文書を読み取ってコードを生成するための `zip`、`sha2` とそれらが持ち込むもの、[翻訳する](1)ドキュメントのページを読み取るための `pulldown-cmark` と `unicase`。出力はコミットされているので、ライブラリのビルドでこれが動作することは決してなく、ライブラリ自身のビルドスクリプトもありません。"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`): `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
 msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`), and `kmipkit probe` of the command line: `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
-msgstr "**プログラム `kmipkit-probe` だけが使うもの**（`crates/kmipkit-probe` の機能 `command`）: Ctrl-C でも後片付けをして実行を終えるための `signal-hook` と、それが持ち込むもの（`signal-hook-registry`、`errno`）。"
+msgstr "**プログラム `kmipkit-probe` と、コマンドラインの `kmipkit probe` だけが使うもの**（前者は `crates/kmipkit-probe` の機能 `command`）: Ctrl-C でも後片付けをして実行を終えるための `signal-hook` と、それが持ち込むもの（`signal-hook-registry`、`errno`）。"
 
 #: docs/evaluating/supply-chain.md
 #, fuzzy

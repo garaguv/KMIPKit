@@ -779,15 +779,15 @@ msgstr "[サーバーと接続](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The administration of a server](1)"
-msgstr ""
+msgstr "[サーバーの管理](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[What a server sends by itself](1)"
-msgstr ""
+msgstr "[サーバーが自分から送るもの](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[What a server needs beyond KMIP](1)"
-msgstr ""
+msgstr "[サーバーが KMIP のほかに必要とするもの](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The keys themselves: made, exported, imported](1)"
@@ -799,11 +799,11 @@ msgstr "[鍵のライフサイクル](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The attributes of an object](1)"
-msgstr ""
+msgstr "[オブジェクトの属性](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Secrets, opaque objects, split keys and backups](1)"
-msgstr ""
+msgstr "[シークレット、不透明オブジェクト、分割鍵、バックアップ](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The certificates of the server](1)"
@@ -815,15 +815,15 @@ msgstr "[エンベロープ暗号化でシールしたファイル](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Cryptography done by the server](1)"
-msgstr ""
+msgstr "[サーバーが行う暗号処理](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Tokens and fingerprints](1)"
-msgstr ""
+msgstr "[トークンとフィンガープリント](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The keys of tapes, from the command line](1)"
-msgstr ""
+msgstr "[コマンドラインで扱うテープの鍵](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The objects of a server moved to another](1)"
@@ -835,7 +835,7 @@ msgstr "[サーバーの鍵とポリシー](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The central server of policies, from the command line](1)"
-msgstr ""
+msgstr "[コマンドラインで扱うポリシーの中央サーバー](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[A program with secrets of the server](1)"
@@ -1071,7 +1071,7 @@ msgstr "[セキュリティポリシー](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Threat model, for a review of the code](1)"
-msgstr ""
+msgstr "[コードのレビューのための脅威モデル](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[How it is made](1)"
@@ -1107,7 +1107,7 @@ msgstr "[1.5.0 から 1.5.1 へのアップグレード](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Upgrading from 1.5 to 1.6.0](1)"
-msgstr ""
+msgstr "[1.5 から 1.6.0 へのアップグレード](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Rust](1)"
@@ -2535,11 +2535,11 @@ msgstr "待ち受けるアドレスとポート。"
 
 #: crates/kmipkit/examples/README.md
 msgid "The name that the certificate of the servers it accepts must be for."
-msgstr ""
+msgstr "受け入れるサーバーの証明書が対象としていなければならない名前。"
 
 #: crates/kmipkit/examples/README.md
 msgid "any certificate of `KMIP_CA`"
-msgstr ""
+msgstr "`KMIP_CA` のどの証明書でも"
 
 #: crates/kmipkit/examples/README.md
 msgid "PEM files with the certificate this program presents and its private key."
@@ -2719,15 +2719,15 @@ msgstr "`crl_pem` は、同じリストをメモリから受け取ります。�
 
 #: docs/rust/connecting.md
 msgid "Reusing TLS sessions"
-msgstr ""
+msgstr "TLS セッションの再利用"
 
 #: docs/rust/connecting.md
 msgid "The first connection to a server makes a whole TLS handshake. The ones after it, of the same client or pool, offer the server the TLS session of an earlier one, and the handshake is shorter: a connection opened again, those of a pool, one for each request. A server that does not take it makes a whole handshake, and nobody notices."
-msgstr ""
+msgstr "サーバーへの最初の接続では、完全な TLS ハンドシェイクを行います。同じクライアントまたはプールの、その後の接続は、以前の接続の TLS セッションをサーバーに提示し、ハンドシェイクが短くなります。開き直した接続、プールの接続、リクエストごとの接続がそうです。それを受け入れないサーバーは完全なハンドシェイクを行い、誰も気付きません。"
 
 #: docs/rust/connecting.md
 msgid "From 1.6.0 on."
-msgstr ""
+msgstr "1.6.0 以降。"
 
 #: docs/rust/connecting.md
 msgid "Check the settings before connecting"
@@ -3523,7 +3523,7 @@ msgstr "秘密鍵が暗号化されている場合のパスフレーズ。端末
 
 #: docs/rust/server-requests.md
 msgid "none: every certificate of the authorities"
-msgstr ""
+msgstr "なし: 認証局のどの証明書でも"
 
 #: docs/rust/server-requests.md
 msgid "nothing is checked"
@@ -3966,10 +3966,8 @@ msgid "`TapeFormat` is `Lto`, `Lto4`, `Lto5`, `Lto6` or `Lto7` ([the formats](1)
 msgstr "`TapeFormat` は `Lto`、`Lto4`、`Lto5`、`Lto6`、`Lto7` のどれかです（[形式](1)）。"
 
 #: docs/rust/transfer.md
-#, fuzzy
-#| msgid "From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are on the [page for every language](1)."
 msgid "From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are on the [page for every language](1). The file of the journal has to be of the user of the program alone, and no link ([why](2); from 1.6.0 on)."
-msgstr "1.3.0 以降。何が移されるか、各方法で何が失われるか、ほかの鍵をラップする鍵、動作しないものは、[全言語共通のページ](1)にあります。"
+msgstr "1.3.0 以降。何が移されるか、各方法で何が失われるか、ほかの鍵をラップする鍵、動作しないものは、[全言語共通のページ](1)にあります。ジャーナルのファイルは、プログラムのユーザーだけのものでなければならず、リンクであってはなりません（[理由](2)。1.6.0 以降）。"
 
 #: docs/rust/transfer.md
 msgid "Option"
@@ -4357,7 +4355,7 @@ msgstr "開発"
 
 #: docs/c/connecting.md
 msgid "Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](1)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on."
-msgstr ""
+msgstr "サーバーの名前を、証明書の *Subject Alternative Name* だけで探します（[決定 0090](1)）。指定しなければ、そこにホスト名がない証明書は、*Common Name* で受け入れられます。1.6.0 以降。"
 
 #: docs/c/connecting.md
 msgid "Fields"
@@ -4397,7 +4395,7 @@ msgstr "OpenSSL のもの"
 
 #: docs/c/connecting.md
 msgid "The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at most, only with these same options, and never with `crl_file`: [what is kept, and for how long](1). `disable_tls_session_reuse` makes a whole handshake for every connection:"
-msgstr ""
+msgstr "短いハンドシェイクでは、サーバーの証明書を改めて検査しません。そのため、セッションを提示するのは最長 5 分間、これらと同じオプションの場合だけで、`crl_file` を指定したときは決して提示しません（[何がどれだけの間保持されるか](1)）。`disable_tls_session_reuse` は、すべての接続で完全なハンドシェイクを行います。"
 
 #: docs/c/connecting.md
 msgid "The wait for the connection to open."
@@ -4721,7 +4719,7 @@ msgstr "64 階層"
 
 #: docs/c/options.md
 msgid "262,144, or one for each 64 bytes of `max_message_size` if that is more"
-msgstr ""
+msgstr "262,144、または `max_message_size` の 64 バイトごとに 1 つ（そのほうが多い場合）"
 
 #: docs/c/options.md
 msgid "Server compatibility"
@@ -4812,10 +4810,8 @@ msgid "What is not a setting"
 msgstr "設定ではないもの"
 
 #: docs/c/batches.md
-#, fuzzy
-#| msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned (AES-GCM has both), and the new ciphertext is kept with its own: without them neither opens. `gcm` is the *Cryptographic Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random IV*, for the server to make the IV."
 msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned (AES-GCM has both), and the new ciphertext is kept with its own: without them neither opens. `gcm` is the *Cryptographic Parameters* of the three: the mode, its *IV Length* and *Tag Length*, which GCM needs, and *Random IV*, for the server to make the IV."
-msgstr "*Decrypt* は、最初の *Encrypt* が返した IV とタグを受け取ります（AES-GCM には両方があります）。新しい暗号文は、それ自身の IV とタグと一緒に保存します。それらがなければ、どちらも開けません。`gcm` は 3 つに共通の *Cryptographic Parameters* です。モード、GCM に必要な *Tag Length*、そしてサーバーに IV を作らせるための *Random IV* からなります。"
+msgstr "*Decrypt* は、最初の *Encrypt* が返した IV とタグを受け取ります（AES-GCM には両方があります）。新しい暗号文は、それ自身の IV とタグと一緒に保存します。それらがなければ、どちらも開けません。`gcm` は 3 つに共通の *Cryptographic Parameters* です。モード、GCM に必要な *IV Length* と *Tag Length*、そしてサーバーに IV を作らせるための *Random IV* からなります。"
 
 #: docs/c/pools.md
 msgid "A request"
@@ -4863,43 +4859,43 @@ msgstr "サーバーは、ベンダーが KMIP に追加した *Message Extensio
 
 #: docs/c/server-requests.md
 msgid "**Every certificate of that authority gets in**, not only the one of the KMS. If the authority also signs the certificates of the clients of the KMS, each of them can push keys to this program. Say which servers are expected with `server_names` (from 1.6.0 on), or give an authority that signs nothing else."
-msgstr ""
+msgstr "**受け入れられるのは、KMS の証明書だけではなく、その認証局のすべての証明書です。** その認証局が KMS のクライアントの証明書にも署名しているなら、そのどれもが、このプログラムに鍵を送り込めます。`server_names` で、どのサーバーを想定しているかを指定するか（1.6.0 以降）、ほかのものに署名しない認証局を渡してください。"
 
 #: docs/c/server-requests.md
 msgid "`server_names` takes host names and IP addresses, and a certificate for any of them is enough. They are looked for as a client looks for the name of its server: in the *Subject Alternative Name* of the certificate, or in its *Common Name* if it has no host name there."
-msgstr ""
+msgstr "`server_names` はホスト名と IP アドレスを受け取り、証明書がそのどれか 1 つのものであれば十分です。名前は、クライアントがサーバーの名前を探すのと同じように探します。証明書の *Subject Alternative Name*、またはそこにホスト名がなければ *Common Name* です。"
 
 #: docs/c/server-requests.md
 msgid "`crl_file`, or `crl_pem` in memory, has the revocation lists of the authorities of the chain, as [for a client](1): whose certificate is in one does not get in. The file is read again for each connection. Replace it before its *Next Update*: **with a list that has ended, or a file that cannot be used, nobody gets in**. Without them nothing looks at whether a certificate was revoked. From 1.6.0 on."
-msgstr ""
+msgstr "`crl_file`、またはメモリ上の `crl_pem` は、[クライアントの場合](1)と同じく、チェーンの認証局の失効リストです。証明書がリストにある相手は受け入れられません。ファイルは接続のたびに読み直します。*Next Update* より前に置き換えてください。**期限の切れたリストや、使えないファイルでは、誰も受け入れられません。** これらがなければ、証明書が失効しているかどうかは、何も確認しません。1.6.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "At most 64 servers may be in their TLS handshake at once (`max_handshakes`), and 16 from one address (`max_handshakes_per_address`): who connects past that is closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same address, raise the second. Many addresses can still take them all: keep the port behind a firewall where others than the servers can reach it. From 1.6.0 on."
-msgstr ""
+msgstr "TLS ハンドシェイクの途中でいられるサーバーは、同時に 64 まで（`max_handshakes`）、1 つのアドレスからは 16 までです（`max_handshakes_per_address`）。それを超えて接続してきた相手の接続は閉じられ、リスナーは動作を続けます。すべてのサーバーが同じアドレスから来る、ロードバランサーや NAT の後ろでは、2 つ目を増やしてください。多数のアドレスからなら、すべてを占有することはまだ可能です。サーバー以外がポートに届きうる場所では、ポートをファイアウォールの後ろに置いてください。1.6.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "`server_names` (a list)"
-msgstr ""
+msgstr "`server_names`（リスト）"
 
 #: docs/c/server-requests.md
 msgid "The names of the servers accepted: host names or IP addresses. From 1.6.0 on."
-msgstr ""
+msgstr "受け入れるサーバーの名前: ホスト名または IP アドレス。1.6.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "null: nothing is checked"
-msgstr ""
+msgstr "null: 何も確認しない"
 
 #: docs/c/server-requests.md
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on."
-msgstr ""
+msgstr "接続してくる相手の証明書とそのチェーンを探す失効リスト。両方を指定すると、すべてのリストが対象になります。1.6.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
-msgstr ""
+msgstr "0: 64 と 16"
 
 #: docs/c/server-requests.md
 msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). `SIZE_MAX`: no limit. From 1.6.0 on."
-msgstr ""
+msgstr "接続してからハンドシェイクが終わるまでの間にいられるサーバーの、同時の数。全体の数と、1 つのアドレス（IPv6 では 64 ビットの 1 つのネットワーク）からの数です。`SIZE_MAX`: 制限なし。1.6.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "straight over TLS; `/kmip`"
@@ -4923,7 +4919,7 @@ msgstr "null: Mozilla のサーバー向け「intermediate」リスト（ECDHE �
 
 #: docs/c/server-requests.md
 msgid "The most items a request may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on."
-msgstr ""
+msgstr "リクエストに含められるアイテムの最大数。構造体とフィールドを 1 つずつ数えます。1 つのアイテムは、メッセージの中では 8 バイトですが、読み取った後のメモリは最大で 180 バイトほどになります。1.6.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "false"
@@ -5495,7 +5491,7 @@ msgstr "`crlPem` は、同じリストをメモリから受け取ります。リ
 
 #: docs/java/connecting.md
 msgid "The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at most, only with these same options, and never with `crlFile`: [what is kept, and for how long](1). `disableTlsSessionReuse` makes a whole handshake for every connection:"
-msgstr ""
+msgstr "短いハンドシェイクでは、サーバーの証明書を改めて検査しません。そのため、セッションを提示するのは最長 5 分間、これらと同じオプションの場合だけで、`crlFile` を指定したときは決して提示しません（[何がどれだけの間保持されるか](1)）。`disableTlsSessionReuse` は、すべての接続で完全なハンドシェイクを行います。"
 
 #: docs/java/connecting.md
 msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
@@ -5551,11 +5547,11 @@ msgstr "16 MiB と 64 階層"
 
 #: docs/java/connecting.md
 msgid "The most items of such a request, counting each structure and each field. Asked once, by `over`. From 1.6.0 on."
-msgstr ""
+msgstr "そのようなリクエストのアイテムの最大数。構造体とフィールドを 1 つずつ数えます。`over` が 1 回だけ尋ねます。1.6.0 以降。"
 
 #: docs/java/connecting.md
 msgid "262,144, or one for each 64 bytes of `maxMessageSize` if that is more"
-msgstr ""
+msgstr "262,144、または `maxMessageSize` の 64 バイトごとに 1 つ（そのほうが多い場合）"
 
 #: docs/java/requests.md
 msgid "Sends an operation with a payload you write ([below](1))."
@@ -6043,7 +6039,7 @@ msgstr "同じリストをメモリで渡します。`crlFile` も指定する�
 
 #: docs/java/settings.md
 msgid "Make a whole TLS handshake for every connection, instead of offering the server the TLS session of an earlier one ([what is kept](1)). From 1.6.0 on."
-msgstr ""
+msgstr "以前の接続の TLS セッションをサーバーに提示せず、すべての接続で完全な TLS ハンドシェイクを行います（[何が保持されるか](1)）。1.6.0 以降。"
 
 #: docs/java/settings.md
 msgid "none: the standard"
@@ -6135,15 +6131,15 @@ msgstr "HTTPS で、JSON または XML を読み取れないリクエストに `
 
 #: docs/java/settings.md
 msgid "The names of the servers accepted: host names or IP addresses ([who gets in](1)). From 1.6.0 on."
-msgstr ""
+msgstr "受け入れるサーバーの名前: ホスト名または IP アドレス（[誰を受け入れるか](1)）。1.6.0 以降。"
 
 #: docs/java/settings.md
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file, read again for each connection, and the same in memory. From 1.6.0 on."
-msgstr ""
+msgstr "接続してくる相手の証明書とそのチェーンを探す失効リスト: 接続のたびに読み直す PEM ファイルと、メモリ上の同じもの。1.6.0 以降。"
 
 #: docs/java/settings.md
 msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on."
-msgstr ""
+msgstr "接続してからハンドシェイクが終わるまでの間にいられるサーバーの、同時の数。全体の数と、1 つのアドレス（IPv6 では 64 ビットの 1 つのネットワーク）からの数です。0 はデフォルトです。1.6.0 以降。"
 
 #: docs/java/settings.md
 msgid "The largest request read."
@@ -6423,7 +6419,7 @@ msgstr "ライブラリは、自分の動作をログに残せます。接続の
 
 #: docs/java/diagnostics.md
 msgid "From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with capabilities) reads neither variable."
-msgstr ""
+msgstr "1.6.0 以降、起動したユーザーより高い権限を持つプログラム（setuid、setgid、またはケーパビリティの付いたファイル）は、どちらの変数も読み取りません。"
 
 #: docs/java/diagnostics.md
 msgid "Every line starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another in a pool."
@@ -6671,11 +6667,11 @@ msgstr "サーバーの証明書とそのチェーンを照合する[失効リ�
 
 #: docs/java/spring-boot.md
 msgid "Look for the name of the server only in the *Subject Alternative Name* of its certificate, and not in its *Common Name* ([where](1)). From 1.6.0 on."
-msgstr ""
+msgstr "サーバーの名前を、証明書の *Subject Alternative Name* だけで探し、*Common Name* では探しません（[どこで探すか](1)）。1.6.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "Make a whole TLS handshake for every connection, instead of offering the [TLS session](1) of an earlier one. From 1.6.0 on."
-msgstr ""
+msgstr "以前の接続の [TLS セッション](1)を提示せず、すべての接続で完全な TLS ハンドシェイクを行います。1.6.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "negotiated"
@@ -6710,10 +6706,8 @@ msgid "the library's, 120 seconds"
 msgstr "ライブラリの値、120 秒"
 
 #: docs/java/spring-boot.md
-#, fuzzy
-#| msgid "The longest that a request and its whole answer may take. From 1.5.0 on."
 msgid "The longest that a request and its whole answer may take; and, from 1.6.0 on, going through the objects that the KMS gives for the name of a [secret](1). From 1.5.0 on."
-msgstr "リクエストとそのレスポンス全体にかけられる最長の時間。1.5.0 以降。"
+msgstr "リクエストとそのレスポンス全体にかけられる最長の時間。1.6.0 以降は、[シークレット](1)の名前に対して KMS が返すオブジェクトを調べる時間も同じです。1.5.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "`per-request`: a connection for each request, for a server that closes it after its answer. From 1.5.0 on."
@@ -6852,10 +6846,8 @@ msgid "Keep the PEM, the archive and the password they were given for as long as
 msgstr "渡された PEM、アーカイブ、パスワードを、到達可能である間ずっと保持します。"
 
 #: docs/java/safety.md
-#, fuzzy
-#| msgid "Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown."
 msgid "Every byte string and big integer as its size, passwords hidden. So is a vendor's text or number, which KMIP does not say what it is: from 1.6.0 on. Names and identifiers are shown."
-msgstr "すべてのバイト列と多倍長整数は大きさだけを表示し、パスワードは伏せます。名前と識別子は表示します。"
+msgstr "すべてのバイト列と多倍長整数は大きさだけを表示し、パスワードは伏せます。KMIP がその内容を定めていない、ベンダーのテキストと数値も、1.6.0 以降は伏せます。名前と識別子は表示します。"
 
 #: docs/java/safety.md
 msgid "The library's logs, at any level ([diagnostics](1))"
@@ -6939,7 +6931,7 @@ msgstr "メンバー"
 
 #: docs/csharp/connecting.md
 msgid "262,144, or one for each 64 bytes of `MaxMessageSize` if that is more"
-msgstr ""
+msgstr "262,144、または `MaxMessageSize` の 64 バイトごとに 1 つ（そのほうが多い場合）"
 
 #: docs/csharp/requests.md
 msgid "Property"
@@ -6955,11 +6947,11 @@ msgstr "`client.Exchange` は、プログラムが TTLV でエンコードした
 
 #: docs/csharp/errors.md
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `NothingWasSent` says (from 1.6.0 on)."
-msgstr ""
+msgstr "いいえ。ただし、署名しない鍵、ここでは検証できない署名、最初のリクエストの後に失敗した[エンベロープ](1)または[移送](2)は別です。`NothingWasSent` が示します（1.6.0 以降）。"
 
 #: docs/csharp/errors.md
 msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."
-msgstr ""
+msgstr "いいえ。ただし、複数のリクエストを送り（`Retire`、`Rewrap`、移送）、最初のものの後に拒否された呼び出しは別です。`NothingWasSent` が示します（1.6.0 以降）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "**`is protected with an algorithm that the OpenSSL in use does not have`**, of a PKCS#12 archive or of an encrypted key. With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](1)."
@@ -6979,7 +6971,7 @@ msgstr "30 秒"
 
 #: docs/csharp/settings.md
 msgid "The most items a response may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on."
-msgstr ""
+msgstr "レスポンスに含められるアイテムの最大数。構造体とフィールドを 1 つずつ数えます。1 つのアイテムは、メッセージの中では 8 バイトですが、読み取った後のメモリは最大で 180 バイトほどになります。1.6.0 以降。"
 
 #: docs/csharp/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.MessageExtensions` gives them to one request. From 1.5.0 on."
@@ -6991,7 +6983,7 @@ msgstr "古いトレースは、`SetTrace` が戻る前に送られたリクエ�
 
 #: docs/csharp/server-requests.md
 msgid "At most 64 servers may be in their TLS handshake at once (`MaxHandshakes`), and 16 from one address (`MaxHandshakesPerAddress`): who connects past that is closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same address, raise the second. Many addresses can still take them all: keep the port behind a firewall where others than the servers can reach it. From 1.6.0 on."
-msgstr ""
+msgstr "TLS ハンドシェイクの途中でいられるサーバーは、同時に 64 まで（`MaxHandshakes`）、1 つのアドレスからは 16 までです（`MaxHandshakesPerAddress`）。それを超えて接続してきた相手の接続は閉じられ、リスナーは動作を続けます。すべてのサーバーが同じアドレスから来る、ロードバランサーや NAT の後ろでは、2 つ目を増やしてください。多数のアドレスからなら、すべてを占有することはまだ可能です。サーバー以外がポートに届きうる場所では、ポートをファイアウォールの後ろに置いてください。1.6.0 以降。"
 
 #: docs/csharp/server-requests.md
 msgid "Over HTTPS each request chooses its encoding: `Encoding` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
@@ -7006,10 +6998,8 @@ msgid "`SealFile` and `OpenFile` take two paths. The target is written to a new 
 msgstr "`SealFile` と `OpenFile` は 2 つのパスを受け取ります。出力先の内容は、まず隣の新しいファイルに書き込まれ、最後に初めて出力先の名前に変更されます。開くときは、そのファイルを読めるのは所有者だけです（Unix の場合）。失敗すると、そのファイルは削除され、出力先は元のままです。Unix では、その後に起こる失敗が 1 つあります。名前の変更をディスクに書き込めない場合です。そのエラーは、出力先が置き換えられたことを伝えます（[詳細](1)）。"
 
 #: docs/csharp/envelope.md
-#, fuzzy
-#| msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
 msgid "`Rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `RewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts. It takes no link to another file, and no function here a pipe or a device, from 1.6.0 on ([files](1))."
-msgstr "`rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`rewrapFile` は、ファイルに対して同じことをします（出力先は入力と同じでもかまいません）。古い鍵は、エンベロープが受け入れるものでなければなりません。"
+msgstr "`Rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`RewrapFile` は、ファイルに対して同じことをします（出力先は入力と同じでもかまいません）。古い鍵は、エンベロープが受け入れるものでなければなりません。1.6.0 以降、この関数は別のファイルへのリンクを受け付けず、ここにあるどの関数も、パイプやデバイスを受け付けません（[ファイル](1)）。"
 
 #: docs/csharp/aspnetcore.md
 msgid "ASP.NET Core"
@@ -7208,10 +7198,8 @@ msgid "`seal_file` and `open_file` take two paths. The target is written to a ne
 msgstr "`seal_file` と `open_file` は 2 つのパスを受け取ります。出力先の内容は、まず隣の新しいファイルに書き込まれ、最後に初めて出力先の名前に変更されます。開くときは、そのファイルを読めるのは所有者だけです（Unix の場合）。失敗すると、そのファイルは削除され、出力先は元のままです。Unix では、その後に起こる失敗が 1 つあります。名前の変更をディスクに書き込めない場合です。そのエラーは、出力先が置き換えられたことを伝えます（[詳細](1)）。"
 
 #: docs/cpp/envelope.md
-#, fuzzy
-#| msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for a file (the target may be the source). The old key must be one the envelope accepts. It takes no link to another file, and no function here a pipe or a device, from 1.6.0 on ([files](1))."
-msgstr "`rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`rewrapFile` は、ファイルに対して同じことをします（出力先は入力と同じでもかまいません）。古い鍵は、エンベロープが受け入れるものでなければなりません。"
+msgstr "`rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`rewrap_file` は、ファイルに対して同じことをします（出力先は入力と同じでもかまいません）。古い鍵は、エンベロープが受け入れるものでなければなりません。1.6.0 以降、この関数は別のファイルへのリンクを受け付けず、ここにあるどの関数も、パイプやデバイスを受け付けません（[ファイル](1)）。"
 
 #: docs/cpp/safety.md
 msgid "What is safe"
@@ -7411,7 +7399,7 @@ msgstr "`receive` が返してよいリクエストの最大の大きさと、�
 
 #: docs/python/connecting.md
 msgid "The most items of such a request, counting each structure and each field. Read once, by `over`. From 1.6.0 on."
-msgstr ""
+msgstr "そのようなリクエストのアイテムの最大数。構造体とフィールドを 1 つずつ数えます。`over` が 1 回だけ読み取ります。1.6.0 以降。"
 
 #: docs/python/requests.md
 msgid "Know what type a field takes and gives"

@@ -4321,7 +4321,7 @@ msgstr "サーバーがもう一度待ち始めるまでの、接続を待つ 1 
 
 #: docs/node/agility.md
 msgid "2 MiB"
-msgstr ""
+msgstr "2 MiB"
 
 #: docs/node/agility.md
 #, fuzzy
