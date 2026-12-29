@@ -10691,7 +10691,7 @@ msgstr "Remplace une clé par une nouvelle du même type : *Re-key*, ou *Re-key
 
 #: docs/cli/key.md
 msgid "`{\"keys\": [KEY, ...], \"more\": whether the server has more than these; also true when that is not known}`; a key whose attributes could not be read is `{\"id\", \"error\"}`"
-msgstr ""
+msgstr "`{\"keys\": [KEY, ...], \"more\": whether the server has more than these; also true when that is not known}` ; une clé dont les attributs n'ont pas pu être lus est `{\"id\", \"error\"}`"
 
 #: docs/cli/key.md
 msgid "`KEY`: `{\"id\", \"type\", \"names\": [...], \"state\", \"algorithm\", \"length\", \"usage\": [...], \"group\"}`, null where the server does not say"
@@ -10727,7 +10727,7 @@ msgstr "`{\"replaced\", \"id\", \"certificate\": CERTIFICATE, \"problems\": [\".
 
 #: docs/cli/certificate.md
 msgid "`{\"id\", \"names\", \"state\", \"subject\", \"alternative_names\", \"issuer\", \"serial_number\", \"signature_algorithm\", \"key_algorithm\", \"key_length\" (these three from 1.4.0 on), \"not_before\", \"not_after\" (seconds since 1970), \"public_key\", \"replaced_by\", \"expiring\": true/false/null, \"error\"}`, null where it is not known"
-msgstr ""
+msgstr "`{\"id\", \"names\", \"state\", \"subject\", \"alternative_names\", \"issuer\", \"serial_number\", \"signature_algorithm\", \"key_algorithm\", \"key_length\" (these three from 1.4.0 on), \"not_before\", \"not_after\" (seconds since 1970), \"public_key\", \"replaced_by\", \"expiring\": true/false/null, \"error\"}`, null là où on ne le sait pas"
 
 #: docs/cli/envelope.md
 msgid "Files sealed with envelope encryption"
@@ -10867,7 +10867,7 @@ msgstr "Le code de sortie est 1 si un objet n'a pas été déplacé, ou n'est pa
 
 #: docs/cli/transfer.md
 msgid "`{\"source\", \"dry_run\", \"complete\", \"stopped\": why it did not get to the end, or null, \"notes\": [...], \"objects\": [{\"source_id\", \"target_id\", \"object_type\", \"name\", \"outcome\": \"moved\"/\"already_there\"/\"would_move\"/\"differs\"/\"not_moved\", \"reason\", \"way\": \"import\"/\"register\", \"material\": \"wrapped\"/\"as_stored\"/\"public\"/\"clear\", \"lost\": [...], \"compared\": [...], \"not_compared\": [...]}]}`; exit status 1 if not `complete`"
-msgstr ""
+msgstr "`{\"source\", \"dry_run\", \"complete\", \"stopped\": why it did not get to the end, or null, \"notes\": [...], \"objects\": [{\"source_id\", \"target_id\", \"object_type\", \"name\", \"outcome\": \"moved\"/\"already_there\"/\"would_move\"/\"differs\"/\"not_moved\", \"reason\", \"way\": \"import\"/\"register\", \"material\": \"wrapped\"/\"as_stored\"/\"public\"/\"clear\", \"lost\": [...], \"compared\": [...], \"not_compared\": [...]}]}` ; code de sortie 1 si ce n'est pas `complete`"
 
 #: docs/cli/policy.md
 msgid "The keys of the server and the policies"
@@ -10923,7 +10923,7 @@ msgstr "`{\"policies\": [...]}` : pour chaque politique, le rapport de `KmsRepo
 
 #: docs/cli/policy.md
 msgid "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used"
-msgstr ""
+msgstr "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}` ; une clé dont la rotation a eu des `problems` laisse le code de sortie **0** : regardez-les avant d'utiliser la nouvelle clé"
 
 #: docs/cli/run.md
 msgid "A program with secrets of the server"
@@ -11091,899 +11091,899 @@ msgstr "Le même item dans un autre encodage, `--as json`, `xml` ou `ttlv` : da
 
 #: docs/cli/send.md
 msgid "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}`; null where there is none"
-msgstr ""
+msgstr "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}` ; null là où il n'y en a pas"
 
 #: docs/cli/send.md
 msgid "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}`; null where there is none"
-msgstr ""
+msgstr "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}` ; null là où il n'y en a pas"
 
 #: docs/cli/coverage.md
 msgid "What the library does, and with which command"
-msgstr ""
+msgstr "Ce que fait la bibliothèque, et avec quelle commande"
 
 #: docs/cli/coverage.md
 msgid "The library does more than any page of commands says. This is the whole of it: each row is one of [what each language has](1), with the same words, and says the command or the option of [`kmipkit`](2) that does it from a terminal, or why there is none."
-msgstr ""
+msgstr "La bibliothèque fait plus que ce que dit n'importe quelle page de commandes. En voici la totalité : chaque ligne est l'une de celles de [ce qu'a chaque langage](1), avec les mêmes mots, et dit la commande ou l'option de [`kmipkit`](2) qui le fait depuis un terminal, ou pourquoi il n'y en a pas."
 
 #: docs/cli/coverage.md
 msgid "Where no command has a name for something of KMIP, [`kmipkit send`](1) sends it: any operation, of KMIP or of a vendor, with any field."
-msgstr ""
+msgstr "Là où aucune commande n'a de nom pour quelque chose de KMIP, [`kmipkit send`](1) l'envoie : n'importe quelle opération, de KMIP ou d'un fournisseur, avec n'importe quel champ."
 
 #: docs/cli/coverage.md
 msgid "*To come* is what has no command of its own yet; before it is what does it today, if something does."
-msgstr ""
+msgstr "*À venir* est ce qui n'a pas encore de commande à lui ; avant, il y a ce qui le fait aujourd'hui, si quelque chose le fait."
 
 #: docs/cli/coverage.md
 msgid "`cargo xtask check` reads both pages: a row that is only in one of them, or that names a command that is not in these pages, is an error."
-msgstr ""
+msgstr "`cargo xtask check` lit les deux pages : une ligne qui n'est que dans l'une d'elles, ou qui nomme une commande qui n'est pas dans ces pages, est une erreur."
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create`. To come: `kmipkit secret create`"
-msgstr ""
+msgstr "`kmipkit key create`. À venir : `kmipkit secret create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key import`. To come: `kmipkit secret import`, `kmipkit opaque import`, `kmipkit certificate import`"
-msgstr ""
+msgstr "`kmipkit key import`. À venir : `kmipkit secret import`, `kmipkit opaque import`, `kmipkit certificate import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key derive`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit key derive`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit certificate renew`. To come: `kmipkit certificate issue`"
-msgstr ""
+msgstr "`kmipkit certificate renew`. À venir : `kmipkit certificate issue`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key check`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit key check`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key export`. To come: `kmipkit certificate show`"
-msgstr ""
+msgstr "`kmipkit key export`. À venir : `kmipkit certificate show`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key show`. To come: `kmipkit attribute get`"
-msgstr ""
+msgstr "`kmipkit key show`. À venir : `kmipkit attribute get`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute list`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit attribute list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute add`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit attribute add`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute modify`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit attribute modify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute delete`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit attribute delete`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key lease`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit key lease`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key allocate`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit key allocate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key archive`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit key archive`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key recover`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit key recover`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit certificate validate`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit certificate validate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit info`, and all of it with `--all`"
-msgstr ""
+msgstr "`kmipkit info`, et la totalité avec `--all`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async cancel`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit async cancel`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async poll`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit async poll`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit listen` receives it; `kmipkit send` sends it"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit listen` la reçoit ; `kmipkit send` l'envoie"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto encrypt`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit crypto encrypt`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto decrypt`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit crypto decrypt`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto sign`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit crypto sign`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto verify`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit crypto verify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto mac`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit crypto mac`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto mac-verify`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit crypto mac-verify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto random`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit crypto random`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto seed`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit crypto seed`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto hash`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit crypto hash`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key create`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit split-key create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key join`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit split-key join`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit object restore`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit object restore`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit object backup`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit object backup`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit server log`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit server log`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session login`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit session login`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session logout`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit session logout`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session delegate`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit session delegate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute adjust`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit attribute adjust`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit attribute set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit defaults set`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit defaults set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit constraints set`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit constraints set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit constraints get`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit constraints get`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async list`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit async list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async process`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit async process`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit server ping`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit server ping`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit group create`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit group create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key obliterate`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit key obliterate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit user create`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit user create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit credential create`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key revoke` over KMIP 3.0, for any reason but a compromise"
-msgstr ""
+msgstr "`kmipkit key revoke` avec KMIP 3.0, pour toute raison autre qu'une compromission"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto encapsulate`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit crypto encapsulate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto decapsulate`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit crypto decapsulate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`, and the commands of the table above"
-msgstr ""
+msgstr "`kmipkit send`, et les commandes du tableau ci-dessus"
 
 #: docs/cli/coverage.md
 msgid "A request sent by the blocking pool itself, without taking a client"
-msgstr ""
+msgstr "Une requête envoyée par le pool bloquant lui-même, sans prendre de client"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the command does one thing over one connection, and has no pool"
-msgstr ""
+msgstr "Pas pour une ligne de commande : la commande fait une seule chose sur une seule connexion, et n'a pas de pool"
 
 #: docs/cli/coverage.md
 msgid "Each common request from the few values it needs, without writing its items by hand"
-msgstr ""
+msgstr "Chaque requête courante à partir des quelques valeurs dont elle a besoin, sans écrire ses items à la main"
 
 #: docs/cli/coverage.md
 msgid "The commands of the table above"
-msgstr ""
+msgstr "Les commandes du tableau ci-dessus"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with a *Request Message* that has several, and `--on-error`"
-msgstr ""
+msgstr "`kmipkit send` avec un *Request Message* qui en contient plusieurs, et `--on-error`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`: each answer has its status and its reason"
-msgstr ""
+msgstr "`kmipkit send` : chaque réponse a son statut et sa raison"
 
 #: docs/cli/coverage.md
 msgid "The payload of an answer of a batch that could not be read, by its receipt"
-msgstr ""
+msgstr "La charge utile d'une réponse d'un lot qui n'a pas pu être lue, par son reçu"
 
 #: docs/cli/coverage.md
 msgid "The same, of an answer that was read"
-msgstr ""
+msgstr "La même chose, d'une réponse qui a été lue"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--show` or `--out`"
-msgstr ""
+msgstr "`kmipkit send` avec `--show` ou `--out`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: there is one batch, that of the file"
-msgstr ""
+msgstr "Pas pour une ligne de commande : il y a un seul lot, celui du fichier"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`: it is refused, and nothing is sent"
-msgstr ""
+msgstr "`kmipkit send` : il est refusé, et rien n'est envoyé"
 
 #: docs/cli/coverage.md
 msgid "An identifier that is an empty text is sent, and is never the *ID Placeholder*"
-msgstr ""
+msgstr "Un identifiant qui est un texte vide est envoyé, et n'est jamais l'*ID Placeholder*"
 
 #: docs/cli/coverage.md
 msgid "An optional text that is given and empty is sent empty"
-msgstr ""
+msgstr "Un texte facultatif donné et vide est envoyé vide"
 
 #: docs/cli/coverage.md
 msgid "A *Maximum Response Size* of zero, which no answer has, is never sent"
-msgstr ""
+msgstr "Un *Maximum Response Size* de zéro, qu'aucune réponse ne respecte, n'est jamais envoyé"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the header of the connection has none, and one that a file has is sent as it is"
-msgstr ""
+msgstr "Pas pour une ligne de commande : l'en-tête de la connexion n'en a pas, et celui que contient un fichier est envoyé tel quel"
 
 #: docs/cli/coverage.md
 msgid "A time limit of zero for one call never sends a request that has no time for its answer"
-msgstr ""
+msgstr "Une limite de temps de zéro pour un appel n'envoie jamais une requête qui n'a pas de temps pour sa réponse"
 
 #: docs/cli/coverage.md
 msgid "`--timeout`, `--exchange-timeout`: a zero is refused"
-msgstr ""
+msgstr "`--timeout`, `--exchange-timeout` : un zéro est refusé"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--operation`"
-msgstr ""
+msgstr "`kmipkit send` avec `--operation`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with a *Request Message* that has its header"
-msgstr ""
+msgstr "`kmipkit send` avec un *Request Message* qui a son en-tête"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--asynchronous`. To come: `kmipkit async poll`, `kmipkit async cancel`, `kmipkit async process`, `kmipkit async list`"
-msgstr ""
+msgstr "`kmipkit send` avec `--asynchronous`. À venir : `kmipkit async poll`, `kmipkit async cancel`, `kmipkit async process`, `kmipkit async list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--as` and `--show` or `--out`"
-msgstr ""
+msgstr "`kmipkit send` avec `--as` et `--show` ou `--out`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: what it reads is a file of yours or the answer of the server, with the limits of the library"
-msgstr ""
+msgstr "Pas pour une ligne de commande : ce qu'elle lit est un fichier à vous ou la réponse du serveur, dans les limites de la bibliothèque"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a function to read an answer in a program; a script has `--json`"
-msgstr ""
+msgstr "Pas pour une ligne de commande : une fonction pour lire une réponse dans un programme ; un script a `--json`"
 
 #: docs/cli/coverage.md
 msgid "Every command takes them by name; `kmipkit send` takes all of them"
-msgstr ""
+msgstr "Toutes les commandes les prennent par leur nom ; `kmipkit send` les prend tous"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute add`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute add`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` with `VENDOR:NAME`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` avec `VENDOR:NAME`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set` with the name of each"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit attribute set` avec le nom de chacun"
 
 #: docs/cli/coverage.md
 msgid "Any object or structure, as items"
-msgstr ""
+msgstr "N'importe quel objet ou structure, sous forme d'items"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create`, `kmipkit key import`. To come: `kmipkit certificate import`, `kmipkit secret import`"
-msgstr ""
+msgstr "`kmipkit key create`, `kmipkit key import`. À venir : `kmipkit certificate import`, `kmipkit secret import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit opaque import`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit opaque import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key create`, `kmipkit credential create`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit split-key create`, `kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key revoke`, `kmipkit send`. To come: `kmipkit attribute set`, `kmipkit crypto sign`"
-msgstr ""
+msgstr "`kmipkit key revoke`, `kmipkit send`. À venir : `kmipkit attribute set`, `kmipkit crypto sign`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute delete`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit attribute get`, `kmipkit attribute delete`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key export` with `--wrapped-with`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit key export` avec `--wrapped-with`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set` with the item in a file"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit attribute set` avec l'item dans un fichier"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key import`, `kmipkit key export` for the bytes of a symmetric key; `kmipkit send`. To come: `kmipkit key import`, `kmipkit key export` with `--key-format`"
-msgstr ""
+msgstr "`kmipkit key import`, `kmipkit key export` pour les octets d'une clé symétrique ; `kmipkit send`. À venir : `kmipkit key import`, `kmipkit key export` avec `--key-format`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key export` with `--wrapped-with`; `kmipkit send` for a transparent one"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit key export` avec `--wrapped-with` ; `kmipkit send` pour une clé transparente"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`"
-msgstr ""
+msgstr "`kmipkit send`. À venir : `kmipkit attribute get`"
 
 #: docs/cli/coverage.md
 msgid "To come: `--credential-file`"
-msgstr ""
+msgstr "À venir : `--credential-file`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the credentials are of the connection, and a command has one"
-msgstr ""
+msgstr "Pas pour une ligne de commande : les informations d'identification sont celles de la connexion, et une commande en a une seule"
 
 #: docs/cli/coverage.md
 msgid "`--device-serial-number` and its like. To come: `--credential-file`"
-msgstr ""
+msgstr "`--device-serial-number` et ses semblables. À venir : `--credential-file`"
 
 #: docs/cli/coverage.md
 msgid "To come: `--credential-file`; `kmipkit credential create`"
-msgstr ""
+msgstr "À venir : `--credential-file`; `kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`--ca`, a file with all of them"
-msgstr ""
+msgstr "`--ca`, un fichier avec tous"
 
 #: docs/cli/coverage.md
 msgid "Checking the settings of TLS without connecting, and which one is wrong (the words)"
-msgstr ""
+msgstr "Vérifier les paramètres de TLS sans se connecter, et lequel est incorrect (les mots)"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit config check`, which connects after it. To come: `kmipkit config check` with `--offline`"
-msgstr ""
+msgstr "`kmipkit config check`, qui se connecte ensuite. À venir : `kmipkit config check` avec `--offline`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many"
-msgstr ""
+msgstr "Pas pour une ligne de commande : une commande fait un appel à la fois ; les pools et les futures sont pour un programme qui en fait beaucoup"
 
 #: docs/cli/coverage.md
 msgid "To come: `--retry`"
-msgstr ""
+msgstr "À venir : `--retry`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is the memory of a program that has to be held; a command uses the limits of the library"
-msgstr ""
+msgstr "Pas pour une ligne de commande : c'est la mémoire d'un programme qu'il faut contenir ; une commande utilise les limites de la bibliothèque"
 
 #: docs/cli/coverage.md
 msgid "Closing a pool closes the clients it lent, each after its call"
-msgstr ""
+msgstr "Fermer un pool ferme les clients qu'il a prêtés, chacun après son appel"
 
 #: docs/cli/coverage.md
 msgid "The attempts of a retry, without a wait between them"
-msgstr ""
+msgstr "Les tentatives d'une nouvelle tentative, sans attente entre elles"
 
 #: docs/cli/coverage.md
 msgid "Cancelling a request that is under way"
-msgstr ""
+msgstr "Annuler une requête en cours"
 
 #: docs/cli/coverage.md
 msgid "Ctrl-C ends any command; what the server did is not undone"
-msgstr ""
+msgstr "Ctrl-C met fin à n'importe quelle commande ; ce que le serveur a fait n'est pas défait"
 
 #: docs/cli/coverage.md
 msgid "What was cancelled says whether it had been sent"
-msgstr ""
+msgstr "Ce qui a été annulé dit si cela avait été envoyé"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is code of the program"
-msgstr ""
+msgstr "Pas pour une ligne de commande : c'est du code du programme"
 
 #: docs/cli/coverage.md
 msgid "The settings of server compatibility, for a connection, a batch or one call"
-msgstr ""
+msgstr "Les paramètres de compatibilité du serveur, pour une connexion, un lot ou un appel"
 
 #: docs/cli/coverage.md
 msgid "`--profile`. To come: `--setting`"
-msgstr ""
+msgstr "`--profile`. À venir : `--setting`"
 
 #: docs/cli/coverage.md
 msgid "`--profile`, `--profile-file`; `kmipkit info` finds which fits. To come: `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check`"
-msgstr ""
+msgstr "`--profile`, `--profile-file` ; `kmipkit info` trouve lequel convient. À venir : `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check`"
 
 #: docs/cli/coverage.md
 msgid "`--vendor`. To come: `kmipkit vendor list`, `kmipkit vendor show`"
-msgstr ""
+msgstr "`--vendor`. À venir : `kmipkit vendor list`, `kmipkit vendor show`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`, `kmipkit message show` with `--vendor` or `--vendor-file`"
-msgstr ""
+msgstr "`kmipkit send`, `kmipkit message show` avec `--vendor` ou `--vendor-file`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit vendor list`"
-msgstr ""
+msgstr "À venir : `kmipkit vendor list`"
 
 #: docs/cli/coverage.md
 msgid "Measuring what a server needs (probe)"
-msgstr ""
+msgstr "Mesurer ce dont un serveur a besoin (sonde)"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit-probe`, a [program of its own](1). To come: `kmipkit probe`"
-msgstr ""
+msgstr "`kmipkit-probe`, un [programme à part](1). À venir : `kmipkit probe`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it needs a connection that lives, whose roles change"
-msgstr ""
+msgstr "Pas pour une ligne de commande : il faut une connexion qui dure, dont les rôles changent"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`"
-msgstr ""
+msgstr "À venir : `kmipkit listen`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a program that has many connections and their threads"
-msgstr ""
+msgstr "Pas pour une ligne de commande : c'est pour un programme qui a de nombreuses connexions et leurs threads"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a server behind a balancer, which lives"
-msgstr ""
+msgstr "Pas pour une ligne de commande : c'est pour un serveur derrière un répartiteur de charge, qui dure"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is what a listener that lives does by itself"
-msgstr ""
+msgstr "Pas pour une ligne de commande : c'est ce que fait de lui-même un listener qui dure"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`: Ctrl-C ends it"
-msgstr ""
+msgstr "À venir : `kmipkit listen` : Ctrl-C y met fin"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: nobody else can close it"
-msgstr ""
+msgstr "Pas pour une ligne de commande : personne d'autre ne peut la fermer"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`: it says so when it begins"
-msgstr ""
+msgstr "À venir : `kmipkit listen` : elle le dit quand elle commence"
 
 #: docs/cli/coverage.md
 msgid "Every command: its kind, its message with the reason of the server, and a hint; with `--json` too"
-msgstr ""
+msgstr "Toutes les commandes : son type, son message avec la raison du serveur, et une indication ; avec `--json` aussi"
 
 #: docs/cli/coverage.md
 msgid "Every command, in its message"
-msgstr ""
+msgstr "Toutes les commandes, dans leur message"
 
 #: docs/cli/coverage.md
 msgid "A cancelled call told from one that ran out of time"
-msgstr ""
+msgstr "Un appel annulé distingué d'un appel à court de temps"
 
 #: docs/cli/coverage.md
 msgid "A hook that sees, fills or refuses each request"
-msgstr ""
+msgstr "Un hook qui voit, complète ou refuse chaque requête"
 
 #: docs/cli/coverage.md
 msgid "`--policy`, which is one, and `--dry-run`; one of a program is code of it"
-msgstr ""
+msgstr "`--policy`, qui en est un, et `--dry-run` ; celui d'un programme est du code à lui"
 
 #: docs/cli/coverage.md
 msgid "Whether OpenSSL's FIPS module is in use, and which"
-msgstr ""
+msgstr "Si le module FIPS d'OpenSSL est utilisé, et lequel"
 
 #: docs/cli/coverage.md
 msgid "A log, and an event for each call and each wait"
-msgstr ""
+msgstr "Un log, et un événement pour chaque appel et chaque attente"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a program that lives and has telemetry"
-msgstr ""
+msgstr "Pas pour une ligne de commande : c'est pour un programme qui dure et a de la télémétrie"
 
 #: docs/cli/coverage.md
 msgid "Envelope encryption: values, files, streams, changing the key, data keys reused and kept"
-msgstr ""
+msgstr "Chiffrement d'enveloppe : valeurs, fichiers, flux, changement de la clé, clés de données réutilisées et conservées"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit encrypt` with `--suite 2`"
-msgstr ""
+msgstr "`kmipkit encrypt` avec `--suite 2`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit blind-index create-key`, `kmipkit blind-index fingerprint`"
-msgstr ""
+msgstr "À venir : `kmipkit blind-index create-key`, `kmipkit blind-index fingerprint`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit jwt sign`, `kmipkit jwt jwks`"
-msgstr ""
+msgstr "À venir : `kmipkit jwt sign`, `kmipkit jwt jwks`"
 
 #: docs/cli/coverage.md
 msgid "Every command: an identifier of the server is a text"
-msgstr ""
+msgstr "Toutes les commandes : un identifiant du serveur est un texte"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit tape attributes`"
-msgstr ""
+msgstr "À venir : `kmipkit tape attributes`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit key retire`"
-msgstr ""
+msgstr "À venir : `kmipkit key retire`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is an object of a program. The [PKCS#11 module](1) gives it to the programs of others"
-msgstr ""
+msgstr "Pas pour une ligne de commande : c'est un objet d'un programme. Le [module PKCS#11](1) la donne aux programmes des autres"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is an object of a program"
-msgstr ""
+msgstr "Pas pour une ligne de commande : c'est un objet d'un programme"
 
 #: docs/cli/coverage.md
 msgid "The same for signing: Ed25519"
-msgstr ""
+msgstr "La même chose pour signer : Ed25519"
 
 #: docs/cli/coverage.md
 msgid "A TLS server whose key stays in the KMS, on Linux"
-msgstr ""
+msgstr "Un serveur TLS dont la clé reste dans le KMS, sous Linux"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is a server of yours: the [PKCS#11 module](1) gives it the key"
-msgstr ""
+msgstr "Pas pour une ligne de commande : c'est un serveur à vous : le [module PKCS#11](1) lui donne la clé"
 
 #: docs/cli/coverage.md
 msgid "The same, on Windows and macOS"
-msgstr ""
+msgstr "La même chose, sous Windows et macOS"
 
 #: docs/cli/coverage.md
 msgid "`--policy`; `kmipkit policy validate`. To come: `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch`"
-msgstr ""
+msgstr "`--policy` ; `kmipkit policy validate`. À venir : `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit policy fetch`"
-msgstr ""
+msgstr "À venir : `kmipkit policy fetch`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is code of the program; a command connects once"
-msgstr ""
+msgstr "Pas pour une ligne de commande : c'est du code du programme ; une commande se connecte une seule fois"
 
 #: docs/cli/coverage.md
 msgid "Refusing or reporting what the policy does not allow; tagging what is made"
-msgstr ""
+msgstr "Refuser ou signaler ce que la politique ne permet pas ; marquer ce qui est créé"
 
 #: docs/cli/coverage.md
 msgid "`--policy`. To come: `--policy-mode`"
-msgstr ""
+msgstr "`--policy`. À venir : `--policy-mode`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create` with `--recipe`; `kmipkit policy rotate`. To come: `kmipkit policy migrate`, `kmipkit crypto reencrypt`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual`"
-msgstr ""
+msgstr "`kmipkit key create` avec `--recipe` ; `kmipkit policy rotate`. À venir : `kmipkit policy migrate`, `kmipkit crypto reencrypt`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual`"
 
 #: docs/cli/coverage.md
 msgid "The CSV and the CBOM of an inventory that the program filtered or changed"
-msgstr ""
+msgstr "Le CSV et le CBOM d'un inventaire que le programme a filtré ou modifié"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a script filters the JSON or the CSV itself"
-msgstr ""
+msgstr "Pas pour une ligne de commande : un script filtre lui-même le JSON ou le CSV"
 
 #: docs/cli/coverage.md
 msgid "These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits"
-msgstr ""
+msgstr "Ces tâches, certificats et ligne suivante compris, sur le pool asynchrone, sans thread qui attend"
 
 #: docs/cli/coverage.md
 msgid "A task that is cancelled once the server made the key says which"
-msgstr ""
+msgstr "Une tâche annulée après que le serveur a créé la clé dit laquelle"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit policy rotate`. To come: `kmipkit policy migrate`"
-msgstr ""
+msgstr "`kmipkit policy rotate`. À venir : `kmipkit policy migrate`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a command ends its store when it ends"
-msgstr ""
+msgstr "Pas pour une ligne de commande : une commande ferme son magasin quand elle se termine"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit certificate renew` with `--public-key`"
-msgstr ""
+msgstr "`kmipkit certificate renew` avec `--public-key`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit-agility-server`, a [program of its own](1). To come: `kmipkit policy server`"
-msgstr ""
+msgstr "`kmipkit-agility-server`, un [programme à part](1). À venir : `kmipkit policy server`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit policy server`"
-msgstr ""
+msgstr "À venir : `kmipkit policy server`"
 
 #: docs/cli/coverage.md
 msgid "Its status, field by field, and whether something in it needs a person"
-msgstr ""
+msgstr "Son état, champ par champ, et si quelque chose y demande l'intervention d'une personne"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit-agility-server`, a [program of its own](1). To come: `kmipkit policy server` with `status`"
-msgstr ""
+msgstr "`kmipkit-agility-server`, un [programme à part](1). À venir : `kmipkit policy server` avec `status`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit policy sign` with `--digest`; the rest is for a program that makes policies"
-msgstr ""
+msgstr "À venir : `kmipkit policy sign` avec `--digest` ; le reste est pour un programme qui crée des politiques"
 
 #: docs/cli/coverage.md
 msgid "These pages have an example of each command; those are programs"
-msgstr ""
+msgstr "Ces pages ont un exemple de chaque commande ; ceux-là sont des programmes"
 
 #: crates/kmipkit-cli/README.md
 msgid "kmipkit-cli: the command line `kmipkit`"
-msgstr ""
+msgstr "kmipkit-cli : la ligne de commande `kmipkit`"
 
 #: crates/kmipkit-cli/README.md
 msgid "`kmipkit` manages keys on any KMIP server from a terminal or a script: create, list, show, activate, revoke, destroy, rotate, export and import keys; encrypt and decrypt files with envelope encryption; validate policies of crypto-agility, check them against the server, list the keys that break them and rotate the keys that are due. Output for people, or `--json`."
-msgstr ""
+msgstr "`kmipkit` gère des clés sur n'importe quel serveur KMIP depuis un terminal ou un script : créer, lister, montrer, activer, révoquer, détruire, exporter et importer des clés, et en faire la rotation ; chiffrer et déchiffrer des fichiers avec le chiffrement d'enveloppe ; valider des politiques de crypto-agilité, les vérifier avec le serveur, lister les clés qui les enfreignent et faire la rotation de celles dont le moment est venu. Une sortie pour des personnes, ou `--json`."
 
 #: crates/kmipkit-cli/README.md
 msgid "Programs for Linux, macOS and Windows are in the [GitHub release](1). The guide, with every command, the configuration file, the JSON shapes and the exit status: [docs/cli.md](2)."
-msgstr ""
+msgstr "Des programmes pour Linux, macOS et Windows sont dans la [version publiée sur GitHub](1). Le guide, avec toutes les commandes, le fichier de configuration, les formes du JSON et le code de sortie : [docs/cli.md](2)."
 
 #: docs/terraform.md
 msgid "Terraform"
-msgstr ""
+msgstr "Terraform"
 
 #: docs/terraform.md
 msgid "From 1.3.0 on. The provider `kmipkit/kmip` manages the keys of a KMS as infrastructure, on any server of KMIP 2.0, 2.1 or 3.0, with Terraform or OpenTofu, 1.11.1 or later. It is a program of its own ([`bindings/go-terraform`](1)) written over the [Go package](2), with the C library and OpenSSL inside. Why it is as it is: [decision 0050](3)."
-msgstr ""
+msgstr "À partir de la 1.3.0. Le provider `kmipkit/kmip` gère les clés d'un KMS comme de l'infrastructure, sur n'importe quel serveur de KMIP 2.0, 2.1 ou 3.0, avec Terraform ou OpenTofu, 1.11.1 ou ultérieur. C'est un programme à part ([`bindings/go-terraform`](1)) écrit sur le [paquet Go](2), avec la bibliothèque C et OpenSSL à l'intérieur. Pourquoi il est comme il est : [décision 0050](3)."
 
 #: docs/terraform.md
 msgid "**`terraform destroy` destroys the keys on the server, for ever**, and so does a change that replaces one: what they encrypted can never be opened again. Put `prevent_destroy` on every key that protects data ([destroying](1))."
-msgstr ""
+msgstr "**`terraform destroy` détruit les clés sur le serveur, pour toujours**, et de même un changement qui en remplace une : ce qu'elles ont chiffré ne peut plus jamais être ouvert. Mettez `prevent_destroy` sur chaque clé qui protège des données ([détruire](1))."
 
 #: docs/terraform.md
 msgid "The page"
-msgstr ""
+msgstr "La page"
 
 #: docs/terraform.md
 msgid "A symmetric key the server makes"
-msgstr ""
+msgstr "Une clé symétrique que crée le serveur"
 
 #: docs/terraform.md
 msgid "[symmetric_key.md](1)"
-msgstr ""
+msgstr "[symmetric_key.md](1)"
 
 #: docs/terraform.md
 msgid "A private key and its public key"
-msgstr ""
+msgstr "Une clé privée et sa clé publique"
 
 #: docs/terraform.md
 msgid "[key_pair.md](1)"
-msgstr ""
+msgstr "[key_pair.md](1)"
 
 #: docs/terraform.md
 msgid "A secret of yours, such as a password"
-msgstr ""
+msgstr "Un secret à vous, comme un mot de passe"
 
 #: docs/terraform.md
 msgid "[secret_data.md](1)"
-msgstr ""
+msgstr "[secret_data.md](1)"
 
 #: docs/terraform.md
 msgid "data `kmip_object`"
-msgstr ""
+msgstr "data `kmip_object`"
 
 #: docs/terraform.md
 msgid "An object found by its name or its identifier"
-msgstr ""
+msgstr "Un objet trouvé par son nom ou son identifiant"
 
 #: docs/terraform.md
 msgid "[object.md](1)"
-msgstr ""
+msgstr "[object.md](1)"
 
 #: docs/terraform.md
 msgid "The settings of the provider are in [index.md](1). These pages are written for the registry too."
-msgstr ""
+msgstr "Les paramètres du provider sont dans [index.md](1). Ces pages sont écrites aussi pour le registre."
 
 #: docs/terraform.md
 msgid "**The provider is not in the Terraform Registry yet**, nor in that of OpenTofu: take it from its [GitHub release](1). The configuration is the same, and once it is there `terraform init` downloads it by itself:"
-msgstr ""
+msgstr "**Le provider n'est pas encore dans le Terraform Registry**, ni dans celui d'OpenTofu : prenez-le dans sa [version publiée sur GitHub](1). La configuration est la même, et une fois qu'il y sera, `terraform init` le télécharge de lui-même :"
 
 #: docs/terraform.md
 msgid "Without the registry"
-msgstr ""
+msgstr "Sans le registre"
 
 #: docs/terraform.md
 msgid "Until it is there, or on a machine with no Internet, put the zip of your platform, from the [GitHub release `v1.5.1`](1), in one of the directories Terraform looks in, with this path and without unpacking it:"
-msgstr ""
+msgstr "Tant qu'il n'y est pas, ou sur une machine sans Internet, mettez le zip de votre plateforme, pris dans la [version publiée sur GitHub `v1.5.1`](1), dans l'un des répertoires où cherche Terraform, avec ce chemin et sans le décompresser :"
 
 #: docs/terraform.md
 msgid "(On Windows, `%APPDATA%\\terraform.d\\plugins`; for OpenTofu, `registry.opentofu.org` in place of `registry.terraform.io`.) How to check a download: [releases.md](1)."
-msgstr ""
+msgstr "(Sous Windows, `%APPDATA%\\terraform.d\\plugins` ; pour OpenTofu, `registry.opentofu.org` à la place de `registry.terraform.io`.) Comment vérifier un téléchargement : [releases.md](1)."
 
 #: docs/terraform.md
 msgid "Any Linux, Alpine too (the image `hashicorp/terraform`): it is linked to musl, whole"
-msgstr ""
+msgstr "N'importe quel Linux, Alpine aussi (l'image `hashicorp/terraform`) : il est lié à musl, en entier"
 
 #: docs/terraform.md
 msgid "macOS 13 or newer"
-msgstr ""
+msgstr "macOS 13 ou plus récent"
 
 #: docs/terraform.md
 msgid "Use it"
-msgstr ""
+msgstr "L'utiliser"
 
 #: docs/terraform.md
 msgid "The settings have the environment variables of the [command line](1) (`KMIP_HOST`, `KMIP_CA`, ...; not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`), so a pipeline can give them without writing them; only `insecure` and `vendors` have none. The variables of the time limits are in seconds. The certificates can be the PEM text itself, which is how another provider gives them. A server with habits of its own is told as in the rest of KMIPKit: `profile = \"Cosmian KMS 5.30.0\"` ([profiles](2)), or only its names, `vendors = [\"Cosmian KMS 5.30.0\"]`."
-msgstr ""
+msgstr "Les paramètres ont les variables d'environnement de la [ligne de commande](1) (`KMIP_HOST`, `KMIP_CA`, ... ; pas `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` ni `KMIP_SERVER`), donc un pipeline peut les donner sans les écrire ; seuls `insecure` et `vendors` n'en ont pas. Les variables des limites de temps sont en secondes. Les certificats peuvent être le texte PEM lui-même, tel que le donne un autre provider. Un serveur avec ses propres habitudes se déclare comme dans le reste de KMIPKit : `profile = \"Cosmian KMS 5.30.0\"` ([profils](2)), ou seulement ses noms, `vendors = [\"Cosmian KMS 5.30.0\"]`."
 
 #: docs/terraform.md
 msgid "`activate = true`, the default, leaves the object *Active*, ready to use. With `false` it stays as the server makes it, *Pre-Active* by KMIP, for who activates it another way."
-msgstr ""
+msgstr "`activate = true`, la valeur par défaut, laisse l'objet *Active*, prêt à servir. Avec `false`, il reste tel que le serveur le crée, *Pre-Active* selon KMIP, pour qui l'active autrement."
 
 #: docs/terraform.md
 msgid "The names, the custom attributes and the activation change in place. KMIP lets nobody change the algorithm, the length, the curve, the usage or the value of an object: changing one **replaces** the object, with a warning."
-msgstr ""
+msgstr "Les noms, les attributs personnalisés et l'activation changent sur place. KMIP ne laisse personne changer l'algorithme, la longueur, la courbe, l'utilisation ou la valeur d'un objet : en changer un **remplace** l'objet, avec un avertissement."
 
 #: docs/terraform.md
 msgid "**Two names on Utimaco ESKM 8.54.9.** That server answers that it changed a name and may keep the old one too. After the first change of the `name` of an object it is right; from the second on, the object has the new name and the one before ([E30](1)). Terraform says nothing: the name wanted is there. The old one still finds the object, and no other object can have it."
-msgstr ""
+msgstr "**Deux noms sur Utimaco ESKM 8.54.9.** Ce serveur répond qu'il a changé un nom et peut garder aussi l'ancien. Après le premier changement du `name` d'un objet, c'est correct ; à partir du deuxième, l'objet a le nouveau nom et celui d'avant ([E30](1)). Terraform ne dit rien : le nom voulu est là. L'ancien trouve encore l'objet, et aucun autre objet ne peut l'avoir."
 
 #: docs/terraform.md
 msgid "From 1.5.0 on the provider has the settings of TLS for who has [a list to follow](1): `minimum_tls_version`, `maximum_tls_version`, `cipher_list`, `cipher_suites`, `groups` and `signature_algorithms`; and `crl_file`, the [revocation lists](2) of the server's certificate, read for each connection. Also from 1.5.0 on: a PKCS#12 archive (`pkcs12`), `https_path`, the time limits `connect_timeout` and `exchange_timeout`, `connection = \"per-request\"` for a server that closes the connection after its answer, and the *Device* credential (`device_serial_number` and the rest). A wrong setting of TLS is said before connecting, by its name; one of the certificate or the key, when it connects. [All of them](3)."
-msgstr ""
+msgstr "À partir de la 1.5.0, le provider a les paramètres de TLS pour qui a [une liste à suivre](1) : `minimum_tls_version`, `maximum_tls_version`, `cipher_list`, `cipher_suites`, `groups` et `signature_algorithms` ; et `crl_file`, les [listes de révocation](2) du certificat du serveur, lues à chaque connexion. Aussi à partir de la 1.5.0 : une archive PKCS#12 (`pkcs12`), `https_path`, les limites de temps `connect_timeout` et `exchange_timeout`, `connection = \"per-request\"` pour un serveur qui ferme la connexion après sa réponse, et les informations d'identification *Device* (`device_serial_number` et les autres). Un mauvais paramètre de TLS est signalé avant la connexion, par son nom ; un mauvais certificat ou une mauvaise clé, au moment de se connecter. [Tous](3)."
 
 #: docs/terraform.md
 msgid "A custom attribute `team` is the attribute `team` of the vendor `x`, the one KMIP keeps for those a client makes; `acme:team` is that of the vendor `acme`. The provider changes and removes only the ones the configuration has, or had."
-msgstr ""
+msgstr "Un attribut personnalisé `team` est l'attribut `team` du fournisseur `x`, celui que KMIP réserve à ceux que crée un client ; `acme:team` est celui du fournisseur `acme`. Le provider ne change et n'enlève que ceux que contient, ou contenait, la configuration."
 
 #: docs/terraform.md
 msgid "What changes outside Terraform"
-msgstr ""
+msgstr "Ce qui change hors de Terraform"
 
 #: docs/terraform.md
 msgid "`terraform plan` asks the server for each object. What somebody changed shows as a change to put back; an object that was destroyed, or is not there, leaves the state, and the plan makes another. An object revoked outside, *Deactivated* or *Compromised*, is said with a warning and not replaced, since what it protects may still have to be opened: `terraform apply -replace=ADDRESS` replaces it. If the server gives a *State* that cannot be read, `state` is null and a warning says it: the object may have been revoked."
-msgstr ""
+msgstr "`terraform plan` interroge le serveur sur chaque objet. Ce que quelqu'un a changé apparaît comme un changement à remettre en place ; un objet qui a été détruit, ou qui n'est pas là, sort de l'état, et le plan en crée un autre. Un objet révoqué ailleurs, *Deactivated* ou *Compromised*, est signalé par un avertissement et n'est pas remplacé, puisqu'il faut peut-être encore ouvrir ce qu'il protège : `terraform apply -replace=ADDRESS` le remplace. Si le serveur donne un *State* qui ne peut pas être lu, `state` est null et un avertissement le dit : l'objet a peut-être été révoqué."
 
 #: docs/terraform.md
 msgid "What a server does not say stays as it was: the usage, if it leaves it out, and the type of a secret, which KMIP has no attribute for."
-msgstr ""
+msgstr "Ce qu'un serveur ne dit pas reste tel qu'il était : l'utilisation, s'il l'omet, et le type d'un secret, pour lequel KMIP n'a pas d'attribut."
 
 #: docs/terraform.md
 msgid "Adopt keys that exist"
-msgstr ""
+msgstr "Adopter des clés qui existent"
 
 #: docs/terraform.md
 msgid "By name, if only one object of that type has it, or by Unique Identifier:"
-msgstr ""
+msgstr "Par nom, si un seul objet de ce type l'a, ou par Unique Identifier :"
 
 #: docs/terraform.md
 msgid "Or with an `import` block, which shows the plan first:"
-msgstr ""
+msgstr "Ou avec un bloc `import`, qui montre d'abord le plan :"
 
 #: docs/terraform.md
 msgid "If an apply fails because the answer of the server did not arrive (a timeout, a connection that dropped), the server may have made the object, and the state does not have it. The error says so. Look for its name on the server before applying again, which would make a second object with the same name, and import it if it is there."
-msgstr ""
+msgstr "Si un apply échoue parce que la réponse du serveur n'est pas arrivée (un délai dépassé, une connexion coupée), le serveur a peut-être créé l'objet, et l'état ne l'a pas. L'erreur le dit. Cherchez son nom sur le serveur avant de refaire un apply, qui créerait un second objet avec le même nom, et importez-le s'il est là."
 
 #: docs/terraform.md
 msgid "Look at the plan of an import before applying it: if the configuration says another algorithm, length or usage than the key has, the plan is to **replace the key**. Write in the configuration what the key is. `prevent_destroy` stops it too."
-msgstr ""
+msgstr "Regardez le plan d'une importation avant de l'appliquer : si la configuration dit un autre algorithme, une autre longueur ou une autre utilisation que ceux de la clé, le plan est de **remplacer la clé**. Écrivez dans la configuration ce qu'est la clé. `prevent_destroy` l'arrête aussi."
 
 #: docs/terraform.md
 msgid "Destroying a resource, or replacing it, revokes the object if it is *Active* (Deactivate in KMIP 3.0) and destroys it on the server. KMIP has no way back. A server may deny it over KMIP 3.0 and allow it over 2.1, as Utimaco ESKM 8.54.9 does: the object and the state stay as they were, and with `kmip_version = \"2.1\"` in the provider it is destroyed. The plan warns with the identifier of each object, and there are three ways not to:"
-msgstr ""
+msgstr "Détruire une ressource, ou la remplacer, révoque l'objet s'il est *Active* (Deactivate dans KMIP 3.0) et le détruit sur le serveur. KMIP n'a pas de retour en arrière. Un serveur peut le refuser avec KMIP 3.0 et le permettre avec 2.1, comme le fait Utimaco ESKM 8.54.9 : l'objet et l'état restent tels qu'ils étaient, et avec `kmip_version = \"2.1\"` dans le provider il est détruit. Le plan avertit avec l'identifiant de chaque objet, et il y a trois façons de ne pas le faire :"
 
 #: docs/terraform.md
 msgid "Terraform refuses the whole plan."
-msgstr ""
+msgstr "Terraform refuse le plan entier."
 
 #: docs/terraform.md
 msgid "Every key that protects data"
-msgstr ""
+msgstr "Chaque clé qui protège des données"
 
 #: docs/terraform.md
 msgid "Terraform forgets the object, which stays on the server as it is. Apply it **before** the destroy: what counts is the state."
-msgstr ""
+msgstr "Terraform oublie l'objet, qui reste sur le serveur tel qu'il est. Appliquez-le **avant** de détruire : ce qui compte est l'état."
 
 #: docs/terraform.md
 msgid "Environments that go and whose keys stay"
-msgstr ""
+msgstr "Des environnements qui disparaissent et dont les clés restent"
 
 #: docs/terraform.md
 msgid "A `removed` block with `destroy = false`, or `terraform state rm`"
-msgstr ""
+msgstr "Un bloc `removed` avec `destroy = false`, ou `terraform state rm`"
 
 #: docs/terraform.md
 msgid "Takes one resource out of the state."
-msgstr ""
+msgstr "Sort une ressource de l'état."
 
 #: docs/terraform.md
 msgid "Once, to hand a key over"
-msgstr ""
+msgstr "Une fois, pour confier une clé à quelqu'un d'autre"
 
 #: docs/terraform.md
 msgid "To move to a new key while what the old one encrypted is still read, do not change the resource: write a second one, and take the first away when nothing needs it. The [envelope](1) and [crypto-agility](2) are for that move."
-msgstr ""
+msgstr "Pour passer à une nouvelle clé pendant que ce qu'a chiffré l'ancienne est encore lu, ne changez pas la ressource : écrivez-en une seconde, et enlevez la première quand rien n'en a plus besoin. L'[enveloppe](1) et la [crypto-agilité](2) sont là pour ce passage."
 
 #: docs/terraform.md
 msgid "No key is ever in the state, in a plan or in a log: the provider never asks for one. The state has identifiers, names, states and attributes."
-msgstr ""
+msgstr "Aucune clé n'est jamais dans l'état, dans un plan ou dans un log : le provider n'en demande jamais. L'état contient des identifiants, des noms, des états et des attributs."
 
 #: docs/terraform.md
 msgid "The value of a `kmip_secret_data` comes from you, and is a *write-only* argument (`value_wo`): Terraform gives it to the provider and writes it nowhere. So Terraform cannot see that it changed: raise `value_wo_version` with it. Give it from an ephemeral variable or an ephemeral resource, not written in the file."
-msgstr ""
+msgstr "La valeur d'un `kmip_secret_data` vient de vous, et c'est un argument *write-only* (`value_wo`) : Terraform la donne au provider et ne l'écrit nulle part. Terraform ne peut donc pas voir qu'elle a changé : augmentez `value_wo_version` avec elle. Donnez-la à partir d'une variable éphémère ou d'une ressource éphémère, pas écrite dans le fichier."
 
 #: docs/terraform.md
 msgid "What it does not have"
-msgstr ""
+msgstr "Ce qu'il n'a pas"
 
 #: docs/terraform.md
 msgid "Certificates, the registration of keys made elsewhere, an activation date, custom attributes that are not text and the public key as an output. The [command line](1) and the library do them."
-msgstr ""
+msgstr "Les certificats, l'enregistrement de clés créées ailleurs, une date d'activation, les attributs personnalisés qui ne sont pas du texte et la clé publique comme sortie. La [ligne de commande](1) et la bibliothèque le font."
 
 #: docs/terraform.md
 msgid "Build and test it"
-msgstr ""
+msgstr "Le compiler et le tester"
 
 #: docs/terraform.md
 msgid "The tests run the provider through Terraform's protocol against the fake server of the repository, without Terraform. One, `TestAcceptance`, runs `terraform` or `tofu` itself with the [examples](1) as they are, and is skipped if neither is in `PATH`; the workflow [`terraform.yml`](2) runs it with the oldest and the newest of both, and with the program of each platform as it is released."
-msgstr ""
+msgstr "Les tests exécutent le provider à travers le protocole de Terraform avec le serveur factice du dépôt, sans Terraform. L'un d'eux, `TestAcceptance`, lance `terraform` ou `tofu` lui-même avec les [exemples](1) tels quels, et est omis si aucun des deux n'est dans le `PATH` ; le workflow [`terraform.yml`](2) l'exécute avec la version la plus ancienne et la plus récente des deux, et avec le programme de chaque plateforme tel qu'il est publié."
 
 #: docs/terraform.md
 msgid "On 2026-12-24 the released file of 1.3.0 for `linux_amd64` was tried with OpenTofu 1.13.13 against Cosmian KMS 5.30.0, over KMIP 2.1, installed from the zip as [above](1). What this page says of its use works there, without a profile: the examples, with other names; a second plan with nothing to do; the changes in place and the replacements; the imports; what was revoked, destroyed or renamed outside; the three ways not to destroy; and pairs of RSA, P-256, P-384, P-521 and Ed25519. With the KMS stopped in the middle of an apply, what had been made was in the state, and the next apply made the rest and nothing twice (if the answer of the server is what is lost, [look first](2)). Two things to know of that server:"
-msgstr ""
+msgstr "Le 2026-12-24, le fichier publié de la 1.3.0 pour `linux_amd64` a été essayé avec OpenTofu 1.13.13 et Cosmian KMS 5.30.0, sur KMIP 2.1, installé depuis le zip comme [ci-dessus](1). Ce que cette page dit de son utilisation y marche, sans profil : les exemples, avec d'autres noms ; un second plan sans rien à faire ; les changements sur place et les remplacements ; les importations ; ce qui a été révoqué, détruit ou renommé ailleurs ; les trois façons de ne pas détruire ; et des paires RSA, P-256, P-384, P-521 et Ed25519. Avec le KMS arrêté au milieu d'un apply, ce qui avait été créé était dans l'état, et l'apply suivant a créé le reste et rien deux fois (si c'est la réponse du serveur qui s'est perdue, [regardez d'abord](2)). Deux choses à savoir de ce serveur :"
 
 #: docs/terraform.md
 msgid "Over `json-https` it needs `profile = \"Cosmian KMS 5.30.0\"`."
