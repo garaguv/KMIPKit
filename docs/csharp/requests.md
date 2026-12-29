@@ -9,8 +9,6 @@ on `Client` or `AsyncPool`. The [shortcuts](shortcuts.md)
 (`client.CreateAesKey(256).WithName("k").Send()`) build the same request objects
 for the 22 operations programs write most. Use the request form when:
 
-- calling an operation with no shortcut (*Query*, *Export*, *Import*, *Derive
-  Key*, *Check*, *Poll*...);
 - setting a field no shortcut covers, when `.With(req => ...)` on a shortcut is
   not simpler;
 - writing generic code over any operation with `client.Send(request)`;
@@ -96,7 +94,7 @@ value, as `Kmip.TagInVersion` does of a tag. `Kmip.TagWireName(tag)` and
 `Kmip.ValueWireName(tag, value)` give the name of JSON and XML; `Kmip.AllTags()` is
 every tag, and `Kmip.ValuesOf(tag)` every value of the enumeration a tag holds, or
 every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11
-(`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on.
+(`C_Initialize`, `OK`), which a message has as their number. `Kmip.ValueName`, `Kmip.TagName`, `Kmip.MaskDescribe` and `Kmip.TagInVersion` were there before; the rest is from 1.6.0 on.
 
 ### Identifiers
 

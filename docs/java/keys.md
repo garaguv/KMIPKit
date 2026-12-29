@@ -128,7 +128,7 @@ System.out.println("private key " + ec.privateKeyUniqueIdentifier());
 attribute for one key only.
 
 A key derived from another, here with PBKDF2 from a secret the server
-holds (*Derive Key* has no shortcut: the request form):
+holds (*Derive Key*, in the request form):
 
 ```java
 Item derivation = Item.structure(Tag.DERIVATION_PARAMETERS,
@@ -175,7 +175,7 @@ for (Item attribute : read) {
     System.out.println(attribute.describe());
 }
 
-// Which attributes the object has, without their values (no shortcut:
+// Which attributes the object has, without their values (in
 // the request form).
 List<Item> has = client.getAttributeList(new GetAttributeListRequest()
     .uniqueIdentifier(key)).attributeReferences();

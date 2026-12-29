@@ -348,8 +348,8 @@ class HandshakeApart {
 `incoming.socket()`, from 1.6.0 on, is the number of its socket (a file
 descriptor or, on Windows, a `SOCKET`), for an option that the listener has no
 setting for. Java has no socket made from a number: the system's `setsockopt` is
-called with `java.lang.foreign`. The socket stays the library's: it is not
-closed, read nor written, nor used after the handshake.
+called with `java.lang.foreign`. The socket stays the library's: do not close it, read from it or write to it,
+nor use it after the handshake.
 
 ### Behind a balancer
 

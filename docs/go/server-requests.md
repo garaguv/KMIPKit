@@ -421,8 +421,8 @@ says whether the handshake can no longer be made.
 
 `incoming.Fd()`, from 1.6.0 on, is the number of its socket, for
 `syscall.SetsockoptInt` of what the listener has no setting for. The socket
-stays the library's: it is not closed, read nor written, nor used after the
-handshake.
+stays the library's: do not close it, read from it or write to it,
+nor use it after the handshake.
 
 ### Behind a balancer
 

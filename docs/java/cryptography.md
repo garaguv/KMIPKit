@@ -126,8 +126,8 @@ byte[] mac = client.mac(key, message).send().macData();
 MacVerifyResponse checked = client.macVerify(key, message, mac).send();
 boolean authentic = checked.validityIndicator() == ValidityIndicator.VALID;
 
-// A digest: no key, the algorithm in the parameters. Hash and RNG Retrieve
-// have no shortcut: the request form.
+// A digest: no key, the algorithm in the parameters. In the
+// request form, as RNG Retrieve below.
 byte[] digest = client.hash(new HashRequest()
     .cryptographicParameters(new CryptographicParameters().hashingAlgorithm(HashingAlgorithm.SHA_256).item())
     .data(message)).data();
