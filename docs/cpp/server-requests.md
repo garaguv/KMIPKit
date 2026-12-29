@@ -287,8 +287,8 @@ connection is closed. The wait for the next message is not in it: that is
 
 `incoming.socket()`, from 1.6.0 on, is the number of its socket (a file
 descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener
-has no setting for. The socket stays the library's: it is not closed, read nor
-written, nor used after the handshake.
+has no setting for. The socket stays the library's: do not close it, read from it or write to it,
+nor use it after the handshake.
 
 ### Behind a balancer
 

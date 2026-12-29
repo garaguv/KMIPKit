@@ -15,8 +15,8 @@ of the KMS to what takes an `RSA` or an `ECDsa`, see
 
 The fragments assume a connected `client` and an Active `key`
 ([the life of a key](keys.md#the-life-of-a-key)). Each starts with a
-[shortcut](shortcuts.md); operations without shortcuts (*Hash*, *RNG Retrieve*,
-*Encapsulate*, *Decapsulate*) use the [request form](requests.md).
+[shortcut](shortcuts.md), but those of *Hash*, *RNG Retrieve*,
+*Encapsulate* and *Decapsulate*, which use the [request form](requests.md).
 
 ## Encrypt and decrypt
 

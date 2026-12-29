@@ -93,8 +93,7 @@ The other operations of an object's life: *Archive* and *Recover* move it
 to and from storage the server keeps apart, *Obliterate* (KMIP 3.0) removes
 even its record, *Check* asks whether it may be used for something, and
 *Obtain Lease* asks for a lease to use it. All are methods with the same
-shape, written with the request form as they have no shortcut
-([every operation](operations.md)). A key that was compromised is revoked
+shape ([every operation](operations.md)). A key that was compromised is revoked
 with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened,
 `kmipkit.WithCompromisedAt(seconds)`.
 
@@ -134,7 +133,7 @@ object, and some the client may change later.
 ```go
 func attributesOf(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) error {
 	// Which attributes it has: their names, as Attribute References.
-	// (Get Attribute List has no shortcut: the request form.)
+	// In the request form.
 	list, err := client.GetAttributeList(ctx, &kmipkit.GetAttributeListRequest{UniqueIdentifier: id})
 	if err != nil {
 		return err

@@ -336,8 +336,8 @@ static void ServeNext(Listener listener, Handler handler)
 `incoming.SocketHandle`, from 1.6.0 on, is the number of its socket, for an
 option that the listener has no setting for: `new Socket(new
 SafeSocketHandle(incoming.SocketHandle, ownsHandle: false))` has the methods.
-The socket stays the library's: it is not closed, read nor written, nor used
-after the handshake.
+The socket stays the library's: do not close it, read from it or write to it,
+nor use it after the handshake.
 
 ### Behind a balancer
 
