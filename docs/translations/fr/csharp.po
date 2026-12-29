@@ -1415,11 +1415,11 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind.InvalidRequest`, and nothing is sent. `AsyncPool.SendOperationAsync` does it without waiting, and `Batch.AddOperation` in a batch, whose answer `BatchResults.Payload` gives."
-msgstr ""
+msgstr "Les champs sont envoyés tels qu'ils sont donnés : la bibliothèque n'en vérifie aucun, et c'est le serveur qui dit ce qui est faux en eux. Le reste est comme dans la requête propre à l'opération : les informations d'identification, le hook de requêtes, si elle est renvoyée, et que la réponse porte sur l'objet que nomme la charge utile. Une opération que n'a pas la version de KMIP de la connexion, et un numéro qui n'est celui d'aucune opération, sont un `ErrorKind.InvalidRequest`, et rien n'est envoyé. `AsyncPool.SendOperationAsync` le fait sans attendre, et `Batch.AddOperation` dans un lot, dont `BatchResults.Payload` donne la réponse."
 
 #: docs/csharp/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.WithExchangeTimeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.ExchangeAsync` does it without waiting."
-msgstr ""
+msgstr "**Les informations d'identification du client ne sont pas ajoutées** : le message doit avoir les siennes, ou le serveur doit connaître le client par son certificat. Le message est envoyé tel quel, et la réponse n'est pas jugée : un refus du serveur est une réponse comme une autre, pas une exception. Ce qui appartient à la connexion vaut : ses limites de taille, ses limites de temps (`Call.WithExchangeTimeout` pour ce message), son encodage (une connexion en JSON ou en XML traduit les deux), sa réouverture quand elle s'est perdue, et la trace. Un message qui a peut-être atteint le serveur n'est jamais renvoyé. Le [hook de requêtes](1) le voit, et le laisse partir ou le refuse. `AsyncPool.ExchangeAsync` le fait sans attendre."
 
 #: docs/csharp/requests.md
 msgid "All identifiers follow C# PascalCase derived from the KMIP specification:"
@@ -1519,11 +1519,11 @@ msgstr ""
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`.WithVendorAttribute(name, value)` : le nom d'un [attribut de fournisseur](1) et sa valeur"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithName(privateName, publicName)`: a name for each key, since in KMIP a name is of one object only"
-msgstr ""
+msgstr "`.WithName(privateName, publicName)` : un nom pour chaque clé, puisque dans KMIP un nom n'est que d'un seul objet"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithAttribute(attributeTag)` or `.WithAttribute(referenceItem)`"
@@ -1679,7 +1679,7 @@ msgstr "Programme : [`KeyLifecycle.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(id, reason)` does the right thing in every state (below)."
-msgstr ""
+msgstr "Une clé est créée *Pre-Active* (personne ne peut encore l'utiliser), devient *Active*, et est révoquée (*Deactivated* ou *Compromised*) quand elle est mise hors service. KMIP ne détruit un objet que dans l'état *Pre-Active* ou *Deactivated* (KMIP 2.1 §6.1.15), et un objet *Compromised* devient *Destroyed Compromised* (le modèle d'états, §4.57) : une clé Active est donc d'abord retirée du service (*Revoke*, ou *Deactivate* en KMIP 3.0), ce qui fonctionne avec tous les serveurs. La bibliothèque ne vérifie pas l'état ; c'est le serveur qui le fait. Un serveur peut ne pas imposer la règle ; Cosmian KMS 5.30.0 l'impose (il refuse avec *Wrong Key Lifecycle State*, dans la [vérification](1)). KMIP ne dit pas que *Re-key* change l'état de l'ancienne clé : certains serveurs la laissent Deactivated après le Re-key (Cosmian KMS 5.30.0 le fait), et elle peut alors être détruite sans être révoquée. Cosmian KMS 5.30.0 refuse aussi de révoquer une clé qui est encore Pre-Active, sauf si la raison est une compromission. `client.Retire(id, reason)` fait ce qu'il faut dans tous les états (ci-dessous)."
 
 #: docs/csharp/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate(...)`), which 2.0 and 2.1 do not have. `client.Retire(...)` sends whichever is appropriate for the negotiated version."
