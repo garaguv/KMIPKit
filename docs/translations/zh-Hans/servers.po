@@ -195,7 +195,7 @@ msgstr "在程序用该厂商的读取方法要求之前，不对其中任何内
 
 #: docs/vendors.md
 msgid "In a trace, a preview and the text of an item, a product that is declared gives the names of its tags and of the values of its enumerations. A text or a number under a tag of a vendor is `(hidden)` there, declared or not ([what a trace never shows](1)): read it from the item."
-msgstr ""
+msgstr "在跟踪、预览和条目的文本中，已声明的产品会给出其标签的名称以及其枚举值的名称。厂商标签之下的文本或数字，无论是否已声明，在那里都是 `(hidden)`（[跟踪绝不显示什么](1)）：请从条目中读取它。"
 
 #: docs/vendors.md
 msgid "The version of the product"
@@ -2039,15 +2039,15 @@ msgstr "[C 库](1)，以及编译后的示例 [`kmipkit_probe.c`](2)"
 
 #: docs/probe.md
 msgid "[`kmipkit`](1), from 1.6.0 on"
-msgstr ""
+msgstr "[`kmipkit`](1)，自 1.6.0 起"
 
 #: docs/probe.md
 msgid "[`kmipkit probe`](1), with the connection of its other commands, and the options of this page after `--`"
-msgstr ""
+msgstr "[`kmipkit probe`](1)，使用与其他命令相同的连接选项，本页的选项放在 `--` 之后"
 
 #: docs/probe.md
 msgid "Nothing else."
-msgstr ""
+msgstr "没有别的。"
 
 #: docs/probe.md
 msgid "`cargo install --locked kmipkit-probe` ([crates.io](1))"
@@ -2323,11 +2323,11 @@ msgstr "清理会继续：任何 Ctrl-C 都不会中断它。该运行以已停�
 
 #: docs/probe.md
 msgid "With `--cleanup`, while no server has answered it"
-msgstr ""
+msgstr "使用 `--cleanup`，并且还没有服务器响应它"
 
 #: docs/probe.md
 msgid "It ends, from 1.6.0 on: nothing was changed yet. Once one has answered, the cleanup goes on to its end."
-msgstr ""
+msgstr "自 1.6.0 起，它会结束：此时还没有更改任何内容。一旦有服务器响应，清理会一直进行到结束。"
 
 #: docs/probe.md
 msgid "When the program ends"
@@ -2358,10 +2358,8 @@ msgid "**A ledger is not believed.** Time has passed and the file may have chang
 msgstr "**不会轻信台账。** 时间已经过去，文件也可能已改变，因此必须证明每个对象都属于探测工具：服务器必须说明它恰好具有台账中的名称而没有其他名称，并且类型相符。如果服务器给出另一个名称、没有名称、名称无法读取，或没有响应，则不触及该对象，报告会把它列在 *Objects that may be left* 之下。有一个例外：没有名称的证书，如果台账说它是证书，服务器也这样说，并且其主体就是探测工具所给的主体（`O=KMIPKit probe`，并以该名称作为 `CN`）。Cosmian KMS 5.30.0 不保留证书的名称，因此在那里就是这样证明一次运行的证书；如果证书是在该服务器没有读取主体时创建的，则无法证明，必须手工销毁。"
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "The ledger has the server of its run (the host, the two ports, the HTTPS path and the name its certificate is checked against), and `--cleanup` does nothing with the ledger of another: give them as they were then. It also has the transport, the version and the settings the run had found to work, which are tried first, so a server that does not read the standard forms is cleaned up too. If the port an object was made at does not answer, the other is asked, and there only an object proved to be the probe's counts: that it has none does not say that it is gone. Of a query in the HTTPS path, which may be a credential, the ledger has only a digest. On Unix, a ledger that is a symbolic link, that another user owns, or that others can write is refused."
 msgid "The ledger has the server of its run (the host, the two ports, the HTTPS path and the name its certificate is checked against), and `--cleanup` does nothing with the ledger of another: give them as they were then. It also has the transport, the version and the settings the run had found to work, which are tried first, so a server that does not read the standard forms is cleaned up too. If the port an object was made at does not answer, the other is asked, and there only an object proved to be the probe's counts: that it has none does not say that it is gone. A server that opens connections and answers nothing is asked at most 13 times, each waited for as [above](1). Of a query in the HTTPS path, which may be a credential, the ledger has only a digest, which no message nor report has. On Unix, a ledger that is a symbolic link, that another user owns, or that others can write is refused."
-msgstr "台账中有其运行所用的服务器（主机、两个端口、HTTPS 路径，以及检查证书所用的名称），`--cleanup` 不会处理属于另一台服务器的台账：请按当时的情况给出它们。台账中还有该次运行发现可用的传输方式、版本和设置，会首先尝试它们，因此不能读取标准形式的服务器也能清理。如果创建对象的端口没有响应，会询问另一个端口，在那里只有证明属于探测工具的对象才算数：那里没有它，并不说明它已消失。HTTPS 路径中的查询部分可能是凭据，台账中只保存其摘要。在 Unix 上，如果台账是符号链接、属于另一个用户，或他人可以写入，会遭到拒绝。"
+msgstr "台账中有其运行所用的服务器（主机、两个端口、HTTPS 路径，以及检查证书所用的名称），`--cleanup` 不会处理属于另一台服务器的台账：请按当时的情况给出它们。台账中还有该次运行发现可用的传输方式、版本和设置，会首先尝试它们，因此不能读取标准形式的服务器也能清理。如果创建对象的端口没有响应，会询问另一个端口，在那里只有证明属于探测工具的对象才算数：那里没有它，并不说明它已消失。对于会打开连接但什么也不响应的服务器，最多询问 13 次，每次等待的时间如[上文](1)所述。HTTPS 路径中的查询部分可能是凭据，台账中只保存其摘要，任何消息和报告都不含该摘要。在 Unix 上，如果台账是符号链接、属于另一个用户，或他人可以写入，会遭到拒绝。"
 
 #: docs/probe.md
 msgid "Without the ledger, `--cleanup --run 3f09c2b7` looks for the names of that run, from `kmipkit-probe-3f09c2b7-1` to `-32`. KMIP has no search by the start of a name, so the identifier of the run is needed; it is the first line the program prints. Here every object comes from *Locate*, so each one must be proved to be the probe's as above. The search is 33 requests, and a *Locate* can be slow on a server with hundreds of thousands of objects: each object is destroyed as soon as it is found, and the command can be given again if it was cut."
@@ -2404,10 +2402,8 @@ msgid "Also *Create Key Pair*, *Activate*, *Certify*"
 msgstr "还有 *Create Key Pair*、*Activate*、*Certify*"
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "An account of its own, with no access to other keys, is the safest. If the server refuses *Create*, the settings that need an object are not probed and the report says why; the rest is measured."
 msgid "An account of its own, with no access to other keys, is the safest. If the server refuses *Create*, the settings that need an object are not probed and the report says why; the rest is measured. So it is, from 1.6.0 on, if *Locate* gives more identifiers than the probe remembers, 64 MiB of them: it could not tell an object of its own from the others."
-msgstr "最安全的是使用一个专用账户，它不能访问其他密钥。如果服务器拒绝 *Create*，则不探测需要对象的设置，报告会说明原因；其余的照常实测。"
+msgstr "最安全的是使用一个专用账户，它不能访问其他密钥。如果服务器拒绝 *Create*，则不探测需要对象的设置，报告会说明原因；其余的照常实测。自 1.6.0 起，如果 *Locate* 给出的标识符超出探测工具能记住的数量（64 MiB 的标识符），也是如此：它将无法区分自己的对象和其他对象。"
 
 #: docs/probe.md
 msgid "Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them. No password is in any file the probe writes."
@@ -2690,10 +2686,8 @@ msgid "If the library already has a profile of that product and version, it does
 msgstr "如果库已有该产品和版本的 profile，就不会加载内容不同的另一个。报告会说明两者的不同之处。如果仍要试用你的，请用 `--product` 给它另一个名称。"
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`."
 msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`. A program with more rights than who started it (setuid) reads none of the variables, from 1.6.0 on."
-msgstr "连接的选项与 `kmipkit-verify` 的名称相同，此外还有一些。每个选项也可以在环境中给出：`--tls-port` 为 `KMIPKIT_PROBE_TLS_PORT`。标志优先。对于没有值的选项，其变量为 `1`、`true`、`yes` 或 `on`，或 `0`、`false`、`no` 或 `off`，不区分大小写；如果是其他内容或为空，命令会说明并且什么也不做。对于不对应任何选项或不是 UTF-8 的 `KMIPKIT_PROBE_...` 变量，以及缺少值的选项，也是如此（以 `--` 开头的值写成 `--product=--x`）：因为丢失的可能是 `--read-only`。"
+msgstr "连接的选项与 `kmipkit-verify` 的名称相同，此外还有一些。每个选项也可以在环境中给出：`--tls-port` 为 `KMIPKIT_PROBE_TLS_PORT`。标志优先。对于没有值的选项，其变量为 `1`、`true`、`yes` 或 `on`，或 `0`、`false`、`no` 或 `off`，不区分大小写；如果是其他内容或为空，命令会说明并且什么也不做。对于不对应任何选项或不是 UTF-8 的 `KMIPKIT_PROBE_...` 变量，以及缺少值的选项，也是如此（以 `--` 开头的值写成 `--product=--x`）：因为丢失的可能是 `--read-only`。自 1.6.0 起，如果程序的权限高于启动它的用户（setuid），则不读取其中任何变量。"
 
 #: docs/probe.md
 msgid "The server. The only one required."
@@ -5261,7 +5255,7 @@ msgstr "`tools` 在选项所指明的位置运行每个程序，使用本次运�
 
 #: verifications/README.md
 msgid "[`kmipkit`](1) makes, finds, revokes, retires and destroys a key, changes its attributes, takes keys and certificates from files and back, restores the backup of a key, encrypts, signs and makes tokens with keys of the server, seals and opens a file, gives a secret to a program, sends an operation written in a file, fetches a policy that the server keeps, and says what the server says of itself"
-msgstr ""
+msgstr "[`kmipkit`](1) 创建、查找、吊销、退役和销毁一个密钥，更改其属性，从文件取入密钥和证书并写回文件，恢复密钥的备份，用服务器的密钥加密、签名和制作令牌，密封和解封一个文件，把机密交给程序，发送写在文件中的操作，获取服务器保存的策略，并说明服务器对自身的描述"
 
 #: verifications/README.md
 msgid "[`kmipkit-probe`](1) writes a profile, and a connection with it works"
@@ -6640,10 +6634,8 @@ msgid "The examples of crypto-agility of every language (a policy, a store of a 
 msgstr "每种语言的密码敏捷性示例（策略、文件夹形式的存储、中央服务器、检查 KMS 能做什么、轮换、迁移、到期的证书）以及[信封加密](1)示例，针对已启动的服务器运行，使用 `DIR` 的证书；中央服务器的证书就是 KMS 的证书。按其文件头所说先进行构建。"
 
 #: verifications/cosmian/README.md
-#, fuzzy
-#| msgid "The workflow `interop.yml` runs that every night, then the suites that try what KMIPKit does with the server, and in another job `examples.sh` and `agility-examples.sh`: every example must end well. The eight programs must say the same of every check, and the summary of the Rust report must be the published one. When a change is meant to move it (a check added, a fix of the library), the report is made again in the same commit, and `cargo xtask server-pages --report` copies its tables and checks into [the page of the server](1):"
 msgid "The workflow `interop.yml` runs that every night, then the suites that try what KMIPKit does with the server, and in another job `examples.sh` and `agility-examples.sh`: every example must end well. `../check-examples.sh` runs the same two against the test server of the repository. The eight programs must say the same of every check, and the summary of the Rust report must be the published one. When a change is meant to move it (a check added, a fix of the library), the report is made again in the same commit, and `cargo xtask server-pages --report` copies its tables and checks into [the page of the server](1):"
-msgstr "工作流 `interop.yml` 每晚运行它，然后针对该服务器运行试用 KMIPKit 行为的各套件，并在另一个任务中运行 `examples.sh` 和 `agility-examples.sh`：每个示例都必须正常结束。八个程序对每项检查的结论必须相同，并且 Rust 报告的摘要必须与已发布的相同。如果某项更改本来就要改变它（增加了一项检查、修正了库），则在同一个提交中重新制作报告，并由 `cargo xtask server-pages --report` 把它的各表和各项检查复制到[该服务器的页面](1)："
+msgstr "工作流 `interop.yml` 每晚运行它，然后针对该服务器运行试用 KMIPKit 行为的各套件，并在另一个任务中运行 `examples.sh` 和 `agility-examples.sh`：每个示例都必须正常结束。`../check-examples.sh` 针对仓库的测试服务器运行同样的这两个脚本。八个程序对每项检查的结论必须相同，并且 Rust 报告的摘要必须与已发布的相同。如果某项更改本来就要改变它（增加了一项检查、修正了库），则在同一个提交中重新制作报告，并由 `cargo xtask server-pages --report` 把它的各表和各项检查复制到[该服务器的页面](1)："
 
 #: verifications/cosmian/README.md
 msgid "The server is reached by `127.0.0.1`, the only address the container listens on: by `localhost`, a system where that name also has `::1` would try the IPv6 check, and the summary would not be the published one."
