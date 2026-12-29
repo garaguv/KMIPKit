@@ -55,7 +55,7 @@ msgstr "Toutes les clés que le client peut voir, comparées aux politiques en v
 
 #: docs/rust/agility.md
 msgid "[Which certificates of the server end soon, and their renewal](1). They need no guard (from 1.2.0 on)."
-msgstr "[Quels certificats du serveur finissent bientôt, et leur renouvellement](1). Ils n'ont pas besoin de garde-fou (à partir de la 1.2.0)."
+msgstr "[Quels certificats du serveur expirent bientôt, et leur renouvellement](1). Ils n'ont pas besoin de garde-fou (à partir de la 1.2.0)."
 
 #: docs/rust/agility.md
 msgid "[What is in the KMS, without policies](1), and its CBOM with the certificates (from 1.3.0 on)."
@@ -1599,7 +1599,7 @@ msgstr "Ce qu'a fait une [rotation](1), et les clés que voit un client, aussi [
 
 #: docs/java/agility.md
 msgid "[Which certificates of the server end soon, and their renewal](1) (from 1.3.0 on)."
-msgstr "[Quels certificats du serveur finissent bientôt, et leur renouvellement](1) (à partir de la 1.3.0)."
+msgstr "[Quels certificats du serveur expirent bientôt, et leur renouvellement](1) (à partir de la 1.3.0)."
 
 #: docs/java/agility.md
 msgid "`Source`, `Connection`, `Store`, `Change` (its kind; `OTHER` for one of a later library), `Stored`"
@@ -1811,7 +1811,7 @@ msgstr "Sans options, chacun est aussi sûr que possible :"
 
 #: docs/java/agility.md
 msgid "Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries is wiped, but **not every `byte[]` it was in**: the core's package makes some, and the garbage collector may have copied any. They stay in the heap until it is used again."
-msgstr "Laisse le texte en clair venir dans ce programme et repartir. Il n'est jamais donné ni écrit dans un log, et la mémoire des bibliothèques C est effacée, mais **pas tous les `byte[]` où il était** : le paquet principal en crée, et le ramasse-miettes a pu copier n'importe lequel. Ils restent dans le tas jusqu'à ce qu'il soit réutilisé."
+msgstr "Laisse le texte en clair venir dans ce programme et repartir. Il n'est jamais donné ni écrit dans un log, et la mémoire des bibliothèques C est effacée, mais **pas tous les `byte[]` où il était** : le paquet principal en crée, et le ramasse-miettes a peut-être copié n'importe lequel. Ils restent dans le tas jusqu'à ce qu'il soit réutilisé."
 
 #: docs/java/agility.md
 msgid "Those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); without them, the key's own."
@@ -3391,7 +3391,7 @@ msgstr "Ce qu'a fait une [rotation](1), et les clés que voit un client, aussi [
 
 #: docs/go/agility.md
 msgid "[Which certificates of the server end soon, and their renewal](1) (from 1.2.0 on)."
-msgstr "[Quels certificats du serveur finissent bientôt, et leur renouvellement](1) (à partir de la 1.2.0)."
+msgstr "[Quels certificats du serveur expirent bientôt, et leur renouvellement](1) (à partir de la 1.2.0)."
 
 #: docs/go/agility.md
 msgid "Load a [server profile](1) into the agility library, for `Connection.ProfileProduct`. Each library has its own: one loaded with the core's `kmipkit.LoadProfileFile` is not seen here, so a program that needs one in both loads it in both."
@@ -3807,7 +3807,7 @@ msgstr "[Des politiques gardées hors du programme](1)."
 
 #: docs/node/agility.md
 msgid "[Which certificates of the server end soon, and their renewal](1)."
-msgstr "[Quels certificats du serveur finissent bientôt, et leur renouvellement](1)."
+msgstr "[Quels certificats du serveur expirent bientôt, et leur renouvellement](1)."
 
 #: docs/node/agility.md
 msgid "The keys a client sees, [without policies](1) (from 1.4.0 on) or [against those of a guard](2)."
@@ -4635,7 +4635,7 @@ msgstr "Les certificats dans le CBOM"
 
 #: docs/agility.md
 msgid "Certificates have a list of their own, with the date each one ends, and are renewed in another way: [Certificates](1), which says from which version. From 1.4.0 on (1.3.0 of Rust, C and Go) the CBOM can have them too. The program reads the list and gives it to the inventory, which writes both; if it does not, the CBOM has the keys only, as before:"
-msgstr "Les certificats ont leur propre liste, avec la date à laquelle finit chacun, et se renouvellent d'une autre façon : [Certificats](1), qui dit à partir de quelle version. À partir de la 1.4.0 (de la 1.3.0 pour Rust, C et Go), le CBOM peut les contenir aussi. Le programme lit la liste et la donne à l'inventaire, qui écrit les deux ; s'il ne le fait pas, le CBOM n'a que les clés, comme avant :"
+msgstr "Les certificats ont leur propre liste, avec la date à laquelle expire chacun, et se renouvellent d'une autre façon : [Certificats](1), qui dit à partir de quelle version. À partir de la 1.4.0 (de la 1.3.0 pour Rust, C et Go), le CBOM peut les contenir aussi. Le programme lit la liste et la donne à l'inventaire, qui écrit les deux ; s'il ne le fait pas, le CBOM n'a que les clés, comme avant :"
 
 #: docs/agility.md
 msgid "The CBOM with the certificates"
@@ -4671,7 +4671,7 @@ msgstr "`kmipkit:complete` n'est `true` que si toutes les clés et tous les cert
 
 #: docs/agility.md
 msgid "Whether it ends soon is not there: it depends on the day somebody asks. The date is."
-msgstr "S'il finit bientôt n'y est pas : cela dépend du jour où quelqu'un le demande. La date, si."
+msgstr "S'il expire bientôt n'y est pas : cela dépend du jour où quelqu'un le demande. La date, si."
 
 #: docs/agility.md
 msgid "The document follows the schema of CycloneDX 1.6 as we read it; the tests of the repository do not validate it against the schema."
@@ -4887,7 +4887,7 @@ msgstr "Une paire avec une clé *Compromised*, la privée ou la publique"
 
 #: docs/agility.md
 msgid "Anybody may have signed. *Revoke* changes one key of the pair, so the private one is looked for by the link of the public one. Nothing accepts it."
-msgstr "N'importe qui a pu signer. *Revoke* change une seule clé de la paire : la privée est donc cherchée par le lien de la publique. Rien ne permet de l'accepter."
+msgstr "N'importe qui a peut-être signé. *Revoke* change une seule clé de la paire : la privée est donc cherchée par le lien de la publique. Rien ne permet de l'accepter."
 
 #: docs/agility.md
 msgid "A public key whose private key the server does not say"
@@ -6223,7 +6223,7 @@ msgstr "SP 800-57 Part 1 Revision 5, mai 2020, avec SP 800-131A Revision 2"
 
 #: docs/agility/packs.md
 msgid "In the text, on 2026-12-22. Both are still in force; their next revisions are drafts"
-msgstr "Dans le texte, le 2026-12-22. Les deux sont toujours en vigueur ; leurs prochaines révisions sont des brouillons"
+msgstr "Dans le texte, le 2026-12-22. Les deux sont toujours en vigueur ; leurs prochaines révisions sont des projets"
 
 #: docs/agility/packs.md
 msgid "[CNSA 2.0](1): [`cnsa-2.0.yaml`](2)"
@@ -6231,11 +6231,11 @@ msgstr "[CNSA 2.0](1) : [`cnsa-2.0.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "The suite as two drafts of the NSA list it, of December 2026"
-msgstr "La suite telle que la listent deux brouillons de la NSA, de décembre 2026"
+msgstr "La suite telle que la listent deux projets de la NSA, de décembre 2026"
 
 #: docs/agility/packs.md
 msgid "The algorithms, in those drafts. **The dates, not in the NSA's text**: the FAQ could not be read, [nor its edition confirmed](1)"
-msgstr "Les algorithmes, dans ces brouillons. **Les dates, pas dans le texte de la NSA** : la FAQ n'a pas pu être lue, [ni son édition confirmée](1)"
+msgstr "Les algorithmes, dans ces projets. **Les dates, pas dans le texte de la NSA** : la FAQ n'a pas pu être lue, [ni son édition confirmée](1)"
 
 #: docs/agility/packs.md
 msgid "[ENS](1): [`ens.yaml`](2)"
@@ -6571,11 +6571,11 @@ msgstr "**Écrite d'après**"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[SP 800-57 Part 1 Revision 5](1), May 2020, the version in force on 2026-12-26. The [draft of Revision 6](2) (December 2025) is not final, and is not used."
-msgstr "[SP 800-57 Part 1 Revision 5](1), mai 2020, la version en vigueur le 2026-12-26. Le [brouillon de la Revision 6](2) (décembre 2025) n'est pas définitif, et n'est pas utilisé."
+msgstr "[SP 800-57 Part 1 Revision 5](1), mai 2020, la version en vigueur le 2026-12-26. Le [projet de la Revision 6](2) (décembre 2025) n'est pas définitif, et n'est pas utilisé."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[SP 800-131A Revision 2](1), March 2019, which SP 800-57 names for the approval status of each algorithm. In force on 2026-12-26; its [Revision 3](2) is a draft of October 2024, and is not used."
-msgstr "[SP 800-131A Revision 2](1), mars 2019, que SP 800-57 nomme pour l'état d'approbation de chaque algorithme. En vigueur le 2026-12-26 ; sa [Revision 3](2) est un brouillon d'octobre 2024, et n'est pas utilisée."
+msgstr "[SP 800-131A Revision 2](1), mars 2019, que SP 800-57 nomme pour l'état d'approbation de chaque algorithme. En vigueur le 2026-12-26 ; sa [Revision 3](2) est un projet d'octobre 2024, et n'est pas utilisée."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[FIPS 203, 204 and 205](1), August 2024: ML-KEM, ML-DSA and SLH-DSA came after Revision 5."
@@ -6851,7 +6851,7 @@ msgstr "**La FAQ de la NSA n'a pas été lue, et l'édition en vigueur n'a pas �
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**Checked on 2026-12-26 against**, for the algorithms, two Internet-Drafts by the NSA's Center for Cybersecurity Standards. They are drafts, not standards of the IETF:"
-msgstr "**Vérifiée le 2026-12-26**, pour les algorithmes, avec deux Internet-Drafts du Center for Cybersecurity Standards de la NSA. Ce sont des brouillons, pas des normes de l'IETF :"
+msgstr "**Vérifiée le 2026-12-26**, pour les algorithmes, avec deux Internet-Drafts du Center for Cybersecurity Standards de la NSA. Ce sont des projets, pas des normes de l'IETF :"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[the profile for certificates](1), version 08, 2 December 2026, whose list of the suite is ML-DSA-87, ML-KEM-1024, SHA-384 (or SHA-512), AES-256 and LMS/XMSS;"
@@ -6867,7 +6867,7 @@ msgstr "**La FAQ**, *The Commercial National Security Algorithm Suite 2.0 and Qu
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "the two drafts of the NSA cite the one of **December 2024** (2.1, say other pages);"
-msgstr "les deux brouillons de la NSA citent celle de **décembre 2024** (la 2.1, disent d'autres pages) ;"
+msgstr "les deux projets de la NSA citent celle de **décembre 2024** (la 2.1, disent d'autres pages) ;"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[Brandefense](1) and [KavachQ](2) cite a **version 2.2, October 2026**. Nothing of the NSA that says so was found."
@@ -7663,7 +7663,7 @@ msgstr "Le serveur interroge chaque programme"
 
 #: docs/agility/central-server.md
 msgid "*Query* with a *Message Extension*, not critical, of the vendor `kmipkit_agility`: one Text String (*Attribute Value*) of JSON, `{\"check\": <text>, \"policy\": <text>}`; `check` is the number of the question, in hexadecimal"
-msgstr "*Query* avec une *Message Extension*, non critique, du fournisseur `kmipkit_agility` : une seule Text String (*Attribute Value*) de JSON, `{\"check\": <text>, \"policy\": <text>}` ; `check` est le numéro de la question, en hexadécimal"
+msgstr "*Query* avec une *Message Extension*, non critique, du fournisseur `kmipkit_agility` : un seul Text String (*Attribute Value*) de JSON, `{\"check\": <text>, \"policy\": <text>}` ; `check` est le numéro de la question, en hexadécimal"
 
 #: docs/agility/central-server.md
 msgid "The program checks"
@@ -7951,7 +7951,7 @@ msgstr "`Guard::key` trouve la clé qui sert par son nom, `Guard::rotate` et `ro
 
 #: crates/kmipkit-agility/README.md
 msgid "`certificates` says which certificates of a KMIP server end soon, and `renew_certificate` renews one ([certificates](1)). They need no policy. Nor does the function `inventory`, which says what keys are in it; with both, `Inventory::cbom_with` writes a CycloneDX CBOM."
-msgstr "`certificates` dit quels certificats d'un serveur KMIP finissent bientôt, et `renew_certificate` en renouvelle un ([certificats](1)). Ils n'ont besoin d'aucune politique. La fonction `inventory` non plus, qui dit quelles clés il contient ; avec les deux, `Inventory::cbom_with` écrit un CBOM CycloneDX."
+msgstr "`certificates` dit quels certificats d'un serveur KMIP expirent bientôt, et `renew_certificate` en renouvelle un ([certificats](1)). Ils n'ont besoin d'aucune politique. La fonction `inventory` non plus, qui dit quelles clés il contient ; avec les deux, `Inventory::cbom_with` écrit un CBOM CycloneDX."
 
 #: crates/kmipkit-agility/README.md
 msgid "The package is optional: without it, KMIPKit sends exactly what it sends today. It is a guard rail for the program, not a security boundary."

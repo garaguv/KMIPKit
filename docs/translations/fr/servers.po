@@ -6171,7 +6171,7 @@ msgstr "Les lots, l'Asynchronous Indicator, la Maximum Response Size et la Clien
 
 #: verifications/csharp/README.md
 msgid "The package of crypto-agility, `bindings/csharp-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures, the certificates that end soon and one issued again ([what these rows are](1))"
-msgstr "Le paquet de crypto-agilité, `bindings/csharp-agility`, avec le serveur : des clés par recette, ce que les règles refusent, complètent et signalent, la marque, l'inventaire, une nouvelle version depuis un dossier, la rotation, la migration, chiffrer de nouveau, deux signatures, les certificats qui finissent bientôt et un certificat émis de nouveau ([ce que sont ces lignes](1))"
+msgstr "Le paquet de crypto-agilité, `bindings/csharp-agility`, avec le serveur : des clés par recette, ce que les règles refusent, complètent et signalent, la marque, l'inventaire, une nouvelle version depuis un dossier, la rotation, la migration, chiffrer de nouveau, deux signatures, les certificats qui expirent bientôt et un certificat émis de nouveau ([ce que sont ces lignes](1))"
 
 #: verifications/csharp/README.md
 msgid "Where the policies are kept: in the KMS, in a signed folder, and in a central server of this machine. .NET 8 has no Ed25519, so the key that signs them is ECDSA P-256"
@@ -6355,7 +6355,7 @@ msgstr "La crypto-agilité : où va le Name au Re-key, trouver la clé qui sert
 
 #: verifications/python/README.md
 msgid "The package of crypto-agility, `kmipkit_agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1)); from 1.3.0 on, the certificates that end soon and their renewal ([certificates](2))"
-msgstr "Le paquet de crypto-agilité, `kmipkit_agility`, avec le serveur : des clés par recette, ce que les règles refusent, complètent et signalent, la marque, l'inventaire, une nouvelle version depuis un dossier, la rotation, la migration, chiffrer de nouveau et deux signatures ([ce que sont ces lignes](1)) ; à partir de la 1.3.0, les certificats qui finissent bientôt et leur renouvellement ([certificats](2))"
+msgstr "Le paquet de crypto-agilité, `kmipkit_agility`, avec le serveur : des clés par recette, ce que les règles refusent, complètent et signalent, la marque, l'inventaire, une nouvelle version depuis un dossier, la rotation, la migration, chiffrer de nouveau et deux signatures ([ce que sont ces lignes](1)) ; à partir de la 1.3.0, les certificats qui expirent bientôt et leur renouvellement ([certificats](2))"
 
 #: verifications/python/README.md
 msgid "Where policies are kept: in the KMS, signed in a folder, in those of `--policy`, and in a central server that the program starts on its own machine"
