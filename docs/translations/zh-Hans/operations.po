@@ -10351,7 +10351,7 @@ msgstr "使用 ML-KEM 公钥。服务器保留共享秘密，程序把封装发�
 
 #: docs/go/operations/encapsulate.md
 msgid "The whole exchange between two ends, each with its own client. ML-KEM gives no error when the two secrets differ, so the sender also sends a MAC made with the secret, and the receiver accepts the secret only if it verifies that MAC."
-msgstr "两端之间的完整交换，各用自己的客户端。当两个秘密不同时，ML-KEM 不会给出错误，因此发送方还发送一个用秘密生成的 MAC，接收方只有在验证该 MAC 之后才接受秘密。"
+msgstr "两端之间的完整交换，各用自己的客户端。当两个秘密不同时，ML-KEM 不会给出错误，因此发送方还发送一个用秘密生成的 MAC，接收方只有在该 MAC 验证通过时才接受秘密。"
 
 #: docs/go/operations/decapsulate.md
 msgid "Decapsulate (Go)"
