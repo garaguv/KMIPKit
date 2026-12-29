@@ -198,7 +198,7 @@ true
 
 - What is read from an item is a copy: changing it does not change its
   parent, and the reverse. `item.clone()` copies the whole.
-- `item.equals(other)` compares tag, type and value all the way down; a *Big Integer* is its bytes, so `01` is not `00 01`. `===`
+- `item.equals(other)` compares tag, type and value all the way down. `===`
   compares the two objects.
 - `describe()`, `String(item)`, `console.log(item)` and `JSON.stringify(item)`
   show the size of a Byte String or a Big Integer, which may be a key, and

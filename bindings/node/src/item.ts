@@ -10,7 +10,7 @@ import { inspect } from 'node:util';
 
 import { Encoding, ItemType, Tag } from './constants.ts';
 import type { LinkType, Version } from './constants.ts';
-import { attempt, constantName, withArena } from './errors.ts';
+import { attempt, constantName, KmipError, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Owned } from './life.ts';
 import type { Arena, Pointer, Struct } from './native.ts';
@@ -673,11 +673,21 @@ export class Item {
     });
   }
 
-  /** Whether `other` is the same: the tag, the type and the value, and those of all that is inside,
-   * in the same order. A Big Integer is its bytes: `01` is not `00 01`, though TTLV may write both
-   * alike. */
+  /** Whether `other` is written with the same bytes. */
   equals(other: Item): boolean {
-    return other instanceof Item && lib().kmip_item_equal(this.handle, other.handle);
+    if (!(other instanceof Item)) return false;
+    const written: Buffer[] = [];
+    try {
+      written.push(this.encode(), other.encode());
+      return written[0]!.equals(written[1]!);
+    } catch (error) {
+      // An item that cannot be written is equal to none.
+      if (error instanceof KmipError) return false;
+      throw error;
+    } finally {
+      // They may hold a key.
+      for (const each of written) each.fill(0);
+    }
   }
 
   /** The item with its value, as people read it: `<Item State=PreActive>`. Tags and values by the

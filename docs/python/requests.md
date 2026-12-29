@@ -220,10 +220,6 @@ CryptographicParameters
 Encrypt | Decrypt
 ```
 
-Two items are equal (`==`) if their tag, type and value are, with all that is inside. A
-*Big Integer* is its bytes, so one of `01` is not equal to one of `00 01`; before 1.6.0 they
-were compared as TTLV writes them, which is what `encode()` gives.
-
 | To build | Use |
 |---|---|
 | A structure, with copies of the items given | `Item.structure(tag, *children)`; `item.add(*children)` adds more and returns the item |
