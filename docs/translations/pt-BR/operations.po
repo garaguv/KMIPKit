@@ -1274,7 +1274,7 @@ msgid "Makes the object Deactivated, with its *Deactivation Date* now. It may ha
 msgstr ""
 
 #: docs/rust/operations/deactivate.md
-msgid "A deactivated key no longer protects data, and can still decrypt or verify what it protected before."
+msgid "A deactivated key no longer protects data, and can still decrypt or verify what it protected before, if the server allows it."
 msgstr ""
 
 #: docs/rust/operations/deactivate.md
@@ -3175,6 +3175,10 @@ msgstr ""
 
 #: docs/rust/operations/pkcs11.md
 msgid "For programs that speak PKCS#11 to a module that is behind a KMIP server. The request has the number of the function and its parameters as bytes, encoded as the *PKCS#11 profile* of KMIP says; the answer, the output as bytes and the return code. The library carries them and does not read them."
+msgstr ""
+
+#: docs/rust/operations/pkcs11.md
+msgid "The number of each function and of each return code is a constant of the library. In JSON and XML both are written as that number, in hexadecimal, and read by their name in PKCS#11 too: `C_Initialize`, `OK`."
 msgstr ""
 
 #: docs/rust/operations/pkcs11.md
@@ -11231,10 +11235,6 @@ msgstr ""
 
 #: docs/node/operations/re-provision.md
 msgid "Asks the server for a new certificate for this client, from a PKCS#10 request (`certificateRequest`, in DER)."
-msgstr ""
-
-#: docs/node/operations/re-provision.md
-msgid "Changes the certificate of a client for one that an authority of yours has already issued. The program has the new file before it starts, so it cannot be left outside, and it closes the old connection only when another one works with the new certificate."
 msgstr ""
 
 #: docs/node/operations/discover-versions.md
