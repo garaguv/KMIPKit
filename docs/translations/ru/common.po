@@ -2863,7 +2863,7 @@ msgstr "Импорт и экспорт ключей"
 
 #: docs/rust/keys.md
 msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should never be let out."
-msgstr "**Получить, в открытом виде.** *Get* возвращает объект. Сервер выдаёт ключ, только если он извлекаемый и не помечен как чувствительный (sensitive); многие ключи выдавать нельзя никогда."
+msgstr "**Получить, в открытом виде.** *Get* возвращает объект. Сервер выдаёт ключ, только если он извлекаемый и не помечен как чувствительный (sensitive); многие ключи выдавать не следует никогда."
 
 #: docs/rust/keys.md
 msgid "A secret for the program's settings"

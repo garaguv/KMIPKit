@@ -863,7 +863,7 @@ msgstr "Результатом могут быть и *Secret Data*, напри�
 
 #: docs/rust/operations/join-split-key.md
 msgid "Destroy all the parts, the ones not used here too, if nobody has to rebuild the secret again. Keep them if they are the backup of the secret."
-msgstr "Уничтожьте все части, в том числе не использованные здесь, если больше никто не должен восстанавливать секрет. Сохраните их, если они служат его резервной копией."
+msgstr "Уничтожьте все части, в том числе не использованные здесь, если восстанавливать секрет больше никому не нужно. Сохраните их, если они служат его резервной копией."
 
 #: docs/rust/operations/join-split-key.md
 msgid "**Required.** *Object Type* to create from the parts."
@@ -3043,7 +3043,7 @@ msgstr "`client.set_endpoint_role(EndpointRole::Server)` отправляет т
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "**Required.** *Endpoint Role* the receiver should take."
-msgstr "**Обязательно.** *Endpoint Role*, которую должен принять получатель."
+msgstr "**Обязательно.** *Endpoint Role*, которую следует принять получателю."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "*Endpoint Role* the receiver took."
@@ -4959,7 +4959,7 @@ msgstr "Даёт серверу отдельное соединение для �
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "**Required.** *Endpoint Role* the receiver should take. Values of `EndpointRole`."
-msgstr "**Обязательно.** *Endpoint Role*, которую должен принять получатель. Значения `EndpointRole`."
+msgstr "**Обязательно.** *Endpoint Role*, которую следует принять получателю. Значения `EndpointRole`."
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "*Endpoint Role* the receiver took. Values of `EndpointRole`."
@@ -6663,7 +6663,7 @@ msgstr "Программа, которая хранит копии своих к
 
 #: docs/java/operations/server/notify.md
 msgid "The handler does not call the server: the connection it runs on is busy with the notification. A notification may be lost while nobody listens, so a copy should also have an end ([Obtain Lease](1))."
-msgstr "К серверу обработчик не обращается: соединение, на котором он выполняется, занято уведомлением. Пока никто не слушает, уведомление может потеряться, поэтому у копии должен быть и срок ([Obtain Lease](1))."
+msgstr "К серверу обработчик не обращается: соединение, на котором он выполняется, занято уведомлением. Пока никто не слушает, уведомление может потеряться, поэтому копии следует задать и срок ([Obtain Lease](1))."
 
 #: docs/java/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
@@ -9435,7 +9435,7 @@ msgstr "Меняет одно правило и сохраняет осталь�
 
 #: docs/python/operations/set-constraints.md
 msgid "Nobody else should change the rules between the reading and the writing: what they wrote would be lost, because KMIP has no way to lock them."
-msgstr "Между чтением и записью никто другой не должен менять правила: то, что он записал, было бы потеряно, потому что заблокировать их в KMIP нельзя."
+msgstr "Между чтением и записью никому другому не следует менять правила: то, что он записал, было бы потеряно, потому что заблокировать их в KMIP нельзя."
 
 #: docs/python/operations/set-defaults.md
 msgid "Set Defaults (Python)"

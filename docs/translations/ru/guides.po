@@ -3803,7 +3803,7 @@ msgstr "Сколько `pool.get()` ждёт, когда заняты все с�
 
 #: docs/configuration.md
 msgid "A request should fail instead of queueing behind the others."
-msgstr "Запрос должен завершиться ошибкой, а не стоять в очереди за другими."
+msgstr "Лучше, чтобы запрос завершился ошибкой, а не стоял в очереди за другими."
 
 #: docs/configuration.md
 msgid "One call can have its own `exchange_timeout`, instead of the connection's: `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout` in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that must end in two seconds on a client whose other calls may take minutes, or for one slow operation. A transport of the program's own limits one exchange only if it can (`limit_next_exchange`, with the case of each language): over another, a call that asks for it fails before it is sent. An asynchronous transport needs nothing: the client ends an exchange over it after the time of the call, or after 120 seconds."
@@ -4819,7 +4819,7 @@ msgstr "Как часто хранилище перечитывает свой �
 
 #: docs/configuration.md
 msgid "Policies should come into force by themselves."
-msgstr "Политики должны вступать в силу сами."
+msgstr "Нужно, чтобы политики вступали в силу сами."
 
 #: docs/configuration.md
 msgid "Rules no policy from outside can lower."
@@ -5323,7 +5323,7 @@ msgstr "[Откуда приходит ошибка](1)"
 
 #: docs/diagnostics.md
 msgid "What sort of failure it is, and what a program should do"
-msgstr "Что это за сбой и что должна делать программа"
+msgstr "Что это за сбой и что следует делать программе"
 
 #: docs/diagnostics.md
 msgid "[Error kinds](1)"
@@ -6627,7 +6627,7 @@ msgstr "размер пула — это сколько рукопожатий �
 
 #: docs/platform-keys.md
 msgid "[the timeouts](1) of the pool should be shorter than what a client of the server waits for;"
-msgstr "[тайм-ауты](1) пула должны быть короче, чем готов ждать клиент этого сервера;"
+msgstr "[тайм-ауты](1) пула следует делать короче, чем готов ждать клиент этого сервера;"
 
 #: docs/platform-keys.md
 msgid "while the KMS does not answer there are no new handshakes. The connections that are open go on."
@@ -7055,7 +7055,7 @@ msgstr "Ключи для лент"
 
 #: docs/tape.md
 msgid "From 1.6.0 on. An encrypted tape says which key it was written with in a few bytes of its own format, its *Key Associated Data* (KAD). KMIP has a profile for the program that makes those keys and finds them again, the *Tape Library Client* (KMIP Profiles, section 5.12, the same in KMIP 2.0, 2.1 and 3.0). Each key has to have the first of these attributes, and should have the second. KMIPKit writes both:"
-msgstr "Начиная с 1.6.0. Зашифрованная лента сообщает, каким ключом она записана, в нескольких байтах собственного формата — *Key Associated Data* (KAD). Для программы, которая создаёт такие ключи и потом их находит, в KMIP есть профиль *Tape Library Client* (KMIP Profiles, раздел 5.12, одинаковый в KMIP 2.0, 2.1 и 3.0). У каждого ключа должен быть первый из этих атрибутов и следует иметь второй. KMIPKit записывает оба:"
+msgstr "Начиная с 1.6.0. Зашифрованная лента сообщает, каким ключом она записана, в нескольких байтах собственного формата — *Key Associated Data* (KAD). Для программы, которая создаёт такие ключи и потом их находит, в KMIP есть профиль *Tape Library Client* (KMIP Profiles, раздел 5.12, одинаковый в KMIP 2.0, 2.1 и 3.0). Первый из этих атрибутов у каждого ключа должен быть обязательно, а второй — следует иметь. KMIPKit записывает оба:"
 
 #: docs/tape.md
 msgid "Attribute of the key"
@@ -8975,7 +8975,7 @@ msgstr "В сообщении не больше 2^32 сегментов: 256 TiB
 
 #: docs/envelope.md
 msgid "One KMS key should protect at most 2^32 data keys (one for each message, without reuse): its IVs are random, and that is the limit NIST SP 800-38D gives for them. Change to a new KMS key before."
-msgstr "Один ключ KMS должен защищать не больше 2^32 ключей данных (по одному на сообщение, без повторного использования): его IV случайны, и именно такой предел для них задаёт NIST SP 800-38D. Перейдите на новый ключ KMS раньше."
+msgstr "Одним ключом KMS следует защищать не больше 2^32 ключей данных (по одному на сообщение, без повторного использования): его IV случайны, и именно такой предел для них задаёт NIST SP 800-38D. Перейдите на новый ключ KMS раньше."
 
 #: docs/envelope.md
 msgid "Segments of 16 bytes to 16 MiB. The KMS key's identifier up to 1024 bytes."

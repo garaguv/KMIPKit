@@ -1203,319 +1203,319 @@ msgstr "**Что ещё защищено** правилами GitHub: ветки
 
 #: docs/evaluating/governance.md
 msgid "**Branch names are part of the model.** A pull request comes from a branch named `feature/`, `fix/`, `doc/`, `chore/`, `release/`, `hotfix/<package>-X.Y.Z` or `dependabot/`, and goes only where that name may go: a release branch, for instance, is a freeze that takes no feature. A required check, `branch names`, enforces it on `main`, on the `release/` and on the `hotfix/` branches: on a pull request that breaks the model it fails, and its log says the allowed names; it does not close the pull request. GitHub cannot refuse the name of a branch on this plan, so a branch of any name can still be pushed by someone with write access (only the maintainer today); it cannot be merged by a pull request. On the `release/` and `hotfix/` branches the maintainer can go around the check; on `main`, nobody ([what checks the names](1))."
-msgstr ""
+msgstr "**Имена веток — часть модели.** Pull request приходит из ветки с именем `feature/`, `fix/`, `doc/`, `chore/`, `release/`, `hotfix/<package>-X.Y.Z` или `dependabot/` и идёт только туда, куда может идти это имя: например, ветка релиза — это заморозка, которая не принимает новых возможностей. За этим следит обязательная проверка `branch names` в `main` и в ветках `release/` и `hotfix/`: для pull request, который нарушает модель, она завершается ошибкой, а её лог называет допустимые имена; сам pull request она не закрывает. На этом тарифе GitHub не может отклонить имя ветки, поэтому тот, у кого есть право записи (сегодня это только сопровождающий), по-прежнему может отправить ветку с любым именем; слить её через pull request нельзя. В ветках `release/` и `hotfix/` сопровождающий может обойти проверку; в `main` — никто ([что проверяет имена](1))."
 
 #: docs/evaluating/governance.md
 msgid "**Who reviews what** is in [`.github/CODEOWNERS`](1): one person today, written per area (the library, C, each binding but that of Node.js, the tables, the workflows) so that another can take one on."
-msgstr ""
+msgstr "**Кто что проверяет**, сказано в [`.github/CODEOWNERS`](1): сегодня это один человек, но записано по областям (библиотека, C, каждый биндинг, кроме Node.js, таблицы, workflow), чтобы какую-то из них мог взять на себя другой."
 
 #: docs/evaluating/governance.md
 msgid "**Contributors sign off** every commit (the [Developer Certificate of Origin](1), checked by CI); there is no contributor licence agreement. Everyone who takes part follows the [code of conduct](2) (the Contributor Covenant 2.1), reported privately through the repository's private reporting."
-msgstr ""
+msgstr "**Участники подписывают** каждый commit ([Developer Certificate of Origin](1), проверяется CI); лицензионного соглашения участника нет. Все, кто принимает участие, соблюдают [кодекс поведения](2) (Contributor Covenant 2.1), а о нарушениях сообщают конфиденциально, через закрытые сообщения репозитория."
 
 #: docs/evaluating/governance.md
 msgid "**The checks are many**, and they are the same for everyone: formatting, Clippy with warnings as errors, the tests on three systems, generated code compared with its sources, the dependency policy, the fuzzers, static analysis ([testing.md](1), [security](2))."
-msgstr ""
+msgstr "**Проверок много**, и они одинаковы для всех: форматирование, Clippy, где предупреждения считаются ошибками, тесты в трёх системах, сравнение сгенерированного кода с его источниками, политика зависимостей, фаззеры, статический анализ ([testing.md](1), [безопасность](2))."
 
 #: docs/evaluating/governance.md
 msgid "**Contributions** are welcome as pull requests; [CONTRIBUTING.md](1) has the rules."
-msgstr ""
+msgstr "**Изменения** приветствуются в виде pull request; правила — в [CONTRIBUTING.md](1)."
 
 #: docs/evaluating/governance.md
 msgid "How decisions are recorded"
-msgstr ""
+msgstr "Как записываются решения"
 
 #: docs/evaluating/governance.md
 msgid "Every decision that shapes the library has a record in [`docs/decisions/`](1): the context, what was decided and what follows from it; [the index](2) lists them. A record is never rewritten to change a decision: a new one supersedes it and both stay, so the history of why is in the repository, not in someone's head."
-msgstr ""
+msgstr "О каждом решении, которое определяет устройство библиотеки, есть запись в [`docs/decisions/`](1): контекст, что решено и что из этого следует; все они перечислены в [указателе](2). Запись никогда не переписывают, чтобы изменить решение: её заменяет новая, и обе остаются, поэтому история причин хранится в репозитории, а не в чьей-то голове."
 
 #: docs/evaluating/governance.md
 msgid "Decisions about one server are recorded apart: each difference found between a server and the standard, with the evidence and what was done about it, in [`docs/interop/`](1), and each piece of code written for one server is marked where it is ([interop.md](2))."
-msgstr ""
+msgstr "Решения об отдельном сервере записаны отдельно: каждое найденное отличие сервера от стандарта, с подтверждением и тем, что с ним сделано, — в [`docs/interop/`](1), а каждый фрагмент кода, написанный для одного сервера, помечен там, где он находится ([interop.md](2))."
 
 #: docs/evaluating/governance.md
 msgid "Releases and versions"
-msgstr ""
+msgstr "Релизы и версии"
 
 #: docs/evaluating/governance.md
 msgid "What exists today ([versions and releases](1) has all of it; the reasons are in [decision 0021](2)):"
-msgstr ""
+msgstr "Что есть сегодня (всё это описано на странице [версии и релизы](1); причины — в [решении 0021](2)):"
 
 #: docs/evaluating/governance.md
 msgid "One per package, each with its own tag: the Rust crate (`rust-vX.Y.Z`), the C library `kmipkit_c` (`c-vX.Y.Z`), Java (`java-vX.Y.Z`), C# (`csharp-vX.Y.Z`), C++ (`cpp-vX.Y.Z`), Python (`python-vX.Y.Z`), the Go module (`bindings/go/vX.Y.Z`), the profile probe (`probe-vX.Y.Z`) and crypto-agility in each language (`rust-agility-vX.Y.Z` and so on); [the whole list](1). Semantic Versioning, by compatibility."
-msgstr ""
+msgstr "По одной на пакет, у каждого свой тег: крейт Rust (`rust-vX.Y.Z`), библиотека C `kmipkit_c` (`c-vX.Y.Z`), Java (`java-vX.Y.Z`), C# (`csharp-vX.Y.Z`), C++ (`cpp-vX.Y.Z`), Python (`python-vX.Y.Z`), модуль Go (`bindings/go/vX.Y.Z`), зонд профилей (`probe-vX.Y.Z`) и криптогибкость на каждом языке (`rust-agility-vX.Y.Z` и так далее); [весь список](1). Semantic Versioning, по совместимости."
 
 #: docs/evaluating/governance.md
 msgid "The C library's binary interface"
-msgstr ""
+msgstr "Двоичный интерфейс библиотеки C"
 
 #: docs/evaluating/governance.md
 msgid "An ABI number of its own, `2` from 1.5.0 on and `1` before (`KMIP_ABI_VERSION`, `kmip_abi_version()`). It changes only when a program built against an older header could no longer use the library; CI checks it, and every binding refuses a library of another ABI."
-msgstr ""
+msgstr "Собственный номер ABI: `2` начиная с 1.5.0 и `1` раньше (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Он меняется, только когда программа, собранная с более старым заголовочным файлом, больше не могла бы использовать библиотеку; это проверяет CI, а каждый биндинг отказывается от библиотеки с другим ABI."
 
 #: docs/evaluating/governance.md
 msgid "Tags and releases"
-msgstr ""
+msgstr "Теги и релизы"
 
 #: docs/evaluating/governance.md
 msgid "1.5.1, of all but the plugins of the editors; before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](1), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted."
-msgstr ""
+msgstr "1.5.1, для всех, кроме плагинов для редакторов; до него — 1.5.0 каждого пакета и 1.4.0, 1.3.0, 1.2.0 и 1.1.0 большинства из них; 1.0.0 первых пятнадцати; от 0.1.0 до 0.4.0 для Rust, C, Java, Python и Go и 0.1.0 и 0.2.0 зонда профилей. Релизы собирает workflow [`release.yml`](1) из commit, у которого пройдены все проверки, в `main` или в ветке `release/` либо `hotfix/`; первый релиз каждого пакета запускали вручную, следующие запускаются сами. Теги релизов защищены: их никогда не перемещают и не удаляют."
 
 #: docs/evaluating/governance.md
 msgid "What a release has"
-msgstr ""
+msgstr "Что есть в релизе"
 
 #: docs/evaluating/governance.md
 msgid "From KMIPKit 1.4.0 on, the files of every package in [one release](1); before, a release for each package. Checksums, an SBOM (the two editor plugins, after 1.2.0) and a build provenance attestation of each file ([what a release contains](2))."
-msgstr ""
+msgstr "Начиная с KMIPKit 1.4.0 файлы всех пакетов — в [одном релизе](1); раньше у каждого пакета был свой. Контрольные суммы, SBOM (у двух плагинов для редакторов — после 1.2.0) и аттестация происхождения сборки для каждого файла ([что содержит релиз](2))."
 
 #: docs/evaluating/governance.md
 msgid "Published packages"
-msgstr ""
+msgstr "Опубликованные пакеты"
 
 #: docs/evaluating/governance.md
 msgid "The crate `kmipkit` on crates.io, `io.github.kmipkit:kmipkit` on Maven Central, `kmipkit` on PyPI, `KmipKit` on NuGet, and crypto-agility next to each, published with each release by the release workflow after the maintainer approved each job; `kmipkit` and `kmipkit-agility` on npm, whose first version, 1.3.0, was published by hand; the image for Kubernetes on `ghcr.io`; the Go module is fetched by its tag; the C library, the sources of the C++ binding, the Terraform provider, the PKCS#11 module and the plugins of the editors are the files of their GitHub releases ([registries](1))."
-msgstr ""
+msgstr "Крейт `kmipkit` в crates.io, `io.github.kmipkit:kmipkit` в Maven Central, `kmipkit` в PyPI, `KmipKit` в NuGet и рядом с каждым — криптогибкость; с каждым релизом их публикует workflow релиза, после того как сопровождающий одобрил каждое задание; `kmipkit` и `kmipkit-agility` в npm, первую версию которых, 1.3.0, опубликовали вручную; образ для Kubernetes в `ghcr.io`; модуль Go берётся по его тегу; библиотека C, исходный код биндинга C++, провайдер Terraform, модуль PKCS#11 и плагины для редакторов — это файлы их релизов на GitHub ([реестры](1))."
 
 #: docs/evaluating/governance.md
 msgid "One per package, `CHANGELOG.md` next to its version: a section per release, and what is not released yet under *Unreleased*."
-msgstr ""
+msgstr "По одному на пакет, `CHANGELOG.md` рядом с его версией: раздел на каждый релиз, а то, что ещё не выпущено, — в *Unreleased*."
 
 #: docs/evaluating/governance.md
 msgid "Branches"
-msgstr ""
+msgstr "Ветки"
 
 #: docs/evaluating/governance.md
 msgid "`main`. A release can be stabilised on a branch `release/<package>-X.Y.Z` (one package) or `release/<name>` (several), and a published version fixed on `hotfix/<package>-X.Y.Z`, cut from its tag; all are kept and protected ([branching](1)). Changes come on `feature/`, `fix/`, `doc/` and `chore/` branches. No long-term-support branch: an older line is fixed, when it is, from its tag."
-msgstr ""
+msgstr "`main`. Релиз можно стабилизировать в ветке `release/<package>-X.Y.Z` (один пакет) или `release/<name>` (несколько), а опубликованную версию — исправить в `hotfix/<package>-X.Y.Z`, созданной от её тега; все они сохраняются и защищены ([ветки](1)). Изменения приходят в ветках `feature/`, `fix/`, `doc/` и `chore/`. Ветки с долгосрочной поддержкой нет: старая линия, если её исправляют, исправляется от своего тега."
 
 #: docs/evaluating/governance.md
 msgid "Release process"
-msgstr ""
+msgstr "Процесс выпуска"
 
 #: docs/evaluating/governance.md
 msgid "Written: [making a release](1)."
-msgstr ""
+msgstr "Описан: [как сделать релиз](1)."
 
 #: docs/evaluating/governance.md
 msgid "If you evaluate or use a release, record its version; if you use a commit between releases, record the commit you built ([how](1))."
-msgstr ""
+msgstr "Если вы оцениваете или используете релиз, запишите его версию; если commit между релизами — запишите commit, который вы собрали ([как](1))."
 
 #: docs/evaluating/governance.md
 msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language, but for 1.5.0, the one exception ([releases](1)); what is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
-msgstr ""
+msgstr "Начиная с 1.0.0 программы, на любом языке, ломает только релиз MAJOR, кроме 1.5.0, единственного исключения ([релизы](1)); об устаревшем сообщается за один MINOR до удаления. Между двумя релизами интерфейс `main` может меняться от commit к commit. Что не меняется никогда или проверяется машиной:"
 
 #: docs/evaluating/governance.md
 msgid "The promise"
-msgstr ""
+msgstr "Обещание"
 
 #: docs/evaluating/governance.md
 msgid "Where it is written"
-msgstr ""
+msgstr "Где оно записано"
 
 #: docs/evaluating/governance.md
 msgid "The number of each kind of error (`ErrorKind`, the statuses of C and of every binding)"
-msgstr ""
+msgstr "Номер каждого вида ошибки (`ErrorKind`, статусы C и каждого биндинга)"
 
 #: docs/evaluating/governance.md
 msgid "Never changes, never reused; a new kind gets the next number."
-msgstr ""
+msgstr "Никогда не меняется и не используется повторно; новый вид получает следующий номер."
 
 #: docs/evaluating/governance.md
 msgid "[Decision 0018](1); a test holds the list."
-msgstr ""
+msgstr "[Решение 0018](1); список хранит тест."
 
 #: docs/evaluating/governance.md
 msgid "The names of KMIP's things"
-msgstr ""
+msgstr "Имена понятий KMIP"
 
 #: docs/evaluating/governance.md
 msgid "They are the specification's, generated from its tables. They change only if the specification does."
-msgstr ""
+msgstr "Они взяты из спецификации и генерируются из её таблиц. Меняются, только если меняется она."
 
 #: docs/evaluating/governance.md
 msgid "What is sent on the wire by default"
-msgstr ""
+msgstr "Что передаётся по умолчанию"
 
 #: docs/evaluating/governance.md
 msgid "What KMIP says. Anything a particular server needs is an option that is off by default, never a change of the default."
-msgstr ""
+msgstr "То, что говорит KMIP. Всё, что нужно конкретному серверу, — это параметр, по умолчанию выключенный, и никогда не изменение значения по умолчанию."
 
 #: docs/evaluating/governance.md
 msgid "[Decision 0013](1)"
-msgstr ""
+msgstr "[Решение 0013](1)"
 
 #: docs/evaluating/governance.md
 msgid "The C ABI, from the first release on"
-msgstr ""
+msgstr "C ABI, начиная с первого релиза"
 
 #: docs/evaluating/governance.md
 msgid "Numbers of statuses and constants never change; a structure only grows at its end; a function keeps its signature."
-msgstr ""
+msgstr "Номера статусов и констант никогда не меняются; структура растёт только в конце; функция сохраняет сигнатуру."
 
 #: docs/evaluating/governance.md
 msgid "The ABI number of the C library"
-msgstr ""
+msgstr "Номер ABI библиотеки C"
 
 #: docs/evaluating/governance.md
 msgid "Changes only when a program built against an older header could no longer use the library. `cargo xtask ffi --since <old abi.txt>` fails a break under the same number, and the release workflow runs it against the last C release; every binding refuses a library of another ABI."
-msgstr ""
+msgstr "Меняется, только когда программа, собранная с более старым заголовочным файлом, больше не могла бы использовать библиотеку. `cargo xtask ffi --since <old abi.txt>` завершается ошибкой при нарушении совместимости под тем же номером, а workflow релиза сравнивает с последним релизом C; каждый биндинг отказывается от библиотеки с другим ABI."
 
 #: docs/evaluating/governance.md
 msgid "[Releases](1); [decision 0021](2)"
-msgstr ""
+msgstr "[Релизы](1); [решение 0021](2)"
 
 #: docs/evaluating/governance.md
 msgid "1.94, built on every change."
-msgstr ""
+msgstr "1.94, собирается при каждом изменении."
 
 #: docs/evaluating/governance.md
 msgid "`rust-version` in `Cargo.toml`; `msrv` in `ci.yml`"
-msgstr ""
+msgstr "`rust-version` в `Cargo.toml`; `msrv` в `ci.yml`"
 
 #: docs/evaluating/governance.md
 msgid "What is not promised: that a program written for 0.x builds with 1.0.0 (each guide says what changed); when the minimum Rust, Java, .NET, C++, Python, Go or Node.js version may be raised; anything about KMIP 3.0 beyond following the standard, which is itself still a draft. What each language's guide says about its own interface is under \"Stability\" there: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "Чего не обещается: что программа, написанная для 0.x, собирается с 1.0.0 (что изменилось, говорит каждое руководство); когда может повыситься минимальная версия Rust, Java, .NET, C++, Python, Go или Node.js; чего-либо о KMIP 3.0, кроме следования стандарту, который сам ещё черновик. Что говорит о собственном интерфейсе руководство каждого языка, сказано там в разделе «Стабильность»: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: docs/evaluating/governance.md
 msgid "Support"
-msgstr ""
+msgstr "Поддержка"
 
 #: docs/evaluating/governance.md
 msgid "**Questions and bugs:** the issue tracker of the repository on GitHub. The maintainer answers when he can."
-msgstr ""
+msgstr "**Вопросы и ошибки:** трекер issue репозитория на GitHub. Сопровождающий отвечает, когда может."
 
 #: docs/evaluating/governance.md
 msgid "**Vulnerabilities:** privately, see [`SECURITY.md`](1)."
-msgstr ""
+msgstr "**Уязвимости:** конфиденциально, см. [`SECURITY.md`](1)."
 
 #: docs/evaluating/governance.md
 msgid "**Which versions:** the latest release of each package gets fixes, as a PATCH of its latest MINOR; no backports to older MINORs ([what is supported](1))."
-msgstr ""
+msgstr "**Какие версии:** исправления получает последний релиз каждого пакета, в виде PATCH его последнего MINOR; в более старые MINOR они не переносятся ([что поддерживается](1))."
 
 #: docs/evaluating/governance.md
 msgid "**What there is not:** paid support, a support contract, guaranteed response or fix times, a mailing list, a chat, security patches for old versions."
-msgstr ""
+msgstr "**Чего нет:** платной поддержки, договора поддержки, гарантированных сроков ответа или исправления, списка рассылки, чата, исправлений безопасности для старых версий."
 
 #: docs/evaluating/governance.md
 msgid "If your policy requires a supplier with a contract behind a dependency, this project does not meet it today."
-msgstr ""
+msgstr "Если ваша политика требует, чтобы за зависимостью стоял поставщик с договором, сегодня этот проект ей не соответствует."
 
 #: docs/evaluating/governance.md
 msgid "Which servers it is known to work with"
-msgstr ""
+msgstr "С какими серверами она заведомо работает"
 
 #: docs/evaluating/governance.md
 msgid "Three: Cosmian KMS 5.30.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
-msgstr ""
+msgstr "С тремя: Cosmian KMS 5.30.0 (KMIP 2.0 и 2.1, TTLV и JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 и 3.0, TTLV) и лабораторный сервер KMIP PQCToday 0.17.0 (KMIP 3.0, TTLV); каждое найденное отличие записано ([interop](1)). С любым другим сервером библиотека делает то, что говорит стандарт, но этот сервер не проверяли. Программа, которая выполняла верификацию, есть в репозитории, чтобы вы могли, прежде чем решать, запустить её на своём: одна команда — один отчёт ([`verifications/`](2))."
 
 #: docs/evaluating/governance.md
 msgid "Privacy and telemetry"
-msgstr ""
+msgstr "Конфиденциальность и телеметрия"
 
 #: docs/evaluating/governance.md
 msgid "**No telemetry.** The library collects nothing and reports nothing, to the project or to anyone."
-msgstr ""
+msgstr "**Никакой телеметрии.** Библиотека ничего не собирает и никому ничего не сообщает, в том числе проекту."
 
 #: docs/evaluating/governance.md
 msgid "**Network.** It opens connections to the host and port the program gives it, and to nothing else. It listens only if the program starts a listener, on the address the program gives. It makes no other request: no update check, no download."
-msgstr ""
+msgstr "**Сеть.** Она открывает соединения с хостом и портом, которые ей указала программа, и ни с чем другим. Слушает она, только если программа запускает слушателя, по адресу, который указала программа. Других запросов не делает: ни проверки обновлений, ни загрузок."
 
 #: docs/evaluating/governance.md
 msgid "**Files.** It reads and writes only files the program names: it reads the certificate, key and PKCS#12 files, and the [profiles](1) it is told to load (OpenSSL reads the system's authorities, if it is given no others); it reads and writes the files that [envelope encryption](2) seals, opens or rewraps (each result is written first in a temporary file beside it), and the journal of a [move of keys between servers](3). It also writes the file `KMIPKIT_LOG_FILE` names for its logs, if they are turned on, and, when a program runs [the probe](4), its ledger where the program says (its command writes the profile and the report too, in `--out`)."
-msgstr ""
+msgstr "**Файлы.** Она читает и записывает только те файлы, которые называет программа: читает файлы сертификатов, ключей и PKCS#12 и [профили](1), которые ей велено загрузить (если другие центры сертификации не указаны, OpenSSL читает системные); читает и записывает файлы, которые запечатывает, открывает или переобёртывает [конвертное шифрование](2) (каждый результат сначала пишется во временный файл рядом), и журнал [переноса ключей между серверами](3). Она также пишет логи в файл, который называет `KMIPKIT_LOG_FILE`, если они включены, а когда программа запускает [зонд](4) — его ведомость туда, куда скажет программа (его команда записывает ещё профиль и отчёт, в `--out`)."
 
 #: docs/evaluating/governance.md
 msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
-msgstr ""
+msgstr "**Окружение.** Библиотека Rust сама не читает ни одной переменной окружения. Библиотека C, а через неё и каждый язык, читает `KMIPKIT_LOG` и `KMIPKIT_LOG_FILE`, которые включают её логи; команда зонда берёт свои параметры из `KMIPKIT_PROBE_*`. Биндинги читают то, что описано в их документации, чтобы найти нативную библиотеку (например, `KMIPKIT_LIBRARY` в Python)."
 
 #: docs/evaluating/governance.md
 msgid "**Logs.** Off by default; turned on by the program or by `KMIPKIT_LOG`, they go to the program's logger, the standard error or a file, never over the network, and carry no key, password or data ([diagnostics](1)). What it gives a program to log hides key material ([security](2))."
-msgstr ""
+msgstr "**Логи.** По умолчанию выключены; если их включает программа или `KMIPKIT_LOG`, они идут в логгер программы, стандартный поток ошибок или файл, но никогда — по сети, и не содержат ключей, паролей или данных ([диагностика](1)). В том, что она даёт программе для лога, ключевой материал скрыт ([безопасность](2))."
 
 #: docs/evaluating/governance.md
 msgid "These can be checked in the source: all network access of the Rust library is in `crates/kmipkit/src/transport/`, and so is the reading of certificates and keys; the other files are in `profiles/loaded.rs`, `envelope.rs` and `transfer.rs` of `crates/kmipkit/src/`. The C library adds the file of the logs (`crates/kmipkit-probe/src/logs/`, which it shares) and the files of the probe (`crates/kmipkit-probe/src/`)."
-msgstr ""
+msgstr "Это можно проверить по исходному коду: весь доступ библиотеки Rust к сети находится в `crates/kmipkit/src/transport/`, как и чтение сертификатов и ключей; остальные файлы — в `profiles/loaded.rs`, `envelope.rs` и `transfer.rs` из `crates/kmipkit/src/`. Библиотека C добавляет файл логов (`crates/kmipkit-probe/src/logs/`, общий с ней) и файлы зонда (`crates/kmipkit-probe/src/`)."
 
 #: docs/evaluating/governance.md
 msgid "The verification programs are different by purpose: they talk to the server you point them at and write a report in the directory you choose."
-msgstr ""
+msgstr "Программы верификации по назначению другие: они обращаются к серверу, который вы им указали, и записывают отчёт в выбранный вами каталог."
 
 #: docs/performance.md
 msgid "Performance"
-msgstr ""
+msgstr "Производительность"
 
 #: docs/performance.md
 msgid "How fast KMIPKit is, and where the time of a call goes: in the library, in TLS and the network, or in the server. Everything here was measured with `kmipkit-bench` (`crates/kmipkit-bench`), which anyone can run again ([below](1))."
-msgstr ""
+msgstr "Насколько быстр KMIPKit и на что уходит время вызова: на библиотеку, на TLS и сеть или на сервер. Всё здесь измерено с помощью `kmipkit-bench` (`crates/kmipkit-bench`), который любой может запустить снова ([ниже](1))."
 
 #: docs/performance.md
 msgid "**Measured on 2026-12-12 on two small machines of AWS** (us-east-1, one availability zone): the client a `c7i-flex.large` and the server a `m7i-flex.large`, 2 virtual processors each (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 built in release. Two runs gave the same numbers within a few percent. With 2 processors on each side, the rows with many connections at once show the limit of the machines, not of the library; [run it](1) on bigger ones to see more."
-msgstr ""
+msgstr "**Измерено 2026-12-12 на двух небольших машинах AWS** (us-east-1, одна зона доступности): клиент — `c7i-flex.large`, а сервер — `m7i-flex.large`, по 2 виртуальных процессора (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0, собранный в режиме release. Два прогона дали одинаковые числа с разницей в несколько процентов. При 2 процессорах с каждой стороны строки, где много соединений сразу, показывают предел машин, а не библиотеки; чтобы увидеть больше, [запустите](1) на более крупных."
 
 #: docs/performance.md
 msgid "Three ways of measuring"
-msgstr ""
+msgstr "Три способа измерения"
 
 #: docs/performance.md
 msgid "A call to a KMS takes the time of the library, of TLS and the network, and of the server. To tell them apart, the same calls are measured three ways:"
-msgstr ""
+msgstr "Вызов KMS складывается из времени библиотеки, TLS с сетью и сервера. Чтобы их различить, одни и те же вызовы измеряются тремя способами:"
 
 #: docs/performance.md
 msgid "What answers"
-msgstr ""
+msgstr "Что отвечает"
 
 #: docs/performance.md
 msgid "What is measured"
-msgstr ""
+msgstr "Что измеряется"
 
 #: docs/performance.md
 msgid "**Without a network**"
-msgstr ""
+msgstr "**Без сети**"
 
 #: docs/performance.md
 msgid "A server in the same process, which answers at once from a cache"
-msgstr ""
+msgstr "Сервер в том же процессе, который сразу отвечает из кеша"
 
 #: docs/performance.md
 msgid "The library alone: building the request, writing it, reading the response, checking it"
-msgstr ""
+msgstr "Только библиотека: создание запроса, его запись, чтение ответа, его проверка"
 
 #: docs/performance.md
 msgid "**An instant server**"
-msgstr ""
+msgstr "**Мгновенный сервер**"
 
 #: docs/performance.md
 msgid "`kmipkit-bench`'s own server, over TLS, on the other machine, which answers at once from a cache"
-msgstr ""
+msgstr "Собственный сервер `kmipkit-bench`, через TLS, на другой машине, который сразу отвечает из кеша"
 
 #: docs/performance.md
 msgid "The library, TLS and the network: everything but a key manager"
-msgstr ""
+msgstr "Библиотека, TLS и сеть: всё, кроме сервера управления ключами"
 
 #: docs/performance.md
 msgid "**A real KMS**"
-msgstr ""
+msgstr "**Настоящий KMS**"
 
 #: docs/performance.md
 msgid "Cosmian KMS 5.30.0, in Docker on the other machine (SQLite)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, в Docker на другой машине (SQLite)"
 
 #: docs/performance.md
 msgid "What an application sees"
-msgstr ""
+msgstr "То, что видит приложение"
 
 #: docs/performance.md
 msgid "Each scenario warms up for a second, not counted, and is then measured for five. The times are of one call, from the moment the application makes it to the moment it has the typed response: the median (p50) and the 99th percentile."
-msgstr ""
+msgstr "Каждый сценарий секунду разогревается, что не учитывается, а затем измеряется в течение пяти. Время — одного вызова, от момента, когда его делает приложение, до момента, когда у него есть типизированный ответ: медиана (p50) и 99-й процентиль."
 
 #: docs/performance.md
 msgid "In short"
-msgstr ""
+msgstr "Коротко"
 
 #: docs/performance.md
 msgid "The library's own time for a *Get* of a key"
-msgstr ""
+msgstr "Собственное время библиотеки на *Get* ключа"
 
 #: docs/performance.md
 msgid "**3.3 µs**"
@@ -1523,59 +1523,59 @@ msgstr "**3.3 µs**"
 
 #: docs/performance.md
 msgid "*Get* from Cosmian KMS, one connection, one request after another"
-msgstr ""
+msgstr "*Get* от Cosmian KMS, одно соединение, один запрос за другим"
 
 #: docs/performance.md
 msgid "**3,300 per second**, p50 284 µs, p99 613 µs"
-msgstr ""
+msgstr "**3,300 в секунду**, p50 284 µs, p99 613 µs"
 
 #: docs/performance.md
 msgid "The same from the instant server: the library, TLS and the network"
-msgstr ""
+msgstr "То же от мгновенного сервера: библиотека, TLS и сеть"
 
 #: docs/performance.md
 msgid "**7,750 per second**, p50 120 µs, p99 359 µs"
-msgstr ""
+msgstr "**7,750 в секунду**, p50 120 µs, p99 359 µs"
 
 #: docs/performance.md
 msgid "From the instant server, in batches of 100"
-msgstr ""
+msgstr "От мгновенного сервера, батчами по 100"
 
 #: docs/performance.md
 msgid "**207,000 *Get* per second**"
-msgstr ""
+msgstr "**207,000 *Get* в секунду**"
 
 #: docs/performance.md
 msgid "From the instant server, 64 connections at once"
-msgstr ""
+msgstr "От мгновенного сервера, 64 соединения одновременно"
 
 #: docs/performance.md
 msgid "**91,000 *Get* per second** (the client's 2 processors are the limit)"
-msgstr ""
+msgstr "**91,000 *Get* в секунду** (предел — 2 процессора клиента)"
 
 #: docs/performance.md
 msgid "A new TLS connection for every request"
-msgstr ""
+msgstr "Новое соединение TLS на каждый запрос"
 
 #: docs/performance.md
 msgid "2.4 ms each, against 120 µs on an open one"
-msgstr ""
+msgstr "2.4 ms на каждый против 120 µs по открытому"
 
 #: docs/performance.md
 msgid "**The library is about 1% of a call to Cosmian KMS** (3.3 of 284 µs). The network and TLS take about 117 µs of it, and the server the rest."
-msgstr ""
+msgstr "**Библиотека — это около 1% вызова к Cosmian KMS** (3.3 из 284 µs). Сеть и TLS занимают около 117 µs, а остальное — сервер."
 
 #: docs/performance.md
 msgid "Where the time goes"
-msgstr ""
+msgstr "На что уходит время"
 
 #: docs/performance.md
 msgid "Call, without a network"
-msgstr ""
+msgstr "Вызов, без сети"
 
 #: docs/performance.md
 msgid "*Get* of an AES-256 key"
-msgstr ""
+msgstr "*Get* ключа AES-256"
 
 #: docs/performance.md
 msgid "3.3 µs"
@@ -1583,7 +1583,7 @@ msgstr "3.3 µs"
 
 #: docs/performance.md
 msgid "*Create* of an AES-256 key"
-msgstr ""
+msgstr "*Create* ключа AES-256"
 
 #: docs/performance.md
 msgid "2.6 µs"
@@ -1591,7 +1591,7 @@ msgstr "2.6 µs"
 
 #: docs/performance.md
 msgid "*Encrypt* of 1 KiB"
-msgstr ""
+msgstr "*Encrypt* 1 KiB"
 
 #: docs/performance.md
 msgid "4.1 µs"
@@ -1599,7 +1599,7 @@ msgstr "4.1 µs"
 
 #: docs/performance.md
 msgid "*Encrypt* of 64 KiB"
-msgstr ""
+msgstr "*Encrypt* 64 KiB"
 
 #: docs/performance.md
 msgid "127 µs"
@@ -1607,39 +1607,39 @@ msgstr "127 µs"
 
 #: docs/performance.md
 msgid "A batch of 100 *Get*"
-msgstr ""
+msgstr "Батч из 100 *Get*"
 
 #: docs/performance.md
 msgid "298 µs (3.0 µs each)"
-msgstr ""
+msgstr "298 µs (3.0 µs на каждый)"
 
 #: docs/performance.md
 msgid "Most of a call is writing and reading the message. In TTLV, the encoding of KMIP, a *Get* response of 280 bytes is read in 0.6 µs; the rest of the 3.3 µs is building the typed request and response and checking them (identifiers, versions, the attributes of the answer)."
-msgstr ""
+msgstr "Большая часть вызова — это запись и чтение сообщения. В TTLV, кодировке KMIP, ответ *Get* в 280 байт читается за 0.6 µs; остальное из 3.3 µs — это создание типизированных запроса и ответа и их проверка (идентификаторы, версии, атрибуты ответа)."
 
 #: docs/performance.md
 msgid "The 64 KiB of *Encrypt* are copied a few times (into the request, the message, the response): about 125 µs, which a real server's encryption and network outweigh."
-msgstr ""
+msgstr "64 KiB для *Encrypt* копируются несколько раз (в запрос, в сообщение, в ответ): около 125 µs, что меньше, чем шифрование и сеть у настоящего сервера."
 
 #: docs/performance.md
 msgid "The transport and the encoding"
-msgstr ""
+msgstr "Транспорт и кодировка"
 
 #: docs/performance.md
 msgid "*Get*, one connection"
-msgstr ""
+msgstr "*Get*, одно соединение"
 
 #: docs/performance.md
 msgid "Instant server, p50"
-msgstr ""
+msgstr "Мгновенный сервер, p50"
 
 #: docs/performance.md
 msgid "Cosmian KMS, p50"
-msgstr ""
+msgstr "Cosmian KMS, p50"
 
 #: docs/performance.md
 msgid "Cosmian KMS, per second"
-msgstr ""
+msgstr "Cosmian KMS, в секунду"
 
 #: docs/performance.md
 msgid "120 µs"
@@ -1651,7 +1651,7 @@ msgstr "294 µs"
 
 #: docs/performance.md
 msgid "TTLV over HTTPS"
-msgstr ""
+msgstr "TTLV через HTTPS"
 
 #: docs/performance.md
 msgid "146 µs"
@@ -1663,7 +1663,7 @@ msgstr "327 µs"
 
 #: docs/performance.md
 msgid "JSON over HTTPS"
-msgstr ""
+msgstr "JSON через HTTPS"
 
 #: docs/performance.md
 msgid "150 µs"
@@ -1675,7 +1675,7 @@ msgstr "397 µs"
 
 #: docs/performance.md
 msgid "XML over HTTPS"
-msgstr ""
+msgstr "XML через HTTPS"
 
 #: docs/performance.md
 msgid "148 µs"
@@ -1683,31 +1683,31 @@ msgstr "148 µs"
 
 #: docs/performance.md
 msgid "(Cosmian has no XML)"
-msgstr ""
+msgstr "(у Cosmian нет XML)"
 
 #: docs/performance.md
 msgid "HTTPS adds its headers, about 25 µs over the network. On the client, JSON and XML cost about 20 µs more than TTLV for a *Get*: a text is longer and is parsed, and every name in it is looked up (the *Get* response is read in 12 µs from JSON, against 0.6 µs from TTLV). Against Cosmian KMS, JSON adds 70 µs, most of it the server's. Byte strings (keys, data) are written as hexadecimal: twice the size, and 64 KiB of data takes 0.1 to 0.3 ms to write, and as much to read."
-msgstr ""
+msgstr "HTTPS добавляет свои заголовки, около 25 µs по сети. На клиенте JSON и XML стоят для *Get* примерно на 20 µs больше, чем TTLV: текст длиннее, его нужно разобрать, а каждое имя в нём — найти (ответ *Get* читается за 12 µs из JSON против 0.6 µs из TTLV). С Cosmian KMS JSON добавляет 70 µs, большей частью на сервере. Байтовые строки (ключи, данные) записываются в шестнадцатеричном виде: размер вдвое больше, и запись 64 KiB данных занимает от 0.1 до 0.3 ms, как и чтение."
 
 #: docs/performance.md
 msgid "**TTLV over TLS is the fastest. Use JSON or XML when the server needs them.**"
-msgstr ""
+msgstr "**Быстрее всего TTLV поверх TLS. Используйте JSON или XML, когда они нужны серверу.**"
 
 #: docs/performance.md
 msgid "A [profile](1) costs nothing that can be told from the noise: with the profile of Cosmian KMS 5.30.0 a *Get* takes the same time against the instant server, over every transport, and against Cosmian KMS within 5%, either way."
-msgstr ""
+msgstr "[Профиль](1) не стоит ничего, что можно отличить от шума: с профилем Cosmian KMS 5.30.0 *Get* занимает с мгновенным сервером то же время, через любой транспорт, а с Cosmian KMS — с разницей в пределах 5% в ту или другую сторону."
 
 #: docs/performance.md
 msgid "*Get*, TTLV over TLS"
-msgstr ""
+msgstr "*Get*, TTLV поверх TLS"
 
 #: docs/performance.md
 msgid "Per second"
-msgstr ""
+msgstr "В секунду"
 
 #: docs/performance.md
 msgid "The connection kept open (the default)"
-msgstr ""
+msgstr "Соединение остаётся открытым (по умолчанию)"
 
 #: docs/performance.md
 msgid "116 µs"
@@ -1719,7 +1719,7 @@ msgstr "287 µs"
 
 #: docs/performance.md
 msgid "A new connection for each request (`Connection::PerRequest`)"
-msgstr ""
+msgstr "Новое соединение на каждый запрос (`Connection::PerRequest`)"
 
 #: docs/performance.md
 msgid "2.37 ms"
@@ -1731,23 +1731,23 @@ msgstr "2.51 ms"
 
 #: docs/performance.md
 msgid "A new connection costs a TCP connection and a TLS handshake, two more round trips and the server's and client's cryptography. OpenSSL's context (the authorities, the client's certificate and key) is made once, on a client's first connection, and kept: until 2026-12-12 it was made again for each connection, reading the system's authorities each time, which cost about 3 ms more. **Keep the connection open** (the default), or use a pool; open one per request only when the network or the server does not keep idle connections."
-msgstr ""
+msgstr "Новое соединение стоит одного соединения TCP и рукопожатия TLS, то есть ещё двух обменов с сервером и криптографии сервера и клиента. Контекст OpenSSL (центры сертификации, сертификат и ключ клиента) создаётся один раз, при первом соединении клиента, и сохраняется: до 2026-12-12 он создавался заново для каждого соединения, каждый раз с чтением центров сертификации системы, что стоило ещё около 3 ms. **Держите соединение открытым** (так по умолчанию) или используйте пул; открывайте по одному на запрос, только когда сеть или сервер не держат простаивающие соединения."
 
 #: docs/performance.md
 msgid "Instant server, time of the message"
-msgstr ""
+msgstr "Мгновенный сервер, время сообщения"
 
 #: docs/performance.md
 msgid "*Get* per second"
-msgstr ""
+msgstr "*Get* в секунду"
 
 #: docs/performance.md
 msgid "Cosmian KMS, time of the message"
-msgstr ""
+msgstr "Cosmian KMS, время сообщения"
 
 #: docs/performance.md
 msgid "1 per message"
-msgstr ""
+msgstr "1 на сообщение"
 
 #: docs/performance.md
 msgid "125 µs"
@@ -1759,7 +1759,7 @@ msgstr "295 µs"
 
 #: docs/performance.md
 msgid "10 per message"
-msgstr ""
+msgstr "10 на сообщение"
 
 #: docs/performance.md
 msgid "151 µs"
@@ -1771,7 +1771,7 @@ msgstr "1.06 ms"
 
 #: docs/performance.md
 msgid "100 per message"
-msgstr ""
+msgstr "100 на сообщение"
 
 #: docs/performance.md
 msgid "465 µs"
@@ -1783,19 +1783,19 @@ msgstr "8.49 ms"
 
 #: docs/performance.md
 msgid "A batch pays the round trip once. **When an application has many requests ready at once, a batch is the cheapest way to send them**: Batches in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). How much it gains then depends on the server: Cosmian KMS takes about 85 µs for each *Get* of a batch, so beyond 10 its batches gain little."
-msgstr ""
+msgstr "Батч платит за обмен с сервером один раз. **Когда у приложения готово сразу много запросов, батч — самый дешёвый способ их отправить**: батчи на [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) и [Node.js](8). Сколько он дальше выигрывает, зависит от сервера: Cosmian KMS тратит на каждый *Get* батча около 85 µs, поэтому после 10 его батчи выигрывают мало."
 
 #: docs/performance.md
 msgid "Concurrency"
-msgstr ""
+msgstr "Параллельная работа"
 
 #: docs/performance.md
 msgid "At once"
-msgstr ""
+msgstr "Одновременно"
 
 #: docs/performance.md
 msgid "Instant server, per second"
-msgstr ""
+msgstr "Мгновенный сервер, в секунду"
 
 #: docs/performance.md
 msgid "p50"
@@ -1807,7 +1807,7 @@ msgstr "p99"
 
 #: docs/performance.md
 msgid "Synchronous pool, threads"
-msgstr ""
+msgstr "Синхронный пул, потоки"
 
 #: docs/performance.md
 msgid "118 µs"
@@ -1875,7 +1875,7 @@ msgstr "40.3 ms"
 
 #: docs/performance.md
 msgid "Asynchronous pool, tokio tasks"
-msgstr ""
+msgstr "Асинхронный пул, задачи tokio"
 
 #: docs/performance.md
 msgid "356 µs"
@@ -1931,171 +1931,171 @@ msgstr "43.2 ms"
 
 #: docs/performance.md
 msgid "Each worker has a connection of its own. Against the instant server, throughput grows with the connections until the client's 2 processors are busy, at about 90,000 per second. Cosmian KMS, on its 2 processors, gives about 6,600 per second from 4 connections on: past that, more connections only make each call wait longer. **The synchronous and the asynchronous pool do the same**, within a few percent."
-msgstr ""
+msgstr "У каждого исполнителя своё соединение. С мгновенным сервером пропускная способность растёт вместе с числом соединений, пока не заняты 2 процессора клиента, примерно до 90,000 в секунду. Cosmian KMS, на своих 2 процессорах, выдаёт около 6,600 в секунду начиная с 4 соединений: дальше из-за новых соединений каждый вызов только дольше ждёт. **Синхронный и асинхронный пулы дают одно и то же**, с разницей в несколько процентов."
 
 #: docs/performance.md
 msgid "[Envelope encryption](1) of a value of 100 bytes, on one connection, with one call to the KMS for each value, and with the [data keys kept](2) (`reuse_data_key` of 1000 messages, `cache_data_keys`):"
-msgstr ""
+msgstr "[Конвертное шифрование](1) значения в 100 байт, по одному соединению, с одним вызовом KMS на каждое значение и с [сохранением ключей данных](2) (`reuse_data_key` на 1000 сообщений, `cache_data_keys`):"
 
 #: docs/performance.md
 msgid "A data key each"
-msgstr ""
+msgstr "Отдельный ключ данных на каждое"
 
 #: docs/performance.md
 msgid "Data keys kept"
-msgstr ""
+msgstr "Ключи данных сохраняются"
 
 #: docs/performance.md
 msgid "Calls to the KMS with them kept"
-msgstr ""
+msgstr "Вызовов KMS, когда они сохраняются"
 
 #: docs/performance.md
 msgid "Seal"
-msgstr ""
+msgstr "Запечатать"
 
 #: docs/performance.md
 msgid "84 µs, 10,900 per second"
-msgstr ""
+msgstr "84 µs, 10,900 в секунду"
 
 #: docs/performance.md
 msgid "13 µs, 71,200 per second"
-msgstr ""
+msgstr "13 µs, 71,200 в секунду"
 
 #: docs/performance.md
 msgid "1 *Encrypt* for each 1000 values"
-msgstr ""
+msgstr "1 *Encrypt* на каждые 1000 значений"
 
 #: docs/performance.md
 msgid "Open"
-msgstr ""
+msgstr "Открыть"
 
 #: docs/performance.md
 msgid "68 µs, 13,600 per second"
-msgstr ""
+msgstr "68 µs, 13,600 в секунду"
 
 #: docs/performance.md
 msgid "12 µs, 82,500 per second"
-msgstr ""
+msgstr "12 µs, 82,500 в секунду"
 
 #: docs/performance.md
 msgid "1 *Decrypt* for each data key"
-msgstr ""
+msgstr "1 *Decrypt* на каждый ключ данных"
 
 #: docs/performance.md
 msgid "This was measured apart from the rest, on 2026-12-22, on a laptop (Intel Core i7-12700H, WSL 2) against the server of `kmipkit-bench` in the same process: three seconds each, the median time and the values per second of the first of two runs that agreed within 6%. No network and no key manager are in it, so it is the smallest gain there is: what is kept is the 12 µs of the encryption here, and what is saved is a whole call, which to a real KMS takes longer. To measure yours: `kmipkit-bench run --host ... --only Envelope`."
-msgstr ""
+msgstr "Это измерялось отдельно от остального, 2026-12-22, на ноутбуке (Intel Core i7-12700H, WSL 2) с сервером `kmipkit-bench` в том же процессе: по три секунды, медианное время и число значений в секунду из первого из двух прогонов, которые совпали в пределах 6%. Здесь нет ни сети, ни сервера управления ключами, поэтому это наименьший возможный выигрыш: остаются 12 µs шифрования здесь, а экономится целый вызов, который к настоящему KMS длится дольше. Чтобы измерить на вашем: `kmipkit-bench run --host ... --only Envelope`."
 
 #: docs/performance.md
 msgid "Keep connections open, and share them with a pool between threads or tasks: as many connections as the server can serve at once, not more."
-msgstr ""
+msgstr "Держите соединения открытыми и делите их через пул между потоками или задачами: столько соединений, сколько сервер может обслуживать одновременно, и не больше."
 
 #: docs/performance.md
 msgid "Send requests that are ready together as a batch."
-msgstr ""
+msgstr "Запросы, которые готовы вместе, отправляйте батчем."
 
 #: docs/performance.md
 msgid "When sealing or opening many small values with an envelope, let it keep data keys, after reading [what that costs in safety](1)."
-msgstr ""
+msgstr "Запечатывая или открывая конвертом много небольших значений, разрешите ему сохранять ключи данных, прочитав сначала, [чего это стоит для безопасности](1)."
 
 #: docs/performance.md
 msgid "Use TTLV over TLS unless the server needs HTTPS, JSON or XML."
-msgstr ""
+msgstr "Используйте TTLV поверх TLS, если только серверу не нужен HTTPS, JSON или XML."
 
 #: docs/performance.md
 msgid "A profile can be used freely: it costs nothing measurable."
-msgstr ""
+msgstr "Профиль можно использовать свободно: он не стоит ничего измеримого."
 
 #: docs/performance.md
 msgid "For the shortest latency, the network and the server are what matter: the library's 3 µs is about 1% of a call to a real KMS."
-msgstr ""
+msgstr "Для наименьшей задержки важны сеть и сервер: 3 µs библиотеки — это около 1% вызова к настоящему KMS."
 
 #: docs/performance.md
 msgid "Measuring it yourself"
-msgstr ""
+msgstr "Как измерить самостоятельно"
 
 #: docs/performance.md
 msgid "`kmipkit-bench` is in the repository (it is not published):"
-msgstr ""
+msgstr "`kmipkit-bench` находится в репозитории (он не публикуется):"
 
 #: docs/performance.md
 msgid "measures the library without a network;"
-msgstr ""
+msgstr "измеряет библиотеку без сети;"
 
 #: docs/performance.md
 msgid "the scenarios against the instant server on the loopback interface; and"
-msgstr ""
+msgstr "сценарии с мгновенным сервером на интерфейсе loopback; и"
 
 #: docs/performance.md
 msgid "the same against a KMS. `--help` lists the options: the window of each scenario, the transports, how many connections at once, the profile. `kmipkit-bench serve DIR` runs the instant server alone, to measure a client on another machine. The report is Markdown, with the machine it ran on."
-msgstr ""
+msgstr "то же с KMS. Параметры перечисляет `--help`: длительность каждого сценария, транспорты, сколько соединений одновременно, профиль. `kmipkit-bench serve DIR` запускает только мгновенный сервер, чтобы измерять клиента с другой машины. Отчёт — в Markdown, с указанием машины, на которой он получен."
 
 #: docs/performance.md
 msgid "[`crates/kmipkit-bench/cloud/run.sh`](1) does all of it on two machines of a cloud, from yours: it builds there, starts Cosmian KMS and then the instant server on one, on the same ports (5696 and 9998, the only ones the client needs to reach), measures from the other, and brings the reports back."
-msgstr ""
+msgstr "[`crates/kmipkit-bench/cloud/run.sh`](1) делает всё это на двух машинах облака, управляя с вашей: собирает там, запускает на одной Cosmian KMS, а затем мгновенный сервер, на одних и тех же портах (5696 и 9998, клиенту нужен доступ только к ним), измеряет с другой и привозит отчёты."
 
 #: docs/performance.md
 msgid "The reports"
-msgstr ""
+msgstr "Отчёты"
 
 #: docs/performance.md
 msgid "Report"
-msgstr ""
+msgstr "Отчёт"
 
 #: docs/performance.md
 msgid "Measured against"
-msgstr ""
+msgstr "С чем измерено"
 
 #: docs/performance.md
 msgid "Nothing: the library alone, on the client machine"
-msgstr ""
+msgstr "Ни с чем: только библиотека, на машине клиента"
 
 #: docs/performance.md
 msgid "[AWS: the instant server on the same machine](1)"
-msgstr ""
+msgstr "[AWS: мгновенный сервер на той же машине](1)"
 
 #: docs/performance.md
 msgid "The instant server, on the loopback interface of the client machine"
-msgstr ""
+msgstr "Мгновенный сервер, на интерфейсе loopback машины клиента"
 
 #: docs/performance.md
 msgid "[AWS: the instant server on the other machine](1)"
-msgstr ""
+msgstr "[AWS: мгновенный сервер на другой машине](1)"
 
 #: docs/performance.md
 msgid "The instant server, over the network"
-msgstr ""
+msgstr "Мгновенный сервер, по сети"
 
 #: docs/performance.md
 msgid "Cosmian KMS, over the network"
-msgstr ""
+msgstr "Cosmian KMS, по сети"
 
 #: docs/performance.md
 msgid "Nothing: the library alone, on a laptop (WSL 2, 20 logical cores)"
-msgstr ""
+msgstr "Ни с чем: только библиотека, на ноутбуке (WSL 2, 20 логических ядер)"
 
 #: docs/performance.md
 msgid "The instant server, on the same laptop"
-msgstr ""
+msgstr "Мгновенный сервер, на том же ноутбуке"
 
 #: docs/performance/aws-codec.md
 msgid "KMIPKit performance without a network"
-msgstr ""
+msgstr "Производительность KMIPKit без сети"
 
 #: docs/performance/aws-codec.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:35 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**Сгенерированный файл.** Записан `kmipkit-bench` (`crates/kmipkit-bench`) 2026-12-12 09:35 UTC. Не редактируйте его, а запустите снова."
 
 #: docs/performance/aws-codec.md
 msgid "nothing: a server in the same process"
-msgstr ""
+msgstr "ничего: сервер в том же процессе"
 
 #: docs/performance/aws-codec.md
 msgid "Processor"
-msgstr ""
+msgstr "Процессор"
 
 #: docs/performance/aws-codec.md
 msgid "Intel(R) Xeon(R) Platinum 8488C, 2 logical cores"
-msgstr ""
+msgstr "Intel(R) Xeon(R) Platinum 8488C, 2 логических ядра"
 
 #: docs/performance/aws-codec.md
 msgid "3.7 GB"
@@ -2103,43 +2103,43 @@ msgstr "3.7 GB"
 
 #: docs/performance/aws-codec.md
 msgid "Ubuntu 24.04.5 LTS, kernel 7.0.0-1021-aws"
-msgstr ""
+msgstr "Ubuntu 24.04.5 LTS, kernel 7.0.0-1021-aws"
 
 #: docs/performance/aws-codec.md
 msgid "0.3.0, built in release"
-msgstr ""
+msgstr "0.3.0, собран в режиме release"
 
 #: docs/performance/aws-codec.md
 msgid "Each scenario"
-msgstr ""
+msgstr "Каждый сценарий"
 
 #: docs/performance/aws-codec.md
 msgid "1000.00 ms of warm-up, not counted, then 5000.00 ms measured"
-msgstr ""
+msgstr "1000.00 ms разогрева, который не учитывается, затем 5000.00 ms измерений"
 
 #: docs/performance/aws-codec.md
 msgid "To measure it again:"
-msgstr ""
+msgstr "Чтобы измерить снова:"
 
 #: docs/performance/aws-codec.md
 msgid "A call made against a server in the same process, which answers at once from a cache: what is left is the library, from the application's call to its typed response. Then each step of writing a request and of reading a response, on its own."
-msgstr ""
+msgstr "Вызов к серверу в том же процессе, который сразу отвечает из кеша: остаётся только библиотека, от вызова приложения до его типизированного ответа. Затем отдельно каждый шаг записи запроса и чтения ответа."
 
 #: docs/performance/aws-codec.md
 msgid "Whole calls"
-msgstr ""
+msgstr "Вызовы целиком"
 
 #: docs/performance/aws-codec.md
 msgid "Time of one call"
-msgstr ""
+msgstr "Время одного вызова"
 
 #: docs/performance/aws-codec.md
 msgid "Calls per second, one thread"
-msgstr ""
+msgstr "Вызовов в секунду, один поток"
 
 #: docs/performance/aws-codec.md
 msgid "Get (AES-256 key)"
-msgstr ""
+msgstr "Get (ключ AES-256)"
 
 #: docs/performance/aws-codec.md
 msgid "3.31 µs"
@@ -2147,7 +2147,7 @@ msgstr "3.31 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB"
-msgstr ""
+msgstr "Encrypt 1 KiB"
 
 #: docs/performance/aws-codec.md
 msgid "4.13 µs"
@@ -2155,7 +2155,7 @@ msgstr "4.13 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB"
-msgstr ""
+msgstr "Encrypt 64 KiB"
 
 #: docs/performance/aws-codec.md
 msgid "126.8 µs"
@@ -2163,7 +2163,7 @@ msgstr "126.8 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Create (AES-256 key)"
-msgstr ""
+msgstr "Create (ключ AES-256)"
 
 #: docs/performance/aws-codec.md
 msgid "2.63 µs"
@@ -2171,7 +2171,7 @@ msgstr "2.63 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get"
-msgstr ""
+msgstr "Батч из 100 Get"
 
 #: docs/performance/aws-codec.md
 msgid "298.4 µs"
@@ -2179,19 +2179,19 @@ msgstr "298.4 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Steps"
-msgstr ""
+msgstr "Шаги"
 
 #: docs/performance/aws-codec.md
 msgid "TTLV size"
-msgstr ""
+msgstr "Размер в TTLV"
 
 #: docs/performance/aws-codec.md
 msgid "Throughput"
-msgstr ""
+msgstr "Пропускная способность"
 
 #: docs/performance/aws-codec.md
 msgid "Get, request"
-msgstr ""
+msgstr "Get, запрос"
 
 #: docs/performance/aws-codec.md
 msgid "120 B"
@@ -2199,7 +2199,7 @@ msgstr "120 B"
 
 #: docs/performance/aws-codec.md
 msgid "typed message to tree"
-msgstr ""
+msgstr "типизированное сообщение в дерево"
 
 #: docs/performance/aws-codec.md
 msgid "0.20 µs"
@@ -2211,7 +2211,7 @@ msgstr "591 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to TTLV bytes"
-msgstr ""
+msgstr "дерево в байты TTLV"
 
 #: docs/performance/aws-codec.md
 msgid "0.11 µs"
@@ -2223,7 +2223,7 @@ msgstr "1101 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to JSON text"
-msgstr ""
+msgstr "дерево в текст JSON"
 
 #: docs/performance/aws-codec.md
 msgid "1.91 µs"
@@ -2235,7 +2235,7 @@ msgstr "63 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to XML text"
-msgstr ""
+msgstr "дерево в текст XML"
 
 #: docs/performance/aws-codec.md
 msgid "2.30 µs"
@@ -2247,7 +2247,7 @@ msgstr "52 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Get, response"
-msgstr ""
+msgstr "Get, ответ"
 
 #: docs/performance/aws-codec.md
 msgid "280 B"
@@ -2255,7 +2255,7 @@ msgstr "280 B"
 
 #: docs/performance/aws-codec.md
 msgid "TTLV bytes to tree"
-msgstr ""
+msgstr "байты TTLV в дерево"
 
 #: docs/performance/aws-codec.md
 msgid "0.64 µs"
@@ -2267,7 +2267,7 @@ msgstr "436 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "JSON text to tree"
-msgstr ""
+msgstr "текст JSON в дерево"
 
 #: docs/performance/aws-codec.md
 msgid "11.9 µs"
@@ -2279,7 +2279,7 @@ msgstr "24 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "XML text to tree"
-msgstr ""
+msgstr "текст XML в дерево"
 
 #: docs/performance/aws-codec.md
 msgid "10.0 µs"
@@ -2291,7 +2291,7 @@ msgstr "28 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to typed message"
-msgstr ""
+msgstr "дерево в типизированное сообщение"
 
 #: docs/performance/aws-codec.md
 msgid "0.45 µs"
@@ -2303,7 +2303,7 @@ msgstr "621 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB, request"
-msgstr ""
+msgstr "Encrypt 1 KiB, запрос"
 
 #: docs/performance/aws-codec.md
 msgid "1152 B"
@@ -2343,7 +2343,7 @@ msgstr "152 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB, response"
-msgstr ""
+msgstr "Encrypt 1 KiB, ответ"
 
 #: docs/performance/aws-codec.md
 msgid "1184 B"
@@ -2383,7 +2383,7 @@ msgstr "2431 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB, request"
-msgstr ""
+msgstr "Encrypt 64 KiB, запрос"
 
 #: docs/performance/aws-codec.md
 msgid "65664 B"
@@ -2423,7 +2423,7 @@ msgstr "197 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB, response"
-msgstr ""
+msgstr "Encrypt 64 KiB, ответ"
 
 #: docs/performance/aws-codec.md
 msgid "65696 B"
@@ -2455,7 +2455,7 @@ msgstr "4911 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get, request"
-msgstr ""
+msgstr "Батч из 100 Get, запрос"
 
 #: docs/performance/aws-codec.md
 msgid "6472 B"
@@ -2495,7 +2495,7 @@ msgstr "58 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get, response"
-msgstr ""
+msgstr "Батч из 100 Get, ответ"
 
 #: docs/performance/aws-codec.md
 msgid "20888 B"
@@ -2535,27 +2535,27 @@ msgstr "420 MB/s"
 
 #: docs/performance/aws-local.md
 msgid "KMIPKit performance against a server"
-msgstr ""
+msgstr "Производительность KMIPKit с сервером"
 
 #: docs/performance/aws-local.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:38 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**Сгенерированный файл.** Записан `kmipkit-bench` (`crates/kmipkit-bench`) 2026-12-12 09:38 UTC. Не редактируйте его, а запустите снова."
 
 #: docs/performance/aws-local.md
 msgid "the instant server of kmipkit-bench, in the same process, over the loopback interface"
-msgstr ""
+msgstr "мгновенный сервер kmipkit-bench, в том же процессе, на интерфейсе loopback"
 
 #: docs/performance/aws-local.md
 msgid "*Operations per second* counts KMIP operations (a batch of 100 is 100). The times are of one call, from the moment the application makes it to the moment it has the typed response: the median (p50), the 95th and 99th percentiles, and the longest."
-msgstr ""
+msgstr "*Операций в секунду* — это операции KMIP (батч из 100 — это 100). Время — одного вызова, от момента, когда его делает приложение, до момента, когда у него есть типизированный ответ: медиана (p50), 95-й и 99-й процентили и самое долгое."
 
 #: docs/performance/aws-local.md
 msgid "Scenario"
-msgstr ""
+msgstr "Сценарий"
 
 #: docs/performance/aws-local.md
 msgid "Operations/s"
-msgstr ""
+msgstr "Операций/с"
 
 #: docs/performance/aws-local.md
 msgid "p95"
@@ -2563,15 +2563,15 @@ msgstr "p95"
 
 #: docs/performance/aws-local.md
 msgid "Longest"
-msgstr ""
+msgstr "Самый долгий"
 
 #: docs/performance/aws-local.md
 msgid "Failed"
-msgstr ""
+msgstr "С ошибкой"
 
 #: docs/performance/aws-local.md
 msgid "TTLV/TLS"
-msgstr ""
+msgstr "TTLV/TLS"
 
 #: docs/performance/aws-local.md
 msgid "33.0 µs"
@@ -2591,7 +2591,7 @@ msgstr "450.0 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 64 bytes (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 64 bytes (AES-GCM)"
 
 #: docs/performance/aws-local.md
 msgid "32.0 µs"
@@ -2611,7 +2611,7 @@ msgstr "550.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 1 KiB (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 1 KiB (AES-GCM)"
 
 #: docs/performance/aws-local.md
 msgid "34.1 µs"
@@ -2631,7 +2631,7 @@ msgstr "524.8 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 64 KiB (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 64 KiB (AES-GCM)"
 
 #: docs/performance/aws-local.md
 msgid "214.3 µs"
@@ -2683,7 +2683,7 @@ msgstr "500.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "TTLV/HTTPS"
-msgstr ""
+msgstr "TTLV/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "40.4 µs"
@@ -2703,7 +2703,7 @@ msgstr "473.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "JSON/HTTPS"
-msgstr ""
+msgstr "JSON/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "63.4 µs"
@@ -2723,7 +2723,7 @@ msgstr "806.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "XML/HTTPS"
-msgstr ""
+msgstr "XML/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "59.3 µs"
@@ -2743,7 +2743,7 @@ msgstr "791.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, standard KMIP (no profile)"
-msgstr ""
+msgstr "Get, стандартный KMIP (без профиля)"
 
 #: docs/performance/aws-local.md
 msgid "33.2 µs"
@@ -2763,7 +2763,7 @@ msgstr "609.9 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, profile Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "Get, профиль Cosmian KMS 5.30.0"
 
 #: docs/performance/aws-local.md
 msgid "33.7 µs"
@@ -2875,7 +2875,7 @@ msgstr "462.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, connection kept open"
-msgstr ""
+msgstr "Get, соединение остаётся открытым"
 
 #: docs/performance/aws-local.md
 msgid "36.9 µs"
@@ -2891,7 +2891,7 @@ msgstr "475.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, a new connection per request"
-msgstr ""
+msgstr "Get, новое соединение на каждый запрос"
 
 #: docs/performance/aws-local.md
 msgid "2.14 ms"
@@ -2911,7 +2911,7 @@ msgstr "2.61 ms"
 
 #: docs/performance/aws-local.md
 msgid "Batch of 1 Get"
-msgstr ""
+msgstr "Батч из 1 Get"
 
 #: docs/performance/aws-local.md
 msgid "33.5 µs"
@@ -2927,7 +2927,7 @@ msgstr "581.6 µs"
 
 #: docs/performance/aws-local.md
 msgid "Batch of 10 Get"
-msgstr ""
+msgstr "Батч из 10 Get"
 
 #: docs/performance/aws-local.md
 msgid "59.6 µs"
@@ -2963,7 +2963,7 @@ msgstr "688.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, synchronous pool (threads)"
-msgstr ""
+msgstr "Get, синхронный пул (потоки)"
 
 #: docs/performance/aws-local.md
 msgid "33.9 µs"
@@ -2979,7 +2979,7 @@ msgstr "546.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, asynchronous pool (tokio tasks)"
-msgstr ""
+msgstr "Get, асинхронный пул (задачи tokio)"
 
 #: docs/performance/aws-local.md
 msgid "35.8 µs"
@@ -3091,11 +3091,11 @@ msgstr "44.44 ms"
 
 #: docs/performance/aws-instant.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:44 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**Сгенерированный файл.** Записан `kmipkit-bench` (`crates/kmipkit-bench`) 2026-12-12 09:44 UTC. Не редактируйте его, а запустите снова."
 
 #: docs/performance/aws-instant.md
 msgid "the instant server of kmipkit-bench, server m7i-flex.large at 172.31.90.41, client c7i-flex.large"
-msgstr ""
+msgstr "мгновенный сервер kmipkit-bench, сервер m7i-flex.large по адресу 172.31.90.41, клиент c7i-flex.large"
 
 #: docs/performance/aws-instant.md
 msgid "122.0 µs"
@@ -3555,11 +3555,11 @@ msgstr "3.81 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:41 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**Сгенерированный файл.** Записан `kmipkit-bench` (`crates/kmipkit-bench`) 2026-12-12 09:41 UTC. Не редактируйте его, а запустите снова."
 
 #: docs/performance/aws-cosmian.md
 msgid "Cosmian KMS 5.30.0 in Docker, server m7i-flex.large at 172.31.90.41, client c7i-flex.large"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 в Docker, сервер m7i-flex.large по адресу 172.31.90.41, клиент c7i-flex.large"
 
 #: docs/performance/aws-cosmian.md
 msgid "283.9 µs"
@@ -3907,11 +3907,11 @@ msgstr "101.58 ms"
 
 #: docs/performance/laptop-without-network.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 08:27 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**Сгенерированный файл.** Записан `kmipkit-bench` (`crates/kmipkit-bench`) 2026-12-12 08:27 UTC. Не редактируйте его, а запустите снова."
 
 #: docs/performance/laptop-without-network.md
 msgid "12th Gen Intel(R) Core(TM) i7-12700H, 20 logical cores"
-msgstr ""
+msgstr "12th Gen Intel(R) Core(TM) i7-12700H, 20 логических ядер"
 
 #: docs/performance/laptop-without-network.md
 msgid "7.6 GB"
@@ -3919,11 +3919,11 @@ msgstr "7.6 GB"
 
 #: docs/performance/laptop-without-network.md
 msgid "Ubuntu 26.04.1 LTS, kernel 6.18.58.1-microsoft-standard-WSL2"
-msgstr ""
+msgstr "Ubuntu 26.04.1 LTS, kernel 6.18.58.1-microsoft-standard-WSL2"
 
 #: docs/performance/laptop-without-network.md
 msgid "500.00 ms of warm-up, not counted, then 2000.00 ms measured"
-msgstr ""
+msgstr "500.00 ms разогрева, который не учитывается, затем 2000.00 ms измерений"
 
 #: docs/performance/laptop-without-network.md
 msgid "2.19 µs"
@@ -4183,7 +4183,7 @@ msgstr "550 MB/s"
 
 #: docs/performance/laptop-instant-server.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 08:52 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**Сгенерированный файл.** Записан `kmipkit-bench` (`crates/kmipkit-bench`) 2026-12-12 08:52 UTC. Не редактируйте его, а запустите снова."
 
 #: docs/performance/laptop-instant-server.md
 msgid "47.2 µs"
@@ -4611,395 +4611,395 @@ msgstr "8.48 ms"
 
 #: docs/evaluating/security.md
 msgid "What KMIPKit is trusted with, who it defends against and how, what it reads from the network, where its `unsafe` code is, and what checks run on every change. To report a vulnerability, see [`SECURITY.md`](1)."
-msgstr ""
+msgstr "Что доверено KMIPKit, от кого и как он защищает, что читает из сети, где находится его код с `unsafe` и какие проверки выполняются при каждом изменении. О том, как сообщить об уязвимости, см. [`SECURITY.md`](1)."
 
 #: docs/evaluating/security.md
 msgid "Vulnerability history"
-msgstr ""
+msgstr "История уязвимостей"
 
 #: docs/evaluating/security.md
 msgid "None reported, no advisory published. The history of the repository starts on 2026-12-07, so that says little yet."
-msgstr ""
+msgstr "Ни одного сообщения и ни одного опубликованного advisory. История репозитория начинается 2026-12-07, поэтому пока это мало что говорит."
 
 #: docs/evaluating/security.md
 msgid "Has it been audited?"
-msgstr ""
+msgstr "Был ли аудит?"
 
 #: docs/evaluating/security.md
 msgid "No. No external security audit, no penetration test, no bug bounty."
-msgstr ""
+msgstr "Нет. Ни внешнего аудита безопасности, ни теста на проникновение, ни вознаграждения за уязвимости."
 
 #: docs/evaluating/security.md
 msgid "What does it parse from the network?"
-msgstr ""
+msgstr "Что она разбирает из сети?"
 
 #: docs/evaluating/security.md
 msgid "KMIP messages in TTLV (its own decoder), JSON (`serde_json`), XML (`roxmltree`, no DTDs), and HTTP/1.1 responses (its own reader). TLS records are OpenSSL's."
-msgstr ""
+msgstr "Сообщения KMIP в TTLV (собственный декодер), JSON (`serde_json`), XML (`roxmltree`, без DTD) и ответы HTTP/1.1 (собственный код чтения). Записи TLS разбирает OpenSSL."
 
 #: docs/evaluating/security.md
 msgid "Is that fuzzed?"
-msgstr ""
+msgstr "Проверяется ли это фаззингом?"
 
 #: docs/evaluating/security.md
 msgid "Yes, all that `kmipkit` reads: twelve fuzzers, twenty seconds each on every pull request and every push to `main`, `release/*` and `hotfix/*`, and ten minutes each every night."
-msgstr ""
+msgstr "Да, всё, что читает `kmipkit`: двенадцать фаззеров, по двадцать секунд на каждый pull request и каждую отправку в `main`, `release/*` и `hotfix/*` и по десять минут каждую ночь."
 
 #: docs/evaluating/security.md
 msgid "`unsafe` code"
-msgstr ""
+msgstr "Код с `unsafe`"
 
 #: docs/evaluating/security.md
 msgid "Refused by the compiler in the Rust library, but in one file with the few calls to OpenSSL that the crate `openssl` does not have. Allowed in three crates, the C ABIs of the library and of crypto-agility and the PKCS#11 module, which are `unsafe` by nature."
-msgstr ""
+msgstr "В библиотеке Rust его запрещает компилятор, кроме одного файла с несколькими вызовами OpenSSL, которых нет в крейте `openssl`. Разрешён в трёх крейтах: в C ABI библиотеки, в C ABI криптогибкости и в модуле PKCS#11, которые `unsafe` по своей природе."
 
 #: docs/evaluating/security.md
 msgid "Overwritten with zeros when freed, where the library controls the memory. A reduction, not a guarantee; the limits are listed."
-msgstr ""
+msgstr "Затирается нулями при освобождении там, где памятью управляет библиотека. Это снижение риска, а не гарантия; ограничения перечислены."
 
 #: docs/evaluating/security.md
 msgid "Secrets in logs"
-msgstr ""
+msgstr "Секреты в логах"
 
 #: docs/evaluating/security.md
 msgid "The library's own logs are off by default, and never carry a key, a password or the data of a cryptographic operation: a test runs a key's whole life at the most detailed level and looks for each secret, in every language. What it gives a program to log (traces, previews, `Debug` output, error messages) hides keys, passwords and every byte string. The logs do carry host names and the identifiers and names of objects ([diagnostics](1))."
-msgstr ""
+msgstr "Собственные логи библиотеки по умолчанию выключены и никогда не содержат ключа, пароля или данных криптографической операции: тест на каждом языке проводит ключ через весь жизненный цикл на самом подробном уровне и ищет каждый секрет. В том, что она даёт программе для лога (трассировки, просмотр запросов, вывод `Debug`, сообщения об ошибках), скрыты ключи, пароли и каждая байтовая строка. Имена хостов, а также идентификаторы и имена объектов в логах есть ([диагностика](1))."
 
 #: docs/evaluating/security.md
 msgid "TLS defaults"
-msgstr ""
+msgstr "TLS по умолчанию"
 
 #: docs/evaluating/security.md
 msgid "TLS 1.2 or later; the server's certificate and name are verified. Turning verification off is a method with `insecure` in its name."
-msgstr ""
+msgstr "TLS 1.2 или новее; сертификат и имя сервера проверяются. Проверку выключает метод, в имени которого есть `insecure`."
 
 #: docs/evaluating/security.md
 msgid "Telemetry"
-msgstr ""
+msgstr "Телеметрия"
 
 #: docs/evaluating/security.md
 msgid "None. The library connects to the server it is told and to nothing else."
-msgstr ""
+msgstr "Нет. Библиотека подключается к тому серверу, который ей указан, и ни к чему другому."
 
 #: docs/evaluating/security.md
 msgid "Dependencies"
-msgstr ""
+msgstr "Зависимости"
 
 #: docs/evaluating/security.md
 msgid "[Supply chain](1): 15 crates linked, checked daily against the RustSec advisories."
-msgstr ""
+msgstr "[Цепочка поставок](1): 15 линкуемых крейтов, ежедневно проверяются по advisory из RustSec."
 
 #: docs/evaluating/security.md
 msgid "What it is trusted with"
-msgstr ""
+msgstr "Что ей доверено"
 
 #: docs/evaluating/security.md
 msgid "A KMIP client sits between an application and the server that holds its keys. What passes through KMIPKit, and so what an attacker would want from it:"
-msgstr ""
+msgstr "Клиент KMIP стоит между приложением и сервером, который хранит его ключи. Что проходит через KMIPKit, а значит, чего хотел бы от него злоумышленник:"
 
 #: docs/evaluating/security.md
 msgid "**Key material**, when the application asks for a key (*Get*, *Export*) or sends one (*Register*, *Import*), and the **plaintext** of what it asks the server to encrypt, decrypt or sign."
-msgstr ""
+msgstr "**Ключевой материал**, когда приложение запрашивает ключ (*Get*, *Export*) или отправляет его (*Register*, *Import*), и **открытый текст** того, что оно просит сервер зашифровать, расшифровать или подписать."
 
 #: docs/evaluating/security.md
 msgid "**Credentials**: the private key of the client's TLS certificate, and any password or ticket sent in a request."
-msgstr ""
+msgstr "**Учётные данные**: закрытый ключ сертификата TLS клиента и любой пароль или тикет, отправленный в запросе."
 
 #: docs/evaluating/security.md
 msgid "**The authority to act**: whoever can send requests as this client can use, revoke or destroy the keys the server lets it touch."
-msgstr ""
+msgstr "**Право действовать**: тот, кто может отправлять запросы от имени этого клиента, может использовать, отзывать или уничтожать ключи, к которым его допускает сервер."
 
 #: docs/evaluating/security.md
 msgid "Who it defends against"
-msgstr ""
+msgstr "От кого она защищает"
 
 #: docs/evaluating/security.md
 msgid "Threat"
-msgstr ""
+msgstr "Угроза"
 
 #: docs/evaluating/security.md
 msgid "**Someone on the network** reading or changing the traffic, or posing as the server"
-msgstr ""
+msgstr "**Кто-то в сети**, кто читает или меняет трафик или выдаёт себя за сервер"
 
 #: docs/evaluating/security.md
 msgid "Every connection is TLS (OpenSSL), 1.2 or later; KMIP allows nothing older and nothing older is offered. The server's certificate chain and host name are verified against the authorities given, or the system's. The library's own transports have no plaintext mode."
-msgstr ""
+msgstr "Каждое соединение — это TLS (OpenSSL), 1.2 или новее; ничего старее KMIP не разрешает, и ничего старее не предлагается. Цепочка сертификатов сервера и имя хоста проверяются по указанным центрам сертификации или по системным. Режима открытого текста у собственных транспортов библиотеки нет."
 
 #: docs/evaluating/security.md
 msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
-msgstr ""
+msgstr "Она не закрепляет сертификаты (pinning). Она не смотрит, был ли сертификат сервера отозван, если ей не передали списки отозванных (`TlsConfig::crl_file`, начиная с 1.5.0), и никогда их не скачивает. Если не указано другое (`TlsConfig::cipher_list`, `cipher_suites`), она использует наборы шифров OpenSSL по умолчанию. `insecure_skip_verification()` существует для тестов и выключает проверку для того, кто её вызывает."
 
 #: docs/evaluating/security.md
 msgid "**A server that is hostile, compromised or just wrong**, sending anything at all"
-msgstr ""
+msgstr "**Сервер, который враждебен, скомпрометирован или просто ошибается**, отправляя что угодно"
 
 #: docs/evaluating/security.md
 msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB or nested deeper than 64 levels is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth and the number of attributes of an XML are looked at before it is parsed, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
-msgstr ""
+msgstr "Ничто из прочитанного от другой стороны не заставляет библиотеку паниковать или читать за пределами буфера: всё заканчивается ошибкой. Декодеры строгие (длины, размеры дополнения, UTF-8, вложенность, никаких лишних байтов в конце) и ограниченные: ответ больше 16 MiB или с вложенностью глубже 64 уровней отклоняется (и ни одна настройка не допускает вложенности глубже 128, чтобы ни один не мог переполнить стек: [сколько использует каждый вызов](1)), глубина и число атрибутов XML проверяются до его разбора, строка HTTP длиннее 8 KiB или больше 100 заголовков отклоняется, у каждого чтения есть тайм-аут (по умолчанию 30 секунд), как и у каждого обмена целиком (по умолчанию 120 секунд, `exchange_timeout`), чтобы сервер, который отвечает по одному байту, не мог удерживать вызов вечно. Исключения ищет [фаззинг](2)."
 
 #: docs/evaluating/security.md
 msgid "It cannot know that a well-formed answer is a lie. A hostile server can return the wrong key or say \"destroyed\" and keep it. Trust in the server is the premise of KMIP."
-msgstr ""
+msgstr "Она не может знать, что правильно сформированный ответ — ложь. Враждебный сервер может вернуть не тот ключ или сказать «уничтожен» и сохранить его. Доверие к серверу — предпосылка KMIP."
 
 #: docs/evaluating/security.md
 msgid "**Someone who gets the process's memory later**: a core dump, swap, a bug elsewhere that reads freed memory"
-msgstr ""
+msgstr "**Тот, кто позже получает память процесса**: дамп памяти, файл подкачки, ошибка в другом месте, которая читает освобождённую память"
 
 #: docs/evaluating/security.md
 msgid "Keys, passwords, plaintext and whole messages are overwritten with zeros when dropped ([secrets.md](1))."
-msgstr ""
+msgstr "Ключи, пароли, открытый текст и целые сообщения при уничтожении затираются нулями ([secrets.md](1))."
 
 #: docs/evaluating/security.md
 msgid "It does not protect a running process from someone who can read its memory. OpenSSL's buffers, the JSON and XML parsers' copies and the copies the application makes are outside its control; [secrets.md](1) lists them."
-msgstr ""
+msgstr "Работающий процесс от того, кто может читать его память, она не защищает. Буферы OpenSSL, копии парсеров JSON и XML и копии, которые делает приложение, ей неподвластны; их перечисляет [secrets.md](1)."
 
 #: docs/evaluating/security.md
 msgid "**Secrets leaking through logs and error messages**"
-msgstr ""
+msgstr "**Утечка секретов через логи и сообщения об ошибках**"
 
 #: docs/evaluating/security.md
 msgid "The library writes to no log, file or standard stream unless it is told to: its logs are off by default, turned on by the program or by `KMIPKIT_LOG`, and leave out every secret (a test in each language runs a key's whole life at `trace` and looks for each secret as text, hexadecimal and base64); `KMIPKIT_LOG_FILE` is created readable by its owner only. The `Debug` output of keys and credentials shows `<redacted>`. Traces and previews hide every byte string and big integer, and passwords ([diagnostics.md](1))."
-msgstr ""
+msgstr "Библиотека не пишет ни в лог, ни в файл, ни в стандартный поток, если ей не велели: её логи по умолчанию выключены, их включает программа или `KMIPKIT_LOG`, и секретов в них нет (тест на каждом языке проводит ключ через весь жизненный цикл на уровне `trace` и ищет каждый секрет в виде текста, в шестнадцатеричном виде и в base64); `KMIPKIT_LOG_FILE` создаётся доступным для чтения только владельцу. Вывод `Debug` ключей и учётных данных показывает `<redacted>`. Трассировки и просмотр запросов скрывают каждую байтовую строку и каждое большое целое, а также пароли ([diagnostics.md](1))."
 
 #: docs/evaluating/security.md
 msgid "Names and identifiers of objects, and host names, do appear in traces and logs. A response's raw message (`raw_ttlv`...) is the message, key included: it is erased when dropped, and it is the program's to keep out of logs."
-msgstr ""
+msgstr "Имена и идентификаторы объектов, а также имена хостов в трассировках и логах есть. Необработанное сообщение ответа (`raw_ttlv`...) — это само сообщение, вместе с ключом: при уничтожении оно стирается, а не допускать его в логи должна программа."
 
 #: docs/evaluating/security.md
 msgid "**A request performed twice** because a connection dropped"
-msgstr ""
+msgstr "**Запрос, выполненный дважды** из-за оборванного соединения"
 
 #: docs/evaluating/security.md
 msgid "A request is sent again only if it only reads, if the program named its operation in `Retry` (`also`), or if the connection failed while opening, when nothing had been sent ([connections.md](1))."
-msgstr ""
+msgstr "Запрос отправляется повторно, только если он лишь читает, если программа назвала его операцию в `Retry` (`also`) или если сбой произошёл при открытии соединения, когда ещё ничего не было отправлено ([connections.md](1))."
 
 #: docs/evaluating/security.md
 msgid "**An incoming connection from anyone**, when the program listens for server-to-client requests"
-msgstr ""
+msgstr "**Входящее соединение от кого угодно**, когда программа слушает запросы от сервера к клиенту"
 
 #: docs/evaluating/security.md
 msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`."
-msgstr ""
+msgstr "Слушатель выключен, пока его не запустит программа. Ему обязательно нужны сертификат и центр сертификации серверов, которые он принимает; принимать любую сторону — это `insecure_accept_anyone()`."
 
 #: docs/evaluating/security.md
 msgid "Outside what the library defends: the security of the KMIP server; a host that is already compromised; the application's own handling of what it receives; timing and other side channels of the server's operations; vulnerabilities in OpenSSL, which is the system's to patch (except in the files of a release that carry OpenSSL built in, which a new release of KMIPKit patches: [which they are](1))."
-msgstr ""
+msgstr "За пределами того, что защищает библиотека: безопасность сервера KMIP; уже скомпрометированный хост; то, как само приложение обращается с полученным; временные и другие побочные каналы операций сервера; уязвимости OpenSSL, исправлять которые должна система (кроме файлов релиза со встроенной OpenSSL, которые исправляет новый релиз KMIPKit: [какие это](1))."
 
 #: docs/evaluating/security.md
 msgid "**The caller is trusted.** The application, and in C the caller of the ABI, is inside the trust boundary: the library validates what comes from the network, not that a C program kept the rules of the header."
-msgstr ""
+msgstr "**Вызывающему коду доверяют.** Приложение, а в C — тот, кто вызывает ABI, находится внутри границы доверия: библиотека проверяет то, что приходит из сети, а не то, соблюдает ли программа на C правила заголовочного файла."
 
 #: docs/evaluating/security.md
 msgid "What is read from the network"
-msgstr ""
+msgstr "Что читается из сети"
 
 #: docs/evaluating/security.md
 msgid "Everything a peer can make the library read, and what reads it:"
-msgstr ""
+msgstr "Всё, что другая сторона может заставить библиотеку прочитать, и что это читает:"
 
 #: docs/evaluating/security.md
 msgid "Input"
-msgstr ""
+msgstr "Входные данные"
 
 #: docs/evaluating/security.md
 msgid "TLS records and certificates"
-msgstr ""
+msgstr "Записи TLS и сертификаты"
 
 #: docs/evaluating/security.md
 msgid "Not KMIPKit's code."
-msgstr ""
+msgstr "Это не код KMIPKit."
 
 #: docs/evaluating/security.md
 msgid "The framing of a message on a TLS stream"
-msgstr ""
+msgstr "Границы сообщения в потоке данных TLS"
 
 #: docs/evaluating/security.md
 msgid "The 8-byte header says the length; a length over the limit is refused before anything is allocated for it."
-msgstr ""
+msgstr "Длину сообщает заголовок в 8 байт; длина сверх предела отклоняется до того, как для неё что-либо выделено."
 
 #: docs/evaluating/security.md
 msgid "`ttlv::decode`, written for this library"
-msgstr ""
+msgstr "`ttlv::decode`, написан для этой библиотеки"
 
 #: docs/evaluating/security.md
 msgid "Fixed lengths per type, sizes that are multiples of eight, booleans 0 or 1, valid UTF-8, children that end where their structure ends."
-msgstr ""
+msgstr "Постоянная длина для каждого типа, размеры, кратные восьми, логические значения 0 или 1, допустимый UTF-8, дочерние элементы, которые заканчиваются там же, где их структура."
 
 #: docs/evaluating/security.md
 msgid "`serde_json`, into `codec::json`"
-msgstr ""
+msgstr "`serde_json`, а из него в `codec::json`"
 
 #: docs/evaluating/security.md
 msgid "The depth is checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
-msgstr ""
+msgstr "Глубина проверяется до разбора текста, и дерево JSON не создаётся: каждый элемент читается сразу на своё место в сообщении. Всё, чего не разрешают KMIP Profiles (неизвестные поля, дробные числа), — это ошибка."
 
 #: docs/evaluating/security.md
 msgid "XML"
-msgstr ""
+msgstr "XML"
 
 #: docs/evaluating/security.md
 msgid "`roxmltree`, then `codec::xml`"
-msgstr ""
+msgstr "`roxmltree`, затем `codec::xml`"
 
 #: docs/evaluating/security.md
 msgid "DTDs are refused, and the parser has no external entities to resolve. Unknown attributes and stray text are errors."
-msgstr ""
+msgstr "DTD отклоняются, а внешних сущностей, которые нужно разрешать, у парсера нет. Неизвестные атрибуты и посторонний текст — ошибки."
 
 #: docs/evaluating/security.md
 msgid "HTTP/1.1 responses (and requests, in the listener)"
-msgstr ""
+msgstr "Ответы HTTP/1.1 (а в слушателе — запросы)"
 
 #: docs/evaluating/security.md
 msgid "`transport/https.rs`, written for this library"
-msgstr ""
+msgstr "`transport/https.rs`, написан для этой библиотеки"
 
 #: docs/evaluating/security.md
 msgid "Status line, headers, `Content-Length` and chunked bodies. Bounded lines and header counts. A head that two readers could understand in two ways is refused. No redirects, no cookies, no compression."
-msgstr ""
+msgstr "Строка статуса, заголовки, `Content-Length` и тело по частям. Длина строк и число заголовков ограничены. Заголовок, который два получателя могли бы понять по-разному, отклоняется. Ни перенаправлений, ни cookie, ни сжатия."
 
 #: docs/evaluating/security.md
 msgid "KMIP messages, payloads, attributes, objects"
-msgstr ""
+msgstr "Сообщения, полезные нагрузки, атрибуты и объекты KMIP"
 
 #: docs/evaluating/security.md
 msgid "Every field is checked against the version of the message; a field that is not understood is an error, not skipped. Unknown enumeration values and vendors' items are kept as they are, not interpreted."
-msgstr ""
+msgstr "Каждое поле проверяется по версии сообщения; поле, которое не удалось понять, — ошибка, а не пропуск. Неизвестные значения перечислений и элементы производителей сохраняются как есть, без толкования."
 
 #: docs/evaluating/security.md
 msgid "A server profile file is not read from the network, but a program may load one it was handed (`profiles::load_file`, feature `profile-files`, off by default), and the file of a vendor too (`vendors::load_file`): `saphyr-parser` reads their YAML as events, and `profiles/format.rs` refuses anchors, aliases, tags, keys given twice, more than four levels (five for a vendor), lists of more than 256 items, files over 64 KiB and every key and value the format does not have, with the line and the key. What the file of a vendor says of itself goes in the comments of generated code, so the reader takes only the characters that end no comment and no text in any language ([what each value may be](1)). A profile never sets TLS, credentials or where the server is ([format](2))."
-msgstr ""
+msgstr "Файл профиля сервера из сети не читается, но программа может загрузить тот, который ей передали (`profiles::load_file`, feature `profile-files`, по умолчанию выключена), как и файл производителя (`vendors::load_file`): `saphyr-parser` читает их YAML как события, а `profiles/format.rs` отклоняет якоря, псевдонимы, теги, повторные ключи, больше четырёх уровней (для производителя — пяти), списки длиннее 256 элементов, файлы больше 64 KiB и каждый ключ и каждое значение, которых в формате нет, с указанием строки и ключа. То, что файл производителя говорит о себе, попадает в комментарии сгенерированного кода, поэтому принимаются только символы, которые ни на одном языке не завершают комментарий или текст ([чем может быть каждое значение](1)). Профиль никогда не задаёт TLS, учётные данные или то, где находится сервер ([формат](2))."
 
 #: docs/evaluating/security.md
 msgid "Two parsers are dependencies (`serde_json`, `roxmltree`), and a third with `profile-files` (`saphyr-parser`); the rest is in `crates/kmipkit/src`. A program that only uses TTLV over TLS never reaches the JSON, XML or HTTP code."
-msgstr ""
+msgstr "Два парсера — это зависимости (`serde_json`, `roxmltree`), а с `profile-files` есть и третий (`saphyr-parser`); остальное находится в `crates/kmipkit/src`. Программа, которая использует только TTLV поверх TLS, до кода JSON, XML или HTTP никогда не доходит."
 
 #: docs/evaluating/security.md
 msgid "How it is fuzzed"
-msgstr ""
+msgstr "Как это проверяется фаззингом"
 
 #: docs/evaluating/security.md
 msgid "[`fuzz/`](1) has twelve fuzzers ([cargo-fuzz](2), libFuzzer) that cover every row of the table above that is KMIPKit's:"
-msgstr ""
+msgstr "В [`fuzz/`](1) двенадцать фаззеров ([cargo-fuzz](2), libFuzzer), которые охватывают каждую строку таблицы выше, относящуюся к KMIPKit:"
 
 #: docs/evaluating/security.md
 msgid "Fuzzer"
-msgstr ""
+msgstr "Fuzzer"
 
 #: docs/evaluating/security.md
 msgid "What it feeds"
-msgstr ""
+msgstr "Что он подаёт"
 
 #: docs/evaluating/security.md
 msgid "Any bytes or text to each decoder; what is read is written and read again."
-msgstr ""
+msgstr "Любые байты или текст каждому декодеру; прочитанное записывается и читается снова."
 
 #: docs/evaluating/security.md
 msgid "Any tree as a request and as a response message."
-msgstr ""
+msgstr "Любое дерево в качестве сообщения с запросом и с ответом."
 
 #: docs/evaluating/security.md
 msgid "Any structure as the payload of every operation, request and response, in KMIP 2.0, 2.1 and 3.0."
-msgstr ""
+msgstr "Любую структуру в качестве полезной нагрузки каждой операции, запроса и ответа, в KMIP 2.0, 2.1 и 3.0."
 
 #: docs/evaluating/security.md
 msgid "The whole client against a server that answers anything."
-msgstr ""
+msgstr "Всего клиента с сервером, который отвечает что угодно."
 
 #: docs/evaluating/security.md
 msgid "The client answering a server that sends anything."
-msgstr ""
+msgstr "Клиента, который отвечает серверу, отправляющему что угодно."
 
 #: docs/evaluating/security.md
 msgid "HTTP as the transport and the listener read it; where a message ends on a stream."
-msgstr ""
+msgstr "HTTP так, как его читают транспорт и слушатель; где в потоке данных заканчивается сообщение."
 
 #: docs/evaluating/security.md
 msgid "Any text as a server profile file and as the file of a vendor (feature `profile-files`)."
-msgstr ""
+msgstr "Любой текст в качестве файла профиля сервера и файла производителя (feature `profile-files`)."
 
 #: docs/evaluating/security.md
 msgid "Any bytes as sealed data of [envelope encryption](1)."
-msgstr ""
+msgstr "Любые байты в качестве данных, запечатанных [конвертным шифрованием](1)."
 
 #: docs/evaluating/security.md
 msgid "Any bytes as the file with the address of a key, which the [PKCS#11 module](1) reads as a provider of OpenSSL."
-msgstr ""
+msgstr "Любые байты в качестве файла с адресом ключа, который [модуль PKCS#11](1) читает как провайдер OpenSSL."
 
 #: docs/evaluating/security.md
 msgid "They start from the OASIS test cases, so that the fuzzer mutates real messages. [`fuzz.yml`](1) runs each for twenty seconds on every pull request and every push to `main`, `release/*` and `hotfix/*`, and for ten minutes every night, each run from the corpus the last nightly run kept (a cache only the nightly run writes, so a pull request cannot change it), with inputs up to 16 KiB; an input that makes one fail is kept with the run. `cargo xtask check` fails if an operation is added without adding it to `payloads`."
-msgstr ""
+msgstr "Они начинают с тестов OASIS, чтобы фаззер изменял настоящие сообщения. [`fuzz.yml`](1) запускает каждый на двадцать секунд для каждого pull request и каждой отправки в `main`, `release/*` и `hotfix/*` и на десять минут каждую ночь, всякий раз с корпуса, который сохранил последний ночной прогон (кеш, в который пишет только он, поэтому pull request не может его изменить), с входными данными до 16 KiB; входные данные, на которых произошла ошибка, сохраняются вместе с прогоном. `cargo xtask check` завершается ошибкой, если операцию добавили, не добавив её в `payloads`."
 
 #: docs/evaluating/security.md
 msgid "The files of crypto-agility (`kmipkit-agility`, a package apart) are not fuzzed: policies, which can also arrive from a KMS or a central server, and the central server's `clients.yaml`. Their YAML is read as events by `saphyr-parser`, as a profile's is, and their messages by the parsers above."
-msgstr ""
+msgstr "Файлы криптогибкости (`kmipkit-agility`, отдельный пакет) фаззингом не проверяются: это политики, которые могут приходить и от KMS или центрального сервера, и `clients.yaml` центрального сервера. Их YAML читает как события `saphyr-parser`, как и у профиля, а их сообщения — парсеры, перечисленные выше."
 
 #: docs/evaluating/security.md
 msgid "What that is not: the project is not in OSS-Fuzz, there is no continuous fuzzing beyond those minutes, and no coverage figure is published. The fuzzers exercise the Rust library; the C ABI's own conversions are tested by the C program below, not fuzzed."
-msgstr ""
+msgstr "Чем это не является: проекта нет в OSS-Fuzz, непрерывного фаззинга сверх этих минут нет, и данные о покрытии не публикуются. Фаззеры проверяют библиотеку Rust; собственные преобразования C ABI проверяет программа на C, описанная ниже, а не фаззинг."
 
 #: docs/evaluating/security.md
 msgid "[Envelope encryption](1) (from 1.1.0 on) encrypts data in the program, so for it the program's own host holds plaintext and data keys. Its threat model:"
-msgstr ""
+msgstr "[Конвертное шифрование](1) (начиная с 1.1.0) шифрует данные в программе, поэтому открытый текст и ключи данных находятся на её собственном хосте. Его модель угроз:"
 
 #: docs/evaluating/security.md
 msgid "**Someone who can read or change the stored data** (a database, a bucket, a backup)"
-msgstr ""
+msgstr "**Тот, кто может читать или менять сохранённые данные** (базу данных, хранилище, резервную копию)"
 
 #: docs/evaluating/security.md
 msgid "The data is AES-256-GCM with a key of its own per message, in segments whose number, position and end are authenticated. A changed, cut, reordered or extended message, or one copied to another place (its context differs), does not open: one error, kind `Integrity`, that does not say which."
-msgstr ""
+msgstr "Данные зашифрованы с AES-256-GCM, с отдельным ключом на каждое сообщение, по сегментам, у которых аутентифицируются номер, место и конец. Изменённое, обрезанное, переставленное или дополненное сообщение, как и скопированное в другое место (с другим контекстом), не открывается: ошибка одна, вида `Integrity`, и она не говорит, что именно произошло."
 
 #: docs/evaluating/security.md
 msgid "It does not hide the size of the data (it is known from the size of what is sealed), nor which KMS key protects it: the header says it. It does not stop data from being deleted or replaced by an older copy sealed with the same context."
-msgstr ""
+msgstr "Он не скрывает ни размер данных (его видно по размеру запечатанного), ни то, какой ключ KMS их защищает: об этом говорит заголовок. Он не мешает удалить данные или заменить их более старой копией, запечатанной с тем же контекстом."
 
 #: docs/evaluating/security.md
 msgid "**Someone who can write sealed data and names a KMS key of their choice**"
-msgstr ""
+msgstr "**Тот, кто может записать запечатанные данные и назвать в них ключ KMS по своему выбору**"
 
 #: docs/evaluating/security.md
 msgid "The identifier in the data is not trusted: an envelope opens only with its own key and those it accepts. A key commitment, checked in constant time before anything is decrypted, ties the data to one data key."
-msgstr ""
+msgstr "Идентификатору в данных не доверяют: конверт открывает только собственным ключом и теми, которые принимает. Обязательство ключа, которое проверяется за постоянное время до расшифрования чего бы то ни было, привязывает данные к одному ключу данных."
 
 #: docs/evaluating/security.md
 msgid "`accept_any_key` gives that choice back, for a program that asks for it."
-msgstr ""
+msgstr "`accept_any_key` возвращает этот выбор программе, которая об этом просит."
 
 #: docs/evaluating/security.md
 msgid "**Someone who gets one message's keys**"
-msgstr ""
+msgstr "**Тот, кто получил ключи одного сообщения**"
 
 #: docs/evaluating/security.md
 msgid "Each message derives its payload key from a fresh 32-byte salt; with no reuse, its data key opens only it."
-msgstr ""
+msgstr "Каждое сообщение вырабатывает ключ полезной нагрузки из новой соли в 32 байта; без повторного использования его ключ данных открывает только его."
 
 #: docs/evaluating/security.md
 msgid "With `reuse_data_key`, one leaked data key opens every message it sealed; with `cache_data_keys`, opened data keys stay in memory until they expire. Both off by default, both bounded by a count and a time, and the first by bytes too ([the limits](1))."
-msgstr ""
+msgstr "С `reuse_data_key` один утёкший ключ данных открывает каждое сообщение, которое им запечатано; с `cache_data_keys` открытые ключи данных остаются в памяти, пока не истечёт их срок. Обе настройки по умолчанию выключены, обе ограничены числом и временем, а первая — ещё и байтами ([пределы](1))."
 
 #: docs/evaluating/security.md
 msgid "**A KMS key that must be rotated or revoked**"
-msgstr ""
+msgstr "**Ключ KMS, который нужно ротировать или отозвать**"
 
 #: docs/evaluating/security.md
 msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops every new open of data still under it."
-msgstr ""
+msgstr "`rewrap` переводит данные на новый ключ KMS, не расшифровывая их; отзыв старого ключа в KMS прекращает каждое новое открытие данных, которые ещё под ним."
 
 #: docs/evaluating/security.md
 msgid "With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
-msgstr ""
+msgstr "С `reuse_data_key` или `cache_data_keys` сохранённый ключ данных по-прежнему запечатывает или открывает, пока не пройдёт его время или пока не вызван `clear_data_keys` (начиная с 1.3.0); уже открытые данные принадлежат программе."
 
 #: docs/evaluating/security.md
 msgid "**Plaintext left behind**"
-msgstr ""
+msgstr "**Оставленный открытый текст**"
 
 #: docs/evaluating/security.md
 msgid "Opened bytes are a `Secret` (Rust) or a buffer erased when freed (C, and what each binding hands over). A file is opened to a new file readable by its owner only (Unix), renamed only once the last segment is verified, and removed on failure. If only writing that rename to the disk fails, the error says that the file was replaced."
-msgstr ""
+msgstr "Открытые байты — это `Secret` (Rust) или буфер, который стирается при освобождении (C и то, что выдаёт каждый биндинг). Файл открывается в новый файл, который может читать только владелец (Unix), переименовывается, только когда проверен последний сегмент, и удаляется при сбое. Если не удалась только запись этого переименования на диск, ошибка говорит, что файл заменён."
 
 #: docs/evaluating/security.md
 msgid "The copies a program or a language runtime makes (Java's `byte[]`, Python's `bytes`, a C# array) are theirs to erase. `open_stream` writes data before the end is verified: the caller must discard it on an error. A removed file's blocks stay on the disk until overwritten. On Windows the new file gets its directory's permissions."
-msgstr ""
+msgstr "Копии, которые делает программа или среда выполнения языка (`byte[]` в Java, `bytes` в Python, массив в C#), стирать должны они сами. `open_stream` записывает данные до того, как проверен конец: при ошибке вызывающий код обязан их отбросить. Блоки удалённого файла остаются на диске, пока их не перезапишут. В Windows новый файл получает права своего каталога."
 
 #: docs/evaluating/security.md
 msgid "**Someone who reads a column with a [blind index](1)** (from 1.3.0 on)"
