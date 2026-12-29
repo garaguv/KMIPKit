@@ -3,415 +3,415 @@ msgstr "Language: zh-Hans\nContent-Type: text/plain; charset=UTF-8\nContent-Tran
 
 #: docs/rust/operations.md
 msgid "Part of the [Rust guide](1). Each KMIP operation is a method of `Client` with the arguments that it always needs. The method returns a `Call`: refine it with its methods, and `.send()?` sends it and returns the response."
-msgstr ""
+msgstr "属于 [Rust 指南](1)。每个 KMIP 操作都是 `Client` 的一个方法，参数是它始终需要的内容。该方法返回一个 `Call`：用它的方法加以补充，再用 `.send()?` 发送并得到响应。"
 
 #: docs/rust/operations.md
 msgid "Each operation has a page, with a basic example, an advanced one, and the fields of its request and its response. The tables below have them all, by what they are for."
-msgstr ""
+msgstr "每个操作有一个页面，包括一个基本示例、一个进阶示例，以及请求和响应的字段。下面的表按用途列出全部操作。"
 
 #: docs/rust/operations.md
 msgid "**The response type** has the name of the operation (`CreateResponse` for *Create*), in `kmipkit::protocol::operations`."
-msgstr ""
+msgstr "**响应的类型**以操作命名（*Create* 为 `CreateResponse`），位于 `kmipkit::protocol::operations`。"
 
 #: docs/rust/operations.md
 msgid "**A field that no method covers** is reached with `.with(|request| request.field = ...)` ([requests](1)). Every shortcut and refinement is in [shortcuts](2)."
-msgstr ""
+msgstr "**没有方法涵盖的字段**用 `.with(|request| request.field = ...)` 设置（[请求](1)）。每个快捷方法和附加设置见[快捷方法](2)。"
 
 #: docs/rust/operations.md
 msgid "**Versions.** An operation that the KMIP version of the connection does not have is refused before anything is sent ([versioning.md](1)). An operation that the server does not have is refused by the server."
-msgstr ""
+msgstr "**版本。** 连接的 KMIP 版本中没有的操作，会在发送任何内容之前遭到拒绝（[versioning.md](1)）。服务器没有的操作由服务器拒绝。"
 
 #: docs/rust/operations.md
 msgid "**The asynchronous client** (`kmipkit::aio::Client`) has the same methods."
-msgstr ""
+msgstr "**异步客户端**（`kmipkit::aio::Client`）具有相同的方法。"
 
 #: docs/rust/operations.md
 msgid "Making and storing objects"
-msgstr ""
+msgstr "创建和存储对象"
 
 #: docs/rust/operations.md
 msgid "Makes a symmetric key, or a secret, on the server."
-msgstr ""
+msgstr "在服务器上创建一个对称密钥或机密。"
 
 #: docs/rust/operations.md
 msgid "Makes a public and a private key on the server."
-msgstr ""
+msgstr "在服务器上创建一个公钥和一个私钥。"
 
 #: docs/rust/operations.md
 msgid "Stores on the server an object the program already has."
-msgstr ""
+msgstr "把程序已有的对象存储到服务器上。"
 
 #: docs/rust/operations.md
 msgid "Stores an object with its identifier and all its attributes, as they were in another server."
-msgstr ""
+msgstr "存储一个对象，连同其标识符和全部属性，与它在另一台服务器中的相同。"
 
 #: docs/rust/operations.md
 msgid "Makes a key or a secret from others the server has."
-msgstr ""
+msgstr "由服务器已有的对象派生一个密钥或机密。"
 
 #: docs/rust/operations.md
 msgid "Makes a key in parts, or splits one the server has."
-msgstr ""
+msgstr "以多个份额的形式创建密钥，或拆分服务器已有的密钥。"
 
 #: docs/rust/operations.md
 msgid "Rebuilds a key or a secret from its parts."
-msgstr ""
+msgstr "由各份额重建密钥或机密。"
 
 #: docs/rust/operations.md
 msgid "Reading and finding objects"
-msgstr ""
+msgstr "读取和查找对象"
 
 #: docs/rust/operations.md
 msgid "Returns an object, with its key, in the clear or wrapped."
-msgstr ""
+msgstr "返回一个对象，其中的密钥为明文形式或已包装。"
 
 #: docs/rust/operations.md
 msgid "Returns an object with all its attributes, to move it to another server."
-msgstr ""
+msgstr "返回一个对象及其全部属性，以便转移到另一台服务器。"
 
 #: docs/rust/operations.md
 msgid "Finds the objects whose attributes match."
-msgstr ""
+msgstr "查找属性相符的对象。"
 
 #: docs/rust/operations.md
 msgid "Asks whether an object may be used in a given way, without using it."
-msgstr ""
+msgstr "询问某个对象能否以某种方式使用，而不实际使用它。"
 
 #: docs/rust/operations.md
 msgid "Life of an object"
-msgstr ""
+msgstr "对象的生命周期"
 
 #: docs/rust/operations.md
 msgid "Lets an object be used."
-msgstr ""
+msgstr "使对象可以使用。"
 
 #: docs/rust/operations.md
 msgid "Takes an object out of use, with the reason."
-msgstr ""
+msgstr "停用一个对象，并给出原因。"
 
 #: docs/rust/operations.md
 msgid "Ends the use of an object that is not compromised."
-msgstr ""
+msgstr "结束使用一个没有泄露的对象。"
 
 #: docs/rust/operations.md
 msgid "Destroys the key of an object; its attributes stay."
-msgstr ""
+msgstr "销毁对象的密钥；其属性会保留。"
 
 #: docs/rust/operations.md
 msgid "Removes an object and everything the server knew of it."
-msgstr ""
+msgstr "移除一个对象以及服务器所知的关于它的一切。"
 
 #: docs/rust/operations.md
 msgid "Tells the server that an object may be moved to slower storage."
-msgstr ""
+msgstr "告诉服务器，某个对象可以移到较慢的存储中。"
 
 #: docs/rust/operations.md
 msgid "Brings an archived object back."
-msgstr ""
+msgstr "取回已归档的对象。"
 
 #: docs/rust/operations.md
 msgid "Replaces a symmetric key with a new one that has its attributes."
-msgstr ""
+msgstr "用具有相同属性的新密钥替换一个对称密钥。"
 
 #: docs/rust/operations.md
 msgid "Replaces a key pair with a new one that has its attributes."
-msgstr ""
+msgstr "用具有相同属性的新密钥对替换一个密钥对。"
 
 #: docs/rust/operations.md
 msgid "Asks for how long a copy of an object may be used."
-msgstr ""
+msgstr "询问对象的副本可以使用多久。"
 
 #: docs/rust/operations.md
 msgid "Reserves part of what a key may still be used for."
-msgstr ""
+msgstr "预留密钥剩余可用量中的一部分。"
 
 #: docs/rust/operations.md
 msgid "Returns attributes of an object."
-msgstr ""
+msgstr "返回对象的属性。"
 
 #: docs/rust/operations.md
 msgid "Returns which attributes an object has, without their values."
-msgstr ""
+msgstr "返回对象有哪些属性，不包括其值。"
 
 #: docs/rust/operations.md
 msgid "Gives an object an attribute it does not have, or one more value."
-msgstr ""
+msgstr "为对象增加一个它没有的属性，或再增加一个值。"
 
 #: docs/rust/operations.md
 msgid "Sets an attribute that has one value, whether or not it had one."
-msgstr ""
+msgstr "设置只有一个值的属性，无论它之前有没有值。"
 
 #: docs/rust/operations.md
 msgid "Changes one value of an attribute."
-msgstr ""
+msgstr "更改属性的一个值。"
 
 #: docs/rust/operations.md
 msgid "Removes an attribute, or one of its values."
-msgstr ""
+msgstr "移除一个属性，或它的某个值。"
 
 #: docs/rust/operations.md
 msgid "Adds to, subtracts from or negates an attribute, without reading it."
-msgstr ""
+msgstr "对属性进行加、减或取反，而不读取它。"
 
 #: docs/rust/operations.md
 msgid "Encrypts data with a key that stays on the server."
-msgstr ""
+msgstr "用留在服务器上的密钥加密数据。"
 
 #: docs/rust/operations.md
 msgid "Decrypts data with a key that stays on the server."
-msgstr ""
+msgstr "用留在服务器上的密钥解密数据。"
 
 #: docs/rust/operations.md
 msgid "Signs data with a private key that stays on the server."
-msgstr ""
+msgstr "用留在服务器上的私钥为数据签名。"
 
 #: docs/rust/operations.md
 msgid "Checks a signature with a public key of the server."
-msgstr ""
+msgstr "用服务器的公钥检查签名。"
 
 #: docs/rust/operations.md
 msgid "Computes a message authentication code with a key of the server."
-msgstr ""
+msgstr "用服务器的密钥计算消息认证码。"
 
 #: docs/rust/operations.md
 msgid "Checks a message authentication code with a key of the server."
-msgstr ""
+msgstr "用服务器的密钥检查消息认证码。"
 
 #: docs/rust/operations.md
 msgid "Computes a digest on the server."
-msgstr ""
+msgstr "在服务器上计算摘要。"
 
 #: docs/rust/operations.md
 msgid "Makes a secret that only the holder of a private key can recover."
-msgstr ""
+msgstr "生成一个只有私钥持有者才能恢复的秘密。"
 
 #: docs/rust/operations.md
 msgid "Recovers a secret that was encapsulated for a private key."
-msgstr ""
+msgstr "恢复为某个私钥封装的秘密。"
 
 #: docs/rust/operations.md
 msgid "Returns random bytes of the server."
-msgstr ""
+msgstr "返回服务器的随机字节。"
 
 #: docs/rust/operations.md
 msgid "Gives the server's random generator more seed."
-msgstr ""
+msgstr "为服务器的随机数生成器补充种子。"
 
 #: docs/rust/operations.md
 msgid "Issues a certificate for a public key."
-msgstr ""
+msgstr "为公钥签发证书。"
 
 #: docs/rust/operations.md
 msgid "Renews a certificate, for the same key."
-msgstr ""
+msgstr "为同一个密钥续期证书。"
 
 #: docs/rust/operations.md
 msgid "Checks a chain of certificates."
-msgstr ""
+msgstr "检查证书链。"
 
 #: docs/rust/operations.md
 msgid "Replaces the certificate this client authenticates with."
-msgstr ""
+msgstr "替换该客户端用来认证的证书。"
 
 #: docs/rust/operations.md
 msgid "The server and the session"
-msgstr ""
+msgstr "服务器和会话"
 
 #: docs/rust/operations.md
 msgid "Asks which KMIP versions the server speaks."
-msgstr ""
+msgstr "询问服务器支持哪些 KMIP 版本。"
 
 #: docs/rust/operations.md
 msgid "Asks what the server supports and who it is."
-msgstr ""
+msgstr "询问服务器支持什么，以及它是什么服务器。"
 
 #: docs/rust/operations.md
 msgid "Checks that the server answers."
-msgstr ""
+msgstr "检查服务器是否响应。"
 
 #: docs/rust/operations.md
 msgid "Writes a message in the server's log."
-msgstr ""
+msgstr "在服务器的日志中写入一条消息。"
 
 #: docs/rust/operations.md
 msgid "Gets a ticket to authenticate later requests with."
-msgstr ""
+msgstr "取得一个票据，用于对之后的请求进行认证。"
 
 #: docs/rust/operations.md
 msgid "Gets a ticket for somebody else, for only some operations."
-msgstr ""
+msgstr "为他人取得一个票据，只能用于某些操作。"
 
 #: docs/rust/operations.md
 msgid "Ends a ticket."
-msgstr ""
+msgstr "使票据失效。"
 
 #: docs/rust/operations.md
 msgid "Exchanges the roles of client and server on this connection."
-msgstr ""
+msgstr "在该连接上交换客户端和服务器的角色。"
 
 #: docs/rust/operations.md
 msgid "Asks what limits the server puts on the attributes of new objects."
-msgstr ""
+msgstr "询问服务器对新对象的属性有哪些限制。"
 
 #: docs/rust/operations.md
 msgid "Replaces the limits on the attributes of new objects."
-msgstr ""
+msgstr "替换对新对象属性的限制。"
 
 #: docs/rust/operations.md
 msgid "Replaces the attributes new objects get when the client gives none."
-msgstr ""
+msgstr "替换客户端没有给出属性时新对象得到的属性。"
 
 #: docs/rust/operations.md
 msgid "Calls a function of PKCS#11 on the server."
-msgstr ""
+msgstr "在服务器上调用 PKCS#11 的一个函数。"
 
 #: docs/rust/operations.md
 msgid "Tells a server under test where a test case begins and ends."
-msgstr ""
+msgstr "告诉受测服务器，某个测试用例从哪里开始、到哪里结束。"
 
 #: docs/rust/operations.md
 msgid "Requests answered later"
-msgstr ""
+msgstr "稍后响应的请求"
 
 #: docs/rust/operations.md
 msgid "Asks for the result of a request the server is still doing."
-msgstr ""
+msgstr "查询服务器仍在执行的请求的结果。"
 
 #: docs/rust/operations.md
 msgid "Asks the server to stop a request it is still doing."
-msgstr ""
+msgstr "要求服务器停止它仍在执行的请求。"
 
 #: docs/rust/operations.md
 msgid "Asks the server to finish a pending request now."
-msgstr ""
+msgstr "要求服务器立即完成一个待处理的请求。"
 
 #: docs/rust/operations.md
 msgid "Lists the requests the server has not finished, or nobody has collected."
-msgstr ""
+msgstr "列出服务器尚未完成，或尚未有人取走结果的请求。"
 
 #: docs/rust/operations.md
 msgid "Users, groups and credentials"
-msgstr ""
+msgstr "用户、组和凭据"
 
 #: docs/rust/operations.md
 msgid "Makes a user of the server."
-msgstr ""
+msgstr "创建服务器的一个用户。"
 
 #: docs/rust/operations.md
 msgid "Makes a group."
-msgstr ""
+msgstr "创建一个组。"
 
 #: docs/rust/operations.md
 msgid "Stores what a user authenticates with."
-msgstr ""
+msgstr "存储用户用来认证的内容。"
 
 #: docs/rust/operations.md
 msgid "The client answers these ([how](1))."
-msgstr ""
+msgstr "以下由客户端响应（[做法](1)）。"
 
 #: docs/rust/operations.md
 msgid "The server gives the client an object."
-msgstr ""
+msgstr "服务器交给客户端一个对象。"
 
 #: docs/rust/operations.md
 msgid "The server says that attributes of an object changed."
-msgstr ""
+msgstr "服务器通知某个对象的属性已改变。"
 
 #: docs/rust/operations.md
 msgid "The server asks what the client supports."
-msgstr ""
+msgstr "服务器询问客户端支持什么。"
 
 #: docs/rust/operations.md
 msgid "The server asks which KMIP versions the client speaks."
-msgstr ""
+msgstr "服务器询问客户端支持哪些 KMIP 版本。"
 
 #: docs/rust/operations.md
 msgid "The server gives the client back its role."
-msgstr ""
+msgstr "服务器把客户端的角色还给它。"
 
 #: docs/rust/operations.md
 msgid "Every call in one place"
-msgstr ""
+msgstr "所有调用一览"
 
 #: docs/rust/operations.md
 msgid "One line per call of `Client`, to look for a name or to copy; the comment names the KMIP operation and, in parentheses, the KMIP versions that have it when they are not all three. What each shortcut fills, and how it is written in the other languages, is in [shortcuts.md](1)."
-msgstr ""
+msgstr "`Client` 的每个调用一行，用来查找名称或复制；注释给出 KMIP 操作，如果不是三个版本都有，还在括号中给出有它的 KMIP 版本。每个快捷方法填写什么，以及在其他语言中如何书写，见 [shortcuts.md](1)。"
 
 #: docs/rust/operations.md
 msgid "This page is complete by construction: `cargo xtask doc-examples --check` compiles it and fails if a call of `Client` is missing from it."
-msgstr ""
+msgstr "本页必然是完整的：`cargo xtask doc-examples --check` 会编译它，如果缺少 `Client` 的某个调用就会失败。"
 
 #: docs/rust/operations.md
 msgid "In the fragments, `id`, `key`, `private_key`, `public_key` and `certificate` are identifiers (`&Identifier`, `&str` or `String`), `data` and `signature` are bytes, and `object` is a `ManagedObject`."
-msgstr ""
+msgstr "在这些代码片段中，`id`、`key`、`private_key`、`public_key` 和 `certificate` 是标识符（`&Identifier`、`&str` 或 `String`），`data` 和 `signature` 是字节，`object` 是一个 `ManagedObject`。"
 
 #: docs/rust/operations.md
 msgid "Objects: create, store, fetch, retire"
-msgstr ""
+msgstr "对象：创建、存储、获取、退役"
 
 #: docs/rust/operations.md
 msgid "Guides: [Keys, certificates and attributes](1)."
-msgstr ""
+msgstr "指南：[密钥、证书和属性](1)。"
 
 #: docs/rust/operations.md
 msgid "Reading and changing attributes"
-msgstr ""
+msgstr "读取和更改属性"
 
 #: docs/rust/operations.md
 msgid "Guide: [Attributes](1)."
-msgstr ""
+msgstr "指南：[属性](1)。"
 
 #: docs/rust/operations.md
 msgid "Cryptography"
-msgstr ""
+msgstr "密码运算"
 
 #: docs/rust/operations.md
 msgid "Guide: [Cryptography on the server](1)."
-msgstr ""
+msgstr "指南：[在服务器上进行密码运算](1)。"
 
 #: docs/rust/operations.md
 msgid "The server, sessions and asynchronous requests"
-msgstr ""
+msgstr "服务器、会话和异步请求"
 
 #: docs/rust/operations.md
 msgid "Guides: [what the server supports](1), [asynchronous operations](2). `Client::serve` sends *Set Endpoint Role* itself ([answering the server](3))."
-msgstr ""
+msgstr "指南：[服务器支持什么](1)、[异步操作](2)。`Client::serve` 会自行发送 *Set Endpoint Role*（[响应服务器](3)）。"
 
 #: docs/rust/operations.md
 msgid "Not calls"
-msgstr ""
+msgstr "不是调用的内容"
 
 #: docs/rust/operations.md
 msgid "`client.batch()` ([batches](1))"
-msgstr ""
+msgstr "`client.batch()`（[批处理](1)）"
 
 #: docs/rust/operations.md
 msgid "Taking an object out of use whatever its state"
-msgstr ""
+msgstr "停用一个对象，无论其状态如何"
 
 #: docs/rust/operations.md
 msgid "`client.retire(id, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([the life of a key](1))"
-msgstr ""
+msgstr "`client.retire(id, reason)`：*Get Attributes*，如果是 Active 则 *Revoke*（在 KMIP 3.0 中为 *Deactivate*，除非已泄露），然后 *Destroy*，每个都在单独的消息中（[密钥的生命周期](1)）"
 
 #: docs/rust/operations.md
 msgid "Answering *Put* and *Notify*, which a server sends"
-msgstr ""
+msgstr "响应服务器发送的 *Put* 和 *Notify*"
 
 #: docs/rust/operations.md
 msgid "`kmipkit::s2c::Handler` ([answering the server](1)). A program that acts as a server sends them with `client.put(id, object)` and `client.notify(id, attributes)`, from 1.4.0 on"
-msgstr ""
+msgstr "`kmipkit::s2c::Handler`（[响应服务器](1)）。自 1.4.0 起，充当服务器的程序用 `client.put(id, object)` 和 `client.notify(id, attributes)` 发送它们"
 
 #: docs/rust/operations.md
 msgid "A request built by hand"
-msgstr ""
+msgstr "手工构造的请求"
 
 #: docs/rust/operations.md
 msgid "`client.send(&request)`, with any type that implements `protocol::operations::Operation` ([requests](1))"
-msgstr ""
+msgstr "`client.send(&request)`，适用于任何实现了 `protocol::operations::Operation` 的类型（[请求](1)）"
 
 #: docs/rust/operations.md
 msgid "A check or a preview without sending"
-msgstr ""
+msgstr "不发送而进行检查或预览"
 
 #: docs/rust/operations.md
 msgid "`call.validate()`, `call.preview()` ([diagnostics](1))"
@@ -419,843 +419,843 @@ msgstr "`call.validate()`、`call.preview()`（[诊断](1)）"
 
 #: docs/rust/operations/create.md
 msgid "Create (Rust)"
-msgstr ""
+msgstr "Create（Rust）"
 
 #: docs/rust/operations/create.md
 msgid "Part of the [Rust guide](1): [every operation](2)."
-msgstr ""
+msgstr "属于 [Rust 指南](1)：[所有操作](2)。"
 
 #: docs/rust/operations/create.md
 msgid "The server generates a symmetric key or a *Secret Data*, stores it and answers with its *Unique Identifier*. The key never has to leave the server: what is used afterwards is the identifier."
-msgstr ""
+msgstr "服务器生成一个对称密钥或 *Secret Data*，将其存储，并在响应中给出它的 *Unique Identifier*。密钥从来不必离开服务器：之后使用的是标识符。"
 
 #: docs/rust/operations/create.md
 msgid "The attributes say what is made (*Cryptographic Algorithm*, *Cryptographic Length*) and what it may be used for (*Cryptographic Usage Mask*). A key is made in the state Pre-Active, unless the request gives an *Activation Date* that has come; it has to be Active to be used."
-msgstr ""
+msgstr "属性说明要创建什么（*Cryptographic Algorithm*、*Cryptographic Length*），以及它可以用来做什么（*Cryptographic Usage Mask*）。密钥创建时处于 Pre-Active 状态，除非请求给出了已经到达的 *Activation Date*；它必须是 Active 才能使用。"
 
 #: docs/rust/operations/create.md
 msgid "Basic example"
-msgstr ""
+msgstr "基本示例"
 
 #: docs/rust/operations/create.md
 msgid "This creates an AES-256 key with a name, for encrypting and decrypting."
-msgstr ""
+msgstr "创建一个带名称的 AES-256 密钥，用于加密和解密。"
 
 #: docs/rust/operations/create.md
 msgid "Keep the identifier: the other calls take it. The key has to be activated before it can encrypt ([Activate](1))."
-msgstr ""
+msgstr "请保留标识符：其他调用都需要它。密钥必须先激活才能加密（[Activate](1)）。"
 
 #: docs/rust/operations/create.md
 msgid "Advanced example"
-msgstr ""
+msgstr "进阶示例"
 
 #: docs/rust/operations/create.md
 msgid "This key can be used as soon as it exists, because its *Activation Date* is now. It never leaves the server in clear: *Sensitive* allows only a wrapped copy, and *Extractable* set to false allows no copy at all. Use it when all the encryption is done by the server."
-msgstr ""
+msgstr "该密钥一创建就可以使用，因为它的 *Activation Date* 是当前时间。它绝不会以明文离开服务器：*Sensitive* 只允许已包装的副本，而 *Extractable* 设为 false 则完全不允许副本。当所有加密都由服务器完成时，请使用这种方式。"
 
 #: docs/rust/operations/create.md
 msgid "To let the key leave the server wrapped with another key, remove *Extractable*. If the clock of the server is behind that of the program, the key is *Pre-Active* until the server reaches the date."
-msgstr ""
+msgstr "要允许密钥在用另一个密钥包装之后离开服务器，请去掉 *Extractable*。如果服务器的时钟比程序的慢，在服务器到达该日期之前，密钥是 *Pre-Active*。"
 
 #: docs/rust/operations/create.md
 msgid "The request"
-msgstr ""
+msgstr "请求"
 
 #: docs/rust/operations/create.md
 msgid "**Required.** *Object Type*: what to create."
-msgstr ""
+msgstr "**必需。** *Object Type*：要创建什么。"
 
 #: docs/rust/operations/create.md
 msgid "*Attributes* of the new object (algorithm, length, usage, name...)."
-msgstr ""
+msgstr "新对象的 *Attributes*（算法、长度、用途、名称……）。"
 
 #: docs/rust/operations/create.md
 msgid "*Protection Storage Masks*: the acceptable ways of protecting the object in storage, any of which the server may use."
-msgstr ""
+msgstr "*Protection Storage Masks*：存储对象时可以接受的保护方式，服务器可以使用其中任何一种。"
 
 #: docs/rust/operations/create.md
 msgid "The response"
-msgstr ""
+msgstr "响应"
 
 #: docs/rust/operations/create.md
 msgid "*Object Type* of the object created."
-msgstr ""
+msgstr "所创建对象的 *Object Type*。"
 
 #: docs/rust/operations/create.md
 msgid "*Unique Identifier* of the object created."
-msgstr ""
+msgstr "所创建对象的 *Unique Identifier*。"
 
 #: docs/rust/operations/create.md
 msgid "**The key cannot be used**: it is still Pre-Active. Send *Activate*, or give an *Activation Date* when making it."
-msgstr ""
+msgstr "**密钥无法使用**：它仍是 Pre-Active。请发送 *Activate*，或在创建时给出 *Activation Date*。"
 
 #: docs/rust/operations/create.md
 msgid "**An operation with the key is refused**: its *Cryptographic Usage Mask* does not allow it. The mask is given when the key is made: KMIP does not let a client change it."
-msgstr ""
+msgstr "**使用密钥的操作遭到拒绝**：它的 *Cryptographic Usage Mask* 不允许该操作。掩码在创建密钥时给出：KMIP 不允许客户端更改它。"
 
 #: docs/rust/operations/create.md
 msgid "**The server refuses the algorithm or the length.** Ask it what it supports with *Query*."
-msgstr ""
+msgstr "**服务器拒绝该算法或长度。** 请用 *Query* 询问它支持什么。"
 
 #: docs/rust/operations/create.md
 msgid "**The name is taken**: KMIP wants each *Name* to be of one object in a server."
-msgstr ""
+msgstr "**名称已被占用**：KMIP 要求服务器中每个 *Name* 只属于一个对象。"
 
 #: docs/rust/operations/create.md
 msgid "Related"
-msgstr ""
+msgstr "相关内容"
 
 #: docs/rust/operations/create.md
 msgid "[Activate](1), [Get](2), [Encrypt](3), [Create Key Pair](4), [Register](5)."
-msgstr ""
+msgstr "[Activate](1)、[Get](2)、[Encrypt](3)、[Create Key Pair](4)、[Register](5)。"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "Create Key Pair (Rust)"
-msgstr ""
+msgstr "Create Key Pair（Rust）"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "The server generates a key pair, stores both keys as two objects and answers with both identifiers. Each key has a *Link* to the other."
-msgstr ""
+msgstr "服务器生成一个密钥对，把两个密钥存储为两个对象，并在响应中给出两个标识符。每个密钥都有指向另一个的 *Link*。"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "Attributes are given for both at once (*Common Attributes*) or for each one: the *Cryptographic Usage Mask* is usually different (*Sign* for the private key, *Verify* for the public one), and what is given for one key wins over what is common."
-msgstr ""
+msgstr "属性可以同时为两者给出（*Common Attributes*），也可以分别给出：*Cryptographic Usage Mask* 通常不同（私钥为 *Sign*，公钥为 *Verify*），为某个密钥单独给出的内容优先于共用的内容。"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "This creates an RSA pair of 3072 bits. The private key signs and the public key verifies."
-msgstr ""
+msgstr "创建一个 3072 位的 RSA 密钥对。私钥用于签名，公钥用于验证。"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "An elliptic curve pair needs the curve, in the *Cryptographic Domain Parameters*. Here each key also has a name of its own, so that a program can find one or the other with *Locate*."
-msgstr ""
+msgstr "椭圆曲线密钥对需要在 *Cryptographic Domain Parameters* 中给出曲线。这里每个密钥还有自己的名称，这样程序就能用 *Locate* 找到其中任何一个。"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "An attribute given with `.attribute(...)`, or with a method such as `.cryptographic_domain_parameters(...)`, is for both keys."
-msgstr ""
+msgstr "用 `.attribute(...)` 或 `.cryptographic_domain_parameters(...)` 这样的方法给出的属性，用于两个密钥。"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Common Attributes*: for both keys."
-msgstr ""
+msgstr "*Common Attributes*：用于两个密钥。"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Private Key Attributes*."
-msgstr ""
+msgstr "*Private Key Attributes*."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Public Key Attributes*."
-msgstr ""
+msgstr "*Public Key Attributes*."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Common Protection Storage Masks*: acceptable storage protections for both keys."
-msgstr ""
+msgstr "*Common Protection Storage Masks*：两个密钥可以接受的存储保护方式。"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Private Protection Storage Masks*."
-msgstr ""
+msgstr "*Private Protection Storage Masks*."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Public Protection Storage Masks*."
-msgstr ""
+msgstr "*Public Protection Storage Masks*."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Seed* to generate the keys from, for algorithms that allow it. KMIP 3.0."
-msgstr ""
+msgstr "用来生成密钥的 *Seed*，适用于允许它的算法。KMIP 3.0。"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Private Key Unique Identifier* of the new private key."
-msgstr ""
+msgstr "新私钥的 *Private Key Unique Identifier*。"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Public Key Unique Identifier* of the new public key."
-msgstr ""
+msgstr "新公钥的 *Public Key Unique Identifier*。"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "**A mask that asks too much**: a private key that signs and a public key that verifies each have their own *Cryptographic Usage Mask*: one mask for both asks each key for what the other does."
-msgstr ""
+msgstr "**掩码要求过多**：用于签名的私钥和用于验证的公钥各有自己的 *Cryptographic Usage Mask*：如果两者共用一个掩码，就会要求每个密钥也做另一个所做的事。"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "**An elliptic curve is missing**: with EC keys, give the *Recommended Curve* in the *Cryptographic Domain Parameters*. Cosmian KMS 5.30.0 gives an X25519 key for EC with the length 256 and no curve."
-msgstr ""
+msgstr "**缺少椭圆曲线**：对于 EC 密钥，请在 *Cryptographic Domain Parameters* 中给出 *Recommended Curve*。对于长度为 256 而没有给出曲线的 EC，Cosmian KMS 5.30.0 会创建 X25519 密钥。"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "**Neither key can be used yet**: both are made Pre-Active, and each is activated on its own."
-msgstr ""
+msgstr "**两个密钥都还不能使用**：它们创建时都是 Pre-Active，要分别激活。"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "[Activate](1), [Sign](2), [Signature Verify](3), [Certify](4), [Re-key Key Pair](5)."
-msgstr ""
+msgstr "[Activate](1)、[Sign](2)、[Signature Verify](3)、[Certify](4)、[Re-key Key Pair](5)。"
 
 #: docs/rust/operations/register.md
 msgid "Register (Rust)"
-msgstr ""
+msgstr "Register（Rust）"
 
 #: docs/rust/operations/register.md
 msgid "For a key, a certificate, a secret or any other object made elsewhere: the request has the object itself and its attributes, and the answer its *Unique Identifier*. From then on it is an object of the server like one made by *Create*."
-msgstr ""
+msgstr "适用于在别处创建的密钥、证书、机密或其他任何对象：请求中有对象本身及其属性，响应中有它的 *Unique Identifier*。从此它就是服务器的一个对象，与用 *Create* 创建的一样。"
 
 #: docs/rust/operations/register.md
 msgid "The server gives the identifier. To keep the one the object had in another server, with every attribute as it was, use *Import*."
-msgstr ""
+msgstr "标识符由服务器给出。要保留对象在另一台服务器中的标识符，以及原样的每个属性，请使用 *Import*。"
 
 #: docs/rust/operations/register.md
 msgid "This stores an AES-256 key that the program already has, with a name and its uses."
-msgstr ""
+msgstr "存储程序已有的一个 AES-256 密钥，带有名称和用途。"
 
 #: docs/rust/operations/register.md
 msgid "This stores a private key and its certificate, read from two DER files: the key in PKCS#8 and the certificate in X.509. Use it to move to the server the identity of a service that has had it in files."
-msgstr ""
+msgstr "存储一个私钥及其证书，从两个 DER 文件读取：密钥为 PKCS#8，证书为 X.509。如果某个服务的身份原来放在文件中，可以用这种方式把它移到服务器。"
 
 #: docs/rust/operations/register.md
 msgid "A PEM file has the same bytes in Base64: convert it to DER first."
-msgstr ""
+msgstr "PEM 文件以 Base64 形式含有相同的字节：请先将其转换为 DER。"
 
 #: docs/rust/operations/register.md
 msgid "**Required.** *Object Type* of the object."
-msgstr ""
+msgstr "**必需。** 对象的 *Object Type*。"
 
 #: docs/rust/operations/register.md
 msgid "*Attributes* to give the object."
-msgstr ""
+msgstr "要赋予对象的 *Attributes*。"
 
 #: docs/rust/operations/register.md
 msgid "**Required.** The object."
-msgstr ""
+msgstr "**必需。** 对象。"
 
 #: docs/rust/operations/register.md
 msgid "*Unique Identifier* of the object registered."
-msgstr ""
+msgstr "所注册对象的 *Unique Identifier*。"
 
 #: docs/rust/operations/register.md
 msgid "**The object and its attributes disagree**: the algorithm and the length are in the object and in the attributes, and they have to be the same."
-msgstr ""
+msgstr "**对象与其属性不一致**：算法和长度既在对象中，也在属性中，两者必须相同。"
 
 #: docs/rust/operations/register.md
 msgid "**The key crosses the network**, protected by TLS alone. To protect it further, register it wrapped by a key both ends have."
-msgstr ""
+msgstr "**密钥会经过网络传输**，只由 TLS 保护。要进一步保护它，请用双方都有的密钥将其包装后再注册。"
 
 #: docs/rust/operations/register.md
 msgid "**The type is refused**: not every server stores every object type, or every *Key Format Type* (Cosmian KMS 5.30.0 stores no *Certificate Request*). *Query* says which types it has."
-msgstr ""
+msgstr "**类型遭到拒绝**：并非每台服务器都能存储每种对象类型或每种 *Key Format Type*（Cosmian KMS 5.30.0 不能存储 *Certificate Request*）。*Query* 会说明它支持哪些类型。"
 
 #: docs/rust/operations/register.md
 msgid "[Import](1), [Get](2), [Create](3), [Activate](4)."
-msgstr ""
+msgstr "[Import](1)、[Get](2)、[Create](3)、[Activate](4)。"
 
 #: docs/rust/operations/import.md
 msgid "Import (Rust)"
-msgstr ""
+msgstr "Import（Rust）"
 
 #: docs/rust/operations/import.md
 msgid "The other half of *Export*. The object is stored under the *Unique Identifier* the request gives, and every attribute has the value given, also those only a server sets in any other case (dates, state)."
-msgstr ""
+msgstr "与 *Export* 相对应的另一半。对象以请求给出的 *Unique Identifier* 存储，每个属性都取给出的值，包括在其他情况下只能由服务器设置的属性（日期、状态）。"
 
 #: docs/rust/operations/import.md
 msgid "With *Replace Existing* an object with the same identifier is replaced; without it, the server refuses if there is one."
-msgstr ""
+msgstr "使用 *Replace Existing* 时，会替换具有相同标识符的对象；不使用时，如果已有这样的对象，服务器会拒绝。"
 
 #: docs/rust/operations/import.md
 msgid "**With *Replace Existing* the object that was there is lost**, its key with it."
-msgstr ""
+msgstr "**使用 *Replace Existing* 时，原有的对象会丢失**，它的密钥也一同丢失。"
 
 #: docs/rust/operations/import.md
 msgid "This copies a key from one server to another and keeps its identifier. *Export* gives the object with its attributes, and *Import* stores both."
-msgstr ""
+msgstr "把一个密钥从一台服务器复制到另一台，并保留其标识符。*Export* 给出对象及其属性，*Import* 存储两者。"
 
 #: docs/rust/operations/import.md
 msgid "The key travels in clear inside TLS. To send it wrapped, see [Export](1)."
-msgstr ""
+msgstr "密钥以明文形式在 TLS 内部传输。要以包装形式发送，见 [Export](1)。"
 
 #: docs/rust/operations/import.md
 msgid "If the server already has an object with that identifier, it refuses the import. This program tries without replacing first, and replaces the object only when the operator allowed it."
-msgstr ""
+msgstr "如果服务器已有使用该标识符的对象，它会拒绝导入。该程序先尝试不替换，只有操作人员允许时才替换对象。"
 
 #: docs/rust/operations/import.md
 msgid "The object that is replaced is lost: export it before, if you may need it."
-msgstr ""
+msgstr "被替换的对象会丢失：如果可能还需要它，请先将其导出。"
 
 #: docs/rust/operations/import.md
 msgid "**Required.** *Unique Identifier* the object must have."
-msgstr ""
+msgstr "**必需。** 对象必须具有的 *Unique Identifier*。"
 
 #: docs/rust/operations/import.md
 msgid "*Replace Existing*: replace an object with the same identifier, if there is one, instead of failing."
-msgstr ""
+msgstr "*Replace Existing*：如果已有标识符相同的对象，则替换它，而不是失败。"
 
 #: docs/rust/operations/import.md
 msgid "*Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first."
-msgstr ""
+msgstr "*Key Wrap Type*：如果密钥已包装，服务器是原样存储，还是先解包。"
 
 #: docs/rust/operations/import.md
 msgid "*Attributes* of the object: all of them, as exported."
-msgstr ""
+msgstr "对象的 *Attributes*：导出时的全部属性。"
 
 #: docs/rust/operations/import.md
 msgid "*Unique Identifier* of the object imported."
-msgstr ""
+msgstr "所导入对象的 *Unique Identifier*。"
 
 #: docs/rust/operations/import.md
 msgid "**The object already exists**: *Replace Existing* was not given, or the server does not allow it."
-msgstr ""
+msgstr "**对象已存在**：没有给出 *Replace Existing*，或服务器不允许替换。"
 
 #: docs/rust/operations/import.md
 msgid "**The state comes with it**: an object exported Active is Active here at once. One exported Destroyed has no key."
-msgstr ""
+msgstr "**状态会随对象一起到来**：导出时为 Active 的对象，在这里立即就是 Active。导出时为 Destroyed 的对象没有密钥。"
 
 #: docs/rust/operations/import.md
 msgid "[Export](1), [Register](2), [Get](3)."
-msgstr ""
+msgstr "[Export](1)、[Register](2)、[Get](3)。"
 
 #: docs/rust/operations/derive-key.md
 msgid "Derive Key (Rust)"
-msgstr ""
+msgstr "Derive Key（Rust）"
 
 #: docs/rust/operations/derive-key.md
 msgid "The server computes a new key from one or more objects it holds, with a *Derivation Method* (PBKDF2, HKDF, HMAC, a hash, encryption...), stores it and answers with its identifier. Neither the base nor the result leaves the server."
-msgstr ""
+msgstr "服务器用某种 *Derivation Method*（PBKDF2、HKDF、HMAC、哈希、加密……），由它持有的一个或多个对象计算出新密钥，将其存储，并在响应中给出标识符。基础对象和结果都不离开服务器。"
 
 #: docs/rust/operations/derive-key.md
 msgid "The same base and the same parameters give the same key, so the parameters (salt, iterations, derivation data) are what to keep if it has to be derived again."
-msgstr ""
+msgstr "基础对象相同、参数相同，得到的密钥就相同；因此如果以后需要重新派生，要保留的就是这些参数（盐值、迭代次数、派生数据）。"
 
 #: docs/rust/operations/derive-key.md
 msgid "This makes an AES-256 key from a password with PBKDF2. The password is first stored as *Secret Data* that may derive keys."
-msgstr ""
+msgstr "用 PBKDF2 由密码创建一个 AES-256 密钥。先把密码存储为可用于派生密钥的 *Secret Data*。"
 
 #: docs/rust/operations/derive-key.md
 msgid "Keep the salt: the same password, salt and number of iterations give the same key again."
-msgstr ""
+msgstr "请保留盐值：密码、盐值和迭代次数相同，就会再次得到相同的密钥。"
 
 #: docs/rust/operations/derive-key.md
 msgid "With HKDF, one master key gives a different key for each customer. The customer's name goes in the *Derivation Data*, so the same name gives the same key again, and there is one secret to protect instead of one per customer."
-msgstr ""
+msgstr "使用 HKDF 时，一个主密钥可以为每个客户给出不同的密钥。客户的名称放在 *Derivation Data* 中，因此同一个名称会再次得到相同的密钥，需要保护的机密只有一个，而不是每个客户一个。"
 
 #: docs/rust/operations/derive-key.md
 msgid "**Required.** *Object Type* to create: a symmetric key or secret data."
-msgstr ""
+msgstr "**必需。** 要创建的 *Object Type*：对称密钥或机密数据。"
 
 #: docs/rust/operations/derive-key.md
 msgid "*Unique Identifier* of each object to derive from; at least one."
-msgstr ""
+msgstr "用于派生的每个对象的 *Unique Identifier*；至少一个。"
 
 #: docs/rust/operations/derive-key.md
 msgid "**Required.** *Derivation Method*."
-msgstr ""
+msgstr "**必需。** *Derivation Method*。"
 
 #: docs/rust/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*."
-msgstr ""
+msgstr "**必需。** *Derivation Parameters*。"
 
 #: docs/rust/operations/derive-key.md
 msgid "*Attributes* of the new object; its length must be among them."
-msgstr ""
+msgstr "新对象的 *Attributes*；其中必须有长度。"
 
 #: docs/rust/operations/derive-key.md
 msgid "*Unique Identifier* of the new object."
-msgstr ""
+msgstr "新对象的 *Unique Identifier*。"
 
 #: docs/rust/operations/derive-key.md
 msgid "**The base object is refused**: its *Cryptographic Usage Mask* does not have *Derive Key*."
-msgstr ""
+msgstr "**基础对象遭到拒绝**：它的 *Cryptographic Usage Mask* 中没有 *Derive Key*。"
 
 #: docs/rust/operations/derive-key.md
 msgid "**The length is missing**: the attributes of the new object have to give its *Cryptographic Length*, and its algorithm if it is a symmetric key."
-msgstr ""
+msgstr "**缺少长度**：新对象的属性必须给出它的 *Cryptographic Length*；如果是对称密钥，还要给出算法。"
 
 #: docs/rust/operations/derive-key.md
 msgid "**The method is not supported**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 all have PBKDF2, HASH and HMAC; of the three, only Cosmian has HKDF."
-msgstr ""
+msgstr "**不支持该方法**：Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9 和 PQCToday KMIP 0.17.0 都有 PBKDF2、HASH 和 HMAC；三者中只有 Cosmian 有 HKDF。"
 
 #: docs/rust/operations/derive-key.md
 msgid "[Create](1), [Encrypt](2), [Hash](3), [MAC](4)."
-msgstr ""
+msgstr "[Create](1)、[Encrypt](2)、[Hash](3)、[MAC](4)。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "Create Split Key (Rust)"
-msgstr ""
+msgstr "Create Split Key（Rust）"
 
 #: docs/rust/operations/create-split-key.md
 msgid "The server makes a key and splits it into parts, each an object of its own, of which a number (the *Split Key Threshold*) rebuilds it. If the request names a key, that key is split instead."
-msgstr ""
+msgstr "服务器创建一个密钥，并把它拆分为多个份额，每个份额是一个单独的对象，其中一定数量（*Split Key Threshold*）就能重建密钥。如果请求指明了一个密钥，则拆分该密钥。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "It is for keys nobody should be able to use alone: each part is given to a different person or server."
-msgstr ""
+msgstr "它适用于任何人都不应能够单独使用的密钥：每个份额交给不同的人或服务器。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "This creates an AES-256 key in three parts. With the XOR method all of them are needed to have the key again."
-msgstr ""
+msgstr "创建一个分为三个份额的 AES-256 密钥。使用 XOR 方法时，需要全部份额才能重新得到密钥。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "This splits a key that the server already has, so that any two of three people can rebuild it. A polynomial method allows a threshold lower than the number of parts. Each part is read and given to one person."
-msgstr ""
+msgstr "拆分服务器已有的一个密钥，使三个人中的任意两个就能重建它。多项式方法允许门限低于份额数。每个份额读取之后交给一个人。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "The original key is still on the server. If only the parts must remain, destroy it after a [Join Split Key](1) has shown that they work."
-msgstr ""
+msgstr "原密钥仍在服务器上。如果只应保留份额，请在 [Join Split Key](1) 证明这些份额有效之后再销毁它。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "**Required.** *Object Type* to create: a split key."
-msgstr ""
+msgstr "**必需。** 要创建的 *Object Type*：拆分密钥。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "*Unique Identifier* of the key to split; a new key is generated if absent."
-msgstr ""
+msgstr "要拆分的密钥的 *Unique Identifier*；没有给出时生成新密钥。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "**Required.** *Split Key Parts*: how many parts."
-msgstr ""
+msgstr "**必需。** *Split Key Parts*：份额的数量。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "**Required.** *Split Key Threshold*: how many parts rebuild the key."
-msgstr ""
+msgstr "**必需。** *Split Key Threshold*：重建密钥所需的份额数量。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "**Required.** *Split Key Method*."
-msgstr ""
+msgstr "**必需。** *Split Key Method*。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "*Prime Field Size*, a big integer, for the methods that use one."
-msgstr ""
+msgstr "*Prime Field Size*，一个大整数，用于需要它的方法。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "*Attributes* of the parts."
-msgstr ""
+msgstr "各份额的 *Attributes*。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "*Protection Storage Masks*: the acceptable ways of protecting the new object in storage, any of which the server may use."
-msgstr ""
+msgstr "*Protection Storage Masks*：存储新对象时可以接受的保护方式，服务器可以使用其中任何一种。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "*Unique Identifier* of each part created."
-msgstr ""
+msgstr "所创建的每个份额的 *Unique Identifier*。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "**The threshold and the method do not agree**: with XOR every part is needed, so the threshold is the number of parts."
-msgstr ""
+msgstr "**门限与方法不一致**：使用 XOR 时需要每个份额，因此门限就是份额的数量。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "**The method is not supported**: Cosmian KMS 5.30.0 has XOR alone."
-msgstr ""
+msgstr "**不支持该方法**：Cosmian KMS 5.30.0 只有 XOR。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "**The original key is still there**: splitting a key does not destroy it."
-msgstr ""
+msgstr "**原密钥仍在那里**：拆分密钥不会销毁它。"
 
 #: docs/rust/operations/create-split-key.md
 msgid "[Join Split Key](1), [Create](2), [Get](3)."
-msgstr ""
+msgstr "[Join Split Key](1)、[Create](2)、[Get](3)。"
 
 #: docs/rust/operations/join-split-key.md
 msgid "Join Split Key (Rust)"
-msgstr ""
+msgstr "Join Split Key（Rust）"
 
 #: docs/rust/operations/join-split-key.md
 msgid "The request has the identifiers of the parts, at least as many as the *Split Key Threshold*, and the type of the object they make. The server rebuilds it, stores it as a new object and answers with its identifier."
-msgstr ""
+msgstr "请求中有各份额的标识符，数量至少为 *Split Key Threshold*，以及它们所构成对象的类型。服务器重建该对象，将其存储为新对象，并在响应中给出标识符。"
 
 #: docs/rust/operations/join-split-key.md
 msgid "This builds an AES key again from its three parts."
-msgstr ""
+msgstr "由三个份额重新构建一个 AES 密钥。"
 
 #: docs/rust/operations/join-split-key.md
 msgid "The result may also be *Secret Data*, such as a recovery password. Two parts are enough here, because the secret was split with a threshold of two. The parts are destroyed only after the new object has been read."
-msgstr ""
+msgstr "结果也可以是 *Secret Data*，例如恢复用的密码。这里两个份额就够了，因为拆分该机密时门限为二。只有在读取新对象之后才销毁各份额。"
 
 #: docs/rust/operations/join-split-key.md
 msgid "Destroy all the parts, the ones not used here too, if nobody has to rebuild the secret again. Keep them if they are the backup of the secret."
-msgstr ""
+msgstr "如果不再需要任何人重建该机密，请销毁所有份额，包括这里没有用到的。如果它们是该机密的备份，请保留它们。"
 
 #: docs/rust/operations/join-split-key.md
 msgid "**Required.** *Object Type* to create from the parts."
-msgstr ""
+msgstr "**必需。** 要由份额创建的 *Object Type*。"
 
 #: docs/rust/operations/join-split-key.md
 msgid "*Unique Identifier* of each part to join; at least the threshold."
-msgstr ""
+msgstr "要合并的每个份额的 *Unique Identifier*；数量至少为门限。"
 
 #: docs/rust/operations/join-split-key.md
 msgid "*Secret Data Type*, when the parts form secret data."
-msgstr ""
+msgstr "*Secret Data Type*，当份额构成机密数据时。"
 
 #: docs/rust/operations/join-split-key.md
 msgid "*Attributes* of the new object."
-msgstr ""
+msgstr "新对象的 *Attributes*。"
 
 #: docs/rust/operations/join-split-key.md
 msgid "**Not enough parts**: fewer than the threshold."
-msgstr ""
+msgstr "**份额不足**：少于门限。"
 
 #: docs/rust/operations/join-split-key.md
 msgid "**Parts of different keys**: they are combined only with those made together."
-msgstr ""
+msgstr "**来自不同密钥的份额**：只有一起创建的份额才能合并。"
 
 #: docs/rust/operations/join-split-key.md
 msgid "**The parts have to be on the server**: one that is kept elsewhere is stored first with *Register*."
-msgstr ""
+msgstr "**份额必须在服务器上**：保存在别处的份额，要先用 *Register* 存储。"
 
 #: docs/rust/operations/join-split-key.md
 msgid "[Create Split Key](1), [Register](2), [Get](3)."
-msgstr ""
+msgstr "[Create Split Key](1)、[Register](2)、[Get](3)。"
 
 #: docs/rust/operations/get.md
 msgid "Get (Rust)"
-msgstr ""
+msgstr "Get（Rust）"
 
 #: docs/rust/operations/get.md
 msgid "The server returns the object itself: for a key, its bytes. The request can ask for another *Key Format Type* (PKCS#8 for a private key, X.509 for a public one...), and for the key to be wrapped with another key of the server."
-msgstr ""
+msgstr "服务器返回对象本身：对密钥来说就是它的字节。请求可以要求另一种 *Key Format Type*（私钥用 PKCS#8，公钥用 X.509……），也可以要求用服务器的另一个密钥来包装该密钥。"
 
 #: docs/rust/operations/get.md
 msgid "A program that uses the server's *Encrypt* or *Sign* does not need it. Each *Get* is a copy of the key outside the server."
-msgstr ""
+msgstr "使用服务器的 *Encrypt* 或 *Sign* 的程序不需要它。每次 *Get* 都会在服务器之外产生密钥的一个副本。"
 
 #: docs/rust/operations/get.md
 msgid "This reads a symmetric key and takes its bytes."
-msgstr ""
+msgstr "读取一个对称密钥并取出其字节。"
 
 #: docs/rust/operations/get.md
 msgid "`got` erases its copy of the key from memory when it is dropped. Do not print or log `bytes`."
-msgstr ""
+msgstr "`got` 在丢弃时会从内存中擦除它所持有的密钥副本。不要输出 `bytes`，也不要把它写入日志。"
 
 #: docs/rust/operations/get.md
 msgid "This reads the key wrapped with another key of the server (AES key wrap, RFC 3394), so it is never in clear outside the server. Use it to give a key to a program or a device that has the wrapping key."
-msgstr ""
+msgstr "读取用服务器的另一个密钥包装的密钥（AES 密钥包装，RFC 3394），因此它在服务器之外绝不会以明文形式出现。要把密钥交给拥有包装密钥的程序或设备时，请使用这种方式。"
 
 #: docs/rust/operations/get.md
 msgid "The wrapping key must be *Active* and have *Wrap Key* in its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "包装密钥必须是 *Active*，并且 *Cryptographic Usage Mask* 中有 *Wrap Key*。"
 
 #: docs/rust/operations/get.md
 msgid "*Unique Identifier* of the object to return. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "要返回的对象的 *Unique Identifier*。`None` 表示 ID Placeholder，只适用于 KMIP 2.x。"
 
 #: docs/rust/operations/get.md
 msgid "*Key Format Type*: the format to return the key in."
-msgstr ""
+msgstr "*Key Format Type*：返回密钥时使用的格式。"
 
 #: docs/rust/operations/get.md
 msgid "*Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped."
-msgstr ""
+msgstr "*Key Wrap Type*：对于已包装的密钥，是按注册时的样子返回，还是解包后返回。"
 
 #: docs/rust/operations/get.md
 msgid "*Key Compression Type*, for elliptic curve public keys."
-msgstr ""
+msgstr "*Key Compression Type*，用于椭圆曲线公钥。"
 
 #: docs/rust/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it."
-msgstr ""
+msgstr "*Key Wrapping Specification*：在返回密钥之前将其包装。"
 
 #: docs/rust/operations/get.md
 msgid "*Object Type* of the object."
-msgstr ""
+msgstr "对象的 *Object Type*。"
 
 #: docs/rust/operations/get.md
 msgid "*Unique Identifier* of the object."
-msgstr ""
+msgstr "对象的 *Unique Identifier*。"
 
 #: docs/rust/operations/get.md
 msgid "The object."
-msgstr ""
+msgstr "对象。"
 
 #: docs/rust/operations/get.md
 msgid "**The server refuses**: the key is *Sensitive* or not *Extractable*, and is only given wrapped, or never."
-msgstr ""
+msgstr "**服务器拒绝**：密钥是 *Sensitive*，或不是 *Extractable*，因此只能以包装形式给出，或根本不能给出。"
 
 #: docs/rust/operations/get.md
 msgid "**The format is not supported**: a server has to return the format the key was registered in; any other conversion is optional."
-msgstr ""
+msgstr "**不支持该格式**：服务器必须能以注册密钥时的格式返回它；其他任何转换都是可选的。"
 
 #: docs/rust/operations/get.md
 msgid "**The object is archived**: send *Recover* first. If it is destroyed, its key is gone."
-msgstr ""
+msgstr "**对象已归档**：请先发送 *Recover*。如果对象已销毁，它的密钥就不存在了。"
 
 #: docs/rust/operations/get.md
 msgid "**The key is now in the program's memory.** What the library erases, and what it cannot, is in the guide of secrets."
-msgstr ""
+msgstr "**密钥现在位于程序的内存中。** 库会擦除什么、不能擦除什么，见关于机密信息的指南。"
 
 #: docs/rust/operations/get.md
 msgid "[Export](1), [Get Attributes](2), [Locate](3), [Create](4), [Encrypt](5)."
-msgstr ""
+msgstr "[Export](1)、[Get Attributes](2)、[Locate](3)、[Create](4)、[Encrypt](5)。"
 
 #: docs/rust/operations/export.md
 msgid "Export (Rust)"
-msgstr ""
+msgstr "Export（Rust）"
 
 #: docs/rust/operations/export.md
 msgid "As *Get*, plus every attribute of the object. What it returns is what *Import* needs to store the object in another server as it was, with the same identifier."
-msgstr ""
+msgstr "与 *Get* 相同，另外还有对象的每个属性。它返回的内容，就是 *Import* 把对象按原样、以相同标识符存储到另一台服务器所需的内容。"
 
 #: docs/rust/operations/export.md
 msgid "This reads an object with all its attributes, and prints some of them."
-msgstr ""
+msgstr "读取一个对象及其全部属性，并输出其中一些。"
 
 #: docs/rust/operations/export.md
 msgid "This copies a key to another server without having it in clear in the program. Both servers have the same wrapping key: the first wraps with it, and the second unwraps with it when it stores the key."
-msgstr ""
+msgstr "把一个密钥复制到另一台服务器，而它在程序中不以明文形式出现。两台服务器有同一个包装密钥：第一台用它包装，第二台在存储密钥时用它解包。"
 
 #: docs/rust/operations/export.md
 msgid "The wrapping key must have the same identifier on both servers, because the wrapped key names it."
-msgstr ""
+msgstr "包装密钥在两台服务器上必须有相同的标识符，因为已包装的密钥中指明了它。"
 
 #: docs/rust/operations/export.md
 msgid "*Unique Identifier* of the object to export. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "要导出的对象的 *Unique Identifier*。`None` 表示 ID Placeholder，只适用于 KMIP 2.x。"
 
 #: docs/rust/operations/export.md
 msgid "*Attributes*: all those of the object."
-msgstr ""
+msgstr "*Attributes*：对象的全部属性。"
 
 #: docs/rust/operations/export.md
 msgid "**The server refuses**: a key that is not *Extractable* is never given."
-msgstr ""
+msgstr "**服务器拒绝**：不是 *Extractable* 的密钥绝不会给出。"
 
 #: docs/rust/operations/export.md
 msgid "**The object is destroyed**: its attributes come back, its key does not."
-msgstr ""
+msgstr "**对象已销毁**：会返回它的属性，但不会返回它的密钥。"
 
 #: docs/rust/operations/export.md
 msgid "**Some attributes mean nothing elsewhere**: a *Link* names an object of the first server."
-msgstr ""
+msgstr "**有些属性在别处没有意义**：*Link* 指明的是第一台服务器的对象。"
 
 #: docs/rust/operations/export.md
 msgid "[Import](1), [Get](2), [Get Attributes](3)."
-msgstr ""
+msgstr "[Import](1)、[Get](2)、[Get Attributes](3)。"
 
 #: docs/rust/operations/locate.md
 msgid "Locate (Rust)"
-msgstr ""
+msgstr "Locate（Rust）"
 
 #: docs/rust/operations/locate.md
 msgid "The server answers with the identifiers of the objects that have every attribute given, the newest first. With no attributes, it answers with every object this client may see."
-msgstr ""
+msgstr "服务器在响应中给出具有全部所给属性的对象的标识符，最新的在前。没有给出属性时，返回该客户端能看到的每个对象。"
 
 #: docs/rust/operations/locate.md
 msgid "Two values of the same date attribute are a range. A *Cryptographic Usage Mask* matches the objects that have at least those uses."
-msgstr ""
+msgstr "同一个日期属性的两个值表示一个范围。*Cryptographic Usage Mask* 匹配至少具有这些用途的对象。"
 
 #: docs/rust/operations/locate.md
 msgid "This finds the objects that have a name."
-msgstr ""
+msgstr "查找具有某个名称的对象。"
 
 #: docs/rust/operations/locate.md
 msgid "Finding nothing is not an error: the list is empty."
-msgstr ""
+msgstr "什么都没找到不是错误：列表为空。"
 
 #: docs/rust/operations/locate.md
 msgid "This lists the AES keys that are *Active* and were made in the last 90 days, in pages of 100. Use it when the answer may be long: servers limit how many identifiers they return at once."
-msgstr ""
+msgstr "列出最近 90 天内创建的、处于 *Active* 状态的 AES 密钥，每页 100 个。当响应可能很长时，请使用这种方式：服务器会限制一次返回多少个标识符。"
 
 #: docs/rust/operations/locate.md
 msgid "The newest objects come first. The range ends at a fixed moment, so keys made while the loop runs do not move the pages."
-msgstr ""
+msgstr "最新的对象在前。范围结束于一个固定的时刻，因此循环运行期间创建的密钥不会使各页发生移动。"
 
 #: docs/rust/operations/locate.md
 msgid "*Maximum Items*: return at most this many identifiers."
-msgstr ""
+msgstr "*Maximum Items*：最多返回这么多个标识符。"
 
 #: docs/rust/operations/locate.md
 msgid "*Offset Items*: skip this many matches first."
-msgstr ""
+msgstr "*Offset Items*：先跳过这么多个匹配项。"
 
 #: docs/rust/operations/locate.md
 msgid "*Storage Status Mask*: search online objects, archived ones, destroyed ones or any combination (online only, if absent)."
-msgstr ""
+msgstr "*Storage Status Mask*：搜索在线的对象、已归档的对象、已销毁的对象或其任意组合（没有给出时只搜索在线的）。"
 
 #: docs/rust/operations/locate.md
 msgid "*Object Group Member*: which members of an object group to return. KMIP 2.x."
-msgstr ""
+msgstr "*Object Group Member*：返回对象组的哪些成员。KMIP 2.x。"
 
 #: docs/rust/operations/locate.md
 msgid "*Object Class Mask*: which classes of object to search (user objects only, if absent). KMIP 3.0."
-msgstr ""
+msgstr "*Object Class Mask*：搜索哪些类别的对象（没有给出时只搜索用户对象）。KMIP 3.0。"
 
 #: docs/rust/operations/locate.md
 msgid "*Attributes* an object must have to match; all objects match if empty."
-msgstr ""
+msgstr "对象必须具有才能匹配的 *Attributes*；为空时匹配所有对象。"
 
 #: docs/rust/operations/locate.md
 msgid "*Located Items*: how many objects match in total, which may be more than those returned."
-msgstr ""
+msgstr "*Located Items*：总共匹配多少个对象，可能比返回的多。"
 
 #: docs/rust/operations/locate.md
 msgid "*Unique Identifier* of each object found."
-msgstr ""
+msgstr "找到的每个对象的 *Unique Identifier*。"
 
 #: docs/rust/operations/locate.md
 msgid "**Nothing found is not an error**: the answer is an empty list."
-msgstr ""
+msgstr "**什么都没找到不是错误**：响应是一个空列表。"
 
 #: docs/rust/operations/locate.md
 msgid "**Not all of them**: the server may limit how many it returns. Ask for pages, with *Maximum Items* and *Offset Items*."
-msgstr ""
+msgstr "**没有返回全部**：服务器可能会限制返回的数量。请用 *Maximum Items* 和 *Offset Items* 分页请求。"
 
 #: docs/rust/operations/locate.md
 msgid "**Destroyed and archived objects do not appear** unless the *Storage Status Mask* asks for them."
-msgstr ""
+msgstr "**已销毁和已归档的对象不会出现**，除非 *Storage Status Mask* 要求包括它们。"
 
 #: docs/rust/operations/locate.md
 msgid "**An attribute the server ignores** finds more objects than it should: check what is found before destroying it."
-msgstr ""
+msgstr "**服务器忽略的属性**会使找到的对象比应有的多：在销毁找到的内容之前，请先检查。"
 
 #: docs/rust/operations/locate.md
 msgid "[Get Attributes](1), [Get](2), [Destroy](3)."
-msgstr ""
+msgstr "[Get Attributes](1)、[Get](2)、[Destroy](3)。"
 
 #: docs/rust/operations/check.md
 msgid "Check (Rust)"
-msgstr ""
+msgstr "Check（Rust）"
 
 #: docs/rust/operations/check.md
 msgid "The request says what the client wants to do: some uses (*Cryptographic Usage Mask*), an amount (*Usage Limits Count*) or a time (*Lease Time*). If it is allowed, the server answers with the object's identifier. If not, it answers with the values that are not."
-msgstr ""
+msgstr "请求说明客户端想做什么：某些用途（*Cryptographic Usage Mask*）、一定的数量（*Usage Limits Count*）或一段时间（*Lease Time*）。如果允许，服务器在响应中给出对象的标识符。如果不允许，则给出不被允许的值。"
 
 #: docs/rust/operations/check.md
 msgid "KMIP means it for a batch, between a *Locate* and a *Get*: if the check fails, the rest has no object to work on."
-msgstr ""
+msgstr "KMIP 的本意是把它用于批处理，放在 *Locate* 和 *Get* 之间：如果检查失败，其余请求就没有可以处理的对象。"
 
 #: docs/rust/operations/check.md
 msgid "This asks whether a key may be used to encrypt."
-msgstr ""
+msgstr "询问某个密钥能否用于加密。"
 
 #: docs/rust/operations/check.md
 msgid "A server may also refuse the request instead of answering with the denied value. `send` then returns the error."
-msgstr ""
+msgstr "服务器也可能拒绝请求，而不是在响应中给出不允许的值。这时 `send` 会返回错误。"
 
 #: docs/rust/operations/check.md
 msgid "In a batch, *Check* protects the requests after it: the key is read only if it has at least 1000 units of its *Usage Limits* left and may encrypt. The requests after *Locate* use the key it found, so one message does all the work. The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse a *Check* of a use the key does not have. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read (KMIP 2.1 §6.1.7): look at the answer to the *Check* before using the key."
-msgstr ""
+msgstr "在批处理中，*Check* 保护它之后的请求：只有当密钥的 *Usage Limits* 至少还剩 1000 个单位并且可以加密时，才会读取它。*Locate* 之后的请求使用它找到的密钥，因此一条消息就能完成全部工作。批处理在第一次失败时停止，因此不会返回不可使用的密钥：对于密钥不具有的用途，Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9 和 PQCToday KMIP 0.17.0 都会拒绝 *Check*。对于不允许的用途，KMIP 还有另一种响应：结果为成功，带有不允许的值而没有标识符，之后 *Get* 就没有可以读取的对象（KMIP 2.1 §6.1.7）：请在使用密钥之前查看 *Check* 的响应。"
 
 #: docs/rust/operations/check.md
 msgid "*Unique Identifier* of the object to check. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "要检查的对象的 *Unique Identifier*。`None` 表示 ID Placeholder，只适用于 KMIP 2.x。"
 
 #: docs/rust/operations/check.md
 msgid "*Usage Limits Count*: the amount of usage the client intends."
-msgstr ""
+msgstr "*Usage Limits Count*：客户端打算使用的数量。"
 
 #: docs/rust/operations/check.md
 msgid "*Cryptographic Usage Mask*: the uses the client intends."
-msgstr ""
+msgstr "*Cryptographic Usage Mask*：客户端打算用于哪些用途。"
 
 #: docs/rust/operations/check.md
 msgid "*Lease Time* the client wants, in seconds."
-msgstr ""
+msgstr "客户端想要的 *Lease Time*，以秒为单位。"
 
 #: docs/rust/operations/check.md
 msgid "*Unique Identifier* of the object, if the use is allowed. Absent if it is not: the other fields then say what was denied."
-msgstr ""
+msgstr "如果允许使用，为对象的 *Unique Identifier*。不允许时没有它：这时其他字段说明了不允许什么。"
 
 #: docs/rust/operations/check.md
 msgid "*Usage Limits Count*: returned if the amount asked for is not available."
-msgstr ""
+msgstr "*Usage Limits Count*：当所请求的数量不可用时返回。"
 
 #: docs/rust/operations/check.md
 msgid "*Cryptographic Usage Mask*: returned if the uses asked for are not all allowed."
-msgstr ""
+msgstr "*Cryptographic Usage Mask*：当所请求的用途没有全部获得允许时返回。"
 
 #: docs/rust/operations/check.md
 msgid "*Lease Time*: returned if the lease asked for is too long."
-msgstr ""
+msgstr "*Lease Time*：当所请求的租约过长时返回。"
 
 #: docs/rust/operations/check.md
 msgid "**A denial may come without an error**: look at the fields of the answer. One that repeats a value of the request is saying no to it."
-msgstr ""
+msgstr "**不允许时可能没有错误**：请查看响应的字段。如果响应重复了请求中的某个值，就表示不允许该值。"
 
 #: docs/rust/operations/check.md
 msgid "**A refusal instead**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the operation (*Incompatible Cryptographic Usage Mask*) instead of answering with the values."
-msgstr ""
+msgstr "**也可能直接拒绝**：Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9 和 PQCToday KMIP 0.17.0 会拒绝该操作（*Incompatible Cryptographic Usage Mask*），而不是在响应中给出这些值。"
 
 #: docs/rust/operations/check.md
 msgid "**It reserves nothing**: what was allowed may not be a moment later. *Get Usage Allocation* reserves."
-msgstr ""
+msgstr "**它不预留任何内容**：刚才允许的，片刻之后可能就不允许了。预留用 *Get Usage Allocation*。"
 
 #: docs/rust/operations/check.md
 msgid "[Get Usage Allocation](1), [Obtain Lease](2), [Locate](3), [Get](4)."
-msgstr ""
+msgstr "[Get Usage Allocation](1)、[Obtain Lease](2)、[Locate](3)、[Get](4)。"
 
 #: docs/rust/operations/activate.md
 msgid "Activate (Rust)"
-msgstr ""
+msgstr "Activate（Rust）"
 
 #: docs/rust/operations/activate.md
 msgid "Moves an object from the state Pre-Active to Active, with its *Activation Date* now. Only an Active key encrypts, signs or derives."
-msgstr ""
+msgstr "把对象从 Pre-Active 状态转为 Active，其 *Activation Date* 为当前时间。只有 Active 的密钥才能加密、签名或派生。"
 
 #: docs/rust/operations/activate.md
 msgid "A key with no *Activation Date* is *Pre-Active* after it is made, and cannot protect data. This activates it now."
-msgstr ""
+msgstr "没有 *Activation Date* 的密钥在创建后是 *Pre-Active*，不能保护数据。以下代码立即激活它。"
 
 #: docs/rust/operations/activate.md
 msgid "An error is the only other result: it means that the key was not activated, for example because it already was."
-msgstr ""
+msgstr "除此之外只可能得到错误：它表示密钥没有激活，例如因为它已经激活过。"
 
 #: docs/rust/operations/activate.md
 msgid "This creates and activates a key in one message. The key is ready when the answer arrives, and a program that stops between two messages cannot leave a key that nobody activated."
-msgstr ""
+msgstr "用一条消息创建并激活一个密钥。响应到达时密钥就已可用，而且程序不会因为在两条消息之间停止而留下一个没有激活的密钥。"
 
 #: docs/rust/operations/activate.md
 msgid "Each request of the batch has its own result: read both."
-msgstr ""
+msgstr "批处理中的每个请求都有自己的结果：请读取两者。"
 
 #: docs/rust/operations/activate.md
 msgid "*Unique Identifier* of the object to activate. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "要激活的对象的 *Unique Identifier*。`None` 表示 ID Placeholder，只适用于 KMIP 2.x。"
 
 #: docs/rust/operations/activate.md
 msgid "**It is not Pre-Active**: an object is activated once, and KMIP allows it only in that state."
-msgstr ""
+msgstr "**它不是 Pre-Active**：对象只能激活一次，KMIP 只允许在该状态下激活。"
 
 #: docs/rust/operations/activate.md
 msgid "**A pair is two objects**: the private and the public key are activated each on its own."
-msgstr ""
+msgstr "**密钥对是两个对象**：私钥和公钥要分别激活。"
 
 #: docs/rust/operations/activate.md
 msgid "[Create](1), [Encrypt](2), [Revoke](3), [Destroy](4)."
-msgstr ""
+msgstr "[Create](1)、[Encrypt](2)、[Revoke](3)、[Destroy](4)。"
 
 #: docs/rust/operations/revoke.md
 msgid "Revoke (Rust)"
-msgstr ""
+msgstr "Revoke（Rust）"
 
 #: docs/rust/operations/revoke.md
 msgid "In KMIP 2.0 and 2.1, the *Revocation Reason* decides what happens: *Key Compromise* or *CA Compromise* makes the object Compromised; any other reason makes it Deactivated. In KMIP 3.0 it always makes it Compromised, and *Deactivate* is the operation for a key that is no longer needed."
-msgstr ""
+msgstr "在 KMIP 2.0 和 2.1 中，结果由 *Revocation Reason* 决定：*Key Compromise* 或 *CA Compromise* 使对象成为 Compromised；其他任何原因使它成为 Deactivated。在 KMIP 3.0 中，它总是使对象成为 Compromised；对于不再需要的密钥，应使用 *Deactivate* 操作。"
 
 #: docs/rust/operations/revoke.md
 msgid "A key that is Deactivated or Compromised protects nothing new. Whether it still decrypts or verifies what it protected is the server's policy."
-msgstr ""
+msgstr "Deactivated 或 Compromised 的密钥不再保护任何新内容。它是否仍能解密或验证它保护过的内容，由服务器的策略决定。"
 
 #: docs/rust/operations/revoke.md
 msgid "**There is no way back**: a revoked object is not activated again, and what it encrypted may stop being readable. Check the server's policy, and encrypt again with the new key before revoking the old one."
-msgstr ""
+msgstr "**没有回头路**：已吊销的对象不能再次激活，它加密过的内容可能会变得无法读取。在吊销旧密钥之前，请查看服务器的策略，并用新密钥重新加密。"
 
 #: docs/rust/operations/revoke.md
 msgid "This takes out of use a key that is no longer needed, with a reason and a message for whoever reads the attributes of the key later."
-msgstr ""
+msgstr "停用一个不再需要的密钥，并附上原因和一条消息，供以后阅读该密钥属性的人参考。"
 
 #: docs/rust/operations/revoke.md
 msgid "This leaves the key *Deactivated*. In KMIP 3.0 *Revoke* is only for compromised objects: use [Deactivate](1) there."
-msgstr ""
+msgstr "这会使密钥成为 *Deactivated*。在 KMIP 3.0 中，*Revoke* 只用于已泄露的对象：在那里请使用 [Deactivate](1)。"
 
 #: docs/rust/operations/revoke.md
 msgid "When someone may have copied a key, revoke it with the reason *Key Compromise* and the date when it may have happened. The key becomes *Compromised*, and what it protected since that date is in doubt."
-msgstr ""
+msgstr "当可能有人复制了密钥时，请用原因 *Key Compromise* 吊销它，并给出可能发生的日期。密钥会成为 *Compromised*，从该日期起它所保护的内容都不再可信。"
 
 #: docs/rust/operations/revoke.md
 msgid "The server still has the key, to read the data that it encrypted. Encrypt that data again with a new key, and then destroy this one."
-msgstr ""
+msgstr "服务器仍有该密钥，以便读取它加密过的数据。请用新密钥重新加密这些数据，然后销毁该密钥。"
 
 #: docs/rust/operations/revoke.md
 msgid "*Unique Identifier* of the object to revoke. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "要吊销的对象的 *Unique Identifier*。`None` 表示 ID Placeholder，只适用于 KMIP 2.x。"
 
 #: docs/rust/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x."
-msgstr ""
+msgstr "*Revocation Reason*。在 KMIP 2.x 中是必需的。"
 
 #: docs/rust/operations/revoke.md
 msgid "*Compromise Occurrence Date*: when the key was compromised, if that is the reason and it is known; in seconds since the Unix epoch."
-msgstr ""
+msgstr "*Compromise Occurrence Date*：密钥何时泄露，前提是原因为泄露并且知道时间；以自 Unix 纪元起的秒数表示。"
 
 #: docs/rust/operations/revoke.md
 msgid "**The reason is required in 2.x** and optional in 3.0."
