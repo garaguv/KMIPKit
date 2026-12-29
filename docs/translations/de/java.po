@@ -1123,7 +1123,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.messageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "Ein Transport über einen Stream liest die ersten 8 Bytes der Antwort, fragt `Kmip.messageLength(header)`, wie lang die ganze Nachricht ist, und liest den Rest. Es schlägt fehl, wenn das Angekommene nicht der Anfang einer KMIP-Nachricht ist oder wenn die Nachricht größer ist als die ihm angegebene Grenze (16 MiB ohne eine). Ab 1.4.0."
 
 #: docs/java/connecting.md
 msgid "For an `AsyncPool` there is `AsyncTransport`, whose `exchange` returns the answer as a `CompletionStage`, with the same `encoding()` and `tlsDetails()`. The pool keeps the time of each call itself, and tells it to `limitNextExchange(timeout)`, which returns nothing here: [over a transport of your own](1)."
@@ -1439,7 +1439,7 @@ msgstr ""
 
 #: docs/java/requests.md
 msgid "`io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](1))"
-msgstr ""
+msgstr "`io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([Hersteller](1))"
 
 #: docs/java/requests.md
 msgid "Each gives an ordinary `Item`: what it built can be read, changed with `with`, or sent where any item goes."
