@@ -3527,7 +3527,7 @@ msgstr "**안전하게 닫기(`Dispose` / `DisposeAsync`).** `Dispose()`는 `Get
 
 #: docs/csharp/concurrency.md
 msgid "**Avoiding deadlocks on the pool thread.** `AsyncPool.Dispose()` and `DisposeAsync()` throw `InvalidOperationException` if called from a function that an `AsyncPool` calls, this or another: its trace, its request hook (also when `ValidateRequest` or `PreviewRequest` asks it) or its transport; or from a `LogSink`, which may run on the pool's native thread. So they do in what the transport of the pool does after an `await`, or in a task it started, while its exchange is not answered. It could wait for itself. Any other function, such as a trace of a `Client`, may close it."
-msgstr ""
+msgstr "**풀 스레드에서의 교착 상태 피하기.** `AsyncPool.Dispose()`와 `DisposeAsync()`는 이 풀이든 다른 풀이든 `AsyncPool`이 호출하는 함수, 즉 트레이스, 요청 훅(`ValidateRequest`나 `PreviewRequest`가 물을 때도), 전송 계층에서, 또는 풀의 네이티브 스레드에서 실행될 수 있는 `LogSink`에서 호출하면 `InvalidOperationException`을 던집니다. 풀의 전송 계층이 교환에 응답받지 않은 동안 `await` 뒤에 하는 일이나 시작한 태스크에서도 그렇습니다. 자신을 기다리게 될 수 있기 때문입니다. `Client`의 트레이스 같은 다른 함수에서는 닫을 수 있습니다."
 
 #: docs/csharp/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.GetAsync()` gives an `AsyncClient`. Dispose of it to give the connection back. From 1.5.0 on."
@@ -3999,11 +3999,11 @@ msgstr "**`HasData`.** 시드 값은 마이그레이션과 그 스냅숏에 평�
 
 #: docs/csharp/field-encryption.md
 msgid "**Compiled models** (`dotnet ef dbcontext optimize`): the command fails with `Encountered a constant of unsupported type 'Envelope'`."
-msgstr ""
+msgstr "**컴파일된 모델**(`dotnet ef dbcontext optimize`): 명령이 `Encountered a constant of unsupported type 'Envelope'`로 실패합니다."
 
 #: docs/csharp/field-encryption.md
 msgid "The conversion is synchronous, also under `SaveChangesAsync` and `ToListAsync`: the thread waits for the KMS."
-msgstr ""
+msgstr "변환은 `SaveChangesAsync`와 `ToListAsync`에서도 동기입니다. 스레드가 KMS를 기다립니다."
 
 #: docs/csharp/field-encryption.md
 msgid "The example is [`FieldEncryption`](1)."
@@ -4011,127 +4011,127 @@ msgstr "예제는 [`FieldEncryption`](1)입니다."
 
 #: docs/csharp/field-encryption.md
 msgid "Add a property that **returns the encrypted one and holds nothing**, and mark it with `IsFingerprintedWithKmip`. EF Core writes the fingerprint whenever the value changes, and a query compares it with the value itself:"
-msgstr ""
+msgstr "**암호화된 속성을 반환하고 아무것도 보관하지 않는** 속성을 추가하고 `IsFingerprintedWithKmip`으로 표시하세요. EF Core는 값이 바뀔 때마다 지문을 쓰며, 쿼리는 값 자체와 비교합니다:"
 
 #: docs/csharp/field-encryption.md
 msgid "The key of the fingerprints, `IndexKey` here, is made once with `BlindIndex.NewKey(envelope, client)` or [the command line](1), and kept in the settings in base64. The KMS is asked for it with the first value, not when the model is built, so `dotnet ef migrations` needs no KMS."
-msgstr ""
+msgstr "여기서 `IndexKey`인 지문의 키는 `BlindIndex.NewKey(envelope, client)`나 [명령줄](1)로 한 번 만들고, base64로 설정에 보관합니다. KMS에는 모델을 만들 때가 아니라 첫 값에서 이를 묻으므로, `dotnet ef migrations`에는 KMS가 필요 없습니다."
 
 #: docs/csharp/field-encryption.md
 msgid "A property with a value of its own (`{ get; set; }`) is refused with an `ArgumentException`: what is read from the column is the fingerprint."
-msgstr ""
+msgstr "자체 값이 있는 속성(`{ get; set; }`)은 `ArgumentException`으로 거부합니다. 컬럼에서 읽는 것은 지문이기 때문입니다."
 
 #: docs/csharp/field-encryption.md
 msgid "`Select(each => each.IbanSearch)` gives the fingerprint, not the value."
-msgstr ""
+msgstr "`Select(each => each.IbanSearch)`는 값이 아니라 지문을 줍니다."
 
 #: docs/csharp/field-encryption.md
 msgid "An encrypted `byte[]` has it too: the property is a `byte[]`, the column holds the same 64 digits, and `Select` gives the 32 bytes they are."
-msgstr ""
+msgstr "암호화된 `byte[]`에도 있습니다. 속성은 `byte[]`이고, 컬럼에는 같은 64자리가 있으며, `Select`는 그것이 나타내는 32바이트를 줍니다."
 
 #: docs/csharp/field-encryption.md
 msgid "**`ExecuteUpdate`, SQL by hand, and an entity attached with only `Iban` marked as modified** must set or mark both properties. So must a class that notifies its changes itself (`INotifyPropertyChanged`), for `IbanSearch` too."
-msgstr ""
+msgstr "**`ExecuteUpdate`, 직접 쓴 SQL, `Iban`만 수정됨으로 표시해 연결한 엔티티**는 두 속성을 모두 설정하거나 표시해야 합니다. 변경을 스스로 알리는 클래스(`INotifyPropertyChanged`)도 `IbanSearch`에 대해 그렇게 해야 합니다."
 
 #: docs/csharp/field-encryption.md
 msgid "[The steps](1) are the same for both. Another key is another property, `IbanSearch2`, with its own column. The walk, with SQL, which does not go through the conversion:"
-msgstr ""
+msgstr "[단계](1)는 둘 다 같습니다. 다른 키는 자체 컬럼이 있는 다른 속성 `IbanSearch2`입니다. 변환을 거치지 않는 SQL로 순회하는 방법:"
 
 #: docs/csharp/field-encryption.md
 msgid "The values here were normalised before they were sealed; if yours were not, normalise each one before its fingerprint. The index is `new BlindIndex(envelope, client, newKey, \"accounts.iban\"u8)`."
-msgstr ""
+msgstr "여기의 값은 봉인하기 전에 정규화했습니다. 그렇지 않은 값이면 지문을 만들기 전에 각각 정규화하세요. 인덱스는 `new BlindIndex(envelope, client, newKey, \"accounts.iban\"u8)`입니다."
 
 #: docs/csharp/field-encryption.md
 msgid "Add your own `Envelope` before `AddKmipKit`, which then uses it ([what each setting costs](1)):"
-msgstr ""
+msgstr "`AddKmipKit` 전에 자체 `Envelope`를 추가하면 이를 사용합니다([설정마다 드는 비용](1)):"
 
 #: docs/csharp/field-encryption.md
 msgid "Put the former key in `KmipKit:Envelope:Accept`, then move the stored values with SQL, which does not go through the conversion ([why it is safe while the program runs](1)):"
-msgstr ""
+msgstr "이전 키를 `KmipKit:Envelope:Accept`에 넣은 다음, 변환을 거치지 않는 SQL로 저장된 값을 옮기세요([프로그램이 실행되는 동안에도 안전한 이유](1)):"
 
 #: docs/csharp/field-encryption.md
 msgid "Call it outside a transaction: each value is then one of its own, and none waits for the KMS."
-msgstr ""
+msgstr "트랜잭션 밖에서 호출하세요. 그러면 값마다 자체 트랜잭션이며, 어느 것도 KMS를 기다리지 않습니다."
 
 #: docs/csharp/field-encryption.md
 msgid "No error, and nothing EF Core writes to its log unless you call `EnableSensitiveDataLogging`, has the clear value when the KMS or the pool fails."
-msgstr ""
+msgstr "KMS나 풀이 실패할 때 어떤 오류에도, `EnableSensitiveDataLogging`을 호출하지 않았으면 EF Core가 로그에 쓰는 어떤 것에도 평문 값은 없습니다."
 
 #: docs/csharp/field-encryption.md
 msgid "`KmipKit:Envelope:Key: not set` when the `DbContext` is made"
-msgstr ""
+msgstr "`DbContext`를 만들 때 `KmipKit:Envelope:Key: not set`"
 
 #: docs/csharp/field-encryption.md
 msgid "The envelope has no KMS key."
-msgstr ""
+msgstr "봉투에 KMS 키가 없습니다."
 
 #: docs/csharp/field-encryption.md
 msgid "`IsEncryptedWithKmip` is not found"
-msgstr ""
+msgstr "`IsEncryptedWithKmip`을 찾을 수 없음"
 
 #: docs/csharp/field-encryption.md
 msgid "The program has no reference to EF Core, or no `using KmipKit.AspNetCore`."
-msgstr ""
+msgstr "프로그램에 EF Core의 참조가 없거나 `using KmipKit.AspNetCore`가 없습니다."
 
 #: docs/csharp/field-encryption.md
 msgid "`KmipException` of kind `Integrity`"
-msgstr ""
+msgstr "종류가 `Integrity`인 `KmipException`"
 
 #: docs/csharp/field-encryption.md
 msgid "`ArgumentException`, `the text is not valid Unicode`, when a row is written"
-msgstr ""
+msgstr "행을 쓸 때 `ArgumentException`, `the text is not valid Unicode`"
 
 #: docs/csharp/field-encryption.md
 msgid "`FormatException`, `the column does not hold a sealed value: it is not base64`, when a row is read"
-msgstr ""
+msgstr "행을 읽을 때 `FormatException`, `the column does not hold a sealed value: it is not base64`"
 
 #: docs/csharp/field-encryption.md
 msgid "`ObjectDisposedException` in a second host of the same process"
-msgstr ""
+msgstr "같은 프로세스의 두 번째 호스트에서 `ObjectDisposedException`"
 
 #: docs/csharp/field-encryption.md
 msgid "EF Core kept the model of the first: see above."
-msgstr ""
+msgstr "EF Core가 첫 번째의 모델을 보관했습니다: 위를 참고하세요."
 
 #: docs/csharp/field-encryption.md
 msgid "A query by the property finds nothing"
-msgstr ""
+msgstr "속성으로 하는 쿼리가 아무것도 찾지 못함"
 
 #: docs/csharp/aspnetcore.md
 msgid "From 1.1.0 on, the package `KmipKit.AspNetCore` ([`bindings/csharp-aspnetcore`](1)) sets KmipKit up in an ASP.NET Core application, or any program of the .NET generic host:"
-msgstr ""
+msgstr "1.1.0부터 패키지 `KmipKit.AspNetCore`([`bindings/csharp-aspnetcore`](1))는 ASP.NET Core 애플리케이션이나 .NET 제네릭 호스트의 모든 프로그램에 KmipKit을 설정합니다:"
 
 #: docs/csharp/aspnetcore.md
 msgid "`services.AddKmipKit(configuration.GetSection(\"KmipKit\"))`: the [`ClientOptions`](1) of the section, with the same names as the [command line](2), checked when the host starts; a [`Pool`](3) of connections, which connects at its first use and is disposed with the host; the [`Envelope`](4) of `KmipKit:Envelope:Key`;"
-msgstr ""
+msgstr "`services.AddKmipKit(configuration.GetSection(\"KmipKit\"))`: 섹션의 [`ClientOptions`](1). 이름은 [명령줄](2)과 같으며 호스트가 시작할 때 확인합니다. 처음 사용할 때 연결하고 호스트와 함께 해제되는 연결의 [`Pool`](3). `KmipKit:Envelope:Key`의 [`Envelope`](4)."
 
 #: docs/csharp/aspnetcore.md
 msgid "`AddHealthChecks().AddKmip()`: a health check of the server;"
-msgstr ""
+msgstr "`AddHealthChecks().AddKmip()`: 서버의 상태 확인."
 
 #: docs/csharp/aspnetcore.md
 msgid "`AddDataProtection().ProtectKeysWithKmip()`: the key ring of Data Protection sealed with a KMS key;"
-msgstr ""
+msgstr "`AddDataProtection().ProtectKeysWithKmip()`: KMS 키로 봉인한 Data Protection의 키 링."
 
 #: docs/csharp/aspnetcore.md
 msgid "`Configuration.AddKmipSecrets(...)`: [secrets of the KMS](1) as settings of the program (from 1.3.0 on)."
-msgstr ""
+msgstr "`Configuration.AddKmipSecrets(...)`: 프로그램의 설정으로 쓰는 [KMS의 시크릿](1)(1.3.0부터)."
 
 #: docs/csharp/aspnetcore.md
 msgid "Each service is added only when the program has not added its own before. The package is thin: it uses the public API of `KmipKit`, and the rest is in the shared framework `Microsoft.AspNetCore.App` (no other package). It targets **.NET 8** (ASP.NET Core 8.0 and later)."
-msgstr ""
+msgstr "서비스마다 프로그램이 먼저 자체 것을 추가하지 않았을 때만 추가합니다. 패키지는 얇습니다. `KmipKit`의 공개 API를 사용하며, 나머지는 공유 프레임워크 `Microsoft.AspNetCore.App`에 있습니다(다른 패키지 없음). 대상은 **.NET 8**입니다(ASP.NET Core 8.0 이상)."
 
 #: docs/csharp/aspnetcore.md
 msgid "It brings `KmipKit`, which carries the C library ([install](1)). From a clone of the repository, for what is not released yet, reference the project `bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj` and build the C library (`cargo build -p kmipkit-ffi`, then `KMIPKIT_LIBRARY=target/debug/libkmipkit_c.so`)."
-msgstr ""
+msgstr "C 라이브러리가 들어 있는 `KmipKit`을 가져옵니다([설치](1)). 저장소의 복제본에서 아직 릴리스되지 않은 것을 쓰려면, 프로젝트 `bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj`를 참조하고 C 라이브러리를 빌드하세요(`cargo build -p kmipkit-ffi`, 그다음 `KMIPKIT_LIBRARY=target/debug/libkmipkit_c.so`)."
 
 #: docs/csharp/aspnetcore.md
 msgid "A connection taken from the pool goes back with `Dispose()`. The example application, [`examples/Program.cs`](1), runs the health check and, with an envelope key, protects and unprotects a word with Data Protection, its key ring in a folder. From the root of the repository, against a server of yours:"
-msgstr ""
+msgstr "풀에서 가져간 연결은 `Dispose()`로 돌아갑니다. 예제 애플리케이션인 [`examples/Program.cs`](1)는 상태 확인을 실행하고, 봉투 키가 있으면 키 링을 폴더에 두고 Data Protection으로 단어를 보호하고 보호를 풉니다. 저장소의 루트에서, 사용 중인 서버를 상대로:"
 
 #: docs/csharp/aspnetcore.md
 msgid "The settings come from the environment too: `KmipKit__Host`."
-msgstr ""
+msgstr "설정은 환경 변수에서도 옵니다: `KmipKit__Host`."
 
 #: docs/csharp/aspnetcore.md
 msgid "The client certificate and its key in one PKCS#12 archive, instead of `Cert` and `Key`, and its password. From 1.5.0 on."
@@ -4147,7 +4147,7 @@ msgstr "읽기와 쓰기마다, 그리고 TLS 핸드셰이크 전체에 걸릴 �
 
 #: docs/csharp/aspnetcore.md
 msgid "How long opening the TCP connection may take, for each address of the host."
-msgstr ""
+msgstr "호스트의 주소마다 TCP 연결을 여는 데 걸릴 수 있는 시간."
 
 #: docs/csharp/aspnetcore.md
 msgid "The longest a thread waits for a connection when all are in use; then the call fails with the kind `PoolTimeout`. From 1.5.0 on."
@@ -4155,35 +4155,35 @@ msgstr "모든 연결이 사용 중일 때 스레드가 연결을 기다리는 �
 
 #: docs/csharp/aspnetcore.md
 msgid "`true`: metrics and activities of every call and of the pool, named `kmipkit` ([metrics and traces](1)): the trace of the options is `Telemetry.Record`, and the pool is observed as `kmipkit`. A `Client` delegate that sets its own trace replaces it. From 1.2.0 on."
-msgstr ""
+msgstr "`true`: 이름이 `kmipkit`인, 모든 호출과 풀의 메트릭과 활동([메트릭과 트레이스](1)). 옵션의 트레이스는 `Telemetry.Record`이고, 풀은 `kmipkit`으로 관찰합니다. 자체 트레이스를 설정하는 `Client` 대리자는 이를 대체합니다. 1.2.0부터."
 
 #: docs/csharp/aspnetcore.md
 msgid "Connect when the host starts, and fail the start if that fails."
-msgstr ""
+msgstr "호스트가 시작할 때 연결하고, 실패하면 시작을 실패하게 합니다."
 
 #: docs/csharp/aspnetcore.md
 msgid "The settings of the program that take their value [from the KMS](1), with `AddKmipSecrets`. From 1.3.0 on."
-msgstr ""
+msgstr "`AddKmipSecrets`로 [KMS에서](1) 값을 가져오는 프로그램의 설정. 1.3.0부터."
 
 #: docs/csharp/aspnetcore.md
 msgid "The KMS key of the `Envelope` and of Data Protection."
-msgstr ""
+msgstr "`Envelope`와 Data Protection의 KMS 키."
 
 #: docs/csharp/aspnetcore.md
 msgid "Other KMS keys whose sealed data is opened too: the former keys (`Accept:0`, `Accept:1`)."
-msgstr ""
+msgstr "봉인한 데이터를 역시 여는 다른 KMS 키: 이전 키들(`Accept:0`, `Accept:1`)."
 
 #: docs/csharp/aspnetcore.md
 msgid "Not to verify the server's certificate is only in code (`InsecureSkipVerification`), on purpose: a setting of a test environment reaches production in a file or a variable, and then whoever answers gets your credentials and your keys. For a server with a certificate of its own, name its authority in `KmipKit:Ca`."
-msgstr ""
+msgstr "서버의 인증서를 검증하지 않는 것은 일부러 코드에서만 할 수 있습니다(`InsecureSkipVerification`). 테스트 환경의 설정은 파일이나 변수로 운영 환경에 들어가며, 그러면 응답하는 누구나 자격 증명과 키를 얻습니다. 자체 인증서가 있는 서버이면 `KmipKit:Ca`에 그 인증 기관을 지정하세요."
 
 #: docs/csharp/aspnetcore.md
 msgid "The overload with a delegate gives them in code, and `Client` changes any other setting of [`ClientOptions`](1):"
-msgstr ""
+msgstr "대리자를 받는 오버로드는 이들을 코드에서 주며, `Client`는 [`ClientOptions`](1)의 다른 모든 설정을 바꿉니다:"
 
 #: docs/csharp/aspnetcore.md
 msgid "A program that adds its own `ClientOptions`, `Pool` or `Envelope` before `AddKmipKit` gets it instead. The certificates and the key are read at the first connection and kept; with `KmipKit:CrlFile`, every file is read again for each connection. `KmipKitOptions.ToString()` never shows the password."
-msgstr ""
+msgstr "`AddKmipKit` 전에 자체 `ClientOptions`, `Pool`, `Envelope`를 추가한 프로그램은 대신 그것을 얻습니다. 인증서와 키는 첫 연결에서 읽어 보관합니다. `KmipKit:CrlFile`이 있으면 연결마다 모든 파일을 다시 읽습니다. `KmipKitOptions.ToString()`은 비밀번호를 절대 보여 주지 않습니다."
 
 #: docs/csharp/aspnetcore.md
 msgid "A wrong setting of TLS fails the start, by its name: a file of `KmipKit:Ca` or `KmipKit:CrlFile` that cannot be read or has something else, or a name in a list that OpenSSL does not have. One of the certificate or the key fails the first connection, which is at the start with `KmipKit:ConnectAtStart`. From 1.5.0 on."
@@ -4191,99 +4191,99 @@ msgstr "잘못된 TLS 설정은 그 이름을 말하며 시작을 실패하게 �
 
 #: docs/csharp/aspnetcore.md
 msgid "From 1.3.0 on. `KmipKit:Secrets` lists the settings whose value is in the KMS, by the name of the object or by its Unique Identifier:"
-msgstr ""
+msgstr "1.3.0부터. `KmipKit:Secrets`는 값이 KMS에 있는 설정을 객체의 이름이나 Unique Identifier로 나열합니다:"
 
 #: docs/csharp/aspnetcore.md
 msgid "Call it after the other sources, and before what reads the settings: the secrets are read there, and win over a setting of the same name. What an object may be, how it becomes text and how to change one: [secrets in a program's configuration](1)."
-msgstr ""
+msgstr "다른 소스 뒤에, 그리고 설정을 읽는 것 앞에 호출하세요. 시크릿은 거기서 읽으며, 이름이 같은 설정보다 우선합니다. 어떤 객체일 수 있는지, 어떻게 텍스트가 되는지, 바꾸는 방법: [프로그램 구성의 시크릿](1)."
 
 #: docs/csharp/aspnetcore.md
 msgid "A secret that cannot be read is an exception, and the program does not start. With `optional: true` it starts without the ones the KMS does not have, or without any if it does not answer. To have some optional and others not, call it twice, with two sections, each with its connection:"
-msgstr ""
+msgstr "읽을 수 없는 시크릿은 예외이며 프로그램은 시작하지 않습니다. `optional: true`이면 KMS에 없는 것을 빼고, KMS가 응답하지 않으면 모두 빼고 시작합니다. 일부만 선택적으로 하려면, 각각 연결이 있는 섹션 두 개로 두 번 호출하세요:"
 
 #: docs/csharp/aspnetcore.md
 msgid "**To read them again**, reload the configuration. Its reload token fires, and `IOptionsMonitor<T>` and `IOptionsSnapshot<T>` have the new value; `IOptions<T>` keeps the first. If one cannot be read, `Reload` throws and all stay as they were. Nothing calls it by itself:"
-msgstr ""
+msgstr "**다시 읽으려면** 구성을 다시 불러오세요. 다시 불러오기 토큰이 알리고, `IOptionsMonitor<T>`와 `IOptionsSnapshot<T>`가 새 값을 가집니다. `IOptions<T>`는 처음 것을 유지합니다. 하나라도 읽을 수 없으면 `Reload`가 예외를 던지고 모두 그대로 남습니다. 스스로 이를 호출하는 것은 없습니다:"
 
 #: docs/csharp/aspnetcore.md
 msgid "`GetDebugView()` shows `(hidden)` in place of these values. What the program reads itself has them: the indexer, `AsEnumerable()`. What tells the two apart is the stack of the call, which a program published with NativeAOT, or trimmed, may not have: that was not tried. Do not print `GetDebugView()` in one."
-msgstr ""
+msgstr "`GetDebugView()`는 이 값 자리에 `(hidden)`을 보여 줍니다. 프로그램이 직접 읽는 것(인덱서, `AsEnumerable()`)에는 값이 있습니다. 둘을 구별하는 것은 호출 스택이며, NativeAOT로 게시했거나 트리밍한 프로그램에는 없을 수 있습니다. 이는 시도해 보지 않았습니다. 그런 프로그램에서는 `GetDebugView()`를 출력하지 마세요."
 
 #: docs/csharp/aspnetcore.md
 msgid "`AddHealthChecks().AddKmip(name: \"kmip\", timeout: ..., failureStatus: ..., tags: ...)` takes a connection of the pool and asks the server a *Query* with the credential of this client. Healthy means that the KMS answered this client within the timeout (5 seconds by default):"
-msgstr ""
+msgstr "`AddHealthChecks().AddKmip(name: \"kmip\", timeout: ..., failureStatus: ..., tags: ...)`는 풀의 연결을 가져가 이 클라이언트의 자격 증명으로 서버에 *Query*를 요청합니다. Healthy는 KMS가 타임아웃(기본적으로 5초) 안에 이 클라이언트에 응답했다는 뜻입니다:"
 
 #: docs/csharp/aspnetcore.md
 msgid "Healthy"
-msgstr ""
+msgstr "Healthy"
 
 #: docs/csharp/aspnetcore.md
 msgid "In its data: `version`, the KMIP version this client speaks; `openssl`, that of the library; `fips`, whether [its FIPS module is in use](1)"
-msgstr ""
+msgstr "데이터에: `version`은 이 클라이언트가 쓰는 KMIP 버전, `openssl`은 라이브러리의 것, `fips`는 [그 FIPS 모듈을 사용 중인지](1)"
 
 #: docs/csharp/aspnetcore.md
 msgid "Healthy: it took the client"
-msgstr ""
+msgstr "Healthy: 클라이언트를 받아들였음"
 
 #: docs/csharp/aspnetcore.md
 msgid "The failure status"
-msgstr ""
+msgstr "실패 상태"
 
 #: docs/csharp/aspnetcore.md
 msgid "Its description: the reason, without the words of the server"
-msgstr ""
+msgstr "설명: 서버의 말을 뺀 이유"
 
 #: docs/csharp/aspnetcore.md
 msgid "The error, as its description"
-msgstr ""
+msgstr "설명으로 된 오류"
 
 #: docs/csharp/aspnetcore.md
 msgid "Use it for readiness and not for liveness: restarting the application does not mend the KMS. Give it a tag (`tags: [\"ready\"]`) and leave it out of the endpoint of liveness (`MapHealthChecks` with a `Predicate`)."
-msgstr ""
+msgstr "liveness가 아니라 readiness에 사용하세요. 애플리케이션을 다시 시작해도 KMS가 고쳐지지 않습니다. 태그(`tags: [\"ready\"]`)를 주고 liveness 엔드포인트에서는 빼세요(`Predicate`가 있는 `MapHealthChecks`)."
 
 #: docs/csharp/aspnetcore.md
 msgid "It never shows the password or a key. A check still waiting for the server when the next one comes is not doubled: the next one waits for it."
-msgstr ""
+msgstr "비밀번호나 키를 절대 보여 주지 않습니다. 다음 확인이 올 때 아직 서버를 기다리고 있는 확인은 중복해서 하지 않으며, 다음 것이 이를 기다립니다."
 
 #: docs/csharp/aspnetcore.md
 msgid "Envelope and Data Protection"
-msgstr ""
+msgstr "봉투와 Data Protection"
 
 #: docs/csharp/aspnetcore.md
 msgid "With `KmipKit:Envelope:Key`, inject `Envelope` and use it with a client of the pool ([envelope encryption](1)). Without it, asking for the `Envelope` throws `KmipKit:Envelope:Key: not set`. With Entity Framework Core, a column can be sealed on write and opened on read with it: [encrypted columns](2) (from 1.2.0 on)."
-msgstr ""
+msgstr "`KmipKit:Envelope:Key`가 있으면 `Envelope`를 주입해 풀의 클라이언트와 함께 사용하세요([봉투 암호화](1)). 없으면 `Envelope`를 요청할 때 `KmipKit:Envelope:Key: not set`을 던집니다. Entity Framework Core에서는 이것으로 컬럼을 쓸 때 봉인하고 읽을 때 열 수 있습니다: [암호화된 컬럼](2)(1.2.0부터)."
 
 #: docs/csharp/aspnetcore.md
 msgid "`AddDataProtection().ProtectKeysWithKmip()` seals each key of the key ring with that envelope, whatever store keeps the ring (`PersistKeysToFileSystem`, a database): the file holds an `encryptedKey` element with the sealed key, never the key. The seal is bound to a context of its own, so a value the envelope sealed for something else is not taken as a key of the ring. Data Protection makes the decryptor with the services, so it opens with the same pool and envelope. To change the KMS key, set the new one in `Envelope:Key` and the former in `Envelope:Accept`: the keys sealed before still open, and new keys are sealed with the new one."
-msgstr ""
+msgstr "`AddDataProtection().ProtectKeysWithKmip()`은 키 링을 보관하는 저장소가 무엇이든(`PersistKeysToFileSystem`, 데이터베이스) 키 링의 키를 각각 그 봉투로 봉인합니다. 파일에는 봉인한 키가 있는 `encryptedKey` 요소가 있고, 키는 절대 없습니다. 봉인은 자체 컨텍스트에 묶이므로, 봉투가 다른 것을 위해 봉인한 값을 키 링의 키로 받아들이지 않습니다. Data Protection은 서비스로 복호화기를 만들므로 같은 풀과 봉투로 엽니다. KMS 키를 바꾸려면 `Envelope:Key`에 새 키를, `Envelope:Accept`에 이전 키를 설정하세요. 전에 봉인한 키는 여전히 열리고, 새 키는 새것으로 봉인합니다."
 
 #: docs/csharp/aspnetcore.md
 msgid "Agility"
-msgstr ""
+msgstr "암호 민첩성"
 
 #: docs/csharp/aspnetcore.md
 msgid "`KmipKit.AspNetCore` does not depend on `KmipKit.Agility`, so that a program without policies does not carry its library. With it, give the guard's hook in the delegate:"
-msgstr ""
+msgstr "정책이 없는 프로그램이 그 라이브러리를 가지지 않도록 `KmipKit.AspNetCore`는 `KmipKit.Agility`에 의존하지 않습니다. 이를 쓸 때는 대리자에서 가드의 훅을 주세요:"
 
 #: docs/csharp/aspnetcore.md
 msgid "([Crypto-agility in C#](1).)"
-msgstr ""
+msgstr "([C#의 암호 민첩성](1).)"
 
 #: docs/csharp/aspnetcore.md
 msgid "An application that signs its own [tokens](1) reads its keys once and has an address for the JWK Set. The package does not bring them, since which keys and which tokens is the application's matter:"
-msgstr ""
+msgstr "자체 [토큰](1)에 서명하는 애플리케이션은 키를 한 번 읽고 JWK Set의 주소를 제공합니다. 어떤 키와 어떤 토큰인지는 애플리케이션의 일이므로 패키지가 제공하지 않습니다:"
 
 #: docs/csharp/aspnetcore.md
 msgid "If the application asks for a user everywhere, add `.AllowAnonymous()` to that address. The whole of it, with the signer of Microsoft.IdentityModel, is [`examples/Tokens`](1). The change of a key is a change of two settings, [one step at a time](2)."
-msgstr ""
+msgstr "애플리케이션이 모든 곳에서 사용자를 요구하면 그 주소에 `.AllowAnonymous()`를 추가하세요. Microsoft.IdentityModel의 서명자까지 포함한 전체는 [`examples/Tokens`](1)입니다. 키를 바꾸는 것은 두 설정을 [한 번에 한 단계씩](2) 바꾸는 것입니다."
 
 #: docs/csharp/aspnetcore.md
 msgid "Add your own `Pool` or `ClientOptions` before `AddKmipKit` to replace them, or leave `ConnectAtStart` off: nothing connects until a connection is taken, though the settings are still checked at the start. The package's own tests build hosts against the repository's test server, and restart one with the key ring on disk ([`bindings/csharp-aspnetcore/tests`](1))."
-msgstr ""
+msgstr "대체하려면 `AddKmipKit` 전에 자체 `Pool`이나 `ClientOptions`를 추가하거나, `ConnectAtStart`를 끈 채로 두세요. 연결을 가져갈 때까지 아무것도 연결하지 않지만, 설정은 여전히 시작할 때 확인합니다. 패키지 자체의 테스트는 저장소의 테스트 서버를 상대로 호스트를 만들고, 키 링을 디스크에 두고 하나를 다시 시작합니다([`bindings/csharp-aspnetcore/tests`](1))."
 
 #: docs/csharp/aspnetcore.md
 msgid "The host does not start: `KmipKit:Host: not set` (or another setting)"
-msgstr ""
+msgstr "호스트가 시작하지 않음: `KmipKit:Host: not set`(또는 다른 설정)"
 
 #: docs/csharp/aspnetcore.md
 msgid "No object has that name, it was destroyed, or the certificate of `KmipKit:Cert` may not see it."
@@ -4291,27 +4291,27 @@ msgstr "그 이름의 객체가 없거나, 파기되었거나, `KmipKit:Cert`의
 
 #: docs/csharp/aspnetcore.md
 msgid "The KMS does not answer, and the secrets are not `optional`."
-msgstr ""
+msgstr "KMS가 응답하지 않고, 시크릿이 `optional`이 아닙니다."
 
 #: docs/csharp/aspnetcore.md
 msgid "The envelope, or Data Protection with `ProtectKeysWithKmip`, without a key."
-msgstr ""
+msgstr "키가 없는 봉투, 또는 `ProtectKeysWithKmip`을 쓰는 Data Protection입니다."
 
 #: docs/csharp/aspnetcore.md
 msgid "Data Protection cannot read a key after a change of the KMS key"
-msgstr ""
+msgstr "KMS 키를 바꾼 뒤 Data Protection이 키를 읽을 수 없음"
 
 #: docs/csharp/aspnetcore.md
 msgid "The former key is not in `KmipKit:Envelope:Accept`."
-msgstr ""
+msgstr "이전 키가 `KmipKit:Envelope:Accept`에 없습니다."
 
 #: docs/csharp/aspnetcore.md
 msgid "Unhealthy: `the server refused who the client is`"
-msgstr ""
+msgstr "Unhealthy: `the server refused who the client is`"
 
 #: docs/csharp/aspnetcore.md
 msgid "Unhealthy: a timeout"
-msgstr ""
+msgstr "Unhealthy: 타임아웃"
 
 #: docs/csharp/aspnetcore.md
 msgid "The server is slow or does not answer; the pool may also be busy (`PoolSize`)."
@@ -4319,51 +4319,51 @@ msgstr "서버가 느리거나 응답하지 않습니다. 풀이 사용 중인 �
 
 #: docs/csharp/aspnetcore.md
 msgid "No C library: a package before 1.1.0, or `KMIPKIT_LIBRARY` pointing nowhere ([install](1))."
-msgstr ""
+msgstr "C 라이브러리가 없습니다: 1.1.0 전의 패키지, 또는 아무것도 가리키지 않는 `KMIPKIT_LIBRARY`([설치](1))."
 
 #: bindings/csharp-aspnetcore/README.md
 msgid "KmipKit.AspNetCore"
-msgstr ""
+msgstr "KmipKit.AspNetCore"
 
 #: bindings/csharp-aspnetcore/README.md
 msgid "KMIPKit in ASP.NET Core 8.0 and later: the section `KmipKit` of the configuration, a `Pool` of connections ready to inject, the [envelope](1), [encrypted columns](2) with Entity Framework Core (from 1.2.0 on), a health check, the key ring of Data Protection sealed with a KMS key, and [secrets of the KMS](3) as settings (from 1.3.0 on). It is thin: everything goes through the public API of the package `KmipKit` ([`bindings/csharp`](4)), and the rest is in the shared framework `Microsoft.AspNetCore.App`."
-msgstr ""
+msgstr "ASP.NET Core 8.0 이상의 KMIPKit: 구성의 섹션 `KmipKit`, 바로 주입할 수 있는 연결의 `Pool`, [봉투](1), Entity Framework Core로 [암호화된 컬럼](2)(1.2.0부터), 상태 확인, KMS 키로 봉인한 Data Protection의 키 링, 설정으로 쓰는 [KMS의 시크릿](3)(1.3.0부터). 얇습니다. 모든 것이 패키지 `KmipKit`의 공개 API를 거치며([`bindings/csharp`](4)), 나머지는 공유 프레임워크 `Microsoft.AspNetCore.App`에 있습니다."
 
 #: bindings/csharp-aspnetcore/README.md
 msgid "The guide: [ASP.NET Core](1). The example applications: [`examples/Program.cs`](2), [`examples/FieldEncryption`](3) (an encrypted column) and [`examples/Tokens`](4) (signed tokens and their JWK Set). The changes: [CHANGELOG.md](5). Licence: Apache-2.0."
-msgstr ""
+msgstr "가이드: [ASP.NET Core](1). 예제 애플리케이션: [`examples/Program.cs`](2), [`examples/FieldEncryption`](3)(암호화된 컬럼), [`examples/Tokens`](4)(서명한 토큰과 그 JWK Set). 변경: [CHANGELOG.md](5). 라이선스: Apache-2.0."
 
 #: docs/csharp/probe.md
 msgid "The probe from C#"
-msgstr ""
+msgstr "C#에서 쓰는 프로브"
 
 #: docs/csharp/probe.md
 msgid "Part of the [C# guide](1). The probe measures what a KMIP server needs beyond standard KMIP and generates a ready-to-use [profile](2), leaving nothing of its own on the server that can be used. [The probe guide](3) explains the methodology, cleanup guarantees, permissions needed, and report format; this page covers the C# API."
-msgstr ""
+msgstr "[C# 가이드](1)의 일부입니다. 프로브는 KMIP 서버에 표준 KMIP 외에 필요한 것을 측정하고 바로 쓸 수 있는 [프로필](2)을 만들며, 사용할 수 있는 자신의 것을 서버에 하나도 남기지 않습니다. 방법, 정리에 대한 보장, 필요한 권한, 보고서 형식은 [프로브 가이드](3)가 설명하며, 이 페이지는 C# API를 다룹니다."
 
 #: docs/csharp/probe.md
 msgid "There are two ways to run it from .NET:"
-msgstr ""
+msgstr ".NET에서 실행하는 방법은 두 가지입니다:"
 
 #: docs/csharp/probe.md
 msgid "[`Probe.Run`](1) and `Probe.Cleanup` directly from C# code;"
-msgstr ""
+msgstr "C# 코드에서 직접 [`Probe.Run`](1)과 `Probe.Cleanup`."
 
 #: docs/csharp/probe.md
 msgid "[`Probe.Command`](1), invoking the embedded `kmipkit-probe` CLI."
-msgstr ""
+msgstr "내장된 `kmipkit-probe` CLI를 호출하는 [`Probe.Command`](1)."
 
 #: docs/csharp/probe.md
 msgid "Both require a `kmipkit_c` built with the `probe` feature (`Kmip.HasProbe`; enabled in all release archives). Against a library built without it, they throw `NotSupportedException`."
-msgstr ""
+msgstr "둘 다 feature `probe`로 빌드한 `kmipkit_c`가 필요합니다(`Kmip.HasProbe`. 모든 릴리스 아카이브에서 켜져 있음). 이것 없이 빌드한 라이브러리이면 `NotSupportedException`을 던집니다."
 
 #: docs/csharp/probe.md
 msgid "`Probe.Command(string[] arguments, CancellationToken cancellationToken = default)` runs the `kmipkit-probe` CLI in-process and returns its exit code (`0`, `1`, or `2`), writing to the process's stdout and stderr:"
-msgstr ""
+msgstr "`Probe.Command(string[] arguments, CancellationToken cancellationToken = default)`는 프로세스 안에서 `kmipkit-probe` CLI를 실행하고 종료 코드(`0`, `1`, `2`)를 반환하며, 프로세스의 stdout과 stderr에 씁니다:"
 
 #: docs/csharp/probe.md
 msgid "All CLI flags, environment variables (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), output files, and exit codes match the standalone [`kmipkit-probe`](1) command. Cancelling the `CancellationToken` (or Ctrl-C, or process exit) triggers clean object destruction before returning."
-msgstr ""
+msgstr "모든 CLI 플래그, 환경 변수(`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), 출력 파일, 종료 코드는 독립 실행형 [`kmipkit-probe`](1) 명령과 같습니다. `CancellationToken`을 취소하면(또는 Ctrl-C나 프로세스 종료이면) 반환하기 전에 객체를 깔끔하게 파기합니다."
 
 #: docs/csharp/probe.md
 msgid "Program: [`ProbeExample.cs`](1)."
@@ -4371,195 +4371,195 @@ msgstr "프로그램: [`ProbeExample.cs`](1)."
 
 #: docs/csharp/probe.md
 msgid "`Probe.Run` opens its own connections and may take seconds to minutes. Invalid `ProbeOptions` throw `KmipLibraryException` (`ErrorKind.InvalidArgument`) before anything is sent; server refusals, unreachable transports, or cancellation are returned inside `ProbeResult` (`Exit` and `Problems`)."
-msgstr ""
+msgstr "`Probe.Run`은 자체 연결을 열며 몇 초에서 몇 분까지 걸릴 수 있습니다. 유효하지 않은 `ProbeOptions`이면 무언가를 보내기 전에 `KmipLibraryException`(`ErrorKind.InvalidArgument`)을 던집니다. 서버의 거부, 접근할 수 없는 전송 방식, 취소는 `ProbeResult` 안에서 반환합니다(`Exit`과 `Problems`)."
 
 #: docs/csharp/probe.md
 msgid "Property / fluent setter"
-msgstr ""
+msgstr "속성 / 플루언트 setter"
 
 #: docs/csharp/probe.md
 msgid "Connection options (`Host`, TLS, timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (once for each), `HttpsPath`, `Versions`). Any other setting on `Connection` is refused because the probe controls it."
-msgstr ""
+msgstr "연결 옵션(`Host`, TLS, 타임아웃, `MaxMessageSize`, `MaxDepth`, `WithCredential`(각각 한 번씩), `HttpsPath`, `Versions`). `Connection`의 다른 설정은 프로브가 제어하므로 거부합니다."
 
 #: docs/csharp/probe.md
 msgid "KMIP-over-TLS and HTTPS ports."
-msgstr ""
+msgstr "TLS로 하는 KMIP와 HTTPS의 포트."
 
 #: docs/csharp/probe.md
 msgid "`5696` both"
-msgstr ""
+msgstr "둘 다 `5696`"
 
 #: docs/csharp/probe.md
 msgid "Subset of `ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "`ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`의 일부. TTLV인 것이 있으면 더 많은 것을 알 수 있습니다. JSON과 XML을 이것과 비교합니다([없으면](1))."
 
 #: docs/csharp/probe.md
 msgid "All four."
-msgstr ""
+msgstr "넷 모두."
 
 #: docs/csharp/probe.md
 msgid "Vendor extension table name (e.g. `\"cosmian\"`) to probe `extension_names`."
-msgstr ""
+msgstr "`extension_names`를 측정할 벤더 확장 표의 이름(예: `\"cosmian\"`)."
 
 #: docs/csharp/probe.md
 msgid "Override server identity fields written into the profile."
-msgstr ""
+msgstr "프로필에 쓰는 서버의 신원 필드를 재정의합니다."
 
 #: docs/csharp/probe.md
 msgid "From server's *Query*."
-msgstr ""
+msgstr "서버의 *Query*에서."
 
 #: docs/csharp/probe.md
 msgid "Run identifier embedded in temporary object names (alphanumeric, max 32)."
-msgstr ""
+msgstr "임시 객체의 이름에 넣는 실행 식별자(영숫자, 최대 32자)."
 
 #: docs/csharp/probe.md
 msgid "Generated."
-msgstr ""
+msgstr "생성됨."
 
 #: docs/csharp/probe.md
 msgid "Date stamped into profile notes."
-msgstr ""
+msgstr "프로필의 메모에 쓰는 날짜."
 
 #: docs/csharp/probe.md
 msgid "Today UTC."
-msgstr ""
+msgstr "UTC로 오늘."
 
 #: docs/csharp/probe.md
 msgid "Path to the crash-recovery ledger file ([below](1))."
-msgstr ""
+msgstr "비정상 종료에서 복구하기 위한 생성 기록 파일의 경로([아래](1))."
 
 #: docs/csharp/probe.md
 msgid "Send only read-only operations."
-msgstr ""
+msgstr "읽기 전용 작업만 보냅니다."
 
 #: docs/csharp/probe.md
 msgid "Capture a redacted transcript in `ProbeResult.Transcript`."
-msgstr ""
+msgstr "시크릿을 가린 교환 기록을 `ProbeResult.Transcript`에 담습니다."
 
 #: docs/csharp/probe.md
 msgid "Replay a previously recorded transcript instead of contacting a server."
-msgstr ""
+msgstr "서버와 통신하는 대신 앞서 기록한 교환 기록을 재생합니다."
 
 #: docs/csharp/probe.md
 msgid "Callback invoked before each probe request with `(number, description)`. Exceptions thrown by the callback are dropped. It must not call `Environment.Exit`, which would wait for the run, and the run for it: cancel the token."
-msgstr ""
+msgstr "프로브의 요청마다 보내기 전에 `(number, description)`으로 호출되는 콜백. 콜백이 던진 예외는 버립니다. `Environment.Exit`를 호출해서는 안 됩니다. 그것은 실행을 기다리고, 실행은 그것을 기다리게 됩니다. 토큰을 취소하세요."
 
 #: docs/csharp/probe.md
 msgid "An immutable managed record with nothing to dispose:"
-msgstr ""
+msgstr "해제할 것이 없는 불변 관리 레코드:"
 
 #: docs/csharp/probe.md
 msgid "`ProbeExit.Done` (0), `ProbeExit.Failed` (1), or `ProbeExit.NeedsPerson` (2)."
-msgstr ""
+msgstr "`ProbeExit.Done`(0), `ProbeExit.Failed`(1), `ProbeExit.NeedsPerson`(2) 중 하나."
 
 #: docs/csharp/probe.md
 msgid "`true` if stopped early via `CancellationToken` or process exit."
-msgstr ""
+msgstr "`CancellationToken`이나 프로세스 종료로 일찍 멈추었으면 `true`."
 
 #: docs/csharp/probe.md
 msgid "Identifier of the run."
-msgstr ""
+msgstr "실행의 식별자."
 
 #: docs/csharp/probe.md
 msgid "Reasons the run did not finish with `Done`."
-msgstr ""
+msgstr "실행이 `Done`으로 끝나지 않은 이유."
 
 #: docs/csharp/probe.md
 msgid "Server identity strings."
-msgstr ""
+msgstr "서버의 신원 문자열."
 
 #: docs/csharp/probe.md
 msgid "`IReadOnlyList<ProbeLost>` (`Names`, `Why`) for objects whose final state could not be confirmed."
-msgstr ""
+msgstr "최종 상태를 확인할 수 없었던 객체의 `IReadOnlyList<ProbeLost>`(`Names`, `Why`)."
 
 #: docs/csharp/probe.md
 msgid "Generated YAML profile text, or `null`."
-msgstr ""
+msgstr "생성된 YAML 프로필 텍스트, 또는 `null`."
 
 #: docs/csharp/probe.md
 msgid "Markdown report, or `null`."
-msgstr ""
+msgstr "Markdown 보고서, 또는 `null`."
 
 #: docs/csharp/probe.md
 msgid "Recorded redacted transcript when `Record` was `true`."
-msgstr ""
+msgstr "`Record`가 `true`였을 때의, 시크릿을 가린 교환 기록."
 
 #: docs/csharp/probe.md
 msgid "Details if a replayed run diverged from its transcript."
-msgstr ""
+msgstr "재생한 실행이 교환 기록과 달라졌으면 그 세부 정보."
 
 #: docs/csharp/probe.md
 msgid "Enums used in `ProbeResult`:"
-msgstr ""
+msgstr "`ProbeResult`에서 사용하는 열거형:"
 
 #: docs/csharp/probe.md
 msgid "Whatever stops a probe run cleanly, temporary objects are destroyed first ([stopping a run](1)):"
-msgstr ""
+msgstr "프로브 실행을 정상적으로 멈추는 것이 무엇이든 임시 객체를 먼저 파기합니다([실행 멈추기](1)):"
 
 #: docs/csharp/probe.md
 msgid "**`CancellationToken`**: `Probe.Run` and `Probe.Command` register the token against the native stop handle (`kmip_probe_stop_now`). When cancelled — including via `Console.CancelKeyPress` or a `CancellationTokenSource` timeout — the probe finishes any in-flight request, destroys all temporary objects it created, and returns a `ProbeResult` with `Stopped == true` and `Exit == ProbeExit.Failed` (it does **not** throw `OperationCanceledException`, so the cleanup report is preserved)."
-msgstr ""
+msgstr "**`CancellationToken`**: `Probe.Run`과 `Probe.Command`는 토큰을 네이티브 중지 핸들(`kmip_probe_stop_now`)에 등록합니다. `Console.CancelKeyPress`나 `CancellationTokenSource`의 타임아웃을 포함해 취소되면, 프로브는 처리 중인 요청을 끝내고, 만든 모든 임시 객체를 파기하고, `Stopped == true`이고 `Exit == ProbeExit.Failed`인 `ProbeResult`를 반환합니다(정리 보고서를 잃지 않도록 `OperationCanceledException`을 던지지 **않음**)."
 
 #: docs/csharp/probe.md
 msgid "**`AppDomain.CurrentDomain.ProcessExit`** (also what `SIGTERM` raises): while a probe is running, `Probe` attaches a `ProcessExit` handler that triggers `kmip_probe_stop_now` and waits for cleanup to finish before the process exits."
-msgstr ""
+msgstr "**`AppDomain.CurrentDomain.ProcessExit`** (`SIGTERM`도 이를 일으킴): 프로브가 실행되는 동안 `Probe`는 `kmip_probe_stop_now`를 일으키고 프로세스가 끝나기 전에 정리가 끝나기를 기다리는 `ProcessExit` 핸들러를 붙입니다."
 
 #: docs/csharp/probe.md
 msgid "**Ctrl-C (`SIGINT`)**: while a probe is running, it stops it and waits for its cleanup; then the signal does what it would have done, which is to end the process. A handler of the program comes first: if it was registered before the run and cancels the signal (`e.Cancel = true` in `Console.CancelKeyPress`), the run goes on until the program stops it, as with the token above."
-msgstr ""
+msgstr "**Ctrl-C(`SIGINT`)**: 프로브가 실행되는 동안 실행을 멈추고 정리를 기다립니다. 그다음 신호는 하려던 일, 즉 프로세스를 끝내는 일을 합니다. 프로그램의 핸들러가 먼저입니다. 실행 전에 등록했고 신호를 취소하면(`Console.CancelKeyPress`의 `e.Cancel = true`), 위의 토큰처럼 프로그램이 멈출 때까지 실행이 계속됩니다."
 
 #: docs/csharp/probe.md
 msgid "If the process is killed"
-msgstr ""
+msgstr "프로세스가 강제로 종료되면"
 
 #: docs/csharp/probe.md
 msgid "Hard termination (`kill -9`, power loss) prevents in-process cleanup. Pass `.WithLedger(\"kmipkit-probe.ledger\")` so every temporary object is recorded on disk before creation, and clean up later with `Probe.Cleanup`:"
-msgstr ""
+msgstr "강제 종료(`kill -9`, 전원 상실)이면 프로세스 안에서 정리할 수 없습니다. 모든 임시 객체를 만들기 전에 디스크에 기록하도록 `.WithLedger(\"kmipkit-probe.ledger\")`를 넘기고, 나중에 `Probe.Cleanup`으로 정리하세요:"
 
 #: docs/csharp/probe.md
 msgid "`Probe.Cleanup` can be retried safely and destroys only objects recorded by the probe. Without a ledger, you can pass the original `.WithRun(runId)` to search by name prefix (`kmipkit-probe-`) on servers that support *Locate* by *Name*. Once nothing remains (`ProbeRemains.Left` is absent), you may delete the ledger file."
-msgstr ""
+msgstr "`Probe.Cleanup`은 안전하게 다시 시도할 수 있으며, 프로브가 기록한 객체만 파기합니다. 생성 기록이 없으면 원래의 `.WithRun(runId)`를 넘겨, *Name*으로 하는 *Locate*를 지원하는 서버에서 이름의 접두사(`kmipkit-probe-`)로 찾을 수 있습니다. 남은 것이 없으면(`ProbeRemains.Left`가 없음) 생성 기록 파일을 삭제해도 됩니다."
 
 #: docs/csharp/vendors.md
 msgid "Part of the [C# guide](1). KMIP allows vendors to define custom tags and enumeration values. Programs using only standard KMIP need nothing on this page. [vendors.md](2) explains the cross-language rules and [what is included](3) (currently Cosmian KMS)."
-msgstr ""
+msgstr "[C# 가이드](1)의 일부입니다. KMIP에서는 벤더가 자체 태그와 열거형 값을 정의할 수 있습니다. 표준 KMIP만 사용하는 프로그램에는 이 페이지의 어떤 것도 필요 없습니다. 모든 언어에 적용되는 규칙과 [포함된 것](3)(현재 Cosmian KMS)은 [vendors.md](2)가 설명합니다."
 
 #: docs/csharp/vendors.md
 msgid "Cosmian KMS tags and enumeration values as `uint` constants, plus `Cosmian.Product` (`\"Cosmian KMS\"`). Generated from `vendors/`."
-msgstr ""
+msgstr "`uint` 상수로 된 Cosmian KMS의 태그와 열거형 값, 그리고 `Cosmian.Product`(`\"Cosmian KMS\"`). `vendors/`에서 생성합니다."
 
 #: docs/csharp/vendors.md
 msgid "Declares that the server is this product (unversioned or at `major.minor.patch`)."
-msgstr ""
+msgstr "서버가 이 제품임을 선언합니다(버전 없이, 또는 `major.minor.patch`의 것)."
 
 #: docs/csharp/vendors.md
 msgid "Registers the vendor product on a connection: a request that uses what the product's version does not have fails without being sent, and the product's names in JSON and XML are read; they are written only with `ExtensionNames.ByName` ([below](1))."
-msgstr ""
+msgstr "연결에 벤더 제품을 등록합니다. 제품의 버전에 없는 것을 사용하는 요청은 보내지 않고 실패하며, JSON과 XML에서 제품의 이름을 읽습니다. 쓰는 것은 `ExtensionNames.ByName`일 때만입니다([아래](1))."
 
 #: docs/csharp/vendors.md
 msgid "Typed builder for Cosmian KMS's *Certificate Attributes* structure ([below](1))."
-msgstr ""
+msgstr "Cosmian KMS의 구조체 *Certificate Attributes*를 위한 타입이 있는 빌더([아래](1))."
 
 #: docs/csharp/vendors.md
 msgid "Adds a vendor attribute alongside standard attributes."
-msgstr ""
+msgstr "표준 속성과 함께 벤더 속성을 추가합니다."
 
 #: docs/csharp/vendors.md
 msgid "Queries or deletes a vendor attribute by *Attribute Reference* ([below](1))."
-msgstr ""
+msgstr "*Attribute Reference*로 벤더 속성을 조회하거나 삭제합니다([아래](1))."
 
 #: docs/csharp/vendors.md
 msgid "Appends a vendor field to a request payload (or `.WithExtensionField(item)` on a shortcut)."
-msgstr ""
+msgstr "요청 페이로드에 벤더 필드를 덧붙입니다(또는 단축 호출의 `.WithExtensionField(item)`)."
 
 #: docs/csharp/vendors.md
 msgid "Vendor extension items returned in a response."
-msgstr ""
+msgstr "응답으로 반환된 벤더 확장 항목."
 
 #: docs/csharp/vendors.md
 msgid "Runtime vendor registry lookups."
-msgstr ""
+msgstr "실행 중의 벤더 레지스트리 조회."
 
 #: docs/csharp/vendors.md
 msgid "Everything the product adds, each a `VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
@@ -4567,15 +4567,15 @@ msgstr "제품이 추가하는 모든 것. 각각 `VendorEntry`이며, 번호(`V
 
 #: docs/csharp/vendors.md
 msgid "JSON/XML encoding/decoding with vendor names for standalone `Item`s or `ListenerOptions`."
-msgstr ""
+msgstr "독립된 `Item`이나 `ListenerOptions`를 위한, 벤더 이름을 쓰는 JSON/XML 인코딩과 디코딩."
 
 #: docs/csharp/vendors.md
 msgid "Because KMIP constants are `uint`, vendor constants pass directly into standard API calls:"
-msgstr ""
+msgstr "KMIP 상수는 `uint`이므로 벤더의 상수를 표준 API 호출에 바로 넘깁니다:"
 
 #: docs/csharp/vendors.md
 msgid "Inside the class of the product, `Tag` has its tags (`Cosmian.Tag.CertificateAttributes`), and a class with the name of a standard enumeration has the values it adds to it (`Cosmian.CryptographicAlgorithm.Covercrypt`, `Cosmian.RecommendedCurve.CurveEd25519`). [`Certificate.cs`](1) shows sending a vendor attribute when `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`."
-msgstr ""
+msgstr "제품의 클래스 안에서 `Tag`에는 그 태그가 있고(`Cosmian.Tag.CertificateAttributes`), 표준 열거형의 이름인 클래스에는 거기에 추가하는 값이 있습니다(`Cosmian.CryptographicAlgorithm.Covercrypt`, `Cosmian.RecommendedCurve.CurveEd25519`). [`Certificate.cs`](1)는 `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`일 때 벤더 속성을 보내는 것을 보여 줍니다."
 
 #: docs/csharp/vendors.md
 msgid "A request with a list of attributes takes one with `.WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
@@ -4591,41 +4591,39 @@ msgstr "다른 벤더를 지정한 서버에는 쌍을 쓰세요: `(\"other\", C
 
 #: docs/csharp/vendors.md
 msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"
-msgstr ""
+msgstr "표준 KMIP는 인증서의 주체와 발급자 필드를 개별 속성으로 넘깁니다(`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0은 주체와 발급자 필드 24개가 모두 있는 자체 구조체 *Certificate Attributes*(`Cosmian.Tag.CertificateAttributes`, `0x540001`)를 기대합니다([interop.md](1)). `Cosmian.CertificateAttributes`는 24개 필드 모두(`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`)의 읽고 쓸 수 있는 속성과 `With...` 메서드, 그리고 `.ToItem()`을 제공합니다:"
 
 #: docs/csharp/vendors.md
 msgid "Against a standard KMIP server, send standard `Tag.CertificateSubject*` attributes instead ([keys](1))."
-msgstr ""
+msgstr "표준 KMIP 서버에는 대신 표준 속성 `Tag.CertificateSubject*`를 보내세요([키](1))."
 
 #: docs/csharp/vendors.md
 msgid "Tell the connection which vendor product it speaks via `ClientOptions.WithVendor` (or `WithProfile`, which registers the profile's vendor automatically), or later with `client.AddVendor`:"
-msgstr ""
+msgstr "연결이 어떤 벤더 제품과 통신하는지 `ClientOptions.WithVendor`(또는 프로필의 벤더를 자동으로 등록하는 `WithProfile`)로, 나중에는 `client.AddVendor`로 알려 주세요:"
 
 #: docs/csharp/vendors.md
 msgid "`Vendor.Of(\"cosmian\")` is accepted as well (resolved via `Kmip.VendorProduct`). Unknown product names fail with `KmipLibraryException` (`ErrorKind.InvalidArgument`)."
-msgstr ""
+msgstr "`Vendor.Of(\"cosmian\")`도 받아들입니다(`Kmip.VendorProduct`로 찾음). 알 수 없는 제품 이름은 `KmipLibraryException`(`ErrorKind.InvalidArgument`)으로 실패합니다."
 
 #: docs/csharp/vendors.md
 msgid "Vendor attributes arrive inside `Attributes` alongside standard attributes, and vendor payload fields arrive in `response.Extensions`:"
-msgstr ""
+msgstr "벤더 속성은 표준 속성과 함께 `Attributes` 안에, 벤더의 페이로드 필드는 `response.Extensions`에 도착합니다:"
 
 #: docs/csharp/vendors.md
 msgid "Wire names match what the vendor writes in JSON and XML ([`wire_name`](1) of its file). Unknown names return `0` (or `null` for `VendorProduct`)."
-msgstr ""
+msgstr "이름은 벤더가 JSON과 XML에서 쓰는 것과 일치합니다(파일의 [`wire_name`](1)). 알 수 없는 이름이면 `0`을(`VendorProduct`이면 `null`을) 반환합니다."
 
 #: docs/csharp/vendors.md
 msgid "By default, vendor items are written in hexadecimal in JSON and XML ([vendors.md](1)). Enable vendor wire names on a connection with `ClientOptions.WithExtensionNames(ExtensionNames.ByName)` (or on a `Call`/`Batch`), or on standalone `Item.Encode`/`Item.Decode` with `Naming`:"
-msgstr ""
+msgstr "기본적으로 벤더 항목은 JSON과 XML에서 16진수로 씁니다([vendors.md](1)). 연결에서 벤더의 이름을 쓰게 하려면 `ClientOptions.WithExtensionNames(ExtensionNames.ByName)`을(또는 `Call`/`Batch`에서), 독립된 `Item.Encode`/`Item.Decode`에서는 `Naming`을 사용하세요:"
 
 #: docs/csharp/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `Kmip.LoadVendor` reads for the rest of the program (`Kmip.LoadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
 msgstr "라이브러리에 없는 제품은 [라이브러리 자체 표의 형식](1)으로 된 `vendor.yaml` 파일에 기술하며, `Kmip.LoadVendor`가 프로그램이 끝날 때까지 쓰도록 이를 읽습니다(`Kmip.LoadVendorText`는 그 텍스트를 읽음). 그때부터 라이브러리는 제품의 이름을 받는 곳이면 어디서든 이 제품의 이름을 받습니다:"
 
 #: docs/csharp/vendors.md
-#, fuzzy
-#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: a `KmipException` of the kind `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr "그다음에는 JSON과 XML의 이름, 사람이 읽는 텍스트, 제품 버전 검사가 다른 제품과 똑같이 동작합니다. 같은 파일을 다시 불러와도 바뀌는 것은 없습니다. 파일이 형식에 맞지 않거나, 라이브러리에 있는 그 제품의 표와 내용이 다르면 이유와 함께 거부합니다(`InvalidArgument`). 형식에 맞지 않으면 해당하는 줄도 알려 줍니다. 파일의 벤더 속성은 검사만 하고 보관하지 않습니다. 벤더 속성에는 표가 필요 없기 때문입니다([벤더와 이름으로](1)). 1.5.0부터. 제품의 상수를 라이브러리에 넣어 모두가 쓸 수 있게 하려면 [벤더 추가하기](2)를 보세요."
+msgstr "그다음에는 JSON과 XML의 이름, 사람이 읽는 텍스트, 제품 버전 검사가 다른 제품과 똑같이 동작합니다. 같은 파일을 다시 불러와도 바뀌는 것은 없습니다. 형식에 맞지 않는 파일은 잘못된 것을 모두, 각각 줄과 무엇이어야 하는지와 함께 오류 하나의 텍스트에서 말하며 거부합니다(`kmipkit vendor check`는 [프로그램보다 먼저](1) 같은 것을 알려 줌). 라이브러리에 있는 그 제품의 표와 다른 것을 말하는 파일도 거부합니다: 종류가 `InvalidArgument`인 `KmipException`. 파일의 벤더 속성은 확인하지만 보관하지 않습니다. 표가 필요 없기 때문입니다([벤더와 이름으로](2)). 1.5.0부터. `format`이 없는 그때의 파일도 여전히 불러옵니다."
 
 #: docs/csharp/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
@@ -4641,239 +4639,239 @@ msgstr "다른 것과 같은 호출입니다: 연결의 버전, 자격 증명, �
 
 #: docs/csharp/vendors.md
 msgid "All limits in [vendors.md](1) apply. In C#, vendor constants are `uint` values, so the compiler does not prevent passing one vendor's constant to a connection targeting another vendor; the runtime validates active vendors before sending."
-msgstr ""
+msgstr "[vendors.md](1)의 모든 제한이 적용됩니다. C#에서 벤더의 상수는 `uint` 값이므로, 한 벤더의 상수를 다른 벤더를 대상으로 하는 연결에 넘기는 것을 컴파일러가 막지 않습니다. 실행 중에 보내기 전 활성화된 벤더를 검증합니다."
 
 #: docs/csharp/diagnostics.md
 msgid "Part of the [C# guide](1). How to inspect what KMIPKit sends and receives, and how to diagnose failures: the tools of [diagnostics.md](2) as C# exposes them. Program: [`Diagnostics.cs`](3)."
-msgstr ""
+msgstr "[C# 가이드](1)의 일부입니다. KMIPKit이 보내고 받는 것을 살펴보고 실패를 진단하는 방법입니다: [diagnostics.md](2)의 도구를 C#이 제공하는 대로 설명합니다. 프로그램: [`Diagnostics.cs`](3)."
 
 #: docs/csharp/diagnostics.md
 msgid "Server refusal vs library failure"
-msgstr ""
+msgstr "서버의 거부인지 라이브러리의 실패인지"
 
 #: docs/csharp/diagnostics.md
 msgid "`catch (KmipServerException)` / `catch (KmipLibraryException)` ([exceptions](1))"
-msgstr ""
+msgstr "`catch (KmipServerException)` / `catch (KmipLibraryException)`([예외](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Error category"
-msgstr ""
+msgstr "오류의 분류"
 
 #: docs/csharp/diagnostics.md
 msgid "`error.Kind` ([exceptions](1))"
-msgstr ""
+msgstr "`error.Kind`([예외](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Actionable fix advice"
-msgstr ""
+msgstr "고치기 위해 실행할 수 있는 조언"
 
 #: docs/csharp/diagnostics.md
 msgid "`error.Hint` ([below](1))"
-msgstr ""
+msgstr "`error.Hint`([아래](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "OpenSSL / OS / parse location"
-msgstr ""
+msgstr "OpenSSL / OS / 파싱 위치"
 
 #: docs/csharp/diagnostics.md
 msgid "`error.Detail` ([exceptions](1))"
-msgstr ""
+msgstr "`error.Detail`([예외](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Check or print a request without sending"
-msgstr ""
+msgstr "보내지 않고 요청을 확인하거나 출력하기"
 
 #: docs/csharp/diagnostics.md
 msgid "`client.ValidateRequest(request)`, `client.PreviewRequest(request)` ([below](1))"
-msgstr ""
+msgstr "`client.ValidateRequest(request)`, `client.PreviewRequest(request)`([아래](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Observe every request, response, retry, and error"
-msgstr ""
+msgstr "모든 요청, 응답, 재시도, 오류 관찰하기"
 
 #: docs/csharp/diagnostics.md
 msgid "`ClientOptions.WithTrace(...)`, `client.SetTrace(...)` ([below](1))"
-msgstr ""
+msgstr "`ClientOptions.WithTrace(...)`, `client.SetTrace(...)`([아래](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Library-wide diagnostic logs"
-msgstr ""
+msgstr "라이브러리 전체의 진단 로그"
 
 #: docs/csharp/diagnostics.md
 msgid "`KMIPKIT_LOG=debug` or `Kmip.EnableLogging(...)` ([below](1))"
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`나 `Kmip.EnableLogging(...)`([아래](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Raw wire bytes of a decoded response"
-msgstr ""
+msgstr "디코딩한 응답의, 주고받은 원시 바이트"
 
 #: docs/csharp/diagnostics.md
 msgid "`response.RawTtlv` / `RawJson` / `RawXml` ([below](1))"
-msgstr ""
+msgstr "`response.RawTtlv` / `RawJson` / `RawXml`([아래](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Raw bytes of an unreadable server answer"
-msgstr ""
+msgstr "읽을 수 없는 서버 응답의 원시 바이트"
 
 #: docs/csharp/diagnostics.md
 msgid "`WithKeepUnreadAnswer(bytes)` and `error.UnreadAnswer` ([below](1))"
-msgstr ""
+msgstr "`WithKeepUnreadAnswer(bytes)`와 `error.UnreadAnswer`([아래](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Common first-run failures are listed in [troubleshooting](1)."
-msgstr ""
+msgstr "처음 실행할 때 흔한 실패는 [문제 해결](1)에 나열되어 있습니다."
 
 #: docs/csharp/diagnostics.md
 msgid "Hints are translated from C ABI identifiers to C# identifiers via the embedded `c-names.txt` resource (`ClientOptions.CaFile`, `Client.Locate`). Print them for operators; do not match on their text programmatically ([exceptions](1))."
-msgstr ""
+msgstr "힌트는 내장된 리소스 `c-names.txt`를 통해 C ABI의 식별자에서 C#의 식별자로 바꿉니다(`ClientOptions.CaFile`, `Client.Locate`). 운영자를 위해 출력하되, 프로그램에서 그 텍스트와 비교하지는 마세요([예외](1))."
 
 #: docs/csharp/diagnostics.md
 msgid "Neither method touches the network, though both require a connected `Client` or `AsyncPool` because validity depends on the negotiated KMIP version and active vendors/settings. A `Pool` has both too (from 1.4.0 on), and opens no connection: before the first one, the request is checked for the newest version the options allow. Both accept an optional `Call`. Shortcuts expose the same via `.Validate()` and `.Preview()` ([shortcuts](1))."
-msgstr ""
+msgstr "어느 메서드도 네트워크를 건드리지 않지만, 유효한지는 협상한 KMIP 버전과 활성화된 벤더와 설정에 달려 있으므로 둘 다 연결된 `Client`나 `AsyncPool`이 필요합니다. `Pool`에도 둘 다 있으며(1.4.0부터) 연결을 열지 않습니다. 첫 연결 전에는 옵션이 허용하는 최신 버전으로 요청을 확인합니다. 둘 다 선택적으로 `Call`을 받습니다. 단축 호출은 `.Validate()`와 `.Preview()`로 같은 것을 제공합니다([단축 호출](1))."
 
 #: docs/csharp/diagnostics.md
 msgid "Attach a trace callback on `ClientOptions` (or change it later via `client.SetTrace(callback)` / `client.SetTrace(null)`):"
-msgstr ""
+msgstr "`ClientOptions`에 트레이스 콜백을 붙이세요(나중에 `client.SetTrace(callback)` / `client.SetTrace(null)`로 바꿀 수 있음):"
 
 #: docs/csharp/diagnostics.md
 msgid "Each callback receives an immutable `Event` record:"
-msgstr ""
+msgstr "콜백마다 불변 `Event` 레코드를 받습니다:"
 
 #: docs/csharp/diagnostics.md
 msgid "Useful `Event` properties"
-msgstr ""
+msgstr "`Event`의 유용한 속성"
 
 #: docs/csharp/diagnostics.md
 msgid "Before a request message is written."
-msgstr ""
+msgstr "요청 메시지를 쓰기 전."
 
 #: docs/csharp/diagnostics.md
 msgid "`Text`, `Message` (redacted message tree)."
-msgstr ""
+msgstr "`Text`, `Message`(시크릿을 가린 메시지 트리)."
 
 #: docs/csharp/diagnostics.md
 msgid "After a response message is decoded."
-msgstr ""
+msgstr "응답 메시지를 디코딩한 뒤."
 
 #: docs/csharp/diagnostics.md
 msgid "`Text`, `Message`, `ElapsedUs` (microseconds)."
-msgstr ""
+msgstr "`Text`, `Message`, `ElapsedUs`(마이크로초)."
 
 #: docs/csharp/diagnostics.md
 msgid "When reopening a dropped connection."
-msgstr ""
+msgstr "끊긴 연결을 다시 열 때."
 
 #: docs/csharp/diagnostics.md
 msgid "Before retrying a request or initial connect."
-msgstr ""
+msgstr "요청이나 처음 연결을 다시 시도하기 전."
 
 #: docs/csharp/diagnostics.md
 msgid "When an exchange fails."
-msgstr ""
+msgstr "교환이 실패할 때."
 
 #: docs/csharp/diagnostics.md
 msgid "When a call ends, once, retries included ([metrics and traces](1)). From 1.2.0 on."
-msgstr ""
+msgstr "호출이 끝날 때, 재시도를 포함해 한 번([메트릭과 트레이스](1)). 1.2.0부터."
 
 #: docs/csharp/diagnostics.md
 msgid "When a call had to wait for a connection of a full pool. From 1.2.0 on."
-msgstr ""
+msgstr "가득 찬 풀의 연결을 호출이 기다려야 했을 때. 1.2.0부터."
 
 #: docs/csharp/diagnostics.md
 msgid "Later versions add kinds: a `switch` over `ev.Kind` needs a `default` that ignores what it does not know."
-msgstr ""
+msgstr "이후 버전은 종류를 추가합니다. `ev.Kind`에 대한 `switch`에는 모르는 것을 무시하는 `default`가 필요합니다."
 
 #: docs/csharp/diagnostics.md
 msgid "**Zero logging dependencies.** Forward `ev.Text` to `ILogger`, `Serilog`, `NLog`, `Trace`, or `Console.Error` as you prefer."
-msgstr ""
+msgstr "**로깅 의존성 없음.** 원하는 대로 `ev.Text`를 `ILogger`, `Serilog`, `NLog`, `Trace`, `Console.Error`로 전달하세요."
 
 #: docs/csharp/diagnostics.md
 msgid "**Thread and re-entry rules.** On `Client` and `Pool`, the trace runs on the caller's thread; on `AsyncPool`, it runs on the native worker thread and must be fast and non-blocking. Never re-enter or dispose the traced client/pool from inside the callback ([safety](1)); the trace of an `AsyncPool` may change the pool, not wait for it or close it. An exception thrown by a trace callback is written to `System.Diagnostics.Trace` (`a trace failed; the call goes on`), and the request proceeds."
-msgstr ""
+msgstr "**스레드와 재진입 규칙.** `Client`와 `Pool`에서 트레이스는 호출한 스레드에서 실행됩니다. `AsyncPool`에서는 네이티브 작업 스레드에서 실행되며, 빨라야 하고 블록해서는 안 됩니다. 콜백 안에서 추적하는 클라이언트나 풀을 절대 다시 호출하거나 해제하지 마세요([안전](1)). `AsyncPool`의 트레이스는 풀을 바꿀 수 있지만, 기다리거나 닫을 수는 없습니다. 트레이스 콜백이 던진 예외는 `System.Diagnostics.Trace`에 쓰고(`a trace failed; the call goes on`) 요청은 진행됩니다."
 
 #: docs/csharp/diagnostics.md
 msgid "**Changing it.** `SetTrace` of a `Client` changes it from its next request. That of an `AsyncPool` does it for the requests sent from then on; those sent before may still call the old function until they are answered."
-msgstr ""
+msgstr "**바꾸기.** `Client`의 `SetTrace`는 다음 요청부터 이를 바꿉니다. `AsyncPool`의 것은 그때부터 보내는 요청에 적용됩니다. 그 전에 보낸 요청은 응답받을 때까지 여전히 이전 함수를 호출할 수 있습니다."
 
 #: docs/csharp/diagnostics.md
 msgid "**Secrets redacted.** Byte strings and big integers are replaced with lengths, and passwords are hidden ([what a trace never shows](1))."
-msgstr ""
+msgstr "**시크릿은 가립니다.** 바이트 문자열과 큰 정수는 길이로 대체하고 비밀번호는 숨깁니다([트레이스가 절대 보여 주지 않는 것](1))."
 
 #: docs/csharp/diagnostics.md
 msgid "The native library can log connections, pools, profiles, listeners, calls, and redacted wire messages. Logging is off by default (`LogLevel.Off`) with zero overhead."
-msgstr ""
+msgstr "네이티브 라이브러리는 연결, 풀, 프로필, 리스너, 호출, 그리고 시크릿을 가린 주고받은 메시지를 로그에 남길 수 있습니다. 로그는 기본적으로 꺼져 있으며(`LogLevel.Off`) 부담이 없습니다."
 
 #: docs/csharp/diagnostics.md
 msgid "**Via environment variables** (honored directly by `kmipkit_c` when loaded, no code changes needed):"
-msgstr ""
+msgstr "**환경 변수로**(로드될 때 `kmipkit_c`가 직접 따르며 코드를 바꿀 필요 없음):"
 
 #: docs/csharp/diagnostics.md
 msgid "**From C# code**, call `Kmip.EnableLogging` with a `LogLevel` and an optional `LogSink` delegate `(LogLevel level, string target, string message)` (if omitted, lines are written to `System.Diagnostics.Trace.WriteLine`):"
-msgstr ""
+msgstr "**C# 코드에서**, `LogLevel`과 선택적인 `LogSink` 대리자 `(LogLevel level, string target, string message)`로 `Kmip.EnableLogging`을 호출하세요(생략하면 줄을 `System.Diagnostics.Trace.WriteLine`에 씀):"
 
 #: docs/csharp/diagnostics.md
 msgid "What it logs"
-msgstr ""
+msgstr "로그에 남기는 것"
 
 #: docs/csharp/diagnostics.md
 msgid "Nothing (default)."
-msgstr ""
+msgstr "없음(기본값)."
 
 #: docs/csharp/diagnostics.md
 msgid "Failed calls with origin, kind, message, and hint."
-msgstr ""
+msgstr "실패한 호출. 출처, 종류, 메시지, 힌트와 함께."
 
 #: docs/csharp/diagnostics.md
 msgid "Retries, reconnections, tolerated deviations."
-msgstr ""
+msgstr "재시도, 재연결, 허용한 차이."
 
 #: docs/csharp/diagnostics.md
 msgid "Connections opened/closed, pools, profiles, listeners."
-msgstr ""
+msgstr "열고 닫은 연결, 풀, 프로필, 리스너."
 
 #: docs/csharp/diagnostics.md
 msgid "Summary of each request/response, active settings, technical details."
-msgstr ""
+msgstr "요청과 응답마다의 요약, 적용 중인 설정, 기술적인 세부 정보."
 
 #: docs/csharp/diagnostics.md
 msgid "Redacted message trees and low-level transport/TLS steps."
-msgstr ""
+msgstr "시크릿을 가린 메시지 트리와 저수준의 전송 및 TLS 단계."
 
 #: docs/csharp/diagnostics.md
 msgid "Native target names (`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`) are mapped to `KmipKit.client`, `KmipKit.transport`, etc."
-msgstr ""
+msgstr "네이티브 대상 이름(`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`)은 `KmipKit.client`, `KmipKit.transport` 등으로 바꿉니다."
 
 #: docs/csharp/diagnostics.md
 msgid "Error-level hints in log lines are translated to C# names automatically."
-msgstr ""
+msgstr "로그 줄에 있는 오류 수준의 힌트는 자동으로 C# 이름으로 바꿉니다."
 
 #: docs/csharp/diagnostics.md
 msgid "`AppDomain.CurrentDomain.ProcessExit` automatically disables the managed log sink during shutdown so no native callback fires into a torn-down runtime."
-msgstr ""
+msgstr "`AppDomain.CurrentDomain.ProcessExit`는 종료하는 동안 관리되는 로그 싱크를 자동으로 꺼서, 해체된 런타임으로 네이티브 콜백이 호출되지 않게 합니다."
 
 #: docs/csharp/diagnostics.md
 msgid "Log lines never contain keys, passwords, plaintexts, or ciphertexts, though they do contain hostnames, object names, and identifiers."
-msgstr ""
+msgstr "로그 줄에는 키, 비밀번호, 평문, 암호문이 절대 없습니다. 호스트 이름, 객체의 이름, 식별자는 있습니다."
 
 #: docs/csharp/diagnostics.md
 msgid "`AsyncPool.Dispose()` throws `InvalidOperationException` in a sink: the line may be on the thread of the pool, for which it waits."
-msgstr ""
+msgstr "`AsyncPool.Dispose()`는 싱크에서 `InvalidOperationException`을 던집니다. 줄이 풀의 스레드에 있을 수 있고, 풀은 그 스레드를 기다리기 때문입니다."
 
 #: docs/csharp/diagnostics.md
 msgid "Every `Response` and `BatchResults` retains a copy of the wire bytes in the connection's encoding (`null` in the other two). **Raw bytes contain everything the server sent, including raw key material** — never log them ([secrets](1)). You can decode them with `Item.Decode(Encoding.Ttlv, raw)` and call `.Describe()` for a redacted view."
-msgstr ""
+msgstr "모든 `Response`와 `BatchResults`는 주고받은 바이트의 사본을 연결의 인코딩으로 보관합니다(나머지 둘은 `null`). **원시 바이트에는 원시 키 자료까지 서버가 보낸 모든 것이 있으므로** 절대 로그에 남기지 마세요([시크릿](1)). `Item.Decode(Encoding.Ttlv, raw)`로 디코딩하고 `.Describe()`를 호출하면 시크릿을 가린 모습을 볼 수 있습니다."
 
 #: docs/csharp/diagnostics.md
 msgid "An answer that cannot be decoded as KMIP produces no `Response` and no response trace event. Enable `WithKeepUnreadAnswer(bytes)` on `ClientOptions`, `Call`, or `Batch` while diagnosing a server:"
-msgstr ""
+msgstr "KMIP로 디코딩할 수 없는 응답은 `Response`도 응답 트레이스의 이벤트도 만들지 않습니다. 서버를 진단하는 동안 `ClientOptions`, `Call`, `Batch`에서 `WithKeepUnreadAnswer(bytes)`를 켜세요:"
 
 #: docs/csharp/diagnostics.md
 msgid "The answer can hold keys and passwords: keep it only while diagnosing, and do not write `Bytes()` or `Text()` to a log. See [exceptions](1) and [settings](2)."
-msgstr ""
+msgstr "응답에는 키와 비밀번호가 있을 수 있습니다. 진단하는 동안에만 보관하고 `Bytes()`나 `Text()`를 로그에 쓰지 마세요. [예외](1)와 [설정](2)을 참고하세요."
 
 #: docs/csharp/diagnostics.md
 msgid "Useful helpers that require no connection (only `kmipkit_c` loaded):"
-msgstr ""
+msgstr "연결이 필요 없는(`kmipkit_c`만 로드되어 있으면 되는) 유용한 도우미:"
 
 #: docs/csharp/diagnostics.md
 msgid "From 1.5.0 on, `Kmip.FipsState()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
@@ -4881,51 +4879,51 @@ msgstr "1.5.0부터 `Kmip.FipsState()`는 라이브러리가 사용하는 OpenSS
 
 #: docs/csharp/telemetry.md
 msgid "Metrics and traces in C#"
-msgstr ""
+msgstr "C#의 메트릭과 트레이스"
 
 #: docs/csharp/telemetry.md
 msgid "Every client gives its trace function ([diagnostics](1)) an event of kind `EventKind.Call` when a call ends, and a pool one of kind `EventKind.PoolWaited` when a call waited for a connection. A `Call` has `Operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `DurationUs`, `ErrorKind` (null when it succeeded) and `ResultReason` (the server's *Result Reason*, or null); a `PoolWaited` has `DurationUs`. `Pool.InUse` and `AsyncPool.InUse` say how many connections are lent, next to `Idle` and `Size`."
-msgstr ""
+msgstr "모든 클라이언트는 호출이 끝날 때 트레이스 함수([진단](1))에 종류가 `EventKind.Call`인 이벤트를 주고, 풀은 호출이 연결을 기다렸을 때 종류가 `EventKind.PoolWaited`인 이벤트를 줍니다. `Call`에는 `Operation`(`Create`, `Get`. `Batch`. 이미 인코딩된 것이면 `Message`), `DurationUs`, `ErrorKind`(성공했으면 null), `ResultReason`(서버의 *Result Reason*, 또는 null)이 있고, `PoolWaited`에는 `DurationUs`가 있습니다. `Pool.InUse`와 `AsyncPool.InUse`는 `Idle`과 `Size` 옆에서 몇 개의 연결을 빌려주었는지 말합니다."
 
 #: docs/csharp/telemetry.md
 msgid "Metrics and activities"
-msgstr ""
+msgstr "메트릭과 활동"
 
 #: docs/csharp/telemetry.md
 msgid "`Telemetry` turns those events into .NET metrics and activities, with `System.Diagnostics.Metrics` and `ActivitySource`, which are part of .NET: the package needs nothing more. Both are named `kmipkit` (`Telemetry.Name`)."
-msgstr ""
+msgstr "`Telemetry`는 .NET의 일부인 `System.Diagnostics.Metrics`와 `ActivitySource`로 이 이벤트를 .NET 메트릭과 활동으로 바꿉니다. 패키지에 더 필요한 것은 없습니다. 둘 다 이름은 `kmipkit`입니다(`Telemetry.Name`)."
 
 #: docs/csharp/telemetry.md
 msgid "`Telemetry.Record` is the trace, or is called from a trace of your own that also logs. The version of the meter and of the activity source is that of the library."
-msgstr ""
+msgstr "`Telemetry.Record`가 트레이스이거나, 로그도 남기는 자체 트레이스에서 이를 호출합니다. 미터와 활동 소스의 버전은 라이브러리의 버전입니다."
 
 #: docs/csharp/telemetry.md
 msgid "`Telemetry.ObservePool(name, pool)` reports the connections of a `Pool` or an `AsyncPool` while it is alive and open; disposing what it returns stops them."
-msgstr ""
+msgstr "`Telemetry.ObservePool(name, pool)`은 `Pool`이나 `AsyncPool`이 살아 있고 열려 있는 동안 그 연결을 보고합니다. 반환한 것을 해제하면 멈춥니다."
 
 #: docs/csharp/telemetry.md
 msgid "The activity of a call has as its parent the activity that was current (`Activity.Current`) where the call was made. A `Client`, also one of a `Pool`, calls its trace in the thread of the call. An `AsyncPool` calls it in a thread of the library; from 1.4.0 on, it runs there in the `ExecutionContext` of the code that made the request. So `Activity.Current` and every other `AsyncLocal` are those of the request, also in a trace of your own that calls `Telemetry.Record`. The context is taken only if the pool has a trace, and kept until the request is answered. A request that is cancelled is measured too, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "호출의 활동의 부모는 호출한 곳에서 현재였던 활동(`Activity.Current`)입니다. `Pool`의 것을 포함해 `Client`는 호출한 스레드에서 트레이스를 호출합니다. `AsyncPool`은 라이브러리의 스레드에서 호출하며, 1.4.0부터 거기서 요청한 코드의 `ExecutionContext`로 실행합니다. 그래서 `Telemetry.Record`를 호출하는 자체 트레이스에서도 `Activity.Current`와 다른 모든 `AsyncLocal`이 요청의 것입니다. 컨텍스트는 풀에 트레이스가 있을 때만 얻으며 요청에 응답이 올 때까지 보관합니다. 취소된 요청도 측정하며, `error.type`은 `CANCELLED`입니다."
 
 #: docs/csharp/telemetry.md
 msgid "OpenTelemetry for .NET exports them when told their names. The views give the two histograms buckets in seconds: without them the SDK uses its own, which are for milliseconds (0, 5, 10, 25...), and nearly every call falls in the first one. .NET 8 has no way for the library to ask for them itself."
-msgstr ""
+msgstr ".NET용 OpenTelemetry는 이름을 알려 주면 이들을 내보냅니다. 뷰는 두 히스토그램에 초 단위의 버킷을 줍니다. 뷰가 없으면 SDK가 밀리초를 위한 자체 버킷(0, 5, 10, 25...)을 사용하며, 거의 모든 호출이 첫 번째에 들어갑니다. .NET 8에는 라이브러리가 직접 버킷을 요청할 방법이 없습니다."
 
 #: docs/csharp/telemetry.md
 msgid "`dotnet-counters monitor --counters kmipkit` shows the metrics of a running program with no change to it. An activity is made only when something listens to the source."
-msgstr ""
+msgstr "`dotnet-counters monitor --counters kmipkit`은 실행 중인 프로그램을 바꾸지 않고 그 메트릭을 보여 줍니다. 활동은 소스를 듣는 것이 있을 때만 만듭니다."
 
 #: docs/csharp/telemetry.md
 msgid "With ASP.NET Core, `AddKmipKit` sets the trace and observes the pool it registers if `KmipKit:Telemetry` is `true` ([ASP.NET Core](1))."
-msgstr ""
+msgstr "ASP.NET Core에서 `KmipKit:Telemetry`가 `true`이면 `AddKmipKit`이 트레이스를 설정하고 등록하는 풀을 관찰합니다([ASP.NET Core](1))."
 
 #: docs/csharp/telemetry.md
 msgid "[`TelemetryExample.cs`](1) listens to the meter itself and prints every measure."
-msgstr ""
+msgstr "[`TelemetryExample.cs`](1)는 직접 미터를 듣고 모든 측정값을 출력합니다."
 
 #: docs/csharp/post-quantum.md
 msgid "Post-quantum keys in C#"
-msgstr ""
+msgstr "C#의 양자 내성 키"
 
 #: docs/csharp/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `client.CreateKeyPair(algorithm, length)` is not used:"
@@ -4937,35 +4935,35 @@ msgstr "[`PostQuantumExample.cs`](1)는 한쪽이 암호화하고 다른 쪽이 
 
 #: docs/csharp/jwt.md
 msgid "Signing JSON Web Tokens in C#"
-msgstr ""
+msgstr "C#에서 JSON Web Token에 서명하기"
 
 #: docs/csharp/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which: `JwsKey.Read(client, id, \"PS256\")`. An Ed25519 or Ed448 key says `EdDSA`, or its own name if you ask for it: `\"Ed25519\"`. A `JwsKey` has nothing to dispose of, and many threads use one at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "RSA 키는 RS256으로 서명합니다. RSA의 다른 알고리즘을 쓰려면 어느 것인지 지정하세요: `JwsKey.Read(client, id, \"PS256\")`. Ed25519나 Ed448 키는 `EdDSA`라고 하며, 요청하면 자체 이름 `\"Ed25519\"`라고 합니다. `JwsKey`에는 해제할 것이 없으며, 많은 스레드가 각각 [풀](1)의 클라이언트로 하나를 동시에 사용합니다."
 
 #: docs/csharp/jwt.md
 msgid "With Microsoft.IdentityModel"
-msgstr ""
+msgstr "Microsoft.IdentityModel과 함께"
 
 #: docs/csharp/jwt.md
 msgid "`JsonWebTokenHandler` signs with any `SigningCredentials`, whose key may bring an `ICryptoProvider` of its own: the class `KmsSigner` of [`JwtExample.cs`](1), to copy. Then `SigningCredentials = signer.Credentials` in the `SecurityTokenDescriptor`, and the rest is as always. KMIPKit does not depend on Microsoft.IdentityModel."
-msgstr ""
+msgstr "`JsonWebTokenHandler`는 아무 `SigningCredentials`로나 서명하며, 그 키에는 자체 `ICryptoProvider`가 있을 수 있습니다: 복사할 수 있는, [`JwtExample.cs`](1)의 클래스 `KmsSigner`. 그러면 `SecurityTokenDescriptor`에서 `SigningCredentials = signer.Credentials`이고 나머지는 평소와 같습니다. KMIPKit은 Microsoft.IdentityModel에 의존하지 않습니다."
 
 #: docs/csharp/jwt.md
 msgid "`CacheSignatureProviders = false` matters there: the cache of that library is by the name of the key, and would go on using the first client."
-msgstr ""
+msgstr "거기서 `CacheSignatureProviders = false`가 중요합니다. 그 라이브러리의 캐시는 키의 이름으로 되어 있어, 없으면 첫 클라이언트를 계속 사용하게 됩니다."
 
 #: docs/csharp/jwt.md
 msgid "That library has no EdDSA: use an EC or an RSA key. It has ML-DSA in some versions of .NET, which has not been tried with this signer."
-msgstr ""
+msgstr "그 라이브러리에는 EdDSA가 없으므로 EC나 RSA 키를 사용하세요. .NET의 일부 버전에는 ML-DSA가 있지만, 이 서명자로 시도해 보지 않았습니다."
 
 #: docs/csharp/jwt.md
 msgid "`current.Jwk` is the JSON of one key, with its `kid`, its `alg` and `\"use\":\"sig\"`."
-msgstr ""
+msgstr "`current.Jwk`는 `kid`, `alg`, `\"use\":\"sig\"`가 있는, 키 하나의 JSON입니다."
 
 #: docs/csharp/jwt.md
 msgid "With ASP.NET Core, [the address is a few lines](1)."
-msgstr ""
+msgstr "ASP.NET Core에서는 [주소가 몇 줄입니다](1)."
 
 #: docs/csharp/jwt.md
 msgid "From `Read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `Sign`: OpenSSL could not check the signature here, and it is not given"
@@ -4973,31 +4971,31 @@ msgstr "`Read`에서: 공개 키가 아니거나, JOSE에 이 키를 위한 알�
 
 #: docs/csharp/jwt.md
 msgid "[`JwtExample.cs`](1) signs with Microsoft.IdentityModel, verifies with it and changes the key. How to run it is in the [README of the examples](2)."
-msgstr ""
+msgstr "[`JwtExample.cs`](1)는 Microsoft.IdentityModel로 서명하고, 검증하고, 키를 바꿉니다. 실행하는 방법은 [예제의 README](2)에 있습니다."
 
 #: docs/csharp/platform-keys.md
 msgid "A key of the KMS as an RSA or an ECDsa, in C\\#"
-msgstr ""
+msgstr "C\\#에서 RSA나 ECDsa로 쓰는 KMS의 키"
 
 #: docs/csharp/platform-keys.md
 msgid "`KmipRsa` is an `RSA`, and `KmipECDsa` an `ECDsa`, whose private key stays in the KMS. What takes one of those classes to sign takes them:"
-msgstr ""
+msgstr "`KmipRsa`는 `RSA`이고 `KmipECDsa`는 `ECDsa`이며, 개인 키는 KMS에 머뭅니다. 서명하려고 이 클래스 중 하나를 받는 것은 이들을 받습니다:"
 
 #: docs/csharp/platform-keys.md
 msgid "Use `SignData` and not `SignHash` when you can choose: the KMS hashes the message, and [some servers](1) do not sign a digest well. A message of more than 1 MiB is hashed in the program and sent as a digest too. `SignHash` of `ECDsa` does not say which hash it is, so its length does: 32, 48 or 64 bytes."
-msgstr ""
+msgstr "고를 수 있으면 `SignHash`가 아니라 `SignData`를 사용하세요. KMS가 메시지를 해시하며, [일부 서버](1)는 다이제스트에 제대로 서명하지 않습니다. 1 MiB보다 큰 메시지도 프로그램에서 해시해 다이제스트로 보냅니다. `ECDsa`의 `SignHash`는 어떤 해시인지 말하지 않으므로 길이로 정해집니다: 32, 48, 64바이트."
 
 #: docs/csharp/platform-keys.md
 msgid "`PrivateKeyId` is the `Id` of the private key."
-msgstr ""
+msgstr "`PrivateKeyId`는 개인 키의 `Id`입니다."
 
 #: docs/csharp/platform-keys.md
 msgid "`VerifyData` and `Encrypt` are done in the program with the public key. `Decrypt` is a *Decrypt* of the KMS, with OAEP only (SHA-1, SHA-256, SHA-384 or SHA-512); the mask (MGF1) has the same hash, because `RSAEncryptionPadding` of .NET has one for both. For another in the mask, as Java puts SHA-1 there unless it is told, `KmipRsa` has a method of its own (from 1.4.0 on): `key.DecryptOaep(data, HashAlgorithmName.SHA256, HashAlgorithmName.SHA1)`."
-msgstr ""
+msgstr "`VerifyData`와 `Encrypt`는 프로그램에서 공개 키로 합니다. `Decrypt`는 OAEP만 쓰는(SHA-1, SHA-256, SHA-384, SHA-512) KMS의 *Decrypt*입니다. .NET의 `RSAEncryptionPadding`에는 둘에 대해 해시가 하나이므로 마스크(MGF1)의 해시도 같습니다. 달리 지정하지 않으면 거기에 SHA-1을 쓰는 Java처럼 마스크에 다른 해시를 쓰려면, `KmipRsa`에 자체 메서드가 있습니다(1.4.0부터): `key.DecryptOaep(data, HashAlgorithmName.SHA256, HashAlgorithmName.SHA1)`."
 
 #: docs/csharp/platform-keys.md
 msgid "A signature of `ECDsa` is R and S, one after the other, as .NET has them. The other languages give DER, and so do OpenSSL and most programs that are not .NET: for them, say `DSASignatureFormat.Rfc3279DerSequence` to `SignData`. For Ed25519 there is [another type](1)."
-msgstr ""
+msgstr "`ECDsa`의 서명은 .NET의 방식대로 R과 S를 이어 붙인 것입니다. 다른 언어는 DER을 주며, OpenSSL과 .NET이 아닌 대부분의 프로그램도 그렇습니다. 이들을 위해서는 `SignData`에 `DSASignatureFormat.Rfc3279DerSequence`를 지정하세요. Ed25519에는 [다른 타입](1)이 있습니다."
 
 #: docs/csharp/platform-keys.md
 msgid "Certificates and requests"
@@ -5121,7 +5119,7 @@ msgstr ""
 
 #: docs/csharp/platform-keys.md
 msgid "`KmipException` of kind `Configuration`"
-msgstr ""
+msgstr "종류가 `Configuration`인 `KmipException`"
 
 #: docs/csharp/platform-keys.md
 msgid "From `Read`: the public key is not RSA of 2048 bits or more, not of P-256, P-384 or P-521, or not of Ed25519. When signing: a hash that is not SHA-256, SHA-384 or SHA-512 ([what it signs with](1)). From `Decrypt`: a padding that is not OAEP, or another hash"
@@ -5129,7 +5127,7 @@ msgstr ""
 
 #: docs/csharp/platform-keys.md
 msgid "`KmipException` of kind `InvalidResponse`"
-msgstr ""
+msgstr "종류가 `InvalidResponse`인 `KmipException`"
 
 #: docs/csharp/platform-keys.md
 msgid "The signature is not right for the public key, which is checked before it is given: the private key is of another pair, or the server hashed the digest again"
