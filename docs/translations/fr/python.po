@@ -5467,75 +5467,75 @@ msgstr "Non : des `bytes`, avec tout ce que contient le message, matériel de c
 
 #: docs/python/safety.md
 msgid "The request a transport of the program's own is handed (`Transport.exchange(request)`, `AsyncTransport.exchange(request)`, [own transport](1))"
-msgstr ""
+msgstr "La requête remise à un transport du programme lui-même (`Transport.exchange(request)`, `AsyncTransport.exchange(request)`, [un transport à vous](1))"
 
 #: docs/python/safety.md
 msgid "No: a `bytes` copied from the library's buffer for the call, with everything in the message, key material included. Neither the package nor the transport can overwrite it; it goes when the collector takes it. What `exchange` returns is the program's too; the package erases only the copy it hands to the library. Java, C# and Go erase their copy of the request when `exchange` returns ([secrets.md](1))."
-msgstr ""
+msgstr "Non : des `bytes` copiés du tampon de la bibliothèque pour l'appel, avec tout ce que contient le message, matériel de clé compris. Ni le paquet ni le transport ne peuvent les recouvrir ; ils disparaissent quand le ramasse-miettes les prend. Ce que renvoie `exchange` est aussi au programme ; le paquet n'efface que la copie qu'il remet à la bibliothèque. Java, C# et Go effacent leur copie de la requête quand `exchange` se termine ([secrets.md](1))."
 
 #: docs/python/safety.md
 msgid "The request the guard of [`kmipkit-agility`](1) judges, or one given to `guard.decide`"
-msgstr ""
+msgstr "La requête que juge le garde-fou de [`kmipkit-agility`](1), ou celle donnée à `guard.decide`"
 
 #: docs/python/safety.md
 msgid "No: a `bytes` with everything in the message, key material included, that goes when it is collected."
-msgstr ""
+msgstr "Non : des `bytes` avec tout ce que contient le message, matériel de clé compris, qui disparaissent quand le ramasse-miettes les prend."
 
 #: docs/python/safety.md
 msgid "`KmipError.unread_answer` (`data` and `text`), only with `keep_unread_answer`"
-msgstr ""
+msgstr "`KmipError.unread_answer` (`data` et `text`), seulement avec `keep_unread_answer`"
 
 #: docs/python/safety.md
 msgid "No: `bytes` and a `str`, copied from the error of the library, which erases its own copy when it is freed. They can hold anything the answer had, a key or a password included ([diagnosing](1))."
-msgstr ""
+msgstr "Non : des `bytes` et une `str`, copiés de l'erreur de la bibliothèque, qui efface sa propre copie à sa libération. Ils peuvent contenir tout ce qu'avait la réponse, y compris une clé ou un mot de passe ([diagnostiquer](1))."
 
 #: docs/python/safety.md
 msgid "The fields that can hold a secret are left out of the `repr` of the dataclasses (settings, requests and responses), and an item shows its value as `describe()` does, without a Byte String or a Big Integer (a key, a digest), which it shows by its size, nor a password:"
-msgstr ""
+msgstr "Les champs qui peuvent contenir un secret n'apparaissent pas dans le `repr` des dataclasses (paramètres, requêtes et réponses), et un item montre sa valeur comme le fait `describe()`, sans un Byte String ni un Big Integer (une clé, un hash), qu'il montre par sa taille, ni un mot de passe :"
 
 #: docs/python/safety.md
 msgid "`Attributes` shows its attributes the same way. `describe()`, a trace and a preview show every Byte String and Big Integer by its size only, and passwords not at all ([diagnostics](1)). A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item. The raw messages are not in any `repr`."
-msgstr ""
+msgstr "`Attributes` montre ses attributs de la même façon. `describe()`, une trace et un aperçu ne montrent chaque Byte String et chaque Big Integer que par sa taille, et pas du tout les mots de passe ([diagnostic](1)). Un texte reste sur sa ligne : un saut de ligne ou un autre caractère de contrôle s'écrit échappé (`\\n`), pour qu'un texte ne puisse pas passer pour un autre item. Les messages bruts ne sont dans aucun `repr`."
 
 #: docs/python/safety.md
 msgid "In tracebacks and logs"
-msgstr ""
+msgstr "Dans les traces de pile et les logs"
 
 #: docs/python/safety.md
 msgid "A `KmipError` holds no key material: the library's messages name tags, values of enumerations and identifiers; the server's *Result Message* is what the server wrote ([exceptions](1)). The exception is `unread_answer`, the start of an answer that could not be read: `None` unless `keep_unread_answer` asks for it (it is off by default), and shown by no `str`, `repr`, hint or trace; the `UnreadAnswer` shows only its encoding and sizes. A program that prints its `text` or `data` prints what the server sent, secrets included: keep it for diagnosing, not for a log others read."
-msgstr ""
+msgstr "Une `KmipError` ne contient aucun matériel de clé : les messages de la bibliothèque nomment des tags, des valeurs d'énumération et des identifiants ; le *Result Message* du serveur est ce qu'a écrit le serveur ([exceptions](1)). L'exception est `unread_answer`, le début d'une réponse qui n'a pas pu être lue : `None` sauf si `keep_unread_answer` le demande (il est désactivé par défaut), et que ne montre aucun `str`, aucun `repr`, aucune indication ni aucune trace ; l'`UnreadAnswer` ne montre que son encodage et ses tailles. Un programme qui affiche son `text` ou son `data` affiche ce qu'a envoyé le serveur, secrets compris : gardez-le pour le diagnostic, pas pour un log que lisent d'autres personnes."
 
 #: docs/python/safety.md
 msgid "`detail` (OpenSSL's errors, the system's) and the [library's logs](1), at any level, have no key, password or data in them. The logs do name hosts, objects and their identifiers: keep their file as the program's other logs."
-msgstr ""
+msgstr "`detail` (les erreurs d'OpenSSL, celles du système) et les [logs de la bibliothèque](1), à n'importe quel niveau, ne contiennent ni clé, ni mot de passe, ni données. Les logs nomment bien des hôtes, des objets et leurs identifiants : gardez leur fichier comme les autres logs du programme."
 
 #: docs/python/safety.md
 msgid "A standard traceback shows source lines, not the values of variables. Tools that do show locals (`traceback.TracebackException(..., capture_locals=True)`, some error-reporting services, a debugger) show them through `repr`, so the rules above hold for the package's objects; a program's own `bytes` of a key are shown as they are."
-msgstr ""
+msgstr "Une trace de pile standard montre des lignes de source, pas les valeurs des variables. Les outils qui montrent bien les variables locales (`traceback.TracebackException(..., capture_locals=True)`, certains services de rapport d'erreurs, un débogueur) les montrent par `repr` : les règles ci-dessus valent donc pour les objets du paquet ; les `bytes` d'une clé du programme lui-même sont montrés tels quels."
 
 #: docs/python/safety.md
 msgid "Of its own, the package logs only a handler's unexpected exception ([answering the server](1)), with its traceback."
-msgstr ""
+msgstr "De lui-même, le paquet n'écrit dans un log que l'exception inattendue d'un handler ([répondre au serveur](1)), avec sa trace de pile."
 
 #: docs/python/safety.md
 msgid "`raw_ttlv` and the others, and anything decoded from them with `encode(Encoding.XML)`, are not for a log."
-msgstr ""
+msgstr "`raw_ttlv` et les autres, et tout ce qui en est décodé avec `encode(Encoding.XML)`, ne sont pas pour un log."
 
 #: docs/python/stability.md
 msgid "What can be relied on today, and what can change. The project's releases and the promises that hold for every language are in [releases](1) and [governance](2); the C interface the package is built on has its own page, [C stability](3), and everything said there holds here."
-msgstr ""
+msgstr "Ce sur quoi on peut compter aujourd'hui, et ce qui peut changer. Les versions publiées du projet et les promesses qui valent pour tous les langages sont dans [versions publiées](1) et [gouvernance](2) ; l'interface C sur laquelle est construit le paquet a sa propre page, [la stabilité de C](3), et tout ce qui y est dit vaut ici."
 
 #: docs/python/stability.md
 msgid "`1.5.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.5.1` today) and its ABI (`kmipkit.abi_version()`, `2`)."
-msgstr ""
+msgstr "`1.5.1` : `kmipkit.__version__`, et `version` dans `pyproject.toml` (`cargo xtask check` échoue si elles diffèrent). Celle du paquet lui-même : la bibliothèque native a sa propre version (`kmipkit.library_version()`, `1.5.1` aujourd'hui) et son ABI (`kmipkit.abi_version()`, `2`)."
 
 #: docs/python/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `python-v1.5.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
-msgstr ""
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 et 1.5.1, avec le tag `python-v1.5.1`. Le workflow de publication compile chacune : la sdist, et une wheel par plateforme avec la bibliothèque à l'intérieur ([versions publiées](1)), et les publie sur PyPI, d'où les prend `pip install kmipkit` ([installer](2))."
 
 #: docs/python/stability.md
 msgid "Classifier"
-msgstr ""
+msgstr "Classificateur"
 
 #: docs/python/stability.md
 msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
@@ -5543,67 +5543,67 @@ msgstr "[`bindings/python/CHANGELOG.md`](1) : une section par version publiée,
 
 #: docs/python/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
-msgstr ""
+msgstr "Versionnage sémantique par compatibilité. À partir de la 1.0.0, seule une version MAJOR casse un programme : une MINOR ajoute, une PATCH corrige, et ce qui est obsolète se dit une MINOR avant d'être supprimé ([ce que dit un numéro de version](1)). La 1.5.0 est la seule exception ([pourquoi](2), [que changer](3)). Entre deux versions publiées, les noms, les signatures et le comportement de `main` peuvent changer d'un commit au suivant."
 
 #: docs/python/stability.md
 msgid "Maintainers"
-msgstr ""
+msgstr "Personnes qui le maintiennent"
 
 #: docs/python/stability.md
 msgid "One."
-msgstr ""
+msgstr "Une."
 
 #: docs/python/stability.md
 msgid "The package describes every function and structure of the native library to `ctypes` from a table generated from the C headers ([internals](1)), for one binary interface of the library, its ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `2`). When it loads a library, it checks that its ABI (`kmip_abi_version()`) is the package's and that every function it needs is there, and refuses a library of another ABI or that lacks one (`load_library(check_abi=False)` takes a library of another ABI anyway) ([troubleshooting](2))."
-msgstr ""
+msgstr "Le paquet décrit chaque fonction et chaque structure de la bibliothèque native à `ctypes` à partir d'une table générée à partir des headers C ([fonctionnement interne](1)), pour une seule interface binaire de la bibliothèque, son ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `2`). Quand il charge une bibliothèque, il vérifie que son ABI (`kmip_abi_version()`) est celle du paquet et que toutes les fonctions dont il a besoin y sont, et refuse une bibliothèque d'une autre ABI ou à laquelle il en manque une (`load_library(check_abi=False)` accepte quand même une bibliothèque d'une autre ABI) ([dépannage](2))."
 
 #: docs/python/stability.md
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.5.1, the tag `c-v1.5.1`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
-msgstr ""
+msgstr "Un paquet et une bibliothèque fonctionnent ensemble quand ils ont la même ABI et que la bibliothèque est de la version publiée avec laquelle a été généré le paquet, ou d'une plus récente ([versions publiées](1)). La wheel d'une version publiée contient une telle bibliothèque. Avec la sdist, ou à partir d'un clone, **installez le paquet et compilez la bibliothèque à partir de la même copie** (pour la sdist de la 1.5.1, le tag `c-v1.5.1`), et recompilez les deux ensemble. Une bibliothèque qui prétend avoir l'ABI du paquet et dispose une structure autrement (compilée à part à partir d'une source modifiée, ou chargée avec la vérification désactivée) se charge, puis lit ou écrit mal la mémoire ; rien ne peut le vérifier."
 
 #: docs/python/stability.md
 msgid "The numbers of `Status` and the exception class of each"
-msgstr ""
+msgstr "Les numéros de `Status` et la classe d'exception de chacun"
 
 #: docs/python/stability.md
 msgid "The kinds of error of the library, never renumbered ([decision 0018](1)). A test checks that every class is in [the exceptions](2)."
-msgstr ""
+msgstr "Les types d'erreur de la bibliothèque, jamais renumérotés ([décision 0018](1)). Un test vérifie que chaque classe est dans [les exceptions](2)."
 
 #: docs/python/stability.md
 msgid "Which kind comes from where (`error.origin`, and whether the class is under `KmipServerError` or `KmipLibraryError`)"
-msgstr ""
+msgstr "Quel type vient d'où (`error.origin`, et si la classe est sous `KmipServerError` ou sous `KmipLibraryError`)"
 
 #: docs/python/stability.md
 msgid "The names and numbers of `kmipkit.constants`"
-msgstr ""
+msgstr "Les noms et les nombres de `kmipkit.constants`"
 
 #: docs/python/stability.md
 msgid "KMIP's, generated from the tables of the specification and named as it names them. They change only if the specification does (KMIP 3.0 is still a draft at OASIS)."
-msgstr ""
+msgstr "Ceux de KMIP, générés à partir des tableaux de la spécification et nommés comme elle les nomme. Ils ne changent que si la spécification change (KMIP 3.0 est encore un projet à OASIS)."
 
 #: docs/python/stability.md
 msgid "The specification's, in snake case; the methods are those of the Rust library."
-msgstr ""
+msgstr "Ceux de la spécification, en snake case ; les méthodes sont celles de la bibliothèque Rust."
 
 #: docs/python/stability.md
 msgid "The generated modules match the headers"
-msgstr ""
+msgstr "Les modules générés correspondent aux headers"
 
 #: docs/python/stability.md
 msgid "`cargo xtask python --check` fails in CI if they do not."
-msgstr ""
+msgstr "`cargo xtask python --check` échoue dans la CI si ce n'est pas le cas."
 
 #: docs/python/stability.md
 msgid "The public interface is what `kmipkit`, `kmipkit.constants`, `kmipkit.operations`, `kmipkit.structures`, `kmipkit.vendors`, `kmipkit.errors`, `kmipkit.aio`, `kmipkit.probe`, `kmipkit.envelope`, `kmipkit.blind_index`, `kmipkit.byok`, `kmipkit.tape`, `kmipkit.transfer`, `kmipkit.jws`, `kmipkit.cryptography`, `kmipkit.sqlalchemy` and `kmipkit.telemetry` export (their `__all__`), and what this guide describes. `kmipkit.client`, `kmipkit.item`, `kmipkit.attributes`, `kmipkit.batch` and `kmipkit.serve` export nothing that `kmipkit` does not: import their names from `kmipkit`. The modules whose name starts with `_` (`_ffi`, `_library`, `_convert`, `_values`, `_life`, `_names`, `_core`, `_logs`, `_shortcuts`, `_vendor_cosmian`) are not part of it, nor is anything else with a leading `_`."
-msgstr ""
+msgstr "L'interface publique est ce qu'exportent `kmipkit`, `kmipkit.constants`, `kmipkit.operations`, `kmipkit.structures`, `kmipkit.vendors`, `kmipkit.errors`, `kmipkit.aio`, `kmipkit.probe`, `kmipkit.envelope`, `kmipkit.blind_index`, `kmipkit.byok`, `kmipkit.tape`, `kmipkit.transfer`, `kmipkit.jws`, `kmipkit.cryptography`, `kmipkit.sqlalchemy` et `kmipkit.telemetry` (leur `__all__`), et ce que décrit ce guide. `kmipkit.client`, `kmipkit.item`, `kmipkit.attributes`, `kmipkit.batch` et `kmipkit.serve` n'exportent rien que n'exporte pas `kmipkit` : importez leurs noms de `kmipkit`. Les modules dont le nom commence par `_` (`_ffi`, `_library`, `_convert`, `_values`, `_life`, `_names`, `_core`, `_logs`, `_shortcuts`, `_vendor_cosmian`) n'en font pas partie, ni rien d'autre qui commence par `_`."
 
 #: docs/python/stability.md
 msgid "[The public interface](1) stays as it is until a MAJOR release: the names of classes, methods and keyword arguments, what an argument takes, the fields of a response, the exception classes. A MINOR release adds to it, in the ways below."
-msgstr ""
+msgstr "[L'interface publique](1) reste telle quelle jusqu'à une version MAJOR : les noms des classes, des méthodes et des arguments nommés, ce que prend un argument, les champs d'une réponse, les classes d'exception. Une version MINOR y ajoute, des façons ci-dessous."
 
 #: docs/python/stability.md
 msgid "The generated classes follow the C header. A field added to an operation there is one more keyword argument of its method and its request class, which breaks nothing for a program that passes them by keyword, and one more field of its response, which breaks only code that builds a response itself with positional arguments or unpacks it with `dataclasses.astuple`. Read responses by their fields, `response.unique_identifier`, and such a change passes unseen."
-msgstr ""
+msgstr "Les classes générées suivent le header C. Un champ qui y est ajouté à une opération est un argument nommé de plus de sa méthode et de sa classe de requête, ce qui ne casse rien pour un programme qui les passe par nom, et un champ de plus de sa réponse, ce qui ne casse que le code qui construit lui-même une réponse avec des arguments par position ou la décompose avec `dataclasses.astuple`. Lisez les réponses par leurs champs, `response.unique_identifier`, et un tel changement passe inaperçu."
 
 #: docs/python/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `setting` and `value`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
@@ -5611,80 +5611,80 @@ msgstr "De ce que donne [la sonde](1), décidez par `ProbeOutcome`, `ProbeRemain
 
 #: docs/python/stability.md
 msgid "Nothing: a response gives plain `int`s, so a number with no member yet is received as it is, and `value_name` returns `None` for it."
-msgstr ""
+msgstr "Rien : une réponse donne de simples `int`, et un nombre qui n'a pas encore de membre est donc reçu tel quel, et `value_name` renvoie `None` pour lui."
 
 #: docs/python/stability.md
 msgid "A field of a request or a response"
-msgstr ""
+msgstr "Un champ d'une requête ou d'une réponse"
 
 #: docs/python/stability.md
 msgid "Pass fields by keyword: the methods of operations take only keywords, but for the arguments of the Rust call that the 24 shortcuts take first, by position or by name, in Rust's order ([shortcuts](1)). New fields come with a default."
-msgstr ""
+msgstr "Passez les champs par nom : les méthodes des opérations ne prennent que des arguments nommés, sauf les arguments de l'appel de Rust que prennent d'abord les 24 raccourcis, par position ou par nom, dans l'ordre de Rust ([raccourcis](1)). Les nouveaux champs viennent avec une valeur par défaut."
 
 #: docs/python/stability.md
 msgid "A kind of error (`Status`)"
-msgstr ""
+msgstr "Un type d'erreur (`Status`)"
 
 #: docs/python/stability.md
 msgid "A kind of a newer native library that this package does not know is raised as an `InternalError`, of kind `Status.INTERNAL`. Catch `KmipError` last, as [what to catch](1) does, and a new subclass is caught too."
-msgstr ""
+msgstr "Un type d'une bibliothèque native plus récente que ce paquet ne connaît pas est levé comme une `InternalError`, du type `Status.INTERNAL`. Interceptez `KmipError` en dernier, comme le fait [ce qu'il faut intercepter](1), et une nouvelle sous-classe est interceptée aussi."
 
 #: docs/python/stability.md
 msgid "`message`, `hint`, `detail` and the lines of the logs are for people, and change between versions: decide by the class, `kind`, `origin` and `result_reason`."
-msgstr ""
+msgstr "`message`, `hint`, `detail` et les lignes des logs sont pour des personnes, et changent d'une version à l'autre : décidez par la classe, `kind`, `origin` et `result_reason`."
 
 #: docs/python/stability.md
 msgid "`Event.kind` is a plain `int` for a kind this package has no `EventKind` member for: ignore what you do not know."
-msgstr ""
+msgstr "`Event.kind` est un simple `int` pour un type dont ce paquet n'a pas le membre dans `EventKind` : ignorez ce que vous ne connaissez pas."
 
 #: docs/python/stability.md
 msgid "A new field of `Options`, `Call`, `Batch` and `Settings`, with a default that keeps today's behaviour."
-msgstr ""
+msgstr "Un nouveau champ d'`Options`, de `Call`, de `Batch` et de `Settings`, avec une valeur par défaut qui garde le comportement d'aujourd'hui."
 
 #: docs/python/stability.md
 msgid "A [shortcut](1), or a keyword of one"
-msgstr ""
+msgstr "Un [raccourci](1), ou un argument nommé d'un raccourci"
 
 #: docs/python/stability.md
 msgid "A new method or keyword argument; nothing changes for what exists."
-msgstr ""
+msgstr "Une nouvelle méthode ou un nouvel argument nommé ; rien ne change pour ce qui existe."
 
 #: docs/python/stability.md
 msgid "Read the changelog of the package between the two versions."
-msgstr ""
+msgstr "Lisez le changelog du paquet entre les deux versions."
 
 #: docs/python/stability.md
 msgid "Install the new version (`pip install kmipkit==X.Y.Z`, or the new pin in the project's requirements). mypy (`--strict` finds the most) finds what was renamed. What it cannot find is a change of behaviour, and those are the entries to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "Installez la nouvelle version (`pip install kmipkit==X.Y.Z`, ou la nouvelle version fixée dans les dépendances du projet). mypy (`--strict` en trouve le plus) trouve ce qui a été renommé. Ce qu'il ne peut pas trouver est un changement de comportement, et ce sont les entrées à lire : une valeur par défaut, ce qui est retenté, ce qui est validé."
 
 #: docs/python/stability.md
 msgid "A wheel carries its library: a fix of the library reaches a program as a new release of the package, whose wheels carry the fixed library ([releases](1)). With the sdist, the library is built again from the `kmipkit_c` of the same GitHub release, or a newer one of the same ABI."
-msgstr ""
+msgstr "Une wheel contient sa bibliothèque : une correction de la bibliothèque arrive à un programme comme une nouvelle version publiée du paquet, dont les wheels contiennent la bibliothèque corrigée ([versions publiées](1)). Avec la sdist, la bibliothèque se recompile à partir de la `kmipkit_c` de la même release GitHub, ou d'une plus récente de la même ABI."
 
 #: docs/python/stability.md
 msgid "**A program that installs commits of `main`** stays at one commit and writes down which (`git rev-parse HEAD`, or the commit in the Git address: [install](1)); to move, it reads `git log <old>..<new> -- bindings/python crates/kmipkit-ffi crates/kmipkit`, installs the package and builds the library again, both from the new commit, and deploys them together, never one of them alone ([the package and the library](2))."
-msgstr ""
+msgstr "**Un programme qui installe des commits de `main`** reste à un seul commit et note lequel (`git rev-parse HEAD`, ou le commit dans l'adresse Git : [installer](1)) ; pour en changer, il lit `git log <old>..<new> -- bindings/python crates/kmipkit-ffi crates/kmipkit`, installe le paquet et recompile la bibliothèque, les deux à partir du nouveau commit, et les déploie ensemble, jamais l'un sans l'autre ([le paquet et la bibliothèque](2))."
 
 #: docs/python/stability.md
 msgid "A program that keeps the package behind an interface of its own has one place to change ([how](1))."
-msgstr ""
+msgstr "Un programme qui garde le paquet derrière une interface à lui n'a qu'un seul endroit à changer ([comment](1))."
 
 #: docs/python/stability.md
 msgid "Python versions"
-msgstr ""
+msgstr "Versions de Python"
 
 #: docs/python/stability.md
 msgid "Python 3.10 and later, as `requires-python` says; CI tests the oldest and the newest, 3.10 and 3.15 ([install](1)). There is no policy yet for when a version stops being supported. The free-threaded build is not tested."
-msgstr ""
+msgstr "Python 3.10 et ultérieurs, comme le dit `requires-python` ; la CI teste la plus ancienne et la plus récente, 3.10 et 3.15 ([installer](1)). Il n'y a pas encore de politique qui dise quand une version cesse d'être prise en charge. La compilation sans GIL n'est pas testée."
 
 #: docs/python/stability.md
 msgid "A wheel for a system other than the five of the release (Linux on musl, a glibc older than 2.34, Windows on arm64): there pip takes the sdist, and the library is built from source ([from PyPI](1))."
-msgstr ""
+msgstr "Une wheel pour un système autre que les cinq de la version publiée (Linux sur musl, une glibc antérieure à la 2.34, Windows sur arm64) : là, pip prend la sdist, et la bibliothèque est compilée à partir des sources ([depuis PyPI](1))."
 
 #: docs/python/stability.md
 msgid "A list of what changed between two commits other than the commit log; the changelog lists what changes between releases."
-msgstr ""
+msgstr "Une liste de ce qui a changé entre deux commits autre que le journal des commits ; le changelog liste ce qui change d'une version publiée à l'autre."
 
 #: docs/python/stability.md
 msgid "A pure-Python implementation, or one that does not need the native library."
-msgstr ""
+msgstr "Une implémentation en Python pur, ou une qui n'ait pas besoin de la bibliothèque native."
