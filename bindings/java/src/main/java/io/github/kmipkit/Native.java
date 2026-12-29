@@ -5197,7 +5197,7 @@ final class Native {
     /**
      * The socket of the connection, for an option of it that this library has no
      * setting for: a file descriptor or, on Windows, a {@code SOCKET}. It is the
-     * library's: it is not closed, read nor written, and is not used once
+     * library's: do not close it, read from it or write to it, nor use it once
      * {@code incoming} is freed or given to {@code kmip_incoming_handshake}. A time limit set on
      * it is that of the whole connection ({@code timeout_ms}). -1 if {@code incoming} is null.
      * From 1.6.0 on.
