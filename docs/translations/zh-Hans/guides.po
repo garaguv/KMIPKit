@@ -2595,7 +2595,7 @@ msgstr "请求的 Message Extension，以及其响应中的 Message Extension"
 
 #: docs/languages.md
 msgid "An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size* [(32)](1)"
-msgstr ""
+msgstr "厂商的操作（`8XXXXXXX`），或只有程序才能说明的消息头字段，例如 *Maximum Response Size* [(32)](1)"
 
 #: docs/languages.md
 msgid "The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML"
@@ -2623,11 +2623,11 @@ msgstr "按标签在另一个条目中查找条目，不限深度"
 
 #: docs/languages.md
 msgid "The payload of any request or response as an item, and an item as a request or a response"
-msgstr ""
+msgstr "任何请求或响应的载荷以条目形式表示，以及由条目得到请求或响应"
 
 #: docs/languages.md
 msgid "A whole message, with its header, written and read by the program ([how in each](1))"
-msgstr ""
+msgstr "由程序写入和读取的完整消息，包括其消息头（[各语言的方法](1)）"
 
 #: docs/languages.md
 msgid "An item whose text has a zero character, read and written again in TTLV and JSON"
@@ -2663,23 +2663,23 @@ msgstr "KMIP 2.0、2.1 和 3.0 的 414 个标签，以及 70 个枚举和掩码�
 
 #: docs/languages.md
 msgid "A tag of KMIP, and a value of an enumeration or a bit of a mask, from its name"
-msgstr ""
+msgstr "由名称得到 KMIP 的标签，以及枚举的值或掩码的位"
 
 #: docs/languages.md
 msgid "Whether a version of KMIP has a value of an enumeration or a bit of a mask"
-msgstr ""
+msgstr "某个 KMIP 版本是否具有枚举的某个值或掩码的某个位"
 
 #: docs/languages.md
 msgid "The name in JSON and XML of a tag, and of a value of an enumeration or a bit of a mask"
-msgstr ""
+msgstr "标签以及枚举的值或掩码的位在 JSON 和 XML 中的名称"
 
 #: docs/languages.md
 msgid "All the tags of KMIP, and all the values of an enumeration or the bits of a mask, as a list"
-msgstr ""
+msgstr "KMIP 的所有标签，以及某个枚举的所有值或某个掩码的所有位，以列表形式给出"
 
 #: docs/languages.md
 msgid "The names of the functions and of the return codes of PKCS#11, asked for by their tag, as those of an enumeration of KMIP"
-msgstr ""
+msgstr "PKCS#11 的函数和返回码的名称，与 KMIP 枚举的名称一样按标签查询"
 
 #: docs/languages.md
 msgid "A number KMIP does not define, sent and read"
@@ -2863,11 +2863,11 @@ msgstr "关闭连接池时会关闭它借出的客户端，每个都在其调用
 
 #: docs/languages.md
 msgid "Closing a pool without waiting, or waiting, for the calls under way [(28)](1)"
-msgstr ""
+msgstr "关闭连接池，等待或不等待进行中的调用 [(28)](1)"
 
 #: docs/languages.md
 msgid "Opening an asynchronous pool without holding the thread, and ending it [(29)](1)"
-msgstr ""
+msgstr "打开异步连接池而不占用线程，以及结束打开过程 [(29)](1)"
 
 #: docs/languages.md
 msgid "The attempts of a retry, without a wait between them [(11)](1)"
@@ -2883,7 +2883,7 @@ msgstr "取消的请求会说明它是否已经发送 [(13)](1)"
 
 #: docs/languages.md
 msgid "Whether a cancelled call was sent, in the trace"
-msgstr ""
+msgstr "在跟踪中说明已取消的调用是否已发送"
 
 #: docs/languages.md
 msgid "One client of an asynchronous pool kept for several calls"
@@ -2903,11 +2903,11 @@ msgstr "程序的自定义传输可以说明没有发送任何内容，并继续
 
 #: docs/languages.md
 msgid "The kind of error of a transport of the program: out of time, of TLS, of HTTP, or an answer that is not KMIP"
-msgstr ""
+msgstr "程序的自定义传输的错误类别：超时、TLS 错误、HTTP 错误，或不是 KMIP 的响应"
 
 #: docs/languages.md
 msgid "The time of an exchange of an asynchronous transport of the program, if its call does not say"
-msgstr ""
+msgstr "程序的异步自定义传输的交互时间，用于调用没有指定时"
 
 #: docs/languages.md
 msgid "The size of the TTLV message that starts with a header, for a transport over a stream"
@@ -2923,7 +2923,7 @@ msgstr "[服务器兼容性](1)的设置，用于连接、批处理或单个调�
 
 #: docs/languages.md
 msgid "How a client writes and reads JSON and XML, for an item or a listener, from its settings"
-msgstr ""
+msgstr "客户端如何读写 JSON 和 XML，根据其设置得出，用于条目或监听器"
 
 #: docs/languages.md
 msgid "The profiles of the servers known, one from a file or a text, and finding which fits"
@@ -2943,11 +2943,11 @@ msgstr "厂商文件中的所有问题，在一个错误中列出"
 
 #: docs/languages.md
 msgid "All that is wrong in the file of a vendor, one by one, as values"
-msgstr ""
+msgstr "厂商文件中的所有错误，逐项以值的形式给出"
 
 #: docs/languages.md
 msgid "Checking the file of a vendor without loading it"
-msgstr ""
+msgstr "检查厂商文件而不加载它"
 
 #: docs/languages.md
 msgid "The values of an enumeration of a vendor's own, by name"
@@ -2995,7 +2995,7 @@ msgstr "读取 TLS 握手之前的内容，用于负载均衡器的头部"
 
 #: docs/languages.md
 msgid "The socket of a connection that came in, before its TLS handshake [(30)](1)"
-msgstr ""
+msgstr "传入连接在 TLS 握手之前的套接字 [(30)](1)"
 
 #: docs/languages.md
 msgid "A client that comes back to a listener and offers it a TLS session, let in by a whole handshake"
@@ -3059,7 +3059,7 @@ msgstr "以值的形式说明结构中的某个字段是缺失还是多余"
 
 #: docs/languages.md
 msgid "The operation, the encoding, the settings and the profile of a request that the server refused, as values"
-msgstr ""
+msgstr "服务器所拒绝的请求的操作、编码、设置和 profile，以值的形式给出"
 
 #: docs/languages.md
 msgid "A cancelled call told from one that ran out of time [(12)](1)"
@@ -3187,11 +3187,11 @@ msgstr "为存储的每个连接，或中央服务器所要求的检查的每个
 
 #: docs/languages.md
 msgid "A store with a client of the program: its trace, its request hook, its credentials, its transport [(31)](1)"
-msgstr ""
+msgstr "使用程序的客户端的存储：它的跟踪、请求钩子、凭据和传输 [(31)](1)"
 
 #: docs/languages.md
 msgid "A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility"
-msgstr ""
+msgstr "在存储的连接中使用程序所加载的厂商或服务器 profile：文件只加载一次，供核心和密码敏捷性使用"
 
 #: docs/languages.md
 msgid "Refusing or reporting what the policy does not allow; tagging what is made [(14)](1)"
@@ -3218,14 +3218,12 @@ msgid "The certificates that end soon, and renewing them"
 msgstr "即将到期的证书，以及为它们续期"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits"
 msgid "These tasks, the certificates included, and whether a server can make the keys of a policy, over the asynchronous pool, without a thread that waits [(21)](1)"
-msgstr "通过异步连接池执行这些任务，包括证书和下一行，没有线程等待"
+msgstr "通过异步连接池执行这些任务（包括证书），以及查询服务器能否创建策略中的密钥，没有线程等待 [(21)](1)"
 
 #: docs/languages.md
 msgid "The same tasks a request at a time, which the program sends its own way: in a queue of its own, or the next one later ([how](1))"
-msgstr ""
+msgstr "同样的任务，每次一个请求，由程序以自己的方式发送：放入自己的队列，或稍后再发送下一个（[方法](1)）"
 
 #: docs/languages.md
 msgid "A task that is cancelled once the server made the key says which [(22)](1)"
@@ -3257,7 +3255,7 @@ msgstr "服务器能否创建策略中的密钥"
 
 #: docs/languages.md
 msgid "The report of a KMS, the answers of the programs, what a central server knows of a connection, and the keys and the certificates of a server, each as [the same JSON](1)"
-msgstr ""
+msgstr "KMS 的报告、各程序的响应、中央服务器对某个连接所知道的内容，以及服务器的密钥和证书，各以[同样的 JSON](1) 给出"
 
 #: docs/languages.md
 msgid "The central server of policies, its commands and its state"
@@ -3269,7 +3267,7 @@ msgstr "一个客户端可以与中央服务器建立多少个连接，以及服
 
 #: docs/languages.md
 msgid "Whom a central server lets in: the revocation lists, the names of the certificates; and the most items of a message"
-msgstr ""
+msgstr "中央服务器允许哪些客户端进入：吊销列表、证书的名称；以及一条消息的最大条目数"
 
 #: docs/languages.md
 msgid "Its certificate in PKCS#12 or from memory"
@@ -3289,11 +3287,11 @@ msgstr "在存储、中央服务器（包括其监听器的选项）和清单的
 
 #: docs/languages.md
 msgid "The defaults of a store and of a central server, by name"
-msgstr ""
+msgstr "存储和中央服务器的默认值，按名称提供"
 
 #: docs/languages.md
 msgid "The log of crypto-agility, where that of the library goes"
-msgstr ""
+msgstr "密码敏捷性的日志，与库的日志写到同一处"
 
 #: docs/languages.md
 msgid "How long an inventory, or the list of the certificates, may take in all"
@@ -3336,10 +3334,8 @@ msgid "A mistake of the program: a value that cannot be, or an object that is cl
 msgstr "程序的错误：不可能的值，或已关闭的对象"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "Python and Node.js use the exceptions of the platform, which are no `KmipError`, for nearly all. Java and C# use them for an object that is closed and for a value out of its range, and a `KmipException` of the kind `InvalidArgument` for a field left out or a text that C cannot hold. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`; in C a pool that is closed, and the clients it lent, give `Configuration`. In Rust most do not compile."
 msgid "Python and Node.js use the exceptions of the platform, which are no `KmipError`, for nearly all. Java and C# use them for an object that is closed and for a value out of its range, and a `KmipException` of the kind `InvalidArgument` for a field left out or a text that C cannot hold. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`; in C a pool that is closed, and the clients it lent, give `Configuration`. In Rust most do not compile, and what it sees only when it runs, as a KAD longer than its tape allows, is `InvalidRequest`."
-msgstr "Python 和 Node.js 几乎都使用平台的异常，它们不是 `KmipError`。Java 和 C# 对已关闭的对象和超出范围的值使用平台的异常，对遗漏的字段或 C 无法容纳的文本，则使用类别为 `InvalidArgument` 的 `KmipException`。在 C、C++ 和 Go 中，它是库的错误，类别为 `InvalidArgument`；在 C 中，已关闭的连接池及其借出的客户端给出 `Configuration`。在 Rust 中，大多数情况无法编译。"
+msgstr "Python 和 Node.js 几乎都使用平台的异常，它们不是 `KmipError`。Java 和 C# 对已关闭的对象和超出范围的值使用平台的异常，对遗漏的字段或 C 无法容纳的文本，则使用类别为 `InvalidArgument` 的 `KmipException`。在 C、C++ 和 Go 中，它是库的错误，类别为 `InvalidArgument`；在 C 中，已关闭的连接池及其借出的客户端给出 `Configuration`。在 Rust 中，大多数情况无法编译；只有在运行时才能发现的问题，例如 KAD 超过其磁带所允许的长度，则为 `InvalidRequest`。"
 
 #: docs/languages.md
 msgid "Do not count on one class to catch them: the page of errors of each language has the list"
@@ -3371,15 +3367,15 @@ msgstr "在关闭之前读取"
 
 #: docs/languages.md
 msgid "What `close` of a pool waits for"
-msgstr ""
+msgstr "连接池的 `close` 等待什么"
 
 #: docs/languages.md
 msgid "Rust and C (`kmip_pool_close`, `kmip_async_pool_close`): nothing. The others: the calls under way and, in an asynchronous pool, those that wait for a connection."
-msgstr ""
+msgstr "Rust 和 C（`kmip_pool_close`、`kmip_async_pool_close`）：不等待任何内容。其他语言：等待进行中的调用；在异步连接池中，还等待那些正在等待连接的调用。"
 
 #: docs/languages.md
 msgid "Each has the other way too [(28)](1)"
-msgstr ""
+msgstr "每种语言也都有另一种方式 [(28)](1)"
 
 #: docs/languages.md
 msgid "The hash of the mask of RSA-OAEP, if nothing says it"
@@ -3395,27 +3391,27 @@ msgstr "请明确指定：[Java](1)"
 
 #: docs/languages.md
 msgid "The type of a whole message"
-msgstr ""
+msgstr "完整消息的类型"
 
 #: docs/languages.md
 msgid "Rust: `RequestMessage` and `ResponseMessage`, with their header and its batch items, which refuse a message that is not well formed. The rest: the message is an item. Its parts have a type: the payload ([`to_item` and `from_item`](1), or as each language names them), the credentials of *Authentication*, the *Nonce* and the *Message Extension*; the other fields of the header are a number, a text or a date each, added and read by its tag."
-msgstr ""
+msgstr "Rust：`RequestMessage` 和 `ResponseMessage`，含有消息头及其各批处理项，并会拒绝格式不正确的消息。其他语言：消息是一个条目。它的以下部分有类型：载荷（[`to_item` 和 `from_item`](1)，或各语言为它们所用的名称）、*Authentication* 的凭据、*Nonce* 和 *Message Extension*；消息头的其他字段各为一个数字、文本或日期，按其标签加入和读取。"
 
 #: docs/languages.md
 msgid "To write one: a *Request Header* with the *Protocol Version* and the fields it needs, in the order of the specification, with the *Batch Count* (KMIP 2.x) last, and a *Batch Item* for each request, with its *Operation* and its payload. To read one: `child` with the tag of each field; a field that is not there is null, and it is the program that says whether it was needed. The common test `message_with_its_header` of each language does both with every field"
-msgstr ""
+msgstr "写入消息时：先是 *Request Header*，含有 *Protocol Version* 和所需的字段，按规范的顺序排列，*Batch Count*（KMIP 2.x）在最后；然后每个请求一个 *Batch Item*，含有其 *Operation* 和载荷。读取消息时：以每个字段的标签调用 `child`；不存在的字段为 null，由程序判断它是否是必需的。各语言的共同测试 `message_with_its_header` 对每个字段都进行这两种处理"
 
 #: docs/languages.md
 msgid "A request hook that waits for something else"
-msgstr ""
+msgstr "需要等待其他内容的请求钩子"
 
 #: docs/languages.md
 msgid "Node.js: the hook may be `async`, and the request waits for it without holding the event loop. The rest: the hook answers before it returns, on the thread of the request or, in an asynchronous pool, on the one of the pool."
-msgstr ""
+msgstr "Node.js：钩子可以是 `async`，请求会等待它，而不占用事件循环。其他语言：钩子在返回之前给出答复，在请求的线程上运行；在异步连接池中，则在连接池的线程上运行。"
 
 #: docs/languages.md
 msgid "Get what has to be waited for before the request: a hook that waits in an asynchronous pool stops the others"
-msgstr ""
+msgstr "请在请求之前取得需要等待的内容：在异步连接池中，等待的钩子会使其他请求停下"
 
 #: docs/languages.md
 msgid "When a guard or a store calls its listener"
@@ -3431,51 +3427,51 @@ msgstr "不要假定调用返回时已经收到通知"
 
 #: docs/languages.md
 msgid "What a transfer moves, if nothing says it"
-msgstr ""
+msgstr "没有指定时，转移会转移什么"
 
 #: docs/languages.md
 msgid "Go: nothing, and a note of the report says that no object was chosen. The rest: all that the client of the source can see. An empty list moves nothing in any language, with the same note"
-msgstr ""
+msgstr "Go：不转移任何对象，并由报告中的一条说明指出没有选择任何对象。其他语言：源服务器的客户端能看到的全部对象。在任何语言中，空列表都不转移任何对象，并给出同样的说明"
 
 #: docs/languages.md
 msgid "In Go say `Everything: true`, or `Only`: [the options in Go](1)"
-msgstr ""
+msgstr "在 Go 中请指定 `Everything: true` 或 `Only`：[Go 中的选项](1)"
 
 #: docs/languages.md
 msgid "A mistake in what begins a task [a request at a time](1), such as a guard that is closed"
-msgstr ""
+msgstr "开始[每次一个请求](1)的任务时所给内容有误，例如守卫已关闭"
 
 #: docs/languages.md
 msgid "Go and Rust: the function that begins the task gives no error. In Go the first `Next` gives no request, and `Result` has the error; in Rust `next` gives it. The rest: the function that begins the task fails."
-msgstr ""
+msgstr "Go 和 Rust：开始任务的函数不给出错误。在 Go 中，第一个 `Next` 不给出请求，`Result` 含有该错误；在 Rust 中，由 `next` 给出错误。其他语言：开始任务的函数失败。"
 
 #: docs/languages.md
 msgid "In Go look at `Result` as soon as `Next` gives no request"
-msgstr ""
+msgstr "在 Go 中，一旦 `Next` 不给出请求，就请查看 `Result`"
 
 #: docs/languages.md
 msgid "The vendor tables (`vendor`) of a cleanup of the [probe](1)"
-msgstr ""
+msgstr "[探测工具](1)清理时的厂商表（`vendor`）"
 
 #: docs/languages.md
 msgid "Rust, and the command, read the answers with them. The rest do not look at the field: a C program may have freed what it points at."
-msgstr ""
+msgstr "Rust 以及该命令使用它们读取响应。其他语言不查看该字段：C 程序可能已经释放了它所指向的内容。"
 
 #: docs/languages.md
 msgid "Nothing: a cleanup only asks for objects of the probe's own, which have none of a vendor's items but the attributes that a server adds. If a server that speaks only JSON or XML adds one and its answer is not read, use `kmipkit-probe --cleanup --vendor`"
-msgstr ""
+msgstr "什么也不用做：清理只请求探测工具自己的对象，除了服务器所添加的属性之外，它们不含厂商的任何条目。如果只使用 JSON 或 XML 的服务器添加了这样的属性，而其响应无法读取，请使用 `kmipkit-probe --cleanup --vendor`"
 
 #: docs/languages.md
 msgid "The whole command `kmipkit-probe`, inside a program"
-msgstr ""
+msgstr "在程序内部运行完整的 `kmipkit-probe` 命令"
 
 #: docs/languages.md
 msgid "Rust (`kmipkit_probe::command::run`) and C (`kmip_probe_command`), for a program that has a command of its own. The rest have the functions that measure and clean up, with their options."
-msgstr ""
+msgstr "Rust（`kmipkit_probe::command::run`）和 C（`kmip_probe_command`），用于自身提供命令的程序。其他语言有进行实测和清理的函数及其选项。"
 
 #: docs/languages.md
 msgid "Run the command `kmipkit-probe`, which every system can have"
-msgstr ""
+msgstr "运行 `kmipkit-probe` 命令，每个系统都可以安装它"
 
 #: docs/languages.md
 msgid "Where the native library is looked for, if the program names none"
@@ -3499,11 +3495,11 @@ msgstr "[通用测试](1)在八种语言中相同，名称也相同。其中适�
 
 #: docs/languages.md
 msgid "*RNG Retrieve*: `operations_in_every_form`."
-msgstr ""
+msgstr "*RNG Retrieve*：`operations_in_every_form`。"
 
 #: docs/languages.md
 msgid "*RNG Seed*: `operations_in_every_form`."
-msgstr ""
+msgstr "*RNG Seed*：`operations_in_every_form`。"
 
 #: docs/languages.md
 msgid "*Re-Provision*: `request_of_re_provision`."
@@ -3511,13 +3507,11 @@ msgstr "*Re-Provision*：`request_of_re_provision`。"
 
 #: docs/languages.md
 msgid "*Ping*: `operations_in_every_form`."
-msgstr ""
+msgstr "*Ping*：`operations_in_every_form`。"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "One call for each operation, with the client and with the asynchronous pool: `async_pool_with_many_at_once`."
 msgid "One call for each operation, with the client and with the asynchronous pool: `operations_in_every_form`, `operations_refused_by_a_version`, `operations_in_json_and_xml`, `operations_polled`, `async_pool_with_many_at_once`."
-msgstr "每个操作一个调用，可用客户端和异步连接池：`async_pool_with_many_at_once`。"
+msgstr "每个操作一个调用，可用客户端和异步连接池：`operations_in_every_form`、`operations_refused_by_a_version`、`operations_in_json_and_xml`、`operations_polled`、`async_pool_with_many_at_once`。"
 
 #: docs/languages.md
 msgid "A request sent by the blocking pool itself: `pool_sends_by_itself`."
@@ -3525,13 +3519,11 @@ msgstr "由阻塞连接池自身发送请求：`pool_sends_by_itself`。"
 
 #: docs/languages.md
 msgid "Each common request from the few values it needs: `shortcut_of_each_operation`."
-msgstr ""
+msgstr "根据所需的少数几个值生成每种常用请求：`shortcut_of_each_operation`。"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_is_empty`."
 msgid "Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_names_by_index`, `batch_that_is_empty`."
-msgstr "一条消息中的多个请求：`batch_each_request_has_its_answer`、`batch_that_is_empty`。"
+msgstr "一条消息中的多个请求：`batch_each_request_has_its_answer`、`batch_that_names_by_index`、`batch_that_is_empty`。"
 
 #: docs/languages.md
 msgid "The payload of an answer of a batch that could not be read: `batch_answer_that_cannot_be_read`."
@@ -3550,10 +3542,8 @@ msgid "A batch is sent once: `batch_is_sent_once`."
 msgstr "批处理只发送一次：`batch_is_sent_once`。"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "The settings of a batch taken back: `batch_setting_taken_back`."
 msgid "The settings of a batch taken back: `batch_setting_taken_back`, `batch_that_may_be_answered_later`."
-msgstr "取消批处理的设置：`batch_setting_taken_back`。"
+msgstr "取消批处理的设置：`batch_setting_taken_back`、`batch_that_may_be_answered_later`。"
 
 #: docs/languages.md
 msgid "An identifier that is an empty text is sent: `request_with_an_empty_identifier`."
@@ -3577,7 +3567,7 @@ msgstr "请求的 Message Extension，以及其响应中的 Message Extension：
 
 #: docs/languages.md
 msgid "An operation of a vendor: `header_fields_over_others`."
-msgstr ""
+msgstr "厂商的操作：`header_fields_over_others`。"
 
 #: docs/languages.md
 msgid "An item read from TTLV, JSON or XML within limits: `item_read_within_limits`."
@@ -3597,11 +3587,11 @@ msgstr "在 *Key Block* 的长度中区分 0 与不存在的值：`structure_wit
 
 #: docs/languages.md
 msgid "The payload of any request or response as an item, and an item as a request or a response: `operations_as_items`, `payload_as_an_item`."
-msgstr ""
+msgstr "任何请求或响应的载荷以条目形式表示，以及由条目得到请求或响应：`operations_as_items`、`payload_as_an_item`。"
 
 #: docs/languages.md
 msgid "A whole message, with its header, written and read by the program: `message_with_its_header`."
-msgstr ""
+msgstr "由程序写入和读取的完整消息，包括其消息头：`message_with_its_header`。"
 
 #: docs/languages.md
 msgid "An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`."
@@ -3625,19 +3615,19 @@ msgstr "同上，用供多线程使用的连接池，无需连接：`pool_checks
 
 #: docs/languages.md
 msgid "A tag of KMIP, and a value of an enumeration or a bit of a mask, from its name: `names_of_the_standard`."
-msgstr ""
+msgstr "由名称得到 KMIP 的标签，以及枚举的值或掩码的位：`names_of_the_standard`。"
 
 #: docs/languages.md
 msgid "Whether a version of KMIP has a value of an enumeration or a bit of a mask: `names_of_the_standard`."
-msgstr ""
+msgstr "某个 KMIP 版本是否具有枚举的某个值或掩码的某个位：`names_of_the_standard`。"
 
 #: docs/languages.md
 msgid "The name in JSON and XML of a tag, and of a value of an enumeration or a bit of a mask: `names_in_json_and_xml`."
-msgstr ""
+msgstr "标签以及枚举的值或掩码的位在 JSON 和 XML 中的名称：`names_in_json_and_xml`。"
 
 #: docs/languages.md
 msgid "All the tags of KMIP, and all the values of an enumeration or the bits of a mask: `names_in_json_and_xml`."
-msgstr ""
+msgstr "KMIP 的所有标签，以及某个枚举的所有值或某个掩码的所有位：`names_in_json_and_xml`。"
 
 #: docs/languages.md
 msgid "A number KMIP does not define: `item_written_and_read`."
@@ -3653,7 +3643,7 @@ msgstr "以条目形式使用任意对象或结构：`item_text_that_is_no_text`
 
 #: docs/languages.md
 msgid "The same: *Name*, *Link*: `link_to_a_name`, `object_type_of_an_item`."
-msgstr ""
+msgstr "同样的内容：*Name*、*Link*：`link_to_a_name`、`object_type_of_an_item`。"
 
 #: docs/languages.md
 msgid "The same: *Attribute Reference*: `attribute_reference_of_a_tag`."
@@ -3665,11 +3655,11 @@ msgstr "用户名排在前面：`credentials_in_their_order`。"
 
 #: docs/languages.md
 msgid "Any, added to an open client or asynchronous pool, and taken away: `client_changed_while_open`."
-msgstr ""
+msgstr "任意凭据，可加入已打开的客户端或异步连接池，也可移除：`client_changed_while_open`。"
 
 #: docs/languages.md
 msgid "TTLV, JSON and XML: `naming_of_an_item`."
-msgstr ""
+msgstr "TTLV、JSON 和 XML：`naming_of_an_item`。"
 
 #: docs/languages.md
 msgid "Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`."
@@ -3697,13 +3687,11 @@ msgstr "版本、密码套件和密钥交换组，三者属于同一个连接：
 
 #: docs/languages.md
 msgid "Opening the connection again, and retrying what is safe to send again: `retry_as_it_was_said`."
-msgstr ""
+msgstr "重新打开连接，并重试可以安全重发的请求：`retry_as_it_was_said`。"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "Limits of the size, the depth and the items of a message: `message_of_too_many_items`, `listener_that_takes_so_many_items`."
 msgid "Limits of the size, the depth and the items of a message: `message_of_too_many_items`, `respond_to_so_many_items`, `listener_that_takes_so_many_items`."
-msgstr "消息大小、深度和条目数的限制：`message_of_too_many_items`、`listener_that_takes_so_many_items`。"
+msgstr "消息大小、深度和条目数的限制：`message_of_too_many_items`、`respond_to_so_many_items`、`listener_that_takes_so_many_items`。"
 
 #: docs/languages.md
 msgid "A pool of connections: `pool_shared_by_threads`."
@@ -3727,11 +3715,11 @@ msgstr "关闭连接池时会关闭它借出的客户端：`pool_closed_with_a_c
 
 #: docs/languages.md
 msgid "Closing a pool without waiting, or waiting: `pool_closed_at_once`, `async_pool_closed_at_once`."
-msgstr ""
+msgstr "关闭连接池，等待或不等待：`pool_closed_at_once`、`async_pool_closed_at_once`。"
 
 #: docs/languages.md
 msgid "Opening an asynchronous pool without holding the thread, and ending it: `async_pool_opening_that_is_ended`."
-msgstr ""
+msgstr "打开异步连接池而不占用线程，以及结束打开过程：`async_pool_opening_that_is_ended`。"
 
 #: docs/languages.md
 msgid "The attempts of a retry, without a wait between them: `retry_without_a_wait`."
@@ -3743,7 +3731,7 @@ msgstr "取消正在进行的请求：`async_pool_after_a_cancel`。"
 
 #: docs/languages.md
 msgid "Whether a cancelled call was sent, in the trace: `trace_of_a_cancelled_call`."
-msgstr ""
+msgstr "在跟踪中说明已取消的调用是否已发送：`trace_of_a_cancelled_call`。"
 
 #: docs/languages.md
 msgid "A transport of the program's own: `transport_that_throws`."
@@ -3751,19 +3739,19 @@ msgstr "程序的自定义传输：`transport_that_throws`。"
 
 #: docs/languages.md
 msgid "The kind of error of a transport of the program: `transport_that_says_its_error`."
-msgstr ""
+msgstr "程序的自定义传输的错误类别：`transport_that_says_its_error`。"
 
 #: docs/languages.md
 msgid "The time of an exchange of an asynchronous transport of the program: `async_transport_with_a_time_of_its_own`."
-msgstr ""
+msgstr "程序的异步自定义传输的交互时间：`async_transport_with_a_time_of_its_own`。"
 
 #: docs/languages.md
 msgid "The settings of [server compatibility]: `settings_in_each_place`."
-msgstr ""
+msgstr "[服务器兼容性]的设置：`settings_in_each_place`。"
 
 #: docs/languages.md
 msgid "How a client writes and reads JSON and XML, for an item or a listener: `settings_as_a_naming`."
-msgstr ""
+msgstr "客户端如何读写 JSON 和 XML，用于条目或监听器：`settings_as_a_naming`。"
 
 #: docs/languages.md
 msgid "The profiles of the servers known, one from a file or a text: `profile_that_is_refused`."
@@ -3779,11 +3767,11 @@ msgstr "厂商文件中的所有问题，在一个错误中列出：`vendor_of_t
 
 #: docs/languages.md
 msgid "All that is wrong in the file of a vendor, one by one: `vendor_file_that_is_checked`."
-msgstr ""
+msgstr "厂商文件中的所有错误，逐项给出：`vendor_file_that_is_checked`。"
 
 #: docs/languages.md
 msgid "Checking the file of a vendor without loading it: `vendor_file_that_is_checked`."
-msgstr ""
+msgstr "检查厂商文件而不加载它：`vendor_file_that_is_checked`。"
 
 #: docs/languages.md
 msgid "The values of an enumeration of a vendor's own, by name: `vendor_of_the_program`."
@@ -3794,10 +3782,8 @@ msgid "An item as text for a person: `item_shown_to_a_person`."
 msgstr "把条目写成供人阅读的文本：`item_shown_to_a_person`。"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "Measuring what a server needs: `probe_scenarios`."
 msgid "Measuring what a server needs: `probe_scenarios`, `probe_with_a_connection_for_each_request`."
-msgstr "测量服务器需要什么：`probe_scenarios`。"
+msgstr "测量服务器需要什么：`probe_scenarios`、`probe_with_a_connection_for_each_request`。"
 
 #: docs/languages.md
 msgid "The encoding of each request of a listener over HTTPS: `listener_that_reads_what_it_cannot`."
@@ -3832,10 +3818,8 @@ msgid "The encoding of an answer that cannot be read: `unread_answer_says_its_en
 msgstr "无法读取的响应的编码：`unread_answer_says_its_encoding`。"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "An error of what the server gave: `key_error_after_the_server_was_asked`."
 msgid "An error of what the server gave: `key_error_after_the_server_was_asked`, `transfer_that_cannot_begin`."
-msgstr "来自服务器所给内容的错误：`key_error_after_the_server_was_asked`。"
+msgstr "来自服务器所给内容的错误：`key_error_after_the_server_was_asked`、`transfer_that_cannot_begin`。"
 
 #: docs/languages.md
 msgid "Every detail as a field: `error_of_the_server`."
@@ -3847,7 +3831,7 @@ msgstr "结构中的某个字段是缺失还是多余：`structure_missing_or_un
 
 #: docs/languages.md
 msgid "The operation, the encoding, the settings and the profile of a request that the server refused: `refusal_says_how_it_was_sent`."
-msgstr ""
+msgstr "服务器所拒绝的请求的操作、编码、设置和 profile：`refusal_says_how_it_was_sent`。"
 
 #: docs/languages.md
 msgid "A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`."
@@ -3862,10 +3846,8 @@ msgid "A log, and an event for each call and each wait: `trace_that_throws`."
 msgstr "日志，以及每个调用和每次等待的事件：`trace_that_throws`。"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`."
 msgid "Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`, `envelope_rewrapped_alone`."
-msgstr "信封加密：值：`envelope_vectors`、`envelope_streams_in_pieces`、`envelope_written_in_parts`、`envelope_writer_that_fails`、`envelope_reader_that_fails`、`envelope_of_a_large_file`、`envelope_same_file_twice`、`envelope_cleared_from_a_stream`、`envelope_cleared_while_calls_run`、`envelope_time_under_a_millisecond`、`envelope_time_that_is_negative`。"
+msgstr "信封加密：值：`envelope_vectors`、`envelope_streams_in_pieces`、`envelope_written_in_parts`、`envelope_writer_that_fails`、`envelope_reader_that_fails`、`envelope_of_a_large_file`、`envelope_same_file_twice`、`envelope_cleared_from_a_stream`、`envelope_cleared_while_calls_run`、`envelope_time_under_a_millisecond`、`envelope_time_that_is_negative`、`envelope_rewrapped_alone`。"
 
 #: docs/languages.md
 msgid "Its limits as constants: `envelope_limits`."
@@ -3905,15 +3887,15 @@ msgstr "记住各策略序号的存储：`agility_serials_of_each_key`。"
 
 #: docs/languages.md
 msgid "Reading them from a KMS over any connection: `agility_settings_of_a_connection`."
-msgstr ""
+msgstr "通过任意连接从 KMS 读取策略：`agility_settings_of_a_connection`。"
 
 #: docs/languages.md
 msgid "A store with a client of the program: `agility_store_with_a_client_of_the_program`."
-msgstr ""
+msgstr "使用程序的客户端的存储：`agility_store_with_a_client_of_the_program`。"
 
 #: docs/languages.md
 msgid "A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility: `agility_vendor_of_the_program`."
-msgstr ""
+msgstr "在存储的连接中使用程序所加载的厂商或服务器 profile：文件只加载一次，供核心和密码敏捷性使用：`agility_vendor_of_the_program`。"
 
 #: docs/languages.md
 msgid "Refusing or reporting what the policy does not allow: `agility_listener_that_throws`."
@@ -3933,7 +3915,7 @@ msgstr "程序筛选过的清单的 CSV 和 CBOM：`agility_inventory_as_it_is_n
 
 #: docs/languages.md
 msgid "The same tasks a request at a time: `agility_task_a_request_at_a_time`."
-msgstr ""
+msgstr "同样的任务，每次一个请求：`agility_task_a_request_at_a_time`。"
 
 #: docs/languages.md
 msgid "A task that is cancelled once the server made the key: `agility_cancelled_rotation_keeps_the_new_key`."
@@ -3944,10 +3926,8 @@ msgid "A task over the asynchronous pool that makes nothing: `agility_cancelled_
 msgstr "使用异步连接池且不创建任何内容的任务：`agility_cancelled_check_ends_its_request`。"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "The key to verify, decrypt or renew with: `agility_reference_stays_one`."
 msgid "The key to verify, decrypt or renew with: `agility_reference_stays_one`, `agility_renewal_of_a_reference`."
-msgstr "用于验证、解密或续期的密钥：`agility_reference_stays_one`。"
+msgstr "用于验证、解密或续期的密钥：`agility_reference_stays_one`、`agility_renewal_of_a_reference`。"
 
 #: docs/languages.md
 msgid "The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*: `agility_link_by_name`."
@@ -3955,15 +3935,15 @@ msgstr "KMIP 3.0 的链接以 *Name Reference* 指向的证书、密钥或密钥
 
 #: docs/languages.md
 msgid "The report of a KMS, the answers of the programs: `agility_reports_as_json`."
-msgstr ""
+msgstr "KMS 的报告、各程序的响应：`agility_reports_as_json`。"
 
 #: docs/languages.md
 msgid "Whom a central server lets in: `agility_central_that_looks_at_who_comes`."
-msgstr ""
+msgstr "中央服务器允许哪些客户端进入：`agility_central_that_looks_at_who_comes`。"
 
 #: docs/languages.md
 msgid "Its limits: the time to read or write: `agility_central_server_with_a_depth`."
-msgstr ""
+msgstr "它的限制：读写的时间：`agility_central_server_with_a_depth`。"
 
 #: docs/languages.md
 msgid "Its status, field by field: `agility_status_that_needs_a_person`."
@@ -3975,11 +3955,11 @@ msgstr "时间、数量或大小为零即表示默认值：`agility_page_of_size
 
 #: docs/languages.md
 msgid "The defaults of a store and of a central server, by name: `agility_defaults_by_name`."
-msgstr ""
+msgstr "存储和中央服务器的默认值，按名称提供：`agility_defaults_by_name`。"
 
 #: docs/languages.md
 msgid "The log of crypto-agility: `agility_log_of_the_program`."
-msgstr ""
+msgstr "密码敏捷性的日志：`agility_log_of_the_program`。"
 
 #: docs/languages.md
 msgid "How long an inventory: `agility_inventory_ends_in_time`."
@@ -3994,10 +3974,8 @@ msgid "**(1)** It takes a client, sends, and gives it back, also after an error.
 msgstr "**(1)** 它会取出一个客户端，发送，然后归还，出错时也是如此。在 C 中是 `kmip_pool_send_with`，需给出操作的编号，与 `kmip_send_with` 相同。在 Go 中，连接池的每个操作也各有一个方法。如果要连续发送多个请求，请取出一个客户端。"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "**(2)** In the others there is a method for each, on the client. In Go there is a function for each that makes the request, as `NewEncryptRequest`, and the method of its operation sends it ([shortcuts](1)). In C the program fills the structure of the request. There is a function for each one that fills more than its arguments ([shortcuts](2))."
 msgid "**(2)** In the others there is a method for each, on the client. In Go there is a function for each that makes the request, as `NewEncryptRequest`, and the method of its operation sends it ([shortcuts](1)). In C the program fills the structure of the request, for every operation, which is as short. There is a function only for each one that fills more than its arguments ([shortcuts](2))."
-msgstr "**(2)** 在其他语言中，客户端对每种请求都有一个方法。在 Go 中，每种请求都有一个构造函数，例如 `NewEncryptRequest`，再用该操作的方法发送（[快捷方法](1)）。在 C 中，由程序填写请求的结构；凡是除参数外还要填写其他内容的请求，都有一个函数（[快捷方法](2)）。"
+msgstr "**(2)** 在其他语言中，客户端对每种请求都有一个方法。在 Go 中，每种请求都有一个构造函数，例如 `NewEncryptRequest`，再用该操作的方法发送（[快捷方法](1)）。在 C 中，每个操作都由程序填写请求的结构，这样同样简短；只有除参数外还要填写其他内容的请求，才有一个函数（[快捷方法](2)）。"
 
 #: docs/languages.md
 msgid "**(3)** In C++, Python and Node.js `get` gives it too, for a request added by the number of its operation. In the others only the function of the payload does."
@@ -4073,7 +4051,7 @@ msgstr "**(20)** 在 C 中，清单就是它的 JSON，由程序筛选：`kmip_a
 
 #: docs/languages.md
 msgid "**(21)** In C the end comes to a function of the program: `kmip_agility_run_async` does those of a guard, and the inventory, the certificates and the renewal of one have their own."
-msgstr ""
+msgstr "**(21)** 在 C 中，任务结束时会调用程序的一个函数：`kmip_agility_run_async` 执行守卫的各任务；清单、证书以及证书的续期各有自己的函数。"
 
 #: docs/languages.md
 msgid "**(22)** In a task that makes a key or a certificate the request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust a future that is dropped waits for nothing: the function given to `Guard::on_new_key` has the new key of a rotation or a migration once the server has answered it, and does not say what was left to do. Dropped before that answer, [nobody knows](1), and the key is looked for by its name."
@@ -4101,23 +4079,23 @@ msgstr "**(27)** *Big Integer* 按其字节比较：`01` 不等于 `00 01`，尽
 
 #: docs/languages.md
 msgid "**(28)** In Rust, `Pool::close` does not wait and `Pool::close_and_wait` does, and the same in `aio`. In C, `kmip_pool_close` and `kmip_pool_close_and_wait`; of an asynchronous pool, `kmip_async_pool_close` does not wait and `kmip_async_pool_free` does. In the others `close` (`Dispose` in C#) waits, and `closeNow`, as each language writes it, does not. Without waiting, the calls under way end as they would, and those that wait for a connection are not sent."
-msgstr ""
+msgstr "**(28)** 在 Rust 中，`Pool::close` 不等待，`Pool::close_and_wait` 会等待，在 `aio` 中也是如此。在 C 中，为 `kmip_pool_close` 和 `kmip_pool_close_and_wait`；对于异步连接池，`kmip_async_pool_close` 不等待，`kmip_async_pool_free` 会等待。在其他语言中，`close`（C# 中为 `Dispose`）会等待，`closeNow`（按各语言的写法）不等待。不等待时，进行中的调用照常结束，而正在等待连接的调用不会发送。"
 
 #: docs/languages.md
 msgid "**(29)** In Rust the opening is a future, and dropping it ends it. In C the program calls `kmip_async_pool_open` in a thread of its own, and `kmip_async_opening_cancel` ends it. In Java it is `AsyncPool.openAsync`, whose future is cancelled; in C#, `OpenAsync` with its token; in C++, `open_async` with a `std::stop_token`; in Python, `AsyncPool.connect`, whose task is cancelled; in Go, `NewAsyncPoolContext`, in a goroutine; in Node.js, `AsyncPool.connect` with a `signal`. While the system looks for the address of the host, the thread that opens it goes on until the system answers."
-msgstr ""
+msgstr "**(29)** 在 Rust 中，打开过程是一个 future，丢弃它就会结束打开过程。在 C 中，程序在自己的线程中调用 `kmip_async_pool_open`，由 `kmip_async_opening_cancel` 结束它。在 Java 中为 `AsyncPool.openAsync`，取消其 future；在 C# 中为 `OpenAsync` 及其令牌；在 C++ 中为 `open_async` 及 `std::stop_token`；在 Python 中为 `AsyncPool.connect`，取消其任务；在 Go 中为 `NewAsyncPoolContext`，在一个 goroutine 中；在 Node.js 中为 `AsyncPool.connect` 及 `signal`。在系统查询主机的地址期间，执行打开过程的线程会继续运行，直到系统应答。"
 
 #: docs/languages.md
 msgid "**(30)** In Rust it is the `TcpStream`. In the others it is its number, for what sets an option of a socket: Python, Go, C# and C++ have it (`socket.socket(fileno=...)`, `syscall.SetsockoptInt`, `Socket`, `setsockopt`). Java and Node.js have none for a socket they did not open: in Java, `setsockopt` is called with `java.lang.foreign`; in Node.js, from a native module."
-msgstr ""
+msgstr "**(30)** 在 Rust 中，它是 `TcpStream`。在其他语言中，它是套接字的编号，供设置套接字选项的功能使用：Python、Go、C# 和 C++ 具有这种功能（`socket.socket(fileno=...)`、`syscall.SetsockoptInt`、`Socket`、`setsockopt`）。对于不是由自己打开的套接字，Java 和 Node.js 没有这种功能：在 Java 中，用 `java.lang.foreign` 调用 `setsockopt`；在 Node.js 中，从原生模块调用。"
 
 #: docs/languages.md
 msgid "**(31)** The function that gives each connection gives a client. In C, with `kmip_agility_connecting_client`; in the other languages a trace and a request hook may also be in the options of the store, which makes such a client of them each time. The client may be used, and closed, a moment after the store is closed. In Rust it is a client like any other, since there is only one library."
-msgstr ""
+msgstr "**(31)** 给出每个连接的函数给出一个客户端。在 C 中，使用 `kmip_agility_connecting_client`；在其他语言中，跟踪和请求钩子也可以在存储的选项中，存储每次都用这些选项创建这样的客户端。在存储关闭之后片刻，仍可能使用并关闭该客户端。在 Rust 中，它与其他任何客户端一样，因为只有一个库。"
 
 #: docs/languages.md
 msgid "**(32)** In C and Node.js the fields of a header are a structure and a plain object, and the program joins two of them by itself: field by field in C, and `{ ...others, ...fields }` in Node.js."
-msgstr ""
+msgstr "**(32)** 在 C 和 Node.js 中，消息头的字段分别是一个结构和一个普通对象，由程序自行合并其中两个：在 C 中逐个字段合并，在 Node.js 中用 `{ ...others, ...fields }`。"
 
 #: docs/languages.md
 msgid "How it is known"
@@ -4133,7 +4111,7 @@ msgstr "**操作、其字段、标签和值**：由脚本从 [`spec/`](1) 的表
 
 #: docs/languages.md
 msgid "**That they go out, and are read**: each of the eight languages sends every request, with every field that each version of KMIP has, to a server of the tests that answers only to the bytes that are expected, and looks at every field of the answer ([every operation, with every field](1)). The bytes are those that the Rust library writes: it is not a real server, nor another implementation of KMIP."
-msgstr ""
+msgstr "**它们能够发出并得到读取**：八种语言中的每一种都把每个请求，带上每个 KMIP 版本所具有的每个字段，发送给测试所用的服务器，该服务器只对符合预期的字节作出响应；并查看响应的每个字段（[每个操作，带有每个字段](1)）。这些字节是 Rust 库所写出的字节：它不是真实的服务器，也不是 KMIP 的另一种实现。"
 
 #: docs/languages.md
 msgid "**The behaviour of the rows [above](1)**: tests of the same name in the eight languages, or the same check in the eight verification programs ([the common tests](2))."
@@ -4312,10 +4290,8 @@ msgid "A request should fail instead of queueing behind the others."
 msgstr "希望请求直接失败，而不是排在其他请求之后等待。"
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "One call can have its own `exchange_timeout`, instead of the connection's: `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout` in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that must end in two seconds on a client whose other calls may take minutes, or for one slow operation. A transport of the program's own limits one exchange only if it can (`limit_next_exchange`, with the case of each language): over another, a call that asks for it fails before it is sent. An asynchronous transport needs nothing: the client ends an exchange over it after the time of the call, or after 120 seconds."
 msgid "One call can have its own `exchange_timeout`, instead of the connection's: `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout` in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that must end in two seconds on a client whose other calls may take minutes, or for one slow operation. A transport of the program's own limits one exchange only if it can (`limit_next_exchange`, with the case of each language): over another, a call that asks for it fails before it is sent. An asynchronous transport needs nothing: the client ends an exchange over it after the time of the call, or after the time that the transport says, 120 seconds unless told otherwise: `AsyncTransport::exchange_timeout` in Rust and, from 1.6.0 on, `exchange_timeout_ms` of `kmip_async_transport` in C, `AsyncTransport.exchangeTimeout` in Java, `IAsyncTransport.ExchangeTimeout` in C#, `AsyncTransport::exchange_timeout` in C++, `exchange_timeout_ms` of the transport in Python, its `ExchangeTimeout` in Go and its `exchangeTimeoutMs` in Node.js."
-msgstr "单个调用可以有自己的 `exchange_timeout`，代替连接的设置：Rust 中为 `Call::timeout` 和 `Batch::timeout`，C 中为 `kmip_call` 的 `exchange_timeout_ms`，Java 中为 `Call.exchangeTimeout`，C# 中为 `Call.WithExchangeTimeout`，C++ 中为 `CallOptions::exchange_timeout`，Python 中为 `Call.exchange_timeout_ms`，Go 中为 `CallOptions.ExchangeTimeout`，Node.js 中为 `call` 的 `exchangeTimeoutMs`。适用于必须在两秒内结束的健康检查，而同一客户端的其他调用可能需要几分钟；也适用于某个较慢的操作。程序的自定义传输只有在支持时才能限制单次交互（`limit_next_exchange`，按各语言的大小写书写）：使用不支持的传输时，要求这一限制的调用会在发送前失败。异步传输则无需任何支持：超过调用的时间，或 120 秒之后，由客户端结束其上的交互。"
+msgstr "单个调用可以有自己的 `exchange_timeout`，代替连接的设置：Rust 中为 `Call::timeout` 和 `Batch::timeout`，C 中为 `kmip_call` 的 `exchange_timeout_ms`，Java 中为 `Call.exchangeTimeout`，C# 中为 `Call.WithExchangeTimeout`，C++ 中为 `CallOptions::exchange_timeout`，Python 中为 `Call.exchange_timeout_ms`，Go 中为 `CallOptions.ExchangeTimeout`，Node.js 中为 `call` 的 `exchangeTimeoutMs`。适用于必须在两秒内结束的健康检查，而同一客户端的其他调用可能需要几分钟；也适用于某个较慢的操作。程序的自定义传输只有在支持时才能限制单次交互（`limit_next_exchange`，按各语言的大小写书写）：使用不支持的传输时，要求这一限制的调用会在发送前失败。异步传输则无需任何支持：超过调用的时间，或超过传输所说的时间之后，由客户端结束其上的交互；没有另行指定时，后者为 120 秒：Rust 中为 `AsyncTransport::exchange_timeout`；自 1.6.0 起，C 中为 `kmip_async_transport` 的 `exchange_timeout_ms`，Java 中为 `AsyncTransport.exchangeTimeout`，C# 中为 `IAsyncTransport.ExchangeTimeout`，C++ 中为 `AsyncTransport::exchange_timeout`，Python 中为传输的 `exchange_timeout_ms`，Go 中为其 `ExchangeTimeout`，Node.js 中为其 `exchangeTimeoutMs`。"
 
 #: docs/configuration.md
 msgid "In Rust the three timeouts are also settings of `TlsConfig`, for a transport used on its own; which one counts on a builder is in [Rust settings](1) ([timeouts](2))."
@@ -4602,10 +4578,8 @@ msgid "A policy names them ([settings for CNSA 2.0, ACM, BSI and ANSSI](1))."
 msgstr "策略规定了签名算法（[针对 CNSA 2.0、ACM、BSI 和 ANSSI 的设置](1)）。"
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. From 1.5.0 on."
 msgid "A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. For several files it is called once for each; the other languages have a list, `crl_files` (`crlFiles`, `CrlFiles`, `CRLFiles`), from 1.6.0 on. From 1.5.0 on."
-msgstr "PEM 文件，包含吊销列表，用于查找服务器的证书及其证书链。每个连接都会读取它。自 1.5.0 起。"
+msgstr "PEM 文件，包含吊销列表，用于查找服务器的证书及其证书链。每个连接都会读取它。有多个文件时，对每个文件调用一次；其他语言自 1.6.0 起有一个列表，即 `crl_files`（`crlFiles`、`CrlFiles`、`CRLFiles`）。自 1.5.0 起。"
 
 #: docs/configuration.md
 msgid "You have to refuse a KMS whose certificate was revoked ([how to keep the file](1))."
@@ -5012,10 +4986,8 @@ msgid "Always, unless the authority signs nothing but the certificates of those 
 msgstr "总是设置，除非该 CA 只签发这些服务器的证书：否则，持有同一 CA 所签证书的 KMS 其他客户端可以向程序推送密钥。"
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "nothing is checked; C, C++ and Python `crl_file` / `crl_pem`, Java and Node.js `crlFile` / `crlPem`, C# `CrlFile` / `CrlPem`, Go `CRLFile` / `CRLPEM`"
 msgid "nothing is checked; C, C++ and Python `crl_file` / `crl_files` / `crl_pem`, Java and Node.js `crlFile` / `crlFiles` / `crlPem`, C# `CrlFile` / `CrlFiles` / `CrlPem`, Go `CRLFile` / `CRLFiles` / `CRLPEM`"
-msgstr "不检查任何内容；C、C++ 和 Python `crl_file` / `crl_pem`，Java 和 Node.js `crlFile` / `crlPem`，C# `CrlFile` / `CrlPem`，Go `CRLFile` / `CRLPEM`"
+msgstr "不检查任何内容；C、C++ 和 Python `crl_file` / `crl_files` / `crl_pem`，Java 和 Node.js `crlFile` / `crlFiles` / `crlPem`，C# `CrlFile` / `CrlFiles` / `CrlPem`，Go `CRLFile` / `CRLFiles` / `CRLPEM`"
 
 #: docs/configuration.md
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in, as [for a client](1). The file is read again for each connection. While it cannot be used, or once it has ended, nobody is accepted. From 1.6.0 on."
@@ -5490,34 +5462,32 @@ msgid "Many programs share one central server."
 msgstr "很多程序共用一个中央服务器。"
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "The settings of the central server, the program `kmipkit-agility-server`, are on [its page](1). A central server inside a program also chooses its minimum TLS version, its cipher list, its cipher suites, how long it waits for each read and write and for a connection, how long a whole message may take, and the largest message and the deepest nesting it accepts, with the names and the defaults of [a listener](2): in Rust, in the `ListenerConfig` it is given; in the other languages, in its own options. From 1.6.0 on, what a client sends has 64 KiB at most, and the largest message is that of its answer to a [check](3): 2 MiB by default in the program and in the languages but Rust, where the listener is given it (`limits`, with `max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`). How many connections one client may have open is `max_connections_per_client`, 256 by default, and `--max-connections-per-client` in the program: the copies of a program that share a certificate are one client."
 msgid "The settings of the central server, the program `kmipkit-agility-server`, are on [its page](1). A central server inside a program also chooses its minimum TLS version, its cipher list, its cipher suites, how long it waits for each read and write and for a connection, how long a whole message may take, and the largest message and the deepest nesting it accepts, with the names and the defaults of [a listener](2): in Rust, in the `ListenerConfig` it is given; in the other languages, in its own options. From 1.6.0 on, in every language, also:"
-msgstr "中央服务器（程序 `kmipkit-agility-server`）的设置在[它的页面](1)上。程序内部的中央服务器还可以选择最低 TLS 版本、密码列表、密码套件、每次读写和建立连接的等待时间、整条消息最长可以用多久，以及它接受的最大消息和最深嵌套，名称和默认值与[监听器](2)相同：在 Rust 中，写在传给它的 `ListenerConfig` 里；在其他语言中，写在它自己的选项里。自 1.6.0 起，客户端发送的内容最多为 64 KiB，而最大消息是指它对[检查](3)的响应：在该程序以及除 Rust 之外的各语言中默认为 2 MiB，在 Rust 中则写在监听器的设置里（`limits`，其中 `max_message_size` 为 `DEFAULT_MAX_MESSAGE_SIZE`）。一个客户端可以打开多少个连接由 `max_connections_per_client` 决定，默认为 256，在该程序中为 `--max-connections-per-client`：共用一个证书的程序的各副本算作一个客户端。"
+msgstr "中央服务器（程序 `kmipkit-agility-server`）的设置在[它的页面](1)上。程序内部的中央服务器还可以选择最低 TLS 版本、密码列表、密码套件、每次读写和建立连接的等待时间、整条消息最长可以用多久，以及它接受的最大消息和最深嵌套，名称和默认值与[监听器](2)相同：在 Rust 中，写在传给它的 `ListenerConfig` 里；在其他语言中，写在它自己的选项里。自 1.6.0 起，在每种语言中还可以选择："
 
 #: docs/configuration.md
 msgid "more files of the authorities of its clients (`ca_files`);"
-msgstr ""
+msgstr "更多包含其客户端的 CA 的文件（`ca_files`）；"
 
 #: docs/configuration.md
 msgid "the revocation lists in which its clients are looked for (`crl_file`, `crl_files`, `crl_pem`): without them, a program whose certificate was revoked is let in. With one that cannot be used, or whose *Next Update* has passed, nobody is;"
-msgstr ""
+msgstr "用于查找其客户端的吊销列表（`crl_file`、`crl_files`、`crl_pem`）：没有它们时，证书已被吊销的程序也能进入。如果其中某个列表无法使用，或其 *Next Update* 已过，则任何客户端都不能进入；"
 
 #: docs/configuration.md
 msgid "the names that the certificate of a client may be for (`server_names`): without them, any certificate of the authorities is let in;"
-msgstr ""
+msgstr "客户端的证书可以适用的名称（`server_names`）：没有它们时，各 CA 的任何证书都能进入；"
 
 #: docs/configuration.md
 msgid "the most items of a message of a client (`max_message_items`), 16,384 by default."
-msgstr ""
+msgstr "客户端的一条消息的最大条目数（`max_message_items`），默认为 16,384。"
 
 #: docs/configuration.md
 msgid "It speaks TTLV over TLS and asks every client for its certificate, so the rest of a listener (another encoding, HTTPS, accepting anyone) is not for it. What a client sends has 64 KiB at most, and the largest message is that of its answer to a [check](1): 2 MiB by default, in the program and in every language (in Rust, unless the listener is given its `limits`). How many connections one client may have open is `max_connections_per_client`, 256 by default, and `--max-connections-per-client` in the program: the copies of a program that share a certificate are one client."
-msgstr ""
+msgstr "它使用基于 TLS 的 TTLV，并要求每个客户端出示证书，因此监听器的其余设置（其他编码、HTTPS、接受任何人）不适用于它。客户端发送的内容最多为 64 KiB，而最大消息是指它对[检查](1)的响应：在该程序和每种语言中默认为 2 MiB（在 Rust 中，除非为监听器给出了 `limits`）。一个客户端可以打开多少个连接由 `max_connections_per_client` 决定，默认为 256，在该程序中为 `--max-connections-per-client`：共用一个证书的程序的各副本算作一个客户端。"
 
 #: docs/configuration.md
 msgid "These defaults, those of the waits of a store and the shortest interval are constants in every language: `DEFAULT_EVERY`, `DEFAULT_MAX_CONNECTIONS`, `SHORTEST_INTERVAL`... in Rust, and the same in the form of each of the others from 1.6.0 on."
-msgstr ""
+msgstr "这些默认值、存储的各等待时间的默认值以及最短间隔，在每种语言中都是常量：在 Rust 中为 `DEFAULT_EVERY`、`DEFAULT_MAX_CONNECTIONS`、`SHORTEST_INTERVAL`……；自 1.6.0 起，其他各语言也有同样的常量，按各自的形式书写。"
 
 #: docs/configuration.md
 msgid "**Zero, and not given**, are the same in these settings, in every language: a time, a number or a size of zero is the default (in Rust too for the times of the `ListenerConfig` of a central server, from 1.6.0 on), and an interval of zero for `StoreBuilder::every` is no periodic refresh. An interval above zero and under 10 ms is 10 ms."
@@ -6397,15 +6367,15 @@ msgstr "程序 [`kmipkit-probe`](1) 和 [`kmipkit-verify`](2)"
 
 #: docs/diagnostics.md
 msgid "[Crypto-agility](1) (from 1.6.0 on)"
-msgstr ""
+msgstr "[密码敏捷性](1)（自 1.6.0 起）"
 
 #: docs/diagnostics.md
 msgid "Rust: the same logger. C: `kmip_agility_log_set`, as `kmip_log_set`, which does not reach it: a program calls both. The other languages: the call above, whose lines are then those of both. The target is `kmipkit::agility` (in Java `io.github.kmipkit.agility`, in C# `KmipKit.agility`, in Python `kmipkit.agility`)."
-msgstr ""
+msgstr "Rust：同一个 logger。C：`kmip_agility_log_set`，与 `kmip_log_set` 相同，而后者对它不起作用：程序要调用两者。其他语言：上面的调用，此后其中的各行来自两者。target 为 `kmipkit::agility`（在 Java 中为 `io.github.kmipkit.agility`，在 C# 中为 `KmipKit.agility`，在 Python 中为 `kmipkit.agility`）。"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when its library is first used."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`；`KMIPKIT_LOG_FILE`，在首次使用其库时读取。"
 
 #: docs/diagnostics.md
 msgid "The [PKCS#11 module](1)"
@@ -13413,7 +13383,7 @@ msgstr "`--ca` 的[吊销列表](1)：证书在某个列表中的程序不能进
 
 #: docs/cli/central.md
 msgid "A name, a host or an address, that the certificate of a program has to be for, among its *Subject Alternative Names*: another is not let in. Given several times, one of them is enough. Default: any certificate of `--ca` is let in, and `clients.yaml` says what it gets"
-msgstr ""
+msgstr "程序的证书必须适用的名称，即主机名或地址，须在其 *Subject Alternative Names* 之中：其他证书不能进入。给出多次时，符合其中一个即可。默认：`--ca` 的任何证书都能进入，由 `clients.yaml` 说明它能得到什么"
 
 #: docs/cli/central.md
 msgid "The longest wait for a read, a write or the next request of a program. Default here: 10"
@@ -13477,7 +13447,7 @@ msgstr "对 [`check`](1) 的响应中会读取的最大大小。默认：2097152
 
 #: docs/cli/central.md
 msgid "The most items of a message of a program. Default: 16384"
-msgstr ""
+msgstr "程序的一条消息的最大条目数。默认：16384"
 
 #: docs/cli/central.md
 msgid "The default of an option is what it is without it: a zero is refused."
@@ -13869,15 +13839,15 @@ msgstr "不适用于命令行：这是在程序中读取响应的函数；脚本
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: for a program that writes or carries the messages itself. `kmipkit send` takes the fields and `--json` gives them"
-msgstr ""
+msgstr "不适用于命令行：供自行书写或传送消息的程序使用。`kmipkit send` 接受各字段，`--json` 给出它们"
 
 #: docs/cli/coverage.md
 msgid "A whole message, with its header, written and read by the program (how in each)"
-msgstr ""
+msgstr "由程序写入和读取的完整消息，包括其消息头（各语言的方法）"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: for a program that writes or carries the messages itself"
-msgstr ""
+msgstr "不适用于命令行：供自行书写或传送消息的程序使用"
 
 #: docs/cli/coverage.md
 msgid "The same text as an identifier, in a link or in an option is refused, and nothing is sent"
@@ -13901,23 +13871,23 @@ msgstr "每个命令都按名称接受它们；`kmipkit send` 接受全部"
 
 #: docs/cli/coverage.md
 msgid "Every command takes them by name"
-msgstr ""
+msgstr "每个命令都按名称接受它们"
 
 #: docs/cli/coverage.md
 msgid "Every command, which does not send what the version does not have, and says so"
-msgstr ""
+msgstr "每个命令：不发送该版本所没有的内容，并加以说明"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: for a program that writes those names or offers a list of them. `--json` gives the names of the specification"
-msgstr ""
+msgstr "不适用于命令行：供书写这些名称或提供其列表的程序使用。`--json` 给出规范中的名称"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line, as the row above"
-msgstr ""
+msgstr "不适用于命令行，与上一行相同"
 
 #: docs/cli/coverage.md
 msgid "`--json` gives them in an answer"
-msgstr ""
+msgstr "`--json` 在响应中给出它们"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` with `VENDOR:NAME`"
@@ -13993,11 +13963,11 @@ msgstr "关闭连接池会关闭它借出的客户端，每个都在其调用结
 
 #: docs/cli/coverage.md
 msgid "Closing a pool without waiting, or waiting, for the calls under way"
-msgstr ""
+msgstr "关闭连接池，等待或不等待进行中的调用"
 
 #: docs/cli/coverage.md
 msgid "Opening an asynchronous pool without holding the thread, and ending it"
-msgstr ""
+msgstr "打开异步连接池而不占用线程，以及结束打开过程"
 
 #: docs/cli/coverage.md
 msgid "The attempts of a retry, without a wait between them"
@@ -14029,7 +13999,7 @@ msgstr "服务器兼容性的设置，针对连接、批处理或单次调用"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: for a program that encodes an item or listens"
-msgstr ""
+msgstr "不适用于命令行：供对条目进行编码或进行监听的程序使用"
 
 #: docs/cli/coverage.md
 msgid "`--profile`, `--profile-file`; `kmipkit info` finds which fits; `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check`"
@@ -14065,11 +14035,11 @@ msgstr "不适用于命令行：它适用于在负载均衡器之后持续运行
 
 #: docs/cli/coverage.md
 msgid "The socket of a connection that came in, before its TLS handshake"
-msgstr ""
+msgstr "传入连接在 TLS 握手之前的套接字"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a program that sets an option of the socket"
-msgstr ""
+msgstr "不适用于命令行：供设置套接字选项的程序使用"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is what a listener that lives does by itself"
@@ -14189,11 +14159,11 @@ msgstr "不适用于命令行：它是程序的代码；命令只连接一次"
 
 #: docs/cli/coverage.md
 msgid "A store with a client of the program: its trace, its request hook, its credentials, its transport"
-msgstr ""
+msgstr "使用程序的客户端的存储：它的跟踪、请求钩子、凭据和传输"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is code of the program; `--trace` shows the requests of any command"
-msgstr ""
+msgstr "不适用于命令行：它是程序的代码；`--trace` 显示任何命令的请求"
 
 #: docs/cli/coverage.md
 msgid "Refusing or reporting what the policy does not allow; tagging what is made"
@@ -14220,18 +14190,16 @@ msgid "Not for a command line: a script filters the JSON or the CSV itself"
 msgstr "不适用于命令行：由脚本自行筛选 JSON 或 CSV"
 
 #: docs/cli/coverage.md
-#, fuzzy
-#| msgid "These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits"
 msgid "These tasks, the certificates included, and whether a server can make the keys of a policy, over the asynchronous pool, without a thread that waits"
-msgstr "通过异步连接池执行这些任务，包括证书和下一行，没有线程等待"
+msgstr "通过异步连接池执行这些任务（包括证书），以及查询服务器能否创建策略中的密钥，没有线程等待"
 
 #: docs/cli/coverage.md
 msgid "The same tasks a request at a time, which the program sends its own way: in a queue of its own, or the next one later (how)"
-msgstr ""
+msgstr "同样的任务，每次一个请求，由程序以自己的方式发送：放入自己的队列，或稍后再发送下一个（方法）"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a command does the task to its end"
-msgstr ""
+msgstr "不适用于命令行：命令会把任务执行到结束"
 
 #: docs/cli/coverage.md
 msgid "A task that is cancelled once the server made the key says which"
@@ -14247,11 +14215,11 @@ msgstr "带 `--public-key` 的 `kmipkit certificate renew`"
 
 #: docs/cli/coverage.md
 msgid "The report of a KMS, the answers of the programs, what a central server knows of a connection, and the keys and the certificates of a server, each as the same JSON"
-msgstr ""
+msgstr "KMS 的报告、各程序的响应、中央服务器对某个连接所知道的内容，以及服务器的密钥和证书，各以同样的 JSON 给出"
 
 #: docs/cli/coverage.md
 msgid "`--json` of `kmipkit policy check`, `kmipkit policy server check`, `kmipkit policy inventory` and `kmipkit certificate expiring`; what a central server knows of a connection is for a program, and a command gives its status"
-msgstr ""
+msgstr "`kmipkit policy check`、`kmipkit policy server check`、`kmipkit policy inventory` 和 `kmipkit certificate expiring` 的 `--json`；中央服务器对某个连接所知道的内容供程序使用，命令则给出它的状态"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit policy server`; `kmipkit-agility-server`, a [program of its own](1)"
@@ -14263,7 +14231,7 @@ msgstr "带 `--max-connections-per-client` 的 `kmipkit policy server`，以及 
 
 #: docs/cli/coverage.md
 msgid "`kmipkit policy server` with `--crl-file`, `--client-name` and `--max-message-items`"
-msgstr ""
+msgstr "`kmipkit policy server`，使用 `--crl-file`、`--client-name` 和 `--max-message-items`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit policy server` with `--pkcs12`; from memory is for a program"
@@ -14283,11 +14251,11 @@ msgstr "`kmipkit policy server`：没有给出的选项使用默认值，零会�
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the page of [`kmipkit policy server`](1) says the default of each option"
-msgstr ""
+msgstr "不适用于命令行：[`kmipkit policy server`](1) 的页面说明每个选项的默认值"
 
 #: docs/cli/coverage.md
 msgid "`KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, for both"
-msgstr ""
+msgstr "`KMIPKIT_LOG` 和 `KMIPKIT_LOG_FILE`，用于两者"
 
 #: docs/cli/coverage.md
 msgid "`--time-limit`, in every command that lists them"
@@ -16747,7 +16715,7 @@ msgstr "各语言的快捷方法"
 
 #: docs/shortcuts.md
 msgid "The Rust client has a call for each operation, and from 1.6.0 on so do Java, C#, C++ and Go. The 24 that programs write most have refinements of their own; the others take what Rust's take, and any other field is set with `with` (in Go, in the request that the function gives). In Python and Node.js the method of each operation takes every field. C has functions for four requests, and the program fills the structure of the rest. [rust/shortcuts.md](1) lists every call and refinement of the Rust client and says which the bindings have."
-msgstr ""
+msgstr "Rust 客户端对每个操作各有一个调用，自 1.6.0 起，Java、C#、C++ 和 Go 也是如此。程序最常用的 24 个有各自的附加设置；其他的接受的内容与 Rust 的相同，其他任何字段用 `with` 设置（在 Go 中，在函数所给出的请求中设置）。在 Python 和 Node.js 中，每个操作的方法接受每个字段。C 有用于四种请求的函数，其余请求的结构由程序填写。[rust/shortcuts.md](1) 列出 Rust 客户端的每个调用和附加设置，并说明各绑定有哪些。"
 
 #: docs/shortcuts.md
 msgid "A batch in every language"
@@ -18347,7 +18315,7 @@ msgstr "Java、Node.js"
 
 #: docs/tls-recipes.md
 msgid "`crl_files`, a list of more files, from 1.6.0 on. In Rust, `crl_file` again"
-msgstr ""
+msgstr "`crl_files`，更多文件的列表，自 1.6.0 起。在 Rust 中，再次调用 `crl_file`"
 
 #: docs/tls-recipes.md
 msgid "The name of the server"
@@ -19986,10 +19954,8 @@ msgid "Upgrading from 1.5 to 1.6.0"
 msgstr "从 1.5 升级到 1.6.0"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "1.6.0 brings [most of what the library does](1) to the command line `kmipkit`, TLS sessions that are used again, more control of a listener, the keys of tapes, and one format for the file of a vendor. It also puts limits on what a program takes from a server, a file or the environment, and refuses what it cannot trust or check: **most programs change nothing** for it."
 msgid "1.6.0 brings [most of what the library does](1) to the command line `kmipkit`, TLS sessions that are used again, more control of a listener, the keys of tapes, and one format for the file of a vendor. What only some of the eight languages had is now in [all of them](2): a shortcut for each operation, the payload of a message as an item, pools that open and close without waiting, and the tasks of crypto-agility a request at a time. It also puts limits on what a program takes from a server, a file or the environment, and refuses what it cannot trust or check: **most programs change nothing** for it."
-msgstr "1.6.0 为命令行 `kmipkit` 带来[库的大部分功能](1)，还带来可以重用的 TLS 会话、对监听器的更多控制、磁带的密钥，以及统一的厂商文件格式。它还限制程序从服务器、文件或环境中接受的内容，并拒绝它无法信任或检查的内容：**大多数程序无需为此更改任何内容**。"
+msgstr "1.6.0 为命令行 `kmipkit` 带来[库的大部分功能](1)，还带来可以重用的 TLS 会话、对监听器的更多控制、磁带的密钥，以及统一的厂商文件格式。以前八种语言中只有一部分具有的功能，现在[全部语言](2)都有：每个操作的快捷方法、以条目表示的消息载荷、可以不等待地打开和关闭的连接池，以及每次一个请求的密码敏捷性任务。它还限制程序从服务器、文件或环境中接受的内容，并拒绝它无法信任或检查的内容：**大多数程序无需为此更改任何内容**。"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "This page has what a program may meet, and what to do then. Each row is in the changelog of its package, under *Changed*, first word *Breaking*, except where the row says otherwise and in [the last table](1)."
@@ -20117,15 +20083,15 @@ msgstr "再次发出调用之前，请查看第一次调用做了什么。在 Ru
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A transport of the program that throws an error of the library of the kind `TIMEOUT`, `TLS`, `HTTP` or `INVALID_RESPONSE`, or the time-out of its platform, such as `TimeoutError` or `SocketTimeoutException` (not Rust, nor C)"
-msgstr ""
+msgstr "程序的自定义传输抛出类别为 `TIMEOUT`、`TLS`、`HTTP` 或 `INVALID_RESPONSE` 的库错误，或抛出其平台的超时错误，例如 `TimeoutError` 或 `SocketTimeoutException`（Rust 和 C 除外）"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The call fails with that kind. It was a lost connection, as any other error still is"
-msgstr ""
+msgstr "调用以该类别失败。以前它是连接丢失，其他任何错误现在仍是如此"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Where the program looks for a lost connection of that transport, look for that kind too"
-msgstr ""
+msgstr "在程序检查该传输的连接丢失之处，也请检查该类别"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A message that the program encoded itself, sent with an option of the call for an answer that the library reads: `Match`, which compares its identifier, or `Keep`, which keeps the attributes that cannot be read"
@@ -20141,15 +20107,15 @@ msgstr "去掉该选项，并在程序中查看响应；或用库发送该请求
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`header_fields` in the connection of a [probe](1) (not Rust)"
-msgstr ""
+msgstr "在[探测工具](1)的连接中设置 `header_fields`（Rust 除外）"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is refused, as every other setting that is not for it. It was ignored"
-msgstr ""
+msgstr "会遭到拒绝，与不适用于它的其他每个设置一样。以前会忽略它"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Leave it out: it did nothing"
-msgstr ""
+msgstr "请去掉它：它以前不起任何作用"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A TLS handshake with a listener"
@@ -20325,15 +20291,15 @@ msgstr "把它写在另一个属性中（[标记](1)）"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A recipe with a `rotate_every` of more than 106,751 days, some 292 years"
-msgstr ""
+msgstr "配方的 `rotate_every` 超过 106,751 天，约 292 年"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The policy is not valid. It was read, though Go could not give the recipe"
-msgstr ""
+msgstr "策略无效。以前可以读取，不过 Go 无法给出该配方"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Leave `rotate_every` out: the key is never due ([recipes](1))"
-msgstr ""
+msgstr "请去掉 `rotate_every`：密钥永不到期（[配方](1)）"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Very large sources"
@@ -20368,10 +20334,8 @@ msgid "What a client sends"
 msgstr "客户端发送的内容"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "64 KiB and 16,384 items at most; the answer to a check, 2 MiB, or what `max_message_size` says"
 msgid "64 KiB and 16,384 items at most; the answer to a check, 2 MiB, or what `max_message_size` says (in Rust, the `limits` of the `ListenerConfig`, which were 16 MiB if it did not say them)"
-msgstr "最多 64 KiB 和 16,384 个条目；对检查的响应为 2 MiB，或 `max_message_size` 所说的大小"
+msgstr "最多 64 KiB 和 16,384 个条目；对检查的响应为 2 MiB，或 `max_message_size` 所说的大小（在 Rust 中，为 `ListenerConfig` 的 `limits`；如果没有指定，以前为 16 MiB）"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Nothing: the library sends less"
