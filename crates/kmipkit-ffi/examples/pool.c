@@ -21,7 +21,7 @@ struct worker {
     int number;
     /* The pool is the one thing of the library threads may share. */
     const kmip_pool *pool;
-    const char *key;
+    kmip_id key;
     kmip_status status;
     kmip_error *error;
 };
@@ -32,7 +32,9 @@ static void *work(void *argument)
 
     kmip_cryptographic_parameters gcm = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     gcm.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
-    const int32_t tag_length = 16; /* in bytes: GCM needs it */
+    const int32_t iv_length = 96; /* in bits */
+    const int32_t tag_length = 16; /* in bytes: GCM needs both */
+    gcm.iv_length = &iv_length;
     gcm.tag_length = &tag_length;
     const bool random_iv = true; /* the server makes the IV */
     gcm.random_iv = &random_iv;
@@ -44,7 +46,7 @@ static void *work(void *argument)
         int length = snprintf(text, sizeof text, "message %d of worker %d", message,
                               worker->number);
         kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
-        encrypt.unique_identifier.text = worker->key;
+        encrypt.unique_identifier = worker->key;
         encrypt.cryptographic_parameters = parameters;
         encrypt.data.data = (const uint8_t *)text;
         encrypt.data.len = (size_t)length;
@@ -88,7 +90,7 @@ static kmip_status example(kmip_error **error)
 
     char name[64];
     common_unique_name(name, sizeof name, "pool");
-    char *key = NULL;
+    kmip_id key = {0};
     kmip_client *client = NULL;
     status = kmip_pool_get(pool, &client, error);
     if (status != KMIP_STATUS_OK) {
@@ -130,13 +132,13 @@ static kmip_status example(kmip_error **error)
     }
 
     /* Remove the key, whatever happened. */
-    if (key != NULL && kmip_pool_get(pool, &client, NULL) == KMIP_STATUS_OK) {
+    if (key.text != NULL && kmip_pool_get(pool, &client, NULL) == KMIP_STATUS_OK) {
         common_retire(client, key);
         kmip_client_free(client);
     }
 
 done:
-    free(key);
+    common_free_id(key);
     /* The clients a pool lent are freed before it. */
     kmip_pool_free(pool);
     return status;

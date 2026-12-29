@@ -19,12 +19,11 @@ internal static class EnvelopeExample
 {
     internal static int Run() => Common.Run(client =>
     {
-        Id? keyId = null;
-        Id? newKeyId = null;
+        Id? key = null;
+        Id? newKey = null;
         try
         {
-            keyId = KmsKey(client, "kmipkit-csharp-envelope");
-            string key = keyId.Text!;
+            key = KmsKey(client, "kmipkit-csharp-envelope");
 
             byte[] iban = System.Text.Encoding.UTF8.GetBytes("ES91 2100 0418 4502 0005 1332");
             using var envelope = new Envelope(key);
@@ -32,7 +31,7 @@ internal static class EnvelopeExample
             byte[] sealedData = envelope.Seal(client, iban, "table=users;column=iban"u8);
             // What the sealed data says of itself, without the KMS.
             SealedInfo info = Envelope.Info(sealedData);
-            string named = info.Key == key ? "created here" : info.Key;
+            string named = info.Key == key.Text ? "created here" : info.Key;
             Console.WriteLine($"{iban.Length} bytes sealed to {sealedData.Length}, under the KMS key {named}");
 
             // One Decrypt of the KMS. The array is the program's to erase.
@@ -61,13 +60,13 @@ internal static class EnvelopeExample
 
             ManyValues(client, key);
 
-            newKeyId = KmsKey(client, "kmipkit-csharp-envelope-new");
-            RotateFiles(client, key, newKeyId.Text!);
+            newKey = KmsKey(client, "kmipkit-csharp-envelope-new");
+            RotateFiles(client, key, newKey);
         }
         finally
         {
-            Common.Remove(client, newKeyId);
-            Common.Remove(client, keyId);
+            Common.Remove(client, newKey);
+            Common.Remove(client, key);
         }
     });
 
@@ -75,7 +74,7 @@ internal static class EnvelopeExample
     /// A program that seals many values: they share a data key for up to 1000 values, 16 MiB or 5 minutes, and the keys
     /// it opened are kept as long. What that costs in safety is in docs/envelope.md.
     /// </summary>
-    private static void ManyValues(Client client, string key)
+    private static void ManyValues(Client client, Id key)
     {
         using var envelope = new Envelope(key)
             .WithReuseDataKey(1000, TimeSpan.FromMinutes(5))
@@ -117,7 +116,7 @@ internal static class EnvelopeExample
     /// After a rotation of the KMS key: sealed files move from the <paramref name="old"/> key to the
     /// <paramref name="newKey"/>, in place. Only the data keys are encrypted again.
     /// </summary>
-    private static void RotateFiles(Client client, string old, string newKey)
+    private static void RotateFiles(Client client, Id old, Id newKey)
     {
         string folder = Path.Combine(Path.GetTempPath(), "kmipkit-envelope-files-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);

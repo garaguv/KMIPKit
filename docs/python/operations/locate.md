@@ -42,11 +42,11 @@ read in pages.
 from collections.abc import Iterator
 from datetime import datetime, timezone
 
-from kmipkit import Attributes
+from kmipkit import Attributes, Id
 from kmipkit.constants import CryptographicAlgorithm, ObjectType, State, Tag
 
 
-def active_aes_keys(start: datetime, end: datetime, page: int = 100) -> Iterator[str]:
+def active_aes_keys(start: datetime, end: datetime, page: int = 100) -> Iterator[str | Id]:
     wanted = (
         Attributes()
         .add_enumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY)
@@ -62,7 +62,7 @@ def active_aes_keys(start: datetime, end: datetime, page: int = 100) -> Iterator
         found = answer.unique_identifiers or ()
         if not found:
             return
-        yield from (str(identifier) for identifier in found)
+        yield from found
         offset += len(found)
 
 

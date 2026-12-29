@@ -66,6 +66,10 @@ as a `str`. The other forms the specification allows are made by `Id`:
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference*. |
 | Name | `Id.name(text)` | KMIP 3.0: the object whose *Name* is the text. |
 
+A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing
+else back. So give the next call the identifier as the response has it, a `str` or
+an `Id`, and not its `str(...)`; if you store the text, store its `kind` with it.
+
 `None` as the identifier of a [shortcut](shortcuts.md) (`client.destroy(None)`,
 `batch.get(None)`) is a `TypeError`: without an identifier, in a batch, the server
 takes the object of the request before. Write `Id.placeholder()` when it is what you
@@ -707,7 +711,8 @@ class Recorder:
 client = Client.over(Recorder(), Version.V2_1)
 parameters = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
-    tag_length=16,  # in bytes: GCM needs it
+    iv_length=96,  # in bits
+    tag_length=16,  # in bytes: GCM needs both
     random_iv=True,  # the server makes the IV
 ).to_item()
 encrypt = operations.EncryptRequest(
@@ -735,6 +740,7 @@ RequestMessage
       CryptographicParameters
         BlockCipherMode: GCM
         RandomIV: true
+        IVLength: 96
         TagLength: 16
       Data: (8 bytes, hidden)
 ```

@@ -28,8 +28,8 @@ static int example(AsyncPool& pool, const agility::Guard& guard) {
     // [async]
     auto creating = create_key_async(pool, guard, "payments-dek", examples::unique_name("async-dek"));
     // The thread is free until the answer is asked for.
-    const std::string key = creating.get().unique_identifier.text;
-    std::cout << "made " << examples::escaped(key) << " as the recipe payments-dek says\n";
+    const Id key = creating.get().unique_identifier;
+    std::cout << "made " << examples::escaped(key.text) << " as the recipe payments-dek says\n";
     int outcome = 1;
     try {
         // Another request, on any connection of the pool: the same policy refuses a DES key, and

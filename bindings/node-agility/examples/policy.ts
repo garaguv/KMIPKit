@@ -20,7 +20,7 @@ async function example(client: Client, guard: Guard): Promise<void> {
   try {
     // 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
     const made = await client.send(symmetricKey(CryptographicAlgorithm.DES, 64));
-    await retire(client, String(made.uniqueIdentifier));
+    await retire(client, made.uniqueIdentifier);
     throw new Error('the policy did not refuse a DES key');
   } catch (error) {
     if (!(error instanceof Refused)) throw error;

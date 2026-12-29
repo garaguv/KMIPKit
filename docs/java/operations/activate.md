@@ -38,7 +38,7 @@ the server, and *Undo* asks it not to leave a key nobody can use if the
 second step fails.
 
 ```java
-static String createActiveKey(Client client, String name) {
+static Id createActiveKey(Client client, String name) {
     try (Batch batch = client.batch()) {
         batch.onError(BatchErrorContinuationOption.UNDO);
         Receipt<CreateResponse> created = batch.add(client.createAesKey(256)
@@ -51,7 +51,7 @@ static String createActiveKey(Client client, String name) {
 
         BatchResults results = batch.send();
         results.get(activated);                   // throws if it was refused
-        return results.get(created).uniqueIdentifier().text();
+        return results.get(created).uniqueIdentifier();
     }
 }
 ```

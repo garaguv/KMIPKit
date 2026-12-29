@@ -1,5 +1,6 @@
 import io.github.kmipkit.Client;
 import io.github.kmipkit.CreateKeyPairResponse;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.KmipProvider;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.KmipKey;
@@ -82,7 +83,7 @@ public final class TlsKeyExample {
         }
     }
 
-    private static void example(Pool pool, String privateKey, String publicKey) throws Exception {
+    private static void example(Pool pool, Id privateKey, Id publicKey) throws Exception {
         Security.addProvider(new KmipProvider()); // once, when the program starts
         KmipKey key = KmipKey.read(pool, privateKey, publicKey);
         X509Certificate certificate = certificate(key);
@@ -103,8 +104,8 @@ public final class TlsKeyExample {
             CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.EC, 256)
                 .attribute(Structures.cryptographicDomainParameters(RecommendedCurve.P_256, 0))
                 .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY).send();
-            String privateKey = pair.privateKeyUniqueIdentifier().text();
-            String publicKey = pair.publicKeyUniqueIdentifier().text();
+            Id privateKey = pair.privateKeyUniqueIdentifier();
+            Id publicKey = pair.publicKeyUniqueIdentifier();
             try (Pool pool = Pool.open(Common.options(), 4)) {
                 client.activate(privateKey).send();
                 example(pool, privateKey, publicKey);

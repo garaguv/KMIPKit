@@ -95,6 +95,22 @@ public class SameEverywhereTest
             Assert.Throws<ArgumentException>(() => new KeySignature(Id.Name("orders"), [1])).Message);
     }
 
+    /// <summary>The links of a server of KMIP 3.0 may say the name of the object they lead to.</summary>
+    [Fact]
+    public void CommonAgilityLinkByName()
+    {
+        TestServer server = TestServer.Get();
+        using Client client = Client.Connect(
+            server.Options(server.Another("links-by-name")).WithVersion(KmipVersion.V3_0));
+        Id web = Certificates.List(client, TimeSpan.Zero).Certificates.First(one => one.Names.Contains("web")).UniqueIdentifier;
+        Id made = Certificates.Renew(client, web).Created.UniqueIdentifier;
+        Renewed again = Certificates.Renew(client, web);
+        Assert.Empty(again.Problems);
+        Assert.Equal(made, again.Created.UniqueIdentifier);
+        Assert.Equal(made, again.Replaced.ReplacedBy);
+        Assert.Equal(again.Replaced.PublicKey, again.Created.PublicKey);
+    }
+
     /// <summary>Two recipes whose names C would cut into one.</summary>
     [Fact]
     public void CommonAgilityNameWithAZero() => Assert.Contains(

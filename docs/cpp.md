@@ -23,7 +23,8 @@ kmipkit::EncryptResponse encrypt_with_new_key(
     client.activate(key).send(); // a new key is Pre-Active: it encrypts nothing yet
     CryptographicParameters gcm{};
     gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
-    gcm.tag_length = 16;  // in bytes: GCM needs it
+    gcm.iv_length = 96;  // in bits
+    gcm.tag_length = 16;  // in bytes: GCM needs both
     gcm.random_iv = true; // the server makes the IV
     // The ciphertext, and the IV and the tag that decrypting it needs.
     return client.encrypt(key, data).cryptographic_parameters(gcm).send();
@@ -170,8 +171,8 @@ void run() {
     // The server makes a 256-bit AES key that may encrypt and decrypt, and answers with its
     // identifier.
     const auto created = client.create_aes_key(256).usage(Mask::Encrypt | Mask::Decrypt).send();
-    const std::string& key = created.unique_identifier.text;
-    std::cout << "created " << key << '\n';
+    const Id& key = created.unique_identifier;
+    std::cout << "created " << key.text << '\n';
 
     try {
         // Get returns the object. The bytes of the key are a Secret, which erases itself.
@@ -183,7 +184,7 @@ void run() {
         throw;
     }
     (void)client.destroy(key).send();
-    std::cout << "destroyed " << key << '\n';
+    std::cout << "destroyed " << key.text << '\n';
 }
 
 } // namespace

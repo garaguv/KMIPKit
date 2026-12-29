@@ -51,7 +51,7 @@ public final class TapeExample {
             try {
                 find(client, kad);
             } finally {
-                Common.retire(client, key.text());
+                Common.retire(client, key);
             }
         }));
     }

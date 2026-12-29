@@ -12,7 +12,7 @@ from __future__ import annotations
 import sys
 
 from _common import SAMPLE, options, required, retire, symmetric_key, unique_name, variable
-from kmipkit import Client, Item, Refused
+from kmipkit import Client, Id, Item, Refused
 from kmipkit.constants import CryptographicAlgorithm, Tag, UnreadableAttributes
 
 from kmipkit_agility import ChangeKind, Connection, Mode, Source, Store
@@ -23,17 +23,17 @@ POLICY_DATA_TYPE = 0x80000001
 
 
 # [publish]
-def publish(admin: Client, name: str, text: str) -> str:
+def publish(admin: Client, name: str, text: str) -> str | Id:
     """Keeps `text` on the server as an Opaque Object named `name`."""
     policy = Item.structure(
         Tag.OPAQUE_OBJECT,
         Item.enumeration(Tag.OPAQUE_DATA_TYPE, POLICY_DATA_TYPE),
         Item.bytes(Tag.OPAQUE_DATA_VALUE, text.encode()),
     )
-    return str(admin.register(policy, name=name).unique_identifier)
+    return admin.register(policy, name=name).unique_identifier
 
 
-def retire_policy(admin: Client, identifier: str, name: str) -> None:
+def retire_policy(admin: Client, identifier: str | Id, name: str) -> None:
     """Removes the object, once its Get Attributes says it is named `name`:
     never an object of someone else's."""
     answer = admin.get_attributes(identifier, attribute_references=[Tag.NAME])
@@ -64,7 +64,7 @@ def open_store(name: str) -> Store:
 # [/store]
 
 
-def example(admin: Client, name: str, first: str, kept: list[str]) -> int:
+def example(admin: Client, name: str, first: str, kept: list[str | Id]) -> int:
     """`kept` has the object of the policy on the server, which the caller
     removes."""
     kept.append(publish(admin, name, first))
@@ -91,7 +91,7 @@ def example(admin: Client, name: str, first: str, kept: list[str]) -> int:
         try:
             made = client.send(symmetric_key(CryptographicAlgorithm.CHACHA20, 256))
             print("the new version did not refuse ChaCha20", file=sys.stderr)
-            retire(client, str(made.unique_identifier))
+            retire(client, made.unique_identifier)
             return 1
         except Refused as refused:
             print(f"refused, as the new version says: {refused.message}")
@@ -109,7 +109,7 @@ def main() -> int:
     # it is removed.
     settings = options()
     settings.unreadable_attributes = UnreadableAttributes.KEEP
-    kept: list[str] = []
+    kept: list[str | Id] = []
     with Client(settings) as admin:
         try:
             return example(admin, name, first, kept)

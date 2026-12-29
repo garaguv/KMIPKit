@@ -181,9 +181,9 @@ inline kmipkit::Item revocation_reason(std::optional<std::string_view> message =
 
 /// Creates an AES key of 256 bits called `name` that may do what `usage` says, and gives its
 /// identifier: the shortcut `client.create_aes_key`, as key_lifecycle.cpp explains.
-inline std::string create_aes_key(
+inline kmipkit::Id create_aes_key(
     kmipkit::Client& client, std::string_view name, kmipkit::spec::CryptographicUsageMask usage) {
-    return client.create_aes_key(256).name(name).usage(usage).send().unique_identifier.text;
+    return client.create_aes_key(256).name(name).usage(usage).send().unique_identifier;
 }
 
 /// An object of the server that an example made. It is removed when this goes, whatever happened and
@@ -191,7 +191,7 @@ inline std::string create_aes_key(
 /// it is Active, then destroys it. key_lifecycle.cpp shows it too.
 class Made {
 public:
-    Made(kmipkit::Client& client, std::string identifier)
+    Made(kmipkit::Client& client, kmipkit::Id identifier)
         : client_(client), identifier_(std::move(identifier)) {}
     Made(const Made&) = delete;
     Made& operator=(const Made&) = delete;
@@ -202,17 +202,17 @@ public:
         try {
             client_.retire(identifier_, revocation_reason());
         } catch (const std::exception& error) {
-            std::cerr << "could not destroy " << escaped(identifier_) << ": " << error.what() << '\n';
+            std::cerr << "could not destroy " << escaped(identifier_.text) << ": " << error.what() << '\n';
         }
     }
 
-    [[nodiscard]] const std::string& id() const noexcept { return identifier_; }
+    [[nodiscard]] const kmipkit::Id& id() const noexcept { return identifier_; }
     /// The example has removed it itself.
-    void gone() noexcept { identifier_.clear(); }
+    void gone() noexcept { identifier_ = {}; }
 
 private:
     kmipkit::Client& client_;
-    std::string identifier_;
+    kmipkit::Id identifier_;
 };
 
 } // namespace examples

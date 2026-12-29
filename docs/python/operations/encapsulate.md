@@ -47,7 +47,7 @@ both have the same secret, and they prove it with an HMAC before they use it.
 import hmac
 import os
 
-from kmipkit import Attributes, Client, CryptographicParameters
+from kmipkit import Attributes, Client, CryptographicParameters, Id
 from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, KemAlgorithm
 
 KEM = CryptographicParameters(kem_algorithm=KemAlgorithm.MLKEM)
@@ -60,7 +60,9 @@ def secret_attributes() -> Attributes:
     )
 
 
-def agree(sender: Client, receiver: Client, public_key: str, private_key: str) -> tuple[str, str]:
+def agree(
+    sender: Client, receiver: Client, public_key: str | Id, private_key: str | Id
+) -> tuple[str | Id, str | Id]:
     """The identifier of the secret on each side."""
     made = sender.encapsulate(
         unique_identifier=public_key,
@@ -83,7 +85,7 @@ def agree(sender: Client, receiver: Client, public_key: str, private_key: str) -
         codes.append(answer.mac_data or b"")
     if not codes[0] or not hmac.compare_digest(codes[0], codes[1]):
         raise ValueError("the two sides have different secrets")
-    return str(made.unique_identifier), str(recovered.unique_identifier)
+    return made.unique_identifier, recovered.unique_identifier
 ```
 
 The check is needed because a wrong message does not give an error:

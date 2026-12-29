@@ -24,8 +24,8 @@ pair = client.send(
         public_key_attributes=Attributes().add_usage(CryptographicUsageMask.VERIFY),
     )
 )
-client.activate(str(pair.private_key_unique_identifier))
-client.activate(str(pair.public_key_unique_identifier))
+client.activate(pair.private_key_unique_identifier)
+client.activate(pair.public_key_unique_identifier)
 ```
 
 For ML-KEM, give the algorithm ML-KEM-768 and the usage *Key
@@ -65,8 +65,8 @@ received = client.decapsulate(
     attributes=to_derive,
 )
 
-client.activate(str(sent.unique_identifier))
-client.activate(str(received.unique_identifier))
+client.activate(sent.unique_identifier)
+client.activate(received.unique_identifier)
 ```
 
 Then each side derives a key from its secret with

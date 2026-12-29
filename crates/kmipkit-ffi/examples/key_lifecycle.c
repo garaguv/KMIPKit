@@ -13,7 +13,7 @@
 
 #include "common.h"
 
-static kmip_status print_state(kmip_client *client, const char *key, kmip_error **error)
+static kmip_status print_state(kmip_client *client, kmip_id key, kmip_error **error)
 {
     /*
      * Ask for the attributes wanted, by tag; without any, the server
@@ -23,7 +23,7 @@ static kmip_status print_state(kmip_client *client, const char *key, kmip_error 
     kmip_item *state = kmip_item_enumeration(KMIP_TAG_ATTRIBUTE_REFERENCE, KMIP_TAG_STATE);
     const kmip_item *const wanted[] = {state};
     kmip_get_attributes_request request = KMIP_GET_ATTRIBUTES_REQUEST_INIT;
-    request.unique_identifier.text = key;
+    request.unique_identifier = key;
     request.attribute_references.items = wanted;
     request.attribute_references.count = 1;
     kmip_get_attributes_response read = KMIP_GET_ATTRIBUTES_RESPONSE_INIT;
@@ -45,8 +45,8 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     char name[64];
     common_unique_name(name, sizeof name, "lifecycle");
     /* The two keys of this example; null until the server has made them. */
-    char *key = NULL;
-    char *rotated = NULL;
+    kmip_id key = {0};
+    kmip_id rotated = {0};
     kmip_status status;
 
     /*
@@ -75,9 +75,9 @@ static kmip_status example(kmip_client *client, kmip_error **error)
         return status;
     }
     /* The identifier belongs to the response: copy it to keep it. */
-    key = common_copy(created.unique_identifier.text);
+    key = common_copy_id(created.unique_identifier);
     kmip_response_free(&created);
-    printf("created %s\n", key);
+    printf("created %s\n", key.text);
 
     /*
      * 2. Find it again. A program usually keeps the name, not the
@@ -105,7 +105,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
 
     /* 3. Activate: from now on the key can be used. */
     kmip_activate_request activate = KMIP_ACTIVATE_REQUEST_INIT;
-    activate.unique_identifier.text = key;
+    activate.unique_identifier = key;
     kmip_activate_response activated = KMIP_ACTIVATE_RESPONSE_INIT;
     status = kmip_activate(client, &activate, &activated, error);
     if (status != KMIP_STATUS_OK) {
@@ -122,15 +122,15 @@ static kmip_status example(kmip_client *client, kmip_error **error)
      *    server links the two, so the old one can still decrypt old data.
      */
     kmip_re_key_request re_key = KMIP_RE_KEY_REQUEST_INIT;
-    re_key.unique_identifier.text = key;
+    re_key.unique_identifier = key;
     kmip_re_key_response replaced = KMIP_RE_KEY_RESPONSE_INIT;
     status = kmip_re_key(client, &re_key, &replaced, error);
     if (status != KMIP_STATUS_OK) {
         goto done;
     }
-    rotated = common_copy(replaced.unique_identifier.text);
+    rotated = common_copy_id(replaced.unique_identifier);
     kmip_response_free(&replaced);
-    printf("rotated: %s is replaced by %s\n", key, rotated);
+    printf("rotated: %s is replaced by %s\n", key.text, rotated.text);
 
     /*
      * 5. Retire both. KMIP does not let an Active key be destroyed: it is
@@ -140,13 +140,13 @@ static kmip_status example(kmip_client *client, kmip_error **error)
      *    reads the state (Get Attributes), revokes the key only if it is
      *    Active (in KMIP 3.0, Deactivate), and then destroys it (Destroy).
      */
-    const char *const both[] = {key, rotated};
+    const kmip_id both[] = {key, rotated};
     for (size_t i = 0; i < 2 && status == KMIP_STATUS_OK; i++) {
         kmip_item *reason = common_revocation_reason("the example is over");
         kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
-        status = kmip_retire(client, &(kmip_id){.text = both[i]}, reason, 0, &destroyed, error);
+        status = kmip_retire(client, &both[i], reason, 0, &destroyed, error);
         if (status == KMIP_STATUS_OK) {
-            printf("destroyed %s\n", both[i]);
+            printf("destroyed %s\n", both[i].text);
             kmip_response_free(&destroyed);
         }
         kmip_item_free(reason);
@@ -158,8 +158,8 @@ done:
         common_retire(client, key);
         common_retire(client, rotated);
     }
-    free(key);
-    free(rotated);
+    common_free_id(key);
+    common_free_id(rotated);
     return status;
 }
 

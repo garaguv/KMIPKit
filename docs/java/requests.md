@@ -61,7 +61,8 @@ of each request and response says what each one is.
 ```java
 Item parameters = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
-    .tagLength(16) // in bytes: GCM needs it
+    .ivLength(96) // in bits
+    .tagLength(16) // in bytes: GCM needs both
     .randomIv(true) // the server makes the IV
     .cryptographicAlgorithm(CryptographicAlgorithm.AES)
     .item();
@@ -96,6 +97,10 @@ An identifier is a text the server chose. Where KMIP allows other forms, an
 | `Id.index(n)` | The nth identifier of the batch, counting from 0; a negative number counts back. | all |
 | `Id.reference(text)` | An object by a reference. | 3.0 |
 | `Id.name(text)` | An object by its *Name*. | 3.0 |
+
+A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing
+else back. So give the next call the `Id` of the response, and not its `text()`;
+if you store the text, store its `kind()` with it.
 
 An identifier that is missing (`null`) is refused by the shortcuts: it is never
 taken for the placeholder, which is said with
@@ -252,7 +257,7 @@ to write:
 
 | Structure | In Java |
 |---|---|
-| *Cryptographic Parameters* | `new CryptographicParameters().blockCipherMode(...).tagLength(16)...item()`: one setter per field, KMIP 3.0's too (refused before sending on an older connection). |
+| *Cryptographic Parameters* | `new CryptographicParameters().blockCipherMode(...).ivLength(96).tagLength(16)...item()`: one setter per field, KMIP 3.0's too (refused before sending on an older connection). |
 | *Revocation Reason* | `Structures.revocationReason(code)`, `Structures.revocationReason(code, message)` |
 | *Name* | `Structures.name(value)`, for `newAttribute` (in a list of attributes, `Attributes.addName`) |
 | *Attribute Reference*, of *Adjust Attribute* and *Delete Attribute* | `Structures.attributeReference(tag)`; for a vendor attribute, `Structures.attributeReference(new VendorAttributeName(vendor, name))`. From 1.5.0 on. |
@@ -264,6 +269,7 @@ to write:
 ```java
 Item gcm = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
+    .ivLength(96)
     .tagLength(16)
     .item();
 Item reason = Structures.revocationReason(RevocationReasonCode.KEY_COMPROMISE, "laptop lost");

@@ -41,11 +41,11 @@ it. The second method goes from an old key to the one that replaced it, with
 the link the server leaves.
 
 ```csharp
-static string PrepareNext(Client client, string key) =>
+static Id PrepareNext(Client client, Id key) =>
     client.ReKey(new ReKeyRequest()
         .WithUniqueIdentifier(key)
         .WithOffset((uint)TimeSpan.FromDays(1).TotalSeconds))
-        .UniqueIdentifier!.Text!;
+        .UniqueIdentifier!;
 
 // The key that replaced this one, or null if it is the last.
 static string? Replacement(Client client, string oldKey)

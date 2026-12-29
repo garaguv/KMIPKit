@@ -51,7 +51,7 @@ def example(client: Client) -> None:
     results = client.send_batch(batch)
 
     # A receipt remembers the operation, so each answer has its own type.
-    key = str(results.get(created).unique_identifier)
+    key = results.get(created).unique_identifier
     try:
         material = results.get(fetched).object.key_bytes(client.version)
         print(f"one message created {key} and returned its {len(material)} bytes")
@@ -62,7 +62,7 @@ def example(client: Client) -> None:
         raise
 
 
-def destroy(client: Client, key: str) -> None:
+def destroy(client: Client, key: str | Id) -> None:
     # 2. Each request has its own outcome. `send_batch` fails only if the
     #    message could not be exchanged; a request the server refuses is an
     #    error of that request alone. By default the server stops at the
@@ -254,7 +254,7 @@ results = client.send_batch(batch)
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*
 returned (AES-GCM has both), and the new ciphertext is
 kept with its own: without them neither opens. `gcm` is the *Cryptographic
-Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+Parameters* of the three: the mode, its *IV Length* and *Tag Length*, which GCM needs, and *Random
 IV*, for the server to make the IV.
 
 - **`batch.ephemeral(receipt)`** marks a request already added; a receipt

@@ -3,6 +3,7 @@ import io.github.kmipkit.CertifyResponse;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.CreateKeyPairResponse;
 import io.github.kmipkit.GetResponse;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.spec.CertificateType;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
@@ -58,7 +59,7 @@ public final class Certificate {
     }
 
     /** Gives the identifier of what was issued. */
-    static String example(Client client, String privateKey, String publicKey) {
+    static Id example(Client client, Id privateKey, Id publicKey) {
         client.activate(privateKey).send();
         client.activate(publicKey).send();
         String commonName = Common.uniqueName("certificate");
@@ -78,12 +79,12 @@ public final class Certificate {
                 .attribute(Item.text(Tag.CERTIFICATE_SUBJECT_O, "Example"))
                 .attribute(Item.text(Tag.CERTIFICATE_SUBJECT_C, "ES"));
         }
-        String certificate = certify.send().uniqueIdentifier().text();
+        Id certificate = certify.send().uniqueIdentifier();
         System.out.println("issued certificate " + certificate);
         return certificate;
     }
 
-    static void show(Client client, String certificate) {
+    static void show(Client client, Id certificate) {
         // A certificate is a managed object like a key: Get returns it, in DER.
         GetResponse got = client.get(certificate).send();
         if (got.objectType() != ObjectType.CERTIFICATE) {
@@ -98,9 +99,9 @@ public final class Certificate {
             .usage(CryptographicUsageMask.SIGN | CryptographicUsageMask.CERTIFICATE_SIGN,
                 CryptographicUsageMask.VERIFY)
             .send();
-        String privateKey = pair.privateKeyUniqueIdentifier().text();
-        String publicKey = pair.publicKeyUniqueIdentifier().text();
-        String certificate = null;
+        Id privateKey = pair.privateKeyUniqueIdentifier();
+        Id publicKey = pair.publicKeyUniqueIdentifier();
+        Id certificate = null;
         try {
             certificate = example(client, privateKey, publicKey);
             show(client, certificate);

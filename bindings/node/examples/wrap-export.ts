@@ -6,10 +6,12 @@
 //
 //     node wrap-export.ts
 
-import type { Client, Item } from 'kmipkit';
+import type { Client, Identifier, Item } from 'kmipkit';
 import {
+  Attributes,
   BlockCipherMode,
   CryptographicAlgorithm,
+  cryptographicParameters,
   CryptographicUsageMask,
   EncodingOption,
   Tag,
@@ -19,17 +21,21 @@ import {
 
 import { createAesKey, nameOf, retire, run, uniqueName } from './_common.ts';
 
-/** How to wrap: encrypt the key bytes with the wrapping key, using AES Key Wrap (RFC 3394), the
- * algorithm made for this. */
-function specification(wrappingKey: string): Item {
+/** AES Key Wrap (RFC 3394), the algorithm made for wrapping keys. A server wraps only as the
+ * *Cryptographic Parameters* of the wrapping key say (KMIP 2.1, *Key Wrapping Specification*), so the
+ * key is made with them. */
+const KEY_WRAP = {
+  blockCipherMode: BlockCipherMode.NISTKEYWRAP,
+  cryptographicAlgorithm: CryptographicAlgorithm.AES,
+};
+
+/** How to wrap: encrypt the key bytes with the wrapping key. */
+function specification(wrappingKey: Identifier): Item {
   return types.keyWrappingSpecification.toItem({
     wrappingMethod: WrappingMethod.ENCRYPT,
     encryptionKeyInformation: {
       uniqueIdentifier: wrappingKey,
-      cryptographicParameters: {
-        blockCipherMode: BlockCipherMode.NISTKEYWRAP,
-        cryptographicAlgorithm: CryptographicAlgorithm.AES,
-      },
+      cryptographicParameters: KEY_WRAP,
     },
     // Wrap the key bytes alone, not a TTLV structure around them: what any
     // other implementation of RFC 3394 unwraps.
@@ -37,7 +43,11 @@ function specification(wrappingKey: string): Item {
   });
 }
 
-async function example(client: Client, wrappingKey: string, dataKey: string): Promise<void> {
+async function example(
+  client: Client,
+  wrappingKey: Identifier,
+  dataKey: Identifier,
+): Promise<void> {
   await client.activate(wrappingKey);
   await client.activate(dataKey);
 
@@ -64,15 +74,16 @@ async function example(client: Client, wrappingKey: string, dataKey: string): Pr
 }
 
 await run(async (client) => {
-  let wrappingKey: string | undefined;
-  let dataKey: string | undefined;
+  let wrappingKey: Identifier | undefined;
+  let dataKey: Identifier | undefined;
   try {
     // The wrapping key: it may wrap and unwrap other keys, nothing else.
-    wrappingKey = await createAesKey(
-      client,
-      uniqueName('wrapping'),
-      CryptographicUsageMask.WRAP_KEY | CryptographicUsageMask.UNWRAP_KEY,
-    );
+    const created = await client.createAesKey(256, {
+      name: uniqueName('wrapping'),
+      usage: CryptographicUsageMask.WRAP_KEY | CryptographicUsageMask.UNWRAP_KEY,
+      attributes: new Attributes(cryptographicParameters(KEY_WRAP)),
+    });
+    wrappingKey = created.uniqueIdentifier;
     // The key to take out.
     dataKey = await createAesKey(
       client,

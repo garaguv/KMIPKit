@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from _common import create_aes_key, options, report, retire, unique_name
 
-from kmipkit import CryptographicParameters, KmipError, Pool, Retry
+from kmipkit import CryptographicParameters, Id, KmipError, Pool, Retry
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
@@ -29,10 +29,11 @@ CONNECTIONS = 3
 MESSAGES = 10
 
 
-def work(pool: Pool, key: str, number: int) -> None:
+def work(pool: Pool, key: str | Id, number: int) -> None:
     parameters = CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,
-        tag_length=16,  # in bytes: GCM needs it
+        iv_length=96,  # in bits
+        tag_length=16,  # in bytes: GCM needs both
         random_iv=True,  # the server makes the IV
         cryptographic_algorithm=CryptographicAlgorithm.AES,
     ).to_item()
@@ -59,7 +60,7 @@ def example() -> None:
     settings = options()
     settings.retry = Retry(attempts=3, delay_ms=100)
     with Pool(settings, CONNECTIONS) as pool:
-        key: str | None = None
+        key: str | Id | None = None
         try:
             with pool.get() as client:
                 key = create_aes_key(

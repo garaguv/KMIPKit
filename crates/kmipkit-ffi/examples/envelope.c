@@ -15,7 +15,7 @@
 
 #include "common.h"
 
-static kmip_status example(kmip_client *client, const char *key, kmip_error **error)
+static kmip_status example(kmip_client *client, kmip_id key, kmip_error **error)
 {
     const char iban[] = "ES91 2100 0418 4502 0005 1332";
     const char context[] = "table=users;column=iban";
@@ -24,7 +24,7 @@ static kmip_status example(kmip_client *client, const char *key, kmip_error **er
     kmip_buffer opened = KMIP_BUFFER_INIT;
     kmip_sealed_info *info = NULL;
 
-    kmip_status status = kmip_envelope_new(&(kmip_id){.text = key}, &envelope, error);
+    kmip_status status = kmip_envelope_new(&key, &envelope, error);
     if (status != KMIP_STATUS_OK) {
         return status;
     }
@@ -40,7 +40,7 @@ static kmip_status example(kmip_client *client, const char *key, kmip_error **er
         goto done;
     }
     printf("%zu bytes sealed to %zu, under the KMS key %s\n", sizeof iban - 1, sealed.len,
-           strcmp(info->key, key) == 0 ? "created here" : info->key);
+           strcmp(info->key, key.text) == 0 ? "created here" : info->key);
 
     /* One Decrypt of the KMS; the data is erased when the buffer is freed. */
     status = kmip_envelope_open(envelope, client, sealed.data, sealed.len,
@@ -104,14 +104,14 @@ static void count_calls(void *calls, const kmip_event *event)
 /* A program that seals many values: they share a data key for up to 1000
  * values, 16 MiB or 5 minutes, and the keys it opened are kept as long. What
  * that costs in safety is in docs/envelope.md. */
-static kmip_status many_values(kmip_client *client, const char *key, kmip_error **error)
+static kmip_status many_values(kmip_client *client, kmip_id key, kmip_error **error)
 {
     const uint8_t iban[] = "ES91 2100 0418";
     const uint64_t minutes = 5 * 60 * 1000;
     kmip_envelope *envelope = NULL;
     int calls = 0;
 
-    kmip_status status = kmip_envelope_new(&(kmip_id){.text = key}, &envelope, error);
+    kmip_status status = kmip_envelope_new(&key, &envelope, error);
     if (status == KMIP_STATUS_OK) {
         status = kmip_envelope_set_reuse_data_key(envelope, 1000, minutes, error);
     }
@@ -150,13 +150,13 @@ static kmip_status many_values(kmip_client *client, const char *key, kmip_error 
 }
 
 /* Writes `files`, each sealed with the KMS key `old`. */
-static kmip_status seal_files(kmip_client *client, const char *old, char files[2][160],
+static kmip_status seal_files(kmip_client *client, kmip_id old, char files[2][160],
                               kmip_error **error)
 {
     const char backup[] = "a backup";
     const char context[] = "backups";
     kmip_envelope *envelope = NULL;
-    kmip_status status = kmip_envelope_new(&(kmip_id){.text = old}, &envelope, error);
+    kmip_status status = kmip_envelope_new(&old, &envelope, error);
     for (int index = 0; status == KMIP_STATUS_OK && index < 2; index++) {
         kmip_buffer sealed = KMIP_BUFFER_INIT;
         status = kmip_envelope_seal(envelope, client, (const uint8_t *)backup, sizeof backup - 1,
@@ -177,7 +177,7 @@ static kmip_status seal_files(kmip_client *client, const char *old, char files[2
 
 /* After a rotation of the KMS key: sealed files move from the `old` key to
  * the `new_key`, in place. Only the data keys are encrypted again. */
-static kmip_status rotate_files(kmip_client *client, const char *old, const char *new_key,
+static kmip_status rotate_files(kmip_client *client, kmip_id old, kmip_id new_key,
                                 kmip_error **error)
 {
     /* The folder of the files; a real program has its own. */
@@ -197,10 +197,10 @@ static kmip_status rotate_files(kmip_client *client, const char *old, const char
     kmip_status status = seal_files(client, old, files, error);
     /* The new key seals; the old one is still accepted, to open what it sealed. */
     if (status == KMIP_STATUS_OK) {
-        status = kmip_envelope_new(&(kmip_id){.text = new_key}, &envelope, error);
+        status = kmip_envelope_new(&new_key, &envelope, error);
     }
     if (status == KMIP_STATUS_OK) {
-        status = kmip_envelope_accept(envelope, &(kmip_id){.text = old}, error);
+        status = kmip_envelope_accept(envelope, &old, error);
     }
     if (status == KMIP_STATUS_OK) {
         status = kmip_envelope_rewrap_files(envelope, client, paths, 2, &report, error);
@@ -226,7 +226,7 @@ static kmip_status rotate_files(kmip_client *client, const char *old, const char
 }
 
 /* An Active AES key that may Encrypt and Decrypt: a KMS key. */
-static kmip_status kms_key(kmip_client *client, const char *what, char **key, kmip_error **error)
+static kmip_status kms_key(kmip_client *client, const char *what, kmip_id *key, kmip_error **error)
 {
     char name[64];
     common_unique_name(name, sizeof name, what);
@@ -241,8 +241,8 @@ static kmip_status kms_key(kmip_client *client, const char *what, char **key, km
 
 static kmip_status with_key(kmip_client *client, kmip_error **error)
 {
-    char *key = NULL;
-    char *new_key = NULL;
+    kmip_id key = {0};
+    kmip_id new_key = {0};
     kmip_status status = kms_key(client, "envelope", &key, error);
     if (status == KMIP_STATUS_OK) {
         status = example(client, key, error);
@@ -256,14 +256,14 @@ static kmip_status with_key(kmip_client *client, kmip_error **error)
     if (status == KMIP_STATUS_OK) {
         status = rotate_files(client, key, new_key, error);
     }
-    if (new_key != NULL) {
+    if (new_key.text != NULL) {
         common_retire(client, new_key);
     }
-    if (key != NULL) {
+    if (key.text != NULL) {
         common_retire(client, key);
     }
-    free(new_key);
-    free(key);
+    common_free_id(new_key);
+    common_free_id(key);
     return status;
 }
 

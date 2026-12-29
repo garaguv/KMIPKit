@@ -64,7 +64,8 @@ read-only properties, value equality (`IEquatable<T>`), and non-mutating
 ```csharp
 Item parameters = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
-    .WithTagLength(16) // in bytes: GCM needs it
+    .WithIvLength(96) // in bits
+    .WithTagLength(16) // in bytes: GCM needs both
     .WithRandomIv(true) // the server makes the IV
     .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
     .ToItem();
@@ -101,6 +102,10 @@ provides static factories:
 | `Id.Index(n)` | The nth identifier in a batch, counting from 0; a negative number counts back (`IdKind.Index`). | all |
 | `Id.Reference(text)` | A KMIP 3.0 Reference (`IdKind.Reference`). | 3.0 |
 | `Id.Name(text)` | A KMIP 3.0 Name Reference (`IdKind.Name`). | 3.0 |
+
+A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing
+else back. So give the next call the `Id` of the response, and not its `Text`; if
+you store the text, store its `Kind` with it.
 
 An identifier that is missing (`null`) is refused by the shortcuts: it is never
 taken for the placeholder, which is said with `Id.Placeholder()`. An empty text
@@ -249,7 +254,7 @@ tags by hand:
 
 | Structure | In C# |
 |---|---|
-| *Cryptographic Parameters* | `new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`: properties and `With...` setters for all fields, including KMIP 3.0 fields. |
+| *Cryptographic Parameters* | `new CryptographicParameters().WithBlockCipherMode(...).WithIvLength(96).WithTagLength(16).ToItem()`: properties and `With...` setters for all fields, including KMIP 3.0 fields. |
 | *Revocation Reason* | `Structures.RevocationReason(code, message)` |
 | *Name* | `Structures.Name(value)` (for `AddAttribute`/`SetAttribute`; inside `Attributes`, use `AddName`) |
 | *Attribute Reference* | `Structures.AttributeReference(attributeTag)` |
@@ -261,6 +266,7 @@ tags by hand:
 ```csharp
 Item gcm = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
+    .WithIvLength(96)
     .WithTagLength(16)
     .ToItem();
 Item reason = Structures.RevocationReason(RevocationReasonCode.KeyCompromise, "laptop lost");

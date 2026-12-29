@@ -527,7 +527,8 @@ recipe changes, a migration replaces the key:
 
 If the key is what the recipe says already, nothing is done. Of a pair, both
 keys are looked at, and both are replaced: each has to lead to the other by
-its link. An object of another type, or a key whose mark names
+its link, which in KMIP 3.0 may say the *Name* of the other in place of its identifier. An
+object of another type, or a key whose mark names
 another recipe in force, is refused.
 
 **Look at the problems of the answer**, as after a rotation. Once there is a
@@ -609,7 +610,8 @@ way with Cosmian KMS 5.30.0.
   is an error.
 - GCM, CCM, CTR, ChaCha20 and, from 1.6.0 on, OFB and CFB need an IV that is never used twice with a
   key. If the server does not give the one it used, it is an error: ask for *Random IV*
-  in the parameters, and with GCM say the *Tag Length* too, which KMIP demands.
+  in the parameters, and with GCM say the *IV Length*, in bits, and the *Tag Length*, in
+  bytes, too, which KMIP demands.
 - New data shorter than the old allows is an error.
 - A mode that does not authenticate (CBC, CTR) decrypts to something also
   with a wrong IV, and nobody can tell. Give the data whole.

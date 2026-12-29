@@ -21,8 +21,8 @@ Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*).
 on) is whether it is closed.
 
 ```go
-func sealIBAN(client *kmipkit.Client, key string, iban []byte) ([]byte, error) {
-	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
+func sealIBAN(client *kmipkit.Client, key kmipkit.ID, iban []byte) ([]byte, error) {
+	envelope, err := kmipkit.NewEnvelope(key)
 	if err != nil {
 		return nil, err
 	}
@@ -120,8 +120,8 @@ else these settings cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
 
 ```go
-func busyEnvelope(key string) (*kmipkit.Envelope, error) {
-	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
+func busyEnvelope(key kmipkit.ID) (*kmipkit.Envelope, error) {
+	envelope, err := kmipkit.NewEnvelope(key)
 	if err != nil {
 		return nil, err
 	}

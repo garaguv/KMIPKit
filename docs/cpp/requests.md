@@ -49,7 +49,9 @@ a request written with its fields, a field that needs an `Id` and has none
 (`Id{}`) is refused before it is sent.
 
 `Id::by_name(name)` and `Id::reference(name)` are the two of KMIP 3.0: the
-object that has that *Name*, and a reference.
+object that has that *Name*, and a reference. A server of KMIP 3.0 may name its objects by a
+*Reference* in its answers, and take nothing else back. So give the next call the `Id` of the
+response, and not its `text`; if you store the text, store its `kind` with it.
 
 In the same way, the data of a cryptographic operation in a batch can be what
 an earlier operation gave: `OperationData::output_of(spec::Data::Decrypt)`, or
@@ -134,6 +136,7 @@ auto item = kmipkit::Item::structure(
         kmipkit::Item::enumeration(
             kmipkit::spec::Tag::BlockCipherMode,
             static_cast<std::uint32_t>(kmipkit::spec::BlockCipherMode::GCM)),
+        kmipkit::Item::integer(kmipkit::spec::Tag::IVLength, 96),
         kmipkit::Item::integer(kmipkit::spec::Tag::TagLength, 16),
     });
 ```

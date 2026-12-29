@@ -317,7 +317,7 @@ static kmip_status use(kmip_client *client, kmip_error **error)
 {
     char name[64];
     common_unique_name(name, sizeof name, "profiles");
-    char *key = NULL;
+    kmip_id key = {0};
     kmip_status status = common_create_aes_key(
         client, name, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT | KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT,
         &key, error);
@@ -331,7 +331,7 @@ static kmip_status use(kmip_client *client, kmip_error **error)
      * (KMIP_UNREADABLE_ATTRIBUTES_KEEP), whatever the server's profile says.
      */
     kmip_get_request get = KMIP_GET_REQUEST_INIT;
-    get.unique_identifier.text = key;
+    get.unique_identifier = key;
     get.key_format_type = KMIP_KEY_FORMAT_TYPE_RAW;
     kmip_call call = KMIP_CALL_INIT;
     call.unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP;
@@ -347,7 +347,7 @@ static kmip_status use(kmip_client *client, kmip_error **error)
         kmip_response_free(&got);
     }
     common_retire(client, key);
-    free(key);
+    common_free_id(key);
     return status;
 }
 

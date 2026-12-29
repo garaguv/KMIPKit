@@ -68,6 +68,10 @@ value the connection's KMIP version does not have is refused with kind
 | `Placeholder(..)` | An object produced earlier in the same batch; `Identifier::placeholder()` is the *ID Placeholder* ([batches](batches.md)). | all |
 | `Index(n)` | The *n*th unique identifier of the response, counting from zero; negative values count back from the current batch item. | all |
 
+A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing
+else back. So give the next call the `Identifier` of the response, and not its
+`to_string()`; if you store the text, store which variant it was.
+
 A variant the connection's version does not have is refused before it is
 sent.
 

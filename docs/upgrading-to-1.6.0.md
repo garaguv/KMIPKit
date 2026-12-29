@@ -79,6 +79,8 @@ Of a central server, inside a program or `kmipkit-agility-server`:
 | Kubernetes | A `secretData` that was in the KMS already must have the type and the value of its Secret, or the reason is `Mismatch` | Make them the same |
 | Kubernetes | With `deletionPolicy: Destroy`, a resource stays while its object is in the KMS without its name: `Renamed` | Destroy the object, give it its name back, or set `Retain` |
 | Spring Boot | A secret with `#{` in it is an error in an `@Value` and in `Environment.getProperty` | Bind it with `@ConfigurationProperties` ([the starter](java/spring-boot.md)) |
+| Rust | A text of a request with a zero byte is refused, and nothing is sent, as in the other languages: an identifier, a link, a name, a credential, a correlation value. In C a text ends there, and would name another object | Use a text without it. To send one all the same, [make the item](rust/requests.md) |
+| Python and Node.js | Two items (`==`, `equals`) are compared by their tags, types and bytes, as in the other languages, and not as TTLV writes them. A *Big Integer* of `01` is no longer equal to one of `00 01`. This is no stricter check but an exception, decided by the owner because nobody uses the library in production yet | To compare as before, compare `encode()`. To compare the numbers in Python, `int.from_bytes(item.get_bytes(), "big", signed=True)` |
 | Go | `WithReplacing(nil)` and `WithWrapping(nil)` are refused when the request is sent | Leave the option out |
 | Go | An `Item` of type Integer, Enumeration or Interval whose `Number` does not fit in 32 bits is refused when it is sent | Send a number that fits |
 

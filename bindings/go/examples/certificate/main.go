@@ -42,12 +42,12 @@ func cosmianSubject(commonName string) *kmipkit.Item {
 }
 
 // example gives the identifier of what was issued, even when it fails later.
-func example(ctx context.Context, client *kmipkit.Client, privateKey, publicKey string) (string, error) {
+func example(ctx context.Context, client *kmipkit.Client, privateKey, publicKey kmipkit.ID) (kmipkit.ID, error) {
 	if err := common.Activate(ctx, client, privateKey); err != nil {
-		return "", err
+		return kmipkit.ID{}, err
 	}
 	if err := common.Activate(ctx, client, publicKey); err != nil {
-		return "", err
+		return kmipkit.ID{}, err
 	}
 	commonName := common.UniqueName("certificate")
 
@@ -67,15 +67,15 @@ func example(ctx context.Context, client *kmipkit.Client, privateKey, publicKey 
 			kmipkit.WithAttribute(kmipkit.Text(kmipkit.TagCertificateSubjectO, "Example")),
 			kmipkit.WithAttribute(kmipkit.Text(kmipkit.TagCertificateSubjectC, "ES")))
 	}
-	certified, err := client.Certify(ctx, kmipkit.NewCertifyRequest(kmipkit.TextID(publicKey), subject...))
+	certified, err := client.Certify(ctx, kmipkit.NewCertifyRequest(publicKey, subject...))
 	if err != nil {
-		return "", err
+		return kmipkit.ID{}, err
 	}
-	certificate := certified.UniqueIdentifier.Text
+	certificate := certified.UniqueIdentifier
 	fmt.Printf("issued certificate %s\n", certificate)
 
 	// A certificate is a managed object like a key: Get returns it, in DER.
-	got, err := client.Get(ctx, kmipkit.NewGetRequest(kmipkit.TextID(certificate)))
+	got, err := client.Get(ctx, kmipkit.NewGetRequest(certificate))
 	if err != nil {
 		return certificate, err
 	}
@@ -93,8 +93,8 @@ func withKeyPair(ctx context.Context, client *kmipkit.Client) error {
 	if err != nil {
 		return err
 	}
-	privateKey := pair.PrivateKeyUniqueIdentifier.Text
-	publicKey := pair.PublicKeyUniqueIdentifier.Text
+	privateKey := pair.PrivateKeyUniqueIdentifier
+	publicKey := pair.PublicKeyUniqueIdentifier
 	certificate, err := example(ctx, client, privateKey, publicKey)
 	common.Retire(ctx, client, certificate)
 	common.Retire(ctx, client, privateKey)

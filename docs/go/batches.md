@@ -63,13 +63,13 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	}
 	key := created.UniqueIdentifier
 	if err := results.Err(get); err != nil {
-		common.Retire(ctx, client, key.Text)
+		common.Retire(ctx, client, key)
 		return err
 	}
 	defer fetched.Wipe()
 	bytes, err := kmipkit.ObjectKeyBytes(fetched.Object, client.Version())
 	if err != nil {
-		common.Retire(ctx, client, key.Text)
+		common.Retire(ctx, client, key)
 		return err
 	}
 	defer bytes.Wipe()
@@ -91,14 +91,14 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	}
 	results, err = client.SendBatch(ctx, batch)
 	if err != nil {
-		common.Retire(ctx, client, key.Text)
+		common.Retire(ctx, client, key)
 		return err
 	}
 	fmt.Println("destroy:", outcome(results.Err(destroy)))
 	fmt.Println("get after destroy:", outcome(results.Err(getAgain)))
 	// The key must be gone whatever the second request said.
 	if err := results.Err(destroy); err != nil {
-		common.Retire(ctx, client, key.Text)
+		common.Retire(ctx, client, key)
 		return err
 	}
 	return nil
@@ -316,7 +316,7 @@ func reencryptOnce(ctx context.Context, client *kmipkit.Client, gcm *kmipkit.Ite
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*
 returned (AES-GCM has both), and the new ciphertext is
 kept with its own: without them neither opens. `gcm` is the *Cryptographic
-Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+Parameters* of the three: the mode, its *IV Length* and *Tag Length*, which GCM needs, and *Random
 IV*, for the server to make the IV.
 
 - **`batch.Ephemeral(receipt)`** marks a request already added; a receipt

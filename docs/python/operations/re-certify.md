@@ -23,10 +23,13 @@ Renews a certificate: same key, same subject, new dates. `certificate_id` is
 the identifier of the one that is going to expire.
 
 ```python
-def renew(certificate_id: str) -> str:
+from kmipkit import Id
+
+
+def renew(certificate_id: str | Id) -> str | Id:
     renewed = client.re_certify(unique_identifier=certificate_id)
     print(f"{certificate_id} is replaced by {renewed.unique_identifier}")
-    return str(renewed.unique_identifier)
+    return renewed.unique_identifier
 ```
 
 The *Name* moves to the new certificate, and the server links the two.
@@ -39,7 +42,7 @@ and finds which one is the current one by following the links to the last.
 ```python
 from datetime import timedelta
 
-from kmipkit import Item
+from kmipkit import Id, Item
 from kmipkit.constants import CertificateRequestType, LinkType
 
 
@@ -62,14 +65,14 @@ def newest(identifier: str) -> str:
     return identifier
 
 
-def renew_next_week(certificate_id: str, request_der: bytes) -> str:
+def renew_next_week(certificate_id: str, request_der: bytes) -> str | Id:
     renewed = client.re_certify(
         unique_identifier=newest(certificate_id),
         certificate_request_type=CertificateRequestType.PKCS_10,
         certificate_request_value=request_der,
         offset=int(timedelta(days=7).total_seconds()),
     )
-    return str(renewed.unique_identifier)
+    return renewed.unique_identifier
 ```
 
 KMIP says to renew a certificate only once, because its *Name* goes to the

@@ -40,18 +40,18 @@ void write(const std::filesystem::path& path, const std::vector<std::uint8_t>& b
 /// The key to take to the cloud, removed at the end whatever happens; yours is there already.
 struct Key {
     Client& client;
-    std::string id;
+    Id id;
 
     explicit Key(Client& owner)
         : client(owner),
-          id(owner.create_aes_key(256).usage(Mask::Encrypt | Mask::Decrypt).send().unique_identifier.text) {}
+          id(owner.create_aes_key(256).usage(Mask::Encrypt | Mask::Decrypt).send().unique_identifier) {}
     Key(const Key&) = delete;
     Key& operator=(const Key&) = delete;
     ~Key() {
         try {
             client.retire(id, examples::revocation_reason());
         } catch (const std::exception& error) {
-            std::cerr << "could not destroy " << examples::escaped(id) << ": "
+            std::cerr << "could not destroy " << examples::escaped(id.text) << ": "
                       << examples::escaped(error.what()) << '\n';
         }
     }

@@ -111,10 +111,10 @@ Item subject = new Cosmian.CertificateAttributes()
     .subjectO("Example")
     .subjectC("ES")
     .item();
-String issued = client.certify(new CertifyRequest()
+Id issued = client.certify(new CertifyRequest()
         .uniqueIdentifier(publicKey)
         .attributes(new Attributes().addItem(subject)))
-    .uniqueIdentifier().text();
+    .uniqueIdentifier();
 ```
 
 `Cosmian.CertificateAttributes.subject(commonName)` is the common name alone.

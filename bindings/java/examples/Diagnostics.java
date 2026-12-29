@@ -59,7 +59,7 @@ public final class Diagnostics {
         //    has the same: client.createAesKey(256).preview() and .validate().)
         System.out.println("--- what would be sent ---\n" + client.previewRequest(create));
         client.validateRequest(create);
-        String key = client.send(create).uniqueIdentifier().text();
+        Id key = client.send(create).uniqueIdentifier();
         try {
             // Something this version of KMIP does not have is found without
             // the server: before KMIP 3.0 an object cannot be fetched by its name.

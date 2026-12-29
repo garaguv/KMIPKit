@@ -19,7 +19,7 @@ import textwrap
 
 from _common import options, retire, run, unique_name
 
-from kmipkit import Attributes, Client, Item
+from kmipkit import Attributes, Client, Id, Item
 from kmipkit.constants import (
     CertificateType,
     CryptographicAlgorithm,
@@ -53,7 +53,7 @@ def print_pem(der: bytes) -> None:
     print("-----END CERTIFICATE-----")
 
 
-def example(client: Client, private_key: str, public_key: str) -> str:
+def example(client: Client, private_key: str | Id, public_key: str | Id) -> str | Id:
     """Gives the identifier of what was issued."""
     client.activate(private_key)
     client.activate(public_key)
@@ -76,12 +76,12 @@ def example(client: Client, private_key: str, public_key: str) -> str:
             .add_text(Tag.CERTIFICATE_SUBJECT_C, "ES")
         )
     certified = client.certify(public_key, attributes=attributes)
-    certificate = str(certified.unique_identifier)
+    certificate = certified.unique_identifier
     print(f"issued certificate {certificate}")
     return certificate
 
 
-def show(client: Client, certificate: str) -> None:
+def show(client: Client, certificate: str | Id) -> None:
     # A certificate is a managed object like a key: Get returns it, in DER.
     got = client.get(certificate)
     if got.object_type != ObjectType.CERTIFICATE:
@@ -101,9 +101,9 @@ def with_key_pair(client: Client) -> None:
             CryptographicUsageMask.VERIFY,
         ),
     )
-    private_key = str(pair.private_key_unique_identifier)
-    public_key = str(pair.public_key_unique_identifier)
-    certificate: str | None = None
+    private_key = pair.private_key_unique_identifier
+    public_key = pair.public_key_unique_identifier
+    certificate: str | Id | None = None
     try:
         certificate = example(client, private_key, public_key)
         show(client, certificate)

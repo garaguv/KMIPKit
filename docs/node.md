@@ -22,7 +22,8 @@ try {
   await client.activate(key); // a new key is Pre-Active: it encrypts nothing yet
   const gcm = cryptographicParameters({
     blockCipherMode: BlockCipherMode.GCM,
-    tagLength: 16, // in bytes: GCM needs it
+    ivLength: 96, // in bits
+    tagLength: 16, // in bytes: GCM needs both
     randomIv: true, // the server makes the IV
   });
   const encrypted = await client.encrypt(key, Buffer.from('the data'), {

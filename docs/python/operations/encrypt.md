@@ -34,6 +34,7 @@ gcm = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
     cryptographic_algorithm=CryptographicAlgorithm.AES,
     random_iv=True,  # the server makes a new IV for each call
+    iv_length=96,
     tag_length=16,
 )
 encrypted = client.encrypt(key, b"order 1234", cryptographic_parameters=gcm.to_item())
@@ -65,6 +66,7 @@ def encrypt_file(source: Path, target: Path) -> tuple[bytes, bytes]:
         block_cipher_mode=BlockCipherMode.GCM,
         cryptographic_algorithm=CryptographicAlgorithm.AES,
         random_iv=True,
+        iv_length=96,
         tag_length=16,
     )
     iv = tag = correlation_value = None

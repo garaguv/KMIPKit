@@ -2,6 +2,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.ConnectionMode;
 import io.github.kmipkit.Event;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
@@ -187,8 +188,8 @@ final class Common {
      * {@code usage} says (CryptographicUsageMask), and gives its identifier.
      * KeyLifecycle.java does the same step by step.
      */
-    static String createAesKey(Client client, String name, int usage) {
-        return client.createAesKey(256).name(name).usage(usage).send().uniqueIdentifier().text();
+    static Id createAesKey(Client client, String name, int usage) {
+        return client.createAesKey(256).name(name).usage(usage).send().uniqueIdentifier();
     }
 
     /**
@@ -197,7 +198,7 @@ final class Common {
      * is Active, then destroys it. KeyLifecycle.java shows it too. Null is
      * accepted: an object that was never created.
      */
-    static void retire(Client client, String identifier) {
+    static void retire(Client client, Id identifier) {
         if (identifier == null) {
             return;
         }

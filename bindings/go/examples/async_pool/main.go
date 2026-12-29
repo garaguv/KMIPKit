@@ -37,15 +37,16 @@ type task struct {
 	message int
 }
 
-func (t *task) request(key string, gcm kmipkit.CryptographicOption) *kmipkit.EncryptRequest {
-	return kmipkit.NewEncryptRequest(kmipkit.TextID(key), fmt.Appendf(nil, "message %d of task %d", t.message, t.number), gcm)
+func (t *task) request(key kmipkit.ID, gcm kmipkit.CryptographicOption) *kmipkit.EncryptRequest {
+	return kmipkit.NewEncryptRequest(key, fmt.Appendf(nil, "message %d of task %d", t.message, t.number), gcm)
 }
 
-func encryptAll(pool *kmipkit.AsyncPool, key string) error {
-	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
+func encryptAll(pool *kmipkit.AsyncPool, key kmipkit.ID) error {
+	ivLength, tagLength, randomIV := int32(96), int32(16), true // in bits and in bytes: GCM needs both; and the server makes the IV
 	gcm := kmipkit.WithParameters(kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 		RandomIV:               &randomIV,
 	}.Item())
@@ -120,14 +121,14 @@ func example(ctx context.Context) (err error) {
 	if err != nil {
 		return err
 	}
-	key := created.UniqueIdentifier.Text
+	key := created.UniqueIdentifier
 	defer func() {
 		// Remove the key, whatever happened and whatever state it is in.
-		if _, failed := pool.Retire(ctx, kmipkit.TextID(key), common.RevocationReason("")); failed != nil {
+		if _, failed := pool.Retire(ctx, key, common.RevocationReason("")); failed != nil {
 			err = errors.Join(err, failed)
 		}
 	}()
-	if _, err := pool.Activate(ctx, kmipkit.NewActivateRequest(kmipkit.TextID(key))); err != nil {
+	if _, err := pool.Activate(ctx, kmipkit.NewActivateRequest(key)); err != nil {
 		return err
 	}
 

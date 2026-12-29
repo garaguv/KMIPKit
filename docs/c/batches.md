@@ -184,14 +184,14 @@ program:
 <!-- c-example: crates/kmipkit-ffi/examples/reencrypt.c#batch -->
 ```c
 kmip_decrypt_request decrypt = KMIP_DECRYPT_REQUEST_INIT;
-decrypt.unique_identifier.text = old_key;
+decrypt.unique_identifier = old_key;
 decrypt.cryptographic_parameters = gcm;
 decrypt.data.data = stored.data.data;
 decrypt.data.len = stored.data.len;
 decrypt.iv_counter_nonce = stored.iv_counter_nonce;
 decrypt.authenticated_encryption_tag = stored.authenticated_encryption_tag;
 kmip_encrypt_request again = KMIP_ENCRYPT_REQUEST_INIT;
-again.unique_identifier.text = new_key;
+again.unique_identifier = new_key;
 again.cryptographic_parameters = gcm;
 again.data.kind = KMIP_DATA_OUTPUT_OF;
 again.data.number = (int32_t)KMIP_DATA_DECRYPT;
@@ -216,7 +216,7 @@ kmip_batch_free(batch);
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*
 returned (AES-GCM has both), and the new ciphertext is
 kept with its own: without them neither opens. `gcm` is the *Cryptographic
-Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+Parameters* of the three: the mode, its *IV Length* and *Tag Length*, which GCM needs, and *Random
 IV*, for the server to make the IV.
 
 - **`kmip_batch_set_ephemeral(batch, receipt, &error)`** marks a request

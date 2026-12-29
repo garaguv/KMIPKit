@@ -115,7 +115,7 @@ native worker thread.
 static async Task CreateManyAsync(ClientOptions options, CreateRequest request, CancellationToken ct)
 {
     await using AsyncPool pool = await AsyncPool.OpenAsync(options, size: 4, ct);
-    var tasks = new List<Task<string>>();
+    var tasks = new List<Task<Id>>();
     for (int i = 0; i < 100; i++)
     {
         tasks.Add(CreateAndDestroyAsync(pool, request, ct));
@@ -123,11 +123,11 @@ static async Task CreateManyAsync(ClientOptions options, CreateRequest request, 
     await Task.WhenAll(tasks);
 }
 
-static async Task<string> CreateAndDestroyAsync(AsyncPool pool, CreateRequest request, CancellationToken ct)
+static async Task<Id> CreateAndDestroyAsync(AsyncPool pool, CreateRequest request, CancellationToken ct)
 {
     CreateResponse created = await pool.CreateAsync(request, ct);
     DestroyResponse destroyed = await pool.Destroy(created.UniqueIdentifier!).Send();
-    return destroyed.UniqueIdentifier!.Text!;
+    return destroyed.UniqueIdentifier!;
 }
 ```
 

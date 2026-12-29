@@ -14,6 +14,7 @@ import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jwt.proc.DefaultJWTProcessor;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.CreateKeyPairResponse;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.JwsKey;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Structures;
@@ -38,11 +39,11 @@ public final class JwtExample {
     private JwtExample() {}
 
     /** What was made, the last first, to remove it at the end whatever happens. */
-    private static final Deque<String> MADE = new ArrayDeque<>();
+    private static final Deque<Id> MADE = new ArrayDeque<>();
 
     // [signer]
     /** Signs the tokens of Nimbus with a private key of the KMS: one <em>Sign</em> for each. */
-    record KmsSigner(Client client, String privateKey, JwsKey key) implements JWSSigner {
+    record KmsSigner(Client client, Id privateKey, JwsKey key) implements JWSSigner {
         @Override
         public Base64URL sign(JWSHeader header, byte[] signingInput) throws JOSEException {
             if (!supportedJWSAlgorithms().contains(header.getAlgorithm())) {
@@ -72,8 +73,8 @@ public final class JwtExample {
         CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.EC, 256)
             .attribute(Structures.cryptographicDomainParameters(RecommendedCurve.P_256, 0))
             .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY).send();
-        String privateKey = pair.privateKeyUniqueIdentifier().text();
-        String publicKey = pair.publicKeyUniqueIdentifier().text();
+        Id privateKey = pair.privateKeyUniqueIdentifier();
+        Id publicKey = pair.publicKeyUniqueIdentifier();
         MADE.push(privateKey);
         MADE.push(publicKey);
         client.activate(privateKey).send();

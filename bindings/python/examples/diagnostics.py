@@ -63,7 +63,7 @@ def example(client: Client) -> None:
     #    written in the KMIP version of the connection.
     print(f"--- what would be sent ---\n{client.preview_request(create)}")
     client.validate_request(create)
-    key = str(client.send(create).unique_identifier)
+    key = client.send(create).unique_identifier
     try:
         # Something this version of KMIP does not have is found without the
         # server: before KMIP 3.0 an object cannot be fetched by its name.

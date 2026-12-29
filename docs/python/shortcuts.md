@@ -164,7 +164,8 @@ from kmipkit.constants import BlockCipherMode
 
 gcm = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
-    tag_length=16,  # in bytes: GCM needs it
+    iv_length=96,  # in bits
+    tag_length=16,  # in bytes: GCM needs both
     random_iv=True,  # the server makes the IV
 ).to_item()
 # Rust: client.encrypt(&key, data).parameters(gcm).additional_data(b"customer 42")
@@ -239,11 +240,13 @@ print(results.get(created).unique_identifier, results.get(activated).unique_iden
 `AsyncPool` has the same methods as coroutines ([asyncio](concurrency.md#asyncio-the-asynchronous-pool)):
 
 ```python
-async def rotate(name: str) -> str:
+from kmipkit import Id
+
+async def rotate(name: str) -> str | Id:
     created = await async_pool.create_aes_key(256, name=name)
     await async_pool.activate(created.unique_identifier)
     replaced = await async_pool.re_key(created.unique_identifier)
-    return str(replaced.unique_identifier)
+    return replaced.unique_identifier
 ```
 
 ### Asynchronous operations

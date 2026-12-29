@@ -34,7 +34,8 @@
 //!   its record: its attributes, and nothing to get (*Object Destroyed*);
 //! - two objects do not have the same *Name* (§4.32), nor do the two keys of a
 //!   pair;
-//! - GCM has a *Tag Length* (§4.16), and a mode with an IV has one, or *Random
+//! - GCM has a *Tag Length* (§4.16; its *IV Length* is asked for only by
+//!   [`FakeServer::needs_iv_length`]), and a mode with an IV has one, or *Random
 //!   IV* (§6.1.17), in the request or in the attributes of the key;
 //! - a wrapped key is given in the format it has, if it is asked for (§4.26).
 //!
@@ -271,6 +272,9 @@ pub struct FakeServer {
     /// Whether the *Tag Length* that KMIP 2.1 §4.16 asks of GCM may be left
     /// out, and is 16, as in Cosmian KMS 5.30.0.
     pub assumes_tag_length: bool,
+    /// Whether GCM needs its *IV Length* too, as KMIP 2.1 §4.16 says. Not by
+    /// default: the cases of OASIS leave it out.
+    pub needs_iv_length: bool,
     /// Whether *Encrypt* makes the IV of a request that neither gives one nor
     /// asks for *Random IV* (KMIP 2.1 §6.1.17), as Cosmian KMS 5.30.0 does.
     pub makes_ivs: bool,
@@ -301,6 +305,10 @@ pub struct FakeServer {
     /// Whether it names every object by a reference, as KMIP 3.0 lets it, and
     /// wants it back so. False by default.
     pub refers: bool,
+    /// Whether it then says the object of a link by its *Name*, if it has one (a
+    /// *Name Reference*, KMIP 3.0 section 4.35), and not by its identifier.
+    /// False by default.
+    pub links_by_name: bool,
     /// Whether Get Attributes sends the *Name* when it is not asked for, as a
     /// server that does not look at what is asked. False by default.
     pub sends_names: bool,
@@ -575,6 +583,7 @@ impl FakeServer {
             makes_length: None,
             repeats_names: false,
             assumes_tag_length: false,
+            needs_iv_length: false,
             makes_ivs: false,
             refuses_wrapped_raw: false,
             empty_names: false,
@@ -587,6 +596,7 @@ impl FakeServer {
             hides: Vec::new(),
             garbles: Vec::new(),
             refers: false,
+            links_by_name: false,
             sends_names: false,
             identifiers: "fake-",
             longest_page: usize::MAX,
@@ -775,8 +785,43 @@ impl FakeServer {
         };
         let mut result = self.answer_to(&item, version);
         let payload = result.payload.take();
-        result.payload = payload.map(|all| all.into_iter().map(referred).collect());
+        result.payload = payload.map(|all| {
+            let fields = all.into_iter();
+            fields.map(|field| self.referred(field)).collect()
+        });
         result
+    }
+
+    /// `field` with its identifier as a reference: what [`FakeServer::refers`]
+    /// says. The identifiers among the *Attributes* are as KMIP writes them, but
+    /// for what [`FakeServer::links_by_name`] says.
+    fn referred(&self, field: Ttlv) -> Ttlv {
+        let value = match &field.value {
+            Value::Identifier(id) => Value::Reference(id.clone()),
+            Value::Structure(fields) if field.tag == Tag::Attributes && self.links_by_name => {
+                // Among the attributes, only a link has a reference.
+                let by_name = |field: &Ttlv| match &field.value {
+                    Value::Reference(id) => self
+                        .name_of(id)
+                        .map(|name| Ttlv::new(field.tag, Value::NameReference(name))),
+                    _ => None,
+                };
+                let fields = fields.iter();
+                let fields = fields.map(|field| by_name(field).unwrap_or_else(|| field.clone()));
+                Value::Structure(fields.collect())
+            }
+            _ => return field,
+        };
+        Ttlv::new(field.tag, value)
+    }
+
+    /// The first *Name* of the object `id`, if it has one.
+    fn name_of(&self, id: &str) -> Option<String> {
+        let mut attributes = self.objects.get(id)?.attributes.iter();
+        attributes.find_map(|attribute| match attribute {
+            Attribute::Name(name) => Some(name.value.clone()),
+            _ => None,
+        })
     }
 
     fn answer_to(&mut self, item: &RequestBatchItem, version: Version) -> ResponseBatchItem {
@@ -1962,8 +2007,6 @@ impl FakeServer {
 
     /// The *Cryptographic Parameters* of a request, or else those of the key
     /// `id` (KMIP 2.1 §6.1.17), if they say what KMIP asks of their mode.
-    // shortcut: not the IV Length that KMIP 2.1 alone asks for as well: the
-    // cases of OASIS leave it out; when a server refuses that.
     fn parameters(
         &self,
         id: &str,
@@ -1977,7 +2020,12 @@ impl FakeServer {
             })
         };
         let mut parameters = asked.or_else(its).unwrap_or_default();
-        if mode(&parameters) == Some(BlockCipherMode::Gcm) && parameters.tag_length.is_none() {
+        let gcm = mode(&parameters) == Some(BlockCipherMode::Gcm);
+        if gcm && self.needs_iv_length && parameters.iv_length.is_none() {
+            let why = "GCM needs an IV Length (KMIP 2.1, 4.16)";
+            return Err((ResultReason::InvalidField, why.into()));
+        }
+        if gcm && parameters.tag_length.is_none() {
             if !self.assumes_tag_length {
                 let why = "GCM needs a Tag Length (KMIP 2.1, 4.16)";
                 return Err((ResultReason::InvalidField, why.into()));
@@ -2384,16 +2432,7 @@ fn certificate_of(subject: &[Ttlv]) -> Vec<u8> {
     certificate.build().to_der().unwrap()
 }
 
-/// `field` with its identifier as a reference, and the other way round, which
-/// refuses what is not one: what [`FakeServer::refers`] says. The identifiers
-/// among the *Attributes* are as KMIP writes them.
-fn referred(field: Ttlv) -> Ttlv {
-    match &field.value {
-        Value::Identifier(id) => Ttlv::new(field.tag, Value::Reference(id.clone())),
-        _ => field,
-    }
-}
-
+/// The identifier `field` names by a reference; it refuses what is not one.
 fn dereferred(field: Ttlv) -> Result<Ttlv, Failure> {
     match &field.value {
         Value::Reference(id) => Ok(Ttlv::new(field.tag, Value::Identifier(id.clone()))),

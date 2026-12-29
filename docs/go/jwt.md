@@ -10,8 +10,8 @@ A `JWSKey` is the public key, read once with one *Get*. It gives what goes in th
 header of the tokens, and it signs:
 
 ```go
-func header(client *kmipkit.Client, publicKey string) (string, error) {
-	signer, err := kmipkit.ReadJWSKey(client, kmipkit.TextID(publicKey), "")
+func header(client *kmipkit.Client, publicKey kmipkit.ID) (string, error) {
+	signer, err := kmipkit.ReadJWSKey(client, publicKey, "")
 	if err != nil {
 		return "", err
 	}
@@ -42,10 +42,10 @@ the *Unique Identifier* of the private key. The answer is the third part of the
 token, before base64url:
 
 ```go
-func token(client *kmipkit.Client, signer *kmipkit.JWSKey, privateKey, header, claims string) (string, error) {
+func token(client *kmipkit.Client, signer *kmipkit.JWSKey, privateKey kmipkit.ID, header, claims string) (string, error) {
 	encode := base64.RawURLEncoding.EncodeToString
 	input := encode([]byte(header)) + "." + encode([]byte(claims))
-	signature, err := signer.Sign(client, kmipkit.TextID(privateKey), []byte(input))
+	signature, err := signer.Sign(client, privateKey, []byte(input))
 	if err != nil {
 		return "", err
 	}

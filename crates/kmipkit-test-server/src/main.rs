@@ -172,6 +172,18 @@
 //! the tests of the crypto-agility packages, which send what the library says,
 //! send to.
 //!
+//! The line `links-by-name` starts a new server each time, like that one, whose
+//! links say the *Name* of the object they lead to, if it has one (a *Name
+//! Reference*). It is answered with `links-by-name <port>`: what the tests of
+//! renewing a certificate send to.
+//!
+//! The line `refers <port>` has the server at `<port>`, one of those this program
+//! started, be of KMIP 3.0 alone and name every object by a *Reference* from then
+//! on, as that of `references`, and ask AES-GCM for its *IV Length*, as KMIP 2.1
+//! §4.16 does. It is answered with `refers <n>`: how many objects
+//! it holds. It is what `verifications/check-examples.sh` runs the examples of every
+//! language against.
+//!
 //! The line `settings <what>` starts a new server each time, like the first,
 //! that has *Set Constraints*, *Get Constraints* and *Set Defaults*. `<what>` is
 //! `some`, if it has constraints and defaults from the start, `constraints` or
@@ -228,6 +240,7 @@ use std::{env, fs, io};
 
 use fake::moving::Moves;
 use fake::wrapping::{CLOUD_KEY, Wraps};
+use kmipkit::Version;
 use kmipkit::spec::{Enumeration, Operation, Tag};
 use kmipkit_probe::options;
 
@@ -481,6 +494,23 @@ fn main() {
                 let answer = format!("references {}", server.port);
                 authorities.push(server);
                 answer
+            }
+            _ if line == "links-by-name" => {
+                let server = servers::serve_links_by_name(&certificates);
+                let answer = format!("links-by-name {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            Some(("refers", port)) => {
+                let all = [&server].into_iter().chain(&identified).chain(&forgetful);
+                let all = all.chain(post_quantum.iter().flatten()).chain(&signing);
+                let mut all = all.chain(&wrapping).chain(&moving).chain(&authorities);
+                let found = all.find(|server| server.port.to_string() == port);
+                let found = found.unwrap_or_else(|| panic!("no server at {port}"));
+                let mut state = found.state.lock().unwrap();
+                state.versions = vec![Version::V3_0];
+                (state.refers, state.needs_iv_length) = (true, true);
+                format!("refers {}", state.stored())
             }
             Some(("settings", what)) => {
                 let mut settings = match what {

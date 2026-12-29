@@ -10,19 +10,54 @@
 
 #include "common.h"
 
-/*
- * How to wrap: encrypt the key bytes with the wrapping key, using AES Key
- * Wrap (RFC 3394), the algorithm made for this. The caller frees the item.
- */
-static kmip_status specification(const char *wrapping_key, kmip_item **wrapping,
-                                 kmip_error **error)
+/* AES Key Wrap (RFC 3394), the algorithm made for wrapping keys. */
+static kmip_cryptographic_parameters aes_key_wrap(void)
 {
     kmip_cryptographic_parameters key_wrap = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     key_wrap.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_NISTKEYWRAP;
     key_wrap.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
+    return key_wrap;
+}
 
+/*
+ * The wrapping key: it may wrap and unwrap other keys, nothing else. A server
+ * wraps only as the *Cryptographic Parameters* of the wrapping key say (KMIP
+ * 2.1, *Key Wrapping Specification*), so the key is made with them.
+ */
+static kmip_status create_wrapping_key(kmip_client *client, kmip_id *key, kmip_error **error)
+{
+    char name[64];
+    common_unique_name(name, sizeof name, "wrapping");
+    const kmip_cryptographic_parameters key_wrap = aes_key_wrap();
+    kmip_attributes *attributes = kmip_attributes_new();
+    kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
+    kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
+    kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, error);
+    if (status == KMIP_STATUS_OK) {
+        if (!kmip_attributes_add_name(attributes, name, 0) ||
+            !kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_WRAP_KEY |
+                                                       KMIP_CRYPTOGRAPHIC_USAGE_MASK_UNWRAP_KEY) ||
+            !kmip_attributes_add_item(attributes, kmip_item_cryptographic_parameters(&key_wrap))) {
+            fprintf(stderr, "could not build the attributes of the key\n");
+            exit(EXIT_FAILURE);
+        }
+        status = kmip_create(client, &request, &created, error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        *key = common_copy_id(created.unique_identifier);
+    }
+    kmip_response_free(&created);
+    kmip_attributes_free(attributes);
+    return status;
+}
+
+/* How to wrap: encrypt the key bytes with the wrapping key. The caller frees the item. */
+static kmip_status specification(kmip_id wrapping_key, kmip_item **wrapping,
+                                 kmip_error **error)
+{
+    const kmip_cryptographic_parameters key_wrap = aes_key_wrap();
     kmip_key_information information = KMIP_KEY_INFORMATION_INIT;
-    information.unique_identifier.text = wrapping_key;
+    information.unique_identifier = wrapping_key;
     information.cryptographic_parameters = &key_wrap;
 
     kmip_key_wrapping_specification how = KMIP_KEY_WRAPPING_SPECIFICATION_INIT;
@@ -36,7 +71,7 @@ static kmip_status specification(const char *wrapping_key, kmip_item **wrapping,
     return kmip_key_wrapping_specification_to_item(&how, wrapping, error);
 }
 
-static kmip_status example(kmip_client *client, const char *wrapping_key, const char *data_key,
+static kmip_status example(kmip_client *client, kmip_id wrapping_key, kmip_id data_key,
                            kmip_error **error)
 {
     kmip_status status = common_activate(client, wrapping_key, error);
@@ -57,7 +92,7 @@ static kmip_status example(kmip_client *client, const char *wrapping_key, const 
     kmip_get_response plain = KMIP_GET_RESPONSE_INIT;
 
     kmip_get_request get = KMIP_GET_REQUEST_INIT;
-    get.unique_identifier.text = data_key;
+    get.unique_identifier = data_key;
     get.key_wrapping_specification = wrapping;
     status = kmip_get(client, &get, &wrapped, error);
     if (status != KMIP_STATUS_OK) {
@@ -110,15 +145,10 @@ done:
 static kmip_status with_keys(kmip_client *client, kmip_error **error)
 {
     char name[64];
-    char *wrapping_key = NULL;
-    char *data_key = NULL;
+    kmip_id wrapping_key = {0};
+    kmip_id data_key = {0};
 
-    /* The wrapping key: it may wrap and unwrap other keys, nothing else. */
-    common_unique_name(name, sizeof name, "wrapping");
-    kmip_status status = common_create_aes_key(
-        client, name,
-        KMIP_CRYPTOGRAPHIC_USAGE_MASK_WRAP_KEY | KMIP_CRYPTOGRAPHIC_USAGE_MASK_UNWRAP_KEY,
-        &wrapping_key, error);
+    kmip_status status = create_wrapping_key(client, &wrapping_key, error);
     if (status == KMIP_STATUS_OK) {
         /* The key to take out. */
         common_unique_name(name, sizeof name, "data");
@@ -132,8 +162,8 @@ static kmip_status with_keys(kmip_client *client, kmip_error **error)
     }
     common_retire(client, data_key);
     common_retire(client, wrapping_key);
-    free(data_key);
-    free(wrapping_key);
+    common_free_id(data_key);
+    common_free_id(wrapping_key);
     return status;
 }
 

@@ -129,6 +129,11 @@ A change to the module adds a line under **Unreleased** in the same commit.
   ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).
 - A store of a central server that the program let go ends its connection when it has answered the
   request that the server sent.
+- On a server of KMIP 3.0 whose links say the *Name* of the object they lead to (a *Name
+  Reference*), a certificate can be renewed, a key or a pair migrated or rotated, and what two
+  keys signed verified. The name was taken for an identifier, and no object was found, or the
+  signature was given and then refused. The object that has that *Name* is looked for now, with
+  a *Locate*.
 
 ## [1.5.1] - 2026-12-28
 

@@ -56,7 +56,7 @@ def run(folder: Path, first: str) -> int:
             try:
                 made = client.send(symmetric_key(CryptographicAlgorithm.CHACHA20, 256))
                 print("the new version did not refuse ChaCha20", file=sys.stderr)
-                retire(client, str(made.unique_identifier))
+                retire(client, made.unique_identifier)
                 return 1
             except Refused as refused:
                 print(f"refused, as the new version says: {refused.message}")

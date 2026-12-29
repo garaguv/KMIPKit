@@ -180,7 +180,7 @@ int main(void)
     }
     char name[64];
     common_unique_name(name, sizeof name, "telemetry");
-    char *key = NULL;
+    kmip_id key = {0};
     if (status == KMIP_STATUS_OK) {
         /* A pool says how many of its connections are lent: a gauge. */
         printf("connections in use: %zu of %zu\n", kmip_pool_in_use(pool), kmip_pool_size(pool));
@@ -198,7 +198,7 @@ int main(void)
         kmip_error_free(missing);
         common_retire(client, key);
     }
-    free(key);
+    common_free_id(key);
     kmip_client_free(client);
     kmip_pool_free(pool);
     pthread_mutex_destroy(&metrics.lock);

@@ -553,7 +553,8 @@ fn example(
     let gcm = CryptographicParameters {
         cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
         block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-        tag_length: Some(16), // in bytes: GCM needs it
+        iv_length: Some(96),  // in bits
+        tag_length: Some(16), // in bytes: GCM needs both
         ..CryptographicParameters::default()
     };
     // To encrypt, the server makes the IV, and returns it.
@@ -883,7 +884,10 @@ use std::process::ExitCode;
 
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
-use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, Enumeration};
+use kmipkit::spec::{
+    BlockCipherMode, CryptographicAlgorithm, Enumeration, HashingAlgorithm, MaskGenerator,
+    PaddingMethod,
+};
 use kmipkit::{Client, Error};
 use kmipkit_agility::{
     Created, Encrypted, Guard, KeyError, Mode, Policy, ReencryptOptions, SignWith, VerifyOptions,
@@ -965,7 +969,8 @@ fn data(
     let gcm = CryptographicParameters {
         cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
         block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-        tag_length: Some(16), // in bytes: GCM needs it
+        iv_length: Some(96),  // in bits
+        tag_length: Some(16), // in bytes: GCM needs both
         ..CryptographicParameters::default()
     };
     // To encrypt, the server makes the IV, and returns it.
@@ -1037,8 +1042,18 @@ fn signatures(guard: &Guard, client: &mut Client, mine: &mut Vec<Identifier>) ->
     let (rsa, ed25519) = (common::unique_name("rsa"), common::unique_name("ed25519"));
     make(guard, client, ("archive-rsa", &rsa), mine)?;
     make(guard, client, ("archive-ed25519", &ed25519), mine)?;
+    // An RSA key has to be told how it signs; Ed25519 has one way.
+    let pss = CryptographicParameters {
+        cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
+        padding_method: Some(PaddingMethod::Pss.into()),
+        hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
+        salt_length: Some(32), // that of the digest
+        mask_generator: Some(MaskGenerator::Mgf1.into()),
+        mask_generator_hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
+        ..CryptographicParameters::default()
+    };
     let keys = [
-        SignWith::new("archive-rsa", rsa),
+        SignWith::new("archive-rsa", rsa).parameters(pss),
         SignWith::new("archive-ed25519", ed25519),
     ];
     let contract = b"contract 1";

@@ -31,8 +31,8 @@ void destroy(Client& client, examples::Made& key) {
     //    the first failure; Continue asks it to go on.
     auto batch = client.batch();
     batch.error_continuation(spec::BatchErrorContinuationOption::Continue);
-    const auto destroyed = batch.add_destroy({.unique_identifier = Id::of(key.id())});
-    const auto fetched_again = batch.add_get({.unique_identifier = Id::of(key.id())});
+    const auto destroyed = batch.add_destroy({.unique_identifier = key.id()});
+    const auto fetched_again = batch.add_get({.unique_identifier = key.id()});
     const auto results = batch.send();
 
     std::cout << "destroy: " << outcome(results, destroyed) << '\n';
@@ -56,9 +56,9 @@ void example(Client& client) {
     const auto results = batch.send();
 
     // A receipt remembers the operation, so each answer has its own type.
-    examples::Made key(client, results.get(created).unique_identifier.text);
+    examples::Made key(client, results.get(created).unique_identifier);
     const Secret material = client.key_bytes(results.get(fetched).object);
-    std::cout << "one message created " << examples::escaped(key.id()) << " and returned its "
+    std::cout << "one message created " << examples::escaped(key.id().text) << " and returned its "
               << material.size() << " bytes\n";
     destroy(client, key);
 }

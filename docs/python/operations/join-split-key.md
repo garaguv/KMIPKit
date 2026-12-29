@@ -23,11 +23,11 @@ Rebuilds an AES key from its parts. `parts` are the identifiers that
 *Create Split Key* returned.
 
 ```python
-from kmipkit import Attributes
+from kmipkit import Attributes, Id
 from kmipkit.constants import CryptographicAlgorithm, ObjectType, Tag
 
 
-def join_aes_key(parts: list[str]) -> str:
+def join_aes_key(parts: list[str | Id]) -> str | Id:
     joined = client.join_split_key(
         object_type=ObjectType.SYMMETRIC_KEY,
         unique_identifiers=parts,
@@ -35,7 +35,7 @@ def join_aes_key(parts: list[str]) -> str:
         .add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
         .add_integer(Tag.CRYPTOGRAPHIC_LENGTH, 256),
     )
-    return str(joined.unique_identifier)
+    return joined.unique_identifier
 ```
 
 The result is a new object, with an identifier of its own. The parts stay on
@@ -48,7 +48,7 @@ and then destroys the parts. The order matters: the parts are destroyed only
 when the new object is on the server and can be found.
 
 ```python
-from kmipkit import Attributes, RevocationReason
+from kmipkit import Attributes, Id, RevocationReason
 from kmipkit.constants import (
     CryptographicUsageMask,
     ObjectType,
@@ -57,14 +57,14 @@ from kmipkit.constants import (
 )
 
 
-def recover_seed(all_parts: list[str], threshold: int, name: str) -> str:
+def recover_seed(all_parts: list[str | Id], threshold: int, name: str) -> str | Id:
     joined = client.join_split_key(
         object_type=ObjectType.SECRET_DATA,
         unique_identifiers=all_parts[:threshold],  # any of them, as many as the threshold
         secret_data_type=SecretDataType.SEED,
         attributes=Attributes().add_name(name).add_usage(CryptographicUsageMask.DERIVE_KEY),
     )
-    seed = str(joined.unique_identifier)
+    seed = joined.unique_identifier
 
     if seed not in (client.locate(name=name).unique_identifiers or ()):
         raise RuntimeError(f"{seed} was not found: the parts are kept")

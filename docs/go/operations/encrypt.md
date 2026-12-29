@@ -33,11 +33,12 @@ type sealed struct {
 }
 
 func encrypt(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, data []byte) (*sealed, error) {
-	random, tagLength := true, int32(16)
+	random, ivLength, tagLength := true, int32(96), int32(16)
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, data,
 		kmipkit.WithParameters(kmipkit.CryptographicParameters{
 			BlockCipherMode: kmipkit.BlockCipherModeGCM,
 			RandomIV:        &random, // the server makes the IV
+			IVLength:       &ivLength,
 			TagLength:       &tagLength,
 		}.Item())))
 	if err != nil {
@@ -61,9 +62,9 @@ answer and the tag with the last one.
 func encryptStream(
 	ctx context.Context, client *kmipkit.Client, key kmipkit.ID, in io.Reader, out io.Writer,
 ) (iv, tag []byte, err error) {
-	random, tagLength := true, int32(16)
+	random, ivLength, tagLength := true, int32(96), int32(16)
 	parameters := kmipkit.CryptographicParameters{
-		BlockCipherMode: kmipkit.BlockCipherModeGCM, RandomIV: &random, TagLength: &tagLength}.Item()
+		BlockCipherMode: kmipkit.BlockCipherModeGCM, RandomIV: &random, IVLength: &ivLength, TagLength: &tagLength}.Item()
 	options := []kmipkit.EncryptOption{kmipkit.WithParameters(parameters), kmipkit.WithFirstPart()}
 	part := make([]byte, 1<<20)
 	for {

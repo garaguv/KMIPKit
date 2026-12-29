@@ -373,7 +373,10 @@ if let Some(KeyValue::Wrapped(bytes)) = &block.key_value {
 ```
 
 The wrapping key needs `CryptographicUsageMask::WRAP_KEY`, and must be
-active.
+active. Its own
+*Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP
+2.1, *Key Wrapping Specification*): make it with them, as
+[`wrap_export.rs`](../../crates/kmipkit/examples/wrap_export.rs) does.
 
 **In.** *Register* stores an object the program has:
 

@@ -66,7 +66,7 @@ public final class BatchExample {
             }
             key = null;
         } finally {
-            Common.retire(client, key == null ? null : key.text());
+            Common.retire(client, key);
         }
     }
 

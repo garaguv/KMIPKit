@@ -16,7 +16,7 @@ cannot be written this way.
 The structures built most have a class with named fields whose
 `to_item()` gives the same item (`kmipkit.structures`:
 `CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM,
-tag_length=16).to_item()`).
+iv_length=96, tag_length=16).to_item()`).
 
 An item belongs to Python and is freed (its secrets erased) when it is no
 longer used. What is read from another item (`item[0]`, `child`, `find`,

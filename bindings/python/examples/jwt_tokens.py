@@ -18,7 +18,7 @@ import jwt
 from _common import retire, run
 from jwt.algorithms import Algorithm
 
-from kmipkit import Attributes, Client, CryptographicDomainParameters, JwsKey, jwk_set
+from kmipkit import Attributes, Client, CryptographicDomainParameters, Id, JwsKey, jwk_set
 from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve
 
 
@@ -27,7 +27,7 @@ class KmsSigner(Algorithm):
     """Signs the tokens of PyJWT with a private key of the KMS: one *Sign* for
     each."""
 
-    def __init__(self, client: Client, private_key: str, key: JwsKey) -> None:
+    def __init__(self, client: Client, private_key: str | Id, key: JwsKey) -> None:
         self.client, self.private_key, self.key = client, private_key, key
         self.jws = jwt.PyJWS(algorithms=[])
         self.jws.register_algorithm(key.algorithm, self)
@@ -59,7 +59,7 @@ class KmsSigner(Algorithm):
 # [/signer]
 
 
-def new_signer(client: Client, made: list[str]) -> KmsSigner:
+def new_signer(client: Client, made: list[str | Id]) -> KmsSigner:
     """A new P-256 pair. A real program has the identifiers of its keys in its
     settings."""
     curve = CryptographicDomainParameters(recommended_curve=RecommendedCurve.P_256)
@@ -69,8 +69,8 @@ def new_signer(client: Client, made: list[str]) -> KmsSigner:
         common_attributes=Attributes(curve.to_item()),
         usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
     )
-    private_key = str(pair.private_key_unique_identifier)
-    public_key = str(pair.public_key_unique_identifier)
+    private_key = pair.private_key_unique_identifier
+    public_key = pair.public_key_unique_identifier
     made += [private_key, public_key]
     client.activate(private_key)
     return KmsSigner(client, private_key, JwsKey(client, public_key))
@@ -86,7 +86,7 @@ def receive(jwks: str, token: str) -> str:
         return "refused"
 
 
-def example(client: Client, made: list[str]) -> None:
+def example(client: Client, made: list[str | Id]) -> None:
     current = new_signer(client, made)
     # What the program answers at /.well-known/jwks.json.
     jwks = jwk_set([current.key])
@@ -110,7 +110,7 @@ def example(client: Client, made: list[str]) -> None:
 
 
 def main(client: Client) -> None:
-    made: list[str] = []
+    made: list[str | Id] = []
     try:
         example(client, made)
     finally:

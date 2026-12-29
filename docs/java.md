@@ -17,7 +17,8 @@ static EncryptResponse encryptWithNewKey(ClientOptions options, byte[] data) {
         client.activate(key).send(); // a new key is Pre-Active: it encrypts nothing yet
         Item gcm = new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.GCM)
-            .tagLength(16)  // in bytes: GCM needs it
+            .ivLength(96)  // in bits
+            .tagLength(16)  // in bytes: GCM needs both
             .randomIv(true) // the server makes the IV
             .item();
         // The ciphertext, and the IV and the tag that decrypting it needs.

@@ -54,7 +54,7 @@ async function example(folder: string, signing: SigningKey, trusted: TrustedKey)
     console.log(`the store says: ${change.message}`);
     try {
       const made = await client.send(symmetricKey(CryptographicAlgorithm.AES, 128));
-      await retire(client, String(made.uniqueIdentifier));
+      await retire(client, made.uniqueIdentifier);
       throw new Error('an unsigned change is in force');
     } catch (error) {
       if (!(error instanceof Refused)) throw error;

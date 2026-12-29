@@ -1,5 +1,7 @@
 import io.github.kmipkit.AsyncPool;
+import io.github.kmipkit.CreateResponse;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Structures;
 import io.github.kmipkit.agility.Guard;
@@ -27,9 +29,9 @@ public final class PolicyAsyncExample {
      * request createKey sends on a client, here without waiting. The future
      * is of the identifier of the key.
      */
-    static CompletableFuture<String> createKey(AsyncPool pool, Guard guard, String recipe, String name) {
+    static CompletableFuture<Id> createKey(AsyncPool pool, Guard guard, String recipe, String name) {
         if (guard.keyRequest(recipe, name, pool.version()) instanceof KeyRequest.Key key) {
-            return pool.send(key.create()).thenApply(created -> created.uniqueIdentifier().text());
+            return pool.send(key.create()).thenApply(CreateResponse::uniqueIdentifier);
         }
         throw new IllegalArgumentException(recipe + " is the recipe of a pair");
     }
@@ -38,13 +40,13 @@ public final class PolicyAsyncExample {
     static void example(AsyncPool pool, Guard guard) {
         // [async]
         // join() waits for an answer: this program has nothing else to do.
-        String key = createKey(pool, guard, "payments-dek", Common.uniqueName("async-dek")).join();
+        Id key = createKey(pool, guard, "payments-dek", Common.uniqueName("async-dek")).join();
         System.out.println("made " + key + " as the recipe payments-dek says");
         try {
             // Another request, on any connection of the pool: the same
             // policy refuses a DES key, and nothing is sent.
-            String made = pool.createSymmetricKey(CryptographicAlgorithm.DES, 64).send()
-                .join().uniqueIdentifier().text();
+            Id made = pool.createSymmetricKey(CryptographicAlgorithm.DES, 64).send()
+                .join().uniqueIdentifier();
             throw new IllegalStateException("the policy did not refuse " + made);
         } catch (CompletionException failed) {
             // A future that failed gives its error wrapped.

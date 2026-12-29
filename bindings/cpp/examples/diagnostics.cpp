@@ -37,7 +37,7 @@ void example(Client& client) {
     //    travel; validating says whether it can be written in the KMIP version of the connection.
     std::cout << "--- what would be sent ---\n" << client.preview_request(create) << '\n';
     client.validate_request(create);
-    const examples::Made key(client, client.send(create).unique_identifier.text);
+    const examples::Made key(client, client.send(create).unique_identifier);
 
     // Something this version of KMIP does not have is found without the server: before KMIP 3.0 an
     // object cannot be fetched by its name.

@@ -43,23 +43,23 @@ policy, not the client's identity, and the error's hint says both;
 ```java
 // 1. Create. The server makes the key; it never has to leave it. The usage
 //    mask says what the key may do, and the server refuses the rest.
-String created = client.createAesKey(256)
+Id created = client.createAesKey(256)
     .name("backups-2026")
     .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
     .send()
-    .uniqueIdentifier().text();
+    .uniqueIdentifier();
 
 // 2. Activate: from now on the key can be used.
 client.activate(created).send();
 
 // 3. Rotate: a new key with the same attributes replaces this one. The
 //    server links the two, so the old one can still decrypt old data.
-String rotated = client.reKey(created).send().uniqueIdentifier().text();
+Id rotated = client.reKey(created).send().uniqueIdentifier();
 
 // 4. Retire. Revoking says why, and makes the key one KMIP lets be
 //    destroyed.
 client.revoke(created, Structures.revocationReason(
-    RevocationReasonCode.CESSATION_OF_OPERATION, "replaced by " + rotated)).send();
+    RevocationReasonCode.CESSATION_OF_OPERATION, "replaced by " + rotated.text())).send();
 client.destroy(created).send();
 ```
 
@@ -305,7 +305,10 @@ System.out.println(wrapped.wrappedKeyValue().length + " bytes, wrapped");
 ```
 
 The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be
-active.
+active. Its own
+*Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP
+2.1, *Key Wrapping Specification*): make it with them, as
+[`WrapExport.java`](../../bindings/java/examples/WrapExport.java) does.
 
 **In.** *Register* stores an object the program has. `Structures` builds
 the objects most programs register around a *Key Block* in the clear, and
@@ -445,8 +448,8 @@ public final class ConfigSecret {
     private static void example(Client client) {
         String name = Common.uniqueName("database-password");
         byte[] password = "correct horse".getBytes(StandardCharsets.UTF_8);
-        String registered = client.register(Structures.secretData(SecretDataType.PASSWORD,
-            Structures.keyBlock(KeyFormatType.OPAQUE, password))).name(name).send().uniqueIdentifier().text();
+        Id registered = client.register(Structures.secretData(SecretDataType.PASSWORD,
+            Structures.keyBlock(KeyFormatType.OPAQUE, password))).name(name).send().uniqueIdentifier();
         try {
             System.out.println("a password of " + secret(client, "name=" + name).length() + " characters");
             String missing = "name=" + name + "-of-another-program";

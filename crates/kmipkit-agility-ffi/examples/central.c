@@ -43,7 +43,7 @@ static kmip_status use(kmip_client *client, const kmip_agility_guard *guard,
         return status;
     }
     printf("made %s as the recipe says\n", key.unique_identifier.text);
-    common_retire(client, key.unique_identifier.text);
+    common_retire(client, key.unique_identifier);
     kmip_agility_created_free(&key);
 
     /* [push] */
@@ -94,7 +94,7 @@ static kmip_status use(kmip_client *client, const kmip_agility_guard *guard,
         status = KMIP_STATUS_OK;
     } else if (status == KMIP_STATUS_OK) {
         fprintf(stderr, "the new version did not refuse ChaCha20\n");
-        common_retire(client, created.unique_identifier.text);
+        common_retire(client, created.unique_identifier);
         status = KMIP_STATUS_INTERNAL;
     }
     kmip_response_free(&created);

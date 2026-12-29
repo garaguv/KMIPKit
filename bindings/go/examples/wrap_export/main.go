@@ -16,17 +16,21 @@ import (
 	"github.com/garaguv/KMIPKit/bindings/go/examples/internal/common"
 )
 
-// specification is how to wrap: encrypt the key bytes with the wrapping key,
-// using AES Key Wrap (RFC 3394), the algorithm made for this.
-func specification(wrappingKey string) (*kmipkit.Item, error) {
+// keyWrap is AES Key Wrap (RFC 3394), the algorithm made for wrapping keys. A
+// server wraps only as the Cryptographic Parameters of the wrapping key say
+// (KMIP 2.1, Key Wrapping Specification), so the key is made with them.
+var keyWrap = kmipkit.CryptographicParameters{
+	BlockCipherMode:        kmipkit.BlockCipherModeNISTKeyWrap,
+	CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+}
+
+// specification is how to wrap: encrypt the key bytes with the wrapping key.
+func specification(wrappingKey kmipkit.ID) (*kmipkit.Item, error) {
 	return kmipkit.KeyWrappingSpecification{
 		WrappingMethod: kmipkit.WrappingMethodEncrypt,
 		EncryptionKeyInformation: &kmipkit.KeyInformation{
-			UniqueIdentifier: kmipkit.TextID(wrappingKey),
-			CryptographicParameters: &kmipkit.CryptographicParameters{
-				BlockCipherMode:        kmipkit.BlockCipherModeNISTKeyWrap,
-				CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-			},
+			UniqueIdentifier:        wrappingKey,
+			CryptographicParameters: &keyWrap,
 		},
 		// Wrap the key bytes alone, not a TTLV structure around them: what
 		// any other implementation of RFC 3394 unwraps.
@@ -34,7 +38,7 @@ func specification(wrappingKey string) (*kmipkit.Item, error) {
 	}.ToItem()
 }
 
-func example(ctx context.Context, client *kmipkit.Client, wrappingKey, dataKey string) error {
+func example(ctx context.Context, client *kmipkit.Client, wrappingKey, dataKey kmipkit.ID) error {
 	if err := common.Activate(ctx, client, wrappingKey); err != nil {
 		return err
 	}
@@ -45,7 +49,7 @@ func example(ctx context.Context, client *kmipkit.Client, wrappingKey, dataKey s
 	if err != nil {
 		return err
 	}
-	wrapped, err := client.Get(ctx, kmipkit.NewGetRequest(kmipkit.TextID(dataKey), kmipkit.WithWrapping(wrapping)))
+	wrapped, err := client.Get(ctx, kmipkit.NewGetRequest(dataKey, kmipkit.WithWrapping(wrapping)))
 	if err != nil {
 		return err
 	}
@@ -68,7 +72,7 @@ func example(ctx context.Context, client *kmipkit.Client, wrappingKey, dataKey s
 	// For comparison, the same key in the clear. A server lets a key out
 	// like this only if it is extractable and not sensitive; many keys
 	// should be neither.
-	plain, err := client.Get(ctx, kmipkit.NewGetRequest(kmipkit.TextID(dataKey)))
+	plain, err := client.Get(ctx, kmipkit.NewGetRequest(dataKey))
 	if err != nil {
 		return err
 	}
@@ -86,11 +90,13 @@ func example(ctx context.Context, client *kmipkit.Client, wrappingKey, dataKey s
 
 func withKeys(ctx context.Context, client *kmipkit.Client) error {
 	// The wrapping key: it may wrap and unwrap other keys, nothing else.
-	wrappingKey, err := common.CreateAESKey(ctx, client, common.UniqueName("wrapping"),
-		kmipkit.CryptographicUsageMaskWrapKey|kmipkit.CryptographicUsageMaskUnwrapKey)
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.WithName(common.UniqueName("wrapping")),
+		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskWrapKey|kmipkit.CryptographicUsageMaskUnwrapKey),
+		kmipkit.WithAttribute(keyWrap.Item()))
 	if err != nil {
 		return err
 	}
+	wrappingKey := created.UniqueIdentifier
 	defer common.Retire(ctx, client, wrappingKey)
 	// The key to take out.
 	dataKey, err := common.CreateAESKey(ctx, client, common.UniqueName("data"),

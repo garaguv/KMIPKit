@@ -70,7 +70,8 @@ fn named(context: &[u8]) -> Result<(), Error> {
         false => Ok(()),
         true => Err(Error::Envelope(
             "a sealed key of one column needs the context of that column, and it is empty".into(),
-        )),
+        )
+        .before_sending()),
     }
 }
 

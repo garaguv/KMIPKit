@@ -19,11 +19,11 @@ from pathlib import Path
 
 from _common import create_aes_key, retire, run, unique_name
 
-from kmipkit import Client, Envelope, Event, Integrity
+from kmipkit import Client, Envelope, Event, Id, Integrity
 from kmipkit.constants import CryptographicUsageMask, EventKind
 
 
-def example(client: Client, key: str) -> None:
+def example(client: Client, key: str | Id) -> None:
     iban = b"ES91 2100 0418 4502 0005 1332"
     context = b"table=users;column=iban"
     with Envelope(key) as envelope:
@@ -31,7 +31,7 @@ def example(client: Client, key: str) -> None:
         sealed = envelope.seal(client, iban, context)
         # What the sealed data says of itself, without the KMS.
         info = Envelope.info(sealed)
-        named = "created here" if info.key == key else info.key
+        named = "created here" if info.key == str(key) else info.key
         print(f"{len(iban)} bytes sealed to {len(sealed)}, under the KMS key {named}")
 
         # One Decrypt of the KMS. The bytearray is the program's to erase.
@@ -55,7 +55,7 @@ def example(client: Client, key: str) -> None:
             sys.exit("sealed data opened with another context")
 
 
-def many_values(client: Client, key: str) -> None:
+def many_values(client: Client, key: str | Id) -> None:
     """A program that seals many values: they share a data key for up to 1000
     values, 16 MiB or 5 minutes, and the keys it opened are kept as long. What
     that costs in safety is in docs/envelope.md."""
@@ -78,7 +78,7 @@ def many_values(client: Client, key: str) -> None:
         envelope.clear_data_keys()
 
 
-def rotate_files(client: Client, old: str, new: str) -> None:
+def rotate_files(client: Client, old: str | Id, new: str | Id) -> None:
     """After a rotation of the KMS key: sealed files move from the `old` key
     to the `new` one, in place. Only the data keys are encrypted again."""
     with tempfile.TemporaryDirectory() as folder:
@@ -96,7 +96,7 @@ def rotate_files(client: Client, old: str, new: str) -> None:
             print(f"again: {again.rewrapped} rewrapped, {again.already} already done")
 
 
-def kms_key(client: Client, what: str) -> str:
+def kms_key(client: Client, what: str) -> str | Id:
     """An Active AES key that may Encrypt and Decrypt: a KMS key."""
     key = create_aes_key(
         client,

@@ -10,7 +10,7 @@
 import type { JsonWebKey } from 'node:crypto';
 import { createPublicKey, verify } from 'node:crypto';
 
-import type { Client } from 'kmipkit';
+import type { Client, Identifier } from 'kmipkit';
 import {
   Attributes,
   CryptographicAlgorithm,
@@ -28,9 +28,9 @@ import { retire, run } from './_common.ts';
 export class KmsSigner {
   readonly key: JwsKey;
   readonly #client: Client;
-  readonly #privateKey: string;
+  readonly #privateKey: Identifier;
 
-  constructor(client: Client, privateKey: string, key: JwsKey) {
+  constructor(client: Client, privateKey: Identifier, key: JwsKey) {
     this.#client = client;
     this.#privateKey = privateKey;
     this.key = key;
@@ -48,14 +48,14 @@ const base64url = (text: string): string => Buffer.from(text).toString('base64ur
 // [/signer]
 
 /** A new P-256 pair. A real program has the identifiers of its keys in its settings. */
-async function newSigner(client: Client, made: string[]): Promise<KmsSigner> {
+async function newSigner(client: Client, made: Identifier[]): Promise<KmsSigner> {
   const curve = cryptographicDomainParameters({ recommendedCurve: RecommendedCurve.P_256 });
   const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256, {
     commonAttributes: new Attributes(curve),
     usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
   });
-  const privateKey = String(pair.privateKeyUniqueIdentifier);
-  const publicKey = String(pair.publicKeyUniqueIdentifier);
+  const privateKey = pair.privateKeyUniqueIdentifier;
+  const publicKey = pair.publicKeyUniqueIdentifier;
   made.push(privateKey, publicKey);
   await client.activate(privateKey);
   return new KmsSigner(client, privateKey, await JwsKey.read(client, publicKey));
@@ -81,7 +81,7 @@ function receive(jwks: string, token: string): string {
   return good ? String(read(claims)['sub']) : 'refused';
 }
 
-async function example(client: Client, made: string[]): Promise<void> {
+async function example(client: Client, made: Identifier[]): Promise<void> {
   const current = await newSigner(client, made);
   // What the program answers at /.well-known/jwks.json.
   let jwks = jwkSet([current.key]);
@@ -105,7 +105,7 @@ async function example(client: Client, made: string[]): Promise<void> {
 }
 
 await run(async (client) => {
-  const made: string[] = [];
+  const made: Identifier[] = [];
   try {
     await example(client, made);
   } finally {

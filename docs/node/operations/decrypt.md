@@ -33,7 +33,8 @@ async function decrypt(ciphertext: Buffer, iv: Buffer, tag: Buffer): Promise<Buf
   const gcm = cryptographicParameters({
     blockCipherMode: BlockCipherMode.GCM,
     cryptographicAlgorithm: CryptographicAlgorithm.AES,
-    tagLength: tag.length,
+    ivLength: iv.length * 8, // in bits
+    tagLength: tag.length, // in bytes: GCM needs both
   });
   const decrypted = await client.decrypt(key, ciphertext, {
     cryptographicParameters: gcm,
@@ -65,6 +66,7 @@ function gcm(randomIv?: boolean): Item {
   return cryptographicParameters({
     blockCipherMode: BlockCipherMode.GCM,
     cryptographicAlgorithm: CryptographicAlgorithm.AES,
+    ivLength: 96,
     tagLength: 16,
     randomIv,
   });

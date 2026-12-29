@@ -37,11 +37,11 @@ ClientOptions target_options() {
     return options;
 }
 
-void retire(Client& client, const std::string& id) {
+void retire(Client& client, const Id& id) {
     try {
         client.retire(id, examples::revocation_reason());
     } catch (const std::exception& error) {
-        std::cerr << "could not destroy " << examples::escaped(id) << ": "
+        std::cerr << "could not destroy " << examples::escaped(id.text) << ": "
                   << examples::escaped(error.what()) << '\n';
     }
 }
@@ -55,14 +55,14 @@ struct Journal {
     }
 };
 
-void example(Client& source, Client& target, const std::string& key) {
+void example(Client& source, Client& target, const Id& key) {
     // Yours: a name that you choose, in a place that stays.
     const auto now = std::chrono::system_clock::now().time_since_epoch().count();
     const Journal journal{"kmipkit-example-" + std::to_string(now) + ".journal"};
     TransferOptions options;
     options.wrapping_key_in_source = examples::env_or("KMIP_WRAPPING_KEY");
     options.wrapping_key_in_target = examples::env_or("KMIP_TARGET_WRAPPING_KEY");
-    options.only = {key}; // Without it, every object the client can see.
+    options.only = {key.text}; // Without it, every object the client can see.
 
     options.dry_run = true;
     std::cout << Transfer::run(source, target, "old-kms", journal.path, options).text << '\n';
@@ -74,7 +74,7 @@ void example(Client& source, Client& target, const std::string& key) {
 
     for (const auto& object : report.objects) {
         if (!object.target_id.empty()) {
-            retire(target, object.target_id);
+            retire(target, Id::of(object.target_id));
         }
     }
 }
@@ -90,8 +90,8 @@ int main() {
         auto source = Client::connect(examples::options_from_env());
         auto target = Client::connect(target_options());
         // A key to move; yours are there already.
-        const std::string key =
-            source.create_aes_key(256).usage(Mask::Encrypt | Mask::Decrypt).send().unique_identifier.text;
+        const Id key =
+            source.create_aes_key(256).usage(Mask::Encrypt | Mask::Decrypt).send().unique_identifier;
         try {
             example(source, target, key);
         } catch (...) {

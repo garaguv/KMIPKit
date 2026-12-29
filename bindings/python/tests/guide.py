@@ -304,7 +304,8 @@ def _offline() -> None:
     client = Client.over(Recorder(), Version.V2_1)
     parameters = CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,
-        tag_length=16,  # in bytes: GCM needs it
+        iv_length=96,  # in bits
+        tag_length=16,  # in bytes: GCM needs both
         random_iv=True,  # the server makes the IV
     ).to_item()
     encrypt = operations.EncryptRequest(

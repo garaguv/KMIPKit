@@ -198,8 +198,8 @@ void example(Client& client, Pool& pool) {
                           .curve(spec::RecommendedCurve::P256)
                           .usage(Mask::Sign, Mask::Verify)
                           .send();
-    const std::string private_key = pair.private_key_unique_identifier.text;
-    const std::string public_key = pair.public_key_unique_identifier.text;
+    const Id private_key = pair.private_key_unique_identifier;
+    const Id public_key = pair.public_key_unique_identifier;
     try {
         client.activate(private_key).send();
         KmsKey kms{pool, KmipKey(client, private_key, public_key)};

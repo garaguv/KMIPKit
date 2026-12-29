@@ -16,6 +16,7 @@ using namespace kmipkit;
 CryptographicParameters gcm_params{};
 gcm_params.block_cipher_mode = spec::BlockCipherMode::GCM;
 gcm_params.random_iv = true; // the server makes the IV, and returns it
+gcm_params.iv_length = 96;
 gcm_params.tag_length = 16;
 
 auto enc = client.encrypt(key, plaintext)

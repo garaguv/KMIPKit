@@ -51,13 +51,13 @@ private key is `authority`, and it starts tomorrow and lasts 90 days.
 import time
 from pathlib import Path
 
-from kmipkit import Attributes, Item
+from kmipkit import Attributes, Id, Item
 from kmipkit.constants import CertificateRequestType, LinkType, Tag
 
 DAY = 24 * 60 * 60
 
 
-def issue(request_file: Path, authority: str, days: int = 90) -> str:
+def issue(request_file: Path, authority: str, days: int = 90) -> str | Id:
     # Link in 2.0 and 2.1, Private Key Link in 3.0.
     issuer = Item.link(LinkType.PRIVATE_KEY_LINK, authority, client.version)
     start = int(time.time()) + DAY
@@ -69,7 +69,7 @@ def issue(request_file: Path, authority: str, days: int = 90) -> str:
         .add_date_time(Tag.ACTIVATION_DATE, start)
         .add_date_time(Tag.DEACTIVATION_DATE, start + days * DAY),
     )
-    return str(certified.unique_identifier)
+    return certified.unique_identifier
 
 
 print("issued:", issue(Path("partner.csr"), private_key))
