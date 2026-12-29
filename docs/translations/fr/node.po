@@ -631,7 +631,7 @@ msgstr "Pour `listener.ts` : l'adresse où écouter. `KMIP_CERT` et `KMIP_KEY` 
 
 #: bindings/node/examples/README.md
 msgid "For `listener.ts`: the name that the certificate of the servers it accepts must be for."
-msgstr ""
+msgstr "Pour `listener.ts` : le nom pour lequel doit être émis le certificat des serveurs qu'il accepte."
 
 #: bindings/node/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`, `request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `tape.ts`, `connect.ts`, `key-lifecycle.ts` and `config-secret.ts` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.ts` (its HTTPS port as the second server). `sign.ts`, `certificate.ts` and `wrap-export.ts` need what it does not have (key pairs, *Sign*, key wrapping, certificates); `encrypt.ts`, `envelope.ts` and `field-encryption.ts` need a port of its `--identity`, which does AES-GCM; `jwt.ts`, `signing-key.ts`, `byok.ts` and `transfer.ts` need the servers it starts when it reads a line ([which](2)). It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
@@ -3277,7 +3277,7 @@ msgstr "Combien de temps attend `accept` avant une `TimeoutFailure` ; acceptez 
 
 #: docs/node/server-requests.md
 msgid "`timeoutMs`, and 30 seconds at most"
-msgstr ""
+msgstr "`timeoutMs`, et 30 secondes au plus"
 
 #: docs/node/server-requests.md
 msgid "The longest a whole TLS handshake may take. Negative: each read and write has `timeoutMs`, and `accept` makes one handshake after another"

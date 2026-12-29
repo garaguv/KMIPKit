@@ -577,7 +577,7 @@ msgstr "Pour `listener.cpp` : l'adresse où écouter. `KMIP_CERT` et `KMIP_KEY`
 
 #: bindings/cpp/examples/README.md
 msgid "For `listener.cpp`: the name that the certificate of the servers it accepts must be for."
-msgstr ""
+msgstr "Pour `listener.cpp` : le nom pour lequel doit être émis le certificat des serveurs qu'il accepte."
 
 #: bindings/cpp/examples/README.md
 msgid "The name in the server's certificate; `1` for KMIP over HTTPS; `json` or `xml`"
@@ -2111,7 +2111,7 @@ msgstr "Combien de temps `accept()` attend qu'un serveur se connecte avant de le
 
 #: docs/cpp/settings.md
 msgid "`timeout`, and 30 seconds at most"
-msgstr ""
+msgstr "`timeout`, et 30 secondes au plus"
 
 #: docs/cpp/settings.md
 msgid "How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write."
