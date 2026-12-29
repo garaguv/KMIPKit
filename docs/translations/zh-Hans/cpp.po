@@ -2279,7 +2279,7 @@ msgstr ""
 
 #: docs/cpp/request-hook.md
 msgid "`pool.set_request_hook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPool::over`, without options, gets a hook."
-msgstr ""
+msgstr "对于 `AsyncPool` 使用 `pool.set_request_hook(hook)`，可以在请求进行期间使用（[更改连接池](1)）：用 `AsyncPool::over` 创建而没有选项的连接池，就是这样得到钩子的。"
 
 #: docs/cpp/request-hook.md
 msgid "The rules in C++"
