@@ -791,7 +791,7 @@ msgstr "**混合组需要 OpenSSL 3.5 或更高版本**（在本端），以及 
 
 #: docs/rust/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is an error of the kind `Configuration` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
-msgstr ""
+msgstr "名称是 OpenSSL 的名称，用冒号分隔，第一个优先（`mldsa87` 需要 OpenSSL 3.5 或更高版本）。OpenSSL 没有的名称，在连接时是类别为 `Configuration` 的错误，消息会说明是哪一个。证书使用其他种类密钥的服务器会遭到拒绝。TLS 也把该列表用于证书的签名，因此请列出整个证书链所用的签名。TLS 详细信息不说明使用了哪一个。自 1.5.0 起。"
 
 #: docs/rust/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`ErrorKind::Tls`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecure_skip_verification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
@@ -799,255 +799,255 @@ msgstr "该文件需要证书链中**每个** CA 的列表，包括根 CA 的。
 
 #: docs/rust/connecting.md
 msgid "`TlsConfig::check` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`TlsConfig::check` 会像连接时那样读取文件并把一切交给 OpenSSL，但不保留任何内容。不发送任何内容，也不查询任何名称，因此程序可以在启动时说明其配置中哪里有误："
 
 #: docs/rust/connecting.md
 msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line on the builder, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr ""
+msgstr "服务器可以把消息作为 HTTPS 请求接受，并使用 JSON 或 XML 代替 TTLV。每一项都只是 builder 上的一行，程序的其余部分不变。没有指明端口时为 5696，与基于 TLS 时相同；Cosmian KMS 的 HTTPS 在 9998 端口，如下所示："
 
 #: docs/rust/connecting.md
 msgid "A server that reads JSON or XML but not every form KMIP allows is talked to with its profile, or with the setting it needs:"
-msgstr ""
+msgstr "对于能读取 JSON 或 XML、却不能读取 KMIP 所允许的每种形式的服务器，使用它的 profile 或它所需的设置来通信："
 
 #: docs/rust/connecting.md
 msgid "A version the profile was not prepared for is an error that names those it knows. Every point where servers differ, its default and its setting: [profiles.md](1)."
-msgstr ""
+msgstr "如果某个版本不是 profile 所针对的版本，则为错误，其中会指明它所知道的版本。服务器有所不同的每一处、它的默认值及其设置：[profiles.md](1)。"
 
 #: docs/rust/connecting.md
 msgid "Which profile a server needs, the library can ask it: `client.detect_profile()` sends *Query Server Information* and names the profile there is for the product and version the server says it is (`profiles::identify` does the same with a *Query* answer the program already has); nothing is applied by itself ([detecting](1)). A server the library has no profile for gets one as a YAML file, loaded at run time with the feature `profile-files`: `Profile::from_file(path, version)`, or `profiles::load_file(path)` and then `profiles::find` ([loading](2), [the format](3))."
-msgstr ""
+msgstr "服务器需要哪个 profile，库可以询问它：`client.detect_profile()` 发送 *Query Server Information*，并按服务器所说的产品和版本指出相应的 profile（`profiles::identify` 对程序已有的 *Query* 响应做同样的事）；不会自行应用任何内容（[检测](1)）。库没有相应 profile 的服务器，可以用 YAML 文件形式的 profile，启用 feature `profile-files` 后在运行时加载：`Profile::from_file(path, version)`，或先用 `profiles::load_file(path)`，再用 `profiles::find`（[加载](2)、[格式](3)）。"
 
 #: docs/rust/connecting.md
 msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.rs` does it with two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, and one request with a setting of its own. Against the test server of the repository, its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), it prints what the same program prints in every language ([C](1)):"
-msgstr ""
+msgstr "与多台服务器通信的程序为每台创建一个客户端，各使用其服务器的 profile，同样的调用可以发给所有服务器：它从不询问自己在与哪台服务器通信。`profiles.rs` 使用两台服务器来演示，一台按 KMIP 的规定，一台使用 Cosmian KMS 5.30.0 的 profile，以及一个带有自己设置的请求。针对仓库的测试服务器，以其 HTTPS 端口作为第二台服务器（`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`），它输出的内容与每种语言的同一程序相同（[C](1)）："
 
 #: docs/rust/connecting.md
 msgid "`profiles::ALL` lists the profiles built into the library, and `profiles::tables()` those loaded from files too; `Profile::entries` says what each sets, with the note that says why. `Client::set_settings` changes the settings of a client already connected, for the calls that start after it; on a client of a pool, until it goes back to the pool, whose own settings are those of its builder ([profiles.md](1))."
-msgstr ""
+msgstr "`profiles::ALL` 列出内置在库中的 profile，`profiles::tables()` 还列出从文件加载的 profile；`Profile::entries` 说明每个 profile 设置什么，并附有说明原因的文字。`Client::set_settings` 更改已连接的客户端的设置，用于之后开始的调用；对于连接池的客户端，持续到它归还给连接池，而连接池自身的设置就是其 builder 的设置（[profiles.md](1)）。"
 
 #: docs/rust/connecting.md
 msgid "Besides the certificate, a server may ask for a credential in every request. Given to the builder, it is sent with each one:"
-msgstr ""
+msgstr "除证书外，服务器还可能在每个请求中要求凭据。交给 builder 的凭据会随每个请求发送："
 
 #: docs/rust/connecting.md
 msgid "`Credential` has the other kinds KMIP defines: device, attestation, one-time password, hashed password and ticket; and the two of KMIP 3.0 that it names without saying their fields, password and certificate, which have those of the *Password Credential* and *Certificate* objects. A ticket comes from the server (`client.login().send()?.ticket`) and is added to a client that is already connected with `client.add_credential(Credential::Ticket(ticket))`. `client.remove_credential(&credential)` stops sending it, for example after *Logout* ([Login](1))."
-msgstr ""
+msgstr "`Credential` 具有 KMIP 定义的其他种类：设备、证明、一次性密码、哈希后的密码和票据；以及 KMIP 3.0 只指明名称而没有说明字段的两种，即密码和证书，它们使用 *Password Credential* 和 *Certificate* 对象的字段。票据来自服务器（`client.login().send()?.ticket`），用 `client.add_credential(Credential::Ticket(ticket))` 加入已连接的客户端。`client.remove_credential(&credential)` 会停止发送它，例如在 *Logout* 之后（[Login](1)）。"
 
 #: docs/rust/connecting.md
 msgid "Passwords are held in `Secret`s: erased from memory when dropped and never shown by `{:?}`, in previews or in traces."
-msgstr ""
+msgstr "密码保存在 `Secret` 中：丢弃时从内存中擦除，并且绝不会由 `{:?}`、预览或跟踪显示。"
 
 #: docs/rust/connecting.md
 msgid "By default `connect()` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
-msgstr ""
+msgstr "默认情况下，`connect()` 会询问服务器支持哪些版本（*Discover Versions*），并使用其列表中客户端也具有的第一个版本。程序可以缩小范围："
 
 #: docs/rust/connecting.md
 msgid "`versions` with only one asks the server all the same, and connecting fails if the server does not have it."
-msgstr ""
+msgstr "只有一个版本的 `versions` 同样会询问服务器，如果服务器没有该版本，则连接失败。"
 
 #: docs/rust/connecting.md
 msgid "The calls are the same in every version. What a version does not have is refused before it is sent, with an error that says so ([versioning.md](1))."
-msgstr ""
+msgstr "各调用在每个版本中都相同。某个版本没有的内容，会在发送之前以说明这一点的错误遭到拒绝（[versioning.md](1)）。"
 
 #: docs/rust/connecting.md
 msgid "`connect.rs` prints this and the versions. A server answers an operation it does not have with an error of the kind `Server`, whose *Result Reason* says so (*Operation Not Supported*)."
-msgstr ""
+msgstr "`connect.rs` 会输出这些内容以及各版本。对于服务器没有的操作，它以类别为 `Server` 的错误响应，其 *Result Reason* 会说明这一点（*Operation Not Supported*）。"
 
 #: docs/rust/connecting.md
 msgid "A client waits 30 seconds for each read and write unless told otherwise (`.timeout(..)`, `.connect_timeout(..)`, `.exchange_timeout(..)`), opens its connection again when it is lost, and by default sends again only the requests that only read. The rules are in [connections.md](1); the settings in [settings](2) and, with when to change each, in [configuration.md](3)."
-msgstr ""
+msgstr "除非另行指定（`.timeout(..)`、`.connect_timeout(..)`、`.exchange_timeout(..)`），客户端每次读取和写入最多等待 30 秒，连接丢失时会重新打开，并且默认只再次发送只进行读取的请求。规则见 [connections.md](1)；各设置见[设置](2)，何时更改每项设置见 [configuration.md](3)。"
 
 #: docs/rust/connecting.md
 msgid "One call can have a time limit of its own, instead of the connection's `exchange_timeout`; a batch too (`Batch::timeout`):"
-msgstr ""
+msgstr "单个调用可以有自己的时间限制，代替连接的 `exchange_timeout`；批处理也可以（`Batch::timeout`）："
 
 #: docs/rust/connecting.md
 msgid "`None` is no limit, and a time of zero is refused before anything is sent."
-msgstr ""
+msgstr "`None` 表示没有限制；为零的时间会在发送任何内容之前遭到拒绝。"
 
 #: docs/rust/connecting.md
 msgid "When it passes the call fails with kind `Timeout` and the connection is closed; the server may still do what was asked. A transport of the program's own limits one exchange only if it implements `Transport::limit_next_exchange`; if it does not, the call fails before it is sent. For an asynchronous one the client keeps the time itself ([concurrency](1))."
-msgstr ""
+msgstr "超过之后，调用以类别 `Timeout` 失败，并关闭连接；服务器仍可能完成所要求的内容。程序自己的传输只有在实现了 `Transport::limit_next_exchange` 时才能限制单次交互；如果没有实现，调用会在发送之前失败。对于异步传输，由客户端自己计时（[并发](1)）。"
 
 #: docs/rust/connecting.md
 msgid "From 1.2.0 on, a call, or a batch (`Batch::client_correlation_value`), can carry a text of the program's own in its header, KMIP's *Client Correlation Value*. A server may write it in its logs, where it finds what the call did:"
-msgstr ""
+msgstr "自 1.2.0 起，调用或批处理（`Batch::client_correlation_value`）可以在其头部带有程序自己的文本，即 KMIP 的 *Client Correlation Value*。服务器可以把它写入日志，从而能够在那里找到该调用做了什么："
 
 #: docs/rust/connecting.md
 msgid "Connecting is tried once. A program started with its server, or one that connects while the server restarts, says how long to keep trying ([connecting to a server that is not ready](1)):"
-msgstr ""
+msgstr "只尝试连接一次。与其服务器一起启动的程序，或在服务器重新启动期间进行连接的程序，要说明持续尝试多久（[连接尚未就绪的服务器](1)）："
 
 #: docs/rust/connecting.md
 msgid "`.retry(..)` says how a request is sent again when the connection fails during an exchange; the default is one repetition, at once:"
-msgstr ""
+msgstr "`.retry(..)` 说明当连接在交互期间失败时如何再次发送请求；默认为立即重复一次："
 
 #: docs/rust/connecting.md
 msgid "The wait doubles each time up to 30 seconds; `Retry::backoff` and `Retry::max_delay` change both. A program for which repeating some other operation is harmless says so ([what is sent again](1)):"
-msgstr ""
+msgstr "每次的等待时间加倍，最长为 30 秒；`Retry::backoff` 和 `Retry::max_delay` 可以更改两者。如果重复其他某个操作对程序没有害处，请说明这一点（[什么会再次发送](1)）："
 
 #: docs/rust/connecting.md
 msgid "Naming an operation accepts that the server may perform it twice. Without that, a request that changes something is not sent again. When its answer was lost, the program finds out whether it was done; a key given a name, for example, is found by that name:"
-msgstr ""
+msgstr "指明某个操作，就是接受服务器可能会执行它两次。没有指明时，不会再次发送会更改内容的请求。如果丢失了它的响应，由程序查明是否已经完成；例如，给出了名称的密钥可以按该名称找到："
 
 #: docs/rust/connecting.md
 msgid "There is nothing to call. Dropping the client closes the connection, telling the server first as TLS asks ([connections.md](1)). An asynchronous client that is dropped closes its socket without that notice, because a drop cannot wait for a write; it sends the notice when it closes a connection itself (one connection per request, or after an error). An asynchronous transport of your own closes in order by implementing `AsyncTransport::close`; the ones of the library do. What dropping each type does is in [safety](2)."
-msgstr ""
+msgstr "不需要调用任何内容。丢弃客户端会关闭连接，并按 TLS 的要求先通知服务器（[connections.md](1)）。丢弃异步客户端时，会关闭其套接字而不发出该通知，因为丢弃时不能等待写入；当它自己关闭连接时（每个请求一个连接，或发生错误之后）会发送通知。你自己的异步传输可以通过实现 `AsyncTransport::close` 来有序地关闭；库的异步传输已经这样做。丢弃每个类型会做什么，见[安全](2)。"
 
 #: docs/rust/connecting.md
 msgid "`Client::builder` covers TLS and HTTPS. For anything else (a tunnel, a test double, a transport the library does not have) implement `kmipkit::transport::Transport`, one method that takes an encoded request and returns the encoded response, and give it to `Client::over` (the KMIP version is said) or `Client::negotiate` (it is asked):"
-msgstr ""
+msgstr "`Client::builder` 涵盖 TLS 和 HTTPS。对于其他任何情况（隧道、测试替身、库所没有的传输），请实现 `kmipkit::transport::Transport`，即一个接受已编码的请求并返回已编码的响应的方法，并把它交给 `Client::over`（指明 KMIP 版本）或 `Client::negotiate`（询问版本）："
 
 #: docs/rust/connecting.md
 msgid "A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. After a failure that leaves the connection in an unknown state (a timeout, a lost connection, an answer that could not be framed), or an asynchronous call cancelled half way, it drops the transport, and every later call fails at once with kind `Connection` and nothing sent: make a new client. A refusal of the server, a request that could not be written, or a JSON or XML answer that arrived whole but is not KMIP leaves the connection as it was, and the client keeps it. So does an `Error::Configuration` of the transport itself, which says that it sent nothing (a message too large for the tunnel, a tunnel that is not up yet). The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to `aio::Client::over` or, for several tasks, to [`aio::Pool::over`](1)."
-msgstr ""
+msgstr "以这种方式创建的客户端，连接是给定的，不能打开另一个：它不会重新连接，也不重复任何内容。如果发生使连接处于未知状态的失败（超时、连接丢失、无法确定边界的响应），或异步调用中途取消，它会丢弃该传输，之后的每个调用都会立即以类别 `Connection` 失败，并且不发送任何内容：请创建新的客户端。服务器的拒绝、无法写出的请求，或完整到达但不是 KMIP 的 JSON 或 XML 响应，会使连接保持原样，客户端继续使用它。传输自身的 `Error::Configuration` 也是如此，它表示没有发送任何内容（消息对隧道来说过大、隧道尚未建立）。异步的对应内容是 `kmipkit::aio::AsyncTransport`，交给 `aio::Client::over`，或在有多个任务时交给 [`aio::Pool::over`](1)。"
 
 #: docs/rust/connecting.md
 msgid "A transport may also say which encoding its messages travel in (`Transport::encoding`; the library's own say it, and so does the C transport of `kmip_client_over`). The client then knows how a refused request was written, and the [hint](1) of a refusal fits it; one that does not say gets a hint that covers every encoding. What TLS agreed on (`Transport::tls_details`) is a `TlsDetails::new(version)`, with its other two fields set after."
-msgstr ""
+msgstr "传输还可以说明其消息采用哪种编码（`Transport::encoding`；库自己的传输会说明，`kmip_client_over` 的 C 传输也会）。这样客户端就知道遭到拒绝的请求是如何书写的，拒绝的[提示](1)也会与之相符；没有说明的传输得到的是涵盖每种编码的提示。TLS 协商的内容（`Transport::tls_details`）是 `TlsDetails::new(version)`，它的另外两个字段在之后设置。"
 
 #: docs/rust/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit::ttlv::message_length` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than its `Limits` (16 MiB by default)."
-msgstr ""
+msgstr "基于流的传输读取响应的前 8 个字节，用 `kmipkit::ttlv::message_length` 查询整条消息有多长，然后读取其余部分。如果到达的内容不是 KMIP 消息的开头，或消息大于其 `Limits`（默认 16 MiB），则失败。"
 
 #: docs/rust/requests.md
 msgid "Part of the [Rust guide](1). How a request is built and a response read, for every operation alike; how an object is named; and how any structure of KMIP is built when a request needs one. Most programs write their requests with the [shortcuts](2); this page is the request form underneath, which reaches every field of every operation ([decision 0006](3))."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。如何构造请求和读取响应，适用于每个操作；如何指明对象；以及当请求需要时如何构造 KMIP 的任何结构。大多数程序用[快捷方法](2)编写请求；本页讲述其下的请求形式，它可以使用每个操作的每个字段（[决策 0006](3)）。"
 
 #: docs/rust/requests.md
 msgid "One connection to a server ([connecting](1))."
-msgstr ""
+msgstr "到一台服务器的一个连接（[连接](1)）。"
 
 #: docs/rust/requests.md
 msgid "A request being written: what a method of `Client` starts (`client.get(&key)`), refined by more methods, sent with `send`. It borrows the client."
-msgstr ""
+msgstr "正在编写的请求：由 `Client` 的一个方法开始（`client.get(&key)`），用更多方法细化，用 `send` 发送。它借用客户端。"
 
 #: docs/rust/requests.md
 msgid "The request of an operation: a struct with a public field for each field KMIP gives it. Every one implements `Operation`."
-msgstr ""
+msgstr "操作的请求：一个结构体，KMIP 为它规定的每个字段都有一个公开字段。每个都实现 `Operation`。"
 
 #: docs/rust/requests.md
 msgid "The response of an operation: the fields KMIP gives it, and the message it was read from."
-msgstr ""
+msgstr "操作的响应：KMIP 为它规定的字段，以及从中读取它的消息。"
 
 #: docs/rust/requests.md
 msgid "The name of a managed object in a request or a response ([below](1))."
-msgstr ""
+msgstr "请求或响应中托管对象的名称（[见下文](1)）。"
 
 #: docs/rust/requests.md
 msgid "One attribute, a variant per attribute of KMIP ([keys: attributes](1))."
-msgstr ""
+msgstr "一个属性，KMIP 的每个属性对应一个变体（[密钥：属性](1)）。"
 
 #: docs/rust/requests.md
 msgid "An item of a message: a tag and a value, or a structure of items ([below](1))."
-msgstr ""
+msgstr "消息的一个条目：一个标签和一个值，或由条目组成的结构（[见下文](1)）。"
 
 #: docs/rust/requests.md
 msgid "What a request built by hand is sent with besides its fields ([below](1))."
-msgstr ""
+msgstr "手工构造的请求在其字段之外随之发送的内容（[见下文](1)）。"
 
 #: docs/rust/requests.md
 msgid "A call holds the request it will send: `call.request()` borrows it, and `call.into_request()` gives it, to keep, check, put in a batch or send later. A field no method of the call covers is set with `.with`:"
-msgstr ""
+msgstr "调用含有它将要发送的请求：`call.request()` 借用它，`call.into_request()` 交出它，用于保存、检查、放入批处理或稍后发送。调用的方法没有涵盖的字段用 `.with` 设置："
 
 #: docs/rust/requests.md
 msgid "Both ways build the same request, and send the same message. A request built by hand is checked as a call is, before anything is sent: a field or value the connection's KMIP version does not have is refused with kind `InvalidRequest` ([versioning](1))."
-msgstr ""
+msgstr "两种方式构造同样的请求，并发送同样的消息。手工构造的请求与调用一样，在发送任何内容之前进行检查：连接的 KMIP 版本所没有的字段或值，会以类别 `InvalidRequest` 遭到拒绝（[版本](1)）。"
 
 #: docs/rust/requests.md
 msgid "`Identifier` names an object. Each operation takes it where KMIP has a *Unique Identifier*; a `&str` or a `String` converts into one, so `client.get(\"backups-2026\")` works."
-msgstr ""
+msgstr "`Identifier` 指明一个对象。在 KMIP 有 *Unique Identifier* 的地方，每个操作都接受它；`&str` 或 `String` 可以转换为它，因此 `client.get(\"backups-2026\")` 可用。"
 
 #: docs/rust/requests.md
 msgid "Variant"
-msgstr ""
+msgstr "变体"
 
 #: docs/rust/requests.md
 msgid "What it names"
-msgstr ""
+msgstr "它指明什么"
 
 #: docs/rust/requests.md
 msgid "The object of that unique identifier."
-msgstr ""
+msgstr "具有该唯一标识符的对象。"
 
 #: docs/rust/requests.md
 msgid "The unique identifier of another object, as a reference to it."
-msgstr ""
+msgstr "另一个对象的唯一标识符，作为对它的引用。"
 
 #: docs/rust/requests.md
 msgid "The object that has that *Name*."
-msgstr ""
+msgstr "具有该 *Name* 的对象。"
 
 #: docs/rust/requests.md
 msgid "An object produced earlier in the same batch; `Identifier::placeholder()` is the *ID Placeholder* ([batches](1))."
-msgstr ""
+msgstr "在同一批处理中先前产生的对象；`Identifier::placeholder()` 是 *ID Placeholder*（[批处理](1)）。"
 
 #: docs/rust/requests.md
 msgid "The *n*th unique identifier of the response, counting from zero; negative values count back from the current batch item."
-msgstr ""
+msgstr "响应的第 *n* 个唯一标识符，从零开始计数；负值从当前批处理条目往回计数。"
 
 #: docs/rust/requests.md
 msgid "A variant the connection's version does not have is refused before it is sent."
-msgstr ""
+msgstr "连接的版本所没有的变体，会在发送之前遭到拒绝。"
 
 #: docs/rust/requests.md
 msgid "Besides the fields of its operation, every response has:"
-msgstr ""
+msgstr "除其操作的字段外，每个响应还有："
 
 #: docs/rust/requests.md
 msgid "The message the response was read from, as it arrived, in whichever is the connection's encoding: `bytes()`, and for JSON and XML `text()`. It holds every secret of the message, and is erased when the response is dropped ([diagnostics](1))."
-msgstr ""
+msgstr "从中读取该响应的消息，按到达时的样子，采用连接所用的编码：`bytes()`；对于 JSON 和 XML，还有 `text()`。它含有消息的每项机密信息，并在丢弃响应时擦除（[诊断](1)）。"
 
 #: docs/rust/requests.md
 msgid "The fields of the payload with a vendor's tag, as they arrived ([vendors](1))."
-msgstr ""
+msgstr "载荷中带有厂商标签的字段，按到达时的样子（[厂商](1)）。"
 
 #: docs/rust/requests.md
 msgid "The attributes that are not as KMIP defines them, as they arrived, when the client was told to keep them (`UnreadableAttributes::Keep`) instead of failing."
-msgstr ""
+msgstr "不符合 KMIP 定义的属性，按到达时的样子，前提是要求客户端保留它们（`UnreadableAttributes::Keep`）而不是失败。"
 
 #: docs/rust/requests.md
 msgid "A response owns what it holds and borrows nothing: it can outlive the client ([safety](1))."
-msgstr ""
+msgstr "响应拥有它所含的内容，不借用任何内容：它可以比客户端存在得更久（[安全](1)）。"
 
 #: docs/rust/requests.md
 msgid "How attributes are given to a new object, read and changed is in [keys: attributes](1); a vendor's attribute, in [vendors](2)."
-msgstr ""
+msgstr "如何为新对象提供属性、读取和更改属性，见[密钥：属性](1)；厂商的属性见[厂商](2)。"
 
 #: docs/rust/requests.md
 msgid "A structure no type of the library has, or a field of a vendor, is built from items. An item is a tag and a value of the type KMIP gives that tag; a structure is a tag and the items inside it, in order:"
-msgstr ""
+msgstr "库中没有相应类型的结构，或厂商的字段，由条目构造。条目是一个标签以及具有 KMIP 为该标签规定的类型的值；结构是一个标签以及其中按顺序排列的条目："
 
 #: docs/rust/requests.md
 msgid "`codec::describe_naming(&item, &names)` is the same text with what is of the vendors of a `codec::Naming` by its name instead of its number ([vendors](1))."
-msgstr ""
+msgstr "`codec::describe_naming(&item, &names)` 是同样的文本，但对于 `codec::Naming` 的各厂商的内容使用名称而不是编号（[厂商](1)）。"
 
 #: docs/rust/requests.md
 msgid "An item is read from bytes with `ttlv::decode`, and from the text of JSON or XML with `codec::json::decode` and `codec::xml::decode`: TTLV of any size (from 1.4.0 on; 16 MiB before), JSON and XML within 16 MiB, and 64 levels of nesting. For data the program does not trust, `ttlv::decode_with(bytes, &limits)`, `json::decode_with(text, &limits)` and `xml::decode_with(text, &limits)` read within a `ttlv::Limits` of the program's own ([settings](1)): what is beyond either bound is an error, as anything else that cannot be read."
-msgstr ""
+msgstr "用 `ttlv::decode` 从字节读取条目，用 `codec::json::decode` 和 `codec::xml::decode` 从 JSON 或 XML 的文本读取：TTLV 的大小不限（自 1.4.0 起；在此之前为 16 MiB），JSON 和 XML 在 16 MiB 以内，嵌套最多 64 级。对于程序不信任的数据，`ttlv::decode_with(bytes, &limits)`、`json::decode_with(text, &limits)` 和 `xml::decode_with(text, &limits)` 在程序自己的 `ttlv::Limits` 之内读取（[设置](1)）：超出任何一个界限的内容，与其他任何无法读取的内容一样，都是错误。"
 
 #: docs/rust/requests.md
 msgid "The `Debug` form of an item shows everything, bytes included: print items with `codec::describe` instead ([safety](1)). An item is an attribute as it is (`Attribute::Other(item)`), and the field of a call with `.extension_field(item)` ([vendors](2))."
-msgstr ""
+msgstr "条目的 `Debug` 形式会显示一切，包括字节：请改用 `codec::describe` 输出条目（[安全](1)）。条目可以按原样作为属性（`Attribute::Other(item)`），也可以用 `.extension_field(item)` 作为调用的字段（[厂商](2)）。"
 
 #: docs/rust/requests.md
 msgid "Sending any request: `send`"
-msgstr ""
+msgstr "发送任何请求：`send`"
 
 #: docs/rust/requests.md
 msgid "`Client::send(&request)` sends any type that implements `Operation`: the request of every operation of KMIP. An operation of a vendor is sent with `Client::send_operation` ([vendors](1)). `Client::send_with` sends it with what a call would add besides its fields, as `CallOptions`: the asynchronous indicator, the fields of a vendor, the time limit (`timeout`) and the settings of that one request ([settings](2)):"
-msgstr ""
+msgstr "`Client::send(&request)` 发送实现了 `Operation` 的任何类型：即 KMIP 每个操作的请求。厂商的操作用 `Client::send_operation` 发送（[厂商](1)）。`Client::send_with` 发送时还带有调用在字段之外会加上的内容，即 `CallOptions`：异步指示、厂商的字段、时间限制（`timeout`）以及这一个请求的设置（[设置](2)）："
 
 #: docs/rust/requests.md
 msgid "`Client::validate_request` and `Client::preview_request` take the same two and send nothing ([diagnostics](1))."
-msgstr ""
+msgstr "`Client::validate_request` 和 `Client::preview_request` 接受同样的两者，并且不发送任何内容（[诊断](1)）。"
 
 #: docs/rust/requests.md
 msgid "Payloads the library does not read: `send_raw`"
-msgstr ""
+msgstr "库不读取的载荷：`send_raw`"
 
 #: docs/rust/requests.md
 msgid "`Client::send_raw` sends a request and gives the payload of its response as an item, unread, with every attribute where the server put it: for a server whose answer the library will not read ([profiles](1)). The asynchronous client has the same method."
-msgstr ""
+msgstr "`Client::send_raw` 发送请求，并以条目形式给出其响应的载荷，不作读取，每个属性都在服务器放置的位置上：用于库无法读取其响应的服务器（[profile](1)）。异步客户端有同样的方法。"
 
 #: docs/rust/requests.md
 msgid "`Client::send_operation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
@@ -1055,7 +1055,7 @@ msgstr "`Client::send_operation` 自 1.5.0 起接收 KMIP 操作的编号，以�
 
 #: docs/rust/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own call: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `Error::InvalidRequest`, and nothing is sent. In a batch it is `Batch::add_operation`; the asynchronous client has the same method."
-msgstr ""
+msgstr "字段按所给的内容发送：库不检查其中任何一个，由服务器说明它们有什么错误。其余内容与该操作自己的调用相同：凭据、请求钩子、是否再次发送，以及响应是否涉及载荷所指明的对象。连接的 KMIP 版本所没有的操作，以及不属于任何操作的编号，为 `Error::InvalidRequest`，并且不发送任何内容。在批处理中为 `Batch::add_operation`；异步客户端有同样的方法。"
 
 #: docs/rust/requests.md
 msgid "`Client::exchange_message` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
@@ -1063,219 +1063,219 @@ msgstr "`Client::exchange_message` 通过客户端的连接发送一条由程序
 
 #: docs/rust/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an error. What is of the connection holds: its limits of size, its time limits (`CallOptions::timeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `aio::Client` has the same method; without a client, `Transport::exchange` does it over a connection the program opened."
-msgstr ""
+msgstr "**不会加上客户端的凭据**：消息必须带有自己的凭据，或服务器必须能通过证书识别客户端。消息按原样发送，对响应不作判断：服务器的拒绝与其他任何响应一样是响应，而不是错误。属于连接的内容仍然有效：它的大小限制、时间限制（针对该消息为 `CallOptions::timeout`）、编码（使用 JSON 或 XML 的连接会转换两者）、丢失时重新打开，以及跟踪。可能已到达服务器的消息绝不会再次发送。[请求钩子](1)会看到它，并放行或拒绝它。`aio::Client` 有同样的方法；没有客户端时，`Transport::exchange` 可以在程序所打开的连接上做这件事。"
 
 #: docs/rust/shortcuts.md
 msgid "Part of the [Rust guide](1). The Rust client starts each request with a *call*: a method that takes what the operation needs, refined by more methods, and sent with `send`:"
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。Rust 客户端用一个*调用*开始每个请求：一个接受该操作所需内容的方法，用更多方法细化，并用 `send` 发送："
 
 #: docs/rust/shortcuts.md
 msgid "A shortcut builds the same request the request form builds ([requests](1)). What each fills besides its arguments, the same in every language, is in [shortcuts.md](2); how each is written in C, Java, C#, C++, Python, Go and Node.js, in [shortcuts.md](3)."
-msgstr ""
+msgstr "快捷方法所构造的请求与请求形式所构造的相同（[请求](1)）。每个快捷方法在其参数之外填写什么，在每种语言中都相同，见 [shortcuts.md](2)；在 C、Java、C#、C++、Python、Go 和 Node.js 中如何书写，见 [shortcuts.md](3)。"
 
 #: docs/rust/shortcuts.md
 msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"); for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
-msgstr ""
+msgstr "对于客户端发送的 64 个操作，Rust 客户端各有一个调用。各绑定有下面的 24 个开始方法，即程序最常用的那些（标为“全部”）；对于其他操作，以及快捷方法没有涵盖的任何字段，它们使用具有全部内容的请求形式。每个调用及其始终需要的参数，见[操作](1)以及 `kmipkit::Client` 的 rustdoc。"
 
 #: docs/rust/shortcuts.md
 msgid "Builds"
-msgstr ""
+msgstr "构造"
 
 #: docs/rust/shortcuts.md
 msgid "Bindings"
-msgstr ""
+msgstr "绑定"
 
 #: docs/rust/shortcuts.md
 msgid "*Create* of that object type"
-msgstr ""
+msgstr "该对象类型的 *Create*"
 
 #: docs/rust/shortcuts.md
 msgid "*Create*: see [what it fills](1)"
-msgstr ""
+msgstr "*Create*：见[它填写什么](1)"
 
 #: docs/rust/shortcuts.md
 msgid "*Create Key Pair*: see [what it fills](1)"
-msgstr ""
+msgstr "*Create Key Pair*：见[它填写什么](1)"
 
 #: docs/rust/shortcuts.md
 msgid "*Register* of the object, its type read from it"
-msgstr ""
+msgstr "对象的 *Register*，从对象中读取其类型"
 
 #: docs/rust/shortcuts.md
 msgid "*Locate*, with no condition yet"
-msgstr ""
+msgstr "*Locate*，还没有任何条件"
 
 #: docs/rust/shortcuts.md
 msgid "*Get Attributes*: all of them, or those asked with `.attribute(tag)` (a tag, the name of a vendor attribute, or an *Attribute Reference*)"
-msgstr ""
+msgstr "*Get Attributes*：全部属性，或用 `.attribute(tag)` 请求的属性（一个标签、厂商属性的名称，或 *Attribute Reference*）"
 
 #: docs/rust/shortcuts.md
 msgid "*Revoke*, with a *Revocation Reason*"
-msgstr ""
+msgstr "*Revoke*，带有 *Revocation Reason*"
 
 #: docs/rust/shortcuts.md
 msgid "*Delete Attribute* of an attribute, by its tag, by the name of a vendor attribute, or by its *Attribute Reference*"
-msgstr ""
+msgstr "对属性的 *Delete Attribute*，按其标签、按厂商属性的名称，或按其 *Attribute Reference*"
 
 #: docs/rust/shortcuts.md
 msgid "*Certify* of a public key"
-msgstr ""
+msgstr "对公钥的 *Certify*"
 
 #: docs/rust/shortcuts.md
 msgid "the operation of the same name"
-msgstr ""
+msgstr "同名的操作"
 
 #: docs/rust/shortcuts.md
 msgid "Rust only: the request form"
-msgstr ""
+msgstr "只有 Rust：请求形式"
 
 #: docs/rust/shortcuts.md
 msgid "a *Name* for each key: in KMIP a name is of one object only"
-msgstr ""
+msgstr "每个密钥各有一个 *Name*：在 KMIP 中，一个名称只属于一个对象"
 
 #: docs/rust/shortcuts.md
 msgid "the same, and `create_key_pair` (for both keys)"
-msgstr ""
+msgstr "同上，以及 `create_key_pair`（用于两个密钥）"
 
 #: docs/rust/shortcuts.md
 msgid "one more attribute"
-msgstr ""
+msgstr "再增加一个属性"
 
 #: docs/rust/shortcuts.md
 msgid "a [vendor attribute](1), by its name"
-msgstr ""
+msgstr "一个[厂商属性](1)，按其名称"
 
 #: docs/rust/shortcuts.md
 msgid "*Cryptographic Usage Mask*"
-msgstr ""
+msgstr "*Cryptographic Usage Mask*"
 
 #: docs/rust/shortcuts.md
 msgid "a usage mask for each key"
-msgstr ""
+msgstr "每个密钥各有一个用途掩码"
 
 #: docs/rust/shortcuts.md
 msgid "an attribute for one key"
-msgstr ""
+msgstr "用于一个密钥的属性"
 
 #: docs/rust/shortcuts.md
 msgid "*Maximum Items*, *Offset Items*"
-msgstr ""
+msgstr "*Maximum Items*、*Offset Items*"
 
 #: docs/rust/shortcuts.md
 msgid "*Key Format Type*, *Key Wrap Type*, *Key Compression Type*, *Key Wrapping Specification*"
-msgstr ""
+msgstr "*Key Format Type*、*Key Wrap Type*、*Key Compression Type*、*Key Wrapping Specification*"
 
 #: docs/rust/shortcuts.md
 msgid "one more *Attribute Reference*"
-msgstr ""
+msgstr "再增加一个 *Attribute Reference*"
 
 #: docs/rust/shortcuts.md
 msgid "*Compromise Occurrence Date*"
-msgstr ""
+msgstr "*Compromise Occurrence Date*"
 
 #: docs/rust/shortcuts.md
 msgid "*Current Attribute*"
-msgstr ""
+msgstr "*Current Attribute*"
 
 #: docs/rust/shortcuts.md
 msgid "*IV/Counter/Nonce*"
-msgstr ""
+msgstr "*IV/Counter/Nonce*"
 
 #: docs/rust/shortcuts.md
 msgid "*Authenticated Encryption Additional Data*"
-msgstr ""
+msgstr "*Authenticated Encryption Additional Data*"
 
 #: docs/rust/shortcuts.md
 msgid "*Authenticated Encryption Tag*"
-msgstr ""
+msgstr "*Authenticated Encryption Tag*"
 
 #: docs/rust/shortcuts.md
 msgid "the same six"
-msgstr ""
+msgstr "同样的六个"
 
 #: docs/rust/shortcuts.md
 msgid "*Init Indicator*, *Correlation Value*, *Final Indicator*"
-msgstr ""
+msgstr "*Init Indicator*、*Correlation Value*、*Final Indicator*"
 
 #: docs/rust/shortcuts.md
 msgid "`.asynchronous(indicator)`, `.extension_field(item)`, `.message_extension(extension)`, `.client_correlation_value(text)`, a setting of the call (`.mask_names(...)`...)"
-msgstr ""
+msgstr "`.asynchronous(indicator)`、`.extension_field(item)`、`.message_extension(extension)`、`.client_correlation_value(text)`、调用的设置（`.mask_names(...)`……）"
 
 #: docs/rust/shortcuts.md
 msgid "what the message says besides the request ([profiles.md](1))"
-msgstr ""
+msgstr "消息在请求之外所说的内容（[profiles.md](1)）"
 
 #: docs/rust/shortcuts.md
 msgid "all, as each binding gives what a request is sent with"
-msgstr ""
+msgstr "全部，按各绑定提供随请求发送的内容的方式"
 
 #: docs/rust/shortcuts.md
 msgid "nothing: how long this exchange may take ([connecting](1))"
-msgstr ""
+msgstr "没有：该次交互可以用多长时间（[连接](1)）"
 
 #: docs/rust/shortcuts.md
 msgid "nothing: they check, show, give or send the request"
-msgstr ""
+msgstr "没有：它们检查、显示、交出或发送请求"
 
 #: docs/rust/shortcuts.md
 msgid "all, as each binding validates, previews and sends a request"
-msgstr ""
+msgstr "全部，按各绑定检查、预览和发送请求的方式"
 
 #: docs/rust/shortcuts.md
 msgid "one method per attribute (`.extractable(false)`, `.contact_information(...)`; the trait `WithAttributes`)"
-msgstr ""
+msgstr "每个属性一个方法（`.extractable(false)`、`.contact_information(...)`；trait `WithAttributes`）"
 
 #: docs/rust/shortcuts.md
 msgid "that attribute"
-msgstr ""
+msgstr "该属性"
 
 #: docs/rust/shortcuts.md
 msgid "Rust only: the bindings add attributes with `Attributes` by tag, or `.attribute(item)`"
-msgstr ""
+msgstr "只有 Rust：各绑定用 `Attributes` 按标签增加属性，或用 `.attribute(item)`"
 
 #: docs/rust/shortcuts.md
 msgid "`.name(text)` and `.attribute(attribute)` on `import`, `derive_key`, `create_split_key`, `join_split_key`, `re_certify`, `create_user`, `create_group` and `create_credential`, `.parameters(...)` on `encapsulate` and `decapsulate`, `.first_part()`, `.next_part(value)` and `.last_part()` on `hash`, `.key_format`... on `export`, `.replace_existing()` on `import`, `.usage(mask)` on `check` and `derive_key`, `.of(id)` on `create_split_key`, `.by(amount)` on `adjust_attribute`, `.lease_time(...)` and `.request_count(n)` on the logins, `.input(...)` and `.correlation_value(...)` on `pkcs11`"
-msgstr ""
+msgstr "`import`、`derive_key`、`create_split_key`、`join_split_key`、`re_certify`、`create_user`、`create_group` 和 `create_credential` 上的 `.name(text)` 和 `.attribute(attribute)`，`encapsulate` 和 `decapsulate` 上的 `.parameters(...)`，`hash` 上的 `.first_part()`、`.next_part(value)` 和 `.last_part()`，`export` 上的 `.key_format`……，`import` 上的 `.replace_existing()`，`check` 和 `derive_key` 上的 `.usage(mask)`，`create_split_key` 上的 `.of(id)`，`adjust_attribute` 上的 `.by(amount)`，各登录调用上的 `.lease_time(...)` 和 `.request_count(n)`，`pkcs11` 上的 `.input(...)` 和 `.correlation_value(...)`"
 
 #: docs/rust/shortcuts.md
 msgid "the calls that are Rust only"
-msgstr ""
+msgstr "只有 Rust 才有的那些调用"
 
 #: docs/rust/shortcuts.md
 msgid "their field"
-msgstr ""
+msgstr "它们的字段"
 
 #: docs/rust/shortcuts.md
 msgid "Rust only"
-msgstr ""
+msgstr "只有 Rust"
 
 #: docs/rust/shortcuts.md
 msgid "A batch takes requests: in Rust `call.into_request()`, in each binding the request its shortcut builds (each guide shows how)."
-msgstr ""
+msgstr "批处理接受请求：在 Rust 中为 `call.into_request()`，在每个绑定中为其快捷方法所构造的请求（各指南说明了做法）。"
 
 #: docs/rust/shortcuts.md
 msgid "`client.retire(id, reason)` is not the shortcut of one request: it sends up to three, each in a message of its own (*Get Attributes* of the *State*; *Revoke* only if the object is Active, or in KMIP 3.0 *Deactivate* unless the reason is a compromise; *Destroy*), and returns the *Destroy* response. `.state(state)` gives the state the program knows and saves the first. `kmipkit::aio::Client` has it too, with each request awaited. It has no request to put in a batch. The equivalents are `kmip_retire` in C, `client.retire` in Java, C++, Python and Node.js, and `client.Retire` in C# and Go. The example and what each state does are in [the life of a key](1); why it exists, in [shortcuts.md](2)."
-msgstr ""
+msgstr "`client.retire(id, reason)` 不是单个请求的快捷方法：它最多发送三个请求，每个都在自己的消息中（对 *State* 的 *Get Attributes*；只在对象为 Active 时发送的 *Revoke*，或在 KMIP 3.0 中，除非原因是泄露，否则为 *Deactivate*；*Destroy*），并返回 *Destroy* 的响应。`.state(state)` 给出程序所知道的状态，从而省去第一个请求。`kmipkit::aio::Client` 也有它，每个请求都用 await 等待。它没有可以放入批处理的请求。对应的方法为 C 中的 `kmip_retire`，Java、C++、Python 和 Node.js 中的 `client.retire`，以及 C# 和 Go 中的 `client.Retire`。示例以及在每种状态下的行为，见[密钥的生命周期](1)；为什么有它，见 [shortcuts.md](2)。"
 
 #: docs/rust/keys.md
 msgid "Part of the [Rust guide](1). The fragments below use a `client` that is already connected ([Connecting](2)); each section names the complete program it comes from."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。下面的代码片段使用已连接的 `client`（[连接](2)）；每一部分都指明它来自哪个完整的程序。"
 
 #: docs/rust/keys.md
 msgid "[Finding objects: Locate](1)"
-msgstr ""
+msgstr "[查找对象：Locate](1)"
 
 #: docs/rust/keys.md
 msgid "Program: [`key_lifecycle.rs`](1)."
-msgstr ""
+msgstr "程序：[`key_lifecycle.rs`](1)。"
 
 #: docs/rust/keys.md
 msgid "An object on a KMIP server has a *state*, and KMIP has the server enforce the order: a key is created Pre-Active, must be activated before it is used, and must be taken out of use before it is destroyed. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first: *Revoke*, or *Deactivate* in KMIP 3.0. The library does not check the state; the server does, and a server may not enforce the rule. Cosmian KMS 5.30.0:"
-msgstr ""
+msgstr "KMIP 服务器上的对象有*状态*，KMIP 规定由服务器强制执行顺序：密钥创建时为 Pre-Active，必须先激活才能使用，并且必须先停止使用才能销毁。KMIP 只在 Pre-Active 或 Deactivated 状态下销毁对象（KMIP 2.1 §6.1.15），Compromised 的对象会变为 Destroyed Compromised（状态模型，§4.57），因此要先使 Active 的密钥停止使用：用 *Revoke*，或在 KMIP 3.0 中用 *Deactivate*。库不检查状态；由服务器检查，而服务器可能不强制执行该规则。Cosmian KMS 5.30.0："
 
 #: docs/rust/keys.md
 msgid "`client.retire(&key, reason)` does the right thing in every state (below)."
-msgstr ""
+msgstr "`client.retire(&key, reason)` 在每种状态下都会采取正确的做法（见下文）。"
 
 #: docs/rust/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.deactivate(id)`), which 2.0 and 2.1 do not have. `client.retire(id, reason)` sends the one that is due in the version of the connection."
@@ -1283,155 +1283,155 @@ msgstr "**在 KMIP 3.0 中，*Revoke* 总是使对象变为 Compromised**，无�
 
 #: docs/rust/keys.md
 msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 还会拒绝对 Deactivated 密钥的 *Get*，因此每次 Re-key 之后对旧密钥的 *Get* 也会遭到拒绝：*Permission Denied*，`DENIED`。这是服务器的策略，而不是客户端的身份问题，错误的提示会说明这两种可能；`client.export(&key)` 可以给出该密钥（[D17](1)）。"
 
 #: docs/rust/keys.md
 msgid "stateDiagram-v2\n    direction LR\n    [*] --> PreActive: create, register\n    PreActive --> Active: activate\n    PreActive --> Destroyed: destroy\n    Active --> Deactivated: revoke\n    Active --> Compromised: revoke (compromise)\n    Deactivated --> Destroyed: destroy\n    Deactivated --> Compromised: revoke (compromise)\n    Compromised --> DestroyedCompromised: destroy\n"
-msgstr ""
+msgstr "stateDiagram-v2\n    direction LR\n    [*] --> PreActive: create, register\n    PreActive --> Active: activate\n    PreActive --> Destroyed: destroy\n    Active --> Deactivated: revoke\n    Active --> Compromised: revoke (compromise)\n    Deactivated --> Destroyed: destroy\n    Deactivated --> Compromised: revoke (compromise)\n    Compromised --> DestroyedCompromised: destroy\n"
 
 #: docs/rust/keys.md
 msgid "**Retire, whatever the state.** `client.retire(id, reason)` is a convenience of this library over standard operations, not an operation of KMIP. It sends, each in a message of its own: *Get Attributes* of the object's *State* (only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say); *Revoke* with the reason, only if the state is *Active* (in KMIP 3.0, *Deactivate*, unless the reason is a compromise); and *Destroy*, whose response it returns. `.state(..)` gives the state the program knows and saves the *Get Attributes*. The first request that fails ends the call with its error, and what was done stays done ([retiring an object](1))."
-msgstr ""
+msgstr "**退役，无论处于什么状态。** `client.retire(id, reason)` 是该库基于标准操作提供的便利功能，不是 KMIP 的操作。它发送以下请求，每个都在自己的消息中：对对象的 *State* 的 *Get Attributes*（只读取状态：无论选项如何，响应中库无法读取的属性都会放在一边）；只在状态为 *Active* 时发送的、带有该原因的 *Revoke*（在 KMIP 3.0 中，除非原因是泄露，否则为 *Deactivate*）；以及 *Destroy*，并返回它的响应。`.state(..)` 给出程序所知道的状态，从而省去 *Get Attributes*。第一个失败的请求会以其错误结束该调用，已经完成的内容保持完成（[使对象退役](1)）。"
 
 #: docs/rust/keys.md
 msgid "The identifier (`unique_identifier`) is the server's choice. It is an `Identifier`; it prints as its text, and every call takes `&key`, a `String` or a `&str`."
-msgstr ""
+msgstr "标识符（`unique_identifier`）由服务器选择。它是 `Identifier`；它输出为其文本，每个调用都接受 `&key`、`String` 或 `&str`。"
 
 #: docs/rust/keys.md
 msgid "A *Revocation Reason Code* of `KeyCompromise` or `CaCompromise` takes the object to Compromised instead of Deactivated; `.compromised_at(seconds_since_the_epoch)` on the call says when."
-msgstr ""
+msgstr "值为 `KeyCompromise` 或 `CaCompromise` 的 *Revocation Reason Code* 会使对象变为 Compromised，而不是 Deactivated；调用上的 `.compromised_at(seconds_since_the_epoch)` 说明时间。"
 
 #: docs/rust/keys.md
 msgid "KMIP 3.0 adds *Deactivate* (`client.deactivate(&key)`) and *Obliterate* (`client.obliterate(&key)`). On a 2.x connection they are refused before anything is sent."
-msgstr ""
+msgstr "KMIP 3.0 增加了 *Deactivate*（`client.deactivate(&key)`）和 *Obliterate*（`client.obliterate(&key)`）。在 2.x 的连接上，它们会在发送任何内容之前遭到拒绝。"
 
 #: docs/rust/keys.md
 msgid "`client.archive(&key)` and `client.recover(&key)` move an object to offline storage and back, where the server has such a thing."
-msgstr ""
+msgstr "`client.archive(&key)` 和 `client.recover(&key)` 把对象移到离线存储再移回，如果服务器有这样的功能。"
 
 #: docs/rust/keys.md
 msgid "If the connection is lost during a `create`, the library does **not** send it again: the server may have made the key. What to do then is in [connections.md](1)."
-msgstr ""
+msgstr "如果连接在 `create` 期间丢失，库**不会**再次发送它：服务器可能已经创建了密钥。这时应该怎么做，见 [connections.md](1)。"
 
 #: docs/rust/keys.md
 msgid "`create_aes_key(bits)` is a shortcut. The general forms:"
-msgstr ""
+msgstr "`create_aes_key(bits)` 是快捷方法。一般形式为："
 
 #: docs/rust/keys.md
 msgid "Related calls, all of the same shape: `re_key_key_pair`, `derive_key`, `create_split_key` and `join_split_key`. They are listed with their arguments in [operations.md](1)."
-msgstr ""
+msgstr "相关的调用，形式都相同：`re_key_key_pair`、`derive_key`、`create_split_key` 和 `join_split_key`。它们及其参数列在 [operations.md](1) 中。"
 
 #: docs/rust/keys.md
 msgid "Everything a server knows about an object besides its bytes is an attribute: its name, state, algorithm, length, usage mask, dates, links to other objects. `Attribute` has one variant per attribute of KMIP, with a Rust value inside."
-msgstr ""
+msgstr "除字节外，服务器对一个对象所知道的一切都是属性：它的名称、状态、算法、长度、用途掩码、日期、指向其他对象的链接。`Attribute` 对 KMIP 的每个属性都有一个变体，内含一个 Rust 值。"
 
 #: docs/rust/keys.md
 msgid "**Giving attributes to a new object.** The calls that create, register or look for objects take attributes in two ways, which can be mixed:"
-msgstr ""
+msgstr "**为新对象提供属性。** 创建、注册或查找对象的调用以两种方式接受属性，可以混合使用："
 
 #: docs/rust/keys.md
 msgid "**Links.** A link to another object is a *Link* with a *Link Type* in KMIP 2.0 and 2.1, and in 3.0 an attribute of its own for each kind of link (*Replacement Object Link*...). `Link` writes and reads both:"
-msgstr ""
+msgstr "**链接。** 指向另一个对象的链接，在 KMIP 2.0 和 2.1 中是带有 *Link Type* 的 *Link*，在 3.0 中则是每种链接各自的属性（*Replacement Object Link*……）。`Link` 可以写出和读取两者："
 
 #: docs/rust/keys.md
 msgid "`Link::tag` is `None` for a type KMIP 3.0 does not have; `as_link` reads either form, and is `None` for the links only 3.0 has (*Group Link*...)."
-msgstr ""
+msgstr "对于 KMIP 3.0 没有的类型，`Link::tag` 为 `None`；`as_link` 能读取任何一种形式，对于只有 3.0 才有的链接（*Group Link*……）为 `None`。"
 
 #: docs/rust/keys.md
 msgid "What may be changed, and when, is the server's to decide: most attributes that describe the key itself (algorithm, length) are read-only, and a server answers *Attribute Read Only* or *Permission Denied*."
-msgstr ""
+msgstr "可以更改什么以及何时更改，由服务器决定：描述密钥本身的大多数属性（算法、长度）是只读的，服务器会响应 *Attribute Read Only* 或 *Permission Denied*。"
 
 #: docs/rust/keys.md
 msgid "**An attribute the library cannot read.** An attribute with a tag the library does not know is kept whole, as `Attribute::Other`; a vendor's *Attribute* structure is `Attribute::Vendor`, read with its trait ([vendors](1)). One that KMIP does not have in the version of the response, or that is not encoded as KMIP says, makes the response fail, unless the client was built with `.unreadable_attributes(UnreadableAttributes::Keep)` ([interop.md](2))."
-msgstr ""
+msgstr "**库无法读取的属性。** 带有库所不认识的标签的属性，会作为 `Attribute::Other` 完整保留；厂商的 *Attribute* 结构为 `Attribute::Vendor`，用其 trait 读取（[厂商](1)）。如果某个属性在响应的版本中不是 KMIP 所具有的，或没有按 KMIP 的规定编码，则会使响应失败，除非客户端在构造时使用了 `.unreadable_attributes(UnreadableAttributes::Keep)`（[interop.md](2)）。"
 
 #: docs/rust/keys.md
 msgid "Without attributes, *Locate* returns every object the client may see. `located_items`, when the server sends it, is how many objects match in all. The fields of the request that have no method of their own are reached with `with`: `.with(|request| request.storage_status_mask = ...)`."
-msgstr ""
+msgstr "没有属性时，*Locate* 返回客户端可以看到的每个对象。如果服务器发送了 `located_items`，它就是匹配的对象总数。没有专用方法的请求字段用 `with` 设置：`.with(|request| request.storage_status_mask = ...)`。"
 
 #: docs/rust/keys.md
 msgid "Program: [`wrap_export.rs`](1)."
-msgstr ""
+msgstr "程序：[`wrap_export.rs`](1)。"
 
 #: docs/rust/keys.md
 msgid "`key_bytes()` is the key when it came as bytes (the Raw, PKCS#1, PKCS#8, X.509 formats...). `key_format(..)` on the call asks for a format; `got.object.key_block()` has the format, the algorithm, the length and, for the *Transparent* formats, each number of the key as a field."
-msgstr ""
+msgstr "当密钥以字节形式到来时（Raw、PKCS#1、PKCS#8、X.509 等格式），`key_bytes()` 就是该密钥。调用上的 `key_format(..)` 请求某种格式；`got.object.key_block()` 含有格式、算法、长度，对于各 *Transparent* 格式，还以字段形式含有密钥的每个数字。"
 
 #: docs/rust/keys.md
 msgid "**Out, wrapped.** The server encrypts the key with another key before returning it, so it never travels or rests in the clear:"
-msgstr ""
+msgstr "**取出，经过包装。** 服务器在返回密钥之前用另一个密钥对它加密，因此它绝不会以明文形式传输或保存："
 
 #: docs/rust/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask::WRAP_KEY`, and must be active."
-msgstr ""
+msgstr "包装密钥需要 `CryptographicUsageMask::WRAP_KEY`，并且必须处于激活状态。"
 
 #: docs/rust/keys.md
 msgid "**In.** *Register* stores an object the program has:"
-msgstr ""
+msgstr "**放入。** *Register* 存储程序所具有的对象："
 
 #: docs/rust/keys.md
 msgid "`KeyBlock::raw` takes the bytes over and erases them when the request is dropped. `ManagedObject` has a variant for each kind of object: keys, certificates, secret data, opaque objects, split keys, PGP keys. Each structure has a constructor for what it requires and a method for each optional field, so that no field is spelled out that the program does not set. A password, as *Secret Data*:"
-msgstr ""
+msgstr "`KeyBlock::raw` 接管这些字节，并在丢弃请求时擦除它们。`ManagedObject` 对每种对象都有一个变体：密钥、证书、秘密数据、不透明对象、拆分密钥、PGP 密钥。每个结构都有一个接受其必需内容的构造函数，以及每个可选字段的一个方法，因此不必写出程序没有设置的字段。以 *Secret Data* 形式给出的密码："
 
 #: docs/rust/keys.md
 msgid "`KeyBlock::opaque` is the *Opaque* format, without algorithm or length (`.cryptographic_algorithm(..)` and `.cryptographic_length(..)` add them); `KeyBlock::new(format, material)` takes any format. A certificate is `Certificate::new(CertificateType::X509, der)`."
-msgstr ""
+msgstr "`KeyBlock::opaque` 是 *Opaque* 格式，没有算法和长度（`.cryptographic_algorithm(..)` 和 `.cryptographic_length(..)` 会加上它们）；`KeyBlock::new(format, material)` 接受任何格式。证书为 `Certificate::new(CertificateType::X509, der)`。"
 
 #: docs/rust/keys.md
 msgid "**From one server to another.** *Export* returns an object with all its attributes, and *Import* stores it elsewhere under the identifier it had:"
-msgstr ""
+msgstr "**从一台服务器到另一台。** *Export* 返回对象及其全部属性，*Import* 以它原有的标识符把它存储到其他地方："
 
 #: docs/rust/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config_secret.rs`](2):"
-msgstr ""
+msgstr "保存在 KMS 中、在程序启动时读取的密码或令牌：配置中有它的名称（`name=database-password`）或它的 Unique Identifier。它所遵循的规则以及如何更换机密，见[程序配置中的机密](1)。它接受 *Secret Data*，不接受该页面的其他任何对象，并且接受 KMS 没有给出其 *State* 的对象。请从 [`config_secret.rs`](2) 复制该函数："
 
 #: docs/rust/keys.md
 msgid "It gives a `String`, which any library of settings takes: `set_override` of `config`, a `Serialized` provider of `figment`, or a field of your own structure. Do not derive `Debug` for a structure that has it: it would print the value. If the secret cannot be read it is an error, and the program should end there: do not go on with an empty password. For a new value, restart the program."
-msgstr ""
+msgstr "它给出 `String`，任何设置库都能接受：`config` 的 `set_override`、`figment` 的 `Serialized` provider，或你自己的结构体的一个字段。不要为含有它的结构体派生 `Debug`：那样会输出该值。如果无法读取该机密，则为错误，程序应该在此结束：不要使用空密码继续运行。要使用新的值，请重新启动程序。"
 
 #: docs/rust/keys.md
 msgid "To do it without code, [`kmipkit run`](1) gives the secret to the program in an environment variable."
-msgstr ""
+msgstr "如果不想编写代码，[`kmipkit run`](1) 会通过环境变量把机密交给程序。"
 
 #: docs/rust/keys.md
 msgid "Program: [`certificate.rs`](1)."
-msgstr ""
+msgstr "程序：[`certificate.rs`](1)。"
 
 #: docs/rust/keys.md
 msgid "A certificate is a managed object like a key. *Certify* has the server issue one for a public key it holds (or for a certificate request object); *Get* returns it in DER."
-msgstr ""
+msgstr "证书与密钥一样是托管对象。*Certify* 让服务器为它所持有的公钥（或证书请求对象）签发证书；*Get* 以 DER 形式返回它。"
 
 #: docs/rust/keys.md
 msgid "`client.re_certify(&certificate)` renews one. `client.validate()` asks the server to validate a chain, given with `with` as certificates or as identifiers."
-msgstr ""
+msgstr "`client.re_certify(&certificate)` 续期一个证书。`client.validate()` 要求服务器验证证书链，用 `with` 以证书或标识符的形式给出。"
 
 #: docs/rust/keys.md
 msgid "A certificate you already have is stored with `register`, as `ManagedObject::Certificate`."
-msgstr ""
+msgstr "你已有的证书用 `register` 存储，形式为 `ManagedObject::Certificate`。"
 
 #: docs/rust/keys.md
 msgid "How a server reads the subject varies. Cosmian KMS 5.30.0 reads it only from a structure of its own; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendors](1) explains it."
-msgstr ""
+msgstr "各服务器读取主体的方式不同。Cosmian KMS 5.30.0 只从自有的结构中读取它；该程序也展示了这种形式（`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`），[厂商](1)对此作了讲解。"
 
 #: docs/rust/cryptography.md
 msgid "Part of the [Rust guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing that runs the program can leak the key, and the server decides who may use it."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。程序发送数据并得到结果；密钥从不离开服务器。这正是密钥管理服务器的用途：运行程序的任何部分都不能泄漏密钥，由服务器决定谁可以使用它。"
 
 #: docs/rust/cryptography.md
 msgid "Every operation on this page is a request to the server: the library only sends it and reads the answer. To encrypt in the program with a key that the server protects, see [envelope encryption](1). What algorithms and modes exist is the server's to say (`client.query(..)`, in [Connecting](2))."
-msgstr ""
+msgstr "本页的每个操作都是对服务器的请求：库只发送它并读取响应。要在程序中用服务器所保护的密钥加密，见[信封加密](1)。有哪些算法和模式，由服务器决定（`client.query(..)`，见[连接](2)）。"
 
 #: docs/rust/cryptography.md
 msgid "The fragments use a connected `client` and a `key` that is active ([the life of a key](1))."
-msgstr ""
+msgstr "各代码片段使用已连接的 `client` 和已激活的 `key`（[密钥的生命周期](1)）。"
 
 #: docs/rust/cryptography.md
 msgid "Program: [`encrypt.rs`](1): AES-GCM with additional authenticated data."
-msgstr ""
+msgstr "程序：[`encrypt.rs`](1)：带有附加认证数据的 AES-GCM。"
 
 #: docs/rust/cryptography.md
 msgid "**Say the parameters.** Without `.parameters(..)` the server uses those stored with the key, or its own defaults, which differ between servers. Saying them in each request gives the same result on every server."
-msgstr ""
+msgstr "**请写明参数。** 没有 `.parameters(..)` 时，服务器使用与密钥一起存储的参数，或自己的默认值，而各服务器的默认值不同。在每个请求中写明它们，可以在每台服务器上得到相同的结果。"
 
 #: docs/rust/cryptography.md
 msgid "**The data is a `Secret`**, in both directions: erased from memory when dropped and never printed by `{:?}`. It reads like a `Vec<u8>` (`plaintext.len()`, `&plaintext[..]`); `to_vec()` makes a copy that is yours to erase ([secrets.md](1))."

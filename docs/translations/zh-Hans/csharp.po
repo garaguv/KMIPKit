@@ -123,7 +123,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "Each starts from a program of [`bindings/csharp/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "每一项都从 [`bindings/csharp/examples/`](1) 的一个程序开始，它可以针对任何 KMIP 服务器运行。"
 
 #: docs/csharp.md
 msgid "Build it, add the NuGet package, locate `kmipkit_c`"
@@ -743,7 +743,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "`.WithInsecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
-msgstr ""
+msgstr "`.WithInsecureSkipVerification(true)` 接受任何证书。这时连接是加密的，但没有经过认证：能够截获它的任何人都可以读取和更改每条消息。它只用于针对使用一次性证书的服务器进行测试，不得用于其他任何用途。"
 
 #: docs/csharp/connecting.md
 msgid "Without `KeyPassphrase`, an encrypted key fails with `KmipLibraryException` of kind `ErrorKind.Configuration` at once, with a hint naming the setting: nothing prompts on the terminal. An unencrypted key ignores it."
