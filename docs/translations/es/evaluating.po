@@ -479,7 +479,7 @@ msgstr "**[Cifrado de sobre](1)**"
 
 #: docs/evaluating/adoption.md
 msgid "Data encrypted in the program, with a data key that the KMS protects."
-msgstr "Datos cifrados en el programa, con una clave de datos que protege el KMS."
+msgstr "Datos cifrados en el programa, con una clave de datos protegida por el KMS."
 
 #: docs/evaluating/adoption.md
 msgid "**Rust, C, Java, C#, C++, Python, Go, Node.js**"
@@ -6383,7 +6383,7 @@ msgstr "3.5.1.1, los hashes de los números de tarjeta llevan clave"
 
 #: docs/evaluating/audits.md
 msgid "[Blind indexes](1): HMAC-SHA-256 with a key of 256 bits that the KMS protects"
-msgstr "[Índices ciegos](1): HMAC-SHA-256 con una clave de 256 bits que protege el KMS"
+msgstr "[Índices ciegos](1): HMAC-SHA-256 con una clave de 256 bits protegida por el KMS"
 
 #: docs/evaluating/audits.md
 msgid "Whether you need one at all; the management of that key"

@@ -1767,7 +1767,7 @@ msgstr "La petición no nombra ninguna autoridad, y KMIP deja entonces que el se
 
 #: docs/node/cryptography.md
 msgid "Part of the [Node.js guide](1). The server encrypts, decrypts, signs, verifies, computes MACs and hashes and makes random bytes with keys that never leave it. Nothing is computed in the program: it sends the data and gets the result. To encrypt in the program, with a key that a key of the server protects, use the [envelope](2). The programs are [`encrypt.ts`](3) and [`sign.ts`](4)."
-msgstr "Parte de la [guía de Node.js](1). El servidor cifra, descifra, firma, verifica, calcula MAC y hashes y crea bytes aleatorios con claves que no salen nunca de él. En el programa no se calcula nada: envía los datos y recibe el resultado. Para cifrar en el programa, con una clave que protege una clave del servidor, usa el [sobre](2). Los programas son [`encrypt.ts`](3) y [`sign.ts`](4)."
+msgstr "Parte de la [guía de Node.js](1). El servidor cifra, descifra, firma, verifica, calcula MAC y hashes y crea bytes aleatorios con claves que no salen nunca de él. En el programa no se calcula nada: envía los datos y recibe el resultado. Para cifrar en el programa, con una clave protegida por una clave del servidor, usa el [sobre](2). Los programas son [`encrypt.ts`](3) y [`sign.ts`](4)."
 
 #: docs/node/cryptography.md
 msgid "How to compute is a *Cryptographic Parameters* structure ([structures from named fields](1)). Saying it in every request, and not relying on the defaults of the key, gives the same result on every server."

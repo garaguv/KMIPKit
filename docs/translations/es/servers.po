@@ -4823,7 +4823,7 @@ msgstr "Lo que de ello resiste a un ordenador cuántico. Sus filas son de otras 
 
 #: verifications/README.md
 msgid "[Data that the program encrypts](1) with keys that a key of the KMS protects"
-msgstr "[Datos que cifra el programa](1) con claves que protege una clave del KMS"
+msgstr "[Datos que cifra el programa](1) con claves protegidas por una clave del KMS"
 
 #: verifications/README.md
 msgid "[Signing with a key that does not leave the KMS](1)"

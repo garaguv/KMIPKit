@@ -8339,7 +8339,7 @@ msgstr "**Un pool asíncrono puede cambiarlo mientras hay peticiones en marcha**
 
 #: docs/envelope.md
 msgid "From 1.1.0 on. Encrypt data in the program, with a key of its own that a key of the KMS protects. The KMS never sees the data, its key never leaves it, and changing that key does not mean encrypting the data again."
-msgstr "Desde la 1.1.0. Cifrar datos en el programa, con una clave propia que protege una clave del KMS. El KMS no ve nunca los datos, su clave no sale nunca de él, y cambiar esa clave no obliga a volver a cifrar los datos."
+msgstr "Desde la 1.1.0. Cifrar datos en el programa, con una clave propia protegida por una clave del KMS. El KMS no ve nunca los datos, su clave no sale nunca de él, y cambiar esa clave no obliga a volver a cifrar los datos."
 
 #: docs/envelope.md
 msgid "**Sealing** makes a random *data key* (32 bytes, from OpenSSL), encrypts the data with it here (AES-256-GCM, in segments), and asks the KMS to encrypt the data key with the *KMS key* (one *Encrypt*). The sealed data holds both: the data encrypted, and the data key that only the KMS can open."
@@ -11323,7 +11323,7 @@ msgstr "Destruye una clave. Un servidor no destruye una clave *Active*: revócal
 
 #: docs/cli/key.md
 msgid "**It cannot be undone**: what only that key opens is lost for ever, backups included."
-msgstr "**No se puede deshacer**: lo que solo abre esa clave se pierde para siempre, incluidas las copias de seguridad."
+msgstr "**No se puede deshacer**: lo que solo esa clave puede abrir se pierde para siempre, incluidas las copias de seguridad."
 
 #: docs/cli/key.md
 msgid "Replaces a key with a new one of the same kind: *Re-key*, or *Re-key Key Pair* given the private key of a pair. The old key stays, to decrypt what it encrypted. To rotate by a policy's recipe, see `kmipkit policy rotate`."
@@ -15475,7 +15475,7 @@ msgstr "*Destroy*, cuya respuesta devuelve."
 
 #: docs/shortcuts.md
 msgid "**The object is destroyed, and that cannot be undone**: what only that key opens is lost."
-msgstr "**El objeto se destruye, y eso no se puede deshacer**: lo que solo abre esa clave se pierde."
+msgstr "**El objeto se destruye, y eso no se puede deshacer**: lo que solo esa clave puede abrir se pierde."
 
 #: docs/shortcuts.md
 msgid "An object whose state the server does not give is destroyed without revoking it. The first request that fails ends the call with its error, and what was done stays done."
