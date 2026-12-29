@@ -42,10 +42,8 @@ msgid "A cryptographic provider or HSM implementation: cryptographic operations 
 msgstr "Eine Implementierung eines kryptografischen Providers oder eines HSM: Kryptografische Operationen laufen auf dem KMIP-Server, außer [der Envelope-Verschlüsselung und dem Blind Index](1) und der Prüfung einer Signatur, die im Programm laufen. Kein KMIP-Server."
 
 #: docs/cpp.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
 msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Version 1.5.1 (das erste stabile Release war 1.0.0), mit dem Tag [`cpp-v1.5.1`](1). Als `kmipkit-cpp` paketiert (`find_package(kmipkit-cpp)` und `pkg-config`), mit einem [Changelog](2). Nur eine MAJOR-Version macht ein Programm inkompatibel, außer bei 1.5.0, der einzigen Ausnahme. Bisher gegen drei wirkliche Server getestet ([was getestet wurde](3)). Siehe [Stabilität](4)."
+msgstr "Version 1.5.1 (das erste stabile Release war 1.0.0), mit dem Tag [`cpp-v1.5.1`](1). Als `kmipkit-cpp` paketiert (`find_package(kmipkit-cpp)` und `pkg-config`), mit einem [Changelog](2). Nur eine MAJOR-Version macht ein Programm inkompatibel, auch wenn [eine MINOR strikter sein darf](3). Bisher gegen drei wirkliche Server getestet ([was getestet wurde](4)). Siehe [Stabilität](5)."
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
@@ -577,7 +575,7 @@ msgstr "Für `listener.cpp`: die Adresse, an der gelauscht wird. `KMIP_CERT` und
 
 #: bindings/cpp/examples/README.md
 msgid "For `listener.cpp`: the name that the certificate of the servers it accepts must be for."
-msgstr ""
+msgstr "Für `listener.cpp`: der Name, für den das Zertifikat der Server, die es annimmt, ausgestellt sein muss."
 
 #: bindings/cpp/examples/README.md
 msgid "The name in the server's certificate; `1` for KMIP over HTTPS; `json` or `xml`"
@@ -761,7 +759,7 @@ msgstr "`max_message_size()` und `max_depth()`, von `Responder`"
 
 #: docs/cpp/connecting.md
 msgid "`max_message_items()`, of `Responder`"
-msgstr ""
+msgstr "`max_message_items()`, von `Responder`"
 
 #: docs/cpp/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit::message_length(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -861,7 +859,7 @@ msgstr "Eine fehlende Kennung lässt sich in einer Kurzform nicht schreiben und 
 
 #: docs/cpp/requests.md
 msgid "`Id::by_name(name)` and `Id::reference(name)` are the two of KMIP 3.0: the object that has that *Name*, and a reference. A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the `Id` of the response, and not its `text`; if you store the text, store its `kind` with it."
-msgstr ""
+msgstr "`Id::by_name(name)` und `Id::reference(name)` sind die beiden von KMIP 3.0: das Objekt, das diesen *Name* hat, und eine Reference. Ein Server mit KMIP 3.0 darf seine Objekte in seinen Antworten mit einer *Reference* benennen und nichts anderes zurücknehmen. Geben Sie dem nächsten Aufruf deshalb die `Id` der Antwort und nicht ihren `text`; speichern Sie den Text, dann speichern Sie ihr `kind` mit ihm."
 
 #: docs/cpp/requests.md
 msgid "In the same way, the data of a cryptographic operation in a batch can be what an earlier operation gave: `OperationData::output_of(spec::Data::Decrypt)`, or `OperationData::output_of(index)` for the nth data of the batch, counting from 0; a negative number counts back. The shortcuts `encrypt` and `decrypt` take one in place of the bytes, and from 1.3.0 on `sign`, `signature_verify`, `mac` and `mac_verify` too. So that this output does not leave the server either, mark the earlier request ephemeral ([batches](1))."
@@ -900,10 +898,8 @@ msgid "Three more read an item: `object_type_of(object)` says which type of obje
 msgstr "Drei weitere lesen ein Item: `object_type_of(object)` sagt, welcher Objekttyp es ist, und `link_type_of(link)` und `linked_object_of(link)` den Typ eines *Link* und das Objekt, das er nennt. Jedes ist leer, wenn das Item es nicht sagt."
 
 #: docs/cpp/requests.md
-#, fuzzy
-#| msgid "The identifiers of KMIP 3.0 have types of their own (`Item::identifier`, `Item::reference`, `Item::name_reference`); `as_text()` reads them as it reads a Text String. Two items are equal (`==`) if their tag, type and value are."
 msgid "The identifiers of KMIP 3.0 have types of their own (`Item::identifier`, `Item::reference`, `Item::name_reference`); `as_text()` reads them as it reads a Text String. Two items are equal (`==`) if their tag, type and value are; a *Big Integer* is its bytes, so `01` is not `00 01`."
-msgstr "Die Kennungen von KMIP 3.0 haben eigene Typen (`Item::identifier`, `Item::reference`, `Item::name_reference`); `as_text()` liest sie, wie es einen Text String liest. Zwei Items sind gleich (`==`), wenn ihr Tag, ihr Typ und ihr Wert es sind."
+msgstr "Die Kennungen von KMIP 3.0 haben eigene Typen (`Item::identifier`, `Item::reference`, `Item::name_reference`); `as_text()` liest sie, wie es einen Text String liest. Zwei Items sind gleich (`==`), wenn ihr Tag, ihr Typ und ihr Wert es sind; ein *Big Integer* sind seine Bytes, `01` ist also nicht `00 01`."
 
 #: docs/cpp/requests.md
 msgid "`child(tag)` looks directly inside a structure and `find(tag)` at any depth; `children_with(tag)` gives every direct child with that tag, and `count()` how many items a structure has. `find`, `at(index)` and `children()` of an item that is not `const` give the items inside to change in place, and `add(child)` puts one more at the end."
@@ -922,10 +918,8 @@ msgid "`Item::decode` reads TTLV of any size, and JSON or XML up to 16 MiB. Both
 msgstr "`Item::decode` liest TTLV beliebiger Größe und JSON oder XML bis 16 MiB. Beide nehmen ein [`Naming`](1) für die Formen von JSON und XML, die nicht die des Standards sind."
 
 #: docs/cpp/requests.md
-#, fuzzy
-#| msgid "For bytes the program does not trust, `Item::decode_with(encoding, bytes, max_message_size, max_depth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one throws `LibraryError` of kind `InvalidArgument`. And `item.describe(naming)` writes what is of the products in `naming.vendors` by its name instead of its number. Both from 1.4.0 on."
 msgid "For bytes the program does not trust, `Item::decode_with(encoding, bytes, max_message_size, max_depth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one throws `LibraryError` of kind `InvalidArgument`. And `item.describe(naming)` writes what is of the products in `naming.vendors` by its name instead of its number. Both from 1.4.0 on. `Item::decode_within`, from 1.6.0 on, takes after the depth the most items, counting each structure and each field; 0 is 262,144, or one for each 64 bytes of `max_message_size` if that is more."
-msgstr "Für Bytes, denen das Programm nicht vertraut, liest `Item::decode_with(encoding, bytes, max_message_size, max_depth)` innerhalb von Grenzen: die meisten Bytes, in den drei Kodierungen, und die tiefste Verschachtelung (höchstens 128); 0 ist jeweils der Standardwert, 16 MiB und 64 Ebenen. Was über eine hinausgeht, wirft einen `LibraryError` der Art `InvalidArgument`. Und `item.describe(naming)` schreibt, was zu den Produkten in `naming.vendors` gehört, mit seinem Namen statt seiner Nummer. Beide ab 1.4.0."
+msgstr "Für Bytes, denen das Programm nicht vertraut, liest `Item::decode_with(encoding, bytes, max_message_size, max_depth)` innerhalb von Grenzen: die meisten Bytes, in den drei Kodierungen, und die tiefste Verschachtelung (höchstens 128); 0 ist jeweils der Standardwert, 16 MiB und 64 Ebenen. Was über eine hinausgeht, wirft einen `LibraryError` der Art `InvalidArgument`. Und `item.describe(naming)` schreibt, was zu den Produkten in `naming.vendors` gehört, mit seinem Namen statt seiner Nummer. Beide ab 1.4.0. `Item::decode_within`, ab 1.6.0, nimmt nach der Tiefe die Höchstzahl der Items, wobei jede Struktur und jedes Feld zählt; 0 ist 262 144 oder, wenn das mehr ist, eines pro 64 Bytes von `max_message_size`."
 
 #: docs/cpp/requests.md
 msgid "An item that cannot be written throws `InvalidArgumentError`, and nothing is sent: an empty `Item` inside another, a tag that is not one, or a text that is not UTF-8. The text of an item can have a zero character, from 1.4.0 on, so an item that was read is written again as it was, but in XML, which has no such character. A text field of a request or a structure still refuses one. In such a field of a response it is given as U+FFFD; an `Item` has the text whole."
@@ -1241,7 +1235,7 @@ msgstr "Das `std::stop_token` des Aufrufs wurde angehalten ([abbrechen](1)). Sei
 
 #: docs/cpp/errors.md
 msgid "TLS handshake or certificate verification failed. From `Listener::accept`: of one server that connected; the listener is still usable, accept again."
-msgstr ""
+msgstr "Der TLS-Handshake oder die Prüfung des Zertifikats ist fehlgeschlagen. Von `Listener::accept`: der eines Servers, der sich verbunden hat; der Listener ist weiter verwendbar, nehmen Sie wieder an."
 
 #: docs/cpp/errors.md
 msgid "HTTPS transport returned an HTTP-level error."
@@ -1333,17 +1327,15 @@ msgstr "`correlation_value()`: der Correlation Value einer asynchronen Operation
 
 #: docs/cpp/errors.md
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer) has sent one (from 1.6.0 on)."
-msgstr ""
+msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: Prädikate für das Wiederholen und die Version. Bei einem `ConfigurationError` ist das erste false, wenn ein Schlüssel, ein Envelope oder eine Übertragung nach der ersten Anfrage fehlschlägt, und bei jedem Fehler, sobald ein Aufruf, der mehrere sendet (`retire`, `rewrap`, eine Übertragung), eine gesendet hat (ab 1.6.0)."
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
 msgstr "`closed_here()`: ob die `Connection` eines Listeners endete, weil dieses Programm sie geschlossen hat, und nicht verloren ging ([beenden](1)). Ab 1.5.0."
 
 #: docs/cpp/errors.md
-#, fuzzy
-#| msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited_ms` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `None`, empty or 0. `None` if the failure has none of them."
 msgid "`values()`: what the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`; a number without a name is one of a newer kmipkit_c), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0. `std::nullopt` if the failure has none of them."
-msgstr "Was der Fehler als Werte weiß, ein `ErrorValues`, damit ein Programm sie nicht im Text sucht: `requested_identifier` und `answered_identifier` (eine Antwort zu einem anderen Objekt), `unreadable_attributes` (die Tags der nicht gelesenen Attribute), `server_versions` (die, die der Server angeboten hat, wenn es keine gemeinsame gibt, als `\"1.4\"`), `waited_ms` (auf einen Pool, dessen Verbindungen alle in Verwendung waren; in ganzen Millisekunden, was weniger als eine ist, wird weggelassen), `item_name` mit `kmip_version` oder mit `product` und `product_version` (was dieser Version von KMIP oder des Produkts eines Herstellers fehlt), `product_versions` (die, die ein Profil kennt, wenn es nach einer anderen gefragt wird), `tag`, `parent_tag`, `expected_tag`, `expected_type` und `found_type` (das Item einer Nachricht, das nicht ist, wie KMIP es definiert, die Struktur, in der es steht, und was erwartet wurde), `missing` und `unexpected` (ob dieser Struktur das Item fehlt oder sie es hat und nicht haben sollte oder öfter, als KMIP erlaubt), `ttlv_problem` (ein `TtlvProblem`), `ttlv_offset` und `ttlv_value` (was am TTLV falsch ist, bei welchem Byte, und die Zahl, um die es geht), `item_path` (wo ein JSON- oder XML-Dokument falsch ist), `problem` (was an einem Wert, einem Dokument oder einem Profil falsch ist, ohne wo), `step` (was das Verpacken eines Schlüssels für eine Cloud gerade tat) und `profile_file`, `profile_line`, `profile_column` und `profile_key` (wo ein Profil falsch ist). `setting` ist die TLS-Einstellung, die sich nicht verwenden lässt, mit [einem Wort, das in jeder Sprache dasselbe ist](1) (ab 1.5.0). Was nicht zum Fehler gehört, ist `None`, leer oder 0. `None`, wenn der Fehler nichts davon hat."
+msgstr "`values()`: was der Fehler als Werte weiß, ein `ErrorValues`, damit ein Programm sie nicht im Text sucht: `requested_identifier` und `answered_identifier` (eine Antwort zu einem anderen Objekt; sie sind vollständig, und die Meldung enthält von jeder die ersten 128 Zeichen), `unreadable_attributes` (die Tags der nicht gelesenen Attribute), `server_versions` (die, die der Server angeboten hat, wenn es keine gemeinsame gibt, als `\"1.4\"`), `waited` (auf einen Pool, dessen Verbindungen alle in Verwendung waren; in ganzen Millisekunden, was weniger als eine ist, wird weggelassen), `item_name` mit `kmip_version` oder mit `product` und `product_version` (was dieser Version von KMIP oder des Produkts eines Herstellers fehlt), `product_versions` (die, die ein Profil kennt, wenn es nach einer anderen gefragt wird), `tag`, `parent_tag`, `expected_tag`, `expected_type` und `found_type` (das Item einer Nachricht, das nicht ist, wie KMIP es definiert, die Struktur, in der es steht, und was erwartet wurde), `missing` und `unexpected` (ob dieser Struktur das Item fehlt oder sie es hat und nicht haben sollte oder öfter, als KMIP erlaubt), `ttlv_problem` (ein `TtlvProblem`; eine Nummer ohne Namen ist eines einer neueren kmipkit_c), `ttlv_offset` und `ttlv_value` (was am TTLV falsch ist, bei welchem Byte, und die Zahl, um die es geht), `item_path` (wo ein JSON- oder XML-Dokument falsch ist), `problem` (was an einem Wert, einem Dokument oder einem Profil falsch ist, ohne wo), `step` (was das Verpacken eines Schlüssels für eine Cloud gerade tat) und `profile_file`, `profile_line`, `profile_column` und `profile_key` (wo ein Profil falsch ist). `setting` ist die TLS-Einstellung, die sich nicht verwenden lässt, mit [einem Wort, das in jeder Sprache dasselbe ist](1) (ab 1.5.0). Was nicht zum Fehler gehört, ist leer oder 0. `std::nullopt`, wenn der Fehler nichts davon hat."
 
 #: docs/cpp/errors.md
 msgid "`unread_answer()`: the start of an answer that could not be read, if `keep_unread_answer` asked for it; `std::nullopt` otherwise. It can hold secrets: not for a log ([diagnostics](1))."
@@ -1351,7 +1343,7 @@ msgstr "`unread_answer()`: der Anfang einer Antwort, die sich nicht lesen ließ,
 
 #: docs/cpp/errors.md
 msgid "`unread_encoding()`: the encoding that answer arrived in, kept or not; `std::nullopt` for any other error. From 1.6.0 on."
-msgstr ""
+msgstr "`unread_encoding()`: die Kodierung, in der diese Antwort angekommen ist, ob aufbewahrt oder nicht; `std::nullopt` bei jedem anderen Fehler. Ab 1.6.0."
 
 #: docs/cpp/errors.md
 msgid "After a failed *Create* or *Destroy*, what matters is whether the server may have done it:"
@@ -1810,10 +1802,8 @@ msgid "Given to `Client::connect`, `Pool::open` and `AsyncPool::open`. Only `hos
 msgstr "Wird `Client::connect`, `Pool::open` und `AsyncPool::open` gegeben. Nur `host` ist erforderlich. Mit dem Host und den Zertifikaten bekommt ein Programm: Port 5696, TTLV direkt über TLS 1.2 oder neuer, unter den KMIP-Versionen, die beide sprechen, die vom Server bevorzugte, eine Verbindung, die offen bleibt und nach einem Verlust wieder geöffnet wird, einen Timeout von 30 Sekunden und eine Wiederholung der Anfragen, die nur lesen."
 
 #: docs/cpp/settings.md
-#, fuzzy
-#| msgid "A field that is an empty `std::optional`, or a list with nothing in it, is \"not set\": the default of the table holds. So is a 0 in `max_message_size` and `max_depth`. A 0 in `port` is refused (`InvalidArgumentError`). In the others, the table says what 0 does."
 msgid "A field that is an empty `std::optional`, or a list with nothing in it, is \"not set\": the default of the table holds. So is a 0 in `max_message_size`, `max_depth` and `max_message_items`. A 0 in `port` is refused (`InvalidArgumentError`). In the others, the table says what 0 does."
-msgstr "Ein Feld, das ein leeres `std::optional` ist, oder eine Liste, in der nichts ist, ist „nicht gesetzt“: Es gilt der Standardwert der Tabelle. Ebenso eine 0 in `max_message_size` und `max_depth`. Eine 0 in `port` wird abgelehnt (`InvalidArgumentError`). Bei den anderen sagt die Tabelle, was 0 tut."
+msgstr "Ein Feld, das ein leeres `std::optional` ist, oder eine Liste, in der nichts ist, ist „nicht gesetzt“: Es gilt der Standardwert der Tabelle. Ebenso eine 0 in `max_message_size`, `max_depth` und `max_message_items`. Eine 0 in `port` wird abgelehnt (`InvalidArgumentError`). Bei den anderen sagt die Tabelle, was 0 tut."
 
 #: docs/cpp/settings.md
 msgid "A name, an IPv4 address or an IPv6 address without brackets, never with a port (`ConfigurationError` otherwise)."
@@ -1824,10 +1814,8 @@ msgid "The port of KMIP over TLS; a server's HTTPS port may be another. Zero is 
 msgstr "Der Port für KMIP über TLS; der HTTPS-Port eines Servers kann ein anderer sein. 0 wird abgelehnt."
 
 #: docs/cpp/settings.md
-#, fuzzy
-#| msgid "The authorities that may have signed the server's certificate, in PEM. Several go in one PEM, one after another."
 msgid "The authorities that may have signed the server's certificate, in PEM. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `crl_file` ([how](1); from 1.6.0 on)."
-msgstr "Die Zertifizierungsstellen, die das Zertifikat des Servers signiert haben dürfen, in PEM. Mehrere kommen in eine PEM-Datei, eine nach der anderen."
+msgstr "Die Zertifizierungsstellen, die das Zertifikat des Servers signiert haben dürfen, in PEM. Mehrere kommen in eine PEM-Datei, eine nach der anderen. Eine Sperrliste darin wird abgelehnt: Die gehört in `crl_file` ([wie](1); ab 1.6.0)."
 
 #: docs/cpp/settings.md
 msgid "More files of authorities: those of all of them are trusted. From 1.5.0 on."
@@ -2087,7 +2075,7 @@ msgstr "Die Passphrase eines verschlüsselten PEM-Schlüssels."
 
 #: docs/cpp/settings.md
 msgid "The authorities whose servers are accepted. A revocation list in it is refused: that goes in `crl_file` ([how](1); from 1.6.0 on)."
-msgstr ""
+msgstr "Die Zertifizierungsstellen, deren Server angenommen werden. Eine Sperrliste darin wird abgelehnt: Die gehört in `crl_file` ([wie](1); ab 1.6.0)."
 
 #: docs/cpp/settings.md
 msgid "More files of authorities: those of all of them are accepted. From 1.5.0 on."
@@ -2111,7 +2099,7 @@ msgstr "Wie lange `accept()` darauf wartet, dass sich ein Server verbindet, bevo
 
 #: docs/cpp/settings.md
 msgid "`timeout`, and 30 seconds at most"
-msgstr ""
+msgstr "`timeout`, höchstens aber 30 Sekunden"
 
 #: docs/cpp/settings.md
 msgid "How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write."
@@ -2119,7 +2107,7 @@ msgstr "Wie lange der ganze TLS-Handshake dauern darf. Negativ: keine Grenze au�
 
 #: docs/cpp/settings.md
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The file is read again for each connection. From 1.6.0 on."
-msgstr ""
+msgstr "Die Sperrlisten, in denen das Zertifikat dessen, der sich verbindet, und seine Kette gesucht werden. Die Datei wird für jede Verbindung neu gelesen. Ab 1.6.0."
 
 #: docs/cpp/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve()` throws `TimeoutError` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout`. Negative: no bound beyond `timeout` for each read and write. From 1.2.0 on."
@@ -2139,7 +2127,7 @@ msgstr "Die größte und die am tiefsten verschachtelte Anfrage, die gelesen wir
 
 #: docs/cpp/settings.md
 msgid "0: 262,144, or one for each 64 bytes of `max_message_size` if that is more"
-msgstr ""
+msgstr "0: 262 144 oder, wenn das mehr ist, eines pro 64 Bytes von `max_message_size`"
 
 #: docs/cpp/settings.md
 msgid "none: the forms of the standard"
@@ -2226,10 +2214,8 @@ msgid "A request that the KMIP version of the connection does not have, or that 
 msgstr "Eine Anfrage, die die KMIP-Version der Verbindung nicht hat oder die sich nicht schreiben lässt, wird beim Hinzufügen mit einem `InvalidRequestError` abgelehnt, und der Batch behält die anderen."
 
 #: docs/cpp/batches.md
-#, fuzzy
-#| msgid "A batch is sent once: after that, adding to it, changing it and sending it again throw an `InvalidRequestError`. Ask the client or the pool for another. If the error of sending it says that nothing was sent (`nothing_was_sent()`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
 msgid "A batch is sent once: after that, adding to it, changing it and sending it again throw an `InvalidRequestError`. Ask the client or the pool for another. If the error of sending it says that nothing was sent (`nothing_was_sent()`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again. `clear_settings()` (from 1.6.0 on) first takes back how it was to be sent; the requests stay."
-msgstr "Ein Batch wird einmal gesendet: Danach etwas hinzuzufügen, ihn zu ändern oder ihn noch einmal zu senden wirft einen `InvalidRequestError`. Verlangen Sie vom Client oder vom Pool einen anderen. Sagt der Fehler beim Senden, dass nichts gesendet wurde (`nothing_was_sent()`: ein Batch ohne Anfrage, ein Anfrage-Hook, der abgelehnt hat, ein nicht erreichbarer Server), bleibt der Batch, wie er war, und lässt sich noch einmal senden."
+msgstr "Ein Batch wird einmal gesendet: Danach etwas hinzuzufügen, ihn zu ändern oder ihn noch einmal zu senden wirft einen `InvalidRequestError`. Verlangen Sie vom Client oder vom Pool einen anderen. Sagt der Fehler beim Senden, dass nichts gesendet wurde (`nothing_was_sent()`: ein Batch ohne Anfrage, ein Anfrage-Hook, der abgelehnt hat, ein nicht erreichbarer Server), bleibt der Batch, wie er war, und lässt sich noch einmal senden. `clear_settings()` (ab 1.6.0) nimmt vorher zurück, wie er zu senden war; die Anfragen bleiben."
 
 #: docs/cpp/batches.md
 msgid "`Batch` can also be executed asynchronously via `async_pool.batch()` and `batch.send_async(stop_token)`, returning `std::future<BatchResults>`, or `batch.send_async_then(stop_token, on_ok, on_err)`, which calls one of two functions ([when](1))."
@@ -2289,7 +2275,7 @@ msgstr "Der Aufruf wirft `RefusedError`, dessen Meldung `reason` enthält; es wi
 
 #: docs/cpp/request-hook.md
 msgid "An exception thrown in the hook refuses the request too, with its `what()` as the reason, and so does a message that cannot be written: a request the rule could not judge is not sent."
-msgstr "Auch eine im Hook geworfene Exception lehnt die Anfrage ab, mit ihrem `what()` als Grund, und ebenso eine Nachricht, die sich nicht schreiben lässt: Eine Anfrage, die die Regel nicht beurteilen konnte, wird nicht gesendet."
+msgstr "Auch eine im Hook geworfene Exception lehnt die Anfrage ab, mit ihrem `what()` als Grund, und ebenso eine Nachricht, die sich nicht schreiben lässt: Eine Anfrage, die von der Regel nicht beurteilt werden konnte, wird nicht gesendet."
 
 #: docs/cpp/request-hook.md
 msgid "The call throws `kmipkit::RefusedError` (`ErrorKind::Refused`, `nothing_was_sent()` true):"
@@ -2500,10 +2486,8 @@ msgid "The library answers *Query* and *Discover Versions* by itself. `on_query`
 msgstr "Die Bibliothek beantwortet *Query* und *Discover Versions* von selbst. `on_query` erhält, wenn gesetzt, diese Antwort und ändert daran, was es will. `on_message` wird die KMIP-Version jeder Nachricht mitgeteilt, bevor die anderen Funktionen aufgerufen werden:"
 
 #: docs/cpp/server-requests.md
-#, fuzzy
-#| msgid "What a function throws, other than a `Refusal`, refuses the request with *General Failure* and a fixed message, `the client failed to handle the request`: the text of the exception may say what only this side should know. It goes to [the logs](1) instead, if they are on: a line at `LogLevel::Error`, with the target `kmipkit`, that says `a handler failed; the request is refused` and the exception's `what()`. `on_message` has nothing to refuse: what it throws is only logged."
 msgid "What a function throws, other than a `Refusal`, refuses the request with *General Failure* and a fixed message, `the client failed to handle the request`: the text of the exception may say what only this side should know. It goes to [the logs](1) instead, if they are on: a line at `LogLevel::Error`, with the target `kmipkit`, that says `a handler failed; the request is refused` and the exception's `what()`, from 1.6.0 on with a line break or another control character in it as an escape (`\\n`). `on_message` has nothing to refuse: what it throws is only logged."
-msgstr "Was eine Funktion außer einer `Refusal` wirft, lehnt die Anfrage mit *General Failure* und einer festen Meldung ab, `the client failed to handle the request`: Der Text der Exception kann sagen, was nur diese Seite wissen soll. Er geht stattdessen in [die Logs](1), wenn sie eingeschaltet sind: eine Zeile auf `LogLevel::Error`, mit dem Target `kmipkit`, die `a handler failed; the request is refused` und das `what()` der Exception sagt. `on_message` hat nichts abzulehnen: Was es wirft, wird nur geloggt."
+msgstr "Was eine Funktion außer einer `Refusal` wirft, lehnt die Anfrage mit *General Failure* und einer festen Meldung ab, `the client failed to handle the request`: Der Text der Exception kann sagen, was nur diese Seite wissen soll. Er geht stattdessen in [die Logs](1), wenn sie eingeschaltet sind: eine Zeile auf `LogLevel::Error`, mit dem Target `kmipkit`, die `a handler failed; the request is refused` und das `what()` der Exception sagt, ab 1.6.0 mit einem Zeilenumbruch oder einem anderen Steuerzeichen darin als Escape (`\\n`). `on_message` hat nichts abzulehnen: Was es wirft, wird nur geloggt."
 
 #: docs/cpp/server-requests.md
 msgid "Serving uses the functions the `Handler` has when it starts: a change of them is for the next time."
@@ -2514,10 +2498,8 @@ msgid "To read them (from 1.5.0 on), set `on_message_extensions` of the `Handler
 msgstr "Um sie zu lesen (ab 1.5.0), setzen Sie `on_message_extensions` des `Handler`. Es wird einmal für jede Anfrage aufgerufen, die welche hat, bevor eine Anfrage der Nachricht ausgeführt wird, mit der Operation, dem Vektor ihrer Erweiterungen (jede eine `types::MessageExtension`: *Vendor Identification*, *Criticality Indicator* und *Vendor Extension*) und der KMIP-Version. Es gibt die Erweiterungen zurück, die in die Antwort kommen, oder `{}` für keine. Versteht es eine kritische nicht, wirft es `Refusal` mit `ResultReason::UnknownMessageExtension`, und die ganze Nachricht wird abgelehnt; dieselbe Ablehnung, wenn keine kritisch ist, bedeutet, dass sie ignoriert werden. Jede andere Ablehnung lehnt die ganze Nachricht ab."
 
 #: docs/cpp/server-requests.md
-#, fuzzy
-#| msgid "A program that carries the messages on its own calls `kmipkit::respond(handler, request)`: it returns the `response` and the `role` this side has after it (`Client` once the server gives the roles back). A third argument, a `kmipkit::RespondOptions`, has `time_stamp`, the *Time Stamp* of the response (none: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
 msgid "A program that carries the messages on its own calls `kmipkit::respond(handler, request)`: it returns the `response` and the `role` this side has after it (`Client` once the server gives the roles back). A third argument, a `kmipkit::RespondOptions`, has `time_stamp`, the *Time Stamp* of the response (none: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "Ein Programm, das die Nachrichten selbst überträgt, ruft `kmipkit::respond(handler, request)` auf: Es gibt die `response` und die `role` zurück, die diese Seite danach hat (`Client`, sobald der Server die Rollen zurückgibt). Ein drittes Argument, ein `kmipkit::RespondOptions`, hat `time_stamp`, den *Time Stamp* der Antwort (keiner: jetzt), und `max_message_size` und `max_depth`, die Grenzen, mit denen die Anfrage gelesen wird (0: 16 MiB und 64 Ebenen). Eine Anfrage darüber wird mit *Invalid Message* beantwortet."
+msgstr "Ein Programm, das die Nachrichten selbst überträgt, ruft `kmipkit::respond(handler, request)` auf: Es gibt die `response` und die `role` zurück, die diese Seite danach hat (`Client`, sobald der Server die Rollen zurückgibt). Ein drittes Argument, ein `kmipkit::RespondOptions`, hat `time_stamp`, den *Time Stamp* der Antwort (keiner: jetzt), und `max_message_size` und `max_depth`, die Grenzen, mit denen die Anfrage gelesen wird (0: 16 MiB und 64 Ebenen). Eine Anfrage darüber wird mit *Invalid Message* beantwortet. Die Anfrage darf 262 144 Items haben oder, wenn das mehr ist, eines pro 64 Bytes von `max_message_size`; das ändert dieser Aufruf nicht. Ab 1.6.0 hat die Antwort höchstens so viele Bytes, wie die *Maximum Response Size* der Anfrage sagt, und höchstens `max_message_size` oder, wenn das mehr ist, 64 KiB: Was nicht hineinpasst, wird mit *Response Too Large* abgelehnt."
 
 #: docs/cpp/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns none when the server closed the connection. The times and the limits are those of the listener."
@@ -2544,40 +2526,32 @@ msgid "`serve` returns how it ended, a `ServeEnd`: `Closed` (the server closed t
 msgstr "`serve` gibt zurück, wie es endete, ein `ServeEnd`: `Closed` (der Server hat die Verbindung geschlossen) oder `RolesRestored` (er hat die Rollen zurückgegeben). Jedes Feld von `ListenerOptions` mit seinem Standardwert steht unter [den Einstellungen](1)."
 
 #: docs/cpp/server-requests.md
-#, fuzzy
-#| msgid "`accept()` waits `lopts.accept_timeout` for a server to connect, 5 minutes unless set (negative: for ever), and then throws `kmipkit::TimeoutError`. The listener is still usable: a loop that serves calls `accept()` again. With zero it does not wait: it takes a server that has already connected, or throws `TimeoutError` at once."
 msgid "`accept()` waits `lopts.accept_timeout` for a server to connect, 5 minutes unless set (negative: for ever), and then throws `kmipkit::TimeoutError`. With zero it does not wait: it takes a server that has already connected, or throws `TimeoutError` at once. A server that is not accepted, or does not finish its handshake in time, is a `kmipkit::TlsError`, which anybody who reaches the port can cause. **After either the listener is still usable**: a loop that serves calls `accept()` again, and ends with `kmipkit::ListenerClosedError`. What fails in `serve()` is that connection, not the listener:"
-msgstr "`accept()` wartet `lopts.accept_timeout` darauf, dass sich ein Server verbindet, 5 Minuten, wenn nichts gesetzt ist (negativ: unbegrenzt), und wirft dann `kmipkit::TimeoutError`. Der Listener ist weiterhin verwendbar: Eine Schleife, die bedient, ruft `accept()` wieder auf. Mit 0 wartet es nicht: Es nimmt einen Server, der sich schon verbunden hat, oder wirft sofort `TimeoutError`."
+msgstr "`accept()` wartet `lopts.accept_timeout` darauf, dass sich ein Server verbindet, 5 Minuten, wenn nichts gesetzt ist (negativ: unbegrenzt), und wirft dann `kmipkit::TimeoutError`. Mit 0 wartet es nicht: Es nimmt einen Server, der sich schon verbunden hat, oder wirft sofort `TimeoutError`. Ein Server, der nicht akzeptiert wird oder seinen Handshake nicht rechtzeitig beendet, ist ein `kmipkit::TlsError`, den jeder auslösen kann, der den Port erreicht. **Nach beiden ist der Listener weiterhin verwendbar**: Eine Schleife, die bedient, ruft `accept()` wieder auf und endet mit `kmipkit::ListenerClosedError`. Was in `serve()` fehlschlägt, ist jene Verbindung, nicht der Listener:"
 
 #: docs/cpp/server-requests.md
-#, fuzzy
-#| msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listener::bind` fails. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
 msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `bind` throws a `kmipkit::ConfigurationError`. Whoever has no certificate of that authority does not get in: what arrives here is key material to trust."
-msgstr "Ein Listener ist ein TLS-Server. Ihm müssen ein Zertifikat zum Vorlegen und die Zertifizierungsstelle angegeben werden, die die Zertifikate der von ihm akzeptierten Server signiert hat; fehlt eines von beiden, schlägt `Listener::bind` fehl. **Nur ein Server mit einem Zertifikat dieser Zertifizierungsstelle kommt hinein**: Was hier ankommt, ist Schlüsselmaterial, dem vertraut wird."
+msgstr "Ein Listener ist ein TLS-Server. Ihm müssen ein Zertifikat zum Vorlegen und die Zertifizierungsstelle angegeben werden, die die Zertifikate der von ihm akzeptierten Server signiert hat; fehlt eines von beiden, wirft `bind` einen `kmipkit::ConfigurationError`. Wer kein Zertifikat dieser Zertifizierungsstelle hat, wird nicht eingelassen: Was hier ankommt, ist Schlüsselmaterial, dem vertraut wird."
 
 #: docs/cpp/server-requests.md
 msgid "Who connected, and how long it may take"
-msgstr ""
+msgstr "Wer sich verbunden hat und wie lange es dauern darf"
 
 #: docs/cpp/server-requests.md
 msgid "`listener.address()` is the whole address it listens at (`\"127.0.0.1:5697\"`, from 1.4.0 on). `conn.peer()` is the address of the server that connected, as text, and `conn.peer_certificate()` its certificate in DER (empty if it gave none). From 1.3.0 on both answer in any thread, inside a function of the handler too, and once the connection is closed."
 msgstr "`listener.address()` ist die ganze Adresse, an der er lauscht (`\"127.0.0.1:5697\"`, ab 1.4.0). `conn.peer()` ist die Adresse des Servers, der sich verbunden hat, als Text, und `conn.peer_certificate()` sein Zertifikat in DER (leer, wenn er keines vorgelegt hat). Ab 1.3.0 antworten beide in jedem Thread, auch in einer Funktion des Handlers und wenn die Verbindung geschlossen ist."
 
 #: docs/cpp/server-requests.md
-#, fuzzy
-#| msgid "`accept()` makes the TLS handshake too, so a server that connects holds it. `lopts.handshake_timeout` is how long the whole handshake may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Unset, it is `lopts.timeout`; negative, there is no bound beyond `timeout` for each read and write; zero is refused."
 msgid "`accept()` makes the TLS handshake too. The handshakes of several servers go on beside each other: one that connects and says nothing holds no other. `lopts.handshake_timeout` is how long the whole handshake may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Unset, it is `lopts.timeout`, and 30 seconds at most; negative, there is no bound beyond `timeout` for each read and write, and `accept()` makes one handshake after another: a server that says nothing holds the rest; zero is refused."
-msgstr "`accept()` macht auch den TLS-Handshake, ein Server, der sich verbindet, hält es also fest. `lopts.handshake_timeout` ist, wie lange der ganze Handshake dauern darf, wie auch immer sich seine Lese- und Schreibvorgänge verteilen: Danach schlägt der Handshake fehl, und die Verbindung wird geschlossen, damit niemand sie festhalten kann, indem er hin und wieder ein Byte sendet. Nicht gesetzt, ist es `lopts.timeout`; negativ gibt es keine Grenze außer `timeout` für jedes Lesen und Schreiben; 0 wird abgelehnt."
+msgstr "`accept()` macht auch den TLS-Handshake. Die Handshakes mehrerer Server laufen nebeneinander: Einer, der sich verbindet und nichts sagt, hält keinen anderen auf. `lopts.handshake_timeout` ist, wie lange der ganze Handshake dauern darf, wie auch immer sich seine Lese- und Schreibvorgänge verteilen: Danach schlägt der Handshake fehl, und die Verbindung wird geschlossen, damit niemand sie festhalten kann, indem er hin und wieder ein Byte sendet. Nicht gesetzt, ist es `lopts.timeout`, höchstens aber 30 Sekunden; negativ gibt es keine Grenze außer `timeout` für jedes Lesen und Schreiben, und `accept()` macht einen Handshake nach dem anderen: Ein Server, der nichts sagt, hält die übrigen auf; 0 wird abgelehnt."
 
 #: docs/cpp/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time. This is in the C library: the `kmipkit_c` the program runs with has to be 1.5.1 or newer. An older one of the same ABI loads too, and does not do it."
 msgstr "Ab 1.5.1 macht jede Verbindung einen ganzen Handshake: Der Listener behält keine TLS-Session und gibt kein Ticket dafür aus. Wenn er nicht jeden akzeptiert (`insecure_accept_anyone`), werden das Zertifikat, seine Daten und seine Zertifizierungsstelle jedes Mal angesehen. Das ist in der C-Bibliothek: Die `kmipkit_c`, mit der das Programm läuft, muss 1.5.1 oder neuer sein. Auch eine ältere mit derselben ABI lässt sich laden, tut es aber nicht."
 
 #: docs/cpp/server-requests.md
-#, fuzzy
-#| msgid "From 1.4.0 on `listener.incoming()` only waits for a server to connect, and gives an `Incoming`: its `peer()` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`, so that a slow server holds no other. It fails as `accept()` does, but for the handshake. Destroying an `Incoming` whose handshake was not made closes its connection, and so does its `close()`; `is_open()` says whether the handshake can still be made:"
 msgid "From 1.4.0 on `listener.incoming()` only waits for a server to connect, and gives an `Incoming`, for a program that looks at who connected first: its `peer()` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`. It fails as `accept()` does, but for the handshake. Destroying an `Incoming` whose handshake was not made closes its connection, and so does its `close()`; `is_open()` says whether the handshake can still be made:"
-msgstr "Ab 1.4.0 wartet `listener.incoming()` nur darauf, dass sich ein Server verbindet, und liefert ein `Incoming`: Sein `peer()` ist die Adresse des Servers, und sein `handshake()`, in einem eigenen Thread, liefert die `Connection`, ein langsamer Server hält also keinen anderen auf. Es schlägt fehl wie `accept()`, bis auf den Handshake. Ein `Incoming` zu zerstören, dessen Handshake nicht gemacht wurde, schließt seine Verbindung, und ebenso sein `close()`; `is_open()` sagt, ob sich der Handshake noch machen lässt:"
+msgstr "Ab 1.4.0 wartet `listener.incoming()` nur darauf, dass sich ein Server verbindet, und liefert ein `Incoming`, für ein Programm, das zuerst ansieht, wer sich verbunden hat: Sein `peer()` ist die Adresse des Servers, und sein `handshake()`, in einem eigenen Thread, liefert die `Connection`. Es schlägt fehl wie `accept()`, bis auf den Handshake. Ein `Incoming` zu zerstören, dessen Handshake nicht gemacht wurde, schließt seine Verbindung, und ebenso sein `close()`; `is_open()` sagt, ob sich der Handshake noch machen lässt:"
 
 #: docs/cpp/server-requests.md
 msgid "`lopts.message_timeout` does the same for each whole message after it, received or sent: unless set, 120 seconds, or `lopts.timeout` if that is longer, and no limit if that is off. Past it `serve()` throws `kmipkit::TimeoutError` and the connection is closed. The wait for the next message is not in it: that is `lopts.timeout`."
@@ -2832,10 +2806,8 @@ msgid "Install a structured log sink process-wide via `kmipkit::set_logger` or t
 msgstr "Installieren Sie prozessweit eine strukturierte Logsenke über `kmipkit::set_logger` oder den RAII-Wächter `kmipkit::ScopedLogger`:"
 
 #: docs/cpp/diagnostics.md
-#, fuzzy
-#| msgid "The levels are `Error`, `Warn`, `Info`, `Debug` and `Trace`. Without touching the program, the environment variable `KMIPKIT_LOG=debug` turns the logs on, to the standard error or to the file `KMIPKIT_LOG_FILE` names ([what each level adds](1))."
 msgid "The levels are `Error`, `Warn`, `Info`, `Debug` and `Trace`. Without touching the program, the environment variable `KMIPKIT_LOG=debug` turns the logs on, to the standard error or to the file `KMIPKIT_LOG_FILE` names ([what each level adds](1)). From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with capabilities) reads neither variable."
-msgstr "Die Stufen sind `Error`, `Warn`, `Info`, `Debug` und `Trace`. Ohne das Programm anzufassen, schaltet die Umgebungsvariable `KMIPKIT_LOG=debug` die Logs ein, auf die Standardfehlerausgabe oder in die Datei, die `KMIPKIT_LOG_FILE` nennt ([was jede Stufe hinzufügt](1))."
+msgstr "Die Stufen sind `Error`, `Warn`, `Info`, `Debug` und `Trace`. Ohne das Programm anzufassen, schaltet die Umgebungsvariable `KMIPKIT_LOG=debug` die Logs ein, auf die Standardfehlerausgabe oder in die Datei, die `KMIPKIT_LOG_FILE` nennt ([was jede Stufe hinzufügt](1)). Ab 1.6.0 liest ein Programm, das mehr Rechte hat als derjenige, der es gestartet hat (setuid, setgid oder eine Datei mit Capabilities), keine der beiden Variablen."
 
 #: docs/cpp/diagnostics.md
 msgid "Without a function, `set_logger(LogLevel::Debug)` writes to the standard error. `set_logger(LogLevel::Off)` turns the logs off, and `log_level()` says the level in force. A `LogRecord` has `level`, `target` and `message`. The function may be called from several threads at once. `AsyncPool::close` throws `LibraryError` in it: the line may be on the thread of the pool, for which it waits. Assigning a new `ScopedLogger` to another leaves the new one in force."
@@ -2875,7 +2847,7 @@ msgstr "Das ganze Ereignis als Text, mit verborgenen Geheimnissen."
 
 #: docs/cpp/diagnostics.md
 msgid "The message sent or received, as text, secrets hidden. So is a vendor's text or number, which KMIP does not say what it is, and the text is cut at 1 MiB (from 1.6.0 on)."
-msgstr ""
+msgstr "Die gesendete oder empfangene Nachricht als Text, Geheimnisse verborgen. Ebenso ein Text oder eine Zahl eines Herstellers, von denen KMIP nicht sagt, was sie sind, und der Text wird bei 1 MiB abgeschnitten (ab 1.6.0)."
 
 #: docs/cpp/diagnostics.md
 msgid "How long the server took."
@@ -2983,7 +2955,7 @@ msgstr "Post-Quanten-Schlüssel in C++"
 
 #: docs/cpp/post-quantum.md
 msgid "[`post_quantum.cpp`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr "[`post_quantum.cpp`](1) macht all das, bis hin zu einer Nachricht, die eine Seite verschlüsselt und die andere entschlüsselt. Wie es ausgeführt wird und seine Variablen stehen in der [README der Beispiele](2)."
+msgstr "[`post_quantum.cpp`](1) macht all das, bis hin zu einer Nachricht, die auf einer Seite verschlüsselt und auf der anderen entschlüsselt wird. Wie es ausgeführt wird und seine Variablen stehen in der [README der Beispiele](2)."
 
 #: docs/cpp/jwt.md
 msgid "Signing JSON Web Tokens in C++"
@@ -3082,10 +3054,8 @@ msgid "What the run was told"
 msgstr "Was dem Lauf angegeben wurde"
 
 #: docs/cpp/transfer.md
-#, fuzzy
-#| msgid "The old identifier and the new one, empty if it is not in the target"
 msgid "The old identifier and the new one, empty if it is not in the target. Of an identifier with a zero byte, empty too, and `reason` says so"
-msgstr "Die alte Kennung und die neue, leer, wenn es nicht im Ziel ist"
+msgstr "Die alte Kennung und die neue, leer, wenn es nicht im Ziel ist. Auch bei einer Kennung mit einem Nullbyte leer, und `reason` sagt es"
 
 #: docs/cpp/transfer.md
 msgid "What it is, empty if it is not known"
@@ -3141,7 +3111,7 @@ msgstr "Ein `BlindIndex` gehört zu einer Spalte, und viele Threads verwenden ih
 
 #: docs/cpp/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `BlindIndex::new_key` without the column makes one that opens for any, as those of 1.5, which the constructor still reads. `BlindIndex::bind_key(envelope, client, sealed_key, \"customers.iban\")` seals one of those again for its column, with the same fingerprints, and `BlindIndex::open_bound` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "Ab 1.6.0 lässt sich der versiegelte Schlüssel nur für seine Spalte öffnen. `BlindIndex::new_key` ohne die Spalte erzeugt einen, der sich für jede öffnen lässt, wie die von 1.5, die der Konstruktor weiterhin liest. `BlindIndex::bind_key(envelope, client, sealed_key, \"customers.iban\")` versiegelt einen davon neu für seine Spalte, mit denselben Fingerabdrücken, und `BlindIndex::open_bound` nimmt keinen anderen: [für eine Spalte oder für jede](1)."
 
 #: docs/cpp/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `std::chrono::milliseconds`. Zero for either turns it off; a negative time throws `InvalidArgumentError`."
@@ -3284,20 +3254,16 @@ msgid "**PATCH (`1.0.Z`)**: fixes only."
 msgstr "**PATCH (`1.0.Z`)**: nur Korrekturen."
 
 #: docs/cpp/stability.md
-#, fuzzy
-#| msgid "**MINOR (`1.Y.0`)**: additions, such as an operation, a setting or a field. A program builds again without a change. Name the fields when you make a request (`.unique_identifier = id`), so that one added later does not matter."
 msgid "**MINOR (`1.Y.0`)**: additions, such as an operation, a setting or a field. A program builds again without a change. Name the fields when you make a request (`.unique_identifier = id`), so that one added later does not matter. One exception: it may make the library stricter where that makes a program safer ([where](1))."
-msgstr "**MINOR (`1.Y.0`)**: Ergänzungen, etwa eine Operation, eine Einstellung oder ein Feld. Ein Programm lässt sich ohne Änderung wieder bauen. Nennen Sie die Felder, wenn Sie eine Anfrage erzeugen (`.unique_identifier = id`), damit ein später hinzugefügtes nichts ausmacht."
+msgstr "**MINOR (`1.Y.0`)**: Ergänzungen, etwa eine Operation, eine Einstellung oder ein Feld. Ein Programm lässt sich ohne Änderung wieder bauen. Nennen Sie die Felder, wenn Sie eine Anfrage erzeugen (`.unique_identifier = id`), damit ein später hinzugefügtes nichts ausmacht. Eine Ausnahme: Sie darf die Bibliothek dort strikter machen, wo das ein Programm sicherer macht ([wo](1))."
 
 #: docs/cpp/stability.md
 msgid "**MAJOR (`2.0.0`)**: the only one that may remove, rename or change what a program uses. What is deprecated is said one MINOR before."
 msgstr "**MAJOR (`2.0.0`)**: die einzige, die entfernen, umbenennen oder ändern darf, was ein Programm verwendet. Was veraltet ist, wird eine MINOR vorher gesagt."
 
 #: docs/cpp/stability.md
-#, fuzzy
-#| msgid "1.5.0 is the one MINOR that breaks a program ([why](1), [what to change](2))."
 msgid "1.5.0 is the one version that went further ([why](1), [what to change](2))."
-msgstr "1.5.0 ist die eine MINOR, die ein Programm inkompatibel macht ([warum](1), [was zu ändern ist](2))."
+msgstr "1.5.0 ist die eine Version, die weiter ging ([warum](1), [was zu ändern ist](2))."
 
 #: docs/cpp/stability.md
 msgid "The promise is about the source: the binding is compiled into the program, so build the program again with each release. The text of an error, a hint, a line of the logs or a report may change in any release: decide by the kind and the result reason."
