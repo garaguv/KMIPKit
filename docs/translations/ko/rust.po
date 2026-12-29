@@ -627,7 +627,7 @@ msgstr "서버의 것이든 라이브러리의 것이든 타입 하나, 번호�
 
 #: crates/kmipkit/README.md
 msgid "Validate and preview a request without a server; trace every message without its secrets; the library's own logs go to the `log` facade."
-msgstr "서버 없이 요청을 검증하고 미리 봅니다. 시크릿 없이 모든 메시지를 추적합니다. 라이브러리 자체의 로그는 `log` 퍼사드로 갑니다."
+msgstr "서버 없이 요청을 검증하고 미리 봅니다. 시크릿 없이 모든 메시지를 트레이스합니다. 라이브러리 자체의 로그는 `log` 퍼사드로 갑니다."
 
 #: crates/kmipkit/README.md
 msgid "Key material, passwords and data are overwritten in memory when dropped, and print as `<redacted>`."
@@ -835,7 +835,7 @@ msgstr "`Credential`에는 KMIP가 정의하는 다른 종류도 있습니다: �
 
 #: docs/rust/connecting.md
 msgid "Passwords are held in `Secret`s: erased from memory when dropped and never shown by `{:?}`, in previews or in traces."
-msgstr "비밀번호는 `Secret`에 담깁니다. 드롭할 때 메모리에서 지우며, `{:?}`, 미리 보기, 추적에 절대 나타나지 않습니다."
+msgstr "비밀번호는 `Secret`에 담깁니다. 드롭할 때 메모리에서 지우며, `{:?}`, 미리 보기, 트레이스에 절대 나타나지 않습니다."
 
 #: docs/rust/connecting.md
 msgid "By default `connect()` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
@@ -867,7 +867,7 @@ msgstr "`None`은 제한이 없다는 뜻이며, 0인 시간은 무언가를 보
 
 #: docs/rust/connecting.md
 msgid "When it passes the call fails with kind `Timeout` and the connection is closed; the server may still do what was asked. A transport of the program's own limits one exchange only if it implements `Transport::limit_next_exchange`; if it does not, the call fails before it is sent. For an asynchronous one the client keeps the time itself ([concurrency](1))."
-msgstr "시간이 지나면 호출은 종류 `Timeout`으로 실패하고 연결을 닫습니다. 서버는 요청받은 것을 그래도 할 수 있습니다. 프로그램 자체의 전송은 `Transport::limit_next_exchange`를 구현할 때만 교환 하나를 제한합니다. 구현하지 않으면 호출은 보내기 전에 실패합니다. 비동기 전송에서는 클라이언트가 직접 시간을 잽니다([동시성](1))."
+msgstr "시간이 지나면 호출은 종류 `Timeout`으로 실패하고 연결을 닫습니다. 서버는 요청받은 것을 그래도 할 수 있습니다. 프로그램 자체의 전송 계층은 `Transport::limit_next_exchange`를 구현할 때만 교환 하나를 제한합니다. 구현하지 않으면 호출은 보내기 전에 실패합니다. 비동기 전송 계층에서는 클라이언트가 직접 시간을 잽니다([동시성](1))."
 
 #: docs/rust/connecting.md
 msgid "From 1.2.0 on, a call, or a batch (`Batch::client_correlation_value`), can carry a text of the program's own in its header, KMIP's *Client Correlation Value*. A server may write it in its logs, where it finds what the call did:"
@@ -891,23 +891,23 @@ msgstr "작업을 지정하면 서버가 이를 두 번 수행할 수 있음을 
 
 #: docs/rust/connecting.md
 msgid "There is nothing to call. Dropping the client closes the connection, telling the server first as TLS asks ([connections.md](1)). An asynchronous client that is dropped closes its socket without that notice, because a drop cannot wait for a write; it sends the notice when it closes a connection itself (one connection per request, or after an error). An asynchronous transport of your own closes in order by implementing `AsyncTransport::close`; the ones of the library do. What dropping each type does is in [safety](2)."
-msgstr "호출할 것이 없습니다. 클라이언트를 드롭하면 연결을 닫으며, TLS가 요구하는 대로 먼저 서버에 알립니다([connections.md](1)). 비동기 클라이언트를 드롭하면 그 알림 없이 소켓을 닫습니다. 드롭은 쓰기를 기다릴 수 없기 때문입니다. 스스로 연결을 닫을 때(요청마다 연결 하나, 또는 오류 뒤)는 알림을 보냅니다. 자체 비동기 전송은 `AsyncTransport::close`를 구현하면 순서대로 닫으며, 라이브러리의 것은 그렇게 합니다. 타입마다 드롭이 하는 일은 [안전](2)에 있습니다."
+msgstr "호출할 것이 없습니다. 클라이언트를 드롭하면 연결을 닫으며, TLS가 요구하는 대로 먼저 서버에 알립니다([connections.md](1)). 비동기 클라이언트를 드롭하면 그 알림 없이 소켓을 닫습니다. 드롭은 쓰기를 기다릴 수 없기 때문입니다. 스스로 연결을 닫을 때(요청마다 연결 하나, 또는 오류 뒤)는 알림을 보냅니다. 자체 비동기 전송 계층은 `AsyncTransport::close`를 구현하면 순서대로 닫으며, 라이브러리의 것은 그렇게 합니다. 타입마다 드롭이 하는 일은 [안전](2)에 있습니다."
 
 #: docs/rust/connecting.md
 msgid "`Client::builder` covers TLS and HTTPS. For anything else (a tunnel, a test double, a transport the library does not have) implement `kmipkit::transport::Transport`, one method that takes an encoded request and returns the encoded response, and give it to `Client::over` (the KMIP version is said) or `Client::negotiate` (it is asked):"
-msgstr "`Client::builder`는 TLS와 HTTPS를 다룹니다. 다른 것(터널, 테스트 대역, 라이브러리에 없는 전송)에는 `kmipkit::transport::Transport`를 구현하세요. 인코딩된 요청을 받아 인코딩된 응답을 반환하는 메서드 하나입니다. 이를 `Client::over`(KMIP 버전을 지정함)나 `Client::negotiate`(버전을 물음)에 주세요:"
+msgstr "`Client::builder`는 TLS와 HTTPS를 다룹니다. 다른 것(터널, 테스트 대역, 라이브러리에 없는 전송 계층)에는 `kmipkit::transport::Transport`를 구현하세요. 인코딩된 요청을 받아 인코딩된 응답을 반환하는 메서드 하나입니다. 이를 `Client::over`(KMIP 버전을 지정함)나 `Client::negotiate`(버전을 물음)에 주세요:"
 
 #: docs/rust/connecting.md
 msgid "A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. After a failure that leaves the connection in an unknown state (a timeout, a lost connection, an answer that could not be framed), or an asynchronous call cancelled half way, it drops the transport, and every later call fails at once with kind `Connection` and nothing sent: make a new client. A refusal of the server, a request that could not be written, or a JSON or XML answer that arrived whole but is not KMIP leaves the connection as it was, and the client keeps it. So does an `Error::Configuration` of the transport itself, which says that it sent nothing (a message too large for the tunnel, a tunnel that is not up yet). The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to `aio::Client::over` or, for several tasks, to [`aio::Pool::over`](1)."
-msgstr "이렇게 만든 클라이언트는 연결을 받은 것이므로 다른 연결을 열 수 없습니다. 다시 연결하지 않고 아무것도 되풀이하지 않습니다. 연결의 상태를 알 수 없게 되는 실패(타임아웃, 끊긴 연결, 경계를 알 수 없는 응답) 뒤나 비동기 호출이 도중에 취소된 뒤에는 전송을 버리며, 이후의 모든 호출은 아무것도 보내지 않고 바로 종류 `Connection`으로 실패합니다. 새 클라이언트를 만드세요. 서버의 거부, 쓸 수 없었던 요청, 온전히 도착했지만 KMIP가 아닌 JSON이나 XML 응답은 연결을 그대로 두며, 클라이언트는 이를 유지합니다. 아무것도 보내지 않았다고 말하는 전송 자체의 `Error::Configuration`(터널에 너무 큰 메시지, 아직 열리지 않은 터널)도 그렇습니다. 비동기 쪽에서 이에 해당하는 것은 `kmipkit::aio::AsyncTransport`이며, `aio::Client::over`에, 또는 여러 태스크를 위해 [`aio::Pool::over`](1)에 줍니다."
+msgstr "이렇게 만든 클라이언트는 연결을 받은 것이므로 다른 연결을 열 수 없습니다. 다시 연결하지 않고 아무것도 되풀이하지 않습니다. 연결의 상태를 알 수 없게 되는 실패(타임아웃, 끊긴 연결, 경계를 알 수 없는 응답) 뒤나 비동기 호출이 도중에 취소된 뒤에는 전송 계층을 버리며, 이후의 모든 호출은 아무것도 보내지 않고 바로 종류 `Connection`으로 실패합니다. 새 클라이언트를 만드세요. 서버의 거부, 쓸 수 없었던 요청, 온전히 도착했지만 KMIP가 아닌 JSON이나 XML 응답은 연결을 그대로 두며, 클라이언트는 이를 유지합니다. 아무것도 보내지 않았다고 말하는 전송 계층 자체의 `Error::Configuration`(터널에 너무 큰 메시지, 아직 열리지 않은 터널)도 그렇습니다. 비동기 쪽에서 이에 해당하는 것은 `kmipkit::aio::AsyncTransport`이며, `aio::Client::over`에, 또는 여러 태스크를 위해 [`aio::Pool::over`](1)에 줍니다."
 
 #: docs/rust/connecting.md
 msgid "A transport may also say which encoding its messages travel in (`Transport::encoding`; the library's own say it, and so does the C transport of `kmip_client_over`). The client then knows how a refused request was written, and the [hint](1) of a refusal fits it; one that does not say gets a hint that covers every encoding. What TLS agreed on (`Transport::tls_details`) is a `TlsDetails::new(version)`, with its other two fields set after."
-msgstr "전송은 메시지가 어떤 인코딩으로 오가는지도 말할 수 있습니다(`Transport::encoding`. 라이브러리의 것은 말하며, `kmip_client_over`의 C 전송도 그렇습니다). 그러면 클라이언트는 거부된 요청이 어떻게 쓰였는지 알고, 거부의 [힌트](1)가 그에 맞습니다. 말하지 않는 전송은 모든 인코딩을 다루는 힌트를 받습니다. TLS가 협상한 것(`Transport::tls_details`)은 `TlsDetails::new(version)`이며, 나머지 두 필드는 그 뒤에 설정합니다."
+msgstr "전송 계층은 메시지가 어떤 인코딩으로 오가는지도 말할 수 있습니다(`Transport::encoding`. 라이브러리의 것은 말하며, `kmip_client_over`의 C 전송 계층도 그렇습니다). 그러면 클라이언트는 거부된 요청이 어떻게 쓰였는지 알고, 거부의 [힌트](1)가 그에 맞습니다. 말하지 않는 전송 계층은 모든 인코딩을 다루는 힌트를 받습니다. TLS가 협상한 것(`Transport::tls_details`)은 `TlsDetails::new(version)`이며, 나머지 두 필드는 그 뒤에 설정합니다."
 
 #: docs/rust/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit::ttlv::message_length` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than its `Limits` (16 MiB by default)."
-msgstr "스트림 위의 전송은 응답의 처음 8바이트를 읽고, 전체 메시지의 길이를 `kmipkit::ttlv::message_length`에 묻고, 나머지를 읽습니다. 도착한 것이 KMIP 메시지의 시작이 아니거나 메시지가 그 `Limits`(기본값 16 MiB)보다 크면 실패합니다."
+msgstr "스트림 위의 전송 계층은 응답의 처음 8바이트를 읽고, 전체 메시지의 길이를 `kmipkit::ttlv::message_length`에 묻고, 나머지를 읽습니다. 도착한 것이 KMIP 메시지의 시작이 아니거나 메시지가 그 `Limits`(기본값 16 MiB)보다 크면 실패합니다."
 
 #: docs/rust/requests.md
 msgid "Part of the [Rust guide](1). How a request is built and a response read, for every operation alike; how an object is named; and how any structure of KMIP is built when a request needs one. Most programs write their requests with the [shortcuts](2); this page is the request form underneath, which reaches every field of every operation ([decision 0006](3))."
@@ -1063,7 +1063,7 @@ msgstr "`Client::exchange_message`는 프로그램이 TTLV로 인코딩한 요�
 
 #: docs/rust/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an error. What is of the connection holds: its limits of size, its time limits (`CallOptions::timeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `aio::Client` has the same method; without a client, `Transport::exchange` does it over a connection the program opened."
-msgstr "**클라이언트의 자격 증명은 추가하지 않습니다.** 메시지에 자체 자격 증명이 있거나, 서버가 인증서로 클라이언트를 알아야 합니다. 메시지는 그대로 보내고 응답은 판단하지 않습니다. 서버의 거부는 오류가 아니라 다른 것과 같은 응답입니다. 연결에 속한 것은 그대로 적용됩니다: 크기 한도, 시간 제한(이 메시지에는 `CallOptions::timeout`), 인코딩(JSON이나 XML인 연결은 둘 다 변환함), 끊겼을 때 다시 열기, 추적. 서버에 도달했을 수 있는 메시지는 절대 다시 보내지 않습니다. [요청 훅](1)은 이를 보고 통과시키거나 거부합니다. `aio::Client`에도 같은 메서드가 있습니다. 클라이언트 없이는 `Transport::exchange`가 프로그램이 연 연결에서 이를 합니다."
+msgstr "**클라이언트의 자격 증명은 추가하지 않습니다.** 메시지에 자체 자격 증명이 있거나, 서버가 인증서로 클라이언트를 알아야 합니다. 메시지는 그대로 보내고 응답은 판단하지 않습니다. 서버의 거부는 오류가 아니라 다른 것과 같은 응답입니다. 연결에 속한 것은 그대로 적용됩니다: 크기 한도, 시간 제한(이 메시지에는 `CallOptions::timeout`), 인코딩(JSON이나 XML인 연결은 둘 다 변환함), 끊겼을 때 다시 열기, 트레이스. 서버에 도달했을 수 있는 메시지는 절대 다시 보내지 않습니다. [요청 훅](1)은 이를 보고 통과시키거나 거부합니다. `aio::Client`에도 같은 메서드가 있습니다. 클라이언트 없이는 `Transport::exchange`가 프로그램이 연 연결에서 이를 합니다."
 
 #: docs/rust/shortcuts.md
 msgid "Part of the [Rust guide](1). The Rust client starts each request with a *call*: a method that takes what the operation needs, refined by more methods, and sent with `send`:"
@@ -1475,7 +1475,7 @@ msgstr "Rust의 오류"
 
 #: docs/rust/errors.md
 msgid "Part of the [Rust guide](1). Every call returns `Result<_, kmipkit::Error>`. This page is how a Rust program reads that error. The fifteen kinds, what causes each and what to do about it are the same in every language and live in [diagnostics.md](2); hints, previews and traces in Rust are in [diagnostics](3)."
-msgstr "[Rust 가이드](1)의 일부입니다. 모든 호출은 `Result<_, kmipkit::Error>`를 반환합니다. 이 페이지는 Rust 프로그램이 그 오류를 읽는 방법입니다. 열다섯 종류, 각각의 원인, 할 일은 모든 언어에서 같으며 [diagnostics.md](2)에 있습니다. Rust의 힌트, 미리 보기, 추적은 [진단](3)에 있습니다."
+msgstr "[Rust 가이드](1)의 일부입니다. 모든 호출은 `Result<_, kmipkit::Error>`를 반환합니다. 이 페이지는 Rust 프로그램이 그 오류를 읽는 방법입니다. 열다섯 종류, 각각의 원인, 할 일은 모든 언어에서 같으며 [diagnostics.md](2)에 있습니다. Rust의 힌트, 미리 보기, 트레이스는 [진단](3)에 있습니다."
 
 #: docs/rust/errors.md
 msgid "**`Origin::Server`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`ErrorKind::Server`), it is doing it later (`Pending`), or it skipped it in a batch (`NotPerformed`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
@@ -1511,7 +1511,7 @@ msgstr "서버가 요청을 이해하고 거부했으면 오류는 `Error::Serve
 
 #: docs/rust/errors.md
 msgid "A *Result Reason* is `Enumerated<ResultReason>`: `Known(..)` for the ones KMIP defines, `Unknown(number)` for a vendor's. KMIP has more than one reason for some failures (an object that is not there can be *Item Not Found* or *Object Not Found*), so match the reasons the server you use really sends; a [trace](1) shows them."
-msgstr "*Result Reason*은 `Enumerated<ResultReason>`입니다. KMIP가 정의하는 것은 `Known(..)`, 벤더의 것은 `Unknown(number)`입니다. KMIP에는 일부 실패에 사유가 둘 이상 있으므로(없는 객체는 *Item Not Found*일 수도 *Object Not Found*일 수도 있음), 사용하는 서버가 실제로 보내는 사유와 비교하세요. [추적](1)이 이를 보여 줍니다."
+msgstr "*Result Reason*은 `Enumerated<ResultReason>`입니다. KMIP가 정의하는 것은 `Known(..)`, 벤더의 것은 `Unknown(number)`입니다. KMIP에는 일부 실패에 사유가 둘 이상 있으므로(없는 객체는 *Item Not Found*일 수도 *Object Not Found*일 수도 있음), 사용하는 서버가 실제로 보내는 사유와 비교하세요. [트레이스](1)이 이를 보여 줍니다."
 
 #: docs/rust/errors.md
 msgid "Error variants"
@@ -1639,7 +1639,7 @@ msgstr "`transport::Error`도 `#[non_exhaustive]`입니다. 이에 대한 `match
 
 #: docs/rust/errors.md
 msgid "A transport used on its own (`Transport::exchange`) reports a JSON or XML message it cannot read as `transport::Error::DecodeText` (with the start of the answer, up to `UnreadAnswer::MAX`, in its `answer`); a client turns that into `Error::DecodeText`, keeping of the answer only what its setting says, so a response that cannot be read is never a `Transport` error. A request the server sends to `Client::serve` that cannot be read keeps the transport's error, `Transport(transport::Error::DecodeText { .. })`, of kind `InvalidResponse`."
-msgstr "단독으로 사용하는 전송(`Transport::exchange`)은 읽을 수 없는 JSON이나 XML 메시지를 `transport::Error::DecodeText`로 보고합니다(`answer`에 최대 `UnreadAnswer::MAX`까지 응답의 앞부분이 있음). 클라이언트는 이를 `Error::DecodeText`로 바꾸고 설정이 말하는 만큼만 응답을 보관하므로, 읽을 수 없는 응답이 `Transport` 오류가 되는 일은 절대 없습니다. 서버가 `Client::serve`로 보낸 읽을 수 없는 요청은 전송의 오류를 유지합니다: 종류가 `InvalidResponse`인 `Transport(transport::Error::DecodeText { .. })`."
+msgstr "단독으로 사용하는 전송 계층(`Transport::exchange`)은 읽을 수 없는 JSON이나 XML 메시지를 `transport::Error::DecodeText`로 보고합니다(`answer`에 최대 `UnreadAnswer::MAX`까지 응답의 앞부분이 있음). 클라이언트는 이를 `Error::DecodeText`로 바꾸고 설정이 말하는 만큼만 응답을 보관하므로, 읽을 수 없는 응답이 `Transport` 오류가 되는 일은 절대 없습니다. 서버가 `Client::serve`로 보낸 읽을 수 없는 요청은 전송 계층의 오류를 유지합니다: 종류가 `InvalidResponse`인 `Transport(transport::Error::DecodeText { .. })`."
 
 #: docs/rust/errors.md
 msgid "Finding or loading a profile has an error of its own, `profiles::Error` (`#[non_exhaustive]`), not a `client::Error`: nothing is sent."
@@ -1663,7 +1663,7 @@ msgstr "프로필 파일이나 텍스트가 거부되었거나 읽을 수 없었
 
 #: docs/rust/errors.md
 msgid "`Decode` and `DecodeText` say what is wrong and where, and nothing else shows the answer: a trace is made of messages that were read, and a raw send fails the same way in the same encoding. A connection or a call told to keep it (`keep_unread_answer(bytes)`, off by default, [configuration](1)) puts its start in the error, and `error.unread_answer()` gives it (what is kept and why it is off by default: [diagnostics](2)):"
-msgstr "`Decode`와 `DecodeText`는 무엇이 어디에서 잘못되었는지 말하며, 다른 어떤 것도 응답을 보여 주지 않습니다. 추적은 읽은 메시지로 만들고, 원시 전송도 같은 인코딩에서 똑같이 실패합니다. 보관하라고 지정한 연결이나 호출은(`keep_unread_answer(bytes)`, 기본적으로 꺼짐, [구성](1)) 응답의 앞부분을 오류에 넣고, `error.unread_answer()`가 이를 줍니다(보관하는 것과 기본적으로 꺼져 있는 이유: [진단](2)):"
+msgstr "`Decode`와 `DecodeText`는 무엇이 어디에서 잘못되었는지 말하며, 다른 어떤 것도 응답을 보여 주지 않습니다. 트레이스는 읽은 메시지로 만들고, 원시 전송도 같은 인코딩에서 똑같이 실패합니다. 보관하라고 지정한 연결이나 호출은(`keep_unread_answer(bytes)`, 기본적으로 꺼짐, [구성](1)) 응답의 앞부분을 오류에 넣고, `error.unread_answer()`가 이를 줍니다(보관하는 것과 기본적으로 꺼져 있는 이유: [진단](2)):"
 
 #: docs/rust/errors.md
 msgid "The start of the answer, exactly as it arrived."
@@ -1683,7 +1683,7 @@ msgstr "사람을 위한 `Secret<String>`: JSON과 XML은 그대로, TTLV는 16�
 
 #: docs/rust/errors.md
 msgid "**It can hold secrets** (keys, passwords, plaintext), as the server sent them: neither `{}` nor `{:?}` of the error shows it (`{:?}` gives its sizes and `bytes: <redacted>`), nor the hint or the trace. It is erased from memory when the error is dropped ([secrets](1)). `UnreadAnswer::MAX`, 1 MiB, is the most kept whatever the limit. `tests/https.rs` and `tests/client.rs` check it, for JSON, XML and TTLV."
-msgstr "서버가 보낸 그대로의 **시크릿이 있을 수 있습니다**(키, 비밀번호, 평문). 오류의 `{}`도 `{:?}`도 이를 보여 주지 않으며(`{:?}`는 크기와 `bytes: <redacted>`를 줌), 힌트나 추적도 보여 주지 않습니다. 오류를 드롭할 때 메모리에서 지웁니다([시크릿](1)). 한도가 무엇이든 최대 `UnreadAnswer::MAX`인 1 MiB까지 보관합니다. `tests/https.rs`와 `tests/client.rs`가 JSON, XML, TTLV에 대해 이를 확인합니다."
+msgstr "서버가 보낸 그대로의 **시크릿이 있을 수 있습니다**(키, 비밀번호, 평문). 오류의 `{}`도 `{:?}`도 이를 보여 주지 않으며(`{:?}`는 크기와 `bytes: <redacted>`를 줌), 힌트나 트레이스도 보여 주지 않습니다. 오류를 드롭할 때 메모리에서 지웁니다([시크릿](1)). 한도가 무엇이든 최대 `UnreadAnswer::MAX`인 1 MiB까지 보관합니다. `tests/https.rs`와 `tests/client.rs`가 JSON, XML, TTLV에 대해 이를 확인합니다."
 
 #: docs/rust/errors.md
 msgid "`Error` implements `std::error::Error`; `source()` is the error below it (the `transport::Error`, and under that the `std::io::Error`). It is `Send`, `Sync` and `'static`, so it goes into `Box<dyn Error + Send + Sync>` and into the error types built on that."
@@ -1923,7 +1923,7 @@ msgstr "종류 `InvalidResponse`(`Error::InvalidResponse`, `UnreadableAttributes
 
 #: docs/rust/troubleshooting.md
 msgid "Turn on [a trace](1) and look at the message. A message that does not give a tree (`Decode`, `DecodeText`) is not in it: the trace has only the failure, and the error says where in the message and what was found. To see such an answer, `.keep_unread_answer(4096)` on the builder or the call keeps its start in the error: `error.unread_answer()` ([errors](2)). It can hold secrets: turn it on only while diagnosing."
-msgstr "[추적](1)을 켜고 메시지를 살펴보세요. 트리가 되지 않는 메시지(`Decode`, `DecodeText`)는 거기에 없습니다. 추적에는 실패만 있고, 오류가 메시지의 어디에서 무엇이 발견되었는지 말합니다. 그런 응답을 보려면 빌더나 호출의 `.keep_unread_answer(4096)`으로 앞부분을 오류에 보관하세요: `error.unread_answer()`([오류](2)). 시크릿이 있을 수 있으므로 진단하는 동안에만 켜세요."
+msgstr "[트레이스](1)을 켜고 메시지를 살펴보세요. 트리가 되지 않는 메시지(`Decode`, `DecodeText`)는 거기에 없습니다. 트레이스에는 실패만 있고, 오류가 메시지의 어디에서 무엇이 발견되었는지 말합니다. 그런 응답을 보려면 빌더나 호출의 `.keep_unread_answer(4096)`으로 앞부분을 오류에 보관하세요: `error.unread_answer()`([오류](2)). 시크릿이 있을 수 있으므로 진단하는 동안에만 켜세요."
 
 #: docs/rust/troubleshooting.md
 msgid "If the error is `UnreadableAttributes`, its hint names the setting: `.unreadable_attributes(UnreadableAttributes::Keep)` reads the rest and keeps those attributes as they arrived. If the error is `DecodeText`, the message is JSON or XML that is not KMIP, and the hint says what may cause it. A server that writes names of its own is read with its profile (`ClientBuilder::profile`, [profiles](1)). The same request over TTLV, which has no names, may be read, and there `Client::send_raw` (below) shows what the server answered; in JSON or XML a raw send cannot read this answer either."
@@ -2019,7 +2019,7 @@ msgstr "`kmipkit::Error`는 `std::error::Error`를 구현합니다. `Result<(), 
 
 #: docs/rust/troubleshooting.md
 msgid "[Diagnostics](1): validating and previewing a request without a server, and a trace of every message sent and received."
-msgstr "[진단](1): 서버 없이 요청을 검증하고 미리 보기, 그리고 보내고 받은 모든 메시지의 추적."
+msgstr "[진단](1): 서버 없이 요청을 검증하고 미리 보기, 그리고 보내고 받은 모든 메시지의 트레이스."
 
 #: docs/rust/troubleshooting.md
 msgid "[`examples/diagnostics.rs`](1) does both."
@@ -2027,7 +2027,7 @@ msgstr "[`examples/diagnostics.rs`](1)는 둘 다 합니다."
 
 #: docs/rust/troubleshooting.md
 msgid "The issue tracker of the repository. Say the server and its version, the KMIP version of the connection (`client.version()`), the error, its hint and its detail, and the library's logs at `debug` or the trace of the exchange. Neither shows key material ([what a trace never shows](1)), but read it before posting it: it has identifiers and names."
-msgstr "저장소의 이슈 트래커. 서버와 그 버전, 연결의 KMIP 버전(`client.version()`), 오류와 그 힌트와 세부 정보, 그리고 `debug`인 라이브러리의 로그나 교환의 추적을 알려 주세요. 둘 다 키 자료를 보여 주지 않지만([추적이 절대 보여 주지 않는 것](1)) 식별자와 이름이 있으므로 게시하기 전에 읽어 보세요."
+msgstr "저장소의 이슈 트래커. 서버와 그 버전, 연결의 KMIP 버전(`client.version()`), 오류와 그 힌트와 세부 정보, 그리고 `debug`인 라이브러리의 로그나 교환의 트레이스를 알려 주세요. 둘 다 키 자료를 보여 주지 않지만([트레이스가 절대 보여 주지 않는 것](1)) 식별자와 이름이 있으므로 게시하기 전에 읽어 보세요."
 
 #: docs/rust/settings.md
 msgid "Part of the [Rust guide](1). Every setting of the Rust client, which type it belongs to, and where it is given. What each setting decides, its default, and when to change it is the same in every language and is in [configuration.md](2), which names the settings as Rust does."
@@ -2099,7 +2099,7 @@ msgstr "TLS 설정과 빌더"
 
 #: docs/rust/settings.md
 msgid "`TlsConfig::timeout`, `TlsConfig::connect_timeout` and `TlsConfig::exchange_timeout` are the same three settings as the builder's, for a transport used on its own ([timeouts](1)). On a builder, what the builder is told counts over what its `TlsConfig` says, whichever is called first; what the builder is not told comes from the `TlsConfig`, and what neither is told is the default."
-msgstr "`TlsConfig::timeout`, `TlsConfig::connect_timeout`, `TlsConfig::exchange_timeout`은 단독으로 사용하는 전송을 위한, 빌더의 것과 같은 세 설정입니다([타임아웃](1)). 빌더에서는 어느 것을 먼저 호출하든 빌더에 지정한 것이 그 `TlsConfig`의 것보다 우선합니다. 빌더에 지정하지 않은 것은 `TlsConfig`에서 오고, 어느 쪽에도 지정하지 않은 것은 기본값입니다."
+msgstr "`TlsConfig::timeout`, `TlsConfig::connect_timeout`, `TlsConfig::exchange_timeout`은 단독으로 사용하는 전송 계층을 위한, 빌더의 것과 같은 세 설정입니다([타임아웃](1)). 빌더에서는 어느 것을 먼저 호출하든 빌더에 지정한 것이 그 `TlsConfig`의 것보다 우선합니다. 빌더에 지정하지 않은 것은 `TlsConfig`에서 오고, 어느 쪽에도 지정하지 않은 것은 기본값입니다."
 
 #: docs/rust/settings.md
 msgid "How to say whom to trust and who the client is, with examples, is in [connecting](1)."
@@ -2399,7 +2399,7 @@ msgstr "(`cargo add kmipkit --features tokio`가 이를 씁니다. Git이나 복
 
 #: docs/rust/concurrency.md
 msgid "It is the same client with `.await` after `send()`. Everything in [connections.md](1) holds for it, because it is the same code: the builder and its options, reconnection, what `Retry` repeats and what it never does, connections per request, the trace. What differs:"
-msgstr "`send()` 뒤에 `.await`가 붙는 같은 클라이언트입니다. 같은 코드이므로 [connections.md](1)의 모든 것이 적용됩니다: 빌더와 옵션, 다시 연결, `Retry`가 되풀이하는 것과 절대 되풀이하지 않는 것, 요청마다의 연결, 추적. 다른 점은 다음과 같습니다:"
+msgstr "`send()` 뒤에 `.await`가 붙는 같은 클라이언트입니다. 같은 코드이므로 [connections.md](1)의 모든 것이 적용됩니다: 빌더와 옵션, 다시 연결, `Retry`가 되풀이하는 것과 절대 되풀이하지 않는 것, 요청마다의 연결, 트레이스. 다른 점은 다음과 같습니다:"
 
 #: docs/rust/concurrency.md
 msgid "Synchronous"
@@ -2483,19 +2483,19 @@ msgstr "`add_vendor`, `set_unreadable_attributes`, `clear_trace`(1.3.0부터), `
 
 #: docs/rust/concurrency.md
 msgid "The old trace function goes on being told what the clients already lent do, and the old request hook goes on judging their requests: none is sent unjudged because of the change. Each is dropped when the last of those clients goes back."
-msgstr "이전 추적 함수는 이미 빌려준 클라이언트가 하는 일을 계속 통지받고, 이전 요청 훅은 그 요청들을 계속 판단합니다. 변경 때문에 판단받지 않고 보내는 요청은 없습니다. 각각 그 클라이언트 중 마지막 것이 돌아올 때 드롭됩니다."
+msgstr "이전 트레이스 함수는 이미 빌려준 클라이언트가 하는 일을 계속 통지받고, 이전 요청 훅은 그 요청들을 계속 판단합니다. 변경 때문에 판단받지 않고 보내는 요청은 없습니다. 각각 그 클라이언트 중 마지막 것이 돌아올 때 드롭됩니다."
 
 #: docs/rust/concurrency.md
 msgid "A pool over a transport of your own"
-msgstr "자체 전송 위의 풀"
+msgstr "자체 전송 계층 위의 풀"
 
 #: docs/rust/concurrency.md
 msgid "`aio::Pool::over(transport, version)` makes a pool of one connection, the `AsyncTransport` given; `aio::Pool::negotiate(transport).await` asks the server for the version. The tasks take turns. The pool cannot open the transport again: after a failure that leaves it in an unknown state, or a cancelled call, every later call fails with a connection error, as with `aio::Client::over` ([custom transports](1))."
-msgstr "`aio::Pool::over(transport, version)`은 넘긴 `AsyncTransport`인 연결 하나의 풀을 만듭니다. `aio::Pool::negotiate(transport).await`는 서버에 버전을 묻습니다. 태스크들은 차례로 사용합니다. 풀은 전송을 다시 열 수 없습니다. 상태를 알 수 없게 되는 실패나 취소된 호출 뒤에는 `aio::Client::over`에서처럼 이후의 모든 호출이 연결 오류로 실패합니다([자체 전송](1))."
+msgstr "`aio::Pool::over(transport, version)`은 넘긴 `AsyncTransport`인 연결 하나의 풀을 만듭니다. `aio::Pool::negotiate(transport).await`는 서버에 버전을 묻습니다. 태스크들은 차례로 사용합니다. 풀은 전송 계층을 다시 열 수 없습니다. 상태를 알 수 없게 되는 실패나 취소된 호출 뒤에는 `aio::Client::over`에서처럼 이후의 모든 호출이 연결 오류로 실패합니다([자체 전송 계층](1))."
 
 #: docs/rust/concurrency.md
 msgid "The client, or the pool, ends an exchange that is not answered in the time its call says (`.timeout(..)`), or in what `AsyncTransport::exchange_timeout` says: 120 seconds unless the transport changes it, and `None` for no limit. The call fails with kind `Timeout` and the transport is dropped. A transport that passes the limit of a call on implements `AsyncTransport::limit_next_exchange`, which is told it before the exchange."
-msgstr "클라이언트나 풀은 호출이 말하는 시간(`.timeout(..)`)이나 `AsyncTransport::exchange_timeout`이 말하는 시간 안에 응답받지 못한 교환을 끝냅니다. 후자는 전송이 바꾸지 않으면 120초이며, `None`이면 제한이 없습니다. 호출은 종류 `Timeout`으로 실패하고 전송은 드롭됩니다. 호출의 제한을 전달하는 전송은, 교환 전에 이를 통지받는 `AsyncTransport::limit_next_exchange`를 구현합니다."
+msgstr "클라이언트나 풀은 호출이 말하는 시간(`.timeout(..)`)이나 `AsyncTransport::exchange_timeout`이 말하는 시간 안에 응답받지 못한 교환을 끝냅니다. 후자는 전송 계층이 바꾸지 않으면 120초이며, `None`이면 제한이 없습니다. 호출은 종류 `Timeout`으로 실패하고 전송 계층은 드롭됩니다. 호출의 제한을 전달하는 전송 계층은, 교환 전에 이를 통지받는 `AsyncTransport::limit_next_exchange`를 구현합니다."
 
 #: docs/rust/concurrency.md
 msgid "Cancelling a call"
@@ -2503,7 +2503,7 @@ msgstr "호출 취소하기"
 
 #: docs/rust/concurrency.md
 msgid "**Cancelling a call drops its connection.** Dropping the future of a call before it ends (in a `select!`, or with a timeout around it) abandons the exchange half way. The connection goes with it: it is closed, never handed to the next call, so a late answer to the abandoned request cannot be read as the answer to another. (Dropped before its request began to leave, it was not sent, and the connection may stay.) A client made by the builder opens another connection for its next call; one made with `aio::Client::over`, or the pool made with `aio::Pool::over`, cannot, and its next calls fail with a connection error. A client of an `aio::Pool` goes back to the pool without a connection, and opens one when next lent. A future that was dropped returns nothing, so the [trace](1) says whether the request had left: it is given an `Event::Cancelled`, whose `sent` (from 1.5.0 on) is `false` if the server received nothing. With no event, the call had not begun, and nothing was sent either. Whether the server performed the abandoned request is not known, as with any lost connection ([safety](2)): to find out, *Locate* what it made by the name it was given, or read the state of what it changed, before sending it again."
-msgstr "**호출을 취소하면 그 연결을 버립니다.** 끝나기 전에 호출의 future를 드롭하면(`select!` 안에서, 또는 타임아웃으로 감싸서) 교환을 도중에 포기합니다. 연결도 함께 사라집니다. 연결을 닫고 다음 호출에 절대 넘기지 않으므로, 포기한 요청에 대한 늦은 응답을 다른 요청의 응답으로 읽을 수 없습니다. (요청이 나가기 시작하기 전에 드롭했으면 보내지 않은 것이며 연결은 남을 수 있습니다.) 빌더로 만든 클라이언트는 다음 호출을 위해 다른 연결을 엽니다. `aio::Client::over`로 만든 클라이언트나 `aio::Pool::over`로 만든 풀은 그럴 수 없으며, 다음 호출들이 연결 오류로 실패합니다. `aio::Pool`의 클라이언트는 연결 없이 풀로 돌아가고, 다음에 빌려줄 때 연결을 엽니다. 드롭한 future는 아무것도 반환하지 않으므로 요청이 나갔는지는 [추적](1)이 말합니다. 추적은 `Event::Cancelled`를 받으며, 서버가 아무것도 받지 않았으면 그 `sent`(1.5.0부터)가 `false`입니다. 이벤트가 없으면 호출이 시작하지 않은 것이며 역시 아무것도 보내지 않았습니다. 끊긴 다른 모든 연결에서처럼 서버가 포기한 요청을 수행했는지는 알 수 없습니다([안전](2)). 다시 보내기 전에 알아내려면, 만든 것을 준 이름으로 *Locate*하거나 바꾼 것의 상태를 읽으세요."
+msgstr "**호출을 취소하면 그 연결을 버립니다.** 끝나기 전에 호출의 future를 드롭하면(`select!` 안에서, 또는 타임아웃으로 감싸서) 교환을 도중에 포기합니다. 연결도 함께 사라집니다. 연결을 닫고 다음 호출에 절대 넘기지 않으므로, 포기한 요청에 대한 늦은 응답을 다른 요청의 응답으로 읽을 수 없습니다. (요청이 나가기 시작하기 전에 드롭했으면 보내지 않은 것이며 연결은 남을 수 있습니다.) 빌더로 만든 클라이언트는 다음 호출을 위해 다른 연결을 엽니다. `aio::Client::over`로 만든 클라이언트나 `aio::Pool::over`로 만든 풀은 그럴 수 없으며, 다음 호출들이 연결 오류로 실패합니다. `aio::Pool`의 클라이언트는 연결 없이 풀로 돌아가고, 다음에 빌려줄 때 연결을 엽니다. 드롭한 future는 아무것도 반환하지 않으므로 요청이 나갔는지는 [트레이스](1)이 말합니다. 트레이스는 `Event::Cancelled`를 받으며, 서버가 아무것도 받지 않았으면 그 `sent`(1.5.0부터)가 `false`입니다. 이벤트가 없으면 호출이 시작하지 않은 것이며 역시 아무것도 보내지 않았습니다. 끊긴 다른 모든 연결에서처럼 서버가 포기한 요청을 수행했는지는 알 수 없습니다([안전](2)). 다시 보내기 전에 알아내려면, 만든 것을 준 이름으로 *Locate*하거나 바꾼 것의 상태를 읽으세요."
 
 #: docs/rust/concurrency.md
 msgid "[`crates/kmipkit/examples/async_pool.rs`](1) is a complete program."
@@ -2947,7 +2947,7 @@ msgstr "`.vendor(..)`가 있으면 KMIP의 이름 다음으로 그 벤더의 이
 
 #: docs/rust/vendors.md
 msgid "For a transport built by hand, `TlsTransport::with_naming` and `HttpsTransport::with_naming` take a `codec::Naming` (which also says which of the forms the Profiles allow KMIP's own items are written in: [profiles.md](1)); `Settings::naming` makes one from the settings of a client. The codec functions are `json::encode_naming` / `decode_naming` and the same in `xml`; `codec::describe_naming` writes an item as text for a person with what is of its vendors by name."
-msgstr "직접 만든 전송에서는 `TlsTransport::with_naming`과 `HttpsTransport::with_naming`이 `codec::Naming`을 받습니다(Profiles가 허용하는 형식 중 KMIP 자체의 항목을 어느 것으로 쓰는지도 여기서 지정함: [profiles.md](1)). `Settings::naming`은 클라이언트의 설정에서 이를 만듭니다. 코덱 함수는 `json::encode_naming` / `decode_naming`과 `xml`의 같은 것입니다. `codec::describe_naming`은 벤더의 것을 이름으로 보여 주며, 사람을 위한 텍스트로 항목을 씁니다."
+msgstr "직접 만든 전송 계층에서는 `TlsTransport::with_naming`과 `HttpsTransport::with_naming`이 `codec::Naming`을 받습니다(Profiles가 허용하는 형식 중 KMIP 자체의 항목을 어느 것으로 쓰는지도 여기서 지정함: [profiles.md](1)). `Settings::naming`은 클라이언트의 설정에서 이를 만듭니다. 코덱 함수는 `json::encode_naming` / `decode_naming`과 `xml`의 같은 것입니다. `codec::describe_naming`은 벤더의 것을 이름으로 보여 주며, 사람을 위한 텍스트로 항목을 씁니다."
 
 #: docs/rust/vendors.md
 msgid "An application can describe a vendor this library does not include, in its own code, with the same types the generated modules use:"
@@ -2975,7 +2975,7 @@ msgstr "KMIP가 정의하지 않는, 번호가 `0x80000000`부터 `0x8FFFFFFF`�
 
 #: docs/rust/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch::add_operation`, whose answer `BatchResults::payload` gives. From 1.4.0 on. The same two take the number of an operation of KMIP, for a payload of the program's own ([requests](1))."
-msgstr "다른 것과 같은 호출입니다: 연결의 버전, 자격 증명, 헤더, 오류, 추적. 라이브러리는 작업이 무엇을 하는지 알 수 없으므로, 요청의 어떤 부분도 보내지 않았을 때만 다시 보냅니다. 배치에서는 `Batch::add_operation`이며, 그 응답은 `BatchResults::payload`가 줍니다. 1.4.0부터. 이 둘은 프로그램 자체의 페이로드를 위해 KMIP 작업의 번호도 받습니다([요청](1))."
+msgstr "다른 것과 같은 호출입니다: 연결의 버전, 자격 증명, 헤더, 오류, 트레이스. 라이브러리는 작업이 무엇을 하는지 알 수 없으므로, 요청의 어떤 부분도 보내지 않았을 때만 다시 보냅니다. 배치에서는 `Batch::add_operation`이며, 그 응답은 `BatchResults::payload`가 줍니다. 1.4.0부터. 이 둘은 프로그램 자체의 페이로드를 위해 KMIP 작업의 번호도 받습니다([요청](1))."
 
 #: docs/rust/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch::message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -2987,7 +2987,7 @@ msgstr "[vendors.md](1)의 것과 같습니다."
 
 #: docs/rust/diagnostics.md
 msgid "Part of the [Rust guide](1). How to find out why something does not work, in the order that usually finds it soonest: the kind of the error and its hint, the request checked and seen before sending it, a trace of every exchange, the library's own logs, the message as it arrived, and an answer that could not be read. What each tool shows, and what it never shows, is the same in every language and is in [diagnostics.md](2); the first failures people meet, with their messages, are in [troubleshooting](3). [`crates/kmipkit/examples/diagnostics.rs`](4) uses every tool on this page."
-msgstr "[Rust 가이드](1)의 일부입니다. 무언가가 동작하지 않는 이유를, 보통 가장 빨리 찾게 되는 순서로 알아내는 방법입니다: 오류의 종류와 힌트, 보내기 전에 확인하고 보는 요청, 모든 교환의 추적, 라이브러리 자체의 로그, 도착한 그대로의 메시지, 읽을 수 없었던 응답. 도구마다 보여 주는 것과 절대 보여 주지 않는 것은 모든 언어에서 같으며 [diagnostics.md](2)에 있습니다. 사람들이 처음 만나는 실패는 메시지와 함께 [문제 해결](3)에 있습니다. [`crates/kmipkit/examples/diagnostics.rs`](4)는 이 페이지의 모든 도구를 사용합니다."
+msgstr "[Rust 가이드](1)의 일부입니다. 무언가가 동작하지 않는 이유를, 보통 가장 빨리 찾게 되는 순서로 알아내는 방법입니다: 오류의 종류와 힌트, 보내기 전에 확인하고 보는 요청, 모든 교환의 트레이스, 라이브러리 자체의 로그, 도착한 그대로의 메시지, 읽을 수 없었던 응답. 도구마다 보여 주는 것과 절대 보여 주지 않는 것은 모든 언어에서 같으며 [diagnostics.md](2)에 있습니다. 사람들이 처음 만나는 실패는 메시지와 함께 [문제 해결](3)에 있습니다. [`crates/kmipkit/examples/diagnostics.rs`](4)는 이 페이지의 모든 도구를 사용합니다."
 
 #: docs/rust/diagnostics.md
 msgid "`Error::kind()` says which of fifteen kinds a failure is ([the table](1)): what a program decides by before, or instead of, looking inside the error."
@@ -3015,11 +3015,11 @@ msgstr "`Client::send`나 `Client::send_with`에 주는, 직접 만든 요청에
 
 #: docs/rust/diagnostics.md
 msgid "The function is given an `Event` as each thing happens: `Request`, `Response` (with the time it took), `Reconnecting`, `Retrying`, `Failed` (with the error and its hint) and, from 1.2.0 on, `Call` (a call ended) and `PoolWaited` ([metrics and traces](1)); from 1.4.0 on, `Cancelled` (the future of an asynchronous call was dropped before the call ended). `to_string()` gives the event as text; a program that logs the exchanges its own way calls its macro there. A trace is the program's, for one client; the library's own lines, for every client, are [its logs](2). `client.set_trace(function)` sets it on a client already connected, and `set_trace` of an `aio::Pool` on the pool; `clear_trace()`, from 1.3.0 on, stops it on either. A function that panics is logged at `error`, `a trace failed; the call goes on`; in a program built with `panic = \"abort\"` the panic ends the program."
-msgstr "함수는 일이 일어날 때마다 `Event`를 받습니다: `Request`, `Response`(걸린 시간이 있음), `Reconnecting`, `Retrying`, `Failed`(오류와 힌트가 있음), 1.2.0부터 `Call`(호출이 끝남)과 `PoolWaited`([메트릭과 트레이스](1)), 1.4.0부터 `Cancelled`(호출이 끝나기 전에 비동기 호출의 future가 드롭됨). `to_string()`은 이벤트를 텍스트로 줍니다. 교환을 자체 방식으로 로그에 남기는 프로그램은 거기서 자신의 매크로를 호출합니다. 추적은 프로그램의 것이고 클라이언트 하나에 대한 것입니다. 모든 클라이언트에 대한 라이브러리 자체의 줄은 [로그](2)입니다. `client.set_trace(function)`은 이미 연결된 클라이언트에, `aio::Pool`의 `set_trace`는 풀에 이를 설정합니다. 1.3.0부터 `clear_trace()`는 어느 쪽에서든 멈춥니다. 패닉하는 함수는 `error`로 `a trace failed; the call goes on`이라고 로그에 남깁니다. `panic = \"abort\"`로 빌드한 프로그램에서는 패닉이 프로그램을 끝냅니다."
+msgstr "함수는 일이 일어날 때마다 `Event`를 받습니다: `Request`, `Response`(걸린 시간이 있음), `Reconnecting`, `Retrying`, `Failed`(오류와 힌트가 있음), 1.2.0부터 `Call`(호출이 끝남)과 `PoolWaited`([메트릭과 트레이스](1)), 1.4.0부터 `Cancelled`(호출이 끝나기 전에 비동기 호출의 future가 드롭됨). `to_string()`은 이벤트를 텍스트로 줍니다. 교환을 자체 방식으로 로그에 남기는 프로그램은 거기서 자신의 매크로를 호출합니다. 트레이스는 프로그램의 것이고 클라이언트 하나에 대한 것입니다. 모든 클라이언트에 대한 라이브러리 자체의 줄은 [로그](2)입니다. `client.set_trace(function)`은 이미 연결된 클라이언트에, `aio::Pool`의 `set_trace`는 풀에 이를 설정합니다. 1.3.0부터 `clear_trace()`는 어느 쪽에서든 멈춥니다. 패닉하는 함수는 `error`로 `a trace failed; the call goes on`이라고 로그에 남깁니다. `panic = \"abort\"`로 빌드한 프로그램에서는 패닉이 프로그램을 끝냅니다."
 
 #: docs/rust/diagnostics.md
 msgid "The function must be `Send + Sync`: it is called on the thread that makes the call, by every client of a pool, so it can be called from several threads at once ([safety](1)). What a trace looks like, and what it never shows, is in [diagnostics.md](2)."
-msgstr "함수는 `Send + Sync`여야 합니다. 호출하는 스레드에서 풀의 모든 클라이언트가 부르므로 여러 스레드에서 동시에 호출될 수 있습니다([안전](1)). 추적이 어떤 모습인지와 절대 보여 주지 않는 것은 [diagnostics.md](2)에 있습니다."
+msgstr "함수는 `Send + Sync`여야 합니다. 호출하는 스레드에서 풀의 모든 클라이언트가 부르므로 여러 스레드에서 동시에 호출될 수 있습니다([안전](1)). 트레이스가 어떤 모습인지와 절대 보여 주지 않는 것은 [diagnostics.md](2)에 있습니다."
 
 #: docs/rust/diagnostics.md
 msgid "The library can say what it does: connections opened and closed, pools, profiles, listeners, each request and response in short, each message without its secrets. It writes to the [`log`](1) facade, so the lines go to whatever logger the program installs; without one they go nowhere, and a line that is off is never formatted. The crate never installs a logger."
@@ -3075,7 +3075,7 @@ msgstr "Rust의 메트릭과 트레이스"
 
 #: docs/rust/telemetry.md
 msgid "Every client gives its [trace](1) an `Event::Call` when a call ends, and a pool an `Event::PoolWaited` when a call waited for a connection. A program that has its own metrics reads them:"
-msgstr "모든 클라이언트는 호출이 끝날 때 [추적](1)에 `Event::Call`을 주고, 풀은 호출이 연결을 기다렸을 때 `Event::PoolWaited`를 줍니다. 자체 메트릭이 있는 프로그램은 이를 읽습니다:"
+msgstr "모든 클라이언트는 호출이 끝날 때 [트레이스](1)에 `Event::Call`을 주고, 풀은 호출이 연결을 기다렸을 때 `Event::PoolWaited`를 줍니다. 자체 메트릭이 있는 프로그램은 이를 읽습니다:"
 
 #: docs/rust/telemetry.md
 msgid "`error` is an `ErrorKind`, `None` when the call succeeded; `reason` is the server's *Result Reason* as KMIP spells it."
@@ -3083,7 +3083,7 @@ msgstr "`error`는 `ErrorKind`이며, 호출이 성공했으면 `None`입니다.
 
 #: docs/rust/telemetry.md
 msgid "**A call whose future is dropped**, from 1.4.0 on. An asynchronous call that `tokio::time::timeout` or `select!` gives up, or whose task is aborted, never returns: its trace is given an `Event::Cancelled` with the `operation` and the `duration` it had taken, in the place of its `Call`, by whoever drops the future. Its `sent` (from 1.5.0 on) is `false` if the server certainly received nothing of it, and `true` if it may have done it. Before 1.4.0 such a call left no event. A future dropped while it waited for a connection (`pool.get()`) had made no call, and has no event: nothing was sent. The adapter below measures a cancelled call as any other, with `error.type` `CANCELLED`."
-msgstr "1.4.0부터 **future가 드롭된 호출.** `tokio::time::timeout`이나 `select!`가 포기하거나 태스크가 중단된 비동기 호출은 절대 반환하지 않습니다. 추적은 `Call` 대신, `operation`과 그때까지 걸린 `duration`이 있는 `Event::Cancelled`를 future를 드롭한 쪽에서 받습니다. 그 `sent`(1.5.0부터)는 서버가 확실히 아무것도 받지 않았으면 `false`, 수행했을 수 있으면 `true`입니다. 1.4.0 전에는 이런 호출이 이벤트를 남기지 않았습니다. 연결을 기다리는 동안(`pool.get()`) 드롭한 future는 호출을 하지 않은 것이며 이벤트가 없습니다. 아무것도 보내지 않았습니다. 아래의 어댑터는 취소된 호출을 다른 것처럼 측정하며, `error.type`은 `CANCELLED`입니다."
+msgstr "1.4.0부터 **future가 드롭된 호출.** `tokio::time::timeout`이나 `select!`가 포기하거나 태스크가 중단된 비동기 호출은 절대 반환하지 않습니다. 트레이스는 `Call` 대신, `operation`과 그때까지 걸린 `duration`이 있는 `Event::Cancelled`를 future를 드롭한 쪽에서 받습니다. 그 `sent`(1.5.0부터)는 서버가 확실히 아무것도 받지 않았으면 `false`, 수행했을 수 있으면 `true`입니다. 1.4.0 전에는 이런 호출이 이벤트를 남기지 않았습니다. 연결을 기다리는 동안(`pool.get()`) 드롭한 future는 호출을 하지 않은 것이며 이벤트가 없습니다. 아무것도 보내지 않았습니다. 아래의 어댑터는 취소된 호출을 다른 것처럼 측정하며, `error.type`은 `CANCELLED`입니다."
 
 #: docs/rust/telemetry.md
 msgid "A pool says how many connections it has lent with `in_use()`, next to `idle()` and `size()` (the asynchronous pool too)."
@@ -3099,7 +3099,7 @@ msgstr "`Telemetry::new()`는 전역 미터 프로바이더와 트레이서 프�
 
 #: docs/rust/telemetry.md
 msgid "`record(&event)` is what the trace calls: a `Call` becomes a measure and a span, a `Cancelled` too, and a `PoolWaited` a measure; the other events are not used."
-msgstr "`record(&event)`는 추적이 호출하는 것입니다. `Call`은 측정값과 스팬이 되고, `Cancelled`도 그렇고, `PoolWaited`는 측정값이 됩니다. 다른 이벤트는 사용하지 않습니다."
+msgstr "`record(&event)`는 트레이스가 호출하는 것입니다. `Call`은 측정값과 스팬이 되고, `Cancelled`도 그렇고, `PoolWaited`는 측정값이 됩니다. 다른 이벤트는 사용하지 않습니다."
 
 #: docs/rust/telemetry.md
 msgid "The span of a call is made when the call ends, so its parent is the span that is current then: with `aio`, in the task that made the call (or that dropped its future)."
@@ -3115,7 +3115,7 @@ msgstr "프로그램은 `Telemetry`를 만들기 전에 익스포터(OTLP, Prome
 
 #: docs/rust/telemetry.md
 msgid "To log the trace as well, call both from one function: `.trace(move |event| { recorder.record(event); eprintln!(\"{event}\") })`."
-msgstr "추적을 로그에도 남기려면 한 함수에서 둘 다 호출하세요: `.trace(move |event| { recorder.record(event); eprintln!(\"{event}\") })`."
+msgstr "트레이스를 로그에도 남기려면 한 함수에서 둘 다 호출하세요: `.trace(move |event| { recorder.record(event); eprintln!(\"{event}\") })`."
 
 #: docs/rust/post-quantum.md
 msgid "Post-quantum keys in Rust"
@@ -3535,7 +3535,7 @@ msgstr "연결이 닫힙니다. 클라이언트는 TLS가 요구하는 대로 �
 
 #: docs/rust/safety.md
 msgid "The connection is not closed: the client goes back to the pool. What the borrower changed on it (a trace, a credential, a vendor, its settings) does not reach the next borrower."
-msgstr "연결은 닫히지 않고 클라이언트가 풀로 돌아갑니다. 빌린 쪽이 거기서 바꾼 것(추적, 자격 증명, 벤더, 설정)은 다음에 빌리는 쪽에 전달되지 않습니다."
+msgstr "연결은 닫히지 않고 클라이언트가 풀로 돌아갑니다. 빌린 쪽이 거기서 바꾼 것(트레이스, 자격 증명, 벤더, 설정)은 다음에 빌리는 쪽에 전달되지 않습니다."
 
 #: docs/rust/safety.md
 msgid "`Pool` (the last clone)"
@@ -3623,7 +3623,7 @@ msgstr "비밀번호, 키, 티켓 값은 없음."
 
 #: docs/rust/safety.md
 msgid "A trace event, `call.preview()`, `codec::describe(..)`"
-msgstr "추적의 이벤트, `call.preview()`, `codec::describe(..)`"
+msgstr "트레이스의 이벤트, `call.preview()`, `codec::describe(..)`"
 
 #: docs/rust/safety.md
 msgid "Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item."
@@ -3635,7 +3635,7 @@ msgstr "모든 수준에서 라이브러리 로그의 줄([진단](1))"
 
 #: docs/rust/safety.md
 msgid "Messages as a trace shows them; hosts, names and identifiers."
-msgstr "추적이 보여 주는 대로의 메시지. 호스트, 이름, 식별자."
+msgstr "트레이스가 보여 주는 대로의 메시지. 호스트, 이름, 식별자."
 
 #: docs/rust/safety.md
 msgid "`{}` of an `Error`, `error.hint()`, `error.detail()`"
@@ -3767,7 +3767,7 @@ msgstr "거부된 요청이 어떻게 쓰였는지에 대한 더 많은 것."
 
 #: docs/rust/stability.md
 msgid "An event of the trace."
-msgstr "추적의 이벤트."
+msgstr "트레이스의 이벤트."
 
 #: docs/rust/stability.md
 msgid "An answer of a request hook."

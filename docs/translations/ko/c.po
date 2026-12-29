@@ -115,7 +115,7 @@ msgstr "인수보다 더 많은 것을 채우는 Rust 클라이언트의 **단�
 
 #: docs/c-abi.md
 msgid "**A structure of KMIP** that is not a plain field (*Cryptographic Parameters*, a key, a certificate) is a `kmip_item`: a tag and a value, or a structure of items, built and read with `kmip_item_*`. Tags, enumeration values and mask bits are the `KMIP_*` constants of the specification ([how KMIP looks in C](1))."
-msgstr "단순한 필드가 아닌 **KMIP의 구조체**(*Cryptographic Parameters*, 키, 인증서)는 `kmip_item`입니다. 태그와 값, 또는 항목의 구조체이며, `kmip_item_*`로 만들고 읽습니다. 태그, 열거형 값, 마스크의 비트는 명세의 `KMIP_*` 상수입니다([C에서 KMIP의 모습](1))."
+msgstr "단순한 필드가 아닌 **KMIP의 구조체**(*Cryptographic Parameters*, 키, 인증서)는 `kmip_item`입니다. 태그와 값, 또는 항목의 구조체이며, `kmip_item_*`로 만들고 읽습니다. 태그, 열거형 값, 마스크의 비트는 명세의 `KMIP_*` 상수입니다([C에서 보는 KMIP](1))."
 
 #: docs/c-abi.md
 msgid "The handles, which a structure cannot replace:"
@@ -191,7 +191,7 @@ msgstr "각각, 어떤 KMIP 서버에서든 실행되는 [`crates/kmipkit-ffi/ex
 
 #: docs/c-abi.md
 msgid "Some C pages have other names than the same pages of the other languages: [options](1) is their *settings*, [pools](2) their *concurrency*, [messages](3) their *requests*, [building](4) their *install*, and their *internals* is [how it is made](5) and [how it is tested](6) below. [Memory](7) and [for binding authors](8) are C's alone."
-msgstr "일부 C 페이지는 다른 언어의 같은 페이지와 이름이 다릅니다. [옵션](1)은 다른 언어의 *설정*, [풀](2)은 *동시성*, [메시지](3)는 *요청*, [빌드하기](4)는 *설치*이며, *내부 구조*는 아래의 [만드는 방법](5)과 [테스트하는 방법](6)입니다. [메모리](7)와 [바인딩 작성자를 위해](8)는 C에만 있습니다."
+msgstr "일부 C 페이지는 다른 언어의 같은 페이지와 이름이 다릅니다. [옵션](1)은 다른 언어의 *설정*, [풀](2)은 *동시성*, [메시지](3)는 *요청*, [빌드하기](4)는 *설치*이며, *내부 구조*는 아래의 [만드는 방법](5)과 [테스트하는 방법](6)입니다. [메모리](7)와 [바인딩 작성자를 위한 안내](8)는 C에만 있습니다."
 
 #: docs/c-abi.md
 msgid "Build the library, install it, link to it: pkg-config, static, Windows, macOS, C++"
@@ -327,7 +327,7 @@ msgstr "보내기: 단독으로, 배치로, 기다리지 않고."
 
 #: docs/c-abi.md
 msgid "Connections, pools, a transport of the caller; listeners and handlers."
-msgstr "연결, 풀, 호출자의 전송. 리스너와 핸들러."
+msgstr "연결, 풀, 호출자의 전송 계층. 리스너와 핸들러."
 
 #: docs/c-abi.md
 msgid "The shortcuts that fill more than their arguments; the structures from named fields."
@@ -419,7 +419,7 @@ msgstr "`cargo test -p kmipkit-ffi`(Linux와 macOS에서, C 컴파일러 필요:
 
 #: docs/c-abi.md
 msgid "`tests/c/abi.c`, compiled with `-std=c11 -Wall -Wextra -Wpedantic -Werror` and the address and undefined-behaviour sanitizers, runs against the fake server of the Rust tests on the loopback interface: connections and their errors, operations, batches, a pool from several threads, the trace, a transport of the caller, a listener with its handler, and the asynchronous pool, in KMIP 2.1 over TLS and in KMIP 3.0 in JSON over HTTPS; the structures from named fields and the shortcuts, each compared with the same request written field by field, and a round trip of the shortcuts over TLS. A leak fails it (on Linux, where the sanitizer sees them), and so does an object left on the server."
-msgstr "`tests/c/abi.c`는 `-std=c11 -Wall -Wextra -Wpedantic -Werror`와 주소 및 정의되지 않은 동작 새니타이저로 컴파일하고, 루프백 인터페이스에서 Rust 테스트의 테스트 서버를 상대로 실행합니다: 연결과 그 오류, 작업, 배치, 여러 스레드가 쓰는 풀, 추적, 호출자의 전송, 핸들러가 있는 리스너, 비동기 풀을, TLS를 통한 KMIP 2.1과 HTTPS를 통한 JSON의 KMIP 3.0으로. 이름이 있는 필드로 만드는 구조체와 단축 호출은 각각 필드마다 쓴 같은 요청과 비교하며, 단축 호출은 TLS로 왕복시킵니다. 누수가 있으면 실패하고(새니타이저가 이를 보는 Linux에서), 서버에 객체가 남아도 실패합니다."
+msgstr "`tests/c/abi.c`는 `-std=c11 -Wall -Wextra -Wpedantic -Werror`와 주소 및 정의되지 않은 동작 새니타이저로 컴파일하고, 루프백 인터페이스에서 Rust 테스트의 테스트 서버를 상대로 실행합니다: 연결과 그 오류, 작업, 배치, 여러 스레드가 쓰는 풀, 트레이스, 호출자의 전송 계층, 핸들러가 있는 리스너, 비동기 풀을, TLS를 통한 KMIP 2.1과 HTTPS를 통한 JSON의 KMIP 3.0으로. 이름이 있는 필드로 만드는 구조체와 단축 호출은 각각 필드마다 쓴 같은 요청과 비교하며, 단축 호출은 TLS로 왕복시킵니다. 누수가 있으면 실패하고(새니타이저가 이를 보는 Linux에서), 서버에 객체가 남아도 실패합니다."
 
 #: docs/c-abi.md
 msgid "Every ```` ```c ```` block of this guide, of `docs/c/` and of the READMEs of the crate, its examples and `verifications/c` compiles against the header with every warning an error."
@@ -931,7 +931,7 @@ msgstr "프로그램이 서버에 만들어 달라고 요청하는 키에 대한
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Metrics of every call from the events of the trace: the operation, how long it took, why it failed (`KMIP_EVENT_CALL`), waits for a pool (`KMIP_EVENT_POOL_WAITED`), and the connections a pool has lent (`kmip_pool_in_use`) ([the guide](1)). From 1.2.0 on."
-msgstr "추적의 이벤트로 얻는 모든 호출의 메트릭: 작업, 걸린 시간, 실패한 이유(`KMIP_EVENT_CALL`), 풀을 기다린 것(`KMIP_EVENT_POOL_WAITED`), 풀이 빌려준 연결(`kmip_pool_in_use`)([가이드](1)). 1.2.0부터."
+msgstr "트레이스의 이벤트로 얻는 모든 호출의 메트릭: 작업, 걸린 시간, 실패한 이유(`KMIP_EVENT_CALL`), 풀을 기다린 것(`KMIP_EVENT_POOL_WAITED`), 풀이 빌려준 연결(`kmip_pool_in_use`)([가이드](1)). 1.2.0부터."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The same through OpenTelemetry (`kmipkit_otel.h`), with the span of each call under that of the program, in an asynchronous pool too. It has its own CMake project: it needs opentelemetry-cpp and a compiler of C++ ([the guide](1))."
@@ -1155,7 +1155,7 @@ msgstr "나머지 모두"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Batches, traces, previews of a request, vendors' extensions, a transport of the program's own, a listener that can be closed from another thread."
-msgstr "배치, 추적, 요청 미리 보기, 벤더 확장, 프로그램 자체의 전송, 다른 스레드에서 닫을 수 있는 리스너."
+msgstr "배치, 트레이스, 요청 미리 보기, 벤더 확장, 프로그램 자체의 전송 계층, 다른 스레드에서 닫을 수 있는 리스너."
 
 #: crates/kmipkit-ffi/README.md
 msgid "`include/kmipkit.h`, which includes `kmipkit_operations.h` and `kmipkit_constants.h`. C99 and C++11. Generated from the Rust source by `cargo xtask ffi`: never edited by hand."
@@ -1307,7 +1307,7 @@ msgstr "협상한 것을 텍스트로 주며, `kmip_string_free`로 해제합니
 
 #: docs/c/connecting.md
 msgid "The three of an asynchronous pool at once, all of the connection used last: `false` when the transport is not TLS. A place that is null is not written. It answers from the moment the pool is made, also while all its connections are in use. From 1.4.0 on."
-msgstr "비동기 풀의 세 가지를 한꺼번에, 모두 마지막으로 사용한 연결의 것으로 줍니다. 전송이 TLS가 아니면 `false`. 널인 자리에는 쓰지 않습니다. 풀을 만든 순간부터, 모든 연결이 사용 중일 때도 응답합니다. 1.4.0부터."
+msgstr "비동기 풀의 세 가지를 한꺼번에, 모두 마지막으로 사용한 연결의 것으로 줍니다. 전송 계층이 TLS가 아니면 `false`. 널인 자리에는 쓰지 않습니다. 풀을 만든 순간부터, 모든 연결이 사용 중일 때도 응답합니다. 1.4.0부터."
 
 #: docs/c/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `KMIP_STATUS_CONFIGURATION` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`minimum_tls_version = KMIP_TLS_1_3`), and check the group agreed on (`kmip_client_copy_tls_detail`)."
@@ -1463,7 +1463,7 @@ msgstr "끊긴 연결은 프로그램이 아무것도 하지 않아도 다음 �
 
 #: docs/c/connecting.md
 msgid "Each attempt is a `KMIP_EVENT_RETRYING` of the trace. A handshake refused for a certificate fails the same way every time, so a long `connect_retry` only delays that error. What is sent again and what is not, and why, is in [connections.md](1); [every option](2) has the fields of `kmip_retry`."
-msgstr "시도마다 추적의 `KMIP_EVENT_RETRYING`입니다. 인증서 때문에 거부된 핸드셰이크는 매번 똑같이 실패하므로, 긴 `connect_retry`는 그 오류를 늦출 뿐입니다. 다시 보내는 것과 보내지 않는 것, 그 이유는 [connections.md](1)에, `kmip_retry`의 필드는 [모든 옵션](2)에 있습니다."
+msgstr "시도마다 트레이스의 `KMIP_EVENT_RETRYING`입니다. 인증서 때문에 거부된 핸드셰이크는 매번 똑같이 실패하므로, 긴 `connect_retry`는 그 오류를 늦출 뿐입니다. 다시 보내는 것과 보내지 않는 것, 그 이유는 [connections.md](1)에, `kmip_retry`의 필드는 [모든 옵션](2)에 있습니다."
 
 #: docs/c/connecting.md
 msgid "`kmip_client_free` closes the connection. There is nothing else to shut down: the library has nothing to initialise before the first call and nothing to clean up after the last."
@@ -1523,7 +1523,7 @@ msgstr "클라이언트를 사용하는 스레드가 메시지마다 한 번 호
 
 #: docs/c/connecting.md
 msgid "Called once: when the client is freed; when an exchange fails (`kmip_reply_fail`, or no reply), so that a late answer is never read as the answer to the next request; or by `kmip_client_over` itself if it fails after taking the transport (agreeing the version, for one). Not called if the structure is refused (a `size` not set, no `exchange`): the program still owns `user` then. May be null."
-msgstr "한 번 호출합니다: 클라이언트를 해제할 때, 늦은 응답을 다음 요청의 응답으로 읽는 일이 절대 없도록 교환이 실패했을 때(`kmip_reply_fail`, 또는 응답 없음), 또는 전송을 넘겨받은 뒤 실패한(예를 들어 버전 협상) `kmip_client_over` 자체가. 구조체를 거부했으면(`size`를 설정하지 않음, `exchange`가 없음) 호출하지 않습니다. 그때 `user`는 여전히 프로그램의 것입니다. 널이어도 됩니다."
+msgstr "한 번 호출합니다: 클라이언트를 해제할 때, 늦은 응답을 다음 요청의 응답으로 읽는 일이 절대 없도록 교환이 실패했을 때(`kmip_reply_fail`, 또는 응답 없음), 또는 전송 계층을 넘겨받은 뒤 실패한(예를 들어 버전 협상) `kmip_client_over` 자체가. 구조체를 거부했으면(`size`를 설정하지 않음, `exchange`가 없음) 호출하지 않습니다. 그때 `user`는 여전히 프로그램의 것입니다. 널이어도 됩니다."
 
 #: docs/c/connecting.md
 msgid "Given to all of them. It must stay valid until `close` has been called."
@@ -1543,7 +1543,7 @@ msgstr "바뀌는 연결을 위한 같은 것: `kmip_client_copy_tls_detail`이 
 
 #: docs/c/connecting.md
 msgid "Called before `exchange` for a call with `kmip_call.exchange_timeout_ms`, with the milliseconds that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true. False, or null: such a call fails with `KMIP_STATUS_CONFIGURATION`, nothing sent."
-msgstr "`kmip_call.exchange_timeout_ms`가 있는 호출에서 `exchange` 전에, 그 교환에 걸릴 수 있는 밀리초(음수: 제한 없음)와 함께 호출됩니다. 라이브러리는 `exchange`를 중단할 수 없으므로 전송이 이를 지키고 참을 반환합니다. 거짓이거나 널이면 그런 호출은 아무것도 보내지 않고 `KMIP_STATUS_CONFIGURATION`으로 실패합니다."
+msgstr "`kmip_call.exchange_timeout_ms`가 있는 호출에서 `exchange` 전에, 그 교환에 걸릴 수 있는 밀리초(음수: 제한 없음)와 함께 호출됩니다. 라이브러리는 `exchange`를 중단할 수 없으므로 전송 계층이 이를 지키고 참을 반환합니다. 거짓이거나 널이면 그런 호출은 아무것도 보내지 않고 `KMIP_STATUS_CONFIGURATION`으로 실패합니다."
 
 #: docs/c/connecting.md
 msgid "For [`kmip_client_serve`](1): `receive` waits for the next request of the server and gives it with `kmip_reply_set`, or nothing if the server closed the connection; `reply` sends the response to it. Either says that it failed with `kmip_reply_fail`. Null: `kmip_client_serve` fails with `KMIP_STATUS_CONFIGURATION`, nothing sent."
@@ -1563,11 +1563,11 @@ msgstr "`size`를 설정하는 `KMIP_TRANSPORT_INIT`으로 시작합니다. `kmi
 
 #: docs/c/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `kmip_reply_fail_unsent(reply, why)`. The call fails with `KMIP_STATUS_CONFIGURATION`, `kmip_error_nothing_was_sent` is true, and the transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr "무언가를 쓰기 전에 보낼 수 없음을 알게 된 전송은(터널에 너무 큰 메시지, 아직 열리지 않은 터널) `kmip_reply_fail_unsent(reply, why)`로 그렇다고 말합니다. 호출은 `KMIP_STATUS_CONFIGURATION`으로 실패하고, `kmip_error_nothing_was_sent`는 참이며, 전송은 닫히지 않고 다음 호출이 사용합니다. 1.5.0부터."
+msgstr "무언가를 쓰기 전에 보낼 수 없음을 알게 된 전송 계층은(터널에 너무 큰 메시지, 아직 열리지 않은 터널) `kmip_reply_fail_unsent(reply, why)`로 그렇다고 말합니다. 호출은 `KMIP_STATUS_CONFIGURATION`으로 실패하고, `kmip_error_nothing_was_sent`는 참이며, 전송 계층은 닫히지 않고 다음 호출이 사용합니다. 1.5.0부터."
 
 #: docs/c/connecting.md
 msgid "Such a client is not a TLS connection, so the settings of `kmip_options` do not apply to it; the transport does its own waiting. The client cannot open the transport again and repeats nothing: once an exchange has failed and `close` has been called, every later call fails with `KMIP_STATUS_CONNECTION` without sending anything. Free it and make a new client over a new transport. A reply given with `kmip_reply_set` keeps the transport even when it cannot be read: the call fails with `KMIP_STATUS_INVALID_RESPONSE`, and the next one uses the same transport."
-msgstr "이런 클라이언트는 TLS 연결이 아니므로 `kmip_options`의 설정이 적용되지 않으며, 대기는 전송이 직접 합니다. 클라이언트는 전송을 다시 열 수 없고 아무것도 되풀이하지 않습니다. 교환이 실패해 `close`가 호출된 뒤에는 이후의 모든 호출이 아무것도 보내지 않고 `KMIP_STATUS_CONNECTION`으로 실패합니다. 이를 해제하고 새 전송 위에 새 클라이언트를 만드세요. `kmip_reply_set`으로 준 응답은 읽을 수 없는 것이어도 전송을 유지합니다. 호출은 `KMIP_STATUS_INVALID_RESPONSE`로 실패하고, 다음 호출은 같은 전송을 사용합니다."
+msgstr "이런 클라이언트는 TLS 연결이 아니므로 `kmip_options`의 설정이 적용되지 않으며, 대기는 전송 계층이 직접 합니다. 클라이언트는 전송 계층을 다시 열 수 없고 아무것도 되풀이하지 않습니다. 교환이 실패해 `close`가 호출된 뒤에는 이후의 모든 호출이 아무것도 보내지 않고 `KMIP_STATUS_CONNECTION`으로 실패합니다. 이를 해제하고 새 전송 계층 위에 새 클라이언트를 만드세요. `kmip_reply_set`으로 준 응답은 읽을 수 없는 것이어도 전송 계층을 유지합니다. 호출은 `KMIP_STATUS_INVALID_RESPONSE`로 실패하고, 다음 호출은 같은 전송 계층을 사용합니다."
 
 #: docs/c/connecting.md
 msgid "From `encoding` on, the fields are of 1.4.0, but those that say 1.5.0."
@@ -1575,15 +1575,15 @@ msgstr "1.5.0이라고 한 것을 제외하고, `encoding`부터의 필드는 1.
 
 #: docs/c/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmip_message_length` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr "스트림 위의 전송은 응답의 처음 8바이트를 읽고, 전체 메시지의 길이를 `kmip_message_length`에 묻고, 나머지를 읽습니다. 도착한 것이 KMIP 메시지의 시작이 아니거나 메시지가 받은 한도(없으면 16 MiB)보다 크면 실패합니다. 1.4.0부터."
+msgstr "스트림 위의 전송 계층은 응답의 처음 8바이트를 읽고, 전체 메시지의 길이를 `kmip_message_length`에 묻고, 나머지를 읽습니다. 도착한 것이 KMIP 메시지의 시작이 아니거나 메시지가 받은 한도(없으면 16 MiB)보다 크면 실패합니다. 1.4.0부터."
 
 #: docs/c/connecting.md
 msgid "A transport that does not block a thread while it waits, for an asynchronous pool, is a `kmip_async_transport` ([pools](1))."
-msgstr "비동기 풀을 위한, 기다리는 동안 스레드를 블록하지 않는 전송은 `kmip_async_transport`입니다([풀](1))."
+msgstr "비동기 풀을 위한, 기다리는 동안 스레드를 블록하지 않는 전송 계층은 `kmip_async_transport`입니다([풀](1))."
 
 #: docs/c/messages.md
 msgid "How KMIP looks in C"
-msgstr "C에서 KMIP의 모습"
+msgstr "C에서 보는 KMIP"
 
 #: docs/c/messages.md
 msgid "Part of the [C guide](1). A KMIP operation has a request and a response, each a list of fields that the specification names. In C each is a structure with those fields; this page is how each kind of field is written, and the three things that are not plain fields: attributes, items and constants."
@@ -1895,7 +1895,7 @@ msgstr "KMIP 버전(`KMIP_VERSION_*`)에 태그가 있는지."
 
 #: docs/c/messages.md
 msgid "Those are the names of the specification, with spaces. A trace, a preview and `kmip_item_describe` write the names of the JSON and XML encodings instead, without spaces: `SymmetricKey`."
-msgstr "이것은 공백이 있는 명세의 이름입니다. 추적, 미리 보기, `kmip_item_describe`는 대신 JSON과 XML 인코딩의, 공백이 없는 이름을 씁니다: `SymmetricKey`."
+msgstr "이것은 공백이 있는 명세의 이름입니다. 트레이스, 미리 보기, `kmip_item_describe`는 대신 JSON과 XML 인코딩의, 공백이 없는 이름을 씁니다: `SymmetricKey`."
 
 #: docs/c/messages.md
 msgid "An attribute is a value with the tag that says which attribute it is. The attributes of a request are a list, a `kmip_attributes`, built with the tag and the value:"
@@ -2367,11 +2367,11 @@ msgstr "`kmip_client_exchange`는 프로그램이 TTLV로 인코딩한 요청 �
 
 #: docs/c/messages.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an error. What is of the connection holds: its limits of size, its time limits (`kmip_call.exchange_timeout_ms` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `kmip_async_exchange` does it without waiting: the `response` of its completion function is a `const kmip_bytes *`, lent for the call."
-msgstr "**클라이언트의 자격 증명은 추가하지 않습니다.** 메시지에 자체 자격 증명이 있거나, 서버가 인증서로 클라이언트를 알아야 합니다. 메시지는 그대로 보내고 응답은 판단하지 않습니다. 서버의 거부는 오류가 아니라 다른 것과 같은 응답입니다. 연결에 속한 것은 그대로 적용됩니다: 크기 한도, 시간 제한(이 메시지에는 `kmip_call.exchange_timeout_ms`), 인코딩(JSON이나 XML인 연결은 둘 다 변환함), 끊겼을 때 다시 열기, 추적. 서버에 도달했을 수 있는 메시지는 절대 다시 보내지 않습니다. [요청 훅](1)은 이를 보고 통과시키거나 거부합니다. `kmip_async_exchange`는 기다리지 않고 이를 합니다. 그 완료 함수의 `response`는 호출 동안 빌려주는 `const kmip_bytes *`입니다."
+msgstr "**클라이언트의 자격 증명은 추가하지 않습니다.** 메시지에 자체 자격 증명이 있거나, 서버가 인증서로 클라이언트를 알아야 합니다. 메시지는 그대로 보내고 응답은 판단하지 않습니다. 서버의 거부는 오류가 아니라 다른 것과 같은 응답입니다. 연결에 속한 것은 그대로 적용됩니다: 크기 한도, 시간 제한(이 메시지에는 `kmip_call.exchange_timeout_ms`), 인코딩(JSON이나 XML인 연결은 둘 다 변환함), 끊겼을 때 다시 열기, 트레이스. 서버에 도달했을 수 있는 메시지는 절대 다시 보내지 않습니다. [요청 훅](1)은 이를 보고 통과시키거나 거부합니다. `kmip_async_exchange`는 기다리지 않고 이를 합니다. 그 완료 함수의 `response`는 호출 동안 빌려주는 `const kmip_bytes *`입니다."
 
 #: docs/c/memory.md
 msgid "Memory: who frees what"
-msgstr "메모리: 무엇을 누가 해제하는지"
+msgstr "메모리: 누가 무엇을 해제하는가"
 
 #: docs/c/memory.md
 msgid "Part of the [C guide](1). The header has no hidden allocator, no reference counts and nothing to initialise. It has three rules. This page is those rules, with a program for each."
@@ -2407,7 +2407,7 @@ msgstr "**규칙 1: 함수 일곱 개는 받은 항목을 넘겨받습니다.** 
 
 #: docs/c/memory.md
 msgid "**Rule 1: a function you give is kept**, and the `user` pointer given with it: a trace, a request hook, a log function, a completion, a transport, a handler. Both must stay valid as long as what uses them ([callbacks](1))."
-msgstr "**규칙 1: 넘긴 함수는** 함께 넘긴 `user` 포인터와 같이 **보관됩니다**: 추적, 요청 훅, 로그 함수, 완료 함수, 전송, 핸들러. 둘 다 이를 사용하는 것만큼 오래 유효해야 합니다([콜백](1))."
+msgstr "**규칙 1: 넘긴 함수는** 함께 넘긴 `user` 포인터와 같이 **보관됩니다**: 트레이스, 요청 훅, 로그 함수, 완료 함수, 전송 계층, 핸들러. 둘 다 이를 사용하는 것만큼 오래 유효해야 합니다([콜백](1))."
 
 #: docs/c/memory.md
 msgid "**Rule 2: what belongs to the library is never freed.** It lives as long as the program:"
@@ -2831,7 +2831,7 @@ msgstr "`kmip_listener_free`는 기다리는 `kmip_listener_accept`를 중단하
 
 #: docs/c/memory.md
 msgid "`kmip_owner`, `kmip_reply` and `kmip_refusal` are never made or freed by a program: the first is the `owner` field of a response, the other two are lent to a transport and to a handler."
-msgstr "`kmip_owner`, `kmip_reply`, `kmip_refusal`은 프로그램이 만들거나 해제하는 일이 절대 없습니다. 첫 번째는 응답의 `owner` 필드이고, 나머지 둘은 전송과 핸들러에 빌려주는 것입니다."
+msgstr "`kmip_owner`, `kmip_reply`, `kmip_refusal`은 프로그램이 만들거나 해제하는 일이 절대 없습니다. 첫 번째는 응답의 `owner` 필드이고, 나머지 둘은 전송 계층과 핸들러에 빌려주는 것입니다."
 
 #: docs/c/memory.md
 msgid "Memory that may hold a secret is overwritten with zeros before it is released: the key in a response, a plaintext, a password, a buffer ([what is erased, and when](1)). For a C program that means two things:"
@@ -3319,7 +3319,7 @@ msgstr "그 밖의 것은 위에서 필드마다 쓴 요청처럼 `kmip_create_r
 
 #: docs/c/keys.md
 msgid "How a list of attributes is built and read is in [how KMIP looks in C](1). These are the operations that use them."
-msgstr "속성 목록을 만들고 읽는 방법은 [C에서 KMIP의 모습](1)에 있습니다. 다음은 이를 사용하는 작업입니다."
+msgstr "속성 목록을 만들고 읽는 방법은 [C에서 보는 KMIP](1)에 있습니다. 다음은 이를 사용하는 작업입니다."
 
 #: docs/c/keys.md
 msgid "**Read.** Ask for the attributes wanted, by tag; without any, the server returns all of them. An *Attribute Reference* is an item: an Enumeration whose value is the tag of the attribute, which `kmip_item_attribute_reference` makes (Rust's `.attribute(Tag::State)`)."
@@ -3935,11 +3935,11 @@ msgstr "구조체가 `max_depth`보다 깊이 중첩되어 있습니다."
 
 #: docs/c/errors.md
 msgid "When the server's answer arrives whole but is not TTLV that can be read, or is JSON or XML that is not KMIP, the message says what is wrong and where, and nothing shows the answer itself: the trace is made of messages that were read, and `kmip_send_raw` fails the same way in the same encoding. To see it, tell the connection or the call to keep its start in the error, for as many bytes as you want to read:"
-msgstr "서버의 응답이 온전히 도착했지만 읽을 수 있는 TTLV가 아니거나 KMIP가 아닌 JSON이나 XML이면, 메시지는 무엇이 어디에서 잘못되었는지 말하며, 응답 자체를 보여 주는 것은 없습니다. 추적은 읽은 메시지로 만들고, `kmip_send_raw`도 같은 인코딩에서 똑같이 실패합니다. 응답을 보려면 읽으려는 바이트 수만큼 앞부분을 오류에 보관하라고 연결이나 호출에 지정하세요:"
+msgstr "서버의 응답이 온전히 도착했지만 읽을 수 있는 TTLV가 아니거나 KMIP가 아닌 JSON이나 XML이면, 메시지는 무엇이 어디에서 잘못되었는지 말하며, 응답 자체를 보여 주는 것은 없습니다. 트레이스는 읽은 메시지로 만들고, `kmip_send_raw`도 같은 인코딩에서 똑같이 실패합니다. 응답을 보려면 읽으려는 바이트 수만큼 앞부분을 오류에 보관하라고 연결이나 호출에 지정하세요:"
 
 #: docs/c/errors.md
 msgid "It is off by default, and no profile turns it on: **the answer can hold secrets** (keys, passwords, plaintext), and nothing hides them. The message, the hint and the trace never show it; only the four `kmip_error_unread_answer*` functions do. It is erased from memory when the error is freed; a copy you make is yours to erase. The field, its values and the cap (`KMIP_UNREAD_ANSWER_MAX`, 1 MiB) are in [options](1); `abi.c` (`test_unread_answer`) checks all of it against a server that only answers what cannot be read."
-msgstr "기본적으로 꺼져 있으며 어떤 프로필도 켜지 않습니다. **응답에는 시크릿이 있을 수 있고**(키, 비밀번호, 평문), 이를 숨기는 것은 없습니다. 메시지, 힌트, 추적은 이를 절대 보여 주지 않으며, 네 개의 `kmip_error_unread_answer*` 함수만 보여 줍니다. 오류를 해제할 때 메모리에서 지웁니다. 직접 만든 사본은 직접 지워야 합니다. 필드, 그 값, 상한(`KMIP_UNREAD_ANSWER_MAX`, 1 MiB)은 [옵션](1)에 있습니다. `abi.c`(`test_unread_answer`)는 읽을 수 없는 것만 응답하는 서버를 상대로 이 모두를 확인합니다."
+msgstr "기본적으로 꺼져 있으며 어떤 프로필도 켜지 않습니다. **응답에는 시크릿이 있을 수 있고**(키, 비밀번호, 평문), 이를 숨기는 것은 없습니다. 메시지, 힌트, 트레이스는 이를 절대 보여 주지 않으며, 네 개의 `kmip_error_unread_answer*` 함수만 보여 줍니다. 오류를 해제할 때 메모리에서 지웁니다. 직접 만든 사본은 직접 지워야 합니다. 필드, 그 값, 상한(`KMIP_UNREAD_ANSWER_MAX`, 1 MiB)은 [옵션](1)에 있습니다. `abi.c`(`test_unread_answer`)는 읽을 수 없는 것만 응답하는 서버를 상대로 이 모두를 확인합니다."
 
 #: docs/c/errors.md
 msgid "A function that reports whatever failed:"
@@ -4311,7 +4311,7 @@ msgstr "[서버가 클라이언트를 받아들이지 않습니다](1)."
 
 #: docs/c/troubleshooting.md
 msgid "What the server sent back, if anything, is in a [trace](1)."
-msgstr "서버가 돌려보낸 것이 있으면 [추적](1)에 있습니다."
+msgstr "서버가 돌려보낸 것이 있으면 [트레이스](1)에 있습니다."
 
 #: docs/c/troubleshooting.md
 msgid "The client offers the versions of `versions` (by default 3.0, 2.1 and 2.0) in a *Discover Versions* request. A server that answers with none of them makes `kmip_connect` fail with `KMIP_STATUS_NO_COMMON_VERSION`. A server that cannot read a request written in a version it does not have refuses it instead. The test server speaks only 2.1 over TLS; with `versions` set to 3.0 and 2.0:"
@@ -4391,7 +4391,7 @@ msgstr "`KMIP_STATUS_INVALID_RESPONSE`: 응답이 연결의 버전에서 유효�
 
 #: docs/c/troubleshooting.md
 msgid "In JSON or XML, an answer that arrived whole but is not KMIP in that encoding says `the server's answer is not KMIP in JSON: ...` (or `in XML`), with where in the message: a value written by a name KMIP does not define, an answer in another KMIP version than the one asked (`versions`), or a server that does not offer this encoding. The hint says the same. A server that writes names of its own is read with its profile (`profile_product` and `profile_version`, [connecting](1)). TTLV (`encoding` left at 0) is what every server has, and has no names: the same request may be read there, and `kmip_send_raw` shows what the server answered. In JSON or XML a raw send cannot read this answer either, and a trace has only the failure: `keep_unread_answer` in `kmip_options` or `kmip_call` keeps the answer in the error, for `kmip_error_unread_answer_text` ([errors](2)). It can hold secrets: only while diagnosing."
-msgstr "JSON이나 XML에서, 온전히 도착했지만 그 인코딩의 KMIP가 아닌 응답은 `the server's answer is not KMIP in JSON: ...`(또는 `in XML`)이라고 메시지의 위치와 함께 말합니다: KMIP가 정의하지 않는 이름으로 쓴 값, 요청한 것(`versions`)과 다른 KMIP 버전의 응답, 또는 이 인코딩을 제공하지 않는 서버. 힌트도 같은 말을 합니다. 자체 이름을 쓰는 서버는 그 프로필로 읽습니다(`profile_product`와 `profile_version`, [연결](1)). TTLV(0으로 둔 `encoding`)는 모든 서버에 있고 이름이 없습니다. 거기서는 같은 요청을 읽을 수도 있으며, `kmip_send_raw`가 서버의 응답을 보여 줍니다. JSON이나 XML에서는 원시 전송도 이 응답을 읽을 수 없고 추적에는 실패만 있습니다. `kmip_options`나 `kmip_call`의 `keep_unread_answer`가 `kmip_error_unread_answer_text`로 볼 수 있게 응답을 오류에 보관합니다([오류](2)). 시크릿이 있을 수 있으므로 진단하는 동안에만 사용하세요."
+msgstr "JSON이나 XML에서, 온전히 도착했지만 그 인코딩의 KMIP가 아닌 응답은 `the server's answer is not KMIP in JSON: ...`(또는 `in XML`)이라고 메시지의 위치와 함께 말합니다: KMIP가 정의하지 않는 이름으로 쓴 값, 요청한 것(`versions`)과 다른 KMIP 버전의 응답, 또는 이 인코딩을 제공하지 않는 서버. 힌트도 같은 말을 합니다. 자체 이름을 쓰는 서버는 그 프로필로 읽습니다(`profile_product`와 `profile_version`, [연결](1)). TTLV(0으로 둔 `encoding`)는 모든 서버에 있고 이름이 없습니다. 거기서는 같은 요청을 읽을 수도 있으며, `kmip_send_raw`가 서버의 응답을 보여 줍니다. JSON이나 XML에서는 원시 전송도 이 응답을 읽을 수 없고 트레이스에는 실패만 있습니다. `kmip_options`나 `kmip_call`의 `keep_unread_answer`가 `kmip_error_unread_answer_text`로 볼 수 있게 응답을 오류에 보관합니다([오류](2)). 시크릿이 있을 수 있으므로 진단하는 동안에만 사용하세요."
 
 #: docs/c/troubleshooting.md
 msgid "An answer that starts like a KMIP message and then is not TTLV that can be read says `the server's answer is not valid TTLV`, and `kmip_error_detail` says at which byte and why; `keep_unread_answer` keeps its bytes, and `kmip_error_unread_answer_text` gives them in hexadecimal."
@@ -4407,11 +4407,11 @@ msgstr "`kmip_send_raw`(풀에서는 `kmip_async_send_raw`)는 무엇이었는�
 
 #: docs/c/troubleshooting.md
 msgid "A trace shows the whole message."
-msgstr "추적은 메시지 전체를 보여 줍니다."
+msgstr "트레이스는 메시지 전체를 보여 줍니다."
 
 #: docs/c/troubleshooting.md
 msgid "If it is the server that does not follow KMIP, say so to its vendor; if it is the library that reads it wrong, report it, with the trace."
-msgstr "KMIP를 따르지 않는 쪽이 서버이면 그 벤더에 알리고, 잘못 읽는 쪽이 라이브러리이면 추적과 함께 보고하세요."
+msgstr "KMIP를 따르지 않는 쪽이 서버이면 그 벤더에 알리고, 잘못 읽는 쪽이 라이브러리이면 트레이스와 함께 보고하세요."
 
 #: docs/c/troubleshooting.md
 msgid "Every connection of the pool was in use for longer than `pool_wait_ms`:"
@@ -4531,7 +4531,7 @@ msgstr "프로그램이 출력한 그대로의 상태, 메시지, 힌트."
 
 #: docs/c/troubleshooting.md
 msgid "a trace of the exchange ([diagnostics](1)): it hides keys, data and passwords, but shows names and identifiers, so read it before posting it;"
-msgstr "교환의 추적([진단](1)): 키, 데이터, 비밀번호는 숨기지만 이름과 식별자는 보여 주므로 게시하기 전에 읽어 보세요."
+msgstr "교환의 트레이스([진단](1)): 키, 데이터, 비밀번호는 숨기지만 이름과 식별자는 보여 주므로 게시하기 전에 읽어 보세요."
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_library_version()` and `kmip_abi_version()`, the release the library came from or the commit of the clone (`git rev-parse HEAD`), the OpenSSL it runs with (`kmip_openssl_version()`, from 1.1.0 on), the system and the compiler;"
@@ -5027,7 +5027,7 @@ msgstr "모든 요청이 나가기 전에 묻는 `kmip_request_hook`: 보내거�
 
 #: docs/c/options.md
 msgid "The start of an answer that cannot be read, kept in the error for `kmip_error_unread_answer` ([above](1)). Never in a trace."
-msgstr "읽을 수 없는 응답의 앞부분. `kmip_error_unread_answer`를 위해 오류에 보관합니다([위](1)). 추적에는 절대 들어가지 않습니다."
+msgstr "읽을 수 없는 응답의 앞부분. `kmip_error_unread_answer`를 위해 오류에 보관합니다([위](1)). 트레이스에는 절대 들어가지 않습니다."
 
 #: docs/c/options.md
 msgid "A product: `kmip_vendor`"
@@ -5083,7 +5083,7 @@ msgstr "이름이 같은 `kmip_options`의 설정. 상수도 같으며 이 요�
 
 #: docs/c/options.md
 msgid "The longest the exchange of this request may take, in milliseconds, instead of `kmip_options.exchange_timeout_ms`; negative: no limit. When it passes, the call fails with `KMIP_STATUS_TIMEOUT` and the connection is closed; the server may still do what was asked. A transport of the program's own (`kmip_client_over`) limits it only with `limit_next_exchange`: without it the call fails before anything is sent."
-msgstr "`kmip_options.exchange_timeout_ms` 대신, 이 요청의 교환에 걸릴 수 있는 최대 시간. 밀리초 단위이며, 음수이면 제한이 없습니다. 지나면 호출이 `KMIP_STATUS_TIMEOUT`으로 실패하고 연결을 닫습니다. 서버는 요청받은 것을 그래도 할 수 있습니다. 프로그램 자체의 전송(`kmip_client_over`)은 `limit_next_exchange`가 있을 때만 이를 제한합니다. 없으면 호출은 무언가를 보내기 전에 실패합니다."
+msgstr "`kmip_options.exchange_timeout_ms` 대신, 이 요청의 교환에 걸릴 수 있는 최대 시간. 밀리초 단위이며, 음수이면 제한이 없습니다. 지나면 호출이 `KMIP_STATUS_TIMEOUT`으로 실패하고 연결을 닫습니다. 서버는 요청받은 것을 그래도 할 수 있습니다. 프로그램 자체의 전송 계층(`kmip_client_over`)은 `limit_next_exchange`가 있을 때만 이를 제한합니다. 없으면 호출은 무언가를 보내기 전에 실패합니다."
 
 #: docs/c/options.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `kmip_batch_set_message_extensions` gives them to one request. From 1.5.0 on."
@@ -5171,7 +5171,7 @@ msgstr "XML만: 루트 요소가 KMIP의 네임스페이스에 있는지."
 
 #: docs/c/options.md
 msgid "`false`: lenient"
-msgstr "`false`: 관대하게"
+msgstr "`false`: 너그럽게 처리함"
 
 #: docs/c/options.md
 msgid "Whether only the forms of the Profiles are read ([profiles.md](1))."
@@ -5235,11 +5235,11 @@ msgstr "함수의 구조체"
 
 #: docs/c/options.md
 msgid "Three structures hold functions of the program instead of settings, and a fourth, `kmip_event`, is what a trace function is given. Each starts with its `size`, as every other structure does: a transport and a handler start from `KMIP_TRANSPORT_INIT` (`KMIP_ASYNC_TRANSPORT_INIT`) and `KMIP_HANDLER_INIT`, and the functions are set after; the library makes and lends `kmip_event`, with its `size` set."
-msgstr "세 구조체에는 설정 대신 프로그램의 함수가 들어가고, 네 번째인 `kmip_event`는 추적 함수가 받는 것입니다. 각각 다른 모든 구조체처럼 `size`로 시작합니다. 전송과 핸들러는 `KMIP_TRANSPORT_INIT`(`KMIP_ASYNC_TRANSPORT_INIT`)과 `KMIP_HANDLER_INIT`으로 시작하고 그 뒤에 함수를 설정합니다. `kmip_event`는 라이브러리가 `size`를 설정해 만들고 빌려줍니다."
+msgstr "세 구조체에는 설정 대신 프로그램의 함수가 들어가고, 네 번째인 `kmip_event`는 트레이스 함수가 받는 것입니다. 각각 다른 모든 구조체처럼 `size`로 시작합니다. 전송 계층과 핸들러는 `KMIP_TRANSPORT_INIT`(`KMIP_ASYNC_TRANSPORT_INIT`)과 `KMIP_HANDLER_INIT`으로 시작하고 그 뒤에 함수를 설정합니다. `kmip_event`는 라이브러리가 `size`를 설정해 만들고 빌려줍니다."
 
 #: docs/c/options.md
 msgid "[A transport of your own](1)"
-msgstr "[자체 전송](1)"
+msgstr "[자체 전송 계층](1)"
 
 #: docs/c/options.md
 msgid "[The handler](1)"
@@ -5247,7 +5247,7 @@ msgstr "[핸들러](1)"
 
 #: docs/c/options.md
 msgid "`size`, `kind`, `text`, `message`, `elapsed_us`, `host`, `port`, `attempt`, `attempts`, `error`, `hint` and, from 1.2.0 on, `operation`, `duration_us`, `error_kind`, `result_reason` (what [metrics](1) need): filled by the library, read by a trace function"
-msgstr "`size`, `kind`, `text`, `message`, `elapsed_us`, `host`, `port`, `attempt`, `attempts`, `error`, `hint`, 그리고 1.2.0부터 `operation`, `duration_us`, `error_kind`, `result_reason`([메트릭](1)에 필요한 것): 라이브러리가 채우고 추적 함수가 읽음"
+msgstr "`size`, `kind`, `text`, `message`, `elapsed_us`, `host`, `port`, `attempt`, `attempts`, `error`, `hint`, 그리고 1.2.0부터 `operation`, `duration_us`, `error_kind`, `result_reason`([메트릭](1)에 필요한 것): 라이브러리가 채우고 트레이스 함수가 읽음"
 
 #: docs/c/options.md
 msgid "[Tracing every exchange](1)"
@@ -5559,7 +5559,7 @@ msgstr "연결이 실패한 클라이언트는 버리지 않습니다. 다음에
 
 #: docs/c/pools.md
 msgid "What was changed on a lent client (a trace, a credential, a vendor, its settings) ends when it goes back: the pool lends every connection as it made it."
-msgstr "빌린 클라이언트에서 바꾼 것(추적, 자격 증명, 벤더, 설정)은 돌려줄 때 끝납니다. 풀은 모든 연결을 만든 그대로 빌려줍니다."
+msgstr "빌린 클라이언트에서 바꾼 것(트레이스, 자격 증명, 벤더, 설정)은 돌려줄 때 끝납니다. 풀은 모든 연결을 만든 그대로 빌려줍니다."
 
 #: docs/c/pools.md
 msgid "[`pool.c`](1) is a complete program: eight threads encrypt through three connections."
@@ -5659,7 +5659,7 @@ msgstr "풀을 만들고 그 스레드를 시작합니다. KMIP 버전을 협상
 
 #: docs/c/pools.md
 msgid "The same over [a transport of yours](1)."
-msgstr "[자체 전송](1) 위에서 하는 같은 것."
+msgstr "[자체 전송 계층](1) 위에서 하는 같은 것."
 
 #: docs/c/pools.md
 msgid "Waits until every request given has been answered and its function has returned, closes the connections and stops the thread. This is how a program waits for everything it sent."
@@ -5735,7 +5735,7 @@ msgstr "배치와 `kmip_async_retire`도 같은 방법으로 취소합니다. re
 
 #: docs/c/pools.md
 msgid "A connection with nothing under way stays in the pool: that of a request its hook cancelled, or of a retire between two of its requests. So does a transport of your own."
-msgstr "진행 중인 것이 없는 연결은 풀에 남습니다: 훅이 취소한 요청의 연결, 또는 두 요청 사이에 있는 retire의 연결. 자체 전송도 마찬가지입니다."
+msgstr "진행 중인 것이 없는 연결은 풀에 남습니다: 훅이 취소한 요청의 연결, 또는 두 요청 사이에 있는 retire의 연결. 자체 전송 계층도 마찬가지입니다."
 
 #: docs/c/pools.md
 msgid "Never give the `user` of a request whose function has returned: a new request may have the same address."
@@ -5763,7 +5763,7 @@ msgstr "해제할 때까지 **나머지가 쓸 연결이 하나 줄어듭니다.
 
 #: docs/c/pools.md
 msgid "**What you change through it is its own** (a credential, the settings, the trace, the request hook) and ends when it goes back."
-msgstr "**이를 통해 바꾼 것은 그 클라이언트만의 것이며**(자격 증명, 설정, 추적, 요청 훅), 돌려줄 때 끝납니다."
+msgstr "**이를 통해 바꾼 것은 그 클라이언트만의 것이며**(자격 증명, 설정, 트레이스, 요청 훅), 돌려줄 때 끝납니다."
 
 #: docs/c/pools.md
 msgid "**If its connection is lost**, or a call of it is cancelled half way, its next call opens another, as in a pool. What the server kept of the first is gone."
@@ -5803,7 +5803,7 @@ msgstr "요청이 하는 일을 통지받는 함수. 널이면 제거합니다."
 
 #: docs/c/pools.md
 msgid "The function asked about every request before it leaves ([checking requests](1)); null removes it. A pool [over a transport](2), which has no options, is given its hook here."
-msgstr "모든 요청이 나가기 전에 묻는 함수([요청 확인하기](1)). 널이면 제거합니다. 옵션이 없는 [전송 위의](2) 풀에는 여기서 훅을 줍니다."
+msgstr "모든 요청이 나가기 전에 묻는 함수([요청 확인하기](1)). 널이면 제거합니다. 옵션이 없는 [전송 계층 위의](2) 풀에는 여기서 훅을 줍니다."
 
 #: docs/c/pools.md
 msgid "Each takes what the function of the same name for a client takes ([changing a connected client](1))."
@@ -5819,15 +5819,15 @@ msgstr "변경은 이미 열린 연결이든 새 연결이든 그 뒤에 연결�
 
 #: docs/c/pools.md
 msgid "**The old trace function** may still be called by the requests sent before `kmip_async_pool_set_trace` returned, each until its completion function is called. After the last of those completions, the old function and its `user` can be freed. `kmip_async_pool_in_flight` saying 0 once, after the change, is enough to know; so is `kmip_async_pool_free` having returned."
-msgstr "**이전 추적 함수는** `kmip_async_pool_set_trace`가 반환하기 전에 보낸 요청들이, 각각 완료 함수가 호출될 때까지 여전히 호출할 수 있습니다. 그 완료 중 마지막 것 뒤에는 이전 함수와 그 `user`를 해제해도 됩니다. 변경한 뒤 `kmip_async_pool_in_flight`가 한 번이라도 0이라고 하면 알 수 있고, `kmip_async_pool_free`가 반환한 것으로도 알 수 있습니다."
+msgstr "**이전 트레이스 함수는** `kmip_async_pool_set_trace`가 반환하기 전에 보낸 요청들이, 각각 완료 함수가 호출될 때까지 여전히 호출할 수 있습니다. 그 완료 중 마지막 것 뒤에는 이전 함수와 그 `user`를 해제해도 됩니다. 변경한 뒤 `kmip_async_pool_in_flight`가 한 번이라도 0이라고 하면 알 수 있고, `kmip_async_pool_free`가 반환한 것으로도 알 수 있습니다."
 
 #: docs/c/pools.md
 msgid "**The old request hook** is free at the same moment as an old trace, and not before the `kmip_async_request_validate` and `kmip_async_request_preview` in progress have returned, which call it too. Until then it judges the requests that were already on a connection: no request is sent unjudged because of the change."
-msgstr "**이전 요청 훅은** 이전 추적과 같은 순간에 해제할 수 있으며, 훅을 호출하기도 하는 진행 중인 `kmip_async_request_validate`와 `kmip_async_request_preview`가 반환하기 전에는 안 됩니다. 그때까지 이미 연결에 있던 요청을 판단합니다. 변경 때문에 판단받지 않고 보내는 요청은 없습니다."
+msgstr "**이전 요청 훅은** 이전 트레이스와 같은 순간에 해제할 수 있으며, 훅을 호출하기도 하는 진행 중인 `kmip_async_request_validate`와 `kmip_async_request_preview`가 반환하기 전에는 안 됩니다. 그때까지 이미 연결에 있던 요청을 판단합니다. 변경 때문에 판단받지 않고 보내는 요청은 없습니다."
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_over` makes a pool of one connection that carries its messages through functions of yours, as `kmip_client_over` does for a client ([custom transports](1)), without blocking: `exchange` starts sending and returns, and the answer is given later."
-msgstr "`kmip_async_pool_over`는 `kmip_client_over`가 클라이언트에 하는 것처럼([자체 전송](1)), 직접 작성한 함수로 메시지를 전달하는 연결 하나의 풀을 블록하지 않게 만듭니다. `exchange`는 보내기를 시작하고 반환하며, 응답은 나중에 줍니다."
+msgstr "`kmip_async_pool_over`는 `kmip_client_over`가 클라이언트에 하는 것처럼([자체 전송 계층](1)), 직접 작성한 함수로 메시지를 전달하는 연결 하나의 풀을 블록하지 않게 만듭니다. `exchange`는 보내기를 시작하고 반환하며, 응답은 나중에 줍니다."
 
 #: docs/c/pools.md
 msgid "Called on the pool's thread, once for each message, one at a time. It must not block: no other answer is delivered meanwhile."
@@ -5847,7 +5847,7 @@ msgstr "`exchange`가 호출된 순간부터 여러분의 것입니다. `exchang
 
 #: docs/c/pools.md
 msgid "`kmip_async_reply_fail_unsent` says it, for what the transport finds before it writes: the call fails with `KMIP_STATUS_CONFIGURATION`, and the pool keeps the transport for the next one. From 1.5.0 on."
-msgstr "전송이 쓰기 전에 알게 된 것은 `kmip_async_reply_fail_unsent`가 말합니다. 호출은 `KMIP_STATUS_CONFIGURATION`으로 실패하고, 풀은 다음 호출을 위해 전송을 유지합니다. 1.5.0부터."
+msgstr "전송 계층이 쓰기 전에 알게 된 것은 `kmip_async_reply_fail_unsent`가 말합니다. 호출은 `KMIP_STATUS_CONFIGURATION`으로 실패하고, 풀은 다음 호출을 위해 전송 계층을 유지합니다. 1.5.0부터."
 
 #: docs/c/pools.md
 msgid "An answer that comes late"
@@ -5867,7 +5867,7 @@ msgstr "호출은 120초 뒤에, 또는 `kmip_call`의 `exchange_timeout_ms` 뒤
 
 #: docs/c/pools.md
 msgid "Called once, when no more messages will be given: when an exchange fails, runs out of time or is cancelled, before that request's completion function; when the pool is freed, before `kmip_async_pool_free` returns; or by `kmip_async_pool_over` when it fails after taking the transport. It runs on the pool's thread, or on the one that frees or makes the pool. Not called if the structure is refused (a `size` not set, no `exchange`). May be null."
-msgstr "메시지를 더 주지 않게 될 때 한 번 호출됩니다: 교환이 실패하거나, 시간이 다 되거나, 취소되었을 때 그 요청의 완료 함수 전에. 풀을 해제할 때 `kmip_async_pool_free`가 반환하기 전에. 또는 전송을 넘겨받은 뒤 실패한 `kmip_async_pool_over`가. 풀의 스레드에서, 또는 풀을 해제하거나 만드는 스레드에서 실행됩니다. 구조체를 거부했으면(`size`를 설정하지 않음, `exchange`가 없음) 호출하지 않습니다. 널이어도 됩니다."
+msgstr "메시지를 더 주지 않게 될 때 한 번 호출됩니다: 교환이 실패하거나, 시간이 다 되거나, 취소되었을 때 그 요청의 완료 함수 전에. 풀을 해제할 때 `kmip_async_pool_free`가 반환하기 전에. 또는 전송 계층을 넘겨받은 뒤 실패한 `kmip_async_pool_over`가. 풀의 스레드에서, 또는 풀을 해제하거나 만드는 스레드에서 실행됩니다. 구조체를 거부했으면(`size`를 설정하지 않음, `exchange`가 없음) 호출하지 않습니다. 널이어도 됩니다."
 
 #: docs/c/pools.md
 msgid "Must stay valid until `close` has been called. A reply still not given does not need it."
@@ -5883,7 +5883,7 @@ msgstr "`kmip_transport`에서와 같음: 진행 중인 요청이 없는 동안 
 
 #: docs/c/pools.md
 msgid "Told, before the `exchange` of a call with an `exchange_timeout_ms` of its own, the milliseconds that exchange may take (negative: no limit). For a transport that passes it on: the pool ends the exchange by itself. On the pool's thread; it must not block. May be null. From 1.5.0 on."
-msgstr "자체 `exchange_timeout_ms`가 있는 호출의 `exchange` 전에, 그 교환에 걸릴 수 있는 밀리초(음수: 제한 없음)를 통지받습니다. 이를 전달하는 전송을 위한 것이며, 교환은 풀이 스스로 끝냅니다. 풀의 스레드에서 호출되며 블록해서는 안 됩니다. 널이어도 됩니다. 1.5.0부터."
+msgstr "자체 `exchange_timeout_ms`가 있는 호출의 `exchange` 전에, 그 교환에 걸릴 수 있는 밀리초(음수: 제한 없음)를 통지받습니다. 이를 전달하는 전송 계층을 위한 것이며, 교환은 풀이 스스로 끝냅니다. 풀의 스레드에서 호출되며 블록해서는 안 됩니다. 널이어도 됩니다. 1.5.0부터."
 
 #: docs/c/pools.md
 msgid "With 0, `kmip_async_pool_over` asks the server and waits for the answer: it must not depend on the thread that made the call (an event loop of yours, for one)."
@@ -5891,7 +5891,7 @@ msgstr "0이면 `kmip_async_pool_over`가 서버에 묻고 응답을 기다립�
 
 #: docs/c/pools.md
 msgid "The pool cannot open the transport again. After `close`, every later request fails with `KMIP_STATUS_CONNECTION` without sending anything: free the pool and make another over a new transport."
-msgstr "풀은 전송을 다시 열 수 없습니다. `close` 뒤에는 이후의 모든 요청이 아무것도 보내지 않고 `KMIP_STATUS_CONNECTION`으로 실패합니다. 풀을 해제하고 새 전송 위에 다른 풀을 만드세요."
+msgstr "풀은 전송 계층을 다시 열 수 없습니다. `close` 뒤에는 이후의 모든 요청이 아무것도 보내지 않고 `KMIP_STATUS_CONNECTION`으로 실패합니다. 풀을 해제하고 새 전송 계층 위에 다른 풀을 만드세요."
 
 #: docs/c/pools.md
 msgid "[`async_pool.c`](1) is a complete program, with a condition variable to wait for the answers without freeing the pool."
@@ -6619,7 +6619,7 @@ msgstr "KMIP가 정의하지 않은 작업(번호가 `0x80000000`부터 `0x8FFFF
 
 #: docs/c/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `kmip_batch_add_operation`, whose answer `kmip_batch_get_payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([messages](1))."
-msgstr "다른 것과 같은 호출입니다: 연결의 버전, 자격 증명, 헤더, 오류, 추적. 라이브러리는 작업이 무엇을 하는지 알 수 없으므로, 요청의 어떤 부분도 보내지 않았을 때만 다시 보냅니다. 배치에서는 `kmip_batch_add_operation`이며, 그 응답은 `kmip_batch_get_payload`가 줍니다. 1.4.0부터. 이 셋은 프로그램 자체의 페이로드를 위해 KMIP 작업의 번호도 받습니다([메시지](1))."
+msgstr "다른 것과 같은 호출입니다: 연결의 버전, 자격 증명, 헤더, 오류, 트레이스. 라이브러리는 작업이 무엇을 하는지 알 수 없으므로, 요청의 어떤 부분도 보내지 않았을 때만 다시 보냅니다. 배치에서는 `kmip_batch_add_operation`이며, 그 응답은 `kmip_batch_get_payload`가 줍니다. 1.4.0부터. 이 셋은 프로그램 자체의 페이로드를 위해 KMIP 작업의 번호도 받습니다([메시지](1))."
 
 #: docs/c/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, each an item that `kmip_message_extension_from_item` reads, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `kmip_batch_set_message_extensions` gives them to one request. `kmip_send_raw` and `kmip_send_operation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -6711,7 +6711,7 @@ msgstr "클라이언트를 만드는 곳에서 설정합니다:"
 
 #: docs/c/diagnostics.md
 msgid "or on a client that already exists, with `kmip_client_set_trace(client, on_event, log, &error)`; a null function there removes the trace. `kmip_async_pool_set_trace` does it on an asynchronous pool ([changing the pool](1))."
-msgstr "또는 이미 있는 클라이언트에 `kmip_client_set_trace(client, on_event, log, &error)`로 설정하며, 널 함수를 주면 추적을 제거합니다. 비동기 풀에서는 `kmip_async_pool_set_trace`가 합니다([풀 바꾸기](1))."
+msgstr "또는 이미 있는 클라이언트에 `kmip_client_set_trace(client, on_event, log, &error)`로 설정하며, 널 함수를 주면 트레이스를 제거합니다. 비동기 풀에서는 `kmip_async_pool_set_trace`가 합니다([풀 바꾸기](1))."
 
 #: docs/c/diagnostics.md
 msgid "The text of a request, as `event->text` has it, and the message of its response, as `event->message` has it (against the test server, a *Get* of a key):"
@@ -6803,7 +6803,7 @@ msgstr "더 오래된 라이브러리를 위해 빌드한 프로그램은 모르
 
 #: docs/c/diagnostics.md
 msgid "The rules of a trace function"
-msgstr "추적 함수의 규칙"
+msgstr "트레이스 함수의 규칙"
 
 #: docs/c/diagnostics.md
 msgid "**The event is lent.** It and its texts live only during the call: copy what is to be kept."
@@ -6823,11 +6823,11 @@ msgstr "**`trace_user`는** 이를 받은 클라이언트나 풀만큼 오래 **
 
 #: docs/c/diagnostics.md
 msgid "A trace is the program's, for one client: it sees every exchange of that client and nothing else. The library's own lines, for every client at once, are [its logs](1)."
-msgstr "추적은 프로그램의 것이고 클라이언트 하나에 대한 것입니다. 그 클라이언트의 모든 교환을 보며 다른 것은 보지 않습니다. 모든 클라이언트를 한꺼번에 다루는 라이브러리 자체의 줄은 [로그](1)입니다."
+msgstr "트레이스는 프로그램의 것이고 클라이언트 하나에 대한 것입니다. 그 클라이언트의 모든 교환을 보며 다른 것은 보지 않습니다. 모든 클라이언트를 한꺼번에 다루는 라이브러리 자체의 줄은 [로그](1)입니다."
 
 #: docs/c/diagnostics.md
 msgid "Every Byte String and Big Integer is replaced by its size (`(32 bytes, hidden)`): keys, plaintext, ciphertext, IVs, signatures and digests are all hidden. A password, or another secret that is a text or a number, is replaced by `(hidden)`, without its size. Names and identifiers are shown ([what a trace never shows](1))."
-msgstr "모든 Byte String과 Big Integer는 크기로 대체됩니다(`(32 bytes, hidden)`). 키, 평문, 암호문, IV, 서명, 다이제스트가 모두 숨겨집니다. 비밀번호나, 텍스트나 숫자인 다른 시크릿은 크기 없이 `(hidden)`으로 대체됩니다. 이름과 식별자는 보여 줍니다([추적이 절대 보여 주지 않는 것](1))."
+msgstr "모든 Byte String과 Big Integer는 크기로 대체됩니다(`(32 bytes, hidden)`). 키, 평문, 암호문, IV, 서명, 다이제스트가 모두 숨겨집니다. 비밀번호나, 텍스트나 숫자인 다른 시크릿은 크기 없이 `(hidden)`으로 대체됩니다. 이름과 식별자는 보여 줍니다([트레이스가 절대 보여 주지 않는 것](1))."
 
 #: docs/c/diagnostics.md
 msgid "Every response has three fields more than those of KMIP: `raw_ttlv`, `raw_json` and `raw_xml`. The one of the encoding the connection uses has the message the response was read from, byte for byte; the other two are empty. This one does have the secrets in it. It is the response's, and is erased and freed by `kmip_response_free`."
@@ -6843,7 +6843,7 @@ msgstr "`kmip_send_raw`는 `kmip_send_with`처럼 요청을 보내고, 라이브
 
 #: docs/c/diagnostics.md
 msgid "`kmip_item_describe` gives any item as the same text a trace has, secrets hidden, one item per line (a line break in a text is written `\\n`, [diagnostics](1)); `kmip_item_encode` gives it in TTLV, JSON or XML with everything in it ([items and the three encodings](2)). The item is the caller's, to free with `kmip_item_free`; it is a *Response Payload* with no fields if the server sent no payload."
-msgstr "`kmip_item_describe`는 시크릿을 숨기고 한 줄에 항목 하나씩(텍스트의 줄 바꿈은 `\\n`으로 씀, [진단](1)), 추적에 있는 것과 같은 텍스트로 아무 항목이나 줍니다. `kmip_item_encode`는 모든 것이 들어 있는 TTLV, JSON, XML로 줍니다([항목과 세 인코딩](2)). 항목은 호출자의 것이며 `kmip_item_free`로 해제합니다. 서버가 페이로드를 보내지 않았으면 필드가 없는 *Response Payload*입니다."
+msgstr "`kmip_item_describe`는 시크릿을 숨기고 한 줄에 항목 하나씩(텍스트의 줄 바꿈은 `\\n`으로 씀, [진단](1)), 트레이스에 있는 것과 같은 텍스트로 아무 항목이나 줍니다. `kmip_item_encode`는 모든 것이 들어 있는 TTLV, JSON, XML로 줍니다([항목과 세 인코딩](2)). 항목은 호출자의 것이며 `kmip_item_free`로 해제합니다. 서버가 페이로드를 보내지 않았으면 필드가 없는 *Response Payload*입니다."
 
 #: docs/c/diagnostics.md
 msgid "Through an asynchronous pool, `kmip_async_send_raw` does the same without waiting, with the same guarantee: the completion's `response` is the payload, a `const kmip_item *` lent for the call, with nothing set apart whatever `unreadable_attributes` says; `kmip_item_clone` keeps it."
@@ -6855,11 +6855,11 @@ msgstr "전혀 읽을 수 없는 응답"
 
 #: docs/c/diagnostics.md
 msgid "TTLV that is not valid, or JSON or XML that is not KMIP, gives no item: the trace has only the failure, and a raw send fails the same way. Tell the connection (`kmip_options.keep_unread_answer`) or the call (`kmip_call.keep_unread_answer`) how many bytes to keep, and read them from the error: `kmip_error_unread_answer` (the bytes as they arrived), `kmip_error_unread_answer_length` (the whole answer), `kmip_error_unread_answer_encoding`, and `kmip_error_unread_answer_text` (text, TTLV in hexadecimal, with a last line `[truncated: 12 of 93 bytes kept]` when only the start was kept). The example and the values are in [errors](1) and [options](2)."
-msgstr "유효하지 않은 TTLV나 KMIP가 아닌 JSON이나 XML은 항목을 주지 않습니다. 추적에는 실패만 있고 원시 전송도 똑같이 실패합니다. 연결(`kmip_options.keep_unread_answer`)이나 호출(`kmip_call.keep_unread_answer`)에 몇 바이트를 보관할지 지정하고 오류에서 읽으세요: `kmip_error_unread_answer`(도착한 그대로의 바이트), `kmip_error_unread_answer_length`(응답 전체), `kmip_error_unread_answer_encoding`, `kmip_error_unread_answer_text`(텍스트. TTLV는 16진수로, 앞부분만 보관했으면 마지막 줄은 `[truncated: 12 of 93 bytes kept]`). 예제와 값은 [오류](1)와 [옵션](2)에 있습니다."
+msgstr "유효하지 않은 TTLV나 KMIP가 아닌 JSON이나 XML은 항목을 주지 않습니다. 트레이스에는 실패만 있고 원시 전송도 똑같이 실패합니다. 연결(`kmip_options.keep_unread_answer`)이나 호출(`kmip_call.keep_unread_answer`)에 몇 바이트를 보관할지 지정하고 오류에서 읽으세요: `kmip_error_unread_answer`(도착한 그대로의 바이트), `kmip_error_unread_answer_length`(응답 전체), `kmip_error_unread_answer_encoding`, `kmip_error_unread_answer_text`(텍스트. TTLV는 16진수로, 앞부분만 보관했으면 마지막 줄은 `[truncated: 12 of 93 bytes kept]`). 예제와 값은 [오류](1)와 [옵션](2)에 있습니다."
 
 #: docs/c/diagnostics.md
 msgid "It is off by default: the answer can hold keys and passwords, and neither the message, the hint nor the trace shows it. Keep it while diagnosing, and do not write it to a log others read."
-msgstr "응답에는 키와 비밀번호가 있을 수 있고, 메시지도 힌트도 추적도 이를 보여 주지 않으므로 기본적으로 꺼져 있습니다. 진단하는 동안 보관하고, 다른 사람이 읽는 로그에는 쓰지 마세요."
+msgstr "응답에는 키와 비밀번호가 있을 수 있고, 메시지도 힌트도 트레이스도 이를 보여 주지 않으므로 기본적으로 꺼져 있습니다. 진단하는 동안 보관하고, 다른 사람이 읽는 로그에는 쓰지 마세요."
 
 #: docs/c/diagnostics.md
 msgid "Names for numbers"
@@ -6971,11 +6971,11 @@ msgstr "없음: 기본값."
 
 #: docs/c/diagnostics.md
 msgid "The targets, and what each level writes, are the same in every language ([the library's logs](1)). Every line starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another on a pool. A line never carries a secret: keys, passwords, plaintext and ciphertext are left out, as in a trace. It does carry host names, identifiers of objects and names: the logs are for developing and diagnosing a program, and one in production leaves them off or at `KMIP_LOG_ERROR`."
-msgstr "대상(target)과 수준마다 쓰는 것은 모든 언어에서 같습니다([라이브러리의 로그](1)). 모든 줄은 관련된 연결과 호출인 `conn=N call=M`으로 시작하므로, 풀에서 한 요청의 줄을 다른 요청의 줄과 구별할 수 있습니다. 줄에는 시크릿이 절대 없습니다. 추적에서처럼 키, 비밀번호, 평문, 암호문을 뺍니다. 호스트 이름, 객체의 식별자, 이름은 있습니다. 로그는 프로그램을 개발하고 진단하기 위한 것이며, 운영 환경의 프로그램은 꺼 두거나 `KMIP_LOG_ERROR`로 둡니다."
+msgstr "대상(target)과 수준마다 쓰는 것은 모든 언어에서 같습니다([라이브러리의 로그](1)). 모든 줄은 관련된 연결과 호출인 `conn=N call=M`으로 시작하므로, 풀에서 한 요청의 줄을 다른 요청의 줄과 구별할 수 있습니다. 줄에는 시크릿이 절대 없습니다. 트레이스에서처럼 키, 비밀번호, 평문, 암호문을 뺍니다. 호스트 이름, 객체의 식별자, 이름은 있습니다. 로그는 프로그램을 개발하고 진단하기 위한 것이며, 운영 환경의 프로그램은 꺼 두거나 `KMIP_LOG_ERROR`로 둡니다."
 
 #: docs/c/diagnostics.md
 msgid "A trace and the logs are two things. A trace is the program's, for one client, as events it can read field by field; the logs are the library's, for all of it, as lines for a person. `tests/c/logs.c` checks the logs from C, from the environment and from code, from several threads, at each level, and that no secret reaches them; `tests/logs.rs`, the rules above."
-msgstr "추적과 로그는 서로 다릅니다. 추적은 프로그램의 것이고 클라이언트 하나에 대한 것이며, 필드마다 읽을 수 있는 이벤트입니다. 로그는 라이브러리의 것이고 전체에 대한 것이며, 사람을 위한 줄입니다. `tests/c/logs.c`는 C에서, 환경 변수와 코드로, 여러 스레드에서, 수준마다 로그를 확인하고, 시크릿이 들어가지 않는지 확인합니다. `tests/logs.rs`는 위의 규칙을 확인합니다."
+msgstr "트레이스와 로그는 서로 다릅니다. 트레이스는 프로그램의 것이고 클라이언트 하나에 대한 것이며, 필드마다 읽을 수 있는 이벤트입니다. 로그는 라이브러리의 것이고 전체에 대한 것이며, 사람을 위한 줄입니다. `tests/c/logs.c`는 C에서, 환경 변수와 코드로, 여러 스레드에서, 수준마다 로그를 확인하고, 시크릿이 들어가지 않는지 확인합니다. `tests/logs.rs`는 위의 규칙을 확인합니다."
 
 #: docs/c/diagnostics.md
 msgid "Which library is loaded"
@@ -6995,11 +6995,11 @@ msgstr "C의 메트릭과 트레이스"
 
 #: docs/c/telemetry.md
 msgid "The library gives the events of the trace. From 1.4.0 on, an optional [adapter](1) turns them into OpenTelemetry metrics and spans. A program that uses another metrics library (Prometheus' client, its own counters) hands them to it."
-msgstr "라이브러리는 추적의 이벤트를 줍니다. 1.4.0부터 선택적인 [어댑터](1)가 이를 OpenTelemetry 메트릭과 스팬으로 바꿉니다. 다른 메트릭 라이브러리(Prometheus의 클라이언트, 자체 카운터)를 쓰는 프로그램은 이벤트를 거기에 넘깁니다."
+msgstr "라이브러리는 트레이스의 이벤트를 줍니다. 1.4.0부터 선택적인 [어댑터](1)가 이를 OpenTelemetry 메트릭과 스팬으로 바꿉니다. 다른 메트릭 라이브러리(Prometheus의 클라이언트, 자체 카운터)를 쓰는 프로그램은 이벤트를 거기에 넘깁니다."
 
 #: docs/c/telemetry.md
 msgid "The trace function ([diagnostics](1)) is told, besides the exchanges:"
-msgstr "추적 함수([진단](1))는 교환 외에 다음을 통지받습니다:"
+msgstr "트레이스 함수([진단](1))는 교환 외에 다음을 통지받습니다:"
 
 #: docs/c/telemetry.md
 msgid "`KMIP_EVENT_CALL`, once per call when it ends: `operation` (`Create`, `Get`, `Batch`), `duration_us` (the whole call, retries and waits included), `error_kind` (a `KMIP_STATUS_*`, 0 if it succeeded) and `result_reason` (the server's *Result Reason* as text, or null);"
@@ -7011,7 +7011,7 @@ msgstr "`KMIP_EVENT_POOL_WAITED`: 모두 사용 중인 풀의 연결을 호출�
 
 #: docs/c/telemetry.md
 msgid "The texts live only during the call of the trace function: a program that keeps one as a label copies it. The function is called by every thread that uses a client of the pool, perhaps at once: what it counts is guarded by a lock."
-msgstr "텍스트는 추적 함수를 호출하는 동안에만 살므로, 레이블로 보관하는 프로그램은 복사합니다. 함수는 풀의 클라이언트를 사용하는 모든 스레드가, 어쩌면 동시에 호출하므로 세는 것을 잠금으로 보호합니다."
+msgstr "텍스트는 트레이스 함수를 호출하는 동안에만 살므로, 레이블로 보관하는 프로그램은 복사합니다. 함수는 풀의 클라이언트를 사용하는 모든 스레드가, 어쩌면 동시에 호출하므로 세는 것을 잠금으로 보호합니다."
 
 #: docs/c/telemetry.md
 msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many are open and unused, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
@@ -7039,7 +7039,7 @@ msgstr "`kmip_otel_new_with(meters, tracers)`는 받은 프로바이더를 사�
 
 #: docs/c/telemetry.md
 msgid "To log the trace as well, call `kmip_otel_trace(telemetry, event)` from a trace function of your own."
-msgstr "추적을 로그에도 남기려면 직접 작성한 추적 함수에서 `kmip_otel_trace(telemetry, event)`를 호출하세요."
+msgstr "트레이스를 로그에도 남기려면 직접 작성한 트레이스 함수에서 `kmip_otel_trace(telemetry, event)`를 호출하세요."
 
 #: docs/c/telemetry.md
 msgid "`kmip_otel_observe_pool` and `kmip_otel_observe_async_pool` report the connections of a pool until what they return is freed with `kmip_otel_observation_free`. Free it before the pool. A pool is reported once: observed again, under its last name. The SDK of opentelemetry-cpp goes on exporting the last numbers of a pool that is not observed any more."
@@ -7399,11 +7399,11 @@ msgstr "클라이언트를 만드는 곳에서 옵션으로 지정합니다. 그
 
 #: docs/c/request-hook.md
 msgid "`request_hook_user` is given back to the hook as `user`, and must stay valid as long as the client or the pool. On a client that exists, `kmip_client_set_request_hook(client, hook, user, &error)` sets another from its next request, and a null `hook` stops asking. `kmip_async_pool_set_request_hook(pool, hook, user, &error)` does it on an asynchronous pool, from any thread and while requests run; it says when the old hook and its `user` can be freed ([changing the pool](1)). It is how a pool over a transport, made without options, gets a hook."
-msgstr "`request_hook_user`는 훅에 `user`로 돌려주며, 클라이언트나 풀만큼 오래 유효해야 합니다. 이미 있는 클라이언트에서는 `kmip_client_set_request_hook(client, hook, user, &error)`가 다음 요청부터 다른 훅을 설정하고, 널인 `hook`은 더 이상 묻지 않게 합니다. 비동기 풀에서는 `kmip_async_pool_set_request_hook(pool, hook, user, &error)`가 어느 스레드에서든, 요청이 실행되는 동안에도 이를 하며, 이전 훅과 그 `user`를 언제 해제해도 되는지는 [풀 바꾸기](1)에 있습니다. 옵션 없이 만드는, 전송 위의 풀은 이렇게 훅을 얻습니다."
+msgstr "`request_hook_user`는 훅에 `user`로 돌려주며, 클라이언트나 풀만큼 오래 유효해야 합니다. 이미 있는 클라이언트에서는 `kmip_client_set_request_hook(client, hook, user, &error)`가 다음 요청부터 다른 훅을 설정하고, 널인 `hook`은 더 이상 묻지 않게 합니다. 비동기 풀에서는 `kmip_async_pool_set_request_hook(pool, hook, user, &error)`가 어느 스레드에서든, 요청이 실행되는 동안에도 이를 하며, 이전 훅과 그 `user`를 언제 해제해도 되는지는 [풀 바꾸기](1)에 있습니다. 옵션 없이 만드는, 전송 계층 위의 풀은 이렇게 훅을 얻습니다."
 
 #: docs/c/request-hook.md
 msgid "A client with the hook above previews the group it adds (`kmip_request_preview`), and the trace shows it in the message sent."
-msgstr "위의 훅이 있는 클라이언트는 훅이 추가하는 그룹을 미리 보여 주며(`kmip_request_preview`), 추적은 보낸 메시지에서 이를 보여 줍니다."
+msgstr "위의 훅이 있는 클라이언트는 훅이 추가하는 그룹을 미리 보여 주며(`kmip_request_preview`), 트레이스는 보낸 메시지에서 이를 보여 줍니다."
 
 #: docs/c/request-hook.md
 msgid "The rules in C"
@@ -7659,7 +7659,7 @@ msgstr "유효해야 하는 기간"
 
 #: docs/c/safety.md
 msgid "A trace (`kmip_trace_function`)"
-msgstr "추적(`kmip_trace_function`)"
+msgstr "트레이스(`kmip_trace_function`)"
 
 #: docs/c/safety.md
 msgid "The thread that makes the request; with a pool, any of its threads, perhaps several at once; with an asynchronous pool, the pool's thread."
@@ -7679,7 +7679,7 @@ msgstr "무언가를 보내기 전에, 요청을 하는 스레드. 풀에서는 
 
 #: docs/c/safety.md
 msgid "As a trace; one replaced on an asynchronous pool, also until those two calls in progress have returned."
-msgstr "추적과 같음. 비동기 풀에서 대체된 것이면 진행 중인 그 두 호출이 반환할 때까지도."
+msgstr "트레이스와 같음. 비동기 풀에서 대체된 것이면 진행 중인 그 두 호출이 반환할 때까지도."
 
 #: docs/c/safety.md
 msgid "A completion (`kmip_completion`, `kmip_batch_completion`)"
@@ -7699,7 +7699,7 @@ msgstr "호출될 때까지, 또는 이를 준 호출이 실패할 때까지."
 
 #: docs/c/safety.md
 msgid "A transport (`kmip_transport`: `exchange`, `close`)"
-msgstr "전송(`kmip_transport`: `exchange`, `close`)"
+msgstr "전송 계층(`kmip_transport`: `exchange`, `close`)"
 
 #: docs/c/safety.md
 msgid "The thread that uses the client."
@@ -7711,7 +7711,7 @@ msgstr "`close`가 호출될 때까지: 마지막 호출입니다."
 
 #: docs/c/safety.md
 msgid "An asynchronous transport (`kmip_async_transport`: `exchange`, `close`)"
-msgstr "비동기 전송(`kmip_async_transport`: `exchange`, `close`)"
+msgstr "비동기 전송 계층(`kmip_async_transport`: `exchange`, `close`)"
 
 #: docs/c/safety.md
 msgid "The thread of the asynchronous pool; `close` also on the thread that frees or makes the pool."
@@ -7767,11 +7767,11 @@ msgstr "모두 지켜야 하는 것:"
 
 #: docs/c/safety.md
 msgid "**Do not free the object that is calling.** A completion function must not call `kmip_async_pool_free`, nor may a trace function, a request hook or a transport of that pool; a trace function must not free its client."
-msgstr "**호출하고 있는 객체를 해제하지 마세요.** 완료 함수는 `kmip_async_pool_free`를 호출해서는 안 되며, 그 풀의 추적 함수, 요청 훅, 전송도 마찬가지입니다. 추적 함수는 자신의 클라이언트를 해제해서는 안 됩니다."
+msgstr "**호출하고 있는 객체를 해제하지 마세요.** 완료 함수는 `kmip_async_pool_free`를 호출해서는 안 되며, 그 풀의 트레이스 함수, 요청 훅, 전송 계층도 마찬가지입니다. 트레이스 함수는 자신의 클라이언트를 해제해서는 안 됩니다."
 
 #: docs/c/safety.md
 msgid "**Do not use the client that is calling.** A trace function, a request hook or a transport is called in the middle of a request of that client."
-msgstr "**호출하고 있는 클라이언트를 사용하지 마세요.** 추적 함수, 요청 훅, 전송은 그 클라이언트의 요청 도중에 호출됩니다."
+msgstr "**호출하고 있는 클라이언트를 사용하지 마세요.** 트레이스 함수, 요청 훅, 전송 계층은 그 클라이언트의 요청 도중에 호출됩니다."
 
 #: docs/c/safety.md
 msgid "**Do not unwind through the library.** A C++ exception or a `longjmp` that leaves a callback crosses frames of Rust: that is undefined. Catch inside the callback."
@@ -7779,7 +7779,7 @@ msgstr "**라이브러리를 지나 되감기(unwind)하지 마세요.** 콜백�
 
 #: docs/c/safety.md
 msgid "**Return soon from a completion function**, and from the `exchange` of an asynchronous transport. The asynchronous pool has one thread: while a function runs on it, no other answer is delivered. Giving the pool another request from inside a completion is allowed, and is how one request follows another ([pools](1))."
-msgstr "**완료 함수에서,** 그리고 비동기 전송의 `exchange`에서 **빨리 반환하세요.** 비동기 풀에는 스레드가 하나이므로, 거기서 함수가 실행되는 동안 다른 응답은 전달되지 않습니다. 완료 함수 안에서 풀에 다른 요청을 주는 것은 허용되며, 한 요청이 다른 요청을 뒤따르는 방법입니다([풀](1))."
+msgstr "**완료 함수에서,** 그리고 비동기 전송 계층의 `exchange`에서 **빨리 반환하세요.** 비동기 풀에는 스레드가 하나이므로, 거기서 함수가 실행되는 동안 다른 응답은 전달되지 않습니다. 완료 함수 안에서 풀에 다른 요청을 주는 것은 허용되며, 한 요청이 다른 요청을 뒤따르는 방법입니다([풀](1))."
 
 #: docs/c/safety.md
 msgid "Every function that talks to a server blocks its thread until the answer arrives or the wait ends: `kmip_connect`, every `kmip_<operation>`, `kmip_send`, `kmip_batch_send`, `kmip_pool_get` when the pool is busy. Each read and each write waits at most `timeout_ms` (30 seconds unless told otherwise), so a call can take longer than one timeout: connecting, writing and reading are separate waits, and a retry starts again. `exchange_timeout_ms` bounds one whole exchange, writing the request and reading all of its response: 120 seconds by default; negative, no bound beyond `timeout_ms` for each read and write. To bound a whole call, keep it, use a `kmip_retry` of zero attempts, and set `connect_timeout_ms` too: opening again a connection that was lost happens before the exchange, outside `exchange_timeout_ms` ([timeouts](1))."
@@ -7819,7 +7819,7 @@ msgstr "`kmip_client_over`의 `kmip_client`"
 
 #: docs/c/safety.md
 msgid "The transport's `close` is called."
-msgstr "전송의 `close`가 호출됩니다."
+msgstr "전송 계층의 `close`가 호출됩니다."
 
 #: docs/c/safety.md
 msgid "A `kmip_async_pool` from `kmip_async_pool_over`"
@@ -7827,7 +7827,7 @@ msgstr "`kmip_async_pool_over`의 `kmip_async_pool`"
 
 #: docs/c/safety.md
 msgid "As any `kmip_async_pool`; the transport's `close` is called, unless it was."
-msgstr "다른 모든 `kmip_async_pool`과 같습니다. 전송의 `close`는 아직 호출되지 않았으면 호출됩니다."
+msgstr "다른 모든 `kmip_async_pool`과 같습니다. 전송 계층의 `close`는 아직 호출되지 않았으면 호출됩니다."
 
 #: docs/c/safety.md
 msgid "Its connections are closed, and the clients it lent: each is still to be freed, before or after."
@@ -7967,11 +7967,11 @@ msgstr "**메모리에서.** 라이브러리는 키 자료, 비밀번호, 암호
 
 #: docs/c/safety.md
 msgid "**In text.** A trace event, `kmip_request_preview` and `kmip_item_describe` show every Byte String and Big Integer as its size, and hide passwords. Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item."
-msgstr "**텍스트에서.** 추적의 이벤트, `kmip_request_preview`, `kmip_item_describe`는 모든 Byte String과 Big Integer를 크기로 보여 주고 비밀번호는 숨깁니다. 이름과 식별자는 보여 줍니다. 텍스트는 자신의 줄에 머뭅니다. 텍스트가 다른 항목처럼 보일 수 없도록, 줄 바꿈이나 다른 제어 문자는 이스케이프해서 씁니다(`\\n`)."
+msgstr "**텍스트에서.** 트레이스의 이벤트, `kmip_request_preview`, `kmip_item_describe`는 모든 Byte String과 Big Integer를 크기로 보여 주고 비밀번호는 숨깁니다. 이름과 식별자는 보여 줍니다. 텍스트는 자신의 줄에 머뭅니다. 텍스트가 다른 항목처럼 보일 수 없도록, 줄 바꿈이나 다른 제어 문자는 이스케이프해서 씁니다(`\\n`)."
 
 #: docs/c/safety.md
 msgid "**Complete, on purpose.** `raw_ttlv`, `raw_json` and `raw_xml` of a response, and what `kmip_item_encode` writes, have everything in them. So do `kmip_error_unread_answer` and `kmip_error_unread_answer_text`, when the program asked for an answer that cannot be read to be kept (`keep_unread_answer`, off by default): they are erased when the error is freed, and never in `kmip_error_message`, the hint, the detail, a trace or the library's logs, which show messages as a trace does ([diagnostics](1))."
-msgstr "**일부러 전부 보여 주는 것.** 응답의 `raw_ttlv`, `raw_json`, `raw_xml`과 `kmip_item_encode`가 쓰는 것에는 모든 것이 들어 있습니다. 읽을 수 없는 응답을 보관하라고 프로그램이 요청했을 때(`keep_unread_answer`, 기본적으로 꺼짐)의 `kmip_error_unread_answer`와 `kmip_error_unread_answer_text`도 그렇습니다. 이들은 오류를 해제할 때 지우며, `kmip_error_message`, 힌트, 세부 정보, 추적, 그리고 추적처럼 메시지를 보여 주는 라이브러리의 로그에는 절대 들어가지 않습니다([진단](1))."
+msgstr "**일부러 전부 보여 주는 것.** 응답의 `raw_ttlv`, `raw_json`, `raw_xml`과 `kmip_item_encode`가 쓰는 것에는 모든 것이 들어 있습니다. 읽을 수 없는 응답을 보관하라고 프로그램이 요청했을 때(`keep_unread_answer`, 기본적으로 꺼짐)의 `kmip_error_unread_answer`와 `kmip_error_unread_answer_text`도 그렇습니다. 이들은 오류를 해제할 때 지우며, `kmip_error_message`, 힌트, 세부 정보, 트레이스, 그리고 트레이스처럼 메시지를 보여 주는 라이브러리의 로그에는 절대 들어가지 않습니다([진단](1))."
 
 #: docs/c/stability.md
 msgid "Stability of the C ABI"
@@ -8115,7 +8115,7 @@ msgstr "KMIP가 태그와 값을 추가하는 대로 **상수가 추가될 수 �
 
 #: docs/c/stability.md
 msgid "**Events can be added.** A trace function should ignore a `kind` it does not know."
-msgstr "**이벤트가 추가될 수 있습니다.** 추적 함수는 모르는 `kind`를 무시하는 것이 좋습니다."
+msgstr "**이벤트가 추가될 수 있습니다.** 트레이스 함수는 모르는 `kind`를 무시하는 것이 좋습니다."
 
 #: docs/c/stability.md
 msgid "**The asynchronous pool and the probe are optional.** A library built without the first has none of the `kmip_async_*` functions, and a program that includes the header then defines `KMIP_NO_ASYNC`; without the second, none of `kmip_probe_*`, and the program defines `KMIP_NO_PROBE` ([building](1))."
@@ -8195,7 +8195,7 @@ msgstr "심볼 버전 스크립트, 또는 한 프로세스에 라이브러리�
 
 #: docs/c/bindings.md
 msgid "For binding authors"
-msgstr "바인딩 작성자를 위해"
+msgstr "바인딩 작성자를 위한 안내"
 
 #: docs/c/bindings.md
 msgid "Part of the [C guide](1). What a person who writes a binding of KMIPKit for another language needs to know of the ABI, beyond what a C programmer does."
@@ -8475,11 +8475,11 @@ msgstr "클라이언트나 풀을 해제할 때까지(1)."
 
 #: docs/c/bindings.md
 msgid "As a trace. With an asynchronous pool, also the thread inside `kmip_async_request_validate` or `kmip_async_request_preview`."
-msgstr "추적과 같음. 비동기 풀에서는 `kmip_async_request_validate`나 `kmip_async_request_preview` 안에 있는 스레드도."
+msgstr "트레이스와 같음. 비동기 풀에서는 `kmip_async_request_validate`나 `kmip_async_request_preview` 안에 있는 스레드도."
 
 #: docs/c/bindings.md
 msgid "As a trace (1)."
-msgstr "추적과 같음(1)."
+msgstr "트레이스와 같음(1)."
 
 #: docs/c/bindings.md
 msgid "The asynchronous pool's thread, once per request accepted."
@@ -8543,7 +8543,7 @@ msgstr "`kmip_envelope_seal_stream`이나 `kmip_envelope_open_stream` 안에 있
 
 #: docs/c/bindings.md
 msgid "A trace replaced with `kmip_async_pool_set_trace` stays valid until every request sent before that call returned has completed. A request hook replaced with `kmip_async_pool_set_request_hook`, also until the calls of `kmip_async_request_validate` and `kmip_async_request_preview` in progress have returned. A binding that does not count them keeps the old function until the pool is freed."
-msgstr "`kmip_async_pool_set_trace`로 대체된 추적은 그 호출이 반환하기 전에 보낸 모든 요청이 완료될 때까지 유효해야 합니다. `kmip_async_pool_set_request_hook`으로 대체된 요청 훅은 진행 중인 `kmip_async_request_validate`와 `kmip_async_request_preview` 호출이 반환할 때까지도 유효해야 합니다. 이를 세지 않는 바인딩은 풀을 해제할 때까지 이전 함수를 유지합니다."
+msgstr "`kmip_async_pool_set_trace`로 대체된 트레이스는 그 호출이 반환하기 전에 보낸 모든 요청이 완료될 때까지 유효해야 합니다. `kmip_async_pool_set_request_hook`으로 대체된 요청 훅은 진행 중인 `kmip_async_request_validate`와 `kmip_async_request_preview` 호출이 반환할 때까지도 유효해야 합니다. 이를 세지 않는 바인딩은 풀을 해제할 때까지 이전 함수를 유지합니다."
 
 #: docs/c/bindings.md
 msgid "The `kmip_async_reply` is the binding's until it gives it back, exactly once, from any thread, even after the pool was freed ([pools](1))."
@@ -8703,4 +8703,4 @@ msgstr "**문서.** 바인딩은 가이드의 코드를 확인합니다: Java와
 
 #: docs/c/bindings.md
 msgid "**Everything Rust can do.** A binding is complete or it is not done: every operation, setting, pool, batch, trace, vendor extension, the listener and the asynchronous pool."
-msgstr "**Rust가 할 수 있는 모든 것.** 바인딩은 완전하거나, 아니면 끝나지 않은 것입니다: 모든 작업, 설정, 풀, 배치, 추적, 벤더 확장, 리스너, 비동기 풀."
+msgstr "**Rust가 할 수 있는 모든 것.** 바인딩은 완전하거나, 아니면 끝나지 않은 것입니다: 모든 작업, 설정, 풀, 배치, 트레이스, 벤더 확장, 리스너, 비동기 풀."

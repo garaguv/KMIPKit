@@ -4679,7 +4679,7 @@ msgstr "사람이 읽을 수 있도록 전체를 한 문장으로 나타낸 것.
 
 #: docs/c/options.md
 msgid "Tracing and diagnostics"
-msgstr "추적과 진단"
+msgstr "트레이스와 진단"
 
 #: docs/c/options.md
 msgid "Null"
@@ -6747,7 +6747,7 @@ msgstr "오류 종류"
 
 #: docs/java/stability.md
 msgid "An event of the trace"
-msgstr "추적의 이벤트"
+msgstr "트레이스의 이벤트"
 
 #: docs/java/stability.md
 msgid "A setting"
