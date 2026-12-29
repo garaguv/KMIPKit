@@ -3683,7 +3683,7 @@ msgstr "Сколько может длиться всё рукопожатие T
 
 #: docs/go/settings.md
 msgid "0: 120 seconds, or `Timeout` if that is longer; none if that is off"
-msgstr ""
+msgstr "0: 120 секунд или `Timeout`, если он больше; если он выключен — без ограничения"
 
 #: docs/go/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `StatusTimeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond `Timeout` for each read and write. From 1.2.0 on."
@@ -4635,7 +4635,7 @@ msgstr "`ProbeObservation` — это [что-то ещё, на что он по
 
 #: docs/go/probe.md
 msgid "`ProbeObject` has the `UniqueIdentifier`, the `Name` and the `Kind` of the object, what the server answered to *Destroy* (`Destroyed`), and what `Remains` of it, in words in `RemainsText`:"
-msgstr ""
+msgstr "В `ProbeObject` есть `UniqueIdentifier`, `Name` и `Kind` объекта, что сервер ответил на *Destroy* (`Destroyed`), и что от него осталось (`Remains`), словами — в `RemainsText`:"
 
 #: docs/go/probe.md
 msgid "Whatever ends the run, its objects are destroyed before `Probe` returns. It can be asked at any moment: [the rule is that of every language](1)."

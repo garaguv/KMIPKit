@@ -4491,7 +4491,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "A `ProbeStop` ([below](1))."
-msgstr ""
+msgstr "`ProbeStop` ([ниже](1))."
 
 #: docs/python/probe.md
 msgid "Only Ctrl-C stops it."
@@ -4511,7 +4511,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "`ProbeObject` has the `unique_identifier`, the `name` and the `kind` of the object, what the server answered to *Destroy* (`destroyed`), and what `remains` of it, in words in `remains_text`:"
-msgstr ""
+msgstr "В `ProbeObject` есть `unique_identifier`, `name` и `kind` объекта, что сервер ответил на *Destroy* (`destroyed`), и что от него осталось (`remains`), словами — в `remains_text`:"
 
 #: docs/python/probe.md
 msgid "A number a newer library gives and this package does not know stays a number."
