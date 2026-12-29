@@ -2403,7 +2403,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Perhaps (nothing, from `Accept`, or if it was the connection or its TLS handshake that took too long: `NothingWasSent`)."
-msgstr ""
+msgstr "Peut-être (rien, de `Accept`, ou si c'est la connexion ou sa négociation TLS qui a pris trop de temps : `NothingWasSent`)."
 
 #: docs/go/errors.md
 msgid "What arrived is not a valid KMIP response to the request: invalid TTLV, JSON or XML that is not KMIP in that encoding, or an attribute that is not as KMIP defines it ([troubleshooting](1)), or a response about another object than the one the request named ([troubleshooting](2); `IdentifierCheck: kmipkit.IdentifierCheckOff` stops the comparison, [settings](3)). Also a signature that the public key does not verify (`JWSKey`, `SigningKey`), and a key that was not wrapped as `BYOKWrap` asked."
