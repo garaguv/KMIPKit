@@ -3983,7 +3983,7 @@ msgstr ""
 
 #: docs/node/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `jwkSet` makes it, and `key.jwk` is the JSON Web Key of one alone:"
-msgstr ""
+msgstr "Was das Programm unter `/.well-known/jwks.json` antwortet: der Schlüssel, der signiert, und die anderen, die noch oder schon veröffentlicht sind. `jwkSet` erzeugt es, und `key.jwk` ist der JSON Web Key eines einzelnen:"
 
 #: docs/node/jwt.md
 msgid "Publish it over HTTPS: whoever can change what that address answers can sign tokens."
