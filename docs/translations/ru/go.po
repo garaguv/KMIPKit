@@ -4275,7 +4275,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "The pool cannot open the transport again: after a failure every request fails with `StatusConnection` without sending anything. Make a new pool over a new transport."
-msgstr ""
+msgstr "Открыть транспорт снова пул не может: после сбоя каждый запрос завершается с `StatusConnection`, ничего не отправив. Создайте новый пул поверх нового транспорта."
 
 #: docs/go/concurrency.md
 msgid "The `AsyncPool` exists only when the native library was built with its asynchronous pool (the default) and the package without the tag `kmipkit_no_async` ([build tags](1)). The background, and how it compares with the other languages, is in [connections.md](2)."

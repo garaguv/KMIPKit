@@ -1531,7 +1531,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "`KmipError.kind` ([exceptions](1))"
-msgstr ""
+msgstr "`KmipError.kind` ([исключения](1))"
 
 #: docs/python/requests.md
 msgid "`Version.V2_0`, `Version.V2_1`, `Version.V3_0`: the major in the high byte, the minor in the low (`0x0201`); `str()` writes `2.1`, and a version the library does not speak (`Version(0x0104)`, `1.4`) is one too"
@@ -1591,7 +1591,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "`KmipError.origin` ([exceptions](1))"
-msgstr ""
+msgstr "`KmipError.origin` ([исключения](1))"
 
 #: docs/python/requests.md
 msgid "`ErrorValues.ttlv_problem` ([exceptions](1)). From 1.4.0 on"

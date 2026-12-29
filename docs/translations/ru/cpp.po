@@ -2279,7 +2279,7 @@ msgstr ""
 
 #: docs/cpp/request-hook.md
 msgid "`pool.set_request_hook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPool::over`, without options, gets a hook."
-msgstr ""
+msgstr "У `AsyncPool` то же делает `pool.set_request_hook(hook)`, во время выполнения запросов ([изменение пула](1)): так получает хук пул, созданный через `AsyncPool::over`, без параметров."
 
 #: docs/cpp/request-hook.md
 msgid "The rules in C++"
