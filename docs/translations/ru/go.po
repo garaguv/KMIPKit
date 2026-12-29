@@ -3863,7 +3863,7 @@ msgstr "Читает только формы, которые определяю�
 
 #: docs/go/settings.md
 msgid "`settings.Naming(\"Cosmian KMS\")`, of the `Settings` that `client.Settings()` gives, gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
-msgstr ""
+msgstr "`settings.Naming(\"Cosmian KMS\")` у `Settings`, которые даёт `client.Settings()`, даёт тот вариант, с которым запись и чтение идут так же, как у клиента, по его настройкам, с продуктами, имена которых понимаются. Начиная с 1.6.0."
 
 #: docs/go/settings.md
 msgid "What printing shows"
