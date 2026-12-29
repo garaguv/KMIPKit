@@ -903,7 +903,7 @@ msgstr "Para `profiles`: a porta do segundo servidor, em `KMIP_HOST`, e se ele f
 
 #: bindings/go/examples/README.md
 msgid "For `profiles`: a profile to load first, from a file in [the format of a profile](1) (`kmipkit.LoadProfileFile`), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "Para `profiles`: um perfil a carregar antes, de um arquivo no [formato de um perfil](1) (`kmipkit.LoadProfileFile`), que `KMIP_PROFILE` pode então nomear."
 
 #: bindings/go/examples/README.md
 msgid "`quickstart` and `listener` read only the variables they need; the second reads its own:"
@@ -927,7 +927,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "[`internal/common`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
-msgstr ""
+msgstr "[`internal/common`](1) contém o que eles compartilham (ler essas variáveis, informar um erro, criar uma chave, remover um objeto); não é um exemplo."
 
 #: bindings/go/examples/README.md
 msgid "All pass; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). `quickstart`, `batch` and `listener` did not exist yet."
@@ -1079,7 +1079,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `StatusConfiguration` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`MinimumTLSVersion: kmipkit.TLS13`), and check the group agreed on (`client.TLSDetails()`)."
-msgstr ""
+msgstr "**Um grupo híbrido precisa do OpenSSL 3.5 ou posterior**, deste lado, e de um servidor cujo TLS tenha os híbridos de ML-KEM. Um nome que este OpenSSL não tem é um erro do tipo `StatusConfiguration` ao conectar. Só com grupos híbridos, um servidor que não tem nenhum deles recusa o TLS 1.3; mas o TLS 1.2, permitido por padrão, ainda pode combinar uma troca de chaves sem nenhum grupo (RSA, Diffie-Hellman de corpo finito), que não é pós-quântica. Para exigir um grupo híbrido, defina também o mínimo como TLS 1.3 (`MinimumTLSVersion: kmipkit.TLS13`), e verifique o grupo combinado (`client.TLSDetails()`)."
 
 #: docs/go/connecting.md
 msgid "An `AsyncPool` has it too (`pool.TLSDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
@@ -1319,7 +1319,7 @@ msgstr "A maior requisição que `Receive` pode entregar, e seu aninhamento mais
 
 #: docs/go/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.MessageLength(header, 0)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "Um transporte sobre um fluxo lê os primeiros 8 bytes da resposta, pergunta a `kmipkit.MessageLength(header, 0)` qual é o comprimento da mensagem inteira, e lê o resto. Falha se o que chegou não é o começo de uma mensagem KMIP, ou se a mensagem é maior que o limite que lhe é dado (16 MiB sem um). A partir da 1.4.0."
 
 #: docs/go/connecting.md
 msgid "The same `Transport` serves an `AsyncPool`, with `kmipkit.AsyncPoolOver`. The pool keeps the time of each call itself, and tells it to `LimitNextExchange`, whose result does not matter there: [over a transport of your own](1)."
@@ -2275,7 +2275,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Field of `Error`"
-msgstr ""
+msgstr "Campo de `Error`"
 
 #: docs/go/errors.md
 msgid "What happened, as text for a person. It starts with `KMIP server: ` or `KMIPKit: `, where it comes from. The library writes it for every language; the binding puts the Go names in it (`Client.Locate`, `Options.Timeout`, a field of a request such as `ObjectType`, `Encoding*` for any `Encoding`). What the server wrote is never changed."

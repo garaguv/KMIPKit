@@ -4925,7 +4925,7 @@ msgstr ""
 
 #: docs/c/options.md
 msgid "Field of `kmip_profile_entry`"
-msgstr ""
+msgstr "Campo de `kmip_profile_entry`"
 
 #: docs/c/options.md
 msgid "`sizeof(kmip_profile_entry)` of the library that made it, set by the library: a field added in a later release is there only if `size` reaches it."
@@ -5989,7 +5989,7 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "Field of `kmip_listener_options`"
-msgstr ""
+msgstr "Campo de `kmip_listener_options`"
 
 #: docs/c/server-requests.md
 msgid "Where to listen: `\"0.0.0.0:5696\"`. Port 0 lets the system choose; `kmip_listener_port` says which it chose."
@@ -6517,7 +6517,7 @@ msgstr ""
 
 #: docs/c/vendors.md
 msgid "Field of `kmip_vendor`"
-msgstr ""
+msgstr "Campo de `kmip_vendor`"
 
 #: docs/c/vendors.md
 msgid "`sizeof(kmip_vendor)`, as `KMIP_VENDOR_INIT` sets it; in a list, the same in every element (the library steps through the array by it). 0 is `KMIP_STATUS_INVALID_ARGUMENT`."
@@ -6541,7 +6541,7 @@ msgstr ""
 
 #: docs/c/vendors.md
 msgid "Field of `kmip_options`"
-msgstr ""
+msgstr "Campo de `kmip_options`"
 
 #: docs/c/vendors.md
 msgid "The products whose own names are read, besides those of KMIP."
@@ -6731,7 +6731,7 @@ msgstr ""
 
 #: docs/c/diagnostics.md
 msgid "Field of `kmip_event`"
-msgstr ""
+msgstr "Campo de `kmip_event`"
 
 #: docs/c/diagnostics.md
 msgid "Set for"

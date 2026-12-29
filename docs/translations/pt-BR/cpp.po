@@ -479,7 +479,7 @@ msgstr ""
 
 #: bindings/cpp/examples/README.md
 msgid "A setting of a program that comes from the KMS, read once when it starts: [`config_secret.hpp`](1) has the function to copy ([the guide](2)). From 1.5.0 on"
-msgstr ""
+msgstr "Uma configuração de um programa que vem do KMS, lida uma vez quando ele inicia: [`config_secret.hpp`](1) tem a função a copiar ([o guia](2)). A partir da 1.5.0"
 
 #: bindings/cpp/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints"
@@ -755,7 +755,7 @@ msgstr ""
 
 #: docs/cpp/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit::message_length(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "Um transporte sobre um fluxo lê os primeiros 8 bytes da resposta, pergunta a `kmipkit::message_length(header)` qual é o comprimento da mensagem inteira, e lê o resto. Falha se o que chegou não é o começo de uma mensagem KMIP, ou se a mensagem é maior que o limite que lhe é dado (16 MiB sem um). A partir da 1.4.0."
 
 #: docs/cpp/connecting.md
 msgid "For an `AsyncPool` there is `kmipkit::AsyncTransport`, which does not block a thread, with the same `encoding()` and `tls_details()`. The pool keeps the time of each call itself, and tells it to `limit_next_exchange(timeout)`, which returns nothing here: [over a transport of your own](1)."
@@ -839,7 +839,7 @@ msgstr ""
 
 #: docs/cpp/requests.md
 msgid "Identifiers (`Id`)"
-msgstr ""
+msgstr "Identificadores (`Id`)"
 
 #: docs/cpp/requests.md
 msgid "KMIP identifies objects by text string, by placeholder (inside a batch), by batch item index, or, in KMIP 3.0, by name/reference:"
@@ -1907,7 +1907,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "Or `PerRequest`: a connection opened and closed for each request."
-msgstr ""
+msgstr "Ou `PerRequest`: uma conexão aberta e fechada para cada requisição."
 
 #: docs/cpp/settings.md
 msgid "once, for the operations that only read"
@@ -2563,7 +2563,7 @@ msgstr ""
 
 #: docs/cpp/probe.md
 msgid "Field of `ProbeOptions`"
-msgstr ""
+msgstr "Campo de `ProbeOptions`"
 
 #: docs/cpp/probe.md
 msgid "The host, TLS, the waiting, `max_message_size`, `max_depth`, the credentials, and in `versions` the versions to measure."
@@ -2801,7 +2801,7 @@ msgstr ""
 
 #: docs/cpp/diagnostics.md
 msgid "Field of `TraceEvent`"
-msgstr ""
+msgstr "Campo de `TraceEvent`"
 
 #: docs/cpp/diagnostics.md
 msgid "In which `EventKind`"

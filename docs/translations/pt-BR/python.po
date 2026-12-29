@@ -711,7 +711,7 @@ msgstr ""
 
 #: bindings/python/examples/README.md
 msgid "[`_common.py`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
-msgstr ""
+msgstr "[`_common.py`](1) contém o que eles compartilham (ler essas variáveis, informar um erro, criar uma chave, remover um objeto); não é um exemplo."
 
 #: bindings/python/examples/README.md
 msgid "A connection is a `Client`, used in a `with` block: it is closed when the block ends (and, failing that, when it is garbage collected)."
@@ -1135,7 +1135,7 @@ msgstr "`max_message_size` e `max_depth`"
 
 #: docs/python/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.message_length(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "Um transporte sobre um fluxo lê os primeiros 8 bytes da resposta, pergunta a `kmipkit.message_length(header)` qual é o comprimento da mensagem inteira, e lê o resto. Falha se o que chegou não é o começo de uma mensagem KMIP, ou se a mensagem é maior que o limite que lhe é dado (16 MiB sem um). A partir da 1.4.0."
 
 #: docs/python/connecting.md
 msgid "For an `AsyncPool` there is `AsyncTransport`, whose `exchange` is a coroutine, with the same `encoding` and `tls_details`. The pool keeps the time of each call itself, and tells it to `limit_next_exchange(timeout_ms)`, which returns nothing here: [over a transport of your own](1)."

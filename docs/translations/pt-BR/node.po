@@ -631,7 +631,7 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "[`_common.ts`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
-msgstr ""
+msgstr "[`_common.ts`](1) contém o que eles compartilham (ler essas variáveis, informar um erro, criar uma chave, remover um objeto); não é um exemplo."
 
 #: bindings/node/examples/README.md
 msgid "A connection is a `Client`, closed in a `finally`. With a version of Node.js that reads it (24 and later) or a compiler, `await using client = await Client.connect(options)` does the same in one line."
@@ -1087,7 +1087,7 @@ msgstr "`maxMessageSize` e `maxDepth`"
 
 #: docs/node/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `messageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "Um transporte sobre um fluxo lê os primeiros 8 bytes da resposta, pergunta a `messageLength(header)` qual é o comprimento da mensagem inteira, e lê o resto. Falha se o que chegou não é o começo de uma mensagem KMIP, ou se a mensagem é maior que o limite que lhe é dado (16 MiB sem um). A partir da 1.4.0."
 
 #: docs/node/connecting.md
 msgid "`AsyncPool.over(transport, version)` is the same for a pool, whose requests then go one after the other."
@@ -1491,7 +1491,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "Field of `Call`"
-msgstr ""
+msgstr "Campo de `Call`"
 
 #: docs/node/requests.md
 msgid "nothing is said, which a server takes as Prohibited"
