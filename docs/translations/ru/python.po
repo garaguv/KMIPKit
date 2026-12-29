@@ -5607,7 +5607,7 @@ msgstr ""
 
 #: docs/python/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `setting` and `value`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
-msgstr ""
+msgstr "Из того, что даёт [зонд](1), решайте по `ProbeOutcome`, `ProbeRemains`, `ProbeExit` и именам в `setting` и `value`. Его тексты, отчёт и то, что печатает команда, — для людей и меняются от версии к версии ([что может измениться](2))."
 
 #: docs/python/stability.md
 msgid "Nothing: a response gives plain `int`s, so a number with no member yet is received as it is, and `value_name` returns `None` for it."

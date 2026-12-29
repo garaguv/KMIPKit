@@ -5767,152 +5767,152 @@ msgstr "Самая старая Java"
 
 #: docs/java/stability.md
 msgid "22: the build refuses an older JDK (the enforcer rule of `pom.xml`), and CI runs every test on 22 and on 25 ([where it is tested](1))."
-msgstr ""
+msgstr "22: более старый JDK отклоняет сборка (правило enforcer в `pom.xml`), а CI запускает все тесты на 22 и на 25 ([где это тестируется](1))."
 
 #: docs/java/stability.md
 msgid "No dependency that a program gets"
-msgstr ""
+msgstr "Ни одной зависимости, которую получает программа"
 
 #: docs/java/stability.md
 msgid "The jar uses `java.base`. The only dependency of its `pom.xml` is optional: the OpenTelemetry API, which a program that uses [`Telemetry`](1) adds itself. Another would be a change of `pom.xml` that a reviewer sees."
-msgstr ""
+msgstr "Jar использует `java.base`. Единственная зависимость в его `pom.xml` необязательна: API OpenTelemetry, который программа, использующая [`Telemetry`](1), добавляет сама. Ещё одна была бы изменением `pom.xml`, которое видно при ревью."
 
 #: docs/java/stability.md
 msgid "The Maven coordinates"
-msgstr ""
+msgstr "Координаты Maven"
 
 #: docs/java/stability.md
 msgid "`io.github.kmipkit:kmipkit:<version>`, and the Java package `io.github.kmipkit` (with `io.github.kmipkit.spec`, `io.github.kmipkit.types`, `io.github.kmipkit.vendors` and `io.github.kmipkit.telemetry`), which is also the name of the automatic module."
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit:<version>` и пакет Java `io.github.kmipkit` (с `io.github.kmipkit.spec`, `io.github.kmipkit.types`, `io.github.kmipkit.vendors` и `io.github.kmipkit.telemetry`), это же и имя автоматического модуля."
 
 #: docs/java/stability.md
 msgid "**They are expected to move.** `io.github.kmipkit` is the namespace that the GitHub organisation `KMIPKit` gives on Maven Central, without a domain. When the project has a domain of its own, the group id and the Java package move to it:"
-msgstr ""
+msgstr "**Предполагается, что они изменятся.** `io.github.kmipkit` — это пространство имён, которое в Maven Central даёт организация `KMIPKit` на GitHub, без домена. Когда у проекта будет собственный домен, group id и пакет Java перейдут на него:"
 
 #: docs/java/stability.md
 msgid "in a **MAJOR** release of the Java binding (a program has to change its imports and its dependency), announced in its [changelog](1) before it is made;"
-msgstr ""
+msgstr "в релизе **MAJOR** биндинга Java (программе придётся изменить импорты и зависимость), о котором заранее объявят в его [журнале изменений](1);"
 
 #: docs/java/stability.md
 msgid "with a **relocation pom** published under the old coordinates, so that Maven and Gradle tell whoever asks for `io.github.kmipkit:kmipkit` where the new artifact is."
-msgstr ""
+msgstr "с **relocation pom**, опубликованным под старыми координатами, чтобы Maven и Gradle сказали тому, кто запрашивает `io.github.kmipkit:kmipkit`, где новый артефакт."
 
 #: docs/java/stability.md
 msgid "No domain has been chosen, and there is no date. Until then the coordinates and the package do not change."
-msgstr ""
+msgstr "Домен не выбран, и даты нет. До тех пор координаты и пакет не меняются."
 
 #: docs/java/stability.md
 msgid "Everything public of the jar stays as it is until a MAJOR release: the names of classes and methods, what a setter takes, what a response gives. A MINOR release adds to it, in the ways below."
-msgstr ""
+msgstr "Всё публичное в jar остаётся прежним до релиза MAJOR: имена классов и методов, что принимает метод, что даёт ответ. Релиз MINOR добавляет к этому, следующими способами."
 
 #: docs/java/stability.md
 msgid "The generated classes follow the C header. A field added to an operation there is one more setter of its request, which breaks nothing, and one more component of its response record, which breaks code that calls the record's constructor or takes it apart with a record pattern (`if (response instanceof GetResponse(var a, var b, ...))`). Read responses with their accessors, `response.uniqueIdentifier()`, and such a change passes unseen. A new KMIP version that adds a field is a MINOR release of the jar, so this is the one change of a MINOR that such code has to follow. The records written by hand may grow too, at their end and with the constructor they had: 1.2.0 adds components to `Event` and, in kmipkit-agility, to `InventoryKey` and `Inventory`."
-msgstr ""
+msgstr "Сгенерированные классы следуют заголовочному файлу C. Поле, добавленное там в операцию, — это ещё один метод её запроса, что не ломает ничего, и ещё один компонент record её ответа, что ломает код, который вызывает конструктор record или разбирает его шаблоном (`if (response instanceof GetResponse(var a, var b, ...))`). Читайте ответы методами доступа, `response.uniqueIdentifier()`, и такое изменение пройдёт незамеченным. Новая версия KMIP, которая добавляет поле, — это релиз MINOR для jar, поэтому это единственное изменение MINOR, за которым такому коду приходится следить. Написанные вручную record тоже могут расти, в конце и с сохранением прежнего конструктора: 1.2.0 добавляет компоненты в `Event` и, в kmipkit-agility, в `InventoryKey` и `Inventory`."
 
 #: docs/java/stability.md
 msgid "`io.github.kmipkit.NativeLibraries` is public only so that the jar of kmipkit-agility can load its library as the core's does: it is not part of the interface and may change in any release. What is stable of the library inside the jar (from 1.1.0 on) is how to choose it: `KMIPKIT_OPENSSL`, `-Dkmipkit.openssl`, `-Dkmipkit.library.extractDir`, and that a library named or installed comes first ([installing](1)); where in the jar it is, and its file names, are not."
-msgstr ""
+msgstr "`io.github.kmipkit.NativeLibraries` публичен только для того, чтобы jar kmipkit-agility мог загрузить свою библиотеку так же, как основной: частью интерфейса он не является и может измениться в любом релизе. В библиотеке внутри jar (начиная с 1.1.0) стабильно то, как её выбирают: `KMIPKIT_OPENSSL`, `-Dkmipkit.openssl`, `-Dkmipkit.library.extractDir` и то, что названная или установленная библиотека идёт первой ([установка](1)); где она находится в jar и как называются её файлы — нет."
 
 #: docs/java/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `setting()` and `value()`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
-msgstr ""
+msgstr "Из того, что даёт [зонд](1), решайте по `ProbeOutcome`, `ProbeRemains`, `ProbeExit` и именам в `setting()` и `value()`. Его тексты, отчёт и то, что печатает команда, — для людей и меняются от версии к версии ([что может измениться](2))."
 
 #: docs/java/stability.md
 msgid "Nothing: enumerations are `int`, so a value the jar has no constant for is sent and received as it is, and `Kmip.valueName` returns null for it."
-msgstr ""
+msgstr "Ничего: перечисления — это `int`, поэтому значение, для которого в jar нет константы, отправляется и принимается как есть, а `Kmip.valueName` возвращает для него null."
 
 #: docs/java/stability.md
 msgid "`ErrorKind` is a Java `enum`. A kind of a newer native library that this jar does not know is read as `INTERNAL`. A `switch` over `kind()` with a `default` keeps compiling when a jar adds a constant; one without needs a new case."
-msgstr ""
+msgstr "`ErrorKind` — это `enum` из Java. Вид из более новой нативной библиотеки, которого этот jar не знает, читается как `INTERNAL`. `switch` по `kind()` с `default` продолжает компилироваться, когда jar добавляет константу; без него нужен новый case."
 
 #: docs/java/stability.md
 msgid "The text of an exception"
-msgstr ""
+msgstr "Текст исключения"
 
 #: docs/java/stability.md
 msgid "`getMessage()`, `hint()`, `detail()` and the lines of the logs are for people, and change between versions: decide by the class, `kind()` and `resultReason()`."
-msgstr ""
+msgstr "`getMessage()`, `hint()`, `detail()` и строки логов — для людей и меняются от версии к версии: решайте по классу, `kind()` и `resultReason()`."
 
 #: docs/java/stability.md
 msgid "What the probe found (`ProbeOutcome`, `ProbeRemains`, `ProbeExit`)"
-msgstr ""
+msgstr "Что нашёл зонд (`ProbeOutcome`, `ProbeRemains`, `ProbeExit`)"
 
 #: docs/java/stability.md
 msgid "A number of a newer native library that this jar does not know is kept, in `number()`. They are classes with constants, not `enum`s, so a `switch` is over `number()`."
-msgstr ""
+msgstr "Число из более новой нативной библиотеки, которого этот jar не знает, сохраняется в `number()`. Это классы с константами, а не `enum`, поэтому `switch` пишут по `number()`."
 
 #: docs/java/stability.md
 msgid "A kind of a newer native library is `EventKind.OTHER`, with its `text()`. A newer jar adds constants (`CALL` and `POOL_WAITED` in 1.2.0), and a trace receives them: a `switch` over `kind()` needs a `default` that ignores what it does not know."
-msgstr ""
+msgstr "Вид из более новой нативной библиотеки — это `EventKind.OTHER`, с его `text()`. Более новый jar добавляет константы (`CALL` и `POOL_WAITED` в 1.2.0), и трассировка их получает: в `switch` по `kind()` нужен `default`, который пропускает то, чего не знает."
 
 #: docs/java/stability.md
 msgid "A new setter of `ClientOptions`. A setting not set is the library's default."
-msgstr ""
+msgstr "Новый метод `ClientOptions`. Для незаданной настройки действует значение библиотеки по умолчанию."
 
 #: docs/java/stability.md
 msgid "A [shortcut](1) or a method of one"
-msgstr ""
+msgstr "[Краткий вызов](1) или его метод"
 
 #: docs/java/stability.md
 msgid "Nothing: a start is a new method of `Shortcuts` and `AsyncShortcuts`, which no class outside the binding can implement (they are sealed), and a refinement a new method of its class."
-msgstr ""
+msgstr "Ничего: начало — это новый метод `Shortcuts` и `AsyncShortcuts`, которые не может реализовать ни один класс вне биндинга (они запечатаны, sealed), а уточнение — новый метод его класса."
 
 #: docs/java/stability.md
 msgid "The JVM"
-msgstr ""
+msgstr "JVM"
 
 #: docs/java/stability.md
 msgid "Final since Java 22 (JEP 454): nothing of the binding uses a preview or incubator API."
-msgstr ""
+msgstr "Окончателен начиная с Java 22 (JEP 454): биндинг не использует ни одного preview или incubator API."
 
 #: docs/java/stability.md
 msgid "Without it, Java 22 to 25 warn. Java has said that a future release will refuse instead (JEP 472); the flag is what keeps a program working then ([native access](1))."
-msgstr ""
+msgstr "Без него Java от 22 до 25 предупреждает. В Java объявлено, что одна из будущих версий будет вместо этого отказывать (JEP 472); с этим флагом программа тогда продолжит работать ([нативный доступ](1))."
 
 #: docs/java/stability.md
 msgid "A native call pins its virtual thread in every Java so far ([virtual threads](1)). If a later Java changes that, the binding needs no change to benefit."
-msgstr ""
+msgstr "Нативный вызов закрепляет свой виртуальный поток во всех вышедших версиях Java ([виртуальные потоки](1)). Если более поздняя Java это изменит, биндингу для этого ничего менять не нужно."
 
 #: docs/java/stability.md
 msgid "Not decided: there is no policy, such as \"the last two long-term-support releases\". Raising it changes `maven.compiler.release` and the enforcer rule, so the build says so."
-msgstr ""
+msgstr "Не решено: правила вроде «два последних выпуска с долгосрочной поддержкой» нет. Повышение меняет `maven.compiler.release` и правило enforcer, поэтому о нём скажет сборка."
 
 #: docs/java/stability.md
 msgid "Read the changelog of the Java binding between the two versions, and that of the C library if its release changes too."
-msgstr ""
+msgstr "Прочитайте журнал изменений биндинга Java между двумя версиями, а если меняется и релиз библиотеки C, то и её журнал."
 
 #: docs/java/stability.md
 msgid "Change the version of the dependency. The compiler finds what was renamed. What it cannot find is a change of behaviour, and those are the entries to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "Измените версию зависимости. То, что переименовано, найдёт компилятор. Он не может найти изменение поведения, и читать нужно именно такие записи: значение по умолчанию, что повторяется, что проверяется."
 
 #: docs/java/stability.md
 msgid "A new jar may need a newer `kmipkit_c`: the release that has the jar has that library too, and says its ABI. A newer release of `kmipkit_c` of the same ABI can replace the library alone: that is how a fix of the library reaches a program ([releases](1))."
-msgstr ""
+msgstr "Новому jar может понадобиться более новая `kmipkit_c`: в том релизе, где есть jar, есть и эта библиотека, и он говорит её ABI. Более новый релиз `kmipkit_c` с тем же ABI может заменить одну библиотеку: так до программы доходит исправление в библиотеке ([релизы](1))."
 
 #: docs/java/stability.md
 msgid "**A program built from commits of `main`** stays at one commit and writes down which; to move, it reads `git log <old>..<new> -- bindings/java crates/kmipkit-ffi crates/kmipkit`, builds both parts again from the new commit, and deploys the new jar and the new native library together, never one of them alone ([when native code fails](1))."
-msgstr ""
+msgstr "**Программа, собранная из commit в `main`**, остаётся на одном commit и записывает, на каком; чтобы перейти, она читает `git log <old>..<new> -- bindings/java crates/kmipkit-ffi crates/kmipkit`, снова собирает обе части из нового commit и развёртывает новый jar и новую нативную библиотеку вместе, никогда не одну из них ([когда сбой происходит в нативном коде](1))."
 
 #: docs/java/stability.md
 msgid "A hosted Javadoc web site: the Javadoc is the `-javadoc.jar` on Maven Central, or built from a clone."
-msgstr ""
+msgstr "Сайт с Javadoc: Javadoc — это `-javadoc.jar` в Maven Central или собранный из клона."
 
 #: docs/java/stability.md
 msgid "A native library inside the jar for a platform the C release has no archive for (Linux on musl, 32-bit systems, Windows on arm64): it is built from source there ([building from source](1))."
-msgstr ""
+msgstr "Нативная библиотека внутри jar для платформы, для которой в релизе C нет архива (Linux с musl, 32-битные системы, Windows на arm64): там её собирают из исходного кода ([сборка из исходного кода](1))."
 
 #: docs/java/stability.md
 msgid "A check, when loading, that the native library is the very build the jar was made with: the jar checks the ABI, not the release ([the library and the jar](1))."
-msgstr ""
+msgstr "Проверка при загрузке, что нативная библиотека — та самая сборка, с которой сделан jar: jar проверяет ABI, а не релиз ([библиотека и jar](1))."
 
 #: docs/java/stability.md
 msgid "No tool in CI compares the Java interface between commits."
-msgstr ""
+msgstr "Ни один инструмент в CI не сравнивает интерфейс Java между commit."
 
 #: docs/java/stability.md
 msgid "A policy for raising the minimum Java."
-msgstr ""
+msgstr "Правило повышения минимальной версии Java."
 
 #: docs/java/stability.md
 msgid "A recipe for publishing the jar to an organisation's repository manager."
-msgstr ""
+msgstr "Рецепт публикации jar в менеджере репозиториев организации."
