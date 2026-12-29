@@ -6747,7 +6747,7 @@ msgstr "오류 종류"
 
 #: docs/java/stability.md
 msgid "An event of the trace"
-msgstr "트레이스의 이벤트"
+msgstr "추적의 이벤트"
 
 #: docs/java/stability.md
 msgid "A setting"
