@@ -1399,7 +1399,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`error.kind` ([errors](1))"
-msgstr ""
+msgstr "`error.kind` ([ошибки](1))"
 
 #: docs/node/requests.md
 msgid "`V2_0`, `V2_1`, `V3_0`: the major in the high byte, the minor in the low (`0x0201`)"
@@ -3499,11 +3499,11 @@ msgstr ""
 
 #: docs/node/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `loadVendor` reads for the rest of the program (`loadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Продукт, которого в библиотеке нет, описывают в файле, `vendor.yaml` в [формате собственных таблиц библиотеки](1), который `loadVendor` читает до конца работы программы (`loadVendorText` — его текст). С этого момента библиотека принимает имя этого продукта везде, где принимает имя продукта:"
 
 #: docs/node/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `vendorValue(acme, vendorTag(acme, 'RackColor'), 'DarkRed')`. From 1.6.0 on."
-msgstr ""
+msgstr "У собственного перечисления продукта — имя его тега, и его значения запрашивают с этим тегом, как значения KMIP — с тегом KMIP: `vendorValue(acme, vendorTag(acme, 'RackColor'), 'DarkRed')`. Начиная с 1.6.0."
 
 #: docs/node/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.addOperation`, whose answer `BatchResults.get` gives. From 1.4.0 on. Both take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
