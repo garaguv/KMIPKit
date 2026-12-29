@@ -2659,7 +2659,7 @@ msgstr "*Maximum Response Size*: сколько байт TTLV самое бол�
 
 #: docs/node/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `timeStampAt`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW` или `TimeStamp.AT` с `timeStampAt`."
 
 #: docs/node/settings.md
 msgid "What `item.encode` and `Item.decode` take for JSON and XML; `true` means:"

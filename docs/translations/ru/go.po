@@ -3627,7 +3627,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReasonResponseTooLarge`). It is never taken from `Options.MaxMessageSize`, which is what the library reads. 0 is not given."
-msgstr ""
+msgstr "*Maximum Response Size*: сколько самое большее байт TTLV может принять программа. Сервер, ответ которого был бы больше, вместо этого отказывает (`ResultReasonResponseTooLarge`). Никогда не берётся из `Options.MaxMessageSize`, то есть из того, что читает библиотека. 0 — не указывать."
 
 #: docs/go/settings.md
 msgid "*Time Stamp*: `TimeStampOmitted`, `TimeStampNow`, or `TimeStampAt` with the field `TimeStampAt`."
@@ -3899,11 +3899,11 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.AnyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is a `StatusInvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Сервер выполняет запросы в том порядке, в каком их добавили. `Batch.AnyOrder` разрешает ему выбирать порядок (*Batch Order Option*, false), если ни один не называет объект другого. Только KMIP 2.0 и 2.1: в 3.0 такого поля нет, и отправка батча — это `StatusInvalidRequest`, и ничего не отправляется. Начиная с 1.4.0."
 
 #: docs/go/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is a `StatusInvalidResponse`, with `IdentifierCheckOff` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "Тогда каждый ответ должен говорить, к какому запросу относится (*Unique Batch Item ID*). Если из нескольких один этого не делает, отправка батча — это `StatusInvalidResponse`, даже с `IdentifierCheckOff`: порядок ответов здесь ни о чём не говорит."
 
 #: docs/go/batches.md
 msgid "A server may take a request and perform it later. It does so only when the request lets it, with [`CallOptions`](1) (Rust's `.asynchronous(...)`; the request may be one a shortcut built, `kmipkit.NewAESKeyRequest(256)`):"
