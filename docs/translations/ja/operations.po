@@ -4939,7 +4939,7 @@ msgstr "関数のどの出口でも、チケットを終わらせます。失敗
 
 #: docs/c/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `KMIP_TAG_TICKET`."
-msgstr ""
+msgstr "**必須。** 無効にする *Ticket*。タグが `KMIP_TAG_TICKET` のアイテムです。"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (C)"
@@ -4947,23 +4947,23 @@ msgstr "Set Endpoint Role（C）"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Exchanges the roles and answers what the server sends on this connection. `kmip_client_serve` sends *Set Endpoint Role* and goes on to serve, until the server gives the role back or closes."
-msgstr ""
+msgstr "役割を入れ替え、サーバーがこの接続で送るものに応答します。`kmip_client_serve` は *Set Endpoint Role* を送信し、サーバーが役割を元に戻すか接続を閉じるまで、応答を続けます。"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Each wait for a request of the server ends with the `timeout_ms` of the connection. `kmip_set_endpoint_role` sends the operation alone: after it the library does not answer the server, so it is of use only for tests."
-msgstr ""
+msgstr "サーバーのリクエストを待つ時間は、毎回、接続の `timeout_ms` で終わります。`kmip_set_endpoint_role` は、操作を送信するだけです。その後、ライブラリはサーバーに応答しないので、役立つのはテストの場合だけです。"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Gives the server a connection of its own to send its news, so that the program keeps sending requests on another one. It waits for as long as it takes, and it tells a server without this operation from a failure: in that case the program has to ask by itself from time to time."
-msgstr ""
+msgstr "プログラムが別の接続でリクエストを送り続けられるように、サーバーが通知を送るための専用の接続を用意します。必要なだけ待ち、この操作のないサーバーと失敗を区別します。前者の場合、プログラムは、ときどき自分で問い合わせなければなりません。"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "**Required.** *Endpoint Role* the receiver should take. Values of `EndpointRole`."
-msgstr ""
+msgstr "**必須。** 受信側に求める *Endpoint Role*。値は `EndpointRole` のものです。"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "*Endpoint Role* the receiver took. Values of `EndpointRole`."
-msgstr ""
+msgstr "受信側が引き受けた *Endpoint Role*。値は `EndpointRole` のものです。"
 
 #: docs/c/operations/get-constraints.md
 msgid "Get Constraints (C)"
@@ -4971,19 +4971,19 @@ msgstr "Get Constraints（C）"
 
 #: docs/c/operations/get-constraints.md
 msgid "Prints the constraints that the server applies."
-msgstr ""
+msgstr "サーバーが適用する制約を表示します。"
 
 #: docs/c/operations/get-constraints.md
 msgid "Checks a planned AES key against the constraints before making it, to choose another length or to tell the user why it cannot be done."
-msgstr ""
+msgstr "予定している AES の鍵を、作る前に制約と照らし合わせます。別の長さを選ぶため、または作れない理由をユーザーに伝えるためです。"
 
 #: docs/c/operations/get-constraints.md
 msgid "It reads the length of a constraint as the shortest allowed. KMIP does not say whether it is that or the only one: look at what your server does. The last word is the server's, which refuses a key with the *Result Reason* *Constraint Violation*."
-msgstr ""
+msgstr "制約の長さを、許可される最小値として読み取っています。KMIP は、それが最小値なのか、唯一の値なのかを定めていません。自分のサーバーの動作を確認してください。最終的に決めるのはサーバーで、*Result Reason* の *Constraint Violation* で鍵を拒否します。"
 
 #: docs/c/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `KMIP_TAG_CONSTRAINTS`."
-msgstr ""
+msgstr "サーバーが適用する *Constraints*。タグが `KMIP_TAG_CONSTRAINTS` のアイテムです。"
 
 #: docs/c/operations/set-constraints.md
 msgid "Set Constraints (C)"
@@ -4991,23 +4991,23 @@ msgstr "Set Constraints（C）"
 
 #: docs/c/operations/set-constraints.md
 msgid "From now on the server only takes AES keys of 256 bits. This replaces every constraint there was."
-msgstr ""
+msgstr "以後、サーバーは 256 ビットの AES の鍵だけを受け入れます。以前にあったすべての制約を置き換えます。"
 
 #: docs/c/operations/set-constraints.md
 msgid "KMIP does not say whether a length in a constraint is the shortest allowed or the only one. With 256, the longest of AES, it is the same."
-msgstr ""
+msgstr "KMIP は、制約の長さが許可される最小値なのか、唯一の値なのかを定めていません。AES で最も長い 256 では、どちらでも同じです。"
 
 #: docs/c/operations/set-constraints.md
 msgid "Adds one constraint and keeps those that other people set: it reads them, adds the new one, and writes them all back. The second function removes them all."
-msgstr ""
+msgstr "制約を 1 つ追加し、ほかの人が設定したものを保ちます。すべてを読み取り、新しいものを加え、すべてを書き戻します。2 つ目の関数は、すべてを取り除きます。"
 
 #: docs/c/operations/set-constraints.md
 msgid "Nothing stops another program from writing between the two requests: let only one program change them."
-msgstr ""
+msgstr "2 つのリクエストの間に別のプログラムが書き込むことを防ぐものはありません。変更するプログラムは 1 つだけにしてください。"
 
 #: docs/c/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `KMIP_TAG_CONSTRAINTS`."
-msgstr ""
+msgstr "以後適用する *Constraints*。タグが `KMIP_TAG_CONSTRAINTS` のアイテムです。"
 
 #: docs/c/operations/set-defaults.md
 msgid "Set Defaults (C)"
@@ -5015,19 +5015,19 @@ msgstr "Set Defaults（C）"
 
 #: docs/c/operations/set-defaults.md
 msgid "A symmetric key that is made without a length is of 256 bits from now on. This replaces every default there was."
-msgstr ""
+msgstr "長さを指定せずに作られる共通鍵は、以後 256 ビットになります。以前にあったすべてのデフォルトを置き換えます。"
 
 #: docs/c/operations/set-defaults.md
 msgid "Adds the defaults of one more object type and keeps the others. There is no operation to read them: *Query* does it, with *Query Defaults Information*."
-msgstr ""
+msgstr "もう 1 つのオブジェクトの種類のデフォルトを追加し、ほかを保ちます。それらを読み取る操作はなく、*Query* の *Query Defaults Information* で読み取ります。"
 
 #: docs/c/operations/set-defaults.md
 msgid "It replaces all the defaults there were. A request without `defaults_information` removes them."
-msgstr ""
+msgstr "以前にあったすべてのデフォルトを置き換えます。`defaults_information` のないリクエストは、それらを取り除きます。"
 
 #: docs/c/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `KMIP_TAG_DEFAULTS_INFORMATION`."
-msgstr ""
+msgstr "*Defaults Information*: 新しいデフォルト。指定しなければ、サーバーは、持っていたすべてのデフォルトを取り除きます。タグが `KMIP_TAG_DEFAULTS_INFORMATION` のアイテムです。"
 
 #: docs/c/operations/pkcs11.md
 msgid "PKCS#11 (C)"
@@ -5035,11 +5035,11 @@ msgstr "PKCS#11（C）"
 
 #: docs/c/operations/pkcs11.md
 msgid "Calls `C_Initialize` through the server. The return code of the function is in the answer, apart from the status of the call."
-msgstr ""
+msgstr "サーバーを通して `C_Initialize` を呼び出します。関数の戻り値は、呼び出しのステータスとは別に、レスポンスにあります。"
 
 #: docs/c/operations/pkcs11.md
 msgid "A whole session: it starts, asks for the information of the module, and ends. An answer may bring a *Correlation Value*: it goes back in the next request, so that the server knows the calls belong together."
-msgstr ""
+msgstr "セッション全体です。開始し、モジュールの情報を求め、終了します。レスポンスに *Correlation Value* があることがあります。呼び出しがひと続きのものだとサーバーにわかるように、次のリクエストで送り返します。"
 
 #: docs/c/operations/interop.md
 msgid "Interop (C)"
@@ -5047,15 +5047,15 @@ msgstr "Interop（C）"
 
 #: docs/c/operations/interop.md
 msgid "Tells the server that a test case begins, and that it ends."
-msgstr ""
+msgstr "テストケースの始まりと終わりを、サーバーに伝えます。"
 
 #: docs/c/operations/interop.md
 msgid "Runs several test cases one after another. Each starts from a clean server, and *End* is sent also when the case fails, so that one failure does not spoil the next case."
-msgstr ""
+msgstr "複数のテストケースを順に実行します。それぞれは空の状態のサーバーから始まり、1 つの失敗が次のケースに影響しないように、ケースが失敗した場合も *End* を送信します。"
 
 #: docs/c/operations/interop.md
 msgid "**Required.** *Interop Function*: begin, end or reset. Values of `InteropFunction`."
-msgstr ""
+msgstr "**必須。** *Interop Function*: 開始、終了、リセット。値は `InteropFunction` のものです。"
 
 #: docs/c/operations/poll.md
 msgid "Poll (C)"
@@ -5063,15 +5063,15 @@ msgstr "Poll（C）"
 
 #: docs/c/operations/poll.md
 msgid "Asks for a key that the server may make later, and then asks until it is made. `kmip_call` carries the permission to answer later."
-msgstr ""
+msgstr "サーバーが後で作ってもよい鍵を求め、作られるまで問い合わせます。後で応答することの許可は、`kmip_call` で渡します。"
 
 #: docs/c/operations/poll.md
 msgid "Waits for a limited time. After it, the program asks the server to cancel, so that the work does not go on when nobody wants its result."
-msgstr ""
+msgstr "限られた時間だけ待ちます。その後、誰も結果を必要としていないのに処理が続くことのないように、プログラムはサーバーに取り消しを依頼します。"
 
 #: docs/c/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `kmip_client_version(client)`, or `kmip_async_pool_version(pool)`. The fields of a vendor that came with it are in the response. For an operation known only when the program runs, `kmip_from_poll(polled, operation, version, response, &error)` takes its number."
-msgstr ""
+msgstr "*Poll* のレスポンスは、どのバージョンで書かれているかを示さないので、プログラムが指定します。接続のバージョンである `kmip_client_version(client)`、または `kmip_async_pool_version(pool)` です。付随していたベンダーのフィールドは、レスポンスにあります。どの操作かが実行時にしかわからない場合は、`kmip_from_poll(polled, operation, version, response, &error)` がその番号を受け取ります。"
 
 #: docs/c/operations/cancel.md
 msgid "Cancel (C)"
@@ -5079,19 +5079,19 @@ msgstr "Cancel（C）"
 
 #: docs/c/operations/cancel.md
 msgid "Asks the server to stop a request that is pending, and reads whether it did. `value` is the *Asynchronous Correlation Value* that came with *Operation Pending*."
-msgstr ""
+msgstr "保留中のリクエストを止めるようサーバーに依頼し、止めたかどうかを読み取ります。`value` は、*Operation Pending* とともに返された *Asynchronous Correlation Value* です。"
 
 #: docs/c/operations/cancel.md
 msgid "Cancels the creation of a key and makes sure that no key is left behind. Each *Cancellation Result* asks for something different, and if it was too late the key is looked for by its name and destroyed. The name has to be one that no other key has."
-msgstr ""
+msgstr "鍵の作成を取り消し、鍵が残っていないことを確認します。それぞれの *Cancellation Result* で対処は異なり、間に合わなかった場合は、鍵を名前で探して破棄します。その名前は、ほかの鍵が持たないものでなければなりません。"
 
 #: docs/c/operations/cancel.md
 msgid "**Check what `kmip_attributes_add_*` returns before a *Destroy***: it is `false`, and nothing is added, if the text is null or not UTF-8 ([Locate](1))."
-msgstr ""
+msgstr "***Destroy* の前に、`kmip_attributes_add_*` が返すものを確認してください**: テキストが null か、UTF-8 でなければ、`false` になり、何も追加されません（[Locate](1)）。"
 
 #: docs/c/operations/cancel.md
 msgid "*Cancellation Result*: whether it was cancelled. Values of `CancellationResult`."
-msgstr ""
+msgstr "*Cancellation Result*: 取り消されたかどうか。値は `CancellationResult` のものです。"
 
 #: docs/c/operations/process.md
 msgid "Process (C)"
@@ -5099,11 +5099,11 @@ msgstr "Process（C）"
 
 #: docs/c/operations/process.md
 msgid "Asks the server to do a pending request now, and then takes the result with *Poll*. `value` is the *Asynchronous Correlation Value* of the request."
-msgstr ""
+msgstr "保留中のリクエストを今実行するようサーバーに依頼し、その後 *Poll* で結果を受け取ります。`value` は、リクエストの *Asynchronous Correlation Value* です。"
 
 #: docs/c/operations/process.md
 msgid "Finishes everything that is pending, for example before the server is stopped or when the program starts again after a failure. *Query Asynchronous Requests* says what there is."
-msgstr ""
+msgstr "サーバーを止める前や、失敗の後でプログラムを再び始めるときなどに、保留中のものをすべて完了させます。何があるかは *Query Asynchronous Requests* が示します。"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (C)"
@@ -5111,23 +5111,23 @@ msgstr "Query Asynchronous Requests（C）"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Lists the requests that the server still has: which operation each one is, and whether it is done."
-msgstr ""
+msgstr "サーバーにまだあるリクエストを列挙します。それぞれがどの操作で、終わっているかどうかを示します。"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Asks, after a restart, for the keys that the program had asked for and whose *Asynchronous Correlation Value* it had stored. One that is not in the answer was collected before, or the server forgot it."
-msgstr ""
+msgstr "再起動の後、プログラムが求めていて、*Asynchronous Correlation Value* を保存していた鍵について問い合わせます。レスポンスにないものは、以前に受け取り済みであるか、サーバーが忘れています。"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `KMIP_TAG_ASYNCHRONOUS_CORRELATION_VALUES`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: これらのリクエストだけ。タグが `KMIP_TAG_ASYNCHRONOUS_CORRELATION_VALUES` のアイテムです。"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `KMIP_TAG_OPERATIONS`."
-msgstr ""
+msgstr "*Operations*: これらの操作のリクエストだけ。タグが `KMIP_TAG_OPERATIONS` のアイテムです。"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `KMIP_TAG_ASYNCHRONOUS_REQUEST`."
-msgstr ""
+msgstr "*Asynchronous Request*。一致するリクエストごとに 1 つ。タグが `KMIP_TAG_ASYNCHRONOUS_REQUEST` のアイテムです。"
 
 #: docs/c/operations/create-user.md
 msgid "Create User (C)"
@@ -5135,15 +5135,15 @@ msgstr "Create User（C）"
 
 #: docs/c/operations/create-user.md
 msgid "Makes a user with a name, and links to it a credential that was made before with [Create Credential](1). `id` is the credential."
-msgstr ""
+msgstr "名前を持つユーザーを作り、[Create Credential](1) で先に作った認証情報をリンクします。`id` がその認証情報です。"
 
 #: docs/c/operations/create-user.md
 msgid "Makes a user ready to work: its password, and the user with that password and in a group. If the user cannot be made, the credential is destroyed, so that no password is left that belongs to nobody."
-msgstr ""
+msgstr "すぐに使えるユーザーを作ります。パスワードと、そのパスワードを持ち、グループに属するユーザーです。ユーザーを作れない場合は、誰のものでもないパスワードが残らないように、認証情報を破棄します。"
 
 #: docs/c/operations/create-user.md
 msgid "If the connection is lost during *Create User*, the user may exist: look for its name before trying again."
-msgstr ""
+msgstr "*Create User* の途中で接続が失われた場合、ユーザーが存在することがあります。もう一度試す前に、その名前を探してください。"
 
 #: docs/c/operations/create-group.md
 msgid "Create Group (C)"
@@ -5151,15 +5151,15 @@ msgstr "Create Group（C）"
 
 #: docs/c/operations/create-group.md
 msgid "Makes a group with a name."
-msgstr ""
+msgstr "名前を持つグループを作ります。"
 
 #: docs/c/operations/create-group.md
 msgid "Puts in the group a key that already exists, and lists who is in it. The membership is in the member, as a *Group Link* to the group: the group itself has no list."
-msgstr ""
+msgstr "既存の鍵をグループに入れ、誰が属しているかを列挙します。所属は、グループへの *Group Link* として、メンバーの側にあります。グループ自身にリストはありません。"
 
 #: docs/c/operations/create-group.md
 msgid "A new key can be in the group from the start: give the same *Group Link* in the attributes of [Create](1)."
-msgstr ""
+msgstr "新しい鍵は、最初からグループに入れられます。[Create](1) の属性で、同じ *Group Link* を指定してください。"
 
 #: docs/c/operations/create-credential.md
 msgid "Create Credential (C)"
@@ -5167,27 +5167,27 @@ msgstr "Create Credential（C）"
 
 #: docs/c/operations/create-credential.md
 msgid "Makes a password credential. The password comes from the environment, and never from the code."
-msgstr ""
+msgstr "パスワードの認証情報を作ります。パスワードは環境変数から取得し、決してコードには書きません。"
 
 #: docs/c/operations/create-credential.md
 msgid "A credential alone lets nobody in: link it to a user with [Create User](1)."
-msgstr ""
+msgstr "認証情報だけでは、誰も入れません。[Create User](1) でユーザーにリンクしてください。"
 
 #: docs/c/operations/create-credential.md
 msgid "Makes two stronger credentials: a certificate, for a program, and one-time passwords (TOTP), for a person with an application in the telephone."
-msgstr ""
+msgstr "より強力な 2 つの認証情報を作ります。プログラムのための証明書と、スマートフォンのアプリを使う人のためのワンタイムパスワード（TOTP）です。"
 
 #: docs/c/operations/create-credential.md
 msgid "The caller reads `created->unique_identifier.text` and frees `created` with `kmip_response_free`."
-msgstr ""
+msgstr "呼び出し元は、`created->unique_identifier.text` を読み取り、`kmip_response_free` で `created` を解放します。"
 
 #: docs/c/operations/create-credential.md
 msgid "**Required.** *Credential Type* of the credential. Values of `CredentialType`."
-msgstr ""
+msgstr "**必須。** 認証情報の *Credential Type*。値は `CredentialType` のものです。"
 
 #: docs/c/operations/create-credential.md
 msgid "**Required.** The credential: a *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* or *Certificate*. An item whose tag is the type of the object."
-msgstr ""
+msgstr "**必須。** 認証情報: *Password Credential*、*Device Credential*、*Hashed Password Credential*、*OTP Credential*、*Certificate* のどれか。タグがオブジェクトの種類であるアイテムです。"
 
 #: docs/c/operations/server/put.md
 msgid "Put, sent by the server (C)"
@@ -5195,15 +5195,15 @@ msgstr "サーバーが送る Put（C）"
 
 #: docs/c/operations/server/put.md
 msgid "A function that stores the key that the server sends. What it returns is the answer: 0 accepts. It is given to the library as `on_put` of a `kmip_handler` ([how to listen](1))."
-msgstr ""
+msgstr "サーバーが送る鍵を保管する関数です。その戻り値がレスポンスになり、0 は受け入れを意味します。`kmip_handler` の `on_put` としてライブラリに渡します（[待ち受ける方法](1)）。"
 
 #: docs/c/operations/server/put.md
 msgid "Takes only symmetric keys, and replaces the old key when the server says so. The old one is removed only after the new one is stored, so the program is never without a key."
-msgstr ""
+msgstr "共通鍵だけを受け取り、サーバーが指定した場合は古い鍵を置き換えます。古い鍵を取り除くのは、新しい鍵を保管した後だけなので、プログラムに鍵がない状態になることは決してありません。"
 
 #: docs/c/operations/server/put.md
 msgid "**Required.** *Put Function*: whether the object is new or replaces another. Values of `PutFunction`."
-msgstr ""
+msgstr "**必須。** *Put Function*: オブジェクトが新しいものか、別のものと置き換わるものか。値は `PutFunction` のものです。"
 
 #: docs/c/operations/server/notify.md
 msgid "Notify, sent by the server (C)"
@@ -5211,19 +5211,19 @@ msgstr "サーバーが送る Notify（C）"
 
 #: docs/c/operations/server/notify.md
 msgid "A function that prints what changed. It is given to the library as `on_notify` of a `kmip_handler` ([how to listen](1))."
-msgstr ""
+msgstr "何が変わったかを表示する関数です。`kmip_handler` の `on_notify` としてライブラリに渡します（[待ち受ける方法](1)）。"
 
 #: docs/c/operations/server/notify.md
 msgid "Keeps a local copy of some keys up to date. The notification does not bring the object, so the function only forgets the copy. The next time the key is needed, it is read again with *Get*, on the connection of the client."
-msgstr ""
+msgstr "一部の鍵の手元のコピーを、最新に保ちます。通知でオブジェクトは届かないので、関数はコピーを忘れるだけです。次に鍵が必要になったときに、クライアントの接続を使って *Get* でもう一度読み取ります。"
 
 #: docs/c/operations/server/notify.md
 msgid "The function runs in the thread that listens. If another thread uses the cache, protect both functions with a mutex, and keep it while the object is in use."
-msgstr ""
+msgstr "関数は、待ち受けているスレッドで動作します。別のスレッドがキャッシュを使う場合は、両方の関数をミューテックスで保護し、オブジェクトを使っている間、それを保持してください。"
 
 #: docs/c/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*。削除された属性ごとに 1 つ。タグが `KMIP_TAG_ATTRIBUTE_REFERENCE` のアイテムです。"
 
 #: docs/c/operations/server/query.md
 msgid "Query, sent by the server (C)"
@@ -5231,11 +5231,11 @@ msgstr "サーバーが送る Query（C）"
 
 #: docs/c/operations/server/query.md
 msgid "There is nothing to write. A handler without `on_query` answers with what the library does; here it listens for one connection."
-msgstr ""
+msgstr "書くものはありません。`on_query` のないハンドラーは、ライブラリが行うことを応答します。ここでは、1 つの接続を待ち受けます。"
 
 #: docs/c/operations/server/query.md
 msgid "Says who this client is, so that the administrator of the server can tell it from others. `on_query` receives the answer of the library already filled, and changes only what it wants."
-msgstr ""
+msgstr "サーバーの管理者がほかと区別できるように、このクライアントが誰であるかを示します。`on_query` は、すでに値の入ったライブラリのレスポンスを受け取り、必要なものだけを変更します。"
 
 #: docs/c/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C)"
@@ -5243,15 +5243,15 @@ msgstr "サーバーが送る Discover Versions（C）"
 
 #: docs/c/operations/server/discover-versions.md
 msgid "There is nothing to write: no function of `kmip_handler` is for this operation. Any program that listens answers it."
-msgstr ""
+msgstr "書くものはありません。`kmip_handler` に、この操作のための関数はありません。待ち受けるプログラムなら、どれでもこれに応答します。"
 
 #: docs/c/operations/server/discover-versions.md
 msgid "Learns which version the server chose. After *Discover Versions* the server sends its messages in one of the versions, and `on_message` is told the version of every message, before the function that answers it. Use it to know when no server needs an old version any more."
-msgstr ""
+msgstr "サーバーがどのバージョンを選んだかを知ります。*Discover Versions* の後、サーバーはそのうちの 1 つのバージョンでメッセージを送ります。`on_message` には、応答する関数の前に、すべてのメッセージのバージョンが伝えられます。古いバージョンを必要とするサーバーがなくなったことを知るために使ってください。"
 
 #: docs/c/operations/server/discover-versions.md
 msgid "*Discover Versions* itself is a message too, in a version that the server chose before it knew yours: what counts is the last one."
-msgstr ""
+msgstr "*Discover Versions* 自身もメッセージで、サーバーがこちらのバージョンを知る前に選んだバージョンで送られます。意味があるのは、最後のものです。"
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C)"
@@ -5259,131 +5259,131 @@ msgstr "サーバーが送る Set Endpoint Role（C）"
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Answers the server on the client's own connection until the server gives the role back. The library answers this operation, and `kmip_client_serve` returns: the next request is the client's."
-msgstr ""
+msgstr "サーバーが役割を元に戻すまで、クライアント自身の接続でサーバーに応答します。ライブラリがこの操作に応答し、`kmip_client_serve` が戻ります。次のリクエストはクライアントのものです。"
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Handles the two endings. When the server gives the role back, the client does its own work and offers its turn again. When the server closes, there is no connection left, so a new one is opened."
-msgstr ""
+msgstr "2 つの終わり方に対処します。サーバーが役割を元に戻すと、クライアントは自身の仕事を行い、もう一度順番を譲ります。サーバーが閉じると、接続は残っていないので、新しい接続を開きます。"
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "With `connect_retry` in the options, `kmip_connect` waits for a server that is restarting ([connecting](1))."
-msgstr ""
+msgstr "オプションに `connect_retry` があると、`kmip_connect` は、再起動中のサーバーを待ちます（[接続](1)）。"
 
 #: docs/java/operations.md
 msgid "Part of the [Java guide](1). KMIP has an operation for each thing a client asks of a server. Each one has a page here, with a basic and an advanced example, its fields and what can go wrong."
-msgstr ""
+msgstr "[Java ガイド](1)の一部です。KMIP には、クライアントがサーバーに依頼することのそれぞれに操作があります。ここには操作ごとのページがあり、基本のサンプルと高度なサンプル、フィールド、起こりうる問題を示しています。"
 
 #: docs/java/operations.md
 msgid "Every operation is a method of `Client` that takes its request and returns its response: *Create* is `client.create(new CreateRequest()...)`, which returns a `CreateResponse`. The ones programs use most also start with a [shortcut](1), which fills the request and ends with `.send()`:"
-msgstr ""
+msgstr "すべての操作は、リクエストを受け取り、レスポンスを返す `Client` のメソッドです。*Create* は `client.create(new CreateRequest()...)` で、`CreateResponse` を返します。プログラムが最もよく使うものは、[ショートカット](1)でも始められます。リクエストに値を入れ、`.send()` で終わります。"
 
 #: docs/java/operations.md
 msgid "Both throw a `KmipException` if it does not go well ([errors](1)). `AsyncPool` has the same methods, each returning a `CompletableFuture` of the same response ([the asynchronous pool](2))."
-msgstr ""
+msgstr "うまくいかなければ、どちらも `KmipException` をスローします（[エラー](1)）。`AsyncPool` にも同じメソッドがあり、それぞれ、同じレスポンスの `CompletableFuture` を返します（[非同期プール](2)）。"
 
 #: docs/java/operations.md
 msgid "In the tables, *KMIP* is the versions that have the operation. One that the version of the connection does not have is refused before anything is sent, with a `KmipException` whose `isNotInVersion()` is true ([versioning.md](1)). One that the server does not have is refused by the server (kind `SERVER`, reason *Operation Not Supported*)."
-msgstr ""
+msgstr "表の *KMIP* は、その操作があるバージョンです。接続のバージョンにない操作は、何かを送信する前に、`isNotInVersion()` が true の `KmipException` で拒否されます（[versioning.md](1)）。サーバーにない操作は、サーバーが拒否します（種類は `SERVER`、理由は *Operation Not Supported*）。"
 
 #: docs/java/operations.md
 msgid "One line for each operation, in the request form, with the fields it usually needs. The comment names the operation and, in parentheses, the KMIP versions that have it when they are not all three."
-msgstr ""
+msgstr "操作ごとに 1 行を、リクエスト形式で、普通に必要なフィールドとともに示します。コメントは操作を示し、3 つのバージョンのすべてにあるわけではない場合は、ある KMIP バージョンを括弧の中に示します。"
 
 #: docs/java/operations.md
 msgid "This page is complete by construction: a test of the binding (`GuideTest`) fails if a method of `Operations`, the interface of these methods, is missing from it, and compiles every block of it and of the page of each operation."
-msgstr ""
+msgstr "このページに漏れがないことは、仕組みで保証されています。バインディングのテスト（`GuideTest`）は、これらのメソッドのインターフェイスである `Operations` のメソッドが抜けていれば失敗し、このページと各操作のページのすべてのコードブロックをコンパイルします。"
 
 #: docs/java/operations.md
 msgid "The setters of a request are the fields of the specification. The compiler does not see a required field that was left out; the library does, before sending: `client.create(new CreateRequest())` throws a `KmipException` of the kind `INVALID_ARGUMENT` that says `objectType: is required`, the name of the setter that was not called."
-msgstr ""
+msgstr "リクエストのセッターは、仕様のフィールドです。省略された必須のフィールドは、コンパイラーにはわかりませんが、ライブラリが送信前に見つけます。`client.create(new CreateRequest())` は、種類が `INVALID_ARGUMENT` の `KmipException` をスローし、呼び出されなかったセッターの名前を使って `objectType: is required` と示します。"
 
 #: docs/java/operations.md
 msgid "In the fragments, `key`, `privateKey`, `publicKey` and `certificate` are identifiers (`String`), `data` and `signature` are `byte[]`, and `client` is a connected `Client`, as in the [rest of the guide](1)."
-msgstr ""
+msgstr "コードの断片では、[ガイドのほかの部分](1)と同じく、`key`、`privateKey`、`publicKey`、`certificate` は識別子（`String`）、`data` と `signature` は `byte[]`、`client` は接続済みの `Client` です。"
 
 #: docs/java/operations.md
 msgid "Objects and certificates"
-msgstr ""
+msgstr "オブジェクトと証明書"
 
 #: docs/java/operations.md
 msgid "Guides: [keys, certificates and attributes](1); [importing and exporting keys](2) for *Register*, *Export* and *Import*."
-msgstr ""
+msgstr "ガイド: [鍵、証明書、属性](1)。*Register*、*Export*、*Import* については[鍵のインポートとエクスポート](2)。"
 
 #: docs/java/operations.md
 msgid "Guide: [attributes](1)."
-msgstr ""
+msgstr "ガイド: [属性](1)。"
 
 #: docs/java/operations.md
 msgid "Encryption, signatures, random bytes"
-msgstr ""
+msgstr "暗号化、署名、ランダムなバイト列"
 
 #: docs/java/operations.md
 msgid "Guide: [cryptography on the server](1)."
-msgstr ""
+msgstr "ガイド: [サーバーでの暗号](1)。"
 
 #: docs/java/operations.md
 msgid "The server, sessions and pending requests"
-msgstr ""
+msgstr "サーバー、セッション、保留中のリクエスト"
 
 #: docs/java/operations.md
 msgid "Guides: [what the server supports](1), [asynchronous operations](2), [another credential](3) for the ticket of *Login*. `client.serve(handler)` sends *Set Endpoint Role* itself ([answering the server](4))."
-msgstr ""
+msgstr "ガイド: [サーバーが対応しているもの](1)、[非同期の操作](2)、*Login* のチケットについては[別の認証情報](3)。`client.serve(handler)` は、*Set Endpoint Role* を自分で送信します（[サーバーに応答する](4)）。"
 
 #: docs/java/operations.md
 msgid "Put and Notify"
-msgstr ""
+msgstr "Put と Notify"
 
 #: docs/java/operations.md
 msgid "*Put* and *Notify* go from the server to the client. A program receives them with a `Handler` ([answering the server](1)). The two methods exist for a program that plays the server's part, as the tests of the binding and of a listener do:"
-msgstr ""
+msgstr "*Put* と *Notify* は、サーバーからクライアントに送られます。プログラムは `Handler` で受け取ります（[サーバーに応答する](1)）。この 2 つのメソッドは、バインディングやリスナーのテストのように、サーバーの役を演じるプログラムのためのものです。"
 
 #: docs/java/operations.md
 msgid "Not methods of `Operations`"
-msgstr ""
+msgstr "`Operations` のメソッドでないもの"
 
 #: docs/java/operations.md
 msgid "A request started from what it always needs, as in Rust"
-msgstr ""
+msgstr "Rust のように、常に必要なものから始めるリクエスト"
 
 #: docs/java/operations.md
 msgid "`client.createAesKey(256)`, `client.get(key)`... and `.send()` ([shortcuts](1))"
-msgstr ""
+msgstr "`client.createAesKey(256)`、`client.get(key)` などと `.send()`（[ショートカット](1)）"
 
 #: docs/java/operations.md
 msgid "`client.retire(id, reason).send()`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`client.retire(id, reason).send()`: *Get Attributes*、Active の場合は *Revoke*（KMIP 3.0 では、危殆化の場合を除き *Deactivate*）、*Destroy* を、それぞれ別のメッセージで送信する（[ショートカット](1)）"
 
 #: docs/java/operations.md
 msgid "Any request, with a `Call` (asynchronous indicator, vendor fields, the settings of that request)"
-msgstr ""
+msgstr "`Call` を使う任意のリクエスト（非同期の指定、ベンダーのフィールド、そのリクエストの設定）"
 
 #: docs/java/operations.md
 msgid "`client.send(request, call)` ([a call](1))"
-msgstr ""
+msgstr "`client.send(request, call)`（[呼び出し](1)）"
 
 #: docs/java/operations.md
 msgid "A response the library does not read into a record"
-msgstr ""
+msgstr "ライブラリがレコードに読み取らないレスポンス"
 
 #: docs/java/operations.md
 msgid "`client.sendRaw(request)` or `sendRaw(request, call)`, the same of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.sendRaw(request)` または `sendRaw(request, call)`。`AsyncPool` でも同じ（[リクエスト](1)）"
 
 #: docs/java/operations.md
 msgid "A payload you write yourself, for an operation of KMIP or of a vendor"
-msgstr ""
+msgstr "KMIP またはベンダーの操作のために、自分で書くペイロード"
 
 #: docs/java/operations.md
 msgid "`client.sendOperation(number, fields)`, the same of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.sendOperation(number, fields)`。`AsyncPool` でも同じ（[リクエスト](1)）"
 
 #: docs/java/operations.md
 msgid "A whole message already encoded"
-msgstr ""
+msgstr "エンコード済みのメッセージ全体"
 
 #: docs/java/operations.md
 msgid "`client.exchange(message)`, the same of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.exchange(message)`。`AsyncPool` でも同じ（[リクエスト](1)）"
 
 #: docs/java/operations.md
 msgid "`client.validateRequest(request)`, `client.previewRequest(request)` ([diagnostics](1))"
@@ -5391,19 +5391,19 @@ msgstr "`client.validateRequest(request)`、`client.previewRequest(request)`（[
 
 #: docs/java/operations.md
 msgid "The key of a managed object as bytes"
-msgstr ""
+msgstr "バイト列としての、管理対象オブジェクトの鍵"
 
 #: docs/java/operations.md
 msgid "`client.keyBytes(object)` ([keys](1))"
-msgstr ""
+msgstr "`client.keyBytes(object)`（[鍵](1)）"
 
 #: docs/java/operations.md
 msgid "An identifier inside an item, typed for the connection's version"
-msgstr ""
+msgstr "接続のバージョンに合った型の、アイテムの中の識別子"
 
 #: docs/java/operations.md
 msgid "`client.uniqueIdentifier(tag, text)` ([items](1))"
-msgstr ""
+msgstr "`client.uniqueIdentifier(tag, text)`（[アイテム](1)）"
 
 #: docs/java/operations/create.md
 msgid "Create (Java)"
@@ -5411,23 +5411,23 @@ msgstr "Create（Java）"
 
 #: docs/java/operations/create.md
 msgid "Part of the [Java guide](1): [every operation](2)."
-msgstr ""
+msgstr "[Java ガイド](1)の一部です: [すべての操作](2)。"
 
 #: docs/java/operations/create.md
 msgid "An AES-256 key with a name, for encrypting and decrypting. The server makes it and answers with its identifier."
-msgstr ""
+msgstr "暗号化と復号のための、名前の付いた AES-256 の鍵です。サーバーが作り、その識別子を返します。"
 
 #: docs/java/operations/create.md
 msgid "The key is *Pre-Active*: it cannot be used until the program [activates](1) it."
-msgstr ""
+msgstr "鍵は *Pre-Active* です。プログラムが[アクティブ化](1)するまで使えません。"
 
 #: docs/java/operations/create.md
 msgid "A key that can be used at once and that never leaves the server. Its *Activation Date* is now, so it needs no *Activate*, and *Extractable* is false, so the server refuses every *Get* of the key. This is the full request, with each attribute written by hand."
-msgstr ""
+msgstr "すぐに使え、決してサーバーから出ない鍵です。*Activation Date* が現在なので *Activate* は必要なく、*Extractable* が false なので、サーバーは鍵のすべての *Get* を拒否します。各属性を手で書いた、完全なリクエストです。"
 
 #: docs/java/operations/create.md
 msgid "With *Sensitive* true and *Extractable* true, the key can leave the server only [wrapped with another key](1). If the clock of the server is behind the program's, the key is *Pre-Active* until that date."
-msgstr ""
+msgstr "*Sensitive* を true、*Extractable* を true にすると、鍵は[別の鍵でラップした](1)場合だけサーバーから取り出せます。サーバーの時計がプログラムの時計より遅れている場合、その日時まで、鍵は *Pre-Active* です。"
 
 #: docs/java/operations/create-key-pair.md
 msgid "Create Key Pair (Java)"
@@ -5435,11 +5435,11 @@ msgstr "Create Key Pair（Java）"
 
 #: docs/java/operations/create-key-pair.md
 msgid "An RSA pair of 3072 bits to sign with: the private key signs and the public key verifies. The answer has an identifier for each key."
-msgstr ""
+msgstr "署名のための、3072 ビットの RSA の鍵ペアです。秘密鍵が署名し、公開鍵が検証します。レスポンスには、それぞれの鍵の識別子があります。"
 
 #: docs/java/operations/create-key-pair.md
 msgid "An elliptic curve pair, which makes shorter signatures than RSA. The curve goes in the *Cryptographic Domain Parameters*. Each key has a name of its own, so that a program can find the one it needs with [Locate](1)."
-msgstr ""
+msgstr "RSA より短い署名を作る、楕円曲線の鍵ペアです。曲線は *Cryptographic Domain Parameters* に入れます。プログラムが必要なほうを [Locate](1) で見つけられるように、それぞれの鍵に専用の名前があります。"
 
 #: docs/java/operations/register.md
 msgid "Register (Java)"
@@ -5447,19 +5447,19 @@ msgstr "Register（Java）"
 
 #: docs/java/operations/register.md
 msgid "Stores an AES-256 key the program already has, in `material`. `register` reads the type of the object from the object."
-msgstr ""
+msgstr "プログラムがすでに `material` に持っている AES-256 の鍵を保管します。`register` は、オブジェクトの種類をオブジェクトから読み取ります。"
 
 #: docs/java/operations/register.md
 msgid "The program still has its copy of the key. Fill the array with zeros when it is no longer needed ([secrets](1))."
-msgstr ""
+msgstr "プログラムには、まだ鍵のコピーがあります。必要がなくなったら、配列をゼロで埋めてください（[シークレット](1)）。"
 
 #: docs/java/operations/register.md
 msgid "A certificate and its private key, read from two DER files: what a program does to move the identity of a service from the disk to the server. The key is in PKCS#8, not encrypted."
-msgstr ""
+msgstr "2 つの DER ファイルから読み取った、証明書とその秘密鍵です。サービスの識別情報をディスクからサーバーに移すプログラムが行うことです。鍵は、暗号化されていない PKCS#8 です。"
 
 #: docs/java/operations/register.md
 msgid "The algorithm and the length given with the key must be those of the key in the file."
-msgstr ""
+msgstr "鍵とともに指定するアルゴリズムと長さは、ファイルの中の鍵のものでなければなりません。"
 
 #: docs/java/operations/import.md
 msgid "Import (Java)"
@@ -5467,15 +5467,15 @@ msgstr "Import（Java）"
 
 #: docs/java/operations/import.md
 msgid "Copies a key from one server to another. *Export* gives the object with all its attributes, and *Import* stores it in the other server with the same identifier."
-msgstr ""
+msgstr "サーバーから別のサーバーに鍵をコピーします。*Export* がオブジェクトをすべての属性とともに返し、*Import* が、同じ識別子で別のサーバーに保管します。"
 
 #: docs/java/operations/import.md
 msgid "The key passes through the program in the clear. To avoid it, ask for it [wrapped](1). The method ends with `_` because `import` is a word of Java."
-msgstr ""
+msgstr "鍵は、平文でプログラムを通ります。これを避けるには、[ラップした](1)ものを求めてください。`import` は Java の予約語なので、メソッドの名前は `_` で終わります。"
 
 #: docs/java/operations/import.md
 msgid "A copy that is made again, for example each night. The first time the object is new. After that the server refuses it, and the program decides whether the object it has now takes the place of the old one."
-msgstr ""
+msgstr "毎晩など、繰り返し行うコピーです。最初は、オブジェクトは新しいものです。その後はサーバーが拒否し、今あるオブジェクトで古いものを置き換えるかどうかを、プログラムが決めます。"
 
 #: docs/java/operations/derive-key.md
 msgid "Derive Key (Java)"
@@ -5483,19 +5483,19 @@ msgstr "Derive Key（Java）"
 
 #: docs/java/operations/derive-key.md
 msgid "An AES-256 key from a password, with PBKDF2. The password is stored first as a *Secret Data* that may be used to derive."
-msgstr ""
+msgstr "パスワードから、PBKDF2 で AES-256 の鍵を作ります。パスワードは、先に、導出に使ってよい *Secret Data* として保管します。"
 
 #: docs/java/operations/derive-key.md
 msgid "The salt is random, 16 bytes or more, and different for each password. It is not secret: store it, because the same key needs the same salt."
-msgstr ""
+msgstr "ソルトはランダムな 16 バイト以上で、パスワードごとに異なるものにします。シークレットではありません。同じ鍵には同じソルトが必要なので、保存しておいてください。"
 
 #: docs/java/operations/derive-key.md
 msgid "One key for each customer from one master key, with HKDF. Nothing has to be stored for each customer: the same master key and the same customer always give the same key. The *Derivation Data* is what makes each key different."
-msgstr ""
+msgstr "1 つのマスター鍵から、HKDF で顧客ごとに 1 つの鍵を作ります。顧客ごとに保存するものはありません。同じマスター鍵と同じ顧客からは、常に同じ鍵が得られます。鍵をそれぞれ異なるものにするのは、*Derivation Data* です。"
 
 #: docs/java/operations/derive-key.md
 msgid "The master key needs *Derive Key* in its *Cryptographic Usage Mask* and must be active. The other keys cannot be used to find it."
-msgstr ""
+msgstr "マスター鍵は、*Cryptographic Usage Mask* に *Derive Key* が必要で、アクティブでなければなりません。ほかの鍵からマスター鍵を知ることはできません。"
 
 #: docs/java/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag.DERIVATION_PARAMETERS`."
@@ -5507,15 +5507,15 @@ msgstr "Create Split Key（Java）"
 
 #: docs/java/operations/create-split-key.md
 msgid "A new AES-256 key in three parts. With the method XOR all the parts are needed to have the key again, so the threshold is three too."
-msgstr ""
+msgstr "3 つのシェアに分割した、新しい AES-256 の鍵です。XOR の方法では、鍵を復元するのにすべてのシェアが必要なので、しきい値も 3 です。"
 
 #: docs/java/operations/create-split-key.md
 msgid "Splits a key the server already has so that any two of three people can rebuild it: one part may be lost, and one person alone can do nothing. This needs a method of polynomials; XOR always needs every part."
-msgstr ""
+msgstr "すでにサーバーにある鍵を分割し、3 人のうちの任意の 2 人で復元できるようにします。シェアを 1 つ失ってもよく、1 人だけでは何もできません。これには多項式の方法が必要です。XOR では、常にすべてのシェアが必要です。"
 
 #: docs/java/operations/create-split-key.md
 msgid "The key that was split is still whole in the server. [Destroy](1) it if only the parts must remain."
-msgstr ""
+msgstr "分割した鍵は、まだ全体がサーバーにあります。シェアだけを残す必要がある場合は、[破棄](1)してください。"
 
 #: docs/java/operations/join-split-key.md
 msgid "Join Split Key (Java)"
@@ -5523,15 +5523,15 @@ msgstr "Join Split Key（Java）"
 
 #: docs/java/operations/join-split-key.md
 msgid "Makes the AES key again from its three parts. The server stores the result as a new object."
-msgstr ""
+msgstr "3 つのシェアから AES の鍵を復元します。サーバーは、結果を新しいオブジェクトとして保管します。"
 
 #: docs/java/operations/join-split-key.md
 msgid "Makes a secret again, for example the password of an emergency account, from enough of its parts. The result has a name, and the parts are destroyed because the secret is whole again."
-msgstr ""
+msgstr "緊急用アカウントのパスワードなどのシークレットを、十分な数のシェアから復元します。結果には名前を付けます。シークレットの全体が再びそろうので、シェアは破棄します。"
 
 #: docs/java/operations/join-split-key.md
 msgid "Give all the parts there are, not only the ones that were joined, if none of them must remain."
-msgstr ""
+msgstr "1 つも残してはならない場合は、結合したものだけでなく、存在するすべてのシェアを指定してください。"
 
 #: docs/java/operations/get.md
 msgid "Get (Java)"
@@ -5539,19 +5539,19 @@ msgstr "Get（Java）"
 
 #: docs/java/operations/get.md
 msgid "Reads a symmetric key and takes its bytes."
-msgstr ""
+msgstr "共通鍵を読み取り、そのバイト列を取り出します。"
 
 #: docs/java/operations/get.md
 msgid "The key is now in the memory of the program. If it is only for encrypting or signing, the server can [do it](1) and the key never leaves it."
-msgstr ""
+msgstr "鍵は、プログラムのメモリに置かれます。暗号化または署名だけのためなら、[サーバーが行う](1)こともでき、その場合、鍵がサーバーから出ることは決してありません。"
 
 #: docs/java/operations/get.md
 msgid "Reads a key wrapped (encrypted) with another key of the server, so that it is never in the clear outside: to store it next to the data it protects, or to give it to a device that has the wrapping key. The wrapping is AES Key Wrap (RFC 3394)."
-msgstr ""
+msgstr "外部で決して平文にならないように、サーバーの別の鍵でラップ（暗号化）された鍵を読み取ります。保護するデータの隣に保存する場合や、ラッピング鍵を持つデバイスに渡す場合のためのものです。ラップの方法は AES Key Wrap（RFC 3394）です。"
 
 #: docs/java/operations/get.md
 msgid "The wrapping key must be active, with *Wrap Key* in its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "ラッピング鍵はアクティブで、*Cryptographic Usage Mask* に *Wrap Key* がなければなりません。"
 
 #: docs/java/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag.KEY_WRAPPING_SPECIFICATION`."
@@ -5563,19 +5563,19 @@ msgstr "Export（Java）"
 
 #: docs/java/operations/export.md
 msgid "Reads an object with all its attributes and prints some of them."
-msgstr ""
+msgstr "オブジェクトをすべての属性とともに読み取り、その一部を表示します。"
 
 #: docs/java/operations/export.md
 msgid "`exported.object()` has the key itself, as in a [Get](1)."
-msgstr ""
+msgstr "`exported.object()` には、[Get](1) と同じく、鍵そのものがあります。"
 
 #: docs/java/operations/export.md
 msgid "Exports a key wrapped, ready for another server that has the same wrapping key with the same identifier. The program that carries it never sees the key."
-msgstr ""
+msgstr "同じ識別子の同じラッピング鍵を持つ別のサーバーのために、鍵をラップしてエクスポートします。それを運ぶプログラムが鍵を見ることは決してありません。"
 
 #: docs/java/operations/export.md
 msgid "Without *Key Wrap Type* in the *Import*, the target stores the key wrapped, as it arrived."
-msgstr ""
+msgstr "*Import* に *Key Wrap Type* がなければ、移送先は、届いたとおりに、ラップされたまま鍵を保管します。"
 
 #: docs/java/operations/locate.md
 msgid "Locate (Java)"
@@ -5583,15 +5583,15 @@ msgstr "Locate（Java）"
 
 #: docs/java/operations/locate.md
 msgid "Finds the objects with a name. The answer has their identifiers, not the objects."
-msgstr ""
+msgstr "名前を持つオブジェクトを見つけます。レスポンスにあるのは識別子で、オブジェクトではありません。"
 
 #: docs/java/operations/locate.md
 msgid "Every active AES key created between two dates, fifty at a time, for example to list the keys of last year that are still in use. An object matches only if it has all the attributes given. The same date attribute given twice is a range."
-msgstr ""
+msgstr "2 つの日付の間に作成された、アクティブなすべての AES の鍵を、50 個ずつ求めます。昨年の鍵のうちまだ使用中のものを列挙する場合などに使います。オブジェクトは、指定したすべての属性を持つ場合だけ一致します。同じ日付の属性を 2 回指定すると、範囲になります。"
 
 #: docs/java/operations/locate.md
 msgid "The loop ends with an empty page, not with a short one, because a server may return fewer than it was asked for. If keys change state while the loop runs, the pages move and it may miss one."
-msgstr ""
+msgstr "サーバーは、求めたより少ない数を返すことがあるので、ループは、数の少ないページではなく、空のページで終わります。ループの実行中に鍵の状態が変わると、ページがずれ、見落とす可能性があります。"
 
 #: docs/java/operations/check.md
 msgid "Check (Java)"
@@ -5599,15 +5599,15 @@ msgstr "Check（Java）"
 
 #: docs/java/operations/check.md
 msgid "Asks whether a key may be used to encrypt. The answer repeats a value of the request only if it is the reason to say no. A server may refuse instead, and then the call throws a `KmipServerException` (*Incompatible Cryptographic Usage Mask*): Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 do."
-msgstr ""
+msgstr "鍵を暗号化に使ってよいかどうかを問い合わせます。レスポンスがリクエストの値を繰り返すのは、それが許可しない理由である場合だけです。サーバーは、代わりに拒否することもあり、その場合、呼び出しは `KmipServerException`（*Incompatible Cryptographic Usage Mask*）をスローします。Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9、PQCToday KMIP 0.17.0 がそうです。"
 
 #: docs/java/operations/check.md
 msgid "Finds a key by its name, checks that it may wrap, and reads it, all in one message. Each request acts on the object of the one before, the *ID Placeholder*. The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
-msgstr ""
+msgstr "1 つのメッセージで、鍵を名前で見つけ、ラップに使ってよいことを検査し、読み取ります。各リクエストは、前のリクエストのオブジェクト、つまり *ID Placeholder* を対象とします。バッチは最初の失敗で止まるので、使ってはならない鍵は返されません。Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9、PQCToday KMIP 0.17.0 は、この *Check* を拒否します。KMIP には、許可しない用途に対する別の応答があります。許可しない値を示し、識別子のない成功で、その後の *Get* には読み取るオブジェクトがありません。鍵を使う前に、*Check* のレスポンスを確認してください。"
 
 #: docs/java/operations/check.md
 msgid "`results.get(...)` throws the error of that request if it failed ([batches](1))."
-msgstr ""
+msgstr "`results.get(...)` は、そのリクエストが失敗していれば、そのエラーをスローします（[バッチ](1)）。"
 
 #: docs/java/operations/activate.md
 msgid "Activate (Java)"
@@ -5615,19 +5615,19 @@ msgstr "Activate（Java）"
 
 #: docs/java/operations/activate.md
 msgid "Activates a key. From then on it can be used."
-msgstr ""
+msgstr "鍵をアクティブ化します。以後、使えるようになります。"
 
 #: docs/java/operations/activate.md
 msgid "The answer has only the identifier. Reading the *State* is not needed: if the server cannot activate the key, `send` throws."
-msgstr ""
+msgstr "レスポンスにあるのは識別子だけです。*State* を読み取る必要はありません。サーバーが鍵をアクティブ化できなければ、`send` が例外をスローします。"
 
 #: docs/java/operations/activate.md
 msgid "Creates a key and activates it in one message. This saves an exchange with the server, and *Undo* asks it not to leave a key nobody can use if the second step fails."
-msgstr ""
+msgstr "1 つのメッセージで、鍵を作成し、アクティブ化します。サーバーとのやり取りが 1 回減り、*Undo* により、2 つ目の手順が失敗した場合に誰も使えない鍵を残さないよう、サーバーに求めます。"
 
 #: docs/java/operations/activate.md
 msgid "A key can also be created with an *Activation Date* ([Create](1)), without *Activate*. A key pair is two objects, and each one is [activated apart](2)."
-msgstr ""
+msgstr "*Activate* を使わず、*Activation Date* を指定して鍵を作成することもできます（[Create](1)）。鍵ペアは 2 つのオブジェクトで、それぞれを[個別にアクティブ化](2)します。"
 
 #: docs/java/operations/revoke.md
 msgid "Revoke (Java)"
@@ -5635,19 +5635,19 @@ msgstr "Revoke（Java）"
 
 #: docs/java/operations/revoke.md
 msgid "Takes out of use a key that is no longer needed, with the reason and a message for whoever looks at it later."
-msgstr ""
+msgstr "もう必要のない鍵を使えなくします。後で見る人のために、理由とメッセージを付けます。"
 
 #: docs/java/operations/revoke.md
 msgid "In KMIP 2.x the key is now *Deactivated*. In KMIP 3.0 *Revoke* always makes it *Compromised*: for a key that is only no longer needed, use [Deactivate](1)."
-msgstr ""
+msgstr "KMIP 2.x では、鍵は *Deactivated* になります。KMIP 3.0 の *Revoke* は、常に *Compromised* にします。もう必要がないだけの鍵には、[Deactivate](1) を使ってください。"
 
 #: docs/java/operations/revoke.md
 msgid "Somebody may have copied the key. The reason is *Key Compromise*, and the *Compromise Occurrence Date* says since when: what was protected before that date can still be trusted."
-msgstr ""
+msgstr "誰かが鍵をコピーした可能性があります。理由は *Key Compromise* で、*Compromise Occurrence Date* がいつからかを示します。その日付より前に保護したものは、まだ信頼できます。"
 
 #: docs/java/operations/revoke.md
 msgid "The server does not replace the key: make a new one with [Create](1) or [Re-key](2), and encrypt the data again."
-msgstr ""
+msgstr "サーバーは、鍵を置き換えません。[Create](1) または [Re-key](2) で新しい鍵を作り、データを暗号化し直してください。"
 
 #: docs/java/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag.REVOCATION_REASON`."
@@ -5659,11 +5659,11 @@ msgstr "Deactivate（Java）"
 
 #: docs/java/operations/deactivate.md
 msgid "Ends the use of a key. It may still decrypt and verify what it protected before, if the server allows it."
-msgstr ""
+msgstr "鍵の使用を終わらせます。サーバーが許可していれば、以前に保護したものの復号と検証は、まだできます。"
 
 #: docs/java/operations/deactivate.md
 msgid "Says why the key is out of use, for whoever reads its attributes later, and checks that it is."
-msgstr ""
+msgstr "後で属性を読む人のために、鍵を使えなくする理由を示し、そうなったことを確認します。"
 
 #: docs/java/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag.DEACTIVATION_REASON`."
@@ -5675,27 +5675,27 @@ msgstr "Destroy（Java）"
 
 #: docs/java/operations/destroy.md
 msgid "Destroys a key that is already *Deactivated*. What it encrypted can never be read again."
-msgstr ""
+msgstr "すでに *Deactivated* の鍵を破棄します。それで暗号化したものは、二度と読み取れません。"
 
 #: docs/java/operations/destroy.md
 msgid "Takes a key out of use and destroys it, whatever its state. An *Active* key cannot be destroyed, so a program that cleans up would have to read the state first; `retire` does it."
-msgstr ""
+msgstr "状態にかかわらず、鍵を使えなくし、破棄します。*Active* の鍵は破棄できないので、後片付けをするプログラムは、先に状態を読み取らなければなりません。`retire` がそれを行います。"
 
 #: docs/java/operations/destroy.md
 msgid "`retire` is not an operation of KMIP. It sends up to three, each in its own message:"
-msgstr ""
+msgstr "`retire` は KMIP の操作ではありません。最大 3 つの操作を、それぞれ別のメッセージで送信します。"
 
 #: docs/java/operations/destroy.md
 msgid "[Get Attributes](1), to read the *State*."
-msgstr ""
+msgstr "*State* を読み取る [Get Attributes](1)。"
 
 #: docs/java/operations/destroy.md
 msgid "Only if the key is *Active*: [Revoke](1) with the reason, or, in KMIP 3.0 and when the reason is not a compromise, [Deactivate](2)."
-msgstr ""
+msgstr "鍵が *Active* の場合だけ、理由を指定した [Revoke](1)。KMIP 3.0 で、理由が危殆化でない場合は [Deactivate](2)。"
 
 #: docs/java/operations/destroy.md
 msgid "*Destroy*."
-msgstr ""
+msgstr "*Destroy*。"
 
 #: docs/java/operations/obliterate.md
 msgid "Obliterate (Java)"
@@ -5703,15 +5703,15 @@ msgstr "Obliterate（Java）"
 
 #: docs/java/operations/obliterate.md
 msgid "Removes an object and all its attributes from the server."
-msgstr ""
+msgstr "オブジェクトとそのすべての属性を、サーバーから取り除きます。"
 
 #: docs/java/operations/obliterate.md
 msgid "The answer has no fields: if there is no exception, it is done."
-msgstr ""
+msgstr "レスポンスにフィールドはありません。例外がなければ、完了しています。"
 
 #: docs/java/operations/obliterate.md
 msgid "Destroys a key, removes what was left of it, and checks that the server does not know it any more. For data that must leave no trace, the attributes included."
-msgstr ""
+msgstr "鍵を破棄し、残っているものを取り除き、サーバーがもうそれを知らないことを確認します。属性も含めて、何の跡も残してはならないデータのためのものです。"
 
 #: docs/java/operations/archive.md
 msgid "Archive (Java)"
@@ -5719,19 +5719,19 @@ msgstr "Archive（Java）"
 
 #: docs/java/operations/archive.md
 msgid "Tells the server that a key will not be used for a long time, so it may move it to slower storage."
-msgstr ""
+msgstr "鍵を長い間使わないことをサーバーに伝え、低速なストレージに移してもよいようにします。"
 
 #: docs/java/operations/archive.md
 msgid "To use it again, [recover](1) it first."
-msgstr ""
+msgstr "もう一度使うには、先に[元に戻して](1)ください。"
 
 #: docs/java/operations/archive.md
 msgid "Finds what is in the archive. *Locate* does not return archived objects unless the *Storage Status Mask* asks for them."
-msgstr ""
+msgstr "アーカイブに何があるかを調べます。*Storage Status Mask* で求めない限り、*Locate* はアーカイブされたオブジェクトを返しません。"
 
 #: docs/java/operations/archive.md
 msgid "To look in both places, give `StorageStatusMask.ON_LINE_STORAGE | StorageStatusMask.ARCHIVAL_STORAGE`. To read or use one of them, [recover](1) it first: KMIP asks for that before any other operation on an archived object."
-msgstr ""
+msgstr "両方の場所を検索するには、`StorageStatusMask.ON_LINE_STORAGE | StorageStatusMask.ARCHIVAL_STORAGE` を指定してください。どれかを読み取るか使うには、先に[元に戻して](1)ください。KMIP は、アーカイブされたオブジェクトに対するほかの操作の前に、それを求めています。"
 
 #: docs/java/operations/recover.md
 msgid "Recover (Java)"
@@ -5739,15 +5739,15 @@ msgstr "Recover（Java）"
 
 #: docs/java/operations/recover.md
 msgid "Brings a key back from the archive, and reads it."
-msgstr ""
+msgstr "鍵をアーカイブから元に戻し、読み取ります。"
 
 #: docs/java/operations/recover.md
 msgid "An archive may take minutes. Instead of waiting with the connection busy, the program lets the server answer later and asks from time to time."
-msgstr ""
+msgstr "アーカイブには数分かかることがあります。接続をふさいだまま待つ代わりに、プログラムは、サーバーが後で応答することを許可し、ときどき問い合わせます。"
 
 #: docs/java/operations/recover.md
 msgid "For a server that only answers when it has finished, give the call a longer limit of its own, `new Call().exchangeTimeout(...)`. Each read still waits the `timeout` of the options at most ([settings](1)): that one is said for the connection, not for one request."
-msgstr ""
+msgstr "終わってからしか応答しないサーバーでは、`new Call().exchangeTimeout(...)` で、呼び出しに専用の長い制限を指定してください。それでも、1 回ごとの読み取りが待つのは、最長でオプションの `timeout` です（[設定](1)）。これは、1 つのリクエストではなく、接続に対して指定するものです。"
 
 #: docs/java/operations/re-key.md
 msgid "Re-key (Java)"
@@ -5755,19 +5755,19 @@ msgstr "Re-key（Java）"
 
 #: docs/java/operations/re-key.md
 msgid "Replaces a key with a new one that has the same attributes. The old one is still there, to decrypt what it encrypted."
-msgstr ""
+msgstr "鍵を、同じ属性を持つ新しい鍵で置き換えます。古い鍵は、それで暗号化したものを復号するために残っています。"
 
 #: docs/java/operations/re-key.md
 msgid "The name goes to the new key: a program that finds the key by its name uses the new one from now on."
-msgstr ""
+msgstr "名前は新しい鍵に移ります。鍵を名前で見つけるプログラムは、以後、新しい鍵を使います。"
 
 #: docs/java/operations/re-key.md
 msgid "Prepares today the key of tomorrow. The *Offset* is how many seconds pass before the new key becomes active, which gives every program time to know it. The second method goes from an old key to the one that replaced it, with the link the server leaves."
-msgstr ""
+msgstr "明日の鍵を、今日用意します。*Offset* は、新しい鍵がアクティブになるまでの秒数で、すべてのプログラムがそれを知るための時間になります。2 つ目のメソッドは、サーバーが残すリンクを使い、古い鍵から、それを置き換えた鍵をたどります。"
 
 #: docs/java/operations/re-key.md
 msgid "The name moves to the new key at once, not when it becomes active. Until then, a program that looks for the key by its name has to ask for the one whose *State* is *Active* and, if there is none, follow with the old key. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
-msgstr ""
+msgstr "名前は、アクティブになるときではなく、すぐに新しい鍵に移ります。それまで、鍵を名前で探すプログラムは、*State* が *Active* のものを求め、なければ古い鍵を使い続けなければなりません。サーバーの中には、*Offset* を指定しても、Re-key の後に古い鍵を Deactivated にするものがあります（Cosmian KMS 5.30.0 がそうです）。このようなサーバーでは、*Offset* が過ぎるまで、Active の鍵がありません。"
 
 #: docs/java/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (Java)"
@@ -5775,15 +5775,15 @@ msgstr "Re-key Key Pair（Java）"
 
 #: docs/java/operations/re-key-key-pair.md
 msgid "Replaces a pair, given its private key. The answer has the identifiers of both new keys."
-msgstr ""
+msgstr "秘密鍵を指定して、鍵ペアを置き換えます。レスポンスには、新しい両方の鍵の識別子があります。"
 
 #: docs/java/operations/re-key-key-pair.md
 msgid "Goes from a pair of RSA keys to a longer one, and asks for a certificate for the new public key. The attributes in the request are the ones that change; the others are those of the old pair."
-msgstr ""
+msgstr "RSA の鍵ペアから、より長いものに移行し、新しい公開鍵の証明書を求めます。リクエストの属性は変わるもので、ほかは古い鍵ペアのものです。"
 
 #: docs/java/operations/re-key-key-pair.md
 msgid "A server may refuse to change the length. Then create a new pair with [Create Key Pair](1)."
-msgstr ""
+msgstr "サーバーは、長さの変更を拒否することがあります。その場合は、[Create Key Pair](1) で新しい鍵ペアを作成してください。"
 
 #: docs/java/operations/obtain-lease.md
 msgid "Obtain Lease (Java)"
@@ -5791,15 +5791,15 @@ msgstr "Obtain Lease（Java）"
 
 #: docs/java/operations/obtain-lease.md
 msgid "Asks for how long the program may use its copy of a key, and when the key last changed."
-msgstr ""
+msgstr "プログラムが鍵のコピーをどれだけの時間使ってよいかと、鍵が最後に変わった日時を問い合わせます。"
 
 #: docs/java/operations/obtain-lease.md
 msgid "A copy of a key in memory that follows the rules of the server. While the lease lasts the copy is used as it is. When it ends, the program asks for another, and reads the key again only if it changed."
-msgstr ""
+msgstr "サーバーの規則に従う、メモリの中の鍵のコピーです。リースが続く間は、コピーをそのまま使います。終わると、プログラムは別のリースを求め、変わっている場合に限り、鍵をもう一度読み取ります。"
 
 #: docs/java/operations/obtain-lease.md
 msgid "If *Obtain Lease* fails, `bytes` throws: without a lease the copy must not be used."
-msgstr ""
+msgstr "*Obtain Lease* が失敗すると、`bytes` が例外をスローします。リースがなければ、コピーを使ってはなりません。"
 
 #: docs/java/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (Java)"
@@ -5807,19 +5807,19 @@ msgstr "Get Usage Allocation（Java）"
 
 #: docs/java/operations/get-usage-allocation.md
 msgid "Reserves 1000 units of what a key may still protect. The unit, bytes or objects, is in the *Usage Limits* of the key."
-msgstr ""
+msgstr "鍵がまだ保護できる量のうち、1000 単位を予約します。単位がバイトかオブジェクトかは、鍵の *Usage Limits* にあります。"
 
 #: docs/java/operations/get-usage-allocation.md
 msgid "The answer has only the identifier. If the server has less left, it refuses the request and reserves nothing."
-msgstr ""
+msgstr "レスポンスにあるのは識別子だけです。サーバーの残りがそれより少なければ、リクエストを拒否し、何も予約しません。"
 
 #: docs/java/operations/get-usage-allocation.md
 msgid "A key for at most 10000 messages, reserved in blocks of 1000. The program encrypts on its own, so it asks the server once for each block and not once for each message. When the limit is spent, it needs another key."
-msgstr ""
+msgstr "最大 10000 個のメッセージのための鍵で、1000 個ずつ予約します。プログラムは自分で暗号化するので、サーバーに依頼するのは、メッセージごとではなく、ブロックごとに 1 回です。制限を使い切ると、別の鍵が必要です。"
 
 #: docs/java/operations/get-usage-allocation.md
 msgid "What was reserved and not used is lost: the server counts it as used."
-msgstr ""
+msgstr "予約して使わなかったものは失われます。サーバーは使用済みとして数えます。"
 
 #: docs/java/operations/get-attributes.md
 msgid "Get Attributes (Java)"
@@ -5827,15 +5827,15 @@ msgstr "Get Attributes（Java）"
 
 #: docs/java/operations/get-attributes.md
 msgid "Some attributes, by their tags. An attribute the object does not have is not in the answer."
-msgstr ""
+msgstr "一部の属性を、タグで指定して読み取ります。オブジェクトが持たない属性は、レスポンスにありません。"
 
 #: docs/java/operations/get-attributes.md
 msgid "All the attributes, to see what the server knows of an object, and then one that is not of KMIP but of a product or of the program. That one has no tag: it is asked for with its *Vendor Identification* and its name."
-msgstr ""
+msgstr "サーバーがオブジェクトについて何を知っているかを見るために、すべての属性を読み取り、その後、KMIP のものではなく、製品またはプログラムの属性を 1 つ読み取ります。それにはタグがないので、*Vendor Identification* と名前で求めます。"
 
 #: docs/java/operations/get-attributes.md
 msgid "`describe()` gives the name of the attribute and its value, with the dates and the enumerations as text. [Add Attribute](1) shows how to give an object such an attribute."
-msgstr ""
+msgstr "`describe()` は、属性の名前と値を、日付と列挙型をテキストにして返します。オブジェクトにこのような属性を付ける方法は、[Add Attribute](1) にあります。"
 
 #: docs/java/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
@@ -5847,11 +5847,11 @@ msgstr "Get Attribute List（Java）"
 
 #: docs/java/operations/get-attribute-list.md
 msgid "Prints which attributes an object has, without their values."
-msgstr ""
+msgstr "オブジェクトがどの属性を持つかを、値なしで表示します。"
 
 #: docs/java/operations/get-attribute-list.md
 msgid "Gives a key somebody to call, only if it has nobody. Reading the list first avoids replacing a contact that another person wrote."
-msgstr ""
+msgstr "連絡先がない場合に限り、鍵に付けます。先にリストを読み取ることで、別の人が書いた連絡先を置き換えることを避けます。"
 
 #: docs/java/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
@@ -5863,15 +5863,15 @@ msgstr "Add Attribute（Java）"
 
 #: docs/java/operations/add-attribute.md
 msgid "A second name for a key. The first one stays, and *Locate* finds the key by either."
-msgstr ""
+msgstr "鍵に 2 つ目の名前を付けます。最初の名前も残り、*Locate* はどちらの名前でも鍵を見つけます。"
 
 #: docs/java/operations/add-attribute.md
 msgid "An attribute that KMIP does not define, for something only your programs know: here, who pays for the key. It has a *Vendor Identification* that says whose it is, a name and a value. `x` is the one KMIP leaves for attributes of the client."
-msgstr ""
+msgstr "KMIP が定義しない属性で、自分のプログラムだけが知っているもの（ここでは、鍵の費用を誰が負担するか）を付けます。誰のものかを示す *Vendor Identification*、名前、値があります。`x` は、KMIP がクライアントの属性のために空けているものです。"
 
 #: docs/java/operations/add-attribute.md
 msgid "To read it, ask for it by its vendor and its name ([Get Attributes](1))."
-msgstr ""
+msgstr "読み取るには、ベンダーと名前で求めてください（[Get Attributes](1)）。"
 
 #: docs/java/operations/set-attribute.md
 msgid "Set Attribute (Java)"
@@ -5879,15 +5879,15 @@ msgstr "Set Attribute（Java）"
 
 #: docs/java/operations/set-attribute.md
 msgid "Says who to call about a key. It does not matter whether the key had a contact before."
-msgstr ""
+msgstr "鍵についての連絡先を示します。鍵に以前の連絡先があったかどうかは問いません。"
 
 #: docs/java/operations/set-attribute.md
 msgid "Makes a key stop working in a year, so that nobody has to remember it. The server deactivates the key by itself on its *Deactivation Date*."
-msgstr ""
+msgstr "誰も覚えておく必要がないように、鍵を 1 年後に使えなくします。サーバーは、*Deactivation Date* に自分で鍵を非アクティブ化します。"
 
 #: docs/java/operations/set-attribute.md
 msgid "This can be changed only while the key is *Pre-Active* or *Active*."
-msgstr ""
+msgstr "変更できるのは、鍵が *Pre-Active* または *Active* の間だけです。"
 
 #: docs/java/operations/modify-attribute.md
 msgid "Modify Attribute (Java)"
@@ -5895,15 +5895,15 @@ msgstr "Modify Attribute（Java）"
 
 #: docs/java/operations/modify-attribute.md
 msgid "Changes the contact of a key that has one. If it has none, the server refuses it: [Set Attribute](1) works in both cases."
-msgstr ""
+msgstr "連絡先のある鍵の、連絡先を変更します。なければ、サーバーは拒否します。[Set Attribute](1) は、どちらの場合にも使えます。"
 
 #: docs/java/operations/modify-attribute.md
 msgid "Changes one name of a key that has several. The request says which one with its current value, and the others stay as they are. It is also a way to rename only if nobody did it before."
-msgstr ""
+msgstr "複数の名前を持つ鍵の、1 つの名前を変更します。リクエストは、どれであるかを現在の値で示し、ほかの名前はそのままです。これは、先に誰も変更していない場合に限り名前を変える方法でもあります。"
 
 #: docs/java/operations/modify-attribute.md
 msgid "`Structures.name` writes the name in the form of the version of the connection."
-msgstr ""
+msgstr "`Structures.name` は、接続のバージョンの形式で名前を書きます。"
 
 #: docs/java/operations/delete-attribute.md
 msgid "Delete Attribute (Java)"
@@ -5911,11 +5911,11 @@ msgstr "Delete Attribute（Java）"
 
 #: docs/java/operations/delete-attribute.md
 msgid "Removes the contact of a key. The tag says which attribute; if it had several values, all of them go."
-msgstr ""
+msgstr "鍵の連絡先を削除します。どの属性かはタグで示します。複数の値があれば、すべてなくなります。"
 
 #: docs/java/operations/delete-attribute.md
 msgid "Removes one name of a key and leaves the others. The request gives the value that goes as the *Current Attribute*."
-msgstr ""
+msgstr "鍵の 1 つの名前を取り除き、ほかの名前を残します。リクエストでは、なくなる値を *Current Attribute* で指定します。"
 
 #: docs/java/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag.ATTRIBUTE_REFERENCE`."
@@ -5927,19 +5927,19 @@ msgstr "Adjust Attribute（Java）"
 
 #: docs/java/operations/adjust-attribute.md
 msgid "Adds one day to the *Protection Period* of a key, without reading it first."
-msgstr ""
+msgstr "先に読み取ることなく、鍵の *Protection Period* に 1 日を加えます。"
 
 #: docs/java/operations/adjust-attribute.md
 msgid "The *Adjustment Value* has the type of the attribute, here an interval."
-msgstr ""
+msgstr "*Adjustment Value* の型は属性の型と同じで、ここでは間隔です。"
 
 #: docs/java/operations/adjust-attribute.md
 msgid "Closes a key that could be read: *Negate* changes *Extractable* from true to false. The answer has no value, so the program reads what it is now."
-msgstr ""
+msgstr "読み取れた鍵を、読み取れないようにします。*Negate* は、*Extractable* を true から false に変えます。レスポンスに値はないので、プログラムは現在の値を読み取ります。"
 
 #: docs/java/operations/adjust-attribute.md
 msgid "When the value wanted is known, as here, [Set Attribute](1) does it without the risk of changing it twice."
-msgstr ""
+msgstr "ここでのように、求める値がわかっている場合は、[Set Attribute](1) を使えば、2 回変更してしまう危険がありません。"
 
 #: docs/java/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag.ATTRIBUTE_REFERENCE`."
@@ -5955,15 +5955,15 @@ msgstr "Encrypt（Java）"
 
 #: docs/java/operations/encrypt.md
 msgid "Encrypts with AES in GCM mode. The server makes the IV, and the answer has the three things needed to decrypt. Store them together; none of them is secret."
-msgstr ""
+msgstr "GCM モードの AES で暗号化します。IV はサーバーが作り、レスポンスには、復号に必要な 3 つのものがあります。いっしょに保存してください。どれもシークレットではありません。"
 
 #: docs/java/operations/encrypt.md
 msgid "Encrypts a file that is too large for one message. Each part goes in a request of its own. The answer to the first one has a *Correlation Value* that joins the others to it."
-msgstr ""
+msgstr "1 つのメッセージには大きすぎるファイルを暗号化します。各部分を別のリクエストで送ります。最初のレスポンスに、ほかのものをそれと結び付ける *Correlation Value* があります。"
 
 #: docs/java/operations/encrypt.md
 msgid "Not every server takes data in parts. If it fails halfway, throw away what was written: without the IV and the tag it cannot be decrypted. Another way for large data is to encrypt it in the program with a key made for it, and store that key [wrapped](1)."
-msgstr ""
+msgstr "すべてのサーバーが、分割したデータを受け付けるわけではありません。途中で失敗した場合は、書き込んだものを捨ててください。IV とタグがなければ、復号できません。大きなデータには別の方法もあります。そのために作った鍵を使ってプログラムの中で暗号化し、その鍵を[ラップして](1)保存します。"
 
 #: docs/java/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`."
@@ -5975,15 +5975,15 @@ msgstr "Decrypt（Java）"
 
 #: docs/java/operations/decrypt.md
 msgid "Decrypts what the [basic example of Encrypt](1) gave: the ciphertext, the IV and the tag."
-msgstr ""
+msgstr "[Encrypt の基本のサンプル](1)が返したもの、つまり暗号文、IV、タグを使って復号します。"
 
 #: docs/java/operations/decrypt.md
 msgid "Data that belongs to somebody: the number of the customer was given as additional data when encrypting, so the ciphertext of one customer cannot be passed as that of another. If the ciphertext, the tag or the customer is not the right one, the server refuses, and there is no plaintext at all."
-msgstr ""
+msgstr "誰かに属するデータです。暗号化のときに、顧客の番号を追加認証データとして指定したので、ある顧客の暗号文を別の顧客のものとして渡すことはできません。暗号文、タグ、顧客のどれかが正しくなければ、サーバーは拒否し、平文はまったく返されません。"
 
 #: docs/java/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one). See which one your server gives before relying on it. To encrypt with additional data, use `.additionalData(...)` there too."
-msgstr ""
+msgstr "KMIP は、*Decrypt* に定めている *Result Reason* のうち、間違ったタグがどれになるかを定めていません（*Cryptographic Failure* はその 1 つです）。それに依存する前に、自分のサーバーがどれを返すかを確認してください。追加認証データを付けて暗号化するには、そこでも `.additionalData(...)` を使ってください。"
 
 #: docs/java/operations/sign.md
 msgid "Sign (Java)"
@@ -5991,11 +5991,11 @@ msgstr "Sign（Java）"
 
 #: docs/java/operations/sign.md
 msgid "Signs with an RSA key, SHA-256 and the padding of PKCS#1 v1.5. The server computes the digest of the data."
-msgstr ""
+msgstr "RSA の鍵、SHA-256、PKCS#1 v1.5 のパディングで署名します。データのダイジェストは、サーバーが計算します。"
 
 #: docs/java/operations/sign.md
 msgid "Signs a large file without sending it: the program computes the digest and the server signs it, with RSA-PSS. The *Digested Data* goes in place of the data, and the parameters say how it was made."
-msgstr ""
+msgstr "大きなファイルに、送信せずに署名します。プログラムがダイジェストを計算し、サーバーがそれに RSA-PSS で署名します。データの代わりに *Digested Data* を入れ、それがどう作られたかをパラメーターで示します。"
 
 #: docs/java/operations/signature-verify.md
 msgid "Signature Verify (Java)"
@@ -6003,19 +6003,19 @@ msgstr "Signature Verify（Java）"
 
 #: docs/java/operations/signature-verify.md
 msgid "Checks a signature made as in the [basic example of Sign](1), with the same parameters."
-msgstr ""
+msgstr "[Sign の基本のサンプル](1)のように作った署名を、同じパラメーターで検証します。"
 
 #: docs/java/operations/signature-verify.md
 msgid "A signature that does not match is not an exception: always read the *Validity Indicator*."
-msgstr ""
+msgstr "一致しない署名は例外になりません。必ず *Validity Indicator* を読み取ってください。"
 
 #: docs/java/operations/signature-verify.md
 msgid "Checks the RSA-PSS signature of a large file from its digest, and tells apart the three ways it can end: the signature is bad, the server cannot say, or the request failed."
-msgstr ""
+msgstr "大きなファイルの RSA-PSS 署名を、そのダイジェストで検証し、起こりうる 3 つの結果を区別します。署名が正しくない、サーバーには判断できない、リクエストが失敗した、の 3 つです。"
 
 #: docs/java/operations/signature-verify.md
 msgid "Only `good` means that the file may be trusted."
-msgstr ""
+msgstr "ファイルを信頼してよいのは、`good` の場合だけです。"
 
 #: docs/java/operations/mac.md
 msgid "MAC (Java)"
@@ -6023,15 +6023,15 @@ msgstr "MAC（Java）"
 
 #: docs/java/operations/mac.md
 msgid "Computes an HMAC with SHA-256 over the data. Whoever may use the key can check that the data did not change."
-msgstr ""
+msgstr "データに対して、SHA-256 の HMAC を計算します。鍵の使用を許可された人なら誰でも、データが変わっていないことを確認できます。"
 
 #: docs/java/operations/mac.md
 msgid "The key needs *MAC Generate* in its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "鍵の *Cryptographic Usage Mask* に *MAC Generate* が必要です。"
 
 #: docs/java/operations/mac.md
 msgid "The same for data that arrives little by little, as a stream from the network. The program never has it all in memory, and the code is in the answer to the last part."
-msgstr ""
+msgstr "ネットワークからのストリームのように、少しずつ届くデータに対して同じことを行います。プログラムが全体をメモリに持つことは決してなく、コードは最後の部分のレスポンスにあります。"
 
 #: docs/java/operations/mac-verify.md
 msgid "MAC Verify (Java)"
@@ -6039,11 +6039,11 @@ msgstr "MAC Verify（Java）"
 
 #: docs/java/operations/mac-verify.md
 msgid "Checks a code made as in the [basic example of MAC](1). Here `code` is what came with the data."
-msgstr ""
+msgstr "[MAC の基本のサンプル](1)のように作ったコードを検証します。ここでの `code` は、データとともに届いたものです。"
 
 #: docs/java/operations/mac-verify.md
 msgid "A token that another service gives to the users: the data and its code, in Base64url and with a point between them. The program accepts the data only if the server says that the code is valid. In every other case, an error of the server included, it does not."
-msgstr ""
+msgstr "別のサービスがユーザーに渡すトークンです。データとそのコードを Base64url にし、間にピリオドを入れたものです。プログラムは、コードが有効であるとサーバーが示した場合に限り、データを受け入れます。サーバーのエラーも含めて、ほかのすべての場合は受け入れません。"
 
 #: docs/java/operations/hash.md
 msgid "Hash (Java)"
@@ -6051,11 +6051,11 @@ msgstr "Hash（Java）"
 
 #: docs/java/operations/hash.md
 msgid "The SHA-256 of some data, computed by the server. The algorithm goes in the *Cryptographic Parameters*; there is no key."
-msgstr ""
+msgstr "サーバーが計算する、データの SHA-256 です。アルゴリズムは *Cryptographic Parameters* に入れます。鍵はありません。"
 
 #: docs/java/operations/hash.md
 msgid "The digest of a file, sent in parts. Useful when the digest has to come from the server, for example because its cryptographic module is certified. If not, `java.security.MessageDigest` does it without sending the file."
-msgstr ""
+msgstr "分割して送るファイルのダイジェストです。暗号モジュールが認証されているなどの理由で、ダイジェストをサーバーで計算しなければならない場合に役立ちます。そうでなければ、`java.security.MessageDigest` で、ファイルを送らずに計算できます。"
 
 #: docs/java/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`."
@@ -6067,15 +6067,15 @@ msgstr "Encapsulate（Java）"
 
 #: docs/java/operations/encapsulate.md
 msgid "Makes a secret for the holder of an ML-KEM private key. The answer has two things: the identifier of the secret, which stays in the server, and the data to send."
-msgstr ""
+msgstr "ML-KEM の秘密鍵の持ち主のために、シークレットを作ります。レスポンスには 2 つのものがあります。サーバーに残るシークレットの識別子と、送るためのデータです。"
 
 #: docs/java/operations/encapsulate.md
 msgid "Two parties, each with its own server, agree on a secret. Ana encapsulates with the public key of Luis and sends him the data. Both then compute a MAC over the same text with a key derived from the secret: if the codes are equal, they have the same secret."
-msgstr ""
+msgstr "それぞれが自身のサーバーを持つ 2 者が、シークレットを合意します。Ana は Luis の公開鍵でカプセル化し、データを送ります。その後、両者は、シークレットから導出した鍵を使って、同じテキストの MAC を計算します。コードが等しければ、同じシークレットを持っています。"
 
 #: docs/java/operations/encapsulate.md
 msgid "In a real program each side runs in its own place, and what travels is the encapsulated data and one of the codes."
-msgstr ""
+msgstr "実際のプログラムでは、それぞれの側が自身の場所で動作し、送られるのは、カプセル化されたデータと、一方のコードです。"
 
 #: docs/java/operations/decapsulate.md
 msgid "Decapsulate (Java)"
@@ -6083,15 +6083,15 @@ msgstr "Decapsulate（Java）"
 
 #: docs/java/operations/decapsulate.md
 msgid "Recovers the secret from the data that came from the other side. The secret stays in the server: the answer has its identifier."
-msgstr ""
+msgstr "相手から届いたデータから、シークレットを取り出します。シークレットはサーバーに残り、レスポンスにはその識別子が入ります。"
 
 #: docs/java/operations/decapsulate.md
 msgid "Decrypts a message that came with the encapsulated data: recovers the secret, derives an AES key from it and uses it. The attributes of the request say that the secret may be used to derive keys."
-msgstr ""
+msgstr "カプセル化されたデータとともに届いたメッセージを復号します。シークレットを取り出し、そこから AES の鍵を導出し、それを使います。リクエストの属性で、シークレットを鍵の導出に使ってよいことを示します。"
 
 #: docs/java/operations/decapsulate.md
 msgid "With ML-KEM, data for another key is not refused: it gives a different secret, and it is the decryption that fails."
-msgstr ""
+msgstr "ML-KEM では、別の鍵に対するデータは拒否されません。別のシークレットになり、失敗するのは復号です。"
 
 #: docs/java/operations/rng-retrieve.md
 msgid "RNG Retrieve (Java)"
@@ -6099,11 +6099,11 @@ msgstr "RNG Retrieve（Java）"
 
 #: docs/java/operations/rng-retrieve.md
 msgid "32 random bytes from the generator of the server, for example for a salt."
-msgstr ""
+msgstr "サーバーの生成器による、ソルトなどのためのランダムな 32 バイトです。"
 
 #: docs/java/operations/rng-retrieve.md
 msgid "Many random bytes, asked for in blocks: a server has a limit for each request and may return fewer than it was asked for."
-msgstr ""
+msgstr "多くのランダムなバイト列を、分割して求めます。サーバーには 1 回のリクエストの制限があり、求めたより少ない数を返すことがあります。"
 
 #: docs/java/operations/rng-seed.md
 msgid "RNG Seed (Java)"
@@ -6111,11 +6111,11 @@ msgstr "RNG Seed（Java）"
 
 #: docs/java/operations/rng-seed.md
 msgid "Gives the generator of the server some bytes from a source of this machine, and reads how many it used."
-msgstr ""
+msgstr "サーバーの生成器に、このマシンの情報源からのバイト列を渡し、いくつ使われたかを読み取ります。"
 
 #: docs/java/operations/rng-seed.md
 msgid "Mixes in the bytes of a hardware generator before asking for random bytes, where a rule of the organization asks for it. A server may use only part of the seed, or none, and that is not an error: its own generator is enough."
-msgstr ""
+msgstr "組織の規則が求めている場合に、ランダムなバイト列を求める前に、ハードウェアの生成器のバイト列を混ぜます。サーバーは、シードの一部だけを使うことも、まったく使わないこともあります。それはエラーではありません。サーバー自身の生成器で十分です。"
 
 #: docs/java/operations/certify.md
 msgid "Certify (Java)"
@@ -6123,19 +6123,19 @@ msgstr "Certify（Java）"
 
 #: docs/java/operations/certify.md
 msgid "A certificate for a public key of the server. The attributes say the type of the certificate and its subject."
-msgstr ""
+msgstr "サーバーの公開鍵の証明書です。属性で、証明書の種類とサブジェクトを示します。"
 
 #: docs/java/operations/certify.md
 msgid "Servers differ in how they read the subject and in which authority signs. Some need attributes of their own ([vendors](1))."
-msgstr ""
+msgstr "サブジェクトをどう読み取るかと、どの認証局が署名するかは、サーバーによって異なります。独自の属性を必要とするものもあります（[ベンダー](1)）。"
 
 #: docs/java/operations/certify.md
 msgid "A certificate from a request (PKCS#10) made in another machine, whose private key never leaves it. The link says which key of the server signs. What the request says, such as its subject, wins over the attributes."
-msgstr ""
+msgstr "別のマシンで作ったリクエスト（PKCS#10）による証明書です。その秘密鍵がマシンから出ることは決してありません。リンクで、サーバーのどの鍵が署名するかを示します。サブジェクトなど、リクエストが示すものは、属性より優先されます。"
 
 #: docs/java/operations/certify.md
 msgid "KMIP leaves to the server which authority signs when the request does not say it."
-msgstr ""
+msgstr "リクエストが示さない場合にどの認証局が署名するかを、KMIP はサーバーに任せています。"
 
 #: docs/java/operations/re-certify.md
 msgid "Re-certify (Java)"
@@ -6143,11 +6143,11 @@ msgstr "Re-certify（Java）"
 
 #: docs/java/operations/re-certify.md
 msgid "Renews a certificate for the same public key. The answer has the identifier of the new one."
-msgstr ""
+msgstr "同じ公開鍵の証明書を更新します。レスポンスには、新しい証明書の識別子があります。"
 
 #: docs/java/operations/re-certify.md
 msgid "Renews a certificate some days before it ends, so that the new one starts to be valid later: the *Offset* says how many seconds after now. Then, from any old certificate, the links lead to the one in use."
-msgstr ""
+msgstr "証明書を、期限が切れる数日前に更新し、新しいものが後から有効になるようにします。*Offset* は、今から何秒後かを示します。その後、任意の古い証明書から、リンクをたどって、使用中の証明書を見つけます。"
 
 #: docs/java/operations/validate.md
 msgid "Validate (Java)"
@@ -6155,15 +6155,15 @@ msgstr "Validate（Java）"
 
 #: docs/java/operations/validate.md
 msgid "Checks a certificate the server has, with its chain."
-msgstr ""
+msgstr "サーバーにある証明書を、そのチェーンとともに検証します。"
 
 #: docs/java/operations/validate.md
 msgid "A bad certificate is not an exception: always read the *Validity Indicator*."
-msgstr ""
+msgstr "正しくない証明書は例外になりません。必ず *Validity Indicator* を読み取ってください。"
 
 #: docs/java/operations/validate.md
 msgid "Checks a chain that came from outside, for example with a signed document. What matters is whether it was valid the day of the signature, not today. The certificates go in the request; the server does not store them."
-msgstr ""
+msgstr "署名された文書とともに、外部から届いたチェーンなどを検証します。重要なのは、今日ではなく、署名した日に有効だったかどうかです。証明書はリクエストに入れ、サーバーは保管しません。"
 
 #: docs/java/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `Tag.CERTIFICATE`."
@@ -6175,19 +6175,19 @@ msgstr "Re-Provision（Java）"
 
 #: docs/java/operations/re-provision.md
 msgid "Asks for the certificate this client will use from now on. The program makes a new key and a certificate request (PKCS#10) with other tools, and sends the request."
-msgstr ""
+msgstr "このクライアントが今後使う証明書を求めます。プログラムは、新しい鍵と証明書リクエスト（PKCS#10）をほかのツールで作り、リクエストを送信します。"
 
 #: docs/java/operations/re-provision.md
 msgid "KMIP makes the old certificate invalid once the server has answered. Read the new one, with [Get](1), over this same connection before closing it. If the server refuses that too, somebody else has to read it."
-msgstr ""
+msgstr "KMIP では、サーバーが応答すると、古い証明書は無効になります。この同じ接続を閉じる前に、[Get](1) で新しい証明書を読み取ってください。サーバーがそれも拒否する場合は、ほかの誰かが読み取らなければなりません。"
 
 #: docs/java/operations/re-provision.md
 msgid "Changes the certificate of the program without stopping it. The new one is read and stored over the connection that is open, and the program connects with it before it lets go of that connection: the old certificate stops working once the server has answered, so that connection is the only way back in until the new one works."
-msgstr ""
+msgstr "プログラムを止めずに、その証明書を変更します。新しい証明書を、開いている接続で読み取り、保存し、その接続を手放す前に、プログラムが新しいもので接続します。サーバーが応答すると古い証明書は使えなくなるので、新しいものが動作するまで、その接続が戻るための唯一の手段です。"
 
 #: docs/java/operations/re-provision.md
 msgid "`options` are those of the current connection: the server and its authority are the same."
-msgstr ""
+msgstr "`options` は現在の接続のものです。サーバーとその認証局は同じです。"
 
 #: docs/java/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `Tag.CERTIFICATE_REQUEST`."
@@ -6203,15 +6203,15 @@ msgstr "Discover Versions（Java）"
 
 #: docs/java/operations/discover-versions.md
 msgid "Prints the KMIP versions the server speaks, the one it prefers first."
-msgstr ""
+msgstr "サーバーが対応している KMIP のバージョンを、優先するものから順に表示します。"
 
 #: docs/java/operations/discover-versions.md
 msgid "A program that was tested with two versions only, and prefers one of them. It gives the server its list; the answer has the ones both speak."
-msgstr ""
+msgstr "2 つのバージョンだけでテストされ、そのうち一方を優先するプログラムです。サーバーに自身のリストを渡すと、レスポンスには両方が対応しているものが入ります。"
 
 #: docs/java/operations/discover-versions.md
 msgid "The library agrees on a version by itself when it connects, but by the server's order: the first of the server's list that the options allow. To limit the versions of a connection, give them to the options: `options.versions(KmipVersion.V2_1, KmipVersion.V2_0)`; their order does not count. To have the one the program prefers, give that one alone: `options.versions(KmipVersion.V2_1)`."
-msgstr ""
+msgstr "ライブラリは、接続するときに自分でバージョンに合意しますが、サーバーの順序に従います。サーバーのリストのうち、オプションが許可する最初のものです。接続のバージョンを制限するには、オプションに指定します: `options.versions(KmipVersion.V2_1, KmipVersion.V2_0)`。順序は影響しません。プログラムが優先するものを使うには、それだけを指定します: `options.versions(KmipVersion.V2_1)`。"
 
 #: docs/java/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.PROTOCOL_VERSION`."
@@ -6227,15 +6227,15 @@ msgstr "Query（Java）"
 
 #: docs/java/operations/query.md
 msgid "What the server is and which operations it has."
-msgstr ""
+msgstr "どのサーバーで、どの操作があるか。"
 
 #: docs/java/operations/query.md
 msgid "Before it starts, a program asks whether the server has all it needs, and says what is missing. It is better than an error in the middle of the work."
-msgstr ""
+msgstr "プログラムが始まる前に、必要なものがすべてサーバーにあるかどうかを問い合わせ、足りないものを示します。仕事の途中でエラーになるよりよいためです。"
 
 #: docs/java/operations/query.md
 msgid "Some servers do not say their profiles, or not all of them: a missing profile is a reason to look, not always a reason to stop."
-msgstr ""
+msgstr "サーバーの中には、プロファイルを示さないものや、一部しか示さないものがあります。プロファイルがないことは、確認する理由になりますが、常に止める理由になるわけではありません。"
 
 #: docs/java/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `Tag.OBJECT_GROUPS`."
@@ -6279,15 +6279,15 @@ msgstr "Ping（Java）"
 
 #: docs/java/operations/ping.md
 msgid "The answer has no fields. If the server does not answer, `ping` throws."
-msgstr ""
+msgstr "レスポンスにフィールドはありません。サーバーが応答しなければ、`ping` が例外をスローします。"
 
 #: docs/java/operations/ping.md
 msgid "The health check of a service. It must end soon, so the call has a time limit of its own, on the program's connection. It tells apart a server that cannot be reached from one that answers with an error."
-msgstr ""
+msgstr "サービスのヘルスチェックです。早く終わらなければならないので、プログラムの接続を使い、呼び出しに専用の制限時間を指定します。到達できないサーバーと、エラーで応答するサーバーを区別します。"
 
 #: docs/java/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the options (`connectTimeout`). A client over a transport of the program's own (`Client.over`) limits one exchange only if it has `limitNextExchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "この制限は、リクエストの送信とレスポンスの読み取りを対象とします。失われた接続を開き直すときの制限は、オプションのもの（`connectTimeout`）です。プログラム独自のトランスポートを使うクライアント（`Client.over`）は、`limitNextExchange` がある場合だけ、1 回のやり取りを制限します。なければ、呼び出しは何かを送信する前に失敗します。"
 
 #: docs/java/operations/log.md
 msgid "Log (Java)"
@@ -6295,15 +6295,15 @@ msgstr "Log（Java）"
 
 #: docs/java/operations/log.md
 msgid "Writes a message in the log of the server, next to what the server writes there by itself."
-msgstr ""
+msgstr "サーバーが自分で書くものの隣に、サーバーのログにメッセージを書きます。"
 
 #: docs/java/operations/log.md
 msgid "The answer has no fields."
-msgstr ""
+msgstr "レスポンスにフィールドはありません。"
 
 #: docs/java/operations/log.md
 msgid "Messages of a job, with an identifier that the job also writes in its own log, so that the two logs can be read together. The log is a help: if the server does not have this operation, the job goes on."
-msgstr ""
+msgstr "ジョブが自身のログにも書く識別子を付けた、ジョブのメッセージです。2 つのログを合わせて読めるようになります。ログは補助的なものです。サーバーにこの操作がなければ、ジョブは続行します。"
 
 #: docs/java/operations/login.md
 msgid "Login (Java)"
@@ -6311,19 +6311,19 @@ msgstr "Login（Java）"
 
 #: docs/java/operations/login.md
 msgid "Gets a ticket and adds it to the client, which sends it with every request from then on."
-msgstr ""
+msgstr "チケットを取得し、クライアントに追加します。クライアントは、以後、すべてのリクエストとともにそれを送信します。"
 
 #: docs/java/operations/login.md
 msgid "The server has to know who asks for the ticket: by the certificate of the connection or by a [user name and password](1)."
-msgstr ""
+msgstr "サーバーは、誰がチケットを求めているかを知らなければなりません。接続の証明書、または[ユーザー名とパスワード](1)でわかります。"
 
 #: docs/java/operations/login.md
 msgid "A ticket for one short task: it lasts ten minutes and serves for twenty requests, so it is worth little if somebody copies it. The task runs on another client, and the ticket ends with the task, whatever happens."
-msgstr ""
+msgstr "1 つの短いタスクのためのチケットです。10 分間有効で、20 回のリクエストに使えます。そのため、誰かがコピーしても、ほとんど価値がありません。タスクは別のクライアントで動作し、何が起こっても、チケットはタスクとともに終わります。"
 
 #: docs/java/operations/login.md
 msgid "`worker` stops sending the ticket before it ends: the client can be used again. *Logout* is sent by the client that logged in, so it does not spend a request of the ticket."
-msgstr ""
+msgstr "`worker` は、チケットが終わる前にその送信をやめるので、クライアントをもう一度使えます。*Logout* は、ログインしたクライアントが送信するので、チケットのリクエストを消費しません。"
 
 #: docs/java/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag.LEASE_TIME`."
@@ -6343,19 +6343,19 @@ msgstr "Delegated Login（Java）"
 
 #: docs/java/operations/delegated-login.md
 msgid "A ticket for another program, which may only encrypt, and only with one key."
-msgstr ""
+msgstr "1 つの鍵による暗号化だけができる、別のプログラムのためのチケットです。"
 
 #: docs/java/operations/delegated-login.md
 msgid "What a *Right* does not say is not limited: without *Objects*, the ticket would serve for every key."
-msgstr ""
+msgstr "*Right* が示していないことは、制限されません。*Objects* がなければ、チケットはすべての鍵に使えてしまいます。"
 
 #: docs/java/operations/delegated-login.md
 msgid "A ticket for a partner, for one hour: it may encrypt a hundred times with one key, and verify with another as much as it wants. The partner uses the ticket from its own client."
-msgstr ""
+msgstr "パートナーのための、1 時間のチケットです。1 つの鍵で 100 回暗号化でき、別の鍵で何回でも検証できます。パートナーは、自身のクライアントでチケットを使います。"
 
 #: docs/java/operations/delegated-login.md
 msgid "The ticket travels as bytes: `ticket.encode(Encoding.TTLV)` writes it and `Item.decode(Encoding.TTLV, bytes)` reads it. Whoever has it can use it, so send it as carefully as a password."
-msgstr ""
+msgstr "チケットは、バイト列として送ります。`ticket.encode(Encoding.TTLV)` が書き、`Item.decode(Encoding.TTLV, bytes)` が読み取ります。持っている人なら誰でも使えるので、パスワードと同じように注意して送ってください。"
 
 #: docs/java/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `Tag.RIGHTS`."
@@ -6367,19 +6367,19 @@ msgstr "Logout（Java）"
 
 #: docs/java/operations/logout.md
 msgid "Ends a ticket. From then on the server refuses it."
-msgstr ""
+msgstr "チケットを終わらせます。以後、サーバーはそれを拒否します。"
 
 #: docs/java/operations/logout.md
 msgid "A ticket that ends with the block that uses it, also when the block fails. A ticket that ended before by itself is not an error here."
-msgstr ""
+msgstr "それを使うブロックとともに、ブロックが失敗した場合も含めて終わるチケットです。先に自分で期限が切れたチケットは、ここではエラーになりません。"
 
 #: docs/java/operations/logout.md
 msgid "`work` gives the ticket to the clients that need it ([Login](1))."
-msgstr ""
+msgstr "`work` は、必要とするクライアントにチケットを渡します（[Login](1)）。"
 
 #: docs/java/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `Tag.TICKET`."
-msgstr ""
+msgstr "**必須。** 無効にする *Ticket*。タグが `Tag.TICKET` のアイテムです。"
 
 #: docs/java/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Java)"
@@ -6387,15 +6387,15 @@ msgstr "Set Endpoint Role（Java）"
 
 #: docs/java/operations/set-endpoint-role.md
 msgid "Lets the server send its requests over the connection this client opened. `serve` exchanges the roles and answers with the `handler` until the server gives the role back or closes."
-msgstr ""
+msgstr "このクライアントが開いた接続で、サーバーがリクエストを送れるようにします。`serve` は、役割を入れ替え、サーバーが役割を元に戻すか接続を閉じるまで、`handler` を使って応答します。"
 
 #: docs/java/operations/set-endpoint-role.md
 msgid "How to write a `Handler` is in [answering the server](1)."
-msgstr ""
+msgstr "`Handler` の書き方は、[サーバーに応答する](1)にあります。"
 
 #: docs/java/operations/set-endpoint-role.md
 msgid "The same by hand, for a program that carries the messages itself, through a tunnel for example ([custom transports](1)). `client` was made with `Client.over` and that tunnel. After the exchange, the program reads what the server sends, and `Kmip.respond` makes each answer."
-msgstr ""
+msgstr "トンネルなどを通して自分でメッセージを運ぶプログラムのために、同じことを手作業で行います（[独自のトランスポート](1)）。`client` は、`Client.over` とそのトンネルで作ったものです。役割を入れ替えた後、プログラムはサーバーが送るものを読み取り、`Kmip.respond` がそれぞれのレスポンスを作ります。"
 
 #: docs/java/operations/get-constraints.md
 msgid "Get Constraints (Java)"
@@ -6403,19 +6403,19 @@ msgstr "Get Constraints（Java）"
 
 #: docs/java/operations/get-constraints.md
 msgid "Prints the limits of the server."
-msgstr ""
+msgstr "サーバーの制限を表示します。"
 
 #: docs/java/operations/get-constraints.md
 msgid "Checks a key before creating it. The program can then say what is wrong in its own words, and not only that the server refused the request. The answer is the problem an AES key of that length has, or empty if it has none."
-msgstr ""
+msgstr "作成する前に鍵を検査します。プログラムは、サーバーがリクエストを拒否したことだけでなく、何が問題かを自身の言葉で示せます。戻り値は、その長さの AES の鍵にある問題で、なければ空です。"
 
 #: docs/java/operations/get-constraints.md
 msgid "KMIP does not say whether the length of a constraint is the minimum or the only one allowed. This reads it as the minimum: see what your server does."
-msgstr ""
+msgstr "KMIP は、制約の長さが最小値なのか、許可される唯一の値なのかを定めていません。ここでは最小値として読み取っています。自分のサーバーの動作を確認してください。"
 
 #: docs/java/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag.CONSTRAINTS`."
-msgstr ""
+msgstr "サーバーが適用する *Constraints*。タグが `Tag.CONSTRAINTS` のアイテムです。"
 
 #: docs/java/operations/set-constraints.md
 msgid "Set Constraints (Java)"
@@ -6423,15 +6423,15 @@ msgstr "Set Constraints（Java）"
 
 #: docs/java/operations/set-constraints.md
 msgid "From now on AES keys have 256 bits."
-msgstr ""
+msgstr "以後、AES の鍵は 256 ビットになります。"
 
 #: docs/java/operations/set-constraints.md
 msgid "This removes every other constraint the server had."
-msgstr ""
+msgstr "サーバーにあったほかのすべての制約を取り除きます。"
 
 #: docs/java/operations/set-constraints.md
 msgid "Changes one constraint and keeps the others. The program reads them all, puts the new one in the place of the old one for the same objects, and writes them all back."
-msgstr ""
+msgstr "1 つの制約を変更し、ほかを保ちます。プログラムは、すべてを読み取り、同じオブジェクトに対する古いものの場所に新しいものを入れ、すべてを書き戻します。"
 
 #: docs/java/operations/set-constraints.md
 msgid "If two programs do this at the same time, the changes of one of them are lost."
@@ -6439,7 +6439,7 @@ msgstr ""
 
 #: docs/java/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `Tag.CONSTRAINTS`."
-msgstr ""
+msgstr "以後適用する *Constraints*。タグが `Tag.CONSTRAINTS` のアイテムです。"
 
 #: docs/java/operations/set-defaults.md
 msgid "Set Defaults (Java)"
@@ -6459,7 +6459,7 @@ msgstr ""
 
 #: docs/java/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag.DEFAULTS_INFORMATION`."
-msgstr ""
+msgstr "*Defaults Information*: 新しいデフォルト。指定しなければ、サーバーは、持っていたすべてのデフォルトを取り除きます。タグが `Tag.DEFAULTS_INFORMATION` のアイテムです。"
 
 #: docs/java/operations/pkcs11.md
 msgid "PKCS#11 (Java)"
@@ -6567,15 +6567,15 @@ msgstr ""
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag.ASYNCHRONOUS_CORRELATION_VALUES`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: これらのリクエストだけ。タグが `Tag.ASYNCHRONOUS_CORRELATION_VALUES` のアイテムです。"
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `Tag.OPERATIONS`."
-msgstr ""
+msgstr "*Operations*: これらの操作のリクエストだけ。タグが `Tag.OPERATIONS` のアイテムです。"
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `Tag.ASYNCHRONOUS_REQUEST`."
-msgstr ""
+msgstr "*Asynchronous Request*。一致するリクエストごとに 1 つ。タグが `Tag.ASYNCHRONOUS_REQUEST` のアイテムです。"
 
 #: docs/java/operations/create-user.md
 msgid "Create User (Java)"
@@ -6667,7 +6667,7 @@ msgstr ""
 
 #: docs/java/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*。削除された属性ごとに 1 つ。タグが `Tag.ATTRIBUTE_REFERENCE` のアイテムです。"
 
 #: docs/java/operations/server/query.md
 msgid "Query, sent by the server (Java)"
@@ -6731,11 +6731,11 @@ msgstr ""
 
 #: docs/csharp/operations.md
 msgid "Not methods of `IOperations`"
-msgstr ""
+msgstr "`IOperations` のメソッドでないもの"
 
 #: docs/csharp/operations.md
 msgid "`client.CreateAesKey(256)`, `client.Get(key)`... and `.Send()` ([shortcuts](1))"
-msgstr ""
+msgstr "`client.CreateAesKey(256)`、`client.Get(key)` などと `.Send()`（[ショートカット](1)）"
 
 #: docs/csharp/operations.md
 msgid "`client.Batch()` ([batches](1))"
@@ -6779,11 +6779,11 @@ msgstr "`client.ValidateRequest(request)`、`client.PreviewRequest(request)`（[
 
 #: docs/csharp/operations.md
 msgid "`client.KeyBytes(managedObject)` ([keys](1))"
-msgstr ""
+msgstr "`client.KeyBytes(managedObject)`（[鍵](1)）"
 
 #: docs/csharp/operations.md
 msgid "`client.UniqueIdentifier(tag, text)` ([items](1))"
-msgstr ""
+msgstr "`client.UniqueIdentifier(tag, text)`（[アイテム](1)）"
 
 #: docs/csharp/operations/create.md
 msgid "Create (C#)"
@@ -6803,7 +6803,7 @@ msgstr "Register（C#）"
 
 #: docs/csharp/operations/register.md
 msgid "Stores an AES-256 key the program already has, in `material`. `Register` reads the type of the object from the object."
-msgstr ""
+msgstr "プログラムがすでに `material` に持っている AES-256 の鍵を保管します。`Register` は、オブジェクトの種類をオブジェクトから読み取ります。"
 
 #: docs/csharp/operations/register.md
 msgid "The program still has its copy of the key. Overwrite the array with zeros when it is no longer needed ([secrets](1))."
@@ -6847,7 +6847,7 @@ msgstr "Export（C#）"
 
 #: docs/csharp/operations/export.md
 msgid "`exported.Object` has the key itself, as in a [Get](1)."
-msgstr ""
+msgstr "`exported.Object` には、[Get](1) と同じく、鍵そのものがあります。"
 
 #: docs/csharp/operations/locate.md
 msgid "Locate (C#)"
@@ -6859,7 +6859,7 @@ msgstr "Check（C#）"
 
 #: docs/csharp/operations/check.md
 msgid "`results.Get(...)` throws the error of that request if it failed ([batches](1))."
-msgstr ""
+msgstr "`results.Get(...)` は、そのリクエストが失敗していれば、そのエラーをスローします（[バッチ](1)）。"
 
 #: docs/csharp/operations/activate.md
 msgid "Activate (C#)"
@@ -6867,7 +6867,7 @@ msgstr "Activate（C#）"
 
 #: docs/csharp/operations/activate.md
 msgid "The answer has only the identifier. Reading the *State* is not needed: if the server cannot activate the key, `Send` throws."
-msgstr ""
+msgstr "レスポンスにあるのは識別子だけです。*State* を読み取る必要はありません。サーバーが鍵をアクティブ化できなければ、`Send` が例外をスローします。"
 
 #: docs/csharp/operations/revoke.md
 msgid "Revoke (C#)"
@@ -6891,11 +6891,11 @@ msgstr "Destroy（C#）"
 
 #: docs/csharp/operations/destroy.md
 msgid "Takes a key out of use and destroys it, whatever its state. An *Active* key cannot be destroyed, so a program that cleans up would have to read the state first; `Retire` does it."
-msgstr ""
+msgstr "状態にかかわらず、鍵を使えなくし、破棄します。*Active* の鍵は破棄できないので、後片付けをするプログラムは、先に状態を読み取らなければなりません。`Retire` がそれを行います。"
 
 #: docs/csharp/operations/destroy.md
 msgid "`Retire` is not an operation of KMIP. It sends up to three, each in its own message:"
-msgstr ""
+msgstr "`Retire` は KMIP の操作ではありません。最大 3 つの操作を、それぞれ別のメッセージで送信します。"
 
 #: docs/csharp/operations/obliterate.md
 msgid "Obliterate (C#)"
@@ -6907,7 +6907,7 @@ msgstr "Archive（C#）"
 
 #: docs/csharp/operations/archive.md
 msgid "To look in both places, give `StorageStatusMask.OnLineStorage | StorageStatusMask.ArchivalStorage`. To read or use one of them, [recover](1) it first: KMIP asks for that before any other operation on an archived object."
-msgstr ""
+msgstr "両方の場所を検索するには、`StorageStatusMask.OnLineStorage | StorageStatusMask.ArchivalStorage` を指定してください。どれかを読み取るか使うには、先に[元に戻して](1)ください。KMIP は、アーカイブされたオブジェクトに対するほかの操作の前に、それを求めています。"
 
 #: docs/csharp/operations/recover.md
 msgid "Recover (C#)"
@@ -6915,7 +6915,7 @@ msgstr "Recover（C#）"
 
 #: docs/csharp/operations/recover.md
 msgid "For a server that only answers when it has finished, give the call a longer limit of its own, `new Call().WithExchangeTimeout(...)`. Each read still waits the `Timeout` of the options at most ([settings](1)): that one is said for the connection, not for one request."
-msgstr ""
+msgstr "終わってからしか応答しないサーバーでは、`new Call().WithExchangeTimeout(...)` で、呼び出しに専用の長い制限を指定してください。それでも、1 回ごとの読み取りが待つのは、最長でオプションの `Timeout` です（[設定](1)）。これは、1 つのリクエストではなく、接続に対して指定するものです。"
 
 #: docs/csharp/operations/re-key.md
 msgid "Re-key (C#)"
@@ -6931,7 +6931,7 @@ msgstr "Obtain Lease（C#）"
 
 #: docs/csharp/operations/obtain-lease.md
 msgid "If *Obtain Lease* fails, `Bytes` throws: without a lease the copy must not be used."
-msgstr ""
+msgstr "*Obtain Lease* が失敗すると、`Bytes` が例外をスローします。リースがなければ、コピーを使ってはなりません。"
 
 #: docs/csharp/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (C#)"
@@ -6943,7 +6943,7 @@ msgstr "Get Attributes（C#）"
 
 #: docs/csharp/operations/get-attributes.md
 msgid "`Describe()` gives the name of the attribute and its value, with the dates and the enumerations as text. [Add Attribute](1) shows how to give an object such an attribute."
-msgstr ""
+msgstr "`Describe()` は、属性の名前と値を、日付と列挙型をテキストにして返します。オブジェクトにこのような属性を付ける方法は、[Add Attribute](1) にあります。"
 
 #: docs/csharp/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag.AttributeReference`."
@@ -6971,7 +6971,7 @@ msgstr "Modify Attribute（C#）"
 
 #: docs/csharp/operations/modify-attribute.md
 msgid "`Structures.Name` writes the name in the form of the version of the connection."
-msgstr ""
+msgstr "`Structures.Name` は、接続のバージョンの形式で名前を書きます。"
 
 #: docs/csharp/operations/delete-attribute.md
 msgid "Delete Attribute (C#)"
@@ -7007,7 +7007,7 @@ msgstr "Decrypt（C#）"
 
 #: docs/csharp/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one). See which one your server gives before relying on it. To encrypt with additional data, use `.WithAdditionalData(...)` there too."
-msgstr ""
+msgstr "KMIP は、*Decrypt* に定めている *Result Reason* のうち、間違ったタグがどれになるかを定めていません（*Cryptographic Failure* はその 1 つです）。それに依存する前に、自分のサーバーがどれを返すかを確認してください。追加認証データを付けて暗号化するには、そこでも `.WithAdditionalData(...)` を使ってください。"
 
 #: docs/csharp/operations/sign.md
 msgid "Sign (C#)"
@@ -7031,7 +7031,7 @@ msgstr "Hash（C#）"
 
 #: docs/csharp/operations/hash.md
 msgid "The digest of a file, sent in parts. Useful when the digest has to come from the server, for example because its cryptographic module is certified. If not, `System.Security.Cryptography.SHA256` does it without sending the file."
-msgstr ""
+msgstr "分割して送るファイルのダイジェストです。暗号モジュールが認証されているなどの理由で、ダイジェストをサーバーで計算しなければならない場合に役立ちます。そうでなければ、`System.Security.Cryptography.SHA256` で、ファイルを送らずに計算できます。"
 
 #: docs/csharp/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag.CryptographicParameters`."
@@ -7087,7 +7087,7 @@ msgstr "Discover Versions（C#）"
 
 #: docs/csharp/operations/discover-versions.md
 msgid "The library agrees on a version by itself when it connects, but by the server's order: the first of the server's list that the options allow. To limit the versions of a connection, give them to the options: `options.WithVersions(KmipVersion.V2_1, KmipVersion.V2_0)`; their order does not count. To have the one the program prefers, give that one alone: `options.WithVersions(KmipVersion.V2_1)`."
-msgstr ""
+msgstr "ライブラリは、接続するときに自分でバージョンに合意しますが、サーバーの順序に従います。サーバーのリストのうち、オプションが許可する最初のものです。接続のバージョンを制限するには、オプションに指定します: `options.WithVersions(KmipVersion.V2_1, KmipVersion.V2_0)`。順序は影響しません。プログラムが優先するものを使うには、それだけを指定します: `options.WithVersions(KmipVersion.V2_1)`。"
 
 #: docs/csharp/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.ProtocolVersion`."
@@ -7143,11 +7143,11 @@ msgstr "Ping（C#）"
 
 #: docs/csharp/operations/ping.md
 msgid "The answer has no fields. If the server does not answer, `Ping` throws."
-msgstr ""
+msgstr "レスポンスにフィールドはありません。サーバーが応答しなければ、`Ping` が例外をスローします。"
 
 #: docs/csharp/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the options (`ConnectTimeout`). A client over a transport of the program's own (`Client.Over`) limits one exchange only if it has `LimitNextExchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "この制限は、リクエストの送信とレスポンスの読み取りを対象とします。失われた接続を開き直すときの制限は、オプションのもの（`ConnectTimeout`）です。プログラム独自のトランスポートを使うクライアント（`Client.Over`）は、`LimitNextExchange` がある場合だけ、1 回のやり取りを制限します。なければ、呼び出しは何かを送信する前に失敗します。"
 
 #: docs/csharp/operations/log.md
 msgid "Log (C#)"
@@ -7175,7 +7175,7 @@ msgstr "Delegated Login（C#）"
 
 #: docs/csharp/operations/delegated-login.md
 msgid "The ticket travels as bytes: `ticket.Encode(Encoding.Ttlv)` writes it and `Item.Decode(Encoding.Ttlv, bytes)` reads it. Whoever has it can use it, so send it as carefully as a password."
-msgstr ""
+msgstr "チケットは、バイト列として送ります。`ticket.Encode(Encoding.Ttlv)` が書き、`Item.Decode(Encoding.Ttlv, bytes)` が読み取ります。持っている人なら誰でも使えるので、パスワードと同じように注意して送ってください。"
 
 #: docs/csharp/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `Tag.Rights`."
@@ -7187,7 +7187,7 @@ msgstr "Logout（C#）"
 
 #: docs/csharp/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `Tag.Ticket`."
-msgstr ""
+msgstr "**必須。** 無効にする *Ticket*。タグが `Tag.Ticket` のアイテムです。"
 
 #: docs/csharp/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (C#)"
@@ -7195,11 +7195,11 @@ msgstr "Set Endpoint Role（C#）"
 
 #: docs/csharp/operations/set-endpoint-role.md
 msgid "Lets the server send its requests over the connection this client opened. `Serve` exchanges the roles and answers with the `handler` until the server gives the role back or closes."
-msgstr ""
+msgstr "このクライアントが開いた接続で、サーバーがリクエストを送れるようにします。`Serve` は、役割を入れ替え、サーバーが役割を元に戻すか接続を閉じるまで、`handler` を使って応答します。"
 
 #: docs/csharp/operations/set-endpoint-role.md
 msgid "The same by hand, for a program that carries the messages itself, through a tunnel for example ([custom transports](1)). `client` was made with `Client.Over` and that tunnel. After the exchange, the program reads what the server sends, and `Kmip.Respond` makes each answer."
-msgstr ""
+msgstr "トンネルなどを通して自分でメッセージを運ぶプログラムのために、同じことを手作業で行います（[独自のトランスポート](1)）。`client` は、`Client.Over` とそのトンネルで作ったものです。役割を入れ替えた後、プログラムはサーバーが送るものを読み取り、`Kmip.Respond` がそれぞれのレスポンスを作ります。"
 
 #: docs/csharp/operations/get-constraints.md
 msgid "Get Constraints (C#)"
@@ -7211,7 +7211,7 @@ msgstr ""
 
 #: docs/csharp/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag.Constraints`."
-msgstr ""
+msgstr "サーバーが適用する *Constraints*。タグが `Tag.Constraints` のアイテムです。"
 
 #: docs/csharp/operations/set-constraints.md
 msgid "Set Constraints (C#)"
@@ -7219,7 +7219,7 @@ msgstr "Set Constraints（C#）"
 
 #: docs/csharp/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `Tag.Constraints`."
-msgstr ""
+msgstr "以後適用する *Constraints*。タグが `Tag.Constraints` のアイテムです。"
 
 #: docs/csharp/operations/set-defaults.md
 msgid "Set Defaults (C#)"
@@ -7227,7 +7227,7 @@ msgstr "Set Defaults（C#）"
 
 #: docs/csharp/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag.DefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*: 新しいデフォルト。指定しなければ、サーバーは、持っていたすべてのデフォルトを取り除きます。タグが `Tag.DefaultsInformation` のアイテムです。"
 
 #: docs/csharp/operations/pkcs11.md
 msgid "PKCS#11 (C#)"
@@ -7271,15 +7271,15 @@ msgstr "Query Asynchronous Requests（C#）"
 
 #: docs/csharp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag.AsynchronousCorrelationValues`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: これらのリクエストだけ。タグが `Tag.AsynchronousCorrelationValues` のアイテムです。"
 
 #: docs/csharp/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `Tag.Operations`."
-msgstr ""
+msgstr "*Operations*: これらの操作のリクエストだけ。タグが `Tag.Operations` のアイテムです。"
 
 #: docs/csharp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `Tag.AsynchronousRequest`."
-msgstr ""
+msgstr "*Asynchronous Request*。一致するリクエストごとに 1 つ。タグが `Tag.AsynchronousRequest` のアイテムです。"
 
 #: docs/csharp/operations/create-user.md
 msgid "Create User (C#)"
@@ -7315,7 +7315,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag.AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*。削除された属性ごとに 1 つ。タグが `Tag.AttributeReference` のアイテムです。"
 
 #: docs/csharp/operations/server/query.md
 msgid "Query, sent by the server (C#)"
@@ -8163,7 +8163,7 @@ msgstr ""
 
 #: docs/cpp/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `Tag::Ticket`."
-msgstr ""
+msgstr "**必須。** 無効にする *Ticket*。タグが `Tag::Ticket` のアイテムです。"
 
 #: docs/cpp/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (C++)"
@@ -8191,7 +8191,7 @@ msgstr ""
 
 #: docs/cpp/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag::Constraints`."
-msgstr ""
+msgstr "サーバーが適用する *Constraints*。タグが `Tag::Constraints` のアイテムです。"
 
 #: docs/cpp/operations/set-constraints.md
 msgid "Set Constraints (C++)"
@@ -8215,7 +8215,7 @@ msgstr ""
 
 #: docs/cpp/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `Tag::Constraints`."
-msgstr ""
+msgstr "以後適用する *Constraints*。タグが `Tag::Constraints` のアイテムです。"
 
 #: docs/cpp/operations/set-defaults.md
 msgid "Set Defaults (C++)"
@@ -8235,7 +8235,7 @@ msgstr ""
 
 #: docs/cpp/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag::DefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*: 新しいデフォルト。指定しなければ、サーバーは、持っていたすべてのデフォルトを取り除きます。タグが `Tag::DefaultsInformation` のアイテムです。"
 
 #: docs/cpp/operations/pkcs11.md
 msgid "PKCS#11 (C++)"
@@ -8315,15 +8315,15 @@ msgstr ""
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag::AsynchronousCorrelationValues`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: これらのリクエストだけ。タグが `Tag::AsynchronousCorrelationValues` のアイテムです。"
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `Tag::Operations`."
-msgstr ""
+msgstr "*Operations*: これらの操作のリクエストだけ。タグが `Tag::Operations` のアイテムです。"
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `Tag::AsynchronousRequest`."
-msgstr ""
+msgstr "*Asynchronous Request*。一致するリクエストごとに 1 つ。タグが `Tag::AsynchronousRequest` のアイテムです。"
 
 #: docs/cpp/operations/create-user.md
 msgid "Create User (C++)"
@@ -8387,7 +8387,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag::AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*。削除された属性ごとに 1 つ。タグが `Tag::AttributeReference` のアイテムです。"
 
 #: docs/cpp/operations/server/query.md
 msgid "Query, sent by the server (C++)"
@@ -8499,7 +8499,7 @@ msgstr "`client.send_batch(batch)`（[バッチ](1)）"
 
 #: docs/python/operations.md
 msgid "`client.retire(unique_identifier, reason.to_item())`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`client.retire(unique_identifier, reason.to_item())`: *Get Attributes*、Active の場合は *Revoke*（KMIP 3.0 では、危殆化の場合を除き *Deactivate*）、*Destroy* を、それぞれ別のメッセージで送信する（[ショートカット](1)）"
 
 #: docs/python/operations.md
 msgid "A request built beforehand, with a `Call` (asynchronous indicator, vendor fields, the settings of that request)"
@@ -9775,11 +9775,11 @@ msgstr "`client.ValidateRequest(request, options)`、`client.PreviewRequest(requ
 
 #: docs/go/operations.md
 msgid "`kmipkit.ObjectKeyBytes(object, client.Version())` ([keys](1))"
-msgstr ""
+msgstr "`kmipkit.ObjectKeyBytes(object, client.Version())`（[鍵](1)）"
 
 #: docs/go/operations.md
 msgid "`kmipkit.UniqueIdentifierItem(tag, text, client.Version())` ([items](1))"
-msgstr ""
+msgstr "`kmipkit.UniqueIdentifierItem(tag, text, client.Version())`（[アイテム](1)）"
 
 #: docs/go/operations.md
 msgid "`client.Serve(handler)`, `kmipkit.Listen`, `kmipkit.Respond` ([answering the server](1))"
@@ -10607,7 +10607,7 @@ msgstr ""
 
 #: docs/go/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `TagTicket`."
-msgstr ""
+msgstr "**必須。** 無効にする *Ticket*。タグが `TagTicket` のアイテムです。"
 
 #: docs/go/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Go)"
@@ -10639,7 +10639,7 @@ msgstr ""
 
 #: docs/go/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `TagConstraints`."
-msgstr ""
+msgstr "サーバーが適用する *Constraints*。タグが `TagConstraints` のアイテムです。"
 
 #: docs/go/operations/set-constraints.md
 msgid "Set Constraints (Go)"
@@ -10663,7 +10663,7 @@ msgstr ""
 
 #: docs/go/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `TagConstraints`."
-msgstr ""
+msgstr "以後適用する *Constraints*。タグが `TagConstraints` のアイテムです。"
 
 #: docs/go/operations/set-defaults.md
 msgid "Set Defaults (Go)"
@@ -10679,7 +10679,7 @@ msgstr ""
 
 #: docs/go/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `TagDefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*: 新しいデフォルト。指定しなければ、サーバーは、持っていたすべてのデフォルトを取り除きます。タグが `TagDefaultsInformation` のアイテムです。"
 
 #: docs/go/operations/pkcs11.md
 msgid "PKCS#11 (Go)"
@@ -10783,15 +10783,15 @@ msgstr ""
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `TagAsynchronousCorrelationValues`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: これらのリクエストだけ。タグが `TagAsynchronousCorrelationValues` のアイテムです。"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `TagOperations`."
-msgstr ""
+msgstr "*Operations*: これらの操作のリクエストだけ。タグが `TagOperations` のアイテムです。"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `TagAsynchronousRequest`."
-msgstr ""
+msgstr "*Asynchronous Request*。一致するリクエストごとに 1 つ。タグが `TagAsynchronousRequest` のアイテムです。"
 
 #: docs/go/operations/create-user.md
 msgid "Create User (Go)"
@@ -10863,7 +10863,7 @@ msgstr ""
 
 #: docs/go/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `TagAttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*。削除された属性ごとに 1 つ。タグが `TagAttributeReference` のアイテムです。"
 
 #: docs/go/operations/server/query.md
 msgid "Query, sent by the server (Go)"
@@ -10943,7 +10943,7 @@ msgstr "`client.sendBatch(batch)`（[バッチ](1)）"
 
 #: docs/node/operations.md
 msgid "`client.retire(uniqueIdentifier, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`client.retire(uniqueIdentifier, reason)`: *Get Attributes*、Active の場合は *Revoke*（KMIP 3.0 では、危殆化の場合を除き *Deactivate*）、*Destroy* を、それぞれ別のメッセージで送信する（[ショートカット](1)）"
 
 #: docs/node/operations.md
 msgid "`client.send(request, call)` ([requests](1))"
