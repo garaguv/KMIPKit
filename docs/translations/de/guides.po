@@ -3,7 +3,7 @@ msgstr "Language: de\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: README.md
 msgid "The documentation in **English** · [Español](1) · [Français](2) · [Italiano](3) · [Deutsch](4) · [Português (Brasil)](5) · [Русский](6) · [简体中文](7) · [日本語](8) · [한국어](9)"
-msgstr "Die Dokumentation auf **Deutsch** · [Español](1) · [Français](2) · [Italiano](3) · [Deutsch](4) · [Português (Brasil)](5) · [Русский](6) · [简体中文](7) · [日本語](8) · [한국어](9)"
+msgstr "Die Dokumentation auf **English** · [Español](1) · [Français](2) · [Italiano](3) · [Deutsch](4) · [Português (Brasil)](5) · [Русский](6) · [简体中文](7) · [日本語](8) · [한국어](9)"
 
 #: README.md
 msgid "A client library for **KMIP**, the OASIS Key Management Interoperability Protocol: the protocol key managers and HSMs speak, so that an application can create, find, use and retire keys that never leave the server ([what KMIP is, in one page](1))."
@@ -8107,7 +8107,7 @@ msgstr "Warten Sie darauf, oder beenden Sie es"
 
 #: docs/transfer.md
 msgid "Somebody else may have written it ([Stopping and going on](1))"
-msgstr ""
+msgstr "Jemand anders kann es geschrieben haben ([Anhalten und weitermachen](1))"
 
 #: docs/transfer.md
 msgid "It is not Active, not AES, not for wrapping, or, with *Register*, not the same key in both by its *Digest*. With *Import* that is a note of the report: a target with another key unwraps nothing"
@@ -8270,30 +8270,24 @@ msgid "What it does, in this order"
 msgstr "Was sie tut, in dieser Reihenfolge"
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again."
 msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again. From 1.6.0 on it reads too the *State* of the public key the new one is for, and of its private key, if the server links them: *Revoke* changes one object, not the certificate of its pair. If one is *Compromised*, nothing is asked for: renew it for another pair. What the server does not say of them is in the log. A certificate with more than 64 names is not renewed."
-msgstr "Sie liest das alte Zertifikat. Gelingt das nicht, bricht sie ab: Niemand könnte sagen, ob das neue richtig ist. Ebenso, wenn sich sein *State* nicht lesen lässt: Es kann *Compromised* sein, und dieser Schlüssel ist nicht wieder zu verwenden."
+msgstr "Sie liest das alte Zertifikat. Gelingt das nicht, bricht sie ab: Niemand könnte sagen, ob das neue richtig ist. Ebenso, wenn sich sein *State* nicht lesen lässt: Es kann *Compromised* sein, und dieser Schlüssel ist nicht wieder zu verwenden. Ab 1.6.0 liest sie auch den *State* des öffentlichen Schlüssels, für den das neue ist, und den seines privaten Schlüssels, wenn der Server sie verknüpft: *Revoke* ändert ein Objekt, nicht das Zertifikat seines Paars. Ist einer davon *Compromised*, wird nichts angefordert: Erneuern Sie es für ein anderes Paar. Was der Server über sie nicht sagt, steht im Log. Ein Zertifikat mit mehr als 64 Namen wird nicht erneuert."
 
 #: docs/certificates.md
 msgid "It asks the server for the new one. **Until here an error is an error**, and nothing has changed."
 msgstr "Sie verlangt vom Server das neue. **Bis hierhin ist ein Fehler ein Fehler**, und nichts hat sich geändert."
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed) and not ended by then."
 msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed) and not ended by then. The key is the one inside the certificate: for a new public key it is compared with that key as the server gives it (*Get*; from 1.6.0 on), and only if that cannot be read is the *Certificate Link* of the public key enough."
-msgstr "Sie liest das neue und vergleicht es: dasselbe Subject, mindestens dieselben alternativen Namen, der Schlüssel, für den es sein musste, jetzt gültig (oder sobald `offset` verstrichen ist) und bis dahin nicht abgelaufen."
+msgstr "Sie liest das neue und vergleicht es: dasselbe Subject, mindestens dieselben alternativen Namen, der Schlüssel, für den es sein musste, jetzt gültig (oder sobald `offset` verstrichen ist) und bis dahin nicht abgelaufen. Der Schlüssel ist der im Zertifikat: Bei einem neuen öffentlichen Schlüssel wird er mit diesem Schlüssel verglichen, wie der Server ihn liefert (*Get*; ab 1.6.0), und nur wenn der sich nicht lesen lässt, genügt der *Certificate Link* des öffentlichen Schlüssels."
 
 #: docs/certificates.md
 msgid "It activates it if the server did not, and it does not have to wait (`offset`)."
 msgstr "Sie aktiviert es, wenn der Server es nicht getan hat und es nicht warten muss (`offset`)."
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one."
 msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one. A server of KMIP 3.0 may say in a link the *Name* of the object it leads to, in place of its identifier: the object that has that name at that moment is looked for, with a *Locate*, here and in every step."
-msgstr "Sie schreibt die Verknüpfungen, die KMIP einem Ersatz gibt (*Replacement Object Link*, *Replaced Object Link*), wenn der Server es nicht getan hat, und verschiebt die Namen des alten auf das neue, damit ein Programm, das das Zertifikat nach Namen sucht, das neue findet."
+msgstr "Sie schreibt die Verknüpfungen, die KMIP einem Ersatz gibt (*Replacement Object Link*, *Replaced Object Link*), wenn der Server es nicht getan hat, und verschiebt die Namen des alten auf das neue, damit ein Programm, das das Zertifikat nach Namen sucht, das neue findet. Ein Server mit KMIP 3.0 darf in einem Link statt der Kennung den *Name* des Objekts nennen, zu dem er führt: Das Objekt, das in diesem Moment diesen Namen hat, wird mit einem *Locate* gesucht, hier und in jedem Schritt."
 
 #: docs/certificates.md
 msgid "It reads both again and says how they were left."
@@ -8340,10 +8334,8 @@ msgid "The new one is for another subject, lacks an alternative name, or is of a
 msgstr "Das neue ist für ein anderes Subject, ihm fehlt ein alternativer Name, es gehört zu einem anderen Schlüssel, oder keine Verknüpfung sagt, zu welchem öffentlichen Schlüssel es gehört; oder der Server hat mit dem alten geantwortet."
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "Do not install it. See what the authority behind the KMS issues, and [undo it](1)."
 msgid "Do not install it. See what the authority behind the KMS issues, and who registered it, and [undo it](1)."
-msgstr "Installieren Sie es nicht. Sehen Sie nach, was die Zertifizierungsstelle hinter dem KMS ausstellt, und [machen Sie es rückgängig](1)."
+msgstr "Installieren Sie es nicht. Sehen Sie nach, was die Zertifizierungsstelle hinter dem KMS ausstellt und wer es registriert hat, und [machen Sie es rückgängig](1)."
 
 #: docs/certificates.md
 msgid "Dates"
@@ -8403,7 +8395,7 @@ msgstr "Der Server hat das alte sofort außer Gebrauch genommen."
 
 #: docs/certificates.md
 msgid "Install the new one now. If the text says that the old one is *Compromised* and the new one is of the same key, do not: renew it with another."
-msgstr ""
+msgstr "Installieren Sie jetzt das neue. Sagt der Text, dass das alte *Compromised* ist und das neue für denselben Schlüssel gilt, tun Sie es nicht: Erneuern Sie es mit einem anderen."
 
 #: docs/certificates.md
 msgid "Unread"
@@ -8658,10 +8650,8 @@ msgid "**What it is given lives only during the call**: the message, and in C th
 msgstr "**Was er bekommt, lebt nur während des Aufrufs**: die Nachricht, und in C das Urteil. Was aufbewahrt werden soll, wird kopiert."
 
 #: docs/request-hook.md
-#, fuzzy
-#| msgid "**It fails closed.** A hook that fails (an exception; a panic in Rust and Go), answers something that is not a verdict, or refuses with a reason that cannot be read, refuses the request: a request the rule could not judge is not sent. Before 1.5.0 a panic in Rust went on through the call. A program built with `panic = \"abort\"` ends there: nothing can catch a panic in it."
 msgid "**It fails closed.** A hook that fails (an exception; a panic in Rust and Go), answers something that is not a verdict, or refuses with a reason that cannot be read, refuses the request: a request the rule could not judge is not sent. In C a hook that says nothing lets the request go, unless it is given through `kmip_request_hook_answered` ([C](1)). In Python that covers an exception of a signal (Ctrl+C) that comes before the first line of the hook, from 1.6.0 on: the call raises `Refused`, and the exception is given to `sys.unraisablehook`. Before 1.5.0 a panic in Rust went on through the call. A program built with `panic = \"abort\"` ends there: nothing can catch a panic in it."
-msgstr "**Im Fehlerfall lehnt er ab.** Ein Hook, der fehlschlägt (eine Exception; in Rust und Go eine Panic), etwas antwortet, das kein Urteil ist, oder mit einem Grund ablehnt, der sich nicht lesen lässt, lehnt die Anfrage ab: Eine Anfrage, die die Regel nicht beurteilen konnte, wird nicht gesendet. Vor 1.5.0 ging eine Panic in Rust durch den Aufruf hindurch weiter. Ein Programm, das mit `panic = \"abort\"` gebaut ist, endet dort: Nichts kann eine Panic darin abfangen."
+msgstr "**Im Fehlerfall lehnt er ab.** Ein Hook, der fehlschlägt (eine Exception; in Rust und Go eine Panic), etwas antwortet, das kein Urteil ist, oder mit einem Grund ablehnt, der sich nicht lesen lässt, lehnt die Anfrage ab: Eine Anfrage, die die Regel nicht beurteilen konnte, wird nicht gesendet. In C lässt ein Hook, der nichts sagt, die Anfrage durch, es sei denn, er wird über `kmip_request_hook_answered` angegeben ([C](1)). In Python deckt das ab 1.6.0 auch eine Exception eines Signals (Strg+C) ab, die vor der ersten Zeile des Hooks kommt: Der Aufruf löst `Refused` aus, und die Exception wird an `sys.unraisablehook` gegeben. Vor 1.5.0 ging eine Panic in Rust durch den Aufruf hindurch weiter. Ein Programm, das mit `panic = \"abort\"` gebaut ist, endet dort: Nichts kann eine Panic darin abfangen."
 
 #: docs/request-hook.md
 msgid "**It is set where the client is made**, and every client of a pool made there asks it; or on a client that exists, which then asks the new one from its next request. Setting none stops asking."
@@ -8836,18 +8826,16 @@ msgid "Sealing writes its new file for its owner only too: a target that others 
 msgstr "Auch das Versiegeln schreibt seine neue Datei nur für ihren Eigentümer: Ein Ziel, das andere lesen konnten, gehört danach allein dem Eigentümer (führen Sie noch einmal `chmod` aus, wenn eine Gruppe die versiegelte Datei lesen muss)."
 
 #: docs/envelope.md
-#, fuzzy
-#| msgid "Rewrapping keeps, from 1.2.0 on, what the target had: its permissions, its owner and its group (on Unix). Only root may give a file to another user, and another user only a group it is in: a file whose owner, or whose group if it has any permission on it, cannot be kept is **left as it was**, and the call fails (in `rewrap_files`, that file is among the failed) and says as whom to run it. Otherwise whoever used the file could not open it any more. Access lists and extended attributes are not kept. If the target is a link, the file it points to is the one replaced; a link to nothing is an error. A target that did not exist is its owner's alone."
 msgid "Rewrapping keeps, from 1.2.0 on, what the target had: its permissions, its owner and its group (on Unix). Only root may give a file to another user, and another user only a group it is in: a file whose owner, or whose group if it has any permission on it, cannot be kept is **left as it was**, and the call fails (in `rewrap_files`, that file is among the failed) and says as whom to run it. Otherwise whoever used the file could not open it any more. Access lists and extended attributes are not kept. A target that did not exist is its owner's alone."
-msgstr "Das neue Verpacken behält ab 1.2.0, was das Ziel hatte: seine Berechtigungen, seinen Eigentümer und seine Gruppe (unter Unix). Nur root darf eine Datei einem anderen Benutzer geben, und ein anderer Benutzer nur einer Gruppe, in der er ist: Eine Datei, deren Eigentümer, oder deren Gruppe, wenn sie irgendeine Berechtigung daran hat, sich nicht behalten lässt, bleibt, **wie sie war**, und der Aufruf schlägt fehl (in `rewrap_files` ist diese Datei unter den fehlgeschlagenen) und sagt, als wer er auszuführen ist. Sonst könnte, wer die Datei verwendet hat, sie nicht mehr öffnen. Zugriffslisten und erweiterte Attribute werden nicht behalten. Ist das Ziel ein Link, wird die Datei ersetzt, auf die er zeigt; ein Link ins Leere ist ein Fehler. Ein Ziel, das es nicht gab, gehört allein seinem Eigentümer."
+msgstr "Das neue Verpacken behält ab 1.2.0, was das Ziel hatte: seine Berechtigungen, seinen Eigentümer und seine Gruppe (unter Unix). Nur root darf eine Datei einem anderen Benutzer geben, und ein anderer Benutzer nur einer Gruppe, in der er ist: Eine Datei, deren Eigentümer, oder deren Gruppe, wenn sie irgendeine Berechtigung daran hat, sich nicht behalten lässt, bleibt, **wie sie war**, und der Aufruf schlägt fehl (in `rewrap_files` ist diese Datei unter den fehlgeschlagenen) und sagt, als wer er auszuführen ist. Sonst könnte, wer die Datei verwendet hat, sie nicht mehr öffnen. Zugriffslisten und erweiterte Attribute werden nicht behalten. Ein Ziel, das es nicht gab, gehört allein seinem Eigentümer."
 
 #: docs/envelope.md
 msgid "Rewrapping in place (the target is the source) follows a link once: the file it leads to is read, and replaced in the folder where it is, whatever the path leads to by then. On Unix, if another file has taken its place when it ends, that file **is left as it is** and the call fails. From 1.6.0 on, any other target that is a link is an error: give the file it leads to."
-msgstr ""
+msgstr "Beim neuen Verpacken an Ort und Stelle (das Ziel ist die Quelle) wird einem Link einmal gefolgt: Die Datei, zu der er führt, wird gelesen und in dem Ordner ersetzt, in dem sie liegt, wohin der Pfad bis dahin auch führt. Hat unter Unix am Ende eine andere Datei ihren Platz eingenommen, bleibt diese Datei, **wie sie ist**, und der Aufruf schlägt fehl. Ab 1.6.0 ist jedes andere Ziel, das ein Link ist, ein Fehler: Geben Sie die Datei an, zu der er führt."
 
 #: docs/envelope.md
 msgid "What is opened or rewrapped, and what `info_file` reads, is a regular file: from 1.6.0 on a pipe or a device is an error, and is not waited for. Use the streams for one. `seal_file` takes a pipe as its source."
-msgstr ""
+msgstr "Was geöffnet oder neu verpackt wird und was `info_file` liest, ist eine gewöhnliche Datei: Ab 1.6.0 ist eine Pipe oder ein Gerät ein Fehler, und es wird nicht darauf gewartet. Verwenden Sie dafür die Streams. `seal_file` nimmt eine Pipe als Quelle."
 
 #: docs/envelope.md
 msgid "The streams (`seal_stream`, `open_stream`) are for data that is not a file: a socket, an upload. **Opening a stream writes data before its end is verified**: each segment is authenticated before it is written, but data cut short at a segment's edge is found only at the end. When it fails, discard everything it wrote."
@@ -8914,20 +8902,16 @@ msgid "The report says how many files were rewrapped and how many were already d
 msgstr "Der Bericht sagt, wie viele Dateien neu verpackt wurden und wie viele schon erledigt waren, und listet jeden Fehlschlag auf. Führen Sie es wieder aus, bis er keinen auflistet und nichts neu verpackt."
 
 #: docs/envelope.md
-#, fuzzy
-#| msgid "A link in the list is followed: the file it points to moves. A file with several hard links stops being shared: give every name of it, and each gets a copy of its own under the new key."
 msgid "A link in the list is followed: the file it leads to moves, as [Files](1) says. A pipe is among the failed. A file with several hard links stops being shared: give every name of it, and each gets a copy of its own under the new key."
-msgstr "Einem Link in der Liste wird gefolgt: Die Datei, auf die er zeigt, wird übertragen. Eine Datei mit mehreren harten Links wird nicht mehr geteilt: Geben Sie jeden ihrer Namen an, und jeder bekommt eine eigene Kopie unter dem neuen Schlüssel."
+msgstr "Einem Link in der Liste wird gefolgt: Die Datei, zu der er führt, wird übertragen, wie [Dateien](1) es sagt. Eine Pipe ist unter den fehlgeschlagenen. Eine Datei mit mehreren harten Links wird nicht mehr geteilt: Geben Sie jeden ihrer Namen an, und jeder bekommt eine eigene Kopie unter dem neuen Schlüssel."
 
 #: docs/envelope.md
 msgid "A path given twice to the call that takes many files is done, and counted, once."
 msgstr "Ein Pfad, der dem Aufruf für viele Dateien zweimal gegeben wird, wird einmal erledigt und gezählt."
 
 #: docs/envelope.md
-#, fuzzy
-#| msgid "Do not rewrap a file while a program seals it again: the one that ends last wins, and that can be the old content."
 msgid "Do not rewrap a file while a program seals it again. On Unix the rewrap sees that another file is there and fails, but for an instant before it ends; on Windows the one that ends last wins, and that can be the old content."
-msgstr "Verpacken Sie keine Datei neu, während ein Programm sie noch einmal versiegelt: Es gewinnt, was zuletzt endet, und das kann der alte Inhalt sein."
+msgstr "Verpacken Sie keine Datei neu, während ein Programm sie noch einmal versiegelt. Unter Unix sieht das neue Verpacken, dass eine andere Datei da ist, und schlägt fehl, außer in einem Augenblick kurz vor seinem Ende; unter Windows gewinnt, was zuletzt endet, und das kann der alte Inhalt sein."
 
 #: docs/envelope.md
 msgid "The same in every language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). From the terminal, `kmipkit rewrap-all` walks folders ([cli.md](9))."
@@ -8939,7 +8923,7 @@ msgstr "Die Kommandozeile [`kmipkit`](1) (ab 1.1.0) versiegelt, öffnet, verpack
 
 #: docs/envelope.md
 msgid "From 1.6.0 on, `rewrap` needs `--from` and `decrypt` needs `--key-id`: like an envelope, they take only what that key sealed ([below](1))."
-msgstr ""
+msgstr "Ab 1.6.0 braucht `rewrap` `--from` und `decrypt` `--key-id`: Wie ein Envelope nehmen sie nur, was mit diesem Schlüssel versiegelt wurde ([unten](1))."
 
 #: docs/envelope.md
 msgid "Which keys it opens with"
@@ -10118,10 +10102,8 @@ msgid "A row found is a **hint, not a proof**: who can write to the table can co
 msgstr "Eine gefundene Zeile ist ein **Hinweis, kein Beweis**: Wer in die Tabelle schreiben kann, kann einen Fingerabdruck in eine andere Zeile kopieren. Hängt viel davon ab (eine Anmeldung, eine Zahlung), vergleichen Sie den Wert der Zeile, sobald er geöffnet ist, mit dem gesuchten."
 
 #: docs/blind-index.md
-#, fuzzy
-#| msgid "The fingerprints have a key of their own, 32 random bytes, which encrypts nothing. `new_key` makes it and gives it **sealed by your [envelope](1)**, so it can be kept with the settings of the program or in a table: only the KMS can open it."
 msgid "The fingerprints have a key of their own, 32 random bytes, which encrypts nothing. `new_key`, given [the name of the column](1), makes it and gives it **sealed by your [envelope](2)**, so it can be kept with the settings of the program or in a table: only the KMS can open it, and from 1.6.0 on **it opens for that column alone**."
-msgstr "Die Fingerabdrücke haben einen eigenen Schlüssel, 32 zufällige Bytes, der nichts verschlüsselt. `new_key` erzeugt ihn und gibt ihn **von Ihrem [Envelope](1) versiegelt** zurück, er lässt sich also bei den Einstellungen des Programms oder in einer Tabelle aufbewahren: Nur das KMS kann ihn öffnen."
+msgstr "Die Fingerabdrücke haben einen eigenen Schlüssel, 32 zufällige Bytes, der nichts verschlüsselt. `new_key`, dem [der Name der Spalte](1) gegeben wird, erzeugt ihn und gibt ihn **von Ihrem [Envelope](2) versiegelt** zurück, er lässt sich also bei den Einstellungen des Programms oder in einer Tabelle aufbewahren: Nur das KMS kann ihn öffnen, und ab 1.6.0 **lässt er sich nur für diese Spalte öffnen**."
 
 #: docs/blind-index.md
 msgid "**Make it once.** Every program that writes or searches the column needs the same one, in whatever language."
@@ -10141,81 +10123,79 @@ msgstr "**Wenn der KMS-Schlüssel rotiert wird**, verpacken Sie den versiegelten
 
 #: docs/blind-index.md
 msgid "Each language makes it with one call, and so does the [command line](1) (from 1.6.0 on):"
-msgstr ""
+msgstr "Jede Sprache erzeugt ihn mit einem Aufruf und ebenso die [Kommandozeile](1) (ab 1.6.0):"
 
 #: docs/blind-index.md
 msgid "Of one column, or of any"
-msgstr ""
+msgstr "Für eine Spalte oder für jede"
 
 #: docs/blind-index.md
 msgid "The sealed key"
-msgstr ""
+msgstr "Der versiegelte Schlüssel"
 
 #: docs/blind-index.md
 msgid "What it opens for"
-msgstr ""
+msgstr "Wofür er sich öffnen lässt"
 
 #: docs/blind-index.md
 msgid "**Of one column**, from 1.6.0 on"
-msgstr ""
+msgstr "**Für eine Spalte**, ab 1.6.0"
 
 #: docs/blind-index.md
 msgid "`new_key` with the name of the column (`new_key_for` in Rust, `kmip_blind_index_new_key_for` in C, `NewBlindIndexKeyFor` in Go); `bind_key`"
-msgstr ""
+msgstr "`new_key` mit dem Namen der Spalte (`new_key_for` in Rust, `kmip_blind_index_new_key_for` in C, `NewBlindIndexKeyFor` in Go); `bind_key`"
 
 #: docs/blind-index.md
 msgid "That column. For another it is an error, `Integrity`"
-msgstr ""
+msgstr "Diese Spalte. Für eine andere ist es ein Fehler, `Integrity`"
 
 #: docs/blind-index.md
 msgid "**Of any column**"
-msgstr ""
+msgstr "**Für jede Spalte**"
 
 #: docs/blind-index.md
 msgid "`new_key` without a name; every version before 1.6.0"
-msgstr ""
+msgstr "`new_key` ohne einen Namen; jede Version vor 1.6.0"
 
 #: docs/blind-index.md
 msgid "Any column. For a key that several columns share, or that a program older than 1.6.0 reads: those do not open the other form"
-msgstr ""
+msgstr "Jede Spalte. Für einen Schlüssel, den sich mehrere Spalten teilen oder den ein Programm liest, das älter als 1.6.0 ist: Solche Programme öffnen die andere Form nicht"
 
 #: docs/blind-index.md
 msgid "`open` reads both, and for ever. When the key is of any column it says so in a line of the [logs](1), at `info`. `open_bound` takes only a key of the column: use it once yours are."
-msgstr ""
+msgstr "`open` liest beide, und das auf Dauer. Gilt der Schlüssel für jede Spalte, sagt es das in einer Zeile der [Logs](1), auf `info`. `open_bound` nimmt nur einen Schlüssel der Spalte: Verwenden Sie es, sobald Ihre Schlüssel solche sind."
 
 #: docs/blind-index.md
 msgid "**To move the keys you have to the new form**, `bind_key` opens the sealed key and seals it again for one column, with one *Decrypt* and one *Encrypt*. The key inside is the same: **the fingerprints do not change, and no row is written**."
-msgstr ""
+msgstr "**Um Ihre vorhandenen Schlüssel auf die neue Form umzustellen**, öffnet `bind_key` den versiegelten Schlüssel und versiegelt ihn neu für eine Spalte, mit einem *Decrypt* und einem *Encrypt*. Der Schlüssel darin ist derselbe: **Die Fingerabdrücke ändern sich nicht, und keine Zeile wird geschrieben**."
 
 #: docs/blind-index.md
 msgid "Update every program that uses the column to 1.6.0."
-msgstr ""
+msgstr "Aktualisieren Sie jedes Programm, das die Spalte verwendet, auf 1.6.0."
 
 #: docs/blind-index.md
 msgid "For each column, `bind_key(envelope, client, sealed_key, \"customers.iban\")`, and keep what it gives in the place of the old one. If several columns shared the key, each has its own from then on: in Spring Boot, [`column-index-keys`](1)."
-msgstr ""
+msgstr "Für jede Spalte `bind_key(envelope, client, sealed_key, \"customers.iban\")`, und bewahren Sie das Ergebnis anstelle des alten auf. Haben sich mehrere Spalten den Schlüssel geteilt, hat von da an jede ihren eigenen: in Spring Boot [`column-index-keys`](1)."
 
 #: docs/blind-index.md
 msgid "Open them with `open_bound` (`bound: true` in `IsFingerprintedWithKmip`), and delete every copy of the old one."
-msgstr ""
+msgstr "Öffnen Sie sie mit `open_bound` (`bound: true` in `IsFingerprintedWithKmip`), und löschen Sie jede Kopie des alten."
 
 #: docs/blind-index.md
 msgid "Knowing that it is the key of the column"
-msgstr ""
+msgstr "Wissen, dass es der Schlüssel der Spalte ist"
 
 #: docs/blind-index.md
 msgid "A former key made with the same name opens too, and then nothing is found, without an error. To notice it when the program starts, make the fingerprint of a fixed text, such as `check`, when the key is new. Keep it in the program, and not beside the sealed key; it says nothing of the key. Then compare it each time the index is opened, and stop if it is another:"
-msgstr ""
+msgstr "Auch ein früherer Schlüssel, der mit demselben Namen erzeugt wurde, lässt sich öffnen, und dann wird nichts gefunden, ohne einen Fehler. Um es beim Start des Programms zu bemerken, erzeugen Sie den Fingerabdruck eines festen Textes, etwa `check`, wenn der Schlüssel neu ist. Bewahren Sie ihn im Programm auf und nicht neben dem versiegelten Schlüssel; über den Schlüssel sagt er nichts. Vergleichen Sie ihn dann jedes Mal, wenn der Index geöffnet wird, und halten Sie an, wenn es ein anderer ist:"
 
 #: docs/blind-index.md
 msgid "The context: which column it is of"
 msgstr "Der Kontext: zu welcher Spalte er gehört"
 
 #: docs/blind-index.md
-#, fuzzy
-#| msgid "An index is opened for one column, by the name given as its context, `customers.iban` by custom. The context goes into every fingerprint, so equal values of two columns do not match. As with sealing, choose it once: under another context nothing is found, **and there is no error**."
 msgid "An index is opened for one column, by the name given as its context, `customers.iban` by custom. The context goes into every fingerprint, so equal values of two columns do not match. As with sealing, choose it once. Under another context a key [of one column](1) does not open; one of any column does, nothing is found, **and there is no error**."
-msgstr "Ein Index wird für eine Spalte geöffnet, mit dem Namen, der als sein Kontext angegeben wird, üblicherweise `customers.iban`. Der Kontext geht in jeden Fingerabdruck ein, gleiche Werte zweier Spalten stimmen also nicht überein. Wie beim Versiegeln gilt: Wählen Sie ihn einmal; unter einem anderen Kontext wird nichts gefunden, **und es gibt keinen Fehler**."
+msgstr "Ein Index wird für eine Spalte geöffnet, mit dem Namen, der als sein Kontext angegeben wird, üblicherweise `customers.iban`. Der Kontext geht in jeden Fingerabdruck ein, gleiche Werte zweier Spalten stimmen also nicht überein. Wie beim Versiegeln gilt: Wählen Sie ihn einmal. Unter einem anderen Kontext lässt sich ein Schlüssel [für eine Spalte](1) nicht öffnen; einer für jede Spalte schon, es wird nichts gefunden, **und es gibt keinen Fehler**."
 
 #: docs/blind-index.md
 msgid "To join two columns by their value, give both the same context, knowing that the equal values of the two then show."
@@ -10283,7 +10263,7 @@ msgstr "Beides ist dieselbe Arbeit. Ein Fingerabdruck lässt sich nicht aus eine
 
 #: docs/blind-index.md
 msgid "Make the key and add an empty column, `iban_fingerprint_2`, that takes `NULL`. If the key is changed because someone may have seen it, give the new index a name of its own, `customers.iban.2`: the old key does not open for it."
-msgstr ""
+msgstr "Erzeugen Sie den Schlüssel, und fügen Sie eine leere Spalte hinzu, `iban_fingerprint_2`, die `NULL` annimmt. Wird der Schlüssel gewechselt, weil ihn jemand gesehen haben kann, geben Sie dem neuen Index einen eigenen Namen, `customers.iban.2`: Dafür lässt sich der alte Schlüssel nicht öffnen."
 
 #: docs/blind-index.md
 msgid "Deploy the program writing **both** columns, and still searching by the old one (if there was one). Wait until no older copy of the program runs: it would change a value and leave its new fingerprint behind."
@@ -10298,10 +10278,8 @@ msgid "Make the unique index, if there is one, and deploy the program searching 
 msgstr "Legen Sie den Unique-Index an, falls es einen gibt, und verteilen Sie das Programm so, dass es über die neue Spalte sucht und weiterhin beide schreibt."
 
 #: docs/blind-index.md
-#, fuzzy
-#| msgid "When no copy searches by the old column, stop writing it, drop it, and delete the old key."
 msgid "When no copy searches by the old column, stop writing it, drop it, and delete the old key, with every copy of it, sealed too: it still opens for the name it was made with."
-msgstr "Sucht keine Kopie mehr über die alte Spalte, schreiben Sie sie nicht mehr, entfernen Sie sie, und löschen Sie den alten Schlüssel."
+msgstr "Sucht keine Kopie mehr über die alte Spalte, schreiben Sie sie nicht mehr, entfernen Sie sie, und löschen Sie den alten Schlüssel mit jeder Kopie davon, auch jeder versiegelten: Er lässt sich weiterhin für den Namen öffnen, mit dem er erzeugt wurde."
 
 #: docs/blind-index.md
 msgid "Do it when the key may have been seen by someone. The backups made before keep the old fingerprints. There is no need to change it on a calendar, nor when the KMS key is rotated."
@@ -10328,38 +10306,36 @@ msgid "The KMS could compute each fingerprint with its *MAC* operation, and the 
 msgstr "Das KMS könnte jeden Fingerabdruck mit seiner Operation *MAC* berechnen, und der Schlüssel wäre nie im Speicher des Programms. Es kostete einen Aufruf für jeden geschriebenen Wert und für **jede Suche**, bei unerreichbarem KMS würde also nichts gefunden, und das KMS sähe jeden Wert. Das Programm sieht die Werte ohnehin und darf sie alle öffnen, der Schlüssel in seinem Speicher gibt einem Eindringling also wenig mehr. Ein Programm, das es vorzieht, kann *MAC* selbst aufrufen (die Seite der Operation in jeder Sprache) und das Ergebnis speichern: Es ist nur eine andere Art, die Spalte zu füllen."
 
 #: docs/blind-index.md
-#, fuzzy
-#| msgid "`HMAC-SHA-256(key, n || context || value)`, where `n` is the length of the context in bytes, as 8 bytes, big-endian. It is written in hexadecimal, in lower case. The key is 32 bytes, [sealed](1) with the context `kmipkit blind index key 1`: do not use that context for anything else."
 msgid "`HMAC-SHA-256(key, n || context || value)`, where `n` is the length of the context in bytes, as 8 bytes, big-endian. It is written in hexadecimal, in lower case. The key is 32 bytes, [sealed](1) with one of two contexts: do not use one that starts like them for anything else."
-msgstr "`HMAC-SHA-256(key, n || context || value)`, wobei `n` die Länge des Kontexts in Bytes ist, als 8 Bytes, Big-Endian. Er wird hexadezimal geschrieben, in Kleinbuchstaben. Der Schlüssel ist 32 Bytes lang, [versiegelt](1) mit dem Kontext `kmipkit blind index key 1`: Verwenden Sie diesen Kontext für nichts anderes."
+msgstr "`HMAC-SHA-256(key, n || context || value)`, wobei `n` die Länge des Kontexts in Bytes ist, als 8 Bytes, Big-Endian. Er wird hexadezimal geschrieben, in Kleinbuchstaben. Der Schlüssel ist 32 Bytes lang, [versiegelt](1) mit einem von zwei Kontexten: Verwenden Sie für nichts anderes einen, der wie sie beginnt."
 
 #: docs/blind-index.md
 msgid "Context of the sealed key"
-msgstr ""
+msgstr "Kontext des versiegelten Schlüssels"
 
 #: docs/blind-index.md
 msgid "`kmipkit blind index key 2 ` (with the space), and the bytes of the context of the column"
-msgstr ""
+msgstr "`kmipkit blind index key 2 ` (mit dem Leerzeichen) und die Bytes des Kontexts der Spalte"
 
 #: docs/blind-index.md
 msgid "For a key of one column, from 1.6.0 on"
-msgstr ""
+msgstr "Für einen Schlüssel für eine Spalte, ab 1.6.0"
 
 #: docs/blind-index.md
 msgid "From 1.6.0 on"
-msgstr ""
+msgstr "Ab 1.6.0"
 
 #: docs/blind-index.md
 msgid "For a key of any column"
-msgstr ""
+msgstr "Für einen Schlüssel für jede Spalte"
 
 #: docs/blind-index.md
 msgid "Always"
-msgstr ""
+msgstr "Immer"
 
 #: docs/blind-index.md
 msgid "Opening is one *Decrypt* whichever it is: the KMS gives the data key, and the context is checked in the program."
-msgstr ""
+msgstr "Das Öffnen ist ein *Decrypt*, welcher es auch ist: Das KMS liefert den Datenschlüssel, und der Kontext wird im Programm geprüft."
 
 #: docs/blind-index.md
 msgid "[`vectors.txt`](1) has values with their fingerprints, computed with Python's `hmac` and not with KMIPKit. The tests of the eight languages check all of them."
@@ -10371,27 +10347,23 @@ msgstr "Der versiegelte Schlüssel ist keiner: ein anderer versiegelter Wert, od
 
 #: docs/blind-index.md
 msgid "It is of another column"
-msgstr ""
+msgstr "Er gilt für eine andere Spalte"
 
 #: docs/blind-index.md
 msgid "It is of any column, and only one of the column was asked for (`open_bound`)"
-msgstr ""
+msgstr "Er gilt für jede Spalte, und verlangt wurde nur einer für diese Spalte (`open_bound`)"
 
 #: docs/blind-index.md
 msgid "The name of the column is empty, for a new key, `bind_key` or `open_bound`"
-msgstr ""
+msgstr "Der Name der Spalte ist leer, bei einem neuen Schlüssel, `bind_key` oder `open_bound`"
 
 #: docs/blind-index.md
-#, fuzzy
-#| msgid "Another key or another context than the one the column was written with"
 msgid "Another key of the same column, or a key of any column under another context than the one it was written with"
-msgstr "Ein anderer Schlüssel oder ein anderer Kontext als der, mit dem die Spalte geschrieben wurde"
+msgstr "Ein anderer Schlüssel derselben Spalte oder ein Schlüssel für jede Spalte unter einem anderen Kontext als dem, mit dem sie geschrieben wurde"
 
 #: docs/blind-index.md
-#, fuzzy
-#| msgid "**None: nothing is found**"
 msgid "**None: nothing is found** ([how to notice](1))"
-msgstr "**Keiner: Es wird nichts gefunden**"
+msgstr "**Keiner: Es wird nichts gefunden** ([wie es sich bemerken lässt](1))"
 
 #: docs/blind-index.md
 msgid "Searching by a range, by the start or by a part of a value; ordering; tokenisation (a stand-in value that can be exchanged for the real one). Each reveals more than equality."
@@ -10471,7 +10443,7 @@ msgstr "Haben zwei Objekte den Namen, wird keines genommen: Nichts sagt, welches
 
 #: docs/config-secrets.md
 msgid "A server may give more objects than those with the name, and each is asked about. From 1.6.0 on, Spring Boot and ASP.NET Core go through them for as long as a request may take (`kmipkit.exchange-timeout`, `KmipKit:ExchangeTimeout`: 120 seconds by default). After that it is as if the KMS did not answer."
-msgstr ""
+msgstr "Ein Server kann mehr Objekte liefern als die mit dem Namen, und nach jedem wird gefragt. Ab 1.6.0 gehen Spring Boot und ASP.NET Core sie so lange durch, wie eine Anfrage dauern darf (`kmipkit.exchange-timeout`, `KmipKit:ExchangeTimeout`: standardmäßig 120 Sekunden). Danach ist es, als hätte das KMS nicht geantwortet."
 
 #: docs/config-secrets.md
 msgid "What it may be"
@@ -10507,7 +10479,7 @@ msgstr "**Ein widerrufenes Objekt wird abgelehnt** (*Deactivated*, *Compromised*
 
 #: docs/config-secrets.md
 msgid "**It is text, whatever it says.** Spring Boot has a case of its own, a text with `#{`: [what it does](1)."
-msgstr ""
+msgstr "**Es ist Text, was auch immer er sagt.** Spring Boot hat einen eigenen Fall, einen Text mit `#{`: [was es tut](1)."
 
 #: docs/config-secrets.md
 msgid "**Keys are refused.** A key is not text, and has no need to leave the KMS: the [library](1) uses it there."
@@ -10642,10 +10614,8 @@ msgid "The command line: `kmipkit`"
 msgstr "Die Kommandozeile: `kmipkit`"
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "`kmipkit` is a program that manages keys on any KMIP server from a terminal or a script. It makes, finds, shows, activates, revokes, destroys, rotates, exports and imports keys. It lists all there is, also as a CBOM. It encrypts and decrypts files with [envelope encryption](1). It checks [crypto-agility](2) policies, lists the keys that break them and rotates the keys that are due. Its output is text for people, or JSON for scripts (`--json`)."
 msgid "`kmipkit` is a program that manages keys on any KMIP server from a terminal or a script. It makes, finds, rotates, revokes, destroys, exports and imports keys, certificates and secrets, and reads and changes their attributes. It lists all there is, also as a CBOM. It encrypts and decrypts files with [envelope encryption](1), and has the server encrypt, sign and make tokens with its keys. It checks [crypto-agility](2) policies, lists the keys that break them, rotates the keys that are due, and serves the policies to other programs. Its output is text for people, or JSON for scripts (`--json`)."
-msgstr "`kmipkit` ist ein Programm, das Schlüssel auf einem beliebigen KMIP-Server vom Terminal oder aus einem Skript verwaltet. Es erzeugt, findet, zeigt, aktiviert, widerruft, vernichtet, rotiert, exportiert und importiert Schlüssel. Es listet alles auf, was es gibt, auch als CBOM. Es verschlüsselt und entschlüsselt Dateien mit [Envelope-Verschlüsselung](1). Es prüft Richtlinien der [Kryptoagilität](2), listet die Schlüssel auf, die dagegen verstoßen, und rotiert die fälligen. Seine Ausgabe ist Text für Menschen oder JSON für Skripte (`--json`)."
+msgstr "`kmipkit` ist ein Programm, das Schlüssel auf einem beliebigen KMIP-Server vom Terminal oder aus einem Skript verwaltet. Es erzeugt, findet, rotiert, widerruft, vernichtet, exportiert und importiert Schlüssel, Zertifikate und Geheimnisse und liest und ändert ihre Attribute. Es listet alles auf, was es gibt, auch als CBOM. Es verschlüsselt und entschlüsselt Dateien mit [Envelope-Verschlüsselung](1) und lässt den Server mit dessen Schlüsseln verschlüsseln, signieren und Token erstellen. Es prüft Richtlinien der [Kryptoagilität](2), listet die Schlüssel auf, die dagegen verstoßen, rotiert die fälligen und liefert die Richtlinien an andere Programme aus. Seine Ausgabe ist Text für Menschen oder JSON für Skripte (`--json`)."
 
 #: docs/cli.md
 msgid "It is the crate `kmipkit-cli`, written over the Rust library, from 1.1.0 on. Anything it does, a program can do with the library in any language; the tool is for the work an administrator or a CI job does by hand."
@@ -10688,10 +10658,8 @@ msgid "Find it again and retire it:"
 msgstr "Ihn wiederfinden und außer Betrieb nehmen:"
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "Each setting comes from, in this order: a flag, a variable, the configuration file. The first that says it wins."
 msgid "Each setting comes from, in this order: a flag, a variable, the configuration file. The first that says it wins. What the file says of a server is for the `host` of that server alone ([below](1))."
-msgstr "Jede Einstellung kommt, in dieser Reihenfolge, aus: einem Flag, einer Variable, der Konfigurationsdatei. Die erste, die sie angibt, gewinnt."
+msgstr "Jede Einstellung kommt, in dieser Reihenfolge, aus: einem Flag, einer Variable, der Konfigurationsdatei. Die erste, die sie angibt, gewinnt. Was die Datei über einen Server sagt, gilt nur für den `host` dieses Servers ([unten](1))."
 
 #: docs/cli.md
 msgid "In the file"
@@ -10751,11 +10719,11 @@ msgstr "Die [Sperrlisten](1) (PEM), in denen das Zertifikat des Servers und sein
 
 #: docs/cli.md
 msgid "`true`: the name of the server is looked for only in the *Subject Alternative Name* of its certificate. Default `false`: in the *Common Name* too, if it has no host name there ([where](1)). From 1.6.0 on."
-msgstr ""
+msgstr "`true`: Der Name des Servers wird nur im *Subject Alternative Name* seines Zertifikats gesucht. Standardwert `false`: auch im *Common Name*, wenn es dort keinen Hostnamen hat ([wo](1)). Ab 1.6.0."
 
 #: docs/cli.md
 msgid "`true`: a whole TLS handshake for every connection. Default `false`: a later connection offers the server the [TLS session](1) of an earlier one. From 1.6.0 on."
-msgstr ""
+msgstr "`true`: ein ganzer TLS-Handshake für jede Verbindung. Standardwert `false`: Eine spätere Verbindung bietet dem Server die [TLS-Session](1) einer früheren an. Ab 1.6.0."
 
 #: docs/cli.md
 msgid "2.0, 2.1 or 3.0. Default: negotiated."
@@ -10823,21 +10791,19 @@ msgstr "Ihre übrigen Felder."
 
 #: docs/cli.md
 msgid "The file of a *Credential* of KMIP, of any type, or of several (an *Authentication*), in JSON, XML or TTLV, sent with every request: a one-time password, an attestation, or the ticket of [`kmipkit session login`](1). Only its owner may read it (`chmod 600`). From 1.6.0 on."
-msgstr ""
+msgstr "Die Datei mit einem *Credential* von KMIP, eines beliebigen Typs, oder mit mehreren (einer *Authentication*), in JSON, XML oder TTLV, das mit jeder Anfrage gesendet wird: ein Einmalpasswort, eine Attestierung oder das Ticket von [`kmipkit session login`](1). Nur ihr Eigentümer darf sie lesen können (`chmod 600`). Ab 1.6.0."
 
 #: docs/cli.md
 msgid "One of the [settings of server compatibility](1), by its name in a [profile](2): `mask_names=number`; or `identifier_check=off`. It goes before what `--profile` says. The option may be given several times; the variable and the file separate them by commas. From 1.6.0 on."
-msgstr ""
+msgstr "Eine der [Einstellungen für die Kompatibilität mit Servern](1), mit ihrem Namen in einem [Profil](2): `mask_names=number`; oder `identifier_check=off`. Sie geht dem vor, was `--profile` sagt. Die Option darf mehrmals angegeben werden; die Variable und die Datei trennen sie durch Kommas. Ab 1.6.0."
 
 #: docs/cli.md
 msgid "How many more times it is tried when the connection cannot be opened or is lost, after 1 second, 2, 4... and never more than 30; or with SECONDS as the first wait (`5,0`: without waiting). A request that may have changed something is not sent twice. Default: once, and only of a connection that was open; `0`: never. From 1.6.0 on."
-msgstr ""
+msgstr "Wie oft es noch versucht wird, wenn sich die Verbindung nicht öffnen lässt oder verloren geht, nach 1 Sekunde, 2, 4 … und nie nach mehr als 30; oder mit SECONDS als erster Wartezeit (`5,0`: ohne zu warten). Eine Anfrage, die etwas geändert haben kann, wird nicht zweimal gesendet. Standardwert: einmal, und nur bei einer Verbindung, die offen war; `0`: nie. Ab 1.6.0."
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent."
 msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent. If `--server NAME` names a server of the configuration file that has its own `password-file`, a `KMIP_PASSWORD` may be that of another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the *Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins."
-msgstr "**Das Passwort** ist nie ein Flag und steht nie in der Konfigurationsdatei: Ein Flag sieht jeder Benutzer der Maschine (`ps`), und eine Konfigurationsdatei wird kopiert und geteilt. Es kommt aus `KMIP_PASSWORD`, sonst aus der Passwortdatei, die nur ihr Eigentümer lesen können darf (`chmod 600`; andernfalls lehnt das Werkzeug sie ab), sonst wird im Terminal ohne Anzeige danach gefragt (unter Windows zeigt die Eingabe es an: Verwenden Sie dort die Variable oder die Datei). Ohne Terminal und ohne diese wird kein Passwort gesendet."
+msgstr "**Das Passwort** ist nie ein Flag und steht nie in der Konfigurationsdatei: Ein Flag sieht jeder Benutzer der Maschine (`ps`), und eine Konfigurationsdatei wird kopiert und geteilt. Es kommt aus `KMIP_PASSWORD`, sonst aus der Passwortdatei, die nur ihr Eigentümer lesen können darf (`chmod 600`; andernfalls lehnt das Werkzeug sie ab), sonst wird im Terminal ohne Anzeige danach gefragt (unter Windows zeigt die Eingabe es an: Verwenden Sie dort die Variable oder die Datei). Ohne Terminal und ohne diese wird kein Passwort gesendet. Nennt `--server NAME` einen Server der Konfigurationsdatei, der eine eigene `password-file` hat, kann ein `KMIP_PASSWORD` das eines anderen sein; mit beiden bricht der Befehl deshalb ab und sendet keines (ab 1.6.0; dasselbe gilt für das *Device*-Passwort und für ein `KMIP_CREDENTIAL_FILE` und einen Server mit einer eigenen `credential-file`). Löschen Sie die Variable, oder nennen Sie den Server mit `KMIP_SERVER`: Dann gewinnt die Variable."
 
 #: docs/cli.md
 msgid "The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files."
@@ -10860,40 +10826,36 @@ msgid "`~/.config/kmipkit/config.yaml` (or `$XDG_CONFIG_HOME/kmipkit/config.yaml
 msgstr "`~/.config/kmipkit/config.yaml` (oder `$XDG_CONFIG_HOME/kmipkit/config.yaml`; unter Windows `%APPDATA%\\kmipkit\\config.yaml`), oder die Datei, die `--config FILE` oder `KMIP_CONFIG` nennt. Sie enthält benannte Server; `--server NAME` (oder `KMIP_SERVER`) wählt einen aus, und `default:` sagt, welcher gilt, wenn keiner genannt ist (ohne diese Zeile der mit dem Namen `default`)."
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "It is the YAML subset of the profiles, and no more: `key: value` lines, two spaces deeper at each level, comments after `#`, values quoted or not (a value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the start of a value is the home folder (the variable `HOME`: on Windows, where it is usually not set, write the whole path). A key it does not know, or a secret (`password:`), is an error with its line. Its JSON Schema, [`kmipkit-cli.schema.json`](1), gives an editor the keys and their meaning ([editors](2)). From 1.3.0 on, the [PKCS#11 module](3) reads this file too, and `pool`, `pool-wait` and `remember-labels`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it."
 msgid "It is the YAML subset of the profiles, and no more: `key: value` lines, two spaces deeper at each level, comments after `#`, values quoted or not (a value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the start of a value is the home folder (the variable `HOME`: on Windows, where it is usually not set, write the whole path). A key it does not know, or a secret (`password:`), is an error with its line. Its JSON Schema, [`kmipkit-cli.schema.json`](1), gives an editor the keys and their meaning ([editors](2)). From 1.3.0 on, the [PKCS#11 module](3) reads this file too, and `pool`, `pool-wait`, `find-timeout` and `remember-labels` (the last two from 1.6.0 on), which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it."
-msgstr "Es ist die Teilmenge von YAML der Profile, und nicht mehr: Zeilen `key: value`, zwei Leerzeichen tiefer auf jeder Ebene, Kommentare nach `#`, Werte mit oder ohne Anführungszeichen (ein Wert mit ` #` darin braucht welche); keine Tabulatoren, Listen oder Anker. Die Schlüssel sind die der Tabelle oben. `~/` am Anfang eines Werts ist das Home-Verzeichnis (die Variable `HOME`: Schreiben Sie unter Windows, wo sie meist nicht gesetzt ist, den ganzen Pfad). Ein Schlüssel, den es nicht kennt, oder ein Geheimnis (`password:`) ist ein Fehler mit seiner Zeile. Sein JSON-Schema, [`kmipkit-cli.schema.json`](1), gibt einem Editor die Schlüssel und ihre Bedeutung ([Editoren](2)). Ab 1.3.0 liest auch das [PKCS#11-Modul](3) diese Datei, und dazu `pool`, `pool-wait` und `remember-labels`, die nur für das Modul da sind. `timeout` gilt für beide: Bis 1.5.0 hat die Kommandozeile nichts damit getan."
+msgstr "Es ist die Teilmenge von YAML der Profile, und nicht mehr: Zeilen `key: value`, zwei Leerzeichen tiefer auf jeder Ebene, Kommentare nach `#`, Werte mit oder ohne Anführungszeichen (ein Wert mit ` #` darin braucht welche); keine Tabulatoren, Listen oder Anker. Die Schlüssel sind die der Tabelle oben. `~/` am Anfang eines Werts ist das Home-Verzeichnis (die Variable `HOME`: Schreiben Sie unter Windows, wo sie meist nicht gesetzt ist, den ganzen Pfad). Ein Schlüssel, den es nicht kennt, oder ein Geheimnis (`password:`) ist ein Fehler mit seiner Zeile. Sein JSON-Schema, [`kmipkit-cli.schema.json`](1), gibt einem Editor die Schlüssel und ihre Bedeutung ([Editoren](2)). Ab 1.3.0 liest auch das [PKCS#11-Modul](3) diese Datei, und dazu `pool`, `pool-wait`, `find-timeout` und `remember-labels` (die letzten beiden ab 1.6.0), die nur für das Modul da sind. `timeout` gilt für beide: Bis 1.5.0 hat die Kommandozeile nichts damit getan."
 
 #: docs/cli.md
 msgid "A server of the file is for its host"
-msgstr ""
+msgstr "Ein Server der Datei gilt für seinen Host"
 
 #: docs/cli.md
 msgid "From 1.6.0 on, everything written under a server (its password file, its certificates, its `ca`, its `server-name`, `insecure: true`, its profile and its vendor...) is for its `host` and for no other. If `--host` or `KMIP_HOST` says another host:"
-msgstr ""
+msgstr "Ab 1.6.0 gilt alles, was unter einem Server steht (seine Passwortdatei, seine Zertifikate, sein `ca`, sein `server-name`, `insecure: true`, sein Profil und sein Hersteller …), für seinen `host` und für keinen anderen. Nennt `--host` oder `KMIP_HOST` einen anderen Host:"
 
 #: docs/cli.md
 msgid "The server of `default:` is left out whole. The connection is made of flags, variables and defaults, as with no file, and [`kmipkit config check`](1) says so."
-msgstr ""
+msgstr "Der Server von `default:` wird ganz weggelassen. Die Verbindung entsteht aus Flags, Variablen und Standardwerten, wie ohne Datei, und [`kmipkit config check`](1) sagt es."
 
 #: docs/cli.md
 msgid "A server named with `--server` or `KMIP_SERVER` is wrong usage (exit status 2), and the error says both hosts: nothing says which of the two was meant."
-msgstr ""
+msgstr "Ein mit `--server` oder `KMIP_SERVER` genannter Server ist falsche Verwendung (Exit-Code 2), und der Fehler nennt beide Hosts: Nichts sagt, welcher der beiden gemeint war."
 
 #: docs/cli.md
 msgid "For a second host with the same settings, write it as a second server: until 1.5 `--host` was enough. A server without `host` is for whichever `--host` or `KMIP_HOST` says: write one so only if all of those hosts may have its password. Another `--port` is still the same host."
-msgstr ""
+msgstr "Schreiben Sie für einen zweiten Host mit denselben Einstellungen einen zweiten Server: Bis 1.5 genügte `--host`. Ein Server ohne `host` gilt für jeden, den `--host` oder `KMIP_HOST` nennt: Schreiben Sie einen so nur, wenn alle diese Hosts sein Passwort haben dürfen. Ein anderer `--port` ist weiterhin derselbe Host."
 
 #: docs/cli.md
 msgid "The commands"
 msgstr "Die Befehle"
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "`kmipkit COMMAND --help` shows any command with its options and an example, and `kmipkit key --help` those that begin with `key`. Every command takes the options of the connection, `--policy`, `--trace`, `--json` and `--help`."
 msgid "`kmipkit COMMAND --help` shows any command with its options and an example, and `kmipkit key --help` those that begin with `key`. Every command takes the options of the connection, `--policy`, `--trusted`, `--trace`, `--json` and `--help`."
-msgstr "`kmipkit COMMAND --help` zeigt jeden Befehl mit seinen Optionen und einem Beispiel, und `kmipkit key --help` die, die mit `key` beginnen. Jeder Befehl nimmt die Optionen der Verbindung, `--policy`, `--trace`, `--json` und `--help`."
+msgstr "`kmipkit COMMAND --help` zeigt jeden Befehl mit seinen Optionen und einem Beispiel, und `kmipkit key --help` die, die mit `key` beginnen. Jeder Befehl nimmt die Optionen der Verbindung, `--policy`, `--trusted`, `--trace`, `--json` und `--help`."
 
 #: docs/cli.md
 msgid "Know the server and check the connection"
@@ -10905,27 +10867,27 @@ msgstr "[Der Server](1)"
 
 #: docs/cli.md
 msgid "Say what a server requires and gives by default, who uses it, and what it answers later"
-msgstr ""
+msgstr "Sagen, was ein Server verlangt und standardmäßig vergibt, wer ihn verwendet und was er später beantwortet"
 
 #: docs/cli.md
 msgid "[Administration](1)"
-msgstr ""
+msgstr "[Verwaltung](1)"
 
 #: docs/cli.md
 msgid "Receive what a server sends by itself"
-msgstr ""
+msgstr "Empfangen, was ein Server von sich aus sendet"
 
 #: docs/cli.md
 msgid "[What a server sends](1)"
-msgstr ""
+msgstr "[Was ein Server sendet](1)"
 
 #: docs/cli.md
 msgid "Know what a server needs beyond KMIP"
-msgstr ""
+msgstr "Wissen, was ein Server über KMIP hinaus braucht"
 
 #: docs/cli.md
 msgid "[Profiles](1)"
-msgstr ""
+msgstr "[Profile](1)"
 
 #: docs/cli.md
 msgid "Make a key, take it out or bring it in"
@@ -10941,23 +10903,23 @@ msgstr "Einen Schlüssel finden, ab einem Tag verwenden, außer Betrieb nehmen"
 
 #: docs/cli.md
 msgid "Read and change the attributes of an object"
-msgstr ""
+msgstr "Die Attribute eines Objekts lesen und ändern"
 
 #: docs/cli.md
 msgid "Keep passwords and files, split a key, back an object up"
-msgstr ""
+msgstr "Passwörter und Dateien aufbewahren, einen Schlüssel teilen, ein Objekt sichern"
 
 #: docs/cli.md
 msgid "[Secrets and backups](1)"
-msgstr ""
+msgstr "[Geheimnisse und Backups](1)"
 
 #: docs/cli.md
 msgid "Bring a certificate in, look at it, have one issued, see which end and renew them"
-msgstr ""
+msgstr "Ein Zertifikat einbringen, ansehen, eines ausstellen lassen, sehen, welche ablaufen, und sie erneuern"
 
 #: docs/cli.md
 msgid "Encrypt files here, of any size"
-msgstr ""
+msgstr "Dateien hier verschlüsseln, beliebig große"
 
 #: docs/cli.md
 msgid "[Files](1)"
@@ -10965,19 +10927,19 @@ msgstr "[Dateien](1)"
 
 #: docs/cli.md
 msgid "Have the server encrypt, sign or give random bytes"
-msgstr ""
+msgstr "Den Server verschlüsseln, signieren oder Zufallsbytes liefern lassen"
 
 #: docs/cli.md
 msgid "[Cryptography of the server](1)"
-msgstr ""
+msgstr "[Kryptografie des Servers](1)"
 
 #: docs/cli.md
 msgid "Sign tokens, and find a row by an encrypted value"
-msgstr ""
+msgstr "Token signieren und eine Zeile nach einem verschlüsselten Wert finden"
 
 #: docs/cli.md
 msgid "Make the key of a tape, and find it by what the tape says"
-msgstr ""
+msgstr "Den Schlüssel eines Bandes erzeugen und ihn nach dem finden, was das Band sagt"
 
 #: docs/cli.md
 msgid "Move everything to another server"
@@ -10988,10 +10950,8 @@ msgid "[Moving](1)"
 msgstr "[Übertragen](1)"
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "Know what there is, and what the policies say of it"
 msgid "Know what there is, what the policies say of it, and have the keys follow them"
-msgstr "Wissen, was es gibt und was die Richtlinien dazu sagen"
+msgstr "Wissen, was es gibt und was die Richtlinien dazu sagen, und die Schlüssel ihnen folgen lassen"
 
 #: docs/cli.md
 msgid "[Policies](1)"
@@ -10999,15 +10959,15 @@ msgstr "[Richtlinien](1)"
 
 #: docs/cli.md
 msgid "Serve the policies to other programs"
-msgstr ""
+msgstr "Die Richtlinien an andere Programme ausliefern"
 
 #: docs/cli.md
 msgid "`policy server`, and `validate`, `deprecate`, `restore`, `status`, `check` after it"
-msgstr ""
+msgstr "`policy server` und dahinter `validate`, `deprecate`, `restore`, `status`, `check`"
 
 #: docs/cli.md
 msgid "[The central server](1)"
-msgstr ""
+msgstr "[Der zentrale Server](1)"
 
 #: docs/cli.md
 msgid "Run a program with secrets of the KMS"
@@ -11019,7 +10979,7 @@ msgstr "[Ausführen](1)"
 
 #: docs/cli.md
 msgid "See the names of a vendor, and check its file"
-msgstr ""
+msgstr "Die Namen eines Herstellers sehen und seine Datei prüfen"
 
 #: docs/cli.md
 msgid "Send any other operation of KMIP, or read a message"
@@ -11075,19 +11035,19 @@ msgstr "Mit `--policy` sendet jeder Befehl seine Anfragen durch die Richtlinien,
 
 #: docs/cli.md
 msgid "`--trusted FILE`: only policies that a key signed"
-msgstr ""
+msgstr "`--trusted FILE`: nur Richtlinien, die ein Schlüssel signiert hat"
 
 #: docs/cli.md
 msgid "A [signed policy](1) is read as any other unless you say whose signature you want: the signature is not looked at, and nothing says so. From 1.6.0 on, `--trusted FILE` gives the public key (PEM) that has to have signed every policy, of `--policy` and of the [commands of policies](2), the [central server](3) too. Given several times, any of the keys will do: for when the signing key changes. A policy that none signed, or that was changed since, is refused: for `policy validate` it is a problem (exit status 3), for the others an error (1), with no key made nor read, also with `--dry-run`."
-msgstr ""
+msgstr "Eine [signierte Richtlinie](1) wird wie jede andere gelesen, wenn Sie nicht sagen, wessen Signatur Sie verlangen: Die Signatur wird nicht angesehen, und nichts sagt es. Ab 1.6.0 gibt `--trusted FILE` den öffentlichen Schlüssel (PEM) an, der jede Richtlinie signiert haben muss, die von `--policy` und die der [Richtlinienbefehle](2), auch die des [zentralen Servers](3). Mehrmals angegeben, genügt jeder der Schlüssel: für die Zeit, in der der Signaturschlüssel wechselt. Eine Richtlinie, die keiner davon signiert hat oder die seitdem geändert wurde, wird abgelehnt: Für `policy validate` ist das ein Problem (Exit-Code 3), für die anderen ein Fehler (1), ohne dass ein Schlüssel erzeugt oder gelesen wurde, auch mit `--dry-run`."
 
 #: docs/cli.md
 msgid "`--policy-mode warn` (from 1.6.0 on) tries the policies on what you already do: what they do not allow is said on standard error, with its rule, and the exit status is 3."
-msgstr ""
+msgstr "`--policy-mode warn` (ab 1.6.0) probiert die Richtlinien an dem aus, was Sie schon tun: Was sie nicht erlauben, wird mit seiner Regel auf der Standardfehlerausgabe gesagt, und der Exit-Code ist 3."
 
 #: docs/cli.md
 msgid "With `warn`, a request that the policies do not allow **is sent** ([what it does and does not](1))."
-msgstr ""
+msgstr "Mit `warn` **wird** eine Anfrage, die die Richtlinien nicht erlauben, **gesendet** ([was es tut und was nicht](1))."
 
 #: docs/cli.md
 msgid "With `--json`, a command prints one JSON document on standard output, and an error as one on standard error. A key may be added to these shapes in a later version; none is removed or changed (a MAJOR version would)."
@@ -11119,11 +11079,11 @@ msgstr "`{\"results\": [...]}`: für jede das Dokument des Befehls, oder `{\"id\
 
 #: docs/cli.md
 msgid "[`--policy-mode`](1), whichever it is"
-msgstr ""
+msgstr "[`--policy-mode`](1), welcher es auch ist"
 
 #: docs/cli.md
 msgid "`\"findings\": [...]` in the document of the command, or beside `\"error\"`"
-msgstr ""
+msgstr "`\"findings\": [...]` im Dokument des Befehls oder neben `\"error\"`"
 
 #: docs/cli.md
 msgid "`kind` is the library's [kind of error](1) (`SERVER`, `CONNECTION`...), or `usage` and `failed` for the tool's own."
@@ -11138,10 +11098,8 @@ msgid "Done. (`run`: once the program runs, the status is the program's.)"
 msgstr "Erledigt. (`run`: Sobald das Programm läuft, ist der Exit-Code der des Programms.)"
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon). Or `not confirmed`."
 msgid "It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon; in `policy migrate`, a key not migrated). Or `not confirmed`."
-msgstr "Es ist fehlgeschlagen: Der Server hat abgelehnt, die Verbindung, eine Datei (in `rewrap-all` mindestens eine Datei; in `transfer` ein nicht übertragenes Objekt; in `certificate expiring` ein Zertifikat, das sich nicht lesen lässt, wenn keines bald abläuft). Oder `not confirmed`."
+msgstr "Es ist fehlgeschlagen: Der Server hat abgelehnt, die Verbindung, eine Datei (in `rewrap-all` mindestens eine Datei; in `transfer` ein nicht übertragenes Objekt; in `certificate expiring` ein Zertifikat, das sich nicht lesen lässt, wenn keines bald abläuft; in `policy migrate` ein nicht migrierter Schlüssel). Oder `not confirmed`."
 
 #: docs/cli.md
 msgid "The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done."
@@ -11149,79 +11107,79 @@ msgstr "Die Kommandozeile ist falsch, oder es war eine Bestätigung nötig und d
 
 #: docs/cli.md
 msgid "It ran and found something ([what, by command](1)). Not a rotated key with problems (`policy rotate`): that is 0."
-msgstr ""
+msgstr "Es ist gelaufen und hat etwas gefunden ([was, nach Befehl](1)). Nicht ein rotierter Schlüssel mit Problemen (`policy rotate`): Das ist 0."
 
 #: docs/cli.md
 msgid "What status 3 says"
-msgstr ""
+msgstr "Was der Code 3 sagt"
 
 #: docs/cli.md
 msgid "What it found"
-msgstr ""
+msgstr "Was es gefunden hat"
 
 #: docs/cli.md
 msgid "A file with problems"
-msgstr ""
+msgstr "Eine Datei mit Problemen"
 
 #: docs/cli.md
 msgid "A policy that is not good, or not signed by a key you trust"
-msgstr ""
+msgstr "Eine Richtlinie, die nicht in Ordnung ist oder die kein Schlüssel signiert hat, dem Sie vertrauen"
 
 #: docs/cli.md
 msgid "A recipe that the KMS cannot do"
-msgstr ""
+msgstr "Ein Rezept, das das KMS nicht ausführen kann"
 
 #: docs/cli.md
 msgid "Keys that break the policies"
-msgstr ""
+msgstr "Schlüssel, die gegen die Richtlinien verstoßen"
 
 #: docs/cli.md
 msgid "A signature or a code that is not valid, or of which the server does not say it"
-msgstr ""
+msgstr "Eine Signatur oder ein Code, der ungültig ist oder von dem der Server nicht sagt, dass er gültig ist"
 
 #: docs/cli.md
 msgid "A program or a policy that needs a person"
-msgstr ""
+msgstr "Ein Programm oder eine Richtlinie, die eine Person braucht"
 
 #: docs/cli.md
 msgid "A certificate that ends soon; a new one with a problem"
-msgstr ""
+msgstr "Ein Zertifikat, das bald abläuft; ein neues mit einem Problem"
 
 #: docs/cli.md
 msgid "A chain that the server does not say is valid"
-msgstr ""
+msgstr "Eine Kette, von der der Server nicht sagt, dass sie gültig ist"
 
 #: docs/cli.md
 msgid "You may not use the key so"
-msgstr ""
+msgstr "Sie dürfen den Schlüssel nicht so verwenden"
 
 #: docs/cli.md
 msgid "No key for the tape, or more than one"
-msgstr ""
+msgstr "Kein Schlüssel für das Band oder mehr als einer"
 
 #: docs/cli.md
 msgid "An attribute that is not in the file, or was left out"
-msgstr ""
+msgstr "Ein Attribut, das nicht in der Datei steht oder ausgelassen wurde"
 
 #: docs/cli.md
 msgid "No result yet; a request that was not cancelled in time"
-msgstr ""
+msgstr "Noch kein Ergebnis; eine Anfrage, die nicht rechtzeitig abgebrochen wurde"
 
 #: docs/cli.md
 msgid "A setting that a person has to decide"
-msgstr ""
+msgstr "Eine Einstellung, die eine Person entscheiden muss"
 
 #: docs/cli.md
 msgid "Any, with `--policy-mode warn`"
-msgstr ""
+msgstr "Jeder, mit `--policy-mode warn`"
 
 #: docs/cli.md
 msgid "A request that the policies do not allow, and was sent"
-msgstr ""
+msgstr "Eine Anfrage, die die Richtlinien nicht erlauben und die gesendet wurde"
 
 #: docs/cli.md
 msgid "All but `policy validate`, `policy check`, `policy inventory`, `certificate expiring` and `certificate renew` are from 1.6.0 on."
-msgstr ""
+msgstr "Alle außer `policy validate`, `policy check`, `policy inventory`, `certificate expiring` und `certificate renew` gibt es ab 1.6.0."
 
 #: docs/cli.md
 msgid "In scripts and CI"
@@ -11236,22 +11194,16 @@ msgid "Safety"
 msgstr "Sicherheit"
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "**It asks before what cannot be undone**: `key revoke`, `key destroy` and `policy rotate` say exactly what they will touch (each key, with its names and state) and ask for `yes` on a terminal. Elsewhere they need `--yes`, and without it they stop with status 2, having done nothing. `--dry-run` shows the request and does not send it."
 msgid "**It asks before what cannot be undone, or changes a whole server**: `key revoke`, `destroy`, `retire`, `obliterate` and `allocate`; `attribute delete`; `policy rotate` and `migrate`; `object restore --replace`; `constraints set` and `defaults set`; `user`, `group` and `credential create`; `policy server deprecate`; and what `send` cannot tell is harmless. They say exactly what they will touch (each key, with its names and state) and ask for `yes` on a terminal. Elsewhere they need `--yes`, and without it they stop with status 2, having done nothing. `--dry-run` shows the request and does not send it."
-msgstr "**Es fragt vor dem, was sich nicht rückgängig machen lässt**: `key revoke`, `key destroy` und `policy rotate` sagen genau, was sie anfassen werden (jeden Schlüssel, mit seinen Namen und seinem Zustand), und fragen in einem Terminal nach `yes`. Anderswo brauchen sie `--yes`, und ohne es brechen sie mit dem Exit-Code 2 ab, ohne etwas getan zu haben. `--dry-run` zeigt die Anfrage und sendet sie nicht."
+msgstr "**Es fragt vor dem, was sich nicht rückgängig machen lässt oder einen ganzen Server ändert**: `key revoke`, `destroy`, `retire`, `obliterate` und `allocate`; `attribute delete`; `policy rotate` und `migrate`; `object restore --replace`; `constraints set` und `defaults set`; `user`, `group` und `credential create`; `policy server deprecate`; und bei allem, wovon `send` nicht sagen kann, dass es harmlos ist. Sie sagen genau, was sie anfassen werden (jeden Schlüssel, mit seinen Namen und seinem Zustand), und fragen in einem Terminal nach `yes`. Anderswo brauchen sie `--yes`, und ohne es brechen sie mit dem Exit-Code 2 ab, ohne etwas getan zu haben. `--dry-run` zeigt die Anfrage und sendet sie nicht."
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "**No secret on the screen unless asked**: key material only with `key export --show`, plaintext only with `decrypt --show`. The password is never printed, nor in `config check`."
 msgid "**No secret on the screen unless asked**: key material, plaintext, random bytes, tickets and tokens only with `--show`. The password is never printed, nor in `config check`."
-msgstr "**Kein Geheimnis auf dem Bildschirm, außer auf Verlangen**: Schlüsselmaterial nur mit `key export --show`, Klartext nur mit `decrypt --show`. Das Passwort wird nie ausgegeben, auch nicht in `config check`."
+msgstr "**Kein Geheimnis auf dem Bildschirm, außer auf Verlangen**: Schlüsselmaterial, Klartext, Zufallsbytes, Tickets und Token nur mit `--show`. Das Passwort wird nie ausgegeben, auch nicht in `config check`."
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "**Files only their owner reads**: `key export` and `decrypt` write new files with mode 600 on Unix. `key export` does not overwrite one; `decrypt` and `encrypt` do. On Windows they get the folder's permissions."
 msgid "**Files only their owner reads**: what has a secret goes to `--out`, a new file with mode 600 on Unix, never over one that exists; only `encrypt` and `decrypt` write over theirs. On Windows they get the folder's permissions."
-msgstr "**Dateien, die nur ihr Eigentümer liest**: `key export` und `decrypt` schreiben neue Dateien unter Unix mit den Rechten 600. `key export` überschreibt keine; `decrypt` und `encrypt` tun es. Unter Windows bekommen sie die Berechtigungen des Ordners."
+msgstr "**Dateien, die nur ihr Eigentümer liest**: Was ein Geheimnis enthält, geht nach `--out`, unter Unix in eine neue Datei mit den Rechten 600, nie über eine vorhandene; nur `encrypt` und `decrypt` überschreiben ihre. Unter Windows bekommen sie die Berechtigungen des Ordners."
 
 #: docs/cli.md
 msgid "**No password on the command line or in the configuration file** ([above](1))."
@@ -11259,11 +11211,11 @@ msgstr "**Kein Passwort auf der Kommandozeile oder in der Konfigurationsdatei** 
 
 #: docs/cli.md
 msgid "**What a server or a file says stays on its line**: an identifier, a name, an error or what is wrong in a policy, with a line break, is shown with `\\n` in its place, and other control characters are escaped too. A hint that is a command to paste has the identifier in it only if it is of letters, digits and `-_.:`; if not, it says `ID` (from 1.6.0 on, in every command). With `--json` each text is whole."
-msgstr ""
+msgstr "**Was ein Server oder eine Datei sagt, bleibt auf seiner Zeile**: Eine Kennung, ein Name, ein Fehler oder was an einer Richtlinie falsch ist, wird mit `\\n` anstelle eines Zeilenumbruchs gezeigt, und auch andere Steuerzeichen werden maskiert. Ein Hinweis, der ein Befehl zum Einfügen ist, enthält die Kennung nur, wenn sie aus Buchstaben, Ziffern und `-_.:` besteht; wenn nicht, sagt er `ID` (ab 1.6.0, in jedem Befehl). Mit `--json` ist jeder Text vollständig."
 
 #: docs/cli.md
 msgid "**What the configuration file says of a server is for its host alone** ([above](1))."
-msgstr ""
+msgstr "**Was die Konfigurationsdatei über einen Server sagt, gilt nur für seinen Host** ([oben](1))."
 
 #: docs/cli.md
 msgid "**No color**, so `NO_COLOR` and pipes need nothing."
@@ -11275,11 +11227,11 @@ msgstr "Der Server und die Verbindung"
 
 #: docs/cli/server.md
 msgid "What the server is, the connection to it, and this program. To change what a server does for everybody, or who can use it, see [its administration](1); to measure what it needs beyond KMIP, [the profiles](2)."
-msgstr ""
+msgstr "Was der Server ist, die Verbindung zu ihm und dieses Programm. Um zu ändern, was ein Server für alle tut oder wer ihn verwenden kann, siehe [seine Verwaltung](1); um zu messen, was er über KMIP hinaus braucht, [die Profile](2)."
 
 #: docs/cli/server.md
 msgid "From 1.6.0 on: `server ping`, `server log`, `--all` of `info` and `--offline` of `config check`."
-msgstr ""
+msgstr "Ab 1.6.0: `server ping`, `server log`, `--all` von `info` und `--offline` von `config check`."
 
 #: docs/cli/server.md
 msgid "Says where each setting came from, then connects and says what TLS agreed on (from 1.5.0 on) and what it found. On a failure it says what to check."
@@ -11287,7 +11239,7 @@ msgstr "Sagt, woher jede Einstellung kommt, verbindet sich dann und sagt, was TL
 
 #: docs/cli/server.md
 msgid "With `--offline` it does not connect. It looks at the settings, at the files of TLS and at the key of the client with its passphrase, and says which one is wrong, by the name you gave it with: for a machine that has no way to the server yet, or a check of a configuration before it is used. If the key is in a device, OpenSSL opens it, as it does to connect."
-msgstr ""
+msgstr "Mit `--offline` verbindet es sich nicht. Es sieht sich die Einstellungen, die TLS-Dateien und den Schlüssel des Clients mit seiner Passphrase an und sagt, was falsch ist, mit dem Namen, unter dem Sie es angegeben haben: für eine Maschine, die noch keinen Weg zum Server hat, oder eine Prüfung einer Konfiguration, bevor sie verwendet wird. Liegt der Schlüssel in einem Gerät, öffnet ihn OpenSSL, wie beim Verbinden."
 
 #: docs/cli/server.md
 msgid "What the server is: the KMIP versions it speaks, its vendor and product, its operations and object types, and the profile KMIPKit has for it. When there is none for its version, it names the nearest one, to try with care."
@@ -11295,15 +11247,15 @@ msgstr "Was der Server ist: die KMIP-Versionen, die er spricht, sein Hersteller 
 
 #: docs/cli/server.md
 msgid "With `--all` it asks for all that *Query* can say: the profiles of KMIP the server says it follows, its capabilities, its validations, its generators of random numbers, its defaults, how a client can register. Each goes in a line, by its name in KMIP. What the server does not answer is said at the end, and does not hide the rest."
-msgstr ""
+msgstr "Mit `--all` fragt es nach allem, was *Query* sagen kann: den KMIP-Profilen, denen der Server nach eigener Angabe folgt, seinen Fähigkeiten, seinen Validierungen, seinen Zufallszahlengeneratoren, seinen Standardwerten und wie sich ein Client registrieren kann. Jedes steht in einer Zeile, mit seinem Namen in KMIP. Was der Server nicht beantwortet, wird am Ende gesagt und verdeckt den Rest nicht."
 
 #: docs/cli/server.md
 msgid "Asks the server only whether it answers (*Ping*, which KMIP 2.0 does not have), and says in how long. It is one request, after the connection is open: for a monitor that looks at the server every minute."
-msgstr ""
+msgstr "Fragt den Server nur, ob er antwortet (*Ping*, das KMIP 2.0 nicht hat), und sagt, in welcher Zeit. Es ist eine Anfrage, nachdem die Verbindung offen ist: für eine Überwachung, die jede Minute nach dem Server sieht."
 
 #: docs/cli/server.md
 msgid "Writes a message in the log of the server (*Log*): that a work begins, who does it and why, beside what the server writes of each request. Where it goes, and who reads it, is for the server to say. Do not put a secret in it."
-msgstr ""
+msgstr "Schreibt eine Nachricht in das Log des Servers (*Log*): dass eine Arbeit beginnt, wer sie tut und warum, neben dem, was der Server über jede Anfrage schreibt. Wohin sie geht und wer sie liest, bestimmt der Server. Schreiben Sie kein Geheimnis hinein."
 
 #: docs/cli/server.md
 msgid "Whether OpenSSL's FIPS module is in use by the command line, with the OpenSSL and the configuration it finds, and which version. From 1.5.0 on. It needs no server."
@@ -11327,11 +11279,11 @@ msgstr "Das Dokument jedes Befehls mit `--json` ([was darüber zugesichert ist](
 
 #: docs/cli/server.md
 msgid "`{\"ok\": bool, \"settings\": {\"host\": {\"value\", \"from\": \"flag\"/\"variable\"/\"file\"}, ...}, \"tls\": {\"version\", \"cipher_suite\", \"group\"} (from 1.5.0 on), \"server\": (as info), \"error\": {\"kind\", \"message\", \"hint\"}}`; `tls` and `server` null with `--offline`"
-msgstr ""
+msgstr "`{\"ok\": bool, \"settings\": {\"host\": {\"value\", \"from\": \"flag\"/\"variable\"/\"file\"}, ...}, \"tls\": {\"version\", \"cipher_suite\", \"group\"} (from 1.5.0 on), \"server\": (as info), \"error\": {\"kind\", \"message\", \"hint\"}}`; `tls` und `server` null mit `--offline`"
 
 #: docs/cli/server.md
 msgid "`{\"versions\": [\"2.1\", ...], \"version\": \"2.1\", \"vendor\", \"server_name\", \"product_name\", \"server_version\", \"operations\": [...], \"object_types\": [...], \"profile\": \"Cosmian KMS 5.30.0\" or null, \"profile_exact\": bool, \"all\": with `--all`, an object with each thing said, by its name in KMIP (a list if it is said several times), \"not_answered\": with `--all`, the functions of *Query* without an answer}`; the last two, from 1.6.0 on, null without `--all`"
-msgstr ""
+msgstr "`{\"versions\": [\"2.1\", ...], \"version\": \"2.1\", \"vendor\", \"server_name\", \"product_name\", \"server_version\", \"operations\": [...], \"object_types\": [...], \"profile\": \"Cosmian KMS 5.30.0\" or null, \"profile_exact\": bool, \"all\": with `--all`, an object with each thing said, by its name in KMIP (a list if it is said several times), \"not_answered\": with `--all`, the functions of *Query* without an answer}`; die letzten beiden, ab 1.6.0, null ohne `--all`"
 
 #: docs/cli/server.md
 msgid "`{\"in_use\", \"openssl_version\", \"fips_by_default\", \"provider_loaded\", \"provider_name\", \"provider_version\"}`; the last two null when it is not loaded"
@@ -11339,119 +11291,119 @@ msgstr "`{\"in_use\", \"openssl_version\", \"fips_by_default\", \"provider_loade
 
 #: docs/cli/administration.md
 msgid "The administration of a server"
-msgstr ""
+msgstr "Die Verwaltung eines Servers"
 
 #: docs/cli/administration.md
 msgid "What a server is told of itself and of who uses it: what it requires of its objects, what it gives them, the tickets of a session, its users, and the requests it answers later."
-msgstr ""
+msgstr "Was einem Server über sich selbst und über seine Benutzer gesagt wird: was er von seinen Objekten verlangt, was er ihnen gibt, die Tickets einer Session, seine Benutzer und die Anfragen, die er später beantwortet."
 
 #: docs/cli/administration.md
 msgid "All of it from 1.6.0 on. Not every server has these operations, and some let only an administrator use them: [`kmipkit info`](1) says which it has. KMIP 2.0 has no *Set Constraints*, *Get Constraints*, *Set Defaults*, *Query Asynchronous Requests* nor *Process*; and users, groups and credentials are only of KMIP 3.0."
-msgstr ""
+msgstr "Alles davon ab 1.6.0. Nicht jeder Server hat diese Operationen, und manche lassen sie nur einen Administrator verwenden: [`kmipkit info`](1) sagt, welche er hat. KMIP 2.0 hat weder *Set Constraints* noch *Get Constraints*, *Set Defaults*, *Query Asynchronous Requests* oder *Process*; und Benutzer, Gruppen und Zugangsdaten gibt es nur in KMIP 3.0."
 
 #: docs/cli/administration.md
 msgid "The values that the server requires of the attributes of its objects (*Get Constraints*): a line for each, with the types of object it is for. With `--out FILE`, also in a new file, in the JSON of KMIP, that `constraints set` takes."
-msgstr ""
+msgstr "Die Werte, die der Server von den Attributen seiner Objekte verlangt (*Get Constraints*): eine Zeile für jeden, mit den Objekttypen, für die er gilt. Mit `--out FILE` auch in eine neue Datei, im JSON von KMIP, das `constraints set` nimmt."
 
 #: docs/cli/administration.md
 msgid "Replaces the constraints (*Set Constraints*) with the *Constraints* of a file, in JSON, XML or TTLV, or of the standard input with `-`. With `--none` instead of a file, the server is left without any. The usual way is to keep those there are with `constraints get --out`, change that file, and give it back."
-msgstr ""
+msgstr "Ersetzt die Einschränkungen (*Set Constraints*) durch die *Constraints* einer Datei, in JSON, XML oder TTLV, oder der Standardeingabe mit `-`. Mit `--none` statt einer Datei bleibt der Server ohne jede. Der übliche Weg ist, die vorhandenen mit `constraints get --out` aufzubewahren, diese Datei zu ändern und sie zurückzugeben."
 
 #: docs/cli/administration.md
 msgid "**It changes the whole server, for everybody.** All the constraints there are go away and the new ones take their place; from then on the server may refuse what other programs ask for, which worked before. Keep first those there are (`constraints get --out before.json`): the same command with that file puts them back. It shows those it has now and those it would have, and asks; `--dry-run` sends nothing."
-msgstr ""
+msgstr "**Es ändert den ganzen Server, für alle.** Alle vorhandenen Einschränkungen verschwinden, und die neuen treten an ihre Stelle; von da an kann der Server ablehnen, was andere Programme verlangen und was vorher funktionierte. Bewahren Sie zuerst die vorhandenen auf (`constraints get --out before.json`): Derselbe Befehl mit dieser Datei setzt sie wieder ein. Es zeigt die, die er jetzt hat, und die, die er hätte, und fragt; `--dry-run` sendet nichts."
 
 #: docs/cli/administration.md
 msgid "The attributes that the server gives to a new object when who makes it does not say them. KMIP has no operation to ask for them: they are in the answer to *Query*. A line for each, and `--out FILE` as in `constraints get`."
-msgstr ""
+msgstr "Die Attribute, die der Server einem neuen Objekt gibt, wenn sie nicht genannt werden, wenn es erzeugt wird. KMIP hat keine Operation, um nach ihnen zu fragen: Sie stehen in der Antwort auf *Query*. Eine Zeile für jedes und `--out FILE` wie in `constraints get`."
 
 #: docs/cli/administration.md
 msgid "Replaces the defaults (*Set Defaults*) with the *Defaults Information* of a file, or of the standard input with `-`; with `--none`, the server is left without any."
-msgstr ""
+msgstr "Ersetzt die Standardwerte (*Set Defaults*) durch die *Defaults Information* einer Datei oder der Standardeingabe mit `-`; mit `--none` bleibt der Server ohne jeden."
 
 #: docs/cli/administration.md
 msgid "**It changes the whole server, for everybody.** The keys that other programs make from then on are made in another way: shorter, or with another use, if that is what the new defaults say, and nobody tells those programs. Keep first those there are (`defaults get --out before.json`). It shows both and asks; `--dry-run` sends nothing."
-msgstr ""
+msgstr "**Es ändert den ganzen Server, für alle.** Die Schlüssel, die andere Programme von da an erzeugen, entstehen auf andere Weise: kürzer oder mit einer anderen Verwendung, wenn die neuen Standardwerte das sagen, und niemand sagt es diesen Programmen. Bewahren Sie zuerst die vorhandenen auf (`defaults get --out before.json`). Es zeigt beide und fragt; `--dry-run` sendet nichts."
 
 #: docs/cli/administration.md
 msgid "Asks for a ticket (*Login*), with which you authenticate from then on in place of your password: it lasts for a time (`--lease SECONDS`) or for a number of requests (`--requests N`), as the server allows. It goes to a new file that only you can read (`--out FILE`), or to the terminal with `--show`. One of the two is needed."
-msgstr ""
+msgstr "Verlangt ein Ticket (*Login*), mit dem Sie sich von da an statt mit Ihrem Passwort authentifizieren: Es gilt eine Zeit lang (`--lease SECONDS`) oder für eine Zahl von Anfragen (`--requests N`), wie der Server es zulässt. Es geht in eine neue Datei, die nur Sie lesen können (`--out FILE`), oder mit `--show` an das Terminal. Eines von beiden ist nötig."
 
 #: docs/cli/administration.md
 msgid "The file is a *Credential* of KMIP in JSON, which [`--credential-file`](1) takes. Who has it is you until it ends: end it with `session logout` when you are done."
-msgstr ""
+msgstr "Die Datei ist ein *Credential* von KMIP in JSON, das [`--credential-file`](1) nimmt. Wer sie hat, ist Sie, bis das Ticket endet: Beenden Sie es mit `session logout`, wenn Sie fertig sind."
 
 #: docs/cli/administration.md
 msgid "Asks for a ticket to give to somebody else (*Delegated Login*), who can do with it only what you say."
-msgstr ""
+msgstr "Verlangt ein Ticket, um es jemand anderem zu geben (*Delegated Login*), der damit nur tun kann, was Sie sagen."
 
 #: docs/cli/administration.md
 msgid "The operations of KMIP it is good for, separated by commas: `get,\"get attributes\"`. Required"
-msgstr ""
+msgstr "Die Operationen von KMIP, für die es gilt, durch Kommas getrennt: `get,\"get attributes\"`. Erforderlich"
 
 #: docs/cli/administration.md
 msgid "Only on these objects: their identifiers, separated by commas"
-msgstr ""
+msgstr "Nur für diese Objekte: ihre Kennungen, durch Kommas getrennt"
 
 #: docs/cli/administration.md
 msgid "Only on the objects of this group; in KMIP 3.0, by its identifier"
-msgstr ""
+msgstr "Nur für die Objekte dieser Gruppe; in KMIP 3.0 nach ihrer Kennung"
 
 #: docs/cli/administration.md
 msgid "How long it lasts, and for how many requests"
-msgstr ""
+msgstr "Wie lange es gilt und für wie viele Anfragen"
 
 #: docs/cli/administration.md
 msgid "As in `session login`"
-msgstr ""
+msgstr "Wie in `session login`"
 
 #: docs/cli/administration.md
 msgid "**Who has the file has those rights**, whoever it is, until it ends. Without `--objects` and `--group` it is good for any object that you can use. Several rights in one ticket, or *Usage Limits*, go with [`kmipkit send`](1)."
-msgstr ""
+msgstr "**Wer die Datei hat, hat diese Rechte**, wer auch immer es ist, bis es endet. Ohne `--objects` und `--group` gilt es für jedes Objekt, das Sie verwenden können. Mehrere Rechte in einem Ticket oder *Usage Limits* gehen mit [`kmipkit send`](1)."
 
 #: docs/cli/administration.md
 msgid "Ends the ticket of a file (*Logout*): it is good for nothing more. The file is left where it is. With `-` it is read from the standard input."
-msgstr ""
+msgstr "Beendet das Ticket einer Datei (*Logout*): Es gilt für nichts mehr. Die Datei bleibt, wo sie ist. Mit `-` wird sie von der Standardeingabe gelesen."
 
 #: docs/cli/administration.md
 msgid "Keeps in the server what a user will authenticate with (*Create Credential*), and gives its identifier, for `user create`. What the file has is said by `--type`: `password`, a text, without the end of its line; `certificate`, in PEM or DER. Without `--type` it is a credential object of KMIP (*Device Credential*, *One Time Password Credential*, *Hashed Password Credential*...) in JSON, XML or TTLV. `-` is the standard input. `--name NAME` and `--attribute NAME=VALUE`, several times, are the attributes it is made with."
-msgstr ""
+msgstr "Bewahrt im Server auf, womit sich ein Benutzer authentifizieren wird (*Create Credential*), und liefert die Kennung davon, für `user create`. Was die Datei enthält, sagt `--type`: `password`, ein Text ohne sein Zeilenende; `certificate`, in PEM oder DER. Ohne `--type` ist es ein Credential-Objekt von KMIP (*Device Credential*, *One Time Password Credential*, *Hashed Password Credential* …) in JSON, XML oder TTLV. `-` ist die Standardeingabe. `--name NAME` und `--attribute NAME=VALUE`, mehrmals, sind die Attribute, mit denen es erzeugt wird."
 
 #: docs/cli/administration.md
 msgid "**It is a way into the server**: who knows that password, or has the key of that certificate, is the user it is given to. It asks first. The password is never on the command line, where every user of the machine sees it."
-msgstr ""
+msgstr "**Es ist ein Weg in den Server**: Wer dieses Passwort kennt oder den Schlüssel dieses Zertifikats hat, ist der Benutzer, dem es gegeben wird. Es fragt zuerst. Das Passwort steht nie auf der Kommandozeile, wo jeder Benutzer der Maschine es sieht."
 
 #: docs/cli/administration.md
 msgid "Makes a user (*Create User*): `--name NAME`, `--credential ID` with what it authenticates, `--group ID` it is in, and `--attribute NAME=VALUE` for any other."
-msgstr ""
+msgstr "Erzeugt einen Benutzer (*Create User*): `--name NAME`, `--credential ID` mit dem, womit er sich authentifiziert, `--group ID`, in der er ist, und `--attribute NAME=VALUE` für jedes andere."
 
 #: docs/cli/administration.md
 msgid "**From then on somebody else can use the server**, with the rights that the server gives to a new user, or to that group. Look at which they are before. It asks first; `--dry-run` sends nothing."
-msgstr ""
+msgstr "**Von da an kann jemand anders den Server verwenden**, mit den Rechten, die der Server einem neuen Benutzer oder dieser Gruppe gibt. Sehen Sie vorher nach, welche es sind. Es fragt zuerst; `--dry-run` sendet nichts."
 
 #: docs/cli/administration.md
 msgid "Makes a group of users (*Create Group*): `--name NAME` and `--attribute NAME=VALUE`."
-msgstr ""
+msgstr "Erzeugt eine Gruppe von Benutzern (*Create Group*): `--name NAME` und `--attribute NAME=VALUE`."
 
 #: docs/cli/administration.md
 msgid "**It is of the whole server**: what the server lets a group do holds for all who are put in it. It asks first."
-msgstr ""
+msgstr "**Sie gilt für den ganzen Server**: Was der Server eine Gruppe tun lässt, gilt für alle, die in sie aufgenommen werden. Es fragt zuerst."
 
 #: docs/cli/administration.md
 msgid "The requests that the server has not finished (*Query Asynchronous Requests*): those that a client let it answer later, as [`kmipkit send --asynchronous`](1) does. Each line has its correlation value, the operation, how far it is and when it was asked for. `--operations LIST` gives only those of some operations; `--ids`, only the correlation values, for a command that takes `-`."
-msgstr ""
+msgstr "Die Anfragen, die der Server nicht beendet hat (*Query Asynchronous Requests*): die, die ein Client ihn später beantworten ließ, wie es [`kmipkit send --asynchronous`](1) tut. Jede Zeile hat ihren Korrelationswert, die Operation, wie weit sie ist und wann sie verlangt wurde. `--operations LIST` liefert nur die einiger Operationen; `--ids` nur die Korrelationswerte, für einen Befehl, der `-` nimmt."
 
 #: docs/cli/administration.md
 msgid "Asks for the result of one, by its correlation value (*Poll*). While there is none the exit status is 3; when there is, it is told without its secrets, and `--out FILE` writes it whole to a new file that only you can read, or `--show` prints it: the *Response Payload* of the operation that was asked for, in the JSON of KMIP. A server may give a result only once: ask for it with `--out` if you need what is secret in it."
-msgstr ""
+msgstr "Fragt nach dem Ergebnis einer Anfrage, mit ihrem Korrelationswert (*Poll*). Solange es keines gibt, ist der Exit-Code 3; gibt es eines, wird es ohne seine Geheimnisse gesagt, und `--out FILE` schreibt es ganz in eine neue Datei, die nur Sie lesen können, oder `--show` gibt es aus: das *Response Payload* der verlangten Operation, im JSON von KMIP. Ein Server kann ein Ergebnis nur einmal liefern: Fragen Sie danach mit `--out`, wenn Sie brauchen, was darin geheim ist."
 
 #: docs/cli/administration.md
 msgid "If the operation failed, it is the error of `async poll`."
-msgstr ""
+msgstr "Ist die Operation fehlgeschlagen, ist es der Fehler von `async poll`."
 
 #: docs/cli/administration.md
 msgid "Asks the server not to go on with one (*Cancel*), and says what came of it: `Canceled`; or `Completed`, `Unable to Cancel`, `Failed` or `Unavailable`, with the exit status 3. With `-`, those of the standard input:"
-msgstr ""
+msgstr "Verlangt vom Server, mit einer Anfrage nicht weiterzumachen (*Cancel*), und sagt, was daraus wurde: `Canceled`; oder `Completed`, `Unable to Cancel`, `Failed` oder `Unavailable`, mit dem Exit-Code 3. Mit `-` die der Standardeingabe:"
 
 #: docs/cli/administration.md
 msgid "Asks the server to do one now (*Process*), so that the next `async poll` has its result and does not say that it is not finished."
