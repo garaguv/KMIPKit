@@ -5383,387 +5383,387 @@ msgstr "Il formato di una policy"
 
 #: docs/agility/policy-format.md
 msgid "A policy of [`kmipkit-agility`](1) is one YAML document with two sections: **recipes**, how each kind of key is made, and **rules**, what is refused, warned of, required or filled in. This page is the whole format, `format: 1`, with an example of every kind of rule. Whole policies, from one of five lines to a company's baseline, each tested, are the [sample policies](2); those for PCI DSS, NIST SP 800-57, CNSA 2.0 and the ENS are the [policies for standards](3)."
-msgstr ""
+msgstr "Una policy di [`kmipkit-agility`](1) è un solo documento YAML con due sezioni: le **ricette**, come si crea ogni tipo di chiave, e le **regole**, cosa si rifiuta, di cosa si avvisa, cosa si richiede o si completa. Questa pagina è l'intero formato, `format: 1`, con un esempio di ogni tipo di regola. Policy intere, da una di cinque righe a quella di base di un'azienda, ognuna testata, sono le [policy di esempio](2); quelle per PCI DSS, NIST SP 800-57, CNSA 2.0 e l'ENS sono le [policy per gli standard](3)."
 
 #: docs/agility/policy-format.md
 msgid "A policy is not a [server profile](1): a profile says how to talk to one server, a policy says what cryptography is allowed and how keys are made. They are different files, read by different code; they share only the YAML."
-msgstr ""
+msgstr "Una policy non è un [profilo del server](1): un profilo dice come parlare con un server, una policy dice quale crittografia è permessa e come si creano le chiavi. Sono file diversi, letti da codice diverso; condividono solo lo YAML."
 
 #: docs/agility/policy-format.md
 msgid "In an editor"
-msgstr ""
+msgstr "In un editor"
 
 #: docs/agility/policy-format.md
 msgid "The JSON Schema of this format, [`kmip-policy.schema.json`](1), gives an editor completion of every key and of the names below, the documentation of each key, and a mark on a key the format does not have. The [plugins](2) apply it to files named `*.kmip-policy.yaml`; in any editor with the YAML language server, a first line names it:"
-msgstr ""
+msgstr "Il JSON Schema di questo formato, [`kmip-policy.schema.json`](1), dà a un editor il completamento di ogni chiave e dei nomi qui sotto, la documentazione di ogni chiave, e un segno su una chiave che il formato non ha. I [plugin](2) lo applicano ai file di nome `*.kmip-policy.yaml`; in qualsiasi editor con lo YAML language server, lo indica una prima riga:"
 
 #: docs/agility/policy-format.md
 msgid "The schema cannot see everything the reader checks (the type of a number field, a recipe its own rules refuse): `kmipkit policy validate` is what decides."
-msgstr ""
+msgstr "Lo schema non può vedere tutto ciò che controlla il lettore (il tipo di un campo numerico, una ricetta che le sue stesse regole rifiutano): chi decide è `kmipkit policy validate`."
 
 #: docs/agility/policy-format.md
 msgid "Names are the specification's"
-msgstr ""
+msgstr "I nomi sono quelli della specifica"
 
 #: docs/agility/policy-format.md
 msgid "Every field, operation, object type and value is written as the KMIP specification writes it in its tables: `Cryptographic Algorithm`, not `CryptographicAlgorithm` or `cryptographic_algorithm`; `Create Key Pair`; `Symmetric Key`; `AES`, `3DES`, `ML-DSA-65`; `SHA-256`; the bits of a mask as `Encrypt`, `Wrap Key`. A name the specification does not have is a mistake, and the policy is not read: the message says which names the field has, when they are few."
-msgstr ""
+msgstr "Ogni campo, operazione, tipo di oggetto e valore si scrive come lo scrive la specifica KMIP nelle sue tabelle: `Cryptographic Algorithm`, non `CryptographicAlgorithm` né `cryptographic_algorithm`; `Create Key Pair`; `Symmetric Key`; `AES`, `3DES`, `ML-DSA-65`; `SHA-256`; i bit di una maschera come `Encrypt`, `Wrap Key`. Un nome che la specifica non ha è uno sbaglio, e la policy non si legge: il messaggio dice quali nomi ha il campo, quando sono pochi."
 
 #: docs/agility/policy-format.md
 msgid "The names come from the same tables of KMIP 2.0, 2.1 and 3.0 the library is generated from, so any field of any operation of the three versions can be named ([where it is looked for](1)), and a value of one version only (`ML-DSA-65` is of 3.0) is known."
-msgstr ""
+msgstr "I nomi vengono dalle stesse tabelle di KMIP 2.0, 2.1 e 3.0 da cui si genera la libreria, quindi si può indicare qualsiasi campo di qualsiasi operazione delle tre versioni ([dove si cerca](1)), e un valore di una sola versione (`ML-DSA-65` è di 3.0) è noto."
 
 #: docs/agility/policy-format.md
 msgid "The document"
-msgstr ""
+msgstr "Il documento"
 
 #: docs/agility/policy-format.md
 msgid "`1`: the version of this format. A library reads only the formats it knows."
-msgstr ""
+msgstr "`1`: la versione di questo formato. Una libreria legge solo i formati che conosce."
 
 #: docs/agility/policy-format.md
 msgid "A whole number, 0 if not given, raised with every new version. A store that asks for [signed policies](1) takes a new version only if its serial is higher than the one in force."
-msgstr ""
+msgstr "Un numero intero, 0 se non si dà, che si aumenta a ogni nuova versione. Un archivio che chiede [policy firmate](1) accetta una nuova versione solo se il suo seriale è più alto di quello in vigore."
 
 #: docs/agility/policy-format.md
 msgid "The policy's name: what refusals, warnings and logs say. In a [store](1), it is also how the policy is found: in a folder, the file that says it, whatever the file is called; on a KMIP server, the object named so. Any text but none, of at most 1024 bytes, and without a zero character (`\"\\0\"`), which the names of the recipes and the rules cannot have either: it is never a path."
-msgstr ""
+msgstr "Il nome della policy: ciò che dicono i rifiuti, gli avvisi e i log. In un [archivio](1) è anche come si trova la policy: in una cartella, il file che lo dice, comunque si chiami; in un server KMIP, l'oggetto con quel nome. Qualsiasi testo tranne uno vuoto, di al massimo 1024 byte, e senza un carattere zero (`\"\\0\"`), che non possono avere nemmeno i nomi delle ricette e delle regole: non è mai un percorso."
 
 #: docs/agility/policy-format.md
 msgid "`true` or `false` (the default). A version that says `true` takes the policy out of a [store's set](1): its rules no longer apply, and its recipes are gone (asking for one says the policy is deprecated). Raise `serial` with it; a later version without it restores the policy. The policy's rules and recipes may stay in the file as they were. The central server's `deprecate` and `restore` commands write these versions ([commands](2))."
-msgstr ""
+msgstr "`true` o `false` (il valore predefinito). Una versione che dice `true` toglie la policy dall'[insieme di un archivio](1): le sue regole non si applicano più, e le sue ricette non ci sono più (chiederne una dice che la policy è deprecata). Aumenta con esso `serial`; una versione successiva senza di esso ripristina la policy. Le regole e le ricette della policy possono restare nel file com'erano. I comandi `deprecate` e `restore` del server centrale scrivono queste versioni ([comandi](2))."
 
 #: docs/agility/policy-format.md
 msgid "How each kind of key is made: a mapping from a recipe's name to the recipe."
-msgstr ""
+msgstr "Come si crea ogni tipo di chiave: una mappa dal nome di una ricetta alla ricetta."
 
 #: docs/agility/policy-format.md
 msgid "What is refused, warned of, required or filled in: a list of rules, applied in order."
-msgstr ""
+msgstr "Cosa si rifiuta, di cosa si avvisa, cosa si richiede o si completa: un elenco di regole, applicate in ordine."
 
 #: docs/agility/policy-format.md
 msgid "A key the format does not have is a mistake, not ignored: a misspelt `rule:` would otherwise be a rule silently missing."
-msgstr ""
+msgstr "Una chiave che il formato non ha è uno sbaglio, non si ignora: altrimenti un `rule:` scritto male sarebbe una regola che manca in silenzio."
 
 #: docs/agility/policy-format.md
 msgid "Recipes"
-msgstr ""
+msgstr "Ricette"
 
 #: docs/agility/policy-format.md
 msgid "A recipe says how one kind of key is made. A program asks for it by name, and gives the name of the new key (`guard.create_key(&mut client, \"payments-dek\", \"payments-2026\")`, [in Rust](1)), and the key is made exactly as the recipe says: the program names no algorithm, so changing the algorithm is changing the policy."
-msgstr ""
+msgstr "Una ricetta dice come si crea un tipo di chiave. Un programma la chiede per nome, e dà il nome della nuova chiave (`guard.create_key(&mut client, \"payments-dek\", \"payments-2026\")`, [in Rust](1)), e la chiave si crea esattamente come dice la ricetta: il programma non indica nessun algoritmo, quindi cambiare l'algoritmo è cambiare la policy."
 
 #: docs/agility/policy-format.md
 msgid "`Symmetric Key` or `Secret Data`, made with *Create*, or `Key Pair`, made with *Create Key Pair*."
-msgstr ""
+msgstr "`Symmetric Key` o `Secret Data`, creati con *Create*, o `Key Pair`, creato con *Create Key Pair*."
 
 #: docs/agility/policy-format.md
 msgid "The attributes of the object; for a key pair, of both keys (*Common Attributes*)."
-msgstr ""
+msgstr "Gli attributi dell'oggetto; per una coppia di chiavi, di entrambe le chiavi (*Common Attributes*)."
 
 #: docs/agility/policy-format.md
 msgid "For a `Key Pair` only: the attributes of the private key."
-msgstr ""
+msgstr "Solo per un `Key Pair`: gli attributi della chiave privata."
 
 #: docs/agility/policy-format.md
 msgid "For a `Key Pair` only: the attributes of the public key."
-msgstr ""
+msgstr "Solo per un `Key Pair`: gli attributi della chiave pubblica."
 
 #: docs/agility/policy-format.md
 msgid "How old a key may be before [`rotate_if_due`](1) rotates it: a whole number, 1 or more, one space, and `days` or `hours` (`day` and `hour` too): `90 days`, `12 hours`. Without it the key is never due. Not for `Secret Data`, which KMIP has no operation to rotate. A program with a version of the library that does not know this key refuses the whole policy: upgrade the programs first, then publish it."
-msgstr ""
+msgstr "Quanto può essere vecchia una chiave prima che [`rotate_if_due`](1) la ruoti: un numero intero, 1 o più, uno spazio, e `days` o `hours` (anche `day` e `hour`): `90 days`, `12 hours`. Senza, non è mai ora di ruotare la chiave. Non per `Secret Data`, per cui KMIP non ha un'operazione di rotazione. Un programma con una versione della libreria che non conosce questa chiave rifiuta l'intera policy: aggiorna prima i programmi, poi pubblicala."
 
 #: docs/agility/policy-format.md
 msgid "`rotate_every` is for the program: it rotates nothing by itself, and is not sent to the server. To have the server rotate the key, if it does that, write its attributes in the recipe (`Rotate Automatic: true`, `Rotate Interval: 7776000`, of KMIP 2.1 and later), and not both: each would rotate the key in its own time. Cosmian KMS keeps those attributes and [does nothing with them by default](1)."
-msgstr ""
+msgstr "`rotate_every` è per il programma: non ruota nulla da sé, e non si invia al server. Perché la chiave la ruoti il server, se lo fa, scrivi nella ricetta i suoi attributi (`Rotate Automatic: true`, `Rotate Interval: 7776000`, di KMIP 2.1 e successivi), e non entrambe le cose: ognuna ruoterebbe la chiave a suo tempo. Cosmian KMS conserva quegli attributi e [di default non ne fa nulla](1)."
 
 #: docs/agility/policy-format.md
 msgid "Each attribute is written by its name, with its value:"
-msgstr ""
+msgstr "Ogni attributo si scrive con il suo nome, e il suo valore:"
 
 #: docs/agility/policy-format.md
 msgid "The attribute holds"
-msgstr ""
+msgstr "L'attributo contiene"
 
 #: docs/agility/policy-format.md
 msgid "Write"
-msgstr ""
+msgstr "Scrivi"
 
 #: docs/agility/policy-format.md
 msgid "a value of an enumeration"
-msgstr ""
+msgstr "un valore di un'enumerazione"
 
 #: docs/agility/policy-format.md
 msgid "its name"
-msgstr ""
+msgstr "il suo nome"
 
 #: docs/agility/policy-format.md
 msgid "bits of a mask"
-msgstr ""
+msgstr "bit di una maschera"
 
 #: docs/agility/policy-format.md
 msgid "one name, or a list of names"
-msgstr ""
+msgstr "un nome, o un elenco di nomi"
 
 #: docs/agility/policy-format.md
 msgid "a number (Integer, Long Integer, Interval)"
-msgstr ""
+msgstr "un numero (Integer, Long Integer, Interval)"
 
 #: docs/agility/policy-format.md
 msgid "the number"
-msgstr ""
+msgstr "il numero"
 
 #: docs/agility/policy-format.md
 msgid "a boolean"
-msgstr ""
+msgstr "un booleano"
 
 #: docs/agility/policy-format.md
 msgid "`true` or `false`"
-msgstr ""
+msgstr "`true` o `false`"
 
 #: docs/agility/policy-format.md
 msgid "a text"
-msgstr ""
+msgstr "un testo"
 
 #: docs/agility/policy-format.md
 msgid "the text"
-msgstr ""
+msgstr "il testo"
 
 #: docs/agility/policy-format.md
 msgid "The type of each attribute is the one the library reads it with, so a value of the wrong type (`Cryptographic Length: long`) is a mistake, and so is an empty list. What a recipe cannot set:"
-msgstr ""
+msgstr "Il tipo di ogni attributo è quello con cui lo legge la libreria, quindi un valore del tipo sbagliato (`Cryptographic Length: long`) è uno sbaglio, e così un elenco vuoto. Cosa non può impostare una ricetta:"
 
 #: docs/agility/policy-format.md
 msgid "**Name.** The program names the key when it makes it: names are unique on a server, and a recipe makes many keys. For a key pair, the private key gets the name the program gives and the public key that name with `-public` after it, each in its own attributes."
-msgstr ""
+msgstr "**Name.** Il nome alla chiave lo dà il programma quando la crea: i nomi sono unici in un server, e una ricetta crea molte chiavi. Per una coppia di chiavi, la chiave privata riceve il nome che dà il programma e quella pubblica quel nome seguito da `-public`, ognuno nei propri attributi."
 
 #: docs/agility/policy-format.md
 msgid "**What the server sets**: *Object Type* (the recipe's `object_type` says it), *Unique Identifier*, *State*, *Digest*, *Initial Date*, *Last Change Date*."
-msgstr ""
+msgstr "**Ciò che imposta il server**: *Object Type* (lo dice l'`object_type` della ricetta), *Unique Identifier*, *State*, *Digest*, *Initial Date*, *Last Change Date*."
 
 #: docs/agility/policy-format.md
 msgid "**Structures and dates** (*Link*, *Cryptographic Parameters*, *Activation Date*...). Not in format 1."
-msgstr ""
+msgstr "**Strutture e date** (*Link*, *Cryptographic Parameters*, *Activation Date*...). Non nel formato 1."
 
 #: docs/agility/policy-format.md
 msgid "An attribute a connection's KMIP version does not have (*Rotate Automatic* in 2.0) fails the call that makes the key, before anything is sent."
-msgstr ""
+msgstr "Un attributo che la versione di KMIP di una connessione non ha (*Rotate Automatic* in 2.0) fa dare un errore alla chiamata che crea la chiave, prima di inviare qualsiasi cosa."
 
 #: docs/agility/policy-format.md
 msgid "A rule says what to do with one **field** of the requests in its **scope**:"
-msgstr ""
+msgstr "Una regola dice cosa fare con un **campo** delle richieste nel suo **ambito**:"
 
 #: docs/agility/policy-format.md
 msgid "Its name, not empty: what refusals, warnings and logs say. Two rules may not share one."
-msgstr ""
+msgstr "Il suo nome, non vuoto: ciò che dicono i rifiuti, gli avvisi e i log. Due regole non possono avere lo stesso."
 
 #: docs/agility/policy-format.md
 msgid "The field it looks at, by the specification's name."
-msgstr ""
+msgstr "Il campo che guarda, con il nome della specifica."
 
 #: docs/agility/policy-format.md
 msgid "one effect"
-msgstr ""
+msgstr "un effetto"
 
 #: docs/agility/policy-format.md
 msgid "`allow`, `deny`, `warn`, `require` or `fill`: exactly one."
-msgstr ""
+msgstr "`allow`, `deny`, `warn`, `require` o `fill`: esattamente uno."
 
 #: docs/agility/policy-format.md
 msgid "The operations it applies to: one, or a list. Without it, every operation. An empty list is a mistake: leave the key out to mean every one. The same for `object_types` and `names`."
-msgstr ""
+msgstr "Le operazioni a cui si applica: una, o un elenco. Senza, tutte le operazioni. Un elenco vuoto è uno sbaglio: per intenderle tutte, ometti la chiave. Lo stesso per `object_types` e `names`."
 
 #: docs/agility/policy-format.md
 msgid "The object types it applies to: one, or a list."
-msgstr ""
+msgstr "I tipi di oggetto a cui si applica: uno, o un elenco."
 
 #: docs/agility/policy-format.md
 msgid "The names of the keys it applies to: one pattern or a list, where `*` stands for any text (`payments-*`)."
-msgstr ""
+msgstr "I nomi delle chiavi a cui si applica: un modello o un elenco, in cui `*` sta per qualsiasi testo (`payments-*`)."
 
 #: docs/agility/policy-format.md
 msgid "Other fields, each with the values one of theirs must have, for the rule to apply."
-msgstr ""
+msgstr "Altri campi, ognuno con i valori di cui deve averne uno, perché la regola si applichi."
 
 #: docs/agility/policy-format.md
 msgid "Why: added to what a refusal or a warning says."
-msgstr ""
+msgstr "Perché: si aggiunge a ciò che dice un rifiuto o un avviso."
 
 #: docs/agility/policy-format.md
 msgid "Where a field is looked for"
-msgstr ""
+msgstr "Dove si cerca un campo"
 
 #: docs/agility/policy-format.md
 msgid "A rule looks for its field **anywhere in the payload of the request**: among the attributes of a *Create*, inside the *Cryptographic Parameters* of an *Encrypt* or a *Sign*, in the *Common Attributes* or the *Private Key Attributes* of a *Create Key Pair*. One rule on *Cryptographic Algorithm* sees the algorithm of a key being made and the algorithm a *Sign* asks for. Every value the request has of that field is looked at: a request with two is refused if either is. What is outside the payload is not looked at: the header of the message (*Maximum Response Size*, the credentials), and of a batch item its *Ephemeral*, its identifier and its extensions. A rule on one of those never applies."
-msgstr ""
+msgstr "Una regola cerca il suo campo **ovunque nel payload della richiesta**: tra gli attributi di un *Create*, dentro i *Cryptographic Parameters* di un *Encrypt* o di un *Sign*, nei *Common Attributes* o nei *Private Key Attributes* di un *Create Key Pair*. Una sola regola su *Cryptographic Algorithm* vede l'algoritmo di una chiave che si crea e l'algoritmo che chiede un *Sign*. Si guarda ogni valore che la richiesta ha di quel campo: una richiesta con due si rifiuta se si rifiuta uno dei due. Ciò che è fuori dal payload non si guarda: l'header del messaggio (*Maximum Response Size*, le credenziali), e di un item di un batch il suo *Ephemeral*, il suo identificatore e le sue estensioni. Una regola su uno di quelli non si applica mai."
 
 #: docs/agility/policy-format.md
 msgid "**The algorithm of the key that wraps another is not that of the key.** A *Register* or an *Import* of a wrapped key may say, in its *Key Wrapping Data*, the *Cryptographic Algorithm* of the key that wraps it. A rule with `operations` or `object_types` judges the key itself and does not look at that one, and neither does any rule's `when`, nor a `fill`. A rule with neither is about all that the request says, and does look at it: to refuse what is wrapped with 3DES, deny 3DES in a rule without `operations`. Up to 1.1.0 of the crate, the C library and the Go module, and up to 1.2.0 of the other packages, every rule looked at it. The rest of the *Key Wrapping Data* (its *Block Cipher Mode*, its *Padding Method*) is looked at by every rule, as any field."
-msgstr ""
+msgstr "**L'algoritmo della chiave che fa il wrapping di un'altra non è quello della chiave.** Un *Register* o un *Import* di una chiave con wrapping può dire, nei suoi *Key Wrapping Data*, il *Cryptographic Algorithm* della chiave che ne fa il wrapping. Una regola con `operations` o `object_types` giudica la chiave stessa e quello non lo guarda, e non lo guarda nemmeno il `when` di nessuna regola, né un `fill`. Una regola senza nessuno dei due riguarda tutto ciò che dice la richiesta, e quello lo guarda: per rifiutare ciò che ha il wrapping con 3DES, nega 3DES in una regola senza `operations`. Fino alla 1.1.0 del crate, della libreria C e del modulo Go, e fino alla 1.2.0 degli altri pacchetti, lo guardava ogni regola. Il resto dei *Key Wrapping Data* (il suo *Block Cipher Mode*, il suo *Padding Method*) lo guarda ogni regola, come qualsiasi campo."
 
 #: docs/agility/policy-format.md
 msgid "A value that may be a secret (a *Password*, any bytes) is compared all the same, and what a rule says of it has `(hidden)` in its place."
-msgstr ""
+msgstr "Un valore che può essere un segreto (una *Password*, byte qualsiasi) si confronta comunque, e ciò che ne dice una regola ha `(hidden)` al suo posto."
 
 #: docs/agility/policy-format.md
 msgid "A *Name* (and a *Rotate Name*) is compared by its text in every version: it is a structure up to KMIP 2.1, whose text is its *Name Value* (*Rotate Name Value*), and a text in 3.0. In a request that makes a key pair (*Create Key Pair*, *Re-key Key Pair*), a rule whose `object_types` names only `Private Key` or only `Public Key` looks at the common attributes and that key's own, not the other key's."
-msgstr ""
+msgstr "Un *Name* (e un *Rotate Name*) si confronta con il suo testo in ogni versione: è una struttura fino a KMIP 2.1, il cui testo è il suo *Name Value* (*Rotate Name Value*), e un testo in 3.0. In una richiesta che crea una coppia di chiavi (*Create Key Pair*, *Re-key Key Pair*), una regola i cui `object_types` indicano solo `Private Key` o solo `Public Key` guarda gli attributi comuni e quelli propri di quella chiave, non quelli dell'altra."
 
 #: docs/agility/policy-format.md
 msgid "A rule without `operations` applies to every operation, ***Locate* included**: a *Locate* for DES keys has *Cryptographic Algorithm: DES* in it, and a rule that denies DES everywhere refuses the search too. To find the old keys a policy retires, give the rules that refuse them their `operations`."
-msgstr ""
+msgstr "Una regola senza `operations` si applica a ogni operazione, ***Locate* compreso**: un *Locate* di chiavi DES contiene *Cryptographic Algorithm: DES*, e una regola che nega DES ovunque rifiuta anche la ricerca. Per trovare le vecchie chiavi che una policy ritira, dai alle regole che le rifiutano le loro `operations`."
 
 #: docs/agility/policy-format.md
 msgid "The scope"
-msgstr ""
+msgstr "L'ambito"
 
 #: docs/agility/policy-format.md
 msgid "A rule applies to a request (each request of a batch, one by one) only if all of these hold:"
-msgstr ""
+msgstr "Una regola si applica a una richiesta (ogni richiesta di un batch, una per una) solo se vale tutto questo:"
 
 #: docs/agility/policy-format.md
 msgid "its operation is one of `operations`, if given;"
-msgstr ""
+msgstr "la sua operazione è una delle `operations`, se si danno;"
 
 #: docs/agility/policy-format.md
 msgid "an *Object Type* in the request is one of `object_types`, if given. *Create Key Pair* and *Re-key Key Pair* make a `Private Key` and a `Public Key`, *Re-key* a `Symmetric Key`, and *Certify* and *Re-certify* a `Certificate`, though their requests do not say it;"
-msgstr ""
+msgstr "un *Object Type* nella richiesta è uno degli `object_types`, se si danno. *Create Key Pair* e *Re-key Key Pair* creano una `Private Key` e una `Public Key`, *Re-key* una `Symmetric Key`, e *Certify* e *Re-certify* un `Certificate`, anche se le loro richieste non lo dicono;"
 
 #: docs/agility/policy-format.md
 msgid "a *Name* in the part of the request the rule looks at matches one of `names`, if given: of a key pair, a rule on one key does not take the name of the other;"
-msgstr ""
+msgstr "un *Name* nella parte della richiesta che guarda la regola corrisponde a uno dei `names`, se si danno: di una coppia di chiavi, una regola su una chiave non prende il nome dell'altra;"
 
 #: docs/agility/policy-format.md
 msgid "for each field of `when`, a value of that field in the request is one of those listed;"
-msgstr ""
+msgstr "per ogni campo di `when`, un valore di quel campo nella richiesta è uno di quelli elencati;"
 
 #: docs/agility/policy-format.md
 msgid "the field exists in the request's KMIP version. *Object Group* is not in KMIP 3.0, so a rule on it does not apply to a 3.0 request: it cannot be required, nor filled in, where it does not exist."
-msgstr ""
+msgstr "il campo esiste nella versione di KMIP della richiesta. *Object Group* non è in KMIP 3.0, quindi una regola su di esso non si applica a una richiesta 3.0: non si può richiedere, né completare, dove non esiste."
 
 #: docs/agility/policy-format.md
 msgid "**What a request does not show, a rule cannot see.** *Encrypt* names a key, not its algorithm or its type: a rule with `object_types`, or on *Cryptographic Algorithm*, does not apply to an *Encrypt* that does not write them, and a rule with `names` does not apply to a request with no *Name*. Rules about the object a request uses, at the cost of reading its attributes, are not in this version of the layer. Only [two signatures and re-encrypting](1) read the key anyway, and apply the rules to it too."
-msgstr ""
+msgstr "**Ciò che una richiesta non mostra, una regola non può vederlo.** *Encrypt* indica una chiave, non il suo algoritmo né il suo tipo: una regola con `object_types`, o su *Cryptographic Algorithm*, non si applica a un *Encrypt* che non li scrive, e una regola con `names` non si applica a una richiesta senza *Name*. Le regole sull'oggetto che usa una richiesta, al costo di leggerne gli attributi, non sono in questa versione dello strato. Solo [le due firme e la nuova cifratura](1) leggono comunque la chiave, e applicano le regole anche a essa."
 
 #: docs/agility/policy-format.md
 msgid "A [migration](1) makes the new key with the name `<name>-migrating`, and may leave the old one with `<name>-replaced-<identifier>`. A rule on *Name* that allows only exact names refuses them: allow `<name>*`."
-msgstr ""
+msgstr "Una [migrazione](1) crea la nuova chiave con il nome `<name>-migrating`, e può lasciare quella vecchia con `<name>-replaced-<identifier>`. Una regola su *Name* che permette solo nomi esatti li rifiuta: permetti `<name>*`."
 
 #: docs/agility/policy-format.md
 msgid "The effects"
-msgstr ""
+msgstr "Gli effetti"
 
 #: docs/agility/policy-format.md
 msgid "**`allow`: every value must be one of these.** A request whose field has a value outside them is refused. A request without the field is not: use `require` for that."
-msgstr ""
+msgstr "**`allow`: ogni valore deve essere uno di questi.** Una richiesta il cui campo ha un valore fuori da essi si rifiuta. Una richiesta senza il campo no: per quello usa `require`."
 
 #: docs/agility/policy-format.md
 msgid "**`deny`: no value may be one of these.** For a mask, a request that sets any of the bits listed is refused."
-msgstr ""
+msgstr "**`deny`: nessun valore può essere uno di questi.** Per una maschera, si rifiuta una richiesta che imposta uno qualsiasi dei bit elencati."
 
 #: docs/agility/policy-format.md
 msgid "**`warn`: a value that is one of these is reported, and sent.** For what is being retired and still has to work."
-msgstr ""
+msgstr "**`warn`: un valore che è uno di questi si riporta, e si invia.** Per ciò che si sta ritirando e deve ancora funzionare."
 
 #: docs/agility/policy-format.md
 msgid "**`require: true`: the field must be in the request.**"
-msgstr ""
+msgstr "**`require: true`: il campo deve essere nella richiesta.**"
 
 #: docs/agility/policy-format.md
 msgid "*Re-key*, *Re-key Key Pair* and *Re-certify* copy the attributes of what they replace, and the request does not repeat them. So `require` on an attribute does not refuse those three, unless the rule names them in its `operations`. `allow` and `deny` do look at what they ask for."
-msgstr ""
+msgstr "*Re-key*, *Re-key Key Pair* e *Re-certify* copiano gli attributi di ciò che sostituiscono, e la richiesta non li ripete. Quindi `require` su un attributo non rifiuta quelle tre, a meno che la regola non le indichi nelle sue `operations`. `allow` e `deny` guardano invece ciò che chiedono."
 
 #: docs/agility/policy-format.md
 msgid "**`fill`: if the request does not have the field, it is added**, with the value given, written as in a recipe. It is added only to requests that make an object (*Create*, *Create Key Pair*, *Register*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Import*), to their attributes (*Attributes*, or the *Common Attributes* of a key pair; a rule whose `object_types` names only `Private Key` or only `Public Key` fills that key's own attributes in, if the request has them); a request without attributes gets nothing. A *Locate* has attributes too, but they are what it searches for: a field added there would narrow the search without the program knowing. A value the request's KMIP version does not have (`ML-KEM-768` is of 3.0) is not added to a request of another version. A rule never changes a value the program wrote: it only adds what the program left out, and the program is told (in the log, and to the function it gives, [`on_finding`](1)). A *Name* cannot be filled in: names are unique. Nor can what the server sets (*State*, *Initial Date*, *Digest*...), nor an empty list. If the mark of the policies goes in the *Description*, a key made by recipe has one already, and a `fill` of it adds nothing."
-msgstr ""
+msgstr "**`fill`: se la richiesta non ha il campo, si aggiunge**, con il valore dato, scritto come in una ricetta. Si aggiunge solo alle richieste che creano un oggetto (*Create*, *Create Key Pair*, *Register*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Import*), ai loro attributi (*Attributes*, o i *Common Attributes* di una coppia di chiavi; una regola i cui `object_types` indicano solo `Private Key` o solo `Public Key` completa gli attributi propri di quella chiave, se la richiesta li ha); una richiesta senza attributi non riceve nulla. Anche un *Locate* ha attributi, ma sono ciò che cerca: un campo aggiunto lì restringerebbe la ricerca senza che il programma lo sappia. Un valore che la versione di KMIP della richiesta non ha (`ML-KEM-768` è di 3.0) non si aggiunge a una richiesta di un'altra versione. Una regola non cambia mai un valore che ha scritto il programma: aggiunge solo ciò che il programma ha omesso, e al programma lo si comunica (nel log, e alla funzione che indica, [`on_finding`](1)). Un *Name* non si può completare: i nomi sono unici. Nemmeno ciò che imposta il server (*State*, *Initial Date*, *Digest*...), né un elenco vuoto. Se il contrassegno delle policy va nella *Description*, una chiave creata per ricetta ne ha già una, e un `fill` di essa non aggiunge nulla."
 
 #: docs/agility/policy-format.md
 msgid "The values"
-msgstr ""
+msgstr "I valori"
 
 #: docs/agility/policy-format.md
 msgid "`allow`, `deny` and `warn` take values of the field's type:"
-msgstr ""
+msgstr "`allow`, `deny` e `warn` prendono valori del tipo del campo:"
 
 #: docs/agility/policy-format.md
 msgid "The field holds"
-msgstr ""
+msgstr "Il campo contiene"
 
 #: docs/agility/policy-format.md
 msgid "one name, or a list"
-msgstr ""
+msgstr "un nome, o un elenco"
 
 #: docs/agility/policy-format.md
 msgid "one number, a list, or a range"
-msgstr ""
+msgstr "un numero, un elenco, o un intervallo"
 
 #: docs/agility/policy-format.md
 msgid "one text, or a list; `*` stands for any text"
-msgstr ""
+msgstr "un testo, o un elenco; `*` sta per qualsiasi testo"
 
 #: docs/agility/policy-format.md
 msgid "the identifier of an object (*Unique Identifier*, *Public Key Link*)"
-msgstr ""
+msgstr "l'identificatore di un oggetto (*Unique Identifier*, *Public Key Link*)"
 
 #: docs/agility/policy-format.md
 msgid "a text, as above, or the name of a value of the *Unique Identifier* enumeration"
-msgstr ""
+msgstr "un testo, come sopra, o il nome di un valore dell'enumerazione *Unique Identifier*"
 
 #: docs/agility/policy-format.md
 msgid "an attribute (*Attribute Reference*)"
-msgstr ""
+msgstr "un attributo (*Attribute Reference*)"
 
 #: docs/agility/policy-format.md
 msgid "its name, as a value of an enumeration"
-msgstr ""
+msgstr "il suo nome, come un valore di un'enumerazione"
 
 #: docs/agility/policy-format.md
 msgid "The type is the field's: the one the library reads the attribute with (`Object Group: \"2019\"` is a text, `Cryptographic Length: abc` is a mistake), or, for a field inside one, the one it reads it with there (*Tag Length*, inside *Cryptographic Parameters*, is a number). For a field whose type the library cannot tell (*Application Data*, which it does not read alone), the values say it, and must all be of one type: `[4, abc]` is a mistake; a number or `true` so written also matches a text that is written the same, so `\"007\"` matches the text `007` and not `7`. A range takes `at_least`, `at_most` or both, is for numbers only (not for a field whose type the library cannot tell), and may not be empty."
-msgstr ""
+msgstr "Il tipo è quello del campo: quello con cui la libreria legge l'attributo (`Object Group: \"2019\"` è un testo, `Cryptographic Length: abc` è uno sbaglio), o, per un campo dentro uno di essi, quello con cui lo legge lì (*Tag Length*, dentro *Cryptographic Parameters*, è un numero). Per un campo di cui la libreria non può dire il tipo (*Application Data*, che non legge da solo), lo dicono i valori, e devono essere tutti di uno stesso tipo: `[4, abc]` è uno sbaglio; un numero o `true` scritto così corrisponde anche a un testo scritto allo stesso modo, quindi `\"007\"` corrisponde al testo `007` e non a `7`. Un intervallo prende `at_least`, `at_most` o entrambi, è solo per i numeri (non per un campo di cui la libreria non può dire il tipo), e non può essere vuoto."
 
 #: docs/agility/policy-format.md
 msgid "The order"
-msgstr ""
+msgstr "L'ordine"
 
 #: docs/agility/policy-format.md
 msgid "The rules are applied to a request in two passes:"
-msgstr ""
+msgstr "Le regole si applicano a una richiesta in due passaggi:"
 
 #: docs/agility/policy-format.md
 msgid "**What fills in**, in order: each `fill` rule in scope adds its field if the request does not have it."
-msgstr ""
+msgstr "**Ciò che completa**, in ordine: ogni regola `fill` nel suo ambito aggiunge il suo campo se la richiesta non ce l'ha."
 
 #: docs/agility/policy-format.md
 msgid "**What allows, denies, requires and warns**, in order, on the request as it will be sent (with what the first pass added). The first refusal wins: the request is refused with its rule's name and message, and no rule after it is looked at. A batch is one message: if any request in it is refused, none is sent. In warn mode every rule is looked at, past a refusal, so that everything the policy would do is reported."
-msgstr ""
+msgstr "**Ciò che permette, nega, richiede e avvisa**, in ordine, sulla richiesta come si invierà (con ciò che ha aggiunto il primo passaggio). Vince il primo rifiuto: la richiesta si rifiuta con il nome e il messaggio della sua regola, e non si guarda nessuna regola dopo di essa. Un batch è un solo messaggio: se si rifiuta una qualsiasi richiesta al suo interno, non se ne invia nessuna. In modalità di avviso si guarda ogni regola, anche dopo un rifiuto, perché si riporti tutto ciò che farebbe la policy."
 
 #: docs/agility/policy-format.md
 msgid "A refusal says the policy, the rule, what it found and its reason:"
-msgstr ""
+msgstr "Un rifiuto dice la policy, la regola, ciò che ha trovato e il suo motivo:"
 
 #: docs/agility/policy-format.md
 msgid "What is checked when a policy is read"
-msgstr ""
+msgstr "Cosa si controlla quando si legge una policy"
 
 #: docs/agility/policy-format.md
 msgid "A policy is checked whole before it is used, and is not read at all if anything is wrong; the message says the line, the column, the key and why. For a first rule on *Block Cipher Mode* whose line 6 is `    deny: [ECB, ECD]`:"
-msgstr ""
+msgstr "Una policy si controlla per intero prima di usarla, e non si legge affatto se qualcosa non va; il messaggio dice la riga, la colonna, la chiave e perché. Per una prima regola su *Block Cipher Mode* la cui riga 6 è `    deny: [ECB, ECD]`:"
 
 #: docs/agility/policy-format.md
 msgid "the YAML is read strictly: anchors and aliases (`&a`, `*a`), tags (`!x`), a key given twice, a second document, more than 256 KiB, a nesting deeper than five levels and more than 1024 items in one list are refused. A policy may come from a server, and nothing in it is trusted;"
-msgstr ""
+msgstr "lo YAML si legge rigorosamente: si rifiutano ancore e alias (`&a`, `*a`), tag (`!x`), una chiave indicata due volte, un secondo documento, più di 256 KiB, un annidamento più profondo di cinque livelli e più di 1024 elementi in un elenco. Una policy può venire da un server, e di nulla in essa ci si fida;"
 
 #: docs/agility/policy-format.md
 msgid "every key is one the format has, and every required key is there;"
-msgstr ""
+msgstr "ogni chiave è una che il formato ha, e c'è ogni chiave obbligatoria;"
 
 #: docs/agility/policy-format.md
 msgid "every name is one of the specification, and every value is of its field's type;"
-msgstr ""
+msgstr "ogni nome è uno della specifica, e ogni valore è del tipo del suo campo;"
 
 #: docs/agility/policy-format.md
 msgid "every rule has exactly one effect, and no two rules share a name;"
-msgstr ""
+msgstr "ogni regola ha esattamente un effetto, e non ci sono due regole con lo stesso nome;"
 
 #: docs/agility/policy-format.md
 msgid "**every recipe passes the policy's own rules**: the request that makes it (the *Create* or *Create Key Pair*, with a name) is put through the policy as any request is, fills included, in each version of KMIP that has all its attributes, and a recipe its own rules would refuse makes the policy invalid. Rules that depend on the key's name (with `names`, on the field *Name*, or with *Name* in `when`) are left to the request itself, since the program names the key when it makes it. A recipe no version of KMIP can make is a mistake too."
@@ -5771,1231 +5771,1231 @@ msgstr ""
 
 #: docs/agility/policy-format.md
 msgid "A program can accept only policies signed by whoever administers them ([the store](1) given a public key). Signing is optional, and off by default. A signed policy is the policy, then one last line with the signature:"
-msgstr ""
+msgstr "Un programma può accettare solo policy firmate da chi le amministra ([l'archivio](1) a cui si dà una chiave pubblica). La firma è opzionale, e disattivata di default. Una policy firmata è la policy, poi un'ultima riga con la firma:"
 
 #: docs/agility/policy-format.md
 msgid "The second form is for keys that sign a digest of the text: the line names the digest first, by the name OpenSSL knows it by: `sha256`, `sha384`, `sha512`, `sha3-256`, `sha3-384`, `sha3-512` or `sm3`. Any other (`sha1`, `md5`) is refused, whoever signed. A line that names none means SHA-256 for those keys."
-msgstr ""
+msgstr "La seconda forma è per le chiavi che firmano un digest del testo: la riga indica prima il digest, con il nome con cui lo conosce OpenSSL: `sha256`, `sha384`, `sha512`, `sha3-256`, `sha3-384`, `sha3-512` o `sm3`. Qualsiasi altro (`sha1`, `md5`) si rifiuta, chiunque abbia firmato. Per quelle chiavi, una riga che non ne indica nessuno significa SHA-256."
 
 #: docs/agility/policy-format.md
 msgid "The signature is over the exact bytes before that line, the last newline included; nothing may follow the line but its own line ending. The YAML reader takes the line for a comment, so a signed policy is still a valid policy, and the file or the object holds the policy and its signature together. The whole file, signature included, must fit in 256 KiB: an SLH-DSA signature takes up to about 66 KiB of it."
-msgstr ""
+msgstr "La firma è sui byte esatti prima di quella riga, compreso l'ultimo a capo; dopo la riga non può seguire nulla tranne la sua stessa terminazione. Il lettore YAML prende la riga per un commento, quindi una policy firmata è ancora una policy valida, e il file o l'oggetto contiene insieme la policy e la sua firma. Il file intero, firma compresa, deve stare in 256 KiB: una firma SLH-DSA ne occupa fino a circa 66 KiB."
 
 #: docs/agility/policy-format.md
 msgid "**An older version cannot come back.** A store that asks for signatures takes a new version only if its [`serial`](1) is higher than the serial of the version in force, so a version signed in the past, which an attacker who controls the folder or the server could put back, is refused. Raise `serial` with every version. The store remembers the serial in force while it runs. A program that starts again takes the signed version it finds, unless it keeps its serials in a file of its own (`remember_serials` in Rust; a version is put in force once its serial is written there, and while it cannot be, the policies count as unavailable): then it takes only the version it had, or a later one, and a policy it applied is not dropped because its file or its object is gone: the source counts as unavailable until it is given again, unless its last version taken was a deprecation. Off by default, since the library writes no file it was not asked for: a store that asks for signatures says at `warn` that it has none. Without it the [local floor](2) stays the defence of what must never be allowed. A deprecation is a version like any other: with the file, an older version cannot undo it after a restart either."
-msgstr ""
+msgstr "**Una versione più vecchia non può tornare.** Un archivio che chiede le firme accetta una nuova versione solo se il suo [`serial`](1) è più alto del seriale della versione in vigore, quindi una versione firmata in passato, che un attaccante con il controllo della cartella o del server potrebbe rimettere al suo posto, si rifiuta. Aumenta `serial` a ogni versione. L'archivio ricorda il seriale in vigore mentre è in esecuzione. Un programma che si avvia di nuovo accetta la versione firmata che trova, a meno che non conservi i suoi seriali in un file proprio (`remember_serials` in Rust; una versione si mette in vigore dopo che vi si è scritto il suo seriale, e finché non si può scrivere, le policy contano come non disponibili): allora accetta solo la versione che aveva, o una successiva, e una policy che applicava non si abbandona perché il suo file o il suo oggetto non c'è più: la fonte conta come non disponibile finché non si dà di nuovo, a meno che la sua ultima versione accettata non fosse una deprecazione. Disattivato di default, dato che la libreria non scrive nessun file che non le si sia chiesto: un archivio che chiede le firme dice a `warn` che non ne ha uno. Senza di esso la [policy minima locale](2) resta la difesa di ciò che non si deve mai permettere. Una deprecazione è una versione come qualsiasi altra: con il file, una versione più vecchia non può annullarla nemmeno dopo un riavvio."
 
 #: docs/agility/policy-format.md
 msgid "**The key** is any key OpenSSL verifies with ([decision 0037](1)):"
-msgstr ""
+msgstr "**La chiave** è una qualsiasi con cui OpenSSL verifica ([decisione 0037](1)):"
 
 #: docs/agility/policy-format.md
 msgid "Signs"
-msgstr ""
+msgstr "Firma"
 
 #: docs/agility/policy-format.md
 msgid "The line"
-msgstr ""
+msgstr "La riga"
 
 #: docs/agility/policy-format.md
 msgid "Ed25519, Ed448, ML-DSA, SLH-DSA (the last two with OpenSSL 3.5 or later)"
-msgstr ""
+msgstr "Ed25519, Ed448, ML-DSA, SLH-DSA (le ultime due con OpenSSL 3.5 o successivo)"
 
 #: docs/agility/policy-format.md
 msgid "the text itself"
-msgstr ""
+msgstr "il testo stesso"
 
 #: docs/agility/policy-format.md
 msgid "the signature alone"
-msgstr ""
+msgstr "solo la firma"
 
 #: docs/agility/policy-format.md
 msgid "RSA (PKCS #1 v1.5), RSA-PSS (PSS, as its key says), ECDSA, DSA, SM2"
-msgstr ""
+msgstr "RSA (PKCS #1 v1.5), RSA-PSS (PSS, come dice la sua chiave), ECDSA, DSA, SM2"
 
 #: docs/agility/policy-format.md
 msgid "a digest of the text"
-msgstr ""
+msgstr "un digest del testo"
 
 #: docs/agility/policy-format.md
 msgid "`<digest>:` and the signature; SHA-256 unless another is named"
-msgstr ""
+msgstr "`<digest>:` e la firma; SHA-256 a meno che non se ne indichi un altro"
 
 #: docs/agility/policy-format.md
 msgid "A key that cannot verify (X25519, ML-KEM...) is refused when it is read; an RSA-PSS key bound to another digest (SHA-384) is taken, and verifies signatures whose line names that digest. A signing key must not be encrypted: one that is is refused, and no password is asked for. The library signs in every language (`sign`, or `sign_with` to name the digest), and so does the `openssl` command line. A key pair:"
-msgstr ""
+msgstr "Una chiave che non può verificare (X25519, ML-KEM...) si rifiuta quando si legge; una chiave RSA-PSS vincolata a un altro digest (SHA-384) si accetta, e verifica le firme la cui riga indica quel digest. Una chiave di firma non deve essere cifrata: una che lo è si rifiuta, e non si chiede nessuna password. La libreria firma in ogni linguaggio (`sign`, o `sign_with` per indicare il digest), e così la riga di comando `openssl`. Una coppia di chiavi:"
 
 #: docs/agility/policy-format.md
 msgid "`-algorithm ML-DSA-65` makes a post-quantum key the same way, and `-algorithm EC -pkeyopt ec_paramgen_curve:P-256` or `-algorithm RSA` a key that signs a digest. The program is given `trusted.pem`; only whoever signs has `signing.pem`."
-msgstr ""
+msgstr "`-algorithm ML-DSA-65` crea allo stesso modo una chiave post-quantistica, e `-algorithm EC -pkeyopt ec_paramgen_curve:P-256` o `-algorithm RSA` una chiave che firma un digest. Al programma si dà `trusted.pem`; `signing.pem` lo ha solo chi firma."
 
 #: docs/agility/policy-format.md
 msgid "To sign `payments.yaml`: remove the signature it has, if any; end it with a newline, if it lacks one; then add the signature line. The three commands can be run again on a file already signed. With an Ed25519, Ed448, ML-DSA or SLH-DSA key:"
-msgstr ""
+msgstr "Per firmare `payments.yaml`: togli la firma che ha, se ce n'è una; fallo finire con un a capo, se non ce l'ha; poi aggiungi la riga della firma. I tre comandi si possono eseguire di nuovo su un file già firmato. Con una chiave Ed25519, Ed448, ML-DSA o SLH-DSA:"
 
 #: docs/agility/policy-format.md
 msgid "With an RSA, ECDSA, DSA or SM2 key the last command is instead (`-sha384` and `sha384:` for SHA-384, and so on):"
-msgstr ""
+msgstr "Con una chiave RSA, ECDSA, DSA o SM2 l'ultimo comando è invece (`-sha384` e `sha384:` per SHA-384, e così via):"
 
 #: docs/agility/policy-format.md
 msgid "To check a signed file as the store will:"
-msgstr ""
+msgstr "Per controllare un file firmato come farà l'archivio:"
 
 #: docs/agility/policy-format.md
 msgid "or, for a key that signs a digest:"
-msgstr ""
+msgstr "o, per una chiave che firma un digest:"
 
 #: docs/agility/policy-format.md
 msgid "Every byte counts: a signed file whose line endings are changed (Git on Windows, an editor) no longer verifies. Keep policies with their line endings as they are, for example with a `.gitattributes` line `*.yaml -text`."
-msgstr ""
+msgstr "Ogni byte conta: un file firmato di cui si cambiano le terminazioni di riga (Git su Windows, un editor) non si verifica più. Mantieni le policy con le terminazioni di riga che hanno, per esempio con una riga `*.yaml -text` in `.gitattributes`."
 
 #: docs/agility/policy-format.md
 msgid "What a signature does not cover: a policy the program reads itself (`Policy::from_yaml` or `from_file`, rather than `from_signed_yaml`), and one it puts in force by hand in a guard of a store (`set_policy`), which holds until the store's next change. Both are the program's own doing."
-msgstr ""
+msgstr "Cosa non copre una firma: una policy che legge il programma stesso (`Policy::from_yaml` o `from_file`, invece di `from_signed_yaml`), e una che mette in vigore a mano nella guardia di un archivio (`set_policy`), che vale fino alla modifica successiva dell'archivio. Entrambe le cose le fa il programma stesso."
 
 #: docs/agility/policy-format.md
 msgid "What a policy is not"
-msgstr ""
+msgstr "Cosa non è una policy"
 
 #: docs/agility/policy-format.md
 msgid "A policy in the client is a guard rail for the program, not a security boundary: a program can leave it out or turn it off, and only the server can enforce anything. Where the server has them, KMIP's *Set Constraints* and *Set Defaults* do part of this on the server ([decision 0036](1))."
-msgstr ""
+msgstr "Una policy nel client è una protezione dagli errori per il programma, non un confine di sicurezza: un programma può ometterla o disattivarla, e solo il server può imporre qualcosa. Dove il server li ha, *Set Constraints* e *Set Defaults* di KMIP fanno una parte di questo nel server ([decisione 0036](1))."
 
 #: docs/agility/samples.md
 msgid "Sample policies, from the first to a company's baseline"
-msgstr ""
+msgstr "Policy di esempio, dalla prima a quella di base di un'azienda"
 
 #: docs/agility/samples.md
 msgid "Policies to read, copy and change, from the smallest to one that uses almost everything [the format](1) has. Each file says in its first lines what it refuses, what it reports, what it fills in and what it lets pass, and each line that is not obvious has its comment."
-msgstr ""
+msgstr "Policy da leggere, copiare e cambiare, dalla più piccola a una che usa quasi tutto ciò che ha [il formato](1). Ogni file dice nelle sue prime righe cosa rifiuta, cosa riporta, cosa completa e cosa lascia passare, e ogni riga che non è ovvia ha il suo commento."
 
 #: docs/agility/samples.md
 msgid "What the comments say is tested: a test reads every file of the folder and puts to it the requests its comments name ([`tests/samples.rs`](1)). A rule no request proves, or a comment that names no rule, fails the test."
-msgstr ""
+msgstr "Ciò che dicono i commenti è testato: un test legge ogni file della cartella e gli presenta le richieste che indicano i suoi commenti ([`tests/samples.rs`](1)). Una regola che nessuna richiesta prova, o un commento che non indica nessuna regola, fa fallire il test."
 
 #: docs/agility/samples.md
 msgid "To start from a standard (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), see the [policies for standards](1)."
-msgstr ""
+msgstr "Per partire da uno standard (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), vedi le [policy per gli standard](1)."
 
 #: docs/agility/samples.md
 msgid "To try one, give it to a guard ([in Rust](1), and the same section of each language's page), or check it without a program:"
-msgstr ""
+msgstr "Per provarne una, dalla a una guardia ([in Rust](1), e la stessa sezione della pagina di ogni linguaggio), o controllala senza un programma:"
 
 #: docs/agility/samples.md
 msgid "The samples"
-msgstr ""
+msgstr "Gli esempi"
 
 #: docs/agility/samples.md
 msgid "Read them in this order: each uses what the ones before it explained."
-msgstr ""
+msgstr "Leggili in quest'ordine: ognuno usa ciò che hanno spiegato i precedenti."
 
 #: docs/agility/samples.md
 msgid "Sample"
-msgstr ""
+msgstr "Esempio"
 
 #: docs/agility/samples.md
 msgid "What it uses of the format"
-msgstr ""
+msgstr "Cosa usa del formato"
 
 #: docs/agility/samples.md
 msgid "The smallest useful policy: no DES, anywhere"
-msgstr ""
+msgstr "La più piccola policy utile: niente DES, da nessuna parte"
 
 #: docs/agility/samples.md
 msgid "`format`, `name`, `rules`; `rule`, `field`, `deny` with a list of an enumeration; a rule without `operations`"
-msgstr ""
+msgstr "`format`, `name`, `rules`; `rule`, `field`, `deny` con un elenco di un'enumerazione; una regola senza `operations`"
 
 #: docs/agility/samples.md
 msgid "Minimum key sizes, by kind of key"
-msgstr ""
+msgstr "Dimensioni minime delle chiavi, per tipo di chiave"
 
 #: docs/agility/samples.md
 msgid "`operations`, `object_types`, `when` (one value, a list), `reason`; `allow` and `deny` with a number: `{at_least}`, `{at_most}`, both, a list; `require`"
-msgstr ""
+msgstr "`operations`, `object_types`, `when` (un valore, un elenco), `reason`; `allow` e `deny` con un numero: `{at_least}`, `{at_most}`, entrambi, un elenco; `require`"
 
 #: docs/agility/samples.md
 msgid "One key, one job: what each key may be used for"
-msgstr ""
+msgstr "Una chiave, un solo compito: per cosa si può usare ogni chiave"
 
 #: docs/agility/samples.md
 msgid "`recipes` of a `Symmetric Key` and of a `Key Pair`, with `attributes`, `private_key_attributes` and `public_key_attributes`; the bits of a mask in `allow`, `deny` and `when`; a rule for one key of a pair"
-msgstr ""
+msgstr "`recipes` di una `Symmetric Key` e di un `Key Pair`, con `attributes`, `private_key_attributes` e `public_key_attributes`; i bit di una maschera in `allow`, `deny` e `when`; una regola per una sola chiave di una coppia"
 
 #: docs/agility/samples.md
 msgid "Key material stays in the KMS"
-msgstr ""
+msgstr "Il materiale delle chiavi resta nel KMS"
 
 #: docs/agility/samples.md
 msgid "`fill`; a boolean in `fill`, `allow` and `deny`; `names`; `require` on a field of a *Get*"
-msgstr ""
+msgstr "`fill`; un booleano in `fill`, `allow` e `deny`; `names`; `require` su un campo di un *Get*"
 
 #: docs/agility/samples.md
 msgid "Naming conventions, and each key in its group"
-msgstr ""
+msgstr "Convenzioni sui nomi, e ogni chiave nel suo gruppo"
 
 #: docs/agility/samples.md
 msgid "texts with `*` in `allow`, `deny` and `names`; `require` on *Name*; `fill` with a text; a field KMIP 3.0 does not have"
-msgstr ""
+msgstr "testi con `*` in `allow`, `deny` e `names`; `require` su *Name*; `fill` con un testo; un campo che KMIP 3.0 non ha"
 
 #: docs/agility/samples.md
 msgid "Rules on *Encrypt*, *Sign*, *Destroy* and *Delete Attribute*"
-msgstr ""
+msgstr "Regole su *Encrypt*, *Sign*, *Destroy* e *Delete Attribute*"
 
 #: docs/agility/samples.md
 msgid "fields inside *Cryptographic Parameters*; `warn`; a range of a number that is not a length; an identifier and the name of its enumeration (`ID Placeholder`); an *Attribute Reference*"
-msgstr ""
+msgstr "campi dentro *Cryptographic Parameters*; `warn`; un intervallo di un numero che non è una lunghezza; un identificatore e il nome della sua enumerazione (`ID Placeholder`); una *Attribute Reference*"
 
 #: docs/agility/samples.md
 msgid "A migration with a calendar: AES-128 replaced by AES-256"
-msgstr ""
+msgstr "Una migrazione con un calendario: AES-128 sostituito da AES-256"
 
 #: docs/agility/samples.md
 msgid "`serial`; `rotate_every` in days and in hours; `warn` with a date in its `reason`; the names a migration needs"
-msgstr ""
+msgstr "`serial`; `rotate_every` in giorni e in ore; `warn` con una data nel suo `reason`; i nomi di cui ha bisogno una migrazione"
 
 #: docs/agility/samples.md
 msgid "Warn first, enforce later, then retire: three versions of one policy ([1](1), [2](2), [3](3))"
-msgstr ""
+msgstr "Prima avvisare, poi applicare, poi ritirare: tre versioni di una stessa policy ([1](1), [2](2), [3](3))"
 
 #: docs/agility/samples.md
 msgid "`warn` that becomes `deny`; `serial` raised; `deprecated: true`"
-msgstr ""
+msgstr "`warn` che diventa `deny`; `serial` aumentato; `deprecated: true`"
 
 #: docs/agility/samples.md
 msgid "Two signatures, one classical and one post-quantum"
-msgstr ""
+msgstr "Due firme, una classica e una post-quantistica"
 
 #: docs/agility/samples.md
 msgid "two recipes for `sign_dual`; a value only KMIP 3.0 has (`ML-DSA-65`); `allow` and `warn` on the same field"
-msgstr ""
+msgstr "due ricette per `sign_dual`; un valore che ha solo KMIP 3.0 (`ML-DSA-65`); `allow` e `warn` sullo stesso campo"
 
 #: docs/agility/samples.md
 msgid "The few rules a program keeps whatever its policies say"
-msgstr ""
+msgstr "Le poche regole che un programma mantiene qualunque cosa dicano le sue policy"
 
 #: docs/agility/samples.md
 msgid "a policy used as the floor of a store"
-msgstr ""
+msgstr "una policy usata come policy minima di un archivio"
 
 #: docs/agility/samples.md
 msgid "Several policies, each program its own: a folder a central server serves as it is ([`clients.yaml`](1), [`base.yaml`](2), [`cards.yaml`](3), [`cards-pqc.yaml`](4))"
-msgstr ""
+msgstr "Più policy, a ogni programma le sue: una cartella che un server centrale usa così com'è ([`clients.yaml`](1), [`base.yaml`](2), [`cards.yaml`](3), [`cards-pqc.yaml`](4))"
 
 #: docs/agility/samples.md
 msgid "[the clients file](1): `cn` (one name, a list, patterns, `\"*\"`), `policies` (a list, one, `[]`); two policies applied together; the same recipe names in two policies"
-msgstr ""
+msgstr "[il file dei client](1): `cn` (un nome, un elenco, modelli, `\"*\"`), `policies` (un elenco, una, `[]`); due policy applicate insieme; gli stessi nomi di ricetta in due policy"
 
 #: docs/agility/samples.md
 msgid "A whole baseline: algorithms, sizes, usage, key material, names and use"
-msgstr ""
+msgstr "Un'intera policy di base: algoritmi, dimensioni, uso, materiale delle chiavi, nomi e utilizzo"
 
 #: docs/agility/samples.md
 msgid "almost everything above in one file; a recipe of `Secret Data`; a boolean and a text in a recipe"
-msgstr ""
+msgstr "quasi tutto ciò che c'è sopra in un solo file; una ricetta di `Secret Data`; un booleano e un testo in una ricetta"
 
 #: docs/agility/samples.md
 msgid "Two more are the ones the examples of every language use: [`payments.yaml`](1), a service's policy with all five effects, and [`post-quantum.yaml`](2), signatures moved to ML-DSA."
-msgstr ""
+msgstr "Altre due sono quelle che usano gli esempi di ogni linguaggio: [`payments.yaml`](1), la policy di un servizio con tutti e cinque gli effetti, e [`post-quantum.yaml`](2), le firme passate a ML-DSA."
 
 #: docs/agility/samples.md
 msgid "Where each option is"
-msgstr ""
+msgstr "Dov'è ogni opzione"
 
 #: docs/agility/samples.md
 msgid "Every key and every form of value of the two formats, and a sample that uses it. The test checks that each is in at least one sample."
-msgstr ""
+msgstr "Ogni chiave e ogni forma di valore dei due formati, e un esempio che la usa. Il test controlla che ognuna sia almeno in un esempio."
 
 #: docs/agility/samples.md
 msgid "A sample that uses it"
-msgstr ""
+msgstr "Un esempio che la usa"
 
 #: docs/agility/samples.md
 msgid "the document"
-msgstr ""
+msgstr "il documento"
 
 #: docs/agility/samples.md
 msgid "every one"
-msgstr ""
+msgstr "tutti"
 
 #: docs/agility/samples.md
 msgid "a recipe"
-msgstr ""
+msgstr "una ricetta"
 
 #: docs/agility/samples.md
 msgid "`rotate_every`, in `days` and in `hours`"
-msgstr ""
+msgstr "`rotate_every`, in `days` e in `hours`"
 
 #: docs/agility/samples.md
 msgid "an attribute that is an enumeration, a mask, a number"
-msgstr ""
+msgstr "un attributo che è un'enumerazione, una maschera, un numero"
 
 #: docs/agility/samples.md
 msgid "an attribute that is a boolean, a text"
-msgstr ""
+msgstr "un attributo che è un booleano, un testo"
 
 #: docs/agility/samples.md
 msgid "a rule"
-msgstr ""
+msgstr "una regola"
 
 #: docs/agility/samples.md
 msgid "a rule's scope"
-msgstr ""
+msgstr "l'ambito di una regola"
 
 #: docs/agility/samples.md
 msgid "`02-key-sizes`; one key of a pair, `03-usage-separation`"
-msgstr ""
+msgstr "`02-key-sizes`; una sola chiave di una coppia, `03-usage-separation`"
 
 #: docs/agility/samples.md
 msgid "`02-key-sizes`; with a mask, `03-usage-separation`"
-msgstr ""
+msgstr "`02-key-sizes`; con una maschera, `03-usage-separation`"
 
 #: docs/agility/samples.md
 msgid "an effect"
-msgstr ""
+msgstr "un effetto"
 
 #: docs/agility/samples.md
 msgid "`02-key-sizes`; of a field that is not an attribute, `04-extractable-sensitive`"
-msgstr ""
+msgstr "`02-key-sizes`; di un campo che non è un attributo, `04-extractable-sensitive`"
 
 #: docs/agility/samples.md
 msgid "`04-extractable-sensitive` (a boolean), `05-names-and-groups` (a text)"
-msgstr ""
+msgstr "`04-extractable-sensitive` (un booleano), `05-names-and-groups` (un testo)"
 
 #: docs/agility/samples.md
 msgid "a value of an enumeration, one or a list"
-msgstr ""
+msgstr "un valore di un'enumerazione, uno o un elenco"
 
 #: docs/agility/samples.md
 msgid "a value"
-msgstr ""
+msgstr "un valore"
 
 #: docs/agility/samples.md
 msgid "a number, a list of numbers"
-msgstr ""
+msgstr "un numero, un elenco di numeri"
 
 #: docs/agility/samples.md
 msgid "`{at_least: }`, `{at_most: }`, both"
-msgstr ""
+msgstr "`{at_least: }`, `{at_most: }`, entrambi"
 
 #: docs/agility/samples.md
 msgid "a text with `*`"
-msgstr ""
+msgstr "un testo con `*`"
 
 #: docs/agility/samples.md
 msgid "an identifier: `ID Placeholder`"
-msgstr ""
+msgstr "un identificatore: `ID Placeholder`"
 
 #: docs/agility/samples.md
 msgid "an *Attribute Reference*"
-msgstr ""
+msgstr "una *Attribute Reference*"
 
 #: docs/agility/samples.md
 msgid "[the clients file](1)"
-msgstr ""
+msgstr "[il file dei client](1)"
 
 #: docs/agility/samples.md
 msgid "`cn` with `*`, a list of `cn`, `\"*\"` alone"
-msgstr ""
+msgstr "`cn` con `*`, un elenco di `cn`, `\"*\"` da solo"
 
 #: docs/agility/samples.md
 msgid "the clients file"
-msgstr ""
+msgstr "il file dei client"
 
 #: docs/agility/samples.md
 msgid "`policies: []`, one policy without a list"
-msgstr ""
+msgstr "`policies: []`, una policy senza un elenco"
 
 #: docs/agility/samples.md
 msgid "What is not in a policy file"
-msgstr ""
+msgstr "Cosa non c'è in un file di policy"
 
 #: docs/agility/samples.md
 msgid "Some of what decides how a policy is applied is not written in it: it is the program's, or the administrator's."
-msgstr ""
+msgstr "Una parte di ciò che decide come si applica una policy non è scritta in essa: è del programma, o dell'amministratore."
 
 #: docs/agility/samples.md
 msgid "Where it is set"
-msgstr ""
+msgstr "Dove si imposta"
 
 #: docs/agility/samples.md
 msgid "Enforce, Warn or Off"
-msgstr ""
+msgstr "Enforce, Warn o Off"
 
 #: docs/agility/samples.md
 msgid "The guard's mode, in the program ([how it is applied](1)). A rule's `warn` is the policy's; the Warn mode is the program's"
-msgstr ""
+msgstr "La modalità della guardia, nel programma ([come si applica](1)). Il `warn` di una regola è della policy; la modalità Warn è del programma"
 
 #: docs/agility/samples.md
 msgid "A deadline"
-msgstr ""
+msgstr "Una scadenza"
 
 #: docs/agility/samples.md
 msgid "Nothing reads a date: a deadline is a new version of the policy, published on its day ([`07-migration.yaml`](1), [`rollout/`](2))"
-msgstr ""
+msgstr "Nulla legge una data: una scadenza è una nuova versione della policy, pubblicata nel suo giorno ([`07-migration.yaml`](1), [`rollout/`](2))"
 
 #: docs/agility/samples.md
 msgid "Which program gets which policy"
-msgstr ""
+msgstr "Quale programma riceve quale policy"
 
 #: docs/agility/samples.md
 msgid "[`clients.yaml`](1), on the central server; from a folder or a KMS, the program takes what its source has"
-msgstr ""
+msgstr "[`clients.yaml`](1), nel server centrale; da una cartella o da un KMS, il programma prende ciò che ha la sua fonte"
 
 #: docs/agility/samples.md
 msgid "The floor"
-msgstr ""
+msgstr "La policy minima"
 
 #: docs/agility/samples.md
 msgid "A policy the program gives its store, from a file of its own ([`09-local-floor.yaml`](1))"
-msgstr ""
+msgstr "Una policy che il programma dà al suo archivio, da un file proprio ([`09-local-floor.yaml`](1))"
 
 #: docs/agility/samples.md
 msgid "One last line, added by whoever signs ([signed policies](1)); the keys trusted are the program's"
-msgstr ""
+msgstr "Un'ultima riga, aggiunta da chi firma ([policy firmate](1)); le chiavi attendibili sono quelle del programma"
 
 #: docs/agility/samples.md
 msgid "Where the mark of the policies goes in each key"
-msgstr ""
+msgstr "Dove va il contrassegno delle policy in ogni chiave"
 
 #: docs/agility/samples.md
 msgid "The guard's tag, in the program ([the mark](1))"
-msgstr ""
+msgstr "Il contrassegno della guardia, nel programma ([il contrassegno](1))"
 
 #: docs/agility/samples.md
 msgid "What to do when the policies cannot be had"
-msgstr ""
+msgstr "Cosa fare quando non si possono avere le policy"
 
 #: docs/agility/samples.md
 msgid "The store, in the program: keep the last, or refuse ([the store](1))"
-msgstr ""
+msgstr "L'archivio, nel programma: mantenere l'ultima, o rifiutare ([l'archivio](1))"
 
 #: docs/agility/samples.md
 msgid "The parameters of an *Encrypt* or a *Sign*"
-msgstr ""
+msgstr "I parametri di un *Encrypt* o di un *Sign*"
 
 #: docs/agility/samples.md
 msgid "The request, or the key's own on the server: a recipe cannot hold *Cryptographic Parameters*"
-msgstr ""
+msgstr "La richiesta, o quelli della chiave stessa nel server: una ricetta non può contenere *Cryptographic Parameters*"
 
 #: docs/agility/packs.md
 msgid "Policies for standards: PCI DSS, NIST SP 800-57, CNSA 2.0 and ENS"
-msgstr ""
+msgstr "Policy per gli standard: PCI DSS, NIST SP 800-57, CNSA 2.0 ed ENS"
 
 #: docs/agility/packs.md
 msgid "Four [policies](1) written against known standards, to start from a file and not from a blank page. Each rule says in a comment which clause, table or section it comes from, and whether that was checked in the standard's own text."
-msgstr ""
+msgstr "Quattro [policy](1) scritte rispetto a standard noti, per partire da un file e non da una pagina bianca. Ogni regola dice in un commento da quale clausola, tabella o sezione viene, e se lo si è controllato nel testo stesso dello standard."
 
 #: docs/agility/packs.md
 msgid "**A starting point, not a certification.** A program that passes one of these does not comply with the standard by that. Most of each standard is about procedures, people and systems, which a KMS client cannot see: each page says what is left out. Have whoever answers for compliance read the file before you rely on it."
-msgstr ""
+msgstr "**Un punto di partenza, non una certificazione.** Un programma che supera una di queste non è per questo conforme allo standard. La maggior parte di ogni standard riguarda procedure, persone e sistemi, che un client KMS non può vedere: ogni pagina dice cosa resta fuori. Fai leggere il file a chi risponde della conformità prima di farvi affidamento."
 
 #: docs/agility/packs.md
 msgid "Pack"
-msgstr ""
+msgstr "Pacchetto"
 
 #: docs/agility/packs.md
 msgid "Written against"
-msgstr ""
+msgstr "Scritto rispetto a"
 
 #: docs/agility/packs.md
 msgid "How it was checked (last on 2026-12-26)"
-msgstr ""
+msgstr "Come si è controllato (l'ultima volta il 2026-12-26)"
 
 #: docs/agility/packs.md
 msgid "[PCI DSS](1): [`pci-dss.yaml`](2)"
-msgstr ""
+msgstr "[PCI DSS](1): [`pci-dss.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "PCI DSS v4.0.1, June 2024 (v4.0 with corrections; v4.0 was retired on 31 December 2024)"
-msgstr ""
+msgstr "PCI DSS v4.0.1, giugno 2024 (la v4.0 con correzioni; la v4.0 è stata ritirata il 31 dicembre 2024)"
 
 #: docs/agility/packs.md
 msgid "In the text, on 2026-12-22. No later version was found"
-msgstr ""
+msgstr "Nel testo, il 2026-12-22. Non si è trovata una versione successiva"
 
 #: docs/agility/packs.md
 msgid "[NIST SP 800-57](1): [`nist-sp-800-57.yaml`](2)"
-msgstr ""
+msgstr "[NIST SP 800-57](1): [`nist-sp-800-57.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "SP 800-57 Part 1 Revision 5, May 2020, with SP 800-131A Revision 2"
-msgstr ""
+msgstr "SP 800-57 Part 1 Revision 5, maggio 2020, con SP 800-131A Revision 2"
 
 #: docs/agility/packs.md
 msgid "In the text, on 2026-12-22. Both are still in force; their next revisions are drafts"
-msgstr ""
+msgstr "Nel testo, il 2026-12-22. Entrambi sono ancora in vigore; le loro prossime revisioni sono bozze"
 
 #: docs/agility/packs.md
 msgid "[CNSA 2.0](1): [`cnsa-2.0.yaml`](2)"
-msgstr ""
+msgstr "[CNSA 2.0](1): [`cnsa-2.0.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "The suite as two drafts of the NSA list it, of December 2026"
-msgstr ""
+msgstr "La suite come la elencano due bozze della NSA, del dicembre 2026"
 
 #: docs/agility/packs.md
 msgid "The algorithms, in those drafts. **The dates, not in the NSA's text**: the FAQ could not be read, [nor its edition confirmed](1)"
-msgstr ""
+msgstr "Gli algoritmi, in quelle bozze. **Le date, non nel testo della NSA**: le FAQ non si sono potute leggere, [né se ne è confermata l'edizione](1)"
 
 #: docs/agility/packs.md
 msgid "[ENS](1): [`ens.yaml`](2)"
-msgstr ""
+msgstr "[ENS](1): [`ens.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "Real Decreto 311/2022, and guide CCN-STIC 807, November 2026"
-msgstr ""
+msgstr "Real Decreto 311/2022, e guida CCN-STIC 807, novembre 2026"
 
 #: docs/agility/packs.md
 msgid "The decree, in the text, on 2026-12-22. **The guide, only in passages** a search engine shows"
-msgstr ""
+msgstr "Il decreto, nel testo, il 2026-12-22. **La guida, solo in passaggi** che mostra un motore di ricerca"
 
 #: docs/agility/packs.md
 msgid "Using one"
-msgstr ""
+msgstr "Usarne uno"
 
 #: docs/agility/packs.md
 msgid "A pack is a policy like any other: a file. Copy it, make it yours, and give it to the program, the central server or the command line."
-msgstr ""
+msgstr "Un pacchetto è una policy come qualsiasi altra: un file. Copialo, fallo tuo, e dallo al programma, al server centrale o alla riga di comando."
 
 #: docs/agility/packs.md
 msgid "**Get the file.** It is in `policies/`, next to the program, in each [release of the command line](1) from 1.3.0 on, or here:"
-msgstr ""
+msgstr "**Prendi il file.** È in `policies/`, accanto al programma, in ogni [release della riga di comando](1) dalla 1.3.0, o qui:"
 
 #: docs/agility/packs.md
 msgid "**Read it and change what is yours**: the cryptoperiods (`rotate_every`), which keys it applies to ([`names`](1)), and the names of the recipes. Raise `serial` with each change."
-msgstr ""
+msgstr "**Leggilo e cambia ciò che dipende da te**: i crittoperiodi (`rotate_every`), a quali chiavi si applica ([`names`](1)), e i nomi delle ricette. Aumenta `serial` a ogni modifica."
 
 #: docs/agility/packs.md
 msgid "**See what it would say of the keys you have.** Nothing is changed:"
-msgstr ""
+msgstr "**Guarda cosa direbbe delle chiavi che hai.** Non si cambia nulla:"
 
 #: docs/agility/packs.md
 msgid "**Give it to the programs**, first in Warn, then in Enforce ([how it is applied](1))."
-msgstr ""
+msgstr "**Dallo ai programmi**, prima in Warn, poi in Enforce ([come si applica](1))."
 
 #: docs/agility/packs.md
 msgid "In a program it is read as any policy file:"
-msgstr ""
+msgstr "In un programma si legge come qualsiasi file di policy:"
 
 #: docs/agility/packs.md
 msgid "There is no call that gives a pack by its name, on purpose: an upgrade of the library would then change your policy without you ([decision 0052](1))."
-msgstr ""
+msgstr "Non c'è una chiamata che dia un pacchetto con il suo nome, di proposito: altrimenti un aggiornamento della libreria cambierebbe la tua policy senza di te ([decisione 0052](1))."
 
 #: docs/agility/packs.md
 msgid "What to know before using one"
-msgstr ""
+msgstr "Cosa sapere prima di usarne uno"
 
 #: docs/agility/packs.md
 msgid "**Cryptoperiods are in the recipes only.** A key made by a recipe of the pack is due after its `rotate_every` ([rotating a key](1)). A key made in any other way has no age for the policy, and no rule can refuse it for being old."
-msgstr ""
+msgstr "**I crittoperiodi sono solo nelle ricette.** Per una chiave creata con una ricetta del pacchetto è ora dopo il suo `rotate_every` ([ruotare una chiave](1)). Una chiave creata in qualsiasi altro modo non ha un'età per la policy, e nessuna regola può rifiutarla perché è vecchia."
 
 #: docs/agility/packs.md
 msgid "**\"Reports\" is not \"refuses\".** What a standard only recommends, or allows until a date, is a `warn`: the request is sent, and the program is told. Nothing reads a date: when it comes, you change the `warn` to a `deny`."
-msgstr ""
+msgstr "**\"Riporta\" non è \"rifiuta\".** Ciò che uno standard si limita a raccomandare, o permette fino a una data, è un `warn`: la richiesta si invia, e lo si comunica al programma. Nulla legge una data: quando arriva, sei tu a cambiare il `warn` in un `deny`."
 
 #: docs/agility/packs.md
 msgid "**What a request does not say is not seen.** An *Encrypt* names a key, not its algorithm; a *Sign* with no hash is not refused for its hash ([what a rule cannot see](1))."
-msgstr ""
+msgstr "**Ciò che una richiesta non dice non si vede.** Un *Encrypt* indica una chiave, non il suo algoritmo; un *Sign* senza hash non si rifiuta per il suo hash ([cosa non può vedere una regola](1))."
 
 #: docs/agility/packs.md
 msgid "**A key that comes wrapped is judged by its own algorithm**, not by that of the key that wraps it, which no rule of these looks at ([where a field is looked for](1))."
-msgstr ""
+msgstr "**Una chiave che arriva con wrapping si giudica dal suo algoritmo**, non da quello della chiave che ne fa il wrapping, che nessuna regola di questi guarda ([dove si cerca un campo](1))."
 
 #: docs/agility/packs.md
 msgid "**In the inventory, a key can be \"unknown\"**: an elliptic curve key whose curve the server does not say, for instance."
-msgstr ""
+msgstr "**Nell'inventario una chiave può essere \"sconosciuto\"**: per esempio, una chiave su curve ellittiche di cui il server non dice la curva."
 
 #: docs/agility/packs.md
 msgid "**Do not put the four in one folder.** They would be applied together, and they do not agree: CNSA 2.0 refuses the RSA pairs the others make. One pack and your own policy go well together."
-msgstr ""
+msgstr "**Non mettere i quattro in una stessa cartella.** Si applicherebbero insieme, e non concordano: CNSA 2.0 rifiuta le coppie RSA che creano gli altri. Un pacchetto e la tua policy stanno bene insieme."
 
 #: docs/agility/packs.md
 msgid "**They do not follow the standards by themselves.** Each says the version it was written against. A new version of a standard is a new version of the file, which you look at and publish."
-msgstr ""
+msgstr "**Non seguono gli standard da sé.** Ognuno dice la versione rispetto a cui è stato scritto. Una nuova versione di uno standard è una nuova versione del file, che guardi e pubblichi tu."
 
 #: docs/agility/packs.md
 msgid "What each file says is tested: every rule is put to a request it decides, and every pack lets a few keys pass ([`tests/samples.rs`](1)). That proves the file does what it says, not that the standard says so."
-msgstr ""
+msgstr "Ciò che dice ogni file è testato: ogni regola si presenta a una richiesta che decide, e ogni pacchetto lascia passare alcune chiavi ([`tests/samples.rs`](1)). Questo prova che il file fa ciò che dice, non che lo dica lo standard."
 
 #: docs/agility/packs/pci-dss.md
 msgid "The policy for PCI DSS"
-msgstr ""
+msgstr "La policy per PCI DSS"
 
 #: docs/agility/packs/pci-dss.md
 msgid "[`pci-dss.yaml`](1): what a KMS client can see of PCI DSS, which is strong cryptography and part of key management."
-msgstr ""
+msgstr "[`pci-dss.yaml`](1): ciò che un client KMS può vedere di PCI DSS, cioè la crittografia robusta e una parte della gestione delle chiavi."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**A starting point, not an assessment.** Passing it is not complying with PCI DSS. [What it does not cover](1) is most of the standard."
-msgstr ""
+msgstr "**Un punto di partenza, non una valutazione.** Superarla non è essere conformi a PCI DSS. [Ciò che non copre](1) è la maggior parte dello standard."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**Written against** PCI DSS v4.0.1, *Requirements and Testing Procedures*, June 2024. No later version was found on 2026-12-26, in a search nor on the PCI SSC's [page of the standard](1), which says \"v4.x\". It is v4.0 (March 2022) with corrections; v4.0 was retired on 31 December 2024. It was read in [a copy a university publishes](2); the official one is at the [PCI SSC](3)."
-msgstr ""
+msgstr "**Scritta rispetto a** PCI DSS v4.0.1, *Requirements and Testing Procedures*, giugno 2024. Non si è trovata una versione successiva il 2026-12-26, né in una ricerca né nella [pagina dello standard](1) del PCI SSC, che dice \"v4.x\". È la v4.0 (marzo 2022) con correzioni; la v4.0 è stata ritirata il 31 dicembre 2024. Si è letta in [una copia che pubblica un'università](2); quella ufficiale è presso il [PCI SSC](3)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Why NIST is in it"
-msgstr ""
+msgstr "Perché c'è il NIST"
 
 #: docs/agility/packs/pci-dss.md
 msgid "PCI DSS names no algorithm. Appendix G defines strong cryptography as \"industry-tested and accepted algorithms along with key lengths that provide a minimum of 112-bits of effective key strength\", and lists examples of references: NIST SP 800-57 Part 1, BSI TR-02102-1, ECRYPT-CSA, ISO/IEC 18033. **This pack takes NIST: that is its choice, not a requirement.** The one place where it shows is 3DES: with three keys it reaches 112 bits, but [SP 800-131A](1) disallows it to encrypt after 2023, so the pack refuses new 3DES keys."
-msgstr ""
+msgstr "PCI DSS non indica nessun algoritmo. L'Appendice G definisce la crittografia robusta come \"industry-tested and accepted algorithms along with key lengths that provide a minimum of 112-bits of effective key strength\", ed elenca esempi di riferimenti: NIST SP 800-57 Part 1, BSI TR-02102-1, ECRYPT-CSA, ISO/IEC 18033. **Questo pacchetto prende il NIST: è una sua scelta, non un requisito.** L'unico punto in cui si nota è 3DES: con tre chiavi arriva a 112 bit, ma [SP 800-131A](1) non lo ammette per cifrare dopo il 2023, quindi il pacchetto rifiuta nuove chiavi 3DES."
 
 #: docs/agility/packs/pci-dss.md
 msgid "The recipes"
-msgstr ""
+msgstr "Le ricette"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Recipe"
-msgstr ""
+msgstr "Ricetta"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Cryptoperiod"
-msgstr ""
+msgstr "Crittoperiodo"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES 256, encrypts data"
-msgstr ""
+msgstr "AES 256, cifra dati"
 
 #: docs/agility/packs/pci-dss.md
 msgid "365 days, **yours to set**"
-msgstr ""
+msgstr "365 giorni, **da impostare tu**"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES 256, wraps keys"
-msgstr ""
+msgstr "AES 256, fa il wrapping di chiavi"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Requirement 3.7.4 asks for \"a defined cryptoperiod for each key type in use\" and for changing the keys at its end. It gives no number: the application vendor or the key owner defines it, and the guidance sends to table 1 of SP 800-57, which suggests up to two years for both. 365 days is this pack's."
-msgstr ""
+msgstr "Il requisito 3.7.4 chiede \"a defined cryptoperiod for each key type in use\" e di cambiare le chiavi alla sua fine. Non dà nessun numero: lo definisce il fornitore dell'applicazione o il proprietario della chiave, e la guida rimanda alla tabella 1 di SP 800-57, che suggerisce fino a due anni per entrambe. 365 giorni sono di questo pacchetto."
 
 #: docs/agility/packs/pci-dss.md
 msgid "\"Checked\" is in the text of PCI DSS v4.0.1, and of SP 800-57 and SP 800-131A where they are named."
-msgstr ""
+msgstr "\"Controllato\" è nel testo di PCI DSS v4.0.1, e di SP 800-57 e SP 800-131A dove si indicano."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Checked"
-msgstr ""
+msgstr "Controllato"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new key names its algorithm"
-msgstr ""
+msgstr "Una nuova chiave indica il suo algoritmo"
 
 #: docs/agility/packs/pci-dss.md
 msgid "None: the other rules need it"
-msgstr ""
+msgstr "Nessuna: ne hanno bisogno le altre regole"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new symmetric key names its length"
-msgstr ""
+msgstr "Una nuova chiave simmetrica indica la sua lunghezza"
 
 #: docs/agility/packs/pci-dss.md
 msgid "None: as above"
-msgstr ""
+msgstr "Nessuna: come sopra"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new RSA, DSA or DH pair names its length"
-msgstr ""
+msgstr "Una nuova coppia RSA, DSA o DH indica la sua lunghezza"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES and HMAC only"
-msgstr ""
+msgstr "Solo AES e HMAC"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; the list, SP 800-57 section 4.2 and SP 800-131A tables 1 and 9"
-msgstr ""
+msgstr "Appendice G; l'elenco, SP 800-57 sezione 4.2 e SP 800-131A tabelle 1 e 9"
 
 #: docs/agility/packs/pci-dss.md
 msgid "RSA, DH, elliptic curves, ML-KEM, ML-DSA, SLH-DSA only; not DSA"
-msgstr ""
+msgstr "Solo RSA, DH, curve ellittiche, ML-KEM, ML-DSA, SLH-DSA; non DSA"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; the list, SP 800-57 table 2, FIPS 186-5 section 4 and FIPS 203 to 205"
-msgstr ""
+msgstr "Appendice G; l'elenco, SP 800-57 tabella 2, FIPS 186-5 sezione 4 e FIPS da 203 a 205"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses under 112 bits"
-msgstr ""
+msgstr "Rifiuta sotto 112 bit"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, 3.7.1"
-msgstr ""
+msgstr "Appendice G, 3.7.1"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses RSA, DSA and DH under 2048"
-msgstr ""
+msgstr "Rifiuta RSA, DSA e DH sotto 2048"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; SP 800-57 table 2"
-msgstr ""
+msgstr "Appendice G; SP 800-57 tabella 2"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses elliptic curves under 224"
-msgstr ""
+msgstr "Rifiuta le curve ellittiche sotto 224"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The same, by the curve's name"
-msgstr ""
+msgstr "Lo stesso, con il nome della curva"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `ec-224`; the names are the pack's"
-msgstr ""
+msgstr "Come `ec-224`; i nomi sono del pacchetto"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new signature uses SHA-2 or SHA-3"
-msgstr ""
+msgstr "Una nuova firma usa SHA-2 o SHA-3"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; SP 800-57 table 3"
-msgstr ""
+msgstr "Appendice G; SP 800-57 tabella 3"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The same, by the signature's name"
-msgstr ""
+msgstr "Lo stesso, con il nome della firma"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `signature-hashes`"
-msgstr ""
+msgstr "Come `signature-hashes`"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 112 to 127 bits"
-msgstr ""
+msgstr "Riporta da 112 a 127 bit"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, **a recommendation**"
-msgstr ""
+msgstr "Appendice G, **una raccomandazione**"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 2048 to 3071"
-msgstr ""
+msgstr "Riporta da 2048 a 3071"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, **a recommendation**; SP 800-57 table 2"
-msgstr ""
+msgstr "Appendice G, **una raccomandazione**; SP 800-57 tabella 2"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 224 to 255"
-msgstr ""
+msgstr "Riporta da 224 a 255"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `ec-256-recommended`; the names are the pack's"
-msgstr ""
+msgstr "Come `ec-256-recommended`; i nomi sono del pacchetto"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A key that wraps keys has 256 bits"
-msgstr ""
+msgstr "Una chiave che fa il wrapping di chiavi ha 256 bit"
 
 #: docs/agility/packs/pci-dss.md
 msgid "3.6.1, 3.6.1.2: \"at least as strong as the data-encrypting keys they protect\""
-msgstr ""
+msgstr "3.6.1, 3.6.1.2: \"at least as strong as the data-encrypting keys they protect\""
 
 #: docs/agility/packs/pci-dss.md
 msgid "DSA is out, as in NIST's: [FIPS 186-5](1) (February 2023, section 4) approves it only to verify what was signed before. To bring in an old DSA public key, put `DSA` back in the list of `key-pair-algorithms`."
-msgstr ""
+msgstr "DSA è fuori, come in quella del NIST: [FIPS 186-5](1) (febbraio 2023, sezione 4) lo approva solo per verificare ciò che si è firmato prima. Per introdurre una vecchia chiave pubblica DSA, rimetti `DSA` nell'elenco di `key-pair-algorithms`."
 
 #: docs/agility/packs/pci-dss.md
 msgid "An elliptic curve pair that names neither its length nor its curve passes: no rule can ask for one or the other."
-msgstr ""
+msgstr "Una coppia su curve ellittiche che non indica né la sua lunghezza né la sua curva passa: nessuna regola può chiedere l'una o l'altra."
 
 #: docs/agility/packs/pci-dss.md
 msgid "A rule sees one key at a time and cannot compare two, so `wrapping-keys-256` asks for the most: if all your data keys have 128 bits, 128 is enough for PCI DSS. A pair that wraps keys is not looked at: RSA 3072 has 128 bits of strength, less than an AES-256 key."
-msgstr ""
+msgstr "Una regola vede una chiave alla volta e non può confrontarne due, quindi `wrapping-keys-256` chiede il massimo: se tutte le tue chiavi dati hanno 128 bit, per PCI DSS bastano 128. Una coppia che fa il wrapping di chiavi non si guarda: RSA 3072 ha 128 bit di robustezza, meno di una chiave AES-256."
 
 #: docs/agility/packs/pci-dss.md
 msgid "What is yours to decide"
-msgstr ""
+msgstr "Cosa devi decidere tu"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**The cryptoperiods**, with the reasons written down (3.7.4)."
-msgstr ""
+msgstr "**I crittoperiodi**, con i motivi scritti (3.7.4)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**The reference** for algorithms, if it is not NIST."
-msgstr ""
+msgstr "**Il riferimento** per gli algoritmi, se non è il NIST."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**Which keys it applies to.** PCI DSS asks for this of keys that protect account data; the pack looks at every key the program makes. If yours have a name of their own, add `names: [cards-*]` to the rules."
-msgstr ""
+msgstr "**A quali chiavi si applica.** PCI DSS lo chiede per le chiavi che proteggono i dati degli account; il pacchetto guarda ogni chiave che crea il programma. Se le tue hanno un nome proprio, aggiungi `names: [cards-*]` alle regole."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**When 128 bits stops being a recommendation** for you."
-msgstr ""
+msgstr "**Quando 128 bit smette di essere una raccomandazione** per te."
 
 #: docs/agility/packs/pci-dss.md
 msgid "What it does not cover"
-msgstr ""
+msgstr "Cosa non copre"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Who has access to keys, and how many custodians (3.6.1, 3.6.1.3)."
-msgstr ""
+msgstr "Chi ha accesso alle chiavi, e quanti custodi (3.6.1, 3.6.1.3)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Where keys are, and that wrapping keys are kept apart (3.6.1, 3.6.1.2, 3.6.1.4)."
-msgstr ""
+msgstr "Dove sono le chiavi, e che le chiavi di wrapping si conservino separate (3.6.1, 3.6.1.2, 3.6.1.4)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Secure distribution and storage (3.7.2, 3.7.3)."
-msgstr ""
+msgstr "Distribuzione e conservazione sicure (3.7.2, 3.7.3)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Retiring and replacing compromised keys (3.7.5), split knowledge, substitution and acknowledgements (3.7.6 to 3.7.8)."
-msgstr ""
+msgstr "Ritirare e sostituire le chiavi compromesse (3.7.5), conoscenza divisa, sostituzione e dichiarazioni di accettazione (da 3.7.6 a 3.7.8)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Documentation and the review every 12 months (12.3.3). The [inventory](1) of the keys may help with it; it is not the inventory of cipher suites and protocols asked for."
-msgstr ""
+msgstr "La documentazione e la revisione ogni 12 mesi (12.3.3). L'[inventario](1) delle chiavi può essere utile; non è l'inventario delle suite di cifratura e dei protocolli che si chiede."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Keyed hashes of PAN (3.5.1.1), TLS (4.2.1), and all that is not cryptography."
-msgstr ""
+msgstr "Gli hash con chiave del PAN (3.5.1.1), TLS (4.2.1), e tutto ciò che non è crittografia."
 
 #: docs/agility/packs/pci-dss.md
 msgid "How to get the file and use it: [policies for standards](1)."
-msgstr ""
+msgstr "Come prendere il file e usarlo: [policy per gli standard](1)."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The policy for NIST SP 800-57"
-msgstr ""
+msgstr "La policy per NIST SP 800-57"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[`nist-sp-800-57.yaml`](1): the security strengths, the single purpose of each key and the cryptoperiods of NIST SP 800-57 Part 1."
-msgstr ""
+msgstr "[`nist-sp-800-57.yaml`](1): i livelli di robustezza, l'unico scopo di ogni chiave e i crittoperiodi di NIST SP 800-57 Part 1."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**A starting point, not an audit.** Passing it is not complying with SP 800-57. See [what it does not cover](1)."
-msgstr ""
+msgstr "**Un punto di partenza, non un audit.** Superarla non è essere conformi a SP 800-57. Vedi [cosa non copre](1)."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Written against**"
-msgstr ""
+msgstr "**Scritta rispetto a**"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[SP 800-57 Part 1 Revision 5](1), May 2020, the version in force on 2026-12-26. The [draft of Revision 6](2) (December 2025) is not final, and is not used."
-msgstr ""
+msgstr "[SP 800-57 Part 1 Revision 5](1), maggio 2020, la versione in vigore il 2026-12-26. La [bozza della Revision 6](2) (dicembre 2025) non è definitiva, e non si usa."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[SP 800-131A Revision 2](1), March 2019, which SP 800-57 names for the approval status of each algorithm. In force on 2026-12-26; its [Revision 3](2) is a draft of October 2024, and is not used."
-msgstr ""
+msgstr "[SP 800-131A Revision 2](1), marzo 2019, che SP 800-57 indica per lo stato di approvazione di ogni algoritmo. In vigore il 2026-12-26; la sua [Revision 3](2) è una bozza dell'ottobre 2024, e non si usa."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[FIPS 203, 204 and 205](1), August 2024: ML-KEM, ML-DSA and SLH-DSA came after Revision 5."
-msgstr ""
+msgstr "[FIPS 203, 204 e 205](1), agosto 2024: ML-KEM, ML-DSA e SLH-DSA sono arrivati dopo la Revision 5."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Strengths"
-msgstr ""
+msgstr "Robustezza"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Table 4 (section 5.6.3) says what may protect new data. Reading and verifying old data is \"legacy use\", and the pack lets it pass."
-msgstr ""
+msgstr "La tabella 4 (sezione 5.6.3) dice cosa può proteggere nuovi dati. Leggere e verificare vecchi dati è \"legacy use\", e il pacchetto lo lascia passare."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Strength"
-msgstr ""
+msgstr "Robustezza"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Through 2030"
-msgstr ""
+msgstr "Fino al 2030"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "From 2031"
-msgstr ""
+msgstr "Dal 2031"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The pack"
-msgstr ""
+msgstr "Il pacchetto"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA, DSA, DH"
-msgstr ""
+msgstr "RSA, DSA, DH"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Curves"
-msgstr ""
+msgstr "Curve"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 112 bits"
-msgstr ""
+msgstr "Sotto 112 bit"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Disallowed"
-msgstr ""
+msgstr "Non ammesso"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses"
-msgstr ""
+msgstr "Rifiuta"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 2048"
-msgstr ""
+msgstr "Sotto 2048"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 224"
-msgstr ""
+msgstr "Sotto 224"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Acceptable"
-msgstr ""
+msgstr "Accettabile"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports"
-msgstr ""
+msgstr "Riporta"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "2048 to 3071"
-msgstr ""
+msgstr "Da 2048 a 3071"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "224 to 255"
-msgstr ""
+msgstr "Da 224 a 255"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "128 or more"
-msgstr ""
+msgstr "128 o più"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Lets pass"
-msgstr ""
+msgstr "Lascia passare"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "3072 or more"
-msgstr ""
+msgstr "3072 o più"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "256 or more"
-msgstr ""
+msgstr "256 o più"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Nothing reads a date: before 2031, change the six `...-until-2030` rules from `warn` to `deny`."
-msgstr ""
+msgstr "Nulla legge una data: prima del 2031, cambia le sei regole `...-until-2030` da `warn` a `deny`."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Suggested by table 1"
-msgstr ""
+msgstr "Suggerito dalla tabella 1"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years; a day or a week for large volumes"
-msgstr ""
+msgstr "Fino a 2 anni; un giorno o una settimana per grandi volumi"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years"
-msgstr ""
+msgstr "Fino a 2 anni"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "HMAC-SHA256, 256 bits"
-msgstr ""
+msgstr "HMAC-SHA256, 256 bit"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA 3072, signs"
-msgstr ""
+msgstr "RSA 3072, firma"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "1 to 3 years, the private key"
-msgstr ""
+msgstr "Da 1 a 3 anni, la chiave privata"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA 3072, wraps keys"
-msgstr ""
+msgstr "RSA 3072, fa il wrapping di chiavi"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years the private key, 1 to 2 the public one"
-msgstr ""
+msgstr "Fino a 2 anni la chiave privata, da 1 a 2 quella pubblica"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The periods of table 1 are for protecting (the originator-usage period), and section 5.3.6 calls them \"rough order-of-magnitude guidelines\". For reading, it suggests up to three years more. 365 days is this pack's, at or under every one of them."
-msgstr ""
+msgstr "I periodi della tabella 1 sono per proteggere (l'originator-usage period), e la sezione 5.3.6 li chiama \"rough order-of-magnitude guidelines\". Per leggere, suggerisce fino a tre anni in più. 365 giorni sono di questo pacchetto, uguali o inferiori a tutti quelli."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "\"Checked\" is in the text of the documents above."
-msgstr ""
+msgstr "\"Controllato\" è nel testo dei documenti qui sopra."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "AES and HMAC only; not 3DES"
-msgstr ""
+msgstr "Solo AES e HMAC; non 3DES"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 section 4.2; SP 800-131A tables 1, 6 and 9"
-msgstr ""
+msgstr "SP 800-57 sezione 4.2; SP 800-131A tabelle 1, 6 e 9"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 2; FIPS 186-5 section 4; FIPS 203 to 205"
-msgstr ""
+msgstr "SP 800-57 tabella 2; FIPS 186-5 sezione 4; FIPS da 203 a 205"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A table 9"
-msgstr ""
+msgstr "SP 800-57 tabelle 2 e 4; SP 800-131A tabella 9"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports 112 to 127"
-msgstr ""
+msgstr "Riporta da 112 a 127"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 4"
-msgstr ""
+msgstr "SP 800-57 tabella 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses under 2048"
-msgstr ""
+msgstr "Rifiuta sotto 2048"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A tables 2, 4 and 5"
-msgstr ""
+msgstr "SP 800-57 tabelle 2 e 4; SP 800-131A tabelle 2, 4 e 5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4"
-msgstr ""
+msgstr "SP 800-57 tabelle 2 e 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses under 224"
-msgstr ""
+msgstr "Rifiuta sotto 224"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A table 2"
-msgstr ""
+msgstr "SP 800-57 tabelle 2 e 4; SP 800-131A tabella 2"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "`ec-224`, by the curve's name"
-msgstr ""
+msgstr "`ec-224`, con il nome della curva"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "`ec-until-2030`, by the curve's name"
-msgstr ""
+msgstr "`ec-until-2030`, con il nome della curva"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "As `ec-until-2030`; the names are the pack's"
-msgstr ""
+msgstr "Come `ec-until-2030`; i nomi sono del pacchetto"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 3; SP 800-131A table 8"
-msgstr ""
+msgstr "SP 800-57 tabella 3; SP 800-131A tabella 8"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports a signature with a hash of 224 bits"
-msgstr ""
+msgstr "Riporta una firma con un hash di 224 bit"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 3 and 4"
-msgstr ""
+msgstr "SP 800-57 tabelle 3 e 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "As `hashes-until-2030`"
-msgstr ""
+msgstr "Come `hashes-until-2030`"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses RSA encryption with PKCS #1 v1.5"
-msgstr ""
+msgstr "Rifiuta la cifratura RSA con PKCS #1 v1.5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-131A section 6, table 5"
-msgstr ""
+msgstr "SP 800-131A sezione 6, tabella 5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that wraps does nothing else"
-msgstr ""
+msgstr "Una chiave che fa il wrapping non fa nient'altro"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 section 5.2"
-msgstr ""
+msgstr "SP 800-57 sezione 5.2"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that authenticates does nothing else"
-msgstr ""
+msgstr "Una chiave che autentica non fa nient'altro"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that signs does nothing else"
-msgstr ""
+msgstr "Una chiave che firma non fa nient'altro"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "DSA is out although Revision 5 of SP 800-57 has it: [FIPS 186-5](1) (February 2023, section 4) no longer approves it to sign, only to verify what was signed before. The rule looks at keys that are registered too: to bring in an old DSA public key, put `DSA` back in its list."
-msgstr ""
+msgstr "DSA è fuori anche se la Revision 5 di SP 800-57 lo ha: [FIPS 186-5](1) (febbraio 2023, sezione 4) non lo approva più per firmare, solo per verificare ciò che si è firmato prima. La regola guarda anche le chiavi che si registrano: per introdurre una vecchia chiave pubblica DSA, rimetti `DSA` nel suo elenco."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Not checked**, and said in the file: which curves SP 800-186 approves, so a curve that passes for its size may not be a NIST one. X25519 and X448 are refused because SP 800-57 does not name them."
-msgstr ""
+msgstr "**Non controllato**, e detto nel file: quali curve approva SP 800-186, quindi una curva che passa per la sua dimensione può non essere una del NIST. X25519 e X448 si rifiutano perché SP 800-57 non li indica."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Every cryptoperiod.** They depend on how much data, how exposed the key is and what it protects (sections 5.3.1 to 5.3.3)."
-msgstr ""
+msgstr "**Ogni crittoperiodo.** Dipendono da quanti dati, da quanto è esposta la chiave e da cosa protegge (sezioni da 5.3.1 a 5.3.3)."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**When to stop at 112 bits**: any day before 2031. Data that must stay secret beyond 2030 needs 128 bits now (section 5.6.3)."
-msgstr ""
+msgstr "**Quando smettere con 112 bit**: un giorno qualsiasi prima del 2031. I dati che devono restare segreti oltre il 2030 hanno bisogno di 128 bit già ora (sezione 5.6.3)."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Old 3DES keys**: to register one only to decrypt, take *Register* and *Import* out of `symmetric-algorithms`."
-msgstr ""
+msgstr "**Le vecchie chiavi 3DES**: per registrarne una solo per decifrare, togli *Register* e *Import* da `symmetric-algorithms`."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 is written for US federal agencies; anybody else may follow it, and nobody else has to."
-msgstr ""
+msgstr "SP 800-57 è scritta per le agenzie federali degli Stati Uniti; chiunque altro può seguirla, e nessun altro è obbligato a farlo."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "How keys are generated, and the strength of the random bit generator; storage, backup, archive and destruction; validated modules (FIPS 140); how much data a key has protected; the age of keys not made by a recipe; people, roles, audit and recovery from a compromise. Parts 2 and 3 of SP 800-57 are not in it."
-msgstr ""
+msgstr "Come si generano le chiavi, e la robustezza del generatore di bit casuali; conservazione, backup, archiviazione e distruzione; i moduli validati (FIPS 140); quanti dati ha protetto una chiave; l'età delle chiavi non create con una ricetta; le persone, i ruoli, l'audit e il recupero da una compromissione. Le parti 2 e 3 di SP 800-57 non sono comprese."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The policy for CNSA 2.0"
-msgstr ""
+msgstr "La policy per CNSA 2.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[`cnsa-2.0.yaml`](1): the quantum-resistant suite the NSA asks of US National Security Systems (NSS)."
-msgstr ""
+msgstr "[`cnsa-2.0.yaml`](1): la suite resistente ai computer quantistici che la NSA chiede ai National Security Systems (NSS) degli Stati Uniti."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**A starting point, not a certification.** Passing it is not being CNSA 2.0 compliant. See [what it does not cover](1)."
-msgstr ""
+msgstr "**Un punto di partenza, non una certificazione.** Superarla non è essere conformi a CNSA 2.0. Vedi [cosa non copre](1)."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The FAQ of the NSA was not read, and which edition is in force was not confirmed.** The sites of the NSA and of the Department of Defense refuse automated reading. The algorithms were checked in two other texts of the NSA; the dates were not. Read the FAQ before relying on the file."
-msgstr ""
+msgstr "**Le FAQ della NSA non si sono lette, e non si è confermato quale edizione è in vigore.** I siti della NSA e del Dipartimento della Difesa rifiutano la lettura automatica. Gli algoritmi si sono controllati in altri due testi della NSA; le date no. Leggi le FAQ prima di fare affidamento sul file."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**Checked on 2026-12-26 against**, for the algorithms, two Internet-Drafts by the NSA's Center for Cybersecurity Standards. They are drafts, not standards of the IETF:"
-msgstr ""
+msgstr "**Controllata il 2026-12-26 rispetto a**, per gli algoritmi, due Internet-Draft del Center for Cybersecurity Standards della NSA. Sono bozze, non standard dell'IETF:"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[the profile for certificates](1), version 08, 2 December 2026, whose list of the suite is ML-DSA-87, ML-KEM-1024, SHA-384 (or SHA-512), AES-256 and LMS/XMSS;"
-msgstr ""
+msgstr "[il profilo per i certificati](1), versione 08, 2 dicembre 2026, il cui elenco della suite è ML-DSA-87, ML-KEM-1024, SHA-384 (o SHA-512), AES-256 e LMS/XMSS;"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[the profile for TLS](1), version 07, 6 December 2026."
-msgstr ""
+msgstr "[il profilo per TLS](1), versione 07, 6 dicembre 2026."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The FAQ**, *The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ*, is at [media.defense.gov](1). The edition is in doubt:"
-msgstr ""
+msgstr "**Le FAQ**, *The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ*, sono in [media.defense.gov](1). L'edizione è in dubbio:"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "the two drafts of the NSA cite the one of **December 2024** (2.1, say other pages);"
-msgstr ""
+msgstr "le due bozze della NSA citano quella del **dicembre 2024** (la 2.1, dicono altre pagine);"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[Brandefense](1) and [KavachQ](2) cite a **version 2.2, October 2026**. Nothing of the NSA that says so was found."
-msgstr ""
+msgstr "[Brandefense](1) e [KavachQ](2) citano una **versione 2.2, ottobre 2026**. Non si è trovato nulla della NSA che lo dica."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The dates below are as those two pages give them. If the FAQ you read says another thing, it is right and the pack is not."
-msgstr ""
+msgstr "Le date qui sotto sono come le danno quelle due pagine. Se le FAQ che leggi dicono un'altra cosa, hanno ragione loro e il pacchetto no."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The suite"
-msgstr ""
+msgstr "La suite"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Algorithm"
-msgstr ""
+msgstr "Algoritmo"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the pack"
-msgstr ""
+msgstr "Nel pacchetto"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Encryption"
-msgstr ""
+msgstr "Cifratura"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES with 256-bit keys"
-msgstr ""
+msgstr "AES con chiavi di 256 bit"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Establishing keys"
-msgstr ""
+msgstr "Stabilire chiavi"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024"
-msgstr ""
+msgstr "ML-KEM-1024"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Yes, KMIP 3.0"
-msgstr ""
+msgstr "Sì, KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Signatures"
-msgstr ""
+msgstr "Firme"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-DSA-87"
-msgstr ""
+msgstr "ML-DSA-87"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Hashes"
-msgstr ""
+msgstr "Hash"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "SHA-384 or SHA-512"
-msgstr ""
+msgstr "SHA-384 o SHA-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Signing software and firmware"
-msgstr ""
+msgstr "Firmare software e firmware"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "LMS or XMSS (ML-DSA-87 too)"
-msgstr ""
+msgstr "LMS o XMSS (anche ML-DSA-87)"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Only ML-DSA-87: KMIP has no name for LMS, and does not say the parameters of XMSS"
-msgstr ""
+msgstr "Solo ML-DSA-87: KMIP non ha un nome per LMS, e non dice i parametri di XMSS"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Hashes inside hardware"
-msgstr ""
+msgstr "Hash dentro l'hardware"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "SHA3-384 or SHA3-512"
-msgstr ""
+msgstr "SHA3-384 o SHA3-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "No: a KMS client does not do it"
-msgstr ""
+msgstr "No: un client KMS non lo fa"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Larger RSA or elliptic curve keys do not take their place. SLH-DSA, HashML-DSA and the smaller ML-KEM and ML-DSA are not in the suite."
-msgstr ""
+msgstr "Chiavi RSA o su curve ellittiche più grandi non ne prendono il posto. SLH-DSA, HashML-DSA e gli ML-KEM e ML-DSA più piccoli non sono nella suite."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The timeline"
-msgstr ""
+msgstr "Il calendario"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "For NSS, \"unless otherwise noted\" (CNSSP 15, as those two pages say the FAQ gives it):"
-msgstr ""
+msgstr "Per gli NSS, \"unless otherwise noted\" (CNSSP 15, come dicono quelle due pagine che lo danno le FAQ):"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "1 January 2027"
-msgstr ""
+msgstr "1º gennaio 2027"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "New acquisitions are CNSA 2.0 compliant"
-msgstr ""
+msgstr "I nuovi acquisti sono conformi a CNSA 2.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "31 December 2030"
-msgstr ""
+msgstr "31 dicembre 2030"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "What cannot support CNSA 2.0 is phased out"
-msgstr ""
+msgstr "Ciò che non può supportare CNSA 2.0 si ritira gradualmente"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "31 December 2031"
-msgstr ""
+msgstr "31 dicembre 2031"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "CNSA 2.0 is mandatory"
-msgstr ""
+msgstr "CNSA 2.0 è obbligatoria"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The pack is the end of that road**: no new key outside the suite, from the first day. Using the classical keys you have is reported, not refused. Nothing reads a date, so to go step by step:"
-msgstr ""
+msgstr "**Il pacchetto è la fine di quella strada**: nessuna nuova chiave fuori dalla suite, dal primo giorno. L'uso delle chiavi classiche che hai si riporta, non si rifiuta. Nulla legge una data, quindi per andare passo per passo:"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "put the guard in Warn, and see what would be refused; or"
-msgstr ""
+msgstr "metti la guardia in Warn, e guarda cosa si rifiuterebbe; oppure"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "take the algorithms you still need into `allow` of `key-pair-algorithms`, and add a `warn` for them; and"
-msgstr ""
+msgstr "metti nell'`allow` di `key-pair-algorithms` gli algoritmi di cui hai ancora bisogno, e aggiungi un `warn` per essi; e"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "by the end of 2031, make `classical-until-2031` and `classical-signatures-until-2031` a `deny`."
@@ -7255,7 +7255,7 @@ msgstr ""
 
 #: docs/agility/packs/ens.md
 msgid "As `ec-256`; the names are the pack's"
-msgstr ""
+msgstr "Come `ec-256`; i nomi sono del pacchetto"
 
 #: docs/agility/packs/ens.md
 msgid "A *Sign*, a *Hash* or a *MAC* names SHA-2 or SHA-3"
@@ -7267,7 +7267,7 @@ msgstr ""
 
 #: docs/agility/packs/ens.md
 msgid "As `hashes`"
-msgstr ""
+msgstr "Come `hashes`"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a hash of under 128 bits of strength"
@@ -7295,7 +7295,7 @@ msgstr ""
 
 #: docs/agility/packs/ens.md
 msgid "As `legacy-public-key`"
-msgstr ""
+msgstr "Come `legacy-public-key`"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses *Encrypt* in ECB"
