@@ -7391,139 +7391,139 @@ msgstr "`kmip_verdict_fill` は、代わりに別のメッセージを送りま�
 
 #: docs/c/request-hook.md
 msgid "A message that changes or takes away what the program wrote fails the call with `KMIP_STATUS_REFUSED` ([the rules](1)). Bytes that are not a KMIP request message, or a null message, make `kmip_verdict_fill` fail with `KMIP_STATUS_INVALID_ARGUMENT`, and the request is then refused, not sent as it was. The same for `kmip_verdict_refuse` with a null reason or one that is not UTF-8: the request is refused all the same, with a reason of the library's."
-msgstr ""
+msgstr "プログラムが書いたものを変える、または取り除くメッセージでは、呼び出しは `KMIP_STATUS_REFUSED` で失敗します（[規則](1)）。KMIP のリクエストメッセージではないバイト列、または null のメッセージでは、`kmip_verdict_fill` は `KMIP_STATUS_INVALID_ARGUMENT` で失敗し、リクエストは、元のまま送信されるのではなく拒否されます。理由が null か UTF-8 ではない `kmip_verdict_refuse` も同じです。それでもリクエストは、ライブラリの理由を付けて拒否されます。"
 
 #: docs/c/request-hook.md
 msgid "Where the client is made, in its options; every client of a pool made with them, and an asynchronous client or pool, asks it too:"
-msgstr ""
+msgstr "クライアントを作るところで、オプションに指定します。それで作ったプールのすべてのクライアントと、非同期のクライアントまたはプールも、フックに問い合わせます。"
 
 #: docs/c/request-hook.md
 msgid "`request_hook_user` is given back to the hook as `user`, and must stay valid as long as the client or the pool. On a client that exists, `kmip_client_set_request_hook(client, hook, user, &error)` sets another from its next request, and a null `hook` stops asking. `kmip_async_pool_set_request_hook(pool, hook, user, &error)` does it on an asynchronous pool, from any thread and while requests run; it says when the old hook and its `user` can be freed ([changing the pool](1)). It is how a pool over a transport, made without options, gets a hook."
-msgstr ""
+msgstr "`request_hook_user` は `user` としてフックに渡され、クライアントまたはプールが存在する限り、有効でなければなりません。すでにあるクライアントでは、`kmip_client_set_request_hook(client, hook, user, &error)` が次のリクエストから別のものを設定し、null の `hook` は問い合わせをやめます。非同期プールでは、`kmip_async_pool_set_request_hook(pool, hook, user, &error)` が、どのスレッドからでも、リクエストの実行中でも、同じことを行います。古いフックとその `user` をいつ解放できるかも、そこに示されています（[プールの変更](1)）。オプションなしで作る、トランスポートの上のプールは、これでフックを受け取ります。"
 
 #: docs/c/request-hook.md
 msgid "A client with the hook above previews the group it adds (`kmip_request_preview`), and the trace shows it in the message sent."
-msgstr ""
+msgstr "上のフックを持つクライアントは、プレビュー（`kmip_request_preview`）で、加えるグループを示します。トレースは、送信したメッセージの中にそれを示します。"
 
 #: docs/c/request-hook.md
 msgid "The rules in C"
-msgstr ""
+msgstr "C での規則"
 
 #: docs/c/request-hook.md
 msgid "**`kmip_verdict_refuse` and `kmip_verdict_fill` are for the verdict of the call**, during the call. The last of them called is what the hook says."
-msgstr ""
+msgstr "呼び出しの間、**`kmip_verdict_refuse` と `kmip_verdict_fill` は、その呼び出しの判定のためのものです**。最後に呼び出されたものが、フックの示すものです。"
 
 #: docs/c/request-hook.md
 msgid "**The hook is called by several threads at once** when it is given to a pool: what `user` points to is protected if the hook writes to it."
-msgstr ""
+msgstr "プールに渡した場合、**フックは同時に複数のスレッドから呼び出されます**。フックが `user` の指すものに書き込むなら、それを保護します。"
 
 #: docs/c/request-hook.md
 msgid "**It never unwinds**: a C function cannot throw into the library."
-msgstr ""
+msgstr "**決して巻き戻しを起こしません**: C の関数は、ライブラリの中に例外をスローできません。"
 
 #: docs/c/envelope.md
 msgid "Part of the [C guide](1). From 1.1.0 on."
-msgstr ""
+msgstr "[C のガイド](1)の一部です。1.1.0 以降。"
 
 #: docs/c/envelope.md
 msgid "With envelope encryption the program seals the data itself, with a key of its own that it uses once, and the KMS encrypts only that key with one of its keys. This page is how to do it in C. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](1); the bytes, in [the format](2)."
-msgstr ""
+msgstr "エンベロープ暗号化では、プログラムが、1 回だけ使う専用の鍵で自分でデータをシールし、KMS は、自身の鍵の 1 つで、その鍵だけを暗号化します。このページは、C での方法です。何であるか、いつ使い、いつ使わないか、それぞれの設定の代償は [envelope.md](1) に、バイト列は[形式](2)にあります。"
 
 #: docs/c/envelope.md
 msgid "It is synchronous only. The example is [`examples/envelope.c`](1)."
-msgstr ""
+msgstr "同期だけです。サンプルは [`examples/envelope.c`](1) です。"
 
 #: docs/c/envelope.md
 msgid "Makes an envelope for a KMS key, named by its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*."
-msgstr ""
+msgstr "*Unique Identifier* で指定した KMS の鍵のためのエンベロープを作ります: *Encrypt* と *Decrypt* を行える、*Active* の AES の鍵。"
 
 #: docs/c/envelope.md
 msgid "Seals bytes, with one *Encrypt* of the client."
-msgstr ""
+msgstr "クライアントの 1 つの *Encrypt* で、バイト列をシールします。"
 
 #: docs/c/envelope.md
 msgid "Opens them, with one *Decrypt* of the client."
-msgstr ""
+msgstr "クライアントの 1 つの *Decrypt* で、それを開きます。"
 
 #: docs/c/envelope.md
 msgid "Sealing binds the data to a *context*: bytes of yours that say where the data belongs. The context is not stored, and the same bytes are needed to open."
-msgstr ""
+msgstr "シールは、データを *コンテキスト* に結び付けます。データがどこに属するかを示す、自分のバイト列です。コンテキストは保存されず、開くには同じバイト列が必要です。"
 
 #: docs/c/envelope.md
 msgid "Sealing and opening fill a `kmip_buffer`. The opened data is erased when `kmip_buffer_free` frees it."
-msgstr ""
+msgstr "シールと開封は、`kmip_buffer` に値を入れます。開いたデータは、`kmip_buffer_free` が解放するときに消去されます。"
 
 #: docs/c/envelope.md
 msgid "An envelope is used by many threads at once, each with its own client: `kmip_pool_get` gives them ([pools](1)). Set it up before it is shared: its settings must not change while another thread uses it."
-msgstr ""
+msgstr "エンベロープは、それぞれ自身のクライアントを持つ多数のスレッドが同時に使えます。クライアントは `kmip_pool_get` で得られます（[プール](1)）。共有する前に設定してください。別のスレッドが使っている間に、設定を変えてはなりません。"
 
 #: docs/c/envelope.md
 msgid "The data was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong."
-msgstr ""
+msgstr "データが変更されたか、コンテキストまたは KMS の鍵がシールしたときのものと違います。この場合のメッセージはすべて同じで、どれが原因かは示しません。または、シールしたデータではありません。その場合は、何が問題かをメッセージが示します。"
 
 #: docs/c/envelope.md
 msgid "The data was sealed with a KMS key the envelope does not accept: it fails before anything is sent. Also a segment size out of its bounds, and a file or a stream that cannot be read or written."
-msgstr ""
+msgstr "データが、エンベロープが受け入れない KMS の鍵でシールされています。何かを送信する前に失敗します。範囲外のセグメントサイズ、読み書きできないファイルまたはストリームも同じです。"
 
 #: docs/c/envelope.md
 msgid "From the *Encrypt* or *Decrypt* of the client: the server, the connection, the request hook ([every status](1))."
-msgstr ""
+msgstr "クライアントの *Encrypt* または *Decrypt* からのもの: サーバー、接続、リクエストフック（[すべてのステータス](1)）。"
 
 #: docs/c/envelope.md
 msgid "Seal the value before it is bound to the statement, and open it after it is read. Put the table and the column in the context, so that a value copied to another column does not open there."
-msgstr ""
+msgstr "値を文にバインドする前にシールし、読み取った後に開いてください。別の列にコピーした値がそこで開かないように、コンテキストに表と列を入れてください。"
 
 #: docs/c/envelope.md
 msgid "The sealed bytes go to a binary column (`BYTEA`, `BLOB`), and a missing value is `NULL`. What to know about a sealed column (its size, no search, rotation) is on the [page for every language](1)."
-msgstr ""
+msgstr "シールしたバイト列はバイナリの列（`BYTEA`、`BLOB`）に入れ、値がなければ `NULL` です。シールした列について知っておくこと（サイズ、検索できないこと、ローテーション）は、[すべての言語に共通のページ](1)にあります。"
 
 #: docs/c/envelope.md
 msgid "**Once**, by hand or when the column is made, make the key of the fingerprints and store it, sealed, with the settings of every program that uses the column. **Do not make another**: it gives other fingerprints, and the rows already written are not found any more."
-msgstr ""
+msgstr "**1 回だけ**、手作業で、または列を作るときに、フィンガープリントの鍵を作り、シールした状態で、列を使うすべてのプログラムの設定とともに保存します。**もう 1 つ作らないでください**。別のフィンガープリントになり、すでに書いた行がもう見つからなくなります。"
 
 #: docs/c/envelope.md
 msgid "**When the program starts**, read those bytes and open them, once for each column: it is one *Decrypt*."
-msgstr ""
+msgstr "**プログラムの起動時に**、そのバイト列を読み取り、列ごとに 1 回だけ開きます。1 つの *Decrypt* です。"
 
 #: docs/c/envelope.md
 msgid "An index is of one column, and many threads use it at once. It does not ask the KMS again. A missing value is `NULL` in both columns, and the program sees to it: a `value` of `NULL` with a length of 0 is the empty text, which has a fingerprint. To add it to a column with data, or to change its key: [the steps](1)."
-msgstr ""
+msgstr "インデックスは 1 つの列のもので、多数のスレッドが同時に使えます。KMS にもう一度問い合わせることはありません。値がなければ両方の列が `NULL` で、それはプログラムが行います。長さが 0 の `NULL` の `value` は空のテキストで、フィンガープリントがあります。データのある列に追加する、または鍵を変えるには: [手順](1)。"
 
 #: docs/c/envelope.md
 msgid "Each is a function that takes the envelope. Call them before the envelope is shared between threads."
-msgstr ""
+msgstr "それぞれ、エンベロープを受け取る関数です。エンベロープをスレッドの間で共有する前に呼び出してください。"
 
 #: docs/c/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and `time_ms` milliseconds. Zero for either turns it off."
-msgstr ""
+msgstr "`time_ms` ミリ秒以内で、最大 `messages` 個（最大 2^32）のメッセージに 1 つのデータ鍵を使います。どちらかをゼロにすると無効になります。"
 
 #: docs/c/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for `time_ms` milliseconds. Zero for either turns it off."
-msgstr ""
+msgstr "開いたデータ鍵を、最大 `entries` 個、それぞれ `time_ms` ミリ秒の間保持します。どちらかをゼロにすると無効になります。"
 
 #: docs/c/envelope.md
 msgid "A `time_ms` of a program that counts in something smaller has to be rounded up: 0 is off. The numbers of the table are constants: `KMIP_ENVELOPE_SEGMENT_SIZE`, `KMIP_ENVELOPE_MIN_SEGMENT_SIZE`, `KMIP_ENVELOPE_MAX_SEGMENT_SIZE`, `KMIP_ENVELOPE_REUSE_BYTES`, `KMIP_ENVELOPE_MAX_REUSE_MESSAGES` and `KMIP_ENVELOPE_MAX_REUSE_BYTES`. `kmip_envelope_key(envelope)` is the identifier of the KMS key it seals with, a `kmip_id` lent by the envelope. All are from 1.4.0 on."
-msgstr ""
+msgstr "より細かい単位で数えるプログラムの `time_ms` は、切り上げなければなりません。0 は無効を意味します。表の数値は定数です: `KMIP_ENVELOPE_SEGMENT_SIZE`、`KMIP_ENVELOPE_MIN_SEGMENT_SIZE`、`KMIP_ENVELOPE_MAX_SEGMENT_SIZE`、`KMIP_ENVELOPE_REUSE_BYTES`、`KMIP_ENVELOPE_MAX_REUSE_MESSAGES`、`KMIP_ENVELOPE_MAX_REUSE_BYTES`。`kmip_envelope_key(envelope)` は、シールに使う KMS の鍵の識別子で、エンベロープが貸し出す `kmip_id` です。すべて 1.4.0 以降です。"
 
 #: docs/c/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `kmip_envelope_clear_data_keys` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike the settings, any thread may call it. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**データ鍵を再利用またはキャッシュしている間は、失効した KMS の鍵も機能し続けます**。指定した時間が過ぎるまで続きます。`kmip_envelope_clear_data_keys`（1.3.0 以降）は、保持しているデータ鍵を消去するので、次の呼び出しは KMS に問い合わせます。設定とは異なり、どのスレッドから呼び出してもかまいません。これらの設定のほかの代償と、数値の選び方は、[envelope.md](1) にあります。"
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_seal_stream` and `kmip_envelope_open_stream` work a segment at a time. They read through a function of yours, a `kmip_read_function`, and write through another, a `kmip_write_function`. Each is given a context pointer of yours. It returns 0, or any other number to fail the call (`KMIP_STATUS_CONFIGURATION`). The one that writes takes all the bytes it is given or fails: it cannot say that it took a part, so one that writes to a socket or a pipe goes round until it has written them all."
-msgstr ""
+msgstr "`kmip_envelope_seal_stream` と `kmip_envelope_open_stream` は、セグメントごとに処理します。自分の関数 `kmip_read_function` を通して読み取り、別の関数 `kmip_write_function` を通して書き出します。それぞれ、自分のコンテキストポインターを受け取ります。0 を返すか、呼び出しを失敗させるにはほかの数を返します（`KMIP_STATUS_CONFIGURATION`）。書き出す関数は、渡されたすべてのバイトを受け取るか、失敗します。一部を受け取ったと示すことはできないので、ソケットやパイプに書く関数は、すべてを書き終えるまで繰り返します。"
 
 #: docs/c/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `kmip_envelope_open_stream` fails, discard everything it wrote."
-msgstr ""
+msgstr "**ストリームを開くと、終わりを検証する前にデータが書き出されます。** それぞれのセグメントは書き出す前に認証されますが、途中で切れたデータは、最後になって初めて分かります。`kmip_envelope_open_stream` が失敗した場合は、書き出したものをすべて破棄してください。"
 
 #: docs/c/envelope.md
 msgid "`KMIP_STATUS_OK` says that your function took the bytes. A `FILE` may still hold the last of them: check that `fclose(out)` returns 0 before you trust the file."
-msgstr ""
+msgstr "`KMIP_STATUS_OK` は、自分の関数がバイト列を受け取ったことを示します。`FILE` が、まだ最後の部分を保持していることがあります。ファイルを信頼する前に、`fclose(out)` が 0 を返すことを確認してください。"
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_seal_file` and `kmip_envelope_open_file` take two paths: the source and the target. The target is written whole or not at all: the bytes go to a new file beside it, renamed only at the end. When opening, only its owner can read that new file (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr ""
+msgstr "`kmip_envelope_seal_file` と `kmip_envelope_open_file` は、2 つのパスを受け取ります: 入力と出力先。出力先は、全体が書かれるか、まったく書かれないかのどちらかです。バイト列は隣の新しいファイルに書き込まれ、最後に初めて名前が変更されます。開くとき、その新しいファイルを読めるのは所有者だけです（Unix の場合）。失敗すると、そのファイルは削除され、出力先は元のままです。Unix では、その後に起こる失敗が 1 つあります。名前の変更をディスクに書き込めない場合です。そのエラーは、出力先が置き換えられたことを伝えます（[詳細](1)）。"
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_rewrap` gives the same sealed data for another KMS key. The KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes: the data is copied, not decrypted, and the context is not needed. The old key must be one the envelope accepts."
@@ -7531,471 +7531,471 @@ msgstr ""
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_rewrap_file` does it for a file. The target may be the source."
-msgstr ""
+msgstr "`kmip_envelope_rewrap_file` は、ファイルについて行います。出力先は入力と同じでもかまいません。"
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_rewrap_files` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place:"
-msgstr ""
+msgstr "`kmip_envelope_rewrap_files`（1.2.0 以降）は、シールした多数のファイルを、その場で、エンベロープ自身の鍵に移します。"
 
 #: docs/c/envelope.md
 msgid "A file already under that key is left alone. The others must be under a key the envelope accepts."
-msgstr ""
+msgstr "すでにその鍵の下にあるファイルはそのままにします。ほかは、エンベロープが受け入れる鍵の下になければなりません。"
 
 #: docs/c/envelope.md
 msgid "The header of each file is read, every time. So after a stop you run it again and it goes on where it was."
-msgstr ""
+msgstr "毎回、それぞれのファイルのヘッダーを読み取ります。そのため、止まった後にもう一度実行すると、続きから進みます。"
 
 #: docs/c/envelope.md
 msgid "A file that fails is in the report with its error, and the other files still move. The error is lent with the report: never free it."
-msgstr ""
+msgstr "失敗したファイルは、エラーとともにレポートにあり、ほかのファイルは移されます。エラーは、レポートとともに貸し出されたものです。決して解放しないでください。"
 
 #: docs/c/envelope.md
 msgid "What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "ファイルが何を保つかと、古い鍵を破棄する前に何を確認するべきか: [envelope.md](1)。"
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_info` (bytes) and `kmip_envelope_info_file` (a path) read the header without the KMS. They give a `kmip_sealed_info`, freed with `kmip_sealed_info_free`: the KMS key the data names (`key`), `segment_size`, `header_size`, `sealed_size` and `plaintext_size`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`kmip_envelope_info`（バイト列）と `kmip_envelope_info_file`（パス）は、KMS なしでヘッダーを読み取ります。`kmip_sealed_info_free` で解放する `kmip_sealed_info` を返します: データが示す KMS の鍵（`key`）、`segment_size`、`header_size`、`sealed_size`、`plaintext_size`。データを開くまで、そのどれも認証されていません。"
 
 #: docs/c/safety.md
 msgid "What is safe: threads, callbacks, closing, secrets"
-msgstr ""
+msgstr "安全なこと: スレッド、コールバック、閉じ方、シークレット"
 
 #: docs/c/safety.md
 msgid "Part of the [C guide](1). What a program may rely on, and what it may not. The compiler checks none of this in C: these are the rules of the header, and the tests of the library keep them ([how it is tested](2))."
-msgstr ""
+msgstr "[C のガイド](1)の一部です。プログラムが頼ってよいものと、頼れないものを示します。C では、コンパイラーはどれも検査しません。これらはヘッダーの規則で、ライブラリのテストが守っています（[テスト方法](2)）。"
 
 #: docs/c/safety.md
 msgid "One connection, one request at a time: **one thread at a time**. It may be used by one thread and later by another; it must not be used by two at once. The library does not lock it."
-msgstr ""
+msgstr "1 つの接続で、一度に 1 つのリクエストです: **一度に 1 つのスレッド**。あるスレッドが使い、後で別のスレッドが使ってもかまいませんが、同時に 2 つが使ってはなりません。ライブラリはロックしません。"
 
 #: docs/c/safety.md
 msgid "Shared. Any thread may call `kmip_pool_get`, `kmip_pool_try_get`, `kmip_pool_size`, `kmip_pool_idle` and `kmip_pool_in_use` at any time. A client it lends is a `kmip_client`: for one thread at a time."
-msgstr ""
+msgstr "共有できます。どのスレッドも、いつでも `kmip_pool_get`、`kmip_pool_try_get`、`kmip_pool_size`、`kmip_pool_idle`、`kmip_pool_in_use` を呼び出せます。貸し出すクライアントは `kmip_client` で、一度に 1 つのスレッドのためのものです。"
 
 #: docs/c/safety.md
 msgid "Shared. Any thread may give it requests, and [change it](1)."
-msgstr ""
+msgstr "共有できます。どのスレッドも、リクエストを渡し、[変更](1)できます。"
 
 #: docs/c/safety.md
 msgid "Given back once, from any thread."
-msgstr ""
+msgstr "どのスレッドからでも、1 回だけ返します。"
 
 #: docs/c/safety.md
 msgid "Shared: several threads may wait in `kmip_listener_accept`."
-msgstr ""
+msgstr "共有できます: 複数のスレッドが `kmip_listener_accept` で待てます。"
 
 #: docs/c/safety.md
 msgid "One thread at a time, but any thread may call `kmip_connection_close`, `kmip_connection_peer` and `kmip_connection_peer_certificate`, also while another is in `kmip_connection_serve` (the last two from 1.3.0 on)."
-msgstr ""
+msgstr "一度に 1 つのスレッドです。ただし、別のスレッドが `kmip_connection_serve` の中にいる間も含めて、どのスレッドも `kmip_connection_close`、`kmip_connection_peer`、`kmip_connection_peer_certificate` を呼び出せます（後の 2 つは 1.3.0 以降）。"
 
 #: docs/c/safety.md
 msgid "Shared, each thread with its own client, once its settings are made: they must not change while another thread uses it. Any thread may call `kmip_envelope_clear_data_keys`."
-msgstr ""
+msgstr "設定を済ませた後は、それぞれ自身のクライアントを持つスレッドで共有できます。別のスレッドが使っている間に、設定を変えてはなりません。`kmip_envelope_clear_data_keys` は、どのスレッドからでも呼び出せます。"
 
 #: docs/c/safety.md
 msgid "Shared: they do not change. Each thread signs with its own client."
-msgstr ""
+msgstr "共有できます: 変わらないものです。それぞれのスレッドが、自身のクライアントで署名します。"
 
 #: docs/c/safety.md
 msgid "The two clients of `kmip_transfer`"
-msgstr ""
+msgstr "`kmip_transfer` の 2 つのクライアント"
 
 #: docs/c/safety.md
 msgid "One thread at a time, as any client: no other thread uses them until it returns."
-msgstr ""
+msgstr "ほかのクライアントと同じく、一度に 1 つのスレッドです。戻るまで、ほかのスレッドは使いません。"
 
 #: docs/c/safety.md
 msgid "One thread at a time. A batch uses its client: while one thread uses the batch, no other uses that client."
-msgstr ""
+msgstr "一度に 1 つのスレッドです。バッチはそのクライアントを使います。あるスレッドがバッチを使っている間、ほかのスレッドはそのクライアントを使いません。"
 
 #: docs/c/safety.md
 msgid "One thread at a time while they are being changed. They are plain data with no lock: several threads may read one that nobody changes."
-msgstr ""
+msgstr "変更している間は、一度に 1 つのスレッドです。ロックのない単純なデータなので、誰も変更しないものは、複数のスレッドが読み取れます。"
 
 #: docs/c/safety.md
 msgid "A response, a `kmip_error`, a `kmip_buffer`"
-msgstr ""
+msgstr "レスポンス、`kmip_error`、`kmip_buffer`"
 
 #: docs/c/safety.md
 msgid "Plain data that depends on nothing else: it can be handed to another thread, and freed there."
-msgstr ""
+msgstr "ほかの何にも依存しない単純なデータです。別のスレッドに渡し、そこで解放できます。"
 
 #: docs/c/safety.md
 msgid "The functions without an object (`kmip_value_name`, `kmip_item_text`, `kmip_vendor_tag`...)"
-msgstr ""
+msgstr "オブジェクトのない関数（`kmip_value_name`、`kmip_item_text`、`kmip_vendor_tag` など）"
 
 #: docs/c/safety.md
 msgid "From any thread."
-msgstr ""
+msgstr "どのスレッドからでも。"
 
 #: docs/c/safety.md
 msgid "To use the server from several threads, use a pool, not one client and a mutex: a pool opens more than one connection, and a thread that waits for the server does not hold the others back ([pools](1))."
-msgstr ""
+msgstr "複数のスレッドからサーバーを使うには、1 つのクライアントとミューテックスではなく、プールを使ってください。プールは 2 つ以上の接続を開き、サーバーを待つスレッドがほかを引き止めることはありません（[プール](1)）。"
 
 #: docs/c/safety.md
 msgid "There is nothing to initialise before the first call and nothing to clean up after the last: OpenSSL initialises itself, and each asynchronous pool starts and stops a thread of its own. Two parts of a program that both use the library share two things: the logs (`kmip_log_set`) and the server profiles loaded (`kmip_profile_load_file`)."
-msgstr ""
+msgstr "最初の呼び出しの前に初期化するものも、最後の呼び出しの後に片付けるものもありません。OpenSSL は自分で初期化し、それぞれの非同期プールは自身のスレッドを起動し、止めます。どちらもライブラリを使う、プログラムの 2 つの部分は、2 つのものを共有します: ログ（`kmip_log_set`）と、読み込んだサーバープロファイル（`kmip_profile_load_file`）。"
 
 #: docs/c/safety.md
 msgid "The library does not change what the program does with signals. A server that goes away while a request is in flight is `KMIP_STATUS_CONNECTION`, not a `SIGPIPE` (checked on Linux)."
-msgstr ""
+msgstr "ライブラリは、プログラムのシグナルの扱いを変えません。リクエストの処理中にサーバーがいなくなると、`SIGPIPE` ではなく `KMIP_STATUS_CONNECTION` になります（Linux で確認）。"
 
 #: docs/c/safety.md
 msgid "Callbacks, and how long they must live"
-msgstr ""
+msgstr "コールバックと、それが存在しなければならない期間"
 
 #: docs/c/safety.md
 msgid "Nine kinds of function of the program are called by the library. For each of them: the function, and the `user` pointer given with it, must stay valid for as long as the table says; what the function is called with is lent, and lives only during the call ([what is lent](1))."
-msgstr ""
+msgstr "ライブラリが呼び出すプログラムの関数は、9 種類です。それぞれについて、関数と、一緒に渡した `user` ポインターは、表が示す間、有効でなければなりません。関数が受け取るものは貸し出されたもので、呼び出しの間だけ存在します（[貸し出されるもの](1)）。"
 
 #: docs/c/safety.md
 msgid "Called on"
-msgstr ""
+msgstr "呼び出されるスレッド"
 
 #: docs/c/safety.md
 msgid "Must stay valid until"
-msgstr ""
+msgstr "いつまで有効でなければならないか"
 
 #: docs/c/safety.md
 msgid "A trace (`kmip_trace_function`)"
-msgstr ""
+msgstr "トレース（`kmip_trace_function`）"
 
 #: docs/c/safety.md
 msgid "The thread that makes the request; with a pool, any of its threads, perhaps several at once; with an asynchronous pool, the pool's thread."
-msgstr ""
+msgstr "リクエストを行うスレッド。プールではそのスレッドのどれかで、同時に複数のこともあります。非同期プールでは、プールのスレッド。"
 
 #: docs/c/safety.md
 msgid "The client or the pool is freed. For a client of a pool changed with `kmip_client_set_trace`: until `kmip_client_free` returns. For one replaced with `kmip_async_pool_set_trace`: until every request sent before that has completed ([changing the pool](1))."
-msgstr ""
+msgstr "クライアントまたはプールが解放されるまで。`kmip_client_set_trace` で変えたプールのクライアントでは、`kmip_client_free` が戻るまで。`kmip_async_pool_set_trace` で置き換えたものでは、その前に送信したすべてのリクエストが完了するまで（[プールの変更](1)）。"
 
 #: docs/c/safety.md
 msgid "A request hook (`kmip_request_hook`)"
-msgstr ""
+msgstr "リクエストフック（`kmip_request_hook`）"
 
 #: docs/c/safety.md
 msgid "The thread that makes the request, before anything is sent; with a pool, any of its threads, perhaps several at once; with an asynchronous pool, the pool's thread, and the one that calls `kmip_async_request_validate` or `kmip_async_request_preview`."
-msgstr ""
+msgstr "何かを送信する前の、リクエストを行うスレッド。プールではそのスレッドのどれかで、同時に複数のこともあります。非同期プールでは、プールのスレッドと、`kmip_async_request_validate` または `kmip_async_request_preview` を呼び出すスレッド。"
 
 #: docs/c/safety.md
 msgid "As a trace; one replaced on an asynchronous pool, also until those two calls in progress have returned."
-msgstr ""
+msgstr "トレースと同じ。非同期プールで置き換えたものでは、さらに、実行中のその 2 つの呼び出しが戻るまで。"
 
 #: docs/c/safety.md
 msgid "A completion (`kmip_completion`, `kmip_batch_completion`)"
-msgstr ""
+msgstr "完了関数（`kmip_completion`、`kmip_batch_completion`）"
 
 #: docs/c/safety.md
 msgid "`kmip_async_send`, `kmip_async_batch_send` and the functions like them"
-msgstr ""
+msgstr "`kmip_async_send`、`kmip_async_batch_send` と、それに類する関数"
 
 #: docs/c/safety.md
 msgid "The thread of the asynchronous pool, once per request."
-msgstr ""
+msgstr "非同期プールのスレッド。リクエストごとに 1 回。"
 
 #: docs/c/safety.md
 msgid "It has been called, or the call that was given it failed."
-msgstr ""
+msgstr "呼び出されるか、それを渡した呼び出しが失敗するまで。"
 
 #: docs/c/safety.md
 msgid "A transport (`kmip_transport`: `exchange`, `close`)"
-msgstr ""
+msgstr "トランスポート（`kmip_transport`: `exchange`、`close`）"
 
 #: docs/c/safety.md
 msgid "The thread that uses the client."
-msgstr ""
+msgstr "クライアントを使うスレッド。"
 
 #: docs/c/safety.md
 msgid "`close` has been called: it is the last call."
-msgstr ""
+msgstr "`close` が呼び出されるまで。それが最後の呼び出しです。"
 
 #: docs/c/safety.md
 msgid "An asynchronous transport (`kmip_async_transport`: `exchange`, `close`)"
-msgstr ""
+msgstr "非同期トランスポート（`kmip_async_transport`: `exchange`、`close`）"
 
 #: docs/c/safety.md
 msgid "The thread of the asynchronous pool; `close` also on the thread that frees or makes the pool."
-msgstr ""
+msgstr "非同期プールのスレッド。`close` は、プールを解放するか作るスレッドでも。"
 
 #: docs/c/safety.md
 msgid "A handler (`kmip_handler`: `on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions`)"
-msgstr ""
+msgstr "ハンドラー（`kmip_handler`: `on_put`、`on_notify`、`on_query`、`on_message`、`on_message_extensions`）"
 
 #: docs/c/safety.md
 msgid "The thread that is inside that function."
-msgstr ""
+msgstr "その関数の中にいるスレッド。"
 
 #: docs/c/safety.md
 msgid "That function returns. The structure itself is read only during the call."
-msgstr ""
+msgstr "その関数が戻るまで。構造体自体は、呼び出しの間だけ読み取られます。"
 
 #: docs/c/safety.md
 msgid "A log function (`kmip_log_function`)"
-msgstr ""
+msgstr "ログ関数（`kmip_log_function`）"
 
 #: docs/c/safety.md
 msgid "Any thread, perhaps several at once."
-msgstr ""
+msgstr "任意のスレッド。同時に複数のこともあります。"
 
 #: docs/c/safety.md
 msgid "A later `kmip_log_set`, called from outside the function, returns: it waits for the calls in progress ([the library's logs](1))."
-msgstr ""
+msgstr "後で関数の外から呼び出した `kmip_log_set` が戻るまで。それは、実行中の呼び出しを待ちます（[ライブラリのログ](1)）。"
 
 #: docs/c/safety.md
 msgid "The progress of a probe (`kmip_probe_progress`)"
-msgstr ""
+msgstr "プローブの進行状況（`kmip_probe_progress`）"
 
 #: docs/c/safety.md
 msgid "The thread that called `kmip_probe_run`, before each request of the measuring."
-msgstr ""
+msgstr "`kmip_probe_run` を呼び出したスレッド。測定の各リクエストの前。"
 
 #: docs/c/safety.md
 msgid "`kmip_probe_run` returns ([the probe](1))."
-msgstr ""
+msgstr "`kmip_probe_run` が戻るまで（[プローブ](1)）。"
 
 #: docs/c/safety.md
 msgid "The functions of a stream (`kmip_read_function`, `kmip_write_function`)"
-msgstr ""
+msgstr "ストリームの関数（`kmip_read_function`、`kmip_write_function`）"
 
 #: docs/c/safety.md
 msgid "That function returns ([streams](1))."
-msgstr ""
+msgstr "その関数が戻るまで（[ストリーム](1)）。"
 
 #: docs/c/safety.md
 msgid "What every one of them must respect:"
-msgstr ""
+msgstr "すべての関数が守らなければならないこと:"
 
 #: docs/c/safety.md
 msgid "**Do not free the object that is calling.** A completion function must not call `kmip_async_pool_free`, nor may a trace function, a request hook or a transport of that pool; a trace function must not free its client."
-msgstr ""
+msgstr "**呼び出しているオブジェクトを解放しないでください。** 完了関数は `kmip_async_pool_free` を呼び出してはなりません。そのプールのトレース関数、リクエストフック、トランスポートも同じです。トレース関数は、自身のクライアントを解放してはなりません。"
 
 #: docs/c/safety.md
 msgid "**Do not use the client that is calling.** A trace function, a request hook or a transport is called in the middle of a request of that client."
-msgstr ""
+msgstr "**呼び出しているクライアントを使わないでください。** トレース関数、リクエストフック、トランスポートは、そのクライアントのリクエストの途中で呼び出されます。"
 
 #: docs/c/safety.md
 msgid "**Do not unwind through the library.** A C++ exception or a `longjmp` that leaves a callback crosses frames of Rust: that is undefined. Catch inside the callback."
-msgstr ""
+msgstr "**ライブラリを通り抜けて巻き戻さないでください。** コールバックから出る C++ の例外または `longjmp` は、Rust のフレームを越えます。これは未定義です。コールバックの中で捕捉してください。"
 
 #: docs/c/safety.md
 msgid "**Return soon from a completion function**, and from the `exchange` of an asynchronous transport. The asynchronous pool has one thread: while a function runs on it, no other answer is delivered. Giving the pool another request from inside a completion is allowed, and is how one request follows another ([pools](1))."
-msgstr ""
+msgstr "完了関数と、非同期トランスポートの `exchange` からは、**早く戻ってください**。非同期プールのスレッドは 1 つで、そこで関数が動作している間、ほかのレスポンスは届けられません。完了関数の中から、プールに別のリクエストを渡すことは許されています。あるリクエストに別のものを続けるには、そうします（[プール](1)）。"
 
 #: docs/c/safety.md
 msgid "Every function that talks to a server blocks its thread until the answer arrives or the wait ends: `kmip_connect`, every `kmip_<operation>`, `kmip_send`, `kmip_batch_send`, `kmip_pool_get` when the pool is busy. Each read and each write waits at most `timeout_ms` (30 seconds unless told otherwise), so a call can take longer than one timeout: connecting, writing and reading are separate waits, and a retry starts again. `exchange_timeout_ms` bounds one whole exchange, writing the request and reading all of its response: 120 seconds by default; negative, no bound beyond `timeout_ms` for each read and write. To bound a whole call, keep it, use a `kmip_retry` of zero attempts, and set `connect_timeout_ms` too: opening again a connection that was lost happens before the exchange, outside `exchange_timeout_ms` ([timeouts](1))."
-msgstr ""
+msgstr "サーバーと通信するすべての関数は、レスポンスが届くか、待ち時間が終わるまで、スレッドをブロックします: `kmip_connect`、すべての `kmip_<operation>`、`kmip_send`、`kmip_batch_send`、プールが使用中のときの `kmip_pool_get`。それぞれの読み取りと書き込みは、最長で `timeout_ms`（指定しなければ 30 秒）まで待つので、呼び出しには、タイムアウト 1 回分より長くかかることがあります。接続、書き出し、読み取りは別々の待ち時間で、再試行すると最初から始まります。`exchange_timeout_ms` は、リクエストの書き出しとレスポンス全体の読み取りを合わせた、1 つのやり取り全体を制限します。デフォルトは 120 秒で、負の値では、それぞれの読み取りと書き込みの `timeout_ms` のほかに制限はありません。呼び出し全体を制限するには、それを残し、試行回数がゼロの `kmip_retry` を使い、`connect_timeout_ms` も設定してください。失われた接続を開き直すのは、やり取りの前で、`exchange_timeout_ms` の外だからです（[タイムアウト](1)）。"
 
 #: docs/c/safety.md
 msgid "Two functions wait without limit unless told otherwise: `kmip_pool_get` (until `pool_wait_ms`, which is forever by default) and `kmip_async_pool_free` (until every request given has been answered). `kmip_listener_accept` waits 5 minutes by default (`accept_timeout_ms`; negative is forever, and `KMIP_NO_WAIT` not at all), and `kmip_listener_close` or `kmip_listener_free` from another thread interrupts it within a few milliseconds ([stopping](1)). `kmip_connection_serve` waits `timeout_ms` for each message and `message_timeout_ms` for the whole of one, and so does `kmip_connection_receive`; `kmip_connection_close` from another thread, or from a function of the handler, ends it."
-msgstr ""
+msgstr "2 つの関数は、指定しなければ無制限に待ちます: `kmip_pool_get`（`pool_wait_ms` まで。デフォルトは無制限）と `kmip_async_pool_free`（渡されたすべてのリクエストに応答があるまで）。`kmip_listener_accept` は、デフォルトで 5 分待ちます（`accept_timeout_ms`。負の値は無制限、`KMIP_NO_WAIT` はまったく待たない）。別のスレッドからの `kmip_listener_close` または `kmip_listener_free` が、数ミリ秒以内に中断します（[停止](1)）。`kmip_connection_serve` は、それぞれのメッセージを `timeout_ms`、1 つのメッセージ全体を `message_timeout_ms` 待ち、`kmip_connection_receive` も同じです。別のスレッド、またはハンドラーの関数からの `kmip_connection_close` が、それを終わらせます。"
 
 #: docs/c/safety.md
 msgid "A request in flight of a `kmip_async_pool` can be cancelled ([how](1)); one of a `kmip_client`, lent by a `kmip_pool` or not, cannot."
-msgstr ""
+msgstr "`kmip_async_pool` の処理中のリクエストは取り消せます（[方法](1)）。`kmip_client` のものは、`kmip_pool` が貸し出したかどうかにかかわらず、取り消せません。"
 
 #: docs/c/safety.md
 msgid "Freed"
-msgstr ""
+msgstr "解放するもの"
 
 #: docs/c/safety.md
 msgid "A `kmip_client` from `kmip_connect`"
-msgstr ""
+msgstr "`kmip_connect` による `kmip_client`"
 
 #: docs/c/safety.md
 msgid "The connection is closed."
-msgstr ""
+msgstr "接続が閉じられます。"
 
 #: docs/c/safety.md
 msgid "A `kmip_client` from a pool"
-msgstr ""
+msgstr "プールの `kmip_client`"
 
 #: docs/c/safety.md
 msgid "It goes back to the pool, with what was changed on it undone. The connection stays open."
-msgstr ""
+msgstr "変えたものを元に戻して、プールに戻ります。接続は開いたままです。"
 
 #: docs/c/safety.md
 msgid "A `kmip_client` from `kmip_client_over`"
-msgstr ""
+msgstr "`kmip_client_over` による `kmip_client`"
 
 #: docs/c/safety.md
 msgid "The transport's `close` is called."
-msgstr ""
+msgstr "トランスポートの `close` が呼び出されます。"
 
 #: docs/c/safety.md
 msgid "A `kmip_async_pool` from `kmip_async_pool_over`"
-msgstr ""
+msgstr "`kmip_async_pool_over` による `kmip_async_pool`"
 
 #: docs/c/safety.md
 msgid "As any `kmip_async_pool`; the transport's `close` is called, unless it was."
-msgstr ""
+msgstr "ほかの `kmip_async_pool` と同じです。トランスポートの `close` は、まだ呼び出されていなければ呼び出されます。"
 
 #: docs/c/safety.md
 msgid "Its connections are closed, and the clients it lent: each is still to be freed, before or after."
-msgstr ""
+msgstr "その接続と、貸し出したクライアントが閉じられます。それぞれのクライアントは、前か後に、まだ解放する必要があります。"
 
 #: docs/c/safety.md
 msgid "It waits until every request has been answered and its function has returned, then closes the connections and stops its thread."
-msgstr ""
+msgstr "すべてのリクエストに応答があり、その関数が戻るまで待ち、その後に接続を閉じ、スレッドを止めます。"
 
 #: docs/c/safety.md
 msgid "It stops listening. A thread inside `kmip_listener_accept` with it is interrupted (`KMIP_STATUS_LISTENER_CLOSED`), and the free waits for that call to return; no thread may start one after the free. A connection it accepted is separate, and lives on."
-msgstr ""
+msgstr "待ち受けをやめます。それを使って `kmip_listener_accept` の中にいるスレッドは中断され（`KMIP_STATUS_LISTENER_CLOSED`）、解放はその呼び出しが戻るのを待ちます。解放の後に始めるスレッドがあってはなりません。受け入れた接続は別のもので、存在し続けます。"
 
 #: docs/c/safety.md
 msgid "Nothing is sent. A batch is sent through its client, so the client is freed after the last use of the batch."
-msgstr ""
+msgstr "何も送信されません。バッチはクライアントを通して送信されるので、クライアントは、バッチを最後に使った後に解放します。"
 
 #: docs/c/safety.md
 msgid "A response, a `kmip_buffer`"
-msgstr ""
+msgstr "レスポンス、`kmip_buffer`"
 
 #: docs/c/safety.md
 msgid "The bytes are overwritten with zeros, then freed ([below](1))."
-msgstr ""
+msgstr "バイト列はゼロで上書きされ、その後に解放されます（[下記](1)）。"
 
 #: docs/c/safety.md
 msgid "The order that is always right is the reverse of the order things were made in. A program that ends without freeing anything closes its sockets as any process does; the server sees the connection end."
-msgstr ""
+msgstr "常に正しい順序は、作った順の逆です。何も解放せずに終わるプログラムは、ほかのプロセスと同じようにソケットを閉じます。サーバーからは、接続が終わったと見えます。"
 
 #: docs/c/safety.md
 msgid "Everything read from the network is bounded, and what is wrong with it becomes a status:"
-msgstr ""
+msgstr "ネットワークから読み取るすべてのものに上限があり、誤りはステータスになります。"
 
 #: docs/c/safety.md
 msgid "A response larger than `max_message_size` (16 MiB) or nested deeper than `max_depth` (64 levels) is refused before memory is set aside for it. No depth above 128 is accepted, whatever `max_depth` says, so that a message cannot overflow the stack that reads it. A thread that calls the library should have 320 KB of stack free ([what each call uses](1)); on Windows the functions commit them."
-msgstr ""
+msgstr "`max_message_size`（16 MiB）を超える、または `max_depth`（64 階層）より深くネストしたレスポンスは、そのためのメモリを確保する前に拒否されます。メッセージが、それを読み取るスタックをあふれさせることがないように、`max_depth` の指定にかかわらず、128 を超える深さは受け付けません。ライブラリを呼び出すスレッドには、320 KB のスタックの空きが必要です（[それぞれの呼び出しが使う量](1)）。Windows では、関数がそれをコミットします。"
 
 #: docs/c/safety.md
 msgid "A response that is not valid KMIP is `KMIP_STATUS_INVALID_RESPONSE`, never skipped over in silence."
-msgstr ""
+msgstr "有効な KMIP ではないレスポンスは`KMIP_STATUS_INVALID_RESPONSE` になり、黙って読み飛ばされることは決してありません。"
 
 #: docs/c/safety.md
 msgid "The server's certificate is verified, and its name, unless the program sets `insecure_skip_verification`."
-msgstr ""
+msgstr "プログラムが `insecure_skip_verification` を設定しない限り、サーバーの証明書とその名前は検証されます。"
 
 #: docs/c/safety.md
 msgid "The parsers are the Rust library's, and are fuzzed ([what is read from the network](1))."
-msgstr ""
+msgstr "パーサーは Rust ライブラリのもので、ファジングしています（[ネットワークから読み取るもの](1)）。"
 
 #: docs/c/safety.md
 msgid "What a program can make the library do"
-msgstr ""
+msgstr "プログラムがライブラリに起こしうること"
 
 #: docs/c/safety.md
 msgid "The library checks what it can of what it is given: a null pointer where one is required, a structure whose `size` is not set, text that is not UTF-8 and a number that names nothing are `KMIP_STATUS_INVALID_ARGUMENT`, not a crash. A function that sends checks all of them, the places for its answer too, before anything is sent: such a refusal never leaves a request half done on the server."
-msgstr ""
+msgstr "ライブラリは、渡されたもののうち検査できるものを検査します。必須のところの null ポインター、`size` を設定していない構造体、UTF-8 ではないテキスト、何も示さない番号は、クラッシュではなく `KMIP_STATUS_INVALID_ARGUMENT` になります。送信する関数は、レスポンスを入れる場所も含めて、何かを送信する前にすべてを検査します。そのような拒否によって、リクエストがサーバーで途中まで行われることは決してありません。"
 
 #: docs/c/safety.md
 msgid "A panic inside the library (a defect) never reaches the program: every function of the header runs inside a guard that catches it, and returns what that function returns when it has nothing to work on."
-msgstr ""
+msgstr "ライブラリの中のパニック（欠陥）が、プログラムに届くことは決してありません。ヘッダーのすべての関数は、パニックを捕捉するガードの中で動作し、扱うものがないときにその関数が返すものを返します。"
 
 #: docs/c/safety.md
 msgid "The function returns"
-msgstr ""
+msgstr "関数が返すもの"
 
 #: docs/c/safety.md
 msgid "After a panic"
-msgstr ""
+msgstr "パニックの後"
 
 #: docs/c/safety.md
 msgid "`KMIP_STATUS_INTERNAL`, with an error object (if `error` is not null) whose message says that the library panicked."
-msgstr ""
+msgstr "`KMIP_STATUS_INTERNAL` と、（`error` が null でなければ）ライブラリがパニックを起こしたことをメッセージが示すエラーオブジェクト。"
 
 #: docs/c/safety.md
 msgid "A pointer (a handle, a text, an item)"
-msgstr ""
+msgstr "ポインター（ハンドル、テキスト、アイテム）"
 
 #: docs/c/safety.md
 msgid "A number, a `bool`, a `kmip_bytes`"
-msgstr ""
+msgstr "数値、`bool`、`kmip_bytes`"
 
 #: docs/c/safety.md
 msgid "0, `false`, no bytes."
-msgstr ""
+msgstr "0、`false`、バイトなし。"
 
 #: docs/c/safety.md
 msgid "Nothing (a `_free`, `kmip_reply_set`...)"
-msgstr ""
+msgstr "なし（`_free`、`kmip_reply_set` など）"
 
 #: docs/c/safety.md
 msgid "It returns. What it had not done yet is not done: a `_free` leaves the rest of its object unfreed, never freed twice."
-msgstr ""
+msgstr "戻ります。まだ行っていなかったことは、行われません。`_free` は、オブジェクトの残りを解放しないままにしますが、2 回解放することは決してありません。"
 
 #: docs/c/safety.md
 msgid "A request given to the asynchronous pool"
-msgstr ""
+msgstr "非同期プールに渡したリクエスト"
 
 #: docs/c/safety.md
 msgid "Its completion function is called with `KMIP_STATUS_INTERNAL`."
-msgstr ""
+msgstr "完了関数が `KMIP_STATUS_INTERNAL` とともに呼び出されます。"
 
 #: docs/c/safety.md
 msgid "The panic's own message goes to standard error, as Rust prints it. The object the function was working on may be left half changed: free it and make it again."
-msgstr ""
+msgstr "パニック自体のメッセージは、Rust が表示するとおりに、標準エラーに渡ります。関数が扱っていたオブジェクトは、途中まで変更された状態で残ることがあります。解放し、もう一度作ってください。"
 
 #: docs/c/safety.md
 msgid "It cannot check the rest, and this is where a C program can break it:"
-msgstr ""
+msgstr "残りは検査できません。C のプログラムは、次のことでライブラリを壊せます。"
 
 #: docs/c/safety.md
 msgid "A pointer that is not null and does not point to what the function expects, or a `len` or `count` larger than what is there."
-msgstr ""
+msgstr "null ではなく、関数の求めるものを指していないポインター、または、そこにあるものより大きい `len` や `count`。"
 
 #: docs/c/safety.md
 msgid "An object used after it was freed, or freed twice."
-msgstr ""
+msgstr "解放した後に使う、または 2 回解放するオブジェクト。"
 
 #: docs/c/safety.md
 msgid "A handle or a request structure used by two threads at once."
-msgstr ""
+msgstr "2 つのスレッドが同時に使う、ハンドルまたはリクエストの構造体。"
 
 #: docs/c/safety.md
 msgid "A `response` argument that is not the response structure of that operation. `kmip_send` and the functions like it take `void *`, and trust the operation number; the functions named after the operation are checked by the compiler."
-msgstr ""
+msgstr "その操作のレスポンスの構造体ではない `response` の引数。`kmip_send` と、それに類する関数は `void *` を受け取り、操作の番号を信頼します。操作の名前が付いた関数は、コンパイラーが検査します。"
 
 #: docs/c/safety.md
 msgid "[Memory](1) says which tools find these."
-msgstr ""
+msgstr "これらをどのツールが見つけるかは、[メモリ](1)にあります。"
 
 #: docs/c/safety.md
 msgid "The full account, with what is not erased, is [secrets.md](1). What a C program should know:"
-msgstr ""
+msgstr "消去されないものも含む全体の説明は、[secrets.md](1) にあります。C のプログラムが知っておくべきこと:"
 
 #: docs/c/safety.md
 msgid "**In memory.** The library overwrites with zeros what it allocated for key material, passwords and the data of cryptographic operations, when the response or the `kmip_buffer` that holds them is freed. It does not erase what `kmip_string_free` frees. What the program holds itself (the buffers it filled a request from, a copy of a field) is the program's to erase; the library copies what it is given and erases its own copy."
-msgstr ""
+msgstr "**メモリの中。** ライブラリは、鍵マテリアル、パスワード、暗号の操作のデータのために割り当てたものを、それを持つレスポンスまたは `kmip_buffer` が解放されるときに、ゼロで上書きします。`kmip_string_free` が解放するものは消去しません。プログラム自身が持つもの（リクエストに値を入れたバッファー、フィールドのコピー）を消去するのは、プログラムの責任です。ライブラリは、渡されたものをコピーし、自身のコピーを消去します。"
 
 #: docs/c/safety.md
 msgid "**In text.** A trace event, `kmip_request_preview` and `kmip_item_describe` show every Byte String and Big Integer as its size, and hide passwords. Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item."
-msgstr ""
+msgstr "**テキストの中。** トレースのイベント、`kmip_request_preview`、`kmip_item_describe` は、すべての Byte String と Big Integer をサイズだけで示し、パスワードを隠します。名前と識別子は示されます。テキストは 1 行に収まります。改行などの制御文字はエスケープして書かれるので（`\\n`）、テキストが別のアイテムに見えることはありません。"
 
 #: docs/c/safety.md
 msgid "**Complete, on purpose.** `raw_ttlv`, `raw_json` and `raw_xml` of a response, and what `kmip_item_encode` writes, have everything in them. So do `kmip_error_unread_answer` and `kmip_error_unread_answer_text`, when the program asked for an answer that cannot be read to be kept (`keep_unread_answer`, off by default): they are erased when the error is freed, and never in `kmip_error_message`, the hint, the detail, a trace or the library's logs, which show messages as a trace does ([diagnostics](1))."
-msgstr ""
+msgstr "**意図的に完全なもの。** レスポンスの `raw_ttlv`、`raw_json`、`raw_xml` と、`kmip_item_encode` が書くものには、すべてが入っています。読み取れないレスポンスを保持するようプログラムが求めた場合（`keep_unread_answer`、デフォルトでは無効）の、`kmip_error_unread_answer` と `kmip_error_unread_answer_text` も同じです。これらはエラーを解放するときに消去され、`kmip_error_message`、ヒント、詳細、トレース、またはトレースと同じ形でメッセージを示すライブラリのログに現れることは決してありません（[診断](1)）。"
 
 #: docs/c/stability.md
 msgid "Stability of the C ABI"
-msgstr ""
+msgstr "C ABI の安定性"
 
 #: docs/c/stability.md
 msgid "Part of the [C guide](1). What can be relied on today, what can change, and how the header was written to grow. The project's releases and the promises that hold for every language are in [governance](2)."
-msgstr ""
+msgstr "[C のガイド](1)の一部です。今日頼れるもの、変わる可能性のあるもの、ヘッダーが拡張のためにどう書かれているかを説明します。プロジェクトのリリースと、すべての言語に共通の約束は、[ガバナンス](2)にあります。"
 
 #: docs/c/stability.md
 msgid "`1.5.1`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
-msgstr ""
+msgstr "`1.5.1`: `kmip_library_version()` と、`kmipkit.pc` の `Version`。独自の系列で、`c-vX.Y.Z` としてリリースされます（[リリース](1)）。"
 
 #: docs/c/stability.md
 msgid "ABI"
-msgstr ""
+msgstr "ABI"
 
 #: docs/c/stability.md
 msgid "`2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_abi_version()` in the library."
-msgstr ""
+msgstr "1.5.0 以降は `2`、それより前は `1`: `kmipkit.h` の `KMIP_ABI_VERSION` と、ライブラリの `kmip_abi_version()`。"
 
 #: docs/c/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, [`v1.5.1`](1). 1.5.0 and 1.5.1 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
-msgstr ""
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1、[`v1.5.1`](1)。1.5.0 と 1.5.1 は ABI 2、それより前は ABI 1 です。CI がビルドします: ヘッダー、共有ライブラリと静的ライブラリ、`kmipkit.pc` を、チェックサム、SBOM、来歴とともに持つ、プラットフォームごとのアーカイブ（[リリースの内容](2)）。クローンからライブラリをビルドすることもできます（[ビルド](3)）。システムのパッケージはありません。"
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
@@ -8003,103 +8003,103 @@ msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1): リリースごとに 1 つの�
 
 #: docs/c/stability.md
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. 1.5.0 is the one exception ([why](2), [what to change](3))."
-msgstr ""
+msgstr "下の ABI の番号と、セマンティックバージョニングです。1.0.0 以降、プログラムを、API（名前、関数が行うこと）または ABI について壊すのは、MAJOR バージョンだけです（[バージョン番号の意味](1)）。非推奨になったものは、取り除く 1 つ前の MINOR で知らせます。唯一の例外は 1.5.0 です（[理由](2)、[変更するもの](3)）。"
 
 #: docs/c/stability.md
 msgid "The ABI number"
-msgstr ""
+msgstr "ABI の番号"
 
 #: docs/c/stability.md
 msgid "`KMIP_ABI_VERSION` is the version of the binary interface the header describes, and `kmip_abi_version()` that of the library that runs. They are integers, and **the number changes only when a program compiled against the older header could misbehave with the newer library**: a function removed or with another signature, a structure changed other than by a field added at the end of one that starts with `size` (every structure a pointer is passed to does, but `kmip_sealed_info`), a number of `kmipkit.h` changed. Adding a function, a status, a constant or such a field keeps it. The rule in full is in [releases](1), and the reasons in [decision 0021](2)."
-msgstr ""
+msgstr "`KMIP_ABI_VERSION` は、ヘッダーが記述するバイナリインターフェイスのバージョンで、`kmip_abi_version()` は、動作しているライブラリのものです。どちらも整数で、**番号が変わるのは、古いヘッダーでコンパイルしたプログラムが、新しいライブラリで正しく動作しない可能性がある場合だけです**: 取り除かれたかシグネチャが変わった関数、`size` で始まる構造体（`kmip_sealed_info` を除き、ポインターを渡すすべての構造体）の終わりにフィールドを加えること以外の方法で変わった構造体、変わった `kmipkit.h` の番号。関数、ステータス、定数、またはそのようなフィールドの追加では変わりません。規則の全体は[リリース](1)に、理由は[決定 0021](2) にあります。"
 
 #: docs/c/stability.md
 msgid "A program can check it before anything else:"
-msgstr ""
+msgstr "プログラムは、ほかの何よりも先に確認できます。"
 
 #: docs/c/stability.md
 msgid "A program of ABI *N* runs with a library of ABI *N* that is the release its header came from or newer. On a 32-bit system, which the library is not released for, only with the library of the same release ([why](1)). An older library of the same ABI may lack a function the program calls (the loader refuses to start it) or not know a field it sets ([what it does then](2))."
-msgstr ""
+msgstr "ABI *N* のプログラムは、ヘッダーの元になったリリースか、それより新しい、ABI *N* のライブラリで動作します。ライブラリをリリースしていない 32 ビットのシステムでは、同じリリースのライブラリだけです（[理由](1)）。同じ ABI のより古いライブラリには、プログラムが呼び出す関数がないか（ローダーが起動を拒否します）、設定するフィールドを知らないことがあります（[その場合の動作](2)）。"
 
 #: docs/c/stability.md
 msgid "The installed shared library is named for the ABI: `make install` puts the library in `libkmipkit_c.so.2`, which is also its soname, with `libkmipkit_c.so` as a link to it (on macOS, `libkmipkit_c.2.dylib`). A program linked against it asks the system's loader for `libkmipkit_c.so.2`, so it never gets a library of another ABI; two releases of one ABI replace each other."
-msgstr ""
+msgstr "インストールした共有ライブラリの名前には、ABI が入ります。`make install` は、ライブラリを `libkmipkit_c.so.2` に置きます。これは soname でもあり、`libkmipkit_c.so` はそれへのリンクです（macOS では `libkmipkit_c.2.dylib`）。それにリンクしたプログラムは、システムのローダーに `libkmipkit_c.so.2` を求めるので、別の ABI のライブラリを使うことは決してありません。同じ ABI の 2 つのリリースは、互いに置き換えます。"
 
 #: docs/c/stability.md
 msgid "What holds the number: `cargo xtask ffi` writes the interface as a list to `crates/kmipkit-ffi/abi.txt` (CI fails if it is not current, so every change of the ABI shows in review), and the release of the C library fails if that list breaks the one of the last release under the same number (`cargo xtask ffi --since`). The Java, C#, C++, Python, Go and Node.js bindings refuse a library of another ABI ([configuration](1))."
-msgstr ""
+msgstr "番号を守るもの: `cargo xtask ffi` は、インターフェイスの一覧を `crates/kmipkit-ffi/abi.txt` に書きます（最新でなければ CI が失敗するので、ABI のすべての変更がレビューに現れます）。C ライブラリのリリースは、その一覧が、同じ番号の最後のリリースのものを壊していると失敗します（`cargo xtask ffi --since`）。Java、C#、C++、Python、Go、Node.js のバインディングは、別の ABI のライブラリを拒否します（[設定](1)）。"
 
 #: docs/c/stability.md
 msgid "The numbers of the statuses 1 to 15"
-msgstr ""
+msgstr "ステータス 1 から 15 の番号"
 
 #: docs/c/stability.md
 msgid "They are the numbers of the kinds of error of the library: never changed, never used again; a new kind gets the next number ([decision 0018](1)). A test holds the list."
-msgstr ""
+msgstr "ライブラリのエラーの種類の番号です。決して変わらず、再利用もされません。新しい種類には、次の番号が付きます（[決定 0018](1)）。テストが一覧を保持しています。"
 
 #: docs/c/stability.md
 msgid "Which status comes from where (`kmip_status_origin`)"
-msgstr ""
+msgstr "どのステータスがどこから来るか（`kmip_status_origin`）"
 
 #: docs/c/stability.md
 msgid "Part of the interface, as the numbers are ([decision 0032](1)). The words of a message, a hint, a detail or a line of the logs are not: they change between versions. Decide by the status and the result reason."
-msgstr ""
+msgstr "番号と同じように、インターフェイスの一部です（[決定 0032](1)）。メッセージ、ヒント、詳細、ログの行の文面は含まれず、バージョンによって変わります。ステータスと Result Reason で判断してください。"
 
 #: docs/c/stability.md
 msgid "The numbers and names of the constants of `kmipkit_constants.h`"
-msgstr ""
+msgstr "`kmipkit_constants.h` の定数の番号と名前"
 
 #: docs/c/stability.md
 msgid "They are KMIP's: generated from the tables of the specification, and named as it names them ([codegen.md](1)). They change only if the specification does."
-msgstr ""
+msgstr "KMIP のものです。仕様の表から生成され、仕様と同じ名前です（[codegen.md](1)）。変わるのは、仕様が変わる場合だけです。"
 
 #: docs/c/stability.md
 msgid "The header and the library agree"
-msgstr ""
+msgstr "ヘッダーとライブラリの一致"
 
 #: docs/c/stability.md
 msgid "Both are generated from the same Rust source by `cargo xtask ffi`, and CI fails if the committed headers are not what it generates."
-msgstr ""
+msgstr "どちらも、`cargo xtask ffi` が同じ Rust のソースから生成します。コミットされたヘッダーが生成されるものと異なれば、CI が失敗します。"
 
 #: docs/c/stability.md
 msgid "The header is valid C99 and C++11"
-msgstr ""
+msgstr "ヘッダーが有効な C99 と C++11 であること"
 
 #: docs/c/stability.md
 msgid "The tests compile it as C11, C++11 and C++17, with every warning an error. As C99 it was compiled by hand (`-std=c99 -Wpedantic`); no test does it."
-msgstr ""
+msgstr "テストは、すべての警告をエラーとして、C11、C++11、C++17 としてコンパイルします。C99 としては手作業でコンパイルしました（`-std=c99 -Wpedantic`）。それを行うテストはありません。"
 
 #: docs/c/stability.md
 msgid "What holds from the first release"
-msgstr ""
+msgstr "最初のリリースから成り立つこと"
 
 #: docs/c/stability.md
 msgid "What [decision 0019](1) planned, kept by the ABI number: within one ABI,"
-msgstr ""
+msgstr "[決定 0019](1) が計画し、ABI の番号が守るもの。1 つの ABI の中では、"
 
 #: docs/c/stability.md
 msgid "the numbers of the statuses and of the constants never change;"
-msgstr ""
+msgstr "ステータスと定数の番号は、決して変わりません。"
 
 #: docs/c/stability.md
 msgid "a function keeps its name and its signature;"
-msgstr ""
+msgstr "関数の名前とシグネチャは、変わりません。"
 
 #: docs/c/stability.md
 msgid "a structure only grows at its end, past the padding it had there, and only one that starts with `size` (every structure a pointer is passed to but `kmip_sealed_info`; that one and the values inside a structure, `kmip_bytes`, `kmip_id`, `kmip_data` and the lists, never change)."
-msgstr ""
+msgstr "構造体は、それまでのパディングより後の、終わりにだけ増えます。増えるのは `size` で始まるものだけです（`kmip_sealed_info` を除き、ポインターを渡すすべての構造体。それと、構造体の中の値である `kmip_bytes`、`kmip_id`、`kmip_data`、リストは、決して変わりません）。"
 
 #: docs/c/stability.md
 msgid "**Functions are added, not changed.** A new function is a MINOR release of the same ABI, as `kmip_openssl_version()` in 1.1.0: a program that calls it needs that release or a newer one."
-msgstr ""
+msgstr "**関数は追加され、変更されません。** 1.1.0 の `kmip_openssl_version()` のように、新しい関数は、同じ ABI の MINOR リリースです。それを呼び出すプログラムには、そのリリースか、より新しいものが必要です。"
 
 #: docs/c/stability.md
 msgid "**Structures start with their size.** Every request, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor` (each element of a list of them too), `kmip_cryptographic_parameters`, `kmip_cosmian_certificate_attributes`, `kmip_transfer_options`, `kmip_probe_options` and the structures of functions, `kmip_transport`, `kmip_async_transport` and `kmip_handler`, has `size` as its first field, set by its `_INIT` macro. The library reads only as many bytes as `size` says and takes the rest as zero, and zero always means \"not given\". So a field added at the end of one of these structures does not break a program compiled before it existed."
-msgstr ""
+msgstr "**構造体はサイズから始まります。** すべてのリクエスト、`kmip_options`、`kmip_listener_options`、`kmip_call`、`kmip_naming`、`kmip_settings`、`kmip_retry`、`kmip_vendor`（リストの各要素も）、`kmip_cryptographic_parameters`、`kmip_cosmian_certificate_attributes`、`kmip_transfer_options`、`kmip_probe_options` と、関数の構造体 `kmip_transport`、`kmip_async_transport`、`kmip_handler` の最初のフィールドは `size` で、`_INIT` マクロが設定します。ライブラリは、`size` が示すバイト数だけを読み取り、残りをゼロとみなします。ゼロは常に「指定なし」を意味します。そのため、これらの構造体の終わりに加えたフィールドが、それより前にコンパイルしたプログラムを壊すことはありません。"
 
 #: docs/c/stability.md
 msgid "The other way round, a program built with a newer header than the library that runs: a field the library does not know and the program set is refused (`KMIP_STATUS_INVALID_ARGUMENT`, \"... sets a field this library does not know\"), and one left at zero costs nothing."
-msgstr ""
+msgstr "逆に、動作しているライブラリより新しいヘッダーでビルドしたプログラムでは、ライブラリが知らず、プログラムが設定したフィールドは拒否され（`KMIP_STATUS_INVALID_ARGUMENT`、「... sets a field this library does not know」）、ゼロのままのフィールドには何の影響もありません。"
 
 #: docs/c/stability.md
 msgid "**So do the structures the library writes into.** Every response (`size`, then `owner`) and `kmip_buffer` start from their `_INIT` macro too (`KMIP_GET_RESPONSE_INIT`, `KMIP_BUFFER_INIT`). The library writes only the fields that fit in `size` and leaves every byte past it alone, so a response that gains a field, as responses do when KMIP adds one, does not write past the end of the shorter structure of a program compiled before. A `size` of 0 (what `= {0}` leaves) or one too small for what must be written is refused with `KMIP_STATUS_INVALID_ARGUMENT`, and nothing is written; for a response, nothing is sent either. The structures the library makes and lends, `kmip_event`, `kmip_error_values`, `kmip_profile_entry`, `kmip_vendor_entry`, `kmip_transferred_object`, `kmip_probe_finding`, `kmip_probe_observation`, `kmip_probe_object` and `kmip_probe_lost` (and a response given to a completion), have their `size` set by the library (and `kmip_profile_identity`, which the program starts from `KMIP_PROFILE_IDENTITY_INIT` and the library fills as a response): a program reads a field added later only if `size` reaches it ([decision 0023](1))."
@@ -8107,35 +8107,35 @@ msgstr ""
 
 #: docs/c/stability.md
 msgid "**Statuses can be added.** A program should treat a status it does not know as a failure about which nothing is known ([errors](1))."
-msgstr ""
+msgstr "**ステータスは追加されることがあります。** プログラムは、知らないステータスを、何も分からない失敗として扱うべきです（[エラー](1)）。"
 
 #: docs/c/stability.md
 msgid "**Constants can be added**, as KMIP adds tags and values. A field of a response can hold a number the header the program was compiled with has no name for."
-msgstr ""
+msgstr "KMIP がタグと値を加えるように、**定数は追加されることがあります**。レスポンスのフィールドが、プログラムをコンパイルしたヘッダーに名前のない番号を持つことがあります。"
 
 #: docs/c/stability.md
 msgid "**Events can be added.** A trace function should ignore a `kind` it does not know."
-msgstr ""
+msgstr "**イベントは追加されることがあります。** トレース関数は、知らない `kind` を無視するべきです。"
 
 #: docs/c/stability.md
 msgid "**The asynchronous pool and the probe are optional.** A library built without the first has none of the `kmip_async_*` functions, and a program that includes the header then defines `KMIP_NO_ASYNC`; without the second, none of `kmip_probe_*`, and the program defines `KMIP_NO_PROBE` ([building](1))."
-msgstr ""
+msgstr "**非同期プールとプローブは任意です。** 前者を除いてビルドしたライブラリに `kmip_async_*` 関数はなく、その場合、ヘッダーをインクルードするプログラムは `KMIP_NO_ASYNC` を定義します。後者を除いたものに `kmip_probe_*` はなく、プログラムは `KMIP_NO_PROBE` を定義します（[ビルド](1)）。"
 
 #: docs/c/stability.md
 msgid "**The format of a server profile file is settled**: a file with `format: 1` will be read the same way by every later version ([format](1)). A new format would not be a change of the ABI number: the functions stay."
-msgstr ""
+msgstr "**サーバープロファイルのファイル形式は確定しています**: `format: 1` のファイルは、以後のすべてのバージョンが同じように読み取ります（[形式](1)）。新しい形式が加わっても、関数はそのままなので、ABI の番号は変わりません。"
 
 #: docs/c/stability.md
 msgid "**The texts of the probe are for people.** Of what [the probe](1) gives, decide by the numbers of an outcome, of what remains and of the exit, and by the names in `setting` and `value`. Its texts, its report and what its command prints change between versions ([what can change](2))."
-msgstr ""
+msgstr "**プローブのテキストは人のためのものです。** [プローブ](1)が返すもののうち、結果、残っているもの、終了の番号と、`setting` と `value` の名前で判断してください。テキスト、レポート、コマンドが表示するものは、バージョンによって変わります（[変わる可能性のあるもの](2)）。"
 
 #: docs/c/stability.md
 msgid "What is not protected today"
-msgstr ""
+msgstr "今日、保護されていないもの"
 
 #: docs/c/stability.md
 msgid "Two things do not have what the structures above have:"
-msgstr ""
+msgstr "2 つのものには、上の構造体にあるものがありません。"
 
 #: docs/c/stability.md
 msgid "**The values inside a structure** (`kmip_bytes`, `kmip_id`, `kmip_data`, `kmip_u32_list` and the other lists) have no `size`. They are held by value inside a structure that has one, so a field added to one would move every field after it: a size of their own would not help. They are fixed; a change to one is a change of the ABI number."
@@ -8143,291 +8143,291 @@ msgstr ""
 
 #: docs/c/stability.md
 msgid "**The `static inline` functions of `kmipkit_operations.h`** are compiled into the program. They only call `kmip_send`, `kmip_batch_add`, `kmip_batch_get` and `kmip_async_send` with the number of the operation, so they do not add to what can break."
-msgstr ""
+msgstr "**`kmipkit_operations.h` の `static inline` 関数** は、プログラムの中にコンパイルされます。操作の番号を渡して `kmip_send`、`kmip_batch_add`、`kmip_batch_get`、`kmip_async_send` を呼び出すだけなので、壊れる可能性のあるものは増えません。"
 
 #: docs/c/stability.md
 msgid "Between two commits of `main` the ABI may break more than once before the number moves (it moves once per release). A program built from a clone is still best compiled against the headers of the same commit as the library it runs with."
-msgstr ""
+msgstr "`main` の 2 つのコミットの間では、番号が変わる前に、ABI が 2 回以上壊れることがあります（番号が変わるのは、リリースごとに 1 回です）。クローンからビルドするプログラムは、引き続き、動作させるライブラリと同じコミットのヘッダーでコンパイルするのが最善です。"
 
 #: docs/c/stability.md
 msgid "From one release to the next:"
-msgstr ""
+msgstr "あるリリースから次のリリースへ:"
 
 #: docs/c/stability.md
 msgid "Write down the version you have (`kmip_library_version()`), or, for a build from a clone, the commit (`git rev-parse HEAD`)."
-msgstr ""
+msgstr "使っているバージョン（`kmip_library_version()`）、またはクローンからのビルドではコミット（`git rev-parse HEAD`）を書き留めてください。"
 
 #: docs/c/stability.md
 msgid "To move, read what changed: the sections of [`CHANGELOG.md`](1) between the two versions, which say what breaks a program under *Changed* and *Removed*, and whether the ABI number moved. Between two commits of `main`, its **Unreleased** section and `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone."
-msgstr ""
+msgstr "移るには、何が変わったかを読んでください: 2 つのバージョンの間の [`CHANGELOG.md`](1) の節です。プログラムを壊すものは *Changed* と *Removed* に、ABI の番号が変わったかどうかも、そこにあります。`main` の 2 つのコミットの間では、その **Unreleased** の節と、クローンでの `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` です。"
 
 #: docs/c/stability.md
 msgid "See whether the binary interface broke: the release's `KMIP_ABI_VERSION` says it. Between two commits, keep the `abi.txt` of the old one and run `cargo xtask ffi --since <that abi.txt>` in the new one; it names every function and structure that changed in a way an older program would notice."
-msgstr ""
+msgstr "バイナリインターフェイスが壊れたかどうかを確認してください: リリースの `KMIP_ABI_VERSION` で分かります。2 つのコミットの間では、古いコミットの `abi.txt` を残しておき、新しいコミットで `cargo xtask ffi --since <that abi.txt>` を実行してください。古いプログラムに影響する形で変わった、すべての関数と構造体の名前が示されます。"
 
 #: docs/c/stability.md
 msgid "Build the program again, against the headers of the library it runs with: the same release's archive, or the same commit. The compiler finds what was renamed or changed its signature. What it cannot find is a change of behaviour, and those are the entries to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "動作させるライブラリのヘッダー（同じリリースのアーカイブ、または同じコミット）で、プログラムをもう一度ビルドしてください。名前またはシグネチャが変わったものは、コンパイラーが見つけます。見つけられないのは動作の変更で、読むべきなのは、その項目です: デフォルト、何を再試行するか、何を検査するか。"
 
 #: docs/c/stability.md
 msgid "A program that keeps the library behind a few functions of its own has one place to change ([leaving](1))."
-msgstr ""
+msgstr "ライブラリを少数の独自の関数の後ろに置いたプログラムなら、変更する場所は 1 か所で済みます（[離れるとき](1)）。"
 
 #: docs/c/stability.md
 msgid "The header has every operation, field, tag and value of KMIP 2.0, 2.1 and 3.0. KMIP 3.0 is still a draft at OASIS: what the library has of it follows the draft, and will follow the standard if it changes, which can change names and numbers of what only 3.0 has."
-msgstr ""
+msgstr "ヘッダーには、KMIP 2.0、2.1、3.0 のすべての操作、フィールド、タグ、値があります。KMIP 3.0 は、OASIS ではまだドラフトです。ライブラリの対応はドラフトに従っていて、標準が変わればそれに従います。その場合、3.0 だけにあるものの名前と番号が変わることがあります。"
 
 #: docs/c/stability.md
 msgid "Platforms and compilers"
-msgstr ""
+msgstr "プラットフォームとコンパイラー"
 
 #: docs/c/stability.md
 msgid "What is built and tested, and where, is in [platforms](1); what a program needs is in [building](2)."
-msgstr ""
+msgstr "何をどこでビルドし、テストしているかは[プラットフォーム](1)に、プログラムに必要なものは[ビルド](2)にあります。"
 
 #: docs/c/stability.md
 msgid "A package for a system or for a C package manager (vcpkg, Conan); a CMake package to find the library with (`pkg-config` is what there is)."
-msgstr ""
+msgstr "システムまたは C のパッケージマネージャー（vcpkg、Conan）のためのパッケージ。ライブラリを見つけるための CMake のパッケージ（あるのは `pkg-config` です）。"
 
 #: docs/c/stability.md
 msgid "A symbol version script, or a way to have two versions of the library in one process."
-msgstr ""
+msgstr "シンボルバージョンのスクリプト、または 1 つのプロセスにライブラリの 2 つのバージョンを置く方法。"
 
 #: docs/c/bindings.md
 msgid "For binding authors"
-msgstr ""
+msgstr "バインディングの作者向け"
 
 #: docs/c/bindings.md
 msgid "Part of the [C guide](1). What a person who writes a binding of KMIPKit for another language needs to know of the ABI, beyond what a C programmer does."
-msgstr ""
+msgstr "[C のガイド](1)の一部です。別の言語のための KMIPKit のバインディングを書く人が、C のプログラマーが知ることのほかに、ABI について知る必要のあることを説明します。"
 
 #: docs/c/bindings.md
 msgid "Six bindings are built this way in this repository. They are the models to read:"
-msgstr ""
+msgstr "このリポジトリでは、6 つのバインディングがこの方法で作られています。読むべき手本です。"
 
 #: docs/c/bindings.md
 msgid "Reaches C through"
-msgstr ""
+msgstr "C への到達方法"
 
 #: docs/c/bindings.md
 msgid "`[LibraryImport]` P/Invoke"
-msgstr ""
+msgstr "`[LibraryImport]` による P/Invoke"
 
 #: docs/c/bindings.md
 msgid "The header itself"
-msgstr ""
+msgstr "ヘッダー自体"
 
 #: docs/c/bindings.md
 msgid "Why they are shaped as they are is in [decision 0020](1)."
-msgstr ""
+msgstr "なぜこの形なのかは、[決定 0020](1) にあります。"
 
 #: docs/c/bindings.md
 msgid "The rule they share: **a binding is on the C ABI and nothing else.** It does not read the Rust crate or reimplement any of it. What the ABI cannot do is added to the ABI, for every language."
-msgstr ""
+msgstr "共通の規則: **バインディングは C ABI の上だけに作ります。** Rust のクレートを読むことも、その一部を作り直すこともしません。ABI にできないことは、すべての言語のために ABI に追加します。"
 
 #: docs/c/bindings.md
 msgid "`libkmipkit_c.so` (Linux), `libkmipkit_c.dylib` (macOS), `kmipkit_c.dll` (Windows). Installed, a program asks the loader for `libkmipkit_c.so.2` (macOS: `libkmipkit_c.2.dylib`): the number is the ABI ([building](1))."
-msgstr ""
+msgstr "`libkmipkit_c.so`（Linux）、`libkmipkit_c.dylib`（macOS）、`kmipkit_c.dll`（Windows）。インストールすると、プログラムはローダーに `libkmipkit_c.so.2`（macOS: `libkmipkit_c.2.dylib`）を求めます。番号は ABI です（[ビルド](1)）。"
 
 #: docs/c/bindings.md
 msgid "`kmip_abi_version()` returns the number of the binary interface of the library: `KMIP_ABI_VERSION` in the header, today `2`. A binding records the number it was generated for and refuses a library of another when it loads it, as the six bindings do ([the ABI](1))."
-msgstr ""
+msgstr "`kmip_abi_version()` は、ライブラリのバイナリインターフェイスの番号を返します。ヘッダーの `KMIP_ABI_VERSION` で、今日は `2` です。バインディングは、生成したときの番号を記録し、6 つのバインディングと同じように、読み込むときに別の番号のライブラリを拒否します（[ABI](1)）。"
 
 #: docs/c/bindings.md
 msgid "Symbols"
-msgstr ""
+msgstr "シンボル"
 
 #: docs/c/bindings.md
 msgid "Plain C names, `kmip_*`, exported without decoration. [`abi.txt`](1) lists every one in its `function` lines; its `function-type` lines are the eight function-pointer types of the header."
-msgstr ""
+msgstr "単純な C の名前 `kmip_*` で、装飾なしでエクスポートされます。[`abi.txt`](1) の `function` の行に、すべての一覧があります。`function-type` の行は、ヘッダーの 8 つの関数ポインターの型です。"
 
 #: docs/c/bindings.md
 msgid "Optional parts"
-msgstr ""
+msgstr "任意の部分"
 
 #: docs/c/bindings.md
 msgid "The `kmip_async_*` functions are the asynchronous pool, and the `kmip_probe_*` ones [the probe](1). A library built with `--no-default-features` has neither. A binding that loads functions by name can look for `kmip_async_pool_new` and `kmip_probe_run` to know which build it has, as the Python binding does."
-msgstr ""
+msgstr "`kmip_async_*` 関数は非同期プール、`kmip_probe_*` は[プローブ](1)です。`--no-default-features` でビルドしたライブラリには、どちらもありません。名前で関数を読み込むバインディングは、Python のバインディングと同じように、`kmip_async_pool_new` と `kmip_probe_run` を探して、どのビルドかを知ることができます。"
 
 #: docs/c/bindings.md
 msgid "Initialisation"
-msgstr ""
+msgstr "初期化"
 
 #: docs/c/bindings.md
 msgid "None: nothing to call first, nothing to call at exit. Two parts of a process share only the logs (`kmip_log_set`) and the server profiles it loads (`kmip_profile_load_file`)."
-msgstr ""
+msgstr "なし: 最初に呼び出すものも、終了時に呼び出すものもありません。プロセスの 2 つの部分が共有するのは、ログ（`kmip_log_set`）と、読み込んだサーバープロファイル（`kmip_profile_load_file`）だけです。"
 
 #: docs/c/bindings.md
 msgid "Calling convention"
-msgstr ""
+msgstr "呼び出し規約"
 
 #: docs/c/bindings.md
 msgid "The platform's C convention. Every function returns or takes only fixed-width integers, `bool`, `size_t`, pointers and the structures of the header."
-msgstr ""
+msgstr "プラットフォームの C の規約。すべての関数が返し、受け取るのは、固定幅の整数、`bool`、`size_t`、ポインター、ヘッダーの構造体だけです。"
 
 #: docs/c/bindings.md
 msgid "Panics"
-msgstr ""
+msgstr "パニック"
 
 #: docs/c/bindings.md
 msgid "Never cross: each function catches a panic. One that returns a status returns `KMIP_STATUS_INTERNAL`; one that returns a value returns an empty one (null, 0, `false`); one that returns nothing returns ([safety](1))."
-msgstr ""
+msgstr "決して越えません。それぞれの関数がパニックを捕捉します。ステータスを返すものは `KMIP_STATUS_INTERNAL` を、値を返すものは空の値（null、0、`false`）を返し、何も返さないものはそのまま戻ります（[安全性](1)）。"
 
 #: docs/c/bindings.md
 msgid "There is no standard place for the library: nothing is packaged for a system, and the archive of a release can be unpacked anywhere. So a binding should let its user say where it is. The six do it like this:"
-msgstr ""
+msgstr "ライブラリに標準の場所はありません。システム用のパッケージはなく、リリースのアーカイブはどこにでも展開できます。そのため、バインディングは、利用者が場所を指定できるようにするべきです。6 つは次のようにしています。"
 
 #: docs/c/bindings.md
 msgid "Java, C#, Python and Node.js look at run time: first a path the user gives (the environment variable `KMIPKIT_LIBRARY`; in Java, also the system property `kmipkit.library.path`), then a copy carried inside the package, then the system's loader."
-msgstr ""
+msgstr "Java、C#、Python、Node.js は、実行時に探します: 最初に利用者が指定するパス（環境変数 `KMIPKIT_LIBRARY`。Java ではシステムプロパティ `kmipkit.library.path` も）、次にパッケージの中のコピー、その次にシステムのローダー。"
 
 #: docs/c/bindings.md
 msgid "Go links it with pkg-config, and C++ with CMake, at build time."
-msgstr ""
+msgstr "Go は pkg-config で、C++ は CMake で、ビルド時にリンクします。"
 
 #: docs/c/bindings.md
 msgid "One function behind each family"
-msgstr ""
+msgstr "それぞれの系統の後ろにある 1 つの関数"
 
 #: docs/c/bindings.md
 msgid "The functions named after an operation (`kmip_create`, `kmip_get`) are `static inline` in `kmipkit_operations.h`: they are **not symbols of the library**, and a binding cannot call them. Each is one line that calls a generic function with the number of the operation, a `KMIP_OPERATION_*` constant (a `uint32_t`):"
-msgstr ""
+msgstr "操作の名前が付いた関数（`kmip_create`、`kmip_get`）は、`kmipkit_operations.h` の `static inline` です。**ライブラリのシンボルではなく**、バインディングからは呼び出せません。それぞれは、操作の番号である `KMIP_OPERATION_*` 定数（`uint32_t`）を渡して汎用の関数を呼び出す、1 行です。"
 
 #: docs/c/bindings.md
 msgid "Family"
-msgstr ""
+msgstr "系統"
 
 #: docs/c/bindings.md
 msgid "The exported function"
-msgstr ""
+msgstr "エクスポートされる関数"
 
 #: docs/c/bindings.md
 msgid "The same with a `kmip_call`"
-msgstr ""
+msgstr "`kmip_call` を受け取る、同じもの"
 
 #: docs/c/bindings.md
 msgid "The payload unread, without waiting"
-msgstr ""
+msgstr "待たずに得る、読み取らないペイロード"
 
 #: docs/c/bindings.md
 msgid "`kmip_async_send_raw(pool, operation, &request, &call, completion, user, &error)`. The completion's `response` is a `const kmip_item *`."
-msgstr ""
+msgstr "`kmip_async_send_raw(pool, operation, &request, &call, completion, user, &error)`。完了関数の `response` は `const kmip_item *` です。"
 
 #: docs/c/bindings.md
 msgid "The request and the response are `void *`: the library trusts the operation number to say which structures they are. A binding that gives the response structure of another operation corrupts memory; the generated code of the bindings pairs them by construction."
-msgstr ""
+msgstr "リクエストとレスポンスは `void *` で、ライブラリは、どの構造体かを示す操作の番号を信頼します。別の操作のレスポンスの構造体を渡すバインディングは、メモリを破壊します。バインディングの生成されたコードは、作り方によって両者を対応させています。"
 
 #: docs/c/bindings.md
 msgid "`kmip_request_validate`, `kmip_request_preview` and `kmip_send_raw` take the same operation number and request."
-msgstr ""
+msgstr "`kmip_request_validate`、`kmip_request_preview`、`kmip_send_raw` は、同じ操作の番号とリクエストを受け取ります。"
 
 #: docs/c/bindings.md
 msgid "`kmip_response_free` takes any response: every response structure starts with `size` and then `owner`, and `owner` is what it frees. A binding allocates a response with `size` set to the `sizeof` of its layout, as the `_INIT` macro does; the library writes only the fields that fit in it."
-msgstr ""
+msgstr "`kmip_response_free` は、任意のレスポンスを受け取ります。すべてのレスポンスの構造体は `size`、次に `owner` で始まり、解放するのは `owner` です。バインディングは、`_INIT` マクロと同じように、`size` に自身のレイアウトの `sizeof` を設定してレスポンスを割り当てます。ライブラリは、それに収まるフィールドだけを書き込みます。"
 
 #: docs/c/bindings.md
 msgid "Structure layout"
-msgstr ""
+msgstr "構造体のレイアウト"
 
 #: docs/c/bindings.md
 msgid "Everything a binding marshals is in the three headers. They keep to a small part of C that a program can read:"
-msgstr ""
+msgstr "バインディングがマーシャリングするすべてのものは、3 つのヘッダーにあります。ヘッダーは、プログラムが読み取れる、C の小さな部分だけを使っています。"
 
 #: docs/c/bindings.md
 msgid "function types, `typedef void (*name)(...)`"
-msgstr ""
+msgstr "関数の型、`typedef void (*name)(...)`"
 
 #: docs/c/bindings.md
 msgid "`#define` numbers"
-msgstr ""
+msgstr "`#define` の番号"
 
 #: docs/c/bindings.md
 msgid "the declarations of the functions"
-msgstr ""
+msgstr "関数の宣言"
 
 #: docs/c/bindings.md
 msgid "The generators of the Java, C#, Python and Node.js bindings parse the headers (`java.rs`, `csharp.rs`, `python_c.rs` and `node.rs` of `crates/xtask/src`); the C++ binding and Go's cgo read them with the compiler. **Read the layout from the headers, never from the Rust source**: the headers are what the C compiler sees, and CI checks they are what the Rust source generates."
-msgstr ""
+msgstr "Java、C#、Python、Node.js のバインディングのジェネレーターは、ヘッダーを解析します（`crates/xtask/src` の `java.rs`、`csharp.rs`、`python_c.rs`、`node.rs`）。C++ のバインディングと Go の cgo は、コンパイラーで読み取ります。**レイアウトは、決して Rust のソースからではなく、ヘッダーから読み取ってください**。C コンパイラーが見るのはヘッダーで、CI が、Rust のソースから生成されるものと同じであることを検査しています。"
 
 #: docs/c/bindings.md
 msgid "In the header"
-msgstr ""
+msgstr "ヘッダーでの形"
 
 #: docs/c/bindings.md
 msgid "`uint32_t` of an enumeration (`object_type`)"
-msgstr ""
+msgstr "列挙型の `uint32_t`（`object_type`）"
 
 #: docs/c/bindings.md
 msgid "A value of KMIP's, a `KMIP_<ENUMERATION>_*` constant. Not a C `enum`: its size is fixed, and a value the header has no name for can arrive."
-msgstr ""
+msgstr "KMIP の値、`KMIP_<ENUMERATION>_*` 定数。C の `enum` ではありません。サイズは固定で、ヘッダーに名前のない値が届くことがあります。"
 
 #: docs/c/bindings.md
 msgid "C's `_Bool`: one byte on every supported platform."
-msgstr ""
+msgstr "C の `_Bool`: 対応するすべてのプラットフォームで 1 バイト。"
 
 #: docs/c/bindings.md
 msgid "`{ const uint8_t *data; size_t len; }`. `data` null is absent; non-null with `len` 0 is empty."
-msgstr ""
+msgstr "`{ const uint8_t *data; size_t len; }`。null の `data` は存在しないこと、null ではなく `len` が 0 なら空を意味します。"
 
 #: docs/c/bindings.md
 msgid "A text or a number, with a `kind` that says which ([identifiers](1), [data](2))."
-msgstr ""
+msgstr "どれかを示す `kind` を持つ、テキストまたは数値（[識別子](1)、[データ](2)）。"
 
 #: docs/c/bindings.md
 msgid "`{ items; size_t count; }` ([lists](1))."
-msgstr ""
+msgstr "`{ items; size_t count; }`（[リスト](1)）。"
 
 #: docs/c/bindings.md
 msgid "An optional number"
-msgstr ""
+msgstr "任意の数値"
 
 #: docs/c/bindings.md
 msgid "A pointer to one; null is absent."
-msgstr ""
+msgstr "それへのポインター。null は存在しないことを意味します。"
 
 #: docs/c/bindings.md
 msgid "`size` (first field)"
-msgstr ""
+msgstr "`size`（最初のフィールド）"
 
 #: docs/c/bindings.md
 msgid "The size of the structure, in bytes ([below](1))."
-msgstr ""
+msgstr "構造体のサイズ（バイト数）（[下記](1)）。"
 
 #: docs/c/bindings.md
 msgid "`owner` (second field, after `size`)"
-msgstr ""
+msgstr "`owner`（`size` の後の、2 つ目のフィールド）"
 
 #: docs/c/bindings.md
 msgid "Of every response: what its other fields point into, freed by `kmip_response_free`."
-msgstr ""
+msgstr "すべてのレスポンスのもの: ほかのフィールドが指す先で、`kmip_response_free` が解放します。"
 
 #: docs/c/bindings.md
 msgid "The structures that start with `size`"
-msgstr ""
+msgstr "`size` で始まる構造体"
 
 #: docs/c/bindings.md
 msgid "Every structure passed by pointer starts with `size`, but `kmip_sealed_info`, which the library makes. The values held inside a structure have none: `kmip_bytes`, `kmip_id`, `kmip_data`, the lists."
-msgstr ""
+msgstr "ライブラリが作る `kmip_sealed_info` を除き、ポインターで渡すすべての構造体は `size` で始まります。構造体の中に持つ値にはありません: `kmip_bytes`、`kmip_id`、`kmip_data`、リスト。"
 
 #: docs/c/bindings.md
 msgid "The binding sets `size`, to the size of the structure as its own layout has it (what the `_INIT` macro does in C), in:"
-msgstr ""
+msgstr "バインディングは、次のものの `size` に、自身のレイアウトでの構造体のサイズを設定します（C で `_INIT` マクロが行うこと）。"
 
 #: docs/c/bindings.md
 msgid "every request and every response;"
-msgstr ""
+msgstr "すべてのリクエストとすべてのレスポンス。"
 
 #: docs/c/bindings.md
 msgid "`kmip_vendor`, in each element of a list;"
-msgstr ""
+msgstr "リストの各要素の `kmip_vendor`。"
 
 #: docs/c/bindings.md
 msgid "The library has set it in what it lends: `kmip_event`, `kmip_error_values`, `kmip_profile_entry`, `kmip_vendor_entry`, `kmip_transferred_object`, `kmip_probe_finding`, `kmip_probe_observation`, `kmip_probe_object` and `kmip_probe_lost`."
-msgstr ""
+msgstr "貸し出すものでは、ライブラリが設定しています: `kmip_event`、`kmip_error_values`、`kmip_profile_entry`、`kmip_vendor_entry`、`kmip_transferred_object`、`kmip_probe_finding`、`kmip_probe_observation`、`kmip_probe_object`、`kmip_probe_lost`。"
 
 #: docs/c/bindings.md
 msgid "**What `size` buys.** The library reads only `size` bytes of a structure and takes the rest as zero, which means \"not given\". It writes only the fields of a response or a buffer that fit in `size`. So a binding generated against an older header keeps working with a newer library, as long as only fields at the end were added."
-msgstr ""
+msgstr "**`size` で得られるもの。** ライブラリは、構造体の `size` バイトだけを読み取り、残りをゼロ、つまり「指定なし」とみなします。レスポンスまたはバッファーでは、`size` に収まるフィールドだけを書き込みます。そのため、終わりにフィールドが加わっただけなら、古いヘッダーから生成したバインディングは、新しいライブラリで動作し続けます。"
 
 #: docs/c/bindings.md
 msgid "A `size` of 0, or one too small for what the library must write, is `KMIP_STATUS_INVALID_ARGUMENT`: a binding that forgets to set it fails at once rather than corrupting memory."
@@ -8435,35 +8435,35 @@ msgstr ""
 
 #: docs/c/bindings.md
 msgid "A field added to a value that has no `size` is a change of the ABI, and `KMIP_ABI_VERSION` changes with it. So a binding checks the ABI when it loads the library, and works with the release of the headers it was generated against or a newer one of the same ABI ([releases](1), [stability](2))."
-msgstr ""
+msgstr "`size` のない値へのフィールドの追加は ABI の変更で、`KMIP_ABI_VERSION` も変わります。そのため、バインディングは、ライブラリを読み込むときに ABI を検査し、生成したヘッダーのリリースか、同じ ABI のより新しいもので動作します（[リリース](1)、[安定性](2)）。"
 
 #: docs/c/bindings.md
 msgid "Memory across the boundary"
-msgstr ""
+msgstr "境界を越えるメモリ"
 
 #: docs/c/bindings.md
 msgid "The rules are the C programmer's ([memory](1)); what changes for a binding is where the values live."
-msgstr ""
+msgstr "規則は C のプログラマーと同じです（[メモリ](1)）。バインディングで変わるのは、値がどこに存在するかです。"
 
 #: docs/c/bindings.md
 msgid "**Copy out of C.** The bindings read a response into values of their language and free it at once with `kmip_response_free`; an item, the results of a batch and an error the same. Native memory then lives for one call, and nothing the collector does can leave a pointer into freed memory. Only what is a connection (a client, a pool, a listener) stays a handle."
-msgstr ""
+msgstr "**C の外にコピーしてください。** バインディングは、レスポンスを自身の言語の値に読み取り、すぐに `kmip_response_free` で解放します。アイテム、バッチの結果、エラーも同じです。そうすれば、ネイティブのメモリは 1 回の呼び出しの間だけ存在し、コレクターが何をしても、解放されたメモリへのポインターは残りません。ハンドルのままなのは、接続であるもの（クライアント、プール、リスナー）だけです。"
 
 #: docs/c/bindings.md
 msgid "**What the binding gives is read during the call.** Strings and arrays marshalled for a request can be released when the function returns. The exceptions are the seven functions that take the item they are given ([which](1)). They take it even when they fail: the binding must not free it again."
-msgstr ""
+msgstr "**バインディングが渡すものは、呼び出しの間に読み取られます。** リクエストのためにマーシャリングした文字列と配列は、関数が戻ったら解放できます。例外は、渡されたアイテムを引き取る 7 つの関数です（[どれか](1)）。それらは失敗した場合も引き取るので、バインディングが再び解放してはなりません。"
 
 #: docs/c/bindings.md
 msgid "**Text** is UTF-8 with a zero byte at its end, both ways, except what `kmip_item_get_text` gives, which is a `kmip_bytes` without one, and `kmip_item_text_of` takes, with its length: a binding that copies an item makes with it one whose text has a zero byte. A zero byte inside a text of a server is given as U+FFFD. An identifier with one is not given, since it would name another object: the call fails with `KMIP_STATUS_INVALID_RESPONSE`, and `kmip_item_copy_text` and `kmip_item_copy_linked_object` give null."
-msgstr ""
+msgstr "**テキスト** は、どちらの方向でも、終わりにゼロのバイトがある UTF-8 です。例外は、ゼロのバイトのない `kmip_bytes` である `kmip_item_get_text` が返すものと、長さとともに `kmip_item_text_of` が受け取るものです。後者を使うと、アイテムをコピーするバインディングは、テキストにゼロのバイトがあるものを作れます。サーバーのテキストの中のゼロのバイトは、U+FFFD として渡されます。ゼロのバイトがある識別子は、別のオブジェクトを示してしまうため、渡されません。呼び出しは `KMIP_STATUS_INVALID_RESPONSE` で失敗し、`kmip_item_copy_text` と `kmip_item_copy_linked_object` は null を返します。"
 
 #: docs/c/bindings.md
 msgid "**Secrets.** The library overwrites with zeros what it allocated for keys, data and passwords when it is freed. The native buffers a binding fills for a request, and the copies it makes into its own strings and byte arrays, are the binding's to erase; what a language cannot erase (an immutable string) is the binding's to say in its guide ([secrets.md](1))."
-msgstr ""
+msgstr "**シークレット。** ライブラリは、鍵、データ、パスワードのために割り当てたものを、解放するときにゼロで上書きします。バインディングがリクエストのために値を入れるネイティブのバッファーと、自身の文字列とバイト配列に作るコピーを消去するのは、バインディングの責任です。言語が消去できないもの（不変の文字列）は、バインディングがガイドで示します（[secrets.md](1)）。"
 
 #: docs/c/bindings.md
 msgid "Nine kinds of function of the program are called from inside the library. Each has a pointer of the program's, given back as its first argument, which is how a binding finds its own object again. It is called `user`, or `context` for the logs and the streams."
-msgstr ""
+msgstr "ライブラリの中から呼び出されるプログラムの関数は、9 種類です。それぞれに、最初の引数として返されるプログラムのポインターがあり、バインディングはこれで自身のオブジェクトを見つけます。名前は `user` で、ログとストリームでは `context` です。"
 
 #: docs/c/bindings.md
 msgid "The thread that makes the request. With a pool: any thread that uses it, perhaps several at once. With an asynchronous pool: the pool's thread."
