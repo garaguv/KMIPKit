@@ -4943,7 +4943,7 @@ msgstr "[봉투 암호화](1)(1.1.0부터)는 프로그램에서 데이터를 �
 
 #: docs/evaluating/security.md
 msgid "**Someone who can read or change the stored data** (a database, a bucket, a backup)"
-msgstr "**저장된 데이터**(데이터베이스, 버킷, 백업)**를 읽거나 바꿀 수 있는 누군가**"
+msgstr "**저장된 데이터를 읽거나 바꿀 수 있는 누군가**(데이터베이스, 버킷, 백업의 데이터)"
 
 #: docs/evaluating/security.md
 msgid "The data is AES-256-GCM with a key of its own per message, in segments whose number, position and end are authenticated. A changed, cut, reordered or extended message, or one copied to another place (its context differs), does not open: one error, kind `Integrity`, that does not say which."
@@ -5063,7 +5063,7 @@ msgstr "실수로 퍼질 수는 없습니다. 크레이트의 `unsafe_code = \"d
 
 #: docs/evaluating/security.md
 msgid "**Two crates are made of it: `crates/kmipkit-ffi`, the C ABI, and `crates/kmipkit-agility-ffi`, that of crypto-agility, made in the same way.** A C interface is pointers, so it cannot be otherwise. What bounds the risk, with the figures of the first:"
-msgstr ""
+msgstr "**두 크레이트는 그런 코드로 이루어져 있습니다. C ABI인 `crates/kmipkit-ffi`와, 같은 방식으로 만든 암호 민첩성의 C ABI인 `crates/kmipkit-agility-ffi`입니다.** C 인터페이스는 포인터이므로 달리 할 수 없습니다. 위험을 제한하는 것은 다음과 같으며, 숫자는 첫 번째 크레이트의 것입니다:"
 
 #: docs/evaluating/security.md
 msgid "It adds no behaviour. Each of its functions converts what C gives into the Rust types, calls the library and converts the answer back ([decision 0019](1)). About 24,000 lines of code, blank lines, comments and tests left out; 9,800 of them, in `src/generated.rs`, generated from the Rust source by `cargo xtask ffi`."
@@ -5203,607 +5203,607 @@ msgstr "pull request는 포크에서 온 것도 읽기 전용 토큰으로 시�
 
 #: docs/evaluating/security.md
 msgid "cargo runs with `--locked`."
-msgstr ""
+msgstr "cargo는 `--locked`로 실행합니다."
 
 #: docs/evaluating/security.md
 msgid "SonarCloud"
-msgstr ""
+msgstr "SonarCloud"
 
 #: docs/evaluating/security.md
 msgid "[SonarCloud](1) also analyses the repository, outside the workflows: its automatic analysis reads `main` and every pull request, with no workflow and no token in the repository. It covers the Rust, Python, Go and TypeScript code and the workflows, not the Java or the C; what it does with the C# and the C++ has not been checked. Its quality gate is on the code that is new since the previous version."
-msgstr ""
+msgstr "[SonarCloud](1)도 워크플로 밖에서 저장소를 분석합니다. 자동 분석이 저장소의 워크플로나 토큰 없이 `main`과 모든 pull request를 읽습니다. Rust, Python, Go, TypeScript 코드와 워크플로를 다루며 Java와 C는 다루지 않습니다. C#과 C++에 대해 무엇을 하는지는 확인하지 않았습니다. 품질 게이트는 이전 버전 뒤에 새로 생긴 코드에 적용됩니다."
 
 #: docs/evaluating/security.md
 msgid "A finding is fixed, unless it is not a fault. Then it is kept from being reported, and the reason is written down:"
-msgstr ""
+msgstr "발견된 것은 결함이 아닌 경우를 제외하고 수정합니다. 결함이 아니면 보고되지 않게 하고 이유를 적어 둡니다:"
 
 #: docs/evaluating/security.md
 msgid "When the finding is on a line that can hold a comment, that line ends in `NOSONAR`, with the rule and the reason in a comment above it. This covers the weak algorithms and the test passphrase that the Python battery uses on purpose, to check a server's 3DES, SHA-1 and PBKDF2 (`verifications/python/src/kmipkit_verify/`), three lines of the Node.js code (a file that who runs an example names, the `cargo` of the tests, an object identifier taken for an address), and the installs of the repository's own Python packages from the checkout in `python.yml`."
-msgstr ""
+msgstr "발견된 것이 주석을 넣을 수 있는 줄에 있으면, 그 줄을 `NOSONAR`로 끝내고 규칙과 이유를 위의 주석에 적습니다. 서버의 3DES, SHA-1, PBKDF2를 확인하기 위해 Python 검증 프로그램이 일부러 사용하는 약한 알고리즘과 테스트용 패스프레이즈(`verifications/python/src/kmipkit_verify/`), Node.js 코드의 세 줄(예제를 실행하는 사람이 지정하는 파일, 테스트의 `cargo`, 주소로 오인된 객체 식별자), 그리고 `python.yml`에서 저장소 자체의 Python 패키지를 체크아웃에서 설치하는 것이 여기에 해당합니다."
 
 #: docs/evaluating/security.md
 msgid "Otherwise the rule is ignored for that one file in the project's settings on SonarCloud (Analysis Scope, \"Ignore Issues on Multiple Criteria\"), and every such entry is listed below. Automatic analysis does not read issue exclusions from the repository (`.sonarcloud.properties` holds only the scope of the analysis). The scanner that would read them runs in a workflow with a token, and no workflow that checks a change has one."
-msgstr ""
+msgstr "아니면 SonarCloud에 있는 프로젝트의 설정(Analysis Scope, \"Ignore Issues on Multiple Criteria\")에서 그 파일 하나에 대해 규칙을 무시하며, 그런 항목은 모두 아래에 나열합니다. 자동 분석은 저장소에서 이슈 제외 항목을 읽지 않습니다(`.sonarcloud.properties`에는 분석 범위만 있습니다). 이를 읽는 스캐너는 토큰이 있는 워크플로에서 실행하는데, 변경을 검사하는 워크플로에는 토큰이 없습니다."
 
 #: docs/evaluating/security.md
 msgid "Why it is not a fault"
-msgstr ""
+msgstr "결함이 아닌 이유"
 
 #: docs/evaluating/security.md
 msgid "`githubactions:S7631`, untrusted code from a fork"
-msgstr ""
+msgstr "`githubactions:S7631`, 포크에서 온 신뢰할 수 없는 코드"
 
 #: docs/evaluating/security.md
 msgid "`.github/workflows/release.yml`, its checkouts"
-msgstr ""
+msgstr "`.github/workflows/release.yml`의 체크아웃"
 
 #: docs/evaluating/security.md
 msgid "The workflow runs on `workflow_run` only after a push to `main`, `release/` or `hotfix/` of this repository: the `if` of `plan` checks it, and every other job needs `plan`. A pull request, from a fork or not, starts nothing. The comment at the trigger says so; it cannot go on the checkout lines, whose comment Dependabot rewrites."
-msgstr ""
+msgstr "이 워크플로는 이 저장소의 `main`, `release/`, `hotfix/`에 푸시한 뒤에만 `workflow_run`으로 실행합니다. `plan`의 `if`가 이를 확인하고, 다른 모든 작업(job)에는 `plan`이 필요합니다. pull request는 포크에서 왔든 아니든 아무것도 시작하지 않습니다. 트리거의 주석에 그렇게 적혀 있습니다. 체크아웃 줄의 주석은 Dependabot이 다시 쓰므로 거기에는 넣을 수 없습니다."
 
 #: docs/evaluating/security.md
 msgid "`text:S8565`, no lock file"
-msgstr ""
+msgstr "`text:S8565`, 잠금 파일 없음"
 
 #: docs/evaluating/security.md
 msgid "The package has no dependency (`dependencies = []`). What builds and tests it is locked, with SHA-256, in `requirements-build.txt` and `requirements-dev.txt`, which the rule does not count."
-msgstr ""
+msgstr "이 패키지에는 의존성이 없습니다(`dependencies = []`). 이를 빌드하고 테스트하는 것은 `requirements-build.txt`와 `requirements-dev.txt`에 SHA-256과 함께 고정되어 있으며, 이 규칙은 그 파일을 세지 않습니다."
 
 #: docs/evaluating/security.md
 msgid "`text:S8566`, no `go.sum`"
-msgstr ""
+msgstr "`text:S8566`, `go.sum` 없음"
 
 #: docs/evaluating/security.md
 msgid "Its requirements are the binding and its package of crypto-agility, replaced by directories of this repository. Go keeps no checksum for a directory, so `go.sum` would be empty."
-msgstr ""
+msgstr "필요한 것은 바인딩과 그 암호 민첩성 패키지이며, 이 저장소의 디렉터리로 대체됩니다. Go는 디렉터리의 체크섬을 보관하지 않으므로 `go.sum`은 비어 있게 됩니다."
 
 #: docs/evaluating/security.md
 msgid "What is not checked: CodeQL analyses Rust and the workflows, and SonarCloud analyses Rust, Python, Go, TypeScript and the workflows. Neither analyses the Java or the C in the repository; CodeQL does not analyse the C# or the C++ either, and whether SonarCloud does has not been checked. `main` changes only by pull request with the required checks passed, the maintainer's changes too, but no second person reviews those ([governance](1)). The `release/` and `hotfix/` branches and the release tags are protected too ([what GitHub enforces](2))."
-msgstr ""
+msgstr "확인하지 않는 것: CodeQL은 Rust와 워크플로를, SonarCloud는 Rust, Python, Go, TypeScript, 워크플로를 분석합니다. 저장소의 Java와 C는 어느 쪽도 분석하지 않습니다. CodeQL은 C#과 C++도 분석하지 않으며, SonarCloud가 분석하는지는 확인하지 않았습니다. `main`은 관리자의 변경을 포함해 필수 검사를 통과한 pull request로만 바뀌지만, 관리자의 변경을 두 번째 사람이 검토하지는 않습니다([거버넌스](1)). `release/`와 `hotfix/` 브랜치와 릴리스 태그도 보호됩니다([GitHub가 강제하는 것](2))."
 
 #: docs/evaluating/security.md
 msgid "An external audit, a penetration test or a bug bounty."
-msgstr ""
+msgstr "외부 감사, 침투 테스트, 버그 포상금."
 
 #: docs/evaluating/security.md
 msgid "A history of handled vulnerabilities to judge the response by."
-msgstr ""
+msgstr "대응을 판단할 수 있는, 처리한 취약점의 이력."
 
 #: docs/evaluating/security.md
 msgid "Published security advisories (none has been needed)."
-msgstr ""
+msgstr "게시된 보안 권고(필요한 적이 없었습니다)."
 
 #: docs/evaluating/security.md
 msgid "A long release history: every release so far is of December 2026. The release workflow attaches checksums and a build provenance attestation to every file, and an SBOM to the release of every package (from 1.2.0 on, of every package in every language, not only of the Rust crates, the C libraries and the programs; of the two editor plugins, after 1.2.0). The project has one signing key, a GPG key ([`docs/release-signing-key.asc`](1)), and it signs only the files published to Maven Central; that of the Terraform Registry is not made yet ([the key](2), [supply chain](3))."
-msgstr ""
+msgstr "긴 릴리스 이력. 지금까지의 모든 릴리스는 2026년 12월의 것입니다. 릴리스 워크플로는 모든 파일에 체크섬과 빌드 출처 증명을, 모든 패키지의 릴리스에 SBOM을 첨부합니다(1.2.0부터는 Rust 크레이트, C 라이브러리, 프로그램뿐 아니라 모든 언어의 모든 패키지에 첨부하며, 편집기 플러그인 두 개는 1.2.0 뒤부터입니다). 프로젝트의 서명 키는 GPG 키 하나이며([`docs/release-signing-key.asc`](1)), Maven Central에 게시하는 파일에만 서명합니다. Terraform Registry의 키는 아직 만들지 않았습니다([키](2), [공급망](3))."
 
 #: docs/evaluating/security.md
 msgid "FIPS 140 validation. The cryptography is OpenSSL's, and so is the module that can be validated. With OpenSSL's FIPS provider the Rust, C and PKCS#11 crates are tested, on Linux; sealing an envelope with suite 1, the default, is not an approved service ([FIPS 140](1)). The OpenSSL [built into files of a release](2) brings no FIPS provider."
-msgstr ""
+msgstr "FIPS 140 검증. 암호는 OpenSSL의 것이며, 검증받을 수 있는 모듈도 마찬가지입니다. Rust, C, PKCS#11 크레이트를 Linux에서 OpenSSL의 FIPS 프로바이더로 테스트합니다. 기본값인 스위트 1로 봉투를 봉인하는 것은 승인된 서비스가 아닙니다([FIPS 140](1)). [릴리스의 파일에 포함된](2) OpenSSL에는 FIPS 프로바이더가 없습니다."
 
 #: docs/evaluating/security.md
 msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The listener has no setting for it: the certificate of whoever connects is not looked for in any list."
-msgstr ""
+msgstr "스테이플링 여부와 관계없이 OCSP로 하는 서버 인증서의 폐기 확인과, 라이브러리가 스스로 가져오는 목록. 라이브러리는 지정한 목록만 읽으며 기본적으로는 아무것도 읽지 않습니다([이유](1)). 리스너에는 이에 대한 설정이 없습니다. 연결해 오는 쪽의 인증서는 어떤 목록에서도 찾아보지 않습니다."
 
 #: docs/evaluating/security.md
 msgid "Memory protection beyond erasing: no `mlock`, no guard pages."
-msgstr ""
+msgstr "지우는 것 이상의 메모리 보호: `mlock`도 가드 페이지도 없습니다."
 
 #: docs/evaluating/security.md
 msgid "Envelope encryption has not been reviewed by anyone outside the project, and no other tool reads its format yet."
-msgstr ""
+msgstr "봉투 암호화는 프로젝트 밖의 누구도 검토하지 않았으며, 아직 그 형식을 읽는 다른 도구가 없습니다."
 
 #: docs/evaluating/stack.md
 msgid "The stack of the caller's thread"
-msgstr ""
+msgstr "호출하는 스레드의 스택"
 
 #: docs/evaluating/stack.md
 msgid "How much stack each call of the library uses, measured: what a thread must have left when it calls, from any language. The calls run in the thread that makes them, except those of the [probe](1) and what an asynchronous pool does in its own."
-msgstr ""
+msgstr "라이브러리의 호출마다 스택을 얼마나 사용하는지 측정한 결과입니다. 즉 어떤 언어에서든 호출할 때 스레드에 남아 있어야 하는 양입니다. [프로브](1)의 호출과, 비동기 풀이 자체 스레드에서 하는 일을 제외하고, 호출은 이를 호출한 스레드에서 실행합니다."
 
 #: docs/evaluating/stack.md
 msgid "In short, for the release build: an ordinary call uses less than 40 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 106 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 201 KB), with room for what differs between systems."
-msgstr ""
+msgstr "요약하면 release 빌드에서 일반적인 호출은 40 KB보다 적게 사용하고, 기본 `max_depth`가 허용하는 만큼 깊은 응답(구조체 64단계)은 106 KB를 사용합니다. 라이브러리를 호출하는 스레드에는 320 KB가 비어 있는 것이 좋습니다. 프로그램이 허용할 수 있는 가장 깊은 메시지(128단계, 201 KB)에도 충분하며, 시스템마다의 차이에 대한 여유도 있습니다."
 
 #: docs/evaluating/stack.md
 msgid "Ordinary calls"
-msgstr ""
+msgstr "일반적인 호출"
 
 #: docs/evaluating/stack.md
 msgid "In KB (1024 bytes), release build."
-msgstr ""
+msgstr "단위는 KB(1024바이트)이며 release 빌드입니다."
 
 #: docs/evaluating/stack.md
 msgid "Connect, EC keys"
-msgstr ""
+msgstr "연결, EC 키"
 
 #: docs/evaluating/stack.md
 msgid "Connect, RSA keys and a chain of 3"
-msgstr ""
+msgstr "연결, RSA 키와 3단계 체인"
 
 #: docs/evaluating/stack.md
 msgid "Connect over HTTPS, JSON, EC keys"
-msgstr ""
+msgstr "HTTPS로 연결, JSON, EC 키"
 
 #: docs/evaluating/stack.md
 msgid "Connect over HTTPS, JSON, RSA keys and a chain of 3"
-msgstr ""
+msgstr "HTTPS로 연결, JSON, RSA 키와 3단계 체인"
 
 #: docs/evaluating/stack.md
 msgid "Connect, trace and logs at trace"
-msgstr ""
+msgstr "연결, 트레이스와 trace 수준의 로그"
 
 #: docs/evaluating/stack.md
 msgid "Connect, nobody listens"
-msgstr ""
+msgstr "연결, 수신하는 쪽 없음"
 
 #: docs/evaluating/stack.md
 msgid "Connect, no such host"
-msgstr ""
+msgstr "연결, 없는 호스트"
 
 #: docs/evaluating/stack.md
 msgid "Connect, a certificate not trusted"
-msgstr ""
+msgstr "연결, 신뢰하지 않는 인증서"
 
 #: docs/evaluating/stack.md
 msgid "Create over HTTPS, JSON"
-msgstr ""
+msgstr "HTTPS로 Create, JSON"
 
 #: docs/evaluating/stack.md
 msgid "Get, trace and logs at trace"
-msgstr ""
+msgstr "Get, 트레이스와 trace 수준의 로그"
 
 #: docs/evaluating/stack.md
 msgid "Locate, 301 found"
-msgstr ""
+msgstr "Locate, 301개 찾음"
 
 #: docs/evaluating/stack.md
 msgid "Locate, trace and logs at trace"
-msgstr ""
+msgstr "Locate, 트레이스와 trace 수준의 로그"
 
 #: docs/evaluating/stack.md
 msgid "Close"
-msgstr ""
+msgstr "닫기"
 
 #: docs/evaluating/stack.md
 msgid "Client of the pool"
-msgstr ""
+msgstr "풀의 클라이언트"
 
 #: docs/evaluating/stack.md
 msgid "Load a profile"
-msgstr ""
+msgstr "프로필 불러오기"
 
 #: docs/evaluating/stack.md
 msgid "Detect the profile"
-msgstr ""
+msgstr "프로필 감지"
 
 #: docs/evaluating/stack.md
 msgid "Listener"
-msgstr ""
+msgstr "리스너"
 
 #: docs/evaluating/stack.md
 msgid "Accept a server, RSA keys and a chain of 3"
-msgstr ""
+msgstr "서버 받아들이기, RSA 키와 3단계 체인"
 
 #: docs/evaluating/stack.md
 msgid "Serve its requests"
-msgstr ""
+msgstr "서버의 요청 처리"
 
 #: docs/evaluating/stack.md
 msgid "Async pool"
-msgstr ""
+msgstr "비동기 풀"
 
 #: docs/evaluating/stack.md
 msgid "Send without waiting"
-msgstr ""
+msgstr "기다리지 않고 보내기"
 
 #: docs/evaluating/stack.md
 msgid "Connect and Get on the thread of the pool"
-msgstr ""
+msgstr "풀의 스레드에서 연결과 Get"
 
 #: docs/evaluating/stack.md
 msgid "On macOS (arm64, in CI) the most is 38 KB, for a name that does not exist; the answer in JSON of 64 levels below takes 95 KB there."
-msgstr ""
+msgstr "macOS(arm64, CI)에서 가장 큰 것은 없는 이름의 경우로 38 KB입니다. 아래에 있는 64단계 JSON 응답은 거기서 95 KB를 사용합니다."
 
 #: docs/evaluating/stack.md
 msgid "\"Get\" includes the reading of the answer into the structure of C and its release. The last row is what the pool's thread uses, not the caller's."
-msgstr ""
+msgstr "\"Get\"에는 응답을 C 구조체로 읽는 것과 이를 해제하는 것이 포함됩니다. 마지막 행은 호출하는 스레드가 아니라 풀의 스레드가 사용하는 양입니다."
 
 #: docs/evaluating/stack.md
 msgid "Messages by depth"
-msgstr ""
+msgstr "깊이에 따른 메시지"
 
 #: docs/evaluating/stack.md
 msgid "The messages of the OASIS test cases have at most 9 levels. A server can answer with more, up to `max_depth`."
-msgstr ""
+msgstr "OASIS 테스트 케이스의 메시지는 최대 9단계입니다. 서버는 `max_depth`까지 더 깊은 것으로 응답할 수 있습니다."
 
 #: docs/evaluating/stack.md
 msgid "A *Get* whose answer has these levels, over HTTPS, read into its structure:"
-msgstr ""
+msgstr "응답이 다음 단계인 *Get*을 HTTPS로 받아 구조체로 읽을 때:"
 
 #: docs/evaluating/stack.md
 msgid "Levels of structures"
-msgstr ""
+msgstr "구조체의 단계"
 
 #: docs/evaluating/stack.md
 msgid "JSON, Linux"
-msgstr ""
+msgstr "JSON, Linux"
 
 #: docs/evaluating/stack.md
 msgid "JSON, Windows"
-msgstr ""
+msgstr "JSON, Windows"
 
 #: docs/evaluating/stack.md
 msgid "XML, Linux"
-msgstr ""
+msgstr "XML, Linux"
 
 #: docs/evaluating/stack.md
 msgid "XML, Windows"
-msgstr ""
+msgstr "XML, Windows"
 
 #: docs/evaluating/stack.md
 msgid "TTLV, Linux"
-msgstr ""
+msgstr "TTLV, Linux"
 
 #: docs/evaluating/stack.md
 msgid "TTLV, Windows"
-msgstr ""
+msgstr "TTLV, Windows"
 
 #: docs/evaluating/stack.md
 msgid "Reading an item (`kmip_item_decode`):"
-msgstr ""
+msgstr "항목 읽기(`kmip_item_decode`):"
 
 #: docs/evaluating/stack.md
 msgid "4 or less"
-msgstr ""
+msgstr "4 이하"
 
 #: docs/evaluating/stack.md
 msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 194 KB on Windows."
-msgstr ""
+msgstr "`max_depth`를 최대로 하면 128단계 JSON을 읽는 데 Linux에서 177 KB, Windows에서 194 KB를 사용합니다."
 
 #: docs/evaluating/stack.md
 msgid "Writing one (`kmip_item_encode`):"
-msgstr ""
+msgstr "항목 쓰기(`kmip_item_encode`):"
 
 #: docs/evaluating/stack.md
 msgid "Copying it, describing it as text and freeing it:"
-msgstr ""
+msgstr "항목을 복사하고, 텍스트로 설명하고, 해제하기:"
 
 #: docs/evaluating/stack.md
 msgid "Copy, Linux"
-msgstr ""
+msgstr "복사, Linux"
 
 #: docs/evaluating/stack.md
 msgid "Copy, Windows"
-msgstr ""
+msgstr "복사, Windows"
 
 #: docs/evaluating/stack.md
 msgid "Describe, Linux"
-msgstr ""
+msgstr "설명, Linux"
 
 #: docs/evaluating/stack.md
 msgid "Describe, Windows"
-msgstr ""
+msgstr "설명, Windows"
 
 #: docs/evaluating/stack.md
 msgid "Free, Linux"
-msgstr ""
+msgstr "해제, Linux"
 
 #: docs/evaluating/stack.md
 msgid "Free, Windows"
-msgstr ""
+msgstr "해제, Windows"
 
 #: docs/evaluating/stack.md
 msgid "How it is measured"
-msgstr ""
+msgstr "측정 방법"
 
 #: docs/evaluating/stack.md
 msgid "`crates/kmipkit-ffi/tests/stack.rs` calls the functions of the C ABI. Before each call it writes a pattern over 1 MB of the stack below; after it, the lowest byte that changed says how deep the call went, whatever ran: this library, OpenSSL or the system. The first 4 KB are not looked at. The server is the one of the tests, on the loopback interface, with TLS 1.3 and a certificate on each side."
-msgstr ""
+msgstr "`crates/kmipkit-ffi/tests/stack.rs`가 C ABI의 함수를 호출합니다. 호출마다 그 전에 아래쪽 스택 1 MB에 패턴을 쓰고, 그 뒤에 바뀐 가장 낮은 바이트로 호출이 얼마나 깊이 갔는지 알아냅니다. 이 라이브러리, OpenSSL, 시스템 중 무엇이 실행되었든 마찬가지입니다. 처음 4 KB는 보지 않습니다. 서버는 테스트의 것이며, 루프백 인터페이스에서 TLS 1.3을 쓰고 양쪽에 인증서가 하나씩 있습니다."
 
 #: docs/evaluating/stack.md
 msgid "The tables are of 2026-12-11, and the reading of JSON on Linux of 2026-12-28: 1.5.0 had another reader of it, which takes less since 1.6.0. On Windows it is of the old one still. On x86-64: Linux with OpenSSL 3 of the system, and the `windows-latest` machine of GitHub with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows."
-msgstr ""
+msgstr "표는 2026-12-11의 것이고, Linux에서 JSON을 읽는 것은 2026-12-28의 것입니다. 1.5.0에는 다른 JSON 리더가 있었고, 1.6.0부터의 것은 더 적게 사용합니다. Windows의 숫자는 아직 이전 리더의 것입니다. x86-64에서 측정했습니다: 시스템의 OpenSSL 3을 쓰는 Linux와, 거기에 설치된 OpenSSL을 쓰는 GitHub의 `windows-latest` 컴퓨터. 다른 OpenSSL, 다른 버전의 Windows, 자체 모듈을 불러오는 이름 서비스에서는 더 많이 사용할 수 있습니다. debug 빌드는 몇 배를 더 사용합니다. Windows에서 64단계 JSON 응답에 430 KB입니다."
 
 #: docs/evaluating/stack.md
 msgid "CI runs it on Linux, macOS and Windows, in debug and in release, and fails if a call uses more than three quarters of what the library makes ready on Windows: 240 KB of 320 in release."
-msgstr ""
+msgstr "CI가 Linux, macOS, Windows에서 debug와 release로 이를 실행하며, 호출이 Windows에서 라이브러리가 준비하는 양의 4분의 3보다 많이 사용하면 실패합니다. release에서는 320 중 240 KB입니다."
 
 #: docs/evaluating/stack.md
 msgid "There each function of the library makes those 320 KB ready before it uses them, if the thread does not have them, letting Windows grow the stack as any function does: a defect of the JDKs before 28 can leave a thread with 32 KB and no way to get more ([decision 0034](1)). They count as memory of the process, once for each thread that calls."
-msgstr ""
+msgstr "거기서는 스레드에 그 320 KB가 없으면, 라이브러리의 함수마다 사용하기 전에 이를 준비하며, 여느 함수처럼 Windows가 스택을 늘리게 합니다. 28 이전 JDK의 결함 때문에 스레드에 32 KB만 남고 더 얻을 방법이 없을 수 있기 때문입니다([결정 0034](1)). 호출하는 스레드마다 한 번씩 프로세스의 메모리로 셉니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Supply chain and dependencies"
-msgstr ""
+msgstr "공급망과 의존성"
 
 #: docs/evaluating/supply-chain.md
 msgid "What comes into your build when you depend on KMIPKit, why each piece is there, and how to check it yourself. Every number on this page comes from a command you can run in a clone; the numbers are those of `Cargo.lock` at the time of writing. `cargo xtask check`, in CI, fails when a tree shown below, a version this page names or its count of the packages of `Cargo.lock` no longer agrees with `Cargo.lock`."
-msgstr ""
+msgstr "KMIPKit에 의존할 때 빌드에 무엇이 들어오는지, 각각이 왜 있는지, 직접 확인하는 방법을 설명합니다. 이 페이지의 모든 숫자는 복제한 저장소에서 실행할 수 있는 명령에서 나오며, 작성 시점의 `Cargo.lock`의 것입니다. 아래의 트리, 이 페이지에 나오는 버전, `Cargo.lock`의 패키지 수가 `Cargo.lock`과 더 이상 일치하지 않으면 CI의 `cargo xtask check`가 실패합니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "How many crates does the Rust library bring?"
-msgstr ""
+msgstr "Rust 라이브러리가 들여오는 크레이트는 몇 개인가?"
 
 #: docs/evaluating/supply-chain.md
 msgid "20 on Linux: 8 chosen, 12 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 4 more."
-msgstr ""
+msgstr "Linux에서 20개: 고른 것이 8개, 이들이 들여오는 것이 12개입니다. 15개는 프로그램에 들어가고, 5개는 컴파일러에서만 실행합니다. 비동기 클라이언트가 있으면 6개, 프로필 파일이 있으면 4개가 더해집니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "And the native library every other language loads?"
-msgstr ""
+msgstr "나머지 모든 언어가 불러오는 네이티브 라이브러리는?"
 
 #: docs/evaluating/supply-chain.md
 msgid "Those 26, the 4 of [profile files](1) and, on Linux and macOS, `nix`, which the probe uses: 31, and nothing else."
-msgstr ""
+msgstr "그 26개, [프로필 파일](1)의 4개, 그리고 Linux와 macOS에서 프로브가 사용하는 `nix`: 모두 31개이며 다른 것은 없습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "What does each binding add?"
-msgstr ""
+msgstr "바인딩마다 추가하는 것은?"
 
 #: docs/evaluating/supply-chain.md
 msgid "Nothing beyond its language's standard library."
-msgstr ""
+msgstr "언어의 표준 라이브러리 외에는 없습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "What native code?"
-msgstr ""
+msgstr "어떤 네이티브 코드가 있는가?"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built from source, and in the Linux archives of a release: the system's OpenSSL (`libssl`, `libcrypto`), linked dynamically. The macOS and Windows archives, the Python wheels, the Terraform provider, the PKCS#11 module (but not its archives `-system-openssl`, from 1.5.0 on) and the image for Kubernetes carry OpenSSL built in; the jars and NuGet packages (from 1.1.0 on) and the npm packages carry both kinds on Linux and the second elsewhere ([why](1))."
-msgstr ""
+msgstr "소스에서 빌드한 것과 릴리스의 Linux 아카이브: 시스템의 OpenSSL(`libssl`, `libcrypto`)이며 동적으로 링크합니다. macOS와 Windows 아카이브, Python 휠, Terraform 프로바이더, PKCS#11 모듈(1.5.0부터의 `-system-openssl` 아카이브는 제외), Kubernetes용 이미지에는 OpenSSL이 포함되어 있습니다. jar와 NuGet 패키지(1.1.0부터)와 npm 패키지에는 Linux에서는 두 종류가 모두, 다른 곳에서는 두 번째 것이 들어 있습니다([이유](1))."
 
 #: docs/evaluating/supply-chain.md
 msgid "Where do dependencies come from?"
-msgstr ""
+msgstr "의존성은 어디에서 오는가?"
 
 #: docs/evaluating/supply-chain.md
 msgid "crates.io only. A git or other registry source fails the build of the policy."
-msgstr ""
+msgstr "crates.io에서만 옵니다. git이나 다른 레지스트리에서 온 것이 있으면 정책 검사가 실패합니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Are versions pinned?"
-msgstr ""
+msgstr "버전을 고정하는가?"
 
 #: docs/evaluating/supply-chain.md
 msgid "`Cargo.lock` is committed and CI builds with `--locked`. The Python package's build backend and test tools are pinned with their SHA-256, and the release workflow builds with a Rust of a fixed version ([below](1))."
-msgstr ""
+msgstr "`Cargo.lock`을 커밋하고 CI가 `--locked`로 빌드합니다. Python 패키지의 빌드 백엔드와 테스트 도구는 SHA-256으로 고정하고, 릴리스 워크플로는 버전이 고정된 Rust로 빌드합니다([아래](1))."
 
 #: docs/evaluating/supply-chain.md
 msgid "Who watches for vulnerabilities in them?"
-msgstr ""
+msgstr "의존성의 취약점은 누가 살피는가?"
 
 #: docs/evaluating/supply-chain.md
 msgid "`cargo-deny`, on every change and every day, against the RustSec advisory database. Dependabot proposes updates every week ([below](1)). Whether the OpenSSL inside the packages has support and is the newest of its line, from 1.5.1 on, [`openssl.yml`](2), every day."
-msgstr ""
+msgstr "`cargo-deny`가 변경마다, 그리고 매일 RustSec 권고 데이터베이스와 대조합니다. Dependabot이 매주 업데이트를 제안합니다([아래](1)). 1.5.1부터는 패키지 안의 OpenSSL이 지원되고 그 계열의 최신인지 [`openssl.yml`](2)이 매일 확인합니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Are there prebuilt binaries?"
-msgstr ""
+msgstr "미리 빌드된 바이너리가 있는가?"
 
 #: docs/evaluating/supply-chain.md
 msgid "Yes, from 0.1.0 on: the C library for five platforms, the packages of the other languages that carry it, and the programs. Each release has checksums, a build provenance attestation of each file and an SBOM (the two editor plugins, after 1.2.0) ([releases](1)). Or you build from source ([below](2))."
-msgstr ""
+msgstr "예, 0.1.0부터 있습니다: 다섯 플랫폼용 C 라이브러리, 이를 담은 나머지 언어의 패키지, 프로그램. 릴리스마다 체크섬, 파일마다의 빌드 출처 증명, SBOM(편집기 플러그인 두 개는 1.2.0 뒤부터)이 있습니다([릴리스](1)). 또는 소스에서 빌드하세요([아래](2))."
 
 #: docs/evaluating/supply-chain.md
 msgid "The dependency tree"
-msgstr ""
+msgstr "의존성 트리"
 
 #: docs/evaluating/supply-chain.md
 msgid "The eight that were chosen"
-msgstr ""
+msgstr "고른 여덟 개"
 
 #: docs/evaluating/supply-chain.md
 msgid "What KMIPKit uses it for"
-msgstr ""
+msgstr "KMIPKit이 사용하는 용도"
 
 #: docs/evaluating/supply-chain.md
 msgid "Why this one"
-msgstr ""
+msgstr "이것인 이유"
 
 #: docs/evaluating/supply-chain.md
 msgid "What it pulls in"
-msgstr ""
+msgstr "들여오는 것"
 
 #: docs/evaluating/supply-chain.md
 msgid "The library's own logs ([diagnostics](1)): the lines it writes, which a program sends where it wants with the logger of its choice. KMIPKit never installs a logger; the C library installs its own, which the other languages reach ([decision 0032](2))."
-msgstr ""
+msgstr "라이브러리 자체의 로그([진단](1)): 라이브러리가 쓰는 줄이며, 프로그램이 고른 로거로 원하는 곳에 보냅니다. KMIPKit은 로거를 절대 설치하지 않습니다. C 라이브러리는 자체 로거를 설치하고, 나머지 언어는 이를 사용합니다([결정 0032](2))."
 
 #: docs/evaluating/supply-chain.md
 msgid "The facade of the Rust project, which most Rust logging libraries read (`env_logger`, `tracing` with `tracing-log`...). A line that is off costs a comparison and nothing is formatted. MIT OR Apache-2.0, no `unsafe` beyond its global logger, and no dependency of its own."
-msgstr ""
+msgstr "Rust 프로젝트의 퍼사드이며, 대부분의 Rust 로깅 라이브러리가 읽습니다(`env_logger`, `tracing-log`를 쓰는 `tracing`...). 꺼져 있는 줄에는 비교 한 번만 들고 아무것도 서식화하지 않습니다. MIT OR Apache-2.0이며, 전역 로거 외에는 `unsafe`가 없고, 자체 의존성도 없습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "TLS; reading certificates, keys and PKCS#12 archives; comparing secrets in constant time; and what is computed in the program: envelope encryption, blind indexes, hashes, the verification of signatures ([the whole list](1))."
-msgstr ""
+msgstr "TLS. 인증서, 키, PKCS#12 아카이브 읽기. 시크릿을 상수 시간으로 비교하기. 그리고 프로그램에서 계산하는 것: 봉투 암호화, 블라인드 인덱스, 해시, 서명 검증([전체 목록](1))."
 
 #: docs/evaluating/supply-chain.md
 msgid "The KMIP profiles require TLS 1.2 cipher suites that rustls does not implement ([decision 0008](1)). It is the Rust interface to OpenSSL: the system's, or one built into the library ([native code](2))."
-msgstr ""
+msgstr "KMIP 프로필은 rustls가 구현하지 않는 TLS 1.2 암호 스위트를 요구합니다([결정 0008](1)). 시스템의 것이나 라이브러리에 포함된 OpenSSL에 대한 Rust 인터페이스입니다([네이티브 코드](2))."
 
 #: docs/evaluating/supply-chain.md
 msgid "`openssl-sys` (the C declarations), `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `libc`; and `openssl-macros`, a procedural macro, with `proc-macro2`, `quote`, `syn` and `unicode-ident`."
-msgstr ""
+msgstr "`openssl-sys`(C 선언), `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `libc`. 그리고 절차적 매크로인 `openssl-macros`와 `proc-macro2`, `quote`, `syn`, `unicode-ident`."
 
 #: docs/evaluating/supply-chain.md
 msgid "[`openssl-sys`](1) and [`foreign-types`](2) (named from 1.5.0 on)"
-msgstr ""
+msgstr "[`openssl-sys`](1)와 [`foreign-types`](2)(1.5.0부터 직접 지정)"
 
 #: docs/evaluating/supply-chain.md
 msgid "The two functions of OpenSSL that the crate `openssl` does not offer and [suite 2](1) of the envelope needs, and the one that adds a revocation list from memory, in one file ([security](2))."
-msgstr ""
+msgstr "`openssl` 크레이트가 제공하지 않지만 봉투의 [스위트 2](1)에 필요한 OpenSSL의 함수 두 개와, 메모리에서 폐기 목록을 추가하는 함수이며, 파일 하나에 있습니다([보안](2))."
 
 #: docs/evaluating/supply-chain.md
 msgid "`openssl` is made on both and already brought them: no crate is added."
-msgstr ""
+msgstr "`openssl`은 둘 위에 만들어졌고 이미 이들을 들여왔으므로 추가되는 크레이트가 없습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Nothing more than `openssl`."
-msgstr ""
+msgstr "`openssl` 외에는 없음."
 
 #: docs/evaluating/supply-chain.md
 msgid "Reading the XML encoding."
-msgstr ""
+msgstr "XML 인코딩 읽기."
 
 #: docs/evaluating/supply-chain.md
 msgid "Read-only, small, and it refuses DTDs and never fetches external entities. XML is written by KMIPKit's own code."
-msgstr ""
+msgstr "읽기 전용이고 작으며, DTD를 거부하고 외부 엔터티를 절대 가져오지 않습니다. XML은 KMIPKit 자체의 코드로 씁니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "The traits through which `serde_json` hands over what it reads, one value at a time: the items of a message are made as their JSON is read, with no tree in between."
-msgstr ""
+msgstr "`serde_json`이 읽은 것을 값 하나씩 넘겨주는 데 쓰는 트레이트. 중간에 트리 없이, JSON을 읽으면서 메시지의 항목을 만듭니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "It is what `serde_json` is written with, so it brings nothing new."
-msgstr ""
+msgstr "`serde_json`이 이것으로 작성되어 있으므로 새로 들여오는 것이 없습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Reading the JSON encoding."
-msgstr ""
+msgstr "JSON 인코딩 읽기."
 
 #: docs/evaluating/supply-chain.md
 msgid "The JSON parser most Rust programs already have. JSON is written by KMIPKit's own code."
-msgstr ""
+msgstr "대부분의 Rust 프로그램에 이미 있는 JSON 파서입니다. JSON은 KMIPKit 자체의 코드로 씁니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Overwriting keys, passwords and plaintext in memory before it is freed ([secrets.md](1))."
-msgstr ""
+msgstr "메모리에 있는 키, 비밀번호, 평문을 해제하기 전에 덮어쓰기([secrets.md](1))."
 
 #: docs/evaluating/supply-chain.md
 msgid "Small, and what RustCrypto and rustls use ([decision 0011](1))."
-msgstr ""
+msgstr "작고, RustCrypto와 rustls가 사용합니다([결정 0011](1))."
 
 #: docs/evaluating/supply-chain.md
 msgid "There is no HTTP library: the HTTPS transport is a few hundred lines of KMIPKit's own, because KMIP needs one `POST` ([decision 0010](1)). There is no logging library, serialization framework or error-handling crate in this tree: `log` is the interface a logging library implements, not one. The feature `profile-files`, which the native library of the other languages turns on, brings one: `thiserror`, which the YAML parser uses for its own error type ([below](2))."
-msgstr ""
+msgstr "HTTP 라이브러리는 없습니다. KMIP에는 `POST` 하나만 필요하므로, HTTPS 전송 방식은 KMIPKit 자체의 코드 몇백 줄입니다([결정 0010](1)). 이 트리에는 로깅 라이브러리, 직렬화 프레임워크, 오류 처리 크레이트가 없습니다. `log`는 로깅 라이브러리가 구현하는 인터페이스이지 로깅 라이브러리가 아닙니다. 나머지 언어의 네이티브 라이브러리가 켜는 `profile-files` feature는 하나를 들여옵니다. YAML 파서가 자체 오류 타입에 사용하는 `thiserror`입니다([아래](2))."
 
 #: docs/evaluating/supply-chain.md
 msgid "What ends in your program, and what only runs when compiling"
-msgstr ""
+msgstr "프로그램에 들어가는 것과 컴파일할 때만 실행하는 것"
 
 #: docs/evaluating/supply-chain.md
 msgid "Of the 20, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
-msgstr ""
+msgstr "20개 중 다섯 개는 컴파일러가 실행되는 동안에만 있습니다(`openssl-macros`와, 이를 작성하는 데 쓴 크레이트 네 개). 이들은 코드를 생성하며 바이너리에 들어가지 않습니다. 이들을 빼면:"
 
 #: docs/evaluating/supply-chain.md
 msgid "lists the 15 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
-msgstr ""
+msgstr "링크되는 15개가 나옵니다: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
 
 #: docs/evaluating/supply-chain.md
 msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
-msgstr ""
+msgstr "빌드할 때는 시스템의 OpenSSL을 찾는 `openssl-sys`의 빌드 스크립트도 실행합니다. 이 스크립트는 절대 링크되지 않는 크레이트 다섯 개를 더 사용합니다: `cc`, `find-msvc-tools`, `pkg-config`, `shlex`, `vcpkg`(`cargo tree -p kmipkit -e normal,build --locked`에 나옵니다)."
 
 #: docs/evaluating/supply-chain.md
 msgid "With the asynchronous client"
-msgstr ""
+msgstr "비동기 클라이언트가 있을 때"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 26 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys`."
-msgstr ""
+msgstr "`tokio` feature는 기본적으로 꺼져 있습니다. 켜면 `tokio`(`net`, `time`, `io-util`, `sync` 부분만)와 `tokio-openssl`이 추가되고, 이들이 `bytes`, `mio`, `pin-project-lite`, `socket2`를 들여옵니다. Linux에서 크레이트 26개입니다. Windows에서는 `tokio`가 Microsoft의 `windows-sys`도 들여옵니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "With profile files"
-msgstr ""
+msgstr "프로필 파일이 있을 때"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `profile-files` is off by default. Turned on, it lets a program load server profiles from YAML files at run time ([format](1), [decision 0031](2)), and the tables of a vendor ([format](3)), and adds the YAML parser and what it brings: 4 crates, besides those that the macro of `openssl` has already."
-msgstr ""
+msgstr "`profile-files` feature는 기본적으로 꺼져 있습니다. 켜면 프로그램이 실행 중에 YAML 파일에서 서버 프로필([형식](1), [결정 0031](2))과 벤더의 표([형식](3))를 불러올 수 있고, YAML 파서와 이것이 들여오는 것이 추가됩니다. `openssl`의 매크로가 이미 가지고 있는 것 외에 크레이트 4개입니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Reading a profile file as a stream of YAML events, on which KMIPKit's loader refuses anchors, aliases, tags, keys given twice and deep nesting before it reads a value."
-msgstr ""
+msgstr "프로필 파일을 YAML 이벤트의 스트림으로 읽기. KMIPKit의 로더는 값을 읽기 전에 앵커, 별칭, 태그, 두 번 나온 키, 깊은 중첩을 거부합니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Pure Rust, YAML 1.2, maintained, and with an event API that lets the loader be strict; `serde_yaml` is archived and `serde_yml` has an advisory. It has no `unsafe` code and asks for Rust 1.85."
-msgstr ""
+msgstr "순수 Rust이고, YAML 1.2이고, 유지되고 있으며, 로더를 엄격하게 만들 수 있는 이벤트 API가 있습니다. `serde_yaml`은 보관 상태이고 `serde_yml`에는 권고가 있습니다. `unsafe` 코드가 없으며 Rust 1.85가 필요합니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "`arraydeque` (a ring buffer of fixed size, its look-ahead; it has `unsafe` code, in that buffer over memory not yet written), and `thiserror` with its procedural macro `thiserror-impl`."
-msgstr ""
+msgstr "`arraydeque`(미리 읽기에 쓰는 고정 크기 링 버퍼이며, 아직 쓰지 않은 메모리를 다루는 그 버퍼에 `unsafe` 코드가 있음)와, 절차적 매크로 `thiserror-impl`이 있는 `thiserror`."
 
 #: docs/evaluating/supply-chain.md
 msgid "Of the 4, one only runs in the compiler (`thiserror-impl`); `arraydeque`, `saphyr-parser` and `thiserror` are linked. The built-in profiles are generated into the library from the same files by `cargo xtask codegen`, with the same module, and need none of them."
-msgstr ""
+msgstr "4개 중 하나는 컴파일러에서만 실행하고(`thiserror-impl`), `arraydeque`, `saphyr-parser`, `thiserror`는 링크됩니다. 내장 프로필은 `cargo xtask codegen`이 같은 파일에서 같은 모듈로 라이브러리 안에 생성하므로, 이들이 하나도 필요 없습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "With OpenTelemetry"
-msgstr ""
+msgstr "OpenTelemetry가 있을 때"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `opentelemetry` is off by default. Turned on, it adds the OpenTelemetry API for Rust, for the metrics and spans of [`kmipkit::telemetry`](1), and what it brings: 6 crates, of which `thiserror` and its macro are those of profile files."
-msgstr ""
+msgstr "`opentelemetry` feature는 기본적으로 꺼져 있습니다. 켜면 [`kmipkit::telemetry`](1)의 메트릭과 스팬을 위한 Rust용 OpenTelemetry API와 이것이 들여오는 것이 추가됩니다. 크레이트 6개이며, 그중 `thiserror`와 그 매크로는 프로필 파일의 것과 같습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Making a measure and a span of each call, through the providers the program installed."
-msgstr ""
+msgstr "프로그램이 설치한 프로바이더를 통해 호출마다 측정값과 스팬 만들기."
 
 #: docs/evaluating/supply-chain.md
 msgid "The project's own API for Rust, the one every OpenTelemetry exporter for Rust works with; only its `metrics` and `trace` parts. The program chooses the SDK and the exporter."
-msgstr ""
+msgstr "프로젝트 자체의 Rust용 API이며, Rust용 모든 OpenTelemetry 익스포터가 이것으로 동작합니다. `metrics`와 `trace` 부분만 사용합니다. SDK와 익스포터는 프로그램이 고릅니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "`futures-core`, `futures-sink`, `pin-project-lite`, and `thiserror` with `thiserror-impl`."
-msgstr ""
+msgstr "`futures-core`, `futures-sink`, `pin-project-lite`, 그리고 `thiserror-impl`이 있는 `thiserror`."
 
 #: docs/evaluating/supply-chain.md
 msgid "The native library of the other languages"
-msgstr ""
+msgstr "나머지 언어의 네이티브 라이브러리"
 
 #: docs/evaluating/supply-chain.md
 msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 30 crates, the 26 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 31. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
-msgstr ""
+msgstr "`kmipkit-ffi`(라이브러리 `kmipkit_c`)는 비동기 클라이언트와 프로필 파일이 있는 `kmipkit`에 의존하고, 이미 들어 있는 `tokio`와 `zeroize`, 그리고 마찬가지로 들어 있는 `log`에 의존합니다. 비동기 클라이언트의 26개와 프로필 파일의 4개로 크레이트 30개입니다. 이 저장소의 [프로필 프로브](1)인 `kmipkit-probe`에도 의존하며, 이것은 Linux와 macOS에서 크레이트를 하나 더 들여옵니다. 실행의 원장을 읽기 전에 누구의 프로세스인지 알기 위한, `user` 부분만 쓰는 `nix`입니다. `nix`에 필요한 것은 이미 있습니다. 그래서 31개입니다. 시그널 처리는 프로브의 프로그램에만 있습니다. 다음은 Linux의 트리이며 macOS도 같습니다(`--target`으로 어떤 시스템에서든 볼 수 있습니다):"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 4 of profile files."
-msgstr ""
+msgstr "`async` feature 없이 빌드하면(`cargo build -p kmipkit-ffi --no-default-features`) 첫 번째 트리의 20개와 프로필 파일의 4개입니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Built with its feature `vendored-openssl`, as the macOS and Windows archives of a release, every Python wheel and [other files](1) are ([why](2)), one more crate comes in: `openssl-src` (400.0.3+4.0.4 in `Cargo.lock`), which carries the source of OpenSSL 4.0.4 ([why this one](3)). Its code runs only at build time, but what it compiles, OpenSSL, is linked into the library: in those files OpenSSL is part of what KMIPKit ships."
-msgstr ""
+msgstr "릴리스의 macOS와 Windows 아카이브, 모든 Python 휠, [다른 파일](1)처럼 `vendored-openssl` feature로 빌드하면([이유](2)) 크레이트가 하나 더 들어옵니다. OpenSSL 4.0.4의 소스가 들어 있는 `openssl-src`(`Cargo.lock`에서 400.0.3+4.0.4)입니다([이것인 이유](3)). 그 코드는 빌드할 때만 실행하지만, 이것이 컴파일하는 OpenSSL은 라이브러리에 링크됩니다. 그 파일들에서 OpenSSL은 KMIPKit이 배포하는 것의 일부입니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "What is in `Cargo.lock` and not in the library"
-msgstr ""
+msgstr "`Cargo.lock`에는 있지만 라이브러리에는 없는 것"
 
 #: docs/evaluating/supply-chain.md
 msgid "`Cargo.lock` lists 150 packages: the 12 of this workspace and 138 from crates.io. More than the trees above, because it also holds:"
-msgstr ""
+msgstr "`Cargo.lock`에는 패키지 150개가 있습니다: 이 워크스페이스의 12개와 crates.io의 138개. 다음도 들어 있으므로 위의 트리보다 많습니다:"
 
 #: docs/evaluating/supply-chain.md
 msgid "**the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they bring, to read the OASIS documents and generate code, and `pulldown-cmark` with `unicase`, to read the pages of the documentation that are [translated](1). Its output is committed, so building the library never runs it, and the library has no build script of its own;"
-msgstr ""
+msgstr "**저장소의 도구**인 `crates/xtask`: OASIS 문서를 읽고 코드를 생성하기 위한 `zip`, `sha2`와 이들이 들여오는 것, 그리고 [번역하는](1) 문서의 페이지를 읽기 위한 `pulldown-cmark`와 `unicase`. 그 출력은 커밋되어 있으므로 라이브러리를 빌드할 때는 절대 실행하지 않으며, 라이브러리에는 자체 빌드 스크립트가 없습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`): `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
-msgstr ""
+msgstr "**프로그램 `kmipkit-probe`만 사용하는 것**(`crates/kmipkit-probe`, `command` feature): `signal-hook`과 이것이 들여오는 것(`signal-hook-registry`, `errno`). Ctrl-C를 눌러도 정리 과정을 거쳐 실행을 끝내기 위한 것입니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses `nix`, already there for the probe, with its feature `term` (to ask for a password without echo);"
-msgstr ""
+msgstr "**명령줄 `kmipkit`에는 새로운 것이 없습니다**(`crates/kmipkit-cli`). 프로브 때문에 이미 있는 `nix`를 `term` feature로 사용합니다(화면에 나오지 않게 비밀번호를 묻기 위해)."
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only tests and the benchmark (`crates/kmipkit-bench`) use**: `tokio`'s runtime and macros, and the OpenTelemetry SDK (`opentelemetry_sdk`, with `futures`, `rand` and what they bring), whose exporters in memory the tests and the example of the telemetry read, and `josekit` with what it brings, which verifies the tokens of the tests and of the example of [signing tokens](1), and `rustls` with *ring*, for the example of a [TLS server whose key is in the KMS](2);"
-msgstr ""
+msgstr "**테스트와 벤치마크(`crates/kmipkit-bench`)만 사용하는 것**: `tokio`의 런타임과 매크로. 원격 측정의 테스트와 예제가 메모리에서 읽는 익스포터가 있는 OpenTelemetry SDK(`opentelemetry_sdk`, 그리고 `futures`, `rand`와 이들이 들여오는 것). 테스트와 [토큰 서명](1) 예제의 토큰을 검증하는 `josekit`과 이것이 들여오는 것. [키가 KMS에 있는 TLS 서버](2) 예제를 위한 `rustls`와 *ring*."
 
 #: docs/evaluating/supply-chain.md
 msgid "**nothing new for the player of the OASIS test cases** (`crates/kmipkit-oasis-player`): it uses `roxmltree`, which the library already lists, to find the messages of a case;"
-msgstr ""
+msgstr "**OASIS 테스트 케이스 재생기에는 새로운 것이 없습니다**(`crates/kmipkit-oasis-player`). 케이스의 메시지를 찾기 위해, 라이브러리의 목록에 이미 있는 `roxmltree`를 사용합니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log` and `saphyr-parser`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
-msgstr ""
+msgstr "**암호 민첩성의 크레이트**인 `crates/kmipkit-agility`와 그 C 라이브러리인 `crates/kmipkit-agility-ffi`: 자체적으로 추가하는 것은 없습니다. 라이브러리의 목록에 이미 있는 `log`와 `saphyr-parser`가 필요하며(`saphyr-parser`는 라이브러리의 `profile-files` feature 뒤에 있음), 이들을 사용하지 않는 프로그램에는 어느 것도 들어오지 않습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the [PKCS#11 module](1) and its tests use**: `cryptoki-sys`, `cryptoki`, `libloading` and `secrecy`;"
-msgstr ""
+msgstr "**[PKCS#11 모듈](1)과 그 테스트만 사용하는 것**: `cryptoki-sys`, `cryptoki`, `libloading`, `secrecy`."
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only other systems use**: `windows-sys`, `wasi`;"
-msgstr ""
+msgstr "**다른 시스템만 사용하는 것**: `windows-sys`, `wasi`."
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the build with OpenSSL inside uses**: `openssl-src` ([above](1))."
-msgstr ""
+msgstr "**OpenSSL을 포함한 빌드만 사용하는 것**: `openssl-src`([위](1))."
 
 #: docs/evaluating/supply-chain.md
 msgid "None of these but `openssl-src` is a dependency of a program that uses KMIPKit, and that one only through a library built with OpenSSL inside. The fuzzers are a separate project with their own `fuzz/Cargo.lock`, and so is [what runs in Kubernetes](1)."
@@ -5811,235 +5811,235 @@ msgstr ""
 
 #: docs/evaluating/supply-chain.md
 msgid "What each binding adds"
-msgstr ""
+msgstr "바인딩마다 추가하는 것"
 
 #: docs/evaluating/supply-chain.md
 msgid "Nothing outside the standard library of its language, at run time. This is a rule of the project ([decision 0020](1)), and each manifest shows it:"
-msgstr ""
+msgstr "런타임에는 언어의 표준 라이브러리 외에 아무것도 없습니다. 이는 프로젝트의 규칙이며([결정 0020](1)), 매니페스트마다 이를 보여 줍니다:"
 
 #: docs/evaluating/supply-chain.md
 msgid "Run-time dependencies"
-msgstr ""
+msgstr "런타임 의존성"
 
 #: docs/evaluating/supply-chain.md
 msgid "Where to look"
-msgstr ""
+msgstr "볼 곳"
 
 #: docs/evaluating/supply-chain.md
 msgid "Only to build or test"
-msgstr ""
+msgstr "빌드하거나 테스트할 때만"
 
 #: docs/evaluating/supply-chain.md
 msgid "`java.lang.foreign` (Java 22), no JNI"
-msgstr ""
+msgstr "`java.lang.foreign`(Java 22), JNI 없음"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/java/pom.xml`](1): `opentelemetry-api`, which is `<optional>` (a program that wants [telemetry](2) brings it), and five of scope `test`"
-msgstr ""
+msgstr "[`bindings/java/pom.xml`](1): `<optional>`인 `opentelemetry-api`([원격 측정](2)을 원하는 프로그램이 들여옴)와 스코프가 `test`인 다섯 개"
 
 #: docs/evaluating/supply-chain.md
 msgid "Maven and its standard plugins; JUnit, OpenTelemetry's SDK for tests, jose4j, Nimbus JOSE + JWT and Bouncy Castle"
-msgstr ""
+msgstr "Maven과 그 표준 플러그인. JUnit, OpenTelemetry의 테스트용 SDK, jose4j, Nimbus JOSE + JWT, Bouncy Castle"
 
 #: docs/evaluating/supply-chain.md
 msgid "`[LibraryImport]` P/Invoke (.NET 8)"
-msgstr ""
+msgstr "`[LibraryImport]` P/Invoke(.NET 8)"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/csharp/src/KmipKit/KmipKit.csproj`](1): no `<PackageReference>`"
-msgstr ""
+msgstr "[`bindings/csharp/src/KmipKit/KmipKit.csproj`](1): `<PackageReference>` 없음"
 
 #: docs/evaluating/supply-chain.md
 msgid ".NET 8 SDK; xUnit in [`KmipKit.Tests.csproj`](1)"
-msgstr ""
+msgstr ".NET 8 SDK. [`KmipKit.Tests.csproj`](1)의 xUnit"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/cpp/CMakeLists.txt`](1): only C++20 STL and `kmipkit_c`"
-msgstr ""
+msgstr "[`bindings/cpp/CMakeLists.txt`](1): C++20 STL과 `kmipkit_c`만"
 
 #: docs/evaluating/supply-chain.md
 msgid "CMake 3.21+ and a C++20 compiler"
-msgstr ""
+msgstr "CMake 3.21+와 C++20 컴파일러"
 
 #: docs/evaluating/supply-chain.md
 msgid "`hatchling` to build a wheel; `pytest`, `ruff`, `mypy`: exact versions with their SHA-256 in [`requirements-build.txt`](1) and [`requirements-dev.txt`](2)"
-msgstr ""
+msgstr "휠을 빌드하는 `hatchling`. `pytest`, `ruff`, `mypy`: 정확한 버전과 SHA-256이 [`requirements-build.txt`](1)와 [`requirements-dev.txt`](2)에 있음"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/go/go.mod`](1): no `require`, and no `go.sum`"
-msgstr ""
+msgstr "[`bindings/go/go.mod`](1): `require` 없음, `go.sum`도 없음"
 
 #: docs/evaluating/supply-chain.md
 msgid "A C compiler, as all cgo needs"
-msgstr ""
+msgstr "모든 cgo에 필요한 C 컴파일러"
 
 #: docs/evaluating/supply-chain.md
 msgid "An addon of the repository in C, through Node-API"
-msgstr ""
+msgstr "Node-API를 쓰는, 저장소에 있는 C 애드온"
 
 #: docs/evaluating/supply-chain.md
 msgid "None. `@opentelemetry/api` is an optional peer dependency; `kmipkit-agility` has `kmipkit` as its only one."
-msgstr ""
+msgstr "없음. `@opentelemetry/api`는 선택적 peer 의존성입니다. `kmipkit-agility`의 유일한 의존성은 `kmipkit`입니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "From the repository, a C compiler and what [`package-lock.json`](1) pins with its SHA-512: TypeScript, ESLint, Prettier, the headers of Node-API"
-msgstr ""
+msgstr "저장소에서 빌드할 때는 C 컴파일러와, [`package-lock.json`](1)이 SHA-512로 고정하는 것: TypeScript, ESLint, Prettier, Node-API의 헤더"
 
 #: docs/evaluating/supply-chain.md
 msgid "For Go, `go list -m all` in `bindings/go` prints one line, the module itself."
-msgstr ""
+msgstr "Go에서는 `bindings/go`에서 실행한 `go list -m all`이 모듈 자체인 한 줄만 출력합니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "What every binding does need is the native library, `kmipkit_c`, at run time. Built from source ([below](1)), it links the system's OpenSSL. The C archives of a release for macOS and Windows, and every Python wheel, carry OpenSSL built into it instead ([releases](2)). The jars and the NuGet packages, from 1.1.0 on, and the npm packages carry `kmipkit_c` (and crypto-agility's `kmipkit_agility_c`) themselves, built by the same jobs from the same commit: on Linux both, the one linked to the system's OpenSSL tried first; on macOS and Windows the one with OpenSSL inside. Their releases have the SBOMs of both builds. Go and C++ fetch the archive of a C release, checked against its checksums, by a command and an option of CMake that are off until used."
-msgstr ""
+msgstr "모든 바인딩에 필요한 것은 런타임의 네이티브 라이브러리 `kmipkit_c`입니다. 소스에서 빌드하면([아래](1)) 시스템의 OpenSSL에 링크합니다. 릴리스의 macOS와 Windows용 C 아카이브와 모든 Python 휠에는 대신 OpenSSL이 포함되어 있습니다([릴리스](2)). 1.1.0부터의 jar와 NuGet 패키지, 그리고 npm 패키지에는 같은 작업(job)이 같은 커밋에서 빌드한 `kmipkit_c`(와 암호 민첩성의 `kmipkit_agility_c`)가 들어 있습니다. Linux에는 둘 다 있으며 시스템의 OpenSSL에 링크한 것을 먼저 시도하고, macOS와 Windows에는 OpenSSL을 포함한 것이 있습니다. 이들의 릴리스에는 두 빌드의 SBOM이 있습니다. Go와 C++는 사용하기 전에는 꺼져 있는 명령과 CMake 옵션으로 C 릴리스의 아카이브를 가져오며, 그 체크섬으로 확인합니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "OpenSSL, built from source and in the Linux archives of a release"
-msgstr ""
+msgstr "소스에서 빌드한 것과 릴리스의 Linux 아카이브에서의 OpenSSL"
 
 #: docs/evaluating/supply-chain.md
 msgid "Linked dynamically: `ldd target/debug/libkmipkit_c.so` shows `libssl.so.3` and `libcrypto.so.3` of the system. Its patches are your system's, not KMIPKit's to ship."
-msgstr ""
+msgstr "동적으로 링크합니다. `ldd target/debug/libkmipkit_c.so`에 시스템의 `libssl.so.3`과 `libcrypto.so.3`이 나옵니다. 그 패치는 KMIPKit이 아니라 시스템이 배포합니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "OpenSSL, in the macOS and Windows archives of a release (the C libraries, the probe, the command line), in every Python wheel, in the jars and NuGet packages (from 1.1.0 on) and the npm packages where the system has none, in the Terraform provider, in the image for Kubernetes and in the PKCS#11 module"
-msgstr ""
+msgstr "릴리스의 macOS와 Windows 아카이브(C 라이브러리, 프로브, 명령줄), 모든 Python 휠, 시스템에 OpenSSL이 없는 곳에서의 jar와 NuGet 패키지(1.1.0부터)와 npm 패키지, Terraform 프로바이더, Kubernetes용 이미지, PKCS#11 모듈에서의 OpenSSL"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (4.0.4 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release, and [every day](1) a workflow asks whether there is a newer one ([what is supported](2)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it (in the archives of the C libraries, the probe and the command line, from 1.5.1 on). Which one a program runs with: `kmip_openssl_version()` and its counterparts."
-msgstr ""
+msgstr "라이브러리에 포함됩니다. `kmipkit-ffi`의 `vendored-openssl` feature가 `openssl` 크레이트의 `vendored` 옵션을 켜고, 이것이 `openssl-src`의 OpenSSL(`Cargo.lock`에서 4.0.4)을 컴파일합니다. 그 패치는 KMIPKit이 새 릴리스로 배포하며, 더 새로운 것이 있는지 워크플로가 [매일](1) 묻습니다([지원하는 것](2)). 그 파일들의 SBOM은 `-vendored-openssl`이 붙은 것입니다. 라이선스 본문인 `LICENSE-OpenSSL.txt`는 OpenSSL이 들어 있는 패키지마다 있습니다(C 라이브러리, 프로브, 명령줄의 아카이브에는 1.5.1부터). 프로그램이 어느 것으로 실행되는지는 `kmip_openssl_version()`과 각 언어의 같은 함수가 알려 줍니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "C in this repository"
-msgstr ""
+msgstr "이 저장소의 C"
 
 #: docs/evaluating/supply-chain.md
 msgid "No C is compiled into the library. The C here is examples, tests and the verification program; the Go binding has some C glue that cgo compiles (`bindings/go/shim.c`), the npm package has a small addon in C, compiled for each platform (`bindings/node/native`), and the C++ binding is a static library of C++ that a program compiles and links (`bindings/cpp`)."
-msgstr ""
+msgstr "라이브러리에 컴파일되는 C는 없습니다. 여기의 C는 예제, 테스트, 검증 프로그램입니다. Go 바인딩에는 cgo가 컴파일하는 C 연결 코드가 조금 있고(`bindings/go/shim.c`), npm 패키지에는 플랫폼마다 컴파일하는 작은 C 애드온이 있으며(`bindings/node/native`), C++ 바인딩은 프로그램이 컴파일해서 링크하는 C++ 정적 라이브러리입니다(`bindings/cpp`)."
 
 #: docs/evaluating/supply-chain.md
 msgid "The headers"
-msgstr ""
+msgstr "헤더"
 
 #: docs/evaluating/supply-chain.md
 msgid "`crates/kmipkit-ffi/include/*.h` are generated from the Rust source, and CI fails if they are not what it generates (`cargo xtask ffi --check`)."
-msgstr ""
+msgstr "`crates/kmipkit-ffi/include/*.h`는 Rust 소스에서 생성하며, 생성되는 것과 다르면 CI가 실패합니다(`cargo xtask ffi --check`)."
 
 #: docs/evaluating/supply-chain.md
 msgid "The policy, and who enforces it"
-msgstr ""
+msgstr "정책과 이를 강제하는 것"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`deny.toml`](1) says what a dependency must be, and [`dependencies.yml`](2) runs [cargo-deny](3) with it on every push, every pull request and every day:"
-msgstr ""
+msgstr "[`deny.toml`](1)은 의존성이 어떠해야 하는지 정하고, [`dependencies.yml`](2)은 모든 푸시, 모든 pull request에서, 그리고 매일 이것으로 [cargo-deny](3)를 실행합니다:"
 
 #: docs/evaluating/supply-chain.md
 msgid "No known vulnerability, no unmaintained crate"
-msgstr ""
+msgstr "알려진 취약점 없음, 유지되지 않는 크레이트 없음"
 
 #: docs/evaluating/supply-chain.md
 msgid "`[advisories]`, with an empty list of exceptions"
-msgstr ""
+msgstr "`[advisories]`, 예외 목록은 비어 있음"
 
 #: docs/evaluating/supply-chain.md
 msgid "Only licences that keep the library Apache-2.0"
-msgstr ""
+msgstr "라이브러리를 Apache-2.0으로 유지하는 라이선스만"
 
 #: docs/evaluating/supply-chain.md
 msgid "`[licenses] allow = [\"Apache-2.0\", \"MIT\", \"Unicode-3.0\", \"Zlib\"]`, and [nine exceptions](1), each for one crate, none of them in the library"
-msgstr ""
+msgstr "`[licenses] allow = [\"Apache-2.0\", \"MIT\", \"Unicode-3.0\", \"Zlib\"]`, 그리고 [예외 아홉 개](1). 각각 크레이트 하나에 대한 것이며 라이브러리에 있는 것은 없음"
 
 #: docs/evaluating/supply-chain.md
 msgid "Crates from crates.io and nowhere else"
-msgstr ""
+msgstr "crates.io의 크레이트만, 다른 곳의 것은 없음"
 
 #: docs/evaluating/supply-chain.md
 msgid "No `*` version"
-msgstr ""
+msgstr "`*` 버전 없음"
 
 #: docs/evaluating/supply-chain.md
 msgid "Two versions of one crate"
-msgstr ""
+msgstr "한 크레이트의 두 버전"
 
 #: docs/evaluating/supply-chain.md
 msgid "A warning, not an error"
-msgstr ""
+msgstr "오류가 아니라 경고"
 
 #: docs/evaluating/supply-chain.md
 msgid "It checks the workspace with every feature, and the fuzzers and what runs in Kubernetes apart. With cargo-deny installed, `cargo deny check` runs the same locally."
-msgstr ""
+msgstr "모든 feature를 켠 워크스페이스를 검사하고, 퍼저와 Kubernetes에서 실행하는 것은 따로 검사합니다. cargo-deny를 설치하고 `cargo deny check`를 실행하면 로컬에서 같은 검사를 합니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "The workflows themselves follow rules too: every action is named by its commit, not by a tag that can move; jobs have the least permissions they need; cargo always runs with `--locked` ([security](1)). No workflow that checks a change uses a secret. The release workflow has eight jobs that publish, each in a GitHub environment of its own, and a secret is given only to a job of its environment. All but `marketplaces`, which has no secret today, wait for the maintainer's approval and take only `main`, `release/*` and `hotfix/*`. That protection is a setting of each environment, not of a file ([environments and secrets](2)):"
-msgstr ""
+msgstr "워크플로 자체도 규칙을 따릅니다. 모든 액션은 옮겨질 수 있는 태그가 아니라 커밋으로 지정하고, 작업(job)에는 필요한 최소한의 권한만 있고, cargo는 항상 `--locked`로 실행합니다([보안](1)). 변경을 검사하는 어떤 워크플로도 시크릿을 사용하지 않습니다. 릴리스 워크플로에는 게시하는 작업이 여덟 개 있고, 각각 자체 GitHub 환경에 있으며, 시크릿은 그 환경의 작업에만 줍니다. 현재 시크릿이 없는 `marketplaces`를 제외하고 모두 관리자의 승인을 기다리며, `main`, `release/*`, `hotfix/*`만 받습니다. 이 보호는 파일이 아니라 환경마다의 설정입니다([환경과 시크릿](2)):"
 
 #: docs/evaluating/supply-chain.md
 msgid "Environment"
-msgstr ""
+msgstr "환경"
 
 #: docs/evaluating/supply-chain.md
 msgid "Secrets the job reads"
-msgstr ""
+msgstr "작업(job)이 읽는 시크릿"
 
 #: docs/evaluating/supply-chain.md
 msgid "Set today"
-msgstr ""
+msgstr "현재 설정됨"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: crates.io's trusted publishing. Only for the first publish of a new crate, `CARGO_REGISTRY_TOKEN`"
-msgstr ""
+msgstr "없음: crates.io의 trusted publishing. 새 크레이트를 처음 게시할 때만 `CARGO_REGISTRY_TOKEN`"
 
 #: docs/evaluating/supply-chain.md
 msgid "[To be deleted](1)"
-msgstr ""
+msgstr "[삭제할 예정](1)"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: PyPI's trusted publishing"
-msgstr ""
+msgstr "없음: PyPI의 trusted publishing"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: npm's trusted publishing; 1.3.0 was published by hand"
-msgstr ""
+msgstr "없음: npm의 trusted publishing. 1.3.0은 수동으로 게시함"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: NuGet's trusted publishing"
-msgstr ""
+msgstr "없음: NuGet의 trusted publishing"
 
 #: docs/evaluating/supply-chain.md
 msgid "No: nothing is published there"
-msgstr ""
+msgstr "아니요: 거기에 게시하는 것이 없음"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: the token of the job"
-msgstr ""
+msgstr "없음: 작업(job)의 토큰"
 
 #: docs/evaluating/supply-chain.md
 msgid "What builds a release is pinned too: the Rust toolchain by its version (`RUST_TOOLCHAIN` in `release.yml`, not \"stable\"); uv by its version; cargo-cyclonedx, which writes the SBOMs of the crates, the C libraries and the programs, by its version and `--locked`; the CycloneDX Maven plugin, which writes those of the jars (from 1.2.0 on), by its version; `wheel` and `auditwheel`, which tag the wheels and check the Linux ones, and what they need, by version and SHA-256 (in `release.yml`, raised by hand); the AlmaLinux 9 image the Linux libraries are built in, by its digest; hatchling and what it needs by version and SHA-256 (`requirements-build.txt`, checked with `--require-hashes`); and, in the Linux container, rustup's installer, `rustup-init`, by version and SHA-256. CI installs the Python test tools, the battery's `cryptography` and that build backend the same way, as wheels only: from `requirements-dev.txt`, `verifications/python/requirements.txt` and `requirements-build.txt` ([Python CI](1)). The packages of Node.js are built with TypeScript 7, a native program, by the version and the SHA-512 of their `package-lock.json`, installed with `npm ci --ignore-scripts`; nothing of npm is in them."
-msgstr ""
+msgstr "릴리스를 빌드하는 것도 고정합니다. Rust 툴체인은 버전으로(\"stable\"이 아니라 `release.yml`의 `RUST_TOOLCHAIN`), uv도 버전으로 고정합니다. 크레이트, C 라이브러리, 프로그램의 SBOM을 쓰는 cargo-cyclonedx는 버전과 `--locked`로, jar의 SBOM을 쓰는(1.2.0부터) CycloneDX Maven 플러그인은 버전으로 고정합니다. 휠에 태그를 붙이고 Linux 휠을 확인하는 `wheel`과 `auditwheel`, 그리고 이들에 필요한 것은 버전과 SHA-256으로 고정합니다(`release.yml`에 있으며 수동으로 올립니다). Linux 라이브러리를 빌드하는 AlmaLinux 9 이미지는 다이제스트로, hatchling과 이에 필요한 것은 버전과 SHA-256으로(`requirements-build.txt`, `--require-hashes`로 확인), Linux 컨테이너의 rustup 설치 프로그램인 `rustup-init`은 버전과 SHA-256으로 고정합니다. CI는 Python 테스트 도구, 검증 프로그램의 `cryptography`, 그 빌드 백엔드를 같은 방법으로, 휠로만 설치합니다. `requirements-dev.txt`, `verifications/python/requirements.txt`, `requirements-build.txt`에서 설치합니다([Python CI](1)). Node.js 패키지는 네이티브 프로그램인 TypeScript 7로 빌드하며, 자체 `package-lock.json`의 버전과 SHA-512로 고정하고 `npm ci --ignore-scripts`로 설치합니다. 패키지 안에 npm에서 온 것은 없습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Not pinned in `release.yml`: the packages `dnf` installs in the Linux container (`gcc`, `perl`, `openssl-devel`...), whatever AlmaLinux 9 has that day; Java, by its major version (25) only; the .NET SDK, by its version 8.0 only; the Maven of the runner image (the plugins are pinned in the pom); the Perl of the Windows runner, which builds the vendored OpenSSL; and the Go of the job that asks proxy.golang.org for the module (`stable`), which builds nothing."
-msgstr ""
+msgstr "`release.yml`에서 고정하지 않는 것: Linux 컨테이너에서 `dnf`가 설치하는 패키지(`gcc`, `perl`, `openssl-devel`...)는 그날 AlmaLinux 9에 있는 것입니다. Java는 주 버전(25)으로만, .NET SDK는 버전 8.0으로만 지정합니다. 러너 이미지의 Maven(플러그인은 pom에 고정되어 있습니다), 포함하는 OpenSSL을 빌드하는 Windows 러너의 Perl, 그리고 proxy.golang.org에 모듈을 요청하는, 아무것도 빌드하지 않는 작업(job)의 Go(`stable`)도 고정하지 않습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "The website of the documentation ([`docs.yml`](1)) is built with mdBook by its version and `--locked`, and draws its diagrams with Mermaid, a file downloaded by its version and checked against its SHA-256; both are in `crates/xtask/src/site.rs` ([the website](2)). They make the site only: nothing of either is in a package."
-msgstr ""
+msgstr "문서 웹사이트([`docs.yml`](1))는 버전과 `--locked`로 고정한 mdBook으로 빌드하고, 다이어그램은 버전으로 다운로드해서 SHA-256으로 확인한 파일인 Mermaid로 그립니다. 둘 다 `crates/xtask/src/site.rs`에 있습니다([웹사이트](2)). 이들은 사이트만 만들며, 어느 것도 패키지에 들어가지 않습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Three packages beside the bindings have dependencies that these do not. The Go module of [OpenTelemetry](1) needs those of OpenTelemetry (`bindings/go/otel/go.mod`); the [Spring Boot starter](2), Spring Boot (`bindings/java-spring-boot/pom.xml`); and `KmipKit.AspNetCore`, the framework of ASP.NET Core. A program that does not use them gets none of it."
-msgstr ""
+msgstr "바인딩 옆의 패키지 세 개에는 바인딩에 없는 의존성이 있습니다. [OpenTelemetry](1)의 Go 모듈에는 OpenTelemetry의 모듈이(`bindings/go/otel/go.mod`), [Spring Boot 스타터](2)에는 Spring Boot가(`bindings/java-spring-boot/pom.xml`), `KmipKit.AspNetCore`에는 ASP.NET Core의 프레임워크가 필요합니다. 이들을 사용하지 않는 프로그램에는 아무것도 들어오지 않습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "The [Terraform provider](1) has dependencies too: HashiCorp's `terraform-plugin-framework` and `terraform-plugin-go`, which bring gRPC, protobuf and some twenty modules more (`bindings/go-terraform/go.mod`, each checked against its hash in `go.sum`). They are in its program, which its SBOM lists, and in no other package; most of HashiCorp's are [under MPL-2.0](2). The workflow that tests it takes Terraform and OpenTofu with the actions of HashiCorp and OpenTofu, pinned as the rest."
-msgstr ""
+msgstr "[Terraform 프로바이더](1)에도 의존성이 있습니다. HashiCorp의 `terraform-plugin-framework`와 `terraform-plugin-go`이며, gRPC, protobuf, 그리고 모듈 20개쯤을 더 들여옵니다(`bindings/go-terraform/go.mod`, 각각 `go.sum`의 해시로 확인). 이들은 SBOM에 나열된 대로 그 프로그램에 있고 다른 패키지에는 없습니다. HashiCorp의 것은 대부분 [MPL-2.0](2)입니다. 이를 테스트하는 워크플로는 나머지처럼 고정한 HashiCorp와 OpenTofu의 액션으로 Terraform과 OpenTofu를 가져옵니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "What runs in Kubernetes"
-msgstr ""
+msgstr "Kubernetes에서 실행하는 것"
 
 #: docs/evaluating/supply-chain.md
 msgid "The [operator and the CSI provider](1) speak to Kubernetes with `kube`, `k8s-openapi` and `tonic`, which bring some two hundred crates (HTTP, gRPC, a runtime of asynchronous tasks). They are a project apart, with its own `crates/kmipkit-kubernetes/Cargo.lock`, so that none of them is a dependency of the library or in any other package. [cargo-deny](2) checks them as the rest. The policy has three exceptions for them: two crates with parts under BSD-3-Clause (`encoding_rs`, `matchit`), whose text goes in the image, and one that only builds (`ar_archive_writer`). The image starts from nothing (`FROM scratch`), and is packed by a BuildKit named by its digest. The Secrets Store CSI Driver it is tested with is taken by its version from the project's Helm repository, and is in no package."
-msgstr ""
+msgstr "[오퍼레이터와 CSI 프로바이더](1)는 `kube`, `k8s-openapi`, `tonic`으로 Kubernetes와 통신하며, 이들은 크레이트 200개쯤을 들여옵니다(HTTP, gRPC, 비동기 태스크의 런타임). 이들은 자체 `crates/kmipkit-kubernetes/Cargo.lock`이 있는 별도의 프로젝트이므로, 어느 것도 라이브러리의 의존성이 아니고 다른 패키지에 들어 있지도 않습니다. 나머지와 마찬가지로 [cargo-deny](2)가 검사합니다. 정책에는 이들을 위한 예외가 세 개 있습니다. 일부가 BSD-3-Clause이고 그 본문이 이미지에 들어가는 크레이트 두 개(`encoding_rs`, `matchit`)와, 빌드에만 쓰는 하나(`ar_archive_writer`)입니다. 이미지는 빈 상태에서 시작하고(`FROM scratch`), 다이제스트로 지정한 BuildKit이 패키징합니다. 테스트에 쓰는 Secrets Store CSI Driver는 프로젝트의 Helm 저장소에서 버전으로 가져오며 어떤 패키지에도 들어 있지 않습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "What is in the PKCS#11 module"
