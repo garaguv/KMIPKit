@@ -945,7 +945,7 @@ fn the_store() {
     );
     let logs = String::from_utf8_lossy(&output.stderr);
     assert!(
-        logs.contains("kmipkit_agility_c: conn=- call=- logs at info"),
+        logs.contains("kmipkit::agility: conn=- call=- logs at info"),
         "{logs}"
     );
 }
@@ -1024,6 +1024,23 @@ fn the_central_server() {
             write("encrypted.key", certificates.server.encrypted_key_pem()),
         )
         .env("KMIP_TEST_SERVER_PKCS12", write("server.p12", archive))
+        .env(
+            "KMIP_TEST_CRL",
+            write("ca.crl", certificates.authority.revocation_list(&[], 7)),
+        )
+        .env(
+            "KMIP_TEST_CRL_WITH_CLIENT",
+            write(
+                "revoked.crl",
+                certificates
+                    .authority
+                    .revocation_list(&[&certificates.client], 7),
+            ),
+        )
+        .env(
+            "KMIP_TEST_VENDOR",
+            crate_dir.join("../../vendors/example.yaml"),
+        )
         .env(
             "ASAN_OPTIONS",
             if cfg!(target_os = "linux") {

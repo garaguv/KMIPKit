@@ -14,12 +14,12 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use kmipkit::Client;
-use kmipkit::client::ClientBuilder;
+use kmipkit::client::{ClientBuilder, IdentifierCheck, Settings, UnreadableAttributes};
 use kmipkit::profiles::Profile;
 use kmipkit::protocol::operations::{Payload, QueryResponse};
 use kmipkit::spec::Tag;
-use kmipkit::transport;
 use kmipkit::transport::tls::{DEFAULT_TIMEOUT, TlsConfig};
+use kmipkit::transport::{self, Responder, Transport};
 use kmipkit::ttlv::{self, Value};
 use kmipkit_agility::{Change, ChangeKind, Policy, Source, Store, StoreError, WhenUnavailable};
 
@@ -34,6 +34,11 @@ use crate::{
 const UNAVAILABLE: kmip_status = 123;
 /// `KMIP_STATUS_CONFIGURATION`: a profile the library does not have.
 const CONFIGURATION: kmip_status = 1;
+
+/// The core's `KMIP_RELAY_*` that this library tells apart: any other is a
+/// failure.
+const MESSAGE: u32 = 1;
+const CLOSED: u32 = 2;
 
 /// How the store connects to a KMIP server (`kmip_agility_connection`).
 #[repr(C)]
@@ -80,7 +85,15 @@ pub type kmip_agility_connect_function =
 /// The connection a store is about to open, lent to the program's function,
 /// which says it (`kmip_agility_connecting`): nothing yet, one, or why not.
 pub struct kmip_agility_connecting {
-    said: Option<Result<(ClientBuilder, TlsConfig), String>>,
+    said: Option<Result<Said, String>>,
+}
+
+/// The connection a function said.
+enum Said {
+    /// What to connect to, and how.
+    Options(Box<(ClientBuilder, TlsConfig)>),
+    /// A client of the program, connected.
+    Client(Box<Client>),
 }
 
 /// Opens a connection: what a source and a check take.
@@ -105,11 +118,162 @@ fn ask(asked: &Asked) -> Result<Client, kmipkit::Error> {
         ASKING.set(outer);
     });
     let why = match connecting.said {
-        Some(Ok((builder, tls))) => return builder.tls(tls).connect(),
+        Some(Ok(Said::Options(options))) => {
+            let (builder, tls) = *options;
+            return builder.tls(tls).connect();
+        }
+        Some(Ok(Said::Client(client))) => return Ok(*client),
         Some(Err(why)) => why,
         None => "the program's function gave no connection".to_string(),
     };
     Err(transport::Error::Configuration(why).into())
+}
+
+/// The core's `kmip_relay_give`.
+pub type kmip_relay_give = Option<unsafe extern "C" fn(*mut c_void, u32, *const u8, usize)>;
+
+/// The core's `kmip_relay`: a client of that library, whose functions this one
+/// calls. A test keeps its fields those of `crates/kmipkit-ffi/src/relay.rs`,
+/// where each is explained.
+#[allow(missing_docs)]
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct kmip_relay {
+    pub size: usize,
+    pub client: *mut c_void,
+    pub version: u32,
+    pub unreadable_attributes: u32,
+    pub identifier_check: u32,
+    pub exchange:
+        Option<unsafe extern "C" fn(*mut c_void, *const u8, usize, kmip_relay_give, *mut c_void)>,
+    pub receive: Option<unsafe extern "C" fn(*mut c_void, kmip_relay_give, *mut c_void)>,
+    pub reply:
+        Option<unsafe extern "C" fn(*mut c_void, *const u8, usize, kmip_relay_give, *mut c_void)>,
+    pub close: Option<unsafe extern "C" fn(*mut c_void)>,
+    pub close_user: *mut c_void,
+}
+
+/// A client of the program as the transport of one of this library: closed, once,
+/// when it is dropped.
+struct Relayed(kmip_relay);
+
+// SAFETY: the header says that its functions may be called on any thread, by one
+// at a time.
+unsafe impl Send for Relayed {}
+
+impl Drop for Relayed {
+    fn drop(&mut self) {
+        if let Some(close) = self.0.close {
+            // SAFETY: the function of the relay, with its own pointer, once.
+            unsafe { close(self.0.close_user) };
+        }
+    }
+}
+
+/// What a function of the relay gave (`KMIP_RELAY_*`), if it gave anything.
+type Given = Option<(u32, Vec<u8>)>;
+
+unsafe extern "C" fn give(to: *mut c_void, what: u32, data: *const u8, len: usize) {
+    let _ = crate::run_quietly(|| {
+        // SAFETY: the relay lends the bytes for the call, and `to` is the `Given`
+        // of the call in progress.
+        if let (Ok(bytes), Some(to)) =
+            unsafe { (bytes_at(data, len, "data"), to.cast::<Given>().as_mut()) }
+        {
+            *to = Some((what, bytes.to_vec()));
+        }
+    });
+}
+
+impl Relayed {
+    /// Calls a function of the relay: the message it gave, or `None` if it gave
+    /// none.
+    fn call(
+        &self,
+        function: impl FnOnce(kmip_relay_give, *mut c_void),
+    ) -> Result<Option<Vec<u8>>, transport::Error> {
+        let mut given: Given = None;
+        function(Some(give), (&raw mut given).cast());
+        match given {
+            Some((MESSAGE, bytes)) => Ok(Some(bytes)),
+            Some((CLOSED, _)) | None => Ok(None),
+            Some((_, why)) => {
+                // The error of this library's client says that name again.
+                let why = String::from_utf8_lossy(&why);
+                let why = why.strip_prefix("KMIPKit: ").unwrap_or(&why);
+                Err(std::io::Error::other(why.to_string()).into())
+            }
+        }
+    }
+
+    /// A client of this library over it, in its version, that reads the answers
+    /// as it does.
+    fn client(self) -> Result<Client, Failure> {
+        let relay = &self.0;
+        if relay.client.is_null()
+            || relay.exchange.is_none()
+            || relay.receive.is_none()
+            || relay.reply.is_none()
+        {
+            return Err(Failure::argument(
+                "relay is not one that kmip_client_relay filled",
+            ));
+        }
+        let version = version_of(relay.version)?;
+        let mut settings = Settings::new();
+        settings.unreadable_attributes = options::choice(
+            relay.unreadable_attributes,
+            "unreadable_attributes",
+            [UnreadableAttributes::Fail, UnreadableAttributes::Keep],
+        )?;
+        settings.identifier_check = options::choice(
+            relay.identifier_check,
+            "identifier_check",
+            [IdentifierCheck::Match, IdentifierCheck::Off],
+        )?;
+        let mut client = Client::over(self, version);
+        client.set_settings(settings);
+        Ok(client)
+    }
+}
+
+impl Transport for Relayed {
+    fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+        let answer = self.call(|give, to| {
+            if let Some(exchange) = self.0.exchange {
+                // SAFETY: the function of the relay, with its own client, and
+                // bytes that live for the call.
+                unsafe { exchange(self.0.client, request.as_ptr(), request.len(), give, to) };
+            }
+        })?;
+        let none = || std::io::Error::other("the client of the program gave no answer").into();
+        answer.ok_or_else(none)
+    }
+
+    fn responder(&mut self) -> Option<&mut dyn Responder> {
+        Some(self)
+    }
+}
+
+impl Responder for Relayed {
+    fn receive(&mut self) -> Result<Option<Vec<u8>>, transport::Error> {
+        self.call(|give, to| {
+            if let Some(receive) = self.0.receive {
+                // SAFETY: the function of the relay, with its own client.
+                unsafe { receive(self.0.client, give, to) };
+            }
+        })
+    }
+
+    fn reply(&mut self, response: &[u8]) -> Result<(), transport::Error> {
+        self.call(|give, to| {
+            if let Some(reply) = self.0.reply {
+                // SAFETY: as in `exchange`.
+                unsafe { reply(self.0.client, response.as_ptr(), response.len(), give, to) };
+            }
+        })
+        .map(drop)
+    }
 }
 
 /// The connection the function was asked for.
@@ -134,7 +298,7 @@ pub unsafe extern "C" fn kmip_agility_connecting_use(
         // What is wrong is also why the store does not connect.
         let failure = match described {
             Ok(Described::Whole(whole)) => {
-                connecting.said = Some(Ok(*whole));
+                connecting.said = Some(Ok(Said::Options(whole)));
                 return Ok(());
             }
             Ok(Described::Asked(_)) => {
@@ -144,6 +308,32 @@ pub unsafe extern "C" fn kmip_agility_connecting_use(
         };
         connecting.said = Some(Err(failure.message.clone()));
         Err(failure)
+    })
+}
+
+/// Uses the client of the program that `relay` is of, connected already.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_connecting_relay(
+    connecting: *mut kmip_agility_connecting,
+    relay: *const kmip_relay,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        // SAFETY: null or the caller's structure.
+        let relay =
+            unsafe { sized(relay, "relay") }?.ok_or_else(|| Failure::argument("relay is null"))?;
+        // The client is this library's from here on, whatever happens next.
+        let relayed = Relayed(relay);
+        // SAFETY: the header's contract for `connecting`.
+        let connecting = unsafe { connecting_at(connecting) }?;
+        match relayed.client() {
+            Ok(client) => connecting.said = Some(Ok(Said::Client(Box::new(client)))),
+            Err(failure) => {
+                connecting.said = Some(Err(failure.message.clone()));
+                return Err(failure);
+            }
+        }
+        Ok(())
     })
 }
 
@@ -372,6 +562,37 @@ pub unsafe extern "C" fn kmip_agility_profile_load_text(
         loaded(kmipkit::profiles::load_str(unsafe {
             str_at(text, "text")
         }?))
+    })
+}
+
+/// Loads what a vendor's product adds to KMIP from the file `path`, as the
+/// core's `kmip_vendor_load_file` does, for this library: as with the profiles,
+/// each of the two has its own.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_vendor_load_file(
+    path: *const c_char,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        // SAFETY: the header's contract for `path`.
+        kmipkit::vendors::load_file(unsafe { str_at(path, "path") }?)
+            .map(|_| ())
+            .map_err(|why| Failure::argument(why.to_string()))
+    })
+}
+
+/// Loads what a vendor's product adds to KMIP from the text of a `vendor.yaml`,
+/// as `kmip_agility_vendor_load_file` does from a file.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_vendor_load_text(
+    text: *const c_char,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        // SAFETY: the header's contract for `text`.
+        kmipkit::vendors::load_str(unsafe { str_at(text, "text") }?)
+            .map(|_| ())
+            .map_err(|why| Failure::argument(why.to_string()))
     })
 }
 

@@ -1068,6 +1068,8 @@ fn constants(spec: &Spec, declarations: &[Declaration]) -> Result<String, String
         if name == "KMIP_ABI_VERSION"
             || name == "KMIP_UNREAD_ANSWER_MAX"
             || name.starts_with("KMIP_ENVELOPE_")
+            // What one C library tells the other: no program sees it.
+            || name.starts_with("KMIP_RELAY_")
         {
             continue;
         }

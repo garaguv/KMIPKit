@@ -32,7 +32,7 @@ const MODULES: [&str; 12] = [
     "batch",
     "aio",
 ];
-const AFTER_OPERATIONS: [&str; 11] = [
+const AFTER_OPERATIONS: [&str; 12] = [
     "serve",
     "shortcuts",
     "detect",
@@ -44,6 +44,7 @@ const AFTER_OPERATIONS: [&str; 11] = [
     "tape",
     "transfer",
     "probe",
+    "relay",
 ];
 
 /// The modules a library built without a feature does not have: the module,

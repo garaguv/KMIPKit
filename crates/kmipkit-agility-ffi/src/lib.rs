@@ -32,9 +32,9 @@ pub mod stack;
 pub mod steps;
 pub mod store;
 
-/// `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, read when the library is first
-/// used: the module of the repository's programs.
-#[path = "../../kmipkit-probe/src/logs/mod.rs"]
+/// Where the lines of the logs go: the core's module
+/// (`crates/kmipkit-ffi/src/logs/sink.rs`), with a logger of this library.
+#[path = "../../kmipkit-ffi/src/logs/sink.rs"]
 mod logs;
 
 use std::cell::RefCell;
@@ -42,7 +42,7 @@ use std::ffi::{CStr, CString, c_char, c_void};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::ptr;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Once, PoisonError, RwLock};
+use std::sync::{Arc, PoisonError, RwLock};
 
 use kmipkit::Version;
 use kmipkit::client::Verdict;
@@ -69,6 +69,15 @@ const IO: kmip_status = 121;
 const SIGNATURE: kmip_status = 122;
 
 // ---- the version of the binary interface ----
+
+/// The target of the first line of the logs (`logs`).
+const NAME: &str = kmipkit_agility::LOG_TARGET;
+
+/// A hint as `logs` writes it: those of this library name nothing of Rust that C
+/// has under another name.
+fn in_c(hint: &str) -> String {
+    hint.to_string()
+}
 
 /// The header's, which says when it changes (`cargo xtask ffi` writes the
 /// interface in `abi.txt`; `tests/c/agility.c` holds the two numbers equal).
@@ -155,17 +164,28 @@ impl From<kmipkit::Error> for Failure {
 /// the core's `status::run`). The body has a frame of its own, so that
 /// nothing large is on the stack before `stack::ready`.
 fn run<T>(body: impl FnOnce() -> T) -> std::thread::Result<T> {
+    run_quietly(|| {
+        logs::init();
+        body()
+    })
+}
+
+/// The same without the logs, which start by reading the environment.
+fn run_quietly<T>(body: impl FnOnce() -> T) -> std::thread::Result<T> {
     #[inline(never)]
     fn within<T>(body: impl FnOnce() -> T) -> std::thread::Result<T> {
-        catch_unwind(AssertUnwindSafe(|| {
-            static LOGS: Once = Once::new();
-            LOGS.call_once(|| logs::from_environment("kmipkit_agility_c"));
-            body()
-        }))
+        catch_unwind(AssertUnwindSafe(body))
     }
     stack::ready();
     loaded::stay();
     within(body)
+}
+
+/// The same for a function that returns a value and does not read the
+/// environment: what a binding asks before its program can say what it wants of
+/// the logs, and what says it.
+fn guard_quiet<T>(fallback: T, body: impl FnOnce() -> T) -> T {
+    run_quietly(body).unwrap_or(fallback)
 }
 
 /// The same for a function that returns a value and no status: `fallback`
@@ -249,6 +269,30 @@ fn required<T>(pointer: *mut T, what: &str) -> Result<(), Failure> {
     } else {
         Ok(())
     }
+}
+
+/// Turns the logs of this library on or off, and says where they go, as the
+/// core's `kmip_log_set` does with its own.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_log_set(
+    level: u32,
+    function: Option<logs::Call>,
+    context: *mut c_void,
+) -> kmip_status {
+    guard_quiet(INTERNAL, || {
+        if logs::level_filter(level).is_none() {
+            return INVALID_ARGUMENT;
+        }
+        logs::init_by_program();
+        logs::set(level, function, context);
+        OK
+    })
+}
+
+/// The level the logs of this library are at now.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_log_level() -> u32 {
+    guard_value(0, logs::level)
 }
 
 /// The status of a failed call.
@@ -1595,6 +1639,7 @@ mod tests {
             "call(",
             "guard_value(",
             "guard_void(",
+            "guard_quiet(",
             "unsafe { mark(",
             "unsafe { found(",
         ];

@@ -823,6 +823,55 @@ static void common_agility_old_keys_of_a_reencryption(struct connected on)
     kmip_agility_created_free(&other);
 }
 
+/* The value of the constant of `name`, in `into`. */
+static void default_of(const char *name, char into[FIELD])
+{
+    static const struct {
+        const char *name;
+        unsigned value;
+    } numbers[] = {
+        {"every", KMIP_AGILITY_DEFAULT_EVERY_MS},
+        {"ping", KMIP_AGILITY_DEFAULT_PING_MS},
+        {"handshakes", KMIP_AGILITY_DEFAULT_HANDSHAKES},
+        {"handshakes_per_address", KMIP_AGILITY_DEFAULT_HANDSHAKES_PER_ADDRESS},
+        {"handshake_timeout", KMIP_AGILITY_DEFAULT_HANDSHAKE_TIMEOUT_MS},
+        {"max_connections", KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS},
+        {"max_connections_per_client", KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS_PER_CLIENT},
+        {"max_message_size", KMIP_AGILITY_DEFAULT_MAX_MESSAGE_SIZE},
+        {"reconnect_shortest", KMIP_AGILITY_DEFAULT_RECONNECT_SHORTEST_MS},
+        {"reconnect_longest", KMIP_AGILITY_DEFAULT_RECONNECT_LONGEST_MS},
+        {"shortest_interval", KMIP_AGILITY_SHORTEST_INTERVAL_MS},
+    };
+    static const char *const texts[][2] = {
+        {"clients_file", KMIP_AGILITY_CLIENTS_FILE},
+        {"state_folder", KMIP_AGILITY_STATE_FOLDER},
+        {"status_file", KMIP_AGILITY_STATUS_FILE},
+    };
+    snprintf(into, FIELD, "no constant");
+    for (size_t index = 0; index < sizeof numbers / sizeof *numbers; index++) {
+        if (strcmp(numbers[index].name, name) == 0) {
+            snprintf(into, FIELD, "%u", numbers[index].value);
+        }
+    }
+    for (size_t index = 0; index < sizeof texts / sizeof *texts; index++) {
+        if (strcmp(texts[index][0], name) == 0) {
+            snprintf(into, FIELD, "%s", texts[index][1]);
+        }
+    }
+}
+
+static void is_the_default(const row *row)
+{
+    char value[FIELD];
+    default_of(row->field[0], value);
+    CHECK(strcmp(value, row->field[1]) == 0);
+}
+
+static void common_agility_defaults_by_name(void)
+{
+    rows("agility_defaults_by_name", is_the_default);
+}
+
 int main(void)
 {
     struct connected on = connected("KMIP_TEST_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
@@ -844,6 +893,7 @@ int main(void)
     common_agility_empty_list_of_signers();
     common_agility_serials_of_each_key();
     common_agility_link_by_name();
+    common_agility_defaults_by_name();
     if (failures != 0) {
         fprintf(stderr, "%d checks failed\n", failures);
         return 1;

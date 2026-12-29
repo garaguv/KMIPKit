@@ -871,3 +871,47 @@ row A task that is cancelled once the server made the key
 server test
 do Rotates a key by its name over the asynchronous pool, and cancels it while the Re-key is on its way. In Rust, drops it as soon as the server has answered the Re-key.
 then The program is told the new key, and, except in Rust, what was left to do in its problems.
+
+case agility_central_that_looks_at_who_comes
+row Whom a central server lets in
+server test
+do Starts a central server that gives a policy to the client `client`, and reads it with a store, once for each: a file of revocation lists with nothing in it and the names `kms.example.com` and `client`; `kms.example.com` alone; a file of lists with the certificate of the client in it; each of the two lists in memory; and 2 as the most items of a message.
+then The store has the policy with the first server and with the empty list in memory. With the others it says that its policies cannot be had.
+
+case agility_vendor_of_the_program
+row A vendor the library does not know, in the options of a store
+server none
+do Makes a source of a central server with the options of a client that name the product `Acme KMS`. Loads vendors/example.yaml into crypto-agility from its file and from its text, and makes it again. Then loads the text `product: Acme KMS`. In Rust, where both libraries have one list, loads it once and gives the store such a client.
+then The first is refused, but in Rust, and the second is taken. The last text is refused, and the error says why.
+
+case agility_log_of_the_program
+row The log of crypto-agility
+server test
+do Turns the logs on for warnings, as those of the library are, and starts a central server whose folder has a file, broken.yaml, that is not a policy. Then turns them off and starts another.
+then The program is given a line of the target `kmipkit::agility` that names `broken.yaml`, and nothing after the logs are off.
+
+case agility_store_with_a_client_of_the_program
+row A store with a client of the program
+server test
+do Reads with a store the policy of a central server, by a function that gives a client with a trace and a request hook, and changes the policy. Then reads it by its name with a client over a transport of the program, which carries the messages with another client; and again with a request hook that refuses each Get.
+then The first store has the policy, its trace is told of the Get, its hook is asked, and the change reaches it. The second has it too. The third says that its policies cannot be had, with the reason of the hook.
+
+case agility_defaults_by_name
+row The defaults of a store and of a central server, by name
+server none
+do Looks at the constant of each line, whose times are in milliseconds.
+then It has the value of the line.
+data every 1000
+data ping 10000
+data handshakes 64
+data handshakes_per_address 8
+data handshake_timeout 5000
+data max_connections 2048
+data max_connections_per_client 256
+data max_message_size 2097152
+data reconnect_shortest 1000
+data reconnect_longest 300000
+data shortest_interval 10
+data clients_file clients.yaml
+data state_folder .state
+data status_file status.json
