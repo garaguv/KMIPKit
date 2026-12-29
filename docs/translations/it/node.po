@@ -4299,100 +4299,100 @@ msgstr "Il pacchetto è nuovo. La sua interfaccia segue il versionamento semanti
 
 #: docs/node/stability.md
 msgid "The classes of errors, their `code` and their `kind`"
-msgstr ""
+msgstr "Le classi degli errori, il loro `code` e il loro `kind`"
 
 #: docs/node/stability.md
 msgid "The kinds of error of the library, never renumbered ([decision 0018](1))"
-msgstr ""
+msgstr "I tipi di errore della libreria, che non si rinumerano mai ([decisione 0018](1))"
 
 #: docs/node/stability.md
 msgid "Which kind comes from where (`KmipServerError` or `KmipLibraryError`, `error.origin`)"
-msgstr ""
+msgstr "Quale tipo viene da dove (`KmipServerError` o `KmipLibraryError`, `error.origin`)"
 
 #: docs/node/stability.md
 msgid "Part of the interface ([decision 0032](1))"
-msgstr ""
+msgstr "Parte dell'interfaccia ([decisione 0032](1))"
 
 #: docs/node/stability.md
 msgid "The names and numbers of the constants"
-msgstr ""
+msgstr "I nomi e i numeri delle costanti"
 
 #: docs/node/stability.md
 msgid "KMIP's, generated from the tables of the specification. They change only if the specification does."
-msgstr ""
+msgstr "Quelli di KMIP, generati dalle tabelle della specifica. Cambiano solo se cambia la specifica."
 
 #: docs/node/stability.md
 msgid "The specification's, in camel case; the shortcuts are those of the Rust library"
-msgstr ""
+msgstr "Quelli della specifica, in camel case; le scorciatoie sono quelle della libreria Rust"
 
 #: docs/node/stability.md
 msgid "What `kmipkit`, `kmipkit/constants`, `kmipkit/operations`, `kmipkit/types`, `kmipkit/vendors`, `kmipkit/probe` and `kmipkit/telemetry` export, and what this guide describes. `kmipkit/internal` is not part of it: it is for `kmipkit-agility`, which asks for the same minor version for that reason. The text of an error, of a hint and of the logs is for people and changes: decide by the class, `code`, `kind`, `origin` and `resultReason`."
-msgstr ""
+msgstr "Ciò che esportano `kmipkit`, `kmipkit/constants`, `kmipkit/operations`, `kmipkit/types`, `kmipkit/vendors`, `kmipkit/probe` e `kmipkit/telemetry`, e ciò che descrive questa guida. `kmipkit/internal` non ne fa parte: è per `kmipkit-agility`, che per questo motivo chiede la stessa versione minor. Il testo di un errore, di un suggerimento e dei log è per le persone e cambia: decidi in base alla classe, a `code`, `kind`, `origin` e `resultReason`."
 
 #: docs/node/stability.md
 msgid "What a MINOR may add"
-msgstr ""
+msgstr "Cosa può aggiungere una MINOR"
 
 #: docs/node/stability.md
 msgid "Nothing: a number with no name yet is received as it is, and `valueName` gives `null` for it. A `switch` needs its `default`."
-msgstr ""
+msgstr "Nulla: un numero che non ha ancora un nome si riceve così com'è, e per esso `valueName` dà `null`. Uno `switch` ha bisogno del suo `default`."
 
 #: docs/node/stability.md
 msgid "A field of a request or a response, a setting, a shortcut"
-msgstr ""
+msgstr "Un campo di una richiesta o di una risposta, un'impostazione, una scorciatoia"
 
 #: docs/node/stability.md
 msgid "Nothing: each is optional, and its default keeps what there was"
-msgstr ""
+msgstr "Nulla: ognuno è opzionale, e il suo valore predefinito mantiene ciò che c'era"
 
 #: docs/node/stability.md
 msgid "Catch `KmipError` after the classes you know ([what to catch](1)). A kind of a newer library that this package does not know is an `InternalError`."
-msgstr ""
+msgstr "Cattura `KmipError` dopo le classi che conosci ([cosa catturare](1)). Un tipo di una libreria più recente che questo pacchetto non conosce è un `InternalError`."
 
 #: docs/node/stability.md
 msgid "Ignore the kinds you do not know"
-msgstr ""
+msgstr "Ignora i tipi che non conosci"
 
 #: docs/node/stability.md
 msgid "A type that TypeScript checks better"
-msgstr ""
+msgstr "Un tipo che TypeScript controlla meglio"
 
 #: docs/node/stability.md
 msgid "It may show a mistake that was not seen. A type is made stricter in a PATCH only when it was wrong."
-msgstr ""
+msgstr "Può mostrare un errore che non si era visto. Un tipo si rende più rigoroso in una PATCH solo quando era sbagliato."
 
 #: docs/node/stability.md
 msgid "KMIP 3.0 is still a draft at OASIS. What the library has of it follows the draft, and will follow the standard if it changes. The format of a server profile is settled: a file with `format: 1` will be read the same way by every later version ([format](1))."
-msgstr ""
+msgstr "KMIP 3.0 è ancora una bozza in OASIS. Ciò che ne ha la libreria segue la bozza, e seguirà lo standard se cambia. Il formato di un profilo di server è definitivo: un file con `format: 1` lo leggerà allo stesso modo ogni versione successiva ([formato](1))."
 
 #: docs/node/stability.md
 msgid "Versions of Node.js"
-msgstr ""
+msgstr "Versioni di Node.js"
 
 #: docs/node/stability.md
 msgid "22.13 and later. A version stops being supported in a MINOR, not before its long-term support ends: 22 ends on 2027-04-30. The changelog says it."
-msgstr ""
+msgstr "22.13 e successive. Una versione smette di essere supportata in una MINOR, non prima che finisca il suo supporto a lungo termine: la 22 finisce il 2027-04-30. Lo dice il changelog."
 
 #: docs/node/stability.md
 msgid "Upgrading"
-msgstr ""
+msgstr "Aggiornare"
 
 #: docs/node/stability.md
 msgid "Read the [changelog](1) between the two versions."
-msgstr ""
+msgstr "Leggi il [changelog](1) tra le due versioni."
 
 #: docs/node/stability.md
 msgid "`npm install kmipkit@X.Y.Z`, and with it the `kmipkit-agility` of the same minor version, if the program has it. The package carries its library: there is nothing else to change, unless `KMIPKIT_LIBRARY` names one."
-msgstr ""
+msgstr "`npm install kmipkit@X.Y.Z`, e con esso il `kmipkit-agility` della stessa versione minor, se il programma lo ha. Il pacchetto contiene la sua libreria: non c'è altro da cambiare, a meno che `KMIPKIT_LIBRARY` non ne indichi una."
 
 #: docs/node/stability.md
 msgid "Compile. TypeScript finds what was renamed. What it cannot find is a change of behaviour: those are the entries to read."
-msgstr ""
+msgstr "Compila. TypeScript trova ciò che è stato rinominato. Ciò che non può trovare è un cambio di comportamento: quelle sono le voci da leggere."
 
 #: docs/node/stability.md
 msgid "Try the program against your server before trusting it. The library is tested against three real servers ([which](1))."
-msgstr ""
+msgstr "Prova il programma contro il tuo server prima di fidartene. La libreria si testa contro tre server reali ([quali](1))."
 
 #: docs/node/stability.md
 msgid "What does not work, and what to use then, is in [the guide](1)."
-msgstr ""
+msgstr "Cosa non funziona, e cosa usare in quel caso, è nella [guida](1)."
