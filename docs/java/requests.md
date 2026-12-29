@@ -10,8 +10,6 @@ setter per field, given to the method of its operation. The
 build the same objects for the 24 requests programs write most, and are
 what the other pages start with. The request form is the one to use:
 
-- for an operation that has no shortcut (*Query*, *Export*, *Import*,
-  *Derive Key*, *Check*, *Poll*...);
 - for a field no shortcut sets, when `.with(request -> ...)` on the shortcut
   is not simpler;
 - in code that handles requests of any operation, with `client.send(request)`;
@@ -92,7 +90,7 @@ value, as `Kmip.tagInVersion` does of a tag. `Kmip.tagWireName(tag)` and
 `Kmip.valueWireName(tag, value)` give the name of JSON and XML; `Kmip.allTags()` is
 every tag, and `Kmip.valuesOf(tag)` every value of the enumeration a tag holds, or
 every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11
-(`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on.
+(`C_Initialize`, `OK`), which a message has as their number. `Kmip.valueName`, `Kmip.tagName` and `Kmip.tagInVersion` were there before; the rest is from 1.6.0 on.
 
 ### Identifiers
 

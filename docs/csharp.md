@@ -260,8 +260,7 @@ static Id NewKeyFromTheRequestForm(ClientOptions options)
 }
 ```
 
-The request form is for an operation with no shortcut (*Query*, *Export*,
-*Derive Key*...), a field no shortcut covers, and code that handles requests of
+The request form is for a field no shortcut covers, and code that handles requests of
 any operation ([requests](csharp/requests.md)).
 
 - **`Client`** is one connection to one server. It is made by
