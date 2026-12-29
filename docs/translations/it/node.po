@@ -1619,7 +1619,7 @@ msgstr ""
 
 #: docs/node/shortcuts.md
 msgid "`attributes: new Attributes().addVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`attributes: new Attributes().addVendorAttribute(name, value)`: il nome di un [attributo del produttore](1) e il suo valore"
 
 #: docs/node/shortcuts.md
 msgid "`keyWrappingSpecification` ([keys](1))"
