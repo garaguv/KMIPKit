@@ -9099,19 +9099,19 @@ msgstr "MAC (Python)"
 
 #: docs/python/operations/mac.md
 msgid "Computes an HMAC with SHA-256."
-msgstr ""
+msgstr "Calcula um HMAC com SHA-256."
 
 #: docs/python/operations/mac.md
 msgid "The key needs the usage *MAC Generate* and has to be Active."
-msgstr ""
+msgstr "A chave precisa do uso *MAC Generate* e tem que estar Active."
 
 #: docs/python/operations/mac.md
 msgid "Authenticates data that arrives little by little (a log, an export), without keeping it in memory. The first request has the parameters, and each answer gives the *Correlation Value* for the next."
-msgstr ""
+msgstr "Autentica dados que chegam aos poucos (um log, uma exportação), sem mantê-los na memória. A primeira requisição tem os parâmetros, e cada resposta dá o *Correlation Value* para a seguinte."
 
 #: docs/python/operations/mac.md
 msgid "The result is the same as with all the data in one request."
-msgstr ""
+msgstr "O resultado é o mesmo que com todos os dados em uma requisição."
 
 #: docs/python/operations/mac-verify.md
 msgid "MAC Verify (Python)"
@@ -9119,15 +9119,15 @@ msgstr "MAC Verify (Python)"
 
 #: docs/python/operations/mac-verify.md
 msgid "Checks a code made with [*MAC*](1). A wrong code is not an error: it is in the *Validity Indicator*."
-msgstr ""
+msgstr "Verifica um código feito com [*MAC*](1). Um código errado não é um erro: está no *Validity Indicator*."
 
 #: docs/python/operations/mac-verify.md
 msgid "Checks a token that arrives from outside: the data and its code in base64, joined by a point. Whatever goes wrong (a token cut short, another code, a server that does not answer), the token is not accepted."
-msgstr ""
+msgstr "Verifica um token que chega de fora: os dados e seu código em base64, unidos por um ponto. Dê errado o que der (um token cortado, outro código, um servidor que não responde), o token não é aceito."
 
 #: docs/python/operations/mac-verify.md
 msgid "The data is returned only after the check, so the rest of the program cannot use it by mistake before."
-msgstr ""
+msgstr "Os dados só são devolvidos depois da verificação, portanto o resto do programa não pode usá-los antes por engano."
 
 #: docs/python/operations/hash.md
 msgid "Hash (Python)"
@@ -9135,11 +9135,11 @@ msgstr "Hash (Python)"
 
 #: docs/python/operations/hash.md
 msgid "Computes a SHA-256 digest on the server."
-msgstr ""
+msgstr "Calcula um hash SHA-256 no servidor."
 
 #: docs/python/operations/hash.md
 msgid "Computes the digest of a file in parts. It is for a program that has to use the cryptography of the server (a certified module, for example); if not, `hashlib` does the same without sending the file."
-msgstr ""
+msgstr "Calcula o hash de um arquivo em partes. É para um programa que tem que usar a criptografia do servidor (um módulo certificado, por exemplo); se não, `hashlib` faz o mesmo sem enviar o arquivo."
 
 #: docs/python/operations/encapsulate.md
 msgid "Encapsulate (Python)"
@@ -9147,19 +9147,19 @@ msgstr "Encapsulate (Python)"
 
 #: docs/python/operations/encapsulate.md
 msgid "Makes a secret for the owner of an ML-KEM key. `public_key` is the public key of the other side, registered on this server."
-msgstr ""
+msgstr "Cria um segredo para quem tem uma chave ML-KEM. `public_key` é a chave pública do outro lado, registrada neste servidor."
 
 #: docs/python/operations/encapsulate.md
 msgid "What is sent is not a secret: only who has the private key can open it."
-msgstr ""
+msgstr "O que se envia não é um segredo: só quem tem a chave privada pode abri-lo."
 
 #: docs/python/operations/encapsulate.md
 msgid "The whole exchange between two sides, each with its own server. At the end both have the same secret, and they prove it with an HMAC before they use it."
-msgstr ""
+msgstr "A troca completa entre dois lados, cada um com seu próprio servidor. No fim os dois têm o mesmo segredo, e o provam com um HMAC antes de usá-lo."
 
 #: docs/python/operations/encapsulate.md
 msgid "The check is needed because a wrong message does not give an error: ML-KEM returns another secret. In a real program each side runs its half, and the message and the codes go from one to the other."
-msgstr ""
+msgstr "A verificação é necessária porque uma mensagem errada não dá um erro: o ML-KEM devolve outro segredo. Em um programa real cada lado executa sua metade, e a mensagem e os códigos vão de um ao outro."
 
 #: docs/python/operations/decapsulate.md
 msgid "Decapsulate (Python)"
@@ -9167,15 +9167,15 @@ msgstr "Decapsulate (Python)"
 
 #: docs/python/operations/decapsulate.md
 msgid "Recovers the secret that the other side made with [*Encapsulate*](1). `data` is the message it sent."
-msgstr ""
+msgstr "Recupera o segredo que o outro lado criou com [*Encapsulate*](1). `data` é a mensagem que ele enviou."
 
 #: docs/python/operations/decapsulate.md
 msgid "The secret stays on the server as an object: the answer has its identifier and not its bytes."
-msgstr ""
+msgstr "O segredo fica no servidor como um objeto: a resposta tem seu identificador e não seus bytes."
 
 #: docs/python/operations/decapsulate.md
 msgid "Uses the secret to get an AES key for the messages of a session. The secret is made with the usage *Derive Key* from the start, and it is not needed after that."
-msgstr ""
+msgstr "Usa o segredo para obter uma chave AES para as mensagens de uma sessão. O segredo é criado com o uso *Derive Key* desde o começo, e não é mais necessário depois disso."
 
 #: docs/python/operations/rng-retrieve.md
 msgid "RNG Retrieve (Python)"
@@ -9183,7 +9183,7 @@ msgstr "RNG Retrieve (Python)"
 
 #: docs/python/operations/rng-retrieve.md
 msgid "Asks for many bytes, in blocks, because a server has a limit for one answer. A server may also return fewer than it was asked for."
-msgstr ""
+msgstr "Pede muitos bytes, em blocos, porque um servidor tem um limite por resposta. Um servidor também pode devolver menos do que lhe foi pedido."
 
 #: docs/python/operations/rng-seed.md
 msgid "RNG Seed (Python)"
@@ -9191,15 +9191,15 @@ msgstr "RNG Seed (Python)"
 
 #: docs/python/operations/rng-seed.md
 msgid "Gives the server random bytes to mix into its generator, and reads how many it used."
-msgstr ""
+msgstr "Dá ao servidor bytes aleatórios para misturar em seu gerador, e lê quantos ele usou."
 
 #: docs/python/operations/rng-seed.md
 msgid "Adds randomness from a source of your own before asking for random bytes. A server may use only a part of it, or nothing: that is a correct answer, and its random bytes are as good as before."
-msgstr ""
+msgstr "Acrescenta aleatoriedade de uma fonte sua antes de pedir bytes aleatórios. Um servidor pode usar só uma parte dela, ou nada: essa é uma resposta correta, e seus bytes aleatórios são tão bons quanto antes."
 
 #: docs/python/operations/rng-seed.md
 msgid "The same seed does not give the same bytes again, and it is not meant to: for that, [derive a key](1)."
-msgstr ""
+msgstr "A mesma semente não dá de novo os mesmos bytes, nem é essa a intenção: para isso, [derive uma chave](1)."
 
 #: docs/python/operations/certify.md
 msgid "Certify (Python)"
@@ -9207,15 +9207,15 @@ msgstr "Certify (Python)"
 
 #: docs/python/operations/certify.md
 msgid "Asks for a certificate for a public key of the server, and reads it. The subject goes in the attributes."
-msgstr ""
+msgstr "Pede um certificado para uma chave pública do servidor, e o lê. O sujeito vai nos atributos."
 
 #: docs/python/operations/certify.md
 msgid "Issues a certificate for a key that is not on the server, from a PKCS#10 request (DER) made by another program. It is signed by the authority whose private key is `authority`, and it starts tomorrow and lasts 90 days."
-msgstr ""
+msgstr "Emite um certificado para uma chave que não está no servidor, a partir de uma requisição PKCS#10 (DER) feita por outro programa. É assinado pela autoridade cuja chave privada é `authority`, e começa amanhã e dura 90 dias."
 
 #: docs/python/operations/certify.md
 msgid "Servers differ in how they choose the issuer and the dates of the certificate. Read it after issuing it, and look in the documentation of the server ([vendors](1))."
-msgstr ""
+msgstr "Os servidores diferem em como escolhem o emissor e as datas do certificado. Leia-o depois de emiti-lo, e olhe a documentação do servidor ([fabricantes](1))."
 
 #: docs/python/operations/re-certify.md
 msgid "Re-certify (Python)"
@@ -9223,19 +9223,19 @@ msgstr "Re-certify (Python)"
 
 #: docs/python/operations/re-certify.md
 msgid "Renews a certificate: same key, same subject, new dates. `certificate_id` is the identifier of the one that is going to expire."
-msgstr ""
+msgstr "Renova um certificado: mesma chave, mesmo sujeito, datas novas. `certificate_id` é o identificador do que vai expirar."
 
 #: docs/python/operations/re-certify.md
 msgid "The *Name* moves to the new certificate, and the server links the two."
-msgstr ""
+msgstr "O *Name* passa para o certificado novo, e o servidor liga os dois."
 
 #: docs/python/operations/re-certify.md
 msgid "Renews a certificate with a new PKCS#10 request, to be used from next week, and finds which one is the current one by following the links to the last."
-msgstr ""
+msgstr "Renova um certificado com uma requisição PKCS#10 nova, para usá-lo a partir da próxima semana, e descobre qual é o atual seguindo os links até o último."
 
 #: docs/python/operations/re-certify.md
 msgid "KMIP says to renew a certificate only once, because its *Name* goes to the new one: that is why `newest` is called first. Until the *Offset* passes, go on presenting the old one."
-msgstr ""
+msgstr "O KMIP diz para renovar um certificado só uma vez, porque seu *Name* passa para o novo: por isso `newest` é chamado antes. Até que o *Offset* passe, continue apresentando o antigo."
 
 #: docs/python/operations/validate.md
 msgid "Validate (Python)"
@@ -9243,11 +9243,11 @@ msgstr "Validate (Python)"
 
 #: docs/python/operations/validate.md
 msgid "Asks whether a certificate of the server is valid now."
-msgstr ""
+msgstr "Pergunta se um certificado do servidor é válido agora."
 
 #: docs/python/operations/validate.md
 msgid "Checks a chain that the server does not have, as it was on the day a document was signed. The certificates are given as bytes (DER)."
-msgstr ""
+msgstr "Verifica uma cadeia que o servidor não tem, como ela era no dia em que um documento foi assinado. Os certificados são dados como bytes (DER)."
 
 #: docs/python/operations/re-provision.md
 msgid "Re-Provision (Python)"
@@ -9255,19 +9255,19 @@ msgstr "Re-Provision (Python)"
 
 #: docs/python/operations/re-provision.md
 msgid "Asks the server for a new certificate for this client, from a PKCS#10 request (`certificate_request`, in DER)."
-msgstr ""
+msgstr "Pede ao servidor um certificado novo para este cliente, a partir de uma requisição PKCS#10 (`certificate_request`, em DER)."
 
 #: docs/python/operations/re-provision.md
 msgid "From this moment the old certificate is not valid for the server. Read the new one with [*Get*](1) on this same connection, before closing it. If the server refuses that too, somebody else has to read it, or use the way below."
-msgstr ""
+msgstr "A partir deste momento o certificado antigo não é válido para o servidor. Leia o novo com [*Get*](1) por esta mesma conexão, antes de fechá-la. Se o servidor recusa isso também, outra pessoa tem que lê-lo, ou use a maneira abaixo."
 
 #: docs/python/operations/re-provision.md
 msgid "Changes the certificate of a client for one that an authority of yours has already issued. The program has the new file before it starts, so it does not have to read it from the server, and it closes the old connection only when another one works with the new certificate: the old certificate stops working once the server has answered, so that connection is the only way back in until the new one works."
-msgstr ""
+msgstr "Troca o certificado de um cliente por um que uma autoridade sua já emitiu. O programa tem o arquivo novo antes de começar, portanto não precisa lê-lo do servidor, e só fecha a conexão antiga quando outra funciona com o certificado novo: o certificado antigo deixa de funcionar quando o servidor respondeu, portanto essa conexão é o único caminho de volta até que o novo funcione."
 
 #: docs/python/operations/re-provision.md
 msgid "Save the names of the new files where the program reads them, so that the next start uses them."
-msgstr ""
+msgstr "Salve os nomes dos arquivos novos onde o programa os lê, para que o próximo início os use."
 
 #: docs/python/operations/discover-versions.md
 msgid "Discover Versions (Python)"
@@ -9275,15 +9275,15 @@ msgstr "Discover Versions (Python)"
 
 #: docs/python/operations/discover-versions.md
 msgid "Prints the KMIP versions of the server, the preferred one first."
-msgstr ""
+msgstr "Imprime as versões do KMIP do servidor, a preferida primeiro."
 
 #: docs/python/operations/discover-versions.md
 msgid "Chooses the version to work with. The program says which ones it accepts, the preferred one first, and the server answers with those it has too. Then the program connects with the one that was chosen."
-msgstr ""
+msgstr "Escolhe a versão com que trabalhar. O programa diz quais aceita, a preferida primeiro, e o servidor responde com as que ele também tem. Depois o programa conecta com a que foi escolhida."
 
 #: docs/python/operations/discover-versions.md
 msgid "A client does this by itself when its `Options` have no `version` ([the KMIP version](1)). Write it only to choose in another way."
-msgstr ""
+msgstr "Um cliente faz isto por conta própria quando suas `Options` não têm `version` ([a versão do KMIP](1)). Escreva-o só para escolher de outra maneira."
 
 #: docs/python/operations/query.md
 msgid "Query (Python)"
@@ -9291,15 +9291,15 @@ msgstr "Query (Python)"
 
 #: docs/python/operations/query.md
 msgid "Asks which operations the server has and who made it."
-msgstr ""
+msgstr "Pergunta quais operações o servidor tem e quem o fez."
 
 #: docs/python/operations/query.md
 msgid "Checks at the start that the server has what the program needs, so that it does not fail in the middle of its work."
-msgstr ""
+msgstr "Verifica no começo que o servidor tem o que o programa precisa, para que não falhe no meio de seu trabalho."
 
 #: docs/python/operations/query.md
 msgid "Some servers do not say their profiles (Cosmian KMS 5.30.0 gives none), and a server may list an operation and refuse it to this client (Utimaco ESKM 8.54.9 does with *Obliterate*, in KMIP 3.0). Treat the answer as a help, and the error of the operation as what counts."
-msgstr ""
+msgstr "Alguns servidores não dizem seus perfis (o Cosmian KMS 5.30.0 não dá nenhum), e um servidor pode listar uma operação e recusá-la a este cliente (o Utimaco ESKM 8.54.9 faz isso com *Obliterate*, no KMIP 3.0). Trate a resposta como uma ajuda, e o erro da operação como o que conta."
 
 #: docs/python/operations/ping.md
 msgid "Ping (Python)"
@@ -9307,15 +9307,15 @@ msgstr "Ping (Python)"
 
 #: docs/python/operations/ping.md
 msgid "If it does not answer, the call raises an error."
-msgstr ""
+msgstr "Se ele não responde, a chamada lança um erro."
 
 #: docs/python/operations/ping.md
 msgid "A health check for a monitor. It does not wait more than two seconds, and it tells a server that does not answer from one that answers with an error: the first is a problem of the network or the machine, and the second is not."
-msgstr ""
+msgstr "Uma verificação de saúde para um monitor. Não espera mais que dois segundos, e distingue um servidor que não responde de um que responde com um erro: o primeiro é um problema da rede ou da máquina, e o segundo não."
 
 #: docs/python/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the connection (`connect_timeout_ms`). A client over a transport of the program's own (`Client.over`) limits one exchange only if it has `limit_next_exchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "O limite cobre enviar a requisição e ler a resposta. Abrir de novo uma conexão perdida tem os limites da conexão (`connect_timeout_ms`). Um cliente sobre um transporte próprio do programa (`Client.over`) só limita uma troca se tem `limit_next_exchange`: sem isso a chamada falha antes de enviar qualquer coisa."
 
 #: docs/python/operations/log.md
 msgid "Log (Python)"
@@ -9323,11 +9323,11 @@ msgstr "Log (Python)"
 
 #: docs/python/operations/log.md
 msgid "Leaves a trace of a job in the log of the server, next to the operations it did. Each message has the identifier of the run. The job does not fail if the server cannot write the message."
-msgstr ""
+msgstr "Deixa um rastro de um job no log do servidor, ao lado das operações que ele fez. Cada mensagem tem o identificador da execução. O job não falha se o servidor não pode escrever a mensagem."
 
 #: docs/python/operations/log.md
 msgid "Never put a key or a password in a message: other people read that log."
-msgstr ""
+msgstr "Nunca ponha uma chave ou uma senha em uma mensagem: outras pessoas leem esse log."
 
 #: docs/python/operations/login.md
 msgid "Login (Python)"
@@ -9335,19 +9335,19 @@ msgstr "Login (Python)"
 
 #: docs/python/operations/login.md
 msgid "Gets a ticket and uses it, in place of the user and the password, in the requests of another connection. `ticket_options` are the options of that connection, without `username` and `password`."
-msgstr ""
+msgstr "Obtém um ticket e o usa, em lugar do usuário e da senha, nas requisições de outra conexão. `ticket_options` são as opções dessa conexão, sem `username` nem `password`."
 
 #: docs/python/operations/login.md
 msgid "From then on, every request of the new client has the ticket. Treat the ticket as a password."
-msgstr ""
+msgstr "A partir de então, cada requisição do cliente novo tem o ticket. Trate o ticket como uma senha."
 
 #: docs/python/operations/login.md
 msgid "A session that ends by itself: the ticket is good for ten minutes and a hundred requests, and it is closed at the end of the `with` block, whatever happens inside."
-msgstr ""
+msgstr "Uma sessão que termina sozinha: o ticket vale por dez minutos e cem requisições, e é fechado no fim do bloco `with`, aconteça o que acontecer dentro."
 
 #: docs/python/operations/login.md
 msgid "*Logout* is sent by the client that logged in, so it does not spend a request of the ticket."
-msgstr ""
+msgstr "*Logout* é enviado pelo cliente que fez login, portanto não gasta uma requisição do ticket."
 
 #: docs/python/operations/delegated-login.md
 msgid "Delegated Login (Python)"
@@ -9355,19 +9355,19 @@ msgstr "Delegated Login (Python)"
 
 #: docs/python/operations/delegated-login.md
 msgid "Gets a ticket that can only encrypt with one key, to give it to another program."
-msgstr ""
+msgstr "Obtém um ticket que só pode criptografar com uma chave, para dá-lo a outro programa."
 
 #: docs/python/operations/delegated-login.md
 msgid "A field that is missing from a right does not limit it: without *Objects*, the ticket could encrypt with any key."
-msgstr ""
+msgstr "Um campo que falta em um direito não o limita: sem *Objects*, o ticket poderia criptografar com qualquer chave."
 
 #: docs/python/operations/delegated-login.md
 msgid "A ticket for a job that runs on another machine: for one hour, it may decrypt with one key a thousand times at most, and read the attributes of two. The job uses the ticket from its own client."
-msgstr ""
+msgstr "Um ticket para um job que é executado em outra máquina: por uma hora, pode descriptografar com uma chave no máximo mil vezes, e ler os atributos de duas. O job usa o ticket a partir de seu próprio cliente."
 
 #: docs/python/operations/delegated-login.md
 msgid "The order of the fields in a right counts: limits, operations, objects. To send the ticket to the other machine use a protected channel, as for a password."
-msgstr ""
+msgstr "A ordem dos campos em um direito conta: limites, operações, objetos. Para enviar o ticket à outra máquina use um canal protegido, como para uma senha."
 
 #: docs/python/operations/logout.md
 msgid "Logout (Python)"
@@ -9375,15 +9375,15 @@ msgstr "Logout (Python)"
 
 #: docs/python/operations/logout.md
 msgid "Ends a ticket before its time."
-msgstr ""
+msgstr "Termina um ticket antes do tempo."
 
 #: docs/python/operations/logout.md
 msgid "Ends the ticket whatever happens in the work. If the ticket has already expired, that is what was wanted, so it is not an error."
-msgstr ""
+msgstr "Termina o ticket aconteça o que acontecer no trabalho. Se o ticket já expirou, era isso o que se queria, portanto não é um erro."
 
 #: docs/python/operations/logout.md
 msgid "*Logout* itself is sent with the credentials of `client`, not with the ticket. How another client uses the ticket is in [Login](1)."
-msgstr ""
+msgstr "O próprio *Logout* é enviado com as credenciais de `client`, não com o ticket. Como outro cliente usa o ticket está em [Login](1)."
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Python)"
@@ -9391,19 +9391,19 @@ msgstr "Set Endpoint Role (Python)"
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "Lets the server send its requests over the connection of the client. `client.serve` sends *Set Endpoint Role* and then answers with the [handler](1) until the server ends."
-msgstr ""
+msgstr "Deixa o servidor enviar suas requisições pela conexão do cliente. `client.serve` envia *Set Endpoint Role* e depois responde com o [handler](1) até que o servidor termine."
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "`client.set_endpoint_role(...)` sends the request alone. Use `serve`: it also does what comes after it."
-msgstr ""
+msgstr "`client.set_endpoint_role(...)` envia só a requisição. Use `serve`: também faz o que vem depois dela."
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "A program that receives the changes of the server on a thread, while its other client goes on working. It tells a server that cannot do this from the two ways in which serving ends."
-msgstr ""
+msgstr "Um programa que recebe as mudanças do servidor em uma thread, enquanto seu outro cliente continua trabalhando. Distingue um servidor que não pode fazer isto das duas maneiras como o atendimento termina."
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "This needs a connection over TLS that stays open: over HTTPS, `serve` raises `ConfigurationError`."
-msgstr ""
+msgstr "Isto precisa de uma conexão sobre TLS que fique aberta: sobre HTTPS, `serve` lança `ConfigurationError`."
 
 #: docs/python/operations/get-constraints.md
 msgid "Get Constraints (Python)"
@@ -9411,15 +9411,15 @@ msgstr "Get Constraints (Python)"
 
 #: docs/python/operations/get-constraints.md
 msgid "Prints the rules that the server applies to new objects."
-msgstr ""
+msgstr "Imprime as regras que o servidor aplica aos objetos novos."
 
 #: docs/python/operations/get-constraints.md
 msgid "Looks at the rules before creating a key, to say what is wrong instead of waiting for the refusal."
-msgstr ""
+msgstr "Olha as regras antes de criar uma chave, para dizer o que está errado em vez de esperar a recusa."
 
 #: docs/python/operations/get-constraints.md
 msgid "This takes the length of a rule as the minimum. KMIP does not say if it is the minimum or the only length allowed: see what your server does."
-msgstr ""
+msgstr "Isto toma o comprimento de uma regra como o mínimo. O KMIP não diz se é o mínimo ou o único comprimento permitido: veja o que faz seu servidor."
 
 #: docs/python/operations/set-constraints.md
 msgid "Set Constraints (Python)"
@@ -9427,15 +9427,15 @@ msgstr "Set Constraints (Python)"
 
 #: docs/python/operations/set-constraints.md
 msgid "The rules in the request replace all the ones the server had. KMIP does not say if the length is the minimum or the only one allowed: see what your server does."
-msgstr ""
+msgstr "As regras da requisição substituem todas as que o servidor tinha. O KMIP não diz se o comprimento é o mínimo ou o único permitido: veja o que faz seu servidor."
 
 #: docs/python/operations/set-constraints.md
 msgid "Changes one rule and keeps the rest: it reads them all, replaces the one for symmetric keys and writes them back. The second function removes them."
-msgstr ""
+msgstr "Muda uma regra e mantém o resto: lê todas, substitui a das chaves simétricas e as escreve de volta. A segunda função as remove."
 
 #: docs/python/operations/set-constraints.md
 msgid "Nobody else should change the rules between the reading and the writing: what they wrote would be lost, because KMIP has no way to lock them."
-msgstr ""
+msgstr "Ninguém mais deveria mudar as regras entre a leitura e a escrita: o que escrevesse se perderia, porque o KMIP não tem como bloqueá-las."
 
 #: docs/python/operations/set-defaults.md
 msgid "Set Defaults (Python)"
@@ -9443,15 +9443,15 @@ msgstr "Set Defaults (Python)"
 
 #: docs/python/operations/set-defaults.md
 msgid "From now on, a symmetric key that is asked for without a length has 256 bits. This is for an administrator: it is for all the clients of the server."
-msgstr ""
+msgstr "A partir de agora, uma chave simétrica pedida sem um comprimento tem 256 bits. Isto é para um administrador: vale para todos os clientes do servidor."
 
 #: docs/python/operations/set-defaults.md
 msgid "It replaces all the defaults there were. Without `defaults_information`, it removes them."
-msgstr ""
+msgstr "Substitui todos os valores padrão que havia. Sem `defaults_information`, remove-os."
 
 #: docs/python/operations/set-defaults.md
 msgid "Adds the defaults of one type of object and keeps those of the others. *Query* reads the current ones; there is no other operation that does."
-msgstr ""
+msgstr "Acrescenta os valores padrão de um tipo de objeto e mantém os dos outros. *Query* lê os atuais; não há outra operação que o faça."
 
 #: docs/python/operations/pkcs11.md
 msgid "PKCS#11 (Python)"
@@ -9459,19 +9459,19 @@ msgstr "PKCS#11 (Python)"
 
 #: docs/python/operations/pkcs11.md
 msgid "Calls `C_Initialize`, the first function of PKCS#11, and reads its return code. A function is given by its number, which is its place in the list of functions of PKCS#11: `Pkcs11Function` has them all."
-msgstr ""
+msgstr "Chama `C_Initialize`, a primeira função do PKCS#11, e lê seu código de retorno. Uma função é dada por seu número, que é seu lugar na lista de funções do PKCS#11: `Pkcs11Function` tem todas."
 
 #: docs/python/operations/pkcs11.md
 msgid "An error of PKCS#11 is in `return_code`; it does not raise an exception."
-msgstr ""
+msgstr "Um erro do PKCS#11 está em `return_code`; não lança uma exceção."
 
 #: docs/python/operations/pkcs11.md
 msgid "Three calls in a row: initialize, ask who made the module, and finalize. Each sends the *Correlation Value* the server last gave, which is how the server knows that they belong together. The module is finalized at the end, also when the call in between fails."
-msgstr ""
+msgstr "Três chamadas seguidas: inicializar, perguntar quem fez o módulo, e finalizar. Cada uma envia o *Correlation Value* que o servidor deu por último, que é como o servidor sabe que elas vão juntas. O módulo é finalizado no fim, também quando a chamada do meio falha."
 
 #: docs/python/operations/pkcs11.md
 msgid "How the parameters of each function are encoded is in the PKCS#11 profile of KMIP."
-msgstr ""
+msgstr "Como se codificam os parâmetros de cada função está no perfil PKCS#11 do KMIP."
 
 #: docs/python/operations/interop.md
 msgid "Interop (Python)"
@@ -9479,11 +9479,11 @@ msgstr "Interop (Python)"
 
 #: docs/python/operations/interop.md
 msgid "A small program that runs several cases. Before each one it puts the server back as it was, and it sends the end of the case even if the case fails."
-msgstr ""
+msgstr "Um pequeno programa que executa vários casos. Antes de cada um deixa o servidor como estava, e envia o fim do caso mesmo que o caso falhe."
 
 #: docs/python/operations/interop.md
 msgid "*Reset* puts the server as it was at the start of the test session, so it may delete what the server has. Never send it to a server that is used for anything but tests."
-msgstr ""
+msgstr "*Reset* deixa o servidor como estava no começo da sessão de testes, portanto pode apagar o que o servidor tem. Nunca a envie a um servidor que é usado para qualquer coisa além de testes."
 
 #: docs/python/operations/poll.md
 msgid "Poll (Python)"
@@ -9491,7 +9491,7 @@ msgstr "Poll (Python)"
 
 #: docs/python/operations/poll.md
 msgid "Asks for a key pair without waiting for it, and then asks until it is ready."
-msgstr ""
+msgstr "Pede um par de chaves sem esperar por ele, e depois pergunta até que esteja pronto."
 
 #: docs/python/operations/poll.md
 msgid "`from_poll`, which every response has, reads the answer as that of the operation polled. `done.fields` has the same, as items."
@@ -9499,11 +9499,11 @@ msgstr "`from_poll`, que toda resposta tem, lê a resposta como a da operação 
 
 #: docs/python/operations/poll.md
 msgid "Waits with a limit. The pause grows, so that a long operation does not fill the server with questions, and when the time is up the request is cancelled."
-msgstr ""
+msgstr "Espera com um limite. A pausa cresce, para que uma operação longa não encha o servidor de perguntas, e quando o tempo acaba a requisição é cancelada."
 
 #: docs/python/operations/poll.md
 msgid "If the operation failed, *Poll* raises its `ServerError`. The server may finish before it reads the *Cancel*: [Cancel](1) says what to do then."
-msgstr ""
+msgstr "Se a operação falhou, *Poll* lança seu `ServerError`. O servidor pode terminar antes de ler o *Cancel*: [Cancel](1) diz o que fazer então."
 
 #: docs/python/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.version`, or `pool.version` of an asynchronous pool. The fields of a vendor that came with it are in the response (`extensions`)."
@@ -9515,11 +9515,11 @@ msgstr "Cancel (Python)"
 
 #: docs/python/operations/cancel.md
 msgid "Stops a request that the server has not finished. `correlation_value` came with the [`Pending`](1) of that request."
-msgstr ""
+msgstr "Interrompe uma requisição que o servidor não terminou. `correlation_value` veio com o [`Pending`](1) dessa requisição."
 
 #: docs/python/operations/cancel.md
 msgid "Cancels the creation of a key and does not leave a key behind. If the cancellation came too late, the answer of the request is read with *Poll* and the key is destroyed."
-msgstr ""
+msgstr "Cancela a criação de uma chave e não deixa uma chave para trás. Se o cancelamento chegou tarde demais, a resposta da requisição é lida com *Poll* e a chave é destruída."
 
 #: docs/python/operations/process.md
 msgid "Process (Python)"
@@ -9527,19 +9527,19 @@ msgstr "Process (Python)"
 
 #: docs/python/operations/process.md
 msgid "Asks the server to finish now a request that it left for later, and reads its answer. After *Process*, the next *Poll* does not say \"pending\"."
-msgstr ""
+msgstr "Pede ao servidor que termine agora uma requisição que deixou para depois, e lê sua resposta. Depois de *Process*, o próximo *Poll* não diz “pendente”."
 
 #: docs/python/operations/process.md
 msgid "`correlation_value` came with the [`Pending`](1) of the request."
-msgstr ""
+msgstr "`correlation_value` veio com o [`Pending`](1) da requisição."
 
 #: docs/python/operations/process.md
 msgid "Finishes everything that is waiting, before a maintenance stop for example. *Query Asynchronous Requests* says what there is, so the program does not need to have kept anything."
-msgstr ""
+msgstr "Termina tudo o que está esperando, antes de uma parada de manutenção por exemplo. *Query Asynchronous Requests* diz o que há, portanto o programa não precisa ter guardado nada."
 
 #: docs/python/operations/process.md
 msgid "After a *Process* the server finishes the request before it answers the *Poll*, so the whole list can take a long time: use a client with longer [time limits](1)."
-msgstr ""
+msgstr "Depois de um *Process* o servidor termina a requisição antes de responder ao *Poll*, portanto a lista inteira pode levar muito tempo: use um cliente com [limites de tempo](1) mais longos."
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Python)"
@@ -9547,15 +9547,15 @@ msgstr "Query Asynchronous Requests (Python)"
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "Lists the requests that the server has not delivered yet."
-msgstr ""
+msgstr "Lista as requisições que o servidor ainda não entregou."
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "After a restart, the program goes on with the keys it had asked for. It asks only for the *Create* requests, and it keeps those that have finished and those that are still running apart."
-msgstr ""
+msgstr "Depois de um reinício, o programa continua com as chaves que tinha pedido. Pede só as requisições *Create*, e separa as que terminaram das que ainda estão em curso."
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "If the program saved its correlation values, it can ask for those only, with `asynchronous_correlation_values=`."
-msgstr ""
+msgstr "Se o programa salvou seus valores de correlação, pode pedir só essas, com `asynchronous_correlation_values=`."
 
 #: docs/python/operations/create-user.md
 msgid "Create User (Python)"
@@ -9563,11 +9563,11 @@ msgstr "Create User (Python)"
 
 #: docs/python/operations/create-user.md
 msgid "Creates a user with a name, who enters with a credential the server already has ([Create Credential](1))."
-msgstr ""
+msgstr "Cria um usuário com um nome, que entra com uma credencial que o servidor já tem ([Create Credential](1))."
 
 #: docs/python/operations/create-user.md
 msgid "Registers a new service: its password, its user and its group, in the order in which each one needs the one before. If a step fails, what was made is removed, so that no credential is left without an owner."
-msgstr ""
+msgstr "Registra um serviço novo: sua senha, seu usuário e seu grupo, na ordem em que cada um precisa do anterior. Se um passo falha, o que foi criado é removido, para que nenhuma credencial fique sem dono."
 
 #: docs/python/operations/create-group.md
 msgid "Create Group (Python)"
@@ -9575,11 +9575,11 @@ msgstr "Create Group (Python)"
 
 #: docs/python/operations/create-group.md
 msgid "Creates a group with a name."
-msgstr ""
+msgstr "Cria um grupo com um nome."
 
 #: docs/python/operations/create-group.md
 msgid "Puts the keys of an application in a group and lists its members. A key is in a group when it has a *Group Link* to it."
-msgstr ""
+msgstr "Põe as chaves de uma aplicação em um grupo e lista seus membros. Uma chave está em um grupo quando tem um *Group Link* para ele."
 
 #: docs/python/operations/create-credential.md
 msgid "Create Credential (Python)"
@@ -9587,11 +9587,11 @@ msgstr "Create Credential (Python)"
 
 #: docs/python/operations/create-credential.md
 msgid "Creates a password for a user. The program reads it from the environment, so it is not written in the code."
-msgstr ""
+msgstr "Cria uma senha para um usuário. O programa a lê do ambiente, portanto ela não está escrita no código."
 
 #: docs/python/operations/create-credential.md
 msgid "Creates the credential of a service that enters with a TLS certificate, and gives it to the user of that service. There is no secret to keep or to send: the certificate is public."
-msgstr ""
+msgstr "Cria a credencial de um serviço que entra com um certificado TLS, e a dá ao usuário desse serviço. Não há nenhum segredo a guardar nem a enviar: o certificado é público."
 
 #: docs/python/operations/server/put.md
 msgid "Put, sent by the server (Python)"
@@ -9599,19 +9599,19 @@ msgstr "Put, enviada pelo servidor (Python)"
 
 #: docs/python/operations/server/put.md
 msgid "A handler that stores the object that the server sends. Returning from `on_put` accepts it: the library writes the answer."
-msgstr ""
+msgstr "Um handler que guarda o objeto que o servidor envia. Retornar de `on_put` o aceita: a biblioteca escreve a resposta."
 
 #: docs/python/operations/server/put.md
 msgid "`client.serve` uses the connection of the client. If it is the server that connects to the program, use a [listener](1) with the same handler."
-msgstr ""
+msgstr "`client.serve` usa a conexão do cliente. Se é o servidor que se conecta ao programa, use um [listener](1) com o mesmo handler."
 
 #: docs/python/operations/server/put.md
 msgid "A handler that accepts only symmetric keys, replaces the old key when the server says so, and answers only when the new one is on the disk. If it answered first and then failed, the server would believe that the client has the key."
-msgstr ""
+msgstr "Um handler que só aceita chaves simétricas, substitui a chave antiga quando o servidor o diz, e só responde quando a nova está no disco. Se respondesse primeiro e depois falhasse, o servidor acreditaria que o cliente tem a chave."
 
 #: docs/python/operations/server/put.md
 msgid "If the disk fails, the exception is enough: the server gets a *General Failure*, without the text of the error, and can send the key again."
-msgstr ""
+msgstr "Se o disco falha, basta a exceção: o servidor recebe um *General Failure*, sem o texto do erro, e pode enviar a chave de novo."
 
 #: docs/python/operations/server/notify.md
 msgid "Notify, sent by the server (Python)"
@@ -9619,19 +9619,19 @@ msgstr "Notify, enviada pelo servidor (Python)"
 
 #: docs/python/operations/server/notify.md
 msgid "A handler that prints what changed in an object."
-msgstr ""
+msgstr "Um handler que imprime o que mudou em um objeto."
 
 #: docs/python/operations/server/notify.md
 msgid "For a server that connects to the program, give the handler to a [listener](1)."
-msgstr ""
+msgstr "Para um servidor que se conecta ao programa, dê o handler a um [listener](1)."
 
 #: docs/python/operations/server/notify.md
 msgid "Keeps in order a copy of the keys in memory. The handler only drops the key that changed, which takes no time, and the program reads it again the next time it needs it, with another connection."
-msgstr ""
+msgstr "Mantém em ordem uma cópia das chaves na memória. O handler só descarta a chave que mudou, o que não leva tempo, e o programa a lê de novo na próxima vez que precisa dela, com outra conexão."
 
 #: docs/python/operations/server/notify.md
 msgid "A change can be lost if the connection is down when it happens. Empty the cache when you connect again."
-msgstr ""
+msgstr "Uma mudança pode se perder se a conexão está fora do ar quando ela acontece. Esvazie o cache quando conectar de novo."
 
 #: docs/python/operations/server/query.md
 msgid "Query, sent by the server (Python)"
@@ -9639,15 +9639,15 @@ msgstr "Query, enviada pelo servidor (Python)"
 
 #: docs/python/operations/server/query.md
 msgid "There is nothing to write: a handler without `on_query` already answers *Query*. This one only cares about the keys it receives."
-msgstr ""
+msgstr "Não há nada a escrever: um handler sem `on_query` já responde a *Query*. Este só se importa com as chaves que recebe."
 
 #: docs/python/operations/server/query.md
 msgid "Says which program is answering, for the administrator of a server with many clients, and does not offer *Notify*, which this program does not handle."
-msgstr ""
+msgstr "Diz qual programa está respondendo, para o administrador de um servidor com muitos clientes, e não oferece *Notify*, que este programa não trata."
 
 #: docs/python/operations/server/query.md
 msgid "Change only what the server asked for: that is what the two `if` are for."
-msgstr ""
+msgstr "Mude só o que o servidor pediu: é para isso que servem os dois `if`."
 
 #: docs/python/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Python)"
@@ -9655,15 +9655,15 @@ msgstr "Discover Versions, enviada pelo servidor (Python)"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the handler does, the library answers with 3.0, 2.1 and 2.0, in that order."
-msgstr ""
+msgstr "Não há nada a escrever: faça o handler o que fizer, a biblioteca responde com 3.0, 2.1 e 2.0, nessa ordem."
 
 #: docs/python/operations/server/discover-versions.md
 msgid "Shows the answer without a server: a client and a handler in the same program, joined by `respond`. It is also a way to test a handler."
-msgstr ""
+msgstr "Mostra a resposta sem um servidor: um cliente e um handler no mesmo programa, unidos por `respond`. É também uma maneira de testar um handler."
 
 #: docs/python/operations/server/discover-versions.md
 msgid "A handler is not told which versions were asked for. The version the server uses in each message is told to [`on_message`](1), before the methods for its requests; `on_query` receives it too."
-msgstr ""
+msgstr "Não se diz a um handler quais versões foram pedidas. A versão que o servidor usa em cada mensagem é comunicada a [`on_message`](1), antes dos métodos para suas requisições; `on_query` também a recebe."
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Python)"
@@ -9671,63 +9671,63 @@ msgstr "Set Endpoint Role, enviada pelo servidor (Python)"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. `serve` returns when that happens."
-msgstr ""
+msgstr "Atende na conexão do cliente até que o servidor devolva o papel, e depois continua como cliente. `serve` retorna quando isso acontece."
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "A service that is always ready for the server. It goes on after the two ways in which a turn ends: the role given back, and the connection closed (a restart of the server, for example). In the second it connects again."
-msgstr ""
+msgstr "Um serviço que está sempre pronto para o servidor. Continua depois das duas maneiras como um turno termina: o papel devolvido, e a conexão fechada (um reinício do servidor, por exemplo). Na segunda conecta de novo."
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "After connecting again, ask the server for what may have changed in the meantime: KMIP does not say that a server sends again what it could not send."
-msgstr ""
+msgstr "Depois de conectar de novo, pergunte ao servidor o que pode ter mudado nesse meio-tempo: o KMIP não diz que um servidor envie de novo o que não pôde enviar."
 
 #: docs/go/operations.md
 msgid "Part of the [Go guide](1). Each operation of KMIP is a method, and has a page with a basic example, an advanced one, the fields of the request and of the response, and what can go wrong."
-msgstr ""
+msgstr "Parte do [guia de Go](1). Cada operação do KMIP é um método, e tem uma página com um exemplo básico, um avançado, os campos da requisição e da resposta, e o que pode dar errado."
 
 #: docs/go/operations.md
 msgid "Every method is `client.Name(ctx, &kmipkit.NameRequest{...})` and returns `(*kmipkit.NameResponse, error)`: *Create* is `client.Create(ctx, &kmipkit.CreateRequest{...})`, which returns a `*kmipkit.CreateResponse`. `Client`, `Pool` and `AsyncPool` have every one of them, with the same signature ([how calls work](1)). The 24 requests programs write most also have a [shortcut](2), which the examples use."
-msgstr ""
+msgstr "Todo método é `client.Name(ctx, &kmipkit.NameRequest{...})` e devolve `(*kmipkit.NameResponse, error)`: *Create* é `client.Create(ctx, &kmipkit.CreateRequest{...})`, que devolve um `*kmipkit.CreateResponse`. `Client`, `Pool` e `AsyncPool` têm todos eles, com a mesma assinatura ([como funcionam as chamadas](1)). As 24 requisições que os programas mais escrevem também têm um [atalho](2), que os exemplos usam."
 
 #: docs/go/operations.md
 msgid "What is the same in every operation"
-msgstr ""
+msgstr "O que é igual em toda operação"
 
 #: docs/go/operations.md
 msgid "**A required field that was left out**: the compiler does not see it. The library does, before sending: `client.Create(ctx, &kmipkit.CreateRequest{})` returns `KMIPKit: ObjectType: is required`, which names the field of the request. The page of each operation marks the required fields, and `go doc` of each request type says what each field is."
-msgstr ""
+msgstr "**Um campo obrigatório que foi omitido**: o compilador não o vê. A biblioteca vê, antes de enviar: `client.Create(ctx, &kmipkit.CreateRequest{})` devolve `KMIPKit: ObjectType: is required`, que nomeia o campo da requisição. A página de cada operação marca os campos obrigatórios, e `go doc` de cada tipo de requisição diz o que é cada campo."
 
 #: docs/go/operations.md
 msgid "**An operation that the KMIP version of the connection does not have** is refused before anything is sent, with an `*Error` whose `NotInVersion` is true ([versioning.md](1))."
-msgstr ""
+msgstr "**Uma operação que a versão do KMIP da conexão não tem** é recusada antes de enviar qualquer coisa, com um `*Error` cujo `NotInVersion` é true ([versioning.md](1))."
 
 #: docs/go/operations.md
 msgid "**An operation that the server does not have** is refused by the server (`StatusServer`, reason `ResultReasonOperationNotSupported`). [Query](1) says which ones it has."
-msgstr ""
+msgstr "**Uma operação que o servidor não tem** é recusada pelo servidor (`StatusServer`, motivo `ResultReasonOperationNotSupported`). [Query](1) diz quais ele tem."
 
 #: docs/go/operations.md
 msgid "This page is complete by construction: a test of the binding (`TestDocumentationLists`) fails if a method is missing from it."
-msgstr ""
+msgstr "Esta página é completa por construção: um teste do binding (`TestDocumentationLists`) falha se falta nela um método."
 
 #: docs/go/operations.md
 msgid "What only a server sends"
-msgstr ""
+msgstr "O que só um servidor envia"
 
 #: docs/go/operations.md
 msgid "Usually needs"
-msgstr ""
+msgstr "Normalmente precisa de"
 
 #: docs/go/operations.md
 msgid "[*Put*](1)"
-msgstr ""
+msgstr "[*Put*](1)"
 
 #: docs/go/operations.md
 msgid "[*Notify*](1)"
-msgstr ""
+msgstr "[*Notify*](1)"
 
 #: docs/go/operations.md
 msgid "Not methods named after an operation"
-msgstr ""
+msgstr "Métodos que não têm o nome de uma operação"
 
 #: docs/go/operations.md
 msgid "`client.NewBatch()`, `client.SendBatch` ([batches](1))"
@@ -9735,11 +9735,11 @@ msgstr "`client.NewBatch()`, `client.SendBatch` ([lotes](1))"
 
 #: docs/go/operations.md
 msgid "`client.Retire(ctx, id, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([Destroy](1))"
-msgstr ""
+msgstr "`client.Retire(ctx, id, reason)`: *Get Attributes*, *Revoke* se está Active (*Deactivate* no KMIP 3.0, a menos que esteja comprometido), *Destroy*, cada uma em uma mensagem própria ([Destroy](1))"
 
 #: docs/go/operations.md
 msgid "Any request, with the response to fill"
-msgstr ""
+msgstr "Qualquer requisição, com a resposta a preencher"
 
 #: docs/go/operations.md
 msgid "`client.Send(ctx, request, response)` ([requests](1))"
@@ -9747,27 +9747,27 @@ msgstr "`client.Send(ctx, request, response)` ([requisições](1))"
 
 #: docs/go/operations.md
 msgid "Any request with `CallOptions` (asynchronous indicator, vendor fields)"
-msgstr ""
+msgstr "Qualquer requisição com `CallOptions` (indicador assíncrono, campos de fabricante)"
 
 #: docs/go/operations.md
 msgid "`client.SendWith(ctx, request, response, options)` ([more than the fields](1))"
-msgstr ""
+msgstr "`client.SendWith(ctx, request, response, options)` ([mais que os campos](1))"
 
 #: docs/go/operations.md
 msgid "A response the library does not read into a struct"
-msgstr ""
+msgstr "Uma resposta que a biblioteca não lê em uma struct"
 
 #: docs/go/operations.md
 msgid "`client.SendRaw(ctx, request, options)`, `pool.SendRaw` and `pool.GoRaw` of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.SendRaw(ctx, request, options)`, `pool.SendRaw` e `pool.GoRaw` de um `AsyncPool` ([requisições](1))"
 
 #: docs/go/operations.md
 msgid "`client.SendOperation(ctx, number, fields, options)`, `pool.SendOperation` and `pool.GoOperation` ([requests](1))"
-msgstr ""
+msgstr "`client.SendOperation(ctx, number, fields, options)`, `pool.SendOperation` e `pool.GoOperation` ([requisições](1))"
 
 #: docs/go/operations.md
 msgid "`client.Exchange(ctx, message, options)`, `pool.Exchange` and `pool.GoExchange` ([requests](1))"
-msgstr ""
+msgstr "`client.Exchange(ctx, message, options)`, `pool.Exchange` e `pool.GoExchange` ([requisições](1))"
 
 #: docs/go/operations.md
 msgid "`client.ValidateRequest(request, options)`, `client.PreviewRequest(request, options)` ([diagnostics](1))"
@@ -9783,7 +9783,7 @@ msgstr "`kmipkit.UniqueIdentifierItem(tag, text, client.Version())` ([itens](1))
 
 #: docs/go/operations.md
 msgid "`client.Serve(handler)`, `kmipkit.Listen`, `kmipkit.Respond` ([answering the server](1))"
-msgstr ""
+msgstr "`client.Serve(handler)`, `kmipkit.Listen`, `kmipkit.Respond` ([responder ao servidor](1))"
 
 #: docs/go/operations/create.md
 msgid "Create (Go)"
@@ -9791,19 +9791,19 @@ msgstr "Create (Go)"
 
 #: docs/go/operations/create.md
 msgid "Part of the [Go guide](1): [every operation](2)."
-msgstr ""
+msgstr "Parte do [guia de Go](1): [todas as operações](2)."
 
 #: docs/go/operations/create.md
 msgid "An AES key of 256 bits with a name, that may encrypt and decrypt. The program keeps its identifier."
-msgstr ""
+msgstr "Uma chave AES de 256 bits com um nome, que pode criptografar e descriptografar. O programa guarda seu identificador."
 
 #: docs/go/operations/create.md
 msgid "A key that can be used at once and that never leaves the server in the clear, for a program that does all its cryptography on the server. These attributes have no shortcut of their own, so the request is written whole."
-msgstr ""
+msgstr "Uma chave que pode ser usada na hora e que nunca sai do servidor em claro, para um programa que faz toda a sua criptografia no servidor. Esses atributos não têm um atalho próprio, portanto a requisição é escrita inteira."
 
 #: docs/go/operations/create.md
 msgid "If the clock of the server is behind the one of the program, the date has not come for the server and the key is Pre-Active for that time."
-msgstr ""
+msgstr "Se o relógio do servidor está atrasado em relação ao do programa, a data ainda não chegou para o servidor e a chave fica Pre-Active durante esse tempo."
 
 #: docs/go/operations/create-key-pair.md
 msgid "Create Key Pair (Go)"
@@ -9811,11 +9811,11 @@ msgstr "Create Key Pair (Go)"
 
 #: docs/go/operations/create-key-pair.md
 msgid "An RSA pair of 3072 bits: the private key signs and the public key verifies."
-msgstr ""
+msgstr "Um par RSA de 3072 bits: a chave privada assina e a pública verifica."
 
 #: docs/go/operations/create-key-pair.md
 msgid "An elliptic curve pair. The curve goes in the *Cryptographic Domain Parameters*, and each key gets a name of its own, for servers where a name belongs to one object. Both keys are activated, so that they can be used."
-msgstr ""
+msgstr "Um par de curva elíptica. A curva vai nos *Cryptographic Domain Parameters*, e cada chave recebe um nome próprio, para os servidores em que um nome pertence a um só objeto. As duas chaves são ativadas, para que possam ser usadas."
 
 #: docs/go/operations/register.md
 msgid "Register (Go)"
@@ -9823,19 +9823,19 @@ msgstr "Register (Go)"
 
 #: docs/go/operations/register.md
 msgid "An AES key of 32 bytes that the program already has."
-msgstr ""
+msgstr "Uma chave AES de 32 bytes que o programa já tem."
 
 #: docs/go/operations/register.md
 msgid "`material` is still the program's: call `material.Wipe()` when it is no longer needed."
-msgstr ""
+msgstr "`material` continua sendo do programa: chame `material.Wipe()` quando não for mais necessário."
 
 #: docs/go/operations/register.md
 msgid "A certificate read from a file in DER. It is parsed first, so that a wrong file is found before it is stored, and its common name is the *Name* of the object."
-msgstr ""
+msgstr "Um certificado lido de um arquivo em DER. É interpretado primeiro, para que um arquivo errado seja descoberto antes de ser guardado, e seu nome comum é o *Name* do objeto."
 
 #: docs/go/operations/register.md
 msgid "A private key is stored in the same way, with `kmipkit.PrivateKey` and `KeyFormatTypePKCS8` ([the other objects](1))."
-msgstr ""
+msgstr "Uma chave privada é guardada do mesmo modo, com `kmipkit.PrivateKey` e `KeyFormatTypePKCS8` ([os outros objetos](1))."
 
 #: docs/go/operations/import.md
 msgid "Import (Go)"
@@ -9843,11 +9843,11 @@ msgstr "Import (Go)"
 
 #: docs/go/operations/import.md
 msgid "Copies a key from one server to another, with its identifier and its attributes. `source` and `target` are two clients."
-msgstr ""
+msgstr "Copia uma chave de um servidor para outro, com seu identificador e seus atributos. `source` e `target` são dois clientes."
 
 #: docs/go/operations/import.md
 msgid "An object that may be there already, as when a copy is repeated. The first request does not replace anything. If the server says that the object exists, the program decides whether to send *Replace Existing*."
-msgstr ""
+msgstr "Um objeto que pode já estar ali, como quando se repete uma cópia. A primeira requisição não substitui nada. Se o servidor diz que o objeto existe, o programa decide se envia *Replace Existing*."
 
 #: docs/go/operations/derive-key.md
 msgid "Derive Key (Go)"
@@ -9855,15 +9855,15 @@ msgstr "Derive Key (Go)"
 
 #: docs/go/operations/derive-key.md
 msgid "An AES key from a password, with PBKDF2. The password is in the server as a *Secret Data*, Active and with the usage *Derive Key*."
-msgstr ""
+msgstr "Uma chave AES a partir de uma senha, com PBKDF2. A senha está no servidor como um *Secret Data*, Active e com o uso *Derive Key*."
 
 #: docs/go/operations/derive-key.md
 msgid "`salt` is at least 16 random bytes, made once and kept: it is not secret. [Create](1) can also make the password."
-msgstr ""
+msgstr "`salt` são pelo menos 16 bytes aleatórios, criados uma vez e guardados: não é secreto. [Create](1) também pode criar a senha."
 
 #: docs/go/operations/derive-key.md
 msgid "One key for each customer, all from one master key, with HKDF. The identifier of the customer is the derivation data, so a key that is lost can be made again, and what one customer's key protects is not readable with another's."
-msgstr ""
+msgstr "Uma chave para cada cliente, todas a partir de uma chave mestra, com HKDF. O identificador do cliente são os dados de derivação, portanto uma chave que se perde pode ser criada de novo, e o que a chave de um cliente protege não pode ser lido com a de outro."
 
 #: docs/go/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `TagDerivationParameters`."
@@ -9875,15 +9875,15 @@ msgstr "Create Split Key (Go)"
 
 #: docs/go/operations/create-split-key.md
 msgid "A new AES key in three parts, made with XOR: all three are needed to have the key again."
-msgstr ""
+msgstr "Uma chave AES nova em três partes, feita com XOR: as três são necessárias para ter a chave de novo."
 
 #: docs/go/operations/create-split-key.md
 msgid "A key the server already has, split so that any two of three people can rebuild it. XOR cannot do that: a polynomial method can. Each part is then marked with the person who answers for it."
-msgstr ""
+msgstr "Uma chave que o servidor já tem, dividida de modo que duas quaisquer de três pessoas possam reconstruí-la. XOR não pode fazer isso: um método polinomial pode. Cada parte é então marcada com a pessoa que responde por ela."
 
 #: docs/go/operations/create-split-key.md
 msgid "The key that was split is still whole in the server. If only the parts are to stay, destroy it ([Destroy](1)) after a test that [Join Split Key](2) rebuilds it."
-msgstr ""
+msgstr "A chave que foi dividida continua inteira no servidor. Se só devem ficar as partes, destrua-a ([Destroy](1)) depois de um teste de que [Join Split Key](2) a reconstrói."
 
 #: docs/go/operations/join-split-key.md
 msgid "Join Split Key (Go)"
@@ -9891,15 +9891,15 @@ msgstr "Join Split Key (Go)"
 
 #: docs/go/operations/join-split-key.md
 msgid "Rebuilds an AES key from its three parts. The result is a new object."
-msgstr ""
+msgstr "Reconstrói uma chave AES a partir de suas três partes. O resultado é um objeto novo."
 
 #: docs/go/operations/join-split-key.md
 msgid "A password that was kept in parts, rebuilt to be used again. It becomes a *Secret Data*, so the request says of which type. The parts are destroyed only when the new object is there."
-msgstr ""
+msgstr "Uma senha que era guardada em partes, reconstruída para ser usada de novo. Passa a ser um *Secret Data*, portanto a requisição diz de qual tipo. As partes só são destruídas quando o objeto novo está ali."
 
 #: docs/go/operations/join-split-key.md
 msgid "Parts that were not in the request, when there are more than the threshold, have to be destroyed too: together they can still rebuild the secret."
-msgstr ""
+msgstr "As partes que não estavam na requisição, quando há mais que o limiar, também têm que ser destruídas: juntas ainda podem reconstruir o segredo."
 
 #: docs/go/operations/get.md
 msgid "Get (Go)"
@@ -9907,11 +9907,11 @@ msgstr "Get (Go)"
 
 #: docs/go/operations/get.md
 msgid "The key encrypted with another key of the server, the wrapping key. The key is never in the clear outside the server: who receives it needs the wrapping key to open it."
-msgstr ""
+msgstr "A chave criptografada com outra chave do servidor, a chave de empacotamento. A chave nunca está em claro fora do servidor: quem a recebe precisa da chave de empacotamento para abri-la."
 
 #: docs/go/operations/get.md
 msgid "The wrapping key needs the usage *Wrap Key*, and has to be Active."
-msgstr ""
+msgstr "A chave de empacotamento precisa do uso *Wrap Key*, e tem que estar Active."
 
 #: docs/go/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `TagKeyWrappingSpecification`."
@@ -9923,11 +9923,11 @@ msgstr "Export (Go)"
 
 #: docs/go/operations/export.md
 msgid "Reads an object with all its attributes, and prints some."
-msgstr ""
+msgstr "Lê um objeto com todos os seus atributos, e imprime alguns."
 
 #: docs/go/operations/export.md
 msgid "Exports a key wrapped, for another server that has the same wrapping key under the same identifier. What travels between the two servers cannot be read on the way. The answer is ready for [Import](1)."
-msgstr ""
+msgstr "Exporta uma chave empacotada, para outro servidor que tem a mesma chave de empacotamento sob o mesmo identificador. O que viaja entre os dois servidores não pode ser lido no caminho. A resposta está pronta para [Import](1)."
 
 #: docs/go/operations/locate.md
 msgid "Locate (Go)"
@@ -9935,15 +9935,15 @@ msgstr "Locate (Go)"
 
 #: docs/go/operations/locate.md
 msgid "Finds a key by its name."
-msgstr ""
+msgstr "Encontra uma chave por seu nome."
 
 #: docs/go/operations/locate.md
 msgid "Every Active AES key made between two dates, for a report or a rotation. There may be thousands, so they are asked for in pages."
-msgstr ""
+msgstr "Todas as chaves AES Active criadas entre duas datas, para um relatório ou uma rotação. Pode haver milhares, portanto são pedidas em páginas."
 
 #: docs/go/operations/locate.md
 msgid "The loop ends at an empty page, not at a short one: a server may return fewer objects than *Maximum Items* allows. If keys are made or retired meanwhile, one may be missed or appear twice; a range that ended in the past and no *State* avoid most of it."
-msgstr ""
+msgstr "O laço termina em uma página vazia, não em uma curta: um servidor pode devolver menos objetos do que *Maximum Items* permite. Se nesse meio-tempo são criadas ou aposentadas chaves, uma pode faltar ou aparecer duas vezes; um intervalo que terminou no passado e nenhum *State* evitam a maior parte disso."
 
 #: docs/go/operations/check.md
 msgid "Check (Go)"
@@ -9951,11 +9951,11 @@ msgstr "Check (Go)"
 
 #: docs/go/operations/check.md
 msgid "Asks whether a key may encrypt. A server says no in one of two ways: with the mask in the answer, as KMIP says, or with an error."
-msgstr ""
+msgstr "Pergunta se uma chave pode criptografar. Um servidor diz não de uma de duas maneiras: com a máscara na resposta, como diz o KMIP, ou com um erro."
 
 #: docs/go/operations/check.md
 msgid "Finds a key by its name, checks it and reads it, in one message. Each request acts on the object of the one before it (the *ID Placeholder*). The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
-msgstr ""
+msgstr "Encontra uma chave por seu nome, verifica-a e a lê, em uma mensagem. Cada requisição atua sobre o objeto da anterior (o *ID Placeholder*). O lote para na primeira falha, portanto uma chave que não pode ser usada não é devolvida: o Cosmian KMS 5.30.0, o Utimaco ESKM 8.54.9 e o PQCToday KMIP 0.17.0 recusam o *Check*. O KMIP tem outra resposta para um uso negado, um sucesso com os valores negados e nenhum identificador, depois da qual o *Get* não tem um objeto para ler: olhe a resposta ao *Check* antes de usar a chave."
 
 #: docs/go/operations/activate.md
 msgid "Activate (Go)"
@@ -9963,15 +9963,15 @@ msgstr "Activate (Go)"
 
 #: docs/go/operations/activate.md
 msgid "Puts a key in use."
-msgstr ""
+msgstr "Põe uma chave em uso."
 
 #: docs/go/operations/activate.md
 msgid "Makes a key and activates it in one message. It saves a round trip, and if the program stops or the connection fails in between, no key is left Pre-Active on the server."
-msgstr ""
+msgstr "Cria uma chave e a ativa em uma mensagem. Economiza uma ida e volta, e se o programa para ou a conexão falha no meio, nenhuma chave fica Pre-Active no servidor."
 
 #: docs/go/operations/activate.md
 msgid "A key pair is two objects: send one *Activate* for each key."
-msgstr ""
+msgstr "Um par de chaves são dois objetos: envie um *Activate* para cada chave."
 
 #: docs/go/operations/revoke.md
 msgid "Revoke (Go)"
@@ -9979,15 +9979,15 @@ msgstr "Revoke (Go)"
 
 #: docs/go/operations/revoke.md
 msgid "A key that is no longer needed. The reason is kept with the key, and the message is for who reads the records later."
-msgstr ""
+msgstr "Uma chave que não é mais necessária. O motivo é guardado com a chave, e a mensagem é para quem ler os registros depois."
 
 #: docs/go/operations/revoke.md
 msgid "That leaves the key Deactivated in KMIP 2.0 and 2.1. In KMIP 3.0 it would be Compromised: use [Deactivate](1) there."
-msgstr ""
+msgstr "Isso deixa a chave Deactivated no KMIP 2.0 e 2.1. No KMIP 3.0 ficaria Compromised: use ali [Deactivate](1)."
 
 #: docs/go/operations/revoke.md
 msgid "A key that somebody else may have. The request says since when, so that what was signed or encrypted before that date can still be trusted. The state is read after it, to be sure."
-msgstr ""
+msgstr "Uma chave que outra pessoa pode ter. A requisição diz desde quando, para que ainda se possa confiar no que foi assinado ou criptografado antes dessa data. O estado é lido depois, para ter certeza."
 
 #: docs/go/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `TagRevocationReason`."
@@ -9999,11 +9999,11 @@ msgstr "Deactivate (Go)"
 
 #: docs/go/operations/deactivate.md
 msgid "Ends the use of a key."
-msgstr ""
+msgstr "Termina o uso de uma chave."
 
 #: docs/go/operations/deactivate.md
 msgid "With the reason, for who reads the records later, and a look at the state to be sure that the key is out of use."
-msgstr ""
+msgstr "Com o motivo, para quem ler os registros depois, e uma olhada no estado para ter certeza de que a chave está fora de uso."
 
 #: docs/go/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `TagDeactivationReason`."
@@ -10015,15 +10015,15 @@ msgstr "Destroy (Go)"
 
 #: docs/go/operations/destroy.md
 msgid "Destroys a key that is Deactivated, or that was never activated."
-msgstr ""
+msgstr "Destrói uma chave que está Deactivated, ou que nunca foi ativada."
 
 #: docs/go/operations/destroy.md
 msgid "Takes keys out of use whatever their state. `client.Retire` is not an operation of KMIP: the library sends *Get Attributes* to read the *State*, then *Revoke* only if the key is Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), and then *Destroy*."
-msgstr ""
+msgstr "Tira chaves de uso seja qual for seu estado. `client.Retire` não é uma operação do KMIP: a biblioteca envia *Get Attributes* para ler o *State*, depois *Revoke* só se a chave está Active (*Deactivate* no KMIP 3.0, a menos que o motivo seja um comprometimento), e depois *Destroy*."
 
 #: docs/go/operations/destroy.md
 msgid "Each request is a message of its own. If *Destroy* fails after *Revoke*, the key stays revoked: call `Retire` again. When the program knows the state, `kmipkit.WithState(kmipkit.StateActive)` saves the first request."
-msgstr ""
+msgstr "Cada requisição é uma mensagem própria. Se *Destroy* falha depois de *Revoke*, a chave continua revogada: chame `Retire` de novo. Quando o programa conhece o estado, `kmipkit.WithState(kmipkit.StateActive)` economiza a primeira requisição."
 
 #: docs/go/operations/obliterate.md
 msgid "Obliterate (Go)"
@@ -10031,11 +10031,11 @@ msgstr "Obliterate (Go)"
 
 #: docs/go/operations/obliterate.md
 msgid "Removes an object and the record that it existed."
-msgstr ""
+msgstr "Remove um objeto e o registro de que ele existiu."
 
 #: docs/go/operations/obliterate.md
 msgid "Removes a key whatever its state, and checks that the server does not know it any more: for data that has to be erased by law or by contract."
-msgstr ""
+msgstr "Remove uma chave seja qual for seu estado, e verifica que o servidor não a conhece mais: para dados que têm que ser apagados por lei ou por contrato."
 
 #: docs/go/operations/archive.md
 msgid "Archive (Go)"
@@ -10043,15 +10043,15 @@ msgstr "Archive (Go)"
 
 #: docs/go/operations/archive.md
 msgid "Tells the server that a key may go to slower storage."
-msgstr ""
+msgstr "Diz ao servidor que uma chave pode ir para um armazenamento mais lento."
 
 #: docs/go/operations/archive.md
 msgid "Lists the archived keys of a project. *Locate* leaves them out unless the *Storage Status Mask* asks for them."
-msgstr ""
+msgstr "Lista as chaves arquivadas de um projeto. *Locate* as deixa de fora a menos que a *Storage Status Mask* as peça."
 
 #: docs/go/operations/archive.md
 msgid "For both kinds at once, combine it with `StorageStatusMaskOnLineStorage` (`|`). A key that *Archive* was sent for may still be online: the server chooses when to move it."
-msgstr ""
+msgstr "Para os dois tipos de uma vez, combine-a com `StorageStatusMaskOnLineStorage` (`|`). Uma chave para a qual se enviou *Archive* pode ainda estar on-line: é o servidor que escolhe quando movê-la."
 
 #: docs/go/operations/recover.md
 msgid "Recover (Go)"
@@ -10059,15 +10059,15 @@ msgstr "Recover (Go)"
 
 #: docs/go/operations/recover.md
 msgid "Brings a key back from the archive and reads it."
-msgstr ""
+msgstr "Traz uma chave de volta do arquivo morto e a lê."
 
 #: docs/go/operations/recover.md
 msgid "For an archive that takes minutes: the request lets the server answer later, and the program asks from time to time. The connection is free meanwhile, and no timeout has to be raised."
-msgstr ""
+msgstr "Para um arquivo morto que leva minutos: a requisição deixa o servidor responder mais tarde, e o programa pergunta de vez em quando. A conexão fica livre nesse meio-tempo, e não é preciso aumentar nenhum timeout."
 
 #: docs/go/operations/recover.md
 msgid "Give it a context with a deadline (`context.WithTimeout`): it bounds the whole wait."
-msgstr ""
+msgstr "Dê a ela um contexto com um prazo (`context.WithTimeout`): ele limita a espera inteira."
 
 #: docs/go/operations/re-key.md
 msgid "Re-key (Go)"
@@ -10075,15 +10075,15 @@ msgstr "Re-key (Go)"
 
 #: docs/go/operations/re-key.md
 msgid "Replaces a key. From now on the program encrypts with the new one."
-msgstr ""
+msgstr "Substitui uma chave. A partir de agora o programa criptografa com a nova."
 
 #: docs/go/operations/re-key.md
 msgid "A rotation announced in advance: the new key is made today and becomes Active later, when every program has learnt of it. The server works out the date from the *Offset*, in seconds."
-msgstr ""
+msgstr "Uma rotação anunciada com antecedência: a chave nova é criada hoje e fica Active depois, quando todos os programas já souberem dela. O servidor calcula a data a partir do *Offset*, em segundos."
 
 #: docs/go/operations/re-key.md
 msgid "Until that date, look the old key up by its identifier: its *Name* is already the new key's. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
-msgstr ""
+msgstr "Até essa data, procure a chave antiga por seu identificador: seu *Name* já é da chave nova. Alguns servidores deixam a chave antiga Deactivated depois do Re-key, também com um *Offset* (o Cosmian KMS 5.30.0 faz isso): com eles nenhuma chave está Active até que o *Offset* passe."
 
 #: docs/go/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (Go)"
@@ -10091,11 +10091,11 @@ msgstr "Re-key Key Pair (Go)"
 
 #: docs/go/operations/re-key-key-pair.md
 msgid "Replaces a pair. The request names the private key."
-msgstr ""
+msgstr "Substitui um par. A requisição nomeia a chave privada."
 
 #: docs/go/operations/re-key-key-pair.md
 msgid "Moves a service from RSA 2048 to RSA 3072. The attributes of the request are those that change; the rest is copied from the old pair. The new public key then needs a certificate of its own."
-msgstr ""
+msgstr "Passa um serviço de RSA 2048 para RSA 3072. Os atributos da requisição são os que mudam; o resto é copiado do par antigo. A nova chave pública precisa então de um certificado próprio."
 
 #: docs/go/operations/obtain-lease.md
 msgid "Obtain Lease (Go)"
@@ -10103,11 +10103,11 @@ msgstr "Obtain Lease (Go)"
 
 #: docs/go/operations/obtain-lease.md
 msgid "Asks for how long a copy of a key may be used."
-msgstr ""
+msgstr "Pergunta por quanto tempo uma cópia de uma chave pode ser usada."
 
 #: docs/go/operations/obtain-lease.md
 msgid "A copy of a key in memory. While the lease lasts, no request is sent. When it ends, the program asks for another, and reads the key again only if it changed."
-msgstr ""
+msgstr "Uma cópia de uma chave na memória. Enquanto a concessão dura, nenhuma requisição é enviada. Quando termina, o programa pede outra, e só lê a chave de novo se ela mudou."
 
 #: docs/go/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (Go)"
@@ -10115,11 +10115,11 @@ msgstr "Get Usage Allocation (Go)"
 
 #: docs/go/operations/get-usage-allocation.md
 msgid "Reserves 1000 units of a key that has *Usage Limits*."
-msgstr ""
+msgstr "Reserva 1000 unidades de uma chave que tem *Usage Limits*."
 
 #: docs/go/operations/get-usage-allocation.md
 msgid "A key for one gigabyte, used by a program that encrypts with its own copy. It reserves 16 MiB at a time, so it sends few requests and loses little if it stops. When the limit is spent, it has to change to another key."
-msgstr ""
+msgstr "Uma chave para um gigabyte, usada por um programa que criptografa com sua própria cópia. Reserva 16 MiB de cada vez, portanto envia poucas requisições e perde pouco se para. Quando o limite se esgota, tem que passar para outra chave."
 
 #: docs/go/operations/get-attributes.md
 msgid "Get Attributes (Go)"
@@ -10127,11 +10127,11 @@ msgstr "Get Attributes (Go)"
 
 #: docs/go/operations/get-attributes.md
 msgid "Reads some attributes of a key, by their tags."
-msgstr ""
+msgstr "Lê alguns atributos de uma chave, por suas tags."
 
 #: docs/go/operations/get-attributes.md
 msgid "Every attribute of an object, for an inventory or to find out why it cannot be used. One the library cannot read is set apart instead of failing the call. The second function reads an attribute of the program's own, named by its vendor and its name."
-msgstr ""
+msgstr "Todos os atributos de um objeto, para um inventário ou para descobrir por que ele não pode ser usado. Um que a biblioteca não consegue ler é posto à parte em vez de fazer a chamada falhar. A segunda função lê um atributo do próprio programa, nomeado por seu fabricante e seu nome."
 
 #: docs/go/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `TagAttributeReference`."
@@ -10143,11 +10143,11 @@ msgstr "Get Attribute List (Go)"
 
 #: docs/go/operations/get-attribute-list.md
 msgid "Prints which attributes an object has."
-msgstr ""
+msgstr "Imprime quais atributos um objeto tem."
 
 #: docs/go/operations/get-attribute-list.md
 msgid "Gives an object a contact only if nobody gave it one. The value that is there is not read and not replaced."
-msgstr ""
+msgstr "Dá a um objeto um contato só se ninguém lhe deu um. O valor que está ali não é lido nem substituído."
 
 #: docs/go/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `TagAttributeReference`."
@@ -10159,11 +10159,11 @@ msgstr "Add Attribute (Go)"
 
 #: docs/go/operations/add-attribute.md
 msgid "`kmipkit.Name` writes the name in the form of the connection's version."
-msgstr ""
+msgstr "`kmipkit.Name` escreve o nome na forma da versão da conexão."
 
 #: docs/go/operations/add-attribute.md
 msgid "An attribute of the program's own, for what KMIP has no attribute for. It is named by who defines it (the *Vendor Identification*) and by its name, so it does not clash with those of other programs."
-msgstr ""
+msgstr "Um atributo do próprio programa, para aquilo para o qual o KMIP não tem atributo. É nomeado por quem o define (a *Vendor Identification*) e por seu nome, portanto não colide com os de outros programas."
 
 #: docs/go/operations/set-attribute.md
 msgid "Set Attribute (Go)"
@@ -10171,11 +10171,11 @@ msgstr "Set Attribute (Go)"
 
 #: docs/go/operations/set-attribute.md
 msgid "Says who answers for a key. It does not matter whether it had a contact."
-msgstr ""
+msgstr "Diz quem responde por uma chave. Não importa se ela tinha um contato."
 
 #: docs/go/operations/set-attribute.md
 msgid "Makes a key expire in a year. A month before, it stops protecting new data (*Protect Stop Date*) and only decrypts, so that there is time to change to another key."
-msgstr ""
+msgstr "Faz uma chave expirar em um ano. Um mês antes, deixa de proteger dados novos (*Protect Stop Date*) e só descriptografa, para que haja tempo de passar para outra chave."
 
 #: docs/go/operations/modify-attribute.md
 msgid "Modify Attribute (Go)"
@@ -10183,15 +10183,15 @@ msgstr "Modify Attribute (Go)"
 
 #: docs/go/operations/modify-attribute.md
 msgid "Changes an attribute that has one value."
-msgstr ""
+msgstr "Muda um atributo que tem um só valor."
 
 #: docs/go/operations/modify-attribute.md
 msgid "Changes one name of a key that has several. The current name says which one, so it also fails if another program changed it first: two programs do not overwrite each other."
-msgstr ""
+msgstr "Muda um nome de uma chave que tem vários. O nome atual diz qual, portanto também falha se outro programa o mudou antes: dois programas não sobrescrevem um ao outro."
 
 #: docs/go/operations/modify-attribute.md
 msgid "Any other error is returned as it is."
-msgstr ""
+msgstr "Qualquer outro erro é devolvido como está."
 
 #: docs/go/operations/delete-attribute.md
 msgid "Delete Attribute (Go)"
@@ -10199,11 +10199,11 @@ msgstr "Delete Attribute (Go)"
 
 #: docs/go/operations/delete-attribute.md
 msgid "Removes an attribute, with every value it has, by its tag."
-msgstr ""
+msgstr "Remove um atributo, com todos os valores que tem, por sua tag."
 
 #: docs/go/operations/delete-attribute.md
 msgid "Removes one name of a key and leaves the others. The value goes in *Current Attribute*, which the shortcut does not have. The names are read first, so that the key is not left without any."
-msgstr ""
+msgstr "Remove um nome de uma chave e deixa os outros. O valor vai em *Current Attribute*, que o atalho não tem. Os nomes são lidos antes, para que a chave não fique sem nenhum."
 
 #: docs/go/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `TagAttributeReference`."
@@ -10215,19 +10215,19 @@ msgstr "Adjust Attribute (Go)"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Makes the *Protection Period* of a key 30 days longer. The server adds to the value it has."
-msgstr ""
+msgstr "Torna o *Protection Period* de uma chave 30 dias mais longo. O servidor soma ao valor que tem."
 
 #: docs/go/operations/adjust-attribute.md
 msgid "The *Adjustment Value* has the type of the attribute: an interval here."
-msgstr ""
+msgstr "O *Adjustment Value* tem o tipo do atributo: aqui, um intervalo."
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Takes some days off, and tells the value that is left. The answer of *Adjust Attribute* does not have it, so both requests go in one message: the second reads what the first left."
-msgstr ""
+msgstr "Tira alguns dias, e diz o valor que resta. A resposta de *Adjust Attribute* não o tem, portanto as duas requisições vão em uma mensagem: a segunda lê o que a primeira deixou."
 
 #: docs/go/operations/adjust-attribute.md
 msgid "A Boolean is changed with `AdjustmentTypeNegate` and no value."
-msgstr ""
+msgstr "Um Boolean é mudado com `AdjustmentTypeNegate` e nenhum valor."
 
 #: docs/go/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `TagAttributeReference`."
@@ -10243,15 +10243,15 @@ msgstr "Encrypt (Go)"
 
 #: docs/go/operations/encrypt.md
 msgid "AES-GCM with an IV made by the server. The three things the answer brings are kept together."
-msgstr ""
+msgstr "AES-GCM com um IV feito pelo servidor. As três coisas que a resposta traz são guardadas juntas."
 
 #: docs/go/operations/encrypt.md
 msgid "A file too large for one message, sent in parts. The server ties the parts together with the *Correlation Value* it gives. The IV comes with the first answer and the tag with the last one."
-msgstr ""
+msgstr "Um arquivo grande demais para uma mensagem, enviado em partes. O servidor une as partes com o *Correlation Value* que dá. O IV vem com a primeira resposta e a tag com a última."
 
 #: docs/go/operations/encrypt.md
 msgid "Not every server takes data in parts: PQCToday KMIP 0.17.0 does not. If it fails halfway, throw away what was written: without the tag it cannot be checked."
-msgstr ""
+msgstr "Nem todo servidor aceita dados em partes: o PQCToday KMIP 0.17.0 não aceita. Se falha no meio do caminho, jogue fora o que foi escrito: sem a tag não pode ser verificado."
 
 #: docs/go/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `TagCryptographicParameters`."
@@ -10263,15 +10263,15 @@ msgstr "Decrypt (Go)"
 
 #: docs/go/operations/decrypt.md
 msgid "Decrypts what [Encrypt](1) gave: the ciphertext, its IV and its tag, with the same parameters."
-msgstr ""
+msgstr "Descriptografa o que [Encrypt](1) deu: o texto cifrado, seu IV e sua tag, com os mesmos parâmetros."
 
 #: docs/go/operations/decrypt.md
 msgid "A record encrypted with additional data: here the number of the customer, which is not secret but must not be changed. If the record was moved to another customer, or altered, the server refuses it, and the program must treat that apart from a server that does not answer."
-msgstr ""
+msgstr "Um registro criptografado com dados adicionais: aqui o número do cliente, que não é secreto mas não deve ser mudado. Se o registro foi passado para outro cliente, ou alterado, o servidor o recusa, e o programa tem que tratar isso separadamente de um servidor que não responde."
 
 #: docs/go/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* this gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0 gives for other additional data). See which one your server gives before relying on it: with another, `decryptRecord` returns the server's error as it is. Whatever the *Result Reason* is, there is no data to use."
-msgstr ""
+msgstr "O KMIP não diz qual *Result Reason* isto recebe, dos que ele dá a *Decrypt* (*Cryptographic Failure* é um, e o que o Cosmian KMS 5.30.0 dá para outros dados adicionais). Veja qual dá seu servidor antes de contar com ele: com outro, `decryptRecord` devolve o erro do servidor como está. Seja qual for o *Result Reason*, não há dados a usar."
 
 #: docs/go/operations/sign.md
 msgid "Sign (Go)"
@@ -10279,11 +10279,11 @@ msgstr "Sign (Go)"
 
 #: docs/go/operations/sign.md
 msgid "Signs data with an RSA key. The server computes the SHA-256."
-msgstr ""
+msgstr "Assina dados com uma chave RSA. O servidor calcula o SHA-256."
 
 #: docs/go/operations/sign.md
 msgid "A large file: the program computes the digest and sends only that. The signature is RSA-PSS. The digest goes in *Digested Data*, so that the server does not hash it again."
-msgstr ""
+msgstr "Um arquivo grande: o programa calcula o hash e envia só isso. A assinatura é RSA-PSS. O hash vai em *Digested Data*, para que o servidor não aplique o hash de novo."
 
 #: docs/go/operations/signature-verify.md
 msgid "Signature Verify (Go)"
@@ -10291,11 +10291,11 @@ msgstr "Signature Verify (Go)"
 
 #: docs/go/operations/signature-verify.md
 msgid "Verifies a signature with the public key. The result is the *Validity Indicator*, not the absence of an error."
-msgstr ""
+msgstr "Verifica uma assinatura com a chave pública. O resultado é o *Validity Indicator*, não a ausência de um erro."
 
 #: docs/go/operations/signature-verify.md
 msgid "An RSA-PSS signature of a file, of which only the digest is sent. A signature that is wrong, one the server cannot judge and a server that does not answer are three different things: only the first one says that the file was changed."
-msgstr ""
+msgstr "Uma assinatura RSA-PSS de um arquivo, do qual só se envia o hash. Uma assinatura errada, uma que o servidor não pode julgar e um servidor que não responde são três coisas diferentes: só a primeira diz que o arquivo foi alterado."
 
 #: docs/go/operations/mac.md
 msgid "MAC (Go)"
@@ -10303,15 +10303,15 @@ msgstr "MAC (Go)"
 
 #: docs/go/operations/mac.md
 msgid "An HMAC-SHA256 of some data."
-msgstr ""
+msgstr "Um HMAC-SHA256 de alguns dados."
 
 #: docs/go/operations/mac.md
 msgid "The code of a stream, whose length is not known and that does not have to fit in memory. It is sent in parts, and the code comes with the last answer."
-msgstr ""
+msgstr "O código de um fluxo, cujo comprimento não se conhece e que não precisa caber na memória. É enviado em partes, e o código vem com a última resposta."
 
 #: docs/go/operations/mac.md
 msgid "Not every server takes data in parts: PQCToday KMIP 0.17.0 does not."
-msgstr ""
+msgstr "Nem todo servidor aceita dados em partes: o PQCToday KMIP 0.17.0 não aceita."
 
 #: docs/go/operations/mac-verify.md
 msgid "MAC Verify (Go)"
@@ -10319,11 +10319,11 @@ msgstr "MAC Verify (Go)"
 
 #: docs/go/operations/mac-verify.md
 msgid "Checks a code. The result is the *Validity Indicator*, not the absence of an error."
-msgstr ""
+msgstr "Verifica um código. O resultado é o *Validity Indicator*, não a ausência de um erro."
 
 #: docs/go/operations/mac-verify.md
 msgid "A token that comes from outside: the data followed by its code. It is accepted only if the server says that it is valid. Any doubt, such as a short token, an unknown result or no answer, is a refusal."
-msgstr ""
+msgstr "Um token que vem de fora: os dados seguidos de seu código. Só é aceito se o servidor diz que é válido. Qualquer dúvida, como um token curto, um resultado desconhecido ou nenhuma resposta, é uma recusa."
 
 #: docs/go/operations/hash.md
 msgid "Hash (Go)"
@@ -10331,11 +10331,11 @@ msgstr "Hash (Go)"
 
 #: docs/go/operations/hash.md
 msgid "The SHA-256 of some data."
-msgstr ""
+msgstr "O SHA-256 de alguns dados."
 
 #: docs/go/operations/hash.md
 msgid "The digest of a file, sent in parts. The parameters go with every one, and the digest comes with the last answer."
-msgstr ""
+msgstr "O hash de um arquivo, enviado em partes. Os parâmetros vão com cada uma, e o hash vem com a última resposta."
 
 #: docs/go/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `TagCryptographicParameters`."
@@ -10347,11 +10347,11 @@ msgstr "Encapsulate (Go)"
 
 #: docs/go/operations/encapsulate.md
 msgid "With an ML-KEM public key. The server keeps the shared secret, and the program sends the encapsulation to the holder of the private key."
-msgstr ""
+msgstr "Com uma chave pública ML-KEM. O servidor guarda o segredo compartilhado, e o programa envia o encapsulamento a quem tem a chave privada."
 
 #: docs/go/operations/encapsulate.md
 msgid "The whole exchange between two ends, each with its own client. ML-KEM gives no error when the two secrets differ, so the sender also sends a MAC made with the secret, and the receiver accepts the secret only if it verifies that MAC."
-msgstr ""
+msgstr "A troca completa entre dois lados, cada um com seu próprio cliente. O ML-KEM não dá um erro quando os dois segredos diferem, portanto quem envia manda também um MAC feito com o segredo, e quem recebe só aceita o segredo se verifica esse MAC."
 
 #: docs/go/operations/decapsulate.md
 msgid "Decapsulate (Go)"
@@ -10359,15 +10359,15 @@ msgstr "Decapsulate (Go)"
 
 #: docs/go/operations/decapsulate.md
 msgid "Recovers the secret from what the other end sent."
-msgstr ""
+msgstr "Recupera o segredo do que o outro lado enviou."
 
 #: docs/go/operations/decapsulate.md
 msgid "Turns the secret into an AES key for the session, without any of them leaving the server. The other end does the same with its secret and gets the same key. The attributes of the request make the secret usable for that and for nothing else."
-msgstr ""
+msgstr "Transforma o segredo em uma chave AES para a sessão, sem que nenhum dos dois saia do servidor. O outro lado faz o mesmo com seu segredo e obtém a mesma chave. Os atributos da requisição tornam o segredo utilizável para isso e para nada mais."
 
 #: docs/go/operations/decapsulate.md
 msgid "Nothing has confirmed yet that the other end has the same key: the first message that decrypts with AES-GCM does, or a MAC ([the whole exchange](1))."
-msgstr ""
+msgstr "Nada confirmou ainda que o outro lado tem a mesma chave: quem o confirma é a primeira mensagem que se descriptografa com AES-GCM, ou um MAC ([a troca completa](1))."
 
 #: docs/go/operations/rng-retrieve.md
 msgid "RNG Retrieve (Go)"
@@ -10375,7 +10375,7 @@ msgstr "RNG Retrieve (Go)"
 
 #: docs/go/operations/rng-retrieve.md
 msgid "More bytes than a server gives at once, asked for in blocks. The server may return fewer than the request says, so the loop counts what arrived."
-msgstr ""
+msgstr "Mais bytes do que um servidor dá de uma vez, pedidos em blocos. O servidor pode devolver menos do que a requisição diz, portanto o laço conta o que chegou."
 
 #: docs/go/operations/rng-seed.md
 msgid "RNG Seed (Go)"
@@ -10383,11 +10383,11 @@ msgstr "RNG Seed (Go)"
 
 #: docs/go/operations/rng-seed.md
 msgid "Gives the server random data of the program's own, and reads how much it used."
-msgstr ""
+msgstr "Dá ao servidor dados aleatórios do próprio programa, e lê quanto ele usou."
 
 #: docs/go/operations/rng-seed.md
 msgid "Adds the output of a hardware generator to that of the server, and then asks for random bytes. A server that takes no seed still gives good random data, so zero bytes used, or an operation it does not have, do not stop the program."
-msgstr ""
+msgstr "Acrescenta a saída de um gerador de hardware à do servidor, e depois pede bytes aleatórios. Um servidor que não aceita sementes ainda dá bons dados aleatórios, portanto zero bytes usados, ou uma operação que ele não tem, não param o programa."
 
 #: docs/go/operations/certify.md
 msgid "Certify (Go)"
@@ -10395,11 +10395,11 @@ msgstr "Certify (Go)"
 
 #: docs/go/operations/certify.md
 msgid "A certificate for a public key of the server. The subject goes in the attributes. The certificate is then read, in DER."
-msgstr ""
+msgstr "Um certificado para uma chave pública do servidor. O sujeito vai nos atributos. O certificado é lido depois, em DER."
 
 #: docs/go/operations/certify.md
 msgid "A certificate for a key that is not in the server, from a certificate request (PKCS#10, in DER) made where the key is. The attributes ask for 90 days. The certificate is checked before it is used: the server decides what it signs."
-msgstr ""
+msgstr "Um certificado para uma chave que não está no servidor, a partir de uma requisição de certificado (PKCS#10, em DER) feita onde a chave está. Os atributos pedem 90 dias. O certificado é verificado antes de ser usado: é o servidor que decide o que assina."
 
 #: docs/go/operations/re-certify.md
 msgid "Re-certify (Go)"
@@ -10407,11 +10407,11 @@ msgstr "Re-certify (Go)"
 
 #: docs/go/operations/re-certify.md
 msgid "Renews a certificate. The key is the same."
-msgstr ""
+msgstr "Renova um certificado. A chave é a mesma."
 
 #: docs/go/operations/re-certify.md
 msgid "Finds which certificate is the current one, when all the program has is the identifier of an old one, and renews that. Each renewed certificate has a link to the one that replaced it. An *Offset* of zero makes the new one start now and last as long as the old one did."
-msgstr ""
+msgstr "Descobre qual é o certificado atual, quando tudo o que o programa tem é o identificador de um antigo, e renova esse. Cada certificado renovado tem um link para o que o substituiu. Um *Offset* de zero faz o novo começar agora e durar tanto quanto o antigo."
 
 #: docs/go/operations/validate.md
 msgid "Validate (Go)"
@@ -10419,11 +10419,11 @@ msgstr "Validate (Go)"
 
 #: docs/go/operations/validate.md
 msgid "Checks a certificate the server has, as of now. The result is the *Validity Indicator*, not the absence of an error."
-msgstr ""
+msgstr "Verifica um certificado que o servidor tem, no momento atual. O resultado é o *Validity Indicator*, não a ausência de um erro."
 
 #: docs/go/operations/validate.md
 msgid "A chain that came with a signed document, checked at the date of the signature: the certificates may have expired since. The server does not need to have them, only the authority they end at."
-msgstr ""
+msgstr "Uma cadeia que veio com um documento assinado, verificada na data da assinatura: os certificados podem ter expirado desde então. O servidor não precisa tê-los, só a autoridade em que terminam."
 
 #: docs/go/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `TagCertificate`."
@@ -10435,11 +10435,11 @@ msgstr "Re-Provision (Go)"
 
 #: docs/go/operations/re-provision.md
 msgid "Asks for a new certificate for this client, with a certificate request (PKCS#10, in DER) for a key the program made."
-msgstr ""
+msgstr "Pede um certificado novo para este cliente, com uma requisição de certificado (PKCS#10, em DER) para uma chave que o programa criou."
 
 #: docs/go/operations/re-provision.md
 msgid "The whole change. The new certificate is stored in a file of its own, and the program connects with it before it lets go of the old connection: the old certificate stops working once the server has answered, so that connection is the only way back in until the new one works."
-msgstr ""
+msgstr "A mudança completa. O certificado novo é guardado em um arquivo próprio, e o programa conecta com ele antes de largar a conexão antiga: o certificado antigo deixa de funcionar quando o servidor respondeu, portanto essa conexão é o único caminho de volta até que o novo funcione."
 
 #: docs/go/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `TagCertificateRequest`."
@@ -10455,15 +10455,15 @@ msgstr "Discover Versions (Go)"
 
 #: docs/go/operations/discover-versions.md
 msgid "Prints the versions of KMIP the server has, the one it prefers first."
-msgstr ""
+msgstr "Imprime as versões do KMIP que o servidor tem, a que ele prefere primeiro."
 
 #: docs/go/operations/discover-versions.md
 msgid "A program that was tested with KMIP 3.0 and 2.1 only, and wants the first of those two that the server has. The answer follows the order of the server, so the program looks for its own."
-msgstr ""
+msgstr "Um programa que foi testado só com o KMIP 3.0 e 2.1, e quer a primeira dessas duas que o servidor tenha. A resposta segue a ordem do servidor, portanto o programa procura a sua."
 
 #: docs/go/operations/discover-versions.md
 msgid "To connect with that version, put it alone in `Options.Versions`. With the whole list there, the library agrees on one of them when it connects, but on the first of the server's list, not of yours."
-msgstr ""
+msgstr "Para conectar com essa versão, ponha só ela em `Options.Versions`. Com a lista inteira ali, a biblioteca combina uma delas quando conecta, mas a primeira da lista do servidor, não da sua."
 
 #: docs/go/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `TagProtocolVersion`."
@@ -10479,15 +10479,15 @@ msgstr "Query (Go)"
 
 #: docs/go/operations/query.md
 msgid "Asks for the operations the server has and for what it says of itself."
-msgstr ""
+msgstr "Pergunta pelas operações que o servidor tem e pelo que ele diz de si mesmo."
 
 #: docs/go/operations/query.md
 msgid "A program that checks, when it starts, that the server has what it needs: some operations, an object type and a profile. It says everything that is missing at once, not at the first request that fails."
-msgstr ""
+msgstr "Um programa que verifica, quando inicia, que o servidor tem o que ele precisa: algumas operações, um tipo de objeto e um perfil. Diz de uma vez tudo o que falta, não na primeira requisição que falha."
 
 #: docs/go/operations/query.md
 msgid "A server may say nothing of its profiles (Cosmian KMS 5.30.0 does not): treat a missing profile as a warning if the program can work without it."
-msgstr ""
+msgstr "Um servidor pode não dizer nada de seus perfis (o Cosmian KMS 5.30.0 não diz): trate um perfil que falta como um aviso se o programa pode funcionar sem ele."
 
 #: docs/go/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `TagObjectGroups`."
@@ -10531,15 +10531,15 @@ msgstr "Ping (Go)"
 
 #: docs/go/operations/ping.md
 msgid "Asks the server whether it answers."
-msgstr ""
+msgstr "Pergunta ao servidor se ele responde."
 
 #: docs/go/operations/ping.md
 msgid "A health check for a monitor. It waits two seconds at most, and tells a server that does not answer from one that answers with an error: the second is running, and needs another kind of attention. The time limit is of this call only, so the check uses the program's connection."
-msgstr ""
+msgstr "Uma verificação de saúde para um monitor. Espera no máximo dois segundos, e distingue um servidor que não responde de um que responde com um erro: o segundo está em execução, e precisa de outro tipo de atenção. O limite de tempo é só desta chamada, portanto a verificação usa a conexão do programa."
 
 #: docs/go/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the connection (`ConnectTimeout`). A client over a transport of the program's own (`ClientOver`) limits one exchange only if it has `LimitNextExchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "O limite cobre enviar a requisição e ler a resposta. Abrir de novo uma conexão perdida tem os limites da conexão (`ConnectTimeout`). Um cliente sobre um transporte próprio do programa (`ClientOver`) só limita uma troca se tem `LimitNextExchange`: sem isso a chamada falha antes de enviar qualquer coisa."
 
 #: docs/go/operations/log.md
 msgid "Log (Go)"
@@ -10547,7 +10547,7 @@ msgstr "Log (Go)"
 
 #: docs/go/operations/log.md
 msgid "Marks the start and the end of a job with an identifier, so that what the job did can be found in the log of the server. A server without *Log* does not stop the job."
-msgstr ""
+msgstr "Marca o começo e o fim de um job com um identificador, para que o que o job fez possa ser encontrado no log do servidor. Um servidor sem *Log* não interrompe o job."
 
 #: docs/go/operations/login.md
 msgid "Login (Go)"
@@ -10555,19 +10555,19 @@ msgstr "Login (Go)"
 
 #: docs/go/operations/login.md
 msgid "Gets a ticket and gives it to another client, which sends it with every request from then on."
-msgstr ""
+msgstr "Obtém um ticket e o dá a outro cliente, que o envia com cada requisição a partir de então."
 
 #: docs/go/operations/login.md
 msgid "A credential added to a client stays with it until it is closed."
-msgstr ""
+msgstr "Uma credencial acrescentada a um cliente fica com ele até que ele seja fechado."
 
 #: docs/go/operations/login.md
 msgid "A ticket for one task: it lasts ten minutes and 50 requests at most, and it ends with the task, also if the task fails or panics."
-msgstr ""
+msgstr "Um ticket para uma tarefa: dura no máximo dez minutos e 50 requisições, e termina com a tarefa, também se a tarefa falha ou entra em panic."
 
 #: docs/go/operations/login.md
 msgid "`worker` can be used again after that, without the ticket."
-msgstr ""
+msgstr "`worker` pode ser usado de novo depois disso, sem o ticket."
 
 #: docs/go/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `TagLeaseTime`."
@@ -10587,11 +10587,11 @@ msgstr "Delegated Login (Go)"
 
 #: docs/go/operations/delegated-login.md
 msgid "A ticket that may only encrypt, and only with one key."
-msgstr ""
+msgstr "Um ticket que só pode criptografar, e só com uma chave."
 
 #: docs/go/operations/delegated-login.md
 msgid "A ticket for a partner that has to encrypt up to 100 files with one key, and verify signatures with another without a limit. The partner uses it from its own client."
-msgstr ""
+msgstr "Um ticket para um parceiro que tem que criptografar até 100 arquivos com uma chave, e verificar assinaturas com outra sem limite. O parceiro o usa a partir de seu próprio cliente."
 
 #: docs/go/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `TagRights`."
@@ -10603,7 +10603,7 @@ msgstr "Logout (Go)"
 
 #: docs/go/operations/logout.md
 msgid "For a `defer`: it ends the ticket whatever happened before. A ticket that had already expired is what was wanted, so it is not an error. Anything else is, because the ticket may still be good for who has it."
-msgstr ""
+msgstr "Para um `defer`: termina o ticket tenha acontecido antes o que for. Um ticket que já tinha expirado é o que se queria, portanto não é um erro. Qualquer outra coisa é, porque o ticket pode ainda valer para quem o tem."
 
 #: docs/go/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `TagTicket`."
@@ -10615,15 +10615,15 @@ msgstr "Set Endpoint Role (Go)"
 
 #: docs/go/operations/set-endpoint-role.md
 msgid "Lets the server send requests on this connection. `client.Serve` sends *Set Endpoint Role* and then answers with the handler, until the server ends its turn."
-msgstr ""
+msgstr "Deixa o servidor enviar requisições nesta conexão. `client.Serve` envia *Set Endpoint Role* e depois responde com o handler, até que o servidor termine seu turno."
 
 #: docs/go/operations/set-endpoint-role.md
 msgid "A program behind a firewall that always wants to hear from the server. The turn of the server ends in two ways: it gives the roles back, and the same client can send again; or it closes the connection, and the program has to connect once more. The loop does both until the context ends. It waits for the server for as long as it takes: with the default `Timeout`, `Serve` would fail after 30 seconds without a request."
-msgstr ""
+msgstr "Um programa atrás de um firewall que quer sempre receber notícias do servidor. O turno do servidor termina de duas maneiras: ele devolve os papéis, e o mesmo cliente pode enviar de novo; ou fecha a conexão, e o programa tem que conectar mais uma vez. O laço faz as duas coisas até que o contexto termine. Espera pelo servidor o tempo que for preciso: com o `Timeout` padrão, `Serve` falharia depois de 30 segundos sem uma requisição."
 
 #: docs/go/operations/set-endpoint-role.md
 msgid "`client.Serve` takes no context: while it waits for the server, the end of the context is not seen. Run it in a goroutine of its own."
-msgstr ""
+msgstr "`client.Serve` não recebe um contexto: enquanto espera pelo servidor, não se vê o fim do contexto. Execute-o em uma goroutine própria."
 
 #: docs/go/operations/get-constraints.md
 msgid "Get Constraints (Go)"
@@ -10631,11 +10631,11 @@ msgstr "Get Constraints (Go)"
 
 #: docs/go/operations/get-constraints.md
 msgid "Prints what the server asks of the objects it makes or stores."
-msgstr ""
+msgstr "Imprime o que o servidor exige dos objetos que cria ou guarda."
 
 #: docs/go/operations/get-constraints.md
 msgid "Looks at the constraints before making an AES key, to tell the user what the server wants instead of showing a refusal. KMIP does not say whether a length is the only one or the shortest one: this program takes it as the shortest."
-msgstr ""
+msgstr "Olha as restrições antes de criar uma chave AES, para dizer ao usuário o que o servidor quer em vez de mostrar uma recusa. O KMIP não diz se um comprimento é o único ou o menor: este programa o toma como o menor."
 
 #: docs/go/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `TagConstraints`."
@@ -10647,19 +10647,19 @@ msgstr "Set Constraints (Go)"
 
 #: docs/go/operations/set-constraints.md
 msgid "Asks for AES keys of 256 bits, and no other constraint."
-msgstr ""
+msgstr "Pede chaves AES de 256 bits, e nenhuma outra restrição."
 
 #: docs/go/operations/set-constraints.md
 msgid "KMIP does not say whether the server takes the length as the only one or as the shortest one: see what your server does."
-msgstr ""
+msgstr "O KMIP não diz se o servidor toma o comprimento como o único ou como o menor: veja o que faz seu servidor."
 
 #: docs/go/operations/set-constraints.md
 msgid "Adds a constraint and keeps those that are there: they are read, and all of them are written back. The second function removes every constraint."
-msgstr ""
+msgstr "Acrescenta uma restrição e mantém as que estão ali: elas são lidas, e todas são escritas de volta. A segunda função remove todas as restrições."
 
 #: docs/go/operations/set-constraints.md
 msgid "Nothing protects the time between reading and writing: two administrators at once can undo each other's change."
-msgstr ""
+msgstr "Nada protege o tempo entre ler e escrever: dois administradores ao mesmo tempo podem desfazer a mudança um do outro."
 
 #: docs/go/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `TagConstraints`."
@@ -10671,11 +10671,11 @@ msgstr "Set Defaults (Go)"
 
 #: docs/go/operations/set-defaults.md
 msgid "Makes 256 bits the length of every symmetric key that is asked for without one."
-msgstr ""
+msgstr "Faz de 256 bits o comprimento de toda chave simétrica pedida sem um."
 
 #: docs/go/operations/set-defaults.md
 msgid "Changes the defaults of one object type and keeps those of the others. *Query* reads them, and all of them are written back."
-msgstr ""
+msgstr "Muda os valores padrão de um tipo de objeto e mantém os dos outros. *Query* os lê, e todos são escritos de volta."
 
 #: docs/go/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `TagDefaultsInformation`."
@@ -10687,15 +10687,15 @@ msgstr "PKCS#11 (Go)"
 
 #: docs/go/operations/pkcs11.md
 msgid "Calls `C_Initialize` and looks at its return code."
-msgstr ""
+msgstr "Chama `C_Initialize` e olha seu código de retorno."
 
 #: docs/go/operations/pkcs11.md
 msgid "The number of a function is its place in the function list of PKCS#11, counted from 1: the `PKCS11Function` constants have them all."
-msgstr ""
+msgstr "O número de uma função é seu lugar na lista de funções do PKCS#11, contado a partir de 1: as constantes `PKCS11Function` têm todas."
 
 #: docs/go/operations/pkcs11.md
 msgid "Several calls in a row: each sends the *Correlation Value* the server last gave, which is how the server knows that they belong together. The module is finalized at the end, also when a call in between fails."
-msgstr ""
+msgstr "Várias chamadas seguidas: cada uma envia o *Correlation Value* que o servidor deu por último, que é como o servidor sabe que elas vão juntas. O módulo é finalizado no fim, também quando uma chamada do meio falha."
 
 #: docs/go/operations/interop.md
 msgid "Interop (Go)"
@@ -10703,11 +10703,11 @@ msgstr "Interop (Go)"
 
 #: docs/go/operations/interop.md
 msgid "Tells a test server where a test case begins and ends."
-msgstr ""
+msgstr "Diz a um servidor de testes onde começa e termina um caso de teste."
 
 #: docs/go/operations/interop.md
 msgid "A runner for a list of cases. Each one starts from an empty server, and is ended also when it fails, so that a case does not spoil the next."
-msgstr ""
+msgstr "Um executor para uma lista de casos. Cada um parte de um servidor vazio, e é terminado também quando falha, para que um caso não estrague o seguinte."
 
 #: docs/go/operations/poll.md
 msgid "Poll (Go)"
@@ -10715,19 +10715,19 @@ msgstr "Poll (Go)"
 
 #: docs/go/operations/poll.md
 msgid "Asks for a key pair without waiting for it, and then asks every second whether it is done."
-msgstr ""
+msgstr "Pede um par de chaves sem esperar por ele, e depois pergunta a cada segundo se está feito."
 
 #: docs/go/operations/poll.md
 msgid "`Into` (from 1.4.0 on) reads the answer as the response of the operation polled, whichever it is. `answer.Fields` has the same, as items."
-msgstr ""
+msgstr "`Into` (a partir da 1.4.0) lê a resposta como a da operação pela qual se perguntou, seja qual for. `answer.Fields` tem o mesmo, como itens."
 
 #: docs/go/operations/poll.md
 msgid "A request that has two minutes to finish. The program asks less and less often, and when the time is over it cancels the request, so that the server does not go on with work nobody waits for."
-msgstr ""
+msgstr "Uma requisição que tem dois minutos para terminar. O programa pergunta cada vez com menos frequência, e quando o tempo acaba cancela a requisição, para que o servidor não continue com um trabalho pelo qual ninguém espera."
 
 #: docs/go/operations/poll.md
 msgid "If the cancellation says *Completed*, the key was made after all: [Cancel](1) shows what to do then."
-msgstr ""
+msgstr "Se o cancelamento diz *Completed*, a chave acabou sendo criada: [Cancel](1) mostra o que fazer então."
 
 #: docs/go/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.Version()`, or `pool.Version()` of an asynchronous pool. The fields of a vendor that came with it are in the response (`Extensions`)."
@@ -10739,19 +10739,19 @@ msgstr "Cancel (Go)"
 
 #: docs/go/operations/cancel.md
 msgid "Cancels a request that is pending, and reads whether it was."
-msgstr ""
+msgstr "Cancela uma requisição que está pendente, e lê se foi cancelada."
 
 #: docs/go/operations/cancel.md
 msgid "`correlation` is the `CorrelationValue` of the error of kind `StatusPending` ([Poll](1))."
-msgstr ""
+msgstr "`correlation` é o `CorrelationValue` do erro do tipo `StatusPending` ([Poll](1))."
 
 #: docs/go/operations/cancel.md
 msgid "Cancels the creation of a named key and leaves nothing behind. Each of the five results asks for something different, and when it was too late the key is looked for and destroyed."
-msgstr ""
+msgstr "Cancela a criação de uma chave com nome e não deixa nada para trás. Cada um dos cinco resultados pede algo diferente, e quando era tarde demais a chave é procurada e destruída."
 
 #: docs/go/operations/cancel.md
 msgid "The name has to be one that only this key has."
-msgstr ""
+msgstr "O nome tem que ser um que só esta chave tenha."
 
 #: docs/go/operations/process.md
 msgid "Process (Go)"
@@ -10759,11 +10759,11 @@ msgstr "Process (Go)"
 
 #: docs/go/operations/process.md
 msgid "Asks the server to do a pending request now, and then collects its result."
-msgstr ""
+msgstr "Pede ao servidor que faça agora uma requisição pendente, e depois recolhe seu resultado."
 
 #: docs/go/operations/process.md
 msgid "Before a program stops, it finishes everything it left pending, also from earlier runs. *Query Asynchronous Requests* says what there is. One that fails does not stop the others."
-msgstr ""
+msgstr "Antes de um programa parar, ele termina tudo o que deixou pendente, também de execuções anteriores. *Query Asynchronous Requests* diz o que há. Uma que falha não interrompe as outras."
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Go)"
@@ -10771,15 +10771,15 @@ msgstr "Query Asynchronous Requests (Go)"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "Lists the requests of this client that the server keeps."
-msgstr ""
+msgstr "Lista as requisições deste cliente que o servidor guarda."
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "After a restart, the program has the correlation values it wrote to disk, and asks for those alone. It learns which can be collected with *Poll*, which are still being done, and which the server no longer knows."
-msgstr ""
+msgstr "Depois de um reinício, o programa tem os valores de correlação que escreveu em disco, e pergunta só por essas. Descobre quais podem ser recolhidas com *Poll*, quais ainda estão sendo feitas, e quais o servidor não conhece mais."
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "To ask by operation instead, fill `Operations` with a `kmipkit.Structure(kmipkit.TagOperations, ...)` of *Operation* items."
-msgstr ""
+msgstr "Para perguntar por operação em vez disso, preencha `Operations` com um `kmipkit.Structure(kmipkit.TagOperations, ...)` de itens *Operation*."
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `TagAsynchronousCorrelationValues`."
@@ -10799,15 +10799,15 @@ msgstr "Create User (Go)"
 
 #: docs/go/operations/create-user.md
 msgid "A user with a name, linked to a credential that is already in the server."
-msgstr ""
+msgstr "Um usuário com um nome, ligado a uma credencial que já está no servidor."
 
 #: docs/go/operations/create-user.md
 msgid "A new person in a team: the credential first, then the user linked to it and to the group. If the user cannot be made, the credential is destroyed: one without an owner must not stay in the server."
-msgstr ""
+msgstr "Uma pessoa nova em uma equipe: primeiro a credencial, depois o usuário ligado a ela e ao grupo. Se o usuário não pode ser criado, a credencial é destruída: uma sem dono não deve ficar no servidor."
 
 #: docs/go/operations/create-user.md
 msgid "`password` comes from who is enrolled or from a generator, never from the source of the program."
-msgstr ""
+msgstr "`password` vem de quem se cadastra ou de um gerador, nunca do código-fonte do programa."
 
 #: docs/go/operations/create-group.md
 msgid "Create Group (Go)"
@@ -10815,7 +10815,7 @@ msgstr "Create Group (Go)"
 
 #: docs/go/operations/create-group.md
 msgid "Puts a key that exists in a group, and lists the members. A group does not have a list of them: each member has a *Group Link* to it, and *Locate* finds them by that."
-msgstr ""
+msgstr "Põe em um grupo uma chave que existe, e lista os membros. Um grupo não tem uma lista deles: cada membro tem um *Group Link* para ele, e *Locate* os encontra por isso."
 
 #: docs/go/operations/create-credential.md
 msgid "Create Credential (Go)"
@@ -10823,11 +10823,11 @@ msgstr "Create Credential (Go)"
 
 #: docs/go/operations/create-credential.md
 msgid "A password, which the program takes from its environment."
-msgstr ""
+msgstr "Uma senha, que o programa toma de seu ambiente."
 
 #: docs/go/operations/create-credential.md
 msgid "A certificate as the credential of a service, so that there is no password to keep. The certificate is the one the service shows in its TLS connections. Its end is also the end of the credential."
-msgstr ""
+msgstr "Um certificado como a credencial de um serviço, para que não haja senha a guardar. O certificado é o que o serviço mostra em suas conexões TLS. O fim dele é também o fim da credencial."
 
 #: docs/go/operations/server/put.md
 msgid "Put, sent by the server (Go)"
@@ -10835,11 +10835,11 @@ msgstr "Put, enviada pelo servidor (Go)"
 
 #: docs/go/operations/server/put.md
 msgid "A handler that stores the object and then answers. Returning `nil` tells the server that the client has it."
-msgstr ""
+msgstr "Um handler que guarda o objeto e depois responde. Devolver `nil` diz ao servidor que o cliente o tem."
 
 #: docs/go/operations/server/put.md
 msgid "A store of keys that takes nothing else, and that respects the *Put Function*: an object that replaces another takes its place. Nothing is answered before the key is stored."
-msgstr ""
+msgstr "Um armazenamento de chaves que não aceita nada mais, e que respeita a *Put Function*: um objeto que substitui outro toma seu lugar. Nada é respondido antes de a chave estar guardada."
 
 #: docs/go/operations/server/put.md
 msgid "It is used with `&kmipkit.Handler{OnPut: store.onPut}`. A program that has to keep the keys after it stops writes them to disk, encrypted, before the `return nil`."
