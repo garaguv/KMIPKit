@@ -2399,7 +2399,7 @@ msgstr "Ein Schlüssel des KMS, vom KMS für AWS, Azure oder Google verpackt, in
 
 #: crates/kmipkit/examples/README.md
 msgid "The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](1)). From 1.6.0 on"
-msgstr "Der Schlüssel eines Bandes, wie es das Profil *Tape Library Client* verlangt: mit dem Barcode und den KAD des Bandes erzeugt und über die KAD gefunden ([die Anleitung](1)). Ab 1.6.0"
+msgstr "Der Schlüssel eines Bandes, wie es das Profil *Tape Library Client* verlangt: mit dem Barcode und der KAD des Bandes erzeugt und über die KAD gefunden ([die Anleitung](1)). Ab 1.6.0"
 
 #: crates/kmipkit/examples/README.md
 msgid "The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](1)."
@@ -5331,7 +5331,7 @@ msgstr "Ein Schlüssel des KMS, vom KMS für AWS, Azure oder Google verpackt, in
 
 #: bindings/java/examples/README.md
 msgid "The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](1)). From 1.6.0 on."
-msgstr "Der Schlüssel eines Bandes, wie es das Profil *Tape Library Client* verlangt: mit dem Barcode und den KAD des Bandes erzeugt und über die KAD gefunden ([die Anleitung](1)). Ab 1.6.0."
+msgstr "Der Schlüssel eines Bandes, wie es das Profil *Tape Library Client* verlangt: mit dem Barcode und der KAD des Bandes erzeugt und über die KAD gefunden ([die Anleitung](1)). Ab 1.6.0."
 
 #: bindings/java/examples/README.md
 msgid "The server is named with environment variables, the same ones as for the Rust and C examples:"
@@ -6355,7 +6355,7 @@ msgstr "`TapeFormat` ist `LTO`, `LTO4`, `LTO5`, `LTO6` oder `LTO7` ([die Formate
 
 #: docs/java/tape.md
 msgid "A KAD is longer than its format allows, both are empty, or the barcode is. The message says which. Nothing was sent"
-msgstr "KAD sind länger, als ihr Format erlaubt, beide sind leer, oder der Barcode ist es. Die Meldung sagt, was davon zutrifft. Es wurde nichts gesendet"
+msgstr "Eine KAD ist länger, als ihr Format erlaubt, beide sind leer, oder der Barcode ist es. Die Meldung sagt, was davon zutrifft. Es wurde nichts gesendet"
 
 #: docs/java/transfer.md
 msgid "Its identifier in each server"
