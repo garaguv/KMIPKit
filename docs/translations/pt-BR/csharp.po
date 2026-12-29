@@ -5331,99 +5331,99 @@ msgstr "Libera o handle nativo do lote."
 
 #: docs/csharp/safety.md
 msgid "Any active call on the batch."
-msgstr ""
+msgstr "Qualquer chamada ativa no lote."
 
 #: docs/csharp/safety.md
 msgid "Signals `kmip_listener_close` so waiting `Accept()` throws `ErrorKind.ListenerClosed` promptly, then frees listener."
-msgstr ""
+msgstr "Aciona `kmip_listener_close` para que um `Accept()` que espera lance logo `ErrorKind.ListenerClosed`, depois libera o listener."
 
 #: docs/csharp/safety.md
 msgid "Any in-progress `Accept()`. Accepted `Connection`s are not touched."
-msgstr ""
+msgstr "Qualquer `Accept()` em curso. Nas `Connection` aceitas não se toca."
 
 #: docs/csharp/safety.md
 msgid "Closes the inbound connection, if its handshake was not made."
-msgstr ""
+msgstr "Fecha a conexão que chegou, se seu handshake não foi feito."
 
 #: docs/csharp/safety.md
 msgid "Ends an active `Serve(...)` (it fails with `ErrorKind.Connection`), then closes the accepted inbound connection."
-msgstr ""
+msgstr "Termina um `Serve(...)` ativo (que falha com `ErrorKind.Connection`), depois fecha a conexão aceita."
 
 #: docs/csharp/safety.md
 msgid "That `Serve(...)`, which returns at once unless a handler's function is running."
-msgstr ""
+msgstr "Esse `Serve(...)`, que retorna na hora a menos que uma função do handler esteja em execução."
 
 #: docs/csharp/safety.md
 msgid "`KmipRsa` and `KmipECDsa` are `IDisposable` as every `RSA` and `ECDsa`: `Dispose()` frees their copy of the public key, and leaves the pool open. They, and a `KmipEd25519` and a `JwsKey`, which have no `Dispose()`, also have a native handle, with nothing secret in it: the garbage collector frees it."
-msgstr ""
+msgstr "`KmipRsa` e `KmipECDsa` são `IDisposable` como todo `RSA` e `ECDsa`: `Dispose()` libera sua cópia da chave pública, e deixa o pool aberto. Elas, e uma `KmipEd25519` e uma `JwsKey`, que não têm `Dispose()`, também têm um handle nativo, sem nada secreto dentro: o coletor de lixo o libera."
 
 #: docs/csharp/safety.md
 msgid "How `HandleLock` guards every handle:"
-msgstr ""
+msgstr "Como `HandleLock` protege cada handle:"
 
 #: docs/csharp/safety.md
 msgid "**Disposing twice is a no-op.** `IsClosed` says whether it is disposed (not on `Batch` nor `BlindIndex`)."
-msgstr ""
+msgstr "**Descartar duas vezes não faz nada.** `IsClosed` diz se está descartado (não em `Batch` nem em `BlindIndex`)."
 
 #: docs/csharp/safety.md
 msgid "**Use-after-dispose is impossible in native code:** once `Dispose()` starts, `HandleLock` rejects new calls with `ObjectDisposedException` before touching native code (for `Listener.Accept()`, it throws `KmipLibraryException` with `ErrorKind.ListenerClosed`)."
-msgstr ""
+msgstr "**É impossível usar algo já descartado em código nativo:** uma vez que `Dispose()` começa, `HandleLock` recusa as chamadas novas com `ObjectDisposedException` antes de tocar código nativo (para `Listener.Accept()`, lança uma `KmipLibraryException` com `ErrorKind.ListenerClosed`)."
 
 #: docs/csharp/safety.md
 msgid "**Parents and children:** a `Pool` closes the clients it lent before its native handle is freed. A `Batch` does not hold its `Client` or `AsyncPool`: sending it once they are closed throws `ObjectDisposedException`. A `Connection` does not need its `Listener`."
-msgstr ""
+msgstr "**Pais e filhos:** um `Pool` fecha os clientes que ele emprestou antes de seu handle nativo ser liberado. Um `Batch` não retém seu `Client` ou `AsyncPool`: enviá-lo depois de eles serem fechados lança `ObjectDisposedException`. Uma `Connection` não precisa de seu `Listener`."
 
 #: docs/csharp/safety.md
 msgid "**Finalizer safety net:** all nine types define finalizers, so leaked handles are still freed by GC, a `Pool` after the clients it lent. An `Incoming`, which calls nothing of the program, is freed by its finalizer; the others (`HandleLock.FreeFromFinalizer()`) are freed on the `ThreadPool`, where the `Dispose()` of a transport is then called: that never blocks the GC finalizer thread. A trace, a request hook or a transport that refers to its own `Client` or pool does not keep it alive. Always dispose explicitly rather than relying on finalizers."
-msgstr ""
+msgstr "**A rede de segurança dos finalizadores:** os nove tipos definem finalizadores, portanto o GC também libera os handles perdidos, o de um `Pool` depois dos clientes que ele emprestou. Um `Incoming`, que não chama nada do programa, é liberado por seu finalizador; os outros (`HandleLock.FreeFromFinalizer()`) são liberados no `ThreadPool`, onde se chama então o `Dispose()` de um transporte: isso nunca bloqueia a thread do finalizador do GC. Um trace, um hook de requisições ou um transporte que se refere a seu próprio `Client` ou pool não o mantém vivo. Descarte sempre explicitamente em vez de contar com os finalizadores."
 
 #: docs/csharp/safety.md
 msgid "**Disposing at once from several threads** frees the handle once; each returns when it is freed. A transport whose `Dispose()` disposes its own `Client` does nothing more: it is being closed."
-msgstr ""
+msgstr "**Descartar ao mesmo tempo a partir de várias threads** libera o handle uma vez; cada uma retorna quando ele está liberado. Um transporte cujo `Dispose()` descarta seu próprio `Client` não faz mais nada: ele já está sendo fechado."
 
 #: docs/csharp/safety.md
 msgid "Requests, responses, `Item`, `Attributes`, `Profile`, `DetectedProfile`, and `ProbeResult` hold **no** native handles and do not need disposal."
-msgstr ""
+msgstr "As requisições, as respostas, `Item`, `Attributes`, `Profile`, `DetectedProfile` e `ProbeResult` **não** têm nenhum handle nativo e não precisam ser descartados."
 
 #: docs/csharp/safety.md
 msgid "Native code invokes managed callbacks through static `[UnmanagedCallersOnly]` trampolines in `Upcalls`:"
-msgstr ""
+msgstr "O código nativo chama as funções gerenciadas através de trampolins estáticos `[UnmanagedCallersOnly]` em `Upcalls`:"
 
 #: docs/csharp/safety.md
 msgid "Invoked during"
-msgstr ""
+msgstr "É chamada durante"
 
 #: docs/csharp/safety.md
 msgid "`Action<Event>` trace callback"
-msgstr ""
+msgstr "A função de trace `Action<Event>`"
 
 #: docs/csharp/safety.md
 msgid "Any call on `Client`, `Pool`, or `AsyncPool`."
-msgstr ""
+msgstr "Qualquer chamada em `Client`, `Pool` ou `AsyncPool`."
 
 #: docs/csharp/safety.md
 msgid "`Func<Item, Verdict>` request hook"
-msgstr ""
+msgstr "O hook de requisições `Func<Item, Verdict>`"
 
 #: docs/csharp/safety.md
 msgid "Any request of the `Client`, `Pool`, or `AsyncPool` it was given to, before it is sent ([checking requests](1))."
-msgstr ""
+msgstr "Qualquer requisição do `Client`, `Pool` ou `AsyncPool` a que foi dado, antes de ser enviada ([verificar as requisições](1))."
 
 #: docs/csharp/safety.md
 msgid "Calls on `Client.Over(...)`."
-msgstr ""
+msgstr "As chamadas em `Client.Over(...)`."
 
 #: docs/csharp/safety.md
 msgid "Any request of a pool made with `AsyncPool.Over(...)`."
-msgstr ""
+msgstr "Qualquer requisição de um pool criado com `AsyncPool.Over(...)`."
 
 #: docs/csharp/safety.md
 msgid "Any native log line when `Kmip.EnableLogging` is active."
-msgstr ""
+msgstr "Qualquer linha nativa dos logs quando `Kmip.EnableLogging` está ativo."
 
 #: docs/csharp/safety.md
 msgid "The two `Stream`s given to an `Envelope`"
-msgstr ""
+msgstr "Os dois `Stream`s dados a um `Envelope`"
 
 #: docs/csharp/safety.md
 msgid "`SealStream` and `OpenStream`."
@@ -5431,360 +5431,360 @@ msgstr "`SealStream` e `OpenStream`."
 
 #: docs/csharp/safety.md
 msgid "Safety guarantees on every upcall:"
-msgstr ""
+msgstr "O que se garante em cada chamada a partir de código nativo:"
 
 #: docs/csharp/safety.md
 msgid "**Re-entry prevention:** `HandleLock` tracks the managed thread ID of active calls. Re-entering the same `Client`, `Batch` or `Connection` from inside its own callback, or calling `Dispose()` on the first two, throws `InvalidOperationException` instead of deadlocking or corrupting memory, and so does calling `Pool.Dispose()` or `Pool.Get()`, which could wait for the connection of that call, from a callback of a client it lent. Similarly, calling `AsyncPool.Dispose()` from a function that an `AsyncPool` calls, this or another (its trace, its request hook, its transport), or from a `LogSink`, throws `InvalidOperationException`, and so does calling it from what its own transport does after an `await`, or in a task it started, while the exchange is not answered; any other function, such as a trace of a `Client`, may close it. What an `AsyncPool` calls on its own thread may [change the pool](1) or send a request, but not wait for an answer."
-msgstr ""
+msgstr "**Impede-se entrar de novo:** `HandleLock` anota o identificador da thread gerenciada das chamadas ativas. Entrar de novo no mesmo `Client`, `Batch` ou `Connection` de dentro de sua própria função de callback, ou chamar `Dispose()` nos dois primeiros, lança `InvalidOperationException` em vez de se bloquear ou corromper a memória, e também chamar `Pool.Dispose()` ou `Pool.Get()`, que poderia esperar pela conexão dessa chamada, a partir de uma função de callback de um cliente que ele emprestou. Do mesmo modo, chamar `AsyncPool.Dispose()` a partir de uma função que um `AsyncPool` chama, este ou outro (seu trace, seu hook de requisições, seu transporte), ou a partir de um `LogSink`, lança `InvalidOperationException`, e também chamá-lo a partir do que seu próprio transporte faz depois de um `await`, ou em uma task que ele iniciou, enquanto não se responde à troca; qualquer outra função, como um trace de um `Client`, pode fechá-lo. O que um `AsyncPool` chama em sua própria thread pode [mudar o pool](1) ou enviar uma requisição, mas não esperar por uma resposta."
 
 #: docs/csharp/safety.md
 msgid "**No managed exception crosses into C:** every `[UnmanagedCallersOnly]` trampoline runs inside `Upcalls.Guarded(...)`. Progress and log exceptions are swallowed; those of a trace are written to `System.Diagnostics.Trace`; what a request hook throws refuses the request, with what it threw as the reason; what `ITransport.Exchange` or `IAsyncTransport.ExchangeAsync` throws, or the task of the latter fails with, fails the call with `KmipLibraryException`; what a stream of an `Envelope` throws, `SealStream` or `OpenStream` throws; `Handler` exceptions either translate `KmipRefusal` to the chosen KMIP `ResultReason` or redact unexpected exceptions to `ResultReason.GeneralFailure` with `\"the client failed to handle the request\"`, and write them to `System.Diagnostics.Trace`."
-msgstr ""
+msgstr "**Nenhuma exceção gerenciada passa a C:** cada trampolim `[UnmanagedCallersOnly]` é executado dentro de `Upcalls.Guarded(...)`. As exceções das funções de progresso e de log são descartadas; as de um trace são escritas em `System.Diagnostics.Trace`; o que um hook de requisições lança recusa a requisição, com o que lançou como o motivo; o que `ITransport.Exchange` ou `IAsyncTransport.ExchangeAsync` lança, ou aquilo com que falha a task do segundo, faz a chamada falhar com uma `KmipLibraryException`; o que um fluxo de um `Envelope` lança, `SealStream` ou `OpenStream` o lança; as exceções de um `Handler` ou convertem uma `KmipRefusal` no `ResultReason` do KMIP que se escolheu, ou, se são inesperadas, passam a `ResultReason.GeneralFailure` com `\"the client failed to handle the request\"`, sem mais detalhes, e são escritas em `System.Diagnostics.Trace`."
 
 #: docs/csharp/safety.md
 msgid "**No GC pointers passed to C:** `Upcalls` maps a monotonic integer ID to the managed target in a `ConcurrentDictionary<nint, object>`. Native code never holds raw pointers into the .NET GC heap. The table refers weakly to what a client or a pool was given, which that object keeps alive."
-msgstr ""
+msgstr "**Nenhum ponteiro do GC é passado a C:** `Upcalls` associa um identificador inteiro crescente ao objeto gerenciado em um `ConcurrentDictionary<nint, object>`. O código nativo nunca tem ponteiros para a heap do GC de .NET. A tabela só se refere de forma fraca ao que se deu a um cliente ou a um pool, que esse objeto mantém vivo."
 
 #: docs/csharp/safety.md
 msgid "NativeAOT safety"
-msgstr ""
+msgstr "Segurança com NativeAOT"
 
 #: docs/csharp/safety.md
 msgid "`KmipKit` is built with `<IsAotCompatible>true</IsAotCompatible>` and `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`:"
-msgstr ""
+msgstr "`KmipKit` é compilado com `<IsAotCompatible>true</IsAotCompatible>` e `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`:"
 
 #: docs/csharp/safety.md
 msgid "All P/Invoke imports use `[LibraryImport(\"kmipkit_c\")]` (compile-time source generation, zero runtime marshalling stubs)."
-msgstr ""
+msgstr "Todas as importações P/Invoke usam `[LibraryImport(\"kmipkit_c\")]` (código gerado ao compilar, nenhum stub de marshalling em tempo de execução)."
 
 #: docs/csharp/safety.md
 msgid "All native callbacks use `[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]` static function pointers (`delegate* unmanaged[Cdecl]<...>`)."
-msgstr ""
+msgstr "Todas as funções de callback nativas usam ponteiros de função estáticos `[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]` (`delegate* unmanaged[Cdecl]<...>`)."
 
 #: docs/csharp/safety.md
 msgid "No code is generated at run time, and no member is looked up by reflection: `ToString()` and `Equals()` are written out for each type. What the library asks of reflection is the name of a type (`GetType().Name`, in the `ToString()` of an exception and of a shortcut), the version of its assembly and the resource `c-names.txt` embedded in it."
-msgstr ""
+msgstr "Não se gera nenhum código em tempo de execução, e não se procura nenhum membro por reflexão: `ToString()` e `Equals()` estão escritos por extenso para cada tipo. O que a biblioteca pede à reflexão é o nome de um tipo (`GetType().Name`, no `ToString()` de uma exceção e de um atalho), a versão de seu assembly e o recurso `c-names.txt` incorporado nele."
 
 #: docs/csharp/safety.md
 msgid "The analyzers of trimming and of NativeAOT run in every build, where a warning is an error. No job of CI publishes a program with `<PublishAot>true</PublishAot>` ([install](1))."
-msgstr ""
+msgstr "Os analisadores de trimming e de NativeAOT são executados em cada compilação, em que um aviso é um erro. Nenhum job da CI publica um programa com `<PublishAot>true</PublishAot>` ([instalar](1))."
 
 #: docs/csharp/safety.md
 msgid "**Normal errors** return a C status code and native error object, converted to `KmipServerException` or `KmipLibraryException` ([errors](1))."
-msgstr ""
+msgstr "**Os erros normais** retornam um código de status de C e um objeto de erro nativo, que se convertem em uma `KmipServerException` ou uma `KmipLibraryException` ([erros](1))."
 
 #: docs/csharp/safety.md
 msgid "**Rust panics** are caught at every `extern \"C\"` boundary in `kmipkit_c`: status-returning calls throw `KmipLibraryException` (`ErrorKind.Internal`) and the process remains alive."
-msgstr ""
+msgstr "**Os panics de Rust** são capturados em cada fronteira `extern \"C\"` de `kmipkit_c`: as chamadas que retornam um status lançam uma `KmipLibraryException` (`ErrorKind.Internal`) e o processo continua vivo."
 
 #: docs/csharp/safety.md
 msgid "**Native memory faults** (e.g. a bug in OpenSSL or a mismatched native binary bypassing ABI checks) terminate the .NET process with a fatal signal (`SIGSEGV` / `0xC0000005`). Always match `kmipkit_c`'s ABI to `Abi.AbiVersion`."
-msgstr ""
+msgstr "**As falhas de memória nativa** (por exemplo um defeito do OpenSSL ou um binário nativo que não corresponde e evita as verificações da ABI) encerram o processo de .NET com um sinal fatal (`SIGSEGV` / `0xC0000005`). Use sempre uma `kmipkit_c` cuja ABI seja `Abi.AbiVersion`."
 
 #: docs/csharp/safety.md
 msgid "The library-wide secret-erasure design is in [secrets.md](1). Here is what happens on the .NET side:"
-msgstr ""
+msgstr "Como a biblioteca inteira apaga os segredos está em [secrets.md](1). Isto é o que acontece do lado de .NET:"
 
 #: docs/csharp/safety.md
 msgid "Location"
-msgstr ""
+msgstr "Lugar"
 
 #: docs/csharp/safety.md
 msgid "Behavior"
-msgstr ""
+msgstr "O que acontece"
 
 #: docs/csharp/safety.md
 msgid "`kmipkit_c` native buffers"
-msgstr ""
+msgstr "Os buffers nativos de `kmipkit_c`"
 
 #: docs/csharp/safety.md
 msgid "Zeroed with `zeroize` before freeing ([secrets.md](1))."
-msgstr ""
+msgstr "Preenchidos com zeros com `zeroize` antes de serem liberados ([secrets.md](1))."
 
 #: docs/csharp/safety.md
 msgid "Temporary native memory allocated per call (`MarshalArena`)"
-msgstr ""
+msgstr "A memória nativa temporária que se aloca por chamada (`MarshalArena`)"
 
 #: docs/csharp/safety.md
 msgid "Every native block (`NativeMemory.AllocZeroed`) — including UTF-8 strings, byte arrays, passwords, and request structs — is overwritten with `CryptographicOperations.ZeroMemory` in `MarshalArena.Dispose()` before calling `NativeMemory.Free`."
-msgstr ""
+msgstr "Cada bloco nativo (`NativeMemory.AllocZeroed`) — incluídos os textos UTF-8, os arrays de bytes, as senhas e as estruturas das requisições — é sobrescrito com `CryptographicOperations.ZeroMemory` em `MarshalArena.Dispose()` antes de se chamar `NativeMemory.Free`."
 
 #: docs/csharp/safety.md
 msgid "Temporary native buffers from `ObjectKeyBytes` and `Item.Encode`"
-msgstr ""
+msgstr "Os buffers nativos temporários de `ObjectKeyBytes` e `Item.Encode`"
 
 #: docs/csharp/safety.md
 msgid "Wiped via `NativeRead.WipeBuffer` before calling `kmip_buffer_free`."
-msgstr ""
+msgstr "Apagados com `NativeRead.WipeBuffer` antes de se chamar `kmip_buffer_free`."
 
 #: docs/csharp/safety.md
 msgid "Request `byte[]` passed to `ITransport.Exchange`"
-msgstr ""
+msgstr "O `byte[]` da requisição que `ITransport.Exchange` recebe"
 
 #: docs/csharp/safety.md
 msgid "Wiped with `CryptographicOperations.ZeroMemory` in a `finally` block as soon as `Exchange` returns or throws."
-msgstr ""
+msgstr "Apagado com `CryptographicOperations.ZeroMemory` em um bloco `finally` assim que `Exchange` retorna ou lança."
 
 #: docs/csharp/safety.md
 msgid "Request `byte[]` passed to `IAsyncTransport.ExchangeAsync`"
-msgstr ""
+msgstr "O `byte[]` da requisição que `IAsyncTransport.ExchangeAsync` recebe"
 
 #: docs/csharp/safety.md
 msgid "The same, when its task ends, when it throws, or when the transport is closed."
-msgstr ""
+msgstr "O mesmo, quando sua task termina, quando lança, ou quando o transporte é fechado."
 
 #: docs/csharp/safety.md
 msgid "Internal `_bytes` and `_textBytes` arrays are wiped with `CryptographicOperations.ZeroMemory` when you call `error.UnreadAnswer.Erase()`."
-msgstr ""
+msgstr "Os arrays internos `_bytes` e `_textBytes` são apagados com `CryptographicOperations.ZeroMemory` quando você chama `error.UnreadAnswer.Erase()`."
 
 #: docs/csharp/safety.md
 msgid "Managed `byte[]` returned by `Client.KeyBytes`, `DecryptResponse.Data`, `Response.RawTtlv`"
-msgstr ""
+msgstr "O `byte[]` gerenciado que retornam `Client.KeyBytes`, `DecryptResponse.Data`, `Response.RawTtlv`"
 
 #: docs/csharp/safety.md
 msgid "Lives on the .NET GC heap. Wipe arrays you hold with `CryptographicOperations.ZeroMemory(bytes)` when done. `DecryptResponse.Data`, as every array of a response but the `Raw*` ones, is the response's own: wiping it wipes the response's. The `Raw*` ones are copies, and the response and an `Item` keep theirs until garbage collected."
-msgstr ""
+msgstr "Vive na heap do GC de .NET. Apague os arrays que você tem com `CryptographicOperations.ZeroMemory(bytes)` ao terminar. `DecryptResponse.Data`, como todo array de uma resposta menos os `Raw*`, é o da própria resposta: apagá-lo apaga o da resposta. Os `Raw*` são cópias, e a resposta e um `Item` mantêm as suas até serem coletados pelo coletor de lixo."
 
 #: docs/csharp/safety.md
 msgid "`KeyPem` and `Pkcs12` of `ClientOptions` and `ListenerOptions`"
-msgstr ""
+msgstr "`KeyPem` e `Pkcs12` de `ClientOptions` e `ListenerOptions`"
 
 #: docs/csharp/safety.md
 msgid "The options keep a copy, erased when you set another or null; the getter gives a copy, which is yours to wipe."
-msgstr ""
+msgstr "As opções mantêm uma cópia, apagada quando você define outra ou null; o getter dá uma cópia, que cabe a você apagar."
 
 #: docs/csharp/safety.md
 msgid "Managed `string` values (`Password`, `KeyPassphrase`, `Pkcs12Password`, `UnreadAnswer.Text()`)"
-msgstr ""
+msgstr "Os valores `string` gerenciados (`Password`, `KeyPassphrase`, `Pkcs12Password`, `UnreadAnswer.Text()`)"
 
 #: docs/csharp/safety.md
 msgid "Immutable in .NET and cannot be erased until collected."
-msgstr ""
+msgstr "São imutáveis em .NET e não podem ser apagados até serem coletados."
 
 #: docs/csharp/safety.md
 msgid "To avoid keeping key bytes on the managed heap at all, perform cryptographic operations on the server ([cryptography](1)) rather than calling *Get*."
-msgstr ""
+msgstr "Para não ter de modo nenhum os bytes de uma chave na heap gerenciada, faça as operações criptográficas no servidor ([criptografia](1)) em vez de chamar *Get*."
 
 #: docs/csharp/safety.md
 msgid "**In logs and `ToString()`.**"
-msgstr ""
+msgstr "**Nos logs e em `ToString()`.**"
 
 #: docs/csharp/safety.md
 msgid "`ClientOptions.ToString()` and `ListenerOptions.ToString()` redact `KeyPem`, `Pkcs12`, `KeyPassphrase`, and `Password` as `<set>`."
-msgstr ""
+msgstr "`ClientOptions.ToString()` e `ListenerOptions.ToString()` mostram `KeyPem`, `Pkcs12`, `KeyPassphrase` e `Password` só como `<set>`."
 
 #: docs/csharp/safety.md
 msgid "Request and response `ToString()` methods show `<N bytes>` in place of byte arrays."
-msgstr ""
+msgstr "Os métodos `ToString()` das requisições e respostas mostram `<N bytes>` em lugar dos arrays de bytes."
 
 #: docs/csharp/safety.md
 msgid "`Item.ToString()` and `Item.Describe()` hide byte strings, passwords and one time passwords."
-msgstr ""
+msgstr "`Item.ToString()` e `Item.Describe()` ocultam as cadeias de bytes, as senhas e as senhas de uso único."
 
 #: docs/csharp/safety.md
 msgid "`UnreadAnswer.ToString()` prints only encoding and sizes, never content."
-msgstr ""
+msgstr "`UnreadAnswer.ToString()` só imprime a codificação e os tamanhos, nunca o conteúdo."
 
 #: docs/csharp/safety.md
 msgid "Traces, `PreviewRequest`, and native logs (`Kmip.EnableLogging` / `KMIPKIT_LOG`) never emit keys, passwords, plaintexts, or ciphertexts."
-msgstr ""
+msgstr "Os traces, `PreviewRequest` e os logs nativos (`Kmip.EnableLogging` / `KMIPKIT_LOG`) nunca escrevem chaves, senhas, textos em claro nem textos cifrados."
 
 #: docs/csharp/safety.md
 msgid "**Never log** `Response.RawTtlv`/`RawJson`/`RawXml`, `Item.Encode(...)`, `UnreadAnswer.Bytes()`/`Text()`, or raw `byte[]` buffers."
-msgstr ""
+msgstr "**Nunca escreva em um log** `Response.RawTtlv`/`RawJson`/`RawXml`, `Item.Encode(...)`, `UnreadAnswer.Bytes()`/`Text()` nem buffers `byte[]`."
 
 #: docs/csharp/stability.md
 msgid "Stability of the C# interface"
-msgstr ""
+msgstr "Estabilidade da interface de C#"
 
 #: docs/csharp/stability.md
 msgid "Part of the [C# guide](1). What can be relied on today, what can change, and how releases work for `KmipKit` on .NET. Project-wide release policies are in [releases](2) and [governance](3)."
-msgstr ""
+msgstr "Parte do [guia de C#](1). Com o que se pode contar hoje, o que pode mudar, e como funcionam as releases de `KmipKit` em .NET. As políticas de publicação de todo o projeto estão em [releases](2) e [governança](3)."
 
 #: docs/csharp/stability.md
 msgid "`1.5.1` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
-msgstr ""
+msgstr "`1.5.1` (a primeira release foi a 1.0.0), em `bindings/csharp/src/KmipKit/KmipKit.csproj`, independente da versão da biblioteca C ([releases](1))."
 
 #: docs/csharp/stability.md
 msgid "Release line"
-msgstr ""
+msgstr "Linha de releases"
 
 #: docs/csharp/stability.md
 msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.5.1`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
-msgstr ""
+msgstr "Com a tag `csharp-vX.Y.Z` (a última é a [`csharp-v1.5.1`](1)). O workflow de publicação compila `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), anexa-o à release do GitHub, e o publica no NuGet ([releases](2))."
 
 #: docs/csharp/stability.md
 msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased*."
-msgstr ""
+msgstr "[`bindings/csharp/CHANGELOG.md`](1): no formato Keep a Changelog, com o que ainda não foi publicado em *Unreleased*."
 
 #: docs/csharp/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3))."
-msgstr ""
+msgstr "Versionamento Semântico por compatibilidade. A partir da 1.0.0, só uma versão MAJOR quebra um programa: uma MINOR acrescenta, uma PATCH corrige, e o que é obsoleto se diz uma MINOR antes de ser removido ([o que diz um número de versão](1)). A 1.5.0 é a única exceção ([por quê](2), [o que mudar](3))."
 
 #: docs/csharp/stability.md
 msgid "The package and `kmipkit_c`"
-msgstr ""
+msgstr "O pacote e `kmipkit_c`"
 
 #: docs/csharp/stability.md
 msgid "Released apart. `KmipKit` is generated for `Abi.AbiVersion` (`2`) and verifies `kmip_abi_version()` on load, refusing a library of another ABI ([the library and the package](1))."
-msgstr ""
+msgstr "Publicados à parte. `KmipKit` é gerado para `Abi.AbiVersion` (`2`) e verifica `kmip_abi_version()` ao carregar, recusando uma biblioteca de outra ABI ([a biblioteca e o pacote](1))."
 
 #: docs/csharp/stability.md
 msgid "`ErrorKind` numeric values (`error.Kind.Number()`)"
-msgstr ""
+msgstr "Os valores numéricos de `ErrorKind` (`error.Kind.Number()`)"
 
 #: docs/csharp/stability.md
 msgid "Never changed or reused; new kinds take the next available number ([decision 0018](1))."
-msgstr ""
+msgstr "Nunca são mudados nem usados de novo; um tipo novo recebe o próximo número disponível ([decisão 0018](1))."
 
 #: docs/csharp/stability.md
 msgid "Error origin (`Origin.Server` vs `Origin.Library`, `KmipServerException` vs `KmipLibraryException`)"
-msgstr ""
+msgstr "A origem de um erro (`Origin.Server` ou `Origin.Library`, `KmipServerException` ou `KmipLibraryException`)"
 
 #: docs/csharp/stability.md
 msgid "Part of the stable contract ([decision 0032](1))."
-msgstr ""
+msgstr "Faz parte do contrato estável ([decisão 0032](1))."
 
 #: docs/csharp/stability.md
 msgid "`KmipKit.Types.*` classes"
-msgstr ""
+msgstr "As classes de `KmipKit.Types.*`"
 
 #: docs/csharp/stability.md
 msgid "Generated from the types of the Rust API for the structures of KMIP."
-msgstr ""
+msgstr "Geradas a partir dos tipos da API de Rust para as estruturas do KMIP."
 
 #: docs/csharp/stability.md
 msgid "`KmipKit.Spec.*` constants"
-msgstr ""
+msgstr "As constantes de `KmipKit.Spec.*`"
 
 #: docs/csharp/stability.md
 msgid "Generated directly from the OASIS KMIP specification tables (`spec/`)."
-msgstr ""
+msgstr "Geradas diretamente a partir das tabelas da especificação KMIP da OASIS (`spec/`)."
 
 #: docs/csharp/stability.md
 msgid "Standard-first defaults"
-msgstr ""
+msgstr "Os valores padrão, os do padrão KMIP"
 
 #: docs/csharp/stability.md
 msgid "Standard KMIP is always the default; server-specific workarounds are opt-in settings or profiles ([decision 0013](1))."
-msgstr ""
+msgstr "O padrão KMIP é sempre o valor padrão; o que contorna um servidor concreto são configurações ou perfis que você ativa ([decisão 0013](1))."
 
 #: docs/csharp/stability.md
 msgid ".NET 8 LTS target"
-msgstr ""
+msgstr "O alvo .NET 8 LTS"
 
 #: docs/csharp/stability.md
 msgid "Targets `net8.0` with `IsAotCompatible=true` and zero external NuGet runtime dependencies."
-msgstr ""
+msgstr "Tem como alvo `net8.0` com `IsAotCompatible=true` e nenhuma dependência externa de NuGet em tempo de execução."
 
 #: docs/csharp/stability.md
 msgid "Everything public of the package stays as it is until a MAJOR release. A MINOR release adds to it, in the ways below. One addition needs care: when the KMIP specification gains a field, the generated response class gains a property and its constructor a parameter. Read response properties (`response.UniqueIdentifier`, `response.Data`) and do not call the constructors, and such a change never breaks your code."
-msgstr ""
+msgstr "Tudo o que é público no pacote fica como está até uma release MAJOR. Uma release MINOR lhe acrescenta, das maneiras abaixo. Um acréscimo exige cuidado: quando a especificação do KMIP ganha um campo, a classe de resposta gerada ganha uma propriedade e seu construtor um parâmetro. Leia as propriedades da resposta (`response.UniqueIdentifier`, `response.Data`) e não chame os construtores, e uma mudança assim nunca quebra seu código."
 
 #: docs/csharp/stability.md
 msgid "KMIP 3.0 is still a draft at OASIS and may evolve with the specification. Server profile YAML `format: 1` is settled ([format](1)). For [the probe](2), branch on `ProbeExit`, `ProbeOutcome`, `ProbeRemains`, `ProbeVerdict`, and setting/value names; human-readable report prose may change between versions."
-msgstr ""
+msgstr "O KMIP 3.0 ainda é um rascunho na OASIS e pode evoluir com a especificação. O `format: 1` do YAML dos perfis de servidor está assentado ([formato](1)). Com [a sonda](2), decida por `ProbeExit`, `ProbeOutcome`, `ProbeRemains`, `ProbeVerdict` e os nomes de configurações e valores; o texto do relatório para pessoas pode mudar entre versões."
 
 #: docs/csharp/stability.md
 msgid "Of the library inside the package (from 1.1.0 on), what is stable is how to choose it: `KMIPKIT_OPENSSL`, and that a library named or installed comes first ([install](1)); its file names (`kmipkit_c-system`, `kmipkit_c-bundled`) are not."
-msgstr ""
+msgstr "Da biblioteca dentro do pacote (a partir da 1.1.0), o que é estável é como escolhê-la: `KMIPKIT_OPENSSL`, e que uma biblioteca nomeada ou instalada venha primeiro ([instalar](1)); os nomes de seus arquivos (`kmipkit_c-system`, `kmipkit_c-bundled`) não são."
 
 #: docs/csharp/stability.md
 msgid "Addition"
-msgstr ""
+msgstr "Acréscimo"
 
 #: docs/csharp/stability.md
 msgid "Impact on existing C# code"
-msgstr ""
+msgstr "O que muda para o código C# que já existe"
 
 #: docs/csharp/stability.md
 msgid "New KMIP or vendor enumeration values"
-msgstr ""
+msgstr "Valores novos de enumerações do KMIP ou de um fabricante"
 
 #: docs/csharp/stability.md
 msgid "None: enumerations are `uint`, so unknown values pass through unchanged."
-msgstr ""
+msgstr "Nada: as enumerações são `uint`, portanto os valores desconhecidos passam sem mudança."
 
 #: docs/csharp/stability.md
 msgid "New `ErrorKind` value"
-msgstr ""
+msgstr "Um valor novo de `ErrorKind`"
 
 #: docs/csharp/stability.md
 msgid "Add a `default` / `_` arm when switching on `error.Kind`."
-msgstr ""
+msgstr "Ponha um braço `default` / `_` ao fazer um switch sobre `error.Kind`."
 
 #: docs/csharp/stability.md
 msgid "New `EventKind` value (`Call` and `PoolWaited` in 1.2.0)"
-msgstr ""
+msgstr "Um valor novo de `EventKind` (`Call` e `PoolWaited` na 1.2.0)"
 
 #: docs/csharp/stability.md
 msgid "Add a `default` / `_` arm when switching on `ev.Kind`: a trace receives every kind."
-msgstr ""
+msgstr "Ponha um braço `default` / `_` ao fazer um switch sobre `ev.Kind`: um trace recebe todos os tipos."
 
 #: docs/csharp/stability.md
 msgid "New exception wording or hints"
-msgstr ""
+msgstr "Palavras novas de uma exceção ou de uma dica"
 
 #: docs/csharp/stability.md
 msgid "`Message`, `Hint`, and `Detail` are for humans: branch on exception type, `Kind`, and `ResultReason`."
-msgstr ""
+msgstr "`Message`, `Hint` e `Detail` são para pessoas: decida pelo tipo da exceção, `Kind` e `ResultReason`."
 
 #: docs/csharp/stability.md
 msgid "New `ClientOptions` / `Call` / `Settings` property"
-msgstr ""
+msgstr "Uma propriedade nova de `ClientOptions` / `Call` / `Settings`"
 
 #: docs/csharp/stability.md
 msgid "Additive; unset properties keep standard defaults."
-msgstr ""
+msgstr "Só acrescenta; as propriedades sem definir mantêm os valores padrão."
 
 #: docs/csharp/stability.md
 msgid "New operation or shortcut"
-msgstr ""
+msgstr "Uma operação ou um atalho novos"
 
 #: docs/csharp/stability.md
 msgid "Additive methods on `Client`, `AsyncPool`, `IOperations`, `IAsyncOperations`, `IShortcuts`, `IAsyncShortcuts`."
-msgstr ""
+msgstr "Métodos acrescentados a `Client`, `AsyncPool`, `IOperations`, `IAsyncOperations`, `IShortcuts`, `IAsyncShortcuts`."
 
 #: docs/csharp/stability.md
 msgid ".NET runtime support"
-msgstr ""
+msgstr "Os runtimes de .NET aceitos"
 
 #: docs/csharp/stability.md
 msgid "`KmipKit` targets **`net8.0`** (.NET 8 LTS), which runs on .NET 8 and newer runtimes (.NET 9, .NET 10, etc.). CI builds and tests against .NET 8 (`8.0.x`) on Linux x86-64, macOS arm64, and Windows x86-64, and of newer runtimes only the encrypted columns of `KmipKit.AspNetCore`, on .NET 10 ([where it is tested](1))."
-msgstr ""
+msgstr "`KmipKit` tem como alvo **`net8.0`** (.NET 8 LTS), que funciona nos runtimes .NET 8 e mais novos (.NET 9, .NET 10 etc.). A CI compila e testa com o .NET 8 (`8.0.x`) em Linux x86-64, macOS arm64 e Windows x86-64, e dos runtimes mais novos só as colunas criptografadas de `KmipKit.AspNetCore`, no .NET 10 ([onde é testado](1))."
 
 #: docs/csharp/stability.md
 msgid "From one release to the next (1.0.0 was the first):"
-msgstr ""
+msgstr "De uma release para a seguinte (a primeira foi a 1.0.0):"
 
 #: docs/csharp/stability.md
 msgid "Read [`bindings/csharp/CHANGELOG.md`](1) (and `crates/kmipkit-ffi/CHANGELOG.md` if updating `kmipkit_c`)."
-msgstr ""
+msgstr "Leia [`bindings/csharp/CHANGELOG.md`](1) (e `crates/kmipkit-ffi/CHANGELOG.md` se você atualiza `kmipkit_c`)."
 
 #: docs/csharp/stability.md
 msgid "Bump the `KmipKit` `<PackageReference>` version and rebuild."
-msgstr ""
+msgstr "Suba a versão do `<PackageReference>` de `KmipKit` e compile de novo."
 
 #: docs/csharp/stability.md
 msgid "Ensure your deployed `kmipkit_c` binary has the matching `Abi.AbiVersion` and is at least the C release the package was generated against. A newer `kmipkit_c` of the same ABI can be upgraded independently to pick up core or OpenSSL fixes ([releases](1))."
-msgstr ""
+msgstr "Garanta que o binário `kmipkit_c` que você implanta tenha a `Abi.AbiVersion` correspondente e seja ao menos a release de C com que o pacote foi gerado. Uma `kmipkit_c` mais nova da mesma ABI pode ser atualizada à parte para receber correções da principal ou do OpenSSL ([releases](1))."
 
 #: docs/csharp/stability.md
 msgid "Test against your target KMIP server before rolling out."
-msgstr ""
+msgstr "Teste contra seu servidor KMIP antes de implantar."
 
 #: docs/csharp/stability.md
 msgid "Up to 1.0.0 no native library is inside the `KmipKit` NuGet package (ship `kmipkit_c` from the C release archive or build from source); from 1.1.0 on it is, for the five platforms of a release."
-msgstr ""
+msgstr "Até a 1.0.0 não há nenhuma biblioteca nativa dentro do pacote NuGet `KmipKit` (distribua a `kmipkit_c` do pacote compactado da release de C ou compile-a a partir do código-fonte); a partir da 1.1.0 há, para as cinco plataformas de uma release."
 
 #: docs/csharp/stability.md
 msgid "No prebuilt C release archives for Alpine/musl, 32-bit systems, or Windows ARM64 ([building from source](1))."
-msgstr ""
+msgstr "Nenhum pacote compactado já compilado de uma release de C para Alpine/musl, sistemas de 32 bits ou Windows ARM64 ([compilar a partir do código-fonte](1))."
 
 #: docs/csharp/stability.md
 msgid "No hosted HTML API docs website (XML docs `KmipKit.xml` are bundled in the NuGet package for IDE tooling)."
-msgstr ""
+msgstr "Nenhum site hospedado com a documentação da API em HTML (a documentação XML `KmipKit.xml` vai no pacote NuGet para as ferramentas do IDE)."
 
 #: docs/csharp/stability.md
 msgid "No long-term-support branch and no backports: fixes go in the latest release."
-msgstr ""
+msgstr "Nenhum ramo de suporte de longo prazo e nenhuma correção levada a versões anteriores: as correções vão na última release."
