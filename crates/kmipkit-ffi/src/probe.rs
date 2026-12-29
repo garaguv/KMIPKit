@@ -414,6 +414,7 @@ fn not_of_a_probe(options: &kmip_options) -> Option<&'static str> {
         (options.keep_unread_answer != 0, "keep_unread_answer"),
         (!options.connect_retry.is_null(), "connect_retry"),
         (options.identifier_check != 0, "identifier_check"),
+        (!options.header_fields.is_null(), "header_fields"),
     ];
     set.into_iter().find(|(set, _)| *set).map(|(_, name)| name)
 }

@@ -258,6 +258,10 @@ static int misuse(void)
     connection.profile_product = "Cosmian KMS";
     refused(&options, "connection.profile_product is not for a probe");
     connection.profile_product = NULL;
+    kmip_header_fields fields = KMIP_HEADER_FIELDS_INIT;
+    connection.header_fields = &fields;
+    refused(&options, "connection.header_fields is not for a probe");
+    connection.header_fields = NULL;
     connection.password = "hunter2";
     refused(&options, "password needs username");
     connection.password = NULL;
