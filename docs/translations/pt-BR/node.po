@@ -3999,127 +3999,127 @@ msgstr "Uma chave do KMS que assina ou descriptografa, em Node.js"
 
 #: docs/node/platform-keys.md
 msgid "**Node.js has no interface for a private key that is somewhere else.** Its `KeyObject` holds the key, and `sign` of `node:crypto`, `node:tls` and `node:https` have no option for a function that signs in its place. So `KmipKey` is a type of KMIPKit with a function that signs, as in C and C++: for your own code, and for the libraries that ask the program for the signature."
-msgstr ""
+msgstr "**O Node.js não tem uma interface para uma chave privada que está em outro lugar.** Seu `KeyObject` contém a chave, e o `sign` de `node:crypto`, `node:tls` e `node:https` não têm nenhuma opção para uma função que assine em seu lugar. Portanto `KmipKey` é um tipo do KMIPKit com uma função que assina, como em C e C++: para seu próprio código, e para as bibliotecas que pedem a assinatura ao programa."
 
 #: docs/node/platform-keys.md
 msgid "`publicKey` is a `KeyObject`: `signer.publicKey.export({ format: 'pem', type: 'spki' })` is its PEM. `signer.privateKeyId` is the identifier of the private key, a `string` or an `Id`, as it was given. The options of `sign` (`SignOptions`):"
-msgstr ""
+msgstr "`publicKey` é um `KeyObject`: `signer.publicKey.export({ format: 'pem', type: 'spki' })` é seu PEM. `signer.privateKeyId` é o identificador da chave privada, uma `string` ou um `Id`, como foi dado. As opções de `sign` (`SignOptions`):"
 
 #: docs/node/platform-keys.md
 msgid "`SHA_256`, `SHA_384` or `SHA_512`; none for Ed25519"
-msgstr ""
+msgstr "`SHA_256`, `SHA_384` ou `SHA_512`; nenhum para Ed25519"
 
 #: docs/node/platform-keys.md
 msgid "Of an RSA key, `PKCS1_V1_5` or `PSS`; none for the others"
-msgstr ""
+msgstr "De uma chave RSA, `PKCS1_V1_5` ou `PSS`; nenhum para as outras"
 
 #: docs/node/platform-keys.md
 msgid "What is given is the digest already, not the message. The message is better: Utimaco ESKM 8.54.9 [does not sign a digest well](1)"
-msgstr ""
+msgstr "O que se dá já é o hash, não a mensagem. É melhor a mensagem: o Utimaco ESKM 8.54.9 [não assina bem um hash](1)"
 
 #: docs/node/platform-keys.md
 msgid "Of an RSA key, with a library that gives only the digest:"
-msgstr ""
+msgstr "De uma chave RSA, com uma biblioteca que só dá o hash:"
 
 #: docs/node/platform-keys.md
 msgid "The signature of ECDSA is in DER. For R and S, as the Web Crypto API writes them, read a [`JwsKey`](1), which gives them so."
-msgstr ""
+msgstr "A assinatura de ECDSA está em DER. Para R e S, como os escreve a Web Crypto API, leia uma [`JwsKey`](1), que os dá assim."
 
 #: docs/node/platform-keys.md
 msgid "The key has nothing to close, and signs any number of times at once: each takes a client of the pool, and waits if all are in use. **The pool is yours, and has to outlive it.**"
-msgstr ""
+msgstr "A chave não tem nada a fechar, e assina qualquer número de vezes ao mesmo tempo: cada uma toma um cliente do pool, e espera se todos estão em uso. **O pool é seu, e tem que viver mais que ela.**"
 
 #: docs/node/platform-keys.md
 msgid "What it does not sign with is a `ConfigurationError`, and nothing is sent. A signature that is not of its public key is an `InvalidResponse`, and is not given."
-msgstr ""
+msgstr "Aquilo com que ela não assina é um `ConfigurationError`, e nada é enviado. Uma assinatura que não é de sua chave pública é um `InvalidResponse`, e não é dada."
 
 #: docs/node/platform-keys.md
 msgid "The mask has the same hash, as in `node:crypto`. `maskHashingAlgorithm` of `OaepOptions` says another, for what was encrypted elsewhere: Java uses SHA-1 there if nothing says otherwise. The plaintext is a `Buffer`, yours to erase."
-msgstr ""
+msgstr "A máscara tem o mesmo hash, como em `node:crypto`. O `maskHashingAlgorithm` de `OaepOptions` diz outro, para o que foi criptografado em outro lugar: Java usa ali SHA-1 se nada diz outra coisa. O texto em claro é um `Buffer`, que cabe a você apagar."
 
 #: docs/node/platform-keys.md
 msgid "[The example](1) prints the public key and a signature:"
-msgstr ""
+msgstr "[O exemplo](1) imprime a chave pública e uma assinatura:"
 
 #: docs/node/platform-keys.md
 msgid "**`node:tls`, `node:https`, `node:http2` and what is over them (Express, Fastify, `undici`) do not take this object**: `createSecureContext` takes the key itself in `key`, and there is no option for a function that signs."
-msgstr ""
+msgstr "**`node:tls`, `node:https`, `node:http2` e o que há sobre eles (Express, Fastify, `undici`) não aceitam este objeto**: `createSecureContext` recebe a própria chave em `key`, e não há nenhuma opção para uma função que assina."
 
 #: docs/node/platform-keys.md
 msgid "The key stays in the KMS all the same with the PKCS#11 module of KMIPKit, on Linux, macOS and Windows. They are OpenSSL, and the module is [a provider of OpenSSL](1) from 1.4.0 on. That page has the two files it needs: `openssl.cnf`, and the PEM file that has the address of the key."
-msgstr ""
+msgstr "A chave fica no KMS do mesmo modo com o módulo PKCS#11 do KMIPKit, em Linux, macOS e Windows. Eles são o OpenSSL, e o módulo é [um provider do OpenSSL](1) a partir da 1.4.0. Essa página tem os dois arquivos de que ele precisa: `openssl.cnf`, e o arquivo PEM que tem o endereço da chave."
 
 #: docs/node/platform-keys.md
 msgid "Node.js reads the part of the file that `nodejs_conf` names. With a file that has only `openssl_conf`, it needs `node --openssl-shared-config server.mjs`, and without it says `DECODER routines::unsupported`. The Node.js of nodejs.org works, although it has its own OpenSSL inside: 22, 24 and 26 are tried. Nothing of the package `kmipkit` is used. [A whole server](1) is tried in every change of the module, with keys of RSA and of EC."
-msgstr ""
+msgstr "O Node.js lê a parte do arquivo que `nodejs_conf` nomeia. Com um arquivo que só tem `openssl_conf`, precisa de `node --openssl-shared-config server.mjs`, e sem isso diz `DECODER routines::unsupported`. O Node.js de nodejs.org funciona, embora tenha dentro seu próprio OpenSSL: testam-se 22, 24 e 26. Não se usa nada do pacote `kmipkit`. [Um servidor inteiro](1) é testado a cada mudança do módulo, com chaves RSA e EC."
 
 #: docs/node/platform-keys.md
 msgid "On Windows and macOS it is tried in every change too ([`provider.rs`](1)). What does not depend on Node.js is a proxy in front that ends TLS and takes the key by PKCS#11, such as nginx."
-msgstr ""
+msgstr "Em Windows e macOS também é testado a cada mudança ([`provider.rs`](1)). O que não depende do Node.js é um proxy na frente que termina o TLS e recebe a chave por PKCS#11, como o nginx."
 
 #: docs/node/byok.md
 msgid "Taking a key of the KMS to a cloud, in Node.js"
-msgstr ""
+msgstr "Levar uma chave do KMS a uma nuvem, em Node.js"
 
 #: docs/node/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs a fifth argument, `kekId`: the `kid` of the key exchange key, with its version"
-msgstr ""
+msgstr "O key transfer blob, para `az keyvault key import --byok-file`. Precisa de um quinto argumento, `kekId`: o `kid` da chave de troca de chaves, com sua versão"
 
 #: docs/node/byok.md
 msgid "For Azure:"
-msgstr ""
+msgstr "Para o Azure:"
 
 #: docs/node/byok.md
 msgid "The client does nothing else until it ends; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS:"
-msgstr ""
+msgstr "O cliente não faz mais nada até isto terminar; em um programa com um [pool](1), use um dele. [O exemplo](2) cria uma chave no KMS e escreve o arquivo para AWS:"
 
 #: docs/node/tape.md
 msgid "The keys of tapes, in Node.js"
-msgstr ""
+msgstr "As chaves das fitas, em Node.js"
 
 #: docs/node/tape.md
 msgid "`tape` has three functions. They ask nothing of the KMS, and so give no promise: two of them give a list of attributes, for the `attributes` of the call. To make the key:"
-msgstr ""
+msgstr "`tape` tem três funções. Não perguntam nada ao KMS, portanto não dão uma promise: duas delas dão uma lista de atributos, para o `attributes` da chamada. Para criar a chave:"
 
 #: docs/node/tape.md
 msgid "`null` or `undefined` is a `TypeError`: give an empty `Uint8Array` for a KAD that the tape does not have. [The example](1) makes the key of a tape and finds it:"
-msgstr ""
+msgstr "`null` ou `undefined` é um `TypeError`: dê um `Uint8Array` vazio para um KAD que a fita não tem. [O exemplo](1) cria a chave de uma fita e a encontra:"
 
 #: docs/node/transfer.md
 msgid "Moving the keys of a server to another, in Node.js"
-msgstr ""
+msgstr "Mover as chaves de um servidor para outro, em Node.js"
 
 #: docs/node/transfer.md
 msgid "`transfer.run` takes a client of each server, a name for the source that you choose and keep, and the file of the journal, and gives a report. First a rehearsal, which writes nothing:"
-msgstr ""
+msgstr "`transfer.run` recebe um cliente de cada servidor, um nome para a origem que você escolhe e mantém, e o arquivo do diário, e dá um relatório. Primeiro um ensaio, que não escreve nada:"
 
 #: docs/node/transfer.md
 msgid "Then the transfer. Run it again after a stop, with the same name and the same journal: it goes on where it was."
-msgstr ""
+msgstr "Depois a transferência. Execute-a de novo depois de uma interrupção, com o mesmo nome e o mesmo diário: ela continua de onde estava."
 
 #: docs/node/transfer.md
 msgid "Option (`TransferOptions`)"
-msgstr ""
+msgstr "Opção (`TransferOptions`)"
 
 #: docs/node/transfer.md
 msgid "Only these objects, by their identifier in the source. An empty array moves none"
-msgstr ""
+msgstr "Só estes objetos, por seu identificador na origem. Um array vazio não move nenhum"
 
 #: docs/node/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way: its identifier in the `source` and that in the `target`"
-msgstr ""
+msgstr "A chave AES, nos dois servidores, que empacota as outras no caminho: seu identificador no `source` e o do `target`"
 
 #: docs/node/transfer.md
 msgid "`TransferReport` has `objects`, `notes`, `complete`, `stopped`, `source` and `dryRun`, and as text `text`, `json` and `csv`, the table of identifiers. Of each `TransferredObject`:"
-msgstr ""
+msgstr "`TransferReport` tem `objects`, `notes`, `complete`, `stopped`, `source` e `dryRun`, e como texto `text`, `json` e `csv`, a tabela de identificadores. De cada `TransferredObject`:"
 
 #: docs/node/transfer.md
 msgid "Its identifiers, `null` in the target if it is not there, its *Object Type* and its first *Name*"
-msgstr ""
+msgstr "Seus identificadores, `null` no destino se não está ali, seu *Object Type* e seu primeiro *Name*"
 
 #: docs/node/transfer.md
 msgid "`MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED`"
-msgstr ""
+msgstr "`MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` ou `NOT_MOVED`"
 
 #: docs/node/transfer.md
 msgid "`IMPORT` or `REGISTER`"
@@ -4131,27 +4131,27 @@ msgstr "`WRAPPED`, `AS_STORED`, `PUBLIC` ou `CLEAR`"
 
 #: docs/node/transfer.md
 msgid "What the target does not have of it, what both servers say the same of, and what could not be compared"
-msgstr ""
+msgstr "O que o destino não tem dele, aquilo de que os dois servidores dizem o mesmo, e o que não pôde ser comparado"
 
 #: docs/node/transfer.md
 msgid "What else is asked of either client waits until the end, which may be hours: give the transfer two clients of its own. The event loop goes on meanwhile. **Nothing cancels it** but the end of the process: one that is killed goes on where it was when it is run again."
-msgstr ""
+msgstr "O que mais se pede a qualquer um dos dois clientes espera até o fim, o que podem ser horas: dê à transferência dois clientes próprios. Enquanto isso o event loop continua. **Nada a cancela** a não ser o fim do processo: um que é morto continua de onde estava quando é executado de novo."
 
 #: docs/node/transfer.md
 msgid "[The example](1) rehearses and moves a key:"
-msgstr ""
+msgstr "[O exemplo](1) ensaia e move uma chave:"
 
 #: docs/node/safety.md
 msgid "Part of the [Node.js guide](1). What the package closes, checks and erases, and what the program has to do."
-msgstr ""
+msgstr "Parte do [guia de Node.js](1). O que o pacote fecha, verifica e apaga, e o que o programa tem que fazer."
 
 #: docs/node/safety.md
 msgid "Closed with"
-msgstr ""
+msgstr "É fechado com"
 
 #: docs/node/safety.md
 msgid "If it is not"
-msgstr ""
+msgstr "Se não é"
 
 #: docs/node/safety.md
 msgid "`await object.close()`, or `await using`"
@@ -4159,83 +4159,83 @@ msgstr "`await object.close()`, ou `await using`"
 
 #: docs/node/safety.md
 msgid "Freed when it is collected, which may be never. The system closes what is left when the process ends."
-msgstr ""
+msgstr "Liberado quando é coletado, o que pode ser nunca. O sistema fecha o que resta quando o processo termina."
 
 #: docs/node/safety.md
 msgid "`object.dispose()`, or `using`: erased and freed now"
-msgstr ""
+msgstr "`object.dispose()`, ou `using`: apagado e liberado agora"
 
 #: docs/node/safety.md
 msgid "The same: normal for what has no secret"
-msgstr ""
+msgstr "O mesmo: é o normal para o que não tem nenhum segredo"
 
 #: docs/node/safety.md
 msgid "`object.close()`, or `using`: its connection is closed, if its handshake was not made"
-msgstr ""
+msgstr "`object.close()`, ou `using`: sua conexão é fechada, se seu handshake não foi feito"
 
 #: docs/node/safety.md
 msgid "Nothing: they hold a public key and a name"
-msgstr ""
+msgstr "Nada: têm uma chave pública e um nome"
 
 #: docs/node/safety.md
 msgid "Freed when they are collected"
-msgstr ""
+msgstr "Liberados quando são coletados"
 
 #: docs/node/safety.md
 msgid "`close()` waits for the calls in progress; calls made after it are a `StateError`. Closing again does nothing. That of a pool closes the clients it lent first."
-msgstr ""
+msgstr "`close()` espera pelas chamadas em curso; as chamadas feitas depois dele são um `StateError`. Fechar de novo não faz nada. O de um pool fecha antes os clientes que ele emprestou."
 
 #: docs/node/safety.md
 msgid "An object cannot be closed from a function that one of its own calls waits for (a request hook, a transport, a handler): it would wait for itself. That is a `StateError` too. An `AcceptedConnection` can be closed from its handler: it ends when that function does."
-msgstr ""
+msgstr "Um objeto não pode ser fechado a partir de uma função pela qual uma de suas próprias chamadas espera (um hook de requisições, um transporte, um handler): esperaria por si mesmo. Isso também é um `StateError`. Uma `AcceptedConnection` pode ser fechada a partir de seu handler: termina quando essa função termina."
 
 #: docs/node/safety.md
 msgid "**A client over a transport of the program is not collected while the transport refers to it**: close it."
-msgstr ""
+msgstr "**Um cliente sobre um transporte do programa não é coletado enquanto o transporte se refere a ele**: feche-o."
 
 #: docs/node/safety.md
 msgid "An error, a response and what `keyBytes` gives are copies: they outlive the client."
-msgstr ""
+msgstr "Um erro, uma resposta e o que `keyBytes` dá são cópias: vivem mais que o cliente."
 
 #: docs/node/safety.md
 msgid "Every value is checked before it crosses to the native library: its type, its range, that a text has no zero byte (that of an `Item` can). What fails is a `TypeError` or a `RangeError` that names the field, and nothing was sent. A name that a type does not have is a `TypeError` as well, so a misspelled option is not ignored. An option that the library loaded is too old to know is a `LibraryError`, not silence."
-msgstr ""
+msgstr "Todo valor é verificado antes de passar à biblioteca nativa: seu tipo, seu intervalo, que um texto não tenha um byte zero (o de um `Item` pode). O que falha é um `TypeError` ou um `RangeError` que nomeia o campo, e nada foi enviado. Um nome que um tipo não tem também é um `TypeError`, portanto uma opção mal escrita não é ignorada. Uma opção que a biblioteca carregada é antiga demais para conhecer é um `LibraryError`, não silêncio."
 
 #: docs/node/safety.md
 msgid "What is given is copied when the call is made: a `Buffer` or an array changed later does not change the request. The native memory is written from one reading of each value."
-msgstr ""
+msgstr "O que se dá é copiado quando se faz a chamada: um `Buffer` ou um array mudado depois não muda a requisição. A memória nativa é escrita a partir de uma só leitura de cada valor."
 
 #: docs/node/safety.md
 msgid "By whom"
-msgstr ""
+msgstr "Por quem"
 
 #: docs/node/safety.md
 msgid "The copies of keys, passwords, plaintext and messages that a call gives to the library"
-msgstr ""
+msgstr "As cópias de chaves, senhas, texto em claro e mensagens que uma chamada dá à biblioteca"
 
 #: docs/node/safety.md
 msgid "The package, when the call ends, whether it worked or not"
-msgstr ""
+msgstr "Pelo pacote, quando a chamada termina, tenha funcionado ou não"
 
 #: docs/node/safety.md
 msgid "What the library had of them, and its copies of the answer"
-msgstr ""
+msgstr "O que a biblioteca tinha delas, e suas cópias da resposta"
 
 #: docs/node/safety.md
 msgid "The key inside an `Item`, that of `results.payload` of a batch included"
-msgstr ""
+msgstr "A chave que há dentro de um `Item`, incluída a do `results.payload` de um lote"
 
 #: docs/node/safety.md
 msgid "The library, when it is freed: `dispose()` does it now"
-msgstr ""
+msgstr "Pela biblioteca, quando ele é liberado: `dispose()` o faz agora"
 
 #: docs/node/safety.md
 msgid "A `Buffer` of a response, of `keyBytes`, of `envelope.open`"
-msgstr ""
+msgstr "Um `Buffer` de uma resposta, de `keyBytes`, de `envelope.open`"
 
 #: docs/node/safety.md
 msgid "**The program**: `buffer.fill(0)` when it is done. `rawTtlv` of a *Get* has the key too."
-msgstr ""
+msgstr "**Pelo programa**: `buffer.fill(0)` quando termina com ele. O `rawTtlv` de um *Get* também tem a chave."
 
 #: docs/node/safety.md
 msgid "A `string`"
@@ -4243,156 +4243,156 @@ msgstr "Um `string`"
 
 #: docs/node/safety.md
 msgid "**Nobody.** JavaScript cannot erase a string: `password`, `keyPassphrase` and `pkcs12Password` stay in memory until they are collected. Prefer a client certificate."
-msgstr ""
+msgstr "**Por ninguém.** JavaScript não pode apagar uma string: `password`, `keyPassphrase` e `pkcs12Password` ficam na memória até serem coletadas. Prefira um certificado de cliente."
 
 #: docs/node/safety.md
 msgid "A garbage collector may move or keep a copy of an ordinary array; the memory of a `Buffer` stays where it is, so erasing it erases it. What a program converts to a string, or writes in JSON, is a copy that nobody erases."
-msgstr ""
+msgstr "Um coletor de lixo pode mover um array comum ou guardar uma cópia dele; a memória de um `Buffer` fica onde está, portanto apagá-lo a apaga. O que um programa converte em uma string, ou escreve em JSON, é uma cópia que ninguém apaga."
 
 #: docs/node/safety.md
 msgid "What is printed"
-msgstr ""
+msgstr "O que se imprime"
 
 #: docs/node/safety.md
 msgid "`console.log`, `util.inspect`, `String(...)` and `JSON.stringify` of an item, a response, an error or a client show the size of a key or of data, and nothing of a password. Neither the trace nor the logs have a secret."
-msgstr ""
+msgstr "`console.log`, `util.inspect`, `String(...)` e `JSON.stringify` de um item, uma resposta, um erro ou um cliente mostram o tamanho de uma chave ou de uns dados, e nada de uma senha. Nem o trace nem os logs têm um segredo."
 
 #: docs/node/safety.md
 msgid "**An object of options is the program's own**: `console.log(options)` prints its `password`. Do not log it."
-msgstr ""
+msgstr "**Um objeto de opções é do próprio programa**: `console.log(options)` imprime seu `password`. Não o escreva em um log."
 
 #: docs/node/safety.md
 msgid "An error has no key material: not in its message, its `cause`, nor its other fields. `unreadAnswer` is the exception, and is `null` unless the program asked for it ([settings](1))."
-msgstr ""
+msgstr "Um erro não tem nenhum material de chave: nem em sua mensagem, nem em seu `cause`, nem em seus outros campos. `unreadAnswer` é a exceção, e é `null` a menos que o programa o tenha pedido ([configurações](1))."
 
 #: docs/node/safety.md
 msgid "A crash report (`--report-on-fatalerror`), a heap snapshot and a core file have the memory of the process, secrets included."
-msgstr ""
+msgstr "Um relatório de uma quebra (`--report-on-fatalerror`), uma captura do heap e um arquivo core têm a memória do processo, segredos incluídos."
 
 #: docs/node/safety.md
 msgid "Threads and the event loop"
-msgstr ""
+msgstr "As threads e o event loop"
 
 #: docs/node/safety.md
 msgid "JavaScript has one thread, and no call to the server runs on it ([pools and the event loop](1)). A function of the program is always called on it, never at the same time as another. The addon was run with the address and undefined-behaviour sanitizers only as far as [internals](2) says."
-msgstr ""
+msgstr "JavaScript tem uma thread, e nenhuma chamada ao servidor é executada nela ([pools e o event loop](1)). Uma função do programa é sempre chamada nela, nunca ao mesmo tempo que outra. O addon só foi executado com os sanitizers de endereços e de comportamento indefinido até onde dizem os [detalhes internos](2)."
 
 #: docs/node/safety.md
 msgid "Untrusted input"
-msgstr ""
+msgstr "Entrada em que não se confia"
 
 #: docs/node/safety.md
 msgid "**A server's answer** is read by the library within its limits (`maxMessageSize`, `maxDepth`), which is Rust, and fuzzed ([security](1)). So are `Item.decode` and a profile or a policy from a file."
-msgstr ""
+msgstr "**A resposta de um servidor** é lida pela biblioteca dentro de seus limites (`maxMessageSize`, `maxDepth`); ela é Rust, e passa por testes de fuzzing ([segurança](1)). O mesmo vale para `Item.decode` e para um perfil ou uma política de um arquivo."
 
 #: docs/node/safety.md
 msgid "**Sealed data** names the key it was sealed with, and that name is not trusted: an envelope opens only with its own key and those it accepts."
-msgstr ""
+msgstr "**Os dados selados** nomeiam a chave com que foram selados, e não se confia nesse nome: um envelope só abre com sua própria chave e com as que ele aceita."
 
 #: docs/node/safety.md
 msgid "**A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the process: who can set the variable, or write the file, runs what they want."
-msgstr ""
+msgstr "**Uma biblioteca nomeada pelo ambiente** (`KMIPKIT_LIBRARY`) é executada no processo: quem pode definir a variável, ou escrever o arquivo, executa o que quiser."
 
 #: docs/node/stability.md
 msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception, 1.5.0 ([why](2), [what to change](3)). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
-msgstr ""
+msgstr "O pacote é novo. Sua interface segue o Versionamento Semântico desde sua primeira versão, a 1.3.0: só uma MAJOR quebra um programa ([o que diz um número de versão](1)), com uma exceção, a 1.5.0 ([por quê](2), [o que mudar](3)). O que há por baixo, a biblioteca Rust e sua ABI de C, é o que usam todos os bindings, estável desde a 1.0.0; o JavaScript tem os mesmos testes que as outras linguagens, mas, que saibamos, ninguém o usou ainda em produção. É mantido por uma só pessoa."
 
 #: docs/node/stability.md
 msgid "The classes of errors, their `code` and their `kind`"
-msgstr ""
+msgstr "As classes de erros, seu `code` e seu `kind`"
 
 #: docs/node/stability.md
 msgid "The kinds of error of the library, never renumbered ([decision 0018](1))"
-msgstr ""
+msgstr "Os tipos de erro da biblioteca, nunca renumerados ([decisão 0018](1))"
 
 #: docs/node/stability.md
 msgid "Which kind comes from where (`KmipServerError` or `KmipLibraryError`, `error.origin`)"
-msgstr ""
+msgstr "Qual tipo vem de onde (`KmipServerError` ou `KmipLibraryError`, `error.origin`)"
 
 #: docs/node/stability.md
 msgid "Part of the interface ([decision 0032](1))"
-msgstr ""
+msgstr "Parte da interface ([decisão 0032](1))"
 
 #: docs/node/stability.md
 msgid "The names and numbers of the constants"
-msgstr ""
+msgstr "Os nomes e números das constantes"
 
 #: docs/node/stability.md
 msgid "KMIP's, generated from the tables of the specification. They change only if the specification does."
-msgstr ""
+msgstr "São os do KMIP, gerados a partir das tabelas da especificação. Só mudam se a especificação muda."
 
 #: docs/node/stability.md
 msgid "The specification's, in camel case; the shortcuts are those of the Rust library"
-msgstr ""
+msgstr "Os da especificação, em camel case; os atalhos são os da biblioteca Rust"
 
 #: docs/node/stability.md
 msgid "What `kmipkit`, `kmipkit/constants`, `kmipkit/operations`, `kmipkit/types`, `kmipkit/vendors`, `kmipkit/probe` and `kmipkit/telemetry` export, and what this guide describes. `kmipkit/internal` is not part of it: it is for `kmipkit-agility`, which asks for the same minor version for that reason. The text of an error, of a hint and of the logs is for people and changes: decide by the class, `code`, `kind`, `origin` and `resultReason`."
-msgstr ""
+msgstr "O que exportam `kmipkit`, `kmipkit/constants`, `kmipkit/operations`, `kmipkit/types`, `kmipkit/vendors`, `kmipkit/probe` e `kmipkit/telemetry`, e o que este guia descreve. `kmipkit/internal` não faz parte dela: é para `kmipkit-agility`, que por essa razão pede a mesma versão menor. O texto de um erro, de uma dica e dos logs é para pessoas e muda: decida pela classe, `code`, `kind`, `origin` e `resultReason`."
 
 #: docs/node/stability.md
 msgid "What a MINOR may add"
-msgstr ""
+msgstr "O que uma MINOR pode acrescentar"
 
 #: docs/node/stability.md
 msgid "Nothing: a number with no name yet is received as it is, and `valueName` gives `null` for it. A `switch` needs its `default`."
-msgstr ""
+msgstr "Nada: um número que ainda não tem nome é recebido como é, e `valueName` dá `null` para ele. Um `switch` precisa de seu `default`."
 
 #: docs/node/stability.md
 msgid "A field of a request or a response, a setting, a shortcut"
-msgstr ""
+msgstr "Um campo de uma requisição ou de uma resposta, uma configuração, um atalho"
 
 #: docs/node/stability.md
 msgid "Nothing: each is optional, and its default keeps what there was"
-msgstr ""
+msgstr "Nada: cada um é opcional, e seu valor padrão mantém o que havia"
 
 #: docs/node/stability.md
 msgid "Catch `KmipError` after the classes you know ([what to catch](1)). A kind of a newer library that this package does not know is an `InternalError`."
-msgstr ""
+msgstr "Capture `KmipError` depois das classes que você conhece ([o que capturar](1)). Um tipo de uma biblioteca mais nova que este pacote não conhece é um `InternalError`."
 
 #: docs/node/stability.md
 msgid "Ignore the kinds you do not know"
-msgstr ""
+msgstr "Ignore os tipos que você não conhece"
 
 #: docs/node/stability.md
 msgid "A type that TypeScript checks better"
-msgstr ""
+msgstr "Um tipo que TypeScript verifica melhor"
 
 #: docs/node/stability.md
 msgid "It may show a mistake that was not seen. A type is made stricter in a PATCH only when it was wrong."
-msgstr ""
+msgstr "Pode mostrar um erro que não se via. Só se torna um tipo mais estrito em uma PATCH quando ele estava errado."
 
 #: docs/node/stability.md
 msgid "KMIP 3.0 is still a draft at OASIS. What the library has of it follows the draft, and will follow the standard if it changes. The format of a server profile is settled: a file with `format: 1` will be read the same way by every later version ([format](1))."
-msgstr ""
+msgstr "O KMIP 3.0 ainda é um rascunho na OASIS. O que a biblioteca tem dele segue o rascunho, e seguirá o padrão KMIP se ele mudar. O formato de um perfil de servidor está fixado: um arquivo com `format: 1` será lido do mesmo modo por todas as versões posteriores ([formato](1))."
 
 #: docs/node/stability.md
 msgid "Versions of Node.js"
-msgstr ""
+msgstr "Versões do Node.js"
 
 #: docs/node/stability.md
 msgid "22.13 and later. A version stops being supported in a MINOR, not before its long-term support ends: 22 ends on 2027-04-30. The changelog says it."
-msgstr ""
+msgstr "22.13 e posteriores. Uma versão deixa de ser aceita em uma MINOR, não antes de terminar seu suporte de longo prazo: o da 22 termina em 2027-04-30. O registro de mudanças o diz."
 
 #: docs/node/stability.md
 msgid "Upgrading"
-msgstr ""
+msgstr "Atualizar"
 
 #: docs/node/stability.md
 msgid "Read the [changelog](1) between the two versions."
-msgstr ""
+msgstr "Leia o [registro de mudanças](1) entre as duas versões."
 
 #: docs/node/stability.md
 msgid "`npm install kmipkit@X.Y.Z`, and with it the `kmipkit-agility` of the same minor version, if the program has it. The package carries its library: there is nothing else to change, unless `KMIPKIT_LIBRARY` names one."
-msgstr ""
+msgstr "`npm install kmipkit@X.Y.Z`, e com ele o `kmipkit-agility` da mesma versão menor, se o programa o tem. O pacote leva sua biblioteca: não há mais nada a mudar, a menos que `KMIPKIT_LIBRARY` nomeie uma."
 
 #: docs/node/stability.md
 msgid "Compile. TypeScript finds what was renamed. What it cannot find is a change of behaviour: those are the entries to read."
-msgstr ""
+msgstr "Compile. TypeScript encontra o que foi renomeado. O que ele não pode encontrar é uma mudança de comportamento: essas são as entradas a ler."
 
 #: docs/node/stability.md
 msgid "Try the program against your server before trusting it. The library is tested against three real servers ([which](1))."
-msgstr ""
+msgstr "Experimente o programa contra seu servidor antes de confiar nele. A biblioteca é testada contra três servidores reais ([quais](1))."
 
 #: docs/node/stability.md
 msgid "What does not work, and what to use then, is in [the guide](1)."
-msgstr ""
+msgstr "O que não funciona, e o que usar então, está no [guia](1)."
