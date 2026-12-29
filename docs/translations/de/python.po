@@ -5539,7 +5539,7 @@ msgstr ""
 
 #: docs/python/stability.md
 msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
-msgstr ""
+msgstr "[`bindings/python/CHANGELOG.md`](1): ein Abschnitt je Release, und was noch nicht veröffentlicht ist, steht unter *Unreleased*."
 
 #: docs/python/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
@@ -5607,7 +5607,7 @@ msgstr ""
 
 #: docs/python/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `setting` and `value`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
-msgstr ""
+msgstr "Entscheiden Sie bei dem, was [die Sonde](1) liefert, nach `ProbeOutcome`, `ProbeRemains`, `ProbeExit` und den Namen in `setting` und `value`. Ihre Texte, ihr Bericht und was ihr Befehl ausgibt, sind für Menschen und ändern sich zwischen Versionen ([was sich ändern kann](2))."
 
 #: docs/python/stability.md
 msgid "Nothing: a response gives plain `int`s, so a number with no member yet is received as it is, and `value_name` returns `None` for it."
