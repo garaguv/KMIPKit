@@ -6235,251 +6235,251 @@ msgstr "Elle a besoin d'un compilateur C++20 avec `std::format` (la CI la compil
 
 #: verifications/cpp/README.md
 msgid "`--help` lists every option; each one can also be passed via the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), it left objects on the server, or the constraints or the defaults of the server are not those of before."
-msgstr ""
+msgstr "`--help` liste toutes les options ; chacune peut aussi se donner par l'environnement (`KMIPKIT_INTEROP_<OPTION>`). Le rapport est écrit dans `<output>/<name>-results.md`. Le programme finit avec 0 quand la batterie de tests s'est exécutée, quoi qu'ait répondu le serveur, et avec 1 quand elle n'a pas pu s'exécuter (options incorrectes, pas de connexion), quand elle a laissé des objets sur le serveur, ou quand les contraintes ou les valeurs par défaut du serveur ne sont pas celles d'avant."
 
 #: verifications/cpp/README.md
 msgid "Sources"
-msgstr ""
+msgstr "Sources"
 
 #: verifications/cpp/README.md
 msgid "What makes no KMIP request is not written again: `CMakeLists.txt` compiles the files of [`verifications/c`](1) that hold it, so the options, the records and the report are the same by construction."
-msgstr ""
+msgstr "Ce qui ne fait aucune requête KMIP n'est pas réécrit : `CMakeLists.txt` compile les fichiers de [`verifications/c`](1) qui le contiennent, donc les options, les enregistrements et le rapport sont les mêmes par construction."
 
 #: verifications/cpp/README.md
 msgid "From `../c`"
-msgstr ""
+msgstr "De `../c`"
 
 #: verifications/cpp/README.md
 msgid "Entry point, transport and version loop, writing the report"
-msgstr ""
+msgstr "Le point d'entrée, la boucle des transports et des versions, l'écriture du rapport"
 
 #: verifications/cpp/README.md
 msgid "Command-line flags and `KMIPKIT_INTEROP_*` environment variables"
-msgstr ""
+msgstr "Les options de la ligne de commande et les variables d'environnement `KMIPKIT_INTEROP_*`"
 
 #: verifications/cpp/README.md
 msgid "Claims file parser (`verifications/claims/*.claims`)"
-msgstr ""
+msgstr "L'analyseur des fichiers de déclarations (`verifications/claims/*.claims`)"
 
 #: verifications/cpp/README.md
 msgid "The suites, the tables of the report and all their rows"
-msgstr ""
+msgstr "Les suites, les tableaux du rapport et toutes leurs lignes"
 
 #: verifications/cpp/README.md
 msgid "Standard and flexible ways, outcomes, records, clean-up"
-msgstr ""
+msgstr "La façon standard et la façon souple, les résultats, les enregistrements, le nettoyage"
 
 #: verifications/cpp/README.md
 msgid "Local OpenSSL 3 cryptography, to check what the server answers"
-msgstr ""
+msgstr "La cryptographie locale d'OpenSSL 3, pour vérifier ce que répond le serveur"
 
 #: verifications/cpp/README.md
 msgid "The Markdown report, and texts"
-msgstr ""
+msgstr "Le rapport en Markdown, et les textes"
 
 #: verifications/cpp/README.md
 msgid "`Session` and `Fail`, and the connection: the functions `connection_*` that `../c/verify.h` asks of each program"
-msgstr ""
+msgstr "`Session` et `Fail`, et la connexion : les fonctions `connection_*` que `../c/verify.h` demande à chaque programme"
 
 #: verifications/cpp/README.md
 msgid "Steps many checks share: create, activate, register, read, compare"
-msgstr ""
+msgstr "Les étapes que partagent beaucoup de contrôles : créer, activer, enregistrer, lire, comparer"
 
 #: verifications/cpp/README.md
 msgid "Reading the constraints and the defaults, and putting them back"
-msgstr ""
+msgstr "Lire les contraintes et les valeurs par défaut, et les remettre"
 
 #: verifications/cpp/README.md
 msgid "What the files of checks use of each other"
-msgstr ""
+msgstr "Ce que les fichiers de contrôles utilisent les uns des autres"
 
 #: verifications/cpp/README.md
 msgid "The checks: connection, messages, operations, objects, algorithms, attributes, versions, crypto-agility, the package of crypto-agility (`checks_policies.cpp`: [what its rows are](1)), where its policies are kept (`checks_policy_places.cpp`: in the KMS, signed, and in a central server that the program starts), envelope encryption (`checks_envelope.cpp`: [what its rows are](2)), the columns of a database, the blind index and the secrets of a configuration (`checks_data.cpp`), signing with a key of the KMS (`checks_signing.cpp`), keys moved to another server or wrapped for a cloud (`checks_transfer.cpp`), and what the library does between the program and the server: pools, cancelling, batches, lost connections, hooks, the log, errors, the listener and the profile (`checks_client.cpp`), and what a product adds to KMIP (`checks_vendor.cpp`; the cases in files are only in Rust). Each is the counterpart of the C file of the same name, with the same checks in the same order"
-msgstr ""
+msgstr "Les contrôles : la connexion, les messages, les opérations, les objets, les algorithmes, les attributs, les versions, la crypto-agilité, le paquet de crypto-agilité (`checks_policies.cpp` : [ce que sont ses lignes](1)), où sont gardées ses politiques (`checks_policy_places.cpp` : dans le KMS, signées, et dans un serveur central que le programme démarre), le chiffrement d'enveloppe (`checks_envelope.cpp` : [ce que sont ses lignes](2)), les colonnes d'une base de données, l'index aveugle et les secrets d'une configuration (`checks_data.cpp`), signer avec une clé du KMS (`checks_signing.cpp`), les clés déplacées vers un autre serveur ou enveloppées pour un cloud (`checks_transfer.cpp`), et ce que fait la bibliothèque entre le programme et le serveur : les pools, l'annulation, les lots, les connexions perdues, les hooks, le log, les erreurs, le listener et le profil (`checks_client.cpp`), et ce qu'un produit ajoute à KMIP (`checks_vendor.cpp` ; les cas dans des fichiers ne sont qu'en Rust). Chacun est l'équivalent du fichier C du même nom, avec les mêmes contrôles dans le même ordre"
 
 #: verifications/cpp/README.md
 msgid "A check is a function `void body(Session&)` given to `Session::check()`. It passes if it returns; a step that fails throws `Fail`, which says why."
-msgstr ""
+msgstr "Un contrôle est une fonction `void body(Session&)` donnée à `Session::check()`. Il réussit si elle se termine ; une étape qui échoue lève `Fail`, qui dit pourquoi."
 
 #: verifications/python/README.md
 msgid "kmipkit-verify-python"
-msgstr ""
+msgstr "kmipkit-verify-python"
 
 #: verifications/python/README.md
 msgid "The verification battery of KMIPKit, written in Python on the package `kmipkit` ([`bindings/python`](1)) and, for crypto-agility, `kmipkit-agility` ([`bindings/python-agility`](2)). It is the counterpart of [`verifications/rust`](3) and [`verifications/c`](4): the same command line, the same claims files ([`verifications/claims`](5)), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](6)."
-msgstr ""
+msgstr "La batterie de tests de vérification de KMIPKit, écrite en Python sur le paquet `kmipkit` ([`bindings/python`](1)) et, pour la crypto-agilité, `kmipkit-agility` ([`bindings/python-agility`](2)). C'est l'équivalent de [`verifications/rust`](3) et de [`verifications/c`](4) : la même ligne de commande, les mêmes fichiers de déclarations ([`verifications/claims`](5)), le même catalogue de contrôles et le même rapport, pour que les rapports d'un serveur puissent se comparer ligne à ligne. Ce qu'est la batterie de tests et comment lire son rapport est dans [`../README.md`](6)."
 
 #: verifications/python/README.md
 msgid "Its second purpose is to prove the Python package: every check the Rust battery makes with the Rust API is made here with the Python one. How the package is used is in its guide, [`docs/python.md`](1); how it finds the library named below, in [install](2)."
-msgstr ""
+msgstr "Son second but est d'éprouver le paquet Python : chaque contrôle que la batterie de tests en Rust fait avec l'API Rust est fait ici avec celle de Python. Comment le paquet s'utilise est dans son guide, [`docs/python.md`](1) ; comment il trouve la bibliothèque nommée ci-dessous, dans [installer](2)."
 
 #: verifications/python/README.md
 msgid "It needs Python 3.10 or later, the KMIPKit packages and libraries, and the package `cryptography`, which is what the battery computes with on its own side, to compare with what the server answers (a signature the server makes is verified here, a key the server wraps is unwrapped here); the Rust battery uses the `openssl` crate and the C battery OpenSSL for the same. The KMIP client itself is only `kmipkit`, which needs nothing. An installation made before the battery used `kmipkit-agility` needs the second `uv pip install` again."
-msgstr ""
+msgstr "Elle a besoin de Python 3.10 ou ultérieur, des paquets et des bibliothèques de KMIPKit, et du paquet `cryptography`, qui est ce avec quoi la batterie de tests calcule de son côté, pour comparer avec ce que répond le serveur (une signature que fait le serveur est vérifiée ici, une clé que le serveur enveloppe est désenveloppée ici) ; la batterie de tests en Rust utilise la crate `openssl` et celle en C OpenSSL pour la même chose. Le client KMIP lui-même n'est que `kmipkit`, qui n'a besoin de rien. Une installation faite avant que la batterie de tests utilise `kmipkit-agility` a besoin qu'on relance le deuxième `uv pip install`."
 
 #: verifications/python/README.md
 msgid "`python -m kmipkit_verify` is the same program. `--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), left objects on the server, or left it with other constraints or defaults."
-msgstr ""
+msgstr "`python -m kmipkit_verify` est le même programme. `--help` liste toutes les options ; ce sont celles de la batterie de tests en Rust, sauf pour ce que seule celle-ci a, et chacune peut aussi venir de l'environnement (`KMIPKIT_INTEROP_<OPTION>`). Le rapport est écrit dans `<output>/<name>-results.md`. Le programme finit avec 0 quand la batterie de tests s'est exécutée, quoi qu'ait répondu le serveur, et avec 1 quand elle n'a pas pu s'exécuter (options incorrectes, pas de connexion), a laissé des objets sur le serveur, ou l'a laissé avec d'autres contraintes ou d'autres valeurs par défaut."
 
 #: verifications/python/README.md
 msgid "`--suite` chooses what is verified, and `--list-suites` shows what there is to choose; without it, the suite is `kmip`, and `vendor` too with `--vendor`. The suites that only the program of Rust has are named there, and refused here:"
-msgstr ""
+msgstr "`--suite` choisit ce qui est vérifié, et `--list-suites` montre ce qu'il y a à choisir ; sans elle, la suite est `kmip`, et aussi `vendor` avec `--vendor`. Les suites que seul le programme de Rust a y sont nommées, et refusées ici :"
 
 #: verifications/python/README.md
 msgid "The constraints and defaults of the server, before and after"
-msgstr ""
+msgstr "Les contraintes et les valeurs par défaut du serveur, avant et après"
 
 #: verifications/python/README.md
 msgid "The tables of the report and their rows"
-msgstr ""
+msgstr "Les tableaux du rapport et leurs lignes"
 
 #: verifications/python/README.md
 msgid "Cryptography on this side, with `cryptography`"
-msgstr ""
+msgstr "La cryptographie de ce côté, avec `cryptography`"
 
 #: verifications/python/README.md
 msgid "One check or more for every operation; from 1.3.0 on, *Import* and *Register* of [a key of another server](1)"
-msgstr ""
+msgstr "Un contrôle ou plus pour chaque opération ; à partir de la 1.3.0, *Import* et *Register* d'[une clé d'un autre serveur](1)"
 
 #: verifications/python/README.md
 msgid "Algorithms: generation, encryption, signature, MAC, hash, derivation, wrapping; from 1.3.0 on, tokens signed with `JwsKey` ([what these rows are](1)), signing a digest, and wrapping a key for a cloud"
-msgstr ""
+msgstr "Les algorithmes : génération, chiffrement, signature, MAC, hachage, dérivation, enveloppement ; à partir de la 1.3.0, des jetons signés avec `JwsKey` ([ce que sont ces lignes](1)), signer un hash, et envelopper une clé pour un cloud"
 
 #: verifications/python/README.md
 msgid "What each KMIP version defines of its own, and what KMIP 3.0 adds"
-msgstr ""
+msgstr "Ce que chaque version de KMIP définit en propre, et ce qu'ajoute KMIP 3.0"
 
 #: verifications/python/README.md
 msgid "Crypto-agility: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*)"
-msgstr ""
+msgstr "La crypto-agilité : où va le Name au Re-key, trouver la clé qui sert, chiffrer de nouveau en un seul lot sans que le texte en clair revienne (*Ephemeral*), les liens de remplacement, la rotation automatique, *Quantum Safe*, et si *Protect Stop Date* et *Set Constraints* sont appliqués, et où est gardée l'*Application Specific Information* que `kmipkit-agility` écrit dans chaque objet (deux instances, un texte long, les attributs communs d'une paire de clés, *Register*, *Re-key*)"
 
 #: verifications/python/README.md
 msgid "The package of crypto-agility, `kmipkit_agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1)); from 1.3.0 on, the certificates that end soon and their renewal ([certificates](2))"
-msgstr ""
+msgstr "Le paquet de crypto-agilité, `kmipkit_agility`, avec le serveur : des clés par recette, ce que les règles refusent, complètent et signalent, la marque, l'inventaire, une nouvelle version depuis un dossier, la rotation, la migration, chiffrer de nouveau et deux signatures ([ce que sont ces lignes](1)) ; à partir de la 1.3.0, les certificats qui finissent bientôt et leur renouvellement ([certificats](2))"
 
 #: verifications/python/README.md
 msgid "Where policies are kept: in the KMS, signed in a folder, in those of `--policy`, and in a central server that the program starts on its own machine"
-msgstr ""
+msgstr "Où sont gardées les politiques : dans le KMS, signées dans un dossier, dans celles de `--policy`, et dans un serveur central que le programme démarre sur sa propre machine"
 
 #: verifications/python/README.md
 msgid "Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrap_files` of a folder, streams, files and data keys used again ([what these rows are](1))"
-msgstr ""
+msgstr "Le chiffrement d'enveloppe avec le serveur : sceller et ouvrir, un octet changé ou un autre contexte refusés, réenvelopper vers une deuxième clé, `rewrap_files` d'un dossier, des flux, des fichiers et des clés de données réutilisées ([ce que sont ces lignes](1))"
 
 #: verifications/python/README.md
 msgid "The suite `data`: a column, a blind index and a secret of the configuration"
-msgstr ""
+msgstr "La suite `data` : une colonne, un index aveugle et un secret de la configuration"
 
 #: verifications/python/README.md
 msgid "The suite `signing`: the keys of tokens over a change, and a key of the KMS as a private key of the package `cryptography`. `ssl` takes no such key: the TLS server is another process, with the PKCS#11 module that `--pkcs11-module` names, and is not run without it"
-msgstr ""
+msgstr "La suite `signing` : les clés des jetons à travers un changement, et une clé du KMS comme clé privée du paquet `cryptography`. `ssl` n'accepte pas une telle clé : le serveur TLS est un autre processus, avec le module PKCS#11 que nomme `--pkcs11-module`, et ne s'exécute pas sans lui"
 
 #: verifications/python/README.md
 msgid "The suite `transfer`: keys wrapped for the clouds, and keys moved within the server and to that of `--to-host`"
-msgstr ""
+msgstr "La suite `transfer` : des clés enveloppées pour les clouds, et des clés déplacées à l'intérieur du serveur et vers celui de `--to-host`"
 
 #: verifications/python/README.md
 msgid "The suite `client`: pools, cancelling, batches, lost connections, hooks, errors, calls, the listener and the profiles"
-msgstr ""
+msgstr "La suite `client` : les pools, l'annulation, les lots, les connexions perdues, les hooks, les erreurs, les appels, le listener et les profils"
 
 #: verifications/python/README.md
 msgid "The suite `vendor`: what the product that `--vendor` names adds to KMIP; the rows of its algorithms are beside those of KMIP. The cases in files are only in Rust"
-msgstr ""
+msgstr "La suite `vendor` : ce qu'ajoute à KMIP le produit que nomme `--vendor` ; les lignes de ses algorithmes sont à côté de celles de KMIP. Les cas dans des fichiers ne sont qu'en Rust"
 
 #: verifications/python/README.md
 msgid "A check is a function `body(s: Session, argument) -> bool` given to `Session.check()`. Every step that can fail returns a false value (`False`, or `None` where it gives something) after recording why in the session; the first failure is the one that counts. Code adapted to one server carries an `INTEROP` block, as in the other batteries."
-msgstr ""
+msgstr "Un contrôle est une fonction `body(s: Session, argument) -> bool` donnée à `Session.check()`. Chaque étape qui peut échouer renvoie une valeur fausse (`False`, ou `None` là où elle donne quelque chose) après avoir enregistré pourquoi dans la session ; c'est le premier échec qui compte. Le code adapté à un serveur porte un bloc `INTEROP`, comme dans les autres batteries de tests."
 
 #: verifications/python/README.md
 msgid "Checking the code"
-msgstr ""
+msgstr "Vérifier le code"
 
 #: verifications/python/README.md
 msgid "CI (the `checks` and `verifier` jobs of [`python.yml`](1)) runs these, installs the battery, reads its `--help` and checks that it fails as it should without a server. Against a server it runs [every night](2)."
-msgstr ""
+msgstr "La CI (les tâches `checks` et `verifier` de [`python.yml`](1)) les lance, installe la batterie de tests, lit son `--help` et vérifie qu'elle échoue comme elle le devrait sans serveur. Avec un serveur, elle s'exécute [toutes les nuits](2)."
 
 #: verifications/python/README.md
 msgid "The last runs, against the three servers, are in [the status of the battery](1). The first ones of this program:"
-msgstr ""
+msgstr "Les dernières exécutions, avec les trois serveurs, sont dans [l'état de la batterie de tests](1). Les premières de ce programme :"
 
 #: verifications/python/README.md
 msgid "Cosmian KMS 5.30.0; KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 ; KMIP 2.0 et 2.1 sur TTLV/TLS, TTLV/HTTPS et JSON/HTTPS"
 
 #: verifications/python/README.md
 msgid "The counts of every configuration are those of the Rust and C batteries (3216 checks: 2038 pass, 360 pass only the flexible way, 458 refused, 30 library errors, 243 wrong results, 87 not in the version, 0 transport errors). The report differs from the C one only in the lines naming the program, the dates and random values the server returned, and one note: `cryptography` cannot read an SLH-DSA public key, which OpenSSL 3.5 can."
-msgstr ""
+msgstr "Les comptes de chaque configuration sont ceux des batteries de tests en Rust et en C (3216 contrôles : 2038 réussissent, 360 réussissent seulement de la façon souple, 458 refusés, 30 erreurs de la bibliothèque, 243 résultats incorrects, 87 pas dans la version, 0 erreur de transport). Le rapport ne diffère de celui de C que par les lignes qui nomment le programme, les dates et les valeurs aléatoires que le serveur a renvoyées, et une note : `cryptography` ne peut pas lire une clé publique SLH-DSA, ce que fait OpenSSL 3.5."
 
 #: verifications/python/README.md
 msgid "Cosmian KMS 5.30.0, the same configurations; masks written by name by default, and when both ways fail the flexible way's outcome recorded"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, les mêmes configurations ; masques écrits par leur nom par défaut et, quand les deux façons échouent, résultat de la façon souple enregistré"
 
 #: verifications/python/README.md
 msgid "The report is the Rust one, line for line but for the notes (3216 checks: 1662 pass, 736 pass only the flexible way, 416 refused, 4 library errors, 311 wrong results, 87 not in the version, 0 transport errors), and the C one but for the values the server makes anew in each run."
-msgstr ""
+msgstr "Le rapport est celui de Rust, ligne à ligne sauf les notes (3216 contrôles : 1662 réussissent, 736 réussissent seulement de la façon souple, 416 refusés, 4 erreurs de la bibliothèque, 311 résultats incorrects, 87 pas dans la version, 0 erreur de transport), et celui de C sauf les valeurs que le serveur recrée à chaque exécution."
 
 #: verifications/python/README.md
 msgid "Cosmian KMS 5.30.0, the same configurations, with the table *Crypto-agility* and TLS 1.3 with `X25519MLKEM768`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, les mêmes configurations, avec le tableau *Crypto-agility* et TLS 1.3 avec `X25519MLKEM768`"
 
 #: verifications/python/README.md
 msgid "`cargo xtask verify`: every check has the same outcome as in the other four languages (3588 checks: 1756 pass, 765 pass only the flexible way, 437 refused, 4 library errors, 320 wrong results, 306 not in the version, 0 transport errors)."
-msgstr ""
+msgstr "`cargo xtask verify` : chaque contrôle a le même résultat que dans les quatre autres langages (3588 contrôles : 1756 réussissent, 765 réussissent seulement de la façon souple, 437 refusés, 4 erreurs de la bibliothèque, 320 résultats incorrects, 306 pas dans la version, 0 erreur de transport)."
 
 #: verifications/python/README.md
 msgid "Cosmian KMS 5.30.0, the same configurations, with the checks of *Application Specific Information* (the mark of `kmipkit-agility`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, les mêmes configurations, avec les contrôles d'*Application Specific Information* (la marque de `kmipkit-agility`)"
 
 #: verifications/python/README.md
 msgid "`cargo xtask verify`: every check has the same outcome as in the other four languages (3618 checks: 1772 pass, 773 pass only the flexible way, 443 refused, 4 library errors, 320 wrong results, 306 not in the version, 0 transport errors)."
-msgstr ""
+msgstr "`cargo xtask verify` : chaque contrôle a le même résultat que dans les quatre autres langages (3618 contrôles : 1772 réussissent, 773 réussissent seulement de la façon souple, 443 refusés, 4 erreurs de la bibliothèque, 320 résultats incorrects, 306 pas dans la version, 0 erreur de transport)."
 
 #: verifications/go/README.md
 msgid "kmipkit-verify-go"
-msgstr ""
+msgstr "kmipkit-verify-go"
 
 #: verifications/go/README.md
 msgid "The verification battery of KMIPKit, written in Go with the Go package (`bindings/go`). It is the counterpart of `verifications/rust` and of those of the other languages: the same command line, the same claims files (`verifications/claims`), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
-msgstr ""
+msgstr "La batterie de tests de vérification de KMIPKit, écrite en Go avec le paquet Go (`bindings/go`). C'est l'équivalent de `verifications/rust` et de celles des autres langages : la même ligne de commande, les mêmes fichiers de déclarations (`verifications/claims`), le même catalogue de contrôles et le même rapport, pour que les rapports d'un serveur puissent se comparer ligne à ligne. Ce qu'est la batterie de tests et comment lire son rapport est dans [`../README.md`](1)."
 
 #: verifications/go/README.md
 msgid "Its second purpose is to prove the Go package: every check the Rust battery makes with the Rust API is made here with the package's types and methods."
-msgstr ""
+msgstr "Son second but est d'éprouver le paquet Go : chaque contrôle que la batterie de tests en Rust fait avec l'API Rust est fait ici avec les types et les méthodes du paquet."
 
 #: verifications/go/README.md
 msgid "It is a module of its own, which uses the package of this repository and the one of crypto-agility (`replace ... => ../../bindings/go` and `../../bindings/go-agility` in `go.mod`), so the C libraries are found as they find them: with the `kmipkit.pc` and the `kmipkit_agility.pc` that `make` in `bindings/go-agility` writes ([installing and building](1))."
-msgstr ""
+msgstr "C'est un module à part, qui utilise le paquet de ce dépôt et celui de crypto-agilité (`replace ... => ../../bindings/go` et `../../bindings/go-agility` dans `go.mod`) : les bibliothèques C se trouvent donc comme eux les trouvent, avec le `kmipkit.pc` et le `kmipkit_agility.pc` qu'écrit `make` dans `bindings/go-agility` ([installer et compiler](1))."
 
 #: verifications/go/README.md
 msgid "On macOS, with OpenSSL 3 from Homebrew, its `.pc` files are added:"
-msgstr ""
+msgstr "Sous macOS, avec OpenSSL 3 de Homebrew, on ajoute ses fichiers `.pc` :"
 
 #: verifications/go/README.md
 msgid "It needs Go 1.24 or later, a C compiler (cgo), the two KMIPKit libraries and their headers, and OpenSSL 3 (`libcrypto` and its headers, found with pkg-config). Linux and macOS are the targets; Windows, where the C battery does not build either, has not been tried."
-msgstr ""
+msgstr "Elle a besoin de Go 1.24 ou ultérieur, d'un compilateur C (cgo), des deux bibliothèques KMIPKit et de leurs headers, et d'OpenSSL 3 (`libcrypto` et ses headers, trouvés avec pkg-config). Les cibles sont Linux et macOS ; Windows, où la batterie de tests en C ne se compile pas non plus, n'a pas été essayé."
 
 #: verifications/go/README.md
 msgid "Why OpenSSL, and not Go's crypto"
-msgstr ""
+msgstr "Pourquoi OpenSSL, et pas la crypto de Go"
 
 #: verifications/go/README.md
 msgid "The battery computes on its own side, to compare with what the server answers: a signature the server makes is verified here, a key the server wraps is unwrapped here, a key pair the server generates is checked to be one. Go's standard library covers part of that and not the rest: it has no Ed448 or X448, no secp256k1, no finite-field Diffie-Hellman (and its DSA is deprecated), no CCM, XTS or plain ChaCha20, no AES Key Wrap (RFC 3394 and 5649), no CMAC, no RIPEMD-160, and does not write PKCS #12. A module outside the standard library for each would be several dependencies, each computing its own way. OpenSSL does all of it, is what the Rust battery (the `openssl` crate) and the C battery compute with, and is already linked by the library under test, so the three batteries compute the same thing the same way and their reports can be compared line for line. `local.c` holds the OpenSSL code; `local.go` the Go side of it. The KMIP client itself is only the Go package."
-msgstr ""
+msgstr "La batterie de tests calcule de son côté, pour comparer avec ce que répond le serveur : une signature que fait le serveur est vérifiée ici, une clé que le serveur enveloppe est désenveloppée ici, une paire de clés que le serveur génère est vérifiée comme telle. La bibliothèque standard de Go en couvre une partie et pas le reste : elle n'a ni Ed448 ni X448, ni secp256k1, ni Diffie-Hellman sur corps fini (et son DSA est obsolète), ni CCM, XTS ou ChaCha20 simple, ni AES Key Wrap (RFC 3394 et 5649), ni CMAC, ni RIPEMD-160, et n'écrit pas de PKCS #12. Un module hors de la bibliothèque standard pour chacun ferait plusieurs dépendances, chacune calculant à sa façon. OpenSSL fait tout cela, c'est ce avec quoi calculent la batterie de tests en Rust (la crate `openssl`) et celle en C, et il est déjà lié par la bibliothèque testée : les trois batteries de tests calculent donc la même chose de la même façon et leurs rapports peuvent se comparer ligne à ligne. `local.c` contient le code d'OpenSSL ; `local.go`, son côté Go. Le client KMIP lui-même n'est que le paquet Go."
 
 #: verifications/go/README.md
 msgid "`--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), it left objects on the server (it removes every object it creates, and names those it could not), or the constraints or the defaults of the server are not those of before."
-msgstr ""
+msgstr "`--help` liste toutes les options ; ce sont celles de la batterie de tests en Rust, sauf pour ce que seule celle-ci a, et chacune peut aussi venir de l'environnement (`KMIPKIT_INTEROP_<OPTION>`). Le rapport est écrit dans `<output>/<name>-results.md`. Le programme finit avec 0 quand la batterie de tests s'est exécutée, quoi qu'ait répondu le serveur, et avec 1 quand elle n'a pas pu s'exécuter (options incorrectes, pas de connexion), quand elle a laissé des objets sur le serveur (elle supprime tous les objets qu'elle crée, et nomme ceux qu'elle n'a pas pu supprimer), ou quand les contraintes ou les valeurs par défaut du serveur ne sont pas celles d'avant."
 
 #: verifications/go/README.md
 msgid "The versions of TLS the server accepts, the hybrid post-quantum key exchange, and reaching it at an IPv6 address"
-msgstr ""
+msgstr "Les versions de TLS que le serveur accepte, l'échange de clés post-quantique hybride, et l'atteindre à une adresse IPv6"
 
 #: verifications/go/README.md
 msgid "What each KMIP version defines of its own: what the server lists in each, links and groups, what 2.1 and 3.0 add"
-msgstr ""
+msgstr "Ce que chaque version de KMIP définit en propre : ce que le serveur liste dans chacune, les liens et les groupes, ce qu'ajoutent 2.1 et 3.0"
 
 #: verifications/go/README.md
 msgid "What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*)"
-msgstr ""
+msgstr "Ce dont a besoin, de la part d'un serveur, le changement de clés et d'algorithmes au fil du temps : où va le Name au Re-key, trouver la clé qui sert, chiffrer de nouveau en un seul lot sans que le texte en clair revienne (*Ephemeral*), les liens de remplacement, la rotation automatique, *Quantum Safe*, et si *Protect Stop Date* et *Set Constraints* sont appliqués, et où est gardée l'*Application Specific Information* que `kmipkit-agility` écrit dans chaque objet (deux instances, un texte long, les attributs communs d'une paire de clés, *Register*, *Re-key*)"
 
 #: verifications/go/README.md
 msgid "The package of crypto-agility, `bindings/go-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures and certificates ([what these rows are](1))"
@@ -6487,67 +6487,67 @@ msgstr "Le paquet de crypto-agilité, `bindings/go-agility`, avec le serveur : 
 
 #: verifications/go/README.md
 msgid "The columns of a database (the package `sqlfield`), the blind index, and a secret of a configuration"
-msgstr ""
+msgstr "Les colonnes d'une base de données (le paquet `sqlfield`), l'index aveugle, et un secret d'une configuration"
 
 #: verifications/go/README.md
 msgid "A key of the server as a `crypto.Signer` and a `crypto.Decrypter`: signatures, RSA-OAEP, a certificate request and a TLS server; and the keys of tokens over a change"
-msgstr ""
+msgstr "Une clé du serveur comme un `crypto.Signer` et un `crypto.Decrypter` : des signatures, RSA-OAEP, une demande de certificat et un serveur TLS ; et les clés des jetons à travers un changement"
 
 #: verifications/go/README.md
 msgid "A check is a function `func(s *session) bool` given to `s.check`. A step that fails records why and returns false, and the check returns false in turn. `s.send(step, request, response)` sends with the way of the attempt (standard or flexible) and records a refusal; objects the check creates are tracked by the session and destroyed when the attempt ends. The program runs on one OS thread (`runtime.LockOSThread`), because OpenSSL keeps its errors per thread."
-msgstr ""
+msgstr "Un contrôle est une fonction `func(s *session) bool` donnée à `s.check`. Une étape qui échoue enregistre pourquoi et renvoie false, et le contrôle renvoie false à son tour. `s.send(step, request, response)` envoie selon la façon de la tentative (standard ou souple) et enregistre un refus ; les objets que le contrôle crée sont suivis par la session et détruits quand la tentative finit. Le programme s'exécute sur un seul thread du système (`runtime.LockOSThread`), parce qu'OpenSSL garde ses erreurs par thread."
 
 #: verifications/go/README.md
 msgid "The catalogue is the same, check for check, and so are the outcomes: against Cosmian KMS 5.30.0, in KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS, the report has the numbers of the Rust and C reports in every configuration. Its text is that of the C battery's report, line for line, but for the dates and random bytes the server returns; with the Rust one it differs where the C battery's does, because both are on the C ABI:"
-msgstr ""
+msgstr "Le catalogue est le même, contrôle par contrôle, et les résultats aussi : avec Cosmian KMS 5.30.0, en KMIP 2.0 et 2.1 sur TTLV/TLS, TTLV/HTTPS et JSON/HTTPS, le rapport a les nombres de ceux de Rust et de C dans chaque configuration. Son texte est celui du rapport de la batterie de tests en C, ligne à ligne, sauf les dates et les octets aléatoires que le serveur renvoie ; avec celui de Rust, il diffère là où diffère celui de C, parce que les deux sont sur l'ABI C :"
 
 #: verifications/go/README.md
 msgid "**Notes that print a value** show it as the library describes it (`State: Active`), not as Rust's `Debug` does (`State(Known(Active))`)."
-msgstr ""
+msgstr "**Les notes qui affichent une valeur** la montrent comme la décrit la bibliothèque (`State: Active`), et non comme le fait le `Debug` de Rust (`State(Known(Active))`)."
 
 #: verifications/go/README.md
 msgid "**A batch.** Adding a request to a batch cannot fail in Go (a batch is Go values until it is sent), so a request the library cannot write is refused when the batch is sent; the step and the outcome are the same."
-msgstr ""
+msgstr "**Un lot.** Ajouter une requête à un lot ne peut pas échouer en Go (un lot est fait de valeurs Go jusqu'à son envoi) : une requête que la bibliothèque ne peut pas écrire est donc refusée à l'envoi du lot ; l'étape et le résultat sont les mêmes."
 
 #: verifications/go/README.md
 msgid "Cosmian KMS 5.30.0; KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS; masks written by name by default, and when both ways fail the flexible way's outcome recorded"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 ; KMIP 2.0 et 2.1 sur TTLV/TLS, TTLV/HTTPS et JSON/HTTPS ; masques écrits par leur nom par défaut et, quand les deux façons échouent, résultat de la façon souple enregistré"
 
 #: verifications/go/README.md
 msgid "The counts of every configuration are those of the Rust and C batteries (3216 checks: 1662 pass, 736 pass only the flexible way, 416 refused, 4 library errors, 311 wrong results, 87 not in the version, 0 transport errors). The report differs from the C one only in the lines naming the program and the values the server makes anew in each run (dates, random bytes). [The report published now](1) is of a later run, with more checks."
-msgstr ""
+msgstr "Les comptes de chaque configuration sont ceux des batteries de tests en Rust et en C (3216 contrôles : 1662 réussissent, 736 réussissent seulement de la façon souple, 416 refusés, 4 erreurs de la bibliothèque, 311 résultats incorrects, 87 pas dans la version, 0 erreur de transport). Le rapport ne diffère de celui de C que par les lignes qui nomment le programme et les valeurs que le serveur recrée à chaque exécution (dates, octets aléatoires). [Le rapport publié maintenant](1) est d'une exécution ultérieure, avec plus de contrôles."
 
 #: verifications/node/README.md
 msgid "kmipkit-verify-node"
-msgstr ""
+msgstr "kmipkit-verify-node"
 
 #: verifications/node/README.md
 msgid "The verification battery of KMIPKit, written in TypeScript on the package `kmipkit` ([`bindings/node`](1)) and, for crypto-agility, `kmipkit-agility` ([`bindings/node-agility`](2)). It is the counterpart of [`verifications/rust`](3) and [`verifications/c`](4): the same command line, the same claims files ([`verifications/claims`](5)), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](6)."
-msgstr ""
+msgstr "La batterie de tests de vérification de KMIPKit, écrite en TypeScript sur le paquet `kmipkit` ([`bindings/node`](1)) et, pour la crypto-agilité, `kmipkit-agility` ([`bindings/node-agility`](2)). C'est l'équivalent de [`verifications/rust`](3) et de [`verifications/c`](4) : la même ligne de commande, les mêmes fichiers de déclarations ([`verifications/claims`](5)), le même catalogue de contrôles et le même rapport, pour que les rapports d'un serveur puissent se comparer ligne à ligne. Ce qu'est la batterie de tests et comment lire son rapport est dans [`../README.md`](6)."
 
 #: verifications/node/README.md
 msgid "Its second purpose is to prove the Node.js package: every check the Rust battery makes with the Rust API is made here with the Node.js one. How the package is used is in its guide, [`docs/node.md`](1); how it finds the library named below, in [install](2)."
-msgstr ""
+msgstr "Son second but est d'éprouver le paquet Node.js : chaque contrôle que la batterie de tests en Rust fait avec l'API Rust est fait ici avec celle de Node.js. Comment le paquet s'utilise est dans son guide, [`docs/node.md`](1) ; comment il trouve la bibliothèque nommée ci-dessous, dans [installer](2)."
 
 #: verifications/node/README.md
 msgid "It needs Node.js 22.18 or later, which runs TypeScript as it is, and the two packages, taken from their folders. What the battery computes on its own side, to compare with what the server answers (a signature the server makes is verified here, a key the server wraps is unwrapped here), it does with `node:crypto`, the OpenSSL of Node.js; the Rust battery uses the `openssl` crate and the C battery OpenSSL for the same. No other package is needed."
-msgstr ""
+msgstr "Elle a besoin de Node.js 22.18 ou ultérieur, qui exécute TypeScript tel quel, et des deux paquets, pris dans leurs dossiers. Ce que la batterie de tests calcule de son côté, pour comparer avec ce que répond le serveur (une signature que fait le serveur est vérifiée ici, une clé que le serveur enveloppe est désenveloppée ici), elle le fait avec `node:crypto`, l'OpenSSL de Node.js ; la batterie de tests en Rust utilise la crate `openssl` et celle en C OpenSSL pour la même chose. Aucun autre paquet n'est nécessaire."
 
 #: verifications/node/README.md
 msgid "If at the end they are not those of before, the program says which there were, and ends with 1. It does not show a value that may say something of somebody: write yours down first, with _Get Constraints_, and _Query_ with _Query Defaults Information_."
-msgstr ""
+msgstr "Si à la fin elles ne sont pas celles d'avant, le programme dit lesquelles il y avait, et finit avec 1. Il ne montre pas une valeur qui peut dire quelque chose de quelqu'un : notez d'abord les vôtres, avec _Get Constraints_, et _Query_ avec _Query Defaults Information_."
 
 #: verifications/node/README.md
 msgid "`--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), left objects on the server, or left it with other constraints or defaults."
-msgstr ""
+msgstr "`--help` liste toutes les options ; ce sont celles de la batterie de tests en Rust, sauf pour ce que seule celle-ci a, et chacune peut aussi venir de l'environnement (`KMIPKIT_INTEROP_<OPTION>`). Le rapport est écrit dans `<output>/<name>-results.md`. Le programme finit avec 0 quand la batterie de tests s'est exécutée, quoi qu'ait répondu le serveur, et avec 1 quand elle n'a pas pu s'exécuter (options incorrectes, pas de connexion), a laissé des objets sur le serveur, ou l'a laissé avec d'autres contraintes ou d'autres valeurs par défaut."
 
 #: verifications/node/README.md
 msgid "Cryptography on this side, with `node:crypto`"
-msgstr ""
+msgstr "La cryptographie de ce côté, avec `node:crypto`"
 
 #: verifications/node/README.md
 msgid "The DER those need: certificates, requests, PKCS#12"
-msgstr ""
+msgstr "Le DER dont ceux-ci ont besoin : certificats, demandes, PKCS#12"
 
 #: verifications/node/README.md
 msgid "Crypto-agility: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (_Ephemeral_), replacement links, automatic rotation, _Quantum Safe_, and whether _Protect Stop Date_ and _Set Constraints_ are applied, and where the _Application Specific Information_ that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, _Register_, _Re-key_)"
@@ -6559,7 +6559,7 @@ msgstr "Le paquet de crypto-agilité, `kmipkit-agility`, avec le serveur : des 
 
 #: verifications/node/README.md
 msgid "Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrapFiles` of a folder, streams, files and data keys used again ([what these rows are](1))"
-msgstr ""
+msgstr "Le chiffrement d'enveloppe avec le serveur : sceller et ouvrir, un octet changé ou un autre contexte refusés, réenvelopper vers une deuxième clé, `rewrapFiles` d'un dossier, des flux, des fichiers et des clés de données réutilisées ([ce que sont ces lignes](1))"
 
 #: verifications/node/README.md
 msgid "The suite `signing`: the keys of tokens over a change, and a key of the KMS as a `KmipKey`. `node:tls` takes no such key: the TLS server is another process, with the PKCS#11 module that `--pkcs11-module` names, and is not run without it"
@@ -6571,7 +6571,7 @@ msgstr ""
 
 #: verifications/node/README.md
 msgid "CI (the `checks` and `verifier` jobs of [`node.yml`](1)) runs these, installs the battery, reads its `--help` and checks that it fails as it should without a server. Against a server it runs [every night](2)."
-msgstr ""
+msgstr "La CI (les tâches `checks` et `verifier` de [`node.yml`](1)) les lance, installe la batterie de tests, lit son `--help` et vérifie qu'elle échoue comme elle le devrait sans serveur. Avec un serveur, elle s'exécute [toutes les nuits](2)."
 
 #: verifications/node/README.md
 msgid "The test server of the repository (`kmipkit-test-server`): KMIP 2.1 over TTLV/TLS, and 2.0 and 3.0 over JSON/HTTPS and XML/HTTPS"
