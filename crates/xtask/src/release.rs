@@ -5,8 +5,10 @@
 //! the process; `docs/decisions/0021-versions-and-releases.md` the reasons.
 //!
 //! - `release versions`: one line per package, `<package> <version> <tag>
-//!   <ready|unreleased>`: `ready` once the changelog has the dated section of
-//!   the version, without which the workflow releases nothing.
+//!   <ready|unreleased|ungathered>`: `ready` once the changelog has the dated
+//!   section of the version, without which the workflow releases nothing, and
+//!   `ungathered` if it has, and a change of the package still waits in
+//!   `docs/changes` (`crate::changelog`).
 //! - `release files ...` and `release plan ...`: the release of GitHub, its
 //!   files, its steps and its text (`crate::one_release`).
 //! - `release branch <name>`: what a branch releases by its name under the
@@ -27,6 +29,7 @@ use std::fs;
 use std::path::Path;
 
 use crate::branches::{self, Branch};
+use crate::changelog;
 
 /// A package with its own version line.
 pub struct Package {
@@ -513,6 +516,16 @@ pub fn check_branch(root: &Path, name: &str) -> Result<String, String> {
                 package.name, package.changelog
             ));
         }
+        let changes = changelog::changes(root).map_err(|wrong| wrong.join("\n"))?;
+        if changelog::waits(&changes, package.changelog) {
+            return Err(format!(
+                "`{name}`: {} {version} is the release of this branch, and a change of it still \
+                 waits in {}: run `cargo xtask changelog gather` and move it to the section of \
+                 the version (docs/releases.md)",
+                package.name,
+                changelog::CHANGES
+            ));
+        }
     }
     Ok(format!("{kind} {} {named}", package.name))
 }
@@ -541,7 +554,7 @@ fn sections(text: &str) -> Vec<(String, String)> {
             found.push((name, String::new()));
         } else if let Some((_, body)) = found.last_mut() {
             // The links at the end of the file are not part of a section.
-            if line.starts_with('[') && line.contains("]: ") {
+            if is_link_definition(line) {
                 continue;
             }
             body.push_str(line);
@@ -552,6 +565,11 @@ fn sections(text: &str) -> Vec<(String, String)> {
         *body = body.trim().to_string();
     }
     found
+}
+
+/// Whether a line of a changelog is one of the links at its end.
+pub(crate) fn is_link_definition(line: &str) -> bool {
+    line.starts_with('[') && line.contains("]: ")
 }
 
 /// Whether the changelog has the section of a release of `version`:
@@ -590,12 +608,15 @@ fn is_day(date: &str) -> bool {
 /// `ready` is the word without which it releases nothing of a package.
 fn versions(root: &Path) -> Result<String, String> {
     let mut out = String::new();
+    let changes = changelog::changes(root).map_err(|wrong| wrong.join("\n"))?;
     for package in &PACKAGES {
         let version = package.version(root)?;
-        let state = if dated(&read(root, package.changelog)?, &version) {
-            "ready"
-        } else {
+        let state = if !dated(&read(root, package.changelog)?, &version) {
             "unreleased"
+        } else if changelog::waits(&changes, package.changelog) {
+            "ungathered"
+        } else {
+            "ready"
         };
         let tag = package.tag(&version);
         out.push_str(&format!("{} {version} {tag} {state}\n", package.name));
@@ -1064,6 +1085,7 @@ fn licenses(root: &Path) -> Vec<String> {
 /// line each.
 pub fn problems(root: &Path) -> Vec<String> {
     let mut found = licenses(root);
+    found.extend(changelog::changes(root).err().unwrap_or_default());
     for package in &PACKAGES {
         let version = match package.version(root) {
             Ok(version) => version,
@@ -1217,7 +1239,10 @@ mod tests {
         for line in versions(&root()).unwrap().lines() {
             let words: Vec<&str> = line.split(' ').collect();
             assert_eq!(words.len(), 4, "{line}");
-            assert!(["ready", "unreleased"].contains(&words[3]), "{line}");
+            assert!(
+                ["ready", "unreleased", "ungathered"].contains(&words[3]),
+                "{line}"
+            );
         }
     }
 
@@ -1386,6 +1411,22 @@ mod tests {
             found.contains("\nrelease=[\"rust\",\"probe\"]\npublish=true\n"),
             "{found}"
         );
+
+        // A change of one that nobody gathered: none is released, for the
+        // others would be without it. Of a package that is not new, it waits.
+        let waiting = next.replace("rust-v0.3.0 ready", "rust-v0.3.0 ungathered");
+        assert!(decide(&waiting, &before, &[]).unwrap().starts_with(nothing));
+        assert!(
+            decide(&waiting, &before, &all)
+                .unwrap()
+                .contains("\nrelease=[]\npublish=false\n")
+        );
+        let rust = [&publish[..], &[("CHOSEN", "rust")]].concat();
+        let error = decide(&waiting, &before, &rust).unwrap_err();
+        assert!(error.contains("changelog gather"), "{error}");
+        let waiting = ready.replace("go/v0.2.0 ready", "go/v0.2.0 ungathered");
+        let found = decide(&waiting, &before, &[]).unwrap();
+        assert!(found.contains("\nrelease=[\"probe\"]\n"), "{found}");
     }
 
     /// A run that was cut after a tag of its commit, before the release says
@@ -1918,6 +1959,15 @@ mod tests {
         );
         let error = check_branch(&unsectioned, "hotfix/rust-0.2.1").unwrap_err();
         assert!(error.contains("no section `## [0.2.1]"), "{error}");
+        // At its version, with a change that nobody gathered.
+        fs::create_dir_all(bumped.join(changelog::CHANGES)).unwrap();
+        let waiting = bumped.join(changelog::CHANGES).join("a.md");
+        fs::write(&waiting, "Fixed: rust\n\n- a\n").unwrap();
+        let error = check_branch(&bumped, "release/rust-0.2.0").unwrap_err();
+        assert!(error.contains("changelog gather"), "{error}");
+        assert!(check_branch(&bumped, "release/rust-0.3.0").is_ok());
+        fs::write(&waiting, "Fixed: go\n\n- a\n").unwrap();
+        assert!(check_branch(&bumped, "release/rust-0.2.0").is_ok());
         // A hotfix cut from the tag of 0.2.0 and not bumped yet.
         assert_eq!(
             check_branch(&bumped, "hotfix/rust-0.2.1"),

@@ -29,6 +29,9 @@ use std::process::Command;
 
 use sha2::{Digest, Sha256};
 
+use crate::changelog;
+use crate::release::PACKAGES;
+
 /// The JSON Schemas the site serves.
 const SCHEMAS: &str = "docs/schemas";
 
@@ -74,6 +77,17 @@ pub(crate) fn run(root: &Path, args: &[String]) -> Result<(), String> {
                 .map_err(|e| format!("cannot create {}: {e}", parent.display()))?;
         }
         fs::copy(root.join(page), &to).map_err(|e| format!("cannot copy {page}: {e}"))?;
+    }
+    // What waits in docs/changes is on the page of each changelog, as gathered.
+    let changes = changelog::changes(root).map_err(|wrong| wrong.join("\n"))?;
+    for file in PACKAGES.iter().map(|package| package.changelog) {
+        if changelog::waits(&changes, file) {
+            let text = fs::read_to_string(root.join(file)).map_err(|e| format!("{file}: {e}"))?;
+            write(
+                &out.join("src").join(file),
+                &changelog::gathered(&text, file, &changes)?,
+            )?;
+        }
     }
     write(&out.join("src/SUMMARY.md"), &summary)?;
     // The JSON Schemas, which editors read at a stable address
@@ -124,7 +138,8 @@ pub(crate) fn run(root: &Path, args: &[String]) -> Result<(), String> {
 
 /// The Markdown files of the repository that are pages of the site: those
 /// git knows of or would add, but not the templates of `.github`, the
-/// instructions of `.claude` for Claude Code, nor the sidebar itself. Sorted, with `/` between components.
+/// instructions of `.claude` for Claude Code, the changes that wait for a
+/// release, nor the sidebar itself. Sorted, with `/` between components.
 fn markdown_files(root: &Path) -> Result<Vec<String>, String> {
     let output = Command::new("git")
         .args([
@@ -152,6 +167,7 @@ fn markdown_files(root: &Path) -> Result<Vec<String>, String> {
         // A file deleted but not yet committed is still listed.
         if path.starts_with(".github/")
             || path.starts_with(".claude/")
+            || path.starts_with(changelog::CHANGES)
             || path == summary
             || !root.join(path).is_file()
         {

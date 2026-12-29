@@ -3,7 +3,7 @@
 //!
 //! `cargo xtask vendor take NUMBER`: from the pull request of a vendor, which
 //! has its `vendor.yaml` and nothing else, the branch that can be merged: the
-//! vendor's commits as they are, and the code, the pages and the changelogs that
+//! vendor's commits as they are, and the code, the pages and the changes that
 //! come from the file, in a commit of the maintainer (docs/vendors.md, "For the
 //! maintainer"). The pull request is data: nothing of it is run, and one with
 //! anything but that file is refused before a branch is made. Nothing is pushed.
@@ -13,6 +13,7 @@ use std::path::Path;
 
 use crate::changelog::{self, git};
 use crate::codegen::Spec;
+use crate::release::PACKAGES;
 use crate::vendors;
 
 pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
@@ -176,15 +177,33 @@ fn take(
     git(root, &["add", "--all"])?;
     let changed = git(root, &["diff", "--cached", "--name-only", "--no-renames"])?;
     let changed: Vec<String> = changed.lines().map(str::to_string).collect();
-    for package in changelog::missing(&changed, &[]) {
-        let path = root.join(package);
-        let text = fs::read_to_string(&path).map_err(|e| format!("{package}: {e}"))?;
-        let line = match package.starts_with("ides/") {
-            true => format!("- A server profile can name {product} as its vendor."),
-            false => format!("- The tags, values and vendor attributes of {product}."),
-        };
-        let text = with_line(&text, &line).ok_or_else(|| format!("{package}: no [Unreleased]"))?;
-        fs::write(&path, text).map_err(|e| format!("{package}: {e}"))?;
+    let missing = changelog::missing(&changed, &[]);
+    let (editors, languages): (Vec<_>, Vec<_>) = PACKAGES
+        .iter()
+        .filter(|package| missing.contains(&package.changelog))
+        .map(|package| package.name)
+        .partition(|name| ["vscode", "jetbrains"].contains(name));
+    let words = short_name.replace('_', "-");
+    for (name, packages, line) in [
+        (
+            format!("vendor-{words}.md"),
+            languages,
+            format!("The tags, values and vendor attributes of {product}."),
+        ),
+        (
+            format!("vendor-{words}-editors.md"),
+            editors,
+            format!("A server profile can name {product} as its vendor."),
+        ),
+    ] {
+        if packages.is_empty() {
+            continue;
+        }
+        let folder = root.join(changelog::CHANGES);
+        let text = format!("Added: {}\n\n- {line}\n", packages.join(", "));
+        fs::create_dir_all(&folder)
+            .and_then(|()| fs::write(folder.join(&name), text))
+            .map_err(|e| format!("{}/{name}: {e}", changelog::CHANGES))?;
     }
     git(root, &["add", "--all"])?;
     let message = format!(
@@ -200,23 +219,6 @@ fn take(
         sent.commits.len()
     );
     Ok(())
-}
-
-/// The changelog with a line more in what was added and is not released.
-fn with_line(text: &str, line: &str) -> Option<String> {
-    const UNRELEASED: &str = "\n## [Unreleased]\n";
-    const ADDED: &str = "\n### Added\n\n";
-    let start = text.find(UNRELEASED)? + UNRELEASED.len();
-    let end = text[start..]
-        .find("\n## ")
-        .map_or(text.len(), |at| start + at);
-    Some(match text[start..end].find(ADDED) {
-        Some(at) => {
-            let at = start + at + ADDED.len();
-            format!("{}{line}\n{}", &text[..at], &text[at..])
-        }
-        None => format!("{}{ADDED}{line}\n{}", &text[..start], &text[start..]),
-    })
 }
 
 #[cfg(test)]
@@ -247,7 +249,7 @@ mod tests {
                 repository.git(&["config", key, value]);
             }
             repository.git(&["remote", "add", "origin", "."]);
-            // The specification, and a changelog of each package of a language.
+            // The specification.
             let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../spec");
             for version in ["2.0", "2.1", "3.0"] {
                 for table in ["tags.csv", "enumerations.csv", "masks.csv"] {
@@ -265,10 +267,6 @@ mod tests {
                 repository.write(&format!("spec/{table}"), &text);
             }
             repository.write("vendors/README.md", "The format.\n");
-            repository.write(
-                "crates/kmipkit/CHANGELOG.md",
-                "# Changelog\n\n## [Unreleased]\n\n## [1.5.0]\n\n### Added\n\n- Old.\n",
-            );
             repository.git(&["add", "."]);
             repository.git(&["commit", "-q", "-m", "First"]);
             repository
@@ -410,11 +408,10 @@ mod tests {
             "feature/vendor-acme-kms"
         );
         assert_eq!(repository.git(&["status", "--porcelain"]), "");
-        let changelog = fs::read_to_string(repository.0.join("crates/kmipkit/CHANGELOG.md"));
+        let change = fs::read_to_string(repository.0.join("docs/changes/vendor-acme-kms.md"));
         assert_eq!(
-            changelog.unwrap(),
-            "# Changelog\n\n## [Unreleased]\n\n### Added\n\n- The tags, values and vendor attributes \
-             of Acme KMS.\n\n## [1.5.0]\n\n### Added\n\n- Old.\n"
+            change.unwrap(),
+            "Added: rust\n\n- The tags, values and vendor attributes of Acme KMS.\n"
         );
     }
 }

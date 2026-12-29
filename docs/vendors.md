@@ -374,7 +374,7 @@ sign-off of its author, and says what to answer to the vendor. Then, in a branch
 1. it puts the vendor's commits, with their author and their sign-off;
 2. it makes the code of the eight languages, and the table of
    [what is included](#what-is-included);
-3. it adds the line of each changelog, and commits all that, signed off by you.
+3. it writes the change for the changelogs in `docs/changes`, and commits all that, signed off by you.
 
 It pushes nothing. What it prints at the end is what is left: to push the branch and to
 open the pull request, which closes the vendor's.

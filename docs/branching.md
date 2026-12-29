@@ -60,7 +60,7 @@ released yet.
 ```sh
 git switch main && git pull
 git switch -c feature/locate-by-digest
-# ... the change, with its tests, its documentation in every language, its changelog lines
+# ... the change, with its tests, its documentation in every language, its file in docs/changes
 git commit -s                                  # -s: the sign-off, below
 git push -u origin feature/locate-by-digest    # or to your fork
 gh pr create --base main                       # or on GitHub's page
@@ -80,7 +80,7 @@ gh pr create --base main                       # or on GitHub's page
   ([vendors](vendors.md#what-happens-next)).
 - **One subject per pull request.** What it must contain is the checklist
   of its template: tests, the documentation of every language it touches,
-  a line in the changelog of each package it changes, no protocol number
+  [a file in `docs/changes`](releases.md#writing-down-a-change) for the changelogs, no protocol number
   typed by hand ([CONTRIBUTING](../CONTRIBUTING.md#hard-rules)).
 - **The sign-off.** Every commit ends with
   `Signed-off-by: Your Name <your@address>`, the address of the commit's
@@ -141,7 +141,8 @@ flowchart LR
    version.
 3. **The release is its last commit**, as on `main`: the version bumped
    to 0.2.0 in [the package's file](releases.md#each-package-has-its-own-version)
-   and the lines of *Unreleased* moved under `## [0.2.0] - <date>` in its
+   and the changes of `docs/changes` gathered (`cargo xtask changelog gather`)
+   and moved with the lines of *Unreleased* under `## [0.2.0] - <date>` in its
    changelog, nothing else. When CI, Java, C#, C++, Python, Go, Node and Dependencies
    have passed on it, the release workflow makes the tag `rust-v0.2.0` and
    [the GitHub release](releases.md#one-release-for-every-package), then publishes to the registry after the
@@ -286,7 +287,7 @@ tree, and prints it:
 
 | Name | Passes when | Prints |
 |---|---|---|
-| `release/<package>-X.Y.Z`, `hotfix/<package>-X.Y.Z` | The package is not past X.Y.Z; once at X.Y.Z (the release), its changelog has `## [X.Y.Z]`. | `release rust 0.2.0`, `hotfix c 0.1.1` |
+| `release/<package>-X.Y.Z`, `hotfix/<package>-X.Y.Z` | The package is not past X.Y.Z; once at X.Y.Z (the release), its changelog has `## [X.Y.Z]` and none of its changes waits in `docs/changes`. | `release rust 0.2.0`, `hotfix c 0.1.1` |
 | `release/<any other name>` | Every package released before has the section of its version in its changelog. | `coordinated` |
 | A `release/` or `hotfix/` name of another form | Never: `release/rust-0.2`, `hotfix/urgent`, `hotfix/c-0.2.0` (not a PATCH) | |
 | Anything else | Always | `none` |
