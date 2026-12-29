@@ -2059,55 +2059,55 @@ msgstr "`NewDeleteAttributeRequest(id, attribute)` und `WithAttributeReference(a
 
 #: docs/go/shortcuts.md
 msgid "`WithFirstPart` and `WithLastPart` set `InitIndicator` and `FinalIndicator` to true."
-msgstr ""
+msgstr "`WithFirstPart` und `WithLastPart` setzen `InitIndicator` und `FinalIndicator` auf true."
 
 #: docs/go/shortcuts.md
 msgid "A list of attributes no option adds to stays `nil`, as in the request form: a *Locate* without options finds every object; a *Re-key* without them sends no attributes."
-msgstr ""
+msgstr "Eine Attributliste, der keine Option etwas hinzufügt, bleibt `nil`, wie in der Anfrageform: Ein *Locate* ohne Optionen findet jedes Objekt; ein *Re-key* ohne sie sendet keine Attribute."
 
 #: docs/go/shortcuts.md
 msgid "A tag and the name of a vendor attribute, in one request and the next:"
-msgstr ""
+msgstr "Ein Tag und der Name eines Herstellerattributs, in einer Anfrage und der nächsten:"
 
 #: docs/go/shortcuts.md
 msgid "A batch, the asynchronous pool, validating and previewing"
-msgstr ""
+msgstr "Ein Batch, der asynchrone Pool, Prüfen und Vorschau"
 
 #: docs/go/shortcuts.md
 msgid "A constructor's request is a request: it goes wherever one goes."
-msgstr ""
+msgstr "Die Anfrage eines Konstruktors ist eine Anfrage: Sie geht überallhin, wohin eine geht."
 
 #: docs/go/shortcuts.md
 msgid "`ValidateRequest` and `PreviewRequest` are methods of a `Pool` and of an `AsyncPool` too, with the same arguments: they need no connection, and none sends anything ([pools](1)). An `AsyncPool` has the methods of the shortcuts too: `pool.CreateAESKey(ctx, 256, ...)` waits for the answer while the pool's thread carries the request ([the asynchronous pool](2))."
-msgstr ""
+msgstr "`ValidateRequest` und `PreviewRequest` sind auch Methoden eines `Pool` und eines `AsyncPool`, mit denselben Argumenten: Sie brauchen keine Verbindung, und keine sendet etwas ([Pools](1)). Auch die Methoden der Kurzformen hat ein `AsyncPool`: `pool.CreateAESKey(ctx, 256, ...)` wartet auf die Antwort, während der Thread des Pools die Anfrage ausführt ([der asynchrone Pool](2))."
 
 #: docs/go/shortcuts.md
 msgid "Settings of a call"
-msgstr ""
+msgstr "Einstellungen eines Aufrufs"
 
 #: docs/go/shortcuts.md
 msgid "What a request is sent with besides its fields (the *Asynchronous Indicator*, a vendor's field, how its JSON or XML is written, Rust's `.asynchronous(...)`, `.extension_field(...)`, `.mask_names(...)`) is a `*kmipkit.CallOptions`, given to `SendWith` with the request the shortcut built ([more than the fields](1)):"
-msgstr ""
+msgstr "Womit eine Anfrage außer ihren Feldern gesendet wird (der *Asynchronous Indicator*, das Feld eines Herstellers, wie ihr JSON oder XML geschrieben wird, `.asynchronous(...)`, `.extension_field(...)`, `.mask_names(...)` von Rust), ist `*kmipkit.CallOptions`, das `SendWith` mit der von der Kurzform gebauten Anfrage gegeben wird ([mehr als die Felder](1)):"
 
 #: docs/go/shortcuts.md
 msgid "`CreateAESKey` and `CreateSymmetricKey` send with nothing more; for a setting, send their request, `NewAESKeyRequest(...)`, with `SendWith`."
-msgstr ""
+msgstr "`CreateAESKey` und `CreateSymmetricKey` senden mit nichts weiter; für eine Einstellung senden Sie ihre Anfrage, `NewAESKeyRequest(...)`, mit `SendWith`."
 
 #: docs/go/shortcuts.md
 msgid "The constructor returns the request struct, whose every field can be set before it is sent: Rust's `.with(|request| ...)`. The request form, the struct written whole, is the other way ([the request form](1))."
-msgstr ""
+msgstr "Der Konstruktor gibt das Anfrage-Struct zurück, von dem sich jedes Feld vor dem Senden setzen lässt: `.with(|request| ...)` von Rust. Die Anfrageform, das ganz geschriebene Struct, ist der andere Weg ([die Anfrageform](1))."
 
 #: docs/go/shortcuts.md
 msgid "`bindings/go/shortcuts_test.go`, against the test server of the repository: every start with every option, compared with the request form both as a Go value and as the message each would send; each sent to the server, with a round trip for each it carries out (*Create*, *Register*, *Get*, *Get Attributes*, *Locate* by name, *Activate*, *Revoke*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Encrypt* and *Decrypt*), *Re-key Key Pair* refused for a key that is of no pair, and the others (*Create Key Pair*, *Certify*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*) read and refused as not supported; a batch, a `Pool` (with its `ValidateRequest` and `PreviewRequest`) and an `AsyncPool` (`shortcuts_async_test.go`); that every start of [shortcuts.md](1) marked \"all\" is in the package, with its Rust name in its documentation and a row in this page; and that options given to requests they do not refine do not compile. `go doc` shows each constructor and option with the Rust call it is:"
-msgstr ""
+msgstr "`bindings/go/shortcuts_test.go`, gegen den Testserver des Repositorys: jeder Anfang mit jeder Option, mit der Anfrageform verglichen, als Go-Wert und als die Nachricht, die jede senden würde; jeder an den Server gesendet, mit einem Hin und Zurück für jeden, den er ausführt (*Create*, *Register*, *Get*, *Get Attributes*, *Locate* nach Namen, *Activate*, *Revoke*, *Destroy*, *Add*, *Set*, *Modify* und *Delete Attribute*, *Re-key*, *Encrypt* und *Decrypt*), *Re-key Key Pair* abgelehnt bei einem Schlüssel, der zu keinem Paar gehört, und die anderen (*Create Key Pair*, *Certify*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*) gelesen und als nicht unterstützt abgelehnt; ein Batch, ein `Pool` (mit seinem `ValidateRequest` und `PreviewRequest`) und ein `AsyncPool` (`shortcuts_async_test.go`); dass jeder in [shortcuts.md](1) mit „all“ gekennzeichnete Anfang im Paket ist, mit seinem Rust-Namen in seiner Dokumentation und einer Zeile auf dieser Seite; und dass Optionen, die Anfragen gegeben werden, die sie nicht ergänzen, nicht kompilieren. `go doc` zeigt jeden Konstruktor und jede Option mit dem Rust-Aufruf, der sie sind:"
 
 #: docs/go/keys.md
 msgid "Part of the [Go guide](1). What a program does with the objects on a server: creates them, finds them, changes their attributes, puts them in use and retires them, stores keys it already has and takes keys out, and has certificates issued. The programs are [`key_lifecycle`](2), [`wrap_export`](3) and [`certificate`](4). The requests are written with the [shortcuts](5) (Rust's calls: `client.CreateAESKey` is `client.create_aes_key`); each is also a struct that can be written whole, [the request form](6), for the fields no shortcut covers."
-msgstr ""
+msgstr "Teil der [Go-Anleitung](1). Was ein Programm mit den Objekten auf einem Server tut: sie erzeugen, finden, ihre Attribute ändern, sie in Verwendung nehmen und außer Betrieb nehmen, schon vorhandene Schlüssel speichern und Schlüssel herausholen und Zertifikate ausstellen lassen. Die Programme sind [`key_lifecycle`](2), [`wrap_export`](3) und [`certificate`](4). Die Anfragen sind mit den [Kurzformen](5) geschrieben (den Aufrufen von Rust: `client.CreateAESKey` ist `client.create_aes_key`); jede ist auch ein Struct, das sich ganz schreiben lässt, [die Anfrageform](6), für die Felder, die keine Kurzform abdeckt."
 
 #: docs/go/keys.md
 msgid "A key on a KMIP server has a state. It is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP leaves a key that has been re-keyed in the state it had. Some servers leave it Deactivated (Cosmian KMS 5.30.0 does), and then it can be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(ctx, id, reason)` does the right thing in every state (below)."
-msgstr ""
+msgstr "Ein Schlüssel auf einem KMIP-Server hat einen Zustand. Er wird *Pre-Active* erzeugt (noch kann ihn niemand verwenden), wird *Active* und wird widerrufen (*Deactivated* oder *Compromised*), wenn er außer Betrieb genommen wird. KMIP vernichtet ein Objekt nur im Zustand Pre-Active oder Deactivated (KMIP 2.1 §6.1.15), und eines im Zustand Compromised wird Destroyed Compromised (das Zustandsmodell, §4.57), ein Schlüssel im Zustand Active wird also zuerst aus der Verwendung genommen (*Revoke* oder in KMIP 3.0 *Deactivate*): Das funktioniert mit jedem Server. Die Bibliothek prüft den Zustand nicht; der Server tut es. Ein Server setzt die Regel vielleicht nicht durch; Cosmian KMS 5.30.0 tut es (es lehnt mit *Wrong Key Lifecycle State* ab, in der [Verifikation](1)). KMIP lässt einen Schlüssel nach einem Re-key in dem Zustand, den er hatte. Manche Server lassen ihn im Zustand Deactivated (Cosmian KMS 5.30.0 tut es), und dann lässt er sich vernichten, ohne ihn zu widerrufen. Cosmian KMS 5.30.0 weigert sich auch, einen Schlüssel zu widerrufen, der noch Pre-Active ist, es sei denn, der Grund ist eine Kompromittierung. `client.Retire(ctx, id, reason)` tut in jedem Zustand das Richtige (unten)."
 
 #: docs/go/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate`), which 2.0 and 2.1 do not have. `client.Retire` sends the one that is due in the version of the connection."
@@ -2119,135 +2119,135 @@ msgstr "Cosmian KMS 5.30.0 lehnt ein *Get* eines Schlüssels im Zustand Deactiva
 
 #: docs/go/keys.md
 msgid "`client.Retire` is a convenience of this library over standard operations, not an operation of KMIP: *Get Attributes* of the object's *State* (only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say), *Revoke* only if the state is *Active* (in KMIP 3.0, *Deactivate* unless the reason is a compromise), and *Destroy*, each in a message of its own. `kmipkit.WithState(kmipkit.StateDeactivated)` gives the state the program knows and saves the *Get Attributes*. The first request that fails is the error, and what was done stays done ([retiring an object](1))."
-msgstr ""
+msgstr "`client.Retire` ist eine Bequemlichkeit dieser Bibliothek über Operationen des Standards, keine Operation von KMIP: *Get Attributes* des *State* des Objekts (nur der Zustand wird gelesen: Ein Attribut der Antwort, das die Bibliothek nicht lesen kann, wird beiseitegelegt, was auch immer die Optionen sagen), *Revoke* nur, wenn der Zustand *Active* ist (in KMIP 3.0 *Deactivate*, es sei denn, der Grund ist eine Kompromittierung), und *Destroy*, jede in einer eigenen Nachricht. `kmipkit.WithState(kmipkit.StateDeactivated)` gibt den Zustand an, den das Programm kennt, und spart das *Get Attributes*. Die erste Anfrage, die fehlschlägt, ist der Fehler, und was getan wurde, bleibt getan ([ein Objekt außer Betrieb nehmen](1))."
 
 #: docs/go/keys.md
 msgid "The other operations of an object's life: *Archive* and *Recover* move it to and from storage the server keeps apart, *Obliterate* (KMIP 3.0) removes even its record, *Check* asks whether it may be used for something, and *Obtain Lease* asks for a lease to use it. All are methods with the same shape, written with the request form as they have no shortcut ([every operation](1)). A key that was compromised is revoked with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened, `kmipkit.WithCompromisedAt(seconds)`."
-msgstr ""
+msgstr "Die anderen Operationen aus dem Leben eines Objekts: *Archive* und *Recover* verschieben es in einen Speicher, den der Server getrennt hält, und zurück, *Obliterate* (KMIP 3.0) entfernt sogar seinen Eintrag, *Check* fragt, ob es für etwas verwendet werden darf, und *Obtain Lease* bittet um eine Lease, um es zu verwenden. Alle sind Methoden derselben Gestalt, in der Anfrageform geschrieben, da sie keine Kurzform haben ([jede Operation](1)). Ein kompromittierter Schlüssel wird mit `kmipkit.RevocationReasonCodeKeyCompromise` widerrufen und mit dem Datum, an dem es geschah, `kmipkit.WithCompromisedAt(seconds)`."
 
 #: docs/go/keys.md
 msgid "A key pair is created in one request, with attributes for both halves and for each: the algorithm and the length, and `WithAttribute`, go in the common attributes; `WithKeyPairName(private, public)`, `WithKeyPairUsage(private, public)`, `WithPrivateKeyAttribute` and `WithPublicKeyAttribute` in those of one key. In KMIP a name is of one object only, so each key has its own:"
-msgstr ""
+msgstr "Ein Schlüsselpaar wird in einer Anfrage erzeugt, mit Attributen für beide Hälften und für jede einzelne: Der Algorithmus, die Länge und `WithAttribute` kommen in die gemeinsamen Attribute; `WithKeyPairName(private, public)`, `WithKeyPairUsage(private, public)`, `WithPrivateKeyAttribute` und `WithPublicKeyAttribute` in die eines einzelnen Schlüssels. In KMIP gehört ein Name nur zu einem Objekt, also hat jeder Schlüssel seinen eigenen:"
 
 #: docs/go/keys.md
 msgid "An elliptic-curve pair names its curve too (`kmipkit.WithAttribute(kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item())` with `CryptographicAlgorithmECDSA` or `CryptographicAlgorithmEC`); *Re-key Key Pair* rotates a pair, `kmipkit.NewReKeyKeyPairRequest(privateKey)`. A secret that is not a key (a password, a seed) is a *Secret Data* object, and which algorithms and lengths a server makes is the server's to say (*Query*, or its documentation)."
-msgstr ""
+msgstr "Ein Paar auf einer elliptischen Kurve nennt auch seine Kurve (`kmipkit.WithAttribute(kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item())` mit `CryptographicAlgorithmECDSA` oder `CryptographicAlgorithmEC`); *Re-key Key Pair* rotiert ein Paar, `kmipkit.NewReKeyKeyPairRequest(privateKey)`. Ein Geheimnis, das kein Schlüssel ist (ein Passwort, ein Seed), ist ein *Secret Data*-Objekt, und welche Algorithmen und Längen ein Server erzeugt, sagt der Server (*Query* oder seine Dokumentation)."
 
 #: docs/go/keys.md
 msgid "Every object has attributes: some the server sets (*State*, *Initial Date*, *Unique Identifier*), some the client gives when it creates the object, and some the client may change later."
-msgstr ""
+msgstr "Jedes Objekt hat Attribute: einige setzt der Server (*State*, *Initial Date*, *Unique Identifier*), einige gibt der Client beim Erzeugen des Objekts an, und einige darf der Client später ändern."
 
 #: docs/go/keys.md
 msgid "Changing them, one per request:"
-msgstr ""
+msgstr "Sie ändern, eines je Anfrage:"
 
 #: docs/go/keys.md
 msgid "Which attributes a client may set, and on which objects, is the specification's (and then the server's) rule: an attribute the server sets itself is refused with `ResultReasonPermissionDenied` or `ResultReasonAttributeReadOnly`. *Adjust Attribute* changes a number or a date by an amount; the *Name* of KMIP 3.0 is a text, of 2.x a structure, which `Name`, `AddName` and `Attributes.Name` handle for both."
-msgstr ""
+msgstr "Welche Attribute ein Client setzen darf und an welchen Objekten, ist die Regel der Spezifikation (und dann des Servers): Ein Attribut, das der Server selbst setzt, wird mit `ResultReasonPermissionDenied` oder `ResultReasonAttributeReadOnly` abgelehnt. *Adjust Attribute* ändert eine Zahl oder ein Datum um einen Betrag; der *Name* ist in KMIP 3.0 ein Text, in 2.x eine Struktur, was `Name`, `AddName` und `Attributes.Name` für beide behandeln."
 
 #: docs/go/keys.md
 msgid "*Locate* takes attributes and returns the identifiers of the objects that have all of them. A program usually keeps the name of a key, not the identifier the server chose:"
-msgstr ""
+msgstr "*Locate* nimmt Attribute und gibt die Kennungen der Objekte zurück, die alle davon haben. Ein Programm bewahrt meist den Namen eines Schlüssels auf, nicht die vom Server gewählte Kennung:"
 
 #: docs/go/keys.md
 msgid "`WithMaximumItems` and `WithOffsetItems` (the fields `MaximumItems` and `OffsetItems`) page through many results; `LocatedItems`, when the server says it, is how many there are in all. An empty result is not an error. How a server matches (a name exactly, a date as a range) is the specification's, and servers differ in what they search by: Cosmian KMS 5.30.0 ignores an attribute it does not index, so a *Locate* by it also finds objects that do not have it ([D12](1)). Check what is found before destroying it."
-msgstr ""
+msgstr "`WithMaximumItems` und `WithOffsetItems` (die Felder `MaximumItems` und `OffsetItems`) blättern durch viele Ergebnisse; `LocatedItems`, wenn der Server es sagt, ist, wie viele es insgesamt gibt. Ein leeres Ergebnis ist kein Fehler. Wie ein Server vergleicht (einen Namen genau, ein Datum als Bereich), sagt die Spezifikation, und Server unterscheiden sich darin, wonach sie suchen: Cosmian KMS 5.30.0 ignoriert ein Attribut, das es nicht indiziert, ein *Locate* danach findet also auch Objekte, die es nicht haben ([D12](1)). Prüfen Sie, was gefunden wurde, bevor Sie es vernichten."
 
 #: docs/go/keys.md
 msgid "Storing a key you have: Register"
-msgstr ""
+msgstr "Einen vorhandenen Schlüssel speichern: Register"
 
 #: docs/go/keys.md
 msgid "The object is the managed object of KMIP: a *Symmetric Key* holds a *Key Block*, which holds the *Key Format Type*, the *Key Value* with the *Key Material*, the algorithm and the length. `SymmetricKey`, `KeyBlock` and the other objects write it as the specification does, the same as the Rust API; their `Item` is the `*Item` the request takes, and a field left out that the object needs (no format, no material) gives nil, which the request then refuses as a required field. The `CryptographicLength` is a pointer: nil is left out, and a 0 is sent. So is the `QLength` of `CryptographicDomainParameters`. The other objects *Register* takes:"
-msgstr ""
+msgstr "Das Objekt ist das verwaltete Objekt von KMIP: Ein *Symmetric Key* enthält einen *Key Block*, der den *Key Format Type*, den *Key Value* mit dem *Key Material*, den Algorithmus und die Länge enthält. `SymmetricKey`, `KeyBlock` und die anderen Objekte schreiben es, wie es die Spezifikation tut, genauso wie die Rust-API; ihr `Item` ist das `*Item`, das die Anfrage nimmt, und ein weggelassenes Feld, das das Objekt braucht (kein Format, kein Material), ergibt nil, was die Anfrage dann als erforderliches Feld ablehnt. Die `CryptographicLength` ist ein Zeiger: nil wird weggelassen, und eine 0 wird gesendet. Ebenso die `QLength` von `CryptographicDomainParameters`. Die anderen Objekte, die *Register* nimmt:"
 
 #: docs/go/keys.md
 msgid "`kmipkit.NewRegisterRequest(object)` takes each and sets the `ObjectType` that goes with it (`ObjectTypePrivateKey`, `ObjectTypePublicKey`, `ObjectTypeSecretData`, `ObjectTypeCertificate`); in the request form, they are `RegisterRequest.Object` and `RegisterRequest.ObjectType`. The other objects (`SplitKey`, `OpaqueObject`, `PGPKey`...) and a key block that is wrapped or transparent are written by their [`ToItem`](1). The C copy of the material is erased when the call returns; the program's own copy is the program's to `Wipe`, and the item's (`Item.Wipe`) too."
-msgstr ""
+msgstr "`kmipkit.NewRegisterRequest(object)` nimmt jedes und setzt den dazugehörigen `ObjectType` (`ObjectTypePrivateKey`, `ObjectTypePublicKey`, `ObjectTypeSecretData`, `ObjectTypeCertificate`); in der Anfrageform sind sie `RegisterRequest.Object` und `RegisterRequest.ObjectType`. Die anderen Objekte (`SplitKey`, `OpaqueObject`, `PGPKey` …) und ein verpackter oder transparenter Key Block werden mit ihrem [`ToItem`](1) geschrieben. Die C-Kopie des Materials wird gelöscht, wenn der Aufruf zurückkehrt; die eigene Kopie des Programms muss das Programm mit `Wipe` löschen, und auch die des Items (`Item.Wipe`)."
 
 #: docs/go/keys.md
 msgid "Taking a key out: Get, wrapped or in the clear"
-msgstr ""
+msgstr "Einen Schlüssel herausholen: Get, verpackt oder im Klartext"
 
 #: docs/go/keys.md
 msgid "`Get` returns the object. In the clear, `ObjectKeyBytes` takes its bytes out, in any format whose material is bytes (Raw, PKCS #8...):"
-msgstr ""
+msgstr "`Get` gibt das Objekt zurück. Im Klartext holt `ObjectKeyBytes` seine Bytes heraus, in jedem Format, dessen Material Bytes sind (Raw, PKCS #8 …):"
 
 #: docs/go/keys.md
 msgid "A server gives a key in the clear only if it is *Extractable* and not *Sensitive*; many keys should never be let out. Wrapped, the server encrypts it with another key it holds first, and the key never leaves in the clear:"
-msgstr ""
+msgstr "Ein Server gibt einen Schlüssel nur dann im Klartext heraus, wenn er *Extractable* und nicht *Sensitive* ist; viele Schlüssel sollten nie herausgelassen werden. Verpackt verschlüsselt ihn der Server zuerst mit einem anderen Schlüssel, den er hält, und der Schlüssel verlässt ihn nie im Klartext:"
 
 #: docs/go/keys.md
 msgid "`kmipkit.WithKeyFormat(...)` asks for another format (`KeyFormatTypePKCS8`, `KeyFormatTypeTransparentSymmetricKey`...); `WithKeyWrapType` and `WithKeyCompression` set the other two fields of *Get* that say how a key comes back. *Export* is *Get* with the attributes of the object besides; *Import* is *Register* of what *Export* gave, on the same or another server, keeping the identifier."
-msgstr ""
+msgstr "`kmipkit.WithKeyFormat(...)` verlangt ein anderes Format (`KeyFormatTypePKCS8`, `KeyFormatTypeTransparentSymmetricKey` …); `WithKeyWrapType` und `WithKeyCompression` setzen die anderen beiden Felder von *Get*, die sagen, wie ein Schlüssel zurückkommt. *Export* ist *Get*, dazu mit den Attributen des Objekts; *Import* ist *Register* dessen, was *Export* geliefert hat, auf demselben oder einem anderen Server, unter Beibehaltung der Kennung."
 
 #: docs/go/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy the function `secret` of this program:"
-msgstr ""
+msgstr "Ein Passwort oder Token, das im KMS liegt und beim Start des Programms gelesen wird: Die Konfiguration enthält seinen Namen (`name=database-password`) oder seinen Unique Identifier. Welchen Regeln es folgt und wie ein Geheimnis geändert wird, steht in [Geheimnisse in der Konfiguration eines Programms](1). Die Funktion nimmt *Secret Data* an und kein anderes Objekt dieser Seite, und sie akzeptiert eines, dessen *State* das KMS nicht angibt. Kopieren Sie die Funktion `secret` dieses Programms:"
 
 #: docs/go/keys.md
 msgid "It gives a `string`, which any library of settings takes: `viper.Set(key, value)`, a field of the structure that `envconfig` or `koanf` filled, the DSN of `sql.Open`. If the secret cannot be read it is an error, and the program should end there: do not go on with an empty password. For a new value, restart the program."
-msgstr ""
+msgstr "Sie liefert einen `string`, den jede Bibliothek für Einstellungen nimmt: `viper.Set(key, value)`, ein Feld der Struktur, die `envconfig` oder `koanf` ausgefüllt hat, der DSN von `sql.Open`. Lässt sich das Geheimnis nicht lesen, ist es ein Fehler, und das Programm sollte dort enden: Machen Sie nicht mit einem leeren Passwort weiter. Für einen neuen Wert starten Sie das Programm neu."
 
 #: docs/go/keys.md
 msgid "A server that is a certificate authority issues certificates for the public keys it holds:"
-msgstr ""
+msgstr "Ein Server, der eine Zertifizierungsstelle ist, stellt Zertifikate für die öffentlichen Schlüssel aus, die er hält:"
 
 #: docs/go/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why `examples/certificate` makes that key with *Certificate Sign*. The DER is what `crypto/x509` reads and `pem.Encode` writes as PEM, as the example does. *Re-certify* renews one. How the subject is given differs between servers: KMIP 2.x has an attribute per field, as above; Cosmian KMS 5.30.0 reads it from a structure of its own ([discrepancy D13](1), [vendor extensions](2)); `examples/certificate` does either."
-msgstr ""
+msgstr "Die Anfrage nennt keine Zertifizierungsstelle, und KMIP überlässt es dann dem Server, welche signiert. Cosmian KMS 5.30.0 signiert mit dem privaten Schlüssel desselben Paars (selbstsigniert), weshalb `examples/certificate` diesen Schlüssel mit *Certificate Sign* erzeugt. Das DER ist, was `crypto/x509` liest und `pem.Encode` als PEM schreibt, wie es das Beispiel tut. *Re-certify* erneuert eines. Wie das Subject angegeben wird, unterscheidet sich zwischen Servern: KMIP 2.x hat ein Attribut je Feld, wie oben; Cosmian KMS 5.30.0 liest es aus einer eigenen Struktur ([Abweichung D13](1), [Herstellererweiterungen](2)); `examples/certificate` tut beides, je nachdem."
 
 #: docs/go/cryptography.md
 msgid "Part of the [Go guide](1). A KMIP server does the cryptography with keys it keeps: the program sends data and gets the result, and never holds the key. The programs are [`encrypt`](2) and [`sign`](3). The requests are written with the [shortcuts](4), Rust's calls: `kmipkit.NewEncryptRequest(key, data, kmipkit.WithIV(iv))` is `client.encrypt(key, data).iv(iv)`."
-msgstr ""
+msgstr "Teil der [Go-Anleitung](1). Ein KMIP-Server macht die Kryptografie mit Schlüsseln, die er behält: Das Programm sendet Daten und bekommt das Ergebnis und hält nie den Schlüssel. Die Programme sind [`encrypt`](2) und [`sign`](3). Die Anfragen sind mit den [Kurzformen](4) geschrieben, den Aufrufen von Rust: `kmipkit.NewEncryptRequest(key, data, kmipkit.WithIV(iv))` ist `client.encrypt(key, data).iv(iv)`."
 
 #: docs/go/cryptography.md
 msgid "Which algorithms, modes and paddings a server does is the server's to say ([what the servers tested do](1)). The examples use AES-GCM and RSA-PSS with SHA-256. The key must be *Active* and its usage mask must allow the operation, or the server refuses with `ResultReasonPermissionDenied`, `ResultReasonIncompatibleCryptographicUsageMask` or a reason of its own."
-msgstr ""
+msgstr "Welche Algorithmen, Modi und Paddings ein Server beherrscht, sagt der Server ([was die getesteten Server können](1)). Die Beispiele verwenden AES-GCM und RSA-PSS mit SHA-256. Der Schlüssel muss *Active* sein, und seine Usage Mask muss die Operation erlauben, sonst lehnt der Server mit `ResultReasonPermissionDenied`, `ResultReasonIncompatibleCryptographicUsageMask` oder einem eigenen Grund ab."
 
 #: docs/go/cryptography.md
 msgid "Nothing here is done by Go's `crypto` packages: the bytes go to the server and come back. Results that may be secret (a plaintext, random bytes) are a `kmipkit.Secret`, which prints as `<redacted>` and is erased by `Wipe` ([secrets](1)). That is on purpose, so that a log line never holds a plaintext; to use the bytes, convert them, and print them only knowing what they are:"
-msgstr ""
+msgstr "Nichts hier machen die `crypto`-Pakete von Go: Die Bytes gehen an den Server und kommen zurück. Ergebnisse, die geheim sein können (ein Klartext, Zufallsbytes), sind ein `kmipkit.Secret`, das als `<redacted>` ausgegeben und von `Wipe` gelöscht wird ([Geheimnisse](1)). Das ist Absicht, damit eine Log-Zeile nie einen Klartext enthält; um die Bytes zu verwenden, wandeln Sie sie um, und geben Sie sie nur aus, wenn Sie wissen, was sie sind:"
 
 #: docs/go/cryptography.md
 msgid "How a key is used is said in its *Cryptographic Parameters*: `kmipkit.CryptographicParameters` has a field for each of the structure's, every one optional (an enumeration left at 0, a number or a Boolean left nil, bytes left nil are not sent), and its `Item` is the `*Item` the requests take, written in the order of the specification. `kmipkit.WithParameters(item)` gives it to any of the six cryptographic requests; kept in a variable, the same option serves *Encrypt* and *Decrypt*."
-msgstr ""
+msgstr "Wie ein Schlüssel verwendet wird, sagen seine *Cryptographic Parameters*: `kmipkit.CryptographicParameters` hat ein Feld für jedes der Struktur, jedes optional (eine bei 0 gelassene Enumeration, eine Zahl oder ein Boolean, die nil gelassen sind, Bytes, die nil gelassen sind, werden nicht gesendet), und sein `Item` ist das `*Item`, das die Anfragen nehmen, in der Reihenfolge der Spezifikation geschrieben. `kmipkit.WithParameters(item)` gibt es einer beliebigen der sechs kryptografischen Anfragen; in einer Variablen aufbewahrt, dient dieselbe Option *Encrypt* und *Decrypt*."
 
 #: docs/go/cryptography.md
 msgid "`RandomIV` asks the server to make the IV, and the answer has it. Without that, and without an IV in the request, Utimaco ESKM 8.54.9 refuses. A program that must choose it gives `kmipkit.WithIV(iv)` to *Encrypt* (the field `IVCounterNonce`). With no `CryptographicParameters`, the server uses those the key was created with, if it has any. A field of KMIP 3.0 (`Deterministic`, `KEMAlgorithm`...) makes a request of an older version fail before it is sent, with `Error.NotInVersion`. `examples/encrypt` does the same, and then shows that decrypting with other additional data is refused: an `*Error` of the kind `StatusServer`, whose text is the server's."
-msgstr ""
+msgstr "`RandomIV` lässt den Server den IV erzeugen, und die Antwort enthält ihn. Ohne das und ohne einen IV in der Anfrage lehnt Utimaco ESKM 8.54.9 ab. Ein Programm, das ihn wählen muss, gibt *Encrypt* `kmipkit.WithIV(iv)` (das Feld `IVCounterNonce`). Ohne `CryptographicParameters` verwendet der Server die, mit denen der Schlüssel erzeugt wurde, wenn er welche hat. Ein Feld von KMIP 3.0 (`Deterministic`, `KEMAlgorithm` …) lässt eine Anfrage einer älteren Version fehlschlagen, bevor sie gesendet wird, mit `Error.NotInVersion`. `examples/encrypt` tut dasselbe und zeigt dann, dass das Entschlüsseln mit anderen zusätzlichen Daten abgelehnt wird: ein `*Error` der Art `StatusServer`, dessen Text der des Servers ist."
 
 #: docs/go/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. The `crypto.Signer` of the library says them by itself ([keys of the platform](1))."
-msgstr ""
+msgstr "Geben Sie die Maske, ihren Hash und den Salt an und nicht nur das Padding: Für das, was fehlt, hat KMIP andere Werte, und die meisten Programme verifizieren diese Signatur nicht. Der `crypto.Signer` der Bibliothek gibt sie von selbst an ([Schlüssel der Plattform](1))."
 
 #: docs/go/cryptography.md
 msgid "A signature that does not match is not an error: the server answers, and `ValidityIndicator` says `ValidityIndicatorInvalid`. The key pair is the one [created with *Create Key Pair*](1): the private key needs `CryptographicUsageMaskSign`, the public key `CryptographicUsageMaskVerify`. The public key can also be fetched with *Get* and used with `crypto/rsa` locally."
-msgstr ""
+msgstr "Eine Signatur, die nicht passt, ist kein Fehler: Der Server antwortet, und `ValidityIndicator` sagt `ValidityIndicatorInvalid`. Das Schlüsselpaar ist das [mit *Create Key Pair* erzeugte](1): Der private Schlüssel braucht `CryptographicUsageMaskSign`, der öffentliche `CryptographicUsageMaskVerify`. Der öffentliche Schlüssel lässt sich auch mit *Get* holen und lokal mit `crypto/rsa` verwenden."
 
 #: docs/go/cryptography.md
 msgid "`DigestedData` instead of `Data` signs a digest the program computed: a field no shortcut covers, set on the request (`request := kmipkit.NewSignRequest(private, nil, pss)`, then `request.DigestedData = digest`)."
-msgstr ""
+msgstr "`DigestedData` anstelle von `Data` signiert einen vom Programm berechneten Hash: ein Feld, das keine Kurzform abdeckt, an der Anfrage gesetzt (`request := kmipkit.NewSignRequest(private, nil, pss)`, dann `request.DigestedData = digest`)."
 
 #: docs/go/cryptography.md
 msgid "The key of a MAC is one created for it (`CryptographicAlgorithmHMACSHA256` and the usage mask bits `CryptographicUsageMaskMACGenerate` and `CryptographicUsageMaskMACVerify`). *RNG Seed* gives the server's generator entropy. KMIP 3.0 adds key encapsulation: `client.Encapsulate` with a public key, and `client.Decapsulate` with the private one."
-msgstr ""
+msgstr "Der Schlüssel eines MAC ist ein dafür erzeugter (`CryptographicAlgorithmHMACSHA256` und die Bits `CryptographicUsageMaskMACGenerate` und `CryptographicUsageMaskMACVerify` der Usage Mask). *RNG Seed* gibt dem Generator des Servers Entropie. KMIP 3.0 ergänzt die Schlüsselkapselung: `client.Encapsulate` mit einem öffentlichen Schlüssel und `client.Decapsulate` mit dem privaten."
 
 #: docs/go/cryptography.md
 msgid "Data that does not fit in one message, or that arrives in parts, is sent in several requests that the server joins. The first says so (`WithFirstPart`); each answer carries a *Correlation Value* that the next request gives back (`WithNextPart`); the last says so too (`WithLastPart`):"
-msgstr ""
+msgstr "Daten, die nicht in eine Nachricht passen oder in Teilen eintreffen, werden in mehreren Anfragen gesendet, die der Server zusammenfügt. Die erste sagt das (`WithFirstPart`); jede Antwort trägt einen *Correlation Value*, den die nächste Anfrage zurückgibt (`WithNextPart`); auch die letzte sagt es (`WithLastPart`):"
 
 #: docs/go/cryptography.md
 msgid "Each response has the ciphertext of what the server could process so far. The same three options refine *Decrypt*, *Sign*, *Signature Verify*, *MAC* and *MAC Verify*; `HashRequest` has the same three fields (`InitIndicator`, `CorrelationValue`, `FinalIndicator`), set in the request form. Not every server streams; a *Query* with `QueryFunctionQueryCapabilities` is where a server says whether it does. The largest message the library reads is a setting, 16 MiB by default ([`MaxMessageSize`](1))."
-msgstr ""
+msgstr "Jede Antwort enthält den Geheimtext dessen, was der Server bis dahin verarbeiten konnte. Dieselben drei Optionen ergänzen *Decrypt*, *Sign*, *Signature Verify*, *MAC* und *MAC Verify*; `HashRequest` hat dieselben drei Felder (`InitIndicator`, `CorrelationValue`, `FinalIndicator`), in der Anfrageform gesetzt. Nicht jeder Server verarbeitet Daten in Teilen; ein *Query* mit `QueryFunctionQueryCapabilities` ist, wo ein Server sagt, ob er es tut. Die größte Nachricht, die die Bibliothek liest, ist eine Einstellung, standardmäßig 16 MiB ([`MaxMessageSize`](1))."
 
 #: docs/go/cryptography.md
 msgid "In a [batch](1), the data of a request can be the result of an earlier one without the program sending it again: `kmipkit.DataOutputOf(...)` and `kmipkit.DataIndex(n)` in place of `DataBytes`, as `PlaceholderID` and `IndexID` are for identifiers. A shortcut takes the data as bytes; for these, set the field of the request it built ([a field no shortcut covers](2)). `DataOutputOf` takes a `kmipkit.Data` (`DataEncrypt`, `DataDecrypt`, `DataHash`...): which output of the earlier request. So that this output does not leave the server either, mark the earlier request ephemeral ([batches](3))."
-msgstr ""
+msgstr "In einem [Batch](1) können die Daten einer Anfrage das Ergebnis einer früheren sein, ohne dass das Programm sie noch einmal sendet: `kmipkit.DataOutputOf(...)` und `kmipkit.DataIndex(n)` anstelle von `DataBytes`, wie `PlaceholderID` und `IndexID` bei Kennungen. Eine Kurzform nimmt die Daten als Bytes; setzen Sie hierfür das Feld der Anfrage, die sie gebaut hat ([ein Feld, das keine Kurzform abdeckt](2)). `DataOutputOf` nimmt ein `kmipkit.Data` (`DataEncrypt`, `DataDecrypt`, `DataHash` …): welche Ausgabe der früheren Anfrage. Damit auch diese Ausgabe den Server nicht verlässt, kennzeichnen Sie die frühere Anfrage als ephemeral ([Batches](3))."
 
 #: docs/go/errors.md
 msgid "Part of the [Go guide](1). Every failure of the library or of the server is a `*kmipkit.Error`, returned as an `error`; the package never panics on a failure of the server or the network. The exceptions are said [below](2)."
-msgstr ""
+msgstr "Teil der [Go-Anleitung](1). Jeder Fehlschlag der Bibliothek oder des Servers ist ein `*kmipkit.Error`, als `error` zurückgegeben; das Paket löst bei einem Fehler des Servers oder des Netzwerks nie eine Panic aus. Die Ausnahmen stehen [unten](2)."
 
 #: docs/go/errors.md
 msgid "**`kmipkit.ErrServer`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`StatusServer`), it is doing it later (`StatusPending`), or it skipped it in a batch (`StatusNotPerformed`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
@@ -2255,11 +2255,11 @@ msgstr "**`kmipkit.ErrServer`**: Der Server hat in KMIP geantwortet, und seine A
 
 #: docs/go/errors.md
 msgid "**`kmipkit.ErrLibrary`**: there is no KMIP answer to act on. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request, a mistake of the program. The message starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`kmipkit.ErrLibrary`**: Es gibt keine KMIP-Antwort, mit der sich etwas anfangen ließe. Jede andere Art: eine Einstellung, das Netzwerk, TLS, ein Timeout, eine Antwort, die kein gültiges KMIP ist, der Pool, die eigene Ablehnung einer Anfrage durch die Bibliothek, ein Fehler des Programms. Die Meldung beginnt mit `KMIPKit: `."
 
 #: docs/go/errors.md
 msgid "`failure.Origin()` says the same as a value, `OriginServer` or `OriginLibrary`, and `Status.Origin()` for a kind alone. Which kind comes from where is the same in every language ([where an error comes from](1)). An error of the context is neither ([below](2))."
-msgstr ""
+msgstr "`failure.Origin()` sagt dasselbe als Wert, `OriginServer` oder `OriginLibrary`, und `Status.Origin()` für eine Art allein. Welche Art woher kommt, ist in jeder Sprache gleich ([woher ein Fehler kommt](1)). Ein Fehler des Kontexts ist keiner von beiden ([unten](2))."
 
 #: docs/go/errors.md
 msgid "Three questions, three fields"
