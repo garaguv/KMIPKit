@@ -1091,7 +1091,7 @@ pub unsafe extern "C" fn kmip_abi_version() -> u32 {
     guard_version(0, || KMIP_ABI_VERSION)
 }
 
-/// The version of the library (`"1.5.0"`), for information: which release
+/// The version of the library (`"1.5.1"`), for information: which release
 /// it is. Whether a program can use it is `kmip_abi_version()`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_library_version() -> *const c_char {

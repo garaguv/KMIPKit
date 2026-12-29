@@ -1201,7 +1201,7 @@ each new version in force in the guards it gives
 
 `store.close()` stops its thread, once a refresh in progress ends; its guards keep
 the policy they have. A listener of the store may close it: nothing is waited for
-there. A store that is dropped goes on while one of its guards, a clone of it or
+there, and it is told no more, not even the rest of the changes of that refresh. A store that is dropped goes on while one of its guards, a clone of it or
 its hook is in use, and ends with the last of them. The client `Source::kmip` makes must not
 have the store's guards as its hook.
 What the store does is logged under `kmipkit::agility` too: versions

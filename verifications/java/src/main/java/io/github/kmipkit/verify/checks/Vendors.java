@@ -24,21 +24,82 @@ public final class Vendors {
     private Vendors() {}
 
     public static void run(Session s) {
+        // [vendor-cosmian/vendor-attribute-tag/set-read-and-located]
+        // The tag of Cosmian KMS is an attribute of a vendor: it is written, read by its name, and
+        // Locate finds the key by its value.
+        // KMIP: Vendor Attribute (4.53 in 2.0, 4.60 in 2.1, 4.70 in 3.0); Locate (6.1.27 in 2.0,
+        // 6.1.28 in 2.1, 6.1.34 in 3.0).
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="AddAttribute"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <NewAttribute>
+        //       <Attribute>
+        //         <VendorIdentification type="TextString" value="cosmian"/>
+        //         <AttributeName type="TextString" value="tag"/>
+        //         <AttributeValue type="TextString" value="[&quot;$NAME_0&quot;]"/>
+        //       </Attribute>
+        //     </NewAttribute>
+        //   </RequestPayload>
         s.check(Area.VENDOR_COSMIAN, "Vendor Attribute: tag", "set, read and located by",
             "Create (AES-256); Add Attribute (the Vendor Attribute); Get Attributes, by its "
                 + "name; Locate, by its value, which must find the key and nothing else",
             Vendors::tagSet);
+        // [vendor-cosmian/vendor-attribute-tag/deleted]
+        // The tag of Cosmian KMS is deleted by its name: it is not read any more, and Locate finds
+        // nothing by it.
+        // KMIP: Vendor Attribute (4.53 in 2.0, 4.60 in 2.1, 4.70 in 3.0); Delete Attribute (6.1.13
+        // in 2.0 and 2.1, 6.1.18 in 3.0).
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="DeleteAttribute"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <AttributeReference>
+        //       <VendorIdentification type="TextString" value="cosmian"/>
+        //       <AttributeName type="TextString" value="tag"/>
+        //     </AttributeReference>
+        //   </RequestPayload>
         s.check(Area.VENDOR_COSMIAN, "Vendor Attribute: tag", "deleted",
             "Create (AES-256); Add Attribute (the Vendor Attribute); Delete Attribute, by its "
                 + "name; Get Attributes, by its name, and Locate, by its value, which must find "
                 + "nothing",
             Vendors::tagDeleted);
+        // [vendor-cosmian/opaque-data-type-vendor]
+        // An object with the type of opaque data of Cosmian KMS is given back the same.
+        // KMIP: Opaque Object (2.3 in 2.0 and 2.1, 2.2.3 in 3.0).
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Register"/>
+        //   <RequestPayload>
+        //     <ObjectType type="Enumeration" value="OpaqueObject"/>
+        //     <Attributes>
+        //       <Name>
+        //         <NameValue type="TextString" value="$NAME_0"/>
+        //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+        //       </Name>
+        //     </Attributes>
+        //     <OpaqueObject>
+        //       <OpaqueDataType type="Enumeration" value="0x80123456"/>
+        //       <OpaqueDataValue type="ByteString" value="(100 bytes)"/>
+        //     </OpaqueObject>
+        //   </RequestPayload>
         s.check(Area.VENDOR_COSMIAN, "Opaque Data Type: Vendor", "100 bytes",
             "Register (Opaque Object, Opaque Data Type 0x80123456); Get", Vendors::opaque);
         record Pair(int algorithm, int bits, int curve) {}
         for (Pair pair : List.of(
                 new Pair(CryptographicAlgorithm.ED25519, 256, Cosmian.RecommendedCurve.CURVE_ED25519),
                 new Pair(CryptographicAlgorithm.ED448, 456, Cosmian.RecommendedCurve.CURVE_ED448))) {
+            // [vendor-cosmian/curve]
+            // The public key says the curve of the pair, with the value that Cosmian KMS adds to
+            // those of KMIP.
+            // It makes 2 checks: Ed25519 | Ed448.
+            // KMIP: Cryptographic Domain Parameters (4.14 in 2.0 and 2.1, 4.16 in 3.0); Recommended
+            // Curve Enumeration (11.44 in 2.0, 11.45 in 2.1, 11.47 in 3.0).
+            // It sends, in KMIP 2.1, for Ed25519:
+            //   <Operation type="Enumeration" value="GetAttributes"/>
+            //   <RequestPayload>
+            //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+            //     <AttributeReference type="Enumeration" value="CryptographicDomainParameters"/>
+            //   </RequestPayload>
             s.check(Area.VENDOR_COSMIAN, "Recommended Curve: Curve Ed25519 and Curve Ed448",
                 Kit.enumName(Tag.CRYPTOGRAPHIC_ALGORITHM, pair.algorithm()),
                 "Create Key Pair; Get Attributes (Cryptographic Domain Parameters) of the public key",

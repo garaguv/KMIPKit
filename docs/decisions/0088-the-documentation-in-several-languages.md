@@ -62,7 +62,8 @@ changed its blocks, code, links and anchors are the same.
 ### What stays in English
 
 In every language, whole: the changelogs, these records, the reports of the servers tested,
-and what is only for people who change KMIPKit (contributing, branches, releases, testing,
+the table of what has passed against them (its rows are the names the programs print), and
+what is only for people who change KMIPKit (contributing, branches, releases, testing,
 code generation, how each library is made). They are long, they change with every version,
 and whoever needs them reads the code, which is in English. They stay in the sidebar of
 every language and lead to the page in English. With them each language would have some

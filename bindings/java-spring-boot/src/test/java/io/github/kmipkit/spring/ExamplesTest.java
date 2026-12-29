@@ -15,17 +15,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import javax.tools.ToolProvider;
+import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 /**
- * The example application (bindings/java-spring-boot/examples) compiles with
- * every warning an error, and runs against the fake server in a Java of its
+ * The example applications (bindings/java-spring-boot/examples) compile with
+ * every warning an error, and each runs against the fake server in a Java of its
  * own, its settings on the command line as a reader gives them.
  */
 class ExamplesTest {
+    private static final Path EXAMPLES = TestServer.repository().resolve("bindings/java-spring-boot/examples");
+
     /** What the fragments of the page take as given. */
     private static final String IMPORTS = """
         import io.github.kmipkit.*;
@@ -63,7 +67,10 @@ class ExamplesTest {
 
     @Test
     void theExampleApplication() throws Exception {
-        assertThat(run("KmipKitExample.java", "example.KmipKitExample"))
+        // The one that `mvn spring-boot:run` starts, as the page says.
+        String main = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(EXAMPLES.resolve("pom.xml").toFile())
+            .getElementsByTagName("mainClass").item(0).getTextContent();
+        assertThat(run(main))
             .contains("the server speaks KMIP [").contains("bytes, opened: hello");
     }
 
@@ -99,7 +106,7 @@ class ExamplesTest {
 
     @Test
     void theFieldEncryptionExample() throws Exception {
-        assertThat(run("fields/FieldEncryptionExample.java", "example.fields.FieldEncryptionExample"))
+        assertThat(run("example.fields.FieldEncryptionExample"))
             .contains("found: ES91 2100 0418 4502 0005 1332").doesNotContain("stored: ES91");
     }
 
@@ -121,23 +128,24 @@ class ExamplesTest {
                     }
                 }
             });
-        assertThat(run("tokens/TokensExample.java", "example.tokens.TokensExample", "--" + port, "--server.port=0",
+        assertThat(run("example.tokens.TokensExample", "--" + port, "--server.port=0",
             "--tokens.private-key=" + keys.get(0), "--tokens.public-keys=" + keys.get(1) + "," + keys.get(3)))
             .contains("the receiver reads: ana");
     }
 
-    /** Compiles an example of bindings/java-spring-boot/examples and runs it against the fake server. */
-    private static String run(String source, String main, String... arguments) throws Exception {
-        Path examples = TestServer.repository().resolve("bindings/java-spring-boot/examples/src/main");
-        // The example's own pom, which this test does not run, can be read.
-        javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
-            .parse(examples.resolve("../../pom.xml").normalize().toFile());
+    /**
+     * Compiles the examples and runs one against the fake server. All of them together, as Maven does: an
+     * application takes for its own what is in the packages below its package.
+     */
+    private static String run(String main, String... arguments) throws Exception {
         Path classes = Files.createTempDirectory("kmipkit-spring-example");
-        int compiled = ToolProvider.getSystemJavaCompiler().run(null, null, null, "-Xlint:all,-processing", "-Werror",
-            "-cp", System.getProperty("java.class.path"), "-d", classes.toString(),
-            examples.resolve("java/example").resolve(source).toString());
-        assertThat(compiled).isZero();
-        Files.copy(examples.resolve("resources/application.yml"), classes.resolve("application.yml"));
+        List<String> compiler = new ArrayList<>(List.of("-Xlint:all,-processing", "-Werror",
+            "-cp", System.getProperty("java.class.path"), "-d", classes.toString()));
+        try (Stream<Path> files = Files.walk(EXAMPLES.resolve("src/main/java"))) {
+            files.map(Path::toString).filter(file -> file.endsWith(".java")).forEach(compiler::add);
+        }
+        assertThat(ToolProvider.getSystemJavaCompiler().run(null, null, null, compiler.toArray(String[]::new))).isZero();
+        Files.copy(EXAMPLES.resolve("src/main/resources/application.yml"), classes.resolve("application.yml"));
 
         TestServer server = TestServer.get();
         String[] key = new String[1];

@@ -71,10 +71,17 @@ fn places(module: &str) -> Result<[(&'static str, String, String, String); 8], S
 fn defined(text: &str) -> (BTreeMap<u32, usize>, BTreeMap<String, usize>) {
     let mut numbers = BTreeMap::new();
     let mut quoted = BTreeMap::new();
+    // A documentation string of Python may have several lines.
+    let mut inside = false;
     for line in text.lines().map(str::trim) {
-        if ["//", "/*", "*", "\"\"\""]
-            .iter()
-            .any(|c| line.starts_with(c))
+        let was_inside = inside;
+        if line.matches("\"\"\"").count() == 1 {
+            inside = !inside;
+        }
+        if was_inside
+            || ["//", "/*", "*", "\"\"\""]
+                .iter()
+                .any(|c| line.starts_with(c))
         {
             continue;
         }
@@ -100,8 +107,8 @@ fn defined(text: &str) -> (BTreeMap<u32, usize>, BTreeMap<String, usize>) {
 /// What `text`, of a language, does not have of the product, or has twice.
 fn problems_of(language: &str, vendor: &Constants, text: &str) -> Vec<String> {
     let mut expected = BTreeMap::new();
-    let tags = vendor.tags.iter().map(|(_, value)| *value);
-    for value in tags.chain(vendor.values.iter().map(|(_, _, value)| *value)) {
+    let tags = vendor.tags.iter().map(|tag| tag.value);
+    for value in tags.chain(vendor.values.iter().map(|(_, value)| value.value)) {
         *expected.entry(value).or_insert(0_usize) += 1;
     }
     let (numbers, quoted) = defined(text);

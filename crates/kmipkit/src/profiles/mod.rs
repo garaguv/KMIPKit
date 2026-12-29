@@ -468,6 +468,10 @@ pub struct LoadError {
     pub key: String,
     /// What is wrong.
     pub message: String,
+    /// What else is wrong, in the order of the file, each with none here.
+    /// Only the table of a vendor says all at once; the text of this error
+    /// has them too, each in a line.
+    pub others: Box<[LoadError]>,
 }
 
 impl fmt::Display for LoadError {
@@ -477,13 +481,19 @@ impl fmt::Display for LoadError {
             write!(f, "{file} ")?;
         }
         f.write_str("was refused: ")?;
-        if self.line > 0 {
-            write!(f, "line {}, column {}: ", self.line, self.column)?;
+        for (index, error) in std::iter::once(self).chain(&self.others).enumerate() {
+            if index > 0 {
+                f.write_str("\n  ")?;
+            }
+            if error.line > 0 {
+                write!(f, "line {}, column {}: ", error.line, error.column)?;
+            }
+            if !error.key.is_empty() {
+                write!(f, "{}: ", error.key)?;
+            }
+            f.write_str(&error.message)?;
         }
-        if !self.key.is_empty() {
-            write!(f, "{}: ", self.key)?;
-        }
-        f.write_str(&self.message)
+        Ok(())
     }
 }
 

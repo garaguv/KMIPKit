@@ -73,7 +73,11 @@ gh pr create --base main                       # or on GitHub's page
   refused; name the branch before proposing the change. A branch with
   another name is renamed (`git branch -m feature/x`,
   `git push -u origin feature/x`) and the pull request opened again from
-  it: a pull request cannot change the branch it comes from.
+  it: a pull request cannot change the branch it comes from. **The file of a
+  vendor alone** (`vendors/<short name>/vendor.yaml`) may come from any
+  branch, `patch-1` too: it is not merged as it is, but taken into a
+  `feature/` branch with the code made from it
+  ([vendors](vendors.md#what-happens-next)).
 - **One subject per pull request.** What it must contain is the checklist
   of its template: tests, the documentation of every language it touches,
   a line in the changelog of each package it changes, no protocol number
@@ -84,7 +88,7 @@ gh pr create --base main                       # or on GitHub's page
   the project's licence: the [Developer Certificate of
   Origin](https://developercertificate.org)
   ([CONTRIBUTING](../CONTRIBUTING.md#signing-off-commits-dco)). The job
-  `sign-off (DCO)` of CI checks every commit of the pull request (except
+  `sign-off (DCO)` checks every commit of the pull request (except
   Dependabot's, which cannot sign off); a
   commit without it is fixed with
   `git rebase --signoff origin/main` and a push with `--force-with-lease`.
@@ -315,6 +319,7 @@ keeps the default separator `/`, which the check needs.
 | `release/<package>-X.Y.Z`, `hotfix/*` | On every push | Releases the branch's package, once at the branch's version |
 | `release/<any other name>` | On every push | Releases every package whose version is new, as `main` |
 | A pull request, into any branch | On every push to it (with no secret, from a fork too), and the check `branch names` | Never |
+| A pull request with one or more `vendors/<short name>/vendor.yaml` and nothing else | None of them: only [`vendors.yml`](../.github/workflows/vendors.yml), which checks the file and compiles what is made from it. The checks `main` requires stay pending, so it cannot be merged | Never |
 | Anything else (`fix/*`, `feature/*`, `chore/*`, `doc/*`) | Only through their pull request, or by hand (`gh workflow run ci.yml --ref <branch>`) | Never (a dry run by hand: [releases](releases.md#making-a-release)) |
 
 Also on a schedule, on `main`: CI, Java, C#, C++, Python, Go, Node, CodeQL and zizmor

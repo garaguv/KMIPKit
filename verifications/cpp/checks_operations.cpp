@@ -237,13 +237,52 @@ void query_base_object(Session& s, const QueryAsked& asked) {
 }
 
 void discovery(Session& s) {
+    // [operations/discover-versions/without-a-list]
+    // The server says every version it has, and that of this connection is one of them.
+    // KMIP: Discover Versions (6.1.16 in 2.0 and 2.1, 6.1.21 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="DiscoverVersions"/>
+    //   <RequestPayload/>
     s.check(
         OP, "Discover Versions", "without a list", "Discover Versions with no Protocol Version",
         discover_without_list);
+    // [operations/discover-versions/with-the-client-s-list]
+    // Asked for three versions, the server answers with those of the three that it has, in its
+    // order of preference, and no other.
+    // KMIP: Discover Versions (6.1.16 in 2.0 and 2.1, 6.1.21 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="DiscoverVersions"/>
+    //   <RequestPayload>
+    //     <ProtocolVersion>
+    //       <ProtocolVersionMajor type="Integer" value="3"/>
+    //       <ProtocolVersionMinor type="Integer" value="0"/>
+    //     </ProtocolVersion>
+    //     <ProtocolVersion>
+    //       <ProtocolVersionMajor type="Integer" value="2"/>
+    //       <ProtocolVersionMinor type="Integer" value="1"/>
+    //     </ProtocolVersion>
+    //     <ProtocolVersion>
+    //       <ProtocolVersionMajor type="Integer" value="2"/>
+    //       <ProtocolVersionMinor type="Integer" value="0"/>
+    //     </ProtocolVersion>
+    //   </RequestPayload>
     s.check(
         OP, "Discover Versions", "with the client's list",
         "Discover Versions with Protocol Version 3.0, 2.1, 2.0", discover_with_list);
 
+    // [operations/query/operations-objects-server]
+    // The server says its operations, its types of object and who it is: none of the three may be
+    // missing.
+    // It makes 2 checks: Query | Server Information.
+    // KMIP: Query (6.1.37 in 2.0, 6.1.40 in 2.1, 6.1.47 in 3.0); Server Information (7.31 in 2.0,
+    // 7.37 in 2.1, 7.38 in 3.0).
+    // It sends, in KMIP 2.1, for Query:
+    //   <Operation type="Enumeration" value="Query"/>
+    //   <RequestPayload>
+    //     <QueryFunction type="Enumeration" value="QueryOperations"/>
+    //     <QueryFunction type="Enumeration" value="QueryObjects"/>
+    //     <QueryFunction type="Enumeration" value="QueryServerInformation"/>
+    //   </RequestPayload>
     s.check(
         OP, "Query", "operations, objects, server information",
         "Query with Query Operations, Query Objects, Query Server Information", query_main);
@@ -253,17 +292,55 @@ void discovery(Session& s) {
         const std::string sent = std::format("Query with {}", asked.label);
         // The operation works when the server answers; the base object
         // counts as supported only if the answer carries it.
+        // [operations/query/other-functions]
+        // The server answers each of the other functions of Query. What it answers is looked at in
+        // the base objects.
+        // It makes 11 checks: Query Application Namespaces | Query Extension List | Query Extension
+        // Map | Query Attestation Types | and more.
+        // KMIP: Query (6.1.37 in 2.0, 6.1.40 in 2.1, 6.1.47 in 3.0).
+        // It sends, in KMIP 2.1, for Query Application Namespaces (in the others change
+        // QueryFunction):
+        //   <Operation type="Enumeration" value="Query"/>
+        //   <RequestPayload>
+        //     <QueryFunction type="Enumeration" value="QueryApplicationNamespaces"/>
+        //   </RequestPayload>
         s.check(OP, "Query", asked.label, sent, [&](Session& x) {
             query(x, "Query", {asked.function});
         });
         if (!asked.base_object.empty()) {
+            // [base-objects/of-query]
+            // The answer to that function has the structure it asks for. One of a server that has
+            // nothing to tell of is not run, and is no failure.
+            // It makes 6 checks: Extension Information: returned by Query Extension List |
+            // Extension Information: returned by Query Extension Map | RNG Parameters: returned by
+            // Query RNGs | Validation Information: returned by Query Validations | and more.
+            // KMIP: Query (6.1.37 in 2.0, 6.1.40 in 2.1, 6.1.47 in 3.0).
+            // It sends, in KMIP 2.1, for RNG Parameters: returned by Query RNGs:
+            //   <Operation type="Enumeration" value="Query"/>
+            //   <RequestPayload>
+            //     <QueryFunction type="Enumeration" value="QueryRNGs"/>
+            //   </RequestPayload>
             s.check(
                 AREA_BASE_OBJECT, asked.base_object, std::format("returned by {}", asked.label),
                 sent, [&](Session& x) { query_base_object(x, asked); });
         }
     }
 
+    // [operations/ping/plain]
+    // The server answers a request that has nothing in it.
+    // KMIP: Ping (6.1.36 in 2.1, 6.1.43 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Ping"/>
+    //   <RequestPayload/>
     s.check(OP, "Ping", "plain", "Ping", [&](Session& x) { x.go("Ping", PingRequest{}); });
+    // [operations/log/a-message]
+    // The server takes a line for its log.
+    // KMIP: Log (6.1.28 in 2.0, 6.1.29 in 2.1, 6.1.35 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Log"/>
+    //   <RequestPayload>
+    //     <LogMessage type="TextString" value="kmipkit-interop: a line for the server's log"/>
+    //   </RequestPayload>
     s.check(OP, "Log", "a message", "Log with a Log Message", [&](Session& x) {
         x.go("Log", LogRequest{.log_message = "kmipkit-interop: a line for the server's log"});
     });
@@ -541,64 +618,235 @@ void check_usage_mask(Session& s) {
 }
 
 void life_cycle(Session& s) {
+    // [operations/create/aes-256-symmetric-key]
+    // The server makes an AES key: Get gives 32 bytes, and its State is Pre-Active because no
+    // Activation Date was asked for.
+    // KMIP: Create (6.1.8); State (4.50 in 2.0, 4.57 in 2.1, 4.67 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Create"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         OP, "Create", "AES-256 symmetric key",
         "Create (Symmetric Key, AES, 256, Encrypt|Decrypt, Name); Get; Get Attributes (State)",
         create_aes256);
 
+    // [operations/get/a-deactivated-key]
+    // The server still gives a key that is Deactivated: somebody may have to decrypt what it
+    // encrypted.
+    // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); State (4.50 in 2.0, 4.57 in 2.1, 4.67 in
+    // 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         OP, "Get", "a Deactivated key", "Create; Activate; Revoke (Cessation of Operation), or Deactivate in KMIP 3.0; Get",
         [&](Session& x) {
             get_revoked(x, RevocationReasonCode::CessationOfOperation, State::Deactivated);
         });
+    // [operations/get/a-compromised-key]
+    // The server still gives a key that is Compromised: somebody may have to decrypt what it
+    // encrypted.
+    // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); State (4.50 in 2.0, 4.57 in 2.1, 4.67 in
+    // 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         OP, "Get", "a Compromised key", "Create; Activate; Revoke (Key Compromise); Get",
         [&](Session& x) {
             get_revoked(x, RevocationReasonCode::KeyCompromise, State::Compromised);
         });
 
+    // [operations/activate/a-pre-active-key]
+    // A key that is Pre-Active is Active after it.
+    // KMIP: Activate (6.1.1); State (4.50 in 2.0, 4.57 in 2.1, 4.67 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Activate"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         OP, "Activate", "a Pre-Active key", "Create; Activate; Get Attributes (State)",
         activate_pre_active);
 
+    // [operations/revoke/cessation-of-operation]
+    // An Active key that is revoked because it is no longer used stops being Active: it is
+    // Deactivated in KMIP 2.x, and Compromised in 3.0, which has Deactivate for the other.
+    // KMIP: Revoke (6.1.40 in 2.0, 6.1.44 in 2.1, 6.1.51 in 3.0); Revocation Reason (4.47 in 2.0
+    // and 2.1, 4.53 in 3.0); State (4.50 in 2.0, 4.57 in 2.1, 4.67 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Revoke"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <RevocationReason>
+    //       <RevocationReasonCode type="Enumeration" value="CessationOfOperation"/>
+    //       <RevocationMessage type="TextString" value="kmipkit interoperability test"/>
+    //     </RevocationReason>
+    //   </RequestPayload>
     s.check(
         OP, "Revoke", "Cessation of Operation",
         "Create; Activate; Revoke (Cessation of Operation); Get Attributes (State)",
         revoke_cessation);
+    // [operations/revoke/key-compromise-with-a-compromise]
+    // An Active key that is revoked because somebody else may have it is Compromised, and the
+    // server takes the date since when.
+    // KMIP: Revoke (6.1.40 in 2.0, 6.1.44 in 2.1, 6.1.51 in 3.0); Compromise Occurrence Date
+    // (4.11); State (4.50 in 2.0, 4.57 in 2.1, 4.67 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Revoke"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <RevocationReason>
+    //       <RevocationReasonCode type="Enumeration" value="KeyCompromise"/>
+    //     </RevocationReason>
+    //     <CompromiseOccurrenceDate type="DateTime" value="2023-11-14T22:13:20+00:00"/>
+    //   </RequestPayload>
     s.check(
         OP, "Revoke", "Key Compromise with a Compromise Occurrence Date",
         "Create; Activate; Revoke (Key Compromise, Compromise Occurrence Date); Get Attributes "
         "(State)",
         revoke_compromise_date);
 
+    // [operations/destroy/a-pre-active-key]
+    // After it, Get of the key fails; if the server still has its record, the State is Destroyed.
+    // KMIP: Destroy (6.1.15 in 2.0 and 2.1, 6.1.20 in 3.0); State (4.50 in 2.0, 4.57 in 2.1, 4.67
+    // in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Destroy"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         OP, "Destroy", "a Pre-Active key",
         "Create; Get; Destroy; Get (must fail); Get Attributes (State)", destroy_pre_active);
+    // [operations/destroy/an-active-key-is-refused]
+    // An Active key cannot be destroyed: the server refuses. That is what passes.
+    // KMIP: Destroy (6.1.15 in 2.0 and 2.1, 6.1.20 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Destroy"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         OP, "Destroy", "an Active key is refused", "Create; Activate; Destroy (must fail)",
         destroy_active);
 
+    // [operations/locate/by-name]
+    // Locate by a Name gives the one object that has it.
+    // KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0); Name (4.32 in 2.0 and 2.1, 4.36
+    // in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Locate"/>
+    //   <RequestPayload>
+    //     <Attributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(OP, "Locate", "by Name", "Create with a Name; Locate (Name)", locate_by_name);
+    // [operations/locate/by-several-attributes]
+    // Every attribute has to match: Locate finds the key by four of them, and nothing when any of
+    // the last three has another value.
+    // KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Locate"/>
+    //   <RequestPayload>
+    //     <Attributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //       <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="192"/>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         OP, "Locate", "by several attributes",
         "Create; Locate (Name, Object Type, Cryptographic Algorithm, Cryptographic Length); Locate "
         "(Name and another value of each of the other three in turn, which must find nothing)",
         locate_by_several);
+    // [operations/locate/maximum-items-and-offset-items]
+    // Of three keys, Maximum Items 2 gives two, and Offset Items 2 the one that is left: together,
+    // the three.
+    // KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Locate"/>
+    //   <RequestPayload>
+    //     <MaximumItems type="Integer" value="2"/>
+    //     <Attributes>
+    //       <ApplicationSpecificInformation>
+    //         <ApplicationNamespace type="TextString" value="$NAME_0"/>
+    //         <ApplicationData type="TextString" value="paging"/>
+    //       </ApplicationSpecificInformation>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         OP, "Locate", "Maximum Items and Offset Items",
         "Create three keys with one Application Specific Information; Locate (the attribute) with "
         "Maximum Items 2, then Offset Items 2",
         locate_pages);
+    // [operations/locate/without-maximum-items-the-server-s]
+    // A server that gives fewer objects than it says it found gives others from the Offset Items
+    // on. Located Items is never less than what it gave.
+    // KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Locate"/>
+    //   <RequestPayload>
+    //     <Attributes/>
+    //   </RequestPayload>
     s.check(
         OP, "Locate", "without Maximum Items: the server's own limit, and Offset Items past it",
         "Locate (no attributes, no Maximum Items); if fewer than Located Items came back, Locate "
         "again with Offset Items",
         locate_server_limit);
+    // [operations/locate/by-state]
+    // An Active key is found by its Name and the State Active, and not by the State Pre-Active.
+    // KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0); State (4.50 in 2.0, 4.57 in 2.1,
+    // 4.67 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Locate"/>
+    //   <RequestPayload>
+    //     <Attributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //       <State type="Enumeration" value="Active"/>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         OP, "Locate", "by State",
         "Create; Activate; Locate (Name, State Active), then (Name, State Pre-Active)",
         locate_by_state);
 
+    // [operations/check/cryptographic-usage-mask]
+    // A key that may encrypt passes a Check for Encrypt. For Sign the server refuses, or gives the
+    // mask that is not met and no identifier.
+    // KMIP: Check (6.1.7); Cryptographic Usage Mask (4.17 in 2.0 and 2.1, 4.19 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Check"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicUsageMask type="Integer" value="Encrypt"/>
+    //   </RequestPayload>
     s.check(
         OP, "Check", "Cryptographic Usage Mask",
         "Create (Encrypt|Decrypt); Activate; Check (Encrypt); Check (Sign, must fail, or return a "
@@ -785,6 +1033,34 @@ void import_replace_existing(Session& s) {
 }
 
 void storing(Session& s) {
+    // [operations/register/aes-256-symmetric-key]
+    // Get gives the same bytes that were registered.
+    // It makes 4 checks: Register | Get | Key Block | Key Value.
+    // KMIP: Register (6.1.39 in 2.0, 6.1.43 in 2.1, 6.1.50 in 3.0).
+    // It sends, in KMIP 2.1, for Register:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <SymmetricKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="Raw"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(32 bytes)"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //         <CryptographicLength type="Integer" value="256"/>
+    //       </KeyBlock>
+    //     </SymmetricKey>
+    //   </RequestPayload>
     s.check(
         OP, "Register", "AES-256 symmetric key", "Register (Symmetric Key, Raw key block); Get",
         register_aes256);
@@ -795,29 +1071,176 @@ void storing(Session& s) {
     // Cosmian KMS sends Short Unique Identifier as a Text String, which the
     // library rejects; the second variant reads the response accepting it,
     // to check the rest.
+    // [operations/export/attributes]
+    // Export gives the bytes of the key and its attributes. The second check takes a Short Unique
+    // Identifier that comes as text, which KMIP does not say, so that the rest can be read.
+    // It makes 2 checks: a symmetric key with its attributes, as the library reads it | a symmetric
+    // key with its attributes, accepting a Text String as Short Unique Identifier.
+    // KMIP: Export (6.1.18 in 2.0 and 2.1, 6.1.24 in 3.0); Short Unique Identifier (4.49 in 2.0,
+    // 4.56 in 2.1, 4.62 in 3.0).
+    // It sends, in KMIP 2.1, for a symmetric key with its attributes, as the library reads it:
+    //   <Operation type="Enumeration" value="Export"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         OP, "Export", "a symmetric key with its attributes, as the library reads it",
         "Register (AES-256); Activate; Export", [&](Session& x) { export_symmetric(x, false); });
+    // [operations/export/attributes]
+    // Export gives the bytes of the key and its attributes. The second check takes a Short Unique
+    // Identifier that comes as text, which KMIP does not say, so that the rest can be read.
+    // It makes 2 checks: a symmetric key with its attributes, as the library reads it | a symmetric
+    // key with its attributes, accepting a Text String as Short Unique Identifier.
+    // KMIP: Export (6.1.18 in 2.0 and 2.1, 6.1.24 in 3.0); Short Unique Identifier (4.49 in 2.0,
+    // 4.56 in 2.1, 4.62 in 3.0).
+    // It sends, in KMIP 2.1, for a symmetric key with its attributes, as the library reads it:
+    //   <Operation type="Enumeration" value="Export"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         OP, "Export",
         "a symmetric key with its attributes, accepting a Text String as Short Unique Identifier",
         "Register (AES-256); Activate; Export", [&](Session& x) { export_symmetric(x, true); });
 
+    // [operations/import/what-export-returned-under-a-new]
+    // What Export gave can be imported under an identifier that the client chooses: the new object
+    // has the same bytes, and is Active as the first.
+    // KMIP: Import (6.1.24 in 2.0, 6.1.25 in 2.1, 6.1.31 in 3.0); Export (6.1.18 in 2.0 and 2.1,
+    // 6.1.24 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Import"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$NAME_0"/>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <State type="Enumeration" value="Active"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <ActivationDate type="DateTime" value="$NOW"/>
+    //     </Attributes>
+    //     <SymmetricKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="Raw"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(32 bytes)"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //         <CryptographicLength type="Integer" value="256"/>
+    //       </KeyBlock>
+    //     </SymmetricKey>
+    //   </RequestPayload>
     s.check(
         OP, "Import", "what Export returned, under a new identifier",
         "Register; Export (read accepting a Text String as Short Unique Identifier); Import (new "
         "Unique Identifier, the exported object and attributes); Get; Get Attributes",
         import_exported);
+    // [operations/import/replace-existing]
+    // A second Import over the same identifier is refused without Replace Existing, and with it the
+    // object has the new bytes.
+    // KMIP: Import (6.1.24 in 2.0, 6.1.25 in 2.1, 6.1.31 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Import"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$NAME_0"/>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <ReplaceExisting type="Boolean" value="true"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //     </Attributes>
+    //     <SymmetricKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="Raw"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(32 bytes)"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //         <CryptographicLength type="Integer" value="256"/>
+    //       </KeyBlock>
+    //     </SymmetricKey>
+    //   </RequestPayload>
     s.check(
         OP, "Import", "Replace Existing",
         "Import (new identifier); Import again with Replace Existing and other material; Get",
         import_replace_existing);
     // What moving the keys of a server to another needs (docs/transfer.md).
+    // [operations/import/a-deactivated-key-of-another-server]
+    // The server keeps the State and the dates that the key had in the server it comes from, and
+    // its Alternative Name.
+    // KMIP: Import (6.1.24 in 2.0, 6.1.25 in 2.1, 6.1.31 in 3.0); State (4.50 in 2.0, 4.57 in 2.1,
+    // 4.67 in 3.0); Alternative Name (4.2).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Import"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$NAME_0"/>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <State type="Enumeration" value="Deactivated"/>
+    //       <InitialDate type="DateTime" value="2017-07-14T02:40:00+00:00"/>
+    //       <ActivationDate type="DateTime" value="2017-07-14T02:41:40+00:00"/>
+    //       <DeactivationDate type="DateTime" value="2020-09-13T12:26:40+00:00"/>
+    //       <AlternativeName>
+    //         <AlternativeNameValue type="TextString" value="$NAME_1"/>
+    //         <AlternativeNameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </AlternativeName>
+    //     </Attributes>
+    //     <SymmetricKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="Raw"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(32 bytes)"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //         <CryptographicLength type="Integer" value="256"/>
+    //       </KeyBlock>
+    //     </SymmetricKey>
+    //   </RequestPayload>
     s.check(
         OP, "Import", "a Deactivated key of another server, with its dates",
         "Import (new Unique Identifier; State Deactivated; Initial, Activation and Deactivation "
         "Date; Alternative Name); Get Attributes",
         import_of_another_server);
+    // [operations/register/a-key-of-another-server-with-its]
+    // The server keeps an Activation Date in the past, the Original Creation Date and the
+    // Alternative Name, and Locate finds the key by the last one.
+    // KMIP: Register (6.1.39 in 2.0, 6.1.43 in 2.1, 6.1.50 in 3.0); Original Creation Date (4.38 in
+    // 2.0 and 2.1, 4.43 in 3.0); Alternative Name (4.2).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //       <ActivationDate type="DateTime" value="2017-07-14T02:41:40+00:00"/>
+    //       <OriginalCreationDate type="DateTime" value="2017-07-14T02:40:00+00:00"/>
+    //       <AlternativeName>
+    //         <AlternativeNameValue type="TextString" value="$NAME_0"/>
+    //         <AlternativeNameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </AlternativeName>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_1"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //     <SymmetricKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="Raw"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="(32 bytes)"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //         <CryptographicLength type="Integer" value="256"/>
+    //       </KeyBlock>
+    //     </SymmetricKey>
+    //   </RequestPayload>
     s.check(
         OP, "Register", "a key of another server, with its dates and an Alternative Name",
         "Register (AES-256; Activation Date in the past, Original Creation Date, Alternative "
@@ -1055,59 +1478,212 @@ void adjust_interval(Session& s) {
 }
 
 void attributes(Session& s) {
+    // [operations/get-attributes/named-attributes]
+    // The server gives the six attributes that were asked for, with the values of the Create, and
+    // no other.
+    // KMIP: Get Attributes (6.1.20 in 2.0 and 2.1, 6.1.26 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="GetAttributes"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <AttributeReference type="Enumeration" value="State"/>
+    //     <AttributeReference type="Enumeration" value="CryptographicAlgorithm"/>
+    //     <AttributeReference type="Enumeration" value="CryptographicLength"/>
+    //     <AttributeReference type="Enumeration" value="CryptographicUsageMask"/>
+    //     <AttributeReference type="Enumeration" value="Name"/>
+    //     <AttributeReference type="Enumeration" value="ObjectType"/>
+    //   </RequestPayload>
     s.check(
         OP, "Get Attributes", "named attributes",
         "Create; Get Attributes (State, Cryptographic Algorithm, Cryptographic Length, "
         "Cryptographic Usage Mask, Name, Object Type)",
         get_named_attributes);
+    // [operations/get-attributes/all]
+    // Asked for no attribute in particular, the server gives them all: the State at least. The
+    // second check takes a Short Unique Identifier that comes as text, which KMIP does not say, so
+    // that the rest can be read.
+    // It makes 2 checks: all attributes, as the library reads them | all attributes, accepting a
+    // Text String as Short Unique Identifier.
+    // KMIP: Get Attributes (6.1.20 in 2.0 and 2.1, 6.1.26 in 3.0); Short Unique Identifier (4.49 in
+    // 2.0, 4.56 in 2.1, 4.62 in 3.0).
+    // It sends, in KMIP 2.1, for all attributes, as the library reads them:
+    //   <Operation type="Enumeration" value="GetAttributes"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         OP, "Get Attributes", "all attributes, as the library reads them",
         "Create; Get Attributes with no Attribute Reference",
         [&](Session& x) { get_all_attributes(x, false); });
+    // [operations/get-attributes/all]
+    // Asked for no attribute in particular, the server gives them all: the State at least. The
+    // second check takes a Short Unique Identifier that comes as text, which KMIP does not say, so
+    // that the rest can be read.
+    // It makes 2 checks: all attributes, as the library reads them | all attributes, accepting a
+    // Text String as Short Unique Identifier.
+    // KMIP: Get Attributes (6.1.20 in 2.0 and 2.1, 6.1.26 in 3.0); Short Unique Identifier (4.49 in
+    // 2.0, 4.56 in 2.1, 4.62 in 3.0).
+    // It sends, in KMIP 2.1, for all attributes, as the library reads them:
+    //   <Operation type="Enumeration" value="GetAttributes"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         OP, "Get Attributes", "all attributes, accepting a Text String as Short Unique Identifier",
         "Create; Get Attributes with no Attribute Reference",
         [&](Session& x) { get_all_attributes(x, true); });
 
+    // [operations/get-attribute-list/a-symmetric-key]
+    // The server says which attributes the key has: those it always has are in the list.
+    // KMIP: Get Attribute List (6.1.21 in 2.0 and 2.1, 6.1.27 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="GetAttributeList"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         OP, "Get Attribute List", "a symmetric key", "Create; Get Attribute List",
         get_attribute_list);
 
+    // [operations/add-attribute/a-single-valued-attribute-not-yet]
+    // A Comment that the key did not have is there afterwards.
+    // KMIP: Add Attribute (6.1.2); Comment (4.9).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="AddAttribute"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <NewAttribute>
+    //       <Comment type="TextString" value="added by kmipkit"/>
+    //     </NewAttribute>
+    //   </RequestPayload>
     s.check(
         OP, "Add Attribute", "a single-valued attribute not yet set",
         "Create; Add Attribute (Comment); Get Attributes (Comment)", add_single_valued);
+    // [operations/add-attribute/another-instance-of-a-multi-valued]
+    // A second Name is there afterwards, beside the first.
+    // KMIP: Add Attribute (6.1.2); Name (4.32 in 2.0 and 2.1, 4.36 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="AddAttribute"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <NewAttribute>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </NewAttribute>
+    //   </RequestPayload>
     s.check(
         OP, "Add Attribute", "another instance of a multi-valued attribute",
         "Create with a Name; Add Attribute (a second Name); Get Attributes (Name)",
         with_two_names);
 
+    // [operations/set-attribute/replace-the-value-of-an-attribute]
+    // The second value takes the place of the first: the key has one Description.
+    // KMIP: Set Attribute (6.1.47 in 2.0, 6.1.51 in 2.1, 6.1.58 in 3.0); Description (4.19 in 2.0
+    // and 2.1, 4.22 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="SetAttribute"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <NewAttribute>
+    //       <Description type="TextString" value="first"/>
+    //     </NewAttribute>
+    //   </RequestPayload>
     s.check(
         OP, "Set Attribute", "replace the value of an attribute",
         "Create; Set Attribute (Description) twice; Get Attributes (Description)",
         set_attribute_twice);
 
+    // [operations/modify-attribute/a-single-valued-attribute]
+    // The new Comment takes the place of the one there was.
+    // KMIP: Modify Attribute (6.1.33 in 2.0, 6.1.34 in 2.1, 6.1.40 in 3.0); Comment (4.9).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="ModifyAttribute"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <NewAttribute>
+    //       <Comment type="TextString" value="after"/>
+    //     </NewAttribute>
+    //   </RequestPayload>
     s.check(
         OP, "Modify Attribute", "a single-valued attribute",
         "Create; Add Attribute (Comment); Modify Attribute (New Attribute: Comment); Get "
         "Attributes",
         modify_single_valued);
+    // [operations/modify-attribute/one-instance-of-a-multi-valued]
+    // Of two Names, the one given as Current Attribute changes, and the other stays.
+    // KMIP: Modify Attribute (6.1.33 in 2.0, 6.1.34 in 2.1, 6.1.40 in 3.0); Name (4.32 in 2.0 and
+    // 2.1, 4.36 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="ModifyAttribute"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CurrentAttribute>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </CurrentAttribute>
+    //     <NewAttribute>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_1"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </NewAttribute>
+    //   </RequestPayload>
     s.check(
         OP, "Modify Attribute", "one instance of a multi-valued attribute",
         "Create with a Name; Add Attribute (a second Name); Get Attributes; Modify Attribute "
         "(Current Attribute: the first Name, New Attribute: a third Name); Get Attributes",
         modify_multi_valued);
 
+    // [operations/delete-attribute/by-attribute-reference]
+    // The Comment, named by its tag, is no longer there.
+    // KMIP: Delete Attribute (6.1.13 in 2.0 and 2.1, 6.1.18 in 3.0); Comment (4.9).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="DeleteAttribute"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <AttributeReference type="Enumeration" value="Comment"/>
+    //   </RequestPayload>
     s.check(
         OP, "Delete Attribute", "by Attribute Reference",
         "Create; Add Attribute (Comment); Get Attributes; Delete Attribute (Attribute Reference: "
         "Comment); Get Attributes",
         delete_by_reference);
+    // [operations/delete-attribute/by-current-attribute]
+    // Of two Names, the one given with its value is no longer there, and the other stays.
+    // KMIP: Delete Attribute (6.1.13 in 2.0 and 2.1, 6.1.18 in 3.0); Name (4.32 in 2.0 and 2.1,
+    // 4.36 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="DeleteAttribute"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CurrentAttribute>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </CurrentAttribute>
+    //   </RequestPayload>
     s.check(
         OP, "Delete Attribute", "by Current Attribute",
         "Create with a Name; Add Attribute (a second Name); Get Attributes; Delete Attribute "
         "(Current Attribute: the second Name); Get Attributes",
         delete_by_current);
 
+    // [operations/adjust-attribute/increment-an-interval]
+    // A Protection Period of 100 seconds that is incremented by 5 is of 105.
+    // KMIP: Adjust Attribute (6.1.3); Protection Period (4.43 in 2.0 and 2.1, 4.49 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="AdjustAttribute"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <AttributeReference type="Enumeration" value="ProtectionPeriod"/>
+    //     <AdjustmentType type="Enumeration" value="Increment"/>
+    //     <AdjustmentValue type="Interval" value="5"/>
+    //   </RequestPayload>
     s.check(
         OP, "Adjust Attribute", "increment an Interval",
         "Create (Protection Period 100); Adjust Attribute (Protection Period, Increment, 5); Get "
@@ -1318,42 +1894,169 @@ void rng_seed32(Session& s) {
 }
 
 void cryptography(Session& s) {
+    // [operations/encrypt/aes-256-gcm-iv-from-the-server]
+    // The server makes the IV, because it is asked for a Random IV, and gives it with the tag:
+    // OpenSSL opens the result with the key that was registered.
+    // It makes 3 checks: Encrypt | Data | Authenticated Encryption Tag.
+    // KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in 2.0
+    // and 2.1, 4.18 in 3.0).
+    // It sends, in KMIP 2.1, for Encrypt:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <RandomIV type="Boolean" value="true"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(24 bytes)"/>
+    //   </RequestPayload>
     s.check(
         OP, "Encrypt", "AES-256-GCM, IV from the server",
         "Register; Encrypt (AES, GCM, Random IV, no IV/Counter/Nonce); decrypt here with OpenSSL",
         encrypt_gcm);
     s.also(AREA_BASE_OBJECT, "Data");
     s.also(AREA_BASE_OBJECT, "Authenticated Encryption Tag");
+    // [operations/decrypt/aes-256-gcm-encrypted-here]
+    // What OpenSSL encrypted with the key that was registered, the server decrypts, with the IV and
+    // the tag it is given.
+    // KMIP: Decrypt (6.1.11 in 2.0 and 2.1, 6.1.16 in 3.0); Cryptographic Parameters (4.16 in 2.0
+    // and 2.1, 4.18 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Decrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(24 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="0827466584A3C2E1001F3E5D"/>
+    //     <AuthenticatedEncryptionTag type="ByteString" value="BD6AFF6A56C9BBC5008A06C45B9A0E86"/>
+    //   </RequestPayload>
     s.check(
         OP, "Decrypt", "AES-256-GCM, encrypted here",
         "Register; Activate; encrypt here with OpenSSL; Decrypt (AES, GCM, IV, tag)", decrypt_gcm);
 
+    // [operations/sign/rsa-2048-rsassa-pss-with-sha-256]
+    // OpenSSL verifies the signature with the public key of the pair that the server made.
+    // It makes 2 checks: Sign | Signature Data.
+    // KMIP: Sign (6.1.49 in 2.0, 6.1.55 in 2.1, 6.1.62 in 3.0); Cryptographic Parameters (4.16 in
+    // 2.0 and 2.1, 4.18 in 3.0).
+    // It sends, in KMIP 2.1, for Sign:
+    //   <Operation type="Enumeration" value="Sign"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <PaddingMethod type="Enumeration" value="PSS"/>
+    //       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //       <SaltLength type="Integer" value="32"/>
+    //       <MaskGenerator type="Enumeration" value="MGF1"/>
+    //       <MaskGeneratorHashingAlgorithm type="Enumeration" value="SHA_256"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(20 bytes)"/>
+    //   </RequestPayload>
     s.check(
         OP, "Sign", "RSA-2048, RSASSA-PSS with SHA-256",
         "Create Key Pair (RSA 2048); Activate; Sign (RSA, PSS, SHA-256); Get the public key; "
         "verify here with OpenSSL",
         sign_pss);
     s.also(AREA_BASE_OBJECT, "Signature Data");
+    // [operations/signature-verify/rsa-2048-rsassa-pss-with-sha-256]
+    // A signature made by OpenSSL is Valid for its data, and is not for other data.
+    // KMIP: Signature Verify (6.1.50 in 2.0, 6.1.56 in 2.1, 6.1.63 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="SignatureVerify"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <PaddingMethod type="Enumeration" value="PSS"/>
+    //       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //       <SaltLength type="Integer" value="32"/>
+    //       <MaskGenerator type="Enumeration" value="MGF1"/>
+    //       <MaskGeneratorHashingAlgorithm type="Enumeration" value="SHA_256"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(20 bytes)"/>
+    //     <SignatureData type="ByteString" value="(bytes)"/>
+    //   </RequestPayload>
     s.check(
         OP, "Signature Verify", "RSA-2048, RSASSA-PSS with SHA-256, signed here",
         "Register an RSA public key (X.509); Activate; sign here with OpenSSL; Signature Verify "
         "(valid, then altered data)",
         signature_verify_pss);
 
+    // [operations/mac/hmac-sha256]
+    // The MAC is the one that OpenSSL computes with the same key.
+    // It makes 2 checks: MAC | MAC Data.
+    // KMIP: MAC (6.1.31 in 2.0, 6.1.32 in 2.1, 6.1.38 in 3.0).
+    // It sends, in KMIP 2.1, for MAC:
+    //   <Operation type="Enumeration" value="MAC"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <CryptographicAlgorithm type="Enumeration" value="HMAC_SHA256"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(27 bytes)"/>
+    //   </RequestPayload>
     s.check(
         OP, "MAC", "HMAC-SHA256", "Register (HMAC-SHA256 key); Activate; MAC; compare with OpenSSL",
         mac_hmac);
     s.also(AREA_BASE_OBJECT, "MAC Data");
+    // [operations/mac-verify/hmac-sha256-computed-here]
+    // A MAC computed by OpenSSL is Valid for its data, and is not for other data.
+    // KMIP: MAC Verify (6.1.32 in 2.0, 6.1.33 in 2.1, 6.1.39 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="MACVerify"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <CryptographicAlgorithm type="Enumeration" value="HMAC_SHA256"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(27 bytes)"/>
+    //     <MACData type="ByteString" value="(32 bytes)"/>
+    //   </RequestPayload>
     s.check(
         OP, "MAC Verify", "HMAC-SHA256, computed here",
         "Register (HMAC-SHA256 key); Activate; MAC Verify (valid, then altered data)",
         mac_verify_hmac);
 
+    // [operations/hash/sha-256]
+    // The hash is the one that OpenSSL computes.
+    // KMIP: Hash (6.1.23 in 2.0, 6.1.24 in 2.1, 6.1.30 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Hash"/>
+    //   <RequestPayload>
+    //     <CryptographicParameters>
+    //       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="616263"/>
+    //   </RequestPayload>
     s.check(OP, "Hash", "SHA-256", "Hash (SHA-256); compare with OpenSSL", hash_sha256);
 
+    // [operations/rng-retrieve/32-bytes]
+    // The server gives 32 random bytes, and others the second time.
+    // It makes 2 checks: RNG Retrieve | Data Length.
+    // KMIP: RNG Retrieve (6.1.45 in 2.0, 6.1.49 in 2.1, 6.1.56 in 3.0).
+    // It sends, in KMIP 2.1, for RNG Retrieve:
+    //   <Operation type="Enumeration" value="RNGRetrieve"/>
+    //   <RequestPayload>
+    //     <DataLength type="Integer" value="32"/>
+    //   </RequestPayload>
     s.check(
         OP, "RNG Retrieve", "32 bytes", "RNG Retrieve (Data Length 32), twice", rng_retrieve_twice);
     s.also(AREA_BASE_OBJECT, "Data Length");
+    // [operations/rng-seed/32-bytes]
+    // The server takes a seed, and says how many of its 32 bytes it used.
+    // KMIP: RNG Seed (6.1.46 in 2.0, 6.1.50 in 2.1, 6.1.57 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="RNGSeed"/>
+    //   <RequestPayload>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //   </RequestPayload>
     s.check(OP, "RNG Seed", "32 bytes", "RNG Seed (Data: 32 bytes)", rng_seed32);
 }
 
@@ -1485,27 +2188,104 @@ void re_key_key_pair_rsa(Session& s) {
 }
 
 void key_derivation_and_rotation(Session& s) {
+    // [operations/create-key-pair/rsa-2048]
+    // Get gives a private and a public key, and each has a Link to the other.
+    // KMIP: Create Key Pair (6.1.9 in 2.0 and 2.1, 6.1.11 in 3.0); Link (4.31 in 2.0 and 2.1).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="CreateKeyPair"/>
+    //   <RequestPayload>
+    //     <CommonAttributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //     </CommonAttributes>
+    //     <PrivateKeyAttributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0-private"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //       <CryptographicUsageMask type="Integer" value="Sign"/>
+    //     </PrivateKeyAttributes>
+    //     <PublicKeyAttributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0-public"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //       <CryptographicUsageMask type="Integer" value="Verify"/>
+    //     </PublicKeyAttributes>
+    //   </RequestPayload>
     s.check(
         OP, "Create Key Pair", "RSA-2048",
         "Create Key Pair (RSA, 2048, Sign / Verify); Get both; Get Attributes (Link)",
         create_key_pair_rsa);
 
+    // [operations/derive-key/pbkdf2-with-hmac-sha256]
+    // The key derived from a password is the one that OpenSSL derives with the same salt and
+    // iterations.
+    // KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8 in 2.0,
+    // 7.12 in 2.1, 7.13 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="DeriveKey"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <DerivationMethod type="Enumeration" value="PBKDF2"/>
+    //     <DerivationParameters>
+    //       <CryptographicParameters>
+    //         <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+    //       </CryptographicParameters>
+    //       <Salt type="ByteString" value="0C2B4A6988A7C6E504234261809FBEDD"/>
+    //       <IterationCount type="Integer" value="1000"/>
+    //     </DerivationParameters>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         OP, "Derive Key", "PBKDF2 with HMAC-SHA256",
         "Register (Secret Data, Password, Derive Key); Activate; Derive Key (PBKDF2, SHA-256, "
         "salt, 1000 iterations, AES-256); Get; compare with OpenSSL",
         derive_key_pbkdf2);
 
+    // [operations/re-key/an-active-aes-key]
+    // The new key is another object with other bytes, and is linked to the old one, which stays.
+    // KMIP: Re-key (6.1.42 in 2.0, 6.1.46 in 2.1, 6.1.53 in 3.0); Link (4.31 in 2.0 and 2.1).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="ReKey"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         OP, "Re-key", "an Active AES key",
         "Create; Activate; Get; Re-key; Get the new key; Get Attributes (Link) of both",
         re_key_active);
+    // [operations/re-key/with-an-offset]
+    // With an Offset of an hour the new key is Pre-Active, and its Activation Date is an hour after
+    // its Initial Date.
+    // KMIP: Re-key (6.1.42 in 2.0, 6.1.46 in 2.1, 6.1.53 in 3.0); Activation Date (4.1); Initial
+    // Date (4.25 in 2.0 and 2.1, 4.28 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="ReKey"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <Offset type="Interval" value="3600"/>
+    //   </RequestPayload>
     s.check(
         OP, "Re-key", "with an Offset",
         "Create; Activate; Re-key (Offset 3600); Get Attributes (State, Initial Date, Activation "
         "Date)",
         re_key_with_offset);
 
+    // [operations/re-key-key-pair/an-active-rsa-2048-pair]
+    // Both keys of the new pair are other objects, linked to the old ones.
+    // KMIP: Re-key Key Pair (6.1.43 in 2.0, 6.1.47 in 2.1, 6.1.54 in 3.0); Link (4.31 in 2.0 and
+    // 2.1).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="ReKeyKeyPair"/>
+    //   <RequestPayload>
+    //     <PrivateKeyUniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         OP, "Re-key Key Pair", "an Active RSA-2048 pair",
         "Create Key Pair; Activate; Re-key Key Pair; Get Attributes (Link) of the new and old "
@@ -1923,29 +2703,182 @@ void validate_on_server(Session& s) {
 }
 
 void certificates(Session& s) {
+    // [operations/certify/a-public-key-subject-as-kmip]
+    // The certificate has the subject that was asked for in the Certificate Attributes and the
+    // public key of the pair, and a Link to it.
+    // KMIP: Certify (6.1.6); Certificate Attributes (4.6).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Certify"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <Attributes>
+    //       <CertificateType type="Enumeration" value="X_509"/>
+    //       <CertificateSubjectCN type="TextString" value="$NAME_0"/>
+    //       <CertificateSubjectO type="TextString" value="KMIPKit interoperability"/>
+    //       <CertificateSubjectC type="TextString" value="ES"/>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         OP, "Certify", "a public key, subject as KMIP attributes",
         "Create Key Pair (RSA 2048); Certify (public key; Certificate Type X.509; Certificate "
         "Subject CN, O, C); Get of the certificate and of the public key; compare the subject and "
         "the key",
         certify_kmip_subject);
+    // [vendor-cosmian/certify-the-subject-in-its-certificate]
+    // Cosmian KMS takes the subject of a certificate in a structure of its own: the certificate has
+    // that subject and the public key of the pair.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Certify"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <Attributes>
+    //       <CertificateType type="Enumeration" value="X_509"/>
+    //       <TTLV tag="0x540001">
+    //         <CertificateSubjectCN type="TextString" value="$NAME_0"/>
+    //         <CertificateSubjectO type="TextString" value="KMIPKit interoperability"/>
+    //         <CertificateSubjectOU type="TextString" value=""/>
+    //         <CertificateSubjectEmail type="TextString" value=""/>
+    //         <CertificateSubjectC type="TextString" value="ES"/>
+    //         <CertificateSubjectST type="TextString" value=""/>
+    //         <CertificateSubjectL type="TextString" value=""/>
+    //         <CertificateSubjectUID type="TextString" value=""/>
+    //         <CertificateSubjectSerialNumber type="TextString" value=""/>
+    //         <CertificateSubjectTitle type="TextString" value=""/>
+    //         <CertificateSubjectDC type="TextString" value=""/>
+    //         <CertificateSubjectDNQualifier type="TextString" value=""/>
+    //         <CertificateIssuerCN type="TextString" value=""/>
+    //         <CertificateIssuerO type="TextString" value=""/>
+    //         <CertificateIssuerOU type="TextString" value=""/>
+    //         <CertificateIssuerEmail type="TextString" value=""/>
+    //         <CertificateIssuerC type="TextString" value=""/>
+    //         <CertificateIssuerST type="TextString" value=""/>
+    //         <CertificateIssuerL type="TextString" value=""/>
+    //         <CertificateIssuerUID type="TextString" value=""/>
+    //         <CertificateIssuerSerialNumber type="TextString" value=""/>
+    //         <CertificateIssuerTitle type="TextString" value=""/>
+    //         <CertificateIssuerDC type="TextString" value=""/>
+    //         <CertificateIssuerDNQualifier type="TextString" value=""/>
+    //       </TTLV>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA_VENDOR_COSMIAN, "Certify: the subject in its Certificate Attributes", "a public key",
         "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "
         "Cosmian's extension tag); Get of the certificate and of the public key; compare the "
         "subject and the key",
         certify_cosmian_subject);
+    // [vendor-cosmian/vendor-attribute-requested-validity-days]
+    // A Vendor Attribute of Cosmian KMS says how many days a certificate lasts: it lasts seven.
+    // KMIP: Vendor Attribute (4.53 in 2.0, 4.60 in 2.1, 4.70 in 3.0); Certify (6.1.6).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Certify"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <Attributes>
+    //       <CertificateType type="Enumeration" value="X_509"/>
+    //       <TTLV tag="0x540001">
+    //         <CertificateSubjectCN type="TextString" value="$NAME_0"/>
+    //         <CertificateSubjectO type="TextString" value="KMIPKit interoperability"/>
+    //         <CertificateSubjectOU type="TextString" value=""/>
+    //         <CertificateSubjectEmail type="TextString" value=""/>
+    //         <CertificateSubjectC type="TextString" value="ES"/>
+    //         <CertificateSubjectST type="TextString" value=""/>
+    //         <CertificateSubjectL type="TextString" value=""/>
+    //         <CertificateSubjectUID type="TextString" value=""/>
+    //         <CertificateSubjectSerialNumber type="TextString" value=""/>
+    //         <CertificateSubjectTitle type="TextString" value=""/>
+    //         <CertificateSubjectDC type="TextString" value=""/>
+    //         <CertificateSubjectDNQualifier type="TextString" value=""/>
+    //         <CertificateIssuerCN type="TextString" value=""/>
+    //         <CertificateIssuerO type="TextString" value=""/>
+    //         <CertificateIssuerOU type="TextString" value=""/>
+    //         <CertificateIssuerEmail type="TextString" value=""/>
+    //         <CertificateIssuerC type="TextString" value=""/>
+    //         <CertificateIssuerST type="TextString" value=""/>
+    //         <CertificateIssuerL type="TextString" value=""/>
+    //         <CertificateIssuerUID type="TextString" value=""/>
+    //         <CertificateIssuerSerialNumber type="TextString" value=""/>
+    //         <CertificateIssuerTitle type="TextString" value=""/>
+    //         <CertificateIssuerDC type="TextString" value=""/>
+    //         <CertificateIssuerDNQualifier type="TextString" value=""/>
+    //       </TTLV>
+    //       <Attribute>
+    //         <VendorIdentification type="TextString" value="cosmian"/>
+    //         <AttributeName type="TextString" value="requested_validity_days"/>
+    //         <AttributeValue type="Integer" value="7"/>
+    //       </Attribute>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA_VENDOR_COSMIAN, "Vendor Attribute: requested_validity_days", "7 days",
         "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute); Get of "
         "the certificate, which must last 7 days",
         certify_for_days);
+    // [vendor-cosmian/vendor-attribute-x509-extension]
+    // A Vendor Attribute of Cosmian KMS says the extensions of a certificate: it has the Basic
+    // Constraints that were asked for.
+    // KMIP: Vendor Attribute (4.53 in 2.0, 4.60 in 2.1, 4.70 in 3.0); Certify (6.1.6).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Certify"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <Attributes>
+    //       <CertificateType type="Enumeration" value="X_509"/>
+    //       <TTLV tag="0x540001">
+    //         <CertificateSubjectCN type="TextString" value="$NAME_0"/>
+    //         <CertificateSubjectO type="TextString" value="KMIPKit interoperability"/>
+    //         <CertificateSubjectOU type="TextString" value=""/>
+    //         <CertificateSubjectEmail type="TextString" value=""/>
+    //         <CertificateSubjectC type="TextString" value="ES"/>
+    //         <CertificateSubjectST type="TextString" value=""/>
+    //         <CertificateSubjectL type="TextString" value=""/>
+    //         <CertificateSubjectUID type="TextString" value=""/>
+    //         <CertificateSubjectSerialNumber type="TextString" value=""/>
+    //         <CertificateSubjectTitle type="TextString" value=""/>
+    //         <CertificateSubjectDC type="TextString" value=""/>
+    //         <CertificateSubjectDNQualifier type="TextString" value=""/>
+    //         <CertificateIssuerCN type="TextString" value=""/>
+    //         <CertificateIssuerO type="TextString" value=""/>
+    //         <CertificateIssuerOU type="TextString" value=""/>
+    //         <CertificateIssuerEmail type="TextString" value=""/>
+    //         <CertificateIssuerC type="TextString" value=""/>
+    //         <CertificateIssuerST type="TextString" value=""/>
+    //         <CertificateIssuerL type="TextString" value=""/>
+    //         <CertificateIssuerUID type="TextString" value=""/>
+    //         <CertificateIssuerSerialNumber type="TextString" value=""/>
+    //         <CertificateIssuerTitle type="TextString" value=""/>
+    //         <CertificateIssuerDC type="TextString" value=""/>
+    //         <CertificateIssuerDNQualifier type="TextString" value=""/>
+    //       </TTLV>
+    //       <Attribute>
+    //         <VendorIdentification type="TextString" value="cosmian"/>
+    //         <AttributeName type="TextString" value="x509-extension"/>
+    //         <AttributeValue type="ByteString" value="(52 bytes)"/>
+    //       </Attribute>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         AREA_VENDOR_COSMIAN, "Vendor Attribute: x509-extension", "Basic Constraints",
         "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute, with a "
         "Basic Constraints that is critical and has a path length of 0); Get of the "
         "certificate, which must have it",
         certify_with_extension);
+    // [operations/certify/a-pkcs-10-certificate-request-signed]
+    // The certificate has the subject and the public key of a request made here, and the issuer
+    // named by the Link signed it.
+    // KMIP: Certify (6.1.6); Link (4.31 in 2.0 and 2.1).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Certify"/>
+    //   <RequestPayload>
+    //     <CertificateRequestType type="Enumeration" value="PKCS_10"/>
+    //     <CertificateRequestValue type="ByteString" value="(bytes)"/>
+    //     <Attributes>
+    //       <Link>
+    //         <LinkType type="Enumeration" value="PrivateKeyLink"/>
+    //         <LinkedObjectIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //       </Link>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         OP, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
         "Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate "
@@ -1953,12 +2886,31 @@ void certificates(Session& s) {
         "are those of the request; verify the signature with the issuer's certificate",
         certify_pkcs10);
 
+    // [operations/certify/a-pkcs-10-certificate-request-signed-2]
+    // The certificate has the subject and the public key of a request made here. The server chooses
+    // the authority: one that has none refuses.
+    // KMIP: Certify (6.1.6).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Certify"/>
+    //   <RequestPayload>
+    //     <CertificateRequestType type="Enumeration" value="PKCS_10"/>
+    //     <CertificateRequestValue type="ByteString" value="(bytes)"/>
+    //   </RequestPayload>
     s.check(
         OP, "Certify", "a PKCS#10 certificate request, signed by an authority of the server",
         "Certify (Certificate Request Type PKCS#10, Certificate Request Value, nothing else); Get; "
         "the subject and the public key are those of the request",
         certify_request_alone);
 
+    // [operations/re-certify/a-certificate-the-server-issued]
+    // The new certificate is another one, of the same subject and public key, and is linked to the
+    // old one. A server that refuses is asked again with a certificate request.
+    // KMIP: Re-certify (6.1.41 in 2.0, 6.1.45 in 2.1, 6.1.52 in 3.0); Link (4.31 in 2.0 and 2.1).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="ReCertify"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         OP, "Re-certify", "a certificate the server issued",
         "Certify; Get; Activate; Re-certify, with a PKCS#10 request if the server refuses without "
@@ -1966,11 +2918,31 @@ void certificates(Session& s) {
         "Get Attributes (Link)",
         re_certify_issued);
 
+    // [operations/validate/a-certificate-in-the-request]
+    // A good certificate is Valid. The same with its signature altered is not.
+    // KMIP: Validate (6.1.51 in 2.0, 6.1.57 in 2.1, 6.1.64 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Validate"/>
+    //   <RequestPayload>
+    //     <Certificate>
+    //       <CertificateType type="Enumeration" value="X_509"/>
+    //       <CertificateValue type="ByteString" value="(bytes)"/>
+    //     </Certificate>
+    //   </RequestPayload>
     s.check(
         OP, "Validate", "a certificate in the request",
         "Validate (Certificate: self-signed, made here, or else one the server issued); Validate "
         "of the same with its signature altered (must not be Valid)",
         validate_in_request);
+    // [operations/validate/a-certificate-on-the-server]
+    // A certificate that the server issued is Valid by its identifier. The same with its signature
+    // altered, registered, is not.
+    // KMIP: Validate (6.1.51 in 2.0, 6.1.57 in 2.1, 6.1.64 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Validate"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(
         OP, "Validate", "a certificate on the server",
         "Certify; Validate (Unique Identifier); Get; Register the certificate with its signature "
@@ -2094,6 +3066,26 @@ void join_split_key(Session& s, const SplitMethod& how) {
 
 void split_keys(Session& s) {
     for (const SplitMethod& how : SPLIT_METHODS) {
+        // [operations/create-split-key/new-key]
+        // The server makes a key and gives an identifier for each part: every one is a Split Key.
+        // It makes 4 checks: a new key, XOR | a new key, Polynomial Sharing GF(2^8) | a new key,
+        // Polynomial Sharing GF(2^16) | a new key, Polynomial Sharing Prime Field.
+        // KMIP: Create Split Key (6.1.10 in 2.0 and 2.1, 6.1.12 in 3.0); Split Key (2.8 in 2.0 and
+        // 2.1, 2.2.8 in 3.0).
+        // It sends, in KMIP 2.1, for a new key, XOR (in the others change SplitKeyMethod,
+        // SplitKeyParts):
+        //   <Operation type="Enumeration" value="CreateSplitKey"/>
+        //   <RequestPayload>
+        //     <ObjectType type="Enumeration" value="SplitKey"/>
+        //     <SplitKeyParts type="Integer" value="3"/>
+        //     <SplitKeyThreshold type="Integer" value="3"/>
+        //     <SplitKeyMethod type="Enumeration" value="XOR"/>
+        //     <Attributes>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+        //     </Attributes>
+        //   </RequestPayload>
         s.check(
             OP, "Create Split Key", std::format("a new key, {}", how.label),
             std::format(
@@ -2102,16 +3094,64 @@ void split_keys(Session& s) {
                 how.parts, how.threshold, how.label),
             [&](Session& x) { create_split_key_new(x, how, false); });
         if (how.method == SplitKeyMethod::XOR) {
+            // [operations/create-split-key/an-existing-key-xor]
+            // The server splits a key that it has, and gives an identifier for each part: every one
+            // is a Split Key.
+            // KMIP: Create Split Key (6.1.10 in 2.0 and 2.1, 6.1.12 in 3.0); Split Key (2.8 in 2.0
+            // and 2.1, 2.2.8 in 3.0).
+            // It sends, in KMIP 2.1:
+            //   <Operation type="Enumeration" value="CreateSplitKey"/>
+            //   <RequestPayload>
+            //     <ObjectType type="Enumeration" value="SplitKey"/>
+            //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+            //     <SplitKeyParts type="Integer" value="3"/>
+            //     <SplitKeyThreshold type="Integer" value="3"/>
+            //     <SplitKeyMethod type="Enumeration" value="XOR"/>
+            //     <Attributes>
+            //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+            //       <CryptographicLength type="Integer" value="256"/>
+            //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+            //     </Attributes>
+            //   </RequestPayload>
             s.check(
                 OP, "Create Split Key", "an existing key, XOR",
                 "Create (AES-256); Create Split Key (Unique Identifier, 3 parts, threshold 3, "
                 "XOR); Get Attributes of each part (Object Type)",
                 [&](Session& x) { create_split_key_new(x, how, true); });
+            // [managed-objects/split-key/get-a-part-that-create-split-key]
+            // Get of each part gives a Split Key, and their Key Part Identifiers are 1, 2 and 3.
+            // KMIP: Split Key (2.8 in 2.0 and 2.1, 2.2.8 in 3.0); Get (6.1.19 in 2.0 and 2.1,
+            // 6.1.25 in 3.0).
+            // It sends, in KMIP 2.1:
+            //   <Operation type="Enumeration" value="Get"/>
+            //   <RequestPayload>
+            //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+            //   </RequestPayload>
             s.check(
                 AREA_OBJECT_TYPE, "Split Key", "Get a part that Create Split Key made",
                 "Create (AES-256); Create Split Key (of that key, 3 parts, XOR); Get each part",
                 [&](Session& x) { get_split_key_parts(x, how); });
         }
+        // [operations/join-split-key/threshold]
+        // As many parts as the threshold says make the key that was split, with the same bytes.
+        // It makes 4 checks: the threshold of the parts of an existing key, XOR | the threshold of
+        // the parts of an existing key, Polynomial Sharing GF(2^8) | the threshold of the parts of
+        // an existing key, Polynomial Sharing GF(2^16) | the threshold of the parts of an existing
+        // key, Polynomial Sharing Prime Field.
+        // KMIP: Join Split Key (6.1.26 in 2.0, 6.1.27 in 2.1, 6.1.33 in 3.0).
+        // It sends, in KMIP 2.1, for the threshold of the parts of an existing key, XOR:
+        //   <Operation type="Enumeration" value="JoinSplitKey"/>
+        //   <RequestPayload>
+        //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_1"/>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_2"/>
+        //     <Attributes>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+        //     </Attributes>
+        //   </RequestPayload>
         s.check(
             OP, "Join Split Key",
             std::format("the threshold of the parts of an existing key, {}", how.label),
@@ -2334,21 +3374,83 @@ void set_default_length(Session& s) {
 }
 
 void sessions(Session& s) {
+    // [operations/login/a-ticket-that-authenticates-later]
+    // A Create with the Ticket of the Login as its only Credential is done.
+    // It makes 2 checks: Login | Credential.
+    // KMIP: Login (6.1.29 in 2.0, 6.1.30 in 2.1, 6.1.36 in 3.0); Ticket (7.33 in 2.0, 7.39 in 2.1,
+    // 7.40 in 3.0).
+    // It sends, in KMIP 2.1, for Login:
+    //   <Operation type="Enumeration" value="Login"/>
+    //   <RequestPayload>
+    //     <LeaseTime type="Interval" value="60"/>
+    //     <RequestCount type="Integer" value="5"/>
+    //   </RequestPayload>
     s.check(
         OP, "Login", "a ticket that authenticates later requests",
         "Create without a Credential, to see if the server needs one; Login (Lease Time 60 s, "
         "Request Count 5); Create with the Ticket as the only Credential",
         login_ticket);
     s.also(AREA_BASE_OBJECT, "Credential");
+    // [operations/logout/the-ticket-stops-working]
+    // After the Logout, a Create with the same Ticket is refused.
+    // KMIP: Logout (6.1.30 in 2.0, 6.1.31 in 2.1, 6.1.37 in 3.0); Ticket (7.33 in 2.0, 7.39 in 2.1,
+    // 7.40 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Logout"/>
+    //   <RequestPayload>
+    //     <Ticket>
+    //       <TicketType type="Enumeration" value="Login"/>
+    //       <TicketValue type="ByteString" value="(32 bytes)"/>
+    //     </Ticket>
+    //   </RequestPayload>
     s.check(
         OP, "Logout", "the ticket stops working",
         "Login; Create with the Ticket as the only Credential; Logout (Ticket); the same Create "
         "(must fail)",
         logout_ticket);
+    // [operations/delegated-login/rights-over-one-operation]
+    // The server gives a Ticket for somebody else, with the right to one operation.
+    // KMIP: Delegated Login (6.1.12 in 2.0 and 2.1, 6.1.17 in 3.0); Rights (7.29 in 2.0, 7.35 in
+    // 2.1, 7.36 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="DelegatedLogin"/>
+    //   <RequestPayload>
+    //     <Rights>
+    //       <Right>
+    //         <Operations>
+    //           <Operation type="Enumeration" value="Get"/>
+    //         </Operations>
+    //       </Right>
+    //     </Rights>
+    //   </RequestPayload>
     s.check(
         OP, "Delegated Login", "rights over one operation",
         "Delegated Login (Rights: Operations [Get])", delegated_login);
 
+    // [operations/set-constraints/a-constraint-every-object-of-this]
+    // The server gives back the constraint that was set, and after the check has those of before.
+    // Only with --server-settings: it changes what every client gets.
+    // KMIP: Set Constraints (6.1.52 in 2.1, 6.1.59 in 3.0); Get Constraints (6.1.22 in 2.1, 6.1.28
+    // in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="SetConstraints"/>
+    //   <RequestPayload>
+    //     <Constraints>
+    //       <Constraint>
+    //         <ObjectTypes>
+    //           <ObjectType type="Enumeration" value="Certificate"/>
+    //           <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //           <ObjectType type="Enumeration" value="PublicKey"/>
+    //           <ObjectType type="Enumeration" value="PrivateKey"/>
+    //           <ObjectType type="Enumeration" value="SplitKey"/>
+    //           <ObjectType type="Enumeration" value="SecretData"/>
+    //           <ObjectType type="Enumeration" value="OpaqueObject"/>
+    //           <ObjectType type="Enumeration" value="PGPKey"/>
+    //           <ObjectType type="Enumeration" value="CertificateRequest"/>
+    //         </ObjectTypes>
+    //       </Constraint>
+    //     </Constraints>
+    //   </RequestPayload>
     s.check_if(
         OP, "Set Constraints",
         "a constraint every object of this suite satisfies, then those of before",
@@ -2356,10 +3458,33 @@ void sessions(Session& s) {
         "Set Constraints (those of before, none or else empty); Get Constraints",
         OF_THE_SERVER,
         set_and_get_constraints);
+    // [operations/get-constraints/with-no-constraints-set]
+    // The server answers, with its constraints or with none.
+    // KMIP: Get Constraints (6.1.22 in 2.1, 6.1.28 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="GetConstraints"/>
+    //   <RequestPayload/>
     s.check(
         OP, "Get Constraints", "with no constraints set by the client", "Get Constraints",
         get_no_constraints);
 
+    // [operations/set-defaults/a-default-cryptographic-length]
+    // The server takes a default length for the symmetric keys, and after the check has the
+    // defaults of before. Only with --server-settings: it changes what every client gets.
+    // KMIP: Set Defaults (6.1.53 in 2.1, 6.1.60 in 3.0); Defaults Information (7.7 in 2.0, 7.11 in
+    // 2.1, 7.12 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="SetDefaults"/>
+    //   <RequestPayload>
+    //     <DefaultsInformation>
+    //       <ObjectDefaults>
+    //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+    //         <Attributes>
+    //           <CryptographicLength type="Integer" value="256"/>
+    //         </Attributes>
+    //       </ObjectDefaults>
+    //     </DefaultsInformation>
+    //   </RequestPayload>
     s.check_if(
         OP, "Set Defaults", "a default Cryptographic Length for symmetric keys",
         "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, "
@@ -2414,6 +3539,14 @@ void unknown_value(Session& s, const Asking& asking) {
 }
 
 void unsupported(Session& s) {
+    // [operations/archive/a-key]
+    // The server takes a key to its archive.
+    // KMIP: Archive (6.1.4).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Archive"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(OP, "Archive", "a key", "Create; Archive", [&](Session& x) {
         x.go(
             "Archive",
@@ -2422,22 +3555,58 @@ void unsupported(Session& s) {
     });
     // Recover is for an object that is archived (KMIP 2.1, section 6.1.42): of one that is not, a
     // server may say it has nothing to recover.
+    // [operations/recover/a-key]
+    // A key that was archived can be read again after it.
+    // KMIP: Recover (6.1.38 in 2.0, 6.1.42 in 2.1, 6.1.49 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Recover"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(OP, "Recover", "a key", "Create; Archive; Recover; Get", [&](Session& x) {
         const std::string id = kit::create_aes(x, 256, kit::cipher_usage);
         x.go("Archive", ArchiveRequest{.unique_identifier = Id::of(id)});
         x.go("Recover", RecoverRequest{.unique_identifier = Id::of(id)});
         kit::get(x, id);
     });
+    // [operations/obtain-lease/a-key]
+    // The server says for how long the client may keep the key.
+    // KMIP: Obtain Lease (6.1.34 in 2.0, 6.1.35 in 2.1, 6.1.42 in 3.0); Lease Time (4.30 in 2.0 and
+    // 2.1, 4.34 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="ObtainLease"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check(OP, "Obtain Lease", "a key", "Create; Obtain Lease", [&](Session& x) {
         x.go(
             "Obtain Lease",
             ObtainLeaseRequest{
                 .unique_identifier = Id::of(kit::create_aes(x, 256, kit::cipher_usage))});
     });
+    // [operations/get-usage-allocation/a-key-with-usage-limits]
+    // The server lets the client use ten of the thousand objects that the key may protect.
+    // KMIP: Get Usage Allocation (6.1.22 in 2.0, 6.1.23 in 2.1, 6.1.29 in 3.0); Usage Limits (4.52
+    // in 2.0, 4.59 in 2.1, 4.69 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="GetUsageAllocation"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <UsageLimitsCount type="LongInteger" value="10"/>
+    //   </RequestPayload>
     s.check(
         OP, "Get Usage Allocation", "a key with Usage Limits",
         "Create (Usage Limits: 1000 objects); Activate; Get Usage Allocation (10)",
         get_usage_allocation);
+    // [operations/cancel/an-unknown-asynchronous-correlation]
+    // The server answers, or says that the value is not one of its own: both pass, because nobody
+    // made that request.
+    // KMIP: Cancel (6.1.5).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Cancel"/>
+    //   <RequestPayload>
+    //     <AsynchronousCorrelationValue type="ByteString" value="0E2D4C6B8AA9C8E7"/>
+    //   </RequestPayload>
     s.check(
         OP, "Cancel", "an unknown Asynchronous Correlation Value",
         "Cancel (Asynchronous Correlation Value: 8 bytes); the server answers, or says the value "
@@ -2448,6 +3617,15 @@ void unsupported(Session& s) {
                     "Cancel", CancelRequest{.asynchronous_correlation_value = kit::bytes(14, 8)});
             });
         });
+    // [operations/poll/an-unknown-asynchronous-correlation]
+    // The server answers, or says that the value is not one of its own: both pass, because nobody
+    // made that request.
+    // KMIP: Poll (6.1.36 in 2.0, 6.1.38 in 2.1, 6.1.45 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Poll"/>
+    //   <RequestPayload>
+    //     <AsynchronousCorrelationValue type="ByteString" value="0E2D4C6B8AA9C8E7"/>
+    //   </RequestPayload>
     s.check(
         OP, "Poll", "an unknown Asynchronous Correlation Value",
         "Poll (Asynchronous Correlation Value: 8 bytes); the server answers, or says the value is "
@@ -2458,6 +3636,15 @@ void unsupported(Session& s) {
                     "Poll", PollRequest{.asynchronous_correlation_value = kit::bytes(14, 8)});
             });
         });
+    // [operations/process/an-unknown-asynchronous-correlation]
+    // The server answers, or says that the value is not one of its own: both pass, because nobody
+    // made that request.
+    // KMIP: Process (6.1.39 in 2.1, 6.1.46 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Process"/>
+    //   <RequestPayload>
+    //     <AsynchronousCorrelationValue type="ByteString" value="0E2D4C6B8AA9C8E7"/>
+    //   </RequestPayload>
     s.check(
         OP, "Process", "an unknown Asynchronous Correlation Value",
         "Process (Asynchronous Correlation Value: 8 bytes); the server answers, or says the value "
@@ -2468,11 +3655,28 @@ void unsupported(Session& s) {
                     "Process", ProcessRequest{.asynchronous_correlation_value = kit::bytes(14, 8)});
             });
         });
+    // [operations/query-asynchronous-requests/all-requests]
+    // The server says which asynchronous requests it has, or that it has none.
+    // KMIP: Query Asynchronous Requests (6.1.41 in 2.1, 6.1.48 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="QueryAsynchronousRequests"/>
+    //   <RequestPayload/>
     s.check(
         OP, "Query Asynchronous Requests", "all requests",
         "Query Asynchronous Requests with no filter", [&](Session& x) {
             x.go("Query Asynchronous Requests", QueryAsynchronousRequestsRequest{});
         });
+    // [operations/notify/sent-by-the-client]
+    // Notify is a request of a server. The check says what this one does when a client sends it.
+    // KMIP: Notify (6.2.2).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Notify"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="kmipkit-interop-notify"/>
+    //     <Attributes>
+    //       <State type="Enumeration" value="Active"/>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check(
         OP, "Notify", "sent by the client",
         "Notify (Unique Identifier, Attributes: State) as a client request", [&](Session& x) {
@@ -2482,6 +3686,25 @@ void unsupported(Session& s) {
                     .unique_identifier = Id::of("kmipkit-interop-notify"),
                     .attributes = Attributes{}.state(State::Active)});
         });
+    // [operations/put/sent-by-the-client]
+    // Put is a request of a server. The check says what this one does when a client sends it.
+    // KMIP: Put (6.2.3).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Put"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="kmipkit-interop-put"/>
+    //     <PutFunction type="Enumeration" value="New"/>
+    //     <SymmetricKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="Raw"/>
+    //         <KeyValue>
+    //           <KeyMaterial type="ByteString" value="0F2E4D6C8BAAC9E80726456483A2C1E0"/>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //         <CryptographicLength type="Integer" value="128"/>
+    //       </KeyBlock>
+    //     </SymmetricKey>
+    //   </RequestPayload>
     s.check(
         OP, "Put", "sent by the client",
         "Put (Unique Identifier, Put Function New, a Symmetric Key) as a client request",
@@ -2494,18 +3717,46 @@ void unsupported(Session& s) {
                     .object =
                         kit::symmetric_key(kit::bytes(15, 16), CryptographicAlgorithm::AES, 128)});
         });
+    // [operations/set-endpoint-role/the-client-asks-to-be-the-server]
+    // The server agrees to change places with the client in this connection, so that it can send
+    // requests.
+    // KMIP: Set Endpoint Role (6.1.48 in 2.0, 6.1.54 in 2.1, 6.1.61 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="SetEndpointRole"/>
+    //   <RequestPayload>
+    //     <EndpointRole type="Enumeration" value="Server"/>
+    //   </RequestPayload>
     s.check(
         OP, "Set Endpoint Role", "the client asks to be the server", "Set Endpoint Role (Server)",
         set_endpoint_role);
     // C_Initialize is 1: its place in CK_FUNCTION_LIST_3_0 (KMIP 2.1
     // section 11.38). The input is the version of the interface: what the profile
     // sends (PKCS11-M-1).
+    // [operations/pkcs-11/c-initialize]
+    // The server does a function of PKCS#11 that it is sent, C_Initialize, and gives its return
+    // code.
+    // KMIP: PKCS#11 (6.1.35 in 2.0, 6.1.37 in 2.1, 6.1.44 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="PKCS_11"/>
+    //   <RequestPayload>
+    //     <PKCS_11Function type="Enumeration" value="0x00000001"/>
+    //     <PKCS_11InputParameters type="ByteString" value="01"/>
+    //   </RequestPayload>
     s.check(OP, "PKCS#11", "C_Initialize", "PKCS#11 (Function 1, C_Initialize)", [&](Session& x) {
         x.go(
             "PKCS#11",
             PKCS11Request{
                 .function = to_raw(PKCS11Function::CInitialize), .input_parameters = Secret{1}});
     });
+    // [operations/interop/begin]
+    // The server takes the mark of the beginning of an interoperability test.
+    // KMIP: Interop (6.1.25 in 2.0, 6.1.26 in 2.1, 6.1.32 in 3.0).
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Interop"/>
+    //   <RequestPayload>
+    //     <InteropFunction type="Enumeration" value="Begin"/>
+    //     <InteropIdentifier type="TextString" value="kmipkit-interop"/>
+    //   </RequestPayload>
     s.check(OP, "Interop", "Begin", "Interop (Begin, an identifier)", [&](Session& x) {
         x.go(
             "Interop",
@@ -2515,6 +3766,10 @@ void unsupported(Session& s) {
     });
     // Never sent, whatever the options: the server that does it makes invalid the credential of
     // whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same).
+    // [operations/re-provision/never-sent]
+    // Never sent, with any option: a server that does it takes away the credential of whoever asks.
+    // KMIP: Re-Provision (6.1.44 in 2.0, 6.1.48 in 2.1, 6.1.55 in 3.0).
+    // No message here: it is not sent.
     s.not_run(
         OP, "Re-Provision", "never sent", "nothing",
         "it would make the credential of this run invalid");

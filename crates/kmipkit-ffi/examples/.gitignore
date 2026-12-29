@@ -21,6 +21,7 @@ post_quantum
 telemetry
 config_secret
 byok
+tape
 jwt
 signing_key
 transfer

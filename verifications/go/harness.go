@@ -388,8 +388,7 @@ func outcomeRefusedBy(step string, reason uint32, said string) outcome {
 // isTransportFailure: the message could not be exchanged.
 func isTransportFailure(status kmipkit.Status) bool {
 	switch status {
-	case kmipkit.StatusConfiguration, kmipkit.StatusConnection, kmipkit.StatusTimeout,
-		kmipkit.StatusTLS, kmipkit.StatusHTTP:
+	case kmipkit.StatusConnection, kmipkit.StatusTimeout, kmipkit.StatusTLS, kmipkit.StatusHTTP:
 		return true
 	}
 	return false
@@ -420,6 +419,10 @@ func classify(step string, err error) outcome {
 	}
 	if isTransportFailure(failed.Kind) {
 		return outcomeAt(outcomeTransport, step, "transport error", message)
+	}
+	if failed.Kind == kmipkit.StatusConfiguration {
+		// What the library cannot do with what it has: a public key it cannot read.
+		return outcomeAt(outcomeLibrary, step, "library error", message)
 	}
 	var what string
 	if failed.Kind == kmipkit.StatusInvalidRequest || failed.Kind == kmipkit.StatusInvalidArgument {

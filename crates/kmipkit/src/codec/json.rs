@@ -38,7 +38,7 @@ use serde_json::Number;
 use super::describe::holds_secrets;
 use super::{
     Error, Naming, Syntax, check_name, parse_item_type, parse_tag, quoted_name, quoted_value,
-    tag_hex, tag_label, tag_name, value_from_text, value_text, why_not,
+    tag_hex, tag_label, tag_name, tags_of_kmip, value_from_text, value_text, why_not,
 };
 use crate::spec::{Enumeration, ItemType};
 use crate::ttlv::{Limits, TagId, Ttlv, Value};
@@ -49,13 +49,14 @@ const EXACT_LIMIT: i64 = 1 << 52;
 
 /// Writes one item (usually a whole message) as a JSON document.
 ///
-/// Fails only if the tree is deeper than [`Limits::default`] allows.
+/// Fails only if the tree is deeper than [`Limits::default`] allows, or a tag is none.
 pub fn encode(item: &Ttlv) -> Result<String, Error> {
     encode_naming(item, &Naming::default())
 }
 
 /// Like [`encode`], writing the items of vendors as `names` says.
 pub fn encode_naming(item: &Ttlv, names: &Naming) -> Result<String, Error> {
+    tags_of_kmip(item)?;
     let mut out = String::new();
     write_item(&mut out, item, 1, Limits::default().max_depth, "", names)?;
     Ok(out)
@@ -348,10 +349,11 @@ impl<'de> Visitor<'de> for Reader<'_> {
                 "name" => &mut members.name,
                 "type" => &mut members.item_type,
                 "value" => &mut members.value,
-                NUMBER => return Ok(number_in_full(&object.next_value::<String>()?)),
                 _ => {
+                    if let Some(number) = object.next_value_seed(Unexpected)? {
+                        return Ok(Read::Number(number));
+                    }
                     members.unexpected.get_or_insert(key);
-                    object.next_value::<IgnoredAny>()?;
                     continue;
                 }
             };
@@ -367,13 +369,15 @@ impl<'de> Visitor<'de> for Reader<'_> {
                 ..self
             })?);
         }
-        Ok(Read::Item(self.item(members)))
+        Ok(Read::Item(self.item(&mut members)))
     }
 }
 
 impl Reader<'_> {
-    /// The item an object is. The path of its errors starts at the item.
-    fn item(self, members: Members<'_>) -> Result<Ttlv, Error> {
+    /// The item an object is. The path of its errors starts at the item. It takes
+    /// the members itself: given by value, each level would have them twice.
+    fn item(self, members: &mut Members<'_>) -> Result<Ttlv, Error> {
+        let members = std::mem::take(members);
         let Reader {
             max_depth,
             names,
@@ -445,12 +449,39 @@ impl Reader<'_> {
     }
 }
 
-/// How `serde_json` gives a number when another crate of the program turns
-/// its feature `arbitrary_precision` on: an object with this member.
-const NUMBER: &str = "$serde_json::private::Number";
+/// Reads past the value of a member that no item has. It is a number only when
+/// another crate of the program turns the feature `arbitrary_precision` of
+/// `serde_json` on: a number of the text comes then as an object whose one member has
+/// the digits, in a `String`. No value of the text itself comes so. It never calls
+/// [`Reader`], whose stack each level of a message takes.
+struct Unexpected;
 
-fn number_in_full<'de>(digits: &str) -> Read<'de> {
-    digits.parse().map_or(Read::Null, Read::Number)
+impl<'de> DeserializeSeed<'de> for Unexpected {
+    type Value = Option<Number>;
+
+    fn deserialize<D: Deserializer<'de>>(
+        self,
+        deserializer: D,
+    ) -> Result<Option<Number>, D::Error> {
+        deserializer.deserialize_ignored_any(self)
+    }
+}
+
+impl Visitor<'_> for Unexpected {
+    type Value = Option<Number>;
+
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("a JSON value")
+    }
+
+    fn visit_unit<E>(self) -> Result<Option<Number>, E> {
+        Ok(None)
+    }
+
+    // `visit_string`, which is what is called, comes here by itself.
+    fn visit_str<E>(self, digits: &str) -> Result<Option<Number>, E> {
+        Ok(digits.parse().ok())
+    }
 }
 
 /// A value given as a JSON number.

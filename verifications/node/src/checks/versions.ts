@@ -262,6 +262,14 @@ async function getByName(s: Session): Promise<boolean> {
 }
 
 async function everyVersion(s: Session): Promise<void> {
+  // [versions/query-operations-only-operations]
+  // The server says only operations that exist in the version of KMIP of the request.
+  // KMIP: Query (6.1.37 in 2.0, 6.1.40 in 2.1, 6.1.47 in 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Query"/>
+  //   <RequestPayload>
+  //     <QueryFunction type="Enumeration" value="QueryOperations"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Query Operations: only operations of the version',
@@ -269,6 +277,14 @@ async function everyVersion(s: Session): Promise<void> {
     'Query (Query Operations)',
     operationsOfTheVersion,
   );
+  // [versions/query-objects-only-object-types]
+  // The server says only types of object that exist in the version of KMIP of the request.
+  // KMIP: Query (6.1.37 in 2.0, 6.1.40 in 2.1, 6.1.47 in 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Query"/>
+  //   <RequestPayload>
+  //     <QueryFunction type="Enumeration" value="QueryObjects"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Query Objects: only object types of the version',
@@ -279,6 +295,15 @@ async function everyVersion(s: Session): Promise<void> {
   // The standard way, the library refuses an answer with an attribute the
   // version does not have, or has otherwise; the flexible way, it keeps
   // those apart and the check says which they are.
+  // [versions/get-attributes-every-attribute-as]
+  // Every attribute that the server gives of a key exists in the version of KMIP of the request,
+  // and has the type that KMIP says.
+  // KMIP: Get Attributes (6.1.20 in 2.0 and 2.1, 6.1.26 in 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="GetAttributes"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Get Attributes: every attribute as the version defines it',
@@ -286,6 +311,17 @@ async function everyVersion(s: Session): Promise<void> {
     'Create (AES-256); Get Attributes with no Attribute Reference',
     attributesOfTheVersion,
   );
+  // [versions/links-link-2-0-2-1-an-attribute]
+  // Each key of a pair says which is the other: with a Link in KMIP 2.x, and in 3.0 with an
+  // attribute for each type of link.
+  // KMIP: Link (4.31 in 2.0 and 2.1); Private Key Link (4.35.15 in 3.0); Public Key Link (4.35.16
+  // in 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="GetAttributes"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <AttributeReference type="Enumeration" value="Link"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Links: Link (2.0, 2.1), an attribute for each type (3.0)',
@@ -293,6 +329,18 @@ async function everyVersion(s: Session): Promise<void> {
     'Create Key Pair (RSA-2048); Get Attributes of each key (its link to the other)',
     linksOfAPair,
   );
+  // [versions/groups-object-group-2-0-2-1-group-link-3]
+  // Locate finds the two keys of a group and not the third: by an Object Group in KMIP 2.x, and in
+  // 3.0 by a Group Link to a group that exists.
+  // KMIP: Object Group (4.35 in 2.0 and 2.1); Group Link (4.35.7 in 3.0); Locate (6.1.27 in 2.0,
+  // 6.1.28 in 2.1, 6.1.34 in 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Locate"/>
+  //   <RequestPayload>
+  //     <Attributes>
+  //       <ObjectGroup type="TextString" value="$NAME_0"/>
+  //     </Attributes>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Groups: Object Group (2.0, 2.1), Group Link (3.0)',
@@ -301,6 +349,15 @@ async function everyVersion(s: Session): Promise<void> {
       'Locate (the group)',
     objectsOfAGroup,
   );
+  // [versions/unique-identifier-a-name-reference-3-0]
+  // In KMIP 3.0 an object can be asked for by its Name in the place of its identifier: Get gives
+  // that object.
+  // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Name (4.32 in 2.0 and 2.1, 4.36 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="Get"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="NameReference" value="$NAME_0"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Unique Identifier: a Name Reference (3.0)',
@@ -569,6 +626,37 @@ async function replacedKeyIsNotTheLatest(s: Session): Promise<boolean> {
 }
 
 async function since21(s: Session): Promise<void> {
+  // [operations/query-asynchronous-requests/a-pending-create-is-listed]
+  // A Create that the server left for later is in its list, by the value it gave, and Poll gives
+  // its answer.
+  // KMIP: Query Asynchronous Requests (6.1.41 in 2.1, 6.1.48 in 3.0); Poll (6.1.36 in 2.0, 6.1.38
+  // in 2.1, 6.1.45 in 3.0).
+  // It sends, in KMIP 2.1:
+  //   <RequestMessage>
+  //     <RequestHeader>
+  //       <ProtocolVersion>
+  //         <ProtocolVersionMajor type="Integer" value="2"/>
+  //         <ProtocolVersionMinor type="Integer" value="1"/>
+  //       </ProtocolVersion>
+  //       <AsynchronousIndicator type="Enumeration" value="Mandatory"/>
+  //       <BatchCount type="Integer" value="1"/>
+  //     </RequestHeader>
+  //     <BatchItem>
+  //       <Operation type="Enumeration" value="Create"/>
+  //       <RequestPayload>
+  //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+  //         <Attributes>
+  //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //           <CryptographicLength type="Integer" value="256"/>
+  //           <Name>
+  //             <NameValue type="TextString" value="$NAME_0"/>
+  //             <NameType type="Enumeration" value="UninterpretedTextString"/>
+  //           </Name>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+  //         </Attributes>
+  //       </RequestPayload>
+  //     </BatchItem>
+  //   </RequestMessage>
   await s.check(
     OP,
     'Query Asynchronous Requests',
@@ -577,6 +665,37 @@ async function since21(s: Session): Promise<void> {
       'Asynchronous Correlation Value); Poll, whose answer must be that of the Create',
     pendingCreateIsListed,
   );
+  // [operations/process/a-pending-create]
+  // A Create that the server left for later is done when Process asks for it: Poll gives its answer
+  // at once.
+  // KMIP: Process (6.1.39 in 2.1, 6.1.46 in 3.0); Poll (6.1.36 in 2.0, 6.1.38 in 2.1, 6.1.45 in
+  // 3.0).
+  // It sends, in KMIP 2.1:
+  //   <RequestMessage>
+  //     <RequestHeader>
+  //       <ProtocolVersion>
+  //         <ProtocolVersionMajor type="Integer" value="2"/>
+  //         <ProtocolVersionMinor type="Integer" value="1"/>
+  //       </ProtocolVersion>
+  //       <AsynchronousIndicator type="Enumeration" value="Mandatory"/>
+  //       <BatchCount type="Integer" value="1"/>
+  //     </RequestHeader>
+  //     <BatchItem>
+  //       <Operation type="Enumeration" value="Create"/>
+  //       <RequestPayload>
+  //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+  //         <Attributes>
+  //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //           <CryptographicLength type="Integer" value="256"/>
+  //           <Name>
+  //             <NameValue type="TextString" value="$NAME_0"/>
+  //             <NameType type="Enumeration" value="UninterpretedTextString"/>
+  //           </Name>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+  //         </Attributes>
+  //       </RequestPayload>
+  //     </BatchItem>
+  //   </RequestMessage>
   await s.check(
     OP,
     'Process',
@@ -585,6 +704,23 @@ async function since21(s: Session): Promise<void> {
       'be that of the Create, and not Operation Pending',
     processPendingCreate,
   );
+  // [operations/set-defaults/query-defaults-information-returns]
+  // Query says the default that was set, and after the check those of before. Only with
+  // --server-settings: it changes what every client gets.
+  // KMIP: Set Defaults (6.1.53 in 2.1, 6.1.60 in 3.0); Query (6.1.37 in 2.0, 6.1.40 in 2.1, 6.1.47
+  // in 3.0); Defaults Information (7.7 in 2.0, 7.11 in 2.1, 7.12 in 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="SetDefaults"/>
+  //   <RequestPayload>
+  //     <DefaultsInformation>
+  //       <ObjectDefaults>
+  //         <ObjectType type="Enumeration" value="SymmetricKey"/>
+  //         <Attributes>
+  //           <CryptographicLength type="Integer" value="256"/>
+  //         </Attributes>
+  //       </ObjectDefaults>
+  //     </DefaultsInformation>
+  //   </RequestPayload>
   await s.check(
     OP,
     'Set Defaults',
@@ -596,6 +732,16 @@ async function since21(s: Session): Promise<void> {
     undefined,
     OF_THE_SERVER,
   );
+  // [attributes/rotate-latest]
+  // After a Re-key, Rotate Latest is true on the new key and not on the one it takes the place of.
+  // KMIP: Rotate Latest (4.52 in 2.1, 4.58 in 3.0); Re-key (6.1.42 in 2.0, 6.1.46 in 2.1, 6.1.53 in
+  // 3.0).
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="GetAttributes"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <AttributeReference type="Enumeration" value="RotateLatest"/>
+  //   </RequestPayload>
   await s.check(
     Area.ATTRIBUTE,
     'Rotate Latest',
@@ -690,6 +836,14 @@ async function obliteratePreActive(s: Session): Promise<boolean> {
 }
 
 async function retirement(s: Session): Promise<void> {
+  // [operations/query/query-credential-information]
+  // The server says which credentials it takes.
+  // KMIP: Query (6.1.37 in 2.0, 6.1.40 in 2.1, 6.1.47 in 3.0); Credential Information (7.9 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="Query"/>
+  //   <RequestPayload>
+  //     <QueryFunction type="Enumeration" value="QueryCredentialInformation"/>
+  //   </RequestPayload>
   await s.check(
     OP,
     'Query',
@@ -697,6 +851,14 @@ async function retirement(s: Session): Promise<void> {
     'Query with Query Credential Information',
     queryCredentialInformation,
   );
+  // [operations/deactivate/an-active-key]
+  // An Active key is Deactivated after it, with no reason given.
+  // KMIP: Deactivate (6.1.14 in 3.0); State (4.50 in 2.0, 4.57 in 2.1, 4.67 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="Deactivate"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="Identifier" value="$UNIQUE_IDENTIFIER_0"/>
+  //   </RequestPayload>
   await s.check(
     OP,
     'Deactivate',
@@ -704,6 +866,18 @@ async function retirement(s: Session): Promise<void> {
     'Create; Activate; Deactivate with no Deactivation Reason; Get Attributes ' + '(State)',
     deactivateActive,
   );
+  // [attributes/deactivation-reason]
+  // The key keeps the reason that the Deactivate gave.
+  // KMIP: Deactivation Reason (4.21 in 3.0); Deactivate (6.1.14 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="Deactivate"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="Identifier" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <DeactivationReason>
+  //       <DeactivationReasonCode type="Enumeration" value="UsageLimit"/>
+  //       <DeactivationMessage type="TextString" value="kmipkit interoperability test"/>
+  //     </DeactivationReason>
+  //   </RequestPayload>
   await s.check(
     Area.ATTRIBUTE,
     'Deactivation Reason',
@@ -712,6 +886,15 @@ async function retirement(s: Session): Promise<void> {
       'Attributes (Deactivation Reason)',
     deactivationReasonIsKept,
   );
+  // [operations/obliterate/a-pre-active-key]
+  // After it nothing is left of the key: Get Attributes does not find it, as it finds the record of
+  // one that was destroyed.
+  // KMIP: Obliterate (6.1.41 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="Obliterate"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="Identifier" value="$UNIQUE_IDENTIFIER_0"/>
+  //   </RequestPayload>
   await s.check(
     OP,
     'Obliterate',
@@ -894,6 +1077,22 @@ async function createCertificateCredential(s: Session): Promise<boolean> {
 
 async function credentials(s: Session): Promise<void> {
   for (const credential of CREDENTIALS) {
+    // [operations/create-credential/a-value]
+    // The server makes the credential, which is an object of that type.
+    // It makes 8 checks: Create Credential: a password | Password Credential: a password | Create
+    // Credential: a device | Device Credential: a device | and more.
+    // KMIP: Create Credential (6.1.9 in 3.0).
+    // It sends, in KMIP 3.0, for Create Credential: a password (in the others change
+    // CredentialType, DeviceCredential, DeviceIdentifier, DeviceSerialNumber,
+    // HashedPasswordCredential and more):
+    //   <Operation type="Enumeration" value="CreateCredential"/>
+    //   <RequestPayload>
+    //     <CredentialType type="Enumeration" value="Password"/>
+    //     <Attributes/>
+    //     <PasswordCredential>
+    //       <Password type="TextString" value="kmipkit-interop-password"/>
+    //     </PasswordCredential>
+    //   </RequestPayload>
     await s.check(
       OP,
       'Create Credential',
@@ -904,6 +1103,19 @@ async function credentials(s: Session): Promise<void> {
     );
     s.also(Area.OBJECT_TYPE, credential.row);
   }
+  // [operations/create-credential/a-certificate]
+  // The server makes a credential of a certificate, which is an object.
+  // KMIP: Create Credential (6.1.9 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="CreateCredential"/>
+  //   <RequestPayload>
+  //     <CredentialType type="Enumeration" value="Certificate"/>
+  //     <Attributes/>
+  //     <Certificate>
+  //       <CertificateType type="Enumeration" value="X_509"/>
+  //       <CertificateValue type="ByteString" value="(bytes)"/>
+  //     </Certificate>
+  //   </RequestPayload>
   await s.check(
     OP,
     'Create Credential',
@@ -972,6 +1184,18 @@ async function groupLinkIsKept(s: Session): Promise<boolean> {
 }
 
 async function usersAndGroups(s: Session): Promise<void> {
+  // [operations/create-user/with-a-password]
+  // The server makes a user with that credential, which is an object of the type User.
+  // It makes 2 checks: Create User | User.
+  // KMIP: Create User (6.1.13 in 3.0).
+  // It sends, in KMIP 3.0, for Create User:
+  //   <Operation type="Enumeration" value="CreateUser"/>
+  //   <RequestPayload>
+  //     <Attributes>
+  //       <Name type="TextString" value="$NAME_0"/>
+  //       <CredentialLink type="Reference" value="$UNIQUE_IDENTIFIER_0"/>
+  //     </Attributes>
+  //   </RequestPayload>
   await s.check(
     OP,
     'Create User',
@@ -981,6 +1205,17 @@ async function usersAndGroups(s: Session): Promise<void> {
     userWithPassword,
   );
   s.also(Area.OBJECT_TYPE, 'User');
+  // [attributes/credential-link]
+  // A user has the link to the credential it was made with.
+  // KMIP: Create User (6.1.13 in 3.0); Credential Link (4.35.4 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="CreateUser"/>
+  //   <RequestPayload>
+  //     <Attributes>
+  //       <Name type="TextString" value="$NAME_0"/>
+  //       <CredentialLink type="Reference" value="$UNIQUE_IDENTIFIER_0"/>
+  //     </Attributes>
+  //   </RequestPayload>
   await s.check(
     Area.ATTRIBUTE,
     'Credential Link',
@@ -989,6 +1224,17 @@ async function usersAndGroups(s: Session): Promise<void> {
       'Get Attributes (Credential Link)',
     credentialLinkIsKept,
   );
+  // [operations/create-group/with-a-name]
+  // The server makes a group, which is an object of the type Group.
+  // It makes 2 checks: Create Group | Group.
+  // KMIP: Create Group (6.1.10 in 3.0).
+  // It sends, in KMIP 3.0, for Create Group:
+  //   <Operation type="Enumeration" value="CreateGroup"/>
+  //   <RequestPayload>
+  //     <Attributes>
+  //       <Name type="TextString" value="$NAME_0"/>
+  //     </Attributes>
+  //   </RequestPayload>
   await s.check(
     OP,
     'Create Group',
@@ -997,6 +1243,20 @@ async function usersAndGroups(s: Session): Promise<void> {
     groupWithName,
   );
   s.also(Area.OBJECT_TYPE, 'Group');
+  // [attributes/group-link]
+  // A key has the link to the group it was made in.
+  // KMIP: Group Link (4.35.7 in 3.0); Create Group (6.1.10 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="Create"/>
+  //   <RequestPayload>
+  //     <ObjectType type="Enumeration" value="SymmetricKey"/>
+  //     <Attributes>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <CryptographicLength type="Integer" value="256"/>
+  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+  //       <GroupLink type="Reference" value="$UNIQUE_IDENTIFIER_0"/>
+  //     </Attributes>
+  //   </RequestPayload>
   await s.check(
     Area.ATTRIBUTE,
     'Group Link',
@@ -1213,6 +1473,15 @@ async function securityCategoryOfMlDsa(s: Session): Promise<boolean> {
 }
 
 async function attributes(s: Session): Promise<void> {
+  // [attributes/object-class]
+  // A key made without an Object Class is of the class User.
+  // KMIP: Object Class (4.40 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="GetAttributes"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="Identifier" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <AttributeReference type="Enumeration" value="ObjectClass"/>
+  //   </RequestPayload>
   await s.check(
     Area.ATTRIBUTE,
     'Object Class',
@@ -1220,6 +1489,15 @@ async function attributes(s: Session): Promise<void> {
     'Create (AES-256); Get Attributes (Object Class)',
     objectClassIsUser,
   );
+  // [attributes/encrypt-counter]
+  // The count is 0 for a new key, and goes up by one with each Encrypt.
+  // KMIP: Encrypt Counter (4.13.3 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="GetAttributes"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="Identifier" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <AttributeReference type="Enumeration" value="EncryptCounter"/>
+  //   </RequestPayload>
   await s.check(
     Area.ATTRIBUTE,
     'Encrypt Counter',
@@ -1228,6 +1506,15 @@ async function attributes(s: Session): Promise<void> {
       'twice; Get Attributes (Encrypt Counter) before and after each: 0, 1, 2',
     encryptIsCounted,
   );
+  // [attributes/decrypt-counter]
+  // The count is 0 for a key that decrypted nothing.
+  // KMIP: Decrypt Counter (4.13.2 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="GetAttributes"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="Identifier" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <AttributeReference type="Enumeration" value="DecryptCounter"/>
+  //   </RequestPayload>
   await s.check(
     Area.ATTRIBUTE,
     'Decrypt Counter',
@@ -1235,6 +1522,15 @@ async function attributes(s: Session): Promise<void> {
     'Create (AES-256); Get Attributes (Decrypt Counter)',
     decryptCounterStartsAt0,
   );
+  // [attributes/sign-counter]
+  // The count is 0 for a new key, and 1 after a Sign.
+  // KMIP: Sign Counter (4.13.4 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="GetAttributes"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="Identifier" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <AttributeReference type="Enumeration" value="SignCounter"/>
+  //   </RequestPayload>
   await s.check(
     Area.ATTRIBUTE,
     'Sign Counter',
@@ -1243,6 +1539,15 @@ async function attributes(s: Session): Promise<void> {
       'Counter) before and after: 0, 1',
     signIsCounted,
   );
+  // [attributes/signature-verify-counter]
+  // The count is 0 for a new key, and 1 after a Signature Verify.
+  // KMIP: Signature Verify Counter (4.13.5 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="GetAttributes"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="Identifier" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <AttributeReference type="Enumeration" value="SignatureVerifyCounter"/>
+  //   </RequestPayload>
   await s.check(
     Area.ATTRIBUTE,
     'Signature Verify Counter',
@@ -1251,6 +1556,15 @@ async function attributes(s: Session): Promise<void> {
       'Get Attributes (Signature Verify Counter) before and after: 0, 1',
     signatureVerifyIsCounted,
   );
+  // [attributes/certify-counter]
+  // The count is 0 for a key that certified nothing.
+  // KMIP: Certify Counter (4.13.1 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="GetAttributes"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="Identifier" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <AttributeReference type="Enumeration" value="CertifyCounter"/>
+  //   </RequestPayload>
   await s.check(
     Area.ATTRIBUTE,
     'Certify Counter',
@@ -1258,6 +1572,25 @@ async function attributes(s: Session): Promise<void> {
     'Create Key Pair (RSA-2048); Get Attributes (Certify Counter) of the public key',
     certifyCounterStartsAt0,
   );
+  // [attributes/nist-security-category]
+  // An ML-DSA-65 key says that it is of category 3, as it was made.
+  // KMIP: NIST Security Category (4.39 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="CreateKeyPair"/>
+  //   <RequestPayload>
+  //     <CommonAttributes>
+  //       <CryptographicAlgorithm type="Enumeration" value="ML_DSA_65"/>
+  //     </CommonAttributes>
+  //     <PrivateKeyAttributes>
+  //       <Name type="TextString" value="$NAME_0"/>
+  //       <CryptographicUsageMask type="Integer" value="Sign"/>
+  //       <NISTSecurityCategory type="Integer" value="3"/>
+  //     </PrivateKeyAttributes>
+  //     <PublicKeyAttributes>
+  //       <Name type="TextString" value="$NAME_1"/>
+  //       <CryptographicUsageMask type="Integer" value="Verify"/>
+  //     </PublicKeyAttributes>
+  //   </RequestPayload>
   await s.check(
     Area.ATTRIBUTE,
     'NIST Security Category',
@@ -1677,6 +2010,19 @@ async function signWithContext(s: Session): Promise<boolean> {
 
 async function encapsulation(s: Session): Promise<void> {
   for (const mechanism of MECHANISMS) {
+    // [operations/encapsulate/each-algorithm]
+    // With a public key the server makes a new secret, which it keeps, and the data that give it to
+    // who has the private one, with the length of that algorithm.
+    // It makes 2 checks: ML-KEM-768 | RSA-2048, RSASVE.
+    // KMIP: Encapsulate (6.1.22 in 3.0).
+    // It sends, in KMIP 3.0, for RSA-2048, RSASVE:
+    //   <Operation type="Enumeration" value="Encapsulate"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="Identifier" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <KEMAlgorithm type="Enumeration" value="RSASVE"/>
+    //     </CryptographicParameters>
+    //   </RequestPayload>
     await s.check(
       OP,
       'Encapsulate',
@@ -1686,6 +2032,19 @@ async function encapsulation(s: Session): Promise<void> {
       encapsulateNewSecret,
       mechanism,
     );
+    // [operations/decapsulate/each-algorithm]
+    // From the data of an Encapsulate, the private key gives the same secret, in another object.
+    // It makes 2 checks: ML-KEM-768 | RSA-2048, RSASVE.
+    // KMIP: Decapsulate (6.1.15 in 3.0); Encapsulate (6.1.22 in 3.0).
+    // It sends, in KMIP 3.0, for RSA-2048, RSASVE:
+    //   <Operation type="Enumeration" value="Decapsulate"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="Identifier" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <KEMAlgorithm type="Enumeration" value="RSASVE"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //   </RequestPayload>
     await s.check(
       OP,
       'Decapsulate',
@@ -1700,6 +2059,20 @@ async function encapsulation(s: Session): Promise<void> {
   for (const wanted of POST_QUANTUM_FORMATS) {
     const { row, known, private_, title } = wanted;
     const of = private_ ? 'private' : 'public';
+    // [key-formats/post-quantum/generated]
+    // Get gives a key of a pair that the server made in that format, and its bytes are those of a
+    // key of that algorithm.
+    // It makes 6 checks: ML-KEM Private Key: Seed Private Key | ML-KEM Private Key: PKCS#8 | ML-KEM
+    // Public Key: X.509 | ML-DSA Private Key: Seed Private Key | and more.
+    // KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Key Format Type (4.26 in 2.0 and 2.1, 4.29
+    // in 3.0).
+    // It sends, in KMIP 3.0, for ML-DSA Private Key: Seed Private Key (in the others change
+    // KeyFormatType):
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="Identifier" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <KeyFormatType type="Enumeration" value="SeedPrivateKey"/>
+    //   </RequestPayload>
     await s.check(
       Area.KEY_FORMAT,
       row,
@@ -1713,6 +2086,39 @@ async function encapsulation(s: Session): Promise<void> {
         ? 'Encapsulate with its public key and Decapsulate with it'
         : 'Sign with it and Signature Verify with its public key';
     const otherwise = private_ ? `; if it does not leave the server, ${proof}` : '';
+    // [key-formats/post-quantum/registered]
+    // The server takes a key made elsewhere in that format, and gives it back the same, or uses it
+    // as that key if it does not let it out.
+    // It makes 6 checks: ML-KEM Private Key: Seed Private Key | ML-KEM Private Key: PKCS#8 | ML-KEM
+    // Public Key: X.509 | ML-DSA Private Key: Seed Private Key | and more.
+    // KMIP: Register (6.1.39 in 2.0, 6.1.43 in 2.1, 6.1.50 in 3.0); Key Format Type (4.26 in 2.0
+    // and 2.1, 4.29 in 3.0).
+    // It sends, in KMIP 3.0, for ML-KEM Private Key: Seed Private Key (in the others change
+    // CryptographicAlgorithm, CryptographicLength, CryptographicUsageMask, Key, KeyFormatType and
+    // more):
+    //   <Operation type="Enumeration" value="Register"/>
+    //   <RequestPayload>
+    //     <ObjectType type="Enumeration" value="PrivateKey"/>
+    //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="ML_KEM_768"/>
+    //       <CryptographicLength type="Integer" value="19200"/>
+    //       <CryptographicUsageMask type="Integer" value="Decrypt UnwrapKey"/>
+    //       <Name type="TextString" value="$NAME_0"/>
+    //     </Attributes>
+    //     <PrivateKey>
+    //       <KeyBlock>
+    //         <KeyFormatType type="Enumeration" value="SeedPrivateKey"/>
+    //         <KeyValue>
+    //           <KeyMaterial>
+    //             <Seed type="ByteString" value="(64 bytes)"/>
+    //             <Key type="ByteString" value="(2400 bytes)"/>
+    //           </KeyMaterial>
+    //         </KeyValue>
+    //         <CryptographicAlgorithm type="Enumeration" value="ML_KEM_768"/>
+    //         <CryptographicLength type="Integer" value="19200"/>
+    //       </KeyBlock>
+    //     </PrivateKey>
+    //   </RequestPayload>
     await s.check(
       Area.KEY_FORMAT,
       row,
@@ -1722,6 +2128,20 @@ async function encapsulation(s: Session): Promise<void> {
       wanted,
     );
   }
+  // [signatures/ml-dsa-65]
+  // A signature made with a Context String is Valid with the same one, and is not with another.
+  // KMIP: Sign (6.1.49 in 2.0, 6.1.55 in 2.1, 6.1.62 in 3.0); Signature Verify (6.1.50 in 2.0,
+  // 6.1.56 in 2.1, 6.1.63 in 3.0); Cryptographic Parameters (4.16 in 2.0 and 2.1, 4.18 in 3.0).
+  // It sends, in KMIP 3.0:
+  //   <Operation type="Enumeration" value="Sign"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="Identifier" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <CryptographicParameters>
+  //       <CryptographicAlgorithm type="Enumeration" value="ML_DSA_65"/>
+  //       <ContextString type="ByteString" value="6B6D69706B6974"/>
+  //     </CryptographicParameters>
+  //     <Data type="ByteString" value="(32 bytes)"/>
+  //   </RequestPayload>
   await s.check(
     Area.SIGNATURE,
     'ML-DSA-65',

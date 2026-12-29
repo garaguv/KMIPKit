@@ -8,6 +8,9 @@ on:
     # main, and the branches releases are made from (docs/branching.md).
     branches: [main, 'release/**', 'hotfix/**']
   pull_request:
+    # A pull request with the file of a vendor and nothing else is not merged as
+    # it is: it has a workflow of its own (vendors.yml; docs/vendors.md).
+    paths-ignore: ['vendors/*/vendor.yaml']
   workflow_dispatch:
   schedule:
     # Mondays: a new Python, uv, Rust or OpenSSL on the runners can break
@@ -162,9 +165,9 @@ jobs:
       - name: Build the libraries
         run: cargo build -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-test-server --locked
       # There is no KMIP server here: the battery is installed (as in
-      # `checks`), its command line and its claims file are read, and it
-      # fails as it must when the server cannot be reached.
-      - name: Install and start the battery
+      # `checks`), its own tests run, its command line and its claims file
+      # are read, and it fails as it must when the server cannot be reached.
+      - name: Install, test and start the battery
         working-directory: verifications/python
         run: |
           uv venv --python 3.10
@@ -172,6 +175,7 @@ jobs:
           uv pip install --only-binary :all: --build-constraints ../../bindings/python/requirements-build.txt --no-deps -e . -e ../../bindings/python -e ../../bindings/python-agility # NOSONAR
           export KMIPKIT_LIBRARY="$GITHUB_WORKSPACE/target/debug/libkmipkit_c.so"
           export KMIPKIT_AGILITY_LIBRARY="$GITHUB_WORKSPACE/target/debug/libkmipkit_agility_c.so"
+          .venv/bin/python tests/test_private_key.py
           .venv/bin/kmipkit-verify-python --help
           if .venv/bin/python -m kmipkit_verify --host 127.0.0.1 --tls-port 1 \
               --claims ../claims/cosmian-kms-5.30.0.claims; then

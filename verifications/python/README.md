@@ -138,6 +138,7 @@ first failure is the one that counts. Code adapted to one server carries an
 ```sh
 uv pip install --require-hashes -r requirements-dev.txt   # ruff and mypy, once
 .venv/bin/ruff check src && .venv/bin/ruff format --check src && .venv/bin/mypy
+.venv/bin/python tests/test_private_key.py                # its own test, without a server
 ```
 
 CI (the `checks` and `verifier` jobs of
