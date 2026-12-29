@@ -2875,55 +2875,55 @@ msgstr "トレースは、メッセージがそのエンコーディングの KM
 
 #: docs/go/troubleshooting.md
 msgid "An answer that cannot be read at all (TTLV that is not valid, JSON or XML that is not KMIP) is shown by nothing unless asked: `KeepUnreadAnswer` (in `Options`, or in `CallOptions` or a `Batch` for one request) keeps its start in the error, and `failure.UnreadAnswer().Text()` shows it ([diagnostics](1)). It can hold secrets: turn it on while diagnosing only."
-msgstr ""
+msgstr "まったく読み取れないレスポンス（有効ではない TTLV、KMIP ではない JSON または XML）は、求めない限り、何にも示されません。`KeepUnreadAnswer`（`Options`、または 1 つのリクエストのための `CallOptions` か `Batch`）は、その先頭部分をエラーに保持し、`failure.UnreadAnswer().Text()` が示します（[診断](1)）。シークレットを含むことがあるので、診断する間だけ有効にしてください。"
 
 #: docs/go/troubleshooting.md
 msgid "A JSON answer with a tag KMIP does not have reads:"
-msgstr ""
+msgstr "KMIP にないタグを持つ JSON のレスポンスでは、次のようになります。"
 
 #: docs/go/troubleshooting.md
 msgid "If it is the server that does not follow KMIP, tell its vendor; if it is the library that reads it wrong, report it with the trace ([below](1))."
-msgstr ""
+msgstr "KMIP に従っていないのがサーバーなら、そのベンダーに知らせてください。誤って読み取っているのがライブラリなら、トレースを添えて報告してください（[下記](1)）。"
 
 #: docs/go/troubleshooting.md
 msgid "The kind is `INVALID_RESPONSE`, and the message names both objects: KMIP says the response to an operation on one object (*Get*, *Activate*, *Destroy*, *Encrypt*...) names the object its request named, and this one names another. The server may have mixed up two requests, and may have done what was asked to either object: check that object before going on."
-msgstr ""
+msgstr "種類は `INVALID_RESPONSE` で、メッセージが両方のオブジェクトを示します。KMIP によれば、1 つのオブジェクトについての操作（*Get*、*Activate*、*Destroy*、*Encrypt* など）へのレスポンスは、リクエストが示したオブジェクトを示しますが、これは別のものを示しています。サーバーが 2 つのリクエストを取り違えた可能性があり、求めたことをどちらかのオブジェクトに行った可能性があります。続ける前に、そのオブジェクトを確認してください。"
 
 #: docs/go/troubleshooting.md
 msgid "A server known to write identifiers in a form of its own (the same object under another spelling) is read with `IdentifierCheck: kmipkit.IdentifierCheckOff`, in `Options` for the connection, or in `CallOptions` or a `Batch` for one request ([settings](1))."
-msgstr ""
+msgstr "識別子を独自の形（同じオブジェクトの別のつづり）で書くことが分かっているサーバーは、`IdentifierCheck: kmipkit.IdentifierCheckOff` で読み取ります。接続では `Options`、1 つのリクエストでは `CallOptions` または `Batch` で指定します（[設定](1)）。"
 
 #: docs/go/troubleshooting.md
 msgid "This happens only when `PoolWait` was set: by default `Pool.Acquire` waits for as long as it takes. A client goes back to the pool when it is closed, so the usual cause is a client held across work that does not use it, or taken without `defer client.Close()`."
-msgstr ""
+msgstr "これは、`PoolWait` を設定した場合だけ起こります。デフォルトでは、`Pool.Acquire` は必要なだけ待ちます。クライアントは、閉じられるとプールに戻るので、普通の原因は、使わない処理の間もクライアントを保持しているか、`defer client.Close()` なしで取り出したことです。"
 
 #: docs/go/troubleshooting.md
 msgid "A goroutine waits forever"
-msgstr ""
+msgstr "goroutine がいつまでも待つ"
 
 #: docs/go/troubleshooting.md
 msgid "Cancelling the context does not stop a request of a `Client` or a `Pool`"
-msgstr ""
+msgstr "context を取り消しても、`Client` または `Pool` のリクエストが止まらない"
 
 #: docs/go/troubleshooting.md
 msgid "The goroutine is in C ([what a context does](1))."
-msgstr ""
+msgstr "goroutine は C の中にあります（[context が行うこと](1)）。"
 
 #: docs/go/troubleshooting.md
 msgid "Bound the wait with `Options.ExchangeTimeout` (a whole exchange) and `Options.Timeout` (each read and write), or use the `AsyncPool`."
-msgstr ""
+msgstr "`Options.ExchangeTimeout`（やり取り全体）と `Options.Timeout`（それぞれの読み書き）で待ち時間を制限するか、`AsyncPool` を使ってください。"
 
 #: docs/go/troubleshooting.md
 msgid "`Pool.Acquire` ignores the context's deadline"
-msgstr ""
+msgstr "`Pool.Acquire` が context の期限を無視する"
 
 #: docs/go/troubleshooting.md
 msgid "It waits in C; only `PoolWait` bounds it."
-msgstr ""
+msgstr "C の中で待っています。制限するのは `PoolWait` だけです。"
 
 #: docs/go/troubleshooting.md
 msgid "Set `PoolWait`, or put a semaphore in front of the pool ([what blocks in C](1))."
-msgstr ""
+msgstr "`PoolWait` を設定するか、プールの前にセマフォを置いてください（[C でブロックするもの](1)）。"
 
 #: docs/go/troubleshooting.md
 msgid "`Close` of a client does not return"
@@ -2931,7 +2931,7 @@ msgstr "クライアントの `Close` が戻らない"
 
 #: docs/go/troubleshooting.md
 msgid "It waits for the call another goroutine is making with it."
-msgstr ""
+msgstr "別の goroutine がそれで行っている呼び出しを待っています。"
 
 #: docs/go/troubleshooting.md
 msgid "Bound that call with `Options.ExchangeTimeout` and `Options.Timeout`. A listener's `Close` does not wait for a server: it interrupts the `Accept` in a few milliseconds ([stopping](1))."
@@ -2939,15 +2939,15 @@ msgstr "`Options.ExchangeTimeout` と `Options.Timeout` で、その呼び出し
 
 #: docs/go/troubleshooting.md
 msgid "Thousands of OS threads, `runtime: program exceeds 10000-thread limit`"
-msgstr ""
+msgstr "数千の OS スレッド、`runtime: program exceeds 10000-thread limit`"
 
 #: docs/go/troubleshooting.md
 msgid "Each goroutine waiting in C holds a thread."
-msgstr ""
+msgstr "C で待っているそれぞれの goroutine が、スレッドを占有しています。"
 
 #: docs/go/troubleshooting.md
 msgid "A semaphore the size of the pool, or the `AsyncPool` ([what blocks in C](1))."
-msgstr ""
+msgstr "プールと同じサイズのセマフォ、または `AsyncPool` を使ってください（[C でブロックするもの](1)）。"
 
 #: docs/go/troubleshooting.md
 msgid "`client.Serve(...)` returns with the kind `TIMEOUT`"
@@ -2959,27 +2959,27 @@ msgstr "そのクライアントに `Timeout: -1` を指定してください（
 
 #: docs/go/troubleshooting.md
 msgid "A goroutine dump (`SIGQUIT`, or `runtime/pprof`'s `goroutine` profile with `debug=2`) shows a goroutine waiting in C as `[syscall]`, with a `_Cfunc_kmip_...` function of the package on its stack."
-msgstr ""
+msgstr "goroutine のダンプ（`SIGQUIT`、または `debug=2` を指定した `runtime/pprof` の `goroutine` プロファイル）では、C で待っている goroutine は `[syscall]` と示され、スタックにパッケージの `_Cfunc_kmip_...` 関数があります。"
 
 #: docs/go/troubleshooting.md
 msgid "The program crashes"
-msgstr ""
+msgstr "プログラムがクラッシュする"
 
 #: docs/go/troubleshooting.md
 msgid "A fault in C ends the process: Go prints `fatal error: unexpected signal during runtime execution` and `[signal SIGSEGV: segmentation violation ...]`, then the goroutines' stacks. `recover` cannot catch it ([C code in a Go program](1)). None has been seen with the binding. With `GOTRACEBACK=crash` the runtime also prints its own frames and, where the system allows it (`ulimit -c unlimited`), leaves a core dump for `gdb`."
-msgstr ""
+msgstr "C での違反はプロセスを終わらせます。Go は `fatal error: unexpected signal during runtime execution` と `[signal SIGSEGV: segmentation violation ...]`、その後に goroutine のスタックを表示します。`recover` では捕捉できません（[Go のプログラムの中の C のコード](1)）。このバインディングで見られたことはありません。`GOTRACEBACK=crash` を指定すると、ランタイムは自身のフレームも表示し、システムが許す場合（`ulimit -c unlimited`）は、`gdb` 用のコアダンプを残します。"
 
 #: docs/go/troubleshooting.md
 msgid "A panic of the Rust library is not a crash: it becomes an error of the kind `INTERNAL`."
-msgstr ""
+msgstr "Rust ライブラリのパニックはクラッシュではなく、種類 `INTERNAL` のエラーになります。"
 
 #: docs/go/troubleshooting.md
 msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.5.1`, or a pseudo-version for a commit not released)."
-msgstr ""
+msgstr "ネイティブライブラリのバージョンと ABI、`kmipkit.LibraryVersion()` と `kmipkit.ABIVersion()`。ライブラリの出どころ（C のリリースのアーカイブとそのプラットフォーム、またはビルドしたコミット: クローンで `git rev-parse HEAD`）。`go.mod` にあるモジュールのバージョン（`v1.5.1`、またはリリースされていないコミットの擬似バージョン）。"
 
 #: docs/go/troubleshooting.md
 msgid "`go version`, `go env CGO_ENABLED CC`, the system and processor, the OpenSSL the library runs with (`kmipkit.OpenSSLVersion()`), and from 1.3.0 on the file that was loaded (`kmipkit.LibraryPath()`)."
-msgstr ""
+msgstr "`go version`、`go env CGO_ENABLED CC`、システムとプロセッサー、ライブラリが使っている OpenSSL（`kmipkit.OpenSSLVersion()`）、1.3.0 以降は読み込んだファイル（`kmipkit.LibraryPath()`）。"
 
 #: docs/go/troubleshooting.md
 msgid "The server, its version, and the KMIP version of the connection (`client.Version()`)."
@@ -2987,15 +2987,15 @@ msgstr "サーバー、そのバージョン、接続の KMIP バージョン（
 
 #: docs/go/troubleshooting.md
 msgid "The error with its kind, message, hint and detail (`failure.Kind`, `err.Error()`, `failure.Hint`, `failure.Detail()`)."
-msgstr ""
+msgstr "エラーと、その種類、メッセージ、ヒント、詳細（`failure.Kind`、`err.Error()`、`failure.Hint`、`failure.Detail()`）。"
 
 #: docs/go/troubleshooting.md
 msgid "The library's logs, with `KMIPKIT_LOG=debug` ([diagnostics](1)). Like a trace, they never show key material, but they do show hosts, names and identifiers: read them before posting them."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug` でのライブラリのログ（[診断](1)）。トレースと同じく、鍵マテリアルは決して示しませんが、ホスト、名前、識別子は示します。投稿する前に読んでください。"
 
 #: docs/go/troubleshooting.md
 msgid "For a crash, what Go printed, all of it."
-msgstr ""
+msgstr "クラッシュの場合は、Go が表示したもののすべて。"
 
 #: docs/go/troubleshooting.md
 msgid "For `INTERNAL` (`the library panicked: this is a defect, report it`), the request that caused it, as `client.PreviewRequest(request, nil)` prints it."
@@ -3003,15 +3003,15 @@ msgstr "`INTERNAL`（`the library panicked: this is a defect, report it`）で�
 
 #: docs/go/settings.md
 msgid "Part of the [Go guide](1). Every field of `Options`, `Retry`, `Vendor`, `Profile`, `Settings`, `CallOptions`, `Batch`, `ListenerOptions` and `Naming`, with its default. The settings and their defaults are the same in every language: [configuration.md](2) says what each decides and when to change it, with the Rust names; this page is how Go spells them. A test of the binding fails if a field is missing from this page."
-msgstr ""
+msgstr "[Go のガイド](1)の一部です。`Options`、`Retry`、`Vendor`、`Profile`、`Settings`、`CallOptions`、`Batch`、`ListenerOptions`、`Naming` のすべてのフィールドを、デフォルトとともに示します。設定とそのデフォルトは、すべての言語で同じです。それぞれが何を決め、いつ変えるかは、Rust の名前で [configuration.md](2) にあります。このページは、Go での書き方です。フィールドがこのページになければ、バインディングのテストが失敗します。"
 
 #: docs/go/settings.md
 msgid "**The zero value of every field is the library's default**: `Options` is a plain struct, and what is left out is not said. An empty text is one left out: to give one, as an empty password, write `kmipkit.EmptyText`. The options are read when a `Client`, `Pool` or `AsyncPool` is made from them, and copied into C for that call only: changing the struct afterwards changes nothing in what was made, and one `Options` can make several."
-msgstr ""
+msgstr "**すべてのフィールドのゼロ値は、ライブラリのデフォルトです**。`Options` は普通の構造体で、省いたものは指定なしになります。空のテキストは省いたことになります。空のパスワードのように、空のテキストを指定するには `kmipkit.EmptyText` と書いてください。オプションは、`Client`、`Pool`、`AsyncPool` を作るときに読み取られ、その呼び出しの間だけ C にコピーされます。その後で構造体を変えても、作られたものは何も変わらず、1 つの `Options` で複数のものを作れます。"
 
 #: docs/go/settings.md
 msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`StatusConfiguration`). Without it: `KMIPKit: host is required`."
-msgstr ""
+msgstr "サーバー: 名前、IPv4 アドレス、または角括弧なしの IPv6 アドレス（`::1`、`fe80::1%eth0`）。ポートは独立した設定なので、決して付けません。`kms.example.com:5696`、`[::1]`、および `/`、`?`、`#`、`@`、`\\`、`%`（IPv6 アドレスのゾーンを除く）、空白、制御文字を含むホストは、接続する前に拒否されます（`StatusConfiguration`）。なければ: `KMIPKit: host is required`。"
 
 #: docs/go/settings.md
 msgid "`nil`: none"
@@ -3019,23 +3019,23 @@ msgstr "`nil`: なし"
 
 #: docs/go/settings.md
 msgid "The certificate the client presents (with its chain), a PEM file."
-msgstr ""
+msgstr "クライアントが提示する証明書（とそのチェーン）の PEM ファイル。"
 
 #: docs/go/settings.md
 msgid "The certificate, in memory."
-msgstr ""
+msgstr "証明書をメモリで。"
 
 #: docs/go/settings.md
 msgid "The key, in memory: a `Secret`."
-msgstr ""
+msgstr "鍵をメモリで: `Secret`。"
 
 #: docs/go/settings.md
 msgid "Certificate and key as a PKCS #12 archive: a `Secret`."
-msgstr ""
+msgstr "PKCS #12 アーカイブとしての証明書と鍵: `Secret`。"
 
 #: docs/go/settings.md
 msgid "The archive's password: a `SecretText`."
-msgstr ""
+msgstr "アーカイブのパスワード: `SecretText`。"
 
 #: docs/go/settings.md
 msgid "none: an encrypted key is `StatusConfiguration` when connecting"
@@ -3043,35 +3043,35 @@ msgstr "なし: 暗号化された鍵は、接続時に `StatusConfiguration`"
 
 #: docs/go/settings.md
 msgid "The passphrase of the PEM private key, if it is encrypted: a `SecretText`. Nothing asks for it on the terminal."
-msgstr ""
+msgstr "PEM の秘密鍵が暗号化されている場合のパスフレーズ: `SecretText`。端末で入力を求めることはありません。"
 
 #: docs/go/settings.md
 msgid "Its password: a `SecretText`."
-msgstr ""
+msgstr "そのパスワード: `SecretText`。"
 
 #: docs/go/settings.md
 msgid "Timeouts and retries"
-msgstr ""
+msgstr "タイムアウトと再試行"
 
 #: docs/go/settings.md
 msgid "How long to wait for each read and write on the connection, and for the TLS handshake as a whole ([which timeout applies where](1))."
-msgstr ""
+msgstr "接続でのそれぞれの読み取りと書き込み、および TLS ハンドシェイク全体を待つ時間（[どのタイムアウトがどこに適用されるか](1)）。"
 
 #: docs/go/settings.md
 msgid "How long to wait for the TCP connection to open, to each address of the host."
-msgstr ""
+msgstr "ホストのそれぞれのアドレスへの TCP 接続が開くのを待つ時間。"
 
 #: docs/go/settings.md
 msgid "The longest a whole exchange may take: writing a request and reading its whole response. Negative: no bound beyond `Timeout`. When it passes, the call fails with `StatusTimeout`, and is sent again as `Retry` says."
-msgstr ""
+msgstr "やり取り全体にかけてよい最長の時間: リクエストの書き出しと、レスポンス全体の読み取り。負の値: `Timeout` のほかに制限はありません。過ぎると、呼び出しは `StatusTimeout` で失敗し、`Retry` の指定に従って再送されます。"
 
 #: docs/go/settings.md
 msgid "How long `Pool.Acquire` (and the methods of a `Pool`) waits when every connection is in use, before failing with `StatusPoolTimeout`. `kmipkit.NoWait`: it does not wait."
-msgstr ""
+msgstr "すべての接続が使用中のときに、`StatusPoolTimeout` で失敗する前に、`Pool.Acquire`（と `Pool` のメソッド）が待つ時間。`kmipkit.NoWait`: 待ちません。"
 
 #: docs/go/settings.md
 msgid "When a request is sent again after the connection failed: a `*Retry`, below."
-msgstr ""
+msgstr "接続が失敗した後、いつリクエストを再送するか: `*Retry`（下記）。"
 
 #: docs/go/settings.md
 msgid "`nil`: one attempt"
@@ -3079,11 +3079,11 @@ msgstr "`nil`: 1 回だけ試みる"
 
 #: docs/go/settings.md
 msgid "How many more times `Connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: a `*Retry`, whose `Also` means nothing here. For a server that is starting or restarting ([connecting to a server that is not ready](1))."
-msgstr ""
+msgstr "`Connect`（と、接続を開くときのプール）が、最初の接続を開くことをあと何回試すかと、その待ち時間: `*Retry`。ここでの `Also` に意味はありません。起動中または再起動中のサーバーのためのものです（[準備ができていないサーバーへの接続](1)）。"
 
 #: docs/go/settings.md
 msgid "A `time.Duration` of these four means:"
-msgstr ""
+msgstr "この 4 つの `time.Duration` の意味:"
 
 #: docs/go/settings.md
 msgid "Negative (`-1`)"
@@ -3091,111 +3091,111 @@ msgstr "負の値（`-1`）"
 
 #: docs/go/settings.md
 msgid "Waits forever (for `ExchangeTimeout`, no bound beyond `Timeout`)."
-msgstr ""
+msgstr "無制限に待ちます（`ExchangeTimeout` では、`Timeout` のほかに制限はありません）。"
 
 #: docs/go/settings.md
 msgid "Under a millisecond"
-msgstr ""
+msgstr "1 ミリ秒未満"
 
 #: docs/go/settings.md
 msgid "Which timeout applies where"
-msgstr ""
+msgstr "どのタイムアウトがどこに適用されるか"
 
 #: docs/go/settings.md
 msgid "Each wait bounds one step, and none of them replaces another: whichever step is under way is bounded by its own. Only `ExchangeTimeout` bounds an exchange as a whole (120 seconds by default; negative, no bound beyond `Timeout` for each read and write)."
-msgstr ""
+msgstr "それぞれの待ち時間は 1 つの段階を制限し、ほかのものに代わることはありません。進行中の段階は、その段階のものが制限します。やり取り全体を制限するのは `ExchangeTimeout` だけです（デフォルトは 120 秒。負の値では、それぞれの読み書きの `Timeout` のほかに制限はありません）。"
 
 #: docs/go/settings.md
 msgid "Bounded by"
-msgstr ""
+msgstr "制限するもの"
 
 #: docs/go/settings.md
 msgid "Waiting for a free connection of a `Pool`"
-msgstr ""
+msgstr "`Pool` の空いている接続を待つ"
 
 #: docs/go/settings.md
 msgid "Before anything is opened or sent. `StatusPoolTimeout`."
-msgstr ""
+msgstr "何かを開くか送信する前です。`StatusPoolTimeout`。"
 
 #: docs/go/settings.md
 msgid "Opening the TCP connection"
-msgstr ""
+msgstr "TCP 接続を開く"
 
 #: docs/go/settings.md
 msgid "`ConnectTimeout`, or `Timeout` when it is 0"
-msgstr ""
+msgstr "`ConnectTimeout`、0 の場合は `Timeout`"
 
 #: docs/go/settings.md
 msgid "For each address the host has, one after the other: a host with two addresses that do not answer can take twice as long. Resolving the name is the system's and has no limit here."
-msgstr ""
+msgstr "ホストのアドレスごとに、順に適用されます。応答しないアドレスが 2 つあるホストでは、2 倍の時間がかかることがあります。名前の解決はシステムが行い、ここでの制限はありません。"
 
 #: docs/go/settings.md
 msgid "The TLS handshake"
-msgstr ""
+msgstr "TLS ハンドシェイク"
 
 #: docs/go/settings.md
 msgid "For the handshake as a whole, not for each read and write of it."
-msgstr ""
+msgstr "それぞれの読み書きではなく、ハンドシェイク全体に適用されます。"
 
 #: docs/go/settings.md
 msgid "Sending the request, reading the answer"
-msgstr ""
+msgstr "リクエストの送信、レスポンスの読み取り"
 
 #: docs/go/settings.md
 msgid "`Timeout`, and `ExchangeTimeout`"
-msgstr ""
+msgstr "`Timeout` と `ExchangeTimeout`"
 
 #: docs/go/settings.md
 msgid "`Timeout` for each read and each write, not for the request as a whole: a server that sends a long answer slowly, a little within each `Timeout`, can take longer. `ExchangeTimeout` bounds the whole: the request written and the whole answer read. `StatusTimeout`; the connection is closed and opened again for the next request."
-msgstr ""
+msgstr "`Timeout` は、リクエスト全体ではなく、それぞれの読み取りと書き込みに適用されます。長いレスポンスを、それぞれの `Timeout` の間に少しずつ、ゆっくり送るサーバーでは、より長くかかることがあります。`ExchangeTimeout` は全体を制限します: リクエストの書き出しと、レスポンス全体の読み取り。`StatusTimeout`。接続は閉じられ、次のリクエストのために開き直されます。"
 
 #: docs/go/settings.md
 msgid "Waiting before sending again"
-msgstr ""
+msgstr "再送する前に待つ"
 
 #: docs/go/settings.md
 msgid "Between attempts; each attempt has the waits above again."
-msgstr ""
+msgstr "試みの間です。それぞれの試みには、上の待ち時間が改めて適用されます。"
 
 #: docs/go/settings.md
 msgid "So `ConnectTimeout` wins over `Timeout` only for opening the connection, and only when it is set; everything after that is `Timeout`, and the exchange as a whole `ExchangeTimeout` (and one call, `CallOptions.ExchangeTimeout`). A context bounds a call only before it is sent, and on an `AsyncPool` while it waits ([what a context does](1)). The same waits, in Rust and C: [connections.md](2)."
-msgstr ""
+msgstr "つまり、`ConnectTimeout` が `Timeout` より優先されるのは、接続を開くときだけで、設定した場合だけです。その後のすべては `Timeout`、やり取り全体は `ExchangeTimeout`（1 つの呼び出しでは `CallOptions.ExchangeTimeout`）です。context が呼び出しを制限するのは、送信される前だけです。`AsyncPool` では、待っている間も制限します（[context が行うこと](1)）。同じ待ち時間の、Rust と C での説明: [connections.md](2)。"
 
 #: docs/go/settings.md
 msgid "`Retry`, when given, is the whole rule:"
-msgstr ""
+msgstr "`Retry` を指定すると、それが規則のすべてになります。"
 
 #: docs/go/settings.md
 msgid "How many more times, at most. Left at 0 with another field given, it is refused with `StatusInvalidArgument`."
-msgstr ""
+msgstr "さらに最大で何回試すか。ほかのフィールドを指定して 0 のままにすると、`StatusInvalidArgument` で拒否されます。"
 
 #: docs/go/settings.md
 msgid "0: none"
-msgstr ""
+msgstr "0: なし"
 
 #: docs/go/settings.md
 msgid "0, which means 2"
-msgstr ""
+msgstr "0。2 を意味する"
 
 #: docs/go/settings.md
 msgid "By how much the wait is multiplied each time. 1 waits the same every time."
-msgstr ""
+msgstr "待ち時間に毎回掛ける倍率。1 なら、毎回同じ時間を待ちます。"
 
 #: docs/go/settings.md
 msgid "0, which means 30 seconds"
-msgstr ""
+msgstr "0。30 秒を意味する"
 
 #: docs/go/settings.md
 msgid "Operations (`kmipkit.OperationEncrypt`...) sent again besides those that only read."
-msgstr ""
+msgstr "読み取るだけのもののほかに再送する操作（`kmipkit.OperationEncrypt` など）。"
 
 #: docs/go/settings.md
 msgid "A negative `Delay` or `MaxDelay` is refused with `StatusInvalidArgument`; under a millisecond counts as one. What is sent again by default, and why nothing else is, is in [connections.md](1)."
-msgstr ""
+msgstr "負の `Delay` または `MaxDelay` は `StatusInvalidArgument` で拒否されます。1 ミリ秒未満は 1 ミリ秒とみなされます。デフォルトで何が再送されるかと、なぜほかのものは再送されないかは、[connections.md](1) にあります。"
 
 #: docs/go/settings.md
 msgid "A `ConnectionMode`: whether the connection stays open between requests, or one is opened and closed for each (`ConnectionPerRequest`)."
-msgstr ""
+msgstr "`ConnectionMode`: リクエストの間も接続を開いたままにするか、リクエストごとに開いて閉じるか（`ConnectionPerRequest`）。"
 
 #: docs/go/settings.md
 msgid "The path of those requests. It turns `HTTPS` on by itself."
@@ -3207,15 +3207,15 @@ msgstr "`EncodingTTLV`、`EncodingJSON`、または `EncodingXML`。"
 
 #: docs/go/settings.md
 msgid "The size of a pool is the second argument of `NewPool(options, size)` and `NewAsyncPool(options, size)`."
-msgstr ""
+msgstr "プールのサイズは、`NewPool(options, size)` と `NewAsyncPool(options, size)` の 2 つ目の引数です。"
 
 #: docs/go/settings.md
 msgid "The KMIP versions the client may agree on with the server, which is asked, also if there is one: the first of the server's list, its order of preference, that is one of them."
-msgstr ""
+msgstr "クライアントがサーバーと合意してよい KMIP バージョン。サーバーのリスト（サーバーの優先順）のうち、この中にある最初のものになります。1 つしかない場合も、サーバーに問い合わせます。"
 
 #: docs/go/settings.md
 msgid "0: one is agreed on"
-msgstr ""
+msgstr "0: 1 つに合意する"
 
 #: docs/go/settings.md
 msgid "The KMIP version to speak, without asking the server; `Versions` does nothing then. From 1.5.0 on."
@@ -3223,15 +3223,15 @@ msgstr "サーバーに問い合わせずに使う KMIP バージョン。指定
 
 #: docs/go/settings.md
 msgid "The largest response read, in bytes. Negative is refused."
-msgstr ""
+msgstr "読み取る最大のレスポンス（バイト数）。負の値は拒否されます。"
 
 #: docs/go/settings.md
 msgid "The most deeply nested response read. Negative is refused. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "読み取るレスポンスの最も深いネスト。負の値は拒否されます。最大は 128 です。それより大きい値は 128 とみなされるので、読み取るスレッドのスタックをあふれさせるメッセージはありえません。"
 
 #: docs/go/settings.md
 msgid "The oldest TLS accepted, a `TLSVersion`: `TLS12` or `TLS13`."
-msgstr ""
+msgstr "受け入れる最も古い TLS。`TLSVersion` の `TLS12` または `TLS13`。"
 
 #: docs/go/settings.md
 msgid "The newest TLS offered: `TLS12` to see whether a server accepts TLS 1.2."
@@ -3247,15 +3247,15 @@ msgstr "同じリストをメモリで渡します。`CRLFile` も指定する�
 
 #: docs/go/settings.md
 msgid "Where KMIP servers differ, the default is what KMIP says ([interop.md](1)). What a known server needs is its **profile**; what the options say comes before the profile, and what a call or a batch says comes before the options ([profiles.md](2), which has the same names in every language: [in each language](3)). For every field of this table, 0 leaves it unset: the next level decides."
-msgstr ""
+msgstr "KMIP サーバーによって異なる点では、デフォルトは KMIP が定めるものです（[interop.md](1)）。既知のサーバーに必要なものは、その **プロファイル** です。オプションの指定はプロファイルより、呼び出しまたはバッチの指定はオプションより優先されます（[profiles.md](2)。すべての言語での同じ名前もあります: [それぞれの言語で](3)）。この表のすべてのフィールドで、0 は設定なしを意味し、次のレベルが決めます。"
 
 #: docs/go/settings.md
 msgid "`nil`: none, the standard"
-msgstr ""
+msgstr "`nil`: なし、標準"
 
 #: docs/go/settings.md
 msgid "The server's profile, a `*Profile` that `kmipkit.FindProfile(product, version)` makes (or `kmipkit.LoadProfile(path, version)`, for one loaded from a file): the settings below that the product at that version needs, where the options say nothing. Its product is also told, as `Vendors` would ([connecting](1))."
-msgstr ""
+msgstr "サーバーのプロファイル。`kmipkit.FindProfile(product, version)`（ファイルから読み込んだものでは `kmipkit.LoadProfile(path, version)`）が作る `*Profile` です: オプションが何も示さないところで、そのバージョンの製品に必要な、下の設定。その製品も、`Vendors` と同じように接続に伝えられます（[接続](1)）。"
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or in hexadecimal (`EnumerationNamesHexadecimal`). Both are always read."
@@ -3287,19 +3287,19 @@ msgstr "XML で、メッセージを `urn:oasis:tc:kmip:xmlns` に入れるか�
 
 #: docs/go/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReadingStrict` reads only the forms of the KMIP Profiles."
-msgstr ""
+msgstr "JSON または XML のレスポンスで、KMIP の名前とアンダースコアまたは大文字と小文字だけが異なる名前や、短い 16 進数も認めるかどうか。`TextReadingStrict` では KMIP Profiles の形式だけを読み取ります。"
 
 #: docs/go/settings.md
 msgid "What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`UnreadableAttributesKeep`) is read without it, and the attribute is in the response's `UnreadAttributes`."
-msgstr ""
+msgstr "KMIP の定義どおりでない属性を含むレスポンスをどう扱うか: レスポンスを失敗とするか、（`UnreadableAttributesKeep` では）その属性を除いて読み取り、属性を レスポンスの `UnreadAttributes` に入れます。"
 
 #: docs/go/settings.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement (`NegotiationOnlyRefusals`). The connection's only: a call cannot change it."
-msgstr ""
+msgstr "読み取れない *Discover Versions* のレスポンスを、そのバージョンの拒否とみなすか（次を試す）、合意を終わらせるか（`NegotiationOnlyRefusals`）。接続だけの設定で、呼び出しでは変えられません。"
 
 #: docs/go/settings.md
 msgid "Which products the server is: a `Vendor` each ([vendor extensions](1))."
-msgstr ""
+msgstr "サーバーがどの製品か: それぞれ `Vendor`（[ベンダー拡張](1)）。"
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a vendor's items are written in hexadecimal or by the product's names (`ExtensionNamesByName`)."
@@ -3307,31 +3307,31 @@ msgstr "JSON と XML で、ベンダーのアイテムを 16 進数で書くか�
 
 #: docs/go/settings.md
 msgid "Whether a response must be about the object its request named; `IdentifierCheckOff` does not compare ([below](1))."
-msgstr ""
+msgstr "リクエストが示したオブジェクトについてのレスポンスでなければならないかどうか。`IdentifierCheckOff` では比較しません（[下記](1)）。"
 
 #: docs/go/settings.md
 msgid "Each of `TagNames`, `EnumerationNames`, `MaskNames`, `ExtensionNames`, `JSONNumbers`, `JSONDateTimes`, `StructureTypes`, `XMLNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck` and `Negotiation` is a type of its own with the two constants named above; a number that is not one of them is refused with `StatusInvalidArgument` when the client is made (or the call sent)."
-msgstr ""
+msgstr "`TagNames`、`EnumerationNames`、`MaskNames`、`ExtensionNames`、`JSONNumbers`、`JSONDateTimes`、`StructureTypes`、`XMLNamespace`、`TextReading`、`UnreadableAttributes`、`IdentifierCheck`、`Negotiation` はそれぞれ、上に示した 2 つの定数を持つ独自の型です。そのどれでもない番号は、クライアントを作るとき（または呼び出しを送信するとき）に `StatusInvalidArgument` で拒否されます。"
 
 #: docs/go/settings.md
 msgid "A `Profile`:"
-msgstr ""
+msgstr "`Profile`:"
 
 #: docs/go/settings.md
 msgid "The product: `\"Cosmian KMS\"`, in any case."
-msgstr ""
+msgstr "製品: `\"Cosmian KMS\"`。大文字と小文字は区別しません。"
 
 #: docs/go/settings.md
 msgid "Its version: `\"5.30.0\"`. A version the profile was not prepared for is an error."
-msgstr ""
+msgstr "そのバージョン: `\"5.30.0\"`。プロファイルが用意されていないバージョンはエラーになります。"
 
 #: docs/go/settings.md
 msgid "`kmipkit.FindProfile(product, version)` makes one, with the product as the library names it (`\"Cosmian KMS\"`, found by that name in any case or by `\"cosmian_kms\"`), or fails with `StatusInvalidArgument` and a message that names the versions the profile knows; a `Profile` written by hand fails the same way when the client is made. `profile.String()` is its `Product` and `Version`: `\"Cosmian KMS 5.30.0\"` for a profile from `FindProfile`."
-msgstr ""
+msgstr "`kmipkit.FindProfile(product, version)` は、ライブラリでの製品の名前（`\"Cosmian KMS\"`。大文字と小文字を区別しないその名前、または `\"cosmian_kms\"` で見つかります）を持つものを作るか、プロファイルが知っているバージョンを示すメッセージを付けて `StatusInvalidArgument` で失敗します。手で書いた `Profile` は、クライアントを作るときに同じように失敗します。`profile.String()` は、`Product` と `Version` です。`FindProfile` のプロファイルでは `\"Cosmian KMS 5.30.0\"` です。"
 
 #: docs/go/settings.md
 msgid "`kmipkit.Profiles()` lists every profile the library has, those built in and then those [loaded](1) (it reads the list again on each call), and each says what it sets and why:"
-msgstr ""
+msgstr "`kmipkit.Profiles()` は、ライブラリにあるすべてのプロファイルを、組み込みのもの、次に[読み込んだもの](1)の順に一覧にします（呼び出しのたびに読み直します）。それぞれが、何をなぜ設定するかを示します。"
 
 #: docs/go/settings.md
 msgid "`Profile` method"
@@ -3339,227 +3339,227 @@ msgstr "`Profile` のメソッド"
 
 #: docs/go/settings.md
 msgid "The product in lower case with `_` between its words, which `FindProfile` also accepts, and the name of its function in Rust if it is built in: `\"cosmian_kms\"`."
-msgstr ""
+msgstr "語の間を `_` でつないだ小文字の製品名。`FindProfile` も受け取り、組み込みのものでは Rust の関数の名前でもあります: `\"cosmian_kms\"`。"
 
 #: docs/go/settings.md
 msgid "`true` if it is built into the library, `false` if it was loaded at run time."
-msgstr ""
+msgstr "ライブラリに組み込みなら `true`、実行時に読み込んだものなら `false`。"
 
 #: docs/go/settings.md
 msgid "Where what it sets was measured: the `source` of its file, as its author wrote it."
-msgstr ""
+msgstr "設定するものをどこで測定したか: 作者が書いたとおりの、ファイルの `source`。"
 
 #: docs/go/settings.md
 msgid "How its server says, in its answer to *Query*, that it is the product: a `*ProfileIdentity` with `VendorIdentification` (`\"cosmian\"`), `ServerName` (`\"Cosmian KMS\"`), `ProductName` (`\"\"` when the profile does not compare them) and `VersionFrom` (`VersionFromServerVersion`: the *Server Version*). `nil` if the profile does not say: it cannot be detected ([connecting](1))."
-msgstr ""
+msgstr "*Query* へのレスポンスで、サーバーが自身をその製品であるとどう示すか: `VendorIdentification`（`\"cosmian\"`）、`ServerName`（`\"Cosmian KMS\"`）、`ProductName`（プロファイルが比較しない場合は `\"\"`）、`VersionFrom`（`VersionFromServerVersion`: *Server Version*）を持つ `*ProfileIdentity`。プロファイルが示していなければ `nil` で、検出できません（[接続](1)）。"
 
 #: docs/go/settings.md
 msgid "The `*Vendor` the connection is told, at the profile's version; `nil` if the library has no extensions of the product."
-msgstr ""
+msgstr "接続に伝えられる、プロファイルのバージョンの `*Vendor`。ライブラリにその製品の拡張がなければ `nil`。"
 
 #: docs/go/settings.md
 msgid "A `ProfileEntry` per setting: `Setting` (`\"mask_names\"`), `Value` (the constant of the setting's own type, `MaskNamesNumber`), `Since` and `Until` (the versions that need it; `Until` is `\"\"` for every later one the profile knows), and `Note`, a `ProfileNote` with why: `Date`, `Change`, `Reason`, `Standard`, `Tested`."
-msgstr ""
+msgstr "設定ごとに 1 つの `ProfileEntry`: `Setting`（`\"mask_names\"`）、`Value`（設定自身の型の定数 `MaskNamesNumber`）、`Since` と `Until`（それを必要とするバージョン。プロファイルが知っているその後のすべてのバージョンでは、`Until` は `\"\"`）、理由を示す `ProfileNote` の `Note`: `Date`、`Change`、`Reason`、`Standard`、`Tested`。"
 
 #: docs/go/settings.md
 msgid "What it sets, as `Settings`, 0 where it says nothing."
-msgstr ""
+msgstr "設定するものを `Settings` として。何も示さないところは 0。"
 
 #: docs/go/settings.md
 msgid "What it says of the agreement on the version, 0 if nothing."
-msgstr ""
+msgstr "バージョンの合意について示すもの。なければ 0。"
 
 #: docs/go/settings.md
 msgid "For a `Profile` the library does not have (one written by hand), each is the zero value (`nil` for `Identifies()`): `FindProfile` says why."
-msgstr ""
+msgstr "ライブラリにない `Profile`（手で書いたもの）では、それぞれゼロ値です（`Identifies()` では `nil`）。理由は `FindProfile` が示します。"
 
 #: docs/go/settings.md
 msgid "`Settings` holds the twelve settings that a connection, a call and a batch share, with the same names and types as the fields of `Options` (all but `Negotiation`, which belongs to the connection): for a program that reads them from its configuration. 0 leaves a field unset."
-msgstr ""
+msgstr "`Settings` には、接続、呼び出し、バッチが共有する 12 の設定が、`Options` のフィールドと同じ名前と型であります（接続のものである `Negotiation` を除く）。設定を構成から読み取るプログラムのためのものです。0 は、フィールドを設定なしのままにします。"
 
 #: docs/go/settings.md
 msgid "0: nothing said"
-msgstr ""
+msgstr "0: 何も示さない"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`."
-msgstr ""
+msgstr "`Options` のフィールドと同じ。"
 
 #: docs/go/settings.md
 msgid "As the field of `Options` ([below](1)); negative keeps nothing. No profile sets it: `profile.Settings()` has 0."
-msgstr ""
+msgstr "`Options` のフィールドと同じ（[下記](1)）。負の値は何も保持しません。設定するプロファイルはありません。`profile.Settings()` では 0 です。"
 
 #: docs/go/settings.md
 msgid "As the field of `Options` ([below](1)). No profile sets it: `profile.Settings()` has 0."
-msgstr ""
+msgstr "`Options` のフィールドと同じ（[下記](1)）。設定するプロファイルはありません。`profile.Settings()` では 0 です。"
 
 #: docs/go/settings.md
 msgid "`options.SetSettings(s)`, `callOptions.SetSettings(s)` and `batch.SetSettings(s)` set the fields `s` says over what they said; what `s` does not say stays. `s.Or(fallback)` is `s`, and `fallback` for what `s` does not say: `call.Or(connection)` is what a call uses."
-msgstr ""
+msgstr "`options.SetSettings(s)`、`callOptions.SetSettings(s)`、`batch.SetSettings(s)` は、`s` が示すフィールドを、元のものの上に設定します。`s` が示さないものはそのままです。`s.Or(fallback)` は、`s` と、`s` が示さないものについては `fallback` です。呼び出しが使うのは `call.Or(connection)` です。"
 
 #: docs/go/settings.md
 msgid "A `Vendor`:"
-msgstr ""
+msgstr "`Vendor`:"
 
 #: docs/go/settings.md
 msgid "The product: `\"Cosmian KMS\"`, or its first word. `kmipkit.VendorProducts()` lists those the library knows."
-msgstr ""
+msgstr "製品: `\"Cosmian KMS\"`、またはその最初の語。ライブラリが知っているものは `kmipkit.VendorProducts()` が一覧にします。"
 
 #: docs/go/settings.md
 msgid "The product's major version, when `Versioned`."
-msgstr ""
+msgstr "`Versioned` の場合の、製品のメジャーバージョン。"
 
 #: docs/go/settings.md
 msgid "Its minor version."
-msgstr ""
+msgstr "そのマイナーバージョン。"
 
 #: docs/go/settings.md
 msgid "Its patch version."
-msgstr ""
+msgstr "そのパッチバージョン。"
 
 #: docs/go/settings.md
 msgid "`nil`: nothing"
-msgstr ""
+msgstr "`nil`: なし"
 
 #: docs/go/settings.md
 msgid "A `func(kmipkit.Event)` told about every exchange, reconnection and retry ([diagnostics](1))."
-msgstr ""
+msgstr "すべてのやり取り、再接続、再試行を伝えられる `func(kmipkit.Event)`（[診断](1)）。"
 
 #: docs/go/settings.md
 msgid "A `kmipkit.RequestHook` asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1))."
-msgstr ""
+msgstr "すべてのリクエストについて、送信前に問い合わせる `kmipkit.RequestHook`。送る、拒否する、またはフィールドを追加して送る、のどれかを決めます（[リクエストの検査](1)）。"
 
 #: docs/go/settings.md
 msgid "0: nothing kept"
-msgstr ""
+msgstr "0: 何も保持しない"
 
 #: docs/go/settings.md
 msgid "How many bytes of an answer that cannot be read the error keeps, for `failure.UnreadAnswer()` ([below](1))."
-msgstr ""
+msgstr "読み取れないレスポンスを、`failure.UnreadAnswer()` のために、エラーが何バイト保持するか（[下記](1)）。"
 
 #: docs/go/settings.md
 msgid "Unless its logs are turned on ([from the program or with `KMIPKIT_LOG`](1)), the library writes nothing anywhere by itself: no standard output, no file. The one exception is the message of a panic of the library (a defect), on standard error ([safety](2)). It reads no environment variable to decide how to connect; OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities. Finding the native library is the build's business ([install](3))."
-msgstr ""
+msgstr "ログを有効にしない限り（[プログラムから、または `KMIPKIT_LOG` で](1)）、ライブラリが自分でどこかに何かを書くことはありません。標準出力にも、ファイルにも書きません。唯一の例外は、標準エラーに出るライブラリのパニック（欠陥）のメッセージです（[安全性](2)）。どう接続するかを決めるために、環境変数を読み取ることはありません。OpenSSL は、システムの認証局を見つけるために自身のもの（`SSL_CERT_FILE`、`SSL_CERT_DIR`）を読み取ります。ネイティブライブラリを見つけるのは、ビルドの仕事です（[インストール](3)）。"
 
 #: docs/go/settings.md
 msgid "When the server's answer arrives whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP; the kind is `StatusInvalidResponse`), nothing shows it by default: the trace is made of messages the library read, and `SendRaw` cannot read it either. `KeepUnreadAnswer` keeps its start in the error, where `failure.UnreadAnswer()` gives it ([errors](1))."
-msgstr ""
+msgstr "サーバーのレスポンス全体が届いたものの読み取れない場合（有効ではない TTLV、KMIP ではない JSON または XML。種類は `StatusInvalidResponse`）、デフォルトでは、それを示すものはありません。トレースはライブラリが読み取ったメッセージから作られ、`SendRaw` もそれを読み取れません。`KeepUnreadAnswer` は、その先頭部分をエラーに保持し、`failure.UnreadAnswer()` が返します（[エラー](1)）。"
 
 #: docs/go/settings.md
 msgid "Leaves it unset: the next level decides. For the connection, nothing is kept."
-msgstr ""
+msgstr "設定なしのままにし、次のレベルが決めます。接続では、何も保持しません。"
 
 #: docs/go/settings.md
 msgid "Keeps nothing, whatever the connection says: what a call or a batch gives to turn it off for one request."
-msgstr ""
+msgstr "接続の指定にかかわらず、何も保持しません。1 つのリクエストで無効にするために、呼び出しまたはバッチで指定します。"
 
 #: docs/go/settings.md
 msgid "Positive"
-msgstr ""
+msgstr "正の値"
 
 #: docs/go/settings.md
 msgid "Keeps up to that many bytes; more than `kmipkit.UnreadAnswerMax` (1 MiB) keeps that many."
-msgstr ""
+msgstr "最大でそのバイト数を保持します。`kmipkit.UnreadAnswerMax`（1 MiB）より大きいと、その数まで保持します。"
 
 #: docs/go/settings.md
 msgid "It is a field of `Options`, `CallOptions`, `Batch` and `Settings`; a call or a batch comes before the connection, as for the settings [above](1), and `client.SetSettings` changes it on a connected client (`client.Settings()` reads it back, `-1` for a connection told to keep nothing). It is for diagnosing, not a property of a server: no profile sets it. It also keeps the answer to *Discover Versions* when connecting, when that answer ends the agreement (`NegotiationOnlyRefusals`), and the answer to a `SendRaw`."
-msgstr ""
+msgstr "`Options`、`CallOptions`、`Batch`、`Settings` のフィールドです。[上](1)の設定と同じように、呼び出しまたはバッチが接続より優先されます。接続済みのクライアントでは `client.SetSettings` で変えられます（`client.Settings()` で読み取れ、何も保持しないよう指定した接続では `-1` です）。診断のためのもので、サーバーの性質ではないので、設定するプロファイルはありません。接続するときの *Discover Versions* へのレスポンスが合意を終わらせる場合（`NegotiationOnlyRefusals`）のそのレスポンスと、`SendRaw` へのレスポンスも保持します。"
 
 #: docs/go/settings.md
 msgid "It is off by default because the answer can hold secrets: the key of a *Get*, a password, a decrypted plaintext. What is kept is shown by `UnreadAnswer()` alone, never by the error's message, its hint, a trace or `fmt` ([secrets](1)). Turn it on while diagnosing a server, and do not log what it gives."
-msgstr ""
+msgstr "レスポンスはシークレット（*Get* の鍵、パスワード、復号した平文）を含むことがあるので、デフォルトでは無効です。保持したものを示すのは `UnreadAnswer()` だけで、エラーのメッセージ、ヒント、トレース、`fmt` が示すことは決してありません（[シークレット](1)）。サーバーを診断する間だけ有効にし、返されたものをログに記録しないでください。"
 
 #: docs/go/settings.md
 msgid "KMIP says the response to an operation on one object (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) names the object its request named. By default a response that names another fails with `StatusInvalidResponse`, and the message names both identifiers: the server may have mixed up two requests, and may have done what was asked to either object. In a batch, a request that names its object by an ID placeholder must be answered with an identifier that an earlier item of the same batch returned. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. Nothing changes on the wire."
-msgstr ""
+msgstr "KMIP によれば、1 つのオブジェクトについての操作（*Get*、*Activate*、*Revoke*、*Destroy*、*Encrypt*、*Decrypt*、*Sign*、*Get Attributes* など）へのレスポンスは、リクエストが示したオブジェクトを示します。デフォルトでは、別のものを示すレスポンスは `StatusInvalidResponse` で失敗し、メッセージが両方の識別子を示します。サーバーが 2 つのリクエストを取り違えた可能性があり、求めたことをどちらかのオブジェクトに行った可能性があります。バッチでは、ID Placeholder でオブジェクトを示すリクエストには、同じバッチの前の項目が返した識別子で応答しなければなりません。複数パートの操作を続ける、識別子のないリクエスト（*Correlation Value* があるもの）は比較されません。その鍵は、続けている操作のものだからです。送信されるものは何も変わりません。"
 
 #: docs/go/settings.md
 msgid "Leaves it unset: the next level decides. For the connection, `IdentifierCheckMatch`."
-msgstr ""
+msgstr "設定なしのままにし、次のレベルが決めます。接続では `IdentifierCheckMatch` です。"
 
 #: docs/go/settings.md
 msgid "The identifiers are not compared: for a server known to write identifiers in a form of its own."
-msgstr ""
+msgstr "識別子を比較しません。識別子を独自の形で書くことが分かっているサーバーのためのものです。"
 
 #: docs/go/settings.md
 msgid "It is a field of `Options`, `CallOptions`, `Batch` and `Settings`; a call or a batch comes before the connection, and `client.SetSettings` changes it on a connected client (`client.Settings()` reads it back). No profile sets it."
-msgstr ""
+msgstr "`Options`、`CallOptions`、`Batch`、`Settings` のフィールドです。呼び出しまたはバッチが接続より優先されます。接続済みのクライアントでは `client.SetSettings` で変えられます（`client.Settings()` で読み取れます）。設定するプロファイルはありません。"
 
 #: docs/go/settings.md
 msgid "What can change after `Connect`:"
-msgstr ""
+msgstr "`Connect` の後に変えられるもの:"
 
 #: docs/go/settings.md
 msgid "The twelve fields of [`Settings`](1) (the [table above](2) except `Profile`, `Vendors` and `Negotiation`, and with [`KeepUnreadAnswer`](3)), as one `Settings`: what it says over what the client had; a field that is 0 stays as it was. A call or a batch still comes first ([below](4))."
-msgstr ""
+msgstr "[`Settings`](1) の 12 のフィールド（`Profile`、`Vendors`、`Negotiation` を除き、[`KeepUnreadAnswer`](3) を含む、[上の表](2)のもの）を、1 つの `Settings` として: それが示すものを、クライアントが持っていたものの上に適用します。0 のフィールドは以前のままです。それでも、呼び出しまたはバッチが優先されます（[下記](4)）。"
 
 #: docs/go/settings.md
 msgid "The connection's settings now: what it was told, and its profile's where it was told nothing; 0 where neither says anything, the standard."
-msgstr ""
+msgstr "今の接続の設定: 指定されたもの、指定されていないところではプロファイルのもの。どちらも何も示さないところは 0 で、標準です。"
 
 #: docs/go/settings.md
 msgid "As the option."
-msgstr ""
+msgstr "オプションと同じ。"
 
 #: docs/go/settings.md
 msgid "Stops sending a credential; whether it was there."
-msgstr ""
+msgstr "認証情報の送信をやめ、それがあったかどうかを返します。"
 
 #: docs/go/settings.md
 msgid "One more product the server is: from now on, requests are checked against its version and its names in JSON and XML are written and read as it does, as `Options.Vendors` does from the start."
-msgstr ""
+msgstr "サーバーの製品をもう 1 つ。最初から指定する `Options.Vendors` と同じように、以後、リクエストはそのバージョンについて検査され、JSON と XML でのその名前は、その製品の方法で書かれ、読み取られます。"
 
 #: docs/go/settings.md
 msgid "Another trace function, or `nil` for none."
-msgstr ""
+msgstr "別のトレースの関数、または `nil` でなし。"
 
 #: docs/go/settings.md
 msgid "Another request hook, or `nil` for none ([checking requests](1))."
-msgstr ""
+msgstr "別のリクエストフック。`nil` ではなし（[リクエストの検査](1)）。"
 
 #: docs/go/settings.md
 msgid "A `Client` makes one call at a time: a change waits for a call another goroutine is making on it, and applies to the calls that start after it returns. On a client lent by a `Pool` the changes last until `Close` gives it back: the pool lends the connection again as its `Options` say. A `Pool` has nothing to change once made, because all its goroutines share its settings: a request that needs others says so in its `CallOptions` (or its `Batch`), which no other request sees. An `AsyncPool` has the methods of this table; they do not wait, and change it for every goroutine ([changing the pool](1))."
-msgstr ""
+msgstr "`Client` は、一度に 1 つの呼び出しを行います。変更は、別の goroutine がそれで行っている呼び出しを待ち、それが戻った後に始まる呼び出しに適用されます。`Pool` が貸し出したクライアントでは、変更は `Close` で返すまで有効で、プールは `Options` のとおりの接続をまた貸し出します。`Pool` には、作った後に変えられるものはありません。すべての goroutine が設定を共有するためです。別のものが必要なリクエストは、`CallOptions`（または `Batch`）で指定し、ほかのリクエストには影響しません。`AsyncPool` には、この表のメソッドがあります。待つことはなく、すべての goroutine について変えます（[プールの変更](1)）。"
 
 #: docs/go/settings.md
 msgid "`CallOptions` is what one request is sent with besides its fields (`client.SendWith(ctx, request, response, options)`)."
-msgstr ""
+msgstr "`CallOptions` は、1 つのリクエストを、フィールドのほかに何とともに送信するかです（`client.SendWith(ctx, request, response, options)`）。"
 
 #: docs/go/settings.md
 msgid "Whether the server may perform the request later: an `AsynchronousIndicator` ([asynchronous operations](1))."
-msgstr ""
+msgstr "サーバーがリクエストを後で実行してよいかどうか: `AsynchronousIndicator`（[非同期操作](1)）。"
 
 #: docs/go/settings.md
 msgid "A vendor's fields, sent after the request's own ([vendor extensions](1))."
-msgstr ""
+msgstr "リクエスト自身のものの後に送信する、ベンダーのフィールド（[ベンダー拡張](1)）。"
 
 #: docs/go/settings.md
 msgid "0: the connection's"
-msgstr ""
+msgstr "0: 接続のもの"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for this request only."
-msgstr ""
+msgstr "`Options` のフィールドと同じで、このリクエストだけのものです。"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for the response to this request."
-msgstr ""
+msgstr "`Options` のフィールドと同じで、このリクエストへのレスポンスについてのものです。"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for the answer to this request; negative keeps nothing whatever the connection says ([above](1))."
-msgstr ""
+msgstr "`Options` のフィールドと同じで、このリクエストへのレスポンスについてのものです。負の値は、接続の指定にかかわらず何も保持しません（[上記](1)）。"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for the response to this request ([above](1))."
-msgstr ""
+msgstr "`Options` のフィールドと同じで、このリクエストへのレスポンスについてのものです（[上記](1)）。"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for this request only; negative: no limit. When it passes the call fails with `StatusTimeout` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`ClientOver`) the call fails before anything is sent, unless the transport has `LimitNextExchange`. An `AsyncPool` over one (`AsyncPoolOver`) does limit it."
-msgstr ""
+msgstr "`Options` のフィールドと同じで、このリクエストだけのものです。負の値: 制限なし。過ぎると、呼び出しは `StatusTimeout` で失敗し、接続は閉じられます。求めたことを、サーバーが行う可能性はまだあります。プログラム独自のトランスポート（`ClientOver`）では、トランスポートに `LimitNextExchange` がない限り、呼び出しは何かを送信する前に失敗します。その上の `AsyncPool`（`AsyncPoolOver`）は、制限します。"
 
 #: docs/go/settings.md
 msgid "\"\": none is sent; `EmptyText`: an empty one"
-msgstr ""
+msgstr "\"\": 何も送信しない。`EmptyText`: 空のものを送信する"
 
 #: docs/go/settings.md
 msgid "`nil`: the connection's"
@@ -3567,55 +3567,55 @@ msgstr "`nil`: 接続のもの"
 
 #: docs/go/settings.md
 msgid "A setting of a call comes before the connection's, which comes before its profile's ([profiles.md](1)). What belongs to the connection, which all its calls share, a call cannot change: TLS, the transport, the version and `Negotiation`."
-msgstr ""
+msgstr "呼び出しの設定は接続のものより、接続のものはそのプロファイルのものより優先されます（[profiles.md](1)）。すべての呼び出しが共有する、接続に属するものは、呼び出しでは変えられません: TLS、トランスポート、バージョン、`Negotiation`。"
 
 #: docs/go/settings.md
 msgid "A `Batch` is sent as one message, and says how that message is written with the same fields as `CallOptions` (`ValuesAsGiven` from 1.5.0 on, for every request in it) but `Extensions` (a method, which gives them to one request), besides its own two ([batches](1)):"
-msgstr ""
+msgstr "`Batch` は 1 つのメッセージとして送信され、そのメッセージをどう書くかを、`CallOptions` と同じフィールドで指定します（`ValuesAsGiven` は 1.5.0 以降で、中のすべてのリクエストのためのものです）。ただし `Extensions` は除きます（1 つのリクエストに付けるメソッドです）。独自のものも 2 つあります（[バッチ](1)）。"
 
 #: docs/go/settings.md
 msgid "0: the server's default"
-msgstr ""
+msgstr "0: サーバーのデフォルト"
 
 #: docs/go/settings.md
 msgid "What the server does with the rest of the batch when one request fails: a `BatchErrorContinuationOption`."
-msgstr ""
+msgstr "1 つのリクエストが失敗したときに、サーバーがバッチの残りをどうするか: `BatchErrorContinuationOption`。"
 
 #: docs/go/settings.md
 msgid "0: not said"
-msgstr ""
+msgstr "0: 示さない"
 
 #: docs/go/settings.md
 msgid "Whether the server may answer later: an `AsynchronousIndicator`."
-msgstr ""
+msgstr "サーバーが後で応答してもよいかどうか: `AsynchronousIndicator`。"
 
 #: docs/go/settings.md
 msgid "As the field of `CallOptions`, for the batch's message."
-msgstr ""
+msgstr "`CallOptions` のフィールドと同じで、バッチのメッセージについてのものです。"
 
 #: docs/go/settings.md
 msgid "The same, for the batch's response."
-msgstr ""
+msgstr "同じもので、バッチのレスポンスについて。"
 
 #: docs/go/settings.md
 msgid "The same, for the batch's answer: kept in the error of the batch (`SendBatch`, `GoBatch`)."
-msgstr ""
+msgstr "同じもので、バッチへのレスポンスについて: バッチ（`SendBatch`、`GoBatch`）のエラーに保持されます。"
 
 #: docs/go/settings.md
 msgid "The same, for each response of the batch."
-msgstr ""
+msgstr "同じもので、バッチのそれぞれのレスポンスについて。"
 
 #: docs/go/settings.md
 msgid "The same, for the exchange of the batch."
-msgstr ""
+msgstr "同じもので、バッチのやり取りについて。"
 
 #: docs/go/settings.md
 msgid "\"\": none is sent"
-msgstr ""
+msgstr "\"\": 何も送信しない"
 
 #: docs/go/settings.md
 msgid "The same, for the header of the batch."
-msgstr ""
+msgstr "同じもので、バッチのヘッダーについて。"
 
 #: docs/go/settings.md
 msgid "`BatchResults.Payload` gives the payload of every answer ([batches](1)). From 1.5.0 on."
@@ -3631,35 +3631,35 @@ msgstr "*Maximum Response Size*: プログラムが受け取れる、TTLV の最
 
 #: docs/go/settings.md
 msgid "*Time Stamp*: `TimeStampOmitted`, `TimeStampNow`, or `TimeStampAt` with the field `TimeStampAt`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStampOmitted`、`TimeStampNow`、またはフィールド `TimeStampAt` を伴う `TimeStampAt`。"
 
 #: docs/go/settings.md
 msgid "Where \"\" means \"not given\", in any text of these pages, `kmipkit.EmptyText` (from 1.5.0 on) is an empty text that is given."
-msgstr ""
+msgstr "これらのページのテキストで \"\" が「指定なし」を意味するところでは、`kmipkit.EmptyText`（1.5.0 以降）が、指定された空のテキストです。"
 
 #: docs/go/settings.md
 msgid "`ListenerOptions` is for a program that receives what a server sends ([answering the server](1)), given to `kmipkit.Listen`."
-msgstr ""
+msgstr "`ListenerOptions` は、サーバーが送るものを受け取るプログラムのためのもので（[サーバーへの応答](1)）、`kmipkit.Listen` に渡します。"
 
 #: docs/go/settings.md
 msgid "Where to listen: `\"0.0.0.0:5696\"`; port 0 lets the system choose one, which `listener.Port()` then says."
-msgstr ""
+msgstr "待ち受ける場所: `\"0.0.0.0:5696\"`。ポート 0 ではシステムが選び、`listener.Port()` がどれかを示します。"
 
 #: docs/go/settings.md
 msgid "The certificate this end presents (with its chain), a PEM file."
-msgstr ""
+msgstr "こちら側が提示する証明書（とそのチェーン）の PEM ファイル。"
 
 #: docs/go/settings.md
 msgid "The key, in memory."
-msgstr ""
+msgstr "鍵をメモリで。"
 
 #: docs/go/settings.md
 msgid "Both as a PKCS #12 archive."
-msgstr ""
+msgstr "PKCS #12 アーカイブとしての両方。"
 
 #: docs/go/settings.md
 msgid "The archive's password."
-msgstr ""
+msgstr "アーカイブのパスワード。"
 
 #: docs/go/settings.md
 msgid "none: an encrypted key is `StatusConfiguration` from `Listen`"
@@ -3667,15 +3667,15 @@ msgstr "なし: 暗号化された鍵は、`Listen` の `StatusConfiguration`"
 
 #: docs/go/settings.md
 msgid "Whether messages arrive as HTTPS `POST` requests, each in the encoding its `Content-Type` says."
-msgstr ""
+msgstr "メッセージが HTTPS の `POST` リクエストとして届くかどうか。それぞれのエンコーディングは `Content-Type` が示します。"
 
 #: docs/go/settings.md
 msgid "How long to wait for each read and write, and so for a server's next request. Negative waits forever."
-msgstr ""
+msgstr "それぞれの読み取りと書き込みを待つ時間、つまりサーバーの次のリクエストを待つ時間。負の値は無制限に待ちます。"
 
 #: docs/go/settings.md
 msgid "How long `listener.Accept()` waits for a server to connect before it fails with `StatusTimeout` (hint: \"accept again\"); the listener is still usable, and a loop that serves accepts again. `NoWait`: it does not wait, and takes a server that has already connected. Another negative: for as long as it takes. `listener.Close()` interrupts the wait either way."
-msgstr ""
+msgstr "サーバーが接続するのを `listener.Accept()` が待つ時間。過ぎると `StatusTimeout` で失敗します（ヒント:「もう一度受け入れる」）。リスナーはまだ使え、応答を続けるループは、もう一度受け入れます。`NoWait`: 待たずに、すでに接続しているサーバーを受け入れます。ほかの負の値: 接続するまで待ちます。どの場合も、`listener.Close()` で中断されます。"
 
 #: docs/go/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write."
@@ -3687,7 +3687,7 @@ msgstr "0: 120 秒、または `Timeout` のほうが長ければその値。そ
 
 #: docs/go/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `StatusTimeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond `Timeout` for each read and write. From 1.2.0 on."
-msgstr ""
+msgstr "接続で、最初のバイトから最後のバイトまで、メッセージ全体にかけてよい時間。バイトがどのように分かれて届いても適用されます。受け取るもの（HTTPS ではリクエスト全体）と、送るレスポンスが対象です。過ぎると、`Serve` は `StatusTimeout` で失敗し、接続は閉じられるので、ときどき 1 バイトずつ送る相手が占有することはできません。次のメッセージを待つ時間は含まれません。それは `Timeout` です。負の値: それぞれの読み取りと書き込みの `Timeout` のほかに制限はありません。1.2.0 以降。"
 
 #: docs/go/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake (`StatusTLS` from `Accept`). From 1.2.0 on."
@@ -3699,139 +3699,139 @@ msgstr "受け入れる TLS 1.2 の暗号スイートと TLS 1.3 の暗号スイ
 
 #: docs/go/settings.md
 msgid "`nil`: the forms of the standard, KMIP's names only"
-msgstr ""
+msgstr "`nil`: 標準の形式、KMIP の名前だけ"
 
 #: docs/go/settings.md
 msgid "How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: a `*Naming`, below ([answering the server](1))."
-msgstr ""
+msgstr "JSON と XML でレスポンスをどう書くか、リクエストをどれだけ厳密に読み取るか、どの製品の名前を理解するか: 下の `*Naming`（[サーバーへの応答](1)）。"
 
 #: docs/go/settings.md
 msgid "In the four times a 0 is one not given: its default."
-msgstr ""
+msgstr "4 つの時間では、0 は指定なしで、デフォルトになります。"
 
 #: docs/go/settings.md
 msgid "`Naming` says how `EncodeNaming` and `DecodeNaming` write and read names in JSON and XML ([vendors](1)), and how a listener writes its answers (`ListenerOptions.Naming`); `nil` is the forms of the standard, with the specification's names only. Its flags are the settings of a client, said as the C ABI's `kmip_naming` says them: true is the other form."
-msgstr ""
+msgstr "`Naming` は、`EncodeNaming` と `DecodeNaming` が JSON と XML で名前をどう書き、読み取るか（[ベンダー](1)）と、リスナーがレスポンスをどう書くか（`ListenerOptions.Naming`）を示します。`nil` は、仕様の名前だけを使う、標準の形です。フラグは、クライアントの設定を C ABI の `kmip_naming` と同じように示すもので、true がもう 1 つの形です。"
 
 #: docs/go/settings.md
 msgid "The products (`VendorProduct`) whose names are understood when reading."
-msgstr ""
+msgstr "読み取るときに名前を理解する製品（`VendorProduct`）。"
 
 #: docs/go/settings.md
 msgid "Writes their items by name instead of in hexadecimal (`ExtensionNamesByName`)."
-msgstr ""
+msgstr "それらのアイテムを、16 進数ではなく名前で書きます（`ExtensionNamesByName`）。"
 
 #: docs/go/settings.md
 msgid "Writes the enumeration values of KMIP in hexadecimal instead of by name (`EnumerationNamesHexadecimal`)."
-msgstr ""
+msgstr "KMIP の列挙型の値を、名前ではなく 16 進数で書きます（`EnumerationNamesHexadecimal`）。"
 
 #: docs/go/settings.md
 msgid "Writes KMIP's tags in hexadecimal (`TagNamesHexadecimal`)."
-msgstr ""
+msgstr "KMIP のタグを 16 進数で書きます（`TagNamesHexadecimal`）。"
 
 #: docs/go/settings.md
 msgid "Writes masks as numbers (`MaskNamesNumber`)."
-msgstr ""
+msgstr "マスクを数値で書きます（`MaskNamesNumber`）。"
 
 #: docs/go/settings.md
 msgid "JSON: writes numbers and booleans as hexadecimal strings (`JSONNumbersHexadecimal`)."
-msgstr ""
+msgstr "JSON: 数値と Boolean を 16 進数の文字列で書きます（`JSONNumbersHexadecimal`）。"
 
 #: docs/go/settings.md
 msgid "JSON: writes Date-Time values in hexadecimal (`JSONDateTimesHexadecimal`)."
-msgstr ""
+msgstr "JSON: Date-Time の値を 16 進数で書きます（`JSONDateTimesHexadecimal`）。"
 
 #: docs/go/settings.md
 msgid "Writes structures with their type (`StructureTypesWritten`)."
-msgstr ""
+msgstr "構造体に型を付けて書きます（`StructureTypesWritten`）。"
 
 #: docs/go/settings.md
 msgid "XML: puts the message in KMIP's namespace (`XMLNamespaceWritten`)."
-msgstr ""
+msgstr "XML: メッセージを KMIP の名前空間に入れます（`XMLNamespaceWritten`）。"
 
 #: docs/go/settings.md
 msgid "Reads only the forms the KMIP Profiles define (`TextReadingStrict`)."
-msgstr ""
+msgstr "KMIP Profiles が定める形だけを読み取ります（`TextReadingStrict`）。"
 
 #: docs/go/settings.md
 msgid "What printing shows"
-msgstr ""
+msgstr "表示されるもの"
 
 #: docs/go/settings.md
 msgid "`fmt` prints an `Options` as any struct, except the secrets: `KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase` and `Password` print as `<redacted>` ([secrets](1)). `encoding/json` cannot encode an `Options` at all, because `Trace` and `RequestHook` are functions (even when `nil`): a configuration file is read into a struct of your own and copied into `Options`."
-msgstr ""
+msgstr "`fmt` は、シークレットを除き、`Options` を普通の構造体と同じように表示します。`KeyPEM`、`PKCS12`、`PKCS12Password`、`KeyPassphrase`、`Password` は `<redacted>` と表示されます（[シークレット](1)）。`encoding/json` は `Options` をまったくエンコードできません。`Trace` と `RequestHook` は（`nil` であっても）関数だからです。設定ファイルは、自分の構造体に読み込み、`Options` にコピーします。"
 
 #: docs/go/settings.md
 msgid "An item in `CallOptions` or anywhere else prints as items do: sizes of bytes, never their content."
-msgstr ""
+msgstr "`CallOptions` などの中のアイテムは、アイテムとして表示されます: バイト列はサイズで示され、内容は決して示されません。"
 
 #: docs/go/batches.md
 msgid "Part of the [Go guide](1). Two things KMIP calls by names that mean something else in Go: a *batch* is several requests in one message, and an *asynchronous operation* is one the server performs later. Neither is about goroutines or channels; those are in [goroutines, pools and contexts](2)."
-msgstr ""
+msgstr "[Go のガイド](1)の一部です。KMIP の 2 つの名前は、Go では別の意味を持ちます。*バッチ* は 1 つのメッセージの中の複数のリクエストで、*非同期操作* は、サーバーが後で実行するものです。どちらも、goroutine やチャネルのことではありません。それらは[goroutine、プール、context](2) にあります。"
 
 #: docs/go/batches.md
 msgid "The program is [`examples/batch`](1):"
-msgstr ""
+msgstr "プログラムは [`examples/batch`](1) です。"
 
 #: docs/go/batches.md
 msgid "Against the test server of the repository, with the variables of [the first request](1) and `go run ./examples/batch`, it prints:"
-msgstr ""
+msgstr "リポジトリのテストサーバーに対し、[最初のリクエスト](1)の変数を使って `go run ./examples/batch` を実行すると、次のように表示します。"
 
 #: docs/go/batches.md
 msgid "**`client.NewBatch()`** makes an empty batch, for one goroutine at a time, sent once ([below](1)). An `AsyncPool` has it too. If the client is closed, using the batch says it (`ErrClosed`)."
-msgstr ""
+msgstr "**`client.NewBatch()`** は空のバッチを作ります。一度に 1 つの goroutine のためのもので、1 回だけ送信されます（[下記](1)）。`AsyncPool` にもあります。クライアントが閉じられていれば、バッチを使うとそのことが示されます（`ErrClosed`）。"
 
 #: docs/go/batches.md
 msgid "**`batch.Add(request, response)`** adds a request with the response it is to fill (`nil` when only success matters, as for the *Destroy* above), and returns a `Receipt`, which is of this batch: any other refuses it. The request is read here: what you change in it afterwards is not sent, and a `[]byte` of it can be erased at once. One that the KMIP version of the connection does not have, or that cannot be written, is an error here, and the batch keeps the others. The request is one a [shortcut](1) builds (`kmipkit.NewAESKeyRequest(256, ...)`, Rust's `client.create_aes_key(256).into_request()`) or one written whole. The response must be of the request's operation. `batch.Len()` is how many it has; printing a batch names its operations and nothing of what they hold."
-msgstr ""
+msgstr "**`batch.Add(request, response)`** は、値を入れるレスポンス（上の *Destroy* のように、成功だけが重要なら `nil`）とともにリクエストを追加し、このバッチのものである `Receipt` を返します。ほかのバッチはこれを拒否します。リクエストはここで読み取られます。その後に変えたものは送信されず、その `[]byte` はすぐに消去できます。接続の KMIP バージョンにないか、書けないものは、ここでエラーになり、バッチはほかのものを保ちます。リクエストは、[ショートカット](1)が組み立てたもの（`kmipkit.NewAESKeyRequest(256, ...)`、Rust の `client.create_aes_key(256).into_request()`）でも、全体を書いたものでもかまいません。レスポンスは、リクエストの操作のものでなければなりません。`batch.Len()` はリクエストの数です。バッチを表示すると、操作の名前だけを示し、中身は何も示しません。"
 
 #: docs/go/batches.md
 msgid "**`kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)`** is the *ID Placeholder*: the object of the last request of the batch that had one. The server keeps it; the client never sees the identifier in between. Other values of `UniqueIdentifier` name other objects the server remembers, and `kmipkit.IndexID(n)` is the nth identifier of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "**`kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)`** は *ID Placeholder*、つまり、バッチの、オブジェクトを持っていた最後のリクエストのオブジェクトです。サーバーが保持し、クライアントが途中の識別子を見ることは決してありません。`UniqueIdentifier` のほかの値は、サーバーが記憶しているほかのオブジェクトを示します。`kmipkit.IndexID(n)` は、0 から数えてバッチの n 番目の識別子です。負の数は後ろから数えます。"
 
 #: docs/go/batches.md
 msgid "**Data, too.** `kmipkit.DataOutputOf(kmipkit.DataEncrypt)` in place of `DataBytes` is the output of an earlier *Encrypt* of the batch, and `kmipkit.DataIndex(n)` the nth data the batch produced, counting from 0 (a request that gives no data does not count); a negative number counts back. The shortcuts take data as bytes: set `Data` on the request one built ([how](1))."
-msgstr ""
+msgstr "**データも同じです。** `DataBytes` の代わりの `kmipkit.DataOutputOf(kmipkit.DataEncrypt)` は、バッチの前の *Encrypt* の出力、`kmipkit.DataIndex(n)` は、0 から数えてバッチが生成した n 番目のデータです（データを返さないリクエストは数えません）。負の数は後ろから数えます。ショートカットはデータをバイト列として受け取るので、組み立てたリクエストの `Data` を設定してください（[方法](1)）。"
 
 #: docs/go/batches.md
 msgid "**`client.SendBatch(ctx, batch)`** sends it and waits, as any request. The batch is of that client."
-msgstr ""
+msgstr "**`client.SendBatch(ctx, batch)`** は、ほかのリクエストと同じように、送信して待ちます。バッチは、そのクライアントのものです。"
 
 #: docs/go/batches.md
 msgid "A batch is sent once"
-msgstr ""
+msgstr "バッチは 1 回だけ送信される"
 
 #: docs/go/batches.md
 msgid "Sending a batch again would repeat every request it has, also those that worked (a second key, a second destruction). So after it is sent, adding to it and sending it again are an error of kind `StatusInvalidRequest`, and another has to be made. If the error of `SendBatch` says that nothing was sent (`NothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), or is that of a context that had ended, the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "バッチをもう一度送信すると、成功したものも含めて、中のすべてのリクエストが繰り返されてしまいます（2 つ目の鍵、2 回目の破棄）。そのため、送信した後の追加と再度の送信は、種類 `StatusInvalidRequest` のエラーになり、別のものを作らなければなりません。`SendBatch` のエラーが、何も送信されなかったことを示す場合（`NothingWasSent`: リクエストのないバッチ、拒否したリクエストフック、到達できないサーバー）、または、終わっていた context のものである場合は、バッチは以前のままで、もう一度送信できます。"
 
 #: docs/go/batches.md
 msgid "A batch with no request fails with `StatusInvalidRequest`, and nothing is sent."
-msgstr ""
+msgstr "リクエストのないバッチは `StatusInvalidRequest` で失敗し、何も送信されません。"
 
 #: docs/go/batches.md
 msgid "`SendBatch` returns an error only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses does not: its error is what `results.Err(receipt)` returns for that request, the same `*Error` it would have been alone."
-msgstr ""
+msgstr "`SendBatch` がエラーを返すのは、メッセージをやり取りできなかったか、レスポンスが有効な KMIP ではない場合だけです。サーバーが拒否したリクエストでは返しません。そのエラーは、そのリクエストについて `results.Err(receipt)` が返すもので、単独の場合と同じ `*Error` です。"
 
 #: docs/go/batches.md
 msgid "**`results.Payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `AddOperation` ([a payload you write yourself](1)). For a request the server refused it returns its error. For a response that was read it is an error of kind `StatusInvalidArgument`, unless the batch said `KeepPayloads` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.Payload(receipt)`** は、読み取れなかったレスポンスと、`AddOperation` のリクエストへのレスポンス（[自分で書くペイロード](1)）の、サーバーが送ったすべてのフィールドを持つアイテムとしてのペイロードです。サーバーが拒否したリクエストでは、そのエラーを返します。読み取れたレスポンスでは、1.5.0 以降、送信する前にバッチに `KeepPayloads` を指定していない限り、種類 `StatusInvalidArgument` のエラーです。指定していれば、すべてのレスポンスにペイロードがあり、二重に保持されます。"
 
 #: docs/go/batches.md
 msgid "The server performed it, and its response was filled."
-msgstr ""
+msgstr "サーバーが実行し、レスポンスに値が入りました。"
 
 #: docs/go/batches.md
 msgid "an `*Error` of the kind `StatusServer`"
-msgstr ""
+msgstr "種類 `StatusServer` の `*Error`"
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusNotPerformed`"
-msgstr ""
+msgstr "種類 `StatusNotPerformed` のもの"
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusInvalidResponse`"
-msgstr ""
+msgstr "種類 `StatusInvalidResponse` のもの"
 
 #: docs/go/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](1)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` does not compare."
@@ -3839,11 +3839,11 @@ msgstr "それへの応答が有効でないか、リクエストが示したも
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusPending`"
-msgstr ""
+msgstr "種類 `StatusPending` のもの"
 
 #: docs/go/batches.md
 msgid "What the server does with the rest of a batch when a request fails is `batch.ErrorContinuation`: `BatchErrorContinuationOptionStop` is what happens when nothing is said, `BatchErrorContinuationOptionContinue` goes on with the next request, `BatchErrorContinuationOptionUndo` asks the server to undo those already performed, where it can."
-msgstr ""
+msgstr "リクエストが失敗したときにサーバーがバッチの残りをどうするかは、`batch.ErrorContinuation` で指定します。何も指定しない場合の動作は `BatchErrorContinuationOptionStop` です。`BatchErrorContinuationOptionContinue` は次のリクエストに進み、`BatchErrorContinuationOptionUndo` は、可能な場合に、すでに実行したものを元に戻すようサーバーに求めます。"
 
 #: docs/go/batches.md
 msgid "**Retries.** After a lost connection a batch is sent again only if every request in it only reads, or is of an operation `Retry` names (`Also`) ([connections.md](1))."
@@ -3851,7 +3851,7 @@ msgstr "**再試行。** 接続が失われた後にバッチが再送される�
 
 #: docs/go/batches.md
 msgid "**`CallOptions` do not go into a batch.** `batch.Add` takes the request alone; the batch itself says what a call would, for its whole message: `batch.Asynchronous` whether the server may answer later, and `batch.MaskNames`, `batch.EnumerationNames` and the other settings of [`CallOptions`](1) how the message is written and its response read, before what the connection and its profile say. A batch that says nothing is written as the connection says (an example [below](2)). `batch.ValuesAsGiven`, from 1.5.0 on, is for the requests added after it is set."
-msgstr ""
+msgstr "**`CallOptions` はバッチに入りません。** `batch.Add` が受け取るのはリクエストだけです。呼び出しなら指定するものを、バッチ自体が、メッセージ全体について指定します: `batch.Asynchronous` はサーバーが後で応答してもよいかどうか、`batch.MaskNames`、`batch.EnumerationNames` など、[`CallOptions`](1) のほかの設定は、メッセージをどう書き、レスポンスをどう読み取るかで、接続とそのプロファイルが示すものより優先されます。何も指定しないバッチは、接続が示すとおりに書かれます（例は[下](2)）。1.5.0 以降の `batch.ValuesAsGiven` は、設定した後に追加したリクエストのためのものです。"
 
 #: docs/go/batches.md
 msgid "**Vendor fields** are given to one request: `batch.Extensions(receipt, []*kmipkit.Item{item})` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
@@ -3859,31 +3859,31 @@ msgstr "**ベンダーのフィールド** は、1 つのリクエストに与�
 
 #: docs/go/batches.md
 msgid "**Each response names its object.** A response to a request on one object must name the object the request named, and one to a request by the ID placeholder an object an earlier request of the batch was answered with (one that goes on with a multi-part operation, by its *Correlation Value*, is not compared); otherwise `results.Err(receipt)` is an error of kind `StatusInvalidResponse`. `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` stops the comparison for the batch ([settings](1))."
-msgstr ""
+msgstr "**それぞれのレスポンスは、オブジェクトを示します。** 1 つのオブジェクトについてのリクエストへのレスポンスは、リクエストが示したオブジェクトを、ID Placeholder によるリクエストへのレスポンスは、バッチの前のリクエストのレスポンスにあったオブジェクトを示さなければなりません（*Correlation Value* で複数パートの操作を続けるものは比較されません）。そうでなければ、`results.Err(receipt)` は種類 `StatusInvalidResponse` のエラーです。`batch.IdentifierCheck = kmipkit.IdentifierCheckOff` は、そのバッチで比較をやめます（[設定](1)）。"
 
 #: docs/go/batches.md
 msgid "**The raw message.** `results.Raw(kmipkit.EncodingTTLV)` (or JSON, XML) is the response message as it arrived, readable even when no request succeeded; `results.Wipe()` erases it. `results.Len()` is how many requests there were, and printing the results says how many failed, never what they held."
-msgstr ""
+msgstr "**生のメッセージ。** `results.Raw(kmipkit.EncodingTTLV)`（または JSON、XML）は、届いたままのレスポンスメッセージで、成功したリクエストがなくても読み取れます。`results.Wipe()` はそれを消去します。`results.Len()` はリクエストの数です。結果を表示すると、いくつ失敗したかを示し、中身は決して示しません。"
 
 #: docs/go/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([connecting](1), [interop.md](2)). In TTLV it does."
-msgstr ""
+msgstr "**JSON と、あるサーバー。** Cosmian KMS 5.30.0 は、クライアントが列挙型を 16 進数で書かなければ、JSON でプレースホルダーを読み取りません。そのプロファイルは 16 進数で書きます（[接続](1)、[interop.md](2)）。TTLV では読み取ります。"
 
 #: docs/go/batches.md
 msgid "**Pools.** A `Pool` has no `SendBatch`: `Acquire` a client and send the batch with it. An `AsyncPool` has `SendBatch` and `GoBatch` ([the asynchronous pool](1))."
-msgstr ""
+msgstr "**プール。** `Pool` に `SendBatch` はありません。クライアントを `Acquire` し、それでバッチを送信してください。`AsyncPool` には `SendBatch` と `GoBatch` があります（[非同期プール](1)）。"
 
 #: docs/go/batches.md
 msgid "A batch's own settings"
-msgstr ""
+msgstr "バッチ独自の設定"
 
 #: docs/go/batches.md
 msgid "A batch is one message, and says how that message is written with the same fields `CallOptions` has ([settings](1)):"
-msgstr ""
+msgstr "バッチは 1 つのメッセージで、それをどう書くかを、`CallOptions` にあるものと同じフィールドで指定します（[設定](1)）。"
 
 #: docs/go/batches.md
 msgid "Program: [`reencrypt`](1). Against the test server, `go run ./examples/reencrypt` prints:"
-msgstr ""
+msgstr "プログラム: [`reencrypt`](1)。テストサーバーに対しては、`go run ./examples/reencrypt` は次のように表示します。"
 
 #: docs/go/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `kmipkit.DataOutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -3891,11 +3891,11 @@ msgstr "バッチの各リクエストは、その出力で応答します。リ
 
 #: docs/go/batches.md
 msgid "**`batch.Ephemeral(receipt)`** marks a request already added; a receipt the batch does not have is an error of the kind `StatusInvalidArgument`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a nil `Data`."
-msgstr ""
+msgstr "**`batch.Ephemeral(receipt)`** は、すでに追加したリクエストに印を付けます。バッチにないレシートは、種類 `StatusInvalidArgument` のエラーです。KMIP 2.0 と 2.1 では Boolean の true、KMIP 3.0 では *Ephemeral* の列挙型 *Data* として書かれます。どちらも「操作の Data の出力を返さない」という意味です。そのリクエストのレスポンスは `Data` が nil です。"
 
 #: docs/go/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: `results.Err` is an error for them. Use it with those whose output another request takes."
-msgstr ""
+msgstr "**レスポンスに *Data* が必須の操作**（*RNG Retrieve*、*Encapsulate*）は、それがないと読み取れません。`results.Err` がエラーになります。これは、別のリクエストが受け取る出力を持つ操作に使ってください。"
 
 #: docs/go/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.AnyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is a `StatusInvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -3907,7 +3907,7 @@ msgstr "その場合、各レスポンスは、どのリクエストに対する
 
 #: docs/go/batches.md
 msgid "A server may take a request and perform it later. It does so only when the request lets it, with [`CallOptions`](1) (Rust's `.asynchronous(...)`; the request may be one a shortcut built, `kmipkit.NewAESKeyRequest(256)`):"
-msgstr ""
+msgstr "サーバーは、リクエストを受け取り、後で実行することがあります。そうするのは、リクエストが [`CallOptions`](1) で許した場合だけです（Rust の `.asynchronous(...)`。リクエストは、ショートカットが組み立てた `kmipkit.NewAESKeyRequest(256)` でもかまいません）。"
 
 #: docs/go/batches.md
 msgid "`0`, or `AsynchronousIndicatorProhibited`"
@@ -3915,267 +3915,267 @@ msgstr "`0` または `AsynchronousIndicatorProhibited`"
 
 #: docs/go/batches.md
 msgid "may answer *Operation Pending*: the call returns an `*Error` of the kind `StatusPending`, with the *Asynchronous Correlation Value* in `CorrelationValue`."
-msgstr ""
+msgstr "*Operation Pending* で応答することがある: 呼び出しは、`CorrelationValue` に *Asynchronous Correlation Value* を持つ、種類 `StatusPending` の `*Error` を返す。"
 
 #: docs/go/batches.md
 msgid "With the correlation value: `client.Poll` asks for the result, which `PollResponse.Into` reads as the response of the operation, `client.Cancel` asks the server to stop, and, from KMIP 2.1, `client.Process` asks it to start without waiting and `client.QueryAsynchronousRequests` lists what is pending."
-msgstr ""
+msgstr "相関値を使って、`client.Poll` は結果を求め、それを `PollResponse.Into` が操作のレスポンスとして読み取ります。`client.Cancel` はサーバーにやめるよう求めます。KMIP 2.1 以降では、`client.Process` が、待たずに開始するよう求め、`client.QueryAsynchronousRequests` が、保留中のものを一覧にします。"
 
 #: docs/go/batches.md
 msgid "`StatusPending` is the one kind of error that is not a failure. Waiting between polls is the program's; the loop above waits with the context, so cancelling it stops the polling."
-msgstr ""
+msgstr "失敗ではないエラーの種類は `StatusPending` だけです。ポーリングの間に待つのはプログラムです。上のループは context とともに待つので、取り消すとポーリングが止まります。"
 
 #: docs/go/concurrency.md
 msgid "Goroutines, pools and contexts"
-msgstr ""
+msgstr "goroutine、プール、context"
 
 #: docs/go/concurrency.md
 msgid "Part of the [Go guide](1). How to use a server from many goroutines, what a `context.Context` does and does not stop, and what waiting in C costs. The programs are [`examples/pool`](2) and [`examples/async_pool`](3)."
-msgstr ""
+msgstr "[Go のガイド](1)の一部です。多数の goroutine からサーバーを使う方法、`context.Context` が何を止め、何を止めないか、C の中で待つことの代償を説明します。プログラムは [`examples/pool`](2) と [`examples/async_pool`](3) です。"
 
 #: docs/go/concurrency.md
 msgid "Shared by goroutines"
-msgstr ""
+msgstr "goroutine での共有"
 
 #: docs/go/concurrency.md
 msgid "yes: they take turns"
-msgstr ""
+msgstr "できる: 順番に使う"
 
 #: docs/go/concurrency.md
 msgid "the calling goroutine is in C, on an OS thread of its own"
-msgstr ""
+msgstr "呼び出した goroutine は C の中にあり、専用の OS スレッドを占有する"
 
 #: docs/go/concurrency.md
 msgid "the same, one thread per request in flight"
-msgstr ""
+msgstr "同じ。処理中のリクエストごとに 1 つのスレッド"
 
 #: docs/go/concurrency.md
 msgid "Up to *n* connections, driven by one thread of the library"
-msgstr ""
+msgstr "ライブラリの 1 つのスレッドが動かす、最大 *n* 個の接続"
 
 #: docs/go/concurrency.md
 msgid "yes: hundreds in flight"
-msgstr ""
+msgstr "できる: 数百を同時に処理"
 
 #: docs/go/concurrency.md
 msgid "the goroutine waits on a channel, in Go; no thread is held"
-msgstr ""
+msgstr "goroutine は Go の中でチャネルを待ち、スレッドは占有しない"
 
 #: docs/go/concurrency.md
 msgid "The three have the same methods for the operations (`Create`, `Get`, `Encrypt`...) with the same requests and responses: code written against one works with another. An interface of your own with the methods you use lets the program choose:"
-msgstr ""
+msgstr "3 つには、操作のための同じメソッド（`Create`、`Get`、`Encrypt` など）があり、リクエストとレスポンスも同じなので、1 つのために書いたコードは別のものでも動作します。使うメソッドを持つ独自のインターフェイスを用意すれば、プログラムが選べます。"
 
 #: docs/go/concurrency.md
 msgid "A `Client` is one connection, which carries one request at a time. Its methods may be called from several goroutines: they take turns, each waiting for the one before (a `sync.Mutex` inside). That is right for a program that sends now and then; one that sends from many goroutines at once wants a pool."
-msgstr ""
+msgstr "`Client` は 1 つの接続で、一度に 1 つのリクエストを運びます。メソッドは複数の goroutine から呼び出せます。順番に使われ、それぞれ前のものを待ちます（内部の `sync.Mutex`）。ときどき送信するプログラムにはこれで十分です。多数の goroutine から同時に送信する場合は、プールを使ってください。"
 
 #: docs/go/concurrency.md
 msgid "`Close` takes the same turn: it waits for the request in progress, then closes. A client closed while others wait makes them fail with `KMIPKit: the client is closed`."
-msgstr ""
+msgstr "`Close` も同じように順番を待ちます。進行中のリクエストを待ち、その後に閉じます。ほかが待っている間に閉じられたクライアントでは、それらは `KMIPKit: the client is closed` で失敗します。"
 
 #: docs/go/concurrency.md
 msgid "What a context does"
-msgstr ""
+msgstr "context が行うこと"
 
 #: docs/go/concurrency.md
 msgid "The context is the first argument of every call, as everywhere in Go, and it is honoured as far as the library can be stopped:"
-msgstr ""
+msgstr "context は、Go のほかのところと同じく、すべての呼び出しの最初の引数で、ライブラリを止められる範囲で従います。"
 
 #: docs/go/concurrency.md
 msgid "Context done before the call"
-msgstr ""
+msgstr "呼び出しの前に context が終わっていた場合"
 
 #: docs/go/concurrency.md
 msgid "Context done during the call"
-msgstr ""
+msgstr "呼び出しの間に context が終わった場合"
 
 #: docs/go/concurrency.md
 msgid "`Client`: every operation, `Send`, `SendBatch`, `SendRaw`"
-msgstr ""
+msgstr "`Client`: すべての操作、`Send`、`SendBatch`、`SendRaw`"
 
 #: docs/go/concurrency.md
 msgid "fails with [`StatusCancelled`](1); nothing sent"
-msgstr ""
+msgstr "[`StatusCancelled`](1) で失敗し、何も送信されない"
 
 #: docs/go/concurrency.md
 msgid "**not noticed**: the request goes on until it is answered or `Options.Timeout` (a read or write) or `Options.ExchangeTimeout` (the whole exchange) passes"
-msgstr ""
+msgstr "**検知されない**: リクエストは、応答があるか、`Options.Timeout`（読み書き）または `Options.ExchangeTimeout`（やり取り全体）が過ぎるまで続く"
 
 #: docs/go/concurrency.md
 msgid "`Pool`: every operation, `Send`"
-msgstr ""
+msgstr "`Pool`: すべての操作、`Send`"
 
 #: docs/go/concurrency.md
 msgid "**not noticed** while waiting for a free connection (`Options.PoolWait` bounds that), but looked at again once there is one: the same error, and nothing sent. **Not noticed** while the request is out"
-msgstr ""
+msgstr "空いている接続を待つ間は **検知されない**（`Options.PoolWait` が制限する）が、接続が得られると再び確認され、同じエラーになり、何も送信されない。リクエストが送信されている間は **検知されない**"
 
 #: docs/go/concurrency.md
 msgid "the same error"
-msgstr ""
+msgstr "同じエラー"
 
 #: docs/go/concurrency.md
 msgid "**not noticed** while waiting: `Options.PoolWait`"
-msgstr ""
+msgstr "待っている間は **検知されない**: `Options.PoolWait`"
 
 #: docs/go/concurrency.md
 msgid "`AsyncPool`: every operation, `Send`, `SendBatch`, `SendRaw`, `Retire`, `DetectProfile`"
-msgstr ""
+msgstr "`AsyncPool`: すべての操作、`Send`、`SendBatch`、`SendRaw`、`Retire`、`DetectProfile`"
 
 #: docs/go/concurrency.md
 msgid "**fails with it at once** and leaves the response as it was; **the request is abandoned**: one that waits for a connection is not sent, the connection of one already sent is closed, and one with nothing under way stays open"
-msgstr ""
+msgstr "**すぐにそれで失敗し**、レスポンスは以前のまま。**リクエストは放棄される**: 接続を待っていたものは送信されず、すでに送信したものの接続は閉じられ、進行中のものがない接続は開いたまま"
 
 #: docs/go/concurrency.md
 msgid "take no context"
-msgstr ""
+msgstr "context を受け取らない"
 
 #: docs/go/concurrency.md
 msgid "`Options.ConnectTimeout` and `Options.Timeout`; `Options.ConnectRetry` tries again a first connection that fails"
-msgstr ""
+msgstr "`Options.ConnectTimeout` と `Options.Timeout`。失敗した最初の接続は `Options.ConnectRetry` がもう一度試す"
 
 #: docs/go/concurrency.md
 msgid "The error is always a `*kmipkit.Error` of kind `StatusCancelled`, and `errors.Is(err, context.Canceled)` (or `context.DeadlineExceeded`) is true of it; `err == context.Canceled` is not:"
-msgstr ""
+msgstr "エラーは常に種類 `StatusCancelled` の `*kmipkit.Error` で、`errors.Is(err, context.Canceled)`（または `context.DeadlineExceeded`）は true になります。`err == context.Canceled` は true になりません。"
 
 #: docs/go/concurrency.md
 msgid "Why not more in a `Client`: its request is in C, in the middle of a TLS exchange, on the thread that called. So a request that is out there is bounded by time, not by a context:"
-msgstr ""
+msgstr "`Client` でこれ以上できない理由: そのリクエストは、呼び出したスレッドで、TLS のやり取りの途中の C の中にあります。そのため、送信されたリクエストを制限するのは、context ではなく時間です。"
 
 #: docs/go/concurrency.md
 msgid "**`Options.Timeout`** bounds each wait for the server (30 seconds by default); a request that times out is a `StatusTimeout` error and the connection is closed and opened again for the next one ([connections.md](1))."
-msgstr ""
+msgstr "**`Options.Timeout`** は、サーバーを待つ時間のそれぞれを制限します（デフォルトは 30 秒）。時間切れになったリクエストは `StatusTimeout` のエラーになり、接続は閉じられ、次のリクエストのために開き直されます（[connections.md](1)）。"
 
 #: docs/go/concurrency.md
 msgid "**`Options.ExchangeTimeout`** bounds a whole exchange, the request written and the whole answer read (120 seconds by default; negative: no bound beyond `Timeout`): a server that answers a few bytes at a time cannot stretch it. It is a `StatusTimeout` error too."
-msgstr ""
+msgstr "**`Options.ExchangeTimeout`** は、やり取り全体、つまりリクエストの書き出しとレスポンス全体の読み取りを制限します（デフォルトは 120 秒。負の値では `Timeout` のほかに制限はありません）。少しずつ応答するサーバーでも、引き延ばすことはできません。これも `StatusTimeout` のエラーです。"
 
 #: docs/go/concurrency.md
 msgid "**`Options.ConnectTimeout`** bounds opening a connection."
-msgstr ""
+msgstr "**`Options.ConnectTimeout`** は、接続を開くことを制限します。"
 
 #: docs/go/concurrency.md
 msgid "**`Options.PoolWait`** bounds waiting for a free connection of a pool: `StatusPoolTimeout` when it passes (no limit by default; `kmipkit.NoWait` does not wait)."
-msgstr ""
+msgstr "**`Options.PoolWait`** は、プールの空いている接続を待つ時間を制限します。過ぎると `StatusPoolTimeout` です（デフォルトは無制限。`kmipkit.NoWait` は待ちません）。"
 
 #: docs/go/concurrency.md
 msgid "A program that serves requests with deadlines sets `Timeout` below them, or uses an `AsyncPool`, whose requests end with the context. Even then nothing is undone on the server: **a *Create* that was abandoned may have created the key**, or be creating it. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1)). **`AsyncPool.Retire`** is up to three requests: those not sent yet are not sent, and the object may be left revoked (or deactivated) and not destroyed. `Retire` again goes on from there. What `Go`, `GoRaw` and `GoBatch` gave, which take no context, is abandoned with `Pending.Cancel`: its `Pending` is still sent on `Done`, with an `Err` of kind `StatusCancelled`, whose `NothingWasSent` says whether the request had not left. If a [request hook](2) is running, its end is waited for, because it decides whether the request leaves. The server's own *Cancel* is for asynchronous operations ([batches](3))."
-msgstr ""
+msgstr "期限のあるリクエストに応答するプログラムは、`Timeout` をそれより短く設定するか、リクエストが context とともに終わる `AsyncPool` を使います。その場合も、サーバーでは何も元に戻りません。**放棄された *Create* は、鍵を作った可能性があり**、作っている途中かもしれません。調べるには、もう一度送信する前に、作ったものを付けた名前で *Locate* で探すか、変更したものの状態を読み取ってください（[何かが送信されたか](1)）。**`AsyncPool.Retire`** は最大 3 つのリクエストです。まだ送信していないものは送信されず、オブジェクトは、失効した（または Deactivated の）まま、破棄されずに残ることがあります。もう一度 `Retire` すると、そこから続きます。context を受け取らない `Go`、`GoRaw`、`GoBatch` が返したものは、`Pending.Cancel` で放棄します。その `Pending` は、種類 `StatusCancelled` の `Err` とともに、やはり `Done` に送られ、その `NothingWasSent` が、リクエストが出ていなかったかどうかを示します。[リクエストフック](2)が動作中なら、リクエストが出るかどうかを決めるので、それが終わるのを待ちます。サーバー自身の *Cancel* は、非同期操作のためのものです（[バッチ](3)）。"
 
 #: docs/go/concurrency.md
 msgid "Whether it had been sent"
-msgstr ""
+msgstr "送信されていたかどうか"
 
 #: docs/go/concurrency.md
 msgid "`NothingWasSent` of that error says whether the request can be sent again without doing anything twice:"
-msgstr ""
+msgstr "そのエラーの `NothingWasSent` は、何も 2 回行うことなく、リクエストを再送できるかどうかを示します。"
 
 #: docs/go/concurrency.md
 msgid "`failure.Unwrap()` gives the context's error. The call returns once the library has let the request go, at once, and not when the server answers; if the answer arrived first, the call returns it."
-msgstr ""
+msgstr "`failure.Unwrap()` は context のエラーを返します。呼び出しは、サーバーが応答したときではなく、ライブラリがリクエストを手放すとすぐに戻ります。先にレスポンスが届いていれば、呼び出しはそれを返します。"
 
 #: docs/go/concurrency.md
 msgid "What blocks in C"
-msgstr ""
+msgstr "C でブロックするもの"
 
 #: docs/go/concurrency.md
 msgid "Every call that reaches the server is a cgo call that waits there: the goroutine stays on its OS thread until it returns, and the Go scheduler starts another thread for the other goroutines. Which calls:"
-msgstr ""
+msgstr "サーバーに届くすべての呼び出しは、そこで待つ cgo の呼び出しです。goroutine は、戻るまでその OS スレッドに留まり、Go のスケジューラーは、ほかの goroutine のために別のスレッドを起動します。該当する呼び出し:"
 
 #: docs/go/concurrency.md
 msgid "Waits in C"
-msgstr ""
+msgstr "C で待つもの"
 
 #: docs/go/concurrency.md
 msgid "the TCP connection, TLS, *Discover Versions*: `NewAsyncPool` opens its first connection to agree on the version. `NewPool` opens nothing."
-msgstr ""
+msgstr "TCP 接続、TLS、*Discover Versions*: `NewAsyncPool` は、バージョンに合意するために最初の接続を開きます。`NewPool` は何も開きません。"
 
 #: docs/go/concurrency.md
 msgid "Every operation of a `Client` or a `Pool`, their `Send` and `SendWith`; `SendBatch`, `SendRaw` and `Serve` of a `Client`"
-msgstr ""
+msgstr "`Client` または `Pool` のすべての操作、`Send`、`SendWith`。`Client` の `SendBatch`、`SendRaw`、`Serve`"
 
 #: docs/go/concurrency.md
 msgid "the answer, up to `Options.Timeout` per read or write and `Options.ExchangeTimeout` in all"
-msgstr ""
+msgstr "レスポンス。読み書きごとに `Options.Timeout`、全体で `Options.ExchangeTimeout` まで"
 
 #: docs/go/concurrency.md
 msgid "`Pool.Acquire` (and the methods of a `Pool` that send)"
-msgstr ""
+msgstr "`Pool.Acquire`（と、送信する `Pool` のメソッド）"
 
 #: docs/go/concurrency.md
 msgid "a free connection, up to `Options.PoolWait`, then the request"
-msgstr ""
+msgstr "`Options.PoolWait` まで空いている接続を、その後はリクエストを"
 
 #: docs/go/concurrency.md
 msgid "the TLS close, a short write"
-msgstr ""
+msgstr "TLS の終了。短い書き込み"
 
 #: docs/go/concurrency.md
 msgid "every request in flight to be answered"
-msgstr ""
+msgstr "処理中のすべてのリクエストの応答"
 
 #: docs/go/concurrency.md
 msgid "the next connection, up to `ListenerOptions.AcceptTimeout` (5 minutes by default), which `Listener.Close` interrupts within a few milliseconds; then its TLS handshake, up to `ListenerOptions.HandshakeTimeout`"
-msgstr ""
+msgstr "`ListenerOptions.AcceptTimeout`（デフォルトは 5 分）まで、次の接続を。`Listener.Close` が数ミリ秒以内に中断する。その後、`ListenerOptions.HandshakeTimeout` までその TLS ハンドシェイクを"
 
 #: docs/go/concurrency.md
 msgid "the server's requests, until it ends the connection"
-msgstr ""
+msgstr "接続が終わるまで、サーバーのリクエストを"
 
 #: docs/go/concurrency.md
 msgid "**Not** in C"
-msgstr ""
+msgstr "C では待た **ない**"
 
 #: docs/go/concurrency.md
 msgid "`AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (wait on a channel), `ValidateRequest` and `PreviewRequest` of a `Client` or a `Pool`, building requests, `Encode`, `Decode` (short C calls that return at once)"
-msgstr ""
+msgstr "`AsyncPool.Go`、`AsyncPool.Send`、`AsyncPool.GoRaw`、`AsyncPool.SendRaw`（チャネルで待つ）、`Client` または `Pool` の `ValidateRequest` と `PreviewRequest`、リクエストの組み立て、`Encode`、`Decode`（すぐに戻る短い C の呼び出し）"
 
 #: docs/go/concurrency.md
 msgid "So: **a goroutine waiting in a `Client` or `Pool` call holds an OS thread.** A thousand goroutines sending through a `Pool` of ten connections are ten threads sending and up to 990 threads waiting in `Pool.Acquire`, each a real thread with its stack. Go allows 10 000 threads by default (`runtime/debug.SetMaxThreads`) and stops the program beyond that."
-msgstr ""
+msgstr "つまり、**`Client` または `Pool` の呼び出しで待っている goroutine は、OS スレッドを占有します。** 10 の接続の `Pool` を通して送信する 1000 の goroutine は、送信する 10 のスレッドと、`Pool.Acquire` で待つ最大 990 のスレッドになり、それぞれスタックを持つ実際のスレッドです。Go は、デフォルトで 10 000 のスレッドを許し（`runtime/debug.SetMaxThreads`）、それを超えるとプログラムを止めます。"
 
 #: docs/go/concurrency.md
 msgid "To keep the number of threads bounded, either use the `AsyncPool`, whose waits are on channels and whose requests in flight are advanced by one thread of the library whatever their number, or bound the goroutines that call with a semaphore the size of the pool, so that the waiting happens in Go:"
-msgstr ""
+msgstr "スレッドの数を制限するには、待機がチャネルで行われ、処理中のリクエストが、いくつあってもライブラリの 1 つのスレッドで進む `AsyncPool` を使うか、待機が Go の中で行われるように、プールと同じサイズのセマフォで、呼び出す goroutine を制限します。"
 
 #: docs/go/concurrency.md
 msgid "The same semaphore makes the wait for a connection honour the context. `golang.org/x/sync/semaphore` does the same with weights."
-msgstr ""
+msgstr "同じセマフォで、接続を待つことも context に従うようになります。`golang.org/x/sync/semaphore` は、重み付きで同じことを行います。"
 
 #: docs/go/concurrency.md
 msgid "Several goroutines: a pool"
-msgstr ""
+msgstr "複数の goroutine: プール"
 
 #: docs/go/concurrency.md
 msgid "`NewPool(options, size)` takes the same `Options` as `Connect`, and opens up to `size` connections as they are needed. Its methods take a connection, send, and give it back. For several requests in a row on one connection (a batch, a *Login* followed by what it allows), take a client:"
-msgstr ""
+msgstr "`NewPool(options, size)` は、`Connect` と同じ `Options` を受け取り、必要に応じて最大 `size` 個の接続を開きます。そのメソッドは、接続を取り出し、送信し、戻します。1 つの接続で続けて送る複数のリクエスト（バッチ、*Login* とそれが許すもの）には、クライアントを取り出してください。"
 
 #: docs/go/concurrency.md
 msgid "A `Pool` has the methods of the [shortcuts](1) that send (`pool.CreateAESKey(ctx, 256, ...)`, `pool.CreateSymmetricKey(...)`, `pool.Retire(ctx, id, reason)`), and takes the requests the others build, as a `Client` does."
-msgstr ""
+msgstr "`Pool` には、送信する[ショートカット](1)のメソッドがあり（`pool.CreateAESKey(ctx, 256, ...)`、`pool.CreateSymmetricKey(...)`、`pool.Retire(ctx, id, reason)`）、`Client` と同じように、ほかのものが組み立てるリクエストを受け取ります。"
 
 #: docs/go/concurrency.md
 msgid "**`Acquire`** waits as long as `Options.PoolWait` says (no limit by default), then fails with `StatusPoolTimeout` ([troubleshooting](1)). **`TryAcquire`** does not wait: it returns `nil` and no error when every connection is in use."
-msgstr ""
+msgstr "**`Acquire`** は、`Options.PoolWait` が示す間（デフォルトは無制限）待ち、その後 `StatusPoolTimeout` で失敗します（[トラブルシューティング](1)）。**`TryAcquire`** は待ちません。すべての接続が使用中なら、`nil` を、エラーなしで返します。"
 
 #: docs/go/concurrency.md
 msgid "**`Close` of a lent client gives its connection back.** A client that is never closed is given back when the garbage collector finds it, which may be much later: until then the pool has one connection fewer."
-msgstr ""
+msgstr "**貸し出されたクライアントの `Close` は、接続を戻します。** 決して閉じられないクライアントは、ガベージコレクターが見つけたときに戻りますが、それはずっと後のことがあります。それまで、プールの接続は 1 つ少なくなります。"
 
 #: docs/go/concurrency.md
 msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
-msgstr ""
+msgstr "**`Size`** はプールが持てる最大の接続の数、**`Idle`** は開いていて空いている数、**`InUse`**（1.2.0 以降）は貸し出している数です。プールが閉じられると、3 つとも 0 です。**`Closed`**（1.3.0 以降）は、閉じられているかどうかです。"
 
 #: docs/go/concurrency.md
 msgid "**`ValidateRequest` and `PreviewRequest`** are those of a client ([diagnostics](1)) for a request that would go through the pool. They take no connection, send nothing and do not wait: the request is checked for the version the pool's first connection agreed on."
-msgstr ""
+msgstr "**`ValidateRequest` と `PreviewRequest`** は、プールを通るはずのリクエストのための、クライアントのもの（[診断](1)）です。接続は取り出さず、何も送信せず、待つこともありません。リクエストは、プールの最初の接続が合意したバージョンについて検査されます。"
 
 #: docs/go/concurrency.md
 msgid "**`Pool.Close`** closes the pool and the clients it lent, each after the call it is in, which it waits for. Every later call of theirs fails with `kmipkit.ErrClosed`, as an `Acquire` that was waiting does, and nothing is sent."
-msgstr ""
+msgstr "**`Pool.Close`** は、プールと、貸し出したクライアントを、それぞれ実行中の呼び出しを待って、その後に閉じます。以後のクライアントのすべての呼び出しは、待っていた `Acquire` と同じように `kmipkit.ErrClosed` で失敗し、何も送信されません。"
 
 #: docs/go/concurrency.md
 msgid "**What is changed on a lent client** (`SetSettings`, `SetTrace`, `SetRequestHook`, `AddCredential`...) is that borrower's until `Close`: the next one gets the connection as the pool's `Options` say. The pool itself, which all its goroutines share, has no settings to change once made; a request that needs others says so in its `CallOptions` ([settings](1))."
-msgstr ""
+msgstr "**貸し出されたクライアントで変えたもの**（`SetSettings`、`SetTrace`、`SetRequestHook`、`AddCredential` など）は、`Close` まで、その借りた側のものです。次に借りる側は、プールの `Options` のとおりの接続を受け取ります。すべての goroutine が共有するプール自体には、作った後に変えられる設定はありません。別のものが必要なリクエストは、`CallOptions` で指定します（[設定](1)）。"
 
 #: docs/go/concurrency.md
 msgid "When a connection breaks, which requests are sent again, and how a pool opens new ones is in [connections.md](1)."
