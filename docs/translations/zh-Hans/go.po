@@ -4831,11 +4831,11 @@ msgstr "两者都以 `*CallOptions` 作为第二个参数（没有时为 `nil`�
 
 #: docs/go/diagnostics.md
 msgid "The function is given an `Event` each time something happens. `event.Text` is what to log: its first line says what happened, and the message sent or received follows on the next lines. From `examples/diagnostics`, which writes every `Text` to standard error:"
-msgstr ""
+msgstr "每次发生某件事时，该函数都会得到一个 `Event`。`event.Text` 就是应记入日志的内容：它的第一行说明发生了什么，所发送或收到的消息在其后的各行中。以下来自 `examples/diagnostics`，它把每个 `Text` 写到标准错误："
 
 #: docs/go/diagnostics.md
 msgid "and the response to a *Get* that worked, with the key replaced by its size:"
-msgstr ""
+msgstr "以及成功的 *Get* 的响应，其中密钥由其大小代替："
 
 #: docs/go/diagnostics.md
 msgid "`Message`: the message alone."
@@ -4851,19 +4851,19 @@ msgstr "再次发送请求（[哪些会再次发送](1)），或再次尝试连�
 
 #: docs/go/diagnostics.md
 msgid "An event of a newer native library that this package does not know has a `Kind` of its own number; its `Text` still says what."
-msgstr ""
+msgstr "来自更新的本机库而该软件包不知道的事件，其 `Kind` 为它自己的编号；它的 `Text` 仍会说明是什么。"
 
 #: docs/go/diagnostics.md
 msgid "**No logging package.** A trace writes nothing anywhere by itself: send `event.Text` to `log/slog`, `log`, zap or zerolog from the function. The library's own lines, for all its clients, are [its logs](1)."
-msgstr ""
+msgstr "**不使用任何日志软件包。** 跟踪自身不会向任何地方写入任何内容：请从该函数把 `event.Text` 发送到 `log/slog`、`log`、zap 或 zerolog。库为其所有客户端写出的各行为[它的日志](1)。"
 
 #: docs/go/diagnostics.md
 msgid "**Where it runs.** On the goroutine that called the client, inside the call. The clients of a `Pool` each call it, perhaps at the same time. The trace of an `AsyncPool` runs on the pool's thread, which every answer of the pool waits for: keep it quick ([which goroutine](1))."
-msgstr ""
+msgstr "**它在哪里运行。** 在调用客户端的 goroutine 上，在该调用内部。`Pool` 的各客户端都会调用它，可能同时调用。`AsyncPool` 的跟踪在连接池的线程上运行，连接池的每个响应都会等待该线程：请使它保持快速（[哪个 goroutine](1)）。"
 
 #: docs/go/diagnostics.md
 msgid "**What it may do.** It cannot use the client it traces: an error of kind `StatusInvalidArgument` (the trace of an `AsyncPool` may change the pool, not wait for it or close it); a panic in it is recovered and the request goes on. The default `log/slog` logger gets it at `Error`: `a trace failed; the call goes on`, with the panic and its stack ([safety](1))."
-msgstr ""
+msgstr "**它可以做什么。** 它不能使用自己所跟踪的客户端：为类别为 `StatusInvalidArgument` 的错误（`AsyncPool` 的跟踪可以更改该连接池，但不能等待它或关闭它）；其中的 panic 会恢复，请求会继续。默认的 `log/slog` 日志记录器在 `Error` 级别上得到它：`a trace failed; the call goes on`，带有该 panic 及其栈（[安全](1)）。"
 
 #: docs/go/diagnostics.md
 msgid "**Changing it.** `client.SetTrace(function)` replaces it on a client that is connected, and `client.SetTrace(nil)` removes it. On a client lent by a `Pool` that lasts until the client is given back. `SetTrace` of an `AsyncPool` does it for the requests sent from then on; those sent before may still call the old function until they are answered."
@@ -4875,15 +4875,15 @@ msgstr "`examples/diagnostics` 始终进行跟踪，写到标准错误；其他�
 
 #: docs/go/diagnostics.md
 msgid "**From the program**, `kmipkit.EnableLogging` gives each line to a `*slog.Logger`, or to `slog.Default()` if it is given `nil`:"
-msgstr ""
+msgstr "**从程序中**，`kmipkit.EnableLogging` 把每一行交给 `*slog.Logger`，如果给出 `nil` 则交给 `slog.Default()`："
 
 #: docs/go/diagnostics.md
 msgid "**Two levels.** The one given to `EnableLogging` is what the library writes; the handler of the logger has one of its own, which the line must pass too. That of `slog.Default()` is `slog.LevelInfo` unless the program sets another (`slog.SetLogLoggerLevel(slog.LevelDebug)`)."
-msgstr ""
+msgstr "**两个级别。** 交给 `EnableLogging` 的级别决定库写什么；日志记录器的处理程序有自己的级别，各行也必须通过它。除非程序设置了另一个级别（`slog.SetLogLoggerLevel(slog.LevelDebug)`），否则 `slog.Default()` 的级别为 `slog.LevelInfo`。"
 
 #: docs/go/diagnostics.md
 msgid "`kmipkit.DisableLogging()` turns the logs off: when it returns, no line is being given to a logger, and the lines that were in flight went to the one they were for, never to `slog.Default()` if that is not it. `kmipkit.LoggingLevel()` is the level in force, and whether they are on."
-msgstr ""
+msgstr "`kmipkit.DisableLogging()` 关闭日志：在它返回时，没有任何一行正在交给日志记录器，已在途中的各行都到达了它们所针对的日志记录器，如果那不是 `slog.Default()`，则绝不会到达后者。`kmipkit.LoggingLevel()` 是当前有效的级别，以及日志是否开启。"
 
 #: docs/go/diagnostics.md
 msgid "What the program sets wins over the environment. A value of `KMIPKIT_LOG` that is not a level leaves the logs off, and one line on the standard error says so. The environment is read once, when the native library is first used: not at all if `EnableLogging` comes first."
@@ -4891,115 +4891,115 @@ msgstr "程序的设置优先于环境。`KMIPKIT_LOG` 的值不是级别时，�
 
 #: docs/go/diagnostics.md
 msgid "Each line has the part of the library that wrote it in the attribute `target` (`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`), and starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another in a pool."
-msgstr ""
+msgstr "每一行都在属性 `target` 中带有写出它的库的部分（`kmipkit::client`、`kmipkit::transport`、`kmipkit::pool`、`kmipkit::profiles`、`kmipkit::listener`、`kmipkit::ffi`），并以 `conn=N call=M` 开头：即它所涉及的连接和调用，这样在连接池中可以把一个请求的各行与另一个的区分开。"
 
 #: docs/go/diagnostics.md
 msgid "The handler is called inside the call the line is about, from any goroutine or thread, so it must not use the package. Only `EnableLogging` and `DisableLogging` may be called there (not from another goroutine it waits for); the lines of other goroutines are then not waited for. Anywhere else they wait for them, so do not call them holding a lock the handler needs. A panic in the handler is recovered and dropped. `AsyncPool.Close` returns an error there: the line may be on the thread of the pool, for which it waits."
-msgstr ""
+msgstr "日志处理程序在该行所涉及的调用内部、从任何 goroutine 或线程调用，因此它不得使用该软件包。在那里只能调用 `EnableLogging` 和 `DisableLogging`（不能从它所等待的另一个 goroutine 调用）；这时不会等待其他 goroutine 的各行。在其他任何地方，它们会等待这些行，因此不要在持有日志处理程序所需的锁时调用它们。日志处理程序中的 panic 会恢复并丢弃。在那里，`AsyncPool.Close` 会返回错误：该行可能位于连接池的线程上，而它会等待该线程。"
 
 #: docs/go/diagnostics.md
 msgid "Nothing has to be turned off before the program ends."
-msgstr ""
+msgstr "在程序结束之前，不必关闭任何内容。"
 
 #: docs/go/diagnostics.md
 msgid "Every response, and `BatchResults` (`results.Raw(encoding)`), keeps the message it was read from, byte for byte, in the one of the three that is the connection's encoding; the other two are `nil`. Unlike the trace, it has everything in it, the key of a *Get* included. It is a `Secret`, so it prints as `<redacted>`; `Wipe` erases it ([secrets](1)). Do not log `[]byte(got.RawTTLV)`."
-msgstr ""
+msgstr "每个响应以及 `BatchResults`（`results.Raw(encoding)`），都逐字节保留读取它的消息，位于三者中与连接的编码相应的那一个；另外两个为 `nil`。与跟踪不同，其中含有一切内容，包括 *Get* 的密钥。它是 `Secret`，因此输出为 `<redacted>`；`Wipe` 将其擦除（[机密信息](1)）。不要把 `[]byte(got.RawTTLV)` 记入日志。"
 
 #: docs/go/diagnostics.md
 msgid "To read such a message, `kmipkit.Decode(kmipkit.EncodingTTLV, raw)` turns it into an `*Item`, and printing that gives the same text as the trace, secrets hidden. For a response the library refuses to read, the trace has already shown it: a message is traced before it is interpreted, as long as it is KMIP in its encoding. JSON or XML that is not KMIP (`the server's answer is not KMIP in JSON: ...`) gives no response event: the error says where and what was found, and over TTLV the same request may be read ([diagnostics](1)). `client.SendRaw` (and `AsyncPool.SendRaw`, `AsyncPool.GoRaw`) returns the payload unread, every attribute in it ([requests](2))."
-msgstr ""
+msgstr "要阅读这样的消息，`kmipkit.Decode(kmipkit.EncodingTTLV, raw)` 将其转换为 `*Item`，输出后者会给出与跟踪相同的文本，并隐藏机密信息。对于库拒绝读取的响应，跟踪已经显示了它：只要消息在其编码中是 KMIP，就会在解释之前跟踪它。不是 KMIP 的 JSON 或 XML（`the server's answer is not KMIP in JSON: ...`）不会给出响应事件：错误说明在哪里以及发现了什么，同样的请求使用 TTLV 时可能可以读取（[诊断](1)）。`client.SendRaw`（以及 `AsyncPool.SendRaw`、`AsyncPool.GoRaw`）返回没有读取的载荷，每个属性都在其中（[请求](2)）。"
 
 #: docs/go/diagnostics.md
 msgid "An answer that is not valid TTLV, or JSON or XML that is not KMIP, has no response event and no raw message: the library never read it. To see it, keep its start in the error, on the connection while diagnosing, or on the one call that fails:"
-msgstr ""
+msgstr "不是有效 TTLV 的响应，或不是 KMIP 的 JSON 或 XML，没有响应事件，也没有原始消息：库从未读取它。要查看它，请在错误中保留其开头，在诊断期间对连接设置，或对失败的那个调用设置："
 
 #: docs/go/diagnostics.md
 msgid "Against a server that answers JSON with a tag KMIP does not have, and `KeepUnreadAnswer: 40`, it prints:"
-msgstr ""
+msgstr "针对以带有 KMIP 所没有的标签的 JSON 响应的服务器，并使用 `KeepUnreadAnswer: 40`，它输出："
 
 #: docs/go/diagnostics.md
 msgid "The answer is kept only for that kind of failure (`StatusInvalidResponse` of an answer that arrived whole), up to `KeepUnreadAnswer` bytes and at most `kmipkit.UnreadAnswerMax` (1 MiB); a call can keep more, or nothing (`-1`), over what the connection says ([settings](1)). It is not in the message, the hint, the trace or anything `fmt` prints: what `UnreadAnswer()` gives is the program's, and can be the key of a *Get* ([errors](2))."
-msgstr ""
+msgstr "只为该类失败保留响应（完整到达的响应的 `StatusInvalidResponse`），最多为 `KeepUnreadAnswer` 个字节，并且不超过 `kmipkit.UnreadAnswerMax`（1 MiB）；调用可以保留更多内容，或不保留任何内容（`-1`），优先于连接的指定（[设置](1)）。它不在消息、提示、跟踪或 `fmt` 所输出的任何内容中：`UnreadAnswer()` 所给出的内容属于程序，并可能是 *Get* 的密钥（[错误](2)）。"
 
 #: docs/go/diagnostics.md
 msgid "These need no connection at all:"
-msgstr ""
+msgstr "以下内容完全不需要连接："
 
 #: docs/go/diagnostics.md
 msgid "`kmipkit.LibraryVersion()` is the first thing to print in a start-up log line or a bug report: it says which native library the program was linked with, and `kmipkit.ABIVersion()` its binary interface (`2`) ([troubleshooting](1)). `kmipkit.LibraryPath()` (from 1.3.0 on) is the file it was loaded from, `\"\"` when it is linked into the program. `kmipkit.OpenSSLVersion()` (from 1.1.0 on) returns which OpenSSL that library runs with, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](2))."
-msgstr ""
+msgstr "`kmipkit.LibraryVersion()` 是在启动日志行或缺陷报告中首先应输出的内容：它说明程序链接的是哪个本机库，`kmipkit.ABIVersion()` 则是其二进制接口（`2`）（[故障排查](1)）。`kmipkit.LibraryPath()`（自 1.3.0 起）是加载它的文件，链接到程序中时为 `\"\"`。`kmipkit.OpenSSLVersion()`（自 1.1.0 起）返回该库运行时使用哪个 OpenSSL，用于了解 OpenSSL 的某个安全公告是否涉及该程序（[OpenSSL](2)）。"
 
 #: docs/go/diagnostics.md
 msgid "From 1.5.0 on, `kmipkit.FIPSState()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module. It returns a `FIPSDetails`."
-msgstr ""
+msgstr "自 1.5.0 起，`kmipkit.FIPSState()` 询问库运行时所用的 OpenSSL：用于程序启动时的日志，或在没有该模块时拒绝启动。它返回 `FIPSDetails`。"
 
 #: docs/go/telemetry.md
 msgid "Metrics and traces in Go"
-msgstr ""
+msgstr "Go 中的指标和跟踪"
 
 #: docs/go/telemetry.md
 msgid "Every client gives its trace function (`Options.Trace`, [diagnostics](1)) an `Event` of kind `EventCall` when a call ends, and a pool one of kind `EventPoolWaited` when a call waited for a connection. An `EventCall` has `Operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `Duration`, `ErrorKind` (a `Status`, 0 when it succeeded) and `ResultReason` (the server's *Result Reason*, or empty); an `EventPoolWaited` has `Duration`. `Pool.InUse` and `AsyncPool.InUse` say how many connections are lent, next to `Idle` and `Size`."
-msgstr ""
+msgstr "每个客户端在调用结束时，都把类别为 `EventCall` 的 `Event` 交给其跟踪函数（`Options.Trace`，[诊断](1)）；当某个调用等待过连接时，连接池会给出类别为 `EventPoolWaited` 的事件。`EventCall` 含有 `Operation`（`Create`、`Get`；`Batch`；对于已编码的消息为 `Message`）、`Duration`、`ErrorKind`（一个 `Status`，成功时为 0）和 `ResultReason`（服务器的 *Result Reason*，或为空）；`EventPoolWaited` 含有 `Duration`。除 `Idle` 和 `Size` 之外，`Pool.InUse` 和 `AsyncPool.InUse` 说明借出了多少个连接。"
 
 #: docs/go/telemetry.md
 msgid "The module `github.com/garaguv/KMIPKit/bindings/go/otel` turns those events into OpenTelemetry metrics and spans with `go.opentelemetry.io/otel`. It is a module of its own, so the binding does not depend on OpenTelemetry; it asks for the Go that OpenTelemetry asks for (1.26 today)."
-msgstr ""
+msgstr "模块 `github.com/garaguv/KMIPKit/bindings/go/otel` 用 `go.opentelemetry.io/otel` 把这些事件转换为 OpenTelemetry 的指标和 span。它是单独的模块，因此绑定不依赖 OpenTelemetry；它所要求的 Go 版本就是 OpenTelemetry 所要求的（目前为 1.26）。"
 
 #: docs/go/telemetry.md
 msgid "`otel.New(meterProvider, tracerProvider)` makes the instruments; `nil` takes the global provider. The meter and the tracer have the version of the library."
-msgstr ""
+msgstr "`otel.New(meterProvider, tracerProvider)` 创建各 instrument；`nil` 使用全局的 provider。meter 和 tracer 带有库的版本。"
 
 #: docs/go/telemetry.md
 msgid "`Record` is the trace function: `options.Trace = telemetry.Record`. To log the trace as well, call it from your own function."
-msgstr ""
+msgstr "`Record` 就是跟踪函数：`options.Trace = telemetry.Record`。如果还要把跟踪记入日志，请在你自己的函数中调用它。"
 
 #: docs/go/telemetry.md
 msgid "`ObservePool(name, pool)` reports the connections of a `Pool` or an `AsyncPool` until the pool is closed or the function it returns is called. It holds the pool until then: do one of the two when you are done with it. A pool is reported once: observed again, it has its last name. A `nil` pool panics."
-msgstr ""
+msgstr "`ObservePool(name, pool)` 报告 `Pool` 或 `AsyncPool` 的连接，直到关闭该连接池或调用它所返回的函数。在此之前它会持有该连接池：用完时请进行两者之一。每个连接池只报告一次：再次观察时，使用最后给出的名称。`nil` 连接池会引起 panic。"
 
 #: docs/go/telemetry.md
 msgid "From 1.4.0 on, `Event.Context` is the `context.Context` of the call the event is of, and `Record` makes the span of the call under the span of that context. The second example above does it."
-msgstr ""
+msgstr "自 1.4.0 起，`Event.Context` 是该事件所属调用的 `context.Context`，`Record` 在该上下文的 span 之下创建该调用的 span。上面的第二个示例就是这样做的。"
 
 #: docs/go/telemetry.md
 msgid "What takes a `ctx` uses it: the operations, `Send`, `SendRaw`, `SendBatch`, those of a `Pool` and an `AsyncPool`, and every request of a crypto-agility task."
-msgstr ""
+msgstr "接受 `ctx` 的内容使用它：各操作、`Send`、`SendRaw`、`SendBatch`、`Pool` 和 `AsyncPool` 的同类方法，以及密码敏捷性任务的每个请求。"
 
 #: docs/go/telemetry.md
 msgid "What takes a client and no `ctx` (an `Envelope`, a `JWSKey`, `Transfer`, `BYOKWrap`, `DetectProfile`) and what takes no `ctx` at all (`AsyncPool.Go`, the `Sign` of a `SigningKey`) uses that of **`WithContext`**, as in `envelope.Seal(client.WithContext(ctx), data, nil)`."
-msgstr ""
+msgstr "接受客户端而不接受 `ctx` 的内容（`Envelope`、`JWSKey`、`Transfer`、`BYOKWrap`、`DetectProfile`），以及完全不接受 `ctx` 的内容（`AsyncPool.Go`、`SigningKey` 的 `Sign`），使用 **`WithContext`** 的上下文，例如 `envelope.Seal(client.WithContext(ctx), data, nil)`。"
 
 #: docs/go/telemetry.md
 msgid "`WithContext` gives a view: the same client, `Pool`, `AsyncPool` or `SigningKey`, whose calls have that context. It opens nothing and is cheap: make one for each task. Several goroutines may each have their own view of one client, which still does one call at a time. A `ctx` given to a call wins over that of the view. Closing a view closes what it is a view of, so close one of them, once."
-msgstr ""
+msgstr "`WithContext` 给出一个视图：即同一个客户端、`Pool`、`AsyncPool` 或 `SigningKey`，其各调用具有该上下文。它不打开任何内容，代价很低：请为每个任务创建一个。多个 goroutine 可以各有同一个客户端的自己的视图，该客户端仍一次进行一个调用。交给调用的 `ctx` 优先于视图的上下文。关闭视图会关闭它所针对的对象，因此请只关闭其中一个，并且只关闭一次。"
 
 #: docs/go/telemetry.md
 msgid "The context of a view also cancels, as one given to the call does:"
-msgstr ""
+msgstr "视图的上下文也可以取消，与交给调用的上下文相同："
 
 #: docs/go/telemetry.md
 msgid "A call whose context has ended is not sent, and fails with the error of the context."
-msgstr ""
+msgstr "其上下文已结束的调用不会发送，并以上下文的错误失败。"
 
 #: docs/go/telemetry.md
 msgid "A call of a `Client` or a `Pool` that is under way is not stopped: the time limits of the [options](1) end it. Nor is the wait for a connection of a `Pool`: `Options.PoolWait` bounds it, and without it there is no limit."
-msgstr ""
+msgstr "不会停止 `Client` 或 `Pool` 正在进行的调用：由[选项](1)的时间限制结束它。对 `Pool` 的连接的等待也不会停止：由 `Options.PoolWait` 限制它，没有后者时则没有限制。"
 
 #: docs/go/telemetry.md
 msgid "A request of an `AsyncPool` that something waits for (`Send`, `Get`...) is abandoned when it ends, and measured with `error.type` `CANCELLED`. One made with `Go`, `GoRaw` or `GoBatch` is not: `Pending.Cancel` does that."
-msgstr ""
+msgstr "有内容在等待的 `AsyncPool` 请求（`Send`、`Get`……）在上下文结束时放弃，并计量为 `error.type` `CANCELLED`。用 `Go`、`GoRaw` 或 `GoBatch` 发出的请求则不会：由 `Pending.Cancel` 放弃。"
 
 #: docs/go/telemetry.md
 msgid "`Event.Context` is nil if the call had none. It is there for a trace of your own as well, to log the identifier of a request, for one."
-msgstr ""
+msgstr "如果调用没有上下文，`Event.Context` 为 nil。它也可以用于你自己的跟踪，例如把请求的标识符记入日志。"
 
 #: docs/go/telemetry.md
 msgid "[`examples/telemetry`](1) prints the events of a pool without OpenTelemetry."
-msgstr ""
+msgstr "[`examples/telemetry`](1) 在不使用 OpenTelemetry 的情况下输出连接池的各事件。"
 
 #: docs/go/post-quantum.md
 msgid "Post-quantum keys in Go"
-msgstr ""
+msgstr "Go 中的后量子密钥"
 
 #: docs/go/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `NewCreateKeyPairRequest(algorithm, length)` is not used:"
@@ -5007,7 +5007,7 @@ msgstr "算法决定了各项大小，因此请求中没有长度，也不使用
 
 #: docs/go/post-quantum.md
 msgid "Then activate each secret; each side derives a key from its secret with [Derive Key](1), with the same method and the same *Derivation Data*. Bytes altered on the way give another secret and no error: use the key with AES-GCM or a MAC, which notice."
-msgstr ""
+msgstr "然后激活每个机密；双方各用 [Derive Key](1) 从自己的机密派生密钥，使用同样的方法和同样的 *Derivation Data*。在途中遭到更改的字节会给出另一个机密，而没有错误：请将该密钥用于 AES-GCM 或 MAC，它们会发现这一点。"
 
 #: docs/go/post-quantum.md
 msgid "[`examples/post_quantum`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
@@ -5015,7 +5015,7 @@ msgstr "[`examples/post_quantum`](1) 完成全部内容，直到由一方加密�
 
 #: docs/go/jwt.md
 msgid "Signing JSON Web Tokens in Go"
-msgstr ""
+msgstr "在 Go 中为 JSON Web Token 签名"
 
 #: docs/go/jwt.md
 msgid "A `JWSKey` is the public key, read once with one *Get*. It gives what goes in the header of the tokens, and it signs:"
@@ -5023,31 +5023,31 @@ msgstr "`JWSKey` 是公钥，只用一次 *Get* 读取。它给出要放进令�
 
 #: docs/go/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which in place of `\"\"`: `\"RS384\"`, `\"RS512\"`, `\"PS256\"`, `\"PS384\"` or `\"PS512\"`. An Ed25519 or Ed448 key says `EdDSA`, or its own name if you ask for it: `\"Ed25519\"`. A `JWSKey` has nothing to close, and many goroutines use one at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "RSA 密钥用 RS256 签名；要使用 RSA 的另一种算法，请指明它来代替 `\"\"`：`\"RS384\"`、`\"RS512\"`、`\"PS256\"`、`\"PS384\"` 或 `\"PS512\"`。Ed25519 或 Ed448 密钥为 `EdDSA`，如果你要求则为它自己的名称：`\"Ed25519\"`。`JWSKey` 没有需要关闭的内容，多个 goroutine 可以同时使用同一个，各使用[连接池](1)的一个客户端。"
 
 #: docs/go/jwt.md
 msgid "With go-jose"
-msgstr ""
+msgstr "使用 go-jose"
 
 #: docs/go/jwt.md
 msgid "go-jose takes any signer that implements its interface `jose.OpaqueSigner`, whose `SignPayload` is one line over `JWSKey.Sign`: the type `kmsSigner` of [the example](1), to copy. Then `jwt.Signed(signer).Claims(claims).Serialize()` is the token. The binding does not depend on go-jose: the example is a module of its own."
-msgstr ""
+msgstr "go-jose 接受实现其接口 `jose.OpaqueSigner` 的任何签名者，后者的 `SignPayload` 只是基于 `JWSKey.Sign` 的一行：[示例](1)的类型 `kmsSigner`，可以复制它。这样 `jwt.Signed(signer).Claims(claims).Serialize()` 就是令牌。绑定不依赖 go-jose：示例是单独的模块。"
 
 #: docs/go/jwt.md
 msgid "go-jose has ML-DSA only when it is built with Go 1.27 or later."
-msgstr ""
+msgstr "只有用 Go 1.27 或更高版本构建时，go-jose 才有 ML-DSA。"
 
 #: docs/go/jwt.md
 msgid "`Sign` takes no `context`: it ends in the time the [settings](1) of the client give a call."
-msgstr ""
+msgstr "`Sign` 不接受 `context`：它在客户端的[设置](1)为调用规定的时间之内结束。"
 
 #: docs/go/jwt.md
 msgid "The same key given twice is there once. `key.JWK()` is the JSON Web Key of one alone."
-msgstr ""
+msgstr "两次给出的同一个密钥在其中只有一个。`key.JWK()` 是单个密钥的 JSON Web Key。"
 
 #: docs/go/jwt.md
 msgid "An `*Error`, of these [kinds](1) besides those of any request:"
-msgstr ""
+msgstr "一个 `*Error`，除任何请求的类别之外，还可能为以下[类别](1)："
 
 #: docs/go/jwt.md
 msgid "From `ReadJWSKey`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `Sign`: OpenSSL could not check the signature here, and it is not given"
@@ -5055,47 +5055,47 @@ msgstr "来自 `ReadJWSKey`：它不是公钥，JOSE 没有适用于它的算法
 
 #: docs/go/jwt.md
 msgid "[The example](1) signs with go-jose, verifies with it and changes the key."
-msgstr ""
+msgstr "[示例](1)用 go-jose 签名，用它验证，并更换密钥。"
 
 #: docs/go/platform-keys.md
 msgid "A key of the KMS as a crypto.Signer, in Go"
-msgstr ""
+msgstr "把 KMS 的密钥作为 crypto.Signer（Go）"
 
 #: docs/go/platform-keys.md
 msgid "A `SigningKey` is a pair of the KMS. It is a `crypto.Signer`, and what takes one takes it:"
-msgstr ""
+msgstr "`SigningKey` 是 KMS 的一个密钥对。它是 `crypto.Signer`，接受后者的内容都接受它："
 
 #: docs/go/platform-keys.md
 msgid "`key.Public()` is the public key, read once, and `key.PrivateKeyID()` the `ID` of the private one. There is nothing to close, and many goroutines may use one key at once: each call takes a client of the pool, so **keep the pool open for as long as the key is used**."
-msgstr ""
+msgstr "`key.Public()` 是只读取一次的公钥，`key.PrivateKeyID()` 是私钥的 `ID`。没有需要关闭的内容，多个 goroutine 可以同时使用一个密钥：每次调用都取得连接池的一个客户端，因此**在使用该密钥期间，请保持连接池打开**。"
 
 #: docs/go/platform-keys.md
 msgid "`Public()` and `Sign` are all that `crypto/tls` needs, in a server and in a client with a certificate, and so `net/http`. `x509.CreateCertificate`, `CreateCertificateRequest` and `CreateRevocationList` take the key in their last argument. [The example](1) makes a certificate and serves TLS with it:"
-msgstr ""
+msgstr "`crypto/tls` 只需要 `Public()` 和 `Sign`，无论是在服务器中还是在带有证书的客户端中，因此 `net/http` 也是如此。`x509.CreateCertificate`、`CreateCertificateRequest` 和 `CreateRevocationList` 在其最后一个参数中接受该密钥。[示例](1)创建一个证书，并用它提供 TLS 服务："
 
 #: docs/go/platform-keys.md
 msgid "The message or the digest"
-msgstr ""
+msgstr "消息或摘要"
 
 #: docs/go/platform-keys.md
 msgid "`Sign` is given a digest, as the interface says. `SignMessage` is given the message, and the KMS hashes it: that is `crypto.MessageSigner`, which `crypto/x509` uses **from Go 1.25 on** and `crypto/tls` **from Go 1.26 on**. With an older Go they send digests, which Utimaco ESKM 8.54.9 [does not sign well](1): with it, serve TLS with a program built with Go 1.26 or later."
-msgstr ""
+msgstr "按接口的规定，`Sign` 得到摘要。`SignMessage` 得到消息，由 KMS 进行哈希：这就是 `crypto.MessageSigner`，`crypto/x509` **自 Go 1.25 起**使用它，`crypto/tls` **自 Go 1.26 起**使用它。使用更旧的 Go 时，它们会发送摘要，而 Utimaco ESKM 8.54.9 [不能很好地为其签名](1)：使用它时，请用以 Go 1.26 或更高版本构建的程序提供 TLS 服务。"
 
 #: docs/go/platform-keys.md
 msgid "With `*rsa.PSSOptions`, set `SaltLength` to `rsa.PSSSaltLengthEqualsHash`. Its zero value is the longest salt there is, and is refused."
-msgstr ""
+msgstr "使用 `*rsa.PSSOptions` 时，请把 `SaltLength` 设为 `rsa.PSSSaltLengthEqualsHash`。它的零值是可能的最长盐值，会遭到拒绝。"
 
 #: docs/go/platform-keys.md
 msgid "`key.Decrypter()` returns the `crypto.Decrypter` of an RSA key, and an error of kind `StatusConfiguration` for any other key. It takes `*rsa.OAEPOptions` only, with SHA-1, SHA-256, SHA-384 or SHA-512 and no `Label`, and the private key needs *Decrypt* in its *Cryptographic Usage Mask*. `MGFHash` says the hash of the mask, if it is not the same. The key itself is not a `crypto.Decrypter`: `crypto/tls` would take it as good for the key exchange of TLS 1.2 with RSA, which needs PKCS#1 v1.5."
-msgstr ""
+msgstr "`key.Decrypter()` 返回 RSA 密钥的 `crypto.Decrypter`，对其他任何密钥则返回类别为 `StatusConfiguration` 的错误。它只接受 `*rsa.OAEPOptions`，使用 SHA-1、SHA-256、SHA-384 或 SHA-512，没有 `Label`，并且私钥的 *Cryptographic Usage Mask* 中需要有 *Decrypt*。如果掩码的哈希与之不同，则由 `MGFHash` 说明。密钥自身不是 `crypto.Decrypter`：否则 `crypto/tls` 会认为它可以用于 TLS 1.2 的 RSA 密钥交换，后者需要 PKCS#1 v1.5。"
 
 #: docs/go/platform-keys.md
 msgid "`Sign` and `Decrypt` of the standard library take no `context`: they end in the time the [settings](1) of the pool give a call."
-msgstr ""
+msgstr "标准库的 `Sign` 和 `Decrypt` 不接受 `context`：它们在连接池的[设置](1)为调用规定的时间之内结束。"
 
 #: docs/go/byok.md
 msgid "Taking a key of the KMS to a cloud, in Go"
-msgstr ""
+msgstr "把 KMS 的密钥带到云中（Go）"
 
 #: docs/go/byok.md
 msgid "`BYOKWrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
@@ -5103,11 +5103,11 @@ msgstr "`BYOKWrap` 接收密钥在 KMS 中的标识符以及云平台所给的�
 
 #: docs/go/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs `kekID`, the `kid` of the key exchange key, with its version"
-msgstr ""
+msgstr "密钥传输数据块，用于 `az keyvault key import --byok-file`。它需要 `kekID`，即密钥交换密钥的 `kid`，包括其版本"
 
 #: docs/go/byok.md
 msgid "`Kind` of the error"
-msgstr ""
+msgstr "错误的 `Kind`"
 
 #: docs/go/byok.md
 msgid "`kekID` is missing for Azure, or given for another. Nothing was sent"
@@ -5115,31 +5115,31 @@ msgstr "用于 Azure 时缺少 `kekID`，或用于其他平台时提供了它。
 
 #: docs/go/byok.md
 msgid "`kekID` is empty for AWS and Google: here an empty one is none given. A `Client` is for one call at a time; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS:"
-msgstr ""
+msgstr "对于 AWS 和 Google，`kekID` 为空：在这里，空表示没有给出。`Client` 一次用于一个调用；在使用[连接池](1)的程序中，请使用其中的一个。[示例](2)在 KMS 中创建一个密钥，并为 AWS 写出文件："
 
 #: docs/go/tape.md
 msgid "The keys of tapes, in Go"
-msgstr ""
+msgstr "磁带的密钥（Go）"
 
 #: docs/go/tape.md
 msgid "There are three functions. They ask nothing of the KMS: two of them give a list of attributes, to which the program adds the rest of the request. To make the key:"
-msgstr ""
+msgstr "共有三个函数。它们不向 KMS 请求任何内容：其中两个给出属性列表，由程序加上请求的其余部分。创建密钥："
 
 #: docs/go/tape.md
 msgid "**Look at the error before you send**: the attributes are nil then, and a *Locate* without attributes finds every key."
-msgstr ""
+msgstr "**请在发送之前查看错误**：这时属性为 nil，而没有属性的 *Locate* 会找到每个密钥。"
 
 #: docs/go/tape.md
 msgid "`TapeFormat` is `TapeFormatLTO`, `TapeFormatLTO4`, `TapeFormatLTO5`, `TapeFormatLTO6` or `TapeFormatLTO7` ([the formats](1)). There is no default: 0 is refused. A nil KAD is an empty one."
-msgstr ""
+msgstr "`TapeFormat` 为 `TapeFormatLTO`、`TapeFormatLTO4`、`TapeFormatLTO5`、`TapeFormatLTO6` 或 `TapeFormatLTO7`（[各格式](1)）。没有默认值：0 会遭到拒绝。为 nil 的 KAD 是空的 KAD。"
 
 #: docs/go/tape.md
 msgid "[The example](1) makes the key of a tape and finds it:"
-msgstr ""
+msgstr "[示例](1)创建磁带的密钥并查找它："
 
 #: docs/go/transfer.md
 msgid "Moving the keys of a server to another, in Go"
-msgstr ""
+msgstr "把一台服务器的密钥转移到另一台（Go）"
 
 #: docs/go/transfer.md
 msgid "`Transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
@@ -5147,63 +5147,63 @@ msgstr "`Transfer` 接受每台服务器的一个客户端、你为源选择并�
 
 #: docs/go/transfer.md
 msgid "All the client can see. An error with `Only`"
-msgstr ""
+msgstr "客户端能够看到的全部对象。与 `Only` 一起使用时为错误"
 
 #: docs/go/transfer.md
 msgid "Only these objects, by their identifier in the source"
-msgstr ""
+msgstr "只有这些对象，按它们在源服务器中的标识符"
 
 #: docs/go/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way: a `TextID`. An empty text is refused, and is not \"no key\""
-msgstr ""
+msgstr "在途中包装其他密钥的 AES 密钥，它在两台服务器中都存在：为 `TextID`。空文本会遭到拒绝，它不表示“没有密钥”"
 
 #: docs/go/transfer.md
 msgid "`TransferReport` has `Objects`, `Notes`, `Complete` and `Stopped`, and as text `Text`, `JSON` and `CSV`, the table of identifiers. Of each `TransferredObject`:"
-msgstr ""
+msgstr "`TransferReport` 含有 `Objects`、`Notes`、`Complete` 和 `Stopped`，以及文本形式的 `Text`、`JSON` 和 `CSV`，后者为标识符的对照表。每个 `TransferredObject` 含有："
 
 #: docs/go/transfer.md
 msgid "A text there is not (`TargetID`, `Name`, `Reason`, `Stopped`) is empty. An object whose *Name* is an empty text looks the same as one with none: `JSON` has `null` for what there is not."
-msgstr ""
+msgstr "没有的文本（`TargetID`、`Name`、`Reason`、`Stopped`）为空。*Name* 为空文本的对象看起来与没有名称的对象相同：对于没有的内容，`JSON` 为 `null`。"
 
 #: docs/go/transfer.md
 msgid "Neither client serves another goroutine meanwhile. [The example](1) rehearses and moves a key:"
-msgstr ""
+msgstr "在此期间，两个客户端都不得用于其他 goroutine。[示例](1)演练并转移一个密钥："
 
 #: docs/go/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in Go."
-msgstr ""
+msgstr "请求钩子是什么、它看到什么以及它的规则，在每种语言中都相同，在 [request-hook.md](1) 中统一说明；本页说明在 Go 中如何编写和给出它。"
 
 #: docs/go/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1) ([in Go](2)): it reads the file and gives the client its hook, `guard.Hook()`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**它是一个构件，而不是编写策略的地方。** 如果只想允许某些算法，或规定如何创建每个密钥，请为 [`kmipkit-agility`](1) 编写策略文件（[在 Go 中](2)）：它读取该文件，并为客户端给出其钩子 `guard.Hook()`，不需要你的任何代码。对于策略没有涵盖的内容，请自行编写钩子：你自己程序的规则，或它所发送内容的日志。"
 
 #: docs/go/request-hook.md
 msgid "A request hook is a `kmipkit.RequestHook`, `func(message *kmipkit.Item) kmipkit.Verdict`. It is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict`:"
-msgstr ""
+msgstr "请求钩子是一个 `kmipkit.RequestHook`，即 `func(message *kmipkit.Item) kmipkit.Verdict`。它以 `Item` 形式得到请求消息（不含其头部的凭据），并返回 `Verdict`："
 
 #: docs/go/request-hook.md
 msgid "The call fails with an `*Error` of `StatusRefused`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "调用以类别为 `StatusRefused` 的 `*Error` 失败，其消息带有 `reason`；不发送任何内容。"
 
 #: docs/go/request-hook.md
 msgid "The same, and `message` is wiped once it is written: for one made for this request, which may carry a key. An item in it that the program uses elsewhere is wiped too."
-msgstr ""
+msgstr "同上，并在写出 `message` 之后将其擦除：用于为该请求创建的、可能带有密钥的消息。其中由程序在其他地方使用的条目也会擦除。"
 
 #: docs/go/request-hook.md
 msgid "Anything else refuses the request too, with what went wrong as its reason: a panic in the hook, the zero `Verdict` (a hook that says nothing) and `Fill(nil)`. A request the rule could not judge is not sent."
-msgstr ""
+msgstr "其他任何内容也会拒绝请求，并以所出现的问题作为原因：钩子中的 panic、零值 `Verdict`（没有作出指定的钩子）和 `Fill(nil)`。规则无法判断的请求不会发送。"
 
 #: docs/go/request-hook.md
 msgid "The call fails with `StatusRefused` (`OriginLibrary`, `NothingWasSent` true), and nothing is sent:"
-msgstr ""
+msgstr "调用以 `StatusRefused` 失败（`OriginLibrary`，`NothingWasSent` 为 true），不发送任何内容："
 
 #: docs/go/request-hook.md
 msgid "The `Item` the hook is given is its own, decoded for it: the hook can change it and return it in `Fill`, or build another. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "钩子所得到的 `Item` 是为其解码的、属于它自己的条目：钩子可以更改它并在 `Fill` 中返回，或构造另一个。这个钩子把每个 *Create* 的密钥放入一个组，除非程序已指明一个（*Object Group*，KMIP 3.0 没有它：[带有它的请求会失败](1)）："
 
 #: docs/go/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call fail with `StatusRefused` ([the rules](1))."
-msgstr ""
+msgstr "更改或去掉程序所写内容的消息，会使调用以 `StatusRefused` 失败（[规则](1)）。"
 
 #: docs/go/request-hook.md
 msgid "On a client that exists, `client.SetRequestHook(hook)` sets another from its next request, and `client.SetRequestHook(nil)` stops asking. A client lent by a pool gets the pool's back when it is given back. `pool.SetRequestHook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPoolOver`, without `Options`, gets a hook."
@@ -5211,75 +5211,75 @@ msgstr "对于已存在的客户端，`client.SetRequestHook(hook)` 从其下一
 
 #: docs/go/request-hook.md
 msgid "The rules in Go"
-msgstr ""
+msgstr "Go 中的规则"
 
 #: docs/go/request-hook.md
 msgid "**It runs on the goroutine that makes the call**, inside it: every goroutine using a `Pool`, perhaps several at once, so what it shares must be safe for them. The client that asks it cannot be used in it: an error of kind `StatusInvalidArgument`. Another client can."
-msgstr ""
+msgstr "**它在进行调用的 goroutine 上运行**，处于该调用内部：即使用 `Pool` 的每个 goroutine，可能同时有多个，因此它所共用的内容必须能够安全地这样使用。在其中不能使用询问它的客户端：为类别为 `StatusInvalidArgument` 的错误。可以使用另一个客户端。"
 
 #: docs/go/request-hook.md
 msgid "**With an `AsyncPool` it runs on the pool's thread**: it must not block, nor wait for a `Pending` of the pool. `ValidateRequest` and `PreviewRequest` ask it on the goroutine that calls them, so it does not use the pool at all."
-msgstr ""
+msgstr "**使用 `AsyncPool` 时，它在连接池的线程上运行**：它不得阻塞，也不得等待该连接池的 `Pending`。`ValidateRequest` 和 `PreviewRequest` 在调用它们的 goroutine 上询问它，因此它完全不得使用该连接池。"
 
 #: docs/go/request-hook.md
 msgid "**The message holds the request's values**, key material included for a *Register*: the bytes it was decoded from are erased when the hook returns, but the `Item` stays in memory until it is collected (`item.Wipe()` erases it before; the hook of a `Guard` does)."
-msgstr ""
+msgstr "**消息含有请求的值**，对于 *Register* 还包括密钥材料：解码它的字节在钩子返回时擦除，但 `Item` 会留在内存中，直到将其回收（`item.Wipe()` 可以提前擦除它；`Guard` 的钩子就是这样做的）。"
 
 #: docs/go/envelope.md
 msgid "Part of the [Go guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the Go of it."
-msgstr ""
+msgstr "[Go 指南](1)的一部分。自 1.1.0 起。数据在程序中用自己的、只用一次的密钥密封，KMS 只用它的一个密钥加密该密钥。它是什么，何时使用、何时不使用，以及每个设置的代价，见 [envelope.md](2)；各字节见[格式](3)。本页讲述其 Go 部分。"
 
 #: docs/go/envelope.md
 msgid "It is synchronous only: it takes no `context.Context`, and a call cannot be cancelled. The example is [`envelope`](1)."
-msgstr ""
+msgstr "它只有同步方式：不接受 `context.Context`，也无法取消调用。示例为 [`envelope`](1)。"
 
 #: docs/go/envelope.md
 msgid "`kmipkit.NewEnvelope(id)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `Seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open. `Open` opens them with one *Decrypt*, into a `Secret` (`Wipe` erases it). `Close` frees the envelope and the data keys it kept; `Closed` (from 1.3.0 on) is whether it is closed."
-msgstr ""
+msgstr "`kmipkit.NewEnvelope(id)` 为该 KMS 密钥创建信封（即它的 *Unique Identifier*：*Active* 且可以 *Encrypt* 和 *Decrypt* 的 AES 密钥）。`Seal` 用客户端的一次 *Encrypt* 密封字节，并与*上下文*绑定：即你自己的字节，不会存储，解封时必须相同。`Open` 用一次 *Decrypt* 将其解封到 `Secret` 中（由 `Wipe` 擦除）。`Close` 释放信封及其所保留的数据密钥；`Closed`（自 1.3.0 起）说明它是否已关闭。"
 
 #: docs/go/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, fail with an `*Error` of kind `StatusIntegrity`, with one message that does not say which. Data sealed with a KMS key the envelope does not accept fails with `StatusConfiguration` before anything is sent."
-msgstr ""
+msgstr "已更改的数据，或不是密封时所用的上下文或 KMS 密钥，会以类别为 `StatusIntegrity` 的 `*Error` 失败，使用同一条消息，不说明是哪一种。用信封所不接受的 KMS 密钥密封的数据，会在发送任何内容之前以 `StatusConfiguration` 失败。"
 
 #: docs/go/envelope.md
 msgid "An envelope is used by many goroutines at once, each with its own client: `pool.Acquire` gives them ([concurrency](1))."
-msgstr ""
+msgstr "多个 goroutine 可以同时使用一个信封，各使用自己的客户端：由 `pool.Acquire` 给出（[并发](1)）。"
 
 #: docs/go/envelope.md
 msgid "It is of one column, serves many goroutines at once, and asks the KMS only when it is opened. `Close` erases its key. The fingerprint of `nil` is that of an empty value: for a column that can be `NULL`, use [`sqlfield`](1), whose `NullString` and `Bytes` keep `NULL` in both columns, or do not ask for one."
-msgstr ""
+msgstr "它属于一列，可以同时为多个 goroutine 提供服务，并且只在打开时询问 KMS。`Close` 擦除它的密钥。`nil` 的指纹就是空值的指纹：对于可以为 `NULL` 的列，请使用 [`sqlfield`](1)，它的 `NullString` 和 `Bytes` 在两列中都保持 `NULL`，或不要请求指纹。"
 
 #: docs/go/envelope.md
 msgid "Each waits for the calls running."
-msgstr ""
+msgstr "每个都会等待正在运行的调用。"
 
 #: docs/go/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `time.Duration`."
-msgstr ""
+msgstr "一个数据密钥最多用于 `messages` 条消息（最多 2^32）和一个 `time.Duration`。"
 
 #: docs/go/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for a `time.Duration`."
-msgstr ""
+msgstr "最多保留 `entries` 个已解开的数据密钥，每个保留一个 `time.Duration`。"
 
 #: docs/go/envelope.md
 msgid "Zero for the number or the time of `ReuseDataKey` or `CacheDataKeys` turns it off. A time above zero and under a millisecond counts as one, and a negative one is an error of kind `StatusInvalidArgument`: here it is not \"for ever\", as in [`Options`](1). Up to 1.3.0 both turned it off."
-msgstr ""
+msgstr "`ReuseDataKey` 或 `CacheDataKeys` 的数量或时间为零会将其关闭。大于零而不足一毫秒的时间按一毫秒计算，负的时间为类别为 `StatusInvalidArgument` 的错误：在这里它不像在 [`Options`](1) 中那样表示“一直等待”。在 1.3.0 及之前，两者都会将其关闭。"
 
 #: docs/go/envelope.md
 msgid "The numbers of the table are constants: `EnvelopeSegmentSize`, `EnvelopeMinSegmentSize` and `EnvelopeMaxSegmentSize` (the default size of a segment and its two ends), `EnvelopeReuseBytes`, `EnvelopeMaxReuseMessages` and `EnvelopeMaxReuseBytes`. `envelope.Key()` is the identifier of the KMS key it seals with, an `ID`. All are from 1.4.0 on."
-msgstr ""
+msgstr "表中的数字为常量：`EnvelopeSegmentSize`、`EnvelopeMinSegmentSize` 和 `EnvelopeMaxSegmentSize`（默认的段大小及其上下限）、`EnvelopeReuseBytes`、`EnvelopeMaxReuseMessages` 和 `EnvelopeMaxReuseBytes`。`envelope.Key()` 是它用来密封的 KMS 密钥的标识符，为 `ID`。这些都自 1.4.0 起提供。"
 
 #: docs/go/envelope.md
 msgid "`Seal` seals `nil` as empty data, as any empty slice: look at the error of what read the data before sealing it."
-msgstr ""
+msgstr "`Seal` 把 `nil` 作为空数据密封，与任何空切片相同：在密封数据之前，请查看读取该数据时的错误。"
 
 #: docs/go/envelope.md
 msgid "`SealStream` and `OpenStream` read an `io.Reader` to its end and write an `io.Writer`, a segment at a time. What a stream fails with, the call fails with; what it panics with, the call panics with (from 1.1.1 on). A stream can use neither the client of the call nor `Close` and the settings of the envelope: an error of kind `StatusInvalidArgument` (up to 1.3.0, those two of the envelope waited for the call for ever). So it is in a trace or a request hook of that client."
-msgstr ""
+msgstr "`SealStream` 和 `OpenStream` 把 `io.Reader` 读取到结尾，并写入 `io.Writer`，一次一段。流以什么失败，该调用就以什么失败；流发生什么 panic，该调用就发生什么 panic（自 1.1.1 起）。流既不能使用该调用的客户端，也不能使用信封的 `Close` 和各设置：为类别为 `StatusInvalidArgument` 的错误（在 1.3.0 及之前，信封的这两者会永远等待该调用）。在该客户端的跟踪或请求钩子中也是如此。"
 
 #: docs/go/envelope.md
 msgid "A writer that takes fewer bytes than it was given and says no error breaks the rule of `io.Writer`: the call fails with `io.ErrShortWrite`. A reader ends with `io.EOF` only: its `io.ErrUnexpectedEOF`, that of the body of an HTTP answer cut short, is a failure (up to 1.3.0 what had come was sealed as if it were whole)."
-msgstr ""
+msgstr "如果写入器接受的字节少于所给的字节而没有给出错误，就违反了 `io.Writer` 的规则：调用以 `io.ErrShortWrite` 失败。读取器只以 `io.EOF` 结束：它的 `io.ErrUnexpectedEOF`，即 HTTP 响应正文遭到截断时的错误，属于失败（在 1.3.0 及之前，会把已到达的内容当作完整内容密封）。"
 
 #: docs/go/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `OpenStream` fails, discard everything it wrote."
@@ -5287,7 +5287,7 @@ msgstr "**解封流时，会在验证其结尾之前写出数据。** 每一段�
 
 #: docs/go/envelope.md
 msgid "`RewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report (a `RewrapReport`) under `Failed`, a `RewrapFailure` with the file and its error, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "`RewrapFiles`（自 1.2.0 起）就地把多个已密封的文件改为使用信封自己的密钥。已使用该密钥的文件保持不变；其他文件必须使用信封所接受的密钥。每次都会读取每个文件的头部，因此在停止之后，再次运行即可从停止的地方继续。失败的文件位于报告（`RewrapReport`）的 `Failed` 中，为含有该文件及其错误的 `RewrapFailure`，其他文件仍会更改。文件保留什么，以及在销毁旧密钥之前应检查什么：[envelope.md](1)。"
 
 #: docs/go/envelope.md
 msgid "`kmipkit.EnvelopeInfo` (bytes) and `kmipkit.EnvelopeInfoFile` (a path) read the header without the KMS: a `SealedInfo` with the KMS `Key` it names, `SegmentSize`, `HeaderSize`, `SealedSize` and `PlaintextSize`. Nothing of it is authenticated until the data is opened."
@@ -5295,59 +5295,59 @@ msgstr "`kmipkit.EnvelopeInfo`（字节）和 `kmipkit.EnvelopeInfoFile`（路�
 
 #: docs/go/field-encryption.md
 msgid "Encrypted columns with database/sql"
-msgstr ""
+msgstr "使用 database/sql 的加密列"
 
 #: docs/go/field-encryption.md
 msgid "From 1.2.0 on. A value that is sealed when it is an argument of a statement and opened when a row is scanned, with the program's envelope and whatever driver it uses. What is stored, what cannot be done with a sealed column and how the context works are on the [page for every language](1): read it first."
-msgstr ""
+msgstr "自 1.2.0 起。作为语句的参数时密封、在扫描行时解封的值，使用程序的信封以及它所用的任何驱动程序。存储什么、对已密封的列不能做什么以及上下文如何工作，见[适用于每种语言的页面](1)：请先阅读它。"
 
 #: docs/go/field-encryption.md
 msgid "It is the package `github.com/garaguv/KMIPKit/bindings/go/sqlfield` of the module, which needs only the standard library."
-msgstr ""
+msgstr "它是该模块的软件包 `github.com/garaguv/KMIPKit/bindings/go/sqlfield`，只需要标准库。"
 
 #: docs/go/field-encryption.md
 msgid "Sealing and opening a column"
-msgstr ""
+msgstr "密封和解封列"
 
 #: docs/go/field-encryption.md
 msgid "A `sqlfield.Column` holds the envelope, the pool each value takes a client from, and the context. Its methods take a pointer to a variable and give a value for both `Exec` and `Scan`:"
-msgstr ""
+msgstr "`sqlfield.Column` 含有信封、每个值从中取得客户端的连接池以及上下文。它的各方法接受指向变量的指针，并给出同时用于 `Exec` 和 `Scan` 的值："
 
 #: docs/go/field-encryption.md
 msgid "The variable"
-msgstr ""
+msgstr "变量"
 
 #: docs/go/field-encryption.md
 msgid "The column"
-msgstr ""
+msgstr "列"
 
 #: docs/go/field-encryption.md
 msgid "A text; a `NULL` does not scan into it"
-msgstr ""
+msgstr "文本；`NULL` 不能扫描到其中"
 
 #: docs/go/field-encryption.md
 msgid "Text, in base64"
-msgstr ""
+msgstr "文本，采用 base64"
 
 #: docs/go/field-encryption.md
 msgid "A text or `NULL`"
-msgstr ""
+msgstr "文本或 `NULL`"
 
 #: docs/go/field-encryption.md
 msgid "Bytes; a nil slice is `NULL`"
-msgstr ""
+msgstr "字节；nil 切片为 `NULL`"
 
 #: docs/go/field-encryption.md
 msgid "Binary"
-msgstr ""
+msgstr "二进制"
 
 #: docs/go/field-encryption.md
 msgid "A `Column` is three fields and costs nothing to make, so it can name the row too: a value copied to another row then does not open there."
-msgstr ""
+msgstr "`Column` 只有三个字段，创建它没有代价，因此它也可以指明行：这样复制到另一行的值在那里无法解封。"
 
 #: docs/go/field-encryption.md
 msgid "`database/sql` gives no `context.Context` to a conversion: `ExecContext` does not cut short the wait for the KMS, which `Options.Timeout` and `Options.PoolWait` limit."
-msgstr ""
+msgstr "`database/sql` 不向转换给出 `context.Context`：`ExecContext` 不会缩短对 KMS 的等待，由 `Options.Timeout` 和 `Options.PoolWait` 限制它。"
 
 #: docs/go/field-encryption.md
 msgid "The example is [`field_encryption`](1)."
@@ -5355,111 +5355,111 @@ msgstr "示例为 [`field_encryption`](1)。"
 
 #: docs/go/field-encryption.md
 msgid "`Fingerprint(index)` of a value gives the argument for the second column, and for the query: the 64 digits, or `NULL` for a `NULL`."
-msgstr ""
+msgstr "值的 `Fingerprint(index)` 给出用于第二列以及查询的参数：64 位数字，对于 `NULL` 则为 `NULL`。"
 
 #: docs/go/field-encryption.md
 msgid "The index is opened once, when the program starts, with a key that is made once (`NewBlindIndexKey`, or [the command line](1)) and kept with the settings of the program:"
-msgstr ""
+msgstr "索引在程序启动时打开一次，使用只创建一次的密钥（`NewBlindIndexKey` 或[命令行](1)），该密钥与程序的设置保存在一起："
 
 #: docs/go/field-encryption.md
 msgid "`defer index.Close()` where the program uses it: it erases the key."
-msgstr ""
+msgstr "在程序使用它的地方用 `defer index.Close()`：它会擦除密钥。"
 
 #: docs/go/field-encryption.md
 msgid "The context of the index is that of the column, without the row: with `customers.iban.42` nothing would be found."
-msgstr ""
+msgstr "索引的上下文就是列的上下文，不含行：使用 `customers.iban.42` 时不会找到任何内容。"
 
 #: docs/go/field-encryption.md
 msgid "[The steps](1) are the same for both. The walk, for each row:"
-msgstr ""
+msgstr "对两者来说[步骤](1)相同。对每一行的遍历："
 
 #: docs/go/field-encryption.md
 msgid "Make the envelope with the new key and `Accept` the old one, then move the stored values, read and written as they are, without `sqlfield` ([why it is safe while the program runs](1)). For each row:"
-msgstr ""
+msgstr "请用新密钥创建信封，并用 `Accept` 接受旧密钥，然后更改所存储的各值，按原样读取和写入它们，不使用 `sqlfield`（[为什么在程序运行期间这样做是安全的](1)）。对每一行："
 
 #: docs/go/field-encryption.md
 msgid "An error says which column it is about (`encrypted column customers.iban: ...`) and wraps the `*kmipkit.Error`, which `errors.As` finds: its `Kind` is `StatusIntegrity` when the value was changed or belongs to another column. It never has the clear value, also when the KMS or the pool fails."
-msgstr ""
+msgstr "错误说明涉及哪一列（`encrypted column customers.iban: ...`），并包装 `*kmipkit.Error`，由 `errors.As` 找到：当值已更改或属于另一列时，其 `Kind` 为 `StatusIntegrity`。它绝不含有明文值，在 KMS 或连接池失败时也是如此。"
 
 #: docs/go/field-encryption.md
 msgid "A `String` or `NullString` that is not valid UTF-8 is refused, when it is written and when it is read: `the text is not valid UTF-8`. For any bytes, use `Bytes` and a binary column."
-msgstr ""
+msgstr "不是有效 UTF-8 的 `String` 或 `NullString`，在写入和读取时都会遭到拒绝：`the text is not valid UTF-8`。对于任意字节，请使用 `Bytes` 和二进制列。"
 
 #: docs/go/safety.md
 msgid "What is safe: closing, callbacks, C code, secrets"
-msgstr ""
+msgstr "什么是安全的：关闭、回调、C 代码、机密信息"
 
 #: docs/go/safety.md
 msgid "Part of the [Go guide](1). What a reviewer asks of a cgo dependency: what the C side holds and when it is freed, what runs where, what happens when C fails, and where secrets end up."
-msgstr ""
+msgstr "[Go 指南](1)的一部分。审查者对 cgo 依赖项所提出的问题：C 一侧持有什么以及何时释放，什么在哪里运行，C 失败时会怎样，以及机密信息最终位于哪里。"
 
 #: docs/go/safety.md
 msgid "C code in a Go program"
-msgstr ""
+msgstr "Go 程序中的 C 代码"
 
 #: docs/go/safety.md
 msgid "The client is the Rust library behind its C ABI; the package is a thin layer of cgo over it. So:"
-msgstr ""
+msgstr "客户端是位于 C ABI 之后的 Rust 库；软件包是其上的一层很薄的 cgo。因此："
 
 #: docs/go/safety.md
 msgid "**Every call that reaches the server runs in C**, on the calling goroutine's OS thread, for as long as it waits ([what blocks in C](1))."
-msgstr ""
+msgstr "**到达服务器的每个调用都在 C 中运行**，在进行调用的 goroutine 的操作系统线程上，持续到等待结束（[什么会在 C 中阻塞](1)）。"
 
 #: docs/go/safety.md
 msgid "**No Go pointer is kept by C.** Requests are copied into C memory for the length of a call (an arena the binding frees, and overwrites with zeros, before the call returns: in C, through a volatile pointer, so that no compiler leaves the zeros out); responses are copied into Go memory and the C copy freed. The Go values given to the library to call back (a trace, a transport, a handler, a pending request) are passed as `runtime/cgo.Handle` numbers, never as pointers. The binding follows cgo's pointer rules, which Go checks at run time by default (`GODEBUG=cgocheck=1`); the tests run so."
-msgstr ""
+msgstr "**C 不保留任何 Go 指针。** 请求在调用期间复制到 C 内存中（由绑定释放的 arena，在调用返回之前用零覆盖：在 C 中通过 volatile 指针进行，这样编译器就不会略去这些零）；响应复制到 Go 内存中，并释放 C 副本。交给库进行回调的 Go 值（跟踪、传输、处理程序、待处理的请求）以 `runtime/cgo.Handle` 数字传递，绝不以指针传递。绑定遵循 cgo 的指针规则，Go 默认在运行时检查它们（`GODEBUG=cgocheck=1`）；测试就是这样运行的。"
 
 #: docs/go/safety.md
 msgid "**The library has its own threads** only in an `AsyncPool` (one tokio runtime per pool). A `Client`, a `Pool` and a `Listener` start none."
-msgstr ""
+msgstr "**库只在 `AsyncPool` 中有自己的线程**（每个连接池一个 tokio 运行时）。`Client`、`Pool` 和 `Listener` 不启动任何线程。"
 
 #: docs/go/safety.md
 msgid "**A crash in C ends the process.** A panic of the Rust library is caught at the C boundary: a function that returns a status gives a `StatusInternal` error, one that returns a value gives an empty one (nil, 0, `false`), and one that returns nothing just returns ([the C table](1)). A fault that is not a panic (a segmentation fault in C, in OpenSSL) is a signal Go cannot recover from: the runtime prints the signal and a trace of the goroutines, and the program exits. `recover` does not catch it. None has been seen in the tests; what to send if one happens is in [troubleshooting](2)."
-msgstr ""
+msgstr "**C 中的崩溃会结束进程。** Rust 库的 panic 在 C 边界上捕获：返回状态的函数给出 `StatusInternal` 错误，返回值的函数给出空值（nil、0、`false`），不返回任何内容的函数则直接返回（[C 的表](1)）。不是 panic 的错误（C 或 OpenSSL 中的段错误）是 Go 无法从中恢复的信号：运行时输出该信号和各 goroutine 的跟踪，程序退出。`recover` 不会捕获它。在测试中还没有出现过；如果发生，应发送什么见[故障排查](2)。"
 
 #: docs/go/safety.md
 msgid "**The library must be of the package's binary interface.** The package is compiled against the C headers of one ABI (`kmipkit.ABI`); when the program starts, a shared library of another ABI stops it with a panic that names the file and both numbers ([troubleshooting](1)), since it would misread the structures the package gives it. A library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source) is not detected."
-msgstr ""
+msgstr "**库必须具有软件包的二进制接口。** 软件包针对一个 ABI 的 C 头文件编译（`kmipkit.ABI`）；程序启动时，具有另一个 ABI 的共享库会以指明该文件和两个编号的 panic 停止程序（[故障排查](1)），因为它会错误地读取软件包交给它的结构。声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建的库）则检测不到。"
 
 #: docs/go/safety.md
 msgid "`kmipkit.LibraryVersion()` is the version of the native library the program was linked with, and `kmipkit.ABIVersion()` its ABI, for a start-up check or a log line."
-msgstr ""
+msgstr "`kmipkit.LibraryVersion()` 是程序所链接的本机库的版本，`kmipkit.ABIVersion()` 是它的 ABI，用于启动检查或日志行。"
 
 #: docs/go/safety.md
 msgid "Holds in C"
-msgstr ""
+msgstr "在 C 中持有"
 
 #: docs/go/safety.md
 msgid "a connection"
-msgstr ""
+msgstr "一个连接"
 
 #: docs/go/safety.md
 msgid "Closes it (TLS close, then the socket). A client of a `Pool` goes back to the pool instead."
-msgstr ""
+msgstr "将其关闭（TLS 关闭，然后是套接字）。`Pool` 的客户端则归还给连接池。"
 
 #: docs/go/safety.md
 msgid "connections, opened as needed"
-msgstr ""
+msgstr "各连接，在需要时打开"
 
 #: docs/go/safety.md
 msgid "Closes the pool and the clients it lent, each after the call it is in."
-msgstr ""
+msgstr "关闭连接池及其借出的客户端，每个客户端都在其所处的调用之后关闭。"
 
 #: docs/go/safety.md
 msgid "one connection of an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` 的一个连接"
 
 #: docs/go/safety.md
 msgid "Gives it back once its requests in flight end, without waiting for them."
-msgstr ""
+msgstr "在其进行中的请求结束之后归还它，而不等待这些请求。"
 
 #: docs/go/safety.md
 msgid "connections and a thread"
-msgstr ""
+msgstr "各连接和一个线程"
 
 #: docs/go/safety.md
 msgid "Closes the clients it lent, waits for every request in flight to be answered, then closes the connections and stops the thread."
-msgstr ""
+msgstr "关闭它所借出的客户端，等待每个进行中的请求得到响应，然后关闭各连接并停止线程。"
 
 #: docs/go/safety.md
 msgid "a listening socket"
