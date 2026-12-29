@@ -8555,243 +8555,243 @@ msgstr "実行が止まった場合（プログラムの強制終了、マシン
 
 #: docs/envelope.md
 msgid "A program killed while it writes leaves the new file, hidden and maybe half written: `.NAME.kmipkit-....tmp`. A program that walks a folder to make its list leaves those out, as `kmipkit rewrap-all` does; delete them when no run is going on."
-msgstr ""
+msgstr "書き込み中に強制終了されたプログラムは、書きかけかもしれない新しいファイルを、隠しファイル `.NAME.kmipkit-....tmp` として残します。フォルダーをたどってリストを作るプログラムは、`kmipkit rewrap-all` と同じように、これらを除いてください。実行中のものがないときに削除してください。"
 
 #: docs/envelope.md
 msgid "A file that fails (not sealed data, under a key the envelope does not accept, refused by the KMS) is put in the report with its error and left as it was, unless its error says that it was replaced ([Files](1)); the other files still move."
-msgstr ""
+msgstr "失敗したファイル（シールしたデータでない、エンベロープが受け入れない鍵のもの、KMS が拒否したもの）は、エラーとともにレポートに入り、元のまま残されます。ただし、置き換えられたとエラーが示す場合は除きます（[ファイル](1)）。ほかのファイルは、それでも移されます。"
 
 #: docs/envelope.md
 msgid "The report says how many files were rewrapped and how many were already done, and lists each failure. Run again until it lists none and rewraps none."
-msgstr ""
+msgstr "レポートは、再ラップしたファイルの数と、完了済みだったファイルの数を示し、失敗をそれぞれ列挙します。失敗がなくなり、再ラップするものもなくなるまで、もう一度実行してください。"
 
 #: docs/envelope.md
 msgid "A link in the list is followed: the file it points to moves. A file with several hard links stops being shared: give every name of it, and each gets a copy of its own under the new key."
-msgstr ""
+msgstr "リストにあるリンクはたどられ、それが指すファイルが移されます。複数のハードリンクを持つファイルは、共有されなくなります。すべての名前を指定してください。それぞれが、新しい鍵のもとで独自のコピーになります。"
 
 #: docs/envelope.md
 msgid "A path given twice to the call that takes many files is done, and counted, once."
-msgstr ""
+msgstr "多くのファイルを受け取る呼び出しに同じパスを 2 回渡しても、処理するのも数えるのも 1 回です。"
 
 #: docs/envelope.md
 msgid "Do not rewrap a file while a program seals it again: the one that ends last wins, and that can be the old content."
-msgstr ""
+msgstr "プログラムがシールし直しているファイルを、同時に再ラップしないでください。最後に終わったほうが残り、それが古い内容のこともあります。"
 
 #: docs/envelope.md
 msgid "The same in every language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). From the terminal, `kmipkit rewrap-all` walks folders ([cli.md](9))."
-msgstr ""
+msgstr "どの言語でも同じです: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。端末からは、`kmipkit rewrap-all` がフォルダーをたどります（[cli.md](9)）。"
 
 #: docs/envelope.md
 msgid "The command line [`kmipkit`](1) (from 1.1.0 on) seals, opens, rewraps and inspects files in the same format:"
-msgstr ""
+msgstr "コマンドライン [`kmipkit`](1)（1.1.0 以降）は、同じ形式のファイルのシール、開封、再ラップ、確認を行います。"
 
 #: docs/envelope.md
 msgid "Which keys it opens with"
-msgstr ""
+msgstr "どの鍵で開くか"
 
 #: docs/envelope.md
 msgid "The identifier of the KMS key is written in the sealed data, and anyone who can write the data can change it. So an envelope opens only with its own key and those added with `accept`: data that names another fails before anything is sent (kind `Configuration`). `accept_any_key` opens with whatever key the data names, among those the client may use: for a program that only ever talks to a KMS whose keys are all for this."
-msgstr ""
+msgstr "KMS の鍵の識別子は、シールしたデータの中に書かれていて、データに書き込める人なら誰でも変更できます。そのため、エンベロープは、自身の鍵と、`accept` で追加した鍵だけを使って開きます。別の鍵を示すデータは、何かを送信する前に失敗します（種類は `Configuration`）。`accept_any_key` は、クライアントが使えるもののうち、データが示す鍵をどれでも使って開きます。すべての鍵がこの用途のものである KMS とだけ通信するプログラムのためのものです。"
 
 #: docs/envelope.md
 msgid "Reusing a data key and caching opened ones"
-msgstr ""
+msgstr "データ鍵の再利用と、開いたデータ鍵のキャッシュ"
 
 #: docs/envelope.md
 msgid "By default every message has a data key of its own, and sealing or opening it is one call to the KMS. A busy program can keep data keys in memory, for a time, and call the KMS once for many messages. Two settings, both off by default:"
-msgstr ""
+msgstr "デフォルトでは、どのメッセージにも専用のデータ鍵があり、シールまたは開封には KMS の呼び出しが 1 回必要です。処理の多いプログラムは、データ鍵を一定時間メモリに保持し、多くのメッセージに対して KMS を 1 回だけ呼び出すことができます。設定は 2 つあり、どちらもデフォルトで無効です。"
 
 #: docs/envelope.md
 msgid "`reuse_data_key(messages, time)`: sealing uses one data key for up to `messages` messages, for up to `time`, and for up to 1 GiB of data (`reuse_data_key_bytes(bytes)` changes it, from 1.3.0 on). Whichever comes first, the next message gets a new one. It saves *Encrypt*."
-msgstr ""
+msgstr "`reuse_data_key(messages, time)`: シールで、1 つのデータ鍵を、最大 `messages` 個のメッセージ、最長 `time`、最大 1 GiB のデータに使います（1.3.0 以降、`reuse_data_key_bytes(bytes)` で変更できます）。どれかに達すると、次のメッセージは新しいデータ鍵を使います。*Encrypt* を減らします。"
 
 #: docs/envelope.md
 msgid "`cache_data_keys(entries, time)`: opening keeps up to `entries` data keys the KMS opened, each for up to `time`. It saves *Decrypt*, for values sealed with a reused data key or opened again and again."
-msgstr ""
+msgstr "`cache_data_keys(entries, time)`: 開封で、KMS が開いたデータ鍵を、最大 `entries` 個、それぞれ最長 `time` の間保持します。再利用したデータ鍵でシールした値や、何度も開く値について、*Decrypt* を減らします。"
 
 #: docs/envelope.md
 msgid "**While a data key is kept, the KMS is not asked.** If the KMS key is revoked, destroyed or rotated, or the program's permission is withdrawn, an envelope with these settings **goes on sealing and opening until `time` passes**. `time` is that window: choose the longest you accept. To close it at once, call `clear_data_keys()` in every program (from 1.3.0 on), or restart them."
-msgstr ""
+msgstr "**データ鍵を保持している間は、KMS に問い合わせません。** KMS の鍵が失効、破棄、ローテーションされても、プログラムの権限が取り消されても、これらの設定を使うエンベロープは、**`time` が過ぎるまでシールと開封を続けます**。`time` がその期間です。受け入れられる最長の時間を選んでください。すぐに終わらせるには、すべてのプログラムで `clear_data_keys()` を呼び出すか（1.3.0 以降）、プログラムを再起動してください。"
 
 #: docs/envelope.md
 msgid "There is no default for the messages, the entries and the times: the program says them. A prudent start is 1000 messages, 100 entries and 5 minutes for both."
-msgstr ""
+msgstr "メッセージの数、保持する個数、時間にデフォルトはなく、プログラムが指定します。まずは、メッセージ 1000 個、保持する個数 100、時間はどちらも 5 分が無難です。"
 
 #: docs/envelope.md
 msgid "Limit"
-msgstr ""
+msgstr "制限"
 
 #: docs/envelope.md
 msgid "Not beyond"
-msgstr ""
+msgstr "これを超えない"
 
 #: docs/envelope.md
 msgid "Messages of a reused data key"
-msgstr ""
+msgstr "再利用するデータ鍵のメッセージ数"
 
 #: docs/envelope.md
 msgid "2^32; more counts as 2^32"
-msgstr ""
+msgstr "2^32。それより大きい値は 2^32 とみなす"
 
 #: docs/envelope.md
 msgid "[The arithmetic](1)."
-msgstr ""
+msgstr "[計算](1)。"
 
 #: docs/envelope.md
 msgid "Bytes of a reused data key"
-msgstr ""
+msgstr "再利用するデータ鍵のバイト数"
 
 #: docs/envelope.md
 msgid "1 TiB; more counts as 1 TiB"
-msgstr ""
+msgstr "1 TiB。それより大きい値は 1 TiB とみなす"
 
 #: docs/envelope.md
 msgid "A data key that leaks opens all it sealed: 1 GiB bounds that, and one call per GiB is not noticed."
-msgstr ""
+msgstr "漏えいしたデータ鍵は、それでシールしたすべてを開けます。1 GiB ならその範囲を限定でき、1 GiB ごとに 1 回の呼び出しは気になりません。"
 
 #: docs/envelope.md
 msgid "Time of a reused or an opened data key"
-msgstr ""
+msgstr "再利用するデータ鍵、または開いたデータ鍵の時間"
 
 #: docs/envelope.md
 msgid "It is the window above."
-msgstr ""
+msgstr "上で説明した期間です。"
 
 #: docs/envelope.md
 msgid "Opened data keys"
-msgstr ""
+msgstr "開いたデータ鍵の数"
 
 #: docs/envelope.md
 msgid "Memory: about 250 bytes each. When full, the oldest goes."
-msgstr ""
+msgstr "メモリ: 1 つにつき約 250 バイト。いっぱいになると、最も古いものから除かれます。"
 
 #: docs/envelope.md
 msgid "Zero for any of them turns its setting off."
-msgstr ""
+msgstr "どれかをゼロにすると、その設定は無効になります。"
 
 #: docs/envelope.md
 msgid "What it costs in safety, and what stays as it was:"
-msgstr ""
+msgstr "安全性の面での代償と、変わらないこと:"
 
 #: docs/envelope.md
 msgid "**A leaked data key opens every message it sealed**, instead of one. It is in the program's memory while it is kept."
-msgstr ""
+msgstr "**漏えいしたデータ鍵は**、1 つではなく、**それでシールしたすべてのメッセージを開けます**。保持している間、データ鍵はプログラムのメモリにあります。"
 
 #: docs/envelope.md
 msgid "**The KMS sees fewer calls**: its log no longer shows each message, and it cannot refuse one. Nor can a [policy or a request hook](1) of the client, which look at calls."
-msgstr ""
+msgstr "**KMS から見える呼び出しが減ります**: KMS のログに各メッセージは現れなくなり、KMS が個別に拒否することもできません。呼び出しを対象とする、クライアントの[ポリシーやリクエストフック](1)も同じです。"
 
 #: docs/envelope.md
 msgid "**The cache is the envelope's, not the client's.** A data key opened with one client's credentials opens for every client the envelope is used with. If your clients have different rights, or talk to different servers, give each its own envelope."
-msgstr ""
+msgstr "**キャッシュは、クライアントのものではなく、エンベロープのものです。** あるクライアントの認証情報で開いたデータ鍵は、そのエンベロープを使うすべてのクライアントで使われます。クライアントによって権限が異なる場合や、通信するサーバーが異なる場合は、それぞれに専用のエンベロープを用意してください。"
 
 #: docs/envelope.md
 msgid "Each message still has an encryption key of its own, derived with a fresh random salt, and its context is checked every time: values that share a data key do not open in each other's place."
-msgstr ""
+msgstr "それでも、各メッセージには、新しいランダムなソルトで導出した専用の暗号化鍵があり、コンテキストは毎回検査されます。データ鍵を共有する値が、互いの場所で開けることはありません。"
 
 #: docs/envelope.md
 msgid "The format does not change: what is sealed with these settings opens without them, and, in suite 1, with 1.1.0 and 1.2.0."
-msgstr ""
+msgstr "形式は変わりません。これらの設定でシールしたものは、設定がなくても開けます。スイート 1 なら、1.1.0 と 1.2.0 でも開けます。"
 
 #: docs/envelope.md
 msgid "Details that matter sometimes:"
-msgstr ""
+msgstr "場合によっては重要な点:"
 
 #: docs/envelope.md
 msgid "**Bytes.** What `seal` and `seal_file` are given counts before it is sealed, so it never passes the limit: a message that does not fit gets a new data key. The size of a stream is known only at its end and counts then. Until then nothing else uses its data key, so only that one stream can pass the limit, and streams sealed at the same moment ask the KMS for a data key each (one *Encrypt*). A file that grows while it is sealed is sealed again as a stream."
-msgstr ""
+msgstr "**バイト数。** `seal` と `seal_file` に渡したものは、シールする前に数えるので、制限を超えることは決してありません。収まらないメッセージには、新しいデータ鍵を使います。ストリームのサイズは終わりまでわからず、そのときに数えます。それまで、そのデータ鍵をほかのものが使うことはないので、制限を超える可能性があるのは、その 1 つのストリームだけです。同時にシールするストリームは、それぞれがデータ鍵を KMS に求めます（1 回の *Encrypt*）。シールしている間に大きくなったファイルは、ストリームとしてシールし直します。"
 
 #: docs/envelope.md
 msgid "**Threads** share the kept keys. When a data key runs out, those sealing at that moment ask for one each, and one is kept."
-msgstr ""
+msgstr "**スレッド**は、保持している鍵を共有します。データ鍵を使い切ると、その時点でシールしているスレッドがそれぞれ 1 つずつ求め、そのうちの 1 つを保持します。"
 
 #: docs/envelope.md
 msgid "**Processes.** A process made with `fork` starts with no data key, whatever its parent had (from 1.3.0 on), so each limit is for one process. Call `fork` while no other thread uses the envelope, and give the child clients of its own."
-msgstr ""
+msgstr "**プロセス。** `fork` で作ったプロセスは、親が何を保持していても、データ鍵のない状態から始まります（1.3.0 以降）。したがって、各制限は 1 つのプロセスについてのものです。`fork` は、ほかのスレッドがエンベロープを使っていないときに呼び出し、子プロセスには専用のクライアントを用意してください。"
 
 #: docs/envelope.md
 msgid "**Erasing.** A data key is overwritten in memory when it is let go: replaced, pushed out, cleared, or the envelope freed. One past a limit is let go at the next seal or open with the envelope: a program that does neither for a while and must not hold it calls `clear_data_keys()`."
-msgstr ""
+msgstr "**消去。** データ鍵は、手放すときにメモリ上で上書きされます。置き換えられたとき、押し出されたとき、クリアされたとき、エンベロープが解放されたときです。制限を過ぎたデータ鍵は、そのエンベロープで次にシールまたは開封するときに手放されます。しばらくどちらも行わず、保持していてはならないプログラムは、`clear_data_keys()` を呼び出してください。"
 
 #: docs/envelope.md
 msgid "**Sleep.** On Linux and macOS the time does not run while the machine is suspended."
-msgstr ""
+msgstr "**スリープ。** Linux と macOS では、マシンがサスペンドしている間、時間は進みません。"
 
 #: docs/envelope.md
 msgid "**Rewrapping** always asks the KMS. Values that shared a data key each get a key part of their own, so opening them afterwards is one *Decrypt* for each, the first time."
-msgstr ""
+msgstr "**再ラップ**では、常に KMS に依頼します。データ鍵を共有していた値にも、それぞれ専用の鍵の部分ができるので、その後の最初の開封では、値ごとに 1 回の *Decrypt* が必要です。"
 
 #: docs/envelope.md
 msgid "How much it saves is in [performance.md](1); how many calls a program makes, in the [metrics](2) of *Encrypt* and *Decrypt*."
-msgstr ""
+msgstr "どれだけ減らせるかは [performance.md](1) に、プログラムが行う呼び出しの数は *Encrypt* と *Decrypt* の[メトリクス](2)にあります。"
 
 #: docs/envelope.md
 msgid "The two suites"
-msgstr ""
+msgstr "2 つのスイート"
 
 #: docs/envelope.md
 msgid "From 1.5.0 on, sealed data can be written in two ways. Both encrypt with AES-256-GCM, and both are read by every language with no setting: which one it is, the data says."
-msgstr ""
+msgstr "1.5.0 以降、シールしたデータは 2 つの方法で書けます。どちらも AES-256-GCM で暗号化し、どの言語でも、設定なしで両方を読み取れます。どちらであるかは、データが示します。"
 
 #: docs/envelope.md
 msgid "Suite 1, the default"
-msgstr ""
+msgstr "スイート 1、デフォルト"
 
 #: docs/envelope.md
 msgid "Suite 2"
-msgstr ""
+msgstr "スイート 2"
 
 #: docs/envelope.md
 msgid "The nonce of each segment"
-msgstr ""
+msgstr "各セグメントの nonce"
 
 #: docs/envelope.md
 msgid "Made by KMIPKit: a prefix derived from the data key, and the number of the segment"
-msgstr ""
+msgstr "KMIPKit が作る: データ鍵から導出した接頭辞と、セグメントの番号"
 
 #: docs/envelope.md
 msgid "Made inside the cryptographic module of OpenSSL, at random, and written with the segment"
-msgstr ""
+msgstr "OpenSSL の暗号モジュールの内部でランダムに作られ、セグメントとともに書かれる"
 
 #: docs/envelope.md
 msgid "Two equal nonces in one message"
-msgstr ""
+msgstr "1 つのメッセージに同じ nonce が 2 つある"
 
 #: docs/envelope.md
 msgid "Cannot happen"
-msgstr ""
+msgstr "起こりえない"
 
 #: docs/envelope.md
 msgid "Can happen, by chance: less than 2^-49 for a message of 1 TiB"
-msgstr ""
+msgstr "偶然に起こりうる: 1 TiB のメッセージで 2^-49 未満"
 
 #: docs/envelope.md
 msgid "1.1.0 and later"
-msgstr ""
+msgstr "1.1.0 以降"
 
 #: docs/envelope.md
 msgid "1.5.0 and later"
-msgstr ""
+msgstr "1.5.0 以降"
 
 #: docs/envelope.md
 msgid "Each segment adds"
-msgstr ""
+msgstr "セグメントごとに加わる量"
 
 #: docs/envelope.md
 msgid "16 bytes"
-msgstr ""
+msgstr "16 バイト"
 
 #: docs/envelope.md
 msgid "28 bytes"
-msgstr ""
+msgstr "28 バイト"
 
 #: docs/envelope.md
 msgid "**When to choose suite 2.** When you have to work with a validated module (FIPS 140), whose rules want the module to make the nonce of AES-GCM: [what was measured](1). For anything else, stay with suite 1. Suite 2 is not safer: it is for who needs that approval."
-msgstr ""
+msgstr "**スイート 2 を選ぶとき。** 検証済みのモジュール（FIPS 140）を使わなければならない場合です。その規則は、AES-GCM の nonce をモジュールが作ることを求めています: [測定したこと](1)。それ以外では、スイート 1 のままにしてください。スイート 2 のほうが安全なわけではありません。その承認が必要な人のためのものです。"
 
 #: docs/envelope.md
 msgid "**How to choose it.** One setting of the envelope, which decides what it seals from then on:"
-msgstr ""
+msgstr "**選び方。** エンベロープの 1 つの設定で、それ以後に何でシールするかが決まります。"
 
 #: docs/envelope.md
 msgid "`new Envelope(key, { suite: 2 })`, or `await envelope.suite(2)`"
@@ -8799,83 +8799,83 @@ msgstr "`new Envelope(key, { suite: 2 })` または `await envelope.suite(2)`"
 
 #: docs/envelope.md
 msgid "Another number is refused when something is sealed, with the kind `Configuration`, and by the two frameworks when the envelope is made."
-msgstr ""
+msgstr "ほかの番号は、何かをシールするときに種類 `Configuration` で拒否されます。2 つのフレームワークでは、エンベロープを作るときに拒否されます。"
 
 #: docs/envelope.md
 msgid "**Update every reader first.** A program with KMIPKit 1.1.0 to 1.4.0 does not open suite 2. It fails before asking the KMS, with the kind `Integrity` and this message:"
-msgstr ""
+msgstr "**先に、読み取る側をすべて更新してください。** KMIPKit 1.1.0 から 1.4.0 のプログラムは、スイート 2 を開けません。KMS に依頼する前に、種類 `Integrity` と次のメッセージで失敗します。"
 
 #: docs/envelope.md
 msgid "So update every program that reads, then set the suite in those that write."
-msgstr ""
+msgstr "そのため、読み取るすべてのプログラムを更新してから、書き込むプログラムでスイートを設定してください。"
 
 #: docs/envelope.md
 msgid "**To move data from one suite to the other**, open it and seal it again. A [rewrap](1) changes the KMS key and leaves the data in the suite it has, whatever the setting says."
-msgstr ""
+msgstr "**データを一方のスイートから他方に移すには**、開いてからシールし直します。[再ラップ](1)は KMS の鍵を変えるもので、設定にかかわらず、データは元のスイートのまま残ります。"
 
 #: docs/envelope.md
 msgid "**OpenSSL.** Suite 2 needs two things of it: a nonce that it makes itself, and the key derivation KBKDF. Every OpenSSL from 3.0 on has both, unless it was built without them. If the one in use does not, sealing and opening suite 2 fail with the kind `Configuration` and `the OpenSSL in use cannot do the envelope's suite 2`. Nothing is then sealed in another way, and suite 1 goes on working."
-msgstr ""
+msgstr "**OpenSSL。** スイート 2 には、OpenSSL の 2 つの機能が必要です。OpenSSL 自身が作る nonce と、鍵導出の KBKDF です。3.0 以降のどの OpenSSL にも両方がありますが、それらを除いてビルドしたものは例外です。使用中のものになければ、スイート 2 のシールと開封は、種類 `Configuration` と `the OpenSSL in use cannot do the envelope's suite 2` で失敗します。その場合に別の方法でシールされることはなく、スイート 1 は引き続き動作します。"
 
 #: docs/envelope.md
 msgid "**The limits.** Three keys take part, and each has its own:"
-msgstr ""
+msgstr "**制限。** 3 つの鍵が関わり、それぞれに制限があります。"
 
 #: docs/envelope.md
 msgid "What it encrypts"
-msgstr ""
+msgstr "暗号化するもの"
 
 #: docs/envelope.md
 msgid "The key of the message"
-msgstr ""
+msgstr "メッセージの鍵"
 
 #: docs/envelope.md
 msgid "Its segments. Each message has another."
-msgstr ""
+msgstr "そのセグメント。メッセージごとに別の鍵になります。"
 
 #: docs/envelope.md
 msgid "2^32 segments. The probability that two of its nonces are equal is less than n² / 2^97 for n segments: with segments of 64 KiB, 2^-69 for 1 GiB and 2^-49 for 1 TiB. Larger segments make it smaller. Two equal ones would show the difference between two segments, and let them be forged."
-msgstr ""
+msgstr "2^32 セグメント。その nonce のうち 2 つが等しくなる確率は、n 個のセグメントで n² / 2^97 未満です。64 KiB のセグメントでは、1 GiB で 2^-69、1 TiB で 2^-49 です。セグメントを大きくすると、確率は小さくなります。2 つが等しいと、2 つのセグメントの差がわかり、それらを偽造できるようになります。"
 
 #: docs/envelope.md
 msgid "The data key"
-msgstr ""
+msgstr "データ鍵"
 
 #: docs/envelope.md
 msgid "Nothing: the others are derived from it"
-msgstr ""
+msgstr "なし: ほかの鍵を導出するもとになります"
 
 #: docs/envelope.md
 msgid "Those of [reuse](1), as in suite 1."
-msgstr ""
+msgstr "スイート 1 と同じく、[再利用](1)の制限。"
 
 #: docs/envelope.md
 msgid "The KMS key"
-msgstr ""
+msgstr "KMS の鍵"
 
 #: docs/envelope.md
 msgid "The data keys, one for each message without reuse and one for each rewrap"
-msgstr ""
+msgstr "データ鍵。再利用しなければメッセージごとに 1 つ、再ラップごとに 1 つ"
 
 #: docs/envelope.md
 msgid "2^32 in all, of all the programs that use it, as in suite 1. KMIPKit cannot count them: change the KMS key before."
-msgstr ""
+msgstr "スイート 1 と同じく、それを使うすべてのプログラムを合わせて 2^32。KMIPKit には数えられません。それより前に KMS の鍵を変更してください。"
 
 #: docs/envelope.md
 msgid "Byte by byte: [the format](1). Why it is so: [decision 0071](2)."
-msgstr ""
+msgstr "バイト単位の説明: [形式](1)。このようにした理由: [決定記録 0071](2)。"
 
 #: docs/envelope.md
 msgid "The data was changed, cut, reordered or extended; the context is another; the KMS key is another one the envelope accepts"
-msgstr ""
+msgstr "データが変更された、切り詰められた、並べ替えられた、または付け足された。コンテキストが別のもの。KMS の鍵が、エンベロープが受け入れる別の鍵"
 
 #: docs/envelope.md
 msgid "One text for all, which does not say which: \"the sealed data does not open: it was changed, or the context or the key is not the one it was sealed with\"."
-msgstr ""
+msgstr "すべてに同じ文面で、どれであるかは示しません: \"the sealed data does not open: it was changed, or the context or the key is not the one it was sealed with\"（シールしたデータを開けない: 変更されているか、コンテキストまたは鍵がシールしたときのものと違う）。"
 
 #: docs/envelope.md
 msgid "The part of the header the KMS opens (the wrapped data key, its IV or tag) was changed"
-msgstr ""
+msgstr "ヘッダーのうち KMS が開く部分（ラップされたデータ鍵、その IV またはタグ）が変更された"
 
 #: docs/envelope.md
 msgid "`Integrity`, or `Server`"
@@ -8883,131 +8883,131 @@ msgstr "`Integrity` または `Server`"
 
 #: docs/envelope.md
 msgid "`Integrity` with the same text when the KMS answers *Cryptographic Failure*, as Cosmian KMS does; a KMS that refuses with another reason gives its own, as for any call."
-msgstr ""
+msgstr "Cosmian KMS のように KMS が *Cryptographic Failure* で応答した場合は、同じ文面の `Integrity`。別の理由で拒否する KMS では、ほかの呼び出しと同じく、その理由になります。"
 
 #: docs/envelope.md
 msgid "It is not sealed data: another magic, an unknown version, suite, flag or wrapping method, a length out of bounds, a header cut short"
-msgstr ""
+msgstr "シールしたデータではない: 別のマジック、未知のバージョン、スイート、フラグ、ラップの方式、範囲外の長さ、途中で切れたヘッダー"
 
 #: docs/envelope.md
 msgid "\"this is not sealed data KMIPKit can open: ...\" with what."
-msgstr ""
+msgstr "\"this is not sealed data KMIPKit can open: ...\"（KMIPKit が開けるシールしたデータではない）と、その内容。"
 
 #: docs/envelope.md
 msgid "A KMS key the envelope does not accept; a segment size out of bounds; a suite that is not known, to seal; a file or stream that cannot be read or written"
-msgstr ""
+msgstr "エンベロープが受け入れない KMS の鍵。範囲外のセグメントサイズ。シールに指定した未知のスイート。読み書きできないファイルまたはストリーム"
 
 #: docs/envelope.md
 msgid "What, and which."
-msgstr ""
+msgstr "何が問題で、どれか。"
 
 #: docs/envelope.md
 msgid "The OpenSSL in use lacks what suite 2 needs"
-msgstr ""
+msgstr "使用中の OpenSSL に、スイート 2 に必要なものがない"
 
 #: docs/envelope.md
 msgid "\"the OpenSSL in use cannot do the envelope's suite 2: ...\" with its reason."
-msgstr ""
+msgstr "\"the OpenSSL in use cannot do the envelope's suite 2: ...\"（使用中の OpenSSL では、エンベロープのスイート 2 を使えない）と、その理由。"
 
 #: docs/envelope.md
 msgid "The KMS refused (a key that is not *Active*, not allowed to *Encrypt*)"
-msgstr ""
+msgstr "KMS が拒否した（*Active* でない鍵、*Encrypt* を許可されていない鍵）"
 
 #: docs/envelope.md
 msgid "The server's reason, as for any call."
-msgstr ""
+msgstr "ほかの呼び出しと同じく、サーバーの理由。"
 
 #: docs/envelope.md
 msgid "The request hook or a policy refused the *Encrypt* or *Decrypt*"
-msgstr ""
+msgstr "リクエストフックまたはポリシーが、*Encrypt* または *Decrypt* を拒否した"
 
 #: docs/envelope.md
 msgid "The reason."
-msgstr ""
+msgstr "その理由。"
 
 #: docs/envelope.md
 msgid "What does not open must not be used. `Integrity` from data that should open is worth an alert: data at rest was changed, or the program mixed contexts."
-msgstr ""
+msgstr "開けないものを使ってはなりません。開けるはずのデータの `Integrity` は、アラートに値します。保存されているデータが変更されたか、プログラムがコンテキストを取り違えています。"
 
 #: docs/envelope.md
 msgid "With crypto-agility policies"
-msgstr ""
+msgstr "クリプトアジリティのポリシーと組み合わせる"
 
 #: docs/envelope.md
 msgid "Sealing and opening are calls of the client like any other, so the [request hook and the policies](1) apply to them. What a policy must allow for an envelope to work:"
-msgstr ""
+msgstr "シールと開封は、ほかと同じクライアントの呼び出しなので、[リクエストフックとポリシー](1)が適用されます。エンベロープを使うために、ポリシーが許可しなければならないものは、次のとおりです。"
 
 #: docs/envelope.md
 msgid "*Encrypt* and *Decrypt* on the KMS key, with *Cryptographic Algorithm* AES, *Block Cipher Mode* GCM, *Tag Length* 16 and *IV Length* 96, an *IV/Counter/Nonce* of 12 bytes chosen by the client, and *Authenticated Encryption Additional Data*."
-msgstr ""
+msgstr "KMS の鍵に対する *Encrypt* と *Decrypt*。*Cryptographic Algorithm* は AES、*Block Cipher Mode* は GCM、*Tag Length* は 16、*IV Length* は 96 で、クライアントが選ぶ 12 バイトの *IV/Counter/Nonce* と、*Authenticated Encryption Additional Data* があるもの。"
 
 #: docs/envelope.md
 msgid "No rule that fills *Random IV* in those requests: the envelope gives its own IV."
-msgstr ""
+msgstr "これらのリクエストに *Random IV* を補う規則がないこと。エンベロープは、自身の IV を指定します。"
 
 #: docs/envelope.md
 msgid "The KMS key's recipe with *Cryptographic Usage Mask* [Encrypt, Decrypt] (the KMS checks it)."
-msgstr ""
+msgstr "KMS の鍵のレシピの *Cryptographic Usage Mask* が [Encrypt, Decrypt] であること（KMS が検査します）。"
 
 #: docs/envelope.md
 msgid "A policy that refuses AES-GCM refuses envelopes; one that only reports (Warn) lets them through and says so. The data's own encryption, here in the program, is AES-256-GCM whatever the policy says: [the suite](1) is the envelope's setting, and a policy neither sees it nor changes it."
-msgstr ""
+msgstr "AES-GCM を拒否するポリシーは、エンベロープも拒否します。報告だけのポリシー（Warn）は、通したうえで、そのことを示します。ここプログラムの中で行うデータそのものの暗号化は、ポリシーが何を定めていても AES-256-GCM です。[スイート](1)はエンベロープの設定で、ポリシーがそれを見ることも変えることもありません。"
 
 #: docs/envelope.md
 msgid "Servers"
-msgstr ""
+msgstr "サーバー"
 
 #: docs/envelope.md
 msgid "The data key is wrapped by *Encrypt* with AES-GCM and additional data, and the IV chosen by the client, and with the *Tag Length* and the *IV Length* that KMIP 2.1 §4.16 has go with GCM. Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse additional data without an IV, and Cosmian KMS 5.30.0 takes either ([the interop reports](1)). AES Key Wrap is not offered: no server measured needs it. Each language's example is the check to run against a server."
-msgstr ""
+msgstr "データ鍵は、追加認証データ付きの AES-GCM の *Encrypt* でラップします。IV はクライアントが選び、KMIP 2.1 §4.16 が GCM とともに指定するものとしている *Tag Length* と *IV Length* も付けます。Utimaco ESKM 8.54.9 と PQCToday KMIP 0.17.0 は、IV のない追加認証データを拒否し、Cosmian KMS 5.30.0 はどちらも受け付けます（[相互運用性のレポート](1)）。AES Key Wrap は提供していません。測定したサーバーに、必要なものはありませんでした。サーバーに対して実行する確認には、各言語のサンプルを使ってください。"
 
 #: docs/envelope.md
 msgid "Sealing, opening and the refusal of another context were tried on Cosmian KMS 5.30.0 (KMIP 2.1), Utimaco ESKM 8.54.9 (2.1 and 3.0) and PQCToday KMIP 0.17.0 (3.0). Rewrapping to another key, one envelope and many files, was tried on the three."
-msgstr ""
+msgstr "シール、開封、別のコンテキストの拒否は、Cosmian KMS 5.30.0（KMIP 2.1）、Utimaco ESKM 8.54.9（2.1 と 3.0）、PQCToday KMIP 0.17.0（3.0）で試しました。別の鍵への再ラップは、1 つのエンベロープでも多くのファイルでも、3 つすべてで試しました。"
 
 #: docs/envelope.md
 msgid "The format is version 1, with [two suites](1): 1 (AES-256-GCM, HKDF-SHA-256) and 2 (AES-256-GCM, KBKDF with HMAC-SHA-256). Data sealed today keeps opening."
-msgstr ""
+msgstr "形式はバージョン 1 で、[2 つのスイート](1)があります: 1（AES-256-GCM、HKDF-SHA-256）と 2（AES-256-GCM、HMAC-SHA-256 による KBKDF）。今日シールしたデータは、今後も開けます。"
 
 #: docs/envelope.md
 msgid "A message has at most 2^32 segments: 256 TiB with 64 KiB segments."
-msgstr ""
+msgstr "1 つのメッセージは、最大 2^32 セグメントです。64 KiB のセグメントでは 256 TiB になります。"
 
 #: docs/envelope.md
 msgid "One KMS key should protect at most 2^32 data keys (one for each message, without reuse): its IVs are random, and that is the limit NIST SP 800-38D gives for them. Change to a new KMS key before."
-msgstr ""
+msgstr "1 つの KMS の鍵で保護するデータ鍵は、最大 2^32 個にしてください（再利用しなければ、メッセージごとに 1 つです）。IV はランダムで、これは NIST SP 800-38D がその場合に定める制限です。それより前に、新しい KMS の鍵に変更してください。"
 
 #: docs/envelope.md
 msgid "Segments of 16 bytes to 16 MiB. The KMS key's identifier up to 1024 bytes."
-msgstr ""
+msgstr "セグメントは 16 バイトから 16 MiB。KMS の鍵の識別子は 1024 バイトまで。"
 
 #: docs/envelope.md
 msgid "Synchronous only, except in Node.js."
-msgstr ""
+msgstr "同期だけ。ただし Node.js は除きます。"
 
 #: docs/envelope.md
 msgid "The opened bytes are erased where the language lets the library do it (Rust's `Secret`, C's `kmip_buffer`); a copy the program makes is its to erase ([secrets.md](1))."
-msgstr ""
+msgstr "開いたバイト列は、言語がライブラリに許すところでは消去されます（Rust の `Secret`、C の `kmip_buffer`）。プログラムが作ったコピーは、プログラムが消去します（[secrets.md](1)）。"
 
 #: docs/envelope.md
 msgid "The threat model is in [what it protects against](1)."
-msgstr ""
+msgstr "脅威モデルは、[何から保護するか](1)にあります。"
 
 #: docs/envelope/format.md
 msgid "The format of sealed data"
-msgstr ""
+msgstr "シールしたデータの形式"
 
 #: docs/envelope/format.md
 msgid "What [envelope encryption](1) writes, byte by byte, version 1. Every number is big-endian. The code is [`crates/kmipkit/src/envelope.rs`](2); why it is so, [decision 0043](3). There are two suites: this page describes suite 1, and [suite 2](4) by what it changes."
-msgstr ""
+msgstr "[エンベロープ暗号化](1)が書くものを、バイト単位で説明します。バージョン 1 です。数値は、すべてビッグエンディアンです。コードは [`crates/kmipkit/src/envelope.rs`](2)、このようにした理由は[決定記録 0043](3) にあります。スイートは 2 つあります。このページではスイート 1 を説明し、[スイート 2](4) は異なる点だけを説明します。"
 
 #: docs/envelope/format.md
 msgid "The fixed part"
-msgstr ""
+msgstr "固定部分"
 
 #: docs/envelope/format.md
 msgid "Magic"
-msgstr ""
+msgstr "マジック"
 
 #: docs/envelope/format.md
 msgid "1. Another is refused."
@@ -9015,11 +9015,11 @@ msgstr ""
 
 #: docs/envelope/format.md
 msgid "1: AES-256-GCM for the payload, HKDF-SHA-256 to derive its keys. 2, from 1.5.0 on: AES-256-GCM with nonces made by the module, KBKDF ([below](1)). Another is refused."
-msgstr ""
+msgstr "1: ペイロードに AES-256-GCM、その鍵の導出に HKDF-SHA-256。2（1.5.0 以降）: nonce をモジュールが作る AES-256-GCM、KBKDF（[下](1)）。ほかの値は拒否されます。"
 
 #: docs/envelope/format.md
 msgid "Flags"
-msgstr ""
+msgstr "フラグ"
 
 #: docs/envelope/format.md
 msgid "0. Any bit set is refused."
@@ -9027,879 +9027,879 @@ msgstr ""
 
 #: docs/envelope/format.md
 msgid "Segment size"
-msgstr ""
+msgstr "セグメントサイズ"
 
 #: docs/envelope/format.md
 msgid "Bytes of data per segment, 16 to 16 777 216 (16 MiB); 65 536 by default."
-msgstr ""
+msgstr "セグメントごとのデータのバイト数。16 から 16 777 216（16 MiB）で、デフォルトは 65 536 です。"
 
 #: docs/envelope/format.md
 msgid "Salt"
-msgstr ""
+msgstr "ソルト"
 
 #: docs/envelope/format.md
 msgid "32 random bytes from OpenSSL, new for every message."
-msgstr ""
+msgstr "OpenSSL が作るランダムな 32 バイト。メッセージごとに新しいものです。"
 
 #: docs/envelope/format.md
 msgid "Key commitment"
-msgstr ""
+msgstr "鍵コミットメント"
 
 #: docs/envelope/format.md
 msgid "32 bytes derived from the data key ([below](1))."
-msgstr ""
+msgstr "データ鍵から導出した 32 バイト（[下](1)）。"
 
 #: docs/envelope/format.md
 msgid "The first 12 bytes (magic to segment size) are the **bound part**: the additional data of the KMS's encryption of the data key."
-msgstr ""
+msgstr "最初の 12 バイト（マジックからセグメントサイズまで）は**結び付けられる部分**で、KMS によるデータ鍵の暗号化の追加認証データになります。"
 
 #: docs/envelope/format.md
 msgid "The key part"
-msgstr ""
+msgstr "鍵の部分"
 
 #: docs/envelope/format.md
 msgid "Size"
-msgstr ""
+msgstr "サイズ"
 
 #: docs/envelope/format.md
 msgid "1: the data key encrypted by the KMS with *Encrypt*, AES-GCM. Another is refused."
-msgstr ""
+msgstr "1: KMS が *Encrypt*、AES-GCM で暗号化したデータ鍵。ほかの値は拒否されます。"
 
 #: docs/envelope/format.md
 msgid "Identifier length, identifier"
-msgstr ""
+msgstr "識別子の長さ、識別子"
 
 #: docs/envelope/format.md
 msgid "2, then that many"
-msgstr ""
+msgstr "2、続いてその数"
 
 #: docs/envelope/format.md
 msgid "The *Unique Identifier* of the KMS key, 1 to 1024 bytes, UTF-8, without a zero byte."
-msgstr ""
+msgstr "KMS の鍵の *Unique Identifier*。1 から 1024 バイトの UTF-8 で、ゼロバイトを含みません。"
 
 #: docs/envelope/format.md
 msgid "IV length, IV"
-msgstr ""
+msgstr "IV の長さ、IV"
 
 #: docs/envelope/format.md
 msgid "1, then that many"
-msgstr ""
+msgstr "1、続いてその数"
 
 #: docs/envelope/format.md
 msgid "1 to 64 bytes: the *IV/Counter/Nonce* of the KMS's *Encrypt* (12 bytes, chosen by the client)."
-msgstr ""
+msgstr "1 から 64 バイト: KMS の *Encrypt* の *IV/Counter/Nonce*（クライアントが選ぶ 12 バイト）。"
 
 #: docs/envelope/format.md
 msgid "Tag length, tag"
-msgstr ""
+msgstr "タグの長さ、タグ"
 
 #: docs/envelope/format.md
 msgid "1, then 16"
-msgstr ""
+msgstr "1、続いて 16"
 
 #: docs/envelope/format.md
 msgid "Always 16 bytes: its *Authenticated Encryption Tag*, whole. A shorter one is refused: a KMS may accept it, and it is easier to guess."
-msgstr ""
+msgstr "常に 16 バイト: その *Authenticated Encryption Tag* の全体。短いものは拒否されます。KMS が受け付けてしまうことがあり、推測しやすくなるためです。"
 
 #: docs/envelope/format.md
 msgid "Wrapped key length, wrapped key"
-msgstr ""
+msgstr "ラップされた鍵の長さ、ラップされた鍵"
 
 #: docs/envelope/format.md
 msgid "1 to 1024 bytes: the data key as the KMS encrypted it (32 bytes with GCM)."
-msgstr ""
+msgstr "1 から 1024 バイト: KMS が暗号化したデータ鍵（GCM では 32 バイト）。"
 
 #: docs/envelope/format.md
 msgid "A length of zero or beyond its bound, and data that ends inside the header, are refused before the KMS is asked anything. A rewrap writes a new key part and leaves the fixed part and the payload as they are."
-msgstr ""
+msgstr "ゼロまたは範囲を超える長さと、ヘッダーの途中で終わるデータは、KMS に何かを依頼する前に拒否されます。再ラップは、新しい鍵の部分を書き、固定部分とペイロードはそのまま残します。"
 
 #: docs/envelope/format.md
 msgid "The data key is wrapped by *Encrypt* with the KMS key, *Cryptographic Parameters* {AES, GCM}, the IV, and the bound part as *Authenticated Encryption Additional Data*; it is unwrapped by *Decrypt* with the same. The bound part and not the whole fixed part, so that a data key reused for several messages ([envelope.md](1)) needs one *Encrypt* only: the salt and the commitment differ from message to message. What ties the key part to its message is the commitment."
-msgstr ""
+msgstr "データ鍵は、KMS の鍵による *Encrypt* でラップします。*Cryptographic Parameters* は {AES, GCM} で、IV と、*Authenticated Encryption Additional Data* としての結び付けられる部分を指定します。アンラップは、同じものを指定した *Decrypt* で行います。固定部分の全体ではなく結び付けられる部分だけなのは、複数のメッセージに再利用するデータ鍵（[envelope.md](1)）で、*Encrypt* を 1 回で済ませるためです。ソルトとコミットメントは、メッセージごとに異なります。鍵の部分をそのメッセージと結び付けているのは、コミットメントです。"
 
 #: docs/envelope/format.md
 msgid "Keys"
-msgstr ""
+msgstr "鍵"
 
 #: docs/envelope/format.md
 msgid "In suite 1. The data key is 32 random bytes from OpenSSL. Three values are derived from it with HKDF-SHA-256 (RFC 5869), the salt of the fixed part as salt, and as *info* the ASCII text"
-msgstr ""
+msgstr "スイート 1 の場合です。データ鍵は、OpenSSL が作るランダムな 32 バイトです。そこから、HKDF-SHA-256（RFC 5869）で 3 つの値を導出します。ソルトには固定部分のソルトを、*info* には次の ASCII テキストを使います。"
 
 #: docs/envelope/format.md
 msgid "Label"
-msgstr ""
+msgstr "ラベル"
 
 #: docs/envelope/format.md
 msgid "Length"
-msgstr ""
+msgstr "長さ"
 
 #: docs/envelope/format.md
 msgid "The AES-256-GCM key of the segments."
-msgstr ""
+msgstr "セグメントの AES-256-GCM の鍵。"
 
 #: docs/envelope/format.md
 msgid "Written in the fixed part."
-msgstr ""
+msgstr "固定部分に書かれます。"
 
 #: docs/envelope/format.md
 msgid "The first 7 bytes of every nonce."
-msgstr ""
+msgstr "すべての nonce の最初の 7 バイト。"
 
 #: docs/envelope/format.md
 msgid "Opening derives the commitment from the data key the KMS gave back and compares it with the fixed part's in constant time, before anything is decrypted: a key part taken from other data, or a data key that is not this data's, fails there. The commitment also makes the payload open with one data key only, which AES-GCM alone does not promise."
-msgstr ""
+msgstr "開封では、KMS が返したデータ鍵からコミットメントを導出し、何かを復号する前に、固定部分のものと一定時間で比べます。別のデータから持ってきた鍵の部分や、このデータのものでないデータ鍵は、ここで失敗します。コミットメントは、ペイロードをただ 1 つのデータ鍵でしか開けないようにもします。AES-GCM だけでは、これは保証されません。"
 
 #: docs/envelope/format.md
 msgid "The payload: STREAM"
-msgstr ""
+msgstr "ペイロード: STREAM"
 
 #: docs/envelope/format.md
 msgid "In suite 1. The data is cut in segments of the segment size; the last has from 1 byte to the segment size, or is empty if the data is. A reader of suite 1 also accepts an empty last segment after full ones, although nothing that seals writes it: 1.x always did, and what it reads is read for ever. Suite 2 refuses it. Each segment is encrypted with AES-256-GCM:"
-msgstr ""
+msgstr "スイート 1 の場合です。データは、セグメントサイズごとに区切ります。最後のセグメントは 1 バイトからセグメントサイズまでで、データが空なら空になります。スイート 1 の読み取り側は、満杯のセグメントの後にある空の最後のセグメントも受け付けますが、シールする側がそれを書くことはありません。1.x は常にそうしてきたもので、一度読み取れたものは、ずっと読み取れるようにします。スイート 2 はこれを拒否します。各セグメントは、AES-256-GCM で暗号化します。"
 
 #: docs/envelope/format.md
 msgid "**key**: the payload key;"
-msgstr ""
+msgstr "**鍵**: ペイロードの鍵。"
 
 #: docs/envelope/format.md
 msgid "**nonce** (12 bytes): the nonce prefix (7), the number of the segment counting from 0 (4, big-endian), and 1 for the last segment or 0 for any other (1);"
-msgstr ""
+msgstr "**nonce**（12 バイト）: nonce の接頭辞（7）、0 から数えたセグメントの番号（4、ビッグエンディアン）、最後のセグメントなら 1、ほかは 0（1）。"
 
 #: docs/envelope/format.md
 msgid "**additional data**: the fixed part (76 bytes) followed by the SHA-256 of the context (32 bytes). The context itself is not stored;"
-msgstr ""
+msgstr "**追加認証データ**: 固定部分（76 バイト）と、それに続くコンテキストの SHA-256（32 バイト）。コンテキストそのものは保存されません。"
 
 #: docs/envelope/format.md
 msgid "**written**: the ciphertext, then its 16-byte tag."
-msgstr ""
+msgstr "**書き込まれるもの**: 暗号文と、それに続く 16 バイトのタグ。"
 
 #: docs/envelope/format.md
 msgid "So every segment but the last is `segment size + 16` bytes, and the last from 16 to that. What this refuses, and how:"
-msgstr ""
+msgstr "したがって、最後を除くすべてのセグメントは `segment size + 16` バイトで、最後のセグメントは 16 バイトからその大きさまでです。これによって拒否されるものと、その仕組みは、次のとおりです。"
 
 #: docs/envelope/format.md
 msgid "Change"
-msgstr ""
+msgstr "変更"
 
 #: docs/envelope/format.md
 msgid "Why it fails"
-msgstr ""
+msgstr "失敗する理由"
 
 #: docs/envelope/format.md
 msgid "A bit of the payload, of the salt or of the commitment"
-msgstr ""
+msgstr "ペイロード、ソルト、コミットメントの 1 ビット"
 
 #: docs/envelope/format.md
 msgid "Its tag, or the commitment."
-msgstr ""
+msgstr "そのタグ、またはコミットメント。"
 
 #: docs/envelope/format.md
 msgid "A bit of the bound part"
-msgstr ""
+msgstr "結び付けられる部分の 1 ビット"
 
 #: docs/envelope/format.md
 msgid "The KMS's tag (its additional data), or the format."
-msgstr ""
+msgstr "KMS のタグ（その追加認証データ）、または形式。"
 
 #: docs/envelope/format.md
 msgid "The context"
-msgstr ""
+msgstr "コンテキスト"
 
 #: docs/envelope/format.md
 msgid "The SHA-256 of the context is in every segment's additional data."
-msgstr ""
+msgstr "コンテキストの SHA-256 が、すべてのセグメントの追加認証データに入っています。"
 
 #: docs/envelope/format.md
 msgid "Data cut at a segment's edge"
-msgstr ""
+msgstr "セグメントの境界で切り詰められたデータ"
 
 #: docs/envelope/format.md
 msgid "The segment that is now last was sealed as not last."
-msgstr ""
+msgstr "新たに最後になったセグメントは、最後でないものとしてシールされています。"
 
 #: docs/envelope/format.md
 msgid "A segment lost, repeated or moved"
-msgstr ""
+msgstr "セグメントの欠落、繰り返し、移動"
 
 #: docs/envelope/format.md
 msgid "Its number is in its nonce."
-msgstr ""
+msgstr "その番号が nonce に入っています。"
 
 #: docs/envelope/format.md
 msgid "Bytes added after the end"
-msgstr ""
+msgstr "末尾の後に付け足されたバイト"
 
 #: docs/envelope/format.md
 msgid "They become part of the last segment, whose tag fails."
-msgstr ""
+msgstr "最後のセグメントの一部になり、そのタグが失敗します。"
 
 #: docs/envelope/format.md
 msgid "No segment at all"
-msgstr ""
+msgstr "セグメントが 1 つもない"
 
 #: docs/envelope/format.md
 msgid "Every message has at least one, the last."
-msgstr ""
+msgstr "どのメッセージにも、最後のセグメントが少なくとも 1 つあります。"
 
 #: docs/envelope/format.md
 msgid "Another key part (another message's, another key)"
-msgstr ""
+msgstr "別の鍵の部分（別のメッセージのもの、別の鍵のもの）"
 
 #: docs/envelope/format.md
 msgid "The commitment; or the envelope does not accept the key."
-msgstr ""
+msgstr "コミットメント。または、エンベロープがその鍵を受け入れません。"
 
 #: docs/envelope/format.md
 msgid "A message has at most 2^32 segments."
-msgstr ""
+msgstr "1 つのメッセージは、最大 2^32 セグメントです。"
 
 #: docs/envelope/format.md
 msgid "From 1.5.0 on. The fixed part and the key part are those above, with 2 in the byte of the suite. The keys and the payload are others."
-msgstr ""
+msgstr "1.5.0 以降。固定部分と鍵の部分は上のとおりで、スイートのバイトが 2 になります。鍵とペイロードが異なります。"
 
 #: docs/envelope/format.md
 msgid "**Keys.** Two values of 32 bytes are derived from the data key with KBKDF (NIST SP 800-108) in counter mode with HMAC-SHA-256, a counter of 32 bits before the rest and the length at the end. One block is enough, so each is"
-msgstr ""
+msgstr "**鍵。** データ鍵から、KBKDF（NIST SP 800-108）で 32 バイトの値を 2 つ導出します。HMAC-SHA-256 のカウンターモードで、32 ビットのカウンターをほかのデータの前に、長さを末尾に置きます。1 ブロックで足りるので、それぞれ次のようになります。"
 
 #: docs/envelope/format.md
 msgid "**label**: the ASCII text `KMIPKit envelope payload key`, for the AES-256-GCM key of the segments, or `KMIPKit envelope key commitment`, for the commitment of the fixed part;"
-msgstr ""
+msgstr "**label**: ASCII テキスト。セグメントの AES-256-GCM の鍵には `KMIPKit envelope payload key`、固定部分のコミットメントには `KMIPKit envelope key commitment`。"
 
 #: docs/envelope/format.md
 msgid "**context**: the first 44 bytes of the fixed part, from the magic to the salt."
-msgstr ""
+msgstr "**context**: 固定部分の、マジックからソルトまでの最初の 44 バイト。"
 
 #: docs/envelope/format.md
 msgid "The commitment is compared in constant time before any segment is decrypted. There is no nonce prefix."
-msgstr ""
+msgstr "コミットメントは、どのセグメントを復号するよりも前に、一定時間で比べます。nonce の接頭辞はありません。"
 
 #: docs/envelope/format.md
 msgid "**Payload.** Each segment is written as"
-msgstr ""
+msgstr "**ペイロード。** 各セグメントは、次のように書かれます。"
 
 #: docs/envelope/format.md
 msgid "**nonce**: 96 random bits that OpenSSL makes inside its provider when it encrypts, and that the writer reads back. The writer never gives one;"
-msgstr ""
+msgstr "**nonce**: OpenSSL が暗号化のときにプロバイダーの内部で作り、書き込む側が読み出す、ランダムな 96 ビット。書き込む側が指定することは決してありません。"
 
 #: docs/envelope/format.md
 msgid "**additional data**, 113 bytes:"
-msgstr ""
+msgstr "**追加認証データ**、113 バイト:"
 
 #: docs/envelope/format.md
 msgid "SHA-256 of the context"
-msgstr ""
+msgstr "コンテキストの SHA-256"
 
 #: docs/envelope/format.md
 msgid "The number of the segment, from 0"
-msgstr ""
+msgstr "0 から数えたセグメントの番号"
 
 #: docs/envelope/format.md
 msgid "1 for the last segment, 0 for any other"
-msgstr ""
+msgstr "最後のセグメントなら 1、ほかは 0"
 
 #: docs/envelope/format.md
 msgid "**How the data is cut**, with S the segment size. There is one way only:"
-msgstr ""
+msgstr "**データの区切り方**。S はセグメントサイズです。方法は 1 つだけです。"
 
 #: docs/envelope/format.md
 msgid "no data is one segment of 0 bytes;"
-msgstr ""
+msgstr "データがなければ、0 バイトのセグメントが 1 つです。"
 
 #: docs/envelope/format.md
 msgid "otherwise every segment but the last has exactly S bytes, and the last has 1 to S. Data that is a multiple of S ends in a full segment, not in an empty one;"
-msgstr ""
+msgstr "データがあれば、最後を除くすべてのセグメントはちょうど S バイトで、最後は 1 から S バイトです。S の倍数のデータは、空のセグメントではなく、満杯のセグメントで終わります。"
 
 #: docs/envelope/format.md
 msgid "at most 2^32 segments."
-msgstr ""
+msgstr "最大 2^32 セグメントです。"
 
 #: docs/envelope/format.md
 msgid "Bytes of data, S = 16"
-msgstr ""
+msgstr "データのバイト数、S = 16"
 
 #: docs/envelope/format.md
 msgid "Segments"
-msgstr ""
+msgstr "セグメント"
 
 #: docs/envelope/format.md
 msgid "Bytes of the payload"
-msgstr ""
+msgstr "ペイロードのバイト数"
 
 #: docs/envelope/format.md
 msgid "**Reading.** The end mark and the number are not written: the reader counts, and finds which segment is the last."
-msgstr ""
+msgstr "**読み取り。** 終わりの印と番号は書かれていません。読み取る側が数え、どのセグメントが最後かを判断します。"
 
 #: docs/envelope/format.md
 msgid "It gathers S + 28 bytes, or less if the data ends there. A short read is not the end; an error of reading is an error, not the end."
-msgstr ""
+msgstr "S + 28 バイト、データがそこで終わればそれより少ないバイト数を集めます。短い読み取りは終わりではありません。読み取りのエラーは、終わりではなくエラーです。"
 
 #: docs/envelope/format.md
 msgid "It reads the next one before it decrypts this one. If there is none, this is the last."
-msgstr ""
+msgstr "このセグメントを復号する前に、次のものを読み取ります。次がなければ、これが最後です。"
 
 #: docs/envelope/format.md
 msgid "The end of what it is given is the end of the sealed data."
-msgstr ""
+msgstr "渡されたものの終わりが、シールしたデータの終わりです。"
 
 #: docs/envelope/format.md
 msgid "A segment of less than 28 bytes, and an empty last segment that is not the only one, are refused, the second even if its tag is right."
-msgstr ""
+msgstr "28 バイト未満のセグメントと、唯一のセグメントではない空の最後のセグメントは拒否されます。後者は、タグが正しくても拒否されます。"
 
 #: docs/envelope/format.md
 msgid "A failure at any point means that all that was given out before has to be thrown away."
-msgstr ""
+msgstr "どの時点で失敗しても、それまでに出力したものは、すべて破棄しなければなりません。"
 
 #: docs/envelope/format.md
 msgid "A segment moved, repeated or lost"
-msgstr ""
+msgstr "セグメントの移動、繰り返し、欠落"
 
 #: docs/envelope/format.md
 msgid "The number the reader expects is not the one in its additional data."
-msgstr ""
+msgstr "読み取る側が想定する番号が、その追加認証データのものと異なります。"
 
 #: docs/envelope/format.md
 msgid "The segment that is now last was sealed with the mark 0, and is read with 1."
-msgstr ""
+msgstr "新たに最後になったセグメントは、印 0 でシールされていて、1 で読み取られます。"
 
 #: docs/envelope/format.md
 msgid "Data cut inside a segment"
-msgstr ""
+msgstr "セグメントの途中で切り詰められたデータ"
 
 #: docs/envelope/format.md
 msgid "Its tag, or it is shorter than 28 bytes."
-msgstr ""
+msgstr "そのタグ、または 28 バイトより短いこと。"
 
 #: docs/envelope/format.md
 msgid "The segment sealed as last is read as not last, or its tag fails."
-msgstr ""
+msgstr "最後としてシールしたセグメントが、最後でないものとして読み取られるか、そのタグが失敗します。"
 
 #: docs/envelope/format.md
 msgid "A nonce changed, or two exchanged"
-msgstr ""
+msgstr "nonce の変更、または 2 つの nonce の入れ替え"
 
 #: docs/envelope/format.md
 msgid "The tag. A nonce is not a secret."
-msgstr ""
+msgstr "タグ。nonce はシークレットではありません。"
 
 #: docs/envelope/format.md
 msgid "A segment of other sealed data, also with the same data key and context"
-msgstr ""
+msgstr "シールした別のデータのセグメント。データ鍵とコンテキストが同じ場合も含む"
 
 #: docs/envelope/format.md
 msgid "Another salt: another key, and another fixed part."
-msgstr ""
+msgstr "ソルトが異なるので、鍵も固定部分も異なります。"
 
 #: docs/envelope/format.md
 msgid "The suite byte changed"
-msgstr ""
+msgstr "スイートのバイトの変更"
 
 #: docs/envelope/format.md
 msgid "The KMS's tag, and the commitment."
-msgstr ""
+msgstr "KMS のタグと、コミットメント。"
 
 #: docs/envelope/format.md
 msgid "Test vectors"
-msgstr ""
+msgstr "テストベクトル"
 
 #: docs/envelope/format.md
 msgid "[`vectors/`](1) holds sealed data with its data key, salt, context and plaintext, written by the test `write_vectors` of `crates/kmipkit/src/envelope.rs` with fixed salts and keys, so that they are the same each time:"
-msgstr ""
+msgstr "[`vectors/`](1) には、シールしたデータと、そのデータ鍵、ソルト、コンテキスト、平文があります。`crates/kmipkit/src/envelope.rs` のテスト `write_vectors` が、固定のソルトと鍵で書くので、毎回同じになります。"
 
 #: docs/envelope/format.md
 msgid "`valid <file> <segment size> <data key> <salt> <context> <plaintext>` (hexadecimal; `-` is empty): data of 0, 1, 15, 16, 17, 48 and 52 bytes in segments of 16, and 52 bytes in segments of 64 KiB. Their KMS key is `vector-kms-key`, and their key part has a stand-in IV, tag and wrapped key: the data key is given instead."
-msgstr ""
+msgstr "`valid <file> <segment size> <data key> <salt> <context> <plaintext>`（16 進数、`-` は空）: 16 バイトのセグメントで 0、1、15、16、17、48、52 バイトのデータと、64 KiB のセグメントで 52 バイトのデータ。KMS の鍵は `vector-kms-key` で、鍵の部分には、仮の IV、タグ、ラップされた鍵が入っています。代わりに、データ鍵が示されています。"
 
 #: docs/envelope/format.md
 msgid "`invalid <file> <what>`: a magic, a version, a suite, flags, a segment size, a method, an identifier length, an identifier with a zero byte or a tag length that are refused, a header cut short, and a header with no payload."
-msgstr ""
+msgstr "`invalid <file> <what>`: 拒否されるマジック、バージョン、スイート、フラグ、セグメントサイズ、方式、識別子の長さ、ゼロバイトを含む識別子、タグの長さと、途中で切れたヘッダー、ペイロードのないヘッダー。"
 
 #: docs/envelope/format.md
 msgid "The vectors of suite 2 are in [`vectors/suite-2/`](1), written by the same test with fixed keys, salts and nonces. Their key part is real: the data key is encrypted with the KMS key of the first line, so a server that has it opens them."
-msgstr ""
+msgstr "スイート 2 のベクトルは [`vectors/suite-2/`](1) にあり、同じテストが、固定の鍵、ソルト、nonce で書きます。鍵の部分は実際のものです。データ鍵は、1 行目の KMS の鍵で暗号化されているので、その鍵を持つサーバーで開けます。"
 
 #: docs/envelope/format.md
 msgid "`kms-key <identifier> <key>`: that KMS key, AES of 256 bits. It is not a secret;"
-msgstr ""
+msgstr "`kms-key <identifier> <key>`: その KMS の鍵、256 ビットの AES。シークレットではありません。"
 
 #: docs/envelope/format.md
 msgid "`valid <file> <segment size> <data key> <salt> <context> <plaintext>`: as above. Data of the lengths of the table, in segments of 16, and more in segments of another size;"
-msgstr ""
+msgstr "`valid <file> <segment size> <data key> <salt> <context> <plaintext>`: 上と同じ。表の長さのデータを 16 バイトのセグメントで示し、別のサイズのセグメントのものもあります。"
 
 #: docs/envelope/format.md
 msgid "`changed <file> <context> <what>`: sealed data with a change that only opening finds: a segment moved, lost, repeated, cut, or of other data, a changed nonce, end mark, tag, suite or salt;"
-msgstr ""
+msgstr "`changed <file> <context> <what>`: 開封して初めて見つかる変更を加えた、シールしたデータ。移動、欠落、繰り返し、切り詰めのあるセグメント、別のデータのセグメント、変更された nonce、終わりの印、タグ、スイート、ソルトです。"
 
 #: docs/envelope/format.md
 msgid "`invalid <file> <context> <what>`: a payload that cannot be cut as the format says, which `info` refuses too. The context is the right one: it is not why opening fails."
-msgstr ""
+msgstr "`invalid <file> <context> <what>`: 形式が定めるとおりに区切れないペイロード。`info` も拒否します。コンテキストは正しいもので、開封が失敗する理由ではありません。"
 
 #: docs/envelope/format.md
 msgid "The tests of every language open them against a test server that has that KMS key: the valid ones give their data, and the others fail with the kind `Integrity`. OpenSSL makes the nonces of suite 2, so sealing does not give the same bytes twice."
-msgstr ""
+msgstr "各言語のテストは、その KMS の鍵を持つテストサーバーに対して、これらを開きます。正しいものからはそのデータが得られ、ほかのものは種類 `Integrity` で失敗します。スイート 2 の nonce は OpenSSL が作るので、2 回シールしても同じバイト列にはなりません。"
 
 #: docs/envelope/format.md
 msgid "In suite 1, the Rust tests seal each valid vector again from its data key and salt and get the same bytes, and open it; the tests of every language read each file's `info` and check what it says, and that the invalid ones are refused with the kind `Integrity`."
-msgstr ""
+msgstr "スイート 1 では、Rust のテストが、正しい各ベクトルをそのデータ鍵とソルトでシールし直して同じバイト列になることを確認し、それを開きます。各言語のテストは、各ファイルの `info` を読み取り、その内容と、正しくないものが種類 `Integrity` で拒否されることを検査します。"
 
 #: docs/field-encryption.md
 msgid "Encrypted columns of a database"
-msgstr ""
+msgstr "データベースの暗号化列"
 
 #: docs/field-encryption.md
 msgid "From 1.2.0 on. Mark a column in the program: it is sealed when it is written and opened when it is read, and the database, its backups and its administrators see only sealed bytes. It is the [envelope](1) put where each language's database library converts values, with the envelope and the pool the program already has."
-msgstr ""
+msgstr "1.2.0 以降。プログラムで列に印を付けると、書き込むときにシールされ、読み取るときに開かれます。データベース、そのバックアップ、その管理者が見るのは、シールしたバイト列だけです。これは、各言語のデータベースライブラリが値を変換するところに[エンベロープ](1)を組み込んだもので、プログラムがすでに持っているエンベロープとプールを使います。"
 
 #: docs/field-encryption.md
 msgid "What it plugs into"
-msgstr ""
+msgstr "組み込み先"
 
 #: docs/field-encryption.md
 msgid "In"
-msgstr ""
+msgstr "場所"
 
 #: docs/field-encryption.md
 msgid "JPA: an `AttributeConverter` for `String` and `byte[]`"
-msgstr ""
+msgstr "JPA: `String` と `byte[]` のための `AttributeConverter`"
 
 #: docs/field-encryption.md
 msgid "the [Spring Boot starter](1), usable without Spring"
-msgstr ""
+msgstr "[Spring Boot スターター](1)。Spring なしでも使える"
 
 #: docs/field-encryption.md
 msgid "Entity Framework Core: `.IsEncryptedWithKmip(...)`"
-msgstr ""
+msgstr "Entity Framework Core: `.IsEncryptedWithKmip(...)`"
 
 #: docs/field-encryption.md
 msgid "SQLAlchemy: the types `EncryptedString` and `EncryptedBytes`"
-msgstr ""
+msgstr "SQLAlchemy: 型 `EncryptedString` と `EncryptedBytes`"
 
 #: docs/field-encryption.md
 msgid "`database/sql`: `sqlfield.Column`, with any driver"
-msgstr ""
+msgstr "`database/sql`: 任意のドライバーで使える `sqlfield.Column`"
 
 #: docs/field-encryption.md
 msgid "the module, package `sqlfield`"
-msgstr ""
+msgstr "モジュールのパッケージ `sqlfield`"
 
 #: docs/field-encryption.md
 msgid "Any library: the classes `EncryptedString` and `EncryptedBytes`, whose `seal` and `open` are awaited around the query"
-msgstr ""
+msgstr "任意のライブラリ: クラス `EncryptedString` と `EncryptedBytes`。その `seal` と `open` を、クエリの前後で await する"
 
 #: docs/field-encryption.md
 msgid "the package `kmipkit`"
-msgstr ""
+msgstr "パッケージ `kmipkit`"
 
 #: docs/field-encryption.md
 msgid "[Rust](1), [C](2), [C++](3)"
-msgstr ""
+msgstr "[Rust](1)、[C](2)、[C++](3)"
 
 #: docs/field-encryption.md
 msgid "Nothing: a few lines around `seal` and `open`"
-msgstr ""
+msgstr "なし: `seal` と `open` の前後に数行書く"
 
 #: docs/field-encryption.md
 msgid "the page shows them"
-msgstr ""
+msgstr "コードはそのページにある"
 
 #: docs/field-encryption.md
 msgid "None adds a dependency to a program that does not use it. Why it is made so: [decision 0049](1)."
-msgstr ""
+msgstr "使わないプログラムに依存関係を加えるものは、1 つもありません。このようにした理由: [決定記録 0049](1)。"
 
 #: docs/field-encryption.md
 msgid "The context: which column a value belongs to"
-msgstr ""
+msgstr "コンテキスト: 値がどの列のものか"
 
 #: docs/field-encryption.md
 msgid "Each column is given a context, by custom `table.column`: `customers.iban`. It is not stored. A value copied to a column with another context does not open there: the read fails with the kind `Integrity`."
-msgstr ""
+msgstr "各列にコンテキストを指定します。慣習では `table.column` で、たとえば `customers.iban` です。保存はされません。コンテキストの異なる列にコピーした値は、そこでは開けず、読み取りは種類 `Integrity` で失敗します。"
 
 #: docs/field-encryption.md
 msgid "**Choose it once.** What was sealed under a context opens only under it. Renaming the table or the column later is fine, as long as the context in the program stays as it was."
-msgstr ""
+msgstr "**一度決めたら変えないでください。** あるコンテキストでシールしたものは、そのコンテキストでしか開けません。後からテーブルや列の名前を変えても、プログラムの中のコンテキストが元のままであれば問題ありません。"
 
 #: docs/field-encryption.md
 msgid "**It does not name the row.** A JPA, EF Core or SQLAlchemy converter is not told which row it converts for, so who can write to the database can copy the sealed IBAN of one customer to another, and it opens. Where that matters, put the row's key in the context too (`customers.iban.42`): in Go with a `Column` for each row, in the other languages with the envelope directly, before the value reaches the ORM."
-msgstr ""
+msgstr "**行は示しません。** JPA、EF Core、SQLAlchemy のコンバーターには、どの行を変換しているかが伝えられません。そのため、データベースに書き込める人は、ある顧客のシールした IBAN を別の顧客にコピーでき、それは開けてしまいます。それが問題になる場合は、行のキーもコンテキストに入れてください（`customers.iban.42`）。Go では行ごとの `Column` で、ほかの言語では、値が ORM に届く前に、エンベロープを直接使って行います。"
 
 #: docs/field-encryption.md
 msgid "What is stored"
-msgstr ""
+msgstr "保存されるもの"
 
 #: docs/field-encryption.md
 msgid "In the program"
-msgstr ""
+msgstr "プログラムの中"
 
 #: docs/field-encryption.md
 msgid "In the column"
-msgstr ""
+msgstr "列の中"
 
 #: docs/field-encryption.md
 msgid "The sealed bytes in base64: a text column (`TEXT`, `VARCHAR`)"
-msgstr ""
+msgstr "シールしたバイト列の base64: テキスト列（`TEXT`、`VARCHAR`）"
 
 #: docs/field-encryption.md
 msgid "4/3 of the value's UTF-8 bytes plus about 200: an IBAN takes about 300 characters"
-msgstr ""
+msgstr "値の UTF-8 のバイト数の 4/3 に約 200 を加えたもの: IBAN は約 300 文字になる"
 
 #: docs/field-encryption.md
 msgid "The sealed bytes: a binary column (`BYTEA`, `VARBINARY`, `BLOB`)"
-msgstr ""
+msgstr "シールしたバイト列: バイナリ列（`BYTEA`、`VARBINARY`、`BLOB`）"
 
 #: docs/field-encryption.md
 msgid "The value plus about 200 bytes (more if the KMS key's identifier is longer than a UUID)"
-msgstr ""
+msgstr "値に約 200 バイトを加えたもの（KMS の鍵の識別子が UUID より長ければ、さらに増える）"
 
 #: docs/field-encryption.md
 msgid "Make the column long enough: a value cut short by the database never opens again."
-msgstr ""
+msgstr "列の長さを十分に取ってください。データベースが切り詰めた値は、二度と開けません。"
 
 #: docs/field-encryption.md
 msgid "**NULL is not sealed**: the database shows which rows have no value. An empty text is sealed as any other."
-msgstr ""
+msgstr "**NULL はシールされません**: どの行に値がないかは、データベースからわかります。空のテキストは、ほかと同じようにシールされます。"
 
 #: docs/field-encryption.md
 msgid "An envelope that seals with [suite 2](1) (from 1.5.0 on) takes 12 bytes more for a value of up to 64 KiB: 16 characters in base64."
-msgstr ""
+msgstr "[スイート 2](1)（1.5.0 以降）でシールするエンベロープでは、64 KiB までの値で 12 バイト増えます。base64 では 16 文字です。"
 
 #: docs/field-encryption.md
 msgid "The length of a sealed value tells the length of the value."
-msgstr ""
+msgstr "シールした値の長さから、値の長さがわかります。"
 
 #: docs/field-encryption.md
 msgid "The five languages store the same: what a Java service wrote, a Go one reads, with the same context and KMS key."
-msgstr ""
+msgstr "5 つの言語が保存するものは同じです。Java のサービスが書いたものを、同じコンテキストと KMS の鍵を使う Go のサービスが読み取れます。"
 
 #: docs/field-encryption.md
 msgid "**A text is Unicode, sealed as UTF-8.** What UTF-8 cannot hold (half a surrogate pair in Java, C#, Python and Node.js, a Go string of other bytes) is refused with an error in the five languages, before the KMS is called. Nothing is replaced in silence. Seal other bytes as bytes."
-msgstr ""
+msgstr "**テキストは Unicode で、UTF-8 としてシールします。** UTF-8 で表せないもの（Java、C#、Python、Node.js ではサロゲートペアの片方、Go ではほかのバイト列の文字列）は、5 つのどの言語でも、KMS を呼び出す前にエラーで拒否されます。何かが黙って置き換えられることはありません。ほかのバイト列は、バイト列としてシールしてください。"
 
 #: docs/field-encryption.md
 msgid "No search, no order, no unique"
-msgstr ""
+msgstr "検索、並べ替え、一意制約は使えない"
 
 #: docs/field-encryption.md
 msgid "Two sealings of the same value are different bytes, on purpose: equal values would otherwise be seen as equal. So the database cannot compare them. A query such as `WHERE iban = ?` seals the parameter again and **finds nothing, without an error**; `ORDER BY`, `LIKE`, joins, unique constraints and indexes on the column are of no use either. Find the row by another column. There is no deterministic mode."
-msgstr ""
+msgstr "同じ値を 2 回シールすると、意図して、異なるバイト列になります。そうしなければ、等しい値が等しいとわかってしまうためです。そのため、データベースは比べられません。`WHERE iban = ?` のようなクエリは、パラメーターをシールし直し、**エラーなしで、何も見つけません**。その列に対する `ORDER BY`、`LIKE`、結合、一意制約、インデックスも役に立ちません。行は別の列で検索してください。決定的なモードはありません。"
 
 #: docs/field-encryption.md
 msgid "**To find a row by the exact value**, from 1.3.0 on, give the column a second one with a keyed fingerprint of the value: a [blind index](1). It shows which rows have equal values, so it is not for every column: that page starts with what it reveals."
-msgstr ""
+msgstr "**完全に一致する値で行を検索するには**、1.3.0 以降、その列に、値の鍵付きフィンガープリントを入れる 2 つ目の列を加えます: [ブラインドインデックス](1)。どの行の値が等しいかがわかってしまうので、すべての列に向くわけではありません。そのページは、何が明らかになるかの説明から始まります。"
 
 #: docs/field-encryption.md
 msgid "How many calls to the KMS"
-msgstr ""
+msgstr "KMS の呼び出しの回数"
 
 #: docs/field-encryption.md
 msgid "One *Encrypt* for each value written and one *Decrypt* for each value read: a list of 100 customers is 100 calls. For more than a few, let the envelope [reuse a data key and cache the opened ones](1); each page shows it. A revoked KMS key then still works for the time you give it, and rewrapped values are one call each again, the first time. Select the encrypted column only where it is needed, and remember that with the KMS out of reach those columns are neither written nor read."
-msgstr ""
+msgstr "書き込む値ごとに 1 回の *Encrypt*、読み取る値ごとに 1 回の *Decrypt* です。100 人の顧客の一覧は、100 回の呼び出しになります。数個より多い場合は、エンベロープに[データ鍵を再利用させ、開いたものをキャッシュさせてください](1)。各ページで説明しています。その場合、失効させた KMS の鍵も、指定した時間の間はまだ機能します。また、再ラップした値は、最初の 1 回は再び値ごとに 1 回の呼び出しになります。暗号化列は必要なところでだけ選択してください。KMS に到達できない間は、これらの列の書き込みも読み取りもできないことに注意してください。"
 
 #: docs/field-encryption.md
 msgid "Encrypting a column that already has data"
-msgstr ""
+msgstr "すでにデータのある列を暗号化する"
 
 #: docs/field-encryption.md
 msgid "The converters open everything they read: a value in clear fails as not sealed data. Add a new column, copy each value to it through the program (which seals it), and drop the old one when every row is copied. The old values stay in the backups made before."
-msgstr ""
+msgstr "コンバーターは、読み取るものをすべて開こうとします。平文の値は、シールしたデータではないものとして失敗します。新しい列を追加し、プログラムを通して各値をそこにコピーし（プログラムがシールします）、すべての行をコピーしたら古い列を削除してください。古い値は、それ以前に取ったバックアップに残ります。"
 
 #: docs/field-encryption.md
 msgid "[As for any sealed data](1): the envelope gets the new key and accepts the old one, so new values are sealed with the new key and old ones still open. Then move the stored values, whose data is not decrypted nor their context needed. For each row:"
-msgstr ""
+msgstr "[シールしたほかのデータ](1)と同じです。エンベロープに新しい鍵を指定し、古い鍵を受け入れさせると、新しい値は新しい鍵でシールされ、古い値も開けます。その後、保存されている値を移します。データは復号されず、コンテキストも必要ありません。各行について、次のことを行います。"
 
 #: docs/field-encryption.md
 msgid "Read the column as it is stored, without the converter (decode the base64 of a text column)."
-msgstr ""
+msgstr "コンバーターを使わずに、保存されているままの列を読み取ります（テキスト列では base64 をデコードします）。"
 
 #: docs/field-encryption.md
 msgid "Skip it if `info` says it is already under the new key. This is why the walk can stop and start again."
-msgstr ""
+msgstr "`info` が、すでに新しい鍵のものだと示せば、飛ばします。これにより、処理を止めて再開できます。"
 
 #: docs/field-encryption.md
 msgid "`rewrap` it, and write it back **only if the column still holds what was read**: `UPDATE customers SET iban = :new WHERE id = :id AND iban = :old`. A value the program wrote meanwhile is then not overwritten; if an older copy of the program sealed it with the old key, the next walk finds it."
-msgstr ""
+msgstr "`rewrap` し、**列が、読み取ったものをまだ保持している場合に限り**、書き戻します: `UPDATE customers SET iban = :new WHERE id = :id AND iban = :old`。こうすれば、その間にプログラムが書いた値を上書きしません。プログラムの古いコピーがそれを古い鍵でシールしていた場合は、次の処理で見つかります。"
 
 #: docs/field-encryption.md
 msgid "Walk the table in batches by its primary key, with no transaction open while the KMS answers (it would keep the rows locked), and stop accepting the old key when a walk finds nothing to move. Java, C#, Python, Go and Node.js show the code in their page."
-msgstr ""
+msgstr "主キーでテーブルを少しずつたどります。KMS の応答を待つ間、トランザクションを開いたままにしないでください（行がロックされたままになります）。たどっても移すものが見つからなくなったら、古い鍵の受け入れをやめます。Java、C#、Python、Go、Node.js のコードは、それぞれのページにあります。"
 
 #: docs/field-encryption.md
 msgid "The value was changed or comes from another column, or it is not sealed data"
-msgstr ""
+msgstr "値が変更された、別の列から来た、またはシールしたデータではない"
 
 #: docs/field-encryption.md
 msgid "It is under a KMS key the envelope does not accept"
-msgstr ""
+msgstr "エンベロープが受け入れない KMS の鍵のもの"
 
 #: docs/field-encryption.md
 msgid "The KMS refused, or cannot be reached"
-msgstr ""
+msgstr "KMS が拒否した、または到達できない"
 
 #: docs/field-encryption.md
 msgid "No error of the adapters has the clear value, or a part of it, in the five languages. One of the KMS or of the pool is KMIPKit's own, and in Go it also says the column. A text that is not valid Unicode, when it is written or when what was sealed is read, is an error with the column and nothing of the text."
-msgstr ""
+msgstr "5 つのどの言語でも、アダプターのエラーに平文の値やその一部が含まれることはありません。KMS またはプールのエラーは KMIPKit 自身のもので、Go では列も示します。書き込むとき、またはシールしたものを読み取るときに、テキストが正しい Unicode でなければ、列を示すエラーになり、テキストの内容は示しません。"
 
 #: docs/field-encryption.md
 msgid "A text column whose content is not base64 fails without a request to the KMS: `IllegalArgumentException` in Java, `FormatException` in C#, `binascii.Error` in Python, `RangeError` in Node.js and an error in Go. An ORM may wrap any of these in an exception of its own: look at its cause."
-msgstr ""
+msgstr "内容が base64 でないテキスト列は、KMS へのリクエストなしに失敗します: Java では `IllegalArgumentException`、C# では `FormatException`、Python では `binascii.Error`、Node.js では `RangeError`、Go ではエラーです。ORM は、これらを独自の例外で包むことがあります。その原因を確認してください。"
 
 #: docs/blind-index.md
 msgid "Searching an encrypted column by its exact value"
-msgstr ""
+msgstr "暗号化列を、完全に一致する値で検索する"
 
 #: docs/blind-index.md
 msgid "From 1.3.0 on. A query by an [encrypted column](1) finds nothing, because each sealing of a value is different. A *blind index* is a second column beside it, with a **fingerprint** of the value: a keyed hash (HMAC-SHA-256) that is always the same for the same value. The program stores it when it writes the value, and looks for it in its queries:"
-msgstr ""
+msgstr "1.3.0 以降。[暗号化列](1)によるクエリでは、何も見つかりません。値をシールした結果が毎回異なるためです。*ブラインドインデックス* は、その隣の 2 つ目の列で、値の**フィンガープリント**を入れます。同じ値に対して常に同じになる、鍵付きハッシュ（HMAC-SHA-256）です。プログラムは、値を書き込むときにこれを保存し、クエリではこれを検索します。"
 
 #: docs/blind-index.md
 msgid "The fingerprint does not give the value back, and without its key nobody can compute the one of a guess. **But it is not encryption: read the next part before you use it.**"
-msgstr ""
+msgstr "フィンガープリントから値は得られず、鍵がなければ、推測した値のフィンガープリントを計算することもできません。**ただし、暗号化ではありません。使う前に、次の節を読んでください。**"
 
 #: docs/blind-index.md
 msgid "How a column gets one"
-msgstr ""
+msgstr "列への追加方法"
 
 #: docs/blind-index.md
 msgid "[Java, JPA](1)"
-msgstr ""
+msgstr "[Java、JPA](1)"
 
 #: docs/blind-index.md
 msgid "`KmipFieldEncryption.index(\"customers.iban\").fingerprint(...)` in a callback of the entity"
-msgstr ""
+msgstr "エンティティのコールバックで `KmipFieldEncryption.index(\"customers.iban\").fingerprint(...)`"
 
 #: docs/blind-index.md
 msgid "[C#, Entity Framework Core](1)"
-msgstr ""
+msgstr "[C#、Entity Framework Core](1)"
 
 #: docs/blind-index.md
 msgid "[Python, SQLAlchemy](1)"
-msgstr ""
+msgstr "[Python、SQLAlchemy](1)"
 
 #: docs/blind-index.md
 msgid "[Go, `database/sql`](1)"
-msgstr ""
+msgstr "[Go、`database/sql`](1)"
 
 #: docs/blind-index.md
 msgid "`ibans.fingerprint(...)` beside `iban.seal(...)`, in the query: there is no adapter"
-msgstr ""
+msgstr "クエリの中で、`iban.seal(...)` の隣に `ibans.fingerprint(...)`: アダプターはない"
 
 #: docs/blind-index.md
 msgid "[Rust](1), [C](2), [C++](3), and each language without its adapter"
-msgstr ""
+msgstr "[Rust](1)、[C](2)、[C++](3)、およびアダプターを使わない各言語"
 
 #: docs/blind-index.md
 msgid "`BlindIndex`: a fingerprint of bytes"
-msgstr ""
+msgstr "`BlindIndex`: バイト列のフィンガープリント"
 
 #: docs/blind-index.md
 msgid "Why it is made so: [decision 0056](1)."
-msgstr ""
+msgstr "このようにした理由: [決定記録 0056](1)。"
 
 #: docs/blind-index.md
 msgid "What it reveals"
-msgstr ""
+msgstr "明らかになること"
 
 #: docs/blind-index.md
 msgid "**Equal values are seen as equal.** Whoever can read the table (an administrator, a stolen backup) sees which rows have the same value and how many times each value appears, without any key."
-msgstr ""
+msgstr "**等しい値は、等しいことがわかります。** テーブルを読める人（管理者、盗まれたバックアップを持つ人）は、鍵がなくても、どの行の値が同じかと、それぞれの値が何回現れるかを知ることができます。"
 
 #: docs/blind-index.md
 msgid "Who"
-msgstr ""
+msgstr "誰が"
 
 #: docs/blind-index.md
 msgid "What they learn"
-msgstr ""
+msgstr "何を知るか"
 
 #: docs/blind-index.md
 msgid "**Has the table**"
-msgstr ""
+msgstr "**テーブルを持っている**"
 
 #: docs/blind-index.md
 msgid "Which rows share a value, and how often each value appears. If they know how often each real value is expected (surnames, cities, diagnoses), they match the two lists and **learn values**. The other columns of the rows help them."
-msgstr ""
+msgstr "どの行が値を共有しているかと、それぞれの値が現れる頻度。実際の値の想定される頻度（姓、都市、診断名）を知っていれば、2 つのリストを照合して**値を知ることができます**。行のほかの列も、その助けになります。"
 
 #: docs/blind-index.md
 msgid "**Has the table and can write through your program** (signs up, edits a profile)"
-msgstr ""
+msgstr "**テーブルを持っていて、プログラムを通して書き込める**（登録する、プロフィールを編集する）"
 
 #: docs/blind-index.md
 msgid "They write a guess, look at its fingerprint and find who else has it. One guess each time, no key needed."
-msgstr ""
+msgstr "推測した値を書き込み、そのフィンガープリントを見て、ほかに誰が同じ値を持つかを調べます。1 回に 1 つの推測で、鍵は必要ありません。"
 
 #: docs/blind-index.md
 msgid "**Has the table and the key of the fingerprints** (took it from the memory of the program, or may use the KMS key)"
-msgstr ""
+msgstr "**テーブルと、フィンガープリントの鍵を持っている**（プログラムのメモリから取り出した、または KMS の鍵を使える）"
 
 #: docs/blind-index.md
 msgid "They try every possible value, millions each second. All the phone numbers of a country take minutes; so do dates of birth, postcodes and most document numbers. With the KMS key they can open the column itself, so this adds nothing; with the key of the fingerprints alone, it does."
-msgstr ""
+msgstr "ありうるすべての値を、毎秒数百万個試します。ある国のすべての電話番号でも数分です。生年月日、郵便番号、ほとんどの証明書類の番号も同じです。KMS の鍵があれば、列そのものを開けるので、これによって増えるものはありません。フィンガープリントの鍵だけの場合は、増えます。"
 
 #: docs/blind-index.md
 msgid "**Do not use it** for:"
-msgstr ""
+msgstr "次のものには**使わないでください**。"
 
 #: docs/blind-index.md
 msgid "a column with few possible values: a sex, a yes or no, a country, a postcode, a year, a state of health. Counting is enough to read it;"
-msgstr ""
+msgstr "ありうる値が少ない列: 性別、はいといいえ、国、郵便番号、年、健康状態。数えるだけで読み取れます。"
 
 #: docs/blind-index.md
 msgid "a column where a few values are much more common than the rest;"
-msgstr ""
+msgstr "少数の値が、ほかよりずっと多く現れる列。"
 
 #: docs/blind-index.md
 msgid "a column where knowing that two rows are equal is already the secret (two patients with the same rare diagnosis);"
-msgstr ""
+msgstr "2 つの行が等しいとわかること自体がシークレットである列（同じ珍しい診断名を持つ 2 人の患者）。"
 
 #: docs/blind-index.md
 msgid "a password. That needs a password hash (Argon2id, scrypt), not this."
-msgstr ""
+msgstr "パスワード。必要なのはパスワードハッシュ（Argon2id、scrypt）で、これではありません。"
 
 #: docs/blind-index.md
 msgid "It suits values that are nearly all different and hard to guess from outside: an account number, a document number, an e-mail address, the number of a contract. If you can find the row by another column, do, and have none."
-msgstr ""
+msgstr "向いているのは、ほとんどがそれぞれ異なり、外部から推測しにくい値です。口座番号、証明書類の番号、メールアドレス、契約番号などです。別の列で行を検索できるなら、そうして、ブラインドインデックスは使わないでください。"
 
 #: docs/blind-index.md
 msgid "A row found is a **hint, not a proof**: who can write to the table can copy a fingerprint to another row. If much depends on it (a login, a payment), compare the value of the row, once opened, with the one that was looked for."
-msgstr ""
+msgstr "見つかった行は**手がかりであり、証明ではありません**。テーブルに書き込める人は、フィンガープリントを別の行にコピーできます。重要なこと（ログイン、支払い）がそれに左右される場合は、開いた後の行の値を、検索した値と比べてください。"
 
 #: docs/blind-index.md
 msgid "The fingerprints have a key of their own, 32 random bytes, which encrypts nothing. `new_key` makes it and gives it **sealed by your [envelope](1)**, so it can be kept with the settings of the program or in a table: only the KMS can open it."
-msgstr ""
+msgstr "フィンガープリントには専用の鍵があります。ランダムな 32 バイトで、何も暗号化しません。`new_key` が作り、**自分の[エンベロープ](1)でシールして**渡すので、プログラムの設定やテーブルに保存できます。開けるのは KMS だけです。"
 
 #: docs/blind-index.md
 msgid "**Make it once.** Every program that writes or searches the column needs the same one, in whatever language."
-msgstr ""
+msgstr "**作るのは 1 回だけです。** その列に書き込む、または検索するすべてのプログラムが、どの言語でも、同じ鍵を必要とします。"
 
 #: docs/blind-index.md
 msgid "**Do not lose it.** The values would still open, but nothing would be found until every fingerprint is [computed again](1)."
-msgstr ""
+msgstr "**失わないでください。** 値はそれでも開けますが、すべてのフィンガープリントを[計算し直す](1)まで、何も見つからなくなります。"
 
 #: docs/blind-index.md
 msgid "**Opening it is one *Decrypt*** for each column, when the program starts. After that a fingerprint is computed in memory, in microseconds, and the KMS is not asked. If the KMS key is revoked, a program that is running goes on finding rows, though it opens none; one that starts does not."
-msgstr ""
+msgstr "**開封は 1 回の *Decrypt*** で、列ごとに、プログラムの起動時に行います。その後、フィンガープリントはメモリの中で数マイクロ秒で計算され、KMS には依頼しません。KMS の鍵が失効しても、実行中のプログラムは行を見つけ続けますが、値は開けません。新しく起動したプログラムは、見つけることもできません。"
 
 #: docs/blind-index.md
 msgid "**When the KMS key is rotated**, [`rewrap`](1) the sealed key as any other sealed value. The fingerprints stay as they are."
-msgstr ""
+msgstr "**KMS の鍵をローテーションしたら**、シールしたほかの値と同じように、シールした鍵を [`rewrap`](1) してください。フィンガープリントは変わりません。"
 
 #: docs/blind-index.md
 msgid "Each language makes it with one call. The [command line](1) does it too, since what is sealed is only 32 random bytes with a fixed context (this is for Linux and macOS):"
-msgstr ""
+msgstr "どの言語でも、1 回の呼び出しで作れます。シールするのは、固定のコンテキストを付けたランダムな 32 バイトだけなので、[コマンドライン](1)でも作れます（次の例は Linux と macOS のものです）。"
 
 #: docs/blind-index.md
 msgid "The context: which column it is of"
-msgstr ""
+msgstr "コンテキスト: どの列のものか"
 
 #: docs/blind-index.md
 msgid "An index is opened for one column, by the name given as its context, `customers.iban` by custom. The context goes into every fingerprint, so equal values of two columns do not match. As with sealing, choose it once: under another context nothing is found, **and there is no error**."
-msgstr ""
+msgstr "インデックスは、コンテキストとして指定した名前（慣習では `customers.iban`）で、1 つの列のために開きます。コンテキストはすべてのフィンガープリントに含まれるので、2 つの列の等しい値は一致しません。シールと同じく、一度決めたら変えないでください。別のコンテキストでは何も見つからず、**エラーにもなりません**。"
 
 #: docs/blind-index.md
 msgid "To join two columns by their value, give both the same context, knowing that the equal values of the two then show."
-msgstr ""
+msgstr "2 つの列を値で結合するには、両方に同じコンテキストを指定してください。その場合、2 つの列の等しい値がわかるようになることを理解しておいてください。"
 
 #: docs/blind-index.md
 msgid "Values that must match must be the same bytes"
-msgstr ""
+msgstr "一致するべき値は、同じバイト列でなければならない"
 
 #: docs/blind-index.md
 msgid "`ES91 2100 0418` and `ES9121000418` are two values, and so are `García` and `garcía`. Decide how a value is written (upper case, no spaces, no accents) and apply it in **one function of the program**, both before storing the fingerprint and before looking for it. KMIPKit does not guess: what is the same name or the same number depends on your data."
-msgstr ""
+msgstr "`ES91 2100 0418` と `ES9121000418` は 2 つの別の値で、`García` と `garcía` も同じです。値の書き方（大文字、空白なし、アクセント記号なし）を決め、それを**プログラムの 1 つの関数**で、フィンガープリントを保存する前と検索する前の両方に適用してください。KMIPKit は推測しません。何が同じ名前や同じ番号であるかは、データによって決まります。"
 
 #: docs/blind-index.md
 msgid "Text is fingerprinted as its UTF-8 bytes. Unicode writes some characters in two ways that look the same (`í` as one character, or `i` and an accent): if the text comes from people, normalise it first (NFC is the usual form), which the standard library of Java, C# and Python does, and `golang.org/x/text` in Go."
-msgstr ""
+msgstr "テキストのフィンガープリントは、その UTF-8 のバイト列から作られます。Unicode では、同じに見える文字を 2 通りに書けるものがあります（1 文字の `í`、または `i` とアクセント記号）。人が入力したテキストは、先に正規化してください（普通は NFC です）。Java、C#、Python の標準ライブラリと、Go の `golang.org/x/text` で行えます。"
 
 #: docs/blind-index.md
 msgid "If you store the normalised value too, what is found is what is shown. If you store it as it was typed, seal that, and give the fingerprint the normalised one."
-msgstr ""
+msgstr "正規化した値を保存すれば、見つかるものと表示されるものが同じになります。入力されたとおりに保存する場合は、それをシールし、フィンガープリントには正規化した値を渡してください。"
 
 #: docs/blind-index.md
 msgid "64 hexadecimal digits in lower case, in a text column of that length (`CHAR(64)`, `VARCHAR(64)`), the same in every language: a row a Java service wrote is found by a Go one. Index the column as any other."
-msgstr ""
+msgstr "小文字の 16 進数 64 桁で、その長さのテキスト列（`CHAR(64)`、`VARCHAR(64)`）に入れます。どの言語でも同じです。Java のサービスが書いた行を、Go のサービスが見つけられます。列には、ほかと同じようにインデックスを作成してください。"
 
 #: docs/blind-index.md
 msgid "**NULL stays NULL**, and as always in SQL `= NULL` finds nothing: use `IS NULL`."
-msgstr ""
+msgstr "**NULL は NULL のままです。** SQL では常に、`= NULL` では何も見つかりません。`IS NULL` を使ってください。"
 
 #: docs/blind-index.md
 msgid "**An empty text is a value**, with a fingerprint."
-msgstr ""
+msgstr "**空のテキストは値で**、フィンガープリントがあります。"
 
 #: docs/blind-index.md
 msgid "**A unique index on the column works**: it refuses a second row with the same value. It also tells whoever may insert that the value exists already."
-msgstr ""
+msgstr "**この列では、一意インデックスが機能します**: 同じ値を持つ 2 つ目の行を拒否します。同時に、行を挿入できる人には、その値がすでに存在することが伝わります。"
 
 #: docs/blind-index.md
 msgid "**Only equality.** No `LIKE`, no ranges, no order, no part of a value."
-msgstr ""
+msgstr "**等しいかどうかだけです。** `LIKE`、範囲、並べ替え、値の一部での検索はできません。"
 
 #: docs/blind-index.md
 msgid "A shorter fingerprint"
-msgstr ""
+msgstr "フィンガープリントを短くする"
 
 #: docs/blind-index.md
 msgid "KMIPKit does not cut fingerprints. A shorter one makes different values share it, which blurs who is equal to whom, but does not save a column with few values, and has a price. A program that wants it can store the first digits of the fingerprint (4 digits are 65,536 groups), and then:"
-msgstr ""
+msgstr "KMIPKit は、フィンガープリントを切り詰めません。短くすると、異なる値が同じものを共有し、誰と誰が等しいかがあいまいになりますが、値の少ない列を守れるわけではなく、代償もあります。必要なプログラムは、フィンガープリントの先頭の数桁を保存できます（4 桁で 65,536 グループ）。その場合は、次のようになります。"
 
 #: docs/blind-index.md
 msgid "a query finds rows of other values too: **the program must open each and compare**, one *Decrypt* each;"
-msgstr ""
+msgstr "クエリは、ほかの値の行も見つけます。**プログラムは、それぞれを開いて比べなければなりません**。1 つにつき 1 回の *Decrypt* です。"
 
 #: docs/blind-index.md
 msgid "**a unique index is wrong**: it refuses values that are different."
-msgstr ""
+msgstr "**一意インデックスは誤りになります**: 異なる値を拒否します。"
 
 #: docs/blind-index.md
 msgid "Adding it to a column with data, and changing its key"
-msgstr ""
+msgstr "データのある列への追加、および鍵の変更"
 
 #: docs/blind-index.md
 msgid "Both are the same work. A fingerprint cannot be computed from another one, only from the value: **changing the key is a rebuild**, one *Decrypt* for each row (fewer if the envelope [keeps data keys](1)). It is done without stopping the program, with a new column:"
-msgstr ""
+msgstr "どちらも同じ作業です。フィンガープリントは、別のフィンガープリントからは計算できず、値からしか計算できません。**鍵の変更は再構築になり**、行ごとに 1 回の *Decrypt* が必要です（エンベロープが[データ鍵を保持](1)すれば減ります）。新しい列を使い、プログラムを止めずに行います。"
 
 #: docs/blind-index.md
 msgid "Make the key and add an empty column, `iban_fingerprint_2`, that takes `NULL`."
-msgstr ""
+msgstr "鍵を作り、`NULL` を許す空の列 `iban_fingerprint_2` を追加します。"
 
 #: docs/blind-index.md
 msgid "Deploy the program writing **both** columns, and still searching by the old one (if there was one). Wait until no older copy of the program runs: it would change a value and leave its new fingerprint behind."
-msgstr ""
+msgstr "**両方**の列に書き込み、検索には引き続き（あれば）古い列を使うプログラムをデプロイします。プログラムの古いコピーが動いていない状態になるまで待ちます。古いコピーは、値を変更しても、新しいフィンガープリントを更新しないためです。"
 
 #: docs/blind-index.md
 msgid "Walk the table by its primary key. For each row, read the sealed value as it is stored, open it, compute the new fingerprint and, if the column has another, write it **only if the sealed value is still the one that was read**: `UPDATE customers SET iban_fingerprint_2 = :new WHERE id = :id AND iban = :stored`. Compare every row, not only those with `NULL`. When a walk changes nothing, it is done; it may stop and start again at any point."
-msgstr ""
+msgstr "主キーでテーブルをたどります。各行について、シールした値を保存されているまま読み取り、開き、新しいフィンガープリントを計算します。列にあるものと異なれば、**シールした値が、読み取ったもののままである場合に限り**、書き込みます: `UPDATE customers SET iban_fingerprint_2 = :new WHERE id = :id AND iban = :stored`。`NULL` の行だけでなく、すべての行を比べてください。たどっても何も変わらなくなれば完了です。どこで止めて再開してもかまいません。"
 
 #: docs/blind-index.md
 msgid "Make the unique index, if there is one, and deploy the program searching by the new column, still writing both."
-msgstr ""
+msgstr "必要なら一意インデックスを作り、新しい列で検索し、引き続き両方に書き込むプログラムをデプロイします。"
 
 #: docs/blind-index.md
 msgid "When no copy searches by the old column, stop writing it, drop it, and delete the old key."
-msgstr ""
+msgstr "古い列で検索するコピーがなくなったら、その列への書き込みをやめ、列を削除し、古い鍵を削除します。"
 
 #: docs/blind-index.md
 msgid "Do it when the key may have been seen by someone. The backups made before keep the old fingerprints. There is no need to change it on a calendar, nor when the KMS key is rotated."
-msgstr ""
+msgstr "鍵を誰かに見られた可能性があるときに行ってください。それ以前に取ったバックアップには、古いフィンガープリントが残ります。定期的に変更する必要はなく、KMS の鍵をローテーションしたときも必要ありません。"
 
 #: docs/blind-index.md
 msgid "The page of each adapter shows the walk."
-msgstr ""
+msgstr "処理のコードは、各アダプターのページにあります。"
 
 #: docs/blind-index.md
 msgid "What keeps the fingerprint right"
-msgstr ""
+msgstr "フィンガープリントを正しく保つもの"
 
 #: docs/blind-index.md
 msgid "The fingerprint is a second value that must follow the first. The adapters fill it when an object is saved. **What does not pass through an object must write both columns**: SQL by hand, an update of many rows, an import, another program. A row whose fingerprint was left behind is not found, without an error. The walk above finds and repairs those rows."
-msgstr ""
+msgstr "フィンガープリントは、1 つ目の値に合わせて変わらなければならない 2 つ目の値です。アダプターは、オブジェクトを保存するときにこれを設定します。**オブジェクトを通らないものは、両方の列に書き込まなければなりません**: 手書きの SQL、多くの行の更新、インポート、別のプログラム。フィンガープリントが更新されなかった行は、エラーなしで、見つからなくなります。上の処理は、そのような行を見つけて修復します。"
 
 #: docs/blind-index.md
 msgid "Why the KMS does not compute it"
-msgstr ""
+msgstr "KMS で計算しない理由"
 
 #: docs/blind-index.md
 msgid "The KMS could compute each fingerprint with its *MAC* operation, and the key would never be in the program's memory. It would cost one call for each value written and for **each search**, so nothing would be found with the KMS out of reach, and the KMS would see every value. The program already sees the values and may open all of them, so the key in its memory gives an intruder little more. A program that prefers it can call *MAC* itself (each language's page of the operation) and store the result: it is only another way to fill the column."
-msgstr ""
+msgstr "KMS は、*MAC* 操作でフィンガープリントを計算でき、その場合、鍵がプログラムのメモリに置かれることは決してありません。しかし、書き込む値ごとと**検索ごと**に 1 回の呼び出しが必要になり、KMS に到達できなければ何も見つからず、KMS がすべての値を見ることになります。プログラムはすでに値を見ていて、そのすべてを開けるので、メモリに鍵があっても、侵入者が得るものはほとんど増えません。それでもこの方法を選ぶプログラムは、自分で *MAC* を呼び出して（各言語のその操作のページ）、結果を保存できます。列に値を入れる方法が異なるだけです。"
 
 #: docs/blind-index.md
 msgid "`HMAC-SHA-256(key, n || context || value)`, where `n` is the length of the context in bytes, as 8 bytes, big-endian. It is written in hexadecimal, in lower case. The key is 32 bytes, [sealed](1) with the context `kmipkit blind index key 1`: do not use that context for anything else."
