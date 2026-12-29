@@ -2675,7 +2675,7 @@ msgstr "Cosa è prestato"
 
 #: docs/c/memory.md
 msgid "A function of yours that the library calls receives pointers that are valid only until it returns."
-msgstr "Una tua funzione che chiama la libreria riceve puntatori che sono validi solo finché non ritorna."
+msgstr "Una tua funzione chiamata dalla libreria riceve puntatori che sono validi solo finché non ritorna."
 
 #: docs/c/memory.md
 msgid "Your function"
@@ -8019,7 +8019,7 @@ msgstr "Un programma può controllarlo prima di qualsiasi altra cosa:"
 
 #: docs/c/stability.md
 msgid "A program of ABI *N* runs with a library of ABI *N* that is the release its header came from or newer. On a 32-bit system, which the library is not released for, only with the library of the same release ([why](1)). An older library of the same ABI may lack a function the program calls (the loader refuses to start it) or not know a field it sets ([what it does then](2))."
-msgstr "Un programma dell'ABI *N* funziona con una libreria dell'ABI *N* che sia la release da cui viene il suo header o una più recente. Su un sistema a 32 bit, per cui la libreria non si pubblica, solo con la libreria della stessa release ([perché](1)). A una libreria più vecchia dello stesso ABI può mancare una funzione che chiama il programma (il loader si rifiuta di avviarlo) o può non conoscere un campo che questo imposta ([cosa fa allora](2))."
+msgstr "Un programma dell'ABI *N* funziona con una libreria dell'ABI *N* che sia la release da cui viene il suo header o una più recente. Su un sistema a 32 bit, per cui la libreria non si pubblica, solo con la libreria della stessa release ([perché](1)). A una libreria più vecchia dello stesso ABI può mancare una funzione chiamata dal programma (il loader si rifiuta di avviarlo) o può non conoscere un campo che questo imposta ([cosa fa allora](2))."
 
 #: docs/c/stability.md
 msgid "The installed shared library is named for the ABI: `make install` puts the library in `libkmipkit_c.so.2`, which is also its soname, with `libkmipkit_c.so` as a link to it (on macOS, `libkmipkit_c.2.dylib`). A program linked against it asks the system's loader for `libkmipkit_c.so.2`, so it never gets a library of another ABI; two releases of one ABI replace each other."

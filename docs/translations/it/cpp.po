@@ -451,7 +451,7 @@ msgstr "Più richieste in un solo messaggio: creare una chiave e ottenerla con u
 
 #: bindings/cpp/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](1))"
-msgstr "Cifratura envelope: sigillare qui dei dati con una chiave propria che protegge una chiave del KMS, aprirli, e vedere come si rifiuta un altro contesto ([la guida](1))"
+msgstr "Cifratura envelope: sigillare qui dei dati con una chiave propria protetta da una chiave del KMS, aprirli, e vedere come si rifiuta un altro contesto ([la guida](1))"
 
 #: bindings/cpp/examples/README.md
 msgid "Change the key under encrypted data without the plaintext reaching the program (`Batch::ephemeral`)"
@@ -607,7 +607,7 @@ msgstr "**Un'API C++20**: handle RAII (`Client`, `Pool`, `AsyncPool`, `Listener`
 
 #: bindings/cpp/README.md
 msgid "**Envelope encryption** (from 1.1.0 on): `kmipkit::Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again ([envelope encryption](1))."
-msgstr "**Cifratura envelope** (dalla 1.1.0): `kmipkit::Envelope` sigilla i dati nel programma con una chiave propria che protegge una chiave del KMS, e ruota la chiave del KMS senza cifrare di nuovo i dati ([cifratura envelope](1))."
+msgstr "**Cifratura envelope** (dalla 1.1.0): `kmipkit::Envelope` sigilla i dati nel programma con una chiave propria protetta da una chiave del KMS, e ruota la chiave del KMS senza cifrare di nuovo i dati ([cifratura envelope](1))."
 
 #: bindings/cpp/README.md
 msgid "**From 1.3.0 on**: [the keys of a server moved to another](1), [a key of the KMS taken to a cloud](2), [JSON Web Tokens signed in the KMS](3), [a key of the KMS for a TLS library](4) and [a row found by an encrypted value](5)."
@@ -935,7 +935,7 @@ msgstr "**Una credenziale per l'header di una richiesta** è `CredentialDevice`,
 
 #: docs/cpp/requests.md
 msgid "**Keys and passwords are a `Secret`**, erased when it is destroyed; `wipe()` erases those of a structure before ([secrets](1))."
-msgstr "**Le chiavi e le password sono un `Secret`**, che si cancella quando si distrugge; `wipe()` cancella prima quelli di una struttura ([segreti](1))."
+msgstr "**Le chiavi e le password sono un `Secret`**, che si cancella quando si distrugge; `wipe()` cancella quelli di una struttura prima di allora ([segreti](1))."
 
 #: docs/cpp/requests.md
 msgid "The key inside an object"
@@ -1159,7 +1159,7 @@ msgstr "Parte della [guida di C++](1). Esempi completi: [`encrypt.cpp`](2) e [`s
 
 #: docs/cpp/cryptography.md
 msgid "Every operation on this page executes on the KMIP server; private and symmetric keys do not need to leave the KMS. To encrypt in the program, with a key that a key of the server protects, use the [envelope](1)."
-msgstr "Ogni operazione di questa pagina si esegue nel server KMIP; le chiavi private e simmetriche non hanno bisogno di lasciare il KMS. Per cifrare nel programma, con una chiave che protegge una chiave del server, usa l'[envelope](1)."
+msgstr "Ogni operazione di questa pagina si esegue nel server KMIP; le chiavi private e simmetriche non hanno bisogno di lasciare il KMS. Per cifrare nel programma, con una chiave protetta da una chiave del server, usa l'[envelope](1)."
 
 #: docs/cpp/cryptography.md
 msgid "`enc.data` and `dec.data` are `std::optional<Secret>` so decrypted plaintext is erased from memory automatically when `dec` leaves scope."
@@ -3131,7 +3131,7 @@ msgstr "Gli oggetti si possono distruggere in qualsiasi ordine: un `Client` pres
 
 #: docs/cpp/safety.md
 msgid "A function that the library calls (trace, request hook, transport, handler) cannot use or close the client or connection it runs under: that would wait for itself, so it throws `LibraryError`. So does closing the `Pool` of that client, or waiting in its `get()`. Destroying an object from there is allowed. The functions of an `AsyncPool` (trace, `TraceContext`, request hook, `AsyncTransport`) may use the pool ([change it](1), send a request), but not close it nor another `AsyncPool`, nor wait for an answer; nor may a logger close one, since it may run on the pool's thread. Any other function, such as a trace of a `Client`, may close it. An `AsyncClient` may be closed from any of them, but the request hook that its own `validate_request` or `preview_request` asks. A trace or a request hook replaced on one is destroyed once no request can call it, perhaps on the library's thread."
-msgstr "Una funzione che chiama la libreria (traccia, hook delle richieste, trasporto, handler) non può usare né chiudere il client o la connessione sotto cui si esegue: aspetterebbe sé stessa, quindi lancia `LibraryError`. Lo stesso chiudere il `Pool` di quel client, o aspettare nel suo `get()`. Distruggere un oggetto da lì è permesso. Le funzioni di un `AsyncPool` (traccia, `TraceContext`, hook delle richieste, `AsyncTransport`) possono usare il pool ([cambiarlo](1), inviare una richiesta), ma non chiudere quello né un altro `AsyncPool`, né aspettare una risposta; e nemmeno un logger può chiuderne uno, dato che si può eseguire nel thread del pool. Qualsiasi altra funzione, come una traccia di un `Client`, può chiuderlo. Un `AsyncClient` si può chiudere da una qualsiasi di esse, tranne che dall'hook delle richieste a cui chiede il suo stesso `validate_request` o `preview_request`. Una traccia o un hook delle richieste che si sostituisce in uno si distrugge quando nessuna richiesta può più chiamarlo, forse nel thread della libreria."
+msgstr "Una funzione chiamata dalla libreria (traccia, hook delle richieste, trasporto, handler) non può usare né chiudere il client o la connessione sotto cui si esegue: aspetterebbe sé stessa, quindi lancia `LibraryError`. Lo stesso chiudere il `Pool` di quel client, o aspettare nel suo `get()`. Distruggere un oggetto da lì è permesso. Le funzioni di un `AsyncPool` (traccia, `TraceContext`, hook delle richieste, `AsyncTransport`) possono usare il pool ([cambiarlo](1), inviare una richiesta), ma non chiudere quello né un altro `AsyncPool`, né aspettare una risposta; e nemmeno un logger può chiuderne uno, dato che si può eseguire nel thread del pool. Qualsiasi altra funzione, come una traccia di un `Client`, può chiuderlo. Un `AsyncClient` si può chiudere da una qualsiasi di esse, tranne che dall'hook delle richieste a cui chiede il suo stesso `validate_request` o `preview_request`. Una traccia o un hook delle richieste che si sostituisce in uno si distrugge quando nessuna richiesta può più chiamarlo, forse nel thread della libreria."
 
 #: docs/cpp/safety.md
 msgid "Response structs, `Item` trees, `Attributes`, `BatchResults`, and `Error` objects copy all data into standard C++ containers before returning, so they remain valid after the `Client` or `Pool` that produced them is destroyed."

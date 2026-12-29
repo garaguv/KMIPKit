@@ -5235,7 +5235,7 @@ msgstr "La guida: [Spring Boot](1). L'applicazione di esempio: [`examples/`](2).
 
 #: docs/java/safety.md
 msgid "Part of the [Java guide](1). The binding puts native code inside the JVM. This page is what that means for a program: what must be closed, what the functions the library calls may do, what happens when native code fails, and where secrets are. Threads are in [threads, pools and futures](2)."
-msgstr "Parte della [guida di Java](1). Il binding mette codice nativo dentro la JVM. Questa pagina è cosa significa per un programma: cosa si deve chiudere, cosa possono fare le funzioni che chiama la libreria, cosa succede quando il codice nativo non riesce, e dove sono i segreti. I thread sono in [thread, pool e future](2)."
+msgstr "Parte della [guida di Java](1). Il binding mette codice nativo dentro la JVM. Questa pagina è cosa significa per un programma: cosa si deve chiudere, cosa possono fare le funzioni chiamate dalla libreria, cosa succede quando il codice nativo non riesce, e dove sono i segreti. I thread sono in [thread, pool e future](2)."
 
 #: docs/java/safety.md
 msgid "Native code in the JVM"
