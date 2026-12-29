@@ -674,10 +674,8 @@ msgid "On a key of an HSM"
 msgstr "У ключа из HSM"
 
 #: docs/vendors.md
-#, fuzzy
-#| msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0."
 msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0. The product documents its vendor attributes in [a page of its own](2), which is of its version in development: it also has some that 5.31.0 does not have, or that no request of a client uses, and those are not here."
-msgstr "Строки Cosmian — `verified` в 5.30.0: они прочитаны из его исходного кода на этом теге, а более старые версии не проверялись ([interop.md](1)). Один атрибут производителя, `hsm-label`, помечен `introduced` в 5.31.0."
+msgstr "Строки Cosmian — `verified` в 5.30.0: они прочитаны из его исходного кода на этом теге, а более старые версии не проверялись ([interop.md](1)). Один атрибут производителя, `hsm-label`, помечен `introduced` в 5.31.0. В документации продукта его атрибутам производителя посвящена [отдельная страница](2), и она — о разрабатываемой версии: там есть и такие, которых нет в 5.31.0 или которые не используются ни в одном запросе клиента, а здесь их нет."
 
 #: docs/vendors.md
 msgid "Vendor items are kept at two places: the fields of a response payload and the attributes. A vendor field inside another structure of KMIP (a *Key Block*, for example) is still an unexpected field."
@@ -2192,10 +2190,8 @@ msgid "An object found by its name is the probe's only if the server, asked for 
 msgstr "Объект, найденный по имени, принадлежит зонду, только если сервер на запрос *Name* и *Object Type* этого идентификатора (*Get Attributes*) отвечает в точности тем именем, которое ищут, и никаким другим, и тем типом, который зонд создаёт с этим именем. Если имя или тип другие, их нет, их не удалось прочитать или произошла ошибка, объект не трогается. Для каждого имени проверяется не больше четырёх."
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
 msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, or gives the same ones again when it is asked for the next ones without saying how many there are, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
-msgstr "С каждым именем прогон создаёт один объект. Если оно есть больше чем у одного или *Locate* говорит, что их больше, чем он отдаёт, ни один из найденных не трогается, а об имени сообщается: они могут быть от другого прогона с тем же `--run`."
+msgstr "С каждым именем прогон создаёт один объект. Если оно есть больше чем у одного или *Locate* говорит, что их больше, чем он отдаёт, либо снова отдаёт те же, когда у него просят следующие, и не говорит, сколько их всего, ни один из найденных не трогается, а об имени сообщается: они могут быть от другого прогона с тем же `--run`."
 
 #: docs/probe.md
 msgid "The port of TLS and the port of HTTPS may lead to two servers. An object is destroyed at the port it was made at."
