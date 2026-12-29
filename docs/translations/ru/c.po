@@ -7563,439 +7563,439 @@ msgstr "Что безопасно: потоки, колбэки, закрыти�
 
 #: docs/c/safety.md
 msgid "Part of the [C guide](1). What a program may rely on, and what it may not. The compiler checks none of this in C: these are the rules of the header, and the tests of the library keep them ([how it is tested](2))."
-msgstr ""
+msgstr "Часть [руководства по C](1). На что программа может полагаться, а на что нет. В C ничего из этого компилятор не проверяет: это правила заголовочного файла, и за их соблюдением следят тесты библиотеки ([как она тестируется](2))."
 
 #: docs/c/safety.md
 msgid "One connection, one request at a time: **one thread at a time**. It may be used by one thread and later by another; it must not be used by two at once. The library does not lock it."
-msgstr ""
+msgstr "Одно соединение, по одному запросу: **в каждый момент — один поток**. Им может пользоваться один поток, а позже другой; двум сразу пользоваться им нельзя. Библиотека его не блокирует."
 
 #: docs/c/safety.md
 msgid "Shared. Any thread may call `kmip_pool_get`, `kmip_pool_try_get`, `kmip_pool_size`, `kmip_pool_idle` and `kmip_pool_in_use` at any time. A client it lends is a `kmip_client`: for one thread at a time."
-msgstr ""
+msgstr "Общий. Любой поток может в любое время вызывать `kmip_pool_get`, `kmip_pool_try_get`, `kmip_pool_size`, `kmip_pool_idle` и `kmip_pool_in_use`. Клиент, которого он выдаёт, — это `kmip_client`: в каждый момент для одного потока."
 
 #: docs/c/safety.md
 msgid "Shared. Any thread may give it requests, and [change it](1)."
-msgstr ""
+msgstr "Общий. Любой поток может давать ему запросы и [изменять его](1)."
 
 #: docs/c/safety.md
 msgid "Given back once, from any thread."
-msgstr ""
+msgstr "Возвращается один раз, из любого потока."
 
 #: docs/c/safety.md
 msgid "Shared: several threads may wait in `kmip_listener_accept`."
-msgstr ""
+msgstr "Общий: ждать в `kmip_listener_accept` могут несколько потоков."
 
 #: docs/c/safety.md
 msgid "One thread at a time, but any thread may call `kmip_connection_close`, `kmip_connection_peer` and `kmip_connection_peer_certificate`, also while another is in `kmip_connection_serve` (the last two from 1.3.0 on)."
-msgstr ""
+msgstr "В каждый момент — один поток, но вызывать `kmip_connection_close`, `kmip_connection_peer` и `kmip_connection_peer_certificate` может любой, даже пока другой находится в `kmip_connection_serve` (две последние — начиная с 1.3.0)."
 
 #: docs/c/safety.md
 msgid "Shared, each thread with its own client, once its settings are made: they must not change while another thread uses it. Any thread may call `kmip_envelope_clear_data_keys`."
-msgstr ""
+msgstr "Общий, каждый поток — со своим клиентом, после того как заданы его настройки: пока им пользуется другой поток, менять их нельзя. `kmip_envelope_clear_data_keys` может вызывать любой поток."
 
 #: docs/c/safety.md
 msgid "Shared: they do not change. Each thread signs with its own client."
-msgstr ""
+msgstr "Общие: они не меняются. Каждый поток подписывает со своим клиентом."
 
 #: docs/c/safety.md
 msgid "The two clients of `kmip_transfer`"
-msgstr ""
+msgstr "Два клиента `kmip_transfer`"
 
 #: docs/c/safety.md
 msgid "One thread at a time, as any client: no other thread uses them until it returns."
-msgstr ""
+msgstr "В каждый момент — один поток, как у любого клиента: пока она не вернётся, другие потоки ими не пользуются."
 
 #: docs/c/safety.md
 msgid "One thread at a time. A batch uses its client: while one thread uses the batch, no other uses that client."
-msgstr ""
+msgstr "В каждый момент — один поток. Батч использует своего клиента: пока один поток пользуется батчем, этим клиентом не пользуется никакой другой."
 
 #: docs/c/safety.md
 msgid "One thread at a time while they are being changed. They are plain data with no lock: several threads may read one that nobody changes."
-msgstr ""
+msgstr "Пока их изменяют, — в каждый момент один поток. Это простые данные без блокировки: читать то, что никто не меняет, могут несколько потоков."
 
 #: docs/c/safety.md
 msgid "A response, a `kmip_error`, a `kmip_buffer`"
-msgstr ""
+msgstr "Ответ, `kmip_error`, `kmip_buffer`"
 
 #: docs/c/safety.md
 msgid "Plain data that depends on nothing else: it can be handed to another thread, and freed there."
-msgstr ""
+msgstr "Простые данные, которые ни от чего больше не зависят: их можно передать другому потоку и освободить там."
 
 #: docs/c/safety.md
 msgid "The functions without an object (`kmip_value_name`, `kmip_item_text`, `kmip_vendor_tag`...)"
-msgstr ""
+msgstr "Функции без объекта (`kmip_value_name`, `kmip_item_text`, `kmip_vendor_tag`...)"
 
 #: docs/c/safety.md
 msgid "From any thread."
-msgstr ""
+msgstr "Из любого потока."
 
 #: docs/c/safety.md
 msgid "To use the server from several threads, use a pool, not one client and a mutex: a pool opens more than one connection, and a thread that waits for the server does not hold the others back ([pools](1))."
-msgstr ""
+msgstr "Чтобы работать с сервером из нескольких потоков, используйте пул, а не одного клиента с мьютексом: пул открывает больше одного соединения, и поток, который ждёт сервера, не задерживает остальных ([пулы](1))."
 
 #: docs/c/safety.md
 msgid "There is nothing to initialise before the first call and nothing to clean up after the last: OpenSSL initialises itself, and each asynchronous pool starts and stops a thread of its own. Two parts of a program that both use the library share two things: the logs (`kmip_log_set`) and the server profiles loaded (`kmip_profile_load_file`)."
-msgstr ""
+msgstr "До первого вызова ничего не нужно инициализировать, а после последнего — ничего убирать: OpenSSL инициализирует себя сама, а каждый асинхронный пул запускает и останавливает собственный поток. У двух частей программы, которые обе пользуются библиотекой, общие две вещи: логи (`kmip_log_set`) и загруженные профили серверов (`kmip_profile_load_file`)."
 
 #: docs/c/safety.md
 msgid "The library does not change what the program does with signals. A server that goes away while a request is in flight is `KMIP_STATUS_CONNECTION`, not a `SIGPIPE` (checked on Linux)."
-msgstr ""
+msgstr "Библиотека не меняет того, что программа делает с сигналами. Сервер, который исчезает во время выполнения запроса, — это `KMIP_STATUS_CONNECTION`, а не `SIGPIPE` (проверено в Linux)."
 
 #: docs/c/safety.md
 msgid "Callbacks, and how long they must live"
-msgstr ""
+msgstr "Колбэки и сколько они должны жить"
 
 #: docs/c/safety.md
 msgid "Nine kinds of function of the program are called by the library. For each of them: the function, and the `user` pointer given with it, must stay valid for as long as the table says; what the function is called with is lent, and lives only during the call ([what is lent](1))."
-msgstr ""
+msgstr "Библиотека вызывает функции программы девяти видов. Для каждого: и функция, и переданный с ней указатель `user` должны оставаться действительными столько, сколько говорит таблица; то, с чем вызывается функция, выдано на время и живёт только во время вызова ([что выдаётся на время](1))."
 
 #: docs/c/safety.md
 msgid "Called on"
-msgstr ""
+msgstr "В каком потоке вызывается"
 
 #: docs/c/safety.md
 msgid "Must stay valid until"
-msgstr ""
+msgstr "До каких пор должна оставаться действительной"
 
 #: docs/c/safety.md
 msgid "A trace (`kmip_trace_function`)"
-msgstr ""
+msgstr "Трассировка (`kmip_trace_function`)"
 
 #: docs/c/safety.md
 msgid "The thread that makes the request; with a pool, any of its threads, perhaps several at once; with an asynchronous pool, the pool's thread."
-msgstr ""
+msgstr "Поток, который делает запрос; с пулом — любой из его потоков, возможно, несколько сразу; с асинхронным пулом — поток пула."
 
 #: docs/c/safety.md
 msgid "The client or the pool is freed. For a client of a pool changed with `kmip_client_set_trace`: until `kmip_client_free` returns. For one replaced with `kmip_async_pool_set_trace`: until every request sent before that has completed ([changing the pool](1))."
-msgstr ""
+msgstr "Пока не освобождён клиент или пул. Для клиента пула, которому её задали через `kmip_client_set_trace`: пока не вернётся `kmip_client_free`. Для заменённой через `kmip_async_pool_set_trace`: пока не завершится каждый запрос, отправленный до этого ([изменение пула](1))."
 
 #: docs/c/safety.md
 msgid "A request hook (`kmip_request_hook`)"
-msgstr ""
+msgstr "Хук запросов (`kmip_request_hook`)"
 
 #: docs/c/safety.md
 msgid "The thread that makes the request, before anything is sent; with a pool, any of its threads, perhaps several at once; with an asynchronous pool, the pool's thread, and the one that calls `kmip_async_request_validate` or `kmip_async_request_preview`."
-msgstr ""
+msgstr "Поток, который делает запрос, до отправки чего бы то ни было; с пулом — любой из его потоков, возможно, несколько сразу; с асинхронным пулом — поток пула и тот, который вызывает `kmip_async_request_validate` или `kmip_async_request_preview`."
 
 #: docs/c/safety.md
 msgid "As a trace; one replaced on an asynchronous pool, also until those two calls in progress have returned."
-msgstr ""
+msgstr "Как у трассировки; для заменённого у асинхронного пула — ещё и пока не вернутся эти два вызова, если они выполняются."
 
 #: docs/c/safety.md
 msgid "A completion (`kmip_completion`, `kmip_batch_completion`)"
-msgstr ""
+msgstr "Функция завершения (`kmip_completion`, `kmip_batch_completion`)"
 
 #: docs/c/safety.md
 msgid "`kmip_async_send`, `kmip_async_batch_send` and the functions like them"
-msgstr ""
+msgstr "`kmip_async_send`, `kmip_async_batch_send` и подобные функции"
 
 #: docs/c/safety.md
 msgid "The thread of the asynchronous pool, once per request."
-msgstr ""
+msgstr "Поток асинхронного пула, один раз на запрос."
 
 #: docs/c/safety.md
 msgid "It has been called, or the call that was given it failed."
-msgstr ""
+msgstr "Пока она не вызвана или пока не завершился ошибкой вызов, которому её передали."
 
 #: docs/c/safety.md
 msgid "A transport (`kmip_transport`: `exchange`, `close`)"
-msgstr ""
+msgstr "Транспорт (`kmip_transport`: `exchange`, `close`)"
 
 #: docs/c/safety.md
 msgid "The thread that uses the client."
-msgstr ""
+msgstr "Поток, который пользуется клиентом."
 
 #: docs/c/safety.md
 msgid "`close` has been called: it is the last call."
-msgstr ""
+msgstr "Пока не вызван `close`: это последний вызов."
 
 #: docs/c/safety.md
 msgid "An asynchronous transport (`kmip_async_transport`: `exchange`, `close`)"
-msgstr ""
+msgstr "Асинхронный транспорт (`kmip_async_transport`: `exchange`, `close`)"
 
 #: docs/c/safety.md
 msgid "The thread of the asynchronous pool; `close` also on the thread that frees or makes the pool."
-msgstr ""
+msgstr "Поток асинхронного пула; `close` — также в потоке, который освобождает или создаёт пул."
 
 #: docs/c/safety.md
 msgid "A handler (`kmip_handler`: `on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions`)"
-msgstr ""
+msgstr "Обработчик (`kmip_handler`: `on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions`)"
 
 #: docs/c/safety.md
 msgid "The thread that is inside that function."
-msgstr ""
+msgstr "Поток, который находится внутри этой функции."
 
 #: docs/c/safety.md
 msgid "That function returns. The structure itself is read only during the call."
-msgstr ""
+msgstr "Пока эта функция не вернётся. Сама структура читается только во время вызова."
 
 #: docs/c/safety.md
 msgid "A log function (`kmip_log_function`)"
-msgstr ""
+msgstr "Функция логов (`kmip_log_function`)"
 
 #: docs/c/safety.md
 msgid "Any thread, perhaps several at once."
-msgstr ""
+msgstr "Любой поток, возможно, несколько сразу."
 
 #: docs/c/safety.md
 msgid "A later `kmip_log_set`, called from outside the function, returns: it waits for the calls in progress ([the library's logs](1))."
-msgstr ""
+msgstr "Пока не вернётся более поздняя `kmip_log_set`, вызванная снаружи этой функции: она ждёт выполняющихся вызовов ([логи библиотеки](1))."
 
 #: docs/c/safety.md
 msgid "The progress of a probe (`kmip_probe_progress`)"
-msgstr ""
+msgstr "Ход работы зонда (`kmip_probe_progress`)"
 
 #: docs/c/safety.md
 msgid "The thread that called `kmip_probe_run`, before each request of the measuring."
-msgstr ""
+msgstr "Поток, который вызвал `kmip_probe_run`, перед каждым запросом измерения."
 
 #: docs/c/safety.md
 msgid "`kmip_probe_run` returns ([the probe](1))."
-msgstr ""
+msgstr "Пока не вернётся `kmip_probe_run` ([зонд](1))."
 
 #: docs/c/safety.md
 msgid "The functions of a stream (`kmip_read_function`, `kmip_write_function`)"
-msgstr ""
+msgstr "Функции потока данных (`kmip_read_function`, `kmip_write_function`)"
 
 #: docs/c/safety.md
 msgid "That function returns ([streams](1))."
-msgstr ""
+msgstr "Пока эта функция не вернётся ([потоки данных](1))."
 
 #: docs/c/safety.md
 msgid "What every one of them must respect:"
-msgstr ""
+msgstr "Что обязана соблюдать каждая:"
 
 #: docs/c/safety.md
 msgid "**Do not free the object that is calling.** A completion function must not call `kmip_async_pool_free`, nor may a trace function, a request hook or a transport of that pool; a trace function must not free its client."
-msgstr ""
+msgstr "**Не освобождайте объект, который вызывает.** Функции завершения нельзя вызывать `kmip_async_pool_free`, как и функции трассировки, хуку запросов или транспорту этого пула; функции трассировки нельзя освобождать своего клиента."
 
 #: docs/c/safety.md
 msgid "**Do not use the client that is calling.** A trace function, a request hook or a transport is called in the middle of a request of that client."
-msgstr ""
+msgstr "**Не пользуйтесь клиентом, который вызывает.** Функция трассировки, хук запросов и транспорт вызываются посреди запроса этого клиента."
 
 #: docs/c/safety.md
 msgid "**Do not unwind through the library.** A C++ exception or a `longjmp` that leaves a callback crosses frames of Rust: that is undefined. Catch inside the callback."
-msgstr ""
+msgstr "**Не раскручивайте стек через библиотеку.** Исключение C++ или `longjmp`, который выходит из колбэка, пересекает кадры Rust: это не определено. Перехватывайте внутри колбэка."
 
 #: docs/c/safety.md
 msgid "**Return soon from a completion function**, and from the `exchange` of an asynchronous transport. The asynchronous pool has one thread: while a function runs on it, no other answer is delivered. Giving the pool another request from inside a completion is allowed, and is how one request follows another ([pools](1))."
-msgstr ""
+msgstr "**Возвращайтесь из функции завершения быстро**, как и из `exchange` асинхронного транспорта. У асинхронного пула один поток: пока в нём выполняется функция, другие ответы не доставляются. Давать пулу новый запрос изнутри функции завершения можно, и именно так один запрос следует за другим ([пулы](1))."
 
 #: docs/c/safety.md
 msgid "Every function that talks to a server blocks its thread until the answer arrives or the wait ends: `kmip_connect`, every `kmip_<operation>`, `kmip_send`, `kmip_batch_send`, `kmip_pool_get` when the pool is busy. Each read and each write waits at most `timeout_ms` (30 seconds unless told otherwise), so a call can take longer than one timeout: connecting, writing and reading are separate waits, and a retry starts again. `exchange_timeout_ms` bounds one whole exchange, writing the request and reading all of its response: 120 seconds by default; negative, no bound beyond `timeout_ms` for each read and write. To bound a whole call, keep it, use a `kmip_retry` of zero attempts, and set `connect_timeout_ms` too: opening again a connection that was lost happens before the exchange, outside `exchange_timeout_ms` ([timeouts](1))."
-msgstr ""
+msgstr "Каждая функция, которая обращается к серверу, блокирует свой поток, пока не придёт ответ или не закончится ожидание: `kmip_connect`, каждый `kmip_<operation>`, `kmip_send`, `kmip_batch_send`, `kmip_pool_get`, когда пул занят. Каждое чтение и каждая запись ждут не дольше `timeout_ms` (30 секунд, если не сказано иное), поэтому вызов может длиться дольше одного тайм-аута: подключение, запись и чтение — это отдельные ожидания, а повтор начинает их заново. `exchange_timeout_ms` ограничивает один целый обмен, запись запроса и чтение всего ответа: по умолчанию 120 секунд; отрицательное — без ограничения, кроме `timeout_ms` для каждого чтения и записи. Чтобы ограничить весь вызов, оставьте его, используйте `kmip_retry` с нулём попыток и задайте ещё `connect_timeout_ms`: повторное открытие потерянного соединения происходит до обмена, вне `exchange_timeout_ms` ([тайм-ауты](1))."
 
 #: docs/c/safety.md
 msgid "Two functions wait without limit unless told otherwise: `kmip_pool_get` (until `pool_wait_ms`, which is forever by default) and `kmip_async_pool_free` (until every request given has been answered). `kmip_listener_accept` waits 5 minutes by default (`accept_timeout_ms`; negative is forever, and `KMIP_NO_WAIT` not at all), and `kmip_listener_close` or `kmip_listener_free` from another thread interrupts it within a few milliseconds ([stopping](1)). `kmip_connection_serve` waits `timeout_ms` for each message and `message_timeout_ms` for the whole of one, and so does `kmip_connection_receive`; `kmip_connection_close` from another thread, or from a function of the handler, ends it."
-msgstr ""
+msgstr "Если не сказано иное, без ограничения ждут две функции: `kmip_pool_get` (до `pool_wait_ms`, который по умолчанию бесконечен) и `kmip_async_pool_free` (пока не получены ответы на все переданные запросы). `kmip_listener_accept` по умолчанию ждёт 5 минут (`accept_timeout_ms`; отрицательное — без ограничения, а `KMIP_NO_WAIT` — совсем не ждать), и за несколько миллисекунд её прерывает `kmip_listener_close` или `kmip_listener_free` из другого потока ([остановка](1)). `kmip_connection_serve` ждёт `timeout_ms` для каждого сообщения и `message_timeout_ms` для сообщения целиком, как и `kmip_connection_receive`; её завершает `kmip_connection_close` из другого потока или из функции обработчика."
 
 #: docs/c/safety.md
 msgid "A request in flight of a `kmip_async_pool` can be cancelled ([how](1)); one of a `kmip_client`, lent by a `kmip_pool` or not, cannot."
-msgstr ""
+msgstr "Выполняющийся запрос `kmip_async_pool` можно отменить ([как](1)); запрос `kmip_client`, выданного из `kmip_pool` или нет, — нельзя."
 
 #: docs/c/safety.md
 msgid "Freed"
-msgstr ""
+msgstr "Что освобождается"
 
 #: docs/c/safety.md
 msgid "A `kmip_client` from `kmip_connect`"
-msgstr ""
+msgstr "`kmip_client` от `kmip_connect`"
 
 #: docs/c/safety.md
 msgid "The connection is closed."
-msgstr ""
+msgstr "Соединение закрывается."
 
 #: docs/c/safety.md
 msgid "A `kmip_client` from a pool"
-msgstr ""
+msgstr "`kmip_client` из пула"
 
 #: docs/c/safety.md
 msgid "It goes back to the pool, with what was changed on it undone. The connection stays open."
-msgstr ""
+msgstr "Возвращается в пул, и всё, что у него изменили, отменяется. Соединение остаётся открытым."
 
 #: docs/c/safety.md
 msgid "A `kmip_client` from `kmip_client_over`"
-msgstr ""
+msgstr "`kmip_client` от `kmip_client_over`"
 
 #: docs/c/safety.md
 msgid "The transport's `close` is called."
-msgstr ""
+msgstr "Вызывается `close` транспорта."
 
 #: docs/c/safety.md
 msgid "A `kmip_async_pool` from `kmip_async_pool_over`"
-msgstr ""
+msgstr "`kmip_async_pool` от `kmip_async_pool_over`"
 
 #: docs/c/safety.md
 msgid "As any `kmip_async_pool`; the transport's `close` is called, unless it was."
-msgstr ""
+msgstr "Как любой `kmip_async_pool`; вызывается `close` транспорта, если ещё не вызван."
 
 #: docs/c/safety.md
 msgid "Its connections are closed, and the clients it lent: each is still to be freed, before or after."
-msgstr ""
+msgstr "Закрываются его соединения и выданные им клиенты: каждого всё равно нужно освободить, до или после."
 
 #: docs/c/safety.md
 msgid "It waits until every request has been answered and its function has returned, then closes the connections and stops its thread."
-msgstr ""
+msgstr "Ждёт, пока на каждый запрос не будет получен ответ и не вернётся его функция, затем закрывает соединения и останавливает свой поток."
 
 #: docs/c/safety.md
 msgid "It stops listening. A thread inside `kmip_listener_accept` with it is interrupted (`KMIP_STATUS_LISTENER_CLOSED`), and the free waits for that call to return; no thread may start one after the free. A connection it accepted is separate, and lives on."
-msgstr ""
+msgstr "Перестаёт слушать. Поток внутри `kmip_listener_accept` с ним прерывается (`KMIP_STATUS_LISTENER_CLOSED`), и освобождение ждёт возврата этого вызова; после освобождения начинать новый не может ни один поток. Принятое им соединение отдельно и продолжает жить."
 
 #: docs/c/safety.md
 msgid "Nothing is sent. A batch is sent through its client, so the client is freed after the last use of the batch."
-msgstr ""
+msgstr "Ничего не отправляется. Батч отправляется через своего клиента, поэтому клиента освобождают после последнего использования батча."
 
 #: docs/c/safety.md
 msgid "A response, a `kmip_buffer`"
-msgstr ""
+msgstr "Ответ, `kmip_buffer`"
 
 #: docs/c/safety.md
 msgid "The bytes are overwritten with zeros, then freed ([below](1))."
-msgstr ""
+msgstr "Байты затираются нулями, а затем освобождаются ([ниже](1))."
 
 #: docs/c/safety.md
 msgid "The order that is always right is the reverse of the order things were made in. A program that ends without freeing anything closes its sockets as any process does; the server sees the connection end."
-msgstr ""
+msgstr "Всегда верен порядок, обратный тому, в котором всё создано. Программа, которая завершается, ничего не освободив, закрывает свои сокеты, как любой процесс; сервер видит, что соединение закончилось."
 
 #: docs/c/safety.md
 msgid "Everything read from the network is bounded, and what is wrong with it becomes a status:"
-msgstr ""
+msgstr "Всё, что читается из сети, ограничено, а то, что в нём неверно, становится статусом:"
 
 #: docs/c/safety.md
 msgid "A response larger than `max_message_size` (16 MiB) or nested deeper than `max_depth` (64 levels) is refused before memory is set aside for it. No depth above 128 is accepted, whatever `max_depth` says, so that a message cannot overflow the stack that reads it. A thread that calls the library should have 320 KB of stack free ([what each call uses](1)); on Windows the functions commit them."
-msgstr ""
+msgstr "Ответ больше `max_message_size` (16 MiB) или с вложенностью глубже `max_depth` (64 уровня) отклоняется до выделения под него памяти. Глубина больше 128 не принимается, что бы ни говорил `max_depth`, чтобы сообщение не могло переполнить стек, который его читает. У потока, который вызывает библиотеку, должно быть свободно 320 KB стека ([сколько использует каждый вызов](1)); в Windows функции их выделяют."
 
 #: docs/c/safety.md
 msgid "A response that is not valid KMIP is `KMIP_STATUS_INVALID_RESPONSE`, never skipped over in silence."
-msgstr ""
+msgstr "Ответ, который не является допустимым KMIP, — это `KMIP_STATUS_INVALID_RESPONSE`, и молча он не пропускается никогда."
 
 #: docs/c/safety.md
 msgid "The server's certificate is verified, and its name, unless the program sets `insecure_skip_verification`."
-msgstr ""
+msgstr "Сертификат сервера и его имя проверяются, если программа не задаёт `insecure_skip_verification`."
 
 #: docs/c/safety.md
 msgid "The parsers are the Rust library's, and are fuzzed ([what is read from the network](1))."
-msgstr ""
+msgstr "Парсеры — из библиотеки Rust, и они проходят фаззинг ([что читается из сети](1))."
 
 #: docs/c/safety.md
 msgid "What a program can make the library do"
-msgstr ""
+msgstr "К чему программа может привести библиотеку"
 
 #: docs/c/safety.md
 msgid "The library checks what it can of what it is given: a null pointer where one is required, a structure whose `size` is not set, text that is not UTF-8 and a number that names nothing are `KMIP_STATUS_INVALID_ARGUMENT`, not a crash. A function that sends checks all of them, the places for its answer too, before anything is sent: such a refusal never leaves a request half done on the server."
-msgstr ""
+msgstr "Библиотека проверяет в переданном то, что может: указатель, равный null, там, где он обязателен, структура, `size` которой не задан, текст не в UTF-8 и число, которое ничего не называет, — это `KMIP_STATUS_INVALID_ARGUMENT`, а не аварийное завершение. Функция, которая отправляет, проверяет всё это, включая места для ответа, до отправки чего бы то ни было: такой отказ никогда не оставляет на сервере запрос, выполненный наполовину."
 
 #: docs/c/safety.md
 msgid "A panic inside the library (a defect) never reaches the program: every function of the header runs inside a guard that catches it, and returns what that function returns when it has nothing to work on."
-msgstr ""
+msgstr "Паника внутри библиотеки (дефект) никогда не доходит до программы: каждая функция заголовочного файла выполняется под защитой, которая её перехватывает, и возвращает то, что эта функция возвращает, когда ей не с чем работать."
 
 #: docs/c/safety.md
 msgid "The function returns"
-msgstr ""
+msgstr "Что возвращает функция"
 
 #: docs/c/safety.md
 msgid "After a panic"
-msgstr ""
+msgstr "После паники"
 
 #: docs/c/safety.md
 msgid "`KMIP_STATUS_INTERNAL`, with an error object (if `error` is not null) whose message says that the library panicked."
-msgstr ""
+msgstr "`KMIP_STATUS_INTERNAL` с объектом ошибки (если `error` не равен null), сообщение которого говорит, что библиотека запаниковала."
 
 #: docs/c/safety.md
 msgid "A pointer (a handle, a text, an item)"
-msgstr ""
+msgstr "Указатель (дескриптор, текст, элемент)"
 
 #: docs/c/safety.md
 msgid "A number, a `bool`, a `kmip_bytes`"
-msgstr ""
+msgstr "Число, `bool`, `kmip_bytes`"
 
 #: docs/c/safety.md
 msgid "0, `false`, no bytes."
-msgstr ""
+msgstr "0, `false`, ни одного байта."
 
 #: docs/c/safety.md
 msgid "Nothing (a `_free`, `kmip_reply_set`...)"
-msgstr ""
+msgstr "Ничего (`_free`, `kmip_reply_set`...)"
 
 #: docs/c/safety.md
 msgid "It returns. What it had not done yet is not done: a `_free` leaves the rest of its object unfreed, never freed twice."
-msgstr ""
+msgstr "Возвращается. То, что ещё не сделано, остаётся несделанным: `_free` оставляет остаток объекта неосвобождённым, но никогда не освобождает его дважды."
 
 #: docs/c/safety.md
 msgid "A request given to the asynchronous pool"
-msgstr ""
+msgstr "Запрос, переданный асинхронному пулу"
 
 #: docs/c/safety.md
 msgid "Its completion function is called with `KMIP_STATUS_INTERNAL`."
-msgstr ""
+msgstr "Его функция завершения вызывается с `KMIP_STATUS_INTERNAL`."
 
 #: docs/c/safety.md
 msgid "The panic's own message goes to standard error, as Rust prints it. The object the function was working on may be left half changed: free it and make it again."
-msgstr ""
+msgstr "Сообщение самой паники идёт в стандартный вывод ошибок, как его печатает Rust. Объект, с которым работала функция, может остаться изменённым наполовину: освободите его и создайте снова."
 
 #: docs/c/safety.md
 msgid "It cannot check the rest, and this is where a C program can break it:"
-msgstr ""
+msgstr "Остального она проверить не может, и именно здесь программа на C может её сломать:"
 
 #: docs/c/safety.md
 msgid "A pointer that is not null and does not point to what the function expects, or a `len` or `count` larger than what is there."
-msgstr ""
+msgstr "Указатель, который не равен null, но указывает не на то, чего ожидает функция, или `len` либо `count` больше того, что там есть."
 
 #: docs/c/safety.md
 msgid "An object used after it was freed, or freed twice."
-msgstr ""
+msgstr "Объект, использованный после освобождения или освобождённый дважды."
 
 #: docs/c/safety.md
 msgid "A handle or a request structure used by two threads at once."
-msgstr ""
+msgstr "Дескриптор или структура запроса, которыми пользуются два потока сразу."
 
 #: docs/c/safety.md
 msgid "A `response` argument that is not the response structure of that operation. `kmip_send` and the functions like it take `void *`, and trust the operation number; the functions named after the operation are checked by the compiler."
-msgstr ""
+msgstr "Аргумент `response`, который не является структурой ответа этой операции. `kmip_send` и подобные функции принимают `void *` и доверяют номеру операции; функции, названные по операции, проверяет компилятор."
 
 #: docs/c/safety.md
 msgid "[Memory](1) says which tools find these."
-msgstr ""
+msgstr "Какие инструменты это находят, сказано в разделе [память](1)."
 
 #: docs/c/safety.md
 msgid "The full account, with what is not erased, is [secrets.md](1). What a C program should know:"
-msgstr ""
+msgstr "Полное описание, вместе с тем, что не стирается, — в [secrets.md](1). Что следует знать программе на C:"
 
 #: docs/c/safety.md
 msgid "**In memory.** The library overwrites with zeros what it allocated for key material, passwords and the data of cryptographic operations, when the response or the `kmip_buffer` that holds them is freed. It does not erase what `kmip_string_free` frees. What the program holds itself (the buffers it filled a request from, a copy of a field) is the program's to erase; the library copies what it is given and erases its own copy."
-msgstr ""
+msgstr "**В памяти.** Библиотека затирает нулями то, что выделила для ключевого материала, паролей и данных криптографических операций, когда освобождается содержащий их ответ или `kmip_buffer`. То, что освобождает `kmip_string_free`, она не стирает. То, что держит сама программа (буферы, из которых она заполнила запрос, копию поля), стирать должна она; библиотека копирует переданное и стирает собственную копию."
 
 #: docs/c/safety.md
 msgid "**In text.** A trace event, `kmip_request_preview` and `kmip_item_describe` show every Byte String and Big Integer as its size, and hide passwords. Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item."
-msgstr ""
+msgstr "**В тексте.** Событие трассировки, `kmip_request_preview` и `kmip_item_describe` показывают каждые Byte String и Big Integer размером и скрывают пароли. Имена и идентификаторы показываются. Текст остаётся на своей строке: перевод строки или другой управляющий символ записывается экранированным (`\\n`), чтобы текст нельзя было принять за другой элемент."
 
 #: docs/c/safety.md
 msgid "**Complete, on purpose.** `raw_ttlv`, `raw_json` and `raw_xml` of a response, and what `kmip_item_encode` writes, have everything in them. So do `kmip_error_unread_answer` and `kmip_error_unread_answer_text`, when the program asked for an answer that cannot be read to be kept (`keep_unread_answer`, off by default): they are erased when the error is freed, and never in `kmip_error_message`, the hint, the detail, a trace or the library's logs, which show messages as a trace does ([diagnostics](1))."
-msgstr ""
+msgstr "**Полностью, намеренно.** В `raw_ttlv`, `raw_json` и `raw_xml` ответа и в том, что записывает `kmip_item_encode`, есть всё. Как и в `kmip_error_unread_answer` и `kmip_error_unread_answer_text`, если программа просила сохранять ответ, который не удалось прочитать (`keep_unread_answer`, по умолчанию выключено): они стираются при освобождении ошибки, и их никогда нет в `kmip_error_message`, подсказке, подробностях, трассировке и логах библиотеки, которые показывают сообщения так же, как трассировка ([диагностика](1))."
 
 #: docs/c/stability.md
 msgid "Stability of the C ABI"
-msgstr ""
+msgstr "Стабильность C ABI"
 
 #: docs/c/stability.md
 msgid "Part of the [C guide](1). What can be relied on today, what can change, and how the header was written to grow. The project's releases and the promises that hold for every language are in [governance](2)."
-msgstr ""
+msgstr "Часть [руководства по C](1). На что можно полагаться сегодня, что может измениться и как заголовочный файл написан, чтобы расти. Релизы проекта и обещания, верные для каждого языка, — в разделе [управление проектом](2)."
 
 #: docs/c/stability.md
 msgid "`1.5.1`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
-msgstr ""
+msgstr "`1.5.1`: `kmip_library_version()` и `Version` в `kmipkit.pc`. Своя линия версий, выпускается как `c-vX.Y.Z` ([релизы](1))."
 
 #: docs/c/stability.md
 msgid "ABI"
-msgstr ""
+msgstr "ABI"
 
 #: docs/c/stability.md
 msgid "`2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_abi_version()` in the library."
-msgstr ""
+msgstr "`2` начиная с 1.5.0, раньше — `1`: `KMIP_ABI_VERSION` в `kmipkit.h`, `kmip_abi_version()` в библиотеке."
 
 #: docs/c/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, [`v1.5.1`](1). 1.5.0 and 1.5.1 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
-msgstr ""
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 и 1.5.1, [`v1.5.1`](1). У 1.5.0 и 1.5.1 — ABI 2, а у более ранних — ABI 1. Собраны в CI: по архиву на платформу с заголовочными файлами, динамической и статической библиотеками и `kmipkit.pc`, с контрольными суммами, SBOM и сведениями о происхождении ([что содержит релиз](2)). Библиотеку можно собрать и из клона ([сборка](3)). Системных пакетов нет."
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
@@ -8003,704 +8003,704 @@ msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1): раздел на каждый �
 
 #: docs/c/stability.md
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. 1.5.0 is the one exception ([why](2), [what to change](3))."
-msgstr ""
+msgstr "Номер ABI, ниже, и семантическое версионирование: начиная с 1.0.0 совместимость программы нарушает только версия MAJOR, в API (имена, что делает функция) или в ABI ([что говорит номер версии](1)). О том, что объявлено устаревшим, говорят за одну MINOR до удаления. Единственное исключение — 1.5.0 ([почему](2), [что изменить](3))."
 
 #: docs/c/stability.md
 msgid "The ABI number"
-msgstr ""
+msgstr "Номер ABI"
 
 #: docs/c/stability.md
 msgid "`KMIP_ABI_VERSION` is the version of the binary interface the header describes, and `kmip_abi_version()` that of the library that runs. They are integers, and **the number changes only when a program compiled against the older header could misbehave with the newer library**: a function removed or with another signature, a structure changed other than by a field added at the end of one that starts with `size` (every structure a pointer is passed to does, but `kmip_sealed_info`), a number of `kmipkit.h` changed. Adding a function, a status, a constant or such a field keeps it. The rule in full is in [releases](1), and the reasons in [decision 0021](2)."
-msgstr ""
+msgstr "`KMIP_ABI_VERSION` — это версия двоичного интерфейса, который описывает заголовочный файл, а `kmip_abi_version()` — версия работающей библиотеки. Это целые числа, и **номер меняется, только если программа, скомпилированная с более старым заголовочным файлом, могла бы неправильно работать с более новой библиотекой**: функция удалена или получила другую сигнатуру, структура изменена иначе, чем добавлением поля в конец той, что начинается с `size` (так начинается каждая структура, на которую передаётся указатель, кроме `kmip_sealed_info`), изменено число из `kmipkit.h`. Добавление функции, статуса, константы или такого поля его сохраняет. Полностью правило приведено в разделе [релизы](1), а причины — в [решении 0021](2)."
 
 #: docs/c/stability.md
 msgid "A program can check it before anything else:"
-msgstr ""
+msgstr "Программа может проверить его раньше всего остального:"
 
 #: docs/c/stability.md
 msgid "A program of ABI *N* runs with a library of ABI *N* that is the release its header came from or newer. On a 32-bit system, which the library is not released for, only with the library of the same release ([why](1)). An older library of the same ABI may lack a function the program calls (the loader refuses to start it) or not know a field it sets ([what it does then](2))."
-msgstr ""
+msgstr "Программа с ABI *N* работает с библиотекой с ABI *N* того релиза, из которого взят её заголовочный файл, или более нового. В 32-битной системе, для которой библиотека не выпускается, — только с библиотекой того же релиза ([почему](1)). В более старой библиотеке с тем же ABI может не быть функции, которую вызывает программа (загрузчик отказывается её запускать), или она может не знать поля, которое та задаёт ([что она тогда делает](2))."
 
 #: docs/c/stability.md
 msgid "The installed shared library is named for the ABI: `make install` puts the library in `libkmipkit_c.so.2`, which is also its soname, with `libkmipkit_c.so` as a link to it (on macOS, `libkmipkit_c.2.dylib`). A program linked against it asks the system's loader for `libkmipkit_c.so.2`, so it never gets a library of another ABI; two releases of one ABI replace each other."
-msgstr ""
+msgstr "Установленная динамическая библиотека названа по ABI: `make install` помещает её в `libkmipkit_c.so.2`, это же и её soname, а `libkmipkit_c.so` — ссылка на неё (в macOS — `libkmipkit_c.2.dylib`). Слинкованная с ней программа запрашивает у загрузчика системы `libkmipkit_c.so.2`, поэтому библиотека с другим ABI ей никогда не достанется; два релиза с одним ABI заменяют друг друга."
 
 #: docs/c/stability.md
 msgid "What holds the number: `cargo xtask ffi` writes the interface as a list to `crates/kmipkit-ffi/abi.txt` (CI fails if it is not current, so every change of the ABI shows in review), and the release of the C library fails if that list breaks the one of the last release under the same number (`cargo xtask ffi --since`). The Java, C#, C++, Python, Go and Node.js bindings refuse a library of another ABI ([configuration](1))."
-msgstr ""
+msgstr "Что удерживает номер: `cargo xtask ffi` записывает интерфейс в виде списка в `crates/kmipkit-ffi/abi.txt` (CI завершается ошибкой, если он не актуален, поэтому любое изменение ABI видно при ревью), а выпуск библиотеки C завершается ошибкой, если этот список нарушает совместимость со списком последнего релиза с тем же номером (`cargo xtask ffi --since`). Биндинги Java, C#, C++, Python, Go и Node.js отклоняют библиотеку с другим ABI ([конфигурация](1))."
 
 #: docs/c/stability.md
 msgid "The numbers of the statuses 1 to 15"
-msgstr ""
+msgstr "Номера статусов от 1 до 15"
 
 #: docs/c/stability.md
 msgid "They are the numbers of the kinds of error of the library: never changed, never used again; a new kind gets the next number ([decision 0018](1)). A test holds the list."
-msgstr ""
+msgstr "Это номера видов ошибок библиотеки: никогда не меняются и не используются повторно; новый вид получает следующий номер ([решение 0018](1)). За списком следит тест."
 
 #: docs/c/stability.md
 msgid "Which status comes from where (`kmip_status_origin`)"
-msgstr ""
+msgstr "Какой статус откуда исходит (`kmip_status_origin`)"
 
 #: docs/c/stability.md
 msgid "Part of the interface, as the numbers are ([decision 0032](1)). The words of a message, a hint, a detail or a line of the logs are not: they change between versions. Decide by the status and the result reason."
-msgstr ""
+msgstr "Часть интерфейса, как и номера ([решение 0032](1)). Слова сообщения, подсказки, подробностей и строки логов — нет: они меняются от версии к версии. Решайте по статусу и причине результата."
 
 #: docs/c/stability.md
 msgid "The numbers and names of the constants of `kmipkit_constants.h`"
-msgstr ""
+msgstr "Числа и имена констант из `kmipkit_constants.h`"
 
 #: docs/c/stability.md
 msgid "They are KMIP's: generated from the tables of the specification, and named as it names them ([codegen.md](1)). They change only if the specification does."
-msgstr ""
+msgstr "Они принадлежат KMIP: сгенерированы из таблиц спецификации и названы так же, как в ней ([codegen.md](1)). Меняются, только если меняется спецификация."
 
 #: docs/c/stability.md
 msgid "The header and the library agree"
-msgstr ""
+msgstr "Заголовочный файл и библиотека согласованы"
 
 #: docs/c/stability.md
 msgid "Both are generated from the same Rust source by `cargo xtask ffi`, and CI fails if the committed headers are not what it generates."
-msgstr ""
+msgstr "И то, и другое получается из одного исходного кода Rust командой `cargo xtask ffi`, а CI завершается ошибкой, если заголовочные файлы в репозитории — не то, что она генерирует."
 
 #: docs/c/stability.md
 msgid "The header is valid C99 and C++11"
-msgstr ""
+msgstr "Заголовочный файл — допустимый C99 и C++11"
 
 #: docs/c/stability.md
 msgid "The tests compile it as C11, C++11 and C++17, with every warning an error. As C99 it was compiled by hand (`-std=c99 -Wpedantic`); no test does it."
-msgstr ""
+msgstr "Тесты компилируют его как C11, C++11 и C++17, и каждое предупреждение — ошибка. Как C99 его компилировали вручную (`-std=c99 -Wpedantic`); тест этого не делает."
 
 #: docs/c/stability.md
 msgid "What holds from the first release"
-msgstr ""
+msgstr "Что верно с первого релиза"
 
 #: docs/c/stability.md
 msgid "What [decision 0019](1) planned, kept by the ABI number: within one ABI,"
-msgstr ""
+msgstr "То, что задумано в [решении 0019](1) и удерживается номером ABI: в пределах одного ABI"
 
 #: docs/c/stability.md
 msgid "the numbers of the statuses and of the constants never change;"
-msgstr ""
+msgstr "номера статусов и констант никогда не меняются;"
 
 #: docs/c/stability.md
 msgid "a function keeps its name and its signature;"
-msgstr ""
+msgstr "функция сохраняет имя и сигнатуру;"
 
 #: docs/c/stability.md
 msgid "a structure only grows at its end, past the padding it had there, and only one that starts with `size` (every structure a pointer is passed to but `kmip_sealed_info`; that one and the values inside a structure, `kmip_bytes`, `kmip_id`, `kmip_data` and the lists, never change)."
-msgstr ""
+msgstr "структура растёт только в конце, после имевшегося там выравнивания, и только та, которая начинается с `size` (каждая, на которую передаётся указатель, кроме `kmip_sealed_info`; она и значения внутри структур, `kmip_bytes`, `kmip_id`, `kmip_data` и списки, не меняются никогда)."
 
 #: docs/c/stability.md
 msgid "**Functions are added, not changed.** A new function is a MINOR release of the same ABI, as `kmip_openssl_version()` in 1.1.0: a program that calls it needs that release or a newer one."
-msgstr ""
+msgstr "**Функции добавляются, а не меняются.** Новая функция — это релиз MINOR с тем же ABI, как `kmip_openssl_version()` в 1.1.0: программе, которая её вызывает, нужен этот релиз или более новый."
 
 #: docs/c/stability.md
 msgid "**Structures start with their size.** Every request, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor` (each element of a list of them too), `kmip_cryptographic_parameters`, `kmip_cosmian_certificate_attributes`, `kmip_transfer_options`, `kmip_probe_options` and the structures of functions, `kmip_transport`, `kmip_async_transport` and `kmip_handler`, has `size` as its first field, set by its `_INIT` macro. The library reads only as many bytes as `size` says and takes the rest as zero, and zero always means \"not given\". So a field added at the end of one of these structures does not break a program compiled before it existed."
-msgstr ""
+msgstr "**Структуры начинаются со своего размера.** У каждого запроса, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor` (и у каждого элемента их списка), `kmip_cryptographic_parameters`, `kmip_cosmian_certificate_attributes`, `kmip_transfer_options`, `kmip_probe_options` и у структур из функций, `kmip_transport`, `kmip_async_transport` и `kmip_handler`, первое поле — `size`, которое задаёт макрос `_INIT`. Библиотека читает только столько байт, сколько говорит `size`, а остальное считает нулями, а ноль всегда означает «не указано». Поэтому поле, добавленное в конец одной из этих структур, не нарушает работу программы, скомпилированной до его появления."
 
 #: docs/c/stability.md
 msgid "The other way round, a program built with a newer header than the library that runs: a field the library does not know and the program set is refused (`KMIP_STATUS_INVALID_ARGUMENT`, \"... sets a field this library does not know\"), and one left at zero costs nothing."
-msgstr ""
+msgstr "Наоборот, для программы, собранной с более новым заголовочным файлом, чем работающая библиотека: поле, которого библиотека не знает, а программа задала, отклоняется (`KMIP_STATUS_INVALID_ARGUMENT`, \"... sets a field this library does not know\"), а оставленное равным нулю ничего не стоит."
 
 #: docs/c/stability.md
 msgid "**So do the structures the library writes into.** Every response (`size`, then `owner`) and `kmip_buffer` start from their `_INIT` macro too (`KMIP_GET_RESPONSE_INIT`, `KMIP_BUFFER_INIT`). The library writes only the fields that fit in `size` and leaves every byte past it alone, so a response that gains a field, as responses do when KMIP adds one, does not write past the end of the shorter structure of a program compiled before. A `size` of 0 (what `= {0}` leaves) or one too small for what must be written is refused with `KMIP_STATUS_INVALID_ARGUMENT`, and nothing is written; for a response, nothing is sent either. The structures the library makes and lends, `kmip_event`, `kmip_error_values`, `kmip_profile_entry`, `kmip_vendor_entry`, `kmip_transferred_object`, `kmip_probe_finding`, `kmip_probe_observation`, `kmip_probe_object` and `kmip_probe_lost` (and a response given to a completion), have their `size` set by the library (and `kmip_profile_identity`, which the program starts from `KMIP_PROFILE_IDENTITY_INIT` and the library fills as a response): a program reads a field added later only if `size` reaches it ([decision 0023](1))."
-msgstr ""
+msgstr "**Так же и структуры, в которые пишет библиотека.** Каждый ответ (`size`, затем `owner`) и `kmip_buffer` тоже начинаются со своего макроса `_INIT` (`KMIP_GET_RESPONSE_INIT`, `KMIP_BUFFER_INIT`). Библиотека пишет только те поля, которые помещаются в `size`, и не трогает ни одного байта за ним, поэтому ответ, у которого появляется поле, как бывает, когда его добавляет KMIP, не пишет за конец более короткой структуры программы, скомпилированной раньше. `size`, равный 0 (то, что оставляет `= {0}`) или слишком малый для того, что нужно записать, отклоняется с `KMIP_STATUS_INVALID_ARGUMENT`, и ничего не записывается; для ответа ничего и не отправляется. У структур, которые библиотека создаёт и выдаёт на время, `kmip_event`, `kmip_error_values`, `kmip_profile_entry`, `kmip_vendor_entry`, `kmip_transferred_object`, `kmip_probe_finding`, `kmip_probe_observation`, `kmip_probe_object` и `kmip_probe_lost` (и у ответа, который получает функция завершения), `size` задаёт библиотека (как и у `kmip_profile_identity`, которую программа начинает с `KMIP_PROFILE_IDENTITY_INIT`, а библиотека заполняет, как ответ): поле, добавленное позже, программа читает, только если до него достаёт `size` ([решение 0023](1))."
 
 #: docs/c/stability.md
 msgid "**Statuses can be added.** A program should treat a status it does not know as a failure about which nothing is known ([errors](1))."
-msgstr ""
+msgstr "**Статусы могут добавляться.** Статус, которого программа не знает, ей следует считать сбоем, о котором ничего не известно ([ошибки](1))."
 
 #: docs/c/stability.md
 msgid "**Constants can be added**, as KMIP adds tags and values. A field of a response can hold a number the header the program was compiled with has no name for."
-msgstr ""
+msgstr "**Константы могут добавляться**, как KMIP добавляет теги и значения. В поле ответа может быть число, для которого в заголовочном файле, с которым скомпилирована программа, имени нет."
 
 #: docs/c/stability.md
 msgid "**Events can be added.** A trace function should ignore a `kind` it does not know."
-msgstr ""
+msgstr "**События могут добавляться.** Функции трассировки следует пропускать `kind`, которого она не знает."
 
 #: docs/c/stability.md
 msgid "**The asynchronous pool and the probe are optional.** A library built without the first has none of the `kmip_async_*` functions, and a program that includes the header then defines `KMIP_NO_ASYNC`; without the second, none of `kmip_probe_*`, and the program defines `KMIP_NO_PROBE` ([building](1))."
-msgstr ""
+msgstr "**Асинхронный пул и зонд необязательны.** В библиотеке, собранной без первого, нет ни одной функции `kmip_async_*`, и программа, которая подключает заголовочный файл, определяет тогда `KMIP_NO_ASYNC`; без второго — ни одной `kmip_probe_*`, и программа определяет `KMIP_NO_PROBE` ([сборка](1))."
 
 #: docs/c/stability.md
 msgid "**The format of a server profile file is settled**: a file with `format: 1` will be read the same way by every later version ([format](1)). A new format would not be a change of the ABI number: the functions stay."
-msgstr ""
+msgstr "**Формат файла профиля сервера окончателен**: файл с `format: 1` каждая следующая версия будет читать так же ([формат](1)). Новый формат не был бы изменением номера ABI: функции остаются."
 
 #: docs/c/stability.md
 msgid "**The texts of the probe are for people.** Of what [the probe](1) gives, decide by the numbers of an outcome, of what remains and of the exit, and by the names in `setting` and `value`. Its texts, its report and what its command prints change between versions ([what can change](2))."
-msgstr ""
+msgstr "**Тексты зонда — для людей.** Из того, что даёт [зонд](1), решайте по числам исхода, остатка и завершения и по именам в `setting` и `value`. Его тексты, отчёт и то, что печатает команда, меняются от версии к версии ([что может измениться](2))."
 
 #: docs/c/stability.md
 msgid "What is not protected today"
-msgstr ""
+msgstr "Что сегодня не защищено"
 
 #: docs/c/stability.md
 msgid "Two things do not have what the structures above have:"
-msgstr ""
+msgstr "У двух вещей нет того, что есть у структур выше:"
 
 #: docs/c/stability.md
 msgid "**The values inside a structure** (`kmip_bytes`, `kmip_id`, `kmip_data`, `kmip_u32_list` and the other lists) have no `size`. They are held by value inside a structure that has one, so a field added to one would move every field after it: a size of their own would not help. They are fixed; a change to one is a change of the ABI number."
-msgstr ""
+msgstr "**У значений внутри структуры** (`kmip_bytes`, `kmip_id`, `kmip_data`, `kmip_u32_list` и остальных списков) нет `size`. Они хранятся по значению внутри структуры, у которой он есть, поэтому добавленное в них поле сдвинуло бы все следующие: собственный размер не помог бы. Они неизменны; изменение в них — это изменение номера ABI."
 
 #: docs/c/stability.md
 msgid "**The `static inline` functions of `kmipkit_operations.h`** are compiled into the program. They only call `kmip_send`, `kmip_batch_add`, `kmip_batch_get` and `kmip_async_send` with the number of the operation, so they do not add to what can break."
-msgstr ""
+msgstr "**Функции `static inline` из `kmipkit_operations.h`** компилируются в программу. Они только вызывают `kmip_send`, `kmip_batch_add`, `kmip_batch_get` и `kmip_async_send` с номером операции, поэтому к тому, что может сломаться, ничего не добавляют."
 
 #: docs/c/stability.md
 msgid "Between two commits of `main` the ABI may break more than once before the number moves (it moves once per release). A program built from a clone is still best compiled against the headers of the same commit as the library it runs with."
-msgstr ""
+msgstr "Между двумя commit в `main` ABI может нарушиться не один раз, прежде чем изменится номер (он меняется один раз на релиз). Программу, собранную из клона, по-прежнему лучше компилировать с заголовочными файлами того же commit, что и библиотека, с которой она работает."
 
 #: docs/c/stability.md
 msgid "From one release to the next:"
-msgstr ""
+msgstr "От одного релиза к следующему:"
 
 #: docs/c/stability.md
 msgid "Write down the version you have (`kmip_library_version()`), or, for a build from a clone, the commit (`git rev-parse HEAD`)."
-msgstr ""
+msgstr "Запишите, какая у вас версия (`kmip_library_version()`), а для сборки из клона — commit (`git rev-parse HEAD`)."
 
 #: docs/c/stability.md
 msgid "To move, read what changed: the sections of [`CHANGELOG.md`](1) between the two versions, which say what breaks a program under *Changed* and *Removed*, and whether the ABI number moved. Between two commits of `main`, its **Unreleased** section and `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone."
-msgstr ""
+msgstr "Чтобы перейти, прочитайте, что изменилось: разделы [`CHANGELOG.md`](1) между двумя версиями, где в *Changed* и *Removed* сказано, что нарушает совместимость программы, и изменился ли номер ABI. Между двумя commit в `main` — его раздел **Unreleased** и `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` в клоне."
 
 #: docs/c/stability.md
 msgid "See whether the binary interface broke: the release's `KMIP_ABI_VERSION` says it. Between two commits, keep the `abi.txt` of the old one and run `cargo xtask ffi --since <that abi.txt>` in the new one; it names every function and structure that changed in a way an older program would notice."
-msgstr ""
+msgstr "Посмотрите, нарушен ли двоичный интерфейс: это говорит `KMIP_ABI_VERSION` релиза. Между двумя commit сохраните `abi.txt` старого и запустите `cargo xtask ffi --since <that abi.txt>` в новом; команда назовёт каждую функцию и структуру, которая изменилась так, что это заметила бы более старая программа."
 
 #: docs/c/stability.md
 msgid "Build the program again, against the headers of the library it runs with: the same release's archive, or the same commit. The compiler finds what was renamed or changed its signature. What it cannot find is a change of behaviour, and those are the entries to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "Соберите программу снова, с заголовочными файлами той библиотеки, с которой она работает: из архива того же релиза или того же commit. То, что переименовано или сменило сигнатуру, найдёт компилятор. Он не может найти изменение поведения, и читать нужно именно такие записи: значение по умолчанию, что повторяется, что проверяется."
 
 #: docs/c/stability.md
 msgid "A program that keeps the library behind a few functions of its own has one place to change ([leaving](1))."
-msgstr ""
+msgstr "У программы, которая держит библиотеку за несколькими собственными функциями, менять нужно только одно место ([отказ от библиотеки](1))."
 
 #: docs/c/stability.md
 msgid "The header has every operation, field, tag and value of KMIP 2.0, 2.1 and 3.0. KMIP 3.0 is still a draft at OASIS: what the library has of it follows the draft, and will follow the standard if it changes, which can change names and numbers of what only 3.0 has."
-msgstr ""
+msgstr "В заголовочном файле есть каждая операция, поле, тег и значение KMIP 2.0, 2.1 и 3.0. KMIP 3.0 в OASIS — всё ещё черновик: то, что есть от него в библиотеке, следует черновику, а если стандарт изменится, последует ему, и это может изменить имена и числа того, что есть только в 3.0."
 
 #: docs/c/stability.md
 msgid "Platforms and compilers"
-msgstr ""
+msgstr "Платформы и компиляторы"
 
 #: docs/c/stability.md
 msgid "What is built and tested, and where, is in [platforms](1); what a program needs is in [building](2)."
-msgstr ""
+msgstr "Что и где собирается и тестируется, сказано в разделе [платформы](1); что нужно программе — в разделе [сборка](2)."
 
 #: docs/c/stability.md
 msgid "A package for a system or for a C package manager (vcpkg, Conan); a CMake package to find the library with (`pkg-config` is what there is)."
-msgstr ""
+msgstr "Пакет для системы или для менеджера пакетов C (vcpkg, Conan); пакет CMake, чтобы находить библиотеку (есть `pkg-config`)."
 
 #: docs/c/stability.md
 msgid "A symbol version script, or a way to have two versions of the library in one process."
-msgstr ""
+msgstr "Скрипт версий символов или способ держать две версии библиотеки в одном процессе."
 
 #: docs/c/bindings.md
 msgid "For binding authors"
-msgstr ""
+msgstr "Для авторов биндингов"
 
 #: docs/c/bindings.md
 msgid "Part of the [C guide](1). What a person who writes a binding of KMIPKit for another language needs to know of the ABI, beyond what a C programmer does."
-msgstr ""
+msgstr "Часть [руководства по C](1). Что нужно знать об ABI тому, кто пишет биндинг KMIPKit для другого языка, сверх того, что нужно программисту на C."
 
 #: docs/c/bindings.md
 msgid "Six bindings are built this way in this repository. They are the models to read:"
-msgstr ""
+msgstr "В этом репозитории так построены шесть биндингов. Это образцы, которые стоит прочитать:"
 
 #: docs/c/bindings.md
 msgid "Reaches C through"
-msgstr ""
+msgstr "Как обращается к C"
 
 #: docs/c/bindings.md
 msgid "`[LibraryImport]` P/Invoke"
-msgstr ""
+msgstr "P/Invoke с `[LibraryImport]`"
 
 #: docs/c/bindings.md
 msgid "The header itself"
-msgstr ""
+msgstr "Сам заголовочный файл"
 
 #: docs/c/bindings.md
 msgid "Why they are shaped as they are is in [decision 0020](1)."
-msgstr ""
+msgstr "Почему они устроены именно так, сказано в [решении 0020](1)."
 
 #: docs/c/bindings.md
 msgid "The rule they share: **a binding is on the C ABI and nothing else.** It does not read the Rust crate or reimplement any of it. What the ABI cannot do is added to the ABI, for every language."
-msgstr ""
+msgstr "Общее для них правило: **биндинг стоит на C ABI, и ни на чём больше.** Он не читает крейт Rust и не реализует ничего из него заново. То, чего ABI не умеет, добавляют в ABI, для всех языков."
 
 #: docs/c/bindings.md
 msgid "`libkmipkit_c.so` (Linux), `libkmipkit_c.dylib` (macOS), `kmipkit_c.dll` (Windows). Installed, a program asks the loader for `libkmipkit_c.so.2` (macOS: `libkmipkit_c.2.dylib`): the number is the ABI ([building](1))."
-msgstr ""
+msgstr "`libkmipkit_c.so` (Linux), `libkmipkit_c.dylib` (macOS), `kmipkit_c.dll` (Windows). Для установленной программа запрашивает у загрузчика `libkmipkit_c.so.2` (в macOS — `libkmipkit_c.2.dylib`): число — это ABI ([сборка](1))."
 
 #: docs/c/bindings.md
 msgid "`kmip_abi_version()` returns the number of the binary interface of the library: `KMIP_ABI_VERSION` in the header, today `2`. A binding records the number it was generated for and refuses a library of another when it loads it, as the six bindings do ([the ABI](1))."
-msgstr ""
+msgstr "`kmip_abi_version()` возвращает номер двоичного интерфейса библиотеки: `KMIP_ABI_VERSION` в заголовочном файле, сегодня `2`. Биндинг запоминает номер, для которого сгенерирован, и при загрузке отклоняет библиотеку с другим, как это делают шесть биндингов ([ABI](1))."
 
 #: docs/c/bindings.md
 msgid "Symbols"
-msgstr ""
+msgstr "Символы"
 
 #: docs/c/bindings.md
 msgid "Plain C names, `kmip_*`, exported without decoration. [`abi.txt`](1) lists every one in its `function` lines; its `function-type` lines are the eight function-pointer types of the header."
-msgstr ""
+msgstr "Простые имена C, `kmip_*`, экспортированные без декорирования. Все они перечислены в строках `function` файла [`abi.txt`](1); его строки `function-type` — это восемь типов указателей на функции из заголовочного файла."
 
 #: docs/c/bindings.md
 msgid "Optional parts"
-msgstr ""
+msgstr "Необязательные части"
 
 #: docs/c/bindings.md
 msgid "The `kmip_async_*` functions are the asynchronous pool, and the `kmip_probe_*` ones [the probe](1). A library built with `--no-default-features` has neither. A binding that loads functions by name can look for `kmip_async_pool_new` and `kmip_probe_run` to know which build it has, as the Python binding does."
-msgstr ""
+msgstr "Функции `kmip_async_*` — это асинхронный пул, а `kmip_probe_*` — [зонд](1). В библиотеке, собранной с `--no-default-features`, нет ни того, ни другого. Биндинг, который загружает функции по имени, может поискать `kmip_async_pool_new` и `kmip_probe_run`, чтобы узнать, какая у него сборка, как это делает биндинг Python."
 
 #: docs/c/bindings.md
 msgid "Initialisation"
-msgstr ""
+msgstr "Инициализация"
 
 #: docs/c/bindings.md
 msgid "None: nothing to call first, nothing to call at exit. Two parts of a process share only the logs (`kmip_log_set`) and the server profiles it loads (`kmip_profile_load_file`)."
-msgstr ""
+msgstr "Нет: ничего не нужно вызывать ни сначала, ни при завершении. У двух частей процесса общие только логи (`kmip_log_set`) и загруженные им профили серверов (`kmip_profile_load_file`)."
 
 #: docs/c/bindings.md
 msgid "Calling convention"
-msgstr ""
+msgstr "Соглашение о вызовах"
 
 #: docs/c/bindings.md
 msgid "The platform's C convention. Every function returns or takes only fixed-width integers, `bool`, `size_t`, pointers and the structures of the header."
-msgstr ""
+msgstr "Соглашение C на данной платформе. Каждая функция возвращает и принимает только целые числа фиксированной ширины, `bool`, `size_t`, указатели и структуры заголовочного файла."
 
 #: docs/c/bindings.md
 msgid "Panics"
-msgstr ""
+msgstr "Паники"
 
 #: docs/c/bindings.md
 msgid "Never cross: each function catches a panic. One that returns a status returns `KMIP_STATUS_INTERNAL`; one that returns a value returns an empty one (null, 0, `false`); one that returns nothing returns ([safety](1))."
-msgstr ""
+msgstr "Никогда не переходят границу: каждая функция перехватывает панику. Та, которая возвращает статус, возвращает `KMIP_STATUS_INTERNAL`; та, которая возвращает значение, — пустое (null, 0, `false`); та, которая не возвращает ничего, просто возвращается ([безопасность](1))."
 
 #: docs/c/bindings.md
 msgid "There is no standard place for the library: nothing is packaged for a system, and the archive of a release can be unpacked anywhere. So a binding should let its user say where it is. The six do it like this:"
-msgstr ""
+msgstr "Стандартного места у библиотеки нет: системных пакетов не существует, а архив релиза можно распаковать куда угодно. Поэтому биндингу следует позволять пользователю сказать, где она. Шесть биндингов делают это так:"
 
 #: docs/c/bindings.md
 msgid "Java, C#, Python and Node.js look at run time: first a path the user gives (the environment variable `KMIPKIT_LIBRARY`; in Java, also the system property `kmipkit.library.path`), then a copy carried inside the package, then the system's loader."
-msgstr ""
+msgstr "Java, C#, Python и Node.js ищут во время работы: сначала по пути, который дал пользователь (переменная окружения `KMIPKIT_LIBRARY`; в Java — ещё системное свойство `kmipkit.library.path`), затем копию внутри пакета, затем через загрузчик системы."
 
 #: docs/c/bindings.md
 msgid "Go links it with pkg-config, and C++ with CMake, at build time."
-msgstr ""
+msgstr "Go линкует её через pkg-config, а C++ — через CMake, при сборке."
 
 #: docs/c/bindings.md
 msgid "One function behind each family"
-msgstr ""
+msgstr "Одна функция за каждым семейством"
 
 #: docs/c/bindings.md
 msgid "The functions named after an operation (`kmip_create`, `kmip_get`) are `static inline` in `kmipkit_operations.h`: they are **not symbols of the library**, and a binding cannot call them. Each is one line that calls a generic function with the number of the operation, a `KMIP_OPERATION_*` constant (a `uint32_t`):"
-msgstr ""
+msgstr "Функции, названные по операции (`kmip_create`, `kmip_get`), — это `static inline` в `kmipkit_operations.h`: это **не символы библиотеки**, и вызвать их биндинг не может. Каждая — это одна строка, которая вызывает общую функцию с номером операции, константой `KMIP_OPERATION_*` (`uint32_t`):"
 
 #: docs/c/bindings.md
 msgid "Family"
-msgstr ""
+msgstr "Семейство"
 
 #: docs/c/bindings.md
 msgid "The exported function"
-msgstr ""
+msgstr "Экспортируемая функция"
 
 #: docs/c/bindings.md
 msgid "The same with a `kmip_call`"
-msgstr ""
+msgstr "То же с `kmip_call`"
 
 #: docs/c/bindings.md
 msgid "The payload unread, without waiting"
-msgstr ""
+msgstr "Полезная нагрузка без разбора, без ожидания"
 
 #: docs/c/bindings.md
 msgid "`kmip_async_send_raw(pool, operation, &request, &call, completion, user, &error)`. The completion's `response` is a `const kmip_item *`."
-msgstr ""
+msgstr "`kmip_async_send_raw(pool, operation, &request, &call, completion, user, &error)`. `response` функции завершения — это `const kmip_item *`."
 
 #: docs/c/bindings.md
 msgid "The request and the response are `void *`: the library trusts the operation number to say which structures they are. A binding that gives the response structure of another operation corrupts memory; the generated code of the bindings pairs them by construction."
-msgstr ""
+msgstr "Запрос и ответ — это `void *`: какие это структуры, библиотека определяет по номеру операции и доверяет ему. Биндинг, который передаёт структуру ответа другой операции, портит память; сгенерированный код биндингов сопоставляет их по построению."
 
 #: docs/c/bindings.md
 msgid "`kmip_request_validate`, `kmip_request_preview` and `kmip_send_raw` take the same operation number and request."
-msgstr ""
+msgstr "`kmip_request_validate`, `kmip_request_preview` и `kmip_send_raw` принимают тот же номер операции и запрос."
 
 #: docs/c/bindings.md
 msgid "`kmip_response_free` takes any response: every response structure starts with `size` and then `owner`, and `owner` is what it frees. A binding allocates a response with `size` set to the `sizeof` of its layout, as the `_INIT` macro does; the library writes only the fields that fit in it."
-msgstr ""
+msgstr "`kmip_response_free` принимает любой ответ: каждая структура ответа начинается с `size`, затем идёт `owner`, и освобождает она именно `owner`. Биндинг выделяет ответ с `size`, равным `sizeof` в его раскладке, как это делает макрос `_INIT`; библиотека пишет только те поля, которые в него помещаются."
 
 #: docs/c/bindings.md
 msgid "Structure layout"
-msgstr ""
+msgstr "Раскладка структур"
 
 #: docs/c/bindings.md
 msgid "Everything a binding marshals is in the three headers. They keep to a small part of C that a program can read:"
-msgstr ""
+msgstr "Всё, что преобразует биндинг, есть в трёх заголовочных файлах. Они придерживаются небольшой части C, которую может прочитать программа:"
 
 #: docs/c/bindings.md
 msgid "function types, `typedef void (*name)(...)`"
-msgstr ""
+msgstr "типы функций, `typedef void (*name)(...)`"
 
 #: docs/c/bindings.md
 msgid "`#define` numbers"
-msgstr ""
+msgstr "числа через `#define`"
 
 #: docs/c/bindings.md
 msgid "the declarations of the functions"
-msgstr ""
+msgstr "объявления функций"
 
 #: docs/c/bindings.md
 msgid "The generators of the Java, C#, Python and Node.js bindings parse the headers (`java.rs`, `csharp.rs`, `python_c.rs` and `node.rs` of `crates/xtask/src`); the C++ binding and Go's cgo read them with the compiler. **Read the layout from the headers, never from the Rust source**: the headers are what the C compiler sees, and CI checks they are what the Rust source generates."
-msgstr ""
+msgstr "Генераторы биндингов Java, C#, Python и Node.js разбирают заголовочные файлы сами (`java.rs`, `csharp.rs`, `python_c.rs` и `node.rs` в `crates/xtask/src`); биндинг C++ и cgo из Go читают их компилятором. **Читайте раскладку из заголовочных файлов, никогда не из исходного кода Rust**: именно их видит компилятор C, а CI проверяет, что это то, что генерирует исходный код Rust."
 
 #: docs/c/bindings.md
 msgid "In the header"
-msgstr ""
+msgstr "В заголовочном файле"
 
 #: docs/c/bindings.md
 msgid "`uint32_t` of an enumeration (`object_type`)"
-msgstr ""
+msgstr "`uint32_t` для перечисления (`object_type`)"
 
 #: docs/c/bindings.md
 msgid "A value of KMIP's, a `KMIP_<ENUMERATION>_*` constant. Not a C `enum`: its size is fixed, and a value the header has no name for can arrive."
-msgstr ""
+msgstr "Значение из KMIP, константа `KMIP_<ENUMERATION>_*`. Не `enum` из C: его размер фиксирован, и может прийти значение, для которого в заголовочном файле нет имени."
 
 #: docs/c/bindings.md
 msgid "C's `_Bool`: one byte on every supported platform."
-msgstr ""
+msgstr "`_Bool` из C: один байт на каждой поддерживаемой платформе."
 
 #: docs/c/bindings.md
 msgid "`{ const uint8_t *data; size_t len; }`. `data` null is absent; non-null with `len` 0 is empty."
-msgstr ""
+msgstr "`{ const uint8_t *data; size_t len; }`. `data`, равный null, — отсутствует; не равный null с `len`, равным 0, — пусто."
 
 #: docs/c/bindings.md
 msgid "A text or a number, with a `kind` that says which ([identifiers](1), [data](2))."
-msgstr ""
+msgstr "Текст или число, с `kind`, который говорит, что именно ([идентификаторы](1), [данные](2))."
 
 #: docs/c/bindings.md
 msgid "`{ items; size_t count; }` ([lists](1))."
-msgstr ""
+msgstr "`{ items; size_t count; }` ([списки](1))."
 
 #: docs/c/bindings.md
 msgid "An optional number"
-msgstr ""
+msgstr "Необязательное число"
 
 #: docs/c/bindings.md
 msgid "A pointer to one; null is absent."
-msgstr ""
+msgstr "Указатель на него; null — отсутствует."
 
 #: docs/c/bindings.md
 msgid "`size` (first field)"
-msgstr ""
+msgstr "`size` (первое поле)"
 
 #: docs/c/bindings.md
 msgid "The size of the structure, in bytes ([below](1))."
-msgstr ""
+msgstr "Размер структуры, в байтах ([ниже](1))."
 
 #: docs/c/bindings.md
 msgid "`owner` (second field, after `size`)"
-msgstr ""
+msgstr "`owner` (второе поле, после `size`)"
 
 #: docs/c/bindings.md
 msgid "Of every response: what its other fields point into, freed by `kmip_response_free`."
-msgstr ""
+msgstr "У каждого ответа: то, внутрь чего указывают остальные поля; освобождает его `kmip_response_free`."
 
 #: docs/c/bindings.md
 msgid "The structures that start with `size`"
-msgstr ""
+msgstr "Структуры, которые начинаются с `size`"
 
 #: docs/c/bindings.md
 msgid "Every structure passed by pointer starts with `size`, but `kmip_sealed_info`, which the library makes. The values held inside a structure have none: `kmip_bytes`, `kmip_id`, `kmip_data`, the lists."
-msgstr ""
+msgstr "Каждая структура, которая передаётся по указателю, начинается с `size`, кроме `kmip_sealed_info`, которую создаёт библиотека. У значений внутри структуры его нет: `kmip_bytes`, `kmip_id`, `kmip_data`, списки."
 
 #: docs/c/bindings.md
 msgid "The binding sets `size`, to the size of the structure as its own layout has it (what the `_INIT` macro does in C), in:"
-msgstr ""
+msgstr "Биндинг задаёт `size`, равный размеру структуры в его собственной раскладке (то, что в C делает макрос `_INIT`), в:"
 
 #: docs/c/bindings.md
 msgid "every request and every response;"
-msgstr ""
+msgstr "каждом запросе и каждом ответе;"
 
 #: docs/c/bindings.md
 msgid "`kmip_vendor`, in each element of a list;"
-msgstr ""
+msgstr "`kmip_vendor`, в каждом элементе списка;"
 
 #: docs/c/bindings.md
 msgid "The library has set it in what it lends: `kmip_event`, `kmip_error_values`, `kmip_profile_entry`, `kmip_vendor_entry`, `kmip_transferred_object`, `kmip_probe_finding`, `kmip_probe_observation`, `kmip_probe_object` and `kmip_probe_lost`."
-msgstr ""
+msgstr "Библиотека уже задала его в том, что выдаёт на время: `kmip_event`, `kmip_error_values`, `kmip_profile_entry`, `kmip_vendor_entry`, `kmip_transferred_object`, `kmip_probe_finding`, `kmip_probe_observation`, `kmip_probe_object` и `kmip_probe_lost`."
 
 #: docs/c/bindings.md
 msgid "**What `size` buys.** The library reads only `size` bytes of a structure and takes the rest as zero, which means \"not given\". It writes only the fields of a response or a buffer that fit in `size`. So a binding generated against an older header keeps working with a newer library, as long as only fields at the end were added."
-msgstr ""
+msgstr "**Что даёт `size`.** Библиотека читает только `size` байт структуры, а остальное считает нулями, что значит «не указано». Она пишет только те поля ответа или буфера, которые помещаются в `size`. Поэтому биндинг, сгенерированный с более старым заголовочным файлом, продолжает работать с более новой библиотекой, если поля добавлялись только в конец."
 
 #: docs/c/bindings.md
 msgid "A `size` of 0, or one too small for what the library must write, is `KMIP_STATUS_INVALID_ARGUMENT`: a binding that forgets to set it fails at once rather than corrupting memory."
-msgstr ""
+msgstr "`size`, равный 0 или слишком малый для того, что библиотека должна записать, — это `KMIP_STATUS_INVALID_ARGUMENT`: биндинг, который забывает его задать, сразу завершается ошибкой, а не портит память."
 
 #: docs/c/bindings.md
 msgid "A field added to a value that has no `size` is a change of the ABI, and `KMIP_ABI_VERSION` changes with it. So a binding checks the ABI when it loads the library, and works with the release of the headers it was generated against or a newer one of the same ABI ([releases](1), [stability](2))."
-msgstr ""
+msgstr "Поле, добавленное в значение, у которого нет `size`, — это изменение ABI, и `KMIP_ABI_VERSION` меняется вместе с ним. Поэтому биндинг проверяет ABI при загрузке библиотеки и работает с релизом тех заголовочных файлов, с которыми сгенерирован, или с более новым с тем же ABI ([релизы](1), [стабильность](2))."
 
 #: docs/c/bindings.md
 msgid "Memory across the boundary"
-msgstr ""
+msgstr "Память через границу"
 
 #: docs/c/bindings.md
 msgid "The rules are the C programmer's ([memory](1)); what changes for a binding is where the values live."
-msgstr ""
+msgstr "Правила — те же, что для программиста на C ([память](1)); для биндинга меняется то, где живут значения."
 
 #: docs/c/bindings.md
 msgid "**Copy out of C.** The bindings read a response into values of their language and free it at once with `kmip_response_free`; an item, the results of a batch and an error the same. Native memory then lives for one call, and nothing the collector does can leave a pointer into freed memory. Only what is a connection (a client, a pool, a listener) stays a handle."
-msgstr ""
+msgstr "**Копируйте из C.** Биндинги читают ответ в значения своего языка и сразу освобождают его через `kmip_response_free`; так же с элементом, результатами батча и ошибкой. Тогда нативная память живёт один вызов, и сборщик мусора никаким образом не может оставить указатель на освобождённую память. Дескриптором остаётся только то, что является соединением (клиент, пул, слушатель)."
 
 #: docs/c/bindings.md
 msgid "**What the binding gives is read during the call.** Strings and arrays marshalled for a request can be released when the function returns. The exceptions are the seven functions that take the item they are given ([which](1)). They take it even when they fail: the binding must not free it again."
-msgstr ""
+msgstr "**То, что передаёт биндинг, читается во время вызова.** Строки и массивы, преобразованные для запроса, можно освободить, когда функция вернётся. Исключения — семь функций, которые забирают переданный элемент ([какие](1)). Они забирают его, даже если завершаются ошибкой: биндингу нельзя освобождать его снова."
 
 #: docs/c/bindings.md
 msgid "**Text** is UTF-8 with a zero byte at its end, both ways, except what `kmip_item_get_text` gives, which is a `kmip_bytes` without one, and `kmip_item_text_of` takes, with its length: a binding that copies an item makes with it one whose text has a zero byte. A zero byte inside a text of a server is given as U+FFFD. An identifier with one is not given, since it would name another object: the call fails with `KMIP_STATUS_INVALID_RESPONSE`, and `kmip_item_copy_text` and `kmip_item_copy_linked_object` give null."
-msgstr ""
+msgstr "**Текст** — это UTF-8 с нулевым байтом в конце, в обе стороны, кроме того, что даёт `kmip_item_get_text`, то есть `kmip_bytes` без него, и того, что с длиной принимает `kmip_item_text_of`: с её помощью биндинг, копирующий элемент, создаёт такой, в тексте которого есть нулевой байт. Нулевой байт внутри текста от сервера отдаётся как U+FFFD. Идентификатор с ним не отдаётся, потому что назвал бы другой объект: вызов завершается с `KMIP_STATUS_INVALID_RESPONSE`, а `kmip_item_copy_text` и `kmip_item_copy_linked_object` дают null."
 
 #: docs/c/bindings.md
 msgid "**Secrets.** The library overwrites with zeros what it allocated for keys, data and passwords when it is freed. The native buffers a binding fills for a request, and the copies it makes into its own strings and byte arrays, are the binding's to erase; what a language cannot erase (an immutable string) is the binding's to say in its guide ([secrets.md](1))."
-msgstr ""
+msgstr "**Секреты.** То, что библиотека выделила для ключей, данных и паролей, она при освобождении затирает нулями. Нативные буферы, которые биндинг заполняет для запроса, и копии, которые он делает в собственные строки и массивы байтов, стирать должен биндинг; о том, чего язык стереть не может (неизменяемую строку), биндинг должен сказать в своём руководстве ([secrets.md](1))."
 
 #: docs/c/bindings.md
 msgid "Nine kinds of function of the program are called from inside the library. Each has a pointer of the program's, given back as its first argument, which is how a binding finds its own object again. It is called `user`, or `context` for the logs and the streams."
-msgstr ""
+msgstr "Изнутри библиотеки вызываются функции программы девяти видов. У каждой есть указатель программы, который возвращается первым аргументом: так биндинг находит собственный объект. Он называется `user`, а для логов и потоков данных — `context`."
 
 #: docs/c/bindings.md
 msgid "The thread that makes the request. With a pool: any thread that uses it, perhaps several at once. With an asynchronous pool: the pool's thread."
-msgstr ""
+msgstr "Поток, который делает запрос. С пулом: любой поток, который им пользуется, возможно, несколько сразу. С асинхронным пулом: поток пула."
 
 #: docs/c/bindings.md
 msgid "The client or the pool is freed (1)."
-msgstr ""
+msgstr "Пока не освобождён клиент или пул (1)."
 
 #: docs/c/bindings.md
 msgid "As a trace. With an asynchronous pool, also the thread inside `kmip_async_request_validate` or `kmip_async_request_preview`."
-msgstr ""
+msgstr "Как у трассировки. С асинхронным пулом — ещё и поток внутри `kmip_async_request_validate` или `kmip_async_request_preview`."
 
 #: docs/c/bindings.md
 msgid "As a trace (1)."
-msgstr ""
+msgstr "Как у трассировки (1)."
 
 #: docs/c/bindings.md
 msgid "The asynchronous pool's thread, once per request accepted."
-msgstr ""
+msgstr "Поток асинхронного пула, один раз на принятый запрос."
 
 #: docs/c/bindings.md
 msgid "It has been called."
-msgstr ""
+msgstr "Пока она не вызвана."
 
 #: docs/c/bindings.md
 msgid "The same. The client it is given is the caller's: a binding whose program does not wait any more frees it there, with `kmip_async_client_free`."
-msgstr ""
+msgstr "То же. Полученный клиент принадлежит вызывающему коду: биндинг, программа которого больше не ждёт, освобождает его там же, через `kmip_async_client_free`."
 
 #: docs/c/bindings.md
 msgid "`exchange` and `close` of a `kmip_transport`"
-msgstr ""
+msgstr "`exchange` и `close` из `kmip_transport`"
 
 #: docs/c/bindings.md
 msgid "`close` has been called."
-msgstr ""
+msgstr "Пока не вызван `close`."
 
 #: docs/c/bindings.md
 msgid "`exchange` and `close` of a `kmip_async_transport`"
-msgstr ""
+msgstr "`exchange` и `close` из `kmip_async_transport`"
 
 #: docs/c/bindings.md
 msgid "The asynchronous pool's thread; `close` also on the thread inside `kmip_async_pool_free` or `kmip_async_pool_over`."
-msgstr ""
+msgstr "Поток асинхронного пула; `close` — также в потоке внутри `kmip_async_pool_free` или `kmip_async_pool_over`."
 
 #: docs/c/bindings.md
 msgid "`close` has been called (2)."
-msgstr ""
+msgstr "Пока не вызван `close` (2)."
 
 #: docs/c/bindings.md
 msgid "`on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` of a `kmip_handler`"
-msgstr ""
+msgstr "`on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` из `kmip_handler`"
 
 #: docs/c/bindings.md
 msgid "The thread inside `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond` or `kmip_respond_with`."
-msgstr ""
+msgstr "Поток внутри `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond` или `kmip_respond_with`."
 
 #: docs/c/bindings.md
 msgid "That call returns."
-msgstr ""
+msgstr "Пока этот вызов не вернётся."
 
 #: docs/c/bindings.md
 msgid "A later `kmip_log_set`, called from outside the function, returns ([the library's logs](1))."
-msgstr ""
+msgstr "Пока не вернётся более поздняя `kmip_log_set`, вызванная снаружи этой функции ([логи библиотеки](1))."
 
 #: docs/c/bindings.md
 msgid "The thread that called `kmip_probe_run`."
-msgstr ""
+msgstr "Поток, который вызвал `kmip_probe_run`."
 
 #: docs/c/bindings.md
 msgid "`kmip_probe_run` returns."
-msgstr ""
+msgstr "Пока не вернётся `kmip_probe_run`."
 
 #: docs/c/bindings.md
 msgid "The thread inside `kmip_envelope_seal_stream` or `kmip_envelope_open_stream`."
-msgstr ""
+msgstr "Поток внутри `kmip_envelope_seal_stream` или `kmip_envelope_open_stream`."
 
 #: docs/c/bindings.md
 msgid "A trace replaced with `kmip_async_pool_set_trace` stays valid until every request sent before that call returned has completed. A request hook replaced with `kmip_async_pool_set_request_hook`, also until the calls of `kmip_async_request_validate` and `kmip_async_request_preview` in progress have returned. A binding that does not count them keeps the old function until the pool is freed."
-msgstr ""
+msgstr "Трассировка, заменённая через `kmip_async_pool_set_trace`, остаётся действительной, пока не завершится каждый запрос, отправленный до возврата этого вызова. Хук запросов, заменённый через `kmip_async_pool_set_request_hook`, — ещё и пока не вернутся выполняющиеся вызовы `kmip_async_request_validate` и `kmip_async_request_preview`. Биндинг, который их не считает, сохраняет старую функцию, пока пул не освобождён."
 
 #: docs/c/bindings.md
 msgid "The `kmip_async_reply` is the binding's until it gives it back, exactly once, from any thread, even after the pool was freed ([pools](1))."
-msgstr ""
+msgstr "`kmip_async_reply` принадлежит биндингу, пока он не вернёт его, ровно один раз, из любого потока, даже после освобождения пула ([пулы](1))."
 
 #: docs/c/bindings.md
 msgid "The asynchronous pool's thread is named `kmipkit-async`: one per pool, started by the library. The functions of a stream return 0, or another number to fail the call."
-msgstr ""
+msgstr "Поток асинхронного пула называется `kmipkit-async`: по одному на пул, запускает его библиотека. Функции потока данных возвращают 0 или другое число, чтобы завершить вызов ошибкой."
 
 #: docs/c/bindings.md
 msgid "What that asks of a binding:"
-msgstr ""
+msgstr "Чего это требует от биндинга:"
 
 #: docs/c/bindings.md
 msgid "**A thread the language did not start.** The completions of an asynchronous pool arrive on `kmipkit-async`, which is neither the language's nor the program's. The language must accept a call from such a thread:"
-msgstr ""
+msgstr "**Поток, который запустил не язык.** Функции завершения асинхронного пула вызываются в `kmipkit-async`, который не принадлежит ни языку, ни программе. Язык должен принимать вызов из такого потока:"
 
 #: docs/c/bindings.md
 msgid "What C calls"
-msgstr ""
+msgstr "Что вызывает C"
 
 #: docs/c/bindings.md
 msgid "An upcall stub"
-msgstr ""
+msgstr "Заглушку upcall"
 
 #: docs/c/bindings.md
 msgid "An `[UnmanagedCallersOnly]` method"
-msgstr ""
+msgstr "Метод с `[UnmanagedCallersOnly]`"
 
 #: docs/c/bindings.md
 msgid "A plain function"
-msgstr ""
+msgstr "Обычную функцию"
 
 #: docs/c/bindings.md
 msgid "A `CFUNCTYPE`, which takes the interpreter lock"
-msgstr ""
+msgstr "`CFUNCTYPE`, который берёт блокировку интерпретатора"
 
 #: docs/c/bindings.md
 msgid "An exported function"
-msgstr ""
+msgstr "Экспортированную функцию"
 
 #: docs/c/bindings.md
 msgid "A function of the addon, which passes it to the thread of JavaScript through a thread-safe function of Node-API"
-msgstr ""
+msgstr "Функцию аддона, которая передаёт вызов в поток JavaScript через потокобезопасную функцию Node-API"
 
 #: docs/c/bindings.md
 msgid "**Keep the function and its `user` alive.** A function pointer made for a closure, and the object `user` names, must not be collected while the library may call them:"
-msgstr ""
+msgstr "**Сохраняйте функцию и её `user` живыми.** Указатель на функцию, созданный для замыкания, и объект, который называет `user`, нельзя собирать сборщиком мусора, пока их может вызывать библиотека:"
 
 #: docs/c/bindings.md
 msgid "Makes its stubs in a global arena"
-msgstr ""
+msgstr "Создаёт заглушки в глобальной арене"
 
 #: docs/c/bindings.md
 msgid "The methods are static, and `user` is a number, the key of a table"
-msgstr ""
+msgstr "Методы статические, а `user` — это число, ключ таблицы"
 
 #: docs/c/bindings.md
 msgid "Keeps the object on the heap until the last call"
-msgstr ""
+msgstr "Держит объект в куче до последнего вызова"
 
 #: docs/c/bindings.md
 msgid "Gives C a `cgo.Handle`, a small integer, instead of a Go pointer"
-msgstr ""
+msgstr "Передаёт C `cgo.Handle`, небольшое целое число, вместо указателя Go"
 
 #: docs/c/bindings.md
 msgid "Keeps the `CFUNCTYPE` object of each function referenced for as long as C may call it"
-msgstr ""
+msgstr "Держит ссылку на объект `CFUNCTYPE` каждой функции, пока её может вызвать C"
 
 #: docs/c/bindings.md
 msgid "The addon gives C a small structure with a number, the key of a table in JavaScript, and frees it when C calls it no more"
-msgstr ""
+msgstr "Аддон передаёт C небольшую структуру с числом, ключом таблицы в JavaScript, и освобождает её, когда C её больше не вызывает"
 
 #: docs/c/bindings.md
 msgid "**Nothing may unwind into the library.** An exception, a panic or a `longjmp` that leaves a callback crosses frames of Rust, which is undefined behaviour. Catch everything inside the callback and carry it to the caller's side."
-msgstr ""
+msgstr "**Ничто не должно раскручивать стек в библиотеку.** Исключение, паника или `longjmp`, который выходит из колбэка, пересекает кадры Rust, а это неопределённое поведение. Перехватывайте всё внутри колбэка и передавайте на сторону вызывающего кода."
 
 #: docs/c/bindings.md
 msgid "**Return soon from a completion.** The pool's one thread delivers every answer: hand the response to the language's own machinery (`CompletableFuture`, `Task`, `std::future`, an `asyncio` future, a channel, a promise) and return."
-msgstr ""
+msgstr "**Возвращайтесь из функции завершения быстро.** Все ответы доставляет единственный поток пула: передайте ответ механизмам самого языка (`CompletableFuture`, `Task`, `std::future`, future из `asyncio`, канал, promise) и вернитесь."
 
 #: docs/c/bindings.md
 msgid "**What a callback is called with is lent.** Copy what is kept before returning ([what is lent](1))."
-msgstr ""
+msgstr "**То, с чем вызывается колбэк, выдано на время.** Копируйте то, что сохраняете, до возврата ([что выдаётся на время](1))."
 
 #: docs/c/bindings.md
 msgid "The rules a C program follows are the same ([callbacks and how long they must live](1))."
-msgstr ""
+msgstr "Правила, которым следует программа на C, те же ([колбэки и сколько они должны жить](1))."
 
 #: docs/c/bindings.md
 msgid "Mapping statuses to errors"
-msgstr ""
+msgstr "Превращение статусов в ошибки"
 
 #: docs/c/bindings.md
 msgid "A status is a number that does not change meaning: 1 to 15 are the kinds of error of every language, 100, 101 and 102 the ABI's own ([every status](1)). A binding maps them to its language's errors and keeps the number, the message, the hint, whether nothing was sent, and the server's *Result Reason*, all of which the `kmip_error_*` functions give."
-msgstr ""
+msgstr "Статус — это число, смысл которого не меняется: от 1 до 15 — виды ошибок каждого языка, 100, 101 и 102 — собственные у ABI ([все статусы](1)). Биндинг превращает их в ошибки своего языка и сохраняет номер, сообщение, подсказку, то, что ничего не отправлено, и *Result Reason* сервера: всё это дают функции `kmip_error_*`."
 
 #: docs/c/bindings.md
 msgid "The library writes its messages and hints with the names of the C ABI (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). A binding replaces them with its own names, from a table of C names to its own that its generator writes, so the hints stay right when the ABI changes:"
-msgstr ""
+msgstr "Библиотека пишет свои сообщения и подсказки с именами из C ABI (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). Биндинг заменяет их собственными по таблице соответствия имён C своим, которую записывает его генератор, поэтому подсказки остаются верными, когда меняется ABI:"
 
 #: docs/c/bindings.md
 msgid "The table"
-msgstr ""
+msgstr "Таблица"
 
 #: docs/c/bindings.md
 msgid "Java, C#"
-msgstr ""
+msgstr "Java, C#"
 
 #: docs/c/bindings.md
 msgid "`c-names.txt`, read by `CNames.java` and `CNames.cs`"
-msgstr ""
+msgstr "`c-names.txt`, который читают `CNames.java` и `CNames.cs`"
 
 #: docs/c/bindings.md
 msgid "What is generated, and what is written by hand"
-msgstr ""
+msgstr "Что генерируется, а что пишется вручную"
 
 #: docs/c/bindings.md
 msgid "Generated from the headers and `spec/`"
-msgstr ""
+msgstr "Генерируется из заголовочных файлов и `spec/`"
 
 #: docs/c/bindings.md
 msgid "Written by hand"
-msgstr ""
+msgstr "Пишется вручную"
 
 #: docs/c/bindings.md
 msgid "The request and response of every operation, the tags, enumerations, masks and vendors' constants, the layout of every C structure, the table of names for the hints."
-msgstr ""
+msgstr "Запрос и ответ каждой операции, теги, перечисления, маски и константы производителей, раскладка каждой структуры C, таблица имён для подсказок."
 
 #: docs/c/bindings.md
 msgid "Loading the library; clients and pools that close in the language's way; errors; the asynchronous pool in the language's idiom; copying values in and out; the shortcuts of the Rust client ([shortcuts.md](1))."
-msgstr ""
+msgstr "Загрузка библиотеки; клиенты и пулы, которые закрываются так, как принято в языке; ошибки; асинхронный пул в идиомах языка; копирование значений туда и обратно; краткие вызовы клиента Rust ([shortcuts.md](1))."
 
 #: docs/c/bindings.md
 msgid "`cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node` write the generated part, and `cargo xtask generate` runs them all; each has `--check`, which CI runs, so an operation added to the library reaches every binding by running one command, and cannot be forgotten. A new binding is best made the same way: a generator in `crates/xtask` that reads the headers, and a small runtime."
-msgstr ""
+msgstr "Сгенерированную часть записывают `cargo xtask java`, `csharp`, `cpp`, `python`, `go` и `node`, а `cargo xtask generate` запускает их все; у каждой есть `--check`, который запускает CI, поэтому операция, добавленная в библиотеку, доходит до каждого биндинга одной командой, и забыть о ней нельзя. Новый биндинг лучше всего делать так же: генератор в `crates/xtask`, который читает заголовочные файлы, и небольшая среда выполнения."
 
 #: docs/c/bindings.md
 msgid "The shortcuts ([decision 0028](1)) are the same set in every binding, written in its idiom over the requests it already has. A binding builds its own request objects, so it does not call the C functions that fill a C request (`kmip_create_request_set_*`); it uses `kmip_item_object_type` for the object type of *Register* and `kmip_item_attribute_reference` for an *Attribute Reference*, so that those are decided once, by the library."
-msgstr ""
+msgstr "Краткие вызовы ([решение 0028](1)) — это один и тот же набор в каждом биндинге, написанный в его идиомах поверх уже имеющихся запросов. Биндинг строит собственные объекты запросов, поэтому функций C, которые заполняют запрос C (`kmip_create_request_set_*`), он не вызывает; для типа объекта в *Register* он использует `kmip_item_object_type`, а для *Attribute Reference* — `kmip_item_attribute_reference`, чтобы это решалось один раз, библиотекой."
 
 #: docs/c/bindings.md
 msgid "Testing a binding"
-msgstr ""
+msgstr "Тестирование биндинга"
 
 #: docs/c/bindings.md
 msgid "**The test server.** `crates/kmipkit-test-server` is the fake server of the Rust tests as a program ([no KMIP server at hand](1)). It prints its ports, and on each line of its standard input says how many objects it holds, so a test can check that it left none."
-msgstr ""
+msgstr "**Тестовый сервер.** `crates/kmipkit-test-server` — это сервер-имитация из тестов Rust в виде программы ([нет сервера KMIP под рукой](1)). Он печатает свои порты и на каждую строку стандартного ввода говорит, сколько объектов хранит, поэтому тест может проверить, что не оставил ни одного."
 
 #: docs/c/bindings.md
 msgid "**The battery.** Each binding has the verification of a server in `verifications/<language>`, with the same checks as the Rust one: its report against a server must have the same numbers as the Rust report against the same server ([`verifications/c`](1) is the one in C)."
-msgstr ""
+msgstr "**Набор проверок.** У каждого биндинга есть верификация сервера в `verifications/<language>`, с теми же проверками, что в Rust: в его отчёте о сервере должны быть те же числа, что в отчёте Rust о том же сервере ([`verifications/c`](1) — на C)."
 
 #: docs/c/bindings.md
 msgid "**The documentation.** A binding checks the code of its guide: `GuideTest` and `ExamplesTest` in Java and C#, the test `guide` of C++, `docs_test.go` in Go, the docs test of Python, `docs.test.ts` in Node.js ([testing.md](1))."
-msgstr ""
+msgstr "**Документация.** Биндинг проверяет код своего руководства: `GuideTest` и `ExamplesTest` в Java и C#, тест `guide` в C++, `docs_test.go` в Go, тест документации в Python, `docs.test.ts` в Node.js ([testing.md](1))."
 
 #: docs/c/bindings.md
 msgid "**Everything Rust can do.** A binding is complete or it is not done: every operation, setting, pool, batch, trace, vendor extension, the listener and the asynchronous pool."
-msgstr ""
+msgstr "**Всё, что умеет Rust.** Биндинг либо полон, либо не закончен: каждая операция, настройка, пул, батч, трассировка, расширение производителя, слушатель и асинхронный пул."

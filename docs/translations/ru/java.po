@@ -5433,7 +5433,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "A trace (`Consumer<Event>`)"
-msgstr ""
+msgstr "Трассировка (`Consumer<Event>`)"
 
 #: docs/java/safety.md
 msgid "Any request of the client or pool it was given to."
@@ -5441,7 +5441,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "A request hook (`RequestHook`)"
-msgstr ""
+msgstr "Хук запросов (`RequestHook`)"
 
 #: docs/java/safety.md
 msgid "Any request of the client or pool it was given to, before it is sent ([checking requests](1))."
