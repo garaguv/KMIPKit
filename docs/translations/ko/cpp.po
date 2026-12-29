@@ -1423,7 +1423,7 @@ msgstr "[프로그램을 C++20으로 컴파일하지 않음](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[Another ABI](1)"
-msgstr "[Another ABI](1)"
+msgstr "[다른 ABI](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[A library older than the headers](1)"

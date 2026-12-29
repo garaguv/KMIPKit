@@ -7095,7 +7095,7 @@ msgstr "상호 TLS로 연결합니다. 서버가 어떤 KMIP 버전, 작업, 객
 
 #: bindings/python/examples/README.md
 msgid "Several requests in one message: create a key and get it through a placeholder; what a failed request does to the others."
-msgstr "메시지 하나로 여러 요청을 보냅니다. 키를 만들고 플레이스홀더로 그 키를 가져옵니다. 실패한 요청이 다른 요청에 미치는 영향도 보여 줍니다."
+msgstr "메시지 하나로 여러 요청을 보냅니다. 키를 만들고 자리 표시자로 그 키를 가져옵니다. 실패한 요청이 다른 요청에 미치는 영향도 보여 줍니다."
 
 #: bindings/python/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](1)). It needs a server that authenticates *Encrypt* with AES-GCM: the test server's `--identity` ports do."
