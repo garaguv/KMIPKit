@@ -547,7 +547,7 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.requestHook`, [the guide](1))."
-msgstr ""
+msgstr "Uma regra para as chaves que o programa pede ao servidor que crie, em um só lugar: uma função que vê cada requisição antes que ela saia recusa um *Create* que não é de AES e todo *Create Key Pair*, e põe a chave de um *Create* em um grupo. *Register*, *Import*, *Derive Key* e as outras que criam chaves passam (`Options.requestHook`, [o guia](1))."
 
 #: bindings/node/examples/README.md
 msgid "A column of a database sealed on write and opened on read, in SQLite (`node:sqlite`) with `EncryptedString`, and found by the fingerprint of a second column ([the guide](1)). It needs a server as `envelope.ts` does."
@@ -603,7 +603,7 @@ msgstr "Para `profiles.ts`: a porta do segundo servidor, em `KMIP_HOST`, e se el
 
 #: bindings/node/examples/README.md
 msgid "For `profiles.ts`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "Para `profiles.ts`: um perfil a carregar primeiro, de seu arquivo ([carregar um perfil](1)), que `KMIP_PROFILE` pode então nomear."
 
 #: bindings/node/examples/README.md
 msgid "For `transfer.ts`: the server the key is moved to."
@@ -1223,7 +1223,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `fromItem` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "Lê-se o primeiro atributo com esse nome, e `null` se a lista não tem nenhum, ou o tem com outro tipo que o que o KMIP diz: seu item continua ali, por tag. Um que é uma estrutura lança o que `fromItem` lança ([abaixo](1)). Os links do KMIP 3.0 (*Private Key Link*, *Next Link*...) são cada um um atributo que só o 3.0 tem; *Link* é o do 2.0 e 2.1."
 
 #: docs/node/requests.md
 msgid "An `Item` is a tag, a type and a value, or a structure of items: anything the specification defines."
@@ -1619,7 +1619,7 @@ msgstr ""
 
 #: docs/node/shortcuts.md
 msgid "`attributes: new Attributes().addVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`attributes: new Attributes().addVendorAttribute(name, value)`: o nome de um [atributo de fabricante](1) e seu valor"
 
 #: docs/node/shortcuts.md
 msgid "`keyWrappingSpecification` ([keys](1))"
@@ -2863,7 +2863,7 @@ msgstr "Um `Client`"
 
 #: docs/node/concurrency.md
 msgid "An `AsyncPool`"
-msgstr ""
+msgstr "Um `AsyncPool`"
 
 #: docs/node/concurrency.md
 msgid "A `Pool`"
@@ -2955,7 +2955,7 @@ msgstr ""
 
 #: docs/node/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `acquire` waits for one, as long as `Options.poolWaitMs` says."
-msgstr ""
+msgstr "**É uma conexão a menos para as outras** até ser fechado. Se todas estão em uso, `acquire` espera por uma, tanto quanto diz `Options.poolWaitMs`."
 
 #: docs/node/concurrency.md
 msgid "**A wait that is cancelled** (`pool.acquire({ signal })`) loses no connection: a client that was already on its way goes back by itself."
@@ -3475,7 +3475,7 @@ msgstr ""
 
 #: docs/node/vendors.md
 msgid "For a server that was given another vendor, write the pair: `['other', Cosmian.Attribute.TAG[1]]`."
-msgstr ""
+msgstr "Para um servidor a que se deu outro fabricante, escreva o par: `['other', Cosmian.Attribute.TAG[1]]`."
 
 #: docs/node/vendors.md
 msgid "Cosmian KMS 5.30.0 refuses the attributes that KMIP has for the subject of *Certify* and reads a structure of its own, with 24 fields. `Cosmian.certificateAttributes` builds it from those the program gives (their type is `CertificateAttributesFields`, exported from 1.4.0 on):"

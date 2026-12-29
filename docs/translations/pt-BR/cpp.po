@@ -731,11 +731,11 @@ msgstr "`Encoding::Json` ou `Encoding::Xml`: `exchange` recebe esse texto, e o q
 
 #: docs/cpp/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.tls_details()`. Asked each time that is."
-msgstr ""
+msgstr "O que o TLS combinou para a conexão que o transporte abriu, para `client.tls_details()`. Pergunta-se cada vez que esse é chamado."
 
 #: docs/cpp/connecting.md
 msgid "Called before `exchange` for a call with `CallOptions::exchange_timeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true."
-msgstr ""
+msgstr "Chamado antes de `exchange` para uma chamada com `CallOptions::exchange_timeout`, com o que essa troca pode durar (negativo: nenhum limite). É o transporte que o cumpre, já que a biblioteca não pode interromper `exchange`, e ele retorna verdadeiro."
 
 #: docs/cpp/connecting.md
 msgid "Such a call throws a `ConfigurationError`, nothing sent"
@@ -751,7 +751,7 @@ msgstr ""
 
 #: docs/cpp/connecting.md
 msgid "`max_message_size()` and `max_depth()`, of `Responder`"
-msgstr ""
+msgstr "`max_message_size()` e `max_depth()`, de `Responder`"
 
 #: docs/cpp/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit::message_length(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -931,7 +931,7 @@ msgstr ""
 
 #: docs/cpp/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `ClientOptions::credentials` or `client.add_credential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**Uma credencial para o cabeçalho de uma requisição** é `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` ou, só no KMIP 3.0, `CredentialPassword` e `CredentialCertificate`: seu item vai em `ClientOptions::credentials` ou `client.add_credential`. As credenciais que o KMIP 3.0 guarda como objetos são `PasswordCredential`, `DeviceCredential`, `OtpCredential` e `HashedPasswordCredential`."
 
 #: docs/cpp/requests.md
 msgid "**Keys and passwords are a `Secret`**, erased when it is destroyed; `wipe()` erases those of a structure before ([secrets](1))."
@@ -963,11 +963,11 @@ msgstr ""
 
 #: docs/cpp/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind::InvalidRequest`, and nothing is sent. `AsyncPool::send_operation` does it without waiting, and `Batch::add_operation` in a batch, whose answer `BatchResults::get` gives."
-msgstr ""
+msgstr "Os campos são enviados como são dados: a biblioteca não verifica nenhum, e o servidor diz o que há de errado neles. O resto é como na requisição própria da operação: as credenciais, o hook de requisições, se é enviada de novo, e que a resposta seja sobre o objeto que o conteúdo nomeia. Uma operação que a versão do KMIP da conexão não tem, e um número que não é de nenhuma operação, são um `ErrorKind::InvalidRequest`, e nada é enviado. `AsyncPool::send_operation` o faz sem esperar, e `Batch::add_operation` em um lote, cuja resposta `BatchResults::get` dá."
 
 #: docs/cpp/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`CallOptions::exchange_timeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool::exchange` does it without waiting."
-msgstr ""
+msgstr "**As credenciais do cliente não são acrescentadas**: a mensagem tem que ter as suas, ou o servidor tem que conhecer o cliente por seu certificado. A mensagem é enviada como está, e a resposta não é julgada: uma recusa do servidor é uma resposta como qualquer outra, não uma exceção. O que é da conexão vale: seus limites de tamanho, seus limites de tempo (`CallOptions::exchange_timeout` para esta mensagem), sua codificação (uma conexão em JSON ou XML traduz as duas), abri-la de novo quando se perdeu, e o trace. Uma mensagem que pode ter chegado ao servidor nunca é enviada de novo. Ela é mostrada ao [hook de requisições](1), que a deixa passar ou a recusa. `AsyncPool::exchange` o faz sem esperar."
 
 #: docs/cpp/requests.md
 msgid "`client.send_raw(req)` and `client.send_raw(req, call)` execute any operation and return the raw response payload as a `kmipkit::Item` without parsing it into a typed response struct. The same method exists on `AsyncPool`."
@@ -1847,7 +1847,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "Os grupos de troca de chaves a oferecer, no formato do OpenSSL (`\"X25519MLKEM768:x25519\"`); `Client::tls_details` diz qual foi combinado ([TLS pós-quântico](1))."
 
 #: docs/cpp/settings.md
 msgid "none: nothing is checked"
@@ -2099,7 +2099,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept()`). From 1.2.0 on."
-msgstr ""
+msgstr "O TLS mais antigo que se aceita de quem se conecta. Com `TlsVersion::Tls1_3`, um que só oferece TLS 1.2 falha no handshake (`TlsError` de `accept()`). A partir da 1.2.0."
 
 #: docs/cpp/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
@@ -2175,7 +2175,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "**`results.payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `add_operation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `InvalidArgumentError`, unless the batch was told `keep_payloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.payload(receipt)`** é o conteúdo de uma resposta que não pôde ser lida, como um item com todos os campos que o servidor enviou, e o da resposta a uma requisição de `add_operation` ([um conteúdo que você mesmo escreve](1)). Lança-se o erro de uma requisição que o servidor recusou. Para uma resposta que foi lida é uma `InvalidArgumentError`, a menos que se tenha dito ao lote `keep_payloads(true)` antes de enviá-lo, a partir da 1.5.0: então cada resposta tem seu conteúdo, e é guardada duas vezes."
 
 #: docs/cpp/batches.md
 msgid "`results.count()` is how many answers the batch has, and `results.raw(encoding)` the whole response as it arrived, a `Secret`: empty for an encoding it did not arrive in."
@@ -2207,7 +2207,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData::output_of(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Cada requisição de um lote responde com seu resultado. Uma requisição pode pedir em vez disso ao servidor que guarde seus *Data* (*Ephemeral*), e uma requisição posterior os nomeia com `OperationData::output_of(...)`. Assim os dados passam a uma chave nova, ou a um algoritmo novo, sem que o texto em claro chegue nunca ao programa:"
 
 #: docs/cpp/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not of this batch throws `InvalidArgumentError`, and so does `results.get` (from 1.4.0 on; before, one of another batch was not detected). KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has no `data`."
@@ -2363,7 +2363,7 @@ msgstr ""
 
 #: docs/cpp/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `get` waits for one, as long as `ClientOptions::pool_wait` says."
-msgstr ""
+msgstr "**É uma conexão a menos para as outras** até ser fechado. Se todas estão em uso, `get` espera por uma, tanto quanto diz `ClientOptions::pool_wait`."
 
 #: docs/cpp/concurrency.md
 msgid "**A `stop_token` that is stopped** ends the waiting and never loses a connection: if the client was already on its way, the future has it. If you have dropped the future, the client goes back by itself."
@@ -2599,7 +2599,7 @@ msgstr ""
 
 #: docs/cpp/probe.md
 msgid "Keep every exchange, without credentials or key material, in `report.transcript`."
-msgstr ""
+msgstr "Guardar cada troca, sem credenciais nem material de chave, em `report.transcript`."
 
 #: docs/cpp/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `run_id` and the `date` of its run."
@@ -3101,7 +3101,7 @@ msgstr ""
 
 #: docs/cpp/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `open_stream` throws, discard everything it wrote."
-msgstr ""
+msgstr "**Abrir um fluxo escreve dados antes de seu fim ser verificado.** Cada segmento é autenticado antes de ser escrito, mas só no fim se descobre que os dados foram cortados: quando `open_stream` lança, descarte tudo o que ele escreveu."
 
 #: docs/cpp/envelope.md
 msgid "A stream that failed, as one whose file did not open, throws `std::ios_base::failure` (from 1.4.0 on; before, it was sealed as an empty document)."

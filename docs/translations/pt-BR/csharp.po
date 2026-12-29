@@ -11,7 +11,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](1)); the 22 asked most also start with a shortcut named as in Rust (24 in all), `client.CreateAesKey(256).WithName(\"k\").Send()` ([shortcuts](2)). The server-to-client ones are answered ([guide](3))."
-msgstr ""
+msgstr "Toda operação do cliente para o servidor dessas versões é um método de `Client` que recebe sua requisição ([a lista](1)); as 22 que mais se pedem também começam com um atalho com o mesmo nome que em Rust (24 ao todo), `client.CreateAesKey(256).WithName(\"k\").Send()` ([atalhos](2)). Às do servidor para o cliente se responde ([guia](3))."
 
 #: docs/csharp.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by `SslStream` or `HttpClient`."
@@ -99,7 +99,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "**A request** is a plain object: `CreateRequest`, `GetRequest`... A shortcut fills one (`.Request` gives it). Nothing happens until it is sent. Before that it can be checked (`.Validate()`, `client.ValidateRequest(request)`) and printed (`.Preview()`, `client.PreviewRequest(request)`) without a server ([diagnostics](1))."
-msgstr ""
+msgstr "**Uma requisição** é um objeto simples: `CreateRequest`, `GetRequest`... Um atalho preenche uma (`.Request` a dá). Nada acontece até que seja enviada. Antes disso pode ser verificada (`.Validate()`, `client.ValidateRequest(request)`) e impressa (`.Preview()`, `client.PreviewRequest(request)`) sem um servidor ([diagnóstico](1))."
 
 #: docs/csharp.md
 msgid "**A response** is an immutable managed object with the fields the specification gives that operation: `response.UniqueIdentifier`, `response.Object`, `response.Data`. It is a copy in .NET memory: it stays valid after the client is disposed."
@@ -111,7 +111,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "**The numbers of the protocol** (tags, enumeration values, mask bits) are `uint` constants in `KmipKit.Spec`: `ObjectType.SymmetricKey`, `Tag.CryptographicLength`. A structure of KMIP that is not a field of a request is an `Item`; the attributes of an object are an `Attributes` list ([requests, responses, attributes and items](1))."
-msgstr ""
+msgstr "**Os números do protocolo** (tags, valores de enumerações, bits de máscaras) são constantes `uint` em `KmipKit.Spec`: `ObjectType.SymmetricKey`, `Tag.CryptographicLength`. Uma estrutura do KMIP que não é um campo de uma requisição é um `Item`; os atributos de um objeto são uma lista `Attributes` ([requisições, respostas, atributos e itens](1))."
 
 #: docs/csharp.md
 msgid "The names are the specification's in C# PascalCase: *Re-key* is `client.ReKey(key)` and `client.ReKey(new ReKeyRequest())`, *Unique Identifier* is `UniqueIdentifier`, *Import* is `client.Import(...)`, and *PKCS#11* *Interface* is `Pkcs11Request.Interface`."
@@ -227,7 +227,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`Encrypt`, `Decrypt`, `NewKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "Um programa que quer poder passar a outra biblioteca mantém esta atrás de uma interface própria com as poucas coisas que faz (`Encrypt`, `Decrypt`, `NewKey`...); [adoção](1) mostra como. Nada na biblioteca vai contra isso: os identificadores são texto, e as chaves e os dados saem como `byte[]`. O que fica do outro lado do servidor (as chaves, seus nomes e atributos) é do KMIP, não desta biblioteca: qualquer outro cliente KMIP o lê."
 
 #: docs/csharp/install.md
 msgid "Part of the [C# guide](1). What the binding needs, how to add it to a .NET project, how it locates `kmipkit_c`, and how to build or ship it."
@@ -391,11 +391,11 @@ msgstr ""
 
 #: docs/csharp/install.md
 msgid "`kmipkit_c-system`: linked to the system's OpenSSL 3"
-msgstr ""
+msgstr "`kmipkit_c-system`: linkada com o OpenSSL 3 do sistema"
 
 #: docs/csharp/install.md
 msgid "`kmipkit_c-bundled`: OpenSSL built in"
-msgstr ""
+msgstr "`kmipkit_c-bundled`: com o OpenSSL incorporado"
 
 #: docs/csharp/install.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled` takes only that one; `system` on macOS or Windows is an error, as is any other value ([configuration](1)). `Kmip.OpenSslVersion` says which OpenSSL is in use. A fix of OpenSSL reaches the `bundled` library only with a new release of the package ([releases](2)). The names differ from `kmipkit_c` so that a library of your own, with that name, is never mistaken for the package's."
@@ -703,7 +703,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "Everything about a connection is said once, in a `ClientOptions`, and `Client.Connect` reads it:"
-msgstr ""
+msgstr "Tudo sobre uma conexão se diz uma só vez, em um `ClientOptions`, e `Client.Connect` o lê:"
 
 #: docs/csharp/connecting.md
 msgid "The rest of this page is what to add when the server wants something else. Every property and fluent `With...` setter, with its default, is in [settings](1); when to change each is in [configuration.md](2)."
@@ -739,7 +739,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "`.WithCaFile(\"ca.pem\")`. Then only that authority is trusted, not the system's."
-msgstr ""
+msgstr "`.WithCaFile(\"ca.pem\")`. Então só se confia nessa autoridade, não nas do sistema."
 
 #: docs/csharp/connecting.md
 msgid "`.WithInsecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
@@ -971,7 +971,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `new KmipException(ErrorKind.Configuration, why)`. The call fails with that kind and `NothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "Um transporte que descobre, antes de escrever qualquer coisa, que não pode enviar (uma mensagem grande demais para o túnel, um túnel que ainda não está levantado) o diz com `new KmipException(ErrorKind.Configuration, why)`. A chamada falha com esse tipo e `NothingWasSent` é verdadeiro. O transporte não é fechado: a próxima chamada o usa. A partir da 1.5.0."
 
 #: docs/csharp/connecting.md
 msgid "A client created with `Client.Over` cannot reconnect or retry on its own. `Exchange` runs synchronously on the calling thread inside the native call ([what such a callback may do](1))."
@@ -987,31 +987,31 @@ msgstr "`Json` ou `Xml`: `Exchange` recebe esse texto, e o que retorna é lido c
 
 #: docs/csharp/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.TlsDetails()`. Asked each time that is."
-msgstr ""
+msgstr "O que o TLS combinou para a conexão que o transporte abriu, para `client.TlsDetails()`. Pergunta-se cada vez que esse é chamado."
 
 #: docs/csharp/connecting.md
 msgid "Called before `Exchange` for a call with `WithExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true."
-msgstr ""
+msgstr "Chamado antes de `Exchange` para uma chamada com `WithExchangeTimeout`, com o que essa troca pode durar (negativo: nenhum limite). É o transporte que o cumpre, já que a biblioteca não pode interromper `Exchange`, e ele retorna verdadeiro."
 
 #: docs/csharp/connecting.md
 msgid "Such a call fails with `Configuration`, nothing sent"
-msgstr ""
+msgstr "Uma chamada assim falha com `Configuration`, sem enviar nada"
 
 #: docs/csharp/connecting.md
 msgid "`Receive()` and `Reply(response)`, of the interface `IResponder`"
-msgstr ""
+msgstr "`Receive()` e `Reply(response)`, da interface `IResponder`"
 
 #: docs/csharp/connecting.md
 msgid "The next request of the server (null: it closed the connection) and the response to it, for [`client.Serve`](1): the class implements `ITransport` and `IResponder`."
-msgstr ""
+msgstr "A próxima requisição do servidor (null: ele fechou a conexão) e a resposta a ela, para [`client.Serve`](1): a classe implementa `ITransport` e `IResponder`."
 
 #: docs/csharp/connecting.md
 msgid "`Serve` fails with `Configuration`, nothing sent"
-msgstr ""
+msgstr "`Serve` falha com `Configuration`, sem enviar nada"
 
 #: docs/csharp/connecting.md
 msgid "`MaxMessageSize` and `MaxDepth`, of `IResponder`"
-msgstr ""
+msgstr "`MaxMessageSize` e `MaxDepth`, de `IResponder`"
 
 #: docs/csharp/connecting.md
 msgid "The largest request `Receive` may give, and its deepest nesting. A larger one ends `Serve`. Asked once, by `Over`. From 1.5.0 on."
@@ -1023,7 +1023,7 @@ msgstr "Um transporte sobre um fluxo lê os primeiros 8 bytes da resposta, pergu
 
 #: docs/csharp/connecting.md
 msgid "For an `AsyncPool` there is `IAsyncTransport`, whose `ExchangeAsync` returns the answer as a `Task<byte[]>`, with the same `Encoding` and `TlsDetails`. The pool keeps the time of each call itself, and tells it to `LimitNextExchange(timeout)`, which returns nothing here: [over a transport of your own](1)."
-msgstr ""
+msgstr "Para um `AsyncPool` há `IAsyncTransport`, cujo `ExchangeAsync` retorna a resposta como um `Task<byte[]>`, com os mesmos `Encoding` e `TlsDetails`. É o próprio pool que cumpre o tempo de cada chamada, e o diz a `LimitNextExchange(timeout)`, que aqui não retorna nada: [sobre um transporte seu](1)."
 
 #: docs/csharp/requests.md
 msgid "Part of the [C# guide](1). How KMIP concepts look in C#: operation fields, object attributes, and arbitrary KMIP structures."
@@ -1251,7 +1251,7 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `Of` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "Lê-se o primeiro atributo com esse nome, e `null` se a lista não tem nenhum, ou o tem com outro tipo que o que o KMIP diz: seu item continua ali, por tag. Um que é uma estrutura lança o que `Of` lança ([abaixo](1)). Os links do KMIP 3.0 (*Private Key Link*, *Next Link*...) são cada um um atributo que só o 3.0 tem; *Link* é o do 2.0 e 2.1."
 
 #: docs/csharp/requests.md
 msgid "An `Item` is an immutable tagged KMIP value (scalar or structure of child items) holding no native memory between calls:"
@@ -1351,7 +1351,7 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the class has no place for, a required one that is absent or one repeated where it cannot be is a `KmipException` (`ErrorKind.InvalidArgument`) that names it, and the item can still be read by tag."
-msgstr ""
+msgstr "**Nada se perde sem aviso.** Um valor de uma enumeração que a biblioteca não conhece é seu número. Um campo para o qual a classe não tem lugar, um obrigatório que está ausente ou um repetido onde não pode estar é uma `KmipException` (`ErrorKind.InvalidArgument`) que o nomeia, e o item ainda pode ser lido por tag."
 
 #: docs/csharp/requests.md
 msgid "**The key of a `KeyBlock` is one of three**: `KeyMaterial`, the bytes of most formats; `KeyMaterialStructure`, an item that `TransparentRsaPrivateKey` and the other transparent formats make and read (and `SeedPrivateKey`); or `WrappedKeyValue`, with `KeyWrappingData`."
@@ -1363,11 +1363,11 @@ msgstr "**Duas delas têm uma `Tag`**, porque seu item pode ter uma de duas. `Ke
 
 #: docs/csharp/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `ClientOptions.WithCredential` or `client.AddCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**Uma credencial para o cabeçalho de uma requisição** é `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` ou, só no KMIP 3.0, `CredentialPassword` e `CredentialCertificate`: seu item vai em `ClientOptions.WithCredential` ou `client.AddCredential`. As credenciais que o KMIP 3.0 guarda como objetos são `PasswordCredential`, `DeviceCredential`, `OtpCredential` e `HashedPasswordCredential`."
 
 #: docs/csharp/requests.md
 msgid "**Secrets are not shown.** `ToString()` says how many bytes there are and that there is a password, not what they are ([secrets](1))."
-msgstr ""
+msgstr "**Os segredos não são mostrados.** `ToString()` diz quantos bytes há e que há uma senha, não quais são ([segredos](1))."
 
 #: docs/csharp/requests.md
 msgid "`Equals` compares the properties. Bytes and lists are kept as they are given, not copied."
@@ -1415,11 +1415,11 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind.InvalidRequest`, and nothing is sent. `AsyncPool.SendOperationAsync` does it without waiting, and `Batch.AddOperation` in a batch, whose answer `BatchResults.Payload` gives."
-msgstr ""
+msgstr "Os campos são enviados como são dados: a biblioteca não verifica nenhum, e o servidor diz o que há de errado neles. O resto é como na requisição própria da operação: as credenciais, o hook de requisições, se é enviada de novo, e que a resposta seja sobre o objeto que o conteúdo nomeia. Uma operação que a versão do KMIP da conexão não tem, e um número que não é de nenhuma operação, são um `ErrorKind.InvalidRequest`, e nada é enviado. `AsyncPool.SendOperationAsync` o faz sem esperar, e `Batch.AddOperation` em um lote, cuja resposta `BatchResults.Payload` dá."
 
 #: docs/csharp/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.WithExchangeTimeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.ExchangeAsync` does it without waiting."
-msgstr ""
+msgstr "**As credenciais do cliente não são acrescentadas**: a mensagem tem que ter as suas, ou o servidor tem que conhecer o cliente por seu certificado. A mensagem é enviada como está, e a resposta não é julgada: uma recusa do servidor é uma resposta como qualquer outra, não uma exceção. O que é da conexão vale: seus limites de tamanho, seus limites de tempo (`Call.WithExchangeTimeout` para esta mensagem), sua codificação (uma conexão em JSON ou XML traduz as duas), abri-la de novo quando se perdeu, e o trace. Uma mensagem que pode ter chegado ao servidor nunca é enviada de novo. Ela é mostrada ao [hook de requisições](1), que a deixa passar ou a recusa. `AsyncPool.ExchangeAsync` o faz sem esperar."
 
 #: docs/csharp/requests.md
 msgid "All identifiers follow C# PascalCase derived from the KMIP specification:"
@@ -1519,11 +1519,11 @@ msgstr ""
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`.WithVendorAttribute(name, value)`: o nome de um [atributo de fabricante](1) e seu valor"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithName(privateName, publicName)`: a name for each key, since in KMIP a name is of one object only"
-msgstr ""
+msgstr "`.WithName(privateName, publicName)`: um nome para cada chave, já que no KMIP um nome é de um só objeto"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithAttribute(attributeTag)` or `.WithAttribute(referenceItem)`"
@@ -1679,7 +1679,7 @@ msgstr "Programa: [`KeyLifecycle.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(id, reason)` does the right thing in every state (below)."
-msgstr ""
+msgstr "Uma chave é criada *Pre-Active* (ainda ninguém pode usá-la), passa a *Active*, e é revogada (*Deactivated* ou *Compromised*) quando é aposentada. O KMIP só destrói um objeto no estado *Pre-Active* ou *Deactivated* (KMIP 2.1 §6.1.15), e um *Compromised* passa a *Destroyed Compromised* (o modelo de estados, §4.57), portanto uma chave Active é antes tirada de uso (*Revoke*, ou *Deactivate* no KMIP 3.0): isso funciona com todos os servidores. A biblioteca não verifica o estado; o servidor sim. Um servidor pode não aplicar a regra; o Cosmian KMS 5.30.0 a aplica (recusa com *Wrong Key Lifecycle State*, na [verificação](1)). O KMIP não diz que *Re-key* mude o estado da chave antiga: alguns servidores a deixam Deactivated depois do Re-key (o Cosmian KMS 5.30.0 faz isso), e ela pode então ser destruída sem revogá-la. O Cosmian KMS 5.30.0 também se recusa a revogar uma chave que ainda está Pre-Active, a menos que o motivo seja um comprometimento. `client.Retire(id, reason)` faz o correto em cada estado (abaixo)."
 
 #: docs/csharp/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate(...)`), which 2.0 and 2.1 do not have. `client.Retire(...)` sends whichever is appropriate for the negotiated version."
@@ -2107,7 +2107,7 @@ msgstr ""
 
 #: docs/csharp/errors.md
 msgid "The request hook (`ClientOptions.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "O hook de requisições (`ClientOptions.RequestHook`) recusou a requisição, ou devolveu uma que muda o que o programa escreveu; seu motivo está na mensagem ([verificar as requisições](1))."
 
 #: docs/csharp/errors.md
 msgid "Missing required field, NUL byte in C string, unknown profile/version, invalid profile YAML."
@@ -2595,7 +2595,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "Negative (`TimeSpan.FromSeconds(-1)`)"
-msgstr ""
+msgstr "Negativa (`TimeSpan.FromSeconds(-1)`)"
 
 #: docs/csharp/settings.md
 msgid "Wait forever (no timeout bound)."
@@ -3023,7 +3023,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientOptions.HeaderFields`), for a call (`Call.HeaderFields`) or for a batch (`Batch.WithHeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "A biblioteca escreve no *Request Header* o que lhe cabe saber: a versão, as credenciais, o número de requisições. Estes campos só o programa pode dizer, para uma conexão (`ClientOptions.HeaderFields`), para uma chamada (`Call.HeaderFields`) ou para um lote (`Batch.WithHeaderFields`); prevalece o mais próximo que diz um, campo a campo. A partir da 1.4.0."
 
 #: docs/csharp/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.ResponseTooLarge`). It is never taken from `ClientOptions.MaxMessageSize`, which is what the library reads. 0 is refused."
@@ -3095,11 +3095,11 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake (`ErrorKind.Tls` from `Accept`). From 1.2.0 on."
-msgstr ""
+msgstr "O TLS mais antigo que se aceita de quem se conecta. Com `TlsVersion.Tls1_3`, um que só oferece TLS 1.2 falha no handshake (`ErrorKind.Tls` de `Accept`). A partir da 1.2.0."
 
 #: docs/csharp/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `ErrorKind.Configuration` from `Listener.Bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "Os conjuntos de cifras de TLS 1.2 que se aceitam e os de TLS 1.3, cada um na sintaxe do OpenSSL: duas configurações, como em `ClientOptions`. Quem não compartilha nenhum falha no handshake; uma lista que o OpenSSL não aceita é `ErrorKind.Configuration` de `Listener.Bind`. Os KMIP Profiles 2.1 (3.1.2) exigem `\"AES256-SHA256:AES128-SHA256\"` de TLS 1.2, que o valor padrão deixa de fora. A partir da 1.2.0."
 
 #: docs/csharp/settings.md
 msgid "Timeout for `Listener.Accept()`. `TimeSpan.Zero` does not wait: it takes a server that has already connected. Negative waits forever."
@@ -3171,7 +3171,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "What `ToString()` shows"
-msgstr ""
+msgstr "O que `ToString()` mostra"
 
 #: docs/csharp/settings.md
 msgid "`ClientOptions.ToString()` and `ListenerOptions.ToString()` print non-secret settings and redact sensitive fields as `<set>`:"
@@ -3211,7 +3211,7 @@ msgstr "Programa: [`ReencryptExample.cs`](1)."
 
 #: docs/csharp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData.OutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Cada requisição de um lote responde com seu resultado. Uma requisição pode pedir em vez disso ao servidor que guarde seus *Data* (*Ephemeral*), e uma requisição posterior os nomeia com `OperationData.OutputOf(...)`. Assim os dados passam a uma chave nova, ou a um algoritmo novo, sem que o texto em claro chegue nunca ao programa:"
 
 #: docs/csharp/batches.md
 msgid "**`batch.Ephemeral(receipt)`** marks a request already added and returns the batch; a receipt of another batch, or of one already sent, is an `ArgumentException`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `Data`."
@@ -3267,7 +3267,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "**`results.Payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `AddOperation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `ArgumentException`, unless the batch was told `WithKeepPayloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.Payload(receipt)`** é o conteúdo de uma resposta que não pôde ser lida, como um item com todos os campos que o servidor enviou, e o da resposta a uma requisição de `AddOperation` ([um conteúdo que você mesmo escreve](1)). Lança-se o erro de uma requisição que o servidor recusou. Para uma resposta que foi lida é uma `ArgumentException`, a menos que se tenha dito ao lote `WithKeepPayloads(true)` antes de enviá-lo, a partir da 1.5.0: então cada resposta tem seu conteúdo, e é guardada duas vezes."
 
 #: docs/csharp/batches.md
 msgid "`results.Succeeded(receipt)` checks without throwing, and `results.Error(receipt)`, from 1.5.0 on, gives the error, or null. Control what the server does after an item fails with `WithOnError`:"
@@ -3291,7 +3291,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "**Vendor fields** are given to one request: `batch.Extensions(receipt, [item])` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**Os campos de fabricante** são dados a uma requisição: `batch.Extensions(receipt, [item])` os envia depois dos campos dessa requisição, e de nenhuma outra. Chamado de novo, acrescenta. A partir da 1.4.0 ([fabricantes](1))."
 
 #: docs/csharp/batches.md
 msgid "**Raw bytes.** `results.RawTtlv`, `results.RawJson`, `results.RawXml`, and `results.Raw(encoding)` return copies of the wire message even when items failed."
@@ -3451,11 +3451,11 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "`pool.Send(request)` and `pool.Send(request, call)` send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the short calls (`client.Encrypt(...)`), take a client. From 1.5.0 on."
-msgstr ""
+msgstr "`pool.Send(request)` e `pool.Send(request, call)` enviam uma requisição sem tomar um cliente: o pool toma um para ela e o recebe de volta no fim. Para várias requisições uma depois da outra, ou para as chamadas curtas (`client.Encrypt(...)`), tome um cliente. A partir da 1.5.0."
 
 #: docs/csharp/concurrency.md
 msgid "`pool.ValidateRequest(request)` and `pool.PreviewRequest(request)` check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of those the options allow. From 1.4.0 on ([diagnostics](1))."
-msgstr ""
+msgstr "`pool.ValidateRequest(request)` e `pool.PreviewRequest(request)` verificam e mostram uma requisição sem um cliente do pool: não precisam de uma conexão, e não enviam nada. A requisição é verificada para a versão do KMIP que a primeira conexão combinou; antes que haja uma, para a mais nova das que as opções permitem. A partir da 1.4.0 ([diagnóstico](1))."
 
 #: docs/csharp/concurrency.md
 msgid "Disposing a borrowed `Client` returns the connection to the pool without closing the TCP/TLS session."
@@ -3535,7 +3535,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `GetAsync` waits for one, as long as `WithPoolWait` says."
-msgstr ""
+msgstr "**É uma conexão a menos para as outras** até ser fechado. Se todas estão em uso, `GetAsync` espera por uma, tanto quanto diz `WithPoolWait`."
 
 #: docs/csharp/concurrency.md
 msgid "**A token that is cancelled** ends the waiting and never loses a connection: if the client was already on its way, the task gives it, to be disposed of as any other. `Task.WaitAsync` does not cancel: a client that arrives later goes back when the garbage collector finds it."
@@ -3547,7 +3547,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the methods of a connected client: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` and `SetRequestHook` ([what each does](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "O que as opções diziam pode ser mudado enquanto o pool é usado, com os métodos de um cliente conectado: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` e `SetRequestHook` ([o que cada um faz](1)). Para renovar um ticket, por exemplo:"
 
 #: docs/csharp/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any thread may call them, the library's own (a trace, for one) included, and so may the request hook when `ValidateRequest` or `PreviewRequest` asks it. The hook cannot call those two itself: it throws `InvalidOperationException`."
@@ -3555,7 +3555,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "`AsyncPool.Over(transport, version)` is [`Client.Over`](1) for an `AsyncPool`. The transport is an `IAsyncTransport`: `ExchangeAsync` starts sending the message and returns the `Task<byte[]>` of the answer."
-msgstr ""
+msgstr "`AsyncPool.Over(transport, version)` é [`Client.Over`](1) para um `AsyncPool`. O transporte é um `IAsyncTransport`: `ExchangeAsync` começa a enviar a mensagem e retorna o `Task<byte[]>` da resposta."
 
 #: docs/csharp/concurrency.md
 msgid "The pool has one connection: `ExchangeAsync` is called for one request at a time, on the library's thread, and must not block. The task may end at once or later, on any thread."
@@ -3587,7 +3587,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "Without a version (null), `AsyncPool.Over` asks the other end and waits for the answer: it must not need the thread that made the call."
-msgstr ""
+msgstr "Sem uma versão (null), `AsyncPool.Over` pergunta à outra ponta e espera a resposta: ela não deve precisar da thread que fez a chamada."
 
 #: docs/csharp/concurrency.md
 msgid "Which thread runs your callbacks"
@@ -3615,7 +3615,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "A request hook (`ClientOptions.RequestHook`, `Client.SetRequestHook`) of a `Client` or `Pool`"
-msgstr ""
+msgstr "Um hook de requisições (`ClientOptions.RequestHook`, `Client.SetRequestHook`) de um `Client` ou `Pool`"
 
 #: docs/csharp/concurrency.md
 msgid "The thread calling the client, before the request is sent."
@@ -3747,7 +3747,7 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or null for none. If it does not understand one that is critical, it throws `KmipRefusal` with `ResultReason.UnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "Para lê-las (a partir da 1.5.0), defina `OnMessageExtensions` do `Handler`. É chamado uma vez para cada requisição que tem alguma, antes de se executar qualquer requisição da mensagem, com a operação, a lista de suas extensões (cada uma uma `MessageExtension`: *Vendor Identification*, *Criticality Indicator* e *Vendor Extension*) e a versão do KMIP. Retorna as extensões a pôr na resposta, ou null para nenhuma. Se não entende uma que é crítica, lança `KmipRefusal` com `ResultReason.UnknownMessageExtension`, e a mensagem inteira é recusada; a mesma recusa quando nenhuma é crítica significa que elas são ignoradas. Qualquer outra recusa recusa a mensagem inteira."
 
 #: docs/csharp/server-requests.md
 msgid "`OnMessage` (`Action<KmipVersion>`) fires when each server message arrives, before its items are dispatched, so your `OnPut` callback knows the message's `KmipVersion`:"
@@ -3783,7 +3783,7 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "`Accept()` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`HandshakeTimeout`). From 1.4.0 on `Incoming()` only waits, and gives an `Incoming`: its `Peer` is the address of the server, and its `Handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr ""
+msgstr "`Accept()` faz duas coisas: espera que um servidor se conecte, e faz com ele o handshake TLS. Um servidor que se conecta e não diz nada retém essa chamada tanto quanto pode durar o handshake (`HandshakeTimeout`). A partir da 1.4.0 `Incoming()` só espera, e dá um `Incoming`: seu `Peer` é o endereço do servidor, e seu `Handshake()`, em uma thread própria, dá a `Connection`:"
 
 #: docs/csharp/server-requests.md
 msgid "`Incoming()` fails as `Accept()` does, but for the handshake. Disposing an `Incoming` whose handshake was not made closes its connection, and `IsClosed` says whether the handshake can no longer be made."
@@ -3827,7 +3827,7 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve` does, one message at a time: for a program that does something between two of them. `Receive()` returns null when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "Em uma conexão de um listener, `Receive()` e `Reply(response)` fazem o que faz `Serve`, uma mensagem por vez: para um programa que faz algo entre duas delas. `Receive()` retorna null quando o servidor fechou a conexão. Os tempos e os limites são os do listener."
 
 #: docs/csharp/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.HandOverUnreadable`, `Receive()` throws a `KmipException` with `ErrorKind.InvalidResponse`, as it does without HTTPS, and the connection goes on: answer with `Reply`, and receive again. `Serve` ends with that error, unanswered; after `Reply` it can be called again. The answer to give is that of `Kmip.Respond` to what is not KMIP, *Invalid Message*."
@@ -3867,7 +3867,7 @@ msgstr ""
 
 #: docs/csharp/request-hook.md
 msgid "The call throws a `KmipLibraryException` of the kind `ErrorKind.Refused`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "A chamada lança uma `KmipLibraryException` do tipo `ErrorKind.Refused`, cuja mensagem leva `reason`; nada é enviado."
 
 #: docs/csharp/request-hook.md
 msgid "An exception thrown in the hook, or a null it returns, refuses the request too, with what went wrong as its reason: a request the rule could not judge is not sent."
@@ -3875,15 +3875,15 @@ msgstr ""
 
 #: docs/csharp/request-hook.md
 msgid "The call throws `ErrorKind.Refused` (a `KmipLibraryException`, `NothingWasSent` true), and nothing is sent:"
-msgstr ""
+msgstr "A chamada lança `ErrorKind.Refused` (uma `KmipLibraryException`, com `NothingWasSent` verdadeiro), e nada é enviado:"
 
 #: docs/csharp/request-hook.md
 msgid "An `Item` cannot change. A hook that adds fields builds the message to send, keeping the parts it does not change, and returns it with `Verdict.Fill`. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "Um `Item` não pode mudar. Um hook que acrescenta campos monta a mensagem a enviar, mantendo as partes que não muda, e a retorna com `Verdict.Fill`. Este põe a chave de cada *Create* em um grupo, a menos que o programa tenha nomeado um (*Object Group*, que o KMIP 3.0 não tem: [uma requisição com ele falha](1)):"
 
 #: docs/csharp/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call throw `ErrorKind.Refused` ([the rules](1))."
-msgstr ""
+msgstr "Uma mensagem que muda ou tira o que o programa escreveu faz a chamada lançar `ErrorKind.Refused` ([as regras](1))."
 
 #: docs/csharp/request-hook.md
 msgid "On a client that exists, `client.SetRequestHook(hook)` sets another from its next request, and `client.SetRequestHook(null)` stops asking. A client lent by a pool gets the pool's back when it is disposed."
@@ -3923,7 +3923,7 @@ msgstr ""
 
 #: docs/csharp/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, fail with a `KmipException` of kind `ErrorKind.Integrity`, with one message that does not say which. Data sealed with a KMS key the envelope does not accept fails with `ErrorKind.Configuration` before anything is sent."
-msgstr ""
+msgstr "Dados que foram alterados, ou um contexto ou uma chave do KMS que não são aqueles com que foram selados, falham com uma `KmipException` do tipo `ErrorKind.Integrity`, com uma só mensagem que não diz qual. Dados selados com uma chave do KMS que o envelope não aceita falham com `ErrorKind.Configuration` antes de enviar qualquer coisa."
 
 #: docs/csharp/envelope.md
 msgid "An envelope is used by many threads at once, each with its own client: `pool.Get()` gives them ([threads and pools](1))."
@@ -3935,15 +3935,15 @@ msgstr ""
 
 #: docs/csharp/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `TimeSpan`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "Uma chave de dados para até `messages` mensagens (2^32 no máximo) e uma `TimeSpan`. Zero em qualquer um dos dois o desativa; menos de um milissegundo conta como um."
 
 #: docs/csharp/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for a `TimeSpan`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "Guarda até `entries` chaves de dados abertas, cada uma por uma `TimeSpan`. Zero em qualquer um dos dois o desativa; menos de um milissegundo conta como um."
 
 #: docs/csharp/envelope.md
 msgid "A negative number or time is an `ArgumentOutOfRangeException`. The numbers of the table are constants: `Envelope.DefaultSegmentSize`, `MinSegmentSize` and `MaxSegmentSize` (the default size of a segment and its two ends), `DefaultReuseBytes`, `MaxReuseMessages` and `MaxReuseBytes`. `envelope.Key` is the identifier of the KMS key it seals with, an `Id`. All are from 1.4.0 on."
-msgstr ""
+msgstr "Um número ou um tempo negativos são uma `ArgumentOutOfRangeException`. Os números da tabela são constantes: `Envelope.DefaultSegmentSize`, `MinSegmentSize` e `MaxSegmentSize` (o tamanho padrão de um segmento e seus dois extremos), `DefaultReuseBytes`, `MaxReuseMessages` e `MaxReuseBytes`. `envelope.Key` é o identificador da chave do KMS com que ele sela, um `Id`. Todos são da 1.4.0 em diante."
 
 #: docs/csharp/envelope.md
 msgid "`SealStream` and `OpenStream` read a `Stream` to its end and write another, a segment at a time; neither is closed. What a stream throws, the call throws."
@@ -3951,7 +3951,7 @@ msgstr ""
 
 #: docs/csharp/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `OpenStream` throws, discard everything it wrote."
-msgstr ""
+msgstr "**Abrir um fluxo escreve dados antes de seu fim ser verificado.** Cada segmento é autenticado antes de ser escrito, mas só no fim se descobre que os dados foram cortados: quando `OpenStream` lança, descarte tudo o que ele escreveu."
 
 #: docs/csharp/envelope.md
 msgid "`RewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `Failed` with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
@@ -4007,7 +4007,7 @@ msgstr ""
 
 #: docs/csharp/field-encryption.md
 msgid "The example is [`FieldEncryption`](1)."
-msgstr ""
+msgstr "O exemplo é [`FieldEncryption`](1)."
 
 #: docs/csharp/field-encryption.md
 msgid "Add a property that **returns the encrypted one and holds nothing**, and mark it with `IsFingerprintedWithKmip`. EF Core writes the fingerprint whenever the value changes, and a query compares it with the value itself:"
@@ -4135,7 +4135,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "The client certificate and its key in one PKCS#12 archive, instead of `Cert` and `Key`, and its password. From 1.5.0 on."
-msgstr ""
+msgstr "O certificado de cliente e sua chave em um só arquivo PKCS#12, em vez de `Cert` e `Key`, e sua senha. A partir da 1.5.0."
 
 #: docs/csharp/aspnetcore.md
 msgid "A [profile file](1) to load first; `Profile` then names it."
@@ -4143,7 +4143,7 @@ msgstr "Um [arquivo de perfis](1) a carregar antes; `Profile` então o nomeia."
 
 #: docs/csharp/aspnetcore.md
 msgid "How long each read and each write may take, and the whole TLS handshake; connecting too, unless `KmipKit:ConnectTimeout` is set: `00:00:10`. It is not the limit of a whole request: that is `KmipKit:ExchangeTimeout`."
-msgstr ""
+msgstr "Quanto pode durar cada leitura e cada escrita, e o handshake TLS inteiro; também conectar, a menos que se defina `KmipKit:ConnectTimeout`: `00:00:10`. Não é o limite de uma requisição inteira: esse é `KmipKit:ExchangeTimeout`."
 
 #: docs/csharp/aspnetcore.md
 msgid "How long opening the TCP connection may take, for each address of the host."
@@ -4151,7 +4151,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "The longest a thread waits for a connection when all are in use; then the call fails with the kind `PoolTimeout`. From 1.5.0 on."
-msgstr ""
+msgstr "O máximo que uma thread espera por uma conexão quando todas estão em uso; depois a chamada falha com o tipo `PoolTimeout`. A partir da 1.5.0."
 
 #: docs/csharp/aspnetcore.md
 msgid "`true`: metrics and activities of every call and of the pool, named `kmipkit` ([metrics and traces](1)): the trace of the options is `Telemetry.Record`, and the pool is observed as `kmipkit`. A `Client` delegate that sets its own trace replaces it. From 1.2.0 on."
@@ -4187,7 +4187,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "A wrong setting of TLS fails the start, by its name: a file of `KmipKit:Ca` or `KmipKit:CrlFile` that cannot be read or has something else, or a name in a list that OpenSSL does not have. One of the certificate or the key fails the first connection, which is at the start with `KmipKit:ConnectAtStart`. From 1.5.0 on."
-msgstr ""
+msgstr "Uma configuração de TLS errada faz falhar o início, por seu nome: um arquivo de `KmipKit:Ca` ou `KmipKit:CrlFile` que não pode ser lido ou tem outra coisa, ou um nome em uma lista que o OpenSSL não tem. Uma do certificado ou da chave faz falhar a primeira conexão, que é no início com `KmipKit:ConnectAtStart`. A partir da 1.5.0."
 
 #: docs/csharp/aspnetcore.md
 msgid "From 1.3.0 on. `KmipKit:Secrets` lists the settings whose value is in the KMS, by the name of the object or by its Unique Identifier:"
@@ -4287,7 +4287,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "No object has that name, it was destroyed, or the certificate of `KmipKit:Cert` may not see it."
-msgstr ""
+msgstr "Nenhum objeto tem esse nome, ele foi destruído, ou o certificado de `KmipKit:Cert` não tem permissão para vê-lo."
 
 #: docs/csharp/aspnetcore.md
 msgid "The KMS does not answer, and the secrets are not `optional`."
@@ -4315,7 +4315,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "The server is slow or does not answer; the pool may also be busy (`PoolSize`)."
-msgstr ""
+msgstr "O servidor é lento ou não responde; o pool também pode estar ocupado (`PoolSize`)."
 
 #: docs/csharp/aspnetcore.md
 msgid "No C library: a package before 1.1.0, or `KMIPKIT_LIBRARY` pointing nowhere ([install](1))."
@@ -4563,7 +4563,7 @@ msgstr ""
 
 #: docs/csharp/vendors.md
 msgid "Everything the product adds, each a `VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "Tudo o que o produto acrescenta, cada coisa um `VendorEntry` com seu número (`Value`), seus nomes (`Name` para as pessoas, `WireName` em JSON e XML), o tipo de uma tag (`ItemType`) ou a enumeração de um valor (`Enumeration`, e as `Tags` que o contêm), e as versões do produto que o têm (`Since`, `Until`; `Introduced`, se apareceu na primeira ou se essa é só a mais antiga verificada) (a partir da 1.4.0)."
 
 #: docs/csharp/vendors.md
 msgid "JSON/XML encoding/decoding with vendor names for standalone `Item`s or `ListenerOptions`."
@@ -4579,7 +4579,7 @@ msgstr ""
 
 #: docs/csharp/vendors.md
 msgid "A request with a list of attributes takes one with `.WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "Uma requisição com uma lista de atributos recebe um com `.WithVendorAttribute(name, value)`, e `Attributes` com `AddVendorAttribute(name, value)`. Os nomes do Cosmian KMS são constantes, cada uma com seu fabricante ([a lista](1)). Um certificado que é válido por um ano:"
 
 #: docs/csharp/vendors.md
 msgid "`Item` with the tag `Tag.AttributeValue`"
@@ -4587,7 +4587,7 @@ msgstr "`Item` com a tag `Tag.AttributeValue`"
 
 #: docs/csharp/vendors.md
 msgid "For a server that was given another vendor, write the pair: `(\"other\", Cosmian.Attribute.Tag.AttributeName)`."
-msgstr ""
+msgstr "Para um servidor a que se deu outro fabricante, escreva o par: `(\"other\", Cosmian.Attribute.Tag.AttributeName)`."
 
 #: docs/csharp/vendors.md
 msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"
@@ -4637,7 +4637,7 @@ msgstr "Uma operação que o KMIP não define, cujo número é de `0x80000000` a
 
 #: docs/csharp/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.AddOperation`, whose answer `BatchResults.Payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "É uma chamada como qualquer outra: a versão, as credenciais e o cabeçalho da conexão, seus erros e seu trace. A biblioteca não pode saber o que a operação faz, portanto a requisição só é enviada de novo se nada dela tinha sido enviado. Em um lote é `Batch.AddOperation`, cuja resposta `BatchResults.Payload` dá. A partir da 1.4.0. Os três também recebem o número de uma operação do KMIP, para um conteúdo do próprio programa ([requisições](1))."
 
 #: docs/csharp/vendors.md
 msgid "All limits in [vendors.md](1) apply. In C#, vendor constants are `uint` values, so the compiler does not prevent passing one vendor's constant to a connection targeting another vendor; the runtime validates active vendors before sending."
@@ -4885,7 +4885,7 @@ msgstr ""
 
 #: docs/csharp/telemetry.md
 msgid "Every client gives its trace function ([diagnostics](1)) an event of kind `EventKind.Call` when a call ends, and a pool one of kind `EventKind.PoolWaited` when a call waited for a connection. A `Call` has `Operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `DurationUs`, `ErrorKind` (null when it succeeded) and `ResultReason` (the server's *Result Reason*, or null); a `PoolWaited` has `DurationUs`. `Pool.InUse` and `AsyncPool.InUse` say how many connections are lent, next to `Idle` and `Size`."
-msgstr ""
+msgstr "Todo cliente dá a sua função de trace ([diagnóstico](1)) um evento do tipo `EventKind.Call` quando uma chamada termina, e um pool um do tipo `EventKind.PoolWaited` quando uma chamada esperou por uma conexão. Um `Call` tem `Operation` (`Create`, `Get`; `Batch`; `Message` para uma já codificada), `DurationUs`, `ErrorKind` (null quando teve sucesso) e `ResultReason` (o *Result Reason* do servidor, ou null); um `PoolWaited` tem `DurationUs`. `Pool.InUse` e `AsyncPool.InUse` dizem quantas conexões estão emprestadas, junto a `Idle` e `Size`."
 
 #: docs/csharp/telemetry.md
 msgid "Metrics and activities"
@@ -4969,7 +4969,7 @@ msgstr ""
 
 #: docs/csharp/jwt.md
 msgid "From `Read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `Sign`: OpenSSL could not check the signature here, and it is not given"
-msgstr ""
+msgstr "De `Read`: não é uma chave pública, JOSE não tem um algoritmo para ela, não é do algoritmo que se pede, ou é uma chave RSA de menos de 2048 bits. De `Sign`: o OpenSSL não conseguiu verificar a assinatura aqui, e ela não é dada"
 
 #: docs/csharp/jwt.md
 msgid "[`JwtExample.cs`](1) signs with Microsoft.IdentityModel, verifies with it and changes the key. How to run it is in the [README of the examples](2)."
@@ -5161,7 +5161,7 @@ msgstr "`Byok.Wrap` recebe o identificador da chave no KMS e a chave pública qu
 
 #: docs/csharp/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs one argument more, `kekId`, the `kid` of the key exchange key, with its version: `Byok.Wrap(client, key, Cloud.Azure, wrappingKey, kekId)`"
-msgstr ""
+msgstr "O key transfer blob, para `az keyvault key import --byok-file`. Precisa de mais um argumento, `kekId`, o `kid` da chave de troca de chaves, com sua versão: `Byok.Wrap(client, key, Cloud.Azure, wrappingKey, kekId)`"
 
 #: docs/csharp/tape.md
 msgid "The keys of tapes, in C#"
@@ -5189,7 +5189,7 @@ msgstr ""
 
 #: docs/csharp/transfer.md
 msgid "`TransferReport` has `Objects`, `Notes`, `Complete`, `Stopped`, `Source` (the name) and `DryRun`, and as text `Text`, `Json` and `Csv`, the table of identifiers. Of each `TransferredObject` (null is what there is not):"
-msgstr ""
+msgstr "`TransferReport` tem `Objects`, `Notes`, `Complete`, `Stopped`, `Source` (o nome) e `DryRun`, e como texto `Text`, `Json` e `Csv`, a tabela de identificadores. De cada `TransferredObject` (null é o que não há):"
 
 #: docs/csharp/transfer.md
 msgid "A `TransferOutcome`: `Moved`, `AlreadyThere`, `WouldMove`, `Differs` or `NotMoved`"
@@ -5197,15 +5197,15 @@ msgstr "Um `TransferOutcome`: `Moved`, `AlreadyThere`, `WouldMove`, `Differs` ou
 
 #: docs/csharp/transfer.md
 msgid "A `TransferWay`: `Import` or `Register`"
-msgstr ""
+msgstr "Um `TransferWay`: `Import` ou `Register`"
 
 #: docs/csharp/transfer.md
 msgid "A `TransferMaterial`: `Wrapped`, `AsStored`, `Public` or `Clear`"
-msgstr ""
+msgstr "Um `TransferMaterial`: `Wrapped`, `AsStored`, `Public` ou `Clear`"
 
 #: docs/csharp/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `Compared` say that it is the same key"
-msgstr ""
+msgstr "Aquilo de que os dois servidores dizem o mesmo, e o que não pôde ser comparado. Só `Digest` e `Use` em `Compared` dizem que é a mesma chave"
 
 #: docs/csharp/transfer.md
 msgid "Neither client serves another thread meanwhile. It can take long, and has no asynchronous version: use `Task.Run`. [The example](1) rehearses and moves a key:"
@@ -5289,7 +5289,7 @@ msgstr ""
 
 #: docs/csharp/safety.md
 msgid "`Dispose()` of"
-msgstr ""
+msgstr "O `Dispose()` de"
 
 #: docs/csharp/safety.md
 msgid "Sends TLS `close_notify`, closes socket, frees handle, unregisters the trace callback and the request hook."
