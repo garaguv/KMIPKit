@@ -2683,403 +2683,403 @@ msgstr "`ttlv-tls`、`ttlv-https`、`json-https`、`xml-https`，用逗号分隔
 
 #: docs/probe.md
 msgid "`2.0`, `2.1`, `3.0`. Default: all."
-msgstr ""
+msgstr "`2.0`、`2.1`、`3.0`。默认：全部。"
 
 #: docs/probe.md
 msgid "Default: 5696 both, and `/kmip`. Cosmian KMS has HTTPS on 9998: `--https-port 9998`."
-msgstr ""
+msgstr "默认：两者都是 5696，以及 `/kmip`。Cosmian KMS 的 HTTPS 在 9998 端口：`--https-port 9998`。"
 
 #: docs/probe.md
 msgid "TLS: how the server is verified and who the client is."
-msgstr ""
+msgstr "TLS：如何验证服务器，以及客户端是谁。"
 
 #: docs/probe.md
 msgid "TLS too: what is offered, for a server or a policy with [a list](1). From 1.5.0 on."
-msgstr ""
+msgstr "同样是 TLS：提供什么，用于有[算法列表](1)的服务器或政策。自 1.5.0 起。"
 
 #: docs/probe.md
 msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on."
-msgstr ""
+msgstr "用来查找服务器证书及其证书链的[吊销列表](1)（PEM），每次连接时读取。自 1.5.0 起。"
 
 #: docs/probe.md
 msgid "The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on."
-msgstr ""
+msgstr "`--key` 已加密时的口令。只能通过变量：机器上的每个用户都能看到命令行。自 1.5.0 起。"
 
 #: docs/probe.md
 msgid "How long to wait in each read and write, at least 1. Default: 30."
-msgstr ""
+msgstr "每次读取和写入等待多久，至少为 1。默认：30。"
 
 #: docs/probe.md
 msgid "In seconds: how long to wait for the connection to open (default: `--timeout`), and how long a request and its whole answer may take (default: 120). From 1.5.0 on."
-msgstr ""
+msgstr "以秒为单位：等待连接打开多久（默认：`--timeout`），以及一个请求及其完整响应可以用多久（默认：120）。自 1.5.0 起。"
 
 #: docs/probe.md
 msgid "`persistent` (default), or `per-request`: a connection for each request, for a server that closes it after its answer. From 1.5.0 on."
-msgstr ""
+msgstr "`persistent`（默认）或 `per-request`：每个请求一个连接，适用于响应后就关闭连接的服务器。自 1.5.0 起。"
 
 #: docs/probe.md
 msgid "A *Username and Password* credential in every request."
-msgstr ""
+msgstr "每个请求中的 *Username and Password* 凭据。"
 
 #: docs/probe.md
 msgid "A *Device* credential in every request, with the former or without. Any of its fields but the password sends it. From 1.5.0 on."
-msgstr ""
+msgstr "每个请求中的 *Device* 凭据，可以与前者一起使用，也可以单独使用。除密码外，只要有其中任何一个字段就会发送它。自 1.5.0 起。"
 
 #: docs/probe.md
 msgid "The product's [vendor tables](1), if KMIPKit has them (`cosmian`): the profile then has `vendor`, and `extension_names` is measured."
-msgstr ""
+msgstr "产品的[厂商表](1)，如果 KMIPKit 具有它们（`cosmian`）：这时 profile 中有 `vendor`，并会实测 `extension_names`。"
 
 #: docs/probe.md
 msgid "What the profile says the product is, instead of what the server says. Required when [the server does not say it](1)."
-msgstr ""
+msgstr "profile 所说的产品，代替服务器所说的内容。当[服务器没有说明](1)时是必需的。"
 
 #: docs/probe.md
 msgid "Where the files go, never over one that is there. Default: the current directory."
-msgstr ""
+msgstr "文件写到哪里，绝不覆盖已存在的文件。默认：当前目录。"
 
 #: docs/probe.md
 msgid "[Finish a run that was cut](1). Not with `--read-only`, `--replay` or `--transcript`."
-msgstr ""
+msgstr "[完成一次中断的运行](1)。不能与 `--read-only`、`--replay` 或 `--transcript` 一起使用。"
 
 #: docs/probe.md
 msgid "With `--cleanup`, the run to finish. Without it, the identifier of this run."
-msgstr ""
+msgstr "与 `--cleanup` 一起使用时，是要完成的那次运行。没有它时，是本次运行的标识符。"
 
 #: docs/probe.md
 msgid "Also write every exchange in a new file, [without credentials or key material](1), to play the run back."
-msgstr ""
+msgstr "还把每次交互写入一个新文件，[不含凭据和密钥材料](1)，用于回放该次运行。"
 
 #: docs/probe.md
 msgid "Play a transcript back instead of talking to a server: the same `--run`, `--date`, `--vendor`... as the run it records. Not with `--transcript`."
-msgstr ""
+msgstr "回放一份会话记录，而不与服务器通信：`--run`、`--date`、`--vendor`……要与它所记录的运行相同。不能与 `--transcript` 一起使用。"
 
 #: docs/probe.md
 msgid "A wrong setting of TLS is said before the run, by the name it was given with, `--crl-file` or `KMIPKIT_PROBE_CRL_FILE`: a file that cannot be read or has something else, a passphrase that does not open the key, a name that OpenSSL does not have. A key in a device is asked for then, once more than the connections of the run ask for it. From 1.5.0 on."
-msgstr ""
+msgstr "错误的 TLS 设置会在运行之前指出，并使用指定它时的名称，即 `--crl-file` 或 `KMIPKIT_PROBE_CRL_FILE`：无法读取或内容不符的文件、不能打开密钥的口令、OpenSSL 没有的名称。这时会请求设备中的密钥，比运行的各个连接多请求一次。自 1.5.0 起。"
 
 #: docs/probe.md
 msgid "What a transcript has"
-msgstr ""
+msgstr "会话记录中有什么"
 
 #: docs/probe.md
 msgid "Every request and answer, in TTLV and in the text that was sent, without what may be secret: the *Authentication* of the requests is taken out, the bytes of every Byte String and Big Integer are zeros (but a certificate and the number of a request), and so is everything inside *Key Value*, *Key Material*, *Opaque Data Value*, *Credential*, *Password* and the others that hold secrets. **An answer that could not be read is left out**, because nobody can say what it has: the transcript says that there was one. Like the report, it has the names and the messages of the server: read it before you publish it."
-msgstr ""
+msgstr "每个请求和响应，以 TTLV 以及实际发送的文本形式，不含可能是机密的内容：去掉了请求的 *Authentication*，每个 Byte String 和 Big Integer 的字节都为零（证书和请求的编号除外），*Key Value*、*Key Material*、*Opaque Data Value*、*Credential*、*Password* 以及其他承载机密信息的条目内部的一切也是如此。**无法读取的响应会略去**，因为没有人能说明其中有什么：会话记录会说明曾有这样一个响应。与报告一样，它含有服务器的名称和消息：在发布之前请先阅读。"
 
 #: docs/probe.md
 msgid "A program can measure a server itself, and have the findings, the objects, the profile and the report as values:"
-msgstr ""
+msgstr "程序可以自己实测服务器，并以值的形式得到结论、对象、profile 和报告："
 
 #: docs/probe.md
 msgid "Finish a run that was killed"
-msgstr ""
+msgstr "完成一次被强行终止的运行"
 
 #: docs/probe.md
 msgid "How it is stopped"
-msgstr ""
+msgstr "如何停止它"
 
 #: docs/probe.md
 msgid "The flag `Options::stop`"
-msgstr ""
+msgstr "标志 `Options::stop`"
 
 #: docs/probe.md
 msgid "`kmip_probe_stop_now`, from any thread or a signal handler"
-msgstr ""
+msgstr "`kmip_probe_stop_now`，从任何线程或信号处理程序中"
 
 #: docs/probe.md
 msgid "`Thread.interrupt()`, or the end of the JVM"
-msgstr ""
+msgstr "`Thread.interrupt()`，或 JVM 结束"
 
 #: docs/probe.md
 msgid "A `CancellationToken`, Ctrl-C, or the end of the process"
-msgstr ""
+msgstr "`CancellationToken`、Ctrl-C，或进程结束"
 
 #: docs/probe.md
 msgid "`ProbeStop::stop()`, from any thread"
-msgstr ""
+msgstr "`ProbeStop::stop()`，从任何线程"
 
 #: docs/probe.md
 msgid "Ctrl-C (`KeyboardInterrupt`), or a `ProbeStop`"
-msgstr ""
+msgstr "Ctrl-C（`KeyboardInterrupt`），或 `ProbeStop`"
 
 #: docs/probe.md
 msgid "The end of the context"
-msgstr ""
+msgstr "context 结束"
 
 #: docs/probe.md
 msgid "An `AbortSignal` in `signal`"
-msgstr ""
+msgstr "`signal` 中的 `AbortSignal`"
 
 #: docs/probe.md
 msgid "In all of them:"
-msgstr ""
+msgstr "在所有这些语言中："
 
 #: docs/probe.md
 msgid "What is measured, the rules of [what it leaves](1) and the result are the same: there is one implementation."
-msgstr ""
+msgstr "实测的内容、关于[它留下什么](1)的规则以及结果都相同：只有一个实现。"
 
 #: docs/probe.md
 msgid "However the run ends, the cleanup has run when the call returns ([the rule](1)). The library catches no signal: the program does, as each language's page says."
-msgstr ""
+msgstr "无论运行如何结束，调用返回时清理都已完成（[该规则](1)）。库不捕获任何信号：由程序捕获，做法见各语言的页面。"
 
 #: docs/probe.md
 msgid "The only file it writes is the ledger, if it is given a path. Without one, nothing says what a process that is killed had made: only the identifier of the run, if the program knows it, finds it again."
-msgstr ""
+msgstr "它写出的唯一文件是台账，前提是给了它路径。没有台账时，没有任何内容能说明被强行终止的进程创建了什么：只有程序知道该次运行的标识符时，才能用它重新找到。"
 
 #: docs/probe.md
 msgid "A function of the program's can be told each request before it is sent."
-msgstr ""
+msgstr "可以让程序的一个函数在每个请求发送之前得知该请求。"
 
 #: docs/probe.md
 msgid "The profile is for programs, and its format is settled ([`format: 1`](1)). So are the exit codes and the names of the settings and their values. The report, what the command prints and the words of a finding or of an observation are for people, and change between versions; so do the requests of a run and their numbers, so a transcript may play back only with the version that recorded it. A later version may measure more settings."
-msgstr ""
+msgstr "profile 供程序使用，它的格式已经确定（[`format: 1`](1)）。退出码以及各设置及其值的名称也是如此。报告、命令输出的内容，以及结论或观察结果的措辞供人阅读，会随版本改变；一次运行的各请求及其编号也会改变，因此会话记录可能只能用记录它的版本来回放。以后的版本可能会实测更多设置。"
 
 #: docs/probe.md
 msgid "How it is tested, and against what: [testing.md](1). Why it is made this way: [decision 0033](2)."
-msgstr ""
+msgstr "如何测试它，以及针对什么：[testing.md](1)。为什么这样设计：[决策 0033](2)。"
 
 #: crates/kmipkit-probe/README.md
 msgid "kmipkit-probe"
-msgstr ""
+msgstr "kmipkit-probe"
 
 #: crates/kmipkit-probe/README.md
 msgid "Measures what a KMIP server needs from its clients beyond the standard, and writes it as a [KMIPKit](1) server profile, with a report of every request."
-msgstr ""
+msgstr "实测 KMIP 服务器在标准之外还需要客户端做什么，并将其写成 [KMIPKit](1) 的服务器 profile，附有包含每个请求的报告。"
 
 #: crates/kmipkit-probe/README.md
 msgid "KMIP servers differ in the forms of JSON and XML they read and in the attributes they write. A profile holds the settings that make a client work with one product. This program finds them: it tries each setting against the server and compares the answer with the same request in TTLV, or, if the server has only JSON or XML, with the same request without what the setting changes."
-msgstr ""
+msgstr "各 KMIP 服务器能读取的 JSON 和 XML 形式不同，书写的属性也不同。profile 保存使客户端能与某个产品配合的设置。该程序会找出它们：它针对服务器试用每个设置，并把响应与同一请求的 TTLV 版本比较；如果服务器只有 JSON 或 XML，则与去掉该设置所改变内容的同一请求比较。"
 
 #: crates/kmipkit-probe/README.md
 msgid "A server that does not say its name, its version or its vendor is not measured until you give them (`--product`, `--product-version`, `--product-vendor`): a profile is of one product at one version."
-msgstr ""
+msgstr "如果服务器没有说明自己的名称、版本或厂商，在你提供它们之前（`--product`、`--product-version`、`--product-vendor`）不会进行实测：profile 针对一个产品的一个版本。"
 
 #: crates/kmipkit-probe/README.md
 msgid "It writes `<product>-<version>-profile.yaml`, which KMIPKit loads at run time in Rust, C, Java, C#, C++, Python, Go and Node.js, and `<product>-<version>-report.md`."
-msgstr ""
+msgstr "它写出 `<product>-<version>-profile.yaml`，KMIPKit 在 Rust、C、Java、C#、C++、Python、Go 和 Node.js 中可以在运行时加载它；以及 `<product>-<version>-report.md`。"
 
 #: crates/kmipkit-probe/README.md
 msgid "The report also says what the server has and what departs from KMIP where no setting can help: each *Query Function*, the operations it lists and those it has, the versions, the attributes it writes otherwise."
-msgstr ""
+msgstr "报告还说明服务器有什么，以及在没有设置能起作用的地方哪些偏离了 KMIP：每个 *Query Function*、它列出的操作和它实际具有的操作、各版本、书写方式不同的属性。"
 
 #: crates/kmipkit-probe/README.md
 msgid "**What it leaves on the server.** Nine of the eleven settings are measured without creating anything. For the other two it makes objects of its own, named `kmipkit-probe-<run>-<n>`, destroys them whatever happens (an error, a panic, Ctrl-C, SIGTERM) and checks with the server that none can be used. It touches no other object: one that it finds by its name counts as its own only when the server says it has that name. `--read-only` makes none. KMIP cannot erase the record a server may keep of a destroyed object, nor its logs: [what that means](1)."
-msgstr ""
+msgstr "**它在服务器上留下什么。** 十一项设置中有九项的实测不创建任何内容。对于另外两项，它创建自己的对象，名为 `kmipkit-probe-<run>-<n>`，无论发生什么（错误、panic、Ctrl-C、SIGTERM）都会将其销毁，并向服务器确认其中没有一个可以使用。它不触及其他任何对象：按名称找到的对象，只有当服务器说它具有该名称时才算是它自己的。`--read-only` 不创建任何对象。KMIP 无法清除服务器可能为已销毁对象保留的记录，也无法清除它的日志：[这意味着什么](1)。"
 
 #: crates/kmipkit-probe/README.md
 msgid "Every setting was decided or says why it was not probed."
-msgstr ""
+msgstr "每个设置都已有结论，或说明了为什么没有探测。"
 
 #: crates/kmipkit-probe/README.md
 msgid "Something needs a person: no value of a setting works, two channels need different ones, or no profile could be written."
-msgstr ""
+msgstr "有需要人工处理的内容：某个设置没有可用的值，两个通道需要不同的值，或无法写出 profile。"
 
 #: crates/kmipkit-probe/README.md
 msgid "The run could not be done (nothing says which product it is, no channel answers...) or was interrupted, or an object of its own may be left."
-msgstr ""
+msgstr "无法进行运行（没有任何信息说明是哪个产品、没有任何通道响应……），或运行中断，或它自己的某个对象可能留存。"
 
 #: crates/kmipkit-probe/README.md
 msgid "[The guide](1) has every option, what the account needs, how each setting is measured and how to read the report. The crate is also a library, `kmipkit_probe::run`: [the probe from Rust](2), with a whole program, [`examples/probe.rs`](3)."
-msgstr ""
+msgstr "[指南](1)有每个选项、账户需要什么、如何实测每个设置，以及如何阅读报告。该 crate 也是一个库，`kmipkit_probe::run`：[从 Rust 使用探测工具](2)，有一个完整的程序 [`examples/probe.rs`](3)。"
 
 #: crates/kmipkit-probe/README.md
 msgid "The crate needs Rust 1.94 or later and OpenSSL with its headers, as `kmipkit` does; with the feature `vendored-openssl` it compiles an OpenSSL in. The programs of the [releases](1) need no Rust."
-msgstr ""
+msgstr "该 crate 与 `kmipkit` 一样，需要 Rust 1.94 或更高版本，以及 OpenSSL 及其头文件；启用 feature `vendored-openssl` 时，它会编译并内置一个 OpenSSL。[发布版本](1)的程序不需要 Rust。"
 
 #: crates/kmipkit-probe/README.md
 msgid "Licensed under the Apache License 2.0."
-msgstr ""
+msgstr "采用 Apache License 2.0 许可。"
 
 #: docs/interop.md
 msgid "Interoperability: real servers"
-msgstr ""
+msgstr "互操作：真实的服务器"
 
 #: docs/interop.md
 msgid "A KMIP server implements the part of the standard it needs, and not always as the standard says. This page is about meeting real ones:"
-msgstr ""
+msgstr "KMIP 服务器只实现它所需的那部分标准，并且不总是按标准的规定。本页讲述如何与真实的服务器打交道："
 
 #: docs/interop.md
 msgid "[Standard first, flexible on request](1): what the library does when a server is not strict."
-msgstr ""
+msgstr "[标准优先，按需灵活](1)：当服务器不严格时库怎么做。"
 
 #: docs/interop.md
 msgid "[Quick tests against a real server](1): six tests of the library, and one more of its asynchronous client; a minute."
-msgstr ""
+msgstr "[针对真实服务器的快速测试](1)：库的六个测试，以及其异步客户端的一个测试；一分钟。"
 
 #: docs/interop.md
 msgid "[Verifying a server completely](1): some 620 checks and a report."
-msgstr ""
+msgstr "[完整验证服务器](1)：约 620 项检查和一份报告。"
 
 #: docs/interop.md
 msgid "[Servers tested](1): the record. Three so far: Cosmian KMS 5.31.0 (first as 5.30.0), Utimaco ESKM 8.54.9 (first as 8.50.0) and the PQCToday KMIP server 0.17.0."
-msgstr ""
+msgstr "[测试过的服务器](1)：记录。目前有三台：Cosmian KMS 5.31.0（最初为 5.30.0）、Utimaco ESKM 8.54.9（最初为 8.50.0），以及 PQCToday KMIP 服务器 0.17.0。"
 
 #: docs/interop.md
 msgid "[Marking code written for a server](1): the `INTEROP` note."
-msgstr ""
+msgstr "[标记为某台服务器编写的代码](1)：`INTEROP` 说明。"
 
 #: docs/interop.md
 msgid "Standard first, flexible on request"
-msgstr ""
+msgstr "标准优先，按需灵活"
 
 #: docs/interop.md
 msgid "The library does what KMIP says, and only that, unless it is told otherwise. What a server needs beyond that is a setting, never a change of the default, and the settings a known server needs are kept together in its **profile** ([profiles.md](1)):"
-msgstr ""
+msgstr "除非另行指定，库只按 KMIP 的规定行事。服务器在此之外的需要是一项设置，绝不会改变默认行为；某台已知服务器所需的各项设置一起保存在它的 **profile** 中（[profiles.md](1)）："
 
 #: docs/interop.md
 msgid "A program that talks to several servers gives each connection its server's profile and never asks which server it talks to. What the connection or a call says explicitly comes before the profile, and the profile before the standard ([decision 0022](1))."
-msgstr ""
+msgstr "与多台服务器通信的程序为每个连接指定该服务器的 profile，从不询问自己在与哪台服务器通信。连接或调用明确指定的内容优先于 profile，profile 优先于标准（[决策 0022](1)）。"
 
 #: docs/interop.md
 msgid "Which profile a server needs can be asked of it: `client.detect_profile()` sends *Query* and names the product and its profile, without applying anything. A server the library has no profile for gets one as a file, loaded at run time (`Profile::from_file`, with the feature `profile-files`; the C library and the bindings always have it), in the [format of the built-in ones](1) ([decision 0031](2); [profiles.md](3))."
-msgstr ""
+msgstr "可以询问服务器它需要哪个 profile：`client.detect_profile()` 发送 *Query*，指出产品及其 profile，而不应用任何内容。库没有相应 profile 的服务器，可以用文件形式的 profile，在运行时加载（`Profile::from_file`，使用 feature `profile-files`；C 库和各绑定始终具有它），采用[内置 profile 的格式](1)（[决策 0031](2)；[profiles.md](3)）。"
 
 #: docs/interop.md
 msgid "The settings that change what is written or read, each also on a call (`client.get(id).mask_names(MaskNames::Number)`) and on a batch:"
-msgstr ""
+msgstr "改变书写或读取内容的设置，每个也可以用于调用（`client.get(id).mask_names(MaskNames::Number)`）和批处理："
 
 #: docs/interop.md
 msgid "Setting (`Client::builder`, a call, a batch)"
-msgstr ""
+msgstr "设置（`Client::builder`、调用、批处理）"
 
 #: docs/interop.md
 msgid "Default: the standard"
-msgstr ""
+msgstr "默认：标准"
 
 #: docs/interop.md
 msgid "The alternative"
-msgstr ""
+msgstr "另一种选择"
 
 #: docs/interop.md
 msgid "`ByName`: `\"SHA_256\"`, the form of KMIP's examples and test cases."
-msgstr ""
+msgstr "`ByName`：`\"SHA_256\"`，KMIP 的示例和测试用例所用的形式。"
 
 #: docs/interop.md
 msgid "`Hexadecimal`: `\"0x00000006\"`, the other form the Profiles define (2.1 §5.4.1.6.7, §5.5.1.6.7)."
-msgstr ""
+msgstr "`Hexadecimal`：`\"0x00000006\"`，Profiles 定义的另一种形式（2.1 §5.4.1.6.7、§5.5.1.6.7）。"
 
 #: docs/interop.md
 msgid "A server that does not read every name in JSON or XML."
-msgstr ""
+msgstr "不能读取 JSON 或 XML 中每个名称的服务器。"
 
 #: docs/interop.md
 msgid "`ByName`: `\"Encrypt\\|Decrypt\"` (XML: `\"Encrypt Decrypt\"`), the form of every mask of KMIP's test cases."
-msgstr ""
+msgstr "`ByName`：`\"Encrypt\\|Decrypt\"`（XML：`\"Encrypt Decrypt\"`），KMIP 测试用例中每个掩码的形式。"
 
 #: docs/interop.md
 msgid "`Number`: `12`, the other form the Profiles define (2.1 §5.4.1.6.4, §5.5.1.6.4)."
-msgstr ""
+msgstr "`Number`：`12`，Profiles 定义的另一种形式（2.1 §5.4.1.6.4、§5.5.1.6.4）。"
 
 #: docs/interop.md
 msgid "A server that reads masks only as numbers."
-msgstr ""
+msgstr "只能以数字形式读取掩码的服务器。"
 
 #: docs/interop.md
 msgid "`Fail`: a response with an attribute that is not as KMIP defines it is not read."
-msgstr ""
+msgstr "`Fail`：如果响应中有不符合 KMIP 定义的属性，则不读取该响应。"
 
 #: docs/interop.md
 msgid "`Keep`: the response is read without those attributes, which stay, as they arrived, in its `unread_attributes` field."
-msgstr ""
+msgstr "`Keep`：读取响应而不包括这些属性，它们按到达时的样子留在其 `unread_attributes` 字段中。"
 
 #: docs/interop.md
 msgid "A server whose attributes are not all as KMIP defines them."
-msgstr ""
+msgstr "其属性不全都符合 KMIP 定义的服务器。"
 
 #: docs/interop.md
 msgid "`Hexadecimal`: a vendor's items have no name in KMIP."
-msgstr ""
+msgstr "`Hexadecimal`：厂商的条目在 KMIP 中没有名称。"
 
 #: docs/interop.md
 msgid "`ByName`: the names of the declared vendors ([vendors.md](1))."
-msgstr ""
+msgstr "`ByName`：所声明厂商的名称（[vendors.md](1)）。"
 
 #: docs/interop.md
 msgid "A product that only reads its own items by name."
-msgstr ""
+msgstr "只按名称读取自有条目的产品。"
 
 #: docs/interop.md
 msgid "The forms of KMIP's examples."
-msgstr ""
+msgstr "KMIP 示例所用的形式。"
 
 #: docs/interop.md
 msgid "The other forms the Profiles define."
-msgstr ""
+msgstr "Profiles 定义的其他形式。"
 
 #: docs/interop.md
 msgid "A server that reads only those ([profiles.md](1))."
-msgstr ""
+msgstr "只能读取那些形式的服务器（[profiles.md](1)）。"
 
 #: docs/interop.md
 msgid "`Lenient`: also reads a name that differs from KMIP's only in underscores or in upper and lower case, and a short hexadecimal number."
-msgstr ""
+msgstr "`Lenient`：还读取与 KMIP 的名称只在下划线或大小写上不同的名称，以及位数较少的十六进制数。"
 
 #: docs/interop.md
 msgid "`Strict`: only the forms the Profiles define."
-msgstr ""
+msgstr "`Strict`：只读取 Profiles 定义的形式。"
 
 #: docs/interop.md
 msgid "A test of a server's conformance."
-msgstr ""
+msgstr "对服务器一致性的测试。"
 
 #: docs/interop.md
 msgid "`.negotiation(Negotiation::...)`, the connection only"
-msgstr ""
+msgstr "`.negotiation(Negotiation::...)`，只用于连接"
 
 #: docs/interop.md
 msgid "`UnreadableIsRefusal`: an unreadable answer to *Discover Versions* is a refusal of that version."
-msgstr ""
+msgstr "`UnreadableIsRefusal`：对 *Discover Versions* 的响应无法读取，视为拒绝该版本。"
 
 #: docs/interop.md
 msgid "`OnlyRefusals`: it ends the agreement with its error."
-msgstr ""
+msgstr "`OnlyRefusals`：它以该错误结束协商。"
 
 #: docs/interop.md
 msgid "To see that error."
-msgstr ""
+msgstr "为了看到该错误。"
 
 #: docs/interop.md
 msgid "Reading always accepts every form the Profiles define, whatever the settings say."
-msgstr ""
+msgstr "无论设置如何，读取时始终接受 Profiles 所定义的每种形式。"
 
 #: docs/interop.md
 msgid "Quick tests against a real server"
-msgstr ""
+msgstr "针对真实服务器的快速测试"
 
 #: docs/interop.md
 msgid "`crates/kmipkit/tests/interop.rs` runs the client against a real KMIP server. The tests are ignored by default (the checks of a change have no server); they run when asked for, with the server described in environment variables:"
-msgstr ""
+msgstr "`crates/kmipkit/tests/interop.rs` 针对真实的 KMIP 服务器运行客户端。这些测试默认忽略（对更改的检查没有服务器）；在要求时才运行，服务器由环境变量描述："
 
 #: docs/interop.md
 msgid "Variable (`KMIPKIT_INTEROP_...`)"
-msgstr ""
+msgstr "变量（`KMIPKIT_INTEROP_...`）"
 
 #: docs/interop.md
 msgid "Host name or address of the server. Required."
-msgstr ""
+msgstr "服务器的主机名或地址。必需。"
 
 #: docs/interop.md
 msgid "A PKCS#12 archive with the client certificate and key, instead of `CERT` and `KEY`."
-msgstr ""
+msgstr "含有客户端证书和密钥的 PKCS#12 归档，代替 `CERT` 和 `KEY`。"
 
 #: docs/interop.md
 msgid "The name in the server's certificate, when it is not `HOST`."
-msgstr ""
+msgstr "服务器证书中的名称，如果与 `HOST` 不同。"
 
 #: docs/interop.md
 msgid "`1`, `true`, `yes` or `on`: accept any server certificate."
-msgstr ""
+msgstr "`1`、`true`、`yes` 或 `on`：接受任何服务器证书。"
 
 #: docs/interop.md
 msgid "TLS 1.2 cipher suites, in OpenSSL's format."
-msgstr ""
+msgstr "TLS 1.2 密码套件，采用 OpenSSL 的格式。"
 
 #: docs/interop.md
 msgid "OpenSSL's defaults"
-msgstr ""
+msgstr "OpenSSL 的默认值"
 
 #: docs/interop.md
 msgid "Use HTTPS, with this path (`/kmip`)."
-msgstr ""
+msgstr "使用 HTTPS，并使用此路径（`/kmip`）。"
 
 #: docs/interop.md
 msgid "`ttlv`, `json` or `xml`."
@@ -3087,439 +3087,439 @@ msgstr "`ttlv`、`json` 或 `xml`。"
 
 #: docs/interop.md
 msgid "negotiated with *Discover Versions*"
-msgstr ""
+msgstr "用 *Discover Versions* 协商"
 
 #: docs/interop.md
 msgid "`cosmian`: tells the client the server is Cosmian KMS 5.30.0 ([vendors.md](1)) and runs the test of its extensions."
-msgstr ""
+msgstr "`cosmian`：告诉客户端服务器是 Cosmian KMS 5.30.0（[vendors.md](1)），并运行针对其扩展的测试。"
 
 #: docs/interop.md
 msgid "no vendor"
-msgstr ""
+msgstr "没有厂商"
 
 #: docs/interop.md
 msgid "`hexadecimal` or `names`: how vendor items are written in JSON and XML."
-msgstr ""
+msgstr "`hexadecimal` 或 `names`：厂商的条目在 JSON 和 XML 中如何书写。"
 
 #: docs/interop.md
 msgid "`names` or `hexadecimal`: how KMIP's enumeration values are written in JSON and XML (`EnumerationNames`)."
-msgstr ""
+msgstr "`names` 或 `hexadecimal`：KMIP 的枚举值在 JSON 和 XML 中如何书写（`EnumerationNames`）。"
 
 #: docs/interop.md
 msgid "`persistent` or `per-request`: whether the connection stays open between requests or one is opened and closed for each (`Connection`)."
-msgstr ""
+msgstr "`persistent` 或 `per-request`：连接在请求之间保持打开，还是每个请求打开并关闭一个（`Connection`）。"
 
 #: docs/interop.md
 msgid "`fail` or `keep`: what to do with an attribute of a response that is not as KMIP defines it (`UnreadableAttributes`)."
-msgstr ""
+msgstr "`fail` 或 `keep`：如何处理响应中不符合 KMIP 定义的属性（`UnreadableAttributes`）。"
 
 #: docs/interop.md
 msgid "`names` or `numbers`: how masks are written in JSON and XML (`MaskNames`)."
-msgstr ""
+msgstr "`names` 或 `numbers`：掩码在 JSON 和 XML 中如何书写（`MaskNames`）。"
 
 #: docs/interop.md
 msgid "A server profile, the product and its version: `Cosmian KMS 5.30.0` ([profiles.md](1)). A variable above comes before it, unless it says its own default: that one does not undo what the profile sets."
-msgstr ""
+msgstr "服务器 profile，产品及其版本：`Cosmian KMS 5.30.0`（[profiles.md](1)）。上面的变量优先于它，除非该变量指定的就是自己的默认值：那样不会取消 profile 所设置的内容。"
 
 #: docs/interop.md
 msgid "What the tests do"
-msgstr ""
+msgstr "各测试做什么"
 
 #: docs/interop.md
 msgid "Discover Versions, Query; prints the answers. Run it first."
-msgstr ""
+msgstr "Discover Versions、Query；输出响应。请先运行它。"
 
 #: docs/interop.md
 msgid "Create, Get, Get Attributes, Locate, Activate, Revoke, Destroy."
-msgstr ""
+msgstr "Create、Get、Get Attributes、Locate、Activate、Revoke、Destroy。"
 
 #: docs/interop.md
 msgid "Register, Get, Destroy."
-msgstr ""
+msgstr "Register、Get、Destroy。"
 
 #: docs/interop.md
 msgid "Create, Activate and Get in one message, the last two on the ID Placeholder."
-msgstr ""
+msgstr "在一条消息中执行 Create、Activate 和 Get，后两者针对 ID Placeholder。"
 
 #: docs/interop.md
 msgid "Create, Activate, Encrypt, Decrypt (AES-GCM), Revoke, Destroy."
-msgstr ""
+msgstr "Create、Activate、Encrypt、Decrypt（AES-GCM）、Revoke、Destroy。"
 
 #: docs/interop.md
 msgid "Only with `VENDOR=cosmian`: Create Key Pair, Activate, Certify with the subject in Cosmian's own structure, Get; Create Key Pair (Ed25519), Get Attributes, whose curve is a value of Cosmian's. In JSON it needs `EXTENSION_NAMES=names` (see below)."
-msgstr ""
+msgstr "只在使用 `VENDOR=cosmian` 时：Create Key Pair、Activate、主体采用 Cosmian 自有结构的 Certify、Get；Create Key Pair（Ed25519）、Get Attributes，其曲线是 Cosmian 的值。使用 JSON 时需要 `EXTENSION_NAMES=names`（见下文）。"
 
 #: docs/interop.md
 msgid "Only with `--features tokio`: the asynchronous client and its pool. Create, Get, Locate, Activate; Get Attributes and Get Attribute List in one message; Encrypt and Decrypt (AES-GCM) from six tasks over three connections; Revoke, Destroy."
-msgstr ""
+msgstr "只在使用 `--features tokio` 时：异步客户端及其连接池。Create、Get、Locate、Activate；在一条消息中执行 Get Attributes 和 Get Attribute List；六个任务通过三个连接执行 Encrypt 和 Decrypt（AES-GCM）；Revoke、Destroy。"
 
 #: docs/interop.md
 msgid "Each test creates the objects it uses, with names starting with `kmipkit-interop-`, and destroys them at the end. A test that fails halfway may leave its object behind."
-msgstr ""
+msgstr "每个测试都创建自己使用的对象，名称以 `kmipkit-interop-` 开头，并在最后销毁它们。中途失败的测试可能会留下它的对象。"
 
 #: docs/interop.md
 msgid "Verifying a server completely"
-msgstr ""
+msgstr "完整验证服务器"
 
 #: docs/interop.md
 msgid "The tests above are a quick look. The complete verification is a project of its own, [`verifications/`](1), so that the same checks run against any KMIP server and return the same document."
-msgstr ""
+msgstr "上面的测试只是快速查看。完整的验证是一个单独的项目 [`verifications/`](1)，这样同样的检查可以针对任何 KMIP 服务器运行，并返回同样的文档。"
 
 #: docs/interop.md
 msgid "Run it against a test server, never against the one with your keys. It creates, revokes and destroys objects."
-msgstr ""
+msgstr "请针对测试服务器运行它，绝不要针对存有你的密钥的服务器。它会创建、吊销和销毁对象。"
 
 #: docs/interop.md
 msgid "**Constraints or defaults that the server has of its own change the results**: it may refuse or fill in what a check sends, so a failure may be theirs. The program asks for them before the first check, and warns on the screen and at the top of the report."
-msgstr ""
+msgstr "**服务器自有的约束或默认值会改变结果**：它可能拒绝或填写检查所发送的内容，因此失败可能是由它们造成的。程序会在第一项检查之前询问它们，并在屏幕上和报告开头给出警告。"
 
 #: docs/interop.md
 msgid "**`--server-settings` changes them for every client** while some checks run. They are put back after each check, but not if the run is stopped (Ctrl-C). Without the option they are not touched."
-msgstr ""
+msgstr "**`--server-settings` 会在某些检查运行期间为每个客户端更改它们。** 每项检查之后会恢复原样，但如果运行被停止（Ctrl-C），则不会恢复。没有该选项时不会改动它们。"
 
 #: docs/interop.md
 msgid "If at the end they are not those of before, the program says which there were, and ends with 1. It does not show a value that may say something of somebody: write yours down first, with *Get Constraints*, and *Query* with *Query Defaults Information*."
-msgstr ""
+msgstr "如果最后它们与之前的不同，程序会说明原来有哪些，并以 1 结束。对于可能透露他人信息的值，它不会显示：请先用 *Get Constraints*，以及带 *Query Defaults Information* 的 *Query*，把你的记录下来。"
 
 #: docs/interop.md
 msgid "It tries everything KMIP defines (operations, messages, object types, key formats, algorithms, attributes: some 620 checks) in every KMIP version the server offers and over every transport asked for, and writes `<server>-results.md`: table by table, what the server does, and for every check that did not pass, what was sent and what came back. `cargo xtask server-pages --report <server>-results.md` copies it into the page of the server in `docs/interop/`."
-msgstr ""
+msgstr "它在服务器提供的每个 KMIP 版本中，通过所要求的每种传输方式，试用 KMIP 定义的一切（操作、消息、对象类型、密钥格式、算法、属性：约 620 项检查），并写出 `<server>-results.md`：逐表说明服务器的行为，对没有通过的每项检查，说明发送了什么、返回了什么。`cargo xtask server-pages --report <server>-results.md` 把它复制到 `docs/interop/` 中该服务器的页面。"
 
 #: docs/interop.md
 msgid "Every check is tried two ways: first **the standard way** (the library as it is by default, strictly what KMIP says), and, only if that does not pass, **the flexible way** (with `EnumerationNames::Hexadecimal`, `MaskNames::Number` and `UnreadableAttributes::Keep` of [the section above](1), and the vendor's names when it is given). A check that passes either way counts as compatible, and the report says which; it fails only if both ways fail, and then the report shows the flexible way's outcome, the furthest the check got, with the standard way's failure as a note."
-msgstr ""
+msgstr "每项检查以两种方式试用：先用**标准方式**（库的默认状态，严格按 KMIP 的规定）；只有当它没有通过时，才用**灵活方式**（使用[上一部分](1)的 `EnumerationNames::Hexadecimal`、`MaskNames::Number` 和 `UnreadableAttributes::Keep`，以及给出厂商时的厂商名称）。以任何一种方式通过的检查都算兼容，报告会说明是哪一种；只有两种方式都失败时才算失败，这时报告显示灵活方式的结果，即检查所到达的最远之处，并把标准方式的失败作为备注。"
 
 #: docs/interop.md
 msgid "The same verification exists in C, Java, C#, C++, Python, Go and Node.js, written with each language's library, with the same options and the same report: [`verifications/`](1) has them all, and `cargo xtask verify` with the same options runs the eight and compares them; with `--published`, on the packages that the registries serve."
-msgstr ""
+msgstr "同样的验证程序在 C、Java、C#、C++、Python、Go 和 Node.js 中也有，用各语言的库编写，选项相同，报告相同：全部都在 [`verifications/`](1) 中，使用相同选项的 `cargo xtask verify` 会运行这八个程序并进行比较；使用 `--published` 时，则针对各 registry 提供的包运行。"
 
 #: docs/interop.md
 msgid "With `--profile FILE`, it takes the flexible way from a profile instead ([how](1)). The whole way with a server nobody has tried is in [adding-a-server.md](2)."
-msgstr ""
+msgstr "使用 `--profile FILE` 时，它改为从 profile 取得灵活方式（[做法](1)）。对没有人试过的服务器，完整的过程见 [adding-a-server.md](2)。"
 
 #: docs/interop.md
 msgid "To find out which settings a server needs, and not everything it does, use [`kmipkit-probe`](1): it measures each setting, writes the server's profile, and destroys the few objects it makes. It is the same from every language, so one run is enough for all."
-msgstr ""
+msgstr "如果想查明的是服务器需要哪些设置，而不是它的全部行为，请使用 [`kmipkit-probe`](1)：它实测每个设置，写出服务器的 profile，并销毁它创建的少数对象。它在每种语言中都相同，因此运行一次就适用于所有语言。"
 
 #: docs/interop.md
 msgid "Servers tested"
-msgstr ""
+msgstr "测试过的服务器"
 
 #: docs/interop.md
 msgid "When a server is tested, a row is added here with the date, the server and its version, the KMIP version negotiated, the transports and encodings tried, and what failed. A difference between a server and the specification is recorded as a row first; whether and where the code accommodates it is decided afterwards."
-msgstr ""
+msgstr "测试一台服务器时，在这里加上一行，写明日期、服务器及其版本、协商的 KMIP 版本、试用的传输方式和编码，以及哪些失败了。服务器与规范之间的差异先记录为一行；代码是否适应它、在哪里适应，之后再决定。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0 (Docker, non-FIPS, mutual TLS)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0（Docker，非 FIPS，双向 TLS）"
 
 #: docs/interop.md
 msgid "2.1 (negotiated), 2.0"
-msgstr ""
+msgstr "2.1（协商），2.0"
 
 #: docs/interop.md
 msgid "TTLV over TLS, port 5696"
-msgstr ""
+msgstr "基于 TLS 的 TTLV，端口 5696"
 
 #: docs/interop.md
 msgid "All four tests pass."
-msgstr ""
+msgstr "四个测试全部通过。"
 
 #: docs/interop.md
 msgid "TTLV over HTTPS, port 9998, `/kmip`"
-msgstr ""
+msgstr "基于 HTTPS 的 TTLV，端口 9998，`/kmip`"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, port 9998, `/kmip`"
-msgstr ""
+msgstr "基于 HTTPS 的 JSON，端口 9998，`/kmip`"
 
 #: docs/interop.md
 msgid "XML over HTTPS; JSON over TLS"
-msgstr ""
+msgstr "基于 HTTPS 的 XML；基于 TLS 的 JSON"
 
 #: docs/interop.md
 msgid "Not offered by the server (HTTP 422; connection closed)."
-msgstr ""
+msgstr "服务器不提供（HTTP 422；连接关闭）。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, its extensions (`VENDOR=cosmian`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，它的扩展（`VENDOR=cosmian`）"
 
 #: docs/interop.md
 msgid "TTLV over TLS and over HTTPS"
-msgstr ""
+msgstr "基于 TLS 和基于 HTTPS 的 TTLV"
 
 #: docs/interop.md
 msgid "`cosmian_takes_and_gives_its_own_items` passes."
-msgstr ""
+msgstr "`cosmian_takes_and_gives_its_own_items` 通过。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, its extensions"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，它的扩展"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, `EXTENSION_NAMES=names`"
-msgstr ""
+msgstr "基于 HTTPS 的 JSON，`EXTENSION_NAMES=names`"
 
 #: docs/interop.md
 msgid "Passes: the server takes its structure by name and its curve name is read."
-msgstr ""
+msgstr "通过：服务器按名称接受它的结构，并且能读取它的曲线名称。"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, vendor items in hexadecimal"
-msgstr ""
+msgstr "基于 HTTPS 的 JSON，厂商的条目为十六进制"
 
 #: docs/interop.md
 msgid "*Certify* refused (\"the subject name is not found in the attributes\"): the server does not read its own tag written `0x540001`."
-msgstr ""
+msgstr "*Certify* 遭到拒绝（“the subject name is not found in the attributes”，在属性中没有找到主体名称）：服务器不能读取写成 `0x540001` 的自有标签。"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, `ENUMERATION_NAMES=hexadecimal`, `UNREADABLE_ATTRIBUTES=keep`, `VENDOR=cosmian`, `EXTENSION_NAMES=names`"
-msgstr ""
+msgstr "基于 HTTPS 的 JSON，`ENUMERATION_NAMES=hexadecimal`、`UNREADABLE_ATTRIBUTES=keep`、`VENDOR=cosmian`、`EXTENSION_NAMES=names`"
 
 #: docs/interop.md
 msgid "All six tests pass, the batch with the ID Placeholder included."
-msgstr ""
+msgstr "六个测试全部通过，包括带有 ID Placeholder 的批处理。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, `CONNECTION=per-request`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，`CONNECTION=per-request`"
 
 #: docs/interop.md
 msgid "TTLV over TLS; TTLV and JSON over HTTPS (JSON with `ENUMERATION_NAMES=hexadecimal`, `EXTENSION_NAMES=names`)"
-msgstr ""
+msgstr "基于 TLS 的 TTLV；基于 HTTPS 的 TTLV 和 JSON（JSON 使用 `ENUMERATION_NAMES=hexadecimal`、`EXTENSION_NAMES=names`）"
 
 #: docs/interop.md
 msgid "All six tests pass."
-msgstr ""
+msgstr "六个测试全部通过。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the asynchronous client (`--features tokio`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，异步客户端（`--features tokio`）"
 
 #: docs/interop.md
 msgid "TTLV over TLS (also with `CONNECTION=per-request`); TTLV and JSON over HTTPS (JSON with the flexible options)"
-msgstr ""
+msgstr "基于 TLS 的 TTLV（也使用 `CONNECTION=per-request`）；基于 HTTPS 的 TTLV 和 JSON（JSON 使用灵活的选项）"
 
 #: docs/interop.md
 msgid "`the_asynchronous_client_does_the_same` passes: the life of a key, a batch, and six tasks encrypting over a pool of three connections."
-msgstr ""
+msgstr "`the_asynchronous_client_does_the_same` 通过：密钥的生命周期、批处理，以及六个任务通过三个连接的连接池加密。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, measured by `kmipkit-probe` 0.1.0 (`--vendor cosmian`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，由 `kmipkit-probe` 0.1.0 实测（`--vendor cosmian`）"
 
 #: docs/interop.md
 msgid "TTLV over TLS; TTLV and JSON over HTTPS"
-msgstr ""
+msgstr "基于 TLS 的 TTLV；基于 HTTPS 的 TTLV 和 JSON"
 
 #: docs/interop.md
 msgid "The same six settings as `profiles/cosmian-kms/profile.yaml`. Its five other settings: four work as the standard says, and `xml_namespace` cannot be measured without XML. [What was left on the server](1): the records of the six objects, *Destroyed*."
-msgstr ""
+msgstr "与 `profiles/cosmian-kms/profile.yaml` 相同的六项设置。其他五项设置中：四项按标准的规定工作，`xml_namespace` 没有 XML 就无法实测。[在服务器上留下了什么](1)：六个对象的记录，状态为 *Destroyed*。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in Rust, C, Java, Python and Go, with the table *Crypto-agility* and TLS 1.3 with `X25519MLKEM768`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，用 Rust、C、Java、Python 和 Go 进行完整验证，包括*密码敏捷性*的表，以及使用 `X25519MLKEM768` 的 TLS 1.3"
 
 #: docs/interop.md
 msgid "2521 of 3588 checks pass (1756 the standard way), the same in the five languages. TLS 1.3 with `X25519MLKEM768` alone works; re-encrypting in one batch with *Ephemeral* does not (D27), nor *Rotate Automatic* as shipped (D28), and *Register* leaves no *Last Change Date* (D29)."
-msgstr ""
+msgstr "3588 项检查中有 2521 项通过（1756 项以标准方式），五种语言相同。只使用 `X25519MLKEM768` 的 TLS 1.3 可用；用 *Ephemeral* 在一个批处理中重新加密不可用（D27），出厂状态下的 *Rotate Automatic* 也不可用（D28），*Register* 不留下 *Last Change Date*（D29）。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the five languages, with the checks of the mark of `kmipkit-agility`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，用五种语言进行完整验证，包括对 `kmipkit-agility` 标记的检查"
 
 #: docs/interop.md
 msgid "2545 of 3618 checks pass (1772 the standard way), the same in the five languages. One *Application Specific Information* is kept by *Create*, *Create Key Pair* (both keys), *Register* and *Re-key*, with 1024 characters of data; two in one request are refused (D30). [What it means for the mark](1)."
-msgstr ""
+msgstr "3618 项检查中有 2545 项通过（1772 项以标准方式），五种语言相同。*Create*、*Create Key Pair*（两个密钥）、*Register* 和 *Re-key* 会保留一个 *Application Specific Information*，数据为 1024 个字符；一个请求中有两个时会遭到拒绝（D30）。[这对标记意味着什么](1)。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the rotation and the inventory of `kmipkit-agility` (example `policy_rotate`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，`kmipkit-agility` 的轮换和清单（示例 `policy_rotate`）"
 
 #: docs/interop.md
 msgid "Works for a symmetric key and an RSA pair. The old key is deactivated at once, also with an *Offset*, which leaves no *Active* key until it passes. After a *Re-key* the *Rotate Interval* comes as a Long Integer (D7): the rotation and the inventory read the rest with `UnreadableAttributes::Keep` on their own calls, and take that attribute for unknown."
-msgstr ""
+msgstr "对对称密钥和 RSA 密钥对可用。旧密钥会立即停用，使用 *Offset* 时也是如此，因此在 *Offset* 过去之前没有 *Active* 的密钥。在 *Re-key* 之后，*Rotate Interval* 以 Long Integer 形式返回（D7）：轮换和清单在自己的调用上用 `UnreadableAttributes::Keep` 读取其余内容，并把该属性视为未知。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the migration, the re-encryption and the two signatures of `kmipkit-agility` (example `policy_migrate`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，`kmipkit-agility` 的迁移、重新加密和两个签名（示例 `policy_migrate`）"
 
 #: docs/interop.md
 msgid "Works: AES-128 to AES-256, the links written by the client, the name moved with *Delete Attribute* and *Modify Attribute*, and signatures of RSA and Ed25519. The data is re-encrypted only through the client (D27). An object whose only name was deleted says a *Name* with nothing in it, which is taken for none; two keys may have the same name."
-msgstr ""
+msgstr "可用：从 AES-128 到 AES-256，由客户端写入链接，用 *Delete Attribute* 和 *Modify Attribute* 移动名称，以及 RSA 和 Ed25519 的签名。数据只能通过客户端重新加密（D27）。唯一名称已删除的对象会给出一个空的 *Name*，视为没有名称；两个密钥可以使用相同的名称。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of policies (*Policy: ...*), done with the crypto-agility package of each"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，用七种语言进行完整验证，包括对策略的检查（*Policy: ...*），使用各语言的密码敏捷性包进行"
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1834 the standard way), the same in the seven languages. Keys by recipe, rules, the mark, the inventory, rotation, migration and two signatures work; re-encrypting inside the server does not (D27), and through the program it does."
-msgstr ""
+msgstr "3714 项检查中有 2635 项通过（1834 项以标准方式），七种语言相同。按配方创建的密钥、规则、标记、清单、轮换、迁移和两个签名都可用；在服务器内部重新加密不可用（D27），通过程序则可用。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with stricter checks"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，用七种语言进行完整验证，检查更加严格"
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1828 the standard way), the same in the seven languages. The six that changed pass over JSON only the flexible way: the checks of the *Login* ticket now create a key with it. Over HTTPS the server closes the connection after a *Validate* that answers Invalid ([D31](1))."
-msgstr ""
+msgstr "3714 项检查中有 2635 项通过（1828 项以标准方式），七种语言相同。有变化的六项在 JSON 上只以灵活方式通过：对 *Login* 票据的检查现在会用它创建一个密钥。使用 HTTPS 时，服务器在对 *Validate* 响应 Invalid 之后会关闭连接（[D31](1)）。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.50.0 (virtual appliance, mutual TLS), measured by `kmipkit-probe` 0.1.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.50.0（虚拟设备，双向 TLS），由 `kmipkit-probe` 0.1.0 实测"
 
 #: docs/interop.md
 msgid "3.0 (negotiated), 2.1, 2.0"
-msgstr ""
+msgstr "3.0（协商），2.1，2.0"
 
 #: docs/interop.md
 msgid "One setting needed, in 2.0 and 2.1: `unreadable_attributes: keep` (the server sends *Object Class*, an attribute of 3.0). The record of its one object is left, *Destroyed*."
-msgstr ""
+msgstr "需要一项设置，在 2.0 和 2.1 中：`unreadable_attributes: keep`（服务器会发送 3.0 的属性 *Object Class*）。留下了它的一个对象的记录，状态为 *Destroyed*。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.50.0, the complete verification in Rust, C, Java, Python and Go"
-msgstr ""
+msgstr "Utimaco ESKM 8.50.0，用 Rust、C、Java、Python 和 Go 进行完整验证"
 
 #: docs/interop.md
 msgid "339, 360 and 358 of 575 checks pass, the same in the five languages. The server offers no KMIP over HTTPS, JSON or XML. The report is in the history of the repository (commit `afc069d`)."
-msgstr ""
+msgstr "575 项检查中分别有 339、360 和 358 项通过，五种语言相同。服务器不提供基于 HTTPS 的 KMIP、JSON 或 XML。报告在仓库的历史中（提交 `afc069d`）。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9 (the same appliance, upgraded), measured by `kmipkit-probe` 0.1.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9（同一台设备，已升级），由 `kmipkit-probe` 0.1.0 实测"
 
 #: docs/interop.md
 msgid "The same one setting, now the built-in profile `utimaco_eskm`."
-msgstr ""
+msgstr "同样的一项设置，现在是内置的 profile `utimaco_eskm`。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in the five languages, compared with what its guide documents"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9，用五种语言进行完整验证，并与其指南所写的内容比较"
 
 #: docs/interop.md
 msgid "367, 389 and 384 of 582 checks pass, the same in the five languages; 184 of the 206 things the guide documents pass with every check."
-msgstr ""
+msgstr "582 项检查中分别有 367、389 和 384 项通过，五种语言相同；指南所写的 206 项内容中，有 184 项的每个检查都通过。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in Rust, C, Java, C#, C++, Python and Go, with the table *Crypto-agility*"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9，用 Rust、C、Java、C#、C++、Python 和 Go 进行完整验证，包括*密码敏捷性*的表"
 
 #: docs/interop.md
 msgid "396, 418 and 411 of 615 checks pass, the same in the seven languages. [Report and analysis](1)."
-msgstr ""
+msgstr "615 项检查中分别有 396、418 和 411 项通过，七种语言相同。[报告和分析](1)。"
 
 #: docs/interop.md
 msgid "PQCToday KMIP server 0.17.0, the complete verification in Rust, C, Java, C#, C++, Python and Go, with the table *Crypto-agility*"
-msgstr ""
+msgstr "PQCToday KMIP 服务器 0.17.0，用 Rust、C、Java、C#、C++、Python 和 Go 进行完整验证，包括*密码敏捷性*的表"
 
 #: docs/interop.md
 msgid "TTLV over TLS 1.3, port 5696, a connection for each request"
-msgstr ""
+msgstr "基于 TLS 1.3 的 TTLV，端口 5696，每个请求一个连接"
 
 #: docs/interop.md
 msgid "296 of 615 checks pass, the same in the seven languages. [Report and analysis](1)."
-msgstr ""
+msgstr "615 项检查中有 296 项通过，七种语言相同。[报告和分析](1)。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of envelope encryption (*Envelope: ...*), and what is new in 1.2.0"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，用七种语言进行完整验证，包括对信封加密的检查（*Envelope: ...*），以及 1.2.0 的新内容"
 
 #: docs/interop.md
 msgid "2659 of 3738 checks pass (1844 the standard way), the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, metrics and traces, the encrypted columns and the 98 runs of examples of crypto-agility and envelopes work."
-msgstr ""
+msgstr "3738 项检查中有 2659 项通过（1844 项以标准方式），七种语言相同；只有新增的四行有变化。`kmipkit rewrap-all`、四种格式的清单、指标和跟踪、加密列，以及密码敏捷性和信封示例的 98 次运行都可用。"
 
 #: docs/interop.md
 msgid "PQCToday KMIP server 0.17.0, the same"
-msgstr ""
+msgstr "PQCToday KMIP 服务器 0.17.0，同上"
 
 #: docs/interop.md
 msgid "300 of 619 checks pass, the same in the seven languages; only the four new rows changed. The same works, and the post-quantum examples; but not replacing a policy kept on the KMS ([P36](1))."
-msgstr ""
+msgstr "619 项检查中有 300 项通过，七种语言相同；只有新增的四行有变化。同样的内容都可用，后量子示例也可用；但不能替换保存在 KMS 中的策略（[P36](1)）。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in the seven languages, with the checks of envelope encryption, and what is new in 1.2.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9，用七种语言进行完整验证，包括对信封加密的检查，以及 1.2.0 的新内容"
 
 #: docs/interop.md
 msgid "400, 422 and 415 of 619 checks pass, the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, the envelope, metrics and traces, the encrypted columns, and 84 of the 91 runs of examples of crypto-agility work; the server has neither the post-quantum algorithms ([E11](1)) nor the Ed25519 that the second signature of the other seven needs."
-msgstr ""
+msgstr "619 项检查中分别有 400、422 和 415 项通过，七种语言相同；只有新增的四行有变化。`kmipkit rewrap-all`、四种格式的清单、信封、指标和跟踪、加密列，以及密码敏捷性示例 91 次运行中的 84 次都可用；服务器既没有后量子算法（[E11](1)），也没有另外七次运行的第二个签名所需的 Ed25519。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in Rust and Python, with the ten checks of 1.3.0 (JWS, keys for a cloud, certificates, moving keys), and what is new in 1.3.0"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，用 Rust 和 Python 进行完整验证，包括 1.3.0 的十项检查（JWS、用于云的密钥、证书、转移密钥），以及 1.3.0 的新内容"
 
 #: docs/interop.md
 msgid "2713 of 3798 checks pass (1880 the standard way), the same in both; nothing that was there before changed. Of the new ones only *Certificates: one issued again* does not pass ([D32](1)). [Moving keys](2), [keys for a cloud](3), [JWT](4), [platform keys](5), secrets as settings, the envelope, the blind index and the [PKCS#11 module](6) work; Ed448 keys do not leave the server."
-msgstr ""
+msgstr "3798 项检查中有 2713 项通过（1880 项以标准方式），两者相同；原有的内容没有任何变化。新增的检查中只有 *Certificates: one issued again* 没有通过（[D32](1)）。[转移密钥](2)、[用于云的密钥](3)、[JWT](4)、[平台密钥](5)、用作设置的机密、信封、盲索引和 [PKCS#11 模块](6)都可用；Ed448 密钥不能离开服务器。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in Rust and Python, with the same ten checks, and what is new in 1.3.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9，用 Rust 和 Python 进行完整验证，包括同样的十项检查，以及 1.3.0 的新内容"
 
 #: docs/interop.md
 msgid "405, 427 and 420 of 629 checks pass, the same in both; nothing that was there before changed. Of the new ones five pass and five do not: a signature with RSASSA-PSS ([E29](1)), one of a digest with PKCS#1 v1.5 ([E5](2)), an EC pair made there (E6), Ed25519, and a key wrapped for a cloud (E4). [Moving keys](3), [JWT](4) and [platform keys](5) with RSA PKCS#1 v1.5 and registered EC keys, [certificates](6) and their renewal, secrets as settings, the envelope, the blind index and the [PKCS#11 module](7) work."
-msgstr ""
+msgstr "629 项检查中分别有 405、427 和 420 项通过，两者相同；原有的内容没有任何变化。新增的检查中五项通过，五项没有通过：使用 RSASSA-PSS 的签名（[E29](1)）、使用 PKCS#1 v1.5 对摘要的签名（[E5](2)）、在那里创建的 EC 密钥对（E6）、Ed25519，以及为云包装的密钥（E4）。[转移密钥](3)、使用 RSA PKCS#1 v1.5 和已注册 EC 密钥的 [JWT](4) 和[平台密钥](5)、[证书](6)及其续期、用作设置的机密、信封、盲索引和 [PKCS#11 模块](7)都可用。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (1.37.0) and PKCS#11 (a token with a PIN; `pkcs11-tool`, OpenSSL and nginx)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，1.3.0 发布的文件，用于 Terraform（OpenTofu 1.13.13）、Kubernetes（1.37.0）和 PKCS#11（带 PIN 的令牌；`pkcs11-tool`、OpenSSL 和 nginx）"
 
 #: docs/interop.md
 msgid "TTLV over TLS; the first two also JSON over HTTPS, with the profile"
-msgstr ""
+msgstr "基于 TLS 的 TTLV；前两者还使用基于 HTTPS 的 JSON，并使用 profile"
 
 #: docs/interop.md
 msgid "[Terraform](1) and [Kubernetes](2) work, also when the KMS stops half way, and so do [the programs](3). The server takes [any PIN](4)."
-msgstr ""
+msgstr "[Terraform](1) 和 [Kubernetes](2) 可用，KMS 中途停止时也是如此；[各程序](3)也可用。服务器接受[任何 PIN](4)。"
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (the operator and the CSI provider without a cluster) and PKCS#11 (`pkcs11-tool`, OpenSSL and nginx)"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9，1.3.0 发布的文件，用于 Terraform（OpenTofu 1.13.13）、Kubernetes（没有集群的 operator 和 CSI provider）和 PKCS#11（`pkcs11-tool`、OpenSSL 和 nginx）"
 
 #: docs/interop.md
 msgid "3.0 (negotiated), 2.1"
-msgstr ""
+msgstr "3.0（协商），2.1"
 
 #: docs/interop.md
 msgid "[Terraform](1) and [Kubernetes](2) work, but destroying needs KMIP 2.1 ([E10](3)) and there are no EC pairs (E6). A second change of a name leaves the old one ([E30](4)). [TLS](5) works with an EC key, not with RSA (E29)."
-msgstr ""
+msgstr "[Terraform](1) 和 [Kubernetes](2) 可用，但销毁需要 KMIP 2.1（[E10](3)），并且没有 EC 密钥对（E6）。第二次更改名称会留下旧名称（[E30](4)）。[TLS](5) 使用 EC 密钥可用，使用 RSA 不可用（E29）。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the eight languages, with the check of the longest response a client takes (*Maximum Response Size*)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，用八种语言进行完整验证，包括对客户端所接受的最长响应的检查（*Maximum Response Size*）"
 
 #: docs/interop.md
 msgid "2719 of 3804 checks pass (1886 the standard way), the same in the eight languages; nothing that was there before changed."
-msgstr ""
+msgstr "3804 项检查中有 2719 项通过（1886 项以标准方式），八种语言相同；原有的内容没有任何变化。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.31.0, the complete verification in the eight languages, with the suites of KMIPKit 1.5.0"
-msgstr ""
+msgstr "Cosmian KMS 5.31.0，用八种语言进行完整验证，使用 KMIPKit 1.5.0 的各套件"
 
 #: docs/interop.md
 msgid "2583 of 3336 checks of the suite `kmip` pass (1770 the standard way), and 135 of 141 of what it adds to KMIP. Rust did it all, and the eight said the same of KMIP 2.1 over TTLV on TLS. [What changed from 5.30.0, and the other suites](1)."
-msgstr ""
+msgstr "套件 `kmip` 的 3336 项检查中有 2583 项通过（1770 项以标准方式），在 KMIP 之外增加的内容的 141 项中有 135 项通过。Rust 完成了全部，八种语言对基于 TLS 的 TTLV 上的 KMIP 2.1 给出相同的结果。[相对于 5.30.0 的变化，以及其他套件](1)。"
 
 #: docs/interop.md
 msgid "319 of 614 checks of the suite `kmip` pass, the same in the eight languages. [What changed, and the other suites](1)."
-msgstr ""
+msgstr "套件 `kmip` 的 614 项检查中有 319 项通过，八种语言相同。[有哪些变化，以及其他套件](1)。"
 
 #: docs/interop.md
 msgid "No other server has been tested."
-msgstr ""
+msgstr "没有测试过其他服务器。"
 
 #: docs/interop.md
 msgid "The server supports KMIP 1.0 to 2.1, not 3.0. What it does differently from the specification, and what the library does about it is in the table below."
-msgstr ""
+msgstr "该服务器支持 KMIP 1.0 到 2.1，不支持 3.0。它与规范的不同之处，以及库对此的处理，见下表。"
 
 #: docs/interop.md
 msgid "The differences were reported to Cosmian (<https://github.com/Cosmian/kms/issues/1674>), which accepted most of them as defects of the server and asked nothing of the client: [what Cosmian answered](1) has the issue that tracks each. 5.31.0, run on 2026-12-27, has the first fixes: an *Asynchronous Indicator* Mandatory is refused, *Rotate Name* is read as KMIP 2.1 writes it, and a public key is given in X.509. None is of this table: every row is as it was, and 5.31.0 needs the same settings, those of the profile of 5.30.0. When a release no longer needs a setting, its row in `profiles/cosmian-kms/profile.yaml` gets an `until`. Two differences of this table are not in that report: masks as numbers in JSON, and the answer to KMIP 3.0."
-msgstr ""
+msgstr "这些差异已报告给 Cosmian（<https://github.com/Cosmian/kms/issues/1674>），对方承认其中大多数是服务器的缺陷，没有对客户端提出任何要求：[Cosmian 的答复](1)有跟踪每一项的 issue。于 2026-12-27 运行的 5.31.0 有第一批修复：拒绝值为 Mandatory 的 *Asynchronous Indicator*，按 KMIP 2.1 的写法读取 *Rotate Name*，并以 X.509 给出公钥。它们都不在此表中：每一行都保持原样，5.31.0 需要同样的设置，即 5.30.0 的 profile 中的设置。当某个发布版本不再需要某项设置时，`profiles/cosmian-kms/profile.yaml` 中的相应行会加上 `until`。此表中有两项差异不在该报告中：JSON 中以数字表示的掩码，以及对 KMIP 3.0 的响应。"
 
 #: docs/interop.md
 msgid "Every setting below is in the profile `profiles::cosmian_kms(\"5.30.0\")` (`profiles/cosmian-kms/profile.yaml`, the row of the setting's name), with its date, change, reason, standard and test: a connection with the profile needs nothing else to be read. **It does not mend what the server does wrong and answers with *Success***: the first three rows."
-msgstr ""
+msgstr "下面的每项设置都在 profile `profiles::cosmian_kms(\"5.30.0\")` 中（`profiles/cosmian-kms/profile.yaml`，以该设置命名的行），并附有日期、更改、原因、标准和测试：使用该 profile 的连接不需要其他任何内容就能读取。**它不能修正服务器做错却以 *Success* 响应的内容**：即前三行。"
 
 #: docs/interop.md
 msgid "Difference"
