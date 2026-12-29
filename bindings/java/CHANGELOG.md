@@ -47,8 +47,6 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Changed
 
-- `Pool` and `AsyncPool` say their counts once they are closed, which threw: `size()` as before, and
-  0 for the rest.
 - A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
   it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as

@@ -20,7 +20,6 @@ import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.ToLongFunction;
 
 /**
  * Connections to one server for requests that do not block
@@ -152,7 +151,6 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     private final KmipVersion version;
-    private final int size;
 
     private AsyncPool(MemorySegment pointer, Functions given, Executor executor) {
         this.executor = executor;
@@ -161,7 +159,6 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         this.pointer = pointer;
         this.requests = pointer;
         this.version = KmipVersion.of(Native.kmip_async_pool_version(pointer));
-        this.size = (int) Native.kmip_async_pool_size(pointer);
     }
 
     /** The one connection a client taken from {@code pool} is. */
@@ -172,7 +169,6 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         this.pointer = Native.kmip_async_client_pool(client);
         this.requests = pool.pointer;
         this.version = pool.version;
-        this.size = (int) Native.kmip_async_pool_size(pointer);
     }
 
     /** The future of a request: cancelling it cancels the request. */
@@ -1017,53 +1013,39 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * request counts until the library's completion function, which
      * completes its future, has returned: code that waits on the future can
      * run while the count still includes it, and the count drops right
-     * after. 0 once the pool is closed.
+     * after.
      *
      * @return how many
      */
     public int inFlight() {
-        return count(Native::kmip_async_pool_in_flight);
-    }
-
-    /** What the library counts of the pool; 0 from when it begins to close, for it may be freed. */
-    private int count(ToLongFunction<MemorySegment> of) {
-        lock.readLock().lock();
-        try {
-            return closing ? 0 : (int) of.applyAsLong(pointer);
-        } finally {
-            lock.readLock().unlock();
-            Reference.reachabilityFence(this);
-        }
+        return shared(pool -> (int) Native.kmip_async_pool_in_flight(pool));
     }
 
     /**
-     * How many connections the pool may have open at once, also once it is
-     * closed.
+     * How many connections the pool may have open at once.
      *
      * @return the size
      */
     public int size() {
-        return size;
+        return shared(pool -> (int) Native.kmip_async_pool_size(pool));
     }
 
     /**
-     * How many connections are open and waiting to be used: 0 once the pool is
-     * closed.
+     * How many connections are open and waiting to be used.
      *
      * @return how many
      */
     public int idle() {
-        return count(Native::kmip_async_pool_idle);
+        return shared(pool -> (int) Native.kmip_async_pool_idle(pool));
     }
 
     /**
-     * How many connections the pool has lent and not had back: 0 once the pool
-     * is closed. From 1.2.0 on.
+     * How many connections the pool has lent and not had back. From 1.2.0 on.
      *
      * @return how many
      */
     public int inUse() {
-        return count(Native::kmip_async_pool_in_use);
+        return shared(pool -> (int) Native.kmip_async_pool_in_use(pool));
     }
 
     /**
@@ -1140,7 +1122,11 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         } finally {
             lock.readLock().unlock();
         }
-        return name() + "[" + version() + ", size=" + size + ", in flight=" + inFlight() + "]";
+        try {
+            return name() + "[" + version() + ", size=" + size() + ", in flight=" + inFlight() + "]";
+        } catch (IllegalStateException closedMeanwhile) {
+            return name() + "[closed]";
+        }
     }
 
     private String name() {

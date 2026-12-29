@@ -79,7 +79,7 @@ a pool of 4 connections
 | `kmip_pool_try_get` | The same without waiting: if every connection is in use it succeeds and `client` receives null. |
 | `kmip_client_free` | Gives a client of a pool back to it, still connected. |
 | `kmip_pool_send_with` | Sends one request without taking a client, as `kmip_send_with`: the pool takes one for it, waiting as `kmip_pool_get`, and has it back at the end, also after an error. For several requests one after another, take a client. From 1.5.0 on. |
-| `kmip_pool_size` | How many connections the pool may have, also after `kmip_pool_close`. |
+| `kmip_pool_size` | How many connections the pool may have. |
 | `kmip_pool_idle` | How many are open and not in use. |
 | `kmip_pool_in_use` | How many it has lent and not had back. From 1.2.0 on. |
 | `kmip_pool_request_validate`, `kmip_pool_request_preview` | Check and describe a request as a client of the pool would send it ([diagnostics](diagnostics.md#checking-and-previewing-a-request)), without a connection: none is opened or waited for. The version of KMIP is the one the first connection agreed on; before it, the newest of `versions`. From 1.4.0 on. |

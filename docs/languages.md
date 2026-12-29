@@ -192,7 +192,6 @@ language have a type as objects.
 | An asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The version an asynchronous pool speaks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A pool of size zero is refused | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| The counts of a pool, also once it is closed: its size, none idle and none in use | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Closing a pool closes the clients it lent, each after its call [(10)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The attempts of a retry, without a wait between them [(11)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Cancelling a request that is under way [(12)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -314,13 +313,14 @@ ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 ## What is done in another way
 
 Every language does what the tables above say. Here is where the same call does not
-behave the same in all, because of what the platform of each gives, and what to do about it. What a zero, an empty value or none
+behave the same in all, and what to do about it. What a zero, an empty value or none
 means in each language is in the notes and in [Zero, and not given](configuration.md#timeouts).
 
 | What | In which languages | What to do |
 |---|---|---|
 | A mistake of the program: a value that cannot be, or an object that is closed | Python and Node.js use the exceptions of the platform, which are no `KmipError`, for nearly all. Java and C# use them for an object that is closed and for a value out of its range, and a `KmipException` of the kind `InvalidArgument` for a field left out or a text that C cannot hold. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`; in C a pool that is closed, and the clients it lent, give `Configuration`. In Rust most do not compile. | Do not count on one class to catch them: the page of errors of each language has the list |
 | Where the library's log goes | Rust: to the logger the program installs, and `KMIPKIT_LOG` does nothing. Java, Python and Go: to a logger of the platform. C, C++, C# and Node.js: to a function of the program. | [The library's logs](diagnostics.md#the-librarys-logs) |
+| How many connections a pool has, after closing it | Rust and C still say its size. C++ and Go give 0. Java, C#, Python and Node.js fail. | Read it before closing |
 | The hash of the mask of RSA-OAEP, if nothing says it | The `Cipher` of Java uses SHA-1, as the JDK. Python asks for it. The rest use the hash of the data. | Say it: [Java](java/platform-keys.md#decrypting) |
 | When a guard or a store calls its listener | Node.js: a moment after the call that caused it. The rest: before that call ends. | Do not count on having been told when the call returns |
 
@@ -368,7 +368,6 @@ These hold these rows; what the others say, each language tests in its own way.
 - An asynchronous pool: `async_pool_with_many_at_once`.
 - The version an asynchronous pool speaks: `async_pool_says_its_version`.
 - A pool of size zero is refused: `pool_of_size_zero`.
-- The counts of a pool, also once it is closed: `pool_counts_after_closing`.
 - Closing a pool closes the clients it lent: `pool_closed_with_a_client_lent`.
 - The attempts of a retry, without a wait between them: `retry_without_a_wait`.
 - Cancelling a request that is under way: `async_pool_after_a_cancel`.

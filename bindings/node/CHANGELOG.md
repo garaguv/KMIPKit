@@ -37,8 +37,6 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   languages do, and not what TTLV writes. A *Big Integer* is its bytes: one made of `01` is not equal
   to the one read, `00 00 00 00 00 00 00 01`. Compare `encode()` for what
   is written.
-- `Pool` and `AsyncPool` say their counts once they are closed, which threw a `StateError`: `size` as
-  before, and 0 for the rest.
 - A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
   it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as

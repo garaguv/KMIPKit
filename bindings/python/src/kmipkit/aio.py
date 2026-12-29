@@ -704,7 +704,6 @@ class AsyncPool(_Changeable, AsyncOperations):
         self._life = life
         with life.call() as handle:
             self._version = Version(_lib().kmip_async_pool_version(handle))
-            self._size: int = _lib().kmip_async_pool_size(handle)
         self._finalizer = weakref.finalize(self, finalizer, life, self._held)
 
     @classmethod
@@ -834,26 +833,32 @@ class AsyncPool(_Changeable, AsyncOperations):
         handed over (the coroutine that awaits it is resumed during that
         hand-over), so it may still count for a moment after the `await`
         returned. For a gauge of the load, not for synchronising: `aclose`
-        is what waits for every request. 0 once the pool is closed."""
-        return self._life.count(_lib().kmip_async_pool_in_flight)
+        is what waits for every request."""
+        with self._life.call() as handle:
+            count: int = _lib().kmip_async_pool_in_flight(handle)
+        return count
 
     @property
     def size(self) -> int:
-        """How many connections the pool may have open at once, also once it is
-        closed."""
-        return self._size
+        """How many connections the pool may have open at once."""
+        with self._life.call() as handle:
+            size: int = _lib().kmip_async_pool_size(handle)
+        return size
 
     @property
     def idle(self) -> int:
-        """How many connections are open and waiting to be used: 0 once the
-        pool is closed."""
-        return self._life.count(_lib().kmip_async_pool_idle)
+        """How many connections are open and waiting to be used."""
+        with self._life.call() as handle:
+            idle: int = _lib().kmip_async_pool_idle(handle)
+        return idle
 
     @property
     def in_use(self) -> int:
-        """How many connections are lent to requests running now: 0 once the
-        pool is closed. From 1.2.0 on."""
-        return self._life.count(_lib().kmip_async_pool_in_use)
+        """How many connections are lent to requests running now. From 1.2.0
+        on."""
+        with self._life.call() as handle:
+            in_use: int = _lib().kmip_async_pool_in_use(handle)
+        return in_use
 
     # ---- Changing it -----------------------------------------------------
 

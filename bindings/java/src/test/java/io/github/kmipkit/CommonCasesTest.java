@@ -642,18 +642,6 @@ class CommonCasesTest {
     }
 
     @Test
-    void commonPoolCountsAfterClosing() {
-        Pool pool = Pool.open(nobody(), 3);
-        AsyncPool other = AsyncPool.over(
-            request -> CompletableFuture.failedFuture(new IllegalStateException("nothing is asked")), KmipVersion.V2_1);
-        assertEquals(List.of(3, 1), List.of(pool.size(), other.size()));
-        pool.close();
-        other.close();
-        assertEquals(List.of(3, 0, 0), List.of(pool.size(), pool.idle(), pool.inUse()));
-        assertEquals(List.of(1, 0, 0, 0), List.of(other.size(), other.idle(), other.inUse(), other.inFlight()));
-    }
-
-    @Test
     void commonCredentialsInTheirOrder() {
         Item device = new CredentialDevice().deviceSerialNumber("serial-1").item();
         try (Pool pool = Pool.open(nobody().credential("ana", null).credential(device), 1)) {

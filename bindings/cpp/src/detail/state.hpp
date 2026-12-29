@@ -154,7 +154,6 @@ struct SharedState {
 
 struct PoolState : SharedState<kmip_pool> {
     std::mutex freeing;
-    std::size_t size{0}; // told after it is closed, too
     TraceCallback trace;
     RequestHook hook;
     std::mutex lent_mutex;
@@ -256,7 +255,6 @@ struct AsyncPoolState : SharedState<kmip_async_pool> {
     /// The pool C cancels the requests of this one in: itself, or the one a client was taken from.
     const kmip_async_pool* requests{nullptr};
     std::uint32_t version{0}; // told after it is closed, too
-    std::size_t size{0}; // the same
     std::mutex lent_mutex;
     std::vector<std::weak_ptr<AsyncPoolState>> lent;
 

@@ -48,8 +48,6 @@ of the package (docs/releases.md).
   languages do, and not what TTLV writes. A *Big Integer* is its bytes: one made of `01` is not equal
   to the one read, `00 00 00 00 00 00 00 01`. Compare `encode()` for what
   is written, or `int.from_bytes(item.get_bytes(), "big", signed=True)` for the number.
-- `Pool` and `AsyncPool` say their counts once they are closed, which raised `ClosedError`: `size` as
-  before, and 0 for the rest.
 - A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
   it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as

@@ -33,10 +33,10 @@ public static class Telemetry
         "kmip.client.connection.wait_time", "s", "How long a call waited for a connection of a full pool.");
 
     // The pools observed, by name; weak, so that a gauge does not keep a pool alive.
-    private static readonly List<(string Name, WeakReference<Func<int[]?>> Usage)> Pools = new();
+    private static readonly List<(string Name, WeakReference<Func<int[]>> Usage)> Pools = new();
 
     // What every pool observed holds, as long as it lives: the function the list points to.
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Func<int[]?>> Keep = new();
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Func<int[]>> Keep = new();
 
     static Telemetry()
     {
@@ -103,23 +103,23 @@ public static class Telemetry
     /// </summary>
     /// <returns>What stops the reports when disposed.</returns>
     public static IDisposable ObservePool(string name, Pool pool) =>
-        Observe(name, pool, () => pool.IsClosed ? null : [pool.InUse, pool.Idle, pool.Size]);
+        Observe(name, pool, () => new[] { pool.InUse, pool.Idle, pool.Size });
 
     /// <summary><see cref="ObservePool(string, Pool)"/> for an asynchronous pool.</summary>
     /// <returns>What stops the reports when disposed.</returns>
     public static IDisposable ObservePool(string name, AsyncPool pool) =>
-        Observe(name, pool, () => pool.IsClosed ? null : [pool.InUse, pool.Idle, pool.Size]);
+        Observe(name, pool, () => new[] { pool.InUse, pool.Idle, pool.Size });
 
-    private static Observed Observe(string name, object pool, Func<int[]?> usage)
+    private static Observed Observe(string name, object pool, Func<int[]> usage)
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(pool);
-        var entry = new WeakReference<Func<int[]?>>(usage);
+        var entry = new WeakReference<Func<int[]>>(usage);
         lock (Pools)
         {
-            if (Keep.TryGetValue(pool, out Func<int[]?>? before))
+            if (Keep.TryGetValue(pool, out Func<int[]>? before))
             {
-                Pools.RemoveAll(one => one.Usage.TryGetTarget(out Func<int[]?>? usage) && usage == before);
+                Pools.RemoveAll(one => one.Usage.TryGetTarget(out Func<int[]>? usage) && usage == before);
             }
             Keep.AddOrUpdate(pool, usage);
             Pools.Add((name, entry));
@@ -127,7 +127,7 @@ public static class Telemetry
         return new Observed(entry);
     }
 
-    private sealed class Observed(WeakReference<Func<int[]?>> entry) : IDisposable
+    private sealed class Observed(WeakReference<Func<int[]>> entry) : IDisposable
     {
         public void Dispose()
         {
@@ -147,10 +147,17 @@ public static class Telemetry
             Pools.RemoveAll(entry => !entry.Usage.TryGetTarget(out _));
             foreach (var (name, weak) in Pools)
             {
-                // Closed and not collected yet: nothing to say.
-                if (weak.TryGetTarget(out var usage) && usage() is int[] now)
+                if (!weak.TryGetTarget(out var usage))
                 {
-                    measured.AddRange(measure((name, now)));
+                    continue;
+                }
+                try
+                {
+                    measured.AddRange(measure((name, usage())));
+                }
+                catch (ObjectDisposedException)
+                {
+                    // Closed and not collected yet: nothing to say.
                 }
             }
         }

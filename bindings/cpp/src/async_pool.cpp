@@ -582,7 +582,6 @@ AsyncPool AsyncPool::open(const ClientOptions& options, std::size_t size) {
     }
     state->requests = state->handle;
     state->version = kmip_async_pool_version(state->handle);
-    state->size = kmip_async_pool_size(state->handle);
     return AsyncPool(std::move(state));
 }
 
@@ -612,7 +611,6 @@ AsyncPool AsyncPool::over(
     }
     state->requests = state->handle;
     state->version = kmip_async_pool_version(state->handle);
-    state->size = kmip_async_pool_size(state->handle);
     return AsyncPool(std::move(state));
 }
 
@@ -701,7 +699,8 @@ std::optional<TlsDetails> AsyncPool::tls_details() const {
 }
 
 std::size_t AsyncPool::size() const noexcept {
-    return state_ ? state_->size : 0;
+    const detail::Share pool(state_);
+    return pool.handle() != nullptr ? kmip_async_pool_size(pool.handle()) : 0;
 }
 
 std::size_t AsyncPool::idle() const noexcept {
@@ -888,7 +887,6 @@ void AsyncPool::get_then(
                 taken->client =
                     const_cast<kmip_async_client*>(static_cast<const kmip_async_client*>(raw));
                 taken->handle = const_cast<kmip_async_pool*>(kmip_async_client_pool(taken->client));
-                taken->size = kmip_async_pool_size(taken->handle);
                 auto& pool = *taken->from;
                 {
                     const std::lock_guard<std::mutex> functions(pool.functions_mutex);

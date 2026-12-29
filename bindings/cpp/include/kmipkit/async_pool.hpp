@@ -69,7 +69,6 @@ public:
     /// What TLS agreed on for the pool's connections: that of the one used last, known from the
     /// moment the pool is opened. None when the transport is not TLS. From 1.4.0 on.
     [[nodiscard]] std::optional<TlsDetails> tls_details() const;
-    /// The most connections it may have, also once it is closed. The counts after it are 0 then.
     [[nodiscard]] std::size_t size() const noexcept;
     [[nodiscard]] std::size_t idle() const noexcept;
     /// Number of connections lent to requests running now. From 1.2.0 on.

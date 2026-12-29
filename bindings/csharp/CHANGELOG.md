@@ -44,8 +44,6 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 ### Changed
 
-- `Pool` and `AsyncPool` say their counts once they are closed, which threw: `Size` as before, and 0
-  for the rest. They can be read in a callback of a call with the pool too.
 - A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
   it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as

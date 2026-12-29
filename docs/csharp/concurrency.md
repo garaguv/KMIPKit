@@ -84,7 +84,7 @@ static Item[] FetchAll(ClientOptions options, IReadOnlyList<string> keys)
   client is disposed back to the pool.
 - `pool.Size` is the maximum capacity; `pool.Idle` is the number of currently
   open idle connections, and `pool.InUse` (from 1.2.0 on) that of the lent ones.
-  A closed pool still says its size, and the other two are 0.
+  On a closed pool the three throw `ObjectDisposedException`.
 - `pool.Dispose()` closes the clients it lent, waiting for a call one of them is
   making, then the pool. Using such a client afterwards throws
   `ObjectDisposedException`; disposing it does nothing. A `pool.Get()` that
@@ -159,8 +159,7 @@ static async Task<string> CreateAndDestroyAsync(AsyncPool pool, CreateRequest re
 - **Batches.** `using var batch = pool.Batch();` creates a batch sent with
   `await batch.SendAsync()`, or `SendAsync(cancellationToken)`.
 - **Counters.** `pool.Version`, `pool.Size`, `pool.Idle`, `pool.InUse` (from 1.2.0
-  on), and `pool.InFlight`, the requests and batches not answered yet. Once the
-  pool is closed, the version and the size are as before and the rest are 0.
+  on), and `pool.InFlight`, the requests and batches not answered yet.
 - **Closing safely (`Dispose` / `DisposeAsync`).** `Dispose()` gives back the
   clients taken with `GetAsync()`, waits for all
   in-flight operations to finish, closes every connection, and stops the native

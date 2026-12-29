@@ -854,18 +854,6 @@ mod asynchronous {
     }
 
     #[test]
-    fn common_pool_counts_after_closing() {
-        let pool = Client::builder("127.0.0.1").port(1).pool(3).unwrap();
-        let other = kmipkit::aio::Pool::over(NeverAsked, Version::V2_1);
-        assert_eq!((pool.size(), other.size()), (3, 1));
-        pool.close();
-        other.close();
-        assert_eq!((pool.size(), pool.idle(), pool.in_use()), (3, 0, 0));
-        assert_eq!((other.size(), other.idle(), other.in_use()), (1, 0, 0));
-        assert_eq!(other.in_flight(), 0);
-    }
-
-    #[test]
     fn common_async_pool_says_its_version() {
         let pool = kmipkit::aio::Pool::over(NeverAsked, Version::V2_0);
         assert_eq!(pool.version(), Version::V2_0);

@@ -36,12 +36,6 @@ type Pool interface {
 	Size() int
 }
 
-// closed is whether pool is closed: one of kmipkit says so, and still its size.
-func closed(pool Pool) bool {
-	is, ok := pool.(interface{ Closed() bool })
-	return ok && is.Closed() || pool.Size() == 0
-}
-
 // Telemetry makes OpenTelemetry metrics and spans of a client's events.
 // Safe from several goroutines.
 type Telemetry struct {
@@ -135,7 +129,7 @@ func (t *Telemetry) ObservePool(name string, pool Pool) (stop func()) {
 	entry := &observed{name: name, pool: pool}
 	t.mu.Lock()
 	for other := range t.pools {
-		if other.pool == pool || closed(other.pool) {
+		if other.pool == pool || other.pool.Size() == 0 {
 			delete(t.pools, other)
 		}
 	}
@@ -180,9 +174,9 @@ func (t *Telemetry) each(read func(name string, inUse, idle, size int)) {
 	}
 	t.mu.Unlock()
 	for _, entry := range pools {
-		if !closed(entry.pool) {
-			read(entry.name, entry.pool.InUse(), entry.pool.Idle(), entry.pool.Size())
-		} else {
+		if size := entry.pool.Size(); size > 0 {
+			read(entry.name, entry.pool.InUse(), entry.pool.Idle(), size)
+		} else { // closed
 			t.mu.Lock()
 			delete(t.pools, entry)
 			t.mu.Unlock()

@@ -33,8 +33,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- `size()` of a `Pool` and of an `AsyncPool` is as before once they are closed: it was 0. `is_open()`
-  says whether one is closed.
 - A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
   it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as

@@ -150,14 +150,6 @@ class Life:
                 raise ClosedError(f"the {self._what} is closed")
             return body(self.handle)
 
-    def count(self, body: Callable[[int], int]) -> int:
-        """What `body`, which must be quick, counts of the handle while other
-        calls use it, this thread's too; 0 once it is freed."""
-        with self._state:
-            if self.handle is None or self._freer is not None:
-                return 0
-            return body(self.handle)
-
     def end_inside(self, body: Callable[[int], object]) -> bool:
         """In a call on it, runs `body` with the handle, and nobody else uses it
         from now on: whoever made the call closes it after. False, and nothing

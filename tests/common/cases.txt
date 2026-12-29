@@ -396,12 +396,6 @@ server none
 do Makes a pool of size zero, and an asynchronous one.
 then Each is an error when it is made.
 
-case pool_counts_after_closing
-row The counts of a pool, also once it is closed
-server none
-do Makes a pool of 3 connections for port 1 of 127.0.0.1, where nobody listens, and an asynchronous pool over a transport of the program, and closes both. In C, the first alone: to close the other is to free it.
-then Before and after, the first one says that its size is 3 and the second one that it is 1, with none idle and none in use once they are closed.
-
 case credentials_in_their_order
 row A user name goes before
 server none

@@ -56,7 +56,6 @@ type AsyncPool struct {
 	// transport is that of an AsyncPoolOver.
 	transport *asyncTransport
 	version   Version
-	size      int
 	cleanup   runtime.Cleanup
 	// lent are the clients taken from the pool, and from the pool an
 	// AsyncClient was taken from.
@@ -99,7 +98,6 @@ func newAsyncPool(pool *C.kmip_async_pool, handles optionHandles) *AsyncPool {
 
 func (p *AsyncPool) hold(held *asyncHeld) {
 	p.held, p.version = held, Version(C.kmip_async_pool_version(held.pool))
-	p.size = int(C.kmip_async_pool_size(held.pool))
 	p.self = p
 	p.operations.send = p.SendWith
 	p.cleanup = runtime.AddCleanup(p, (*asyncHeld).free, held)
@@ -148,7 +146,7 @@ func NewAsyncPool(options *Options, size int) (*AsyncPool, error) {
 // closes the pool. From 1.4.0 on.
 func (p *AsyncPool) WithContext(ctx context.Context) *AsyncPool {
 	of := original(p.self, p)
-	view := &AsyncPool{self: of, ctx: ctx, version: of.version, size: of.size}
+	view := &AsyncPool{self: of, ctx: ctx, version: of.version}
 	view.operations.send = view.SendWith
 	return view
 }
@@ -222,12 +220,12 @@ func (p *AsyncPool) InFlight() int {
 	return p.count(func(pool *C.kmip_async_pool) C.size_t { return C.kmip_async_pool_in_flight(pool) })
 }
 
-// Size is how many connections the pool may have open at once, also once it is
-// closed.
-func (p *AsyncPool) Size() int { return p.size }
+// Size is how many connections the pool may have open at once.
+func (p *AsyncPool) Size() int {
+	return p.count(func(pool *C.kmip_async_pool) C.size_t { return C.kmip_async_pool_size(pool) })
+}
 
-// Idle is how many connections are open and waiting to be used: 0 once the
-// pool is closed.
+// Idle is how many connections are open and waiting to be used.
 func (p *AsyncPool) Idle() int {
 	return p.count(func(pool *C.kmip_async_pool) C.size_t { return C.kmip_async_pool_idle(pool) })
 }

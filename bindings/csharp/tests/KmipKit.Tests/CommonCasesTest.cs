@@ -694,18 +694,6 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
-    public void CommonPoolCountsAfterClosing()
-    {
-        Pool pool = Pool.Open(Nobody(), 3);
-        AsyncPool other = AsyncPool.Over(new InMemory(), KmipVersion.V2_1);
-        Assert.Equal((3, 1), (pool.Size, other.Size));
-        pool.Dispose();
-        other.Dispose();
-        Assert.Equal((3, 0, 0), (pool.Size, pool.Idle, pool.InUse));
-        Assert.Equal((1, 0, 0, 0), (other.Size, other.Idle, other.InUse, other.InFlight));
-    }
-
-    [Fact]
     public void CommonCredentialsInTheirOrder()
     {
         Item device = new CredentialDevice { DeviceSerialNumber = "serial-1" }.ToItem();

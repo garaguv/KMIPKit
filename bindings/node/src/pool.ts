@@ -86,7 +86,6 @@ export class Pool {
   // shortcut: a wait that ends in a PoolTimeout is not in the library's logs (it is in the trace):
   // when the library has a wait without a thread, wait in it.
   #free: number;
-  readonly #size: number;
   readonly #waiting = new Set<PromiseWithResolvers<void>>();
   readonly #waitMs: number;
   readonly #trace: Trace | undefined;
@@ -104,8 +103,7 @@ export class Pool {
       },
       'pool',
     );
-    this.#size = lib().kmip_pool_size(handle);
-    this.#free = this.#size;
+    this.#free = lib().kmip_pool_size(handle);
     this.#waitMs = waitMs;
     this.#trace = trace;
   }
@@ -278,19 +276,19 @@ export class Pool {
     );
   }
 
-  /** How many connections the pool may have, also once it is closed. */
+  /** How many connections the pool may have. */
   get size(): number {
-    return this.#size;
+    return lib().kmip_pool_size(this.#life.handle);
   }
 
-  /** How many connections are open and not in use: 0 once the pool is closed. */
+  /** How many connections are open and not in use. */
   get idle(): number {
-    return this.#life.count((pool) => lib().kmip_pool_idle(pool));
+    return lib().kmip_pool_idle(this.#life.handle);
   }
 
-  /** How many connections the pool has lent and not had back: 0 once the pool is closed. */
+  /** How many connections the pool has lent and not had back. */
   get inUse(): number {
-    return this.#life.count((pool) => lib().kmip_pool_in_use(pool));
+    return lib().kmip_pool_in_use(this.#life.handle);
   }
 
   /** `Client.validateRequest` for a request that would go through a client of the pool. It needs no
@@ -406,7 +404,6 @@ function heed(signal: AbortSignal | null | undefined): void {
 export class AsyncPool extends Operations<'client'> {
   readonly #life: Life;
   readonly #version: Version;
-  readonly #size: number;
   readonly #inFlight = new Set<Promise<unknown>>();
   // As in `Client`.
   readonly #callbacks = new Map<'trace' | 'hook', Callback>();
@@ -451,7 +448,6 @@ export class AsyncPool extends Operations<'client'> {
     );
     life.current = this.#life;
     this.#version = lib().kmip_async_pool_version(handle);
-    this.#size = lib().kmip_async_pool_size(handle);
   }
 
   static #needed(): void {
@@ -581,24 +577,24 @@ export class AsyncPool extends Operations<'client'> {
 
   /** How many requests the pool has taken and not yet finished with: one may still count for a moment
    * after its promise was settled. For a gauge of the load, not for synchronising: `close` is what
-   * waits for every request. 0 once the pool is closed. */
+   * waits for every request. */
   get inFlight(): number {
-    return this.#life.count((pool) => lib().kmip_async_pool_in_flight(pool));
+    return lib().kmip_async_pool_in_flight(this.#life.handle);
   }
 
-  /** How many connections the pool may have open at once, also once it is closed. */
+  /** How many connections the pool may have open at once. */
   get size(): number {
-    return this.#size;
+    return lib().kmip_async_pool_size(this.#life.handle);
   }
 
-  /** How many connections are open and waiting to be used: 0 once the pool is closed. */
+  /** How many connections are open and waiting to be used. */
   get idle(): number {
-    return this.#life.count((pool) => lib().kmip_async_pool_idle(pool));
+    return lib().kmip_async_pool_idle(this.#life.handle);
   }
 
-  /** How many connections are lent to requests running now: 0 once the pool is closed. */
+  /** How many connections are lent to requests running now. */
   get inUse(): number {
-    return this.#life.count((pool) => lib().kmip_async_pool_in_use(pool));
+    return lib().kmip_async_pool_in_use(this.#life.handle);
   }
 
   // ---- Changing it -------------------------------------------------------

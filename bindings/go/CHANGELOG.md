@@ -46,9 +46,6 @@ its shared library: the notes of each release say which release of
 
 ### Changed
 
-- `Size` of a `Pool` and of an `AsyncPool` is as before once they are closed: it was 0. `Closed` says
-  whether one is closed. With it take the same version of `bindings/go/otel`: an older one goes on
-  reporting a pool that is closed until `stop` is called.
 - A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
   it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
