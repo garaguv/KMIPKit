@@ -1519,11 +1519,11 @@ msgstr ""
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`.WithVendorAttribute(name, value)`: der Name eines [Herstellerattributs](1) und sein Wert"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithName(privateName, publicName)`: a name for each key, since in KMIP a name is of one object only"
-msgstr ""
+msgstr "`.WithName(privateName, publicName)`: ein Name für jeden Schlüssel, da ein Name in KMIP nur zu einem Objekt gehört"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithAttribute(attributeTag)` or `.WithAttribute(referenceItem)`"
@@ -1679,7 +1679,7 @@ msgstr "Programm: [`KeyLifecycle.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(id, reason)` does the right thing in every state (below)."
-msgstr ""
+msgstr "Ein Schlüssel wird *Pre-Active* erzeugt (noch kann ihn niemand verwenden), wird *Active* und wird widerrufen (*Deactivated* oder *Compromised*), wenn er außer Betrieb genommen wird. KMIP vernichtet ein Objekt nur im Zustand *Pre-Active* oder *Deactivated* (KMIP 2.1 §6.1.15), und eines im Zustand *Compromised* wird *Destroyed Compromised* (das Zustandsmodell, §4.57), ein Schlüssel im Zustand Active wird also zuerst aus der Verwendung genommen (*Revoke* oder in KMIP 3.0 *Deactivate*): Das funktioniert mit jedem Server. Die Bibliothek prüft den Zustand nicht; der Server tut es. Ein Server setzt die Regel vielleicht nicht durch; Cosmian KMS 5.30.0 tut es (es lehnt mit *Wrong Key Lifecycle State* ab, in der [Verifikation](1)). KMIP sagt nicht, dass *Re-key* den Zustand des alten Schlüssels ändert: Manche Server lassen ihn nach dem Re-key im Zustand Deactivated (Cosmian KMS 5.30.0 tut es), und er lässt sich dann vernichten, ohne ihn zu widerrufen. Cosmian KMS 5.30.0 weigert sich auch, einen Schlüssel zu widerrufen, der noch Pre-Active ist, es sei denn, der Grund ist eine Kompromittierung. `client.Retire(id, reason)` tut in jedem Zustand das Richtige (unten)."
 
 #: docs/csharp/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate(...)`), which 2.0 and 2.1 do not have. `client.Retire(...)` sends whichever is appropriate for the negotiated version."

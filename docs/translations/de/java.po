@@ -1591,79 +1591,79 @@ msgstr "`client.deleteAttribute(id, attributeTag)`, oder `client.deleteAttribute
 
 #: docs/java/shortcuts.md
 msgid "The data of the six cryptographic calls is a `byte[]` or, from 1.3.0 on, an `OperationData`: in a [batch](1), `OperationData.outputOf(...)`, what an earlier request produced (`batch.add(client.encrypt(newKey, OperationData.outputOf(Data.DECRYPT)).request())`)."
-msgstr ""
+msgstr "Die Daten der sechs kryptografischen Aufrufe sind ein `byte[]` oder, ab 1.3.0, ein `OperationData`: in einem [Batch](1) `OperationData.outputOf(...)`, was eine frühere Anfrage erzeugt hat (`batch.add(client.encrypt(newKey, OperationData.outputOf(Data.DECRYPT)).request())`)."
 
 #: docs/java/shortcuts.md
 msgid "`register` reads the *Object Type* from the object, and refuses an item that is not a managed object (`INVALID_ARGUMENT`) before anything is sent. `deleteAttribute` and `.attribute(...)` of *Get Attributes* take the attribute in any of three forms:"
-msgstr ""
+msgstr "`register` liest den *Object Type* aus dem Objekt und lehnt ein Item, das kein verwaltetes Objekt ist, ab (`INVALID_ARGUMENT`), bevor etwas gesendet wird. `deleteAttribute` und `.attribute(...)` von *Get Attributes* nehmen das Attribut in jeder von drei Formen:"
 
 #: docs/java/shortcuts.md
 msgid "**its tag**, an `int` (`Tag.CONTACT_INFORMATION`, or a tag of a vendor, `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), from which they make the *Attribute Reference*; a number that is not a tag is `INVALID_ARGUMENT`;"
-msgstr ""
+msgstr "**sein Tag**, ein `int` (`Tag.CONTACT_INFORMATION` oder ein Tag eines Herstellers, `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), aus dem sie die *Attribute Reference* erzeugen; eine Zahl, die kein Tag ist, ist `INVALID_ARGUMENT`;"
 
 #: docs/java/shortcuts.md
 msgid "**the name of a vendor attribute**, a `VendorAttributeName`: its vendor and its name ([vendors](1));"
-msgstr ""
+msgstr "**der Name eines Herstellerattributs**, ein `VendorAttributeName`: sein Hersteller und sein Name ([Hersteller](1));"
 
 #: docs/java/shortcuts.md
 msgid "**the *Attribute Reference* itself**, an `Item`, sent as it is."
-msgstr ""
+msgstr "**die *Attribute Reference* selbst**, ein `Item`, gesendet, wie es ist."
 
 #: docs/java/shortcuts.md
 msgid "The other operations of KMIP (*Query*, *Export*, *Derive Key*...) have no shortcut in Java: Rust's calls for them, and for the starts above, are in [rust/operations.md](1); in Java they are the request form, `client.query(new QueryRequest()...)`, as [operations](2) lists."
-msgstr ""
+msgstr "Die anderen Operationen von KMIP (*Query*, *Export*, *Derive Key* …) haben in Java keine Kurzform: Die Aufrufe von Rust dafür und für die Anfänge oben stehen in [rust/operations.md](1); in Java sind sie die Anfrageform, `client.query(new QueryRequest()...)`, wie [Operationen](2) sie aufführt."
 
 #: docs/java/shortcuts.md
 msgid "What adds to a request. Each is on the classes of the Rust calls that have it, and nowhere else."
-msgstr ""
+msgstr "Was einer Anfrage etwas hinzufügt. Jede gibt es an den Klassen der Rust-Aufrufe, die sie haben, und nirgends sonst."
 
 #: docs/java/shortcuts.md
 msgid "`.name(text)`: a *Name* of type *Uninterpreted Text String*"
-msgstr ""
+msgstr "`.name(text)`: ein *Name* vom Typ *Uninterpreted Text String*"
 
 #: docs/java/shortcuts.md
 msgid "`CreateCall`, `RegisterCall`, `LocateCall` (the name to find), `ReKeyCall`, `CertifyCall`"
-msgstr ""
+msgstr "`CreateCall`, `RegisterCall`, `LocateCall` (der zu findende Name), `ReKeyCall`, `CertifyCall`"
 
 #: docs/java/shortcuts.md
 msgid "`.attribute(item)`: one more attribute, as an `Item`"
-msgstr ""
+msgstr "`.attribute(item)`: ein weiteres Attribut, als `Item`"
 
 #: docs/java/shortcuts.md
 msgid "`.vendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`.vendorAttribute(name, value)`: der Name eines [Herstellerattributs](1) und sein Wert"
 
 #: docs/java/shortcuts.md
 msgid "`.usage(mask)`: the *Cryptographic Usage Mask*"
-msgstr ""
+msgstr "`.usage(mask)`: die *Cryptographic Usage Mask*"
 
 #: docs/java/shortcuts.md
 msgid "`.name(privateName, publicName)`: a name for each key, since in KMIP a name is of one object only"
-msgstr ""
+msgstr "`.name(privateName, publicName)`: ein Name für jeden Schlüssel, da ein Name in KMIP nur zu einem Objekt gehört"
 
 #: docs/java/shortcuts.md
 msgid "`.usage(privateMask, publicMask)`: a mask for each key"
-msgstr ""
+msgstr "`.usage(privateMask, publicMask)`: eine Maske für jeden Schlüssel"
 
 #: docs/java/shortcuts.md
 msgid "`.keyFormat(format)`: *Key Format Type*"
-msgstr ""
+msgstr "`.keyFormat(format)`: *Key Format Type*"
 
 #: docs/java/shortcuts.md
 msgid "`.keyWrapType(type)`: *Key Wrap Type*"
-msgstr ""
+msgstr "`.keyWrapType(type)`: *Key Wrap Type*"
 
 #: docs/java/shortcuts.md
 msgid "`.keyCompression(type)`: *Key Compression Type*"
-msgstr ""
+msgstr "`.keyCompression(type)`: *Key Compression Type*"
 
 #: docs/java/shortcuts.md
 msgid "`.wrappedWith(item)`: *Key Wrapping Specification*"
-msgstr ""
+msgstr "`.wrappedWith(item)`: *Key Wrapping Specification*"
 
 #: docs/java/shortcuts.md
 msgid "`.attribute(attributeTag)`, or `.attribute(reference)` with an *Attribute Reference* item: one more *Attribute Reference*"
-msgstr ""
+msgstr "`.attribute(attributeTag)`, oder `.attribute(reference)` mit einem Item *Attribute Reference*: eine weitere *Attribute Reference*"
 
 #: docs/java/shortcuts.md
 msgid "`.compromisedAt(seconds)`, or `.compromisedAt(instant)`"
@@ -1671,159 +1671,159 @@ msgstr "`.compromisedAt(seconds)` oder `.compromisedAt(instant)`"
 
 #: docs/java/shortcuts.md
 msgid "`.replacing(item)`: *Current Attribute*"
-msgstr ""
+msgstr "`.replacing(item)`: *Current Attribute*"
 
 #: docs/java/shortcuts.md
 msgid "`.parameters(parameters)`: *Cryptographic Parameters*, a `new CryptographicParameters()...` (from 1.3.0 on) or its `item()`"
-msgstr ""
+msgstr "`.parameters(parameters)`: *Cryptographic Parameters*, ein `new CryptographicParameters()...` (ab 1.3.0) oder sein `item()`"
 
 #: docs/java/shortcuts.md
 msgid "`.iv(bytes)`: *IV/Counter/Nonce*"
-msgstr ""
+msgstr "`.iv(bytes)`: *IV/Counter/Nonce*"
 
 #: docs/java/shortcuts.md
 msgid "`.additionalData(bytes)`: *Authenticated Encryption Additional Data*"
-msgstr ""
+msgstr "`.additionalData(bytes)`: *Authenticated Encryption Additional Data*"
 
 #: docs/java/shortcuts.md
 msgid "`.tag(bytes)`: *Authenticated Encryption Tag*"
-msgstr ""
+msgstr "`.tag(bytes)`: *Authenticated Encryption Tag*"
 
 #: docs/java/shortcuts.md
 msgid "The attributes a refinement adds come after those the start fills, in the order given: `createAesKey(256).name(\"k\").usage(...)` sends the algorithm, the length, the name and the mask, in that order."
-msgstr ""
+msgstr "Die Attribute, die eine Ergänzung hinzufügt, kommen nach denen, die der Anfang ausfüllt, in der angegebenen Reihenfolge: `createAesKey(256).name(\"k\").usage(...)` sendet den Algorithmus, die Länge, den Namen und die Maske, in dieser Reihenfolge."
 
 #: docs/java/shortcuts.md
 msgid "Sends the request with its call: the response, or its future."
-msgstr ""
+msgstr "Sendet die Anfrage mit ihrem Call: die Antwort oder ihr Future."
 
 #: docs/java/shortcuts.md
 msgid "The request, to put in a [batch](1), send later or keep. It is the object the shortcut fills, not a copy."
-msgstr ""
+msgstr "Die Anfrage, um sie in einen [Batch](1) zu legen, später zu senden oder zu behalten. Es ist das Objekt, das die Kurzform ausfüllt, keine Kopie."
 
 #: docs/java/shortcuts.md
 msgid "Changes any field of the request ([below](1))."
-msgstr ""
+msgstr "Ändert ein beliebiges Feld der Anfrage ([unten](1))."
 
 #: docs/java/shortcuts.md
 msgid "a setting of the call, `.mask_names(...)`..."
-msgstr ""
+msgstr "eine Einstellung des Aufrufs, `.mask_names(...)` …"
 
 #: docs/java/shortcuts.md
 msgid "What the request is sent with: a [`Call`](1)."
-msgstr ""
+msgstr "Womit die Anfrage gesendet wird: ein [`Call`](1)."
 
 #: docs/java/shortcuts.md
 msgid "The *Asynchronous Indicator* of that call."
-msgstr ""
+msgstr "Der *Asynchronous Indicator* dieses Calls."
 
 #: docs/java/shortcuts.md
 msgid "A vendor's field after the request's, in that call."
-msgstr ""
+msgstr "Ein Feld eines Herstellers nach denen der Anfrage, in diesem Call."
 
 #: docs/java/shortcuts.md
 msgid "Checks the request without sending it."
-msgstr ""
+msgstr "Prüft die Anfrage, ohne sie zu senden."
 
 #: docs/java/shortcuts.md
 msgid "The message as text, without its secrets. Nothing is sent."
-msgstr ""
+msgstr "Die Nachricht als Text, ohne ihre Geheimnisse. Es wird nichts gesendet."
 
 #: docs/java/shortcuts.md
 msgid "The same starts on an `AsyncPool` return the same classes, whose `send()` returns at once with a `CompletableFuture`:"
-msgstr ""
+msgstr "Dieselben Anfänge an einem `AsyncPool` geben dieselben Klassen zurück, deren `send()` sofort mit einem `CompletableFuture` zurückkehrt:"
 
 #: docs/java/shortcuts.md
 msgid "A request that fails gives a future that fails with the `KmipException` (`join()` wraps it in a `CompletionException`, which `KmipException.from(failure)` unwraps), as `pool.send(request)` does. `validate()` and `preview()` of a shortcut of the pool are those of the pool ([concurrency](1))."
-msgstr ""
+msgstr "Eine Anfrage, die fehlschlägt, ergibt ein Future, das mit der `KmipException` fehlschlägt (`join()` packt sie in eine `CompletionException`, die `KmipException.from(failure)` auspackt), wie `pool.send(request)` es tut. `validate()` und `preview()` einer Kurzform des Pools sind die des Pools ([Nebenläufigkeit](1))."
 
 #: docs/java/shortcuts.md
 msgid "A batch takes requests: `.request()` gives the one a shortcut built."
-msgstr ""
+msgstr "Ein Batch nimmt Anfragen: `.request()` liefert die, die eine Kurzform gebaut hat."
 
 #: docs/java/shortcuts.md
 msgid "What `.call(...)`, `.asynchronous(...)` and `.extensionField(...)` add is not in the request: a batch says those for its whole message (`batch.asynchronous(...)`, `batch.maskNames(...)`: [batches](1))."
-msgstr ""
+msgstr "Was `.call(...)`, `.asynchronous(...)` und `.extensionField(...)` hinzufügen, ist nicht in der Anfrage: Ein Batch sagt das für seine ganze Nachricht (`batch.asynchronous(...)`, `batch.maskNames(...)`: [Batches](1))."
 
 #: docs/java/shortcuts.md
 msgid "They are `client.validateRequest(request, call)` and `client.previewRequest(request, call)` on the shortcut's request and call ([diagnostics](1))."
-msgstr ""
+msgstr "Sie sind `client.validateRequest(request, call)` und `client.previewRequest(request, call)` auf der Anfrage und dem Call der Kurzform ([Diagnose](1))."
 
 #: docs/java/shortcuts.md
 msgid "`.call(call)` gives the [`Call`](1) the request is sent with: the settings of this request where servers differ, before those of the connection and of its profile ([profiles.md](2)). `.asynchronous(indicator)` and `.extensionField(item)` set that call's fields, and make one if none was given:"
-msgstr ""
+msgstr "`.call(call)` gibt den [`Call`](1) an, mit dem die Anfrage gesendet wird: die Einstellungen dieser Anfrage, wo Server sich unterscheiden, vor denen der Verbindung und ihres Profils ([profiles.md](2)). `.asynchronous(indicator)` und `.extensionField(item)` setzen die Felder dieses Calls und erzeugen einen, wenn keiner angegeben war:"
 
 #: docs/java/shortcuts.md
 msgid "`.call(call)` replaces the call given before; what `.asynchronous` and `.extensionField` do after it, they do to that `Call` object, which the shortcut then holds. `.call(null)` goes back to nothing more than the request."
-msgstr ""
+msgstr "`.call(call)` ersetzt den vorher angegebenen Call; was `.asynchronous` und `.extensionField` danach tun, tun sie an diesem `Call`-Objekt, das die Kurzform dann hält. `.call(null)` kehrt dazu zurück, dass es nichts mehr als die Anfrage gibt."
 
 #: docs/java/shortcuts.md
 msgid "Three ways, from the shortest:"
-msgstr ""
+msgstr "Drei Wege, vom kürzesten an:"
 
 #: docs/java/shortcuts.md
 msgid "**Any attribute** of the calls that take attributes is `.attribute(item)`: Rust's one method per attribute (`.extractable(false)`) is `.attribute(Item.bool(Tag.EXTRACTABLE, false))`."
-msgstr ""
+msgstr "**Jedes Attribut** der Aufrufe, die Attribute nehmen, ist `.attribute(item)`: Die eine Methode je Attribut von Rust (`.extractable(false)`) ist `.attribute(Item.bool(Tag.EXTRACTABLE, false))`."
 
 #: docs/java/shortcuts.md
 msgid "**Any field** of the request is `.with(request -> ...)`, which gets the request itself: every setter of the [request form](1) is there."
-msgstr ""
+msgstr "**Jedes Feld** der Anfrage ist `.with(request -> ...)`, das die Anfrage selbst bekommt: Jeder Setter der [Anfrageform](1) ist da."
 
 #: docs/java/shortcuts.md
 msgid "**An operation with no shortcut** is the request form."
-msgstr ""
+msgstr "**Eine Operation ohne Kurzform** ist die Anfrageform."
 
 #: docs/java/shortcuts.md
 msgid "Is"
-msgstr ""
+msgstr "Ist"
 
 #: docs/java/shortcuts.md
 msgid "The starts, as default methods: of `Client` and of `AsyncPool`. Sealed: only those two implement them."
-msgstr ""
+msgstr "Die Anfänge, als Default-Methoden: von `Client` und von `AsyncPool`. Sealed: Nur diese beiden implementieren sie."
 
 #: docs/java/shortcuts.md
 msgid "What every shortcut has: `send`, `request`, `with`, `call`, `asynchronous`, `extensionField`, `validate`, `preview`. `Q` is the request, `T` what `send()` returns, `S` the class itself. Rust's `kmipkit::client::Call`."
-msgstr ""
+msgstr "Was jede Kurzform hat: `send`, `request`, `with`, `call`, `asynchronous`, `extensionField`, `validate`, `preview`. `Q` ist die Anfrage, `T`, was `send()` zurückgibt, `S` die Klasse selbst. `kmipkit::client::Call` von Rust."
 
 #: docs/java/shortcuts.md
 msgid "`attribute`, for the calls that take attributes."
-msgstr ""
+msgstr "`attribute`, für die Aufrufe, die Attribute nehmen."
 
 #: docs/java/shortcuts.md
 msgid "`name` too, for those of one object."
-msgstr ""
+msgstr "Auch `name`, für die zu einem Objekt."
 
 #: docs/java/shortcuts.md
 msgid "`parameters`, `firstPart`, `nextPart`, `lastPart`, for the six cryptographic calls."
-msgstr ""
+msgstr "`parameters`, `firstPart`, `nextPart`, `lastPart`, für die sechs kryptografischen Aufrufe."
 
 #: docs/java/shortcuts.md
 msgid "One per operation with refinements."
-msgstr ""
+msgstr "Eine je Operation mit Ergänzungen."
 
 #: docs/java/shortcuts.md
 msgid "The operations with nothing to refine: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*."
-msgstr ""
+msgstr "Die Operationen, an denen nichts zu ergänzen ist: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*."
 
 #: docs/java/shortcuts.md
 msgid "A variable of a shortcut is written with its class, as above (`CreateCall<CreateResponse> call = client.createAesKey(256)`), or with `var`. The Javadoc of each method names its Rust equivalent."
-msgstr ""
+msgstr "Eine Variable einer Kurzform wird mit ihrer Klasse geschrieben, wie oben (`CreateCall<CreateResponse> call = client.createAesKey(256)`), oder mit `var`. Das Javadoc jeder Methode nennt ihre Entsprechung in Rust."
 
 #: docs/java/shortcuts.md
 msgid "`client.retire(id, reason)` is Rust's `client.retire`: not the shortcut of one request but a `RetireCall` that sends up to three, each in a message of its own (*Get Attributes* of the *State*; *Revoke* only if the object is Active, or in KMIP 3.0 *Deactivate* unless the reason is a compromise; *Destroy*), and returns the *Destroy* response. `.state(State.DEACTIVATED)` gives the state the program knows and saves the first. An `AsyncPool` has it too: `pool.retire(id, reason).send()` returns at once with a `CompletableFuture<DestroyResponse>`, and the pool sends the requests one after the other on one of its connections (`RetireCall<T>` is typed by what `send()` returns, as the other shortcuts are). It has no request to put in a batch ([where retire is](1))."
-msgstr ""
+msgstr "`client.retire(id, reason)` ist `client.retire` von Rust: nicht die Kurzform einer einzelnen Anfrage, sondern ein `RetireCall`, der bis zu drei sendet, jede in einer eigenen Nachricht (*Get Attributes* des *State*; *Revoke* nur, wenn das Objekt Active ist, oder in KMIP 3.0 *Deactivate*, es sei denn, der Grund ist eine Kompromittierung; *Destroy*), und die Antwort des *Destroy* zurückgibt. `.state(State.DEACTIVATED)` gibt den Zustand an, den das Programm kennt, und spart die erste. Auch ein `AsyncPool` hat es: `pool.retire(id, reason).send()` kehrt sofort mit einem `CompletableFuture<DestroyResponse>` zurück, und der Pool sendet die Anfragen nacheinander auf einer seiner Verbindungen (`RetireCall<T>` ist nach dem typisiert, was `send()` zurückgibt, wie die anderen Kurzformen). Es hat keine Anfrage, die in einen Batch zu legen wäre ([wo retire ist](1))."
 
 #: docs/java/shortcuts.md
 msgid "`ShortcutsTest` (bindings/java/src/test/java/io/github/kmipkit) sends every start, with every refinement, to the echo server of the repository's test server, and checks that the document it received is the one the request form sends; it compares the requests and their previews too, from a `Client` and from an `AsyncPool`. It makes a round trip with each shortcut the test server carries out (*Create*, *Register*, *Get*, *Get Attributes*, *Locate* by name, *Activate*, *Revoke*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Encrypt* and *Decrypt*), alone and in a batch, and with *Re-key*; sends *Re-key Key Pair* for a symmetric key, which the server refuses as the wrong type of object, and the others (*Create Key Pair*, *Certify*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*) to be refused as not supported, which shows the message went through, checks that a `null` literal does not compile where a start and the request form share a name, and checks that the 24 starts and the refinements of [the Rust shortcuts](1) are here under their Rust names. `GuideTest` checks that this page lists each of them ([how the guide is checked](2))."
-msgstr ""
+msgstr "`ShortcutsTest` (bindings/java/src/test/java/io/github/kmipkit) sendet jeden Anfang, mit jeder Ergänzung, an den Echo-Server des Testservers des Repositorys und prüft, dass das empfangene Dokument das ist, das die Anfrageform sendet; es vergleicht auch die Anfragen und ihre Vorschauen, von einem `Client` und von einem `AsyncPool`. Es macht ein Hin und Zurück mit jeder Kurzform, die der Testserver ausführt (*Create*, *Register*, *Get*, *Get Attributes*, *Locate* nach Namen, *Activate*, *Revoke*, *Destroy*, *Add*, *Set*, *Modify* und *Delete Attribute*, *Encrypt* und *Decrypt*), allein und in einem Batch, und mit *Re-key*; sendet *Re-key Key Pair* für einen symmetrischen Schlüssel, was der Server als falschen Objekttyp ablehnt, und die anderen (*Create Key Pair*, *Certify*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*), damit sie als nicht unterstützt abgelehnt werden, was zeigt, dass die Nachricht durchkam, prüft, dass ein Literal `null` nicht kompiliert, wo ein Anfang und die Anfrageform einen Namen teilen, und prüft, dass die 24 Anfänge und die Ergänzungen [der Rust-Kurzformen](1) hier unter ihren Rust-Namen sind. `GuideTest` prüft, dass diese Seite jede davon aufführt ([wie die Anleitung geprüft wird](2))."
 
 #: docs/java/keys.md
 msgid "Part of the [Java guide](1). The programs named here are in [`bindings/java/examples/`](2), which says how to run them."
-msgstr ""
+msgstr "Teil der [Java-Anleitung](1). Die hier genannten Programme sind in [`bindings/java/examples/`](2), wo steht, wie sie auszuführen sind."
 
 #: docs/java/keys.md
 msgid "A key on a KMIP server is an *object* with an identifier the server chose, a set of *attributes* (its name, algorithm, length, what it may be used for) and a *state*. [kmip.md](1) explains the model; this page is how to work with it from Java. The requests are started with the [shortcuts](2), named as the Rust client's calls; the operations that have none are written in the [request form](3)."
-msgstr ""
+msgstr "Ein Schlüssel auf einem KMIP-Server ist ein *Objekt* mit einer vom Server gewählten Kennung, einer Menge von *Attributen* (sein Name, Algorithmus, seine Länge, wofür er verwendet werden darf) und einem *Zustand*. [kmip.md](1) erklärt das Modell; diese Seite ist, wie aus Java damit gearbeitet wird. Die Anfragen beginnen mit den [Kurzformen](2), benannt wie die Aufrufe des Rust-Clients; die Operationen, die keine haben, sind in der [Anfrageform](3) geschrieben."
 
 #: docs/java/keys.md
 msgid "Program: [`KeyLifecycle.java`](1)."
@@ -1831,75 +1831,75 @@ msgstr "Programm: [`KeyLifecycle.java`](1)."
 
 #: docs/java/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
-msgstr ""
+msgstr "Ein Schlüssel wird *Pre-Active* erzeugt (noch kann ihn niemand verwenden), wird *Active* und wird widerrufen (*Deactivated* oder *Compromised*), wenn er außer Betrieb genommen wird. KMIP vernichtet ein Objekt nur im Zustand *Pre-Active* oder *Deactivated* (KMIP 2.1 §6.1.15), und eines im Zustand *Compromised* wird *Destroyed Compromised* (das Zustandsmodell, §4.57), ein Schlüssel im Zustand Active wird also zuerst aus der Verwendung genommen (*Revoke* oder in KMIP 3.0 *Deactivate*): Das funktioniert mit jedem Server. Die Bibliothek prüft den Zustand nicht; der Server tut es. Ein Server setzt die Regel vielleicht nicht durch; Cosmian KMS 5.30.0 tut es (es lehnt mit *Wrong Key Lifecycle State* ab, in der [Verifikation](1)). KMIP sagt nicht, dass *Re-key* den Zustand des alten Schlüssels ändert: Manche Server lassen ihn nach dem Re-key im Zustand Deactivated (Cosmian KMS 5.30.0 tut es), und er lässt sich dann vernichten, ohne ihn zu widerrufen. Cosmian KMS 5.30.0 weigert sich auch, einen Schlüssel zu widerrufen, der noch Pre-Active ist, es sei denn, der Grund ist eine Kompromittierung. `client.retire(id, reason)` tut in jedem Zustand das Richtige (unten)."
 
 #: docs/java/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(new ExportRequest().uniqueIdentifier(id))` gives the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 lehnt ein *Get* eines Schlüssels im Zustand Deactivated ab, also des alten Schlüssels nach jedem Re-key: *Permission Denied*, `DENIED`. Es ist die Richtlinie des Servers, nicht die Identität des Clients, und der Hinweis des Fehlers nennt beides; `client.export(new ExportRequest().uniqueIdentifier(id))` liefert den Schlüssel ([D17](1))."
 
 #: docs/java/keys.md
 msgid "**Revoking** with the reason `KEY_COMPROMISE` (or `CA_COMPROMISE`) leaves the key *Compromised*; any other reason leaves it *Deactivated*, but in KMIP 3.0 *Compromised* too (above). `.compromisedAt(seconds)` (or an `Instant`) says when."
-msgstr ""
+msgstr "**Widerrufen** mit dem Grund `KEY_COMPROMISE` (oder `CA_COMPROMISE`) lässt den Schlüssel *Compromised* zurück; jeder andere Grund lässt ihn *Deactivated* zurück, in KMIP 3.0 aber auch *Compromised* (oben). `.compromisedAt(seconds)` (oder ein `Instant`) sagt, wann."
 
 #: docs/java/keys.md
 msgid "**Destroying** erases the key material; a server may keep the attributes. KMIP 3.0 adds `client.deactivate(...)` and `client.obliterate(...)`, which an older connection refuses before sending ([versioning.md](1))."
-msgstr ""
+msgstr "**Vernichten** löscht das Schlüsselmaterial; ein Server kann die Attribute behalten. KMIP 3.0 fügt `client.deactivate(...)` und `client.obliterate(...)` hinzu, die eine ältere Verbindung vor dem Senden ablehnt ([versioning.md](1))."
 
 #: docs/java/keys.md
 msgid "**Archive and recover** (`client.archive`, `client.recover`) move an object to and from offline storage, where the server has it."
-msgstr ""
+msgstr "**Archivieren und wiederherstellen** (`client.archive`, `client.recover`) verschieben ein Objekt in den Offline-Speicher und zurück, wo der Server ihn hat."
 
 #: docs/java/keys.md
 msgid "**Retire, whatever the state.** `client.retire(id, reason)` is a convenience of this library over standard operations, not an operation of KMIP. `send()` sends, each in a message of its own: *Get Attributes* of the object's *State* (only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say); *Revoke* with the reason, only if the state is *Active* (in KMIP 3.0, *Deactivate* instead, unless the reason is a compromise); and *Destroy*, whose response it returns. An object whose state the server does not give is destroyed without revoking it. `.state(State.DEACTIVATED)` gives the state the program knows and saves the *Get Attributes*. The first request that fails throws, and what was done stays done ([retiring an object](1))."
-msgstr ""
+msgstr "**Außer Betrieb nehmen, in welchem Zustand auch immer.** `client.retire(id, reason)` ist eine Bequemlichkeit dieser Bibliothek über Operationen des Standards, keine Operation von KMIP. `send()` sendet, jede in einer eigenen Nachricht: *Get Attributes* des *State* des Objekts (nur der Zustand wird gelesen: Ein Attribut der Antwort, das die Bibliothek nicht lesen kann, wird beiseitegelegt, was auch immer die Optionen sagen); *Revoke* mit dem Grund, nur wenn der Zustand *Active* ist (in KMIP 3.0 stattdessen *Deactivate*, es sei denn, der Grund ist eine Kompromittierung); und *Destroy*, dessen Antwort es zurückgibt. Ein Objekt, dessen Zustand der Server nicht liefert, wird vernichtet, ohne es zu widerrufen. `.state(State.DEACTIVATED)` gibt den Zustand an, den das Programm kennt, und spart das *Get Attributes*. Die erste Anfrage, die fehlschlägt, wirft, und was getan wurde, bleibt getan ([ein Objekt außer Betrieb nehmen](1))."
 
 #: docs/java/keys.md
 msgid "The program leaves nothing behind when a step fails: it retires what it created in a `finally`. A program of yours that creates keys in a test should do the same."
-msgstr ""
+msgstr "Das Programm lässt nichts zurück, wenn ein Schritt fehlschlägt: In einem `finally` nimmt es außer Betrieb, was es erzeugt hat. Ein Programm von Ihnen, das in einem Test Schlüssel erzeugt, sollte dasselbe tun."
 
 #: docs/java/keys.md
 msgid "A key pair is two objects. Each gets its own usage mask and its own name (in KMIP a name is of one object only); what both share goes in the common attributes:"
-msgstr ""
+msgstr "Ein Schlüsselpaar sind zwei Objekte. Jedes bekommt seine eigene Verwendungsmaske und seinen eigenen Namen (in KMIP gehört ein Name nur zu einem Objekt); was beide gemeinsam haben, kommt in die gemeinsamen Attribute:"
 
 #: docs/java/keys.md
 msgid "An elliptic curve pair says its curve in the common attributes, with *Cryptographic Domain Parameters*:"
-msgstr ""
+msgstr "Ein Paar auf einer elliptischen Kurve sagt seine Kurve in den gemeinsamen Attributen, mit *Cryptographic Domain Parameters*:"
 
 #: docs/java/keys.md
 msgid "`.privateKeyAttribute(item)` and `.publicKeyAttribute(item)` add an attribute for one key only."
-msgstr ""
+msgstr "`.privateKeyAttribute(item)` und `.publicKeyAttribute(item)` fügen ein Attribut nur für einen Schlüssel hinzu."
 
 #: docs/java/keys.md
 msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key* has no shortcut: the request form):"
-msgstr ""
+msgstr "Ein aus einem anderen abgeleiteter Schlüssel, hier mit PBKDF2 aus einem Geheimnis, das der Server hält (*Derive Key* hat keine Kurzform: die Anfrageform):"
 
 #: docs/java/keys.md
 msgid "A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with [*Register*](1). Split keys are `client.createSplitKey` and `client.joinSplitKey`. Which algorithms, lengths and curves a server has is the server's to say: [what was tested](2) lists them for the servers this project tests against."
-msgstr ""
+msgstr "Ein Geheimnis, das kein Schlüssel ist (ein Passwort, ein Seed), ist ein Objekt *Secret Data*, mit [*Register*](1) abgelegt. Geteilte Schlüssel sind `client.createSplitKey` und `client.joinSplitKey`. Welche Algorithmen, Längen und Kurven ein Server hat, sagt der Server: [Was getestet wurde](2) führt sie für die Server auf, gegen die dieses Projekt testet."
 
 #: docs/java/keys.md
 msgid "How `Attributes` and `Item` are built and read is in [requests, responses, attributes and items](1). This section is the operations on an object's attributes."
-msgstr ""
+msgstr "Wie `Attributes` und `Item` gebaut und gelesen werden, steht unter [Anfragen, Antworten, Attribute und Items](1). Dieser Abschnitt sind die Operationen auf den Attributen eines Objekts."
 
 #: docs/java/keys.md
 msgid "**Links.** A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Type*, and in 3.0 an attribute for each kind of link (*Replacement Object Link*...). `Item.linkTag(linkType, version)` is the tag of the link in a version, `Item.link(linkType, id, version)` makes the attribute, and `item.asLink()` reads one in either form, as an `Item.Link`:"
-msgstr ""
+msgstr "**Verknüpfungen.** Eine Verknüpfung mit einem anderen Objekt ist in KMIP 2.0 und 2.1 ein *Link* mit einem *Link Type* und in 3.0 ein Attribut für jede Art von Verknüpfung (*Replacement Object Link* …). `Item.linkTag(linkType, version)` ist das Tag der Verknüpfung in einer Version, `Item.link(linkType, id, version)` erzeugt das Attribut, und `item.asLink()` liest eines in beiden Formen, als `Item.Link`:"
 
 #: docs/java/keys.md
 msgid "**Changing them.** The attribute is an item with the attribute's own tag:"
-msgstr ""
+msgstr "**Sie ändern.** Das Attribut ist ein Item mit dem eigenen Tag des Attributs:"
 
 #: docs/java/keys.md
 msgid "What may be changed, and when, is the server's to decide: most attributes that describe the key itself (algorithm, length) are read-only, and a server answers *Attribute Read Only* or *Permission Denied* (`error.resultReason()`)."
-msgstr ""
+msgstr "Was geändert werden darf und wann, entscheidet der Server: Die meisten Attribute, die den Schlüssel selbst beschreiben (Algorithmus, Länge), sind schreibgeschützt, und ein Server antwortet *Attribute Read Only* oder *Permission Denied* (`error.resultReason()`)."
 
 #: docs/java/keys.md
 msgid "**An attribute the library cannot read.** An attribute of a newer KMIP version or a vendor's own is kept whole, as the item it is. One that is not encoded as KMIP says makes the response fail, unless the client was made with `.unreadableAttributes(UnreadableAttributes.KEEP)`; then the response is read without it and `response.unreadAttributes()` has it as it arrived ([interop.md](1))."
-msgstr ""
+msgstr "**Ein Attribut, das die Bibliothek nicht lesen kann.** Ein Attribut einer neueren KMIP-Version oder eines von einem Hersteller wird ganz behalten, als das Item, das es ist. Eines, das nicht kodiert ist, wie KMIP es sagt, lässt die Antwort fehlschlagen, es sei denn, der Client wurde mit `.unreadableAttributes(UnreadableAttributes.KEEP)` erzeugt; dann wird die Antwort ohne es gelesen, und `response.unreadAttributes()` enthält es, wie es ankam ([interop.md](1))."
 
 #: docs/java/keys.md
 msgid "Without attributes, *Locate* returns every object the client may see. `locatedItems()`, when the server sends it, is how many objects match in all; it is null when it does not."
-msgstr ""
+msgstr "Ohne Attribute gibt *Locate* jedes Objekt zurück, das der Client sehen darf. `locatedItems()` ist, wenn der Server es sendet, wie viele Objekte insgesamt passen; es ist null, wenn er es nicht tut."
 
 #: docs/java/keys.md
 msgid "Program: [`WrapExport.java`](1)."
@@ -1907,15 +1907,15 @@ msgstr "Programm: [`WrapExport.java`](1)."
 
 #: docs/java/keys.md
 msgid "`got.object()` is the managed object as an `Item`: a *Symmetric Key* with a *Key Block* inside, which has the format, the algorithm and the length. `client.keyBytes(object)` gives the key when it came as bytes (the Raw, PKCS#1, PKCS#8, X.509 formats...), and throws a `KmipException` when the object has none, as a wrapped key has not. `.keyFormat(KeyFormatType.PKCS_8)` asks for a format."
-msgstr ""
+msgstr "`got.object()` ist das verwaltete Objekt als `Item`: ein *Symmetric Key* mit einem *Key Block* darin, der das Format, den Algorithmus und die Länge enthält. `client.keyBytes(object)` liefert den Schlüssel, wenn er als Bytes kam (die Formate Raw, PKCS#1, PKCS#8, X.509 …), und wirft eine `KmipException`, wenn das Objekt keine hat, wie bei einem verpackten Schlüssel. `.keyFormat(KeyFormatType.PKCS_8)` verlangt ein Format."
 
 #: docs/java/keys.md
 msgid "The response holds the key too, in Java's memory, until the garbage collector frees it; Java cannot erase it for you ([secrets](1))."
-msgstr ""
+msgstr "Auch die Antwort enthält den Schlüssel, im Speicher von Java, bis die Garbage Collection sie freigibt; Java kann ihn nicht für Sie löschen ([Geheimnisse](1))."
 
 #: docs/java/keys.md
 msgid "**Out, wrapped.** The server encrypts the key with another key before returning it, so it never travels or rests in the clear. *Key Wrapping Specification* is a structure with a [class of its own](1):"
-msgstr ""
+msgstr "**Heraus, verpackt.** Der Server verschlüsselt den Schlüssel mit einem anderen Schlüssel, bevor er ihn zurückgibt, er ist also nie im Klartext unterwegs oder abgelegt. *Key Wrapping Specification* ist eine Struktur mit [einer eigenen Klasse](1):"
 
 #: docs/java/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active."
@@ -1923,23 +1923,23 @@ msgstr "Der Wrapping-Schlüssel braucht `CryptographicUsageMask.WRAP_KEY` und mu
 
 #: docs/java/keys.md
 msgid "**In.** *Register* stores an object the program has. `Structures` builds the objects most programs register around a *Key Block* in the clear, and `register` reads the *Object Type* from the object:"
-msgstr ""
+msgstr "**Hinein.** *Register* legt ein Objekt ab, das das Programm hat. `Structures` baut die Objekte, die die meisten Programme registrieren, um einen *Key Block* im Klartext herum, und `register` liest den *Object Type* aus dem Objekt:"
 
 #: docs/java/keys.md
 msgid "The item copied the bytes: erasing `material` does not erase the item's copy, which lives until the garbage collector frees it. `Structures.privateKey(keyBlock)` and `Structures.publicKey(keyBlock)` are the keys of a pair (in `PKCS_8`, `PKCS_1` or `X_509`), `Structures.secretData(SecretDataType.PASSWORD, Structures.keyBlock(KeyFormatType.OPAQUE, bytes))` a secret, and `Structures.certificate(CertificateType.X_509, der)` a certificate. The other kinds of object (opaque objects, split keys, PGP keys) are built as the structure the specification gives each, with `Item.structure`."
-msgstr ""
+msgstr "Das Item hat die Bytes kopiert: `material` zu löschen löscht nicht die Kopie des Items, die lebt, bis die Garbage Collection sie freigibt. `Structures.privateKey(keyBlock)` und `Structures.publicKey(keyBlock)` sind die Schlüssel eines Paars (in `PKCS_8`, `PKCS_1` oder `X_509`), `Structures.secretData(SecretDataType.PASSWORD, Structures.keyBlock(KeyFormatType.OPAQUE, bytes))` ein Geheimnis und `Structures.certificate(CertificateType.X_509, der)` ein Zertifikat. Die anderen Objektarten (opake Objekte, geteilte Schlüssel, PGP-Schlüssel) werden als die Struktur gebaut, die die Spezifikation jeder gibt, mit `Item.structure`."
 
 #: docs/java/keys.md
 msgid "**From one server to another.** *Export* returns an object with all its attributes, and *Import* stores it elsewhere under the identifier it had (neither has a shortcut: the request form):"
-msgstr ""
+msgstr "**Von einem Server zu einem anderen.** *Export* gibt ein Objekt mit allen seinen Attributen zurück, und *Import* legt es anderswo unter der Kennung ab, die es hatte (keine von beiden hat eine Kurzform: die Anfrageform):"
 
 #: docs/java/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). With Spring Boot there is nothing to write: [its starter](2) reads `${kmip@name=...}` in any setting. For another program, this function takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy the method `secret` of this program:"
-msgstr ""
+msgstr "Ein Passwort oder Token, das im KMS liegt und beim Start des Programms gelesen wird: Die Konfiguration enthält seinen Namen (`name=database-password`) oder seinen Unique Identifier. Welchen Regeln es folgt und wie ein Geheimnis geändert wird, steht in [Geheimnisse in der Konfiguration eines Programms](1). Mit Spring Boot ist nichts zu schreiben: [Sein Starter](2) liest `${kmip@name=...}` in jeder Einstellung. Für ein anderes Programm: Diese Funktion nimmt *Secret Data* an und kein anderes Objekt dieser Seite, und sie akzeptiert eines, dessen *State* das KMS nicht angibt. Kopieren Sie die Methode `secret` dieses Programms:"
 
 #: docs/java/keys.md
 msgid "It gives a `String`, which any library of settings takes: `setPassword` of HikariCP, a `Properties`, or a field of your own class. Leave that field out of its `toString`: a record shows all of them. If the secret cannot be read it is an error, and the program should end there: do not go on with an empty password. For a new value, restart the program."
-msgstr ""
+msgstr "Sie liefert einen `String`, den jede Bibliothek für Einstellungen nimmt: `setPassword` von HikariCP, ein `Properties` oder ein Feld Ihrer eigenen Klasse. Lassen Sie dieses Feld aus deren `toString` heraus: Ein Record zeigt alle. Lässt sich das Geheimnis nicht lesen, ist es ein Fehler, und das Programm sollte dort enden: Machen Sie nicht mit einem leeren Passwort weiter. Für einen neuen Wert starten Sie das Programm neu."
 
 #: docs/java/keys.md
 msgid "Program: [`Certificate.java`](1)."
@@ -1947,39 +1947,39 @@ msgstr "Programm: [`Certificate.java`](1)."
 
 #: docs/java/keys.md
 msgid "A certificate is a managed object like a key. *Certify* has the server issue one for a public key it holds (or for a certificate request); *Get* returns it in DER."
-msgstr ""
+msgstr "Ein Zertifikat ist ein verwaltetes Objekt wie ein Schlüssel. *Certify* lässt den Server eines für einen öffentlichen Schlüssel ausstellen, den er hält (oder für ein Certificate Request); *Get* gibt es in DER zurück."
 
 #: docs/java/keys.md
 msgid "The DER bytes are what `java.security.cert.CertificateFactory` reads, for a program that wants an `X509Certificate`."
-msgstr ""
+msgstr "Die DER-Bytes sind, was `java.security.cert.CertificateFactory` liest, für ein Programm, das ein `X509Certificate` will."
 
 #: docs/java/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why the program makes that key with *Certificate Sign*."
-msgstr ""
+msgstr "Die Anfrage nennt keine Zertifizierungsstelle, und KMIP überlässt es dann dem Server, welche signiert. Cosmian KMS 5.30.0 signiert mit dem privaten Schlüssel desselben Paars (selbstsigniert), weshalb das Programm diesen Schlüssel mit *Certificate Sign* erzeugt."
 
 #: docs/java/keys.md
 msgid "`client.reCertify(...)` renews one. `client.validate(...)` asks the server to validate a chain, given as certificates or as identifiers."
-msgstr ""
+msgstr "`client.reCertify(...)` erneuert eines. `client.validate(...)` lässt den Server eine Kette validieren, als Zertifikate oder als Kennungen angegeben."
 
 #: docs/java/keys.md
 msgid "A certificate you already have is stored with `client.register(Structures.certificate(CertificateType.X_509, der))`."
-msgstr ""
+msgstr "Ein Zertifikat, das Sie schon haben, wird mit `client.register(Structures.certificate(CertificateType.X_509, der))` abgelegt."
 
 #: docs/java/keys.md
 msgid "How a server reads the subject varies. Cosmian KMS 5.30.0 refuses the standard attributes above and reads the subject only from a structure of its own, which `Cosmian.CertificateAttributes` builds; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendor extensions](1) explains it."
-msgstr ""
+msgstr "Wie ein Server das Subject liest, ist verschieden. Cosmian KMS 5.30.0 lehnt die Standardattribute oben ab und liest das Subject nur aus einer eigenen Struktur, die `Cosmian.CertificateAttributes` baut; das Programm zeigt auch diese Form (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), und [Herstellererweiterungen](1) erklärt sie."
 
 #: docs/java/cryptography.md
 msgid "Part of the [Java guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing that runs the program can leak the key, and the server decides who may use it."
-msgstr ""
+msgstr "Teil der [Java-Anleitung](1). Das Programm sendet Daten und bekommt das Ergebnis zurück; der Schlüssel verlässt den Server nie. Dafür ist ein Schlüsselverwaltungsserver da: Nichts, worauf das Programm läuft, kann den Schlüssel preisgeben, und der Server entscheidet, wer ihn verwenden darf."
 
 #: docs/java/cryptography.md
 msgid "Every operation on this page is a request to the server: neither the library nor `javax.crypto` computes any of it. To encrypt in the program with a key that the server protects, see [envelope encryption](1). What algorithms and modes exist is the server's to say (`client.query(...)`, in [Connecting](2))."
-msgstr ""
+msgstr "Jede Operation auf dieser Seite ist eine Anfrage an den Server: Weder die Bibliothek noch `javax.crypto` berechnet etwas davon. Um im Programm mit einem Schlüssel zu verschlüsseln, den der Server schützt, siehe [Envelope-Verschlüsselung](1). Welche Algorithmen und Modi es gibt, sagt der Server (`client.query(...)`, in [Verbinden](2))."
 
 #: docs/java/cryptography.md
 msgid "The fragments use a connected `client` and a `key` that is active ([the life of a key](1)). Each request starts with a [shortcut](2) named as the Rust client's call (`client.encrypt(key, data)`, Rust's `client.encrypt(key, data)`); the operations that have none (*Hash*, *RNG Retrieve*...) are written in the [request form](3)."
-msgstr ""
+msgstr "Die Fragmente verwenden einen verbundenen `client` und einen `key`, der aktiv ist ([das Leben eines Schlüssels](1)). Jede Anfrage beginnt mit einer [Kurzform](2), benannt wie der Aufruf des Rust-Clients (`client.encrypt(key, data)`, in Rust `client.encrypt(key, data)`); die Operationen, die keine haben (*Hash*, *RNG Retrieve* …), sind in der [Anfrageform](3) geschrieben."
 
 #: docs/java/cryptography.md
 msgid "Program: [`Encrypt.java`](1)."
@@ -1991,15 +1991,15 @@ msgstr "**Geben Sie die Parameter an.** Ohne `.parameters(...)` verwendet der Se
 
 #: docs/java/cryptography.md
 msgid "**A field the server did not send is null.** `encrypted.ivCounterNonce()` is null for a mode without an IV, `authenticatedEncryptionTag()` for one that does not authenticate."
-msgstr ""
+msgstr "**Ein Feld, das der Server nicht gesendet hat, ist null.** `encrypted.ivCounterNonce()` ist null bei einem Modus ohne IV, `authenticatedEncryptionTag()` bei einem, der nicht authentifiziert."
 
 #: docs/java/cryptography.md
 msgid "**The IV.** `.randomIv(true)` in the parameters asks the server to make it, and the answer has it. Without that, and without an IV in the request, some servers choose one and others refuse (Utimaco ESKM 8.54.9 does). `.iv(bytes)` on the *Encrypt* gives one instead."
-msgstr ""
+msgstr "**Der IV.** `.randomIv(true)` in den Parametern lässt den Server ihn erzeugen, und die Antwort enthält ihn. Ohne das und ohne einen IV in der Anfrage wählen manche Server einen, und andere lehnen ab (Utimaco ESKM 8.54.9 tut es). `.iv(bytes)` am *Encrypt* gibt stattdessen einen an."
 
 #: docs/java/cryptography.md
 msgid "**A wrong tag or other additional data** makes the server refuse the decryption: a `KmipException` of the kind `SERVER`."
-msgstr ""
+msgstr "**Ein falsches Tag oder andere zusätzliche Daten** lassen den Server die Entschlüsselung ablehnen: eine `KmipException` der Art `SERVER`."
 
 #: docs/java/cryptography.md
 msgid "**The plaintext is in Java's memory**, in the array given and the array returned. `toString()` of a request or response shows only how many bytes (`data=<20 bytes>`), and the library erases its own copies; the arrays are the program's to erase ([secrets](1))."

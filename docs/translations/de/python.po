@@ -1875,7 +1875,7 @@ msgstr ""
 
 #: docs/python/shortcuts.md
 msgid "`attributes=Attributes().add_vendor_attribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`attributes=Attributes().add_vendor_attribute(name, value)`: der Name eines [Herstellerattributs](1) und sein Wert"
 
 #: docs/python/shortcuts.md
 msgid "`key_wrapping_specification=` ([keys](1))"
@@ -2007,7 +2007,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(unique_identifier=key_id)` gives the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 lehnt ein *Get* eines Schlüssels im Zustand Deactivated ab, also des alten Schlüssels nach jedem Re-key: *Permission Denied*, `DENIED`. Es ist die Richtlinie des Servers, nicht die Identität des Clients, und der Hinweis des Fehlers nennt beides; `client.export(unique_identifier=key_id)` liefert den Schlüssel ([D17](1))."
 
 #: docs/python/keys.md
 msgid "Each call is a shortcut of the Rust client, with its name and its arguments ([shortcuts](1)): `create_aes_key` is a *Create* of a *Symmetric Key* whose attributes are *Cryptographic Algorithm* AES, *Cryptographic Length*, then the *Name* and the *Cryptographic Usage Mask*. `create_symmetric_key(algorithm, length)` is the same for any algorithm, and `create(object_type, attributes=...)` takes the attributes as a list ([how lists are built](2))."
@@ -2043,7 +2043,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with [*Register*](1). Split keys are `client.create_split_key` and `client.join_split_key`. Which algorithms, lengths and curves a server has is the server's to say: [what was tested](2) lists them for the servers this project tests against."
-msgstr ""
+msgstr "Ein Geheimnis, das kein Schlüssel ist (ein Passwort, ein Seed), ist ein Objekt *Secret Data*, mit [*Register*](1) abgelegt. Geteilte Schlüssel sind `client.create_split_key` und `client.join_split_key`. Welche Algorithmen, Längen und Kurven ein Server hat, sagt der Server: [Was getestet wurde](2) führt sie für die Server auf, gegen die dieses Projekt testet."
 
 #: docs/python/keys.md
 msgid "Attributes are given to *Create* and *Register* as an `Attributes` list ([how lists are built](1)). On an existing object they are read and changed one by one, each attribute an `Item`:"
