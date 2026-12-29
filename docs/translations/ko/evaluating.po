@@ -5807,7 +5807,7 @@ msgstr "**OpenSSL을 포함한 빌드만 사용하는 것**: `openssl-src`([위]
 
 #: docs/evaluating/supply-chain.md
 msgid "None of these but `openssl-src` is a dependency of a program that uses KMIPKit, and that one only through a library built with OpenSSL inside. The fuzzers are a separate project with their own `fuzz/Cargo.lock`, and so is [what runs in Kubernetes](1)."
-msgstr ""
+msgstr "`openssl-src`를 제외하면 이 중 KMIPKit을 사용하는 프로그램의 의존성인 것은 없으며, 그 하나도 OpenSSL을 포함해 빌드한 라이브러리를 통해서만 의존성이 됩니다. 퍼저는 자체 `fuzz/Cargo.lock`이 있는 별도의 프로젝트이며, [Kubernetes에서 실행하는 것](1)도 마찬가지입니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "What each binding adds"
@@ -6043,800 +6043,800 @@ msgstr "[오퍼레이터와 CSI 프로바이더](1)는 `kube`, `k8s-openapi`, `t
 
 #: docs/evaluating/supply-chain.md
 msgid "What is in the PKCS#11 module"
-msgstr ""
+msgstr "PKCS#11 모듈에 들어 있는 것"
 
 #: docs/evaluating/supply-chain.md
 msgid "The [module](1) has the library, OpenSSL (but for the archives `-system-openssl`, which link the system's) and one crate more, `cryptoki-sys`: the types and numbers of PKCS#11, generated from its headers, with `libloading` (ISC, an exception of the policy), which the module does not use and the linker leaves out. Its tests use `cryptoki`, a client of PKCS#11 modules by the same authors (the project Parallaxsecond). They are in the workspace's `Cargo.lock` and in no other package. The workflow that tries it takes `pkcs11-tool`, nginx, SSH, Java and the provider of OpenSSL from the packages of Debian, in an image named by its digest, and on macOS and Windows the Python and the Node.js that the actions `setup-python` and `setup-node` install. It also compiles OpenSSL's FIPS provider, from the archive of its release, named by its hash, to try the module with it. That provider is in no package."
-msgstr ""
+msgstr "[모듈](1)에는 라이브러리, OpenSSL(시스템의 것에 링크하는 `-system-openssl` 아카이브는 제외), 그리고 크레이트가 하나 더 들어 있습니다. PKCS#11의 헤더에서 생성한 타입과 번호인 `cryptoki-sys`이며, 모듈이 사용하지 않고 링커가 빼는 `libloading`(ISC, 정책의 예외)이 함께 옵니다. 테스트에는 같은 저자들(Parallaxsecond 프로젝트)의 PKCS#11 모듈 클라이언트인 `cryptoki`를 사용합니다. 이들은 워크스페이스의 `Cargo.lock`에 있고 다른 패키지에는 없습니다. 모듈을 시험하는 워크플로는 다이제스트로 지정한 이미지에서 Debian의 패키지로 `pkcs11-tool`, nginx, SSH, Java, OpenSSL의 프로바이더를 가져오고, macOS와 Windows에서는 `setup-python`과 `setup-node` 액션이 설치하는 Python과 Node.js를 사용합니다. 모듈을 OpenSSL의 FIPS 프로바이더로 시험하기 위해, 해시로 지정한 릴리스 아카이브에서 그 프로바이더도 컴파일합니다. 그 프로바이더는 어떤 패키지에도 들어 있지 않습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Automated updates"
-msgstr ""
+msgstr "자동 업데이트"
 
 #: docs/evaluating/supply-chain.md
 msgid "[Dependabot](1) proposes the updates, one pull request a week per ecosystem: the Rust workspace, the fuzzers and what runs in Kubernetes (cargo), the actions of the workflows, Maven (the Java packages, the example of the Spring Boot starter and the battery), NuGet (the tests of `KmipKit`, of `KmipKit.Agility` and of `KmipKit.AspNetCore`), pip (the Python binding's `requirements-*.txt` and `pyproject.toml`, and its battery's), the Go module, that of OpenTelemetry and the example of tokens, the Terraform provider's modules, npm (the two packages of Node.js and their battery, and the extension for VS Code) and Gradle (the plugin for JetBrains IDEs). A new version waits seven days before it is proposed. Each pull request runs every check of a change, and nothing merges it automatically. Dependabot's alerts and security updates, which come as soon as an advisory is published, are on in the repository's settings ([branching](2)). The Rust toolchain of the release workflow is not a dependency Dependabot sees: it is raised by hand, and so are mdBook and Mermaid, which build the website."
-msgstr ""
+msgstr "[Dependabot](1)이 생태계마다 일주일에 pull request 하나로 업데이트를 제안합니다: Rust 워크스페이스, 퍼저, Kubernetes에서 실행하는 것(cargo), 워크플로의 액션, Maven(Java 패키지, Spring Boot 스타터의 예제, 검증 프로그램), NuGet(`KmipKit`, `KmipKit.Agility`, `KmipKit.AspNetCore`의 테스트), pip(Python 바인딩의 `requirements-*.txt`와 `pyproject.toml`, 그리고 그 검증 프로그램의 것), Go 모듈과 OpenTelemetry의 모듈과 토큰 예제, Terraform 프로바이더의 모듈, npm(Node.js 패키지 두 개와 그 검증 프로그램, VS Code 확장), Gradle(JetBrains IDE용 플러그인). 새 버전은 제안하기 전에 7일을 기다립니다. pull request마다 변경에 대한 모든 검사를 실행하며, 자동으로 병합하는 것은 없습니다. 권고가 게시되는 즉시 오는 Dependabot의 알림과 보안 업데이트는 저장소의 설정에 켜져 있습니다([브랜치](2)). 릴리스 워크플로의 Rust 툴체인은 Dependabot이 보는 의존성이 아니므로 수동으로 올리며, 웹사이트를 빌드하는 mdBook과 Mermaid도 마찬가지입니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Building from source and checking what you built"
-msgstr ""
+msgstr "소스에서 빌드하고 빌드한 것을 확인하기"
 
 #: docs/evaluating/supply-chain.md
 msgid "A release's files are checked as [releases.md](1) says. The other way to know what you run is to build it from the source you reviewed:"
-msgstr ""
+msgstr "릴리스의 파일은 [releases.md](1)에 있는 대로 확인합니다. 무엇을 실행하는지 아는 다른 방법은 검토한 소스에서 빌드하는 것입니다:"
 
 #: docs/evaluating/supply-chain.md
 msgid "Record that commit (or check out the tag of a release, such as `c-v1.5.1`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
-msgstr ""
+msgstr "그 커밋을 기록하거나, `c-v1.5.1` 같은 릴리스의 태그를 체크아웃하세요. 이것이 검토한 버전입니다. 그다음 의존성을 정확히 잠긴 그대로 사용해 빌드합니다:"
 
 #: docs/evaluating/supply-chain.md
 msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.5.1`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
-msgstr ""
+msgstr "`target/release/`에 `libkmipkit_c.so`(또는 `.dylib`, `kmipkit_c.dll`)와 `libkmipkit_c.a`가 만들어집니다. Rust 프로그램에는 이런 단계가 필요 없습니다. 크레이트에 의존하면(`.crate` 파일이 `v1.5.1` 릴리스의 것과 같은 crates.io에서, 또는 `Cargo.lock`에 커밋이 있는 `git` 의존성으로, 또는 경로로 지정한 복제본으로) cargo가 프로그램과 함께 빌드합니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "What you can check on that tree:"
-msgstr ""
+msgstr "그 트리에서 확인할 수 있는 것:"
 
 #: docs/evaluating/supply-chain.md
 msgid "The tests pass on your system"
-msgstr ""
+msgstr "사용 중인 시스템에서 테스트가 통과함"
 
 #: docs/evaluating/supply-chain.md
 msgid "The generated code is what the tables generate"
-msgstr ""
+msgstr "생성된 코드가 표에서 생성되는 것과 같음"
 
 #: docs/evaluating/supply-chain.md
 msgid "The C headers are what the Rust source generates"
-msgstr ""
+msgstr "C 헤더가 Rust 소스에서 생성되는 것과 같음"
 
 #: docs/evaluating/supply-chain.md
 msgid "No protocol number is typed by hand, and the other rules of the repository"
-msgstr ""
+msgstr "프로토콜 번호를 손으로 입력하지 않았음, 그리고 저장소의 다른 규칙"
 
 #: docs/evaluating/supply-chain.md
 msgid "The tables come from the OASIS documents"
-msgstr ""
+msgstr "표가 OASIS 문서에서 온 것임"
 
 #: docs/evaluating/supply-chain.md
 msgid "`spec/sources.csv` has the SHA-256 of each specification file they were extracted from ([codegen.md](1))"
-msgstr ""
+msgstr "`spec/sources.csv`에 표를 추출한 명세 파일마다의 SHA-256이 있음([codegen.md](1))"
 
 #: docs/evaluating/supply-chain.md
 msgid "The dependency policy holds"
-msgstr ""
+msgstr "의존성 정책이 지켜짐"
 
 #: docs/evaluating/supply-chain.md
 msgid "`cargo deny check` (needs cargo-deny)"
-msgstr ""
+msgstr "`cargo deny check`(cargo-deny 필요)"
 
 #: docs/evaluating/supply-chain.md
 msgid "The licence of every crate"
-msgstr ""
+msgstr "모든 크레이트의 라이선스"
 
 #: docs/evaluating/supply-chain.md
 msgid "To review or mirror the dependencies offline, `cargo vendor --locked` copies the source of every crate of `Cargo.lock` into `vendor/`."
-msgstr ""
+msgstr "의존성을 오프라인에서 검토하거나 미러링하려면 `cargo vendor --locked`를 실행하세요. `Cargo.lock`에 있는 모든 크레이트의 소스를 `vendor/`로 복사합니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "SLSA"
-msgstr ""
+msgstr "SLSA"
 
 #: docs/evaluating/supply-chain.md
 msgid "[SLSA](1) grades how a file can be traced to what built it. By this project's own reading of version 1.2, which nobody else has checked, **the files of its GitHub releases reach Build L2**:"
-msgstr ""
+msgstr "[SLSA](1)는 파일을 빌드한 것까지 얼마나 추적할 수 있는지 등급을 매깁니다. 버전 1.2에 대한 이 프로젝트 자체의 판단으로는, 다른 누구도 확인하지 않았지만, **GitHub 릴리스의 파일은 Build L2에 해당합니다**:"
 
 #: docs/evaluating/supply-chain.md
 msgid "Build L2 asks"
-msgstr ""
+msgstr "Build L2가 요구하는 것"
 
 #: docs/evaluating/supply-chain.md
 msgid "The build runs on a hosted platform"
-msgstr ""
+msgstr "호스팅된 플랫폼에서 빌드를 실행할 것"
 
 #: docs/evaluating/supply-chain.md
 msgid "GitHub's runners, by [`release.yml`](1); nothing is built by hand"
-msgstr ""
+msgstr "[`release.yml`](1)에 따라 GitHub의 러너에서 실행하며, 수동으로 빌드하는 것은 없음"
 
 #: docs/evaluating/supply-chain.md
 msgid "The platform makes the provenance and signs it"
-msgstr ""
+msgstr "플랫폼이 출처 증명을 만들고 서명할 것"
 
 #: docs/evaluating/supply-chain.md
 msgid "`actions/attest-build-provenance`, for each file of a release and for the image for Kubernetes"
-msgstr ""
+msgstr "릴리스의 파일마다, 그리고 Kubernetes용 이미지에 대해 `actions/attest-build-provenance`"
 
 #: docs/evaluating/supply-chain.md
 msgid "Whoever receives the file can check it"
-msgstr ""
+msgstr "파일을 받는 누구나 확인할 수 있을 것"
 
 #: docs/evaluating/supply-chain.md
 msgid "`gh attestation verify` ([how](1))"
-msgstr ""
+msgstr "`gh attestation verify`([방법](1))"
 
 #: docs/evaluating/supply-chain.md
 msgid "GitHub [says the same](1) of its attestations: Build L2, and L3 when the build is in a reusable workflow of its own, which it is not here."
-msgstr ""
+msgstr "GitHub도 자신의 증명에 대해 [같은 말을 합니다](1). Build L2이며, 빌드가 자체 재사용 가능 워크플로에 있으면 L3입니다. 여기서는 그렇지 않습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "What that leaves out:"
-msgstr ""
+msgstr "여기에서 빠지는 것:"
 
 #: docs/evaluating/supply-chain.md
 msgid "**npm.** `kmipkit` and `kmipkit-agility` 1.3.0 were [published by hand](1), so npm shows no provenance for them. The `.tgz` is the file of the GitHub release, whose attestation says how it was built: download it from there, or check the one npm gives with `gh attestation verify`."
-msgstr ""
+msgstr "**npm.** `kmipkit`과 `kmipkit-agility` 1.3.0은 [수동으로 게시했으므로](1) npm에 출처 증명이 나오지 않습니다. `.tgz`는 GitHub 릴리스의 파일이며, 그 증명이 어떻게 빌드했는지 알려 줍니다. 거기에서 다운로드하거나, npm이 주는 것을 `gh attestation verify`로 확인하세요."
 
 #: docs/evaluating/supply-chain.md
 msgid "**The Go module**, which is source that Go takes from the tag: there is no file to attest."
-msgstr ""
+msgstr "**Go 모듈.** Go가 태그에서 가져오는 소스이므로 증명할 파일이 없습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "**OpenSSF's Scorecard** looks for signature files next to those of the release and does not see GitHub's attestations. Putting the attestation's own file in each release is the next step; it is not done, because it can only be tried by publishing."
-msgstr ""
+msgstr "**OpenSSF의 Scorecard**는 릴리스의 파일 옆에서 서명 파일을 찾으며 GitHub의 증명을 보지 못합니다. 증명 자체의 파일을 릴리스마다 넣는 것이 다음 단계입니다. 게시해야만 시험할 수 있으므로 아직 하지 않았습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "**A long release history.** Every release so far is of December 2026. The release workflow ([`release.yml`](1)) attaches to every release checksums, a CycloneDX SBOM (to those of the two editor plugins, after 1.2.0) and a build provenance attestation of each file, signed by GitHub (`gh attestation verify` checks it; [which SLSA level](2) that is). No third party rebuilds the files."
-msgstr ""
+msgstr "**긴 릴리스 이력.** 지금까지의 모든 릴리스는 2026년 12월의 것입니다. 릴리스 워크플로([`release.yml`](1))는 모든 릴리스에 체크섬, CycloneDX SBOM(편집기 플러그인 두 개는 1.2.0 뒤부터), 그리고 GitHub가 서명한 파일마다의 빌드 출처 증명을 첨부합니다(`gh attestation verify`로 확인하며, [어떤 SLSA 수준인지](2) 설명되어 있습니다). 파일을 다시 빌드하는 제삼자는 없습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "**Signatures of our own, except for Maven Central.** The provenance attestations are GitHub's. The only key of the project is the GPG release key ([`docs/release-signing-key.asc`](1)), which signs the files published to Maven Central, as Central requires ([fingerprint and how to check](2)); nothing else is signed with it. The Terraform Registry will need [a second one](3), for the checksums of the provider; it is not made yet. Commits are not signed as a rule (`git log --format=%G?` shows it)."
-msgstr ""
+msgstr "**Maven Central을 제외한 자체 서명.** 출처 증명은 GitHub의 것입니다. 프로젝트의 유일한 키는 GPG 릴리스 키([`docs/release-signing-key.asc`](1))이며, Central이 요구하는 대로 Maven Central에 게시하는 파일에 서명합니다([지문과 확인하는 방법](2)). 다른 것은 이 키로 서명하지 않습니다. Terraform Registry에는 프로바이더의 체크섬을 위한 [두 번째 키](3)가 필요하게 되며, 아직 만들지 않았습니다. 커밋에는 원칙적으로 서명하지 않습니다(`git log --format=%G?`로 볼 수 있습니다)."
 
 #: docs/evaluating/supply-chain.md
 msgid "**Reproducible-build verification**, except for the crate and the jars. The registry jobs build the crate and the jars again from the tagged commit and stop if they differ from the release's (the crate: the same archive, or the same files in it); `cargo package` gives the same archive after the sources' timestamps change, and so does the jar build ([checked once, by hand](1)). Nobody has checked it for the C libraries or the wheels."
-msgstr ""
+msgstr "크레이트와 jar를 제외한 **재현 가능한 빌드의 검증.** 레지스트리 작업(job)은 태그가 붙은 커밋에서 크레이트와 jar를 다시 빌드하고, 릴리스의 것과 다르면 멈춥니다(크레이트는 같은 아카이브이거나 그 안의 파일이 같은지 봅니다). `cargo package`는 소스의 타임스탬프가 바뀌어도 같은 아카이브를 만들고, jar 빌드도 마찬가지입니다([한 번 수동으로 확인함](1)). C 라이브러리와 휠에 대해서는 아무도 확인하지 않았습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "**Independent review of the dependencies.** No `cargo vet` or `cargo crev` audits; the check is cargo-deny's advisories and licences."
-msgstr ""
+msgstr "**의존성에 대한 독립적인 검토.** `cargo vet`이나 `cargo crev` 감사는 없으며, 확인하는 것은 cargo-deny의 권고와 라이선스입니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "**An advisory check of the bindings' build tools.** cargo-deny covers Rust. Maven's plugins are pinned in the pom; `hatchling`, pytest, ruff and mypy by version and SHA-256 in the `requirements-*.txt` files; Go needs none. Dependabot proposes their updates, but no job checks them against an advisory database."
-msgstr ""
+msgstr "**바인딩의 빌드 도구에 대한 권고 검사.** cargo-deny는 Rust를 다룹니다. Maven의 플러그인은 pom에, `hatchling`, pytest, ruff, mypy는 `requirements-*.txt` 파일에 버전과 SHA-256으로 고정되어 있으며, Go에는 필요한 것이 없습니다. Dependabot이 업데이트를 제안하지만, 이들을 권고 데이터베이스와 대조하는 작업(job)은 없습니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "Every release has its SBOM but those of the two editor plugins (`vscode` and `jetbrains`) up to 1.2.0; from 1.2.0 on, that of every package in every language ([what a release contains](1)). The notes of a release of 2026-12-24 or later say which files are its SBOMs and what each covers. For a commit that is not released, generate one from the lock file with your own tool (for example CycloneDX's cargo plugin, the one the release workflow uses); it will list the crates of this page."
-msgstr ""
+msgstr "1.2.0까지의 편집기 플러그인 두 개(`vscode`와 `jetbrains`)의 것을 제외한 모든 릴리스에 SBOM이 있으며, 1.2.0부터는 모든 언어의 모든 패키지의 것이 있습니다([릴리스에 들어 있는 것](1)). 2026-12-24 이후의 릴리스 노트에는 어떤 파일이 SBOM이고 각각 무엇을 다루는지 적혀 있습니다. 릴리스하지 않은 커밋이라면 직접 쓰는 도구(예를 들어 릴리스 워크플로가 사용하는 CycloneDX의 cargo 플러그인)로 잠금 파일에서 생성하세요. 이 페이지의 크레이트가 나열됩니다."
 
 #: docs/evaluating/audits.md
 msgid "Preparing an audit"
-msgstr ""
+msgstr "감사 준비하기"
 
 #: docs/evaluating/audits.md
 msgid "For whoever has to show an auditor how a system with KMIPKit meets a standard. Each table says what the text asks, what the library gives and what stays with your organisation."
-msgstr ""
+msgstr "KMIPKit이 있는 시스템이 표준을 어떻게 충족하는지 감사인에게 보여 주어야 하는 사람을 위한 페이지입니다. 표마다 규정이 요구하는 것, 라이브러리가 제공하는 것, 조직에 남는 것이 있습니다."
 
 #: docs/evaluating/audits.md
 msgid "**None of these texts certifies a library, and KMIPKit complies with none of them by itself.** They are about an organisation, a system or a product. What is here saves you looking for the evidence: it is no assessment and no legal advice."
-msgstr ""
+msgstr "**이 규정들 중 라이브러리를 인증하는 것은 없으며, KMIPKit은 그 자체로는 어느 것도 준수하지 않습니다.** 이들은 조직, 시스템, 제품에 관한 것입니다. 여기 있는 것은 근거를 찾는 수고를 덜어 줄 뿐이며, 평가도 법률 자문도 아닙니다."
 
 #: docs/evaluating/audits.md
 msgid "In all of them KMIPKit is the same thing: a component of your system, the client that asks a KMS for keys. It is no KMS, no HSM and no service, and no supplier with a contract is behind it."
-msgstr ""
+msgstr "이 모두에서 KMIPKit은 같은 것입니다. 시스템의 구성 요소이며, KMS에 키를 요청하는 클라이언트입니다. KMS도, HSM도, 서비스도 아니며, 계약을 맺은 공급업체가 뒤에 있지도 않습니다."
 
 #: docs/evaluating/audits.md
 msgid "Which texts were read, and which not:"
-msgstr ""
+msgstr "어떤 규정을 읽었고 어떤 것을 읽지 않았는지:"
 
 #: docs/evaluating/audits.md
 msgid "PCI DSS v4.0.1, with no later version found on 2026-12-26"
-msgstr ""
+msgstr "PCI DSS v4.0.1. 2026-12-26에 더 나중의 버전은 찾지 못함"
 
 #: docs/evaluating/audits.md
 msgid "For the [pack of policies](1), on 2026-12-22, in a copy a university publishes. The numbers here are the pack's"
-msgstr ""
+msgstr "[정책 모음](1)을 위해 2026-12-22에 한 대학이 게시한 사본으로 읽음. 여기의 번호는 그 모음의 것임"
 
 #: docs/evaluating/audits.md
 msgid "Implementing Regulation (EU) 2024/2690 (NIS2), annex, points 5, 6 and 9"
-msgstr ""
+msgstr "이행 규정(EU) 2024/2690(NIS2), 부속서, 5, 6, 9항"
 
 #: docs/evaluating/audits.md
 msgid "Yes, at [EUR-Lex](1), 2026-12-26"
-msgstr ""
+msgstr "예, [EUR-Lex](1)에서 2026-12-26에"
 
 #: docs/evaluating/audits.md
 msgid "Delegated Regulation (EU) 2024/1774 (DORA), article 7"
-msgstr ""
+msgstr "위임 규정(EU) 2024/1774(DORA), 7조"
 
 #: docs/evaluating/audits.md
 msgid "ISO/IEC 27001 and 27002:2022"
-msgstr ""
+msgstr "ISO/IEC 27001 및 27002:2022"
 
 #: docs/evaluating/audits.md
 msgid "**No**: they are sold. Only the numbers and subjects of a few controls are used"
-msgstr ""
+msgstr "**아니요**: 판매하는 문서임. 몇몇 통제의 번호와 주제만 사용함"
 
 #: docs/evaluating/audits.md
 msgid "Real Decreto 311/2022 (ENS), annex II"
-msgstr ""
+msgstr "Real Decreto 311/2022(ENS), 부속서 II"
 
 #: docs/evaluating/audits.md
 msgid "Yes, at the [BOE](1)"
-msgstr ""
+msgstr "예, [BOE](1)에서"
 
 #: docs/evaluating/audits.md
 msgid "Guide CCN-STIC 807"
-msgstr ""
+msgstr "CCN-STIC 807 가이드"
 
 #: docs/evaluating/audits.md
 msgid "**Not whole**, and not its edition of November 2026: [what the pack had of it](1)"
-msgstr ""
+msgstr "**전부는 아니며**, 2026년 11월 판도 아님: [모음에 들어 있던 것](1)"
 
 #: docs/evaluating/audits.md
 msgid "Regulation (EU) 2024/2847 (Cyber Resilience Act)"
-msgstr ""
+msgstr "규정(EU) 2024/2847(사이버 복원력법, Cyber Resilience Act)"
 
 #: docs/evaluating/audits.md
 msgid "Two pages of the Commission, and its guidance C(2026) 5252 of 27 July 2026 in a [transcription](1), section on open source. Not the regulation"
-msgstr ""
+msgstr "집행위원회의 페이지 두 개와, 2026년 7월 27일의 지침 C(2026) 5252를 [옮겨 적은 것](1) 중 오픈 소스에 관한 절. 규정 자체는 읽지 않음"
 
 #: docs/evaluating/audits.md
 msgid "FIPS 140 has [its own page](1), and so have the [TLS settings for CNSA 2.0, the European ACM, the BSI and ANSSI](2)."
-msgstr ""
+msgstr "FIPS 140에는 [자체 페이지](1)가 있고, [CNSA 2.0, 유럽의 ACM, BSI, ANSSI를 위한 TLS 설정](2)에도 있습니다."
 
 #: docs/evaluating/audits.md
 msgid "The evidence it can give you"
-msgstr ""
+msgstr "라이브러리가 줄 수 있는 근거"
 
 #: docs/evaluating/audits.md
 msgid "Evidence"
-msgstr ""
+msgstr "근거"
 
 #: docs/evaluating/audits.md
 msgid "What it does not"
-msgstr ""
+msgstr "보여 주지 않는 것"
 
 #: docs/evaluating/audits.md
 msgid "[The log](1) and [the trace](2)"
-msgstr ""
+msgstr "[로그](1)와 [트레이스](2)"
 
 #: docs/evaluating/audits.md
 msgid "Each connection, call and failure, without secrets. Off by default"
-msgstr ""
+msgstr "시크릿 없이, 연결, 호출, 실패마다. 기본적으로 꺼져 있음"
 
 #: docs/evaluating/audits.md
 msgid "Who did it: that is in the audit log of the KMS. They are not protected from changes"
-msgstr ""
+msgstr "누가 했는지: 이것은 KMS의 감사 로그에 있음. 변경으로부터 보호되지 않음"
 
 #: docs/evaluating/audits.md
 msgid "How many calls of each operation, how long, which fail and why"
-msgstr ""
+msgstr "작업마다 호출이 몇 번인지, 얼마나 걸리는지, 어떤 것이 왜 실패하는지"
 
 #: docs/evaluating/audits.md
 msgid "The TLS details of a client ([configuration](1))"
-msgstr ""
+msgstr "클라이언트의 TLS 세부 정보([구성](1))"
 
 #: docs/evaluating/audits.md
 msgid "The version, the suite and the group of a connection"
-msgstr ""
+msgstr "연결의 버전, 스위트, 그룹"
 
 #: docs/evaluating/audits.md
 msgid "The signature; other connections of your system"
-msgstr ""
+msgstr "서명. 시스템의 다른 연결"
 
 #: docs/evaluating/audits.md
 msgid "[The inventory](1)"
-msgstr ""
+msgstr "[인벤토리](1)"
 
 #: docs/evaluating/audits.md
 msgid "The keys of a KMS that the client may see, their state, and what your policies say of each"
-msgstr ""
+msgstr "클라이언트가 볼 수 있는 KMS의 키, 그 상태, 그리고 정책이 각각에 대해 말하는 것"
 
 #: docs/evaluating/audits.md
 msgid "Keys anywhere else"
-msgstr ""
+msgstr "다른 곳에 있는 키"
 
 #: docs/evaluating/audits.md
 msgid "The same, [as a CBOM](1)"
-msgstr ""
+msgstr "같은 것, [CBOM으로](1)"
 
 #: docs/evaluating/audits.md
 msgid "Those keys, and [the certificates](1), in CycloneDX"
-msgstr ""
+msgstr "그 키와 [인증서](1), CycloneDX 형식"
 
 #: docs/evaluating/audits.md
 msgid "The cryptography of your program"
-msgstr ""
+msgstr "프로그램의 암호"
 
 #: docs/evaluating/audits.md
 msgid "[The SBOM of each release](1)"
-msgstr ""
+msgstr "[릴리스마다의 SBOM](1)"
 
 #: docs/evaluating/audits.md
 msgid "What is in the file you use, in CycloneDX"
-msgstr ""
+msgstr "사용하는 파일에 무엇이 들어 있는지, CycloneDX 형식"
 
 #: docs/evaluating/audits.md
 msgid "Your other components"
-msgstr ""
+msgstr "다른 구성 요소"
 
 #: docs/evaluating/audits.md
 msgid "[The provenance of each file](1)"
-msgstr ""
+msgstr "[파일마다의 출처 증명](1)"
 
 #: docs/evaluating/audits.md
 msgid "Which run of which workflow built it; [SLSA Build L2](1), by the project's own reading"
-msgstr ""
+msgstr "어떤 워크플로의 어떤 실행이 빌드했는지. 프로젝트 자체의 판단으로는 [SLSA Build L2](1)"
 
 #: docs/evaluating/audits.md
 msgid "That the code is right. npm and Go [are apart](1)"
-msgstr ""
+msgstr "코드가 올바르다는 것. npm과 Go는 [별도임](1)"
 
 #: docs/evaluating/audits.md
 msgid "PCI DSS v4.0.1"
-msgstr ""
+msgstr "PCI DSS v4.0.1"
 
 #: docs/evaluating/audits.md
 msgid "Requirement"
-msgstr ""
+msgstr "요구 사항"
 
 #: docs/evaluating/audits.md
 msgid "What the library gives"
-msgstr ""
+msgstr "라이브러리가 제공하는 것"
 
 #: docs/evaluating/audits.md
 msgid "What stays with you"
-msgstr ""
+msgstr "조직에 남는 것"
 
 #: docs/evaluating/audits.md
 msgid "3.5.1.1, hashes of card numbers are keyed"
-msgstr ""
+msgstr "3.5.1.1, 카드 번호의 해시에 키를 사용함"
 
 #: docs/evaluating/audits.md
 msgid "[Blind indexes](1): HMAC-SHA-256 with a key of 256 bits that the KMS protects"
-msgstr ""
+msgstr "[블라인드 인덱스](1): KMS가 보호하는 256비트 키를 쓰는 HMAC-SHA-256"
 
 #: docs/evaluating/audits.md
 msgid "Whether you need one at all; the management of that key"
-msgstr ""
+msgstr "애초에 필요한지. 그 키의 관리"
 
 #: docs/evaluating/audits.md
 msgid "3.6.1, 3.6.1.2, how keys are protected and in which form they are stored"
-msgstr ""
+msgstr "3.6.1, 3.6.1.2, 키를 어떻게 보호하고 어떤 형태로 저장하는지"
 
 #: docs/evaluating/audits.md
 msgid "[Envelope encryption](1): next to the data there is only a data key wrapped by an AES key of the KMS. The rule `wrapping-keys-256` of the [pack](2)"
-msgstr ""
+msgstr "[봉투 암호화](1): 데이터 옆에는 KMS의 AES 키로 래핑한 데이터 키만 있음. [모음](2)의 `wrapping-keys-256` 규칙"
 
 #: docs/evaluating/audits.md
 msgid "Where the KMS keeps its keys, and who has access (3.6.1.3)"
-msgstr ""
+msgstr "KMS가 키를 어디에 보관하는지, 누가 접근할 수 있는지(3.6.1.3)"
 
 #: docs/evaluating/audits.md
 msgid "3.7.1, 3.7.4, 3.7.5, strong keys, cryptoperiods, replacement"
-msgstr ""
+msgstr "3.7.1, 3.7.4, 3.7.5, 강한 키, 암호 기간, 교체"
 
 #: docs/evaluating/audits.md
 msgid "[Policies](1) that refuse a weak key and give each a period; rotation; the [inventory](2) says which are due"
-msgstr ""
+msgstr "약한 키를 거부하고 키마다 기간을 정하는 [정책](1). 교체. 어떤 것이 기한이 되었는지 알려 주는 [인벤토리](2)"
 
 #: docs/evaluating/audits.md
 msgid "The periods and their reasons; what is done with a compromised key"
-msgstr ""
+msgstr "기간과 그 이유. 침해된 키에 대해 무엇을 하는지"
 
 #: docs/evaluating/audits.md
 msgid "3.7.2, 3.7.3, 3.7.6 to 3.7.8, distribution, storage, custodians"
-msgstr ""
+msgstr "3.7.2, 3.7.3, 3.7.6부터 3.7.8까지, 배포, 저장, 관리인"
 
 #: docs/evaluating/audits.md
 msgid "All of it"
-msgstr ""
+msgstr "전부"
 
 #: docs/evaluating/audits.md
 msgid "4.2.1, strong cryptography in transit"
-msgstr ""
+msgstr "4.2.1, 전송 중의 강력한 암호"
 
 #: docs/evaluating/audits.md
 msgid "TLS 1.2 or later, with the server's certificate checked, by default ([configuration](1)); [settings for a list of algorithms](2)"
-msgstr ""
+msgstr "기본적으로 서버의 인증서를 확인하는 TLS 1.2 이상([구성](1)). [알고리즘 목록을 위한 설정](2)"
 
 #: docs/evaluating/audits.md
 msgid "Your own networks; not turning the check off"
-msgstr ""
+msgstr "자체 네트워크. 검증을 끄지 않는 것"
 
 #: docs/evaluating/audits.md
 msgid "6.3.2, an inventory of the components of your software"
-msgstr ""
+msgstr "6.3.2, 소프트웨어 구성 요소의 인벤토리"
 
 #: docs/evaluating/audits.md
 msgid "The [SBOM](1) of each release"
-msgstr ""
+msgstr "릴리스마다의 [SBOM](1)"
 
 #: docs/evaluating/audits.md
 msgid "The inventory, with the rest"
-msgstr ""
+msgstr "나머지까지 포함한 인벤토리"
 
 #: docs/evaluating/audits.md
 msgid "12.3.3, review of the cryptography in use"
-msgstr ""
+msgstr "12.3.3, 사용 중인 암호의 검토"
 
 #: docs/evaluating/audits.md
 msgid "What TLS agreed on in a connection (`client.tls_details()`, [configuration](1)); the inventory of keys as a CycloneDX CBOM ([how](2))"
-msgstr ""
+msgstr "연결에서 TLS가 협상한 것(`client.tls_details()`, [구성](1)). CycloneDX CBOM으로 된 키의 인벤토리([방법](2))"
 
 #: docs/evaluating/audits.md
 msgid "The inventory of suites and protocols, and its review every 12 months"
-msgstr ""
+msgstr "스위트와 프로토콜의 인벤토리, 그리고 12개월마다의 검토"
 
 #: docs/evaluating/audits.md
 msgid "NIS2: Implementing Regulation (EU) 2024/2690"
-msgstr ""
+msgstr "NIS2: 이행 규정(EU) 2024/2690"
 
 #: docs/evaluating/audits.md
 msgid "It binds the kinds of provider its article 1 names (cloud, DNS, managed services, trust services and others). Point 9 of its annex is cryptography; 5 and 6 are suppliers, and buying and developing systems."
-msgstr ""
+msgstr "1조에 나오는 종류의 제공업체(클라우드, DNS, 관리형 서비스, 신뢰 서비스 등)에 구속력이 있습니다. 부속서의 9항은 암호이고, 5항과 6항은 공급업체, 그리고 시스템의 구매와 개발입니다."
 
 #: docs/evaluating/audits.md
 msgid "5.1 and 6.1, the security of what you take from suppliers"
-msgstr ""
+msgstr "5.1과 6.1, 공급업체에서 받는 것의 보안"
 
 #: docs/evaluating/audits.md
 msgid "The answers of [this section](1), the SBOM and the provenance"
-msgstr ""
+msgstr "[이 절](1)의 답, SBOM, 출처 증명"
 
 #: docs/evaluating/audits.md
 msgid "The judgement, and the risk of [one maintainer and no contract](1)"
-msgstr ""
+msgstr "판단, 그리고 [관리자가 한 명이고 계약이 없는 것](1)의 위험"
 
 #: docs/evaluating/audits.md
 msgid "9.1, a policy and procedures of cryptography"
-msgstr ""
+msgstr "9.1, 암호에 관한 정책과 절차"
 
 #: docs/evaluating/audits.md
 msgid "[Policies as files](1), which can be signed, reviewed and kept in Git"
-msgstr ""
+msgstr "서명하고, 검토하고, Git에 보관할 수 있는 [파일로 된 정책](1)"
 
 #: docs/evaluating/audits.md
 msgid "Writing the policy, and approving it"
-msgstr ""
+msgstr "정책을 작성하고 승인하는 것"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (a) and (b), strength, algorithms and protocols by the class of the asset, with cryptographic agility where appropriate"
-msgstr ""
+msgstr "9.2 (a)와 (b), 자산의 등급에 따른 강도, 알고리즘, 프로토콜. 적절한 경우 암호 민첩성 포함"
 
 #: docs/evaluating/audits.md
 msgid "Rules by the name and the use of the key; [replacing an algorithm](1) without changing the program"
-msgstr ""
+msgstr "키의 이름과 용도에 따른 규칙. 프로그램을 바꾸지 않고 [알고리즘을 대체하는 것](1)"
 
 #: docs/evaluating/audits.md
 msgid "The classification, and the algorithms you approve"
-msgstr ""
+msgstr "분류, 그리고 승인하는 알고리즘"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (i), (v), (vii), (x), keys generated, changed, revoked, destroyed"
-msgstr ""
+msgstr "9.2 (c) (i), (v), (vii), (x), 키의 생성, 변경, 폐기, 파기"
 
 #: docs/evaluating/audits.md
 msgid "*Create*, *Re-key*, *Revoke* and *Destroy* of KMIP ([operations](1)); [rotation](2)"
-msgstr ""
+msgstr "KMIP의 *Create*, *Re-key*, *Revoke*, *Destroy*([작업](1)). [교체](2)"
 
 #: docs/evaluating/audits.md
 msgid "When, and who may"
-msgstr ""
+msgstr "언제 하는지, 누가 할 수 있는지"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (ii), certificates of public keys"
-msgstr ""
+msgstr "9.2 (c) (ii), 공개 키의 인증서"
 
 #: docs/evaluating/audits.md
 msgid "*Certify*; [which end soon, and their renewal](1)"
-msgstr ""
+msgstr "*Certify*. [곧 만료되는 것과 그 갱신](1)"
 
 #: docs/evaluating/audits.md
 msgid "The authority"
-msgstr ""
+msgstr "인증 기관"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (iii), (iv), distribution and storage"
-msgstr ""
+msgstr "9.2 (c) (iii), (iv), 배포와 저장"
 
 #: docs/evaluating/audits.md
 msgid "Mutual TLS with the KMS; [what is erased from memory](1)"
-msgstr ""
+msgstr "KMS와의 상호 TLS. [메모리에서 지우는 것](1)"
 
 #: docs/evaluating/audits.md
 msgid "The access rules of the KMS"
-msgstr ""
+msgstr "KMS의 접근 규칙"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (vi), (viii), (ix), compromised keys, recovery, backup"
-msgstr ""
+msgstr "9.2 (c) (vi), (viii), (ix), 침해된 키, 복구, 백업"
 
 #: docs/evaluating/audits.md
 msgid "*Revoke* with the reason *Key Compromise*; [moving the keys to another server](1)"
-msgstr ""
+msgstr "사유가 *Key Compromise*인 *Revoke*. [키를 다른 서버로 옮기기](1)"
 
 #: docs/evaluating/audits.md
 msgid "The backup of the KMS and the procedure"
-msgstr ""
+msgstr "KMS의 백업과 절차"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (xi), logging and auditing"
-msgstr ""
+msgstr "9.2 (c) (xi), 로깅과 감사"
 
 #: docs/evaluating/audits.md
 msgid "[Metrics and traces](1) and logs without secrets, of the client"
-msgstr ""
+msgstr "클라이언트의, 시크릿 없는 [메트릭과 트레이스](1)와 로그"
 
 #: docs/evaluating/audits.md
 msgid "The audit log of the KMS, which is the one that counts"
-msgstr ""
+msgstr "기준이 되는 KMS의 감사 로그"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (xii), dates of activation and deactivation"
-msgstr ""
+msgstr "9.2 (c) (xii), 활성화와 비활성화 날짜"
 
 #: docs/evaluating/audits.md
 msgid "*Activation Date* and *Deactivation Date*, which your program gives to the key; `rotate_every` in a [policy](1)"
-msgstr ""
+msgstr "프로그램이 키에 지정하는 *Activation Date*와 *Deactivation Date*. [정책](1)의 `rotate_every`"
 
 #: docs/evaluating/audits.md
 msgid "That the KMS enforces them: try it"
-msgstr ""
+msgstr "KMS가 이를 강제하는 것: 시험해 보세요"
 
 #: docs/evaluating/audits.md
 msgid "9.3, review of the policy"
-msgstr ""
+msgstr "9.3, 정책의 검토"
 
 #: docs/evaluating/audits.md
 msgid "Policies with a version, and which one each key was made under ([how](1))"
-msgstr ""
+msgstr "버전이 있는 정책, 그리고 키마다 어느 정책에 따라 만들었는지([방법](1))"
 
 #: docs/evaluating/audits.md
 msgid "The review"
-msgstr ""
+msgstr "검토"
 
 #: docs/evaluating/audits.md
 msgid "DORA: Delegated Regulation (EU) 2024/1774, article 7"
-msgstr ""
+msgstr "DORA: 위임 규정(EU) 2024/1774, 7조"
 
 #: docs/evaluating/audits.md
 msgid "It binds financial entities. Article 6 asks for the policy of encryption that this one is part of."
-msgstr ""
+msgstr "금융 기관에 구속력이 있습니다. 6조는 이것이 일부를 이루는 암호화 정책을 요구합니다."
 
 #: docs/evaluating/audits.md
 msgid "Paragraph"
-msgstr ""
+msgstr "항"
 
 #: docs/evaluating/audits.md
 msgid "1, keys managed through their whole life"
-msgstr ""
+msgstr "1, 수명 주기 전체에 걸친 키 관리"
 
 #: docs/evaluating/audits.md
 msgid "The operations of KMIP and [rotation](1)"
-msgstr ""
+msgstr "KMIP의 작업과 [교체](1)"
 
 #: docs/evaluating/audits.md
 msgid "The policy"
-msgstr ""
+msgstr "정책"
 
 #: docs/evaluating/audits.md
 msgid "2, controls against loss, misuse and exposure"
-msgstr ""
+msgstr "2, 분실, 오용, 노출에 대한 통제"
 
 #: docs/evaluating/audits.md
 msgid "A key used for its data need not leave the KMS; [envelope encryption](1); policies that refuse a request before it leaves"
-msgstr ""
+msgstr "데이터에 사용하는 키가 KMS를 벗어날 필요가 없음. [봉투 암호화](1). 요청이 나가기 전에 거부하는 정책"
 
 #: docs/evaluating/audits.md
 msgid "The KMS, its access rules and its backup"
-msgstr ""
+msgstr "KMS, 그 접근 규칙, 백업"
 
 #: docs/evaluating/audits.md
 msgid "3, replacing keys lost, compromised or damaged"
-msgstr ""
+msgstr "3, 분실, 침해, 손상된 키의 대체"
 
 #: docs/evaluating/audits.md
 msgid "[Replacing a key](1) and [encrypting again](2) what it protected"
-msgstr ""
+msgstr "[키 대체하기](1)와, 그 키가 보호하던 것을 [다시 암호화하기](2)"
 
 #: docs/evaluating/audits.md
 msgid "The method, tried before it is needed"
-msgstr ""
+msgstr "필요해지기 전에 시험해 둔 방법"
 
 #: docs/evaluating/audits.md
 msgid "4, a register of certificates and of the devices that store them"
-msgstr ""
+msgstr "4, 인증서와 이를 저장하는 장치의 등록부"
 
 #: docs/evaluating/audits.md
 msgid "`kmipkit certificate expiring`, and the [certificates in the CBOM](1): those of one KMS"
-msgstr ""
+msgstr "`kmipkit certificate expiring`과 [CBOM의 인증서](1): KMS 하나의 것"
 
 #: docs/evaluating/audits.md
 msgid "The register: other certificates, and the devices"
-msgstr ""
+msgstr "등록부: 다른 인증서와 장치"
 
 #: docs/evaluating/audits.md
 msgid "5, certificates renewed in time"
-msgstr ""
+msgstr "5, 제때 갱신하는 인증서"
 
 #: docs/evaluating/audits.md
 msgid "[A warning before the end, and the renewal](1)"
-msgstr ""
+msgstr "[만료 전의 경고와 갱신](1)"
 
 #: docs/evaluating/audits.md
 msgid "Running it, and installing the new one"
-msgstr ""
+msgstr "이를 실행하고 새 인증서를 설치하는 것"
 
 #: docs/evaluating/audits.md
 msgid "ISO/IEC 27001"
-msgstr ""
+msgstr "ISO/IEC 27001"
 
 #: docs/evaluating/audits.md
 msgid "It certifies the management system of an organisation. Its controls are explained in ISO/IEC 27002:2022. The texts were not read, so there is no line by line here: for control 8.24, use of cryptography, compare it yourself with the two tables above, which are about the same matters. What a reviewer usually wants to see:"
-msgstr ""
+msgstr "조직의 관리 체계를 인증합니다. 통제는 ISO/IEC 27002:2022에 설명되어 있습니다. 문서를 읽지 않았으므로 여기에는 줄마다의 비교가 없습니다. 암호의 사용에 관한 통제 8.24는 같은 내용을 다루는 위의 두 표와 직접 비교하세요. 검토자가 보통 보고 싶어 하는 것은 다음과 같습니다:"
 
 #: docs/evaluating/audits.md
 msgid "5.19 to 5.21, suppliers and what they supply"
-msgstr ""
+msgstr "5.19부터 5.21까지, 공급업체와 공급하는 것"
 
 #: docs/evaluating/audits.md
 msgid "The assessment of the supplier"
-msgstr ""
+msgstr "공급업체에 대한 평가"
 
 #: docs/evaluating/audits.md
 msgid "8.24, rules on the use of cryptography, applied"
-msgstr ""
+msgstr "8.24, 적용되는 암호 사용 규칙"
 
 #: docs/evaluating/audits.md
 msgid "[Policies](1), and the [ready ones for some standards](2)"
-msgstr ""
+msgstr "[정책](1)과 [몇몇 표준을 위해 준비된 정책](2)"
 
 #: docs/evaluating/audits.md
 msgid "Your rules"
-msgstr ""
+msgstr "조직의 규칙"
 
 #: docs/evaluating/audits.md
 msgid "8.24, the life of the keys"
-msgstr ""
+msgstr "8.24, 키의 수명 주기"
 
 #: docs/evaluating/audits.md
 msgid "The [inventory](1): each key, its state, its policy, whether it is due"
-msgstr ""
+msgstr "[인벤토리](1): 키마다 그 상태, 정책, 기한이 되었는지"
 
 #: docs/evaluating/audits.md
 msgid "The rest of the keys, outside the KMS"
-msgstr ""
+msgstr "KMS 밖에 있는 나머지 키"
 
 #: docs/evaluating/audits.md
 msgid "ENS (Spain): Real Decreto 311/2022, annex II"
-msgstr ""
+msgstr "ENS(스페인): Real Decreto 311/2022, 부속서 II"
 
 #: docs/evaluating/audits.md
 msgid "op.exp.10, protection of cryptographic keys"
-msgstr ""
+msgstr "op.exp.10, 암호 키의 보호"
 
 #: docs/evaluating/audits.md
 msgid "The [ENS pack](1); keys that stay in the KMS"
-msgstr ""
+msgstr "[ENS 모음](1). KMS에 머무는 키"
 
 #: docs/evaluating/audits.md
 msgid "The KMS, and the procedures of the life of the keys"
-msgstr ""
+msgstr "KMS, 그리고 키의 수명 주기에 관한 절차"
 
 #: docs/evaluating/audits.md
 msgid "mp.com.2, mp.com.3, protected communications"
-msgstr ""
+msgstr "mp.com.2, mp.com.3, 보호되는 통신"
 
 #: docs/evaluating/audits.md
 msgid "Mutual TLS; [suites, groups and signatures can be set](1), and [revocation lists given](2)"
-msgstr ""
+msgstr "상호 TLS. [스위트, 그룹, 서명을 설정할 수 있고](1), [폐기 목록을 지정할 수 있음](2)"
 
 #: docs/evaluating/audits.md
 msgid "The algorithms that CCN-STIC 807 authorises for your category: read the guide"
-msgstr ""
+msgstr "CCN-STIC 807이 해당 범주에 허가하는 알고리즘: 가이드를 읽으세요"
 
 #: docs/evaluating/audits.md
 msgid "mp.si.2, encrypted media"
-msgstr ""
+msgstr "mp.si.2, 암호화된 매체"
 
 #: docs/evaluating/audits.md
 msgid "[Envelope encryption](1) of files"
-msgstr ""
+msgstr "파일의 [봉투 암호화](1)"
 
 #: docs/evaluating/audits.md
 msgid "Which media; the category"
-msgstr ""
+msgstr "어떤 매체인지. 범주"
 
 #: docs/evaluating/audits.md
 msgid "[Signing with a key of the KMS](1)"
-msgstr ""
+msgstr "[KMS의 키로 서명하기](1)"
 
 #: docs/evaluating/audits.md
 msgid "The certificate, the format, and whether the signature has to be qualified"
-msgstr ""
+msgstr "인증서, 형식, 그리고 서명이 적격 서명이어야 하는지"
 
 #: docs/evaluating/audits.md
 msgid "op.pl.5, certified components (categories MEDIA and ALTA)"
-msgstr ""
+msgstr "op.pl.5, 인증된 구성 요소(MEDIA와 ALTA 범주)"
 
 #: docs/evaluating/audits.md
 msgid "**Nothing**: KMIPKit is not in the CPSTIC catalogue and has no certification"
-msgstr ""
+msgstr "**없음**: KMIPKit은 CPSTIC 카탈로그에 없으며 어떤 인증도 받지 않았음"
 
 #: docs/evaluating/audits.md
 msgid "Whether your system needs one here, and which"
-msgstr ""
+msgstr "시스템의 이 자리에 인증된 것이 필요한지, 어떤 것이 필요한지"
 
 #: docs/evaluating/audits.md
 msgid "The Cyber Resilience Act"
-msgstr ""
+msgstr "사이버 복원력법(Cyber Resilience Act)"
 
 #: docs/evaluating/audits.md
 msgid "This is not legal advice. Have a lawyer confirm what matters to you."
-msgstr ""
+msgstr "이것은 법률 자문이 아닙니다. 중요한 내용은 변호사에게 확인받으세요."
 
 #: docs/evaluating/audits.md
 msgid "What the Commission's pages and its guidance say, read on 2026-12-26 (the numbers are paragraphs of the guidance):"
-msgstr ""
+msgstr "2026-12-26에 읽은 집행위원회의 페이지와 지침이 말하는 것입니다(숫자는 지침의 단락 번호입니다):"
 
 #: docs/evaluating/audits.md
 msgid "Manufacturers of products with digital elements report exploited vulnerabilities and severe incidents since 11 September 2026; the stewards of open-source software, from 11 December 2027 ([reporting](1))."
-msgstr ""
+msgstr "디지털 요소가 있는 제품의 제조업체는 2026년 9월 11일부터 악용된 취약점과 심각한 사고를 보고하며, 오픈 소스 소프트웨어의 관리 주체(steward)는 2027년 12월 11일부터 보고합니다([보고](1))."
 
 #: docs/evaluating/audits.md
 msgid "Free and open-source software is covered when it is made available on the market, in a commercial activity; one that its maker does not monetise is not considered commercial (42, 43). A steward is a legal person (70, 71; [open source](1))."
-msgstr ""
+msgstr "자유 및 오픈 소스 소프트웨어는 상업 활동에서 시장에 제공될 때 적용 대상입니다. 만든 사람이 수익을 얻지 않는 것은 상업적인 것으로 보지 않습니다(42, 43). 관리 주체는 법인입니다(70, 71, [오픈 소스](1))."
 
 #: docs/evaluating/audits.md
 msgid "Charging for the software makes one its manufacturer (51), and so do donations that work as a price (62). Plain donations do not (61)."
-msgstr ""
+msgstr "소프트웨어에 요금을 받으면 그 제조업체가 되며(51), 가격처럼 작용하는 기부도 마찬가지입니다(62). 단순한 기부는 그렇지 않습니다(61)."
 
 #: docs/evaluating/audits.md
 msgid "A manufacturer that puts free software in its product answers for that product, and owes due diligence on the component (88, on article 13(5))."
-msgstr ""
+msgstr "자유 소프트웨어를 제품에 넣는 제조업체는 그 제품에 책임을 지며, 그 구성 요소에 대해 상당한 주의를 기울일 의무가 있습니다(88, 13조 5항에 관하여)."
 
 #: docs/evaluating/audits.md
 msgid "**What this project understands of itself**, as it is today: it is neither a manufacturer nor a steward under the regulation, and so it gives no declaration of conformity and no CE marking. The reasons:"
-msgstr ""
+msgstr "현재 상태에서 **이 프로젝트가 스스로를 이해하는 바**는 이렇습니다. 이 규정에 따른 제조업체도 관리 주체도 아니며, 따라서 적합성 선언도 CE 표시도 하지 않습니다. 이유는 다음과 같습니다:"
 
 #: docs/evaluating/audits.md
 msgid "Software under the Apache License 2.0, published by an individual, at no charge ([governance](1), [licensing](2))."
-msgstr ""
+msgstr "개인이 무료로 게시하는, Apache License 2.0의 소프트웨어입니다([거버넌스](1), [라이선스](2))."
 
 #: docs/evaluating/audits.md
 msgid "With no support contract, paid version or company behind it ([support](1))."
-msgstr ""
+msgstr "뒤에 지원 계약도, 유료 버전도, 회사도 없습니다([지원](1))."
 
 #: docs/evaluating/audits.md
 msgid "Nobody outside the project has confirmed that reading. It would have to be looked at again if the project charged for anything, or if a company or a foundation took it over."
-msgstr ""
+msgstr "프로젝트 밖의 누구도 이 해석을 확인하지 않았습니다. 프로젝트가 무엇에든 요금을 받거나, 회사나 재단이 이를 넘겨받으면 다시 검토해야 합니다."
 
 #: docs/evaluating/audits.md
 msgid "If you put it in a product of yours, the due diligence is yours. These are what your own file may ask for:"
-msgstr ""
+msgstr "자신의 제품에 넣는다면 상당한 주의를 기울일 의무는 넣는 쪽에 있습니다. 직접 갖추어야 할 문서에서 요구할 수 있는 것은 다음과 같습니다:"
 
 #: docs/evaluating/audits.md
 msgid "Asked"
-msgstr ""
+msgstr "요구하는 것"
 
 #: docs/evaluating/audits.md
 msgid "The components"
-msgstr ""
+msgstr "구성 요소"
 
 #: docs/evaluating/audits.md
 msgid "The [SBOM](1) of each release, in CycloneDX"
-msgstr ""
+msgstr "CycloneDX 형식으로 된 릴리스마다의 [SBOM](1)"
 
 #: docs/evaluating/audits.md
 msgid "Where the files come from"
-msgstr ""
+msgstr "파일이 어디에서 오는지"
 
 #: docs/evaluating/audits.md
 msgid "Checksums and a provenance attestation of each ([how to check](1))"
-msgstr ""
+msgstr "파일마다의 체크섬과 출처 증명([확인하는 방법](1))"
 
 #: docs/evaluating/audits.md
 msgid "How a vulnerability is reported, and which versions get fixes"
-msgstr ""
+msgstr "취약점을 어떻게 신고하고, 어떤 버전을 수정하는지"
 
 #: docs/evaluating/audits.md
 msgid "[`SECURITY.md`](1). It promises no time of answer"
-msgstr ""
+msgstr "[`SECURITY.md`](1). 응답 시간은 약속하지 않음"
 
 #: docs/evaluating/audits.md
 msgid "What is known to be missing"
-msgstr ""
+msgstr "없다고 알려진 것"
 
 #: docs/evaluating/audits.md
 msgid "[Known gaps](1)"
-msgstr ""
+msgstr "[알려진 부족한 점](1)"
