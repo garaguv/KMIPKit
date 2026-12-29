@@ -1543,67 +1543,67 @@ msgstr "`client.sendOperation` принимает номер операции KM
 
 #: docs/node/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `InvalidRequest`, and nothing is sent. `AsyncPool.sendOperation` does it in a pool, and `Batch.addOperation` in a batch, whose answer `BatchResults.get` gives."
-msgstr ""
+msgstr "Поля отправляются такими, какими они переданы: библиотека не проверяет ни одного, а что с ними не так, говорит сервер. Остальное — как в собственном запросе операции: учётные данные, хук запросов, отправляется ли он снова и что ответ относится к объекту, который называет полезная нагрузка. Операция, которой нет в версии KMIP соединения, и число, которое не относится ни к одной операции, — это `InvalidRequest`, и ничего не отправляется. В пуле это делает `AsyncPool.sendOperation`, а в батче — `Batch.addOperation`, ответ которой даёт `BatchResults.get`."
 
 #: docs/node/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.exchangeTimeoutMs` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.exchange` does it in a pool."
-msgstr ""
+msgstr "**Учётные данные клиента не добавляются**: в сообщении должны быть собственные, или сервер должен узнавать клиента по сертификату. Сообщение отправляется как есть, и ответ не оценивается: отказ сервера — такой же ответ, как любой другой, а не исключение. То, что относится к соединению, действует: ограничения размера, ограничения по времени (для этого сообщения — `Call.exchangeTimeoutMs`), кодировка (соединение в JSON или XML переводит оба сообщения), повторное открытие после потери и трассировка. Сообщение, которое могло дойти до сервера, никогда не отправляется снова. [Хуку запросов](1) его показывают, и он пропускает его или отклоняет. В пуле это делает `AsyncPool.exchange`."
 
 #: docs/node/requests.md
 msgid "Over a [transport](1) that sends nothing, every request can be checked and shown in any version: for tests, and to see what a request will look like before a server is at hand."
-msgstr ""
+msgstr "Поверх [транспорта](1), который ничего не отправляет, можно проверить и показать любой запрос в любой версии: для тестов и чтобы увидеть, как будет выглядеть запрос, пока сервера под рукой нет."
 
 #: docs/node/shortcuts.md
 msgid "The operations used most have a method that takes what they need first, in the order of the Rust library, and everything else by name. What each fills in is the same in every language ([shortcuts.md](1)), so a program in one can be read by who knows another."
-msgstr ""
+msgstr "У самых используемых операций есть метод, который принимает то, что им нужно, первым, в порядке библиотеки Rust, а всё остальное — по имени. Что подставляет каждый, одинаково на каждом языке ([shortcuts.md](1)), поэтому программу на одном может прочитать тот, кто знает другой."
 
 #: docs/node/shortcuts.md
 msgid "`Client` and `AsyncPool` have these methods, and so does `Batch`, where each adds its request and gives its receipt. A `Pool` lends clients, which have them."
-msgstr ""
+msgstr "Эти методы есть у `Client` и `AsyncPool`, а также у `Batch`, где каждый добавляет свой запрос и даёт его квитанцию. `Pool` выдаёт клиентов, у которых они есть."
 
 #: docs/node/shortcuts.md
 msgid "The methods"
-msgstr ""
+msgstr "Методы"
 
 #: docs/node/shortcuts.md
 msgid "the same, AES"
-msgstr ""
+msgstr "то же, AES"
 
 #: docs/node/shortcuts.md
 msgid "*Locate*. A `name` of `null` or `undefined` is none, and finds every object"
-msgstr ""
+msgstr "*Locate*. `name`, равное `null` или `undefined`, — это без имени, и находятся все объекты"
 
 #: docs/node/shortcuts.md
 msgid "*Get*, *Get Attributes*"
-msgstr ""
+msgstr "*Get*, *Get Attributes*"
 
 #: docs/node/shortcuts.md
 msgid "*Activate*, *Destroy*"
-msgstr ""
+msgstr "*Activate*, *Destroy*"
 
 #: docs/node/shortcuts.md
 msgid "*Set Attribute*, *Modify Attribute*"
-msgstr ""
+msgstr "*Set Attribute*, *Modify Attribute*"
 
 #: docs/node/shortcuts.md
 msgid "`deleteAttribute(key, Tag.CONTACT_INFORMATION)`: a tag, the name of a vendor attribute (`[vendor, name]`), or an *Attribute Reference* item"
-msgstr ""
+msgstr "`deleteAttribute(key, Tag.CONTACT_INFORMATION)`: тег, имя атрибута производителя (`[vendor, name]`) или элемент *Attribute Reference*"
 
 #: docs/node/shortcuts.md
 msgid "*Re-key*, *Re-key Key Pair*"
-msgstr ""
+msgstr "*Re-key*, *Re-key Key Pair*"
 
 #: docs/node/shortcuts.md
 msgid "*MAC*, *MAC Verify*"
-msgstr ""
+msgstr "*MAC*, *MAC Verify*"
 
 #: docs/node/shortcuts.md
 msgid "The other operations take only the object with their fields: `client.check({ uniqueIdentifier: key })` ([every operation](1))."
-msgstr ""
+msgstr "Остальные операции принимают только объект со своими полями: `client.check({ uniqueIdentifier: key })` ([все операции](1))."
 
 #: docs/node/shortcuts.md
 msgid "What Rust says with a method"
-msgstr ""
+msgstr "Что Rust говорит методом"
 
 #: docs/node/shortcuts.md
 msgid "`name: ['signing', 'verifying']`; one name for both is a `TypeError`: in KMIP a name is of one object only"
@@ -1611,11 +1611,11 @@ msgstr "`name: ['signing', 'verifying']`; одно имя на оба — это
 
 #: docs/node/shortcuts.md
 msgid "the same as `.name`"
-msgstr ""
+msgstr "то же, что `.name`"
 
 #: docs/node/shortcuts.md
 msgid "`attributes`; `commonAttributes`, `privateKeyAttributes`, `publicKeyAttributes` for a pair"
-msgstr ""
+msgstr "`attributes`; для пары — `commonAttributes`, `privateKeyAttributes`, `publicKeyAttributes`"
 
 #: docs/node/shortcuts.md
 msgid "`attributes: new Attributes().addVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
@@ -1627,239 +1627,239 @@ msgstr "`keyWrappingSpecification` ([ключи](1))"
 
 #: docs/node/shortcuts.md
 msgid "the cryptographic ones"
-msgstr ""
+msgstr "криптографические"
 
 #: docs/node/shortcuts.md
 msgid "`.asynchronous(indicator)`, `.extension_field(item)`, a setting"
-msgstr ""
+msgstr "`.asynchronous(indicator)`, `.extension_field(item)`, настройка"
 
 #: docs/node/shortcuts.md
 msgid "the method itself"
-msgstr ""
+msgstr "сам метод"
 
 #: docs/node/shortcuts.md
 msgid "the function: `createAesKeyRequest(256, { name: 'k' })`"
-msgstr ""
+msgstr "функция: `createAesKeyRequest(256, { name: 'k' })`"
 
 #: docs/node/shortcuts.md
 msgid "The tables are in [shortcuts.md](1). What is particular to Node.js:"
-msgstr ""
+msgstr "Таблицы — в [shortcuts.md](1). Что особенного в Node.js:"
 
 #: docs/node/shortcuts.md
 msgid "**The attributes given are not changed.** When the shortcut adds something (`name`, `usage`, the algorithm), the request gets a new list: its own first, then a copy of those given."
-msgstr ""
+msgstr "**Переданные атрибуты не меняются.** Если краткий вызов что-то добавляет (`name`, `usage`, алгоритм), запрос получает новый список: сначала его собственные, затем копия переданных."
 
 #: docs/node/shortcuts.md
 msgid "**`createKeyPair`** starts its `commonAttributes` with the algorithm and the length. A pair without them is `client.send(new CreateKeyPairRequest({ commonAttributes }))`."
-msgstr ""
+msgstr "**`createKeyPair`** начинает `commonAttributes` с алгоритма и длины. Пара без них — это `client.send(new CreateKeyPairRequest({ commonAttributes }))`."
 
 #: docs/node/shortcuts.md
 msgid "**`register(object)`** reads the *Object Type* from the object; `objectType` says it for an object the library does not know."
-msgstr ""
+msgstr "**`register(object)`** читает *Object Type* из объекта; для объекта, которого библиотека не знает, его говорит `objectType`."
 
 #: docs/node/shortcuts.md
 msgid "The request, without sending it"
-msgstr ""
+msgstr "Запрос, не отправляя его"
 
 #: docs/node/shortcuts.md
 msgid "Each method of the table has a function with the same arguments, named with `Request`, that gives the request it would send: `encryptRequest(key, data)`. It can be sent (`client.send`), checked, shown, kept or added to a batch (`batch.add`). In a batch:"
-msgstr ""
+msgstr "У каждого метода таблицы есть функция с теми же аргументами, с `Request` в имени, которая даёт запрос, который он отправил бы: `encryptRequest(key, data)`. Его можно отправить (`client.send`), проверить, показать, сохранить или добавить в батч (`batch.add`). В батче:"
 
 #: docs/node/shortcuts.md
 msgid "`client.retire(uniqueIdentifier, reason, state?)` is not one request but three, each in a message of its own: *Get Attributes* of the *State*, *Revoke* only if the object is Active, and *Destroy*. In KMIP 3.0, where *Revoke* always makes the object Compromised, it sends *Deactivate* instead unless the reason is a compromise. A `state` that the program knows saves the first request."
-msgstr ""
+msgstr "`client.retire(uniqueIdentifier, reason, state?)` — это не один запрос, а три, каждый в собственном сообщении: *Get Attributes* для *State*, *Revoke*, только если объект Active, и *Destroy*. В KMIP 3.0, где *Revoke* всегда делает объект Compromised, вместо него отправляется *Deactivate*, если только причина — не компрометация. `state`, который знает программа, избавляет от первого запроса."
 
 #: docs/node/shortcuts.md
 msgid "`AsyncPool` has it too. `Batch` does not ([where retire is](1))."
-msgstr ""
+msgstr "Есть он и у `AsyncPool`. У `Batch` — нет ([где есть retire](1))."
 
 #: docs/node/keys.md
 msgid "Part of the [Node.js guide](1). What a program does with the objects of a KMIP server. The programs are [`key-lifecycle.ts`](2), [`wrap-export.ts`](3) and [`certificate.ts`](4); the fragments below use a connected `client` ([connecting](5))."
-msgstr ""
+msgstr "Часть [руководства по Node.js](1). Что программа делает с объектами сервера KMIP. Программы — [`key-lifecycle.ts`](2), [`wrap-export.ts`](3) и [`certificate.ts`](4); фрагменты ниже используют подключённый `client` ([подключение](5))."
 
 #: docs/node/keys.md
 msgid "Make a key pair or derive a key"
-msgstr ""
+msgstr "Создать пару ключей или вывести ключ"
 
 #: docs/node/keys.md
 msgid "A key on a KMIP server has a *state*. It is created Pre-Active (nobody can use it yet), becomes Active, and is Deactivated or Compromised when it is revoked. KMIP destroys an object that is not Active, so an Active key is revoked first. The library does not check the state; the server does."
-msgstr ""
+msgstr "У ключа на сервере KMIP есть *состояние*. Он создаётся в состоянии Pre-Active (использовать его пока никто не может), становится Active, а при отзыве — Deactivated или Compromised. KMIP уничтожает объект, который не Active, поэтому ключ в состоянии Active сначала отзывают. Библиотека состояние не проверяет; это делает сервер."
 
 #: docs/node/keys.md
 msgid "`client.retire` is a convenience of this library over standard operations ([what it sends](1)). `revoke`, `deactivate` and `destroy` are methods too."
-msgstr ""
+msgstr "`client.retire` — это удобство библиотеки поверх стандартных операций ([что он отправляет](1)). `revoke`, `deactivate` и `destroy` — тоже методы."
 
 #: docs/node/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised.** To end the use of a key that is not, there is *Deactivate*, which 2.0 and 2.1 do not have. `retire` sends the one that is due."
-msgstr ""
+msgstr "**В KMIP 3.0 *Revoke* всегда делает объект Compromised.** Чтобы прекратить использование ключа, который не скомпрометирован, есть *Deactivate*, которой нет в 2.0 и 2.1. `retire` отправляет ту, которая нужна."
 
 #: docs/node/keys.md
 msgid "A *Create* whose answer was lost may have made the key, so it is never sent again by itself: look for its name before trying again ([what is sent again](1))."
-msgstr ""
+msgstr "*Create*, ответ на который потерян, мог создать ключ, поэтому сам он никогда не отправляется снова: прежде чем пробовать ещё раз, поищите его по имени ([что отправляется снова](1))."
 
 #: docs/node/keys.md
 msgid "Servers differ in the details. Cosmian KMS 5.30.0 refuses to revoke a Pre-Active key unless the reason is a compromise, leaves the old key of a *Re-key* Deactivated (KMIP leaves it in the state it had), and refuses a *Get* of a Deactivated key with *Permission Denied*: `client.export({ uniqueIdentifier: key })` gives it ([D17](1))."
-msgstr ""
+msgstr "В подробностях серверы различаются. Cosmian KMS 5.30.0 отказывается отзывать ключ в состоянии Pre-Active, если только причина — не компрометация, оставляет старый ключ после *Re-key* в состоянии Deactivated (KMIP оставляет его в том состоянии, в котором он был) и отклоняет *Get* для ключа в состоянии Deactivated с *Permission Denied*: его даёт `client.export({ uniqueIdentifier: key })` ([D17](1))."
 
 #: docs/node/keys.md
 msgid "A key pair is two objects, made by one *Create Key Pair*. `usage` is the mask of the private key, then that of the public key. An elliptic curve goes in the common attributes:"
-msgstr ""
+msgstr "Пара ключей — это два объекта, созданные одним *Create Key Pair*. `usage` — это маска сначала закрытого ключа, затем открытого. Эллиптическую кривую указывают в общих атрибутах:"
 
 #: docs/node/keys.md
 msgid "`name` and `usage` say what each key gets, the private one first: in KMIP a name is of one object only. `privateKeyAttributes` and `publicKeyAttributes` are for any other attribute of one key; `client.reKeyKeyPair(privateKey)` rotates a pair. A key derived from another is *[Derive Key](1)*, and a split key *[Create Split Key](2)*. A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with *Register*. Which algorithms, lengths and curves there are is the server's to say."
-msgstr ""
+msgstr "`name` и `usage` говорят, что получает каждый ключ, сначала закрытый: в KMIP имя принадлежит только одному объекту. `privateKeyAttributes` и `publicKeyAttributes` — для любого другого атрибута одного ключа; пару ротирует `client.reKeyKeyPair(privateKey)`. Ключ, выведенный из другого, — это *[Derive Key](1)*, а разделённый ключ — *[Create Split Key](2)*. Секрет, который не является ключом (пароль, seed), — это объект *Secret Data*, который сохраняют через *Register*. Какие есть алгоритмы, длины и кривые, определяет сервер."
 
 #: docs/node/keys.md
 msgid "They are given to *Create* and *Register* as a list ([how lists are built](1)). On an object that exists they are read and changed one by one, each an `Item`:"
-msgstr ""
+msgstr "*Create* и *Register* получают их списком ([как строятся списки](1)). У существующего объекта их читают и меняют по одному, каждый — это `Item`:"
 
 #: docs/node/keys.md
 msgid "A server may refuse to change the attributes it manages itself (*State*, *Unique Identifier*): that is a `ServerError`. `client.getAttributeList` names the attributes an object has. An attribute of a vendor is named by its vendor and its name ([vendors](1))."
-msgstr ""
+msgstr "Сервер может отказаться менять атрибуты, которыми управляет сам (*State*, *Unique Identifier*): это `ServerError`. Атрибуты, которые есть у объекта, называет `client.getAttributeList`. Атрибут производителя называют его производитель и имя ([производители](1))."
 
 #: docs/node/keys.md
 msgid "A link to another object is a *Link* with a *Link Type* in KMIP 2.0 and 2.1, and an attribute for each kind of link in 3.0. `Item.linkTag` and `asLink` hide the difference:"
-msgstr ""
+msgstr "Связь с другим объектом в KMIP 2.0 и 2.1 — это *Link* с *Link Type*, а в 3.0 — отдельный атрибут для каждого вида связи. Это различие скрывают `Item.linkTag` и `asLink`:"
 
 #: docs/node/keys.md
 msgid "`maximumItems` and `offsetItems` page through many results; `locatedItems` says how many there are, if the server tells. Nothing found is not an error: `uniqueIdentifiers` is `null` or empty."
-msgstr ""
+msgstr "`maximumItems` и `offsetItems` листают длинный список результатов; сколько их всего, говорит `locatedItems`, если сервер это сообщает. Если ничего не найдено, это не ошибка: `uniqueIdentifiers` — это `null` или пусто."
 
 #: docs/node/keys.md
 msgid "**Bringing a key in** is *Register*:"
-msgstr ""
+msgstr "**Загрузить ключ** — это *Register*:"
 
 #: docs/node/keys.md
 msgid "Usually in"
-msgstr ""
+msgstr "Обычно в"
 
 #: docs/node/keys.md
 msgid "**Taking it out in the clear** is *Get*; `keyBytes` reads the key out of the object. A server allows it only if the key is extractable and not sensitive."
-msgstr ""
+msgstr "**Забрать его в открытом виде** — это *Get*; ключ из объекта читает `keyBytes`. Сервер разрешает это, только если ключ можно извлекать (extractable) и он не чувствительный (sensitive)."
 
 #: docs/node/keys.md
 msgid "**Taking it out wrapped** is the same *Get*, with a *Key Wrapping Specification* that names the key to wrap it with. AES Key Wrap without encoding gives what any implementation of RFC 3394 unwraps:"
-msgstr ""
+msgstr "**Забрать его обёрнутым** — это тот же *Get* с *Key Wrapping Specification*, которая называет ключ, чтобы им обернуть. AES Key Wrap без кодирования даёт то, что развернёт любая реализация RFC 3394:"
 
 #: docs/node/keys.md
 msgid "*[Export](1)* and *[Import](2)* do the same with the attributes of the object."
-msgstr ""
+msgstr "*[Export](1)* и *[Import](2)* делают то же вместе с атрибутами объекта."
 
 #: docs/node/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config-secret.ts`](2), with the imports it needs:"
-msgstr ""
+msgstr "Пароль или токен, который хранится в KMS и читается при запуске программы: в конфигурации — его имя (`name=database-password`) или Unique Identifier. Правила, которым он следует, и как сменить секрет, — в разделе [секреты в конфигурации программы](1). Принимается *Secret Data* и никакой другой объект с той страницы, а также такой, *State* которого KMS не сообщает. Скопируйте эту функцию из [`config-secret.ts`](2) вместе с нужными ей импортами:"
 
 #: docs/node/keys.md
 msgid "It gives a `string`, which any library takes: the `password` of a `Pool` of `pg`, or the value of a schema after `dotenv` or `convict` read the rest. In an ES module, read it at the top level, before the server listens:"
-msgstr ""
+msgstr "Она даёт `string`, которую принимает любая библиотека: `password` для `Pool` из `pg` или значение схемы, когда остальное прочитали `dotenv` или `convict`. В модуле ES читайте его на верхнем уровне, до того как сервер начнёт слушать:"
 
 #: docs/node/keys.md
 msgid "If the secret cannot be read it throws, and the program does not start: do not replace the error with an empty password. For a new value, restart the program. `console.log(settings)` prints the password: do not log the settings whole."
-msgstr ""
+msgstr "Если секрет не удалось прочитать, она выбрасывает исключение, и программа не запускается: не заменяйте ошибку пустым паролем. Чтобы взять новое значение, перезапустите программу. `console.log(settings)` печатает пароль: не пишите настройки в лог целиком."
 
 #: docs/node/keys.md
 msgid "The server issues a certificate for a public key with *Certify*:"
-msgstr ""
+msgstr "Сервер выдаёт сертификат для открытого ключа через *Certify*:"
 
 #: docs/node/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why `certificate.ts` makes that key with *Certificate Sign*. A request made elsewhere is given as `certificateRequestType` and `certificateRequestValue`, without the public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0 reads a structure of its own ([vendors](1))."
-msgstr ""
+msgstr "Запрос не называет центра, и какой тогда подписывает, KMIP оставляет решать серверу. Cosmian KMS 5.30.0 подписывает закрытым ключом той же пары (самоподписанный), поэтому `certificate.ts` и создаёт этот ключ с *Certificate Sign*. Запрос на сертификат, созданный в другом месте, передают в `certificateRequestType` и `certificateRequestValue`, без открытого ключа. Серверы по-разному читают субъект: Cosmian KMS 5.30.0 читает собственную структуру ([производители](1))."
 
 #: docs/node/cryptography.md
 msgid "Part of the [Node.js guide](1). The server encrypts, decrypts, signs, verifies, computes MACs and hashes and makes random bytes with keys that never leave it. Nothing is computed in the program: it sends the data and gets the result. To encrypt in the program, with a key that a key of the server protects, use the [envelope](2). The programs are [`encrypt.ts`](3) and [`sign.ts`](4)."
-msgstr ""
+msgstr "Часть [руководства по Node.js](1). Сервер шифрует, расшифровывает, подписывает, проверяет подписи, вычисляет MAC и хеши и создаёт случайные байты ключами, которые никогда его не покидают. В программе ничего не вычисляется: она отправляет данные и получает результат. Чтобы шифровать в программе ключом, который защищает ключ сервера, используйте [конверт](2). Программы — [`encrypt.ts`](3) и [`sign.ts`](4)."
 
 #: docs/node/cryptography.md
 msgid "How to compute is a *Cryptographic Parameters* structure ([structures from named fields](1)). Saying it in every request, and not relying on the defaults of the key, gives the same result on every server."
-msgstr ""
+msgstr "Как вычислять, говорит структура *Cryptographic Parameters* ([структуры из именованных полей](1)). Если указывать это в каждом запросе, а не полагаться на значения по умолчанию у ключа, результат будет одинаков на каждом сервере."
 
 #: docs/node/cryptography.md
 msgid "`randomIv: true` asks the server to make the IV, and the answer has it. Without that, and without an IV in the request, Utimaco ESKM 8.54.9 refuses. A program that gives its own (`ivCounterNonce`) must never repeat it with the same key."
-msgstr ""
+msgstr "`randomIv: true` просит сервер создать IV, и он есть в ответе. Без этого и без IV в запросе Utimaco ESKM 8.54.9 отказывает. Программа, которая передаёт собственный (`ivCounterNonce`), никогда не должна повторять его с тем же ключом."
 
 #: docs/node/cryptography.md
 msgid "Other modes are other fields: `BlockCipherMode.CBC` with `paddingMethod: PaddingMethod.PKCS5`; for RSA, `PaddingMethod.OAEP` with a `hashingAlgorithm`."
-msgstr ""
+msgstr "Другие режимы — это другие поля: `BlockCipherMode.CBC` с `paddingMethod: PaddingMethod.PKCS5`; для RSA — `PaddingMethod.OAEP` с `hashingAlgorithm`."
 
 #: docs/node/cryptography.md
 msgid "The plaintext is a `Buffer` of the program: `fill(0)` erases it when it is no longer needed ([secrets](1))."
-msgstr ""
+msgstr "Открытый текст — это `Buffer` программы: когда он больше не нужен, его стирает `fill(0)` ([секреты](1))."
 
 #: docs/node/cryptography.md
 msgid "RSASSA-PSS with SHA-256, with a pair made by `createKeyPair`:"
-msgstr ""
+msgstr "RSASSA-PSS с SHA-256, с парой, созданной через `createKeyPair`:"
 
 #: docs/node/cryptography.md
 msgid "**A signature that does not match is not an error**: the promise resolves, and `validityIndicator` says `INVALID`. Always look at it. A digest computed elsewhere goes in `digestedData`, with `null` in place of the data. ML-DSA and SLH-DSA are in [post-quantum keys](1)."
-msgstr ""
+msgstr "**Подпись, которая не совпадает, — это не ошибка**: промис выполняется, а `validityIndicator` говорит `INVALID`. Всегда проверяйте его. Хеш, вычисленный в другом месте, передают в `digestedData`, с `null` вместо данных. ML-DSA и SLH-DSA — в разделе [постквантовые ключи](1)."
 
 #: docs/node/cryptography.md
 msgid "Data too large for one message is sent in parts: the first request says `initIndicator: true`, the server answers with a `correlationValue`, each part after it gives that back, and the last says `finalIndicator: true`."
-msgstr ""
+msgstr "Данные, слишком большие для одного сообщения, отправляют по частям: первый запрос говорит `initIndicator: true`, сервер отвечает с `correlationValue`, каждая следующая часть возвращает его, а последняя говорит `finalIndicator: true`."
 
 #: docs/node/cryptography.md
 msgid "*Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and *Hash* have the three fields. Not every server offers it: PQCToday KMIP 0.17.0 does not. A part cannot be repeated, so after a lost connection the library does not send one again, and the program starts over. It does if `retry.also` names the operation ([retries](1)): do not name one that you send in parts. For large data, the [envelope](2) needs one small request."
-msgstr ""
+msgstr "Эти три поля есть у *Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* и *Hash*. Предлагает это не каждый сервер: PQCToday KMIP 0.17.0 — нет. Повторить часть нельзя, поэтому после потерянного соединения библиотека не отправляет её снова, и программа начинает заново. Но отправляет, если операцию называет `retry.also` ([повторы](1)): не указывайте там ту, которую отправляете по частям. Для больших данных [конверту](2) нужен один небольшой запрос."
 
 #: docs/node/cryptography.md
 msgid "In a batch, the data of a request can be what an earlier one produced, and its key the object an earlier one made, so that neither leaves the server ([batches](1))."
-msgstr ""
+msgstr "В батче данные запроса могут быть тем, что дал более ранний, а его ключ — объектом, который тот создал, поэтому ни то, ни другое не покидает сервер ([батчи](1))."
 
 #: docs/node/errors.md
 msgid "A call that fails rejects with a `KmipError`, of one of two sorts: a `KmipServerError` (the server answered, and refused) or a `KmipLibraryError` (there is no answer of the server to act on). A mistake of the program is a `TypeError`, a `RangeError` or a `StateError` instead, before anything is sent."
-msgstr ""
+msgstr "Неудавшийся вызов отклоняется с `KmipError` одного из двух родов: `KmipServerError` (сервер ответил и отказал) или `KmipLibraryError` (нет ответа сервера, на который можно опереться). Ошибка программы — это вместо этого `TypeError`, `RangeError` или `StateError`, до отправки чего бы то ни было."
 
 #: docs/node/errors.md
 msgid "What each error means"
-msgstr ""
+msgstr "Что означает каждая ошибка"
 
 #: docs/node/errors.md
 msgid "[The errors](1)"
-msgstr ""
+msgstr "[Ошибки](1)"
 
 #: docs/node/errors.md
 msgid "What an error carries"
-msgstr ""
+msgstr "Что есть в ошибке"
 
 #: docs/node/errors.md
 msgid "What the program's own mistakes give"
-msgstr ""
+msgstr "Что дают ошибки самой программы"
 
 #: docs/node/errors.md
 msgid "What fails without an error"
-msgstr ""
+msgstr "Что не удаётся без ошибки"
 
 #: docs/node/errors.md
 msgid "[What is not an error](1)"
-msgstr ""
+msgstr "[Что не является ошибкой](1)"
 
 #: docs/node/errors.md
 msgid "**`KmipServerError`**: the server answered in KMIP, and its answer is not a success. The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`KmipServerError`**: сервер ответил по KMIP, и его ответ — не успех. Сообщение начинается с `KMIP server: ` и называет операцию, причину и слова самого сервера."
 
 #: docs/node/errors.md
 msgid "**`KmipLibraryError`**: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request. The message starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`KmipLibraryError`**: настройка, сеть, TLS, тайм-аут, ответ, который не является допустимым KMIP, пул, отказ самой библиотеки принять запрос. Сообщение начинается с `KMIPKit: `."
 
 #: docs/node/errors.md
 msgid "`error.origin` says the same as a value: `Origin.SERVER` or `Origin.LIBRARY`. Which kind comes from where is the same in every language ([where an error comes from](1))."
-msgstr ""
+msgstr "`error.origin` говорит то же в виде значения: `Origin.SERVER` или `Origin.LIBRARY`. Какой вид откуда приходит, одинаково на каждом языке ([откуда приходит ошибка](1))."
 
 #: docs/node/errors.md
 msgid "The errors"
-msgstr ""
+msgstr "Ошибки"
 
 #: docs/node/errors.md
 msgid "`ServerError`, `Pending` and `NotPerformed` are the server's; the others are the library's. `kind` is a member of `Status`, the same number in every language, and `code` its name (`'KMIP_TIMEOUT'`)."
-msgstr ""
+msgstr "От сервера — `ServerError`, `Pending` и `NotPerformed`; остальные — от библиотеки. `kind` — это член `Status`, одно и то же число на каждом языке, а `code` — его имя (`'KMIP_TIMEOUT'`)."
 
 #: docs/node/errors.md
 msgid "A setting cannot be used: a file that is not there, a key that cannot be read, a host that is not a name or an address alone"
-msgstr ""
+msgstr "Настройку нельзя использовать: файла нет, ключ не удаётся прочитать, хост — не просто имя или адрес"
 
 #: docs/node/errors.md
 msgid "The server cannot be reached, or the connection broke"
-msgstr ""
+msgstr "До сервера не добраться, или соединение прервалось"
 
 #: docs/node/errors.md
 msgid "`nothingWasSent` says"
@@ -1867,191 +1867,191 @@ msgstr "говорит `nothingWasSent`"
 
 #: docs/node/errors.md
 msgid "The server did not answer in time. From `listener.accept()`: no server connected in time; accept again."
-msgstr ""
+msgstr "Сервер не ответил вовремя. От `listener.accept()`: ни один сервер не подключился вовремя; принимайте снова."
 
 #: docs/node/errors.md
 msgid "Maybe: `nothingWasSent` says"
-msgstr ""
+msgstr "Возможно: говорит `nothingWasSent`"
 
 #: docs/node/errors.md
 msgid "The TLS handshake failed: the server's certificate is not trusted, or is for another name"
-msgstr ""
+msgstr "Рукопожатие TLS не удалось: сертификату сервера не доверяют, или он выдан для другого имени"
 
 #: docs/node/errors.md
 msgid "The request is not valid KMIP in the version in use (`isNotInVersion`), or uses what the declared product does not have"
-msgstr ""
+msgstr "Запрос не является допустимым KMIP в используемой версии (`isNotInVersion`) или использует то, чего нет у объявленного продукта"
 
 #: docs/node/errors.md
 msgid "The answer is not a KMIP response that the library can read, or is about [another object](1)"
-msgstr ""
+msgstr "Ответ — не тот ответ KMIP, который библиотека может прочитать, или относится к [другому объекту](1)"
 
 #: docs/node/errors.md
 msgid "Yes: it may have done it"
-msgstr ""
+msgstr "Да: он мог это выполнить"
 
 #: docs/node/errors.md
 msgid "The server refused or failed: `resultReason` says why"
-msgstr ""
+msgstr "Сервер отказал или не смог: почему, говорит `resultReason`"
 
 #: docs/node/errors.md
 msgid "Not a failure: the server will do it later ([batches](1))"
-msgstr ""
+msgstr "Не сбой: сервер сделает это позже ([батчи](1))"
 
 #: docs/node/errors.md
 msgid "In a batch: not done, because an earlier request failed"
-msgstr ""
+msgstr "В батче: не выполнено, потому что не удался более ранний запрос"
 
 #: docs/node/errors.md
 msgid "Every connection of the pool was in use for `poolWaitMs`"
-msgstr ""
+msgstr "Все соединения пула были заняты в течение `poolWaitMs`"
 
 #: docs/node/errors.md
 msgid "The server speaks none of the KMIP versions asked for"
-msgstr ""
+msgstr "Сервер не говорит ни на одной из запрошенных версий KMIP"
 
 #: docs/node/errors.md
 msgid "The HTTPS server answered without a KMIP message"
-msgstr ""
+msgstr "Сервер HTTPS ответил без сообщения KMIP"
 
 #: docs/node/errors.md
 msgid "`listener.accept()` on a listener that was closed: the end of accepting"
-msgstr ""
+msgstr "`listener.accept()` у закрытого слушателя: конец приёма"
 
 #: docs/node/errors.md
 msgid "The [request hook](1) refused the request; its reason is in the message"
-msgstr ""
+msgstr "[Хук запросов](1) отклонил запрос; его причина — в сообщении"
 
 #: docs/node/errors.md
 msgid "Sealed data of the [envelope](1) does not open: it was changed, or the context or the key is another. One message for all, which does not say which."
-msgstr ""
+msgstr "Запечатанные данные [конверта](1) не открываются: они изменены, или контекст либо ключ — другие. Сообщение для всех одно, и что именно, оно не говорит."
 
 #: docs/node/errors.md
 msgid "*Decrypt* of the data key, perhaps"
-msgstr ""
+msgstr "Возможно, *Decrypt* ключа данных"
 
 #: docs/node/errors.md
 msgid "The program gave something only the library can check: a required field left out, a profile it does not have"
-msgstr ""
+msgstr "Программа передала то, что может проверить только библиотека: не указано обязательное поле, профиль, которого в ней нет"
 
 #: docs/node/errors.md
 msgid "A defect of the library, to report"
-msgstr ""
+msgstr "Дефект библиотеки, о котором следует сообщить"
 
 #: docs/node/errors.md
 msgid "The program cancelled the request with the `signal` of its call, whose `reason` is the `cause` ([cancelling](1))"
-msgstr ""
+msgstr "Программа отменила запрос через `signal` его вызова, `reason` которого — это `cause` ([отмена](1))"
 
 #: docs/node/errors.md
 msgid "The `Status`, its name, and whose it is"
-msgstr ""
+msgstr "`Status`, его имя и от кого он"
 
 #: docs/node/errors.md
 msgid "What happened, in English"
-msgstr ""
+msgstr "Что произошло, на английском"
 
 #: docs/node/errors.md
 msgid "What may fix it, or `null`. `String(error)` puts it on a second line."
-msgstr ""
+msgstr "Что может помочь или `null`. `String(error)` помещает его на вторую строку."
 
 #: docs/node/errors.md
 msgid "What OpenSSL or the operating system said, or where in the answer the problem is; or `null`. It is not in the message: write it in a log."
-msgstr ""
+msgstr "Что сказали OpenSSL или операционная система или в каком месте ответа ошибка; или `null`. В сообщении этого нет: пишите это в лог."
 
 #: docs/node/errors.md
 msgid "The server's *Result Status*, *Result Reason* (`ResultReason`) and *Result Message*: `0`, `0` and `null` if the error is not the server's"
-msgstr ""
+msgstr "*Result Status*, *Result Reason* (`ResultReason`) и *Result Message* сервера: `0`, `0` и `null`, если ошибка не от сервера"
 
 #: docs/node/errors.md
 msgid "Of a `Pending`, what to give to *Poll*; empty otherwise"
-msgstr ""
+msgstr "Для `Pending` — что передать в *Poll*; иначе пусто"
 
 #: docs/node/errors.md
 msgid "Whether it is certain that the server received nothing"
-msgstr ""
+msgstr "Точно ли известно, что сервер ничего не получил"
 
 #: docs/node/errors.md
 msgid "Whether the connection is what failed"
-msgstr ""
+msgstr "Соединение ли не удалось"
 
 #: docs/node/errors.md
 msgid "Whether the request uses what the KMIP version of the connection does not have"
-msgstr ""
+msgstr "Использует ли запрос то, чего нет в версии KMIP соединения"
 
 #: docs/node/errors.md
 msgid "Whether an `AcceptedConnection` ended because this program closed it, and was not lost ([the listener](1)). From 1.5.0 on."
-msgstr ""
+msgstr "Завершилось ли `AcceptedConnection` потому, что его закрыла эта программа, а не потому, что оно потеряно ([слушатель](1)). Начиная с 1.5.0."
 
 #: docs/node/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waitedMs` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about, a `bigint` that `JSON.stringify` writes as a text), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them."
-msgstr ""
+msgstr "То, что ошибка знает в виде значений, `ErrorValues`, чтобы программа не искала этого в тексте: `requestedIdentifier` и `answeredIdentifier` (ответ о другом объекте), `unreadableAttributes` (теги непрочитанных атрибутов), `serverVersions` (версии, которые предложил сервер, если общей нет, как `\"1.4\"`), `waitedMs` (для пула, у которого были заняты все соединения; в целых миллисекундах, меньшее отбрасывается), `itemName` с `kmipVersion` или с `product` и `productVersion` (чего нет в этой версии KMIP или продукта производителя), `productVersions` (версии, которые знает профиль, если запрошена другая), `tag`, `parentTag`, `expectedTag`, `expectedType` и `foundType` (элемент сообщения, который не таков, каким его определяет KMIP, структура, в которой он находится, и что ожидалось), `missing` и `unexpected` (не хватает ли этого элемента в структуре или он там есть, хотя быть его не должно, или встречается больше раз, чем допускает KMIP), `ttlvProblem` (`TtlvProblem`), `ttlvOffset` и `ttlvValue` (что не так с TTLV, на каком байте и к какому числу это относится, `bigint`, который `JSON.stringify` пишет текстом), `itemPath` (где неверен документ JSON или XML), `problem` (что неверно в значении, документе или профиле, без указания места), `step` (что выполнялось при обёртывании ключа для облака), а также `profileFile`, `profileLine`, `profileColumn` и `profileKey` (где неверен профиль). `setting` — это настройка TLS, которую использовать нельзя, названная [словом, одинаковым на каждом языке](1) (начиная с 1.5.0). То, что к сбою не относится, — это `null`, пусто или 0. `null`, если у сбоя ничего из этого нет."
 
 #: docs/node/errors.md
 msgid "[Below](1); or `null`"
-msgstr ""
+msgstr "[Ниже](1); или `null`"
 
 #: docs/node/errors.md
 msgid "The texts are for people and change between versions: decide by the class, `kind` and `resultReason`, not by `resultMessage`, which differs between servers. The names in a hint are those of this package (`Client.locate`, `Options.timeoutMs`). No error holds key material, nor has the data of the call in its `cause`: the library's messages name tags and identifiers, never values, and the *Result Message* is what the server chose to write."
-msgstr ""
+msgstr "Тексты предназначены для людей и меняются от версии к версии: решайте по классу, `kind` и `resultReason`, а не по `resultMessage`, который у разных серверов разный. Имена в подсказке — из этого пакета (`Client.locate`, `Options.timeoutMs`). Ни в одной ошибке нет ключевого материала, и в её `cause` нет данных вызова: сообщения библиотеки называют теги и идентификаторы, но никогда — значения, а *Result Message* — это то, что решил написать сервер."
 
 #: docs/node/errors.md
 msgid "A program can make one, for a test: `new TimeoutFailure('...')`. Its other fields are the second argument (`KmipErrorFields`)."
-msgstr ""
+msgstr "Программа может создать такую для теста: `new TimeoutFailure('...')`. Остальные поля — это второй аргумент (`KmipErrorFields`)."
 
 #: docs/node/errors.md
 msgid "The question after a failed *Create* or *Destroy* is whether the server may have done it. `nothingWasSent` is true only when it is certain that it did not:"
-msgstr ""
+msgstr "После неудачного *Create* или *Destroy* вопрос в том, мог ли сервер это выполнить. `nothingWasSent` равно true, только если точно известно, что нет:"
 
 #: docs/node/errors.md
 msgid "The library already sends again what is safe to send again ([connections.md](1)): an error that reaches the program is of a request that it did not, or could not, repeat."
-msgstr ""
+msgstr "То, что безопасно отправлять снова, библиотека уже отправляет снова сама ([connections.md](1)): ошибка, которая доходит до программы, относится к запросу, который она не повторила или не могла повторить."
 
 #: docs/node/errors.md
 msgid "With `keepUnreadAnswer` ([settings](1)), an `InvalidResponse` keeps the start of the answer in `unreadAnswer`, an `UnreadAnswer`:"
-msgstr ""
+msgstr "С `keepUnreadAnswer` ([настройки](1)) `InvalidResponse` хранит начало ответа в `unreadAnswer`, `UnreadAnswer`:"
 
 #: docs/node/errors.md
 msgid "The `Encoding` it arrived in"
-msgstr ""
+msgstr "`Encoding`, в которой он пришёл"
 
 #: docs/node/errors.md
 msgid "The start that was kept, exactly as received"
-msgstr ""
+msgstr "Сохранённое начало, в точности такое, каким пришло"
 
 #: docs/node/errors.md
 msgid "The length of the whole answer, and whether only its start was kept"
-msgstr ""
+msgstr "Длина всего ответа и сохранено ли только его начало"
 
 #: docs/node/errors.md
 msgid "The answer for a person: JSON and XML as they are, TTLV in hexadecimal"
-msgstr ""
+msgstr "Ответ для человека: JSON и XML — как есть, TTLV — в шестнадцатеричном виде"
 
 #: docs/node/errors.md
 msgid "It can hold a key or a password. `console.log` of the error, or of the `UnreadAnswer`, shows only the encoding and the sizes: only `data` and `text` give the rest. How to use it: [diagnostics](1)."
-msgstr ""
+msgstr "В нём могут быть ключ или пароль. `console.log` для ошибки или `UnreadAnswer` показывает только кодировку и размеры: остальное дают только `data` и `text`. Как этим пользоваться: [диагностика](1)."
 
 #: docs/node/errors.md
 msgid "A value of the wrong type (a `string` where bytes go), a field that does not exist, a required argument left out"
-msgstr ""
+msgstr "Значение не того типа (`string` там, где нужны байты), поле, которого не существует, не указан обязательный аргумент"
 
 #: docs/node/errors.md
 msgid "A value out of range (a port of 70000), a zero byte in a text"
-msgstr ""
+msgstr "Значение вне диапазона (порт 70000), нулевой байт в тексте"
 
 #: docs/node/errors.md
 msgid "A client, a pool or another object used after `close()`"
-msgstr ""
+msgstr "Клиент, пул или другой объект использован после `close()`"
 
 #: docs/node/errors.md
 msgid "A client used from a function that the same call is waiting for (a request hook, a transport, a handler): it would wait for itself for ever"
-msgstr ""
+msgstr "Клиент использован из функции, которую ждёт тот же вызов (хук запросов, транспорт, обработчик): он вечно ждал бы самого себя"
 
 #: docs/node/errors.md
 msgid "The native library cannot be loaded, or has another ABI ([troubleshooting](1))"
-msgstr ""
+msgstr "Нативную библиотеку не удаётся загрузить, или у неё другой ABI ([устранение неполадок](1))"
 
 #: docs/node/errors.md
 msgid "The library loaded was built without the asynchronous pool or the probe, and one of them is used"
-msgstr ""
+msgstr "Загруженная библиотека собрана без асинхронного пула или зонда, а используется один из них"
 
 #: docs/node/errors.md
 msgid "These are not a `KmipError` and have no `nothingWasSent`: nothing was sent."
@@ -2059,11 +2059,11 @@ msgstr "Это не `KmipError`, и `nothingWasSent` у них нет: ниче�
 
 #: docs/node/errors.md
 msgid "What a function of a handler throws refuses the request of the server ([answering the server](1)). What a trace or a log function throws has nobody waiting for it: it is a warning of the process (`process.on('warning')`), named `KmipkitWarning`, and the call goes on. That of a trace says `a trace failed; the call goes on`, with what it threw."
-msgstr ""
+msgstr "То, что выбрасывает функция обработчика, отклоняет запрос сервера ([ответы серверу](1)). Того, что выбрасывает функция трассировки или логов, никто не ждёт: это предупреждение процесса (`process.on('warning')`) с именем `KmipkitWarning`, и вызов продолжается. Для трассировки оно говорит `a trace failed; the call goes on`, с тем, что она выбросила."
 
 #: docs/node/errors.md
 msgid "A signature or a MAC that does not verify: `validityIndicator` is `ValidityIndicator.INVALID` ([cryptography](1))."
-msgstr ""
+msgstr "Подпись или MAC, которые не прошли проверку: `validityIndicator` — это `ValidityIndicator.INVALID` ([криптография](1))."
 
 #: docs/node/errors.md
 msgid "*Locate* that finds nothing: `uniqueIdentifiers` is `null` or empty."
@@ -2071,295 +2071,295 @@ msgstr "*Locate*, который ничего не находит: `uniqueIdenti
 
 #: docs/node/errors.md
 msgid "A request of a batch that failed: `sendBatch` resolves, and `results.get(receipt)` throws the error of that request ([batches](1))."
-msgstr ""
+msgstr "Неудавшийся запрос батча: `sendBatch` выполняется, а ошибку этого запроса выбрасывает `results.get(receipt)` ([батчи](1))."
 
 #: docs/node/troubleshooting.md
 msgid "Part of the [Node.js guide](1). The failures met first, by what is seen. Start by printing the whole error: `String(error)` has the hint, and `error.detail` what OpenSSL or the operating system said."
-msgstr ""
+msgstr "Часть [руководства по Node.js](1). Сбои, которые встречаются первыми, по тому, что при этом видно. Начните с того, что напечатайте ошибку целиком: в `String(error)` есть подсказка, а в `error.detail` — что сказали OpenSSL или операционная система."
 
 #: docs/node/troubleshooting.md
 msgid "The native library `kmipkit_c` is loaded the first time it is used. When none of the places it is looked for in has it ([how it is found](1)):"
-msgstr ""
+msgstr "Нативная библиотека `kmipkit_c` загружается при первом использовании. Если её нет ни в одном из мест, где её ищут ([как она находится](1)):"
 
 #: docs/node/troubleshooting.md
 msgid "The message says each file that was tried and why it failed."
-msgstr ""
+msgstr "Сообщение называет каждый испробованный файл и почему он не подошёл."
 
 #: docs/node/troubleshooting.md
 msgid "**After `npm install`**, the package has no library for the system: Alpine (musl), a glibc older than 2.34, another processor ([requirements](1)). Build it [from a clone](2)."
-msgstr ""
+msgstr "**После `npm install`**: для этой системы в пакете нет библиотеки: Alpine (musl), glibc старше 2.34, другой процессор ([требования](1)). Соберите его [из клона](2)."
 
 #: docs/node/troubleshooting.md
 msgid "**With `KMIPKIT_LIBRARY` set**, only that file is tried. Unset it to use the one in the package."
-msgstr ""
+msgstr "**Если задана `KMIPKIT_LIBRARY`**, пробуется только этот файл. Чтобы использовать библиотеку из пакета, уберите её значение."
 
 #: docs/node/troubleshooting.md
 msgid "**In a bundle**, the package cannot find its own folder ([bundlers](1))."
-msgstr ""
+msgstr "**В собранном файле** пакет не может найти собственную папку ([сборщики](1))."
 
 #: docs/node/troubleshooting.md
 msgid "**`libssl.so.3: cannot open shared object file`**: the library is linked to the system's OpenSSL 3, which is not installed. The other one of the package has it built in (`KMIPKIT_OPENSSL=bundled`)."
-msgstr ""
+msgstr "**`libssl.so.3: cannot open shared object file`**: библиотека слинкована с OpenSSL 3 системы, которая не установлена. В другую библиотеку пакета OpenSSL встроена (`KMIPKIT_OPENSSL=bundled`)."
 
 #: docs/node/troubleshooting.md
 msgid "**A library for another processor** may give `No such file or directory` on Linux, although it is there. Compare `file` of the library with `node -p process.arch`."
-msgstr ""
+msgstr "**Библиотека для другого процессора** в Linux может давать `No such file or directory`, хотя она на месте. Сравните вывод `file` для библиотеки с `node -p process.arch`."
 
 #: docs/node/troubleshooting.md
 msgid "**`it has ABI 1 of kmipkit_c, and this package needs ABI 2`**, or `it is not kmipkit_c`: use the library of the same release as the package ([releases](1))."
-msgstr ""
+msgstr "**`it has ABI 1 of kmipkit_c, and this package needs ABI 2`** или `it is not kmipkit_c`: используйте библиотеку из того же релиза, что и пакет ([релизы](1))."
 
 #: docs/node/troubleshooting.md
 msgid "`ERR_KMIP_LIBRARY_FEATURE` is another thing: the library works, and was built without the asynchronous pool or the probe, which the program uses."
-msgstr ""
+msgstr "`ERR_KMIP_LIBRARY_FEATURE` — это другое: библиотека работает, но собрана без асинхронного пула или зонда, который использует программа."
 
 #: docs/node/troubleshooting.md
 msgid "The build of the library that does not find OpenSSL is the same in every language ([Rust](1))."
-msgstr ""
+msgstr "Сборка библиотеки, которая не находит OpenSSL, — такая же, как на каждом языке ([Rust](1))."
 
 #: docs/node/troubleshooting.md
 msgid "Without `caFile` the client trusts the authorities of the system, and the one that signed the server's certificate may be a private one:"
-msgstr ""
+msgstr "Без `caFile` клиент доверяет центрам системы, а сертификат сервера мог подписать частный:"
 
 #: docs/node/troubleshooting.md
 msgid "Give the authority that signed it: `caFile`, in PEM. `NODE_EXTRA_CA_CERTS` does nothing here."
-msgstr ""
+msgstr "Укажите центр, который его подписал: `caFile`, в PEM. `NODE_EXTRA_CA_CERTS` здесь ничего не делает."
 
 #: docs/node/troubleshooting.md
 msgid "The certificate is trusted, but is for another name. It is usual when connecting by IP address or through a tunnel:"
-msgstr ""
+msgstr "Сертификату доверяют, но он выдан для другого имени. Обычно так бывает при подключении по IP-адресу или через туннель:"
 
 #: docs/node/troubleshooting.md
 msgid "Use the name in the certificate as `host`, or give it as `serverName`. To see what a server presents: `openssl s_client -connect host:5696 -showcerts </dev/null`."
-msgstr ""
+msgstr "Укажите имя из сертификата в `host` или передайте его в `serverName`. Чтобы увидеть, что предъявляет сервер: `openssl s_client -connect host:5696 -showcerts </dev/null`."
 
 #: docs/node/troubleshooting.md
 msgid "Under TLS 1.3 the server says so after the handshake, so it is a `ConnectionFailure` and not a `TlsError`:"
-msgstr ""
+msgstr "В TLS 1.3 сервер говорит об этом после рукопожатия, поэтому это `ConnectionFailure`, а не `TlsError`:"
 
 #: docs/node/troubleshooting.md
 msgid "If the server closed first, it reads `the other end closed the connection`. Give `certificateFile` and `keyFile`. A server that does not know the certificate given ends in the same way."
-msgstr ""
+msgstr "Если сервер закрыл соединение первым, это выглядит как `the other end closed the connection`. Передайте `certificateFile` и `keyFile`. С сервером, который не знает переданного сертификата, всё заканчивается так же."
 
 #: docs/node/troubleshooting.md
 msgid "A key that is not the certificate's:"
-msgstr ""
+msgstr "Ключ не от этого сертификата:"
 
 #: docs/node/troubleshooting.md
 msgid "A certificate in DER where PEM is expected (`openssl x509 -in ca.der -inform DER -out ca.pem` converts it):"
-msgstr ""
+msgstr "Сертификат в DER там, где ожидается PEM (преобразует его `openssl x509 -in ca.der -inform DER -out ca.pem`):"
 
 #: docs/node/troubleshooting.md
 msgid "A private key encrypted with a passphrase needs `keyPassphrase`. Without it the message says `the private key is encrypted and no passphrase was given for it`."
-msgstr ""
+msgstr "Закрытому ключу, зашифрованному парольной фразой, нужна `keyPassphrase`. Без неё сообщение говорит `the private key is encrypted and no passphrase was given for it`."
 
 #: docs/node/troubleshooting.md
 msgid "The host is a name or an address alone. `kms.example.com:5696`, or an IPv6 address in brackets, is a `ConfigurationError`:"
-msgstr ""
+msgstr "Хост — это только имя или адрес. `kms.example.com:5696` или адрес IPv6 в скобках — это `ConfigurationError`:"
 
 #: docs/node/troubleshooting.md
 msgid "TTLV over TLS sent to a port that expects HTTPS: both ends wait, until the timeout (here half a second):"
-msgstr ""
+msgstr "TTLV поверх TLS, отправленный на порт, который ожидает HTTPS: обе стороны ждут до истечения тайм-аута (здесь — полсекунды):"
 
 #: docs/node/troubleshooting.md
 msgid "HTTPS sent to a port that expects TTLV:"
-msgstr ""
+msgstr "HTTPS, отправленный на порт, который ожидает TTLV:"
 
 #: docs/node/troubleshooting.md
 msgid "5696 is KMIP's port. A server may have HTTPS on another (Cosmian KMS 5.30.0 has it on 9998), with `https: true` and perhaps another `httpsPath`. A name that cannot be found reads `could not find the address of ...`: check the spelling, and the DNS."
-msgstr ""
+msgstr "5696 — это порт KMIP. HTTPS у сервера может быть на другом (у Cosmian KMS 5.30.0 — на 9998), с `https: true` и, возможно, другим `httpsPath`. Имя, которое не удаётся найти, выглядит как `could not find the address of ...`: проверьте, правильно ли оно написано, и DNS."
 
 #: docs/node/troubleshooting.md
 msgid "A request that uses what the version of the connection does not have is refused before it is sent. *Deactivate* is KMIP 3.0's, and the test server speaks 2.1:"
-msgstr ""
+msgstr "Запрос, который использует то, чего нет в версии соединения, отклоняется до отправки. *Deactivate* появилась в KMIP 3.0, а тестовый сервер говорит на 2.1:"
 
 #: docs/node/troubleshooting.md
 msgid "[Every operation](1) says which versions have it. A program for servers of several versions looks at `client.version` first (`client.version >= Version.V3_0`)."
-msgstr ""
+msgstr "В каких версиях она есть, сказано в разделе [все операции](1). Программа для серверов разных версий сначала смотрит на `client.version` (`client.version >= Version.V3_0`)."
 
 #: docs/node/troubleshooting.md
 msgid "A KMIP 1.x server cannot be used: `NoCommonVersion`, whose message lists what the server offers. A server that does not answer *Discover Versions* is given the version, and is not asked: `version: Version.V2_1`."
-msgstr ""
+msgstr "Сервер KMIP 1.x использовать нельзя: `NoCommonVersion`, сообщение которой перечисляет, что предлагает сервер. Для сервера, который не отвечает на *Discover Versions*, версию указывают, и его не спрашивают: `version: Version.V2_1`."
 
 #: docs/node/troubleshooting.md
 msgid "The request was understood and refused: a `ServerError`. The message has KMIP's *Result Reason* and the server's own words. The test server has no *Sign*:"
-msgstr ""
+msgstr "Запрос понят и отклонён: это `ServerError`. В сообщении есть *Result Reason* из KMIP и слова самого сервера. У тестового сервера нет *Sign*:"
 
 #: docs/node/troubleshooting.md
 msgid "None of the servers tested has every operation. `client.query` lists what it says it has ([connecting](1))."
-msgstr ""
+msgstr "Всех операций нет ни у одного из проверенных серверов. Что у сервера есть по его словам, перечисляет `client.query` ([подключение](1))."
 
 #: docs/node/troubleshooting.md
 msgid "No such identifier, or the object belongs to another user: a server may answer the same to both"
-msgstr ""
+msgstr "Такого идентификатора нет, или объект принадлежит другому пользователю: в обоих случаях сервер может отвечать одинаково"
 
 #: docs/node/troubleshooting.md
 msgid "A key that is not Active does not encrypt; an Active one is not destroyed. `client.retire` does the right thing ([the life of a key](1))."
-msgstr ""
+msgstr "Ключ, который не Active, не шифрует; ключ в состоянии Active не уничтожают. `client.retire` поступает правильно ([жизнь ключа](1))."
 
 #: docs/node/troubleshooting.md
 msgid "The user may not do that, or the server's policy denies it in that state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key ([keys](1))"
-msgstr ""
+msgstr "Пользователю этого нельзя, или в этом состоянии это запрещает политика сервера: Cosmian KMS 5.30.0 отклоняет *Get* для ключа в состоянии Deactivated ([ключи](1))"
 
 #: docs/node/troubleshooting.md
 msgid "The server does not take something the request has. [A preview](1) shows what is sent."
-msgstr ""
+msgstr "Сервер не принимает что-то, что есть в запросе. Что отправляется, показывает [просмотр](1)."
 
 #: docs/node/troubleshooting.md
 msgid "In JSON and XML, KMIP allows two forms of some values: a mask by the names of its bits or as a number, an enumeration by name or in hexadecimal. A server that reads only one refuses the other, and the hint of the error says which setting writes it. The first of these that applies:"
-msgstr ""
+msgstr "В JSON и XML KMIP допускает для некоторых значений две формы: маску именами её битов или числом, перечисление по имени или в шестнадцатеричном виде. Сервер, который читает только одну, отклоняет другую, а подсказка ошибки говорит, какая настройка её записывает. Первое из этого, что подходит:"
 
 #: docs/node/troubleshooting.md
 msgid "The library has a profile for the server: give it as `profile`. If the product is not known, `client.detectProfile()` asks ([connecting](1))."
-msgstr ""
+msgstr "Для этого сервера в библиотеке есть профиль: передайте его в `profile`. Если продукт неизвестен, его спрашивает `client.detectProfile()` ([подключение](1))."
 
 #: docs/node/troubleshooting.md
 msgid "Write a profile and [load it](1)."
-msgstr ""
+msgstr "Напишите профиль и [загрузите его](1)."
 
 #: docs/node/troubleshooting.md
 msgid "Set the field that the hint names, in the options or in one `call` ([settings](1))."
-msgstr ""
+msgstr "Задайте поле, которое называет подсказка, в параметрах или в одном `call` ([настройки](1))."
 
 #: docs/node/troubleshooting.md
 msgid "TTLV has one form: none of this happens there."
-msgstr ""
+msgstr "У TTLV форма одна: там ничего этого не бывает."
 
 #: docs/node/troubleshooting.md
 msgid "`InvalidResponse`: the answer is not what KMIP defines for that request. The server may have done what was asked."
-msgstr ""
+msgstr "`InvalidResponse`: ответ — не то, что KMIP определяет для этого запроса. Сервер мог выполнить то, о чём просили."
 
 #: docs/node/troubleshooting.md
 msgid "**It names attributes** that are not as KMIP says: `unreadableAttributes: UnreadableAttributes.KEEP` reads the rest, and keeps those in `unreadAttributes`."
-msgstr ""
+msgstr "**Называет атрибуты**, которые не таковы, как говорит KMIP: `unreadableAttributes: UnreadableAttributes.KEEP` читает остальное, а эти сохраняет в `unreadAttributes`."
 
 #: docs/node/troubleshooting.md
 msgid "**`the server's answer is not KMIP in JSON`** (or XML): a name KMIP does not have, or a document that is not JSON. A profile may read it; the same request in TTLV, which has no names, may too. `keepUnreadAnswer` shows the answer ([diagnostics](1))."
-msgstr ""
+msgstr "**`the server's answer is not KMIP in JSON`** (или XML): имя, которого в KMIP нет, или документ, который не JSON. Прочитать его может профиль; может быть прочитан и тот же запрос в TTLV, где имён нет. Ответ показывает `keepUnreadAnswer` ([диагностика](1))."
 
 #: docs/node/troubleshooting.md
 msgid "**`the server's answer is about the object ...`**: look at that object before going on. For a server known to write identifiers in a form of its own, `identifierCheck: IdentifierCheck.OFF` ([settings](1))."
-msgstr ""
+msgstr "**`the server's answer is about the object ...`**: прежде чем продолжать, проверьте этот объект. Для сервера, о котором известно, что он пишет идентификаторы в собственной форме, — `identifierCheck: IdentifierCheck.OFF` ([настройки](1))."
 
 #: docs/node/troubleshooting.md
 msgid "`client.sendRaw(request)` gives the payload of an answer as items, without reading it into a class."
-msgstr ""
+msgstr "`client.sendRaw(request)` даёт полезную нагрузку ответа элементами, не читая её в класс."
 
 #: docs/node/troubleshooting.md
 msgid "A newer version may have fixed what the profile works around. If the server behaves as the version named did, ask for that one; if not, set what it needs in the options."
-msgstr ""
+msgstr "Более новая версия могла исправить то, что обходит профиль. Если сервер ведёт себя так же, как названная версия, запросите её; если нет, задайте то, что ему нужно, в параметрах."
 
 #: docs/node/troubleshooting.md
 msgid "Every connection was lent for longer than `poolWaitMs`:"
-msgstr ""
+msgstr "Все соединения были выданы дольше, чем `poolWaitMs`:"
 
 #: docs/node/troubleshooting.md
 msgid "A client taken with `pool.get()` and not closed is never given back: `pool.use(...)` gives it back always. If every client is in use for good reason, the pool is too small ([pools](1))."
-msgstr ""
+msgstr "Клиент, взятый через `pool.get()` и не закрытый, никогда не возвращается: `pool.use(...)` возвращает его всегда. Если все клиенты заняты по делу, пул слишком мал ([пулы](1))."
 
 #: docs/node/troubleshooting.md
 msgid "Each wait has a limit: 30 seconds for a read, 120 for an exchange. What has none is the wait for a connection of a pool (`poolWaitMs`), and a client used from two places: a call waits for the one before it. A client used from a function its own call is waiting for would hang for ever, and is a `StateError` instead."
-msgstr ""
+msgstr "У каждого ожидания есть предел: 30 секунд на чтение, 120 — на обмен. Нет его у ожидания соединения из пула (`poolWaitMs`) и у клиента, который используют из двух мест: вызов ждёт предыдущего. Клиент, использованный из функции, которую ждёт его же вызов, завис бы навсегда, поэтому вместо этого — `StateError`."
 
 #: docs/node/troubleshooting.md
 msgid "If the process does not end, a call is in progress, or a `Listener` waits in `accept()`: close it."
-msgstr ""
+msgstr "Если процесс не завершается, выполняется какой-то вызов или `Listener` ждёт в `accept()`: закройте его."
 
 #: docs/node/troubleshooting.md
 msgid "Turn on the [trace](1) and the [logs](2): `KMIPKIT_LOG=debug`."
-msgstr ""
+msgstr "Включите [трассировку](1) и [логи](2): `KMIPKIT_LOG=debug`."
 
 #: docs/node/troubleshooting.md
 msgid "Try [`examples/connect.ts`](1) against the server, with nothing of the program around it."
-msgstr ""
+msgstr "Запустите с этим сервером [`examples/connect.ts`](1), без чего-либо от вашей программы."
 
 #: docs/node/troubleshooting.md
 msgid "Say in [an issue](1) what `libraryVersion()`, `opensslVersion()`, `libraryPath()` and `process.version` are, the server and its version, and the error. The logs and the trace have no secrets; `keepUnreadAnswer` and a packet capture do."
-msgstr ""
+msgstr "Сообщите в [issue](1), что дают `libraryVersion()`, `opensslVersion()`, `libraryPath()` и `process.version`, сервер и его версию и ошибку. В логах и трассировке секретов нет; в `keepUnreadAnswer` и в перехваченных пакетах — есть."
 
 #: docs/node/settings.md
 msgid "Part of the [Node.js guide](1). Every setting of the package, with its default. What is not given, or is `null`, takes the default (an empty text is a value: leave the field out instead), which is the same in every language: why it is that, and when to change it, is in [configuration.md](2). What a `0` does is in [its table](3): many fields refuse it."
-msgstr ""
+msgstr "Часть [руководства по Node.js](1). Все настройки пакета со значениями по умолчанию. То, что не указано или равно `null`, берёт значение по умолчанию (пустой текст — это значение: вместо него опустите поле), одинаковое на каждом языке: почему оно именно такое и когда его менять, сказано в [configuration.md](2). Что делает `0`, сказано в [его таблице](3): многие поля его отклоняют."
 
 #: docs/node/settings.md
 msgid "Everything about a connection"
-msgstr ""
+msgstr "Всё о соединении"
 
 #: docs/node/settings.md
 msgid "When to try again after the connection failed"
-msgstr ""
+msgstr "Когда пробовать снова после сбоя соединения"
 
 #: docs/node/settings.md
 msgid "A product the server is"
-msgstr ""
+msgstr "Продукт, которым является сервер"
 
 #: docs/node/settings.md
 msgid "What a server product needs, at a version"
-msgstr ""
+msgstr "Что нужно серверному продукту определённой версии"
 
 #: docs/node/settings.md
 msgid "What one request is sent with, and its own settings"
-msgstr ""
+msgstr "С чем отправляется один запрос и его собственные настройки"
 
 #: docs/node/settings.md
 msgid "`call`, in any operation"
-msgstr ""
+msgstr "`call`, в любой операции"
 
 #: docs/node/settings.md
 msgid "The same for a batch"
-msgstr ""
+msgstr "То же для батча"
 
 #: docs/node/settings.md
 msgid "The settings of server compatibility, as one value"
-msgstr ""
+msgstr "Настройки совместимости с сервером, одним значением"
 
 #: docs/node/settings.md
 msgid "Where servers connect to"
-msgstr ""
+msgstr "Куда подключаются серверы"
 
 #: docs/node/settings.md
 msgid "How names and numbers are written in JSON and XML"
-msgstr ""
+msgstr "Как пишутся имена и числа в JSON и XML"
 
 #: docs/node/settings.md
 msgid "They are plain objects. An unknown name is a `TypeError`, and so is a value of the wrong type; one out of range is a `RangeError`. All that is checked before anything is sent. A client reads its options once: changing them later changes nothing. **An object of options with a password in it prints the password**: do not log it ([secrets](1))."
-msgstr ""
+msgstr "Это простые объекты. Неизвестное имя — это `TypeError`, как и значение не того типа; вне диапазона — `RangeError`. Всё это проверяется до отправки чего бы то ни было. Клиент читает параметры один раз: позже их изменение ничего не меняет. **Объект параметров, в котором есть пароль, при печати его показывает**: не пишите его в лог ([секреты](1))."
 
 #: docs/node/settings.md
 msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets. Never with a port."
-msgstr ""
+msgstr "Сервер: имя, адрес IPv4 или адрес IPv6 без скобок. Никогда не с портом."
 
 #: docs/node/settings.md
 msgid "Its port. 0 is refused."
-msgstr ""
+msgstr "Его порт. 0 отклоняется."
 
 #: docs/node/settings.md
 msgid "The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another."
-msgstr ""
+msgstr "Центры, которым нужно доверять, файлом PEM или в памяти. Несколько указываются в одном PEM, один за другим."
 
 #: docs/node/settings.md
 msgid "A list of more files of authorities: those of all of them are trusted. From 1.5.0 on"
-msgstr ""
+msgstr "Список ещё файлов с центрами: доверяют центрам из всех. Начиная с 1.5.0"
 
 #: docs/node/settings.md
 msgid "The client's certificate (with its chain) and private key, as PEM files"
-msgstr ""
+msgstr "Сертификат клиента (с цепочкой) и закрытый ключ, файлами PEM"
 
 #: docs/node/settings.md
 msgid "The same, as the bytes of a PKCS #12 archive, and its password"
-msgstr ""
+msgstr "То же байтами архива PKCS #12 и пароль к нему"
 
 #: docs/node/settings.md
 msgid "none: an encrypted key is a `ConfigurationError`"
-msgstr ""
+msgstr "нет: зашифрованный ключ — это `ConfigurationError`"
 
 #: docs/node/settings.md
 msgid "The passphrase of the PEM private key"
-msgstr ""
+msgstr "Парольная фраза закрытого ключа PEM"
 
 #: docs/node/settings.md
 msgid "The name the server's certificate must have"
-msgstr ""
+msgstr "Имя, которое должно быть в сертификате сервера"
 
 #: docs/node/settings.md
 msgid "`TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`"
@@ -2367,19 +2367,19 @@ msgstr "`TlsVersion.TLS_1_2` или `TlsVersion.TLS_1_3`"
 
 #: docs/node/settings.md
 msgid "The newest TLS offered"
-msgstr ""
+msgstr "Самая новая предлагаемая версия TLS"
 
 #: docs/node/settings.md
 msgid "The TLS 1.2 ciphers and the TLS 1.3 suites, in OpenSSL's syntax"
-msgstr ""
+msgstr "Шифры TLS 1.2 и наборы TLS 1.3, в синтаксисе OpenSSL"
 
 #: docs/node/settings.md
 msgid "The key exchange groups to offer ([post-quantum TLS](1))"
-msgstr ""
+msgstr "Предлагаемые группы обмена ключами ([постквантовый TLS](1))"
 
 #: docs/node/settings.md
 msgid "Send the messages in HTTPS POST requests, not straight over TLS"
-msgstr ""
+msgstr "Отправлять сообщения запросами HTTPS POST, а не прямо поверх TLS"
 
 #: docs/node/settings.md
 msgid "`Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML`"
@@ -2387,251 +2387,251 @@ msgstr "`Encoding.TTLV`, `Encoding.JSON` или `Encoding.XML`"
 
 #: docs/node/settings.md
 msgid "the one the server prefers"
-msgstr ""
+msgstr "та, которую предпочитает сервер"
 
 #: docs/node/settings.md
 msgid "The KMIP versions to accept. The server is asked also if there is one."
-msgstr ""
+msgstr "Допустимые версии KMIP. Сервер спрашивают, даже если указана одна."
 
 #: docs/node/settings.md
 msgid "A credential sent with every request"
-msgstr ""
+msgstr "Учётные данные, которые отправляются с каждым запросом"
 
 #: docs/node/settings.md
 msgid "More credentials, of any type: *Credential* structures ([how](1)). From 1.4.0 on."
-msgstr ""
+msgstr "Ещё учётные данные, любого типа: структуры *Credential* ([как](1)). Начиная с 1.4.0."
 
 #: docs/node/settings.md
 msgid "One connection kept open, or one per request (`Connection.PER_REQUEST`)"
-msgstr ""
+msgstr "Одно соединение, которое остаётся открытым, или отдельное на каждый запрос (`Connection.PER_REQUEST`)"
 
 #: docs/node/settings.md
 msgid "In milliseconds; a fraction of one is rounded up. A negative number is no limit."
-msgstr ""
+msgstr "В миллисекундах; доля миллисекунды округляется вверх. Отрицательное число — без ограничения."
 
 #: docs/node/settings.md
 msgid "How long to wait for each read and each write. Also for the connection to open, unless `connectTimeoutMs` says otherwise. 0 is refused, as in the two below."
-msgstr ""
+msgstr "Сколько ждать каждого чтения и каждой записи. А если `connectTimeoutMs` не говорит иного — и открытия соединения. 0 отклоняется, как и в двух следующих."
 
 #: docs/node/settings.md
 msgid "How long to wait for the connection to open, for each address the host has"
-msgstr ""
+msgstr "Сколько ждать открытия соединения, для каждого адреса хоста"
 
 #: docs/node/settings.md
 msgid "The longest a whole exchange may take: writing a request and reading its whole answer"
-msgstr ""
+msgstr "Сколько самое большее может длиться целый обмен: запись запроса и чтение всего ответа"
 
 #: docs/node/settings.md
 msgid "no limit"
-msgstr ""
+msgstr "без ограничения"
 
 #: docs/node/settings.md
 msgid "How long a pool makes a caller wait for a free connection before `PoolTimeout`. 0: it does not wait."
-msgstr ""
+msgstr "Сколько пул заставляет ждать свободного соединения, прежде чем выбросить `PoolTimeout`. 0 — не ждёт."
 
 #: docs/node/settings.md
 msgid "once more, at once, what only reads"
-msgstr ""
+msgstr "ещё раз, сразу, то, что только читает"
 
 #: docs/node/settings.md
 msgid "When to send again after the connection failed ([`Retry`](1))"
-msgstr ""
+msgstr "Когда отправлять снова после сбоя соединения ([`Retry`](1))"
 
 #: docs/node/settings.md
 msgid "How to try again to open the first connection; its `also` means nothing"
-msgstr ""
+msgstr "Как снова пробовать открыть первое соединение; его `also` ничего не значит"
 
 #: docs/node/settings.md
 msgid "`timeoutMs` bounds each wait, and `exchangeTimeoutMs` the exchange as a whole. When one runs out the call is a `TimeoutFailure` and the connection is closed; the next request opens another. Opening the connection, waiting for a pool and each new try of `retry` have their own time."
-msgstr ""
+msgstr "`timeoutMs` ограничивает каждое ожидание, а `exchangeTimeoutMs` — обмен целиком. Когда какой-то из них истекает, вызов — это `TimeoutFailure`, и соединение закрывается; следующий запрос открывает другое. У открытия соединения, ожидания пула и каждой новой попытки `retry` — собственное время."
 
 #: docs/node/settings.md
 msgid "Where KMIP allows two forms, or a server does not follow KMIP, the default is what KMIP says. What a known server needs is its `profile` ([connecting](1)). A [`call`](2) or a [`Batch`](3) comes before the options, and the options before the profile. Every point, and its name in the other languages: [profiles.md](4)."
-msgstr ""
+msgstr "Там, где KMIP допускает две формы или сервер не следует KMIP, значение по умолчанию — это то, что говорит KMIP. То, что нужно известному серверу, — это его `profile` ([подключение](1)). [`call`](2) или [`Batch`](3) важнее параметров, а параметры важнее профиля. Все эти места и их имена в других языках: [profiles.md](4)."
 
 #: docs/node/settings.md
 msgid "the standard"
-msgstr ""
+msgstr "стандарт"
 
 #: docs/node/settings.md
 msgid "The server's [`Profile`](1)"
-msgstr ""
+msgstr "[`Profile`](1) сервера"
 
 #: docs/node/settings.md
 msgid "In JSON and XML, enumeration values by name or as hexadecimal numbers"
-msgstr ""
+msgstr "В JSON и XML: значения перечислений по имени или шестнадцатеричными числами"
 
 #: docs/node/settings.md
 msgid "In JSON and XML, a mask by the names of its bits or as its number"
-msgstr ""
+msgstr "В JSON и XML: маска именами своих битов или числом"
 
 #: docs/node/settings.md
 msgid "In JSON and XML, KMIP's tags by name or as numbers"
-msgstr ""
+msgstr "В JSON и XML: теги KMIP по имени или числами"
 
 #: docs/node/settings.md
 msgid "In JSON and XML, the items of the `vendors` as numbers or by name"
-msgstr ""
+msgstr "В JSON и XML: элементы производителей из `vendors` числами или по имени"
 
 #: docs/node/settings.md
 msgid "In JSON, numbers as JSON numbers or as hexadecimal strings"
-msgstr ""
+msgstr "В JSON: числа числами JSON или шестнадцатеричными строками"
 
 #: docs/node/settings.md
 msgid "In JSON, dates as ISO 8601 text or in hexadecimal"
-msgstr ""
+msgstr "В JSON: даты текстом ISO 8601 или в шестнадцатеричном виде"
 
 #: docs/node/settings.md
 msgid "Whether a structure says its type"
-msgstr ""
+msgstr "Указывает ли структура свой тип"
 
 #: docs/node/settings.md
 msgid "Whether an XML message is in KMIP's namespace"
-msgstr ""
+msgstr "Находится ли сообщение XML в пространстве имён KMIP"
 
 #: docs/node/settings.md
 msgid "Whether a response in JSON or XML may also use close forms of KMIP's names, or only the exact ones (`STRICT`)"
-msgstr ""
+msgstr "Можно ли в ответе JSON или XML использовать и близкие формы имён KMIP или только точные (`STRICT`)"
 
 #: docs/node/settings.md
 msgid "An attribute of a response that is not as KMIP says: fail the response, or read it without that attribute, kept in `unreadAttributes` (`KEEP`)"
-msgstr ""
+msgstr "Атрибут ответа, который не таков, как говорит KMIP: считать ответ ошибкой или читать его без этого атрибута, который сохраняется в `unreadAttributes` (`KEEP`)"
 
 #: docs/node/settings.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version, or the error of the connection (`ONLY_REFUSALS`)"
-msgstr ""
+msgstr "Считается ли ответ на *Discover Versions*, который не удалось прочитать, отказом от этой версии или ошибкой подключения (`ONLY_REFUSALS`)"
 
 #: docs/node/settings.md
 msgid "The products the server is ([`Vendor`](1), or the name): [vendors](2)"
-msgstr ""
+msgstr "Продукты, которыми является сервер ([`Vendor`](1) или имя): [производители](2)"
 
 #: docs/node/settings.md
 msgid "The largest response read, in bytes"
-msgstr ""
+msgstr "Самый большой читаемый ответ, в байтах"
 
 #: docs/node/settings.md
 msgid "The deepest nesting of structures read; at most 128"
-msgstr ""
+msgstr "Самая глубокая вложенность структур, которая читается; не больше 128"
 
 #: docs/node/settings.md
 msgid "A function told of every exchange ([diagnostics](1))"
-msgstr ""
+msgstr "Функция, которой сообщают о каждом обмене ([диагностика](1))"
 
 #: docs/node/settings.md
 msgid "A function asked about every request before it leaves ([request hook](1))"
-msgstr ""
+msgstr "Функция, которую спрашивают о каждом запросе до того, как он уйдёт ([хук запросов](1))"
 
 #: docs/node/settings.md
 msgid "An answer that arrives whole but is not KMIP is an `InvalidResponse`, whose message says why and where. `keepUnreadAnswer` keeps the start of the answer in the error, as `error.unreadAnswer`: a positive number is how many bytes at most (never more than `UnreadAnswer.MAX`, 1 MiB); a 0, in a call, turns off what the connection keeps. It is off by default because the answer may hold a key or a password. The bytes are in no message, hint, trace or log. Use it to diagnose a server, not in production ([errors](1))."
-msgstr ""
+msgstr "Ответ, который пришёл целиком, но не является KMIP, — это `InvalidResponse`, сообщение которого говорит почему и где. `keepUnreadAnswer` сохраняет начало ответа в ошибке, в `error.unreadAnswer`: положительное число — это сколько байт самое большее (но не больше `UnreadAnswer.MAX`, 1 MiB); 0 в вызове выключает то, что сохраняет соединение. По умолчанию это выключено, потому что в ответе могут быть ключ или пароль. Этих байтов нет ни в одном сообщении, подсказке, трассировке или логе. Используйте это для диагностики сервера, но не в рабочей среде ([ошибки](1))."
 
 #: docs/node/settings.md
 msgid "The response to an operation on one object must name the object its request named. One that names another is an `InvalidResponse`: the server may have mixed up two requests, and may have done what was asked to either object. `IdentifierCheck.OFF`, for the connection or one call, does not compare: only for a server known to write identifiers in a form of its own ([decision 0029](1))."
-msgstr ""
+msgstr "Ответ на операцию над одним объектом обязан называть тот объект, который назван в запросе. Ответ, который называет другой, — это `InvalidResponse`: сервер мог перепутать два запроса и выполнить то, о чём просили, с любым из объектов. `IdentifierCheck.OFF`, для соединения или одного вызова, не сравнивает: только для сервера, о котором известно, что он пишет идентификаторы в собственной форме ([решение 0029](1))."
 
 #: docs/node/settings.md
 msgid "What it changes, for the calls after it"
-msgstr ""
+msgstr "Что меняет, для вызовов после него"
 
 #: docs/node/settings.md
 msgid "The settings above that a [`call`](1) has too; and what they are now"
-msgstr ""
+msgstr "Те из настроек выше, которые есть и у [`call`](1); и каковы они сейчас"
 
 #: docs/node/settings.md
 msgid "That one"
-msgstr ""
+msgstr "Только её"
 
 #: docs/node/settings.md
 msgid "The credentials sent with each request"
-msgstr ""
+msgstr "Учётные данные, которые отправляются с каждым запросом"
 
 #: docs/node/settings.md
 msgid "The products the server is"
-msgstr ""
+msgstr "Продукты, которыми является сервер"
 
 #: docs/node/settings.md
 msgid "The trace and the hook; `null` for none"
-msgstr ""
+msgstr "Трассировку и хук; `null` — без них"
 
 #: docs/node/settings.md
 msgid "`Client` and `AsyncPool` have them: those of a client give a promise, and those of an `AsyncPool` act at once, without one. On a client lent by a `Pool`, they last until it is given back. The rest of the options (TLS, the version) belong to a connection that is open already."
-msgstr ""
+msgstr "Они есть у `Client` и `AsyncPool`: у клиента они дают промис, а у `AsyncPool` действуют сразу, без него. У клиента, выданного из `Pool`, они действуют, пока его не вернут. Остальные параметры (TLS, версия) относятся к соединению, которое уже открыто."
 
 #: docs/node/settings.md
 msgid "How many times more, at most. At 0 the other fields mean nothing: one that is given is refused"
-msgstr ""
+msgstr "Сколько ещё раз, самое большее. При 0 остальные поля ничего не значат: если какое-то указано, оно отклоняется"
 
 #: docs/node/settings.md
 msgid "at once"
-msgstr ""
+msgstr "сразу"
 
 #: docs/node/settings.md
 msgid "How long to wait before the first"
-msgstr ""
+msgstr "Сколько ждать перед первым"
 
 #: docs/node/settings.md
 msgid "Operations sent again besides those that only read"
-msgstr ""
+msgstr "Операции, которые отправляются снова, кроме тех, что только читают"
 
 #: docs/node/settings.md
 msgid "What is sent again, and why the rest is not: [connections.md](1)."
-msgstr ""
+msgstr "Что отправляется снова и почему остальное — нет: [connections.md](1)."
 
 #: docs/node/settings.md
 msgid "`{ product: 'Cosmian KMS', version: [5, 30, 0] }`, or only the name. With a version, what that version does not have is refused before it is sent ([vendors](1))."
-msgstr ""
+msgstr "`{ product: 'Cosmian KMS', version: [5, 30, 0] }` или только имя. С версией то, чего в этой версии нет, отклоняется до отправки ([производители](1))."
 
 #: docs/node/settings.md
 msgid "`Profile.find(product, version)` gives it, and [connecting](1) says how to load one and how to ask the server. What a `Profile` has:"
-msgstr ""
+msgstr "Даёт его `Profile.find(product, version)`, а как его загрузить и как спросить сервер, сказано в разделе [подключение](1). Что есть у `Profile`:"
 
 #: docs/node/settings.md
 msgid "The product whose extensions the connection is told, or `null`"
-msgstr ""
+msgstr "Продукт, о расширениях которого сообщается соединению, или `null`"
 
 #: docs/node/settings.md
 msgid "What it sets, each a `ProfileEntry`: `setting`, `value`, `since` and `until` (the versions of the product that need it) and `note`, a `ProfileNote` with why"
-msgstr ""
+msgstr "То, что он задаёт, каждое — `ProfileEntry`: `setting`, `value`, `since` и `until` (версии продукта, которым это нужно) и `note`, `ProfileNote` с причиной"
 
 #: docs/node/settings.md
 msgid "The same, as [`Settings`](1), and what it says of the agreement on the version"
-msgstr ""
+msgstr "То же в виде [`Settings`](1) и что он говорит о согласовании версии"
 
 #: docs/node/settings.md
 msgid "Whether the library has it, where it was measured, and how the server is recognised (`ProfileIdentity`)"
-msgstr ""
+msgstr "Есть ли он в библиотеке, где он измерен и как узнают сервер (`ProfileIdentity`)"
 
 #: docs/node/settings.md
 msgid "`Settings` is what a connection, a call and a profile have in common: the fields from `enumerationNames` to `identifierCheck` of [the table above](1). `withSettings(given, settings)` gives a copy of some `Options`, a `Call` or other settings with what `settings` says over it:"
-msgstr ""
+msgstr "`Settings` — это общее для соединения, вызова и профиля: поля от `enumerationNames` до `identifierCheck` из [таблицы выше](1). `withSettings(given, settings)` даёт копию `Options`, `Call` или других настроек, поверх которой — то, что говорят `settings`:"
 
 #: docs/node/settings.md
 msgid "What one request is sent with, in the field `call` of any operation:"
-msgstr ""
+msgstr "С чем отправляется один запрос, в поле `call` любой операции:"
 
 #: docs/node/settings.md
 msgid "nothing is said"
-msgstr ""
+msgstr "ничего не сказано"
 
 #: docs/node/settings.md
 msgid "Whether the server may answer later ([batches](1))"
-msgstr ""
+msgstr "Может ли сервер ответить позже ([батчи](1))"
 
 #: docs/node/settings.md
 msgid "Items with a vendor's tag, sent after the request's fields"
-msgstr ""
+msgstr "Элементы с тегом производителя, которые отправляются после полей запроса"
 
 #: docs/node/settings.md
 msgid "Send enumeration values without checking that the version has them"
-msgstr ""
+msgstr "Отправлять значения перечислений, не проверяя, есть ли они в этой версии"
 
 #: docs/node/settings.md
 msgid "The longest its exchange may take. When it passes, the connection is closed, and the server may still do what was asked. Over `Client.over` the call is refused before anything is sent, unless the transport has `limitNextExchange`. `AsyncPool.over` does."
-msgstr ""
+msgstr "Сколько самое большее может длиться его обмен. По истечении соединение закрывается, а сервер всё же может выполнить то, о чём просили. Поверх `Client.over` вызов отклоняется до отправки чего бы то ни было, если у транспорта нет `limitNextExchange`. `AsyncPool.over` его соблюдает."
 
 #: docs/node/settings.md
 msgid "A text of the program that a server may write in its logs"
-msgstr ""
+msgstr "Текст программы, который сервер может записать в свои логи"
 
 #: docs/node/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `batch.messageExtensions` gives them to one request. From 1.5.0 on."
@@ -2639,19 +2639,19 @@ msgstr "То, что производитель позволяет клиент�
 
 #: docs/node/settings.md
 msgid "the fields of [`Settings`](1)"
-msgstr ""
+msgstr "поля [`Settings`](1)"
 
 #: docs/node/settings.md
 msgid "Before those of the connection"
-msgstr ""
+msgstr "Важнее настроек соединения"
 
 #: docs/node/settings.md
 msgid "`client.batch({ ... })` takes the fields of a `Call` but `extensions`, `messageExtensions` and `signal` (which `asyncPool.sendBatch` takes), for its whole message (`valuesAsGiven`, from 1.5.0 on, for the requests added after it is set), and three of its own: `errorContinuation`, what the server does after a request fails (`BatchErrorContinuationOption.STOP`, `CONTINUE` or `UNDO`; KMIP's default is to stop); `anyOrder`, which lets it perform the requests in any order; and `keepPayloads` (`false`), which makes `BatchResults.payload` give the payload of every answer (from 1.5.0 on). `batch.extensions(receipt, items)` gives fields of a vendor to one request. [Batches](1)."
-msgstr ""
+msgstr "`client.batch({ ... })` принимает поля `Call`, кроме `extensions`, `messageExtensions` и `signal` (который принимает `asyncPool.sendBatch`), для всего своего сообщения (`valuesAsGiven` — начиная с 1.5.0, для запросов, добавленных после того, как его задали), и три собственных: `errorContinuation`, то, что делает сервер после неудавшегося запроса (`BatchErrorContinuationOption.STOP`, `CONTINUE` или `UNDO`; по умолчанию в KMIP — остановиться); `anyOrder`, которое позволяет ему выполнять запросы в любом порядке; и `keepPayloads` (`false`), с которым `BatchResults.payload` даёт полезную нагрузку каждого ответа (начиная с 1.5.0). `batch.extensions(receipt, items)` даёт поля производителя одному запросу. [Батчи](1)."
 
 #: docs/node/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. The fields of `HeaderFields` only the program can say, for a connection (`Options.headerFields`), for a call (`Call.headerFields`) or for a batch (`BatchOptions.headerFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "Библиотека записывает в *Request Header* то, что положено знать ей: версию, учётные данные, число запросов. Поля `HeaderFields` может указать только программа, для соединения (`Options.headerFields`), для вызова (`Call.headerFields`) или для батча (`BatchOptions.headerFields`); действует ближайшее указание, для каждого поля отдельно. Начиная с 1.4.0."
 
 #: docs/node/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.maxMessageSize`, which is what the library reads. 0 is refused."
@@ -2663,63 +2663,63 @@ msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW` или `TimeStamp.AT`
 
 #: docs/node/settings.md
 msgid "What `item.encode` and `Item.decode` take for JSON and XML; `true` means:"
-msgstr ""
+msgstr "Что принимают `item.encode` и `Item.decode` для JSON и XML; `true` значит:"
 
 #: docs/node/settings.md
 msgid "(A list of products.) Their names are understood when reading."
-msgstr ""
+msgstr "(Список продуктов.) При чтении понимаются их имена."
 
 #: docs/node/settings.md
 msgid "Their items are written by name"
-msgstr ""
+msgstr "Их элементы записываются по имени"
 
 #: docs/node/settings.md
 msgid "Enumeration values, and tags, are written in hexadecimal"
-msgstr ""
+msgstr "Значения перечислений и теги записываются в шестнадцатеричном виде"
 
 #: docs/node/settings.md
 msgid "Masks are written as numbers"
-msgstr ""
+msgstr "Маски записываются числами"
 
 #: docs/node/settings.md
 msgid "In JSON, numbers and dates are hexadecimal strings"
-msgstr ""
+msgstr "В JSON числа и даты — это шестнадцатеричные строки"
 
 #: docs/node/settings.md
 msgid "As the settings of these names"
-msgstr ""
+msgstr "Как настройки с этими именами"
 
 #: docs/node/settings.md
 msgid "Only the forms the KMIP Profiles define are read"
-msgstr ""
+msgstr "Читаются только формы, которые определяют KMIP Profiles"
 
 #: docs/node/settings.md
 msgid "the package, when it loads the library"
-msgstr ""
+msgstr "пакет, когда загружает библиотеку"
 
 #: docs/node/settings.md
 msgid "Which library ([installation](1))"
-msgstr ""
+msgstr "Какая библиотека ([установка](1))"
 
 #: docs/node/settings.md
 msgid "the library, once"
-msgstr ""
+msgstr "библиотека, один раз"
 
 #: docs/node/settings.md
 msgid "The level of its logs, and the file they go to ([diagnostics](1))"
-msgstr ""
+msgstr "Уровень её логов и файл, куда они идут ([диагностика](1))"
 
 #: docs/node/settings.md
 msgid "Its options ([the probe](1))"
-msgstr ""
+msgstr "Его параметры ([зонд](1))"
 
 #: docs/node/settings.md
 msgid "The authorities of the system"
-msgstr ""
+msgstr "Центры системы"
 
 #: docs/node/settings.md
 msgid "The examples read their own (`KMIP_HOST`, `KMIP_CA`...: [examples](1))."
-msgstr ""
+msgstr "Примеры читают собственные (`KMIP_HOST`, `KMIP_CA`...: [примеры](1))."
 
 #: docs/node/batches.md
 msgid "A KMIP message carries one or more requests, which the server performs in order and answers in one message. That saves round trips, and lets a request act on what the one before it made. The program is [`batch.ts`](1), which prints:"
