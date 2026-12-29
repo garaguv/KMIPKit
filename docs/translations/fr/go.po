@@ -4747,7 +4747,7 @@ msgstr ""
 
 #: docs/go/vendors.md
 msgid "In JSON and XML a vendor's items are written in hexadecimal unless told otherwise, since KMIP gives them no names ([JSON and XML](1)). For a connection that is `Options.ExtensionNames: kmipkit.ExtensionNamesByName`; for an item encoded by hand it is a `*kmipkit.Naming`:"
-msgstr ""
+msgstr "En JSON et en XML, les items d'un fournisseur s'écrivent en hexadécimal sauf indication contraire, puisque KMIP ne leur donne pas de noms ([JSON et XML](1)). Pour une connexion, c'est `Options.ExtensionNames: kmipkit.ExtensionNamesByName` ; pour un item encodé à la main, c'est un `*kmipkit.Naming` :"
 
 #: docs/go/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `LoadVendor` reads for the rest of the program (`ParseVendor`, its text). From then on the library takes the name of the product wherever it takes one:"
@@ -4785,7 +4785,7 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`failure.Hint`: [below](1)"
-msgstr ""
+msgstr "`failure.Hint` : [ci-dessous](1)"
 
 #: docs/go/diagnostics.md
 msgid "`failure.Detail()`: [errors](1)"
@@ -4793,11 +4793,11 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`client.ValidateRequest(request, nil)`, `client.PreviewRequest(request, nil)`: [below](1)"
-msgstr ""
+msgstr "`client.ValidateRequest(request, nil)`, `client.PreviewRequest(request, nil)` : [ci-dessous](1)"
 
 #: docs/go/diagnostics.md
 msgid "`Options.Trace`: [below](1)"
-msgstr ""
+msgstr "`Options.Trace` : [ci-dessous](1)"
 
 #: docs/go/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`, or `kmipkit.EnableLogging`: [below](1)"
@@ -4805,11 +4805,11 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`response.RawTTLV`: [below](1)"
-msgstr ""
+msgstr "`response.RawTTLV` : [ci-dessous](1)"
 
 #: docs/go/diagnostics.md
 msgid "`Options.KeepUnreadAnswer`, then `failure.UnreadAnswer()`: [below](1)"
-msgstr ""
+msgstr "`Options.KeepUnreadAnswer`, puis `failure.UnreadAnswer()` : [ci-dessous](1)"
 
 #: docs/go/diagnostics.md
 msgid "The hint is advice for the person who writes or runs the program, `\"\"` when there is nothing to add. The library writes it once for every language; the binding puts Go's names in it (`Client.Locate`, `Options.CAFile`) in place of the C ABI's. It is not part of `Error()`, and its words may change between versions: print it, do not match on it ([errors](1))."
@@ -4841,15 +4841,15 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`Message`: the message alone."
-msgstr ""
+msgstr "`Message` : le message seul."
 
 #: docs/go/diagnostics.md
 msgid "`Message`; `Elapsed`, how long the server took."
-msgstr ""
+msgstr "`Message` ; `Elapsed`, combien de temps a mis le serveur."
 
 #: docs/go/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`ConnectRetry`)."
-msgstr ""
+msgstr "Une requête est renvoyée ([ce qui l'est](1)), ou la connexion est tentée de nouveau (`ConnectRetry`)."
 
 #: docs/go/diagnostics.md
 msgid "An event of a newer native library that this package does not know has a `Kind` of its own number; its `Text` still says what."
@@ -4869,11 +4869,11 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "**Changing it.** `client.SetTrace(function)` replaces it on a client that is connected, and `client.SetTrace(nil)` removes it. On a client lent by a `Pool` that lasts until the client is given back. `SetTrace` of an `AsyncPool` does it for the requests sent from then on; those sent before may still call the old function until they are answered."
-msgstr ""
+msgstr "**La changer.** `client.SetTrace(function)` la remplace sur un client connecté, et `client.SetTrace(nil)` la supprime. Sur un client que prête un `Pool`, cela dure jusqu'à ce que le client soit rendu. Le `SetTrace` d'un `AsyncPool` le fait pour les requêtes envoyées à partir de ce moment ; celles envoyées avant peuvent encore appeler l'ancienne fonction jusqu'à ce qu'il leur soit répondu."
 
 #: docs/go/diagnostics.md
 msgid "`examples/diagnostics` always traces, to standard error; the other examples trace when `KMIP_TRACE` is set to anything (`examples/internal/common`)."
-msgstr ""
+msgstr "`examples/diagnostics` trace toujours, dans la sortie d'erreur standard ; les autres exemples tracent quand `KMIP_TRACE` a une valeur quelconque (`examples/internal/common`)."
 
 #: docs/go/diagnostics.md
 msgid "**From the program**, `kmipkit.EnableLogging` gives each line to a `*slog.Logger`, or to `slog.Default()` if it is given `nil`:"
@@ -5053,7 +5053,7 @@ msgstr ""
 
 #: docs/go/jwt.md
 msgid "From `ReadJWSKey`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `Sign`: OpenSSL could not check the signature here, and it is not given"
-msgstr ""
+msgstr "De `ReadJWSKey` : ce n'est pas une clé publique, JOSE n'a pas d'algorithme pour elle, elle n'est pas de l'algorithme demandé, ou c'est une clé RSA de moins de 2048 bits. De `Sign` : OpenSSL n'a pas pu vérifier la signature ici, et elle n'est pas donnée"
 
 #: docs/go/jwt.md
 msgid "[The example](1) signs with go-jose, verifies with it and changes the key."
