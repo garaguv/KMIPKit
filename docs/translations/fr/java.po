@@ -131,7 +131,7 @@ msgstr ""
 
 #: docs/java.md
 msgid "Each starts from a program of [`bindings/java/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "Chacun part d'un programme de [`bindings/java/examples/`](1) qui s'exécute avec n'importe quel serveur KMIP."
 
 #: docs/java.md
 msgid "Build it, add it to a Maven or Gradle project, start the JVM"
@@ -659,15 +659,15 @@ msgstr ""
 
 #: bindings/java/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `Certificate.java` then sends the subject in Cosmian's own structure. For `Profiles.java`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "Le produit et la version du profil du serveur, `Cosmian KMS 5.30.0` pour ce serveur ([profils](1)) : tous les exemples se connectent avec lui, et `Certificate.java` envoie alors le sujet dans la structure propre à Cosmian. Pour `Profiles.java` : le profil du deuxième serveur ; le premier n'en a pas."
 
 #: bindings/java/examples/README.md
 msgid "none, standard KMIP (`Profiles.java`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "aucun, KMIP standard (`Profiles.java` : `Cosmian KMS 5.30.0`)"
 
 #: bindings/java/examples/README.md
 msgid "For `Profiles.java`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "Pour `Profiles.java` : le port du deuxième serveur, sur `KMIP_HOST`, et s'il parle HTTPS (alors en JSON)."
 
 #: bindings/java/examples/README.md
 msgid "For `Profiles.java`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."

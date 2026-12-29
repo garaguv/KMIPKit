@@ -687,15 +687,15 @@ msgstr ""
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "Le produit et la version du profil du serveur, `Cosmian KMS 5.30.0` pour ce serveur ([profils](1)) : tous les exemples se connectent avec lui, et `certificate.py` envoie alors le sujet dans la structure propre à Cosmian. Pour `profiles.py` : le profil du deuxième serveur ; le premier n'en a pas."
 
 #: bindings/python/examples/README.md
 msgid "none, standard KMIP (`profiles.py`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "aucun, KMIP standard (`profiles.py` : `Cosmian KMS 5.30.0`)"
 
 #: bindings/python/examples/README.md
 msgid "For `profiles.py`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "Pour `profiles.py` : le port du deuxième serveur, sur `KMIP_HOST`, et s'il parle HTTPS (alors en JSON)."
 
 #: bindings/python/examples/README.md
 msgid "For `profiles.py`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
