@@ -4911,7 +4911,7 @@ msgstr "Les noms en JSON et en XML, le texte pour une personne et la vérificati
 
 #: docs/go/vendors.md
 msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `Problems` of the error. And `ValidateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
-msgstr ""
+msgstr "Chacune des choses qui ne vont pas est aussi une valeur, avec sa ligne, sa colonne, sa clé et ce que c'est : `Problems` de l'erreur. Et `ValidateVendor(text)` vérifie le texte d'un fichier sans le charger, comme le fait `kmipkit vendor check` : là, un fichier sans `format` est refusé. Les deux à partir de la 1.6.0."
 
 #: docs/go/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperation` and `AsyncPool.GoOperation`). What comes back is the *Response Payload* as the server sent it:"
