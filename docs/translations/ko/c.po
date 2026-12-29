@@ -5435,471 +5435,471 @@ msgstr "비동기로 수행해야 합니다."
 
 #: docs/c/batches.md
 msgid "For an operation, `KMIP_STATUS_PENDING` is the one status other than `KMIP_STATUS_OK` that is not a failure. The response structure is not filled, so there is nothing in it to free."
-msgstr ""
+msgstr "작업에서 `KMIP_STATUS_PENDING`은 `KMIP_STATUS_OK` 외에 실패가 아닌 유일한 상태입니다. 응답 구조체는 채워지지 않으므로 해제할 것이 없습니다."
 
 #: docs/c/batches.md
 msgid "The server chooses the length of the correlation value. A program that stores it, to ask after a restart, stores all of its bytes: with a part of them the result is lost."
-msgstr ""
+msgstr "상관 값의 길이는 서버가 정합니다. 다시 시작한 뒤에 물으려고 이를 저장하는 프로그램은 모든 바이트를 저장합니다. 일부만 있으면 결과를 잃습니다."
 
 #: docs/c/batches.md
 msgid "With the correlation value: `kmip_poll` asks for the result, `kmip_cancel` asks the server to stop and, from KMIP 2.1, `kmip_process` asks it to start without waiting and `kmip_query_asynchronous_requests` lists what is pending."
-msgstr ""
+msgstr "상관 값으로 할 수 있는 것: `kmip_poll`은 결과를 요청하고, `kmip_cancel`은 서버에 멈추라고 요청하며, KMIP 2.1부터 `kmip_process`는 기다리지 않고 시작하라고 요청하고 `kmip_query_asynchronous_requests`는 대기 중인 것을 나열합니다."
 
 #: docs/c/batches.md
 msgid "`kmip_poll_response` has the fields of the answer as items (`fields`). `kmip_<operation>_from_poll` reads them, in the version of the connection (`kmip_client_version`), as the response structure of the operation polled, which is freed as always, with `kmip_response_free`. For an operation known only when the program runs, `kmip_from_poll` takes its number."
-msgstr ""
+msgstr "`kmip_poll_response`에는 응답의 필드가 항목으로 있습니다(`fields`). `kmip_<operation>_from_poll`은 연결의 버전(`kmip_client_version`)으로 이를 폴링한 작업의 응답 구조체로 읽으며, 평소처럼 `kmip_response_free`로 해제합니다. 프로그램이 실행될 때에야 알게 되는 작업에는 `kmip_from_poll`이 그 번호를 받습니다."
 
 #: docs/c/batches.md
 msgid "For a whole batch the indicator is said on the batch, with `kmip_batch_set_asynchronous(batch, KMIP_ASYNCHRONOUS_INDICATOR_OPTIONAL, &error)`; each `kmip_batch_get_<operation>` may then return `KMIP_STATUS_PENDING`. `kmip_batch_set_call` takes the same indicator, and the settings of the message (`mask_names`...), from a `kmip_call` ([options](1))."
-msgstr ""
+msgstr "배치 전체에는 `kmip_batch_set_asynchronous(batch, KMIP_ASYNCHRONOUS_INDICATOR_OPTIONAL, &error)`로 배치에 표시를 지정합니다. 그러면 `kmip_batch_get_<operation>`마다 `KMIP_STATUS_PENDING`을 반환할 수 있습니다. `kmip_batch_set_call`은 `kmip_call`에서 같은 표시와 메시지의 설정(`mask_names`...)을 받습니다([옵션](1))."
 
 #: docs/c/batches.md
 msgid "Of the [servers tested](1), the PQCToday KMIP server 0.17.0 answers *Operation Pending*; the [verification program in C](2) asks for it. The tests of the Rust library play such a server for the Rust client, and those of the C ABI check the pending status and `kmip_<operation>_from_poll`, each on its own. The loop with *Poll* is compiled and not run."
-msgstr ""
+msgstr "[테스트한 서버](1) 중에서는 PQCToday KMIP 서버 0.17.0이 *Operation Pending*으로 응답하며, [C 검증 프로그램](2)이 이를 요청합니다. Rust 라이브러리의 테스트는 Rust 클라이언트를 위해 이런 서버 역할을 하고, C ABI의 테스트는 대기 상태와 `kmip_<operation>_from_poll`을 각각 따로 확인합니다. *Poll*을 쓰는 반복문은 컴파일만 하고 실행하지 않습니다."
 
 #: docs/c/pools.md
 msgid "Several requests at once: pools"
-msgstr ""
+msgstr "동시에 여러 요청: 풀"
 
 #: docs/c/pools.md
 msgid "Part of the [C guide](1). A client is one connection, and one connection carries one request at a time. A program that talks to the server from several places at once shares a pool of connections. There are two:"
-msgstr ""
+msgstr "[C 가이드](1)의 일부입니다. 클라이언트는 연결 하나이며, 연결 하나는 한 번에 요청 하나를 전달합니다. 동시에 여러 곳에서 서버와 통신하는 프로그램은 연결의 풀을 함께 씁니다. 두 가지가 있습니다:"
 
 #: docs/c/pools.md
 msgid "Blocks the thread that sends it until the answer arrives."
-msgstr ""
+msgstr "응답이 도착할 때까지 보낸 스레드를 블록합니다."
 
 #: docs/c/pools.md
 msgid "Returns at once; the answer is given to a function of yours."
-msgstr ""
+msgstr "바로 반환합니다. 응답은 직접 작성한 함수에 줍니다."
 
 #: docs/c/pools.md
 msgid "Yours: one per request in flight."
-msgstr ""
+msgstr "프로그램의 것: 진행 중인 요청마다 하나."
 
 #: docs/c/pools.md
 msgid "One, of the library, for every request in flight."
-msgstr ""
+msgstr "라이브러리의 것 하나로 진행 중인 모든 요청을 처리."
 
 #: docs/c/pools.md
 msgid "The same as for one client: `kmip_<operation>`, `kmip_retire`."
-msgstr ""
+msgstr "클라이언트 하나와 같음: `kmip_<operation>`, `kmip_retire`."
 
 #: docs/c/pools.md
 msgid "`kmip_async_<operation>`, `kmip_async_retire` ([retiring](1))."
-msgstr ""
+msgstr "`kmip_async_<operation>`, `kmip_async_retire`([사용 종료](1))."
 
 #: docs/c/pools.md
 msgid "Nothing more."
-msgstr ""
+msgstr "더 필요한 것 없음."
 
 #: docs/c/pools.md
 msgid "The feature `async` of the library, which is on unless it was built without ([building](1))."
-msgstr ""
+msgstr "라이브러리의 `async` feature. 이것 없이 빌드하지 않았으면 켜져 있습니다([빌드하기](1))."
 
 #: docs/c/pools.md
 msgid "What both do when a connection is lost, and what is sent again, is the same as for one client: [connections.md](1)."
-msgstr ""
+msgstr "연결이 끊겼을 때 둘이 하는 일과 다시 보내는 것은 클라이언트 하나와 같습니다: [connections.md](1)."
 
 #: docs/c/pools.md
 msgid "`kmip_pool_new` makes a pool of at most so many connections, from the same `kmip_options` as `kmip_connect`. Nothing is opened yet: connections are made when first needed."
-msgstr ""
+msgstr "`kmip_pool_new`는 `kmip_connect`와 같은 `kmip_options`에서 최대 지정한 수의 연결이 있는 풀을 만듭니다. 아직 아무것도 열지 않습니다. 연결은 처음 필요할 때 만듭니다."
 
 #: docs/c/pools.md
 msgid "Each thread takes a client, uses it for one unit of work and gives it back:"
-msgstr ""
+msgstr "스레드마다 클라이언트를 가져가 작업 단위 하나에 사용하고 돌려줍니다:"
 
 #: docs/c/pools.md
 msgid "Takes a connection, waiting for one if all are in use. With `pool_wait_ms` set in the options, it waits at most that long and then fails with `KMIP_STATUS_POOL_TIMEOUT`."
-msgstr ""
+msgstr "연결을 가져갑니다. 모두 사용 중이면 하나를 기다립니다. 옵션에 `pool_wait_ms`를 설정했으면 최대 그만큼 기다린 다음 `KMIP_STATUS_POOL_TIMEOUT`으로 실패합니다."
 
 #: docs/c/pools.md
 msgid "The same without waiting: if every connection is in use it succeeds and `client` receives null."
-msgstr ""
+msgstr "기다리지 않는 같은 것: 모든 연결이 사용 중이면 성공하고 `client`는 널을 받습니다."
 
 #: docs/c/pools.md
 msgid "Gives a client of a pool back to it, still connected."
-msgstr ""
+msgstr "풀의 클라이언트를 연결된 채로 풀에 돌려줍니다."
 
 #: docs/c/pools.md
 msgid "Sends one request without taking a client, as `kmip_send_with`: the pool takes one for it, waiting as `kmip_pool_get`, and has it back at the end, also after an error. For several requests one after another, take a client. From 1.5.0 on."
-msgstr ""
+msgstr "`kmip_send_with`처럼, 클라이언트를 가져가지 않고 요청 하나를 보냅니다. 풀이 이를 위해 `kmip_pool_get`처럼 기다려 클라이언트를 가져가고, 끝나면 오류 뒤에도 되돌려 받습니다. 잇달아 여러 요청을 보내려면 클라이언트를 가져가세요. 1.5.0부터."
 
 #: docs/c/pools.md
 msgid "How many connections the pool may have."
-msgstr ""
+msgstr "풀에 있을 수 있는 연결의 수."
 
 #: docs/c/pools.md
 msgid "How many are open and not in use."
-msgstr ""
+msgstr "열려 있고 사용 중이 아닌 수."
 
 #: docs/c/pools.md
 msgid "How many it has lent and not had back. From 1.2.0 on."
-msgstr ""
+msgstr "빌려주고 돌려받지 않은 수. 1.2.0부터."
 
 #: docs/c/pools.md
 msgid "Check and describe a request as a client of the pool would send it ([diagnostics](1)), without a connection: none is opened or waited for. The version of KMIP is the one the first connection agreed on; before it, the newest of `versions`. From 1.4.0 on."
-msgstr ""
+msgstr "풀의 클라이언트가 보낼 대로 요청을 확인하고 설명합니다([진단](1)). 연결이 필요 없으므로 열지도 기다리지도 않습니다. KMIP 버전은 첫 연결이 협상한 것이며, 그 전에는 `versions` 중 최신입니다. 1.4.0부터."
 
 #: docs/c/pools.md
 msgid "Closes the pool and the clients it lent, each after the call it is in, from any thread. From then on `kmip_pool_get`, one that waits too, and every call of those clients fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. The clients, and then the pool, are still to be freed. From 1.5.0 on."
-msgstr ""
+msgstr "어느 스레드에서든 풀을, 그리고 빌려준 클라이언트를 각각 진행 중인 호출이 끝난 뒤에 닫습니다. 그때부터 `kmip_pool_get`(기다리고 있던 것도)과 그 클라이언트들의 모든 호출이 `KMIP_STATUS_CONFIGURATION`으로 실패하며 아무것도 보내지 않습니다. 클라이언트들과 그다음 풀은 여전히 해제해야 합니다. 1.5.0부터."
 
 #: docs/c/pools.md
 msgid "Closes the pool, as `kmip_pool_close` does, and frees it: no other call may be using the pool. A client it lent may be freed before or after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`."
-msgstr ""
+msgstr "`kmip_pool_close`처럼 풀을 닫고 해제합니다. 다른 호출이 풀을 사용하고 있어서는 안 됩니다. 빌려준 클라이언트는 전이나 후에 해제할 수 있으며, 그때까지 그 호출들은 `KMIP_STATUS_CONFIGURATION`으로 실패합니다."
 
 #: docs/c/pools.md
 msgid "The pool itself can be used by every thread at once. A client taken from it is, like any client, for one thread at a time."
-msgstr ""
+msgstr "풀 자체는 모든 스레드가 동시에 사용할 수 있습니다. 풀에서 가져간 클라이언트는 다른 모든 클라이언트처럼 한 번에 한 스레드를 위한 것입니다."
 
 #: docs/c/pools.md
 msgid "A client whose connection fails is not thrown away: it connects again by itself when next used."
-msgstr ""
+msgstr "연결이 실패한 클라이언트는 버리지 않습니다. 다음에 사용할 때 스스로 다시 연결합니다."
 
 #: docs/c/pools.md
 msgid "What was changed on a lent client (a trace, a credential, a vendor, its settings) ends when it goes back: the pool lends every connection as it made it."
-msgstr ""
+msgstr "빌린 클라이언트에서 바꾼 것(추적, 자격 증명, 벤더, 설정)은 돌려줄 때 끝납니다. 풀은 모든 연결을 만든 그대로 빌려줍니다."
 
 #: docs/c/pools.md
 msgid "[`pool.c`](1) is a complete program: eight threads encrypt through three connections."
-msgstr ""
+msgstr "[`pool.c`](1)는 완전한 프로그램입니다. 스레드 여덟 개가 연결 세 개로 암호화합니다."
 
 #: docs/c/pools.md
 msgid "Without waiting: the asynchronous pool"
-msgstr ""
+msgstr "기다리지 않고: 비동기 풀"
 
 #: docs/c/pools.md
 msgid "`kmip_async_<operation>` returns as soon as the request is read. The answer is given to a *completion function* of yours, on a thread the pool owns, where all the requests in flight advance: a hundred requests are one thread, not a hundred."
-msgstr ""
+msgstr "`kmip_async_<operation>`은 요청을 읽는 즉시 반환합니다. 응답은 풀이 소유한 스레드에서 직접 작성한 *완료 함수*에 주며, 진행 중인 모든 요청이 그 스레드에서 진행됩니다. 요청 백 개는 스레드 백 개가 아니라 하나입니다."
 
 #: docs/c/pools.md
 msgid "The completion functions, and what they share with the rest of the program:"
-msgstr ""
+msgstr "완료 함수와, 프로그램의 나머지와 공유하는 것:"
 
 #: docs/c/pools.md
 msgid "And the program that sends twenty requests and waits for them all:"
-msgstr ""
+msgstr "그리고 요청 스무 개를 보내고 모두 기다리는 프로그램:"
 
 #: docs/c/pools.md
 msgid "A completion function has this shape, whatever the operation (`kmip_completion`):"
-msgstr ""
+msgstr "작업이 무엇이든 완료 함수의 형태는 다음과 같습니다(`kmip_completion`):"
 
 #: docs/c/pools.md
 msgid "The pointer given with the request. It must stay valid until the function has been called."
-msgstr ""
+msgstr "요청과 함께 준 포인터. 함수가 호출될 때까지 유효해야 합니다."
 
 #: docs/c/pools.md
 msgid "How it went: what the blocking function would have returned."
-msgstr ""
+msgstr "어떻게 되었는지: 블로킹 함수가 반환했을 것."
 
 #: docs/c/pools.md
 msgid "If it went well, the response structure of the operation: cast it to `const kmip_<operation>_response *` (its `size`, set by the library, says which fields it has). For `kmip_async_send_raw` and `kmip_async_send_operation`, the payload: a `const kmip_item *`; for `kmip_async_exchange`, the answer: a `const kmip_bytes *`; for `kmip_async_detect_profile`, a `const kmip_detected *`. Otherwise null."
-msgstr ""
+msgstr "잘되었으면 작업의 응답 구조체이므로 `const kmip_<operation>_response *`로 캐스트하세요(어떤 필드가 있는지는 라이브러리가 설정한 `size`가 말함). `kmip_async_send_raw`와 `kmip_async_send_operation`이면 페이로드인 `const kmip_item *`, `kmip_async_exchange`이면 응답인 `const kmip_bytes *`, `kmip_async_detect_profile`이면 `const kmip_detected *`입니다. 아니면 널."
 
 #: docs/c/pools.md
 msgid "If it did not, the details. Otherwise null."
-msgstr ""
+msgstr "잘되지 않았으면 세부 정보. 아니면 널."
 
 #: docs/c/pools.md
 msgid "The rules a completion function lives by:"
-msgstr ""
+msgstr "완료 함수가 따르는 규칙:"
 
 #: docs/c/pools.md
 msgid "It is called exactly once for each request that was accepted"
-msgstr ""
+msgstr "받아들인 요청마다 정확히 한 번 호출됩니다"
 
 #: docs/c/pools.md
 msgid "If `kmip_async_<operation>` itself fails (a request the library cannot read), the function is never called for it, and the error is returned the usual way. If the library loses a request it accepted (a defect: it panicked), the function is still called, with `KMIP_STATUS_INTERNAL`."
-msgstr ""
+msgstr "`kmip_async_<operation>` 자체가 실패하면(라이브러리가 읽을 수 없는 요청) 함수는 그 요청에 대해 절대 호출되지 않고 오류를 평소처럼 반환합니다. 라이브러리가 받아들인 요청을 잃으면(결함: 패닉함) 함수는 그래도 `KMIP_STATUS_INTERNAL`로 호출됩니다."
 
 #: docs/c/pools.md
 msgid "It runs on the pool's thread, not on yours"
-msgstr ""
+msgstr "여러분의 스레드가 아니라 풀의 스레드에서 실행됩니다"
 
 #: docs/c/pools.md
 msgid "What it shares with the rest of the program needs a lock, as `count` above has."
-msgstr ""
+msgstr "프로그램의 나머지와 공유하는 것에는 위의 `count`처럼 잠금이 필요합니다."
 
 #: docs/c/pools.md
 msgid "`response` and `error` are lent"
-msgstr ""
+msgstr "`response`와 `error`는 빌려준 것입니다"
 
 #: docs/c/pools.md
 msgid "They live only during the call. Copy what is kept (`kmip_error_clone` for the error) and free nothing ([memory](1))."
-msgstr ""
+msgstr "호출하는 동안에만 삽니다. 보관할 것은 복사하고(오류는 `kmip_error_clone`), 아무것도 해제하지 마세요([메모리](1))."
 
 #: docs/c/pools.md
 msgid "It may send more requests"
-msgstr ""
+msgstr "요청을 더 보낼 수 있습니다"
 
 #: docs/c/pools.md
 msgid "`kmip_async_<operation>` from inside it is fine, as `on_key_created` does."
-msgstr ""
+msgstr "`on_key_created`처럼 그 안에서 `kmip_async_<operation>`을 호출해도 됩니다."
 
 #: docs/c/pools.md
 msgid "It must not block for long"
-msgstr ""
+msgstr "오래 블록해서는 안 됩니다"
 
 #: docs/c/pools.md
 msgid "Every other answer waits for it."
-msgstr ""
+msgstr "다른 모든 응답이 이를 기다립니다."
 
 #: docs/c/pools.md
 msgid "It must not call `kmip_async_pool_free`"
-msgstr ""
+msgstr "`kmip_async_pool_free`를 호출해서는 안 됩니다"
 
 #: docs/c/pools.md
 msgid "It waits for the pool, which is waiting for the function. `kmip_async_request_validate`, `kmip_async_request_preview` and the functions that [change the pool](1) are fine: they need no connection."
-msgstr ""
+msgstr "그것은 풀을 기다리고, 풀은 함수를 기다리고 있습니다. `kmip_async_request_validate`, `kmip_async_request_preview`와 [풀을 바꾸는](1) 함수들은 괜찮습니다. 연결이 필요 없기 때문입니다."
 
 #: docs/c/pools.md
 msgid "Makes the pool and starts its thread. It opens the first connection now, to agree the KMIP version: if the server cannot be reached, this is what fails."
-msgstr ""
+msgstr "풀을 만들고 그 스레드를 시작합니다. KMIP 버전을 협상하려고 지금 첫 연결을 엽니다. 서버에 접근할 수 없으면 이것이 실패합니다."
 
 #: docs/c/pools.md
 msgid "The same over [a transport of yours](1)."
-msgstr ""
+msgstr "[자체 전송](1) 위에서 하는 같은 것."
 
 #: docs/c/pools.md
 msgid "Waits until every request given has been answered and its function has returned, closes the connections and stops the thread. This is how a program waits for everything it sent."
-msgstr ""
+msgstr "받은 모든 요청에 응답이 오고 그 함수가 반환할 때까지 기다린 다음, 연결을 닫고 스레드를 멈춥니다. 프로그램은 이렇게 보낸 모든 것을 기다립니다."
 
 #: docs/c/pools.md
 msgid "Cancels the requests in flight given with a `user` ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "`user`와 함께 준 진행 중인 요청을 취소합니다([아래](1)). 1.4.0부터."
 
 #: docs/c/pools.md
 msgid "The KMIP version the pool speaks."
-msgstr ""
+msgstr "풀이 쓰는 KMIP 버전."
 
 #: docs/c/pools.md
 msgid "How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
-msgstr ""
+msgstr "있을 수 있는 연결의 수, 열려 있고 비어 있는 수, 지금 요청에 빌려준 수(1.2.0부터), 끝나지 않은 요청의 수. 요청은 응답이 도착할 때까지만이 아니라 완료 함수가 반환할 때까지 셉니다."
 
 #: docs/c/pools.md
 msgid "What every `kmip_async_<operation>` calls: the operation as a number, and with a `kmip_call` ([more than the fields of a request](1))."
-msgstr ""
+msgstr "모든 `kmip_async_<operation>`이 호출하는 것: 작업을 숫자로 받고, `kmip_call`도 받습니다([요청의 필드 그 이상](1))."
 
 #: docs/c/pools.md
 msgid "`kmip_send_raw` through the pool: the completion's `response` is the payload as the server sent it, a `const kmip_item *` lent for the call ([diagnostics](1))."
-msgstr ""
+msgstr "풀에서 하는 `kmip_send_raw`: 완료 함수의 `response`는 서버가 보낸 그대로의 페이로드이며, 호출 동안 빌려주는 `const kmip_item *`입니다([진단](1))."
 
 #: docs/c/pools.md
 msgid "A payload the program writes, and a message it encoded itself ([messages](1))."
-msgstr ""
+msgstr "프로그램이 쓰는 페이로드와, 직접 인코딩한 메시지([메시지](1))."
 
 #: docs/c/pools.md
 msgid "A client of the pool to keep for several calls ([below](1)). From 1.5.0 on."
-msgstr ""
+msgstr "여러 호출 동안 보관할 풀의 클라이언트([아래](1)). 1.5.0부터."
 
 #: docs/c/pools.md
 msgid "Check and describe a request as the pool would send it, in the version of KMIP the pool speaks ([diagnostics](1)). They need no connection: they neither open one nor wait for one, send nothing, and may be called from any thread, a completion function included."
-msgstr ""
+msgstr "풀이 쓰는 KMIP 버전으로, 풀이 보낼 대로 요청을 확인하고 설명합니다([진단](1)). 연결이 필요 없으므로 열지도 기다리지도 않고, 아무것도 보내지 않으며, 완료 함수를 포함해 어느 스레드에서든 호출할 수 있습니다."
 
 #: docs/c/pools.md
 msgid "A batch through the pool ([batches](1))."
-msgstr ""
+msgstr "풀에서 보내는 배치([배치](1))."
 
 #: docs/c/pools.md
 msgid "`kmip_retire` through the pool: its requests are sent one after the other on one of its connections, and the completion receives the `kmip_destroy_response` ([retiring an object](1))."
-msgstr ""
+msgstr "풀에서 하는 `kmip_retire`: 연결 하나에서 요청을 차례로 보내며, 완료 함수는 `kmip_destroy_response`를 받습니다([객체 사용 종료](1))."
 
 #: docs/c/pools.md
 msgid "`kmip_profile_detect` through the pool: the completion's `response` is the `const kmip_detected *`, lent for the call; the profiles it gives live as long as the program, its texts are copied to be kept, and it is not freed ([detecting the server's profile](1)). Only a suggestion: the pool goes on as it was."
-msgstr ""
+msgstr "풀에서 하는 `kmip_profile_detect`: 완료 함수의 `response`는 호출 동안 빌려주는 `const kmip_detected *`입니다. 거기서 주는 프로필은 프로그램만큼 오래 살고, 텍스트는 보관하려면 복사하며, 해제하지 않습니다([서버의 프로필 감지하기](1)). 제안일 뿐이며, 풀은 그대로 계속합니다."
 
 #: docs/c/pools.md
 msgid "The pool can be used by every thread at once. More requests than connections is fine: the ones that do not have a connection yet wait for one inside the pool, without blocking the caller."
-msgstr ""
+msgstr "풀은 모든 스레드가 동시에 사용할 수 있습니다. 연결보다 요청이 많아도 됩니다. 아직 연결이 없는 요청은 호출자를 블록하지 않고 풀 안에서 연결을 기다립니다."
 
 #: docs/c/pools.md
 msgid "There is no way to be told from another event loop (a file descriptor to poll): the completion function is the only notification. A program with its own event loop has the function wake it up."
-msgstr ""
+msgstr "다른 이벤트 루프에서 통지받을 방법(폴링할 파일 디스크립터)은 없습니다. 완료 함수가 유일한 알림입니다. 자체 이벤트 루프가 있는 프로그램은 그 함수가 루프를 깨우게 합니다."
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_cancel` cancels the requests in flight that were given with a `user`, and returns how many: give each request a `user` of its own to cancel one alone. It returns 0 if they had all been answered."
-msgstr ""
+msgstr "`kmip_async_pool_cancel`은 `user`와 함께 준 진행 중인 요청을 취소하고 몇 개인지 반환합니다. 하나만 취소하려면 요청마다 자체 `user`를 주세요. 모두 이미 응답받았으면 0을 반환합니다."
 
 #: docs/c/pools.md
 msgid "The completion function is still called once, on the pool's thread, soon after; it is what says that `user` can be freed. Its status is `KMIP_STATUS_CANCELLED`, unless the answer arrived first."
-msgstr ""
+msgstr "완료 함수는 여전히 곧 풀의 스레드에서 한 번 호출되며, 이것이 `user`를 해제해도 된다고 말해 줍니다. 응답이 먼저 도착하지 않았으면 그 상태는 `KMIP_STATUS_CANCELLED`입니다."
 
 #: docs/c/pools.md
 msgid "A request that was waiting for a connection, or whose request hook was being asked, is not sent, and `kmip_error_nothing_was_sent` says so. The connection of one already sent is closed before its completion function is called, and the next request opens another. **The server may have done it all the same**, or be doing it: cancelling undoes nothing there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1))."
-msgstr ""
+msgstr "연결을 기다리고 있었거나 요청 훅에 묻고 있던 요청은 보내지 않으며, `kmip_error_nothing_was_sent`가 그렇다고 말합니다. 이미 보낸 요청의 연결은 완료 함수를 호출하기 전에 닫고, 다음 요청이 다른 연결을 엽니다. **그래도 서버가 이를 했을 수 있거나** 하고 있을 수 있습니다. 취소해도 서버에서 되돌리는 것은 없습니다. 다시 보내기 전에 알아내려면, 만든 것을 준 이름으로 *Locate*하거나 바꾼 것의 상태를 읽으세요([무언가를 보냈는지](1))."
 
 #: docs/c/pools.md
 msgid "A batch and a `kmip_async_retire` are cancelled the same way; the requests that a retire had not sent yet are not sent, nor is its hook asked about them."
-msgstr ""
+msgstr "배치와 `kmip_async_retire`도 같은 방법으로 취소합니다. retire가 아직 보내지 않은 요청은 보내지 않으며, 그 훅에 묻지도 않습니다."
 
 #: docs/c/pools.md
 msgid "A connection with nothing under way stays in the pool: that of a request its hook cancelled, or of a retire between two of its requests. So does a transport of your own."
-msgstr ""
+msgstr "진행 중인 것이 없는 연결은 풀에 남습니다: 훅이 취소한 요청의 연결, 또는 두 요청 사이에 있는 retire의 연결. 자체 전송도 마찬가지입니다."
 
 #: docs/c/pools.md
 msgid "Never give the `user` of a request whose function has returned: a new request may have the same address."
-msgstr ""
+msgstr "함수가 반환한 요청의 `user`는 절대 주지 마세요. 새 요청의 주소가 같을 수 있습니다."
 
 #: docs/c/pools.md
 msgid "A `kmip_client` and a `kmip_pool` have no way to: the request is bounded by `exchange_timeout_ms`."
-msgstr ""
+msgstr "`kmip_client`와 `kmip_pool`에는 방법이 없습니다. 요청은 `exchange_timeout_ms`로 제한합니다."
 
 #: docs/c/pools.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, take a client from the pool and give it back at the end. From 1.5.0 on."
-msgstr ""
+msgstr "요청마다 비어 있는 아무 연결이나 씁니다. 서버가 연결에 묶는 세션처럼 같은 연결로 가야 하는 여러 요청에는, 풀에서 클라이언트를 가져가고 끝나면 돌려주세요. 1.5.0부터."
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_get(pool, on_client, user, &error)` asks for it. The function it takes is a `kmip_async_client_completion`: as any completion, but **the client is yours**, to free with `kmip_async_client_free`, also if you had stopped waiting for it."
-msgstr ""
+msgstr "`kmip_async_pool_get(pool, on_client, user, &error)`가 이를 요청합니다. 받는 함수는 `kmip_async_client_completion`입니다. 다른 완료 함수와 같지만 **클라이언트는 여러분의 것이며**, 더 이상 기다리지 않고 있었더라도 `kmip_async_client_free`로 해제합니다."
 
 #: docs/c/pools.md
 msgid "**Its calls go one after the other**, however many you give at once."
-msgstr ""
+msgstr "한꺼번에 몇 개를 주든 **호출은 차례로 갑니다.**"
 
 #: docs/c/pools.md
 msgid "**It is one connection less for the others** until it is freed. If all are in use, `kmip_async_pool_get` waits for one, as long as `pool_wait_ms` says; it is a request in flight, which `kmip_async_pool_cancel` ends. A cancel that comes too late does not lose the client: the function is called with it."
-msgstr ""
+msgstr "해제할 때까지 **나머지가 쓸 연결이 하나 줄어듭니다.** 모두 사용 중이면 `kmip_async_pool_get`은 `pool_wait_ms`가 말하는 만큼 하나를 기다립니다. 이는 진행 중인 요청이며 `kmip_async_pool_cancel`로 끝낼 수 있습니다. 너무 늦은 취소가 클라이언트를 잃게 하지는 않습니다. 함수는 클라이언트와 함께 호출됩니다."
 
 #: docs/c/pools.md
 msgid "**What you change through it is its own** (a credential, the settings, the trace, the request hook) and ends when it goes back."
-msgstr ""
+msgstr "**이를 통해 바꾼 것은 그 클라이언트만의 것이며**(자격 증명, 설정, 추적, 요청 훅), 돌려줄 때 끝납니다."
 
 #: docs/c/pools.md
 msgid "**If its connection is lost**, or a call of it is cancelled half way, its next call opens another, as in a pool. What the server kept of the first is gone."
-msgstr ""
+msgstr "**연결이 끊기거나** 호출이 도중에 취소되면, 풀에서처럼 다음 호출이 다른 연결을 엽니다. 서버가 첫 연결에 대해 보관하던 것은 없어집니다."
 
 #: docs/c/pools.md
 msgid "`kmip_async_client_free` never waits, and may be called in a completion function: the calls in flight end first."
-msgstr ""
+msgstr "`kmip_async_client_free`는 절대 기다리지 않으며 완료 함수에서 호출할 수 있습니다. 진행 중인 호출이 먼저 끝납니다."
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_free` closes the clients too: from then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. It does not wait for them to be freed, and the connection of each, and the thread of the pool, end when the last of them is. Free them before, for nothing to be left."
-msgstr ""
+msgstr "`kmip_async_pool_free`는 클라이언트도 닫습니다. 그때부터 그 호출들은 `KMIP_STATUS_CONFIGURATION`으로 실패하며 아무것도 보내지 않습니다. 이들이 해제될 때까지 기다리지는 않으며, 각각의 연결과 풀의 스레드는 마지막 것이 해제될 때 끝납니다. 남는 것이 없게 하려면 먼저 해제하세요."
 
 #: docs/c/pools.md
 msgid "What the options said can be changed while the pool is used:"
-msgstr ""
+msgstr "옵션이 말한 것은 풀을 사용하는 동안 바꿀 수 있습니다:"
 
 #: docs/c/pools.md
 msgid "The credentials sent with every request: a ticket that is renewed, for one."
-msgstr ""
+msgstr "모든 요청과 함께 보내는 자격 증명: 예를 들어 갱신되는 티켓."
 
 #: docs/c/pools.md
 msgid "One more product the server is ([vendors](1))."
-msgstr ""
+msgstr "서버가 어떤 제품이기도 한지 하나 더([벤더](1))."
 
 #: docs/c/pools.md
 msgid "What is done with attributes the library cannot read."
-msgstr ""
+msgstr "라이브러리가 읽을 수 없는 속성을 어떻게 하는지."
 
 #: docs/c/pools.md
 msgid "How messages are written and read, as one `kmip_settings`; a field that is 0 stays as it was. `kmip_async_pool_settings` reads them back."
-msgstr ""
+msgstr "메시지를 쓰고 읽는 방법을 `kmip_settings` 하나로. 0인 필드는 그대로 둡니다. `kmip_async_pool_settings`로 다시 읽습니다."
 
 #: docs/c/pools.md
 msgid "The function told what the requests do; null removes it."
-msgstr ""
+msgstr "요청이 하는 일을 통지받는 함수. 널이면 제거합니다."
 
 #: docs/c/pools.md
 msgid "The function asked about every request before it leaves ([checking requests](1)); null removes it. A pool [over a transport](2), which has no options, is given its hook here."
-msgstr ""
+msgstr "모든 요청이 나가기 전에 묻는 함수([요청 확인하기](1)). 널이면 제거합니다. 옵션이 없는 [전송 위의](2) 풀에는 여기서 훅을 줍니다."
 
 #: docs/c/pools.md
 msgid "Each takes what the function of the same name for a client takes ([changing a connected client](1))."
-msgstr ""
+msgstr "각각 클라이언트를 위한, 이름이 같은 함수가 받는 것을 받습니다([연결된 클라이언트 바꾸기](1))."
 
 #: docs/c/pools.md
 msgid "Any thread may call them, a completion function included. They do not wait and send nothing."
-msgstr ""
+msgstr "완료 함수를 포함해 어느 스레드에서든 호출할 수 있습니다. 기다리지 않고 아무것도 보내지 않습니다."
 
 #: docs/c/pools.md
 msgid "A change holds for the requests that take a connection after it, over a connection that was already open or a new one. A request already on a connection keeps what it had. `kmip_async_request_validate` and `kmip_async_request_preview` see the change at once."
-msgstr ""
+msgstr "변경은 이미 열린 연결이든 새 연결이든 그 뒤에 연결을 가져가는 요청에 적용됩니다. 이미 연결에 있는 요청은 있던 것을 유지합니다. `kmip_async_request_validate`와 `kmip_async_request_preview`에는 변경이 바로 반영됩니다."
 
 #: docs/c/pools.md
 msgid "**The old trace function** may still be called by the requests sent before `kmip_async_pool_set_trace` returned, each until its completion function is called. After the last of those completions, the old function and its `user` can be freed. `kmip_async_pool_in_flight` saying 0 once, after the change, is enough to know; so is `kmip_async_pool_free` having returned."
-msgstr ""
+msgstr "**이전 추적 함수는** `kmip_async_pool_set_trace`가 반환하기 전에 보낸 요청들이, 각각 완료 함수가 호출될 때까지 여전히 호출할 수 있습니다. 그 완료 중 마지막 것 뒤에는 이전 함수와 그 `user`를 해제해도 됩니다. 변경한 뒤 `kmip_async_pool_in_flight`가 한 번이라도 0이라고 하면 알 수 있고, `kmip_async_pool_free`가 반환한 것으로도 알 수 있습니다."
 
 #: docs/c/pools.md
 msgid "**The old request hook** is free at the same moment as an old trace, and not before the `kmip_async_request_validate` and `kmip_async_request_preview` in progress have returned, which call it too. Until then it judges the requests that were already on a connection: no request is sent unjudged because of the change."
-msgstr ""
+msgstr "**이전 요청 훅은** 이전 추적과 같은 순간에 해제할 수 있으며, 훅을 호출하기도 하는 진행 중인 `kmip_async_request_validate`와 `kmip_async_request_preview`가 반환하기 전에는 안 됩니다. 그때까지 이미 연결에 있던 요청을 판단합니다. 변경 때문에 판단받지 않고 보내는 요청은 없습니다."
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_over` makes a pool of one connection that carries its messages through functions of yours, as `kmip_client_over` does for a client ([custom transports](1)), without blocking: `exchange` starts sending and returns, and the answer is given later."
-msgstr ""
+msgstr "`kmip_async_pool_over`는 `kmip_client_over`가 클라이언트에 하는 것처럼([자체 전송](1)), 직접 작성한 함수로 메시지를 전달하는 연결 하나의 풀을 블록하지 않게 만듭니다. `exchange`는 보내기를 시작하고 반환하며, 응답은 나중에 줍니다."
 
 #: docs/c/pools.md
 msgid "Called on the pool's thread, once for each message, one at a time. It must not block: no other answer is delivered meanwhile."
-msgstr ""
+msgstr "풀의 스레드에서, 메시지마다 한 번, 한 번에 하나씩 호출됩니다. 블록해서는 안 됩니다. 그동안 다른 응답은 전달되지 않습니다."
 
 #: docs/c/pools.md
 msgid "The bytes of the request"
-msgstr ""
+msgstr "요청의 바이트"
 
 #: docs/c/pools.md
 msgid "Live only until `exchange` returns. Copy what is needed later, and erase the copy: it can carry a key or a password."
-msgstr ""
+msgstr "`exchange`가 반환할 때까지만 삽니다. 나중에 필요한 것은 복사하고, 사본은 지우세요. 키나 비밀번호가 들어 있을 수 있습니다."
 
 #: docs/c/pools.md
 msgid "Yours from the moment `exchange` is called. Give it back **exactly once**, with `kmip_async_reply_set`, `kmip_async_reply_fail` or `kmip_async_reply_fail_unsent`, inside `exchange` or later, from any thread. They free it."
-msgstr ""
+msgstr "`exchange`가 호출된 순간부터 여러분의 것입니다. `exchange` 안에서 또는 나중에 어느 스레드에서든, `kmip_async_reply_set`, `kmip_async_reply_fail`, `kmip_async_reply_fail_unsent` 중 하나로 **정확히 한 번** 돌려주세요. 이 함수들이 해제합니다."
 
 #: docs/c/pools.md
 msgid "`kmip_async_reply_fail_unsent` says it, for what the transport finds before it writes: the call fails with `KMIP_STATUS_CONFIGURATION`, and the pool keeps the transport for the next one. From 1.5.0 on."
-msgstr ""
+msgstr "전송이 쓰기 전에 알게 된 것은 `kmip_async_reply_fail_unsent`가 말합니다. 호출은 `KMIP_STATUS_CONFIGURATION`으로 실패하고, 풀은 다음 호출을 위해 전송을 유지합니다. 1.5.0부터."
 
 #: docs/c/pools.md
 msgid "An answer that comes late"
-msgstr ""
+msgstr "늦게 오는 응답"
 
 #: docs/c/pools.md
 msgid "If the call ran out of time or was cancelled, or the pool was freed, the answer is ignored and the reply is freed. A late reply must still be given, or it leaks."
-msgstr ""
+msgstr "호출의 시간이 다 되었거나, 취소되었거나, 풀이 해제되었으면 응답을 무시하고 reply를 해제합니다. 늦더라도 reply는 돌려줘야 하며, 그러지 않으면 누수됩니다."
 
 #: docs/c/pools.md
 msgid "An answer that never comes"
-msgstr ""
+msgstr "끝내 오지 않는 응답"
 
 #: docs/c/pools.md
 msgid "The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of its `kmip_call`. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
-msgstr ""
+msgstr "호출은 120초 뒤에, 또는 `kmip_call`의 `exchange_timeout_ms` 뒤에 `KMIP_STATUS_TIMEOUT`으로 실패합니다. 그때까지 `kmip_async_pool_free`는 이를 기다립니다. 제한이 없는(음수) 호출은 reply를 돌려줄 때까지 기다리며, 해제도 그렇습니다."
 
 #: docs/c/pools.md
 msgid "Called once, when no more messages will be given: when an exchange fails, runs out of time or is cancelled, before that request's completion function; when the pool is freed, before `kmip_async_pool_free` returns; or by `kmip_async_pool_over` when it fails after taking the transport. It runs on the pool's thread, or on the one that frees or makes the pool. Not called if the structure is refused (a `size` not set, no `exchange`). May be null."
-msgstr ""
+msgstr "메시지를 더 주지 않게 될 때 한 번 호출됩니다: 교환이 실패하거나, 시간이 다 되거나, 취소되었을 때 그 요청의 완료 함수 전에. 풀을 해제할 때 `kmip_async_pool_free`가 반환하기 전에. 또는 전송을 넘겨받은 뒤 실패한 `kmip_async_pool_over`가. 풀의 스레드에서, 또는 풀을 해제하거나 만드는 스레드에서 실행됩니다. 구조체를 거부했으면(`size`를 설정하지 않음, `exchange`가 없음) 호출하지 않습니다. 널이어도 됩니다."
 
 #: docs/c/pools.md
 msgid "Must stay valid until `close` has been called. A reply still not given does not need it."
-msgstr ""
+msgstr "`close`가 호출될 때까지 유효해야 합니다. 아직 돌려주지 않은 reply에는 필요 없습니다."
 
 #: docs/c/pools.md
 msgid "As in [`kmip_transport`](1): messages in JSON or XML, and what `kmip_async_pool_copy_tls_details` says. From 1.4.0 on."
-msgstr ""
+msgstr "[`kmip_transport`](1)에서와 같음: JSON이나 XML로 된 메시지와, `kmip_async_pool_copy_tls_details`가 말하는 것. 1.4.0부터."
 
 #: docs/c/pools.md
 msgid "As in `kmip_transport`: called each time `kmip_async_pool_copy_tls_details` asks while no request is under way, on its thread, and once when the pool is made. From 1.5.0 on."
-msgstr ""
+msgstr "`kmip_transport`에서와 같음: 진행 중인 요청이 없는 동안 `kmip_async_pool_copy_tls_details`가 물을 때마다 그 스레드에서, 그리고 풀을 만들 때 한 번 호출됩니다. 1.5.0부터."
 
 #: docs/c/pools.md
 msgid "Told, before the `exchange` of a call with an `exchange_timeout_ms` of its own, the milliseconds that exchange may take (negative: no limit). For a transport that passes it on: the pool ends the exchange by itself. On the pool's thread; it must not block. May be null. From 1.5.0 on."
-msgstr ""
+msgstr "자체 `exchange_timeout_ms`가 있는 호출의 `exchange` 전에, 그 교환에 걸릴 수 있는 밀리초(음수: 제한 없음)를 통지받습니다. 이를 전달하는 전송을 위한 것이며, 교환은 풀이 스스로 끝냅니다. 풀의 스레드에서 호출되며 블록해서는 안 됩니다. 널이어도 됩니다. 1.5.0부터."
 
 #: docs/c/pools.md
 msgid "With 0, `kmip_async_pool_over` asks the server and waits for the answer: it must not depend on the thread that made the call (an event loop of yours, for one)."
-msgstr ""
+msgstr "0이면 `kmip_async_pool_over`가 서버에 묻고 응답을 기다립니다. 응답이 호출한 스레드(예를 들어 여러분의 이벤트 루프)에 의존해서는 안 됩니다."
 
 #: docs/c/pools.md
 msgid "The pool cannot open the transport again. After `close`, every later request fails with `KMIP_STATUS_CONNECTION` without sending anything: free the pool and make another over a new transport."
-msgstr ""
+msgstr "풀은 전송을 다시 열 수 없습니다. `close` 뒤에는 이후의 모든 요청이 아무것도 보내지 않고 `KMIP_STATUS_CONNECTION`으로 실패합니다. 풀을 해제하고 새 전송 위에 다른 풀을 만드세요."
 
 #: docs/c/pools.md
 msgid "[`async_pool.c`](1) is a complete program, with a condition variable to wait for the answers without freeing the pool."
-msgstr ""
+msgstr "[`async_pool.c`](1)는 완전한 프로그램이며, 풀을 해제하지 않고 응답을 기다리는 조건 변수가 있습니다."
 
 #: docs/c/server-requests.md
 msgid "Part of the [C guide](1). KMIP has five *server-to-client* operations, in which the server sends the request and the client answers:"
-msgstr ""
+msgstr "[C 가이드](1)의 일부입니다. KMIP에는 서버가 요청을 보내고 클라이언트가 응답하는 *서버에서 클라이언트로* 가는 작업이 다섯 개 있습니다:"
 
 #: docs/c/server-requests.md
 msgid "Your `on_put`."
@@ -5911,79 +5911,79 @@ msgstr "직접 작성한 `on_notify`."
 
 #: docs/c/server-requests.md
 msgid "The library; your `on_query` to say more."
-msgstr ""
+msgstr "라이브러리. 더 말하려면 직접 작성한 `on_query`."
 
 #: docs/c/server-requests.md
 msgid "To read them, set `on_message_extensions` of `kmip_handler` (from 1.5.0 on). It is called once for each request that has any, before any request of the message is performed, with the operation, a structure whose items are the extensions (`kmip_message_extension_from_item` reads each, and `kmip_message_extension_to_item` makes one), the KMIP version, and the structure the extensions for the response are added to with `kmip_item_add`. Both structures are the library's. It returns 0 if it understood every one that is critical. If it did not, it returns `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same reason when none is critical means that they are ignored. Any other reason refuses the whole message."
-msgstr ""
+msgstr "이를 읽으려면 `kmip_handler`의 `on_message_extensions`를 설정하세요(1.5.0부터). 메시지의 어떤 요청도 수행하기 전에, 확장이 있는 요청마다 한 번 호출됩니다. 작업, 항목이 확장인 구조체(`kmip_message_extension_from_item`이 각각 읽고 `kmip_message_extension_to_item`이 하나를 만듦), KMIP 버전, 그리고 응답에 넣을 확장을 `kmip_item_add`로 추가하는 구조체를 받습니다. 두 구조체 모두 라이브러리의 것입니다. 필수(critical)인 것을 모두 이해했으면 0을 반환합니다. 아니면 `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION`을 반환하며, 메시지 전체를 거부합니다. 필수인 것이 하나도 없을 때 같은 사유는 확장을 무시한다는 뜻입니다. 다른 사유는 메시지 전체를 거부합니다."
 
 #: docs/c/server-requests.md
 msgid "A server opens connections to clients that listen for it. This program accepts them and prints what arrives. It is [`listener.c`](1), and like the first program of the guide it uses nothing of the other examples."
-msgstr ""
+msgstr "서버는 수신하는 클라이언트로 연결을 엽니다. 이 프로그램은 연결을 수락하고 도착한 것을 출력합니다. [`listener.c`](1)이며, 가이드의 첫 프로그램처럼 다른 예제의 것을 사용하지 않습니다."
 
 #: docs/c/server-requests.md
 msgid "When a server connects, sends a *Put* with a 256-bit key and then a *Notify*, and closes:"
-msgstr ""
+msgstr "서버가 연결해 256비트 키가 있는 *Put*을, 그다음 *Notify*를 보내고 닫으면:"
 
 #: docs/c/server-requests.md
 msgid "That output is from the tests, where this library's own client plays the server's part on the loopback interface: the address and the port are the test's."
-msgstr ""
+msgstr "이 출력은 루프백 인터페이스에서 이 라이브러리 자체의 클라이언트가 서버 역할을 하는 테스트의 것이며, 주소와 포트는 테스트의 것입니다."
 
 #: docs/c/server-requests.md
 msgid "The handler"
-msgstr ""
+msgstr "핸들러"
 
 #: docs/c/server-requests.md
 msgid "A `kmip_handler` is five functions and a `user` pointer given to each. It starts from `KMIP_HANDLER_INIT`, which sets its `size`, as every structure does. A function that is null is answered by the library: *Put* and *Notify* are refused as not supported, *Query* gets the library's own answer. The fourth, `on_message`, answers nothing: it is told the KMIP version (`KMIP_VERSION_*`) of each message the server sends, before the other functions are called for its requests. The fifth, `on_message_extensions`, is explained at the start of this page."
-msgstr ""
+msgstr "`kmip_handler`는 함수 다섯 개와, 각각에 넘기는 `user` 포인터입니다. 다른 모든 구조체처럼 `size`를 설정하는 `KMIP_HANDLER_INIT`으로 시작합니다. 널인 함수는 라이브러리가 응답합니다. *Put*과 *Notify*는 지원하지 않는다고 거부하고, *Query*에는 라이브러리 자체의 응답을 줍니다. 네 번째인 `on_message`는 아무것도 응답하지 않습니다. 서버가 보내는 메시지마다, 그 요청에 다른 함수를 호출하기 전에 KMIP 버전(`KMIP_VERSION_*`)을 통지받습니다. 다섯 번째인 `on_message_extensions`는 이 페이지의 시작 부분에 설명되어 있습니다."
 
 #: docs/c/server-requests.md
 msgid "Return 0"
-msgstr ""
+msgstr "0을 반환"
 
 #: docs/c/server-requests.md
 msgid "The request is accepted: the server is told *Success*."
-msgstr ""
+msgstr "요청을 받아들입니다. 서버는 *Success*를 받습니다."
 
 #: docs/c/server-requests.md
 msgid "Return a `KMIP_RESULT_REASON_*`"
-msgstr ""
+msgstr "`KMIP_RESULT_REASON_*`를 반환"
 
 #: docs/c/server-requests.md
 msgid "The request is refused with that *Result Reason*, and with the *Result Message* given to `kmip_refusal_set_message`, if any."
-msgstr ""
+msgstr "그 *Result Reason*으로, 그리고 `kmip_refusal_set_message`에 준 것이 있으면 그 *Result Message*로 요청을 거부합니다."
 
 #: docs/c/server-requests.md
 msgid "The request (`put`, `notification`)"
-msgstr ""
+msgstr "요청(`put`, `notification`)"
 
 #: docs/c/server-requests.md
 msgid "The same structure a client would fill to send that operation, filled by the library. It is lent: it and everything it points to live only during the call ([memory](1)). The key material of a *Put* is erased afterwards."
-msgstr ""
+msgstr "그 작업을 보내려고 클라이언트가 채울 것과 같은 구조체이며, 라이브러리가 채웁니다. 빌려준 것이므로, 이것과 가리키는 모든 것은 호출하는 동안에만 삽니다([메모리](1)). *Put*의 키 자료는 그 뒤에 지웁니다."
 
 #: docs/c/server-requests.md
 msgid "To keep an object"
-msgstr ""
+msgstr "객체를 보관하려면"
 
 #: docs/c/server-requests.md
 msgid "`kmip_item_clone(put->object)`: a copy to free with `kmip_item_free`."
-msgstr ""
+msgstr "`kmip_item_clone(put->object)`: `kmip_item_free`로 해제하는 사본."
 
 #: docs/c/server-requests.md
 msgid "The thread"
-msgstr ""
+msgstr "스레드"
 
 #: docs/c/server-requests.md
 msgid "The functions are called by the thread that is inside `kmip_connection_serve`, one at a time."
-msgstr ""
+msgstr "`kmip_connection_serve` 안에 있는 스레드가 한 번에 하나씩 함수를 호출합니다."
 
 #: docs/c/server-requests.md
 msgid "A handler function for *Put* and *Notify* is not told the KMIP version of the request. `on_message` is: keep the version it receives in `user` for `kmip_object_key_bytes`, which needs it, or read the *Key Material* straight from the item with `kmip_item_find`, as the example does."
-msgstr ""
+msgstr "*Put*과 *Notify*의 핸들러 함수는 요청의 KMIP 버전을 통지받지 않습니다. `on_message`가 통지받으므로, 버전이 필요한 `kmip_object_key_bytes`를 위해 받은 버전을 `user`에 보관하거나, 예제처럼 `kmip_item_find`로 항목에서 바로 *Key Material*을 읽으세요."
 
 #: docs/c/server-requests.md
 msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `kmip_listener_bind` fails with `KMIP_STATUS_CONFIGURATION`. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
-msgstr ""
+msgstr "리스너는 TLS 서버입니다. 제시할 인증서와, 받아들이는 서버의 인증서에 서명한 인증 기관을 지정해야 합니다. 어느 하나라도 없으면 `kmip_listener_bind`가 `KMIP_STATUS_CONFIGURATION`으로 실패합니다. **그 인증 기관의 인증서가 있는 서버만 들어옵니다.** 여기에 도착하는 것은 신뢰하게 될 키 자료입니다."
 
 #: docs/c/server-requests.md
 msgid "Field of `kmip_listener_options`"
@@ -5991,135 +5991,135 @@ msgstr "`kmip_listener_options`의 필드"
 
 #: docs/c/server-requests.md
 msgid "Where to listen: `\"0.0.0.0:5696\"`. Port 0 lets the system choose; `kmip_listener_port` says which it chose."
-msgstr ""
+msgstr "수신할 곳: `\"0.0.0.0:5696\"`. 포트 0이면 시스템이 고르며, 무엇을 골랐는지는 `kmip_listener_port`가 말합니다."
 
 #: docs/c/server-requests.md
 msgid "The authorities whose servers are accepted: those of all of them."
-msgstr ""
+msgstr "서버를 받아들이는 기준이 되는 인증 기관: 모든 파일의 것."
 
 #: docs/c/server-requests.md
 msgid "The encoding of the messages, straight over TLS: a `KMIP_ENCODING_*`."
-msgstr ""
+msgstr "바로 TLS로 오는 메시지의 인코딩: `KMIP_ENCODING_*`."
 
 #: docs/c/server-requests.md
 msgid "How long to wait for a server to speak, and so for its next request. Negative: forever."
-msgstr ""
+msgstr "서버가 말하기를, 따라서 다음 요청을 기다리는 시간. 음수: 무제한."
 
 #: docs/c/server-requests.md
 msgid "How long `kmip_listener_accept` waits for a server to connect before it returns `KMIP_STATUS_TIMEOUT`, after which the listener is still usable: accept again. `KMIP_NO_WAIT` (from 1.5.0 on): it does not wait, and takes a server that has already connected. Another negative: for as long as it takes. Either way `kmip_listener_close` interrupts the wait."
-msgstr ""
+msgstr "서버가 연결할 때까지 `kmip_listener_accept`가 기다리다가 `KMIP_STATUS_TIMEOUT`을 반환하는 시간. 그 뒤에도 리스너는 여전히 사용할 수 있으므로 다시 수락하세요. `KMIP_NO_WAIT`(1.5.0부터)은 기다리지 않고, 이미 연결한 서버를 받습니다. 다른 음수이면 얼마가 걸리든 기다립니다. 어느 쪽이든 `kmip_listener_close`가 대기를 중단합니다."
 
 #: docs/c/server-requests.md
 msgid "0: 120 seconds, or `timeout_ms` if that is longer; none if that is off"
-msgstr ""
+msgstr "0: 120초, 또는 `timeout_ms`가 더 길면 그 값. 그것이 꺼져 있으면 없음"
 
 #: docs/c/server-requests.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `kmip_connection_serve` returns `KMIP_STATUS_TIMEOUT` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout_ms`. Negative: no bound beyond `timeout_ms` for each read and write. From 1.2.0 on."
-msgstr ""
+msgstr "바이트가 어떻게 나뉘어 오든, 연결에서 메시지 전체에 첫 바이트부터 마지막 바이트까지 걸릴 수 있는 시간: 받는 것(HTTPS에서는 요청 전체)과 보내는 응답. 이를 넘으면 `kmip_connection_serve`가 `KMIP_STATUS_TIMEOUT`을 반환하고 연결을 닫으므로, 가끔 한 바이트씩 보내는 쪽이 붙잡고 있을 수 없습니다. 다음 메시지를 기다리는 시간은 여기에 들어가지 않습니다. 그것은 `timeout_ms`입니다. 음수: 읽기와 쓰기마다의 `timeout_ms` 외에는 제한 없음. 1.2.0부터."
 
 #: docs/c/server-requests.md
 msgid "The oldest TLS accepted from whoever connects: `KMIP_TLS_1_2` or `KMIP_TLS_1_3`. With `KMIP_TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`KMIP_STATUS_TLS` from `kmip_listener_accept`). From 1.2.0 on."
-msgstr ""
+msgstr "연결하는 쪽에서 받아들이는 가장 오래된 TLS: `KMIP_TLS_1_2`나 `KMIP_TLS_1_3`. `KMIP_TLS_1_3`이면 TLS 1.2만 제안하는 쪽은 핸드셰이크에 실패합니다(`kmip_listener_accept`의 `KMIP_STATUS_TLS`). 1.2.0부터."
 
 #: docs/c/server-requests.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `kmip_options`. Whoever shares none fails the handshake; a list OpenSSL does not accept fails `kmip_listener_bind` with `KMIP_STATUS_CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "받아들이는 TLS 1.2 암호 스위트와 TLS 1.3 암호 스위트. 각각 OpenSSL의 구문으로 쓰며, `kmip_options`에서처럼 두 설정입니다. 공통된 것이 없는 쪽은 핸드셰이크에 실패합니다. OpenSSL이 받아들이지 않는 목록이면 `kmip_listener_bind`가 `KMIP_STATUS_CONFIGURATION`으로 실패합니다. KMIP Profiles 2.1(3.1.2)은 기본값에 없는 TLS 1.2의 `\"AES256-SHA256:AES128-SHA256\"`을 요구합니다. 1.2.0부터."
 
 #: docs/c/server-requests.md
 msgid "The largest and most deeply nested request read. The depth is at most 128."
-msgstr ""
+msgstr "읽을 수 있는 가장 크고 가장 깊이 중첩된 요청. 깊이는 최대 128입니다."
 
 #: docs/c/server-requests.md
 msgid "null: the forms of the standard"
-msgstr ""
+msgstr "널: 표준의 형식"
 
 #: docs/c/server-requests.md
 msgid "In JSON and XML, a `kmip_naming`: the forms the answers are written in, how strictly the requests are read, and which products' names are understood ([options](1))."
-msgstr ""
+msgstr "JSON과 XML에서 `kmip_naming`: 응답을 쓰는 형식, 요청을 얼마나 엄격하게 읽는지, 어떤 제품의 이름을 이해하는지([옵션](1))."
 
 #: docs/c/server-requests.md
 msgid "Whether the program is told of a request over HTTPS whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([below](1)). From 1.5.0 on."
-msgstr ""
+msgstr "JSON이나 XML을 읽을 수 없는 HTTPS 요청에 `400 Bad Request`로 응답하는 대신, 프로그램이 통지받고 직접 응답하는지([아래](1)). 1.5.0부터."
 
 #: docs/c/server-requests.md
 msgid "In the four times a 0 is one not given: its default. A negative one is no limit."
-msgstr ""
+msgstr "네 가지 시간에서 0은 지정하지 않은 것, 즉 기본값입니다. 음수는 제한이 없는 것입니다."
 
 #: docs/c/server-requests.md
 msgid "Starts listening."
-msgstr ""
+msgstr "수신을 시작합니다."
 
 #: docs/c/server-requests.md
 msgid "The port it listens at."
-msgstr ""
+msgstr "수신하는 포트."
 
 #: docs/c/server-requests.md
 msgid "The whole address, `\"127.0.0.1:5697\"`, to free with `kmip_string_free`. From 1.4.0 on."
-msgstr ""
+msgstr "전체 주소 `\"127.0.0.1:5697\"`. `kmip_string_free`로 해제합니다. 1.4.0부터."
 
 #: docs/c/server-requests.md
 msgid "Whether `kmip_listener_close` was called: nothing is accepted any more. Any thread may ask. From 1.4.0 on."
-msgstr ""
+msgstr "`kmip_listener_close`를 호출했는지: 더 이상 아무것도 수락하지 않음. 어느 스레드에서든 물을 수 있습니다. 1.4.0부터."
 
 #: docs/c/server-requests.md
 msgid "Whether a listener with those `kmip_listener_options` asks whoever connects for a certificate its authorities sign: true unless `insecure_accept_anyone` is set. For a program that takes its options from elsewhere and must not start open to anyone. From 1.4.0 on."
-msgstr ""
+msgstr "그 `kmip_listener_options`가 있는 리스너가 연결하는 쪽에 자신의 인증 기관이 서명한 인증서를 요구하는지: `insecure_accept_anyone`을 설정하지 않았으면 참. 옵션을 다른 곳에서 가져오며 아무에게나 열린 채 시작해서는 안 되는 프로그램을 위한 것입니다. 1.4.0부터."
 
 #: docs/c/server-requests.md
 msgid "Waits for a server to connect and does the TLS handshake with it. It waits for `accept_timeout_ms` (5 minutes unless told otherwise) and then returns `KMIP_STATUS_TIMEOUT`: accept again. Once the listener is closed it returns `KMIP_STATUS_LISTENER_CLOSED`."
-msgstr ""
+msgstr "서버가 연결할 때까지 기다리고 TLS 핸드셰이크를 합니다. `accept_timeout_ms`(달리 지정하지 않으면 5분)까지 기다린 다음 `KMIP_STATUS_TIMEOUT`을 반환하므로 다시 수락하세요. 리스너가 닫히면 `KMIP_STATUS_LISTENER_CLOSED`를 반환합니다."
 
 #: docs/c/server-requests.md
 msgid "The first half of `kmip_listener_accept`: waits for a server to connect and gives a `kmip_incoming`, before the TLS handshake. From 1.4.0 on."
-msgstr ""
+msgstr "`kmip_listener_accept`의 앞 절반: 서버가 연결할 때까지 기다리고, TLS 핸드셰이크 전에 `kmip_incoming`을 줍니다. 1.4.0부터."
 
 #: docs/c/server-requests.md
 msgid "The address that server connected from, to free with `kmip_string_free`."
-msgstr ""
+msgstr "그 서버가 연결해 온 주소. `kmip_string_free`로 해제합니다."
 
 #: docs/c/server-requests.md
 msgid "The next bytes of what comes before the TLS handshake, as many as asked for ([behind a balancer](1)). From 1.5.0 on."
-msgstr ""
+msgstr "TLS 핸드셰이크 전에 오는 것의 다음 바이트들. 요청한 만큼 줍니다([밸런서 뒤에서](1)). 1.5.0부터."
 
 #: docs/c/server-requests.md
 msgid "The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread, so that a slow server holds no other."
-msgstr ""
+msgstr "뒤 절반: 핸드셰이크를 하고 연결을 줍니다. 실패해도 `kmip_incoming`을 넘겨받습니다. 느린 서버가 다른 서버를 붙잡지 않도록 다른 스레드에서 실행할 수 있습니다."
 
 #: docs/c/server-requests.md
 msgid "Closes the connection of a server whose handshake was not made."
-msgstr ""
+msgstr "핸드셰이크를 하지 않은 서버의 연결을 닫습니다."
 
 #: docs/c/server-requests.md
 msgid "The address of the server that connected, to free with `kmip_string_free`. Any thread may ask, also while the connection serves (from 1.3.0 on)."
-msgstr ""
+msgstr "연결한 서버의 주소. `kmip_string_free`로 해제합니다. 연결이 서비스하는 동안에도 어느 스레드에서든 물을 수 있습니다(1.3.0부터)."
 
 #: docs/c/server-requests.md
 msgid "The certificate it presented, in DER, in a `kmip_buffer`: to tell servers apart. Any thread, as the one above."
-msgstr ""
+msgstr "제시한 인증서. `kmip_buffer`에 DER로. 서버를 구별하기 위한 것입니다. 위의 것처럼 어느 스레드에서든."
 
 #: docs/c/server-requests.md
 msgid "Answers what the server sends until it closes the connection or gives the roles back. `how` receives which: `KMIP_SERVE_END_CLOSED` or `KMIP_SERVE_END_ROLES_RESTORED`."
-msgstr ""
+msgstr "서버가 연결을 닫거나 역할을 돌려줄 때까지 보내는 것에 응답합니다. 어느 쪽인지는 `how`가 받습니다: `KMIP_SERVE_END_CLOSED`나 `KMIP_SERVE_END_ROLES_RESTORED`."
 
 #: docs/c/server-requests.md
 msgid "The two halves of it, for one message at a time ([below](1)). From 1.5.0 on."
-msgstr ""
+msgstr "한 번에 메시지 하나씩 하기 위한, 이것의 두 절반([아래](1)). 1.5.0부터."
 
 #: docs/c/server-requests.md
 msgid "Interrupts a `kmip_listener_accept` that waits, in any thread, within a few milliseconds: it returns `KMIP_STATUS_LISTENER_CLOSED`, and so does every call after it. The connections already accepted are not touched."
-msgstr ""
+msgstr "어느 스레드에서든, 기다리는 `kmip_listener_accept`를 몇 밀리초 안에 중단합니다. 그 호출은 `KMIP_STATUS_LISTENER_CLOSED`를 반환하고, 그 뒤의 모든 호출도 그렇습니다. 이미 수락한 연결은 건드리지 않습니다."
 
 #: docs/c/server-requests.md
 msgid "The encoding of the last request received. From 1.5.0 on."
-msgstr ""
+msgstr "마지막으로 받은 요청의 인코딩. 1.5.0부터."
 
 #: docs/c/server-requests.md
 msgid "Ends a connection from another thread, from 1.2.0 on: what it is doing, a `kmip_connection_serve` that waits included, returns `KMIP_STATUS_CONNECTION` at once, or when the handler's function it is in returns, and so does everything after it. A function of the handler may call it for its own connection. `kmip_error_closed_here` of the error is then true (from 1.5.0 on): the program closed the connection, it was not lost. It frees nothing."
-msgstr ""
+msgstr "1.2.0부터 다른 스레드에서 연결을 끝냅니다. 기다리는 `kmip_connection_serve`를 포함해 하고 있는 일이 바로, 또는 안에 있는 핸들러의 함수가 반환할 때 `KMIP_STATUS_CONNECTION`을 반환하며, 그 뒤의 모든 것도 그렇습니다. 핸들러의 함수가 자신의 연결에 대해 호출할 수 있습니다. 그때 오류의 `kmip_error_closed_here`는 참입니다(1.5.0부터): 연결이 끊긴 것이 아니라 프로그램이 닫았습니다. 아무것도 해제하지 않습니다."
 
 #: docs/c/server-requests.md
 msgid "Close the connection; stop listening and free the listener (interrupting an accept that waits, as `kmip_listener_close` does, and waiting for it to return)."
-msgstr ""
+msgstr "연결을 닫습니다. 수신을 멈추고 리스너를 해제합니다(`kmip_listener_close`처럼 기다리는 수락을 중단하고, 반환할 때까지 기다림)."
 
 #: docs/c/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time."
@@ -6127,7 +6127,7 @@ msgstr "1.5.1부터 모든 연결은 전체 핸드셰이크를 합니다. 리스
 
 #: docs/c/server-requests.md
 msgid "A server that is not accepted makes `kmip_listener_accept` fail with `KMIP_STATUS_TLS`, and an accept timeout with `KMIP_STATUS_TIMEOUT` (no other failure of `kmip_listener_accept` has that status, and its hint says \"accept again\"): the listener is still usable either way, and the example goes on to the next connection. A loop that serves treats both as \"accept again\", and `KMIP_STATUS_LISTENER_CLOSED` as the end. **Any other status is a failure of the listener itself**, such as no file descriptors left (`KMIP_STATUS_CONNECTION`): the next call would fail at once with the same, so a loop that ignores it spins. Say what happened and leave the loop, or wait before calling again."
-msgstr ""
+msgstr "서버를 받아들이지 않으면 `kmip_listener_accept`가 `KMIP_STATUS_TLS`로, 수락 타임아웃이면 `KMIP_STATUS_TIMEOUT`으로 실패합니다(`kmip_listener_accept`의 다른 실패에는 이 상태가 없으며, 힌트가 \"다시 수락하세요\"라고 말함). 어느 쪽이든 리스너는 여전히 사용할 수 있으며, 예제는 다음 연결로 넘어갑니다. 서비스하는 반복문은 둘 다 \"다시 수락\"으로, `KMIP_STATUS_LISTENER_CLOSED`는 끝으로 다룹니다. **다른 상태는 모두** 남은 파일 디스크립터가 없는 것(`KMIP_STATUS_CONNECTION`)처럼 **리스너 자체의 실패입니다.** 다음 호출도 바로 같은 것으로 실패하므로, 이를 무시하는 반복문은 헛돕니다. 무슨 일이 있었는지 알리고 반복문을 나가거나, 다시 호출하기 전에 기다리세요."
 
 #: docs/c/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `kmip_incoming_read_exactly` gives the program the next bytes of the connection, as many as it asks for and none beyond."
@@ -6135,27 +6135,27 @@ msgstr "TLS를 그대로 전달하는 로드 밸런서는 TLS 핸드셰이크 �
 
 #: docs/c/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with `KMIP_STATUS_TIMEOUT`; if the other end closes the connection before, with `KMIP_STATUS_CONNECTION`. After either the connection is of no use: `kmip_incoming_free`."
-msgstr ""
+msgstr "이 읽기 중 첫 번째가 핸드셰이크의 시간(`handshake_timeout_ms`)을 시작하며, 이 시간은 읽기 전부와 핸드셰이크를 합친 것입니다. 이를 넘으면 읽기는 `KMIP_STATUS_TIMEOUT`으로, 그 전에 상대가 연결을 닫으면 `KMIP_STATUS_CONNECTION`으로 실패합니다. 어느 쪽이든 그 뒤에는 연결을 쓸 수 없습니다: `kmip_incoming_free`."
 
 #: docs/c/server-requests.md
 msgid "`kmip_listener_close` stops a thread that accepts: the call that waits returns `KMIP_STATUS_LISTENER_CLOSED` within a few milliseconds (the library looks every 10 ms), whatever `accept_timeout_ms` says, and so does every call after it. The thread ends its loop there; the program waits for it, then frees the listener:"
-msgstr ""
+msgstr "`kmip_listener_close`는 수락하는 스레드를 멈춥니다. `accept_timeout_ms`가 무엇이든 기다리는 호출은 몇 밀리초 안에 `KMIP_STATUS_LISTENER_CLOSED`를 반환하고(라이브러리는 10밀리초마다 확인함), 그 뒤의 모든 호출도 그렇습니다. 스레드는 거기서 반복문을 끝내고, 프로그램은 스레드를 기다린 다음 리스너를 해제합니다:"
 
 #: docs/c/server-requests.md
 msgid "`kmip_listener_free` also interrupts a call that waits, and waits for it to return before it frees; what it cannot do is stop a thread from starting another call with a listener already freed. That is why the thread is joined between the two. A handshake already under way when the listener is closed is finished first; the whole of it has the `handshake_timeout_ms` of the options, which is their `timeout_ms` unless set."
-msgstr ""
+msgstr "`kmip_listener_free`도 기다리는 호출을 중단하고, 해제하기 전에 반환할 때까지 기다립니다. 할 수 없는 것은 스레드가 이미 해제된 리스너로 다른 호출을 시작하지 못하게 하는 것입니다. 그래서 둘 사이에 스레드를 join합니다. 리스너를 닫을 때 이미 진행 중인 핸드셰이크는 먼저 끝냅니다. 핸드셰이크 전체에는 옵션의 `handshake_timeout_ms`가 적용되며, 설정하지 않으면 옵션의 `timeout_ms`입니다."
 
 #: docs/c/server-requests.md
 msgid "The connections already accepted go on. To end one that another thread serves, call `kmip_connection_close` with it: its `kmip_connection_serve` returns `KMIP_STATUS_CONNECTION` at once. The connection is freed after that, when no thread uses it:"
-msgstr ""
+msgstr "이미 수락한 연결은 계속됩니다. 다른 스레드가 서비스하는 연결을 끝내려면 그 연결로 `kmip_connection_close`를 호출하세요. 그 `kmip_connection_serve`가 바로 `KMIP_STATUS_CONNECTION`을 반환합니다. 연결은 그 뒤에, 사용하는 스레드가 없을 때 해제합니다:"
 
 #: docs/c/server-requests.md
 msgid "`kmip_listener_accept` hands out one connection, and `kmip_connection_serve` stays on it until it ends. The listener can be shared between threads; a connection is for one thread. To serve several servers at once, give each connection to a thread:"
-msgstr ""
+msgstr "`kmip_listener_accept`는 연결 하나를 넘겨주고, `kmip_connection_serve`는 끝날 때까지 그 연결에 머뭅니다. 리스너는 스레드들이 공유할 수 있고, 연결은 한 스레드를 위한 것입니다. 여러 서버를 동시에 서비스하려면 연결마다 스레드에 넘기세요:"
 
 #: docs/c/server-requests.md
 msgid "The functions of a handler shared by several threads are then called by several threads at once: what they share needs a lock."
-msgstr ""
+msgstr "그러면 여러 스레드가 공유하는 핸들러의 함수를 여러 스레드가 동시에 호출하므로, 함수가 공유하는 것에는 잠금이 필요합니다."
 
 #: docs/c/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `kmip_client_serve` asks for the exchange and answers until the server gives the role back or closes:"
@@ -6163,19 +6163,19 @@ msgstr "두 쪽이 *Set Endpoint Role*로 역할을 바꾼 뒤에는, 서버가 
 
 #: docs/c/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with `KMIP_CONNECTION_PER_REQUEST`, it fails with `KMIP_STATUS_CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: connect with a negative `timeout_ms` to wait for as long as it takes."
-msgstr ""
+msgstr "바로 TLS로 하는 지속 연결(기본값)이 필요합니다. HTTPS이거나 `KMIP_CONNECTION_PER_REQUEST`이면 무언가를 보내기 전에 `KMIP_STATUS_CONFIGURATION`으로 실패합니다. 요청마다의 대기에는 클라이언트의 타임아웃이 적용되므로, 얼마가 걸리든 기다리려면 음수인 `timeout_ms`로 연결하세요."
 
 #: docs/c/server-requests.md
 msgid "By default the library answers *Query* with the five operations above and every object type of the request's KMIP version. `on_query` receives that answer already filled and changes what it wants:"
-msgstr ""
+msgstr "기본적으로 라이브러리는 *Query*에 위의 다섯 작업과 요청의 KMIP 버전의 모든 객체 타입으로 응답합니다. `on_query`는 이미 채워진 그 응답을 받아 원하는 것을 바꿉니다:"
 
 #: docs/c/server-requests.md
 msgid "This is the one function where memory goes the other way: what it puts in the response is read by the library **after** the function returns. It must stay valid until the request has been answered, that is, until the next function of the handler is called or the serving call returns. Text and arrays that live as long as the program, as here, are the simple way. The fields the library filled belong to the library: replace their pointers, do not free them."
-msgstr ""
+msgstr "메모리의 방향이 반대인 유일한 함수입니다. 응답에 넣은 것을 라이브러리가 함수가 반환한 **뒤에** 읽습니다. 요청에 응답할 때까지, 즉 핸들러의 다음 함수가 호출되거나 서비스하는 호출이 반환할 때까지 유효해야 합니다. 여기처럼 프로그램만큼 오래 사는 텍스트와 배열을 쓰는 것이 간단한 방법입니다. 라이브러리가 채운 필드는 라이브러리의 것이므로, 포인터를 대체하고 해제하지는 마세요."
 
 #: docs/c/server-requests.md
 msgid "`kmip_respond` turns one request message of a server into its response, without touching a connection: for a program that receives the bytes some other way."
-msgstr ""
+msgstr "`kmip_respond`는 연결을 건드리지 않고 서버의 요청 메시지 하나를 응답으로 바꿉니다. 바이트를 다른 방법으로 받는 프로그램을 위한 것입니다."
 
 #: docs/c/server-requests.md
 msgid "A request the library cannot read is still answered: the reply is then a KMIP error response for the server, and the call succeeds."
