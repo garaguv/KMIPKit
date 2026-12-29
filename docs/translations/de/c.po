@@ -3391,139 +3391,139 @@ msgstr "**Heraus, im Klartext.** *Get* gibt das Objekt als Item zurück: ein *Sy
 
 #: docs/c/keys.md
 msgid "`key_format_type` of the request asks for a format (`KMIP_KEY_FORMAT_TYPE_RAW`, `KMIP_KEY_FORMAT_TYPE_PKCS_8`...). `kmip_export` takes the same fields and also returns the attributes of the object."
-msgstr ""
+msgstr "`key_format_type` der Anfrage verlangt ein Format (`KMIP_KEY_FORMAT_TYPE_RAW`, `KMIP_KEY_FORMAT_TYPE_PKCS_8` …). `kmip_export` nimmt dieselben Felder und gibt auch die Attribute des Objekts zurück."
 
 #: docs/c/keys.md
 msgid "**Out, wrapped.** The key leaves the server encrypted with another key of the server. How is said in a *Key Wrapping Specification*, built as an item:"
-msgstr ""
+msgstr "**Heraus, verpackt.** Der Schlüssel verlässt den Server verschlüsselt mit einem anderen Schlüssel des Servers. Wie, wird in einer *Key Wrapping Specification* gesagt, als Item gebaut:"
 
 #: docs/c/keys.md
 msgid "`kmip_object_key_bytes` fails, with `KMIP_STATUS_INVALID_ARGUMENT`, on an object that has no key in bytes, and its message says why and its hint what to read instead: a wrapped key (its bytes are not the key), a key in a transparent format (its *Key Material* is a structure of fields: ask *Get* for Raw or PKCS #8), and a Certificate, a Certificate Request or an Opaque Object, which hold no key: their bytes are their *Certificate Value*, *Certificate Request Value* or *Opaque Data Value* (`kmip_item_get_bytes(kmip_item_child(object, KMIP_TAG_CERTIFICATE_VALUE))`)."
-msgstr ""
+msgstr "`kmip_object_key_bytes` schlägt mit `KMIP_STATUS_INVALID_ARGUMENT` bei einem Objekt fehl, das keinen Schlüssel in Bytes hat, und seine Meldung sagt, warum, und sein Hinweis, was stattdessen zu lesen ist: ein verpackter Schlüssel (seine Bytes sind nicht der Schlüssel), ein Schlüssel in einem Transparent-Format (sein *Key Material* ist eine Struktur von Feldern: Verlangen Sie von *Get* Raw oder PKCS #8) und ein Certificate, ein Certificate Request oder ein Opaque Object, die keinen Schlüssel enthalten: Ihre Bytes sind ihr *Certificate Value*, *Certificate Request Value* oder *Opaque Data Value* (`kmip_item_get_bytes(kmip_item_child(object, KMIP_TAG_CERTIFICATE_VALUE))`)."
 
 #: docs/c/keys.md
 msgid "**In.** *Register* stores an object the program has. The object is an item, built the way *Get* returns it: a *Key Block* around the bytes, and the object around the block ([structures from named fields](1); `kmip_item_private_key`, `kmip_item_public_key`, `kmip_item_secret_data` and `kmip_item_certificate` make the other objects):"
-msgstr ""
+msgstr "**Hinein.** *Register* legt ein Objekt ab, das das Programm hat. Das Objekt ist ein Item, so gebaut, wie *Get* es zurückgibt: ein *Key Block* um die Bytes und das Objekt um den Block ([Strukturen aus benannten Feldern](1); `kmip_item_private_key`, `kmip_item_public_key`, `kmip_item_secret_data` und `kmip_item_certificate` erzeugen die anderen Objekte):"
 
 #: docs/c/keys.md
 msgid "`kmip_import` is its counterpart for an object that keeps the identifier and attributes it had in another server."
-msgstr ""
+msgstr "`kmip_import` ist das Gegenstück für ein Objekt, das die Kennung und die Attribute behält, die es auf einem anderen Server hatte."
 
 #: docs/c/keys.md
 msgid "If the secret cannot be read the function gives null, and the program should end there: do not go on with an empty password. `config_secret_free` clears the text before it frees it: call it as soon as the program has used the secret. For a new value, restart the program. [`config_secret.c`](1) uses it."
-msgstr ""
+msgstr "Lässt sich das Geheimnis nicht lesen, liefert die Funktion null, und das Programm sollte dort enden: Machen Sie nicht mit einem leeren Passwort weiter. `config_secret_free` leert den Text, bevor es ihn freigibt: Rufen Sie es auf, sobald das Programm das Geheimnis verwendet hat. Für einen neuen Wert starten Sie das Programm neu. [`config_secret.c`](1) verwendet es."
 
 #: docs/c/keys.md
 msgid "The whole program is [`certificate.c`](1). *Certify* has the server issue an X.509 certificate for a public key it holds. The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*."
-msgstr ""
+msgstr "Das ganze Programm ist [`certificate.c`](1). *Certify* lässt den Server ein X.509-Zertifikat für einen öffentlichen Schlüssel ausstellen, den er hält. Die Anfrage nennt keine Zertifizierungsstelle, und KMIP überlässt es dem Server, welche dann signiert. Cosmian KMS 5.30.0 signiert mit dem privaten Schlüssel desselben Paars (selbstsigniert), deshalb wurde dieser Schlüssel mit *Certificate Sign* erzeugt."
 
 #: docs/c/keys.md
 msgid "How the subject is said changed between KMIP versions, and servers differ: Cosmian KMS 5.30.0 reads it only from a structure of its own, which the example sends when told the server is that product ([vendors](1))."
-msgstr ""
+msgstr "Wie das Subject angegeben wird, hat sich zwischen KMIP-Versionen geändert, und Server unterscheiden sich: Cosmian KMS 5.30.0 liest es nur aus einer eigenen Struktur, die das Beispiel sendet, wenn ihm gesagt wird, dass der Server dieses Produkt ist ([Hersteller](1))."
 
 #: docs/c/keys.md
 msgid "A certificate the program already has is stored with *Register*: the object is `kmip_item_certificate(KMIP_CERTIFICATE_TYPE_X_509, der, len)`, and `kmip_register_request_set_object` sets `object_type` to `KMIP_OBJECT_TYPE_CERTIFICATE` from it."
-msgstr ""
+msgstr "Ein Zertifikat, das das Programm schon hat, wird mit *Register* abgelegt: Das Objekt ist `kmip_item_certificate(KMIP_CERTIFICATE_TYPE_X_509, der, len)`, und `kmip_register_request_set_object` setzt daraus `object_type` auf `KMIP_OBJECT_TYPE_CERTIFICATE`."
 
 #: docs/c/keys.md
 msgid "The other operations on objects"
-msgstr ""
+msgstr "Die anderen Operationen an Objekten"
 
 #: docs/c/keys.md
 msgid "Each is a function with its two structures, used the same way; the [list of operations](1) has them all, and the header says what each field is."
-msgstr ""
+msgstr "Jede ist eine Funktion mit ihren zwei Strukturen, auf dieselbe Weise verwendet; die [Liste der Operationen](1) enthält sie alle, und der Header sagt, was jedes Feld ist."
 
 #: docs/c/keys.md
 msgid "Make a key from another key or a secret"
-msgstr ""
+msgstr "Einen Schlüssel aus einem anderen Schlüssel oder einem Geheimnis erzeugen"
 
 #: docs/c/keys.md
 msgid "Replace a key pair, or a certificate"
-msgstr ""
+msgstr "Ein Schlüsselpaar oder ein Zertifikat ersetzen"
 
 #: docs/c/keys.md
 msgid "Split a key into parts, and join them"
-msgstr ""
+msgstr "Einen Schlüssel in Teile zerlegen und sie zusammenfügen"
 
 #: docs/c/keys.md
 msgid "Move an object to and from the server's archive"
-msgstr ""
+msgstr "Ein Objekt in das Archiv des Servers und zurück bringen"
 
 #: docs/c/keys.md
 msgid "Ask whether an object may be used, or for how long"
-msgstr ""
+msgstr "Fragen, ob ein Objekt verwendet werden darf oder wie lange"
 
 #: docs/c/keys.md
 msgid "Validate a chain of certificates"
-msgstr ""
+msgstr "Eine Zertifikatskette validieren"
 
 #: docs/c/keys.md
 msgid "*Deactivate* and *Obliterate*, which KMIP 3.0 adds"
-msgstr ""
+msgstr "*Deactivate* und *Obliterate*, die KMIP 3.0 hinzufügt"
 
 #: docs/c/cryptography.md
 msgid "Part of the [C guide](1). The program sends data and gets the result back; the key never leaves the server."
-msgstr ""
+msgstr "Teil der [C-Anleitung](1). Das Programm sendet Daten und bekommt das Ergebnis zurück; der Schlüssel verlässt den Server nie."
 
 #: docs/c/cryptography.md
 msgid "Every operation on this page is a request to the server: the library only sends it and reads the answer. To encrypt in the program with a key that the server protects, see [envelope encryption](1). Which algorithms and modes exist is the server's to say ([what the server supports](2))."
-msgstr ""
+msgstr "Jede Operation auf dieser Seite ist eine Anfrage an den Server: Die Bibliothek sendet sie nur und liest die Antwort. Um im Programm mit einem Schlüssel zu verschlüsseln, den der Server schützt, siehe [Envelope-Verschlüsselung](1). Welche Algorithmen und Modi es gibt, sagt der Server ([was der Server unterstützt](2))."
 
 #: docs/c/cryptography.md
 msgid "In the fragments, `client` is a connection, `error` a `kmip_error *` that starts null, and `key`, `private_key` and `public_key` identifiers of objects that are active ([the life of a key](1)). Every fragment is compiled by the tests; the programs they come from were run against a real server ([which, and when](2)). The test server of the repository is no stand-in here: its *Encrypt* and *Decrypt* are the same XOR of the data with the key's bytes, which ignores the *Cryptographic Parameters* and returns no IV or tag (enough for the tests to see a round trip), and it has none of the other operations of this page ([what it does](3))."
-msgstr ""
+msgstr "In den Ausschnitten ist `client` eine Verbindung, `error` ein `kmip_error *`, der als null beginnt, und `key`, `private_key` und `public_key` sind Kennungen von Objekten, die aktiv sind ([das Leben eines Schlüssels](1)). Jeden Ausschnitt kompilieren die Tests; die Programme, aus denen sie stammen, wurden gegen einen wirklichen Server ausgeführt ([welchen und wann](2)). Der Testserver des Repositorys ist hier kein Ersatz: Sein *Encrypt* und sein *Decrypt* sind dasselbe XOR der Daten mit den Bytes des Schlüssels, das die *Cryptographic Parameters* ignoriert und weder IV noch Tag zurückgibt (genug, damit die Tests ein Hin und Zurück sehen), und er hat keine der anderen Operationen dieser Seite ([was er tut](3))."
 
 #: docs/c/cryptography.md
 msgid "The whole program is [`encrypt.c`](1). How to encrypt is said in *Cryptographic Parameters*, an [item](2) that `kmip_item_cryptographic_parameters` makes from named fields ([structures from named fields](3)); without it, the server uses what the key's own attributes say."
-msgstr ""
+msgstr "Das ganze Programm ist [`encrypt.c`](1). Wie zu verschlüsseln ist, wird in *Cryptographic Parameters* gesagt, einem [Item](2), das `kmip_item_cryptographic_parameters` aus benannten Feldern erzeugt ([Strukturen aus benannten Feldern](3)); ohne es verwendet der Server, was die eigenen Attribute des Schlüssels sagen."
 
 #: docs/c/cryptography.md
 msgid "The data of a request"
-msgstr ""
+msgstr "Die Daten einer Anfrage"
 
 #: docs/c/cryptography.md
 msgid "A `kmip_data`: a pointer and a length. The request only points to it ([data](1))."
-msgstr ""
+msgstr "Ein `kmip_data`: ein Zeiger und eine Länge. Die Anfrage zeigt nur darauf ([Daten](1))."
 
 #: docs/c/cryptography.md
 msgid "The data of a response"
-msgstr ""
+msgstr "Die Daten einer Antwort"
 
 #: docs/c/cryptography.md
 msgid "A `kmip_bytes` that points into the response. A response's bytes can be given to the next request as they are, as above, while the response lives."
-msgstr ""
+msgstr "Ein `kmip_bytes`, das in die Antwort zeigt. Die Bytes einer Antwort lassen sich der nächsten Anfrage geben, wie sie sind, wie oben, solange die Antwort lebt."
 
 #: docs/c/cryptography.md
 msgid "A field the server did not return"
-msgstr ""
+msgstr "Ein Feld, das der Server nicht zurückgegeben hat"
 
 #: docs/c/cryptography.md
 msgid "Its `.data` is null: check before using an IV or a tag."
-msgstr ""
+msgstr "Sein `.data` ist null: Prüfen Sie es, bevor Sie einen IV oder ein Tag verwenden."
 
 #: docs/c/cryptography.md
 msgid "The IV"
-msgstr ""
+msgstr "Der IV"
 
 #: docs/c/cryptography.md
 msgid "`random_iv` asks the server to make it, and the response has it. Without that, and without `iv_counter_nonce` in the request, some servers choose one and others refuse (Utimaco ESKM 8.54.9 does)."
-msgstr ""
+msgstr "`random_iv` lässt den Server ihn erzeugen, und die Antwort enthält ihn. Ohne das und ohne `iv_counter_nonce` in der Anfrage wählen manche Server einen, und andere lehnen ab (Utimaco ESKM 8.54.9 tut es)."
 
 #: docs/c/cryptography.md
 msgid "Decrypting with other additional data, or a changed ciphertext"
-msgstr ""
+msgstr "Entschlüsseln mit anderen zusätzlichen Daten oder einem veränderten Geheimtext"
 
 #: docs/c/cryptography.md
 msgid "The server refuses: `KMIP_STATUS_SERVER`. It is how tampering shows."
-msgstr ""
+msgstr "Der Server lehnt ab: `KMIP_STATUS_SERVER`. So zeigt sich eine Manipulation."
 
 #: docs/c/cryptography.md
 msgid "Needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT` and `_DECRYPT` in its usage mask, and to be active."
-msgstr ""
+msgstr "Braucht `KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT` und `_DECRYPT` in seiner Verwendungsmaske, und er muss aktiv sein."
 
 #: docs/c/cryptography.md
 msgid "Both the plaintext and the ciphertext of a response are erased when the response is freed: the library cannot tell which of the two a *Data* field holds."
-msgstr ""
+msgstr "Sowohl der Klartext als auch der Geheimtext einer Antwort werden gelöscht, wenn die Antwort freigegeben wird: Die Bibliothek kann nicht erkennen, was von beidem ein *Data*-Feld enthält."
 
 #: docs/c/cryptography.md
 msgid "The whole program is [`sign.c`](1)."
@@ -3535,407 +3535,407 @@ msgstr "Geben Sie die Maske, ihren Hash und den Salt an und nicht nur das Paddin
 
 #: docs/c/cryptography.md
 msgid "A signature that does not match is **not an error**: the call succeeds and `validity_indicator` is `KMIP_VALIDITY_INDICATOR_INVALID`. Check it. The private key needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN` and the public key `KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY` ([a key pair](1)). The public key can also be fetched with `kmip_get` and used locally."
-msgstr ""
+msgstr "Eine Signatur, die nicht passt, ist **kein Fehler**: Der Aufruf gelingt, und `validity_indicator` ist `KMIP_VALIDITY_INDICATOR_INVALID`. Prüfen Sie ihn. Der private Schlüssel braucht `KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN` und der öffentliche `KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY` ([ein Schlüsselpaar](1)). Der öffentliche Schlüssel lässt sich auch mit `kmip_get` holen und lokal verwenden."
 
 #: docs/c/cryptography.md
 msgid "`kmip_rng_seed` gives the server's generator more to work with. KMIP 3.0 adds key encapsulation: `kmip_encapsulate` and `kmip_decapsulate`."
-msgstr ""
+msgstr "`kmip_rng_seed` gibt dem Generator des Servers mehr, womit er arbeiten kann. KMIP 3.0 fügt die Schlüsselkapselung hinzu: `kmip_encapsulate` und `kmip_decapsulate`."
 
 #: docs/c/cryptography.md
 msgid "Data that does not fit in one message, or that arrives in parts, is sent in several requests that the server joins. The first says so; each answer carries a *Correlation Value* that the next request gives back. The two indicators are optional Booleans, so they are pointers ([the fields](1)):"
-msgstr ""
+msgstr "Daten, die nicht in eine Nachricht passen oder in Teilen eintreffen, werden in mehreren Anfragen gesendet, die der Server zusammenfügt. Die erste sagt das; jede Antwort trägt einen *Correlation Value*, den die nächste Anfrage zurückgibt. Die beiden Indikatoren sind optionale Booleans, also Zeiger ([die Felder](1)):"
 
 #: docs/c/cryptography.md
 msgid "**Keep the IV and the tag too**, if the mode has them, as AES-GCM does: without them the data cannot be decrypted. An IV that the server chose comes in the `iv_counter_nonce` of an answer, and the tag in the `authenticated_encryption_tag` of the last one. The whole loop, with both, is in [Encrypt](1)."
-msgstr ""
+msgstr "**Bewahren Sie auch den IV und das Tag auf**, wenn der Modus sie hat, wie AES-GCM: Ohne sie lassen sich die Daten nicht entschlüsseln. Ein IV, den der Server gewählt hat, kommt im `iv_counter_nonce` einer Antwort und das Tag im `authenticated_encryption_tag` der letzten. Die ganze Schleife, mit beiden, steht unter [Encrypt](1)."
 
 #: docs/c/cryptography.md
 msgid "A request in the middle has the correlation value and neither indicator. *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and *Hash* have the same three fields. Not every server streams: a *Query* with `KMIP_QUERY_FUNCTION_QUERY_CAPABILITIES` answers, in `capability_information`, whether it does. The largest message the library reads is a setting, 16 MiB by default ([options](1))."
-msgstr ""
+msgstr "Eine Anfrage in der Mitte hat den Correlation Value und keinen der beiden Indikatoren. *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* und *Hash* haben dieselben drei Felder. Nicht jeder Server verarbeitet Streams: Ein *Query* mit `KMIP_QUERY_FUNCTION_QUERY_CAPABILITIES` antwortet in `capability_information`, ob er es tut. Die größte Nachricht, die die Bibliothek liest, ist eine Einstellung, standardmäßig 16 MiB ([Optionen](1))."
 
 #: docs/c/cryptography.md
 msgid "In a batch, the data of a request can be what an earlier request of the same batch produced, without the program sending it again: a `kmip_data` whose kind is `KMIP_DATA_OUTPUT_OF` ([data](1), [batches](2)). To keep that output on the server too, mark the earlier request ephemeral ([batches](3))."
-msgstr ""
+msgstr "In einem Batch können die Daten einer Anfrage das sein, was eine frühere Anfrage desselben Batches erzeugt hat, ohne dass das Programm es noch einmal sendet: ein `kmip_data`, dessen Art `KMIP_DATA_OUTPUT_OF` ist ([Daten](1), [Batches](2)). Um auch diese Ausgabe auf dem Server zu behalten, kennzeichnen Sie die frühere Anfrage als Ephemeral ([Batches](3))."
 
 #: docs/c/errors.md
 msgid "Errors and statuses"
-msgstr ""
+msgstr "Fehler und Statuswerte"
 
 #: docs/c/errors.md
 msgid "Part of the [C guide](1). Every function that can fail returns a `kmip_status`: 0, `KMIP_STATUS_OK`, when it worked, and otherwise the kind of failure. The details are in a `kmip_error`, which the function gives through its last argument."
-msgstr ""
+msgstr "Teil der [C-Anleitung](1). Jede Funktion, die fehlschlagen kann, gibt einen `kmip_status` zurück: 0, `KMIP_STATUS_OK`, wenn es geklappt hat, und sonst die Art des Fehlers. Die Einzelheiten stehen in einem `kmip_error`, den die Funktion über ihr letztes Argument liefert."
 
 #: docs/c/errors.md
 msgid "Three rules:"
-msgstr ""
+msgstr "Drei Regeln:"
 
 #: docs/c/errors.md
 msgid "**The status is the answer to \"did it work\".** The error only adds detail. A program that wants none passes null as the last argument."
-msgstr ""
+msgstr "**Der Status ist die Antwort auf „hat es geklappt“.** Der Fehler fügt nur Einzelheiten hinzu. Ein Programm, das keine will, übergibt null als letztes Argument."
 
 #: docs/c/errors.md
 msgid "**On failure nothing else is written.** The response is as it was before the call, so freeing it is harmless and reading it is a mistake."
-msgstr ""
+msgstr "**Bei einem Fehler wird sonst nichts geschrieben.** Die Antwort ist, wie sie vor dem Aufruf war, sie freizugeben ist also harmlos, und sie zu lesen ist ein Fehler."
 
 #: docs/c/errors.md
 msgid "**The error is the caller's**, to free with `kmip_error_free`. Set the pointer to null before using it again: a second failure overwrites the pointer without freeing what it pointed to ([memory](1))."
-msgstr ""
+msgstr "**Der Fehler gehört dem Aufrufer**, freizugeben mit `kmip_error_free`. Setzen Sie den Zeiger auf null, bevor Sie ihn wieder verwenden: Ein zweiter Fehler überschreibt den Zeiger, ohne freizugeben, worauf er zeigte ([Speicher](1))."
 
 #: docs/c/errors.md
 msgid "Every status"
-msgstr ""
+msgstr "Jeder Status"
 
 #: docs/c/errors.md
 msgid "The numbers 1 to 15 are the kinds of error of the library, the same in every language ([error kinds](1) says what to do about each). 100, 101 and 102 are the header's own."
-msgstr ""
+msgstr "Die Nummern 1 bis 15 sind die Fehlerarten der Bibliothek, in jeder Sprache dieselben ([Fehlerarten](1) sagt, was bei jeder zu tun ist). 100, 101 und 102 sind die eigenen des Headers."
 
 #: docs/c/errors.md
 msgid "The call worked."
-msgstr ""
+msgstr "Der Aufruf hat geklappt."
 
 #: docs/c/errors.md
 msgid "A setting cannot be used: a certificate or key that cannot be read, a cipher list that is refused, a host that is not a name or an address alone (`kms.example.com:5696`). From an [envelope](1): a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write."
-msgstr ""
+msgstr "Eine Einstellung lässt sich nicht verwenden: ein Zertifikat oder Schlüssel, der sich nicht lesen lässt, eine abgelehnte Chiffrenliste, ein Host, der nicht nur ein Name oder eine Adresse ist (`kms.example.com:5696`). Von einem [Envelope](1): eine Einstellung außerhalb ihrer Grenzen, ein KMS-Schlüssel, den er nicht akzeptiert, eine Datei oder ein Stream, den er nicht lesen oder schreiben kann."
 
 #: docs/c/errors.md
 msgid "No, but for `kmip_signing_key_sign` and `kmip_jws_key_sign` when the signature cannot be checked here, or the server gave something that is not a public key: the server was asked, and may have signed. `kmip_error_nothing_was_sent` says true there too."
-msgstr ""
+msgstr "Nein, außer bei `kmip_signing_key_sign` und `kmip_jws_key_sign`, wenn sich die Signatur hier nicht prüfen lässt oder der Server etwas geliefert hat, das kein öffentlicher Schlüssel ist: Der Server wurde gefragt und kann signiert haben. `kmip_error_nothing_was_sent` sagt auch dann true."
 
 #: docs/c/errors.md
 msgid "The connection could not be opened, or was lost."
-msgstr ""
+msgstr "Die Verbindung ließ sich nicht öffnen oder ging verloren."
 
 #: docs/c/errors.md
 msgid "The server did not answer in the time allowed (`timeout_ms` for each read and write, `exchange_timeout_ms` for a whole exchange). From `kmip_listener_accept`: no server connected in the accept timeout (`accept_timeout_ms`, 5 minutes by default); the listener is still usable, accept again."
-msgstr ""
+msgstr "Der Server hat nicht in der erlaubten Zeit geantwortet (`timeout_ms` für jedes Lesen und Schreiben, `exchange_timeout_ms` für einen ganzen Austausch). Von `kmip_listener_accept`: Im Timeout für das Annehmen hat sich kein Server verbunden (`accept_timeout_ms`, standardmäßig 5 Minuten); der Listener ist weiterhin verwendbar, nehmen Sie wieder an."
 
 #: docs/c/errors.md
 msgid "Perhaps (nothing, from `kmip_listener_accept`, or if it was the connection or its TLS handshake that took too long: `kmip_error_nothing_was_sent`)."
-msgstr ""
+msgstr "Vielleicht (nichts bei `kmip_listener_accept` oder wenn es die Verbindung oder ihr TLS-Handshake war, was zu lange dauerte: `kmip_error_nothing_was_sent`)."
 
 #: docs/c/errors.md
 msgid "What the server answered is not a valid KMIP response: not valid TTLV, not KMIP in the connection's JSON or XML (a name KMIP does not define, an answer in another KMIP version), or a field the version does not have; or it is about another object than the one the request named (`identifier_check`, [options](1))."
-msgstr ""
+msgstr "Was der Server geantwortet hat, ist keine gültige KMIP-Antwort: kein gültiges TTLV, kein KMIP in JSON oder XML der Verbindung (ein Name, den KMIP nicht definiert, eine Antwort in einer anderen KMIP-Version) oder ein Feld, das die Version nicht hat; oder sie betrifft ein anderes Objekt als das, das die Anfrage nannte (`identifier_check`, [Optionen](1))."
 
 #: docs/c/errors.md
 msgid "The server refused or failed. The error has its *Result Status*, *Result Reason* and *Result Message*."
-msgstr ""
+msgstr "Der Server hat abgelehnt oder ist gescheitert. Der Fehler enthält seinen *Result Status*, *Result Reason* und seine *Result Message*."
 
 #: docs/c/errors.md
 msgid "The server is doing it asynchronously. Not a failure ([batches](1))."
-msgstr ""
+msgstr "Der Server erledigt es asynchron. Kein Fehler ([Batches](1))."
 
 #: docs/c/errors.md
 msgid "Every connection of the pool was in use for as long as `pool_wait_ms` says."
-msgstr ""
+msgstr "Jede Verbindung des Pools war so lange in Verwendung, wie `pool_wait_ms` sagt."
 
 #: docs/c/errors.md
 msgid "The HTTPS request was not answered with a KMIP message."
-msgstr ""
+msgstr "Die HTTPS-Anfrage wurde nicht mit einer KMIP-Nachricht beantwortet."
 
 #: docs/c/errors.md
 msgid "`kmip_listener_accept` on a listener that was closed (`kmip_listener_close`, or `kmip_listener_free` from another thread), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "`kmip_listener_accept` auf einem Listener, der geschlossen wurde (`kmip_listener_close`, oder `kmip_listener_free` aus einem anderen Thread), bevor oder während es wartete. Kein Fehler: das Ende des Annehmens."
 
 #: docs/c/errors.md
 msgid "The request hook (`kmip_options.request_hook`) refused the request (`kmip_verdict_refuse`), or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "Der Anfrage-Hook (`kmip_options.request_hook`) hat die Anfrage abgelehnt (`kmip_verdict_refuse`) oder eine zurückgegeben, die ändert, was das Programm geschrieben hat; sein Grund steht in der Meldung ([Anfragen prüfen](1))."
 
 #: docs/c/errors.md
 msgid "The program gave the function something it cannot use: a null pointer where one is required, a structure without its `_INIT`, text that is not UTF-8, a number that names nothing."
-msgstr ""
+msgstr "Das Programm hat der Funktion etwas gegeben, das sie nicht verwenden kann: einen Nullzeiger, wo einer erforderlich ist, eine Struktur ohne ihr `_INIT`, Text, der kein UTF-8 ist, eine Nummer, die nichts nennt."
 
 #: docs/c/errors.md
 msgid "No. Every argument is checked before anything is sent, the places for the answer too (a null or `{0}` response, a null `payload` or `results`): `kmip_error_nothing_was_sent` is true, and the server did nothing."
-msgstr ""
+msgstr "Nein. Jedes Argument wird geprüft, bevor etwas gesendet wird, auch die Stellen für die Antwort (eine Antwort, die null oder `{0}` ist, ein `payload` oder `results`, das null ist): `kmip_error_nothing_was_sent` ist true, und der Server hat nichts getan."
 
 #: docs/c/errors.md
 msgid "A defect of the library: it panicked. The panic does not cross into the program ([what a function returns then](1)). Or the system gave no thread for [a probe](2)."
-msgstr ""
+msgstr "Ein Fehler in der Bibliothek selbst: Sie hat eine Panic ausgelöst. Die Panic gelangt nicht in das Programm ([was eine Funktion dann zurückgibt](1)). Oder das System gab keinen Thread für [eine Sonde](2) her."
 
 #: docs/c/errors.md
 msgid "Not known; nothing, if there was no thread (`kmip_error_nothing_was_sent`)."
-msgstr ""
+msgstr "Nicht bekannt; nichts, wenn es keinen Thread gab (`kmip_error_nothing_was_sent`)."
 
 #: docs/c/errors.md
 msgid "The program cancelled the request with `kmip_async_pool_cancel` ([pools](1)). No time ran out: that is `KMIP_STATUS_TIMEOUT`. From 1.4.0 on."
-msgstr ""
+msgstr "Das Programm hat die Anfrage mit `kmip_async_pool_cancel` abgebrochen ([Pools](1)). Es ist keine Zeit abgelaufen: Das ist `KMIP_STATUS_TIMEOUT`. Ab 1.4.0."
 
 #: docs/c/errors.md
 msgid "Perhaps; `kmip_error_nothing_was_sent` says if nothing of it had been sent."
-msgstr ""
+msgstr "Vielleicht; `kmip_error_nothing_was_sent` sagt, ob nichts davon gesendet worden war."
 
 #: docs/c/errors.md
 msgid "`kmip_status_name` gives the name of a status without its prefix (`\"TIMEOUT\"`), or null for a number that is not one."
-msgstr ""
+msgstr "`kmip_status_name` liefert den Namen eines Status ohne sein Präfix (`\"TIMEOUT\"`) oder null bei einer Nummer, die keiner ist."
 
 #: docs/c/errors.md
 msgid "**The numbers are part of the interface** ([decision 0018](1)): a kind keeps its number, a new kind gets the next one, and zero is never an error. A program written today can meet a status it does not know: treat it as a failure about which nothing is known."
-msgstr ""
+msgstr "**Die Nummern sind Teil der Schnittstelle** ([Entscheidung 0018](1)): Eine Art behält ihre Nummer, eine neue Art bekommt die nächste, und 0 ist nie ein Fehler. Ein heute geschriebenes Programm kann einem Status begegnen, den es nicht kennt: Behandeln Sie ihn als einen Fehler, über den nichts bekannt ist."
 
 #: docs/c/errors.md
 msgid "What an error says"
-msgstr ""
+msgstr "Was ein Fehler sagt"
 
 #: docs/c/errors.md
 msgid "When there is none"
-msgstr ""
+msgstr "Wenn es keinen gibt"
 
 #: docs/c/errors.md
 msgid "The status the failed call returned."
-msgstr ""
+msgstr "Der Status, den der fehlgeschlagene Aufruf zurückgegeben hat."
 
 #: docs/c/errors.md
 msgid "What happened, in English, starting with where it comes from: `KMIP server: ` or `KMIPKit: ` ([below](1))."
-msgstr ""
+msgstr "Was geschehen ist, auf Englisch, beginnend damit, woher es kommt: `KMIP server: ` oder `KMIPKit: ` ([unten](1))."
 
 #: docs/c/errors.md
 msgid "Where it comes from: `KMIP_ORIGIN_SERVER` or `KMIP_ORIGIN_LIBRARY`."
-msgstr ""
+msgstr "Woher er kommt: `KMIP_ORIGIN_SERVER` oder `KMIP_ORIGIN_LIBRARY`."
 
 #: docs/c/errors.md
 msgid "What may fix it."
-msgstr ""
+msgstr "Was ihn beheben kann."
 
 #: docs/c/errors.md
 msgid "Null."
-msgstr ""
+msgstr "null."
 
 #: docs/c/errors.md
 msgid "The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is."
-msgstr ""
+msgstr "Das technische Detail, getrennt von der Meldung: was OpenSSL oder das Betriebssystem gesagt hat, wo in der Antwort des Servers das Problem ist."
 
 #: docs/c/errors.md
 msgid "Whether it is certain that the server received nothing. Do not rely on it for a `KMIP_STATUS_CONFIGURATION` of a signature ([above](1))."
-msgstr ""
+msgstr "Ob sicher ist, dass der Server nichts empfangen hat. Verlassen Sie sich bei einem `KMIP_STATUS_CONFIGURATION` einer Signatur nicht darauf ([oben](1))."
 
 #: docs/c/errors.md
 msgid "Whether the connection is what failed, and connecting again may help."
-msgstr ""
+msgstr "Ob es die Verbindung ist, die ausgefallen ist, und ein erneutes Verbinden helfen kann."
 
 #: docs/c/errors.md
 msgid "Whether the request was refused because it uses something the KMIP version of the connection does not have."
-msgstr ""
+msgstr "Ob die Anfrage abgelehnt wurde, weil sie etwas verwendet, das die KMIP-Version der Verbindung nicht hat."
 
 #: docs/c/errors.md
 msgid "Whether the connection of a listener ended because this program closed it (`kmip_connection_close`), and was not lost. From 1.5.0 on."
-msgstr ""
+msgstr "Ob die Verbindung eines Listeners endete, weil dieses Programm sie geschlossen hat (`kmip_connection_close`), und nicht verloren ging. Ab 1.5.0."
 
 #: docs/c/errors.md
 msgid "The *Result Status* of the server's answer: `KMIP_RESULT_STATUS_OPERATION_FAILED`, `KMIP_RESULT_STATUS_OPERATION_PENDING` (a `KMIP_STATUS_PENDING`)..."
-msgstr ""
+msgstr "Der *Result Status* der Antwort des Servers: `KMIP_RESULT_STATUS_OPERATION_FAILED`, `KMIP_RESULT_STATUS_OPERATION_PENDING` (ein `KMIP_STATUS_PENDING`) …"
 
 #: docs/c/errors.md
 msgid "Its *Result Reason*: `KMIP_RESULT_REASON_ITEM_NOT_FOUND`..."
-msgstr ""
+msgstr "Ihr *Result Reason*: `KMIP_RESULT_REASON_ITEM_NOT_FOUND` …"
 
 #: docs/c/errors.md
 msgid "Its *Result Message*: the server's own words."
-msgstr ""
+msgstr "Ihre *Result Message*: die eigenen Worte des Servers."
 
 #: docs/c/errors.md
 msgid "The *Asynchronous Correlation Value* of a `KMIP_STATUS_PENDING`: what to give to Poll."
-msgstr ""
+msgstr "Der *Asynchronous Correlation Value* eines `KMIP_STATUS_PENDING`: was Poll zu geben ist."
 
 #: docs/c/errors.md
 msgid "Empty."
-msgstr ""
+msgstr "Leer."
 
 #: docs/c/errors.md
 msgid "The start of an answer that arrived whole and could not be read (a `KMIP_STATUS_INVALID_RESPONSE` for TTLV that is not valid, or JSON or XML that is not KMIP), exactly as the server sent it: only if the call was told to keep it (`keep_unread_answer`, [below](1)). It can hold secrets."
-msgstr ""
+msgstr "Der Anfang einer Antwort, die ganz ankam und sich nicht lesen ließ (ein `KMIP_STATUS_INVALID_RESPONSE` bei TTLV, das nicht gültig ist, oder JSON oder XML, das kein KMIP ist), genau wie der Server sie gesendet hat: nur, wenn der Aufruf ihn behalten sollte (`keep_unread_answer`, [unten](1)). Er kann Geheimnisse enthalten."
 
 #: docs/c/errors.md
 msgid "Empty, `data` null."
-msgstr ""
+msgstr "Leer, `data` null."
 
 #: docs/c/errors.md
 msgid "The length of that whole answer: more than the `len` of the bytes if only their start was kept."
-msgstr ""
+msgstr "Die Länge dieser ganzen Antwort: mehr als das `len` der Bytes, wenn nur ihr Anfang behalten wurde."
 
 #: docs/c/errors.md
 msgid "The encoding it arrived in: `KMIP_ENCODING_*`."
-msgstr ""
+msgstr "Die Kodierung, in der sie ankam: `KMIP_ENCODING_*`."
 
 #: docs/c/errors.md
 msgid "The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets."
-msgstr ""
+msgstr "Dieselbe Antwort als Text für einen Menschen: JSON und XML, wie sie sind, TTLV hexadezimal, und eine letzte Zeile `[truncated: 12 of 93 bytes kept]`, wenn nur ihr Anfang behalten wurde. Er kann Geheimnisse enthalten."
 
 #: docs/c/errors.md
 msgid "What the error knows as values, a `kmip_error_values` ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "Was der Fehler als Werte weiß, ein `kmip_error_values` ([unten](1)). Ab 1.4.0."
 
 #: docs/c/errors.md
 msgid "A copy, to keep an error that is only lent."
-msgstr ""
+msgstr "Eine Kopie, um einen Fehler zu behalten, der nur ausgeliehen ist."
 
 #: docs/c/errors.md
 msgid "Frees it."
-msgstr ""
+msgstr "Gibt ihn frei."
 
 #: docs/c/errors.md
 msgid "Every one of them accepts a null error and answers as \"there is none\". The texts are the error's: they last until it is freed."
-msgstr ""
+msgstr "Alle akzeptieren einen Fehler, der null ist, und antworten wie bei „es gibt keinen“. Die Texte gehören zum Fehler: Sie bestehen, bis er freigegeben wird."
 
 #: docs/c/errors.md
 msgid "Every error comes from one of two places, and the first thing a program handling it wants to know is which:"
-msgstr ""
+msgstr "Jeder Fehler kommt von einer von zwei Stellen, und das Erste, was ein Programm, das ihn behandelt, wissen will, ist, von welcher:"
 
 #: docs/c/errors.md
 msgid "**The server** (`KMIP_ORIGIN_SERVER`): it answered in KMIP, and its answer is not a success. `KMIP_STATUS_SERVER` (it refused or failed: its *Result Reason* says why), `KMIP_STATUS_PENDING` (it is doing it asynchronously) and `KMIP_STATUS_NOT_PERFORMED` (it skipped it in a batch). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words: `KMIP server: Get refused (Item Not Found): \"no object with id 42\"`."
-msgstr ""
+msgstr "**Der Server** (`KMIP_ORIGIN_SERVER`): Er hat in KMIP geantwortet, und seine Antwort ist kein Erfolg. `KMIP_STATUS_SERVER` (er hat abgelehnt oder ist gescheitert: sein *Result Reason* sagt, warum), `KMIP_STATUS_PENDING` (er erledigt es asynchron) und `KMIP_STATUS_NOT_PERFORMED` (er hat es in einem Batch übersprungen). Die Meldung beginnt mit `KMIP server: ` und nennt die Operation, den Grund und die eigenen Worte des Servers: `KMIP server: Get refused (Item Not Found): \"no object with id 42\"`."
 
 #: docs/c/errors.md
 msgid "**The library** (`KMIP_ORIGIN_LIBRARY`): there is no KMIP answer to act on. Every other status: its own refusal of a request, a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, a mistake of the program (`KMIP_STATUS_INVALID_ARGUMENT`) and a defect of the library (`KMIP_STATUS_INTERNAL`). The message starts with `KMIPKit: `. What kind of failure it is stays in the status: a timeout is `KMIP_STATUS_TIMEOUT` and comes from the library."
-msgstr ""
+msgstr "**Die Bibliothek** (`KMIP_ORIGIN_LIBRARY`): Es gibt keine KMIP-Antwort, mit der sich etwas anfangen ließe. Jeder andere Status: ihre eigene Ablehnung einer Anfrage, eine Einstellung, das Netzwerk, TLS, ein Timeout, eine Antwort, die kein gültiges KMIP ist, der Pool, ein Fehler des Programms (`KMIP_STATUS_INVALID_ARGUMENT`) und ein Fehler in der Bibliothek selbst (`KMIP_STATUS_INTERNAL`). Die Meldung beginnt mit `KMIPKit: `. Welche Art von Fehler es ist, bleibt im Status: Ein Timeout ist `KMIP_STATUS_TIMEOUT` und kommt von der Bibliothek."
 
 #: docs/c/errors.md
 msgid "`kmip_status_origin` says the same of a status alone: 0 for `KMIP_STATUS_OK`, which is no error, and for a number that is not a status. Which status comes from where is part of the interface ([decision 0032](1))."
-msgstr ""
+msgstr "`kmip_status_origin` sagt dasselbe für einen Status allein: 0 bei `KMIP_STATUS_OK`, das kein Fehler ist, und bei einer Nummer, die kein Status ist. Welcher Status woher kommt, ist Teil der Schnittstelle ([Entscheidung 0032](1))."
 
 #: docs/c/errors.md
 msgid "The message is one or two sentences for a person: what failed, in words that do not need the library's source to be understood. What a person diagnosing it may also want, and that is technical, is apart, in `kmip_error_detail`: OpenSSL's own errors for a handshake, what the operating system said for a connection or a file, where in the server's answer the library could not read it. Neither carries a secret."
-msgstr ""
+msgstr "Die Meldung sind ein oder zwei Sätze für einen Menschen: was fehlgeschlagen ist, in Worten, die sich ohne den Quelltext der Bibliothek verstehen lassen. Was jemand bei der Diagnose auch wollen kann und was technisch ist, steht getrennt, in `kmip_error_detail`: die eigenen Fehler von OpenSSL bei einem Handshake, was das Betriebssystem bei einer Verbindung oder einer Datei gesagt hat, wo in der Antwort des Servers die Bibliothek sie nicht lesen konnte. Keines von beiden enthält ein Geheimnis."
 
 #: docs/c/errors.md
 msgid "The details that are values"
-msgstr ""
+msgstr "Die Einzelheiten, die Werte sind"
 
 #: docs/c/errors.md
 msgid "`kmip_error_get_values` gives what some failures know as values, so that a program does not look for them in the text: a `kmip_error_values`, which belongs to the error, or null if the failure has none. A field that is not of the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative)."
-msgstr ""
+msgstr "`kmip_error_get_values` liefert, was manche Fehler als Werte wissen, damit ein Programm es nicht im Text sucht: ein `kmip_error_values`, das zum Fehler gehört, oder null, wenn der Fehler keine hat. Ein Feld, das nicht zu dem Fehler gehört, ist null, leer oder 0 (`waited_ms` und `ttlv_offset`: negativ)."
 
 #: docs/c/errors.md
 msgid "The answer is about another object."
-msgstr ""
+msgstr "Die Antwort betrifft ein anderes Objekt."
 
 #: docs/c/errors.md
 msgid "The identifier the request named, and the one the answer carries."
-msgstr ""
+msgstr "Die Kennung, die die Anfrage nannte, und die, die die Antwort trägt."
 
 #: docs/c/errors.md
 msgid "The answer has attributes that are not as KMIP defines them."
-msgstr ""
+msgstr "Die Antwort hat Attribute, die nicht so sind, wie KMIP sie definiert."
 
 #: docs/c/errors.md
 msgid "Their tags."
-msgstr ""
+msgstr "Ihre Tags."
 
 #: docs/c/errors.md
 msgid "The server has no version of KMIP in common with the client."
-msgstr ""
+msgstr "Der Server hat keine KMIP-Version mit dem Client gemeinsam."
 
 #: docs/c/errors.md
 msgid "Those it offered: `\"1.4\"`."
-msgstr ""
+msgstr "Die, die er angeboten hat: `\"1.4\"`."
 
 #: docs/c/errors.md
 msgid "Every connection of the pool was in use."
-msgstr ""
+msgstr "Jede Verbindung des Pools war in Verwendung."
 
 #: docs/c/errors.md
 msgid "How long the call waited, in whole milliseconds: 0 if it was less than one."
-msgstr ""
+msgstr "Wie lange der Aufruf gewartet hat, in ganzen Millisekunden: 0, wenn es weniger als eine war."
 
 #: docs/c/errors.md
 msgid "The version of KMIP of the connection lacks something of the request."
-msgstr ""
+msgstr "Der KMIP-Version der Verbindung fehlt etwas von der Anfrage."
 
 #: docs/c/errors.md
 msgid "What it lacks, and that version: `\"2.1\"`. Alone, `kmip_version` is one this library does not support."
-msgstr ""
+msgstr "Was ihr fehlt, und diese Version: `\"2.1\"`. Allein ist `kmip_version` eine, die diese Bibliothek nicht unterstützt."
 
 #: docs/c/errors.md
 msgid "The version of the vendor's product lacks something of the request."
-msgstr ""
+msgstr "Der Version des Produkts des Herstellers fehlt etwas von der Anfrage."
 
 #: docs/c/errors.md
 msgid "What it lacks, and the product."
-msgstr ""
+msgstr "Was ihr fehlt, und das Produkt."
 
 #: docs/c/errors.md
 msgid "There is no profile for that product, or for that version."
-msgstr ""
+msgstr "Es gibt kein Profil für dieses Produkt oder für diese Version."
 
 #: docs/c/errors.md
 msgid "What was asked for, and the versions the profile knows."
-msgstr ""
+msgstr "Was verlangt wurde, und die Versionen, die das Profil kennt."
 
 #: docs/c/errors.md
 msgid "A message is not as KMIP defines it."
-msgstr ""
+msgstr "Eine Nachricht ist nicht so, wie KMIP sie definiert."
 
 #: docs/c/errors.md
 msgid "The item that is wrong, and the structure that lacks it or that it does not belong in. The other three, when another tag or type was expected."
-msgstr ""
+msgstr "Das Item, das falsch ist, und die Struktur, der es fehlt oder in die es nicht gehört. Die anderen drei, wenn ein anderes Tag oder ein anderer Typ erwartet wurde."
 
 #: docs/c/errors.md
 msgid "A field of a structure is not there, or is there and should not be."
-msgstr ""
+msgstr "Ein Feld einer Struktur ist nicht da, oder es ist da und sollte es nicht sein."
 
 #: docs/c/errors.md
 msgid "`missing`: `parent_tag` lacks `tag`. `unexpected`: `tag` does not belong in `parent_tag`, or is in it more times than KMIP allows. Both false for any other failure."
-msgstr ""
+msgstr "`missing`: `parent_tag` fehlt `tag`. `unexpected`: `tag` gehört nicht in `parent_tag` oder ist öfter darin, als KMIP erlaubt. Bei jedem anderen Fehler sind beide false."
 
 #: docs/c/errors.md
 msgid "A setting of TLS cannot be used."
-msgstr ""
+msgstr "Eine TLS-Einstellung lässt sich nicht verwenden."
 
 #: docs/c/errors.md
 msgid "Which: the name of its field in `kmip_options`, as `key_passphrase`; the times are without `_ms` ([the list](1)). From 1.5.0 on."
-msgstr ""
+msgstr "Welche: der Name ihres Feldes in `kmip_options`, wie `key_passphrase`; die Zeiten stehen ohne `_ms` ([die Liste](1)). Ab 1.5.0."
 
 #: docs/c/errors.md
 msgid "The TTLV is wrong."
-msgstr ""
+msgstr "Das TTLV ist falsch."
 
 #: docs/c/errors.md
 msgid "What (`KMIP_TTLV_PROBLEM_*`), at which byte, and the number it is about: a length, a boolean, the levels a message to send can have."
-msgstr ""
+msgstr "Was (`KMIP_TTLV_PROBLEM_*`), an welchem Byte und die Zahl, um die es geht: eine Länge, ein Boolean, die Ebenen, die eine zu sendende Nachricht haben kann."
 
 #: docs/c/errors.md
 msgid "The JSON or XML is wrong."
-msgstr ""
+msgstr "Das JSON oder XML ist falsch."
 
 #: docs/c/errors.md
 msgid "Where: `\"ResponseMessage/BatchItem/Operation\"`."
-msgstr ""
+msgstr "Wo: `\"ResponseMessage/BatchItem/Operation\"`."
 
 #: docs/c/errors.md
 msgid "A value of an item, a JSON or XML document, or a profile is wrong."
-msgstr ""
+msgstr "Ein Wert eines Items, ein JSON- oder XML-Dokument oder ein Profil ist falsch."
 
 #: docs/c/errors.md
 msgid "What is wrong, without where."
-msgstr ""
+msgstr "Was falsch ist, ohne das Wo."
 
 #: docs/c/errors.md
 msgid "Wrapping a key for a cloud failed."
-msgstr ""
+msgstr "Das Verpacken eines Schlüssels für eine Cloud ist fehlgeschlagen."
 
 #: docs/c/errors.md
 msgid "What it was doing. The other fields are those of that failure."
-msgstr ""
+msgstr "Was es gerade tat. Die anderen Felder sind die jenes Fehlers."
 
 #: docs/c/errors.md
 msgid "A profile was refused."
-msgstr ""
+msgstr "Ein Profil wurde abgelehnt."
 
 #: docs/c/errors.md
 msgid "Where it is wrong. The file is null for a profile read from text."
-msgstr ""
+msgstr "Wo es falsch ist. Die Datei ist null bei einem aus Text gelesenen Profil."
 
 #: docs/c/errors.md
 msgid "The message is larger than `max_message_size`, or an item to send than 4 GiB."
-msgstr ""
+msgstr "Die Nachricht ist größer als `max_message_size` oder ein zu sendendes Item größer als 4 GiB."
 
 #: docs/c/errors.md
 msgid "Structures are nested deeper than `max_depth`."
-msgstr ""
+msgstr "Strukturen sind tiefer verschachtelt als `max_depth`."
 
 #: docs/c/errors.md
 msgid "When the server's answer arrives whole but is not TTLV that can be read, or is JSON or XML that is not KMIP, the message says what is wrong and where, and nothing shows the answer itself: the trace is made of messages that were read, and `kmip_send_raw` fails the same way in the same encoding. To see it, tell the connection or the call to keep its start in the error, for as many bytes as you want to read:"
-msgstr ""
+msgstr "Wenn die Antwort des Servers ganz ankommt, aber kein lesbares TTLV ist oder JSON oder XML ist, das kein KMIP ist, sagt die Meldung, was falsch ist und wo, und nichts zeigt die Antwort selbst: Der Trace besteht aus gelesenen Nachrichten, und `kmip_send_raw` schlägt in derselben Kodierung ebenso fehl. Um sie zu sehen, lassen Sie die Verbindung oder den Aufruf ihren Anfang im Fehler behalten, für so viele Bytes, wie Sie lesen wollen:"
 
 #: docs/c/errors.md
 msgid "It is off by default, and no profile turns it on: **the answer can hold secrets** (keys, passwords, plaintext), and nothing hides them. The message, the hint and the trace never show it; only the four `kmip_error_unread_answer*` functions do. It is erased from memory when the error is freed; a copy you make is yours to erase. The field, its values and the cap (`KMIP_UNREAD_ANSWER_MAX`, 1 MiB) are in [options](1); `abi.c` (`test_unread_answer`) checks all of it against a server that only answers what cannot be read."
