@@ -683,7 +683,7 @@ msgstr "[인증서: 곧 만료되는 인증서와 갱신](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The format of sealed data](1)"
-msgstr "[봉인된 데이터의 형식](1)"
+msgstr "[봉인한 데이터의 형식](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Encrypted columns of a database](1)"
@@ -4023,7 +4023,7 @@ msgstr "많은 파일과 중단될 수 있는 실행"
 
 #: docs/rust/envelope.md
 msgid "What sealed data says of itself"
-msgstr "봉인된 데이터에 담긴 정보"
+msgstr "봉인한 데이터에 담긴 정보"
 
 #: docs/rust/safety.md
 msgid "Threads"
@@ -4487,7 +4487,7 @@ msgstr "*Discover Versions*만."
 
 #: docs/c/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From 1.1.0 on."
-msgstr "[봉투 암호화](1)로 봉인한 데이터가 열리지 않습니다. 데이터가 변경되었거나, 컨텍스트나 KMS 키가 봉인할 때와 다릅니다. 이 경우들의 메시지는 모두 같으며, 어느 경우인지 알려 주지 않습니다. 봉인된 데이터가 아닌 경우에는 메시지가 무엇이 잘못되었는지 알려 줍니다. 1.1.0부터."
+msgstr "[봉투 암호화](1)로 봉인한 데이터가 열리지 않습니다. 데이터가 변경되었거나, 컨텍스트나 KMS 키가 봉인할 때와 다릅니다. 이 경우들의 메시지는 모두 같으며, 어느 경우인지 알려 주지 않습니다. 봉인한 데이터가 아닌 경우에는 메시지가 무엇이 잘못되었는지 알려 줍니다. 1.1.0부터."
 
 #: docs/c/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing."
@@ -6843,7 +6843,7 @@ msgstr "`SealFile`과 `OpenFile`은 경로 두 개를 받습니다. 대상은 �
 
 #: docs/csharp/envelope.md
 msgid "`Rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `RewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
-msgstr "`Rewrap`은 같은 봉인된 데이터를 다른 KMS 키용으로 만듭니다. KMS가 이전 키로 데이터 키를 복호화하고 새 키로 암호화합니다. 키 부분만 바뀌며, 데이터는 복호화하지 않고 복사하고, 컨텍스트는 필요하지 않습니다. `RewrapFile`은 파일에 같은 일을 합니다(대상이 원본과 같아도 됩니다). 이전 키는 봉투가 받아들이는 키여야 합니다."
+msgstr "`Rewrap`은 같은 봉인한 데이터를 다른 KMS 키용으로 만듭니다. KMS가 이전 키로 데이터 키를 복호화하고 새 키로 암호화합니다. 키 부분만 바뀌며, 데이터는 복호화하지 않고 복사하고, 컨텍스트는 필요하지 않습니다. `RewrapFile`은 파일에 같은 일을 합니다(대상이 원본과 같아도 됩니다). 이전 키는 봉투가 받아들이는 키여야 합니다."
 
 #: docs/csharp/aspnetcore.md
 msgid "ASP.NET Core"
@@ -7039,7 +7039,7 @@ msgstr "`seal_file`과 `open_file`은 경로 두 개를 받습니다. 대상은 
 
 #: docs/cpp/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for a file (the target may be the source). The old key must be one the envelope accepts."
-msgstr "`rewrap`은 같은 봉인된 데이터를 다른 KMS 키용으로 만듭니다. KMS가 이전 키로 데이터 키를 복호화하고 새 키로 암호화합니다. 키 부분만 바뀌며, 데이터는 복호화하지 않고 복사하고, 컨텍스트는 필요하지 않습니다. `rewrap_file`은 파일에 같은 일을 합니다(대상이 원본과 같아도 됩니다). 이전 키는 봉투가 받아들이는 키여야 합니다."
+msgstr "`rewrap`은 같은 봉인한 데이터를 다른 KMS 키용으로 만듭니다. KMS가 이전 키로 데이터 키를 복호화하고 새 키로 암호화합니다. 키 부분만 바뀌며, 데이터는 복호화하지 않고 복사하고, 컨텍스트는 필요하지 않습니다. `rewrap_file`은 파일에 같은 일을 합니다(대상이 원본과 같아도 됩니다). 이전 키는 봉투가 받아들이는 키여야 합니다."
 
 #: docs/cpp/safety.md
 msgid "What is safe"

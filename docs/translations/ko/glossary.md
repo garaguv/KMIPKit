@@ -73,6 +73,7 @@
 | algorithm | 알고리즘 |
 | answer (noun, verb) | 응답, 응답하다 |
 | application | 애플리케이션 |
+| approved (FIPS 140) | 승인된 |
 | argument | 인수 |
 | arm (of a `match`) | 갈래 |
 | asynchronous, synchronous | 비동기, 동기 |
@@ -116,14 +117,17 @@
 | default, by default | 기본값, 기본적으로 |
 | dependency | 의존성 |
 | deprecated | 사용 중단 예정 |
+| derive (a key) | 파생 |
 | destroy | 파기 |
 | diagnostics | 진단 |
 | directory, folder | 디렉터리, 폴더 |
+| drift | 드리프트 |
 | driver | 드라이버 |
 | drop (a value, in Rust) | 드롭 |
 | encoding | 인코딩 |
 | encrypt, decrypt | 암호화, 복호화 |
 | encrypted column | 암호화된 컬럼 |
+| enforce (a policy) | 강제하다 |
 | envelope, envelope encryption | 봉투, 봉투 암호화 |
 | environment variable | 환경 변수 |
 | erase, overwrite (a secret) | 지우기, 덮어쓰기 |
@@ -141,12 +145,14 @@
 | fingerprint (of a value) | 지문 |
 | flag (that a program sets) | 플래그 |
 | front end (of an HSM) | 프런트엔드 |
+| gauge, histogram, span | 게이지, 히스토그램, 스팬 |
 | guard (of crypto-agility) | 가드 |
 | guide | 가이드 |
 | handler | 핸들러 |
 | handshake | 핸드셰이크 |
 | harmless | 해가 없는 |
 | header | 헤더 |
+| health, health check | 상태 확인 |
 | hint | 힌트 |
 | hook, request hook | 훅, 요청 훅 |
 | identifier | 식별자 |
@@ -178,9 +184,11 @@
 | module | 모듈 |
 | mutual TLS | 상호 TLS |
 | nesting | 중첩 |
+| nonce | 논스 |
 | object | 객체 |
 | on, off | 켜짐, 꺼짐 |
 | operation | 작업 |
+| operator (of Kubernetes) | 오퍼레이터 |
 | option, setting | 옵션, 설정 |
 | outcome, result | 결과 |
 | package | 패키지 |
@@ -202,6 +210,7 @@
 | protect | 보호 |
 | provider | 프로바이더 |
 | proxy, balancer | 프록시, 로드 밸런서 |
+| publish (a package, a JWK Set) | 게시 |
 | push (an object, *Put*) | 보내다 |
 | random bytes | 난수 바이트 |
 | raw tree, raw message | 원시 트리, 원시 메시지 |
@@ -227,8 +236,10 @@
 | run (of the probe; of a transfer) | 실행 |
 | runtime | 런타임 |
 | sample | 샘플 |
+| schema, snippet | 스키마, 스니펫 |
 | script | 스크립트 |
 | seal, open (an envelope) | 봉인하다, 열다 |
+| sealed data | 봉인한 데이터 |
 | secret | 시크릿 |
 | server | 서버 |
 | server profile | 서버 프로필 |
@@ -241,6 +252,7 @@
 | spelling, form | 표기, 형식 |
 | split key, share | 분할 키, 조각 |
 | state | 상태 |
+| state (of Terraform); status (of Kubernetes) | 상태(state); 상태(status) |
 | store (of policies) | 저장소 |
 | stream | 스트림 |
 | suite (of the envelope; of tests) | 스위트; 테스트 모음 |
@@ -267,6 +279,7 @@
 | tunnel | 터널 |
 | upgrade | 업그레이드 |
 | usage limits | 사용 한도 |
+| validated module (FIPS 140) | 검증된 모듈 |
 | vendor, vendor extension | 벤더, 벤더 확장 |
 | verification (of a server) | 검증 |
 | warning (the block) | 경고 |

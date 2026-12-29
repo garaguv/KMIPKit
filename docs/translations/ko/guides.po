@@ -5011,7 +5011,7 @@ msgstr "호출이 얼마나 기다릴 수 있는지"
 
 #: docs/connections.md
 msgid "[Timeouts](1)"
-msgstr "[Timeouts](1)"
+msgstr "[타임아웃](1)"
 
 #: docs/connections.md
 msgid "How to use it from asynchronous code"
@@ -5331,11 +5331,11 @@ msgstr "[오류 종류](1)"
 
 #: docs/diagnostics.md
 msgid "[Hints](1)"
-msgstr "[Hints](1)"
+msgstr "[힌트](1)"
 
 #: docs/diagnostics.md
 msgid "[Checking and previewing a request](1)"
-msgstr "[요청 확인과 미리 보기](1)"
+msgstr "[요청 검사와 미리 보기](1)"
 
 #: docs/diagnostics.md
 msgid "[The raw message](1)"
@@ -6075,7 +6075,7 @@ msgstr "2026-12-22에 예제들은 PQCToday KMIP 0.17.0을 상대로 KMIP 3.0과
 
 #: docs/jwt.md
 msgid "Signing JSON Web Tokens"
-msgstr "JSON Web Token 서명하기"
+msgstr "JSON Web Token 서명"
 
 #: docs/jwt.md
 msgid "From 1.3.0 on. A program signs its tokens (JWT, compact JWS) with a private key that never leaves the KMS, and publishes the public keys as a JWK Set (JWKS), so that whoever receives a token can verify it."
@@ -6447,7 +6447,7 @@ msgstr "비동기 버전. 단, 모든 호출이 Promise를 반환하는 Node.js�
 
 #: docs/platform-keys.md
 msgid "A key of the KMS as a private key of the platform"
-msgstr "KMS의 키를 플랫폼의 개인 키로 쓰기"
+msgstr "KMS의 키를 플랫폼의 개인 키로 사용하기"
 
 #: docs/platform-keys.md
 msgid "From 1.3.0 on. Most languages have an interface for private keys, and its TLS stack and its certificate library sign through it. KMIPKit gives a key of that interface whose private half stays in the KMS: the library that uses it does not know that KMIP is there, and **each signature is one *Sign***."
@@ -7803,7 +7803,7 @@ msgstr "사용자가 원본의 목록을 볼 수 없습니다"
 
 #: docs/certificates.md
 msgid "Certificates: which end soon, and their renewal"
-msgstr "인증서: 곧 만료되는 것과 그 갱신"
+msgstr "인증서: 곧 만료되는 인증서와 갱신"
 
 #: docs/certificates.md
 msgid "A KMS that keeps certificates does not say when one is about to end: KMIP has no attribute with the dates of an X.509 certificate, and the *Deactivation Date* of the object is another thing, which a server may leave empty. KMIPKit reads each certificate and says it, and has one issued again when it is time:"
@@ -9927,7 +9927,7 @@ msgstr "범위, 값의 앞부분이나 일부로 검색하기, 정렬, 토큰화
 
 #: docs/config-secrets.md
 msgid "Secrets in a program's configuration"
-msgstr "프로그램 구성의 시크릿"
+msgstr "프로그램 구성에 들어 있는 시크릿"
 
 #: docs/config-secrets.md
 msgid "From 1.3.0 on. A database password, an API token or a certificate lives in the KMS. The configuration of the program has its name, and the program reads its settings as always:"
@@ -10395,7 +10395,7 @@ msgstr "파일 암호화하기"
 
 #: docs/cli.md
 msgid "[Files](1)"
-msgstr "[Files](1)"
+msgstr "[파일](1)"
 
 #: docs/cli.md
 msgid "Move everything to another server"
@@ -10403,7 +10403,7 @@ msgstr "모두 다른 서버로 이전하기"
 
 #: docs/cli.md
 msgid "[Moving](1)"
-msgstr "[Moving](1)"
+msgstr "[이전](1)"
 
 #: docs/cli.md
 msgid "Know what there is, and what the policies say of it"
@@ -10411,7 +10411,7 @@ msgstr "무엇이 있는지, 정책이 그에 대해 무엇이라고 하는지 �
 
 #: docs/cli.md
 msgid "[Policies](1)"
-msgstr "[Policies](1)"
+msgstr "[정책](1)"
 
 #: docs/cli.md
 msgid "Run a program with secrets of the KMS"
@@ -10419,7 +10419,7 @@ msgstr "KMS의 시크릿으로 프로그램 실행하기"
 
 #: docs/cli.md
 msgid "[Running](1)"
-msgstr "[Running](1)"
+msgstr "[실행](1)"
 
 #: docs/cli.md
 msgid "Check the file of a vendor"
@@ -10487,7 +10487,7 @@ msgstr "각각의 구조는 해당 명령의 페이지에 있습니다. 다음�
 
 #: docs/cli.md
 msgid "Shape"
-msgstr "구조"
+msgstr "형태"
 
 #: docs/cli.md
 msgid "An error"
@@ -10811,7 +10811,7 @@ msgstr "`{\"to\", \"from\", \"rewrapped\", \"already\", \"failed\": [{\"file\", 
 
 #: docs/cli/transfer.md
 msgid "The objects of a server moved to another"
-msgstr "다른 서버로 이전하는 서버의 객체"
+msgstr "서버의 객체를 다른 서버로 이전하기"
 
 #: docs/cli/transfer.md
 msgid "[Moving the keys of a server to another](1) says how it is prepared."
@@ -10927,11 +10927,11 @@ msgstr "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] 
 
 #: docs/cli/run.md
 msgid "A program with secrets of the server"
-msgstr "서버의 시크릿을 받는 프로그램"
+msgstr "서버의 시크릿을 쓰는 프로그램"
 
 #: docs/cli/run.md
 msgid "A program runs with secrets of the KMS in its environment ([Secrets in a program's configuration](1))."
-msgstr "KMS의 시크릿을 환경에 넣어 프로그램을 실행합니다([프로그램 구성의 시크릿](1))."
+msgstr "KMS의 시크릿을 환경에 넣어 프로그램을 실행합니다([프로그램 구성에 들어 있는 시크릿](1))."
 
 #: docs/cli/run.md
 msgid "`kmipkit run -- PROGRAM [ARGUMENT...]` runs a program with secrets of the KMS in its environment (from 1.3.0 on). A variable whose value is `kmip@name=NAME`, or `kmip@ID`, gets the value of that object; the rest of the environment goes as it is."
@@ -11099,7 +11099,7 @@ msgstr "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}`.
 
 #: docs/cli/coverage.md
 msgid "What the library does, and with which command"
-msgstr "라이브러리가 하는 것과 해당하는 명령"
+msgstr "라이브러리가 하는 일과 그 명령"
 
 #: docs/cli/coverage.md
 msgid "The library does more than any page of commands says. This is the whole of it: each row is one of [what each language has](1), with the same words, and says the command or the option of [`kmipkit`](2) that does it from a terminal, or why there is none."
@@ -11503,7 +11503,7 @@ msgstr "`--ca`, 모두 담은 파일 하나"
 
 #: docs/cli/coverage.md
 msgid "Checking the settings of TLS without connecting, and which one is wrong (the words)"
-msgstr "연결하지 않고 TLS 설정을 확인하고 어느 것이 잘못되었는지 알려 주기(문구로)"
+msgstr "연결하지 않고 TLS 설정을 검사하고 잘못된 설정 알아내기(단어 목록)"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit config check`, which connects after it. To come: `kmipkit config check` with `--offline`"
@@ -11547,7 +11547,7 @@ msgstr "명령줄에는 해당 없음: 프로그램의 코드입니다"
 
 #: docs/cli/coverage.md
 msgid "The settings of server compatibility, for a connection, a batch or one call"
-msgstr "연결, 배치, 호출 하나에 대한 서버 호환성 설정"
+msgstr "연결, 배치, 호출 하나에 지정하는 서버 호환성 설정"
 
 #: docs/cli/coverage.md
 msgid "`--profile`. To come: `--setting`"
@@ -13707,7 +13707,7 @@ msgstr "[GitHub 릴리스](1)의 `kmipkit-X.Y.Z.vsix` 파일로 **설치하세�
 
 #: docs/editors.md
 msgid "or *Extensions: Install from VSIX...* in the command palette. When it is on the VS Code Marketplace and Open VSX, it is found there as `KMIPKit`. It brings the [YAML extension of Red Hat](1), which applies the schemas; it can be removed, and only the schemas stop."
-msgstr "또는 명령 팔레트에서 *Extensions: Install from VSIX...*를 선택하세요. VS Code Marketplace와 Open VSX에 올라가면 거기서 `KMIPKit`으로 찾을 수 있습니다. 스키마를 적용하는 [Red Hat의 YAML 확장](1)을 함께 설치합니다. 이를 제거해도 되며, 그러면 스키마만 동작하지 않습니다."
+msgstr "또는 명령 팔레트에서 *Extensions: Install from VSIX...* 명령을 선택하세요. VS Code Marketplace와 Open VSX에 올라가면 거기서 `KMIPKit`으로 찾을 수 있습니다. 스키마를 적용하는 [Red Hat의 YAML 확장](1)을 함께 설치합니다. 이를 제거해도 되며, 그러면 스키마만 동작하지 않습니다."
 
 #: docs/editors.md
 msgid "**What it gives:**"
@@ -15583,7 +15583,7 @@ msgstr "구성 파일의 `minimum-tls-version`, `cipher-suites`, `cipher-list`, 
 
 #: docs/tls-recipes.md
 msgid "[Probe](1)"
-msgstr "[Probe](1)"
+msgstr "[프로브](1)"
 
 #: docs/tls-recipes.md
 msgid "`--minimum-tls-version` and the rest, as the command line"
@@ -16295,7 +16295,7 @@ msgstr "명세의 변경 기록을 따라가며 `protocol::message`와 영향을
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Upgrading from 1.4.0 to 1.5.0"
-msgstr "1.4.0에서 1.5.0으로 업그레이드하기"
+msgstr "1.4.0에서 1.5.0으로 업그레이드"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What a program written for 1.4.0 has to change. 1.5.0 is the one MINOR version that breaks a program: it makes the eight languages do the same ([why](1)). This page has what most programs meet. **The whole list is in the changelog of each package**, under *Changed*, first word *Breaking*, with what to write now; each language below links to its own."
@@ -16755,7 +16755,7 @@ msgstr "변경 이력: [명령줄](1), [프로브](2), [PKCS#11 모듈](3), [Kub
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Upgrading from 1.5.0 to 1.5.1"
-msgstr "1.5.0에서 1.5.1로 업그레이드하기"
+msgstr "1.5.0에서 1.5.1로 업그레이드"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "1.5.1 changes the OpenSSL that KMIPKit carries inside: 4.0.4 in place of 3.6.3, whose line has no support ([why this one](1)). No function changes, nor what a program has to write. **Update every package of KMIPKit that a program uses.**"
