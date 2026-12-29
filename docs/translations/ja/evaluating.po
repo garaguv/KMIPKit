@@ -5822,10 +5822,8 @@ msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, w
 msgstr "**プログラム `kmipkit-probe` と、コマンドラインの `kmipkit probe` だけが使うもの**（前者は `crates/kmipkit-probe` の機能 `command`）: Ctrl-C でも後片付けをして実行を終えるための `signal-hook` と、それが持ち込むもの（`signal-hook-registry`、`errno`）。"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses `nix`, already there for the probe, with its feature `term` (to ask for a password without echo);"
 msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses the crates of the probe and of crypto-agility, `signal-hook` as above, and `log` and `nix`, which the library already lists, the second with its feature `term` (to ask for a password without echo);"
-msgstr "**コマンドライン `kmipkit` のために新しく入るものはありません**（`crates/kmipkit-cli`）。プローブのためにすでにある `nix` を、（表示せずにパスワードを尋ねるための）機能 `term` とともに使います。"
+msgstr "**コマンドライン `kmipkit` のために新しく入るものはありません**（`crates/kmipkit-cli`）。使うのは、プローブとクリプトアジリティのクレート、上記の `signal-hook`、そしてライブラリがすでに挙げている `log` と `nix` です。後者は、（表示せずにパスワードを尋ねるための）機能 `term` とともに使います。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only tests and the benchmark (`crates/kmipkit-bench`) use**: `tokio`'s runtime and macros, and the OpenTelemetry SDK (`opentelemetry_sdk`, with `futures`, `rand` and what they bring), whose exporters in memory the tests and the example of the telemetry read, and `josekit` with what it brings, which verifies the tokens of the tests and of the example of [signing tokens](1), and `rustls` with *ring*, for the example of a [TLS server whose key is in the KMS](2);"
@@ -5836,10 +5834,8 @@ msgid "**nothing new for the player of the OASIS test cases** (`crates/kmipkit-o
 msgstr "**OASIS のテストケースのプレーヤーのために新しく入るものはありません**（`crates/kmipkit-oasis-player`）。ケースのメッセージを見つけるために、ライブラリがすでに挙げている `roxmltree` を使います。"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log` and `saphyr-parser`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
 msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log`, `saphyr-parser` and, but on Windows, `libc`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
-msgstr "**クリプトアジリティのクレート** `crates/kmipkit-agility` と、その C ライブラリ `crates/kmipkit-agility-ffi`: 独自のものはありません。必要とするのは、ライブラリがすでに挙げている `log` と `saphyr-parser`（ライブラリでは機能 `profile-files` の後ろにある `saphyr-parser`）で、それを使わないプログラムには、どちらも入りません。"
+msgstr "**クリプトアジリティのクレート** `crates/kmipkit-agility` と、その C ライブラリ `crates/kmipkit-agility-ffi`: 独自のものはありません。必要とするのは、ライブラリがすでに挙げている `log` と `saphyr-parser`（ライブラリでは機能 `profile-files` の後ろにある `saphyr-parser`）、そして Windows 以外では `libc` です。それらを使わないプログラムには、どちらも入りません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the [PKCS#11 module](1) and its tests use**: `cryptoki-sys`, `cryptoki`, `libloading` and `secrecy`;"
