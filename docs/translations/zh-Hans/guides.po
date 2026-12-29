@@ -3623,843 +3623,843 @@ msgstr "**(22)** 在创建密钥或证书的任务中，会等待正在进行的
 
 #: docs/languages.md
 msgid "**(23)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person."
-msgstr ""
+msgstr "**(23)** 在 C 中，状态就是它的 JSON，`kmip_agility_status_has_trouble` 会说明是否需要人工处理。"
 
 #: docs/languages.md
 msgid "How it is known"
-msgstr ""
+msgstr "依据"
 
 #: docs/languages.md
 msgid "Checked whole on 2026-12-24 against the code of `main` (`a15f260f`), not against the documentation. What changed after was checked in the pull request that changed its row. On 2026-12-27 a second reader followed the rows that 1.5.0 added or changed, half of the others and every note to the function, its test and its page in each language."
-msgstr ""
+msgstr "2026-12-24 对照 `main`（`a15f260f`）的代码做了完整检查，而不是对照文档。此后的变化，在修改相应行的拉取请求中检查。2026-12-27，另一位审阅者逐一核对了 1.5.0 增加或改变的各行、其余各行的一半以及全部备注，在每种语言中都查到了对应的函数、测试和页面。"
 
 #: docs/languages.md
 msgid "**The operations, their fields, the tags and the values**: a script took them from the tables of [`spec/`](1) and from the Rust types, and looked for each one in the public source of the eight languages. None is missing."
-msgstr ""
+msgstr "**操作、其字段、标签和值**：由脚本从 [`spec/`](1) 的表和 Rust 类型中取出，并在八种语言的公开源代码中逐一查找。没有缺少任何一项。"
 
 #: docs/languages.md
 msgid "**That they go out**: the 66 requests were made with the Python binding and sent through the C library, which the seven languages share, to a transport that kept the bytes. Each had the number of its operation. The other languages were not run for this."
-msgstr ""
+msgstr "**它们确实会发送出去**：用 Python 绑定构造了这 66 个请求，通过七种语言共用的 C 库发送到一个保存字节的传输。每个请求都带有其操作的编号。其他语言没有为此运行。"
 
 #: docs/languages.md
 msgid "**The behaviour of the rows [above](1)**: tests of the same name in the eight languages, or the same check in the eight verification programs ([the common tests](2))."
-msgstr ""
+msgstr "**[上面](1)各行的行为**：八种语言中的同名测试，或八个验证程序中的同一项检查（[通用测试](2)）。"
 
 #: docs/languages.md
 msgid "**The rest**: each row was looked for by name in the public source of each language, and what was not found was read by hand."
-msgstr ""
+msgstr "**其余内容**：在每种语言的公开源代码中按名称查找每一行，没有找到的则人工阅读。"
 
 #: docs/languages.md
 msgid "**The tasks of crypto-agility over the asynchronous pool, in Node.js**: on 2026-12-26, [a test](1) does each one with a pool and compares it with the client's, and counts that those of a key take no thread of the addon."
-msgstr ""
+msgstr "**Node.js 中使用异步连接池的密码敏捷性任务**：2026-12-26，[一个测试](1)用连接池执行每项任务，与客户端的结果比较，并通过计数确认处理密钥的任务不占用 addon 的线程。"
 
 #: docs/languages.md
 msgid "**What is done in another way**: on 2026-12-27 each row was read in the code of the languages it names."
-msgstr ""
+msgstr "**做法不同之处**：2026-12-27，在所涉及语言的代码中阅读了每一行。"
 
 #: docs/languages.md
 msgid "It does not say that a server was tried with each: that is in [interop](1) and in [`verifications/`](2)."
-msgstr ""
+msgstr "它并不表示每种语言都对服务器试过：这方面见[互操作](1)和 [`verifications/`](2)。"
 
 #: docs/languages.md
 msgid "The verification programs"
-msgstr ""
+msgstr "验证程序"
 
 #: docs/languages.md
 msgid "The eight programs of [`verifications/`](1) have the same options, the same suites and the same report, so that a server can be tried from any language. Four suites are only in the program of Rust: `oasis`, `security`, `load` and `tools`. They measure the server, or a program that is made in Rust, and the language that asks changes nothing in the answer: seven more copies would say the same ([decision 0082](2)). Above each check, in the eight, a comment says what it tries and the message it sends ([how to read it](3)). Which of them have passed against a real server, in which language and when, is in [the table of the verifications](4)."
-msgstr ""
+msgstr "[`verifications/`](1) 的八个程序有相同的选项、相同的测试套件和相同的报告，因此可以用任何语言来试用服务器。有四个套件只在 Rust 程序中：`oasis`、`security`、`load` 和 `tools`。它们测量的是服务器，或者是用 Rust 编写的程序，用哪种语言发出请求对结果没有影响：再写七份副本只会得到同样的结果（[决策 0082](2)）。在八个程序中，每项检查上方都有注释，说明它试的是什么以及发送的消息（[如何阅读](3)）。哪些检查已对真实服务器通过、用的是哪种语言、在什么时候，见[验证结果表](4)。"
 
 #: docs/configuration.md
 msgid "Configuration"
-msgstr ""
+msgstr "配置"
 
 #: docs/configuration.md
 msgid "Every setting of a client: what it decides, its default, and when to change it. The settings and their defaults are the same in every language; the names here are the Rust ones, and each language's settings page says how it spells them and where each is given ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8))."
-msgstr ""
+msgstr "客户端的每个设置：它决定什么、默认值是什么、何时更改。各设置及其默认值在所有语言中都相同；这里使用 Rust 名称，各语言的设置页面说明如何书写以及在哪里设置（[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)）。"
 
 #: docs/configuration.md
 msgid "The library decides nothing for a program that the program cannot change. Everything that is the client's to decide (how long to wait, whether to try again, how many connections to keep) has a default meant to be reasonable for most programs, and a setting."
-msgstr ""
+msgstr "库不会替程序做任何程序无法更改的决定。凡是由客户端决定的事项（等待多久、是否重试、保留多少连接），都有一个对大多数程序来说合理的默认值，以及一个设置。"
 
 #: docs/configuration.md
 msgid "They are set where the client is made, once. The settings of [server compatibility](1) can also be made by the server's profile, below the connection, and by one call or batch, above it ([profiles.md](2)); the others belong to the connection, which every call shares. An asynchronous client or pool takes the same settings, and every setting means the same for it."
-msgstr ""
+msgstr "这些设置在创建客户端时一次性指定。[服务器兼容性](1)的设置还可以由服务器的 profile 指定，优先级低于连接；也可以由单个调用或批处理指定，优先级高于连接（[profiles.md](2)）；其他设置属于连接，由所有调用共用。异步客户端或异步连接池接受同样的设置，每个设置的含义也相同。"
 
 #: docs/configuration.md
 msgid "Change it when"
-msgstr ""
+msgstr "何时更改"
 
 #: docs/configuration.md
 msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, an empty host, or one with `/`, `?`, `#`, `@`, `\\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (kind `Configuration`)."
-msgstr ""
+msgstr "服务器：名称、IPv4 地址，或不带方括号的 IPv6 地址（`::1`、`fe80::1%eth0`）。绝不能带端口，端口是单独的设置：`kms.example.com:5696`、`[::1]`、空主机，或含有 `/`、`?`、`#`、`@`、`\\`、`%`（IPv6 地址的区域标识除外）、空格或控制字符的主机，都会在连接前遭到拒绝（类别 `Configuration`）。"
 
 #: docs/configuration.md
 msgid "The server listens elsewhere, or HTTPS has another port."
-msgstr ""
+msgstr "服务器在其他端口监听，或 HTTPS 使用另一个端口。"
 
 #: docs/configuration.md
 msgid "the system's authorities, no client certificate"
-msgstr ""
+msgstr "系统的 CA，不使用客户端证书"
 
 #: docs/configuration.md
 msgid "Everything about TLS: the rows of `TlsConfig` below."
-msgstr ""
+msgstr "关于 TLS 的一切：即下面 `TlsConfig` 的各行。"
 
 #: docs/configuration.md
 msgid "Almost always: the profiles of KMIP 2.0 and 2.1 have the server require a client certificate, and its own may come from a private authority."
-msgstr ""
+msgstr "几乎总是需要：KMIP 2.0 和 2.1 的 profile 规定服务器要求客户端证书，而服务器自己的证书可能来自私有 CA。"
 
 #: docs/configuration.md
 msgid "Who may have signed the server's certificate. Several files are trusted together: `ca_file` is called once for each; the other languages have a list, `ca_files` (`caFiles`, `CaFiles`, `CAFiles`)."
-msgstr ""
+msgstr "可以签发服务器证书的 CA。可以同时信任多个文件：对每个文件调用一次 `ca_file`；其他语言使用列表 `ca_files`（`caFiles`、`CaFiles`、`CAFiles`）。"
 
 #: docs/configuration.md
 msgid "The server's certificate comes from a private authority."
-msgstr ""
+msgstr "服务器证书来自私有 CA。"
 
 #: docs/configuration.md
 msgid "The certificate the client presents."
-msgstr ""
+msgstr "客户端出示的证书。"
 
 #: docs/configuration.md
 msgid "The server identifies clients by certificate, as the profiles of KMIP 2.0 and 2.1 require and those of 3.0 recommend."
-msgstr ""
+msgstr "服务器通过证书识别客户端；KMIP 2.0 和 2.1 的 profile 要求这样做，3.0 的 profile 推荐这样做。"
 
 #: docs/configuration.md
 msgid "none: an encrypted PEM key is an error at once"
-msgstr ""
+msgstr "无：PEM 密钥已加密时立即报错"
 
 #: docs/configuration.md
 msgid "The passphrase of an encrypted PEM private key. The library never lets OpenSSL ask for it on the terminal."
-msgstr ""
+msgstr "已加密的 PEM 私钥的口令。库绝不会让 OpenSSL 在终端上询问口令。"
 
 #: docs/configuration.md
 msgid "The key file is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`). A PKCS#12 archive has its own password instead."
-msgstr ""
+msgstr "密钥文件已加密（`BEGIN ENCRYPTED PRIVATE KEY`）。PKCS#12 归档则有自己的密码。"
 
 #: docs/configuration.md
 msgid "Connecting by IP address or through a tunnel."
-msgstr ""
+msgstr "通过 IP 地址或隧道连接。"
 
 #: docs/configuration.md
 msgid "Whether the server's certificate is checked at all."
-msgstr ""
+msgstr "是否检查服务器证书。"
 
 #: docs/configuration.md
 msgid "Only in a test with throwaway certificates."
-msgstr ""
+msgstr "仅在使用一次性证书的测试中。"
 
 #: docs/configuration.md
 msgid "A KMIP credential sent with every request, of any type; each call adds one. In the other languages, a user name and a password have settings of their own, and the rest are a list of *Credential* structures."
-msgstr ""
+msgstr "随每个请求发送的 KMIP 凭据，可以是任何类型；每次调用添加一个。在其他语言中，用户名和密码有各自的设置，其余的则是 *Credential* 结构的列表。"
 
 #: docs/configuration.md
 msgid "The server wants a user name and password, or another credential, besides or instead of the certificate."
-msgstr ""
+msgstr "除证书之外或代替证书，服务器要求用户名和密码或其他凭据。"
 
 #: docs/configuration.md
 msgid "The [probe](1) connects with these same settings and the timeouts below. It decides everything else itself, since that is what it measures, and refuses a connection that sets it. Its own options are in [its guide](2)."
-msgstr ""
+msgstr "[探测工具](1)使用同样的这些设置以及下面的超时来连接。其他一切都由它自己决定，因为那正是它要测量的内容；如果连接设置了其他内容，它会拒绝。它自己的选项见[其指南](2)。"
 
 #: docs/configuration.md
 msgid "How to use each is in each language's connecting page: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "每一项的用法见各语言的连接页面：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
 
 #: docs/configuration.md
 msgid "How long to wait for each read and write on the connection: writing a request, each part of reading its response; for the whole TLS handshake; and for the connection to open, unless `connect_timeout` is set. Each wait, not a whole call. `None` waits forever."
-msgstr ""
+msgstr "在连接上每次读写等待多久：写入请求，以及读取响应的每一部分；整个 TLS 握手；以及打开连接（除非设置了 `connect_timeout`）。针对的是每次等待，而不是整个调用。`None` 表示一直等待。"
 
 #: docs/configuration.md
 msgid "An operation takes the server longer (creating a large RSA key), or the program must give up sooner."
-msgstr ""
+msgstr "某个操作在服务器上耗时更长（例如创建很大的 RSA 密钥），或者程序必须更早放弃。"
 
 #: docs/configuration.md
 msgid "How long to wait for the TCP connection to open, each address of the host (and, in the asynchronous client, for finding the addresses); then `timeout` applies."
-msgstr ""
+msgstr "等待 TCP 连接打开的时间，针对主机的每个地址（在异步客户端中还包括查找地址的时间）；之后由 `timeout` 控制。"
 
 #: docs/configuration.md
 msgid "To find out soon that a server is not there: usually a few seconds."
-msgstr ""
+msgstr "希望尽快得知服务器不在：通常设为几秒。"
 
 #: docs/configuration.md
 msgid "120 seconds (`DEFAULT_EXCHANGE_TIMEOUT`, four times `timeout`'s default)"
-msgstr ""
+msgstr "120 秒（`DEFAULT_EXCHANGE_TIMEOUT`，为 `timeout` 默认值的四倍）"
 
 #: docs/configuration.md
 msgid "How long one exchange may take in all: writing the request and reading the whole response. When it passes, the call fails with kind `Timeout`, the connection is closed, and `retry` decides as after any timeout. Opening the connection is not part of it. By default a server that answers a few bytes at a time, each within `timeout`, cannot hold a call for longer."
-msgstr ""
+msgstr "一次交互总共可以花费多久：写入请求并读取整个响应。超过后，调用失败，类别为 `Timeout`，连接关闭，并像任何超时之后一样由 `retry` 决定怎么做。打开连接的时间不计入。这样在默认情况下，即使服务器每次只响应几个字节，且每次都在 `timeout` 之内，也无法让调用占用更长时间。"
 
 #: docs/configuration.md
 msgid "An operation known to take longer on that server (a larger bound, or `None`: no bound beyond `timeout`), or a call that must end sooner."
-msgstr ""
+msgstr "已知某个操作在该服务器上耗时更长（设更大的上限，或 `None`：除 `timeout` 外没有上限），或者某个调用必须更早结束。"
 
 #: docs/configuration.md
 msgid "`None`: for as long as it takes"
-msgstr ""
+msgstr "`None`：需要多久就等多久"
 
 #: docs/configuration.md
 msgid "How long `pool.get()` waits when every connection is in use, before failing with `Error::PoolTimeout`."
-msgstr ""
+msgstr "所有连接都在使用中时，`pool.get()` 等待多久才以 `Error::PoolTimeout` 失败。"
 
 #: docs/configuration.md
 msgid "A request should fail instead of queueing behind the others."
-msgstr ""
+msgstr "希望请求直接失败，而不是排在其他请求之后等待。"
 
 #: docs/configuration.md
 msgid "One call can have its own `exchange_timeout`, instead of the connection's: `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout` in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that must end in two seconds on a client whose other calls may take minutes, or for one slow operation. A transport of the program's own limits one exchange only if it can (`limit_next_exchange`, with the case of each language): over another, a call that asks for it fails before it is sent. An asynchronous transport needs nothing: the client ends an exchange over it after the time of the call, or after 120 seconds."
-msgstr ""
+msgstr "单个调用可以有自己的 `exchange_timeout`，代替连接的设置：Rust 中为 `Call::timeout` 和 `Batch::timeout`，C 中为 `kmip_call` 的 `exchange_timeout_ms`，Java 中为 `Call.exchangeTimeout`，C# 中为 `Call.WithExchangeTimeout`，C++ 中为 `CallOptions::exchange_timeout`，Python 中为 `Call.exchange_timeout_ms`，Go 中为 `CallOptions.ExchangeTimeout`，Node.js 中为 `call` 的 `exchangeTimeoutMs`。适用于必须在两秒内结束的健康检查，而同一客户端的其他调用可能需要几分钟；也适用于某个较慢的操作。程序的自定义传输只有在支持时才能限制单次交互（`limit_next_exchange`，按各语言的大小写书写）：使用不支持的传输时，要求这一限制的调用会在发送前失败。异步传输则无需任何支持：超过调用的时间，或 120 秒之后，由客户端结束其上的交互。"
 
 #: docs/configuration.md
 msgid "In Rust the three timeouts are also settings of `TlsConfig`, for a transport used on its own; which one counts on a builder is in [Rust settings](1) ([timeouts](2))."
-msgstr ""
+msgstr "在 Rust 中，这三个超时也是 `TlsConfig` 的设置，用于单独使用的传输；在 builder 上以哪一个为准，见 [Rust 设置](1)（[超时](2)）。"
 
 #: docs/configuration.md
 msgid "**Zero, and not given.** Rust, Java, C#, C++, Python and Node.js can say that a setting is not given, so there a zero is a zero. In C and Go a field left at 0 is one not given, and another value says \"no wait\":"
-msgstr ""
+msgstr "**零与未给出。** Rust、Java、C#、C++、Python 和 Node.js 可以表示某个设置未给出，因此零就是零。在 C 和 Go 中，保持为 0 的字段表示未给出，“不等待”则用另一个值表示："
 
 #: docs/configuration.md
 msgid "Not given"
-msgstr ""
+msgstr "未给出"
 
 #: docs/configuration.md
 msgid "No limit"
-msgstr ""
+msgstr "无限制"
 
 #: docs/configuration.md
 msgid "Refused before anything is sent. In C and Go, not given"
-msgstr ""
+msgstr "在发送任何内容之前拒绝。在 C 和 Go 中表示未给出"
 
 #: docs/configuration.md
 msgid "`None` in Rust; negative in the rest"
-msgstr ""
+msgstr "Rust 中为 `None`；其他语言中为负数"
 
 #: docs/configuration.md
 msgid "For as long as it takes"
-msgstr ""
+msgstr "需要多久就等多久"
 
 #: docs/configuration.md
 msgid "Does not wait. C and Go say it with `KMIP_NO_WAIT` and `kmipkit.NoWait`"
-msgstr ""
+msgstr "不等待。C 和 Go 用 `KMIP_NO_WAIT` 和 `kmipkit.NoWait` 表示"
 
 #: docs/configuration.md
 msgid "The same as not given; in the bindings, negative too"
-msgstr ""
+msgstr "与未给出相同；在各绑定中，负数也是如此"
 
 #: docs/configuration.md
 msgid "`max_delay` of a retry"
-msgstr ""
+msgstr "重试的 `max_delay`"
 
 #: docs/configuration.md
 msgid "No wait. In C and Go, not given: to repeat without waiting, give no `delay`"
-msgstr ""
+msgstr "不等待。在 C 和 Go 中表示未给出：要不等待就重复，请不要设置 `delay`"
 
 #: docs/configuration.md
 msgid "`backoff` of a retry"
-msgstr ""
+msgstr "重试的 `backoff`"
 
 #: docs/configuration.md
 msgid "Refused when connecting. In C and Go, not given"
-msgstr ""
+msgstr "连接时拒绝。在 C 和 Go 中表示未给出"
 
 #: docs/configuration.md
 msgid "`attempts` of a retry"
-msgstr ""
+msgstr "重试的 `attempts`"
 
 #: docs/configuration.md
 msgid "Never. With a `delay`, a `backoff` or anything else given, the retry means nothing and is refused when connecting"
-msgstr ""
+msgstr "从不重试。如果同时给出了 `delay`、`backoff` 或其他任何设置，这样的重试没有意义，会在连接时遭到拒绝"
 
 #: docs/configuration.md
 msgid "Refused, in every language"
-msgstr ""
+msgstr "每种语言都会拒绝"
 
 #: docs/configuration.md
 msgid "That of the connection; of the connection, nothing is kept"
-msgstr ""
+msgstr "使用连接的设置；如果是连接的设置，则不保留任何内容"
 
 #: docs/configuration.md
 msgid "Keeps nothing. In C and Go, not given: there a negative number keeps nothing"
-msgstr ""
+msgstr "不保留任何内容。在 C 和 Go 中表示未给出：在那里，负数表示不保留任何内容"
 
 #: docs/configuration.md
 msgid "A negative number is refused where the table gives it no meaning. To not wait for a connection of the blocking pool, every language has `try_get` (`tryGet`, `TryGet`; `TryAcquire` in Go); with the asynchronous one, give a `pool_wait` that does not wait."
-msgstr ""
+msgstr "如果表中没有给出负数的含义，就会拒绝负数。要在阻塞连接池中不等待连接，每种语言都有 `try_get`（`tryGet`、`TryGet`；Go 中为 `TryAcquire`）；对于异步连接池，请设置不等待的 `pool_wait`。"
 
 #: docs/configuration.md
 msgid "A `delay` of a retry above zero and below a millisecond is one millisecond in every language that has a type for a time, but Rust, which waits what it is given."
-msgstr ""
+msgstr "重试的 `delay` 大于零且小于一毫秒时，在每种有时间类型的语言中都按一毫秒处理；Rust 除外，它按给定的时间等待。"
 
 #: docs/configuration.md
 msgid "The times of a [listener](1):"
-msgstr ""
+msgstr "[监听器](1)的时间："
 
 #: docs/configuration.md
 msgid "Zero in `timeout`, `handshake_timeout`, `message_timeout`"
-msgstr ""
+msgstr "`timeout`、`handshake_timeout`、`message_timeout` 为零"
 
 #: docs/configuration.md
 msgid "Zero in `accept_timeout`"
-msgstr ""
+msgstr "`accept_timeout` 为零"
 
 #: docs/configuration.md
 msgid "Refused by `Listener::bind` (`Error::Configuration`, from 1.4.0 on)"
-msgstr ""
+msgstr "由 `Listener::bind` 拒绝（`Error::Configuration`，自 1.4.0 起）"
 
 #: docs/configuration.md
 msgid "Does not wait: takes who has already connected"
-msgstr ""
+msgstr "不等待：取得已经连接的一方"
 
 #: docs/configuration.md
 msgid "Java, C#, C++"
-msgstr ""
+msgstr "Java、C#、C++"
 
 #: docs/configuration.md
 msgid "Does not wait"
-msgstr ""
+msgstr "不等待"
 
 #: docs/configuration.md
 msgid "Python, Node.js"
-msgstr ""
+msgstr "Python、Node.js"
 
 #: docs/configuration.md
 msgid "C, Go"
-msgstr ""
+msgstr "C、Go"
 
 #: docs/configuration.md
 msgid "The default. `KMIP_NO_WAIT` and `NoWait` do not wait."
-msgstr ""
+msgstr "默认值。`KMIP_NO_WAIT` 和 `NoWait` 表示不等待。"
 
 #: docs/configuration.md
 msgid "How many more times a request is sent when the connection fails. `Retry::never()` is 0."
-msgstr ""
+msgstr "连接失败时，请求最多再发送几次。`Retry::never()` 为 0。"
 
 #: docs/configuration.md
 msgid "The network is unreliable (more), or the program has its own retries (never)."
-msgstr ""
+msgstr "网络不可靠（增加次数），或者程序有自己的重试机制（设为从不）。"
 
 #: docs/configuration.md
 msgid "Repeating at once would only find the server still restarting."
-msgstr ""
+msgstr "立即重复时，服务器很可能仍在重启。"
 
 #: docs/configuration.md
 msgid "How the wait grows: each is `factor` times the one before. 1 waits the same every time."
-msgstr ""
+msgstr "等待时间如何增长：每次是前一次的 `factor` 倍。1 表示每次等待的时间相同。"
 
 #: docs/configuration.md
 msgid "Rarely."
-msgstr ""
+msgstr "很少需要。"
 
 #: docs/configuration.md
 msgid "With many repetitions, to bound the whole."
-msgstr ""
+msgstr "重复次数较多时，用来限制总时间。"
 
 #: docs/configuration.md
 msgid "Operations sent again besides those that only read."
-msgstr ""
+msgstr "除仅读取数据的操作外，还会重新发送的操作。"
 
 #: docs/configuration.md
 msgid "The program knows that repeating that operation is harmless *for it*."
-msgstr ""
+msgstr "程序知道重复该操作*对自己*没有害处。"
 
 #: docs/configuration.md
 msgid "`Retry::never()`: one attempt"
-msgstr ""
+msgstr "`Retry::never()`：尝试一次"
 
 #: docs/configuration.md
 msgid "How many more times connecting is tried when the first connection cannot be opened (nothing listens, the TLS handshake fails, the connection is lost while the version is agreed), with the waits of `delay`, `backoff` and `max_delay`. `also` means nothing here."
-msgstr ""
+msgstr "第一个连接无法打开时（没有程序在监听、TLS 握手失败、协商版本期间连接断开），最多再尝试连接几次，等待时间由 `delay`、`backoff` 和 `max_delay` 决定。`also` 在这里不起作用。"
 
 #: docs/configuration.md
 msgid "The program may start before its server, or connect while it restarts."
-msgstr ""
+msgstr "程序可能先于服务器启动，或者在服务器重启期间连接。"
 
 #: docs/configuration.md
 msgid "What is sent again by default, and why nothing else is, is in [connections.md](1); connecting again, in [connections.md](2). `Retry::also` is for a program that knows that repeating an operation is harmless *for it*: the library cannot know, so it does not assume it."
-msgstr ""
+msgstr "默认重新发送什么，以及为什么不重新发送其他内容，见 [connections.md](1)；重新尝试连接，见 [connections.md](2)。`Retry::also` 适用于知道重复某个操作*对自己*没有害处的程序：库无从得知，因此不会这样假定。"
 
 #: docs/configuration.md
 msgid "Whether the connection stays open between requests or one is opened and closed for each (`PerRequest`)."
-msgstr ""
+msgstr "连接在请求之间保持打开，还是为每个请求打开一个再关闭（`PerRequest`）。"
 
 #: docs/configuration.md
 msgid "The server or the network does not keep idle connections, or the program talks to the server rarely."
-msgstr ""
+msgstr "服务器或网络不保留空闲连接，或者程序很少与服务器通信。"
 
 #: docs/configuration.md
 msgid "no pool: one client, one connection"
-msgstr ""
+msgstr "无连接池：一个客户端，一个连接"
 
 #: docs/configuration.md
 msgid "The most connections open, and so the most requests in flight, at once."
-msgstr ""
+msgstr "同时打开的最大连接数，因此也是同时进行的最大请求数。"
 
 #: docs/configuration.md
 msgid "Several threads or tasks use the server at once ([connections.md](1))."
-msgstr ""
+msgstr "多个线程或任务同时使用服务器（[connections.md](1)）。"
 
 #: docs/configuration.md
 msgid "Whether messages travel as HTTPS requests, and to which path. A path turns HTTPS on by itself."
-msgstr ""
+msgstr "消息是否以 HTTPS 请求传输，以及发送到哪个路径。指定路径会自动开启 HTTPS。"
 
 #: docs/configuration.md
 msgid "The server offers KMIP over HTTPS and that is what gets through the network."
-msgstr ""
+msgstr "服务器提供基于 HTTPS 的 KMIP，而且网络只允许它通过。"
 
 #: docs/configuration.md
 msgid "TTLV, JSON or XML."
-msgstr ""
+msgstr "TTLV、JSON 或 XML。"
 
 #: docs/configuration.md
 msgid "The server takes only one of the others on that port. TTLV is the one every KMIP server must have."
-msgstr ""
+msgstr "服务器在该端口上只接受另外两种之一。TTLV 是每台 KMIP 服务器都必须支持的编码。"
 
 #: docs/configuration.md
 msgid "The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them. The server is asked also if there is one."
-msgstr ""
+msgstr "客户端可以与服务器协商的 KMIP 版本：服务器的列表按其偏好排序，使用其中第一个属于这些版本的。只有一个版本时也会询问服务器。"
 
 #: docs/configuration.md
 msgid "The program must not speak one of them, for example 3.0 while it is a draft."
-msgstr ""
+msgstr "程序不得使用其中某个版本，例如仍是草案的 3.0。"
 
 #: docs/configuration.md
 msgid "agreed with the server"
-msgstr ""
+msgstr "与服务器协商"
 
 #: docs/configuration.md
 msgid "One KMIP version, without asking; `versions` does nothing then. Over a transport of the program's own too."
-msgstr ""
+msgstr "指定一个 KMIP 版本，不再询问；此时 `versions` 不起作用。对程序的自定义传输同样适用。"
 
 #: docs/configuration.md
 msgid "The server does not answer *Discover Versions*, or a test needs a fixed one."
-msgstr ""
+msgstr "服务器不响应 *Discover Versions*，或者测试需要固定的版本。"
 
 #: docs/configuration.md
 msgid "`.limits(limits)` (`Limits::default()` with `max_message_size` or `max_depth` changed)"
-msgstr ""
+msgstr "`.limits(limits)`（更改了 `max_message_size` 或 `max_depth` 的 `Limits::default()`）"
 
 #: docs/configuration.md
 msgid "16 MiB, 64 levels; so is 0, in every language"
-msgstr ""
+msgstr "16 MiB，64 层；在每种语言中，0 也表示这个默认值"
 
 #: docs/configuration.md
 msgid "The largest and most deeply nested response read. The depth is at most `Limits::DEEPEST` (128): more is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "可读取的最大响应以及最大嵌套深度。深度最多为 `Limits::DEEPEST`（128）：超过时按 128 处理，这样任何消息都无法使读取它的线程发生栈溢出。"
 
 #: docs/configuration.md
 msgid "Responses are legitimately larger (a *Locate* of very many objects), or a tighter bound is wanted."
-msgstr ""
+msgstr "响应确实会更大（例如返回大量对象的 *Locate*），或者希望限制得更严。"
 
 #: docs/configuration.md
 msgid "The oldest TLS accepted. KMIP allows none older, so none is offered."
-msgstr ""
+msgstr "接受的最旧 TLS 版本。KMIP 不允许更旧的版本，因此没有提供。"
 
 #: docs/configuration.md
 msgid "Only TLS 1.3 is allowed."
-msgstr ""
+msgstr "只允许 TLS 1.3。"
 
 #: docs/configuration.md
 msgid "The newest OpenSSL has"
-msgstr ""
+msgstr "OpenSSL 具备的最新版本"
 
 #: docs/configuration.md
 msgid "The newest TLS offered."
-msgstr ""
+msgstr "提供的最新 TLS 版本。"
 
 #: docs/configuration.md
 msgid "To see whether a server accepts TLS 1.2."
-msgstr ""
+msgstr "想了解服务器是否接受 TLS 1.2。"
 
 #: docs/configuration.md
 msgid "The TLS 1.2 cipher suites and the TLS 1.3 ones. A suite of TLS 1.3 that this OpenSSL does not have is refused by its name, from 1.5.0 on; before, it was passed over if another was known."
-msgstr ""
+msgstr "TLS 1.2 的密码套件和 TLS 1.3 的密码套件。自 1.5.0 起，如果有当前 OpenSSL 不具备的 TLS 1.3 套件，会指出其名称并拒绝；在此之前，只要还有另一个已知的套件，就会略过它。"
 
 #: docs/configuration.md
 msgid "A policy names the suites allowed."
-msgstr ""
+msgstr "策略规定了允许使用的套件。"
 
 #: docs/configuration.md
 msgid "The key exchange groups to offer, such as the hybrid post-quantum `X25519MLKEM768`; `client.tls_details()` says which one was agreed on."
-msgstr ""
+msgstr "要提供的密钥交换组，例如混合后量子的 `X25519MLKEM768`；`client.tls_details()` 说明商定了哪一个。"
 
 #: docs/configuration.md
 msgid "A policy requires a post-quantum key exchange ([settings for CNSA 2.0, ACM, BSI and ANSSI](1))."
-msgstr ""
+msgstr "策略要求使用后量子密钥交换（[针对 CNSA 2.0、ACM、BSI 和 ANSSI 的设置](1)）。"
 
 #: docs/configuration.md
 msgid "The signature algorithms of the handshake, of the server and of the client, by OpenSSL's names. From 1.5.0 on."
-msgstr ""
+msgstr "握手使用的签名算法，采用 OpenSSL 的名称，适用于服务器和客户端。自 1.5.0 起。"
 
 #: docs/configuration.md
 msgid "A policy names them ([settings for CNSA 2.0, ACM, BSI and ANSSI](1))."
-msgstr ""
+msgstr "策略规定了签名算法（[针对 CNSA 2.0、ACM、BSI 和 ANSSI 的设置](1)）。"
 
 #: docs/configuration.md
 msgid "A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. From 1.5.0 on."
-msgstr ""
+msgstr "PEM 文件，包含吊销列表，用于查找服务器的证书及其证书链。每个连接都会读取它。自 1.5.0 起。"
 
 #: docs/configuration.md
 msgid "You have to refuse a KMS whose certificate was revoked ([how to keep the file](1))."
-msgstr ""
+msgstr "必须拒绝证书已被吊销的 KMS（[如何维护该文件](1)）。"
 
 #: docs/configuration.md
 msgid "The same lists, as text. With both, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
-msgstr ""
+msgstr "同样的列表，以文本形式给出。两者都设置时，两者的列表都有效。在客户端或连接池存在期间，这些列表不会改变。自 1.5.0 起。"
 
 #: docs/configuration.md
 msgid "The program has no disk to keep the file in, as in a container with its *Secrets* in memory."
-msgstr ""
+msgstr "程序没有可存放该文件的磁盘，例如 *Secret* 保存在内存中的容器。"
 
 #: docs/configuration.md
 msgid "the system's authorities; the host; verify"
-msgstr ""
+msgstr "系统的 CA；主机；验证"
 
 #: docs/configuration.md
 msgid "How the server's certificate is verified."
-msgstr ""
+msgstr "如何验证服务器证书。"
 
 #: docs/configuration.md
 msgid "See [the first table](1)."
-msgstr ""
+msgstr "见[第一个表](1)。"
 
 #: docs/configuration.md
 msgid "How a version is agreed and what differs between them is in [versioning.md](1)."
-msgstr ""
+msgstr "如何协商版本，以及各版本之间有何区别，见 [versioning.md](1)。"
 
 #: docs/configuration.md
 msgid "`.header_fields(HeaderFields)` says, for every request of the connection, the fields of KMIP's *Request Header* that only the program knows. Every one is left out unless it is said, and a call or a batch says its own over them, field by field (from 1.4.0 on)."
-msgstr ""
+msgstr "`.header_fields(HeaderFields)` 为连接的每个请求指定 KMIP 的 *Request Header* 中只有程序才知道的字段。未指定的字段一律不发送；调用或批处理可以指定自己的字段，逐个字段地覆盖它们（自 1.4.0 起）。"
 
 #: docs/configuration.md
 msgid "Say it when"
-msgstr ""
+msgstr "何时指定"
 
 #: docs/configuration.md
 msgid "not sent"
-msgstr ""
+msgstr "不发送"
 
 #: docs/configuration.md
 msgid "The most bytes of TTLV the program can receive."
-msgstr ""
+msgstr "程序可以接收的最大 TTLV 字节数。"
 
 #: docs/configuration.md
 msgid "A response larger than that must not be sent at all, rather than refused once here."
-msgstr ""
+msgstr "希望超过该大小的响应根本不要发送，而不是到达后在这里拒绝。"
 
 #: docs/configuration.md
 msgid "Whether the client can produce an attestation, and of which kinds."
-msgstr ""
+msgstr "客户端是否能够提供证明（attestation），以及哪些种类。"
 
 #: docs/configuration.md
 msgid "The server asks for one."
-msgstr ""
+msgstr "服务器要求提供。"
 
 #: docs/configuration.md
 msgid "The text a server gave for its logs."
-msgstr ""
+msgstr "服务器为自己的日志给出的文本。"
 
 #: docs/configuration.md
 msgid "A request goes with an earlier answer."
-msgstr ""
+msgstr "请求与先前的某个响应有关。"
 
 #: docs/configuration.md
 msgid "only in a *Put* and a *Notify*"
-msgstr ""
+msgstr "仅用于 *Put* 和 *Notify*"
 
 #: docs/configuration.md
 msgid "The time of the request."
-msgstr ""
+msgstr "请求的时间。"
 
 #: docs/configuration.md
 msgid "The server wants it, or its clock and the program's are to be compared."
-msgstr ""
+msgstr "服务器需要它，或者需要比较服务器与程序的时钟。"
 
 #: docs/configuration.md
 msgid "A *Maximum Response Size* of 0 is refused before anything is sent. In C and Go, where a field left at 0 is one not given, it is not sent."
-msgstr ""
+msgstr "为 0 的 *Maximum Response Size* 会在发送任何内容之前遭到拒绝。在 C 和 Go 中，保持为 0 的字段表示未给出，因此不会发送。"
 
 #: docs/configuration.md
 msgid "*Maximum Response Size* is not taken from `.limits(...)`: `max_message_size` is what the library reads, a guard against a broken server, in the encoding of the connection; the field is a promise about the server's answer, counted in TTLV, that some servers do not honour. A program that wants both says both. The order of a batch is the batch's: `Batch::any_order`. In the bindings, but C, a batch has `keep_payloads` too, off by default: its results then give the payload of every answer as an item, those that were read too, which reads each twice ([languages](1)). From 1.5.0 on."
-msgstr ""
+msgstr "*Maximum Response Size* 不取自 `.limits(...)`：`max_message_size` 是库所能读取的大小，用来防范有故障的服务器，按连接的编码计算；而该字段是对服务器响应的约定，按 TTLV 计算，有些服务器并不遵守。两者都需要的程序应分别指定。批处理的顺序由批处理决定：`Batch::any_order`。在除 C 以外的各绑定中，批处理还有 `keep_payloads`，默认关闭：开启后，其结果会以条目形式给出每个响应的载荷，包括已经解析的响应，这会使每个响应读取两次（[各语言](1)）。自 1.5.0 起。"
 
 #: docs/configuration.md
 msgid "Where KMIP servers differ, the default is what KMIP says ([interop.md](1)). What a known server needs is its **profile**, `.profile(profiles::cosmian_kms(\"5.30.0\")?)`; what the builder says comes before the profile, and what a call or a batch says comes before the builder (`client.get(id).mask_names(MaskNames::Number)`, `client.batch().mask_names(..)`, `CallOptions` for `send_with`). The full inventory, with what each profile sets, is in [profiles.md](2)."
-msgstr ""
+msgstr "在 KMIP 服务器之间有差异的地方，默认行为就是 KMIP 的规定（[interop.md](1)）。已知服务器所需的内容就是它的 **profile**，`.profile(profiles::cosmian_kms(\"5.30.0\")?)`；builder 的设置优先于 profile，调用或批处理的设置优先于 builder（`client.get(id).mask_names(MaskNames::Number)`、`client.batch().mask_names(..)`，`send_with` 则用 `CallOptions`）。完整清单以及每个 profile 所设置的内容，见 [profiles.md](2)。"
 
 #: docs/configuration.md
 msgid "The settings below that a product at a version needs, with why (`profiles::cosmian_kms(version)`, `profiles::find(product, version)`). A version the profile was not prepared for is an error."
-msgstr ""
+msgstr "某个产品的某个版本所需的下列设置，并附有原因（`profiles::cosmian_kms(version)`、`profiles::find(product, version)`）。如果 profile 没有针对该版本准备，就会报错。"
 
 #: docs/configuration.md
 msgid "The server is a product the library has a profile for."
-msgstr ""
+msgstr "服务器是库已有 profile 的产品。"
 
 #: docs/configuration.md
 msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read."
-msgstr ""
+msgstr "在 JSON 和 XML 中，枚举值按名称（`\"SymmetricKey\"`）还是以十六进制（`\"0x00000002\"`）写出。两者都符合 KMIP；读取时始终两者都支持。"
 
 #: docs/configuration.md
 msgid "A server does not read every name."
-msgstr ""
+msgstr "服务器不能读取所有名称。"
 
 #: docs/configuration.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or as its number (`12`). Both are KMIP's; both are always read."
-msgstr ""
+msgstr "在 JSON 和 XML 中，掩码按各位的名称（`\"Encrypt\\|Decrypt\"`）还是以数字（`12`）写出。两者都符合 KMIP；读取时始终两者都支持。"
 
 #: docs/configuration.md
 msgid "A server reads masks only as numbers."
-msgstr ""
+msgstr "服务器只能读取数字形式的掩码。"
 
 #: docs/configuration.md
 msgid "In JSON and XML, whether KMIP's tags are written by name or in hexadecimal (`\"0x420001\"`)."
-msgstr ""
+msgstr "在 JSON 和 XML 中，KMIP 的标签按名称还是以十六进制（`\"0x420001\"`）写出。"
 
 #: docs/configuration.md
 msgid "A server does not know every name."
-msgstr ""
+msgstr "服务器不认识所有名称。"
 
 #: docs/configuration.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or hexadecimal strings."
-msgstr ""
+msgstr "在 JSON 中，Integer、Long Integer、Interval、Date-Time Extended 和 Boolean 值写成 JSON 数字还是十六进制字符串。"
 
 #: docs/configuration.md
 msgid "A server reads only the strings."
-msgstr ""
+msgstr "服务器只能读取字符串形式。"
 
 #: docs/configuration.md
 msgid "In JSON, whether Date-Time values are ISO 8601 text or hexadecimal."
-msgstr ""
+msgstr "在 JSON 中，Date-Time 值写成 ISO 8601 文本还是十六进制。"
 
 #: docs/configuration.md
 msgid "A server reads only the number."
-msgstr ""
+msgstr "服务器只能读取数字形式。"
 
 #: docs/configuration.md
 msgid "In JSON and XML, whether a structure says its type."
-msgstr ""
+msgstr "在 JSON 和 XML 中，结构是否注明其类型。"
 
 #: docs/configuration.md
 msgid "A server wants every item to say it."
-msgstr ""
+msgstr "服务器要求每个条目都注明类型。"
 
 #: docs/configuration.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns`."
-msgstr ""
+msgstr "在 XML 中，消息是否位于 `urn:oasis:tc:kmip:xmlns` 命名空间中。"
 
 #: docs/configuration.md
 msgid "A server requires the namespace."
-msgstr ""
+msgstr "服务器要求有该命名空间。"
 
 #: docs/configuration.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number."
-msgstr ""
+msgstr "JSON 或 XML 响应是否也可以使用与 KMIP 名称仅在下划线或大小写上不同的名称，或较短的十六进制数字。"
 
 #: docs/configuration.md
 msgid "Testing that a server writes only the Profiles' forms (`Strict`)."
-msgstr ""
+msgstr "测试服务器是否只写出 Profiles 规定的形式（`Strict`）。"
 
 #: docs/configuration.md
 msgid "What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`Keep`) is read without it and the attribute is kept as it arrived in `unread_attributes`. A raw send gives the payload whole either way ([profiles](1))."
-msgstr ""
+msgstr "响应中的某个属性不符合 KMIP 的定义时如何处理：响应失败，或者（`Keep`）读取响应的其余内容，并把该属性按收到时的样子保留在 `unread_attributes` 中。无论哪种方式，原始发送都会给出完整的载荷（[profile](1)）。"
 
 #: docs/configuration.md
 msgid "A server sends such attributes and the rest of the response is needed."
-msgstr ""
+msgstr "服务器会发送这样的属性，而响应的其余内容是需要的。"
 
 #: docs/configuration.md
 msgid "Whether the response to an operation on one object (Get, Activate, Destroy, Encrypt...) must name the object its request named, as KMIP says: one about another object fails with `Error::IdentifierMismatch` (kind `InvalidResponse`). In a batch, a request by the *ID Placeholder* or an earlier request's index must be answered about an object an earlier request was answered with; one with no identifier that goes on with a multi-part operation (a *Correlation Value*) is not compared. In a batch of KMIP 2.x, an answer without the *Unique Batch Item ID* of its request, other than a failure, fails the batch. Nothing changes on the wire. `Off` stops the comparison and takes the answers of a batch in the order of the requests, unless it let the server choose the order. No profile sets it."
-msgstr ""
+msgstr "对单个对象进行操作（Get、Activate、Destroy、Encrypt……）的响应，是否必须指明请求中的那个对象，这是 KMIP 的规定：响应属于另一个对象时，会以 `Error::IdentifierMismatch`（类别 `InvalidResponse`）失败。在批处理中，用 *ID Placeholder* 或先前请求的索引来指定对象的请求，其响应所指的对象，必须是先前某个请求的响应中出现过的；没有标识符、用于继续多部分操作的请求（带 *Correlation Value*）则不比较。在 KMIP 2.x 的批处理中，如果某个响应没有其请求的 *Unique Batch Item ID*，并且它不是失败的响应，则整个批处理失败。网络上传输的内容没有任何变化。`Off` 会停止比较，并按请求的顺序对应批处理的响应，除非批处理允许服务器自行选择顺序。没有任何 profile 会设置它。"
 
 #: docs/configuration.md
 msgid "A server known to write identifiers in a form of its own, or not to return the *Unique Batch Item ID* (`Off`)."
-msgstr ""
+msgstr "已知服务器以自己的形式写标识符，或不返回 *Unique Batch Item ID*（`Off`）。"
 
 #: docs/configuration.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement."
-msgstr ""
+msgstr "对 *Discover Versions* 的响应无法解析时，是视为拒绝该版本（继续尝试下一个），还是结束协商。"
 
 #: docs/configuration.md
 msgid "no: the version is the connection's"
-msgstr ""
+msgstr "否：版本由连接决定"
 
 #: docs/configuration.md
 msgid "To see the error of such an answer (`OnlyRefusals`)."
-msgstr ""
+msgstr "想查看这种响应的错误（`OnlyRefusals`）。"
 
 #: docs/configuration.md
 msgid "nothing said"
-msgstr ""
+msgstr "未指定任何内容"
 
 #: docs/configuration.md
 msgid "Any of the above, as values: for a program that reads them from its configuration."
-msgstr ""
+msgstr "以上任意设置，以值的形式给出：供从自身配置中读取它们的程序使用。"
 
 #: docs/configuration.md
 msgid "Which product the server is ([vendors.md](1)). A request that uses something the product's version lacks fails before it is sent; in JSON and XML the product's own names are read. `Client::add_vendor` says it after connecting, with the same effect from then on, JSON and XML names included."
-msgstr ""
+msgstr "服务器是什么产品（[vendors.md](1)）。如果请求使用了该产品的这个版本所没有的功能，会在发送前失败；在 JSON 和 XML 中，会读取该产品自己的名称。`Client::add_vendor` 在连接之后指定它，从那时起效果相同，包括 JSON 和 XML 的名称。"
 
 #: docs/configuration.md
 msgid "The server is a product the library has tables for and its extensions are used."
-msgstr ""
+msgstr "服务器是库已有相应表的产品，并且要使用它的扩展。"
 
 #: docs/configuration.md
 msgid "In JSON and XML, whether a vendor's items are written in hexadecimal or by the product's names."
-msgstr ""
+msgstr "在 JSON 和 XML 中，厂商的条目以十六进制还是按产品的名称写出。"
 
 #: docs/configuration.md
 msgid "The product only reads its own names."
-msgstr ""
+msgstr "产品只能读取自己的名称。"
 
 #: docs/configuration.md
 msgid "`Lenient` and `UnreadableIsRefusal` are on by default although KMIP does not ask for them, because they only accept more than KMIP and no server that follows it is harmed ([decision 0022](1)). Masks were written as numbers in JSON before profiles existed: a program that relied on it sets `MaskNames::Number` or its server's profile."
-msgstr ""
+msgstr "尽管 KMIP 没有要求，`Lenient` 和 `UnreadableIsRefusal` 默认开启，因为它们只是比 KMIP 接受得更多，不会影响任何遵循标准的服务器（[决策 0022](1)）。在有 profile 之前，JSON 中的掩码以数字写出：依赖这一行为的程序，请设置 `MaskNames::Number` 或其服务器的 profile。"
 
 #: docs/configuration.md
 msgid "`identifier_check` is on by default because a response about another object is what a server that mixed up two requests sends, and the program would go on with the wrong key; a server that follows KMIP never trips it ([decision 0029](1))."
-msgstr ""
+msgstr "`identifier_check` 默认开启，因为响应属于另一个对象，说明服务器把两个请求弄混了，程序会带着错误的密钥继续运行；遵循 KMIP 的服务器绝不会触发它（[决策 0029](1)）。"
 
 #: docs/configuration.md
 msgid "Who is told about every exchange, reconnection and retry ([diagnostics.md](1))."
-msgstr ""
+msgstr "每次交互、重新连接和重试通知给谁（[diagnostics.md](1)）。"
 
 #: docs/configuration.md
 msgid "Finding out why something fails, or logging every exchange."
-msgstr ""
+msgstr "查明失败的原因，或记录每次交互。"
 
 #: docs/configuration.md
 msgid "nothing: every request is sent as the program wrote it"
-msgstr ""
+msgstr "无：每个请求都按程序所写的样子发送"
 
 #: docs/configuration.md
 msgid "A function asked about every request before it leaves: send it, refuse it (kind `Refused`, nothing sent), or send it with fields added ([request-hook.md](1)). Every client of a pool made with it asks it; `set_request_hook` and `clear_request_hook` change it on a client or an asynchronous pool."
-msgstr ""
+msgstr "每个请求发出前都会询问的函数：发送、拒绝（类别 `Refused`，不发送任何内容），或增加字段后发送（[request-hook.md](1)）。用它创建的连接池中的每个客户端都会询问它；`set_request_hook` 和 `clear_request_hook` 可以在客户端或异步连接池上更改它。"
 
 #: docs/configuration.md
 msgid "One rule for every request of the program in one place: an algorithm not allowed, a field every new key must have."
-msgstr ""
+msgstr "在一处为程序的所有请求设定一条规则：不允许的算法、每个新密钥都必须有的字段。"
 
 #: docs/configuration.md
 msgid "How many bytes of an answer that arrived whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP) are kept in the error, for `Error::unread_answer` ([diagnostics.md](1)). At most `UnreadAnswer::MAX`, 1 MiB; a longer answer is kept truncated, and says so. Also per call and per batch, before the connection; in `Settings`. No profile sets it."
-msgstr ""
+msgstr "响应完整到达但无法解析时（无效的 TTLV，或不是 KMIP 的 JSON 或 XML），在错误中保留多少字节，供 `Error::unread_answer` 使用（[diagnostics.md](1)）。最多为 `UnreadAnswer::MAX`，即 1 MiB；更长的响应会截断保留，并予以说明。也可以按调用和按批处理设置，优先于连接；也在 `Settings` 中。没有任何 profile 会设置它。"
 
 #: docs/configuration.md
 msgid "Diagnosing a server whose answers are not read, and only then: the answer can hold secrets."
-msgstr ""
+msgstr "诊断响应无法解析的服务器，而且仅限于此：响应中可能含有机密信息。"
 
 #: docs/configuration.md
 msgid "`keep_unread_answer` is off by default because what it keeps is the server's message as it arrived, keys and passwords included, and nothing hides them: a program that turns it on everywhere would hold secrets in its errors that its logs could reach. It is never shown by the error's `Display` or `Debug`, its hint or the trace; only `Error::unread_answer` gives it, and it is erased from memory with the error ([secrets.md](1)). A call turns it on for itself (`client.get(id).keep_unread_answer(4096)`), or off over the connection (`.keep_unread_answer(0)`). In C and Go 0 leaves it unset and a negative number keeps nothing ([decision 0024](2))."
-msgstr ""
+msgstr "`keep_unread_answer` 默认关闭，因为它保留的是服务器消息的原文，包括密钥和密码，而且没有任何隐藏：如果程序全面开启它，错误中就会带有机密信息，并可能进入日志。错误的 `Display` 或 `Debug`、提示以及跟踪都绝不会显示它；只有 `Error::unread_answer` 会给出它，并且它会随错误一起从内存中擦除（[secrets.md](1)）。单个调用可以为自己开启它（`client.get(id).keep_unread_answer(4096)`），也可以在连接已开启时为自己关闭它（`.keep_unread_answer(0)`）。在 C 和 Go 中，0 表示未设置，负数表示不保留任何内容（[决策 0024](2)）。"
 
 #: docs/configuration.md
 msgid "They are of the whole process, not of a connection: every client, pool and listener writes to the same place ([the library's logs](1))."
-msgstr ""
+msgstr "日志属于整个进程，而不是某个连接：所有客户端、连接池和监听器都写到同一个地方（[库的日志](1)）。"
 
 #: docs/configuration.md
 msgid "C `kmip_log_set`, Python `enable_logging`, Go `EnableLogging`, Node.js `enableLogging`, Java `Kmip.enableLogging`, C# `Kmip.EnableLogging`, C++ `set_logger`; in Rust, the logger the program installs for the `log` facade"
-msgstr ""
+msgstr "C 为 `kmip_log_set`，Python 为 `enable_logging`，Go 为 `EnableLogging`，Node.js 为 `enableLogging`，Java 为 `Kmip.enableLogging`，C# 为 `Kmip.EnableLogging`，C++ 为 `set_logger`；在 Rust 中，是程序为 `log` facade 安装的日志记录器"
 
 #: docs/configuration.md
 msgid "The level of the lines (`error`, `warn`, `info`, `debug`, `trace`) and where they go: a function of the program, or its language's own logging. It wins over the two variables below; called before anything else, they are not read."
-msgstr ""
+msgstr "日志行的级别（`error`、`warn`、`info`、`debug`、`trace`）以及写到哪里：程序的函数，或其语言自身的日志机制。它优先于下面两个环境变量；如果最先调用它，就不会读取这两个变量。"
 
 #: docs/configuration.md
 msgid "`KMIPKIT_LOG`, in the environment"
-msgstr ""
+msgstr "环境变量 `KMIPKIT_LOG`"
 
 #: docs/configuration.md
 msgid "The same level, for a program in any language but Rust that says nothing of it, and for `kmipkit-probe`, `kmipkit-verify`, the PKCS#11 module and the image for Kubernetes: the lines go to the standard error. `kmipkit-agility-server` reads it too, and without it logs at `info`. Read once, when the C library is first used. A value that is not a level leaves the logs off and says so on the standard error."
-msgstr ""
+msgstr "同样的级别，适用于除 Rust 外任何语言中没有指定日志的程序，以及 `kmipkit-probe`、`kmipkit-verify`、PKCS#11 模块和 Kubernetes 镜像：日志行写到标准错误输出。`kmipkit-agility-server` 也读取它，没有它时以 `info` 级别记录。在首次使用 C 库时读取一次。如果值不是有效的级别，日志保持关闭，并在标准错误输出中说明。"
 
 #: docs/configuration.md
 msgid "`KMIPKIT_LOG_FILE`, in the environment"
-msgstr ""
+msgstr "环境变量 `KMIPKIT_LOG_FILE`"
 
 #: docs/configuration.md
 msgid "the standard error"
-msgstr ""
+msgstr "标准错误输出"
 
 #: docs/configuration.md
 msgid "The file the lines of `KMIPKIT_LOG` are appended to; it is created readable by its owner only."
-msgstr ""
+msgstr "`KMIPKIT_LOG` 的日志行追加到的文件；创建时只有其所有者能读取。"
 
 #: docs/configuration.md
 msgid "`-Dkmipkit.log`, in Java"
-msgstr ""
+msgstr "`-Dkmipkit.log`，在 Java 中"
 
 #: docs/configuration.md
 msgid "As `KMIPKIT_LOG`, for one JVM, always to the standard error: it wins over both variables, `KMIPKIT_LOG_FILE` included."
-msgstr ""
+msgstr "与 `KMIPKIT_LOG` 相同，用于单个 JVM，始终写到标准错误输出：它优先于两个环境变量，包括 `KMIPKIT_LOG_FILE`。"
 
 #: docs/configuration.md
 msgid "What the program sets wins over the environment. They are off by default because they are for developing and diagnosing: they carry no secret, but they do carry host names and the identifiers and names of objects ([decision 0032](1))."
-msgstr ""
+msgstr "程序的设置优先于环境变量。日志默认关闭，因为它们用于开发和诊断：其中没有机密信息，但有主机名以及对象的标识符和名称（[决策 0032](1)）。"
 
 #: docs/configuration.md
 msgid "Unless its logs are turned on, the library writes nothing anywhere by itself: no standard output, no standard error, no file. The one exception is the message of a panic (a defect), which Rust's panic hook prints on standard error. (The [probe](1) writes its ledger where the program says, and its command its files and what it prints.) The library reads the certificate and profile files it is given and, in the C library, the two environment variables above; no other but, in the command of the probe, `KMIPKIT_PROBE_*`: the examples read `KMIP_HOST` and its like, the library does not. OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities."
-msgstr ""
+msgstr "除非开启了日志，否则库自身不会向任何地方写入任何内容：不写标准输出，不写标准错误输出，也不写文件。唯一的例外是 panic（即缺陷）的消息，由 Rust 的 panic 钩子输出到标准错误输出。（[探测工具](1)会把它的对象记录写到程序指定的位置，其命令会写出它的文件和输出内容。）库会读取交给它的证书文件和 profile 文件，在 C 库中还会读取上面两个环境变量；除此之外不读取其他环境变量，只有探测工具的命令会读取 `KMIPKIT_PROBE_*`：示例会读取 `KMIP_HOST` 等变量，但库不会。OpenSSL 会读取它自己的变量（`SSL_CERT_FILE`、`SSL_CERT_DIR`）来查找系统的 CA。"
 
 #: docs/configuration.md
 msgid "Listeners"
-msgstr ""
+msgstr "监听器"
 
 #: docs/configuration.md
 msgid "The settings of a listener (`ListenerConfig`), for a program that receives what a server sends, are in [Answering the server](1). These are decisions with a default like those above:"
-msgstr ""
+msgstr "对于接收服务器所发送内容的程序，监听器的设置（`ListenerConfig`）见[响应服务器的请求](1)。以下是与上面类似、带有默认值的决定："
 
 #: docs/configuration.md
 msgid "5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`); C `accept_timeout_ms` 0, Java `acceptTimeout` null, C# `AcceptTimeout` null, C++ `accept_timeout` empty, Python `accept_timeout_ms` `None`, Go `AcceptTimeout` 0, Node.js `acceptTimeoutMs` left out"
-msgstr ""
+msgstr "5 分钟（`listener::DEFAULT_ACCEPT_TIMEOUT`）；C `accept_timeout_ms` 为 0，Java `acceptTimeout` 为 null，C# `AcceptTimeout` 为 null，C++ `accept_timeout` 为空，Python `accept_timeout_ms` 为 `None`，Go `AcceptTimeout` 为 0，Node.js 不设置 `acceptTimeoutMs`"
 
 #: docs/configuration.md
 msgid "How long `Listener::accept` waits for a server to connect before it fails with a timeout (`listener::is_accept_timeout`). The listener stays usable: a loop that serves accepts again. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++) waits for as long as it takes. Zero (`KMIP_NO_WAIT` in C, `NoWait` in Go) does not wait: it takes a server that has already connected."
-msgstr ""
+msgstr "`Listener::accept` 等待服务器连接多久才以超时失败（`listener::is_accept_timeout`）。监听器仍然可用：提供服务的循环会再次接受连接。`None`（C、Python、Go 和 Node.js 中为负数，Java、C# 和 C++ 中为负的时长）表示需要多久就等多久。零（C 中为 `KMIP_NO_WAIT`，Go 中为 `NoWait`）表示不等待：只取得已经连接的服务器。"
 
 #: docs/configuration.md
 msgid "The thread that accepts must do something else between connections more often, or a server connects rarely and the timeouts are noise. To stop a listener, close it instead: that does not wait for the timeout."
-msgstr ""
+msgstr "接受连接的线程需要更频繁地在连接之间做其他事情，或者服务器很少连接，超时只是干扰。要停止监听器，请关闭它：关闭无需等到超时。"
 
 #: docs/configuration.md
 msgid "the listener's `timeout` (30 seconds); C `handshake_timeout_ms`, Java `handshakeTimeout`, C# `HandshakeTimeout`, C++ `handshake_timeout`, Python `handshake_timeout_ms`, Go `HandshakeTimeout`, Node.js `handshakeTimeoutMs` (unset: the timeout)"
-msgstr ""
+msgstr "监听器的 `timeout`（30 秒）；C `handshake_timeout_ms`、Java `handshakeTimeout`、C# `HandshakeTimeout`、C++ `handshake_timeout`、Python `handshake_timeout_ms`、Go `HandshakeTimeout`、Node.js `handshakeTimeoutMs`（未设置时：使用超时时间）"
 
 #: docs/configuration.md
 msgid "How long the whole TLS handshake with a server may take, however its bytes are spread, with what the program reads before it."
-msgstr ""
+msgstr "与服务器的整个 TLS 握手最多可以持续多久，无论其字节如何分布，也包括程序在握手之前读取的内容。"
 
 #: docs/configuration.md
 msgid "Others can reach the port: shorter, so that nobody holds a connection by sending a byte now and then."
-msgstr ""
+msgstr "其他人也能访问该端口：设得更短，这样谁也无法靠偶尔发送一个字节来占用连接。"
 
 #: docs/configuration.md
 msgid "120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), as the client's `exchange_timeout`, or `timeout` if that is longer, and none if `timeout` is off: a program that lets the other end be silent for longer is not cut before; C `message_timeout_ms` 0, Java `messageTimeout` null, C# `MessageTimeout` null, C++ `message_timeout` empty, Python `message_timeout_ms` `None`, Go `MessageTimeout` 0, Node.js `messageTimeoutMs` left out"
-msgstr ""
+msgstr "120 秒（`listener::DEFAULT_MESSAGE_TIMEOUT`），与客户端的 `exchange_timeout` 相同；如果 `timeout` 更长，则以它为准；如果 `timeout` 已关闭，则没有限制：允许对端沉默更久的程序，连接不会提前中断；C `message_timeout_ms` 为 0，Java `messageTimeout` 为 null，C# `MessageTimeout` 为 null，C++ `message_timeout` 为空，Python `message_timeout_ms` 为 `None`，Go `MessageTimeout` 为 0，Node.js 不设置 `messageTimeoutMs`"
 
 #: docs/configuration.md
 msgid "How long a whole message may take on a connection, from its first byte to its last: what is received, and the answer sent. `timeout` is for each read and write, so without this a peer that sends a byte now and then holds a connection for ever. The wait for the next message is not in it. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++): no bound beyond `timeout`. The central server of crypto-agility has the same setting and default, and it can be off too in every language (C from 1.3.0 on, the others from 1.4.0 on); its command has no way to say it."
-msgstr ""
+msgstr "一条完整的消息在连接上从第一个字节到最后一个字节最多可以花费多久：包括收到的消息和发送的响应。`timeout` 针对每次读写，因此如果没有这个设置，偶尔发送一个字节的对端就能永远占用连接。等待下一条消息的时间不计入。`None`（C、Python、Go 和 Node.js 中为负数，Java、C# 和 C++ 中为负的时长）：除 `timeout` 外没有上限。密码敏捷性的中央服务器有同样的设置和默认值，在每种语言中也都可以关闭（C 自 1.3.0 起，其他语言自 1.4.0 起）；但它的命令无法指定关闭。"
 
 #: docs/configuration.md
 msgid "Others can reach the port: shorter, a few seconds more than an honest message takes. Very large messages over a slow line: longer."
-msgstr ""
+msgstr "其他人也能访问该端口：设得更短，比正常消息所需的时间多几秒即可。通过慢速线路传输很大的消息：设得更长。"
 
 #: docs/configuration.md
 msgid "TLS 1.2; C `minimum_tls_version` 0, Java `minimumTlsVersion` null, C# `MinimumTlsVersion` null, C++ `minimum_tls_version` empty, Python `minimum_tls_version` 0, Go `MinimumTLSVersion` 0, Node.js `minimumTlsVersion` left out"
-msgstr ""
+msgstr "TLS 1.2；C `minimum_tls_version` 为 0，Java `minimumTlsVersion` 为 null，C# `MinimumTlsVersion` 为 null，C++ `minimum_tls_version` 为空，Python `minimum_tls_version` 为 0，Go `MinimumTLSVersion` 为 0，Node.js 不设置 `minimumTlsVersion`"
 
 #: docs/configuration.md
 msgid "The oldest TLS the listener accepts from whoever connects. KMIP allows none older than 1.2, so none is offered."
-msgstr ""
+msgstr "监听器从连接方接受的最旧 TLS 版本。KMIP 不允许低于 1.2 的版本，因此没有提供。"
 
 #: docs/configuration.md
 msgid "the list of Mozilla's \"intermediate\" configuration for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305) and the three suites of TLS 1.3 of OpenSSL; C, C++ and Python `cipher_list` / `cipher_suites`, Java and Node.js `cipherList` / `cipherSuites`, C# and Go `CipherList` / `CipherSuites` (unset: the default)"
-msgstr ""
+msgstr "Mozilla 为服务器推荐的“intermediate”配置中的列表（ECDHE 和 DHE，配合 AES-GCM 或 ChaCha20-Poly1305），以及 OpenSSL 中 TLS 1.3 的三个套件；C、C++ 和 Python 为 `cipher_list` / `cipher_suites`，Java 和 Node.js 为 `cipherList` / `cipherSuites`，C# 和 Go 为 `CipherList` / `CipherSuites`（未设置时：使用默认值）"
 
 #: docs/configuration.md
 msgid "The TLS 1.2 cipher suites the listener accepts and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as for the client. Whoever connects and shares none fails the handshake."
-msgstr ""
+msgstr "监听器接受的 TLS 1.2 密码套件和 TLS 1.3 密码套件，均采用 OpenSSL 的语法：与客户端一样是两个设置。如果连接方没有任何共同的套件，握手就会失败。"
 
 #: docs/configuration.md
 msgid "A policy or a profile names the suites: KMIP Profiles 2.1 (3.1.2) requires `AES256-SHA256` and `AES128-SHA256` for TLS 1.2, which the default leaves out."
-msgstr ""
+msgstr "策略或 profile 规定了套件：KMIP Profiles 2.1（3.1.2）要求 TLS 1.2 使用 `AES256-SHA256` 和 `AES128-SHA256`，而默认列表不包含它们。"
 
 #: docs/configuration.md
 msgid "The passphrase of the listener's encrypted PEM key."
