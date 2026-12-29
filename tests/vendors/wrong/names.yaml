@@ -1,0 +1,26 @@
+format: 1
+product: Acme KMS
+tags:
+  rows:
+    - { value: "54A001", name: 2nd Rack, type: Integer }
+    - { value: "54A002", name: Posición, type: Integer }
+    - { value: "54A003", name: Self, type: Integer }
+    - { value: "54A004", name: Rack Room, type: Integer }
+    - { value: "54A005", name: Rack-Room, type: Integer }
+    - { value: "54A006", name: Rack Room, type: Integer }
+    - { value: "54A007", name: RACK ROOM, type: Integer }
+    - { value: "54A008", name: Tag, type: Integer }
+    - { value: "54A009", name: "A\"B", type: Integer }
+attributes:
+  vendor_identification: acme
+  rows:
+    - { attribute_name: id, name: Vendor Identification, type: Integer, client: sets }
+#! 5:32 tags[0].name: "2nd Rack" is not right
+#! 6:32 tags[1].name: "Posición" is not right
+#! 7:32 tags[2].name: "Self" is not right
+#! 9:32 tags[4].name: in the code, "Rack-Room" would have the same name as that of line 8; write another
+#! 10:32 tags[5].name: "Rack Room" appears twice: line 8 has it too
+#! 11:32 tags[6].name: in the code, "RACK ROOM" would have the same name as that of line 8; write another
+#! 12:32 tags[7].name: in C# a name cannot be that of the class it is in, Tag; write another: `name: Acme Tag`
+#! 13:32 tags[8].name: "A\"B" is not right
+#! 17:35 attributes[0].name: the code has that name beside the attributes; write another: `name: Rack Room`

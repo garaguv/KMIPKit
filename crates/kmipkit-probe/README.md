@@ -7,7 +7,8 @@ profile, with a report of every request.
 KMIP servers differ in the forms of JSON and XML they read and in the
 attributes they write. A profile holds the settings that make a client work
 with one product. This program finds them: it tries each setting against the
-server and compares the answer with the same request in TTLV.
+server and compares the answer with the same request in TTLV, or, if the server
+has only JSON or XML, with the same request without what the setting changes.
 
 ```bash
 kmipkit-probe --host kms.example.com \

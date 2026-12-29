@@ -11,6 +11,7 @@ import time
 import traceback
 from collections.abc import Callable
 from datetime import datetime, timezone
+from functools import partial
 from typing import Any
 
 import pytest
@@ -40,8 +41,10 @@ from kmipkit import (
     Retry,
     SecretData,
     byok,
+    tape,
 )
 from kmipkit.constants import (
+    AlternativeNameType,
     CertificateType,
     Cloud,
     CryptographicAlgorithm,
@@ -54,6 +57,7 @@ from kmipkit.constants import (
     RevocationReasonCode,
     SecretDataType,
     Tag,
+    TapeFormat,
     Version,
 )
 from kmipkit.operations import (
@@ -148,6 +152,19 @@ def test_common_item_read_within_limits() -> None:
                 read()
 
 
+def test_common_item_of_pkcs11_by_its_name() -> None:
+    for name, digits, written, number in rows("item_of_pkcs11_by_its_name"):
+        encoding = Encoding.XML if name == "xml" else Encoding.JSON
+        text = unhex(digits)
+        if number == "refused":
+            with pytest.raises(KmipError, match="unknown value"):
+                Item.decode(text, encoding)
+            continue
+        item = Item.decode(text, encoding)
+        assert item.encode() == unhex(written), text
+        assert number.encode() in item.encode(encoding), text
+
+
 def test_common_item_text_that_is_no_text() -> None:
     with pytest.raises(ValueError):
         Item.text(Tag.COMMENT, "a\ud800").encode()
@@ -184,8 +201,13 @@ def test_common_vendor_attribute_by_its_name() -> None:
             continue
         given = make[kind](value)
         attributes = Attributes().add_vendor_attribute(("other", "tier"), "x")
-        attributes.add_vendor_attribute(name, given)
-        assert attributes[1].encode() == unhex(digits)
+        no_value = Item.structure(
+            Tag.ATTRIBUTE,
+            Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
+            Item.text(Tag.ATTRIBUTE_NAME, "tier"),
+        )
+        attributes.add_item(no_value).add_vendor_attribute(name, given)
+        assert attributes[2].encode() == unhex(digits)
         assert Item.vendor_attribute(name, given).encode() == unhex(digits)
         read = attributes.vendor_attribute(name)
         assert read is not None and unhex(digits).endswith(read.encode())
@@ -267,7 +289,11 @@ def test_common_vendor_of_the_program() -> None:
     whole = path.read_text("utf-8")
     assert kmipkit.load_vendor_text(whole) == acme
     with pytest.raises(InvalidArgument, match="something else"):
-        kmipkit.load_vendor_text(whole.replace("Rack Position", "Rack Place"))
+        kmipkit.load_vendor_text(whole.replace("name: Rack Position", "name: Rack Place"))
+    wrong = whole.replace('"54A001"', '"420001"').replace("8000A002", "00000002")
+    with pytest.raises(InvalidArgument) as refused:
+        kmipkit.load_vendor_text(wrong)
+    assert "420001" in str(refused.value) and "00000002" in str(refused.value)
 
 
 def test_common_request_with_an_empty_identifier() -> None:
@@ -572,3 +598,49 @@ def test_common_envelope_limits() -> None:
         assert getattr(Envelope, name.upper()) == int(value), name
     with Envelope("a-key") as envelope:
         assert envelope.key == "a-key"
+
+
+# The attributes of the keys of tapes.
+
+
+def test_common_tape_key_attributes() -> None:
+    for name, u_hex, a_hex, barcode_hex, namespace, identifier in rows("tape_key_attributes"):
+        format, u, a = TapeFormat[name.upper()], unhex(u_hex), unhex(a_hex)
+        barcode = unhex(barcode_hex).decode()
+        text = AlternativeNameType.UNINTERPRETED_TEXT_STRING
+        alternative = Item.structure(
+            Tag.ALTERNATIVE_NAME,
+            Item.text(Tag.ALTERNATIVE_NAME_VALUE, barcode),
+            Item.enumeration(Tag.ALTERNATIVE_NAME_TYPE, text),
+        )
+        key = Item.structure(
+            Tag.APPLICATION_SPECIFIC_INFORMATION,
+            Item.text(Tag.APPLICATION_NAMESPACE, namespace),
+            Item.text(Tag.APPLICATION_DATA, identifier),
+        )
+        assert tape.key_identifier(format, u, a) == identifier
+        assert list(tape.attributes_to_locate(format, u, a)) == [key]
+        assert list(tape.attributes_to_create(format, u, a, barcode)) == [alternative, key]
+
+
+def test_common_tape_key_refused() -> None:
+    for name, unauthenticated, authenticated, said in rows("tape_key_refused"):
+        given = (
+            TapeFormat[name.upper()],
+            b"\xab" * int(unauthenticated),
+            b"\xab" * int(authenticated),
+        )
+        calls: list[Callable[[], Any]] = [
+            partial(tape.key_identifier, *given),
+            partial(tape.attributes_to_create, *given, "XXA012A1"),
+            partial(tape.attributes_to_locate, *given),
+        ]
+        if said.isdigit():
+            assert [len(call()) for call in calls] == [int(said), 2, 1]
+            continue
+        for call in calls:
+            with pytest.raises(InvalidArgument) as refused:
+                call()
+            assert said.replace("_", " ") in str(refused.value)
+    with pytest.raises(InvalidArgument, match="the barcode of the tape is empty"):
+        tape.attributes_to_create(TapeFormat.LTO4, b"\x01", b"\x01", "")

@@ -20,7 +20,7 @@ public final class Kmip {
     private Kmip() {}
 
     /**
-     * The version of the native library ({@code "1.5.0"}), for information:
+     * The version of the native library ({@code "1.5.1"}), for information:
      * which release of {@code kmipkit_c} was loaded. Whether this jar can use
      * it is decided by {@link #abiVersion()}.
      *
@@ -220,7 +220,8 @@ public final class Kmip {
      * @param path the file
      * @return the name of the product
      * @throws KmipException of kind {@link ErrorKind#INVALID_ARGUMENT}, whose
-     *     message says the line and the key, if the file is not in the format,
+     *     message says all that is wrong, each with its line and key, if the
+     *     file is not in the format,
      *     if it uses a number or a name KMIP does not leave to vendors, if it
      *     says something else than the table the library has of that product,
      *     or once the program has loaded 256
@@ -315,8 +316,8 @@ public final class Kmip {
     }
 
     /**
-     * The number of a value a vendor adds to the enumeration of the standard
-     * tag {@code tag}, from its name.
+     * The number of a value a vendor adds to the enumeration of the tag
+     * {@code tag}, of KMIP or of the vendor, from its name.
      *
      * @param product the product
      * @param tag the tag of the enumeration

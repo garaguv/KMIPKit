@@ -100,8 +100,8 @@ class ProbeOptions:
         tls_port: The port of KMIP over TLS. 0: 5696.
         https_port: The port of KMIP over HTTPS. 0: 5696.
         transports: The ways of talking to the server to measure
-            (`ProbeTransport`). None of them: the four. Keep one in TTLV:
-            JSON and XML are compared with it.
+            (`ProbeTransport`). None of them: the four. One in TTLV
+            says more: JSON and XML are compared with it.
         vendor: The vendor tables of the product (`"cosmian"`):
             `extension_names` is measured with them. None: it is not.
         product: The product's name in the profile. None: what the server

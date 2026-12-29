@@ -504,6 +504,9 @@ pub struct Record {
     pub outcome: Outcome,
     /// Facts worth showing next to the outcome.
     pub notes: Vec<String>,
+    /// What `recorded.rs` compares with what the comment of the check says.
+    #[cfg(test)]
+    pub seen: crate::recorded::Seen,
 }
 
 fn reason_name(reason: Option<protocol::Enumerated<ResultReason>>) -> String {
@@ -511,18 +514,14 @@ fn reason_name(reason: Option<protocol::Enumerated<ResultReason>>) -> String {
 }
 
 /// Whether an error of this kind is a failure to exchange the message: the
-/// connection, TLS, HTTP or its settings. What arrived and is not KMIP
+/// connection, TLS or HTTP. What arrived and is not KMIP
 /// ([`ErrorKind::InvalidResponse`], a transport error in Rust's [`Error`]
 /// when JSON or XML cannot be read) is a response that cannot be read, as
 /// the other languages, which have only the kind, see it.
 fn is_transport_failure(kind: ErrorKind) -> bool {
     matches!(
         kind,
-        ErrorKind::Configuration
-            | ErrorKind::Connection
-            | ErrorKind::Timeout
-            | ErrorKind::Tls
-            | ErrorKind::Http
+        ErrorKind::Connection | ErrorKind::Timeout | ErrorKind::Tls | ErrorKind::Http
     )
 }
 
@@ -546,6 +545,11 @@ fn classify(step: &str, error: Error, encoding: bool) -> Outcome {
             Outcome::NotInVersion(format!("{what} does not exist in KMIP {version}"))
         }
         error if is_transport_failure(error.kind()) => Outcome::Transport {
+            step,
+            error: error.to_string(),
+        },
+        // What it cannot do with what it has: a public key it cannot read.
+        error if error.kind() == ErrorKind::Configuration => Outcome::Library {
             step,
             error: error.to_string(),
         },
@@ -809,6 +813,7 @@ impl Session {
     /// and only failing both is failing. Then the record is the flexible
     /// way's, the furthest the check got (the server could read what it was
     /// sent), and the standard way's failure is a note if it was another.
+    #[track_caller]
     pub fn check(
         &mut self,
         area: Area,
@@ -823,6 +828,7 @@ impl Session {
     /// A check that cannot be done without some `needs`, each an option of
     /// the run (`--to-host`) or an operation of the server (`Re-key`). If one
     /// is not there it is not run, and the record says which.
+    #[track_caller]
     pub fn check_if(
         &mut self,
         area: Area,
@@ -842,10 +848,14 @@ impl Session {
         }
         self.notes.clear();
         let left = self.left_behind.len();
+        #[cfg(test)]
+        let begun = crate::recorded::begin();
         let mut outcome = match body(self) {
             Ok(()) => Outcome::Pass,
             Err(Fail(outcome)) => outcome,
         };
+        #[cfg(test)]
+        let seen = crate::recorded::end(&begun, std::panic::Location::caller());
         self.reach_as_the_run();
         // What the standard does not have in this version, no option adds; nor
         // what the server lacks.
@@ -882,12 +892,15 @@ impl Session {
             config: self.config,
             outcome,
             notes: std::mem::take(&mut self.notes),
+            #[cfg(test)]
+            seen,
         });
         self.clean_up();
     }
 
     /// A check that is tried one way only: no option of the library changes what
     /// it measures, and a second time could find another thing.
+    #[track_caller]
     pub fn check_once(
         &mut self,
         area: Area,
@@ -910,6 +923,7 @@ impl Session {
     }
 
     /// Records that a check was not run, and why.
+    #[track_caller]
     pub fn not_run(
         &mut self,
         area: Area,
@@ -932,6 +946,8 @@ impl Session {
             config: self.config,
             outcome,
             notes: Vec::new(),
+            #[cfg(test)]
+            seen: crate::recorded::Seen::nothing(),
         });
     }
 
@@ -1263,6 +1279,11 @@ mod tests {
         assert_eq!(classify("Get", lost, false).kind(), "transport error");
         let status = Error::Transport(transport::Error::Http("404".into()));
         assert_eq!(classify("Get", status, false).kind(), "transport error");
+        let unread = Error::Key("the public key is none".into());
+        assert_eq!(
+            classify("SigningKey", unread, false).to_string(),
+            "library error at SigningKey: KMIPKit: the public key is none"
+        );
     }
 
     #[test]

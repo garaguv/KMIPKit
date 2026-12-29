@@ -8,7 +8,7 @@ pool does in its own.
 In short, for the release build: an ordinary call uses less than 40 KB, and an
 answer as deep as the default `max_depth` allows (64 levels of structures),
 106 KB. A thread that calls the library should have 320 KB free: that is
-enough for the deepest message a program can allow (128 levels, 194 KB), with
+enough for the deepest message a program can allow (128 levels, 201 KB), with
 room for what differs between systems.
 
 ## Ordinary calls
@@ -60,20 +60,20 @@ A *Get* whose answer has these levels, over HTTPS, read into its structure:
 | Levels of structures | JSON, Linux | JSON, Windows | XML, Linux | XML, Windows | TTLV, Linux | TTLV, Windows |
 |--:|--:|--:|--:|--:|--:|--:|
 | 8 | 21 | 22 | 21 | 22 | 21 | 22 |
-| 16 | 34 | 34 | 21 | 22 | 21 | 22 |
-| 32 | 59 | 58 | 28 | 32 | 21 | 24 |
-| 64 | 109 | 106 | 47 | 52 | 28 | 34 |
+| 16 | 31 | 34 | 21 | 22 | 21 | 22 |
+| 32 | 53 | 58 | 28 | 32 | 21 | 24 |
+| 64 | 97 | 106 | 47 | 52 | 28 | 34 |
 
 Reading an item (`kmip_item_decode`):
 
 | Levels of structures | JSON, Linux | JSON, Windows | XML, Linux | XML, Windows | TTLV, Linux | TTLV, Windows |
 |--:|--:|--:|--:|--:|--:|--:|
-| 8 | 14 | 15 | 7 | 9 | 4 or less | 4 |
-| 16 | 27 | 27 | 12 | 14 | 5 | 7 |
-| 32 | 52 | 51 | 21 | 24 | 9 | 12 |
-| 64 | 102 | 99 | 40 | 45 | 16 | 21 |
+| 8 | 13 | 15 | 7 | 9 | 4 or less | 4 |
+| 16 | 24 | 27 | 12 | 14 | 5 | 7 |
+| 32 | 46 | 51 | 21 | 24 | 9 | 12 |
+| 64 | 90 | 99 | 40 | 45 | 16 | 21 |
 
-With `max_depth` at its most, reading JSON of 128 levels uses 201 KB on Linux and
+With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and
 194 KB on Windows.
 
 Writing one (`kmip_item_encode`):
@@ -107,8 +107,8 @@ certificate on each side.
 cargo test --release -p kmipkit-ffi --test stack -- --nocapture --test-threads=1
 ```
 
-The tables are of 2026-12-11, and the reading of JSON on Linux of 2026-12-27, when
-1.5.0 had another reader of it: it is of the old one on Windows still. On x86-64: Linux with OpenSSL 3 of the system,
+The tables are of 2026-12-11, and the reading of JSON on Linux of 2026-12-28: 1.5.0 had
+another reader of it, which takes less since 1.6.0. On Windows it is of the old one still. On x86-64: Linux with OpenSSL 3 of the system,
 and the `windows-latest` machine of GitHub with the OpenSSL installed there.
 Another OpenSSL, another version of Windows or a name service that loads
 modules of its own may take more. A debug build takes several times more: 430

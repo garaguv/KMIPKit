@@ -28,7 +28,7 @@
 use super::describe::holds_secrets;
 use super::{
     Error, Naming, Syntax, check_name, parse_item_type, parse_tag, quoted_name, tag_hex, tag_label,
-    tag_name, value_from_text, value_text, why_not,
+    tag_name, tags_of_kmip, value_from_text, value_text, why_not,
 };
 use crate::spec::{Enumeration, ItemType, Tag};
 use crate::ttlv::{Limits, TagId, Ttlv, Value};
@@ -50,6 +50,7 @@ pub fn encode(item: &Ttlv) -> Result<String, Error> {
 
 /// Like [`encode`], writing the items of vendors as `names` says.
 pub fn encode_naming(item: &Ttlv, names: &Naming) -> Result<String, Error> {
+    tags_of_kmip(item)?;
     let mut out = String::new();
     write_item(&mut out, item, 1, Limits::default().max_depth, "", names)?;
     Ok(out)

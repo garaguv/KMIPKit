@@ -1,0 +1,14 @@
+format: 1
+product: Acme KMS
+enumerations:
+  Operation:
+    rows:
+      - { value: "00000001", name: Of KMIP }
+      - { value: "90000001", name: Beyond }
+      - { value: "800001", name: Short }
+      - { value: "80000001", name: First }
+      - { value: "80000001", name: The Same }
+#! 6:18 enumerations.Operation[0].value: "00000001" is not right
+#! 7:18 enumerations.Operation[1].value: "90000001" is not right
+#! 8:18 enumerations.Operation[2].value: "800001" is not right
+#! 10:18 enumerations.Operation[4].value: "80000001" appears twice: line 9 has it too

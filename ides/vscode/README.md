@@ -4,11 +4,12 @@ Help for [KMIPKit](https://github.com/garaguv/KMIPKit), a KMIP client, in
 the editor. It also works in the editors that take VS Code extensions from
 Open VSX (VSCodium, Cursor, Gitpod, Eclipse Theia).
 
-- **Policies of crypto-agility and server profiles are checked as you
+- **Policies of crypto-agility, server profiles and the files of vendors are checked as you
   type**: completion of every key and of every name of KMIP (fields,
   operations, object types, algorithms, the bits of a mask), the
   documentation of each key on hover, and a mark on a key the format does
-  not have. For files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml` and
+  not have. For files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml`,
+  `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` and
   the configuration file of the tool, `kmipkit/config.yaml`. Any other file
   (`clients.yaml` of a central server, a policy with another name) names its
   schema in its first line:

@@ -37,6 +37,8 @@ mod certificates;
 mod fake;
 #[path = "../../kmipkit/tests/receiver/mod.rs"]
 mod receiver;
+#[path = "../../kmipkit/tests/returning/mod.rs"]
+mod returning;
 #[path = "../../kmipkit/tests/servers/mod.rs"]
 mod servers;
 
@@ -668,7 +670,7 @@ struct Ground {
     /// The one that answers a byte at a time, 20 ms apart.
     trickling_port: u16,
     /// The one that posts to the listener of the program what cannot be read, or
-    /// what comes after the header of a balancer.
+    /// what comes after the header of a balancer, or comes back and offers a TLS session.
     posting_port: u16,
     /// Those that answer *Query* as Cosmian KMS 5.30.0, Cosmian KMS 5.31.0
     /// and the product of the example profile, Example KMS 1.2.0.
@@ -700,7 +702,8 @@ impl Ground {
             server.state.lock().unwrap().identity(vendor, name, version);
             server
         });
-        // `<port> <what>` on a connection, and what `servers::post_to` gives back.
+        // `<port> <what>` on a connection, and what `servers::post_to` gives back, or
+        // `returning::come_back`.
         let asked = TcpListener::bind("127.0.0.1:0").unwrap();
         let posting_port = asked.local_addr().unwrap().port();
         let its = certificates.clone();
@@ -710,7 +713,12 @@ impl Ground {
                 let mut line = String::new();
                 stream.read_line(&mut line).unwrap();
                 let (port, what) = line.trim_end().split_once(' ').unwrap();
-                let answers = servers::post_to(&its, port.parse().unwrap(), what);
+                let port = port.parse().unwrap();
+                let answers = if returning::SESSIONS.contains(&what) {
+                    returning::come_back(&its, port, what)
+                } else {
+                    servers::post_to(&its, port, what)
+                };
                 stream.get_mut().write_all(answers.as_bytes()).unwrap();
             }
         });
@@ -1438,6 +1446,18 @@ fn a_key_wrapped_from_c_is_opened_as_each_cloud_does() {
     assert_eq!(printed, "wrote 384 bytes for AWS KMS\n");
     let written = fs::read(ground.file("wrapping-key.pem.wrapped")).unwrap();
     assert_eq!(written.len(), 384);
+}
+
+/// The key of a tape: the example makes one, and finds it by what the tape says.
+#[test]
+fn the_key_of_a_tape_is_found_from_c() {
+    let ground = Ground::new("c-tape");
+    let printed = ground.run_example("tape");
+    assert!(
+        printed.contains("found the key of the tape: 256 bits"),
+        "{printed}"
+    );
+    assert_eq!(ground.stored(), 0);
 }
 
 /// The objects of a server moved to another, from C (`tests/c/transfer.c`), with

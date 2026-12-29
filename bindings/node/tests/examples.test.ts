@@ -187,6 +187,11 @@ test('the example byok', async () => {
   assert.equal(readFileSync(server.file('EncryptedKeyMaterial.bin')).length, 384);
 });
 
+test('the example tape', async () => {
+  const printed = await run('examples/tape.ts', environment(server, server.tls));
+  assert.match(printed, /\nfound the key of the tape: 256 bits\n$/);
+});
+
 test('the example transfer', async () => {
   const [from, to] = await server.transfer('import');
   const printed = await run('examples/transfer.ts', {

@@ -435,6 +435,22 @@ const sameFileTwice = checked(async (s, envelopeWith) => {
 });
 
 export async function run(s: Session): Promise<void> {
+  // [data-envelope/seal-and-open]
+  // What is sealed with a new data key, which a key of the KMS encrypts, is opened again.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Encrypt"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <CryptographicParameters>
+  //       <BlockCipherMode type="Enumeration" value="GCM"/>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <IVLength type="Integer" value="96"/>
+  //       <TagLength type="Integer" value="16"/>
+  //     </CryptographicParameters>
+  //     <Data type="ByteString" value="(32 bytes)"/>
+  //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+  //     <AuthenticatedEncryptionAdditionalData type="ByteString" value="4B4B45560101000000010000"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Envelope: seal and open',
@@ -444,6 +460,24 @@ export async function run(s: Session): Promise<void> {
     undefined,
     NEEDS,
   );
+  // [data-envelope/a-changed-byte-or-another-context]
+  // Sealed data are refused if one byte changes, or if they are opened for something else than they
+  // were sealed for.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Decrypt"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <CryptographicParameters>
+  //       <BlockCipherMode type="Enumeration" value="GCM"/>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <IVLength type="Integer" value="96"/>
+  //       <TagLength type="Integer" value="16"/>
+  //     </CryptographicParameters>
+  //     <Data type="ByteString" value="(32 bytes)"/>
+  //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+  //     <AuthenticatedEncryptionAdditionalData type="ByteString" value="4B4B45560101000000010000"/>
+  //     <AuthenticatedEncryptionTag type="ByteString" value="(16 bytes)"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Envelope: a changed byte or another context is refused',
@@ -453,6 +487,23 @@ export async function run(s: Session): Promise<void> {
     undefined,
     NEEDS,
   );
+  // [data-envelope/rewrap-to-another-key]
+  // The data key goes to another key of the KMS, and the data are opened with it without being
+  // encrypted again.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Encrypt"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <CryptographicParameters>
+  //       <BlockCipherMode type="Enumeration" value="GCM"/>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <IVLength type="Integer" value="96"/>
+  //       <TagLength type="Integer" value="16"/>
+  //     </CryptographicParameters>
+  //     <Data type="ByteString" value="(32 bytes)"/>
+  //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+  //     <AuthenticatedEncryptionAdditionalData type="ByteString" value="4B4B45560101000000010000"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Envelope: rewrap to another key',
@@ -462,6 +513,24 @@ export async function run(s: Session): Promise<void> {
     undefined,
     NEEDS,
   );
+  // [data-envelope/rewrap-of-files-resumable]
+  // Files that are moved to another key of the KMS, and a run that was stopped goes on where it
+  // was.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Decrypt"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <CryptographicParameters>
+  //       <BlockCipherMode type="Enumeration" value="GCM"/>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <IVLength type="Integer" value="96"/>
+  //       <TagLength type="Integer" value="16"/>
+  //     </CryptographicParameters>
+  //     <Data type="ByteString" value="(32 bytes)"/>
+  //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+  //     <AuthenticatedEncryptionAdditionalData type="ByteString" value="4B4B45560101000000010000"/>
+  //     <AuthenticatedEncryptionTag type="ByteString" value="(16 bytes)"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Envelope: rewrap of files, resumable',
@@ -472,6 +541,22 @@ export async function run(s: Session): Promise<void> {
     undefined,
     NEEDS,
   );
+  // [data-envelope/the-two-suites]
+  // Both formats of sealed data are opened, and each has the size that is documented.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Encrypt"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <CryptographicParameters>
+  //       <BlockCipherMode type="Enumeration" value="GCM"/>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <IVLength type="Integer" value="96"/>
+  //       <TagLength type="Integer" value="16"/>
+  //     </CryptographicParameters>
+  //     <Data type="ByteString" value="(32 bytes)"/>
+  //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+  //     <AuthenticatedEncryptionAdditionalData type="ByteString" value="4B4B45560101000000010000"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Envelope: the two suites',
@@ -481,6 +566,22 @@ export async function run(s: Session): Promise<void> {
     undefined,
     NEEDS,
   );
+  // [data-envelope/a-data-key-used-again]
+  // Five messages with one data key ask the KMS to encrypt once, and the five are opened.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Encrypt"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <CryptographicParameters>
+  //       <BlockCipherMode type="Enumeration" value="GCM"/>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <IVLength type="Integer" value="96"/>
+  //       <TagLength type="Integer" value="16"/>
+  //     </CryptographicParameters>
+  //     <Data type="ByteString" value="(32 bytes)"/>
+  //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+  //     <AuthenticatedEncryptionAdditionalData type="ByteString" value="4B4B45560101000000010000"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Envelope: a data key used again',
@@ -490,6 +591,23 @@ export async function run(s: Session): Promise<void> {
     undefined,
     NEEDS,
   );
+  // [data-envelope/streams-read-in-pieces]
+  // A stream of any size, read in pieces of any length, is opened as it was, and is refused in
+  // another context.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Encrypt"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <CryptographicParameters>
+  //       <BlockCipherMode type="Enumeration" value="GCM"/>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <IVLength type="Integer" value="96"/>
+  //       <TagLength type="Integer" value="16"/>
+  //     </CryptographicParameters>
+  //     <Data type="ByteString" value="(32 bytes)"/>
+  //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+  //     <AuthenticatedEncryptionAdditionalData type="ByteString" value="4B4B45560101000000000010"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Envelope: streams read in pieces',
@@ -500,6 +618,22 @@ export async function run(s: Session): Promise<void> {
     NEEDS,
   );
   // docs/languages.md, note 24.
+  // [data-envelope/a-writer-that-takes-a-part-each-time]
+  // A destination that takes a part of what it is given each time has it all at the end.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Encrypt"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <CryptographicParameters>
+  //       <BlockCipherMode type="Enumeration" value="GCM"/>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <IVLength type="Integer" value="96"/>
+  //       <TagLength type="Integer" value="16"/>
+  //     </CryptographicParameters>
+  //     <Data type="ByteString" value="(32 bytes)"/>
+  //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+  //     <AuthenticatedEncryptionAdditionalData type="ByteString" value="4B4B45560101000000010000"/>
+  //   </RequestPayload>
   s.notRun(
     AREA,
     'Envelope: a writer that takes a part each time',
@@ -507,6 +641,22 @@ export async function run(s: Session): Promise<void> {
     'Create; Activate; Encrypt; Decrypt',
     'Node.js has no such thing',
   );
+  // [data-envelope/a-writer-that-fails]
+  // When the destination fails, the program has its error, and not one of the library.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Encrypt"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <CryptographicParameters>
+  //       <BlockCipherMode type="Enumeration" value="GCM"/>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <IVLength type="Integer" value="96"/>
+  //       <TagLength type="Integer" value="16"/>
+  //     </CryptographicParameters>
+  //     <Data type="ByteString" value="(32 bytes)"/>
+  //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+  //     <AuthenticatedEncryptionAdditionalData type="ByteString" value="4B4B45560101000000010000"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Envelope: a writer that fails',
@@ -516,6 +666,22 @@ export async function run(s: Session): Promise<void> {
     undefined,
     NEEDS,
   );
+  // [data-envelope/a-reader-that-fails]
+  // When the source fails, the program has its error, and not one of the library.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Encrypt"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <CryptographicParameters>
+  //       <BlockCipherMode type="Enumeration" value="GCM"/>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <IVLength type="Integer" value="96"/>
+  //       <TagLength type="Integer" value="16"/>
+  //     </CryptographicParameters>
+  //     <Data type="ByteString" value="(32 bytes)"/>
+  //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+  //     <AuthenticatedEncryptionAdditionalData type="ByteString" value="4B4B45560101000000010000"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Envelope: a reader that fails',
@@ -525,6 +691,22 @@ export async function run(s: Session): Promise<void> {
     undefined,
     NEEDS,
   );
+  // [data-envelope/data-keys-forgotten-in-the-middle]
+  // A stream that began goes on though the program tells the envelope to forget its data keys.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Encrypt"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <CryptographicParameters>
+  //       <BlockCipherMode type="Enumeration" value="GCM"/>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <IVLength type="Integer" value="96"/>
+  //       <TagLength type="Integer" value="16"/>
+  //     </CryptographicParameters>
+  //     <Data type="ByteString" value="(32 bytes)"/>
+  //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+  //     <AuthenticatedEncryptionAdditionalData type="ByteString" value="4B4B45560101000000010000"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Envelope: data keys forgotten in the middle of a stream',
@@ -534,6 +716,23 @@ export async function run(s: Session): Promise<void> {
     undefined,
     NEEDS,
   );
+  // [data-envelope/a-large-file]
+  // A file of --file-size bytes is sealed and opened in pieces, the same. In another context it is
+  // refused, and nothing is left of it.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Encrypt"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <CryptographicParameters>
+  //       <BlockCipherMode type="Enumeration" value="GCM"/>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <IVLength type="Integer" value="96"/>
+  //       <TagLength type="Integer" value="16"/>
+  //     </CryptographicParameters>
+  //     <Data type="ByteString" value="(32 bytes)"/>
+  //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+  //     <AuthenticatedEncryptionAdditionalData type="ByteString" value="4B4B45560101000000010000"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Envelope: a large file',
@@ -543,6 +742,24 @@ export async function run(s: Session): Promise<void> {
     undefined,
     NEEDS,
   );
+  // [data-envelope/the-same-file-twice-in-a-rewrap]
+  // A file that is named twice is moved once, and one that is no sealed data is told as a failure
+  // each time.
+  // It sends, in KMIP 2.1:
+  //   <Operation type="Enumeration" value="Decrypt"/>
+  //   <RequestPayload>
+  //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <CryptographicParameters>
+  //       <BlockCipherMode type="Enumeration" value="GCM"/>
+  //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <IVLength type="Integer" value="96"/>
+  //       <TagLength type="Integer" value="16"/>
+  //     </CryptographicParameters>
+  //     <Data type="ByteString" value="(32 bytes)"/>
+  //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+  //     <AuthenticatedEncryptionAdditionalData type="ByteString" value="4B4B45560101000000010000"/>
+  //     <AuthenticatedEncryptionTag type="ByteString" value="(16 bytes)"/>
+  //   </RequestPayload>
   await s.check(
     AREA,
     'Envelope: the same file twice in a rewrap',

@@ -46,7 +46,7 @@ try {
 | **Brings in** | No dependency. `@opentelemetry/api` is an optional peer, only for `kmipkit/telemetry`. |
 | **Modules** | ES modules, with their TypeScript declarations. A CommonJS program loads them with `require` ([how](node/install.md#es-modules-and-commonjs)). |
 | **Is not** | A KMIP server or proxy. A package for the browser. A cryptography library: the server computes, except for the [envelope](node/envelope.md), which encrypts in the program. |
-| **State** | Version 1.5.0 (the first release was 1.3.0): on npm as [`kmipkit`](https://www.npmjs.com/package/kmipkit) ([install](node/install.md#from-npm)), tagged `node-v1.5.0`, with a [changelog](../bindings/node/CHANGELOG.md). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](node/stability.md)). |
+| **State** | Version 1.5.1 (the first release was 1.3.0): on npm as [`kmipkit`](https://www.npmjs.com/package/kmipkit) ([install](node/install.md#from-npm)), tagged `node-v1.5.1`, with a [changelog](../bindings/node/CHANGELOG.md). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](node/stability.md)). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md),
@@ -292,6 +292,7 @@ sends](node/operations.md), and the ones
 | Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set | [Signing JSON Web Tokens](node/jwt.md) | [`jwt.ts`](../bindings/node/examples/jwt.ts) |
 | Sign with a private key that stays in the KMS, for a library that asks for the signature | [A key of the KMS that signs](node/platform-keys.md) | [`signing-key.ts`](../bindings/node/examples/signing-key.ts) |
 | Take a key of the KMS to AWS, Azure or Google, wrapped for their import | [Taking a key to a cloud](node/byok.md) | [`byok.ts`](../bindings/node/examples/byok.ts) |
+| Name the key of a tape, and find it by what the tape says, as the *Tape Library Client* profile asks (from 1.6.0 on) | [The keys of tapes](node/tape.md) | [`tape.ts`](../bindings/node/examples/tape.ts) |
 | Move the keys of a server to another | [Moving keys to another server](node/transfer.md) | [`transfer.ts`](../bindings/node/examples/transfer.ts) |
 | Know which certificates of the KMS end soon, and have them issued again | [Certificates that expire, and their renewal](node/agility.md#certificates-that-expire-and-their-renewal) | [`certificate-expiry.ts`](../bindings/node-agility/examples/certificate-expiry.ts) |
 | Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.4.0 on) | [What is in the KMS, without policies](node/agility.md#what-is-in-the-kms-without-policies) | [`kms-cbom.ts`](../bindings/node-agility/examples/kms-cbom.ts) |

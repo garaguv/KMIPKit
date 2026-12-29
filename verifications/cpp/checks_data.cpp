@@ -174,31 +174,130 @@ void secret_revoked(Session& s) {
 void checks_data(session* raw) {
     using namespace kmipkit::verify;
     Session s(raw);
+    // [data-field-encryption/a-value-opens-in-its-column-and-in-no]
+    // A value that is encrypted for a column is decrypted for it, and is refused if it is moved to
+    // another one.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(AREA_FIELDS, "Columns: a value opens in its column and in no other",
                "a text in users.iban", "Create; Activate; Encrypt; Decrypt (twice)",
                ENVELOPE_NEEDS, its_column_only);
+    // [data-field-encryption/values-moved-to-another-kms-key]
+    // Values of the old key and of the new one are decrypted after the column moves to another key
+    // of the KMS.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(AREA_FIELDS, "Columns: values moved to another KMS key",
                "a value of the old key, and one of the new",
                "Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key); "
                "Decrypt",
                ENVELOPE_NEEDS, column_moved);
     // The common case blind_index_with_a_new_key.
+    // [data-blind-index/a-new-key-opened-twice]
+    // The same value has the same fingerprint when the key of the index is opened again, and
+    // another value has another.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(AREA_BLIND_INDEX, "Blind index: a new key, opened twice",
                "the bytes 61 00 ff, and 61", "Create; Activate; Encrypt; Decrypt (twice)",
                ENVELOPE_NEEDS, index_opened_twice);
+    // [data-blind-index/its-key-moved-to-another-kms-key]
+    // The fingerprints do not change when the key of the index is protected by another key of the
+    // KMS.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(AREA_BLIND_INDEX, "Blind index: its key moved to another KMS key",
                "the fingerprints do not change",
                "Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key); "
                "Decrypt (twice)",
                ENVELOPE_NEEDS, index_moved);
     static constexpr const char* by_name[] = {"Register", "Locate", "Get", nullptr};
+    // [data-secrets/one-by-its-name]
+    // A setting that names a secret by its Name has the value of the KMS.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Locate"/>
+    //   <RequestPayload>
+    //     <Attributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check_if(AREA_SECRETS, "Secrets: one by its Name", "a password",
                "Register (Secret Data, Name); Locate (Name); Get", by_name, secret_by_name);
     static constexpr const char* by_identifier[] = {"Register", "Get", nullptr};
+    // [data-secrets/one-by-its-identifier]
+    // A setting that names a secret by its identifier has the value of the KMS.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check_if(AREA_SECRETS, "Secrets: one by its identifier", "a password",
                "Register (Secret Data, Name); Get", by_identifier, secret_by_identifier);
     static constexpr const char* by_state[] = {"Register", "Activate", "Revoke",
                                                "Locate", "Get Attributes", nullptr};
+    // [data-secrets/a-revoked-one-is-refused]
+    // A secret that was revoked is not given, and the error says why.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="GetAttributes"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <AttributeReference type="Enumeration" value="State"/>
+    //   </RequestPayload>
     s.check_if(AREA_SECRETS, "Secrets: a revoked one is refused", "a password",
                "Register (Secret Data, Name); Activate; Revoke; Locate; Get Attributes (State)",
                by_state, secret_revoked);

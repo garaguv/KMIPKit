@@ -11,8 +11,8 @@ interface the package is built on has its own page,
 
 | | Today |
 |---|---|
-| Version | `1.5.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.5.0` today) and its ABI (`kmipkit.abi_version()`, `2`). |
-| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0 and 1.5.0, tagged `python-v1.5.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](../releases.md#what-a-release-contains)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](install.md#from-pypi)). |
+| Version | `1.5.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.5.1` today) and its ABI (`kmipkit.abi_version()`, `2`). |
+| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `python-v1.5.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](../releases.md#what-a-release-contains)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](install.md#from-pypi)). |
 | Classifier | `Development Status :: 5 - Production/Stable`. |
 | Changelog | [`bindings/python/CHANGELOG.md`](../../bindings/python/CHANGELOG.md): a section per release, and what is not released yet under *Unreleased*. |
 | Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). 1.5.0 is the one exception ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next. |
@@ -35,7 +35,7 @@ library is the release the package was generated against, or a newer one
 ([releases](../releases.md#the-abi-of-the-c-library)). A wheel of a
 release carries such a library inside it. With the sdist, or from a
 clone, **install the package and build the library from the same
-checkout** (for the sdist of 1.5.0, the tag `c-v1.5.0`), and rebuild both
+checkout** (for the sdist of 1.5.1, the tag `c-v1.5.1`), and rebuild both
 together. A library that claims
 the package's ABI and lays out a structure otherwise (built apart from a
 modified source, or loaded with the check turned off) loads and then
@@ -57,7 +57,7 @@ reads or writes memory wrongly; nothing can check that.
 The public interface is what `kmipkit`, `kmipkit.constants`,
 `kmipkit.operations`, `kmipkit.structures`, `kmipkit.vendors`,
 `kmipkit.errors`, `kmipkit.aio`, `kmipkit.probe`, `kmipkit.envelope`,
-`kmipkit.blind_index`, `kmipkit.byok`, `kmipkit.transfer`, `kmipkit.jws`,
+`kmipkit.blind_index`, `kmipkit.byok`, `kmipkit.tape`, `kmipkit.transfer`, `kmipkit.jws`,
 `kmipkit.cryptography`, `kmipkit.sqlalchemy` and `kmipkit.telemetry` export
 (their `__all__`), and what this guide describes. `kmipkit.client`,
 `kmipkit.item`, `kmipkit.attributes`, `kmipkit.batch` and `kmipkit.serve`

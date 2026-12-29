@@ -10,6 +10,9 @@ name: Branches
 
 on:
   pull_request:
+    # A pull request with the file of a vendor and nothing else is not merged as
+    # it is: it has a workflow of its own (vendors.yml; docs/vendors.md).
+    paths-ignore: ['vendors/*/vendor.yaml']
     # edited: a pull request moved to another base is checked again (the
     # result of the old base would otherwise stay on the commit).
     types: [opened, synchronize, reopened, edited]

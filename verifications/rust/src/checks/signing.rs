@@ -71,6 +71,20 @@ fn sign(
 }
 
 fn changed_keys(s: &mut Session) {
+    // [signing-tokens/the-old-key-and-the-new-one-after]
+    // Of two pairs, before and after a change, both public keys are in one JWK Set, each with its
+    // own `kid`, and verify the tokens of theirs.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Sign"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+    //       <DigitalSignatureAlgorithm type="Enumeration" value="ECDSAWithSHA256"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="ECDSA"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(41 bytes)"/>
+    //   </RequestPayload>
     s.check_if(
         Area::Tokens,
         "JWK Set: the old key and the new one after a change",
@@ -121,6 +135,23 @@ fn signatures(s: &mut Session) {
             &[None],
         ),
     ] {
+        // [signing-platform-keys/a-message]
+        // A key of the KMS signs as a private key of the platform does: OpenSSL verifies the
+        // signature with the public key.
+        // It makes 2 checks: Platform key: RSA, PKCS#1 v1.5 and PSS | Platform key: EC P-256.
+        // It sends, in KMIP 2.1, for Platform key: RSA, PKCS#1 v1.5 and PSS (in the others change
+        // CryptographicAlgorithm, DigitalSignatureAlgorithm, PaddingMethod):
+        //   <Operation type="Enumeration" value="Sign"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <PaddingMethod type="Enumeration" value="PKCS1V1_5"/>
+        //       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+        //       <DigitalSignatureAlgorithm type="Enumeration" value="SHA_256WithRSAEncryption"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+        //     </CryptographicParameters>
+        //     <Data type="ByteString" value="(41 bytes)"/>
+        //   </RequestPayload>
         s.check_if(
             Area::PlatformKeys,
             row,
@@ -135,6 +166,22 @@ fn signatures(s: &mut Session) {
                 Ok(())
             },
         );
+        // [signing-platform-keys/a-digest]
+        // The same with a digest that the program computed: the server does not hash it again.
+        // It makes 2 checks: Platform key: RSA, PKCS#1 v1.5 and PSS | Platform key: EC P-256.
+        // It sends, in KMIP 2.1, for Platform key: RSA, PKCS#1 v1.5 and PSS (in the others change
+        // CryptographicAlgorithm, DigitalSignatureAlgorithm, PaddingMethod):
+        //   <Operation type="Enumeration" value="Sign"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <PaddingMethod type="Enumeration" value="PKCS1V1_5"/>
+        //       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+        //       <DigitalSignatureAlgorithm type="Enumeration" value="SHA_256WithRSAEncryption"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+        //     </CryptographicParameters>
+        //     <DigestedData type="ByteString" value="(32 bytes)"/>
+        //   </RequestPayload>
         s.check_if(
             Area::PlatformKeys,
             row,
@@ -154,6 +201,15 @@ fn signatures(s: &mut Session) {
             },
         );
     }
+    // [signing-platform-keys/ed25519]
+    // An Ed25519 key of the KMS signs as a private key of the platform does: OpenSSL verifies the
+    // signature with the public key.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Sign"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <Data type="ByteString" value="(41 bytes)"/>
+    //   </RequestPayload>
     s.check_if(
         Area::PlatformKeys,
         "Platform key: Ed25519",
@@ -168,6 +224,22 @@ fn signatures(s: &mut Session) {
 }
 
 fn decryption(s: &mut Session) {
+    // [signing-platform-keys/decrypts-rsa-oaep]
+    // A key of the KMS decrypts, as a private key of the platform does, what OpenSSL encrypted with
+    // the public one.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Decrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <PaddingMethod type="Enumeration" value="OAEP"/>
+    //       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //       <MaskGenerator type="Enumeration" value="MGF1"/>
+    //       <MaskGeneratorHashingAlgorithm type="Enumeration" value="SHA_256"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(bytes)"/>
+    //   </RequestPayload>
     s.check_if(
         Area::PlatformKeys,
         "Platform key: decrypts RSA-OAEP",
@@ -197,6 +269,19 @@ fn decryption(s: &mut Session) {
 }
 
 fn certificate_request(s: &mut Session) {
+    // [signing-platform-keys/a-certificate-request]
+    // A key of the KMS signs a certificate request, and OpenSSL verifies it.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Sign"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+    //       <DigitalSignatureAlgorithm type="Enumeration" value="ECDSAWithSHA256"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="ECDSA"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(bytes)"/>
+    //   </RequestPayload>
     s.check_if(
         Area::PlatformKeys,
         "Platform key: a certificate request",
@@ -261,6 +346,20 @@ impl rustls::sign::Signer for KmsKey {
 }
 
 fn tls(s: &mut Session) {
+    // [signing-platform-keys/a-tls-server]
+    // A TLS server on this machine, whose key does not leave the KMS, ends its handshake with a
+    // client.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Sign"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+    //       <DigitalSignatureAlgorithm type="Enumeration" value="ECDSAWithSHA256"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="ECDSA"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(bytes)"/>
+    //   </RequestPayload>
     s.check_if(
         Area::PlatformKeys,
         "Platform key: a TLS server",

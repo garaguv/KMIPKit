@@ -40,6 +40,8 @@
 
 mod catalogue;
 mod checks;
+#[cfg(test)]
+mod checks_file;
 mod claims;
 mod harness;
 mod kit;
@@ -48,8 +50,21 @@ mod local;
 #[path = "../../../crates/kmipkit-probe/src/logs/mod.rs"]
 mod logs;
 mod options;
+#[cfg(test)]
+mod recorded;
 mod report;
 mod settings;
+
+// The test server, for `recorded.rs`: the one of the tests of the library.
+#[cfg(test)]
+#[path = "../../../crates/kmipkit/tests/certificates/mod.rs"]
+mod certificates;
+#[cfg(test)]
+#[path = "../../../crates/kmipkit/tests/fake/mod.rs"]
+mod fake;
+#[cfg(test)]
+#[path = "../../../crates/kmipkit/tests/servers/mod.rs"]
+mod servers;
 
 use std::path::PathBuf;
 use std::process::ExitCode;

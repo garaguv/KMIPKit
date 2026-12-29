@@ -28,5 +28,5 @@ mvn -f bindings/java-spring-boot/pom.xml install
 ```
 
 The guide: [Spring Boot](../../docs/java/spring-boot.md). The example
-application: [`examples/`](examples/src/main/java/example/KmipKitExample.java).
+application: [`examples/`](examples/src/main/java/example/application/KmipKitExample.java).
 The changes: [CHANGELOG.md](CHANGELOG.md). Licence: Apache-2.0.
