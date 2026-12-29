@@ -3,791 +3,791 @@ msgstr "Language: ja\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/vendors.md
 msgid "KMIP lets a vendor add things of its own, each in a range of its own:"
-msgstr ""
+msgstr "KMIP では、ベンダーが独自のものを、それぞれに決められた範囲で加えられます。"
 
 #: docs/vendors.md
 msgid "What KMIP leaves to vendors"
-msgstr ""
+msgstr "KMIP がベンダーに任せているもの"
 
 #: docs/vendors.md
 msgid "How it is written here"
-msgstr ""
+msgstr "ここでの書き方"
 
 #: docs/vendors.md
 msgid "A tag: a field of a payload or of the *Server Information*, or an attribute"
-msgstr ""
+msgstr "タグ: ペイロードまたは *Server Information* のフィールド、または属性"
 
 #: docs/vendors.md
 msgid "`540000` to `54FFFF`"
-msgstr ""
+msgstr "`540000` から `54FFFF`"
 
 #: docs/vendors.md
 msgid "`tags` of the vendor's file: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`. The fields go in, and come back in, the `extensions` of a call; those of the *Server Information*, in its own list"
-msgstr ""
+msgstr "ベンダーのファイルの `tags`: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`。フィールドは、呼び出しの `extensions` に入れ、そこで受け取る。*Server Information* のものは、その中の一覧にある"
 
 #: docs/vendors.md
 msgid "A value of an enumeration: an algorithm, an object type, a result reason, a type of credential"
-msgstr ""
+msgstr "列挙型の値: アルゴリズム、オブジェクトの種類、結果の理由、認証情報の種類"
 
 #: docs/vendors.md
 msgid "`80000000` to `8FFFFFFF`"
-msgstr ""
+msgstr "`80000000` から `8FFFFFFF`"
 
 #: docs/vendors.md
 msgid "`enumerations`: `Cosmian.BlockCipherMode.GCM_SIV`, wherever the standard value goes"
-msgstr ""
+msgstr "`enumerations`: `Cosmian.BlockCipherMode.GCM_SIV`。標準の値が入るところならどこでも使える"
 
 #: docs/vendors.md
 msgid "An enumeration of its own: the values of a tag of the vendor whose type is *Enumeration*"
-msgstr ""
+msgstr "独自の列挙型: 型が *Enumeration* である、ベンダーのタグの値"
 
 #: docs/vendors.md
 msgid "`enumerations`, under the name of the tag: `Acme.RackColor.DARK_RED`. A plain number, which goes in the item with that tag"
-msgstr ""
+msgstr "`enumerations` の、タグの名前の下: `Acme.RackColor.DARK_RED`。普通の数値で、そのタグのアイテムに入る"
 
 #: docs/vendors.md
 msgid "An operation, which is a value of *Operation*"
-msgstr ""
+msgstr "操作。*Operation* の値の 1 つ"
 
 #: docs/vendors.md
 msgid "`enumerations`, under `Operation`; sent with `send_operation` and `add_operation` of a batch"
-msgstr ""
+msgstr "`enumerations` の `Operation` の下。`send_operation` と、バッチの `add_operation` で送信する"
 
 #: docs/vendors.md
 msgid "A bit of a mask"
-msgstr ""
+msgstr "マスクのビット"
 
 #: docs/vendors.md
 msgid "*Cryptographic Usage Mask* `XXX00000`; *Storage Status Mask* and *Protection Storage Mask* `XXXXXXX0`, and `XXXX0000` in 3.0; *Object Class Mask* `XXXX0000`"
-msgstr ""
+msgstr "*Cryptographic Usage Mask* は `XXX00000`。*Storage Status Mask* と *Protection Storage Mask* は `XXXXXXX0`、3.0 では `XXXX0000`。*Object Class Mask* は `XXXX0000`"
 
 #: docs/vendors.md
 msgid "`masks`: `Acme.CryptographicUsageMask.TOKENIZE`. Only the bits that no version of KMIP uses: `FF000000` of the first, `FFFF0000` of the others"
-msgstr ""
+msgstr "`masks`: `Acme.CryptographicUsageMask.TOKENIZE`。KMIP のどのバージョンも使わないビットだけ: 1 つ目では `FF000000`、ほかでは `FFFF0000`"
 
 #: docs/vendors.md
 msgid "A *Vendor Attribute*: an attribute with a name in place of a tag"
-msgstr ""
+msgstr "*Vendor Attribute*: タグの代わりに名前を持つ属性"
 
 #: docs/vendors.md
 msgid "Any name, beside the *Vendor Identification*"
-msgstr ""
+msgstr "*Vendor Identification* に添える、任意の名前"
 
 #: docs/vendors.md
 msgid "`attributes`: `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS` ([below](1))"
-msgstr ""
+msgstr "`attributes`: `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`（[下記](1)）"
 
 #: docs/vendors.md
 msgid "A *Message Extension*: what goes beside the payload of a request or of its answer"
-msgstr ""
+msgstr "*Message Extension*: リクエストまたはレスポンスのペイロードに添えるもの"
 
 #: docs/vendors.md
 msgid "Any fields, beside the *Vendor Identification*"
-msgstr ""
+msgstr "*Vendor Identification* に添える、任意のフィールド"
 
 #: docs/vendors.md
 msgid "`message_extensions` of a call, of a request of a batch and of a response, in the vendors page of each language"
-msgstr ""
+msgstr "呼び出し、バッチのリクエスト、レスポンスの `message_extensions`。各言語のベンダーのページにある"
 
 #: docs/vendors.md
 msgid "This library treats them as it treats the standard, with one difference that everything else follows from: **two vendors may use the same number for different things**, so a vendor's items are never merged with the specification's or with another vendor's."
-msgstr ""
+msgstr "このライブラリは、これらを標準と同じように扱いますが、1 つだけ違いがあり、ほかのすべてはそこから生じます。**2 つのベンダーが、同じ番号を異なるものに使うことがあります**。そのため、ベンダーのものを、仕様のものや別のベンダーのものと混ぜることは決してありません。"
 
 #: docs/vendors.md
 msgid "A program that uses only what KMIP defines needs nothing of this page: no setting, no import. The page is for a program that uses what one product adds. To use it, read [Sending](1), [Receiving](2) and [What is included](3), then the vendors page of your language, which has the code ([Rust](4), [C](5), [Java](6), [C#](7), [C++](8), [Python](9), [Go](10), [Node.js](11)); the rest is how it is built and how to add a vendor. **If you make a KMS and want your product here, go to [Adding a vendor](12)**: you write one file."
-msgstr ""
+msgstr "KMIP が定めるものだけを使うプログラムには、このページの内容は必要ありません。設定もインポートも不要です。このページは、ある製品が加えるものを使うプログラムのためのものです。使うには、[送信](1)、[受信](2)、[含まれるもの](3)を読み、次に、コードのある自分の言語のベンダーのページ（[Rust](4)、[C](5)、[Java](6)、[C#](7)、[C++](8)、[Python](9)、[Go](10)、[Node.js](11)）を読んでください。残りは、どのように作られているかと、ベンダーの追加方法です。**KMS を作っていて、その製品をここに載せたい場合は、[ベンダーの追加](12)に進んでください**。書くファイルは 1 つです。"
 
 #: docs/vendors.md
 msgid "The decision and its reasons are in [decision 0012](1)."
-msgstr ""
+msgstr "決定とその理由は、[決定 0012](1) にあります。"
 
 #: docs/vendors.md
 msgid "A vendor's tables are not a **server profile** ([profiles.md](1)): the tables say what a product adds to KMIP, a profile says how a connection talks to that product (the forms it reads, what it sends that is not KMIP). A profile may name its product's tables, and then a connection with the profile is told the product as `.vendor(..)` would (`profiles::cosmian_kms(\"5.30.0\")` declares `vendors::cosmian` at 5.30.0)."
-msgstr ""
+msgstr "ベンダーのテーブルは、**サーバープロファイル** ではありません（[profiles.md](1)）。テーブルは、製品が KMIP に何を加えるかを示します。プロファイルは、接続がその製品とどう通信するか（製品が読み取る形式、KMIP ではないものを送ること）を示します。プロファイルは、その製品のテーブルを指定できます。その場合、プロファイルを使う接続には、`.vendor(..)` と同じように製品が伝えられます（`profiles::cosmian_kms(\"5.30.0\")` は、`vendors::cosmian` を 5.30.0 で宣言します）。"
 
 #: docs/vendors.md
 msgid "**The code says whose an item is by the type it names.** `vendors::cosmian::RecommendedCurve::CurveEd25519` and another vendor's value with the same number are different Rust types. Nothing global is configured, and the connection stays generic."
-msgstr ""
+msgstr "**誰のものかは、コードが指定する型で示します。** `vendors::cosmian::RecommendedCurve::CurveEd25519` と、同じ番号を持つ別のベンダーの値は、異なる Rust の型です。グローバルに設定するものはなく、接続は汎用のままです。"
 
 #: docs/vendors.md
 msgid "**Sending: the vendor's item goes where the standard one would.**"
-msgstr ""
+msgstr "**送信: ベンダーのものは、標準のものが入るところに入れます。**"
 
 #: docs/vendors.md
 msgid "**Receiving: nothing is interpreted until the caller asks.** A response arrives with a tag `540001` and the library cannot know whose it is. It keeps the item as it came; the caller reads it with the vendor's trait."
-msgstr ""
+msgstr "**受信: 呼び出し元が求めるまで、何も解釈しません。** レスポンスがタグ `540001` とともに届いても、ライブラリには誰のものか分かりません。届いたままのアイテムを保持し、呼び出し元が、ベンダーのトレイトを使って読み取ります。"
 
 #: docs/vendors.md
 msgid "**A row may say the versions of the product it exists in**; one that says none exists in every version."
-msgstr ""
+msgstr "**行には、それが存在する製品のバージョンを書けます**。書いていないものは、すべてのバージョンに存在します。"
 
 #: docs/vendors.md
 msgid "A vendor's enumeration value goes wherever the standard one would: it is accepted wherever the standard enumeration is (as a number, for the enumerations KMIP defines no values for, like *Opaque Data Type*)."
-msgstr ""
+msgstr "ベンダーの列挙型の値は、標準のものが入るところならどこにでも入ります。標準の列挙型を受け付けるところなら、どこでも受け付けます（*Opaque Data Type* のように、KMIP が値を定めていない列挙型では、数値として）。"
 
 #: docs/vendors.md
 msgid "An item with a vendor's tag goes as an attribute, with the same method as a KMIP attribute (`attribute` in Rust, Java and C++, `WithAttribute` in C# and Go, `add_item` and `addItem` of `Attributes` in Python and Node.js, `kmip_attributes_add_item` in C), or as a field of the request payload. Such a field belongs to the call, not to the request: a request put in a batch does not carry it. In a batch it is given to one request, by its receipt (`Batch::extensions`, `kmip_batch_set_extensions` in C)."
-msgstr ""
+msgstr "ベンダーのタグを持つアイテムは、属性として、KMIP の属性と同じメソッドで入れるか（Rust、Java、C++ では `attribute`、C# と Go では `WithAttribute`、Python と Node.js では `Attributes` の `add_item` と `addItem`、C では `kmip_attributes_add_item`）、リクエストのペイロードのフィールドとして入れます。そのようなフィールドは、リクエストではなく呼び出しに属します。バッチに入れたリクエストは、それを持っていきません。バッチでは、レシートを使って、1 つのリクエストに与えます（`Batch::extensions`、C では `kmip_batch_set_extensions`）。"
 
 #: docs/vendors.md
 msgid "KMIP has two ways for a vendor's attribute. One has a tag of the vendor (`cosmian::Tag::CertificateAttributes`), and is named by that tag where an *Attribute Reference* goes, as a standard attribute is. The other is a *Vendor Attribute*: an *Attribute* structure that names itself by its *Vendor Identification* and its *Attribute Name*, with a value of any type. Any program can make up one: many servers store what they do not know."
-msgstr ""
+msgstr "KMIP には、ベンダーの属性の方法が 2 つあります。1 つは、ベンダーのタグを持つもの（`cosmian::Tag::CertificateAttributes`）で、標準の属性と同じように、*Attribute Reference* が入るところに、そのタグで指定します。もう 1 つは *Vendor Attribute* です。*Vendor Identification* と *Attribute Name* で名前を示す *Attribute* 構造体で、値の型は任意です。どのプログラムでも作れます。多くのサーバーは、知らないものも保存します。"
 
 #: docs/vendors.md
 msgid "Every language does the same four things with one, of any vendor, by the pair of its vendor and its name:"
-msgstr ""
+msgstr "どの言語でも、どのベンダーのものでも、ベンダーと名前の組を使って、同じ 4 つのことができます。"
 
 #: docs/vendors.md
 msgid "Set it"
-msgstr ""
+msgstr "設定する"
 
 #: docs/vendors.md
 msgid "`VendorAttribute::new(name, value)` where an attribute goes, and `.vendor_attribute(name, value)` of a request with a list of attributes"
-msgstr ""
+msgstr "属性が入るところに `VendorAttribute::new(name, value)`、属性の一覧を持つリクエストでは `.vendor_attribute(name, value)`"
 
 #: docs/vendors.md
 msgid "Ask for it"
-msgstr ""
+msgstr "求める"
 
 #: docs/vendors.md
 msgid "Read its value"
-msgstr ""
+msgstr "値を読み取る"
 
 #: docs/vendors.md
 msgid "`VendorAttribute::find(&attributes, name)`: that of the first with this name that has a value; nothing if none has"
-msgstr ""
+msgstr "`VendorAttribute::find(&attributes, name)`: この名前で値を持つ最初のもの。どれにも値がなければ、何もなし"
 
 #: docs/vendors.md
 msgid "Delete it"
-msgstr ""
+msgstr "削除する"
 
 #: docs/vendors.md
 msgid "The code is in the page of each language ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)). The names of a product are constants, each with its vendor (`cosmian::Attribute::RequestedValidityDays`). None is ever sent unless the program gives it."
-msgstr ""
+msgstr "コードは、各言語のページにあります（[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)）。製品の名前は定数で、それぞれにベンダーが付いています（`cosmian::Attribute::RequestedValidityDays`）。プログラムが指定しない限り、送信されることは決してありません。"
 
 #: docs/vendors.md
 msgid "Those of each product are in [What is included](1). The ones of Cosmian KMS have the *Vendor Identification* `cosmian`, the server's default. A server started with another (`KMS_VENDOR_IDENTIFICATION`) takes that one instead, and the program then writes the pair itself."
-msgstr ""
+msgstr "各製品のものは、[含まれるもの](1)にあります。Cosmian KMS のものの *Vendor Identification* は、サーバーのデフォルトである `cosmian` です。別の値で起動したサーバー（`KMS_VENDOR_IDENTIFICATION`）は、代わりにその値を受け取ります。その場合、プログラムは組を自分で書きます。"
 
 #: docs/vendors.md
 msgid "Vendor structures by name"
-msgstr ""
+msgstr "名前で使えるベンダーの構造体"
 
 #: docs/vendors.md
 msgid "**What a structure of a vendor has today** is its tag, as a constant of every language, and in the documentation of that constant the names of its fields (`fields` of the file). A program puts the fields in and reads them by their tags: `acme::Tag::RackLocation.structure(fields)` in Rust, `Item.structure(tag, ...)` in the others."
-msgstr ""
+msgstr "**ベンダーの構造体に今日あるもの** は、すべての言語の定数としてのタグと、その定数のドキュメントにあるフィールドの名前（ファイルの `fields`）です。プログラムは、タグを使ってフィールドを入れ、読み取ります。Rust では `acme::Tag::RackLocation.structure(fields)`、ほかでは `Item.structure(tag, ...)` です。"
 
 #: docs/vendors.md
 msgid "A type with the fields by name is not made from the file: it is code, written by hand in the library, for a structure that many programs need. Cosmian KMS has one (`crates/kmipkit/src/vendors/structures/`): *Certificate Attributes*, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too, and the type writes them all ([interop.md](1))."
-msgstr ""
+msgstr "フィールドを名前で持つ型は、ファイルからは作られません。多くのプログラムが必要とする構造体のために、ライブラリに手で書いたコードです。Cosmian KMS には 1 つあります（`crates/kmipkit/src/vendors/structures/`）。*Certify* の主体者と発行者である *Certificate Attributes* で、KMIP 2.1 §4.6 の 24 のフィールドを名前で持ちます。サーバーは、空のものも含めてすべてのフィールドがなければ構造体を拒否するので、この型はすべてを書き出します（[interop.md](1)）。"
 
 #: docs/vendors.md
 msgid "Every language has it: Rust `kmipkit::vendors::cosmian::CertificateAttributes` ([vendors](1)), C `kmip_item_cosmian_certificate_attributes` ([vendors](2)), Java `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](3)), C# `KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](4)), C++ `kmipkit::vendors::cosmian::CertificateAttributes` ([vendors](5)), Python `kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](6)), Go `cosmian.CertificateAttributes` ([vendors](7)) and Node.js `Cosmian.certificateAttributes` ([vendors](8))."
-msgstr ""
+msgstr "すべての言語にあります: Rust の `kmipkit::vendors::cosmian::CertificateAttributes`（[ベンダー](1)）、C の `kmip_item_cosmian_certificate_attributes`（[ベンダー](2)）、Java の `io.github.kmipkit.vendors.Cosmian.CertificateAttributes`（[ベンダー](3)）、C# の `KmipKit.Vendors.Cosmian.CertificateAttributes`（[ベンダー](4)）、C++ の `kmipkit::vendors::cosmian::CertificateAttributes`（[ベンダー](5)）、Python の `kmipkit.vendors.Cosmian.CertificateAttributes`（[ベンダー](6)）、Go の `cosmian.CertificateAttributes`（[ベンダー](7)）、Node.js の `Cosmian.certificateAttributes`（[ベンダー](8)）。"
 
 #: docs/vendors.md
 msgid "Every response keeps the fields of its payload whose tag is in the extension range, as they arrived (in Rust, its `extensions` field), instead of the error an unexpected field is. A field of KMIP that does not belong in the payload is still an error. An attribute the library cannot read as a KMIP attribute is kept whole, as it arrived."
-msgstr ""
+msgstr "すべてのレスポンスは、タグが拡張の範囲にあるペイロードのフィールドを、予期しないフィールドのエラーにせず、届いたまま保持します（Rust では `extensions` フィールド）。ペイロードに属さない KMIP のフィールドは、これまでどおりエラーです。ライブラリが KMIP の属性として読み取れない属性は、届いたまま、全体を保持します。"
 
 #: docs/vendors.md
 msgid "Nothing of it is interpreted until the program asks, with the vendor's reader: one per tag of the vendor, on responses and on attribute lists, and one per enumeration the vendor extends. A reader gives nothing if the item is not there, and fails if it is there with another type (which is what happens when the server is not that vendor's). Any item can also be read by its tag, for what no table has."
-msgstr ""
+msgstr "プログラムがベンダーのリーダーを使って求めるまで、何も解釈しません。リーダーは、ベンダーのタグごとに 1 つ（レスポンスと属性の一覧に）、ベンダーが拡張した列挙型ごとに 1 つあります。リーダーは、アイテムがなければ何も返さず、別の型であれば失敗します（サーバーがそのベンダーのものでない場合に起こります）。どのテーブルにもないもののために、どのアイテムもタグで読み取れます。"
 
 #: docs/vendors.md
 msgid "The version of the product"
-msgstr ""
+msgstr "製品のバージョン"
 
 #: docs/vendors.md
 msgid "A client may be told what it talks to (`.vendor(..)`; each language's page shows it). It is optional, and never changes what a request means."
-msgstr ""
+msgstr "クライアントに、何と通信しているかを伝えられます（`.vendor(..)`。各言語のページに示しています）。これは任意で、リクエストの意味を変えることは決してありません。"
 
 #: docs/vendors.md
 msgid "With a version, a request that uses something of that vendor which the version does not have fails with `Error::NotInProduct` (kind `InvalidRequest`), before anything is sent. \"Does not have\" means: older than a row marked `introduced`, or newer than its `until`. A row marked `verified` says nothing about older versions, so it never fails for them, and so one that says no version. Items of other vendors, and numbers no table has, are not judged."
-msgstr ""
+msgstr "バージョンを指定すると、そのベンダーのもののうち、そのバージョンにないものを使うリクエストは、何も送信しないうちに `Error::NotInProduct`（種類 `InvalidRequest`）で失敗します。「ない」とは、`introduced` と書かれた行より古いか、その `until` より新しいことです。`verified` と書かれた行は、古いバージョンについて何も述べていないので、それらで失敗することは決してありません。バージョンのない行も同じです。ほかのベンダーのものと、どのテーブルにもない番号は、判定しません。"
 
 #: docs/vendors.md
 msgid "The Profiles give no name to a vendor's item: it is written in hexadecimal (`{\"tag\":\"0x540001\", ...}`, `\"value\":\"0x80000001\"`), which is what this library writes by default. A product may write, and only read, its own names: Cosmian KMS 5.30.0 reads its *Certificate Attributes* only by name ([interop.md](1))."
-msgstr ""
+msgstr "Profiles は、ベンダーのものに名前を与えません。16 進数で書かれ（`{\"tag\":\"0x540001\", ...}`、`\"value\":\"0x80000001\"`）、このライブラリもデフォルトでそう書きます。製品によっては、独自の名前を書き、その名前だけを読み取ります。Cosmian KMS 5.30.0 は、その *Certificate Attributes* を名前でだけ読み取ります（[interop.md](1)）。"
 
 #: docs/vendors.md
 msgid "**Reading.** The text is converted before anyone can say whose a name is, so this is the one thing a connection must know: with `.vendor(..)`, the names of that vendor are read, after those of KMIP. Hexadecimal is always read."
-msgstr ""
+msgstr "**読み取り。** 名前が誰のものかが分かる前にテキストを変換するので、これは、接続が知っていなければならない唯一のことです。`.vendor(..)` を指定すると、KMIP の名前の次に、そのベンダーの名前を読み取ります。16 進数は常に読み取ります。"
 
 #: docs/vendors.md
 msgid "**Writing.** `.extension_names(ExtensionNames::ByName)` writes the items of the declared vendors by name; the default, `Hexadecimal`, is the standard form. A call or a batch may say it for its own message (`client.certify(..).extension_names(ExtensionNames::ByName)`), and the server's profile may say it for the connection."
-msgstr ""
+msgstr "**書き出し。** `.extension_names(ExtensionNames::ByName)` は、宣言したベンダーのものを名前で書きます。デフォルトの `Hexadecimal` が標準の形式です。呼び出しまたはバッチは、自身のメッセージについて指定でき（`client.certify(..).extension_names(ExtensionNames::ByName)`）、サーバーのプロファイルは、接続について指定できます。"
 
 #: docs/vendors.md
 msgid "A vendor's name that KMIP also uses stays with KMIP (the table leaves its `wire_name` empty, and generation fails otherwise): Cosmian KMS calls its `88800006` *X25519MLKEM768*, the name KMIP 3.0 gives to `0000005C`."
-msgstr ""
+msgstr "KMIP も使っているベンダーの名前は、KMIP のものとします（テーブルでは `wire_name` を空にします。そうしなければ生成が失敗します）。Cosmian KMS は、自身の `88800006` を *X25519MLKEM768* と呼びますが、これは KMIP 3.0 が `0000005C` に与えた名前です。"
 
 #: docs/vendors.md
 msgid "A transport built by hand, and an item encoded on its own, take the same choices as a *naming* (which also says which of the forms the Profiles allow KMIP's own items are written in: [profiles.md](1)); each language's vendors page says how."
-msgstr ""
+msgstr "手で組み立てたトランスポートと、単独でエンコードするアイテムは、同じ選択を *naming* として受け取ります（Profiles が KMIP 自身のものに許す形式のどれで書くかも、これで示します: [profiles.md](1)）。方法は、各言語のベンダーのページにあります。"
 
 #: docs/vendors.md
 msgid "Adding a vendor"
-msgstr ""
+msgstr "ベンダーの追加"
 
 #: docs/vendors.md
 msgid "For whoever makes a KMS, or knows one well. **You write one file and send it.** You need not know KMIPKit, nor any of its languages: the code of the eight is made from your file, by us. The example is a product that does not exist, Acme KMS."
-msgstr ""
+msgstr "KMS を作っている人、またはよく知っている人のためのものです。**ファイルを 1 つ書いて、送ってください。** KMIPKit も、そのどの言語も、知っている必要はありません。8 つの言語のコードは、そのファイルから私たちが作ります。例は、存在しない製品の Acme KMS です。"
 
 #: docs/vendors.md
 msgid "flowchart LR\n  copy[\"Copy the example\"] --> fill[\"Fill it in\"] --> check[\"Check it:<br/>kmipkit vendor check\"] --> send[\"Send that file:<br/>a pull request\"]\n  send --> ours[\"We make the code<br/>from it, and test it\"] --> out[\"The next release,<br/>in eight languages\"]\n"
-msgstr ""
+msgstr "flowchart LR\n  copy[\"例をコピーする\"] --> fill[\"記入する\"] --> check[\"検査する:<br/>kmipkit vendor check\"] --> send[\"そのファイルを送る:<br/>プルリクエスト\"]\n  send --> ours[\"私たちがコードを作り、<br/>テストする\"] --> out[\"次のリリースで、<br/>8 つの言語に\"]\n"
 
 #: docs/vendors.md
 msgid "See first that it may be published"
-msgstr ""
+msgstr "先に、公開してよいかを確かめる"
 
 #: docs/vendors.md
 msgid "What is in the file is public for ever, under the licence of this repository. The numbers and the names of your own product are yours to publish. Those of documentation under a non-disclosure agreement are not, unless its owner says so in writing. A file that may not be published, or that you do not want public, is used all the same, from the program: [Defining your own vendor](1)."
-msgstr ""
+msgstr "ファイルに書いたものは、このリポジトリのライセンスの下で、永久に公開されます。自分の製品の番号と名前は、自分で公開できます。秘密保持契約の下にあるドキュメントのものは、その所有者が書面でそう認めない限り、公開できません。公開してはならないファイルや、公開したくないファイルも、プログラムから同じように使えます: [独自のベンダーの定義](1)。"
 
 #: docs/vendors.md
 msgid "1. Copy the example"
-msgstr ""
+msgstr "1. 例をコピーする"
 
 #: docs/vendors.md
 msgid "[`vendors/example.yaml`](1) has everything a vendor can add, and explains each key where it is used: what it is, what happens without it, and a common mistake. Save it as `vendor.yaml`, anywhere."
-msgstr ""
+msgstr "[`vendors/example.yaml`](1) には、ベンダーが加えられるすべてがあり、使われているところで各キーを説明しています。それが何か、なければどうなるか、よくある間違いです。`vendor.yaml` として、好きな場所に保存してください。"
 
 #: docs/vendors.md
 msgid "You will need much less. This is a whole file:"
-msgstr ""
+msgstr "必要なものは、ずっと少ないはずです。これで 1 つの完全なファイルです。"
 
 #: docs/vendors.md
 msgid "2. Fill it in"
-msgstr ""
+msgstr "2. 記入する"
 
 #: docs/vendors.md
 msgid "Change what it says for what your product has, and delete the rest. [The page of the format](1) has every key in a table. With the first line of the example, an editor completes the keys and marks the mistakes while you write ([which editors](2))."
-msgstr ""
+msgstr "書かれている内容を自分の製品のものに変え、残りを削除してください。[形式のページ](1)に、すべてのキーの表があります。例の最初の行を残しておくと、書いている間に、エディターがキーを補完し、間違いに印を付けます（[対応するエディター](2)）。"
 
 #: docs/vendors.md
 msgid "Four things are easy to get wrong:"
-msgstr ""
+msgstr "間違えやすいことが 4 つあります。"
 
 #: docs/vendors.md
 msgid "**`wire_name`** is the name your server writes in JSON and XML, to the letter. If it writes the number, or a name that KMIP gives to something else, leave it out."
-msgstr ""
+msgstr "**`wire_name`** は、サーバーが JSON と XML に書く名前で、1 文字も違ってはなりません。サーバーが番号を書く場合や、KMIP が別のものに与えた名前を書く場合は、省いてください。"
 
 #: docs/vendors.md
 msgid "**`since`** is the version where the thing appeared. If all you know is that it is in the oldest version you looked at, say so: `since_is: verified`."
-msgstr ""
+msgstr "**`since`** は、それが現れたバージョンです。調べた最も古いバージョンにあることしか分からない場合は、そう書いてください: `since_is: verified`。"
 
 #: docs/vendors.md
 msgid "**`client`** of a vendor attribute is `sets` if a client may send it, and `reads` if only the server writes it."
-msgstr ""
+msgstr "ベンダー属性の **`client`** は、クライアントが送信できるなら `sets`、サーバーだけが書くなら `reads` です。"
 
 #: docs/vendors.md
 msgid "**`evidence`** is where a reader can see that it is so: a page of a manual and its date. It is for a file written by somebody who does not make the product; if the product is yours, leave it out. It never says where code goes: nothing in the file does."
-msgstr ""
+msgstr "**`evidence`** は、それが事実であることを読者が確認できる場所です。マニュアルのページと、その日付です。製品を作っていない人が書いたファイルのためのもので、自分の製品なら省いてください。コードがどこに入るかを示すものではありません。ファイルには、それを示すものはありません。"
 
 #: docs/vendors.md
 msgid "3. Check it"
-msgstr ""
+msgstr "3. 検査する"
 
 #: docs/vendors.md
 msgid "[Install the command line](1) and run it on your file. It needs no server, nor a copy of this repository:"
-msgstr ""
+msgstr "[コマンドラインをインストールし](1)、自分のファイルに対して実行してください。サーバーも、このリポジトリのコピーも必要ありません。"
 
 #: docs/vendors.md
 msgid "It says all that is wrong at once, each with its line, what it must be, and an example of the right thing. When it says `valid`, the file is good for us."
-msgstr ""
+msgstr "誤りをすべて一度に示します。それぞれに、行、どうでなければならないか、正しい例が付きます。`valid` と表示されれば、そのファイルは私たちが使えるものです。"
 
 #: docs/vendors.md
 msgid "If you can, try it against your server too: [load the file in a program](1), and see that the server takes and gives what the file says. We do not have your server."
-msgstr ""
+msgstr "できれば、自分のサーバーに対しても試してください。[プログラムでファイルを読み込み](1)、ファイルに書いたとおりにサーバーが受け取り、返すことを確認してください。私たちは、そのサーバーを持っていません。"
 
 #: docs/vendors.md
 msgid "4. Send it"
-msgstr ""
+msgstr "4. 送る"
 
 #: docs/vendors.md
 msgid "A pull request with that file and nothing else, in a folder of `vendors/` with the short name of the product: `vendors/acme/vendor.yaml`."
-msgstr ""
+msgstr "そのファイルだけを入れたプルリクエストを作ってください。場所は、`vendors/` の中の、製品の短い名前のフォルダーです: `vendors/acme/vendor.yaml`。"
 
 #: docs/vendors.md
 msgid "**From the browser**, with nothing installed:"
-msgstr ""
+msgstr "何もインストールせずに、**ブラウザーから**:"
 
 #: docs/vendors.md
 msgid "Open <https://github.com/garaguv/KMIPKit/new/main/vendors>. GitHub makes a copy of the repository for you."
-msgstr ""
+msgstr "<https://github.com/garaguv/KMIPKit/new/main/vendors> を開きます。GitHub が、リポジトリのコピーを作ります。"
 
 #: docs/vendors.md
 msgid "Name the file `acme/vendor.yaml` and paste yours."
-msgstr ""
+msgstr "ファイルの名前を `acme/vendor.yaml` とし、自分のファイルを貼り付けます。"
 
 #: docs/vendors.md
 msgid "*Commit changes*. In the description, write as the last line `Signed-off-by: Your Name <your address>`, with the address that GitHub shows as that of the commit: [what it says](1)."
-msgstr ""
+msgstr "*Commit changes* を選びます。説明の最後の行に `Signed-off-by: Your Name <your address>` と書きます。アドレスは、GitHub がコミットのものとして表示するものです: [その意味](1)。"
 
 #: docs/vendors.md
 msgid "*Propose changes*, and *Create pull request*. Say in it which version of the product you tried the file with, if you did."
-msgstr ""
+msgstr "*Propose changes*、次に *Create pull request* を選びます。製品のどのバージョンでファイルを試したかを、試した場合は書いてください。"
 
 #: docs/vendors.md
 msgid "**With git**: in a branch of your fork, whatever its name,"
-msgstr ""
+msgstr "**git を使って**: 自分のフォークのブランチで（名前は問いません）、"
 
 #: docs/vendors.md
 msgid "What happens next"
-msgstr ""
+msgstr "その後に起こること"
 
 #: docs/vendors.md
 msgid "**A check runs on your pull request, `vendor file`.** It does what you did in step 3, makes the code of the eight languages from the file, and compiles it. It says what is wrong in its page, as the command does. If it is your first pull request here, it waits until the maintainer lets it run."
-msgstr ""
+msgstr "**プルリクエストで、検査 `vendor file` が実行されます。** 手順 3 と同じことを行い、ファイルから 8 つの言語のコードを作り、コンパイルします。誤りは、コマンドと同じように、そのページに示されます。ここでの最初のプルリクエストなら、メンテナーが実行を許可するまで待ちます。"
 
 #: docs/vendors.md
 msgid "**GitHub also says that other checks are expected.** They are not for you: they are those of the code, which is not in your pull request. Yours is not merged as it is."
-msgstr ""
+msgstr "**GitHub は、ほかの検査も待っていると表示します。** それらは送った人のためのものではありません。このプルリクエストにはない、コードのための検査です。プルリクエストが、そのままマージされることはありません。"
 
 #: docs/vendors.md
 msgid "**We review the file**: that it may be published, that each `wire_name` is what the server writes and each `since` what is known, and that the names are clear to somebody who does not know the product. We ask in the pull request."
-msgstr ""
+msgstr "**私たちがファイルをレビューします**: 公開してよいこと、それぞれの `wire_name` がサーバーの書くものであること、それぞれの `since` が分かっているとおりであること、製品を知らない人にも名前が分かりやすいことを確認します。質問は、プルリクエストで行います。"
 
 #: docs/vendors.md
 msgid "**We make the code from it**, in another pull request that has your commit, with your name, and the code, the changelogs and [the table of this page](1). When that one is merged, yours is closed."
-msgstr ""
+msgstr "**私たちがそこからコードを作ります**。送った人の名前の付いたコミットと、コード、変更履歴、[このページの表](1)を含む、別のプルリクエストです。それがマージされると、元のプルリクエストは閉じられます。"
 
 #: docs/vendors.md
 msgid "**It comes out in the next release** of the eight packages. Until then your users load the same file from their programs, and when the release comes they delete that line."
-msgstr ""
+msgstr "8 つのパッケージの **次のリリースに入ります**。それまで、製品の利用者は、同じファイルをプログラムから読み込みます。リリースされたら、その行を削除します。"
 
 #: docs/vendors.md
 msgid "To change something later, send the file again. A row is not taken away when a version of the product drops it: it gets an `until`."
-msgstr ""
+msgstr "後で何かを変えるには、もう一度ファイルを送ってください。製品のあるバージョンでなくなったものも、行を取り除かず、`until` を付けます。"
 
 #: docs/vendors.md
 msgid "What each block becomes"
-msgstr ""
+msgstr "各ブロックが何になるか"
 
 #: docs/vendors.md
 msgid "You do not need this to write the file: it is where each thing goes, for the curious. The names are those of the example."
-msgstr ""
+msgstr "ファイルを書くために知っておく必要はありません。それぞれがどこに入るかを知りたい人のためのものです。名前は、例のものです。"
 
 #: docs/vendors.md
 msgid "Block"
-msgstr ""
+msgstr "ブロック"
 
 #: docs/vendors.md
 msgid "Rust and C++"
-msgstr ""
+msgstr "Rust と C++"
 
 #: docs/vendors.md
 msgid "Java, Python and Node.js"
-msgstr ""
+msgstr "Java、Python、Node.js"
 
 #: docs/vendors.md
 msgid "`enumerations`, of KMIP"
-msgstr ""
+msgstr "`enumerations`、KMIP のもの"
 
 #: docs/vendors.md
 msgid "`enumerations`, an operation"
-msgstr ""
+msgstr "`enumerations`、操作"
 
 #: docs/vendors.md
 msgid "`enumerations`, of your own"
-msgstr ""
+msgstr "`enumerations`、独自のもの"
 
 #: docs/vendors.md
 msgid "Each goes where the one of KMIP would go. An operation is sent by its number: in Rust, `acme::Operation::Tokenize.value()`; in C++, `to_raw(acme::Operation::Tokenize)`; in the others, the constant itself. A vendor attribute is the pair of its *Vendor Identification* and its *Attribute Name*. The `description` of a row, its type, its versions and its fields are the documentation of the constant."
-msgstr ""
+msgstr "それぞれ、KMIP のものが入るところに入ります。操作は番号で送信します。Rust では `acme::Operation::Tokenize.value()`、C++ では `to_raw(acme::Operation::Tokenize)`、ほかでは定数そのものです。ベンダー属性は、*Vendor Identification* と *Attribute Name* の組です。行の `description`、型、バージョン、フィールドは、定数のドキュメントになります。"
 
 #: docs/vendors.md
 msgid "The `type` of a tag, or of a vendor attribute, says how its value is written and read:"
-msgstr ""
+msgstr "タグまたはベンダー属性の `type` は、その値をどう書き、どう読み取るかを示します。"
 
 #: docs/vendors.md
 msgid "Rust, `Value::`"
-msgstr ""
+msgstr "Rust、`Value::`"
 
 #: docs/vendors.md
 msgid "C, `kmip_item_`"
-msgstr ""
+msgstr "C、`kmip_item_`"
 
 #: docs/vendors.md
 msgid "Java and Node.js, `Item.`"
-msgstr ""
+msgstr "Java と Node.js、`Item.`"
 
 #: docs/vendors.md
 msgid "C# and Go (`Item.` and `kmipkit.`)"
-msgstr ""
+msgstr "C# と Go（`Item.` と `kmipkit.`）"
 
 #: docs/vendors.md
 msgid "C++ and Python, `Item::` and `Item.`"
-msgstr ""
+msgstr "C++ と Python、`Item::` と `Item.`"
 
 #: docs/vendors.md
 msgid "Big Integer"
-msgstr ""
+msgstr "Big Integer"
 
 #: docs/vendors.md
 msgid "`bool`; in Node.js, `boolean`"
-msgstr ""
+msgstr "`bool`。Node.js では `boolean`"
 
 #: docs/vendors.md
 msgid "`Bool`; in Go, `Boolean`"
-msgstr ""
+msgstr "`Bool`。Go では `Boolean`"
 
 #: docs/vendors.md
 msgid "For the maintainer"
-msgstr ""
+msgstr "メンテナー向け"
 
 #: docs/vendors.md
 msgid "A pull request with a vendor's file is never merged as it is: `main` would have a file without its code. Everything else ignores it (the workflows have `paths-ignore: vendors/*/vendor.yaml`), so the checks that `main` requires stay pending and GitHub does not let it in. From an up-to-date `main`, with nothing changed:"
-msgstr ""
+msgstr "ベンダーのファイルのプルリクエストを、そのままマージすることは決してありません。`main` に、コードのないファイルが入ってしまうためです。ほかのすべてはそれを無視するので（ワークフローに `paths-ignore: vendors/*/vendor.yaml` があります）、`main` が必須とする検査は保留のままで、GitHub は取り込みを許しません。最新の `main` から、何も変更していない状態で:"
 
 #: docs/vendors.md
 msgid "`123` is the number of the pull request. It takes the file **as data**: nothing of the fork runs, and the generator is that of `main`. It refuses a pull request that touches anything but one `vendor.yaml`, a file that is not valid, and a commit without the sign-off of its author, and says what to answer to the vendor. Then, in a branch `feature/vendor-<short name>`:"
-msgstr ""
+msgstr "`123` は、プルリクエストの番号です。ファイルを **データとして** 受け取ります。フォークのものは何も実行せず、ジェネレーターは `main` のものです。1 つの `vendor.yaml` のほかに何かを変更しているプルリクエスト、有効でないファイル、作者のサインオフがないコミットを拒否し、ベンダーに何と答えるかを示します。次に、ブランチ `feature/vendor-<short name>` で:"
 
 #: docs/vendors.md
 msgid "it puts the vendor's commits, with their author and their sign-off;"
-msgstr ""
+msgstr "ベンダーのコミットを、作者とサインオフとともに入れる"
 
 #: docs/vendors.md
 msgid "it makes the code of the eight languages, and the table of [what is included](1);"
-msgstr ""
+msgstr "8 つの言語のコードと、[含まれるもの](1)の表を作る"
 
 #: docs/vendors.md
 msgid "it adds the line of each changelog, and commits all that, signed off by you."
-msgstr ""
+msgstr "それぞれの変更履歴に行を追加し、そのすべてを、実行した人のサインオフを付けてコミットします。"
 
 #: docs/vendors.md
 msgid "It pushes nothing. What it prints at the end is what is left: to push the branch and to open the pull request, which closes the vendor's."
-msgstr ""
+msgstr "何もプッシュしません。最後に、残っている作業が表示されます。ブランチをプッシュし、プルリクエストを開くことです。それによって、ベンダーのプルリクエストは閉じられます。"
 
 #: docs/vendors.md
 msgid "In a clone, `cargo xtask vendor check` checks every file of `vendors/`, `cargo xtask generate` makes the code after a change, and CI fails if one is not as the other says ([code generation](1)). The generated module of Rust, `crates/kmipkit/src/vendors/generated/<short name>.rs`, has:"
-msgstr ""
+msgstr "クローンの中では、`cargo xtask vendor check` が `vendors/` のすべてのファイルを検査し、`cargo xtask generate` が変更後にコードを作ります。一方が他方と一致しなければ、CI が失敗します（[コード生成](1)）。Rust の生成されたモジュール `crates/kmipkit/src/vendors/generated/<short name>.rs` には、次のものがあります。"
 
 #: docs/vendors.md
 msgid "The tables as data (`Vendor`)."
-msgstr ""
+msgstr "データとしてのテーブル（`Vendor`）。"
 
 #: docs/vendors.md
 msgid "The product at a version (`Product`)."
-msgstr ""
+msgstr "あるバージョンの製品（`Product`）。"
 
 #: docs/vendors.md
 msgid "One variant per tag: `id()`, `entry()`, `item(value)`, `structure(fields)`."
-msgstr ""
+msgstr "タグごとに 1 つのバリアント: `id()`、`entry()`、`item(value)`、`structure(fields)`。"
 
 #: docs/vendors.md
 msgid "One enum per extended enumeration or mask, and per enumeration of the vendor's own"
-msgstr ""
+msgstr "拡張した列挙型またはマスクごと、またベンダー独自の列挙型ごとに 1 つの enum"
 
 #: docs/vendors.md
 msgid "`value()`, `from_value()`, `read()`, `entry()`, and the conversion into the standard `Enumerated`."
-msgstr ""
+msgstr "`value()`、`from_value()`、`read()`、`entry()` と、標準の `Enumerated` への変換。"
 
 #: docs/vendors.md
 msgid "One variant per vendor attribute: `name()`, and `Attribute::VENDOR_IDENTIFICATION`."
-msgstr ""
+msgstr "ベンダー属性ごとに 1 つのバリアント: `name()` と `Attribute::VENDOR_IDENTIFICATION`。"
 
 #: docs/vendors.md
 msgid "The trait with one reading method per tag, named `<short name>_<tag>`."
-msgstr ""
+msgstr "タグごとに 1 つの読み取りメソッド（名前は `<short name>_<tag>`）を持つトレイト。"
 
 #: docs/vendors.md
 msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error. The file goes with the program, or the program has its text inside."
-msgstr ""
+msgstr "プログラムは、KMIPKit にない製品や、公開してはならない製品も、誰かを待たずに使えます。実行時に、同じ `vendor.yaml` を、同じ検査とともに読み取ります。拒否されたファイルについては、すべての誤りが、行とともに、1 つのエラーのテキストに示されます。ファイルをプログラムに添えるか、そのテキストをプログラムの中に入れてください。"
 
 #: docs/vendors.md
 msgid "From a file"
-msgstr ""
+msgstr "ファイルから"
 
 #: docs/vendors.md
 msgid "From its text"
-msgstr ""
+msgstr "テキストから"
 
 #: docs/vendors.md
 msgid "[Rust](1) (feature `profile-files`)"
-msgstr ""
+msgstr "[Rust](1)（機能 `profile-files`）"
 
 #: docs/vendors.md
 msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1))."
-msgstr ""
+msgstr "製品の名前が返されます。以後、ライブラリは、Cosmian KMS と同じように、その製品を名前で認識します。JSON と XML での名前、人のためのメッセージのテキスト、バージョンの検査です。プログラムが得られないのは定数です。名前で番号を求めるか（`vendor_tag`、`vendor_value`）、自分で書いてください。Rust のプログラムは、自分のコードで、ライブラリの型を使って製品を記述することもできます。KMIPKit 1.5.0 用に書いたファイルも、まだ読み込めます（[形式のバージョン](1)）。"
 
 #: docs/vendors.md
 msgid "What is included"
-msgstr ""
+msgstr "含まれるもの"
 
 #: docs/vendors.md
 msgid "Product"
-msgstr ""
+msgstr "製品"
 
 #: docs/vendors.md
 msgid "Tags"
-msgstr ""
+msgstr "タグ"
 
 #: docs/vendors.md
 msgid "Values of enumerations"
-msgstr ""
+msgstr "列挙型の値"
 
 #: docs/vendors.md
 msgid "Bits of masks"
-msgstr ""
+msgstr "マスクのビット"
 
 #: docs/vendors.md
 msgid "Vendor attributes"
-msgstr ""
+msgstr "ベンダー属性"
 
 #: docs/vendors.md
 msgid "[Cosmian KMS](1)"
-msgstr ""
+msgstr "[Cosmian KMS](1)"
 
 #: docs/vendors.md
 msgid "26, in 7 enumerations"
-msgstr ""
+msgstr "7 つの列挙型に 26 個"
 
 #: docs/vendors.md
 msgid "The vendor attributes of Cosmian KMS"
-msgstr ""
+msgstr "Cosmian KMS のベンダー属性"
 
 #: docs/vendors.md
 msgid "Their *Vendor Identification* is `cosmian`."
-msgstr ""
+msgstr "*Vendor Identification* は `cosmian` です。"
 
 #: docs/vendors.md
 msgid "*Attribute Name*"
-msgstr ""
+msgstr "*Attribute Name*"
 
 #: docs/vendors.md
 msgid "sets it"
-msgstr ""
+msgstr "設定する"
 
 #: docs/vendors.md
 msgid "verified in 5.30.0 (earlier versions not checked)"
-msgstr ""
+msgstr "5.30.0 で検証済み（それより前のバージョンは確認していない）"
 
 #: docs/vendors.md
 msgid "A JSON array of texts; Get Attributes gives it only when it is asked for"
-msgstr ""
+msgstr "テキストの JSON 配列。Get Attributes は、求められた場合にだけ返す"
 
 #: docs/vendors.md
 msgid "X509 Extension"
-msgstr ""
+msgstr "X509 Extension"
 
 #: docs/vendors.md
 msgid "For Certify: a configuration file of OpenSSL with a section v3_ca"
-msgstr ""
+msgstr "Certify 用: v3_ca セクションを持つ OpenSSL の設定ファイル"
 
 #: docs/vendors.md
 msgid "Requested Validity Days"
-msgstr ""
+msgstr "Requested Validity Days"
 
 #: docs/vendors.md
 msgid "For Certify"
-msgstr ""
+msgstr "Certify 用"
 
 #: docs/vendors.md
 msgid "Wrapping Key ID"
-msgstr ""
+msgstr "Wrapping Key ID"
 
 #: docs/vendors.md
 msgid "The key that wraps the new object"
-msgstr ""
+msgstr "新しいオブジェクトをラップする鍵"
 
 #: docs/vendors.md
 msgid "PGP User ID"
-msgstr ""
+msgstr "PGP User ID"
 
 #: docs/vendors.md
 msgid "For Create Key Pair; not in the FIPS builds of the server"
-msgstr ""
+msgstr "Create Key Pair 用。サーバーの FIPS ビルドにはない"
 
 #: docs/vendors.md
 msgid "Covercrypt Access Structure"
-msgstr ""
+msgstr "Covercrypt Access Structure"
 
 #: docs/vendors.md
 msgid "For Create Key Pair: JSON; not in the FIPS builds of the server"
-msgstr ""
+msgstr "Create Key Pair 用: JSON。サーバーの FIPS ビルドにはない"
 
 #: docs/vendors.md
 msgid "Covercrypt Access Policy"
-msgstr ""
+msgstr "Covercrypt Access Policy"
 
 #: docs/vendors.md
 msgid "For Create: the policy as UTF-8 text; not in the FIPS builds of the server"
-msgstr ""
+msgstr "Create 用: UTF-8 のテキストとしてのポリシー。サーバーの FIPS ビルドにはない"
 
 #: docs/vendors.md
 msgid "Covercrypt Attributes"
-msgstr ""
+msgstr "Covercrypt Attributes"
 
 #: docs/vendors.md
 msgid "For Locate: a JSON array of texts; not in the FIPS builds of the server"
-msgstr ""
+msgstr "Locate 用: テキストの JSON 配列。サーバーの FIPS ビルドにはない"
 
 #: docs/vendors.md
 msgid "Covercrypt Rekey Action"
-msgstr ""
+msgstr "Covercrypt Rekey Action"
 
 #: docs/vendors.md
 msgid "For Re-key Key Pair: JSON; not in the FIPS builds of the server"
-msgstr ""
+msgstr "Re-key Key Pair 用: JSON。サーバーの FIPS ビルドにはない"
 
 #: docs/vendors.md
 msgid "Crypto Officer Ceremony"
-msgstr ""
+msgstr "Crypto Officer Ceremony"
 
 #: docs/vendors.md
 msgid "For Create Split Key: the text true; its vendor is always cosmian"
-msgstr ""
+msgstr "Create Split Key 用: テキスト true。ベンダーは常に cosmian"
 
 #: docs/vendors.md
 msgid "Split Key Source"
-msgstr ""
+msgstr "Split Key Source"
 
 #: docs/vendors.md
 msgid "reads it"
-msgstr ""
+msgstr "読み取る"
 
 #: docs/vendors.md
 msgid "On each share; its vendor is always cosmian"
-msgstr ""
+msgstr "それぞれのシェアに付く。ベンダーは常に cosmian"
 
 #: docs/vendors.md
 msgid "Share Wrapping Key"
-msgstr ""
+msgstr "Share Wrapping Key"
 
 #: docs/vendors.md
 msgid "HSM Label"
-msgstr ""
+msgstr "HSM Label"
 
 #: docs/vendors.md
 msgid "introduced in 5.31.0"
-msgstr ""
+msgstr "5.31.0 で導入"
 
 #: docs/vendors.md
 msgid "On a key of an HSM"
-msgstr ""
+msgstr "HSM の鍵に付く"
 
 #: docs/vendors.md
 msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0."
-msgstr ""
+msgstr "Cosmian の行は 5.30.0 で `verified` です。そのタグのソースから読み取ったもので、それより古いバージョンは確認していません（[interop.md](1)）。ベンダー属性の 1 つ `hsm-label` は、5.31.0 で `introduced` です。"
 
 #: docs/vendors.md
 msgid "Vendor items are kept at two places: the fields of a response payload and the attributes. A vendor field inside another structure of KMIP (a *Key Block*, for example) is still an unexpected field."
-msgstr ""
+msgstr "ベンダーのアイテムを保持するのは、レスポンスのペイロードのフィールドと、属性の 2 か所です。KMIP のほかの構造体（*Key Block* など）の中にあるベンダーのフィールドは、まだ予期しないフィールドになります。"
 
 #: docs/vendors.md
 msgid "A request payload received by this library (server-to-client operations) does not keep vendor fields."
-msgstr ""
+msgstr "このライブラリが受け取るリクエストのペイロード（サーバーからクライアントへの操作）は、ベンダーのフィールドを保持しません。"
 
 #: docs/vendors.md
 msgid "An operation of a vendor (a value `8XXXXXXX` of *Operation*) has no request of its own: it is asked for by its number and the fields of its payload, with `Client::send_operation` and `Batch::add_operation` (1.4.0). It can be neither checked nor previewed without sending it."
-msgstr ""
+msgstr "ベンダーの操作（*Operation* の値 `8XXXXXXX`）に、専用のリクエストはありません。番号とペイロードのフィールドを、`Client::send_operation` と `Batch::add_operation` で指定します（1.4.0）。送信せずに検査することも、プレビューすることもできません。"
 
 #: docs/vendors.md
 msgid "The standard *Vendor Attribute* structure (`Attribute::Vendor`) and *Message Extension* are part of KMIP, not of this: they work without any table. The version of the product declared for a connection does not refuse a vendor attribute that the version does not have."
-msgstr ""
+msgstr "標準の *Vendor Attribute* 構造体（`Attribute::Vendor`）と *Message Extension* は、ここで説明しているものではなく、KMIP の一部です。テーブルがなくても機能します。接続で宣言した製品のバージョンは、そのバージョンにないベンダー属性を拒否しません。"
 
 #: docs/vendors.md
 msgid "`send_raw` and `send_operation` send the *Message Extensions* of their call, and give the payload of the answer, without those of the answer. A critical one is an error there too."
-msgstr ""
+msgstr "`send_raw` と `send_operation` は、呼び出しの *Message Extension* を送信し、レスポンスのペイロードを返しますが、レスポンスの *Message Extension* は返しません。クリティカルなものは、ここでもエラーです。"
 
 #: docs/vendors.md
 msgid "A `vendor.yaml` loaded by a program is known to the library that loaded it. The library of [crypto-agility](1) is another, with the tables built into it only. The key `vendor` of a profile file takes only those too: the program names a product it loaded in the vendors of the connection."
-msgstr ""
+msgstr "プログラムが読み込んだ `vendor.yaml` は、読み込んだライブラリだけが認識します。[クリプトアジリティ](1)のライブラリは別のもので、組み込まれたテーブルだけを持ちます。プロファイルのファイルのキー `vendor` も、組み込まれたものだけを受け付けます。読み込んだ製品は、プログラムが接続のベンダーとして指定します。"
 
 #: docs/profiles.md
 msgid "Server profiles and settings"
-msgstr ""
+msgstr "サーバープロファイルと設定"
 
 #: docs/profiles.md
 msgid "KMIP servers differ: in the forms they read where KMIP allows two, and in what they do where they do not follow KMIP. This library does what KMIP says unless it is told otherwise, and keeps what each known server needs in a **profile**: the settings that make the client work with one product at one version, each with the reason."
-msgstr ""
+msgstr "KMIP サーバーには違いがあります。KMIP が 2 つの形式を許すところでどの形式を読み取るか、KMIP に従わないところで何をするかです。このライブラリは、別の指示がない限り KMIP が定めるとおりに動作し、既知の各サーバーに必要なものを **プロファイル** に保持します。プロファイルは、あるバージョンの 1 つの製品とクライアントを動作させる設定で、それぞれに理由が付いています。"
 
 #: docs/profiles.md
 msgid "The examples of this page use the profile of Cosmian KMS 5.30.0 because it was the first one written. Nothing here is particular to it: any profile, built in or loaded from a file, is used the same way."
-msgstr ""
+msgstr "このページのサンプルが Cosmian KMS 5.30.0 のプロファイルを使うのは、最初に書かれたものだからです。ここに、それに固有のものはありません。組み込みでも、ファイルから読み込んだものでも、どのプロファイルも同じように使います。"
 
 #: docs/profiles.md
 msgid "[Three levels](1): the call, the connection, the profile, the standard."
-msgstr ""
+msgstr "[3 つのレベル](1): 呼び出し、接続、プロファイルと、標準。"
 
 #: docs/profiles.md
 msgid "[Profiles](1): which exist, how to choose one, and what an unknown version does."
-msgstr ""
+msgstr "[プロファイル](1): どれがあるか、どう選ぶか、未知のバージョンではどうなるか。"
 
 #: docs/profiles.md
 msgid "[Detecting the profile of a server](1): asking the server what it is, and which profile there is for it."
-msgstr ""
+msgstr "[サーバーのプロファイルの検出](1): サーバーに何であるかを尋ね、そのためのどのプロファイルがあるかを知る。"
 
 #: docs/profiles.md
 msgid "[Loading a profile at run time](1): a profile in a file, for a server the library has none for."
-msgstr ""
+msgstr "[実行時のプロファイルの読み込み](1): ライブラリにプロファイルがないサーバーのための、ファイルのプロファイル。"
 
 #: docs/profiles.md
 msgid "[Making a profile with the probe](1): measuring a server there is no profile for."
-msgstr ""
+msgstr "[プローブを使ったプロファイルの作成](1): プロファイルがないサーバーを測定する。"
 
 #: docs/profiles.md
 msgid "[Every point where servers differ](1): the inventory, with the default, the setting, and who may change it."
-msgstr ""
+msgstr "[サーバーが異なるすべての点](1): デフォルト、設定、誰が変えられるかの一覧。"
 
 #: docs/profiles.md
 msgid "[Adding a profile](1)."
-msgstr ""
+msgstr "[プロファイルの追加](1)。"
 
 #: docs/profiles.md
 msgid "The decisions are [0022](1) and [0031](2); the format of a profile is [profiles/format.md](3); the program that writes one is [probe.md](4); what the library does for each server it was tested against is in [interop.md](5)."
-msgstr ""
+msgstr "決定は [0022](1) と [0031](2) です。プロファイルの形式は [profiles/format.md](3)、それを書くプログラムは [probe.md](4)、テストした各サーバーのためにライブラリが行うことは [interop.md](5) にあります。"
 
 #: docs/profiles.md
 msgid "Three levels"
-msgstr ""
+msgstr "3 つのレベル"
 
 #: docs/profiles.md
 msgid "What a message uses is decided, the most specific first, by:"
-msgstr ""
+msgstr "メッセージが何を使うかは、最も具体的なものから順に、次のもので決まります。"
 
 #: docs/profiles.md
 msgid "**The call**: `Call` (`client.create_aes_key(256).mask_names(MaskNames::Number)`), `Batch` (`client.batch().mask_names(..)`), and `CallOptions` for a request built by hand (`send_with`, `send_raw`, `validate_request`, `preview_request`); the asynchronous client has the same. In C, `kmip_call` and `kmip_batch_set_call`."
-msgstr ""
+msgstr "**呼び出し**: `Call`（`client.create_aes_key(256).mask_names(MaskNames::Number)`）、`Batch`（`client.batch().mask_names(..)`）、手で組み立てたリクエストのための `CallOptions`（`send_with`、`send_raw`、`validate_request`、`preview_request`）。非同期クライアントにも同じものがあります。C では `kmip_call` と `kmip_batch_set_call` です。"
 
 #: docs/profiles.md
 msgid "**The connection**: `Client::builder(host)` and the pools made from it, or `Client::set_settings` later ([on a live connection](1)). In C, `kmip_options`, or `kmip_client_set_settings` later."
-msgstr ""
+msgstr "**接続**: `Client::builder(host)` とそれから作ったプール、または後からの `Client::set_settings`（[使用中の接続で](1)）。C では `kmip_options`、または後からの `kmip_client_set_settings` です。"
 
 #: docs/profiles.md
 msgid "**The server's profile**, if the connection has one (`ClientBuilder::profile`; in C, `profile_product` and `profile_version` of `kmip_options`)."
-msgstr ""
+msgstr "接続にある場合は、**サーバーのプロファイル**（`ClientBuilder::profile`。C では `kmip_options` の `profile_product` と `profile_version`）。"
 
 #: docs/profiles.md
 msgid "**The standard**, for what none of them says."
-msgstr ""
+msgstr "どれも指定していないものについては、**標準**。"
 
 #: docs/profiles.md
 msgid "The result does not depend on the order in which a builder is told things: `.mask_names(..)` before or after `.profile(..)` comes first either way. `Settings` holds the same choices as values, for a program that reads them from its configuration (`ClientBuilder::settings`, `Call::settings`, `Settings::or` to merge two)."
-msgstr ""
+msgstr "結果は、ビルダーに伝える順序によって変わりません。`.mask_names(..)` は、`.profile(..)` の前でも後でも優先されます。`Settings` は、同じ選択を値として保持するもので、それを設定から読み取るプログラムのためのものです（`ClientBuilder::settings`、`Call::settings`、2 つを統合する `Settings::or`）。"
 
 #: docs/profiles.md
 msgid "A program that talks to several servers makes one client for each, with that server's profile, and the same calls go to all of them: it never asks which server it is talking to."
-msgstr ""
+msgstr "複数のサーバーと通信するプログラムは、サーバーごとに、そのプロファイルを使ったクライアントを 1 つ作ります。どれにも同じ呼び出しを送り、どのサーバーと通信しているかを調べる必要は決してありません。"
 
 #: docs/profiles.md
 msgid "Every language has every setting, the profile, and the three levels; only the spelling changes. Each value is an enumeration of the language; what is not given (`null`, `None`, `0`) is left to the next level. The pages of each language say more: [C](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "どの言語にも、すべての設定、プロファイル、3 つのレベルがあり、変わるのは表記だけです。それぞれの値は、その言語の列挙型です。指定しないもの（`null`、`None`、`0`）は、次のレベルに任されます。詳しくは、各言語のページにあります: [C](1)、[Java](2)、[C#](3)、[C++](4)、[Python](5)、[Go](6)、[Node.js](7)。"
 
 #: docs/profiles.md
 msgid "Every profile, built in and loaded"
-msgstr ""
+msgstr "組み込みと読み込んだものの、すべてのプロファイル"
 
 #: docs/profiles.md
 msgid "`profiles::tables()` (`profiles::ALL`: the built-in ones)"
-msgstr ""
+msgstr "`profiles::tables()`（`profiles::ALL`: 組み込みのもの）"
 
 #: docs/profiles.md
 msgid "A profile"
-msgstr ""
+msgstr "1 つのプロファイル"
 
 #: docs/profiles.md
 msgid "`kmip_profile_find(product, version, &profile, &error)`, or `kmip_profile_check`"
@@ -795,127 +795,127 @@ msgstr "`kmip_profile_find(product, version, &profile, &error)` または `kmip_
 
 #: docs/profiles.md
 msgid "...what it sets, and why"
-msgstr ""
+msgstr "...何を設定するか、その理由"
 
 #: docs/profiles.md
 msgid "...as settings"
-msgstr ""
+msgstr "...設定として"
 
 #: docs/profiles.md
 msgid "...its name and product"
-msgstr ""
+msgstr "...名前と製品"
 
 #: docs/profiles.md
 msgid "...where it comes from"
-msgstr ""
+msgstr "...どこから来たか"
 
 #: docs/profiles.md
 msgid "Which profile a server needs"
-msgstr ""
+msgstr "サーバーにどのプロファイルが必要か"
 
 #: docs/profiles.md
 msgid "`client.detect_profile()` (also `.await` on `aio::Client`), `profiles::identify(&answer)`: `Detected`"
-msgstr ""
+msgstr "`client.detect_profile()`（`aio::Client` では `.await` も）、`profiles::identify(&answer)`: `Detected`"
 
 #: docs/profiles.md
 msgid "A profile from a file"
-msgstr ""
+msgstr "ファイルのプロファイル"
 
 #: docs/profiles.md
 msgid "`Profile::from_file(path, version)`, `Profile::from_str(text, version)`, `profiles::load_file`, `load_str`, `validate` (feature `profile-files`)"
-msgstr ""
+msgstr "`Profile::from_file(path, version)`、`Profile::from_str(text, version)`、`profiles::load_file`、`load_str`、`validate`（機能 `profile-files`）"
 
 #: docs/profiles.md
 msgid "...for a connection"
-msgstr ""
+msgstr "...接続のためのもの"
 
 #: docs/profiles.md
 msgid "`profile_product`, `profile_version` of `kmip_options`"
-msgstr ""
+msgstr "`kmip_options` の `profile_product`、`profile_version`"
 
 #: docs/profiles.md
 msgid "`profile` of the `Options`"
-msgstr ""
+msgstr "`Options` の `profile`"
 
 #: docs/profiles.md
 msgid "The connection's settings"
-msgstr ""
+msgstr "接続の設定"
 
 #: docs/profiles.md
 msgid "fields of `kmip_options`"
-msgstr ""
+msgstr "`kmip_options` のフィールド"
 
 #: docs/profiles.md
 msgid "`maskNames` of the `Options`"
-msgstr ""
+msgstr "`Options` の `maskNames`"
 
 #: docs/profiles.md
 msgid "A call's settings"
-msgstr ""
+msgstr "呼び出しの設定"
 
 #: docs/profiles.md
 msgid "`client.create(..).mask_names(..)`, `CallOptions` for `send_with`, `send_raw`, `validate_request`, `preview_request`"
-msgstr ""
+msgstr "`client.create(..).mask_names(..)`、`send_with`、`send_raw`、`validate_request`、`preview_request` には `CallOptions`"
 
 #: docs/profiles.md
 msgid "fields of `kmip_call`"
-msgstr ""
+msgstr "`kmip_call` のフィールド"
 
 #: docs/profiles.md
 msgid "`Call.maskNames(..)`, given to `send`, `sendRaw`, `validateRequest`, `previewRequest` (of `Client` and `AsyncPool`)"
-msgstr ""
+msgstr "`Call.maskNames(..)` を、（`Client` と `AsyncPool` の）`send`、`sendRaw`、`validateRequest`、`previewRequest` に渡す"
 
 #: docs/profiles.md
 msgid "`Call.WithMaskNames(..)`, given to `Send`, `SendRaw` (of `Client`), `SendAsync`, `SendRawAsync` (of `AsyncPool`), `ValidateRequest`, `PreviewRequest` (of both)"
-msgstr ""
+msgstr "`Call.WithMaskNames(..)` を、（`Client` の）`Send`、`SendRaw`、（`AsyncPool` の）`SendAsync`、`SendRawAsync`、（両方の）`ValidateRequest`、`PreviewRequest` に渡す"
 
 #: docs/profiles.md
 msgid "`CallOptions::mask_names`, given to `send`, `send_raw`, `validate_request`, `preview_request` (of `Client` and `AsyncPool`)"
-msgstr ""
+msgstr "`CallOptions::mask_names` を、（`Client` と `AsyncPool` の）`send`、`send_raw`、`validate_request`、`preview_request` に渡す"
 
 #: docs/profiles.md
 msgid "`Call(mask_names=..)`, the `call=` of every operation and of `send`, `send_raw`, `validate_request`, `preview_request`"
-msgstr ""
+msgstr "`Call(mask_names=..)`。すべての操作と `send`、`send_raw`、`validate_request`、`preview_request` の `call=`"
 
 #: docs/profiles.md
 msgid "`CallOptions.MaskNames`, given to `SendWith`, `SendRaw`, `ValidateRequest`, `PreviewRequest`, and to `AsyncPool.Go`, `GoRaw`, `SendRaw`"
-msgstr ""
+msgstr "`CallOptions.MaskNames` を、`SendWith`、`SendRaw`、`ValidateRequest`、`PreviewRequest` と、`AsyncPool.Go`、`GoRaw`、`SendRaw` に渡す"
 
 #: docs/profiles.md
 msgid "`maskNames` of the `Call`: the `call` of every operation, and the last argument of `send`, `sendRaw`, `validateRequest`, `previewRequest` (of `Client` and `AsyncPool`)"
-msgstr ""
+msgstr "`Call` の `maskNames`: すべての操作の `call` と、（`Client` と `AsyncPool` の）`send`、`sendRaw`、`validateRequest`、`previewRequest` の最後の引数"
 
 #: docs/profiles.md
 msgid "A batch's settings"
-msgstr ""
+msgstr "バッチの設定"
 
 #: docs/profiles.md
 msgid "The settings as one value"
-msgstr ""
+msgstr "1 つの値としての設定"
 
 #: docs/profiles.md
 msgid "`Settings`, a plain object: `{ ...b, ...a }`"
-msgstr ""
+msgstr "普通のオブジェクトである `Settings`: `{ ...b, ...a }`"
 
 #: docs/profiles.md
 msgid "...given to a connection, a call, a batch"
-msgstr ""
+msgstr "...接続、呼び出し、バッチに渡す"
 
 #: docs/profiles.md
 msgid "`.settings(s)` of the builder, `Call`, `Batch`, `CallOptions`"
-msgstr ""
+msgstr "ビルダー、`Call`、`Batch`、`CallOptions` の `.settings(s)`"
 
 #: docs/profiles.md
 msgid "the fields of `kmip_options`, `kmip_call`"
-msgstr ""
+msgstr "`kmip_options`、`kmip_call` のフィールド"
 
 #: docs/profiles.md
 msgid "A client already connected"
-msgstr ""
+msgstr "すでに接続しているクライアント"
 
 #: docs/profiles.md
 msgid "A listener's forms"
-msgstr ""
+msgstr "リスナーの形式"
 
 #: docs/profiles.md
 msgid "`naming` of `kmip_listener_options`"
@@ -923,551 +923,551 @@ msgstr "`kmip_listener_options` の `naming`"
 
 #: docs/profiles.md
 msgid "`naming` of the `ListenerOptions`"
-msgstr ""
+msgstr "`ListenerOptions` の `naming`"
 
 #: docs/profiles.md
 msgid "Two servers, one with a profile, and a call with a setting of its own"
-msgstr ""
+msgstr "2 つのサーバー（1 つにはプロファイルを使う）と、独自の設定を持つ呼び出し"
 
 #: docs/profiles.md
 msgid "The settings, with the values of each (the default first):"
-msgstr ""
+msgstr "設定と、それぞれの値（最初がデフォルト）:"
 
 #: docs/profiles.md
 msgid "C constants"
-msgstr ""
+msgstr "C の定数"
 
 #: docs/profiles.md
 msgid "`negotiation` (the connection only): `Negotiation::{UnreadableIsRefusal, OnlyRefusals}`"
-msgstr ""
+msgstr "`negotiation`（接続だけ）: `Negotiation::{UnreadableIsRefusal, OnlyRefusals}`"
 
 #: docs/profiles.md
 msgid "`identifier_check` (no profile sets it): `IdentifierCheck::{Match, Off}`"
-msgstr ""
+msgstr "`identifier_check`（どのプロファイルも設定しない）: `IdentifierCheck::{Match, Off}`"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer` (a number of bytes, for diagnosing; no profile sets it): `Some(0)` none, `Some(n)` up to n"
-msgstr ""
+msgstr "`keep_unread_answer`（バイト数。診断用。どのプロファイルも設定しない）: `Some(0)` なし、`Some(n)` n まで"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer`, `int64_t`: 0 nothing said, negative none, positive up to that"
-msgstr ""
+msgstr "`keep_unread_answer`、`int64_t`: 0 は未指定、負はなし、正はその数まで"
 
 #: docs/profiles.md
 msgid "`keepUnreadAnswer`: `Integer`, `null` nothing said, 0 none"
-msgstr ""
+msgstr "`keepUnreadAnswer`: `Integer`、`null` は未指定、0 はなし"
 
 #: docs/profiles.md
 msgid "`KeepUnreadAnswer`: `int?`, `null` nothing said, 0 none"
-msgstr ""
+msgstr "`KeepUnreadAnswer`: `int?`、`null` は未指定、0 はなし"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer`: `std::optional<std::int64_t>`, empty nothing said, 0 none"
-msgstr ""
+msgstr "`keep_unread_answer`: `std::optional<std::int64_t>`、空は未指定、0 はなし"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer`: `int`, `None` nothing said, 0 none"
-msgstr ""
+msgstr "`keep_unread_answer`: `int`、`None` は未指定、0 はなし"
 
 #: docs/profiles.md
 msgid "`KeepUnreadAnswer`: `int`, 0 nothing said, negative none"
-msgstr ""
+msgstr "`KeepUnreadAnswer`: `int`、0 は未指定、負はなし"
 
 #: docs/profiles.md
 msgid "`keepUnreadAnswer`: a number, left out nothing said, 0 none"
-msgstr ""
+msgstr "`keepUnreadAnswer`: 数値、省略は未指定、0 はなし"
 
 #: docs/profiles.md
 msgid "In Go the constants join the type and the value: `MaskNamesNumber`, `JSONNumbersHexadecimal`, `NegotiationOnlyRefusals`. A `Naming` (for a listener, and for encoding an item by hand) says the same with flags, as `kmip_naming` does: `mask_numbers`, `hexadecimal_tags`... in each language's spelling."
-msgstr ""
+msgstr "Go では、定数の名前が型と値をつなげたものになります: `MaskNamesNumber`、`JSONNumbersHexadecimal`、`NegotiationOnlyRefusals`。`Naming`（リスナー用と、アイテムを手でエンコードするため）は、`kmip_naming` と同じように、同じことをフラグで示します: `mask_numbers`、`hexadecimal_tags` など、各言語の表記で。"
 
 #: docs/profiles.md
 msgid "A value of an entry is the language's own: `Setting::MaskNames(MaskNames::Number)` in Rust, `KMIP_MASK_NAMES_NUMBER` (with `value_name` `\"Number\"`) in C, `MaskNames.NUMBER` in Java, Python and Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go. The note is the same text everywhere."
-msgstr ""
+msgstr "項目の値は、その言語のものです: Rust では `Setting::MaskNames(MaskNames::Number)`、C では `KMIP_MASK_NAMES_NUMBER`（`value_name` は `\"Number\"`）、Java、Python、Node.js では `MaskNames.NUMBER`、C# では `MaskNames.Number`、C++ では `MaskNames::Number`、Go では `MaskNamesNumber`。注記は、どこでも同じテキストです。"
 
 #: docs/profiles.md
 msgid "Changing the settings of a live connection"
-msgstr ""
+msgstr "使用中の接続の設定の変更"
 
 #: docs/profiles.md
 msgid "`set_settings` (in each language's spelling) changes the settings of one connection: what it says comes over what the connection had, what it does not say stays, and a call still comes first. It applies to the calls that start after it returns, and to the connections the client opens again."
-msgstr ""
+msgstr "`set_settings`（各言語の表記で）は、1 つの接続の設定を変えます。指定したものは接続にあったものより優先され、指定しないものはそのまま残り、呼び出しの設定は引き続き最優先です。戻った後に始まる呼び出しと、クライアントが開き直す接続に適用されます。"
 
 #: docs/profiles.md
 msgid "**A client** serves one call at a time. In C the caller keeps that rule, as for every function that takes a `kmip_client`; Java, C#, C++, Python, Go and Node.js hold a lock, so a change made from another thread waits for the call in progress and is never seen half-way by one."
-msgstr ""
+msgstr "**クライアント** は、一度に 1 つの呼び出しを処理します。C では、`kmip_client` を受け取るすべての関数と同じように、呼び出し元がこの規則を守ります。Java、C#、C++、Python、Go、Node.js はロックを保持するので、別のスレッドからの変更は、進行中の呼び出しを待ち、呼び出しの途中で変わることは決してありません。"
 
 #: docs/profiles.md
 msgid "**A client lent by a pool** keeps the change until it goes back to the pool, which lends it again as the pool's options say: the next borrower never sees what the last one set."
-msgstr ""
+msgstr "**プールが貸し出したクライアント** の変更は、プールに戻るまで有効です。プールは、次に、プールのオプションのとおりに貸し出します。次に借りる側が、前の側の設定を見ることは決してありません。"
 
 #: docs/profiles.md
 msgid "**A pool** has no settings to change once made. Its threads (tasks, goroutines) share them, and what a request would use would depend on when it ran. A request that needs other settings says so itself: a call, or a batch."
-msgstr ""
+msgstr "**プール** には、作った後に変えられる設定はありません。スレッド（タスク、goroutine）が共有しているので、リクエストが何を使うかが、いつ実行されたかで変わってしまうためです。別の設定が必要なリクエストは、呼び出しまたはバッチで、自分で指定します。"
 
 #: docs/profiles.md
 msgid "**An asynchronous pool** can be changed: `aio::Pool::set_settings` in Rust, `kmip_async_pool_set_settings` in C, `AsyncPool.setSettings` in Java, `AsyncPool.set_settings` in Python, `AsyncPool::set_settings` in C++ and `AsyncPool.SetSettings` in C# and Go, `AsyncPool.setSettings` in Node.js. The change does not wait, and holds for the requests that take a connection after it; one already on a connection keeps what it had."
-msgstr ""
+msgstr "**非同期プール** は変更できます: Rust では `aio::Pool::set_settings`、C では `kmip_async_pool_set_settings`、Java では `AsyncPool.setSettings`、Python では `AsyncPool.set_settings`、C++ では `AsyncPool::set_settings`、C# と Go では `AsyncPool.SetSettings`、Node.js では `AsyncPool.setSettings`。変更は待たずに行われ、その後に接続を得るリクエストに適用されます。すでに接続を使っているものは、それまでの設定を保ちます。"
 
 #: docs/profiles.md
 msgid "Negotiation is not among them: the version is agreed once, when the connection opens."
-msgstr ""
+msgstr "ネゴシエーションは、これに含まれません。バージョンは、接続を開くときに 1 回だけ合意します。"
 
 #: docs/profiles.md
 msgid "The profiles built into the library:"
-msgstr ""
+msgstr "ライブラリに組み込まれているプロファイル:"
 
 #: docs/profiles.md
 msgid "Versions known"
-msgstr ""
+msgstr "既知のバージョン"
 
 #: docs/profiles.md
 msgid "Vendor tables"
-msgstr ""
+msgstr "ベンダーテーブル"
 
 #: docs/profiles.md
 msgid "What it sets, and the server measured"
-msgstr ""
+msgstr "何を設定するか、測定したサーバー"
 
 #: docs/profiles.md
 msgid "Cosmian KMS"
-msgstr ""
+msgstr "Cosmian KMS"
 
 #: docs/profiles.md
 msgid "[Cosmian KMS](1); 5.31.0 needs the same"
-msgstr ""
+msgstr "[Cosmian KMS](1)。5.31.0 に必要なものも同じ"
 
 #: docs/profiles.md
 msgid "Utimaco ESKM"
-msgstr ""
+msgstr "Utimaco ESKM"
 
 #: docs/profiles.md
 msgid "A server that is not in the table gets its profile from a file ([loading one](1)), which [the probe](2) writes."
-msgstr ""
+msgstr "表にないサーバーのプロファイルは、[プローブ](2)が書いたファイルから得ます（[読み込み](1)）。"
 
 #: docs/profiles.md
 msgid "`profiles::find(product, version)` finds one by the product's name, in any case (`\"Cosmian KMS\"`), or by its name, in lower case with `_` between its words (`\"cosmian_kms\"`, also the name of a built-in profile's function): for a program whose configuration names the server. It finds the profiles built into the library and those [loaded](1); `profiles::tables()` lists them all, `profiles::ALL` the built-in ones."
-msgstr ""
+msgstr "`profiles::find(product, version)` は、大文字と小文字を区別しない製品の名前（`\"Cosmian KMS\"`）、または、単語を `_` でつないだ小文字の名前（`\"cosmian_kms\"`。組み込みのプロファイルの関数の名前でもあります）で、プロファイルを見つけます。設定でサーバーの名前を指定するプログラムのためのものです。ライブラリに組み込まれたものと、[読み込んだもの](1)を見つけます。`profiles::tables()` はすべてを、`profiles::ALL` は組み込みのものを一覧にします。"
 
 #: docs/profiles.md
 msgid "**A profile knows only the versions it was prepared for.** Any other is an error, `profiles::Error::UnknownVersion`, that lists the known ones and, if there is an older one, says to ask for it explicitly:"
-msgstr ""
+msgstr "**プロファイルは、そのために用意されたバージョンだけを知っています。** ほかのバージョンは、エラー `profiles::Error::UnknownVersion` になります。既知のバージョンを挙げ、より古いものがあれば、それを明示的に指定するように示します。"
 
 #: docs/profiles.md
 msgid "A newer server may have fixed what the profile works around, or broken something else: only the program can decide to use the profile of another version, and the library does not guess."
-msgstr ""
+msgstr "新しいサーバーでは、プロファイルが回避していることが修正されているかもしれず、ほかの何かが壊れているかもしれません。別のバージョンのプロファイルを使うと決められるのはプログラムだけで、ライブラリは推測しません。"
 
 #: docs/profiles.md
 msgid "A profile is not about the items a vendor adds to KMIP, which are named by their type where they are used ([vendors.md](1)). It may name its product's vendor tables: the connection is then told the product, as `.vendor(..)` would, so that their names are read in JSON and XML."
-msgstr ""
+msgstr "プロファイルは、ベンダーが KMIP に加えるもののためのものではありません。それらは、使うところで型によって指定します（[vendors.md](1)）。プロファイルは、製品のベンダーテーブルを指定できます。その場合、`.vendor(..)` と同じように接続に製品が伝えられ、JSON と XML でその名前が読み取られます。"
 
 #: docs/profiles.md
 msgid "What each profile sets, and why, is on the page of its server ([tested KMS servers](1))."
-msgstr ""
+msgstr "各プロファイルが何をなぜ設定するかは、そのサーバーのページにあります（[テスト済みの KMS サーバー](1)）。"
 
 #: docs/profiles.md
 msgid "A program that does not know which server it talks to can ask it. The server says who it is in its answer to *Query* (*Vendor Identification*, and the *Server Name*, *Product Name* and *Server Version* of *Server Information*); each profile says how its product names itself (`identifies` in [its file](1))."
-msgstr ""
+msgstr "どのサーバーと通信しているか分からないプログラムは、サーバーに尋ねられます。サーバーは、*Query* のレスポンスで、自身が何であるかを述べます（*Vendor Identification* と、*Server Information* の *Server Name*、*Product Name*、*Server Version*）。各プロファイルは、製品がどう名乗るかを示します（[そのファイル](1)の `identifies`）。"
 
 #: docs/profiles.md
 msgid "**Detection only suggests.** It sends one *Query*, and the connection goes on exactly as it was: no setting changes, no profile is applied, and no connection ever asks the server what it is by itself. What it gives (`Detected`; `kmip_detected` in C, [in each language](1)):"
-msgstr ""
+msgstr "**検出は、提案するだけです。** *Query* を 1 回送信し、接続はそれまでとまったく同じように続きます。設定は変わらず、プロファイルも適用されません。接続が自分からサーバーに何であるかを尋ねることも、決してありません。得られるもの（`Detected`、C では `kmip_detected`、[各言語で](1)）:"
 
 #: docs/profiles.md
 msgid "What the server wrote, without the spaces around it."
-msgstr ""
+msgstr "サーバーが書いたもの。前後の空白は除きます。"
 
 #: docs/profiles.md
 msgid "The product a profile recognises in the answer, or none."
-msgstr ""
+msgstr "レスポンスからプロファイルが認識した製品、またはなし。"
 
 #: docs/profiles.md
 msgid "`profiles` (`profile()`, the first)"
-msgstr ""
+msgstr "`profiles`（最初のものは `profile()`）"
 
 #: docs/profiles.md
 msgid "The profiles prepared for that product at that version: those [loaded](1) first, then the built-in one. Mostly one."
-msgstr ""
+msgstr "その製品のそのバージョンのために用意されたプロファイル。[読み込んだもの](1)が先で、次に組み込みのものです。ほとんどの場合は 1 つです。"
 
 #: docs/profiles.md
 msgid "When there is none for that version: the profile of the nearest **older** version known; of two for that version, the first in the order of `profiles` (loaded before built in). Never one for this server: a newer server may have fixed what it works around, or broken something else. Only the program can decide to try it, as with `UnknownVersion`."
-msgstr ""
+msgstr "そのバージョンのものがない場合は、既知の最も近い **古い** バージョンのプロファイル。そのバージョンに 2 つあれば、`profiles` の順序で最初のもの（組み込みより読み込んだものが先）です。このサーバーのためのものでは決してありません。新しいサーバーでは、回避していることが修正されているかもしれず、ほかの何かが壊れているかもしれません。`UnknownVersion` と同じように、試すと決められるのはプログラムだけです。"
 
 #: docs/profiles.md
 msgid "Texts are compared whole, without regard to ASCII case. A server whose answer no profile recognises gives what it said, and no product. A refusal of *Query*, or an answer that cannot be read, is the error of that call. `profiles::identify(&answer)` does the same with an answer to *Query* the program already has: over the asynchronous client, a pool, or a *Query* of its own. The asynchronous client also has `detect_profile().await`, and so has the asynchronous pool of each language: `kmip_async_detect_profile` in C (its completion receives the `kmip_detected`), `pool.detectProfile()` in Java (a future), `await pool.DetectProfileAsync()` in C#, `pool.detect_profile()` in C++ (a future), `await pool.detect_profile()` in Python, `pool.DetectProfile(ctx)` in Go, `await pool.detectProfile()` in Node.js."
-msgstr ""
+msgstr "テキストは、ASCII の大文字と小文字を区別せずに、全体を比較します。どのプロファイルも認識しないレスポンスを返すサーバーでは、サーバーが述べたことが得られ、製品はありません。*Query* の拒否や、読み取れないレスポンスは、その呼び出しのエラーです。`profiles::identify(&answer)` は、プログラムがすでに持っている *Query* のレスポンスで同じことを行います。非同期クライアント、プール、独自の *Query* で得たものです。非同期クライアントにも `detect_profile().await` があり、各言語の非同期プールにもあります: C では `kmip_async_detect_profile`（完了のコールバックが `kmip_detected` を受け取ります）、Java では `pool.detectProfile()`（future）、C# では `await pool.DetectProfileAsync()`、C++ では `pool.detect_profile()`（future）、Python では `await pool.detect_profile()`、Go では `pool.DetectProfile(ctx)`、Node.js では `await pool.detectProfile()`。"
 
 #: docs/profiles.md
 msgid "The [hints](1) say to detect: a request refused as malformed (*Invalid Message*, *Invalid Field* or no reason) in JSON or XML, on a connection without a profile, and every hint that names the profiles, point to `client.detect_profile()`."
-msgstr ""
+msgstr "[ヒント](1)が、検出を行うように示します。プロファイルのない接続で、JSON または XML のリクエストが、形式の誤りとして（*Invalid Message*、*Invalid Field*、または理由なしで）拒否された場合と、プロファイルに触れるすべてのヒントが、`client.detect_profile()` を示します。"
 
 #: docs/profiles.md
 msgid "In Rust this is the feature `profile-files` (off by default, so that a program that does not load profiles has no YAML parser); the C library and the bindings always have it. Every language has the same functions ([in each language](1))."
-msgstr ""
+msgstr "Rust では、これは機能 `profile-files` です（デフォルトでは無効で、プロファイルを読み込まないプログラムに YAML パーサーは入りません）。C ライブラリとバインディングには、常にあります。どの言語にも同じ関数があります（[各言語で](1)）。"
 
 #: docs/profiles.md
 msgid "**The file is checked as a built-in one is**, by the same code, and strictly: a file may come from anyone. A refusal names the file and, for what is wrong in its text, the line, the column and the key (`the profile acme-kms.yaml was refused: line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`). `validate` checks a text without loading it (and without comparing it with the profiles the library has)."
-msgstr ""
+msgstr "**ファイルは、組み込みのものと同じように検査されます**。同じコードで、厳密に検査します。ファイルは誰から来たものか分からないためです。拒否は、ファイルを示し、テキストの誤りについては、行、列、キーを示します（`the profile acme-kms.yaml was refused: line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`）。`validate` は、テキストを読み込まずに検査します（ライブラリにあるプロファイルとの比較も行いません）。"
 
 #: docs/profiles.md
 msgid "**Loading at a version** (`Profile::from_file(path, version)`) loads the whole file first: if the file has no such version the call fails, and the profile stays loaded at the versions it has."
-msgstr ""
+msgstr "**バージョンを指定した読み込み**（`Profile::from_file(path, version)`）は、先にファイル全体を読み込みます。ファイルにそのバージョンがなければ、呼び出しは失敗しますが、プロファイルは、それが持つバージョンで読み込まれたままになります。"
 
 #: docs/profiles.md
 msgid "**A loaded profile belongs to the library**, for as long as the program runs: `find`, detection, the list of profiles and the hints see it as they see the built-in ones, and it is never freed nor changed. So a profile stays a small value that can be copied, and in C a pointer to it stays valid, from any thread."
-msgstr ""
+msgstr "**読み込んだプロファイルは、プログラムが動作している間、ライブラリのものです**。`find`、検出、プロファイルの一覧、ヒントは、組み込みのものと同じように扱い、解放も変更も決してされません。そのため、プロファイルはコピーできる小さな値のままで、C では、どのスレッドからでも、そのポインターが有効であり続けます。"
 
 #: docs/profiles.md
 msgid "**Loading the same profile twice gives the first.** The file of a built-in profile, loaded, gives the built-in profile."
-msgstr ""
+msgstr "**同じプロファイルを 2 回読み込むと、最初のものが得られます。** 組み込みのプロファイルのファイルを読み込むと、組み込みのプロファイルが得られます。"
 
 #: docs/profiles.md
 msgid "**One profile per product and version.** A profile of a product and version the library already has (built in or loaded) is refused, unless it says exactly the same: a loaded profile never replaces one. Another version of the same product is another profile, found by the same name."
-msgstr ""
+msgstr "**製品とバージョンごとに、プロファイルは 1 つです。** ライブラリに（組み込みでも読み込んだものでも）すでにある製品とバージョンのプロファイルは、まったく同じ内容でない限り拒否されます。読み込んだプロファイルが、既存のものを置き換えることは決してありません。同じ製品の別のバージョンは別のプロファイルで、同じ名前で見つかります。"
 
 #: docs/profiles.md
 msgid "**At most 256 profile files** are loaded in one program, since none is freed."
-msgstr ""
+msgstr "1 つのプログラムで読み込めるのは、**最大 256 個のプロファイルのファイル** です。どれも解放されないためです。"
 
 #: docs/profiles.md
 msgid "**A profile sets only the settings above**, never TLS, credentials, the host, the port, the path, `identifier_check` or `keep_unread_answer` ([what a profile never sets](1))."
-msgstr ""
+msgstr "**プロファイルが設定するのは、上の設定だけです**。TLS、認証情報、ホスト、ポート、パス、`identifier_check`、`keep_unread_answer` を設定することは決してありません（[プロファイルが決して設定しないもの](1)）。"
 
 #: docs/profiles.md
 msgid "Making a profile with the probe"
-msgstr ""
+msgstr "プローブを使ったプロファイルの作成"
 
 #: docs/profiles.md
 msgid "[`kmipkit-probe`](1) measures a server setting by setting and writes its profile, ready to load, with a report of every request. Nine of the eleven settings are measured without creating anything on the server; for the other two it creates objects of its own and destroys them, and with `--read-only` it skips those two. It comes with KMIPKit in every language, as a command and as a function. [Its guide](2) says how to install and run it, what it leaves on the server and how to read what it writes."
-msgstr ""
+msgstr "[`kmipkit-probe`](1) は、設定を 1 つずつサーバーで測定し、すぐに読み込めるプロファイルと、すべてのリクエストのレポートを書きます。11 の設定のうち 9 つは、サーバーに何も作らずに測定します。残りの 2 つでは、自身のオブジェクトを作り、それらを破棄します。`--read-only` を指定すると、その 2 つを省きます。すべての言語の KMIPKit に、コマンドと関数として付いています。[ガイド](2)に、インストールと実行の方法、サーバーに何を残すか、書いたものの読み方があります。"
 
 #: docs/profiles.md
 msgid "Every point where servers differ"
-msgstr ""
+msgstr "サーバーが異なるすべての点"
 
 #: docs/profiles.md
 msgid "Every place where the client makes a choice that a server may need made otherwise. \"Per call\" says whether a call can change it; what belongs to the connection, which all its calls share, cannot. The C names are the fields of `kmip_options` and `kmip_call` of the same name, with the constants `KMIP_<SETTING>_<VALUE>` (`KMIP_MASK_NAMES_NUMBER`)."
-msgstr ""
+msgstr "サーバーによっては別の選択が必要になる、クライアントが選択を行うすべての場所です。「呼び出しごと」は、呼び出しで変えられるかどうかを示します。すべての呼び出しが共有する、接続に属するものは変えられません。C の名前は、`kmip_options` と `kmip_call` の同じ名前のフィールドで、定数は `KMIP_<SETTING>_<VALUE>`（`KMIP_MASK_NAMES_NUMBER`）です。"
 
 #: docs/profiles.md
 msgid "How JSON and XML are written"
-msgstr ""
+msgstr "JSON と XML の書き方"
 
 #: docs/profiles.md
 msgid "The KMIP Profiles (2.1 §5.4 for XML, §5.5 for JSON) allow two forms of these; a server must read both. The default is the form of KMIP's own examples and test cases."
-msgstr ""
+msgstr "KMIP Profiles（2.1 の XML は §5.4、JSON は §5.5）は、これらに 2 つの形式を許しています。サーバーは両方を読み取らなければなりません。デフォルトは、KMIP 自身の例とテストケースの形式です。"
 
 #: docs/profiles.md
 msgid "Standard default"
-msgstr ""
+msgstr "標準のデフォルト"
 
 #: docs/profiles.md
 msgid "Example: the profile of Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "例: Cosmian KMS 5.30.0 のプロファイル"
 
 #: docs/profiles.md
 msgid "Tags of KMIP (§5.4.1.3, §5.5.1.3)"
-msgstr ""
+msgstr "KMIP のタグ（§5.4.1.3、§5.5.1.3）"
 
 #: docs/profiles.md
 msgid "by name: `\"ActivationDate\"`"
-msgstr ""
+msgstr "名前: `\"ActivationDate\"`"
 
 #: docs/profiles.md
 msgid "`tag_names`: `TagNames::Hexadecimal` writes `\"0x420001\"`, in XML `<TTLV tag=\"0x420001\" ...>`"
-msgstr ""
+msgstr "`tag_names`: `TagNames::Hexadecimal` は `\"0x420001\"`、XML では `<TTLV tag=\"0x420001\" ...>` と書く"
 
 #: docs/profiles.md
 msgid "Enumeration values (§5.4.1.6.7, §5.5.1.6.7)"
-msgstr ""
+msgstr "列挙型の値（§5.4.1.6.7、§5.5.1.6.7）"
 
 #: docs/profiles.md
 msgid "by name: `\"SymmetricKey\"`"
-msgstr ""
+msgstr "名前: `\"SymmetricKey\"`"
 
 #: docs/profiles.md
 msgid "`enumeration_names`: `EnumerationNames::Hexadecimal` writes `\"0x00000002\"`"
-msgstr ""
+msgstr "`enumeration_names`: `EnumerationNames::Hexadecimal` は `\"0x00000002\"` と書く"
 
 #: docs/profiles.md
 msgid "Masks (§5.4.1.6.4, §5.5.1.6.4)"
-msgstr ""
+msgstr "マスク（§5.4.1.6.4、§5.5.1.6.4）"
 
 #: docs/profiles.md
 msgid "the names of the bits: `\"Encrypt\\|Decrypt\"`, in XML `\"Encrypt Decrypt\"`"
-msgstr ""
+msgstr "ビットの名前: `\"Encrypt\\|Decrypt\"`、XML では `\"Encrypt Decrypt\"`"
 
 #: docs/profiles.md
 msgid "`mask_names`: `MaskNames::Number` writes `12`"
-msgstr ""
+msgstr "`mask_names`: `MaskNames::Number` は `12` と書く"
 
 #: docs/profiles.md
 msgid "A vendor's items (§5.4.1.3, §5.5.1.3: no name of their own)"
-msgstr ""
+msgstr "ベンダーのもの（§5.4.1.3、§5.5.1.3: 独自の名前なし）"
 
 #: docs/profiles.md
 msgid "hexadecimal"
-msgstr ""
+msgstr "16 進数"
 
 #: docs/profiles.md
 msgid "`extension_names`: `ExtensionNames::ByName` writes the names of the declared products"
-msgstr ""
+msgstr "`extension_names`: `ExtensionNames::ByName` は、宣言した製品の名前を書く"
 
 #: docs/profiles.md
 msgid "JSON: Integer, Long Integer, Interval, Date-Time Extended, Boolean (§5.5.1.6)"
-msgstr ""
+msgstr "JSON: Integer、Long Integer、Interval、Date-Time Extended、Boolean（§5.5.1.6）"
 
 #: docs/profiles.md
 msgid "JSON numbers and booleans: `10`, `true`"
-msgstr ""
+msgstr "JSON の数値と真偽値: `10`、`true`"
 
 #: docs/profiles.md
 msgid "`json_numbers`: `JsonNumbers::Hexadecimal` writes `\"0x0000000A\"`, `\"0x0000000000000001\"`"
-msgstr ""
+msgstr "`json_numbers`: `JsonNumbers::Hexadecimal` は `\"0x0000000A\"`、`\"0x0000000000000001\"` と書く"
 
 #: docs/profiles.md
 msgid "JSON: Date-Time (§5.5.1.6.11)"
-msgstr ""
+msgstr "JSON: Date-Time（§5.5.1.6.11）"
 
 #: docs/profiles.md
 msgid "ISO 8601 text in UTC"
-msgstr ""
+msgstr "UTC の ISO 8601 のテキスト"
 
 #: docs/profiles.md
 msgid "`json_date_times`: `JsonDateTimes::Hexadecimal` writes `\"0x000000003A505520\"`"
-msgstr ""
+msgstr "`json_date_times`: `JsonDateTimes::Hexadecimal` は `\"0x000000003A505520\"` と書く"
 
 #: docs/profiles.md
 msgid "The type of a structure (§5.4.1.4, §5.5.1.4: optional)"
-msgstr ""
+msgstr "構造体の型（§5.4.1.4、§5.5.1.4: 任意）"
 
 #: docs/profiles.md
 msgid "left out"
-msgstr ""
+msgstr "省略"
 
 #: docs/profiles.md
 msgid "`structure_types`: `StructureTypes::Written` writes `\"type\":\"Structure\"`, `type=\"Structure\"`"
-msgstr ""
+msgstr "`structure_types`: `StructureTypes::Written` は `\"type\":\"Structure\"`、`type=\"Structure\"` と書く"
 
 #: docs/profiles.md
 msgid "XML namespace (§5.4: \"if namespaces are required\")"
-msgstr ""
+msgstr "XML の名前空間（§5.4:「if namespaces are required」）"
 
 #: docs/profiles.md
 msgid "`xml_namespace`: `XmlNamespace::Written` puts the root element in `urn:oasis:tc:kmip:xmlns`"
-msgstr ""
+msgstr "`xml_namespace`: `XmlNamespace::Written` は、ルート要素を `urn:oasis:tc:kmip:xmlns` に入れる"
 
 #: docs/profiles.md
 msgid "What allows two forms and is not a setting, and why:"
-msgstr ""
+msgstr "2 つの形式が許されていて、設定ではないものと、その理由:"
 
 #: docs/profiles.md
 msgid "Written"
-msgstr ""
+msgstr "書き方"
 
 #: docs/profiles.md
 msgid "Why not a setting"
-msgstr ""
+msgstr "設定ではない理由"
 
 #: docs/profiles.md
 msgid "JSON: a Long Integer or Date-Time Extended beyond ±2^52"
-msgstr ""
+msgstr "JSON: ±2^52 を超える Long Integer または Date-Time Extended"
 
 #: docs/profiles.md
 msgid "a hexadecimal string"
-msgstr ""
+msgstr "16 進数の文字列"
 
 #: docs/profiles.md
 msgid "A JSON number cannot hold it exactly; the Profiles give the string for that case. With `JsonNumbers::Hexadecimal` every one is a string."
-msgstr ""
+msgstr "JSON の数値では正確に表せません。Profiles は、その場合の文字列を定めています。`JsonNumbers::Hexadecimal` を使うと、すべてが文字列になります。"
 
 #: docs/profiles.md
 msgid "JSON: Big Integer"
-msgstr ""
+msgstr "JSON: Big Integer"
 
 #: docs/profiles.md
 msgid "A JSON number cannot hold most of them exactly; the string is always valid."
-msgstr ""
+msgstr "JSON の数値では、ほとんどを正確に表せません。文字列は常に有効です。"
 
 #: docs/profiles.md
 msgid "JSON: an enumeration value as a JSON number"
-msgstr ""
+msgstr "JSON: JSON の数値としての列挙型の値"
 
 #: docs/profiles.md
 msgid "never: a name, or a hexadecimal string"
-msgstr ""
+msgstr "書かない: 名前、または 16 進数の文字列"
 
 #: docs/profiles.md
 msgid "The hexadecimal string is the form both encodings share, and every reader must read it."
-msgstr ""
+msgstr "16 進数の文字列は、両方のエンコーディングに共通の形式で、すべてのリーダーが読み取らなければなりません。"
 
 #: docs/profiles.md
 msgid "The `name` that may go with a tag in hexadecimal"
-msgstr ""
+msgstr "16 進数のタグに付けられる `name`"
 
 #: docs/profiles.md
 msgid "It repeats the tag; nothing reads it."
-msgstr ""
+msgstr "タグの繰り返しで、読み取るものはありません。"
 
 #: docs/profiles.md
 msgid "Hexadecimal digits"
-msgstr ""
+msgstr "16 進数の数字"
 
 #: docs/profiles.md
 msgid "upper case"
-msgstr ""
+msgstr "大文字"
 
 #: docs/profiles.md
 msgid "Both cases are KMIP's and every reader must read both."
-msgstr ""
+msgstr "KMIP ではどちらも有効で、すべてのリーダーが両方を読み取らなければなりません。"
 
 #: docs/profiles.md
 msgid "XML: Integer and the other numbers"
-msgstr ""
+msgstr "XML: Integer とほかの数値"
 
 #: docs/profiles.md
 msgid "decimal, as XML Schema says"
-msgstr ""
+msgstr "XML Schema が定める 10 進数"
 
 #: docs/profiles.md
 msgid "XML has one form."
-msgstr ""
+msgstr "XML の形式は 1 つです。"
 
 #: docs/profiles.md
 msgid "Spaces and line breaks"
-msgstr ""
+msgstr "空白と改行"
 
 #: docs/profiles.md
 msgid "none in JSON; one element per line in XML"
-msgstr ""
+msgstr "JSON ではなし、XML では 1 行に 1 要素"
 
 #: docs/profiles.md
 msgid "They mean nothing."
-msgstr ""
+msgstr "意味を持ちません。"
 
 #: docs/profiles.md
 msgid "How a response is read"
-msgstr ""
+msgstr "レスポンスの読み取り方"
 
 #: docs/profiles.md
 msgid "Whatever the settings say, every form the Profiles define is read."
-msgstr ""
+msgstr "設定にかかわらず、Profiles が定めるすべての形式を読み取ります。"
 
 #: docs/profiles.md
 msgid "A name of a tag or of a value that differs from KMIP's only in underscores or in upper and lower case (`SHA256` for `SHA_256`, `CertificateSubjectCn` for `CertificateSubjectCN`), and a hexadecimal number with fewer digits than its width (`0x0000008`, as in the Profiles' own example of a mask)"
-msgstr ""
+msgstr "アンダースコア、または大文字と小文字だけが KMIP のものと異なる、タグまたは値の名前（`SHA_256` に対する `SHA256`、`CertificateSubjectCN` に対する `CertificateSubjectCn`）と、幅より桁数の少ない 16 進数（Profiles 自身のマスクの例にある `0x0000008`）"
 
 #: docs/profiles.md
 msgid "read: neither can mean something else"
-msgstr ""
+msgstr "読み取る: どちらも、ほかの意味にはならない"
 
 #: docs/profiles.md
 msgid "`text_reading`: `TextReading::Strict` reads only the forms the Profiles define"
-msgstr ""
+msgstr "`text_reading`: `TextReading::Strict` は、Profiles が定める形式だけを読み取る"
 
 #: docs/profiles.md
 msgid "An attribute not as KMIP defines it (a Text String where KMIP says Byte String, an attribute of another version)"
-msgstr ""
+msgstr "KMIP の定義と異なる属性（KMIP が Byte String と定めるところの Text String、別のバージョンの属性）"
 
 #: docs/profiles.md
 msgid "the response fails: it is not KMIP"
-msgstr ""
+msgstr "レスポンスは失敗する: KMIP ではない"
 
 #: docs/profiles.md
 msgid "`unreadable_attributes`: `UnreadableAttributes::Keep` reads the rest and keeps those as they arrived, in `unread_attributes`; a raw send is never changed ([below](1))"
-msgstr ""
+msgstr "`unreadable_attributes`: `UnreadableAttributes::Keep` は、残りを読み取り、それらを届いたまま `unread_attributes` に保持する。生の送信が変わることは決してない（[下記](1)）"
 
 #: docs/profiles.md
 msgid "`Lenient` is on by default because it only reads more: no server that follows KMIP writes those forms, and reading them harms none ([decision 0022](1))."
-msgstr ""
+msgstr "`Lenient` がデフォルトで有効なのは、読み取るものが増えるだけだからです。KMIP に従うサーバーはそれらの形式を書かず、読み取っても、どのサーバーにも害はありません（[決定 0022](1)）。"
 
 #: docs/profiles.md
 msgid "Not a point where servers differ either: KMIP says it, and a server that follows KMIP never trips it. It is carried by the same levels so that a server known to differ can be told apart:"
-msgstr ""
+msgstr "これも、サーバーが異なる点ではありません。KMIP が定めていることで、KMIP に従うサーバーがこれに触れることは決してありません。異なると分かっているサーバーを区別できるように、同じレベルで指定します。"
 
 #: docs/profiles.md
 msgid "The response to an operation on one object (Get, Activate, Destroy, Encrypt...) names another object than its request did"
-msgstr ""
+msgstr "1 つのオブジェクトに対する操作（Get、Activate、Destroy、Encrypt など）のレスポンスが、リクエストとは別のオブジェクトを示す"
 
 #: docs/profiles.md
 msgid "the call fails with `Error::IdentifierMismatch` (kind `InvalidResponse`); in a batch, that request's result"
-msgstr ""
+msgstr "呼び出しは `Error::IdentifierMismatch`（種類 `InvalidResponse`）で失敗する。バッチでは、そのリクエストの結果"
 
 #: docs/profiles.md
 msgid "`identifier_check`: `IdentifierCheck::Off` does not compare"
-msgstr ""
+msgstr "`identifier_check`: `IdentifierCheck::Off` は比較しない"
 
 #: docs/profiles.md
 msgid "yes, and per batch"
-msgstr ""
+msgstr "はい、バッチごとにも"
 
 #: docs/profiles.md
 msgid "No profile sets it ([decision 0029](1))."
-msgstr ""
+msgstr "どのプロファイルも、これを設定しません（[決定 0029](1)）。"
 
 #: docs/profiles.md
 msgid "Seeing an answer that cannot be read"
-msgstr ""
+msgstr "読み取れないレスポンスを見る"
 
 #: docs/profiles.md
 msgid "Not a point where servers differ, but carried by the same levels, so that a call can ask for it alone:"
-msgstr ""
+msgstr "サーバーが異なる点ではありませんが、1 つの呼び出しだけで求められるように、同じレベルで指定します。"
 
 #: docs/profiles.md
 msgid "An answer that arrived whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP)"
-msgstr ""
+msgstr "全体が届いたが、読み取れないレスポンス（有効でない TTLV、KMIP ではない JSON または XML）"
 
 #: docs/profiles.md
 msgid "nothing of it is kept: the error says what is wrong and where"
-msgstr ""
+msgstr "何も保持しない: エラーが、何がどこで誤っているかを示す"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer(bytes)`: keeps its start, up to 1 MiB, for `Error::unread_answer` ([diagnostics](1))"
-msgstr ""
+msgstr "`keep_unread_answer(bytes)`: その先頭を 1 MiB まで保持し、`Error::unread_answer` で得られるようにする（[診断](1)）"
 
 #: docs/profiles.md
 msgid "**No profile sets it, and none can**: the reader of profiles refuses it, with why, both for a built-in profile (`cargo xtask codegen` fails) and for one loaded at run time. What it keeps can hold secrets, so keeping it is a decision of whoever diagnoses a server, never a property of the server ([decision 0024](1)). A raw send keeps it as any other call does, as the settings of the call or the connection say."
-msgstr ""
+msgstr "**どのプロファイルもこれを設定せず、設定できません**。プロファイルのリーダーが、理由を示して拒否します。組み込みのプロファイルでも（`cargo xtask codegen` が失敗します）、実行時に読み込むものでも同じです。保持するものにはシークレットが含まれることがあるので、保持するかどうかはサーバーを診断する人の決定で、サーバーの性質では決してありません（[決定 0024](1)）。生の送信は、ほかの呼び出しと同じように、呼び出しまたは接続の設定のとおりに保持します。"
 
 #: docs/profiles.md
 msgid "What a raw send gives"
-msgstr ""
+msgstr "生の送信が返すもの"
 
 #: docs/profiles.md
 msgid "A raw send (`Client::send_raw` in Rust, `kmip_send_raw` in C, `Client.sendRaw` in Java and Node.js, `Client.SendRaw` in C# and Go, `Client::send_raw` in C++, `Client.send_raw` in Python, and without waiting `aio::Client::send_raw` in Rust, `kmip_async_send_raw` in C, `AsyncPool.sendRaw` in Java and Node.js, `AsyncPool.SendRawAsync` in C#, `AsyncPool::send_raw` in C++, `AsyncPool.send_raw` in Python, `AsyncPool.SendRaw` and `AsyncPool.GoRaw` in Go) gives the payload of the response as the server sent it, for a server the library will not read. No setting rewrites it, whoever says it (the call, the connection, the pool or its profile):"
-msgstr ""
+msgstr "生の送信は、レスポンスのペイロードを、サーバーが送ったとおりに返します。ライブラリが読み取らないサーバーのためのものです。Rust では `Client::send_raw`、C では `kmip_send_raw`、Java と Node.js では `Client.sendRaw`、C# と Go では `Client.SendRaw`、C++ では `Client::send_raw`、Python では `Client.send_raw` です。待たないものは、Rust では `aio::Client::send_raw`、C では `kmip_async_send_raw`、Java と Node.js では `AsyncPool.sendRaw`、C# では `AsyncPool.SendRawAsync`、C++ では `AsyncPool::send_raw`、Python では `AsyncPool.send_raw`、Go では `AsyncPool.SendRaw` と `AsyncPool.GoRaw` です。誰が指定しても（呼び出し、接続、プール、そのプロファイル）、設定がペイロードを書き換えることはありません。"
 
 #: docs/profiles.md
 msgid "In a raw send"
-msgstr ""
+msgstr "生の送信では"
 
 #: docs/profiles.md
 msgid "does not apply: `Keep` sets nothing apart, and every attribute is where the server put it"
-msgstr ""
+msgstr "適用されない: `Keep` は何も別にせず、すべての属性は、サーバーが置いたところにある"
 
 #: docs/profiles.md
 msgid "applies: it says how JSON and XML are read into items, and `Strict` refuses a form the Profiles do not define"
-msgstr ""
+msgstr "適用される: JSON と XML をアイテムとしてどう読み取るかを示し、`Strict` は、Profiles が定めない形式を拒否する"
 
 #: docs/profiles.md
 msgid "The settings of how JSON and XML are written (`tag_names` to `xml_namespace`)"
-msgstr ""
+msgstr "JSON と XML の書き方の設定（`tag_names` から `xml_namespace` まで）"
 
 #: docs/profiles.md
 msgid "apply to the request, as in every call"
-msgstr ""
+msgstr "すべての呼び出しと同じように、リクエストに適用される"
 
 #: docs/profiles.md
 msgid "not a setting of a call: it is used only when the version is agreed"
-msgstr ""
+msgstr "呼び出しの設定ではない: バージョンを合意するときだけ使われる"
 
 #: docs/profiles.md
 msgid "applies: the payload is not changed, but one about another object than the request named fails as in any other call"
-msgstr ""
+msgstr "適用される: ペイロードは変わらないが、リクエストが指定したものとは別のオブジェクトについてのレスポンスは、ほかの呼び出しと同じように失敗する"
 
 #: docs/profiles.md
 msgid "applies: an answer the raw send cannot read either (JSON or XML that is not KMIP, TTLV that is not valid) is kept in the error as the call or the connection says"
-msgstr ""
+msgstr "適用される: 生の送信でも読み取れないレスポンス（KMIP ではない JSON または XML、有効でない TTLV）は、呼び出しまたは接続の指定のとおりに、エラーの中に保持される"
 
 #: docs/profiles.md
 msgid "So what a raw send gives differs from the message on the wire only by the decoding of its encoding: in TTLV it is the bytes the server sent, read as items; in JSON or XML, the items the text says. A text that does not say items of KMIP (a name KMIP does not define, a document that is not JSON or XML) fails in a raw send as in any other, with the same error (`the server's answer is not KMIP in JSON: ...`); `keep_unread_answer` keeps that answer in the error, and over TTLV, which has no names, a raw send of the same request shows what the server answered."
