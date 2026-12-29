@@ -8407,7 +8407,7 @@ msgstr "Самый простой пример"
 
 #: docs/envelope.md
 msgid "Seal a field and open it, in each language. The client is a connected client (or one taken from a pool), and `key` the *Unique Identifier* of the KMS key."
-msgstr ""
+msgstr "Запечатать поле и открыть его на каждом языке. Клиент — это подключённый клиент (или взятый из пула), а `key` — *Unique Identifier* ключа KMS."
 
 #: docs/envelope.md
 msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the envelope the identifier as the server gave it. The sealed data keeps only its text, so the program that opens it says the kind: with the key of the envelope, or with each older key that it accepts. An envelope that accepts any key takes the kind of its own."
@@ -9051,1171 +9051,1171 @@ msgstr "32 байта, выработанные из ключа данных ([�
 
 #: docs/envelope/format.md
 msgid "The first 12 bytes (magic to segment size) are the **bound part**: the additional data of the KMS's encryption of the data key."
-msgstr ""
+msgstr "Первые 12 байт (от сигнатуры до размера сегмента) — это **связанная часть**: дополнительные данные при шифровании ключа данных в KMS."
 
 #: docs/envelope/format.md
 msgid "The key part"
-msgstr ""
+msgstr "Часть с ключом"
 
 #: docs/envelope/format.md
 msgid "Size"
-msgstr ""
+msgstr "Размер"
 
 #: docs/envelope/format.md
 msgid "1: the data key encrypted by the KMS with *Encrypt*, AES-GCM. Another is refused."
-msgstr ""
+msgstr "1: ключ данных, зашифрованный KMS с помощью *Encrypt*, AES-GCM. Другое отклоняется."
 
 #: docs/envelope/format.md
 msgid "Identifier length, identifier"
-msgstr ""
+msgstr "Длина идентификатора, идентификатор"
 
 #: docs/envelope/format.md
 msgid "2, then that many"
-msgstr ""
+msgstr "2, затем столько, сколько указано"
 
 #: docs/envelope/format.md
 msgid "The *Unique Identifier* of the KMS key, 1 to 1024 bytes, UTF-8, without a zero byte."
-msgstr ""
+msgstr "*Unique Identifier* ключа KMS, от 1 до 1024 байт, UTF-8, без нулевого байта."
 
 #: docs/envelope/format.md
 msgid "IV length, IV"
-msgstr ""
+msgstr "Длина IV, IV"
 
 #: docs/envelope/format.md
 msgid "1, then that many"
-msgstr ""
+msgstr "1, затем столько, сколько указано"
 
 #: docs/envelope/format.md
 msgid "1 to 64 bytes: the *IV/Counter/Nonce* of the KMS's *Encrypt* (12 bytes, chosen by the client)."
-msgstr ""
+msgstr "От 1 до 64 байт: *IV/Counter/Nonce* для *Encrypt* в KMS (12 байт, выбирает клиент)."
 
 #: docs/envelope/format.md
 msgid "Tag length, tag"
-msgstr ""
+msgstr "Длина тега, тег"
 
 #: docs/envelope/format.md
 msgid "1, then 16"
-msgstr ""
+msgstr "1, затем 16"
 
 #: docs/envelope/format.md
 msgid "Always 16 bytes: its *Authenticated Encryption Tag*, whole. A shorter one is refused: a KMS may accept it, and it is easier to guess."
-msgstr ""
+msgstr "Всегда 16 байт: его *Authenticated Encryption Tag* целиком. Более короткий отклоняется: KMS может его принять, а угадать его проще."
 
 #: docs/envelope/format.md
 msgid "Wrapped key length, wrapped key"
-msgstr ""
+msgstr "Длина обёрнутого ключа, обёрнутый ключ"
 
 #: docs/envelope/format.md
 msgid "1 to 1024 bytes: the data key as the KMS encrypted it (32 bytes with GCM)."
-msgstr ""
+msgstr "От 1 до 1024 байт: ключ данных в том виде, в каком его зашифровал KMS (32 байта с GCM)."
 
 #: docs/envelope/format.md
 msgid "A length of zero or beyond its bound, and data that ends inside the header, are refused before the KMS is asked anything. A rewrap writes a new key part and leaves the fixed part and the payload as they are."
-msgstr ""
+msgstr "Нулевая длина или длина сверх предела, а также данные, которые заканчиваются внутри заголовка, отклоняются прежде, чем у KMS что-либо спросят. Переобёртывание записывает новую часть с ключом, а постоянную часть и полезную нагрузку оставляет как есть."
 
 #: docs/envelope/format.md
 msgid "The data key is wrapped by *Encrypt* with the KMS key, *Cryptographic Parameters* {AES, GCM}, the IV, and the bound part as *Authenticated Encryption Additional Data*; it is unwrapped by *Decrypt* with the same. The bound part and not the whole fixed part, so that a data key reused for several messages ([envelope.md](1)) needs one *Encrypt* only: the salt and the commitment differ from message to message. What ties the key part to its message is the commitment."
-msgstr ""
+msgstr "Ключ данных обёртывается через *Encrypt* ключом KMS, с *Cryptographic Parameters* {AES, GCM}, IV и связанной частью в качестве *Authenticated Encryption Additional Data*; развёртывается через *Decrypt* с тем же самым. Именно связанной частью, а не всей постоянной, чтобы ключу данных, который повторно используется для нескольких сообщений ([envelope.md](1)), хватало одного *Encrypt*: соль и обязательство у каждого сообщения свои. Часть с ключом привязывает к её сообщению обязательство."
 
 #: docs/envelope/format.md
 msgid "Keys"
-msgstr ""
+msgstr "Ключи"
 
 #: docs/envelope/format.md
 msgid "In suite 1. The data key is 32 random bytes from OpenSSL. Three values are derived from it with HKDF-SHA-256 (RFC 5869), the salt of the fixed part as salt, and as *info* the ASCII text"
-msgstr ""
+msgstr "В наборе 1. Ключ данных — это 32 случайных байта из OpenSSL. Из него с помощью HKDF-SHA-256 (RFC 5869) вырабатываются три значения: соль — это соль из постоянной части, а *info* — текст ASCII"
 
 #: docs/envelope/format.md
 msgid "Label"
-msgstr ""
+msgstr "Метка"
 
 #: docs/envelope/format.md
 msgid "Length"
-msgstr ""
+msgstr "Длина"
 
 #: docs/envelope/format.md
 msgid "The AES-256-GCM key of the segments."
-msgstr ""
+msgstr "Ключ AES-256-GCM для сегментов."
 
 #: docs/envelope/format.md
 msgid "Written in the fixed part."
-msgstr ""
+msgstr "Записывается в постоянную часть."
 
 #: docs/envelope/format.md
 msgid "The first 7 bytes of every nonce."
-msgstr ""
+msgstr "Первые 7 байт каждого nonce."
 
 #: docs/envelope/format.md
 msgid "Opening derives the commitment from the data key the KMS gave back and compares it with the fixed part's in constant time, before anything is decrypted: a key part taken from other data, or a data key that is not this data's, fails there. The commitment also makes the payload open with one data key only, which AES-GCM alone does not promise."
-msgstr ""
+msgstr "При открытии обязательство вырабатывается из ключа данных, который вернул KMS, и сравнивается с тем, что в постоянной части, за постоянное время и до расшифрования чего бы то ни было: часть с ключом, взятая из других данных, или ключ данных не от этих данных на этом месте дают ошибку. Кроме того, благодаря обязательству полезная нагрузка открывается только одним ключом данных, чего сам по себе AES-GCM не обещает."
 
 #: docs/envelope/format.md
 msgid "The payload: STREAM"
-msgstr ""
+msgstr "Полезная нагрузка: STREAM"
 
 #: docs/envelope/format.md
 msgid "In suite 1. The data is cut in segments of the segment size; the last has from 1 byte to the segment size, or is empty if the data is. A reader of suite 1 also accepts an empty last segment after full ones, although nothing that seals writes it: 1.x always did, and what it reads is read for ever. Suite 2 refuses it. Each segment is encrypted with AES-256-GCM:"
-msgstr ""
+msgstr "В наборе 1. Данные делятся на сегменты заданного размера; в последнем от 1 байта до размера сегмента, или он пуст, если пусты данные. Тот, кто читает набор 1, принимает и пустой последний сегмент после полных, хотя ничто из того, что запечатывает, его не записывает: 1.x принимал всегда, а то, что он читает, читается вечно. Набор 2 его отклоняет. Каждый сегмент шифруется с AES-256-GCM:"
 
 #: docs/envelope/format.md
 msgid "**key**: the payload key;"
-msgstr ""
+msgstr "**ключ**: ключ полезной нагрузки;"
 
 #: docs/envelope/format.md
 msgid "**nonce** (12 bytes): the nonce prefix (7), the number of the segment counting from 0 (4, big-endian), and 1 for the last segment or 0 for any other (1);"
-msgstr ""
+msgstr "**nonce** (12 байт): префикс nonce (7), номер сегмента, считая с 0 (4, big-endian), и 1 для последнего сегмента или 0 для любого другого (1);"
 
 #: docs/envelope/format.md
 msgid "**additional data**: the fixed part (76 bytes) followed by the SHA-256 of the context (32 bytes). The context itself is not stored;"
-msgstr ""
+msgstr "**дополнительные данные**: постоянная часть (76 байт), затем SHA-256 контекста (32 байта). Сам контекст не хранится;"
 
 #: docs/envelope/format.md
 msgid "**written**: the ciphertext, then its 16-byte tag."
-msgstr ""
+msgstr "**записывается**: шифртекст, затем его тег из 16 байт."
 
 #: docs/envelope/format.md
 msgid "So every segment but the last is `segment size + 16` bytes, and the last from 16 to that. What this refuses, and how:"
-msgstr ""
+msgstr "Поэтому каждый сегмент, кроме последнего, занимает `segment size + 16` байт, а последний — от 16 до этого числа. Что при этом отклоняется и как:"
 
 #: docs/envelope/format.md
 msgid "Change"
-msgstr ""
+msgstr "Изменение"
 
 #: docs/envelope/format.md
 msgid "Why it fails"
-msgstr ""
+msgstr "Почему не открывается"
 
 #: docs/envelope/format.md
 msgid "A bit of the payload, of the salt or of the commitment"
-msgstr ""
+msgstr "Бит полезной нагрузки, соли или обязательства"
 
 #: docs/envelope/format.md
 msgid "Its tag, or the commitment."
-msgstr ""
+msgstr "Его тег или обязательство."
 
 #: docs/envelope/format.md
 msgid "A bit of the bound part"
-msgstr ""
+msgstr "Бит связанной части"
 
 #: docs/envelope/format.md
 msgid "The KMS's tag (its additional data), or the format."
-msgstr ""
+msgstr "Тег от KMS (его дополнительные данные) или формат."
 
 #: docs/envelope/format.md
 msgid "The context"
-msgstr ""
+msgstr "Контекст"
 
 #: docs/envelope/format.md
 msgid "The SHA-256 of the context is in every segment's additional data."
-msgstr ""
+msgstr "SHA-256 контекста входит в дополнительные данные каждого сегмента."
 
 #: docs/envelope/format.md
 msgid "Data cut at a segment's edge"
-msgstr ""
+msgstr "Данные обрезаны по границе сегмента"
 
 #: docs/envelope/format.md
 msgid "The segment that is now last was sealed as not last."
-msgstr ""
+msgstr "Сегмент, который теперь последний, был запечатан как не последний."
 
 #: docs/envelope/format.md
 msgid "A segment lost, repeated or moved"
-msgstr ""
+msgstr "Сегмент потерян, повторён или перемещён"
 
 #: docs/envelope/format.md
 msgid "Its number is in its nonce."
-msgstr ""
+msgstr "Его номер входит в nonce."
 
 #: docs/envelope/format.md
 msgid "Bytes added after the end"
-msgstr ""
+msgstr "Байты, добавленные после конца"
 
 #: docs/envelope/format.md
 msgid "They become part of the last segment, whose tag fails."
-msgstr ""
+msgstr "Они становятся частью последнего сегмента, и его тег не сходится."
 
 #: docs/envelope/format.md
 msgid "No segment at all"
-msgstr ""
+msgstr "Нет ни одного сегмента"
 
 #: docs/envelope/format.md
 msgid "Every message has at least one, the last."
-msgstr ""
+msgstr "В каждом сообщении есть хотя бы один — последний."
 
 #: docs/envelope/format.md
 msgid "Another key part (another message's, another key)"
-msgstr ""
+msgstr "Другая часть с ключом (от другого сообщения, с другим ключом)"
 
 #: docs/envelope/format.md
 msgid "The commitment; or the envelope does not accept the key."
-msgstr ""
+msgstr "Обязательство; или конверт не принимает этот ключ."
 
 #: docs/envelope/format.md
 msgid "A message has at most 2^32 segments."
-msgstr ""
+msgstr "В сообщении не больше 2^32 сегментов."
 
 #: docs/envelope/format.md
 msgid "From 1.5.0 on. The fixed part and the key part are those above, with 2 in the byte of the suite. The keys and the payload are others."
-msgstr ""
+msgstr "Начиная с 1.5.0. Постоянная часть и часть с ключом такие же, как выше, с 2 в байте набора. Ключи и полезная нагрузка другие."
 
 #: docs/envelope/format.md
 msgid "**Keys.** Two values of 32 bytes are derived from the data key with KBKDF (NIST SP 800-108) in counter mode with HMAC-SHA-256, a counter of 32 bits before the rest and the length at the end. One block is enough, so each is"
-msgstr ""
+msgstr "**Ключи.** Из ключа данных с помощью KBKDF (NIST SP 800-108) в режиме счётчика с HMAC-SHA-256 вырабатываются два значения по 32 байта; счётчик занимает 32 бита и стоит перед остальным, а длина — в конце. Одного блока достаточно, поэтому каждое равно"
 
 #: docs/envelope/format.md
 msgid "**label**: the ASCII text `KMIPKit envelope payload key`, for the AES-256-GCM key of the segments, or `KMIPKit envelope key commitment`, for the commitment of the fixed part;"
-msgstr ""
+msgstr "**метка**: текст ASCII `KMIPKit envelope payload key` для ключа AES-256-GCM сегментов или `KMIPKit envelope key commitment` для обязательства в постоянной части;"
 
 #: docs/envelope/format.md
 msgid "**context**: the first 44 bytes of the fixed part, from the magic to the salt."
-msgstr ""
+msgstr "**контекст**: первые 44 байта постоянной части, от сигнатуры до соли."
 
 #: docs/envelope/format.md
 msgid "The commitment is compared in constant time before any segment is decrypted. There is no nonce prefix."
-msgstr ""
+msgstr "Обязательство сравнивается за постоянное время до расшифрования любого сегмента. Префикса nonce нет."
 
 #: docs/envelope/format.md
 msgid "**Payload.** Each segment is written as"
-msgstr ""
+msgstr "**Полезная нагрузка.** Каждый сегмент записывается так:"
 
 #: docs/envelope/format.md
 msgid "**nonce**: 96 random bits that OpenSSL makes inside its provider when it encrypts, and that the writer reads back. The writer never gives one;"
-msgstr ""
+msgstr "**nonce**: 96 случайных бит, которые OpenSSL создаёт внутри своего провайдера при шифровании и которые пишущая сторона считывает обратно. Сама она его никогда не задаёт;"
 
 #: docs/envelope/format.md
 msgid "**additional data**, 113 bytes:"
-msgstr ""
+msgstr "**дополнительные данные**, 113 байт:"
 
 #: docs/envelope/format.md
 msgid "SHA-256 of the context"
-msgstr ""
+msgstr "SHA-256 контекста"
 
 #: docs/envelope/format.md
 msgid "The number of the segment, from 0"
-msgstr ""
+msgstr "Номер сегмента, начиная с 0"
 
 #: docs/envelope/format.md
 msgid "1 for the last segment, 0 for any other"
-msgstr ""
+msgstr "1 для последнего сегмента, 0 для любого другого"
 
 #: docs/envelope/format.md
 msgid "**How the data is cut**, with S the segment size. There is one way only:"
-msgstr ""
+msgstr "**Как делятся данные**, где S — размер сегмента. Способ только один:"
 
 #: docs/envelope/format.md
 msgid "no data is one segment of 0 bytes;"
-msgstr ""
+msgstr "нет данных — один сегмент из 0 байт;"
 
 #: docs/envelope/format.md
 msgid "otherwise every segment but the last has exactly S bytes, and the last has 1 to S. Data that is a multiple of S ends in a full segment, not in an empty one;"
-msgstr ""
+msgstr "иначе в каждом сегменте, кроме последнего, ровно S байт, а в последнем — от 1 до S. Данные, кратные S, заканчиваются полным сегментом, а не пустым;"
 
 #: docs/envelope/format.md
 msgid "at most 2^32 segments."
-msgstr ""
+msgstr "не больше 2^32 сегментов."
 
 #: docs/envelope/format.md
 msgid "Bytes of data, S = 16"
-msgstr ""
+msgstr "Байт данных, S = 16"
 
 #: docs/envelope/format.md
 msgid "Segments"
-msgstr ""
+msgstr "Сегменты"
 
 #: docs/envelope/format.md
 msgid "Bytes of the payload"
-msgstr ""
+msgstr "Байт полезной нагрузки"
 
 #: docs/envelope/format.md
 msgid "**Reading.** The end mark and the number are not written: the reader counts, and finds which segment is the last."
-msgstr ""
+msgstr "**Чтение.** Метка конца и номер не записываются: читающая сторона считает сама и определяет, какой сегмент последний."
 
 #: docs/envelope/format.md
 msgid "It gathers S + 28 bytes, or less if the data ends there. A short read is not the end; an error of reading is an error, not the end."
-msgstr ""
+msgstr "Она набирает S + 28 байт или меньше, если данные на этом заканчиваются. Короткое чтение — ещё не конец; ошибка чтения — это ошибка, а не конец."
 
 #: docs/envelope/format.md
 msgid "It reads the next one before it decrypts this one. If there is none, this is the last."
-msgstr ""
+msgstr "Прежде чем расшифровать этот сегмент, она читает следующий. Если его нет, этот — последний."
 
 #: docs/envelope/format.md
 msgid "The end of what it is given is the end of the sealed data."
-msgstr ""
+msgstr "Конец того, что ей передано, — это конец запечатанных данных."
 
 #: docs/envelope/format.md
 msgid "A segment of less than 28 bytes, and an empty last segment that is not the only one, are refused, the second even if its tag is right."
-msgstr ""
+msgstr "Сегмент короче 28 байт и пустой последний сегмент, если он не единственный, отклоняются, причём второй — даже с правильным тегом."
 
 #: docs/envelope/format.md
 msgid "A failure at any point means that all that was given out before has to be thrown away."
-msgstr ""
+msgstr "Ошибка в любом месте означает, что всё выданное до неё нужно выбросить."
 
 #: docs/envelope/format.md
 msgid "A segment moved, repeated or lost"
-msgstr ""
+msgstr "Сегмент перемещён, повторён или потерян"
 
 #: docs/envelope/format.md
 msgid "The number the reader expects is not the one in its additional data."
-msgstr ""
+msgstr "Номер, которого ждёт читающая сторона, не тот, что в его дополнительных данных."
 
 #: docs/envelope/format.md
 msgid "The segment that is now last was sealed with the mark 0, and is read with 1."
-msgstr ""
+msgstr "Сегмент, который теперь последний, был запечатан с меткой 0, а читается с 1."
 
 #: docs/envelope/format.md
 msgid "Data cut inside a segment"
-msgstr ""
+msgstr "Данные обрезаны внутри сегмента"
 
 #: docs/envelope/format.md
 msgid "Its tag, or it is shorter than 28 bytes."
-msgstr ""
+msgstr "Его тег, или он короче 28 байт."
 
 #: docs/envelope/format.md
 msgid "The segment sealed as last is read as not last, or its tag fails."
-msgstr ""
+msgstr "Сегмент, запечатанный как последний, читается как не последний, или его тег не сходится."
 
 #: docs/envelope/format.md
 msgid "A nonce changed, or two exchanged"
-msgstr ""
+msgstr "Nonce изменён, или два переставлены"
 
 #: docs/envelope/format.md
 msgid "The tag. A nonce is not a secret."
-msgstr ""
+msgstr "Тег. Nonce — не секрет."
 
 #: docs/envelope/format.md
 msgid "A segment of other sealed data, also with the same data key and context"
-msgstr ""
+msgstr "Сегмент из других запечатанных данных, даже с тем же ключом данных и контекстом"
 
 #: docs/envelope/format.md
 msgid "Another salt: another key, and another fixed part."
-msgstr ""
+msgstr "Другая соль: другой ключ и другая постоянная часть."
 
 #: docs/envelope/format.md
 msgid "The suite byte changed"
-msgstr ""
+msgstr "Байт набора изменён"
 
 #: docs/envelope/format.md
 msgid "The KMS's tag, and the commitment."
-msgstr ""
+msgstr "Тег от KMS и обязательство."
 
 #: docs/envelope/format.md
 msgid "Test vectors"
-msgstr ""
+msgstr "Тестовые векторы"
 
 #: docs/envelope/format.md
 msgid "[`vectors/`](1) holds sealed data with its data key, salt, context and plaintext, written by the test `write_vectors` of `crates/kmipkit/src/envelope.rs` with fixed salts and keys, so that they are the same each time:"
-msgstr ""
+msgstr "В [`vectors/`](1) лежат запечатанные данные вместе с их ключом данных, солью, контекстом и открытым текстом; их записывает тест `write_vectors` из `crates/kmipkit/src/envelope.rs` с постоянными солями и ключами, чтобы каждый раз они были одинаковыми:"
 
 #: docs/envelope/format.md
 msgid "`valid <file> <segment size> <data key> <salt> <context> <plaintext>` (hexadecimal; `-` is empty): data of 0, 1, 15, 16, 17, 48 and 52 bytes in segments of 16, and 52 bytes in segments of 64 KiB. Their KMS key is `vector-kms-key`, and their key part has a stand-in IV, tag and wrapped key: the data key is given instead."
-msgstr ""
+msgstr "`valid <file> <segment size> <data key> <salt> <context> <plaintext>` (в шестнадцатеричном виде; `-` означает пустое значение): данные из 0, 1, 15, 16, 17, 48 и 52 байт в сегментах по 16 и 52 байта в сегментах по 64 KiB. Их ключ KMS — `vector-kms-key`, а в части с ключом стоят подставные IV, тег и обёрнутый ключ: вместо них дан ключ данных."
 
 #: docs/envelope/format.md
 msgid "`invalid <file> <what>`: a magic, a version, a suite, flags, a segment size, a method, an identifier length, an identifier with a zero byte or a tag length that are refused, a header cut short, and a header with no payload."
-msgstr ""
+msgstr "`invalid <file> <what>`: сигнатура, версия, набор, флаги, размер сегмента, способ, длина идентификатора, идентификатор с нулевым байтом или длина тега, которые отклоняются, обрезанный заголовок и заголовок без полезной нагрузки."
 
 #: docs/envelope/format.md
 msgid "The vectors of suite 2 are in [`vectors/suite-2/`](1), written by the same test with fixed keys, salts and nonces. Their key part is real: the data key is encrypted with the KMS key of the first line, so a server that has it opens them."
-msgstr ""
+msgstr "Векторы набора 2 лежат в [`vectors/suite-2/`](1); их записывает тот же тест с постоянными ключами, солями и nonce. Часть с ключом у них настоящая: ключ данных зашифрован ключом KMS из первой строки, поэтому сервер, у которого он есть, их открывает."
 
 #: docs/envelope/format.md
 msgid "`kms-key <identifier> <key>`: that KMS key, AES of 256 bits. It is not a secret;"
-msgstr ""
+msgstr "`kms-key <identifier> <key>`: этот ключ KMS, AES на 256 бит. Он не секретный;"
 
 #: docs/envelope/format.md
 msgid "`valid <file> <segment size> <data key> <salt> <context> <plaintext>`: as above. Data of the lengths of the table, in segments of 16, and more in segments of another size;"
-msgstr ""
+msgstr "`valid <file> <segment size> <data key> <salt> <context> <plaintext>`: как выше. Данные с длинами из таблицы, в сегментах по 16, и ещё несколько с сегментами другого размера;"
 
 #: docs/envelope/format.md
 msgid "`changed <file> <context> <what>`: sealed data with a change that only opening finds: a segment moved, lost, repeated, cut, or of other data, a changed nonce, end mark, tag, suite or salt;"
-msgstr ""
+msgstr "`changed <file> <context> <what>`: запечатанные данные с изменением, которое обнаруживается только при открытии: сегмент перемещён, потерян, повторён, обрезан или взят из других данных, изменены nonce, метка конца, тег, набор или соль;"
 
 #: docs/envelope/format.md
 msgid "`invalid <file> <context> <what>`: a payload that cannot be cut as the format says, which `info` refuses too. The context is the right one: it is not why opening fails."
-msgstr ""
+msgstr "`invalid <file> <context> <what>`: полезная нагрузка, которую нельзя разделить так, как говорит формат; её отклоняет и `info`. Контекст правильный: данные не открываются не из-за него."
 
 #: docs/envelope/format.md
 msgid "The tests of every language open them against a test server that has that KMS key: the valid ones give their data, and the others fail with the kind `Integrity`. OpenSSL makes the nonces of suite 2, so sealing does not give the same bytes twice."
-msgstr ""
+msgstr "Тесты каждого языка открывают их с тестовым сервером, у которого есть этот ключ KMS: действительные отдают свои данные, а остальные завершаются ошибкой вида `Integrity`. Nonce для набора 2 создаёт OpenSSL, поэтому запечатывание не даёт дважды одних и тех же байтов."
 
 #: docs/envelope/format.md
 msgid "In suite 1, the Rust tests seal each valid vector again from its data key and salt and get the same bytes, and open it; the tests of every language read each file's `info` and check what it says, and that the invalid ones are refused with the kind `Integrity`."
-msgstr ""
+msgstr "Для набора 1 тесты Rust заново запечатывают каждый действительный вектор с его ключом данных и солью, получают те же байты и открывают его; тесты каждого языка читают `info` каждого файла и проверяют, что там сказано и что недопустимые отклоняются с видом `Integrity`."
 
 #: docs/field-encryption.md
 msgid "Encrypted columns of a database"
-msgstr ""
+msgstr "Зашифрованные столбцы базы данных"
 
 #: docs/field-encryption.md
 msgid "From 1.2.0 on. Mark a column in the program: it is sealed when it is written and opened when it is read, and the database, its backups and its administrators see only sealed bytes. It is the [envelope](1) put where each language's database library converts values, with the envelope and the pool the program already has."
-msgstr ""
+msgstr "Начиная с 1.2.0. Пометьте столбец в программе: он запечатывается при записи и открывается при чтении, а база данных, её резервные копии и администраторы видят только запечатанные байты. Это [конверт](1), поставленный там, где библиотека базы данных каждого языка преобразует значения, с тем конвертом и пулом, которые у программы уже есть."
 
 #: docs/field-encryption.md
 msgid "What it plugs into"
-msgstr ""
+msgstr "К чему подключается"
 
 #: docs/field-encryption.md
 msgid "In"
-msgstr ""
+msgstr "Где находится"
 
 #: docs/field-encryption.md
 msgid "JPA: an `AttributeConverter` for `String` and `byte[]`"
-msgstr ""
+msgstr "JPA: `AttributeConverter` для `String` и `byte[]`"
 
 #: docs/field-encryption.md
 msgid "the [Spring Boot starter](1), usable without Spring"
-msgstr ""
+msgstr "[Стартер Spring Boot](1), которым можно пользоваться и без Spring"
 
 #: docs/field-encryption.md
 msgid "Entity Framework Core: `.IsEncryptedWithKmip(...)`"
-msgstr ""
+msgstr "Entity Framework Core: `.IsEncryptedWithKmip(...)`"
 
 #: docs/field-encryption.md
 msgid "SQLAlchemy: the types `EncryptedString` and `EncryptedBytes`"
-msgstr ""
+msgstr "SQLAlchemy: типы `EncryptedString` и `EncryptedBytes`"
 
 #: docs/field-encryption.md
 msgid "`database/sql`: `sqlfield.Column`, with any driver"
-msgstr ""
+msgstr "`database/sql`: `sqlfield.Column` с любым драйвером"
 
 #: docs/field-encryption.md
 msgid "the module, package `sqlfield`"
-msgstr ""
+msgstr "модуль, пакет `sqlfield`"
 
 #: docs/field-encryption.md
 msgid "Any library: the classes `EncryptedString` and `EncryptedBytes`, whose `seal` and `open` are awaited around the query"
-msgstr ""
+msgstr "Любая библиотека: классы `EncryptedString` и `EncryptedBytes`, методы `seal` и `open` которых ожидаются с await вокруг запроса"
 
 #: docs/field-encryption.md
 msgid "the package `kmipkit`"
-msgstr ""
+msgstr "пакет `kmipkit`"
 
 #: docs/field-encryption.md
 msgid "[Rust](1), [C](2), [C++](3)"
-msgstr ""
+msgstr "[Rust](1), [C](2), [C++](3)"
 
 #: docs/field-encryption.md
 msgid "Nothing: a few lines around `seal` and `open`"
-msgstr ""
+msgstr "Ни к чему: несколько строк вокруг `seal` и `open`"
 
 #: docs/field-encryption.md
 msgid "the page shows them"
-msgstr ""
+msgstr "показаны на странице"
 
 #: docs/field-encryption.md
 msgid "None adds a dependency to a program that does not use it. Why it is made so: [decision 0049](1)."
-msgstr ""
+msgstr "Ни один не добавляет зависимостей программе, которая его не использует. Почему это сделано так: [решение 0049](1)."
 
 #: docs/field-encryption.md
 msgid "The context: which column a value belongs to"
-msgstr ""
+msgstr "Контекст: какому столбцу принадлежит значение"
 
 #: docs/field-encryption.md
 msgid "Each column is given a context, by custom `table.column`: `customers.iban`. It is not stored. A value copied to a column with another context does not open there: the read fails with the kind `Integrity`."
-msgstr ""
+msgstr "Каждому столбцу задаётся контекст, обычно `table.column`: `customers.iban`. Он не хранится. Значение, скопированное в столбец с другим контекстом, там не открывается: чтение завершается ошибкой вида `Integrity`."
 
 #: docs/field-encryption.md
 msgid "**Choose it once.** What was sealed under a context opens only under it. Renaming the table or the column later is fine, as long as the context in the program stays as it was."
-msgstr ""
+msgstr "**Выберите его один раз.** То, что запечатано с одним контекстом, открывается только с ним. Позже таблицу или столбец можно переименовать, если контекст в программе останется прежним."
 
 #: docs/field-encryption.md
 msgid "**It does not name the row.** A JPA, EF Core or SQLAlchemy converter is not told which row it converts for, so who can write to the database can copy the sealed IBAN of one customer to another, and it opens. Where that matters, put the row's key in the context too (`customers.iban.42`): in Go with a `Column` for each row, in the other languages with the envelope directly, before the value reaches the ORM."
-msgstr ""
+msgstr "**Он не называет строку.** Преобразователю JPA, EF Core или SQLAlchemy не сообщают, для какой строки он преобразует, поэтому тот, кто может писать в базу данных, может скопировать запечатанный IBAN одного клиента другому, и он откроется. Там, где это важно, включите в контекст и ключ строки (`customers.iban.42`): в Go — с отдельным `Column` для каждой строки, в остальных языках — напрямую с конвертом, прежде чем значение попадёт в ORM."
 
 #: docs/field-encryption.md
 msgid "What is stored"
-msgstr ""
+msgstr "Что хранится"
 
 #: docs/field-encryption.md
 msgid "In the program"
-msgstr ""
+msgstr "В программе"
 
 #: docs/field-encryption.md
 msgid "In the column"
-msgstr ""
+msgstr "В столбце"
 
 #: docs/field-encryption.md
 msgid "The sealed bytes in base64: a text column (`TEXT`, `VARCHAR`)"
-msgstr ""
+msgstr "Запечатанные байты в base64: текстовый столбец (`TEXT`, `VARCHAR`)"
 
 #: docs/field-encryption.md
 msgid "4/3 of the value's UTF-8 bytes plus about 200: an IBAN takes about 300 characters"
-msgstr ""
+msgstr "4/3 от числа байт значения в UTF-8 и ещё около 200: IBAN занимает около 300 символов"
 
 #: docs/field-encryption.md
 msgid "The sealed bytes: a binary column (`BYTEA`, `VARBINARY`, `BLOB`)"
-msgstr ""
+msgstr "Запечатанные байты: двоичный столбец (`BYTEA`, `VARBINARY`, `BLOB`)"
 
 #: docs/field-encryption.md
 msgid "The value plus about 200 bytes (more if the KMS key's identifier is longer than a UUID)"
-msgstr ""
+msgstr "Значение и ещё около 200 байт (больше, если идентификатор ключа KMS длиннее UUID)"
 
 #: docs/field-encryption.md
 msgid "Make the column long enough: a value cut short by the database never opens again."
-msgstr ""
+msgstr "Сделайте столбец достаточно длинным: значение, которое обрезала база данных, больше никогда не откроется."
 
 #: docs/field-encryption.md
 msgid "**NULL is not sealed**: the database shows which rows have no value. An empty text is sealed as any other."
-msgstr ""
+msgstr "**NULL не запечатывается**: по базе данных видно, в каких строках нет значения. Пустой текст запечатывается как любой другой."
 
 #: docs/field-encryption.md
 msgid "An envelope that seals with [suite 2](1) (from 1.5.0 on) takes 12 bytes more for a value of up to 64 KiB: 16 characters in base64."
-msgstr ""
+msgstr "Конверт, который запечатывает с [набором 2](1) (начиная с 1.5.0), занимает на 12 байт больше для значения до 64 KiB: 16 символов в base64."
 
 #: docs/field-encryption.md
 msgid "The length of a sealed value tells the length of the value."
-msgstr ""
+msgstr "По длине запечатанного значения видна длина самого значения."
 
 #: docs/field-encryption.md
 msgid "The five languages store the same: what a Java service wrote, a Go one reads, with the same context and KMS key."
-msgstr ""
+msgstr "Все пять языков хранят одно и то же: то, что записал сервис на Java, читает сервис на Go, с тем же контекстом и ключом KMS."
 
 #: docs/field-encryption.md
 msgid "**A text is Unicode, sealed as UTF-8.** What UTF-8 cannot hold (half a surrogate pair in Java, C#, Python and Node.js, a Go string of other bytes) is refused with an error in the five languages, before the KMS is called. Nothing is replaced in silence. Seal other bytes as bytes."
-msgstr ""
+msgstr "**Текст — это Unicode, который запечатывается как UTF-8.** То, чего UTF-8 не вмещает (половина суррогатной пары в Java, C#, Python и Node.js, строка Go из других байтов), на всех пяти языках отклоняется с ошибкой до обращения к KMS. Ничего не заменяется молча. Другие байты запечатывайте как байты."
 
 #: docs/field-encryption.md
 msgid "No search, no order, no unique"
-msgstr ""
+msgstr "Ни поиска, ни сортировки, ни уникальности"
 
 #: docs/field-encryption.md
 msgid "Two sealings of the same value are different bytes, on purpose: equal values would otherwise be seen as equal. So the database cannot compare them. A query such as `WHERE iban = ?` seals the parameter again and **finds nothing, without an error**; `ORDER BY`, `LIKE`, joins, unique constraints and indexes on the column are of no use either. Find the row by another column. There is no deterministic mode."
-msgstr ""
+msgstr "Одно и то же значение, запечатанное дважды, — это разные байты, и так задумано: иначе было бы видно, что равные значения равны. Поэтому база данных не может их сравнивать. Запрос вроде `WHERE iban = ?` запечатывает параметр заново и **ничего не находит, без ошибки**; `ORDER BY`, `LIKE`, соединения таблиц, ограничения уникальности и индексы по такому столбцу тоже бесполезны. Ищите строку по другому столбцу. Детерминированного режима нет."
 
 #: docs/field-encryption.md
 msgid "**To find a row by the exact value**, from 1.3.0 on, give the column a second one with a keyed fingerprint of the value: a [blind index](1). It shows which rows have equal values, so it is not for every column: that page starts with what it reveals."
-msgstr ""
+msgstr "**Чтобы найти строку по точному значению**, начиная с 1.3.0 можно дать столбцу второй, с отпечатком значения, вычисленным с ключом: [слепой индекс](1). Он показывает, у каких строк значения равны, поэтому подходит не каждому столбцу: та страница начинается с того, что он раскрывает."
 
 #: docs/field-encryption.md
 msgid "How many calls to the KMS"
-msgstr ""
+msgstr "Сколько вызовов KMS"
 
 #: docs/field-encryption.md
 msgid "One *Encrypt* for each value written and one *Decrypt* for each value read: a list of 100 customers is 100 calls. For more than a few, let the envelope [reuse a data key and cache the opened ones](1); each page shows it. A revoked KMS key then still works for the time you give it, and rewrapped values are one call each again, the first time. Select the encrypted column only where it is needed, and remember that with the KMS out of reach those columns are neither written nor read."
-msgstr ""
+msgstr "Один *Encrypt* на каждое записанное значение и один *Decrypt* на каждое прочитанное: список из 100 клиентов — это 100 вызовов. Если их больше нескольких, позвольте конверту [повторно использовать ключ данных и хранить открытые](1); на каждой странице это показано. Тогда отозванный ключ KMS ещё работает в течение заданного вами времени, а переобёрнутые значения в первый раз снова стоят по вызову каждое. Выбирайте зашифрованный столбец только там, где он нужен, и помните, что, когда KMS недоступен, такие столбцы нельзя ни записать, ни прочитать."
 
 #: docs/field-encryption.md
 msgid "Encrypting a column that already has data"
-msgstr ""
+msgstr "Шифрование столбца, в котором уже есть данные"
 
 #: docs/field-encryption.md
 msgid "The converters open everything they read: a value in clear fails as not sealed data. Add a new column, copy each value to it through the program (which seals it), and drop the old one when every row is copied. The old values stay in the backups made before."
-msgstr ""
+msgstr "Преобразователи открывают всё, что читают: значение в открытом виде даёт ошибку, потому что это не запечатанные данные. Добавьте новый столбец, скопируйте в него каждое значение через программу (которая его запечатает) и удалите старый, когда скопированы все строки. В резервных копиях, сделанных раньше, старые значения остаются."
 
 #: docs/field-encryption.md
 msgid "[As for any sealed data](1): the envelope gets the new key and accepts the old one, so new values are sealed with the new key and old ones still open. Then move the stored values, whose data is not decrypted nor their context needed. For each row:"
-msgstr ""
+msgstr "[Как для любых запечатанных данных](1): конверт получает новый ключ и принимает старый, поэтому новые значения запечатываются новым ключом, а старые по-прежнему открываются. Затем перенесите сохранённые значения: данные при этом не расшифровываются, и контекст не нужен. Для каждой строки:"
 
 #: docs/field-encryption.md
 msgid "Read the column as it is stored, without the converter (decode the base64 of a text column)."
-msgstr ""
+msgstr "Прочитайте столбец таким, каким он хранится, без преобразователя (для текстового столбца декодируйте base64)."
 
 #: docs/field-encryption.md
 msgid "Skip it if `info` says it is already under the new key. This is why the walk can stop and start again."
-msgstr ""
+msgstr "Пропустите его, если `info` говорит, что он уже под новым ключом. Поэтому обход можно остановить и начать снова."
 
 #: docs/field-encryption.md
 msgid "`rewrap` it, and write it back **only if the column still holds what was read**: `UPDATE customers SET iban = :new WHERE id = :id AND iban = :old`. A value the program wrote meanwhile is then not overwritten; if an older copy of the program sealed it with the old key, the next walk finds it."
-msgstr ""
+msgstr "Выполните для него `rewrap` и запишите обратно, **только если в столбце всё ещё то, что было прочитано**: `UPDATE customers SET iban = :new WHERE id = :id AND iban = :old`. Тогда значение, которое программа тем временем записала, не будет затёрто; если более старый экземпляр программы запечатал его старым ключом, его найдёт следующий обход."
 
 #: docs/field-encryption.md
 msgid "Walk the table in batches by its primary key, with no transaction open while the KMS answers (it would keep the rows locked), and stop accepting the old key when a walk finds nothing to move. Java, C#, Python, Go and Node.js show the code in their page."
-msgstr ""
+msgstr "Обходите таблицу частями по первичному ключу, без открытой транзакции, пока отвечает KMS (она держала бы строки заблокированными), и перестаньте принимать старый ключ, когда обходу больше нечего переносить. Для Java, C#, Python, Go и Node.js код есть на их странице."
 
 #: docs/field-encryption.md
 msgid "The value was changed or comes from another column, or it is not sealed data"
-msgstr ""
+msgstr "Значение изменено, взято из другого столбца или это не запечатанные данные"
 
 #: docs/field-encryption.md
 msgid "It is under a KMS key the envelope does not accept"
-msgstr ""
+msgstr "Оно под ключом KMS, который конверт не принимает"
 
 #: docs/field-encryption.md
 msgid "The KMS refused, or cannot be reached"
-msgstr ""
+msgstr "KMS отказал или недоступен"
 
 #: docs/field-encryption.md
 msgid "No error of the adapters has the clear value, or a part of it, in the five languages. One of the KMS or of the pool is KMIPKit's own, and in Go it also says the column. A text that is not valid Unicode, when it is written or when what was sealed is read, is an error with the column and nothing of the text."
-msgstr ""
+msgstr "Ни в одной ошибке адаптеров нет открытого значения или его части, на всех пяти языках. Ошибка от KMS или от пула — собственная ошибка KMIPKit, а в Go она называет ещё и столбец. Текст, который не является допустимым Unicode, при записи или при чтении запечатанного, даёт ошибку с именем столбца и без самого текста."
 
 #: docs/field-encryption.md
 msgid "A text column whose content is not base64 fails without a request to the KMS: `IllegalArgumentException` in Java, `FormatException` in C#, `binascii.Error` in Python, `RangeError` in Node.js and an error in Go. An ORM may wrap any of these in an exception of its own: look at its cause."
-msgstr ""
+msgstr "Для текстового столбца, содержимое которого не base64, ошибка возникает без запроса к KMS: `IllegalArgumentException` в Java, `FormatException` в C#, `binascii.Error` в Python, `RangeError` в Node.js и ошибка в Go. ORM может обернуть любую из них в собственное исключение: смотрите на его причину."
 
 #: docs/blind-index.md
 msgid "Searching an encrypted column by its exact value"
-msgstr ""
+msgstr "Поиск в зашифрованном столбце по точному значению"
 
 #: docs/blind-index.md
 msgid "From 1.3.0 on. A query by an [encrypted column](1) finds nothing, because each sealing of a value is different. A *blind index* is a second column beside it, with a **fingerprint** of the value: a keyed hash (HMAC-SHA-256) that is always the same for the same value. The program stores it when it writes the value, and looks for it in its queries:"
-msgstr ""
+msgstr "Начиная с 1.3.0. Запрос по [зашифрованному столбцу](1) ничего не находит, потому что запечатанное значение каждый раз другое. *Слепой индекс* — это второй столбец рядом, с **отпечатком** значения: хешем с ключом (HMAC-SHA-256), который для одного и того же значения всегда одинаков. Программа сохраняет его, когда записывает значение, и ищет по нему в своих запросах:"
 
 #: docs/blind-index.md
 msgid "The fingerprint does not give the value back, and without its key nobody can compute the one of a guess. **But it is not encryption: read the next part before you use it.**"
-msgstr ""
+msgstr "По отпечатку значение не восстановить, и без его ключа никто не может вычислить отпечаток для догадки. **Но это не шифрование: прочитайте следующую часть, прежде чем его использовать.**"
 
 #: docs/blind-index.md
 msgid "How a column gets one"
-msgstr ""
+msgstr "Как добавить его столбцу"
 
 #: docs/blind-index.md
 msgid "[Java, JPA](1)"
-msgstr ""
+msgstr "[Java, JPA](1)"
 
 #: docs/blind-index.md
 msgid "`KmipFieldEncryption.index(\"customers.iban\").fingerprint(...)` in a callback of the entity"
-msgstr ""
+msgstr "`KmipFieldEncryption.index(\"customers.iban\").fingerprint(...)` в колбэке сущности"
 
 #: docs/blind-index.md
 msgid "[C#, Entity Framework Core](1)"
-msgstr ""
+msgstr "[C#, Entity Framework Core](1)"
 
 #: docs/blind-index.md
 msgid "[Python, SQLAlchemy](1)"
-msgstr ""
+msgstr "[Python, SQLAlchemy](1)"
 
 #: docs/blind-index.md
 msgid "[Go, `database/sql`](1)"
-msgstr ""
+msgstr "[Go, `database/sql`](1)"
 
 #: docs/blind-index.md
 msgid "`ibans.fingerprint(...)` beside `iban.seal(...)`, in the query: there is no adapter"
-msgstr ""
+msgstr "`ibans.fingerprint(...)` рядом с `iban.seal(...)`, в запросе: адаптера нет"
 
 #: docs/blind-index.md
 msgid "[Rust](1), [C](2), [C++](3), and each language without its adapter"
-msgstr ""
+msgstr "[Rust](1), [C](2), [C++](3) и любой язык без его адаптера"
 
 #: docs/blind-index.md
 msgid "`BlindIndex`: a fingerprint of bytes"
-msgstr ""
+msgstr "`BlindIndex`: отпечаток байтов"
 
 #: docs/blind-index.md
 msgid "Why it is made so: [decision 0056](1)."
-msgstr ""
+msgstr "Почему это сделано так: [решение 0056](1)."
 
 #: docs/blind-index.md
 msgid "What it reveals"
-msgstr ""
+msgstr "Что он раскрывает"
 
 #: docs/blind-index.md
 msgid "**Equal values are seen as equal.** Whoever can read the table (an administrator, a stolen backup) sees which rows have the same value and how many times each value appears, without any key."
-msgstr ""
+msgstr "**Видно, что равные значения равны.** Любой, кто может читать таблицу (администратор, украденная резервная копия), без всякого ключа видит, в каких строках одинаковое значение и сколько раз встречается каждое."
 
 #: docs/blind-index.md
 msgid "Who"
-msgstr ""
+msgstr "Кто"
 
 #: docs/blind-index.md
 msgid "What they learn"
-msgstr ""
+msgstr "Что узнаёт"
 
 #: docs/blind-index.md
 msgid "**Has the table**"
-msgstr ""
+msgstr "**Имеет таблицу**"
 
 #: docs/blind-index.md
 msgid "Which rows share a value, and how often each value appears. If they know how often each real value is expected (surnames, cities, diagnoses), they match the two lists and **learn values**. The other columns of the rows help them."
-msgstr ""
+msgstr "В каких строках одинаковое значение и как часто встречается каждое. Зная, с какой частотой ожидается каждое настоящее значение (фамилии, города, диагнозы), он сопоставляет два списка и **узнаёт значения**. Ему помогают остальные столбцы строк."
 
 #: docs/blind-index.md
 msgid "**Has the table and can write through your program** (signs up, edits a profile)"
-msgstr ""
+msgstr "**Имеет таблицу и может записывать через вашу программу** (регистрируется, редактирует профиль)"
 
 #: docs/blind-index.md
 msgid "They write a guess, look at its fingerprint and find who else has it. One guess each time, no key needed."
-msgstr ""
+msgstr "Записывает догадку, смотрит на её отпечаток и находит, у кого ещё он такой. По одной догадке за раз, ключ не нужен."
 
 #: docs/blind-index.md
 msgid "**Has the table and the key of the fingerprints** (took it from the memory of the program, or may use the KMS key)"
-msgstr ""
+msgstr "**Имеет таблицу и ключ отпечатков** (взял его из памяти программы или может использовать ключ KMS)"
 
 #: docs/blind-index.md
 msgid "They try every possible value, millions each second. All the phone numbers of a country take minutes; so do dates of birth, postcodes and most document numbers. With the KMS key they can open the column itself, so this adds nothing; with the key of the fingerprints alone, it does."
-msgstr ""
+msgstr "Перебирает все возможные значения, миллионы в секунду. Все телефонные номера страны занимают минуты; так же с датами рождения, почтовыми индексами и большинством номеров документов. С ключом KMS он может открыть сам столбец, поэтому это ничего не добавляет; с одним только ключом отпечатков — добавляет."
 
 #: docs/blind-index.md
 msgid "**Do not use it** for:"
-msgstr ""
+msgstr "**Не используйте его** для:"
 
 #: docs/blind-index.md
 msgid "a column with few possible values: a sex, a yes or no, a country, a postcode, a year, a state of health. Counting is enough to read it;"
-msgstr ""
+msgstr "столбца, где мало возможных значений: пол, да или нет, страна, почтовый индекс, год, состояние здоровья. Чтобы его прочитать, достаточно посчитать;"
 
 #: docs/blind-index.md
 msgid "a column where a few values are much more common than the rest;"
-msgstr ""
+msgstr "столбца, где несколько значений встречаются намного чаще остальных;"
 
 #: docs/blind-index.md
 msgid "a column where knowing that two rows are equal is already the secret (two patients with the same rare diagnosis);"
-msgstr ""
+msgstr "столбца, где секретом является уже то, что две строки равны (два пациента с одним и тем же редким диагнозом);"
 
 #: docs/blind-index.md
 msgid "a password. That needs a password hash (Argon2id, scrypt), not this."
-msgstr ""
+msgstr "пароля. Для него нужен хеш паролей (Argon2id, scrypt), а не это."
 
 #: docs/blind-index.md
 msgid "It suits values that are nearly all different and hard to guess from outside: an account number, a document number, an e-mail address, the number of a contract. If you can find the row by another column, do, and have none."
-msgstr ""
+msgstr "Он подходит для значений, которые почти все различны и которые трудно угадать со стороны: номер счёта, номер документа, адрес электронной почты, номер договора. Если строку можно найти по другому столбцу, так и делайте, и обойдитесь без индекса."
 
 #: docs/blind-index.md
 msgid "A row found is a **hint, not a proof**: who can write to the table can copy a fingerprint to another row. If much depends on it (a login, a payment), compare the value of the row, once opened, with the one that was looked for."
-msgstr ""
+msgstr "Найденная строка — это **подсказка, а не доказательство**: тот, кто может писать в таблицу, может скопировать отпечаток в другую строку. Если от этого многое зависит (вход, платёж), сравните значение строки, когда оно открыто, с тем, которое искали."
 
 #: docs/blind-index.md
 msgid "The fingerprints have a key of their own, 32 random bytes, which encrypts nothing. `new_key` makes it and gives it **sealed by your [envelope](1)**, so it can be kept with the settings of the program or in a table: only the KMS can open it."
-msgstr ""
+msgstr "У отпечатков собственный ключ, 32 случайных байта, который ничего не шифрует. `new_key` создаёт его и выдаёт **запечатанным вашим [конвертом](1)**, поэтому его можно хранить вместе с настройками программы или в таблице: открыть его может только KMS."
 
 #: docs/blind-index.md
 msgid "**Make it once.** Every program that writes or searches the column needs the same one, in whatever language."
-msgstr ""
+msgstr "**Создайте его один раз.** Один и тот же ключ нужен каждой программе, которая записывает столбец или ищет в нём, на каком бы языке она ни была."
 
 #: docs/blind-index.md
 msgid "**Do not lose it.** The values would still open, but nothing would be found until every fingerprint is [computed again](1)."
-msgstr ""
+msgstr "**Не потеряйте его.** Значения по-прежнему открывались бы, но ничего нельзя было бы найти, пока каждый отпечаток не [вычислен заново](1)."
 
 #: docs/blind-index.md
 msgid "**Opening it is one *Decrypt*** for each column, when the program starts. After that a fingerprint is computed in memory, in microseconds, and the KMS is not asked. If the KMS key is revoked, a program that is running goes on finding rows, though it opens none; one that starts does not."
-msgstr ""
+msgstr "**Открыть его — это один *Decrypt*** на каждый столбец, при запуске программы. После этого отпечаток вычисляется в памяти за микросекунды, и KMS никто не спрашивает. Если ключ KMS отозван, уже работающая программа продолжает находить строки, хотя не открывает ни одной; та, что запускается заново, — нет."
 
 #: docs/blind-index.md
 msgid "**When the KMS key is rotated**, [`rewrap`](1) the sealed key as any other sealed value. The fingerprints stay as they are."
-msgstr ""
+msgstr "**Когда ключ KMS ротируется**, выполните [`rewrap`](1) для запечатанного ключа, как для любого другого запечатанного значения. Отпечатки остаются как есть."
 
 #: docs/blind-index.md
 msgid "Each language makes it with one call. The [command line](1) does it too, since what is sealed is only 32 random bytes with a fixed context (this is for Linux and macOS):"
-msgstr ""
+msgstr "На каждом языке он создаётся одним вызовом. Это умеет и [командная строка](1), потому что запечатываются всего лишь 32 случайных байта с постоянным контекстом (это для Linux и macOS):"
 
 #: docs/blind-index.md
 msgid "The context: which column it is of"
-msgstr ""
+msgstr "Контекст: для какого он столбца"
 
 #: docs/blind-index.md
 msgid "An index is opened for one column, by the name given as its context, `customers.iban` by custom. The context goes into every fingerprint, so equal values of two columns do not match. As with sealing, choose it once: under another context nothing is found, **and there is no error**."
-msgstr ""
+msgstr "Индекс открывается для одного столбца, по имени, которое задано как его контекст, обычно `customers.iban`. Контекст входит в каждый отпечаток, поэтому равные значения двух столбцов не совпадают. Как и при запечатывании, выберите его один раз: с другим контекстом ничего не находится, **и ошибки нет**."
 
 #: docs/blind-index.md
 msgid "To join two columns by their value, give both the same context, knowing that the equal values of the two then show."
-msgstr ""
+msgstr "Чтобы соединить два столбца по значению, дайте обоим один и тот же контекст, помня, что тогда видны равные значения в этих двух столбцах."
 
 #: docs/blind-index.md
 msgid "Values that must match must be the same bytes"
-msgstr ""
+msgstr "Значения, которые должны совпадать, должны быть одними и теми же байтами"
 
 #: docs/blind-index.md
 msgid "`ES91 2100 0418` and `ES9121000418` are two values, and so are `García` and `garcía`. Decide how a value is written (upper case, no spaces, no accents) and apply it in **one function of the program**, both before storing the fingerprint and before looking for it. KMIPKit does not guess: what is the same name or the same number depends on your data."
-msgstr ""
+msgstr "`ES91 2100 0418` и `ES9121000418` — это два разных значения, как и `García` и `garcía`. Решите, как записывается значение (верхний регистр, без пробелов, без диакритики), и применяйте это в **одной функции программы** — и перед сохранением отпечатка, и перед поиском по нему. KMIPKit не гадает: что считать одним и тем же именем или номером, зависит от ваших данных."
 
 #: docs/blind-index.md
 msgid "Text is fingerprinted as its UTF-8 bytes. Unicode writes some characters in two ways that look the same (`í` as one character, or `i` and an accent): if the text comes from people, normalise it first (NFC is the usual form), which the standard library of Java, C# and Python does, and `golang.org/x/text` in Go."
-msgstr ""
+msgstr "Отпечаток текста вычисляется по его байтам в UTF-8. Некоторые символы Unicode записывает двумя способами, которые выглядят одинаково (`í` одним символом или `i` и знак ударения): если текст вводят люди, сначала нормализуйте его (обычная форма — NFC); в Java, C# и Python это делает стандартная библиотека, а в Go — `golang.org/x/text`."
 
 #: docs/blind-index.md
 msgid "If you store the normalised value too, what is found is what is shown. If you store it as it was typed, seal that, and give the fingerprint the normalised one."
-msgstr ""
+msgstr "Если вы храните тоже нормализованное значение, найденное совпадает с тем, что показывается. Если храните в том виде, в каком его ввели, запечатывайте его, а для отпечатка берите нормализованное."
 
 #: docs/blind-index.md
 msgid "64 hexadecimal digits in lower case, in a text column of that length (`CHAR(64)`, `VARCHAR(64)`), the same in every language: a row a Java service wrote is found by a Go one. Index the column as any other."
-msgstr ""
+msgstr "64 шестнадцатеричные цифры в нижнем регистре, в текстовом столбце этой длины (`CHAR(64)`, `VARCHAR(64)`), одинаковые на всех языках: строку, которую записал сервис на Java, находит сервис на Go. Индекс по этому столбцу создаётся как по любому другому."
 
 #: docs/blind-index.md
 msgid "**NULL stays NULL**, and as always in SQL `= NULL` finds nothing: use `IS NULL`."
-msgstr ""
+msgstr "**NULL остаётся NULL**, и, как всегда в SQL, `= NULL` ничего не находит: используйте `IS NULL`."
 
 #: docs/blind-index.md
 msgid "**An empty text is a value**, with a fingerprint."
-msgstr ""
+msgstr "**Пустой текст — это значение**, и у него есть отпечаток."
 
 #: docs/blind-index.md
 msgid "**A unique index on the column works**: it refuses a second row with the same value. It also tells whoever may insert that the value exists already."
-msgstr ""
+msgstr "**Уникальный индекс по столбцу работает**: он отклоняет вторую строку с тем же значением. Но он и сообщает любому, кто может вставлять строки, что такое значение уже есть."
 
 #: docs/blind-index.md
 msgid "**Only equality.** No `LIKE`, no ranges, no order, no part of a value."
-msgstr ""
+msgstr "**Только равенство.** Ни `LIKE`, ни диапазонов, ни сортировки, ни части значения."
 
 #: docs/blind-index.md
 msgid "A shorter fingerprint"
-msgstr ""
+msgstr "Более короткий отпечаток"
 
 #: docs/blind-index.md
 msgid "KMIPKit does not cut fingerprints. A shorter one makes different values share it, which blurs who is equal to whom, but does not save a column with few values, and has a price. A program that wants it can store the first digits of the fingerprint (4 digits are 65,536 groups), and then:"
-msgstr ""
+msgstr "KMIPKit не укорачивает отпечатки. С более коротким одинаковый отпечаток бывает у разных значений, и уже не так ясно, кто кому равен, но столбец с небольшим числом значений это не спасает и имеет свою цену. Программа, которой это нужно, может хранить первые цифры отпечатка (4 цифры — это 65,536 групп), и тогда:"
 
 #: docs/blind-index.md
 msgid "a query finds rows of other values too: **the program must open each and compare**, one *Decrypt* each;"
-msgstr ""
+msgstr "запрос находит и строки с другими значениями: **программа должна открыть каждую и сравнить**, по одному *Decrypt* на каждую;"
 
 #: docs/blind-index.md
 msgid "**a unique index is wrong**: it refuses values that are different."
-msgstr ""
+msgstr "**уникальный индекс неверен**: он отклоняет значения, которые различаются."
 
 #: docs/blind-index.md
 msgid "Adding it to a column with data, and changing its key"
-msgstr ""
+msgstr "Добавление к столбцу с данными и смена ключа"
 
 #: docs/blind-index.md
 msgid "Both are the same work. A fingerprint cannot be computed from another one, only from the value: **changing the key is a rebuild**, one *Decrypt* for each row (fewer if the envelope [keeps data keys](1)). It is done without stopping the program, with a new column:"
-msgstr ""
+msgstr "Это одна и та же работа. Отпечаток нельзя вычислить из другого отпечатка, только из значения: **смена ключа — это полное перестроение**, по одному *Decrypt* на каждую строку (меньше, если конверт [хранит ключи данных](1)). Это делается без остановки программы, с новым столбцом:"
 
 #: docs/blind-index.md
 msgid "Make the key and add an empty column, `iban_fingerprint_2`, that takes `NULL`."
-msgstr ""
+msgstr "Создайте ключ и добавьте пустой столбец `iban_fingerprint_2`, который допускает `NULL`."
 
 #: docs/blind-index.md
 msgid "Deploy the program writing **both** columns, and still searching by the old one (if there was one). Wait until no older copy of the program runs: it would change a value and leave its new fingerprint behind."
-msgstr ""
+msgstr "Разверните программу, которая записывает **оба** столбца, а ищет пока по старому (если он был). Дождитесь, когда не останется работающих экземпляров старой программы: такой изменил бы значение, а новый отпечаток оставил бы прежним."
 
 #: docs/blind-index.md
 msgid "Walk the table by its primary key. For each row, read the sealed value as it is stored, open it, compute the new fingerprint and, if the column has another, write it **only if the sealed value is still the one that was read**: `UPDATE customers SET iban_fingerprint_2 = :new WHERE id = :id AND iban = :stored`. Compare every row, not only those with `NULL`. When a walk changes nothing, it is done; it may stop and start again at any point."
-msgstr ""
+msgstr "Обойдите таблицу по первичному ключу. Для каждой строки прочитайте запечатанное значение таким, каким оно хранится, откройте его, вычислите новый отпечаток и, если в столбце другой, запишите его, **только если запечатанное значение всё ещё то, которое было прочитано**: `UPDATE customers SET iban_fingerprint_2 = :new WHERE id = :id AND iban = :stored`. Сравнивайте каждую строку, а не только те, где `NULL`. Когда обход ничего не меняет, всё готово; его можно остановить и начать снова в любой момент."
 
 #: docs/blind-index.md
 msgid "Make the unique index, if there is one, and deploy the program searching by the new column, still writing both."
-msgstr ""
+msgstr "Создайте уникальный индекс, если он есть, и разверните программу, которая ищет по новому столбцу, а записывает по-прежнему оба."
 
 #: docs/blind-index.md
 msgid "When no copy searches by the old column, stop writing it, drop it, and delete the old key."
-msgstr ""
+msgstr "Когда ни один экземпляр не ищет по старому столбцу, перестаньте его записывать, удалите его и удалите старый ключ."
 
 #: docs/blind-index.md
 msgid "Do it when the key may have been seen by someone. The backups made before keep the old fingerprints. There is no need to change it on a calendar, nor when the KMS key is rotated."
-msgstr ""
+msgstr "Делайте это, если ключ кто-то мог увидеть. В резервных копиях, сделанных раньше, остаются старые отпечатки. Менять его по расписанию или при ротации ключа KMS не нужно."
 
 #: docs/blind-index.md
 msgid "The page of each adapter shows the walk."
-msgstr ""
+msgstr "Обход показан на странице каждого адаптера."
 
 #: docs/blind-index.md
 msgid "What keeps the fingerprint right"
-msgstr ""
+msgstr "Что поддерживает отпечаток правильным"
 
 #: docs/blind-index.md
 msgid "The fingerprint is a second value that must follow the first. The adapters fill it when an object is saved. **What does not pass through an object must write both columns**: SQL by hand, an update of many rows, an import, another program. A row whose fingerprint was left behind is not found, without an error. The walk above finds and repairs those rows."
-msgstr ""
+msgstr "Отпечаток — это второе значение, которое должно следовать за первым. Адаптеры заполняют его, когда сохраняется объект. **То, что не проходит через объект, должно записывать оба столбца**: SQL вручную, обновление многих строк, импорт, другая программа. Строка, отпечаток которой отстал, не находится, и ошибки нет. Обход, описанный выше, находит и исправляет такие строки."
 
 #: docs/blind-index.md
 msgid "Why the KMS does not compute it"
-msgstr ""
+msgstr "Почему его не вычисляет KMS"
 
 #: docs/blind-index.md
 msgid "The KMS could compute each fingerprint with its *MAC* operation, and the key would never be in the program's memory. It would cost one call for each value written and for **each search**, so nothing would be found with the KMS out of reach, and the KMS would see every value. The program already sees the values and may open all of them, so the key in its memory gives an intruder little more. A program that prefers it can call *MAC* itself (each language's page of the operation) and store the result: it is only another way to fill the column."
-msgstr ""
+msgstr "KMS мог бы вычислять каждый отпечаток своей операцией *MAC*, и ключ никогда не был бы в памяти программы. Это стоило бы одного вызова на каждое записанное значение и на **каждый поиск**, поэтому без доступа к KMS ничего нельзя было бы найти, а KMS видел бы каждое значение. Программа и так видит значения и может открыть их все, поэтому ключ в её памяти мало что добавляет взломщику. Программа, которой это больше подходит, может сама вызывать *MAC* (страница этой операции на каждом языке) и хранить результат: это лишь другой способ заполнить столбец."
 
 #: docs/blind-index.md
 msgid "`HMAC-SHA-256(key, n || context || value)`, where `n` is the length of the context in bytes, as 8 bytes, big-endian. It is written in hexadecimal, in lower case. The key is 32 bytes, [sealed](1) with the context `kmipkit blind index key 1`: do not use that context for anything else."
-msgstr ""
+msgstr "`HMAC-SHA-256(key, n || context || value)`, где `n` — длина контекста в байтах, записанная 8 байтами, big-endian. Записывается в шестнадцатеричном виде, в нижнем регистре. Ключ — 32 байта, [запечатанные](1) с контекстом `kmipkit blind index key 1`: не используйте этот контекст ни для чего другого."
 
 #: docs/blind-index.md
 msgid "[`vectors.txt`](1) has values with their fingerprints, computed with Python's `hmac` and not with KMIPKit. The tests of the eight languages check all of them."
-msgstr ""
+msgstr "В [`vectors.txt`](1) есть значения с их отпечатками, вычисленные с помощью `hmac` из Python, а не KMIPKit. Тесты всех восьми языков проверяют их все."
 
 #: docs/blind-index.md
 msgid "The sealed key is not one: another sealed value, or changed"
-msgstr ""
+msgstr "Запечатанный ключ — на самом деле не он: другое запечатанное значение или изменённое"
 
 #: docs/blind-index.md
 msgid "Another key or another context than the one the column was written with"
-msgstr ""
+msgstr "Другой ключ или другой контекст, чем тот, с которым записан столбец"
 
 #: docs/blind-index.md
 msgid "**None: nothing is found**"
-msgstr ""
+msgstr "**Никакой: ничего не находится**"
 
 #: docs/blind-index.md
 msgid "Searching by a range, by the start or by a part of a value; ordering; tokenisation (a stand-in value that can be exchanged for the real one). Each reveals more than equality."
-msgstr ""
+msgstr "Поиск по диапазону, по началу или по части значения; сортировка; токенизация (подставное значение, которое можно обменять на настоящее). Каждое из этого раскрывает больше, чем равенство."
 
 #: docs/config-secrets.md
 msgid "Secrets in a program's configuration"
-msgstr ""
+msgstr "Секреты в конфигурации программы"
 
 #: docs/config-secrets.md
 msgid "From 1.3.0 on. A database password, an API token or a certificate lives in the KMS. The configuration of the program has its name, and the program reads its settings as always:"
-msgstr ""
+msgstr "Начиная с 1.3.0. Пароль базы данных, токен API или сертификат хранится в KMS. В конфигурации программы стоит его имя, а настройки программа читает как всегда:"
 
 #: docs/config-secrets.md
 msgid "The program"
-msgstr ""
+msgstr "Программа"
 
 #: docs/config-secrets.md
 msgid "`${kmip@name=...}` in any setting"
-msgstr ""
+msgstr "`${kmip@name=...}` в любой настройке"
 
 #: docs/config-secrets.md
 msgid "Java, without Spring Boot"
-msgstr ""
+msgstr "Java без Spring Boot"
 
 #: docs/config-secrets.md
 msgid "A function of a few lines, to copy"
-msgstr ""
+msgstr "Функция из нескольких строк, которую можно скопировать"
 
 #: docs/config-secrets.md
 msgid "ASP.NET Core, or any .NET host"
-msgstr ""
+msgstr "ASP.NET Core или любой хост .NET"
 
 #: docs/config-secrets.md
 msgid "Any other program in C#"
-msgstr ""
+msgstr "Любая другая программа на C#"
 
 #: docs/config-secrets.md
 msgid "Any program, without code"
-msgstr ""
+msgstr "Любая программа, без кода"
 
 #: docs/config-secrets.md
 msgid "`kmipkit run -- PROGRAM`, which gives it in an environment variable"
-msgstr ""
+msgstr "`kmipkit run -- PROGRAM`, который передаёт его в переменной окружения"
 
 #: docs/config-secrets.md
 msgid "[The command line](1)"
-msgstr ""
+msgstr "[Командная строка](1)"
 
 #: docs/config-secrets.md
 msgid "The operator or the CSI provider of KMIPKit give it as a Secret or as a file"
-msgstr ""
+msgstr "Оператор или провайдер CSI из KMIPKit передают его как Secret или как файл"
 
 #: docs/config-secrets.md
 msgid "[decision 0057](1)"
-msgstr ""
+msgstr "[решение 0057](1)"
 
 #: docs/config-secrets.md
 msgid "Why it is so: [decision 0057](1)."
-msgstr ""
+msgstr "Почему это так: [решение 0057](1)."
 
 #: docs/config-secrets.md
 msgid "How a secret is named"
-msgstr ""
+msgstr "Как называется секрет"
 
 #: docs/config-secrets.md
 msgid "The one object with that *Name*. It may be another object tomorrow: that is how a secret is [changed](1)"
-msgstr ""
+msgstr "Единственный объект с этим *Name*. Завтра это может быть другой объект: так секрет и [меняют](1)"
 
 #: docs/config-secrets.md
 msgid "The object with that *Unique Identifier*, always the same"
-msgstr ""
+msgstr "Объект с этим *Unique Identifier*, всегда один и тот же"
 
 #: docs/config-secrets.md
 msgid "If two objects have the name, neither is taken: nothing says which one is right."
-msgstr ""
+msgstr "Если имя есть у двух объектов, не берётся ни один: ничто не говорит, который из них правильный."
 
 #: docs/config-secrets.md
 msgid "What it may be"
-msgstr ""
+msgstr "Что это может быть"
 
 #: docs/config-secrets.md
 msgid "The setting gets"
-msgstr ""
+msgstr "Что получает настройка"
 
 #: docs/config-secrets.md
 msgid "*Secret Data*, *Opaque Object*"
-msgstr ""
+msgstr "*Secret Data*, *Opaque Object*"
 
 #: docs/config-secrets.md
 msgid "Its bytes as text, in UTF-8. Bytes that are not UTF-8 are refused"
-msgstr ""
+msgstr "Его байты как текст, в UTF-8. Байты, которые не являются UTF-8, отклоняются"
 
 #: docs/config-secrets.md
 msgid "*Certificate*, X.509"
-msgstr ""
+msgstr "*Certificate*, X.509"
 
 #: docs/config-secrets.md
 msgid "The certificate in PEM"
-msgstr ""
+msgstr "Сертификат в PEM"
 
 #: docs/config-secrets.md
 msgid "**Nothing is trimmed.** A password registered from a file with a line break at the end has that line break. An empty value is refused."
-msgstr ""
+msgstr "**Ничего не обрезается.** У пароля, зарегистрированного из файла с переводом строки в конце, этот перевод строки есть. Пустое значение отклоняется."
 
 #: docs/config-secrets.md
 msgid "**A revoked object is refused** (*Deactivated*, *Compromised*), and so is a destroyed one, by name and by identifier. One that is not active yet (*Pre-Active*) is accepted: it is how a server leaves what is registered, and KMIP limits what a key does in that state, not reading a secret. If the KMS writes the *State* in a way that cannot be read, or the *Name* of an object that is looked for by name, the object is refused too."
-msgstr ""
+msgstr "**Отозванный объект отклоняется** (*Deactivated*, *Compromised*), как и уничтоженный, и по имени, и по идентификатору. Ещё не активный (*Pre-Active*) принимается: в этом состоянии сервер оставляет то, что зарегистрировано, а KMIP ограничивает в нём действия ключа, но не чтение секрета. Если KMS записывает *State* так, что его не удалось прочитать, или *Name* объекта, который ищут по имени, объект тоже отклоняется."
 
 #: docs/config-secrets.md
 msgid "**Keys are refused.** A key is not text, and has no need to leave the KMS: the [library](1) uses it there."
-msgstr ""
+msgstr "**Ключи отклоняются.** Ключ — это не текст, и покидать KMS ему незачем: [библиотека](1) использует его там."
 
 #: docs/config-secrets.md
 msgid "When it cannot be read"
-msgstr ""
+msgstr "Когда его не удаётся прочитать"
 
 #: docs/config-secrets.md
 msgid "**The program does not start**, and the error has the setting, the name of the secret and why. That is so if the KMS does not answer, has no such object, or has one of those that are refused above. A program that started without its password would fail later and further from the cause."
-msgstr ""
+msgstr "**Программа не запускается**, а в ошибке есть настройка, имя секрета и причина. Так бывает, если KMS не отвечает, в нём нет такого объекта или там один из тех, что отклоняются, как сказано выше. Программа, запущенная без пароля, завершилась бы ошибкой позже и дальше от причины."
 
 #: docs/config-secrets.md
 msgid "A secret the program can do without is said to be optional, in the words of each platform. Then the setting is missing, or has its default, when the KMS does not answer or has no such object. The rest stays an error: a wrong certificate of the connection, two objects with the name, a revoked one, one that is not text."
-msgstr ""
+msgstr "О секрете, без которого программа может обойтись, говорят, что он необязательный, словами каждой платформы. Тогда, если KMS не отвечает или в нём нет такого объекта, настройка отсутствует или получает значение по умолчанию. Всё остальное по-прежнему ошибка: неверный сертификат соединения, два объекта с этим именем, отозванный, не текстовый."
 
 #: docs/config-secrets.md
 msgid "The two frameworks do not ask in the same way:"
-msgstr ""
+msgstr "Два фреймворка запрашивают по-разному:"
 
 #: docs/config-secrets.md
 msgid "When the KMS is asked"
-msgstr ""
+msgstr "Когда запрашивается KMS"
 
 #: docs/config-secrets.md
 msgid "For each secret, when its setting is first read"
-msgstr ""
+msgstr "Для каждого секрета — когда его настройку читают в первый раз"
 
 #: docs/config-secrets.md
 msgid "For all of them, when the configuration is built"
-msgstr ""
+msgstr "Для всех сразу — когда собирается конфигурация"
 
 #: docs/config-secrets.md
 msgid "What is optional"
-msgstr ""
+msgstr "Что необязательно"
 
 #: docs/config-secrets.md
 msgid "Each secret by itself, with its default in the setting"
-msgstr ""
+msgstr "Каждый секрет сам по себе, со значением по умолчанию в настройке"
 
 #: docs/config-secrets.md
 msgid "All those of a call of `AddKmipSecrets`; call it twice for two groups"
-msgstr ""
+msgstr "Все секреты одного вызова `AddKmipSecrets`; для двух групп вызовите его дважды"
 
 #: docs/config-secrets.md
 msgid "A new value"
-msgstr ""
+msgstr "Новое значение"
 
 #: docs/config-secrets.md
 msgid "KMIP lets nobody change the value of an object. A new password is a new object, and the name moves to it:"
-msgstr ""
+msgstr "KMIP никому не позволяет изменить значение объекта. Новый пароль — это новый объект, и имя переходит к нему:"
 
 #: docs/config-secrets.md
 msgid "register the new value, without the name yet;"
-msgstr ""
+msgstr "зарегистрируйте новое значение, пока без имени;"
 
 #: docs/config-secrets.md
 msgid "take the name from the old object (*Delete Attribute*) and give it to the new one (*Add Attribute*). A program that starts between the two finds none and does not start; one that runs keeps the value it has;"
-msgstr ""
+msgstr "заберите имя у старого объекта (*Delete Attribute*) и дайте его новому (*Add Attribute*). Программа, которая запускается между этими двумя действиями, не находит ни одного и не запускается; та, что уже работает, сохраняет имеющееся значение;"
 
 #: docs/config-secrets.md
 msgid "have the programs read it again:"
-msgstr ""
+msgstr "сделайте так, чтобы программы прочитали его снова:"
 
 #: docs/config-secrets.md
 msgid "Restart it"
-msgstr ""
+msgstr "Перезапустить её"
 
 #: docs/config-secrets.md
 msgid "Spring Boot with Spring Cloud"
-msgstr ""
+msgstr "Spring Boot со Spring Cloud"
 
 #: docs/config-secrets.md
 msgid "`/actuator/refresh`, as for any setting"
-msgstr ""
+msgstr "`/actuator/refresh`, как для любой настройки"
 
 #: docs/config-secrets.md
 msgid ".NET"
-msgstr ""
+msgstr ".NET"
 
 #: docs/config-secrets.md
 msgid "`Reload()` of the configuration, and read it through `IOptionsMonitor`"
-msgstr ""
+msgstr "`Reload()` у конфигурации, а читать через `IOptionsMonitor`"
 
 #: docs/config-secrets.md
 msgid "revoke the old one, and destroy it."
-msgstr ""
+msgstr "отзовите старый и уничтожьте его."
 
 #: docs/config-secrets.md
 msgid "**Nothing asks the KMS by itself**: it is asked when the program starts and when it is told to read again. If that second time fails, there is an error and every value stays as it was; if the KMS does not answer and all are optional, they stay as they were without an error."
-msgstr ""
+msgstr "**Само по себе ничто не обращается к KMS**: его спрашивают, когда программа запускается и когда ей велят прочитать снова. Если во второй раз это не удаётся, возникает ошибка и все значения остаются прежними; если KMS не отвечает, а все секреты необязательные, они остаются прежними без ошибки."
 
 #: docs/config-secrets.md
 msgid "**What already took the value keeps it.** The connections a pool has open go on, and a pool or a client made at the start with the old password opens the next one with it. Restart the program, or make them again. Where the database allows it, let both passwords work for a while."
-msgstr ""
+msgstr "**То, что уже взяло значение, его сохраняет.** Открытые соединения пула продолжают работать, а пул или клиент, созданный при запуске со старым паролем, открывает следующее соединение с ним же. Перезапустите программу или создайте их заново. Там, где база данных это позволяет, пусть какое-то время действуют оба пароля."
 
 #: docs/config-secrets.md
 msgid "Where the value is, and where it is not"
-msgstr ""
+msgstr "Где это значение есть, а где его нет"
 
 #: docs/config-secrets.md
 msgid "It is in the memory of the program, as text that cannot be erased, and so in a dump of that memory. It is where the program puts it."
-msgstr ""
+msgstr "Оно находится в памяти программы, в виде текста, который нельзя стереть, а значит, и в дампе этой памяти. Оно там, куда его помещает программа."
 
 #: docs/config-secrets.md
 msgid "KMIPKit writes it in no log and no error, and hides it where the frameworks show the configuration: `/actuator/env` and `/actuator/configprops`, also with `show-values: always`, and `GetDebugView()` ([not known with NativeAOT](1)). Two things are out of its reach:"
-msgstr ""
+msgstr "KMIPKit не пишет его ни в логи, ни в ошибки и скрывает там, где фреймворки показывают конфигурацию: в `/actuator/env` и `/actuator/configprops`, даже с `show-values: always`, и в `GetDebugView()` ([с NativeAOT это неизвестно](1)). Две вещи от неё не зависят:"
 
 #: docs/config-secrets.md
 msgid "a secret given to a setting that is not text, such as a port: the error of the framework may quote the value it could not convert;"
-msgstr ""
+msgstr "секрет, переданный настройке, которая не является текстом, например порту: ошибка фреймворка может привести значение, которое не удалось преобразовать;"
 
 #: docs/config-secrets.md
 msgid "what the program itself writes with its settings."
-msgstr ""
+msgstr "то, что сама программа пишет со своими настройками."
 
 #: docs/config-secrets.md
 msgid "The first secret"
-msgstr ""
+msgstr "Первый секрет"
 
 #: docs/config-secrets.md
 msgid "The certificate and key that open the KMS cannot come from the KMS, and nor can any other setting of the connection: it is an error that says so. Give them as files only the program's user can read, from what your platform has for it: a systemd credential, a volume of the orchestrator, a certificate the machine renews by itself. What is gained is that there is one such secret instead of many, it can be revoked in one place, and the logs of the KMS, where it keeps them, say who read what."
-msgstr ""
+msgstr "Сертификат и ключ, которые открывают KMS, не могут приходить из KMS, как и любая другая настройка соединения: это ошибка, которая так и говорит. Передавайте их файлами, которые может читать только пользователь программы, из того, что для этого есть на вашей платформе: учётные данные systemd, том оркестратора, сертификат, который машина продлевает сама. Выигрыш в том, что такой секрет один, а не много, что его можно отозвать в одном месте и что логи KMS, если он их ведёт, говорят, кто что прочитал."
 
 #: docs/config-secrets.md
 msgid "In the KMS, let that client read its own secrets and nothing else."
-msgstr ""
+msgstr "В KMS позвольте этому клиенту читать его собственные секреты и ничего больше."
 
 #: docs/cli.md
 msgid "The command line: `kmipkit`"
-msgstr ""
+msgstr "Командная строка: `kmipkit`"
 
 #: docs/cli.md
 msgid "`kmipkit` is a program that manages keys on any KMIP server from a terminal or a script. It makes, finds, shows, activates, revokes, destroys, rotates, exports and imports keys. It lists all there is, also as a CBOM. It encrypts and decrypts files with [envelope encryption](1). It checks [crypto-agility](2) policies, lists the keys that break them and rotates the keys that are due. Its output is text for people, or JSON for scripts (`--json`)."
-msgstr ""
+msgstr "`kmipkit` — это программа для управления ключами на любом сервере KMIP из терминала или скрипта. Она создаёт, находит, показывает, активирует, отзывает, уничтожает, ротирует, экспортирует и импортирует ключи. Она перечисляет всё, что есть, в том числе в виде CBOM. Она шифрует и расшифровывает файлы с помощью [конвертного шифрования](1). Она проверяет политики [криптогибкости](2), перечисляет ключи, которые их нарушают, и ротирует те, которым пора. Её вывод — текст для людей или JSON для скриптов (`--json`)."
 
 #: docs/cli.md
 msgid "It is the crate `kmipkit-cli`, written over the Rust library, from 1.1.0 on. Anything it does, a program can do with the library in any language; the tool is for the work an administrator or a CI job does by hand."
-msgstr ""
+msgstr "Это крейт `kmipkit-cli`, написанный поверх библиотеки Rust, начиная с 1.1.0. Всё, что она делает, программа может сделать с библиотекой на любом языке; инструмент нужен для работы, которую администратор или задание CI выполняет вручную."
 
 #: docs/cli.md
 msgid "**A program for your platform**: the [GitHub release](1) has `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`) and `kmipkit-cli-X.Y.Z-windows-x86_64.zip`. Unpack it and put `kmipkit` in your `PATH`. On Linux it needs OpenSSL 3 (RHEL 9, Debian 12, Ubuntu 22.04 and newer have it); on macOS and Windows OpenSSL is built in. How to check a download: [releases.md](2). From 1.3.0 on, its folder `policies/` has the [policies for standards](3) (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), to copy and use one at a time."
-msgstr ""
+msgstr "**Программа для вашей платформы**: в [релизе на GitHub](1) есть `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`) и `kmipkit-cli-X.Y.Z-windows-x86_64.zip`. Распакуйте архив и поместите `kmipkit` в `PATH`. В Linux нужна OpenSSL 3 (она есть в RHEL 9, Debian 12, Ubuntu 22.04 и новее); в macOS и Windows OpenSSL встроена. Как проверить загруженный файл: [releases.md](2). Начиная с 1.3.0 в папке `policies/` лежат [политики для стандартов](3) (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), которые можно скопировать и использовать по одной."
 
 #: docs/cli.md
 msgid "**With Rust** 1.94 or later and OpenSSL 3 with its headers: `cargo install --locked kmipkit-cli`."
-msgstr ""
+msgstr "**С помощью Rust** 1.94 или новее и OpenSSL 3 с заголовочными файлами: `cargo install --locked kmipkit-cli`."
 
 #: docs/cli.md
 msgid "**From this repository**: `cargo build --release -p kmipkit-cli`, then `target/release/kmipkit`."
-msgstr ""
+msgstr "**Из этого репозитория**: `cargo build --release -p kmipkit-cli`, затем `target/release/kmipkit`."
 
 #: docs/cli.md
 msgid "Completion of commands and options in your shell:"
-msgstr ""
+msgstr "Дополнение команд и параметров в вашей оболочке:"
 
 #: docs/cli.md
 msgid "First steps in five minutes"
-msgstr ""
+msgstr "Первые шаги за пять минут"
 
 #: docs/cli.md
 msgid "Say where the server is, and check it:"
-msgstr ""
+msgstr "Скажите, где находится сервер, и проверьте его:"
 
 #: docs/cli.md
 msgid "If the server has a profile in KMIPKit, give it: `export KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`. Without one the tool speaks standard KMIP."
-msgstr ""
+msgstr "Если для сервера в KMIPKit есть профиль, задайте его: `export KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`. Без него инструмент говорит на стандартном KMIP."
 
 #: docs/cli.md
 msgid "Make a key and use it:"
-msgstr ""
+msgstr "Создайте ключ и используйте его:"
 
 #: docs/cli.md
 msgid "Find it again and retire it:"
-msgstr ""
+msgstr "Найдите его снова и выведите из эксплуатации:"
 
 #: docs/cli.md
 msgid "Each setting comes from, in this order: a flag, a variable, the configuration file. The first that says it wins."
-msgstr ""
+msgstr "Каждая настройка берётся в таком порядке: параметр, переменная, файл конфигурации. Действует первое место, где она задана."
 
 #: docs/cli.md
 msgid "In the file"
-msgstr ""
+msgstr "В файле"
 
 #: docs/cli.md
 msgid "The server. Required."
-msgstr ""
+msgstr "Сервер. Обязательно."
 
 #: docs/cli.md
 msgid "Default 5696, also over HTTPS, which Cosmian KMS has on 9998."
