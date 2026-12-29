@@ -43,7 +43,6 @@ import type { Arena, ByValue, Life, Pointer, Struct } from 'kmipkit/internal';
 import {
   CancelledError,
   checkSignal,
-  fields,
   milliseconds,
   number,
   readSized,
