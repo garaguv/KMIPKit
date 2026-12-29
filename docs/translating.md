@@ -3,7 +3,9 @@
 The documentation is written in English, and the pages in English are the ones
 that count. The [website](https://garaguv.github.io/KMIPKit/) also has them in
 other languages, each at its own address (`/KMIPKit/es/`), with a menu in the
-bar of every page that leads to the same page in another language.
+bar of every page that leads to the same page in another language: Spanish, French,
+Italian, German, Portuguese of Brazil, Russian, simplified Chinese, Japanese and Korean.
+No native reader has reviewed the translations yet.
 
 This page is for whoever translates: how to do a part of a language, how to
 begin a new one, and how to bring one up to date. Why it is made this way:
@@ -53,7 +55,8 @@ How complete each language is, by catalogue, is what `cargo xtask translations s
 
 ## What stays in English
 
-- **Whole pages**, in every language: the changelogs, the decision records, the
+- **Whole pages**, in every language: the changelogs, the decision records (their titles in
+  the sidebar too: `[0010. HTTPS and ...](1)` is the same in every language), the
   reports of the servers tested and the table of what has passed against them, and what
   is only for people who change KMIPKit
   (contributing, branches, releases, testing, code generation, how each library is
@@ -222,13 +225,13 @@ language is, from `status`.
 
 1. Its code and its own name go in `LANGUAGES`, in `crates/xtask/src/translations.rs`.
    The code is the one browsers use (`es`, `pt-BR`, `zh-Hans`), and it is also the
-   directory and the address. The list has already the nine that were decided.
+   directory and the address. The list has the nine there are.
 2. Write `docs/translations/<language>/glossary.md`:
    [the one of Spanish](translations/es/glossary.md) shows what it has to say.
 3. Make its catalogues, all without translations:
 
    ```bash
-   cargo xtask translations update fr
+   cargo xtask translations update xx
    ```
 
 4. Translate them, one catalogue after another. `common` is first: it has the

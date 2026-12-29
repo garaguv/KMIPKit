@@ -4,8 +4,9 @@ Everything written about KMIPKit, by who reads it. The
 [README](../README.md) at the root is the one-minute version. The same
 pages, with a sidebar and search, are on the website:
 <https://garaguv.github.io/KMIPKit/> ([how it is made](website/README.md)). It has
-them in other languages too: the menu of the bar changes from one to
-another ([translating](translating.md)). The pages in English are the ones that count.
+them in nine other languages too: the menu of the bar changes from one to
+another ([translating](translating.md)). English is the source, and its pages are the ones
+that count: no native reader has reviewed the translations yet.
 
 These pages describe the branch `main`, which can be ahead of the last
 release: the changelog of each package says, under *Unreleased*, what is not

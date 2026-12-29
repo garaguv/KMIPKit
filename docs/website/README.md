@@ -10,7 +10,8 @@ works on the other. Why this way, and why mdBook:
 
 It is in English and in other languages, each in a directory of the site
 (`/KMIPKit/es/`), with a menu in the bar of every page that leads to the
-same page in another. The translations are kept apart from the pages:
+same page in another. English is the source: no native reader has reviewed the
+translations yet. They are kept apart from the pages:
 [translating the documentation](../translating.md),
 [decision 0091](../decisions/0091-the-documentation-in-several-languages.md).
 
