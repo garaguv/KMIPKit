@@ -778,12 +778,32 @@ msgid "[The server and the connection](1)"
 msgstr "[El servidor y la conexión](1)"
 
 #: docs/website/SUMMARY.md
+msgid "[The administration of a server](1)"
+msgstr "[La administración de un servidor](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[What a server sends by itself](1)"
+msgstr "[Lo que un servidor envía por sí mismo](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[What a server needs beyond KMIP](1)"
+msgstr "[Lo que un servidor necesita además de KMIP](1)"
+
+#: docs/website/SUMMARY.md
 msgid "[The keys themselves: made, exported, imported](1)"
 msgstr "[Las propias claves: crearlas, exportarlas, importarlas](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The life of a key](1)"
 msgstr "[La vida de una clave](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The attributes of an object](1)"
+msgstr "[Los atributos de un objeto](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[Secrets, opaque objects, split keys and backups](1)"
+msgstr "[Secretos, objetos opacos, claves divididas y copias de seguridad](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The certificates of the server](1)"
@@ -794,12 +814,24 @@ msgid "[Files sealed with envelope encryption](1)"
 msgstr "[Ficheros sellados con el cifrado de sobre](1)"
 
 #: docs/website/SUMMARY.md
+msgid "[Cryptography done by the server](1)"
+msgstr "[Criptografía hecha por el servidor](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[Tokens and fingerprints](1)"
+msgstr "[Tokens y huellas](1)"
+
+#: docs/website/SUMMARY.md
 msgid "[The objects of a server moved to another](1)"
 msgstr "[Los objetos de un servidor trasladados a otro](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The keys of the server and the policies](1)"
 msgstr "[Las claves del servidor y las políticas](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The central server of policies, from the command line](1)"
+msgstr "[El servidor central de políticas, desde la línea de comandos](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[A program with secrets of the server](1)"

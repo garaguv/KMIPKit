@@ -5774,12 +5774,12 @@ msgid "**the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they
 msgstr "**las herramientas del repositorio**, `crates/xtask`: `zip`, `sha2` y lo que traen, para leer los documentos de OASIS y generar código, y `pulldown-cmark` con `unicase`, para leer las páginas de la documentación que están [traducidas](1). Lo que producen está en el repositorio, así que compilar la biblioteca no las ejecuta nunca, y la biblioteca no tiene ningún script de compilación propio;"
 
 #: docs/evaluating/supply-chain.md
-msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`): `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
-msgstr "**lo que solo usa el programa `kmipkit-probe`** (`crates/kmipkit-probe`, con su feature `command`): `signal-hook` y lo que trae (`signal-hook-registry`, `errno`), para que Ctrl-C termine una ejecución pasando por su limpieza;"
+msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`), and `kmipkit probe` of the command line: `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
+msgstr "**lo que solo usan el programa `kmipkit-probe`** (`crates/kmipkit-probe`, con su feature `command`) y `kmipkit probe`, de la línea de comandos: `signal-hook` y lo que trae (`signal-hook-registry`, `errno`), para que Ctrl-C termine una ejecución pasando por su limpieza;"
 
 #: docs/evaluating/supply-chain.md
-msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses `nix`, already there for the probe, with its feature `term` (to ask for a password without echo);"
-msgstr "**nada nuevo para la línea de comandos `kmipkit`** (`crates/kmipkit-cli`): usa `nix`, que ya está por la sonda, con su feature `term` (para pedir una contraseña sin mostrarla);"
+msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses the crates of the probe and of crypto-agility, `signal-hook` as above, `log`, which the library already lists, and `nix`, already there for the probe, with its feature `term` (to ask for a password without echo);"
+msgstr "**nada nuevo para la línea de comandos `kmipkit`** (`crates/kmipkit-cli`): usa los crates de la sonda y de la criptoagilidad, `signal-hook` como se dice arriba, `log`, que ya está en la lista de la biblioteca, y `nix`, que ya está por la sonda, con su feature `term` (para pedir una contraseña sin mostrarla);"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only tests and the benchmark (`crates/kmipkit-bench`) use**: `tokio`'s runtime and macros, and the OpenTelemetry SDK (`opentelemetry_sdk`, with `futures`, `rand` and what they bring), whose exporters in memory the tests and the example of the telemetry read, and `josekit` with what it brings, which verifies the tokens of the tests and of the example of [signing tokens](1), and `rustls` with *ring*, for the example of a [TLS server whose key is in the KMS](2);"

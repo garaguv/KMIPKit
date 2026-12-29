@@ -7450,6 +7450,10 @@ msgid "(From 1.0.0 on. From a clone of the repository: `cargo install --locked -
 msgstr "(Desde la 1.0.0. Desde un clon del repositorio: `cargo install --locked --path crates/kmipkit-agility`.)"
 
 #: docs/agility/central-server.md
+msgid "[`kmipkit policy server`](1) of the command line runs the same server, with the same words after it, from 1.6.0 on."
+msgstr "[`kmipkit policy server`](1), de la línea de comandos, ejecuta el mismo servidor, con las mismas palabras detrás, desde la 1.6.0."
+
+#: docs/agility/central-server.md
 msgid "The policies: every `*.yaml` and `*.yml` file, each the policy its `name:` says; read again every `--every`. And `clients.yaml`, the assignments"
 msgstr "Las políticas: cada fichero `*.yaml` y `*.yml`, cada uno la política que dice su `name:`; se leen otra vez cada `--every`. Y `clients.yaml`, las asignaciones"
 

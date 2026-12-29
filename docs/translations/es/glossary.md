@@ -254,3 +254,11 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | cross-compiling; static linking; race detector | compilación cruzada; enlazado estático; detector de carreras |
 | to rename in place, changed in place | sin moverlo de sitio; se cambia sin sustituir |
 | resource, data source (Terraform); write-only | recurso, fuente de datos; de solo escritura |
+| constraints (of a server) | restricciones |
+| digest (the value) | hash |
+| claims (of a token) | claims, igual, en masculino |
+| to retire (a key: revoke and destroy it) | retirar |
+| threshold (of a split key) | umbral |
+| seed (of a secret; of a generator) | semilla |
+| attestation | atestación |
+| vault; keystore | almacén de secretos; almacén de claves |

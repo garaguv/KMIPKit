@@ -2038,6 +2038,18 @@ msgid "[the C library](1), and the example [`kmipkit_probe.c`](2), compiled"
 msgstr "[la biblioteca de C](1), y el ejemplo [`kmipkit_probe.c`](2), compilado"
 
 #: docs/probe.md
+msgid "[`kmipkit`](1), from 1.6.0 on"
+msgstr "[`kmipkit`](1), desde la 1.6.0"
+
+#: docs/probe.md
+msgid "[`kmipkit probe`](1), with the connection of its other commands, and the options of this page after `--`"
+msgstr "[`kmipkit probe`](1), con la conexión de sus otros comandos, y las opciones de esta página después de `--`"
+
+#: docs/probe.md
+msgid "Nothing else."
+msgstr "Nada más."
+
+#: docs/probe.md
 msgid "`cargo install --locked kmipkit-probe` ([crates.io](1))"
 msgstr "`cargo install --locked kmipkit-probe` ([crates.io](1))"
 
@@ -5238,8 +5250,8 @@ msgid "`tools` runs each program where its option says, with the connection of t
 msgstr "`tools` ejecuta cada programa donde dice su opción, con la conexión de la ejecución, y mira con la biblioteca lo que hizo. Sin la opción, esa parte queda sin ejecutar (*not run*)."
 
 #: verifications/README.md
-msgid "[`kmipkit`](1) makes, finds, revokes and destroys a key, seals and opens a file, gives a secret to a program, and sends an operation written in a file"
-msgstr "[`kmipkit`](1) crea, encuentra, revoca y destruye una clave, sella y abre un fichero, da un secreto a un programa, y envía una operación escrita en un fichero"
+msgid "[`kmipkit`](1) makes, finds, revokes, retires and destroys a key, changes its attributes, takes keys and certificates from files and back, restores the backup of a key, encrypts, signs and makes tokens with keys of the server, seals and opens a file, gives a secret to a program, sends an operation written in a file, fetches a policy that the server keeps, and says what the server says of itself"
+msgstr "[`kmipkit`](1) crea, encuentra, revoca, retira y destruye una clave, cambia sus atributos, lleva claves y certificados de ficheros al servidor y de vuelta, restaura la copia de seguridad de una clave, cifra, firma y crea tokens con claves del servidor, sella y abre un fichero, da un secreto a un programa, envía una operación escrita en un fichero, lee una política que guarda el servidor y dice lo que el servidor dice de sí mismo"
 
 #: verifications/README.md
 msgid "[`kmipkit-probe`](1) writes a profile, and a connection with it works"
