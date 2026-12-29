@@ -3099,7 +3099,7 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`.attribute(tag)` of `get_attributes`"
-msgstr ""
+msgstr "`.attribute(tag)` в `get_attributes`"
 
 #: docs/c/shortcuts.md
 msgid "one more `kmip_item_attribute_reference(tag)` (or any *Attribute Reference* item) in `attribute_references`"
@@ -4649,7 +4649,7 @@ msgstr ""
 
 #: docs/c/options.md
 msgid "`retry` of `kmip_options`"
-msgstr ""
+msgstr "`retry` в `kmip_options`"
 
 #: docs/c/options.md
 msgid "Null: once, for the operations that only read"

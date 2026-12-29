@@ -15579,1031 +15579,1031 @@ msgstr "[Командная строка](1), [модуль PKCS#11](2)"
 
 #: docs/tls-recipes.md
 msgid "`minimum-tls-version`, `cipher-suites`, `cipher-list`, `groups`, `signature-algorithms`, `crl-file` in the configuration file; flags and variables of the command line too"
-msgstr ""
+msgstr "`minimum-tls-version`, `cipher-suites`, `cipher-list`, `groups`, `signature-algorithms`, `crl-file` в файле конфигурации; также параметры и переменные командной строки"
 
 #: docs/tls-recipes.md
 msgid "[Probe](1)"
-msgstr ""
+msgstr "[Зонд](1)"
 
 #: docs/tls-recipes.md
 msgid "`--minimum-tls-version` and the rest, as the command line"
-msgstr ""
+msgstr "`--minimum-tls-version` и остальные, как в командной строке"
 
 #: docs/tls-recipes.md
 msgid "`minimumTlsVersion`, `cipherSuites`, `cipherList`, `groups`, `signatureAlgorithms`; the lists themselves in `crl`, or in `ca.crl` of the Secret"
-msgstr ""
+msgstr "`minimumTlsVersion`, `cipherSuites`, `cipherList`, `groups`, `signatureAlgorithms`; сами списки — в `crl` или в `ca.crl` в Secret"
 
 #: docs/tls-recipes.md
 msgid "`kmipkit.minimum-tls-version` and the rest, as the command line"
-msgstr ""
+msgstr "`kmipkit.minimum-tls-version` и остальные, как в командной строке"
 
 #: docs/tls-recipes.md
 msgid "For the three European lists, in the configuration file of the command line:"
-msgstr ""
+msgstr "Для трёх европейских списков, в файле конфигурации командной строки:"
 
 #: docs/tls-recipes.md
 msgid "`kmipkit config check` then says what TLS agreed on."
-msgstr ""
+msgstr "`kmipkit config check` после этого говорит, о чём договорился TLS."
 
 #: docs/tls-recipes.md
 msgid "Why these"
-msgstr ""
+msgstr "Почему именно эти"
 
 #: docs/tls-recipes.md
 msgid "**CNSA 2.0.** The NSA's own [profile for TLS](1), still a draft: TLS 1.3, that one suite, that one group, ML-DSA-87."
-msgstr ""
+msgstr "**CNSA 2.0.** Собственный [профиль NSA для TLS](1), пока черновик: TLS 1.3, этот единственный набор, эта единственная группа, ML-DSA-87."
 
 #: docs/tls-recipes.md
 msgid "**ACM 3.0**, section 6.1. The suite and the three groups are its \"recommended\" ones. It also agrees to `TLS_AES_128_GCM_SHA256`, `TLS_AES_128_CCM_SHA256`, and to classical curves alone. ChaCha20 is not in its list for TLS. ML-KEM alone is excluded (note 62), and ML-DSA alone is advised against (note 52), so the certificates are classical."
-msgstr ""
+msgstr "**ACM 3.0**, раздел 6.1. Набор и три группы — это те, что там «recommended». Он допускает также `TLS_AES_128_GCM_SHA256`, `TLS_AES_128_CCM_SHA256` и отдельные классические кривые. ChaCha20 в его списке для TLS нет. Отдельный ML-KEM исключён (примечание 62), а отдельный ML-DSA не рекомендуется (примечание 52), поэтому сертификаты классические."
 
 #: docs/tls-recipes.md
 msgid "**BSI.** The edition 2026-01 recommends the two suites and the classical curves, and **does not recommend a hybrid yet**: it says it will recommend `SecP384r1MLKEM1024` and `SecP256r1MLKEM768` when their RFC exists. [RFC 10024](1) is of August 2026, later than the edition. The curves of 256 bits are left out because the BSI's [page of the guideline](2) now advises at least 384 bits. The next edition is due in early 2027."
-msgstr ""
+msgstr "**BSI.** Издание 2026-01 рекомендует эти два набора и классические кривые и **пока не рекомендует гибридную группу**: в нём сказано, что `SecP384r1MLKEM1024` и `SecP256r1MLKEM768` будут рекомендованы, когда появится их RFC. [RFC 10024](1) вышел в августе 2026, позже этого издания. Кривые на 256 бит не включены, потому что [страница этого руководства](2) у BSI теперь советует не меньше 384 бит. Следующее издание ожидается в начале 2027."
 
 #: docs/tls-recipes.md
 msgid "**ANSSI.** No document of theirs that was read names the groups. The note on TLS 1.3 asks for hybrids, and the guide of mechanisms refuses ML-KEM and ML-DSA alone and prefers ML-KEM-768 to 512. The guide of TLS prefers the curves P-256, P-384 and P-521, and takes `x25519` and ChaCha20-Poly1305 too."
-msgstr ""
+msgstr "**ANSSI.** Ни в одном из прочитанных документов ANSSI группы не названы. Записка о TLS 1.3 требует гибридных, а руководство по механизмам отклоняет отдельные ML-KEM и ML-DSA и предпочитает ML-KEM-768, а не 512. Руководство по TLS предпочитает кривые P-256, P-384 и P-521 и принимает также `x25519` и ChaCha20-Poly1305."
 
 #: docs/tls-recipes.md
 msgid "TLS 1.2 is in none of the rows. ACM 3.0 and the BSI accept it until the end of 2031, and ACM only with *Extended Master Secret*, which OpenSSL offers and the library cannot require."
-msgstr ""
+msgstr "TLS 1.2 нет ни в одной из строк. ACM 3.0 и BSI принимают его до конца 2031, причём ACM — только с *Extended Master Secret*, который OpenSSL предлагает, но потребовать который библиотека не может."
 
 #: docs/tls-recipes.md
 msgid "The signature algorithms are those that the KMS may sign the handshake with, and those that your client signs with if it has a certificate. So a KMS whose certificate has a key of another kind is refused: with the settings of CNSA 2.0, one with an ECDSA certificate, and a test shows it. **Without this setting it would be accepted**, because the client offers all those of its OpenSSL."
-msgstr ""
+msgstr "Алгоритмы подписи — это те, которыми KMS может подписать рукопожатие TLS, и те, которыми подписывает ваш клиент, если у него есть сертификат. Поэтому KMS, в сертификате которого ключ другого вида, отклоняется: с настройками CNSA 2.0 — тот, у которого сертификат ECDSA, и это показывает тест. **Без этой настройки он был бы принят**, потому что клиент предлагает все алгоритмы своей OpenSSL."
 
 #: docs/tls-recipes.md
 msgid "TLS announces the list for the certificates too, so the whole chain has to be signed with it. If your authority signs with another algorithm, add its name."
-msgstr ""
+msgstr "TLS объявляет этот список и для сертификатов, поэтому им должна быть подписана вся цепочка. Если ваш центр сертификации подписывает другим алгоритмом, добавьте его имя."
 
 #: docs/tls-recipes.md
 msgid "**Trust only the authority of the KMS** (`ca_file`): it decides what is in the chain."
-msgstr ""
+msgstr "**Доверяйте только центру сертификации KMS** (`ca_file`): он решает, что будет в цепочке."
 
 #: docs/tls-recipes.md
 msgid "The setting is from 1.5.0 on ([decision 0076](1))."
-msgstr ""
+msgstr "Эта настройка есть начиная с 1.5.0 ([решение 0076](1))."
 
 #: docs/tls-recipes.md
 msgid "The CNSA profile asks the client to check whether a certificate was revoked. By default the library does not look. With the setting `crl_file` (from 1.5.0 on; [its names](1)) it looks in the lists (CRL) of a file, and with `crl_pem` in those the program has in memory, for the certificate of the KMS and for each one of its chain."
-msgstr ""
+msgstr "Профиль CNSA требует, чтобы клиент проверял, не отозван ли сертификат. По умолчанию библиотека этого не делает. С настройкой `crl_file` (начиная с 1.5.0; [её имена](1)) она ищет в списках (CRL) из файла, а с `crl_pem` — в тех, что есть у программы в памяти, сертификат KMS и каждый сертификат его цепочки."
 
 #: docs/tls-recipes.md
 msgid "**What the file has**: the list of every authority of the chain, the root's included, in PEM, one after another. With one authority it is one list. Authorities usually publish them in DER:"
-msgstr ""
+msgstr "**Что должно быть в файле**: список каждого центра сертификации из цепочки, включая корневой, в PEM, один за другим. Если центр один, это один список. Центры сертификации обычно публикуют их в DER:"
 
 #: docs/tls-recipes.md
 msgid "A file or a text with no list, or with something in PEM that is not one, is refused."
-msgstr ""
+msgstr "Файл или текст без единого списка или с чем-то в PEM, что списком не является, отклоняется."
 
 #: docs/tls-recipes.md
 msgid "**What does not connect**: a certificate that is in a list, and one that cannot be checked because the list of an authority is missing, its *Next Update* has passed, or somebody else signed it. The error says which."
-msgstr ""
+msgstr "**С чем подключения не будет**: с сертификатом, который есть в списке, и с тем, который нельзя проверить, потому что списка какого-то центра не хватает, его *Next Update* прошло или его подписал кто-то другой. Что именно, говорит ошибка."
 
 #: docs/tls-recipes.md
 msgid "**The library never downloads it.** A task of the system does. Write another file and rename it over the first, so that no connection reads half of one:"
-msgstr ""
+msgstr "**Библиотека никогда его не скачивает.** Это делает задание системы. Запишите другой файл и переименуйте его поверх первого, чтобы ни одно соединение не прочитало половину:"
 
 #: docs/tls-recipes.md
 msgid "**The file is read again for each connection that is opened**, with the other files of TLS, so nothing has to be restarted. A connection that is already open is not checked again: to stop using a KMS at once, close the client or the pool."
-msgstr ""
+msgstr "**Файл читается заново для каждого открываемого соединения**, вместе с другими файлами TLS, поэтому ничего перезапускать не нужно. Уже открытое соединение заново не проверяется: чтобы сразу перестать пользоваться KMS, закройте клиент или пул."
 
 #: docs/tls-recipes.md
 msgid "**Lists in memory do not change.** They are those of the client, or of the pool, while it lives. For new ones, make another client. With both settings, the lists of both count."
-msgstr ""
+msgstr "**Списки в памяти не меняются.** Они остаются такими, пока существует клиент или пул. Для новых создайте другого клиента. С обеими настройками действуют списки из обеих."
 
 #: docs/tls-recipes.md
 msgid "**Watch the date.** When a list ends and there is no other, no new connection opens. `openssl crl -in ca.crl -noout -nextupdate` says when."
-msgstr ""
+msgstr "**Следите за датой.** Когда срок списка истекает, а другого нет, новые соединения не открываются. Когда это будет, говорит `openssl crl -in ca.crl -noout -nextupdate`."
 
 #: docs/tls-recipes.md
 msgid "OCSP is not used, stapled or not ([decision 0077](1))."
-msgstr ""
+msgstr "OCSP не используется, ни в виде stapling, ни без него ([решение 0077](1))."
 
 #: docs/tls-recipes.md
 msgid "Its names in each language"
-msgstr ""
+msgstr "Её имена на каждом языке"
 
 #: docs/tls-recipes.md
 msgid "Rust, C, C++, Python"
-msgstr ""
+msgstr "Rust, C, C++, Python"
 
 #: docs/tls-recipes.md
 msgid "Java, Node.js"
-msgstr ""
+msgstr "Java, Node.js"
 
 #: docs/tls-recipes.md
 msgid "Which setting is wrong"
-msgstr ""
+msgstr "Какая настройка неверна"
 
 #: docs/tls-recipes.md
 msgid "A certificate that cannot be read or a wrong passphrase fails when connecting. To know it before, for example when your program starts or reads its configuration, there is a function that checks the settings of TLS and connects to nothing (from 1.5.0 on):"
-msgstr ""
+msgstr "Сертификат, который не удалось прочитать, или неверная парольная фраза дают ошибку при подключении. Чтобы узнать об этом раньше, например когда программа запускается или читает свою конфигурацию, есть функция, которая проверяет настройки TLS и ни к чему не подключается (начиная с 1.5.0):"
 
 #: docs/tls-recipes.md
 msgid "It reads the files and gives everything to OpenSSL, as a connection does before it opens. Nothing is sent to the KMS and no name is looked up."
-msgstr ""
+msgstr "Она читает файлы и передаёт всё в OpenSSL, как это делает соединение перед открытием. В KMS ничего не отправляется, и ни одно имя не разрешается."
 
 #: docs/tls-recipes.md
 msgid "**With a private key in an HSM**, which OpenSSL reads with a provider of its own, checking does what connecting does: it may load the module of the HSM and log in to the token."
-msgstr ""
+msgstr "**Если закрытый ключ находится в HSM**, который OpenSSL читает через собственный провайдер, проверка делает то же, что и подключение: она может загрузить модуль HSM и войти в токен."
 
 #: docs/tls-recipes.md
 msgid "What only the KMS can tell is not checked: whether its certificate is of your authorities or is revoked, and whether it accepts yours."
-msgstr ""
+msgstr "То, что может сказать только KMS, не проверяется: выпущен ли его сертификат вашими центрами сертификации, не отозван ли он и принимает ли KMS ваш."
 
 #: docs/tls-recipes.md
 msgid "The error is of the kind *configuration*. Its message says what is wrong, never with a secret in it, and its value `setting` says which setting it is, for a program: the name of the field in C, the same word in the eight languages. In Rust it is in `transport::Error::Setting`; in C in `kmip_error_values`; in the others, in the values of the error. Connecting fails with the same error."
-msgstr ""
+msgstr "Ошибка — вида *configuration*. Её сообщение говорит, что не так, и никогда не содержит секрета, а её значение `setting` называет для программы саму настройку: это имя поля в C, одно и то же слово на всех восьми языках. В Rust оно в `transport::Error::Setting`; в C — в `kmip_error_values`; в остальных — в значениях ошибки. Подключение завершается с той же ошибкой."
 
 #: docs/tls-recipes.md
 msgid "What may be wrong"
-msgstr ""
+msgstr "Что может быть не так"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, or has no certificate in PEM"
-msgstr ""
+msgstr "Файл не удалось прочитать, или в нём нет сертификата в PEM"
 
 #: docs/tls-recipes.md
 msgid "There is no certificate in PEM"
-msgstr ""
+msgstr "Нет сертификата в PEM"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, or has no certificate in PEM, or OpenSSL refuses it"
-msgstr ""
+msgstr "Файл не удалось прочитать, в нём нет сертификата в PEM или его отклоняет OpenSSL"
 
 #: docs/tls-recipes.md
 msgid "The same, of the text"
-msgstr ""
+msgstr "То же, но для текста"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read or is not a private key in PEM, or the key is of another certificate"
-msgstr ""
+msgstr "Файл не удалось прочитать, это не закрытый ключ в PEM или ключ от другого сертификата"
 
 #: docs/tls-recipes.md
 msgid "The key is encrypted, and the passphrase is missing or wrong"
-msgstr ""
+msgstr "Ключ зашифрован, а парольная фраза отсутствует или неверна"
 
 #: docs/tls-recipes.md
 msgid "It is not a PKCS#12 archive, or has no private key, or not that of its certificate"
-msgstr ""
+msgstr "Это не архив PKCS#12, в нём нет закрытого ключа или ключ не от его сертификата"
 
 #: docs/tls-recipes.md
 msgid "The password does not open the archive. In Java it is given with the archive, in `pkcs12`"
-msgstr ""
+msgstr "Пароль не открывает архив. В Java он задаётся вместе с архивом, в `pkcs12`"
 
 #: docs/tls-recipes.md
 msgid "It is empty, or not a name a certificate can have"
-msgstr ""
+msgstr "Оно пусто или это не имя, которое может быть у сертификата"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL has none of those cipher suites. One it does not know beside others that it does is passed over, as OpenSSL's format has it"
-msgstr ""
+msgstr "В OpenSSL нет ни одного из этих наборов шифров. Неизвестный рядом с известными пропускается, как это принято в формате OpenSSL"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of them, misspelt or of an algorithm that its FIPS provider lacks: the message says which"
-msgstr ""
+msgstr "В OpenSSL нет одного из них: он написан с ошибкой или его алгоритма нет в провайдере FIPS; какого именно, говорит сообщение"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of the groups"
-msgstr ""
+msgstr "В OpenSSL нет одной из групп"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of them: the message says which"
-msgstr ""
+msgstr "В OpenSSL нет одного из них: какого именно, говорит сообщение"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL refuses that version"
-msgstr ""
+msgstr "OpenSSL отклоняет эту версию"
 
 #: docs/tls-recipes.md
 msgid "It is older than the minimum"
-msgstr ""
+msgstr "Она старше минимальной"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, has no revocation list, or has something else in PEM"
-msgstr ""
+msgstr "Файл не удалось прочитать, в нём нет списка отозванных или есть что-то другое в PEM"
 
 #: docs/tls-recipes.md
 msgid "It is zero (the languages that refuse a zero say it with an error of their own)"
-msgstr ""
+msgstr "Он равен нулю (языки, которые ноль отклоняют, сообщают об этом собственной ошибкой)"
 
 #: docs/tls-recipes.md
 msgid "What to show"
-msgstr ""
+msgstr "Что показать"
 
 #: docs/tls-recipes.md
 msgid "After connecting, the TLS details of the client give the version, the suite and the group: write them in your program's log. They do not give the signature. With one name in the list, a connection means that one; else `openssl s_client -connect kms.example.com:5696` shows it."
-msgstr ""
+msgstr "После подключения подробности TLS у клиента называют версию, набор и группу: запишите их в лог своей программы. Подпись они не называют. Если в списке одно имя, соединение означает именно его; иначе это показывает `openssl s_client -connect kms.example.com:5696`."
 
 #: docs/tls-recipes.md
 msgid "What the settings do not cover"
-msgstr ""
+msgstr "Чего настройки не охватывают"
 
 #: docs/tls-recipes.md
 msgid "**Whether a certificate was revoked**, unless you give [the lists](1). The CNSA profile asks for it."
-msgstr ""
+msgstr "**Отозван ли сертификат**, если вы не передали [списки](1). Профиль CNSA этого требует."
 
 #: docs/tls-recipes.md
 msgid "**The KMS.** It has to have the suite and the group. No real server was tried with these settings."
-msgstr ""
+msgstr "**KMS.** У него должны быть этот набор и эта группа. С этими настройками не проверялся ни один настоящий сервер."
 
 #: docs/tls-recipes.md
 msgid "**The key lengths of the certificates**: ACM 3.0 and the BSI take RSA only from 3000 bits."
-msgstr ""
+msgstr "**Длины ключей в сертификатах**: ACM 3.0 и BSI принимают RSA только от 3000 бит."
 
 #: docs/tls-recipes.md
 msgid "What was read"
-msgstr ""
+msgstr "Что было прочитано"
 
 #: docs/tls-recipes.md
 msgid "On 2026-12-26, in the publisher's own text:"
-msgstr ""
+msgstr "2026-12-26, в тексте самих издателей:"
 
 #: docs/tls-recipes.md
 msgid "Document"
-msgstr ""
+msgstr "Документ"
 
 #: docs/tls-recipes.md
 msgid "Edition"
-msgstr ""
+msgstr "Издание"
 
 #: docs/tls-recipes.md
 msgid "[CNSA 2.0 profile for TLS](1), Internet-Draft by the NSA"
-msgstr ""
+msgstr "[Профиль CNSA 2.0 для TLS](1), Internet-Draft от NSA"
 
 #: docs/tls-recipes.md
 msgid "07, 6 December 2026"
-msgstr ""
+msgstr "07, 6 декабря 2026"
 
 #: docs/tls-recipes.md
 msgid "[ECCG Agreed Cryptographic Mechanisms](1)"
-msgstr ""
+msgstr "[ECCG Agreed Cryptographic Mechanisms](1)"
 
 #: docs/tls-recipes.md
 msgid "3.0, 3 December 2026"
-msgstr ""
+msgstr "3.0, 3 декабря 2026"
 
 #: docs/tls-recipes.md
 msgid "[BSI TR-02102-2](1), on TLS"
-msgstr ""
+msgstr "[BSI TR-02102-2](1), о TLS"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [*Transition post-quantique de TLS 1.3*](1) (FT-115)"
-msgstr ""
+msgstr "ANSSI, [*Transition post-quantique de TLS 1.3*](1) (FT-115)"
 
 #: docs/tls-recipes.md
 msgid "1.0, 2 February 2026"
-msgstr ""
+msgstr "1.0, 2 февраля 2026"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [guide of cryptographic mechanisms](1) (PG-083)"
-msgstr ""
+msgstr "ANSSI, [руководство по криптографическим механизмам](1) (PG-083)"
 
 #: docs/tls-recipes.md
 msgid "3.00, 20 March 2026"
-msgstr ""
+msgstr "3.00, 20 марта 2026"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [guide of TLS](1) (NT-35)"
-msgstr ""
+msgstr "ANSSI, [руководство по TLS](1) (NT-35)"
 
 #: docs/tls-recipes.md
 msgid "1.2, 26 March 2020"
-msgstr ""
+msgstr "1.2, 26 марта 2020"
 
 #: docs/tls-recipes.md
 msgid "**Not read**: the NSA's FAQ on CNSA 2.0, whose site refuses automated reading ([what that leaves open](1)); part 1 of TR-02102; ANSSI's statement on elliptic curves of December 2026, whose page came empty."
-msgstr ""
+msgstr "**Не прочитаны**: FAQ от NSA о CNSA 2.0, сайт которого отказывает в автоматическом чтении ([что из-за этого остаётся открытым](1)); часть 1 TR-02102; заявление ANSSI об эллиптических кривых от декабря 2026, страница которого пришла пустой."
 
 #: docs/tls-recipes.md
 msgid "[`crates/kmipkit/tests/tls_recipes.rs`](1) connects with each row to a server of the tests, which asks for a client certificate, and reads the version, the suite and the group agreed on. The server takes one signature algorithm and no other, so a connection means both sides signed with it. A server that has only classical groups must be refused by the rows that have none, and one with a certificate of another algorithm by all. The tests that need ML-KEM or ML-DSA say that they were not tried where OpenSSL is older than 3.5. The revocation lists are tried in [`tls.rs`](2), with a chain of three."
-msgstr ""
+msgstr "[`crates/kmipkit/tests/tls_recipes.rs`](1) подключается с каждой строкой к тестовому серверу, который требует клиентский сертификат, и читает согласованные версию, набор и группу. Сервер принимает один алгоритм подписи и никакой другой, поэтому соединение означает, что им подписали обе стороны. Сервер, у которого только классические группы, должны отклонять строки, где их нет, а сервер с сертификатом другого алгоритма — все. Тесты, которым нужны ML-KEM или ML-DSA, сообщают, что не выполнялись, там, где OpenSSL старше 3.5. Списки отозванных сертификатов проверяются в [`tls.rs`](2), с цепочкой из трёх."
 
 #: docs/tls-recipes.md
 msgid "Run on 2026-12-26 on Linux with OpenSSL 3.5.5, and again with a FIPS provider compiled from the source of OpenSSL 3.6.3, which is not a validated module. The day after, both ways too with OpenSSL 4.0.4, which the [packages have inside](1) from 1.5.1 on. The tests are of the Rust library; the other seven languages use it through its C interface, with the same settings."
-msgstr ""
+msgstr "Запускалось 2026-12-26 в Linux с OpenSSL 3.5.5 и ещё раз — с провайдером FIPS, собранным из исходного кода OpenSSL 3.6.3, который не является модулем, прошедшим валидацию. На следующий день — в обоих вариантах и с OpenSSL 4.0.4, которая начиная с 1.5.1 находится [внутри пакетов](1). Это тесты библиотеки Rust; остальные семь языков используют её через интерфейс C, с теми же настройками."
 
 #: SECURITY.md
 msgid "Security policy"
-msgstr ""
+msgstr "Политика безопасности"
 
 #: SECURITY.md
 msgid "KMIPKit carries cryptographic keys and credentials between an application and a key management server. A defect in it can expose them."
-msgstr ""
+msgstr "KMIPKit передаёт криптографические ключи и учётные данные между приложением и сервером управления ключами. Дефект в нём может их раскрыть."
 
 #: SECURITY.md
 msgid "Reporting a vulnerability"
-msgstr ""
+msgstr "Как сообщить об уязвимости"
 
 #: SECURITY.md
 msgid "**Do not open a public issue.** Report it privately with GitHub's [private vulnerability reporting](1): on the repository's page, *Security*, then *Report a vulnerability*."
-msgstr ""
+msgstr "**Не открывайте публичный issue.** Сообщите о ней конфиденциально, через [private vulnerability reporting](1) на GitHub: на странице репозитория *Security*, затем *Report a vulnerability*."
 
 #: SECURITY.md
 msgid "Say what you found, how to reproduce it (a message, a program, the input a fuzzer found), which release or commit you used, and what you think an attacker gains."
-msgstr ""
+msgstr "Напишите, что вы нашли, как это воспроизвести (сообщение, программа, входные данные, найденные фаззером), какой релиз или commit вы использовали и что, по вашему мнению, получает злоумышленник."
 
 #: SECURITY.md
 msgid "What to expect"
-msgstr ""
+msgstr "Чего ожидать"
 
 #: SECURITY.md
 msgid "The project has one maintainer and makes no promise of response times. The maintainer will acknowledge the report, keep you informed of what is done with it, and credit you in the fix unless you prefer otherwise."
-msgstr ""
+msgstr "У проекта один сопровождающий, и сроков ответа он не обещает. Сопровождающий подтвердит получение сообщения, будет держать вас в курсе того, что с ним делается, и укажет ваше имя в исправлении, если вы не предпочтёте иное."
 
 #: SECURITY.md
 msgid "There is no bug bounty and no fixed disclosure timetable."
-msgstr ""
+msgstr "Вознаграждений за найденные уязвимости нет, как и установленных сроков раскрытия."
 
 #: SECURITY.md
 msgid "Supported versions"
-msgstr ""
+msgstr "Поддерживаемые версии"
 
 #: SECURITY.md
 msgid "Supported"
-msgstr ""
+msgstr "Поддерживается"
 
 #: SECURITY.md
 msgid "Each of the seven (Rust, C, Java, C#, C++, Python, Go)"
-msgstr ""
+msgstr "Каждый из семи (Rust, C, Java, C#, C++, Python, Go)"
 
 #: SECURITY.md
 msgid "Its latest release: 1.5.1"
-msgstr ""
+msgstr "Последний релиз: 1.5.1"
 
 #: SECURITY.md
 msgid "Node.js (`kmipkit` and `kmipkit-agility` of npm)"
-msgstr ""
+msgstr "Node.js (`kmipkit` и `kmipkit-agility` в npm)"
 
 #: SECURITY.md
 msgid "Crypto-agility (`kmipkit-agility`, in every language)"
-msgstr ""
+msgstr "Криптогибкость (`kmipkit-agility`, на всех языках)"
 
 #: SECURITY.md
 msgid "The profile probe (`kmipkit-probe`)"
-msgstr ""
+msgstr "Зонд профилей (`kmipkit-probe`)"
 
 #: SECURITY.md
 msgid "The command line (`kmipkit-cli`), the Spring Boot starter and `KmipKit.AspNetCore`"
-msgstr ""
+msgstr "Командная строка (`kmipkit-cli`), стартер Spring Boot и `KmipKit.AspNetCore`"
 
 #: SECURITY.md
 msgid "The plugins of the editors"
-msgstr ""
+msgstr "Плагины для редакторов"
 
 #: SECURITY.md
 msgid "Their latest release: 1.5.0"
-msgstr ""
+msgstr "Последний релиз: 1.5.0"
 
 #: SECURITY.md
 msgid "The Terraform provider"
-msgstr ""
+msgstr "Провайдер Terraform"
 
 #: SECURITY.md
 msgid "The image for Kubernetes"
-msgstr ""
+msgstr "Образ для Kubernetes"
 
 #: SECURITY.md
 msgid "The PKCS#11 module"
-msgstr ""
+msgstr "Модуль PKCS#11"
 
 #: SECURITY.md
 msgid "Earlier releases, every 0.x among them, get no fixes: upgrade to the latest."
-msgstr ""
+msgstr "Более ранние релизы, в том числе все 0.x, исправлений не получают: обновитесь до последнего."
 
 #: SECURITY.md
 msgid "The latest release of each package gets security fixes, as a PATCH released as soon as it is ready, from `main` or from a `hotfix/` branch cut from the release's tag ([what is supported](1), [branching](2)). The fix of a reported vulnerability is prepared in private, in the temporary private fork of its draft security advisory, not in a public pull request, until its release is out."
-msgstr ""
+msgstr "Исправления безопасности получает последний релиз каждого пакета, в виде версии PATCH, которая выпускается, как только готова, из `main` или из ветки `hotfix/`, созданной от тега релиза ([что поддерживается](1), [ветки](2)). Исправление уязвимости, о которой сообщили, готовится закрыто, во временном приватном форке её черновика security advisory, а не в публичном pull request, пока не выйдет его релиз."
 
 #: SECURITY.md
 msgid "Scope"
-msgstr ""
+msgstr "Что сюда относится"
 
 #: SECURITY.md
 msgid "In scope, in the code of this repository and in the files a release ships:"
-msgstr ""
+msgstr "Относится, в коде этого репозитория и в файлах, которые входят в релиз:"
 
 #: SECURITY.md
 msgid "anything a KMIP server, or anyone on the network, can send that makes the library crash, hang, read or write memory it should not, or misreport what the server answered;"
-msgstr ""
+msgstr "всё, что может отправить сервер KMIP или кто угодно в сети и из-за чего библиотека аварийно завершается, зависает, читает или пишет чужую память или неверно сообщает, что ответил сервер;"
 
 #: SECURITY.md
 msgid "a secret (key material, a password, plaintext) shown in a trace, a preview, a line of the library's logs, an error message or `Debug` output, or left in memory where [docs/secrets.md](1) says it is erased;"
-msgstr ""
+msgstr "секрет (ключевой материал, пароль, открытый текст), который виден в трассировке, просмотре запроса, строке логов библиотеки, сообщении об ошибке или выводе `Debug` либо остаётся в памяти там, где, согласно [docs/secrets.md](1), он стирается;"
 
 #: SECURITY.md
 msgid "a TLS connection accepted that should have been refused: a certificate or a host name not verified, a protocol older than TLS 1.2;"
-msgstr ""
+msgstr "принятое соединение TLS, которое следовало отклонить: не проверен сертификат или имя хоста, протокол старше TLS 1.2;"
 
 #: SECURITY.md
 msgid "a request sent twice that the library says it does not repeat;"
-msgstr ""
+msgstr "дважды отправленный запрос, о котором библиотека говорит, что не повторяет его;"
 
 #: SECURITY.md
 msgid "memory errors in the C ABI or in a binding, for a caller that keeps the rules of the header;"
-msgstr ""
+msgstr "ошибки памяти в C ABI или в биндинге при вызывающем коде, который соблюдает правила заголовочного файла;"
 
 #: SECURITY.md
 msgid "anything in the build, the generated code or the workflows that would let someone else change what is built;"
-msgstr ""
+msgstr "всё в сборке, сгенерированном коде или workflow, что позволило бы кому-то другому изменить то, что собирается;"
 
 #: SECURITY.md
 msgid "a known vulnerability of OpenSSL in a file a release ships with OpenSSL built in: the macOS and Windows archives of the C libraries, of the probe and of the command line; the Python wheels, the jars, the NuGet and the npm packages; the Terraform provider, the PKCS#11 module and the image for Kubernetes. There the OpenSSL is the project's to update, with a new release of each package that carries it ([OpenSSL in the prebuilt libraries](1), [what is supported](2))."
-msgstr ""
+msgstr "известная уязвимость OpenSSL в файле релиза, в который встроена OpenSSL: архивы библиотек C, зонда и командной строки для macOS и Windows; wheel для Python, jar, пакеты NuGet и npm; провайдер Terraform, модуль PKCS#11 и образ для Kubernetes. Там обновлять OpenSSL должен проект, новым релизом каждого пакета, который её содержит ([OpenSSL в готовых библиотеках](1), [что поддерживается](2))."
 
 #: SECURITY.md
 msgid "Not vulnerabilities of this project, though worth knowing:"
-msgstr ""
+msgstr "Не уязвимости этого проекта, хотя знать о них стоит:"
 
 #: SECURITY.md
 msgid "what a particular KMIP server does wrong: report it to its vendor (the differences this project has found are in [docs/interop/](1));"
-msgstr ""
+msgstr "то, что неправильно делает конкретный сервер KMIP: сообщите его производителю (отличия, которые нашёл этот проект, описаны в [docs/interop/](1));"
 
 #: SECURITY.md
 msgid "vulnerabilities in OpenSSL where the library uses the system's: built from source, and the Linux archives of the C libraries, of the probe and of the command line. The system's updates fix them;"
-msgstr ""
+msgstr "уязвимости OpenSSL там, где библиотека использует системную: при сборке из исходного кода и в архивах библиотек C, зонда и командной строки для Linux. Их исправляют обновления системы;"
 
 #: SECURITY.md
 msgid "the effects of options that say what they do: `insecure_skip_verification`, `insecure_accept_anyone`;"
-msgstr ""
+msgstr "последствия параметров, которые прямо говорят, что делают: `insecure_skip_verification`, `insecure_accept_anyone`;"
 
 #: SECURITY.md
 msgid "the limits already listed under \"What is not erased\" in [docs/secrets.md](1);"
-msgstr ""
+msgstr "ограничения, уже перечисленные в разделе «Что не стирается» в [docs/secrets.md](1);"
 
 #: SECURITY.md
 msgid "the fake server of the tests (`kmipkit-test-server`), which is not meant to face a network."
-msgstr ""
+msgstr "сервер-имитация из тестов (`kmipkit-test-server`), который не предназначен для работы в сети."
 
 #: SECURITY.md
 msgid "More information"
-msgstr ""
+msgstr "Дополнительные сведения"
 
 #: SECURITY.md
 msgid "The threat model, what is parsed from the network and how it is fuzzed, where `unsafe` code is, and the checks that run on every change are in [docs/evaluating/security.md](1)."
-msgstr ""
+msgstr "Модель угроз, что из сети разбирается и как это проверяется фаззингом, где есть код с `unsafe` и какие проверки запускаются при каждом изменении, описано в [docs/evaluating/security.md](1)."
 
 #: docs/versioning.md
 msgid "Handling KMIP versions"
-msgstr ""
+msgstr "Работа с версиями KMIP"
 
 #: docs/versioning.md
 msgid "KMIPKit supports KMIP **2.0**, **2.1** and **3.0** in one code base, and a program written against it works with a server of any of the three. The first part of this page is what a program sees; the second, from [The model](1) on, is how the library is built and the rules for whoever changes it. It is the same in every language; the code is Rust."
-msgstr ""
+msgstr "KMIPKit поддерживает KMIP **2.0**, **2.1** и **3.0** в одной кодовой базе, и написанная с ним программа работает с сервером любой из трёх. Первая часть этой страницы — о том, что видит программа; вторая, начиная с раздела [Модель](1), — о том, как устроена библиотека, и о правилах для тех, кто её меняет. На всех языках это одинаково; код — на Rust."
 
 #: docs/versioning.md
 msgid "KMIP 1.x is not supported. KMIP 3.0 is still a draft at OASIS, and what the library has of it follows the draft."
-msgstr ""
+msgstr "KMIP 1.x не поддерживается. KMIP 3.0 в OASIS пока черновик, и то, что из неё есть в библиотеке, следует этому черновику."
 
 #: docs/versioning.md
 msgid "Which version a connection speaks"
-msgstr ""
+msgstr "На какой версии говорит соединение"
 
 #: docs/versioning.md
 msgid "One connection speaks one version, from its first message to its last."
-msgstr ""
+msgstr "Одно соединение говорит на одной версии, от первого сообщения до последнего."
 
 #: docs/versioning.md
 msgid "When connecting, the client asks the server which versions it speaks (*Discover Versions*) and takes the first of the server's list that the client also speaks. The server lists them in its order of preference: Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 list the newest first, so with them that is the newest both have."
-msgstr ""
+msgstr "При подключении клиент спрашивает сервер, какие версии тот поддерживает (*Discover Versions*), и берёт первую из списка сервера, которую поддерживает и сам. Сервер перечисляет их в порядке своих предпочтений: Cosmian KMS 5.30.0 и Utimaco ESKM 8.54.9 ставят первой самую новую, поэтому с ними это самая новая из общих."
 
 #: docs/versioning.md
 msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered)."
-msgstr ""
+msgstr "Если у сервера нет ни одной из них, подключение завершается ошибкой (`Error::NoCommonVersion`, с версиями, которые предложил сервер)."
 
 #: docs/versioning.md
 msgid "When the connection is lost and opened again, it speaks the version agreed the first time, without asking again. The connections of a pool all speak the version the first one agreed."
-msgstr ""
+msgstr "Когда соединение теряется и открывается заново, оно говорит на версии, согласованной в первый раз, и заново не спрашивает. Все соединения пула говорят на версии, которую согласовало первое."
 
 #: docs/versioning.md
 msgid "Agrees only on one of these."
-msgstr ""
+msgstr "Договаривается только об одной из этих."
 
 #: docs/versioning.md
 msgid "The program must not speak one the library has."
-msgstr ""
+msgstr "Программа не должна говорить на одной из тех, что есть в библиотеке."
 
 #: docs/versioning.md
 msgid "Speaks this one, and asks nothing."
-msgstr ""
+msgstr "Говорит на этой и ничего не спрашивает."
 
 #: docs/versioning.md
 msgid "The server does not answer *Discover Versions*."
-msgstr ""
+msgstr "Сервер не отвечает на *Discover Versions*."
 
 #: docs/versioning.md
 msgid "What a program sees of the differences"
-msgstr ""
+msgstr "Что из этих различий видит программа"
 
 #: docs/versioning.md
 msgid "Nothing, most of the time: a call is written once, and the library writes the message as the connection's version wants it. *Name* is a structure in 2.x and a text in 3.0, and a batch is laid out differently in 3.0: the same `.name(\"backups\")` and the same `client.batch()` produce each."
-msgstr ""
+msgstr "Чаще всего ничего: вызов пишется один раз, а библиотека записывает сообщение так, как требует версия соединения. *Name* — это структура в 2.x и текст в 3.0, а батч в 3.0 устроен иначе: одни и те же `.name(\"backups\")` и `client.batch()` дают и то и другое."
 
 #: docs/versioning.md
 msgid "What does show:"
-msgstr ""
+msgstr "Что всё же видно:"
 
 #: docs/versioning.md
 msgid "An operation the version does not have (*Ping* in 2.0, *Deactivate* before 3.0)"
-msgstr ""
+msgstr "Операция, которой нет в версии (*Ping* в 2.0, *Deactivate* до 3.0)"
 
 #: docs/versioning.md
 msgid "The call fails before anything is sent: `Operation Deactivate does not exist in KMIP 2.1`. [Every call](1) says which versions have it."
-msgstr ""
+msgstr "Вызов завершается ошибкой до отправки чего бы то ни было: `Operation Deactivate does not exist in KMIP 2.1`. В каких версиях она есть, говорит [каждый вызов](1)."
 
 #: docs/versioning.md
 msgid "A value the version does not have (an object type, an algorithm, a way to refer to an object by name)"
-msgstr ""
+msgstr "Значение, которого нет в версии (тип объекта, алгоритм, способ сослаться на объект по имени)"
 
 #: docs/versioning.md
 msgid "The same: `a Name Reference does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "То же самое: `a Name Reference does not exist in KMIP 2.1`."
 
 #: docs/versioning.md
 msgid "A value the library does not know (a newer version's, or a vendor's) in a response"
-msgstr ""
+msgstr "Значение в ответе, которого библиотека не знает (из более новой версии или от производителя)"
 
 #: docs/versioning.md
 msgid "It is kept as its number; the response is read ([vendors.md](1))."
-msgstr ""
+msgstr "Сохраняется как число; ответ читается ([vendors.md](1))."
 
 #: docs/versioning.md
 msgid "The error is of the kind `InvalidRequest`: nothing was sent, and it says which version the thing does not exist in. `call.validate()` makes the same check without sending ([diagnostics.md](1))."
-msgstr ""
+msgstr "Ошибка — вида `InvalidRequest`: ничего не отправлено, и она говорит, в какой версии этого нет. `call.validate()` делает ту же проверку без отправки ([diagnostics.md](1))."
 
 #: docs/versioning.md
 msgid "What exists in which version can be asked of the library itself, without a connection: [In code](1)."
-msgstr ""
+msgstr "Что в какой версии существует, можно спросить у самой библиотеки, без соединения: [в коде](1)."
 
 #: docs/versioning.md
 msgid "The rest of this page is for contributors. Getting version handling wrong is the easiest way to make the code unreadable, so it sets firm rules. The reasoning is in [decision 0004](1)."
-msgstr ""
+msgstr "Остальная часть этой страницы — для участников разработки. Неправильная работа с версиями — самый простой способ сделать код нечитаемым, поэтому здесь установлены твёрдые правила. Доводы изложены в [решении 0004](1)."
 
 #: docs/versioning.md
 msgid "The model"
-msgstr ""
+msgstr "Модель"
 
 #: docs/versioning.md
 msgid "There is **one** type per KMIP concept, covering all versions: one `Tag` enum, one `ObjectType` enum, one `CreateRequest` struct. There are no per-version copies such as `v2_1::CreateRequest`."
-msgstr ""
+msgstr "На каждое понятие KMIP есть **один** тип, который охватывает все версии: один enum `Tag`, один enum `ObjectType`, одна структура `CreateRequest`. Копий для отдельных версий вроде `v2_1::CreateRequest` нет."
 
 #: docs/versioning.md
 msgid "Every generated tag, enumeration value and mask bit carries a `VersionSet` saying in which versions it exists."
-msgstr ""
+msgstr "У каждого сгенерированного тега, значения перечисления и бита маски есть `VersionSet`, который говорит, в каких версиях он существует."
 
 #: docs/versioning.md
 msgid "Every encode and decode function receives the `Version` it works for, as an explicit argument. There is no global or implicit \"current version\"."
-msgstr ""
+msgstr "Каждая функция кодирования и декодирования получает `Version`, для которой работает, явным аргументом. Глобальной или неявной «текущей версии» нет."
 
 #: docs/versioning.md
 msgid "Where each kind of difference lives"
-msgstr ""
+msgstr "Где обрабатывается каждый вид различий"
 
 #: docs/versioning.md
 msgid "Kind of difference"
-msgstr ""
+msgstr "Вид различия"
 
 #: docs/versioning.md
 msgid "Where it is handled"
-msgstr ""
+msgstr "Где обрабатывается"
 
 #: docs/versioning.md
 msgid "A tag, value or mask bit exists only in some versions"
-msgstr ""
+msgstr "Тег, значение или бит маски есть только в некоторых версиях"
 
 #: docs/versioning.md
 msgid "`ObjectType::User` is 3.0 only"
-msgstr ""
+msgstr "`ObjectType::User` есть только в 3.0"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet`. Encoding a value outside its versions is an error."
-msgstr ""
+msgstr "Сгенерированный `VersionSet`. Закодировать значение вне его версий — ошибка."
 
 #: docs/versioning.md
 msgid "A tag changes type between versions"
-msgstr ""
+msgstr "Тег меняет тип от версии к версии"
 
 #: docs/versioning.md
 msgid "*Name* is a Structure in 2.x and a Text String in 3.0; *Unique Identifier* is a Text String in 2.x and an Identifier in 3.0"
-msgstr ""
+msgstr "*Name* — это Structure в 2.x и Text String в 3.0; *Unique Identifier* — это Text String в 2.x и Identifier в 3.0"
 
 #: docs/versioning.md
 msgid "The type of that value in `protocol` (`attributes::Name`, `Identifier`), with an exhaustive `match` on `Version`. The specification's tag tables do not record types, so this is not generated."
-msgstr ""
+msgstr "Тип этого значения в `protocol` (`attributes::Name`, `Identifier`), с исчерпывающим `match` по `Version`. В таблицах тегов спецификации типы не указаны, поэтому это не генерируется."
 
 #: docs/versioning.md
 msgid "A concept is modelled differently"
-msgstr ""
+msgstr "Понятие смоделировано иначе"
 
 #: docs/versioning.md
 msgid "2.x has one *Link* attribute with a *Link Type*; 3.0 has one attribute per kind of link"
-msgstr ""
+msgstr "В 2.x один атрибут *Link* с *Link Type*; в 3.0 — по одному атрибуту на каждый вид связи"
 
 #: docs/versioning.md
 msgid "Both models exist as they are in the specification (`Attribute::Link`, `Attribute::PublicKeyLink`, ...); each is only valid in its versions. Unifying them is the job of the fluent `client` layer."
-msgstr ""
+msgstr "Обе модели существуют такими, как в спецификации (`Attribute::Link`, `Attribute::PublicKeyLink`, ...); каждая допустима только в своих версиях. Объединять их — задача верхнего слоя, `client`."
 
 #: docs/versioning.md
 msgid "An object exists only in some versions"
-msgstr ""
+msgstr "Объект есть только в некоторых версиях"
 
 #: docs/versioning.md
 msgid "The credential objects (*Password Credential*, ...) and the *Seed Private Key* key format are 3.0 only"
-msgstr ""
+msgstr "Объекты учётных данных (*Password Credential*, ...) и формат ключа *Seed Private Key* есть только в 3.0"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet` of the object's tag and of the *Key Format Type* value; `protocol::objects` has no version comparison of its own."
-msgstr ""
+msgstr "Сгенерированный `VersionSet` тега объекта и значения *Key Format Type*; в `protocol::objects` собственных сравнений версий нет."
 
 #: docs/versioning.md
 msgid "A tag becomes reserved"
-msgstr ""
+msgstr "Тег становится зарезервированным"
 
 #: docs/versioning.md
 msgid "*Batch Count* is reserved in 3.0"
-msgstr ""
+msgstr "*Batch Count* в 3.0 зарезервирован"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet` (the tag simply is not in 3.0). `fields::Reader` and `fields::Writer` refuse to read or write a tag outside its versions, so most such differences need no code at all."
-msgstr ""
+msgstr "Сгенерированный `VersionSet` (в 3.0 этого тега просто нет). `fields::Reader` и `fields::Writer` отказываются читать или записывать тег вне его версий, поэтому большинству таких различий код вообще не нужен."
 
 #: docs/versioning.md
 msgid "The message layout changes"
-msgstr ""
+msgstr "Меняется устройство сообщения"
 
 #: docs/versioning.md
 msgid "3.0 drops *Batch Count* and *Unique Batch Item ID* and matches batch items by position"
-msgstr ""
+msgstr "В 3.0 нет *Batch Count* и *Unique Batch Item ID*, а элементы батча сопоставляются по месту"
 
 #: docs/versioning.md
 msgid "`protocol::message`, and only there (its module documentation has the full table)."
-msgstr ""
+msgstr "`protocol::message`, и только там (полная таблица — в документации этого модуля)."
 
 #: docs/versioning.md
 msgid "An operation's payload changes"
-msgstr ""
+msgstr "Меняется полезная нагрузка операции"
 
 #: docs/versioning.md
 msgid "*Unique Identifier* is optional in the requests of 2.x (ID Placeholder) and required in 3.0"
-msgstr ""
+msgstr "*Unique Identifier* необязателен в запросах 2.x (ID Placeholder) и обязателен в 3.0"
 
 #: docs/versioning.md
 msgid "A field *kind* with an exhaustive `match` on `Version`, used in that operation's table: `Target` in `protocol/layout.rs` for this rule, which many operations share; a kind local to the operation's file otherwise (`Reason` in `revoke.rs`)."
-msgstr ""
+msgstr "*Вид* поля с исчерпывающим `match` по `Version`, который используется в таблице этой операции: для этого правила, общего для многих операций, — `Target` в `protocol/layout.rs`; в остальных случаях — вид, определённый в файле операции (`Reason` в `revoke.rs`)."
 
 #: docs/versioning.md
 msgid "**No scattered version checks.** Do not write `if version.major() >= 3` in random places. Version logic goes in the location given by the table above."
-msgstr ""
+msgstr "**Никаких проверок версии где попало.** Не пишите `if version.major() >= 3` в случайных местах. Логика версий находится там, где указано в таблице выше."
 
 #: docs/versioning.md
 msgid "**Match exhaustively.** When behaviour differs, `match` on `Version` and list every version. Adding a version must produce compile errors at every place that needs a decision."
-msgstr ""
+msgstr "**Исчерпывающее сопоставление.** Когда поведение различается, делайте `match` по `Version` и перечисляйте все версии. Добавление версии должно давать ошибки компиляции везде, где нужно решение."
 
 #: docs/versioning.md
 msgid "**Cite every version.** Doc comments name the specification section for each version they implement."
-msgstr ""
+msgstr "**Ссылка на каждую версию.** Документирующие комментарии называют раздел спецификации для каждой версии, которую реализуют."
 
 #: docs/versioning.md
 msgid "**Fail clearly.** Using something unavailable in the negotiated version returns an error that says what does not exist and in which version, for example `Operation Deactivate does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "**Понятный отказ.** Использование того, чего нет в согласованной версии, возвращает ошибку, которая говорит, чего и в какой версии нет, например `Operation Deactivate does not exist in KMIP 2.1`."
 
 #: docs/versioning.md
 msgid "**Unknown values are not fatal.** Servers may send values from newer versions or vendor extensions. Generated enums only list the values the specification defines (`ObjectType::from_value` returns `None` for others); the protocol layer keeps unknown values as raw numbers instead of failing to decode the whole message. Masks keep undefined bits."
-msgstr ""
+msgstr "**Неизвестные значения — не причина для сбоя.** Серверы могут отправлять значения из более новых версий или расширений производителя. В сгенерированных enum есть только значения, определённые спецификацией (для остальных `ObjectType::from_value` возвращает `None`); слой протокола сохраняет неизвестные значения как числа, а не отказывается декодировать всё сообщение. В масках сохраняются неопределённые биты."
 
 #: docs/versioning.md
 msgid "Adding a new KMIP version"
-msgstr ""
+msgstr "Добавление новой версии KMIP"
 
 #: docs/versioning.md
 msgid "Add the variant to `Version` and fix every resulting compile error."
-msgstr ""
+msgstr "Добавьте вариант в `Version` и исправьте все возникшие ошибки компиляции."
 
 #: docs/versioning.md
 msgid "Add the specification documents and extract the tables into `spec/`."
-msgstr ""
+msgstr "Добавьте документы спецификации и извлеките таблицы в `spec/`."
 
 #: docs/versioning.md
 msgid "Regenerate; review the diff of `VersionSet`s."
-msgstr ""
+msgstr "Выполните генерацию заново; просмотрите изменения в `VersionSet`."
 
 #: docs/versioning.md
 msgid "Walk through the specification's change log and update `protocol::message` and each affected operation."
-msgstr ""
+msgstr "Пройдите по журналу изменений спецификации и обновите `protocol::message` и каждую затронутую операцию."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Upgrading from 1.4.0 to 1.5.0"
-msgstr ""
+msgstr "Обновление с 1.4.0 на 1.5.0"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What a program written for 1.4.0 has to change. 1.5.0 is the one MINOR version that breaks a program: it makes the eight languages do the same ([why](1)). This page has what most programs meet. **The whole list is in the changelog of each package**, under *Changed*, first word *Breaking*, with what to write now; each language below links to its own."
-msgstr ""
+msgstr "Что нужно изменить в программе, написанной для 1.4.0. 1.5.0 — единственная версия MINOR, которая ломает программы: в ней восемь языков стали делать одно и то же ([почему](1)). На этой странице — то, с чем сталкивается большинство программ. **Полный список — в журнале изменений каждого пакета**, в разделе *Changed*, со словом *Breaking* в начале и с тем, что писать теперь; ниже для каждого языка дана ссылка на его журнал."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What 1.x stored is still read: envelopes, sealed files and columns, journals of a transfer, signed policies."
-msgstr ""
+msgstr "То, что сохранила 1.x, по-прежнему читается: конверты, запечатанные файлы и столбцы, журналы переноса, подписанные политики."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Update every package of KMIPKit together, crypto-agility too: the C library has ABI 2, and what was made for ABI 1 refuses it."
-msgstr ""
+msgstr "Обновляйте все пакеты KMIPKit вместе, в том числе криптогибкость: у библиотеки C теперь ABI 2, и то, что сделано для ABI 1, её не принимает."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compile, or run the type checker (`mypy`, `tsc`). It finds most of what is below."
-msgstr ""
+msgstr "Скомпилируйте программу или запустите проверку типов (`mypy`, `tsc`). Это найдёт большую часть перечисленного ниже."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Look for what the compiler does not find: the next table."
-msgstr ""
+msgstr "Поищите то, чего компилятор не находит: следующая таблица."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What compiles and does another thing"
-msgstr ""
+msgstr "Что компилируется, но делает другое"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "In 1.4.0"
-msgstr ""
+msgstr "В 1.4.0"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "In 1.5.0"
-msgstr ""
+msgstr "В 1.5.0"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The port over HTTPS of the command line, the probe, the PKCS#11 module, the Terraform provider, the image for Kubernetes, Spring Boot and ASP.NET Core, if it is not said"
-msgstr ""
+msgstr "Порт через HTTPS у командной строки, зонда, модуля PKCS#11, провайдера Terraform, образа для Kubernetes, Spring Boot и ASP.NET Core, если он не указан"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "5696, as KMIP's *Profiles* say"
-msgstr ""
+msgstr "5696, как говорят *Profiles* KMIP"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "For Cosmian KMS, write 9998."
-msgstr ""
+msgstr "Для Cosmian KMS пишите 9998."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An HTTPS path, with nothing that asks for HTTPS (not Rust)"
-msgstr ""
+msgstr "Путь HTTPS, когда ничто не запрашивает HTTPS (кроме Rust)"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Ignored: TTLV over TLS"
-msgstr ""
+msgstr "Не учитывался: TTLV поверх TLS"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Take the path out if you want TLS."
-msgstr ""
+msgstr "Уберите путь, если вам нужен TLS."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A list of one version (not Rust)"
-msgstr ""
+msgstr "Список из одной версии (кроме Rust)"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Spoken without asking"
-msgstr ""
+msgstr "Использовалась без вопросов серверу"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The server is asked"
-msgstr ""
+msgstr "Сервер спрашивают"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Set `version`, and not `versions`."
-msgstr ""
+msgstr "Задавайте `version`, а не `versions`."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A port of 0 in Java, C#, C++, Python and Node.js; a time limit of 0 in Python and Node.js"
-msgstr ""
+msgstr "Порт 0 в Java, C#, C++, Python и Node.js; ограничение времени 0 в Python и Node.js"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Not given: the default"
-msgstr ""
+msgstr "Не задано: значение по умолчанию"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Refused; a wait for a pool of 0 is no wait"
-msgstr ""
+msgstr "Отклоняется; ожидание пула, равное 0, означает «не ждать»"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Leave it out, also in the connection given to the probe."
-msgstr ""
+msgstr "Не указывайте его, в том числе в соединении, которое передаётся зонду."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A TLS 1.3 suite that this OpenSSL does not have, misspelt or not in its FIPS provider, beside one that it has"
-msgstr ""
+msgstr "Набор TLS 1.3, которого нет в этой OpenSSL, написанный с ошибкой или отсутствующий в её провайдере FIPS, рядом с тем, который есть"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Passed over without a word"
-msgstr ""
+msgstr "Молча пропускался"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Refused by its name, before connecting"
-msgstr ""
+msgstr "Отклоняется с указанием имени, до подключения"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Correct it, or take it out of the list."
-msgstr ""
+msgstr "Исправьте его или уберите из списка."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A batch, after it was sent"
-msgstr ""
+msgstr "Батч после отправки"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Python, Go and Node.js sent it again; C, Java and C# left it empty, to be filled again"
-msgstr ""
+msgstr "Python, Go и Node.js отправляли его ещё раз; C, Java и C# оставляли пустым, чтобы заполнить снова"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Make another."
-msgstr ""
+msgstr "Создайте другой."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A batch of an asynchronous pool, sent through another pool of the same version of KMIP"
-msgstr ""
+msgstr "Батч асинхронного пула, отправленный через другой пул с той же версией KMIP"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Sent"
-msgstr ""
+msgstr "Отправлялся"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error, and nothing is sent"
-msgstr ""
+msgstr "Ошибка, и ничего не отправляется"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Make it with the pool that sends it, or with a client taken from it."
-msgstr ""
+msgstr "Создавайте его из того пула, который его отправляет, или из взятого у него клиента."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A request that the version of KMIP does not have, in a batch (not Rust)"
-msgstr ""
+msgstr "Запрос, которого нет в этой версии KMIP, в батче (кроме Rust)"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error when the batch is sent"
-msgstr ""
+msgstr "Ошибка при отправке батча"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error when it is added"
-msgstr ""
+msgstr "Ошибка при его добавлении"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Look at the error of adding it. In Go a `batch.Add(...)` alone still compiles, and loses it."
-msgstr ""
+msgstr "Проверяйте ошибку добавления. В Go отдельный `batch.Add(...)` по-прежнему компилируется и теряет её."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The number of a request in a batch, in place of its receipt, in C and Go: `results.Err(0)`"
-msgstr ""
+msgstr "Номер запроса в батче вместо его квитанции, в C и Go: `results.Err(0)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The result in that place"
-msgstr ""
+msgstr "Результат на этом месте"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Keep what adding the request gave."
-msgstr ""
+msgstr "Сохраняйте то, что вернуло добавление запроса."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Transfer` with no list in `Only`, in Go"
-msgstr ""
+msgstr "`Transfer` без списка в `Only`, в Go"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Moved every object"
-msgstr ""
+msgstr "Переносил все объекты"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Moves nothing"
-msgstr ""
+msgstr "Не переносит ничего"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Set `Everything: true` to move all."
-msgstr ""
+msgstr "Чтобы перенести все, задайте `Everything: true`."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Closing a pool in C and Go"
-msgstr ""
+msgstr "Закрытие пула в C и Go"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The clients it lent could go on"
-msgstr ""
+msgstr "Выданные им клиенты могли продолжать работу"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "They are closed too"
-msgstr ""
+msgstr "Они тоже закрываются"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Close it when their work is done."
-msgstr ""
+msgstr "Закрывайте его, когда их работа закончена."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A call that is stopped, in Go"
-msgstr ""
+msgstr "Остановленный вызов в Go"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An `*Error` of kind `StatusCancelled`"
-msgstr ""
+msgstr "`*Error` вида `StatusCancelled`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`errors.Is(err, context.Canceled)`, which was right before too."
-msgstr ""
+msgstr "`errors.Is(err, context.Canceled)`, который был правильным и раньше."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A call that is stopped, in C++"
-msgstr ""
+msgstr "Остановленный вызов в C++"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A `TimeoutError`"
-msgstr ""
+msgstr "`TimeoutError`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A `CancelledError`, which is not one"
-msgstr ""
+msgstr "`CancelledError`, который им не является"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Catch `CancelledError`."
-msgstr ""
+msgstr "Перехватывайте `CancelledError`."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Client::over(transport)` and `AsyncPool::over(transport)` in C++, with no version"
-msgstr ""
+msgstr "`Client::over(transport)` и `AsyncPool::over(transport)` в C++, без версии"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Spoke 2.1"
-msgstr ""
+msgstr "Говорили на 2.1"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The other end is asked, by a *Discover Versions*"
-msgstr ""
+msgstr "Другую сторону спрашивают через *Discover Versions*"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The handler of *Message Extensions* with its old name, in Python and in Node.js with JavaScript"
-msgstr ""
+msgstr "Обработчик *Message Extensions* со старым именем, в Python и в Node.js на JavaScript"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Called"
-msgstr ""
+msgstr "Вызывался"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Never called, with no error"
-msgstr ""
+msgstr "Никогда не вызывается, без ошибки"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Rename it: `on_message_extensions`, `onMessageExtensions`. It takes and gives a list."
-msgstr ""
+msgstr "Переименуйте его: `on_message_extensions`, `onMessageExtensions`. Он принимает и возвращает список."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`id.equals(\"...\")`, and `contains` in a collection of texts, with an identifier of crypto-agility, `envelope.key()` or `privateKeyId()`, in Java"
-msgstr ""
+msgstr "`id.equals(\"...\")` и `contains` в коллекции текстов, с идентификатором криптогибкости, `envelope.key()` или `privateKeyId()`, в Java"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compared the texts"
-msgstr ""
+msgstr "Сравнивал тексты"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Always false"
-msgstr ""
+msgstr "Всегда false"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Use `id.text()`."
-msgstr ""
+msgstr "Используйте `id.text()`."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`printf(\"%s\", ...)` of an identifier in C: `kmip_envelope_key`, `kmip_signing_key_private_key`, the results of crypto-agility"
-msgstr ""
+msgstr "`printf(\"%s\", ...)` с идентификатором в C: `kmip_envelope_key`, `kmip_signing_key_private_key`, результаты криптогибкости"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The text"
-msgstr ""
+msgstr "Текст"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Undefined: only a warning"
-msgstr ""
+msgstr "Не определено: только предупреждение"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Write `->text`, or `key.unique_identifier.text`."
-msgstr ""
+msgstr "Пишите `->text` или `key.unique_identifier.text`."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_envelope_new(\"key\", ...)`, `kmip_retire` and others that took a text, in C before GCC 14"
-msgstr ""
+msgstr "`kmip_envelope_new(\"key\", ...)`, `kmip_retire` и другие, которые принимали текст, в C до GCC 14"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Build once with `-Werror=incompatible-pointer-types`."
-msgstr ""
+msgstr "Один раз соберите с `-Werror=incompatible-pointer-types`."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`builder.pool_async(8).await?`, which opens the first connection"
-msgstr ""
+msgstr "`builder.pool_async(8).await?`, который открывает первое соединение"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`let mut batch = client.batch()`, to send it"
-msgstr ""
+msgstr "`let mut batch = client.batch()`, чтобы его отправить"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`envelope.key()`, a `&str`"
-msgstr "`envelope.key()`, возвращает `&str`"
+msgstr "`envelope.key()`, `&str`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`match` on `transport::Error::Configuration`"
-msgstr ""
+msgstr "`match` по `transport::Error::Configuration`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`transport::Error::Setting` too, for the settings of TLS"
-msgstr ""
+msgstr "Ещё и `transport::Error::Setting`, для настроек TLS"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Event::Cancelled { operation, duration, sent }`, or `..`"
@@ -16611,15 +16611,15 @@ msgstr "`Event::Cancelled { operation, duration, sent }` или `..`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit`](1), [crypto-agility](2)."
-msgstr ""
+msgstr "Журналы изменений: [`kmipkit`](1), [криптогибкость](2)."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`libkmipkit_c.so.2`: compile again"
-msgstr ""
+msgstr "`libkmipkit_c.so.2`: скомпилируйте заново"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_retire(client, id, ...)`, and the envelope, JWS, signing and BYOK functions"
-msgstr ""
+msgstr "`kmip_retire(client, id, ...)` и функции конверта, JWS, подписи и BYOK"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_retire(client, &(kmip_id){.text = id}, ...)`, or `&created.unique_identifier`"
@@ -16627,111 +16627,111 @@ msgstr "`kmip_retire(client, &(kmip_id){.text = id}, ...)` или `&created.uniq
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`on_message_extension` of `kmip_handler`"
-msgstr ""
+msgstr "`on_message_extension` в `kmip_handler`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_agility_step key = KMIP_AGILITY_STEP_INIT;` and `&key`; the identifier is `key.unique_identifier`"
-msgstr ""
+msgstr "`kmip_agility_step key = KMIP_AGILITY_STEP_INIT;` и `&key`; идентификатор — `key.unique_identifier`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit_c`](1), [crypto-agility](2)."
-msgstr ""
+msgstr "Журналы изменений: [`kmipkit_c`](1), [криптогибкость](2)."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A class compiled with 1.4.0"
-msgstr ""
+msgstr "Класс, скомпилированный с 1.4.0"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compile it again"
-msgstr ""
+msgstr "Скомпилируйте его заново"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.text()` for the text"
-msgstr ""
+msgstr "`Id key = ...` и `key.text()` для текста"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.expectedTag() == 0`, and the other tags and types of `ErrorValues`"
-msgstr ""
+msgstr "`values.expectedTag() == 0` и остальные теги и типы в `ErrorValues`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.expectedTag() == null`; `int tag = values.tag()` still compiles, and fails if there is none"
-msgstr ""
+msgstr "`values.expectedTag() == null`; `int tag = values.tag()` по-прежнему компилируется и завершается ошибкой, если его нет"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit`](1), [crypto-agility](2), [Spring Boot](3)."
-msgstr ""
+msgstr "Журналы изменений: [`kmipkit`](1), [криптогибкость](2), [Spring Boot](3)."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An assembly compiled with 1.4.0"
-msgstr ""
+msgstr "Сборка .NET, скомпилированная с 1.4.0"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.Text` for the text"
-msgstr ""
+msgstr "`Id key = ...` и `key.Text` для текста"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.ExpectedTag == 0`, and the other tags and types of `ErrorValues`"
-msgstr ""
+msgstr "`values.ExpectedTag == 0` и остальные теги и типы в `ErrorValues`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`KmipKit`](1), [crypto-agility](2), [ASP.NET Core](3)."
-msgstr ""
+msgstr "Журналы изменений: [`KmipKit`](1), [криптогибкость](2), [ASP.NET Core](3)."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`options.port = 5696`, with Visual C++ and `/W4`"
-msgstr ""
+msgstr "`options.port = 5696`, с Visual C++ и `/W4`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`options.port = std::uint16_t{5696}`: the port is a `std::optional` now, and the compiler warns of the `int`"
-msgstr ""
+msgstr "`options.port = std::uint16_t{5696}`: теперь порт — это `std::optional`, и компилятор предупреждает об `int`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`catch` of `LibraryError`, or of `ServerError`, before the others"
-msgstr ""
+msgstr "`catch` для `LibraryError` или `ServerError` раньше остальных"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "After them: it is the class of all of them, and `ServerError` of `PendingError`"
-msgstr ""
+msgstr "После них: это общий класс для всех, а `ServerError` — для `PendingError`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.text` for the text"
-msgstr ""
+msgstr "`Id key = ...` и `key.text` для текста"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.destroy(None)`, in a batch"
-msgstr ""
+msgstr "`client.destroy(None)` в батче"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmipkit.WithName(\"signing\")` for a pair"
-msgstr ""
+msgstr "`kmipkit.WithName(\"signing\")` для пары"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmipkit.NewEnvelope(\"key\")`, and those of JWS, signing and BYOK"
-msgstr ""
+msgstr "`kmipkit.NewEnvelope(\"key\")` и функции JWS, подписи и BYOK"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`CryptographicLength: 256` in a `KeyBlock`"
-msgstr ""
+msgstr "`CryptographicLength: 256` в `KeyBlock`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`CryptographicLength: &bits`, an `*int32`"
-msgstr ""
+msgstr "`CryptographicLength: &bits`, то есть `*int32`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`cosmian.TagCertificateAttributes`, of the package `kmipkit/cosmian`"
-msgstr ""
+msgstr "`cosmian.TagCertificateAttributes` из пакета `kmipkit/cosmian`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`TransferOptions{Only: list}`; `Everything: true` moves all"
-msgstr ""
+msgstr "`TransferOptions{Only: list}`; `Everything: true` переносит все"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`key, err := guard.Key(ctx, client, name)`, a `string`"
-msgstr "`key, err := guard.Key(ctx, client, name)`, возвращает `string`"
+msgstr "`key, err := guard.Key(ctx, client, name)`, `string`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The same, an `ID`: `key.Text` for the text, `key.IsZero()` for none"
-msgstr ""
+msgstr "То же, но `ID`: `key.Text` для текста, `key.IsZero()`, если его нет"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.batch(options)`, or `asyncPool.batch(options)`"
@@ -16739,292 +16739,292 @@ msgstr "`client.batch(options)` или `asyncPool.batch(options)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.destroy(null)`, in a batch"
-msgstr ""
+msgstr "`client.destroy(null)` в батче"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The programs"
-msgstr ""
+msgstr "Программы"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Only the port over HTTPS, at the top of this page, changes for most of them. The health checks of Spring Boot and ASP.NET Core, and the *Ready* of Kubernetes, now need a credential that the KMS takes: one that was up with a wrong password is not any more."
-msgstr ""
+msgstr "Для большинства из них меняется только порт через HTTPS, с которого начинается эта страница. Проверкам состояния Spring Boot и ASP.NET Core и *Ready* в Kubernetes теперь нужны учётные данные, которые принимает KMS: то, что было исправным с неверным паролем, больше таким не считается."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [command line](1), [probe](2), [PKCS#11 module](3), [Kubernetes](4), [Terraform](5)."
-msgstr ""
+msgstr "Журналы изменений: [командная строка](1), [зонд](2), [модуль PKCS#11](3), [Kubernetes](4), [Terraform](5)."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Upgrading from 1.5.0 to 1.5.1"
-msgstr ""
+msgstr "Обновление с 1.5.0 на 1.5.1"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "1.5.1 changes the OpenSSL that KMIPKit carries inside: 4.0.4 in place of 3.6.3, whose line has no support ([why this one](1)). No function changes, nor what a program has to write. **Update every package of KMIPKit that a program uses.**"
-msgstr ""
+msgstr "1.5.1 меняет OpenSSL, которая находится внутри KMIPKit: 4.0.4 вместо 3.6.3, ветка которой не поддерживается ([почему именно эта](1)). Ни одна функция не меняется, как и то, что должна писать программа. **Обновите каждый пакет KMIPKit, который использует программа.**"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "It is for who uses a package that [has OpenSSL inside](1): the Python wheels; the Terraform provider, the image for Kubernetes and the PKCS#11 module, but for its archives `-system-openssl`; on macOS and Windows, everything prebuilt; and on Linux the packages of Java, C# and Node.js where the system has no OpenSSL 3, or with `KMIPKIT_OPENSSL=bundled`. The rest uses the OpenSSL of the system, which has its own updates. `openssl_version()`, in the form of each language, says which one a program runs with ([configuration](2))."
-msgstr ""
+msgstr "Это для тех, кто использует пакет, [в котором OpenSSL внутри](1): wheel для Python; провайдер Terraform, образ для Kubernetes и модуль PKCS#11, кроме его архивов `-system-openssl`; в macOS и Windows — всё готовое; а в Linux — пакеты Java, C# и Node.js там, где в системе нет OpenSSL 3, или с `KMIPKIT_OPENSSL=bundled`. Остальное использует OpenSSL системы, у которой свои обновления. С какой работает программа, говорит `openssl_version()` в написании каждого языка ([настройка](2))."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What it corrects"
-msgstr ""
+msgstr "Что исправлено"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A [listener](1) of the program, and a central server of crypto-agility, let in a client that comes back with a TLS ticket of its last connection, which was refused. They give no tickets now, so every connection makes a whole handshake. A program changes nothing."
-msgstr ""
+msgstr "[Слушатель](1) программы и центральный сервер криптогибкости принимают клиента, который возвращается с тикетом TLS от прошлого соединения; раньше он отклонялся. Теперь они не выдают тикетов, поэтому каждое соединение выполняет полное рукопожатие TLS. В программе ничего менять не нужно."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "**The fix is in the native libraries.** Who installs `kmipkit_c` or `kmipkit_agility_c` apart, as in C, C++ and Go, or chooses the file by hand in any language ([`KMIPKIT_LIBRARY` and its like](1)), takes 1.5.1 of them too. Those of 1.5.0 have the same ABI: they load, without the fix."
-msgstr ""
+msgstr "**Исправление находится в нативных библиотеках.** Тот, кто устанавливает `kmipkit_c` или `kmipkit_agility_c` отдельно, как в C, C++ и Go, или на любом языке сам выбирает файл ([`KMIPKIT_LIBRARY` и подобные](1)), берёт 1.5.1 и для них. У библиотек 1.5.0 тот же ABI: они загружаются, но без исправления."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What a connection offers"
-msgstr ""
+msgstr "Что предлагает соединение"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The versions of TLS, the suites and the least strength that OpenSSL asks for are the same. A program that does not set `groups` nor `signature_algorithms` offers what it did, **and four things more**:"
-msgstr ""
+msgstr "Версии TLS, наборы и наименьшая стойкость, которой требует OpenSSL, те же. Программа, которая не задаёт `groups` и `signature_algorithms`, предлагает то же, что и раньше, **и ещё четыре вещи**:"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "More than with 3.6.3"
-msgstr ""
+msgstr "Чего не было с 3.6.3"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "`SecP256r1MLKEM768` and `curveSM2MLKEM768`, after `X25519MLKEM768`; and `curveSM2`, after P-521"
-msgstr ""
+msgstr "`SecP256r1MLKEM768` и `curveSM2MLKEM768`, после `X25519MLKEM768`; и `curveSM2`, после P-521"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "`sm2sig_sm3`, the last"
-msgstr ""
+msgstr "`sm2sig_sm3`, последним"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The keys it sends first are of the same two groups, `X25519MLKEM768` and `x25519`. A server that has one of the new groups and prefers it can choose it: then the TLS details of the client give another group than before. Those of SM2 have no name there yet, and are a number: `0x11ee` is `curveSM2MLKEM768`, and `0x0029` is `curveSM2`."
-msgstr ""
+msgstr "Ключи, которые отправляются сразу, — для тех же двух групп, `X25519MLKEM768` и `x25519`. Сервер, у которого есть одна из новых групп и который её предпочитает, может выбрать её: тогда подробности TLS у клиента называют другую группу, чем раньше. У групп SM2 там ещё нет имени, и они указаны числом: `0x11ee` — это `curveSM2MLKEM768`, а `0x0029` — `curveSM2`."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "To offer the groups that 1.5.0 did, and the same first keys, set `groups` to this, which is what OpenSSL 3.6.3 had by default (`?` leaves a group out if the provider in use does not have it):"
-msgstr ""
+msgstr "Чтобы предлагать те же группы, что 1.5.0, и сразу отправлять те же ключи, задайте в `groups` следующее; это то, что было по умолчанию в OpenSSL 3.6.3 (`?` пропускает группу, если её нет в используемом провайдере):"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What is not there any more"
-msgstr ""
+msgstr "Чего больше нет"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What OpenSSL 4 took out was not offered by default, and a program meets it only if it asked for it:"
-msgstr ""
+msgstr "То, что убрано из OpenSSL 4, по умолчанию не предлагалось, и программа столкнётся с этим, только если сама это запрашивала:"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "In 1.5.1, with OpenSSL inside"
-msgstr ""
+msgstr "В 1.5.1, с OpenSSL внутри"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A list of `groups` that names an old curve of TLS: P-192, P-224, `secp256k1`, `sect283k1` and the others that [RFC 8422](1) took out"
-msgstr ""
+msgstr "Список `groups`, в котором названа старая кривая TLS: P-192, P-224, `secp256k1`, `sect283k1` и другие, которые исключил [RFC 8422](1)"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Refused before connecting, by its name: `the key exchange group \"secp256k1\" is not one this OpenSSL has`"
-msgstr ""
+msgstr "Отклоняется до подключения, с указанием имени: `the key exchange group \"secp256k1\" is not one this OpenSSL has`"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Take it out of the list. If the KMS has no other, use a library that links [the system's OpenSSL](1), while it has them. With the FIPS provider of an OpenSSL 3 the groups are those of that provider, which has P-224 and some `sect` curves still."
-msgstr ""
+msgstr "Уберите её из списка. Если у KMS другой нет, используйте библиотеку, слинкованную с [OpenSSL системы](1), пока они в ней есть. С провайдером FIPS из OpenSSL 3 группы — те, что есть в этом провайдере, а в нём ещё остались P-224 и некоторые кривые `sect`."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A private key of the client, in PEM, on an elliptic curve written with its parameters and that is none of the known ones"
-msgstr ""
+msgstr "Закрытый ключ клиента в PEM на эллиптической кривой, которая записана своими параметрами и не совпадает ни с одной из известных"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Make another key. One with the parameters of a known curve, such as P-256, is read as before."
-msgstr ""
+msgstr "Создайте другой ключ. Ключ с параметрами известной кривой, например P-256, читается как раньше."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "SSLv3"
-msgstr ""
+msgstr "SSLv3"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "KMIPKit speaks TLS 1.2 and 1.3 only, and never had it"
-msgstr ""
+msgstr "KMIPKit говорит только на TLS 1.2 и 1.3 и никогда его не поддерживал"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "**A configuration of OpenSSL with a line `engines = ...`** (the file that `OPENSSL_CONF` names). OpenSSL 4 has no engines: it stops at that line, says nothing, and does not read what comes after it in the same section. If the lines of the FIPS provider or `alg_section` come after, **they no longer count**, and the program goes on without them. Take the line out. Then ask **from inside the program**, with [`fips_state()`](1) in its language, whether the module is in use. The command `kmipkit fips-state` speaks of its own OpenSSL, which on Linux is that of the system, and not of the one inside a Python wheel."
-msgstr ""
+msgstr "**Конфигурация OpenSSL со строкой `engines = ...`** (файл, который называет `OPENSSL_CONF`). В OpenSSL 4 нет engines: она останавливается на этой строке, ничего не сообщает и не читает то, что идёт в том же разделе после неё. Если после неё идут строки провайдера FIPS или `alg_section`, **они больше не действуют**, и программа продолжает работу без них. Уберите эту строку. Затем спросите **изнутри программы**, через [`fips_state()`](1) на её языке, используется ли модуль. Команда `kmipkit fips-state` говорит о собственной OpenSSL, а это в Linux системная, а не та, что внутри wheel для Python."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The FIPS provider of an OpenSSL 3 works with the OpenSSL 4 inside, with the [same limits as before](1): it serves one OpenSSL in each process, a static program loads none, and the PKCS#11 module with OpenSSL inside reads no configuration."
-msgstr ""
+msgstr "Провайдер FIPS из OpenSSL 3 работает с OpenSSL 4 внутри, с [теми же ограничениями, что и раньше](1): он обслуживает одну OpenSSL в каждом процессе, статическая программа не загружает ни одного, а модуль PKCS#11 с OpenSSL внутри не читает конфигурации."
 
 #: bindings/README.md
 msgid "Language bindings"
-msgstr ""
+msgstr "Биндинги для языков"
 
 #: bindings/README.md
 msgid "KMIPKit in other languages. Each binding has every operation of KMIP with all its fields, and nearly everything else the Rust library has ([what it has not](1)), with its guide, its examples and its verification of a server."
-msgstr ""
+msgstr "KMIPKit на других языках. В каждом биндинге есть все операции KMIP со всеми полями и почти всё остальное, что есть в библиотеке Rust ([чего в нём нет](1)), со своим руководством, примерами и верификацией сервера."
 
 #: bindings/README.md
 msgid "Verification"
-msgstr ""
+msgstr "Верификация"
 
 #: bindings/README.md
 msgid "The Foreign Function & Memory API: no JNI"
-msgstr ""
+msgstr "Foreign Function & Memory API: без JNI"
 
 #: bindings/README.md
 msgid "Java 22 or later"
-msgstr ""
+msgstr "Java 22 или новее"
 
 #: bindings/README.md
 msgid "Source-generated `[LibraryImport]` P/Invoke (NativeAOT compatible)"
-msgstr ""
+msgstr "P/Invoke через `[LibraryImport]` с генерацией кода (совместимо с NativeAOT)"
 
 #: bindings/README.md
 msgid ".NET 8 or later"
-msgstr ""
+msgstr ".NET 8 или новее"
 
 #: bindings/README.md
 msgid "C++20 compiler, CMake 3.21+"
-msgstr ""
+msgstr "Компилятор C++20, CMake 3.21+"
 
 #: bindings/README.md
 msgid "`ctypes`: pure Python"
-msgstr ""
+msgstr "`ctypes`: чистый Python"
 
 #: bindings/README.md
 msgid "Go 1.24 or later, a C compiler"
-msgstr ""
+msgstr "Go 1.24 или новее, компилятор C"
 
 #: bindings/README.md
 msgid "Node.js 22.13 or later"
-msgstr ""
+msgstr "Node.js 22.13 или новее"
 
 #: bindings/README.md
 msgid "C uses the C ABI directly ([docs/c-abi.md](1)), in [`crates/kmipkit-ffi`](2)."
-msgstr ""
+msgstr "C использует C ABI напрямую ([docs/c-abi.md](1)), в [`crates/kmipkit-ffi`](2)."
 
 #: bindings/README.md
 msgid "Next to each is its package of [crypto-agility](1), `<language>-agility/`, with its own version, changelog and tag (`java-agility-vX.Y.Z`...)."
-msgstr ""
+msgstr "Рядом с каждым лежит его пакет [криптогибкости](1), `<language>-agility/`, со своими версией, журналом изменений и тегом (`java-agility-vX.Y.Z`...)."
 
 #: bindings/README.md
 msgid "Over the Java and C# bindings, two integrations with frameworks: [`java-spring-boot/`](1), the Spring Boot starter ([docs/java/spring-boot.md](2)), and [`csharp-aspnetcore/`](3), `KmipKit.AspNetCore` ([docs/csharp/aspnetcore.md](4)). Over the Go binding, [`go-terraform/`](5), the Terraform provider ([docs/terraform.md](6))."
-msgstr ""
+msgstr "Поверх биндингов Java и C# есть две интеграции с фреймворками: [`java-spring-boot/`](1), стартер Spring Boot ([docs/java/spring-boot.md](2)), и [`csharp-aspnetcore/`](3), `KmipKit.AspNetCore` ([docs/csharp/aspnetcore.md](4)). Поверх биндинга Go — [`go-terraform/`](5), провайдер Terraform ([docs/terraform.md](6))."
 
 #: bindings/README.md
 msgid "What only Rust has"
-msgstr ""
+msgstr "Что есть только в Rust"
 
 #: bindings/README.md
 msgid "[What each language has](1) says it, row by row, and what there is instead: some types, and details of errors and of a connection. C has little more than its bindings, which can do what the C library can."
-msgstr ""
+msgstr "[Что есть на каждом языке](1), сказано там строка за строкой, вместе с тем, что есть взамен: это некоторые типы и подробности ошибок и соединения. В C лишь немногим больше, чем в биндингах над ним, а они умеют то, что умеет библиотека C."
 
 #: bindings/README.md
 msgid "All six are built the same way ([decision 0020](1)):"
-msgstr ""
+msgstr "Все шесть устроены одинаково ([решение 0020](1)):"
 
 #: bindings/README.md
 msgid "**On the C ABI and nothing else.** A binding loads the native library `kmipkit_c` and calls it. None reads the Rust crate or reimplements any of it: what the ABI cannot do is added to the ABI, for all."
-msgstr ""
+msgstr "**Поверх C ABI и ничего больше.** Биндинг загружает нативную библиотеку `kmipkit_c` и вызывает её. Ни один не читает крейт Rust и не реализует что-то из него заново: то, чего не умеет ABI, добавляется в ABI, для всех."
 
 #: bindings/README.md
 msgid "**No dependency** outside the language's standard library, and no glue code to compile except what cgo needs: the addon of Node.js comes built in its package ([supply chain](1))."
-msgstr ""
+msgstr "**Без зависимостей** вне стандартной библиотеки языка и без связующего кода, который нужно компилировать, кроме того, что нужен cgo: дополнение Node.js поставляется в пакете уже собранным ([цепочка поставок](1))."
 
 #: bindings/README.md
 msgid "**What KMIP defines is generated**: the request and the response of each operation, the structures inside them, the tags, the enumerations, the masks and the vendors' constants, by `cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node`, from the C headers and `spec/`. Nothing of KMIP is typed by hand in a binding."
-msgstr ""
+msgstr "**То, что определяет KMIP, генерируется**: запрос и ответ каждой операции, структуры внутри них, теги, перечисления, маски и константы производителей, командами `cargo xtask java`, `csharp`, `cpp`, `python`, `go` и `node`, из заголовочных файлов C и `spec/`. Ничто из KMIP не набирается в биндинге вручную."
 
 #: bindings/README.md
 msgid "**What is written by hand is a small runtime** in the idiom of the language: finding the library, clients and pools that close, errors as the language's own, the asynchronous pool as `CompletableFuture`, `Task<T>`, `std::future`, `asyncio`, channels and promises."
-msgstr ""
+msgstr "**Вручную написана небольшая среда выполнения** в стиле языка: поиск библиотеки, клиенты и пулы, которые закрываются, ошибки в виде, принятом в языке, асинхронный пул как `CompletableFuture`, `Task<T>`, `std::future`, `asyncio`, каналы и promise."
 
 #: bindings/README.md
 msgid "**The names are Rust's**, in the case of each language: `validate_request`, `validateRequest`, `ValidateRequest`."
-msgstr ""
+msgstr "**Имена — как в Rust**, в написании каждого языка: `validate_request`, `validateRequest`, `ValidateRequest`."
 
 #: bindings/README.md
 msgid "**Values are copied out of C.** Native memory lives inside one call, and what held a secret is erased. Only what stays open (a connection, a pool, an envelope) is a handle, which the program closes; in Python and Node.js an `Item` is one too, freed when it is collected."
-msgstr ""
+msgstr "**Значения копируются из C.** Нативная память живёт в пределах одного вызова, а то, что содержало секрет, стирается. Дескриптором, который закрывает программа, бывает только то, что остаётся открытым (соединение, пул, конверт); в Python и Node.js это ещё и `Item`, который освобождается при сборке мусора."
 
 #: bindings/README.md
 msgid "**One ABI, checked when the library is loaded.** Each binding is generated for one binary interface of `kmipkit_c` (`KMIP_ABI_VERSION`) and refuses a library of another, naming the file and both numbers. A binding works with the release of the library it was generated against, or a newer one of the same ABI ([releases](1))."
-msgstr ""
+msgstr "**Один ABI, который проверяется при загрузке библиотеки.** Каждый биндинг сгенерирован для одного двоичного интерфейса `kmipkit_c` (`KMIP_ABI_VERSION`) и отказывается от библиотеки с другим, называя файл и оба номера. Биндинг работает с тем релизом библиотеки, для которого сгенерирован, или с более новым с тем же ABI ([релизы](1))."
 
 #: bindings/README.md
 msgid "Each has its own version, changelog and tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The latest release of each is 1.5.1 ([registries](1)):"
-msgstr ""
+msgstr "У каждого свои версия, журнал изменений и тег (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), а выпускает их CI. Последний релиз каждого — 1.5.1 ([реестры](1)):"
 
 #: bindings/README.md
 msgid "Published as"
-msgstr ""
+msgstr "Как публикуется"
 
 #: bindings/README.md
 msgid "`io.github.kmipkit:kmipkit:1.5.1` on Maven Central"
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit:1.5.1` в Maven Central"
 
 #: bindings/README.md
 msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "Внутри jar, для тех же пяти платформ, что и wheel для Python; для остальных — архив релиза C [`v1.5.1`](1) или сборка из исходного кода"
 
 #: bindings/README.md
 msgid "`KmipKit` 1.5.1 on NuGet"
-msgstr ""
+msgstr "`KmipKit` 1.5.1 в NuGet"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "Внутри пакета, для тех же пяти платформ; для остальных — архив релиза C [`v1.5.1`](1) или сборка из исходного кода"
 
 #: bindings/README.md
 msgid "`kmipkit-cpp-1.5.1.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.5.1`](1)"
-msgstr ""
+msgstr "`kmipkit-cpp-1.5.1.tar.gz`, исходный код для CMake и `pkg-config`, в релизе на GitHub [`v1.5.1`](1)"
 
 #: bindings/README.md
 msgid "An archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "Архив релиза C [`v1.5.1`](1) или сборка из исходного кода"
 
 #: bindings/README.md
 msgid "`kmipkit` 1.5.1 on PyPI"
-msgstr ""
+msgstr "`kmipkit` 1.5.1 в PyPI"
 
 #: bindings/README.md
 msgid "Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source"
-msgstr ""
+msgstr "Внутри wheel для Linux (x86-64, arm64), macOS (arm64, x86-64) и Windows (x86-64); для остальных pip берёт sdist, и библиотека собирается из исходного кода"
 
 #: bindings/README.md
 msgid "An archive of the C release, or built from source, found with pkg-config"
-msgstr ""
+msgstr "Архив релиза C или сборка из исходного кода, находится через pkg-config"
 
 #: bindings/README.md
 msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.5.1.tgz`, is on the GitHub release [`v1.5.1`](3)"
-msgstr ""
+msgstr "[`kmipkit`](1) в npm, начиная с 1.3.0 ([установка](2)); тот же файл, `kmipkit-1.5.1.tgz`, есть в релизе на GitHub [`v1.5.1`](3)"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, built from source, with the addon"
-msgstr ""
+msgstr "Внутри пакета, для тех же пяти платформ; для остальных — сборка из исходного кода, вместе с дополнением"
 
 #: bindings/README.md
 msgid "Each guide has the details: [Java](1), [C#](2), [C++](3), [Python](4), [Go](5), [Node.js](6)."
-msgstr ""
+msgstr "Подробности — в каждом руководстве: [Java](1), [C#](2), [C++](3), [Python](4), [Go](5), [Node.js](6)."
 
 #: bindings/README.md
 msgid "To work on a binding, or to use a commit that is not released, each is used from this repository, with the native library built first:"
-msgstr ""
+msgstr "Чтобы работать над биндингом или использовать commit, который не выпущен, каждый используется из этого репозитория, а сначала собирается нативная библиотека:"
 
 #: bindings/README.md
 msgid "That leaves `libkmipkit_c.so` (`.dylib` on macOS, `kmipkit_c.dll` on Windows) in `target/debug/`; add `--release` for `target/release/`. It needs Rust and OpenSSL ([docs/platforms.md](1)). How a binding finds the library, and how it is built and tested, is in its guide."
-msgstr ""
+msgstr "После этого в `target/debug/` появляется `libkmipkit_c.so` (в macOS — `.dylib`, в Windows — `kmipkit_c.dll`); для `target/release/` добавьте `--release`. Нужны Rust и OpenSSL ([docs/platforms.md](1)). Как биндинг находит библиотеку, как его собирают и тестируют, сказано в его руководстве."
 
 #: bindings/README.md
 msgid "Changing a binding"
-msgstr ""
+msgstr "Изменение биндинга"
 
 #: bindings/README.md
 msgid "The generated files are never edited: change the generator in `crates/xtask` and run `cargo xtask generate`. `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check`, `go --check` and `node --check` fail when a generated file is not what its sources generate; CI runs them."
-msgstr ""
+msgstr "Сгенерированные файлы никогда не редактируются: измените генератор в `crates/xtask` и выполните `cargo xtask generate`. `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check`, `go --check` и `node --check` завершаются ошибкой, если сгенерированный файл не совпадает с тем, что дают его источники; их запускает CI."
 
 #: bindings/README.md
 msgid "`cargo xtask generate` takes an operation or a constant to every binding without writing a line. A new function of the ABI gets a wrapper in each runtime, with its test."
-msgstr ""
+msgstr "`cargo xtask generate` добавляет операцию или константу в каждый биндинг без единой написанной строки. Новая функция ABI получает обёртку в каждой среде выполнения, вместе с тестом."
 
 #: bindings/README.md
 msgid "The tests of every binding run against the same program, `kmipkit-test-server` ([docs/testing.md](1))."
-msgstr ""
+msgstr "Тесты каждого биндинга выполняются с одной и той же программой, `kmipkit-test-server` ([docs/testing.md](1))."
