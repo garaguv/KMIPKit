@@ -1471,571 +1471,571 @@ msgstr "適用される: 生の送信でも読み取れないレスポンス（K
 
 #: docs/profiles.md
 msgid "So what a raw send gives differs from the message on the wire only by the decoding of its encoding: in TTLV it is the bytes the server sent, read as items; in JSON or XML, the items the text says. A text that does not say items of KMIP (a name KMIP does not define, a document that is not JSON or XML) fails in a raw send as in any other, with the same error (`the server's answer is not KMIP in JSON: ...`); `keep_unread_answer` keeps that answer in the error, and over TTLV, which has no names, a raw send of the same request shows what the server answered."
-msgstr ""
+msgstr "したがって、生の送信が返すものと通信上のメッセージとの違いは、エンコーディングのデコードだけです。TTLV では、サーバーが送ったバイト列をアイテムとして読み取ったもの、JSON または XML では、テキストが示すアイテムです。KMIP のアイテムを示さないテキスト（KMIP が定めない名前、JSON や XML ではない文書）は、生の送信でも、ほかと同じように、同じエラー（`the server's answer is not KMIP in JSON: ...`）で失敗します。`keep_unread_answer` は、そのレスポンスをエラーの中に保持します。名前のない TTLV では、同じリクエストの生の送信で、サーバーが何と応答したかが分かります。"
 
 #: docs/profiles.md
 msgid "How the version is agreed"
-msgstr ""
+msgstr "バージョンの合意方法"
 
 #: docs/profiles.md
 msgid "The versions the client may agree on"
-msgstr ""
+msgstr "クライアントが合意してよいバージョン"
 
 #: docs/profiles.md
 msgid "2.0, 2.1 and 3.0: the first of the server's list that is one of them"
-msgstr ""
+msgstr "2.0、2.1、3.0: サーバーの一覧のうち、このどれかに当たる最初のもの"
 
 #: docs/profiles.md
 msgid "`versions([..])`, or `version(v)` without asking"
-msgstr ""
+msgstr "`versions([..])`、または尋ねない `version(v)`"
 
 #: docs/profiles.md
 msgid "no: the version is agreed once, for the connection"
-msgstr ""
+msgstr "いいえ: バージョンは、接続について 1 回だけ合意する"
 
 #: docs/profiles.md
 msgid "An answer to *Discover Versions* that cannot be read"
-msgstr ""
+msgstr "読み取れない、*Discover Versions* のレスポンス"
 
 #: docs/profiles.md
 msgid "a refusal of the version it was asked in: the next is tried"
-msgstr ""
+msgstr "尋ねるのに使ったバージョンの拒否とみなす: 次を試す"
 
 #: docs/profiles.md
 msgid "`negotiation`: `Negotiation::OnlyRefusals` ends the agreement with that error"
-msgstr ""
+msgstr "`negotiation`: `Negotiation::OnlyRefusals` は、そのエラーで合意を終える"
 
 #: docs/profiles.md
 msgid "no, as above"
-msgstr ""
+msgstr "いいえ、上と同じ"
 
 #: docs/profiles.md
 msgid "`UnreadableIsRefusal` is the default because a server that speaks KMIP answers a version it does not have with a refusal, which is read the same either way: the default harms none, and lets the client agree with a server that answers in a layout of its own."
-msgstr ""
+msgstr "`UnreadableIsRefusal` がデフォルトなのは、KMIP に対応するサーバーは、持っていないバージョンに拒否で応答し、それはどちらの設定でも同じように読み取られるからです。デフォルトは、どのサーバーにも害がなく、独自の構成で応答するサーバーとも合意できます。"
 
 #: docs/profiles.md
 msgid "HTTP"
-msgstr ""
+msgstr "HTTP"
 
 #: docs/profiles.md
 msgid "The path (HTTPS Profile: SHOULD be `/kmip`, SHALL be configurable)"
-msgstr ""
+msgstr "パス（HTTPS Profile: `/kmip` とすべき（SHOULD）、設定できなければならない（SHALL））"
 
 #: docs/profiles.md
 msgid "no: the transport belongs to the connection"
-msgstr ""
+msgstr "いいえ: トランスポートは接続に属する"
 
 #: docs/profiles.md
 msgid "Keeping the connection"
-msgstr ""
+msgstr "接続の維持"
 
 #: docs/profiles.md
 msgid "kept (`Connection: keep-alive`)"
-msgstr ""
+msgstr "維持する（`Connection: keep-alive`）"
 
 #: docs/profiles.md
 msgid "as the HTTPS Profile says"
-msgstr ""
+msgstr "HTTPS Profile が定めるとおり"
 
 #: docs/profiles.md
 msgid "none: the Profile says SHALL"
-msgstr ""
+msgstr "なし: Profile が SHALL と定めている"
 
 #: docs/profiles.md
 msgid "`POST`, HTTP/1.1, `Host`, `Pragma: no-cache`"
-msgstr ""
+msgstr "`POST`、HTTP/1.1、`Host`、`Pragma: no-cache`"
 
 #: docs/profiles.md
 msgid "always"
-msgstr ""
+msgstr "常に"
 
 #: docs/profiles.md
 msgid "none: what every HTTP server reads"
-msgstr ""
+msgstr "なし: すべての HTTP サーバーが読み取るもの"
 
 #: docs/profiles.md
 msgid "The rest of the connection"
-msgstr ""
+msgstr "接続のほかの部分"
 
 #: docs/profiles.md
 msgid "The encoding"
-msgstr ""
+msgstr "エンコーディング"
 
 #: docs/profiles.md
 msgid "TTLV, which every server must offer"
-msgstr ""
+msgstr "TTLV。すべてのサーバーが提供しなければならない"
 
 #: docs/profiles.md
 msgid "HTTPS or straight over TLS"
-msgstr ""
+msgstr "HTTPS か、TLS で直接か"
 
 #: docs/profiles.md
 msgid "straight over TLS, port 5696"
-msgstr ""
+msgstr "TLS で直接、ポート 5696"
 
 #: docs/profiles.md
 msgid "TLS: oldest version, cipher suites, verification"
-msgstr ""
+msgstr "TLS: 最も古いバージョン、暗号スイート、検証"
 
 #: docs/profiles.md
 msgid "TLS 1.2, OpenSSL's suites, verified"
-msgstr ""
+msgstr "TLS 1.2、OpenSSL のスイート、検証する"
 
 #: docs/profiles.md
 msgid "`TlsConfig` ([configuration.md](1))"
-msgstr ""
+msgstr "`TlsConfig`（[configuration.md](1)）"
 
 #: docs/profiles.md
 msgid "no: TLS belongs to the connection"
-msgstr ""
+msgstr "いいえ: TLS は接続に属する"
 
 #: docs/profiles.md
 msgid "Which products the server is"
-msgstr ""
+msgstr "サーバーがどの製品か"
 
 #: docs/profiles.md
 msgid "the product's vendor tables, if any"
-msgstr ""
+msgstr "あれば、製品のベンダーテーブル"
 
 #: docs/profiles.md
 msgid "Whether the server may answer later"
-msgstr ""
+msgstr "サーバーが後で応答してよいか"
 
 #: docs/profiles.md
 msgid "nothing said (Prohibited)"
-msgstr ""
+msgstr "未指定（Prohibited）"
 
 #: docs/profiles.md
 msgid "yes: `Call::asynchronous`"
-msgstr ""
+msgstr "はい: `Call::asynchronous`"
 
 #: docs/profiles.md
 msgid "Fields of a vendor in a request"
-msgstr ""
+msgstr "リクエストの中のベンダーのフィールド"
 
 #: docs/profiles.md
 msgid "yes: `Call::extension_field`"
-msgstr ""
+msgstr "はい: `Call::extension_field`"
 
 #: docs/profiles.md
 msgid "Everything else the client decides (timeouts, retries, pools, limits) is in [configuration.md](1): those differ between programs, not between servers."
-msgstr ""
+msgstr "クライアントが決めるほかのすべて（タイムアウト、再試行、プール、制限）は、[configuration.md](1) にあります。それらは、サーバーではなく、プログラムによって異なるものです。"
 
 #: docs/profiles.md
 msgid "Adding a profile"
-msgstr ""
+msgstr "プロファイルの追加"
 
 #: docs/profiles.md
 msgid "A profile is data: one file, `profiles/<product>/profile.yaml`, in [the format](1). The same file serves a program that loads it at run time and, once contributed, the library, which builds it in."
-msgstr ""
+msgstr "プロファイルはデータで、1 つのファイル `profiles/<product>/profile.yaml` です。[形式](1)が決まっています。同じファイルを、プログラムが実行時に読み込むことも、コントリビュートされた後にライブラリが組み込むこともできます。"
 
 #: docs/profiles.md
 msgid "**Measure the server** with [`kmipkit-probe`](1), which tries every setting and writes the file and a report:"
-msgstr ""
+msgstr "[`kmipkit-probe`](1) で **サーバーを測定してください**。すべての設定を試し、ファイルとレポートを書きます。"
 
 #: docs/profiles.md
 msgid "It leaves no object on the server that can be used ([what it leaves](1))."
-msgstr ""
+msgstr "サーバーに、使えるオブジェクトは残しません（[何を残すか](1)）。"
 
 #: docs/profiles.md
 msgid "**Read the file and the report.** The notes say what the server did, with the numbers of the requests in the report. Improve the text where you know more: the version that fixes it, the issue you opened. A file can also be written by hand: `product`, `versions` (those you measured), `source` (what you ran), `identifies` (what its answer to *Query* says: `client.detect_profile()` shows the raw texts), one row per setting with its note, and `vendor` if the library has the product's vendor tables."
-msgstr ""
+msgstr "**ファイルとレポートを読んでください。** 注記は、サーバーが何をしたかを、レポートのリクエストの番号とともに示します。修正されたバージョンや、自分が開いたイシューなど、より詳しく知っていることがあれば、テキストを改善してください。ファイルは手でも書けます。`product`、`versions`（測定したもの）、`source`（何を実行したか）、`identifies`（*Query* のレスポンスが述べること。`client.detect_profile()` で元のテキストが分かります）、設定ごとに注記の付いた 1 行、そして、ライブラリにその製品のベンダーテーブルがあれば `vendor` です。"
 
 #: docs/profiles.md
 msgid "**Use it.** `Profile::from_file(path, version)` (or its equivalent in your language), on the connections to that server. `validate` checks the file in a build or a test."
-msgstr ""
+msgstr "**使ってください。** そのサーバーへの接続で、`Profile::from_file(path, version)`（または自分の言語で対応するもの）を使います。`validate` は、ビルドまたはテストの中でファイルを検査します。"
 
 #: docs/profiles.md
 msgid "**Contribute it** ([CONTRIBUTING](1)): the file in `profiles/<name>/`, named after the product (`Acme KMS` is `acme-kms/`), and `cargo xtask generate` writes `crates/kmipkit/src/profiles/generated.rs` (a function `profiles::acme_kms` and its table) and the JSON Schema, with the same checks as the loader. The pull request has the report of the probe; tests of the settings it uses that run without the server, if the existing ones do not cover them; the table of [Profiles](2); the page of the server among the [tested KMS servers](3), with what the profile sets ([an example](4)); and the rows of [interop.md](5)."
-msgstr ""
+msgstr "**コントリビュートしてください**（[CONTRIBUTING](1)）。ファイルは、製品の名前を付けた `profiles/<name>/` に置きます（`Acme KMS` なら `acme-kms/`）。`cargo xtask generate` が、`crates/kmipkit/src/profiles/generated.rs`（関数 `profiles::acme_kms` とそのテーブル）と JSON Schema を、ローダーと同じ検査とともに書きます。プルリクエストには、次のものを入れます。プローブのレポート、使っている設定の、サーバーなしで実行できるテスト（既存のものが対象としていない場合）、[プロファイル](2)の表、[テスト済みの KMS サーバー](3)の中のサーバーのページとプロファイルが何を設定するか（[例](4)）、[interop.md](5) の行です。"
 
 #: docs/profiles.md
 msgid "A server that needs something no setting does is a reason for a new setting, with the standard as its default, not for code that asks which server it is."
-msgstr ""
+msgstr "サーバーが、どの設定にもないことを必要とする場合は、標準をデフォルトとする新しい設定を作る理由になります。どのサーバーかを調べるコードを書く理由にはなりません。"
 
 #: docs/profiles.md
 msgid "The tests are in `crates/kmipkit/tests/profiles.rs` (every form on the wire, for the connection and for a call, and which level wins), `crates/kmipkit-ffi/tests/c/abi.c` (the same in C), and in each binding: `ProfilesTest` in Java, `ProfilesAndProbeTest` in C#, `tests/test_profiles_probe.cpp` in C++, `tests/test_profiles.py` in Python, `profiles_test.go` in Go, `tests/client.test.ts` in Node.js. All of them send to a server that answers with the request as it arrived (`kmipkit-test-server --echo`, [testing.md](1)), so what they check is what reached the wire."
-msgstr ""
+msgstr "テストは、`crates/kmipkit/tests/profiles.rs`（接続と呼び出しについての、通信上のすべての形式と、どのレベルが優先されるか）、`crates/kmipkit-ffi/tests/c/abi.c`（C での同じもの）と、各バインディングにあります。Java の `ProfilesTest`、C# の `ProfilesAndProbeTest`、C++ の `tests/test_profiles_probe.cpp`、Python の `tests/test_profiles.py`、Go の `profiles_test.go`、Node.js の `tests/client.test.ts` です。どれも、届いたリクエストをそのまま返すサーバー（`kmipkit-test-server --echo`、[testing.md](1)）に送信するので、検査するのは、実際に通信に出たものです。"
 
 #: docs/profiles/format.md
 msgid "The format of a server profile"
-msgstr ""
+msgstr "サーバープロファイルの形式"
 
 #: docs/profiles/format.md
 msgid "A server profile says what a client needs, beyond KMIP, to talk to one product at the versions it was prepared for: the settings, each with why ([profiles](1)). This page specifies the file that holds one, for the profiles built into KMIPKit (`profiles/<product>/profile.yaml`) and for those a program loads at run time. It is an open format: any tool may read or write it."
-msgstr ""
+msgstr "サーバープロファイルは、用意されたバージョンの 1 つの製品と通信するために、クライアントが KMIP のほかに何を必要とするかを示します。理由の付いた設定です（[プロファイル](1)）。このページは、それを保持するファイルの仕様です。KMIPKit に組み込まれたプロファイル（`profiles/<product>/profile.yaml`）と、プログラムが実行時に読み込むものの両方に使います。公開された形式で、どのツールが読み書きしてもかまいません。"
 
 #: docs/profiles/format.md
 msgid "`format: 1` is settled: a file written as this page says will be read the same way by every later version of the libraries. What does not fit in it gets a new number, and this one is still read. A new setting or a new value of one is not a new format: an older library says it does not know it, with its line ([decision 0033](1)). [`kmipkit-probe`](2) writes these files by measuring a server."
-msgstr ""
+msgstr "`format: 1` は確定しています。このページのとおりに書いたファイルは、以後のすべてのバージョンのライブラリで、同じように読み取られます。これに収まらないものには新しい番号を付け、この形式も引き続き読み取ります。新しい設定や、設定の新しい値は、新しい形式ではありません。古いライブラリは、それを知らないことを、行とともに示します（[決定 0033](1)）。[`kmipkit-probe`](2) は、サーバーを測定してこのファイルを書きます。"
 
 #: docs/profiles/format.md
 msgid "[An example](1)"
-msgstr ""
+msgstr "[例](1)"
 
 #: docs/profiles/format.md
 msgid "[The keys](1)"
-msgstr ""
+msgstr "[キー](1)"
 
 #: docs/profiles/format.md
 msgid "[What a reader refuses](1)"
-msgstr ""
+msgstr "[リーダーが拒否するもの](1)"
 
 #: docs/profiles/format.md
 msgid "[What a profile never sets](1)"
-msgstr ""
+msgstr "[プロファイルが決して設定しないもの](1)"
 
 #: docs/profiles/format.md
 msgid "[The JSON Schema](1)"
-msgstr ""
+msgstr "[JSON Schema](1)"
 
 #: docs/profiles/format.md
 msgid "[Loading a file](1)"
-msgstr ""
+msgstr "[ファイルの読み込み](1)"
 
 #: docs/profiles/format.md
 msgid "The profile of Cosmian KMS, [`profiles/cosmian-kms/profile.yaml`](1), is a complete one."
-msgstr ""
+msgstr "Cosmian KMS のプロファイル [`profiles/cosmian-kms/profile.yaml`](1) が、完全な例です。"
 
 #: docs/profiles/format.md
 msgid "One YAML document: a mapping with these keys and no others. **Every value is text**: `1.2.0`, `1` and `true` are the texts they spell, so a version needs no quotes (quotes are allowed). An empty value is no value. A text may span lines with a block scalar (`>-` folds the lines into one, `|` keeps them); a value marked \"one line\" may not."
-msgstr ""
+msgstr "1 つの YAML 文書で、次のキーだけを持つマッピングです。**すべての値はテキストです**。`1.2.0`、`1`、`true` は、書かれたとおりのテキストなので、バージョンに引用符は必要ありません（付けてもかまいません）。空の値は、値がないことを意味します。テキストは、ブロックスカラーを使って複数の行にできます（`>-` は行を 1 つにつなぎ、`|` は行を保ちます）。「1 行」と書かれた値は、複数の行にできません。"
 
 #: docs/profiles/format.md
 msgid "`1`: the version of this format. A reader refuses a format it does not know."
-msgstr ""
+msgstr "`1`: この形式のバージョン。リーダーは、知らない形式を拒否します。"
 
 #: docs/profiles/format.md
 msgid "The product, as people call it (`Cosmian KMS`); one line, with at least one ASCII letter or digit. Its **name** is the same in lower case with `_` for every run of characters that are not ASCII letters or digits (`cosmian_kms`); a built-in profile's directory is the name with `-` (`cosmian-kms/`), and its Rust function the name."
-msgstr ""
+msgstr "人が呼ぶときの製品の名前（`Cosmian KMS`）。1 行で、ASCII の文字または数字を少なくとも 1 つ含みます。その **名前** は、同じものを小文字にし、ASCII の文字でも数字でもない文字の並びを `_` に置き換えたものです（`cosmian_kms`）。組み込みのプロファイルのディレクトリは、名前に `-` を使ったもの（`cosmian-kms/`）で、Rust の関数は名前そのものです。"
 
 #: docs/profiles/format.md
 msgid "The vendor tables of the product's own items, by the name of their directory in [`vendors/`](1) (`cosmian`): one the library has. A connection with the profile is then told the product, so that its items are read by name in JSON and XML ([vendors](2))."
-msgstr ""
+msgstr "製品独自のもののためのベンダーテーブル。[`vendors/`](1) のディレクトリの名前（`cosmian`）で、ライブラリにあるものを指定します。プロファイルを使う接続には製品が伝えられ、JSON と XML で、そのものを名前で読み取れます（[ベンダー](2)）。"
 
 #: docs/profiles/format.md
 msgid "How the answer to *Query* names the product, for [detection](1). A mapping, below."
-msgstr ""
+msgstr "[検出](1)のために、*Query* のレスポンスが製品をどう名乗るか。下記のマッピングです。"
 
 #: docs/profiles/format.md
 msgid "The versions of the product the profile was prepared for: a list of at least one `major.minor.patch`, each once. Any other version is refused by the library, never guessed."
-msgstr ""
+msgstr "プロファイルが用意された製品のバージョン: 少なくとも 1 つの `major.minor.patch` の一覧で、それぞれ 1 回だけ書きます。ほかのバージョンは、ライブラリが拒否します。推測することは決してありません。"
 
 #: docs/profiles/format.md
 msgid "Where what the profile says was measured."
-msgstr ""
+msgstr "プロファイルの内容をどこで測定したか。"
 
 #: docs/profiles/format.md
 msgid "A list of rows, below; it may be empty (`[]`)."
-msgstr ""
+msgstr "下記の行の一覧。空でもかまいません（`[]`）。"
 
 #: docs/profiles/format.md
 msgid "*Vendor Identification* of the answer to *Query*, compared whole, without regard to ASCII case. One line."
-msgstr ""
+msgstr "*Query* のレスポンスの *Vendor Identification*。ASCII の大文字と小文字を区別せずに、全体を比較します。1 行です。"
 
 #: docs/profiles/format.md
 msgid "*Server Name* of *Server Information*, if it must match too, compared the same way."
-msgstr ""
+msgstr "これも一致しなければならない場合の、*Server Information* の *Server Name*。同じように比較します。"
 
 #: docs/profiles/format.md
 msgid "*Product Name* of *Server Information*, likewise."
-msgstr ""
+msgstr "*Server Information* の *Product Name*。同じように比較します。"
 
 #: docs/profiles/format.md
 msgid "Where the product's version is: `server_version` (*Server Version* of *Server Information*), the only value of format 1."
-msgstr ""
+msgstr "製品のバージョンがどこにあるか: `server_version`（*Server Information* の *Server Version*）。形式 1 の唯一の値です。"
 
 #: docs/profiles/format.md
 msgid "A row of `settings`:"
-msgstr ""
+msgstr "`settings` の行:"
 
 #: docs/profiles/format.md
 msgid "The name of a setting, below."
-msgstr ""
+msgstr "下記の設定の名前。"
 
 #: docs/profiles/format.md
 msgid "One of its values."
-msgstr ""
+msgstr "その値の 1 つ。"
 
 #: docs/profiles/format.md
 msgid "The first version of the product that needs it."
-msgstr ""
+msgstr "それを必要とする、製品の最初のバージョン。"
 
 #: docs/profiles/format.md
 msgid "The last one, when a later version does not; absent while the newest still does."
-msgstr ""
+msgstr "後のバージョンが必要としない場合の、最後のバージョン。最新のものがまだ必要とする間は、書きません。"
 
 #: docs/profiles/format.md
 msgid "Why: the fields of an `INTEROP` note ([interop.md](1)), every one required."
-msgstr ""
+msgstr "理由: `INTEROP` 注記のフィールド（[interop.md](1)）。すべて必須です。"
 
 #: docs/profiles/format.md
 msgid "When the server's behaviour was observed: `YYYY-MM-DD`."
-msgstr ""
+msgstr "サーバーの動作を観察した日付: `YYYY-MM-DD`。"
 
 #: docs/profiles/format.md
 msgid "What the client does with the setting that it would not do without it."
-msgstr ""
+msgstr "この設定によって、設定がなければ行わない何をクライアントが行うか。"
 
 #: docs/profiles/format.md
 msgid "What the server does, as observed."
-msgstr ""
+msgstr "観察された、サーバーの動作。"
 
 #: docs/profiles/format.md
 msgid "What the specification or the KMIP Profiles say, with the section."
-msgstr ""
+msgstr "仕様または KMIP Profiles が述べていることと、その節。"
 
 #: docs/profiles/format.md
 msgid "What shows it: a test that runs without the server, or the request that measured it. In the libraries it is the note's `tested`."
-msgstr ""
+msgstr "それを示すもの: サーバーなしで実行できるテスト、または測定したリクエスト。ライブラリでは、注記の `tested` です。"
 
 #: docs/profiles/format.md
 msgid "Two rows may not set the same setting for one version of `versions`; one row may say what the standard already does (the profile then keeps working if a default changes)."
-msgstr ""
+msgstr "`versions` の 1 つのバージョンについて、2 つの行が同じ設定を指定してはなりません。標準がすでに行っていることを、行に書いてもかまいません（そうすると、デフォルトが変わっても、プロファイルは機能し続けます）。"
 
 #: docs/profiles/format.md
 msgid "The settings and their values"
-msgstr ""
+msgstr "設定とその値"
 
 #: docs/profiles/format.md
 msgid "The default, the standard's, first. They are the settings of [docs/profiles.md](1), in `snake_case`:"
-msgstr ""
+msgstr "最初がデフォルトで、標準のものです。[docs/profiles.md](1) の設定を `snake_case` で書いたものです。"
 
 #: docs/profiles/format.md
 msgid "What a reader refuses"
-msgstr ""
+msgstr "リーダーが拒否するもの"
 
 #: docs/profiles/format.md
 msgid "A file may come from someone else, so the reader of KMIPKit is strict, and every refusal says the line, the column and the key (`line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`). It refuses:"
-msgstr ""
+msgstr "ファイルは別の人から来ることがあるので、KMIPKit のリーダーは厳密です。すべての拒否が、行、列、キーを示します（`line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`）。拒否するもの:"
 
 #: docs/profiles/format.md
 msgid "anchors (`&a`), aliases (`*a`) and tags (`!x`, `!!str`);"
-msgstr ""
+msgstr "アンカー（`&a`）、エイリアス（`*a`）、タグ（`!x`、`!!str`）"
 
 #: docs/profiles/format.md
 msgid "more than one document, and an empty one;"
-msgstr ""
+msgstr "2 つ以上の文書と、空の文書"
 
 #: docs/profiles/format.md
 msgid "a key given twice in one mapping, and a key this page does not list;"
-msgstr ""
+msgstr "1 つのマッピングに 2 回書かれたキーと、このページにないキー"
 
 #: docs/profiles/format.md
 msgid "a file larger than 64 KiB (65 536 bytes), mappings and lists nested more than four deep, a list of more than 256 items;"
-msgstr ""
+msgstr "64 KiB（65 536 バイト）を超えるファイル、4 階層を超えてネストしたマッピングとリスト、256 項目を超えるリスト"
 
 #: docs/profiles/format.md
 msgid "text that is not UTF-8, and a control character in a value (a tab or a line break only where a value may span lines);"
-msgstr ""
+msgstr "UTF-8 ではないテキストと、値の中の制御文字（タブと改行は、値を複数の行にできるところだけで使える）"
 
 #: docs/profiles/format.md
 msgid "a setting, a value or a vendor it does not know, a version or a date not written as this page says (`major.minor.patch`, `YYYY-MM-DD`), a required key that is missing, an `until` before its `since`, and two rows that set one thing for the same version."
-msgstr ""
+msgstr "知らない設定、値、ベンダー。このページのとおりに書かれていないバージョンまたは日付（`major.minor.patch`、`YYYY-MM-DD`）。欠けている必須のキー。`since` より前の `until`。同じバージョンについて 1 つのものを設定する 2 つの行。"
 
 #: docs/profiles/format.md
 msgid "What a profile never sets"
-msgstr ""
+msgstr "プロファイルが決して設定しないもの"
 
 #: docs/profiles/format.md
 msgid "A profile says how to talk to a product, not who the client is or where the server is, and nothing that hides a fault or keeps secrets. These are refused by name, with why, as the `setting` of a row or as a key anywhere in the file:"
-msgstr ""
+msgstr "プロファイルは、製品とどう通信するかを示します。クライアントが誰か、サーバーがどこにあるかは示さず、障害を隠すものや、シークレットを保持するものも含みません。次のものは、行の `setting` としても、ファイルのどこかのキーとしても、理由を示して名指しで拒否します。"
 
 #: docs/profiles/format.md
 msgid "Never"
-msgstr ""
+msgstr "決して設定しないもの"
 
 #: docs/profiles/format.md
 msgid "A response about another object is a fault whatever the server; only the program may stop checking it ([decision 0029](1))."
-msgstr ""
+msgstr "別のオブジェクトについてのレスポンスは、どのサーバーでも障害です。検査をやめられるのは、プログラムだけです（[決定 0029](1)）。"
 
 #: docs/profiles/format.md
 msgid "What it keeps can hold secrets: keeping it is a decision of whoever diagnoses a server ([decision 0024](1))."
-msgstr ""
+msgstr "保持するものには、シークレットが含まれることがあります。保持するかどうかは、サーバーを診断する人の決定です（[決定 0024](1)）。"
 
 #: docs/profiles/format.md
 msgid "TLS and who the client is belong to the program."
-msgstr ""
+msgstr "TLS と、クライアントが誰かは、プログラムに属します。"
 
 #: docs/profiles/format.md
 msgid "Where the server is belongs to the program."
-msgstr ""
+msgstr "サーバーがどこにあるかは、プログラムに属します。"
 
 #: docs/profiles/format.md
 msgid "The JSON Schema"
-msgstr ""
+msgstr "The JSON Schema"
 
 #: docs/profiles/format.md
 msgid "[`kmip-profile.schema.json`](1) describes the same keys for editors that check YAML against a JSON Schema (with the YAML extension of VS Code, for example, a first line `# yaml-language-server: $schema=https://garaguv.github.io/KMIPKit/docs/schemas/kmip-profile.schema.json`; the [plugins](2) apply it to files named `*.kmip-profile.yaml`). It is generated from the table of settings of the reader (`cargo xtask codegen`; CI fails if it is out of date). The reader is what decides. It refuses what a schema cannot see: anchors, tags, keys given twice, or two rows that set one thing for a version. And it reads every value as text, so a value the schema wants as a string but YAML reads as a number (`source: 2024`) is flagged by an editor and accepted by the reader; quoting it satisfies both."
-msgstr ""
+msgstr "[`kmip-profile.schema.json`](1) は、JSON Schema で YAML を検査するエディターのために、同じキーを記述しています（たとえば VS Code の YAML 拡張機能では、最初の行に `# yaml-language-server: $schema=https://garaguv.github.io/KMIPKit/docs/schemas/kmip-profile.schema.json` と書きます。[プラグイン](2)は、`*.kmip-profile.yaml` という名前のファイルに適用します）。リーダーの設定のテーブルから生成しています（`cargo xtask codegen`。古くなると CI が失敗します）。決めるのはリーダーです。アンカー、タグ、2 回書かれたキー、1 つのバージョンについて 1 つのものを設定する 2 つの行など、スキーマでは分からないものを拒否します。また、すべての値をテキストとして読み取るので、スキーマが文字列を求めているのに YAML が数値として読み取る値（`source: 2024`）は、エディターでは指摘され、リーダーでは受け付けられます。引用符を付ければ、どちらも満たします。"
 
 #: docs/profiles/format.md
 msgid "Loading a file"
-msgstr ""
+msgstr "ファイルの読み込み"
 
 #: docs/profiles/format.md
 msgid "Load, and give the profile at a version"
-msgstr ""
+msgstr "読み込み、あるバージョンのプロファイルを得る"
 
 #: docs/profiles/format.md
 msgid "Load only"
-msgstr ""
+msgstr "読み込むだけ"
 
 #: docs/profiles/format.md
 msgid "Check only"
-msgstr ""
+msgstr "検査するだけ"
 
 #: docs/profiles/format.md
 msgid "Rust (feature `profile-files`)"
-msgstr ""
+msgstr "Rust（機能 `profile-files`）"
 
 #: docs/profiles/format.md
 msgid "`profiles::load_file(path)`, `profiles::load_str(text)`: the table, whose `at(version)` gives a profile"
-msgstr ""
+msgstr "`profiles::load_file(path)`、`profiles::load_str(text)`: テーブル。その `at(version)` でプロファイルを得る"
 
 #: docs/profiles/format.md
 msgid "the same, with `version` null"
-msgstr ""
+msgstr "同じもの。`version` は null"
 
 #: docs/profiles/format.md
 msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. [docs/profiles.md](1) says more."
-msgstr ""
+msgstr "読み込んだプロファイルは、プログラムが動作している間、ライブラリのものです。`find` と検出は、組み込みのものと同じように扱います。同じプロファイルを 2 回読み込むと、最初のものが得られます。ライブラリにすでにある製品とバージョンのプロファイルは、まったく同じ内容でない限り拒否されます（組み込みのプロファイルのファイルを読み込むと、組み込みのものが得られます）。1 つのプログラムで読み込めるのは、最大 256 個のプロファイルのファイルです。詳しくは [docs/profiles.md](1) にあります。"
 
 #: docs/probe.md
 msgid "The profile probe: `kmipkit-probe`"
-msgstr ""
+msgstr "プロファイルプローブ: `kmipkit-probe`"
 
 #: docs/probe.md
 msgid "A KMIP server may need something from its clients that KMIP does not say: masks written as numbers, names in hexadecimal, an answer read with a setting. A [server profile](1) holds what one product needs. `kmipkit-probe` finds it out: it talks to the server, tries each setting, and writes"
-msgstr ""
+msgstr "KMIP サーバーは、KMIP が定めていないことをクライアントに求める場合があります。数値で書いたマスク、16 進数の名前、特定の設定で読み取るレスポンスなどです。[サーバープロファイル](1)は、1 つの製品が必要とするものを保持します。`kmipkit-probe` は、それを調べます。サーバーと通信し、それぞれの設定を試し、次のものを書きます。"
 
 #: docs/probe.md
 msgid "the **profile**, a file every KMIPKit library loads, each setting with why and the requests that show it;"
-msgstr ""
+msgstr "**プロファイル**。すべての KMIPKit ライブラリが読み込めるファイルで、それぞれの設定に、理由と、それを示すリクエストが付いています。"
 
 #: docs/probe.md
 msgid "a **report** of everything it tried and what the server answered."
-msgstr ""
+msgstr "試したすべてと、サーバーが何と応答したかの **レポート**。"
 
 #: docs/probe.md
 msgid "It decides by rules, with the same result for the same answers, and it **leaves nothing of its own on the server that can be used** ([what that means exactly](1))."
-msgstr ""
+msgstr "規則に従って判断し、同じレスポンスからは同じ結果を出します。また、**使える状態の自身のものを、サーバーに何も残しません**（[その正確な意味](1)）。"
 
 #: docs/probe.md
 msgid "[Installing it](1)"
-msgstr ""
+msgstr "[インストール](1)"
 
 #: docs/probe.md
 msgid "[What the server says it is](1)"
-msgstr ""
+msgstr "[サーバーが自身を何と述べるか](1)"
 
 #: docs/probe.md
 msgid "[What it leaves on the server](1)"
-msgstr ""
+msgstr "[サーバーに何を残すか](1)"
 
 #: docs/probe.md
 msgid "[Stopping a run](1)"
-msgstr ""
+msgstr "[実行の停止](1)"
 
 #: docs/probe.md
 msgid "[If a run is cut](1)"
-msgstr ""
+msgstr "[実行が中断された場合](1)"
 
 #: docs/probe.md
 msgid "[What the account needs](1)"
-msgstr ""
+msgstr "[アカウントに必要なもの](1)"
 
 #: docs/probe.md
 msgid "[How each setting is measured](1)"
-msgstr ""
+msgstr "[各設定の測定方法](1)"
 
 #: docs/probe.md
 msgid "[What else it looks at](1)"
-msgstr ""
+msgstr "[ほかに調べるもの](1)"
 
 #: docs/probe.md
 msgid "[Reading the report](1)"
-msgstr ""
+msgstr "[レポートの読み方](1)"
 
 #: docs/probe.md
 msgid "[When something needs a person](1)"
-msgstr ""
+msgstr "[人の判断が必要な場合](1)"
 
 #: docs/probe.md
 msgid "[Using the profile](1)"
-msgstr ""
+msgstr "[プロファイルの使用](1)"
 
 #: docs/probe.md
 msgid "[Options](1)"
-msgstr ""
+msgstr "[オプション](1)"
 
 #: docs/probe.md
 msgid "Installing it"
-msgstr ""
+msgstr "インストール"
 
 #: docs/probe.md
 msgid "The command comes with KMIPKit in every language. It is one program, inside the library: the options, the files it writes, what it prints and the exit codes are the same everywhere, so take it from the language you have:"
-msgstr ""
+msgstr "このコマンドは、すべての言語の KMIPKit に付いています。ライブラリの中にある 1 つのプログラムで、オプション、書くファイル、表示するもの、終了コードは、どこでも同じです。使っている言語のものを使ってください。"
 
 #: docs/probe.md
 msgid "Install it"
-msgstr ""
+msgstr "インストール方法"
 
 #: docs/probe.md
 msgid "What it needs"
-msgstr ""
+msgstr "必要なもの"
 
 #: docs/probe.md
 msgid "Nothing else: the wheel has the library inside."
-msgstr ""
+msgstr "ほかには何も必要ありません。wheel の中にライブラリがあります。"
 
 #: docs/probe.md
 msgid "[the jar and the native library](1)"
-msgstr ""
+msgstr "[jar とネイティブライブラリ](1)"
 
 #: docs/probe.md
 msgid "`KMIPKIT_LIBRARY`, the path of the library (from 1.1.0 on, only to use another than the jar's)."
-msgstr ""
+msgstr "ライブラリのパスを示す `KMIPKIT_LIBRARY`（1.1.0 以降は、jar のものとは別のものを使う場合だけ）。"
 
 #: docs/probe.md
 msgid "[the package](1) and the native library"
-msgstr ""
+msgstr "[パッケージ](1)とネイティブライブラリ"
 
 #: docs/probe.md
 msgid "A program of yours that calls [`Probe.Command(args)`](1)"
-msgstr ""
+msgstr "[`Probe.Command(args)`](1) を呼び出す自分のプログラム"
 
 #: docs/probe.md
 msgid "`KMIPKIT_LIBRARY`, the path of the library (from 1.1.0 on, only to use another than the package's)."
-msgstr ""
+msgstr "ライブラリのパスを示す `KMIPKIT_LIBRARY`（1.1.0 以降は、パッケージのものとは別のものを使う場合だけ）。"
 
 #: docs/probe.md
 msgid "[the binding](1)"
-msgstr ""
+msgstr "[バインディング](1)"
 
 #: docs/probe.md
 msgid "A program of yours that calls [`kmipkit::Probe::command(args)`](1)"
-msgstr ""
+msgstr "[`kmipkit::Probe::command(args)`](1) を呼び出す自分のプログラム"
 
 #: docs/probe.md
 msgid "The C library."
-msgstr ""
+msgstr "C ライブラリ。"
 
 #: docs/probe.md
 msgid "The C library, [where Go finds it](1)."
-msgstr ""
+msgstr "[Go が見つけられる場所](1)にある C ライブラリ。"
 
 #: docs/probe.md
 msgid "`npm install kmipkit`, from 1.3.0 on ([install](1))"
-msgstr ""
+msgstr "`npm install kmipkit`、1.3.0 以降（[インストール](1)）"
 
 #: docs/probe.md
 msgid "Nothing else: the package has the library inside."
-msgstr ""
+msgstr "ほかには何も必要ありません。パッケージの中にライブラリがあります。"
 
 #: docs/probe.md
 msgid "[the C library](1), and the example [`kmipkit_probe.c`](2), compiled"
-msgstr ""
+msgstr "[C ライブラリ](1)と、コンパイルしたサンプル [`kmipkit_probe.c`](2)"
 
 #: docs/probe.md
 msgid "`cargo install --locked kmipkit-probe` ([crates.io](1))"
@@ -2043,671 +2043,671 @@ msgstr "`cargo install --locked kmipkit-probe`（[crates.io](1)）"
 
 #: docs/probe.md
 msgid "Rust, and OpenSSL with its headers ([platforms](1))."
-msgstr ""
+msgstr "Rust と、ヘッダー付きの OpenSSL（[プラットフォーム](1)）。"
 
 #: docs/probe.md
 msgid "It is in every release from 0.3.0 on of Python, Java, Go and C, and in every one of C# and C++. From a clone, `cargo run -p kmipkit-probe --` takes the place of `kmipkit-probe`."
-msgstr ""
+msgstr "Python、Java、Go、C では 0.3.0 以降のすべてのリリースに、C# と C++ ではすべてのリリースにあります。クローンでは、`kmipkit-probe` の代わりに `cargo run -p kmipkit-probe --` を使います。"
 
 #: docs/probe.md
 msgid "`kmipkit-probe` is also a [package of its own](1), from 0.1.0 on. Its [releases](2) have the program ready to run for Linux (x86-64 and arm64, with the system's OpenSSL 3), macOS and Windows (OpenSSL inside), for whoever has none of those languages."
-msgstr ""
+msgstr "`kmipkit-probe` は、0.1.0 以降、[独立したパッケージ](1)でもあります。その[リリース](2)には、どの言語も使っていない人のために、Linux（x86-64 と arm64、システムの OpenSSL 3 を使用）、macOS、Windows（OpenSSL を内蔵）ですぐに実行できるプログラムがあります。"
 
 #: docs/probe.md
 msgid "It tries KMIP over TLS (port 5696) and over HTTPS (port 5696 too, path `/kmip`) in TTLV, JSON and XML, in KMIP 3.0, 2.1 and 2.0, and leaves out what the server does not answer. Against Cosmian KMS 5.30.0, whose HTTPS is at another port (`--https-port 9998`), it takes some 20 seconds and 250 requests:"
-msgstr ""
+msgstr "TLS（ポート 5696）と HTTPS（同じくポート 5696、パス `/kmip`）で、TTLV、JSON、XML、KMIP 3.0、2.1、2.0 を試し、サーバーが応答しないものは除きます。HTTPS が別のポートにある Cosmian KMS 5.30.0（`--https-port 9998`）に対しては、約 20 秒、250 リクエストです。"
 
 #: docs/probe.md
 msgid "On Windows, a server of the same machine that listens only in IPv4 is measured much faster as `--host 127.0.0.1` (with `--server-name localhost` if that is the name in its certificate): `localhost` is tried in IPv6 first, and Windows takes some two seconds to say that nobody listens there, each time the probe connects."
-msgstr ""
+msgstr "Windows では、IPv4 だけで待ち受ける同じマシンのサーバーは、`--host 127.0.0.1` を使うとずっと速く測定できます（証明書の名前がそうなら `--server-name localhost` も付けます）。`localhost` では先に IPv6 が試され、Windows は、そこで待ち受けるものがないと答えるのに、プローブが接続するたびに約 2 秒かかります。"
 
 #: docs/probe.md
 msgid "The two files are named after the product: `--product` and `--product-version`, or else what the server says of itself. **No file that is there is written over**: if one of the two is, both take a number (`cosmian-kms-5.30.0-2-report.md`), and the command prints the names it used. A file of `--transcript` that is there is refused before anything is sent."
-msgstr ""
+msgstr "2 つのファイルには、製品の名前が付きます。`--product` と `--product-version`、なければサーバーが自身について述べるものです。**すでにあるファイルを上書きすることは決してありません**。2 つのうちどちらかがあれば、両方に番号が付き（`cosmian-kms-5.30.0-2-report.md`）、コマンドは、使った名前を表示します。`--transcript` のファイルがすでにあれば、何も送信しないうちに拒否します。"
 
 #: docs/probe.md
 msgid "To send nothing that creates or changes anything, add `--read-only`. All but two settings are measured the same."
-msgstr ""
+msgstr "何かを作る、または変更するリクエストを一切送信しないようにするには、`--read-only` を付けてください。2 つを除くすべての設定を、同じように測定します。"
 
 #: docs/probe.md
 msgid "Every setting was decided (or says why it was not probed), and nothing of the probe's own can be used."
-msgstr ""
+msgstr "すべての設定が決まり（または、測定しなかった理由を示し）、プローブ自身のものは、どれも使えない状態です。"
 
 #: docs/probe.md
 msgid "The measure is done and [something needs a person](1)."
-msgstr ""
+msgstr "測定は終わり、[人の判断が必要なもの](1)があります。"
 
 #: docs/probe.md
 msgid "The run could not be done ([nothing says which product it is](1), no channel answers...) or was interrupted, or an object of its own may still be usable or be left: the report says which."
-msgstr ""
+msgstr "実行できなかった（[どの製品かを示すものがない](1)、応答するチャネルがないなど）か、中断されたか、プローブ自身のオブジェクトが、まだ使えるか、残っている可能性があります。どれであるかは、レポートが示します。"
 
 #: docs/probe.md
 msgid "To see what the library does under a run (each connection, request and refusal), turn on [its logs](1), which carry no key and no password. They are off by default, and go to the standard error, among the progress, or to the end of the file `KMIPKIT_LOG_FILE` names:"
-msgstr ""
+msgstr "実行中にライブラリが何をしているか（それぞれの接続、リクエスト、拒否）を見るには、[ログ](1)を有効にしてください。鍵もパスワードも含みません。デフォルトでは無効で、進捗とともに標準エラーに、または `KMIPKIT_LOG_FILE` で指定したファイルの末尾に出力されます。"
 
 #: docs/probe.md
 msgid "What the server says it is"
-msgstr ""
+msgstr "サーバーが自身を何と述べるか"
 
 #: docs/probe.md
 msgid "A profile is of one product at one version, so the probe first asks the server what it is: its *Server Name* (or its *Product Name*), its *Server Version* and its *Vendor Identification*, in the answer to *Query*. What the first answer leaves out is asked again in every other version and channel the server has."
-msgstr ""
+msgstr "プロファイルは、あるバージョンの 1 つの製品のものです。そのためプローブは、まずサーバーに何であるかを尋ねます。*Query* のレスポンスにある *Server Name*（または *Product Name*）、*Server Version*、*Vendor Identification* です。最初のレスポンスに欠けているものは、サーバーが持つほかのすべてのバージョンとチャネルで、もう一度尋ねます。"
 
 #: docs/probe.md
 msgid "**What nobody says, you have to say.** KMIP requires none of it but the vendor, and some servers give only that (Utimaco ESKM 8.54.9 does). If one of the three is missing, or the version is not `major.minor.patch`, the probe measures nothing, makes nothing on the server, and ends with code 1 and what to give:"
-msgstr ""
+msgstr "**誰も述べないことは、自分で指定する必要があります。** KMIP が必須とするのはベンダーだけで、それしか返さないサーバーもあります（Utimaco ESKM 8.54.9 がそうです）。3 つのうち 1 つでも欠けているか、バージョンが `major.minor.patch` でなければ、プローブは何も測定せず、サーバーに何も作らず、何を指定するべきかを示してコード 1 で終わります。"
 
 #: docs/probe.md
 msgid "Missing"
-msgstr ""
+msgstr "欠けているもの"
 
 #: docs/probe.md
 msgid "Give"
-msgstr ""
+msgstr "指定するもの"
 
 #: docs/probe.md
 msgid "The name"
-msgstr ""
+msgstr "名前"
 
 #: docs/probe.md
 msgid "`--product-version 8.5.0`: the one its administrator sees"
-msgstr ""
+msgstr "`--product-version 8.5.0`: 管理者に表示されるもの"
 
 #: docs/probe.md
 msgid "Who makes it"
-msgstr ""
+msgstr "誰が作っているか"
 
 #: docs/probe.md
 msgid "`--product-vendor \"Acme Inc.\"`. It is not `--vendor`, which names tables KMIPKit has."
-msgstr ""
+msgstr "`--product-vendor \"Acme Inc.\"`。`--vendor` ではありません。それは、KMIPKit にあるテーブルを指定するものです。"
 
 #: docs/probe.md
 msgid "The vendor is never taken for the name of the product, and what one answer says is not put together with what another says of a different product. If no single answer has the name, the version and the vendor, the profile has no `identifies` either. What you give wins over what the server says, and the profile says in `source` what was given by hand. Such a profile has no `identifies`, because nothing in the server's answers could lead [the detection](1) back to it: the program names it."
-msgstr ""
+msgstr "ベンダーを製品の名前とみなすことは決してありません。また、1 つのレスポンスが述べることを、別のレスポンスが別の製品について述べることと組み合わせることもありません。名前、バージョン、ベンダーがそろったレスポンスが 1 つもない場合も、プロファイルに `identifies` は入りません。指定したものは、サーバーが述べるものより優先され、手で指定したものは、プロファイルの `source` に示されます。そのようなプロファイルに `identifies` はありません。サーバーのレスポンスには、[検出](1)をそのプロファイルに導くものがないためです。プログラムが名前で指定します。"
 
 #: docs/probe.md
 msgid "What it leaves on the server"
-msgstr ""
+msgstr "サーバーに何を残すか"
 
 #: docs/probe.md
 msgid "**It creates as little as it can.** Nine of the eleven settings are measured with requests that create and change nothing: *Query*, *Discover Versions*, *Locate* of a name no object has, *Get* of an identifier that does not exist. A refusal says enough: *Item Not Found* shows that the server read the request, *Invalid Message* that it did not."
-msgstr ""
+msgstr "**作るものを最小限にします。** 11 の設定のうち 9 つは、何も作らず、何も変更しないリクエストで測定します。*Query*、*Discover Versions*、どのオブジェクトも持たない名前の *Locate*、存在しない識別子の *Get* です。拒否だけで十分に分かります。*Item Not Found* は、サーバーがリクエストを読み取ったことを、*Invalid Message* は、読み取らなかったことを示します。"
 
 #: docs/probe.md
 msgid "Two settings cannot be measured without an object:"
-msgstr ""
+msgstr "2 つの設定は、オブジェクトがなければ測定できません。"
 
 #: docs/probe.md
 msgid "What the probe makes"
-msgstr ""
+msgstr "プローブが作るもの"
 
 #: docs/probe.md
 msgid "One AES key of 128 bits, to read its attributes. The *ID Placeholder* case of `enumeration_names` uses the same key."
-msgstr ""
+msgstr "属性を読み取るための、128 ビットの AES の鍵 1 つ。`enumeration_names` の *ID Placeholder* の場合も、同じ鍵を使います。"
 
 #: docs/probe.md
 msgid "Always, but with `--read-only`"
-msgstr ""
+msgstr "常に。ただし、`--read-only` では作りません"
 
 #: docs/probe.md
 msgid "An RSA key pair and a few certificates of it."
-msgstr ""
+msgstr "RSA の鍵ペアと、そのいくつかの証明書。"
 
 #: docs/probe.md
 msgid "Only with `--vendor cosmian`, and not with `--read-only`"
-msgstr ""
+msgstr "`--vendor cosmian` を指定した場合だけ。`--read-only` では作りません"
 
 #: docs/probe.md
 msgid "The requests about an object that does not exist name it `kmipkit-probe-<run>-0`. Before any other of them, the probe asks the server for the *State* of that identifier (*Get Attributes*). If there is an object with it, nothing is measured and the run fails, asking for another `--run`: those requests would reach somebody's key."
-msgstr ""
+msgstr "存在しないオブジェクトについてのリクエストは、`kmipkit-probe-<run>-0` を指定します。そのほかのどれよりも先に、プローブは、その識別子の *State* をサーバーに尋ねます（*Get Attributes*）。それを持つオブジェクトがあれば、何も測定せず、別の `--run` を求めて実行は失敗します。そうしなければ、それらのリクエストが誰かの鍵に届いてしまうためです。"
 
 #: docs/probe.md
 msgid "**It touches only what it made.** Its objects are named `kmipkit-probe-<run>-<n>`, with the random identifier of the run. It activates, revokes, destroys and reads the objects it made and no others: it never adds or changes an attribute, and never reads the key material of anyone. What the server says is not trusted: an answer may name the object of somebody else, and a server that does not read the *Name* it is asked for may answer *Locate* with every object the client can see. So:"
-msgstr ""
+msgstr "**触れるのは、自分が作ったものだけです。** そのオブジェクトの名前は `kmipkit-probe-<run>-<n>` で、実行ごとのランダムな識別子が入っています。アクティブ化、失効、破棄、読み取りを行うのは、自分が作ったオブジェクトだけで、ほかのものには行いません。属性を追加または変更することは決してなく、誰の鍵マテリアルも決して読み取りません。サーバーが述べることは信頼しません。レスポンスが別の誰かのオブジェクトを示すことも、求められた *Name* を読み取らないサーバーが、クライアントから見えるすべてのオブジェクトで *Locate* に応答することもあるためです。そのため:"
 
 #: docs/probe.md
 msgid "When the server has made an object, the first thing the probe asks is its *Name* and its *Object Type* (*Get Attributes*). With another name or another type, the identifier is of somebody else's object: it is not touched, and the name of the probe's is reported as one that may be left. With no name, or if the server does not answer that, the object is taken for the probe's, because the answer to its own request says so, unless the identifier is one that a *Locate* had shown before, or that another request had given. An identifier refused once stays refused: it is not taken later because it has the name looked for."
-msgstr ""
+msgstr "サーバーがオブジェクトを作ると、プローブは最初に、その *Name* と *Object Type* を尋ねます（*Get Attributes*）。別の名前または別の種類なら、識別子は別の誰かのオブジェクトのものです。それには触れず、プローブのものの名前を、残っている可能性があるものとして報告します。名前がないか、サーバーがそれに応答しない場合は、自身のリクエストへのレスポンスがそう述べているので、プローブのものとみなします。ただし、その識別子が、先に *Locate* が示したもの、または別のリクエストが返したものである場合を除きます。一度拒否した識別子は、拒否されたままです。探している名前を持っているからといって、後で受け入れることはありません。"
 
 #: docs/probe.md
 msgid "A creating answer that gives a name, a placeholder or a number in the place of the identifier gives none: the object is looked for by its name."
-msgstr ""
+msgstr "作成のレスポンスが、識別子の代わりに名前、プレースホルダー、または番号を返した場合、識別子はないものとし、オブジェクトを名前で探します。"
 
 #: docs/probe.md
 msgid "Before any search by name, the probe asks *Locate* for a name no object has. If the server gives something for it, nothing that *Locate* gives is used."
-msgstr ""
+msgstr "名前で探す前に、プローブは、どのオブジェクトも持たない名前を *Locate* で尋ねます。それに対してサーバーが何かを返せば、*Locate* が返すものは一切使いません。"
 
 #: docs/probe.md
 msgid "An object found by its name is the probe's only if the server, asked for the *Name* and the *Object Type* of that identifier (*Get Attributes*), answers exactly the name looked for and no other, and the type the probe makes with that name. With another name or type, none, one that cannot be read, or an error, the object is not touched. At most four are asked for each name."
-msgstr ""
+msgstr "名前で見つかったオブジェクトをプローブのものとみなすのは、その識別子の *Name* と *Object Type* を尋ね（*Get Attributes*）、サーバーが、探している名前だけをそのとおりに返し、プローブがその名前で作る種類を返した場合だけです。別の名前や種類、名前や種類がないもの、読み取れないもの、エラーの場合、オブジェクトには触れません。尋ねるのは、それぞれの名前について最大 4 つです。"
 
 #: docs/probe.md
 msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
-msgstr ""
+msgstr "1 回の実行で、それぞれの名前のオブジェクトを 1 つ作ります。同じ名前のものが 2 つ以上あるか、返したものより多くあると *Locate* が述べた場合、見つかったもののどれにも触れず、名前を報告します。同じ `--run` を使った別の実行のものである可能性があるためです。"
 
 #: docs/probe.md
 msgid "The port of TLS and the port of HTTPS may lead to two servers. An object is destroyed at the port it was made at."
-msgstr ""
+msgstr "TLS のポートと HTTPS のポートが、2 つの異なるサーバーにつながることがあります。オブジェクトは、作ったポートで破棄します。"
 
 #: docs/probe.md
 msgid "**It always cleans up, and then checks.** When the measure ends, fails, panics, or is stopped with Ctrl-C or SIGTERM, it destroys every object it made, the newest first (with *Revoke* before, where the server does not destroy an active object). If *Destroy* fails for anything else, or is not answered, the server has to say again that the object is the probe's before another request changes it. An object whose *Create* was not answered, or was answered with neither success nor failure, is looked for by its name, and destroyed if it is proved to be the probe's. Then it asks the server: *Get* of every identifier must give nothing, and *Locate* by every name no other object of the probe. Only an answer of the server counts: if *Get* could not be asked, the object is reported as one that may still be usable, if *Locate* was not answered, its name is reported as one that may be left, and the exit code is 1. (A server that has no *Locate*, or does not look at the *Name*, cannot be asked the second; the report says so, and that alone is no failure.)"
-msgstr ""
+msgstr "**常に後片付けをし、その後で確認します。** 測定が終わるか、失敗するか、パニックを起こすか、Ctrl-C または SIGTERM で止められると、作ったすべてのオブジェクトを、新しいものから順に破棄します（サーバーが Active のオブジェクトを破棄しない場合は、先に *Revoke* を行います）。*Destroy* がほかの理由で失敗するか、応答がなければ、別のリクエストがオブジェクトを変更する前に、サーバーが、それがプローブのものであると改めて述べなければなりません。*Create* に応答がなかったか、成功でも失敗でもない応答があったオブジェクトは、名前で探し、プローブのものと証明できれば破棄します。その後、サーバーに尋ねます。すべての識別子の *Get* が何も返さず、すべての名前の *Locate* が、プローブのほかのオブジェクトを返さないことが必要です。数えるのは、サーバーのレスポンスだけです。*Get* を尋ねられなかった場合、オブジェクトは、まだ使える可能性があるものとして報告します。*Locate* に応答がなかった場合、その名前を、残っている可能性があるものとして報告し、終了コードは 1 です。（*Locate* を持たないか、*Name* を見ないサーバーには、2 つ目を尋ねられません。レポートがそれを示し、それだけでは失敗になりません。）"
 
 #: docs/probe.md
 msgid "**It says what it cannot know.** If the answer to a *Create* was lost and the object could not be found, or what was found could not be proved to be the probe's, the report has its name under *Objects that may be left*, with the reason, and the exit code is 1. That does not mean it is there: a server may not have made it, or may not keep the name of every object (Cosmian KMS 5.30.0 keeps none of a certificate). Look for it with the server's own tools."
-msgstr ""
+msgstr "**知りえないことは、そう述べます。** *Create* のレスポンスが失われてオブジェクトを見つけられなかったか、見つけたものをプローブのものと証明できなかった場合、レポートの *Objects that may be left* の下に、名前と理由が載り、終了コードは 1 です。それは、存在するという意味ではありません。サーバーが作らなかった可能性も、すべてのオブジェクトの名前を保持していない可能性もあります（Cosmian KMS 5.30.0 は、証明書の名前を保持しません）。サーバー自身のツールで探してください。"
 
 #: docs/probe.md
 msgid "**Its ledger and its transcript are their owner's alone** (on Unix, mode `0600`), and neither has a password or a key."
-msgstr ""
+msgstr "**台帳とトランスクリプトは、所有者だけのものです**（Unix ではモード `0600`）。どちらにも、パスワードも鍵も入っていません。"
 
 #: docs/probe.md
 msgid "What KMIP cannot erase"
-msgstr ""
+msgstr "KMIP では消去できないもの"
 
 #: docs/probe.md
 msgid "The probe uses *Destroy*, the strongest operation of KMIP 2.0 and 2.1. It destroys the key material; those versions have no operation that removes the trace of the object. KMIP 3.0 has one, *Obliterate*, which a server may have or not, and the probe does not use it. So two things may stay:"
-msgstr ""
+msgstr "プローブは、KMIP 2.0 と 2.1 で最も強い操作である *Destroy* を使います。これは鍵マテリアルを破棄します。それらのバージョンに、オブジェクトの痕跡を取り除く操作はありません。KMIP 3.0 には *Obliterate* がありますが、サーバーが持っているとは限らず、プローブは使いません。そのため、次の 2 つが残ることがあります。"
 
 #: docs/probe.md
 msgid "**A record of each destroyed object**, where the server keeps them: its name, its dates and other attributes, in the state *Destroyed*. The report says it for each object."
-msgstr ""
+msgstr "**破棄したそれぞれのオブジェクトの記録**（サーバーが保持する場合）: 名前、日付、ほかの属性で、状態は *Destroyed* です。レポートが、それぞれのオブジェクトについて示します。"
 
 #: docs/probe.md
 msgid "**The server's own logs**, with every request received, these included. No KMIP request reads or changes them, so the report cannot say what they have."
-msgstr ""
+msgstr "**サーバー自身のログ**。これらも含め、受け取ったすべてのリクエストが記録されます。それを読み取ったり変更したりする KMIP のリクエストはないので、レポートは、ログに何があるかを示せません。"
 
 #: docs/probe.md
 msgid "With `--read-only` there is no object, and so no record: only the logs."
-msgstr ""
+msgstr "`--read-only` では、オブジェクトがないので、記録もありません。残るのはログだけです。"
 
 #: docs/probe.md
 msgid "Measured on Cosmian KMS 5.30.0 (2026-12-10), comparing its database before and after:"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 で、前後のデータベースを比較して測定しました（2026-12-10）。"
 
 #: docs/probe.md
 msgid "After `--read-only`"
-msgstr ""
+msgstr "`--read-only` の後"
 
 #: docs/probe.md
 msgid "After a complete run"
-msgstr ""
+msgstr "完全な実行の後"
 
 #: docs/probe.md
 msgid "Objects that were there"
-msgstr ""
+msgstr "以前からあったオブジェクト"
 
 #: docs/probe.md
 msgid "The same, unchanged"
-msgstr ""
+msgstr "同じで、変更なし"
 
 #: docs/probe.md
 msgid "*Locate* without attributes"
-msgstr ""
+msgstr "属性なしの *Locate*"
 
 #: docs/probe.md
 msgid "The same identifiers"
-msgstr ""
+msgstr "同じ識別子"
 
 #: docs/probe.md
 msgid "What is new"
-msgstr ""
+msgstr "新しいもの"
 
 #: docs/probe.md
 msgid "One record for each object the probe made (one, or six with `--vendor cosmian`), in the state *Destroyed*"
-msgstr ""
+msgstr "プローブが作ったオブジェクトごとに 1 つの記録（1 つ、`--vendor cosmian` では 6 つ）。状態は *Destroyed*"
 
 #: docs/probe.md
 msgid "In that server, the record of a destroyed **key** keeps its attributes (name, algorithm, length, usage mask, dates, links, the reason of the revocation, and the SHA-256 digest of the destroyed material) and not the key material, which is empty. The record of a destroyed **certificate** keeps the certificate itself, which is public, with the name the probe gave it as its subject. *Get* of any of them is refused (*Object Destroyed*), *Locate* does not find them, and *Get Attributes* still answers. Cosmian KMS has a way of its own to remove a record, outside KMIP; the probe does not use it, as it uses nothing that is not KMIP."
-msgstr ""
+msgstr "そのサーバーでは、破棄した **鍵** の記録は、属性（名前、アルゴリズム、長さ、用途マスク、日付、リンク、失効の理由、破棄したマテリアルの SHA-256 ダイジェスト）を保持し、鍵マテリアルは空で、保持しません。破棄した **証明書** の記録は、証明書自体を保持します。これは公開のもので、プローブが付けた名前が主体者に入っています。どれも、*Get* は拒否され（*Object Destroyed*）、*Locate* では見つかりませんが、*Get Attributes* にはまだ応答します。Cosmian KMS には、KMIP とは別に、記録を取り除く独自の方法があります。プローブは KMIP ではないものを一切使わないので、それも使いません。"
 
 #: docs/probe.md
 msgid "If not even a record may stay, use `--read-only`, or run the probe against a test installation of the same version: what a product needs does not depend on what it stores."
-msgstr ""
+msgstr "記録も残してはならない場合は、`--read-only` を使うか、同じバージョンのテスト環境に対してプローブを実行してください。製品が何を必要とするかは、何を保存しているかによりません。"
 
 #: docs/probe.md
 msgid "Stopping a run"
-msgstr ""
+msgstr "実行の停止"
 
 #: docs/probe.md
 msgid "Ctrl-C or SIGTERM for the command; for a program, [what its language has](1). The rule is one, in every language:"
-msgstr ""
+msgstr "コマンドでは Ctrl-C または SIGTERM、プログラムでは[その言語にあるもの](1)を使います。規則は、どの言語でも 1 つです。"
 
 #: docs/probe.md
 msgid "**A stop can be asked at any moment, and as many times as wanted. It stops the measuring, the cleanup runs to its end, the call does not return before that, and the caller learns that the run was stopped.**"
-msgstr ""
+msgstr "**停止は、いつでも、何度でも求められます。測定は止まり、後片付けは最後まで行われ、それまで呼び出しは戻らず、呼び出し元には、実行が止められたことが伝わります。**"
 
 #: docs/probe.md
 msgid "When it is asked"
-msgstr ""
+msgstr "いつ求めるか"
 
 #: docs/probe.md
 msgid "Before the run starts"
-msgstr ""
+msgstr "実行が始まる前"
 
 #: docs/probe.md
 msgid "Nothing is sent."
-msgstr ""
+msgstr "何も送信しません。"
 
 #: docs/probe.md
 msgid "While the probe connects, or waits for an answer"
-msgstr ""
+msgstr "プローブが接続しているか、応答を待っている間"
 
 #: docs/probe.md
 msgid "That is waited for: at most `--timeout` without hearing from the server, and at most 120 seconds for a request and its whole answer. Nothing else is measured."
-msgstr ""
+msgstr "それを待ちます。サーバーから何も届かない状態で最長 `--timeout`、1 つのリクエストとそのレスポンス全体で最長 120 秒です。ほかには何も測定しません。"
 
 #: docs/probe.md
 msgid "From the function that is told each request"
-msgstr ""
+msgstr "各リクエストが伝えられる関数から"
 
 #: docs/probe.md
 msgid "That request is not sent, and the function is not called again."
-msgstr ""
+msgstr "そのリクエストは送信されず、関数が再び呼び出されることもありません。"
 
 #: docs/probe.md
 msgid "While the cleanup runs, the first time or again"
-msgstr ""
+msgstr "後片付けの間（最初でも、2 回目以降でも）"
 
 #: docs/probe.md
 msgid "The cleanup goes on: no Ctrl-C cuts it. The run ends as one that was stopped."
-msgstr ""
+msgstr "後片付けは続きます。Ctrl-C で中断されることはありません。実行は、止められたものとして終わります。"
 
 #: docs/probe.md
 msgid "When the program ends"
-msgstr ""
+msgstr "プログラムが終わるとき"
 
 #: docs/probe.md
 msgid "It ends after the cleanup, if the language lets a program wait: [Java](1), [C#](2) and [Python](3) do it alone; in Go, C, C++, Rust and Node.js the program waits for the call before it ends."
-msgstr ""
+msgstr "言語がプログラムを待たせられる場合は、後片付けの後に終わります。[Java](1)、[C#](2)、[Python](3) では自動的に行われます。Go、C、C++、Rust、Node.js では、プログラムが、終わる前に呼び出しを待ちます。"
 
 #: docs/probe.md
 msgid "The run ends with code 1 and the report, without a profile, and the settings it did not reach are *not probed*. The cleanup is short: some requests for each object of the run, each waited for as above. To end the process without it, kill it (`kill -9`): its ledger is then what finishes."
-msgstr ""
+msgstr "実行は、コード 1 とレポートで終わり、プロファイルはありません。到達しなかった設定は *not probed* です。後片付けは短く、実行のオブジェクトごとにいくつかのリクエストで、それぞれを上記のように待ちます。後片付けをせずにプロセスを終わらせるには、強制終了してください（`kill -9`）。その場合、後片付けを完了させる手段は台帳です。"
 
 #: docs/probe.md
 msgid "If a run is cut"
-msgstr ""
+msgstr "実行が中断された場合"
 
 #: docs/probe.md
 msgid "A process that is killed (`kill -9`, a power cut) cannot finish. The probe writes each name in a **ledger** before it asks for the object, and the identifier as soon as it has it: `kmipkit-probe-<run>.ledger`, in the directory of `--out`. If the ledger cannot be made, nothing is measured; if a line of it cannot be written, the probe makes no object from then on. The exit code is 1 in both cases. It never writes over a ledger that is there. `--read-only` writes none. To finish:"
-msgstr ""
+msgstr "強制終了されたプロセス（`kill -9`、停電）は、後片付けを完了できません。プローブは、オブジェクトを求める前にそれぞれの名前を、得られるとすぐに識別子を、**台帳** に書きます。`--out` のディレクトリの `kmipkit-probe-<run>.ledger` です。台帳を作れなければ、何も測定しません。台帳の 1 行でも書けなければ、以後、プローブはオブジェクトを作りません。どちらの場合も、終了コードは 1 です。すでにある台帳を上書きすることは決してありません。`--read-only` は台帳を書きません。後片付けを完了させるには:"
 
 #: docs/probe.md
 msgid "destroys what the ledgers of that directory list, checks it as above, and writes a report for each, `kmipkit-probe-<run>-cleanup.md`, with a number if it is there. Ledgers of runs that ended clean are passed over. On Unix, the ledger of a run that is still going on, or that another cleanup is using, is refused; everywhere, one that changed during its cleanup is not marked clean. A ledger or a report that fails is said, and does not stop the others; the exit code is then 1. So it is if the directory has no ledger."
-msgstr ""
+msgstr "そのディレクトリの台帳に載っているものを破棄し、上記のように確認し、それぞれのレポート `kmipkit-probe-<run>-cleanup.md` を書きます。すでにあれば番号が付きます。問題なく終わった実行の台帳は無視されます。Unix では、まだ続いている実行や、別の後片付けが使っている台帳は拒否されます。どのシステムでも、後片付けの間に変わった台帳は、完了とは記録されません。失敗した台帳またはレポートは示され、ほかのものは続きますが、終了コードは 1 になります。ディレクトリに台帳がない場合も同じです。"
 
 #: docs/probe.md
 msgid "**A ledger is not believed.** Time has passed and the file may have changed, so each object must be proved to be the probe's: the server must say that it has exactly the name in the ledger and no other, and the type. If it says another, none, one that cannot be read, or does not answer, the object is not touched, and the report has it under *Objects that may be left*. There is one exception: a certificate without a name, if the ledger says it is one, the server says so too, and its subject is the one the probe gives (`O=KMIPKit probe`, and the name as `CN`). Cosmian KMS 5.30.0 keeps no name of a certificate, so this is how those of a run are proved there; one made while that server did not read the subject cannot be, and has to be destroyed by hand."
-msgstr ""
+msgstr "**台帳をそのまま信じることはありません。** 時間がたち、ファイルが変わっている可能性があるので、それぞれのオブジェクトを、プローブのものと証明しなければなりません。サーバーが、台帳の名前だけをそのとおりに持ち、種類も同じであると述べる必要があります。別のものを述べるか、何もないか、読み取れないか、応答しなければ、オブジェクトには触れず、レポートの *Objects that may be left* の下に載せます。例外が 1 つあります。名前のない証明書で、台帳が証明書であると述べ、サーバーもそう述べ、主体者がプローブの付けるもの（`O=KMIPKit probe` と、`CN` としての名前）である場合です。Cosmian KMS 5.30.0 は証明書の名前を保持しないので、そこでは、実行の証明書をこの方法で証明します。サーバーが主体者を読み取らない状態で作られたものは証明できないので、手作業で破棄しなければなりません。"
 
 #: docs/probe.md
 msgid "The ledger has the server of its run (the host, the two ports, the HTTPS path and the name its certificate is checked against), and `--cleanup` does nothing with the ledger of another: give them as they were then. It also has the transport, the version and the settings the run had found to work, which are tried first, so a server that does not read the standard forms is cleaned up too. If the port an object was made at does not answer, the other is asked, and there only an object proved to be the probe's counts: that it has none does not say that it is gone. Of a query in the HTTPS path, which may be a credential, the ledger has only a digest. On Unix, a ledger that is a symbolic link, that another user owns, or that others can write is refused."
-msgstr ""
+msgstr "台帳には、その実行のサーバー（ホスト、2 つのポート、HTTPS のパス、証明書と照合する名前）が書かれていて、`--cleanup` は、別のサーバーの台帳には何もしません。当時と同じものを指定してください。また、その実行で機能すると分かったトランスポート、バージョン、設定も書かれていて、それらを最初に試すので、標準の形式を読み取らないサーバーの後片付けもできます。オブジェクトを作ったポートが応答しなければ、もう一方に尋ねます。そこでは、プローブのものと証明されたオブジェクトだけを数えます。そこに 1 つもないことは、なくなったことを意味しません。HTTPS のパスのクエリは、認証情報である可能性があるので、台帳にはダイジェストだけがあります。Unix では、シンボリックリンクである台帳、別のユーザーが所有する台帳、ほかのユーザーが書き込める台帳を拒否します。"
 
 #: docs/probe.md
 msgid "Without the ledger, `--cleanup --run 3f09c2b7` looks for the names of that run, from `kmipkit-probe-3f09c2b7-1` to `-32`. KMIP has no search by the start of a name, so the identifier of the run is needed; it is the first line the program prints. Here every object comes from *Locate*, so each one must be proved to be the probe's as above. The search is 33 requests, and a *Locate* can be slow on a server with hundreds of thousands of objects: each object is destroyed as soon as it is found, and the command can be given again if it was cut."
-msgstr ""
+msgstr "台帳がない場合、`--cleanup --run 3f09c2b7` は、その実行の名前を `kmipkit-probe-3f09c2b7-1` から `-32` まで探します。KMIP には名前の先頭で検索する方法がないので、実行の識別子が必要です。プログラムが最初に表示する行にあります。ここでは、すべてのオブジェクトが *Locate* から得られるので、それぞれを、上記のようにプローブのものと証明しなければなりません。検索は 33 リクエストで、数十万のオブジェクトを持つサーバーでは、*Locate* が遅いことがあります。それぞれのオブジェクトは、見つけるとすぐに破棄します。中断された場合は、コマンドをもう一度実行できます。"
 
 #: docs/probe.md
 msgid "If `--cleanup` keeps saying that an object may be left and you have seen on the server that it is not, delete the ledger."
-msgstr ""
+msgstr "オブジェクトが残っている可能性があると `--cleanup` が述べ続け、サーバーで残っていないことを確認した場合は、台帳を削除してください。"
 
 #: docs/probe.md
 msgid "What the account needs"
-msgstr ""
+msgstr "アカウントに必要なもの"
 
 #: docs/probe.md
 msgid "The client's certificate or credential must be allowed to do:"
-msgstr ""
+msgstr "クライアントの証明書または認証情報に、次のことが許可されていなければなりません。"
 
 #: docs/probe.md
 msgid "Everything, `--read-only` included"
-msgstr ""
+msgstr "`--read-only` も含む、すべて"
 
 #: docs/probe.md
 msgid "*Discover Versions*, *Query*, *Locate*, *Get*, *Get Attributes*"
-msgstr ""
+msgstr "*Discover Versions*、*Query*、*Locate*、*Get*、*Get Attributes*"
 
 #: docs/probe.md
 msgid "The operations of its table; one the account may not use is *not clear* in the report, and nothing else changes"
-msgstr ""
+msgstr "その表の操作。アカウントが使えないものは、レポートで *not clear* になり、ほかに変わることはありません"
 
 #: docs/probe.md
 msgid "`unreadable_attributes`, and the cleanup"
-msgstr ""
+msgstr "`unreadable_attributes` と後片付け"
 
 #: docs/probe.md
 msgid "*Create*, *Revoke*, *Destroy*"
-msgstr ""
+msgstr "*Create*、*Revoke*、*Destroy*"
 
 #: docs/probe.md
 msgid "Also *Create Key Pair*, *Activate*, *Certify*"
-msgstr ""
+msgstr "さらに *Create Key Pair*、*Activate*、*Certify*"
 
 #: docs/probe.md
 msgid "An account of its own, with no access to other keys, is the safest. If the server refuses *Create*, the settings that need an object are not probed and the report says why; the rest is measured."
-msgstr ""
+msgstr "最も安全なのは、ほかの鍵にアクセスできない、専用のアカウントです。サーバーが *Create* を拒否した場合、オブジェクトを必要とする設定は測定されず、レポートが理由を示します。残りは測定されます。"
 
 #: docs/probe.md
 msgid "Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them. No password is in any file the probe writes."
-msgstr ""
+msgstr "パスワードは、ほかのユーザーに見えない環境変数で指定してください（`KMIPKIT_PROBE_PASSWORD`、`KMIPKIT_PROBE_PKCS12_PASSWORD`）。プローブが書くどのファイルにも、パスワードは入っていません。"
 
 #: docs/probe.md
 msgid "How each setting is measured"
-msgstr ""
+msgstr "各設定の測定方法"
 
 #: docs/probe.md
 msgid "A form of JSON or XML **works** when the server answers a request written that way as it answers the same request in TTLV, where there is only one form. If TTLV is refused too, the request says nothing and is not used. A server without TTLV is measured [in another way](1)."
-msgstr ""
+msgstr "JSON または XML の形式は、その形式で書いたリクエストに、サーバーが、形式が 1 つしかない TTLV での同じリクエストと同じように応答すれば、**機能する** とみなします。TTLV でも拒否される場合、そのリクエストは何も示さないので使いません。TTLV のないサーバーは、[別の方法](1)で測定します。"
 
 #: docs/probe.md
 msgid "The requests"
-msgstr ""
+msgstr "リクエスト"
 
 #: docs/probe.md
 msgid "*Locate* of a name no object has; *Query*"
-msgstr ""
+msgstr "どのオブジェクトも持たない名前の *Locate*、*Query*"
 
 #: docs/probe.md
 msgid "*Get* of an object that does not exist, asking for `PKCS_8`; *Locate* with `X_509`; *Locate* and *Get Attributes* of the *ID Placeholder* in one message"
-msgstr ""
+msgstr "`PKCS_8` を求める、存在しないオブジェクトの *Get*。`X_509` を指定した *Locate*。1 つのメッセージでの *Locate* と、*ID Placeholder* の *Get Attributes*"
 
 #: docs/probe.md
 msgid "the last one, the probe's key"
-msgstr ""
+msgstr "最後のもの、プローブの鍵"
 
 #: docs/probe.md
 msgid "*Locate* with a mask of one bit, and of two"
-msgstr ""
+msgstr "1 ビットのマスクと、2 ビットのマスクを指定した *Locate*"
 
 #: docs/probe.md
 msgid "*Locate* with *Maximum Items*"
-msgstr ""
+msgstr "*Maximum Items* を指定した *Locate*"
 
 #: docs/probe.md
 msgid "*Locate* with an *Activation Date*"
-msgstr ""
+msgstr "*Activation Date* を指定した *Locate*"
 
 #: docs/probe.md
 msgid "*Query*; *Locate*"
-msgstr ""
+msgstr "*Query*、*Locate*"
 
 #: docs/probe.md
 msgid "Every answer in JSON and XML is read strictly first; if that fails and reading it leniently does not, the server needs `lenient`"
-msgstr ""
+msgstr "JSON と XML のすべてのレスポンスを、まず厳密に読み取ります。それが失敗し、緩やかに読み取れば成功する場合、サーバーには `lenient` が必要です"
 
 #: docs/probe.md
 msgid "*Discover Versions* in each version: an answer that cannot be read where a refusal was due"
-msgstr ""
+msgstr "各バージョンでの *Discover Versions*: 拒否であるべきところの、読み取れないレスポンス"
 
 #: docs/probe.md
 msgid "*Get Attributes* of the probe's key, on every channel and version"
-msgstr ""
+msgstr "すべてのチャネルとバージョンでの、プローブの鍵の *Get Attributes*"
 
 #: docs/probe.md
 msgid "the probe's key"
-msgstr ""
+msgstr "プローブの鍵"
 
 #: docs/probe.md
 msgid "*Certify* with the subject in the vendor's own structure, in each form; the certificate must have it"
-msgstr ""
+msgstr "それぞれの形式で、ベンダー独自の構造体に主体者を入れた *Certify*。証明書にそれが入っていなければなりません"
 
 #: docs/probe.md
 msgid "a key pair and certificates"
-msgstr ""
+msgstr "鍵ペアと証明書"
 
 #: docs/probe.md
 msgid "For each channel in JSON or XML and each version, the probe starts from the standard forms and tries each setting with each of its values, the others as found so far, until a round changes nothing. A setting no value of which works alone is tried together with each other one. If the server answers no message at all in the standard forms, the probe first looks for the forms it does answer, the fewest changes first, and starts from them. Where the standard form works, it stays. At the end, the settings needed anywhere are tried all together on each channel: where they do not work together, they are a conflict."
-msgstr ""
+msgstr "JSON または XML の各チャネルと各バージョンについて、プローブは標準の形式から始め、ほかの設定をそれまでに分かった値にして、それぞれの設定をそれぞれの値で試し、1 巡しても何も変わらなくなるまで続けます。どの値も単独では機能しない設定は、ほかの設定 1 つずつと組み合わせて試します。サーバーが標準の形式のメッセージに 1 つも応答しなければ、プローブは、まず応答する形式を、変更の少ないものから順に探し、そこから始めます。標準の形式が機能するところでは、それを保ちます。最後に、どこかで必要な設定を、各チャネルですべていっしょに試します。いっしょに機能しなければ、競合です。"
 
 #: docs/probe.md
 msgid "Without TTLV"
-msgstr ""
+msgstr "TTLV がない場合"
 
 #: docs/probe.md
 msgid "A server with nothing but JSON or XML over HTTPS gets a profile too (from kmipkit-probe 1.6.0 on; before, only the forms without which it answered nothing were in it). Each request is then compared with **the same request without what the setting changes**, over the same channel: a *Locate* with a mask, with the *Locate* of the name alone; a *Get* that asks for `PKCS_8`, with one that asks for no format, which is refused because the object does not exist. Where nothing is left without it (*Query*, the *Locate* of the name, the *ID Placeholder* of the probe's key), the form works if the server does what is asked, as KMIP says."
-msgstr ""
+msgstr "HTTPS での JSON または XML だけを持つサーバーでも、プロファイルを得られます（kmipkit-probe 1.6.0 以降。それより前は、それがなければサーバーがまったく応答しない形式だけが入っていました）。それぞれのリクエストを、同じチャネルで、**設定が変える部分のない同じリクエスト** と比較します。マスクを指定した *Locate* は、名前だけの *Locate* と比較します。`PKCS_8` を求める *Get* は、形式を求めないものと比較します。これは、オブジェクトが存在しないので拒否されます。その部分を除くと何も残らない場合（*Query*、名前の *Locate*、プローブの鍵の *ID Placeholder*）、サーバーが、KMIP の定めるとおりに求められたことを行えば、その形式は機能するとみなします。"
 
 #: docs/probe.md
 msgid "It shows less in one case. If a request works in no form, nobody can say whether the server reads none of them or does not do what is asked, which TTLV tells apart. The request is not used, and a setting with no other is **not probed**, where with TTLV it would be *no value works*. If the server has TTLV at some port, measure it too."
-msgstr ""
+msgstr "分かることが少なくなる場合が 1 つあります。リクエストがどの形式でも機能しなければ、サーバーがどの形式も読み取らないのか、求められたことを行わないのかは、誰にも分かりません。TTLV なら区別できます。そのリクエストは使わず、ほかのリクエストのない設定は、TTLV があれば *no value works* となるところが、**not probed** になります。サーバーがどこかのポートで TTLV を提供しているなら、それも測定してください。"
 
 #: docs/probe.md
 msgid "**What it cannot see.** A server that ignores what it does not understand, and answers as if nothing had happened, looks like one that read it. That is why `extension_names` needs certificates. For the rest, the complete [verification](1) with the profile is the check that remains."
-msgstr ""
+msgstr "**分からないもの。** 理解できないものを無視し、何もなかったかのように応答するサーバーは、それを読み取ったサーバーのように見えます。`extension_names` に証明書が必要なのは、そのためです。残りについては、プロファイルを使った完全な[検証](1)で確認してください。"
 
 #: docs/probe.md
 msgid "What else it looks at"
-msgstr ""
+msgstr "ほかに調べるもの"
 
 #: docs/probe.md
 msgid "Settings are what a client can do about a server. After them, the probe looks at what a client cannot change, in each version, over the TTLV channel where it made its key (attributes, on every channel). None of these requests creates or changes anything: an operation that acts on an object is asked to act on one that does not exist, and the answer (*Item Not Found*, or *Operation Not Supported*) already tells whether the server has it."
-msgstr ""
+msgstr "設定は、サーバーに対してクライアントができることです。その後にプローブは、クライアントが変えられないことを、各バージョンで、鍵を作った TTLV チャネルを使って調べます（属性は、すべてのチャネルで）。これらのリクエストは、何も作らず、何も変更しません。オブジェクトに作用する操作には、存在しないオブジェクトを指定します。レスポンス（*Item Not Found*、または *Operation Not Supported*）だけで、サーバーがその操作を持つかどうかが分かります。"
 
 #: docs/probe.md
 msgid "Departs from KMIP when"
-msgstr ""
+msgstr "KMIP から外れる場合"
 
 #: docs/probe.md
 msgid "Protocol versions"
-msgstr ""
+msgstr "プロトコルのバージョン"
 
 #: docs/probe.md
 msgid "The answers to *Discover Versions*"
-msgstr ""
+msgstr "*Discover Versions* のレスポンス"
 
 #: docs/probe.md
 msgid "It lists a version it does not answer in, or answers in one it does not list"
-msgstr ""
+msgstr "応答しないバージョンを一覧に入れているか、一覧にないバージョンで応答する"
 
 #: docs/probe.md
 msgid "Each *Query Function* of the version"
-msgstr ""
+msgstr "バージョンの各 *Query Function*"
 
 #: docs/probe.md
 msgid "One *Query* for each"
-msgstr ""
+msgstr "それぞれに 1 つの *Query*"
 
 #: docs/probe.md
 msgid "It is refused, or cannot be read, or lacks what KMIP requires (the operations, the object types, the vendor and *Server Information*, the random number generators, the tag and type of each extension)"
-msgstr ""
+msgstr "拒否されるか、読み取れないか、KMIP が必須とするもの（操作、オブジェクトの種類、ベンダーと *Server Information*、乱数生成器、各拡張のタグと型）が欠けている"
 
 #: docs/probe.md
 msgid "Several operations in one message"
-msgstr ""
+msgstr "1 つのメッセージの中の複数の操作"
 
 #: docs/probe.md
 msgid "Two *Query*"
-msgstr ""
+msgstr "2 つの *Query*"
 
 #: docs/probe.md
 msgid "It is not answered"
-msgstr ""
+msgstr "応答がない"
 
 #: docs/probe.md
 msgid "*Locate* by *Name*"
-msgstr ""
+msgstr "*Name* による *Locate*"
 
 #: docs/probe.md
 msgid "A name no object has"
-msgstr ""
+msgstr "どのオブジェクトも持たない名前"
 
 #: docs/probe.md
 msgid "It finds something"
-msgstr ""
+msgstr "何かが見つかる"
 
 #: docs/probe.md
 msgid "*Get*, *Get Attributes*, *Get Attribute List*, *Check*, *Obtain Lease*, *Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*, *Validate*, *Hash*, *RNG Retrieve*; from KMIP 2.1 *Ping* and *Get Constraints*"
-msgstr ""
+msgstr "*Get*、*Get Attributes*、*Get Attribute List*、*Check*、*Obtain Lease*、*Encrypt*、*Decrypt*、*Sign*、*Signature Verify*、*MAC*、*MAC Verify*、*Validate*、*Hash*、*RNG Retrieve*。KMIP 2.1 以降は *Ping* と *Get Constraints*"
 
 #: docs/probe.md
 msgid "Each once"
-msgstr ""
+msgstr "それぞれ 1 回"
 
 #: docs/probe.md
 msgid "*Query* lists it and the server does not have it, or the other way round; or the answer cannot be read"
-msgstr ""
+msgstr "*Query* の一覧にあるのにサーバーが持っていないか、その逆か、レスポンスを読み取れない"
 
 #: docs/probe.md
 msgid "*Get Attributes* of the probe's key (not with `--read-only`)"
-msgstr ""
+msgstr "プローブの鍵の *Get Attributes*（`--read-only` では行わない）"
 
 #: docs/probe.md
 msgid "It sends an attribute otherwise than KMIP defines it: which ones"
-msgstr ""
+msgstr "KMIP の定義と異なる形で属性を送る。どの属性か"
 
 #: docs/probe.md
 msgid "Each has a verdict: **as KMIP says**, **departs from KMIP**, **not supported** (which KMIP allows) or **not clear** (a permission that is missing, for example). The command prints the second; the report has them all, with what the server said: its operations, its object types, its profiles."
-msgstr ""
+msgstr "それぞれに判定が付きます: **as KMIP says**（KMIP のとおり）、**departs from KMIP**（KMIP から外れる）、**not supported**（未対応。KMIP はこれを許しています）、**not clear**（不明。たとえば、権限が足りない場合）。コマンドは 2 つ目を表示します。レポートにはすべてがあり、操作、オブジェクトの種類、プロファイルなど、サーバーが述べたことも載っています。"
 
 #: docs/probe.md
 msgid "**None of it changes the exit code or the profile**: there is no setting for it. It is for knowing, before a program meets it, that this server's *Query Extension Map* cannot be read, for instance. What each operation does with real objects is not looked at here, nor the operations that would create or change something: that is what [the complete verification](1) measures."
-msgstr ""
+msgstr "**このどれも、終了コードやプロファイルを変えません**。対応する設定がないためです。たとえば、このサーバーの *Query Extension Map* を読み取れないことを、プログラムが出会う前に知るためのものです。それぞれの操作が実際のオブジェクトに対して何をするかは、ここでは調べません。何かを作る、または変更する操作も調べません。それを測定するのは、[完全な検証](1)です。"
 
 #: docs/probe.md
 msgid "Reading the report"
-msgstr ""
+msgstr "レポートの読み方"
 
 #: docs/probe.md
 msgid "Outcome"
-msgstr ""
+msgstr "結果"
 
 #: docs/probe.md
 msgid "In the profile"
-msgstr ""
+msgstr "プロファイルの中"
 
 #: docs/probe.md
 msgid "**standard works**"
-msgstr ""
+msgstr "**standard works**"
 
 #: docs/probe.md
 msgid "KMIP's own form works everywhere it was tried."
-msgstr ""
+msgstr "試したすべてのところで、KMIP 自身の形式が機能します。"
 
 #: docs/probe.md
 msgid "**needs** *value*"
-msgstr ""
+msgstr "**needs** *値*"
 
 #: docs/probe.md
 msgid "The standard form does not work, and this value does, everywhere."
-msgstr ""
+msgstr "標準の形式は機能せず、この値は、すべてのところで機能します。"
 
 #: docs/probe.md
 msgid "the setting"
-msgstr ""
+msgstr "その設定"
 
 #: docs/probe.md
 msgid "**no value works**"
-msgstr ""
+msgstr "**no value works**"
 
 #: docs/probe.md
 msgid "Neither value works."
-msgstr ""
+msgstr "どちらの値も機能しません。"
 
 #: docs/probe.md
 msgid "**conflict**"
-msgstr ""
+msgstr "**conflict**"
 
 #: docs/probe.md
 msgid "One channel or version needs a value that another refuses."
-msgstr ""
+msgstr "あるチャネルまたはバージョンが必要とする値を、別のものが拒否します。"
 
 #: docs/probe.md
 msgid "**not observed**"
-msgstr ""
+msgstr "**not observed**"
 
 #: docs/probe.md
 msgid "**not probed**"
-msgstr ""
+msgstr "**not probed**"
 
 #: docs/probe.md
 msgid "It was not measured; it says why."
-msgstr ""
+msgstr "測定しませんでした。理由が示されます。"
 
 #: docs/probe.md
 msgid "The report has, in order: the result; how it compares with the profile the library has of that server, if it has one; the table of settings and, for each, what happened on each channel; [what else it saw](1), what departs from KMIP first; the probe's own objects and what remains of them; and every request, numbered. The notes of the profile refer to those numbers: the report is its evidence, so keep both."
-msgstr ""
+msgstr "レポートには、順に次のものがあります。結果。ライブラリにそのサーバーのプロファイルがあれば、それとの比較。設定の表と、それぞれについて各チャネルで何が起こったか。[ほかに分かったこと](1)（KMIP から外れるものが先）。プローブ自身のオブジェクトと、その何が残っているか。番号の付いたすべてのリクエスト。プロファイルの注記は、その番号を参照します。レポートがその根拠なので、両方を保管してください。"
 
 #: docs/probe.md
 msgid "There are no passwords or key material in it. What the server wrote is shown as text and cannot format the page. It does have the host name, and the messages of the server may name things of yours: read it before you publish it."
-msgstr ""
+msgstr "パスワードも鍵マテリアルも入っていません。サーバーが書いたものはテキストとして示され、ページの書式を変えることはできません。ホスト名は入っていて、サーバーのメッセージが自分のものの名前を示すこともあります。公開する前に読んでください。"
 
 #: docs/probe.md
 msgid "When something needs a person"
-msgstr ""
+msgstr "人の判断が必要な場合"
 
 #: docs/probe.md
 msgid "Exit code 2. The profile is still written, with the settings that were decided."
-msgstr ""
+msgstr "終了コードは 2 です。プロファイルは、決まった設定とともに書かれます。"
 
 #: docs/probe.md
 msgid "**No value works.** First look at the messages of the server in *Every request*: perhaps it does not support the operation or the attribute, and no form would help. If it supports it and reads no form of it, this is a deviation KMIPKit has no setting for: [open an issue](1) with the report."
-msgstr ""
+msgstr "**No value works。** まず、*Every request* でサーバーのメッセージを見てください。サーバーがその操作または属性に対応しておらず、どの形式でも変わらないのかもしれません。対応しているのにどの形式も読み取らないなら、KMIPKit に設定のない逸脱です。レポートを添えて[イシューを開いてください](1)。"
 
 #: docs/probe.md
 msgid "**Conflict.** A profile has one value for each setting. Put in it the one of the channel you use and give the other on the connection that needs it ([three levels](1)), or measure only your channel: `--transports json-https`."
-msgstr ""
+msgstr "**Conflict。** プロファイルには、設定ごとに 1 つの値があります。使うチャネルの値をプロファイルに入れ、もう一方は、それを必要とする接続で指定してください（[3 つのレベル](1)）。または、自分のチャネルだけを測定してください: `--transports json-https`。"
 
 #: docs/probe.md
 msgid "Using the profile"
-msgstr ""
+msgstr "プロファイルの使用"
 
 #: docs/probe.md
 msgid "Load it and give it to the connection ([loading a profile](1)):"
-msgstr ""
+msgstr "読み込んで、接続に指定してください（[プロファイルの読み込み](1)）。"
 
 #: docs/probe.md
 msgid "To see what the server does with it, run the verification with the profile ([interop.md](1)): it creates many objects, so use a test server."
-msgstr ""
+msgstr "サーバーがそれでどう動作するかを見るには、プロファイルを使って検証を実行してください（[interop.md](1)）。多数のオブジェクトを作るので、テストサーバーを使ってください。"
 
 #: docs/probe.md
 msgid "[adding-a-server.md](1) has the whole way, with the server's preparation and how to read what comes. Then [contribute it](2), so that everyone has it without measuring."
-msgstr ""
+msgstr "[adding-a-server.md](1) に、サーバーの準備と結果の読み方を含む、全体の手順があります。その後、誰もが測定せずに使えるように、[コントリビュートしてください](2)。"
 
 #: docs/probe.md
 msgid "If the library already has a profile of that product and version, it does not load another that says something else. The report says where the two differ. To try yours all the same, give it another name with `--product`."
-msgstr ""
+msgstr "ライブラリにその製品とバージョンのプロファイルがすでにある場合、内容の異なるものは読み込みません。両者がどこで異なるかは、レポートが示します。それでも自分のものを試すには、`--product` で別の名前を付けてください。"
 
 #: docs/probe.md
 msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`."
-msgstr ""
+msgstr "接続のオプションは `kmipkit-verify` と同じ名前で、ほかにもいくつかあります。それぞれ環境変数でも指定できます。`--tls-port` は `KMIPKIT_PROBE_TLS_PORT` です。フラグが優先されます。値のないオプションの変数は、`1`、`true`、`yes`、`on`、または `0`、`false`、`no`、`off` で、大文字と小文字は区別しません。ほかの値か空の場合、コマンドはそれを示し、何もしません。対応するオプションのない `KMIPKIT_PROBE_...` 変数、UTF-8 ではない変数、値が欠けているオプションでも同じです（`--` で始まる値は `--product=--x` のように指定します）。失われたものが `--read-only` である可能性があるためです。"
 
 #: docs/probe.md
 msgid "The server. The only one required."
-msgstr ""
+msgstr "サーバー。必須なのはこれだけです。"
 
 #: docs/probe.md
 msgid "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Default: all. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "`ttlv-tls`、`ttlv-https`、`json-https`、`xml-https` をコンマで区切ったもの。デフォルト: すべて。TTLV のものがあると、より多くのことが分かります。JSON と XML を、それと比較するためです（[ない場合](1)）。"
 
 #: docs/probe.md
 msgid "`2.0`, `2.1`, `3.0`. Default: all."
-msgstr ""
+msgstr "`2.0`、`2.1`、`3.0`。デフォルト: すべて。"
 
 #: docs/probe.md
 msgid "Default: 5696 both, and `/kmip`. Cosmian KMS has HTTPS on 9998: `--https-port 9998`."
-msgstr ""
+msgstr "デフォルト: どちらも 5696、`/kmip`。Cosmian KMS の HTTPS は 9998 にあります: `--https-port 9998`。"
 
 #: docs/probe.md
 msgid "TLS: how the server is verified and who the client is."
-msgstr ""
+msgstr "TLS: サーバーをどう検証するか、クライアントが誰か。"
 
 #: docs/probe.md
 msgid "TLS too: what is offered, for a server or a policy with [a list](1). From 1.5.0 on."
-msgstr ""
+msgstr "これも TLS: [一覧](1)のあるサーバーまたはポリシーのために、何を提示するか。1.5.0 以降。"
 
 #: docs/probe.md
 msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on."
-msgstr ""
+msgstr "サーバーの証明書とそのチェーンを照合する[失効リスト](1)（PEM）。接続ごとに読み取ります。1.5.0 以降。"
 
 #: docs/probe.md
 msgid "The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on."
-msgstr ""
+msgstr "暗号化されている場合の、`--key` のパスフレーズ。変数だけで指定できます。コマンドラインは、マシンのすべてのユーザーに見えるためです。1.5.0 以降。"
 
 #: docs/probe.md
 msgid "How long to wait in each read and write, at least 1. Default: 30."
-msgstr ""
+msgstr "それぞれの読み取りと書き込みで待つ時間。1 以上。デフォルト: 30。"
 
 #: docs/probe.md
 msgid "In seconds: how long to wait for the connection to open (default: `--timeout`), and how long a request and its whole answer may take (default: 120). From 1.5.0 on."
