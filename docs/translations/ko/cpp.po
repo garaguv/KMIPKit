@@ -3,479 +3,479 @@ msgstr "Language: ko\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/cpp.md
 msgid "KMIPKit for C++"
-msgstr ""
+msgstr "C++용 KMIPKit"
 
 #: docs/cpp.md
 msgid "`kmipkit::cpp` is a C++20 client library for [KMIP](1), the OASIS protocol spoken by key management servers (KMS) and HSM front ends. It lets a C++ program create, store, retrieve and use keys, certificates and secrets on a KMIP server, with handles that close themselves and typed exceptions. It needs only the C++20 standard library and `kmipkit_c`."
-msgstr ""
+msgstr "`kmipkit::cpp`는 키 관리 서버(KMS)와 HSM 프런트엔드가 쓰는 OASIS 프로토콜인 [KMIP](1)의 C++20 클라이언트 라이브러리입니다. C++ 프로그램은 스스로 닫히는 핸들과 타입이 있는 예외로 KMIP 서버에서 키, 인증서, 시크릿을 만들고, 저장하고, 가져오고, 사용할 수 있습니다. C++20 표준 라이브러리와 `kmipkit_c`만 필요합니다."
 
 #: docs/cpp.md
 msgid "Every client-to-server operation of those versions is a method on `kmipkit::Client` taking its request struct ([the list](1)); the ones asked most also have fluent shortcuts, 24 in all, as in Rust (`client.create_aes_key(256).name(\"k\").send()`, [shortcuts](2)). Server-to-client operations are answered via `kmipkit::Handler` ([guide](3))."
-msgstr ""
+msgstr "이 버전들의 클라이언트에서 서버로 가는 모든 작업은 요청 구조체를 받는 `kmipkit::Client`의 메서드입니다([목록](1)). 가장 많이 요청하는 것에는 Rust에서처럼 모두 24개인 플루언트 단축 호출도 있습니다(`client.create_aes_key(256).name(\"k\").send()`, [단축 호출](2)). 서버에서 클라이언트로 가는 작업에는 `kmipkit::Handler`로 응답합니다([가이드](3))."
 
 #: docs/cpp.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3 via OpenSSL inside `kmipkit_c`."
-msgstr ""
+msgstr "TTLV, JSON, XML. 바로 TLS로(포트 5696), 또는 HTTPS 요청으로. `kmipkit_c` 안의 OpenSSL로 하는 TLS 1.2와 1.3."
 
 #: docs/cpp.md
 msgid "Blocking RAII `Client`, thread-safe `Pool`, and non-blocking `AsyncPool` returning `std::future<T>`. Move-only handles; `Secret` erases its buffer on destruction."
-msgstr ""
+msgstr "블로킹 RAII `Client`, 스레드 안전한 `Pool`, `std::future<T>`를 반환하는 논블로킹 `AsyncPool`. 이동 전용 핸들. `Secret`은 소멸할 때 버퍼를 지웁니다."
 
 #: docs/cpp.md
 msgid "A C++20 wrapper over the Rust library behind its [C ABI](1). Public headers under `include/kmipkit/` never include `<kmipkit.h>`, preventing C macro pollution."
-msgstr ""
+msgstr "[C ABI](1) 뒤에 있는 Rust 라이브러리를 감싸는 C++20 래퍼. `include/kmipkit/` 아래의 공개 헤더는 `<kmipkit.h>`를 절대 포함하지 않으므로 C 매크로가 섞여 들지 않습니다."
 
 #: docs/cpp.md
 msgid "A C++20 compiler with its standard library (built and tested with the GCC of `ubuntu-latest`, the Apple Clang of `macos-latest` and the MSVC of `windows-latest`; no older one is tried), CMake 3.21+, and `kmipkit_c`: the archive of its C release (fetched by CMake with `KMIPKIT_CPP_FETCH_C` from 1.1.0 on), or built from the same commit (with Rust 1.94 and OpenSSL 3: [platforms.md](1))."
-msgstr ""
+msgstr "표준 라이브러리가 있는 C++20 컴파일러(`ubuntu-latest`의 GCC, `macos-latest`의 Apple Clang, `windows-latest`의 MSVC로 빌드하고 테스트함. 더 오래된 것은 시도하지 않음), CMake 3.21 이상, 그리고 `kmipkit_c`: C 릴리스의 아카이브(1.1.0부터 `KMIPKIT_CPP_FETCH_C`로 CMake가 가져옴), 또는 같은 커밋에서 빌드한 것(Rust 1.94와 OpenSSL 3으로: [platforms.md](1))."
 
 #: docs/cpp.md
 msgid "Linux and macOS (x86-64 and arm64) and Windows (x86-64). Tested on Linux, macOS and Windows in CI on every change ([where it is tested](1))."
-msgstr ""
+msgstr "Linux와 macOS(x86-64와 arm64), Windows(x86-64). 변경마다 CI에서 Linux, macOS, Windows로 테스트합니다([테스트하는 곳](1))."
 
 #: docs/cpp.md
 msgid "Only the C++20 standard library and `kmipkit_c`, which needs OpenSSL 3 where it runs unless it was built with it inside ([building](1))."
-msgstr ""
+msgstr "C++20 표준 라이브러리와 `kmipkit_c`만. 후자는 OpenSSL을 내장해 빌드하지 않았으면 실행하는 곳에 OpenSSL 3이 필요합니다([빌드하기](1))."
 
 #: docs/cpp.md
 msgid "A cryptographic provider or HSM implementation: cryptographic operations run on the KMIP server, except [envelope encryption and the blind index](1) and the check of a signature, which run in the program. Not a KMIP server."
-msgstr ""
+msgstr "암호 프로바이더나 HSM 구현: 암호 작업은 KMIP 서버에서 실행됩니다. 프로그램에서 실행되는 [봉투 암호화와 블라인드 인덱스](1), 서명 확인은 예외입니다. KMIP 서버가 아닙니다."
 
 #: docs/cpp.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
-msgstr ""
+msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0). 태그는 [`cpp-v1.5.1`](1)입니다. `kmipkit-cpp`로 패키징되며(`find_package(kmipkit-cpp)`와 `pkg-config`) [변경 이력](2)이 있습니다. 유일한 예외인 1.5.0을 제외하고 MAJOR 버전만 프로그램의 호환성을 깹니다. 지금까지 실제 서버 세 개를 상대로 테스트했습니다([테스트한 것](3)). [안정성](4)을 참고하세요."
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "다른 언어에서 사용하기: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
 
 #: docs/cpp.md
 msgid "The binding is released as sources, built with CMake 3.21 or later. From 1.1.0 on the option `KMIPKIT_CPP_FETCH_C` downloads the library `kmipkit_c` for your platform, from the release the binding was made with, and checks it against the release's checksums, when it is not installed. On Linux x86-64:"
-msgstr ""
+msgstr "바인딩은 CMake 3.21 이상으로 빌드하는 소스로 릴리스됩니다. 1.1.0부터 옵션 `KMIPKIT_CPP_FETCH_C`는 라이브러리 `kmipkit_c`가 설치되어 있지 않으면, 바인딩을 만들 때 쓴 릴리스에서 플랫폼에 맞는 것을 내려받아 릴리스의 체크섬으로 확인합니다. Linux x86-64에서:"
 
 #: docs/cpp.md
 msgid "Without the option, the library is found installed, or named with `-DKMIPKIT_C_INCLUDE_DIR` and `-DKMIPKIT_C_LIBRARY`, as up to 1.0.0."
-msgstr ""
+msgstr "옵션이 없으면 1.0.0까지처럼 설치된 라이브러리를 찾거나, `-DKMIPKIT_C_INCLUDE_DIR`과 `-DKMIPKIT_C_LIBRARY`로 지정합니다."
 
 #: docs/cpp.md
 msgid "Other platforms, and building from a clone, are in [installing and building](1)."
-msgstr ""
+msgstr "다른 플랫폼과 복제본에서 빌드하는 것은 [설치와 빌드](1)에 있습니다."
 
 #: docs/cpp.md
 msgid "`cmake --install` does not install the C library. Copy the one it downloaded next to the binding, where the package looks for it:"
-msgstr ""
+msgstr "`cmake --install`은 C 라이브러리를 설치하지 않습니다. 내려받은 것을 패키지가 찾는 바인딩 옆에 복사하세요:"
 
 #: docs/cpp.md
 msgid "Then consume it in your own `CMakeLists.txt`, configured with `-DCMAKE_PREFIX_PATH=\"$HOME/.local\"`:"
-msgstr ""
+msgstr "그다음 `-DCMAKE_PREFIX_PATH=\"$HOME/.local\"`로 구성하는 자체 `CMakeLists.txt`에서 사용하세요:"
 
 #: docs/cpp.md
 msgid "Or via `pkg-config`, once `make install` in `crates/kmipkit-ffi` has installed the C library's `kmipkit.pc` too ([how](1)):"
-msgstr ""
+msgstr "또는 `crates/kmipkit-ffi`의 `make install`이 C 라이브러리의 `kmipkit.pc`도 설치한 뒤에는 `pkg-config`로([방법](1)):"
 
 #: docs/cpp.md
 msgid "[Installing and building](1) covers prebuilt C release archives, CMake options (`KMIPKIT_C_INCLUDE_DIR`, `KMIPKIT_C_LIBRARY`), `FetchContent` / `add_subdirectory`, Windows/macOS/Linux runtime library paths, and CTest."
-msgstr ""
+msgstr "[설치와 빌드](1)는 미리 빌드된 C 릴리스 아카이브, CMake 옵션(`KMIPKIT_C_INCLUDE_DIR`, `KMIPKIT_C_LIBRARY`), `FetchContent` / `add_subdirectory`, Windows/macOS/Linux의 런타임 라이브러리 경로, CTest를 다룹니다."
 
 #: docs/cpp.md
 msgid "[`bindings/cpp/examples/quickstart.cpp`](1) connects to a server, has it make an AES-256 key, reads the key back and destroys it. It uses nothing of the other examples, to be the first file of a project:"
-msgstr ""
+msgstr "[`bindings/cpp/examples/quickstart.cpp`](1)는 서버에 연결하고, AES-256 키를 만들게 하고, 키를 다시 읽고 파기합니다. 프로젝트의 첫 파일이 될 수 있도록 다른 예제의 것을 아무것도 사용하지 않습니다:"
 
 #: docs/cpp.md
 msgid "**No KMIP server at hand?** Run the repository's test server in one terminal:"
-msgstr ""
+msgstr "**쓸 수 있는 KMIP 서버가 없나요?** 한 터미널에서 저장소의 테스트 서버를 실행하세요:"
 
 #: docs/cpp.md
 msgid "Then, with the binding and its examples built in the clone ([how](1)), run the example with the first port it printed, which is KMIP over TLS:"
-msgstr ""
+msgstr "그다음 복제본에서 바인딩과 예제를 빌드한 뒤([방법](1)), 출력된 첫 번째 포트, 즉 TLS로 하는 KMIP로 예제를 실행하세요:"
 
 #: docs/cpp.md
 msgid "Every operation has a request struct (`CreateRequest`, `GetRequest`, ...) and a method on `Client` (`client.create(req)`, `client.get(req)`). The ones used most also have fluent shortcuts ending in `.send()`, 24 in all:"
-msgstr ""
+msgstr "모든 작업에는 요청 구조체(`CreateRequest`, `GetRequest`, ...)와 `Client`의 메서드(`client.create(req)`, `client.get(req)`)가 있습니다. 가장 많이 쓰는 것에는 `.send()`로 끝나는 플루언트 단축 호출도 모두 24개 있습니다:"
 
 #: docs/cpp.md
 msgid "**`Client`** is a move-only RAII connection opened with `Client::connect(options)`. Its destructor closes the underlying native handle cleanly."
-msgstr ""
+msgstr "**`Client`** 는 `Client::connect(options)`로 여는 이동 전용 RAII 연결입니다. 소멸자가 안에 있는 네이티브 핸들을 깔끔하게 닫습니다."
 
 #: docs/cpp.md
 msgid "**Requests and responses** are plain C++ value structs. Secret fields use `kmipkit::Secret` (zeroed on destruction); every request and response also exposes `.wipe() noexcept`."
-msgstr ""
+msgstr "**요청과 응답**은 평범한 C++ 값 구조체입니다. 비밀 필드는 `kmipkit::Secret`(소멸할 때 0으로 채움)을 사용하며, 모든 요청과 응답은 `.wipe() noexcept`도 제공합니다."
 
 #: docs/cpp.md
 msgid "**Errors** throw `kmipkit::Error` (subclass of `std::runtime_error`), with two families: `ServerError`, the server answered and refused, and `LibraryError`, every other. Under them there is a class for each `ErrorKind` (`PendingError`, `ConfigurationError`, `ConnectionError`, `TlsError`, `TimeoutError`, `InvalidRequestError`, ...) ([errors](1))."
-msgstr ""
+msgstr "**오류**는 `kmipkit::Error`(`std::runtime_error`의 하위 클래스)를 던지며 두 갈래입니다: 서버가 응답해 거부한 `ServerError`와 나머지 모두인 `LibraryError`. 그 아래에 `ErrorKind`마다 클래스가 있습니다(`PendingError`, `ConfigurationError`, `ConnectionError`, `TlsError`, `TimeoutError`, `InvalidRequestError`, ...)([오류](1))."
 
 #: docs/cpp.md
 msgid "**Protocol constants** live in `kmipkit::spec` (`spec::Tag`, `spec::ObjectType`, `spec::CryptographicUsageMask`, ...). Bitmasks support `|`, `&`, `^`, `~`, and `has(...)`. The field `interface` of *PKCS#11* is `interface_`: the other name is a macro of `windows.h`."
-msgstr ""
+msgstr "**프로토콜 상수**는 `kmipkit::spec`에 있습니다(`spec::Tag`, `spec::ObjectType`, `spec::CryptographicUsageMask`, ...). 비트마스크는 `|`, `&`, `^`, `~`, `has(...)`를 지원합니다. *PKCS#11*의 필드 `interface`는 `interface_`입니다. 원래 이름은 `windows.h`의 매크로이기 때문입니다."
 
 #: docs/cpp.md
 msgid "**C++ keywords**: `register`, `export` and `import` are named `register_object`, `export_object` and `import_object` on `Client` and `AsyncPool`, and `add_register_object`, `add_export_object` and `add_import_object` on `Batch`."
-msgstr ""
+msgstr "**C++ 키워드**: `register`, `export`, `import`는 `Client`와 `AsyncPool`에서는 `register_object`, `export_object`, `import_object`이고, `Batch`에서는 `add_register_object`, `add_export_object`, `add_import_object`입니다."
 
 #: docs/cpp.md
 msgid "In the pages of this guide, a fragment that is not a whole function takes these as given: `client` (a connected `Client`), `async_pool` (an `AsyncPool`), `listener` (a `Listener`), `handler` (a `Handler`), `opts` (a `ClientOptions`) and `req` (a `CreateRequest`); `key`, `certificate` and the like are identifiers (`std::string`), and `data`, `signature` and the like, bytes (`std::vector<std::uint8_t>`). [`guide_given.hpp`](1) declares them all."
-msgstr ""
+msgstr "이 가이드의 페이지에서 함수 전체가 아닌 코드 조각은 다음이 주어졌다고 봅니다: `client`(연결된 `Client`), `async_pool`(`AsyncPool`), `listener`(`Listener`), `handler`(`Handler`), `opts`(`ClientOptions`), `req`(`CreateRequest`). `key`, `certificate` 등은 식별자(`std::string`)이고, `data`, `signature` 등은 바이트(`std::vector<std::uint8_t>`)입니다. [`guide_given.hpp`](1)가 모두 선언합니다."
 
 #: docs/cpp.md
 msgid "Each topic corresponds to a runnable example under [`bindings/cpp/examples/`](1)."
-msgstr ""
+msgstr "주제마다 [`bindings/cpp/examples/`](1) 아래에 실행할 수 있는 예제가 있습니다."
 
 #: docs/cpp.md
 msgid "Build, install, link with CMake or pkg-config"
-msgstr ""
+msgstr "빌드하고, 설치하고, CMake나 pkg-config로 링크하기"
 
 #: docs/cpp.md
 msgid "Connect: TLS, mTLS, HTTPS, JSON/XML, credentials, profiles"
-msgstr ""
+msgstr "연결하기: TLS, mTLS, HTTPS, JSON/XML, 자격 증명, 프로필"
 
 #: docs/cpp.md
 msgid "Write the common operations fluently"
-msgstr ""
+msgstr "흔한 작업을 플루언트하게 작성하기"
 
 #: docs/cpp.md
 msgid "Build any request, read responses, attributes and `Item` trees"
-msgstr ""
+msgstr "아무 요청이나 만들고, 응답, 속성, `Item` 트리 읽기"
 
 #: docs/cpp.md
 msgid "Create, activate, rotate, retire, wrap, export and certify keys"
-msgstr ""
+msgstr "키를 만들고, 활성화하고, 교체하고, 사용 종료하고, 래핑하고, 내보내고, 인증서를 발급하기"
 
 #: docs/cpp.md
 msgid "Encrypt, decrypt, sign, verify, MAC, hash and RNG on the server"
-msgstr ""
+msgstr "서버에서 암호화, 복호화, 서명, 검증, MAC, 해시, 난수 생성하기"
 
 #: docs/cpp.md
 msgid "Handle typed exceptions, hints and server reasons"
-msgstr ""
+msgstr "타입이 있는 예외, 힌트, 서버의 사유 처리하기"
 
 #: docs/cpp.md
 msgid "Diagnose failures, preview/validate requests and capture logs"
-msgstr ""
+msgstr "실패를 진단하고, 요청을 미리 보거나 검증하고, 로그 받기"
 
 #: docs/cpp.md
 msgid "[Diagnostics](1), [Troubleshooting](2)"
-msgstr ""
+msgstr "[진단](1), [문제 해결](2)"
 
 #: docs/cpp.md
 msgid "Every KMIP operation has its own reference page with basic and advanced C++20 examples: [all operations](1), including [server-sent operations](2)."
-msgstr ""
+msgstr "모든 KMIP 작업에는 기본과 고급 C++20 예제가 있는 자체 참조 페이지가 있습니다: [서버가 보내는 작업](2)을 포함한 [모든 작업](1)."
 
 #: docs/cpp.md
 msgid "Every field of `ClientOptions`, `CallOptions`, `ListenerOptions`, `RetryPolicy` and `Naming`, with its default"
-msgstr ""
+msgstr "`ClientOptions`, `CallOptions`, `ListenerOptions`, `RetryPolicy`, `Naming`의 모든 필드와 그 기본값"
 
 #: docs/cpp.md
 msgid "Send several requests in one message; handle asynchronous responses"
-msgstr ""
+msgstr "메시지 하나로 여러 요청 보내기. 비동기 응답 처리하기"
 
 #: docs/cpp.md
 msgid "Keep the cryptography in a policy file: make keys by recipe, refuse what the policy forbids, rotate and migrate keys, and follow the policies of a folder, a KMS or a central server (a package of its own)"
-msgstr ""
+msgstr "암호를 정책 파일에 두기: 레시피로 키를 만들고, 정책이 금지하는 것을 거부하고, 키를 교체하고 마이그레이션하고, 폴더, KMS, 중앙 서버의 정책 따르기(별도의 패키지)"
 
 #: docs/cpp.md
 msgid "Share connections across threads with `Pool` and `AsyncPool`"
-msgstr ""
+msgstr "`Pool`과 `AsyncPool`로 스레드 사이에서 연결 공유하기"
 
 #: docs/cpp.md
 msgid "Answer server-to-client *Put*, *Notify* and *Query*"
-msgstr ""
+msgstr "서버에서 클라이언트로 가는 *Put*, *Notify*, *Query*에 응답하기"
 
 #: docs/cpp.md
 msgid "Measure what a server differs in and write its profile"
-msgstr ""
+msgstr "서버가 어디에서 다른지 측정하고 프로필 쓰기"
 
 #: docs/cpp.md
 msgid "Use vendor extensions (`kmipkit::vendors::cosmian`)"
-msgstr ""
+msgstr "벤더 확장 사용하기(`kmipkit::vendors::cosmian`)"
 
 #: docs/cpp.md
 msgid "None: the samples of that page"
-msgstr ""
+msgstr "없음: 그 페이지의 샘플"
 
 #: docs/cpp.md
 msgid "Every setting and its default"
-msgstr ""
+msgstr "모든 설정과 그 기본값"
 
 #: docs/cpp.md
 msgid "[cpp/settings.md](1); when to change each: [configuration.md](2)"
-msgstr ""
+msgstr "[cpp/settings.md](1). 각각을 바꿀 때: [configuration.md](2)"
 
 #: docs/cpp.md
 msgid "Reconnection, retries and pools"
-msgstr ""
+msgstr "재연결, 재시도, 풀"
 
 #: docs/cpp.md
 msgid "[cpp/operations.md](1)"
-msgstr ""
+msgstr "[cpp/operations.md](1)"
 
 #: docs/cpp.md
 msgid "Every shortcut across languages"
-msgstr ""
+msgstr "모든 언어의 모든 단축 호출"
 
 #: docs/cpp.md
 msgid "[cpp/shortcuts.md](1), [shortcuts.md](2)"
-msgstr ""
+msgstr "[cpp/shortcuts.md](1), [shortcuts.md](2)"
 
 #: docs/cpp.md
 msgid "[cpp/errors.md](1), [diagnostics.md](2)"
-msgstr ""
+msgstr "[cpp/errors.md](1), [diagnostics.md](2)"
 
 #: docs/cpp.md
 msgid "RAII, thread safety, callbacks and `Secret` zeroization"
-msgstr ""
+msgstr "RAII, 스레드 안전성, 콜백, `Secret`을 0으로 채우기"
 
 #: docs/cpp.md
 msgid "[cpp/safety.md](1), [secrets.md](2)"
-msgstr ""
+msgstr "[cpp/safety.md](1), [secrets.md](2)"
 
 #: docs/cpp.md
 msgid "What is stable, what may change, supported compilers"
-msgstr ""
+msgstr "안정된 것, 바뀔 수 있는 것, 지원하는 컴파일러"
 
 #: docs/cpp.md
 msgid "[cpp/stability.md](1)"
-msgstr ""
+msgstr "[cpp/stability.md](1)"
 
 #: docs/cpp.md
 msgid "How the binding is generated and tested"
-msgstr ""
+msgstr "바인딩을 생성하고 테스트하는 방법"
 
 #: docs/cpp.md
 msgid "[cpp/internals.md](1)"
-msgstr ""
+msgstr "[cpp/internals.md](1)"
 
 #: docs/cpp.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`encrypt`, `decrypt`, `new_key`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as bytes. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "다른 라이브러리로 옮길 수 있기를 바라는 프로그램은 하는 일 몇 가지(`encrypt`, `decrypt`, `new_key`...)만 있는 자체 인터페이스 뒤에 이 라이브러리를 둡니다. 방법은 [도입](1)에 있습니다. 라이브러리에는 이를 방해하는 것이 없습니다. 식별자는 텍스트이고, 키와 데이터는 바이트로 나옵니다. 서버 쪽에 남는 것(키, 그 이름과 속성)은 이 라이브러리의 것이 아니라 KMIP의 것이며, 다른 모든 KMIP 클라이언트가 읽습니다."
 
 #: docs/cpp/install.md
 msgid "Part of the [C++ guide](1). `kmipkit::cpp` is a C++20 static library (`libkmipkit_cpp.a` / `kmipkit_cpp.lib`) that links against `kmipkit_c` of ABI 2: the one whose headers it is built with, or a newer one."
-msgstr ""
+msgstr "[C++ 가이드](1)의 일부입니다. `kmipkit::cpp`는 ABI 2의 `kmipkit_c`에 링크하는 C++20 정적 라이브러리(`libkmipkit_cpp.a` / `kmipkit_cpp.lib`)입니다. 빌드할 때 쓴 헤더의 것이거나 더 새로운 것에 링크합니다."
 
 #: docs/cpp/install.md
 msgid "Prerequisites"
-msgstr ""
+msgstr "사전 요구 사항"
 
 #: docs/cpp/install.md
 msgid "**A C++20 compiler with its standard library**: the headers use `std::span` and `std::stop_token`. It is built and tested with the GCC of `ubuntu-latest`, the Apple Clang of `macos-latest` and the MSVC of `windows-latest` ([below](1)); no older compiler is tested."
-msgstr ""
+msgstr "**표준 라이브러리가 있는 C++20 컴파일러**: 헤더가 `std::span`과 `std::stop_token`을 사용합니다. `ubuntu-latest`의 GCC, `macos-latest`의 Apple Clang, `windows-latest`의 MSVC로 빌드하고 테스트하며([아래](1)), 더 오래된 컴파일러는 테스트하지 않습니다."
 
 #: docs/cpp/install.md
 msgid "**CMake 3.21** or later."
-msgstr ""
+msgstr "**CMake 3.21** 이상."
 
 #: docs/cpp/install.md
 msgid "**`kmipkit_c` (ABI 2)** headers (`kmipkit.h`, `kmipkit_constants.h`, `kmipkit_operations.h`) and shared or static library (`libkmipkit_c.so`, `libkmipkit_c.dylib`, or `kmipkit_c.dll.lib` + `kmipkit_c.dll`)."
-msgstr ""
+msgstr "**`kmipkit_c`(ABI 2)** 의 헤더(`kmipkit.h`, `kmipkit_constants.h`, `kmipkit_operations.h`)와 공유 또는 정적 라이브러리(`libkmipkit_c.so`, `libkmipkit_c.dylib`, 또는 `kmipkit_c.dll.lib` + `kmipkit_c.dll`)."
 
 #: docs/cpp/install.md
 msgid "No other C++ libraries are required at compile time or runtime."
-msgstr ""
+msgstr "컴파일할 때도 실행할 때도 다른 C++ 라이브러리는 필요 없습니다."
 
 #: docs/cpp/install.md
 msgid "Fetching the C library with CMake"
-msgstr ""
+msgstr "CMake로 C 라이브러리 가져오기"
 
 #: docs/cpp/install.md
 msgid "From 1.1.0 on, the option `KMIPKIT_CPP_FETCH_C` (off by default) lets CMake get `kmipkit_c` when it does not find it: it downloads the archive of the C release this binding was released with, for this platform, from GitHub over HTTPS, checks it against the SHA-256 that the checksums of the release give (`file(DOWNLOAD ... EXPECTED_HASH)`), checks that no entry or link leaves the archive's directory, and unpacks it under the build directory (`_kmipkit/`); its header and library are then used, and the programs get an rpath to it. With the C++ source archive:"
-msgstr ""
+msgstr "1.1.0부터 옵션 `KMIPKIT_CPP_FETCH_C`(기본적으로 꺼짐)를 켜면 CMake가 `kmipkit_c`를 찾지 못했을 때 이를 가져옵니다. 이 바인딩과 함께 릴리스된 C 릴리스의, 이 플랫폼용 아카이브를 GitHub에서 HTTPS로 내려받고, 릴리스의 체크섬이 주는 SHA-256으로 확인하고(`file(DOWNLOAD ... EXPECTED_HASH)`), 어떤 항목이나 링크도 아카이브의 디렉터리를 벗어나지 않는지 확인한 다음, 빌드 디렉터리 아래(`_kmipkit/`)에 풉니다. 그러면 그 헤더와 라이브러리를 사용하고, 프로그램에는 그곳을 가리키는 rpath가 들어갑니다. C++ 소스 아카이브로:"
 
 #: docs/cpp/install.md
 msgid "or in a project that adds the binding with `add_subdirectory` or `FetchContent`, `set(KMIPKIT_CPP_FETCH_C ON)` before it. A library already found (`KMIPKIT_C_LIBRARY`, the repository's `target/`, the system's) is used instead. On Linux the archive's library uses the system's OpenSSL 3 (`libssl.so.3`), which must be installed; on Windows its `bin/` must be in `PATH` when the program runs. `cmake --install` does not install the C library: for an installed binding, copy it to the `lib` folder of the same prefix (from `build/_kmipkit/`, or from the archive below), or name it with `-DKMIPKIT_C_LIBRARY` when the program is configured. `kmipkit::openssl_version()` says which OpenSSL the program runs with; [FIPS 140](1) says how to run it with a FIPS provider. `KMIPKIT_AGILITY_CPP_FETCH_C` does the same for [crypto-agility](2), and in a clone for the core's library too."
-msgstr ""
+msgstr "또는 `add_subdirectory`나 `FetchContent`로 바인딩을 추가하는 프로젝트에서 그 앞에 `set(KMIPKIT_CPP_FETCH_C ON)`. 이미 찾은 라이브러리(`KMIPKIT_C_LIBRARY`, 저장소의 `target/`, 시스템의 것)가 있으면 대신 그것을 사용합니다. Linux에서 아카이브의 라이브러리는 시스템의 OpenSSL 3(`libssl.so.3`)을 사용하며, 이것이 설치되어 있어야 합니다. Windows에서는 프로그램을 실행할 때 그 `bin/`이 `PATH`에 있어야 합니다. `cmake --install`은 C 라이브러리를 설치하지 않습니다. 설치된 바인딩이면 (`build/_kmipkit/`이나 아래의 아카이브에서) 같은 접두사의 `lib` 폴더에 복사하거나, 프로그램을 구성할 때 `-DKMIPKIT_C_LIBRARY`로 지정하세요. 프로그램이 어떤 OpenSSL을 사용하는지는 `kmipkit::openssl_version()`이 말하고, FIPS 프로바이더로 실행하는 방법은 [FIPS 140](1)에 있습니다. `KMIPKIT_AGILITY_CPP_FETCH_C`는 [암호 민첩성](2)에 대해, 복제본에서는 코어의 라이브러리에 대해서도 같은 일을 합니다."
 
 #: docs/cpp/install.md
 msgid "Download the C library archive for your platform from the GitHub release [`v1.5.1`](1) and the C++ source archive `kmipkit-cpp-1.5.1.tar.gz` from the same one:"
-msgstr ""
+msgstr "GitHub 릴리스 [`v1.5.1`](1)에서 플랫폼에 맞는 C 라이브러리 아카이브와, 같은 릴리스에서 C++ 소스 아카이브 `kmipkit-cpp-1.5.1.tar.gz`를 내려받으세요:"
 
 #: docs/cpp/install.md
 msgid "Verify downloads against their checksums as described in [releases.md](1)."
-msgstr ""
+msgstr "[releases.md](1)에 있는 대로 내려받은 것을 체크섬으로 확인하세요."
 
 #: docs/cpp/install.md
 msgid "From a repository clone"
-msgstr ""
+msgstr "저장소의 복제본에서"
 
 #: docs/cpp/install.md
 msgid "Inside the repository, CMake automatically discovers `crates/kmipkit-ffi/include` and `target/{debug,release}/libkmipkit_c.*`:"
-msgstr ""
+msgstr "저장소 안에서 CMake는 `crates/kmipkit-ffi/include`와 `target/{debug,release}/libkmipkit_c.*`를 자동으로 찾습니다:"
 
 #: docs/cpp/install.md
 msgid "CMake options"
-msgstr ""
+msgstr "CMake 옵션"
 
 #: docs/cpp/install.md
 msgid "auto-detected"
-msgstr ""
+msgstr "자동 감지"
 
 #: docs/cpp/install.md
 msgid "Directory containing `kmipkit.h`."
-msgstr ""
+msgstr "`kmipkit.h`가 있는 디렉터리."
 
 #: docs/cpp/install.md
 msgid "Path to `libkmipkit_c.so` / `.dylib` / `kmipkit_c.dll.lib`."
-msgstr ""
+msgstr "`libkmipkit_c.so` / `.dylib` / `kmipkit_c.dll.lib`의 경로."
 
 #: docs/cpp/install.md
 msgid "From 1.1.0 on: download the release archive of `kmipkit_c` when it is not found ([above](1))."
-msgstr ""
+msgstr "1.1.0부터: `kmipkit_c`를 찾지 못하면 릴리스 아카이브를 내려받음([위](1))."
 
 #: docs/cpp/install.md
 msgid "Build CTest integration suites under `tests/`."
-msgstr ""
+msgstr "`tests/` 아래의 CTest 통합 테스트 모음을 빌드합니다."
 
 #: docs/cpp/install.md
 msgid "Build the examples under `examples/`."
-msgstr ""
+msgstr "`examples/` 아래의 예제를 빌드합니다."
 
 #: docs/cpp/install.md
 msgid "From 1.4.0 on: build the example and the test of the [adapter for OpenTelemetry](1), which need opentelemetry-cpp."
-msgstr ""
+msgstr "1.4.0부터: opentelemetry-cpp가 필요한, [OpenTelemetry용 어댑터](1)의 예제와 테스트를 빌드합니다."
 
 #: docs/cpp/install.md
 msgid "Compile with `-Werror` / `/WX`."
-msgstr ""
+msgstr "`-Werror` / `/WX`로 컴파일합니다."
 
 #: docs/cpp/install.md
 msgid "Using `kmipkit::cpp` in your project"
-msgstr ""
+msgstr "프로젝트에서 `kmipkit::cpp` 사용하기"
 
 #: docs/cpp/install.md
 msgid "CMake (`find_package`)"
-msgstr ""
+msgstr "CMake(`find_package`)"
 
 #: docs/cpp/install.md
 msgid "If installed to a custom prefix, pass `-DCMAKE_PREFIX_PATH=/path/to/prefix`. The package looks for `kmipkit_c` in its own prefix and in those; elsewhere, pass `-DKMIPKIT_C_LIBRARY=/path/to/libkmipkit_c.so`. The installed package may be moved."
-msgstr ""
+msgstr "사용자 지정 접두사에 설치했으면 `-DCMAKE_PREFIX_PATH=/path/to/prefix`를 넘기세요. 패키지는 자신의 접두사와 이들에서 `kmipkit_c`를 찾습니다. 다른 곳에 있으면 `-DKMIPKIT_C_LIBRARY=/path/to/libkmipkit_c.so`를 넘기세요. 설치된 패키지는 옮겨도 됩니다."
 
 #: docs/cpp/install.md
 msgid "CMake (`add_subdirectory` / `FetchContent`)"
-msgstr ""
+msgstr "CMake(`add_subdirectory` / `FetchContent`)"
 
 #: docs/cpp/install.md
 msgid "Set `KMIPKIT_C_INCLUDE_DIR` and `KMIPKIT_C_LIBRARY` before calling `add_subdirectory(bindings/cpp)`, then link `kmipkit::cpp`."
-msgstr ""
+msgstr "`add_subdirectory(bindings/cpp)`를 호출하기 전에 `KMIPKIT_C_INCLUDE_DIR`과 `KMIPKIT_C_LIBRARY`를 설정한 다음 `kmipkit::cpp`를 링크하세요."
 
 #: docs/cpp/install.md
 msgid "`kmipkit-cpp.pc` requires the C library's `kmipkit.pc`, which neither `cargo build` nor the install above writes: it comes in the C release archive, or with `make install` in `crates/kmipkit-ffi` ([building](1))."
-msgstr ""
+msgstr "`kmipkit-cpp.pc`에는 C 라이브러리의 `kmipkit.pc`가 필요하며, `cargo build`도 위의 설치도 이를 쓰지 않습니다. C 릴리스 아카이브에 있거나 `crates/kmipkit-ffi`의 `make install`로 얻습니다([빌드하기](1))."
 
 #: docs/cpp/install.md
 msgid "Runtime library path"
-msgstr ""
+msgstr "런타임 라이브러리 경로"
 
 #: docs/cpp/install.md
 msgid "Because `kmipkit::cpp` links against `kmipkit_c`:"
-msgstr ""
+msgstr "`kmipkit::cpp`는 `kmipkit_c`에 링크하므로:"
 
 #: docs/cpp/install.md
 msgid "**Linux**: install `libkmipkit_c.so` into a standard library path, pass `-Wl,-rpath,<dir>`, or set `LD_LIBRARY_PATH=<dir>`."
-msgstr ""
+msgstr "**Linux**: `libkmipkit_c.so`를 표준 라이브러리 경로에 설치하거나, `-Wl,-rpath,<dir>`을 넘기거나, `LD_LIBRARY_PATH=<dir>`을 설정하세요."
 
 #: docs/cpp/install.md
 msgid "**macOS**: set `DYLD_LIBRARY_PATH=<dir>` or add `-Wl,-rpath,<dir>`."
-msgstr ""
+msgstr "**macOS**: `DYLD_LIBRARY_PATH=<dir>`을 설정하거나 `-Wl,-rpath,<dir>`을 추가하세요."
 
 #: docs/cpp/install.md
 msgid "**Windows**: place `kmipkit_c.dll` (and OpenSSL DLLs if dynamically linked) next to your `.exe` or on `PATH`."
-msgstr ""
+msgstr "**Windows**: `kmipkit_c.dll`(동적으로 링크했으면 OpenSSL DLL도)을 `.exe` 옆이나 `PATH`에 두세요."
 
 #: docs/cpp/install.md
 msgid "Every pull request and every push to `main` builds the binding, runs its CTest suites and `cmake --install` on:"
-msgstr ""
+msgstr "모든 풀 리퀘스트와 `main`으로의 모든 푸시는 다음에서 바인딩을 빌드하고, CTest 테스트 모음과 `cmake --install`을 실행합니다:"
 
 #: docs/cpp/install.md
 msgid "`ubuntu-latest` (Linux x86-64, GCC)"
-msgstr ""
+msgstr "`ubuntu-latest`(Linux x86-64, GCC)"
 
 #: docs/cpp/install.md
 msgid "`macos-latest` (macOS arm64, Apple Clang)"
-msgstr ""
+msgstr "`macos-latest`(macOS arm64, Apple Clang)"
 
 #: docs/cpp/install.md
 msgid "`windows-latest` (Windows x86-64, MSVC)"
-msgstr ""
+msgstr "`windows-latest`(Windows x86-64, MSVC)"
 
 #: docs/cpp/install.md
 msgid "and builds the verification battery `verifications/cpp` on Linux. The battery runs against Cosmian KMS 5.30.0 every night, with those of the other languages ([interop](1))."
-msgstr ""
+msgstr "그리고 Linux에서 검증 모음 `verifications/cpp`를 빌드합니다. 이 모음은 다른 언어의 것과 함께 매일 밤 Cosmian KMS 5.30.0을 상대로 실행합니다([상호 운용](1))."
 
 #: bindings/cpp/examples/README.md
 msgid "Examples in C++"
-msgstr ""
+msgstr "C++ 예제"
 
 #: bindings/cpp/examples/README.md
 msgid "Complete programs in C++20, one per task, that run against any KMIP server. They are the examples of the other languages, step by step, and print the same. The full guide is [`docs/cpp.md`](1)."
-msgstr ""
+msgstr "모든 KMIP 서버를 상대로 실행할 수 있는, 작업마다 하나씩인 완전한 C++20 프로그램입니다. 다른 언어의 예제와 단계까지 같으며 같은 것을 출력합니다. 전체 가이드는 [`docs/cpp.md`](1)입니다."
 
 #: bindings/cpp/examples/README.md
 msgid "The first request: connect, create a key, read it back, destroy it. One file that uses nothing of the others, to copy as the start of a project"
-msgstr ""
+msgstr "첫 요청: 연결하고, 키를 만들고, 다시 읽고, 파기하기. 프로젝트의 시작으로 복사할 수 있도록 다른 것을 아무것도 사용하지 않는 파일 하나"
 
 #: bindings/cpp/examples/README.md
 msgid "Connect with mutual TLS; ask the server which KMIP versions, operations and objects it offers; print the TLS version, cipher suite and key exchange group agreed on. **Run this first against a new server**"
-msgstr ""
+msgstr "상호 TLS로 연결하고, 서버가 제공하는 KMIP 버전, 작업, 객체를 묻고, 합의한 TLS 버전, 암호 스위트, 키 교환 그룹 출력하기. **새 서버에는 이것을 먼저 실행하세요**"
 
 #: bindings/cpp/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `client.retire` (revoked only if Active, then destroyed)"
-msgstr ""
+msgstr "키를 만들고, 이름으로 찾고, 활성화하고, 교체하고, `client.retire`로 사용 종료하기(Active일 때만 폐기한 다음 파기)"
 
 #: bindings/cpp/examples/README.md
 msgid "Encrypt and decrypt (AES-GCM, with additional authenticated data) with a key that never leaves the server"
-msgstr ""
+msgstr "서버를 절대 벗어나지 않는 키로 암호화하고 복호화하기(추가 인증 데이터를 쓰는 AES-GCM)"
 
 #: bindings/cpp/examples/README.md
 msgid "Create a key pair; sign (RSASSA-PSS) on the server and verify"
-msgstr ""
+msgstr "키 쌍을 만들고, 서버에서 서명하고(RSASSA-PSS) 검증하기"
 
 #: bindings/cpp/examples/README.md
 msgid "Take a key out of the server wrapped with another key (AES Key Wrap)"
-msgstr ""
+msgstr "다른 키로 래핑한 키를 서버에서 꺼내기(AES Key Wrap)"
 
 #: bindings/cpp/examples/README.md
 msgid "Have the server issue an X.509 certificate for a key pair; write it as PEM. Also how a vendor's extension is used"
-msgstr ""
+msgstr "서버가 키 쌍의 X.509 인증서를 발급하게 하고 PEM으로 쓰기. 벤더 확장을 사용하는 방법도"
 
 #: bindings/cpp/examples/README.md
 msgid "Share a pool of connections between threads; retries"
-msgstr ""
+msgstr "스레드 사이에서 연결 풀 공유하기. 재시도"
 
 #: bindings/cpp/examples/README.md
 msgid "The asynchronous pool, with `std::future`: requests in flight without a thread for each"
-msgstr ""
+msgstr "`std::future`를 쓰는 비동기 풀: 요청마다 스레드를 쓰지 않고 처리 중인 요청들"
 
 #: bindings/cpp/examples/README.md
 msgid "Several requests in one message: create a key and get it through a placeholder; what a failed request does to the others"
-msgstr ""
+msgstr "메시지 하나에 여러 요청: 키를 만들고 자리 표시자로 가져오기. 실패한 요청이 나머지에 미치는 영향"
 
 #: bindings/cpp/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](1))"
-msgstr ""
+msgstr "봉투 암호화: KMS 키가 보호하는 자체 키로 여기서 데이터를 봉인하고, 열고, 다른 컨텍스트가 거부되는 것 보기([가이드](1))"
 
 #: bindings/cpp/examples/README.md
 msgid "Change the key under encrypted data without the plaintext reaching the program (`Batch::ephemeral`)"
-msgstr ""
+msgstr "평문이 프로그램에 도달하지 않게 암호화된 데이터의 키 바꾸기(`Batch::ephemeral`)"
 
 #: bindings/cpp/examples/README.md
 msgid "A rule every request passes before it leaves: refuse it, or add fields to it"
-msgstr ""
+msgstr "모든 요청이 나가기 전에 거치는 규칙: 거부하거나 필드 추가하기"
 
 #: bindings/cpp/examples/README.md
 msgid "Metrics of every call from the events of the trace, and the connections a pool has lent ([the guide](1)); from 1.2.0 on"
-msgstr ""
+msgstr "트레이스의 이벤트에서 얻는 모든 호출의 메트릭과, 풀이 빌려준 연결([가이드](1)). 1.2.0부터"
 
 #: bindings/cpp/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry (`kmipkit::Telemetry`), with the span of each call under that of the program ([the guide](1)); from 1.4.0 on. Built with `-DKMIPKIT_CPP_OPENTELEMETRY=ON`: it needs opentelemetry-cpp"
-msgstr ""
+msgstr "OpenTelemetry로 모든 호출의 메트릭과 스팬(`kmipkit::Telemetry`), 호출마다의 스팬은 프로그램의 스팬 아래에 있음([가이드](1)). 1.4.0부터. `-DKMIPKIT_CPP_OPENTELEMETRY=ON`으로 빌드하며 opentelemetry-cpp가 필요함"
 
 #: bindings/cpp/examples/README.md
 msgid "The callback that a TLS library calls to sign, with a private key that never leaves the KMS and a pool ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "KMS를 절대 벗어나지 않는 개인 키와 풀로 서명하는, TLS 라이브러리가 호출하는 콜백([가이드](1)). 1.3.0부터"
 
 #: bindings/cpp/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS, on Windows, macOS and Linux, with BoringSSL or AWS-LC ([the guide](1)). From 1.4.0 on. Built only with `KMIPKIT_CPP_BORINGSSL`, as below"
-msgstr ""
+msgstr "Windows, macOS, Linux에서 BoringSSL이나 AWS-LC로, 개인 키가 KMS를 절대 벗어나지 않는 TLS 서버([가이드](1)). 1.4.0부터. 아래처럼 `KMIPKIT_CPP_BORINGSSL`이 있을 때만 빌드됨"
 
 #: bindings/cpp/examples/README.md
 msgid "A setting of a program that comes from the KMS, read once when it starts: [`config_secret.hpp`](1) has the function to copy ([the guide](2)). From 1.5.0 on"
@@ -483,183 +483,183 @@ msgstr "KMS에서 오는 프로그램의 설정. 시작할 때 한 번 읽습니
 
 #: bindings/cpp/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints"
-msgstr ""
+msgstr "필요한 것이 서로 다른 두 서버를 같은 코드로: 하나는 KMIP가 정한 대로, 하나는 서버 프로필(Cosmian KMS 5.30.0)로. 자체 설정이 있는 요청 하나. 서버마다 어떤 제품이고 어떤 프로필이 있는지 물으며, 프로그램은 이를 출력만 함"
 
 #: bindings/cpp/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, take the library's logs (`ScopedLogger`)"
-msgstr ""
+msgstr "메시지를 추적하고, 보내기 전에 요청을 미리 보고 검증하고, 서버의 오류와 라이브러리의 오류를 구별하고, 오류의 힌트와 세부 정보를 읽고, 라이브러리의 로그 받기(`ScopedLogger`)"
 
 #: bindings/cpp/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the guide](1)); Ctrl-C stops it and nothing is left on the server"
-msgstr ""
+msgstr "프로그램 자체의 코드에서 서버에 표준 외에 필요한 것 측정하기([가이드](1)). Ctrl-C로 멈추며 서버에 아무것도 남지 않음"
 
 #: bindings/cpp/examples/README.md
 msgid "Accept the connections a server opens and answer its *Put* and *Notify*. Runs until stopped (Ctrl-C)"
-msgstr ""
+msgstr "서버가 여는 연결을 수락하고 그 *Put*과 *Notify*에 응답하기. 멈출 때까지 실행됨(Ctrl-C)"
 
 #: bindings/cpp/examples/README.md
 msgid "`common.hpp` has what they share (the options read from the environment, how a failure is reported, the removal of what an example made) and is not an example."
-msgstr ""
+msgstr "`common.hpp`에는 이들이 함께 쓰는 것(환경 변수에서 읽는 옵션, 실패를 알리는 방법, 예제가 만든 것의 제거)이 있으며 예제가 아닙니다."
 
 #: bindings/cpp/examples/README.md
 msgid "`tls_key.cpp` needs BoringSSL, whose CMake package is called `OpenSSL`: add `-DKMIPKIT_CPP_BORINGSSL=ON -DCMAKE_PREFIX_PATH=<where BoringSSL is installed>`, and the build has it and a test that runs it. On Linux, if `libkmipkit_c.so` uses the OpenSSL of the system (as one built here does, and those of the releases for Linux too), add also `-DCMAKE_EXE_LINKER_FLAGS=-Wl,--exclude-libs,ALL`: without it the BoringSSL in the program answers the calls that the library makes to OpenSSL."
-msgstr ""
+msgstr "`tls_key.cpp`에는 CMake 패키지 이름이 `OpenSSL`인 BoringSSL이 필요합니다. `-DKMIPKIT_CPP_BORINGSSL=ON -DCMAKE_PREFIX_PATH=<where BoringSSL is installed>`를 추가하면 빌드에 이것과 이를 실행하는 테스트가 들어갑니다. Linux에서 `libkmipkit_c.so`가 시스템의 OpenSSL을 사용하면(여기서 빌드한 것과 Linux용 릴리스의 것도 그렇습니다) `-DCMAKE_EXE_LINKER_FLAGS=-Wl,--exclude-libs,ALL`도 추가하세요. 없으면 라이브러리가 OpenSSL에 하는 호출에 프로그램 안의 BoringSSL이 응답합니다."
 
 #: bindings/cpp/examples/README.md
 msgid "Host name of the server"
-msgstr ""
+msgstr "서버의 호스트 이름"
 
 #: bindings/cpp/examples/README.md
 msgid "Port"
-msgstr ""
+msgstr "포트"
 
 #: bindings/cpp/examples/README.md
 msgid "PEM file with the authority that signed the server's certificate"
-msgstr ""
+msgstr "서버의 인증서에 서명한 인증 기관이 있는 PEM 파일"
 
 #: bindings/cpp/examples/README.md
 msgid "PEM files with the client certificate and its private key"
-msgstr ""
+msgstr "클라이언트 인증서와 그 개인 키가 있는 PEM 파일"
 
 #: bindings/cpp/examples/README.md
 msgid "Set to anything to print every message exchanged, without its secrets"
-msgstr ""
+msgstr "무엇으로든 설정하면 주고받은 모든 메시지를 시크릿 없이 출력함"
 
 #: bindings/cpp/examples/README.md
 msgid "`per-request`: a connection for each request, for a server that closes it after each answer"
-msgstr ""
+msgstr "`per-request`: 응답할 때마다 연결을 닫는 서버를 위해, 요청마다 연결 하나"
 
 #: bindings/cpp/examples/README.md
 msgid "one that stays open"
-msgstr ""
+msgstr "열려 있는 연결 하나"
 
 #: bindings/cpp/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server: every example connects with it. For `profiles.cpp`, the profile of the second server"
-msgstr ""
+msgstr "서버의 프로필의 제품과 버전. 그 서버에는 `Cosmian KMS 5.30.0`이며 모든 예제가 이것으로 연결함. `profiles.cpp`에서는 두 번째 서버의 프로필"
 
 #: bindings/cpp/examples/README.md
 msgid "none (`profiles.cpp`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "없음(`profiles.cpp`: `Cosmian KMS 5.30.0`)"
 
 #: bindings/cpp/examples/README.md
 msgid "For `profiles.cpp`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)"
-msgstr ""
+msgstr "`profiles.cpp`용: `KMIP_HOST`에 있는 두 번째 서버의 포트와, HTTPS를 쓰는지(그러면 JSON)"
 
 #: bindings/cpp/examples/README.md
 msgid "For `profiles.cpp`: a profile to load first, from its file"
-msgstr ""
+msgstr "`profiles.cpp`용: 파일에서 먼저 불러올 프로필"
 
 #: bindings/cpp/examples/README.md
 msgid "For `probe.cpp`: the HTTPS port of the server"
-msgstr ""
+msgstr "`probe.cpp`용: 서버의 HTTPS 포트"
 
 #: bindings/cpp/examples/README.md
 msgid "For `probe.cpp`: the table of vendor extensions to try (`cosmian`)"
-msgstr ""
+msgstr "`probe.cpp`용: 시도할 벤더 확장의 표(`cosmian`)"
 
 #: bindings/cpp/examples/README.md
 msgid "For `probe.cpp`: what the server is, for the profile it writes"
-msgstr ""
+msgstr "`probe.cpp`용: 쓰는 프로필에 넣을, 서버가 무엇인지"
 
 #: bindings/cpp/examples/README.md
 msgid "For `probe.cpp`: set to anything to send only requests that change nothing"
-msgstr ""
+msgstr "`probe.cpp`용: 무엇으로든 설정하면 아무것도 바꾸지 않는 요청만 보냄"
 
 #: bindings/cpp/examples/README.md
 msgid "For `diagnostics.cpp`: set to anything to receive the library's logs in the program"
-msgstr ""
+msgstr "`diagnostics.cpp`용: 무엇으로든 설정하면 프로그램에서 라이브러리의 로그를 받음"
 
 #: bindings/cpp/examples/README.md
 msgid "For `listener.cpp`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's, and `KMIP_CA` the authority of the servers it accepts"
-msgstr ""
+msgstr "`listener.cpp`용: 수신할 주소. 이때 `KMIP_CERT`와 `KMIP_KEY`는 리스너의 것이고, `KMIP_CA`는 받아들이는 서버의 인증 기관임"
 
 #: bindings/cpp/examples/README.md
 msgid "The name in the server's certificate; `1` for KMIP over HTTPS; `json` or `xml`"
-msgstr ""
+msgstr "서버 인증서의 이름. HTTPS로 하는 KMIP이면 `1`. `json`이나 `xml`"
 
 #: bindings/cpp/examples/README.md
 msgid "`KMIP_HOST`; TLS; TTLV"
-msgstr ""
+msgstr "`KMIP_HOST`; TLS; TTLV"
 
 #: bindings/cpp/examples/README.md
 msgid "`1` does not check the server's certificate: for a test only"
-msgstr ""
+msgstr "`1`이면 서버의 인증서를 확인하지 않음: 테스트에만 사용"
 
 #: bindings/cpp/examples/README.md
 msgid "checked"
-msgstr ""
+msgstr "확인함"
 
 #: bindings/cpp/examples/README.md
 msgid "Every example removes what it creates. When one fails it prints what happened and, when the library can tell, a hint of what to check."
-msgstr ""
+msgstr "모든 예제는 만든 것을 제거합니다. 실패하면 무슨 일이 있었는지와, 라이브러리가 알 수 있으면 무엇을 확인할지에 대한 힌트를 출력합니다."
 
 #: bindings/cpp/README.md
 msgid "C++20 client library for **KMIP 2.0, 2.1, and 3.0** over the KMIPKit C ABI (`kmipkit_c`). It needs only the C++20 standard library and `kmipkit_c`."
-msgstr ""
+msgstr "KMIPKit C ABI(`kmipkit_c`) 위에 있는 **KMIP 2.0, 2.1, 3.0**용 C++20 클라이언트 라이브러리입니다. C++20 표준 라이브러리와 `kmipkit_c`만 필요합니다."
 
 #: bindings/cpp/README.md
 msgid "**KMIP 2.0, 2.1 and 3.0**: all 66 KMIP operations (client-to-server and server-to-client), 24 fluent shortcuts, batching with typed receipts, a hook that checks every request before it leaves, TTLV / JSON / XML encodings over TLS and HTTPS."
-msgstr ""
+msgstr "**KMIP 2.0, 2.1, 3.0**: KMIP 작업 66개 모두(클라이언트에서 서버로, 서버에서 클라이언트로), 플루언트 단축 호출 24개, 타입이 있는 접수 번호를 쓰는 배치, 모든 요청을 나가기 전에 확인하는 훅, TLS와 HTTPS로 주고받는 TTLV / JSON / XML 인코딩."
 
 #: bindings/cpp/README.md
 msgid "**A C++20 API**: RAII handles (`Client`, `Pool`, `AsyncPool`, `Listener`, `Batch`, `Secret`), typed exception hierarchy (`kmipkit::Error` and subclasses with `ErrorOrigin` and `UnreadAnswer`), `std::future<T>` + `std::stop_token` asynchronous pool, C++20 designated initializers, and public headers that never include the C header."
-msgstr ""
+msgstr "**C++20 API**: RAII 핸들(`Client`, `Pool`, `AsyncPool`, `Listener`, `Batch`, `Secret`), 타입이 있는 예외 계층(`kmipkit::Error`와, `ErrorOrigin`과 `UnreadAnswer`가 있는 하위 클래스), `std::future<T>` + `std::stop_token` 비동기 풀, C++20 지정 초기화, C 헤더를 절대 포함하지 않는 공개 헤더."
 
 #: bindings/cpp/README.md
 msgid "**Envelope encryption** (from 1.1.0 on): `kmipkit::Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again ([envelope encryption](1))."
-msgstr ""
+msgstr "**봉투 암호화**(1.1.0부터): `kmipkit::Envelope`는 KMS 키가 보호하는 자체 키로 프로그램 안에서 데이터를 봉인하고, 데이터를 다시 암호화하지 않고 KMS 키를 교체합니다([봉투 암호화](1))."
 
 #: bindings/cpp/README.md
 msgid "**From 1.3.0 on**: [the keys of a server moved to another](1), [a key of the KMS taken to a cloud](2), [JSON Web Tokens signed in the KMS](3), [a key of the KMS for a TLS library](4) and [a row found by an encrypted value](5)."
-msgstr ""
+msgstr "**1.3.0부터**: [한 서버의 키를 다른 서버로 이전](1), [KMS의 키를 클라우드로 가져가기](2), [KMS에서 서명한 JSON Web Token](3), [TLS 라이브러리를 위한 KMS의 키](4), [암호화된 값으로 행 찾기](5)."
 
 #: bindings/cpp/README.md
 msgid "**No other dependencies**: builds with CMake 3.21+ and a C++20 compiler against `kmipkit_c`. It is tested with GCC, Apple Clang and MSVC ([where](1))."
-msgstr ""
+msgstr "**다른 의존성 없음**: CMake 3.21 이상과 C++20 컴파일러로 `kmipkit_c`를 상대로 빌드합니다. GCC, Apple Clang, MSVC로 테스트합니다([어디서](1))."
 
 #: bindings/cpp/README.md
 msgid "The release [`v1.5.1`](1) has the sources, `kmipkit-cpp-1.5.1.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
-msgstr ""
+msgstr "릴리스 [`v1.5.1`](1)에는 소스 `kmipkit-cpp-1.5.1.tar.gz`와 플랫폼에 맞는 라이브러리 `kmipkit_c`가 있습니다. CMake로 전자를 후자를 상대로 빌드하세요([방법](2)). 1.1.0부터 `-DKMIPKIT_CPP_FETCH_C=ON`은 CMake가 후자를 직접 내려받아 확인하게 합니다([방법](3))."
 
 #: bindings/cpp/README.md
 msgid "From the repository root:"
-msgstr ""
+msgstr "저장소의 루트에서:"
 
 #: bindings/cpp/README.md
 msgid "Quick example"
-msgstr ""
+msgstr "간단한 예제"
 
 #: bindings/cpp/README.md
 msgid "See [`docs/cpp.md`](1) for installation, connecting, operations, shortcuts, batches, pools, server-to-client requests, profiles, diagnostics, and safety."
-msgstr ""
+msgstr "설치, 연결, 작업, 단축 호출, 배치, 풀, 서버에서 클라이언트로 가는 요청, 프로필, 진단, 안전은 [`docs/cpp.md`](1)를 참고하세요."
 
 #: docs/cpp/connecting.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/connect.cpp`](2)."
-msgstr ""
+msgstr "[C++ 가이드](1)의 일부입니다. 완전한 예제: [`bindings/cpp/examples/connect.cpp`](2)."
 
 #: docs/cpp/connecting.md
 msgid "TLS and mutual TLS"
-msgstr ""
+msgstr "TLS와 상호 TLS"
 
 #: docs/cpp/connecting.md
 msgid "A connection starts from `kmipkit::ClientOptions`:"
-msgstr ""
+msgstr "연결은 `kmipkit::ClientOptions`에서 시작합니다:"
 
 #: docs/cpp/connecting.md
 msgid "Certificates and keys can also be passed in memory (`ca_pem`, `certificate_pem`, `key_pem`, `key_passphrase`) or as a PKCS#12 bundle (`pkcs12` + `pkcs12_password`). Private keys and passwords are stored in `kmipkit::Secret` and zeroed on destruction or `opts.wipe()`."
-msgstr ""
+msgstr "인증서와 키는 메모리에서(`ca_pem`, `certificate_pem`, `key_pem`, `key_passphrase`), 또는 PKCS#12 묶음으로(`pkcs12` + `pkcs12_password`) 넘길 수도 있습니다. 개인 키와 비밀번호는 `kmipkit::Secret`에 저장되며, 소멸하거나 `opts.wipe()`를 호출하면 0으로 채웁니다."
 
 #: docs/cpp/connecting.md
 msgid "To verify the server certificate against a hostname different from `host`, set `opts.server_name`. To restrict TLS versions or cipher suites, configure `opts.minimum_tls_version`, `opts.maximum_tls_version`, `opts.cipher_list` (TLS 1.2) and `opts.cipher_suites` (TLS 1.3)."
-msgstr ""
+msgstr "`host`와 다른 호스트 이름에 대해 서버 인증서를 검증하려면 `opts.server_name`을 설정하세요. TLS 버전이나 암호 스위트를 제한하려면 `opts.minimum_tls_version`, `opts.maximum_tls_version`, `opts.cipher_list`(TLS 1.2), `opts.cipher_suites`(TLS 1.3)를 설정하세요."
 
 #: docs/cpp/connecting.md
 msgid "`client.tls_details()` is an optional `kmipkit::TlsDetails`, with `version`, `cipher_suite` and `group`."
-msgstr ""
+msgstr "`client.tls_details()`는 `version`, `cipher_suite`, `group`이 있는 선택적 `kmipkit::TlsDetails`입니다."
 
 #: docs/cpp/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have throws `ConfigurationError` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`opts.minimum_tls_version = kmipkit::TlsVersion::Tls1_3`), and check the group agreed on."
-msgstr ""
+msgstr "**하이브리드 그룹에는** 이쪽에 **OpenSSL 3.5 이상이**, 그리고 TLS에 ML-KEM 하이브리드가 있는 서버가 **필요합니다.** 이 OpenSSL에 없는 이름은 연결할 때 `ConfigurationError`를 던집니다. 하이브리드 그룹만 있으면, 그중 어느 것도 없는 서버는 TLS 1.3을 거부합니다. 그러나 기본적으로 허용되는 TLS 1.2는 여전히 그룹이 전혀 없는 키 교환(RSA, 유한체 Diffie-Hellman)에 합의할 수 있으며, 이는 양자 내성이 아닙니다. 하이브리드 그룹을 요구하려면 최소 버전도 TLS 1.3으로 설정하고(`opts.minimum_tls_version = kmipkit::TlsVersion::Tls1_3`), 합의한 그룹을 확인하세요."
 
 #: docs/cpp/connecting.md
 msgid "An `AsyncPool` has it too (`pool.tls_details()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
@@ -671,59 +671,59 @@ msgstr "`ClientOptions::check_tls`는 연결할 때처럼 파일을 읽고 모�
 
 #: docs/cpp/connecting.md
 msgid "Transports and encodings"
-msgstr ""
+msgstr "전송 방식과 인코딩"
 
 #: docs/cpp/connecting.md
 msgid "The default is TTLV over TLS (`https = false`, `encoding = Encoding::Ttlv`, port 5696). Enable HTTPS and select JSON, XML, or TTLV encoding on `ClientOptions`. The port stays 5696 if it is not said; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr ""
+msgstr "기본값은 TLS로 하는 TTLV입니다(`https = false`, `encoding = Encoding::Ttlv`, 포트 5696). `ClientOptions`에서 HTTPS를 켜고 JSON, XML, TTLV 인코딩을 고르세요. 지정하지 않으면 포트는 그대로 5696입니다. Cosmian KMS는 다음처럼 9998에 HTTPS가 있습니다:"
 
 #: docs/cpp/connecting.md
 msgid "Available values of `kmipkit::Encoding`:"
-msgstr ""
+msgstr "`kmipkit::Encoding`의 값:"
 
 #: docs/cpp/connecting.md
 msgid "`Encoding::Ttlv`: binary TTLV."
-msgstr ""
+msgstr "`Encoding::Ttlv`: 바이너리 TTLV."
 
 #: docs/cpp/connecting.md
 msgid "`Encoding::Json`: KMIP JSON."
-msgstr ""
+msgstr "`Encoding::Json`: KMIP JSON."
 
 #: docs/cpp/connecting.md
 msgid "`Encoding::Xml`: KMIP XML."
-msgstr ""
+msgstr "`Encoding::Xml`: KMIP XML."
 
 #: docs/cpp/connecting.md
 msgid "Each one goes straight over TLS or over HTTPS, as `https` says; the profiles of KMIP define JSON and XML over HTTPS, which is where servers read them."
-msgstr ""
+msgstr "`https`가 말하는 대로 각각 바로 TLS로, 또는 HTTPS로 갑니다. KMIP의 프로필은 HTTPS로 하는 JSON과 XML을 정의하며, 서버도 거기서 이들을 읽습니다."
 
 #: docs/cpp/connecting.md
 msgid "In addition to mutual TLS, pass a username and password on `ClientOptions`:"
-msgstr ""
+msgstr "상호 TLS에 더해, `ClientOptions`에서 사용자 이름과 비밀번호를 넘기세요:"
 
 #: docs/cpp/connecting.md
 msgid "The other types of KMIP (device, attestation, one-time password, hashed password, ticket and, in KMIP 3.0, password and certificate) are *Credential* structures, given as items (from 1.4.0 on):"
-msgstr ""
+msgstr "KMIP의 다른 종류(장치, 증명(attestation), 일회용 비밀번호, 해시한 비밀번호, 티켓, 그리고 KMIP 3.0의 비밀번호와 인증서)는 항목으로 주는 *Credential* 구조체입니다(1.4.0부터):"
 
 #: docs/cpp/connecting.md
 msgid "A credential the program gets later, such as the ticket of a *Login*, is attached to an open connection with `client.add_credential(item)` and removed with `client.remove_credential(item)`. An `AsyncPool` has both too, for every thread that shares it ([changing the pool](1)). With a `Pool`, it is added to each client it lends, where it lasts until the client is returned."
-msgstr ""
+msgstr "*Login*의 티켓처럼 프로그램이 나중에 얻는 자격 증명은 `client.add_credential(item)`으로 열린 연결에 붙이고 `client.remove_credential(item)`으로 제거합니다. `AsyncPool`에도 이를 공유하는 모든 스레드에 적용되는 두 메서드가 있습니다([풀 바꾸기](1)). `Pool`에서는 빌려주는 클라이언트마다 추가하며, 클라이언트를 돌려줄 때까지 유지됩니다."
 
 #: docs/cpp/connecting.md
 msgid "`Structures::username_password_credential` copies the password into an `Item`, which erases it when destroyed."
-msgstr ""
+msgstr "`Structures::username_password_credential`은 비밀번호를 `Item`에 복사하며, 이는 소멸할 때 비밀번호를 지웁니다."
 
 #: docs/cpp/connecting.md
 msgid "`Client::over(transport, version)` speaks KMIP over a `kmipkit::CustomTransport` instead of TLS. Without a `version` the client asks the server which to speak; with one, it asks nothing. The messages are in TTLV unless the transport says another encoding."
-msgstr ""
+msgstr "`Client::over(transport, version)`은 TLS 대신 `kmipkit::CustomTransport` 위에서 KMIP를 씁니다. `version`이 없으면 클라이언트가 서버에 어느 것을 쓸지 묻고, 있으면 아무것도 묻지 않습니다. 전송 계층이 다른 인코딩이라고 하지 않으면 메시지는 TTLV입니다."
 
 #: docs/cpp/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `throw kmipkit::LibraryError(kmipkit::ErrorKind::Configuration, why)`. The call fails with a `ConfigurationError` whose `nothing_was_sent()` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "무언가를 쓰기 전에 보낼 수 없음을 알게 된 전송 계층(터널에 너무 큰 메시지, 아직 열리지 않은 터널)은 `throw kmipkit::LibraryError(kmipkit::ErrorKind::Configuration, why)`로 그렇다고 알립니다. 호출은 `nothing_was_sent()`가 참인 `ConfigurationError`로 실패합니다. 전송 계층은 닫지 않으며 다음 호출이 이를 사용합니다. 1.5.0부터."
 
 #: docs/cpp/connecting.md
 msgid "Besides `exchange` and `close`, a transport may override these. From 1.4.0 on."
-msgstr ""
+msgstr "`exchange`와 `close` 외에 전송 계층은 다음을 재정의할 수 있습니다. 1.4.0부터."
 
 #: docs/cpp/connecting.md
 msgid "`Encoding::Json` or `Encoding::Xml`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
@@ -739,15 +739,15 @@ msgstr "`CallOptions::exchange_timeout`이 있는 호출에서 `exchange` 전에
 
 #: docs/cpp/connecting.md
 msgid "Such a call throws a `ConfigurationError`, nothing sent"
-msgstr ""
+msgstr "그런 호출은 `ConfigurationError`를 던지며, 아무것도 보내지 않음"
 
 #: docs/cpp/connecting.md
 msgid "A `kmipkit::Responder` (often the transport itself, which derives from both): `receive()` gives the next request of the server, or none if it closed the connection, and `reply(response)` sends the response to it, for [`client.serve`](1)."
-msgstr ""
+msgstr "`kmipkit::Responder`(흔히 둘 다 상속하는 전송 계층 자신). [`client.serve`](1)를 위해 `receive()`는 서버의 다음 요청을, 연결을 닫았으면 없음을 주고, `reply(response)`는 그에 대한 응답을 보냄."
 
 #: docs/cpp/connecting.md
 msgid "`serve` throws a `ConfigurationError`, nothing sent"
-msgstr ""
+msgstr "`serve`가 `ConfigurationError`를 던지며, 아무것도 보내지 않음"
 
 #: docs/cpp/connecting.md
 msgid "`max_message_size()` and `max_depth()`, of `Responder`"
@@ -759,83 +759,83 @@ msgstr "스트림 위의 전송은 응답의 처음 8바이트를 읽고, 전체
 
 #: docs/cpp/connecting.md
 msgid "For an `AsyncPool` there is `kmipkit::AsyncTransport`, which does not block a thread, with the same `encoding()` and `tls_details()`. The pool keeps the time of each call itself, and tells it to `limit_next_exchange(timeout)`, which returns nothing here: [over a transport of your own](1)."
-msgstr ""
+msgstr "`AsyncPool`에는 스레드를 블록하지 않는 `kmipkit::AsyncTransport`가 있으며, `encoding()`과 `tls_details()`는 같습니다. 호출마다의 시간은 풀이 직접 재고, 여기서는 아무것도 반환하지 않는 `limit_next_exchange(timeout)`에 이를 알려 줍니다: [자체 전송 계층 위에서](1)."
 
 #: docs/cpp/connecting.md
 msgid "KMIP version negotiation"
-msgstr ""
+msgstr "KMIP 버전 협상"
 
 #: docs/cpp/connecting.md
 msgid "By default `Client::connect` sends *Discover Versions* and takes the first version of the server's answer that the client also speaks (2.0, 2.1 and 3.0), which is usually the newest. You can restrict the versions, or speak one without asking the server:"
-msgstr ""
+msgstr "기본적으로 `Client::connect`는 *Discover Versions*를 보내고, 서버의 응답에서 클라이언트도 쓰는(2.0, 2.1, 3.0) 첫 번째 버전을 사용합니다. 보통 최신 버전입니다. 버전을 제한하거나, 서버에 묻지 않고 하나를 쓸 수 있습니다:"
 
 #: docs/cpp/connecting.md
 msgid "`client.version()` says which one is spoken, also after the client is closed; `version_name(client.version())` is its text."
-msgstr ""
+msgstr "클라이언트를 닫은 뒤에도 `client.version()`은 어느 것을 쓰는지 말하며, `version_name(client.version())`은 그 텍스트입니다."
 
 #: docs/cpp/connecting.md
 msgid "A profile says in what a server differs from the standard. Those of Cosmian KMS and Utimaco ESKM are built in ([profiles](1)). Apply one by product name and version before connecting:"
-msgstr ""
+msgstr "프로필은 서버가 어디에서 표준과 다른지 말합니다. Cosmian KMS와 Utimaco ESKM의 것이 내장되어 있습니다([프로필](1)). 연결하기 전에 제품 이름과 버전으로 하나를 적용하세요:"
 
 #: docs/cpp/connecting.md
 msgid "List every available profile with `kmipkit::Profile::all()`."
-msgstr ""
+msgstr "`kmipkit::Profile::all()`로 쓸 수 있는 모든 프로필을 나열하세요."
 
 #: docs/cpp/connecting.md
 msgid "On an open connection, ask the server who it is and look up matching profiles:"
-msgstr ""
+msgstr "열린 연결에서 서버에 무엇인지 묻고 일치하는 프로필을 찾으세요:"
 
 #: docs/cpp/connecting.md
 msgid "Detecting only suggests: nothing is applied to the connection. `detected.text` says it in a sentence. When no profile is for the server's version, `detected.profiles` is empty and `detected.nearest` is the profile of the nearest older version: not one for this server, only what the program may decide to try. `Profile::identify(answer)` does the same with a *Query* answer the program already has."
-msgstr ""
+msgstr "감지는 제안만 합니다. 연결에 적용되는 것은 없습니다. `detected.text`가 이를 한 문장으로 말합니다. 서버의 버전에 맞는 프로필이 없으면 `detected.profiles`는 비어 있고, `detected.nearest`는 가장 가까운 더 오래된 버전의 프로필입니다. 이 서버를 위한 것이 아니라 프로그램이 시도하기로 정할 수 있는 것일 뿐입니다. `Profile::identify(answer)`는 프로그램에 이미 있는 *Query* 응답으로 같은 일을 합니다."
 
 #: docs/cpp/connecting.md
 msgid "`Profile::check(product, version)` throws, naming the products or the versions the library knows, if it has no such profile: for a program that reads its server from a configuration, to say so before it connects. A `Profile` has `entries()`, each setting it changes with the note of why, and `settings()`."
-msgstr ""
+msgstr "라이브러리에 그런 프로필이 없으면 `Profile::check(product, version)`은 아는 제품이나 버전을 말하며 예외를 던집니다. 구성에서 서버를 읽는 프로그램이 연결하기 전에 이를 알릴 수 있게 하는 것입니다. `Profile`에는 바꾸는 설정마다 이유의 메모가 있는 `entries()`와 `settings()`가 있습니다."
 
 #: docs/cpp/connecting.md
 msgid "Custom profiles (for example generated by `kmipkit-probe` or `Probe::run`) can be loaded from disk or YAML text and registered into the process registry:"
-msgstr ""
+msgstr "사용자 지정 프로필(예를 들어 `kmipkit-probe`나 `Probe::run`이 만든 것)은 디스크나 YAML 텍스트에서 불러와 프로세스의 레지스트리에 등록할 수 있습니다:"
 
 #: docs/cpp/connecting.md
 msgid "The version is the one of your server: a file may have entries for several. `Profile::from_string` does the same with a text. `Profile::load` and `Profile::load_text` only register the profiles, for `Profile::find`. `Profile::validate(yaml)` checks a text as they would, without loading it: it throws saying where and what is wrong."
-msgstr ""
+msgstr "버전은 여러분 서버의 버전입니다. 파일에는 여러 버전의 항목이 있을 수 있습니다. `Profile::from_string`은 텍스트로 같은 일을 합니다. `Profile::load`와 `Profile::load_text`는 `Profile::find`를 위해 프로필을 등록하기만 합니다. `Profile::validate(yaml)`은 불러오지 않고 이들처럼 텍스트를 확인하며, 어디에서 무엇이 잘못되었는지 말하며 예외를 던집니다."
 
 #: docs/cpp/connecting.md
 msgid "See [profiles.md](1) for the profile file format and precedence."
-msgstr ""
+msgstr "프로필 파일 형식과 우선순위는 [profiles.md](1)를 참고하세요."
 
 #: docs/cpp/connecting.md
 msgid "Use `Query` to inspect supported operations, object types and server identification:"
-msgstr ""
+msgstr "지원하는 작업, 객체 타입, 서버의 신원을 살펴보려면 `Query`를 사용하세요:"
 
 #: docs/cpp/requests.md
 msgid "Part of the [C++ guide](1)."
-msgstr ""
+msgstr "[C++ 가이드](1)의 일부입니다."
 
 #: docs/cpp/requests.md
 msgid "Request and response structs"
-msgstr ""
+msgstr "요청과 응답 구조체"
 
 #: docs/cpp/requests.md
 msgid "Every KMIP operation has a generated `<Operation>Request` and `<Operation>Response` struct in `kmipkit/generated/operations.hpp` (included by `<kmipkit/kmipkit.hpp>`). Every struct supports C++20 designated initializers and exposes `static constexpr spec::Operation operation` plus `wipe() noexcept`."
-msgstr ""
+msgstr "모든 KMIP 작업에는 `kmipkit/generated/operations.hpp`(`<kmipkit/kmipkit.hpp>`가 포함함)에 생성된 `<Operation>Request`와 `<Operation>Response` 구조체가 있습니다. 모든 구조체는 C++20 지정 초기화를 지원하고, `static constexpr spec::Operation operation`과 `wipe() noexcept`를 제공합니다."
 
 #: docs/cpp/requests.md
 msgid "Every response also carries a `ResponseInfo info` field containing:"
-msgstr ""
+msgstr "모든 응답에는 다음이 있는 `ResponseInfo info` 필드도 있습니다:"
 
 #: docs/cpp/requests.md
 msgid "`raw_ttlv`, `raw_json`, `raw_xml`: raw response bytes when available, each a `Secret` (they hold the same keys and data as the response)."
-msgstr ""
+msgstr "`raw_ttlv`, `raw_json`, `raw_xml`: 있으면 원시 응답 바이트. 각각 `Secret`입니다(응답과 같은 키와 데이터가 있음)."
 
 #: docs/cpp/requests.md
 msgid "`extensions`: any vendor extension items returned by the server."
-msgstr ""
+msgstr "`extensions`: 서버가 반환한 벤더 확장 항목."
 
 #: docs/cpp/requests.md
 msgid "`unread_attributes`: attributes preserved when `unreadable_attributes = UnreadableAttributes::Keep`."
-msgstr ""
+msgstr "`unread_attributes`: `unreadable_attributes = UnreadableAttributes::Keep`일 때 보존한 속성."
 
 #: docs/cpp/requests.md
 msgid "Identifiers (`Id`)"
@@ -843,75 +843,75 @@ msgstr "식별자(`Id`)"
 
 #: docs/cpp/requests.md
 msgid "KMIP identifies objects by text string, by placeholder (inside a batch), by batch item index, or, in KMIP 3.0, by name/reference:"
-msgstr ""
+msgstr "KMIP는 텍스트 문자열로, (배치 안에서) 자리 표시자로, 배치 항목의 인덱스로, KMIP 3.0에서는 이름이나 참조로 객체를 식별합니다:"
 
 #: docs/cpp/requests.md
 msgid "An identifier that is missing cannot be written in a shortcut, and is never taken for the placeholder, which is said with `Id::placeholder()`; an empty text (`Id::of(\"\")`) is sent as it is, and the server says that there is no such object. In a request written with its fields, a field that needs an `Id` and has none (`Id{}`) is refused before it is sent."
-msgstr ""
+msgstr "단축 호출에서는 없는 식별자를 쓸 수 없으며, `Id::placeholder()`로 지정하는 자리 표시자로 보는 일은 절대 없습니다. 빈 텍스트(`Id::of(\"\")`)는 그대로 보내며, 서버가 그런 객체가 없다고 말합니다. 필드로 작성한 요청에서 `Id`가 필요한 필드에 없으면(`Id{}`) 보내기 전에 거부합니다."
 
 #: docs/cpp/requests.md
 msgid "`Id::by_name(name)` and `Id::reference(name)` are the two of KMIP 3.0: the object that has that *Name*, and a reference."
-msgstr ""
+msgstr "`Id::by_name(name)`과 `Id::reference(name)`은 KMIP 3.0의 둘입니다: 그 *Name*이 있는 객체와 참조."
 
 #: docs/cpp/requests.md
 msgid "In the same way, the data of a cryptographic operation in a batch can be what an earlier operation gave: `OperationData::output_of(spec::Data::Decrypt)`, or `OperationData::output_of(index)` for the nth data of the batch, counting from 0; a negative number counts back. The shortcuts `encrypt` and `decrypt` take one in place of the bytes, and from 1.3.0 on `sign`, `signature_verify`, `mac` and `mac_verify` too. So that this output does not leave the server either, mark the earlier request ephemeral ([batches](1))."
-msgstr ""
+msgstr "마찬가지로 배치에서 암호 작업의 데이터는 앞선 작업이 준 것일 수 있습니다: `OperationData::output_of(spec::Data::Decrypt)`, 또는 0부터 세어 배치의 n번째 데이터인 `OperationData::output_of(index)`. 음수는 거꾸로 셉니다. 단축 호출 `encrypt`와 `decrypt`는 바이트 자리에 이를 받으며, 1.3.0부터 `sign`, `signature_verify`, `mac`, `mac_verify`도 받습니다. 이 출력도 서버를 벗어나지 않게 하려면 앞선 요청을 임시(ephemeral)로 표시하세요([배치](1))."
 
 #: docs/cpp/requests.md
 msgid "Shortcut methods on `Client` and `AsyncPool` have overloads accepting both `std::string_view` and `kmipkit::Id`."
-msgstr ""
+msgstr "`Client`와 `AsyncPool`의 단축 호출 메서드에는 `std::string_view`와 `kmipkit::Id`를 모두 받는 오버로드가 있습니다."
 
 #: docs/cpp/requests.md
 msgid "`kmipkit::Attributes` is a fluent builder around KMIP attribute `Item`s:"
-msgstr ""
+msgstr "`kmipkit::Attributes`는 KMIP 속성 `Item`을 감싸는 플루언트 빌더입니다:"
 
 #: docs/cpp/requests.md
 msgid "Typed fluent builders (`name`, `object_group`, `object_type`, `state`, `unique_identifier`, `cryptographic_algorithm`, `cryptographic_length`, `cryptographic_domain_parameters`, `cryptographic_parameters`, `usage`, `sensitive`, `always_sensitive`, `extractable`, `never_extractable`, `activation_date`, `deactivation_date`, `process_start_date`, `protect_stop_date`, `lease_time`, `link`, `vendor_attribute`) and low-level TTLV helpers (`add_integer`, `add_long_integer`, `add_enumeration`, `add_mask`, `add_boolean`, `add_text`, `add_bytes`, `add_date_time`, `add_interval`, `add_item`) cover every KMIP attribute. `link(type, id, version)` takes the version of the client, since KMIP 3.0 has an attribute for each type of link. `append(other)` adds the attributes of another list, and `add_raw(item)` adds one that is sent without being checked. Inspect attributes returned by *Get Attributes* via `attrs.items()`, `attrs.at(index)`, `attrs.get(tag)` and `attrs.all(tag)`, or by name: `attrs.name()`, `attrs.state()`, `attrs.usage()`, `attrs.object_type()`, `attrs.cryptographic_algorithm()`, `attrs.cryptographic_length()` and `attrs.unique_identifier()`, each empty if the list does not have it. `attrs.is_raw(index)` says whether one was added with `add_raw`."
-msgstr ""
+msgstr "타입이 있는 플루언트 빌더(`name`, `object_group`, `object_type`, `state`, `unique_identifier`, `cryptographic_algorithm`, `cryptographic_length`, `cryptographic_domain_parameters`, `cryptographic_parameters`, `usage`, `sensitive`, `always_sensitive`, `extractable`, `never_extractable`, `activation_date`, `deactivation_date`, `process_start_date`, `protect_stop_date`, `lease_time`, `link`, `vendor_attribute`)와 저수준 TTLV 도우미(`add_integer`, `add_long_integer`, `add_enumeration`, `add_mask`, `add_boolean`, `add_text`, `add_bytes`, `add_date_time`, `add_interval`, `add_item`)가 모든 KMIP 속성을 다룹니다. KMIP 3.0에는 링크 타입마다 속성이 있으므로 `link(type, id, version)`은 클라이언트의 버전을 받습니다. `append(other)`는 다른 목록의 속성을 추가하고, `add_raw(item)`은 확인하지 않고 보내는 속성을 추가합니다. *Get Attributes*가 반환한 속성은 `attrs.items()`, `attrs.at(index)`, `attrs.get(tag)`, `attrs.all(tag)`로, 또는 이름으로 살펴보세요: `attrs.name()`, `attrs.state()`, `attrs.usage()`, `attrs.object_type()`, `attrs.cryptographic_algorithm()`, `attrs.cryptographic_length()`, `attrs.unique_identifier()`. 목록에 없으면 각각 비어 있습니다. `attrs.is_raw(index)`는 `add_raw`로 추가한 것인지 말합니다."
 
 #: docs/cpp/requests.md
 msgid "From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its value, and one of the same name, without arguments, that reads it, so that no tag is needed:"
-msgstr ""
+msgstr "1.4.0부터 KMIP의 속성마다 그 값의 타입으로 추가하는 메서드와, 인수 없이 읽는 같은 이름의 메서드도 있으므로 태그가 필요 없습니다:"
 
 #: docs/cpp/requests.md
 msgid "The first attribute of that name is read, and `std::nullopt` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what its `from_item` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "그 이름의 첫 번째 속성을 읽으며, 목록에 없거나 KMIP가 정한 것과 다른 타입이면 `std::nullopt`입니다. 그 항목은 여전히 태그로 얻을 수 있습니다. 구조체인 것은 그 `from_item`이 던지는 것을 던집니다([아래](1)). KMIP 3.0의 링크(*Private Key Link*, *Next Link*...)는 각각 3.0에만 있는 속성이고, *Link*는 2.0과 2.1의 것입니다."
 
 #: docs/cpp/requests.md
 msgid "Structures that KMIP allows to vary in shape (managed objects, cryptographic parameters, revocation reasons, vendor extensions) are represented as `kmipkit::Item`, a recursive value tree matching TTLV:"
-msgstr ""
+msgstr "KMIP가 모양이 달라지는 것을 허용하는 구조체(관리 객체, 암호 매개변수, 폐기 사유, 벤더 확장)는 TTLV와 일치하는 재귀적 값 트리인 `kmipkit::Item`으로 나타냅니다:"
 
 #: docs/cpp/requests.md
 msgid "Use `kmipkit::Structures` helpers for common KMIP objects (`key_block`, `symmetric_key`, `public_key`, `private_key`, `certificate`, `secret_data`, `opaque_object`, `revocation_reason`, `link`, `name`, `attribute_reference`, `vendor_attribute`, `unique_identifier`, `username_password_credential`, `key_wrapping_specification`, `cryptographic_domain_parameters`) and `kmipkit::CryptographicParameters` for cipher/hash/padding parameters. Those with an identifier inside (`link`, `unique_identifier`, `key_wrapping_specification`) take the KMIP version to write it for, `client.version()`; `client.unique_identifier(tag, text)` makes an identifier with another tag, for the version of that client."
-msgstr ""
+msgstr "흔한 KMIP 객체에는 `kmipkit::Structures` 도우미(`key_block`, `symmetric_key`, `public_key`, `private_key`, `certificate`, `secret_data`, `opaque_object`, `revocation_reason`, `link`, `name`, `attribute_reference`, `vendor_attribute`, `unique_identifier`, `username_password_credential`, `key_wrapping_specification`, `cryptographic_domain_parameters`)를, 암호, 해시, 패딩의 매개변수에는 `kmipkit::CryptographicParameters`를 사용하세요. 안에 식별자가 있는 것(`link`, `unique_identifier`, `key_wrapping_specification`)은 어느 KMIP 버전으로 쓸지인 `client.version()`을 받습니다. `client.unique_identifier(tag, text)`는 그 클라이언트의 버전으로, 다른 태그의 식별자를 만듭니다."
 
 #: docs/cpp/requests.md
 msgid "Three more read an item: `object_type_of(object)` says which type of object it is, and `link_type_of(link)` and `linked_object_of(link)`, the type of a *Link* and the object it names. Each is empty if the item does not say."
-msgstr ""
+msgstr "세 가지가 더 항목을 읽습니다: `object_type_of(object)`는 어떤 타입의 객체인지, `link_type_of(link)`와 `linked_object_of(link)`는 *Link*의 타입과 지정하는 객체를 말합니다. 항목이 말하지 않으면 각각 비어 있습니다."
 
 #: docs/cpp/requests.md
 msgid "The identifiers of KMIP 3.0 have types of their own (`Item::identifier`, `Item::reference`, `Item::name_reference`); `as_text()` reads them as it reads a Text String. Two items are equal (`==`) if their tag, type and value are."
-msgstr ""
+msgstr "KMIP 3.0의 식별자에는 자체 타입이 있으며(`Item::identifier`, `Item::reference`, `Item::name_reference`), `as_text()`가 Text String을 읽듯이 이들을 읽습니다. 태그, 타입, 값이 같으면 두 항목은 같습니다(`==`)."
 
 #: docs/cpp/requests.md
 msgid "`child(tag)` looks directly inside a structure and `find(tag)` at any depth; `children_with(tag)` gives every direct child with that tag, and `count()` how many items a structure has. `find`, `at(index)` and `children()` of an item that is not `const` give the items inside to change in place, and `add(child)` puts one more at the end."
-msgstr ""
+msgstr "`child(tag)`는 구조체의 바로 안에서, `find(tag)`는 어느 깊이에서든 찾습니다. `children_with(tag)`는 그 태그의 모든 직접 하위 항목을, `count()`는 구조체에 항목이 몇 개인지 줍니다. `const`가 아닌 항목의 `find`, `at(index)`, `children()`은 안의 항목을 제자리에서 바꿀 수 있게 주며, `add(child)`는 끝에 하나를 더 넣습니다."
 
 #: docs/cpp/requests.md
 msgid "The value is read with the function of its type: `as_integer`, `as_long_integer`, `as_enumeration`, `as_mask`, `as_boolean`, `as_text`, `as_bytes`, `as_date_time`, `as_interval` and `as_protocol_version`. Each is empty if the item is of another type; `type()` says which it is, an `ItemType`. Besides the constructors of the examples there are `Item::mask`, `Item::boolean`, `Item::long_integer`, `Item::big_integer`, `Item::bytes`, `Item::date_time`, `Item::date_time_extended` (in microseconds) and `Item::interval`."
-msgstr ""
+msgstr "값은 그 타입의 함수로 읽습니다: `as_integer`, `as_long_integer`, `as_enumeration`, `as_mask`, `as_boolean`, `as_text`, `as_bytes`, `as_date_time`, `as_interval`, `as_protocol_version`. 항목이 다른 타입이면 각각 비어 있으며, 어느 타입인지는 `type()`이 `ItemType`으로 말합니다. 예제의 생성자 외에 `Item::mask`, `Item::boolean`, `Item::long_integer`, `Item::big_integer`, `Item::bytes`, `Item::date_time`, `Item::date_time_extended`(마이크로초), `Item::interval`이 있습니다."
 
 #: docs/cpp/requests.md
 msgid "An item can be written and read outside a connection, in any of the three encodings, and shown as text:"
-msgstr ""
+msgstr "항목은 세 인코딩 중 어느 것으로든 연결 밖에서 쓰고 읽을 수 있으며, 텍스트로 보여 줄 수 있습니다:"
 
 #: docs/cpp/requests.md
 msgid "`Item::decode` reads TTLV of any size, and JSON or XML up to 16 MiB. Both take a [`Naming`](1) for the forms of JSON and XML that are not the standard's."
-msgstr ""
+msgstr "`Item::decode`는 크기와 관계없이 TTLV를, 최대 16 MiB의 JSON이나 XML을 읽습니다. 둘 다 표준의 것이 아닌 JSON과 XML 형식을 위해 [`Naming`](1)을 받습니다."
 
 #: docs/cpp/requests.md
 msgid "For bytes the program does not trust, `Item::decode_with(encoding, bytes, max_message_size, max_depth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one throws `LibraryError` of kind `InvalidArgument`. And `item.describe(naming)` writes what is of the products in `naming.vendors` by its name instead of its number. Both from 1.4.0 on."
-msgstr ""
+msgstr "프로그램이 신뢰하지 않는 바이트에는 `Item::decode_with(encoding, bytes, max_message_size, max_depth)`가 한도 안에서 읽습니다: 세 인코딩 모두에서 최대 바이트 수와 가장 깊은 중첩(최대 128). 0은 각각의 기본값인 16 MiB와 64단계입니다. 한도를 넘는 것은 종류가 `InvalidArgument`인 `LibraryError`를 던집니다. 그리고 `item.describe(naming)`은 `naming.vendors`의 제품에 속한 것을 번호 대신 이름으로 씁니다. 둘 다 1.4.0부터 있습니다."
 
 #: docs/cpp/requests.md
 msgid "An item that cannot be written throws `InvalidArgumentError`, and nothing is sent: an empty `Item` inside another, a tag that is not one, or a text that is not UTF-8. The text of an item can have a zero character, from 1.4.0 on, so an item that was read is written again as it was, but in XML, which has no such character. A text field of a request or a structure still refuses one. In such a field of a response it is given as U+FFFD; an `Item` has the text whole."
@@ -2159,7 +2159,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/batch.cpp`](2)."
-msgstr ""
+msgstr "[C++ 가이드](1)의 일부입니다. 완전한 예제: [`bindings/cpp/examples/batch.cpp`](2)."
 
 #: docs/cpp/batches.md
 msgid "Sending a batch"
@@ -2235,7 +2235,7 @@ msgstr ""
 
 #: docs/cpp/request-hook.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/request_hook.cpp`](2)."
-msgstr ""
+msgstr "[C++ 가이드](1)의 일부입니다. 완전한 예제: [`bindings/cpp/examples/request_hook.cpp`](2)."
 
 #: docs/cpp/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in C++."
@@ -2447,7 +2447,7 @@ msgstr ""
 
 #: docs/cpp/server-requests.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/listener.cpp`](2)."
-msgstr ""
+msgstr "[C++ 가이드](1)의 일부입니다. 완전한 예제: [`bindings/cpp/examples/listener.cpp`](2)."
 
 #: docs/cpp/server-requests.md
 msgid "KMIP defines five server-to-client operations: *Put*, *Notify*, *Query*, *Discover Versions*, and *Set Endpoint Role*. A C++ program populates a `kmipkit::Handler` struct and either accepts incoming TLS/HTTPS connections with `kmipkit::Listener` or swaps roles on an existing client connection with `client.serve(handler)`."
