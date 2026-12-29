@@ -1903,7 +1903,7 @@ msgstr "没有，或为 profile 的产品"
 
 #: docs/cpp/settings.md
 msgid "The products the server is: `Vendor::of(\"cosmian\")`, or with a version, `Vendor::of(\"cosmian\", 5, 30, 0)` ([vendors](1))."
-msgstr ""
+msgstr "服务器是哪些产品：`Vendor::of(\"cosmian\")`，或带有版本的 `Vendor::of(\"cosmian\", 5, 30, 0)`（[厂商](1)）。"
 
 #: docs/cpp/settings.md
 msgid "Or `PerRequest`: a connection opened and closed for each request."
@@ -1911,135 +1911,135 @@ msgstr "或 `PerRequest`：每个请求打开并关闭一个连接。"
 
 #: docs/cpp/settings.md
 msgid "once, for the operations that only read"
-msgstr ""
+msgstr "一次，用于只进行读取的操作"
 
 #: docs/cpp/settings.md
 msgid "When a request is sent again after the connection failed ([below](1))."
-msgstr ""
+msgstr "连接失败之后，何时再次发送请求（[见下文](1)）。"
 
 #: docs/cpp/settings.md
 msgid "How connecting is tried again: for a server that is starting. Its `also` means nothing."
-msgstr ""
+msgstr "如何再次尝试连接：用于正在启动的服务器。它的 `also` 没有意义。"
 
 #: docs/cpp/settings.md
 msgid "empty: nothing"
-msgstr ""
+msgstr "空：没有"
 
 #: docs/cpp/settings.md
 msgid "A function told every request, response, retry and failure ([diagnostics](1))."
-msgstr ""
+msgstr "得知每个请求、响应、重试和失败的函数（[诊断](1)）。"
 
 #: docs/cpp/settings.md
 msgid "The server's profile (`with_profile(Profile)` sets both)."
-msgstr ""
+msgstr "服务器的 profile（`with_profile(Profile)` 设置两者）。"
 
 #: docs/cpp/settings.md
 msgid "`opts.wipe()` overwrites the secrets of the options with zeros. What is sent again and what is not: [connections.md](1)."
-msgstr ""
+msgstr "`opts.wipe()` 用零覆盖选项中的机密信息。什么会再次发送、什么不会：[connections.md](1)。"
 
 #: docs/cpp/settings.md
 msgid "A file read into memory"
-msgstr ""
+msgstr "读取到内存中的文件"
 
 #: docs/cpp/settings.md
 msgid "`ca_pem`, `certificate_pem`, `key_pem` and `pkcs12` are bytes, and those of a file that could not be read are none: empty bytes are refused when connecting (`ConfigurationError`). Give the path (`ca_file`) for an error that names the file."
-msgstr ""
+msgstr "`ca_pem`、`certificate_pem`、`key_pem` 和 `pkcs12` 是字节，无法读取的文件则没有字节：空的字节会在连接时遭到拒绝（`ConfigurationError`）。要得到指明文件的错误，请给出路径（`ca_file`）。"
 
 #: docs/cpp/settings.md
 msgid "How many times more, at most. At 0 the other fields mean nothing: one that is given is refused when connecting (`InvalidArgumentError`)."
-msgstr ""
+msgstr "最多再尝试多少次。为 0 时其他字段没有意义：给出其中之一会在连接时遭到拒绝（`InvalidArgumentError`）。"
 
 #: docs/cpp/settings.md
 msgid "The wait before the first. A negative delay is refused."
-msgstr ""
+msgstr "第一次之前的等待。负的延迟会遭到拒绝。"
 
 #: docs/cpp/settings.md
 msgid "By how much the wait is multiplied each time; 1 waits the same every time. Zero is refused."
-msgstr ""
+msgstr "每次把等待时间乘以多少；1 表示每次等待相同的时间。零会遭到拒绝。"
 
 #: docs/cpp/settings.md
 msgid "The longest wait. Zero is no wait."
-msgstr ""
+msgstr "最长的等待。零表示不等待。"
 
 #: docs/cpp/settings.md
 msgid "Operations to repeat besides the ones that only read (`spec::Operation`)."
-msgstr ""
+msgstr "除只进行读取的操作之外，还要重复的操作（`spec::Operation`）。"
 
 #: docs/cpp/settings.md
 msgid "`RetryPolicy{}` means \"never try again\", which is not the default: the default is an empty `retry`."
-msgstr ""
+msgstr "`RetryPolicy{}` 表示“绝不再次尝试”，这不是默认值：默认值是空的 `retry`。"
 
 #: docs/cpp/settings.md
 msgid "The default is what KMIP says. A server that reads only some of the forms KMIP allows is told so with its [profile](1), or with these settings, which `ClientOptions`, `CallOptions` and `Settings` all have. An empty one leaves it to the next in line: the call, then the options of the connection, then its profile, then the standard ([what each decides](2))."
-msgstr ""
+msgstr "默认值就是 KMIP 的规定。对于只能读取 KMIP 所允许的部分形式的服务器，用其 [profile](1) 或以下设置说明这一点，`ClientOptions`、`CallOptions` 和 `Settings` 都有这些设置。空的设置交由下一级决定：先是调用，然后是连接的选项，然后是它的 profile，最后是标准（[每个决定什么](2)）。"
 
 #: docs/cpp/settings.md
 msgid "The other value"
-msgstr ""
+msgstr "另一个值"
 
 #: docs/cpp/settings.md
 msgid "`Keep`: they are in `info.unread_attributes` of the response"
-msgstr ""
+msgstr "`Keep`：它们在响应的 `info.unread_attributes` 中"
 
 #: docs/cpp/settings.md
 msgid "`IdentifierCheck::Match`: a response about another object than the request named throws `InvalidResponseError`"
-msgstr ""
+msgstr "`IdentifierCheck::Match`：涉及的对象与请求所指明的不同的响应会抛出 `InvalidResponseError`"
 
 #: docs/cpp/settings.md
 msgid "A number of bytes, at most `UnreadAnswer::kMaxBytes` (1 MiB): the start of an answer that cannot be read is kept in the error ([diagnostics](1)). 0: nothing, to turn it off for one call; a negative one is refused. It can hold secrets: only while diagnosing."
-msgstr ""
+msgstr "字节数，最多为 `UnreadAnswer::kMaxBytes`（1 MiB）：在错误中保留无法读取的响应的开头（[诊断](1)）。0：不保留任何内容，用于对单个调用关闭它；负数会遭到拒绝。它可能含有机密信息：只在诊断期间使用。"
 
 #: docs/cpp/settings.md
 msgid "`negotiation` (`ClientOptions` only)"
-msgstr ""
+msgstr "`negotiation`（只用于 `ClientOptions`）"
 
 #: docs/cpp/settings.md
 msgid "`set_settings` changes them on a connected `Client` or an `AsyncPool` ([changing the pool](1)), and `settings()` reads back what one uses; a `Pool` has nothing to change once made. `opts.with_settings(s)` and `call.with_settings(s)` copy the fields a `Settings` has set, and `s.or_else(fallback)` gives a `Settings` whose empty fields are those of `fallback`."
-msgstr ""
+msgstr "`set_settings` 在已连接的 `Client` 或 `AsyncPool` 上更改它们（[更改连接池](1)），`settings()` 读回所使用的设置；`Pool` 创建之后没有可以更改的内容。`opts.with_settings(s)` 和 `call.with_settings(s)` 复制 `Settings` 已设置的字段，`s.or_else(fallback)` 给出一个 `Settings`，其中为空的字段使用 `fallback` 的字段。"
 
 #: docs/cpp/settings.md
 msgid "Per-request overrides passed to `client.send(req, call)`, `client.send_raw(req, call)`, `batch.call_options(call)`, or `.call(call)` on any shortcut:"
-msgstr ""
+msgstr "针对单个请求的覆盖设置，传给 `client.send(req, call)`、`client.send_raw(req, call)`、`batch.call_options(call)`，或任何快捷方法上的 `.call(call)`："
 
 #: docs/cpp/settings.md
 msgid "`asynchronous` (`std::optional<spec::AsynchronousIndicator>`): whether the server may answer later: `Optional`, `Mandatory` or `Prohibited`."
-msgstr ""
+msgstr "`asynchronous`（`std::optional<spec::AsynchronousIndicator>`）：服务器是否可以稍后响应：`Optional`、`Mandatory` 或 `Prohibited`。"
 
 #: docs/cpp/settings.md
 msgid "`extensions` (`std::vector<Item>`): vendor extension items appended to the payload. A batch refuses them (`InvalidArgumentError`): `Batch::extensions` gives them to one request."
-msgstr ""
+msgstr "`extensions`（`std::vector<Item>`）：追加到载荷中的厂商扩展条目。批处理会拒绝它们（`InvalidArgumentError`）：`Batch::extensions` 把它们交给一个请求。"
 
 #: docs/cpp/settings.md
 msgid "`values_as_given` (`bool`): send enumeration values and masks as given, without checking that the KMIP version of the connection has them. In a batch, from 1.5.0 on, it is for every request."
-msgstr ""
+msgstr "`values_as_given`（`bool`）：按所给的内容发送枚举值和掩码，而不检查连接的 KMIP 版本是否具有它们。在批处理中，自 1.5.0 起，它用于每个请求。"
 
 #: docs/cpp/settings.md
 msgid "`exchange_timeout` (`std::optional<std::chrono::milliseconds>`): the longest the exchange of this call may take, instead of the connection's; negative: no limit; zero is refused. `Client::over` refuses it, unless its transport has `limit_next_exchange`; `AsyncPool::over` does limit it."
-msgstr ""
+msgstr "`exchange_timeout`（`std::optional<std::chrono::milliseconds>`）：该调用的交互最多可以用多长时间，代替连接的设置；负数：没有限制；零会遭到拒绝。除非其传输有 `limit_next_exchange`，否则 `Client::over` 会拒绝它；`AsyncPool::over` 则可以限制它。"
 
 #: docs/cpp/settings.md
 msgid "`client_correlation_value` (`std::optional<std::string>`): the *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on."
-msgstr ""
+msgstr "`client_correlation_value`（`std::optional<std::string>`）：请求头部的 *Client Correlation Value*：程序自己的一段文本，服务器可以将其写入日志，以便在那里找到该请求所做的事。它不是异步操作的关联值。自 1.2.0 起。"
 
 #: docs/cpp/settings.md
 msgid "`header_fields` (`std::optional<HeaderFields>`): other fields of the request header, such as the *Maximum Response Size* ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "`header_fields`（`std::optional<HeaderFields>`）：请求头部的其他字段，例如 *Maximum Response Size*（[见下文](1)）。自 1.4.0 起。"
 
 #: docs/cpp/settings.md
 msgid "`message_extensions` (`std::vector<types::MessageExtension>`): what a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch::message_extensions` gives them to one request. From 1.5.0 on."
-msgstr ""
+msgstr "`message_extensions`（`std::vector<types::MessageExtension>`）：厂商允许客户端在请求的载荷之外对请求作出的说明（[vendors.md](1)）。批处理会拒绝它们：`Batch::message_extensions` 把它们交给一个请求。自 1.5.0 起。"
 
 #: docs/cpp/settings.md
 msgid "All 12 `Settings` fields (or apply a bundle via `call.with_settings(s)`)."
-msgstr ""
+msgstr "全部 12 个 `Settings` 字段（或通过 `call.with_settings(s)` 一并应用）。"
 
 #: docs/cpp/settings.md
 msgid "A batch has one more of its own: `batch.keep_payloads(bool)`, off by default, says whether `BatchResults::payload` gives the payload of every answer, from 1.5.0 on ([batches](1))."
-msgstr ""
+msgstr "批处理还有一个自己的设置：默认关闭的 `batch.keep_payloads(bool)`，说明 `BatchResults::payload` 是否给出每个响应的载荷，自 1.5.0 起（[批处理](1)）。"
 
 #: docs/cpp/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientOptions::header_fields`), for a call (`CallOptions::header_fields`) or for a batch (the `CallOptions` of a batch); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "库在 *Request Header* 中写入由它自己掌握的内容：版本、凭据、请求的数量。以下字段只有程序才能指定，可以针对连接（`ClientOptions::header_fields`）、调用（`CallOptions::header_fields`）或批处理（批处理的 `CallOptions`）；逐个字段以指定它的最近一级为准。自 1.4.0 起。"
 
 #: docs/cpp/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason::ResponseTooLarge`). It is never taken from `ClientOptions::max_message_size`, which is what the library reads. 0 is refused."
@@ -2051,51 +2051,51 @@ msgstr "*Time Stamp*：`TimeStamp::Omitted`、`TimeStamp::Now`，或使用 `time
 
 #: docs/cpp/settings.md
 msgid "Given to `Listener::bind` ([answering the server](1)). Zero in `timeout`, `handshake_timeout` or `message_timeout` is refused (`InvalidArgumentError`). `lopts.wipe()` overwrites its secrets with zeros."
-msgstr ""
+msgstr "交给 `Listener::bind`（[响应服务器](1)）。`timeout`、`handshake_timeout` 或 `message_timeout` 中的零会遭到拒绝（`InvalidArgumentError`）。`lopts.wipe()` 用零覆盖其中的机密信息。"
 
 #: docs/cpp/settings.md
 msgid "Where to listen: `\"0.0.0.0:5696\"`. Port 0 lets the system choose: `listener.port()` says which."
-msgstr ""
+msgstr "在哪里监听：`\"0.0.0.0:5696\"`。端口 0 表示由系统选择：`listener.port()` 说明所选的端口。"
 
 #: docs/cpp/settings.md
 msgid "as in `ClientOptions`"
-msgstr ""
+msgstr "与 `ClientOptions` 中相同"
 
 #: docs/cpp/settings.md
 msgid "The passphrase of an encrypted PEM key."
-msgstr ""
+msgstr "已加密 PEM 密钥的口令。"
 
 #: docs/cpp/settings.md
 msgid "The authorities whose servers are accepted."
-msgstr ""
+msgstr "接受哪些 CA 的服务器。"
 
 #: docs/cpp/settings.md
 msgid "More files of authorities: those of all of them are accepted. From 1.5.0 on."
-msgstr ""
+msgstr "更多含有 CA 的文件：接受全部文件中 CA 的服务器。自 1.5.0 起。"
 
 #: docs/cpp/settings.md
 msgid "Accepts any peer, with or without a certificate. Only for tests. `options.verifies_clients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on)."
-msgstr ""
+msgstr "接受任何对端，无论有没有证书。只用于测试。`options.verifies_clients()` 说明使用这些选项的监听器是否要求该证书：除非设置了此项，否则为 true（自 1.4.0 起）。"
 
 #: docs/cpp/settings.md
 msgid "The encoding of the messages."
-msgstr ""
+msgstr "消息的编码。"
 
 #: docs/cpp/settings.md
 msgid "How long to wait for a server to speak. Negative: for ever."
-msgstr ""
+msgstr "等待服务器发送内容多久。负数：一直等待。"
 
 #: docs/cpp/settings.md
 msgid "How long `accept()` waits for a server to connect before it throws `TimeoutError`. 0 does not wait: it takes a server that has already connected. Negative: for ever."
-msgstr ""
+msgstr "`accept()` 等待服务器连接多久，之后抛出 `TimeoutError`。0 表示不等待：只接受已经连接的服务器。负数：一直等待。"
 
 #: docs/cpp/settings.md
 msgid "How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write."
-msgstr ""
+msgstr "整个 TLS 握手可以用多长时间。负数：除每次读取和写入的 `timeout` 之外没有限制。"
 
 #: docs/cpp/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve()` throws `TimeoutError` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout`. Negative: no bound beyond `timeout` for each read and write. From 1.2.0 on."
-msgstr ""
+msgstr "一条完整消息在连接上可以用多长时间，从第一个字节到最后一个字节，无论各字节如何分布：包括所接收的内容（使用 HTTPS 时为整个请求）和所发送的响应。超过之后，`serve()` 抛出 `TimeoutError` 并关闭连接，这样偶尔发送一个字节的一方就无法一直占用它。其中不包括对下一条消息的等待：那是 `timeout`。负数：除每次读取和写入的 `timeout` 之外没有限制。自 1.2.0 起。"
 
 #: docs/cpp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept()`). From 1.2.0 on."
@@ -2103,59 +2103,59 @@ msgstr "接受连接方使用的最旧 TLS 版本。使用 `TlsVersion::Tls1_3` 
 
 #: docs/cpp/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "所接受的 TLS 1.2 密码套件和 TLS 1.3 密码套件，各采用 OpenSSL 的语法：与 `ClientOptions` 中一样是两个设置。没有共同套件的一方握手会失败；OpenSSL 不接受的列表为 `Listener::bind` 的 `ConfigurationError`。KMIP Profiles 2.1（3.1.2）对 TLS 1.2 要求 `\"AES256-SHA256:AES128-SHA256\"`，而默认值不包括它们。自 1.2.0 起。"
 
 #: docs/cpp/settings.md
 msgid "The largest and the most deeply nested request read. 0: the default. A depth of more than 128 is taken as 128."
-msgstr ""
+msgstr "所读取的最大请求和最深嵌套。0：默认值。超过 128 的深度按 128 处理。"
 
 #: docs/cpp/settings.md
 msgid "none: the forms of the standard"
-msgstr ""
+msgstr "没有：标准的各形式"
 
 #: docs/cpp/settings.md
 msgid "In JSON and XML, a `Naming`: how the answers are written and the requests read."
-msgstr ""
+msgstr "使用 JSON 和 XML 时，为一个 `Naming`：如何书写响应和读取请求。"
 
 #: docs/cpp/settings.md
 msgid "Given to `Item::encode` and `Item::decode`, and to a listener: the forms of JSON and XML outside a connection. Every field is `false` by default, which is the standard."
-msgstr ""
+msgstr "交给 `Item::encode` 和 `Item::decode`，以及监听器：在连接之外的 JSON 和 XML 的形式。每个字段默认都为 `false`，即标准。"
 
 #: docs/cpp/settings.md
 msgid "When `true`"
-msgstr ""
+msgstr "为 `true` 时"
 
 #: docs/cpp/settings.md
 msgid "`vendors` (a list of names)"
-msgstr ""
+msgstr "`vendors`（名称的列表）"
 
 #: docs/cpp/settings.md
 msgid "The names of those products are understood when reading."
-msgstr ""
+msgstr "读取时理解这些产品的名称。"
 
 #: docs/cpp/settings.md
 msgid "Their items are written by name, not in hexadecimal."
-msgstr ""
+msgstr "它们的条目按名称书写，而不是以十六进制书写。"
 
 #: docs/cpp/settings.md
 msgid "The enumeration values and the tags of KMIP are written as numbers."
-msgstr ""
+msgstr "KMIP 的枚举值和标签写成数字。"
 
 #: docs/cpp/settings.md
 msgid "Masks are written as numbers, not as the names of their bits."
-msgstr ""
+msgstr "掩码写成数字，而不是各个位的名称。"
 
 #: docs/cpp/settings.md
 msgid "JSON only: numbers and dates are hexadecimal strings."
-msgstr ""
+msgstr "只用于 JSON：数字和日期为十六进制字符串。"
 
 #: docs/cpp/settings.md
 msgid "Only the forms of the Profiles are read."
-msgstr ""
+msgstr "只读取 Profiles 的各形式。"
 
 #: docs/cpp/settings.md
 msgid "The binding reads none. `kmipkit_c` reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](1)). `Probe::command` reads the options of the command from `KMIPKIT_PROBE_...` too ([the probe](2)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the authorities of the system. The examples read `KMIP_HOST` and its like ([examples](3))."
-msgstr ""
+msgstr "绑定不读取任何环境变量。`kmipkit_c` 在首次使用时读取一次两个变量：`KMIPKIT_LOG`，即其日志的级别；`KMIPKIT_LOG_FILE`，即代替标准错误写入的文件（[库的日志](1)）。`Probe::command` 还从 `KMIPKIT_PROBE_...` 读取该命令的选项（[探测工具](2)）。OpenSSL 读取自己的变量（`SSL_CERT_FILE`、`SSL_CERT_DIR`）来查找系统的 CA。各示例读取 `KMIP_HOST` 等（[示例](3)）。"
 
 #: docs/cpp/batches.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/batch.cpp`](2)."
@@ -2163,15 +2163,15 @@ msgstr "[C++ 指南](1)的一部分。完整的示例：[`bindings/cpp/examples/
 
 #: docs/cpp/batches.md
 msgid "Sending a batch"
-msgstr ""
+msgstr "发送批处理"
 
 #: docs/cpp/batches.md
 msgid "`client.batch()` collects multiple KMIP operations into a single KMIP request message and returns typed `Receipt<Response>` handles whose results are extracted from `BatchResults` after `send()`:"
-msgstr ""
+msgstr "`client.batch()` 把多个 KMIP 操作收集到单条 KMIP 请求消息中，并返回类型化的 `Receipt<Response>` 句柄，在 `send()` 之后从 `BatchResults` 中取出其结果："
 
 #: docs/cpp/batches.md
 msgid "Each `results.get(receipt)` returns the typed response or rethrows the specific `kmipkit::Error` for that batch item if it failed while earlier or later items succeeded under `BatchErrorContinuationOption::Continue`. `results.error(receipt)`, from 1.5.0 on, gives that error without throwing it, or nothing if the request has a response: a `std::optional<Error>`, whose `kind()` says which it is."
-msgstr ""
+msgstr "每个 `results.get(receipt)` 都返回类型化的响应；如果在 `BatchErrorContinuationOption::Continue` 之下该条目失败，而先前或之后的条目成功，则重新抛出针对该批处理条目的 `kmipkit::Error`。`results.error(receipt)`（自 1.5.0 起）给出该错误而不抛出它，如果请求有响应则没有内容：为 `std::optional<Error>`，其 `kind()` 说明是哪一种。"
 
 #: docs/cpp/batches.md
 msgid "**`results.payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `add_operation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `InvalidArgumentError`, unless the batch was told `keep_payloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
@@ -2179,31 +2179,31 @@ msgstr "**`results.payload(receipt)`** 是无法读取的响应的载荷，为�
 
 #: docs/cpp/batches.md
 msgid "`results.count()` is how many answers the batch has, and `results.raw(encoding)` the whole response as it arrived, a `Secret`: empty for an encoding it did not arrive in."
-msgstr ""
+msgstr "`results.count()` 是批处理有多少个响应，`results.raw(encoding)` 是到达时的整个响应，为 `Secret`：对于不是到达时所用的编码则为空。"
 
 #: docs/cpp/batches.md
 msgid "`Batch::id_placeholder()` names the object the request before made or found (the *ID Placeholder*), and `Batch::id_at(index)` the nth identifier of the batch, counting from 0; a negative number counts back ([identifiers](1))."
-msgstr ""
+msgstr "`Batch::id_placeholder()` 指明前一个请求所创建或找到的对象（*ID Placeholder*），`Batch::id_at(index)` 是批处理的第 n 个标识符，从 0 开始计数；负数往回计数（[标识符](1)）。"
 
 #: docs/cpp/batches.md
 msgid "`batch.settings(...)`, `batch.call_options(...)` and `batch.asynchronous(...)` add up: each keeps what the others said. `call_options` throws `InvalidArgumentError` if `extensions` is set. Fields of a vendor are of one request: `batch.extensions(receipt, {item})` sends them after the fields of that request, and of no other, and adds when it is called again (from 1.4.0 on). `values_as_given`, from 1.5.0 on, is for the requests added after."
-msgstr ""
+msgstr "`batch.settings(...)`、`batch.call_options(...)` 和 `batch.asynchronous(...)` 会累加：每个都保留其他的指定。如果设置了 `extensions`，`call_options` 会抛出 `InvalidArgumentError`。厂商的字段属于一个请求：`batch.extensions(receipt, {item})` 在该请求的字段之后发送它们，不涉及其他任何请求，再次调用时会增加（自 1.4.0 起）。`values_as_given`（自 1.5.0 起）用于之后加入的请求。"
 
 #: docs/cpp/batches.md
 msgid "A request that the KMIP version of the connection does not have, or that cannot be written, is refused when it is added, with an `InvalidRequestError`, and the batch keeps the others."
-msgstr ""
+msgstr "连接的 KMIP 版本所没有的或无法书写的请求，会在加入时以 `InvalidRequestError` 遭到拒绝，批处理保留其他请求。"
 
 #: docs/cpp/batches.md
 msgid "A batch is sent once: after that, adding to it, changing it and sending it again throw an `InvalidRequestError`. Ask the client or the pool for another. If the error of sending it says that nothing was sent (`nothing_was_sent()`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "批处理只发送一次：之后向它加入内容、更改它和再次发送它都会抛出 `InvalidRequestError`。请向客户端或连接池要求另一个。如果发送它的错误表明没有发送任何内容（`nothing_was_sent()`：没有请求的批处理、请求钩子拒绝、无法连接的服务器），批处理会保持原样，并可以再次发送。"
 
 #: docs/cpp/batches.md
 msgid "`Batch` can also be executed asynchronously via `async_pool.batch()` and `batch.send_async(stop_token)`, returning `std::future<BatchResults>`, or `batch.send_async_then(stop_token, on_ok, on_err)`, which calls one of two functions ([when](1))."
-msgstr ""
+msgstr "`Batch` 也可以通过 `async_pool.batch()` 和 `batch.send_async(stop_token)` 异步执行，返回 `std::future<BatchResults>`；或使用 `batch.send_async_then(stop_token, on_ok, on_err)`，它会调用两个函数之一（[何时](1)）。"
 
 #: docs/cpp/batches.md
 msgid "Program: [`reencrypt.cpp`](1). Against the test server it prints:"
-msgstr ""
+msgstr "程序：[`reencrypt.cpp`](1)。针对测试服务器，它输出："
 
 #: docs/cpp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData::output_of(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -2211,7 +2211,7 @@ msgstr "批处理的每个请求都以其输出作出响应。请求也可以要
 
 #: docs/cpp/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not of this batch throws `InvalidArgumentError`, and so does `results.get` (from 1.4.0 on; before, one of another batch was not detected). KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has no `data`."
-msgstr ""
+msgstr "**`batch.ephemeral(receipt)`** 标记已加入的请求。不属于该批处理的回执会抛出 `InvalidArgumentError`，`results.get` 也是如此（自 1.4.0 起；在此之前不会检测到属于另一个批处理的回执）。KMIP 2.0 和 2.1 把它写成布尔值 true，KMIP 3.0 写成 *Ephemeral* 枚举 *Data*；两者都表示“不返回该操作的 Data 输出”。该请求的响应中没有 `data`。"
 
 #: docs/cpp/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch::any_order` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind::InvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -2223,15 +2223,15 @@ msgstr "此时，每个响应都必须说明它对应哪个请求（*Unique Batc
 
 #: docs/cpp/batches.md
 msgid "When a server defers long-running operations (such as key generation or approval-gated requests), say with `CallOptions::asynchronous` that it may answer later (`Optional`), must (`Mandatory`) or must not (`Prohibited`):"
-msgstr ""
+msgstr "当服务器推迟长时间运行的操作时（例如生成密钥或需要批准的请求），请用 `CallOptions::asynchronous` 说明它可以稍后响应（`Optional`）、必须稍后响应（`Mandatory`）或不得稍后响应（`Prohibited`）："
 
 #: docs/cpp/batches.md
 msgid "Every response has `from_poll`."
-msgstr ""
+msgstr "每个响应都有 `from_poll`。"
 
 #: docs/cpp/batches.md
 msgid "Use `client.cancel(CancelRequest)` to abort a pending server-side operation, `client.process(ProcessRequest)` to trigger immediate execution, or `client.query_asynchronous_requests(...)` to list pending tasks (the last two from KMIP 2.1 on)."
-msgstr ""
+msgstr "用 `client.cancel(CancelRequest)` 中止服务器端待处理的操作，用 `client.process(ProcessRequest)` 触发立即执行，或用 `client.query_asynchronous_requests(...)` 列出待处理的任务（后两个自 KMIP 2.1 起）。"
 
 #: docs/cpp/request-hook.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/request_hook.cpp`](2)."
@@ -2239,43 +2239,43 @@ msgstr "[C++ 指南](1)的一部分。完整的示例：[`bindings/cpp/examples/
 
 #: docs/cpp/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in C++."
-msgstr ""
+msgstr "请求钩子是什么、它看到什么以及它的规则，在每种语言中都相同，在 [request-hook.md](1) 中统一说明；本页说明在 C++ 中如何编写和给出它。"
 
 #: docs/cpp/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1) ([in C++](2)): it reads the file and gives the client its hook, `guard.hook()`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**它是一个构件，而不是编写策略的地方。** 如果只想允许某些算法，或规定如何创建每个密钥，请为 [`kmipkit-agility`](1) 编写策略文件（[在 C++ 中](2)）：它读取该文件，并为客户端给出其钩子 `guard.hook()`，不需要你的任何代码。对于策略没有涵盖的内容，请自行编写钩子：你自己程序的规则，或它所发送内容的日志。"
 
 #: docs/cpp/request-hook.md
 msgid "A request hook is a `kmipkit::RequestHook`, a `std::function<Verdict(Item message)>`: it is given the request message, without the credentials of its header, and returns a `kmipkit::Verdict`. It may take the message as `Item` or as `const Item&`."
-msgstr ""
+msgstr "请求钩子是一个 `kmipkit::RequestHook`，即 `std::function<Verdict(Item message)>`：它得到请求消息（不含其头部的凭据），并返回 `kmipkit::Verdict`。它可以以 `Item` 或 `const Item&` 形式接受消息。"
 
 #: docs/cpp/request-hook.md
 msgid "The call throws `RefusedError`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "调用抛出 `RefusedError`，其消息带有 `reason`；不发送任何内容。"
 
 #: docs/cpp/request-hook.md
 msgid "An exception thrown in the hook refuses the request too, with its `what()` as the reason, and so does a message that cannot be written: a request the rule could not judge is not sent."
-msgstr ""
+msgstr "在钩子中抛出的异常也会拒绝请求，并以其 `what()` 作为原因，无法书写的消息也是如此：规则无法判断的请求不会发送。"
 
 #: docs/cpp/request-hook.md
 msgid "The call throws `kmipkit::RefusedError` (`ErrorKind::Refused`, `nothing_was_sent()` true):"
-msgstr ""
+msgstr "调用抛出 `kmipkit::RefusedError`（`ErrorKind::Refused`，`nothing_was_sent()` 为 true）："
 
 #: docs/cpp/request-hook.md
 msgid "The hook has a copy of the message, which it can change in place (`Item::find`, `Item::at` and `Item::children` give the items inside to change). The changes count only if it gives the message back. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "钩子持有消息的副本，可以就地更改（`Item::find`、`Item::at` 和 `Item::children` 给出可以更改的内部条目）。只有当它交回该消息时，更改才有效。这个钩子把每个 *Create* 的密钥放入一个组，除非程序已指明一个（*Object Group*，KMIP 3.0 没有它：[带有它的请求会失败](1)）："
 
 #: docs/cpp/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call throw `RefusedError`."
-msgstr ""
+msgstr "更改或去掉程序所写内容的消息，会使调用抛出 `RefusedError`。"
 
 #: docs/cpp/request-hook.md
 msgid "Where the client is made, in its `ClientOptions`. Every client of a `Pool` made with them, and an `AsyncPool`, asks it too:"
-msgstr ""
+msgstr "在创建客户端的地方，放在其 `ClientOptions` 中。用这些选项创建的 `Pool` 的每个客户端以及 `AsyncPool` 也会询问它："
 
 #: docs/cpp/request-hook.md
 msgid "On a client that exists, `client.set_request_hook(hook)` sets another from its next request, and `client.set_request_hook({})` stops asking. A client lent by a pool gets the pool's back when it is returned. A probe has none: `Probe::run` refuses one."
-msgstr ""
+msgstr "对于已存在的客户端，`client.set_request_hook(hook)` 从其下一个请求起设置另一个钩子，`client.set_request_hook({})` 则停止询问。由连接池借出的客户端在归还时恢复连接池的钩子。探测工具没有钩子：`Probe::run` 会拒绝它。"
 
 #: docs/cpp/request-hook.md
 msgid "`pool.set_request_hook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPool::over`, without options, gets a hook."
@@ -2283,83 +2283,83 @@ msgstr "对于 `AsyncPool` 使用 `pool.set_request_hook(hook)`，可以在请�
 
 #: docs/cpp/request-hook.md
 msgid "The rules in C++"
-msgstr ""
+msgstr "C++ 中的规则"
 
 #: docs/cpp/request-hook.md
 msgid "**It runs on the thread that makes the call**, inside it. The clients of a `Pool` share one function, which several threads may call at once: what it captures must be safe for that."
-msgstr ""
+msgstr "**它在进行调用的线程上运行**，处于该调用内部。`Pool` 的各客户端共用一个函数，多个线程可能会同时调用它：它所捕获的内容必须能够安全地这样使用。"
 
 #: docs/cpp/request-hook.md
 msgid "**With an `AsyncPool` it runs on the library's thread**: it must not block, nor wait for a future of the pool. `validate_request` and `preview_request` run it on the thread that calls them."
-msgstr ""
+msgstr "**使用 `AsyncPool` 时，它在库的线程上运行**：它不得阻塞，也不得等待该连接池的 future。`validate_request` 和 `preview_request` 在调用它们的线程上运行它。"
 
 #: docs/cpp/request-hook.md
 msgid "**It cannot use or close its `Client`, nor close its `Pool` or wait in its `get()`**: that throws `LibraryError` inside the hook, which refuses the request. That of an `AsyncPool` may use the pool, but not close it nor wait for an answer ([what is safe](1))."
-msgstr ""
+msgstr "**它不能使用或关闭其 `Client`，也不能关闭其 `Pool` 或在其 `get()` 中等待**：这会在钩子内部抛出 `LibraryError`，从而拒绝该请求。`AsyncPool` 的钩子可以使用连接池，但不能关闭它，也不能等待响应（[什么是安全的](1)）。"
 
 #: docs/cpp/request-hook.md
 msgid "**What it captures** lives until the hook is replaced, or its client or pool is closed or destroyed. On an `AsyncPool`, one that was replaced lives until the requests sent before are answered."
-msgstr ""
+msgstr "**它所捕获的内容**一直存在到替换钩子，或关闭或销毁其客户端或连接池。在 `AsyncPool` 上，被替换的钩子一直存在到之前发送的请求都得到响应。"
 
 #: docs/cpp/request-hook.md
 msgid "**The message holds the request's values**, key material included for a *Register*. The `Item` erases them when it is destroyed; a copy the hook keeps is its own to erase."
-msgstr ""
+msgstr "**消息含有请求的值**，对于 *Register* 还包括密钥材料。`Item` 在析构时擦除它们；钩子所保留的副本由它自己负责擦除。"
 
 #: docs/cpp/request-hook.md
 msgid "[`request_hook.cpp`](1) has a rule for the keys the program asks the server to create: *Create* only with AES, and in a group; *Create Key Pair* never. **It is not a rule for every key**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* and *Join Split Key* also make keys, and this hook lets them through. A rule that has to be complete looks at them too. Against the test server it prints:"
-msgstr ""
+msgstr "[`request_hook.cpp`](1) 含有一条规则，规定程序要求服务器创建的密钥：*Create* 只能使用 AES，并放入一个组；绝不允许 *Create Key Pair*。**它不是适用于每个密钥的规则**：*Register*、*Import*、*Derive Key*、*Re-key*、*Re-key Key Pair*、*Create Split Key* 和 *Join Split Key* 也会创建密钥，而这个钩子会放行它们。必须完整的规则还要检查它们。针对测试服务器，它输出："
 
 #: docs/cpp/concurrency.md
 msgid "Part of the [C++ guide](1). Complete examples: [`pool.cpp`](2) and [`async_pool.cpp`](3)."
-msgstr ""
+msgstr "[C++ 指南](1)的一部分。完整的示例：[`pool.cpp`](2) 和 [`async_pool.cpp`](3)。"
 
 #: docs/cpp/concurrency.md
 msgid "A single `kmipkit::Client` owns one network connection and serializes calls through an internal mutex. For concurrent throughput across multiple threads, use `Pool` or `AsyncPool`."
-msgstr ""
+msgstr "单个 `kmipkit::Client` 拥有一个网络连接，并通过内部的互斥锁使各调用依次进行。要在多个线程上实现并发吞吐，请使用 `Pool` 或 `AsyncPool`。"
 
 #: docs/cpp/concurrency.md
 msgid "Thread-safe blocking `Pool`"
-msgstr ""
+msgstr "线程安全的阻塞式 `Pool`"
 
 #: docs/cpp/concurrency.md
 msgid "`kmipkit::Pool` manages a bounded pool of `Client` connections. Any thread can borrow a `Client` with `pool.get()` (or non-blocking `pool.try_get()`). The borrowed `Client` automatically returns its connection to the pool when destroyed or closed:"
-msgstr ""
+msgstr "`kmipkit::Pool` 管理数量有限的 `Client` 连接。任何线程都可以用 `pool.get()`（或不阻塞的 `pool.try_get()`）借用一个 `Client`。所借用的 `Client` 在销毁或关闭时会自动把其连接归还给连接池："
 
 #: docs/cpp/concurrency.md
 msgid "Inspect capacity and idle connections with `pool.size()` and `pool.idle()`, how many are lent with `pool.in_use()` (from 1.2.0 on) and whether the pool is open with `pool.is_open()` (from 1.3.0 on), and close the pool early with `pool.close()`: it waits for the calls in progress, and closes the clients still borrowed; `size`, `idle` and `in_use` are 0 from then on. `pool_wait` is how long `get()` waits for a free connection; with zero, and with `try_get()`, it does not wait."
-msgstr ""
+msgstr "用 `pool.size()` 和 `pool.idle()` 查看容量和空闲连接，用 `pool.in_use()`（自 1.2.0 起）查看借出了多少个，用 `pool.is_open()`（自 1.3.0 起）查看连接池是否打开，并用 `pool.close()` 提前关闭连接池：它会等待正在进行的调用，并关闭仍处于借用状态的客户端；从那时起 `size`、`idle` 和 `in_use` 都为 0。`pool_wait` 是 `get()` 等待空闲连接的时间；为零时以及使用 `try_get()` 时，不等待。"
 
 #: docs/cpp/concurrency.md
 msgid "`pool.send(request)` and `pool.send(request, call)` (from 1.5.0 on) send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the shortcuts (`client.encrypt(...)`), take a client."
-msgstr ""
+msgstr "`pool.send(request)` 和 `pool.send(request, call)`（自 1.5.0 起）发送一个请求而不必取得客户端：连接池为它取得一个客户端，并在结束时收回。如果要逐个发送多个请求，或使用快捷方法（`client.encrypt(...)`），请取得客户端。"
 
 #: docs/cpp/concurrency.md
 msgid "`pool.validate_request(request)` and `pool.preview_request(request)` (from 1.4.0 on) check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `options.versions` ([diagnostics](1))."
-msgstr ""
+msgstr "`pool.validate_request(request)` 和 `pool.preview_request(request)`（自 1.4.0 起）检查和显示请求，不使用连接池的客户端：它们不需要连接，也不发送任何内容。按第一个连接所协商的 KMIP 版本检查请求；在有连接之前，则按 `options.versions` 中最新的版本（[诊断](1)）。"
 
 #: docs/cpp/concurrency.md
 msgid "What is set on a borrowed client (`set_trace`, `set_request_hook`, `add_credential`...) lasts until it is returned: the next one gets the pool's."
-msgstr ""
+msgstr "在所借用的客户端上设置的内容（`set_trace`、`set_request_hook`、`add_credential`……）持续到将其归还：下一个借用者得到连接池的设置。"
 
 #: docs/cpp/concurrency.md
 msgid "`kmipkit::AsyncPool` is backed by the asynchronous Tokio runtime inside `kmipkit_c` and exposes every KMIP operation and all 24 fluent shortcuts returning `std::future<Response>`:"
-msgstr ""
+msgstr "`kmipkit::AsyncPool` 由 `kmipkit_c` 内部的异步 Tokio 运行时支持，提供每个 KMIP 操作和全部 24 个链式快捷方法，返回 `std::future<Response>`："
 
 #: docs/cpp/concurrency.md
 msgid "`AsyncPool` also supports `send(req, call_opts, stop_token)`, `send_raw(req, call_opts, stop_token)`, `batch()` + `send_async(stop_token)`, `detect_profile(stop_token)`, `retire(id, reason, state, stop_token)`, and `get(stop_token)` for [one connection to keep](1). `send_then(req, call_opts, stop_token, on_ok, on_err)`, `send_raw_then`, of the same arguments, and `batch.send_async_then(stop_token, on_ok, on_err)` (from 1.4.0 on) call a function instead, for a program that goes on when the answer comes and has no thread to wait for a future. One of the two is called, once, on the pool's thread, or before the call returns if nothing was sent; neither may throw. `in_flight()` is how many requests and batches sent with it have not finished."
-msgstr ""
+msgstr "`AsyncPool` 还支持 `send(req, call_opts, stop_token)`、`send_raw(req, call_opts, stop_token)`、`batch()` + `send_async(stop_token)`、`detect_profile(stop_token)`、`retire(id, reason, state, stop_token)`，以及用于[保留一个连接](1)的 `get(stop_token)`。`send_then(req, call_opts, stop_token, on_ok, on_err)`、具有同样参数的 `send_raw_then`，以及 `batch.send_async_then(stop_token, on_ok, on_err)`（自 1.4.0 起）改为调用一个函数，用于在响应到来时继续执行而没有线程可以等待 future 的程序。会调用两者之一，只调用一次，在连接池的线程上，或在没有发送任何内容时于该调用返回之前；两者都不得抛出异常。`in_flight()` 是用它发送的、尚未完成的请求和批处理的数量。"
 
 #: docs/cpp/concurrency.md
 msgid "`kmipkit::has_async()` is false, and `AsyncPool::open` throws `LibraryError`, only if `kmipkit::cpp` was compiled with `KMIP_NO_ASYNC` defined, as it must be for a `kmipkit_c` [built without the pool](1)."
-msgstr ""
+msgstr "只有当编译 `kmipkit::cpp` 时定义了 `KMIP_NO_ASYNC`，`kmipkit::has_async()` 才为 false，`AsyncPool::open` 才会抛出 `LibraryError`；对于[构建时没有包括该连接池的](1) `kmipkit_c`，必须这样定义。"
 
 #: docs/cpp/concurrency.md
 msgid "A [request hook](1) and a trace of an `AsyncPool` run on the library's own thread: they must be quick and must not block, nor wait for a future of the pool. `validate_request` and `preview_request` ask the hook on the thread that calls them. Those of a `Client` or a `Pool` run on the thread that makes the call."
-msgstr ""
+msgstr "`AsyncPool` 的[请求钩子](1)和跟踪在库自己的线程上运行：它们必须很快，不得阻塞，也不得等待该连接池的 future。`validate_request` 和 `preview_request` 在调用它们的线程上询问钩子。`Client` 或 `Pool` 的则在进行调用的线程上运行。"
 
 #: docs/cpp/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.get()` gives a future of an `AsyncClient`. Destroy it or `close()` it to give the connection back. From 1.5.0 on."
-msgstr ""
+msgstr "每个请求使用任意空闲的连接。对于必须通过同一个连接的多个请求，例如服务器与其连接绑定的会话，`pool.get()` 给出 `AsyncClient` 的 future。请将其销毁或调用 `close()` 来归还连接。自 1.5.0 起。"
 
 #: docs/cpp/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `get` waits for one, as long as `ClientOptions::pool_wait` says."
@@ -2367,83 +2367,83 @@ msgstr "在将其关闭之前，**其他请求可用的连接会少一个**。�
 
 #: docs/cpp/concurrency.md
 msgid "**A `stop_token` that is stopped** ends the waiting and never loses a connection: if the client was already on its way, the future has it. If you have dropped the future, the client goes back by itself."
-msgstr ""
+msgstr "**停止 `stop_token`** 会结束等待，并且绝不会丢失连接：如果客户端已在交付途中，则在 future 中。如果你已丢弃该 future，客户端会自行归还。"
 
 #: docs/cpp/concurrency.md
 msgid "**Closing it does not wait**, and may be done from a function of the library: its requests in flight end first. Closing the pool closes the clients it lent. `get_then` is `get` for a program that waits for no future."
-msgstr ""
+msgstr "**关闭它时不等待**，并且可以从库所调用的函数中进行：它的进行中的请求会先结束。关闭连接池会关闭它借出的客户端。`get_then` 就是用于不等待 future 的程序的 `get`。"
 
 #: docs/cpp/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the functions of a connected client: `add_credential`, `remove_credential`, `add_vendor`, `set_unreadable_attributes`, `set_settings`, `settings`, `set_trace` and `set_request_hook`. To renew a ticket, for one:"
-msgstr ""
+msgstr "可以在使用连接池期间更改选项所指定的内容，使用已连接的客户端的各函数：`add_credential`、`remove_credential`、`add_vendor`、`set_unreadable_attributes`、`set_settings`、`settings`、`set_trace` 和 `set_request_hook`。例如续期票据："
 
 #: docs/cpp/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any thread may call them, the library's own (a trace, a request hook) included."
-msgstr ""
+msgstr "它们不发送任何内容，也不等待，无论有什么正在进行。任何线程都可以调用它们，包括库自己的线程（跟踪、请求钩子）。"
 
 #: docs/cpp/concurrency.md
 msgid "The old trace may still be called by the requests sent before `set_trace` returned, until each is answered. Then it is let go, with what it captures. So it is with the old request hook: no request is sent unjudged because of the change."
-msgstr ""
+msgstr "旧的跟踪仍可能由在 `set_trace` 返回之前发送的请求调用，直到每个请求都得到响应。然后会连同它所捕获的内容一起释放。旧的请求钩子也是如此：不会因为更改而有请求未经判断就发送。"
 
 #: docs/cpp/concurrency.md
 msgid "`{}` takes the trace or the request hook away."
-msgstr ""
+msgstr "`{}` 会移除跟踪或请求钩子。"
 
 #: docs/cpp/concurrency.md
 msgid "Once `close()` has begun, they throw `ClosedError`, as on a closed pool."
-msgstr ""
+msgstr "一旦 `close()` 开始，它们会像在已关闭的连接池上一样抛出 `ClosedError`。"
 
 #: docs/cpp/concurrency.md
 msgid "`AsyncPool::over(transport, version)` is [`Client::over`](1) for an `AsyncPool`. The transport is a `kmipkit::AsyncTransport`: `exchange` starts sending the message and returns, and the answer is given to its `AsyncReply`."
-msgstr ""
+msgstr "`AsyncPool::over(transport, version)` 就是用于 `AsyncPool` 的 [`Client::over`](1)。传输为 `kmipkit::AsyncTransport`：`exchange` 开始发送消息并返回，响应交给它的 `AsyncReply`。"
 
 #: docs/cpp/concurrency.md
 msgid "The pool has one connection: `exchange` is called for one request at a time, on the library's thread, and must not block. The answer may be given at once or later, from any thread."
-msgstr ""
+msgstr "该连接池只有一个连接：在库的线程上，一次为一个请求调用 `exchange`，它不得阻塞。响应可以立即给出或之后给出，从任何线程都可以。"
 
 #: docs/cpp/concurrency.md
 msgid "Without a `version` the pool asks the server which to speak before `over` returns, so the answer must not need the thread that called it. With one, it asks nothing."
-msgstr ""
+msgstr "没有给出 `version` 时，连接池会在 `over` 返回之前询问服务器使用哪个版本，因此响应不得需要调用它的线程。给出时则不询问任何内容。"
 
 #: docs/cpp/concurrency.md
 msgid "What `exchange` throws, or `reply.fail(why)`, fails the request with a `ConnectionError` that says it. So does an empty answer, and a reply whose copies are all destroyed without one. Only the first answer counts."
-msgstr ""
+msgstr "`exchange` 所抛出的内容或 `reply.fail(why)`，会使请求以说明这一点的 `ConnectionError` 失败。空的响应，以及所有副本都已销毁而没有给出响应的回复对象，也是如此。只有第一个响应有效。"
 
 #: docs/cpp/concurrency.md
 msgid "`reply.fail_unsent(why)`, or throwing an error of the kind `ErrorKind::Configuration`, says that nothing was sent: the request fails with a `ConfigurationError`, its `nothing_was_sent()` is true, and the transport stays for the next one."
-msgstr ""
+msgstr "`reply.fail_unsent(why)`，或抛出类别为 `ErrorKind::Configuration` 的错误，表示没有发送任何内容：请求以 `ConfigurationError` 失败，其 `nothing_was_sent()` 为 true，并为下一个请求保留该传输。"
 
 #: docs/cpp/concurrency.md
 msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout` of its `CallOptions`, fails with a `TimeoutError`. An answer that comes later, even after the pool was closed, is dropped. With no limit (a negative one), an answer that never comes holds up `pool.close()` for ever. A transport that passes the limit of a call on overrides `limit_next_exchange(timeout)`, which is called before `exchange`."
-msgstr ""
+msgstr "在 120 秒之内，或在其 `CallOptions` 的 `exchange_timeout` 之内没有得到响应的交互，以 `TimeoutError` 失败。之后到达的响应会丢弃，即使在关闭连接池之后也是如此。没有限制（负数）时，永远不来的响应会使 `pool.close()` 永远停住。继续传递调用限制的传输要重写 `limit_next_exchange(timeout)`，它在 `exchange` 之前调用。"
 
 #: docs/cpp/concurrency.md
 msgid "`close` is called once: when an exchange fails, runs out of time or is cancelled, before its future is ready, or else when the pool is closed. The pool cannot open the transport again: after a failed exchange every request fails with a `ConnectionError`, without sending anything. Make a new pool over a new one."
-msgstr ""
+msgstr "`close` 只调用一次：某次交互失败、超时或取消时，在其 future 就绪之前；否则在关闭连接池时。连接池不能再次打开该传输：某次交互失败之后，每个请求都以 `ConnectionError` 失败，不发送任何内容。请基于新的传输创建新的连接池。"
 
 #: docs/cpp/concurrency.md
 msgid "It is made without options: what it needs is set after ([changing the pool](1))."
-msgstr ""
+msgstr "创建它时没有选项：它所需的内容在之后设置（[更改连接池](1)）。"
 
 #: docs/cpp/concurrency.md
 msgid "Cancellation"
-msgstr ""
+msgstr "取消"
 
 #: docs/cpp/concurrency.md
 msgid "Pass a C++20 `std::stop_token` (from `std::stop_source`) to any `AsyncPool` operation, or to the `send` of a [shortcut](1). When it is stopped the future throws a `CancelledError`, unless its answer arrived first:"
-msgstr ""
+msgstr "请把 C++20 的 `std::stop_token`（来自 `std::stop_source`）传给任何 `AsyncPool` 操作，或传给[快捷方法](1)的 `send`。停止它时，future 会抛出 `CancelledError`，除非其响应先到达："
 
 #: docs/cpp/concurrency.md
 msgid "One that was waiting for a connection is not sent, and `nothing_was_sent()` of the error says so. The connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1))."
-msgstr ""
+msgstr "正在等待连接的请求不会发送，错误的 `nothing_was_sent()` 会说明这一点。对于已经发送的请求，会关闭其连接，下一个请求会打开另一个。没有进行中内容的连接保持打开。**服务器仍可能已经执行了它**：不会撤销那里的任何内容。要查明，请在再次发送之前，按所给的名称用 *Locate* 查找它所创建的内容，或读取它所更改内容的状态（[是否发送了内容](1)）。"
 
 #: docs/cpp/concurrency.md
 msgid "In the `send` of a shortcut of a `Client` or of a client of a `Pool`, which nothing interrupts, the token is looked at once, before sending. Bound those with an exchange timeout."
-msgstr ""
+msgstr "`Client` 或 `Pool` 的客户端的快捷方法 `send` 没有任何内容可以中断，只在发送之前查看一次该令牌。请用交互超时限制它们。"
 
 #: docs/cpp/server-requests.md
 msgid "Answering the server"
-msgstr ""
+msgstr "响应服务器"
 
 #: docs/cpp/server-requests.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/listener.cpp`](2)."
@@ -2451,83 +2451,83 @@ msgstr "[C++ 指南](1)的一部分。完整的示例：[`bindings/cpp/examples/
 
 #: docs/cpp/server-requests.md
 msgid "KMIP defines five server-to-client operations: *Put*, *Notify*, *Query*, *Discover Versions*, and *Set Endpoint Role*. A C++ program populates a `kmipkit::Handler` struct and either accepts incoming TLS/HTTPS connections with `kmipkit::Listener` or swaps roles on an existing client connection with `client.serve(handler)`."
-msgstr ""
+msgstr "KMIP 定义了五个服务器到客户端的操作：*Put*、*Notify*、*Query*、*Discover Versions* 和 *Set Endpoint Role*。C++ 程序填写 `kmipkit::Handler` 结构，然后用 `kmipkit::Listener` 接受传入的 TLS/HTTPS 连接，或用 `client.serve(handler)` 在现有的客户端连接上交换角色。"
 
 #: docs/cpp/server-requests.md
 msgid "Configuring a `Handler`"
-msgstr ""
+msgstr "配置 `Handler`"
 
 #: docs/cpp/server-requests.md
 msgid "Set the callback functions on `kmipkit::Handler`. Return normally to accept, or throw `kmipkit::Refusal(reason, message)` to send a KMIP refusal back to the server (`reason()` and `refusal_message()` read them back):"
-msgstr ""
+msgstr "请设置 `kmipkit::Handler` 上的各回调函数。正常返回表示接受，抛出 `kmipkit::Refusal(reason, message)` 则向服务器发送 KMIP 拒绝（用 `reason()` 和 `refusal_message()` 将其读回）："
 
 #: docs/cpp/server-requests.md
 msgid "The library answers *Query* and *Discover Versions* by itself. `on_query`, if set, receives that answer and changes what it wants of it. `on_message` is told the KMIP version of each message before the other functions are called:"
-msgstr ""
+msgstr "库会自行响应 *Query* 和 *Discover Versions*。如果设置了 `on_query`，它会得到该响应，并更改其中所需的内容。在调用其他函数之前，`on_message` 得知每条消息的 KMIP 版本："
 
 #: docs/cpp/server-requests.md
 msgid "What a function throws, other than a `Refusal`, refuses the request with *General Failure* and a fixed message, `the client failed to handle the request`: the text of the exception may say what only this side should know. It goes to [the logs](1) instead, if they are on: a line at `LogLevel::Error`, with the target `kmipkit`, that says `a handler failed; the request is refused` and the exception's `what()`. `on_message` has nothing to refuse: what it throws is only logged."
-msgstr ""
+msgstr "函数所抛出的不是 `Refusal` 的内容，会以 *General Failure* 和固定的消息 `the client failed to handle the request` 拒绝请求：异常的文本可能会说出只有本端应该知道的内容。如果[日志](1)已开启，它会改为进入日志：在 `LogLevel::Error` 级别上、目标为 `kmipkit` 的一行，内容为 `a handler failed; the request is refused` 以及该异常的 `what()`。`on_message` 没有可以拒绝的内容：它所抛出的内容只记入日志。"
 
 #: docs/cpp/server-requests.md
 msgid "Serving uses the functions the `Handler` has when it starts: a change of them is for the next time."
-msgstr ""
+msgstr "提供服务时使用 `Handler` 在开始时所具有的函数：对它们的更改用于下一次。"
 
 #: docs/cpp/server-requests.md
 msgid "To read them (from 1.5.0 on), set `on_message_extensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the vector of its extensions (each a `types::MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or `{}` for none. If it does not understand one that is critical, it throws `Refusal` with `ResultReason::UnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "要读取它们（自 1.5.0 起），请设置 `Handler` 的 `on_message_extensions`。对于每个带有扩展的请求，在执行该消息的任何请求之前调用它一次，并传入操作、其扩展的 vector（每个都是 `types::MessageExtension`：*Vendor Identification*、*Criticality Indicator* 和 *Vendor Extension*）以及 KMIP 版本。它返回要放入响应的扩展，没有时返回 `{}`。如果它不理解某个关键的扩展，则抛出带有 `ResultReason::UnknownMessageExtension` 的 `Refusal`，整条消息会遭到拒绝；如果没有任何扩展是关键的，同样的拒绝则表示忽略它们。其他任何拒绝都会拒绝整条消息。"
 
 #: docs/cpp/server-requests.md
 msgid "A program that carries the messages on its own calls `kmipkit::respond(handler, request)`: it returns the `response` and the `role` this side has after it (`Client` once the server gives the roles back). A third argument, a `kmipkit::RespondOptions`, has `time_stamp`, the *Time Stamp* of the response (none: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "自行传送消息的程序调用 `kmipkit::respond(handler, request)`：它返回 `response`，以及本端在其后所具有的 `role`（一旦服务器交还角色，则为 `Client`）。第三个参数 `kmipkit::RespondOptions` 含有 `time_stamp`，即响应的 *Time Stamp*（没有给出时为当前时间），以及 `max_message_size` 和 `max_depth`，即读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。"
 
 #: docs/cpp/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns none when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "在监听器的连接上，`receive()` 和 `reply(response)` 做 `serve` 所做的事，但一次处理一条消息：用于在两条消息之间做其他事情的程序。当服务器关闭了连接时，`receive()` 不返回任何内容。时间和限制与监听器的相同。"
 
 #: docs/cpp/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions::hand_over_unreadable`, `receive()` throws an `InvalidResponseError`, as it does without HTTPS, and the connection goes on: answer with `reply`, and receive again. `serve` ends with that error, unanswered; after `reply` it can be called again. The answer to give is that of `respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "对于无法读取其 JSON 或 XML 的 HTTPS 请求，以 `400 Bad Request` 响应，程序不会得知。使用 `ListenerOptions::hand_over_unreadable` 时，`receive()` 会与没有 HTTPS 时一样抛出 `InvalidResponseError`，而连接会继续：请用 `reply` 响应，然后再次接收。`serve` 会以该错误结束，不作响应；在 `reply` 之后可以再次调用它。应给出的响应，就是 `respond` 对不是 KMIP 的内容所给出的响应，即 *Invalid Message*。"
 
 #: docs/cpp/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `receive()` and `serve` fail with the kind `ErrorKind::Http`, and the connection is over: the next `receive()` gives none."
-msgstr ""
+msgstr "对于无法读取其 HTTP 头部的请求，以 `400 Bad Request` 响应；对于超过最大大小的请求，以 `413 Content Too Large` 响应。然后 `receive()` 和 `serve` 以类别 `ErrorKind::Http` 失败，连接到此结束：下一个 `receive()` 不给出任何内容。"
 
 #: docs/cpp/server-requests.md
 msgid "Listening for server connections"
-msgstr ""
+msgstr "监听服务器的连接"
 
 #: docs/cpp/server-requests.md
 msgid "`kmipkit::Listener::bind` opens a TLS/HTTPS listening socket. Call `accept()` to receive a `kmipkit::Connection`, then `connection.serve(handler)`:"
-msgstr ""
+msgstr "`kmipkit::Listener::bind` 打开一个 TLS/HTTPS 监听套接字。调用 `accept()` 得到 `kmipkit::Connection`，然后调用 `connection.serve(handler)`："
 
 #: docs/cpp/server-requests.md
 msgid "`serve` returns how it ended, a `ServeEnd`: `Closed` (the server closed the connection) or `RolesRestored` (it gave the roles back). Every field of `ListenerOptions`, with its default, is in [the settings](1)."
-msgstr ""
+msgstr "`serve` 返回它如何结束，即 `ServeEnd`：`Closed`（服务器关闭了连接）或 `RolesRestored`（它交还了角色）。`ListenerOptions` 的每个字段及其默认值见[设置](1)。"
 
 #: docs/cpp/server-requests.md
 msgid "`accept()` waits `lopts.accept_timeout` for a server to connect, 5 minutes unless set (negative: for ever), and then throws `kmipkit::TimeoutError`. The listener is still usable: a loop that serves calls `accept()` again. With zero it does not wait: it takes a server that has already connected, or throws `TimeoutError` at once."
-msgstr ""
+msgstr "`accept()` 等待服务器连接的时间为 `lopts.accept_timeout`，没有设置时为 5 分钟（负数：一直等待），然后抛出 `kmipkit::TimeoutError`。监听器仍可使用：提供服务的循环会再次调用 `accept()`。为零时它不等待：只接受已经连接的服务器，否则立即抛出 `TimeoutError`。"
 
 #: docs/cpp/server-requests.md
 msgid "`listener.address()` is the whole address it listens at (`\"127.0.0.1:5697\"`, from 1.4.0 on). `conn.peer()` is the address of the server that connected, as text, and `conn.peer_certificate()` its certificate in DER (empty if it gave none). From 1.3.0 on both answer in any thread, inside a function of the handler too, and once the connection is closed."
-msgstr ""
+msgstr "`listener.address()` 是它所监听的完整地址（`\"127.0.0.1:5697\"`，自 1.4.0 起）。`conn.peer()` 是所连接的服务器的地址，为文本；`conn.peer_certificate()` 是它的证书，采用 DER（如果没有给出证书则为空）。自 1.3.0 起，两者在任何线程中都可以使用，包括在处理程序的函数内部，以及在连接关闭之后。"
 
 #: docs/cpp/server-requests.md
 msgid "`accept()` makes the TLS handshake too, so a server that connects holds it. `lopts.handshake_timeout` is how long the whole handshake may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Unset, it is `lopts.timeout`; negative, there is no bound beyond `timeout` for each read and write; zero is refused."
-msgstr ""
+msgstr "`accept()` 也进行 TLS 握手，因此所连接的服务器会占用它。`lopts.handshake_timeout` 是整个握手可以用的时间，无论其各次读取和写入如何分布：超过之后，握手失败并关闭连接，这样偶尔发送一个字节的一方就无法一直占用它。没有设置时为 `lopts.timeout`；为负数时，除每次读取和写入的 `timeout` 之外没有限制；零会遭到拒绝。"
 
 #: docs/cpp/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time. This is in the C library: the `kmipkit_c` the program runs with has to be 1.5.1 or newer. An older one of the same ABI loads too, and does not do it."
-msgstr ""
+msgstr "自 1.5.1 起，每个连接都进行完整的握手：监听器不保存 TLS 会话，也不为其给出票据。除非它接受任何人（`insecure_accept_anyone`），否则每次都会查看证书、它的日期和它的 CA。这属于 C 库：程序运行时所用的 `kmipkit_c` 必须是 1.5.1 或更新的版本。具有相同 ABI 的更旧的库也能加载，但不会这样做。"
 
 #: docs/cpp/server-requests.md
 msgid "From 1.4.0 on `listener.incoming()` only waits for a server to connect, and gives an `Incoming`: its `peer()` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`, so that a slow server holds no other. It fails as `accept()` does, but for the handshake. Destroying an `Incoming` whose handshake was not made closes its connection, and so does its `close()`; `is_open()` says whether the handshake can still be made:"
-msgstr ""
+msgstr "自 1.4.0 起，`listener.incoming()` 只等待服务器连接，并给出 `Incoming`：它的 `peer()` 是服务器的地址，它的 `handshake()` 在自己的线程中给出 `Connection`，这样缓慢的服务器就不会耽误其他服务器。除握手之外，它的失败方式与 `accept()` 相同。销毁没有进行握手的 `Incoming` 会关闭其连接，它的 `close()` 也是如此；`is_open()` 说明是否仍可以进行握手："
 
 #: docs/cpp/server-requests.md
 msgid "`lopts.message_timeout` does the same for each whole message after it, received or sent: unless set, 120 seconds, or `lopts.timeout` if that is longer, and no limit if that is off. Past it `serve()` throws `kmipkit::TimeoutError` and the connection is closed. The wait for the next message is not in it: that is `lopts.timeout`."
-msgstr ""
+msgstr "`lopts.message_timeout` 对其后所接收或发送的每条完整消息起同样的作用：没有设置时为 120 秒，如果 `lopts.timeout` 更长则为它，如果后者已关闭则没有限制。超过之后，`serve()` 抛出 `kmipkit::TimeoutError` 并关闭连接。其中不包括对下一条消息的等待：那是 `lopts.timeout`。"
 
 #: docs/cpp/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`lopts.handshake_timeout`), which is for all of them and the handshake together. Past it, the read fails with `kmipkit::TimeoutError`; if the other end closes the connection before, with `kmipkit::ConnectionError`. After either the connection is of no use: let it go."
