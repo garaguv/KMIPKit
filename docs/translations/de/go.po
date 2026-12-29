@@ -5659,71 +5659,71 @@ msgstr "Die Werte, die diese Funktionen bekommen, sind Speicher von Go und bleib
 
 #: docs/go/safety.md
 msgid "Everything read from the network is read by the Rust library, not by Go, and is bounded and parsed into errors:"
-msgstr ""
+msgstr "Alles, was aus dem Netzwerk gelesen wird, liest die Rust-Bibliothek, nicht Go, und es wird begrenzt und in Fehler übersetzt:"
 
 #: docs/go/safety.md
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`Options.MaxMessageSize` and `Options.MaxDepth` change both; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr ""
+msgstr "Eine Antwort, die größer als 16 MiB oder tiefer als 64 Ebenen verschachtelt ist, wird abgelehnt, bevor Speicher dafür reserviert wird (`Options.MaxMessageSize` und `Options.MaxDepth` ändern beides; keine Tiefe über 128 wird akzeptiert, damit eine Nachricht den Stack, der sie liest, nicht überlaufen lassen kann)."
 
 #: docs/go/safety.md
 msgid "A response that is not valid KMIP is an error of the kind `StatusInvalidResponse`, never skipped over in silence."
-msgstr ""
+msgstr "Eine Antwort, die kein gültiges KMIP ist, ist ein Fehler der Art `StatusInvalidResponse` und wird nie stillschweigend übergangen."
 
 #: docs/go/safety.md
 msgid "A server that answers a few bytes at a time keeps each read within `Options.Timeout`, but cannot stretch an exchange beyond `Options.ExchangeTimeout` (120 seconds by default) ([timeouts](1))."
-msgstr ""
+msgstr "Ein Server, der immer nur einige Bytes antwortet, hält jedes Lesen innerhalb von `Options.Timeout`, kann einen Austausch aber nicht über `Options.ExchangeTimeout` hinaus ausdehnen (standardmäßig 120 Sekunden) ([Timeouts](1))."
 
 #: docs/go/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1). Nothing received is decoded into Go values by reflection or by name, and nothing is loaded or run: a response becomes the structs of the package, `*Item`s, numbers, texts and byte slices."
-msgstr ""
+msgstr "Die Parser werden mit Fuzzing getestet; was das abdeckt und was nicht, steht in [security.md](1). Nichts Empfangenes wird durch Reflexion oder nach Namen in Go-Werte dekodiert, und nichts wird geladen oder ausgeführt: Eine Antwort wird zu den Structs des Pakets, `*Item`s, Zahlen, Texten und Byte-Slices."
 
 #: docs/go/safety.md
 msgid "The full account for the library, with what is **not** erased, is [secrets.md](1). Go adds its own part: the garbage collector frees memory without overwriting it, and a `string` cannot be overwritten at all."
-msgstr ""
+msgstr "Die vollständige Darstellung für die Bibliothek, mit dem, was **nicht** gelöscht wird, ist [secrets.md](1). Go fügt seinen eigenen Teil hinzu: Die Garbage Collection gibt Speicher frei, ohne ihn zu überschreiben, und ein `string` lässt sich gar nicht überschreiben."
 
 #: docs/go/safety.md
 msgid "**Two types mark what may be secret:**"
-msgstr ""
+msgstr "**Zwei Typen kennzeichnen, was geheim sein kann:**"
 
 #: docs/go/safety.md
 msgid "**`kmipkit.Secret`** is a `[]byte` (a key, a decrypted plaintext, random bytes, a raw message, a private key in PEM). It prints as `<redacted>` whatever the verb (`%v`, `%s`, `%x`, `%d`, `%#v`), encodes in `encoding/json` and as text as `\"<redacted>\"`, and `Wipe` overwrites it with zeros. It is read, sliced and given as any `[]byte`; `[]byte(secret)` is the plain slice, which prints. (Its methods `String`, `GoString`, `Format`, `MarshalJSON` and `MarshalText` are what make it so.)"
-msgstr ""
+msgstr "**`kmipkit.Secret`** ist ein `[]byte` (ein Schlüssel, ein entschlüsselter Klartext, Zufallsbytes, eine rohe Nachricht, ein privater Schlüssel in PEM). Es wird mit jedem Verb (`%v`, `%s`, `%x`, `%d`, `%#v`) als `<redacted>` ausgegeben, in `encoding/json` und als Text als `\"<redacted>\"` kodiert, und `Wipe` überschreibt es mit Nullen. Es wird gelesen, in Slices zerlegt und übergeben wie jedes `[]byte`; `[]byte(secret)` ist der einfache Slice, der ausgegeben wird. (Seine Methoden `String`, `GoString`, `Format`, `MarshalJSON` und `MarshalText` machen es dazu.)"
 
 #: docs/go/safety.md
 msgid "**`kmipkit.SecretText`** is a `string` (a password) that prints and encodes the same way, through the same five methods. `string(text)` is the text. It cannot be erased."
-msgstr ""
+msgstr "**`kmipkit.SecretText`** ist ein `string` (ein Passwort), der ebenso ausgegeben und kodiert wird, durch dieselben fünf Methoden. `string(text)` ist der Text. Er lässt sich nicht löschen."
 
 #: docs/go/safety.md
 msgid "C memory the binding uses to pass a request or read a response"
-msgstr ""
+msgstr "C-Speicher, den das Binding verwendet, um eine Anfrage zu übergeben oder eine Antwort zu lesen"
 
 #: docs/go/safety.md
 msgid "Lives for one call. Every byte of it is overwritten with zeros when the call ends, then freed."
-msgstr ""
+msgstr "Lebt für einen Aufruf. Jedes Byte davon wird mit Nullen überschrieben, wenn der Aufruf endet, und dann freigegeben."
 
 #: docs/go/safety.md
 msgid "A `[]byte` the program gave (`DataBytes(b)`, `Bytes(tag, b)`, `Options.KeyPEM`)"
-msgstr ""
+msgstr "Ein `[]byte`, das das Programm angegeben hat (`DataBytes(b)`, `Bytes(tag, b)`, `Options.KeyPEM`)"
 
 #: docs/go/safety.md
 msgid "The program's: the binding copies it into C and keeps nothing."
-msgstr ""
+msgstr "Gehört dem Programm: Das Binding kopiert es nach C und behält nichts."
 
 #: docs/go/safety.md
 msgid "A response nobody asked for (`Send` with a nil response, `Batch.Add` with one)"
-msgstr ""
+msgstr "Eine Antwort, die niemand verlangt hat (`Send` mit einer Antwort, die nil ist, `Batch.Add` mit einer solchen)"
 
 #: docs/go/safety.md
 msgid "Not copied into Go; of a batch, `results.Raw` still has the message, and `results.Payload` what an operation of a vendor gave, or could not be read: `results.Wipe` erases both."
-msgstr ""
+msgstr "Nicht nach Go kopiert; bei einem Batch hat `results.Raw` trotzdem die Nachricht und `results.Payload`, was eine Operation eines Herstellers geliefert hat oder sich nicht lesen ließ: `results.Wipe` löscht beide."
 
 #: docs/go/safety.md
 msgid "A `Secret` in a response (`Data`, `ObjectKeyBytes(...)`, `RawTTLV`...)"
-msgstr ""
+msgstr "Ein `Secret` in einer Antwort (`Data`, `ObjectKeyBytes(...)`, `RawTTLV` …)"
 
 #: docs/go/safety.md
 msgid "A fresh slice on the Go heap. `Wipe` on the response erases every secret it holds, its raw message included; `Wipe` on the slice erases that one."
-msgstr ""
+msgstr "Ein neuer Slice auf dem Go-Heap. `Wipe` an der Antwort löscht jedes Geheimnis, das sie enthält, auch ihre rohe Nachricht; `Wipe` am Slice löscht diesen einen."
 
 #: docs/go/safety.md
 msgid "An `*Item` (the object of a *Get*, a credential built by hand)"
@@ -5731,35 +5731,35 @@ msgstr "Ein `*Item` (das Objekt eines *Get*, von Hand gebaute Zugangsdaten)"
 
 #: docs/go/safety.md
 msgid "Its `Bytes` are a plain slice: `item.Wipe()` overwrites them, and those of every item inside."
-msgstr ""
+msgstr "Seine `Bytes` sind ein einfacher Slice: `item.Wipe()` überschreibt sie und die jedes Items darin."
 
 #: docs/go/safety.md
 msgid "A `string` (`SecretText`, a password in an item, an identifier)"
-msgstr ""
+msgstr "Ein `string` (`SecretText`, ein Passwort in einem Item, eine Kennung)"
 
 #: docs/go/safety.md
 msgid "Cannot be erased in Go."
-msgstr ""
+msgstr "Lässt sich in Go nicht löschen."
 
 #: docs/go/safety.md
 msgid "The answer an error kept (`failure.UnreadAnswer()`, only with `KeepUnreadAnswer`)"
-msgstr ""
+msgstr "Die Antwort, die ein Fehler behalten hat (`failure.UnreadAnswer()`, nur mit `KeepUnreadAnswer`)"
 
 #: docs/go/safety.md
 msgid "A Go copy made with the error; the library's own is erased when it frees the error, before the call returns. `answer.Wipe()` erases the bytes and the text the `*UnreadAnswer` holds; a string `Text()` returned cannot be erased."
-msgstr ""
+msgstr "Eine mit dem Fehler erzeugte Go-Kopie; die eigene der Bibliothek wird gelöscht, wenn sie den Fehler freigibt, bevor der Aufruf zurückkehrt. `answer.Wipe()` löscht die Bytes und den Text, die der `*UnreadAnswer` hält; eine von `Text()` zurückgegebene Zeichenkette lässt sich nicht löschen."
 
 #: docs/go/safety.md
 msgid "So a key the program reads with *Get* is on the Go heap until it is wiped or collected, and a core dump of the process contains it until then. That is true of any Go program that holds a key. The way not to have it there is not to take it out: [use the key on the server](1)."
-msgstr ""
+msgstr "Ein Schlüssel, den das Programm mit *Get* liest, ist also auf dem Go-Heap, bis er gelöscht oder eingesammelt wird, und ein Core-Dump des Prozesses enthält ihn bis dahin. Das gilt für jedes Go-Programm, das einen Schlüssel hält. Um ihn dort nicht zu haben, holt man ihn nicht heraus: [Verwenden Sie den Schlüssel auf dem Server](1)."
 
 #: docs/go/safety.md
 msgid "`fmt` of a request or a response (`%v`, `%+v`)"
-msgstr ""
+msgstr "`fmt` einer Anfrage oder einer Antwort (`%v`, `%+v`)"
 
 #: docs/go/safety.md
 msgid "Every `Secret` field as `<redacted>`, every `*Item` as its description, the attributes as theirs. Plain `[]byte` fields, which KMIP does not count as secret (an IV, a signature, additional authenticated data), print as numbers: `IVCounterNonce:[1 2]`."
-msgstr ""
+msgstr "Jedes `Secret`-Feld als `<redacted>`, jedes `*Item` als seine Beschreibung, die Attribute als die ihren. Einfache `[]byte`-Felder, die KMIP nicht als geheim zählt (ein IV, eine Signatur, zusätzliche authentifizierte Daten), werden als Zahlen ausgegeben: `IVCounterNonce:[1 2]`."
 
 #: docs/go/safety.md
 msgid "`fmt` and `json.Marshal` of an `*Item`"
@@ -5767,7 +5767,7 @@ msgstr "`fmt` und `json.Marshal` eines `*Item`"
 
 #: docs/go/safety.md
 msgid "Its description (`Item.String`, `GoString`, `Format`, `MarshalJSON`), for every verb: every Byte String and Big Integer as its size, `KeyMaterial: (32 bytes, hidden)`; a *Password* as `Password: (hidden)`. A text stays on its line: a line break or another control character is written escaped (`\\n`)."
-msgstr ""
+msgstr "Seine Beschreibung (`Item.String`, `GoString`, `Format`, `MarshalJSON`), bei jedem Verb: jeder Byte String und jeder Big Integer als seine Größe, `KeyMaterial: (32 bytes, hidden)`; ein *Password* als `Password: (hidden)`. Ein Text bleibt auf seiner Zeile: Ein Zeilenumbruch oder ein anderes Steuerzeichen wird maskiert geschrieben (`\\n`)."
 
 #: docs/go/safety.md
 msgid "`fmt` of `Options`, `ListenerOptions`"
@@ -5775,51 +5775,51 @@ msgstr "`fmt` von `Options`, `ListenerOptions`"
 
 #: docs/go/safety.md
 msgid "`KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password` as `<redacted>`. The user name, the host and the paths of files are shown. `json.Marshal` of an `Options` fails (its `Trace` is a function)."
-msgstr ""
+msgstr "`KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password` als `<redacted>`. Der Benutzername, der Host und die Pfade von Dateien werden gezeigt. `json.Marshal` von `Options` schlägt fehl (ihr `Trace` ist eine Funktion)."
 
 #: docs/go/safety.md
 msgid "`fmt` of a `Batch`, `BatchResults`, `Pending`"
-msgstr ""
+msgstr "`fmt` eines `Batch`, von `BatchResults`, eines `Pending`"
 
 #: docs/go/safety.md
 msgid "The operations and how many failed; nothing they hold. Each has `String`, `GoString` and `Format` for every verb, and `BatchResults` a `MarshalJSON` that writes the same."
-msgstr ""
+msgstr "Die Operationen und wie viele fehlgeschlagen sind; nichts, was sie enthalten. Jedes hat `String`, `GoString` und `Format` für jedes Verb, und `BatchResults` ein `MarshalJSON`, das dasselbe schreibt."
 
 #: docs/go/safety.md
 msgid "A trace `Event`, `client.PreviewRequest(...)`"
-msgstr ""
+msgstr "Ein `Event` des Trace, `client.PreviewRequest(...)`"
 
 #: docs/go/safety.md
 msgid "What was wrong and what the server said (its *Result Message*). Not the values of a request or a response."
-msgstr ""
+msgstr "Was falsch war und was der Server gesagt hat (seine *Result Message*). Nicht die Werte einer Anfrage oder einer Antwort."
 
 #: docs/go/safety.md
 msgid "`fmt` and `json.Marshal` of an `*Error`, of an `*UnreadAnswer`"
-msgstr ""
+msgstr "`fmt` und `json.Marshal` eines `*Error`, eines `*UnreadAnswer`"
 
 #: docs/go/safety.md
 msgid "The error's fields; the answer it kept, never: an `UnreadAnswer` prints, with every verb, as its encoding and sizes (`UnreadAnswer{encoding: JSON, length: 93, kept: 9, bytes: <redacted>}`)."
-msgstr ""
+msgstr "Die Felder des Fehlers; die Antwort, die er behalten hat, nie: Ein `UnreadAnswer` wird mit jedem Verb als seine Kodierung und seine Größen ausgegeben (`UnreadAnswer{encoding: JSON, length: 93, kept: 9, bytes: <redacted>}`)."
 
 #: docs/go/safety.md
 msgid "`failure.UnreadAnswer().Bytes()` turned into `[]byte`, `.Text()`"
-msgstr ""
+msgstr "`failure.UnreadAnswer().Bytes()`, in `[]byte` umgewandelt, `.Text()`"
 
 #: docs/go/safety.md
 msgid "**Everything** the error kept of an answer that could not be read: turned on by `KeepUnreadAnswer`, for diagnosing only."
-msgstr ""
+msgstr "**Alles**, was der Fehler von einer Antwort behalten hat, die sich nicht lesen ließ: durch `KeepUnreadAnswer` eingeschaltet, nur für die Diagnose."
 
 #: docs/go/safety.md
 msgid "`[]byte(response.RawTTLV)`, `results.Raw(...)` turned into `[]byte`"
-msgstr ""
+msgstr "`[]byte(response.RawTTLV)`, `results.Raw(...)`, in `[]byte` umgewandelt"
 
 #: docs/go/safety.md
 msgid "So: log errors, events, requests, responses and items freely; never log a conversion of a `Secret` or an encoded item. The examples of the package (`go doc kmipkit.Secret`, `ExampleSecret`) show what printing gives, and a test of the binding goes over every request and response type by reflection and fails if `fmt` shows the bytes of a `Secret` it was given."
-msgstr ""
+msgstr "Also: Loggen Sie Fehler, Ereignisse, Anfragen, Antworten und Items unbesorgt; loggen Sie nie ein umgewandeltes `Secret` oder ein kodiertes Item. Die Beispiele des Pakets (`go doc kmipkit.Secret`, `ExampleSecret`) zeigen, was eine Ausgabe liefert, und ein Test des Bindings geht durch Reflexion über jeden Anfrage- und Antworttyp und schlägt fehl, wenn `fmt` die Bytes eines ihm gegebenen `Secret` zeigt."
 
 #: docs/go/safety.md
 msgid "A tree cannot tell a key from a certificate, so the sizes replace all bytes in an item's description: ciphertexts, IVs, signatures and certificates too."
-msgstr ""
+msgstr "Ein Baum kann einen Schlüssel nicht von einem Zertifikat unterscheiden, die Größen ersetzen in der Beschreibung eines Items also alle Bytes: auch Geheimtexte, IVs, Signaturen und Zertifikate."
 
 #: docs/go/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`InsecureSkipVerification: true`) has encryption without knowing who is at the other end."
@@ -5827,19 +5827,19 @@ msgstr "**Auf der Leitung.** Alles wird innerhalb von TLS übertragen. Ein Progr
 
 #: docs/go/stability.md
 msgid "Stability of the Go interface"
-msgstr ""
+msgstr "Stabilität der Go-Schnittstelle"
 
 #: docs/go/stability.md
 msgid "Part of the [Go guide](1). What can be relied on today, what can change, and how to live with that. The project's releases, versions and promises that hold for every language are in [releases](2) and [governance](3); this page is what they mean for a Go program."
-msgstr ""
+msgstr "Teil der [Go-Anleitung](1). Worauf heute Verlass ist, was sich ändern kann und wie damit umzugehen ist. Die Releases des Projekts, die Versionen und Zusagen, die für jede Sprache gelten, stehen unter [Releases](2) und [Governance](3); diese Seite ist, was sie für ein Go-Programm bedeuten."
 
 #: docs/go/stability.md
 msgid "`1.5.1`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.5.1` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
-msgstr ""
+msgstr "`1.5.1`, die eigene des Moduls: `ModuleVersion` in `bindings/go/version.go`, veröffentlicht als das Tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [Installieren](1)). Die native Bibliothek hat ihre eigene Version (`kmipkit.LibraryVersion()`, heute `1.5.1`) und ihre ABI (`kmipkit.ABIVersion()`, `2`)."
 
 #: docs/go/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
-msgstr ""
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 und 1.5.1. Der Release-Workflow versieht das Modul mit dem Tag `bindings/go/vX.Y.Z` (der Form, die Go bei einem Modul in einem Unterverzeichnis verlangt) und erstellt ein GitHub-Release, dessen Hinweise sagen, welche `kmipkit_c` und welche ABI es braucht. `go get ...@vX.Y.Z` holt es; keine Registry ist beteiligt. Nach dem Tag fragt der Workflow proxy.golang.org nach der neuen Version, damit der Proxy sie behält und pkg.go.dev davon erfährt ([Releases](1))."
 
 #: docs/go/stability.md
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
@@ -5847,67 +5847,67 @@ msgstr "[`bindings/go/CHANGELOG.md`](1): ein Abschnitt je Release, und was noch 
 
 #: docs/go/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing."
-msgstr ""
+msgstr "Semantic Versioning nach Kompatibilität. Ab 1.0.0 macht nur eine MAJOR-Version ein Programm inkompatibel: Eine MINOR fügt hinzu, eine PATCH behebt, und was veraltet ist, wird eine MINOR vor dem Entfernen gesagt ([was eine Versionsnummer sagt](1)). 1.5.0 ist die einzige Ausnahme ([warum](2), [was zu ändern ist](3)). Es ist auch die eigene Regel von Go: Eine MAJOR nach dieser hat `/v2` am Ende ihres Pfads, `go get -u` bringt sie also nie. Zwischen zwei Releases kann sich die Schnittstelle von einem Commit zum nächsten ändern: Ein Commit ohne Tag verspricht nichts."
 
 #: docs/go/stability.md
 msgid "The package and the native library"
-msgstr ""
+msgstr "Das Paket und die native Bibliothek"
 
 #: docs/go/stability.md
 msgid "Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When the program starts, a library of another ABI stops it ([troubleshooting](1)). They work together when they have the same ABI and the library is the release of the headers or newer."
-msgstr ""
+msgstr "Gegen die C-Header kompiliert, für deren ABI (`kmipkit.ABI`, `2`). Wenn das Programm startet, hält eine Bibliothek mit einer anderen ABI es an ([Fehlerbehebung](1)). Sie funktionieren zusammen, wenn sie dieselbe ABI haben und die Bibliothek das Release der Header oder neuer ist."
 
 #: docs/go/stability.md
 msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.5.1` for 1.5.1), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
-msgstr ""
+msgstr "Ein Programm, das ein Release verwendet, hat dessen Version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`) und läuft mit einer `kmipkit_c` mit seiner ABI: dem C-Release, das seine Hinweise nennen (`c-v1.5.1` für 1.5.1), oder einem neueren mit dieser ABI. Ein Programm, das einen nicht veröffentlichten Commit verwendet, hat stattdessen eine Pseudoversion in `go.mod` und braucht die aus demselben Commit gebaute native Bibliothek:"
 
 #: docs/go/stability.md
 msgid "Keep the two the same, and write the commit down where a reviewer reads it (the project's README, the image's labels)."
-msgstr ""
+msgstr "Halten Sie beide gleich, und schreiben Sie den Commit dort auf, wo ein Prüfer ihn liest (die README des Projekts, die Labels des Images)."
 
 #: docs/go/stability.md
 msgid "The number of each `Status`"
-msgstr ""
+msgstr "Die Nummer jedes `Status`"
 
 #: docs/go/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test of the library holds the list, and the Go constants take their values from the C header."
-msgstr ""
+msgstr "Eine Nummer wird nie geändert oder wieder verwendet; eine neue Art bekommt die nächste ([Entscheidung 0018](1)). Ein Test der Bibliothek hält die Liste fest, und die Go-Konstanten nehmen ihre Werte aus dem C-Header."
 
 #: docs/go/stability.md
 msgid "Which kind comes from where (`Origin()`, `ErrServer`, `ErrLibrary`)"
-msgstr ""
+msgstr "Welche Art woher kommt (`Origin()`, `ErrServer`, `ErrLibrary`)"
 
 #: docs/go/stability.md
 msgid "The constants of the specification"
-msgstr ""
+msgstr "Die Konstanten der Spezifikation"
 
 #: docs/go/stability.md
 msgid "`Tag...`, every enumeration and every mask are generated from the tables of the specification, named as it names them ([codegen.md](1)). A value never changes: it is the specification's number."
-msgstr ""
+msgstr "`Tag...`, jede Aufzählung und jede Maske werden aus den Tabellen der Spezifikation generiert und heißen, wie sie sie nennt ([codegen.md](1)). Ein Wert ändert sich nie: Er ist die Nummer der Spezifikation."
 
 #: docs/go/stability.md
 msgid "The oldest Go"
-msgstr ""
+msgstr "Das älteste Go"
 
 #: docs/go/stability.md
 msgid "1.24: `go.mod` says `go 1.24`, and CI runs every test on 1.24 and on the newest Go ([where it is tested](1))."
-msgstr ""
+msgstr "1.24: `go.mod` sagt `go 1.24`, und die CI führt jeden Test mit 1.24 und mit dem neuesten Go aus ([wo es getestet wird](1))."
 
 #: docs/go/stability.md
 msgid "No dependency"
-msgstr ""
+msgstr "Keine Abhängigkeit"
 
 #: docs/go/stability.md
 msgid "The package imports the standard library and nothing else; `go.mod` has no `require`. A dependency added would be a change of `go.mod` that a reviewer sees."
-msgstr ""
+msgstr "Das Paket importiert die Standardbibliothek und sonst nichts; `go.mod` hat kein `require`. Eine hinzugefügte Abhängigkeit wäre eine Änderung von `go.mod`, die ein Prüfer sieht."
 
 #: docs/go/stability.md
 msgid "Everything exported by the module stays as it is until a MAJOR release: the names of types and functions, the fields of a request or a response, what a function returns. A MINOR release adds to it, in the ways below."
-msgstr ""
+msgstr "Alles, was das Modul exportiert, bleibt bis zu einem MAJOR-Release, wie es ist: die Namen von Typen und Funktionen, die Felder einer Anfrage oder einer Antwort, was eine Funktion zurückgibt. Ein MINOR-Release fügt etwas hinzu, auf die Weisen unten."
 
 #: docs/go/stability.md
 msgid "The generated structs follow the C header. A field added to an operation there is one more field of its request and response structs. That breaks nothing written with field names (`kmipkit.GetRequest{UniqueIdentifier: id}`), which is how every example writes them; a struct literal without field names (`kmipkit.GetRequest{id, 0, 0, 0, nil}`) stops compiling, and `go vet` already warns about those for types of another package."
-msgstr ""
+msgstr "Die generierten Structs folgen dem C-Header. Ein dort einer Operation hinzugefügtes Feld ist ein weiteres Feld ihres Anfrage- und ihres Antwort-Structs. Das macht nichts kaputt, was mit Feldnamen geschrieben ist (`kmipkit.GetRequest{UniqueIdentifier: id}`), wie jedes Beispiel sie schreibt; ein Struct-Literal ohne Feldnamen (`kmipkit.GetRequest{id, 0, 0, 0, nil}`) kompiliert nicht mehr, und `go vet` warnt bei Typen eines anderen Pakets schon davor."
 
 #: docs/go/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `Setting` and `Value`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
@@ -5915,159 +5915,159 @@ msgstr "Entscheiden Sie bei dem, was [die Sonde](1) liefert, nach `ProbeOutcome`
 
 #: docs/go/stability.md
 msgid "Nothing: an enumeration is a `uint32` type, so a value the package has no constant for is sent and received as it is, and prints as its number."
-msgstr ""
+msgstr "Nichts: Eine Aufzählung ist ein `uint32`-Typ, ein Wert, für den das Paket keine Konstante hat, wird also gesendet und empfangen, wie er ist, und als seine Nummer ausgegeben."
 
 #: docs/go/stability.md
 msgid "`Status` is a number. A kind of a newer native library keeps its number and prints as `STATUS 99`. A `switch` over `failure.Kind` with a `default` handles it."
-msgstr ""
+msgstr "`Status` ist eine Zahl. Eine Art einer neueren nativen Bibliothek behält ihre Nummer und wird als `STATUS 99` ausgegeben. Ein `switch` über `failure.Kind` mit einem `default` behandelt sie."
 
 #: docs/go/stability.md
 msgid "`Message`, `Hint`, `Detail()` and the lines of the logs are for people, and change between versions: decide by `Kind`, `Origin()` and `ResultReason`."
-msgstr ""
+msgstr "`Message`, `Hint`, `Detail()` und die Zeilen der Logs sind für Menschen und ändern sich zwischen Versionen: Entscheiden Sie nach `Kind`, `Origin()` und `ResultReason`."
 
 #: docs/go/stability.md
 msgid "An `EventKind` of its own number, with its `Text`."
-msgstr ""
+msgstr "Eine `EventKind` mit ihrer eigenen Nummer, mit ihrem `Text`."
 
 #: docs/go/stability.md
 msgid "A new field of `Options`, whose zero value is the library's default: code that does not set it is unchanged."
-msgstr ""
+msgstr "Ein neues Feld von `Options`, dessen Nullwert der Standardwert der Bibliothek ist: Code, der es nicht setzt, bleibt unverändert."
 
 #: docs/go/stability.md
 msgid "Go itself"
-msgstr ""
+msgstr "Go selbst"
 
 #: docs/go/stability.md
 msgid "The package is cgo and will stay cgo: the client is the native library ([decision 0020](1)). A pure-Go KMIP client is not planned."
-msgstr ""
+msgstr "Das Paket ist cgo und bleibt cgo: Der Client ist die native Bibliothek ([Entscheidung 0020](1)). Ein KMIP-Client in reinem Go ist nicht geplant."
 
 #: docs/go/stability.md
 msgid "What the package relies on beyond cgo itself; both are in Go 1.24."
-msgstr ""
+msgstr "Worauf sich das Paket über cgo selbst hinaus verlässt; beide sind in Go 1.24."
 
 #: docs/go/stability.md
 msgid "Not decided: there is no policy, such as \"the two newest Go releases\" (the ones the Go project supports). Raising it changes the `go` line of `go.mod`, and with `GOTOOLCHAIN=local` an older Go then says so."
-msgstr ""
+msgstr "Nicht entschieden: Es gibt keine Regel wie „die beiden neuesten Go-Releases“ (die, die das Go-Projekt unterstützt). Es anzuheben ändert die Zeile `go` von `go.mod`, und mit `GOTOOLCHAIN=local` sagt ein älteres Go das dann."
 
 #: docs/go/stability.md
 msgid "The changelog of each release says what it changed or removed, under *Changed* and *Removed*. To move:"
-msgstr ""
+msgstr "Das Changelog jedes Releases sagt unter *Changed* und *Removed*, was es geändert oder entfernt hat. Um umzusteigen:"
 
 #: docs/go/stability.md
 msgid "Read the changelog's sections between the two versions; to follow commits that are not released, `git log <old>..<new> -- bindings/go crates/kmipkit-ffi crates/kmipkit` in a clone."
-msgstr ""
+msgstr "Lesen Sie die Abschnitte des Changelogs zwischen den beiden Versionen; um nicht veröffentlichten Commits zu folgen, in einem Klon `git log <old>..<new> -- bindings/go crates/kmipkit-ffi crates/kmipkit`."
 
 #: docs/go/stability.md
 msgid "`go get github.com/garaguv/KMIPKit/bindings/go@vX.Y.Z` (or `@<commit>`), and take the native library of the same release (the C release its notes name) or build it from the same commit. The compiler finds what was renamed. What it cannot find is a change of behaviour: a default, what is retried, what is validated. Those are what to read for in the changelog (and in the commits)."
-msgstr ""
+msgstr "`go get github.com/garaguv/KMIPKit/bindings/go@vX.Y.Z` (oder `@<commit>`), und nehmen Sie die native Bibliothek desselben Releases (des C-Releases, das seine Hinweise nennen), oder bauen Sie sie aus demselben Commit. Der Compiler findet, was umbenannt wurde. Was er nicht finden kann, ist ein geändertes Verhalten: ein Standardwert, was wiederholt wird, was geprüft wird. Danach ist im Changelog (und in den Commits) zu suchen."
 
 #: docs/go/stability.md
 msgid "Build the program with `go build -a` once, if the library is found through pkg-config ([why](1)), and deploy it with the new native library, never one of them alone."
-msgstr ""
+msgstr "Bauen Sie das Programm einmal mit `go build -a`, wenn die Bibliothek über pkg-config gefunden wird ([warum](1)), und liefern Sie es mit der neuen nativen Bibliothek aus, nie nur eines davon."
 
 #: docs/go/stability.md
 msgid "Anything signed with a key of the project: the tag of the module is not signed; Go's checksum database (sum.golang.org) records the module's hash the first time it is fetched. The C archives have GitHub's attestations, not a signature of the project ([checking a download](1))."
-msgstr ""
+msgstr "Etwas, das mit einem Schlüssel des Projekts signiert ist: Das Tag des Moduls ist nicht signiert; die Prüfsummendatenbank von Go (sum.golang.org) hält den Hash des Moduls fest, wenn es zum ersten Mal geholt wird. Die C-Archive haben die Attestierungen von GitHub, keine Signatur des Projekts ([einen Download prüfen](1))."
 
 #: docs/go/stability.md
 msgid "A check, when the program starts, that the native library is the very build the package was compiled against: the package checks the ABI, not the release."
-msgstr ""
+msgstr "Eine Prüfung beim Start des Programms, dass die native Bibliothek genau der Build ist, gegen den das Paket kompiliert wurde: Das Paket prüft die ABI, nicht das Release."
 
 #: docs/go/stability.md
 msgid "No tool in CI (`apidiff`, `gorelease`) compares the Go interface between commits."
-msgstr ""
+msgstr "Kein Werkzeug in der CI (`apidiff`, `gorelease`) vergleicht die Go-Schnittstelle zwischen Commits."
 
 #: docs/go/stability.md
 msgid "A policy for raising the minimum Go."
-msgstr ""
+msgstr "Eine Regel für das Anheben des Mindest-Go."
 
 #: docs/go/stability.md
 msgid "Tested cross-compiling, fully static binaries, musl, or Linux on arm64 ([what cgo costs](1))."
-msgstr ""
+msgstr "Getestetes Cross-Kompilieren, ganz statische Binärdateien, musl oder Linux auf arm64 ([was cgo kostet](1))."
 
 #: bindings/go-terraform/README.md
 msgid "terraform-provider-kmip"
-msgstr ""
+msgstr "terraform-provider-kmip"
 
 #: bindings/go-terraform/README.md
 msgid "The Terraform and OpenTofu provider of [KMIPKit](1): the keys of any KMIP 2.0, 2.1 or 3.0 server as resources. `terraform apply` creates them, `plan` shows what changed outside Terraform, `import` adopts those that exist, and `destroy` retires them, **for ever** unless you say otherwise."
-msgstr ""
+msgstr "Der Provider von [KMIPKit](1) für Terraform und OpenTofu: die Schlüssel jedes KMIP-Servers mit 2.0, 2.1 oder 3.0 als Ressourcen. `terraform apply` erzeugt sie, `plan` zeigt, was sich außerhalb von Terraform geändert hat, `import` übernimmt die, die es gibt, und `destroy` nimmt sie außer Betrieb, **für immer**, wenn Sie nichts anderes sagen."
 
 #: bindings/go-terraform/README.md
 msgid "The guide, with how to install it: [docs/terraform.md](1). The arguments: [docs/index.md](2)."
-msgstr ""
+msgstr "Die Anleitung, mit der Installation: [docs/terraform.md](1). Die Argumente: [docs/index.md](2)."
 
 #: bindings/go-terraform/README.md
 msgid "The source is [`bindings/go-terraform`](1) of the repository of KMIPKit, where issues and changes go. What the registries read goes to a repository of its own, with no source in it. From a clone, with Go, Rust and OpenSSL 3:"
-msgstr ""
+msgstr "Der Quelltext ist [`bindings/go-terraform`](1) des Repositorys von KMIPKit, wohin Issues und Änderungen gehören. Was die Registries lesen, geht in ein eigenes Repository, ohne Quelltext darin. Aus einem Klon, mit Go, Rust und OpenSSL 3:"
 
 #: bindings/go-terraform/README.md
 msgid "The changes: [CHANGELOG.md](1). Licence: Apache-2.0."
-msgstr ""
+msgstr "Die Änderungen: [CHANGELOG.md](1). Lizenz: Apache-2.0."
 
 #: bindings/go-terraform/docs/index.md
 msgid "page_title: \"KMIP Provider\" description: |- Manages the keys and secrets of any KMIP 2.0, 2.1 or 3.0 server."
-msgstr ""
+msgstr "page_title: \"KMIP-Provider\" description: |- Verwaltet die Schlüssel und Geheimnisse jedes Servers mit KMIP 2.0, 2.1 oder 3.0."
 
 #: bindings/go-terraform/docs/index.md
 msgid "KMIP Provider"
-msgstr ""
+msgstr "KMIP-Provider"
 
 #: bindings/go-terraform/docs/index.md
 msgid "Manages the keys and secrets of a key manager (KMS, HSM, key server) that speaks KMIP 2.0, 2.1 or 3.0, of any vendor: `terraform apply` creates them, `plan` shows what changed outside Terraform, `import` adopts those that exist, and `destroy` retires them. It is built on [KMIPKit](1), and needs Terraform or OpenTofu 1.11.1 or later."
-msgstr ""
+msgstr "Verwaltet die Schlüssel und Geheimnisse eines Schlüsselverwalters (KMS, HSM, Schlüsselserver), der KMIP 2.0, 2.1 oder 3.0 spricht, gleich von welchem Hersteller: `terraform apply` erzeugt sie, `plan` zeigt, was sich außerhalb von Terraform geändert hat, `import` übernimmt die, die es gibt, und `destroy` nimmt sie außer Betrieb. Er baut auf [KMIPKit](1) auf und braucht Terraform oder OpenTofu 1.11.1 oder neuer."
 
 #: bindings/go-terraform/docs/index.md
 msgid "~> **`terraform destroy` destroys the keys on the server, for ever.** What they encrypted can never be opened again, and KMIP has no undo. So does a change that replaces a key: the plan says so (`must be replaced`), with a warning. Read [Destroying](1) before using this provider with keys that matter."
-msgstr ""
+msgstr "~> **`terraform destroy` vernichtet die Schlüssel auf dem Server, für immer.** Was sie verschlüsselt haben, lässt sich nie wieder öffnen, und KMIP hat kein Rückgängigmachen. Dasselbe tut eine Änderung, die einen Schlüssel ersetzt: Der Plan sagt es (`must be replaced`), mit einer Warnung. Lesen Sie [Vernichten](1), bevor Sie diesen Provider mit Schlüsseln verwenden, auf die es ankommt."
 
 #: bindings/go-terraform/docs/index.md
 msgid "A resource that is destroyed, or replaced, is revoked if it is *Active* and then destroyed on the server. To avoid it:"
-msgstr ""
+msgstr "Eine Ressource, die vernichtet oder ersetzt wird, wird widerrufen, wenn sie *Active* ist, und dann auf dem Server vernichtet. Um das zu vermeiden:"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`lifecycle { prevent_destroy = true }` makes Terraform refuse every plan that would destroy or replace the resource. Use it for each key that protects data."
-msgstr ""
+msgstr "`lifecycle { prevent_destroy = true }` lässt Terraform jeden Plan ablehnen, der die Ressource vernichten oder ersetzen würde. Verwenden Sie es für jeden Schlüssel, der Daten schützt."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`skip_destroy = true` makes Terraform forget the object and leave it on the server as it is. Apply it **before** the destroy: what counts is the value in the state."
-msgstr ""
+msgstr "`skip_destroy = true` lässt Terraform das Objekt vergessen und auf dem Server lassen, wie es ist. Wenden Sie es **vor** dem Destroy an: Was zählt, ist der Wert im State."
 
 #: bindings/go-terraform/docs/index.md
 msgid "A `removed` block takes a resource out of the state without touching the server, as does `terraform state rm`:"
-msgstr ""
+msgstr "Ein `removed`-Block nimmt eine Ressource aus dem State, ohne den Server anzurühren, ebenso wie `terraform state rm`:"
 
 #: bindings/go-terraform/docs/index.md
 msgid "A key to be replaced by another while both are needed (what one encrypted is still to be read) is not a change of its resource: write a second resource, and take the first away when nothing needs it."
-msgstr ""
+msgstr "Ein Schlüssel, der durch einen anderen ersetzt werden soll, während beide gebraucht werden (was der eine verschlüsselt hat, ist noch zu lesen), ist keine Änderung seiner Ressource: Schreiben Sie eine zweite Ressource, und nehmen Sie die erste weg, wenn nichts sie mehr braucht."
 
 #: bindings/go-terraform/docs/index.md
 msgid "What is in the state"
-msgstr ""
+msgstr "Was im State steht"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The identifiers, names, states and attributes of the objects: never a key, which does not leave the server, nor the value of a `kmip_secret_data`, which is a write-only argument. The settings of the provider are not in the state either. A saved plan has those the configuration gives: give `password`, `key_passphrase` and the PEM text of `key` in the environment or as ephemeral variables, and they are not in it. `key` as the path of a file puts only the path there."
-msgstr ""
+msgstr "Die Kennungen, Namen, Zustände und Attribute der Objekte: nie ein Schlüssel, der den Server nicht verlässt, und auch nicht der Wert eines `kmip_secret_data`, der ein Write-only-Argument ist. Auch die Einstellungen des Providers stehen nicht im State. Ein gespeicherter Plan enthält die, die die Konfiguration angibt: Geben Sie `password`, `key_passphrase` und den PEM-Text von `key` in der Umgebung oder als flüchtige Variablen an, und sie stehen nicht darin. `key` als Pfad einer Datei bringt nur den Pfad hinein."
 
 #: bindings/go-terraform/docs/index.md
 msgid "What changes in place"
-msgstr ""
+msgstr "Was sich an Ort und Stelle ändert"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The name, the custom attributes and the activation. KMIP has no way to change the algorithm, the length, the curve, the usage or the value of an object, so changing one of them replaces it."
-msgstr ""
+msgstr "Der Name, die benutzerdefinierten Attribute und die Aktivierung. KMIP hat keinen Weg, den Algorithmus, die Länge, die Kurve, die Verwendung oder den Wert eines Objekts zu ändern, eines davon zu ändern ersetzt es also."
 
 #: bindings/go-terraform/docs/index.md
 msgid "Names of KMIP"
-msgstr ""
+msgstr "Namen von KMIP"
 
 #: bindings/go-terraform/docs/index.md
 msgid "Algorithms, curves, usages, types and states are written as the KMIP specification names them: `AES`, `ML-KEM-768`, `P-256`, `Wrap Key`. A wrong name is an error of `terraform validate` that lists the right ones. The names a vendor gives to values of its own are known too."
-msgstr ""
+msgstr "Algorithmen, Kurven, Verwendungen, Typen und Zustände werden geschrieben, wie die KMIP-Spezifikation sie nennt: `AES`, `ML-KEM-768`, `P-256`, `Wrap Key`. Ein falscher Name ist ein Fehler von `terraform validate`, der die richtigen auflistet. Auch die Namen, die ein Hersteller seinen eigenen Werten gibt, sind bekannt."
 
 #: bindings/go-terraform/docs/index.md
 msgid "One whose description names an environment variable can come from it; the configuration wins. They are those of the [command line `kmipkit`](1), and `KMIP_KEY_PASSPHRASE`, but not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`, which the provider does not read: the password comes from `password` or `KMIP_PASSWORD`. `insecure` and `vendors` have none. All must be known when Terraform plans: a server made by the same configuration needs an apply of its own first."
-msgstr ""
+msgstr "Eine, deren Beschreibung eine Umgebungsvariable nennt, kann daraus kommen; die Konfiguration gewinnt. Es sind die der [Befehlszeile `kmipkit`](1) und `KMIP_KEY_PASSPHRASE`, aber nicht `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` und `KMIP_SERVER`, die der Provider nicht liest: Das Passwort kommt aus `password` oder `KMIP_PASSWORD`. `insecure` und `vendors` haben keine. Alle müssen bekannt sein, wenn Terraform plant: Ein Server, den dieselbe Konfiguration erzeugt, braucht vorher ein eigenes Apply."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`ca` (text) The CA certificates the server is verified with: a PEM file, or the PEM text itself. `KMIP_CA`. Without it, those `SSL_CERT_FILE` and `SSL_CERT_DIR` name: the provider has its own OpenSSL, which does not know where the system keeps its."
