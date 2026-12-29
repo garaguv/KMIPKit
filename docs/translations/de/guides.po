@@ -7919,551 +7919,551 @@ msgstr "Das neue Paar"
 
 #: docs/certificates.md
 msgid "A PKCS#10 request, DER or PEM"
-msgstr ""
+msgstr "Eine PKCS#10-Anfrage, DER oder PEM"
 
 #: docs/certificates.md
 msgid "*Re-certify* if its key is that of the certificate; otherwise *Certify*"
-msgstr ""
+msgstr "*Re-certify*, wenn ihr Schlüssel der des Zertifikats ist; sonst *Certify*"
 
 #: docs/certificates.md
 msgid "The key of the request"
-msgstr ""
+msgstr "Den Schlüssel der Anfrage"
 
 #: docs/certificates.md
 msgid "For a new key, make the pair first (*Create Key Pair*, or [by recipe](1)) and give its public key. The renewal does not call *Re-key Key Pair* itself: that moves the names of the pair, and on some servers deactivates the old key (Cosmian KMS 5.30.0 does), before there is a certificate for the new one."
-msgstr ""
+msgstr "Für einen neuen Schlüssel erzeugen Sie zuerst das Paar (*Create Key Pair*, oder [nach Rezept](1)) und geben dessen öffentlichen Schlüssel an. Die Erneuerung ruft *Re-key Key Pair* nicht selbst auf: Das verschiebt die Namen des Paars und deaktiviert auf manchen Servern den alten Schlüssel (Cosmian KMS 5.30.0 tut es), bevor es ein Zertifikat für den neuen gibt."
 
 #: docs/certificates.md
 msgid "KMIP has no attribute to ask for *Subject Alternative Names* with: the one that has them, *X.509 Certificate Subject*, is set by the server. If the old certificate has them, which any for a web server does, one for a new public key is refused before anything is sent: give a PKCS#10 request, which has them, or the attributes your server reads for it. With *Re-certify* the server copies them."
-msgstr ""
+msgstr "KMIP hat kein Attribut, um *Subject Alternative Names* zu verlangen: Das Attribut, das sie enthält, *X.509 Certificate Subject*, setzt der Server. Hat das alte Zertifikat welche, wie jedes für einen Webserver, wird eines für einen neuen öffentlichen Schlüssel abgelehnt, bevor etwas gesendet wird: Geben Sie eine PKCS#10-Anfrage an, die sie enthält, oder die Attribute, die Ihr Server dafür liest. Mit *Re-certify* kopiert der Server sie."
 
 #: docs/certificates.md
 msgid "What it does, in this order"
-msgstr ""
+msgstr "Was sie tut, in dieser Reihenfolge"
 
 #: docs/certificates.md
 msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again."
-msgstr ""
+msgstr "Sie liest das alte Zertifikat. Gelingt das nicht, bricht sie ab: Niemand könnte sagen, ob das neue richtig ist. Ebenso, wenn sich sein *State* nicht lesen lässt: Es kann *Compromised* sein, und dieser Schlüssel ist nicht wieder zu verwenden."
 
 #: docs/certificates.md
 msgid "It asks the server for the new one. **Until here an error is an error**, and nothing has changed."
-msgstr ""
+msgstr "Sie verlangt vom Server das neue. **Bis hierhin ist ein Fehler ein Fehler**, und nichts hat sich geändert."
 
 #: docs/certificates.md
 msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed) and not ended by then."
-msgstr ""
+msgstr "Sie liest das neue und vergleicht es: dasselbe Subject, mindestens dieselben alternativen Namen, der Schlüssel, für den es sein musste, jetzt gültig (oder sobald `offset` verstrichen ist) und bis dahin nicht abgelaufen."
 
 #: docs/certificates.md
 msgid "It activates it if the server did not, and it does not have to wait (`offset`)."
-msgstr ""
+msgstr "Sie aktiviert es, wenn der Server es nicht getan hat und es nicht warten muss (`offset`)."
 
 #: docs/certificates.md
 msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one."
-msgstr ""
+msgstr "Sie schreibt die Verknüpfungen, die KMIP einem Ersatz gibt (*Replacement Object Link*, *Replaced Object Link*), wenn der Server es nicht getan hat, und verschiebt die Namen des alten auf das neue, damit ein Programm, das das Zertifikat nach Namen sucht, das neue findet."
 
 #: docs/certificates.md
 msgid "It reads both again and says how they were left."
-msgstr ""
+msgstr "Sie liest beide noch einmal und sagt, wie sie zurückgelassen wurden."
 
 #: docs/certificates.md
 msgid "From step 3 on it does not fail: the server has a certificate, and its identifier is what matters. What is not right is in `problems`, and a problem that leaves the new certificate in doubt stops there. Who has the names then depends on the operation:"
-msgstr ""
+msgstr "Ab Schritt 3 schlägt sie nicht mehr fehl: Der Server hat ein Zertifikat, und auf dessen Kennung kommt es an. Was nicht stimmt, steht in `problems`, und ein Problem, das das neue Zertifikat in Zweifel zieht, hält dort an. Wer dann die Namen hat, hängt von der Operation ab:"
 
 #: docs/certificates.md
 msgid "With *Certify*, **the old one**: the names move last, in step 5."
-msgstr ""
+msgstr "Mit *Certify* **das alte**: Die Namen ziehen zuletzt um, in Schritt 5."
 
 #: docs/certificates.md
 msgid "With *Re-certify*, **the new one**. KMIP has the server move the names, write the links and lead the public key to the new certificate in the operation itself (2.1 §6.1.45), before anybody can compare anything. KMIPKit cannot prevent it; the problem says it, and [this is how it is undone](1)."
-msgstr ""
+msgstr "Mit *Re-certify* **das neue**. KMIP lässt den Server die Namen verschieben, die Verknüpfungen schreiben und den öffentlichen Schlüssel zum neuen Zertifikat führen, in der Operation selbst (2.1 §6.1.45), bevor irgendjemand etwas vergleichen kann. KMIPKit kann es nicht verhindern; das Problem sagt es, und [so wird es rückgängig gemacht](1)."
 
 #: docs/certificates.md
 msgid "If a program takes its certificate from the KMS by name, and what the authority issues may differ, renew with *Certify*: a new pair, or a PKCS#10 request of another key."
-msgstr ""
+msgstr "Holt ein Programm sein Zertifikat nach Namen aus dem KMS und kann das, was die Zertifizierungsstelle ausstellt, abweichen, erneuern Sie mit *Certify*: ein neues Paar oder eine PKCS#10-Anfrage eines anderen Schlüssels."
 
 #: docs/certificates.md
 msgid "**The old certificate is neither revoked nor destroyed**, and it is still valid for whoever receives it. Install the new one everywhere, and then revoke the old one."
-msgstr ""
+msgstr "**Das alte Zertifikat wird weder widerrufen noch vernichtet**, und für jeden, der es vorgelegt bekommt, ist es weiterhin gültig. Installieren Sie das neue überall, und widerrufen Sie dann das alte."
 
 #: docs/certificates.md
 msgid "The renewal can be called again. After a cut, or a problem that was put right, the same call goes on with the certificate that was made, and does not ask for another: it finds it by the link of the old one, by that of the public key or by its name (`NAME-renewing`, with the constant `RENEWING_SUFFIX`, which a *Certify* gives it until it takes the name of the old one; if the old one has several names, each is written so before it moves). An old certificate without a name that is renewed for a PKCS#10 request of another key leaves nothing to find it by: see what the server has before you call it again. It does not go on with one that was revoked."
-msgstr ""
+msgstr "Die Erneuerung lässt sich noch einmal aufrufen. Nach einem Abbruch oder einem behobenen Problem macht derselbe Aufruf mit dem Zertifikat weiter, das erzeugt wurde, und verlangt kein weiteres: Er findet es über die Verknüpfung des alten, über die des öffentlichen Schlüssels oder über seinen Namen (`NAME-renewing`, mit der Konstanten `RENEWING_SUFFIX`, den ein *Certify* ihm gibt, bis es den Namen des alten übernimmt; hat das alte mehrere Namen, wird jeder so geschrieben, bevor er umzieht). Ein altes Zertifikat ohne Namen, das mit einer PKCS#10-Anfrage eines anderen Schlüssels erneuert wird, hinterlässt nichts, womit es sich finden ließe: Sehen Sie nach, was der Server hat, bevor Sie sie noch einmal aufrufen. Mit einem, das widerrufen wurde, macht sie nicht weiter."
 
 #: docs/certificates.md
 msgid "What to do with each problem"
-msgstr ""
+msgstr "Was bei jedem Problem zu tun ist"
 
 #: docs/certificates.md
 msgid "Problem"
-msgstr ""
+msgstr "Problem"
 
 #: docs/certificates.md
 msgid "Not as replaced"
-msgstr ""
+msgstr "Nicht wie das ersetzte"
 
 #: docs/certificates.md
 msgid "The new one is for another subject, lacks an alternative name, or is of another key, or no link says of which public key it is; or the server answered with the old one."
-msgstr ""
+msgstr "Das neue ist für ein anderes Subject, ihm fehlt ein alternativer Name, es gehört zu einem anderen Schlüssel, oder keine Verknüpfung sagt, zu welchem öffentlichen Schlüssel es gehört; oder der Server hat mit dem alten geantwortet."
 
 #: docs/certificates.md
 msgid "Do not install it. See what the authority behind the KMS issues, and [undo it](1)."
-msgstr ""
+msgstr "Installieren Sie es nicht. Sehen Sie nach, was die Zertifizierungsstelle hinter dem KMS ausstellt, und [machen Sie es rückgängig](1)."
 
 #: docs/certificates.md
 msgid "Dates"
-msgstr ""
+msgstr "Datumsangaben"
 
 #: docs/certificates.md
 msgid "It has ended already, it is not valid yet, or it does not last longer than the old one: many authorities end a certificate when they end themselves."
-msgstr ""
+msgstr "Es ist schon abgelaufen, es ist noch nicht gültig, oder es gilt nicht länger als das alte: Viele Zertifizierungsstellen lassen ein Zertifikat dann enden, wenn sie selbst enden."
 
 #: docs/certificates.md
 msgid "Look at `not_before` and `not_after`. If it is not valid yet, call it again when it is. If it had ended, or ends before it is *Active*, [undo it](1). If it only ends too soon, the renewal went on."
-msgstr ""
+msgstr "Sehen Sie sich `not_before` und `not_after` an. Ist es noch nicht gültig, rufen Sie sie noch einmal auf, wenn es so weit ist. War es abgelaufen oder läuft es ab, bevor es *Active* ist, [machen Sie es rückgängig](1). Läuft es nur zu früh ab, ging die Erneuerung weiter."
 
 #: docs/certificates.md
 msgid "Not active"
-msgstr ""
+msgstr "Nicht aktiv"
 
 #: docs/certificates.md
 msgid "It could not be activated."
-msgstr ""
+msgstr "Es ließ sich nicht aktivieren."
 
 #: docs/certificates.md
 msgid "Put the cause right and call it again."
-msgstr ""
+msgstr "Beheben Sie die Ursache, und rufen Sie sie noch einmal auf."
 
 #: docs/certificates.md
 msgid "Not linked"
-msgstr ""
+msgstr "Nicht verknüpft"
 
 #: docs/certificates.md
 msgid "A link could not be written, or leads to another certificate; or the server did not link the public key to the new one."
-msgstr ""
+msgstr "Eine Verknüpfung ließ sich nicht schreiben oder führt zu einem anderen Zertifikat; oder der Server hat den öffentlichen Schlüssel nicht mit dem neuen verknüpft."
 
 #: docs/certificates.md
 msgid "If it leads to another, somebody else renewed it too. If it is that of the public key, the new certificate is good and has the names: only who looks for it from the key does not find it. Otherwise, call it again."
-msgstr ""
+msgstr "Führt sie zu einem anderen, hat jemand anderes es auch erneuert. Ist es die des öffentlichen Schlüssels, ist das neue Zertifikat gut und hat die Namen: Nur wer es vom Schlüssel aus sucht, findet es nicht. Rufen Sie sie sonst noch einmal auf."
 
 #: docs/certificates.md
 msgid "Name not moved"
-msgstr ""
+msgstr "Name nicht verschoben"
 
 #: docs/certificates.md
 msgid "The new one does not have the names."
-msgstr ""
+msgstr "Das neue hat die Namen nicht."
 
 #: docs/certificates.md
 msgid "Who looks for it by name still finds the old one: call it again."
-msgstr ""
+msgstr "Wer es nach Namen sucht, findet noch das alte: Rufen Sie sie noch einmal auf."
 
 #: docs/certificates.md
 msgid "Replaced not active"
-msgstr ""
+msgstr "Ersetztes nicht aktiv"
 
 #: docs/certificates.md
 msgid "The server took the old one out of use at once."
-msgstr ""
+msgstr "Der Server hat das alte sofort außer Gebrauch genommen."
 
 #: docs/certificates.md
 msgid "Install the new one now."
-msgstr ""
+msgstr "Installieren Sie das neue jetzt."
 
 #: docs/certificates.md
 msgid "Unread"
-msgstr ""
+msgstr "Nicht gelesen"
 
 #: docs/certificates.md
 msgid "Something could not be read, so it is not known to be right."
-msgstr ""
+msgstr "Etwas ließ sich nicht lesen, es ist also nicht bekannt, ob es stimmt."
 
 #: docs/certificates.md
 msgid "Call it again."
-msgstr ""
+msgstr "Rufen Sie sie noch einmal auf."
 
 #: docs/certificates.md
 msgid "When the new certificate is not to be used"
-msgstr ""
+msgstr "Wenn das neue Zertifikat nicht verwendet werden soll"
 
 #: docs/certificates.md
 msgid "Revoking it is not enough: names are unique in a server, and it has one. With its identifier, `NEW`, and that of the old one, `OLD`, from any of the [languages](1) (the command line has nothing for attributes):"
-msgstr ""
+msgstr "Es zu widerrufen genügt nicht: Namen sind in einem Server eindeutig, und es hat einen. Mit seiner Kennung, `NEW`, und der des alten, `OLD`, aus einer der [Sprachen](1) (die Kommandozeile hat nichts für Attribute):"
 
 #: docs/certificates.md
 msgid "*Delete Attribute* of each *Name* of `NEW`: after a *Certify*, `NAME-renewing`; after a *Re-certify*, those of `OLD`."
-msgstr ""
+msgstr "*Delete Attribute* für jeden *Name* von `NEW`: nach einem *Certify* `NAME-renewing`; nach einem *Re-certify* die von `OLD`."
 
 #: docs/certificates.md
 msgid "After a *Re-certify*, *Add Attribute* of those names to `OLD`: programs that look for it by name find it again."
-msgstr ""
+msgstr "Nach einem *Re-certify* ein *Add Attribute* dieser Namen an `OLD`: Programme, die es nach Namen suchen, finden es wieder."
 
 #: docs/certificates.md
 msgid "*Revoke* `NEW`. From now on the list warns of `OLD` again, by its date."
-msgstr ""
+msgstr "*Revoke* für `NEW`. Von da an warnt die Liste wieder vor `OLD`, nach seinem Datum."
 
 #: docs/certificates.md
 msgid "After a *Re-certify*, *Delete Attribute* of the *Replacement Object Link* of `OLD` (in KMIP 2.x, the *Link* of that type). Until then a renewal of `OLD` is refused, and says this: that link says it was renewed."
-msgstr ""
+msgstr "Nach einem *Re-certify* ein *Delete Attribute* des *Replacement Object Link* von `OLD` (in KMIP 2.x der *Link* dieses Typs). Bis dahin wird eine Erneuerung von `OLD` abgelehnt und sagt dies: Diese Verknüpfung besagt, dass es erneuert wurde."
 
 #: docs/certificates.md
 msgid "Then renew `OLD` again. If you destroy `NEW` and it was for a new public key, the key may keep a *Certificate Link* to it: take that away too, or make another pair. Until then a renewal for that key is refused, and says this."
-msgstr ""
+msgstr "Erneuern Sie `OLD` dann noch einmal. Wenn Sie `NEW` vernichten und es für einen neuen öffentlichen Schlüssel war, kann der Schlüssel einen *Certificate Link* darauf behalten: Entfernen Sie auch den, oder erzeugen Sie ein anderes Paar. Bis dahin wird eine Erneuerung für diesen Schlüssel abgelehnt und sagt dies."
 
 #: docs/certificates.md
 msgid "The dates of the object are not those of the certificate"
-msgstr ""
+msgstr "Die Datumsangaben des Objekts sind nicht die des Zertifikats"
 
 #: docs/certificates.md
 msgid "*Re-certify* without an *Offset* copies the *Activation Date* and the *Deactivation Date* of the old object (KMIP 2.1 §6.1.45): the new certificate would stop being usable in the KMS when the old one did. So if the old object has a *Deactivation Date*, KMIPKit sends an *Offset* of 0, and the server moves both. `offset` with another number says after how many seconds the new one is *Active* in the KMS. An *Activation Date* among the attributes is refused if there is an `offset`, or if the old object has a *Deactivation Date*: give the `offset`. Who receives the certificate looks only at the dates inside it."
-msgstr ""
+msgstr "*Re-certify* ohne *Offset* kopiert das *Activation Date* und das *Deactivation Date* des alten Objekts (KMIP 2.1 §6.1.45): Das neue Zertifikat wäre im KMS dann nicht mehr verwendbar, wenn das alte es nicht mehr ist. Hat das alte Objekt also ein *Deactivation Date*, sendet KMIPKit einen *Offset* von 0, und der Server verschiebt beide. `offset` mit einer anderen Zahl sagt, nach wie vielen Sekunden das neue im KMS *Active* ist. Ein *Activation Date* unter den Attributen wird abgelehnt, wenn es einen `offset` gibt oder das alte Objekt ein *Deactivation Date* hat: Geben Sie den `offset` an. Wer das Zertifikat vorgelegt bekommt, sieht nur auf die Datumsangaben darin."
 
 #: docs/certificates.md
 msgid "A server that cannot renew"
-msgstr ""
+msgstr "Ein Server, der nicht erneuern kann"
 
 #: docs/certificates.md
 msgid "A KMIP server only certifies if it has a certificate authority behind it, and not every one has: of the three below, PQCToday has none, and that of Utimaco ESKM is off until its administrator turns it on. What the reports of [`docs/interop/`](1) say:"
-msgstr ""
+msgstr "Ein KMIP-Server stellt Zertifikate nur aus, wenn er eine Zertifizierungsstelle hinter sich hat, und das hat nicht jeder: Von den drei weiter unten hat PQCToday keine, und die von Utimaco ESKM ist ausgeschaltet, bis der Administrator sie einschaltet. Was die Berichte in [`docs/interop/`](1) sagen:"
 
 #: docs/certificates.md
 msgid "*Certify* for a new public key"
-msgstr ""
+msgstr "*Certify* für einen neuen öffentlichen Schlüssel"
 
 #: docs/certificates.md
 msgid "Yes, of one that is Active or Deactivated, and it deactivates the old certificate at once: install the new one now, as the problem `ReplacedNotActive` says ([D32](1))"
-msgstr ""
+msgstr "Ja, für eines, das Active oder Deactivated ist, und es deaktiviert das alte Zertifikat sofort: Installieren Sie das neue jetzt, wie das Problem `ReplacedNotActive` es sagt ([D32](1))"
 
 #: docs/certificates.md
 msgid "Only with the subject in [a structure of its own](1) (D13), which you give in the attributes. A PKCS#10 request needs among them a link to the private key of the issuer."
-msgstr ""
+msgstr "Nur mit dem Subject in [einer eigenen Struktur](1) (D13), die Sie in den Attributen angeben. Eine PKCS#10-Anfrage braucht darunter eine Verknüpfung zum privaten Schlüssel des Ausstellers."
 
 #: docs/certificates.md
 msgid "Only with the PKCS#10 request again (`--request`), for the same key or another, and with its local authority turned on. Without it: *General Failure*, `StoreCA not enabled`"
-msgstr ""
+msgstr "Nur wieder mit der PKCS#10-Anfrage (`--request`), für denselben Schlüssel oder einen anderen, und mit eingeschalteter lokaler Zertifizierungsstelle. Ohne sie: *General Failure*, `StoreCA not enabled`"
 
 #: docs/certificates.md
 msgid "No: it takes only a PKCS#10 request"
-msgstr ""
+msgstr "Nein: Es nimmt nur eine PKCS#10-Anfrage an"
 
 #: docs/certificates.md
 msgid "PQCToday 0.17.0"
-msgstr ""
+msgstr "PQCToday 0.17.0"
 
 #: docs/certificates.md
 msgid "It gives a certificate inside a structure of another type: every one is not known"
-msgstr ""
+msgstr "Es gibt ein Zertifikat in einer Struktur eines anderen Typs zurück: Jedes ist nicht bekannt"
 
 #: docs/certificates.md
 msgid "The list and the three ways to renew were run on Cosmian KMS and on Utimaco ESKM on 2026-12-23. The row of PQCToday comes from its report. The rows `Certificates:` of [`verifications/`](1) try them on yours, and `kmipkit info` says whether a server has *Re-certify* and *Certify* among its operations."
-msgstr ""
+msgstr "Die Liste und die drei Wege zu erneuern liefen am 2026-12-23 auf Cosmian KMS und auf Utimaco ESKM. Die Zeile von PQCToday stammt aus seinem Bericht. Die Zeilen `Certificates:` von [`verifications/`](1) probieren sie auf Ihrem aus, und `kmipkit info` sagt, ob ein Server *Re-certify* und *Certify* unter seinen Operationen hat."
 
 #: docs/certificates.md
 msgid "Without them the renewal is an error of the server (*Operation Not Supported*), with nothing changed, and the list is as useful as before. The certificate comes from outside then:"
-msgstr ""
+msgstr "Ohne sie ist die Erneuerung ein Fehler des Servers (*Operation Not Supported*), an dem sich nichts geändert hat, und die Liste ist so nützlich wie zuvor. Das Zertifikat kommt dann von außen:"
 
 #: docs/certificates.md
 msgid "Ask your authority for it, with a PKCS#10 request signed by the key. KMIPKit does not write one: with the key in the KMS, use the tool your authority gives for it (one that works through PKCS#11 takes [the module](1))."
-msgstr ""
+msgstr "Verlangen Sie es von Ihrer Zertifizierungsstelle, mit einer PKCS#10-Anfrage, die der Schlüssel signiert hat. KMIPKit schreibt keine: Liegt der Schlüssel im KMS, verwenden Sie das Werkzeug, das Ihre Zertifizierungsstelle dafür bereitstellt (eines, das über PKCS#11 arbeitet, nimmt [das Modul](1))."
 
 #: docs/certificates.md
 msgid "*Register* the new certificate in the KMS, with the link to its public key and another name."
-msgstr ""
+msgstr "*Register* des neuen Zertifikats im KMS, mit der Verknüpfung zu seinem öffentlichen Schlüssel und einem anderen Namen."
 
 #: docs/certificates.md
 msgid "Once it is installed, move the name and revoke the old one."
-msgstr ""
+msgstr "Sobald es installiert ist, verschieben Sie den Namen und widerrufen Sie das alte."
 
 #: docs/certificates.md
 msgid "It does not renew by itself: no thread, no calendar. Call it from a scheduled task, and from one place."
-msgstr ""
+msgstr "Es erneuert nicht von selbst: kein Thread, kein Kalender. Rufen Sie es aus einer geplanten Aufgabe auf, und von einer einzigen Stelle aus."
 
 #: docs/certificates.md
 msgid "It does not install the certificate where it is used, nor check a chain or a revocation list."
-msgstr ""
+msgstr "Es installiert das Zertifikat nicht dort, wo es verwendet wird, und prüft weder eine Kette noch eine Sperrliste."
 
 #: docs/certificates.md
 msgid "It does not speak ACME, EST or SCEP: only KMIP."
-msgstr ""
+msgstr "Es spricht weder ACME noch EST noch SCEP: nur KMIP."
 
 #: docs/certificates.md
 msgid "Why it is like this: [decision 0059](1)."
-msgstr ""
+msgstr "Warum es so ist: [Entscheidung 0059](1)."
 
 #: docs/request-hook.md
 msgid "A client can be given a function, the **request hook**, that sees every request message before it is sent, and says one of three things:"
-msgstr ""
+msgstr "Einem Client lässt sich eine Funktion übergeben, der **Anfrage-Hook**, der jede Anfragenachricht sieht, bevor sie gesendet wird, und eines von drei Dingen sagt:"
 
 #: docs/request-hook.md
 msgid "**send it** as it is;"
-msgstr ""
+msgstr "**senden**, wie sie ist;"
 
 #: docs/request-hook.md
 msgid "**refuse it**, with a reason: the call fails with the kind of error `REFUSED`, and nothing reaches the server;"
-msgstr ""
+msgstr "**ablehnen**, mit einem Grund: Der Aufruf schlägt mit der Fehlerart `REFUSED` fehl, und nichts erreicht den Server;"
 
 #: docs/request-hook.md
 msgid "**fill it**: send it with fields the program did not write, such as the length of a key or the group it goes in."
-msgstr ""
+msgstr "**ergänzen**: mit Feldern senden, die das Programm nicht geschrieben hat, etwa der Länge eines Schlüssels oder der Gruppe, in die er kommt."
 
 #: docs/request-hook.md
 msgid "Nothing is asked by default, and the library sends what the program wrote. The hook is the one point through which every request passes, whatever the call: a single request, a batch, the synchronous or the asynchronous client, every client of a pool. So a rule written there holds for the whole program, and no call can forget it."
-msgstr ""
+msgstr "Standardmäßig wird nichts gefragt, und die Bibliothek sendet, was das Programm geschrieben hat. Der Hook ist die eine Stelle, durch die jede Anfrage geht, was auch immer der Aufruf ist: eine einzelne Anfrage, ein Batch, der synchrone oder der asynchrone Client, jeder Client eines Pools. Eine dort geschriebene Regel gilt also für das ganze Programm, und kein Aufruf kann sie vergessen."
 
 #: docs/request-hook.md
 msgid "**It is a building block, not where policies are written.** A policy of algorithms (only AES, how each key is made) is a file that [`kmipkit-agility`](1) reads and applies through this hook, with no code of the program's, in every language. A program writes a hook of its own for what a policy does not cover: to refuse an operation it must never make, or to measure or log in a way of its own. The examples on these pages write a small rule by hand only to show what a hook can answer."
-msgstr ""
+msgstr "**Er ist ein Baustein, nicht der Ort, an dem Richtlinien geschrieben werden.** Eine Richtlinie für Algorithmen (nur AES, wie jeder Schlüssel erzeugt wird) ist eine Datei, die [`kmipkit-agility`](1) liest und über diesen Hook anwendet, ohne Code des Programms, in jeder Sprache. Einen eigenen Hook schreibt ein Programm für das, was eine Richtlinie nicht abdeckt: um eine Operation abzulehnen, die es nie ausführen darf, oder um auf eigene Weise zu messen oder zu protokollieren. Die Beispiele auf diesen Seiten schreiben eine kleine Regel nur von Hand, um zu zeigen, was ein Hook antworten kann."
 
 #: docs/request-hook.md
 msgid "How each language gives it: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "Wie jede Sprache ihn übergibt: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: docs/request-hook.md
 msgid "What the hook sees"
-msgstr ""
+msgstr "Was der Hook sieht"
 
 #: docs/request-hook.md
 msgid "**The whole request message**, as it will be sent: header and batch items. Rust gives it as a `RequestMessage`, C as the bytes of its TTLV, which `kmip_item_decode` reads, and the bindings as an `Item`."
-msgstr ""
+msgstr "**Die ganze Anfragenachricht**, wie sie gesendet wird: Header und Batch-Elemente. Rust gibt sie als `RequestMessage`, C als die Bytes ihres TTLV, die `kmip_item_decode` liest, und die Bindings als `Item`."
 
 #: docs/request-hook.md
 msgid "**Without the credentials of the header.** The hook decides on what is asked, not on who asks. The message that is sent keeps them. **The rest is there**, with its secrets: the key of a *Register*, the password of a *Create Credential*, the ticket of a *Logout*. A hook does not log a message nor keep it."
-msgstr ""
+msgstr "**Ohne die Zugangsdaten des Headers.** Der Hook entscheidet darüber, was verlangt wird, nicht darüber, wer es verlangt. Die gesendete Nachricht behält sie. **Der Rest ist da**, mit seinen Geheimnissen: der Schlüssel eines *Register*, das Passwort eines *Create Credential*, das Ticket eines *Logout*. Ein Hook protokolliert eine Nachricht nicht und behält sie nicht."
 
 #: docs/request-hook.md
 msgid "**A batch as one message**, once: the hook sees all its requests together, and a refusal fails the whole batch."
-msgstr ""
+msgstr "**Einen Batch als eine Nachricht**, einmal: Der Hook sieht alle seine Anfragen zusammen, und eine Ablehnung lässt den ganzen Batch fehlschlagen."
 
 #: docs/request-hook.md
 msgid "**A message the program encoded itself**, too (`exchange_message` in Rust, `kmip_client_exchange` in C, `exchange` in the others). It is sent as it is, so the hook may only let it go or refuse it: one it would add fields to is refused, and so is one that is not a request message, which it cannot be shown."
-msgstr ""
+msgstr "**Auch eine Nachricht, die das Programm selbst kodiert hat** (`exchange_message` in Rust, `kmip_client_exchange` in C, `exchange` in den anderen). Sie wird gesendet, wie sie ist, der Hook darf sie also nur durchlassen oder ablehnen: Eine, der er Felder hinzufügen würde, wird abgelehnt, ebenso eine, die keine Anfragenachricht ist und ihm daher nicht gezeigt werden kann."
 
 #: docs/request-hook.md
 msgid "**Not the agreement on the KMIP version**: the *Discover Versions* that a client sends while it connects, before it has a hook to ask."
-msgstr ""
+msgstr "**Nicht das Vereinbaren der KMIP-Version**: das *Discover Versions*, das ein Client beim Verbinden sendet, bevor er einen Hook hat, den er fragen könnte."
 
 #: docs/request-hook.md
 msgid "**`preview` and `validate` too.** They show what would be sent, so they show what the hook makes of it; a refusal makes them fail the same way."
-msgstr ""
+msgstr "**Auch `preview` und `validate`.** Sie zeigen, was gesendet würde, also zeigen sie, was der Hook daraus macht; eine Ablehnung lässt sie genauso fehlschlagen."
 
 #: docs/request-hook.md
 msgid "The call fails before anything is written to the connection:"
-msgstr ""
+msgstr "Der Aufruf schlägt fehl, bevor etwas auf die Verbindung geschrieben wird:"
 
 #: docs/request-hook.md
 msgid "Kind of error"
-msgstr ""
+msgstr "Fehlerart"
 
 #: docs/request-hook.md
 msgid "`REFUSED`, number 14 in every language"
-msgstr ""
+msgstr "`REFUSED`, Nummer 14 in jeder Sprache"
 
 #: docs/request-hook.md
 msgid "Origin"
-msgstr ""
+msgstr "Herkunft"
 
 #: docs/request-hook.md
 msgid "Always true: asking again sends nothing either, unless the hook changes its mind"
-msgstr ""
+msgstr "Immer wahr: Auch ein neuer Versuch sendet nichts, es sei denn, der Hook entscheidet dann anders"
 
 #: docs/request-hook.md
 msgid "`KMIPKit: the request was refused before it was sent: ` and the hook's reason"
-msgstr ""
+msgstr "`KMIPKit: the request was refused before it was sent: ` und der Grund des Hooks"
 
 #: docs/request-hook.md
 msgid "The reason is the hook's: say in it what was refused and why, for whoever reads the error."
-msgstr ""
+msgstr "Der Grund kommt vom Hook: Sagen Sie darin, was abgelehnt wurde und warum, für alle, die den Fehler lesen."
 
 #: docs/request-hook.md
 msgid "The hook gives back a request message: the same one with fields added. The library takes only its batch items (the header stays the client's, with its credentials), and checks that they only add to what the program wrote:"
-msgstr ""
+msgstr "Der Hook gibt eine Anfragenachricht zurück: dieselbe mit hinzugefügten Feldern. Die Bibliothek nimmt daraus nur die Batch-Elemente (der Header bleibt der des Clients, mit dessen Zugangsdaten) und prüft, dass sie dem, was das Programm geschrieben hat, nur etwas hinzufügen:"
 
 #: docs/request-hook.md
 msgid "every field the program wrote is still there, with the same value, and in the same order;"
-msgstr ""
+msgstr "jedes Feld, das das Programm geschrieben hat, ist noch da, mit demselben Wert und in derselben Reihenfolge;"
 
 #: docs/request-hook.md
 msgid "new fields may go anywhere between them, inside structures too;"
-msgstr ""
+msgstr "neue Felder dürfen überall dazwischen stehen, auch innerhalb von Strukturen;"
 
 #: docs/request-hook.md
 msgid "a new field never has the tag of one the program wrote in the same structure: a second *Unique Identifier* or *Cryptographic Algorithm*, read by a server that takes the first, would change the program's choice without changing its field. A field the program did not write may be added more than once (two *Names* where it wrote none);"
-msgstr ""
+msgstr "ein neues Feld hat nie das Tag eines Feldes, das das Programm in derselben Struktur geschrieben hat: Ein zweiter *Unique Identifier* oder *Cryptographic Algorithm*, gelesen von einem Server, der den ersten nimmt, würde die Wahl des Programms ändern, ohne sein Feld zu ändern. Ein Feld, das das Programm nicht geschrieben hat, darf mehr als einmal hinzugefügt werden (zwei *Names*, wo es keinen geschrieben hat);"
 
 #: docs/request-hook.md
 msgid "the batch has the same number of items."
-msgstr ""
+msgstr "der Batch hat dieselbe Anzahl von Elementen."
 
 #: docs/request-hook.md
 msgid "A message that changes or takes away anything the program wrote fails the call with `REFUSED`, and is not sent. A field that the KMIP version of the connection does not have fails it with `INVALID_REQUEST`. A rule that wants another value than the program's refuses the request and says so: it never changes the program's choice behind its back."
-msgstr ""
+msgstr "Eine Nachricht, die etwas ändert oder entfernt, was das Programm geschrieben hat, lässt den Aufruf mit `REFUSED` fehlschlagen und wird nicht gesendet. Ein Feld, das die KMIP-Version der Verbindung nicht hat, lässt ihn mit `INVALID_REQUEST` fehlschlagen. Eine Regel, die einen anderen Wert als den des Programms will, lehnt die Anfrage ab und sagt es: Sie ändert die Wahl des Programms nie hinter dessen Rücken."
 
 #: docs/request-hook.md
 msgid "The examples of these pages add an *Object Group* to each *Create*. KMIP 3.0 does not have that attribute, so they are for 2.0 and 2.1: in 3.0 those requests fail. A rule for every new key also looks at *Create Key Pair*, *Register*, *Import*, *Derive Key* and the rest."
-msgstr ""
+msgstr "Die Beispiele dieser Seiten fügen jedem *Create* eine *Object Group* hinzu. KMIP 3.0 hat dieses Attribut nicht, sie sind also für 2.0 und 2.1: In 3.0 schlagen diese Anfragen fehl. Eine Regel für jeden neuen Schlüssel beachtet auch *Create Key Pair*, *Register*, *Import*, *Derive Key* und die übrigen."
 
 #: docs/request-hook.md
 msgid "The [trace](1) shows the message as it was sent, filled."
-msgstr ""
+msgstr "Der [Trace](1) zeigt die Nachricht so, wie sie gesendet wurde, ergänzt."
 
 #: docs/request-hook.md
 msgid "The rules of a hook"
-msgstr ""
+msgstr "Die Regeln für einen Hook"
 
 #: docs/request-hook.md
 msgid "**It runs inside the call**, on the thread that makes it; with a pool, on any of the threads that use the pool, perhaps several at once; with an asynchronous client or pool, on the thread that runs it. It must be quick and must not block: a hook that waits for the network makes every request wait. A policy that comes from somewhere else is fetched apart and kept where the hook reads it."
-msgstr ""
+msgstr "**Er läuft innerhalb des Aufrufs**, auf dem Thread, der ihn macht; mit einem Pool auf jedem der Threads, die den Pool verwenden, vielleicht auf mehreren gleichzeitig; mit einem asynchronen Client oder Pool auf dem Thread, der ihn ausführt. Er muss schnell sein und darf nicht blockieren: Ein Hook, der auf das Netzwerk wartet, lässt jede Anfrage warten. Eine Richtlinie, die von anderswo kommt, wird getrennt geholt und dort aufbewahrt, wo der Hook sie liest."
 
 #: docs/request-hook.md
 msgid "**It must not use the client it was given to**: that client is in the middle of the request."
-msgstr ""
+msgstr "**Er darf den Client nicht verwenden, dem er übergeben wurde**: Dieser Client steckt mitten in der Anfrage."
 
 #: docs/request-hook.md
 msgid "**What it is given lives only during the call**: the message, and in C the verdict. What is to be kept is copied."
-msgstr ""
+msgstr "**Was er bekommt, lebt nur während des Aufrufs**: die Nachricht, und in C das Urteil. Was aufbewahrt werden soll, wird kopiert."
 
 #: docs/request-hook.md
 msgid "**It fails closed.** A hook that fails (an exception; a panic in Rust and Go), answers something that is not a verdict, or refuses with a reason that cannot be read, refuses the request: a request the rule could not judge is not sent. Before 1.5.0 a panic in Rust went on through the call. A program built with `panic = \"abort\"` ends there: nothing can catch a panic in it."
-msgstr ""
+msgstr "**Im Fehlerfall lehnt er ab.** Ein Hook, der fehlschlägt (eine Exception; in Rust und Go eine Panic), etwas antwortet, das kein Urteil ist, oder mit einem Grund ablehnt, der sich nicht lesen lässt, lehnt die Anfrage ab: Eine Anfrage, die die Regel nicht beurteilen konnte, wird nicht gesendet. Vor 1.5.0 ging eine Panic in Rust durch den Aufruf hindurch weiter. Ein Programm, das mit `panic = \"abort\"` gebaut ist, endet dort: Nichts kann eine Panic darin abfangen."
 
 #: docs/request-hook.md
 msgid "**It is set where the client is made**, and every client of a pool made there asks it; or on a client that exists, which then asks the new one from its next request. Setting none stops asking."
-msgstr ""
+msgstr "**Er wird dort gesetzt, wo der Client erzeugt wird**, und jeder Client eines dort erzeugten Pools fragt ihn; oder auf einem bestehenden Client, der ab seiner nächsten Anfrage den neuen fragt. Keinen zu setzen beendet das Fragen."
 
 #: docs/request-hook.md
 msgid "**An asynchronous pool can change it while requests run**, in every language: the requests that take a connection from then on ask the new one. A request already on a connection was judged, or is judged, by the one it had, so none is sent unjudged because of the change. It is how a pool over a transport of the program, which is made without options, is given a hook. The old one is let go once the requests sent before are answered; in C, the program frees what it points to ([when](1))."
-msgstr ""
+msgstr "**Ein asynchroner Pool kann ihn ändern, während Anfragen laufen**, in jeder Sprache: Die Anfragen, die von da an eine Verbindung nehmen, fragen den neuen. Eine Anfrage, die schon auf einer Verbindung ist, wurde von dem beurteilt, den sie hatte, oder wird es noch, durch die Änderung wird also keine unbeurteilt gesendet. So bekommt ein Pool über einen Transport des Programms, der ohne Optionen erzeugt wird, einen Hook. Der alte wird losgelassen, sobald die vorher gesendeten Anfragen beantwortet sind; in C gibt das Programm frei, worauf er zeigt ([wann](1))."
 
 #: docs/envelope.md
 msgid "From 1.1.0 on. Encrypt data in the program, with a key of its own that a key of the KMS protects. The KMS never sees the data, its key never leaves it, and changing that key does not mean encrypting the data again."
-msgstr ""
+msgstr "Ab 1.1.0. Daten im Programm verschlüsseln, mit einem eigenen Schlüssel, den ein Schlüssel des KMS schützt. Das KMS sieht die Daten nie, sein Schlüssel verlässt es nie, und diesen Schlüssel zu wechseln heißt nicht, die Daten noch einmal zu verschlüsseln."
 
 #: docs/envelope.md
 msgid "**Sealing** makes a random *data key* (32 bytes, from OpenSSL), encrypts the data with it here (AES-256-GCM, in segments), and asks the KMS to encrypt the data key with the *KMS key* (one *Encrypt*). The sealed data holds both: the data encrypted, and the data key that only the KMS can open."
-msgstr ""
+msgstr "**Versiegeln** erzeugt einen zufälligen *Datenschlüssel* (32 Bytes, von OpenSSL), verschlüsselt die Daten hier damit (AES-256-GCM, in Segmenten) und bittet das KMS, den Datenschlüssel mit dem *KMS-Schlüssel* zu verschlüsseln (ein *Encrypt*). Die versiegelten Daten enthalten beides: die verschlüsselten Daten und den Datenschlüssel, den nur das KMS öffnen kann."
 
 #: docs/envelope.md
 msgid "**Opening** asks the KMS to decrypt the data key (one *Decrypt*) and decrypts the data here."
-msgstr ""
+msgstr "**Öffnen** bittet das KMS, den Datenschlüssel zu entschlüsseln (ein *Decrypt*), und entschlüsselt die Daten hier."
 
 #: docs/envelope.md
 msgid "**The context** is bytes of yours, such as `table=users;column=iban;id=42`, that are not stored and must be the same to open. Sealed data copied to another row, column or file does not open there."
-msgstr ""
+msgstr "**Der Kontext** sind Bytes von Ihnen, etwa `table=users;column=iban;id=42`, die nicht gespeichert werden und beim Öffnen dieselben sein müssen. Versiegelte Daten, die in eine andere Zeile, Spalte oder Datei kopiert wurden, lassen sich dort nicht öffnen."
 
 #: docs/envelope.md
 msgid "The format of what is sealed, and its cryptography, are in [envelope/format.md](1); why it is made so, in [decision 0043](2)."
-msgstr ""
+msgstr "Das Format dessen, was versiegelt wird, und seine Kryptografie stehen in [envelope/format.md](1); warum es so gebaut ist, in [Entscheidung 0043](2)."
 
 #: docs/envelope.md
 msgid "When to use it, and when not"
-msgstr ""
+msgstr "Wann er zu verwenden ist und wann nicht"
 
 #: docs/envelope.md
 msgid "Use it for"
-msgstr ""
+msgstr "Verwenden für"
 
 #: docs/envelope.md
 msgid "Rather not for"
-msgstr ""
+msgstr "Eher nicht für"
 
 #: docs/envelope.md
 msgid "Fields of a database: an IBAN, a document number, a column of personal data."
-msgstr ""
+msgstr "Felder einer Datenbank: eine IBAN, eine Ausweisnummer, eine Spalte mit personenbezogenen Daten."
 
 #: docs/envelope.md
 msgid "A few bytes that the KMS can encrypt itself, if a call per value is acceptable: *Encrypt* with the KMS key is simpler ([the operation](1))."
-msgstr ""
+msgstr "Einige Bytes, die das KMS selbst verschlüsseln kann, wenn ein Aufruf je Wert vertretbar ist: *Encrypt* mit dem KMS-Schlüssel ist einfacher ([die Operation](1))."
 
 #: docs/envelope.md
 msgid "Files, backups, exports, of any size: the KMS sees 32 bytes per file."
-msgstr ""
+msgstr "Dateien, Backups, Exporte jeder Größe: Das KMS sieht 32 Bytes je Datei."
 
 #: docs/envelope.md
 msgid "Data that must be searched or sorted while encrypted: it is opaque. Only an exact value can be found, with [a second column](1)."
-msgstr ""
+msgstr "Daten, die verschlüsselt durchsucht oder sortiert werden müssen: Sie sind undurchsichtig. Nur ein exakter Wert lässt sich finden, mit [einer zweiten Spalte](1)."
 
 #: docs/envelope.md
 msgid "Many messages at a rate the KMS would not take one by one (with [reuse](1))."
-msgstr ""
+msgstr "Viele Nachrichten in einem Tempo, das das KMS einzeln nicht verkraften würde (mit [Wiederverwendung](1))."
 
 #: docs/envelope.md
 msgid "Keys of a protocol (TLS, signatures): those are the KMS's keys, not data."
-msgstr ""
+msgstr "Schlüssel eines Protokolls (TLS, Signaturen): Das sind die Schlüssel des KMS, keine Daten."
 
 #: docs/envelope.md
 msgid "Rotating the KMS key without touching the data ([rewrap](1))."
-msgstr ""
+msgstr "Den KMS-Schlüssel rotieren, ohne die Daten anzufassen ([neu verpacken](1))."
 
 #: docs/envelope.md
 msgid "Data another program must open without KMIPKit: the format is KMIPKit's own, documented, but no other tool reads it today."
-msgstr ""
+msgstr "Daten, die ein anderes Programm ohne KMIPKit öffnen muss: Das Format ist das eigene von KMIPKit, dokumentiert, aber kein anderes Werkzeug liest es heute."
 
 #: docs/envelope.md
 msgid "The KMS key is an AES key, *Active*, whose *Cryptographic Usage Mask* has *Encrypt* and *Decrypt*, on a server that does AES-GCM with additional data ([which servers](1))."
-msgstr ""
+msgstr "Der KMS-Schlüssel ist ein AES-Schlüssel, *Active*, dessen *Cryptographic Usage Mask* *Encrypt* und *Decrypt* enthält, auf einem Server, der AES-GCM mit zusätzlichen Daten beherrscht ([welche Server](1))."
 
 #: docs/envelope.md
 msgid "The simplest example"
-msgstr ""
+msgstr "Das einfachste Beispiel"
 
 #: docs/envelope.md
 msgid "Seal a field and open it, in each language. The client is a connected client (or one taken from a pool), and `key` the *Unique Identifier* of the KMS key."
-msgstr ""
+msgstr "Ein Feld versiegeln und öffnen, in jeder Sprache. Der Client ist ein verbundener Client (oder einer aus einem Pool), und `key` der *Unique Identifier* des KMS-Schlüssels."
 
 #: docs/envelope.md
 msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the envelope the identifier as the server gave it. The sealed data keeps only its text, so the program that opens it says the kind: with the key of the envelope, or with each older key that it accepts. An envelope that accepts any key takes the kind of its own."
-msgstr ""
+msgstr "Ein Server mit KMIP 3.0 kann seine Schlüssel mit einer *Reference* benennen und nichts anderes zurücknehmen: Geben Sie dem Envelope die Kennung so, wie der Server sie vergeben hat. Die versiegelten Daten behalten nur ihren Text, deshalb sagt das Programm, das sie öffnet, die Art dazu: mit dem Schlüssel des Envelopes oder mit jedem älteren Schlüssel, den es akzeptiert. Ein Envelope, der jeden Schlüssel akzeptiert, nimmt die Art seines eigenen."
 
 #: docs/envelope.md
 msgid "Rust ([`envelope.rs`](1)):"
-msgstr ""
+msgstr "Rust ([`envelope.rs`](1)):"
 
 #: docs/envelope.md
 msgid "C ([`envelope.c`](1)):"
-msgstr ""
+msgstr "C ([`envelope.c`](1)):"
 
 #: docs/envelope.md
 msgid "Java ([`EnvelopeExample.java`](1)):"
-msgstr ""
+msgstr "Java ([`EnvelopeExample.java`](1)):"
 
 #: docs/envelope.md
 msgid "C# ([`EnvelopeExample.cs`](1)):"
-msgstr ""
+msgstr "C# ([`EnvelopeExample.cs`](1)):"
 
 #: docs/envelope.md
 msgid "C++ ([`envelope.cpp`](1)):"
-msgstr ""
+msgstr "C++ ([`envelope.cpp`](1)):"
 
 #: docs/envelope.md
 msgid "Python ([`envelope.py`](1)):"
-msgstr ""
+msgstr "Python ([`envelope.py`](1)):"
 
 #: docs/envelope.md
 msgid "Go ([`envelope`](1)):"
-msgstr ""
+msgstr "Go ([`envelope`](1)):"
 
 #: docs/envelope.md
 msgid "Node.js ([`envelope.ts`](1)):"
-msgstr ""
+msgstr "Node.js ([`envelope.ts`](1)):"
 
 #: docs/envelope.md
 msgid "Every language goes through the C library: the cryptography is written once, in Rust. Each language's page: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "Jede Sprache geht über die C-Bibliothek: Die Kryptografie ist einmal geschrieben, in Rust. Die Seite jeder Sprache: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: docs/envelope.md
 msgid "It is **synchronous only**, in every language but Node.js, where every call gives a promise: the asynchronous clients have no envelope in this version. With a pool, take a client from it for each call; one envelope serves many threads at once."
-msgstr ""
+msgstr "Er ist **nur synchron**, in jeder Sprache außer Node.js, wo jeder Aufruf ein Promise zurückgibt: Die asynchronen Clients haben in dieser Version keinen Envelope. Nehmen Sie mit einem Pool für jeden Aufruf einen Client daraus; ein Envelope bedient viele Threads gleichzeitig."
 
 #: docs/envelope.md
 msgid "Fields of a database"
-msgstr ""
+msgstr "Felder einer Datenbank"
 
 #: docs/envelope.md
 msgid "Seal each value with a context that names where it lives, and store the sealed bytes (a `BYTEA`, a `VARBINARY`, base64 in a text column). A value of up to 64 KiB takes one segment: the sealed bytes are the value plus 16 bytes of tag (28 bytes with [suite 2](1)), plus a header of 179 bytes when the key's identifier is a UUID (76 fixed; then the method, and the key's identifier, IV, tag and data key encrypted by the KMS, each with its length)."
-msgstr ""
+msgstr "Versiegeln Sie jeden Wert mit einem Kontext, der nennt, wo er steht, und speichern Sie die versiegelten Bytes (ein `BYTEA`, ein `VARBINARY`, Base64 in einer Textspalte). Ein Wert bis 64 KiB braucht ein Segment: Die versiegelten Bytes sind der Wert plus 16 Bytes Tag (28 Bytes mit [Suite 2](1)), dazu ein Header von 179 Bytes, wenn die Kennung des Schlüssels eine UUID ist (76 feste; dann die Methode sowie die Kennung des Schlüssels, IV, Tag und der vom KMS verschlüsselte Datenschlüssel, jeweils mit ihrer Länge)."
 
 #: docs/envelope.md
 msgid "**The context**: the table, the column and the row's own key (`users.iban.42`). A value copied to another row does not open there. Do not put in it what changes (a version, a date): the same context is needed to open."
-msgstr ""
+msgstr "**Der Kontext**: die Tabelle, die Spalte und der eigene Schlüssel der Zeile (`users.iban.42`). Ein Wert, der in eine andere Zeile kopiert wurde, lässt sich dort nicht öffnen. Setzen Sie nichts hinein, was sich ändert (eine Version, ein Datum): Zum Öffnen wird derselbe Kontext benötigt."
 
 #: docs/envelope.md
 msgid "**One call to the KMS per value**, to seal and to open. For many values at once, [reuse and cache](1) cut that, at a cost."
