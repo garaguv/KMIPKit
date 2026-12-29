@@ -443,7 +443,7 @@ msgstr "対象範囲に含まれるもの"
 
 #: docs/evaluating/adoption.md
 msgid "A KMIP **client**"
-msgstr "KMIP の**クライアント**"
+msgstr "KMIP の **クライアント**"
 
 #: docs/evaluating/adoption.md
 msgid "Every client-to-server operation of the specification, and answering every server-to-client one."
@@ -495,7 +495,7 @@ msgstr "対象範囲に含まれないもの"
 
 #: docs/evaluating/adoption.md
 msgid "A KMIP **server**, a proxy, a gateway"
-msgstr "KMIP の**サーバー**、プロキシ、ゲートウェイ"
+msgstr "KMIP の **サーバー**、プロキシ、ゲートウェイ"
 
 #: docs/evaluating/adoption.md
 msgid "The repository has a small server for its own tests. It is not a product."
@@ -627,11 +627,11 @@ msgstr "**1 つの形。** どの操作も、その操作に必要なものを�
 
 #: docs/evaluating/adoption.md
 msgid "**One page to start** in each language, from a program that runs, and a program per task to copy from (connecting, the life of a key, encrypting, signing, wrapping, certificates, pools, diagnostics): [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr "各言語に、動作するプログラムから始まる、**最初に読む 1 ページ**と、コピーして使える作業ごとのプログラム（接続、鍵のライフサイクル、暗号化、署名、ラップ、証明書、プール、診断）があります: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
+msgstr "各言語に、動作するプログラムから始まる、**最初に読む 1 ページ** と、コピーして使える作業ごとのプログラム（接続、鍵のライフサイクル、暗号化、署名、ラップ、証明書、プール、診断）があります: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
 
 #: docs/evaluating/adoption.md
 msgid "**KMIP itself** is the larger part of what there is to learn: what an object's state allows, which attributes a server sets. [What KMIP is](1) and the [glossary](2) are the start; the rest is your server's documentation, and what it really does can be measured ([`verifications/`](3))."
-msgstr "学ぶことの大部分は **KMIP 自体**です。オブジェクトの状態によって何が許されるか、サーバーがどの属性を設定するかなどです。[KMIP とは何か](1)と[用語集](2)から始めてください。残りはサーバーのドキュメントにあり、サーバーが実際に何をするかは測定できます（[`verifications/`](3)）。"
+msgstr "学ぶことの大部分は **KMIP 自体** です。オブジェクトの状態によって何が許されるか、サーバーがどの属性を設定するかなどです。[KMIP とは何か](1)と[用語集](2)から始めてください。残りはサーバーのドキュメントにあり、サーバーが実際に何をするかは測定できます（[`verifications/`](3)）。"
 
 #: docs/evaluating/adoption.md
 msgid "**When something fails**, the error has a kind, and usually a hint that says what to check ([diagnostics.md](1))."
@@ -947,11 +947,11 @@ msgstr "この 2 つは別のプログラムで、ほかのどのパッケージ
 
 #: docs/evaluating/licensing.md
 msgid "**The [Terraform provider](1)** is built with HashiCorp's modules for providers (`terraform-plugin-framework`, `terraform-plugin-go` and what they bring). HashiCorp's own, all but `go-hclog` (MIT), are under the Mozilla Public License 2.0, a copyleft licence that covers their files; they are used unchanged. All the modules are in `bindings/go-terraform/go.mod` and in the SBOM of the release. Its section 3.2 asks who gives the program to say where the source of those files is: `LICENSE-third-party.txt`, in the zip of each platform after 1.3.0, has the licence of every Go module and the address of its source."
-msgstr "**[Terraform プロバイダー](1)**は、HashiCorp のプロバイダー用モジュール（`terraform-plugin-framework`、`terraform-plugin-go` と、それらが持ち込むもの）を使ってビルドします。HashiCorp 自身のものは、`go-hclog`（MIT）を除き、Mozilla Public License 2.0 の下にあります。これは、そのファイルを対象とするコピーレフトのライセンスです。変更せずに使っています。すべてのモジュールは、`bindings/go-terraform/go.mod` とリリースの SBOM にあります。第 3.2 条は、プログラムを渡す人に、それらのファイルのソースがどこにあるかを示すよう求めています。1.3.0 より後の各プラットフォームの zip にある `LICENSE-third-party.txt` に、すべての Go モジュールのライセンスと、そのソースのアドレスがあります。"
+msgstr "**[Terraform プロバイダー](1)** は、HashiCorp のプロバイダー用モジュール（`terraform-plugin-framework`、`terraform-plugin-go` と、それらが持ち込むもの）を使ってビルドします。HashiCorp 自身のものは、`go-hclog`（MIT）を除き、Mozilla Public License 2.0 の下にあります。これは、そのファイルを対象とするコピーレフトのライセンスです。変更せずに使っています。すべてのモジュールは、`bindings/go-terraform/go.mod` とリリースの SBOM にあります。第 3.2 条は、プログラムを渡す人に、それらのファイルのソースがどこにあるかを示すよう求めています。1.3.0 より後の各プラットフォームの zip にある `LICENSE-third-party.txt` に、すべての Go モジュールのライセンスと、そのソースのアドレスがあります。"
 
 #: docs/evaluating/licensing.md
 msgid "**The [image for Kubernetes](1)** has some two hundred crates under the licences `deny.toml` allows; their texts are in the image, in `LICENSE-third-party.txt`."
-msgstr "**[Kubernetes 用のイメージ](1)**には、`deny.toml` が許可するライセンスの下にあるクレートが、約 200 個入っています。その本文は、イメージの中の `LICENSE-third-party.txt` にあります。"
+msgstr "**[Kubernetes 用のイメージ](1)** には、`deny.toml` が許可するライセンスの下にあるクレートが、約 200 個入っています。その本文は、イメージの中の `LICENSE-third-party.txt` にあります。"
 
 #: docs/evaluating/licensing.md
 msgid "What is in the repository that is not KMIPKit's"
@@ -1207,315 +1207,315 @@ msgstr "**ブランチの名前はモデルの一部です。** プルリクエ�
 
 #: docs/evaluating/governance.md
 msgid "**Who reviews what** is in [`.github/CODEOWNERS`](1): one person today, written per area (the library, C, each binding but that of Node.js, the tables, the workflows) so that another can take one on."
-msgstr ""
+msgstr "**誰が何をレビューするか** は、[`.github/CODEOWNERS`](1) にあります。今日は 1 人ですが、別の人が引き受けられるように、領域ごと（ライブラリ、C、Node.js を除く各バインディング、テーブル、ワークフロー）に書いてあります。"
 
 #: docs/evaluating/governance.md
 msgid "**Contributors sign off** every commit (the [Developer Certificate of Origin](1), checked by CI); there is no contributor licence agreement. Everyone who takes part follows the [code of conduct](2) (the Contributor Covenant 2.1), reported privately through the repository's private reporting."
-msgstr ""
+msgstr "**コントリビューターは、すべてのコミットにサインオフを付けます**（[Developer Certificate of Origin](1)、CI が検査します）。コントリビューターライセンス契約はありません。参加する全員が[行動規範](2)（Contributor Covenant 2.1）に従います。違反は、リポジトリの非公開の報告機能で、非公開で報告します。"
 
 #: docs/evaluating/governance.md
 msgid "**The checks are many**, and they are the same for everyone: formatting, Clippy with warnings as errors, the tests on three systems, generated code compared with its sources, the dependency policy, the fuzzers, static analysis ([testing.md](1), [security](2))."
-msgstr ""
+msgstr "**検査は多く**、全員に同じものです。書式、警告をエラーとする Clippy、3 つのシステムでのテスト、生成されたコードと生成元の比較、依存関係のポリシー、ファザー、静的解析です（[testing.md](1)、[セキュリティ](2)）。"
 
 #: docs/evaluating/governance.md
 msgid "**Contributions** are welcome as pull requests; [CONTRIBUTING.md](1) has the rules."
-msgstr ""
+msgstr "**コントリビューション** は、プルリクエストで歓迎します。規則は [CONTRIBUTING.md](1) にあります。"
 
 #: docs/evaluating/governance.md
 msgid "How decisions are recorded"
-msgstr ""
+msgstr "決定の記録方法"
 
 #: docs/evaluating/governance.md
 msgid "Every decision that shapes the library has a record in [`docs/decisions/`](1): the context, what was decided and what follows from it; [the index](2) lists them. A record is never rewritten to change a decision: a new one supersedes it and both stay, so the history of why is in the repository, not in someone's head."
-msgstr ""
+msgstr "ライブラリを形作るすべての決定は、[`docs/decisions/`](1) に記録があります。背景、何を決めたか、それによって何が生じるかを書いています。一覧は[索引](2)にあります。決定を変えるために記録を書き直すことは決してありません。新しい記録が古い記録に取って代わり、両方が残ります。そのため、理由の履歴は、誰かの頭の中ではなく、リポジトリにあります。"
 
 #: docs/evaluating/governance.md
 msgid "Decisions about one server are recorded apart: each difference found between a server and the standard, with the evidence and what was done about it, in [`docs/interop/`](1), and each piece of code written for one server is marked where it is ([interop.md](2))."
-msgstr ""
+msgstr "1 つのサーバーについての決定は、別に記録します。サーバーと標準の間に見つかったそれぞれの違いは、根拠と対処とともに [`docs/interop/`](1) にあります。1 つのサーバーのために書いたコードには、その場所に印を付けています（[interop.md](2)）。"
 
 #: docs/evaluating/governance.md
 msgid "Releases and versions"
-msgstr ""
+msgstr "リリースとバージョン"
 
 #: docs/evaluating/governance.md
 msgid "What exists today ([versions and releases](1) has all of it; the reasons are in [decision 0021](2)):"
-msgstr ""
+msgstr "今日あるものです（すべては[バージョンとリリース](1)に、理由は[決定 0021](2) にあります）。"
 
 #: docs/evaluating/governance.md
 msgid "One per package, each with its own tag: the Rust crate (`rust-vX.Y.Z`), the C library `kmipkit_c` (`c-vX.Y.Z`), Java (`java-vX.Y.Z`), C# (`csharp-vX.Y.Z`), C++ (`cpp-vX.Y.Z`), Python (`python-vX.Y.Z`), the Go module (`bindings/go/vX.Y.Z`), the profile probe (`probe-vX.Y.Z`) and crypto-agility in each language (`rust-agility-vX.Y.Z` and so on); [the whole list](1). Semantic Versioning, by compatibility."
-msgstr ""
+msgstr "パッケージごとに 1 つあり、それぞれに独自のタグがあります: Rust のクレート（`rust-vX.Y.Z`）、C ライブラリ `kmipkit_c`（`c-vX.Y.Z`）、Java（`java-vX.Y.Z`）、C#（`csharp-vX.Y.Z`）、C++（`cpp-vX.Y.Z`）、Python（`python-vX.Y.Z`）、Go モジュール（`bindings/go/vX.Y.Z`）、プロファイルプローブ（`probe-vX.Y.Z`）、各言語のクリプトアジリティ（`rust-agility-vX.Y.Z` など）。[全体の一覧](1)。互換性に基づくセマンティックバージョニングです。"
 
 #: docs/evaluating/governance.md
 msgid "The C library's binary interface"
-msgstr ""
+msgstr "C ライブラリのバイナリインターフェイス"
 
 #: docs/evaluating/governance.md
 msgid "An ABI number of its own, `2` from 1.5.0 on and `1` before (`KMIP_ABI_VERSION`, `kmip_abi_version()`). It changes only when a program built against an older header could no longer use the library; CI checks it, and every binding refuses a library of another ABI."
-msgstr ""
+msgstr "独自の ABI 番号があり、1.5.0 以降は `2`、それより前は `1` です（`KMIP_ABI_VERSION`、`kmip_abi_version()`）。古いヘッダーでビルドしたプログラムがライブラリを使えなくなる場合にだけ変わります。CI が検査し、どのバインディングも、別の ABI のライブラリを拒否します。"
 
 #: docs/evaluating/governance.md
 msgid "Tags and releases"
-msgstr ""
+msgstr "タグとリリース"
 
 #: docs/evaluating/governance.md
 msgid "1.5.1, of all but the plugins of the editors; before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](1), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted."
-msgstr ""
+msgstr "1.5.1 は、エディターのプラグインを除くすべてのパッケージです。その前は、全パッケージの 1.5.0、その大半の 1.4.0、1.3.0、1.2.0、1.1.0、最初の 15 パッケージの 1.0.0、Rust、C、Java、Python、Go の 0.1.0 から 0.4.0、プロファイルプローブの 0.1.0 と 0.2.0 です。リリースは、すべての検査に合格した、`main` または `release/` か `hotfix/` ブランチのコミットから、ワークフロー [`release.yml`](1) がビルドします。各パッケージの最初のリリースは手作業で開始し、以後は自動で始まります。リリースのタグは保護されていて、移動も削除も決してされません。"
 
 #: docs/evaluating/governance.md
 msgid "What a release has"
-msgstr ""
+msgstr "リリースに含まれるもの"
 
 #: docs/evaluating/governance.md
 msgid "From KMIPKit 1.4.0 on, the files of every package in [one release](1); before, a release for each package. Checksums, an SBOM (the two editor plugins, after 1.2.0) and a build provenance attestation of each file ([what a release contains](2))."
-msgstr ""
+msgstr "KMIPKit 1.4.0 以降は、全パッケージのファイルが [1 つのリリース](1)にあります。それより前は、パッケージごとに 1 つのリリースです。チェックサム、SBOM（2 つのエディタープラグインでは 1.2.0 より後）、各ファイルのビルド来歴のアテステーションがあります（[リリースに含まれるもの](2)）。"
 
 #: docs/evaluating/governance.md
 msgid "Published packages"
-msgstr ""
+msgstr "公開しているパッケージ"
 
 #: docs/evaluating/governance.md
 msgid "The crate `kmipkit` on crates.io, `io.github.kmipkit:kmipkit` on Maven Central, `kmipkit` on PyPI, `KmipKit` on NuGet, and crypto-agility next to each, published with each release by the release workflow after the maintainer approved each job; `kmipkit` and `kmipkit-agility` on npm, whose first version, 1.3.0, was published by hand; the image for Kubernetes on `ghcr.io`; the Go module is fetched by its tag; the C library, the sources of the C++ binding, the Terraform provider, the PKCS#11 module and the plugins of the editors are the files of their GitHub releases ([registries](1))."
-msgstr ""
+msgstr "crates.io のクレート `kmipkit`、Maven Central の `io.github.kmipkit:kmipkit`、PyPI の `kmipkit`、NuGet の `KmipKit` と、それぞれに並ぶクリプトアジリティです。リリースごとに、メンテナーが各ジョブを承認した後、リリースのワークフローが公開します。npm の `kmipkit` と `kmipkit-agility` は、最初のバージョンである 1.3.0 を手作業で公開しました。Kubernetes 用のイメージは `ghcr.io` にあります。Go モジュールは、タグで取得します。C ライブラリ、C++ バインディングのソース、Terraform プロバイダー、PKCS#11 モジュール、エディターのプラグインは、GitHub のリリースのファイルです（[レジストリ](1)）。"
 
 #: docs/evaluating/governance.md
 msgid "One per package, `CHANGELOG.md` next to its version: a section per release, and what is not released yet under *Unreleased*."
-msgstr ""
+msgstr "パッケージごとに 1 つ、バージョンの隣に `CHANGELOG.md` があります。リリースごとに節があり、まだリリースしていないものは *Unreleased* の下にあります。"
 
 #: docs/evaluating/governance.md
 msgid "Branches"
-msgstr ""
+msgstr "ブランチ"
 
 #: docs/evaluating/governance.md
 msgid "`main`. A release can be stabilised on a branch `release/<package>-X.Y.Z` (one package) or `release/<name>` (several), and a published version fixed on `hotfix/<package>-X.Y.Z`, cut from its tag; all are kept and protected ([branching](1)). Changes come on `feature/`, `fix/`, `doc/` and `chore/` branches. No long-term-support branch: an older line is fixed, when it is, from its tag."
-msgstr ""
+msgstr "`main` です。リリースはブランチ `release/<package>-X.Y.Z`（1 つのパッケージ）または `release/<name>`（複数）で安定させることができ、公開済みのバージョンは、そのタグから作った `hotfix/<package>-X.Y.Z` で修正できます。どれも残され、保護されます（[ブランチ運用](1)）。変更は、`feature/`、`fix/`、`doc/`、`chore/` ブランチから入ります。長期サポートのブランチはありません。古い系列を修正する場合は、そのタグから行います。"
 
 #: docs/evaluating/governance.md
 msgid "Release process"
-msgstr ""
+msgstr "リリースの手順"
 
 #: docs/evaluating/governance.md
 msgid "Written: [making a release](1)."
-msgstr ""
+msgstr "文書があります: [リリースの作り方](1)。"
 
 #: docs/evaluating/governance.md
 msgid "If you evaluate or use a release, record its version; if you use a commit between releases, record the commit you built ([how](1))."
-msgstr ""
+msgstr "リリースを評価または使用する場合は、そのバージョンを記録してください。リリースの間のコミットを使う場合は、ビルドしたコミットを記録してください（[方法](1)）。"
 
 #: docs/evaluating/governance.md
 msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language, but for 1.5.0, the one exception ([releases](1)); what is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
-msgstr ""
+msgstr "1.0.0 以降、どの言語でも、プログラムを壊すのは MAJOR リリースだけです。唯一の例外は 1.5.0 です（[リリース](1)）。非推奨になったものは、取り除く 1 つ前の MINOR で知らせます。2 つのリリースの間では、`main` のインターフェイスは、コミットごとに変わることがあります。決して変わらないもの、または機械が検査するもの:"
 
 #: docs/evaluating/governance.md
 msgid "The promise"
-msgstr ""
+msgstr "約束"
 
 #: docs/evaluating/governance.md
 msgid "Where it is written"
-msgstr ""
+msgstr "どこに書かれているか"
 
 #: docs/evaluating/governance.md
 msgid "The number of each kind of error (`ErrorKind`, the statuses of C and of every binding)"
-msgstr ""
+msgstr "エラーの各種類の番号（`ErrorKind`、C とすべてのバインディングのステータス）"
 
 #: docs/evaluating/governance.md
 msgid "Never changes, never reused; a new kind gets the next number."
-msgstr ""
+msgstr "決して変わらず、決して再利用されません。新しい種類には、次の番号を付けます。"
 
 #: docs/evaluating/governance.md
 msgid "[Decision 0018](1); a test holds the list."
-msgstr ""
+msgstr "[決定 0018](1)。テストが一覧を保持しています。"
 
 #: docs/evaluating/governance.md
 msgid "The names of KMIP's things"
-msgstr ""
+msgstr "KMIP のものの名前"
 
 #: docs/evaluating/governance.md
 msgid "They are the specification's, generated from its tables. They change only if the specification does."
-msgstr ""
+msgstr "仕様のもので、そのテーブルから生成します。変わるのは、仕様が変わる場合だけです。"
 
 #: docs/evaluating/governance.md
 msgid "What is sent on the wire by default"
-msgstr ""
+msgstr "デフォルトで通信に送られるもの"
 
 #: docs/evaluating/governance.md
 msgid "What KMIP says. Anything a particular server needs is an option that is off by default, never a change of the default."
-msgstr ""
+msgstr "KMIP が定めるものです。特定のサーバーが必要とするものは、デフォルトで無効のオプションです。デフォルトを変えることは決してありません。"
 
 #: docs/evaluating/governance.md
 msgid "[Decision 0013](1)"
-msgstr ""
+msgstr "[決定 0013](1)"
 
 #: docs/evaluating/governance.md
 msgid "The C ABI, from the first release on"
-msgstr ""
+msgstr "C ABI（最初のリリース以降）"
 
 #: docs/evaluating/governance.md
 msgid "Numbers of statuses and constants never change; a structure only grows at its end; a function keeps its signature."
-msgstr ""
+msgstr "ステータスと定数の番号は決して変わりません。構造体は、末尾にだけ追加されます。関数のシグネチャは変わりません。"
 
 #: docs/evaluating/governance.md
 msgid "The ABI number of the C library"
-msgstr ""
+msgstr "C ライブラリの ABI 番号"
 
 #: docs/evaluating/governance.md
 msgid "Changes only when a program built against an older header could no longer use the library. `cargo xtask ffi --since <old abi.txt>` fails a break under the same number, and the release workflow runs it against the last C release; every binding refuses a library of another ABI."
-msgstr ""
+msgstr "古いヘッダーでビルドしたプログラムがライブラリを使えなくなる場合にだけ変わります。`cargo xtask ffi --since <old abi.txt>` は、同じ番号のままの破壊的変更を失敗とし、リリースのワークフローは、最後の C のリリースに対してこれを実行します。どのバインディングも、別の ABI のライブラリを拒否します。"
 
 #: docs/evaluating/governance.md
 msgid "[Releases](1); [decision 0021](2)"
-msgstr ""
+msgstr "[リリース](1)、[決定 0021](2)"
 
 #: docs/evaluating/governance.md
 msgid "1.94, built on every change."
-msgstr ""
+msgstr "1.94。変更のたびにビルドしています。"
 
 #: docs/evaluating/governance.md
 msgid "`rust-version` in `Cargo.toml`; `msrv` in `ci.yml`"
-msgstr ""
+msgstr "`Cargo.toml` の `rust-version`、`ci.yml` の `msrv`"
 
 #: docs/evaluating/governance.md
 msgid "What is not promised: that a program written for 0.x builds with 1.0.0 (each guide says what changed); when the minimum Rust, Java, .NET, C++, Python, Go or Node.js version may be raised; anything about KMIP 3.0 beyond following the standard, which is itself still a draft. What each language's guide says about its own interface is under \"Stability\" there: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "約束していないもの: 0.x のために書いたプログラムが 1.0.0 でビルドできること（何が変わったかは各ガイドにあります）。Rust、Java、.NET、C++、Python、Go、Node.js の最小バージョンをいつ引き上げるか。まだドラフトである標準に従うことを除く、KMIP 3.0 についてのすべて。各言語のインターフェイスについては、それぞれのガイドの「安定性」にあります: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
 
 #: docs/evaluating/governance.md
 msgid "Support"
-msgstr ""
+msgstr "サポート"
 
 #: docs/evaluating/governance.md
 msgid "**Questions and bugs:** the issue tracker of the repository on GitHub. The maintainer answers when he can."
-msgstr ""
+msgstr "**質問とバグ:** GitHub のリポジトリのイシュートラッカーへ。メンテナーが、可能なときに答えます。"
 
 #: docs/evaluating/governance.md
 msgid "**Vulnerabilities:** privately, see [`SECURITY.md`](1)."
-msgstr ""
+msgstr "**脆弱性:** 非公開で。[`SECURITY.md`](1) を参照してください。"
 
 #: docs/evaluating/governance.md
 msgid "**Which versions:** the latest release of each package gets fixes, as a PATCH of its latest MINOR; no backports to older MINORs ([what is supported](1))."
-msgstr ""
+msgstr "**対象のバージョン:** 各パッケージの最新リリースに、最新の MINOR の PATCH として修正を提供します。古い MINOR へのバックポートはありません（[サポートの対象](1)）。"
 
 #: docs/evaluating/governance.md
 msgid "**What there is not:** paid support, a support contract, guaranteed response or fix times, a mailing list, a chat, security patches for old versions."
-msgstr ""
+msgstr "**ないもの:** 有償サポート、サポート契約、応答や修正の時間の保証、メーリングリスト、チャット、古いバージョンのセキュリティパッチ。"
 
 #: docs/evaluating/governance.md
 msgid "If your policy requires a supplier with a contract behind a dependency, this project does not meet it today."
-msgstr ""
+msgstr "社内のポリシーが、依存関係の背後に、契約を結んだ供給者を必要とするなら、このプロジェクトは、今日それを満たしません。"
 
 #: docs/evaluating/governance.md
 msgid "Which servers it is known to work with"
-msgstr ""
+msgstr "動作を確認しているサーバー"
 
 #: docs/evaluating/governance.md
 msgid "Three: Cosmian KMS 5.30.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
-msgstr ""
+msgstr "3 つです。Cosmian KMS 5.30.0（KMIP 2.0 と 2.1、TTLV と JSON）、Utimaco ESKM 8.54.9（KMIP 2.0、2.1、3.0、TTLV）、実験用サーバーの PQCToday KMIP server 0.17.0（KMIP 3.0、TTLV）で、見つかったすべての違いを書き残しています（[相互運用](1)）。ほかのサーバーに対しては、ライブラリは標準が定めるとおりに動作しますが、そのサーバーでは試していません。検証を行ったプログラムはリポジトリにあり、決める前に自分のサーバーに対して実行できます。コマンド 1 つで、レポートが得られます（[`verifications/`](2)）。"
 
 #: docs/evaluating/governance.md
 msgid "Privacy and telemetry"
-msgstr ""
+msgstr "プライバシーとテレメトリ"
 
 #: docs/evaluating/governance.md
 msgid "**No telemetry.** The library collects nothing and reports nothing, to the project or to anyone."
-msgstr ""
+msgstr "**テレメトリはありません。** ライブラリは何も収集せず、プロジェクトにも、ほかの誰にも、何も報告しません。"
 
 #: docs/evaluating/governance.md
 msgid "**Network.** It opens connections to the host and port the program gives it, and to nothing else. It listens only if the program starts a listener, on the address the program gives. It makes no other request: no update check, no download."
-msgstr ""
+msgstr "**ネットワーク。** プログラムが指定したホストとポートにだけ接続し、ほかには接続しません。待ち受けるのは、プログラムがリスナーを開始した場合だけで、プログラムが指定したアドレスで待ち受けます。ほかのリクエストは行いません。更新の確認も、ダウンロードもありません。"
 
 #: docs/evaluating/governance.md
 msgid "**Files.** It reads and writes only files the program names: it reads the certificate, key and PKCS#12 files, and the [profiles](1) it is told to load (OpenSSL reads the system's authorities, if it is given no others); it reads and writes the files that [envelope encryption](2) seals, opens or rewraps (each result is written first in a temporary file beside it), and the journal of a [move of keys between servers](3). It also writes the file `KMIPKIT_LOG_FILE` names for its logs, if they are turned on, and, when a program runs [the probe](4), its ledger where the program says (its command writes the profile and the report too, in `--out`)."
-msgstr ""
+msgstr "**ファイル。** 読み書きするのは、プログラムが指定したファイルだけです。読み取るのは、証明書、鍵、PKCS#12 のファイルと、読み込むように指定された[プロファイル](1)です（ほかの認証局を指定しなければ、OpenSSL がシステムの認証局を読み取ります）。読み書きするのは、[エンベロープ暗号化](2)がシール、開封、再ラップするファイル（それぞれの結果は、まず隣の一時ファイルに書かれます）と、[サーバー間の鍵の移送](3)のジャーナルです。また、ログを有効にした場合は `KMIPKIT_LOG_FILE` で指定したファイルにログを書き、プログラムが[プローブ](4)を実行する場合は、プログラムが示した場所に台帳を書きます（プローブのコマンドは、`--out` に、プロファイルとレポートも書きます）。"
 
 #: docs/evaluating/governance.md
 msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
-msgstr ""
+msgstr "**環境。** Rust のライブラリが、自分で環境変数を読み取ることはありません。C ライブラリと、それを通してすべての言語は、ログを有効にする `KMIPKIT_LOG` と `KMIPKIT_LOG_FILE` を読み取ります。プローブのコマンドは、オプションを `KMIPKIT_PROBE_*` から読み取ります。バインディングは、ネイティブライブラリを見つけるために、文書化されたものを読み取ります（たとえば Python の `KMIPKIT_LIBRARY`）。"
 
 #: docs/evaluating/governance.md
 msgid "**Logs.** Off by default; turned on by the program or by `KMIPKIT_LOG`, they go to the program's logger, the standard error or a file, never over the network, and carry no key, password or data ([diagnostics](1)). What it gives a program to log hides key material ([security](2))."
-msgstr ""
+msgstr "**ログ。** デフォルトでは無効です。プログラムまたは `KMIPKIT_LOG` で有効にすると、プログラムのロガー、標準エラー、またはファイルに出力されます。ネットワークに送られることは決してなく、鍵、パスワード、データは含まれません（[診断](1)）。プログラムがログに記録するために渡すものでは、鍵マテリアルを隠します（[セキュリティ](2)）。"
 
 #: docs/evaluating/governance.md
 msgid "These can be checked in the source: all network access of the Rust library is in `crates/kmipkit/src/transport/`, and so is the reading of certificates and keys; the other files are in `profiles/loaded.rs`, `envelope.rs` and `transfer.rs` of `crates/kmipkit/src/`. The C library adds the file of the logs (`crates/kmipkit-probe/src/logs/`, which it shares) and the files of the probe (`crates/kmipkit-probe/src/`)."
-msgstr ""
+msgstr "これらはソースで確認できます。Rust のライブラリのネットワークアクセスと、証明書と鍵の読み取りは、すべて `crates/kmipkit/src/transport/` にあります。ほかのファイルを扱うのは、`crates/kmipkit/src/` の `profiles/loaded.rs`、`envelope.rs`、`transfer.rs` です。C ライブラリでは、ログのファイル（共有している `crates/kmipkit-probe/src/logs/`）と、プローブのファイル（`crates/kmipkit-probe/src/`）が加わります。"
 
 #: docs/evaluating/governance.md
 msgid "The verification programs are different by purpose: they talk to the server you point them at and write a report in the directory you choose."
-msgstr ""
+msgstr "検証プログラムは、目的からして異なります。指定したサーバーと通信し、選んだディレクトリにレポートを書きます。"
 
 #: docs/performance.md
 msgid "Performance"
-msgstr ""
+msgstr "性能"
 
 #: docs/performance.md
 msgid "How fast KMIPKit is, and where the time of a call goes: in the library, in TLS and the network, or in the server. Everything here was measured with `kmipkit-bench` (`crates/kmipkit-bench`), which anyone can run again ([below](1))."
-msgstr ""
+msgstr "KMIPKit がどれだけ速いか、また、呼び出しの時間がどこで使われるか（ライブラリ、TLS とネットワーク、サーバー）を示します。ここにあるすべては `kmipkit-bench`（`crates/kmipkit-bench`）で測定しました。誰でも、もう一度実行できます（[下記](1)）。"
 
 #: docs/performance.md
 msgid "**Measured on 2026-12-12 on two small machines of AWS** (us-east-1, one availability zone): the client a `c7i-flex.large` and the server a `m7i-flex.large`, 2 virtual processors each (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 built in release. Two runs gave the same numbers within a few percent. With 2 processors on each side, the rows with many connections at once show the limit of the machines, not of the library; [run it](1) on bigger ones to see more."
-msgstr ""
+msgstr "**2026-12-12 に、AWS の小さなマシン 2 台で測定しました**（us-east-1、1 つのアベイラビリティーゾーン）。クライアントは `c7i-flex.large`、サーバーは `m7i-flex.large` で、それぞれ 2 仮想プロセッサー（Intel Xeon Platinum 8488C）、Ubuntu 24.04、リリースビルドの KMIPKit 0.3.0 です。2 回の実行の結果は、数パーセント以内で一致しました。両側とも 2 プロセッサーなので、同時に多数の接続を使う行は、ライブラリではなく、マシンの限界を示します。さらに調べるには、より大きなマシンで[実行してください](1)。"
 
 #: docs/performance.md
 msgid "Three ways of measuring"
-msgstr ""
+msgstr "3 つの測定方法"
 
 #: docs/performance.md
 msgid "A call to a KMS takes the time of the library, of TLS and the network, and of the server. To tell them apart, the same calls are measured three ways:"
-msgstr ""
+msgstr "KMS の呼び出しには、ライブラリの時間、TLS とネットワークの時間、サーバーの時間がかかります。それらを区別するために、同じ呼び出しを 3 つの方法で測定します。"
 
 #: docs/performance.md
 msgid "What answers"
-msgstr ""
+msgstr "応答するもの"
 
 #: docs/performance.md
 msgid "What is measured"
-msgstr ""
+msgstr "測定するもの"
 
 #: docs/performance.md
 msgid "**Without a network**"
-msgstr ""
+msgstr "**ネットワークなし**"
 
 #: docs/performance.md
 msgid "A server in the same process, which answers at once from a cache"
-msgstr ""
+msgstr "同じプロセスの中で、キャッシュからすぐに応答するサーバー"
 
 #: docs/performance.md
 msgid "The library alone: building the request, writing it, reading the response, checking it"
-msgstr ""
+msgstr "ライブラリだけ: リクエストの組み立て、書き出し、レスポンスの読み取り、検査"
 
 #: docs/performance.md
 msgid "**An instant server**"
-msgstr ""
+msgstr "**即時応答サーバー**"
 
 #: docs/performance.md
 msgid "`kmipkit-bench`'s own server, over TLS, on the other machine, which answers at once from a cache"
-msgstr ""
+msgstr "別のマシンで、TLS を使い、キャッシュからすぐに応答する、`kmipkit-bench` 自身のサーバー"
 
 #: docs/performance.md
 msgid "The library, TLS and the network: everything but a key manager"
-msgstr ""
+msgstr "ライブラリ、TLS、ネットワーク: 鍵管理システムを除くすべて"
 
 #: docs/performance.md
 msgid "**A real KMS**"
-msgstr ""
+msgstr "**実際の KMS**"
 
 #: docs/performance.md
 msgid "Cosmian KMS 5.30.0, in Docker on the other machine (SQLite)"
-msgstr ""
+msgstr "別のマシンの Docker で動作する Cosmian KMS 5.30.0（SQLite）"
 
 #: docs/performance.md
 msgid "What an application sees"
-msgstr ""
+msgstr "アプリケーションから見えるもの"
 
 #: docs/performance.md
 msgid "Each scenario warms up for a second, not counted, and is then measured for five. The times are of one call, from the moment the application makes it to the moment it has the typed response: the median (p50) and the 99th percentile."
-msgstr ""
+msgstr "各シナリオは、1 秒間ウォームアップし（数えません）、その後 5 秒間測定します。時間は 1 回の呼び出しのもので、アプリケーションが呼び出した瞬間から、型付きのレスポンスを得る瞬間までです。中央値（p50）と 99 パーセンタイルを示します。"
 
 #: docs/performance.md
 msgid "In short"
-msgstr ""
+msgstr "要約"
 
 #: docs/performance.md
 msgid "The library's own time for a *Get* of a key"
-msgstr ""
+msgstr "1 つの鍵の *Get* での、ライブラリ自身の時間"
 
 #: docs/performance.md
 msgid "**3.3 µs**"
@@ -1523,59 +1523,59 @@ msgstr "**3.3 µs**"
 
 #: docs/performance.md
 msgid "*Get* from Cosmian KMS, one connection, one request after another"
-msgstr ""
+msgstr "Cosmian KMS からの *Get*、1 接続、リクエストは 1 つずつ順に"
 
 #: docs/performance.md
 msgid "**3,300 per second**, p50 284 µs, p99 613 µs"
-msgstr ""
+msgstr "**毎秒 3,300 回**、p50 284 µs、p99 613 µs"
 
 #: docs/performance.md
 msgid "The same from the instant server: the library, TLS and the network"
-msgstr ""
+msgstr "即時応答サーバーからの同じもの: ライブラリ、TLS、ネットワーク"
 
 #: docs/performance.md
 msgid "**7,750 per second**, p50 120 µs, p99 359 µs"
-msgstr ""
+msgstr "**毎秒 7,750 回**、p50 120 µs、p99 359 µs"
 
 #: docs/performance.md
 msgid "From the instant server, in batches of 100"
-msgstr ""
+msgstr "即時応答サーバーから、100 個ずつのバッチで"
 
 #: docs/performance.md
 msgid "**207,000 *Get* per second**"
-msgstr ""
+msgstr "**毎秒 207,000 回の *Get***"
 
 #: docs/performance.md
 msgid "From the instant server, 64 connections at once"
-msgstr ""
+msgstr "即時応答サーバーから、同時に 64 接続で"
 
 #: docs/performance.md
 msgid "**91,000 *Get* per second** (the client's 2 processors are the limit)"
-msgstr ""
+msgstr "**毎秒 91,000 回の *Get***（クライアントの 2 プロセッサーが限界）"
 
 #: docs/performance.md
 msgid "A new TLS connection for every request"
-msgstr ""
+msgstr "リクエストごとに新しい TLS 接続"
 
 #: docs/performance.md
 msgid "2.4 ms each, against 120 µs on an open one"
-msgstr ""
+msgstr "それぞれ 2.4 ms。開いている接続では 120 µs"
 
 #: docs/performance.md
 msgid "**The library is about 1% of a call to Cosmian KMS** (3.3 of 284 µs). The network and TLS take about 117 µs of it, and the server the rest."
-msgstr ""
+msgstr "**ライブラリは、Cosmian KMS の呼び出しの約 1% です**（284 µs のうち 3.3 µs）。ネットワークと TLS が約 117 µs、残りがサーバーです。"
 
 #: docs/performance.md
 msgid "Where the time goes"
-msgstr ""
+msgstr "時間がどこで使われるか"
 
 #: docs/performance.md
 msgid "Call, without a network"
-msgstr ""
+msgstr "呼び出し（ネットワークなし）"
 
 #: docs/performance.md
 msgid "*Get* of an AES-256 key"
-msgstr ""
+msgstr "AES-256 の鍵の *Get*"
 
 #: docs/performance.md
 msgid "3.3 µs"
@@ -1583,7 +1583,7 @@ msgstr "3.3 µs"
 
 #: docs/performance.md
 msgid "*Create* of an AES-256 key"
-msgstr ""
+msgstr "AES-256 の鍵の *Create*"
 
 #: docs/performance.md
 msgid "2.6 µs"
@@ -1591,7 +1591,7 @@ msgstr "2.6 µs"
 
 #: docs/performance.md
 msgid "*Encrypt* of 1 KiB"
-msgstr ""
+msgstr "1 KiB の *Encrypt*"
 
 #: docs/performance.md
 msgid "4.1 µs"
@@ -1599,7 +1599,7 @@ msgstr "4.1 µs"
 
 #: docs/performance.md
 msgid "*Encrypt* of 64 KiB"
-msgstr ""
+msgstr "64 KiB の *Encrypt*"
 
 #: docs/performance.md
 msgid "127 µs"
@@ -1607,39 +1607,39 @@ msgstr "127 µs"
 
 #: docs/performance.md
 msgid "A batch of 100 *Get*"
-msgstr ""
+msgstr "100 個の *Get* のバッチ"
 
 #: docs/performance.md
 msgid "298 µs (3.0 µs each)"
-msgstr ""
+msgstr "298 µs（1 個あたり 3.0 µs）"
 
 #: docs/performance.md
 msgid "Most of a call is writing and reading the message. In TTLV, the encoding of KMIP, a *Get* response of 280 bytes is read in 0.6 µs; the rest of the 3.3 µs is building the typed request and response and checking them (identifiers, versions, the attributes of the answer)."
-msgstr ""
+msgstr "呼び出しの大部分は、メッセージの書き出しと読み取りです。KMIP のエンコーディングである TTLV では、280 バイトの *Get* のレスポンスを 0.6 µs で読み取ります。3.3 µs の残りは、型付きのリクエストとレスポンスの組み立てと、その検査（識別子、バージョン、レスポンスの属性）です。"
 
 #: docs/performance.md
 msgid "The 64 KiB of *Encrypt* are copied a few times (into the request, the message, the response): about 125 µs, which a real server's encryption and network outweigh."
-msgstr ""
+msgstr "*Encrypt* の 64 KiB は、数回（リクエスト、メッセージ、レスポンスに）コピーされます。約 125 µs で、実際のサーバーの暗号化とネットワークのほうが大きくなります。"
 
 #: docs/performance.md
 msgid "The transport and the encoding"
-msgstr ""
+msgstr "トランスポートとエンコーディング"
 
 #: docs/performance.md
 msgid "*Get*, one connection"
-msgstr ""
+msgstr "*Get*、1 接続"
 
 #: docs/performance.md
 msgid "Instant server, p50"
-msgstr ""
+msgstr "即時応答サーバー、p50"
 
 #: docs/performance.md
 msgid "Cosmian KMS, p50"
-msgstr ""
+msgstr "Cosmian KMS、p50"
 
 #: docs/performance.md
 msgid "Cosmian KMS, per second"
-msgstr ""
+msgstr "Cosmian KMS、毎秒"
 
 #: docs/performance.md
 msgid "120 µs"
@@ -1651,7 +1651,7 @@ msgstr "294 µs"
 
 #: docs/performance.md
 msgid "TTLV over HTTPS"
-msgstr ""
+msgstr "HTTPS での TTLV"
 
 #: docs/performance.md
 msgid "146 µs"
@@ -1663,7 +1663,7 @@ msgstr "327 µs"
 
 #: docs/performance.md
 msgid "JSON over HTTPS"
-msgstr ""
+msgstr "HTTPS での JSON"
 
 #: docs/performance.md
 msgid "150 µs"
@@ -1675,7 +1675,7 @@ msgstr "397 µs"
 
 #: docs/performance.md
 msgid "XML over HTTPS"
-msgstr ""
+msgstr "HTTPS での XML"
 
 #: docs/performance.md
 msgid "148 µs"
@@ -1683,31 +1683,31 @@ msgstr "148 µs"
 
 #: docs/performance.md
 msgid "(Cosmian has no XML)"
-msgstr ""
+msgstr "（Cosmian に XML はない）"
 
 #: docs/performance.md
 msgid "HTTPS adds its headers, about 25 µs over the network. On the client, JSON and XML cost about 20 µs more than TTLV for a *Get*: a text is longer and is parsed, and every name in it is looked up (the *Get* response is read in 12 µs from JSON, against 0.6 µs from TTLV). Against Cosmian KMS, JSON adds 70 µs, most of it the server's. Byte strings (keys, data) are written as hexadecimal: twice the size, and 64 KiB of data takes 0.1 to 0.3 ms to write, and as much to read."
-msgstr ""
+msgstr "HTTPS はヘッダーを加え、ネットワーク経由で約 25 µs 増えます。クライアントでは、*Get* 1 回あたり、JSON と XML は TTLV より約 20 µs 多くかかります。テキストのほうが長く、構文解析が必要で、中のすべての名前を検索するためです（*Get* のレスポンスの読み取りは、JSON では 12 µs、TTLV では 0.6 µs）。Cosmian KMS に対しては、JSON で 70 µs 増え、その大部分はサーバーのものです。バイト列（鍵、データ）は 16 進数で書かれるので、サイズは 2 倍になり、64 KiB のデータは、書き出しに 0.1 から 0.3 ms、読み取りにも同じだけかかります。"
 
 #: docs/performance.md
 msgid "**TTLV over TLS is the fastest. Use JSON or XML when the server needs them.**"
-msgstr ""
+msgstr "**最も速いのは、TLS での TTLV です。JSON や XML は、サーバーが必要とする場合に使ってください。**"
 
 #: docs/performance.md
 msgid "A [profile](1) costs nothing that can be told from the noise: with the profile of Cosmian KMS 5.30.0 a *Get* takes the same time against the instant server, over every transport, and against Cosmian KMS within 5%, either way."
-msgstr ""
+msgstr "[プロファイル](1)のコストは、誤差と区別できません。Cosmian KMS 5.30.0 のプロファイルを使った *Get* の時間は、即時応答サーバーに対しては、どのトランスポートでも同じで、Cosmian KMS に対しては、増減 5% 以内です。"
 
 #: docs/performance.md
 msgid "*Get*, TTLV over TLS"
-msgstr ""
+msgstr "*Get*、TLS での TTLV"
 
 #: docs/performance.md
 msgid "Per second"
-msgstr ""
+msgstr "毎秒"
 
 #: docs/performance.md
 msgid "The connection kept open (the default)"
-msgstr ""
+msgstr "接続を開いたままにする（デフォルト）"
 
 #: docs/performance.md
 msgid "116 µs"
@@ -1719,7 +1719,7 @@ msgstr "287 µs"
 
 #: docs/performance.md
 msgid "A new connection for each request (`Connection::PerRequest`)"
-msgstr ""
+msgstr "リクエストごとに新しい接続（`Connection::PerRequest`）"
 
 #: docs/performance.md
 msgid "2.37 ms"
@@ -1731,23 +1731,23 @@ msgstr "2.51 ms"
 
 #: docs/performance.md
 msgid "A new connection costs a TCP connection and a TLS handshake, two more round trips and the server's and client's cryptography. OpenSSL's context (the authorities, the client's certificate and key) is made once, on a client's first connection, and kept: until 2026-12-12 it was made again for each connection, reading the system's authorities each time, which cost about 3 ms more. **Keep the connection open** (the default), or use a pool; open one per request only when the network or the server does not keep idle connections."
-msgstr ""
+msgstr "新しい接続には、TCP 接続と TLS ハンドシェイク、さらに 2 回の往復と、サーバーとクライアントの暗号の処理がかかります。OpenSSL のコンテキスト（認証局、クライアントの証明書と鍵）は、クライアントの最初の接続で 1 回だけ作り、保持します。2026-12-12 までは、接続のたびにシステムの認証局を読み取って作り直していたため、さらに約 3 ms かかっていました。**接続は開いたままにするか**（デフォルト）、プールを使ってください。リクエストごとに接続を開くのは、ネットワークまたはサーバーがアイドル状態の接続を維持しない場合だけにしてください。"
 
 #: docs/performance.md
 msgid "Instant server, time of the message"
-msgstr ""
+msgstr "即時応答サーバー、メッセージの時間"
 
 #: docs/performance.md
 msgid "*Get* per second"
-msgstr ""
+msgstr "毎秒の *Get*"
 
 #: docs/performance.md
 msgid "Cosmian KMS, time of the message"
-msgstr ""
+msgstr "Cosmian KMS、メッセージの時間"
 
 #: docs/performance.md
 msgid "1 per message"
-msgstr ""
+msgstr "メッセージあたり 1 個"
 
 #: docs/performance.md
 msgid "125 µs"
@@ -1759,7 +1759,7 @@ msgstr "295 µs"
 
 #: docs/performance.md
 msgid "10 per message"
-msgstr ""
+msgstr "メッセージあたり 10 個"
 
 #: docs/performance.md
 msgid "151 µs"
@@ -1771,7 +1771,7 @@ msgstr "1.06 ms"
 
 #: docs/performance.md
 msgid "100 per message"
-msgstr ""
+msgstr "メッセージあたり 100 個"
 
 #: docs/performance.md
 msgid "465 µs"
@@ -1783,19 +1783,19 @@ msgstr "8.49 ms"
 
 #: docs/performance.md
 msgid "A batch pays the round trip once. **When an application has many requests ready at once, a batch is the cheapest way to send them**: Batches in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). How much it gains then depends on the server: Cosmian KMS takes about 85 µs for each *Get* of a batch, so beyond 10 its batches gain little."
-msgstr ""
+msgstr "バッチでは、往復のコストは 1 回分だけです。**アプリケーションに、送信できるリクエストが同時に多数あるなら、バッチが最も安く送る方法です**。バッチのガイド: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。どれだけ速くなるかはサーバーによります。Cosmian KMS では、バッチの *Get* 1 つに約 85 µs かかるので、10 個を超えると、ほとんど速くなりません。"
 
 #: docs/performance.md
 msgid "Concurrency"
-msgstr ""
+msgstr "並行性"
 
 #: docs/performance.md
 msgid "At once"
-msgstr ""
+msgstr "同時数"
 
 #: docs/performance.md
 msgid "Instant server, per second"
-msgstr ""
+msgstr "即時応答サーバー、毎秒"
 
 #: docs/performance.md
 msgid "p50"
@@ -1807,7 +1807,7 @@ msgstr "p99"
 
 #: docs/performance.md
 msgid "Synchronous pool, threads"
-msgstr ""
+msgstr "同期プール、スレッド"
 
 #: docs/performance.md
 msgid "118 µs"
@@ -1875,7 +1875,7 @@ msgstr "40.3 ms"
 
 #: docs/performance.md
 msgid "Asynchronous pool, tokio tasks"
-msgstr ""
+msgstr "非同期プール、tokio のタスク"
 
 #: docs/performance.md
 msgid "356 µs"
@@ -1931,171 +1931,171 @@ msgstr "43.2 ms"
 
 #: docs/performance.md
 msgid "Each worker has a connection of its own. Against the instant server, throughput grows with the connections until the client's 2 processors are busy, at about 90,000 per second. Cosmian KMS, on its 2 processors, gives about 6,600 per second from 4 connections on: past that, more connections only make each call wait longer. **The synchronous and the asynchronous pool do the same**, within a few percent."
-msgstr ""
+msgstr "それぞれのワーカーが、自分の接続を持ちます。即時応答サーバーに対しては、クライアントの 2 プロセッサーが埋まるまで、接続の数とともにスループットが増え、毎秒約 90,000 回になります。Cosmian KMS は、2 プロセッサーで、4 接続以上では毎秒約 6,600 回です。それを超えると、接続を増やしても、各呼び出しの待ち時間が長くなるだけです。**同期プールと非同期プールの結果は同じです**。差は数パーセント以内です。"
 
 #: docs/performance.md
 msgid "[Envelope encryption](1) of a value of 100 bytes, on one connection, with one call to the KMS for each value, and with the [data keys kept](2) (`reuse_data_key` of 1000 messages, `cache_data_keys`):"
-msgstr ""
+msgstr "100 バイトの値の[エンベロープ暗号化](1)を、1 接続で、値ごとに KMS を 1 回呼び出す場合と、[データ鍵を保持する](2)場合（1000 メッセージの `reuse_data_key`、`cache_data_keys`）で比較します。"
 
 #: docs/performance.md
 msgid "A data key each"
-msgstr ""
+msgstr "それぞれにデータ鍵"
 
 #: docs/performance.md
 msgid "Data keys kept"
-msgstr ""
+msgstr "データ鍵を保持"
 
 #: docs/performance.md
 msgid "Calls to the KMS with them kept"
-msgstr ""
+msgstr "保持した場合の KMS の呼び出し"
 
 #: docs/performance.md
 msgid "Seal"
-msgstr ""
+msgstr "シール"
 
 #: docs/performance.md
 msgid "84 µs, 10,900 per second"
-msgstr ""
+msgstr "84 µs、毎秒 10,900 回"
 
 #: docs/performance.md
 msgid "13 µs, 71,200 per second"
-msgstr ""
+msgstr "13 µs、毎秒 71,200 回"
 
 #: docs/performance.md
 msgid "1 *Encrypt* for each 1000 values"
-msgstr ""
+msgstr "1000 個の値ごとに 1 回の *Encrypt*"
 
 #: docs/performance.md
 msgid "Open"
-msgstr ""
+msgstr "開封"
 
 #: docs/performance.md
 msgid "68 µs, 13,600 per second"
-msgstr ""
+msgstr "68 µs、毎秒 13,600 回"
 
 #: docs/performance.md
 msgid "12 µs, 82,500 per second"
-msgstr ""
+msgstr "12 µs、毎秒 82,500 回"
 
 #: docs/performance.md
 msgid "1 *Decrypt* for each data key"
-msgstr ""
+msgstr "データ鍵ごとに 1 回の *Decrypt*"
 
 #: docs/performance.md
 msgid "This was measured apart from the rest, on 2026-12-22, on a laptop (Intel Core i7-12700H, WSL 2) against the server of `kmipkit-bench` in the same process: three seconds each, the median time and the values per second of the first of two runs that agreed within 6%. No network and no key manager are in it, so it is the smallest gain there is: what is kept is the 12 µs of the encryption here, and what is saved is a whole call, which to a real KMS takes longer. To measure yours: `kmipkit-bench run --host ... --only Envelope`."
-msgstr ""
+msgstr "これは、ほかとは別に、2026-12-22 に、ノートパソコン（Intel Core i7-12700H、WSL 2）で、同じプロセスの中の `kmipkit-bench` のサーバーに対して測定しました。それぞれ 3 秒間で、6% 以内で一致した 2 回の実行のうち、最初のものの、時間の中央値と毎秒の値の数です。ネットワークも鍵管理システムも含まれないので、これは得られる効果の最小値です。残るのは、ここでの暗号化の 12 µs で、省けるのは 1 回の呼び出し全体です。実際の KMS では、その呼び出しにもっと時間がかかります。自分の環境で測定するには: `kmipkit-bench run --host ... --only Envelope`。"
 
 #: docs/performance.md
 msgid "Keep connections open, and share them with a pool between threads or tasks: as many connections as the server can serve at once, not more."
-msgstr ""
+msgstr "接続は開いたままにし、プールを使って、スレッドまたはタスクの間で共有してください。接続の数は、サーバーが同時に処理できる数までにし、それより多くしないでください。"
 
 #: docs/performance.md
 msgid "Send requests that are ready together as a batch."
-msgstr ""
+msgstr "同時に準備できたリクエストは、バッチで送信してください。"
 
 #: docs/performance.md
 msgid "When sealing or opening many small values with an envelope, let it keep data keys, after reading [what that costs in safety](1)."
-msgstr ""
+msgstr "エンベロープを使って多数の小さな値をシールまたは開封するときは、データ鍵を保持させてください。その前に、[安全性の面での代償](1)を読んでください。"
 
 #: docs/performance.md
 msgid "Use TTLV over TLS unless the server needs HTTPS, JSON or XML."
-msgstr ""
+msgstr "サーバーが HTTPS、JSON、XML を必要としない限り、TLS での TTLV を使ってください。"
 
 #: docs/performance.md
 msgid "A profile can be used freely: it costs nothing measurable."
-msgstr ""
+msgstr "プロファイルは自由に使えます。測定できるほどのコストはありません。"
 
 #: docs/performance.md
 msgid "For the shortest latency, the network and the server are what matter: the library's 3 µs is about 1% of a call to a real KMS."
-msgstr ""
+msgstr "レイテンシを最小にするうえで重要なのは、ネットワークとサーバーです。ライブラリの 3 µs は、実際の KMS の呼び出しの約 1% です。"
 
 #: docs/performance.md
 msgid "Measuring it yourself"
-msgstr ""
+msgstr "自分で測定する"
 
 #: docs/performance.md
 msgid "`kmipkit-bench` is in the repository (it is not published):"
-msgstr ""
+msgstr "`kmipkit-bench` はリポジトリにあります（公開していません）。"
 
 #: docs/performance.md
 msgid "measures the library without a network;"
-msgstr ""
+msgstr "ネットワークなしでライブラリを測定する"
 
 #: docs/performance.md
 msgid "the scenarios against the instant server on the loopback interface; and"
-msgstr ""
+msgstr "ループバックインターフェイスで、即時応答サーバーに対するシナリオを測定する"
 
 #: docs/performance.md
 msgid "the same against a KMS. `--help` lists the options: the window of each scenario, the transports, how many connections at once, the profile. `kmipkit-bench serve DIR` runs the instant server alone, to measure a client on another machine. The report is Markdown, with the machine it ran on."
-msgstr ""
+msgstr "KMS に対して同じことを行います。オプションは `--help` で一覧できます。各シナリオの測定時間、トランスポート、同時接続数、プロファイルなどです。`kmipkit-bench serve DIR` は、別のマシンのクライアントを測定するために、即時応答サーバーだけを実行します。レポートは Markdown で、実行したマシンの情報も入ります。"
 
 #: docs/performance.md
 msgid "[`crates/kmipkit-bench/cloud/run.sh`](1) does all of it on two machines of a cloud, from yours: it builds there, starts Cosmian KMS and then the instant server on one, on the same ports (5696 and 9998, the only ones the client needs to reach), measures from the other, and brings the reports back."
-msgstr ""
+msgstr "[`crates/kmipkit-bench/cloud/run.sh`](1) は、手元のマシンから、クラウドの 2 台のマシンでこのすべてを行います。そこでビルドし、一方で Cosmian KMS を、次に即時応答サーバーを、同じポート（5696 と 9998。クライアントが到達する必要があるのはこの 2 つだけ）で起動し、もう一方から測定し、レポートを持ち帰ります。"
 
 #: docs/performance.md
 msgid "The reports"
-msgstr ""
+msgstr "レポート"
 
 #: docs/performance.md
 msgid "Report"
-msgstr ""
+msgstr "レポート"
 
 #: docs/performance.md
 msgid "Measured against"
-msgstr ""
+msgstr "測定の相手"
 
 #: docs/performance.md
 msgid "Nothing: the library alone, on the client machine"
-msgstr ""
+msgstr "なし: クライアントのマシンでのライブラリだけ"
 
 #: docs/performance.md
 msgid "[AWS: the instant server on the same machine](1)"
-msgstr ""
+msgstr "[AWS: 同じマシンの即時応答サーバー](1)"
 
 #: docs/performance.md
 msgid "The instant server, on the loopback interface of the client machine"
-msgstr ""
+msgstr "クライアントのマシンのループバックインターフェイスでの即時応答サーバー"
 
 #: docs/performance.md
 msgid "[AWS: the instant server on the other machine](1)"
-msgstr ""
+msgstr "[AWS: 別のマシンの即時応答サーバー](1)"
 
 #: docs/performance.md
 msgid "The instant server, over the network"
-msgstr ""
+msgstr "ネットワーク経由の即時応答サーバー"
 
 #: docs/performance.md
 msgid "Cosmian KMS, over the network"
-msgstr ""
+msgstr "ネットワーク経由の Cosmian KMS"
 
 #: docs/performance.md
 msgid "Nothing: the library alone, on a laptop (WSL 2, 20 logical cores)"
-msgstr ""
+msgstr "なし: ノートパソコン（WSL 2、20 論理コア）でのライブラリだけ"
 
 #: docs/performance.md
 msgid "The instant server, on the same laptop"
-msgstr ""
+msgstr "同じノートパソコンの即時応答サーバー"
 
 #: docs/performance/aws-codec.md
 msgid "KMIPKit performance without a network"
-msgstr ""
+msgstr "ネットワークなしでの KMIPKit の性能"
 
 #: docs/performance/aws-codec.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:35 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**生成されたファイル。** `kmipkit-bench`（`crates/kmipkit-bench`）が 2026-12-12 09:35 UTC に書きました。編集せずに、もう一度実行してください。"
 
 #: docs/performance/aws-codec.md
 msgid "nothing: a server in the same process"
-msgstr ""
+msgstr "なし: 同じプロセスの中のサーバー"
 
 #: docs/performance/aws-codec.md
 msgid "Processor"
-msgstr ""
+msgstr "プロセッサー"
 
 #: docs/performance/aws-codec.md
 msgid "Intel(R) Xeon(R) Platinum 8488C, 2 logical cores"
-msgstr ""
+msgstr "Intel(R) Xeon(R) Platinum 8488C、2 論理コア"
 
 #: docs/performance/aws-codec.md
 msgid "3.7 GB"
@@ -2103,43 +2103,43 @@ msgstr "3.7 GB"
 
 #: docs/performance/aws-codec.md
 msgid "Ubuntu 24.04.5 LTS, kernel 7.0.0-1021-aws"
-msgstr ""
+msgstr "Ubuntu 24.04.5 LTS、カーネル 7.0.0-1021-aws"
 
 #: docs/performance/aws-codec.md
 msgid "0.3.0, built in release"
-msgstr ""
+msgstr "0.3.0、リリースビルド"
 
 #: docs/performance/aws-codec.md
 msgid "Each scenario"
-msgstr ""
+msgstr "各シナリオ"
 
 #: docs/performance/aws-codec.md
 msgid "1000.00 ms of warm-up, not counted, then 5000.00 ms measured"
-msgstr ""
+msgstr "1000.00 ms のウォームアップ（数えない）の後、5000.00 ms 測定"
 
 #: docs/performance/aws-codec.md
 msgid "To measure it again:"
-msgstr ""
+msgstr "もう一度測定するには:"
 
 #: docs/performance/aws-codec.md
 msgid "A call made against a server in the same process, which answers at once from a cache: what is left is the library, from the application's call to its typed response. Then each step of writing a request and of reading a response, on its own."
-msgstr ""
+msgstr "同じプロセスの中で、キャッシュからすぐに応答するサーバーに対する呼び出しです。残るのは、アプリケーションの呼び出しから型付きのレスポンスまでの、ライブラリの時間です。その後に、リクエストの書き出しとレスポンスの読み取りの各段階を、個別に示します。"
 
 #: docs/performance/aws-codec.md
 msgid "Whole calls"
-msgstr ""
+msgstr "呼び出し全体"
 
 #: docs/performance/aws-codec.md
 msgid "Time of one call"
-msgstr ""
+msgstr "1 回の呼び出しの時間"
 
 #: docs/performance/aws-codec.md
 msgid "Calls per second, one thread"
-msgstr ""
+msgstr "毎秒の呼び出し、1 スレッド"
 
 #: docs/performance/aws-codec.md
 msgid "Get (AES-256 key)"
-msgstr ""
+msgstr "Get（AES-256 の鍵）"
 
 #: docs/performance/aws-codec.md
 msgid "3.31 µs"
@@ -2147,7 +2147,7 @@ msgstr "3.31 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB"
-msgstr ""
+msgstr "Encrypt 1 KiB"
 
 #: docs/performance/aws-codec.md
 msgid "4.13 µs"
@@ -2155,7 +2155,7 @@ msgstr "4.13 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB"
-msgstr ""
+msgstr "Encrypt 64 KiB"
 
 #: docs/performance/aws-codec.md
 msgid "126.8 µs"
@@ -2163,7 +2163,7 @@ msgstr "126.8 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Create (AES-256 key)"
-msgstr ""
+msgstr "Create（AES-256 の鍵）"
 
 #: docs/performance/aws-codec.md
 msgid "2.63 µs"
@@ -2171,7 +2171,7 @@ msgstr "2.63 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get"
-msgstr ""
+msgstr "100 個の Get のバッチ"
 
 #: docs/performance/aws-codec.md
 msgid "298.4 µs"
@@ -2179,19 +2179,19 @@ msgstr "298.4 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Steps"
-msgstr ""
+msgstr "段階"
 
 #: docs/performance/aws-codec.md
 msgid "TTLV size"
-msgstr ""
+msgstr "TTLV のサイズ"
 
 #: docs/performance/aws-codec.md
 msgid "Throughput"
-msgstr ""
+msgstr "スループット"
 
 #: docs/performance/aws-codec.md
 msgid "Get, request"
-msgstr ""
+msgstr "Get、リクエスト"
 
 #: docs/performance/aws-codec.md
 msgid "120 B"
@@ -2199,7 +2199,7 @@ msgstr "120 B"
 
 #: docs/performance/aws-codec.md
 msgid "typed message to tree"
-msgstr ""
+msgstr "型付きのメッセージからツリーへ"
 
 #: docs/performance/aws-codec.md
 msgid "0.20 µs"
@@ -2211,7 +2211,7 @@ msgstr "591 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to TTLV bytes"
-msgstr ""
+msgstr "ツリーから TTLV のバイト列へ"
 
 #: docs/performance/aws-codec.md
 msgid "0.11 µs"
@@ -2223,7 +2223,7 @@ msgstr "1101 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to JSON text"
-msgstr ""
+msgstr "ツリーから JSON のテキストへ"
 
 #: docs/performance/aws-codec.md
 msgid "1.91 µs"
@@ -2235,7 +2235,7 @@ msgstr "63 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to XML text"
-msgstr ""
+msgstr "ツリーから XML のテキストへ"
 
 #: docs/performance/aws-codec.md
 msgid "2.30 µs"
@@ -2247,7 +2247,7 @@ msgstr "52 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Get, response"
-msgstr ""
+msgstr "Get、レスポンス"
 
 #: docs/performance/aws-codec.md
 msgid "280 B"
@@ -2255,7 +2255,7 @@ msgstr "280 B"
 
 #: docs/performance/aws-codec.md
 msgid "TTLV bytes to tree"
-msgstr ""
+msgstr "TTLV のバイト列からツリーへ"
 
 #: docs/performance/aws-codec.md
 msgid "0.64 µs"
@@ -2267,7 +2267,7 @@ msgstr "436 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "JSON text to tree"
-msgstr ""
+msgstr "JSON のテキストからツリーへ"
 
 #: docs/performance/aws-codec.md
 msgid "11.9 µs"
@@ -2279,7 +2279,7 @@ msgstr "24 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "XML text to tree"
-msgstr ""
+msgstr "XML のテキストからツリーへ"
 
 #: docs/performance/aws-codec.md
 msgid "10.0 µs"
@@ -2291,7 +2291,7 @@ msgstr "28 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to typed message"
-msgstr ""
+msgstr "ツリーから型付きのメッセージへ"
 
 #: docs/performance/aws-codec.md
 msgid "0.45 µs"
@@ -2303,7 +2303,7 @@ msgstr "621 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB, request"
-msgstr ""
+msgstr "Encrypt 1 KiB、リクエスト"
 
 #: docs/performance/aws-codec.md
 msgid "1152 B"
@@ -2343,7 +2343,7 @@ msgstr "152 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB, response"
-msgstr ""
+msgstr "Encrypt 1 KiB、レスポンス"
 
 #: docs/performance/aws-codec.md
 msgid "1184 B"
@@ -2383,7 +2383,7 @@ msgstr "2431 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB, request"
-msgstr ""
+msgstr "Encrypt 64 KiB、リクエスト"
 
 #: docs/performance/aws-codec.md
 msgid "65664 B"
@@ -2423,7 +2423,7 @@ msgstr "197 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB, response"
-msgstr ""
+msgstr "Encrypt 64 KiB、レスポンス"
 
 #: docs/performance/aws-codec.md
 msgid "65696 B"
@@ -2455,7 +2455,7 @@ msgstr "4911 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get, request"
-msgstr ""
+msgstr "100 個の Get のバッチ、リクエスト"
 
 #: docs/performance/aws-codec.md
 msgid "6472 B"
@@ -2495,7 +2495,7 @@ msgstr "58 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get, response"
-msgstr ""
+msgstr "100 個の Get のバッチ、レスポンス"
 
 #: docs/performance/aws-codec.md
 msgid "20888 B"
@@ -2535,27 +2535,27 @@ msgstr "420 MB/s"
 
 #: docs/performance/aws-local.md
 msgid "KMIPKit performance against a server"
-msgstr ""
+msgstr "サーバーに対する KMIPKit の性能"
 
 #: docs/performance/aws-local.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:38 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**生成されたファイル。** `kmipkit-bench`（`crates/kmipkit-bench`）が 2026-12-12 09:38 UTC に書きました。編集せずに、もう一度実行してください。"
 
 #: docs/performance/aws-local.md
 msgid "the instant server of kmipkit-bench, in the same process, over the loopback interface"
-msgstr ""
+msgstr "同じプロセスの中の、ループバックインターフェイスでの kmipkit-bench の即時応答サーバー"
 
 #: docs/performance/aws-local.md
 msgid "*Operations per second* counts KMIP operations (a batch of 100 is 100). The times are of one call, from the moment the application makes it to the moment it has the typed response: the median (p50), the 95th and 99th percentiles, and the longest."
-msgstr ""
+msgstr "*毎秒の操作数* は、KMIP の操作を数えます（100 個のバッチは 100）。時間は 1 回の呼び出しのもので、アプリケーションが呼び出した瞬間から、型付きのレスポンスを得る瞬間までです。中央値（p50）、95 と 99 パーセンタイル、最長を示します。"
 
 #: docs/performance/aws-local.md
 msgid "Scenario"
-msgstr ""
+msgstr "シナリオ"
 
 #: docs/performance/aws-local.md
 msgid "Operations/s"
-msgstr ""
+msgstr "毎秒の操作数"
 
 #: docs/performance/aws-local.md
 msgid "p95"
@@ -2563,15 +2563,15 @@ msgstr "p95"
 
 #: docs/performance/aws-local.md
 msgid "Longest"
-msgstr ""
+msgstr "最長"
 
 #: docs/performance/aws-local.md
 msgid "Failed"
-msgstr ""
+msgstr "失敗"
 
 #: docs/performance/aws-local.md
 msgid "TTLV/TLS"
-msgstr ""
+msgstr "TTLV/TLS"
 
 #: docs/performance/aws-local.md
 msgid "33.0 µs"
@@ -2591,7 +2591,7 @@ msgstr "450.0 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 64 bytes (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 64 バイト（AES-GCM）"
 
 #: docs/performance/aws-local.md
 msgid "32.0 µs"
@@ -2611,7 +2611,7 @@ msgstr "550.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 1 KiB (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 1 KiB（AES-GCM）"
 
 #: docs/performance/aws-local.md
 msgid "34.1 µs"
@@ -2631,7 +2631,7 @@ msgstr "524.8 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 64 KiB (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 64 KiB（AES-GCM）"
 
 #: docs/performance/aws-local.md
 msgid "214.3 µs"
@@ -2683,7 +2683,7 @@ msgstr "500.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "TTLV/HTTPS"
-msgstr ""
+msgstr "TTLV/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "40.4 µs"
@@ -2703,7 +2703,7 @@ msgstr "473.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "JSON/HTTPS"
-msgstr ""
+msgstr "JSON/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "63.4 µs"
@@ -2723,7 +2723,7 @@ msgstr "806.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "XML/HTTPS"
-msgstr ""
+msgstr "XML/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "59.3 µs"
@@ -2743,7 +2743,7 @@ msgstr "791.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, standard KMIP (no profile)"
-msgstr ""
+msgstr "Get、標準の KMIP（プロファイルなし）"
 
 #: docs/performance/aws-local.md
 msgid "33.2 µs"
@@ -2763,7 +2763,7 @@ msgstr "609.9 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, profile Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "Get、プロファイル Cosmian KMS 5.30.0"
 
 #: docs/performance/aws-local.md
 msgid "33.7 µs"
@@ -2875,7 +2875,7 @@ msgstr "462.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, connection kept open"
-msgstr ""
+msgstr "Get、接続を開いたまま"
 
 #: docs/performance/aws-local.md
 msgid "36.9 µs"
@@ -2891,7 +2891,7 @@ msgstr "475.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, a new connection per request"
-msgstr ""
+msgstr "Get、リクエストごとに新しい接続"
 
 #: docs/performance/aws-local.md
 msgid "2.14 ms"
@@ -2911,7 +2911,7 @@ msgstr "2.61 ms"
 
 #: docs/performance/aws-local.md
 msgid "Batch of 1 Get"
-msgstr ""
+msgstr "1 個の Get のバッチ"
 
 #: docs/performance/aws-local.md
 msgid "33.5 µs"
@@ -2927,7 +2927,7 @@ msgstr "581.6 µs"
 
 #: docs/performance/aws-local.md
 msgid "Batch of 10 Get"
-msgstr ""
+msgstr "10 個の Get のバッチ"
 
 #: docs/performance/aws-local.md
 msgid "59.6 µs"
@@ -2963,7 +2963,7 @@ msgstr "688.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, synchronous pool (threads)"
-msgstr ""
+msgstr "Get、同期プール（スレッド）"
 
 #: docs/performance/aws-local.md
 msgid "33.9 µs"
@@ -2979,7 +2979,7 @@ msgstr "546.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, asynchronous pool (tokio tasks)"
-msgstr ""
+msgstr "Get、非同期プール（tokio のタスク）"
 
 #: docs/performance/aws-local.md
 msgid "35.8 µs"
@@ -3091,11 +3091,11 @@ msgstr "44.44 ms"
 
 #: docs/performance/aws-instant.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:44 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**生成されたファイル。** `kmipkit-bench`（`crates/kmipkit-bench`）が 2026-12-12 09:44 UTC に書きました。編集せずに、もう一度実行してください。"
 
 #: docs/performance/aws-instant.md
 msgid "the instant server of kmipkit-bench, server m7i-flex.large at 172.31.90.41, client c7i-flex.large"
-msgstr ""
+msgstr "kmipkit-bench の即時応答サーバー、サーバー 172.31.90.41 の m7i-flex.large、クライアント c7i-flex.large"
 
 #: docs/performance/aws-instant.md
 msgid "122.0 µs"
@@ -3555,11 +3555,11 @@ msgstr "3.81 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:41 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**生成されたファイル。** `kmipkit-bench`（`crates/kmipkit-bench`）が 2026-12-12 09:41 UTC に書きました。編集せずに、もう一度実行してください。"
 
 #: docs/performance/aws-cosmian.md
 msgid "Cosmian KMS 5.30.0 in Docker, server m7i-flex.large at 172.31.90.41, client c7i-flex.large"
-msgstr ""
+msgstr "Docker の Cosmian KMS 5.30.0、サーバー 172.31.90.41 の m7i-flex.large、クライアント c7i-flex.large"
 
 #: docs/performance/aws-cosmian.md
 msgid "283.9 µs"
@@ -3907,11 +3907,11 @@ msgstr "101.58 ms"
 
 #: docs/performance/laptop-without-network.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 08:27 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**生成されたファイル。** `kmipkit-bench`（`crates/kmipkit-bench`）が 2026-12-12 08:27 UTC に書きました。編集せずに、もう一度実行してください。"
 
 #: docs/performance/laptop-without-network.md
 msgid "12th Gen Intel(R) Core(TM) i7-12700H, 20 logical cores"
-msgstr ""
+msgstr "12th Gen Intel(R) Core(TM) i7-12700H、20 論理コア"
 
 #: docs/performance/laptop-without-network.md
 msgid "7.6 GB"
@@ -3919,11 +3919,11 @@ msgstr "7.6 GB"
 
 #: docs/performance/laptop-without-network.md
 msgid "Ubuntu 26.04.1 LTS, kernel 6.18.58.1-microsoft-standard-WSL2"
-msgstr ""
+msgstr "Ubuntu 26.04.1 LTS、カーネル 6.18.58.1-microsoft-standard-WSL2"
 
 #: docs/performance/laptop-without-network.md
 msgid "500.00 ms of warm-up, not counted, then 2000.00 ms measured"
-msgstr ""
+msgstr "500.00 ms のウォームアップ（数えない）の後、2000.00 ms 測定"
 
 #: docs/performance/laptop-without-network.md
 msgid "2.19 µs"
@@ -4183,7 +4183,7 @@ msgstr "550 MB/s"
 
 #: docs/performance/laptop-instant-server.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 08:52 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**生成されたファイル。** `kmipkit-bench`（`crates/kmipkit-bench`）が 2026-12-12 08:52 UTC に書きました。編集せずに、もう一度実行してください。"
 
 #: docs/performance/laptop-instant-server.md
 msgid "47.2 µs"
@@ -4611,455 +4611,455 @@ msgstr "8.48 ms"
 
 #: docs/evaluating/security.md
 msgid "What KMIPKit is trusted with, who it defends against and how, what it reads from the network, where its `unsafe` code is, and what checks run on every change. To report a vulnerability, see [`SECURITY.md`](1)."
-msgstr ""
+msgstr "KMIPKit に何が委ねられているか、誰からどのように守るか、ネットワークから何を読み取るか、`unsafe` のコードがどこにあるか、変更のたびにどのような検査を実行するかを説明します。脆弱性を報告するには、[`SECURITY.md`](1) を参照してください。"
 
 #: docs/evaluating/security.md
 msgid "Vulnerability history"
-msgstr ""
+msgstr "脆弱性の履歴"
 
 #: docs/evaluating/security.md
 msgid "None reported, no advisory published. The history of the repository starts on 2026-12-07, so that says little yet."
-msgstr ""
+msgstr "報告されたものはなく、公開したアドバイザリもありません。リポジトリの履歴は 2026-12-07 に始まるので、まだほとんど何も示しません。"
 
 #: docs/evaluating/security.md
 msgid "Has it been audited?"
-msgstr ""
+msgstr "監査を受けたか"
 
 #: docs/evaluating/security.md
 msgid "No. No external security audit, no penetration test, no bug bounty."
-msgstr ""
+msgstr "いいえ。外部のセキュリティ監査も、侵入テストも、バグ報奨金もありません。"
 
 #: docs/evaluating/security.md
 msgid "What does it parse from the network?"
-msgstr ""
+msgstr "ネットワークから何を解析するか"
 
 #: docs/evaluating/security.md
 msgid "KMIP messages in TTLV (its own decoder), JSON (`serde_json`), XML (`roxmltree`, no DTDs), and HTTP/1.1 responses (its own reader). TLS records are OpenSSL's."
-msgstr ""
+msgstr "TTLV（独自のデコーダー）、JSON（`serde_json`）、XML（`roxmltree`、DTD なし）の KMIP メッセージと、HTTP/1.1 のレスポンス（独自のリーダー）です。TLS レコードは OpenSSL のものです。"
 
 #: docs/evaluating/security.md
 msgid "Is that fuzzed?"
-msgstr ""
+msgstr "それはファジングしているか"
 
 #: docs/evaluating/security.md
 msgid "Yes, all that `kmipkit` reads: twelve fuzzers, twenty seconds each on every pull request and every push to `main`, `release/*` and `hotfix/*`, and ten minutes each every night."
-msgstr ""
+msgstr "はい、`kmipkit` が読み取るすべてをファジングしています。12 のファザーを、すべてのプルリクエストと、`main`、`release/*`、`hotfix/*` へのすべてのプッシュで 20 秒ずつ、毎晩 10 分ずつ実行します。"
 
 #: docs/evaluating/security.md
 msgid "`unsafe` code"
-msgstr ""
+msgstr "`unsafe` のコード"
 
 #: docs/evaluating/security.md
 msgid "Refused by the compiler in the Rust library, but in one file with the few calls to OpenSSL that the crate `openssl` does not have. Allowed in three crates, the C ABIs of the library and of crypto-agility and the PKCS#11 module, which are `unsafe` by nature."
-msgstr ""
+msgstr "Rust のライブラリでは、クレート `openssl` にない OpenSSL の少数の呼び出しを持つ 1 つのファイルを除き、コンパイラーが拒否します。3 つのクレートでは許可しています。ライブラリとクリプトアジリティの C ABI と PKCS#11 モジュールで、これらは本質的に `unsafe` です。"
 
 #: docs/evaluating/security.md
 msgid "Overwritten with zeros when freed, where the library controls the memory. A reduction, not a guarantee; the limits are listed."
-msgstr ""
+msgstr "ライブラリがメモリを管理するところでは、解放時にゼロで上書きします。これは軽減策で、保証ではありません。限界は一覧にしてあります。"
 
 #: docs/evaluating/security.md
 msgid "Secrets in logs"
-msgstr ""
+msgstr "ログの中のシークレット"
 
 #: docs/evaluating/security.md
 msgid "The library's own logs are off by default, and never carry a key, a password or the data of a cryptographic operation: a test runs a key's whole life at the most detailed level and looks for each secret, in every language. What it gives a program to log (traces, previews, `Debug` output, error messages) hides keys, passwords and every byte string. The logs do carry host names and the identifiers and names of objects ([diagnostics](1))."
-msgstr ""
+msgstr "ライブラリ自身のログは、デフォルトでは無効です。鍵、パスワード、暗号の操作のデータを含むことは決してありません。すべての言語で、テストが、最も詳細なレベルで鍵のライフサイクル全体を実行し、それぞれのシークレットを探します。プログラムがログに記録するために渡すもの（トレース、プレビュー、`Debug` の出力、エラーメッセージ）では、鍵、パスワード、すべてのバイト列を隠します。ホスト名と、オブジェクトの識別子と名前は、ログに含まれます（[診断](1)）。"
 
 #: docs/evaluating/security.md
 msgid "TLS defaults"
-msgstr ""
+msgstr "TLS のデフォルト"
 
 #: docs/evaluating/security.md
 msgid "TLS 1.2 or later; the server's certificate and name are verified. Turning verification off is a method with `insecure` in its name."
-msgstr ""
+msgstr "TLS 1.2 以降で、サーバーの証明書と名前を検証します。検証を無効にするのは、名前に `insecure` が入っているメソッドです。"
 
 #: docs/evaluating/security.md
 msgid "Telemetry"
-msgstr ""
+msgstr "テレメトリ"
 
 #: docs/evaluating/security.md
 msgid "None. The library connects to the server it is told and to nothing else."
-msgstr ""
+msgstr "ありません。ライブラリは、指定されたサーバーに接続し、ほかには接続しません。"
 
 #: docs/evaluating/security.md
 msgid "Dependencies"
-msgstr ""
+msgstr "依存関係"
 
 #: docs/evaluating/security.md
 msgid "[Supply chain](1): 15 crates linked, checked daily against the RustSec advisories."
-msgstr ""
+msgstr "[サプライチェーン](1): リンクされるクレートは 15 個で、毎日 RustSec のアドバイザリと照合します。"
 
 #: docs/evaluating/security.md
 msgid "What it is trusted with"
-msgstr ""
+msgstr "何が委ねられているか"
 
 #: docs/evaluating/security.md
 msgid "A KMIP client sits between an application and the server that holds its keys. What passes through KMIPKit, and so what an attacker would want from it:"
-msgstr ""
+msgstr "KMIP クライアントは、アプリケーションと、その鍵を保管するサーバーの間にあります。KMIPKit を通るもの、つまり攻撃者がそこから得ようとするもの:"
 
 #: docs/evaluating/security.md
 msgid "**Key material**, when the application asks for a key (*Get*, *Export*) or sends one (*Register*, *Import*), and the **plaintext** of what it asks the server to encrypt, decrypt or sign."
-msgstr ""
+msgstr "**鍵マテリアル**: アプリケーションが鍵を求める（*Get*、*Export*）か、送る（*Register*、*Import*）場合。また、サーバーに暗号化、復号、署名を求めるものの **平文**。"
 
 #: docs/evaluating/security.md
 msgid "**Credentials**: the private key of the client's TLS certificate, and any password or ticket sent in a request."
-msgstr ""
+msgstr "**認証情報**: クライアントの TLS 証明書の秘密鍵と、リクエストで送るパスワードまたはチケット。"
 
 #: docs/evaluating/security.md
 msgid "**The authority to act**: whoever can send requests as this client can use, revoke or destroy the keys the server lets it touch."
-msgstr ""
+msgstr "**行う権限**: このクライアントとしてリクエストを送れる者は、サーバーがこのクライアントに許す鍵を使い、失効させ、破棄できます。"
 
 #: docs/evaluating/security.md
 msgid "Who it defends against"
-msgstr ""
+msgstr "誰から守るか"
 
 #: docs/evaluating/security.md
 msgid "Threat"
-msgstr ""
+msgstr "脅威"
 
 #: docs/evaluating/security.md
 msgid "**Someone on the network** reading or changing the traffic, or posing as the server"
-msgstr ""
+msgstr "通信を読み取る、変更する、またはサーバーになりすます **ネットワーク上の誰か**"
 
 #: docs/evaluating/security.md
 msgid "Every connection is TLS (OpenSSL), 1.2 or later; KMIP allows nothing older and nothing older is offered. The server's certificate chain and host name are verified against the authorities given, or the system's. The library's own transports have no plaintext mode."
-msgstr ""
+msgstr "すべての接続は、1.2 以降の TLS（OpenSSL）です。KMIP はそれより古いものを許可せず、提示もしません。サーバーの証明書チェーンとホスト名を、指定された認証局、またはシステムのものに照らして検証します。ライブラリ自身のトランスポートに、平文のモードはありません。"
 
 #: docs/evaluating/security.md
 msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
-msgstr ""
+msgstr "証明書のピン留めは行いません。サーバーの証明書が失効しているかどうかは、失効リストを渡さない限り確認せず（`TlsConfig::crl_file`、1.5.0 以降）、リストをダウンロードすることは決してありません。ほかを指定しない限り（`TlsConfig::cipher_list`、`cipher_suites`）、OpenSSL のデフォルトの暗号スイートを使います。テストのために `insecure_skip_verification()` があり、呼び出した側の検証を無効にします。"
 
 #: docs/evaluating/security.md
 msgid "**A server that is hostile, compromised or just wrong**, sending anything at all"
-msgstr ""
+msgstr "**悪意のある、危殆化した、または単に誤ったサーバー** が、何かを送ってくる"
 
 #: docs/evaluating/security.md
 msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB or nested deeper than 64 levels is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth and the number of attributes of an XML are looked at before it is parsed, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
-msgstr ""
+msgstr "相手から何を読み取っても、ライブラリがパニックを起こしたり、範囲外を読み取ったりすることはなく、エラーで終わります。デコーダーは厳密で（長さ、パディングのサイズ、UTF-8、ネスト、末尾の余分なバイトの禁止）、上限があります。16 MiB を超える、または 64 階層より深くネストしたレスポンスは拒否します（どの設定でも 128 階層を超えることはできないので、スタックがあふれることはありません。[各呼び出しが使う量](1)）。XML の深さと属性の数は、構文解析の前に確認します。8 KiB を超える HTTP の行と、100 個を超えるヘッダーは拒否します。すべての読み取りにタイムアウトがあり（デフォルトは 30 秒）、やり取り全体にもあるので（デフォルトは 120 秒、`exchange_timeout`）、1 バイトずつ応答するサーバーが、呼び出しをいつまでも引き止めることはできません。[ファジング](2)が例外を探します。"
 
 #: docs/evaluating/security.md
 msgid "It cannot know that a well-formed answer is a lie. A hostile server can return the wrong key or say \"destroyed\" and keep it. Trust in the server is the premise of KMIP."
-msgstr ""
+msgstr "正しい形式のレスポンスが嘘であることは、ライブラリには分かりません。悪意のあるサーバーは、誤った鍵を返したり、「破棄した」と答えて鍵を保持したりできます。サーバーへの信頼が、KMIP の前提です。"
 
 #: docs/evaluating/security.md
 msgid "**Someone who gets the process's memory later**: a core dump, swap, a bug elsewhere that reads freed memory"
-msgstr ""
+msgstr "コアダンプ、スワップ、解放済みのメモリを読み取るほかの場所のバグなどで、**後からプロセスのメモリを手に入れる誰か**"
 
 #: docs/evaluating/security.md
 msgid "Keys, passwords, plaintext and whole messages are overwritten with zeros when dropped ([secrets.md](1))."
-msgstr ""
+msgstr "鍵、パスワード、平文、メッセージ全体を、ドロップするときにゼロで上書きします（[secrets.md](1)）。"
 
 #: docs/evaluating/security.md
 msgid "It does not protect a running process from someone who can read its memory. OpenSSL's buffers, the JSON and XML parsers' copies and the copies the application makes are outside its control; [secrets.md](1) lists them."
-msgstr ""
+msgstr "実行中のプロセスを、そのメモリを読み取れる者から守ることはできません。OpenSSL のバッファー、JSON と XML のパーサーのコピー、アプリケーションが作るコピーは、ライブラリの管理外です。一覧は [secrets.md](1) にあります。"
 
 #: docs/evaluating/security.md
 msgid "**Secrets leaking through logs and error messages**"
-msgstr ""
+msgstr "**ログとエラーメッセージからのシークレットの漏洩**"
 
 #: docs/evaluating/security.md
 msgid "The library writes to no log, file or standard stream unless it is told to: its logs are off by default, turned on by the program or by `KMIPKIT_LOG`, and leave out every secret (a test in each language runs a key's whole life at `trace` and looks for each secret as text, hexadecimal and base64); `KMIPKIT_LOG_FILE` is created readable by its owner only. The `Debug` output of keys and credentials shows `<redacted>`. Traces and previews hide every byte string and big integer, and passwords ([diagnostics.md](1))."
-msgstr ""
+msgstr "ライブラリは、指示されない限り、ログ、ファイル、標準ストリームのどれにも書きません。ログはデフォルトでは無効で、プログラムまたは `KMIPKIT_LOG` で有効にします。すべてのシークレットが除かれています（各言語のテストが、`trace` で鍵のライフサイクル全体を実行し、それぞれのシークレットを、テキスト、16 進数、base64 として探します）。`KMIPKIT_LOG_FILE` は、所有者だけが読み取れるように作られます。鍵と認証情報の `Debug` の出力は `<redacted>` を示します。トレースとプレビューは、すべてのバイト列と大きな整数、パスワードを隠します（[diagnostics.md](1)）。"
 
 #: docs/evaluating/security.md
 msgid "Names and identifiers of objects, and host names, do appear in traces and logs. A response's raw message (`raw_ttlv`...) is the message, key included: it is erased when dropped, and it is the program's to keep out of logs."
-msgstr ""
+msgstr "オブジェクトの名前と識別子、ホスト名は、トレースとログに現れます。レスポンスの生のメッセージ（`raw_ttlv` など）は、鍵も含むメッセージそのものです。ドロップするときに消去されますが、ログに入れないようにするのはプログラムの責任です。"
 
 #: docs/evaluating/security.md
 msgid "**A request performed twice** because a connection dropped"
-msgstr ""
+msgstr "接続が切れたために、**リクエストが 2 回実行される**"
 
 #: docs/evaluating/security.md
 msgid "A request is sent again only if it only reads, if the program named its operation in `Retry` (`also`), or if the connection failed while opening, when nothing had been sent ([connections.md](1))."
-msgstr ""
+msgstr "リクエストを再送するのは、読み取るだけのものである場合、プログラムがその操作を `Retry`（`also`）で指定した場合、または、まだ何も送信していない、接続を開く段階で失敗した場合だけです（[connections.md](1)）。"
 
 #: docs/evaluating/security.md
 msgid "**An incoming connection from anyone**, when the program listens for server-to-client requests"
-msgstr ""
+msgstr "プログラムがサーバーからクライアントへのリクエストを待ち受けるときの、**任意の相手からの接続**"
 
 #: docs/evaluating/security.md
 msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`."
-msgstr ""
+msgstr "プログラムが開始しない限り、リスナーは無効です。証明書と、受け入れるサーバーの認証局を渡さなければなりません。任意の相手を受け入れるのは `insecure_accept_anyone()` です。"
 
 #: docs/evaluating/security.md
 msgid "Outside what the library defends: the security of the KMIP server; a host that is already compromised; the application's own handling of what it receives; timing and other side channels of the server's operations; vulnerabilities in OpenSSL, which is the system's to patch (except in the files of a release that carry OpenSSL built in, which a new release of KMIPKit patches: [which they are](1))."
-msgstr ""
+msgstr "ライブラリが守る範囲に含まれないもの: KMIP サーバーのセキュリティ、すでに危殆化したホスト、アプリケーション自身による受け取ったものの扱い、サーバーの操作のタイミングなどのサイドチャネル、OpenSSL の脆弱性。OpenSSL の修正はシステムが行います（OpenSSL を組み込んだリリースのファイルを除きます。それらは KMIPKit の新しいリリースが修正します。[どのファイルか](1)）。"
 
 #: docs/evaluating/security.md
 msgid "**The caller is trusted.** The application, and in C the caller of the ABI, is inside the trust boundary: the library validates what comes from the network, not that a C program kept the rules of the header."
-msgstr ""
+msgstr "**呼び出し元は信頼されています。** アプリケーションと、C では ABI の呼び出し元は、信頼境界の内側にあります。ライブラリが検査するのは、ネットワークから来るものです。C のプログラムがヘッダーの規則を守ったかどうかは検査しません。"
 
 #: docs/evaluating/security.md
 msgid "What is read from the network"
-msgstr ""
+msgstr "ネットワークから読み取るもの"
 
 #: docs/evaluating/security.md
 msgid "Everything a peer can make the library read, and what reads it:"
-msgstr ""
+msgstr "相手がライブラリに読み取らせることができるすべてと、それを読み取るもの:"
 
 #: docs/evaluating/security.md
 msgid "Input"
-msgstr ""
+msgstr "入力"
 
 #: docs/evaluating/security.md
 msgid "TLS records and certificates"
-msgstr ""
+msgstr "TLS レコードと証明書"
 
 #: docs/evaluating/security.md
 msgid "Not KMIPKit's code."
-msgstr ""
+msgstr "KMIPKit のコードではありません。"
 
 #: docs/evaluating/security.md
 msgid "The framing of a message on a TLS stream"
-msgstr ""
+msgstr "TLS ストリームでのメッセージの区切り"
 
 #: docs/evaluating/security.md
 msgid "The 8-byte header says the length; a length over the limit is refused before anything is allocated for it."
-msgstr ""
+msgstr "8 バイトのヘッダーが長さを示します。上限を超える長さは、そのための領域を割り当てる前に拒否します。"
 
 #: docs/evaluating/security.md
 msgid "`ttlv::decode`, written for this library"
-msgstr ""
+msgstr "このライブラリのために書いた `ttlv::decode`"
 
 #: docs/evaluating/security.md
 msgid "Fixed lengths per type, sizes that are multiples of eight, booleans 0 or 1, valid UTF-8, children that end where their structure ends."
-msgstr ""
+msgstr "型ごとの固定長、8 の倍数のサイズ、0 か 1 の真偽値、有効な UTF-8、構造体の終わりで終わる子。"
 
 #: docs/evaluating/security.md
 msgid "`serde_json`, into `codec::json`"
-msgstr ""
+msgstr "`codec::json` に読み込む `serde_json`"
 
 #: docs/evaluating/security.md
 msgid "The depth is checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
-msgstr ""
+msgstr "テキストを構文解析する前に深さを確認し、JSON のツリーは作りません。各項目を、メッセージの中のその場所に直接読み込みます。KMIP Profiles が許可しないもの（未知のメンバー、小数）は、すべてエラーです。"
 
 #: docs/evaluating/security.md
 msgid "XML"
-msgstr ""
+msgstr "XML"
 
 #: docs/evaluating/security.md
 msgid "`roxmltree`, then `codec::xml`"
-msgstr ""
+msgstr "`roxmltree`、次に `codec::xml`"
 
 #: docs/evaluating/security.md
 msgid "DTDs are refused, and the parser has no external entities to resolve. Unknown attributes and stray text are errors."
-msgstr ""
+msgstr "DTD は拒否します。パーサーが解決する外部エンティティはありません。未知の属性と余分なテキストはエラーです。"
 
 #: docs/evaluating/security.md
 msgid "HTTP/1.1 responses (and requests, in the listener)"
-msgstr ""
+msgstr "HTTP/1.1 のレスポンス（リスナーではリクエストも）"
 
 #: docs/evaluating/security.md
 msgid "`transport/https.rs`, written for this library"
-msgstr ""
+msgstr "このライブラリのために書いた `transport/https.rs`"
 
 #: docs/evaluating/security.md
 msgid "Status line, headers, `Content-Length` and chunked bodies. Bounded lines and header counts. A head that two readers could understand in two ways is refused. No redirects, no cookies, no compression."
-msgstr ""
+msgstr "ステータス行、ヘッダー、`Content-Length`、チャンク形式の本文。行の長さとヘッダーの数には上限があります。2 つのリーダーが異なる解釈をしうるヘッダー部は拒否します。リダイレクト、Cookie、圧縮はありません。"
 
 #: docs/evaluating/security.md
 msgid "KMIP messages, payloads, attributes, objects"
-msgstr ""
+msgstr "KMIP のメッセージ、ペイロード、属性、オブジェクト"
 
 #: docs/evaluating/security.md
 msgid "Every field is checked against the version of the message; a field that is not understood is an error, not skipped. Unknown enumeration values and vendors' items are kept as they are, not interpreted."
-msgstr ""
+msgstr "すべてのフィールドを、メッセージのバージョンに照らして検査します。理解できないフィールドは、読み飛ばさずにエラーにします。未知の列挙型の値とベンダーの項目は、解釈せずにそのまま保持します。"
 
 #: docs/evaluating/security.md
 msgid "A server profile file is not read from the network, but a program may load one it was handed (`profiles::load_file`, feature `profile-files`, off by default), and the file of a vendor too (`vendors::load_file`): `saphyr-parser` reads their YAML as events, and `profiles/format.rs` refuses anchors, aliases, tags, keys given twice, more than four levels (five for a vendor), lists of more than 256 items, files over 64 KiB and every key and value the format does not have, with the line and the key. What the file of a vendor says of itself goes in the comments of generated code, so the reader takes only the characters that end no comment and no text in any language ([what each value may be](1)). A profile never sets TLS, credentials or where the server is ([format](2))."
-msgstr ""
+msgstr "サーバープロファイルのファイルはネットワークから読み取るものではありませんが、プログラムは、渡されたものを読み込むことがあります（`profiles::load_file`、機能 `profile-files`、デフォルトでは無効）。ベンダーのファイルも同じです（`vendors::load_file`）。`saphyr-parser` が YAML をイベントとして読み取り、`profiles/format.rs` が、アンカー、エイリアス、タグ、2 回書かれたキー、4 階層（ベンダーでは 5 階層）を超えるもの、256 項目を超えるリスト、64 KiB を超えるファイル、形式にないすべてのキーと値を、行とキーを示して拒否します。ベンダーのファイルが自身について述べることは、生成されるコードのコメントに入るので、リーダーは、どの言語でもコメントやテキストを終わらせない文字だけを受け付けます（[それぞれの値に使えるもの](1)）。プロファイルが、TLS、認証情報、サーバーの場所を設定することは決してありません（[形式](2)）。"
 
 #: docs/evaluating/security.md
 msgid "Two parsers are dependencies (`serde_json`, `roxmltree`), and a third with `profile-files` (`saphyr-parser`); the rest is in `crates/kmipkit/src`. A program that only uses TTLV over TLS never reaches the JSON, XML or HTTP code."
-msgstr ""
+msgstr "2 つのパーサーは依存関係です（`serde_json`、`roxmltree`）。`profile-files` では 3 つ目（`saphyr-parser`）が加わります。残りは `crates/kmipkit/src` にあります。TLS での TTLV だけを使うプログラムが、JSON、XML、HTTP のコードに到達することは決してありません。"
 
 #: docs/evaluating/security.md
 msgid "How it is fuzzed"
-msgstr ""
+msgstr "ファジングの方法"
 
 #: docs/evaluating/security.md
 msgid "[`fuzz/`](1) has twelve fuzzers ([cargo-fuzz](2), libFuzzer) that cover every row of the table above that is KMIPKit's:"
-msgstr ""
+msgstr "[`fuzz/`](1) には 12 のファザー（[cargo-fuzz](2)、libFuzzer）があり、上の表の KMIPKit の行をすべて対象としています。"
 
 #: docs/evaluating/security.md
 msgid "Fuzzer"
-msgstr ""
+msgstr "ファザー"
 
 #: docs/evaluating/security.md
 msgid "What it feeds"
-msgstr ""
+msgstr "与えるもの"
 
 #: docs/evaluating/security.md
 msgid "Any bytes or text to each decoder; what is read is written and read again."
-msgstr ""
+msgstr "任意のバイト列またはテキストを各デコーダーに。読み取ったものは、書き出して、もう一度読み取ります。"
 
 #: docs/evaluating/security.md
 msgid "Any tree as a request and as a response message."
-msgstr ""
+msgstr "任意のツリーを、リクエストとレスポンスのメッセージとして。"
 
 #: docs/evaluating/security.md
 msgid "Any structure as the payload of every operation, request and response, in KMIP 2.0, 2.1 and 3.0."
-msgstr ""
+msgstr "任意の構造体を、KMIP 2.0、2.1、3.0 の、すべての操作のリクエストとレスポンスのペイロードとして。"
 
 #: docs/evaluating/security.md
 msgid "The whole client against a server that answers anything."
-msgstr ""
+msgstr "クライアント全体を、何でも返すサーバーに対して。"
 
 #: docs/evaluating/security.md
 msgid "The client answering a server that sends anything."
-msgstr ""
+msgstr "何でも送ってくるサーバーに応答するクライアント。"
 
 #: docs/evaluating/security.md
 msgid "HTTP as the transport and the listener read it; where a message ends on a stream."
-msgstr ""
+msgstr "トランスポートとリスナーが読み取る HTTP と、ストリームのどこでメッセージが終わるか。"
 
 #: docs/evaluating/security.md
 msgid "Any text as a server profile file and as the file of a vendor (feature `profile-files`)."
-msgstr ""
+msgstr "任意のテキストを、サーバープロファイルのファイルとして、またベンダーのファイルとして（機能 `profile-files`）。"
 
 #: docs/evaluating/security.md
 msgid "Any bytes as sealed data of [envelope encryption](1)."
-msgstr ""
+msgstr "任意のバイト列を、[エンベロープ暗号化](1)でシールしたデータとして。"
 
 #: docs/evaluating/security.md
 msgid "Any bytes as the file with the address of a key, which the [PKCS#11 module](1) reads as a provider of OpenSSL."
-msgstr ""
+msgstr "任意のバイト列を、鍵のアドレスが入ったファイルとして。[PKCS#11 モジュール](1)が、OpenSSL のプロバイダーとして読み取るものです。"
 
 #: docs/evaluating/security.md
 msgid "They start from the OASIS test cases, so that the fuzzer mutates real messages. [`fuzz.yml`](1) runs each for twenty seconds on every pull request and every push to `main`, `release/*` and `hotfix/*`, and for ten minutes every night, each run from the corpus the last nightly run kept (a cache only the nightly run writes, so a pull request cannot change it), with inputs up to 16 KiB; an input that makes one fail is kept with the run. `cargo xtask check` fails if an operation is added without adding it to `payloads`."
-msgstr ""
+msgstr "ファザーが実際のメッセージを変異させるように、OASIS のテストケースから始めます。[`fuzz.yml`](1) は、すべてのプルリクエストと、`main`、`release/*`、`hotfix/*` へのすべてのプッシュでそれぞれを 20 秒ずつ、毎晩 10 分ずつ実行します。どの実行も、最後の夜間実行が保存したコーパスから始め（夜間実行だけが書くキャッシュなので、プルリクエストは変更できません）、入力は 16 KiB までです。失敗を起こした入力は、その実行とともに保存されます。操作を追加して `payloads` に追加しなければ、`cargo xtask check` が失敗します。"
 
 #: docs/evaluating/security.md
 msgid "The files of crypto-agility (`kmipkit-agility`, a package apart) are not fuzzed: policies, which can also arrive from a KMS or a central server, and the central server's `clients.yaml`. Their YAML is read as events by `saphyr-parser`, as a profile's is, and their messages by the parsers above."
-msgstr ""
+msgstr "クリプトアジリティ（別のパッケージである `kmipkit-agility`）のファイルは、ファジングしていません。KMS または中央サーバーからも届くことがあるポリシーと、中央サーバーの `clients.yaml` です。その YAML は、プロファイルと同じように `saphyr-parser` がイベントとして読み取り、メッセージは上のパーサーが読み取ります。"
 
 #: docs/evaluating/security.md
 msgid "What that is not: the project is not in OSS-Fuzz, there is no continuous fuzzing beyond those minutes, and no coverage figure is published. The fuzzers exercise the Rust library; the C ABI's own conversions are tested by the C program below, not fuzzed."
-msgstr ""
+msgstr "含まれないもの: プロジェクトは OSS-Fuzz に参加しておらず、上記の時間を超える継続的なファジングはなく、カバレッジの数字も公開していません。ファザーが動かすのは Rust のライブラリです。C ABI 自身の変換は、下の C のプログラムでテストしていて、ファジングはしていません。"
 
 #: docs/evaluating/security.md
 msgid "[Envelope encryption](1) (from 1.1.0 on) encrypts data in the program, so for it the program's own host holds plaintext and data keys. Its threat model:"
-msgstr ""
+msgstr "[エンベロープ暗号化](1)（1.1.0 以降）は、プログラムの中でデータを暗号化するので、プログラム自身のホストが平文とデータ鍵を保持します。その脅威モデル:"
 
 #: docs/evaluating/security.md
 msgid "**Someone who can read or change the stored data** (a database, a bucket, a backup)"
-msgstr ""
+msgstr "（データベース、バケット、バックアップなどに）**保存されたデータを読み取る、または変更できる誰か**"
 
 #: docs/evaluating/security.md
 msgid "The data is AES-256-GCM with a key of its own per message, in segments whose number, position and end are authenticated. A changed, cut, reordered or extended message, or one copied to another place (its context differs), does not open: one error, kind `Integrity`, that does not say which."
-msgstr ""
+msgstr "データは、メッセージごとの鍵を使った AES-256-GCM で、セグメントの番号、位置、終わりが認証されます。変更、切り詰め、並べ替え、追加をされたメッセージや、別の場所にコピーされたメッセージ（コンテキストが異なるもの）は開きません。種類が `Integrity` の 1 つのエラーになり、どれであるかは示しません。"
 
 #: docs/evaluating/security.md
 msgid "It does not hide the size of the data (it is known from the size of what is sealed), nor which KMS key protects it: the header says it. It does not stop data from being deleted or replaced by an older copy sealed with the same context."
-msgstr ""
+msgstr "データのサイズは隠しません（シールしたもののサイズから分かります）。どの KMS の鍵が保護しているかも隠しません。ヘッダーに書かれています。データが削除されることや、同じコンテキストでシールした古いコピーに置き換えられることは、防ぎません。"
 
 #: docs/evaluating/security.md
 msgid "**Someone who can write sealed data and names a KMS key of their choice**"
-msgstr ""
+msgstr "**シールしたデータを書き込め、任意の KMS の鍵を指定する誰か**"
 
 #: docs/evaluating/security.md
 msgid "The identifier in the data is not trusted: an envelope opens only with its own key and those it accepts. A key commitment, checked in constant time before anything is decrypted, ties the data to one data key."
-msgstr ""
+msgstr "データの中の識別子は信頼しません。エンベロープは、自身の鍵と、受け入れると指定した鍵だけで開きます。何かを復号する前に定数時間で検査する鍵コミットメントが、データを 1 つのデータ鍵に結び付けます。"
 
 #: docs/evaluating/security.md
 msgid "`accept_any_key` gives that choice back, for a program that asks for it."
-msgstr ""
+msgstr "`accept_any_key` は、それを求めるプログラムに、その選択を戻します。"
 
 #: docs/evaluating/security.md
 msgid "**Someone who gets one message's keys**"
-msgstr ""
+msgstr "**1 つのメッセージの鍵を手に入れた誰か**"
 
 #: docs/evaluating/security.md
 msgid "Each message derives its payload key from a fresh 32-byte salt; with no reuse, its data key opens only it."
-msgstr ""
+msgstr "各メッセージは、新しい 32 バイトのソルトからペイロードの鍵を導出します。再利用しなければ、データ鍵で開けるのは、そのメッセージだけです。"
 
 #: docs/evaluating/security.md
 msgid "With `reuse_data_key`, one leaked data key opens every message it sealed; with `cache_data_keys`, opened data keys stay in memory until they expire. Both off by default, both bounded by a count and a time, and the first by bytes too ([the limits](1))."
-msgstr ""
+msgstr "`reuse_data_key` を使うと、漏洩した 1 つのデータ鍵で、それがシールしたすべてのメッセージを開けます。`cache_data_keys` を使うと、開いたデータ鍵は、期限が切れるまでメモリに残ります。どちらもデフォルトでは無効で、どちらにも回数と時間の上限があり、前者にはバイト数の上限もあります（[制限](1)）。"
 
 #: docs/evaluating/security.md
 msgid "**A KMS key that must be rotated or revoked**"
-msgstr ""
+msgstr "**ローテーションまたは失効させなければならない KMS の鍵**"
 
 #: docs/evaluating/security.md
 msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops every new open of data still under it."
-msgstr ""
+msgstr "`rewrap` は、データを復号せずに、新しい KMS の鍵に移します。KMS で古い鍵を失効させると、まだその鍵の下にあるデータの、以後のすべての開封を止められます。"
 
 #: docs/evaluating/security.md
 msgid "With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
-msgstr ""
+msgstr "`reuse_data_key` または `cache_data_keys` を使うと、保持しているデータ鍵は、その時間が過ぎるか `clear_data_keys`（1.3.0 以降）を呼び出すまで、まだシールまたは開封できます。すでに開いたデータは、プログラムのものです。"
 
 #: docs/evaluating/security.md
 msgid "**Plaintext left behind**"
-msgstr ""
+msgstr "**残された平文**"
 
 #: docs/evaluating/security.md
 msgid "Opened bytes are a `Secret` (Rust) or a buffer erased when freed (C, and what each binding hands over). A file is opened to a new file readable by its owner only (Unix), renamed only once the last segment is verified, and removed on failure. If only writing that rename to the disk fails, the error says that the file was replaced."
-msgstr ""
+msgstr "開いたバイト列は、`Secret`（Rust）、または解放時に消去されるバッファー（C と、各バインディングが渡すもの）です。ファイルは、所有者だけが読み取れる（Unix）新しいファイルに開きます。名前を変更するのは、最後のセグメントを検証した後だけで、失敗すると取り除きます。その名前の変更をディスクに書き込むことだけが失敗した場合、エラーは、ファイルが置き換えられたことを示します。"
 
 #: docs/evaluating/security.md
 msgid "The copies a program or a language runtime makes (Java's `byte[]`, Python's `bytes`, a C# array) are theirs to erase. `open_stream` writes data before the end is verified: the caller must discard it on an error. A removed file's blocks stay on the disk until overwritten. On Windows the new file gets its directory's permissions."
-msgstr ""
+msgstr "プログラムまたは言語のランタイムが作るコピー（Java の `byte[]`、Python の `bytes`、C# の配列）を消去するのは、そちらの責任です。`open_stream` は、終わりを検証する前にデータを書き出します。エラーのとき、呼び出し元はそれを破棄しなければなりません。取り除いたファイルのブロックは、上書きされるまでディスクに残ります。Windows では、新しいファイルに、ディレクトリのアクセス許可が付きます。"
 
 #: docs/evaluating/security.md
 msgid "**Someone who reads a column with a [blind index](1)** (from 1.3.0 on)"
-msgstr ""
+msgstr "**[ブラインドインデックス](1)の列を読み取る誰か**（1.3.0 以降）"
 
 #: docs/evaluating/security.md
 msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope: without that key no guess can be computed."
-msgstr ""
+msgstr "フィンガープリントは、エンベロープでシールした専用の鍵を使った HMAC-SHA-256 です。その鍵がなければ、推測した値を計算することはできません。"
 
 #: docs/evaluating/security.md
 msgid "It shows which rows have equal values and how often: a column of few or uneven values can be read from that alone. Who may also write through the program can confirm a guess, and who has its key can try them all."
-msgstr ""
+msgstr "どの行の値が等しいか、またその頻度は分かります。値の種類が少ない列や、偏りのある列は、それだけから読み取られることがあります。プログラムを通して書き込みもできる者は、推測を確かめることができ、鍵を持つ者は、すべての推測を試すことができます。"
 
 #: docs/evaluating/security.md
 msgid "**The KMS**"
-msgstr ""
+msgstr "**KMS**"
 
 #: docs/evaluating/security.md
 msgid "It sees 32 random bytes per message and the bound part of the header, never the data or the context."
-msgstr ""
+msgstr "KMS が見るのは、メッセージごとの 32 バイトのランダムなバイト列と、ヘッダーの結び付けられた部分だけです。データやコンテキストを見ることは決してありません。"
 
 #: docs/evaluating/security.md
 msgid "A KMS that is hostile can keep the data keys it was asked to wrap: the data's confidentiality rests on it, as KMIP's always does."
-msgstr ""
+msgstr "悪意のある KMS は、ラップを求められたデータ鍵を保持できます。KMIP では常にそうであるように、データの機密性は KMS にかかっています。"
 
 #: docs/evaluating/security.md
 msgid "The cryptography is OpenSSL's AES-GCM, HKDF or KBKDF ([the two suites](1)) and random generator, written once in Rust; every language reaches it through the C ABI. The format and its test vectors are in [format.md](2), and its parser is fuzzed (`envelope`, [above](3))."
-msgstr ""
+msgstr "暗号は、OpenSSL の AES-GCM、HKDF または KBKDF（[2 つのスイート](1)）、乱数生成器で、Rust で 1 度だけ書かれています。すべての言語が、C ABI を通してそれを使います。形式とテストベクトルは [format.md](2) にあり、そのパーサーはファジングしています（`envelope`、[上記](3)）。"
 
 #: docs/evaluating/security.md
 msgid "`unsafe` and the boundary with other languages"
-msgstr ""
+msgstr "`unsafe` と、ほかの言語との境界"
 
 #: docs/evaluating/security.md
 msgid "**The Rust library has one file with `unsafe` code**, from 1.5.0 on: [`crates/kmipkit/src/module.rs`](1). It calls what OpenSSL has and the crate `openssl` does not offer, for four things:"
-msgstr ""
+msgstr "1.5.0 以降、**Rust のライブラリで `unsafe` のコードがあるファイルは 1 つです**: [`crates/kmipkit/src/module.rs`](1)。OpenSSL にあって、クレート `openssl` が提供しないものを、4 つの目的で呼び出します。"
 
 #: docs/evaluating/security.md
 msgid "**the state of the FIPS module**: which one is loaded, and whether it is used by default ([decision 0072](1));"
-msgstr ""
+msgstr "**FIPS モジュールの状態**: どれが読み込まれているか、デフォルトで使われるか（[決定 0072](1)）。"
 
 #: docs/evaluating/security.md
 msgid "**the nonce made inside the module**: an encryption with AES-GCM whose nonce OpenSSL makes, and the reading of it;"
-msgstr ""
+msgstr "**モジュールの中で作られる nonce**: OpenSSL が nonce を作る AES-GCM の暗号化と、その nonce の読み取り。"
 
 #: docs/evaluating/security.md
 msgid "**the key derivation KBKDF**. This and the nonce are what [suite 2](1) of the envelope needs ([decision 0071](2));"
-msgstr ""
+msgstr "**鍵の導出 KBKDF**。これと nonce は、エンベロープの[スイート 2](1) に必要なものです（[決定 0071](2)）。"
 
 #: docs/evaluating/security.md
 msgid "**a revocation list that is not in a file**: adding it to the store of the certificates that a connection trusts ([decision 0085](1)). The list is read by the crate `openssl`."
-msgstr ""
+msgstr "**ファイルにない失効リスト**: 接続が信頼する証明書のストアへの追加（[決定 0085](1)）。リストは、クレート `openssl` が読み取ります。"
 
 #: docs/evaluating/security.md
 msgid "Its functions take nothing, slices or values of the crate `openssl`, and give values of Rust: no pointer leaves the file, and each block says why it is sound (a lint fails without it). The test program of the C ABI calls them under the sanitizers."
-msgstr ""
+msgstr "その関数は、何も受け取らないか、スライスまたはクレート `openssl` の値を受け取り、Rust の値を返します。ポインターがファイルの外に出ることはなく、各ブロックには、なぜ健全かを書いています（書かなければ lint が失敗します）。C ABI のテストプログラムが、サニタイザーの下でこれらを呼び出します。"
 
 #: docs/evaluating/security.md
 msgid "It cannot spread by accident: `unsafe_code = \"deny\"` in the crate makes it a compile error in every other file, and `cargo xtask check` fails if a second one allows it to itself. In the probe, in `kmipkit-agility`, in the tools and in the verification program, the workspace's `unsafe_code = \"forbid\"` allows none. Up to 1.4.0 the library had none either. The rest of its memory safety is the compiler's, plus that of its dependencies."
-msgstr ""
+msgstr "誤って広がることはありません。クレートの `unsafe_code = \"deny\"` により、ほかのすべてのファイルではコンパイルエラーになり、2 つ目のファイルが自分に許可すると `cargo xtask check` が失敗します。プローブ、`kmipkit-agility`、ツール、検証プログラムでは、ワークスペースの `unsafe_code = \"forbid\"` により、1 つも許可されません。1.4.0 までは、ライブラリにもありませんでした。残りのメモリ安全性は、コンパイラーと、依存関係によるものです。"
 
 #: docs/evaluating/security.md
 msgid "**Two crates are made of it: `crates/kmipkit-ffi`, the C ABI, and `crates/kmipkit-agility-ffi`, that of crypto-agility, made in the same way.** A C interface is pointers, so it cannot be otherwise. What bounds the risk, with the figures of the first:"
@@ -5067,27 +5067,27 @@ msgstr ""
 
 #: docs/evaluating/security.md
 msgid "It adds no behaviour. Each of its functions converts what C gives into the Rust types, calls the library and converts the answer back ([decision 0019](1)). About 24,000 lines of code, blank lines, comments and tests left out; 9,800 of them, in `src/generated.rs`, generated from the Rust source by `cargo xtask ffi`."
-msgstr ""
+msgstr "動作を加えません。それぞれの関数は、C が渡すものを Rust の型に変換し、ライブラリを呼び出し、レスポンスを変換して返します（[決定 0019](1)）。空行、コメント、テストを除いて約 24,000 行で、そのうち `src/generated.rs` の 9,800 行は、`cargo xtask ffi` が Rust のソースから生成します。"
 
 #: docs/evaluating/security.md
 msgid "The contract is short and stated once, at the top of the header: who owns what and for how long ([c-abi.md](1))."
-msgstr ""
+msgstr "契約は短く、ヘッダーの先頭に 1 度だけ書かれています。誰が何を、いつまで所有するかです（[c-abi.md](1)）。"
 
 #: docs/evaluating/security.md
 msgid "`unsafe_op_in_unsafe_fn` is denied: every unsafe operation is in a block of its own."
-msgstr ""
+msgstr "`unsafe_op_in_unsafe_fn` を拒否しています。すべての unsafe な操作は、個別のブロックにあります。"
 
 #: docs/evaluating/security.md
 msgid "**No panic crosses into C.** Every function of the ABI runs inside `catch_unwind` (a test of `crates/kmipkit-ffi/src/status.rs` fails if one does not), but `kmip_probe_stop_now`, which only sets a flag, so that a signal handler can call it. A function that returns a status returns `KMIP_STATUS_INTERNAL`; one that returns a pointer, a number or a `bool` returns null, 0 or `false`; a `_free` stops where it was, leaving the rest unfreed; a request lost by the asynchronous pool calls its completion with `KMIP_STATUS_INTERNAL` ([C safety](1))."
-msgstr ""
+msgstr "**パニックが C に越えていくことはありません。** ABI のすべての関数は `catch_unwind` の中で動作します（そうでないものがあると、`crates/kmipkit-ffi/src/status.rs` のテストが失敗します）。例外は `kmip_probe_stop_now` で、シグナルハンドラーが呼び出せるように、フラグを設定するだけです。ステータスを返す関数は `KMIP_STATUS_INTERNAL` を返します。ポインター、数値、`bool` を返す関数は、null、0、`false` を返します。`_free` はその場で止まり、残りは解放されません。非同期プールが失ったリクエストは、`KMIP_STATUS_INTERNAL` で完了のコールバックを呼び出します（[C の安全性](1)）。"
 
 #: docs/evaluating/security.md
 msgid "Memory handed to C that may hold a secret is erased before it is freed."
-msgstr ""
+msgstr "C に渡した、シークレットを含む可能性のあるメモリは、解放する前に消去します。"
 
 #: docs/evaluating/security.md
 msgid "It is tested from C, as C: `crates/kmipkit-ffi/tests/c/abi.c` is compiled with every warning as an error and with the address and undefined-behaviour sanitizers, and run against a server on every change; on Linux a leak is a failure ([testing.md](1))."
-msgstr ""
+msgstr "C から、C としてテストしています。`crates/kmipkit-ffi/tests/c/abi.c` を、すべての警告をエラーとし、アドレスサニタイザーと未定義動作サニタイザーを使ってコンパイルし、変更のたびにサーバーに対して実行します。Linux では、メモリリークを失敗とします（[testing.md](1)）。"
 
 #: docs/evaluating/security.md
 msgid "**The PKCS#11 module** (`crates/kmipkit-pkcs11`, from 1.3.0 on) is the third crate that allows it: PKCS#11 is an interface of C too. The pointers of a program are followed in one file, `src/memory.rs`, which checks each for null and each length before, and what comes out are values of Rust; the functions of C and the pointer to the module of the process are the other two places. No panic crosses either. The program is trusted no more than its pointers have to be: `tests/hostile.rs` gives the module null pointers, lengths that lie, handles of nothing and calls out of order, and ends it while other threads use it ([its safety](1)). From 1.4.0 on it is also a provider of OpenSSL, whose interface is in one file more, `src/provider/mod.rs`. What reads the file with the address of the key (`file.rs`) and what signs (`key.rs`) have no `unsafe`. The tests that fill the memory of OpenSSL were run under [Miri](2) on 2026-12-25, by hand and not in the CI, and `tests/provider.rs` makes handshakes in the OpenSSL of real programs."
