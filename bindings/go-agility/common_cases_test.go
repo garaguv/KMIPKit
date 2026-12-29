@@ -350,6 +350,22 @@ func TestCommonAgilityTaskARequestAtATime(t *testing.T) {
 	if none, err := byHand(t, on.guard.MigrateSteps(version, "dek", name), on.client); none != nil || err != nil {
 		t.Errorf("%+v %v", none, err)
 	}
+
+	policy := must(agility.PolicyFromYAML("format: 1\nname: orders\n"))
+	defer policy.Close()
+	other := must(agility.NewGuard(policy, agility.ModeEnforce))
+	begun, never := other.KeySteps(version, name), other.KeySteps(version, name)
+	check(t, other.Close())
+	if same := must(byHand(t, begun, on.client)); same != newer {
+		t.Errorf("%v is not %v", same, newer)
+	}
+	check(t, never.Close())
+	if _, err := never.Result(); !errors.Is(err, context.Canceled) {
+		t.Errorf("%v", err)
+	}
+	if _, err := other.KeySteps(version, name).Result(); !errors.Is(err, agility.ErrClosed) {
+		t.Errorf("%v", err)
+	}
 }
 
 func TestCommonAgilityOldKeysOfAReencryption(t *testing.T) {
@@ -456,6 +472,15 @@ func TestCommonAgilityVendorOfTheProgram(t *testing.T) {
 	check(t, kmipkit.LoadProfileText("format: 1\nproduct: Common KMS\nversions: [1.0.0]\nsource: by hand\nsettings: []\n"))
 	for _, connection := range connections {
 		check(t, must(agility.SourceCentral(connection)).Close())
+	}
+
+	check(t, kmipkit.LoadProfileText("format: 1\nproduct: Cosmian KMS\nidentifies:\n  vendor_identification: acme\n  version_from: server_version\n"+
+		"versions: [9.9.9]\nsource: by hand\nsettings: []\n"))
+	policy := must(agility.PolicyFromYAML("format: 1\nname: orders\n"))
+	defer policy.Close()
+	answer := kmipkit.Structure(kmipkit.TagResponsePayload, kmipkit.Text(kmipkit.TagVendorIdentification, "acme"))
+	if report := must(policy.CheckAnswer(answer, kmipkit.Version21)); report.Measured == nil || report.Measured.Product != "Cosmian KMS" {
+		t.Errorf("%+v", report)
 	}
 }
 

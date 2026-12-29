@@ -388,6 +388,8 @@ func rotateOver(ctx context.Context, pool *kmipkit.AsyncPool, guard *agility.Gua
 
 From 1.6.0 on, each task has another pair, with `Steps` at the end, which takes the version of KMIP in place of the
 client and gives a `*Steps`. It sends nothing: the program does, [its own way](../agility.md#a-task-a-request-at-a-time).
+It takes what it is given at that moment: the guard may be closed after it. If something is wrong in it, the first
+`Next` gives no request, and `Result` has the error.
 
 | With a `Client` | A request at a time |
 |---|---|

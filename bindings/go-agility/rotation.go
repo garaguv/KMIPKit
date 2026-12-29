@@ -656,6 +656,11 @@ func runSteps(ctx context.Context, client sender, makes bool, start func(C.uint3
 		return result{}, err
 	}
 	defer C.kmip_agility_steps_free(steps)
+	if hand, is := client.(*byHand); is {
+		if err := hand.begun(ctx); err != nil {
+			return result{}, err
+		}
+	}
 
 	var failure, stopped error
 	sent := false // whether the server may have a request of the task

@@ -543,6 +543,8 @@ async def _run(
     failure: BaseException | None = None
     sent = False  # whether the server may have a request of the task
     try:
+        if isinstance(client, ByHand):
+            await client.begun()
         while True:
             step = _next(steps, failure)
             try:

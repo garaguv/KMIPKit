@@ -1000,6 +1000,22 @@ static void common_agility_vendor_of_the_program(kmip_agility_connection connect
           == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(error != NULL && kmip_agility_error_message(error)[0] != '\0');
     kmip_agility_error_free(error);
+
+    CHECK(kmip_profile_load_text("format: 1\nproduct: Cosmian KMS\nidentifies:\n  vendor_identification: acme\n  version_from: server_version\n"
+                                 "versions: [9.9.9]\nsource: by hand\nsettings: []\n",
+                                 NULL, NULL, NULL)
+          == KMIP_STATUS_OK);
+    /* The payload of a Query, with the Vendor Identification `acme`. */
+    static const uint8_t answer[] = {0x42, 0, 0x7c, 1, 0, 0, 0, 16, 0x42, 0, 0x9d, 7,
+                                     0, 0, 0, 4, 'a', 'c', 'm', 'e', 0, 0, 0, 0};
+    kmip_agility_policy *orders = NULL;
+    CHECK(kmip_agility_policy_from_yaml("format: 1\nname: orders\n", &orders, NULL) == KMIP_STATUS_OK);
+    char *report = NULL;
+    CHECK(kmip_agility_policy_report(orders, KMIP_VERSION_2_1, answer, sizeof answer, &report, NULL)
+          == KMIP_STATUS_OK);
+    CHECK(report != NULL && strstr(report, "\"product\":\"Cosmian KMS\"") != NULL);
+    kmip_agility_string_free(report);
+    kmip_agility_policy_free(orders);
 }
 
 /* The lines that the program was given, and one of them that says what it looks for. */

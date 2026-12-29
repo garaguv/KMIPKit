@@ -169,7 +169,6 @@ def _reached(connection: Reached) -> Iterator[tuple[Any, Called | None]]:
 @contextlib.contextmanager
 def _described(connection: Connection | Options) -> Iterator[Any]:
     """The same of one that is not a function."""
-    _ffi.share_loaded()
     if isinstance(connection, Connection):
         yield byref(connection._c())
         return

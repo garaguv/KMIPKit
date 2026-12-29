@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import asyncio
 import runpy
+import subprocess
+import sys
 import time
 from collections.abc import Callable
 from dataclasses import replace
@@ -324,6 +326,15 @@ def test_common_agility_task_a_request_at_a_time(server: Server) -> None:
         assert by_hand(nothing, client).complete
         assert by_hand(guard.migrate_steps(client.version, "dek", name), client) is None
 
+        with (
+            Policy.from_yaml("format: 1\nname: orders\n") as policy,
+            agility.Guard(policy, Mode.ENFORCE) as other,
+        ):
+            begun = other.key_steps(client.version, name)
+        assert by_hand(begun, client) == newer
+        with pytest.raises(ValueError, match="closed"):
+            other.key_steps(client.version, name)
+
 
 def test_common_agility_old_keys_of_a_reencryption(server: Server) -> None:
     ctr = CryptographicParameters(block_cipher_mode=BlockCipherMode.CTR, random_iv=True)
@@ -407,6 +418,24 @@ def test_common_agility_central_that_looks_at_who_comes(tmp_path: Path, server: 
                 assert refused.value.status == agility.UNAVAILABLE
 
 
+#: Loads a profile into the core once the library of crypto-agility is loaded, without
+#: a connection of it, and says the product that a server is measured as.
+MEASURED = """
+from kmipkit import Item, Profile
+from kmipkit.constants import Tag, Version
+from kmipkit_agility import Policy
+policy = Policy.from_yaml("format: 1\\nname: orders\\n")
+Profile.load_text(
+    "format: 1\\nproduct: Cosmian KMS\\nidentifies:\\n  vendor_identification: acme\\n"
+    "  version_from: server_version\\n"
+    "versions: [9.9.9]\\nsource: by hand\\nsettings: []\\n"
+)
+answer = Item.structure(Tag.RESPONSE_PAYLOAD, Item.text(Tag.VENDOR_IDENTIFICATION, "acme"))
+measured = policy.check_answer(answer, Version.V2_1).measured
+print(measured and measured.product)
+"""
+
+
 def test_common_agility_vendor_of_the_program() -> None:
     vendor = Options(host="kms.example.com", vendors=["Acme KMS"])
     profile = agility.Connection(
@@ -424,6 +453,11 @@ def test_common_agility_vendor_of_the_program() -> None:
     )
     Source.central(vendor).close()
     Source.central(profile).close()
+
+    ran = subprocess.run(
+        [sys.executable, "-c", MEASURED], capture_output=True, text=True, check=True
+    )
+    assert ran.stdout.strip() == "Cosmian KMS"
 
 
 def test_common_agility_log_of_the_program(

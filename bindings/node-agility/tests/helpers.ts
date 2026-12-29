@@ -1,12 +1,13 @@
 // What the tests share: the libraries and the test server of the core's tests, and a client that
 // lets a test look at each request.
 
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
 import type { Batch, BatchResults, Identifier, Options, Request, Response } from 'kmipkit';
@@ -236,4 +237,19 @@ export async function runExample(
     },
   );
   return stdout;
+}
+
+const INDEX = pathToFileURL(join(import.meta.dirname, '../src/index.ts')).href;
+
+/** Runs `code`, a module, in a process of its own, where no library is loaded. */
+export function alone(code: string, environment: Record<string, string> = {}): string {
+  return execFileSync(
+    process.execPath,
+    ['--input-type=module', '-e', `const agility = await import('${INDEX}');\n${code}`],
+    {
+      env: { ...process.env, ...environment },
+      encoding: 'utf8',
+      cwd: join(import.meta.dirname, '..'),
+    },
+  ).trim();
 }

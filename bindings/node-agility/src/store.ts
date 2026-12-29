@@ -8,7 +8,6 @@ import {
   fields,
   Life,
   list,
-  loadedLibrary,
   milliseconds,
   number,
   optionsToC,
@@ -29,7 +28,7 @@ import { attempt, attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Guard, Listening, Mode, OfStore, storedPolicies } from './guard.ts';
 import { expect, made, madeOff, optional, several } from './held.ts';
-import { lib, library, off } from './library.ts';
+import { lib, off } from './library.ts';
 import { lendItem } from './migration.ts';
 import type { TrustedKey } from './policy.ts';
 import { lendSigners, Policy } from './policy.ts';
@@ -187,8 +186,6 @@ function connectionToC(connection: Given, arena: Arena): Pointer {
       'a client is for one connection, and a store opens several: give a function that makes one each time',
     );
   }
-  // The profiles and the vendors that the program loaded into the core; if it is not loaded, none.
-  loadedLibrary()?.now.kmip_loaded_also(library().address('kmip_agility_loaded'));
   if (typeof connection === 'object' && connection !== null && 'options' in connection) {
     const { options } = connection;
     fields(connection, new Set(['options']), 'a Connection with options');

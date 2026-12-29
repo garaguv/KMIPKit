@@ -17,7 +17,7 @@ use kmipkit::client::CallOptions;
 use kmipkit::protocol::message::{
     MessageExtension, RequestBatchItem, RequestMessage, ResponseMessage,
 };
-use kmipkit::protocol::operations::{Payload, QueryRequest};
+use kmipkit::protocol::operations::{Payload, QueryRequest, QueryResponse};
 use kmipkit::spec::{Operation, ResultReason};
 use kmipkit::transport::Transport;
 use kmipkit::transport::listener::ListenerConfig;
@@ -2085,6 +2085,18 @@ fn common_agility_vendor_of_the_program() {
     assert_eq!(guard.policies().len(), 1);
     let refused = kmipkit::vendors::load_str("product: Acme KMS\n").unwrap_err();
     assert!(!refused.to_string().is_empty());
+
+    kmipkit::profiles::load_str(
+        "format: 1\nproduct: Cosmian KMS\nidentifies:\n  vendor_identification: acme\n  version_from: server_version\nversions: [9.9.9]\nsource: by hand\nsettings: []\n",
+    )
+    .unwrap();
+    let answer = QueryResponse {
+        vendor_identification: Some("acme".into()),
+        ..QueryResponse::default()
+    };
+    let orders = Policy::from_yaml("format: 1\nname: orders\n").unwrap();
+    let measured = orders.check_answer(&answer, Version::V2_1).measured;
+    assert_eq!(measured.unwrap().product, "Cosmian KMS");
 }
 
 /// A transport of the program: another client carries its messages.

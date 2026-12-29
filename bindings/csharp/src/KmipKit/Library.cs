@@ -27,6 +27,9 @@ internal static class Library
     private static string? _path;
     private static bool _checkAbi = true;
 
+    // What is given to kmip_loaded_also once this library is loaded.
+    private static readonly List<nint> LoadedInto = new();
+
     static Library()
     {
         EnsureResolver();
@@ -128,10 +131,28 @@ internal static class Library
     /// </summary>
     internal static void LoadedToo(nint function)
     {
-        // If this one is not in use, there are none.
-        if (Volatile.Read(ref _handle) != 0)
+        lock (Sync)
         {
-            _ = Native.kmip_loaded_also(function);
+            if (_handle == 0)
+            {
+                // There are none until this one is in use.
+                LoadedInto.Add(function);
+                return;
+            }
+        }
+        Give(_handle, new[] { function });
+    }
+
+    private static unsafe void Give(nint core, IEnumerable<nint> others)
+    {
+        // A library before 1.6.0, which the program named, has no such function, and gives nothing.
+        if (NativeLibrary.TryGetExport(core, "kmip_loaded_also", out nint also))
+        {
+            foreach (nint function in others)
+            {
+                // It refuses only a null.
+                _ = ((delegate* unmanaged[Cdecl]<nint, uint>)also)(function);
+            }
         }
     }
 
@@ -368,6 +389,7 @@ internal static class Library
         _path = path;
         Volatile.Write(ref _handle, loaded);
         Logs.ApplyEnvironmentDefault(loaded);
+        Give(loaded, LoadedInto);
         return true;
     }
 

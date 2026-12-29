@@ -30,7 +30,7 @@ recipes:
 `
 
 func TestEachReportHasItsJSON(t *testing.T) {
-	const report = `{"kmip":"2.1","measured":null,"recipes":[]}`
+	const report = `{"kmip":"2.1","measured":null,"recipes":[],"server":"a <b> & c"}`
 	text := `{"cn":"a","connection":1,"trouble":false,"outcome":{"state":"checked","connections":[` +
 		strings.Replace(report, `,"recipes"`, `,"name":"main","recipes"`, 1) + `]}}`
 	var answer agility.CheckAnswer

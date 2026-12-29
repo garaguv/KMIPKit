@@ -51,6 +51,7 @@ import {
 } from '../src/index.ts';
 import {
   aes,
+  alone,
   closing,
   connected,
   connection,
@@ -371,6 +372,11 @@ test('common_agility_task_a_request_at_a_time', async () => {
   assert.ok((await byHand(inventorySteps(version), client)).complete);
   assert.ok((await byHand(certificatesSteps(version, 0), client)).complete);
   assert.equal(await byHand(guard.migrateSteps(version, 'dek', name), client), null);
+
+  const other = new Guard(Policy.fromYaml('format: 1\nname: orders\n'), Mode.ENFORCE);
+  const begun = other.keySteps(version, name);
+  other.dispose();
+  assert.equal(await byHand(begun, client), newer);
 });
 
 test('common_agility_old_keys_of_a_reencryption', async () => {
@@ -479,6 +485,16 @@ test('common_agility_vendor_of_the_program', () => {
   );
   Source.central(vendor).dispose();
   Source.central(profile).dispose();
+
+  const said = alone(
+    `const { Item, Profile, Tag, Version } = await import('kmipkit');
+     const policy = agility.Policy.fromYaml('format: 1\\nname: orders\\n');
+     Profile.loadText('format: 1\\nproduct: Cosmian KMS\\nidentifies:\\n  vendor_identification: acme\\n  version_from: server_version\\n' +
+       'versions: [9.9.9]\\nsource: by hand\\nsettings: []\\n');
+     const answer = Item.structure(Tag.RESPONSE_PAYLOAD, Item.text(Tag.VENDOR_IDENTIFICATION, 'acme'));
+     console.log(policy.checkAnswer(answer, Version.V2_1).measured?.product);`,
+  );
+  assert.equal(said, 'Cosmian KMS');
 });
 
 test('common_agility_log_of_the_program', async () => {

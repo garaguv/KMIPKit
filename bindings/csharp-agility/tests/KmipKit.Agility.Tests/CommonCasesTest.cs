@@ -336,6 +336,12 @@ public class CommonCasesTest
         Assert.True(ByHand(Inventory.ReadSteps(version), on.Client).Complete);
         Assert.True(ByHand(Certificates.ListSteps(version, TimeSpan.Zero), on.Client).Complete);
         Assert.Null(ByHand(on.Guard.MigrateSteps(version, "dek", Name), on.Client));
+
+        using Policy policy = Policy.FromYaml("format: 1\nname: orders\n");
+        var closing = new Guard(policy, Mode.Enforce);
+        using Steps<Id> begun = closing.KeySteps(version, Name);
+        closing.Dispose();
+        Assert.Equal(newer, ByHand(begun, on.Client));
     }
 
     [Fact]
@@ -493,6 +499,7 @@ public class CommonCasesTest
         Profile.LoadText("format: 1\nproduct: Common KMS\nversions: [1.0.0]\nsource: by hand\nsettings: []\n");
         Source.Central(vendor).Dispose();
         Source.Central(profile).Dispose();
+        Assert.Equal("Cosmian KMS", ChildProgram.Run());
     }
 
     [Fact]

@@ -26,18 +26,17 @@ type Step struct {
 // Steps is a task that asks for its requests, and sends none: the library says
 // each one and what the answers mean, and the program sends it as it wants, with a
 // client, in a queue of its own, or the next one tomorrow. Guard.RotateSteps and
-// the others with that ending begin one. What they are given is read as the task
-// goes on: do not change it until then. From 1.6.0 on.
+// the others with that ending begin one, with what they are given as it is then: if
+// something is wrong in it, Next gives none, and Result says it. From 1.6.0 on.
 //
 // Until Next gives none: send what it gave, and give its answer (Answer), or why
 // there is none (Fail). Then Result is what the task gives. One goroutine at a time
 // uses it.
 //
 // Give it every failure: once the server made a key it does not end the task, and
-// the new key is told. One that is not run to its end has to be closed: a goroutine
-// waits in it.
+// the new key is told. One that is not run to its end has to be closed, also if Next
+// was not called: a goroutine waits in it.
 type Steps[T any] struct {
-	task   func(context.Context, sender) (T, error)
 	hand   *byHand
 	cancel context.CancelFunc
 	// ended is closed when the task is over, with its result and err.
@@ -63,6 +62,17 @@ type byHand struct {
 }
 
 func (h *byHand) Version() kmipkit.Version { return h.over }
+
+// begun says that the library has what it was given, and waits for the first Next.
+func (h *byHand) begun(ctx context.Context) error {
+	h.asks <- nil // stepsOf waits for it
+	select {
+	case <-h.tells:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
 
 // exchange is that of a task: it gives the requests of step to the program, and
 // waits for the answers.
@@ -104,9 +114,26 @@ func (h *byHand) exchange(ctx context.Context, steps *C.kmip_agility_steps, step
 }
 
 func stepsOf[T any](version kmipkit.Version, task func(context.Context, sender) (T, error)) *Steps[T] {
-	return &Steps[T]{
-		task: task, ended: make(chan struct{}),
+	ctx, cancel := context.WithCancel(context.Background())
+	s := &Steps[T]{
+		cancel: cancel, ended: make(chan struct{}),
 		hand: &byHand{over: version, asks: make(chan []Step), tells: make(chan []answer)},
+	}
+	go func() {
+		defer close(s.ended)
+		s.result, s.err = task(ctx, s.hand)
+	}()
+	s.wait()
+	return s
+}
+
+// wait is until the task asks for something, or ends.
+func (s *Steps[T]) wait() {
+	select {
+	case s.asked = <-s.hand.asks:
+	case <-s.ended:
+		s.asked = nil
+		s.cancel()
 	}
 }
 
@@ -129,22 +156,8 @@ func (s *Steps[T]) Next() ([]Step, error) {
 	if s.isOver() {
 		return nil, nil
 	}
-	if s.cancel == nil {
-		var ctx context.Context
-		ctx, s.cancel = context.WithCancel(context.Background())
-		go func() {
-			defer close(s.ended)
-			s.result, s.err = s.task(ctx, s.hand)
-		}()
-	} else {
-		s.hand.tells <- given
-	}
-	s.asked = nil
-	select {
-	case s.asked = <-s.hand.asks:
-	case <-s.ended:
-		s.cancel()
-	}
+	s.hand.tells <- given
+	s.wait()
 	return s.asked, nil
 }
 
@@ -219,11 +232,6 @@ func (s *Steps[T]) Close() error {
 		return nil
 	}
 	s.asked = nil
-	if s.cancel == nil {
-		s.cancel, s.err = func() {}, context.Canceled
-		close(s.ended)
-		return nil
-	}
 	s.cancel()
 	<-s.ended
 	return nil

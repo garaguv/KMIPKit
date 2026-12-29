@@ -156,6 +156,12 @@ void common_agility_vendor_of_the_program() {
     Profile::load_text("format: 1\nproduct: Common KMS\nversions: [1.0.0]\nsource: by hand\nsettings: []\n");
     (void)Source::central(vendor);
     (void)Source::central(profile);
+
+    Profile::load_text("format: 1\nproduct: Cosmian KMS\nidentifies:\n  vendor_identification: acme\n  version_from: server_version\n"
+                       "versions: [9.9.9]\nsource: by hand\nsettings: []\n");
+    const KmsReport report = Policy::from_yaml("format: 1\nname: orders\n").check_answer(
+        Item::structure(Tag::ResponsePayload, {Item::text(Tag::VendorIdentification, "acme")}), Version::V2_1);
+    KMIP_CHECK(report.measured.has_value() && report.measured->product == "Cosmian KMS");
 }
 
 void common_agility_log_of_the_program() {
@@ -398,6 +404,12 @@ void common_agility_task_a_request_at_a_time() {
     KMIP_CHECK(by_hand(inventory_steps(version), on.client).complete);
     KMIP_CHECK(by_hand(certificates_steps(version, std::chrono::seconds(0)), on.client).complete);
     KMIP_CHECK(!by_hand(on.guard.migrate_steps(version, "dek", name), on.client).has_value());
+
+    auto begun = [&] {
+        const Guard guard(orders("90"), Mode::Enforce);
+        return guard.key_steps(version, name);
+    }();
+    KMIP_CHECK(by_hand(std::move(begun), on.client) == newer);
 }
 
 void common_agility_old_keys_of_a_reencryption() {
