@@ -855,7 +855,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.RequestHook`, [the guide](1))."
-msgstr ""
+msgstr "Une règle pour les clés que le programme demande au serveur de créer, en un seul endroit : une fonction qui voit chaque requête avant son départ refuse un *Create* qui n'est pas d'AES et tout *Create Key Pair*, et met la clé d'un *Create* dans un groupe. *Register*, *Import*, *Derive Key* et les autres qui créent des clés passent (`Options.RequestHook`, [le guide](1))."
 
 #: bindings/go/examples/README.md
 msgid "Metrics of every call from the events of the trace, and the connections a pool has lent; the module `bindings/go/otel` makes OpenTelemetry metrics and spans of them ([the guide](1)). From 1.2.0 on."
@@ -1043,7 +1043,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`CAFile: \"ca.pem\"`. Then only that authority is trusted, not the system's."
-msgstr ""
+msgstr "`CAFile: \"ca.pem\"`. Alors on ne fait confiance qu'à cette autorité, pas à celles du système."
 
 #: docs/go/connecting.md
 msgid "`InsecureSkipVerification: true` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."

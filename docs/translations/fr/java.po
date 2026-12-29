@@ -515,147 +515,147 @@ msgstr "`KMIPKIT_OPENSSL=system` ou `bundled` (ou `-Dkmipkit.openssl=`) ne prend
 
 #: docs/java/install.md
 msgid "Java cannot load a library from inside a jar: it is copied to a new directory first, made by the process with a random name, readable only by its user where the system has POSIX permissions, under `java.io.tmpdir`. `-Dkmipkit.library.extractDir=<directory>` puts it elsewhere, for a `/tmp` mounted `noexec`. On Linux and macOS the copy is removed as soon as it is loaded, and the directory when the program ends. Windows does not let a loaded DLL be removed: the copy stays until a later start removes what no program uses any more (directories `kmipkit-native-*` older than an hour)."
-msgstr ""
+msgstr "Java ne peut pas charger une bibliothèque depuis l'intérieur d'un jar : elle est d'abord copiée dans un nouveau répertoire, créé par le processus avec un nom aléatoire, que seul son utilisateur peut lire là où le système a les permissions POSIX, sous `java.io.tmpdir`. `-Dkmipkit.library.extractDir=<directory>` la met ailleurs, pour un `/tmp` monté `noexec`. Sous Linux et macOS, la copie est supprimée dès son chargement, et le répertoire à la fin du programme. Windows ne laisse pas supprimer une DLL chargée : la copie reste jusqu'à ce qu'un démarrage ultérieur supprime ce qu'aucun programme n'utilise plus (les répertoires `kmipkit-native-*` de plus d'une heure)."
 
 #: docs/java/install.md
 msgid "The jar of kmipkit-agility does the same for its library, and takes the OpenSSL the core's took ([agility](1))."
-msgstr ""
+msgstr "Le jar de kmipkit-agility fait de même pour sa bibliothèque, et prend l'OpenSSL qu'a pris celle du paquet principal ([crypto-agilité](1))."
 
 #: docs/java/install.md
 msgid "A library built from source, one with a newer OpenSSL, or one for a platform the jar does not cover: name it with `-Dkmipkit.library.path` or `KMIPKIT_LIBRARY`, or install it where the system finds libraries (rows 1 to 4 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
-msgstr ""
+msgstr "Une bibliothèque compilée à partir des sources, une avec un OpenSSL plus récent, ou une pour une plateforme que ne couvre pas le jar : nommez-la avec `-Dkmipkit.library.path` ou `KMIPKIT_LIBRARY`, ou installez-la là où le système trouve les bibliothèques (lignes 1 à 4 ci-dessus). De l'archive d'une version publiée de C, comme en avait besoin la 1.0.0 : [depuis les fichiers d'une version publiée](1)."
 
 #: docs/java/install.md
 msgid "The library and the jar"
-msgstr ""
+msgstr "La bibliothèque et le jar"
 
 #: docs/java/install.md
 msgid "The jar is generated for one binary interface of the C library, its ABI (`Abi.ABI_VERSION`, `2` today). When the library is loaded, the jar asks it its ABI (`kmip_abi_version()`) and refuses one of another, unless the system property `kmipkit.library.checkAbi` is `false` ([troubleshooting](1)). `Kmip.abiVersion()` gives the ABI of the library loaded, `Kmip.libraryVersion()` its version, and `Kmip.libraryPath()` (from 1.3.0 on) its file ([diagnostics](2)), for information."
-msgstr ""
+msgstr "Le jar est généré pour une seule interface binaire de la bibliothèque C, son ABI (`Abi.ABI_VERSION`, `2` aujourd'hui). Au chargement de la bibliothèque, le jar lui demande son ABI (`kmip_abi_version()`) et en refuse une d'une autre, sauf si la propriété système `kmipkit.library.checkAbi` est `false` ([dépannage](1)). `Kmip.abiVersion()` donne l'ABI de la bibliothèque chargée, `Kmip.libraryVersion()` sa version, et `Kmip.libraryPath()` (à partir de la 1.3.0) son fichier ([diagnostic](2)), pour information."
 
 #: docs/java/install.md
 msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.5.1` and the library of `c-v1.5.1` are such a pair, and so are a jar and a library built from the same commit."
-msgstr ""
+msgstr "Un jar et une bibliothèque fonctionnent ensemble quand ils ont la même ABI et que la bibliothèque est de la version publiée avec laquelle a été généré le jar, ou d'une plus récente ([versions publiées](1)). Le jar de `java-v1.5.1` et la bibliothèque de `c-v1.5.1` forment une telle paire, et un jar et une bibliothèque compilés à partir du même commit aussi."
 
 #: docs/java/install.md
 msgid "The module path"
-msgstr ""
+msgstr "Le chemin des modules"
 
 #: docs/java/install.md
 msgid "The jar has no `module-info`: it is an automatic module named `io.github.kmipkit` (the `Automatic-Module-Name` of its manifest). A modular program writes `requires io.github.kmipkit;` and is started like this:"
-msgstr ""
+msgstr "Le jar n'a pas de `module-info` : c'est un module automatique nommé `io.github.kmipkit` (l'`Automatic-Module-Name` de son manifeste). Un programme modulaire écrit `requires io.github.kmipkit;` et se démarre ainsi :"
 
 #: docs/java/install.md
 msgid "Loading the automatic module this way, with the flag naming it, was run by hand on Java 22 and 25. The tests of the project use the class path. A runtime image made with `jlink` was not tried: `jlink` does not take automatic modules."
-msgstr ""
+msgstr "Charger ainsi le module automatique, avec l'option qui le nomme, a été exécuté à la main sur Java 22 et 25. Les tests du projet utilisent le chemin des classes. Une image d'exécution faite avec `jlink` n'a pas été essayée : `jlink` n'accepte pas les modules automatiques."
 
 #: docs/java/install.md
 msgid "With the program's other jars. From 1.1.0 on it carries the native library: nothing else to ship."
-msgstr ""
+msgstr "Avec les autres jars du programme. À partir de la 1.1.0, il contient la bibliothèque native : rien d'autre à distribuer."
 
 #: docs/java/install.md
 msgid "The flag"
-msgstr ""
+msgstr "L'option"
 
 #: docs/java/install.md
 msgid "A library of your own, if any"
-msgstr ""
+msgstr "Une bibliothèque à vous, s'il y en a une"
 
 #: docs/java/install.md
 msgid "One build per system and processor the program runs on, of the jar's ABI ([the library and the jar](1)), named with `-Dkmipkit.library.path` unless it is on the system's path; and OpenSSL 3 on the machine, unless the library carries it."
-msgstr ""
+msgstr "Une compilation par système et processeur où s'exécute le programme, de l'ABI du jar ([la bibliothèque et le jar](1)), nommée avec `-Dkmipkit.library.path` sauf si elle est dans le chemin du système ; et OpenSSL 3 sur la machine, sauf si la bibliothèque le contient."
 
 #: docs/java/install.md
 msgid "On Linux the native library also links to the C library it was built against (glibc): build it on a system no newer than the oldest it runs on. A build for musl (Alpine) is not tested."
-msgstr ""
+msgstr "Sous Linux, la bibliothèque native se lie aussi à la bibliothèque C avec laquelle elle a été compilée (glibc) : compilez-la sur un système qui n'est pas plus récent que le plus ancien où elle s'exécute. Une compilation pour musl (Alpine) n'est pas testée."
 
 #: docs/java/install.md
 msgid "On every change, and every week, `.github/workflows/java.yml` builds the native library and runs the whole test suite of the binding (`mvn install`) on six combinations:"
-msgstr ""
+msgstr "À chaque changement, et chaque semaine, `.github/workflows/java.yml` compile la bibliothèque native et exécute toute la suite de tests du binding (`mvn install`) sur six combinaisons :"
 
 #: docs/java/install.md
 msgid "Java 22"
-msgstr ""
+msgstr "Java 22"
 
 #: docs/java/install.md
 msgid "Java 25"
-msgstr ""
+msgstr "Java 25"
 
 #: docs/java/install.md
 msgid "The JDK is Eclipse Temurin. 22 is the oldest Java the binding runs on; 25 is the long-term-support release current when this was written. Other JDK builds and the versions between are not tested. What no job covers (Linux on arm64, musl, 32-bit systems) is in [platforms.md](1)."
-msgstr ""
+msgstr "Le JDK est Eclipse Temurin. Le 22 est le plus ancien Java sur lequel s'exécute le binding ; le 25 est la version à support de longue durée en cours au moment où ceci a été écrit. Les autres compilations du JDK et les versions intermédiaires ne sont pas testées. Ce que ne couvre aucun job (Linux sur arm64, musl, les systèmes 32 bits) est dans [platforms.md](1)."
 
 #: bindings/java/examples/README.md
 msgid "Examples in Java"
-msgstr ""
+msgstr "Exemples en Java"
 
 #: bindings/java/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. They are the examples of the Rust library ([`crates/kmipkit/examples`](1)) and of the C library ([`crates/kmipkit-ffi/examples`](2)) written in Java: the same steps, the same output. The guide of the Java binding is [`docs/java.md`](3)."
-msgstr ""
+msgstr "Des programmes complets, un par tâche, qui s'exécutent avec n'importe quel serveur KMIP. Chacun est un seul fichier fait pour être lu de haut en bas et pour qu'on y copie ; aucun ne demande de connaître le protocole. Ce sont les exemples de la bibliothèque Rust ([`crates/kmipkit/examples`](1)) et de la bibliothèque C ([`crates/kmipkit-ffi/examples`](2)) écrits en Java : les mêmes étapes, la même sortie. Le guide du binding Java est [`docs/java.md`](3)."
 
 #: bindings/java/examples/README.md
 msgid "They start their requests with the [shortcuts](1), the Rust client's calls with the same names in Java's case: `client.createAesKey(256).name(name).send()`. `Diagnostics.java` writes its requests in the request form instead (`client.create(new CreateRequest()...)`), the one every operation and every field has, and says when to use it."
-msgstr ""
+msgstr "Ils commencent leurs requêtes avec les [raccourcis](1), les appels du client Rust avec les mêmes noms à la façon de Java : `client.createAesKey(256).name(name).send()`. `Diagnostics.java` écrit à la place ses requêtes dans la forme avec requête (`client.create(new CreateRequest()...)`), celle qu'ont toutes les opérations et tous les champs, et dit quand l'utiliser."
 
 #: bindings/java/examples/README.md
 msgid "The first request: connect, have the server make a key, read it back, destroy it. It uses nothing of the other examples, so it can be copied as the main class of a new project."
-msgstr ""
+msgstr "La première requête : se connecter, faire créer une clé par le serveur, la relire, la détruire. Il n'utilise rien des autres exemples, et peut donc être copié comme la classe principale d'un nouveau projet."
 
 #: bindings/java/examples/README.md
 msgid "A setting of the program that comes from the KMS: a password read by its name when the program starts, and no start without it ([the guide](1))."
-msgstr ""
+msgstr "Un paramètre du programme qui vient du KMS : un mot de passe lu par son nom au démarrage du programme, et pas de démarrage sans lui ([le guide](1))."
 
 #: bindings/java/examples/README.md
 msgid "The asynchronous pool: requests in flight as `CompletableFuture`s, without a thread waiting for each."
-msgstr ""
+msgstr "Le pool asynchrone : des requêtes en cours comme des `CompletableFuture`, sans qu'un thread attende chacune."
 
 #: bindings/java/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it."
-msgstr ""
+msgstr "Deux serveurs aux besoins différents, avec le même code : l'un comme le dit KMIP, l'autre avec son profil de serveur (Cosmian KMS 5.30.0) ; une requête avec un paramètre qui lui est propre. On demande à chaque serveur quel produit il est et quel profil existe pour lui."
 
 #: bindings/java/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_JAVA` set for `Kmip.enableLogging`). Written in the request form."
-msgstr ""
+msgstr "Tracer les messages, afficher et valider une requête avant de l'envoyer, distinguer les erreurs du serveur de celles de la bibliothèque, lire l'indication et le détail d'une erreur, activer les logs de la bibliothèque (`KMIPKIT_LOG=debug`, ou `KMIP_LOG_TO_JAVA` définie pour `Kmip.enableLogging`). Écrit dans la forme avec requête."
 
 #: bindings/java/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the probe](1)); nothing is left on the server, also after Ctrl-C. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables, and `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION` and `KMIP_PROBE_PRODUCT_VENDOR`, for a server that does not say what it is. The jar with `java -jar` is the same as a command."
-msgstr ""
+msgstr "Mesurer ce dont un serveur a besoin au-delà du standard depuis le code du programme lui-même ([la sonde](1)) ; rien ne reste sur le serveur, même après Ctrl-C. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` et `KMIP_PROBE_READ_ONLY` sont ses propres variables, ainsi que `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION` et `KMIP_PROBE_PRODUCT_VENDOR`, pour un serveur qui ne dit pas ce qu'il est. Le jar avec `java -jar` fait la même chose comme une commande."
 
 #: bindings/java/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`ClientOptions.requestHook`, [the guide](1))."
-msgstr ""
+msgstr "Une règle pour les clés que le programme demande au serveur de créer, en un seul endroit : une fonction qui voit chaque requête avant son départ refuse un *Create* qui n'est pas d'AES et tout *Create Key Pair*, et met la clé d'un *Create* dans un groupe. *Register*, *Import*, *Derive Key* et les autres qui créent des clés passent (`ClientOptions.requestHook`, [le guide](1))."
 
 #: bindings/java/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`io.github.kmipkit.telemetry.Telemetry`, [the guide](1)). It needs `opentelemetry-sdk` and `opentelemetry-sdk-testing` on the class path. From 1.2.0 on."
-msgstr ""
+msgstr "Les métriques et les spans de chaque appel avec OpenTelemetry : appels par opération, durée, échecs par type et par raison, les connexions d'un pool (`io.github.kmipkit.telemetry.Telemetry`, [le guide](1)). Il a besoin d'`opentelemetry-sdk` et d'`opentelemetry-sdk-testing` sur le chemin des classes. À partir de la 1.2.0."
 
 #: bindings/java/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with Nimbus JOSE + JWT, which it needs on the class path (`com.nimbusds:nimbus-jose-jwt`) ([the guide](1)). From 1.3.0 on."
-msgstr ""
+msgstr "Des JSON Web Tokens signés avec une clé qui ne quitte jamais le KMS, et le JWK Set qui les vérifie, pendant tout le changement de la clé : avec Nimbus JOSE + JWT, dont il a besoin sur le chemin des classes (`com.nimbusds:nimbus-jose-jwt`) ([le guide](1)). À partir de la 1.3.0."
 
 #: bindings/java/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS, with `SSLContext`; its certificate is made with Bouncy Castle, which it needs on the class path (`org.bouncycastle:bcpkix-jdk18on`) ([the guide](1)). From 1.3.0 on."
-msgstr ""
+msgstr "Un serveur TLS dont la clé privée ne quitte jamais le KMS, avec `SSLContext` ; son certificat est fait avec Bouncy Castle, dont il a besoin sur le chemin des classes (`org.bouncycastle:bcpkix-jdk18on`) ([le guide](1)). À partir de la 1.3.0."
 
 #: bindings/java/examples/README.md
 msgid "A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](1)). It needs the identifier of the wrapping key on each server, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`; the second server is in `KMIP_TARGET_HOST`. From 1.3.0 on."
-msgstr ""
+msgstr "Une clé transférée à un autre serveur KMIP, enveloppée en chemin : une répétition à blanc, le transfert, son rapport et sa table ([le guide](1)). Il a besoin de l'identifiant de la clé d'enveloppement sur chaque serveur, `KMIP_WRAPPING_KEY` et `KMIP_TARGET_WRAPPING_KEY` ; le deuxième serveur est dans `KMIP_TARGET_HOST`. À partir de la 1.3.0."
 
 #: bindings/java/examples/README.md
 msgid "(Many names end with `Example` so that they do not hide a class of the binding, such as `Pool` or `Envelope`.)"
-msgstr ""
+msgstr "(Beaucoup de noms finissent par `Example` pour ne pas masquer une classe du binding, comme `Pool` ou `Envelope`.)"
 
 #: bindings/java/examples/README.md
 msgid "The C library and the binding, from the root of the repository (Rust, Java 22 or later, Maven 3.9 or later):"
-msgstr ""
+msgstr "La bibliothèque C et le binding, depuis la racine du dépôt (Rust, Java 22 ou ultérieur, Maven 3.9 ou ultérieur) :"
 
 #: bindings/java/examples/README.md
 msgid "Each example is run as a source file: the `java` launcher compiles it in memory, and `Common.java` next to it when it uses it."
-msgstr ""
+msgstr "Chaque exemple s'exécute comme un fichier source : le lanceur `java` le compile en mémoire, avec `Common.java` à côté quand il l'utilise."
 
 #: bindings/java/examples/README.md
 msgid "`-Dkmipkit.library.path` names the library file (`libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows); the environment variable `KMIPKIT_LIBRARY` does the same, and without either the binding asks the system's loader ([finding the native library](1)). `--enable-native-access` lets the binding call the library without a warning ([native access](2))."
-msgstr ""
+msgstr "`-Dkmipkit.library.path` nomme le fichier de la bibliothèque (`libkmipkit_c.dylib` sous macOS, `kmipkit_c.dll` sous Windows) ; la variable d'environnement `KMIPKIT_LIBRARY` fait la même chose, et sans l'une ni l'autre le binding demande au chargeur du système ([trouver la bibliothèque native](1)). `--enable-native-access` permet au binding d'appeler la bibliothèque sans avertissement ([accès natif](2))."
 
 #: bindings/java/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `Certificate.java` then sends the subject in Cosmian's own structure. For `Profiles.java`: the profile of the second server; the first has none."
@@ -671,219 +671,219 @@ msgstr "Pour `Profiles.java` : le port du deuxième serveur, sur `KMIP_HOST`, e
 
 #: bindings/java/examples/README.md
 msgid "For `Profiles.java`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "Pour `Profiles.java` : un profil à charger d'abord, depuis son fichier ([charger un profil](1)), que `KMIP_PROFILE` peut ensuite nommer."
 
 #: bindings/java/examples/README.md
 msgid "For `TransferExample.java`, which needs both: the identifier of the wrapping key on the first server and on the second."
-msgstr ""
+msgstr "Pour `TransferExample.java`, qui a besoin des deux : l'identifiant de la clé d'enveloppement sur le premier serveur et sur le deuxième."
 
 #: bindings/java/examples/README.md
 msgid "For `TransferExample.java`: the second server."
-msgstr ""
+msgstr "Pour `TransferExample.java` : le deuxième serveur."
 
 #: bindings/java/examples/README.md
 msgid "those of the first"
-msgstr ""
+msgstr "ceux du premier"
 
 #: bindings/java/examples/README.md
 msgid "[`Common.java`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example. `Quickstart.java` and `ListenerExample.java` do not use it."
-msgstr ""
+msgstr "[`Common.java`](1) contient ce qu'ils partagent (lire ces variables, signaler une erreur, créer une clé, supprimer un objet) ; ce n'est pas un exemple. `Quickstart.java` et `ListenerExample.java` ne l'utilisent pas."
 
 #: bindings/java/examples/README.md
 msgid "The server the tests of this repository use carries out *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key* and *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([the fake server](1)); not *Create Key Pair*, *Sign* or *Certify*. That is enough for `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample` and `Profiles` (its HTTPS port as the second server); the others are written for a real server. From the root of the repository:"
-msgstr ""
+msgstr "Le serveur qu'utilisent les tests de ce dépôt exécute *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* et *Delete Attribute*, *Re-key* et *Re-key Key Pair*, *Encrypt* et *Decrypt* (un XOR, pas un chiffrement), *Discover Versions* et *Query* (sans dire quel produit il est) ([le serveur factice](1)) ; ni *Create Key Pair*, ni *Sign*, ni *Certify*. Cela suffit pour `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample` et `Profiles` (son port HTTPS comme deuxième serveur) ; les autres sont écrits pour un vrai serveur. Depuis la racine du dépôt :"
 
 #: bindings/java/examples/README.md
 msgid "It writes `ca.pem`, `client.pem` and `client.key` into that directory, prints `ready` and two ports (KMIP over TLS, then HTTPS), and runs until its standard input is closed. In another terminal, in `bindings/java`, with the first port:"
-msgstr ""
+msgstr "Il écrit `ca.pem`, `client.pem` et `client.key` dans ce dossier, affiche `ready` et deux ports (KMIP sur TLS, puis HTTPS), et s'exécute jusqu'à la fermeture de son entrée standard. Dans un autre terminal, dans `bindings/java`, avec le premier port :"
 
 #: bindings/java/examples/README.md
 msgid "What `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample` and `Profiles` print there is in the guide ([the first request](1), [batches](2), [keeping an output on the server](3), [checking requests](4), [a server's profile](5)). For `Profiles`, the second server is the HTTPS port of the same test server:"
-msgstr ""
+msgstr "Ce qu'y affichent `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample` et `Profiles` est dans le guide ([la première requête](1), [lots](2), [garder un résultat sur le serveur](3), [vérifier les requêtes](4), [le profil d'un serveur](5)). Pour `Profiles`, le deuxième serveur est le port HTTPS du même serveur de test :"
 
 #: bindings/java/examples/README.md
 msgid "`ListenerExample.java` is a server for the five operations a KMIP server may send to a client, so it reads other variables:"
-msgstr ""
+msgstr "`ListenerExample.java` est un serveur pour les cinq opérations qu'un serveur KMIP peut envoyer à un client ; il lit donc d'autres variables :"
 
 #: bindings/java/examples/README.md
 msgid "It runs until it is stopped: five minutes with no server is an accept timeout (`TIMEOUT`), after which it accepts again, and a closed listener (`LISTENER_CLOSED`) ends it. [Answering the server](1) explains it."
-msgstr ""
+msgstr "Il s'exécute jusqu'à ce qu'on l'arrête : cinq minutes sans serveur sont un délai d'attente d'acceptation (`TIMEOUT`), après lequel il accepte de nouveau, et un listener fermé (`LISTENER_CLOSED`) le termine. [Répondre au serveur](1) l'explique."
 
 #: bindings/java/examples/README.md
 msgid "A connection is a `Client`, opened in a try-with-resources block: it is closed when the block ends (and, failing that, when it is garbage collected, which may be never)."
-msgstr ""
+msgstr "Une connexion est un `Client`, ouvert dans un bloc try-with-resources : il est fermé à la fin du bloc (et, à défaut, quand il est pris par le ramasse-miettes, ce qui peut ne jamais arriver)."
 
 #: bindings/java/examples/README.md
 msgid "A request starts with a [shortcut](1) of the client, refined and sent: `client.encrypt(key, data).parameters(p).send()`. Its answer is a record (`EncryptResponse`). The request form, the method of the operation taking a request built with setters named as its fields (`client.encrypt(new EncryptRequest().uniqueIdentifier(key).data(bytes))`), has every field of every operation; `Connect.java` and `Diagnostics.java` use it. A request can also be built first and sent, previewed or validated later (`client.send(request)`, `client.previewRequest(request)`)."
-msgstr ""
+msgstr "Une requête commence par un [raccourci](1) du client, précisé puis envoyé : `client.encrypt(key, data).parameters(p).send()`. Sa réponse est un record (`EncryptResponse`). La forme avec requête, la méthode de l'opération qui prend une requête construite avec des setters nommés comme ses champs (`client.encrypt(new EncryptRequest().uniqueIdentifier(key).data(bytes))`), a tous les champs de toutes les opérations ; `Connect.java` et `Diagnostics.java` l'utilisent. Une requête peut aussi être d'abord construite puis envoyée, affichée ou validée plus tard (`client.send(request)`, `client.previewRequest(request)`)."
 
 #: bindings/java/examples/README.md
 msgid "A failure throws a `KmipException`: `kind()` says what kind, `resultReason()` what the server said, `hint()` what may fix it."
-msgstr ""
+msgstr "Un échec lève une `KmipException` : `kind()` dit de quel type, `resultReason()` ce qu'a dit le serveur, `hint()` ce qui peut le corriger."
 
 #: bindings/java/examples/README.md
 msgid "The attributes of an object are an `Attributes` list. A structure of KMIP that is not a field of a request (*Cryptographic Parameters*, a *Key Wrapping Specification*, a *Revocation Reason*) is built as an `Item`, and what a response holds as an item (a key, a certificate) is read with it."
-msgstr ""
+msgstr "Les attributs d'un objet sont une liste `Attributes`. Une structure de KMIP qui n'est pas un champ d'une requête (*Cryptographic Parameters*, une *Key Wrapping Specification*, une *Revocation Reason*) se construit comme un `Item`, et ce qu'une réponse contient comme un item (une clé, un certificat) se lit avec lui."
 
 #: bindings/java/examples/README.md
 msgid "Tags, enumeration values and mask bits are always the constants of `io.github.kmipkit.spec`, and a vendor's of `io.github.kmipkit.vendors`."
-msgstr ""
+msgstr "Les tags, les valeurs d'énumération et les bits de masque sont toujours les constantes d'`io.github.kmipkit.spec`, et ceux d'un fournisseur, celles d'`io.github.kmipkit.vendors`."
 
 #: bindings/java/examples/README.md
 msgid "The asynchronous pool's methods return a `CompletableFuture` at once; `thenCompose` chains a request to the answer of another, `join()` waits."
-msgstr ""
+msgstr "Les méthodes du pool asynchrone renvoient immédiatement un `CompletableFuture` ; `thenCompose` enchaîne une requête à la réponse d'une autre, `join()` attend."
 
 #: bindings/java/examples/README.md
 msgid "How they are checked"
-msgstr ""
+msgstr "Comment ils sont vérifiés"
 
 #: bindings/java/examples/README.md
 msgid "The tests of the binding (`ExamplesTest`) compile every example with every warning an error, check that the table above lists each, and run `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`, `Profiles` (with the HTTPS port of the same server as its second server), `ListenerExample`, `JwtExample`, `TlsKeyExample` and `PostQuantumExample` (if OpenSSL has ML-DSA) against the test server, each in a JVM of its own, comparing what they print with what the guide shows. They run `EnvelopeExample`, `ByokExample`, `TapeExample`, `TransferExample`, `ProbeExample` and `ConfigSecret` too, and look for what each must say. The others need a real server: the table below is when they last ran against one."
-msgstr ""
+msgstr "Les tests du binding (`ExamplesTest`) compilent chaque exemple avec chaque avertissement comme erreur, vérifient que le tableau ci-dessus liste chacun, et exécutent `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`, `Profiles` (avec le port HTTPS du même serveur comme deuxième serveur), `ListenerExample`, `JwtExample`, `TlsKeyExample` et `PostQuantumExample` (si OpenSSL a ML-DSA) avec le serveur de test, chacun dans une JVM à lui, en comparant ce qu'ils affichent à ce que montre le guide. Ils exécutent aussi `EnvelopeExample`, `ByokExample`, `TapeExample`, `TransferExample`, `ProbeExample` et `ConfigSecret`, et cherchent ce que chacun doit dire. Les autres ont besoin d'un vrai serveur : le tableau ci-dessous dit quand ils ont été exécutés avec lui pour la dernière fois."
 
 #: bindings/java/examples/README.md
 msgid "Why `Certificate.java` needs `KMIP_PROFILE` on Cosmian KMS"
-msgstr ""
+msgstr "Pourquoi `Certificate.java` a besoin de `KMIP_PROFILE` sur Cosmian KMS"
 
 #: bindings/java/examples/README.md
 msgid "Without a vendor the example sends the standard request: Certify with the subject in the Certificate Subject attribute of KMIP. Cosmian KMS 5.30.0 ignores that attribute and reads the subject only from a structure of its own (`CertificateAttributes`, tag 0x540001), so it refuses the request. Run on 2026-12-08 without a vendor, it answered:"
-msgstr ""
+msgstr "Sans fournisseur, l'exemple envoie la requête standard : Certify avec le sujet dans l'attribut Certificate Subject de KMIP. Cosmian KMS 5.30.0 ignore cet attribut et ne lit le sujet que dans une structure à lui (`CertificateAttributes`, tag 0x540001) : il refuse donc la requête. Exécuté le 2026-12-08 sans fournisseur, il a répondu :"
 
 #: bindings/java/examples/README.md
 msgid "With `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` the example sends that structure instead, which `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` builds with every field ([vendors](1)). A server that follows the standard needs no profile. The error's hint says the same, and names the profile when the connection has none. The fake server of the tests (`crates/kmipkit-test-server`) cannot stand in: it does not carry out Create Key Pair or Certify ([what it does](2))."
-msgstr ""
+msgstr "Avec `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`, l'exemple envoie à la place cette structure, qu'`io.github.kmipkit.vendors.Cosmian.CertificateAttributes` construit avec tous les champs ([fournisseurs](1)). Un serveur qui suit le standard n'a besoin d'aucun profil. L'indication de l'erreur dit la même chose, et nomme le profil quand la connexion n'en a pas. Le serveur factice des tests (`crates/kmipkit-test-server`) ne peut pas le remplacer : il n'exécute ni Create Key Pair ni Certify ([ce qu'il fait](2))."
 
 #: bindings/java/examples/README.md
 msgid "`Connect`, `KeyLifecycle`, `Encrypt`, `Sign`, `WrapExport`, `Certificate`, `PoolExample`, `AsyncPoolExample` and `Diagnostics` pass; `Certificate.java` run with `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of [`docs/interop/`](1))."
-msgstr ""
+msgstr "`Connect`, `KeyLifecycle`, `Encrypt`, `Sign`, `WrapExport`, `Certificate`, `PoolExample`, `AsyncPoolExample` et `Diagnostics` réussissent ; `Certificate.java` a été exécuté avec `KMIP_VENDOR=cosmian`, que `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` a remplacé le 2026-12-10 (le serveur ne lit le sujet que dans une structure à lui : divergence D13 de [`docs/interop/`](1))."
 
 #: bindings/java/examples/README.md
 msgid "`Quickstart` and `BatchExample` pass, on every run of the tests. They were written after the run above and have not been run against a real server."
-msgstr ""
+msgstr "`Quickstart` et `BatchExample` réussissent, à chaque exécution des tests. Ils ont été écrits après l'exécution ci-dessus et n'ont pas été exécutés avec un vrai serveur."
 
 #: bindings/java/examples/README.md
 msgid "The test server of this repository: TTLV over TLS, and JSON over HTTPS with the profile of Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "Le serveur de test de ce dépôt : TTLV sur TLS, et JSON sur HTTPS avec le profil de Cosmian KMS 5.30.0"
 
 #: bindings/java/examples/README.md
 msgid "`Profiles` passes, on every run of the tests. It has not been run against a real Cosmian KMS."
-msgstr ""
+msgstr "`Profiles` réussit, à chaque exécution des tests. Il n'a pas été exécuté avec un vrai Cosmian KMS."
 
 #: bindings/java/examples/README.md
 msgid "The binding's own client, sending *Put* and *Notify*"
-msgstr ""
+msgstr "Le client du binding lui-même, qui envoie *Put* et *Notify*"
 
 #: bindings/java/examples/README.md
 msgid "`ListenerExample` receives and answers both, on every run of the tests. No real server that pushes to clients has been tried."
-msgstr ""
+msgstr "`ListenerExample` reçoit les deux et y répond, à chaque exécution des tests. Aucun vrai serveur qui pousse vers ses clients n'a été essayé."
 
 #: bindings/java/README.md
 msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and 3.0) for Java 22 and later: every operation, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a pool of connections for threads and an asynchronous pool of `CompletableFuture`s, and the profiles of the servers that need more than the standard, built in or loaded from a file, with a way to ask the server which one it needs ([profiles](1)). It is the Rust library of KMIPKit behind its C ABI, called through the Foreign Function & Memory API (`java.lang.foreign`): no JNI, no C code of its own, no Java dependency."
-msgstr ""
+msgstr "Un client du Key Management Interoperability Protocol (KMIP 2.0, 2.1 et 3.0) pour Java 22 et ultérieurs : toutes les opérations, sur TLS ou HTTPS, en TTLV, JSON ou XML, avec des lots, un pool de connexions pour les threads et un pool asynchrone de `CompletableFuture`, et les profils des serveurs qui ont besoin de plus que le standard, intégrés ou chargés depuis un fichier, avec un moyen de demander au serveur lequel il lui faut ([profils](1)). C'est la bibliothèque Rust de KMIPKit derrière son ABI C, appelée par la Foreign Function & Memory API (`java.lang.foreign`) : pas de JNI, aucun code C à lui, aucune dépendance Java."
 
 #: bindings/java/README.md
 msgid "The calls are the Rust client's, with the same names in Java's case (`create_aes_key` is `createAesKey`): the [shortcuts](1) start the requests programs write most. Every operation of KMIP also has its request class (`connected.create(new CreateRequest()...)`), with a setter for every field."
-msgstr ""
+msgstr "Les appels sont ceux du client Rust, avec les mêmes noms à la façon de Java (`create_aes_key` est `createAesKey`) : les [raccourcis](1) commencent les requêtes que les programmes écrivent le plus. Chaque opération de KMIP a aussi sa classe de requête (`connected.create(new CreateRequest()...)`), avec un setter pour chaque champ."
 
 #: bindings/java/README.md
 msgid "**The guide is [`docs/java.md`](1)**: what it needs, a first request in five minutes, a page per task, every setting, every exception, threads, troubleshooting. The examples, one program per task, are in [`examples`](2)."
-msgstr ""
+msgstr "**Le guide est [`docs/java.md`](1)** : ce dont il a besoin, une première requête en cinq minutes, une page par tâche, tous les paramètres, toutes les exceptions, les threads, le dépannage. Les exemples, un programme par tâche, sont dans [`examples`](2)."
 
 #: bindings/java/README.md
 msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.5.1` (released as `java-v1.5.1`: [releases](1)):"
-msgstr ""
+msgstr "Le jar est sur Maven Central comme `io.github.kmipkit:kmipkit:1.5.1` (publié comme `java-v1.5.1` : [versions publiées](1)) :"
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on it carries the native library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 the library came from the archive of a C release, or was built from source ([installing](1))."
-msgstr ""
+msgstr "À partir de la 1.1.0, il contient la bibliothèque native pour Linux (x86-64, arm64), macOS (arm64, x86-64) et Windows (x86-64) ; sous Linux, elle utilise l'OpenSSL 3 du système quand il y en a un, le sien sinon. Jusqu'à la 1.0.0, la bibliothèque venait de l'archive d'une version publiée de C, ou se compilait à partir des sources ([installer](1))."
 
 #: bindings/java/README.md
 msgid "A failure is a `KmipServerException` (the server answered, and refused) or a `KmipLibraryException` (no answer to act on), both `KmipException`, with a hint of what may fix it ([exceptions](1)). `KMIPKIT_LOG=debug`, `-Dkmipkit.log=debug` or `Kmip.enableLogging` shows what the library does ([its logs](2))."
-msgstr ""
+msgstr "Un échec est une `KmipServerException` (le serveur a répondu, et a refusé) ou une `KmipLibraryException` (pas de réponse sur laquelle agir), toutes deux des `KmipException`, avec une indication de ce qui peut le corriger ([exceptions](1)). `KMIPKIT_LOG=debug`, `-Dkmipkit.log=debug` ou `Kmip.enableLogging` montre ce que fait la bibliothèque ([ses logs](2))."
 
 #: bindings/java/README.md
 msgid "For a server the library has no profile for, `Probe.run`, or the command in the jar (`java -jar`), measures what it needs and writes its profile ([the probe](1)). It is in every release from 0.3.0 on."
-msgstr ""
+msgstr "Pour un serveur dont la bibliothèque n'a pas le profil, `Probe.run`, ou la commande qui est dans le jar (`java -jar`), mesure ce dont il a besoin et écrit son profil ([la sonde](1)). Elle est dans toutes les versions publiées à partir de la 0.3.0."
 
 #: bindings/java/README.md
 msgid "From a clone of the repository, with Rust, OpenSSL 3 and its headers, a JDK 22 or later and Maven 3.9 or later:"
-msgstr ""
+msgstr "À partir d'un clone du dépôt, avec Rust, OpenSSL 3 et ses headers, un JDK 22 ou ultérieur et Maven 3.9 ou ultérieur :"
 
 #: bindings/java/README.md
 msgid "`-DskipTests` skips the tests, which use the library of `target/debug` (the pom names it with `kmipkit.library.path`) and start the fake servers of the Rust tests ([`crates/kmipkit-test-server`](1)). A Maven or Gradle project can then depend on the jar just built, from the local repository (`mavenLocal()`), under the version of the `pom.xml`."
-msgstr ""
+msgstr "`-DskipTests` saute les tests, qui utilisent la bibliothèque de `target/debug` (le pom la nomme avec `kmipkit.library.path`) et démarrent les serveurs factices des tests de Rust ([`crates/kmipkit-test-server`](1)). Un projet Maven ou Gradle peut alors dépendre du jar qui vient d'être compilé, depuis le dépôt local (`mavenLocal()`), sous la version du `pom.xml`."
 
 #: bindings/java/README.md
 msgid "The program is started with `--enable-native-access`:"
-msgstr ""
+msgstr "Le programme se démarre avec `--enable-native-access` :"
 
 #: bindings/java/README.md
 msgid "A library of your own, named with the system property `kmipkit.library.path` or the environment variable `KMIPKIT_LIBRARY`, or where the system's loader looks, comes before the jar's."
-msgstr ""
+msgstr "Une bibliothèque à vous, nommée avec la propriété système `kmipkit.library.path` ou la variable d'environnement `KMIPKIT_LIBRARY`, ou placée là où regarde le chargeur du système, passe avant celle du jar."
 
 #: bindings/java/README.md
 msgid "[Installing and running](1) has the details: the files of a release (the jar, and the native library from the archive of the C release: [from a release's files](2)), the module path, what to ship, the systems tested."
-msgstr ""
+msgstr "[Installer et exécuter](1) a les détails : les fichiers d'une version publiée (le jar, et la bibliothèque native de l'archive de la version publiée de C : [depuis les fichiers d'une version publiée](2)), le chemin des modules, ce qu'il faut distribuer, les systèmes testés."
 
 #: bindings/java/README.md
 msgid "The library. The `*Request`/`*Response` classes, `Operations`, `AsyncOperations`, `Native`, `Structs`, `Abi`, `ErrorKind`, `CryptographicParameters`, `types/`, `spec/` and `vendors/` are generated by `cargo xtask java`; the rest, the shortcuts among it (`Shortcuts`, `AsyncShortcuts`, `CreateCall`...), is written by hand ([how it is made](1))."
-msgstr ""
+msgstr "La bibliothèque. Les classes `*Request`/`*Response`, `Operations`, `AsyncOperations`, `Native`, `Structs`, `Abi`, `ErrorKind`, `CryptographicParameters`, `types/`, `spec/` et `vendors/` sont générées par `cargo xtask java` ; le reste, dont les raccourcis (`Shortcuts`, `AsyncShortcuts`, `CreateCall`...), est écrit à la main ([comment il est fait](1))."
 
 #: bindings/java/README.md
 msgid "The front page of the Javadoc: `mvn javadoc:javadoc` writes the site to `target/reports/apidocs`."
-msgstr ""
+msgstr "La première page de la Javadoc : `mvn javadoc:javadoc` écrit le site dans `target/reports/apidocs`."
 
 #: bindings/java/README.md
 msgid "The tests: what the C ABI's own test (`crates/kmipkit-ffi/tests/c/abi.c`) does, in Java, and the checks that the examples and the guide say what the binding does."
-msgstr ""
+msgstr "Les tests : ce que fait le test de l'ABI C elle-même (`crates/kmipkit-ffi/tests/c/abi.c`), en Java, et les vérifications que les exemples et le guide disent ce que fait le binding."
 
 #: bindings/java/README.md
 msgid "One program per task."
-msgstr ""
+msgstr "Un programme par tâche."
 
 #: bindings/java/README.md
 msgid "Licence: Apache-2.0. Version 1.5.1 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
-msgstr ""
+msgstr "Licence : Apache-2.0. Version 1.5.1 (la première version stable a été la 1.0.0) ([stabilité](1), [changelog](2)). Le jar a besoin d'une bibliothèque native de l'ABI pour laquelle il a été généré (`Abi.ABI_VERSION`, 2), et en refuse une d'une autre à son chargement."
 
 #: docs/java/connecting.md
 msgid "Part of the [Java guide](1). The program to start from is [`Connect.java`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
-msgstr ""
+msgstr "Fait partie du [guide de Java](1). Le programme par lequel commencer est [`Connect.java`](2) : il se connecte avec TLS mutuel et affiche quelles versions de KMIP, quelles opérations et quels types d'objet offre le serveur. Exécutez-le d'abord avec un nouveau serveur ; s'il fonctionne, les certificats sont bons."
 
 #: docs/java/connecting.md
 msgid "Everything about a connection is said once, in a `ClientOptions`, and `Client.connect` reads it:"
-msgstr ""
+msgstr "Tout ce qui concerne une connexion se dit une seule fois, dans des `ClientOptions`, et `Client.connect` les lit :"
 
 #: docs/java/connecting.md
 msgid "The rest of this page is what to add when the server wants something else. Every setter, with its default, is in [settings](1); when to change each is in [configuration.md](2)."
-msgstr ""
+msgstr "Le reste de cette page est ce qu'il faut ajouter quand le serveur veut autre chose. Tous les setters, avec leur valeur par défaut, sont dans [paramètres](1) ; quand changer chacun est dans [configuration.md](2)."
 
 #: docs/java/connecting.md
 msgid "The options are read when the client is made. Changing the `ClientOptions` afterwards changes nothing in a client that exists; the same options can make several clients."
-msgstr ""
+msgstr "Les options sont lues à la construction du client. Changer ensuite les `ClientOptions` ne change rien dans un client qui existe ; les mêmes options peuvent construire plusieurs clients."
 
 #: docs/java/connecting.md
 msgid "OpenSSL, not the JDK's TLS"
-msgstr ""
+msgstr "OpenSSL, pas le TLS du JDK"
 
 #: docs/java/connecting.md
 msgid "`javax.net.ssl` takes no part: no `SSLContext`, `KeyStore`, `TrustManager`, and none of the `javax.net.ssl.*` or `jdk.tls.*` system properties."
-msgstr ""
+msgstr "`javax.net.ssl` n'intervient pas : ni `SSLContext`, ni `KeyStore`, ni `TrustManager`, ni aucune des propriétés système `javax.net.ssl.*` ou `jdk.tls.*`."
 
 #: docs/java/connecting.md
 msgid "The JDK's trust store (`cacerts`) is not read. \"The system's authorities\" below are the ones OpenSSL finds on the machine (`SSL_CERT_FILE`, `SSL_CERT_DIR`, its default directory)."
-msgstr ""
+msgstr "Le magasin de confiance du JDK (`cacerts`) n'est pas lu. « Les autorités du système » ci-dessous sont celles qu'OpenSSL trouve sur la machine (`SSL_CERT_FILE`, `SSL_CERT_DIR`, son répertoire par défaut)."
 
 #: docs/java/connecting.md
 msgid "Certificates and keys are given as PEM, or as a PKCS#12 archive. A JKS key store is not read: export it to PKCS#12 with `keytool`."
-msgstr ""
+msgstr "Les certificats et les clés se donnent en PEM, ou comme une archive PKCS#12. Un magasin de clés JKS n'est pas lu : exportez-le en PKCS#12 avec `keytool`."
 
 #: docs/java/connecting.md
 msgid "A security provider registered in the JVM (a FIPS provider, an HSM provider) is not used. What OpenSSL does is configured as OpenSSL is."
-msgstr ""
+msgstr "Un provider de sécurité enregistré dans la JVM (un provider FIPS, le provider d'un HSM) n'est pas utilisé. Ce que fait OpenSSL se configure comme se configure OpenSSL."
 
 #: docs/java/connecting.md
 msgid "`.caFile(Path.of(\"ca.pem\"))`. Then only that authority is trusted, not the system's."
-msgstr ""
+msgstr "`.caFile(Path.of(\"ca.pem\"))`. Alors on ne fait confiance qu'à cette autorité, pas à celles du système."
 
 #: docs/java/connecting.md
 msgid "`.insecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
@@ -891,15 +891,15 @@ msgstr "`.insecureSkipVerification(true)` accepte n'importe quel certificat. La 
 
 #: docs/java/connecting.md
 msgid "Without `keyPassphrase`, an encrypted key is a `KmipException` of kind `CONFIGURATION` at once, with a hint that names the setting: nothing asks for the passphrase on the terminal. A key that is not encrypted ignores it."
-msgstr ""
+msgstr "Sans `keyPassphrase`, une clé chiffrée est immédiatement une `KmipException` du type `CONFIGURATION`, avec une indication qui nomme le paramètre : rien ne demande la phrase secrète dans le terminal. Une clé qui n'est pas chiffrée l'ignore."
 
 #: docs/java/connecting.md
 msgid "Files are read when connecting, not when the options are built, so a file that is missing or not PEM is a `KmipException` of `Client.connect`, of the kind `CONFIGURATION`."
-msgstr ""
+msgstr "Les fichiers sont lus à la connexion, pas à la construction des options : un fichier absent ou qui n'est pas du PEM est donc une `KmipException` de `Client.connect`, du type `CONFIGURATION`."
 
 #: docs/java/connecting.md
 msgid "`ClientOptions` keeps what it was given (the arrays are copied, the password and the passphrase are `String`s) for as long as it is reachable, and `toString()` shows none of it ([secrets](1))."
-msgstr ""
+msgstr "Les `ClientOptions` gardent ce qu'on leur a donné (les tableaux sont copiés, le mot de passe et la phrase secrète sont des `String`) aussi longtemps qu'elles sont accessibles, et `toString()` n'en montre rien ([secrets](1))."
 
 #: docs/java/connecting.md
 msgid "A client reads the files of the authorities and of its certificate and key once, when it opens its first connection, and makes OpenSSL's context from them; the connections it opens after (again after one is lost, one for each request, the others of a pool) use that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients and pools connected after. With [`crlFile`](2) they are read for each connection."
@@ -907,7 +907,7 @@ msgstr "Un client lit les fichiers des autorités, de son certificat et de sa cl
 
 #: docs/java/connecting.md
 msgid "Both lists are in OpenSSL's format, not the JDK's names. The library leaves the default choice to OpenSSL ([decision 0008](1))."
-msgstr ""
+msgstr "Les deux listes sont au format d'OpenSSL, pas avec les noms du JDK. La bibliothèque laisse le choix par défaut à OpenSSL ([décision 0008](1))."
 
 #: docs/java/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `ErrorKind.CONFIGURATION` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`.minimumTlsVersion(TlsVersion.TLS_1_3)`), and check the group agreed on (`client.tlsDetails()`)."
@@ -927,19 +927,19 @@ msgstr "`ClientOptions.checkTls` lit les fichiers et donne tout à OpenSSL, comm
 
 #: docs/java/connecting.md
 msgid "The HTTPS requests are made by the native library too, not by `java.net.http`: no proxy setting of the JVM applies."
-msgstr ""
+msgstr "C'est aussi la bibliothèque native qui fait les requêtes HTTPS, pas `java.net.http` : aucun paramètre de proxy de la JVM ne s'applique."
 
 #: docs/java/connecting.md
 msgid "A server that reads JSON or XML but not every form KMIP allows is talked to with its profile, or with the setting it needs ([below](1))."
-msgstr ""
+msgstr "À un serveur qui lit du JSON ou du XML mais pas toutes les formes que permet KMIP, on parle avec son profil, ou avec le paramètre dont il a besoin ([ci-dessous](1))."
 
 #: docs/java/connecting.md
 msgid "The library writes what KMIP says unless told otherwise. What a known server needs beyond that is its **profile**: the settings that one product at one version needs, each with its reason ([profiles.md](1)). It is chosen per connection, by the product and its version:"
-msgstr ""
+msgstr "La bibliothèque écrit ce que dit KMIP, sauf indication contraire. Ce dont un serveur connu a besoin au-delà est son **profil** : les paramètres dont a besoin un produit dans une version, chacun avec sa raison ([profiles.md](1)). Il se choisit par connexion, par le produit et sa version :"
 
 #: docs/java/connecting.md
 msgid "`Profile.find` knows only the versions the profile was prepared for: any other throws `KmipException` of kind `INVALID_ARGUMENT`, whose message names the versions it knows, for the program to choose one explicitly. For a program that reads the server from its configuration, it says so before anything connects."
-msgstr ""
+msgstr "`Profile.find` ne connaît que les versions pour lesquelles le profil a été préparé : toute autre lève une `KmipException` du type `INVALID_ARGUMENT`, dont le message nomme les versions qu'il connaît, pour que le programme en choisisse une explicitement. Pour un programme qui lit le serveur dans sa configuration, il le dit avant toute connexion."
 
 #: docs/java/connecting.md
 msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. A setting of the options comes before the profile, and a [`Call`](1) or a [batch](2) before the options:"

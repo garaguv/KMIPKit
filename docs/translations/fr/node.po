@@ -547,7 +547,7 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.requestHook`, [the guide](1))."
-msgstr ""
+msgstr "Une règle pour les clés que le programme demande au serveur de créer, en un seul endroit : une fonction qui voit chaque requête avant son départ refuse un *Create* qui n'est pas d'AES et tout *Create Key Pair*, et met la clé d'un *Create* dans un groupe. *Register*, *Import*, *Derive Key* et les autres qui créent des clés passent (`Options.requestHook`, [le guide](1))."
 
 #: bindings/node/examples/README.md
 msgid "A column of a database sealed on write and opened on read, in SQLite (`node:sqlite`) with `EncryptedString`, and found by the fingerprint of a second column ([the guide](1)). It needs a server as `envelope.ts` does."
@@ -603,7 +603,7 @@ msgstr "Pour `profiles.ts` : le port du deuxième serveur, sur `KMIP_HOST`, et 
 
 #: bindings/node/examples/README.md
 msgid "For `profiles.ts`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "Pour `profiles.ts` : un profil à charger d'abord, depuis son fichier ([charger un profil](1)), que `KMIP_PROFILE` peut ensuite nommer."
 
 #: bindings/node/examples/README.md
 msgid "For `transfer.ts`: the server the key is moved to."
