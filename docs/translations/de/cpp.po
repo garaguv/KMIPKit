@@ -2599,7 +2599,7 @@ msgstr ""
 
 #: docs/cpp/probe.md
 msgid "Keep every exchange, without credentials or key material, in `report.transcript`."
-msgstr ""
+msgstr "Jeden Austausch behalten, ohne Zugangsdaten und Schlüsselmaterial, in `report.transcript`."
 
 #: docs/cpp/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `run_id` and the `date` of its run."

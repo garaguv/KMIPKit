@@ -3783,7 +3783,7 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "`Accept()` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`HandshakeTimeout`). From 1.4.0 on `Incoming()` only waits, and gives an `Incoming`: its `Peer` is the address of the server, and its `Handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr ""
+msgstr "`Accept()` tut zwei Dinge: Es wartet, bis sich ein Server verbindet, und macht den TLS-Handshake mit ihm. Ein Server, der sich verbindet und nichts sagt, hält diesen Aufruf so lange fest, wie der Handshake dauern darf (`HandshakeTimeout`). Ab 1.4.0 wartet `Incoming()` nur und liefert ein `Incoming`: Sein `Peer` ist die Adresse des Servers, und sein `Handshake()`, in einem eigenen Thread, liefert die `Connection`:"
 
 #: docs/csharp/server-requests.md
 msgid "`Incoming()` fails as `Accept()` does, but for the handshake. Disposing an `Incoming` whose handshake was not made closes its connection, and `IsClosed` says whether the handshake can no longer be made."
@@ -3827,7 +3827,7 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve` does, one message at a time: for a program that does something between two of them. `Receive()` returns null when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "Auf einer Verbindung eines Listeners tun `Receive()` und `Reply(response)`, was `Serve` tut, eine Nachricht nach der anderen: für ein Programm, das zwischen zweien etwas tut. `Receive()` gibt null zurück, wenn der Server die Verbindung geschlossen hat. Die Zeiten und die Grenzen sind die des Listeners."
 
 #: docs/csharp/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.HandOverUnreadable`, `Receive()` throws a `KmipException` with `ErrorKind.InvalidResponse`, as it does without HTTPS, and the connection goes on: answer with `Reply`, and receive again. `Serve` ends with that error, unanswered; after `Reply` it can be called again. The answer to give is that of `Kmip.Respond` to what is not KMIP, *Invalid Message*."
@@ -4563,7 +4563,7 @@ msgstr ""
 
 #: docs/csharp/vendors.md
 msgid "Everything the product adds, each a `VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "Alles, was das Produkt hinzufügt, jedes ein `VendorEntry` mit seiner Nummer (`Value`), seinen Namen (`Name` für Menschen, `WireName` in JSON und XML), dem Typ eines Tags (`ItemType`) oder der Aufzählung eines Werts (`Enumeration` und den `Tags`, die ihn enthalten) und den Versionen des Produkts, die es haben (`Since`, `Until`; `Introduced`, ob es in der ersten erschienen ist oder das nur die älteste geprüfte ist) (ab 1.4.0)."
 
 #: docs/csharp/vendors.md
 msgid "JSON/XML encoding/decoding with vendor names for standalone `Item`s or `ListenerOptions`."
@@ -4579,7 +4579,7 @@ msgstr ""
 
 #: docs/csharp/vendors.md
 msgid "A request with a list of attributes takes one with `.WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "Eine Anfrage mit einer Attributliste nimmt eines mit `.WithVendorAttribute(name, value)` und `Attributes` mit `AddVendorAttribute(name, value)`. Die Namen von Cosmian KMS sind Konstanten, jede mit ihrem Hersteller ([die Liste](1)). Ein ein Jahr gültiges Zertifikat:"
 
 #: docs/csharp/vendors.md
 msgid "`Item` with the tag `Tag.AttributeValue`"
@@ -4587,7 +4587,7 @@ msgstr "`Item` mit dem Tag `Tag.AttributeValue`"
 
 #: docs/csharp/vendors.md
 msgid "For a server that was given another vendor, write the pair: `(\"other\", Cosmian.Attribute.Tag.AttributeName)`."
-msgstr ""
+msgstr "Für einen Server, dem ein anderer Hersteller angegeben wurde, schreiben Sie das Paar: `(\"other\", Cosmian.Attribute.Tag.AttributeName)`."
 
 #: docs/csharp/vendors.md
 msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"

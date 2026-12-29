@@ -4495,7 +4495,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "For a program that carries the messages itself, `kmipkit.Respond(handler, request)` turns one request message, in TTLV, into its response message, without touching a connection:"
-msgstr ""
+msgstr "Für ein Programm, das die Nachrichten selbst überträgt, macht `kmipkit.Respond(handler, request)` aus einer Anfragenachricht in TTLV ihre Antwortnachricht, ohne eine Verbindung anzufassen:"
 
 #: docs/go/server-requests.md
 msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
@@ -4551,7 +4551,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`examples/probe`](1) is a whole program."
-msgstr ""
+msgstr "Sie öffnet ihre eigenen Verbindungen, nimmt also Optionen und keinen `Client`, und dauert einige Sekunden bis Minuten. [`examples/probe`](1) ist ein ganzes Programm."
 
 #: docs/go/probe.md
 msgid "**What is an error.** Only options that cannot be (`StatusInvalidArgument`, before anything is sent) and the end of the context. A setting the server refuses and a server that does not answer are results: `result.Exit` says how it ended and `result.Problems` why."
@@ -4575,7 +4575,7 @@ msgstr "Was der Server sagt. [Sagt er es nicht](1), misst der Lauf nichts und en
 
 #: docs/go/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.Transcript`."
-msgstr ""
+msgstr "Jeden Austausch behalten, ohne Zugangsdaten und Schlüsselmaterial, in `result.Transcript`."
 
 #: docs/go/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `Run` and the `Date` of its run."
@@ -4591,7 +4591,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "A `ProbeExit`: `ProbeExitDone` (0), `ProbeExitFailed` (1) or `ProbeExitNeedsPerson` (2), [the exit codes of the command](1)."
-msgstr ""
+msgstr "Ein `ProbeExit`: `ProbeExitDone` (0), `ProbeExitFailed` (1) oder `ProbeExitNeedsPerson` (2), [die Exit-Codes des Befehls](1)."
 
 #: docs/go/probe.md
 msgid "Whether the end of the context stopped it while it measured or cleaned up ([below](1))."
@@ -4683,7 +4683,7 @@ msgstr ""
 
 #: docs/go/vendors.md
 msgid "Everything the product adds, each a `kmipkit.VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "Alles, was das Produkt hinzufügt, jedes ein `kmipkit.VendorEntry` mit seiner Nummer (`Value`), seinen Namen (`Name` für Menschen, `WireName` in JSON und XML), dem Typ eines Tags (`ItemType`) oder der Aufzählung eines Werts (`Enumeration` und den `Tags`, die ihn enthalten) und den Versionen des Produkts, die es haben (`Since`, `Until`; `Introduced`, ob es in der ersten erschienen ist oder das nur die älteste geprüfte ist) (ab 1.4.0)."
 
 #: docs/go/vendors.md
 msgid "Tells a client."
@@ -4747,7 +4747,7 @@ msgstr ""
 
 #: docs/go/vendors.md
 msgid "In JSON and XML a vendor's items are written in hexadecimal unless told otherwise, since KMIP gives them no names ([JSON and XML](1)). For a connection that is `Options.ExtensionNames: kmipkit.ExtensionNamesByName`; for an item encoded by hand it is a `*kmipkit.Naming`:"
-msgstr ""
+msgstr "In JSON und XML werden die Items eines Herstellers hexadezimal geschrieben, wenn nichts anderes angegeben ist, da KMIP ihnen keine Namen gibt ([JSON und XML](1)). Bei einer Verbindung ist das `Options.ExtensionNames: kmipkit.ExtensionNamesByName`; bei einem von Hand kodierten Item ist es ein `*kmipkit.Naming`:"
 
 #: docs/go/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `LoadVendor` reads for the rest of the program (`ParseVendor`, its text). From then on the library takes the name of the product wherever it takes one:"

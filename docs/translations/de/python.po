@@ -4379,7 +4379,7 @@ msgstr ""
 
 #: docs/python/server-requests.md
 msgid "`accept` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`handshake_timeout_ms`). From 1.4.0 on `listener.incoming()` only waits, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr ""
+msgstr "`accept` tut zwei Dinge: Es wartet, bis sich ein Server verbindet, und macht den TLS-Handshake mit ihm. Ein Server, der sich verbindet und nichts sagt, hält diesen Aufruf so lange fest, wie der Handshake dauern darf (`handshake_timeout_ms`). Ab 1.4.0 wartet `listener.incoming()` nur und liefert ein `Incoming`: Sein `peer` ist die Adresse des Servers, und sein `handshake()`, in einem eigenen Thread, liefert die `Connection`:"
 
 #: docs/python/server-requests.md
 msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `Incoming` whose handshake was not made closes its connection."
@@ -4463,7 +4463,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`probe.py`](1) is a whole program."
-msgstr ""
+msgstr "Sie öffnet ihre eigenen Verbindungen, nimmt also Optionen und keinen `Client`, und dauert einige Sekunden bis Minuten. [`probe.py`](1) ist ein ganzes Programm."
 
 #: docs/python/probe.md
 msgid "**What is an exception.** Only options that cannot be: `InvalidArgument` before anything is sent, `TypeError` or `ValueError` for a value of another type. A setting the server refuses, a server that does not answer and a run that was stopped are results: `result.exit` says how it ended and `result.problems` why."
@@ -4483,7 +4483,7 @@ msgstr "Was der Server sagt. [Sagt er es nicht](1), misst der Lauf nichts und en
 
 #: docs/python/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.transcript`."
-msgstr ""
+msgstr "Jeden Austausch behalten, ohne Zugangsdaten und Schlüsselmaterial, in `result.transcript`."
 
 #: docs/python/probe.md
 msgid "A function told each request before it is sent: its number and what it asks. The thread that measures calls it, not the one that called `run`. An exception of it goes to `sys.unraisablehook` and stops nothing."
@@ -4623,7 +4623,7 @@ msgstr ""
 
 #: docs/python/vendors.md
 msgid "For a server that was given another vendor, write the pair: `(\"other\", Cosmian.Attribute.TAG.attribute_name)`."
-msgstr ""
+msgstr "Für einen Server, dem ein anderer Hersteller angegeben wurde, schreiben Sie das Paar: `(\"other\", Cosmian.Attribute.TAG.attribute_name)`."
 
 #: docs/python/vendors.md
 msgid "*Certify* takes the subject and issuer of the certificate as attributes of KMIP, one per field (*Certificate Subject CN* and the others, KMIP 2.1 §4.6): what other servers read, and what `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Cosmian KMS 5.30.0 refuses them (\"the subject name is not found in the attributes\") and reads a structure of its own instead, its *Certificate Attributes* (tag `0x540001`) with all 24 fields. `Cosmian.CertificateAttributes` builds it: a field is a keyword argument named as the attribute of KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), each empty unless given, and `to_item()` gives the structure for `add_item`."
