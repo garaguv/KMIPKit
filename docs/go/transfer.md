@@ -42,8 +42,8 @@ func moveKeys(oldKMS, newKMS *kmipkit.Client) error {
 | `TransferOptions` | Default | |
 |---|---|---|
 | `DryRun` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
-| `Everything` | `false` | All the client can see. An error with `Only` |
-| `Only` | `nil`: none | Only these objects, by their identifier in the source |
+| `Everything` | `false` | All the client can see, which in the other languages is what a transfer does if nothing says what. An error with `Only` |
+| `Only` | `nil`: none | Only these objects, by their identifier in the source. With neither of the two nothing is moved, and a note of the report says so (from 1.6.0 on) |
 | `WrappingKeyInSource`, `WrappingKeyInTarget` | `ID{}` | The AES key, in both servers, that wraps the others on the way: a `TextID`. An empty text is refused, and is not "no key" |
 | `AllowClearMaterial` | `false` | Secret material may pass through the memory of this process in clear |
 | `RegisterOnly` | `false` | *Register* also where the target has *Import* |

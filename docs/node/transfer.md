@@ -43,7 +43,7 @@ async function moveKeys(oldKms: Client, newKms: Client): Promise<void> {
 | Option (`TransferOptions`) | Default | |
 |---|---|---|
 | `dryRun` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
-| `only` | All the client can see | Only these objects, by their identifier in the source. An empty array moves none |
+| `only` | All the client can see | Only these objects, by their identifier in the source. An empty array moves none, and a note of the report says so |
 | `wrappingKey` | None | The AES key, in both servers, that wraps the others on the way: its identifier in the `source` and that in the `target` |
 | `allowClearMaterial` | `false` | Secret material may pass through the memory of this process in clear |
 | `registerOnly` | `false` | *Register* also where the target has *Import* |

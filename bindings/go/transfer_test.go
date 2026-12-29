@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -108,8 +109,12 @@ func TestTheObjectsAreMoved(t *testing.T) {
 		}
 		var found []string // Nothing was appended.
 		for _, list := range [][]string{{}, found} {
-			if none := run(kmipkit.TransferOptions{Only: list}); len(none.Objects) != 0 {
+			none := run(kmipkit.TransferOptions{Only: list})
+			if len(none.Objects) != 0 {
 				t.Errorf("%s: a list of none moved %d", how, len(none.Objects))
+			}
+			if !slices.Contains(none.Notes, "no object was chosen, so nothing is moved") {
+				t.Errorf("%s: a list of none does not say so: %q", how, none.Notes)
 			}
 		}
 	}
