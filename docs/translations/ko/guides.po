@@ -7735,375 +7735,375 @@ msgstr "`lost`에 나옵니다. 원본에서 그 객체가 폐기되었거나 �
 
 #: docs/transfer.md
 msgid "A link to an object that was not moved"
-msgstr ""
+msgstr "이전하지 않은 객체로 가는 링크"
 
 #: docs/transfer.md
 msgid "It is told. It is written if a later run moves that object"
-msgstr ""
+msgstr "알려 줍니다. 나중 실행에서 그 객체를 이전하면 링크를 씁니다"
 
 #: docs/transfer.md
 msgid "Attributes of a KMIP version the target does not speak"
-msgstr ""
+msgstr "대상이 사용하지 않는 KMIP 버전의 속성"
 
 #: docs/transfer.md
 msgid "They are told as lost. Between 2.x and 3.0 the links and the names are translated"
-msgstr ""
+msgstr "잃어버린 것으로 알려 줍니다. 2.x와 3.0 사이에서는 링크와 이름을 변환합니다"
 
 #: docs/transfer.md
 msgid "Two servers used at once, with keys that change in both"
-msgstr ""
+msgstr "양쪽에서 키가 바뀌는, 동시에 사용하는 두 서버"
 
 #: docs/transfer.md
 msgid "It copies what is missing, and does not follow changes"
-msgstr ""
+msgstr "없는 것을 복사할 뿐, 변경을 따라가지 않습니다"
 
 #: docs/transfer.md
 msgid "Asynchronous calls, but in Node.js, where it gives a promise"
-msgstr ""
+msgstr "비동기 호출. 단, Promise를 반환하는 Node.js는 예외입니다"
 
 #: docs/transfer.md
 msgid "It is run once by an operator: call it from a thread"
-msgstr ""
+msgstr "운영자가 한 번 실행하는 것이므로 스레드에서 호출하세요"
 
 #: docs/transfer.md
 msgid "What stops it before the first object. What happens to each object is in the report."
-msgstr ""
+msgstr "첫 번째 객체 전에 실행을 멈추게 하는 것들입니다. 객체마다 일어난 일은 보고서에 있습니다."
 
 #: docs/transfer.md
 msgid "Letters, digits, `-`, `_` and `.`: it goes in the mark"
-msgstr ""
+msgstr "문자, 숫자, `-`, `_`, `.`만 쓸 수 있습니다. 이 이름은 표시에 들어갑니다"
 
 #: docs/transfer.md
 msgid "It is another file. Each source has its own"
-msgstr ""
+msgstr "다른 파일입니다. 원본마다 자체 저널이 있습니다"
 
 #: docs/transfer.md
 msgid "Wait for it, or stop it"
-msgstr ""
+msgstr "끝나기를 기다리거나 멈추세요"
 
 #: docs/transfer.md
 msgid "It is not Active, not AES, not for wrapping, or, with *Register*, not the same key in both by its *Digest*. With *Import* that is a note of the report: a target with another key unwraps nothing"
-msgstr ""
+msgstr "Active가 아니거나, AES가 아니거나, 래핑용이 아니거나, *Register*일 때 *Digest*로 보아 양쪽의 키가 같지 않습니다. *Import*일 때 이것은 보고서의 참고 사항입니다. 다른 키를 가진 대상은 아무것도 언래핑하지 못합니다"
 
 #: docs/transfer.md
 msgid "The server does not write it as KMIP says, so that the key may not be Active. Use another key"
-msgstr ""
+msgstr "서버가 KMIP가 정한 대로 쓰지 않으므로 키가 Active가 아닐 수 있습니다. 다른 키를 사용하세요"
 
 #: docs/transfer.md
 msgid "Your user there has neither *Import* nor *Register*"
-msgstr ""
+msgstr "거기서 사용자에게 *Import*도 *Register*도 없습니다"
 
 #: docs/transfer.md
 msgid "A refusal of *Locate*"
-msgstr ""
+msgstr "*Locate*의 거부"
 
 #: docs/transfer.md
 msgid "Your user cannot list the source"
-msgstr ""
+msgstr "사용자가 원본의 목록을 볼 수 없습니다"
 
 #: docs/certificates.md
 msgid "Certificates: which end soon, and their renewal"
-msgstr ""
+msgstr "인증서: 곧 만료되는 것과 그 갱신"
 
 #: docs/certificates.md
 msgid "A KMS that keeps certificates does not say when one is about to end: KMIP has no attribute with the dates of an X.509 certificate, and the *Deactivation Date* of the object is another thing, which a server may leave empty. KMIPKit reads each certificate and says it, and has one issued again when it is time:"
-msgstr ""
+msgstr "인증서를 보관하는 KMS는 인증서가 곧 만료된다고 알려 주지 않습니다. KMIP에는 X.509 인증서의 날짜를 담는 속성이 없고, 객체의 *Deactivation Date*는 다른 것이며 서버가 비워 둘 수도 있습니다. KMIPKit은 인증서를 하나씩 읽어서 알려 주고, 때가 되면 다시 발급받습니다:"
 
 #: docs/certificates.md
 msgid "**the list**: every certificate the client sees, with its subject, its dates and whether it ends within the time you ask for;"
-msgstr ""
+msgstr "**목록**: 클라이언트가 볼 수 있는 모든 인증서와 그 주체, 날짜, 지정한 기간 안에 만료되는지 여부"
 
 #: docs/certificates.md
 msgid "**the renewal**: a new certificate for the same key pair or for a new one, with the names and the links KMIP gives a replacement, and the old one kept until you revoke it."
-msgstr ""
+msgstr "**갱신**: 같은 키 쌍이나 새 키 쌍을 위한 새 인증서. KMIP가 대체한 것에 부여하는 이름과 링크가 있으며, 이전 인증서는 직접 폐기할 때까지 남겨 둠"
 
 #: docs/certificates.md
 msgid "They are in the packages of [crypto-agility](1) (from 1.3.0 on for Java, C#, C++, Python and Node.js, and from 1.2.0 on for Rust, C and Go) and in the command line (from 1.3.0 on), and need no policy and no `Guard`: a client is enough. The private key is never asked for: it stays in the KMS."
-msgstr ""
+msgstr "[암호 민첩성](1) 패키지에 있으며(Java, C#, C++, Python, Node.js는 1.3.0부터, Rust, C, Go는 1.2.0부터) 명령줄에도 있습니다(1.3.0부터). 정책도 `Guard`도 필요 없고 클라이언트만 있으면 됩니다. 개인 키는 절대 요청하지 않으며 KMS에 남아 있습니다."
 
 #: docs/certificates.md
 msgid "The renewal"
-msgstr ""
+msgstr "갱신"
 
 #: docs/certificates.md
 msgid "The CBOM of the KMS can have the certificates too, with the keys ([The certificates in the CBOM](1))."
-msgstr ""
+msgstr "KMS의 CBOM에도 키와 함께 인증서를 넣을 수 있습니다([CBOM의 인증서](1))."
 
 #: docs/certificates.md
 msgid "Which end soon"
-msgstr ""
+msgstr "곧 만료되는 것"
 
 #: docs/certificates.md
 msgid "Every certificate has one of three answers:"
-msgstr ""
+msgstr "모든 인증서의 답은 셋 중 하나입니다:"
 
 #: docs/certificates.md
 msgid "It ends within that time, or has ended already."
-msgstr ""
+msgstr "그 기간 안에 만료되거나 이미 만료되었습니다."
 
 #: docs/certificates.md
 msgid "It lasts longer; or it is out of use in the KMS: it was revoked, its *Deactivation Date* has passed, or another one that is in use replaces it."
-msgstr ""
+msgstr "더 오래 유효하거나, KMS에서 사용하지 않는 것입니다. 폐기되었거나, *Deactivation Date*가 지났거나, 사용 중인 다른 인증서가 이를 대체했습니다."
 
 #: docs/certificates.md
 msgid "not known"
-msgstr ""
+msgstr "알 수 없음"
 
 #: docs/certificates.md
 msgid "Its value or its dates could not be read, or it ends within that time and the one that replaces it, or the *State* of that one, could not be read; `error` says why. **It is not a no**: a program that warns has to warn of these too."
-msgstr ""
+msgstr "값이나 날짜를 읽을 수 없었습니다. 또는 그 기간 안에 만료되는데, 이를 대체한 인증서나 그 *State*를 읽을 수 없었습니다. 이유는 `error`가 알려 줍니다. **이것은 \"아니요\"가 아닙니다**. 경고하는 프로그램은 이것에 대해서도 경고해야 합니다."
 
 #: docs/certificates.md
 msgid "The answer is about the KMS, which does not know where a certificate is installed. One whose *Deactivation Date* passed is a no although the certificate inside may last longer and still be on a server: look at `state` and `not_after` for those. And while the one that replaces it is in use, the old one is a no: if a renewal went wrong, [revoke the new one](1) and the old one warns again."
-msgstr ""
+msgstr "이 답은 KMS에 대한 것이며, KMS는 인증서가 어디에 설치되어 있는지 모릅니다. *Deactivation Date*가 지난 것은 \"아니요\"이지만, 안에 있는 인증서는 더 오래 유효하고 아직 서버에 있을 수도 있습니다. 그런 것은 `state`와 `not_after`를 살펴보세요. 대체한 인증서가 사용 중인 동안에는 이전 것이 \"아니요\"입니다. 갱신이 잘못되었다면 [새 인증서를 폐기](1)하세요. 그러면 이전 것이 다시 경고합니다."
 
 #: docs/certificates.md
 msgid "The list is not complete if the server gave fewer certificates than it says it has, which it also says (`complete`)."
-msgstr ""
+msgstr "서버가 가지고 있다고 한 것보다 적은 인증서를 주었으면 목록은 완전하지 않으며, 목록이 이를 알려 줍니다(`complete`)."
 
 #: docs/certificates.md
 msgid "The dates are read by OpenSSL from the certificate itself. So it costs a *Locate* for each page and, for each certificate, a *Get Attributes* and a *Get*: once a day is plenty. It changes nothing on the server. A certificate that is not X.509 (PGP) is told as not known."
-msgstr ""
+msgstr "날짜는 OpenSSL이 인증서 자체에서 읽습니다. 그래서 페이지마다 *Locate* 하나, 인증서마다 *Get Attributes* 하나와 *Get* 하나가 듭니다. 하루에 한 번이면 충분합니다. 서버의 어떤 것도 바꾸지 않습니다. X.509가 아닌 인증서(PGP)는 알 수 없음으로 알려 줍니다."
 
 #: docs/certificates.md
 msgid "If the server gives a *State* that cannot be read, `state` is empty and `error` says it: the certificate may be revoked. It still warns if it ends."
-msgstr ""
+msgstr "서버가 읽을 수 없는 *State*를 주면 `state`는 비어 있고 `error`가 그렇다고 알려 줍니다. 인증서가 폐기되었을 수도 있습니다. 만료될 때가 되면 여전히 경고합니다."
 
 #: docs/certificates.md
 msgid "From a monitor"
-msgstr ""
+msgstr "모니터링에서 사용하기"
 
 #: docs/certificates.md
 msgid "The exit status is made for it: 0, every certificate in use lasts longer; 3, at least one ends soon; 1, none does, but one could not be read, the list is not complete, or the server did not answer. Anything but 0 is a warning, so the service of a systemd timer that runs it fails when there is something to do. Nagios and those that read its plugins take a 3 for *unknown*; give them a 2, *critical*:"
-msgstr ""
+msgstr "종료 코드는 이를 위해 만들었습니다. 0은 사용 중인 모든 인증서가 더 오래 유효하다는 뜻입니다. 3은 적어도 하나가 곧 만료된다는 뜻입니다. 1은 곧 만료되는 것은 없지만, 읽을 수 없는 것이 있거나 목록이 완전하지 않거나 서버가 응답하지 않았다는 뜻입니다. 0이 아니면 모두 경고이므로, 이를 실행하는 systemd 타이머의 서비스는 할 일이 있을 때 실패합니다. Nagios와 그 플러그인을 읽는 것들은 3을 *unknown*으로 봅니다. 이들에는 *critical*인 2를 넘기세요:"
 
 #: docs/certificates.md
 msgid "As a metric"
-msgstr ""
+msgstr "메트릭으로 사용하기"
 
 #: docs/certificates.md
 msgid "The [telemetry](1) of KMIPKit measures the calls a program makes, and there is no metric of certificates in it: the library has no thread that asks the server by itself. The date is what a metric needs, and the alert is a rule on it. For Prometheus, through the textfile collector of its node exporter:"
-msgstr ""
+msgstr "KMIPKit의 [원격 측정](1)은 프로그램이 하는 호출을 측정하며, 거기에 인증서의 메트릭은 없습니다. 라이브러리에는 스스로 서버에 묻는 스레드가 없기 때문입니다. 메트릭에 필요한 것은 날짜이고, 알림은 그에 대한 규칙입니다. Prometheus에서는 node exporter의 textfile collector로 합니다:"
 
 #: docs/certificates.md
 msgid "A program that has a gauge of its own sets it from `not_after` each time it asks for the list."
-msgstr ""
+msgstr "자체 게이지가 있는 프로그램은 목록을 요청할 때마다 `not_after`로 게이지를 설정합니다."
 
 #: docs/certificates.md
 msgid "Renewing one"
-msgstr ""
+msgstr "갱신하기"
 
 #: docs/certificates.md
 msgid "Three ways, and what you give says which:"
-msgstr ""
+msgstr "방법은 세 가지이며, 무엇을 넘기는지에 따라 정해집니다:"
 
 #: docs/certificates.md
 msgid "What the server is asked"
-msgstr ""
+msgstr "서버에 요청하는 것"
 
 #: docs/certificates.md
 msgid "The new certificate is of"
-msgstr ""
+msgstr "새 인증서의 키"
 
 #: docs/certificates.md
 msgid "The same key pair"
-msgstr ""
+msgstr "같은 키 쌍"
 
 #: docs/certificates.md
 msgid "The public key of a new pair of the server"
-msgstr ""
+msgstr "서버에 있는 새 키 쌍의 공개 키"
 
 #: docs/certificates.md
 msgid "The new pair"
-msgstr ""
+msgstr "새 키 쌍"
 
 #: docs/certificates.md
 msgid "A PKCS#10 request, DER or PEM"
-msgstr ""
+msgstr "PKCS#10 요청, DER 또는 PEM"
 
 #: docs/certificates.md
 msgid "*Re-certify* if its key is that of the certificate; otherwise *Certify*"
-msgstr ""
+msgstr "키가 인증서의 키이면 *Re-certify*, 아니면 *Certify*"
 
 #: docs/certificates.md
 msgid "The key of the request"
-msgstr ""
+msgstr "요청의 키"
 
 #: docs/certificates.md
 msgid "For a new key, make the pair first (*Create Key Pair*, or [by recipe](1)) and give its public key. The renewal does not call *Re-key Key Pair* itself: that moves the names of the pair, and on some servers deactivates the old key (Cosmian KMS 5.30.0 does), before there is a certificate for the new one."
-msgstr ""
+msgstr "새 키라면 먼저 키 쌍을 만들고(*Create Key Pair*나 [레시피](1)) 그 공개 키를 넘기세요. 갱신이 스스로 *Re-key Key Pair*를 호출하지는 않습니다. 이 작업은 키 쌍의 이름을 옮기고, 일부 서버에서는 새 키의 인증서가 생기기도 전에 이전 키를 비활성화하기 때문입니다(Cosmian KMS 5.30.0이 그렇습니다)."
 
 #: docs/certificates.md
 msgid "KMIP has no attribute to ask for *Subject Alternative Names* with: the one that has them, *X.509 Certificate Subject*, is set by the server. If the old certificate has them, which any for a web server does, one for a new public key is refused before anything is sent: give a PKCS#10 request, which has them, or the attributes your server reads for it. With *Re-certify* the server copies them."
-msgstr ""
+msgstr "KMIP에는 *Subject Alternative Names*를 요청할 속성이 없습니다. 이를 담는 *X.509 Certificate Subject*는 서버가 지정합니다. 웹 서버용 인증서라면 모두 그렇듯 이전 인증서에 이것이 있으면, 새 공개 키를 위한 인증서 요청은 아무것도 보내기 전에 거부합니다. 이를 담은 PKCS#10 요청이나, 사용 중인 서버가 이를 위해 읽는 속성을 넘기세요. *Re-certify*에서는 서버가 복사합니다."
 
 #: docs/certificates.md
 msgid "What it does, in this order"
-msgstr ""
+msgstr "하는 일과 그 순서"
 
 #: docs/certificates.md
 msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again."
-msgstr ""
+msgstr "이전 인증서를 읽습니다. 읽을 수 없으면 멈춥니다. 새 인증서가 맞는지 아무도 알 수 없기 때문입니다. *State*를 읽을 수 없을 때도 마찬가지입니다. *Compromised*일 수 있고, 그런 키는 다시 사용해서는 안 됩니다."
 
 #: docs/certificates.md
 msgid "It asks the server for the new one. **Until here an error is an error**, and nothing has changed."
-msgstr ""
+msgstr "서버에 새 인증서를 요청합니다. **여기까지는 오류가 오류이며**, 아무것도 바뀌지 않았습니다."
 
 #: docs/certificates.md
 msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed) and not ended by then."
-msgstr ""
+msgstr "새 인증서를 읽고 비교합니다. 주체가 같은지, 대체 이름이 적어도 같은 만큼 있는지, 있어야 할 키의 것인지, 지금(또는 `offset`이 지나면) 유효한지, 그때까지 만료되지 않는지 봅니다."
 
 #: docs/certificates.md
 msgid "It activates it if the server did not, and it does not have to wait (`offset`)."
-msgstr ""
+msgstr "서버가 활성화하지 않았고 기다릴 필요(`offset`)가 없으면 활성화합니다."
 
 #: docs/certificates.md
 msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one."
-msgstr ""
+msgstr "서버가 하지 않았으면, KMIP가 대체한 것에 부여하는 링크(*Replacement Object Link*, *Replaced Object Link*)를 씁니다. 그리고 이전 것의 이름을 새 것으로 옮깁니다. 그래서 이름으로 인증서를 찾는 프로그램은 새 것을 찾습니다."
 
 #: docs/certificates.md
 msgid "It reads both again and says how they were left."
-msgstr ""
+msgstr "둘을 다시 읽고 어떤 상태인지 알려 줍니다."
 
 #: docs/certificates.md
 msgid "From step 3 on it does not fail: the server has a certificate, and its identifier is what matters. What is not right is in `problems`, and a problem that leaves the new certificate in doubt stops there. Who has the names then depends on the operation:"
-msgstr ""
+msgstr "3단계부터는 실패하지 않습니다. 서버에 인증서가 있고, 중요한 것은 그 식별자입니다. 잘못된 것은 `problems`에 있으며, 새 인증서를 의심하게 하는 문제가 있으면 거기서 멈춥니다. 그때 이름이 누구에게 있는지는 작업에 따라 다릅니다:"
 
 #: docs/certificates.md
 msgid "With *Certify*, **the old one**: the names move last, in step 5."
-msgstr ""
+msgstr "*Certify*라면 **이전 인증서**입니다. 이름은 마지막인 5단계에서 옮깁니다."
 
 #: docs/certificates.md
 msgid "With *Re-certify*, **the new one**. KMIP has the server move the names, write the links and lead the public key to the new certificate in the operation itself (2.1 §6.1.45), before anybody can compare anything. KMIPKit cannot prevent it; the problem says it, and [this is how it is undone](1)."
-msgstr ""
+msgstr "*Re-certify*라면 **새 인증서**입니다. KMIP는 서버가 작업 자체에서(2.1 §6.1.45), 누가 비교해 보기도 전에, 이름을 옮기고 링크를 쓰고 공개 키가 새 인증서를 가리키게 하도록 정합니다. KMIPKit은 이를 막을 수 없습니다. 문제가 이를 알려 주며, [되돌리는 방법](1)이 있습니다."
 
 #: docs/certificates.md
 msgid "If a program takes its certificate from the KMS by name, and what the authority issues may differ, renew with *Certify*: a new pair, or a PKCS#10 request of another key."
-msgstr ""
+msgstr "프로그램이 이름으로 KMS에서 인증서를 가져오고, 인증 기관이 발급하는 것이 다를 수 있다면, 새 키 쌍이나 다른 키의 PKCS#10 요청을 써서 *Certify*로 갱신하세요."
 
 #: docs/certificates.md
 msgid "**The old certificate is neither revoked nor destroyed**, and it is still valid for whoever receives it. Install the new one everywhere, and then revoke the old one."
-msgstr ""
+msgstr "**이전 인증서는 폐기하지도 파기하지도 않으며**, 받는 쪽에게는 여전히 유효합니다. 새 인증서를 모든 곳에 설치한 다음 이전 것을 폐기하세요."
 
 #: docs/certificates.md
 msgid "The renewal can be called again. After a cut, or a problem that was put right, the same call goes on with the certificate that was made, and does not ask for another: it finds it by the link of the old one, by that of the public key or by its name (`NAME-renewing`, with the constant `RENEWING_SUFFIX`, which a *Certify* gives it until it takes the name of the old one; if the old one has several names, each is written so before it moves). An old certificate without a name that is renewed for a PKCS#10 request of another key leaves nothing to find it by: see what the server has before you call it again. It does not go on with one that was revoked."
-msgstr ""
+msgstr "갱신은 다시 호출할 수 있습니다. 중간에 끊겼거나 문제를 해결한 뒤에 같은 호출을 하면, 이미 만든 인증서로 계속하며 새로 요청하지 않습니다. 이전 것의 링크, 공개 키의 링크, 또는 이름으로 이를 찾습니다(이름은 `NAME-renewing`이며 상수는 `RENEWING_SUFFIX`입니다. *Certify*는 이전 것의 이름을 이어받을 때까지 이 이름을 붙입니다. 이전 것에 이름이 여러 개면 옮기기 전에 이름마다 이렇게 씁니다). 이름이 없는 이전 인증서를 다른 키의 PKCS#10 요청으로 갱신하면 찾을 단서가 남지 않습니다. 다시 호출하기 전에 서버에 무엇이 있는지 확인하세요. 폐기된 것으로는 계속하지 않습니다."
 
 #: docs/certificates.md
 msgid "What to do with each problem"
-msgstr ""
+msgstr "문제마다 할 일"
 
 #: docs/certificates.md
 msgid "Problem"
-msgstr ""
+msgstr "문제"
 
 #: docs/certificates.md
 msgid "Not as replaced"
-msgstr ""
+msgstr "이전 것과 다름"
 
 #: docs/certificates.md
 msgid "The new one is for another subject, lacks an alternative name, or is of another key, or no link says of which public key it is; or the server answered with the old one."
-msgstr ""
+msgstr "새 인증서의 주체가 다르거나, 대체 이름이 빠졌거나, 다른 키의 것이거나, 어느 공개 키의 것인지 알려 주는 링크가 없습니다. 또는 서버가 이전 것으로 응답했습니다."
 
 #: docs/certificates.md
 msgid "Do not install it. See what the authority behind the KMS issues, and [undo it](1)."
-msgstr ""
+msgstr "설치하지 마세요. KMS 뒤의 인증 기관이 무엇을 발급하는지 확인하고 [되돌리세요](1)."
 
 #: docs/certificates.md
 msgid "Dates"
-msgstr ""
+msgstr "날짜"
 
 #: docs/certificates.md
 msgid "It has ended already, it is not valid yet, or it does not last longer than the old one: many authorities end a certificate when they end themselves."
-msgstr ""
+msgstr "이미 만료되었거나, 아직 유효하지 않거나, 이전 것보다 오래 유효하지 않습니다. 많은 인증 기관은 자신이 만료될 때 인증서도 만료되게 합니다."
 
 #: docs/certificates.md
 msgid "Look at `not_before` and `not_after`. If it is not valid yet, call it again when it is. If it had ended, or ends before it is *Active*, [undo it](1). If it only ends too soon, the renewal went on."
-msgstr ""
+msgstr "`not_before`와 `not_after`를 살펴보세요. 아직 유효하지 않으면, 유효해졌을 때 다시 호출하세요. 이미 만료되었거나 *Active*가 되기 전에 만료된다면 [되돌리세요](1). 너무 일찍 만료되는 것뿐이라면 갱신은 계속 진행된 것입니다."
 
 #: docs/certificates.md
 msgid "Not active"
-msgstr ""
+msgstr "활성이 아님"
 
 #: docs/certificates.md
 msgid "It could not be activated."
-msgstr ""
+msgstr "활성화할 수 없었습니다."
 
 #: docs/certificates.md
 msgid "Put the cause right and call it again."
-msgstr ""
+msgstr "원인을 해결하고 다시 호출하세요."
 
 #: docs/certificates.md
 msgid "Not linked"
-msgstr ""
+msgstr "링크되지 않음"
 
 #: docs/certificates.md
 msgid "A link could not be written, or leads to another certificate; or the server did not link the public key to the new one."
-msgstr ""
+msgstr "링크를 쓸 수 없었거나 링크가 다른 인증서를 가리킵니다. 또는 서버가 공개 키를 새 인증서에 링크하지 않았습니다."
 
 #: docs/certificates.md
 msgid "If it leads to another, somebody else renewed it too. If it is that of the public key, the new certificate is good and has the names: only who looks for it from the key does not find it. Otherwise, call it again."
-msgstr ""
+msgstr "다른 것을 가리킨다면 다른 누군가도 갱신한 것입니다. 공개 키의 링크라면 새 인증서는 정상이고 이름도 있습니다. 키에서 출발해 찾는 쪽만 찾지 못합니다. 그 밖에는 다시 호출하세요."
 
 #: docs/certificates.md
 msgid "Name not moved"
-msgstr ""
+msgstr "이름이 옮겨지지 않음"
 
 #: docs/certificates.md
 msgid "The new one does not have the names."
-msgstr ""
+msgstr "새 인증서에 이름이 없습니다."
 
 #: docs/certificates.md
 msgid "Who looks for it by name still finds the old one: call it again."
-msgstr ""
+msgstr "이름으로 찾으면 아직 이전 것이 나옵니다. 다시 호출하세요."
 
 #: docs/certificates.md
 msgid "Replaced not active"
-msgstr ""
+msgstr "대체된 것이 활성이 아님"
 
 #: docs/certificates.md
 msgid "The server took the old one out of use at once."
-msgstr ""
+msgstr "서버가 이전 인증서를 바로 사용할 수 없게 했습니다."
 
 #: docs/certificates.md
 msgid "Install the new one now."
-msgstr ""
+msgstr "새 인증서를 지금 설치하세요."
 
 #: docs/certificates.md
 msgid "Unread"
-msgstr ""
+msgstr "읽지 못함"
 
 #: docs/certificates.md
 msgid "Something could not be read, so it is not known to be right."
-msgstr ""
+msgstr "읽을 수 없는 것이 있어서 맞는지 알 수 없습니다."
 
 #: docs/certificates.md
 msgid "Call it again."
-msgstr ""
+msgstr "다시 호출하세요."
 
 #: docs/certificates.md
 msgid "When the new certificate is not to be used"
-msgstr ""
+msgstr "새 인증서를 사용하지 않아야 할 때"
 
 #: docs/certificates.md
 msgid "Revoking it is not enough: names are unique in a server, and it has one. With its identifier, `NEW`, and that of the old one, `OLD`, from any of the [languages](1) (the command line has nothing for attributes):"
-msgstr ""
+msgstr "폐기하는 것만으로는 부족합니다. 이름은 서버 안에서 유일하고, 새 인증서가 이름을 하나 가지고 있기 때문입니다. 새 것의 식별자 `NEW`와 이전 것의 식별자 `OLD`로, [언어](1) 중 하나에서 다음을 하세요(명령줄에는 속성을 다루는 명령이 없습니다):"
 
 #: docs/certificates.md
 msgid "*Delete Attribute* of each *Name* of `NEW`: after a *Certify*, `NAME-renewing`; after a *Re-certify*, those of `OLD`."
-msgstr ""
+msgstr "`NEW`의 *Name*마다 *Delete Attribute*를 합니다. *Certify* 뒤라면 `NAME-renewing`이고, *Re-certify* 뒤라면 `OLD`의 이름들입니다."
 
 #: docs/certificates.md
 msgid "After a *Re-certify*, *Add Attribute* of those names to `OLD`: programs that look for it by name find it again."
-msgstr ""
+msgstr "*Re-certify* 뒤라면, 그 이름들을 `OLD`에 *Add Attribute*합니다. 이름으로 찾는 프로그램이 다시 이전 것을 찾습니다."
 
 #: docs/certificates.md
 msgid "*Revoke* `NEW`. From now on the list warns of `OLD` again, by its date."
-msgstr ""
+msgstr "`NEW`를 *Revoke*합니다. 이제부터 목록은 `OLD`의 날짜에 따라 다시 경고합니다."
 
 #: docs/certificates.md
 msgid "After a *Re-certify*, *Delete Attribute* of the *Replacement Object Link* of `OLD` (in KMIP 2.x, the *Link* of that type). Until then a renewal of `OLD` is refused, and says this: that link says it was renewed."
-msgstr ""
+msgstr "*Re-certify* 뒤라면, `OLD`의 *Replacement Object Link*(KMIP 2.x에서는 그 타입의 *Link*)를 *Delete Attribute*합니다. 그때까지 `OLD`의 갱신은 거부되며 이 이유를 알려 줍니다. 이미 갱신되었다고 그 링크가 말하고 있기 때문입니다."
 
 #: docs/certificates.md
 msgid "Then renew `OLD` again. If you destroy `NEW` and it was for a new public key, the key may keep a *Certificate Link* to it: take that away too, or make another pair. Until then a renewal for that key is refused, and says this."
@@ -8111,363 +8111,363 @@ msgstr ""
 
 #: docs/certificates.md
 msgid "The dates of the object are not those of the certificate"
-msgstr ""
+msgstr "객체의 날짜는 인증서의 날짜가 아님"
 
 #: docs/certificates.md
 msgid "*Re-certify* without an *Offset* copies the *Activation Date* and the *Deactivation Date* of the old object (KMIP 2.1 §6.1.45): the new certificate would stop being usable in the KMS when the old one did. So if the old object has a *Deactivation Date*, KMIPKit sends an *Offset* of 0, and the server moves both. `offset` with another number says after how many seconds the new one is *Active* in the KMS. An *Activation Date* among the attributes is refused if there is an `offset`, or if the old object has a *Deactivation Date*: give the `offset`. Who receives the certificate looks only at the dates inside it."
-msgstr ""
+msgstr "*Offset*이 없는 *Re-certify*는 이전 객체의 *Activation Date*와 *Deactivation Date*를 복사합니다(KMIP 2.1 §6.1.45). 그러면 새 인증서도 이전 것과 같은 때에 KMS에서 사용할 수 없게 됩니다. 그래서 이전 객체에 *Deactivation Date*가 있으면 KMIPKit은 0인 *Offset*을 보내고, 서버가 두 날짜를 모두 옮깁니다. 다른 숫자의 `offset`은 새 것이 몇 초 뒤에 KMS에서 *Active*가 되는지 지정합니다. `offset`이 있거나 이전 객체에 *Deactivation Date*가 있으면, 속성에 넣은 *Activation Date*는 거부합니다. 대신 `offset`을 지정하세요. 인증서를 받는 쪽은 그 안의 날짜만 봅니다."
 
 #: docs/certificates.md
 msgid "A server that cannot renew"
-msgstr ""
+msgstr "갱신할 수 없는 서버"
 
 #: docs/certificates.md
 msgid "A KMIP server only certifies if it has a certificate authority behind it, and not every one has: of the three below, PQCToday has none, and that of Utimaco ESKM is off until its administrator turns it on. What the reports of [`docs/interop/`](1) say:"
-msgstr ""
+msgstr "KMIP 서버는 뒤에 인증 기관이 있을 때만 인증서를 발급하며, 모든 서버에 있는 것은 아닙니다. 아래의 세 서버 중 PQCToday에는 없고, Utimaco ESKM의 것은 관리자가 켤 때까지 꺼져 있습니다. [`docs/interop/`](1)의 보고서에 있는 내용은 다음과 같습니다:"
 
 #: docs/certificates.md
 msgid "*Certify* for a new public key"
-msgstr ""
+msgstr "새 공개 키를 위한 *Certify*"
 
 #: docs/certificates.md
 msgid "Yes, of one that is Active or Deactivated, and it deactivates the old certificate at once: install the new one now, as the problem `ReplacedNotActive` says ([D32](1))"
-msgstr ""
+msgstr "예, Active나 Deactivated인 인증서에 대해. 이전 인증서를 바로 비활성화하므로, `ReplacedNotActive` 문제가 말하는 대로 새 것을 지금 설치하세요([D32](1))"
 
 #: docs/certificates.md
 msgid "Only with the subject in [a structure of its own](1) (D13), which you give in the attributes. A PKCS#10 request needs among them a link to the private key of the issuer."
-msgstr ""
+msgstr "주체를 [자체 구조체](1)(D13)에 담아 속성으로 넘길 때만. PKCS#10 요청에는 속성에 발급자의 개인 키로 가는 링크가 필요합니다."
 
 #: docs/certificates.md
 msgid "Only with the PKCS#10 request again (`--request`), for the same key or another, and with its local authority turned on. Without it: *General Failure*, `StoreCA not enabled`"
-msgstr ""
+msgstr "같은 키든 다른 키든, PKCS#10 요청을 다시 넘기고(`--request`) 로컬 인증 기관을 켰을 때만. 켜지 않으면 *General Failure*, `StoreCA not enabled`"
 
 #: docs/certificates.md
 msgid "No: it takes only a PKCS#10 request"
-msgstr ""
+msgstr "아니요: PKCS#10 요청만 받습니다"
 
 #: docs/certificates.md
 msgid "PQCToday 0.17.0"
-msgstr ""
+msgstr "PQCToday 0.17.0"
 
 #: docs/certificates.md
 msgid "It gives a certificate inside a structure of another type: every one is not known"
-msgstr ""
+msgstr "인증서를 다른 타입의 구조체 안에 넣어 줍니다. 그래서 모두 알 수 없음이 됩니다"
 
 #: docs/certificates.md
 msgid "The list and the three ways to renew were run on Cosmian KMS and on Utimaco ESKM on 2026-12-23. The row of PQCToday comes from its report. The rows `Certificates:` of [`verifications/`](1) try them on yours, and `kmipkit info` says whether a server has *Re-certify* and *Certify* among its operations."
-msgstr ""
+msgstr "목록과 세 가지 갱신 방법은 2026-12-23에 Cosmian KMS와 Utimaco ESKM에서 실행했습니다. PQCToday의 행은 그 보고서에서 가져왔습니다. 사용 중인 서버에서는 [`verifications/`](1)의 `Certificates:` 행이 이를 시험하며, 서버의 작업에 *Re-certify*와 *Certify*가 있는지는 `kmipkit info`가 알려 줍니다."
 
 #: docs/certificates.md
 msgid "Without them the renewal is an error of the server (*Operation Not Supported*), with nothing changed, and the list is as useful as before. The certificate comes from outside then:"
-msgstr ""
+msgstr "이 작업들이 없으면 갱신은 아무것도 바뀌지 않은 채 서버의 오류(*Operation Not Supported*)가 되며, 목록은 그대로 쓸모가 있습니다. 그때 인증서는 외부에서 옵니다:"
 
 #: docs/certificates.md
 msgid "Ask your authority for it, with a PKCS#10 request signed by the key. KMIPKit does not write one: with the key in the KMS, use the tool your authority gives for it (one that works through PKCS#11 takes [the module](1))."
-msgstr ""
+msgstr "키로 서명한 PKCS#10 요청으로 인증 기관에 인증서를 요청하세요. KMIPKit은 이 요청을 만들지 않습니다. 키가 KMS에 있으면 인증 기관이 이를 위해 제공하는 도구를 사용하세요(PKCS#11로 동작하는 도구는 [모듈](1)을 사용할 수 있습니다)."
 
 #: docs/certificates.md
 msgid "*Register* the new certificate in the KMS, with the link to its public key and another name."
-msgstr ""
+msgstr "새 인증서를 공개 키로 가는 링크와 다른 이름을 붙여 KMS에 *Register*하세요."
 
 #: docs/certificates.md
 msgid "Once it is installed, move the name and revoke the old one."
-msgstr ""
+msgstr "설치가 끝나면 이름을 옮기고 이전 것을 폐기하세요."
 
 #: docs/certificates.md
 msgid "It does not renew by itself: no thread, no calendar. Call it from a scheduled task, and from one place."
-msgstr ""
+msgstr "스스로 갱신하지 않습니다. 스레드도 일정도 없습니다. 예약된 작업에서, 한곳에서만 호출하세요."
 
 #: docs/certificates.md
 msgid "It does not install the certificate where it is used, nor check a chain or a revocation list."
-msgstr ""
+msgstr "인증서를 사용하는 곳에 설치하지 않으며, 체인이나 폐기 목록을 확인하지 않습니다."
 
 #: docs/certificates.md
 msgid "It does not speak ACME, EST or SCEP: only KMIP."
-msgstr ""
+msgstr "ACME, EST, SCEP를 사용하지 않습니다. KMIP만 사용합니다."
 
 #: docs/certificates.md
 msgid "Why it is like this: [decision 0059](1)."
-msgstr ""
+msgstr "이렇게 만든 이유: [결정 0059](1)."
 
 #: docs/request-hook.md
 msgid "A client can be given a function, the **request hook**, that sees every request message before it is sent, and says one of three things:"
-msgstr ""
+msgstr "클라이언트에는 **요청 훅**이라는 함수를 지정할 수 있습니다. 훅은 모든 요청 메시지를 보내기 전에 보고, 다음 셋 중 하나를 답합니다:"
 
 #: docs/request-hook.md
 msgid "**send it** as it is;"
-msgstr ""
+msgstr "**보내기**: 있는 그대로 보냅니다."
 
 #: docs/request-hook.md
 msgid "**refuse it**, with a reason: the call fails with the kind of error `REFUSED`, and nothing reaches the server;"
-msgstr ""
+msgstr "**거부하기**: 이유와 함께 거부합니다. 호출은 오류 종류 `REFUSED`로 실패하고, 서버에는 아무것도 도달하지 않습니다."
 
 #: docs/request-hook.md
 msgid "**fill it**: send it with fields the program did not write, such as the length of a key or the group it goes in."
-msgstr ""
+msgstr "**채우기**: 키의 길이나 키가 속할 그룹처럼 프로그램이 쓰지 않은 필드를 추가해서 보냅니다."
 
 #: docs/request-hook.md
 msgid "Nothing is asked by default, and the library sends what the program wrote. The hook is the one point through which every request passes, whatever the call: a single request, a batch, the synchronous or the asynchronous client, every client of a pool. So a rule written there holds for the whole program, and no call can forget it."
-msgstr ""
+msgstr "기본적으로는 아무것도 묻지 않으며, 라이브러리는 프로그램이 쓴 것을 보냅니다. 훅은 어떤 호출이든 모든 요청이 지나는 유일한 지점입니다. 요청 하나, 배치, 동기나 비동기 클라이언트, 풀의 모든 클라이언트가 그렇습니다. 그래서 거기에 쓴 규칙은 프로그램 전체에 적용되며, 어떤 호출도 이를 빠뜨릴 수 없습니다."
 
 #: docs/request-hook.md
 msgid "**It is a building block, not where policies are written.** A policy of algorithms (only AES, how each key is made) is a file that [`kmipkit-agility`](1) reads and applies through this hook, with no code of the program's, in every language. A program writes a hook of its own for what a policy does not cover: to refuse an operation it must never make, or to measure or log in a way of its own. The examples on these pages write a small rule by hand only to show what a hook can answer."
-msgstr ""
+msgstr "**훅은 구성 요소이며, 정책을 쓰는 곳이 아닙니다.** 알고리즘에 대한 정책(AES만 허용, 키마다 만드는 방법)은 [`kmipkit-agility`](1)가 모든 언어에서 프로그램의 코드 없이 읽어서 이 훅으로 적용하는 파일입니다. 프로그램은 정책이 다루지 않는 것에 대해서만 자체 훅을 작성합니다. 절대 해서는 안 되는 작업을 거부하거나, 자체 방식으로 측정하거나 로그를 남길 때입니다. 이 페이지들의 예제는 훅이 무엇을 답할 수 있는지 보여 주려고 작은 규칙을 직접 작성합니다."
 
 #: docs/request-hook.md
 msgid "How each language gives it: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "언어마다 지정하는 방법: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: docs/request-hook.md
 msgid "What the hook sees"
-msgstr ""
+msgstr "훅이 보는 것"
 
 #: docs/request-hook.md
 msgid "**The whole request message**, as it will be sent: header and batch items. Rust gives it as a `RequestMessage`, C as the bytes of its TTLV, which `kmip_item_decode` reads, and the bindings as an `Item`."
-msgstr ""
+msgstr "**요청 메시지 전체**, 보낼 그대로입니다. 헤더와 배치 항목이 있습니다. Rust에서는 `RequestMessage`로, C에서는 `kmip_item_decode`가 읽는 TTLV 바이트로, 바인딩에서는 `Item`으로 넘깁니다."
 
 #: docs/request-hook.md
 msgid "**Without the credentials of the header.** The hook decides on what is asked, not on who asks. The message that is sent keeps them. **The rest is there**, with its secrets: the key of a *Register*, the password of a *Create Credential*, the ticket of a *Logout*. A hook does not log a message nor keep it."
-msgstr ""
+msgstr "**헤더의 자격 증명은 제외됩니다.** 훅은 누가 요청하는지가 아니라 무엇을 요청하는지로 판단합니다. 보내는 메시지에는 자격 증명이 그대로 있습니다. **나머지는 시크릿을 포함해서 모두 있습니다**. *Register*의 키, *Create Credential*의 비밀번호, *Logout*의 티켓이 그렇습니다. 훅에서는 메시지를 로그에 남기거나 보관하지 마세요."
 
 #: docs/request-hook.md
 msgid "**A batch as one message**, once: the hook sees all its requests together, and a refusal fails the whole batch."
-msgstr ""
+msgstr "**배치는 메시지 하나로** 한 번만 봅니다. 훅은 배치의 모든 요청을 함께 보며, 거부하면 배치 전체가 실패합니다."
 
 #: docs/request-hook.md
 msgid "**A message the program encoded itself**, too (`exchange_message` in Rust, `kmip_client_exchange` in C, `exchange` in the others). It is sent as it is, so the hook may only let it go or refuse it: one it would add fields to is refused, and so is one that is not a request message, which it cannot be shown."
-msgstr ""
+msgstr "**프로그램이 직접 인코딩한 메시지**도 봅니다(Rust에서는 `exchange_message`, C에서는 `kmip_client_exchange`, 나머지에서는 `exchange`). 이 메시지는 그대로 보내므로 훅은 통과시키거나 거부할 수만 있습니다. 훅이 필드를 추가하려는 메시지는 거부하며, 요청 메시지가 아니어서 훅에 보여 줄 수 없는 메시지도 거부합니다."
 
 #: docs/request-hook.md
 msgid "**Not the agreement on the KMIP version**: the *Discover Versions* that a client sends while it connects, before it has a hook to ask."
-msgstr ""
+msgstr "**KMIP 버전의 협상은 보지 않습니다**. 클라이언트가 연결하면서, 물어볼 훅이 생기기 전에 보내는 *Discover Versions*입니다."
 
 #: docs/request-hook.md
 msgid "**`preview` and `validate` too.** They show what would be sent, so they show what the hook makes of it; a refusal makes them fail the same way."
-msgstr ""
+msgstr "**`preview`와 `validate`도** 봅니다. 이들은 무엇을 보낼지 보여 주므로 훅이 만든 결과를 보여 줍니다. 거부하면 똑같이 실패합니다."
 
 #: docs/request-hook.md
 msgid "The call fails before anything is written to the connection:"
-msgstr ""
+msgstr "호출은 연결에 아무것도 쓰기 전에 실패합니다:"
 
 #: docs/request-hook.md
 msgid "Kind of error"
-msgstr ""
+msgstr "오류의 종류"
 
 #: docs/request-hook.md
 msgid "`REFUSED`, number 14 in every language"
-msgstr ""
+msgstr "`REFUSED`, 모든 언어에서 14번"
 
 #: docs/request-hook.md
 msgid "Origin"
-msgstr ""
+msgstr "출처"
 
 #: docs/request-hook.md
 msgid "Always true: asking again sends nothing either, unless the hook changes its mind"
-msgstr ""
+msgstr "항상 참입니다. 훅의 판단이 바뀌지 않는 한, 다시 요청해도 아무것도 보내지 않습니다"
 
 #: docs/request-hook.md
 msgid "`KMIPKit: the request was refused before it was sent: ` and the hook's reason"
-msgstr ""
+msgstr "`KMIPKit: the request was refused before it was sent: `와 훅의 이유"
 
 #: docs/request-hook.md
 msgid "The reason is the hook's: say in it what was refused and why, for whoever reads the error."
-msgstr ""
+msgstr "이유는 훅이 씁니다. 오류를 읽는 사람을 위해 무엇을 왜 거부했는지 적으세요."
 
 #: docs/request-hook.md
 msgid "The hook gives back a request message: the same one with fields added. The library takes only its batch items (the header stays the client's, with its credentials), and checks that they only add to what the program wrote:"
-msgstr ""
+msgstr "훅은 요청 메시지를 돌려줍니다. 같은 메시지에 필드를 추가한 것입니다. 라이브러리는 그 배치 항목만 가져오고(헤더는 자격 증명이 있는 클라이언트의 것 그대로입니다), 프로그램이 쓴 것에 추가만 했는지 확인합니다:"
 
 #: docs/request-hook.md
 msgid "every field the program wrote is still there, with the same value, and in the same order;"
-msgstr ""
+msgstr "프로그램이 쓴 모든 필드가 같은 값으로, 같은 순서로 남아 있어야 합니다."
 
 #: docs/request-hook.md
 msgid "new fields may go anywhere between them, inside structures too;"
-msgstr ""
+msgstr "새 필드는 그 사이 어디에든, 구조체 안에도 넣을 수 있습니다."
 
 #: docs/request-hook.md
 msgid "a new field never has the tag of one the program wrote in the same structure: a second *Unique Identifier* or *Cryptographic Algorithm*, read by a server that takes the first, would change the program's choice without changing its field. A field the program did not write may be added more than once (two *Names* where it wrote none);"
-msgstr ""
+msgstr "새 필드의 태그는 같은 구조체에서 프로그램이 쓴 필드의 태그와 절대 같을 수 없습니다. 두 번째 *Unique Identifier*나 *Cryptographic Algorithm*은, 첫 번째 것을 읽는 서버에서는 프로그램이 쓴 필드를 바꾸지 않고도 프로그램의 선택을 바꾸게 됩니다. 프로그램이 쓰지 않은 필드는 여러 번 추가할 수 있습니다(프로그램이 *Name*을 쓰지 않은 곳에 두 개 추가하는 것처럼)."
 
 #: docs/request-hook.md
 msgid "the batch has the same number of items."
-msgstr ""
+msgstr "배치의 항목 수가 같아야 합니다."
 
 #: docs/request-hook.md
 msgid "A message that changes or takes away anything the program wrote fails the call with `REFUSED`, and is not sent. A field that the KMIP version of the connection does not have fails it with `INVALID_REQUEST`. A rule that wants another value than the program's refuses the request and says so: it never changes the program's choice behind its back."
-msgstr ""
+msgstr "프로그램이 쓴 것을 바꾸거나 없앤 메시지는 호출을 `REFUSED`로 실패하게 하며 보내지 않습니다. 연결의 KMIP 버전에 없는 필드는 `INVALID_REQUEST`로 실패하게 합니다. 프로그램의 것과 다른 값을 원하는 규칙은 요청을 거부하고 그렇다고 알려 주어야 합니다. 프로그램의 선택을 몰래 바꾸는 일은 절대 없습니다."
 
 #: docs/request-hook.md
 msgid "The examples of these pages add an *Object Group* to each *Create*. KMIP 3.0 does not have that attribute, so they are for 2.0 and 2.1: in 3.0 those requests fail. A rule for every new key also looks at *Create Key Pair*, *Register*, *Import*, *Derive Key* and the rest."
-msgstr ""
+msgstr "이 페이지들의 예제는 *Create*마다 *Object Group*을 추가합니다. KMIP 3.0에는 이 속성이 없으므로 2.0과 2.1용입니다. 3.0에서 이 요청들은 실패합니다. 모든 새 키에 대한 규칙이라면 *Create Key Pair*, *Register*, *Import*, *Derive Key* 등도 살펴보아야 합니다."
 
 #: docs/request-hook.md
 msgid "The [trace](1) shows the message as it was sent, filled."
-msgstr ""
+msgstr "[트레이스](1)는 채워진 뒤 보낸 그대로의 메시지를 보여 줍니다."
 
 #: docs/request-hook.md
 msgid "The rules of a hook"
-msgstr ""
+msgstr "훅의 규칙"
 
 #: docs/request-hook.md
 msgid "**It runs inside the call**, on the thread that makes it; with a pool, on any of the threads that use the pool, perhaps several at once; with an asynchronous client or pool, on the thread that runs it. It must be quick and must not block: a hook that waits for the network makes every request wait. A policy that comes from somewhere else is fetched apart and kept where the hook reads it."
-msgstr ""
+msgstr "**호출 안에서 실행됩니다.** 호출하는 스레드에서 실행됩니다. 풀이라면 풀을 사용하는 어느 스레드에서든, 어쩌면 동시에 여러 스레드에서 실행됩니다. 비동기 클라이언트나 풀이라면 그것을 실행하는 스레드에서 실행됩니다. 빨라야 하고 블로킹해서는 안 됩니다. 네트워크를 기다리는 훅은 모든 요청을 기다리게 합니다. 다른 곳에서 오는 정책은 따로 가져와서 훅이 읽는 곳에 두세요."
 
 #: docs/request-hook.md
 msgid "**It must not use the client it was given to**: that client is in the middle of the request."
-msgstr ""
+msgstr "**훅은 자신이 지정된 클라이언트를 사용해서는 안 됩니다.** 그 클라이언트는 요청을 처리하는 중입니다."
 
 #: docs/request-hook.md
 msgid "**What it is given lives only during the call**: the message, and in C the verdict. What is to be kept is copied."
-msgstr ""
+msgstr "**훅이 받는 것은 호출하는 동안에만 유효합니다.** 메시지가 그렇고, C에서는 판정도 그렇습니다. 보관할 것은 복사하세요."
 
 #: docs/request-hook.md
 msgid "**It fails closed.** A hook that fails (an exception; a panic in Rust and Go), answers something that is not a verdict, or refuses with a reason that cannot be read, refuses the request: a request the rule could not judge is not sent. Before 1.5.0 a panic in Rust went on through the call. A program built with `panic = \"abort\"` ends there: nothing can catch a panic in it."
-msgstr ""
+msgstr "**실패하면 거부합니다.** 훅이 실패하거나(예외, Rust와 Go에서는 패닉), 판정이 아닌 것을 답하거나, 읽을 수 없는 이유로 거부하면 요청을 거부합니다. 규칙이 판단할 수 없었던 요청은 보내지 않습니다. 1.5.0 전에는 Rust의 패닉이 호출을 뚫고 전파되었습니다. `panic = \"abort\"`로 빌드한 프로그램은 거기서 끝납니다. 그런 프로그램의 패닉은 아무도 잡을 수 없습니다."
 
 #: docs/request-hook.md
 msgid "**It is set where the client is made**, and every client of a pool made there asks it; or on a client that exists, which then asks the new one from its next request. Setting none stops asking."
-msgstr ""
+msgstr "**클라이언트를 만드는 곳에서 지정하며**, 거기서 만든 풀의 모든 클라이언트가 이 훅에 묻습니다. 이미 있는 클라이언트에 지정하면 다음 요청부터 새 훅에 묻습니다. 아무것도 지정하지 않으면 더 이상 묻지 않습니다."
 
 #: docs/request-hook.md
 msgid "**An asynchronous pool can change it while requests run**, in every language: the requests that take a connection from then on ask the new one. A request already on a connection was judged, or is judged, by the one it had, so none is sent unjudged because of the change. It is how a pool over a transport of the program, which is made without options, is given a hook. The old one is let go once the requests sent before are answered; in C, the program frees what it points to ([when](1))."
-msgstr ""
+msgstr "**비동기 풀은 요청이 실행되는 동안에도** 모든 언어에서 **훅을 바꿀 수 있습니다**. 그때부터 연결을 얻는 요청은 새 훅에 묻습니다. 이미 연결을 얻은 요청은 그 요청이 가지고 있던 훅이 판단했거나 판단합니다. 그래서 변경 때문에 판단 없이 보내는 요청은 없습니다. 옵션 없이 만드는, 프로그램의 전송 방식을 쓰는 풀에는 이렇게 훅을 지정합니다. 이전 훅은 전에 보낸 요청의 응답이 모두 오면 놓아줍니다. C에서는 훅이 가리키는 것을 프로그램이 해제합니다([언제](1))."
 
 #: docs/envelope.md
 msgid "From 1.1.0 on. Encrypt data in the program, with a key of its own that a key of the KMS protects. The KMS never sees the data, its key never leaves it, and changing that key does not mean encrypting the data again."
-msgstr ""
+msgstr "1.1.0부터. 데이터를 프로그램 안에서, KMS의 키가 보호하는 자체 키로 암호화합니다. KMS는 데이터를 절대 보지 않고, KMS의 키는 KMS를 절대 벗어나지 않으며, 그 키를 바꿔도 데이터를 다시 암호화할 필요가 없습니다."
 
 #: docs/envelope.md
 msgid "**Sealing** makes a random *data key* (32 bytes, from OpenSSL), encrypts the data with it here (AES-256-GCM, in segments), and asks the KMS to encrypt the data key with the *KMS key* (one *Encrypt*). The sealed data holds both: the data encrypted, and the data key that only the KMS can open."
-msgstr ""
+msgstr "**봉인**은 임의의 *데이터 키*(OpenSSL이 만드는 32바이트)를 만들고, 그것으로 데이터를 여기서 암호화한 뒤(AES-256-GCM, 세그먼트 단위), 데이터 키를 *KMS 키*로 암호화해 달라고 KMS에 요청합니다(*Encrypt* 하나). 봉인한 데이터에는 암호화된 데이터와, KMS만 열 수 있는 데이터 키가 함께 들어 있습니다."
 
 #: docs/envelope.md
 msgid "**Opening** asks the KMS to decrypt the data key (one *Decrypt*) and decrypts the data here."
-msgstr ""
+msgstr "**열기**는 데이터 키를 복호화해 달라고 KMS에 요청하고(*Decrypt* 하나), 데이터를 여기서 복호화합니다."
 
 #: docs/envelope.md
 msgid "**The context** is bytes of yours, such as `table=users;column=iban;id=42`, that are not stored and must be the same to open. Sealed data copied to another row, column or file does not open there."
-msgstr ""
+msgstr "**컨텍스트**는 `table=users;column=iban;id=42`처럼 프로그램이 정하는 바이트입니다. 저장되지 않으며, 열 때도 같아야 합니다. 봉인한 데이터를 다른 행, 컬럼, 파일로 복사하면 거기서는 열리지 않습니다."
 
 #: docs/envelope.md
 msgid "The format of what is sealed, and its cryptography, are in [envelope/format.md](1); why it is made so, in [decision 0043](2)."
-msgstr ""
+msgstr "봉인한 것의 형식과 그 암호는 [envelope/format.md](1)에, 이렇게 만든 이유는 [결정 0043](2)에 있습니다."
 
 #: docs/envelope.md
 msgid "When to use it, and when not"
-msgstr ""
+msgstr "사용할 때와 사용하지 않을 때"
 
 #: docs/envelope.md
 msgid "Use it for"
-msgstr ""
+msgstr "적합한 용도"
 
 #: docs/envelope.md
 msgid "Rather not for"
-msgstr ""
+msgstr "적합하지 않은 용도"
 
 #: docs/envelope.md
 msgid "Fields of a database: an IBAN, a document number, a column of personal data."
-msgstr ""
+msgstr "데이터베이스의 필드: IBAN, 문서 번호, 개인 정보가 있는 컬럼."
 
 #: docs/envelope.md
 msgid "A few bytes that the KMS can encrypt itself, if a call per value is acceptable: *Encrypt* with the KMS key is simpler ([the operation](1))."
-msgstr ""
+msgstr "값마다 호출해도 괜찮다면, KMS가 직접 암호화할 수 있는 몇 바이트. KMS 키로 하는 *Encrypt*가 더 간단합니다([해당 작업](1))."
 
 #: docs/envelope.md
 msgid "Files, backups, exports, of any size: the KMS sees 32 bytes per file."
-msgstr ""
+msgstr "크기에 상관없이 파일, 백업, 내보낸 데이터. KMS는 파일마다 32바이트만 봅니다."
 
 #: docs/envelope.md
 msgid "Data that must be searched or sorted while encrypted: it is opaque. Only an exact value can be found, with [a second column](1)."
-msgstr ""
+msgstr "암호화한 채로 검색하거나 정렬해야 하는 데이터. 내용을 알 수 없는 바이트이기 때문입니다. [두 번째 컬럼](1)을 두면 정확히 일치하는 값만 찾을 수 있습니다."
 
 #: docs/envelope.md
 msgid "Many messages at a rate the KMS would not take one by one (with [reuse](1))."
-msgstr ""
+msgstr "KMS가 하나씩 처리할 수 없는 속도의 많은 메시지([재사용](1)과 함께)."
 
 #: docs/envelope.md
 msgid "Keys of a protocol (TLS, signatures): those are the KMS's keys, not data."
-msgstr ""
+msgstr "프로토콜의 키(TLS, 서명). 이는 데이터가 아니라 KMS의 키입니다."
 
 #: docs/envelope.md
 msgid "Rotating the KMS key without touching the data ([rewrap](1))."
-msgstr ""
+msgstr "데이터를 건드리지 않고 KMS 키 교체하기([다시 래핑](1))."
 
 #: docs/envelope.md
 msgid "Data another program must open without KMIPKit: the format is KMIPKit's own, documented, but no other tool reads it today."
-msgstr ""
+msgstr "다른 프로그램이 KMIPKit 없이 열어야 하는 데이터. 형식은 KMIPKit 자체의 것이며, 문서로 공개되어 있지만 지금은 읽을 수 있는 다른 도구가 없습니다."
 
 #: docs/envelope.md
 msgid "The KMS key is an AES key, *Active*, whose *Cryptographic Usage Mask* has *Encrypt* and *Decrypt*, on a server that does AES-GCM with additional data ([which servers](1))."
-msgstr ""
+msgstr "KMS 키는 *Cryptographic Usage Mask*에 *Encrypt*와 *Decrypt*가 있는 *Active* 상태의 AES 키이며, 서버는 추가 데이터가 있는 AES-GCM을 지원해야 합니다([어떤 서버인지](1))."
 
 #: docs/envelope.md
 msgid "The simplest example"
-msgstr ""
+msgstr "가장 간단한 예제"
 
 #: docs/envelope.md
 msgid "Seal a field and open it, in each language. The client is a connected client (or one taken from a pool), and `key` the *Unique Identifier* of the KMS key."
-msgstr ""
+msgstr "언어마다 필드를 봉인하고 엽니다. client는 연결된 클라이언트(또는 풀에서 꺼낸 것)이고, `key`는 KMS 키의 *Unique Identifier*입니다."
 
 #: docs/envelope.md
 msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the envelope the identifier as the server gave it. The sealed data keeps only its text, so the program that opens it says the kind: with the key of the envelope, or with each older key that it accepts. An envelope that accepts any key takes the kind of its own."
-msgstr ""
+msgstr "KMIP 3.0 서버는 키의 이름을 *Reference*로 붙이고, 다른 형식으로는 받지 않을 수 있습니다. 봉투에 식별자를 서버가 준 그대로 넘기세요. 봉인한 데이터는 그 텍스트만 보관하므로, 여는 프로그램이 종류를 지정합니다. 봉투의 키에, 또는 허용하는 이전 키마다 지정합니다. 모든 키를 허용하는 봉투는 자기 키의 종류를 사용합니다."
 
 #: docs/envelope.md
 msgid "Rust ([`envelope.rs`](1)):"
-msgstr ""
+msgstr "Rust ([`envelope.rs`](1)):"
 
 #: docs/envelope.md
 msgid "C ([`envelope.c`](1)):"
-msgstr ""
+msgstr "C ([`envelope.c`](1)):"
 
 #: docs/envelope.md
 msgid "Java ([`EnvelopeExample.java`](1)):"
-msgstr ""
+msgstr "Java ([`EnvelopeExample.java`](1)):"
 
 #: docs/envelope.md
 msgid "C# ([`EnvelopeExample.cs`](1)):"
-msgstr ""
+msgstr "C# ([`EnvelopeExample.cs`](1)):"
 
 #: docs/envelope.md
 msgid "C++ ([`envelope.cpp`](1)):"
-msgstr ""
+msgstr "C++ ([`envelope.cpp`](1)):"
 
 #: docs/envelope.md
 msgid "Python ([`envelope.py`](1)):"
-msgstr ""
+msgstr "Python ([`envelope.py`](1)):"
 
 #: docs/envelope.md
 msgid "Go ([`envelope`](1)):"
-msgstr ""
+msgstr "Go ([`envelope`](1)):"
 
 #: docs/envelope.md
 msgid "Node.js ([`envelope.ts`](1)):"
-msgstr ""
+msgstr "Node.js ([`envelope.ts`](1)):"
 
 #: docs/envelope.md
 msgid "Every language goes through the C library: the cryptography is written once, in Rust. Each language's page: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "모든 언어가 C 라이브러리를 거칩니다. 암호는 Rust로 한 번만 작성되어 있습니다. 언어마다의 페이지: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: docs/envelope.md
 msgid "It is **synchronous only**, in every language but Node.js, where every call gives a promise: the asynchronous clients have no envelope in this version. With a pool, take a client from it for each call; one envelope serves many threads at once."
-msgstr ""
+msgstr "모든 호출이 Promise를 반환하는 Node.js를 제외하고, 모든 언어에서 **동기로만** 동작합니다. 이 버전에서 비동기 클라이언트에는 봉투가 없습니다. 풀이 있으면 호출마다 클라이언트를 하나 꺼내세요. 봉투 하나를 많은 스레드가 동시에 사용할 수 있습니다."
 
 #: docs/envelope.md
 msgid "Fields of a database"
-msgstr ""
+msgstr "데이터베이스의 필드"
 
 #: docs/envelope.md
 msgid "Seal each value with a context that names where it lives, and store the sealed bytes (a `BYTEA`, a `VARBINARY`, base64 in a text column). A value of up to 64 KiB takes one segment: the sealed bytes are the value plus 16 bytes of tag (28 bytes with [suite 2](1)), plus a header of 179 bytes when the key's identifier is a UUID (76 fixed; then the method, and the key's identifier, IV, tag and data key encrypted by the KMS, each with its length)."
-msgstr ""
+msgstr "값마다 저장된 위치를 나타내는 컨텍스트로 봉인하고, 봉인한 바이트를 저장하세요(`BYTEA`, `VARBINARY`, 텍스트 컬럼에는 base64). 64 KiB 이하의 값은 세그먼트 하나를 차지합니다. 봉인한 바이트는 값에 태그 16바이트([스위트 2](1)에서는 28바이트)와 헤더를 더한 것이며, 키의 식별자가 UUID이면 헤더는 179바이트입니다(고정된 76바이트, 그다음 방식, 그리고 키의 식별자, IV, 태그, KMS가 암호화한 데이터 키가 각각 길이와 함께 들어갑니다)."
 
 #: docs/envelope.md
 msgid "**The context**: the table, the column and the row's own key (`users.iban.42`). A value copied to another row does not open there. Do not put in it what changes (a version, a date): the same context is needed to open."
-msgstr ""
+msgstr "**컨텍스트**: 테이블, 컬럼, 행 자체의 키입니다(`users.iban.42`). 다른 행으로 복사한 값은 거기서 열리지 않습니다. 바뀌는 것(버전, 날짜)은 넣지 마세요. 열 때 같은 컨텍스트가 필요합니다."
 
 #: docs/envelope.md
 msgid "**One call to the KMS per value**, to seal and to open. For many values at once, [reuse and cache](1) cut that, at a cost."
-msgstr ""
+msgstr "봉인할 때도 열 때도 **값마다 KMS 호출이 하나입니다**. 한꺼번에 많은 값을 다룰 때는 [재사용과 캐시](1)로 호출을 줄일 수 있지만 대가가 있습니다."
 
 #: docs/envelope.md
 msgid "To mark a column once and have it sealed and opened by JPA, Entity Framework Core, SQLAlchemy or `database/sql`: [encrypted columns](1) (from 1.2.0 on). To find a row by the exact value of one: [a blind index](2) (from 1.3.0 on), and what it reveals."
