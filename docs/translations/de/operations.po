@@ -5275,7 +5275,7 @@ msgstr "Teil der [Java-Anleitung](1). KMIP hat eine Operation für jede Sache, d
 
 #: docs/java/operations.md
 msgid "Every operation is a method of `Client` that takes its request and returns its response: *Create* is `client.create(new CreateRequest()...)`, which returns a `CreateResponse`. The ones programs use most also start with a [shortcut](1), which fills the request and ends with `.send()`:"
-msgstr "Jede Operation ist eine Methode von `Client`, die ihre Anfrage nimmt und ihre Antwort zurückgibt: *Create* ist `client.create(new CreateRequest()...)`, das eine `CreateResponse` zurückgibt. Die, die Programme am häufigsten verwenden, beginnen auch mit einer [Kurzform](1), die die Anfrage füllt und mit `.send()` endet:"
+msgstr "Jede Operation ist eine Methode von `Client`, die ihre Anfrage nimmt und ihre Antwort zurückgibt: *Create* ist `client.create(new CreateRequest()...)`, das eine `CreateResponse` zurückgibt. Die, die von Programmen am häufigsten verwendet werden, beginnen auch mit einer [Kurzform](1), die die Anfrage füllt und mit `.send()` endet:"
 
 #: docs/java/operations.md
 msgid "Both throw a `KmipException` if it does not go well ([errors](1)). `AsyncPool` has the same methods, each returning a `CompletableFuture` of the same response ([the asynchronous pool](2))."
@@ -6719,7 +6719,7 @@ msgstr "Teil der [C#-Anleitung](1). KMIP hat eine Operation für jede Sache, die
 
 #: docs/csharp/operations.md
 msgid "Every operation is a method of `Client` (`IOperations`) that takes its request and returns its response: *Create* is `client.Create(new CreateRequest()...)`, which returns a `CreateResponse`. The ones programs use most also start with a [shortcut](1), which fills the request and ends with `.Send()`:"
-msgstr "Jede Operation ist eine Methode von `Client` (`IOperations`), die ihre Anfrage nimmt und ihre Antwort zurückgibt: *Create* ist `client.Create(new CreateRequest()...)`, das eine `CreateResponse` zurückgibt. Die, die Programme am häufigsten verwenden, beginnen auch mit einer [Kurzform](1), die die Anfrage füllt und mit `.Send()` endet:"
+msgstr "Jede Operation ist eine Methode von `Client` (`IOperations`), die ihre Anfrage nimmt und ihre Antwort zurückgibt: *Create* ist `client.Create(new CreateRequest()...)`, das eine `CreateResponse` zurückgibt. Die, die von Programmen am häufigsten verwendet werden, beginnen auch mit einer [Kurzform](1), die die Anfrage füllt und mit `.Send()` endet:"
 
 #: docs/csharp/operations.md
 msgid "Both throw a `KmipException` if something goes wrong ([errors](1)). `AsyncPool` has the same methods (`IAsyncOperations`, suffixed with `Async`, such as `CreateAsync`, `QueryAsync`), each returning a `Task<TResponse>`, as well as the 24 shortcuts (`IAsyncShortcuts`) whose `.Send()` returns `Task<TResponse>` ([the asynchronous pool](2))."
@@ -7363,7 +7363,7 @@ msgstr "Teil der [C++-Anleitung](1). KMIP hat eine Operation für jede Sache, di
 
 #: docs/cpp/operations.md
 msgid "Every operation is a method of `kmipkit::Client` that takes its request struct and returns its response struct: *Create* is `client.create(req)`, which returns a `CreateResponse`. The ones programs use most also have a [shortcut](1) ending in `.send()`:"
-msgstr "Jede Operation ist eine Methode von `kmipkit::Client`, die ihre Anfragestruktur nimmt und ihre Antwortstruktur zurückgibt: *Create* ist `client.create(req)`, das eine `CreateResponse` zurückgibt. Die, die Programme am häufigsten verwenden, haben auch eine [Kurzform](1), die mit `.send()` endet:"
+msgstr "Jede Operation ist eine Methode von `kmipkit::Client`, die ihre Anfragestruktur nimmt und ihre Antwortstruktur zurückgibt: *Create* ist `client.create(req)`, das eine `CreateResponse` zurückgibt. Die, die von Programmen am häufigsten verwendet werden, haben auch eine [Kurzform](1), die mit `.send()` endet:"
 
 #: docs/cpp/operations.md
 msgid "Both throw `kmipkit::Error` on failure ([errors](1)). `AsyncPool` has the same methods, each returning `std::future<Response>` ([concurrency](2))."
@@ -9687,7 +9687,7 @@ msgstr "Teil der [Go-Anleitung](1). Jede Operation von KMIP ist eine Methode und
 
 #: docs/go/operations.md
 msgid "Every method is `client.Name(ctx, &kmipkit.NameRequest{...})` and returns `(*kmipkit.NameResponse, error)`: *Create* is `client.Create(ctx, &kmipkit.CreateRequest{...})`, which returns a `*kmipkit.CreateResponse`. `Client`, `Pool` and `AsyncPool` have every one of them, with the same signature ([how calls work](1)). The 24 requests programs write most also have a [shortcut](2), which the examples use."
-msgstr "Jede Methode ist `client.Name(ctx, &kmipkit.NameRequest{...})` und gibt `(*kmipkit.NameResponse, error)` zurück: *Create* ist `client.Create(ctx, &kmipkit.CreateRequest{...})`, das eine `*kmipkit.CreateResponse` zurückgibt. `Client`, `Pool` und `AsyncPool` haben sie alle, mit derselben Signatur ([wie Aufrufe funktionieren](1)). Die 24 Anfragen, die Programme am häufigsten schreiben, haben auch eine [Kurzform](2), die die Beispiele verwenden."
+msgstr "Jede Methode ist `client.Name(ctx, &kmipkit.NameRequest{...})` und gibt `(*kmipkit.NameResponse, error)` zurück: *Create* ist `client.Create(ctx, &kmipkit.CreateRequest{...})`, das eine `*kmipkit.CreateResponse` zurückgibt. `Client`, `Pool` und `AsyncPool` haben sie alle, mit derselben Signatur ([wie Aufrufe funktionieren](1)). Die 24 Anfragen, die in Programmen am häufigsten vorkommen, haben auch eine [Kurzform](2), die die Beispiele verwenden."
 
 #: docs/go/operations.md
 msgid "What is the same in every operation"
