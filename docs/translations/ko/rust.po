@@ -574,10 +574,8 @@ msgid "Every operation is a call of that shape: a method of `Client` starts it, 
 msgstr "모든 작업은 이런 형태의 호출입니다. `Client`의 메서드가 시작하고, 다른 메서드들이 세부 지정하고, `send()`가 주고받으며, 응답은 명세가 그 작업에 정한 필드가 있는 타입입니다."
 
 #: crates/kmipkit/README.md
-#, fuzzy
-#| msgid "Version 1.6.0 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
 msgid "Version 1.6.0 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
-msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, MINOR가 더 엄격해질 수는 있습니다([안정성](1)). 릴리스에는 `rust-vX.Y.Z` 태그를 붙이고 CI가 빌드해 crates.io에 게시합니다([릴리스](2)). 각각 바뀐 것은 [변경 이력](3)에 있습니다. OASIS가 게시하는 테스트 케이스와, 실제 서버 세 개인 Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 서버 0.17.0에서 테스트합니다. 관리자는 한 명입니다."
+msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, MINOR가 더 엄격해질 수는 있습니다([안정성](1)). 릴리스에는 `rust-vX.Y.Z` 태그를 붙이고 CI가 빌드해 crates.io에 게시합니다([릴리스](2)). 각각 바뀐 것은 [변경 이력](3)에 있습니다. OASIS가 게시하는 테스트 케이스와, 실제 서버 세 개인 Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, PQCToday KMIP 서버 0.17.0에서 테스트합니다. 관리자는 한 명입니다."
 
 #: crates/kmipkit/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). Not 1.x. The client speaks the first version of the server's list, its order of preference, that it also has."

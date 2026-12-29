@@ -194,10 +194,8 @@ msgid "**Support.** The issue tracker, best effort. No contract, no response tim
 msgstr "**지원.** 이슈 트래커에서 가능한 만큼 합니다. 계약도 정해진 응답 시간도 없습니다([지원](1))."
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Eleven releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.6.0, besides fixes; six of the profile probe, and a fix; seven of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and six of the crypto-agility of Rust, C and Go, which has no 1.4.0; six of the command line, and five of the integrations with frameworks, besides fixes, from 1.1.0 on; four of the plugins of the editors, 1.1.0, 1.2.0, 1.5.0 and 1.6.0, and a fix; four, from 1.3.0 to 1.6.0, of Node.js and its crypto-agility and of the PKCS#11 module, and a fix; three, 1.3.0, 1.5.0 and 1.6.0, and a fix of the Terraform provider and the image for Kubernetes. 1.5.1 was a fix of all but the plugins of the editors, and the last, 1.6.0, is of every package ([releases](1))."
 msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Eleven releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.6.0, besides fixes; six of the profile probe, and two fixes; seven of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and six of the crypto-agility of Rust, C and Go, which has no 1.4.0; six of the command line, and five of the integrations with frameworks, besides fixes, from 1.1.0 on; four of the plugins of the editors, 1.1.0, 1.2.0, 1.5.0 and 1.6.0, and a fix; four, from 1.3.0 to 1.6.0, of Node.js and its crypto-agility and of the PKCS#11 module, and a fix; three, 1.3.0, 1.5.0 and 1.6.0, and two fixes, of the Terraform provider and the image for Kubernetes. 1.5.1 was a fix of all but the plugins of the editors, and the last, 1.6.0, is of every package ([releases](1))."
-msgstr "**릴리스.** 패키지 열일곱 개와 암호 민첩성 패키지 여덟 개가 있으며, 각각 자체 버전, 변경 이력, 태그가 있고 CI가 빌드해서 게시합니다. 그중 다섯 개(Rust, C, Java, Python, Go)는 수정 릴리스를 빼고 0.1.0부터 1.6.0까지 릴리스가 열한 개입니다. 프로필 프로브는 여섯 개와 수정 하나입니다. C#과 C++, 그리고 Java, C#, C++, Python의 암호 민첩성은 1.0.0부터 일곱 개이고, 1.4.0이 없는 Rust, C, Go의 암호 민첩성은 여섯 개입니다. 명령줄은 1.1.0부터 여섯 개, 프레임워크 통합은 다섯 개이며 수정은 뺀 숫자입니다. 편집기 플러그인은 1.1.0, 1.2.0, 1.5.0, 1.6.0의 네 개와 수정 하나입니다. Node.js와 그 암호 민첩성, PKCS#11 모듈은 1.3.0부터 1.6.0까지 네 개와 수정 하나입니다. Terraform 프로바이더와 Kubernetes용 이미지는 1.3.0, 1.5.0, 1.6.0의 세 개와 수정 하나입니다. 1.5.1은 편집기 플러그인을 제외한 모두의 수정 릴리스였고, 마지막인 1.6.0은 모든 패키지의 것입니다([릴리스](1))."
+msgstr "**릴리스.** 패키지 열일곱 개와 암호 민첩성 패키지 여덟 개가 있으며, 각각 자체 버전, 변경 이력, 태그가 있고 CI가 빌드해서 게시합니다. 그중 다섯 개(Rust, C, Java, Python, Go)는 수정 릴리스를 빼고 0.1.0부터 1.6.0까지 릴리스가 열한 개입니다. 프로필 프로브는 여섯 개와 수정 두 개입니다. C#과 C++, 그리고 Java, C#, C++, Python의 암호 민첩성은 1.0.0부터 일곱 개이고, 1.4.0이 없는 Rust, C, Go의 암호 민첩성은 여섯 개입니다. 명령줄은 1.1.0부터 여섯 개, 프레임워크 통합은 다섯 개이며 수정은 뺀 숫자입니다. 편집기 플러그인은 1.1.0, 1.2.0, 1.5.0, 1.6.0의 네 개와 수정 하나입니다. Node.js와 그 암호 민첩성, PKCS#11 모듈은 1.3.0부터 1.6.0까지 네 개와 수정 하나입니다. Terraform 프로바이더와 Kubernetes용 이미지는 1.3.0, 1.5.0, 1.6.0의 세 개와 수정 두 개입니다. 1.5.1은 편집기 플러그인을 제외한 모두의 수정 릴리스였고, 마지막인 1.6.0은 모든 패키지의 것입니다([릴리스](1))."
 
 #: docs/evaluating/README.md
 msgid "**Telemetry.** None. It connects only to the server it is given, and reads and writes only the files it is given ([privacy](1))."
@@ -320,10 +318,8 @@ msgid "More than two real servers tested"
 msgstr "둘보다 많은 실제 서버에서 한 테스트"
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "Three: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](1)"
 msgid "Three: Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](1)"
-msgstr "세 개: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9, 그리고 KMIP 3.0만 지원하는 실험용 서버인 PQCToday KMIP 서버 0.17.0. [상호 운용](1)"
+msgstr "세 개: Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, 그리고 KMIP 3.0만 지원하는 실험용 서버인 PQCToday KMIP 서버 0.17.0. [상호 운용](1)"
 
 #: docs/evaluating/README.md
 msgid "Tests against XML, or against KMIP 3.0 over JSON or HTTPS, on a real server"
@@ -1410,10 +1406,8 @@ msgid "Which servers it is known to work with"
 msgstr "동작이 확인된 서버"
 
 #: docs/evaluating/governance.md
-#, fuzzy
-#| msgid "Three: Cosmian KMS 5.30.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
 msgid "Three: Cosmian KMS 5.31.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
-msgstr "세 개입니다: Cosmian KMS 5.30.0(KMIP 2.0과 2.1, TTLV와 JSON), Utimaco ESKM 8.54.9(KMIP 2.0, 2.1, 3.0, TTLV), 그리고 실험용 서버인 PQCToday KMIP 서버 0.17.0(KMIP 3.0, TTLV). 발견한 모든 차이가 적혀 있습니다([상호 운용](1)). 다른 서버에 대해서는 라이브러리가 표준에 있는 대로 하며, 그 서버로 시험한 적은 없습니다. 검증을 한 프로그램이 저장소에 있으므로, 결정하기 전에 사용 중인 서버를 상대로 실행할 수 있습니다. 명령 하나로 보고서가 나옵니다([`verifications/`](2))."
+msgstr "세 개입니다: Cosmian KMS 5.31.0(KMIP 2.0과 2.1, TTLV와 JSON), Utimaco ESKM 8.54.9(KMIP 2.0, 2.1, 3.0, TTLV), 그리고 실험용 서버인 PQCToday KMIP 서버 0.17.0(KMIP 3.0, TTLV). 발견한 모든 차이가 적혀 있습니다([상호 운용](1)). 다른 서버에 대해서는 라이브러리가 표준에 있는 대로 하며, 그 서버로 시험한 적은 없습니다. 검증을 한 프로그램이 저장소에 있으므로, 결정하기 전에 사용 중인 서버를 상대로 실행할 수 있습니다. 명령 하나로 보고서가 나옵니다([`verifications/`](2))."
 
 #: docs/evaluating/governance.md
 msgid "Privacy and telemetry"
