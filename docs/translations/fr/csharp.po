@@ -3847,7 +3847,7 @@ msgstr "**Les informations d'identification des requêtes du serveur sont ignor�
 
 #: docs/csharp/server-requests.md
 msgid "**Vendor extension fields in inbound server requests are not retained** ([vendors.md](1))."
-msgstr "**Les champs d'extension de fournisseur des requêtes que reçoit le listener d'un serveur ne sont pas gardés** ([vendors.md](1))."
+msgstr "**Les champs d'extension de fournisseur des requêtes reçues d'un serveur ne sont pas gardés** ([vendors.md](1))."
 
 #: docs/csharp/server-requests.md
 msgid "**Tested over loopback TLS** using KMIPKit's own client acting as the server."
@@ -4211,79 +4211,79 @@ msgstr "`GetDebugView()` montre `(hidden)` à la place de ces valeurs. Ce que li
 
 #: docs/csharp/aspnetcore.md
 msgid "`AddHealthChecks().AddKmip(name: \"kmip\", timeout: ..., failureStatus: ..., tags: ...)` takes a connection of the pool and asks the server a *Query* with the credential of this client. Healthy means that the KMS answered this client within the timeout (5 seconds by default):"
-msgstr ""
+msgstr "`AddHealthChecks().AddKmip(name: \"kmip\", timeout: ..., failureStatus: ..., tags: ...)` prend une connexion du pool et demande au serveur un *Query* avec les informations d'identification de ce client. Healthy veut dire que le KMS a répondu à ce client dans le délai (5 secondes par défaut) :"
 
 #: docs/csharp/aspnetcore.md
 msgid "Healthy"
-msgstr ""
+msgstr "Healthy"
 
 #: docs/csharp/aspnetcore.md
 msgid "In its data: `version`, the KMIP version this client speaks; `openssl`, that of the library; `fips`, whether [its FIPS module is in use](1)"
-msgstr ""
+msgstr "Dans ses données : `version`, la version de KMIP que parle ce client ; `openssl`, celle de la bibliothèque ; `fips`, si [son module FIPS est utilisé](1)"
 
 #: docs/csharp/aspnetcore.md
 msgid "Healthy: it took the client"
-msgstr ""
+msgstr "Healthy : il a accepté le client"
 
 #: docs/csharp/aspnetcore.md
 msgid "The failure status"
-msgstr ""
+msgstr "Le statut d'échec"
 
 #: docs/csharp/aspnetcore.md
 msgid "Its description: the reason, without the words of the server"
-msgstr ""
+msgstr "Sa description : la raison, sans les mots du serveur"
 
 #: docs/csharp/aspnetcore.md
 msgid "The error, as its description"
-msgstr ""
+msgstr "L'erreur, comme sa description"
 
 #: docs/csharp/aspnetcore.md
 msgid "Use it for readiness and not for liveness: restarting the application does not mend the KMS. Give it a tag (`tags: [\"ready\"]`) and leave it out of the endpoint of liveness (`MapHealthChecks` with a `Predicate`)."
-msgstr ""
+msgstr "Utilisez-le pour la readiness et non pour la liveness : redémarrer l'application ne répare pas le KMS. Donnez-lui un tag (`tags: [\"ready\"]`) et laissez-le hors du point d'accès de la liveness (`MapHealthChecks` avec un `Predicate`)."
 
 #: docs/csharp/aspnetcore.md
 msgid "It never shows the password or a key. A check still waiting for the server when the next one comes is not doubled: the next one waits for it."
-msgstr ""
+msgstr "Il ne montre jamais le mot de passe ni une clé. Une vérification qui attend encore le serveur quand vient la suivante n'est pas doublée : la suivante l'attend."
 
 #: docs/csharp/aspnetcore.md
 msgid "Envelope and Data Protection"
-msgstr ""
+msgstr "Enveloppe et Data Protection"
 
 #: docs/csharp/aspnetcore.md
 msgid "With `KmipKit:Envelope:Key`, inject `Envelope` and use it with a client of the pool ([envelope encryption](1)). Without it, asking for the `Envelope` throws `KmipKit:Envelope:Key: not set`. With Entity Framework Core, a column can be sealed on write and opened on read with it: [encrypted columns](2) (from 1.2.0 on)."
-msgstr ""
+msgstr "Avec `KmipKit:Envelope:Key`, injectez `Envelope` et utilisez-la avec un client du pool ([chiffrement d'enveloppe](1)). Sans elle, demander l'`Envelope` lève `KmipKit:Envelope:Key: not set`. Avec Entity Framework Core, une colonne peut être scellée à l'écriture et ouverte à la lecture avec elle : [colonnes chiffrées](2) (à partir de la 1.2.0)."
 
 #: docs/csharp/aspnetcore.md
 msgid "`AddDataProtection().ProtectKeysWithKmip()` seals each key of the key ring with that envelope, whatever store keeps the ring (`PersistKeysToFileSystem`, a database): the file holds an `encryptedKey` element with the sealed key, never the key. The seal is bound to a context of its own, so a value the envelope sealed for something else is not taken as a key of the ring. Data Protection makes the decryptor with the services, so it opens with the same pool and envelope. To change the KMS key, set the new one in `Envelope:Key` and the former in `Envelope:Accept`: the keys sealed before still open, and new keys are sealed with the new one."
-msgstr ""
+msgstr "`AddDataProtection().ProtectKeysWithKmip()` scelle chaque clé du trousseau avec cette enveloppe, quel que soit le magasin qui garde le trousseau (`PersistKeysToFileSystem`, une base de données) : le fichier contient un élément `encryptedKey` avec la clé scellée, jamais la clé. Le sceau est lié à un contexte à lui : une valeur que l'enveloppe a scellée pour autre chose n'est donc pas prise pour une clé du trousseau. Data Protection crée le déchiffreur avec les services : il ouvre donc avec le même pool et la même enveloppe. Pour changer la clé du KMS, mettez la nouvelle dans `Envelope:Key` et l'ancienne dans `Envelope:Accept` : les clés scellées avant s'ouvrent toujours, et les nouvelles clés sont scellées avec la nouvelle."
 
 #: docs/csharp/aspnetcore.md
 msgid "Agility"
-msgstr ""
+msgstr "Crypto-agilité"
 
 #: docs/csharp/aspnetcore.md
 msgid "`KmipKit.AspNetCore` does not depend on `KmipKit.Agility`, so that a program without policies does not carry its library. With it, give the guard's hook in the delegate:"
-msgstr ""
+msgstr "`KmipKit.AspNetCore` ne dépend pas de `KmipKit.Agility`, pour qu'un programme sans politiques ne porte pas sa bibliothèque. Avec elle, donnez le hook du garde-fou dans le délégué :"
 
 #: docs/csharp/aspnetcore.md
 msgid "([Crypto-agility in C#](1).)"
-msgstr ""
+msgstr "([La crypto-agilité en C#](1).)"
 
 #: docs/csharp/aspnetcore.md
 msgid "An application that signs its own [tokens](1) reads its keys once and has an address for the JWK Set. The package does not bring them, since which keys and which tokens is the application's matter:"
-msgstr ""
+msgstr "Une application qui signe ses propres [tokens](1) lit ses clés une seule fois et a une adresse pour le JWK Set. Le paquet ne les apporte pas, puisque quelles clés et quels tokens est l'affaire de l'application :"
 
 #: docs/csharp/aspnetcore.md
 msgid "If the application asks for a user everywhere, add `.AllowAnonymous()` to that address. The whole of it, with the signer of Microsoft.IdentityModel, is [`examples/Tokens`](1). The change of a key is a change of two settings, [one step at a time](2)."
-msgstr ""
+msgstr "Si l'application demande un utilisateur partout, ajoutez `.AllowAnonymous()` à cette adresse. Le tout, avec le signataire de Microsoft.IdentityModel, est [`examples/Tokens`](1). Le changement d'une clé est un changement de deux paramètres, [une étape à la fois](2)."
 
 #: docs/csharp/aspnetcore.md
 msgid "Add your own `Pool` or `ClientOptions` before `AddKmipKit` to replace them, or leave `ConnectAtStart` off: nothing connects until a connection is taken, though the settings are still checked at the start. The package's own tests build hosts against the repository's test server, and restart one with the key ring on disk ([`bindings/csharp-aspnetcore/tests`](1))."
-msgstr ""
+msgstr "Ajoutez votre propre `Pool` ou vos propres `ClientOptions` avant `AddKmipKit` pour les remplacer, ou laissez `ConnectAtStart` désactivé : rien ne se connecte avant qu'une connexion soit prise, bien que les paramètres soient quand même vérifiés au démarrage. Les tests du paquet lui-même construisent des hôtes avec le serveur de test du dépôt, et en redémarrent un avec le trousseau de clés sur le disque ([`bindings/csharp-aspnetcore/tests`](1))."
 
 #: docs/csharp/aspnetcore.md
 msgid "The host does not start: `KmipKit:Host: not set` (or another setting)"
-msgstr ""
+msgstr "L'hôte ne démarre pas : `KmipKit:Host: not set` (ou un autre paramètre)"
 
 #: docs/csharp/aspnetcore.md
 msgid "No object has that name, it was destroyed, or the certificate of `KmipKit:Cert` may not see it."
@@ -4291,27 +4291,27 @@ msgstr "Aucun objet n'a ce nom, il a été détruit, ou le certificat de `KmipKi
 
 #: docs/csharp/aspnetcore.md
 msgid "The KMS does not answer, and the secrets are not `optional`."
-msgstr ""
+msgstr "Le KMS ne répond pas, et les secrets ne sont pas `optional`."
 
 #: docs/csharp/aspnetcore.md
 msgid "The envelope, or Data Protection with `ProtectKeysWithKmip`, without a key."
-msgstr ""
+msgstr "L'enveloppe, ou Data Protection avec `ProtectKeysWithKmip`, sans clé."
 
 #: docs/csharp/aspnetcore.md
 msgid "Data Protection cannot read a key after a change of the KMS key"
-msgstr ""
+msgstr "Data Protection ne peut pas lire une clé après un changement de la clé du KMS"
 
 #: docs/csharp/aspnetcore.md
 msgid "The former key is not in `KmipKit:Envelope:Accept`."
-msgstr ""
+msgstr "L'ancienne clé n'est pas dans `KmipKit:Envelope:Accept`."
 
 #: docs/csharp/aspnetcore.md
 msgid "Unhealthy: `the server refused who the client is`"
-msgstr ""
+msgstr "Unhealthy : `the server refused who the client is`"
 
 #: docs/csharp/aspnetcore.md
 msgid "Unhealthy: a timeout"
-msgstr ""
+msgstr "Unhealthy : un délai dépassé"
 
 #: docs/csharp/aspnetcore.md
 msgid "The server is slow or does not answer; the pool may also be busy (`PoolSize`)."
@@ -4319,51 +4319,51 @@ msgstr "Le serveur est lent ou ne répond pas ; le pool peut aussi être occup�
 
 #: docs/csharp/aspnetcore.md
 msgid "No C library: a package before 1.1.0, or `KMIPKIT_LIBRARY` pointing nowhere ([install](1))."
-msgstr ""
+msgstr "Pas de bibliothèque C : un paquet antérieur à la 1.1.0, ou `KMIPKIT_LIBRARY` qui ne pointe nulle part ([installer](1))."
 
 #: bindings/csharp-aspnetcore/README.md
 msgid "KmipKit.AspNetCore"
-msgstr ""
+msgstr "KmipKit.AspNetCore"
 
 #: bindings/csharp-aspnetcore/README.md
 msgid "KMIPKit in ASP.NET Core 8.0 and later: the section `KmipKit` of the configuration, a `Pool` of connections ready to inject, the [envelope](1), [encrypted columns](2) with Entity Framework Core (from 1.2.0 on), a health check, the key ring of Data Protection sealed with a KMS key, and [secrets of the KMS](3) as settings (from 1.3.0 on). It is thin: everything goes through the public API of the package `KmipKit` ([`bindings/csharp`](4)), and the rest is in the shared framework `Microsoft.AspNetCore.App`."
-msgstr ""
+msgstr "KMIPKit dans ASP.NET Core 8.0 et ultérieurs : la section `KmipKit` de la configuration, un `Pool` de connexions prêt à injecter, l'[enveloppe](1), les [colonnes chiffrées](2) avec Entity Framework Core (à partir de la 1.2.0), un health check, le trousseau de clés de Data Protection scellé avec une clé du KMS, et [des secrets du KMS](3) comme des paramètres (à partir de la 1.3.0). Il est mince : tout passe par l'API publique du paquet `KmipKit` ([`bindings/csharp`](4)), et le reste est dans le framework partagé `Microsoft.AspNetCore.App`."
 
 #: bindings/csharp-aspnetcore/README.md
 msgid "The guide: [ASP.NET Core](1). The example applications: [`examples/Program.cs`](2), [`examples/FieldEncryption`](3) (an encrypted column) and [`examples/Tokens`](4) (signed tokens and their JWK Set). The changes: [CHANGELOG.md](5). Licence: Apache-2.0."
-msgstr ""
+msgstr "Le guide : [ASP.NET Core](1). Les applications d'exemple : [`examples/Program.cs`](2), [`examples/FieldEncryption`](3) (une colonne chiffrée) et [`examples/Tokens`](4) (des tokens signés et leur JWK Set). Les changements : [CHANGELOG.md](5). Licence : Apache-2.0."
 
 #: docs/csharp/probe.md
 msgid "The probe from C#"
-msgstr ""
+msgstr "La sonde depuis C#"
 
 #: docs/csharp/probe.md
 msgid "Part of the [C# guide](1). The probe measures what a KMIP server needs beyond standard KMIP and generates a ready-to-use [profile](2), leaving nothing of its own on the server that can be used. [The probe guide](3) explains the methodology, cleanup guarantees, permissions needed, and report format; this page covers the C# API."
-msgstr ""
+msgstr "Fait partie du [guide de C#](1). La sonde mesure ce dont un serveur KMIP a besoin au-delà du KMIP standard et produit un [profil](2) prêt à l'emploi, sans rien laisser d'elle sur le serveur qui puisse être utilisé. [Le guide de la sonde](3) explique comment elle mesure, ce que garantit le nettoyage, les permissions nécessaires et la forme du rapport ; cette page couvre l'API C#."
 
 #: docs/csharp/probe.md
 msgid "There are two ways to run it from .NET:"
-msgstr ""
+msgstr "Il y a deux façons de l'exécuter depuis .NET :"
 
 #: docs/csharp/probe.md
 msgid "[`Probe.Run`](1) and `Probe.Cleanup` directly from C# code;"
-msgstr ""
+msgstr "[`Probe.Run`](1) et `Probe.Cleanup` directement depuis du code C# ;"
 
 #: docs/csharp/probe.md
 msgid "[`Probe.Command`](1), invoking the embedded `kmipkit-probe` CLI."
-msgstr ""
+msgstr "[`Probe.Command`](1), qui exécute la commande `kmipkit-probe` intégrée."
 
 #: docs/csharp/probe.md
 msgid "Both require a `kmipkit_c` built with the `probe` feature (`Kmip.HasProbe`; enabled in all release archives). Against a library built without it, they throw `NotSupportedException`."
-msgstr ""
+msgstr "Les deux ont besoin d'une `kmipkit_c` compilée avec la feature `probe` (`Kmip.HasProbe` ; activée dans toutes les archives des versions publiées). Avec une bibliothèque compilée sans elle, elles lèvent `NotSupportedException`."
 
 #: docs/csharp/probe.md
 msgid "`Probe.Command(string[] arguments, CancellationToken cancellationToken = default)` runs the `kmipkit-probe` CLI in-process and returns its exit code (`0`, `1`, or `2`), writing to the process's stdout and stderr:"
-msgstr ""
+msgstr "`Probe.Command(string[] arguments, CancellationToken cancellationToken = default)` exécute la commande `kmipkit-probe` à l'intérieur du processus et renvoie son code de sortie (`0`, `1` ou `2`), en écrivant dans le stdout et le stderr du processus :"
 
 #: docs/csharp/probe.md
 msgid "All CLI flags, environment variables (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), output files, and exit codes match the standalone [`kmipkit-probe`](1) command. Cancelling the `CancellationToken` (or Ctrl-C, or process exit) triggers clean object destruction before returning."
-msgstr ""
+msgstr "Toutes les options de la ligne de commande, les variables d'environnement (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), les fichiers écrits et les codes de sortie sont ceux de la commande [`kmipkit-probe`](1) à part. Annuler le `CancellationToken` (ou Ctrl-C, ou la fin du processus) fait détruire proprement les objets avant qu'elle se termine."
 
 #: docs/csharp/probe.md
 msgid "Program: [`ProbeExample.cs`](1)."
@@ -4371,195 +4371,195 @@ msgstr "Programme : [`ProbeExample.cs`](1)."
 
 #: docs/csharp/probe.md
 msgid "`Probe.Run` opens its own connections and may take seconds to minutes. Invalid `ProbeOptions` throw `KmipLibraryException` (`ErrorKind.InvalidArgument`) before anything is sent; server refusals, unreachable transports, or cancellation are returned inside `ProbeResult` (`Exit` and `Problems`)."
-msgstr ""
+msgstr "`Probe.Run` ouvre ses propres connexions et peut prendre de quelques secondes à quelques minutes. Des `ProbeOptions` invalides lèvent une `KmipLibraryException` (`ErrorKind.InvalidArgument`) avant tout envoi ; les refus du serveur, les transports qui ne peuvent pas être atteints ou l'annulation sont renvoyés dans le `ProbeResult` (`Exit` et `Problems`)."
 
 #: docs/csharp/probe.md
 msgid "Property / fluent setter"
-msgstr ""
+msgstr "Propriété / setter enchaînable"
 
 #: docs/csharp/probe.md
 msgid "Connection options (`Host`, TLS, timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (once for each), `HttpsPath`, `Versions`). Any other setting on `Connection` is refused because the probe controls it."
-msgstr ""
+msgstr "Les options de la connexion (`Host`, TLS, délais d'attente, `MaxMessageSize`, `MaxDepth`, `WithCredential` (une fois pour chacune), `HttpsPath`, `Versions`). Tout autre paramètre de `Connection` est refusé, parce que c'est la sonde qui en décide."
 
 #: docs/csharp/probe.md
 msgid "KMIP-over-TLS and HTTPS ports."
-msgstr ""
+msgstr "Les ports de KMIP sur TLS et de HTTPS."
 
 #: docs/csharp/probe.md
 msgid "`5696` both"
-msgstr ""
+msgstr "`5696` pour les deux"
 
 #: docs/csharp/probe.md
 msgid "Subset of `ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "Une partie de `ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. Une façon en TTLV en dit plus : JSON et XML sont comparés à elle ([sans elle](1))."
 
 #: docs/csharp/probe.md
 msgid "All four."
-msgstr ""
+msgstr "Les quatre."
 
 #: docs/csharp/probe.md
 msgid "Vendor extension table name (e.g. `\"cosmian\"`) to probe `extension_names`."
-msgstr ""
+msgstr "Le nom d'une table d'extensions de fournisseur (par exemple `\"cosmian\"`) pour mesurer `extension_names`."
 
 #: docs/csharp/probe.md
 msgid "Override server identity fields written into the profile."
-msgstr ""
+msgstr "Remplacent les champs d'identité du serveur écrits dans le profil."
 
 #: docs/csharp/probe.md
 msgid "From server's *Query*."
-msgstr ""
+msgstr "Ceux du *Query* du serveur."
 
 #: docs/csharp/probe.md
 msgid "Run identifier embedded in temporary object names (alphanumeric, max 32)."
-msgstr ""
+msgstr "L'identifiant de l'exécution, mis dans les noms des objets temporaires (alphanumérique, 32 au plus)."
 
 #: docs/csharp/probe.md
 msgid "Generated."
-msgstr ""
+msgstr "Généré."
 
 #: docs/csharp/probe.md
 msgid "Date stamped into profile notes."
-msgstr ""
+msgstr "La date écrite dans les notes du profil."
 
 #: docs/csharp/probe.md
 msgid "Today UTC."
-msgstr ""
+msgstr "Aujourd'hui, en UTC."
 
 #: docs/csharp/probe.md
 msgid "Path to the crash-recovery ledger file ([below](1))."
-msgstr ""
+msgstr "Le chemin du fichier du registre, pour nettoyer après un plantage ([ci-dessous](1))."
 
 #: docs/csharp/probe.md
 msgid "Send only read-only operations."
-msgstr ""
+msgstr "N'envoyer que des opérations qui ne font que lire."
 
 #: docs/csharp/probe.md
 msgid "Capture a redacted transcript in `ProbeResult.Transcript`."
-msgstr ""
+msgstr "Garder une transcription sans secrets dans `ProbeResult.Transcript`."
 
 #: docs/csharp/probe.md
 msgid "Replay a previously recorded transcript instead of contacting a server."
-msgstr ""
+msgstr "Rejouer une transcription enregistrée auparavant au lieu de contacter un serveur."
 
 #: docs/csharp/probe.md
 msgid "Callback invoked before each probe request with `(number, description)`. Exceptions thrown by the callback are dropped. It must not call `Environment.Exit`, which would wait for the run, and the run for it: cancel the token."
-msgstr ""
+msgstr "Un callback appelé avant chaque requête de la sonde avec `(number, description)`. Les exceptions que lève le callback sont abandonnées. Il ne doit pas appeler `Environment.Exit`, qui attendrait l'exécution, et l'exécution l'attendrait lui : annulez le token."
 
 #: docs/csharp/probe.md
 msgid "An immutable managed record with nothing to dispose:"
-msgstr ""
+msgstr "Un record managé immuable, sans rien à libérer :"
 
 #: docs/csharp/probe.md
 msgid "`ProbeExit.Done` (0), `ProbeExit.Failed` (1), or `ProbeExit.NeedsPerson` (2)."
-msgstr ""
+msgstr "`ProbeExit.Done` (0), `ProbeExit.Failed` (1) ou `ProbeExit.NeedsPerson` (2)."
 
 #: docs/csharp/probe.md
 msgid "`true` if stopped early via `CancellationToken` or process exit."
-msgstr ""
+msgstr "`true` si elle a été arrêtée avant la fin par un `CancellationToken` ou la fin du processus."
 
 #: docs/csharp/probe.md
 msgid "Identifier of the run."
-msgstr ""
+msgstr "L'identifiant de l'exécution."
 
 #: docs/csharp/probe.md
 msgid "Reasons the run did not finish with `Done`."
-msgstr ""
+msgstr "Les raisons pour lesquelles l'exécution n'a pas fini avec `Done`."
 
 #: docs/csharp/probe.md
 msgid "Server identity strings."
-msgstr ""
+msgstr "Les textes de l'identité du serveur."
 
 #: docs/csharp/probe.md
 msgid "`IReadOnlyList<ProbeLost>` (`Names`, `Why`) for objects whose final state could not be confirmed."
-msgstr ""
+msgstr "`IReadOnlyList<ProbeLost>` (`Names`, `Why`) pour les objets dont l'état final n'a pas pu être confirmé."
 
 #: docs/csharp/probe.md
 msgid "Generated YAML profile text, or `null`."
-msgstr ""
+msgstr "Le texte YAML du profil produit, ou `null`."
 
 #: docs/csharp/probe.md
 msgid "Markdown report, or `null`."
-msgstr ""
+msgstr "Le rapport en Markdown, ou `null`."
 
 #: docs/csharp/probe.md
 msgid "Recorded redacted transcript when `Record` was `true`."
-msgstr ""
+msgstr "La transcription enregistrée, sans secrets, quand `Record` était `true`."
 
 #: docs/csharp/probe.md
 msgid "Details if a replayed run diverged from its transcript."
-msgstr ""
+msgstr "Les détails, si une exécution rejouée s'est écartée de sa transcription."
 
 #: docs/csharp/probe.md
 msgid "Enums used in `ProbeResult`:"
-msgstr ""
+msgstr "Les enums utilisés dans `ProbeResult` :"
 
 #: docs/csharp/probe.md
 msgid "Whatever stops a probe run cleanly, temporary objects are destroyed first ([stopping a run](1)):"
-msgstr ""
+msgstr "Quoi que ce soit qui arrête proprement une exécution de la sonde, les objets temporaires sont d'abord détruits ([arrêter une exécution](1)) :"
 
 #: docs/csharp/probe.md
 msgid "**`CancellationToken`**: `Probe.Run` and `Probe.Command` register the token against the native stop handle (`kmip_probe_stop_now`). When cancelled — including via `Console.CancelKeyPress` or a `CancellationTokenSource` timeout — the probe finishes any in-flight request, destroys all temporary objects it created, and returns a `ProbeResult` with `Stopped == true` and `Exit == ProbeExit.Failed` (it does **not** throw `OperationCanceledException`, so the cleanup report is preserved)."
-msgstr ""
+msgstr "**`CancellationToken`** : `Probe.Run` et `Probe.Command` lient le token au handle natif d'arrêt (`kmip_probe_stop_now`). Quand il est annulé, aussi par `Console.CancelKeyPress` ou par le délai d'un `CancellationTokenSource`, la sonde finit la requête en cours, détruit tous les objets temporaires qu'elle a créés, et renvoie un `ProbeResult` avec `Stopped == true` et `Exit == ProbeExit.Failed` (elle ne lève **pas** `OperationCanceledException`, pour que le rapport du nettoyage soit conservé)."
 
 #: docs/csharp/probe.md
 msgid "**`AppDomain.CurrentDomain.ProcessExit`** (also what `SIGTERM` raises): while a probe is running, `Probe` attaches a `ProcessExit` handler that triggers `kmip_probe_stop_now` and waits for cleanup to finish before the process exits."
-msgstr ""
+msgstr "**`AppDomain.CurrentDomain.ProcessExit`** (ce que déclenche aussi `SIGTERM`) : pendant l'exécution d'une sonde, `Probe` attache un handler `ProcessExit` qui déclenche `kmip_probe_stop_now` et attend la fin du nettoyage avant que le processus finisse."
 
 #: docs/csharp/probe.md
 msgid "**Ctrl-C (`SIGINT`)**: while a probe is running, it stops it and waits for its cleanup; then the signal does what it would have done, which is to end the process. A handler of the program comes first: if it was registered before the run and cancels the signal (`e.Cancel = true` in `Console.CancelKeyPress`), the run goes on until the program stops it, as with the token above."
-msgstr ""
+msgstr "**Ctrl-C (`SIGINT`)** : pendant l'exécution d'une sonde, il l'arrête et attend son nettoyage ; le signal fait ensuite ce qu'il aurait fait, c'est-à-dire terminer le processus. Un handler du programme passe en premier : s'il a été enregistré avant l'exécution et annule le signal (`e.Cancel = true` dans `Console.CancelKeyPress`), l'exécution continue jusqu'à ce que le programme l'arrête, comme avec le token ci-dessus."
 
 #: docs/csharp/probe.md
 msgid "If the process is killed"
-msgstr ""
+msgstr "Si le processus est tué"
 
 #: docs/csharp/probe.md
 msgid "Hard termination (`kill -9`, power loss) prevents in-process cleanup. Pass `.WithLedger(\"kmipkit-probe.ledger\")` so every temporary object is recorded on disk before creation, and clean up later with `Probe.Cleanup`:"
-msgstr ""
+msgstr "Une fin brutale (`kill -9`, une coupure de courant) empêche le nettoyage par le processus. Passez `.WithLedger(\"kmipkit-probe.ledger\")` pour que chaque objet temporaire soit noté sur le disque avant sa création, et nettoyez plus tard avec `Probe.Cleanup` :"
 
 #: docs/csharp/probe.md
 msgid "`Probe.Cleanup` can be retried safely and destroys only objects recorded by the probe. Without a ledger, you can pass the original `.WithRun(runId)` to search by name prefix (`kmipkit-probe-`) on servers that support *Locate* by *Name*. Once nothing remains (`ProbeRemains.Left` is absent), you may delete the ledger file."
-msgstr ""
+msgstr "`Probe.Cleanup` peut être répété sans danger et ne détruit que des objets qu'a notés la sonde. Sans registre, vous pouvez passer le `.WithRun(runId)` d'origine pour chercher par le préfixe du nom (`kmipkit-probe-`) sur les serveurs qui permettent *Locate* par *Name*. Une fois qu'il ne reste rien (`ProbeRemains.Left` n'apparaît pas), vous pouvez supprimer le fichier du registre."
 
 #: docs/csharp/vendors.md
 msgid "Part of the [C# guide](1). KMIP allows vendors to define custom tags and enumeration values. Programs using only standard KMIP need nothing on this page. [vendors.md](2) explains the cross-language rules and [what is included](3) (currently Cosmian KMS)."
-msgstr ""
+msgstr "Fait partie du [guide de C#](1). KMIP permet aux fournisseurs de définir des tags et des valeurs d'énumération à eux. Les programmes qui n'utilisent que le KMIP standard n'ont besoin de rien de cette page. [vendors.md](2) explique les règles communes à tous les langages et [ce qui est inclus](3) (aujourd'hui, Cosmian KMS)."
 
 #: docs/csharp/vendors.md
 msgid "Cosmian KMS tags and enumeration values as `uint` constants, plus `Cosmian.Product` (`\"Cosmian KMS\"`). Generated from `vendors/`."
-msgstr ""
+msgstr "Les tags et les valeurs d'énumération de Cosmian KMS comme des constantes `uint`, plus `Cosmian.Product` (`\"Cosmian KMS\"`). Générés à partir de `vendors/`."
 
 #: docs/csharp/vendors.md
 msgid "Declares that the server is this product (unversioned or at `major.minor.patch`)."
-msgstr ""
+msgstr "Déclare que le serveur est ce produit (sans version ou dans la version `major.minor.patch`)."
 
 #: docs/csharp/vendors.md
 msgid "Registers the vendor product on a connection: a request that uses what the product's version does not have fails without being sent, and the product's names in JSON and XML are read; they are written only with `ExtensionNames.ByName` ([below](1))."
-msgstr ""
+msgstr "Déclare le produit du fournisseur sur une connexion : une requête qui utilise ce que n'a pas la version du produit échoue sans être envoyée, et les noms du produit en JSON et en XML sont lus ; ils ne sont écrits qu'avec `ExtensionNames.ByName` ([ci-dessous](1))."
 
 #: docs/csharp/vendors.md
 msgid "Typed builder for Cosmian KMS's *Certificate Attributes* structure ([below](1))."
-msgstr ""
+msgstr "Le constructeur typé de la structure *Certificate Attributes* de Cosmian KMS ([ci-dessous](1))."
 
 #: docs/csharp/vendors.md
 msgid "Adds a vendor attribute alongside standard attributes."
-msgstr ""
+msgstr "Ajoute un attribut de fournisseur à côté des attributs standard."
 
 #: docs/csharp/vendors.md
 msgid "Queries or deletes a vendor attribute by *Attribute Reference* ([below](1))."
-msgstr ""
+msgstr "Demande ou supprime un attribut de fournisseur par *Attribute Reference* ([ci-dessous](1))."
 
 #: docs/csharp/vendors.md
 msgid "Appends a vendor field to a request payload (or `.WithExtensionField(item)` on a shortcut)."
-msgstr ""
+msgstr "Ajoute un champ de fournisseur à la charge utile d'une requête (ou `.WithExtensionField(item)` sur un raccourci)."
 
 #: docs/csharp/vendors.md
 msgid "Vendor extension items returned in a response."
-msgstr ""
+msgstr "Les items d'extension de fournisseur renvoyés dans une réponse."
 
 #: docs/csharp/vendors.md
 msgid "Runtime vendor registry lookups."
-msgstr ""
+msgstr "Les recherches dans le registre des fournisseurs, à l'exécution."
 
 #: docs/csharp/vendors.md
 msgid "Everything the product adds, each a `VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
@@ -4567,15 +4567,15 @@ msgstr "Tout ce qu'ajoute le produit, chacun une `VendorEntry` avec son nombre (
 
 #: docs/csharp/vendors.md
 msgid "JSON/XML encoding/decoding with vendor names for standalone `Item`s or `ListenerOptions`."
-msgstr ""
+msgstr "L'encodage et le décodage de JSON et de XML avec les noms de fournisseur, pour des `Item` seuls ou pour `ListenerOptions`."
 
 #: docs/csharp/vendors.md
 msgid "Because KMIP constants are `uint`, vendor constants pass directly into standard API calls:"
-msgstr ""
+msgstr "Comme les constantes de KMIP sont des `uint`, celles d'un fournisseur se passent directement aux appels standard de l'API :"
 
 #: docs/csharp/vendors.md
 msgid "Inside the class of the product, `Tag` has its tags (`Cosmian.Tag.CertificateAttributes`), and a class with the name of a standard enumeration has the values it adds to it (`Cosmian.CryptographicAlgorithm.Covercrypt`, `Cosmian.RecommendedCurve.CurveEd25519`). [`Certificate.cs`](1) shows sending a vendor attribute when `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`."
-msgstr ""
+msgstr "À l'intérieur de la classe du produit, `Tag` a ses tags (`Cosmian.Tag.CertificateAttributes`), et une classe avec le nom d'une énumération standard a les valeurs qu'il y ajoute (`Cosmian.CryptographicAlgorithm.Covercrypt`, `Cosmian.RecommendedCurve.CurveEd25519`). [`Certificate.cs`](1) montre l'envoi d'un attribut de fournisseur quand `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`."
 
 #: docs/csharp/vendors.md
 msgid "A request with a list of attributes takes one with `.WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
@@ -4591,41 +4591,39 @@ msgstr "Pour un serveur auquel on a donné un autre fournisseur, écrivez la pai
 
 #: docs/csharp/vendors.md
 msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"
-msgstr ""
+msgstr "Le KMIP standard passe les champs du sujet et de l'émetteur d'un certificat comme des attributs séparés (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0 attend sa propre structure *Certificate Attributes* (`Cosmian.Tag.CertificateAttributes`, `0x540001`) avec les 24 champs du sujet et de l'émetteur ([interop.md](1)). `Cosmian.CertificateAttributes` a des propriétés et des méthodes `With...` pour les 24 champs (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) et `.ToItem()` :"
 
 #: docs/csharp/vendors.md
 msgid "Against a standard KMIP server, send standard `Tag.CertificateSubject*` attributes instead ([keys](1))."
-msgstr ""
+msgstr "Avec un serveur KMIP standard, envoyez à la place les attributs standard `Tag.CertificateSubject*` ([clés](1))."
 
 #: docs/csharp/vendors.md
 msgid "Tell the connection which vendor product it speaks via `ClientOptions.WithVendor` (or `WithProfile`, which registers the profile's vendor automatically), or later with `client.AddVendor`:"
-msgstr ""
+msgstr "Dites à la connexion à quel produit de fournisseur elle parle avec `ClientOptions.WithVendor` (ou `WithProfile`, qui déclare de lui-même le fournisseur du profil), ou plus tard avec `client.AddVendor` :"
 
 #: docs/csharp/vendors.md
 msgid "`Vendor.Of(\"cosmian\")` is accepted as well (resolved via `Kmip.VendorProduct`). Unknown product names fail with `KmipLibraryException` (`ErrorKind.InvalidArgument`)."
-msgstr ""
+msgstr "`Vendor.Of(\"cosmian\")` est accepté aussi (résolu avec `Kmip.VendorProduct`). Les noms de produit inconnus échouent avec une `KmipLibraryException` (`ErrorKind.InvalidArgument`)."
 
 #: docs/csharp/vendors.md
 msgid "Vendor attributes arrive inside `Attributes` alongside standard attributes, and vendor payload fields arrive in `response.Extensions`:"
-msgstr ""
+msgstr "Les attributs de fournisseur arrivent dans `Attributes` à côté des attributs standard, et les champs de fournisseur de la charge utile dans `response.Extensions` :"
 
 #: docs/csharp/vendors.md
 msgid "Wire names match what the vendor writes in JSON and XML ([`wire_name`](1) of its file). Unknown names return `0` (or `null` for `VendorProduct`)."
-msgstr ""
+msgstr "Les noms sont ceux qu'écrit le fournisseur en JSON et en XML ([`wire_name`](1) de son fichier). Les noms inconnus renvoient `0` (ou `null` pour `VendorProduct`)."
 
 #: docs/csharp/vendors.md
 msgid "By default, vendor items are written in hexadecimal in JSON and XML ([vendors.md](1)). Enable vendor wire names on a connection with `ClientOptions.WithExtensionNames(ExtensionNames.ByName)` (or on a `Call`/`Batch`), or on standalone `Item.Encode`/`Item.Decode` with `Naming`:"
-msgstr ""
+msgstr "Par défaut, les items de fournisseur s'écrivent en hexadécimal en JSON et en XML ([vendors.md](1)). Activez leurs noms sur une connexion avec `ClientOptions.WithExtensionNames(ExtensionNames.ByName)` (ou sur un `Call`/`Batch`), ou pour un `Item.Encode`/`Item.Decode` seul avec `Naming` :"
 
 #: docs/csharp/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `Kmip.LoadVendor` reads for the rest of the program (`Kmip.LoadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
 msgstr "Un produit que la bibliothèque n'a pas se décrit dans un fichier, un `vendor.yaml` dans [le format des tables de la bibliothèque elle-même](1), que `Kmip.LoadVendor` lit pour le reste du programme (`Kmip.LoadVendorText`, son texte). À partir de là, la bibliothèque prend le nom du produit partout où elle en prend un :"
 
 #: docs/csharp/vendors.md
-#, fuzzy
-#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: a `KmipException` of the kind `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr "Les noms en JSON et en XML, le texte pour une personne et la vérification de la version du produit sont alors ceux de n'importe quel autre produit. Charger de nouveau le même fichier ne change rien. Un fichier qui n'est pas dans le format, ou qui dit autre chose que les tables que la bibliothèque a de ce produit, est refusé avec la raison, et la ligne de ce qui n'est pas dans le format : `InvalidArgument`. Les attributs de fournisseur du fichier sont vérifiés et ne sont pas conservés : ils n'ont pas besoin de table ([par fournisseur et par nom](1)). À partir de la 1.5.0. Pour avoir les constantes du produit dans la bibliothèque, pour tout le monde : [ajouter un fournisseur](2)."
+msgstr "Les noms en JSON et en XML, le texte pour une personne et la vérification de la version du produit sont alors ceux de n'importe quel autre produit. Charger de nouveau le même fichier ne change rien. Un fichier qui n'est pas dans le format est refusé avec tout ce qui est faux, chaque chose avec sa ligne et ce qu'elle doit être, dans le texte d'une seule erreur (`kmipkit vendor check` dit la même chose [avant qu'un programme le fasse](1)) ; celui qui dit autre chose que les tables que la bibliothèque a de ce produit est refusé aussi : une `KmipException` du type `InvalidArgument`. Les attributs de fournisseur du fichier sont vérifiés et ne sont pas conservés : ils n'ont pas besoin de table ([par fournisseur et par nom](2)). À partir de la 1.5.0 ; un fichier de cette époque, sans `format`, est toujours chargé."
 
 #: docs/csharp/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
@@ -4641,239 +4639,239 @@ msgstr "C'est un appel comme un autre : la version, les informations d'identifi
 
 #: docs/csharp/vendors.md
 msgid "All limits in [vendors.md](1) apply. In C#, vendor constants are `uint` values, so the compiler does not prevent passing one vendor's constant to a connection targeting another vendor; the runtime validates active vendors before sending."
-msgstr ""
+msgstr "Toutes les limites de [vendors.md](1) s'appliquent. En C#, les constantes d'un fournisseur sont des valeurs `uint` : le compilateur n'empêche donc pas de passer celle d'un fournisseur à une connexion vers un autre ; c'est à l'exécution que les fournisseurs actifs sont vérifiés avant l'envoi."
 
 #: docs/csharp/diagnostics.md
 msgid "Part of the [C# guide](1). How to inspect what KMIPKit sends and receives, and how to diagnose failures: the tools of [diagnostics.md](2) as C# exposes them. Program: [`Diagnostics.cs`](3)."
-msgstr ""
+msgstr "Fait partie du [guide de C#](1). Comment examiner ce qu'envoie et reçoit KMIPKit, et comment diagnostiquer des échecs : les outils de [diagnostics.md](2) comme les donne C#. Programme : [`Diagnostics.cs`](3)."
 
 #: docs/csharp/diagnostics.md
 msgid "Server refusal vs library failure"
-msgstr ""
+msgstr "Refus du serveur ou échec de la bibliothèque"
 
 #: docs/csharp/diagnostics.md
 msgid "`catch (KmipServerException)` / `catch (KmipLibraryException)` ([exceptions](1))"
-msgstr ""
+msgstr "`catch (KmipServerException)` / `catch (KmipLibraryException)` ([exceptions](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Error category"
-msgstr ""
+msgstr "La catégorie de l'erreur"
 
 #: docs/csharp/diagnostics.md
 msgid "`error.Kind` ([exceptions](1))"
-msgstr ""
+msgstr "`error.Kind` ([exceptions](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Actionable fix advice"
-msgstr ""
+msgstr "Un conseil pour la corriger"
 
 #: docs/csharp/diagnostics.md
 msgid "`error.Hint` ([below](1))"
-msgstr ""
+msgstr "`error.Hint` ([ci-dessous](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "OpenSSL / OS / parse location"
-msgstr ""
+msgstr "OpenSSL / le système / l'endroit de la lecture"
 
 #: docs/csharp/diagnostics.md
 msgid "`error.Detail` ([exceptions](1))"
-msgstr ""
+msgstr "`error.Detail` ([exceptions](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Check or print a request without sending"
-msgstr ""
+msgstr "Vérifier ou afficher une requête sans l'envoyer"
 
 #: docs/csharp/diagnostics.md
 msgid "`client.ValidateRequest(request)`, `client.PreviewRequest(request)` ([below](1))"
-msgstr ""
+msgstr "`client.ValidateRequest(request)`, `client.PreviewRequest(request)` ([ci-dessous](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Observe every request, response, retry, and error"
-msgstr ""
+msgstr "Observer chaque requête, réponse, nouvelle tentative et erreur"
 
 #: docs/csharp/diagnostics.md
 msgid "`ClientOptions.WithTrace(...)`, `client.SetTrace(...)` ([below](1))"
-msgstr ""
+msgstr "`ClientOptions.WithTrace(...)`, `client.SetTrace(...)` ([ci-dessous](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Library-wide diagnostic logs"
-msgstr ""
+msgstr "Les logs de diagnostic de toute la bibliothèque"
 
 #: docs/csharp/diagnostics.md
 msgid "`KMIPKIT_LOG=debug` or `Kmip.EnableLogging(...)` ([below](1))"
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug` ou `Kmip.EnableLogging(...)` ([ci-dessous](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Raw wire bytes of a decoded response"
-msgstr ""
+msgstr "Les octets bruts d'une réponse décodée"
 
 #: docs/csharp/diagnostics.md
 msgid "`response.RawTtlv` / `RawJson` / `RawXml` ([below](1))"
-msgstr ""
+msgstr "`response.RawTtlv` / `RawJson` / `RawXml` ([ci-dessous](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Raw bytes of an unreadable server answer"
-msgstr ""
+msgstr "Les octets bruts d'une réponse illisible du serveur"
 
 #: docs/csharp/diagnostics.md
 msgid "`WithKeepUnreadAnswer(bytes)` and `error.UnreadAnswer` ([below](1))"
-msgstr ""
+msgstr "`WithKeepUnreadAnswer(bytes)` et `error.UnreadAnswer` ([ci-dessous](1))"
 
 #: docs/csharp/diagnostics.md
 msgid "Common first-run failures are listed in [troubleshooting](1)."
-msgstr ""
+msgstr "Les échecs courants de la première exécution sont listés dans [dépannage](1)."
 
 #: docs/csharp/diagnostics.md
 msgid "Hints are translated from C ABI identifiers to C# identifiers via the embedded `c-names.txt` resource (`ClientOptions.CaFile`, `Client.Locate`). Print them for operators; do not match on their text programmatically ([exceptions](1))."
-msgstr ""
+msgstr "Les indications sont traduites des identifiants de l'ABI C en ceux de C# avec la ressource intégrée `c-names.txt` (`ClientOptions.CaFile`, `Client.Locate`). Affichez-les pour les opérateurs ; n'en comparez pas le texte dans un programme ([exceptions](1))."
 
 #: docs/csharp/diagnostics.md
 msgid "Neither method touches the network, though both require a connected `Client` or `AsyncPool` because validity depends on the negotiated KMIP version and active vendors/settings. A `Pool` has both too (from 1.4.0 on), and opens no connection: before the first one, the request is checked for the newest version the options allow. Both accept an optional `Call`. Shortcuts expose the same via `.Validate()` and `.Preview()` ([shortcuts](1))."
-msgstr ""
+msgstr "Aucune des deux méthodes ne touche au réseau, mais les deux ont besoin d'un `Client` ou d'un `AsyncPool` connecté, parce que ce qui est valide dépend de la version de KMIP convenue et des fournisseurs et paramètres actifs. Un `Pool` a aussi les deux (à partir de la 1.4.0), et n'ouvre aucune connexion : avant la première, la requête est vérifiée pour la version la plus récente que permettent les options. Les deux acceptent un `Call` facultatif. Les raccourcis ont la même chose avec `.Validate()` et `.Preview()` ([raccourcis](1))."
 
 #: docs/csharp/diagnostics.md
 msgid "Attach a trace callback on `ClientOptions` (or change it later via `client.SetTrace(callback)` / `client.SetTrace(null)`):"
-msgstr ""
+msgstr "Attachez un callback de trace sur `ClientOptions` (ou changez-le plus tard avec `client.SetTrace(callback)` / `client.SetTrace(null)`) :"
 
 #: docs/csharp/diagnostics.md
 msgid "Each callback receives an immutable `Event` record:"
-msgstr ""
+msgstr "Chaque callback reçoit un record `Event` immuable :"
 
 #: docs/csharp/diagnostics.md
 msgid "Useful `Event` properties"
-msgstr ""
+msgstr "Propriétés utiles d'`Event`"
 
 #: docs/csharp/diagnostics.md
 msgid "Before a request message is written."
-msgstr ""
+msgstr "Avant l'écriture d'un message de requête."
 
 #: docs/csharp/diagnostics.md
 msgid "`Text`, `Message` (redacted message tree)."
-msgstr ""
+msgstr "`Text`, `Message` (l'arbre du message, sans secrets)."
 
 #: docs/csharp/diagnostics.md
 msgid "After a response message is decoded."
-msgstr ""
+msgstr "Après le décodage d'un message de réponse."
 
 #: docs/csharp/diagnostics.md
 msgid "`Text`, `Message`, `ElapsedUs` (microseconds)."
-msgstr ""
+msgstr "`Text`, `Message`, `ElapsedUs` (microsecondes)."
 
 #: docs/csharp/diagnostics.md
 msgid "When reopening a dropped connection."
-msgstr ""
+msgstr "À la réouverture d'une connexion perdue."
 
 #: docs/csharp/diagnostics.md
 msgid "Before retrying a request or initial connect."
-msgstr ""
+msgstr "Avant une nouvelle tentative d'une requête ou de la première connexion."
 
 #: docs/csharp/diagnostics.md
 msgid "When an exchange fails."
-msgstr ""
+msgstr "Quand un échange échoue."
 
 #: docs/csharp/diagnostics.md
 msgid "When a call ends, once, retries included ([metrics and traces](1)). From 1.2.0 on."
-msgstr ""
+msgstr "Quand un appel finit, une seule fois, nouvelles tentatives comprises ([métriques et traces](1)). À partir de la 1.2.0."
 
 #: docs/csharp/diagnostics.md
 msgid "When a call had to wait for a connection of a full pool. From 1.2.0 on."
-msgstr ""
+msgstr "Quand un appel a dû attendre une connexion d'un pool plein. À partir de la 1.2.0."
 
 #: docs/csharp/diagnostics.md
 msgid "Later versions add kinds: a `switch` over `ev.Kind` needs a `default` that ignores what it does not know."
-msgstr ""
+msgstr "Les versions ultérieures ajoutent des types : un `switch` sur `ev.Kind` a besoin d'un `default` qui ignore ce qu'il ne connaît pas."
 
 #: docs/csharp/diagnostics.md
 msgid "**Zero logging dependencies.** Forward `ev.Text` to `ILogger`, `Serilog`, `NLog`, `Trace`, or `Console.Error` as you prefer."
-msgstr ""
+msgstr "**Aucune dépendance de logs.** Transmettez `ev.Text` à `ILogger`, `Serilog`, `NLog`, `Trace` ou `Console.Error`, comme vous préférez."
 
 #: docs/csharp/diagnostics.md
 msgid "**Thread and re-entry rules.** On `Client` and `Pool`, the trace runs on the caller's thread; on `AsyncPool`, it runs on the native worker thread and must be fast and non-blocking. Never re-enter or dispose the traced client/pool from inside the callback ([safety](1)); the trace of an `AsyncPool` may change the pool, not wait for it or close it. An exception thrown by a trace callback is written to `System.Diagnostics.Trace` (`a trace failed; the call goes on`), and the request proceeds."
-msgstr ""
+msgstr "**Les règles sur les threads et sur ce qu'elle peut appeler.** Sur `Client` et `Pool`, la trace s'exécute sur le thread de l'appelant ; sur `AsyncPool`, elle s'exécute sur le thread natif et doit être rapide et ne pas bloquer. Ne rentrez jamais dans le client ou le pool tracé, et ne le libérez jamais, depuis le callback ([sûreté](1)) ; la trace d'un `AsyncPool` peut changer le pool, pas l'attendre ni le fermer. Une exception que lève un callback de trace est écrite dans `System.Diagnostics.Trace` (`a trace failed; the call goes on`), et la requête continue."
 
 #: docs/csharp/diagnostics.md
 msgid "**Changing it.** `SetTrace` of a `Client` changes it from its next request. That of an `AsyncPool` does it for the requests sent from then on; those sent before may still call the old function until they are answered."
-msgstr ""
+msgstr "**La changer.** Le `SetTrace` d'un `Client` la change à partir de sa requête suivante. Celui d'un `AsyncPool` le fait pour les requêtes envoyées à partir de ce moment ; celles envoyées avant peuvent encore appeler l'ancienne fonction jusqu'à ce qu'il leur soit répondu."
 
 #: docs/csharp/diagnostics.md
 msgid "**Secrets redacted.** Byte strings and big integers are replaced with lengths, and passwords are hidden ([what a trace never shows](1))."
-msgstr ""
+msgstr "**Les secrets sont cachés.** Les chaînes d'octets et les grands entiers sont remplacés par leur longueur, et les mots de passe sont cachés ([ce que ne montre jamais une trace](1))."
 
 #: docs/csharp/diagnostics.md
 msgid "The native library can log connections, pools, profiles, listeners, calls, and redacted wire messages. Logging is off by default (`LogLevel.Off`) with zero overhead."
-msgstr ""
+msgstr "La bibliothèque native peut écrire dans un log les connexions, les pools, les profils, les listeners, les appels et les messages sans leurs secrets. Les logs sont désactivés par défaut (`LogLevel.Off`), sans aucun coût."
 
 #: docs/csharp/diagnostics.md
 msgid "**Via environment variables** (honored directly by `kmipkit_c` when loaded, no code changes needed):"
-msgstr ""
+msgstr "**Avec des variables d'environnement** (que `kmipkit_c` lit elle-même à son chargement, sans rien changer dans le code) :"
 
 #: docs/csharp/diagnostics.md
 msgid "**From C# code**, call `Kmip.EnableLogging` with a `LogLevel` and an optional `LogSink` delegate `(LogLevel level, string target, string message)` (if omitted, lines are written to `System.Diagnostics.Trace.WriteLine`):"
-msgstr ""
+msgstr "**Depuis du code C#**, appelez `Kmip.EnableLogging` avec un `LogLevel` et un délégué facultatif `LogSink` `(LogLevel level, string target, string message)` (s'il est omis, les lignes sont écrites avec `System.Diagnostics.Trace.WriteLine`) :"
 
 #: docs/csharp/diagnostics.md
 msgid "What it logs"
-msgstr ""
+msgstr "Ce qu'il écrit"
 
 #: docs/csharp/diagnostics.md
 msgid "Nothing (default)."
-msgstr ""
+msgstr "Rien (par défaut)."
 
 #: docs/csharp/diagnostics.md
 msgid "Failed calls with origin, kind, message, and hint."
-msgstr ""
+msgstr "Les appels qui ont échoué, avec l'origine, le type, le message et l'indication."
 
 #: docs/csharp/diagnostics.md
 msgid "Retries, reconnections, tolerated deviations."
-msgstr ""
+msgstr "Les nouvelles tentatives, les reconnexions, les écarts tolérés."
 
 #: docs/csharp/diagnostics.md
 msgid "Connections opened/closed, pools, profiles, listeners."
-msgstr ""
+msgstr "Les connexions ouvertes et fermées, les pools, les profils, les listeners."
 
 #: docs/csharp/diagnostics.md
 msgid "Summary of each request/response, active settings, technical details."
-msgstr ""
+msgstr "Un résumé de chaque requête et de chaque réponse, les paramètres actifs, les détails techniques."
 
 #: docs/csharp/diagnostics.md
 msgid "Redacted message trees and low-level transport/TLS steps."
-msgstr ""
+msgstr "Les arbres des messages, sans secrets, et les étapes de bas niveau du transport et de TLS."
 
 #: docs/csharp/diagnostics.md
 msgid "Native target names (`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`) are mapped to `KmipKit.client`, `KmipKit.transport`, etc."
-msgstr ""
+msgstr "Les noms natifs des cibles (`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`) deviennent `KmipKit.client`, `KmipKit.transport`, etc."
 
 #: docs/csharp/diagnostics.md
 msgid "Error-level hints in log lines are translated to C# names automatically."
-msgstr ""
+msgstr "Les indications du niveau d'erreur dans les lignes de log sont traduites d'elles-mêmes en noms de C#."
 
 #: docs/csharp/diagnostics.md
 msgid "`AppDomain.CurrentDomain.ProcessExit` automatically disables the managed log sink during shutdown so no native callback fires into a torn-down runtime."
-msgstr ""
+msgstr "`AppDomain.CurrentDomain.ProcessExit` désactive de lui-même le récepteur managé des logs pendant l'arrêt, pour qu'aucun callback natif n'appelle un runtime déjà démonté."
 
 #: docs/csharp/diagnostics.md
 msgid "Log lines never contain keys, passwords, plaintexts, or ciphertexts, though they do contain hostnames, object names, and identifiers."
-msgstr ""
+msgstr "Les lignes de log ne contiennent jamais de clés, de mots de passe, de textes en clair ni de textes chiffrés, mais elles contiennent bien des noms d'hôte, des noms d'objets et des identifiants."
 
 #: docs/csharp/diagnostics.md
 msgid "`AsyncPool.Dispose()` throws `InvalidOperationException` in a sink: the line may be on the thread of the pool, for which it waits."
-msgstr ""
+msgstr "`AsyncPool.Dispose()` lève `InvalidOperationException` dans un récepteur de logs : la ligne peut être sur le thread du pool, qu'il attend."
 
 #: docs/csharp/diagnostics.md
 msgid "Every `Response` and `BatchResults` retains a copy of the wire bytes in the connection's encoding (`null` in the other two). **Raw bytes contain everything the server sent, including raw key material** — never log them ([secrets](1)). You can decode them with `Item.Decode(Encoding.Ttlv, raw)` and call `.Describe()` for a redacted view."
-msgstr ""
+msgstr "Chaque `Response`, ainsi que `BatchResults`, garde une copie des octets échangés dans l'encodage de la connexion (`null` dans les deux autres). **Les octets bruts contiennent tout ce qu'a envoyé le serveur, y compris du matériel de clé brut** : ne les écrivez jamais dans un log ([secrets](1)). Vous pouvez les décoder avec `Item.Decode(Encoding.Ttlv, raw)` et appeler `.Describe()` pour une vue sans secrets."
 
 #: docs/csharp/diagnostics.md
 msgid "An answer that cannot be decoded as KMIP produces no `Response` and no response trace event. Enable `WithKeepUnreadAnswer(bytes)` on `ClientOptions`, `Call`, or `Batch` while diagnosing a server:"
-msgstr ""
+msgstr "Une réponse qui ne peut pas être décodée comme du KMIP ne donne ni `Response` ni événement de trace de réponse. Activez `WithKeepUnreadAnswer(bytes)` sur `ClientOptions`, `Call` ou `Batch` pendant le diagnostic d'un serveur :"
 
 #: docs/csharp/diagnostics.md
 msgid "The answer can hold keys and passwords: keep it only while diagnosing, and do not write `Bytes()` or `Text()` to a log. See [exceptions](1) and [settings](2)."
-msgstr ""
+msgstr "La réponse peut contenir des clés et des mots de passe : ne la gardez que pendant le diagnostic, et n'écrivez ni `Bytes()` ni `Text()` dans un log. Voyez [exceptions](1) et [paramètres](2)."
 
 #: docs/csharp/diagnostics.md
 msgid "Useful helpers that require no connection (only `kmipkit_c` loaded):"
-msgstr ""
+msgstr "Des aides utiles qui n'ont besoin d'aucune connexion (seulement que `kmipkit_c` soit chargée) :"
 
 #: docs/csharp/diagnostics.md
 msgid "From 1.5.0 on, `Kmip.FipsState()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
@@ -4881,7 +4879,7 @@ msgstr "À partir de la 1.5.0, `Kmip.FipsState()` interroge l'OpenSSL avec leque
 
 #: docs/csharp/telemetry.md
 msgid "Metrics and traces in C#"
-msgstr ""
+msgstr "Métriques et traces en C#"
 
 #: docs/csharp/telemetry.md
 msgid "Every client gives its trace function ([diagnostics](1)) an event of kind `EventKind.Call` when a call ends, and a pool one of kind `EventKind.PoolWaited` when a call waited for a connection. A `Call` has `Operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `DurationUs`, `ErrorKind` (null when it succeeded) and `ResultReason` (the server's *Result Reason*, or null); a `PoolWaited` has `DurationUs`. `Pool.InUse` and `AsyncPool.InUse` say how many connections are lent, next to `Idle` and `Size`."
@@ -4889,43 +4887,43 @@ msgstr "Tout client donne à sa fonction de trace ([diagnostic](1)) un événeme
 
 #: docs/csharp/telemetry.md
 msgid "Metrics and activities"
-msgstr ""
+msgstr "Métriques et activités"
 
 #: docs/csharp/telemetry.md
 msgid "`Telemetry` turns those events into .NET metrics and activities, with `System.Diagnostics.Metrics` and `ActivitySource`, which are part of .NET: the package needs nothing more. Both are named `kmipkit` (`Telemetry.Name`)."
-msgstr ""
+msgstr "`Telemetry` fait de ces événements des métriques et des activités de .NET, avec `System.Diagnostics.Metrics` et `ActivitySource`, qui font partie de .NET : le paquet n'a besoin de rien d'autre. Les deux se nomment `kmipkit` (`Telemetry.Name`)."
 
 #: docs/csharp/telemetry.md
 msgid "`Telemetry.Record` is the trace, or is called from a trace of your own that also logs. The version of the meter and of the activity source is that of the library."
-msgstr ""
+msgstr "`Telemetry.Record` est la trace, ou s'appelle depuis une trace à vous qui écrit aussi dans un log. La version du meter et de la source d'activités est celle de la bibliothèque."
 
 #: docs/csharp/telemetry.md
 msgid "`Telemetry.ObservePool(name, pool)` reports the connections of a `Pool` or an `AsyncPool` while it is alive and open; disposing what it returns stops them."
-msgstr ""
+msgstr "`Telemetry.ObservePool(name, pool)` signale les connexions d'un `Pool` ou d'un `AsyncPool` tant qu'il est en vie et ouvert ; libérer ce qu'elle renvoie l'arrête."
 
 #: docs/csharp/telemetry.md
 msgid "The activity of a call has as its parent the activity that was current (`Activity.Current`) where the call was made. A `Client`, also one of a `Pool`, calls its trace in the thread of the call. An `AsyncPool` calls it in a thread of the library; from 1.4.0 on, it runs there in the `ExecutionContext` of the code that made the request. So `Activity.Current` and every other `AsyncLocal` are those of the request, also in a trace of your own that calls `Telemetry.Record`. The context is taken only if the pool has a trace, and kept until the request is answered. A request that is cancelled is measured too, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "L'activité d'un appel a comme parent l'activité qui était courante (`Activity.Current`) là où l'appel a été fait. Un `Client`, aussi celui d'un `Pool`, appelle sa trace dans le thread de l'appel. Un `AsyncPool` l'appelle dans un thread de la bibliothèque ; à partir de la 1.4.0, elle s'y exécute dans l'`ExecutionContext` du code qui a fait la requête. `Activity.Current` et tous les autres `AsyncLocal` sont donc ceux de la requête, aussi dans une trace à vous qui appelle `Telemetry.Record`. Le contexte n'est pris que si le pool a une trace, et gardé jusqu'à ce qu'il soit répondu à la requête. Une requête annulée est mesurée aussi, avec `error.type` à `CANCELLED`."
 
 #: docs/csharp/telemetry.md
 msgid "OpenTelemetry for .NET exports them when told their names. The views give the two histograms buckets in seconds: without them the SDK uses its own, which are for milliseconds (0, 5, 10, 25...), and nearly every call falls in the first one. .NET 8 has no way for the library to ask for them itself."
-msgstr ""
+msgstr "OpenTelemetry pour .NET les exporte quand on lui dit leurs noms. Les vues donnent aux deux histogrammes des intervalles en secondes : sans elles, le SDK utilise les siens, qui sont pour des millisecondes (0, 5, 10, 25...), et presque tous les appels tombent dans le premier. .NET 8 n'a aucun moyen pour que la bibliothèque les demande elle-même."
 
 #: docs/csharp/telemetry.md
 msgid "`dotnet-counters monitor --counters kmipkit` shows the metrics of a running program with no change to it. An activity is made only when something listens to the source."
-msgstr ""
+msgstr "`dotnet-counters monitor --counters kmipkit` montre les métriques d'un programme en marche sans rien y changer. Une activité n'est créée que quand quelque chose écoute la source."
 
 #: docs/csharp/telemetry.md
 msgid "With ASP.NET Core, `AddKmipKit` sets the trace and observes the pool it registers if `KmipKit:Telemetry` is `true` ([ASP.NET Core](1))."
-msgstr ""
+msgstr "Avec ASP.NET Core, `AddKmipKit` fixe la trace et observe le pool qu'il enregistre si `KmipKit:Telemetry` est `true` ([ASP.NET Core](1))."
 
 #: docs/csharp/telemetry.md
 msgid "[`TelemetryExample.cs`](1) listens to the meter itself and prints every measure."
-msgstr ""
+msgstr "[`TelemetryExample.cs`](1) écoute lui-même le meter et affiche chaque mesure."
 
 #: docs/csharp/post-quantum.md
 msgid "Post-quantum keys in C#"
-msgstr ""
+msgstr "Les clés post-quantiques en C#"
 
 #: docs/csharp/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `client.CreateKeyPair(algorithm, length)` is not used:"
@@ -4937,27 +4935,27 @@ msgstr "[`PostQuantumExample.cs`](1) fait tout cela, jusqu'à un message qu'un c
 
 #: docs/csharp/jwt.md
 msgid "Signing JSON Web Tokens in C#"
-msgstr ""
+msgstr "Signer des JSON Web Tokens en C#"
 
 #: docs/csharp/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which: `JwsKey.Read(client, id, \"PS256\")`. An Ed25519 or Ed448 key says `EdDSA`, or its own name if you ask for it: `\"Ed25519\"`. A `JwsKey` has nothing to dispose of, and many threads use one at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "Une clé RSA signe avec RS256 ; pour un autre algorithme de RSA, dites lequel : `JwsKey.Read(client, id, \"PS256\")`. Une clé Ed25519 ou Ed448 dit `EdDSA`, ou son propre nom si vous le demandez : `\"Ed25519\"`. Une `JwsKey` n'a rien à libérer, et de nombreux threads en utilisent une à la fois, chacun avec un client du [pool](1)."
 
 #: docs/csharp/jwt.md
 msgid "With Microsoft.IdentityModel"
-msgstr ""
+msgstr "Avec Microsoft.IdentityModel"
 
 #: docs/csharp/jwt.md
 msgid "`JsonWebTokenHandler` signs with any `SigningCredentials`, whose key may bring an `ICryptoProvider` of its own: the class `KmsSigner` of [`JwtExample.cs`](1), to copy. Then `SigningCredentials = signer.Credentials` in the `SecurityTokenDescriptor`, and the rest is as always. KMIPKit does not depend on Microsoft.IdentityModel."
-msgstr ""
+msgstr "`JsonWebTokenHandler` signe avec n'importe quelles `SigningCredentials`, dont la clé peut apporter un `ICryptoProvider` à elle : la classe `KmsSigner` de [`JwtExample.cs`](1), à copier. Ensuite, `SigningCredentials = signer.Credentials` dans le `SecurityTokenDescriptor`, et le reste est comme toujours. KMIPKit ne dépend pas de Microsoft.IdentityModel."
 
 #: docs/csharp/jwt.md
 msgid "`CacheSignatureProviders = false` matters there: the cache of that library is by the name of the key, and would go on using the first client."
-msgstr ""
+msgstr "`CacheSignatureProviders = false` y est important : le cache de cette bibliothèque se fait par le nom de la clé, et continuerait d'utiliser le premier client."
 
 #: docs/csharp/jwt.md
 msgid "That library has no EdDSA: use an EC or an RSA key. It has ML-DSA in some versions of .NET, which has not been tried with this signer."
-msgstr ""
+msgstr "Cette bibliothèque n'a pas d'EdDSA : utilisez une clé EC ou RSA. Elle a ML-DSA dans certaines versions de .NET, ce qui n'a pas été essayé avec ce signataire."
 
 #: docs/csharp/jwt.md
 msgid "`current.Jwk` is the JSON of one key, with its `kid`, its `alg` and `\"use\":\"sig\"`."
