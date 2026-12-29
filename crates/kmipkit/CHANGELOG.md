@@ -112,6 +112,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - Breaking: a transfer without its journal says that an object `differs`, and not that it is
   `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
   its use (`check_use`) shows that it is the same key.
+- Breaking: a request that is refused before it is sent, of a call that had sent others, is an
+  `Error::LaterRequest`, with the error of the request inside: `Client::retire`, `Envelope::rewrap` or
+  `transfer`, stopped by the request hook at its second request. `Error::nothing_was_sent` is false for it; it
+  was true. `kind` answers as before, and a `match` on the variant looks at `cause()`.
 - On Linux and macOS the crate depends on `nix`, to open and rename files in a folder that is open
   ([supply chain](../../docs/evaluating/supply-chain.md#the-dependency-tree)).
 - Breaking: a file or a text of authorities with a revocation list in it is refused, for a
@@ -134,10 +138,6 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
-- `Error::nothing_was_sent` is false for a request that is refused before it
-  is sent if the call had sent others: `Client::retire`, `Envelope::rewrap` or `transfer`, stopped by the request hook
-  at its second request. The error is an `Error::LaterRequest`, with that of the request inside:
-  `kind` answers as before, and a `match` on the variant looks at `cause()`.
 - `Error::nothing_was_sent` is false for an `Error::Key`, an `Error::Envelope` and an
   `Error::Transfer` that come after the KMS was asked, or may: a signature that cannot be checked here,
   a file that cannot be written once its data key was wrapped. It was true for all of them.

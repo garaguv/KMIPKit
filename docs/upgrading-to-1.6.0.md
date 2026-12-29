@@ -26,6 +26,7 @@ their owner can write. The other way round, a program of 1.5 does not open the k
 | `open_file`, `rewrap_file`, `rewrap_files`, `info_file`, with a pipe or a device | An error, at once | Open what it gives with `open_stream` |
 | The journal of a transfer | Not read if it is a link or, on Unix, if it is of another user or others can write it. A disk without permissions, as `/mnt/c` in WSL, is one | `chmod 600`, or keep it on another disk ([stopping and going on](transfer.md#stopping-and-going-on)) |
 | A transfer without its journal | Says that an object `differs` when neither its *Digest* nor its use shows that it is the same key | Keep the journal, or set `check_use` |
+| A request that the program's own hook refuses, or the library, when the call had sent others before: `retire`, `rewrap`, `transfer`, and the tasks of crypto-agility | `nothing_was_sent` is false, where it was true, and the text ends in `(the call had sent others before)`. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before | Before the call is made again, look at what the first one did. In Rust, a `match` on the variant looks at `error.cause()`, or decides by `error.kind()` |
 | A TLS handshake with a listener | Has 30 seconds, whatever its `timeout` is; 64 may be under way at once, and 16 from one address | `handshake_timeout`, `max_handshakes`, `max_handshakes_per_address`. Behind a balancer every server may come from one address ([listeners](configuration.md#listeners)) |
 
 The names are those of Rust, C, C++ and Python; each language has them in its own form.
@@ -49,6 +50,7 @@ The names are those of Rust, C, C++ and Python; each language has them in its ow
 | `reencrypt` of data whose key the server does not link to the one in use, or without a tag of 12 bytes at least | Is refused, and the data is not decrypted | Give the old key and the *Cryptographic Parameters* of its data: `old_keys` ([what is refused](agility.md#re-encrypting-what-the-old-key-encrypted)) |
 | The file of serials of a store, and the journal of a central server | Have the highest serial of each key that signed, and only those of the keys trusted now count. What 1.5 wrote counts whatever the keys | Nothing. After a signing key was stolen, delete once the file of serials that 1.5 wrote ([signed policies](agility/policy-format.md#signed-policies)), or move the journal away once ([what the server keeps](agility/central-server.md#what-the-server-keeps)) |
 | A rule on a field of bytes or on a Big Integer | Is applied | Look at the rules that name one ([the format](agility/policy-format.md)) |
+| An inventory, or the list of the certificates | Takes an hour at most | Give it another `time_limit` |
 | Very large sources | 1,024 policies and 16 MiB for each source; 65,536 recipes times rules, and a name of 1,024 bytes, for a policy; 256 MiB of text in an inventory; 64 names on a certificate that is renewed | Divide them |
 
 Of a central server, inside a program or `kmipkit-agility-server`:
@@ -74,6 +76,7 @@ Of a central server, inside a program or `kmipkit-agility-server`:
 | `kmipkit run` with `kmip@name=NAME`, if the server has more objects with that name than it gives, or does not look at *Offset Items* nor say how many there are | Is an error, and the program does not run | Name the object by its identifier: `kmip@ID` |
 | `kmipkit key create --recipe` with `--algorithm`, `--length`, `--usage` or `--group` | Is wrong usage: they did nothing, as the recipe says what the key is | Leave them out |
 | `kmipkit transfer --table`, with the file of the journal, or with one that has only a part of the first line of a table | Is an error, and the file is left as it was | Another name, or delete the file |
+| A text of the server or of a file, in what a command writes for people | Is on one line: a line break is `\n`, and a tab is escaped too | Read `--json` in a script |
 | An output that cannot be written (a full disk) | The exit status is 1. A reader that went away, as `head`, is still 0 | Nothing |
 
 ## In one package only
@@ -84,7 +87,11 @@ Of a central server, inside a program or `kmipkit-agility-server`:
 | The PKCS#11 module | A verification asks the KMS for the state of the key: one request each | Count on the KMS to answer |
 | Kubernetes | The objects of a volume have 1 MiB, all together | `KMIPKIT_LOOK_BYTES` in the provider ([what one namespace may take](kubernetes.md#what-one-namespace-may-take)) |
 | Kubernetes | A `secretData` that was in the KMS already must have the type and the value of its Secret, or the reason is `Mismatch` | Make them the same |
+| Kubernetes | A `secretData` whose Secret is there, and has not its key or has it empty, has the reason `InvalidSecret`. It was `SecretNotFound`, which is now only of a Secret that is not there | Look for both reasons, where a script or an alert looks for one |
+| Kubernetes | A name is not used if the KMS may have more objects than it gives: asked for the next ones it gives the same again, and it does not say how many there are. The reason is `Incomplete` | Name the object by its `uniqueIdentifier`, or use a KMS that looks at *Offset Items* or gives *Located Items* |
+| Kubernetes | The message of a request that the KMS refused has the operation, its *Result Reason* and what may fix it, and not the words of the KMS | Read those in the log of the KMS |
 | Kubernetes | With `deletionPolicy: Destroy`, a resource stays while its object is in the KMS without its name: `Renamed` | Destroy the object, give it its name back, or set `Retain` |
+| Spring Boot and ASP.NET Core | The search of a secret by its name takes 120 seconds at most, and then it is as if the KMS did not answer | `kmipkit.exchange-timeout`, or `KmipKit:ExchangeTimeout` |
 | Spring Boot | A secret with `#{` in it is an error in an `@Value` and in `Environment.getProperty` | Bind it with `@ConfigurationProperties` ([the starter](java/spring-boot.md)) |
 | Rust | A text of a request with a zero byte is refused, and nothing is sent, as in the other languages: an identifier, a link, a name, a credential, a correlation value. In C a text ends there, and would name another object | Use a text without it. To send one all the same, [make the item](rust/requests.md) |
 | Python and Node.js | Two items (`==`, `equals`) are compared by their tags, types and bytes, as in the other languages, and not as TTLV writes them. A *Big Integer* of `01` is no longer equal to one of `00 01`. This is no stricter check but an exception, decided by the owner because nobody uses the library in production yet | To compare as before, compare `encode()`. To compare the numbers in Python, `int.from_bytes(item.get_bytes(), "big", signed=True)` |

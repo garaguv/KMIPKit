@@ -51,6 +51,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   65,536 recipes times rules, and so do all those in force together, and its name has 1,024 bytes
   at most; an inventory, or a list of certificates, has 256 MiB of text at most; a certificate with
   more than 64 names is not renewed.
+- Breaking: what a rotation, a migration, a re-encryption, a renewal, a dual signature, an inventory or
+  `Guard::key` refuses once it has asked the server something is an `Error::LaterRequest`, with the
+  error of before inside, also when a `KeyError` other than `Client` is made an `Error`.
+  `Error::nothing_was_sent` is false for it; it was true. `kind` answers as before, and a `match` on the
+  variant looks at `cause()`.
 - The file of serials of a store and the journal of a central server have the highest serial of
   each key that signed a policy, and only those of the keys trusted now count: once a key is not
   trusted, its serials do not decide which versions of the others are taken, and they count again
@@ -87,11 +92,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
-- `Error::nothing_was_sent` is false for what a rotation, a migration, a re-encryption, a renewal, a
-  dual signature, an inventory or `Guard::key` refuses once it has asked the server something. The
-  error is an `Error::LaterRequest`, with that of before inside, also when a `KeyError` other than
-  `Client` is made an `Error`: `kind` answers as before, and a `match` on the variant looks at
-  `cause()`.
 - On a server of KMIP 3.0 whose links say the *Name* of the object they lead to (a *Name
   Reference*), a certificate can be renewed, a key or a pair migrated or rotated, and what two
   keys signed verified. The name was taken for an identifier, and no object was found, or the
