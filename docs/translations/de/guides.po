@@ -12135,23 +12135,23 @@ msgstr "Lässt den Server das Zertifikat neu ausstellen: für dasselbe Schlüsse
 
 #: docs/cli/certificate.md
 msgid "From 1.6.0 on. Registers the certificate of a file, PEM or DER, or of the standard input if it is `-`. `--name NAME` is its *Name*, `--activate` makes it *Active*, `--attribute NAME=VALUE` gives it [any other attribute](1), and `--dry-run` shows the request and does not send it. A file has one certificate: of a chain, register each from a file of its own. To tell the server of which key it is, `--attribute \"public key link=ID\"`."
-msgstr ""
+msgstr "Ab 1.6.0. Registriert das Zertifikat einer Datei, PEM oder DER, oder, wenn sie `-` ist, der Standardeingabe. `--name NAME` ist sein *Name*, `--activate` macht es *Active*, `--attribute NAME=VALUE` gibt ihm [jedes andere Attribut](1), und `--dry-run` zeigt die Anfrage und sendet sie nicht. Eine Datei enthält ein Zertifikat: Registrieren Sie von einer Kette jedes aus einer eigenen Datei. Um dem Server zu sagen, zu welchem Schlüssel es gehört: `--attribute \"public key link=ID\"`."
 
 #: docs/cli/certificate.md
 msgid "From 1.6.0 on. What a certificate of the server says, read from the certificate itself; and its names and its state, which are the server's. `ID` may be `-`: the identifiers are then read from the standard input. The certificate in a file, with [`kmipkit key export ID --key-format pem --out FILE`](1)."
-msgstr ""
+msgstr "Ab 1.6.0. Was ein Zertifikat des Servers sagt, aus dem Zertifikat selbst gelesen; und seine Namen und sein Zustand, die vom Server kommen. `ID` darf `-` sein: Die Kennungen werden dann von der Standardeingabe gelesen. Das Zertifikat in eine Datei schreibt [`kmipkit key export ID --key-format pem --out FILE`](1)."
 
 #: docs/cli/certificate.md
 msgid "From 1.6.0 on. Has the authority of the server issue a new certificate (*Certify*). For a key of the server, `certificate issue ID`, with the identifier of its public key, or of a certificate request that the server has, and the subject in attributes; or with `--request FILE`, for the PKCS#10 request of any key, DER or PEM, which says the subject. `--name`, `--attribute`, `--activate` and `--dry-run` are as in `certificate import`."
-msgstr ""
+msgstr "Ab 1.6.0. Lässt die Zertifizierungsstelle des Servers ein neues Zertifikat ausstellen (*Certify*). Für einen Schlüssel des Servers `certificate issue ID`, mit der Kennung seines öffentlichen Schlüssels oder einer Zertifikatsanfrage, die der Server hat, und dem Subject in Attributen; oder mit `--request FILE`, für die PKCS#10-Anfrage irgendeines Schlüssels, DER oder PEM, die das Subject nennt. `--name`, `--attribute`, `--activate` und `--dry-run` sind wie in `certificate import`."
 
 #: docs/cli/certificate.md
 msgid "Which authority signs, the server decides; some take it from an attribute, as `--attribute \"certificate link=ID\"`, and its documentation says so. KMIP has no attribute for the alternative names, so that a certificate of a web server needs a request. One that exists already is renewed with `certificate renew`."
-msgstr ""
+msgstr "Welche Zertifizierungsstelle signiert, entscheidet der Server; manche nehmen sie aus einem Attribut, etwa `--attribute \"certificate link=ID\"`, und ihre Dokumentation sagt es. KMIP hat kein Attribut für die alternativen Namen, ein Zertifikat eines Webservers braucht also eine Anfrage. Eines, das es schon gibt, wird mit `certificate renew` erneuert."
 
 #: docs/cli/certificate.md
 msgid "From 1.6.0 on. Asks the server whether certificates are valid (*Validate*): by their identifiers, those it has, and with `--certificate FILE`, as many times as needed, those it does not. Together they are one chain. `--at DATE` asks for a date in the place of now. Which authorities it trusts, and what it looks at, is the server's. The exit status is 3 if it says *Invalid* or *Unknown*."
-msgstr ""
+msgstr "Ab 1.6.0. Fragt den Server, ob Zertifikate gültig sind (*Validate*): die, die er hat, mit ihren Kennungen und die, die er nicht hat, mit `--certificate FILE`, so oft wie nötig. Zusammen sind sie eine Kette. `--at DATE` fragt nach einem Datum statt nach jetzt. Welchen Zertifizierungsstellen er vertraut und was er sich ansieht, bestimmt der Server. Der Exit-Code ist 3, wenn er *Invalid* oder *Unknown* sagt."
 
 #: docs/cli/certificate.md
 msgid "`{\"replaced\", \"id\", \"certificate\": CERTIFICATE, \"problems\": [\"...\", ...]}`; exit status 3 if `problems` is not empty"
@@ -12171,31 +12171,27 @@ msgstr "Die Daten werden hier verschlüsselt, auf dieser Maschine, mit einem Dat
 
 #: docs/cli/envelope.md
 msgid "To have the server encrypt the data itself, for a program that decrypts them with KMIP, there is [`kmipkit crypto encrypt`](1) (from 1.6.0 on): the data travel to it, and the IV and the tag have to be kept. What it gives is opened with `kmipkit crypto decrypt`, and a sealed file with `kmipkit decrypt`."
-msgstr ""
+msgstr "Damit der Server die Daten selbst verschlüsselt, für ein Programm, das sie mit KMIP entschlüsselt, gibt es [`kmipkit crypto encrypt`](1) (ab 1.6.0): Die Daten gehen zu ihm, und der IV und das Tag müssen aufbewahrt werden. Was es liefert, öffnet `kmipkit crypto decrypt` und eine versiegelte Datei `kmipkit decrypt`."
 
 #: docs/cli/envelope.md
 msgid "Seals a file with [envelope encryption](1): the KMS key `--key-id ID` encrypts a data key, the data key encrypts the file here. `--out FILE` is written whole or not at all, and **replaces a file of that name** without asking. `--context TEXT` binds the data to a text that must be given again to open it (a file name, a tenant). `--suite 2` (from 1.5.0 on) writes the [suite](2) for programs that must use approved cryptography; versions before 1.5.0 do not open it. The others need no option: they read the suite from the file, and `rewrap` keeps it."
 msgstr "Versiegelt eine Datei mit [Envelope-Verschlüsselung](1): Der KMS-Schlüssel `--key-id ID` verschlüsselt einen Datenschlüssel, der Datenschlüssel verschlüsselt die Datei hier. `--out FILE` wird ganz oder gar nicht geschrieben und **ersetzt eine Datei dieses Namens**, ohne zu fragen. `--context TEXT` bindet die Daten an einen Text, der zum Öffnen wieder angegeben werden muss (ein Dateiname, ein Mandant). `--suite 2` (ab 1.5.0) schreibt die [Suite](2) für Programme, die zugelassene Kryptografie verwenden müssen; Versionen vor 1.5.0 öffnen sie nicht. Die anderen Befehle brauchen keine Option: Sie lesen die Suite aus der Datei, und `rewrap` behält sie."
 
 #: docs/cli/envelope.md
-#, fuzzy
-#| msgid "Opens a sealed file into `--out FILE`, which only its owner can read, written only once the whole file is verified. It **replaces a file of that name** without asking. To the terminal only with `--show`, as it is: with `--json` too, and no `--out`, it is wrong usage (up to 1.3.0, `--json` did nothing there). With both `--out` and `--show`, only to the file, and a line on standard error says so. With `--key-id ID` it opens only what that key sealed; without, it opens with the key the file names. `--context` as when it was sealed."
 msgid "Opens a sealed file, if the KMS key `--key-id ID` sealed it, into `--out FILE`, which only its owner can read, written only once the whole file is verified. It **replaces a file of that name** without asking. To the terminal only with `--show`, as it is: with `--json` too, and no `--out`, it is wrong usage (up to 1.3.0, `--json` did nothing there). With both `--out` and `--show`, only to the file, and a line on standard error says so. `--context` as when it was sealed."
-msgstr "Öffnet eine versiegelte Datei nach `--out FILE`, die nur ihr Eigentümer lesen kann und die erst geschrieben wird, wenn die ganze Datei verifiziert ist. Es **ersetzt eine Datei dieses Namens**, ohne zu fragen. Ins Terminal nur mit `--show`, wie sie ist: auch mit `--json` und ohne `--out` ist es eine falsche Verwendung (bis 1.3.0 bewirkte `--json` dort nichts). Mit `--out` und `--show` zugleich nur in die Datei, und eine Zeile auf der Standardfehlerausgabe sagt es. Mit `--key-id ID` öffnet es nur, was dieser Schlüssel versiegelt hat; ohne öffnet es mit dem Schlüssel, den die Datei nennt. `--context` wie beim Versiegeln."
+msgstr "Öffnet eine versiegelte Datei, wenn sie mit dem KMS-Schlüssel `--key-id ID` versiegelt wurde, nach `--out FILE`, die nur ihr Eigentümer lesen kann und die erst geschrieben wird, wenn die ganze Datei verifiziert ist. Es **ersetzt eine Datei dieses Namens**, ohne zu fragen. Ins Terminal nur mit `--show`, wie sie ist: auch mit `--json` und ohne `--out` ist es eine falsche Verwendung (bis 1.3.0 bewirkte `--json` dort nichts). Mit `--out` und `--show` zugleich nur in die Datei, und eine Zeile auf der Standardfehlerausgabe sagt es. `--context` wie beim Versiegeln."
 
 #: docs/cli/envelope.md
 msgid "From 1.6.0 on `--key-id` is needed, or `--any-key` in its place, which opens the file with whatever key it names, as `decrypt` did until 1.5. Who can write the file writes that name too, so with `--any-key` a file that opens may be of anyone who can encrypt with some key that you may decrypt with ([which keys it opens with](1)). [`inspect`](2) says which key a file names."
-msgstr ""
+msgstr "Ab 1.6.0 ist `--key-id` nötig oder an seiner Stelle `--any-key`, das die Datei mit dem Schlüssel öffnet, den sie nennt, welcher es auch ist, wie `decrypt` es bis 1.5 tat. Wer die Datei schreiben kann, schreibt auch diesen Namen; mit `--any-key` kann eine Datei, die sich öffnen lässt, also von jedem stammen, der mit irgendeinem Schlüssel verschlüsseln kann, mit dem Sie entschlüsseln dürfen ([mit welchen Schlüsseln es öffnet](1)). [`inspect`](2) sagt, welchen Schlüssel eine Datei nennt."
 
 #: docs/cli/envelope.md
-#, fuzzy
-#| msgid "Encrypts the data key of a sealed file for another KMS key, `--to ID`, without decrypting the data: what to do after rotating a KMS key. In place, or into `--out FILE`."
 msgid "Moves a sealed file from the KMS key `--from ID` to another, `--to ID`: encrypts its data key again, without decrypting the data. It is what to do after rotating a KMS key. In place, or into `--out FILE`."
-msgstr "Verschlüsselt den Datenschlüssel einer versiegelten Datei für einen anderen KMS-Schlüssel, `--to ID`, ohne die Daten zu entschlüsseln: was nach dem Rotieren eines KMS-Schlüssels zu tun ist. An Ort und Stelle, oder nach `--out FILE`."
+msgstr "Stellt eine versiegelte Datei vom KMS-Schlüssel `--from ID` auf einen anderen um, `--to ID`: verschlüsselt ihren Datenschlüssel neu, ohne die Daten zu entschlüsseln. Das ist nach dem Rotieren eines KMS-Schlüssels zu tun. An Ort und Stelle, oder nach `--out FILE`."
 
 #: docs/cli/envelope.md
 msgid "`--from` is needed from 1.6.0 on, as in `rewrap-all`: a file that names another key is refused and left as it was. [`inspect`](1) says which key a file names."
-msgstr ""
+msgstr "`--from` ist ab 1.6.0 nötig, wie in `rewrap-all`: Eine Datei, die einen anderen Schlüssel nennt, wird abgelehnt und bleibt, wie sie war. [`inspect`](1) sagt, welchen Schlüssel eine Datei nennt."
 
 #: docs/cli/envelope.md
 msgid "After a rotation of the KMS key (from 1.2.0 on): moves every sealed file of the PATHs to the new key `--to ID`, in place, without decrypting the data. A folder is walked with its subfolders. The header of each file is read, every time: a file already under `--to` is left alone; any other must be under `--from ID`. If the run stops (Ctrl-C, a reboot, the KMS down), run the same command again. The file it was at is still whole, under the old key or the new one; a hidden `.NAME.kmipkit-....tmp` may stay beside it, which the next run leaves out and you can delete. A file keeps its permissions, its owner and its group; one whose owner or group you may not set fails and is left as it was: run the command as root or as the owner of the files ([more](1)). An error that says that the file was replaced means that it moved, and that only a power cut could undo it: the next run finds it done or moves it again."
@@ -12259,327 +12255,327 @@ msgstr "`{\"to\", \"from\", \"rewrapped\", \"already\", \"failed\": [{\"file\", 
 
 #: docs/cli/crypto.md
 msgid "Cryptography done by the server"
-msgstr ""
+msgstr "Kryptografie, die der Server ausführt"
 
 #: docs/cli/crypto.md
 msgid "From 1.6.0 on. Here the server uses the key, which never leaves it: the data go to the server and what it makes of them comes back. A command takes the identifier of the key and the file of the data; `-` is the standard input."
-msgstr ""
+msgstr "Ab 1.6.0. Hier verwendet der Server den Schlüssel, der ihn nie verlässt: Die Daten gehen zum Server, und was er daraus macht, kommt zurück. Ein Befehl nimmt die Kennung des Schlüssels und die Datei mit den Daten; `-` ist die Standardeingabe."
 
 #: docs/cli/crypto.md
 msgid "**To encrypt files, [`kmipkit encrypt`](1) is nearly always what you want.** It encrypts here, any size, and its file has all it needs to be opened. Use [`kmipkit crypto encrypt`](2) for what another program decrypts with KMIP, or to try a key: the data travel to the server, and the IV and the tag have to be kept by you."
-msgstr ""
+msgstr "**Zum Verschlüsseln von Dateien ist [`kmipkit encrypt`](1) fast immer das, was Sie wollen.** Es verschlüsselt hier, in beliebiger Größe, und seine Datei enthält alles, was zum Öffnen nötig ist. Verwenden Sie [`kmipkit crypto encrypt`](2) für das, was ein anderes Programm mit KMIP entschlüsselt, oder um einen Schlüssel auszuprobieren: Die Daten gehen zum Server, und den IV und das Tag müssen Sie aufbewahren."
 
 #: docs/cli/crypto.md
 msgid "How it is done"
-msgstr ""
+msgstr "Wie es gemacht wird"
 
 #: docs/cli/crypto.md
 msgid "These options say the *Cryptographic Parameters* of a request. **Without them the server uses those of the key, or its own**, which are not the same in every server: say them. Names are those of KMIP, without minding case, spaces or hyphens."
-msgstr ""
+msgstr "Diese Optionen nennen die *Cryptographic Parameters* einer Anfrage. **Ohne sie verwendet der Server die des Schlüssels oder seine eigenen**, die nicht in jedem Server dieselben sind: Geben Sie sie an. Die Namen sind die von KMIP, wobei Groß- und Kleinschreibung, Leerzeichen und Bindestriche keine Rolle spielen."
 
 #: docs/cli/crypto.md
 msgid "The *Block Cipher Mode*: `gcm`, `cbc`, `ctr`. With GCM and CCM the tag has 16 bytes; and the server makes the IV, unless you give it with `--iv`"
-msgstr ""
+msgstr "Der *Block Cipher Mode*: `gcm`, `cbc`, `ctr`. Bei GCM und CCM hat das Tag 16 Bytes; und den IV erzeugt der Server, wenn Sie ihn nicht mit `--iv` angeben"
 
 #: docs/cli/crypto.md
 msgid "The *Padding Method*: `oaep`, `pss`, `pkcs1-v1.5`, `pkcs5`. With `--hash`, OAEP and PSS use MGF1 with that same hash, and the salt of PSS is as long as it: what other programs expect"
-msgstr ""
+msgstr "Die *Padding Method*: `oaep`, `pss`, `pkcs1-v1.5`, `pkcs5`. Mit `--hash` verwenden OAEP und PSS MGF1 mit demselben Hash, und das Salt von PSS ist so lang wie er: was andere Programme erwarten"
 
 #: docs/cli/crypto.md
 msgid "The *Hashing Algorithm*: `sha-256`, `sha-384`, `sha3-256`"
-msgstr ""
+msgstr "Der *Hashing Algorithm*: `sha-256`, `sha-384`, `sha3-256`"
 
 #: docs/cli/crypto.md
 msgid "The *Cryptographic Algorithm*: `hmac-sha256`, `ecdsa`"
-msgstr ""
+msgstr "Der *Cryptographic Algorithm*: `hmac-sha256`, `ecdsa`"
 
 #: docs/cli/crypto.md
 msgid "All of them, as an item *Cryptographic Parameters* in JSON, XML or TTLV: for what has no option of its own, as the length of a tag or the context of ML-DSA. The options above are added to those of the file"
-msgstr ""
+msgstr "Alle, als ein Item *Cryptographic Parameters* in JSON, XML oder TTLV: für das, was keine eigene Option hat, etwa die Länge eines Tags oder den Kontext von ML-DSA. Die Optionen oben kommen zu denen der Datei hinzu"
 
 #: docs/cli/crypto.md
 msgid "Large files"
-msgstr ""
+msgstr "Große Dateien"
 
 #: docs/cli/crypto.md
 msgid "The data go in one message, which every server limits. `--part-size BYTES` sends them in parts of that size, one request each, and the server joins them; a server that does not take parts refuses the first, or the command says so. The file is read as it is sent. What comes back is held in memory until it is whole, and only then written: of data that are not good there is never a file."
-msgstr ""
+msgstr "Die Daten gehen in einer Nachricht, die jeder Server begrenzt. `--part-size BYTES` sendet sie in Teilen dieser Größe, einer Anfrage für jeden, und der Server fügt sie zusammen; ein Server, der keine Teile annimmt, lehnt den ersten ab, oder der Befehl sagt es. Die Datei wird gelesen, während sie gesendet wird. Was zurückkommt, wird im Speicher gehalten, bis es vollständig ist, und erst dann geschrieben: Von Daten, die nicht in Ordnung sind, gibt es dort nie eine Datei."
 
 #: docs/cli/crypto.md
 msgid "To sign a large file without sending it, make its digest here and use `--digested`:"
-msgstr ""
+msgstr "Um eine große Datei zu signieren, ohne sie zu senden, erstellen Sie ihren Hash hier und verwenden `--digested`:"
 
 #: docs/cli/crypto.md
 msgid "The server encrypts the data. To encrypt here a file of any size, which then has all it needs, use [`kmipkit encrypt`](1)."
-msgstr ""
+msgstr "Der Server verschlüsselt die Daten. Um hier eine Datei beliebiger Größe zu verschlüsseln, die dann alles Nötige enthält, verwenden Sie [`kmipkit encrypt`](1)."
 
 #: docs/cli/crypto.md
 msgid "The new file of the encrypted data. Required"
-msgstr ""
+msgstr "Die neue Datei mit den verschlüsselten Daten. Erforderlich"
 
 #: docs/cli/crypto.md
 msgid "The IV, counter or nonce, in hexadecimal, if the server is not to make it"
-msgstr ""
+msgstr "Der IV, Zähler oder die Nonce, hexadezimal, wenn nicht der Server ihn erzeugen soll"
 
 #: docs/cli/crypto.md
 msgid "What is authenticated and not encrypted (GCM, CCM). The same bytes have to be given to decrypt"
-msgstr ""
+msgstr "Was authentifiziert und nicht verschlüsselt wird (GCM, CCM). Zum Entschlüsseln müssen dieselben Bytes angegeben werden"
 
 #: docs/cli/crypto.md
 msgid "[How it is done](1)"
-msgstr ""
+msgstr "[Wie es gemacht wird](1)"
 
 #: docs/cli/crypto.md
 msgid "[In parts](1)"
-msgstr ""
+msgstr "[In Teilen](1)"
 
 #: docs/cli/crypto.md
 msgid "**Keep the IV and the tag** with the file: neither is secret, and without them the data are not decrypted."
-msgstr ""
+msgstr "**Bewahren Sie den IV und das Tag** bei der Datei auf: Keines von beiden ist geheim, und ohne sie werden die Daten nicht entschlüsselt."
 
 #: docs/cli/crypto.md
 msgid "**Never give the same `--iv` twice with a key** in GCM, CCM or CTR: whoever has the two results learns about the data of both. Let the server make it."
-msgstr ""
+msgstr "**Geben Sie mit einem Schlüssel nie zweimal denselben `--iv` an**, bei GCM, CCM oder CTR: Wer die beiden Ergebnisse hat, erfährt etwas über die Daten beider. Lassen Sie den Server ihn erzeugen."
 
 #: docs/cli/crypto.md
 msgid "The server decrypts what it encrypted. A file of `kmipkit encrypt` is opened with [`kmipkit decrypt`](1), not with this."
-msgstr ""
+msgstr "Der Server entschlüsselt, was er verschlüsselt hat. Eine Datei von `kmipkit encrypt` wird mit [`kmipkit decrypt`](1) geöffnet, nicht hiermit."
 
 #: docs/cli/crypto.md
 msgid "The new file of the data, which only you can read"
-msgstr ""
+msgstr "Die neue Datei mit den Daten, die nur Sie lesen können"
 
 #: docs/cli/crypto.md
 msgid "Prints them on the terminal as they are, instead of `--out`; with `--json`, in hexadecimal"
-msgstr ""
+msgstr "Gibt sie im Terminal aus, wie sie sind, statt `--out`; mit `--json` hexadezimal"
 
 #: docs/cli/crypto.md
 msgid "Those that came when it was encrypted"
-msgstr ""
+msgstr "Die, die beim Verschlüsseln kamen"
 
 #: docs/cli/crypto.md
 msgid "The same that was given then"
-msgstr ""
+msgstr "Dasselbe, was damals angegeben wurde"
 
 #: docs/cli/crypto.md
 msgid "[The same as then](1)"
-msgstr ""
+msgstr "[Dasselbe wie damals](1)"
 
 #: docs/cli/crypto.md
 msgid "One of `--out` and `--show` is needed, and it is said before the server is asked. If the tag is not that of the data the server refuses, and there is no file."
-msgstr ""
+msgstr "Eines von `--out` und `--show` ist nötig, und das wird gesagt, bevor der Server gefragt wird. Ist das Tag nicht das der Daten, lehnt der Server ab, und es gibt keine Datei."
 
 #: docs/cli/crypto.md
 msgid "The server signs the data with the private key `ID`. The signature goes to `--out FILE` as bytes, which is what other programs read, or to the terminal in hexadecimal."
-msgstr ""
+msgstr "Der Server signiert die Daten mit dem privaten Schlüssel `ID`. Die Signatur geht als Bytes nach `--out FILE`, was andere Programme lesen, oder hexadezimal an das Terminal."
 
 #: docs/cli/crypto.md
 msgid "The new file of the signature"
-msgstr ""
+msgstr "Die neue Datei mit der Signatur"
 
 #: docs/cli/crypto.md
 msgid "The file is the digest of the data, already made with `--hash`, and not the data"
-msgstr ""
+msgstr "Die Datei ist der Hash der Daten, schon mit `--hash` erstellt, und nicht die Daten"
 
 #: docs/cli/crypto.md
 msgid "A signature of ECDSA is in the form the server gives, DER in most. To sign a token, [`kmipkit jwt sign`](1) gives it as JWT wants it."
-msgstr ""
+msgstr "Eine Signatur von ECDSA hat die Form, die der Server liefert, bei den meisten DER. Um ein Token zu signieren, liefert [`kmipkit jwt sign`](1) sie, wie JWT sie will."
 
 #: docs/cli/crypto.md
 msgid "The server says whether the signature of `--signature FILE` (bytes, required) is of those data, with the public key `ID`. The other options are those of `crypto sign`, and have to be the same. **The exit status is 0 only if the server says that it is valid**, and 3 if it says anything else."
-msgstr ""
+msgstr "Der Server sagt, ob die Signatur von `--signature FILE` (Bytes, erforderlich) zu diesen Daten gehört, mit dem öffentlichen Schlüssel `ID`. Die anderen Optionen sind die von `crypto sign` und müssen dieselben sein. **Der Exit-Code ist nur 0, wenn der Server sagt, dass sie gültig ist**, und 3, wenn er irgendetwas anderes sagt."
 
 #: docs/cli/crypto.md
 msgid "A message authentication code of the data (HMAC, CMAC) with the key `ID`: to `--out FILE` as bytes, or to the terminal in hexadecimal. It takes `--algorithm`, `--hash`, `--parameters` and `--part-size`."
-msgstr ""
+msgstr "Ein Message Authentication Code der Daten (HMAC, CMAC) mit dem Schlüssel `ID`: als Bytes nach `--out FILE` oder hexadezimal an das Terminal. Es nimmt `--algorithm`, `--hash`, `--parameters` und `--part-size`."
 
 #: docs/cli/crypto.md
 msgid "Whether the code of `--mac FILE` (bytes, required) is of those data. The other options and the exit status are as in `crypto mac` and `crypto verify`."
-msgstr ""
+msgstr "Ob der Code von `--mac FILE` (Bytes, erforderlich) zu diesen Daten gehört. Die anderen Optionen und der Exit-Code sind wie in `crypto mac` und `crypto verify`."
 
 #: docs/cli/crypto.md
 msgid "The server computes the digest of the data, with `--hash NAME` (SHA-256 by default): no key is used. It prints it as `sha256sum` does, or writes its bytes to `--out FILE`. It takes `--part-size`. It is for whoever needs that module to do it; otherwise do it here."
-msgstr ""
+msgstr "Der Server berechnet den Hash der Daten, mit `--hash NAME` (standardmäßig SHA-256): Es wird kein Schlüssel verwendet. Er wird ausgegeben, wie `sha256sum` es tut, oder seine Bytes werden nach `--out FILE` geschrieben. Es nimmt `--part-size`. Es ist für diejenigen, bei denen jenes Modul es tun muss; sonst tun Sie es hier."
 
 #: docs/cli/crypto.md
 msgid "Random bytes of the server's generator: to a new file that only you can read (`--out FILE`), or in hexadecimal to the terminal only with `--show`, since they may become a key. A server that gives another number of them is an error. For a key that stays in the server, use [`kmipkit key create`](1)."
-msgstr ""
+msgstr "Zufallsbytes vom Generator des Servers: in eine neue Datei, die nur Sie lesen können (`--out FILE`), oder hexadezimal an das Terminal, aber nur mit `--show`, weil sie ein Schlüssel werden können. Ein Server, der eine andere Anzahl davon liefert, ist ein Fehler. Für einen Schlüssel, der im Server bleibt, verwenden Sie [`kmipkit key create`](1)."
 
 #: docs/cli/crypto.md
 msgid "Gives the server's generator the bytes of the file as more seed. KMIP lets a server use some or none of them, and that is no error: the command says how many it used. `--dry-run` sends nothing."
-msgstr ""
+msgstr "Gibt dem Generator des Servers die Bytes der Datei als weiteren Seed. KMIP erlaubt einem Server, einige oder keines davon zu verwenden, und das ist kein Fehler: Der Befehl sagt, wie viele er verwendet hat. `--dry-run` sendet nichts."
 
 #: docs/cli/crypto.md
 msgid "Makes a secret shared with the owner of a private key, from its public key `ID`: ML-KEM, for example. KMIP 3.0. The secret stays in the server as a new object (*Secret Data*), whose identifier it prints. `--out FILE`, required, is what the other side needs to have the same secret: it is not secret, send it as you like."
-msgstr ""
+msgstr "Erzeugt ein Geheimnis, das mit dem Eigentümer eines privaten Schlüssels geteilt wird, aus dessen öffentlichem Schlüssel `ID`: zum Beispiel ML-KEM. KMIP 3.0. Das Geheimnis bleibt als neues Objekt (*Secret Data*) im Server, dessen Kennung ausgegeben wird. `--out FILE`, erforderlich, ist das, was die andere Seite braucht, um dasselbe Geheimnis zu haben: Es ist nicht geheim, senden Sie es, wie Sie wollen."
 
 #: docs/cli/crypto.md
 msgid "The new file for the other side. Required"
-msgstr ""
+msgstr "Die neue Datei für die andere Seite. Erforderlich"
 
 #: docs/cli/crypto.md
 msgid "An attribute of the secret, as many as you need: `VENDOR:NAME=VALUE` for one of a vendor, `@FILE` for an item. Without a *Cryptographic Usage Mask* some servers let it do nothing"
-msgstr ""
+msgstr "Ein Attribut des Geheimnisses, so viele, wie Sie brauchen: `VENDOR:NAME=VALUE` für eines eines Herstellers, `@FILE` für ein Item. Ohne eine *Cryptographic Usage Mask* lassen manche Server es nichts tun"
 
 #: docs/cli/crypto.md
 msgid "The *Cryptographic Parameters*: which *KEM Algorithm*, if the key has more than one"
-msgstr ""
+msgstr "Die *Cryptographic Parameters*: welcher *KEM Algorithm*, wenn der Schlüssel mehr als einen hat"
 
 #: docs/cli/crypto.md
 msgid "Shows the request and sends nothing"
-msgstr ""
+msgstr "Zeigt die Anfrage und sendet nichts"
 
 #: docs/cli/crypto.md
 msgid "A shared secret is not a key to encrypt with: derive one from it (*Derive Key*)."
-msgstr ""
+msgstr "Ein gemeinsames Geheimnis ist kein Schlüssel zum Verschlüsseln: Leiten Sie einen daraus ab (*Derive Key*)."
 
 #: docs/cli/crypto.md
 msgid "The other side: from that file and the private key `ID`, the same secret, as a new object of this server. KMIP 3.0. It takes `--attribute`, `--parameters` and `--dry-run`. A file that was changed or is for another key gives **another secret and no error**, as ML-KEM is made: that the two sides have the same shows when they use it."
-msgstr ""
+msgstr "Die andere Seite: aus jener Datei und dem privaten Schlüssel `ID` dasselbe Geheimnis, als neues Objekt dieses Servers. KMIP 3.0. Es nimmt `--attribute`, `--parameters` und `--dry-run`. Eine Datei, die geändert wurde oder für einen anderen Schlüssel ist, liefert **ein anderes Geheimnis und keinen Fehler**, denn so ist ML-KEM gemacht: Dass beide Seiten dasselbe haben, zeigt sich, wenn sie es verwenden."
 
 #: docs/cli/crypto.md
 msgid "What the old key `ID` encrypted, encrypted with the key in use of a recipe: after [`kmipkit policy rotate`](1) or a migration ([the guide](2)). For files of `kmipkit encrypt` use [`kmipkit rewrap-all`](3), which does not touch the data."
-msgstr ""
+msgstr "Was mit dem alten Schlüssel `ID` verschlüsselt wurde, verschlüsselt mit dem verwendeten Schlüssel eines Rezepts: nach [`kmipkit policy rotate`](1) oder einer Migration ([die Anleitung](2)). Für Dateien von `kmipkit encrypt` verwenden Sie [`kmipkit rewrap-all`](3), das die Daten nicht anrührt."
 
 #: docs/cli/crypto.md
 msgid "The policies, as in any command. Required"
-msgstr ""
+msgstr "Die Richtlinien, wie in jedem Befehl. Erforderlich"
 
 #: docs/cli/crypto.md
 msgid "The recipe, and the name of the key that follows it. Required"
-msgstr ""
+msgstr "Das Rezept und der Name des Schlüssels, der ihm folgt. Erforderlich"
 
 #: docs/cli/crypto.md
 msgid "The new file. Required: the old one is not touched"
-msgstr ""
+msgstr "Die neue Datei. Erforderlich: Die alte wird nicht angerührt"
 
 #: docs/cli/crypto.md
 msgid "How the data are encrypted now, as in `crypto decrypt`"
-msgstr ""
+msgstr "Wie die Daten jetzt verschlüsselt sind, wie in `crypto decrypt`"
 
 #: docs/cli/crypto.md
 msgid "How to encrypt them, if not in the same way"
-msgstr ""
+msgstr "Wie sie zu verschlüsseln sind, wenn nicht auf dieselbe Weise"
 
 #: docs/cli/crypto.md
 msgid "A key whose data may be encrypted again, given once for each: `ID` has to be one of them. For what is refused without it"
-msgstr ""
+msgstr "Ein Schlüssel, dessen Daten neu verschlüsselt werden dürfen, einmal für jeden angegeben: `ID` muss einer davon sein. Für das, was ohne diese Option abgelehnt wird"
 
 #: docs/cli/crypto.md
 msgid "Lets the data come here in clear and go back, for a server that does not decrypt and encrypt in one message. They are erased, and never written"
-msgstr ""
+msgstr "Lässt die Daten im Klartext hierher kommen und zurückgehen, für einen Server, der nicht in einer Nachricht entschlüsselt und verschlüsselt. Sie werden gelöscht und nie geschrieben"
 
 #: docs/cli/crypto.md
 msgid "Without `--old-key`, the key `ID` has to be the one in use, or one that it replaced, as the links of the server say (`policy rotate` and `policy migrate` make them), and the data have to have a tag of 12 bytes or more that the server checks (GCM, CCM). With `--old-key`, the data may be of a key that no link leads to, or in a mode without a tag: that they are what that key encrypted, you say it ([why](1))."
-msgstr ""
+msgstr "Ohne `--old-key` muss der Schlüssel `ID` der verwendete sein oder einer, den dieser nach den Links des Servers ersetzt hat (`policy rotate` und `policy migrate` erzeugen sie), und die Daten müssen ein Tag von 12 Bytes oder mehr haben, das der Server prüft (GCM, CCM). Mit `--old-key` dürfen die Daten von einem Schlüssel stammen, zu dem kein Link führt, oder in einem Modus ohne Tag sein: Dass sie das sind, was mit jenem Schlüssel verschlüsselt wurde, sagen Sie ([warum](1))."
 
 #: docs/cli/crypto.md
 msgid "With [`--policy-mode warn`](1), what the policies do not allow of the key in use is asked first, and then done and said, as everything else."
-msgstr ""
+msgstr "Mit [`--policy-mode warn`](1) wird das, was die Richtlinien beim verwendeten Schlüssel nicht erlauben, zuerst gefragt und dann getan und gesagt, wie alles andere."
 
 #: docs/cli/crypto.md
 msgid "The result is decrypted and compared before it is written. If the key in use encrypted the data already, in the same way, there is nothing to do and no file is made. The *additional data* stay the same."
-msgstr ""
+msgstr "Das Ergebnis wird entschlüsselt und verglichen, bevor es geschrieben wird. Sind die Daten schon mit dem verwendeten Schlüssel verschlüsselt, und zwar auf dieselbe Weise, ist nichts zu tun, und es wird keine Datei erzeugt. Die *zusätzlichen Daten* bleiben dieselben."
 
 #: docs/cli/crypto.md
 msgid "**Keep the new file, its IV and its tag before you let go of the old ones**, and the old key until the last of its data is moved: nothing here says when that is. In a mode without a tag (CBC, CTR) a wrong `--iv` gives other data and no error, and that is what is encrypted again."
-msgstr ""
+msgstr "**Bewahren Sie die neue Datei, ihren IV und ihr Tag auf, bevor Sie die alten aufgeben**, und den alten Schlüssel, bis die letzten seiner Daten umgestellt sind: Nichts hier sagt, wann das ist. In einem Modus ohne Tag (CBC, CTR) liefert ein falscher `--iv` andere Daten und keinen Fehler, und diese werden dann neu verschlüsselt."
 
 #: docs/cli/crypto.md
 msgid "The document of each with `--json` ([what is promised of it](1)). Bytes are in hexadecimal; null where there is none."
-msgstr ""
+msgstr "Das Dokument jedes Befehls mit `--json` ([was davon zugesagt ist](1)). Bytes sind hexadezimal; null, wo es keine gibt."
 
 #: docs/cli/crypto.md
 msgid "`{\"id\", \"file\", \"bytes\", \"data\": only with `--show`}`"
-msgstr ""
+msgstr "`{\"id\", \"file\", \"bytes\", \"data\": only with `--show`}`"
 
 #: docs/cli/crypto.md
 msgid "`{\"file\", \"bytes\", \"data\": only with `--show`}`"
-msgstr ""
+msgstr "`{\"file\", \"bytes\", \"data\": only with `--show`}`"
 
 #: docs/cli/tokens.md
 msgid "Tokens and fingerprints"
-msgstr ""
+msgstr "Token und Fingerabdrücke"
 
 #: docs/cli/tokens.md
 msgid "From 1.6.0 on. Two things that programs ask of their keys and that are not operations of KMIP: JSON Web Tokens signed by a key that stays in the server ([the guide](1)), and the fingerprints that find a row by an encrypted value ([the guide](2))."
-msgstr ""
+msgstr "Ab 1.6.0. Zwei Dinge, die Programme von ihren Schlüsseln verlangen und die keine Operationen von KMIP sind: JSON Web Tokens, signiert mit einem Schlüssel, der im Server bleibt ([die Anleitung](1)), und die Fingerabdrücke, die eine Zeile nach einem verschlüsselten Wert finden ([die Anleitung](2))."
 
 #: docs/cli/tokens.md
 msgid "Signs the claims of a file, a JSON object, with the private key `ID`, and gives the whole token. The header is made here: `alg` as the key says, `kid` as `jwt jwks` publishes it, and `typ`. The signature is checked with the public key before the token is given. For a token of a script or of an administrator, or to try a receiver; a program signs its own with the library."
-msgstr ""
+msgstr "Signiert die Claims einer Datei, eines JSON-Objekts, mit dem privaten Schlüssel `ID` und liefert das ganze Token. Der Header entsteht hier: `alg`, wie der Schlüssel es sagt, `kid`, wie `jwt jwks` es veröffentlicht, und `typ`. Die Signatur wird mit dem öffentlichen Schlüssel geprüft, bevor das Token geliefert wird. Für ein Token eines Skripts oder eines Administrators oder um einen Empfänger auszuprobieren; ein Programm signiert die eigenen mit der Bibliothek."
 
 #: docs/cli/tokens.md
 msgid "The new file of the token, which only you can read"
-msgstr ""
+msgstr "Die neue Datei mit dem Token, die nur Sie lesen können"
 
 #: docs/cli/tokens.md
 msgid "Prints it on the terminal, instead of `--out`"
-msgstr ""
+msgstr "Gibt es im Terminal aus, statt `--out`"
 
 #: docs/cli/tokens.md
 msgid "For an RSA key, `RS256` (default), `RS384`, `RS512`, `PS256`, `PS384` or `PS512`; for Ed25519 and Ed448, `EdDSA` (default) or the name of the curve. [Which one](1)"
-msgstr ""
+msgstr "Bei einem RSA-Schlüssel `RS256` (Standardwert), `RS384`, `RS512`, `PS256`, `PS384` oder `PS512`; bei Ed25519 und Ed448 `EdDSA` (Standardwert) oder der Name der Kurve. [Welcher](1)"
 
 #: docs/cli/tokens.md
 msgid "The public key of the pair, if the server does not say it of the private one"
-msgstr ""
+msgstr "Der öffentliche Schlüssel des Paars, wenn der Server ihn beim privaten nicht nennt"
 
 #: docs/cli/tokens.md
 msgid "Signs the file as it is, whatever it has, as a JWS without `typ`. Without it, what is not a JSON object is refused"
-msgstr ""
+msgstr "Signiert die Datei, wie sie ist, was auch immer sie enthält, als JWS ohne `typ`. Ohne diese Option wird abgelehnt, was kein JSON-Objekt ist"
 
 #: docs/cli/tokens.md
 msgid "**Who has the token can use it** until its `exp`, and nothing takes it back. Give it a short one. The claims are signed as they are, and are not checked: of a token without `exp`, which never ends, a line on standard error says so."
-msgstr ""
+msgstr "**Wer das Token hat, kann es verwenden**, bis zu seinem `exp`, und nichts nimmt es zurück. Geben Sie ihm ein kurzes. Die Claims werden signiert, wie sie sind, und nicht geprüft: Bei einem Token ohne `exp`, das nie endet, sagt es eine Zeile auf der Standardfehlerausgabe."
 
 #: docs/cli/tokens.md
 msgid "The JWK Set of the public keys `ID...`: what a program answers at `/.well-known/jwks.json`, so that others verify its tokens. It has public keys only: a private or a symmetric key is refused. While a key is being changed, give [the old one and the new one](1). `--algorithm` is that of `jwt sign`, and is asked of every key: for keys of different kinds, leave it out."
-msgstr ""
+msgstr "Das JWK Set der öffentlichen Schlüssel `ID...`: was ein Programm unter `/.well-known/jwks.json` antwortet, damit andere seine Token verifizieren. Es enthält nur öffentliche Schlüssel: Ein privater oder ein symmetrischer Schlüssel wird abgelehnt. Während ein Schlüssel gewechselt wird, geben Sie [den alten und den neuen](1) an. `--algorithm` ist das von `jwt sign` und wird von jedem Schlüssel verlangt: Lassen Sie es bei Schlüsseln verschiedener Art weg."
 
 #: docs/cli/tokens.md
 msgid "Makes the key of the fingerprints, 32 random bytes, and writes it to `--out FILE` (required, a new file) sealed by the key `ID` of the server: only the server can open it. The library opens it as it is, in any language."
-msgstr ""
+msgstr "Erzeugt den Schlüssel der Fingerabdrücke, 32 zufällige Bytes, und schreibt ihn nach `--out FILE` (erforderlich, eine neue Datei), versiegelt mit dem Schlüssel `ID` des Servers: Nur der Server kann ihn öffnen. Die Bibliothek öffnet ihn, wie er ist, in jeder Sprache."
 
 #: docs/cli/tokens.md
 msgid "Option, one of the two"
-msgstr ""
+msgstr "Option, eine der beiden"
 
 #: docs/cli/tokens.md
 msgid "The column the key is for, as the program names it: `customers.iban`. The key [opens for no other](1)"
-msgstr ""
+msgstr "Die Spalte, für die der Schlüssel ist, wie das Programm sie nennt: `customers.iban`. Der Schlüssel [lässt sich für keine andere öffnen](1)"
 
 #: docs/cli/tokens.md
 msgid "A key that opens for any column: for one that several share, or that a program older than 1.6.0 reads"
-msgstr ""
+msgstr "Ein Schlüssel, der sich für jede Spalte öffnen lässt: für einen, den sich mehrere teilen oder den ein Programm liest, das älter als 1.6.0 ist"
 
 #: docs/cli/tokens.md
 msgid "**Make it once, and do not lose it.** With another key, or without it, no row is found until every fingerprint is [computed again](1). When the key of the server is rotated, move it with [`kmipkit rewrap`](2)."
-msgstr ""
+msgstr "**Erzeugen Sie ihn einmal, und verlieren Sie ihn nicht.** Mit einem anderen Schlüssel oder ohne ihn wird keine Zeile gefunden, bis jeder Fingerabdruck [neu berechnet](1) ist. Wird der Schlüssel des Servers rotiert, stellen Sie ihn mit [`kmipkit rewrap`](2) um."
 
 #: docs/cli/tokens.md
 msgid "The fingerprint of each line of a file, with the key that `create-key` made: to look for a row by hand, or to fill a column. The values are never an argument, where other users of the machine would see them."
-msgstr ""
+msgstr "Der Fingerabdruck jeder Zeile einer Datei, mit dem Schlüssel, den `create-key` erzeugt hat: um eine Zeile von Hand zu suchen oder eine Spalte zu füllen. Die Werte sind nie ein Argument, wo andere Benutzer der Maschine sie sähen."
 
 #: docs/cli/tokens.md
 msgid "The key of the server that sealed `KEY-FILE`. One that another key sealed is refused"
-msgstr ""
+msgstr "Der Schlüssel des Servers, mit dem `KEY-FILE` versiegelt wurde. Eine, die mit einem anderen Schlüssel versiegelt ist, wird abgelehnt"
 
 #: docs/cli/tokens.md
 msgid "In place of `--key-id`: opens it with whatever key the file names, which is chosen by who can write the file ([as in `decrypt`](1))"
-msgstr ""
+msgstr "Anstelle von `--key-id`: öffnet sie mit dem Schlüssel, den die Datei nennt, welcher es auch ist; diesen wählt, wer die Datei schreiben kann ([wie in `decrypt`](1))"
 
 #: docs/cli/tokens.md
 msgid "The column, as the program names it: `customers.iban`. Required. **With another, a key of any column finds nothing, and there is no error**; a key of one column does not open"
-msgstr ""
+msgstr "Die Spalte, wie das Programm sie nennt: `customers.iban`. Erforderlich. **Mit einer anderen findet ein Schlüssel für jede Spalte nichts, und es gibt keinen Fehler**; ein Schlüssel für eine Spalte lässt sich nicht öffnen"
 
 #: docs/cli/tokens.md
 msgid "The file is one value, with its line ends, and not one in each line"
-msgstr ""
+msgstr "Die Datei ist ein Wert, mit seinen Zeilenenden, und nicht einer in jeder Zeile"
 
 #: docs/cli/tokens.md
 msgid "The end of a line is not of the value. The rest is, and equal values have to be [the same bytes](1): no space more, and the capitals that the program uses."
-msgstr ""
+msgstr "Das Ende einer Zeile gehört nicht zum Wert. Der Rest gehört dazu, und gleiche Werte müssen [dieselben Bytes](1) sein: kein Leerzeichen mehr und die Großbuchstaben, die das Programm verwendet."
 
 #: docs/cli/tokens.md
 msgid "`{\"id\", \"algorithm\", \"kid\", \"file\", \"token\": only with `--show`}`; null where there is none"
@@ -12587,87 +12583,87 @@ msgstr "`{\"id\", \"algorithm\", \"kid\", \"file\", \"token\": only with `--show
 
 #: docs/cli/tokens.md
 msgid "The JWK Set itself, `{\"keys\": [...]}`, with `--json` or without"
-msgstr ""
+msgstr "Das JWK Set selbst, `{\"keys\": [...]}`, mit `--json` oder ohne"
 
 #: docs/cli/tokens.md
 msgid "`{\"key\": the key of the server, \"context\": the column, or null with `--any-column`, \"file\", \"bytes\"}`"
-msgstr ""
+msgstr "`{\"key\": the key of the server, \"context\": the column, or null with `--any-column`, \"file\", \"bytes\"}`"
 
 #: docs/cli/tape.md
 msgid "The keys of tapes, from the command line"
-msgstr ""
+msgstr "Die Schlüssel von Bändern, von der Kommandozeile aus"
 
 #: docs/cli/tape.md
 msgid "From 1.6.0 on. The key of an encrypted tape has two attributes that the *Tape Library Client* profile of KMIP asks for ([the guide](1)): the barcode of the cartridge, for people, and the *Key Associated Data* (KAD) that is written on the tape, by which its key is found. These commands show them, make a key with them and find it."
-msgstr ""
+msgstr "Ab 1.6.0. Der Schlüssel eines verschlüsselten Bandes hat zwei Attribute, die das Profil *Tape Library Client* von KMIP verlangt ([die Anleitung](1)): den Barcode der Kassette, für Menschen, und die *Key Associated Data* (KAD), die auf das Band geschrieben werden und nach denen sein Schlüssel gefunden wird. Diese Befehle zeigen sie, erzeugen einen Schlüssel mit ihnen und finden ihn."
 
 #: docs/cli/tape.md
 msgid "They do not speak to the tape drive: the KAD is what your program writes on the tape and reads from it."
-msgstr ""
+msgstr "Mit dem Bandlaufwerk sprechen sie nicht: Die KAD sind das, was Ihr Programm auf das Band schreibt und von ihm liest."
 
 #: docs/cli/tape.md
 msgid "These options say which tape it is:"
-msgstr ""
+msgstr "Diese Optionen sagen, welches Band es ist:"
 
 #: docs/cli/tape.md
 msgid "`lto4`, `lto5`, `lto6`, `lto7`, or `lto` for any. Required. Look for a key with the format it was made with: with another it is not found"
-msgstr ""
+msgstr "`lto4`, `lto5`, `lto6`, `lto7` oder `lto` für jedes. Erforderlich. Suchen Sie einen Schlüssel mit dem Format, mit dem er erzeugt wurde: Mit einem anderen wird er nicht gefunden"
 
 #: docs/cli/tape.md
 msgid "The two fields of the KAD, in hexadecimal, with the length that each has on the tape and not filled with zeros. One of the two is enough"
-msgstr ""
+msgstr "Die beiden Felder der KAD, hexadezimal, in der Länge, die jedes auf dem Band hat, und nicht mit Nullen aufgefüllt. Eines der beiden genügt"
 
 #: docs/cli/tape.md
 msgid "The barcode of the cartridge. Not in `tape find`"
-msgstr ""
+msgstr "Der Barcode der Kassette. Nicht in `tape find`"
 
 #: docs/cli/tape.md
 msgid "A KAD that is longer than [its format](1) allows is wrong usage, and so are two empty ones."
-msgstr ""
+msgstr "KAD, die länger sind, als [ihr Format](1) es erlaubt, sind falsche Verwendung, ebenso zwei leere Felder."
 
 #: docs/cli/tape.md
 msgid "Shows the two attributes, without a server: what [`--attribute`](1) of any other command takes from a file, or from the standard input as `@-`. It is for a key that `tape create-key` does not make, as one that you already have in a file. Without `--barcode` it shows only the attribute of the KAD."
-msgstr ""
+msgstr "Zeigt die beiden Attribute, ohne einen Server: was [`--attribute`](1) jedes anderen Befehls aus einer Datei nimmt oder als `@-` aus der Standardeingabe. Es ist für einen Schlüssel, den `tape create-key` nicht erzeugt, etwa einen, den Sie schon in einer Datei haben. Ohne `--barcode` zeigt es nur das Attribut der KAD."
 
 #: docs/cli/tape.md
 msgid "Makes the key of a tape, AES of 256 bits to encrypt and decrypt, with the two attributes from the beginning. `--barcode` is required."
-msgstr ""
+msgstr "Erzeugt den Schlüssel eines Bandes, AES mit 256 Bits zum Verschlüsseln und Entschlüsseln, von Anfang an mit den beiden Attributen. `--barcode` ist erforderlich."
 
 #: docs/cli/tape.md
 msgid "A *Name*, if you want one"
-msgstr ""
+msgstr "Ein *Name*, wenn Sie einen wollen"
 
 #: docs/cli/tape.md
 msgid "Any other attribute, as in [`key create`](1). Several times"
-msgstr ""
+msgstr "Jedes andere Attribut, wie in [`key create`](1). Mehrmals"
 
 #: docs/cli/tape.md
 msgid "Makes it *Active*, to be used from now on"
-msgstr ""
+msgstr "Macht ihn *Active*, damit er ab jetzt verwendet werden kann"
 
 #: docs/cli/tape.md
 msgid "It looks first for a key with that KAD, and if there is one it makes none and says which it is (exit status 1): with two, nothing would say which is of the tape. Two programs that make the same one at the same moment are not seen: the KAD has to be of one tape alone. A tape that is written again has a new KAD, and so a new key."
-msgstr ""
+msgstr "Es sucht zuerst einen Schlüssel mit diesen KAD, und gibt es einen, erzeugt es keinen und sagt, welcher es ist (Exit-Code 1): Bei zweien würde nichts sagen, welcher der des Bandes ist. Zwei Programme, die im selben Moment denselben erzeugen, werden nicht bemerkt: Die KAD müssen zu einem einzigen Band gehören. Ein Band, das neu beschrieben wird, hat neue KAD und damit einen neuen Schlüssel."
 
 #: docs/cli/tape.md
 msgid "The identifier of the key of a tape, by the KAD that was read from it."
-msgstr ""
+msgstr "Die Kennung des Schlüssels eines Bandes, nach den KAD, die von ihm gelesen wurden."
 
 #: docs/cli/tape.md
 msgid "The exit status is 0 only if there is one key. It is 3 if there is none, or if there are several, which are all listed: then a person has to say which is of the tape. An archived key is not found ([`key list --archived`](1))."
-msgstr ""
+msgstr "Der Exit-Code ist nur 0, wenn es genau einen Schlüssel gibt. Er ist 3, wenn es keinen gibt oder wenn es mehrere gibt, die dann alle aufgelistet werden: Dann muss eine Person sagen, welcher der des Bandes ist. Ein archivierter Schlüssel wird nicht gefunden ([`key list --archived`](1))."
 
 #: docs/cli/tape.md
 msgid "It does not take the barcode, and the profile forbids to look for the key of a tape by it: a cartridge that is written again has the same barcode and another key."
-msgstr ""
+msgstr "Den Barcode nimmt es nicht, und das Profil verbietet, den Schlüssel eines Bandes nach ihm zu suchen: Eine Kassette, die neu beschrieben wird, hat denselben Barcode und einen anderen Schlüssel."
 
 #: docs/cli/tape.md
 msgid "`{\"namespace\", \"key_identifier\", \"barcode\"}`; `barcode` null if it is not given. The attributes as KMIP writes them are what it prints without `--json`"
-msgstr ""
+msgstr "`{\"namespace\", \"key_identifier\", \"barcode\"}`; `barcode` null, wenn er nicht angegeben ist. Ohne `--json` gibt es die Attribute aus, wie KMIP sie schreibt"
 
 #: docs/cli/tape.md
 msgid "`{\"namespace\", \"key_identifier\", \"ids\": [...]}`, empty if there is none"
-msgstr ""
+msgstr "`{\"namespace\", \"key_identifier\", \"ids\": [...]}`, leer, wenn es keinen gibt"
 
 #: docs/cli/transfer.md
 msgid "The objects of a server moved to another"
@@ -12734,48 +12730,44 @@ msgid "The keys of the server and the policies"
 msgstr "Die Schlüssel des Servers und die Richtlinien"
 
 #: docs/cli/policy.md
-#, fuzzy
-#| msgid "What there is in the server, and the policies of [crypto-agility](1) over it."
 msgid "What there is in the server, and the policies of [crypto-agility](1) over it. The program that gives them to others is in [The central server of policies](2)."
-msgstr "Was es im Server gibt, und die Richtlinien der [Kryptoagilität](1) darüber."
+msgstr "Was es im Server gibt, und die Richtlinien der [Kryptoagilität](1) darüber. Das Programm, das sie an andere gibt, steht auf [Der zentrale Richtlinienserver](2)."
 
 #: docs/cli/policy.md
 msgid "From 1.6.0 on: `policy sign`, `verify`, `fetch`, `migrate`, `sign-dual` and `verify-dual`."
-msgstr ""
+msgstr "Ab 1.6.0: `policy sign`, `verify`, `fetch`, `migrate`, `sign-dual` und `verify-dual`."
 
 #: docs/cli/policy.md
 msgid "Trying a policy: `--policy-mode`"
-msgstr ""
+msgstr "Eine Richtlinie ausprobieren: `--policy-mode`"
 
 #: docs/cli/policy.md
 msgid "What the policies of `--policy` do not allow is refused, and so is it in the commands of this page that take the policies in `PATH`. From 1.6.0 on, `--policy-mode warn` tries them on what you already do: each request is sent as it is, and what the policies would have refused, or filled in, is said on standard error, a line for each, with the rule and why. `--policy-mode enforce` is the default."
-msgstr ""
+msgstr "Was die Richtlinien von `--policy` nicht erlauben, wird abgelehnt, ebenso in den Befehlen dieser Seite, die die Richtlinien in `PATH` nehmen. Ab 1.6.0 probiert `--policy-mode warn` sie an dem aus, was Sie schon tun: Jede Anfrage wird gesendet, wie sie ist, und was die Richtlinien abgelehnt oder ausgefüllt hätten, wird auf der Standardfehlerausgabe gesagt, eine Zeile für jedes, mit der Regel und dem Grund. `--policy-mode enforce` ist die Voreinstellung."
 
 #: docs/cli/policy.md
 msgid "**With `warn`, a request that the policies do not allow IS sent**: the key above was made. To see what they would say and change nothing, add `--dry-run`, or look at the keys there are with [`policy inventory`](1)."
-msgstr ""
+msgstr "**Mit `warn` WIRD eine Anfrage, die die Richtlinien nicht erlauben, gesendet**: Der Schlüssel oben wurde erzeugt. Um zu sehen, was sie sagen würden, und nichts zu ändern, fügen Sie `--dry-run` hinzu, oder sehen Sie sich die vorhandenen Schlüssel mit [`policy inventory`](1) an."
 
 #: docs/cli/policy.md
 msgid "The exit status is 3 if there was anything to say, so that a script notices. A command that fails still ends with 1, and `kmipkit run` with the status of its program."
-msgstr ""
+msgstr "Der Exit-Code ist 3, wenn es etwas zu sagen gab, damit ein Skript es bemerkt. Ein Befehl, der fehlschlägt, endet weiterhin mit 1 und `kmipkit run` mit dem Code seines Programms."
 
 #: docs/cli/policy.md
 msgid "With `--policy-mode`, whichever it is, the document of `--json` has `\"findings\"`: a list, empty if there are none. In an error it is beside `\"error\"`. A CBOM does not have it."
-msgstr ""
+msgstr "Mit `--policy-mode`, welcher es auch ist, hat das Dokument von `--json` `\"findings\"`: eine Liste, leer, wenn es keine gibt. Bei einem Fehler steht sie neben `\"error\"`. Eine CBOM hat sie nicht."
 
 #: docs/cli/policy.md
 msgid "What a `warn` rule finds is allowed: it is not one of these."
-msgstr ""
+msgstr "Was eine `warn`-Regel findet, ist erlaubt: Es ist keines von diesen."
 
 #: docs/cli/policy.md
 msgid "It changes nothing of `policy verify-dual`: a signature that the policies refuse does not count, in any mode."
-msgstr ""
+msgstr "An `policy verify-dual` ändert es nichts: Eine Signatur, die die Richtlinien ablehnen, zählt nicht, in keinem Modus."
 
 #: docs/cli/policy.md
-#, fuzzy
-#| msgid "Every key of the server, for who has no policies and wants to know what is in the KMS ([without policies](1)); from 1.4.0 on. Of each key, what `key list` says and whether it resists a quantum computer. It reads every page, and it changes nothing. A key that could not be read says why, in its line. It says nothing of policies: to compare the keys with them, [`kmipkit policy inventory PATH`](2). The exit status is 0 whatever keys there are, and 1 if they cannot be listed."
 msgid "Every key of the server, for who has no policies and wants to know what is in the KMS ([without policies](1)); from 1.4.0 on. Of each key, what `key list` says and whether it resists a quantum computer. It reads every page, and it changes nothing. A key that could not be read says why, in its line. From 1.6.0 on it takes an hour at most, or what `--time-limit SECONDS` says ([what happens then](2)): so do `kmipkit policy inventory`, `kmipkit policy rotate` and [`kmipkit certificate expiring`](3). With `--certificates`, the list of the certificates has as much again. It says nothing of policies: to compare the keys with them, [`kmipkit policy inventory PATH`](4). The exit status is 0 whatever keys there are, and 1 if they cannot be listed."
-msgstr "Jeder Schlüssel des Servers, für alle, die keine Richtlinien haben und wissen wollen, was im KMS liegt ([ohne Richtlinien](1)); ab 1.4.0. Zu jedem Schlüssel, was `key list` sagt, und ob er einem Quantencomputer widersteht. Es liest jede Seite und ändert nichts. Ein Schlüssel, der sich nicht lesen ließ, sagt in seiner Zeile, warum. Es sagt nichts über Richtlinien: Um die Schlüssel mit ihnen zu vergleichen, [`kmipkit policy inventory PATH`](2). Der Exit-Code ist 0, welche Schlüssel es auch gibt, und 1, wenn sie sich nicht auflisten lassen."
+msgstr "Jeder Schlüssel des Servers, für alle, die keine Richtlinien haben und wissen wollen, was im KMS liegt ([ohne Richtlinien](1)); ab 1.4.0. Zu jedem Schlüssel, was `key list` sagt, und ob er einem Quantencomputer widersteht. Es liest jede Seite und ändert nichts. Ein Schlüssel, der sich nicht lesen ließ, sagt in seiner Zeile, warum. Ab 1.6.0 dauert es höchstens eine Stunde oder so lange, wie `--time-limit SECONDS` sagt ([was dann geschieht](2)): ebenso `kmipkit policy inventory`, `kmipkit policy rotate` und [`kmipkit certificate expiring`](3). Mit `--certificates` hat die Liste der Zertifikate noch einmal so viel. Es sagt nichts über Richtlinien: Um die Schlüssel mit ihnen zu vergleichen, [`kmipkit policy inventory PATH`](4). Der Exit-Code ist 0, welche Schlüssel es auch gibt, und 1, wenn sie sich nicht auflisten lassen."
 
 #: docs/cli/policy.md
 msgid "`--format` is that of [`policy inventory`](1): `text`, `json`, `csv` or `cbom`. In the CSV the columns of the policies are there, and empty. With `--certificates`, the CBOM has the certificates of the server too ([what it says of each](2)):"
@@ -12791,69 +12783,67 @@ msgstr "Haben Sie noch keine Richtlinie, beginnen Sie mit [einer für eine Norm]
 
 #: docs/cli/policy.md
 msgid "Signs a policy, so that whoever takes it knows who wrote it and that it has not changed. The policy is checked first, and one that is not valid is not signed. The signature is its last line, a comment for YAML: a signed policy is a policy like the others, and signing it again changes that line."
-msgstr ""
+msgstr "Signiert eine Richtlinie, damit, wer sie annimmt, weiß, wer sie geschrieben hat und dass sie sich nicht geändert hat. Die Richtlinie wird zuerst geprüft, und eine ungültige wird nicht signiert. Die Signatur ist ihre letzte Zeile, für YAML ein Kommentar: Eine signierte Richtlinie ist eine Richtlinie wie die anderen, und sie neu zu signieren ändert diese Zeile."
 
 #: docs/cli/policy.md
 msgid "The private key, in PEM and not encrypted: RSA, ECDSA, Ed25519, ML-DSA... `-` is the standard input, for a key that a vault gives. Required"
-msgstr ""
+msgstr "Der private Schlüssel, in PEM und nicht verschlüsselt: RSA, ECDSA, Ed25519, ML-DSA … `-` ist die Standardeingabe, für einen Schlüssel, den ein Vault liefert. Erforderlich"
 
 #: docs/cli/policy.md
 msgid "The new file for the signed policy. Required, and never one that exists"
-msgstr ""
+msgstr "Die neue Datei für die signierte Richtlinie. Erforderlich, und nie eine, die es schon gibt"
 
 #: docs/cli/policy.md
 msgid "What is signed with a key that signs a digest: `sha256` (default), `sha384`, `sha512`, `sha3-256`, `sha3-384`, `sha3-512` or `sm3`. Not for Ed25519, Ed448, ML-DSA nor SLH-DSA"
-msgstr ""
+msgstr "Was mit einem Schlüssel signiert wird, der einen Hash signiert: `sha256` (Standardwert), `sha384`, `sha512`, `sha3-256`, `sha3-384`, `sha3-512` oder `sm3`. Nicht für Ed25519, Ed448, ML-DSA und SLH-DSA"
 
 #: docs/cli/policy.md
 msgid "Raise its `serial` before you sign a new version: who asks for signatures does not take an older one, nor another with the same serial."
-msgstr ""
+msgstr "Erhöhen Sie ihren `serial`, bevor Sie eine neue Version signieren: Wer Signaturen verlangt, nimmt keine ältere an und auch keine andere mit derselben Seriennummer."
 
 #: docs/cli/policy.md
 msgid "**Whoever has the private key decides the cryptography of every program that trusts it.** Keep it out of the machine that serves the policies."
-msgstr ""
+msgstr "**Wer den privaten Schlüssel hat, entscheidet über die Kryptografie jedes Programms, das ihm vertraut.** Halten Sie ihn von der Maschine fern, die die Richtlinien ausliefert."
 
 #: docs/cli/policy.md
 msgid "Whether a policy is signed by a key you trust, and has not changed since. Of a folder, each of its policies; its `clients.yaml` is not signed and is left out. Exit status 3 when one is not."
-msgstr ""
+msgstr "Ob eine Richtlinie mit einem Schlüssel signiert ist, dem Sie vertrauen, und sich seitdem nicht geändert hat. Bei einem Ordner jede seiner Richtlinien; seine `clients.yaml` ist nicht signiert und wird ausgelassen. Exit-Code 3, wenn eine es nicht ist."
 
 #: docs/cli/policy.md
 msgid "`--trusted FILE` is a public key, in PEM. Give it several times while you change the key: one of them is enough."
-msgstr ""
+msgstr "`--trusted FILE` ist ein öffentlicher Schlüssel, in PEM. Geben Sie ihn mehrmals an, während Sie den Schlüssel wechseln: Einer davon genügt."
 
 #: docs/cli/policy.md
 msgid "Reads the policies that a server keeps, each an *Opaque Object* with the name of the policy, and checks them. Without names, all those that a [central server](1) gives to your certificate; of the objects of another server, only those marked as policies are looked at, and it says how many others there are."
-msgstr ""
+msgstr "Liest die Richtlinien, die ein Server aufbewahrt, jede ein *Opaque Object* mit dem Namen der Richtlinie, und prüft sie. Ohne Namen alle, die ein [zentraler Server](1) Ihrem Zertifikat gibt; von den Objekten eines anderen Servers werden nur die als Richtlinien markierten angesehen, und es sagt, wie viele andere es gibt."
 
 #: docs/cli/policy.md
 msgid "Only one signed by this public key is good. May be given several times"
-msgstr ""
+msgstr "Nur eine mit diesem öffentlichen Schlüssel signierte ist in Ordnung. Darf mehrmals angegeben werden"
 
 #: docs/cli/policy.md
 msgid "A new folder to write them in, for `--policy` and the other commands of this page"
-msgstr ""
+msgstr "Ein neuer Ordner, in den sie geschrieben werden, für `--policy` und die anderen Befehle dieser Seite"
 
 #: docs/cli/policy.md
 msgid "The longest that reading them all may take. Default: 3600"
-msgstr ""
+msgstr "Wie lange es höchstens dauern darf, sie alle zu lesen. Standardwert: 3600"
 
 #: docs/cli/policy.md
 msgid "It reads 1024 objects at most, and 16 MiB of policies: more is an error."
-msgstr ""
+msgstr "Es liest höchstens 1024 Objekte und 16 MiB an Richtlinien: Mehr ist ein Fehler."
 
 #: docs/cli/policy.md
 msgid "If one is not good, nothing is written and the exit status is 3: a part of the policies would let through what the others refuse."
-msgstr ""
+msgstr "Ist eine nicht in Ordnung, wird nichts geschrieben, und der Exit-Code ist 3: Ein Teil der Richtlinien würde durchlassen, was die anderen ablehnen."
 
 #: docs/cli/policy.md
 msgid "Whether the KMS can make what each recipe of the policies asks ([Can the KMS do it](1)): `yes`, `no` or `unknown`, with why. Exit status 3 when one is not `yes`."
 msgstr "Ob das KMS erzeugen kann, was jedes Rezept der Richtlinien verlangt ([Kann das KMS es](1)): `yes`, `no` oder `unknown`, mit dem Grund. Exit-Code 3, wenn eines nicht `yes` ist."
 
 #: docs/cli/policy.md
-#, fuzzy
-#| msgid "Every key of the server against the policies ([the inventory](1)): under which policies it was made, whether they allow it today, whether it is due to rotate. Exit status 3 when a key breaks them (a rule refuses it)."
 msgid "Every key of the server against the policies ([the inventory](1)): under which policies it was made, whether they allow it today, whether it is due to rotate. Exit status 3 when a key breaks them (a rule refuses it). `--time-limit` as [`inventory`](2)."
-msgstr "Jeder Schlüssel des Servers gegen die Richtlinien ([das Inventar](1)): unter welchen Richtlinien er erzeugt wurde, ob sie ihn heute erlauben, ob er zur Rotation fällig ist. Exit-Code 3, wenn ein Schlüssel gegen sie verstößt (eine Regel lehnt ihn ab)."
+msgstr "Jeder Schlüssel des Servers gegen die Richtlinien ([das Inventar](1)): unter welchen Richtlinien er erzeugt wurde, ob sie ihn heute erlauben, ob er zur Rotation fällig ist. Exit-Code 3, wenn ein Schlüssel gegen sie verstößt (eine Regel lehnt ihn ab). `--time-limit` wie bei [`inventory`](2)."
 
 #: docs/cli/policy.md
 msgid "`--format` says how it is written (from 1.2.0 on): `text`, the default, above; `json`, the same document as `--json`; `csv`, a header and a row per key; `cbom`, a CycloneDX 1.6 CBOM in JSON. CSV and CBOM say, for each key, whether it resists a quantum computer ([the formats](1)). The CSV has no place to say that the inventory is not complete: a warning on standard error does. On standard output the CSV rows end with LF, not CRLF. The exit status is the same in every format."
@@ -12864,90 +12854,88 @@ msgid "With `--format cbom`, `--certificates` puts the certificates of the serve
 msgstr "Mit `--format cbom` nimmt `--certificates` auch die Zertifikate des Servers in die CBOM auf ([was sie über jedes sagt](1)); ab 1.4.0. Mit einem anderen Format ist es eine falsche Verwendung. Ohne Richtlinien ist dasselbe [`kmipkit inventory`](2)."
 
 #: docs/cli/policy.md
-#, fuzzy
-#| msgid "Rotates, by its recipe, every key that is due (its recipe's `rotate_every` has passed). It says which first and asks; `--dry-run` only says."
 msgid "Rotates, by its recipe, every key that is due (its recipe's `rotate_every` has passed). It says which first and asks; `--dry-run` only says. `--time-limit` is for finding them, as [`inventory`](1), and not for rotating them."
-msgstr "Rotiert, nach seinem Rezept, jeden fälligen Schlüssel (das `rotate_every` seines Rezepts ist verstrichen). Es sagt vorher, welche, und fragt; `--dry-run` sagt es nur."
+msgstr "Rotiert, nach seinem Rezept, jeden fälligen Schlüssel (das `rotate_every` seines Rezepts ist verstrichen). Es sagt vorher, welche, und fragt; `--dry-run` sagt es nur. `--time-limit` gilt für das Finden, wie bei [`inventory`](1), und nicht für das Rotieren."
 
 #: docs/cli/policy.md
 msgid "**It may touch many keys.** Look at `--dry-run` first. What was encrypted with a key that is replaced needs that key: do not destroy it."
-msgstr ""
+msgstr "**Es kann viele Schlüssel anfassen.** Sehen Sie sich zuerst `--dry-run` an. Was mit einem Schlüssel verschlüsselt wurde, der ersetzt wird, braucht diesen Schlüssel: Vernichten Sie ihn nicht."
 
 #: docs/cli/policy.md
 msgid "A rotation gives a key new material, and not another algorithm or length. When the recipe of a key changes, this makes a new key by the recipe as it is now, links it to the old one and gives it the name ([replacing a key](1)). It does it for every *Active* key that a policy marked and whose algorithm, length or usage is not that of its recipe, and it goes on with a migration that stopped. It says which first, with the reason, and asks."
-msgstr ""
+msgstr "Eine Rotation gibt einem Schlüssel neues Material und keinen anderen Algorithmus und keine andere Länge. Ändert sich das Rezept eines Schlüssels, erzeugt dies einen neuen Schlüssel nach dem jetzigen Rezept, verknüpft ihn mit dem alten und gibt ihm den Namen ([einen Schlüssel ersetzen](1)). Es tut das für jeden Schlüssel im Zustand *Active*, den eine Richtlinie markiert hat und dessen Algorithmus, Länge oder Verwendung nicht die seines Rezepts ist, und es führt eine Migration weiter, die angehalten hat. Es sagt zuerst, welche, mit dem Grund, und fragt."
 
 #: docs/cli/policy.md
 msgid "Only the key with this name, with this recipe: also one that was made without policies"
-msgstr ""
+msgstr "Nur der Schlüssel mit diesem Namen, mit diesem Rezept: auch einer, der ohne Richtlinien erzeugt wurde"
 
 #: docs/cli/policy.md
 msgid "Only says which"
-msgstr ""
+msgstr "Sagt nur, welche"
 
 #: docs/cli/policy.md
 msgid "Does not ask"
-msgstr ""
+msgstr "Fragt nicht"
 
 #: docs/cli/policy.md
 msgid "For finding them, as [`inventory`](1), and not for replacing them"
-msgstr ""
+msgstr "Für das Finden, wie bei [`inventory`](1), und nicht für das Ersetzen"
 
 #: docs/cli/policy.md
 msgid "**It may touch many keys, and the data stay under the old ones: do not destroy them.** The old key is still *Active*, without its name. What it encrypted goes to the new key only when you encrypt it again ([re-encrypting](1))."
-msgstr ""
+msgstr "**Es kann viele Schlüssel anfassen, und die Daten bleiben unter den alten: Vernichten Sie diese nicht.** Der alte Schlüssel ist weiterhin *Active*, ohne seinen Namen. Was mit ihm verschlüsselt wurde, kommt erst unter den neuen Schlüssel, wenn Sie es neu verschlüsseln ([neu verschlüsseln](1))."
 
 #: docs/cli/policy.md
 msgid "For a moment no key has the name: a program that asks for the key by its name tries again."
-msgstr ""
+msgstr "Einen Moment lang hat kein Schlüssel den Namen: Ein Programm, das den Schlüssel nach seinem Namen verlangt, versucht es noch einmal."
 
 #: docs/cli/policy.md
 msgid "The exit status is 1 if a key was not migrated, or its migration stopped. Run it again: it goes on with the same new key."
-msgstr ""
+msgstr "Der Exit-Code ist 1, wenn ein Schlüssel nicht migriert wurde oder seine Migration anhielt. Führen Sie es noch einmal aus: Es macht mit demselben neuen Schlüssel weiter."
 
 #: docs/cli/policy.md
 msgid "A key migrated with a `problem` of another kind has its new name: read what it says."
-msgstr ""
+msgstr "Ein Schlüssel, der mit einem `problem` einer anderen Art migriert wurde, hat seinen neuen Namen: Lesen Sie, was es sagt."
 
 #: docs/cli/policy.md
 msgid "Run it from one place at a time."
-msgstr ""
+msgstr "Führen Sie es nie an mehreren Stellen gleichzeitig aus."
 
 #: docs/cli/policy.md
 msgid "Signs the data with two keys, of two recipes of the policies, for the time when some verifiers do not know the new algorithm yet ([two signatures](1)). The data travel to the server. Give `--with RECIPE=NAME` twice; the keys have to be of two kinds, as RSA and Ed25519. Each signs with its own *Cryptographic Parameters*: if a policy has a rule on the hash, they have to say it."
-msgstr ""
+msgstr "Signiert die Daten mit zwei Schlüsseln, aus zwei Rezepten der Richtlinien, für die Zeit, in der manche, die verifizieren, den neuen Algorithmus noch nicht kennen ([zwei Signaturen](1)). Die Daten gehen zum Server. Geben Sie `--with RECIPE=NAME` zweimal an; die Schlüssel müssen von zwei Arten sein, etwa RSA und Ed25519. Jeder signiert mit seinen eigenen *Cryptographic Parameters*: Hat eine Richtlinie eine Regel für den Hash, müssen sie ihn nennen."
 
 #: docs/cli/policy.md
 msgid "Both signatures go to the new file of `--out`, in JSON, each with the identifier of its public key. If either fails, there is no file."
-msgstr ""
+msgstr "Beide Signaturen gehen in die neue Datei von `--out`, in JSON, jede mit der Kennung ihres öffentlichen Schlüssels. Schlägt eine von beiden fehl, gibt es keine Datei."
 
 #: docs/cli/policy.md
 msgid "Whether both signatures of a `policy sign-dual` are good: the server verifies each, its keys are not *Compromised*, and the policies allow them today. Exit status 3 when they are not."
-msgstr ""
+msgstr "Ob beide Signaturen eines `policy sign-dual` in Ordnung sind: Der Server verifiziert jede, ihre Schlüssel sind nicht *Compromised*, und die Richtlinien erlauben sie heute. Exit-Code 3, wenn sie es nicht sind."
 
 #: docs/cli/policy.md
 msgid "A public key that may have signed: `policy sign-dual` says both. Given once for each. If the file names any other, the signatures are not verified"
-msgstr ""
+msgstr "Ein öffentlicher Schlüssel, mit dem signiert worden sein darf: `policy sign-dual` nennt beide. Einmal für jeden angegeben. Nennt die Datei irgendeinen anderen, werden die Signaturen nicht verifiziert"
 
 #: docs/cli/policy.md
 msgid "In place of `--signed-by`: takes the keys that the file names, whoever wrote it"
-msgstr ""
+msgstr "Anstelle von `--signed-by`: nimmt die Schlüssel, die die Datei nennt, wer auch immer sie geschrieben hat"
 
 #: docs/cli/policy.md
 msgid "One good signature is enough. Whoever can forge one of the two algorithms can then forge the whole"
-msgstr ""
+msgstr "Eine gültige Signatur genügt. Wer einen der beiden Algorithmen fälschen kann, kann dann das Ganze fälschen"
 
 #: docs/cli/policy.md
 msgid "Accepts a public key whose private key the server does not have. Whether that one is *Compromised*, you have to know"
-msgstr ""
+msgstr "Akzeptiert einen öffentlichen Schlüssel, dessen privaten Schlüssel der Server nicht hat. Ob dieser *Compromised* ist, müssen Sie wissen"
 
 #: docs/cli/policy.md
 msgid "**With `--any-key` it says that those keys signed, and not whose they are.** A file of signatures that comes with the data from somebody else may name keys of theirs."
-msgstr ""
+msgstr "**Mit `--any-key` sagt es, dass mit diesen Schlüsseln signiert wurde, und nicht, wem sie gehören.** Eine Datei mit Signaturen, die mit den Daten von jemand anderem kommt, kann dessen Schlüssel nennen."
 
 #: docs/cli/policy.md
 msgid "The document of each with `--json` ([what is promised of it](1)). With [`--policy-mode`](2), that of any command has also `\"findings\": [{\"kind\": \"not-allowed\"/\"not-filled\", \"policy\", \"rule\", \"operation\", \"message\"}]`; `policy` and `rule` are null for a signature of `policy sign-dual` and for the key of a `crypto reencrypt`, whose `message` says them."
-msgstr ""
+msgstr "Das Dokument jedes Befehls mit `--json` ([was davon zugesagt ist](1)). Mit [`--policy-mode`](2) hat das jedes Befehls auch `\"findings\": [{\"kind\": \"not-allowed\"/\"not-filled\", \"policy\", \"rule\", \"operation\", \"message\"}]`; `policy` und `rule` sind null bei einer Signatur von `policy sign-dual` und beim Schlüssel eines `crypto reencrypt`, dessen `message` sie nennt."
 
 #: docs/cli/policy.md
 msgid "`{\"path\", \"valid\", \"problems\": [{\"file\", \"line\", \"column\", \"message\"}]}`; `line` and `column` null for a problem with no place in the file; for a folder with a `clients.yaml`, `file` null too: `message` says which"
@@ -12955,11 +12943,11 @@ msgstr "`{\"path\", \"valid\", \"problems\": [{\"file\", \"line\", \"column\", \
 
 #: docs/cli/policy.md
 msgid "`{\"path\", \"verified\", \"policies\": [{\"file\", \"policy\", \"version\", \"serial\", \"verified\", \"problem\"}]}`; of one that is not good, `problem` says why and the three before are null"
-msgstr ""
+msgstr "`{\"path\", \"verified\", \"policies\": [{\"file\", \"policy\", \"version\", \"serial\", \"verified\", \"problem\"}]}`; bei einer, die nicht in Ordnung ist, sagt `problem`, warum, und die drei davor sind null"
 
 #: docs/cli/policy.md
 msgid "`{\"policies\": [{\"id\", \"policy\", \"version\", \"serial\", \"deprecated\", \"problem\"}], \"others\", \"folder\"}`; `others` is how many objects do not say that they are policies, and `folder` is null if nothing was written"
-msgstr ""
+msgstr "`{\"policies\": [{\"id\", \"policy\", \"version\", \"serial\", \"deprecated\", \"problem\"}], \"others\", \"folder\"}`; `others` ist, wie viele Objekte nicht sagen, dass sie Richtlinien sind, und `folder` ist null, wenn nichts geschrieben wurde"
 
 #: docs/cli/policy.md
 msgid "`{\"policies\": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `\"policy\"`"
@@ -12971,7 +12959,7 @@ msgstr "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] 
 
 #: docs/cli/policy.md
 msgid "`{\"to_migrate\": [{\"id\", \"name\", \"recipe\", \"why\"}], \"complete\", \"migrated\": [{\"name\", \"replaced\", \"id\", \"problems\", \"error\"}]}`; `replaced` and `id` are the old key and the new one, null with an `error`"
-msgstr ""
+msgstr "`{\"to_migrate\": [{\"id\", \"name\", \"recipe\", \"why\"}], \"complete\", \"migrated\": [{\"name\", \"replaced\", \"id\", \"problems\", \"error\"}]}`; `replaced` und `id` sind der alte Schlüssel und der neue, null mit einem `error`"
 
 #: docs/cli/policy.md
 msgid "`{\"signatures\": [{\"recipe\", \"name\", \"public_key\", \"signature\"}], \"file\"}`; `signature` in hexadecimal. The file has the same without `file`"
