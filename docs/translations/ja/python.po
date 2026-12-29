@@ -911,7 +911,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`Encoding.JSON` or `Encoding.XML`."
-msgstr ""
+msgstr "`Encoding.JSON` または `Encoding.XML`。"
 
 #: docs/python/connecting.md
 msgid "The test server answers KMIP 3.0 over HTTPS; a real one answers what it offers. TTLV is the encoding every KMIP server must have; JSON and XML are optional, and a server may take them only over HTTPS. Talking TTLV over TLS to an HTTPS port, or the reverse, fails in ways that do not say so at once ([troubleshooting](1))."
@@ -2931,7 +2931,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "`TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`."
-msgstr ""
+msgstr "`TlsVersion.TLS_1_2` または `TlsVersion.TLS_1_3`。"
 
 #: docs/python/settings.md
 msgid "`0`: the newest"
