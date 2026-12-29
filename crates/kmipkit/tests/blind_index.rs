@@ -7,8 +7,9 @@ mod servers;
 
 use fake::Shared;
 use kmipkit::blind_index::BlindIndex;
+use kmipkit::client::Verdict;
 use kmipkit::envelope::Envelope;
-use kmipkit::spec::CryptographicUsageMask;
+use kmipkit::spec::{CryptographicUsageMask, Operation};
 use kmipkit::{Client, Error, ErrorKind, Version};
 
 /// What the key of an index is sealed with (docs/blind-index.md).
@@ -195,4 +196,24 @@ fn what_is_not_a_key_of_an_index_does_not_open() {
     let sealed_key = envelope.seal(&mut client, &[7; 32], KEY_CONTEXT).unwrap();
     let index = BlindIndex::open(&envelope, &mut client, &sealed_key, b"t.c").unwrap();
     assert_eq!(format!("{index:?}"), "BlindIndex { context: \"t.c\", .. }");
+}
+
+/// The key was opened, with a *Decrypt*, before what fails.
+#[test]
+fn a_key_that_cannot_be_sealed_again_does_not_say_that_nothing_was_sent() {
+    let (mut client, _, key) = connected();
+    let envelope = Envelope::new(&key);
+    let sealed = BlindIndex::new_key(&envelope, &mut client).unwrap();
+    let no_segment = Envelope::new(&key).segment_size(1);
+    let error = BlindIndex::bind_key(&no_segment, &mut client, &sealed, b"iban").unwrap_err();
+    assert!(!error.nothing_was_sent(), "{error}");
+    assert!(!error.to_string().contains("nothing was sent"), "{error}");
+
+    client.set_request_hook(|message| match message.batch_items[0].operation.known() {
+        Some(Operation::Encrypt) => Verdict::Refuse("not now".into()),
+        _ => Verdict::Send,
+    });
+    let error = BlindIndex::bind_key(&envelope, &mut client, &sealed, b"iban").unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Refused);
+    assert!(!error.nothing_was_sent(), "{error}");
 }

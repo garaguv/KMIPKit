@@ -1154,7 +1154,7 @@ pub unsafe extern "C" fn kmip_verdict_fill(
             "the request hook gave back a message that could not be read".to_string(),
         );
         // SAFETY: the caller's promise: `len` bytes at `message`.
-        let bytes = unsafe { (kmip_bytes { data: message, len }).read() }
+        let bytes = unsafe { (kmip_bytes { data: message, len }).read() }?
             .map(Zeroizing::new)
             .ok_or_else(|| Failure::argument("message is required"))?;
         // Why, and what the failure knows of it as values.
@@ -1983,7 +1983,7 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     for path in unsafe { memory::texts(&options.ca_files) }.map_err(|f| f.at("ca_files"))? {
         tls = tls.ca_file(path);
     }
-    if let Some(pem) = bytes(options.ca_pem) {
+    if let Some(pem) = bytes(options.ca_pem).map_err(|f| f.at("ca_pem"))? {
         tls = tls.ca_pem(pem);
     }
     match (text(options.certificate_file)?, text(options.key_file)?) {
@@ -1995,14 +1995,17 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
             ));
         }
     }
-    match (bytes(options.certificate_pem), secret(options.key_pem)) {
+    match (
+        bytes(options.certificate_pem).map_err(|f| f.at("certificate_pem"))?,
+        secret(options.key_pem).map_err(|f| f.at("key_pem"))?,
+    ) {
         (Some(certificate), Some(mut key)) => {
             tls = tls.identity_pem(certificate, std::mem::take(&mut *key));
         }
         (None, None) => {}
         _ => return Err(Failure::argument("certificate_pem and key_pem go together")),
     }
-    if let Some(mut archive) = secret(options.pkcs12) {
+    if let Some(mut archive) = secret(options.pkcs12).map_err(|f| f.at("pkcs12"))? {
         let password = text(options.pkcs12_password)?.unwrap_or_default();
         tls = tls.identity_pkcs12(std::mem::take(&mut *archive), password);
     }
@@ -2033,7 +2036,7 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     if let Some(path) = text(options.crl_file)? {
         tls = tls.crl_file(path);
     }
-    if let Some(pem) = bytes(options.crl_pem) {
+    if let Some(pem) = bytes(options.crl_pem).map_err(|f| f.at("crl_pem"))? {
         tls = tls.crl_pem(pem);
     }
     if options.disable_tls_session_reuse {
@@ -2764,11 +2767,15 @@ pub(crate) type Answered = Result<Zeroizing<Vec<u8>>, usize>;
 /// # Safety
 /// `data` is null or points to `len` readable bytes.
 pub(crate) unsafe fn answered(data: *const u8, len: usize, most: usize) -> Option<Answered> {
-    if !data.is_null() && len > most {
+    if data.is_null() {
+        return None;
+    }
+    if len > most {
         return Some(Err(len));
     }
     // SAFETY: the caller's promise.
-    unsafe { (kmip_bytes { data, len }).secret() }.map(Ok)
+    let answer = unsafe { (kmip_bytes { data, len }).secret() };
+    answer.ok().flatten().map(Ok)
 }
 
 /// Gives the answer: one whole message, in TTLV or in the encoding the
@@ -3517,7 +3524,7 @@ pub unsafe extern "C" fn kmip_vendor_value(
             return 0;
         };
         vendor(product)
-            .and_then(|vendor| vendor.value_named(tag, &name))
+            .and_then(|vendor| vendor.value_of_named(tag, &name))
             .map_or(0, |entry| entry.value)
     })
 }

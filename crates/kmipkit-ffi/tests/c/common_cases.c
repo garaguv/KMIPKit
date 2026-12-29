@@ -988,7 +988,7 @@ static void common_unread_answer_says_its_encoding(void)
         CHECK(kmip_send_with(client, KMIP_OPERATION_DISCOVER_VERSIONS, &request, &call, &response,
                              &error) == KMIP_STATUS_INVALID_RESPONSE);
         CHECK(kmip_error_has_unread_answer(error));
-        CHECK(kmip_error_unread_answer_encoding(error) == KMIP_ENCODING_JSON);
+        CHECK(kmip_error_unread_encoding(error) == KMIP_ENCODING_JSON);
         CHECK((kmip_error_unread_answer(error).data != NULL) == (kept == 1));
         kmip_error_free(error);
         kmip_response_free(&response);

@@ -466,7 +466,10 @@ fn what_the_procedure_makes_of_a_failure_is_its_own_error() {
     let Err(StepsError::Key(why)) = done else {
         panic!("{done:?}")
     };
-    assert!(matches!(why, KeyError::Client(Error::Refused(_))), "{why}");
+    assert!(
+        matches!(why, KeyError::Client(Error::LaterRequest(_))),
+        "{why}"
+    );
     assert!(why.to_string().contains("take that link away"), "{why}");
     assert_eq!(why.to_string(), own.to_string());
 }

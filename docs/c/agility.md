@@ -392,7 +392,8 @@ pass as it is. The `fields` of a request may have a plaintext: do not log them.
 Give it every failure: once the server made a key it does not end the
 procedure, and the identifier of the new key is not lost. Before that, a
 request with no answer ends it: `kmip_agility_steps_next` fails with
-`KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has.
+`KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has. If the task had sent others
+before, `kmip_error_set_later_request` makes it say so (from 1.6.0 on).
 
 To cancel the procedure, cancel the request under way (`kmip_async_pool_cancel`), and give
 its error to the steps as any other failure: with no new key, the procedure ends there; with

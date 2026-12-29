@@ -39,7 +39,7 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   has. A key whose server does not say it is rotated as before.
 - Breaking: `Guard::reencrypt` decrypts data only of the key in use, or of one it replaced as the
   links of the server say, up to 64 back, and with a tag of 12 bytes at least that the server
-  checks. Other data is refused, with `Error::Refused`, and no *Decrypt* is sent: give its key, with
+  checks. Other data is refused, with an error of the kind `Refused`, and no *Decrypt* is sent: give its key, with
   the *Cryptographic Parameters* of its data, in `old_keys`
   ([the page](../../docs/agility.md#re-encrypting-what-the-old-key-encrypted)).
 - Breaking: re-encrypting in the modes OFB and CFB needs the IV in the server's answer, as in CTR: ask
@@ -51,6 +51,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   65,536 recipes times rules, and so do all those in force together, and its name has 1,024 bytes
   at most; an inventory, or a list of certificates, has 256 MiB of text at most; a certificate with
   more than 64 names is not renewed.
+- Breaking: what a rotation, a migration, a re-encryption, a renewal, a dual signature, an inventory or
+  `Guard::key` refuses once it has asked the server something is an `Error::LaterRequest`, with the
+  error of before inside, also when a `KeyError` other than `Client` is made an `Error`.
+  `Error::nothing_was_sent` is false for it; it was true. `kind` answers as before, and a `match` on the
+  variant looks at `cause()`.
 - The file of serials of a store and the journal of a central server have the highest serial of
   each key that signed a policy, and only those of the keys trusted now count: once a key is not
   trusted, its serials do not decide which versions of the others are taken, and they count again

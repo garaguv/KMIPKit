@@ -117,7 +117,7 @@ The document of each with `--json` ([what is promised of it](../cli.md#json)).
 | Command | Shape |
 |---|---|
 | `config check` | `{"ok": bool, "settings": {"host": {"value", "from": "flag"/"variable"/"file"}, ...}, "tls": {"version", "cipher_suite", "group"} (from 1.5.0 on), "server": (as info), "error": {"kind", "message", "hint"}}`; `tls` and `server` null with `--offline` |
-| `info` | `{"versions": ["2.1", ...], "version": "2.1", "vendor", "server_name", "product_name", "server_version", "operations": [...], "object_types": [...], "profile": "Cosmian KMS 5.30.0" or null, "profile_exact": bool, "all": with `--all`, an object with each thing said, by its name in KMIP (a list if it is said several times), "not_answered": with `--all`, the functions of *Query* without an answer}`; the last two, from 1.6.0 on, null without `--all` |
+| `info` | ``{"versions": ["2.1", ...], "version": "2.1", "vendor", "server_name", "product_name", "server_version", "operations": [...], "object_types": [...], "profile": "Cosmian KMS 5.30.0" or null, "profile_exact": bool, "all": with `--all`, an object with each thing said, by its name in KMIP (a list if it is said several times), "not_answered": with `--all`, the functions of Query without an answer}``; the last two, from 1.6.0 on, null without `--all` |
 | `server ping` | `{"answers": true, "version", "milliseconds"}` |
 | `server log` | `{"logged": the message}` |
 | `fips-state` | `{"in_use", "openssl_version", "fips_by_default", "provider_loaded", "provider_name", "provider_version"}`; the last two null when it is not loaded |

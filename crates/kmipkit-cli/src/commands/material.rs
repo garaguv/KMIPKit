@@ -383,10 +383,29 @@ pub fn wrapping_data(with: KeyInformation) -> KeyWrappingData {
     }
 }
 
-/// The bytes of an object that was asked for wrapped with the key `with`: an
+/// Whether the server says that it wrapped in another way than it was asked.
+fn otherwise(asked: &CryptographicParameters, used: &CryptographicParameters) -> bool {
+    fn other<T: PartialEq>(asked: Option<T>, used: Option<T>) -> bool {
+        asked.zip(used).is_some_and(|(asked, used)| asked != used)
+    }
+    other(asked.cryptographic_algorithm, used.cryptographic_algorithm)
+        || other(asked.block_cipher_mode, used.block_cipher_mode)
+        || other(asked.padding_method, used.padding_method)
+        || other(asked.hashing_algorithm, used.hashing_algorithm)
+        || other(asked.mask_generator, used.mask_generator)
+        || other(
+            asked.mask_generator_hashing_algorithm,
+            used.mask_generator_hashing_algorithm,
+        )
+}
+
+/// The bytes of an object that was asked for wrapped as `with` says: an
 /// error if the server did something else, for nobody would find out until the
 /// key is needed.
-pub fn wrapped_bytes<'a>(object: &'a ManagedObject, with: &str) -> Result<&'a [u8], Failure> {
+pub fn wrapped_bytes<'a>(
+    object: &'a ManagedObject,
+    with: &KeyInformation,
+) -> Result<&'a [u8], Failure> {
     let wrong = |why: &str| {
         Err(Failure::Other(
             format!("{why}. Nothing is written"),
@@ -409,10 +428,31 @@ pub fn wrapped_bytes<'a>(object: &'a ManagedObject, with: &str) -> Result<&'a [u
         return wrong("the server does not say that it wrapped the key alone (No Encoding)");
     }
     let used = how.encryption_key_information.as_ref();
-    if used.is_none_or(|used| used.unique_identifier.to_string() != with) {
+    let id = with.unique_identifier.to_string();
+    let Some(used) = used.filter(|used| used.unique_identifier.to_string() == id) else {
         return wrong("the server does not say that it wrapped it with that key");
+    };
+    let both = (with.cryptographic_parameters.as_ref()).zip(used.cryptographic_parameters.as_ref());
+    if both.is_some_and(|(asked, used)| otherwise(asked, used)) {
+        return wrong("the server says that it wrapped it in another way");
     }
     Ok(bytes)
+}
+
+/// Refuses a key that is not in the format that was asked for: whoever reads the
+/// file would take it for another thing.
+pub fn in_format(object: &ManagedObject, wanted: Option<KeyFormatType>) -> Result<(), Failure> {
+    let its = object.key_block().map(|block| block.key_format_type);
+    match its.zip(wanted) {
+        Some((its, wanted)) if its != wanted => Err(Failure::Other(
+            format!(
+                "the server gave the key as {its}, and not as {}. Nothing is written",
+                wanted.name()
+            ),
+            Some("without --key-format it is written as the server has it".into()),
+        )),
+        _ => Ok(()),
+    }
 }
 
 // --- What a file is written with -------------------------------------------
@@ -466,4 +506,48 @@ pub fn pem(object: &ManagedObject, der: &[u8]) -> Option<Secret<String>> {
     }
     text.push_str(&format!("-----END {label}-----\n"));
     Some(Secret::new(text))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn asked() -> KeyInformation {
+        KeyInformation {
+            unique_identifier: "kek".into(),
+            cryptographic_parameters: Some(
+                CryptographicParameters::new().block_cipher_mode(BlockCipherMode::NISTKeyWrap),
+            ),
+        }
+    }
+
+    fn given(used: Option<KeyInformation>) -> ManagedObject {
+        let mut block = KeyBlock::new(KeyFormatType::Raw, Vec::new());
+        block.key_value = Some(KeyValue::Wrapped(vec![1; 24].into()));
+        block.key_wrapping_data = used.map(wrapping_data);
+        ManagedObject::SymmetricKey(block)
+    }
+
+    #[test]
+    fn a_key_wrapped_in_another_way_is_refused() {
+        assert!(wrapped_bytes(&given(Some(asked())), &asked()).is_ok());
+        // Nor does KMIP have the server say how.
+        let mut silent = asked();
+        silent.cryptographic_parameters = None;
+        assert!(wrapped_bytes(&given(Some(silent)), &asked()).is_ok());
+        let mut other = asked();
+        other.cryptographic_parameters = Some(
+            CryptographicParameters::new().block_cipher_mode(BlockCipherMode::AESKeyWrapPadding),
+        );
+        assert!(wrapped_bytes(&given(Some(other)), &asked()).is_err());
+        assert!(wrapped_bytes(&given(None), &asked()).is_err());
+    }
+
+    #[test]
+    fn a_key_in_another_format_is_refused() {
+        let key = |format| ManagedObject::PrivateKey(KeyBlock::new(format, vec![1]));
+        assert!(in_format(&key(KeyFormatType::Pkcs8), Some(KeyFormatType::Pkcs8)).is_ok());
+        assert!(in_format(&key(KeyFormatType::Pkcs1), None).is_ok());
+        assert!(in_format(&key(KeyFormatType::Pkcs1), Some(KeyFormatType::Pkcs8)).is_err());
+    }
 }

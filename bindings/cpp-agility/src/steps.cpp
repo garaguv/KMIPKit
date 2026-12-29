@@ -25,6 +25,7 @@ struct Failure {
     std::exception_ptr thrown{};
     std::string message{};
     bool connection_lost{false};
+    bool nothing_was_sent{false};
     /// What ends at once what makes no key, and is not taken by the library for a key that cannot
     /// be read: `thrown` if it is of the machine, a stop or not a std::exception.
     std::exception_ptr serious{};
@@ -38,10 +39,12 @@ Failure current_failure() {
     } catch (const CancelledError& why) {
         failure.message = why.what();
         failure.connection_lost = true; // nor is anything else asked once it is stopped
+        failure.nothing_was_sent = why.nothing_was_sent();
         failure.serious = failure.thrown;
     } catch (const kmipkit::Error& why) {
         failure.message = why.what();
         failure.connection_lost = why.is_connection_failure();
+        failure.nothing_was_sent = why.nothing_was_sent();
     } catch (const std::bad_alloc& why) {
         failure.message = why.what();
         failure.serious = failure.thrown;
@@ -53,6 +56,16 @@ Failure current_failure() {
     }
     std::erase(failure.message, '\0');
     return failure;
+}
+
+/// `thrown`, a kmipkit::Error, which no longer says that nothing was sent.
+std::exception_ptr later(const std::exception_ptr& thrown) {
+    try {
+        std::rethrow_exception(thrown);
+    } catch (kmipkit::Error& why) {
+        kmipkit::detail::set_later_request(why);
+        return std::current_exception();
+    }
 }
 
 /// The answer of a request, or why there is none.
@@ -194,6 +207,14 @@ public:
                 failure_ = *failure;
             }
         }
+        if (!failure_.nothing_was_sent) {
+            sent_ = true;
+        } else if (sent_) {
+            failure_.thrown = later(failure_.thrown);
+            if (failure_.serious != nullptr) {
+                failure_.serious = failure_.thrown;
+            }
+        }
         if (stop && failure_.thrown != nullptr && failure_.serious == nullptr) {
             kmipkit::Error::Fields why;
             why.kind = static_cast<ErrorKind>(KMIP_STATUS_CANCELLED);
@@ -211,6 +232,8 @@ public:
 private:
     Owned<kmip_agility_steps, kmip_agility_steps_free> steps_{nullptr};
     bool makes_;
+    /// Whether the server may have a request of the task.
+    bool sent_{false};
     Failure failure_{};
     std::exception_ptr stopped_{};
 };

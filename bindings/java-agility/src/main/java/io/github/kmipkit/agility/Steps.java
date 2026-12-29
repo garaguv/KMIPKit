@@ -275,6 +275,8 @@ final class Steps {
         private final boolean makes;
         private final Runnable last;
         private Throwable failure;
+        /** Whether the server may have a request of the task. */
+        private boolean sent;
         /** What it ends with if the library takes the failure for less than it is. */
         private Throwable stopped;
         /** Set by {@code end}: the steps are freed, and nothing more is asked of them. */
@@ -393,6 +395,11 @@ final class Steps {
             for (Answer answer : answers) {
                 Steps.tell(steps, answer.payload(), answer.failure());
                 failure = failure == null ? answer.failure() : failure;
+            }
+            if (!(failure instanceof KmipException why && why.nothingWasSent())) {
+                sent = true;
+            } else if (sent) {
+                why.setLaterRequest();
             }
             Throwable serious = null;
             if (failure instanceof Error || failure instanceof CancellationException) {

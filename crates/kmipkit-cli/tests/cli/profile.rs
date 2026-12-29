@@ -114,6 +114,8 @@ fn the_probe_measures_with_the_connection_of_kmipkit() {
         "2.1",
         "--transport",
         "ttlv-tls",
+        "--disable-tls-session-reuse",
+        "true",
         "--dry-run",
         "--",
         "--out",
@@ -140,6 +142,25 @@ fn the_probe_measures_with_the_connection_of_kmipkit() {
     let state = lab.server.state.lock().unwrap();
     assert!(!state.received.is_empty() && state.stored() == 0);
     drop(state);
+
+    let ran = lab.run(&["probe", "--disable-tls-session-reuse", "maybe"]);
+    assert!(
+        ran.code == 2 && ran.err.contains("true or false"),
+        "{}",
+        ran.err
+    );
+    // No password in the command line, not even for the probe.
+    for option in ["password", "device-password", "pkcs12-password"] {
+        for given in [
+            &[&*format!("--{option}=hunter2")][..],
+            &[&*format!("--{option}"), "hunter2"],
+        ] {
+            let ran = lab.run(&[&["probe", "--", "--username", "ana"], given].concat());
+            assert_eq!(ran.code, 2, "{given:?}: {}", ran.out);
+            assert!(ran.err.contains("never an option"), "{}", ran.err);
+            assert!(!ran.err.contains("hunter2"));
+        }
+    }
 
     let help = lab.bare(&["probe", "--", "--help"], &[]);
     assert_eq!(help.code, 0, "{}", help.err);

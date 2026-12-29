@@ -291,12 +291,15 @@ pub(crate) unsafe fn lent<'a>(
     len: usize,
     name: &str,
 ) -> Result<&'a [u8], Failure> {
-    if len == 0 {
-        return Ok(&[]);
+    let bytes = kmip_bytes { data, len };
+    match len {
+        0 => Ok(&[]),
+        _ if data.is_null() => Err(Failure::argument(format!("{name} is required"))),
+        // SAFETY: the caller's promise.
+        _ => Ok(unsafe { bytes.lent() }
+            .map_err(|failure| failure.at(name))?
+            .unwrap_or_default()),
     }
-    // SAFETY: the caller's promise.
-    unsafe { kmip_bytes { data, len }.lent() }
-        .ok_or_else(|| Failure::argument(format!("{name} is required")))
 }
 
 /// Seals the `data_len` bytes of `data`, bound to the `context_len` bytes

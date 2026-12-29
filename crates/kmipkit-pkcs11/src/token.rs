@@ -1,21 +1,21 @@
 //! A token: a KMIP server, and the objects of it that PKCS#11 has a form for.
 
-use std::collections::HashMap;
-use std::io;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
+use std::{fmt, io};
 
 use cryptoki_sys::*;
-use kmipkit::Error;
 use kmipkit::client::{ClientBuilder, ErrorKind, Pool, PooledClient, UnreadableAttributes};
-use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::attributes::{Attribute as Kmip, Link, Name};
 use kmipkit::protocol::objects::{KeyMaterial, KeyValue, ManagedObject};
+use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, Enumeration, KeyFormatType, LinkType, Mask,
     ObjectType, RecommendedCurve, ResultReason, State, Tag,
 };
 use kmipkit::transport;
+use kmipkit::{Error, Version};
 use openssl::asn1::Asn1Object;
 use openssl::bn::{BigNum, BigNumContext, BigNumRef};
 use openssl::ec::{EcGroup, EcKey, EcPoint, PointConversionForm};
@@ -49,8 +49,8 @@ const CLASSES: [CK_OBJECT_CLASS; 4] = [
 
 /// An object of the KMS, as it was when it was first seen.
 pub struct Object {
-    /// Its *Unique Identifier*.
-    pub uid: String,
+    /// Its *Unique Identifier*, of the kind the server gives it.
+    pub uid: Identifier,
     pub class: CK_OBJECT_CLASS,
     pub kind: Kind,
     /// The *Unique Identifier* of the private key of a pair, for the three
@@ -97,15 +97,17 @@ type Label = (CK_OBJECT_CLASS, String);
 /// The identifiers of what has each label, and when they were asked for.
 #[derive(Default)]
 struct Labels {
-    all: HashMap<Label, (Instant, Vec<String>)>,
+    all: HashMap<Label, (Instant, Vec<Identifier>)>,
     /// What they take ([`Labels::taken`]).
     bytes: usize,
 }
 
 impl Labels {
-    fn taken(label: &Label, uids: &[String]) -> usize {
-        let uids = uids.iter().map(|uid| size_of::<String>() + uid.len());
-        size_of::<(Label, Instant, Vec<String>)>() + label.1.len() + uids.sum::<usize>()
+    fn taken(label: &Label, uids: &[Identifier]) -> usize {
+        let uids = uids
+            .iter()
+            .map(|uid| size_of::<Identifier>() + text(uid).len());
+        size_of::<(Label, Instant, Vec<Identifier>)>() + label.1.len() + uids.sum::<usize>()
     }
 
     fn forget(&mut self, label: &Label) {
@@ -117,7 +119,13 @@ impl Labels {
     /// Remembers what a label has, in `most` bytes with the others. If it does not
     /// fit, those asked for longer than `limit` ago are forgotten and, if that is not
     /// enough, all of them: the KMS is asked again.
-    fn keep(&mut self, label: Label, found: (Instant, Vec<String>), limit: Duration, most: usize) {
+    fn keep(
+        &mut self,
+        label: Label,
+        found: (Instant, Vec<Identifier>),
+        limit: Duration,
+        most: usize,
+    ) {
         self.forget(&label);
         let bytes = Labels::taken(&label, &found.1);
         if self.bytes + bytes > most {
@@ -152,6 +160,7 @@ struct Access {
 #[derive(Default)]
 struct Objects {
     all: Vec<Arc<Object>>,
+    /// By the text of its identifier.
     places: HashMap<String, usize>,
     /// What they take ([`Object::bytes`]).
     bytes: usize,
@@ -161,7 +170,7 @@ impl Objects {
     /// Keeps an object, in the place of the one there was with its identifier, if it
     /// fits in `most` bytes with the others: its handle.
     fn keep(&mut self, object: Arc<Object>, most: usize) -> Rv<CK_OBJECT_HANDLE> {
-        let place = self.places.get(&object.uid).copied();
+        let place = self.places.get(text(&object.uid)).copied();
         let before = place.map_or(0, |place| self.all[place].bytes());
         let bytes = self.bytes - before + object.bytes();
         if bytes > most {
@@ -172,7 +181,7 @@ impl Objects {
         match self.all.get_mut(place) {
             Some(old) => *old = object,
             None => {
-                self.places.insert(object.uid.clone(), place);
+                self.places.insert(object.uid.to_string(), place);
                 self.all.push(object);
             }
         }
@@ -318,6 +327,7 @@ impl Token {
         let object = self.object(handle).ok_or(CKR_KEY_HANDLE_INVALID)?;
         // Not of a list: each of its requests has its own limit.
         let mut search = Search::new(self, Duration::MAX)?;
+        search.one = true;
         let read = search.read(object.class, &object.uid)?;
         read.map(Arc::new).ok_or(CKR_KEY_HANDLE_INVALID)
     }
@@ -366,7 +376,11 @@ impl Token {
                 }
             }
         }
-        Ok(found)
+        // What it waited for a connection counts, though it asked nothing over it.
+        match search.time() {
+            Ok(_) => Ok(found),
+            Err(_) => Err(search.ended(CKR_DEVICE_ERROR)),
+        }
     }
 }
 
@@ -379,6 +393,8 @@ struct Search<'a> {
     /// When it began, before it had a connection, and how long it may take.
     began: Instant,
     most: Duration,
+    /// Whether it is of one object, whose error is that of the search.
+    one: bool,
 }
 
 type Found = (CK_OBJECT_HANDLE, Arc<Object>);
@@ -391,6 +407,7 @@ impl Search<'_> {
             most,
             client: token.client()?,
             privates: None,
+            one: false,
         })
     }
 
@@ -427,30 +444,46 @@ impl Search<'_> {
         label: Option<&str>,
         id: Option<&str>,
     ) -> Rv<Vec<Found>> {
-        let uids = match (class, id) {
-            // The identifier of the object itself.
-            (CKO_PRIVATE_KEY | CKO_SECRET_KEY, Some(id)) => vec![id.to_string()],
-            // That of its private key, or its own.
-            (CKO_PUBLIC_KEY, Some(id)) => {
-                let read = self.attributes(id);
-                let half = self.unless_lost(id, read)?.and_then(|read| read.public);
-                vec![half.unwrap_or_else(|| id.to_string())]
+        // With a label too, it is the server that says which objects have it now: one
+        // that is remembered may have lost it.
+        if let (None, Some(id), true) = (label, id, class != CKO_CERTIFICATE) {
+            let known = self.token.known(id).map(|(_, known)| known.uid.clone());
+            // A program gives the text alone, and KMIP 3.0 has two kinds.
+            let unsaid = known.is_none() && self.client.version() == Version::V3_0;
+            let mut found = self.with_id(class, &known.unwrap_or_else(|| id.into()))?;
+            if found.is_none() && unsaid {
+                found = self.with_id(class, &Identifier::Reference(id.into()))?;
             }
-            _ => self.with_label(class, label)?,
-        };
+            return Ok(found.into_iter().collect());
+        }
         let mut all = Vec::new();
-        for uid in uids {
+        for uid in self.with_label(class, label)? {
             all.extend(self.object(class, &uid, label)?);
         }
         Ok(all)
     }
 
+    /// The key of a class whose `CKA_ID` is `id`: its own identifier or, for a public
+    /// key, that of its private one.
+    fn with_id(&mut self, class: CK_OBJECT_CLASS, id: &Identifier) -> Rv<Option<Found>> {
+        let mut half = None;
+        if class == CKO_PUBLIC_KEY {
+            let read = self.attributes(id);
+            half = self.unless_lost(id, read)?.and_then(|read| read.public);
+        }
+        self.object(class, half.as_ref().unwrap_or(id), None)
+    }
+
     /// What one object of many answers: an answer of the server that is an
-    /// error is of that object, and leaves it out. Any other is of all.
-    fn unless_lost<T>(&self, uid: &str, answer: Result<T, Error>) -> Rv<Option<T>> {
+    /// error is of that object, and leaves it out. Any other is of all, and so
+    /// is every one of a search of one object.
+    fn unless_lost<T>(&self, uid: &Identifier, answer: Result<T, Error>) -> Rv<Option<T>> {
         match answer {
             Ok(answer) => Ok(Some(answer)),
-            Err(why) if matches!(why.kind(), ErrorKind::Server | ErrorKind::InvalidResponse) => {
+            Err(why)
+                if !self.one
+                    && matches!(why.kind(), ErrorKind::Server | ErrorKind::InvalidResponse) =>
+            {
                 log::warn!("{uid} is left out: {why}");
                 Ok(None)
             }
@@ -460,7 +493,7 @@ impl Search<'_> {
 
     /// [`Search::locate`], or what it gave for that label if it is remembered
     /// still. That no object has it is not: one may be made at any time.
-    fn with_label(&mut self, class: CK_OBJECT_CLASS, label: Option<&str>) -> Rv<Vec<String>> {
+    fn with_label(&mut self, class: CK_OBJECT_CLASS, label: Option<&str>) -> Rv<Vec<Identifier>> {
         let (Some(label), Some(limit)) = (label, self.token.remember_labels) else {
             return self.locate(class, label);
         };
@@ -483,7 +516,7 @@ impl Search<'_> {
 
     /// The identifiers of the objects of a class, with a name if it is given,
     /// however many the server gives at a time.
-    fn locate(&mut self, class: CK_OBJECT_CLASS, label: Option<&str>) -> Rv<Vec<String>> {
+    fn locate(&mut self, class: CK_OBJECT_CLASS, label: Option<&str>) -> Rv<Vec<Identifier>> {
         let kind = match class {
             CKO_PRIVATE_KEY => ObjectType::PrivateKey,
             CKO_PUBLIC_KEY => ObjectType::PublicKey,
@@ -505,8 +538,7 @@ impl Search<'_> {
                 call = call.offset_items(i32::try_from(received).unwrap_or(i32::MAX));
             }
             let answer = call.send().map_err(failed)?;
-            let uids = answer.unique_identifiers.iter().map(ToString::to_string);
-            Ok((uids.collect(), answer.located_items))
+            Ok((answer.unique_identifiers, answer.located_items))
         })
     }
 
@@ -516,10 +548,10 @@ impl Search<'_> {
     fn object(
         &mut self,
         class: CK_OBJECT_CLASS,
-        uid: &str,
+        uid: &Identifier,
         label: Option<&str>,
     ) -> Rv<Option<Found>> {
-        if let Some((handle, object)) = self.token.known(uid)
+        if let Some((handle, object)) = self.token.known(text(uid))
             && label.is_none_or(|label| object.names.iter().any(|name| name == label))
         {
             return Ok((object.class == class).then_some((handle, object)));
@@ -537,13 +569,13 @@ impl Search<'_> {
         Ok(Some((handle, object)))
     }
 
-    fn read(&mut self, class: CK_OBJECT_CLASS, uid: &str) -> Rv<Option<Object>> {
+    fn read(&mut self, class: CK_OBJECT_CLASS, uid: &Identifier) -> Rv<Option<Object>> {
         let read = self.attributes(uid);
         let read = self.unless_lost(uid, read)?;
         let Some(read) = read.filter(|read| read.class == Some(class)) else {
             return Ok(None);
         };
-        let mut id = uid.to_string();
+        let mut id = uid.clone();
         let kind = match class {
             CKO_SECRET_KEY => match (read.algorithm, read.length) {
                 (Some(CryptographicAlgorithm::Aes), Some(bits @ (128 | 192 | 256))) => {
@@ -590,10 +622,10 @@ impl Search<'_> {
             return Ok(None);
         };
         Ok(Some(Object {
-            uid: uid.to_string(),
+            uid: uid.clone(),
             class,
             kind,
-            id,
+            id: id.to_string(),
             active: usable && read.state.is_none_or(|state| state == State::Active),
             usable,
             names: read.names,
@@ -605,7 +637,7 @@ impl Search<'_> {
 
     /// The private key of a certificate: that of its links or, since many
     /// certificates are registered without them, the one with its public key.
-    fn private_of(&mut self, read: &Read, certificate: &X509) -> Rv<Option<String>> {
+    fn private_of(&mut self, read: &Read, certificate: &X509) -> Rv<Option<Identifier>> {
         if read.private.is_some() {
             return Ok(read.private.clone());
         }
@@ -634,8 +666,8 @@ impl Search<'_> {
     }
 
     /// The public key `uid`, of a kind the module has.
-    fn public(&mut self, uid: &str) -> Result<Option<Kind>, Error> {
-        if let Some((_, known)) = self.token.known(uid) {
+    fn public(&mut self, uid: &Identifier) -> Result<Option<Kind>, Error> {
+        if let Some((_, known)) = self.token.known(text(uid)) {
             match &known.kind {
                 Kind::Rsa(key) => return Ok(Some(Kind::Rsa(key.clone()))),
                 Kind::Ec(key, curve) => return Ok(Some(Kind::Ec(key.clone(), *curve))),
@@ -673,7 +705,7 @@ impl Search<'_> {
         }))
     }
 
-    fn attributes(&mut self, uid: &str) -> Result<Read, Error> {
+    fn attributes(&mut self, uid: &Identifier) -> Result<Read, Error> {
         let version = self.client.version();
         let time = self.time()?;
         let mut call = self.client.get_attributes(uid).timeout(Some(time));
@@ -718,7 +750,7 @@ impl Search<'_> {
         }
         for attribute in answer.attributes {
             if let Some(link) = attribute.as_link() {
-                let to = Some(link.linked_object.to_string());
+                let to = linked(link.linked_object, uid);
                 match link.link_type.known() {
                     Some(LinkType::PrivateKeyLink) => read.private = to,
                     Some(LinkType::PublicKeyLink) => read.public = to,
@@ -750,23 +782,70 @@ impl Search<'_> {
     }
 }
 
+/// The text of an identifier of an object; empty if it is of nothing.
+fn text(uid: &Identifier) -> &str {
+    match uid {
+        Identifier::Id(uid) | Identifier::Reference(uid) => uid,
+        _ => "",
+    }
+}
+
+/// The object that a link of `of` leads to, as a request names it. KMIP 3.0 writes
+/// every link as a *Reference*, whichever kind the server takes: that of `of`, which
+/// it took. None if it is said by its *Name*, which this does not follow.
+fn linked(to: Identifier, of: &Identifier) -> Option<Identifier> {
+    match (to, of) {
+        (Identifier::Id(to) | Identifier::Reference(to), Identifier::Reference(_)) => {
+            Some(Identifier::Reference(to))
+        }
+        (Identifier::Id(to) | Identifier::Reference(to), _) => Some(Identifier::Id(to)),
+        (to, _) => {
+            log::warn!("a link of {of} to {to} is not followed: it is not the identifier of it");
+            None
+        }
+    }
+}
+
 /// The identifiers of every page. `page` is as in [`every_page`].
-fn every_one(mut page: impl FnMut(usize) -> Rv<(Vec<String>, Option<i32>)>) -> Rv<Vec<String>> {
+fn every_one(
+    mut page: impl FnMut(usize) -> Rv<(Vec<Identifier>, Option<i32>)>,
+) -> Rv<Vec<Identifier>> {
     let mut bytes = 0;
+    let mut references = HashSet::new();
     let (all, more) = every_page(MOST, |received| {
         let (uids, located) = page(received)?;
-        bytes += uids.iter().map(String::len).sum::<usize>();
+        let mut texts = Vec::with_capacity(uids.len());
+        for uid in uids {
+            texts.push(match uid {
+                Identifier::Id(uid) => uid,
+                Identifier::Reference(uid) => {
+                    references.insert(uid.clone());
+                    uid
+                }
+                other => {
+                    log::error!(
+                        "the KMS lists {other:?}, which is not the identifier of an object"
+                    );
+                    return Err(CKR_DEVICE_ERROR);
+                }
+            });
+        }
+        bytes += texts.iter().map(String::len).sum::<usize>();
         if bytes > MOST_LISTED {
             log::error!("the KMS lists identifiers of more than {MOST_LISTED} bytes in all");
             return Err(CKR_DEVICE_ERROR);
         }
-        Ok((uids, located))
+        Ok((texts, located))
     })?;
     if more == Some(true) && all.len() == MOST {
         log::error!("the KMS lists more than {MOST} objects of a class, and does not end");
         return Err(CKR_DEVICE_ERROR);
     }
-    Ok(all)
+    let of_kind = |uid| match references.contains(&uid) {
+        true => Identifier::Reference(uid),
+        false => Identifier::Id(uid),
+    };
+    Ok(all.into_iter().map(of_kind).collect())
 }
 
 /// The attributes of an object, as the server says them.
@@ -783,8 +862,8 @@ struct Read {
     always_sensitive: bool,
     never_extractable: bool,
     /// The other half of the pair.
-    private: Option<String>,
-    public: Option<String>,
+    private: Option<Identifier>,
+    public: Option<Identifier>,
 }
 
 impl Read {
@@ -836,7 +915,7 @@ fn public_key(material: &KeyMaterial) -> Option<PKey<Public>> {
 
 /// The size of an [`Object`] where it is largest. A `CK_ULONG` has half the bytes on
 /// Windows: a token holds as many there, and reads them in the time that a search has.
-const OWN_SIZE: usize = 112;
+const OWN_SIZE: usize = 120;
 
 impl Object {
     /// The memory it takes, more or less: what the server chooses the length of, and
@@ -852,7 +931,7 @@ impl Object {
             _ => self.size(),
         };
         // The identifier is also in the places.
-        OWN_SIZE + 2 * self.uid.len() + self.id.len() + names + certificate
+        OWN_SIZE + 2 * text(&self.uid).len() + self.id.len() + names + certificate
     }
 
     /// The length of a signature: that of the modulus, or of `r` and `s`.
@@ -1043,7 +1122,7 @@ fn refused_to_know(why: &Error) -> bool {
 
 /// The number of PKCS#11 for an error of the library or of the server, which
 /// goes to the logs: a program is told no more than that number.
-pub fn failed(what: &str, whom: &str, why: &Error) -> CK_RV {
+pub fn failed(what: &str, whom: impl fmt::Display, why: &Error) -> CK_RV {
     log::error!("{what}, {whom}: {why}");
     match why {
         Error::Server {
@@ -1097,8 +1176,25 @@ mod tests {
 
     #[test]
     fn a_list_without_an_end_is_an_error() {
-        let endless = every_one(|received| Ok((vec![received.to_string()], None)));
+        let endless = every_one(|received| Ok((vec![received.to_string().into()], None)));
         assert_eq!(endless, Err(CKR_DEVICE_ERROR));
+    }
+
+    #[test]
+    fn a_list_is_of_identifiers_of_the_kind_they_came() {
+        let id = Identifier::Id("1".into());
+        let reference = Identifier::Reference("2".into());
+        let list = |ids: &[Identifier]| every_one(|_| Ok((ids.to_vec(), Some(ids.len() as i32))));
+        let both = [id.clone(), reference.clone()];
+        assert_eq!(list(&both), Ok(both.to_vec()));
+        for other in [Identifier::Index(1), Identifier::Name("1".into())] {
+            assert_eq!(list(&[id.clone(), other]), Err(CKR_DEVICE_ERROR));
+        }
+        // A link says no kind: it is that of the object that has it.
+        let name = Identifier::Name("2".into());
+        assert_eq!(linked(reference.clone(), &id), Some("2".into()));
+        assert_eq!(linked(reference.clone(), &reference), Some(reference));
+        assert_eq!(linked(name, &id), None);
     }
 
     #[test]
@@ -1106,7 +1202,10 @@ mod tests {
         let mut pages = 0;
         let long = every_one(|received| {
             pages += 1;
-            Ok((vec![format!("{received}{}", "0".repeat(1 << 20))], None))
+            Ok((
+                vec![format!("{received}{}", "0".repeat(1 << 20)).into()],
+                None,
+            ))
         });
         assert_eq!((long, pages), (Err(CKR_DEVICE_ERROR), 64));
     }
@@ -1136,7 +1235,7 @@ mod tests {
     fn what_is_remembered_of_the_labels_has_an_end() {
         let (hour, now) = (Duration::from_secs(3600), Instant::now());
         let label = |name: &str| (CKO_SECRET_KEY, name.to_string());
-        let found = |length: usize| (now, vec!["a".repeat(length)]);
+        let found = |length: usize| (now, vec![Identifier::from("a".repeat(length))]);
         let most = 3 * Labels::taken(&label("1"), &found(1000).1);
         let mut labels = Labels::default();
         let names = |labels: &Labels| {

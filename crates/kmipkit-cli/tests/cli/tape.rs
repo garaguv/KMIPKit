@@ -194,3 +194,16 @@ fn what_is_wrong_of_a_tape_is_wrong_usage() {
     assert_eq!(without.code, 2, "{}", without.err);
     assert!(without.err.contains("--barcode"), "{}", without.err);
 }
+
+/// One that may not be the only one is not said to be the key of the tape.
+#[test]
+fn a_key_of_a_tape_is_the_only_one_or_it_is_an_error() {
+    let lab = Lab::new("tape-incomplete");
+    let create = tape("create-key", &BARCODE);
+    assert_eq!(run(&lab, &create).code, 0);
+    assert_eq!(run(&lab, &tape("find", &[])).code, 0);
+    lab.server.state.lock().unwrap().ignores_offset_items = true;
+    let ran = run(&lab, &tape("find", &[]));
+    assert_eq!((ran.code, ran.out.as_str()), (1, ""), "{}", ran.err);
+    assert!(ran.err.contains("may have more"), "{}", ran.err);
+}

@@ -27,7 +27,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - The connections to a KMS after the first offer the server the TLS session of an earlier one, and the
   handshake is shorter. `disableTlsSessionReuse: true` in a `KmipConnection` makes a whole handshake for
   every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
-- Apply `crds.yaml` again: `KmipConnection` has new fields.
+- A KMS of KMIP 3.0 that names its objects by a *Reference* is given it back so. `status.uniqueIdentifierType` of a
+  `KmipObject` is then `Reference`.
+- Apply `crds.yaml` again: `KmipConnection` and the status of `KmipObject` have new fields.
 
 ### Changed
 
@@ -36,6 +38,13 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - Breaking: a `secretData` that is in the KMS already when it is first seen must have the type and the value of its
   Secret, or the reason is `Mismatch`. If that Secret is not there, the object is taken, and the message says that nobody
   compared them.
+- Breaking: the reason of a `secretData` whose Secret is there and has not its key, or has it empty, is `InvalidSecret`. It was
+  `SecretNotFound`, which is now only of a Secret that is not there.
+- Breaking: a name whose objects the KMS may not give all is not used, and the reason is `Incomplete`: a KMS that gives
+  the same objects again when it is asked for the next ones, and does not say how many there are (*Located Items*). Another
+  object may have the same name.
+- The message of a KMS that refuses a request says the operation, its *Result Reason* and what may fix it, and
+  not what the KMS says in words of its own: it goes to the status, the events and the log.
 - Breaking: `deletionPolicy: Destroy` does not let the resource go while its object is in the KMS and has lost its name: the
   reason is `Renamed`. Destroy the object in the KMS, give it its name back, or set `Retain`.
 - The operator looks at 2 resources of a kind of one namespace at once, and at 8 in all. It was 4 in all.

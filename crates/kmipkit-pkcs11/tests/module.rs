@@ -51,6 +51,10 @@ struct World {
     /// `labels` and `brief`: one whose labels are remembered for an hour by the
     /// first token, and for a second by the other.
     labels: Kms,
+    /// `refers`: one of KMIP 3.0 that names its objects by references.
+    refers: Kms,
+    /// `waiting`: one with one connection, and a second for a search.
+    waiting: Kms,
 }
 
 fn world() -> &'static World {
@@ -68,6 +72,9 @@ fn world() -> &'static World {
             Kms::new("module-known"),
             Kms::new("module-labels"),
         );
+        let (mut refers, waiting) = (Kms::new("module-refers"), Kms::new("module-waiting"));
+        refers.server = fake_servers::serve_references(&refers.certificates);
+        refers.server.state.lock().unwrap().computes = true;
         young.activates = false;
         again.server.state.lock().unwrap().hashes_digests_again = true;
         revoke_the_server(&listed, true);
@@ -102,7 +109,7 @@ fn world() -> &'static World {
         let paged_settings = paged.settings(paged.server.port);
         // Nobody listens on port 1.
         kms.config(&format!(
-            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}  listed:\n{}    crl-file: '{}'\n    groups: secp384r1\n  known:\n{}    key-passphrase-file: '{}'\n    device-serial-number: serial-1\n    device-password-file: '{}'\n    connection: per-request\n  slow:\n{}    pool: 1\n    pool-wait: 1\n    exchange-timeout: 3\n  labels:\n{}    remember-labels: 3600\n  brief:\n{}    remember-labels: 1\n  endless:\n{}    find-timeout: 2\n  stuck:\n{}    find-timeout: 2\n  hurried:\n{paged_settings}    find-timeout: 1\n  patient:\n{paged_settings}    find-timeout: 60\n",
+            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}  listed:\n{}    crl-file: '{}'\n    groups: secp384r1\n  known:\n{}    key-passphrase-file: '{}'\n    device-serial-number: serial-1\n    device-password-file: '{}'\n    connection: per-request\n  slow:\n{}    pool: 1\n    pool-wait: 1\n    exchange-timeout: 3\n  labels:\n{}    remember-labels: 3600\n  brief:\n{}    remember-labels: 1\n  endless:\n{}    find-timeout: 2\n  stuck:\n{}    find-timeout: 2\n  hurried:\n{paged_settings}    find-timeout: 1\n  patient:\n{paged_settings}    find-timeout: 60\n  waiting:\n{}    pool: 1\n    find-timeout: 1\n  refers:\n{}",
             again.settings(again.server.port),
             kms.settings(kms.server.port),
             user.settings(user.server.port),
@@ -121,6 +128,8 @@ fn world() -> &'static World {
             labels.settings(labels.server.port),
             endless.settings(endless.server.port),
             stuck.settings(stuck.server.port),
+            waiting.settings(waiting.server.port),
+            refers.settings(refers.server.port),
         ));
         // SAFETY: every test begins here, and waits until this ends; no other
         // thread reads the environment.
@@ -145,6 +154,8 @@ fn world() -> &'static World {
             listed,
             known,
             labels,
+            refers,
+            waiting,
         }
     })
 }
@@ -255,9 +266,11 @@ fn the_tokens_are_the_servers_of_the_file() {
         ("listed", false),
         ("moody", false),
         ("patient", false),
+        ("refers", false),
         ("slow", false),
         ("stuck", false),
         ("user", true),
+        ("waiting", false),
         ("young", false),
     ];
     assert_eq!(labels, expected.map(|(label, pin)| (label.into(), pin)));
@@ -642,6 +655,9 @@ fn a_public_key_verifies_while_the_kms_lets_it() {
     verify().unwrap();
     client.destroy(id).send().unwrap();
     assert_eq!(code(verify()), RvError::KeyFunctionNotPermitted);
+    // It is there, and the KMS does not say what it lets it do.
+    world.young.server.state.lock().unwrap().refuses = vec![Operation::GetAttributes];
+    assert_eq!(code(verify()), RvError::KeyFunctionNotPermitted);
 }
 
 /// A *State* that cannot be read is not one the KMS does not say: it may be that
@@ -713,6 +729,58 @@ fn what_is_not_there_is_not_found() {
     ] {
         assert_eq!(session.find_objects(&template).unwrap(), [], "{template:?}");
     }
+}
+
+/// The label and the identifier are those of an object now, though it was seen when it
+/// had both.
+#[test]
+fn a_label_that_an_object_lost_does_not_find_it() {
+    let world = world();
+    let id = world.kms.aes("before", 256);
+    let session = world.session("default");
+    let of = |label: &str| {
+        [
+            Attribute::Class(ObjectClass::SECRET_KEY),
+            Attribute::Label(label.as_bytes().to_vec()),
+            Attribute::Id(id.clone().into_bytes()),
+        ]
+    };
+    let found = session.find_objects(&of("before")).unwrap();
+    assert_eq!(found.len(), 1);
+    let name = |name: &str| Kmip::Name(Name::new(name));
+    let mut client = world.kms.client();
+    let renamed = client.modify_attribute(&*id, name("after"));
+    renamed.replacing(name("before")).send().unwrap();
+    assert_eq!(session.find_objects(&of("before")).unwrap(), []);
+    assert_eq!(session.find_objects(&of("after")).unwrap(), found);
+    // Nor is one of another identifier found by its label.
+    world.kms.aes("before", 256);
+    assert_eq!(session.find_objects(&of("before")).unwrap(), []);
+}
+
+/// A server of KMIP 3.0 that names its objects by references takes nothing else back.
+#[test]
+fn an_object_named_by_a_reference() {
+    let world = world();
+    let id = world
+        .refers
+        .pair("signs", CryptographicAlgorithm::Rsa, 2048);
+    world.refers.aes("sealed", 256);
+    // By its identifier alone, before anything says of which kind it is.
+    let id = [Attribute::Id(id.into_bytes())];
+    let session = world.session("refers");
+    assert_eq!(session.find_objects(&id).unwrap().len(), 2);
+    let private = find(&session, ObjectClass::PRIVATE_KEY, "signs");
+    let public = find(&session, ObjectClass::PUBLIC_KEY, "signs-public");
+    let mechanism = Mechanism::Sha256RsaPkcs;
+    let signature = session.sign(&mechanism, private, b"data").unwrap();
+    session
+        .verify(&mechanism, public, b"data", &signature)
+        .unwrap();
+    let key = find(&session, ObjectClass::SECRET_KEY, "sealed");
+    let cipher = Mechanism::AesCbcPad([7; 16]);
+    let sealed = session.encrypt(&cipher, key, b"data").unwrap();
+    assert_eq!(session.decrypt(&cipher, key, &sealed).unwrap(), b"data");
 }
 
 /// With `remember-labels` the KMS is asked once which key has a label, until the
@@ -934,6 +1002,30 @@ fn a_slow_search_ends_well_in_the_time_it_is_given() {
     let found = world.session("patient").find_objects(&[]).unwrap();
     assert_eq!(found.len(), 12);
     assert!(started.elapsed() > Duration::from_secs(2));
+}
+
+/// `find-timeout` counts what a search waits for a connection too, though it then has
+/// what it looks for without a request.
+#[test]
+fn a_search_that_waits_too_long_for_a_connection_ends() {
+    let world = world();
+    let kms = &world.waiting;
+    kms.pair("busy", CryptographicAlgorithm::Rsa, 2048);
+    let id = [Attribute::Id(kms.aes("seen", 256).into_bytes())];
+    let id = [Attribute::Class(ObjectClass::SECRET_KEY), id[0].clone()];
+    let session = world.session("waiting");
+    let public = find(&session, ObjectClass::PUBLIC_KEY, "busy-public");
+    assert_eq!(session.find_objects(&id).unwrap().len(), 1);
+    kms.server.state.lock().unwrap().attributes_take = Duration::from_secs(3);
+    thread::scope(|scope| {
+        // It has the only connection until the KMS answers.
+        scope.spawn(|| {
+            let session = world.session("waiting");
+            let _ = session.verify(&Mechanism::Sha256RsaPkcs, public, b"data", &[0; 256]);
+        });
+        thread::sleep(Duration::from_millis(500));
+        assert_eq!(code(session.find_objects(&id)), RvError::DeviceError);
+    });
 }
 
 /// The settings of TLS reach the connection, and a new list needs no restart.

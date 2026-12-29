@@ -2,7 +2,7 @@
 //! look, closed after it. Nothing here knows of Kubernetes but the
 //! declarations of [`crate::api`], and nothing outlives the call.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::Weak;
 use std::time::{Duration, Instant};
@@ -68,10 +68,11 @@ impl fmt::Display for Failure {
 }
 
 /// An error of the library or of the server: `KmipTls`, `KmipServer`... after
-/// its kind. Its text never quotes a secret (docs/secrets.md).
-/// `AuthenticationFailed`, if the server does not take who the client is: without
-/// the words of the server, which may repeat what it was given. `KmipTimeout`,
-/// if the look has no time left.
+/// its kind. Its text never quotes a secret (docs/secrets.md): of a refusal it
+/// has the operation, the *Result Reason* and what the library advises, and not
+/// the words of the server, which may repeat what it was given.
+/// `AuthenticationFailed`, if the server does not take who the client is.
+/// `KmipTimeout`, if the look has no time left.
 impl From<Error> for Failure {
     fn from(error: Error) -> Failure {
         if let Error::Refused(why) = error.cause() {
@@ -84,20 +85,44 @@ impl From<Error> for Failure {
                  the password or the device, of the Secret of the connection",
             );
         }
-        let mut message = error.to_string();
-        if let Some(detail) = error.detail() {
-            message = format!("{message} ({detail})");
-        }
-        Failure::new(&format!("Kmip{:?}", error.kind()), message)
+        let kind = format!("Kmip{:?}", error.kind());
+        let message = match (error.cause(), error.detail()) {
+            (Error::Server { .. }, _) => {
+                let hint = error.hint().map(|hint| format!(". {hint}"));
+                format!("{}{}", without_words(error), hint.unwrap_or_default())
+            }
+            (_, Some(detail)) => format!("{error} ({detail})"),
+            (_, None) => error.to_string(),
+        };
+        Failure::new(&kind, message)
+    }
+}
+
+/// `error` without what the server says in its own words.
+fn without_words(error: Error) -> Error {
+    match error {
+        Error::LaterRequest(error) => Error::LaterRequest(Box::new(without_words(*error))),
+        Error::Server {
+            status,
+            reason,
+            sent,
+            ..
+        } => Error::Server {
+            status,
+            reason,
+            message: None,
+            sent,
+        },
+        other => other,
     }
 }
 
 /// Whether the server refused a request, and for this reason.
 fn refused_with(error: &Error, why: ResultReason) -> bool {
-    matches!(error, Error::Server { reason: Some(reason), .. } if *reason == why)
+    matches!(error.cause(), Error::Server { reason: Some(reason), .. } if *reason == why)
 }
 
-/// The reason of a Secret, or a key of one, that is not there.
+/// The reason of a Secret that is not there.
 pub(crate) const SECRET_NOT_FOUND: &str = "SecretNotFound";
 
 /// Who the client is: what the Secret of a connection has.
@@ -417,8 +442,8 @@ fn note(answer: Result<(), Error>) -> Result<&'static str, Failure> {
 /// What the server says of an object. What it does not say is `None`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Found {
-    /// Its *Unique Identifier*.
-    pub id: String,
+    /// Its *Unique Identifier*, of the kind the server gives it.
+    pub id: Identifier,
     /// Its *State*.
     pub state: Option<Enumerated<State>>,
     kind: Option<Enumerated<ObjectType>>,
@@ -429,9 +454,14 @@ pub struct Found {
     usage: Option<CryptographicUsageMask>,
 }
 
-/// The attributes of an object; `None` if the server no longer has it, or
-/// only its record.
-fn read(client: &mut Client, id: &Identifier) -> Result<Option<Found>, Failure> {
+/// Fails if what the server names an object by is not its identifier, or is too long.
+fn check_identifier(id: &Identifier) -> Result<(), Failure> {
+    if !matches!(id, Identifier::Id(_) | Identifier::Reference(_)) {
+        return Err(Failure::new(
+            "KmipInvalidResponse",
+            format!("the KMS answers with {id:?}, which is not the identifier of an object"),
+        ));
+    }
     // It goes to the status and to the logs, which are of everybody.
     let length = id.to_string().chars().count();
     if length > LONGEST {
@@ -442,6 +472,13 @@ fn read(client: &mut Client, id: &Identifier) -> Result<Option<Found>, Failure> 
             ),
         ));
     }
+    Ok(())
+}
+
+/// The attributes of an object; `None` if the server no longer has it, or
+/// only its record.
+fn read(client: &mut Client, id: &Identifier) -> Result<Option<Found>, Failure> {
+    check_identifier(id)?;
     // One that cannot be read is as one the server does not say, but for those
     // that say whether it is the object, and whether it may be used.
     let mut call = client
@@ -485,7 +522,7 @@ fn read(client: &mut Client, id: &Identifier) -> Result<Option<Found>, Failure> 
         ));
     }
     let mut found = Found {
-        id: id.to_string(),
+        id: id.clone(),
         state: None,
         kind: None,
         names: Vec::new(),
@@ -536,7 +573,7 @@ fn locate(
     client: &mut Client,
     name: &str,
     kind: Option<ObjectType>,
-) -> Result<BTreeSet<String>, Failure> {
+) -> Result<Vec<Identifier>, Failure> {
     let located = every_page(|received| {
         let mut call = client.locate().name(name);
         if let Some(kind) = kind {
@@ -546,8 +583,7 @@ fn locate(
             call = call.offset_items(i32::try_from(received).unwrap_or(i32::MAX));
         }
         let page = call.send()?;
-        let ids = page.unique_identifiers.iter().map(ToString::to_string);
-        Ok((ids.collect(), page.located_items))
+        Ok((page.unique_identifiers, page.located_items))
     });
     located.map_err(|why| {
         Failure::new(
@@ -559,24 +595,29 @@ fn locate(
 
 /// The identifiers of every page. `page` is given how many came in the pages
 /// before, and gives the next one and, if the server says it, how many there are
-/// in all. Not all of them is an error: a second object would be made in place of
-/// the one that is missing.
+/// in all. Not all of them is an error, and so is not to know it: a second object
+/// would be made in place of the one that is missing, or one taken for the only
+/// one with its name.
 fn every_page(
-    mut page: impl FnMut(usize) -> Result<(Vec<String>, Option<i32>), Failure>,
-) -> Result<BTreeSet<String>, Failure> {
-    let mut all = BTreeSet::new();
+    mut page: impl FnMut(usize) -> Result<(Vec<Identifier>, Option<i32>), Failure>,
+) -> Result<Vec<Identifier>, Failure> {
+    // By their text.
+    let mut all = BTreeMap::new();
     let mut bytes = 0;
     let mut received = 0;
     // The most the server has said there are.
     let mut total = None;
+    // Whether the page before brought nothing new.
+    let mut again = false;
     loop {
         let (ids, located) = page(received)?;
         let before = all.len();
         let is_empty = ids.is_empty();
         received += ids.len();
         for id in ids {
-            let length = id.len();
-            if all.insert(id) {
+            let text = id.to_string();
+            let length = text.len();
+            if all.insert(text, id).is_none() {
                 bytes += length;
             }
         }
@@ -589,19 +630,28 @@ fn every_page(
         // A server need not say how many there are, and below 0 says nothing.
         total = total.max(located.and_then(|of| usize::try_from(of).ok()));
         if total.is_some_and(|total| all.len() >= total) {
-            return Ok(all);
+            return Ok(all.into_values().collect());
         }
         // The last page is the one that brings nothing new: an empty one, or the
-        // first one again, of a server that does not look at Offset Items. Such a
-        // server gave them all at once, unless it says that it has more.
-        if all.len() == before {
-            return match total {
-                Some(total) if !is_empty || received < total => Err(Failure::new(
-                    "Incomplete",
-                    format!("the KMS says it has {total} objects, and gives {before}"),
-                )),
-                _ => Ok(all),
+        // first one again, of a server that does not look at Offset Items: then
+        // only the number of them says whether there are more. A server that gives
+        // each object twice has such a page too, and others after it.
+        if all.len() > before {
+            again = false;
+        } else if total.is_none() && !is_empty && !again {
+            again = true;
+        } else {
+            let why = match total {
+                Some(total) if !is_empty || received < total => {
+                    format!("the KMS says it has {total} objects, and gives {before}")
+                }
+                None if !is_empty => format!(
+                    "the KMS may have more objects than the {before} it gives: asked for the next ones, \
+                     it gave the same again"
+                ),
+                _ => return Ok(all.into_values().collect()),
             };
+            return Err(Failure::new("Incomplete", why));
         }
     }
 }
@@ -611,7 +661,7 @@ fn every_page(
 fn find(client: &mut Client, name: &str, kind: Option<ObjectType>) -> Result<Vec<Found>, Failure> {
     let mut all = Vec::new();
     for id in locate(client, name, kind)? {
-        let one = read(client, &id.into())?.filter(|found| {
+        let one = read(client, &id)?.filter(|found| {
             found.names.iter().any(|of| of == name)
                 && kind.is_none_or(|kind| found.kind.is_none_or(|of| of == kind))
         });
@@ -627,7 +677,7 @@ fn find(client: &mut Client, name: &str, kind: Option<ObjectType>) -> Result<Vec
 fn ids(found: &[Found]) -> String {
     found
         .iter()
-        .map(|one| one.id.as_str())
+        .map(|one| one.id.to_string())
         .collect::<Vec<_>>()
         .join(", ")
 }
@@ -887,8 +937,8 @@ pub fn ensure(
             ));
         }
         if spec.activate && found.state.is_some_and(|state| state == State::PreActive) {
-            client.activate(found.id.as_str()).send()?;
-            if let Some(now) = read(client, &Identifier::from(found.id.as_str()))? {
+            client.activate(&found.id).send()?;
+            if let Some(now) = read(client, &found.id.clone())? {
                 *found = now;
             }
         }
@@ -916,12 +966,17 @@ fn compare(
         value => value?,
     };
     let kind: SecretDataType = named(&secret.kind)?;
-    let got = client.get(found.id.as_str()).send()?;
-    let has = bytes(&got.object, &found.id)?;
+    let got = client.get(&found.id).send()?;
     let what = match &got.object {
-        ManagedObject::SecretData(data) if data.secret_data_type != kind => "type",
-        _ if has.len() != value.len() || !openssl::memcmp::eq(has, &value) => "value",
-        _ => return Ok(true),
+        ManagedObject::SecretData(data) if data.secret_data_type == kind => {
+            let has = bytes(&got.object, &found.id)?;
+            if has.len() == value.len() && openssl::memcmp::eq(has, &value) {
+                return Ok(true);
+            }
+            "value"
+        }
+        // Nor is it if it is an object of another type.
+        _ => "type",
     };
     Err(Failure::new(
         "Mismatch",
@@ -1031,7 +1086,7 @@ fn not_retired(error: Error, version: Version) -> Failure {
 pub fn destroy(
     client: &mut Client,
     spec: &KmipObjectSpec,
-    known: &[String],
+    known: &[Identifier],
 ) -> Result<Vec<String>, Failure> {
     let mut destroyed = Vec::new();
     if known.is_empty() {
@@ -1042,17 +1097,20 @@ pub fn destroy(
         let found = find(client, &one.name, Some(one.kind))?;
         let only = found.len() == 1;
         for object in found {
-            if known.contains(&object.id) || (only && one.differences(&object).is_empty()) {
+            let id = object.id.to_string();
+            if known.iter().any(|known| known.to_string() == id)
+                || (only && one.differences(&object).is_empty())
+            {
                 let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
                 let version = client.version();
-                let retired = client.retire(object.id.as_str(), reason).send();
+                let retired = client.retire(&object.id, reason).send();
                 retired.map_err(|error| not_retired(error, version))?;
-                destroyed.push(object.id);
+                destroyed.push(id);
             }
         }
         if destroyed.len() == before
             && let Some(id) = known.get(index)
-            && read(client, &Identifier::from(id.as_str()))?.is_some()
+            && read(client, id)?.is_some()
         {
             return Err(Failure::new(
                 "Renamed",
@@ -1080,7 +1138,7 @@ pub struct Material {
 }
 
 /// The bytes of `object`, if the server gives them as such.
-fn bytes<'a>(object: &'a ManagedObject, id: &str) -> Result<&'a [u8], Failure> {
+fn bytes<'a>(object: &'a ManagedObject, id: &Identifier) -> Result<&'a [u8], Failure> {
     match object {
         ManagedObject::Certificate(certificate) => Ok(&certificate.certificate_value),
         ManagedObject::OpaqueObject(opaque) => Ok(&opaque.opaque_data_value),
@@ -1107,9 +1165,10 @@ pub fn fetch(
     let id = match (name, id) {
         (None, Some(id)) => {
             // A server may give an object and not say its state.
-            let found = read(client, &Identifier::from(id)).ok().flatten();
+            let id = Identifier::from(id);
+            let found = read(client, &id).ok().flatten();
             of_revoked = found.filter(revoked).map(|found| state(&found));
-            id.to_string()
+            id
         }
         (Some(name), None) => {
             let mut found = find(client, name, None)?;
@@ -1146,7 +1205,7 @@ pub fn fetch(
         }
         _ => return Err(invalid("give name or uniqueIdentifier")),
     };
-    let got = client.get(id.as_str()).send()?;
+    let got = client.get(&id).send()?;
     let bytes = bytes(&got.object, &id)?;
     *left = left.checked_sub(bytes.len()).ok_or_else(|| {
         Failure::new(
@@ -1159,7 +1218,7 @@ pub fn fetch(
     })?;
     Ok(Material {
         bytes: bytes.into(),
-        id,
+        id: id.to_string(),
         revoked: of_revoked,
     })
 }
@@ -1182,10 +1241,10 @@ mod tests {
         let page = |received| {
             let skipped = if looks { received } else { 0 };
             let page = ids.iter().skip(skipped).take(size);
-            Ok((page.map(ToString::to_string).collect(), located))
+            Ok((page.map(|id| Identifier::from(*id)).collect(), located))
         };
         match every_page(page) {
-            Ok(all) => Ok(all.into_iter().collect()),
+            Ok(all) => Ok(all.iter().map(ToString::to_string).collect()),
             Err(failure) => Err(failure.reason),
         }
     }
@@ -1198,18 +1257,22 @@ mod tests {
         for located in [Some(4), None, Some(-1)] {
             assert_eq!(paged(&ids, 2, located, true), all, "{located:?}");
         }
-        // One that does not look at Offset Items may give them all at once.
-        assert_eq!(paged(&ids, 9, None, false), all);
+        // One that does not look at Offset Items may give them all at once, and
+        // has to say how many there are.
+        assert_eq!(paged(&ids, 9, Some(4), false), all);
         let incomplete = Err("Incomplete".to_string());
+        assert_eq!(paged(&ids, 9, None, false), incomplete);
         assert_eq!(paged(&ids, 2, Some(4), false), incomplete);
         assert_eq!(paged(&ids, 2, Some(5), true), incomplete);
         // Said only with the first page.
-        let first = |received| Ok((vec!["a".to_string()], (received == 0).then_some(2)));
+        let first = |received| Ok((vec!["a".into()], (received == 0).then_some(2)));
         assert_eq!(every_page(first).unwrap_err().reason, "Incomplete");
         // Each one twice, and counted so.
         let twice = ["a", "a", "b", "b"];
         let both = Ok(vec!["a".to_string(), "b".to_string()]);
         assert_eq!(paged(&twice, 9, Some(4), true), both);
+        // And not: the second page has nothing new, and is not the last.
+        assert_eq!(paged(&twice, 1, None, true), both);
     }
 
     #[test]
@@ -1230,11 +1293,38 @@ mod tests {
         assert!(!failure.message.contains("hunter2"), "{failure}");
         let failure = refused(ResultReason::GeneralFailure).unwrap_err();
         assert_eq!(failure.reason, "KmipServer");
+        assert_eq!(
+            failure.message,
+            "KMIP server: request refused (General Failure)"
+        );
+        // Also after another request, and with what may be done.
+        let failure = Failure::from(Error::LaterRequest(Box::new(Error::Server {
+            status: ResultStatus::OperationFailed.into(),
+            reason: Some(ResultReason::PermissionDenied.into()),
+            message: Some("not with hunter2".into()),
+            sent: None,
+        })));
+        assert!(!failure.message.contains("hunter2"), "{failure}");
+        assert!(failure.message.contains("(Permission Denied)"), "{failure}");
+        assert!(failure.message.contains("its TLS certificate"), "{failure}");
+    }
+
+    /// As text, one of another kind could be the identifier of another object.
+    #[test]
+    fn an_identifier_is_of_an_object() {
+        assert_eq!(check_identifier(&Identifier::Id("1".into())), Ok(()));
+        assert_eq!(check_identifier(&Identifier::Reference("1".into())), Ok(()));
+        for id in [Identifier::Index(1), Identifier::Name("1".into())] {
+            assert_eq!(
+                check_identifier(&id).unwrap_err().reason,
+                "KmipInvalidResponse"
+            );
+        }
     }
 
     #[test]
     fn too_many_are_an_error_also_in_the_last_page() {
-        let ids = (0..=MOST).map(|number| number.to_string()).collect();
+        let ids = (0..=MOST).map(|number| number.to_string().into()).collect();
         let located = i32::try_from(MOST + 1).unwrap();
         let failed = every_page(|_| Ok((Vec::clone(&ids), Some(located))));
         assert_eq!(failed.unwrap_err().reason, "TooMany");
@@ -1246,7 +1336,8 @@ mod tests {
         let mut pages = 0;
         let failed = every_page(|received| {
             pages += 1;
-            Ok((vec![format!("{received}{}", "i".repeat(999_999))], None))
+            let id = format!("{received}{}", "i".repeat(999_999));
+            Ok((vec![id.into()], None))
         });
         assert_eq!(failed.unwrap_err().reason, "TooMany");
         assert_eq!(pages, MOST_BYTES / 1_000_000 + 1);

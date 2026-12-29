@@ -24,6 +24,7 @@ use std::collections::{BTreeMap, HashMap};
 use kmipkit::Version;
 use kmipkit::client::{TextReading, UnreadableAttributes};
 use kmipkit::profiles::Setting;
+use kmipkit::protocol::Identifier;
 use kmipkit::protocol::operations::{DiscoverVersionsRequest, GetAttributesRequest};
 use kmipkit::ttlv::Ttlv;
 
@@ -142,8 +143,8 @@ pub(crate) struct Measure<'a> {
     cache: HashMap<Sent, (Vec<usize>, Answer)>,
     controls: HashMap<(Version, Case), (usize, Answer)>,
     pub loose: Vec<Loose>,
-    /// The name of the probe's own key, if it made one.
-    pub object: Option<String>,
+    /// The name of the probe's own key, if it made one ([`Measure::made`]).
+    object: Option<String>,
 }
 
 /// The most rounds of the fixed point: each changes at least one setting,
@@ -162,6 +163,16 @@ impl<'a> Measure<'a> {
             loose: Vec::new(),
             object: None,
         }
+    }
+
+    /// The probe has a key, with this name: what was asked of the one that was not
+    /// there is asked again.
+    pub fn made(&mut self, name: String) {
+        self.object = Some(name);
+        self.cache
+            .retain(|(_, _, case, _), _| *case != Case::Placeholder);
+        self.controls
+            .retain(|(_, case), _| *case != Case::Placeholder);
     }
 
     /// Asks *Discover Versions* over `channel` in each of `versions`,
@@ -599,11 +610,11 @@ impl<'a> Measure<'a> {
         &mut self,
         channel: Channel,
         version: Version,
-        id: &str,
+        id: &Identifier,
         choice: Choice,
     ) -> (usize, Answer, Option<(usize, Answer)>, Vec<Ttlv>) {
         let request = GetAttributesRequest {
-            unique_identifier: Some(id.to_string().into()),
+            unique_identifier: Some(id.clone()),
             attribute_references: Vec::new(),
         };
         let what = "Get Attributes (the probe's own key, every attribute)";
@@ -856,6 +867,32 @@ pub(crate) fn numbers_text(numbers: &[usize]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::wire::{Address, Link};
+
+    /// The *ID Placeholder* stands for the key: what was answered when there was none
+    /// says nothing of how it is read. The rest is not asked again.
+    #[test]
+    fn a_key_that_is_made_has_its_requests_sent_again() {
+        let address = Address {
+            host: "127.0.0.1".into(),
+            tls_port: 1,
+            https_port: 1,
+            https_path: "/kmip".into(),
+            tls: kmipkit::transport::tls::TlsConfig::new(),
+        };
+        let mut session = Session::new(Link::live(address, false), Vec::new(), None, None, None);
+        let mut measure = Measure::new(&mut session, "ab12", None);
+        let sent = |measure: &mut Measure<'_>, case| {
+            let (channel, choice) = (Channel::JsonHttps, Choice::standard());
+            measure.send(channel, Version::V2_1, case, choice).0
+        };
+        let cases = [Case::Placeholder, Case::LocateName];
+        let before = cases.map(|case| sent(&mut measure, case));
+        assert_eq!(cases.map(|case| sent(&mut measure, case)), before);
+        measure.made("kmipkit-probe-ab12-1".into());
+        assert_ne!(sent(&mut measure, Case::Placeholder), before[0]);
+        assert_eq!(sent(&mut measure, Case::LocateName), before[1]);
+    }
 
     /// Two settings that each need another: the pair found for the second
     /// does not undo the one found for the first.

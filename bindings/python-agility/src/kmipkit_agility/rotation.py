@@ -532,6 +532,7 @@ async def _run(
     with nullcontext(0) if guard is None else guard._use() as handle:
         steps = c_void_p(start(handle, version))
     failure: BaseException | None = None
+    sent = False  # whether the server may have a request of the task
     try:
         while True:
             step = _next(steps, failure)
@@ -540,6 +541,10 @@ async def _run(
                     return _done(step)
                 if not stops:
                     failure = await _exchange(client, steps, step, stops, makes)
+                    if isinstance(failure, KmipError) and failure.nothing_was_sent:
+                        failure.nothing_was_sent = not sent
+                    else:
+                        sent = True
                     if failure is not None and not isinstance(failure, Exception):
                         stops.append(failure)
                 elif makes:

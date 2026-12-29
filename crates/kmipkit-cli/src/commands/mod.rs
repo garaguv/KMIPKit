@@ -24,17 +24,23 @@ mod tokens;
 mod transfer;
 mod vendor;
 
+use std::ffi::OsString;
 use std::io::Write;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
+use kmipkit::client::Call;
+use kmipkit::envelope::replace_file;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
+use kmipkit::protocol::operations::LocateRequest;
 use kmipkit::spec::{CryptographicUsageMask, Enumeration, Mask, Tag};
 use kmipkit::{Client, Secret, Version};
 use kmipkit_agility::InventoryOptions;
 use serde_json::{Value, json};
 
 use crate::args::{Args, Command, Flag, flag};
+use crate::server::every_page;
 use crate::{Failure, items, one_line};
 
 /// The commands of each group, in the order `--help` lists them.
@@ -252,6 +258,75 @@ pub fn line(key: &Value) -> String {
     )) + "\n"
 }
 
+/// The most bytes that the identifiers of a list take: the server chooses how
+/// long each is.
+const MOST_BYTES: usize = 64 << 20;
+
+/// [`every_page`], or an error if the identifiers take more than [`MOST_BYTES`].
+fn every_id(
+    limit: usize,
+    mut page: impl FnMut(usize) -> Result<(Vec<String>, Option<i32>), Failure>,
+) -> Result<(Vec<String>, Option<bool>), Failure> {
+    let mut bytes = 0;
+    every_page(limit, |received| {
+        let (ids, located) = page(received)?;
+        bytes += ids.iter().map(String::len).sum::<usize>();
+        if bytes > MOST_BYTES {
+            return Err(Failure::Other(
+                format!("the server lists identifiers of more than {MOST_BYTES} bytes in all"),
+                Some("kmipkit key list --limit N asks for fewer".into()),
+            ));
+        }
+        Ok((ids, located))
+    })
+}
+
+/// The identifiers that a *Locate* finds after the first `skipped`, page after
+/// page and at most `most`, and whether the server has more: `None` if that is
+/// not known. `ask` says what is looked for.
+pub fn located(
+    client: &mut Client,
+    most: usize,
+    skipped: i32,
+    ask: impl for<'a> Fn(Call<'a, LocateRequest>) -> Call<'a, LocateRequest>,
+) -> Result<(Vec<String>, Option<bool>), Failure> {
+    every_id(most, |received| {
+        let mut call = ask(client.locate());
+        let offset = skipped.saturating_add(i32::try_from(received).unwrap_or(i32::MAX));
+        if offset > 0 {
+            call = call.offset_items(offset);
+        }
+        let page = call.send()?;
+        let ids = page.unique_identifiers.iter().map(ToString::to_string);
+        // The server counts those skipped too.
+        let all = page.located_items.map(|all| all.saturating_sub(skipped));
+        Ok((ids.collect(), all))
+    })
+}
+
+/// The most identifiers that [`all_located`] takes.
+const MOST_LOCATED: usize = 100_000;
+
+/// All that a *Locate* finds. It is an error, with this hint, if the server has
+/// more than it gives, or if that is not known: one that is not said would pass
+/// for one that there is not.
+pub fn all_located(
+    client: &mut Client,
+    hint: &str,
+    ask: impl for<'a> Fn(Call<'a, LocateRequest>) -> Call<'a, LocateRequest>,
+) -> Result<Vec<String>, Failure> {
+    let (ids, more) = located(client, MOST_LOCATED, 0, ask)?;
+    let why = match more {
+        Some(false) => return Ok(ids),
+        Some(true) => "the server has more objects than it gives",
+        None => {
+            "the server may have more objects than it gives: asked for the next ones, it gave the same again"
+        }
+    };
+    let why = format!("{why} ({})", ids.len());
+    Err(Failure::Other(why, Some(hint.into())))
+}
+
 /// How to read every key or certificate, with the time of `--time-limit`.
 pub fn listing(args: &Args) -> Result<InventoryOptions, Failure> {
     let given = |name: &str| args.value(name).map(str::to_string);
@@ -370,6 +445,67 @@ pub fn fill(mut file: std::fs::File, path: &str, bytes: &[u8]) -> Result<(), Fai
         })
 }
 
+/// A name beside `path`, for what takes its place once it is whole.
+fn beside(path: &Path) -> Result<PathBuf, Failure> {
+    let failed = |why: String| Failure::Other(format!("{}: {why}", path.display()), None);
+    let name = path.file_name();
+    let mut hidden = OsString::from(".");
+    hidden.push(name.ok_or_else(|| failed("it is not the name of a file".into()))?);
+    let mut random = [0; 8];
+    openssl::rand::rand_bytes(&mut random).map_err(|error| failed(error.to_string()))?;
+    hidden.push(format!(".kmipkit-{}.tmp", hex(&random)));
+    Ok(path.with_file_name(hidden))
+}
+
+/// Writes the file `path` over the one there is, if there is one, which is left
+/// as it was unless all is written.
+pub fn replace(path: &str, bytes: &[u8]) -> Result<(), Failure> {
+    let failed = |error: std::io::Error| Failure::Other(format!("{path}: {error}"), None);
+    // Of a link, the file it leads to.
+    let target = std::fs::canonicalize(path).unwrap_or_else(|_| path.into());
+    let new = beside(&target)?;
+    let file = std::fs::File::create_new(&new).map_err(failed)?;
+    if let Ok(old) = std::fs::metadata(&target) {
+        let _ = file.set_permissions(old.permissions());
+    }
+    fill(file, &new.display().to_string(), bytes)?;
+    replace_file(&new, &target).map_err(|error| {
+        let _ = std::fs::remove_file(&new);
+        failed(error)
+    })
+}
+
+/// Makes the new folder `path` with these files, each its name and its text: all
+/// of them, or no folder.
+pub fn new_folder(path: &str, files: &[(String, String)]) -> Result<(), Failure> {
+    let failed = |error: std::io::Error| Failure::Other(format!("{path}: {error}"), None);
+    let new = beside(Path::new(path))?;
+    std::fs::create_dir(&new).map_err(failed)?;
+    let write = || {
+        for (name, text) in files {
+            let one = new.join(name);
+            let file = std::fs::File::create_new(&one).map_err(failed)?;
+            fill(file, &one.display().to_string(), text.as_bytes())?;
+        }
+        no_folder(path)?;
+        std::fs::rename(&new, path).map_err(failed)
+    };
+    write().inspect_err(|_| {
+        let _ = std::fs::remove_dir_all(&new);
+    })
+}
+
+/// Refuses the name of a new folder that is taken.
+pub fn no_folder(path: &str) -> Result<(), Failure> {
+    match std::fs::symlink_metadata(path) {
+        Ok(_) => Err(Failure::Other(
+            format!("{path}: it exists"),
+            Some("--out names a folder that does not exist yet".into()),
+        )),
+        Err(_) => Ok(()),
+    }
+}
+
 /// What `ask` gets of the server, in the new file of `--out` too if there is
 /// one. The file is made first: an answer that cannot be written is lost. If it
 /// fails there is no file, nor in a dry run.
@@ -440,6 +576,18 @@ mod tests {
             "{shown:?}"
         );
         assert_eq!(shown.matches('\n').count(), 1, "{shown:?}");
+    }
+
+    #[test]
+    fn a_list_of_long_identifiers_has_an_end() {
+        let mut pages = 0;
+        let listed = every_id(usize::MAX, |received| {
+            pages += 1;
+            let long = "x".repeat(MOST_BYTES / 4);
+            Ok((vec![format!("{long}{received}")], None))
+        });
+        assert!(matches!(listed, Err(Failure::Other(..))));
+        assert_eq!(pages, 4);
     }
 
     #[test]

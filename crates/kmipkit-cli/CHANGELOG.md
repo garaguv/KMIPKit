@@ -24,7 +24,7 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   change it, without its secrets, and does not send it
   ([docs/cli.md](../../docs/cli.md#trying-it-first---dry-run)).
 - `-` in the place of an identifier: `key show`, `activate`, `revoke`, `destroy` and `rotate` are done for
-  each line of the standard input, over one connection
+  each line of the standard input, as it is, over one connection
   ([docs/cli.md](../../docs/cli.md#identifiers-from-the-standard-input)).
 - `--trace`: each message sent and received, as text without its secrets, on standard error.
 - `kmipkit key --help` lists the commands that begin with `key`.
@@ -136,10 +136,24 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   password and certificates, nor its `ca`, `server-name` and `insecure`. If the server was named, with
   `--server` or `KMIP_SERVER`, it is wrong usage. A server without `host` is for any
   ([docs/cli.md](../../docs/cli.md#a-server-of-the-file-is-for-its-host)).
-- Breaking: with `--server` and a server that has its own `password-file`, a `KMIP_PASSWORD` that is set is
-  wrong usage, and no password is sent; the same for `device-password-file` and `KMIP_DEVICE_PASSWORD`, and for
-  `credential-file` and `KMIP_CREDENTIAL_FILE`.
+- Breaking: with `--server` and a server that has its own `password-file`, a `KMIP_PASSWORD` or a `KMIP_PASSWORD_FILE`
+  that is set is wrong usage, and no password is sent; the same for `device-password-file` and `KMIP_DEVICE_PASSWORD` or
+  `KMIP_DEVICE_PASSWORD_FILE`, and for `credential-file` and `KMIP_CREDENTIAL_FILE`.
   With `KMIP_SERVER` the variable wins, as before ([docs/cli.md](../../docs/cli.md#the-connection)).
+- Breaking: `-` is the standard input for `key show`, `activate`, `revoke`, `destroy` and `rotate`, which took it for an
+  identifier, and for `key import`, which took it for the name of a file. Such a file is `./-`, and such an object is
+  named by a line `-` of the standard input. `key revoke` and `key destroy` need `--yes` with it
+  ([docs/cli.md](../../docs/cli.md#identifiers-from-the-standard-input)).
+- Breaking: what `kmipkit policy check`, `policy inventory` and `policy rotate` send follows the policies they are given, as
+  with `--policy`: a request that a rule refuses is not sent ([docs/cli/policy.md](../../docs/cli/policy.md)).
+- Breaking: `kmipkit policy rotate` ends with exit status 1 if the server does not give all its keys, and says so, also in the
+  `complete` of `--json`.
+- Breaking: `kmipkit run` with `kmip@name=NAME` asks for every page of the objects with that name. If the server has more than
+  it gives, or that is not known, the program does not run ([docs/cli/run.md](../../docs/cli/run.md)).
+- Breaking: `kmipkit key create --recipe` with `--algorithm`, `--length`, `--usage` or `--group` is wrong usage. They did
+  nothing: the recipe says what the key is.
+- Breaking: `kmipkit transfer --table` does not take the file of `--journal`, nor one that has only a part of the first line
+  of a table. A table of an earlier run is replaced once the new one is whole.
 - `kmipkit key list` takes identifiers of up to 64 MiB in all: more is an error
   ([docs/cli/key.md](../../docs/cli/key.md#kmipkit-key-list)).
 - What reads every key or certificate of the server (`kmipkit inventory`, `kmipkit policy inventory`,
@@ -149,9 +163,16 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- The text of what the library refuses in the middle of a command (a rotation, a migration, a
+  re-encryption, a renewal, a dual signature) ends in `(the call had sent others before)`: the
+  requests before it were sent.
 - A text of the server or of a file (an identifier, a name, an error, what is wrong in a policy) stays on its
   line in the output of every command and in the question of `kmipkit policy rotate`: a line break in it
-  is shown as `\n`. Some commands did it already.
+  is shown as `\n`, and a tab and the line separators of Unicode are escaped. Some commands did it already.
+- An output that cannot be written, as on a full disk, ends with exit status 1. A reader that went away (`| head`) is still no
+  failure.
+- The password is asked for on a terminal only once it does not show what is typed.
+- The error of an option that does not exist has the name of the option, and not its value.
 - The commands that `kmipkit key create --activate` suggests when the key is not activated have its
   identifier only if it is of letters, digits and `-_.:`; if not, they say `ID`.
 

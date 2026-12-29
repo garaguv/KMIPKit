@@ -13,7 +13,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -90,7 +89,7 @@ func TestEveryPage(t *testing.T) {
 			}
 			return page, nil
 		})
-		if err != nil || !slices.Equal(ids, []string{"a", "b", "c", "d", "e"}) {
+		if err != nil || fmt.Sprint(ids) != "[a b c d e]" {
 			t.Fatalf("%v, %v", ids, err)
 		}
 		// Seven in pages of two, and an empty one: they are five.
@@ -103,6 +102,11 @@ func TestEveryPage(t *testing.T) {
 	})
 	if err == nil {
 		t.Fatal("a list without an end")
+	}
+	// Of another kind, as text it could be the identifier of another object.
+	named := &kmipkit.LocateResponse{UniqueIdentifiers: []kmipkit.ID{kmipkit.NameID("a")}}
+	if ids, err := everyPage(func(int) (*kmipkit.LocateResponse, error) { return named, nil }); err == nil {
+		t.Fatalf("%v is not an identifier", ids)
 	}
 	// Too many, also if the server says that they are all.
 	many := &kmipkit.LocateResponse{}

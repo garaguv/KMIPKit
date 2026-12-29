@@ -90,6 +90,12 @@ impl Lab {
         Some(secret.data?.remove("password")?.0)
     }
 
+    /// From here on the KMS names its objects by a *Reference*, over KMIP 3.0.
+    fn refers(&self) {
+        let mut state = self.kms.state.lock().unwrap();
+        (state.versions, state.refers) = (vec![Version::V3_0], true);
+    }
+
     /// Asks for the deletion of `payments`.
     fn delete(&self) {
         let now = json!({"metadata": {"deletionTimestamp": "2026-01-01T00:00:00Z"}});
@@ -699,23 +705,19 @@ async fn a_connection_that_is_gone_holds_only_what_there_is_to_destroy() {
     assert!(gone());
 }
 
-/// A server that never says the same words twice: the status changes with each
-/// look, and that is not a reason for another one.
+/// The status that a look writes is not a reason for another one.
 #[tokio::test]
 async fn the_status_it_writes_does_not_wake_it() {
     let lab = Lab::new();
-    {
-        let mut state = lab.kms.state.lock().unwrap();
-        state.refuses = vec![Operation::Locate];
-        state.numbers_refusals = true;
-    }
+    lab.kms.state.lock().unwrap().refuses = vec![Operation::Locate];
     lab.declare(json!({}));
     let running = tokio::spawn(serve(lab.client(MANIFEST), Bounds::default()));
     let looks = || {
-        let patch =
-            "PATCH /apis/kmipkit.github.io/v1alpha1/namespaces/team/kmipobjects/payments/status";
-        let cluster = lab.cluster.lock().unwrap();
-        cluster.asked.iter().filter(|of| *of == patch).count()
+        let state = lab.kms.state.lock().unwrap();
+        let items = state.received.iter().flat_map(|sent| &sent.batch_items);
+        items
+            .filter(|item| item.operation == Operation::Locate)
+            .count()
     };
     // At the start, and when the connection says that it works. The next is
     // five seconds after.
@@ -793,6 +795,12 @@ async fn a_secret_is_registered_from_a_secret() {
     );
     lab.object("db").await;
     assert_eq!(lab.ready("kmipobjects", "db").1, "SecretNotFound");
+    for wrong in [("passw0rd", b"hunter2".to_vec()), ("password", Vec::new())] {
+        lab.secret("team", "initial", &[wrong]);
+        lab.object("db").await;
+        assert_eq!(lab.ready("kmipobjects", "db").1, "InvalidSecret");
+    }
+    lab.remove("secrets", "team", "initial");
     lab.secret(
         "team",
         "initial",
@@ -846,6 +854,23 @@ async fn a_secret_that_is_there_is_compared() {
     assert!(!message.contains("not known"), "{message}");
     assert_eq!(lab.id("db"), theirs);
 
+    // A Secret that is there and has no value to compare is an error, and nothing is
+    // taken for it.
+    lab.remove("kmipobjects", "team", "db");
+    lab.remove("secrets", "team", "initial");
+    lab.apply("kmipobjects", "team", "db", secret_data("Password"));
+    for wrong in [("passw0rd", b"theirs!".to_vec()), ("password", Vec::new())] {
+        lab.secret("team", "initial", &[wrong]);
+        lab.object("db").await;
+        let (ready, reason, message) = lab.ready("kmipobjects", "db");
+        assert_eq!(
+            (ready, reason.as_str()),
+            (false, "InvalidSecret"),
+            "{message}"
+        );
+        assert!(lab.status("kmipobjects", "db")["uniqueIdentifier"].is_null());
+    }
+
     // Without the Secret, as when it is declared again in another cluster, it
     // is taken, and that nobody compared it is said.
     lab.remove("kmipobjects", "team", "db");
@@ -859,6 +884,91 @@ async fn a_secret_that_is_there_is_compared() {
     );
     let told = lab.told();
     assert!(!told.contains("theirs!") && !told.contains("hunter2"));
+}
+
+/// An object of another type is not that secret, though the server does not say its
+/// type and its bytes are the same.
+#[tokio::test]
+async fn an_object_of_another_type_is_not_a_secret() {
+    use kmipkit::protocol::objects::{ManagedObject, OpaqueObject};
+
+    let lab = Lab::new();
+    let object = OpaqueObject {
+        opaque_data_type: 0,
+        opaque_data_value: b"hunter2".to_vec().into(),
+    };
+    let object = ManagedObject::OpaqueObject(object);
+    let mut admin = lab.admin();
+    admin.register(object).name("database").send().unwrap();
+    {
+        let mut state = lab.kms.state.lock().unwrap();
+        state.hides = vec![Tag::ObjectType];
+        state.ignores_types = true;
+    }
+    lab.secret("team", "initial", &[("password", b"hunter2".to_vec())]);
+    let spec = json!({"spec": {"connection": "kms", "name": "database",
+        "secretData": {"valueFrom": {"secretName": "initial", "key": "password"}}}});
+    lab.apply("kmipobjects", "team", "db", spec);
+    lab.object("db").await;
+    let (ready, reason, message) = lab.ready("kmipobjects", "db");
+    assert_eq!((ready, reason.as_str()), (false, "Mismatch"), "{message}");
+    assert!(message.contains("its type"), "{message}");
+}
+
+/// A server of KMIP 3.0 that names its objects by references takes nothing else
+/// back, also when the resource goes and nothing else says how it named them.
+#[tokio::test]
+async fn an_object_named_by_a_reference() {
+    let lab = Lab::new();
+    lab.refers();
+    lab.declare(json!({"deletionPolicy": "Destroy"}));
+    for _ in 0..2 {
+        lab.object("payments").await;
+        let (ready, reason, message) = lab.ready("kmipobjects", "payments");
+        assert_eq!((ready, reason.as_str()), (true, "Created"), "{message}");
+    }
+    let status = lab.status("kmipobjects", "payments");
+    assert_eq!(status["uniqueIdentifierType"], "Reference");
+    let id = Identifier::Reference(lab.id("payments"));
+
+    lab.apply(
+        "kmipsyncedsecrets",
+        "team",
+        "db",
+        json!({"spec": {"connection": "kms", "secretName": "db",
+            "data": [{"key": "password", "name": "payments"}]}}),
+    );
+    lab.synced("db").await;
+    assert_eq!(lab.ready("kmipsyncedsecrets", "db").1, "Synced");
+
+    let rename = |from: &str, to: &str| {
+        lab.admin()
+            .modify_attribute(&id, Attribute::Name(Name::new(to)))
+            .replacing(Attribute::Name(Name::new(from)))
+            .send()
+            .unwrap();
+    };
+    rename("payments", "elsewhere");
+    lab.delete();
+    lab.object("payments").await;
+    let (_, reason, message) = lab.ready("kmipobjects", "payments");
+    assert_eq!(reason, "Renamed", "{message}");
+    rename("elsewhere", "payments");
+    lab.object("payments").await;
+    assert_eq!(lab.live(), Vec::<String>::new());
+}
+
+/// A status of 1.5.1 says no type of identifier: it is one as before.
+#[tokio::test]
+async fn a_status_of_an_earlier_version() {
+    let lab = Lab::new();
+    lab.declare(json!({"deletionPolicy": "Destroy"}));
+    lab.object("payments").await;
+    let status = lab.status("kmipobjects", "payments");
+    assert!(status.get("uniqueIdentifierType").is_none(), "{status}");
+    lab.delete();
+    lab.object("payments").await;
+    assert_eq!(lab.live(), Vec::<String>::new());
 }
 
 /// Its name was taken off in the KMS: the resource does not go as if the key
@@ -1094,6 +1204,15 @@ async fn a_revoked_object_by_its_identifier() {
         );
         assert_eq!(lab.db().unwrap(), b"hunter2");
     }
+    // Deleted meanwhile, it is put back; and what was put back is said to be revoked.
+    lab.remove("secrets", "team", "db");
+    lab.synced("db").await;
+    let (_, reason, message) = lab.ready("kmipsyncedsecrets", "db");
+    assert!(
+        reason == "Revoked" && message.contains("is Compromised") && message.contains("put back"),
+        "{reason}: {message}"
+    );
+    assert!(lab.status("kmipsyncedsecrets", "db")["lastDriftTime"].is_string());
     // A server that lets nobody read the state gives it as before.
     lab.kms.state.lock().unwrap().refuses = vec![Operation::GetAttributes];
     lab.remove("secrets", "team", "db");

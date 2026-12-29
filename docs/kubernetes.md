@@ -78,7 +78,7 @@ spec:
 | `Connected` | True | The server took the client. If it does not have *Query*, or denies it to this client, the message says so: what the client may do with each object is seen only when it is used |
 | `AuthenticationFailed` | False | The server refused the certificate, or the user name, the password or the device of the Secret |
 | `InvalidSpec`, `InvalidSecret`, `SecretNotFound`, `Forbidden` | False | Something is wrong or missing in the namespace. The message says what |
-| `Kmip...` | False | The server or the connection failed. The message is the library's ([diagnosing](diagnostics.md)) |
+| `Kmip...` | False | The server or the connection failed. The message is the library's ([diagnosing](diagnostics.md)). Of a refusal it has the operation, the *Result Reason* and what may fix it, and, from 1.6.0 on, not what the server says in words of its own: for those, ask it the same with the [command line](cli.md) |
 
 The keys of the Secret
 are those cert-manager writes, so a `Certificate` can keep it renewed: each look
@@ -204,11 +204,11 @@ change any annotation: `kubectl annotate kmipobject payments look=1`.
 | `Revoked`, `Missing` | False | Somebody revoked it, or it is no longer there. No other is made: it would not open what the first one encrypted. To have a new one, delete the resource and declare it again. First, what still has the name (the revoked object, or the half of a pair that is left) must be destroyed in the KMS or lose the name |
 | `Ambiguous` | False | Several objects have that name. Take the name from the others |
 | `Renamed` | False | The resource is being deleted with `Destroy`, and its object is in the KMS without its name: [when the resource is deleted](#when-the-resource-is-deleted) |
-| `Incomplete`, `TooMany` | False | The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000, or 4 MiB of identifiers. No object is made, since the one with that name may be among the others |
-| `Forbidden`, `SecretNotFound`, `ConnectionNotFound`, `InvalidSecret` | False | Something is missing in the namespace. The message says what |
+| `Incomplete`, `TooMany` | False | The search for the name did not give every object: the KMS says that it has more than it gives; or, asked for the next ones, it gives the same again and does not say how many there are; or it gives more than 100,000, or 4 MiB of identifiers. No object is made or used, since another with that name may be among those it did not give |
+| `Forbidden`, `SecretNotFound`, `ConnectionNotFound`, `InvalidSecret` | False | Something is missing in the namespace. The message says what. A Secret that is there without the key of `valueFrom`, or with it empty, is `InvalidSecret` (from 1.6.0 on), and no object is made nor taken |
 | `AuthenticationFailed` | False | The server refused who the client is: see [the connection](#connect) |
 | `KmipTimeout` | False | The KMS did not answer in time, or [the look](#what-one-namespace-may-take) had no time left |
-| `Kmip...` | False | The server or the connection failed. The message is the library's ([diagnosing](diagnostics.md)) |
+| `Kmip...` | False | The server or the connection failed: as in [the connection](#connect) |
 
 A message has 1024 characters at most, and so has an identifier that the KMS
 gives: a longer one is refused. What the object may do beyond what was declared is in `status.extraUsage`; it is
@@ -239,14 +239,16 @@ exists already and is not its own is not touched (`SecretNotOurs`).
 - **Rotation**: `name` leads to the object in use, so the Secret changes when
   the name moves to another object: at the next look, or at once if a
   `KmipObject` of the namespace declares that name and saw it first.
-  `uniqueIdentifier`, in place of `name`, is always the same object.
+  `uniqueIdentifier`, in place of `name`, is always the same object. A KMS of KMIP 3.0 that names its objects by
+  a *Reference* (`status.uniqueIdentifierType` of a `KmipObject` says so) may not take what is written here, which is
+  sent as an *Identifier*: use `name`.
 - **Drift**: a Secret somebody changed or deleted is put back at the next look,
   and the status says `Restored` and when.
 - **If the KMS does not answer**, or the object that has the `name` was revoked, the
   Secret stays as it was and the status says why.
 - **An object named by `uniqueIdentifier` is given also when it was revoked**, and,
   from 1.6.0 on, the resource says so: it is Ready with the reason `Revoked`, and the message says
-  which key of the Secret it is, and whether it is *Deactivated* or *Compromised*. If the
+  which key of the Secret it is, whether it is *Deactivated* or *Compromised*, and whether the Secret was put back too. If the
   KMS does not let this client read the *State* of the object, nothing is said.
 - **What it says**: `Synced`, `Restored`, `Revoked`, or `AsDeclared` after a failure;
   `NotFound` if no object has the name; and `TooLarge` if the objects have more bytes

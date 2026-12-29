@@ -1501,9 +1501,14 @@ fn what_the_program_has_not_shaken_hands_with_counts() {
 #[test]
 fn a_silent_connection_does_not_hold_the_close() {
     let certificates = Certificates::new();
-    // With no limit of the handshake but the one there always is.
-    let config = listener_config(&certificates).timeout(None);
-    let listener = Arc::new(Listener::bind("127.0.0.1:0", &config).unwrap());
+    let config = || listener_config(&certificates).timeout(None);
+    // With no limit of the handshake but the one there always is, and with none.
+    hold_the_close(&config());
+    hold_the_close(&config().handshake_timeout(None));
+}
+
+fn hold_the_close(config: &ListenerConfig) {
+    let listener = Arc::new(Listener::bind("127.0.0.1:0", config).unwrap());
     let mut silent = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
     let accepting = {
         let listener = Arc::clone(&listener);

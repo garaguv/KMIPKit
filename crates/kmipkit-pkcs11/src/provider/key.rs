@@ -87,8 +87,10 @@ fn may_use(
     if keys.trim() == "*" {
         return Ok(());
     }
-    for one in keys.split(',').map(str::trim) {
-        let one = file::read(one).map_err(|why| format!("keys = has {one:?}: {why}"))?;
+    for (number, one) in (1..).zip(keys.split(',')) {
+        // It is not repeated: it may have a PIN.
+        let one = file::read(one.trim())
+            .map_err(|why| format!("keys =, address number {number}: {why}"))?;
         // What it says is the same in the address, which may say more.
         let same = |mine: &Option<String>, its: &Option<String>| mine.is_none() || mine == its;
         if same(&one.object, &address.object)
@@ -500,6 +502,10 @@ mod tests {
         }
         // A list with something wrong in it lets no more than what comes before.
         assert!(may(Some(c"pkcs11:object=a,*"), "pkcs11:object=b").is_err());
+        // The error goes to the log and to the program: it says which, and not what.
+        let keys = c"pkcs11:object=a, pkcs11:object=web?pin-value=1234";
+        let why = may(Some(keys), "pkcs11:object=b").unwrap_err();
+        assert!(why.contains("number 2") && !why.contains("1234"), "{why}");
         // A server that is not there is nobody's.
         let keys = Some(c"pkcs11:token=none;object=web");
         assert!(may(keys, "pkcs11:token=none;object=web").is_err());

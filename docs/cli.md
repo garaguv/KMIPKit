@@ -129,10 +129,11 @@ is for the `host` of that server alone ([below](#a-server-of-the-file-is-for-its
 is seen by every user of the machine (`ps`), and a configuration file is
 copied and shared. It comes from `KMIP_PASSWORD`, else from the password
 file, which must be readable by its owner only (`chmod 600`; the tool refuses
-it otherwise), else it is asked on the terminal without echo (on Windows the
+it otherwise), else it is asked on the terminal without echo, and not asked if the terminal cannot
+stop the echo (on Windows the
 prompt echoes it: use the variable or the file there). Without a terminal
 and without those, no password is sent. If `--server NAME` names a server of the
-configuration file that has its own `password-file`, a `KMIP_PASSWORD` may be that of
+configuration file that has its own `password-file`, a `KMIP_PASSWORD` or a `KMIP_PASSWORD_FILE` may be that of
 another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the
 *Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins.
 
@@ -238,16 +239,23 @@ when it is given `-`, over one connection:
 kmipkit key activate - < identifiers.txt
 ```
 
-One that fails does not stop the others: the output says why, and the exit status is 1. If the
+Each line is an identifier as it is, its spaces too; an empty one is nothing. One that fails, or that is wrong,
+does not stop the others: the output says why, and the exit status is 1, whatever its place. It is 2 only if every one is
+wrong usage: nothing was done. If the
 server does not answer any more, the rest are not tried, and it says so. What asks for a `yes`
-cannot ask there: it needs `--yes`.
+cannot ask there: it needs `--yes`, or `--dry-run`.
+
+An object whose identifier is `-` is named in the same way: `echo - | kmipkit key show -`. Where the operand is
+`FILE|-`, `-` is the standard input too, and a file called `-` is `./-`. Until 1.5, `-` was for the commands of keys
+an identifier, and for `key import` a file.
 
 ### Trying it first: `--dry-run`
 
 A command that changes something has `--dry-run` (from 1.6.0 on; before, only `transfer` and `policy
 rotate`, which say what they would do with each key). It does what it does until the first request
 that would change the server. That one is shown, without its secrets, and not sent. The exit status is 0.
-What the policies of `--policy` refuse is refused here too.
+What the policies of `--policy` refuse is refused here too, and so is what fails before that request. With
+[identifiers from the standard input](#identifiers-from-the-standard-input), it is so for each.
 
 ```text
 $ kmipkit key destroy 3f6c... --dry-run
@@ -322,7 +330,7 @@ The shape of each is in the page of its command. These are of all:
 | Status | Meaning |
 |---|---|
 | 0 | Done. (`run`: once the program runs, the status is the program's.) |
-| 1 | It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon; in `policy migrate`, a key not migrated). Or `not confirmed`. |
+| 1 | It failed: the server refused, the connection, a file, the standard output unless its reader went away (`\| head`) (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon; in `policy migrate`, a key not migrated; in it and in `policy rotate`, a list of keys that is not complete). Or `not confirmed`. |
 | 2 | The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done. |
 | 3 | It ran and found something ([what, by command](#what-status-3-says)). Not a rotated key with problems (`policy rotate`): that is 0. |
 
@@ -383,10 +391,15 @@ and a password comes from `KMIP_PASSWORD` or a password file.
   file with mode 600 on Unix, never over one that exists; only `encrypt` and
   `decrypt` write over theirs. On
   Windows they get the folder's permissions.
+- **Nothing is left half written**: a file or a folder is there whole, or not at all. The table of `transfer`, the
+  one file that is written over, is replaced once the new one is whole.
+- **A list that may lack an object is not taken for all of them**: what looks for an object by its name, for the key of
+  a tape or for the policies of a server asks for every page, and is an error if the server has more than it gives, or
+  if that is not known.
 - **No password on the command line or in the configuration file**
   ([above](#the-connection)).
 - **What a server or a file says stays on its line**: an identifier, a name, an error or what is wrong in
-  a policy, with a line break, is shown with `\n` in its place, and other control characters are escaped too. A
+  a policy, with a line break, is shown with `\n` in its place; a tab, any other control character and the line separators of Unicode are escaped too. A
   hint that is a command to paste has the identifier in it only if it is of letters, digits and `-_.:`;
   if not, it says `ID` (from 1.6.0 on, in every command). With `--json` each text is whole.
 - **What the configuration file says of a server is for its host alone**

@@ -60,7 +60,8 @@ internal static class TransferExample
 
         foreach (TransferredObject moved in report.Objects)
         {
-            if (moved.TargetId is { } id)
+            // Only what this run made: with no way, it was there already.
+            if (moved.Way is not null && moved.TargetId is { } id)
             {
                 Common.Remove(target, id);
             }

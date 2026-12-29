@@ -8,8 +8,10 @@ mod fake;
 use std::sync::{Arc, Mutex};
 
 use fake::Shared;
+use kmipkit::client::Verdict;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{ApplicationSpecificInformation, Attribute};
+use kmipkit::protocol::message::RequestMessage;
 use kmipkit::protocol::operations::{AddAttributeRequest, SetAttributeRequest};
 use kmipkit::spec::{CryptographicAlgorithm, Enumeration, Operation, State, Tag};
 use kmipkit::transport::{self, Transport};
@@ -109,8 +111,8 @@ fn information(client: &mut Client, id: &Identifier) -> Vec<(String, String)> {
 
 /// Why nothing was done; not an error of the server or the connection.
 fn refusal<T: std::fmt::Debug>(result: Result<T, KeyError>) -> String {
-    match Error::from(result.unwrap_err()) {
-        Error::Refused(why) => why,
+    match Error::from(result.unwrap_err()).cause() {
+        Error::Refused(why) => why.clone(),
         other => panic!("not a refusal: {other:?}"),
     }
 }
@@ -906,6 +908,54 @@ fn a_rule_that_requires_an_attribute_is_about_making_not_copying() {
         ));
         assert!(matches!(client.send(&asked), Err(Error::Refused(_))));
     }
+}
+
+/// Nothing was sent: said only of what is refused before the first request.
+#[test]
+fn a_refusal_after_a_request_does_not_say_that_nothing_was_sent() {
+    let (mut client, shared, guard) = connected(Version::V2_1);
+    active(&mut client, &shared, &guard, "dek", "k");
+    let options = RotateOptions::default();
+    let error = guard.rotate(&mut client, "none", "k", options).unwrap_err();
+    assert!(
+        matches!(&error, KeyError::Client(Error::Refused(_))),
+        "{error:?}"
+    );
+    assert!(Error::from(error).nothing_was_sent());
+    assert!(sent(&shared).is_empty());
+
+    // The hook lets it look for the key, and not replace it.
+    let refuses = |operation: Operation| {
+        move |message: &RequestMessage| match message.batch_items[0].operation == operation {
+            true => Verdict::Refuse("not now".into()),
+            false => Verdict::Send,
+        }
+    };
+    client.set_request_hook(refuses(Operation::ReKey));
+    let error = guard.rotate(&mut client, "dek", "k", options).unwrap_err();
+    let KeyError::Client(later @ Error::LaterRequest(_)) = &error else {
+        panic!("{error:?}");
+    };
+    assert_eq!(later.kind(), kmipkit::ErrorKind::Refused);
+    assert!(!later.nothing_was_sent() && !sent(&shared).is_empty());
+    client.set_request_hook(refuses(Operation::Locate));
+    let error = guard.rotate(&mut client, "dek", "k", options).unwrap_err();
+    assert!(
+        matches!(error, KeyError::Client(Error::Refused(_))),
+        "{error:?}"
+    );
+    client.set_request_hook(refuses(Operation::GetAttributes));
+    let error = guard.key(&mut client, "k").unwrap_err();
+    assert!(
+        matches!(error, KeyError::Client(Error::LaterRequest(_))),
+        "{error:?}"
+    );
+
+    // What was found of a key, made an error of the library.
+    client.set_request_hook(guard.hook());
+    let error = Error::from(guard.key(&mut client, "nobody").unwrap_err());
+    assert_eq!(error.kind(), kmipkit::ErrorKind::Refused);
+    assert!(!error.nothing_was_sent());
 }
 
 #[test]

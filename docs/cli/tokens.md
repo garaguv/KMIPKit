@@ -90,7 +90,7 @@ The document of each with `--json` ([what is promised of it](../cli.md#json)).
 
 | Command | Shape |
 |---|---|
-| `jwt sign` | `{"id", "algorithm", "kid", "file", "token": only with `--show`}`; null where there is none |
+| `jwt sign` | ``{"id", "algorithm", "kid", "file", "token": only with `--show`}``; null where there is none |
 | `jwt jwks` | The JWK Set itself, `{"keys": [...]}`, with `--json` or without |
-| `blind-index create-key` | `{"key": the key of the server, "context": the column, or null with `--any-column`, "file", "bytes"}` |
+| `blind-index create-key` | ``{"key": the key of the server, "context": the column, or null with `--any-column`, "file", "bytes"}`` |
 | `blind-index fingerprint` | `{"context", "fingerprints": [one for each value, in order]}` |

@@ -74,7 +74,7 @@ language, and `code` its name (`'KMIP_TIMEOUT'`).
 | `NoCommonVersion` | `NO_COMMON_VERSION` | The server speaks none of the KMIP versions asked for | Only *Discover Versions* |
 | `HttpError` | `HTTP` | The HTTPS server answered without a KMIP message | Maybe |
 | `ListenerClosed` | `LISTENER_CLOSED` | `listener.accept()` on a listener that was closed: the end of accepting | No |
-| `Refused` | `REFUSED` | The [request hook](request-hook.md) refused the request; its reason is in the message | No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothingWasSent` says (from 1.6.0 on) |
+| `Refused` | `REFUSED` | The [request hook](request-hook.md) refused the request; its reason is in the message | No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](agility.md)) and is refused after the first: `nothingWasSent` says (from 1.6.0 on) |
 | `Integrity` | `INTEGRITY` | Sealed data of the [envelope](envelope.md) does not open: it was changed, or the context or the key is another. One message for all, which does not say which. | *Decrypt* of the data key, perhaps |
 | `InvalidArgument` | `INVALID_ARGUMENT` | The program gave something only the library can check: a required field left out, a profile it does not have | No |
 | `InternalError` | `INTERNAL` | A defect of the library, to report | Maybe |
@@ -112,7 +112,7 @@ nothing was sent: false
 | `detail` | What OpenSSL or the operating system said, or where in the answer the problem is; or `null`. It is not in the message: write it in a log. |
 | `resultStatus`, `resultReason`, `resultMessage` | The server's *Result Status*, *Result Reason* (`ResultReason`) and *Result Message*: `0`, `0` and `null` if the error is not the server's |
 | `correlationValue` | Of a `Pending`, what to give to *Poll*; empty otherwise |
-| `nothingWasSent` | Whether it is certain that the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on). |
+| `nothingWasSent` | Whether it is certain that the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](agility.md)) has sent one, whatever stops it (from 1.6.0 on). |
 | `isConnectionFailure` | Whether the connection is what failed |
 | `isNotInVersion` | Whether the request uses what the KMIP version of the connection does not have |
 | `closedHere` | Whether an `AcceptedConnection` ended because this program closed it, and was not lost ([the listener](server-requests.md)). From 1.5.0 on. |

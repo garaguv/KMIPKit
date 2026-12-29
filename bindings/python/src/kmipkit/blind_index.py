@@ -50,7 +50,9 @@ class BlindIndex(Uncopied):
 
     **Equal values are seen as equal** by whoever reads the table, and how
     often each appears: a column of few possible values must not have one.
-    Used by many threads at once. The KMS is asked only to make it.
+    Used by many threads at once. The KMS is asked only to make it, and less
+    than each method says if the envelope reuses its data keys or keeps them in
+    its cache.
 
         # Once, and kept:
         sealed_key = BlindIndex.new_key(envelope, client, b"customers.iban")

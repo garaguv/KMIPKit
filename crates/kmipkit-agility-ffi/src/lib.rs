@@ -221,14 +221,26 @@ unsafe fn str_at<'a>(pointer: *const c_char, what: &str) -> Result<&'a str, Fail
 
 /// The bytes at `data`, `len` of them; null only with `len` 0.
 unsafe fn bytes_at<'a>(data: *const u8, len: usize, what: &str) -> Result<&'a [u8], Failure> {
-    if len == 0 {
+    // SAFETY: the header says `data` has `len` bytes.
+    unsafe { array_at(data, len, what) }
+}
+
+/// The `count` elements at `items`; null only with `count` 0. Rust takes no
+/// slice of more bytes than `isize` says, which no memory has.
+unsafe fn array_at<'a, T>(items: *const T, count: usize, what: &str) -> Result<&'a [T], Failure> {
+    if count == 0 {
         return Ok(&[]);
     }
-    if data.is_null() {
+    if items.is_null() {
         return Err(Failure::argument(format!("{what} is null")));
     }
-    // SAFETY: the header says `data` has `len` bytes.
-    Ok(unsafe { std::slice::from_raw_parts(data, len) })
+    if count > isize::MAX as usize / size_of::<T>() {
+        return Err(Failure::argument(format!(
+            "{what} has {count} elements, more than any memory has"
+        )));
+    }
+    // SAFETY: the header says `items` has `count` elements.
+    Ok(unsafe { std::slice::from_raw_parts(items, count) })
 }
 
 fn required<T>(pointer: *mut T, what: &str) -> Result<(), Failure> {
@@ -475,15 +487,8 @@ unsafe fn trusted(
     keys: *const *const kmip_agility_trusted_key,
     count: usize,
 ) -> Result<Vec<TrustedKey>, Failure> {
-    if count == 0 {
-        return Ok(Vec::new());
-    }
-    if keys.is_null() {
-        return Err(Failure::argument("keys is null"));
-    }
     // SAFETY: the header says `keys` has `count` pointers.
-    let pointers = unsafe { std::slice::from_raw_parts(keys, count) };
-    pointers
+    unsafe { array_at(keys, count, "keys") }?
         .iter()
         .map(|key| {
             // SAFETY: null or a key of this library.
@@ -1564,6 +1569,19 @@ mod tests {
     fn an_identifier_with_a_zero_byte_is_not_that_of_another_object() {
         assert_eq!(text("pub1").as_c_str(), c"pub1");
         assert_eq!(text("pub\x001").to_str(), Ok("pub\u{fffd}1"));
+    }
+
+    /// A count that no memory has is refused, and not taken for a slice.
+    #[test]
+    fn an_array_that_cannot_be_is_refused() {
+        let key: *const kmip_agility_trusted_key = ptr::null();
+        // SAFETY (each): none of the arrays is looked at.
+        let endless = unsafe { signers(&key, usize::MAX) }.err().unwrap();
+        assert!(endless.message.contains("more than any memory has"));
+        let nowhere = unsafe { trusted(ptr::null(), 1) }.err().unwrap();
+        assert_eq!(nowhere.message, "keys is null");
+        let endless = unsafe { bytes_at(&7, usize::MAX, "data") }.err().unwrap();
+        assert!(endless.message.contains("more than any memory has"));
     }
 
     /// Every function of the ABI runs inside `catch_unwind` (and makes the

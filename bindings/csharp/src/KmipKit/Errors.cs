@@ -100,7 +100,7 @@ public class KmipException : Exception
         IsNotInVersion = Native.kmip_error_is_not_in_version(error);
         UnreadAnswer = ReadUnreadAnswer(error);
         UnreadEncoding = Native.kmip_error_has_unread_answer(error)
-            ? (Encoding)Native.kmip_error_unread_answer_encoding(error)
+            ? (Encoding)Native.kmip_error_unread_encoding(error)
             : null;
         Values = ErrorValues.Of(error);
     }
@@ -132,7 +132,7 @@ public class KmipException : Exception
     public byte[] CorrelationValue => (byte[])_correlationValue.Clone();
 
     /// <summary>Whether the request definitely never reached the server and is safe to retry.</summary>
-    public bool NothingWasSent { get; }
+    public bool NothingWasSent { get; internal set; }
 
     /// <summary>Whether this error indicates a connection/transport failure.</summary>
     public bool IsConnectionFailure { get; }

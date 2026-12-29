@@ -411,6 +411,8 @@ pub struct Steps {
     mail: Arc<Mail>,
     /// How many requests wait for an answer.
     waits: usize,
+    /// Whether the server answered one.
+    sent: bool,
 }
 
 impl fmt::Debug for Steps {
@@ -432,6 +434,7 @@ impl Steps {
             procedure: Some(Box::pin(make(Arc::clone(&mail)))),
             mail,
             waits: 0,
+            sent: false,
         }
     }
 
@@ -440,7 +443,7 @@ impl Steps {
     /// no guard.
     pub fn inventory(options: InventoryOptions, version: Version) -> Steps {
         Steps::new(|mail| async move {
-            let client = &mut AnyClient::Steps(version, &mail);
+            let client = &mut AnyClient::of_steps(version, &mail);
             let inventory = keys_of(client, None, options).await?;
             Ok(Done {
                 json: Some(inventory_json(&inventory).to_string()),
@@ -453,7 +456,7 @@ impl Steps {
     /// that speaks KMIP `version`, as [`Guard::steps`]. It needs no guard.
     pub fn certificates(within: Duration, options: InventoryOptions, version: Version) -> Steps {
         Steps::new(|mail| async move {
-            let client = &mut AnyClient::Steps(version, &mail);
+            let client = &mut AnyClient::of_steps(version, &mail);
             let found = certificates_of(client, within, options).await?;
             Ok(Done {
                 json: Some(certificates_json(&found).to_string()),
@@ -470,7 +473,7 @@ impl Steps {
     ) -> Steps {
         let certificate = certificate.into();
         Steps::new(|mail| async move {
-            let client = &mut AnyClient::Steps(version, &mail);
+            let client = &mut AnyClient::of_steps(version, &mail);
             let renewed = renewed(client, &certificate, &options).await?;
             Ok(Done {
                 json: Some(renewed_json(&renewed).to_string()),
@@ -521,6 +524,11 @@ impl Steps {
             Some(answer) => failed(answer).into_iter().collect(),
             None => Vec::new(),
         };
+        let done = |answer: &SendAnswer<'_>| matches!(answer, SendAnswer::Payload(_));
+        self.sent |= match &answer {
+            Some(SendAnswer::Together(all)) => all.iter().any(done),
+            answer => answer.as_ref().is_some_and(done),
+        };
         self.mail.open().answer = answer.map(|answer| match answer {
             SendAnswer::Together(all) => Ok(all.iter().map(one).collect()),
             SendAnswer::Payload(_) => Ok(vec![one(&answer)]),
@@ -545,6 +553,9 @@ impl Steps {
                     .map_err(|error| match error {
                         KeyError::Client(Error::Refused(message)) if told.contains(&message) => {
                             StepsError::Sending
+                        }
+                        KeyError::Client(why) if self.sent && why.nothing_was_sent() => {
+                            StepsError::Key(Error::LaterRequest(Box::new(why)).into())
                         }
                         error => StepsError::Key(error),
                     })
@@ -596,7 +607,7 @@ impl Guard {
     pub fn steps(&self, asked: Asked, version: Version) -> Steps {
         let guard = self.clone();
         Steps::new(|mail| async move {
-            let client = &mut AnyClient::Steps(version, &mail);
+            let client = &mut AnyClient::of_steps(version, &mail);
             match asked {
                 Asked::Key { name } => {
                     let found = key(client, &name).await?;

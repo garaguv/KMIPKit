@@ -8,7 +8,10 @@
 //!
 //! The key of the fingerprints is made by [`BlindIndex::new_key`] and kept
 //! by the program sealed by its [`Envelope`]: one *Decrypt* of the KMS when
-//! the program starts, and none for each value. It encrypts nothing.
+//! the program starts, and none for each value. It encrypts nothing. The
+//! requests said here are those of an envelope that keeps no data key: one that
+//! reuses them ([`Envelope::reuse_data_key`]) or has a cache
+//! ([`Envelope::cache_data_keys`]) may make fewer.
 //!
 //! **Equal values are seen as equal** by whoever reads the table, and how
 //! often each appears. A column of few possible values must not have one.
@@ -138,7 +141,7 @@ impl BlindIndex {
     ) -> Result<Vec<u8>, Error> {
         named(context)?;
         let (key, _) = opened(envelope, client, sealed_key, context)?;
-        envelope.seal(client, &key, &of_column(context))
+        (envelope.seal(client, &key, &of_column(context))).map_err(Error::after_sending)
     }
 
     /// The index of one column, with the key that [`BlindIndex::new_key_for`]

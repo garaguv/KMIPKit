@@ -9,19 +9,20 @@ use std::task::{Context, Poll, Waker};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use kmipkit::client::{CallOptions, UnreadableAttributes};
-use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Name};
 use kmipkit::protocol::operations::{
     ActivateRequest, AddAttributeRequest, AttributeReference, DecryptRequest, DecryptResponse,
     EncryptRequest, EncryptResponse, GetAttributesRequest, GetAttributesResponse, LocateRequest,
     ModifyAttributeRequest, Operation, ReKeyKeyPairRequest, ReKeyRequest,
 };
+use kmipkit::protocol::{self, Identifier};
 use kmipkit::spec::{
     self, CryptographicUsageMask, Enumeration, LinkType, Mask, ObjectType, State, Tag,
 };
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version};
 
+use crate::inventory::Within;
 use crate::names::one_line;
 use crate::steps::Mail;
 use crate::{Created, Finding, FindingKind, Guard, Makes, PolicyTag, Recipe, names, report, tag};
@@ -146,7 +147,8 @@ pub enum RotationProblemKind {
 /// Why a function of the [`Guard`] that takes the name of a key gave
 /// nothing. Each text names the key and says what was found. It becomes an [`Error`]
 /// with `?`: [`KeyError::Client`] the one it has, any other an
-/// [`Error::Refused`] with its text.
+/// [`Error::Refused`] with its text, in an [`Error::LaterRequest`] since the
+/// server was asked before (from 1.6.0 on).
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum KeyError {
@@ -192,7 +194,8 @@ pub enum KeyError {
         checks: Option<[crate::SignatureCheck; 2]>,
     },
     /// A request failed, the policies refused it, or no policy in force has
-    /// the recipe.
+    /// the recipe. What is refused after other requests of the call were sent
+    /// is an [`Error::LaterRequest`] (from 1.6.0 on).
     Client(Error),
 }
 
@@ -233,7 +236,9 @@ impl From<KeyError> for Error {
     fn from(error: KeyError) -> Error {
         match error {
             KeyError::Client(error) => error,
-            other => Error::Refused(other.to_string()),
+            // Of the signatures it is not known: they may not have been looked at.
+            other @ KeyError::NotVerified { checks: None, .. } => Error::Refused(other.to_string()),
+            other => Error::LaterRequest(Box::new(Error::Refused(other.to_string()))),
         }
     }
 }
@@ -248,14 +253,18 @@ pub(crate) enum Failed {
         /// Whether the connection failed.
         lost: bool,
     },
+    /// The [time](Within) of the procedure is over, and why: it was not sent.
+    Over(String),
 }
 
 impl Failed {
-    /// Whether the connection failed.
+    /// Whether the connection failed, or there is no more time: nothing more is
+    /// asked for.
     pub(crate) fn lost(&self) -> bool {
         match self {
             Failed::Here(error) => error.is_connection_failure(),
             Failed::There { lost, .. } => *lost,
+            Failed::Over(_) => true,
         }
     }
 }
@@ -264,7 +273,7 @@ impl fmt::Display for Failed {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Failed::Here(error) => error.fmt(f),
-            Failed::There { message, .. } => f.write_str(message),
+            Failed::There { message, .. } | Failed::Over(message) => f.write_str(message),
         }
     }
 }
@@ -280,6 +289,12 @@ impl From<Failed> for Error {
         match failed {
             Failed::Here(error) => error,
             Failed::There { message, .. } => Error::Refused(message),
+            // Only a list fails for it: of each object it is told apart.
+            Failed::Over(why) => {
+                let reason = format!("the server does not end its list: {why}");
+                let tag = Tag::UniqueIdentifier.into();
+                Error::InvalidResponse(protocol::Error::Invalid { tag, reason })
+            }
         }
     }
 }
@@ -292,7 +307,15 @@ impl From<Failed> for KeyError {
 
 /// A client of any kind, so that each procedure is written once, as
 /// asynchronous; with the synchronous client it never waits ([`now`]).
-pub(crate) enum AnyClient<'a> {
+pub(crate) struct AnyClient<'a> {
+    over: Over<'a>,
+    /// Whether a request may have reached the server.
+    sent: bool,
+    /// How long the procedure may ask for more, if it has a limit.
+    pub(crate) within: Option<Within>,
+}
+
+enum Over<'a> {
     Sync(&'a mut Client),
     #[cfg(feature = "tokio")]
     Async(&'a mut kmipkit::aio::Client),
@@ -300,14 +323,53 @@ pub(crate) enum AnyClient<'a> {
     Steps(Version, &'a Mail),
 }
 
-impl AnyClient<'_> {
-    pub(crate) fn version(&self) -> Version {
-        match self {
-            AnyClient::Sync(client) => client.version(),
-            #[cfg(feature = "tokio")]
-            AnyClient::Async(client) => client.version(),
-            AnyClient::Steps(version, _) => *version,
+impl<'a> AnyClient<'a> {
+    fn new(over: Over<'a>) -> AnyClient<'a> {
+        AnyClient {
+            over,
+            sent: false,
+            within: None,
         }
+    }
+
+    pub(crate) fn of(client: &'a mut Client) -> AnyClient<'a> {
+        AnyClient::new(Over::Sync(client))
+    }
+
+    #[cfg(feature = "tokio")]
+    pub(crate) fn of_async(client: &'a mut kmipkit::aio::Client) -> AnyClient<'a> {
+        AnyClient::new(Over::Async(client))
+    }
+
+    pub(crate) fn of_steps(version: Version, mail: &'a Mail) -> AnyClient<'a> {
+        AnyClient::new(Over::Steps(version, mail))
+    }
+
+    pub(crate) fn version(&self) -> Version {
+        match &self.over {
+            Over::Sync(client) => client.version(),
+            #[cfg(feature = "tokio")]
+            Over::Async(client) => client.version(),
+            Over::Steps(version, _) => *version,
+        }
+    }
+
+    /// `why` a procedure with this client failed: one that had sent a request
+    /// does not say that nothing was sent.
+    pub(crate) fn later(&self, why: impl Into<Error>) -> Error {
+        let why = why.into();
+        match self.sent && why.nothing_was_sent() {
+            true => Error::LaterRequest(Box::new(why)),
+            false => why,
+        }
+    }
+
+    /// The same of what a procedure gave.
+    pub(crate) fn ended<T>(&self, result: Result<T, KeyError>) -> Result<T, KeyError> {
+        result.map_err(|why| match why {
+            KeyError::Client(why) => KeyError::Client(self.later(why)),
+            why => why,
+        })
     }
 
     pub(crate) async fn send<O: Operation>(&mut self, request: &O) -> Result<O::Response, Failed> {
@@ -324,12 +386,17 @@ impl AnyClient<'_> {
         // Standard: KMIP 2.1 §4.51, Rotate Interval is an Interval.
         // Tested:   `an_attribute_that_cannot_be_read_hides_no_other`.
         let options = CallOptions::new().unreadable_attributes(UnreadableAttributes::Keep);
-        match self {
-            AnyClient::Sync(client) => Ok(client.send_with(request, &options)?),
-            #[cfg(feature = "tokio")]
-            AnyClient::Async(client) => Ok(client.send_with(request, &options).await?),
-            AnyClient::Steps(version, mail) => mail.exchange(request, *version).await,
+        if let Some(why) = self.within.as_ref().and_then(Within::over) {
+            return Err(Failed::Over(why));
         }
+        let answer = match &mut self.over {
+            Over::Sync(client) => client.send_with(request, &options),
+            #[cfg(feature = "tokio")]
+            Over::Async(client) => client.send_with(request, &options).await,
+            Over::Steps(version, mail) => return mail.exchange(request, *version).await,
+        };
+        self.sent |= !matches!(&answer, Err(why) if why.nothing_was_sent());
+        Ok(answer?)
     }
 
     /// The attributes `wanted` of `id`, without those this version of KMIP
@@ -443,16 +510,16 @@ impl AnyClient<'_> {
                 answers.collect()
             }};
         }
-        match self {
-            AnyClient::Sync(client) => batch!(client,),
+        match &mut self.over {
+            Over::Sync(client) => batch!(client,),
             #[cfg(feature = "tokio")]
-            AnyClient::Async(client) => batch!(client, .await),
-            AnyClient::Steps(version, mail) => mail.exchange_pairs(pairs, *version).await,
+            Over::Async(client) => batch!(client, .await),
+            Over::Steps(version, mail) => mail.exchange_pairs(pairs, *version).await,
         }
     }
 }
 
-/// The result of a procedure run with [`AnyClient::Sync`].
+/// The result of a procedure run with [`AnyClient::of`].
 pub(crate) fn now<F: Future>(procedure: F) -> F::Output {
     match pin!(procedure).poll(&mut Context::from_waker(Waker::noop())) {
         Poll::Ready(result) => result,
@@ -988,7 +1055,9 @@ impl Guard {
     /// [`create_key`](Guard::create_key) does not activate what it makes:
     /// the program does, with `Client::activate`.
     pub fn key(&self, client: &mut Client, name: &str) -> Result<Identifier, KeyError> {
-        now(key(&mut AnyClient::Sync(client), name))
+        let client = &mut AnyClient::of(client);
+        let ended = now(key(client, name));
+        client.ended(ended)
     }
 
     /// [`key`](Guard::key), with the asynchronous client.
@@ -998,7 +1067,9 @@ impl Guard {
         client: &mut kmipkit::aio::Client,
         name: &str,
     ) -> Result<Identifier, KeyError> {
-        key(&mut AnyClient::Async(client), name).await
+        let client = &mut AnyClient::of_async(client);
+        let ended = key(client, name).await;
+        client.ended(ended)
     }
 
     /// Replaces the key in use named `name`, made by the recipe `recipe`,
@@ -1038,7 +1109,9 @@ impl Guard {
         name: &str,
         options: RotateOptions,
     ) -> Result<Rotated, KeyError> {
-        now(self.rotated(&mut AnyClient::Sync(client), recipe, name, options))
+        let client = &mut AnyClient::of(client);
+        let ended = now(self.rotated(client, recipe, name, options));
+        client.ended(ended)
     }
 
     /// [`rotate`](Guard::rotate), with the asynchronous client. A future
@@ -1059,8 +1132,9 @@ impl Guard {
         name: &str,
         options: RotateOptions,
     ) -> Result<Rotated, KeyError> {
-        self.rotated(&mut AnyClient::Async(client), recipe, name, options)
-            .await
+        let client = &mut AnyClient::of_async(client);
+        let ended = self.rotated(client, recipe, name, options).await;
+        client.ended(ended)
     }
 
     /// [`rotate`](Guard::rotate), only if the key is older than the
@@ -1081,7 +1155,9 @@ impl Guard {
         name: &str,
         options: RotateOptions,
     ) -> Result<Option<Rotated>, KeyError> {
-        now(self.rotated_if_due(&mut AnyClient::Sync(client), recipe, name, options))
+        let client = &mut AnyClient::of(client);
+        let ended = now(self.rotated_if_due(client, recipe, name, options));
+        client.ended(ended)
     }
 
     /// [`rotate_if_due`](Guard::rotate_if_due), with the asynchronous
@@ -1094,8 +1170,9 @@ impl Guard {
         name: &str,
         options: RotateOptions,
     ) -> Result<Option<Rotated>, KeyError> {
-        self.rotated_if_due(&mut AnyClient::Async(client), recipe, name, options)
-            .await
+        let client = &mut AnyClient::of_async(client);
+        let ended = self.rotated_if_due(client, recipe, name, options).await;
+        client.ended(ended)
     }
 
     pub(crate) async fn rotated(

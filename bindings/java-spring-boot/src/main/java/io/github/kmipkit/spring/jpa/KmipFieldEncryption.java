@@ -116,12 +116,20 @@ public final class KmipFieldEncryption {
             index = own != null ? BlindIndex.openBound(now.envelope, client, keys.get(key), name)
                 : new BlindIndex(now.envelope, client, keys.get(key), name);
         }
-        BlindIndex first = now.indexes.putIfAbsent(column, index);
+        BlindIndex first = index;
+        boolean stays;
+        synchronized (KmipFieldEncryption.class) {
+            stays = settings.stream().anyMatch(one -> one == now);
+            if (stays) {
+                first = now.indexes.putIfAbsent(column, index);
+            }
+        }
         if (first == null) {
             return index;
         }
         index.close();
-        return first;
+        // Its setting was forgotten, or replaced, meanwhile: nobody would close an index put there now.
+        return stays ? first : index(context, key);
     }
 
     /**

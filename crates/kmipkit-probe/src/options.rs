@@ -124,6 +124,11 @@ pub const FLAGS: &[Flag] = &[
         "",
         "Look for the name of the server only in the Subject Alternative Name of its certificate.",
     ),
+    flag(
+        "disable-tls-session-reuse",
+        "",
+        "Make a whole TLS handshake for every connection, and not one that takes up the session of an earlier one.",
+    ),
     flag("insecure", "", "Do not verify the server certificate."),
     flag(
         "timeout",
@@ -484,6 +489,9 @@ pub fn parse(
     tls = algorithms(tls, option, written)?;
     if switch("require-subject-alt-name")? {
         tls = tls.require_subject_alt_name();
+    }
+    if switch("disable-tls-session-reuse")? {
+        tls = tls.disable_session_reuse();
     }
     if switch("insecure")? {
         tls = tls.insecure_skip_verification();

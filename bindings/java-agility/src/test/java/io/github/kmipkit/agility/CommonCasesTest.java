@@ -10,7 +10,11 @@ import io.github.kmipkit.CryptographicParameters;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
+import io.github.kmipkit.KmipException;
+import io.github.kmipkit.Verdict;
 import io.github.kmipkit.spec.BlockCipherMode;
+import io.github.kmipkit.spec.Operation;
+import io.github.kmipkit.spec.Tag;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -107,6 +111,24 @@ class CommonCasesTest {
             Id made = on.make("dek", "java-common-page");
             assertTrue(on.guard.inventory(on.client, 0).keys().stream()
                 .anyMatch(key -> key.uniqueIdentifier().equals(made)));
+        }
+    }
+
+    @Test
+    void commonAgilityLaterRequestRefused() {
+        try (RotationTest.Connected on = RotationTest.connected()) {
+            Id made = on.make("dek", "java-common-refused");
+            for (boolean every : new boolean[] {false, true}) {
+                on.before = message -> every || message.find(Tag.OPERATION).enumerationValue() == Operation.RE_KEY
+                    ? Verdict.refuse("not now") : null;
+                KmipException refused = assertThrows(KmipException.class,
+                    () -> on.guard.rotate(on.client, "dek", "java-common-refused"));
+                assertEquals(ErrorKind.REFUSED, refused.kind());
+                assertTrue(refused.getMessage().contains("not now"), refused.toString());
+                assertEquals(every, refused.nothingWasSent(), refused.toString());
+            }
+            on.before = null;
+            assertEquals(made, on.guard.key(on.client, "java-common-refused"));
         }
     }
 

@@ -658,6 +658,7 @@ func runSteps(ctx context.Context, client sender, makes bool, start func(C.uint3
 	defer C.kmip_agility_steps_free(steps)
 
 	var failure, stopped error
+	sent := false // whether the server may have a request of the task
 	for {
 		step := C.kmip_agility_step{size: C.sizeof_kmip_agility_step}
 		err := call(func(e **C.kmip_agility_error) C.kmip_status {
@@ -678,6 +679,12 @@ func runSteps(ctx context.Context, client sender, makes bool, start func(C.uint3
 			return resultOf(&step)
 		}
 		failure = exchange(ctx, client, steps, &step)
+		var core *kmipkit.Error
+		if errors.As(failure, &core) && core.NothingWasSent {
+			core.NothingWasSent = !sent
+		} else {
+			sent = true
+		}
 		// ctx may be nil, and the one that ended that of the client or the pool.
 		// shortcut: that one is seen only by the next request, so a last one that
 		// failed otherwise hides it; look at it here if a view ever tells its context.

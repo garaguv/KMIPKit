@@ -14,6 +14,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 - `--require-subject-alt-name`: the name of the server is looked for only in the *Subject
   Alternative Name* of its certificate, as RFC 9525 asks ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
+- `--disable-tls-session-reuse`: a whole TLS handshake for every connection
+  ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
 - A server with nothing but JSON or XML over HTTPS gets a profile. Without a channel in TTLV to compare
   with, each request is compared with the same one without what the setting changes; before, the profile had only
   the forms without which the server answered nothing, and every setting was *not probed*. What it
@@ -33,6 +35,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `--cleanup` ends with Ctrl-C or SIGTERM while no server has answered it. A server that opens connections and answers
   nothing is asked 13 times at most, and not in every other form of JSON and XML too.
 - A *Locate* that gives hundreds of thousands of objects takes no longer than its answer takes to read.
+- A server of KMIP 3.0 that names its objects by a *Reference* is measured with an object too, and the object is destroyed. A ledger
+  with such an identifier is not read by an earlier `kmipkit-probe`.
 - What `--cleanup` says of a ledger of another server has no digest of the query of the HTTPS path, and the `{:?}` of
   `Options` has not the query.
 

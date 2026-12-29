@@ -5,83 +5,83 @@ exit	0
 stopped	no
 run	ab12cd34
 identity	cosmian	Cosmian KMS		5.30.0
-finding	tag_names	1			standard works		JSON/HTTPS 2.1: standard works; by_name works (#33, #35), hexadecimal works (#37, #38) / JSON/HTTPS 2.0: standard works; by_name works (#79, #81), hexadecimal works (#83, #84)
-finding	enumeration_names	2	hexadecimal		needs hexadecimal	6,10,11,39,40,41,42,43,44,45,52,56,57,85,86,87,88,89,90,91	JSON/HTTPS 2.1: needs hexadecimal; by_name refused (#6, #10, #11, #39, #40, #43, #44), hexadecimal works (#6, #10, #11, #41, #42, #45) / JSON/HTTPS 2.0: needs hexadecimal; by_name refused (#52, #56, #57, #85, #86, #89, #90), hexadecimal works (#52, #56, #57, #87, #88, #91)
-finding	mask_names	2	number		needs number	6,23,24,25,26,27,28,52,69,70,71,72,73,74	JSON/HTTPS 2.1: needs number; by_name refused (#6, #23, #24, #26, #27), number works (#6, #25, #28) / JSON/HTTPS 2.0: needs number; by_name refused (#52, #69, #70, #72, #73), number works (#52, #71, #74)
+finding	tag_names	1			standard works		JSON/HTTPS 2.1: standard works; by_name works (#33, #35), hexadecimal works (#37, #38) / JSON/HTTPS 2.0: standard works; by_name works (#87, #89), hexadecimal works (#91, #92)
+finding	enumeration_names	2	hexadecimal		needs hexadecimal	6,10,11,39,40,41,42,43,44,45,60,64,65,93,94,95,96,97,98,99	JSON/HTTPS 2.1: needs hexadecimal; by_name refused (#6, #10, #11, #39, #40, #43, #44), hexadecimal works (#6, #10, #11, #41, #42, #45) / JSON/HTTPS 2.0: needs hexadecimal; by_name refused (#60, #64, #65, #93, #94, #97, #98), hexadecimal works (#60, #64, #65, #95, #96, #99)
+finding	mask_names	2	number		needs number	6,23,24,25,26,27,28,60,77,78,79,80,81,82	JSON/HTTPS 2.1: needs number; by_name refused (#6, #23, #24, #26, #27), number works (#6, #25, #28) / JSON/HTTPS 2.0: needs number; by_name refused (#60, #77, #78, #80, #81), number works (#60, #79, #82)
 finding	extension_names	5		no vendor was named (--vendor)	not probed: no vendor was named (--vendor)		
-finding	json_numbers	1			standard works		JSON/HTTPS 2.1: standard works; number works (#6, #29), hexadecimal works (#6, #30) / JSON/HTTPS 2.0: standard works; number works (#52, #75), hexadecimal works (#52, #76)
-finding	json_date_times	1			standard works		JSON/HTTPS 2.1: standard works; text works (#6, #31), hexadecimal works (#6, #32) / JSON/HTTPS 2.0: standard works; text works (#52, #77), hexadecimal works (#52, #78)
-finding	structure_types	1			standard works		JSON/HTTPS 2.1: standard works; omitted works (#33, #35), written works (#34, #36) / JSON/HTTPS 2.0: standard works; omitted works (#79, #81), written works (#80, #82)
+finding	json_numbers	1			standard works		JSON/HTTPS 2.1: standard works; number works (#6, #29), hexadecimal works (#6, #30) / JSON/HTTPS 2.0: standard works; number works (#60, #83), hexadecimal works (#60, #84)
+finding	json_date_times	1			standard works		JSON/HTTPS 2.1: standard works; text works (#6, #31), hexadecimal works (#6, #32) / JSON/HTTPS 2.0: standard works; text works (#60, #85), hexadecimal works (#60, #86)
+finding	structure_types	1			standard works		JSON/HTTPS 2.1: standard works; omitted works (#33, #35), written works (#34, #36) / JSON/HTTPS 2.0: standard works; omitted works (#87, #89), written works (#88, #90)
 finding	xml_namespace	5		no channel in JSON or XML where it matters answered	not probed: no channel in JSON or XML where it matters answered		
-finding	text_reading	2	lenient		needs lenient	10,11,12,13,14,15,16,17,19,20,21,22,23,24,26,27,39,40,41,42,43,44,46,47,48,49,56,57,58,59,60,61,62,63,65,66,67,68,69,70,72,73,85,86,87,88,89,90,92,93,94,95	JSON/HTTPS 2.1: the answer to #10 could not be read strictly, and was read leniently (#11) / JSON/HTTPS 2.1: the answer to #12 could not be read strictly, and was read leniently (#13) / JSON/HTTPS 2.1: the answer to #14 could not be read strictly, and was read leniently (#15) / JSON/HTTPS 2.1: the answer to #16 could not be read strictly, and was read leniently (#17) / JSON/HTTPS 2.1: the answer to #19 could not be read strictly, and was read leniently (#20) / JSON/HTTPS 2.1: the answer to #21 could not be read strictly, and was read leniently (#22) / JSON/HTTPS 2.1: the answer to #23 could not be read strictly, and was read leniently (#24) / JSON/HTTPS 2.1: the answer to #26 could not be read strictly, and was read leniently (#27) / JSON/HTTPS 2.1: the answer to #39 could not be read strictly, and was read leniently (#40) / JSON/HTTPS 2.1: the answer to #41 could not be read strictly, and was read leniently (#42) / JSON/HTTPS 2.1: the answer to #43 could not be read strictly, and was read leniently (#44) / JSON/HTTPS 2.1: the answer to #46 could not be read strictly, and was read leniently (#47) / JSON/HTTPS 2.1: the answer to #48 could not be read strictly, and was read leniently (#49) / JSON/HTTPS 2.0: the answer to #56 could not be read strictly, and was read leniently (#57) / JSON/HTTPS 2.0: the answer to #58 could not be read strictly, and was read leniently (#59) / JSON/HTTPS 2.0: the answer to #60 could not be read strictly, and was read leniently (#61) / JSON/HTTPS 2.0: the answer to #62 could not be read strictly, and was read leniently (#63) / JSON/HTTPS 2.0: the answer to #65 could not be read strictly, and was read leniently (#66) / JSON/HTTPS 2.0: the answer to #67 could not be read strictly, and was read leniently (#68) / JSON/HTTPS 2.0: the answer to #69 could not be read strictly, and was read leniently (#70) / JSON/HTTPS 2.0: the answer to #72 could not be read strictly, and was read leniently (#73) / JSON/HTTPS 2.0: the answer to #85 could not be read strictly, and was read leniently (#86) / JSON/HTTPS 2.0: the answer to #87 could not be read strictly, and was read leniently (#88) / JSON/HTTPS 2.0: the answer to #89 could not be read strictly, and was read leniently (#90) / JSON/HTTPS 2.0: the answer to #92 could not be read strictly, and was read leniently (#93) / JSON/HTTPS 2.0: the answer to #94 could not be read strictly, and was read leniently (#95)
-finding	unreadable_attributes	2	keep		needs keep	96,97,98,99	JSON/HTTPS 2.1: not read (#96: unreadable: KMIPKit: the server's answer has attributes that are not as KMIP defines them (Short Unique Identifier) (Short Unique Identifier must be a Byte String, found a Text String)); read with keep (#97) / JSON/HTTPS 2.0: not read (#98: unreadable: KMIPKit: the server's answer has attributes that are not as KMIP defines them (Short Unique Identifier) (Short Unique Identifier must be a Byte String, found a Text String)); read with keep (#99)
+finding	text_reading	2	lenient		needs lenient	10,11,12,13,14,15,16,17,19,20,21,22,23,24,26,27,39,40,41,42,43,44,46,47,48,49,52,53,54,55,56,57,58,59,64,65,66,67,68,69,70,71,73,74,75,76,77,78,80,81,93,94,95,96,97,98,100,101,102,103	JSON/HTTPS 2.1: the answer to #10 could not be read strictly, and was read leniently (#11) / JSON/HTTPS 2.1: the answer to #12 could not be read strictly, and was read leniently (#13) / JSON/HTTPS 2.1: the answer to #14 could not be read strictly, and was read leniently (#15) / JSON/HTTPS 2.1: the answer to #16 could not be read strictly, and was read leniently (#17) / JSON/HTTPS 2.1: the answer to #19 could not be read strictly, and was read leniently (#20) / JSON/HTTPS 2.1: the answer to #21 could not be read strictly, and was read leniently (#22) / JSON/HTTPS 2.1: the answer to #23 could not be read strictly, and was read leniently (#24) / JSON/HTTPS 2.1: the answer to #26 could not be read strictly, and was read leniently (#27) / JSON/HTTPS 2.1: the answer to #39 could not be read strictly, and was read leniently (#40) / JSON/HTTPS 2.1: the answer to #41 could not be read strictly, and was read leniently (#42) / JSON/HTTPS 2.1: the answer to #43 could not be read strictly, and was read leniently (#44) / JSON/HTTPS 2.1: the answer to #46 could not be read strictly, and was read leniently (#47) / JSON/HTTPS 2.1: the answer to #48 could not be read strictly, and was read leniently (#49) / JSON/HTTPS 2.1: the answer to #52 could not be read strictly, and was read leniently (#53) / JSON/HTTPS 2.1: the answer to #54 could not be read strictly, and was read leniently (#55) / JSON/HTTPS 2.1: the answer to #56 could not be read strictly, and was read leniently (#57) / JSON/HTTPS 2.1: the answer to #58 could not be read strictly, and was read leniently (#59) / JSON/HTTPS 2.0: the answer to #64 could not be read strictly, and was read leniently (#65) / JSON/HTTPS 2.0: the answer to #66 could not be read strictly, and was read leniently (#67) / JSON/HTTPS 2.0: the answer to #68 could not be read strictly, and was read leniently (#69) / JSON/HTTPS 2.0: the answer to #70 could not be read strictly, and was read leniently (#71) / JSON/HTTPS 2.0: the answer to #73 could not be read strictly, and was read leniently (#74) / JSON/HTTPS 2.0: the answer to #75 could not be read strictly, and was read leniently (#76) / JSON/HTTPS 2.0: the answer to #77 could not be read strictly, and was read leniently (#78) / JSON/HTTPS 2.0: the answer to #80 could not be read strictly, and was read leniently (#81) / JSON/HTTPS 2.0: the answer to #93 could not be read strictly, and was read leniently (#94) / JSON/HTTPS 2.0: the answer to #95 could not be read strictly, and was read leniently (#96) / JSON/HTTPS 2.0: the answer to #97 could not be read strictly, and was read leniently (#98) / JSON/HTTPS 2.0: the answer to #100 could not be read strictly, and was read leniently (#101) / JSON/HTTPS 2.0: the answer to #102 could not be read strictly, and was read leniently (#103)
+finding	unreadable_attributes	2	keep		needs keep	104,105,106,107	JSON/HTTPS 2.1: not read (#104: unreadable: KMIPKit: the server's answer has attributes that are not as KMIP defines them (Short Unique Identifier) (Short Unique Identifier must be a Byte String, found a Text String)); read with keep (#105) / JSON/HTTPS 2.0: not read (#106: unreadable: KMIPKit: the server's answer has attributes that are not as KMIP defines them (Short Unique Identifier) (Short Unique Identifier must be a Byte String, found a Text String)); read with keep (#107)
 finding	negotiation	2	unreadable_is_refusal		needs unreadable_is_refusal	1,2,3	JSON/HTTPS 3.0: unreadable: KMIPKit: the server's answer is not valid KMIP: Batch Count does not exist in KMIP 3.0 (#1) / JSON/HTTPS 2.1: done (#2); it lists 2.1, 2.0 / JSON/HTTPS 2.0: done (#3); it lists 2.1, 2.0
 observation	Protocol versions	3	2.1	1	2	lists 2.1, 2.0
-observation	Query Operations	3	2.1	1	100	20 operations: Create, Create Key Pair, Register, Re-key, Re-key Key Pair, Certify, Locate, Get, Get Attributes, Add Attribute, Set Attribute, Modify Attribute, Delete Attribute, Activate, Revoke, Destroy, Query, Discover Versions, Encrypt, Decrypt
-observation	Query Objects	3	2.1	1	101	Symmetric Key, Public Key, Private Key, Certificate
-observation	Query Server Information	3	2.1	1	102	Vendor Identification "cosmian", Server Name "Cosmian KMS", Server Version "5.30.0"
-observation	Query Application Namespaces	3	2.1	1	103	nothing
-observation	Query Extension List	3	2.1	1	104	nothing
-observation	Query Extension Map	3	2.1	1	105	nothing
-observation	Query Attestation Types	3	2.1	1	106	nothing
-observation	Query RNGs	3	2.1	1	107	Unspecified
-observation	Query Validations	3	2.1	1	108	nothing
-observation	Query Profiles	3	2.1	1	109	nothing
-observation	Query Capabilities	3	2.1	1	110	nothing
-observation	Query Client Registration Methods	3	2.1	1	111	nothing
-observation	Query Defaults Information	3	2.1	1	112	nothing
-observation	Query Storage Protection Masks	3	2.1	1	113	nothing
-observation	Several operations in one message	3	2.1	1	114	both were answered
-observation	Locate by Name	3	2.1	1	115	a name no object has finds nothing
-observation	Get	3	2.1	1	116	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
+observation	Query Operations	3	2.1	1	108	20 operations: Create, Create Key Pair, Register, Re-key, Re-key Key Pair, Certify, Locate, Get, Get Attributes, Add Attribute, Set Attribute, Modify Attribute, Delete Attribute, Activate, Revoke, Destroy, Query, Discover Versions, Encrypt, Decrypt
+observation	Query Objects	3	2.1	1	109	Symmetric Key, Public Key, Private Key, Certificate
+observation	Query Server Information	3	2.1	1	110	Vendor Identification "cosmian", Server Name "Cosmian KMS", Server Version "5.30.0"
+observation	Query Application Namespaces	3	2.1	1	111	nothing
+observation	Query Extension List	3	2.1	1	112	nothing
+observation	Query Extension Map	3	2.1	1	113	nothing
+observation	Query Attestation Types	3	2.1	1	114	nothing
+observation	Query RNGs	3	2.1	1	115	Unspecified
+observation	Query Validations	3	2.1	1	116	nothing
+observation	Query Profiles	3	2.1	1	117	nothing
+observation	Query Capabilities	3	2.1	1	118	nothing
+observation	Query Client Registration Methods	3	2.1	1	119	nothing
+observation	Query Defaults Information	3	2.1	1	120	nothing
+observation	Query Storage Protection Masks	3	2.1	1	121	nothing
+observation	Several operations in one message	3	2.1	1	122	both were answered
+observation	Locate by Name	3	2.1	1	123	a name no object has finds nothing
+observation	Get	3	2.1	1	124	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
 observation	Get Attributes	3	2.1	1	5	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
-observation	Get Attribute List	3	2.1	3	117	refused: Operation Not Supported (Get Attribute List is not supported)
-observation	Check	3	2.1	3	118	refused: Operation Not Supported (Check is not supported)
-observation	Obtain Lease	3	2.1	3	119	refused: Operation Not Supported (Obtain Lease is not supported)
-observation	Encrypt	3	2.1	1	120	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
-observation	Decrypt	3	2.1	1	121	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
-observation	Sign	3	2.1	3	122	refused: Operation Not Supported (Sign is not supported)
-observation	Signature Verify	3	2.1	3	123	refused: Operation Not Supported (Signature Verify is not supported)
-observation	MAC	3	2.1	3	124	refused: Operation Not Supported (MAC is not supported)
-observation	MAC Verify	3	2.1	3	125	refused: Operation Not Supported (MAC Verify is not supported)
-observation	Validate	3	2.1	3	126	refused: Operation Not Supported (Validate is not supported)
-observation	Hash	3	2.1	3	127	refused: Operation Not Supported (Hash is not supported)
-observation	RNG Retrieve	3	2.1	3	128	refused: Operation Not Supported (RNG Retrieve is not supported)
-observation	Ping	3	2.1	3	129	refused: Operation Not Supported (Ping is not supported)
-observation	Get Constraints	3	2.1	3	130	refused: Operation Not Supported (Get Constraints is not supported)
-observation	Query Operations	3	2.0	1	131	20 operations: Create, Create Key Pair, Register, Re-key, Re-key Key Pair, Certify, Locate, Get, Get Attributes, Add Attribute, Set Attribute, Modify Attribute, Delete Attribute, Activate, Revoke, Destroy, Query, Discover Versions, Encrypt, Decrypt
-observation	Query Objects	3	2.0	1	132	Symmetric Key, Public Key, Private Key, Certificate
-observation	Query Server Information	3	2.0	1	133	Vendor Identification "cosmian", Server Name "Cosmian KMS", Server Version "5.30.0"
-observation	Query Application Namespaces	3	2.0	1	134	nothing
-observation	Query Extension List	3	2.0	1	135	nothing
-observation	Query Extension Map	3	2.0	1	136	nothing
-observation	Query Attestation Types	3	2.0	1	137	nothing
-observation	Query RNGs	3	2.0	1	138	Unspecified
-observation	Query Validations	3	2.0	1	139	nothing
-observation	Query Profiles	3	2.0	1	140	nothing
-observation	Query Capabilities	3	2.0	1	141	nothing
-observation	Query Client Registration Methods	3	2.0	1	142	nothing
-observation	Query Defaults Information	3	2.0	1	143	nothing
-observation	Query Storage Protection Masks	3	2.0	1	144	nothing
-observation	Several operations in one message	3	2.0	1	145	both were answered
-observation	Locate by Name	3	2.0	1	146	a name no object has finds nothing
-observation	Get	3	2.0	1	147	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
-observation	Get Attributes	3	2.0	1	148	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
-observation	Get Attribute List	3	2.0	3	149	refused: Operation Not Supported (Get Attribute List is not supported)
-observation	Check	3	2.0	3	150	refused: Operation Not Supported (Check is not supported)
-observation	Obtain Lease	3	2.0	3	151	refused: Operation Not Supported (Obtain Lease is not supported)
-observation	Encrypt	3	2.0	1	152	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
-observation	Decrypt	3	2.0	1	153	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
-observation	Sign	3	2.0	3	154	refused: Operation Not Supported (Sign is not supported)
-observation	Signature Verify	3	2.0	3	155	refused: Operation Not Supported (Signature Verify is not supported)
-observation	MAC	3	2.0	3	156	refused: Operation Not Supported (MAC is not supported)
-observation	MAC Verify	3	2.0	3	157	refused: Operation Not Supported (MAC Verify is not supported)
-observation	Validate	3	2.0	3	158	refused: Operation Not Supported (Validate is not supported)
-observation	Hash	3	2.0	3	159	refused: Operation Not Supported (Hash is not supported)
-observation	RNG Retrieve	3	2.0	3	160	refused: Operation Not Supported (RNG Retrieve is not supported)
-observation	Attributes of an object	3	2.1	2	96,97	sends of a key, otherwise than KMIP 2.1 defines them: Short Unique Identifier
-observation	Attributes of an object	3	2.0	2	98,99	sends of a key, otherwise than KMIP 2.0 defines them: Short Unique Identifier
-object	fake-3	kmipkit-probe-ab12cd34-1	an AES key of 128 bits	2	Get Attributes answers State Destroyed (#167); Get gives nothing (#166)	destroyed after Revoke (#161: refused: Wrong Key Lifecycle State (fake-3 is active); #162: done; #163: done)
+observation	Get Attribute List	3	2.1	3	125	refused: Operation Not Supported (Get Attribute List is not supported)
+observation	Check	3	2.1	3	126	refused: Operation Not Supported (Check is not supported)
+observation	Obtain Lease	3	2.1	3	127	refused: Operation Not Supported (Obtain Lease is not supported)
+observation	Encrypt	3	2.1	1	128	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
+observation	Decrypt	3	2.1	1	129	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
+observation	Sign	3	2.1	3	130	refused: Operation Not Supported (Sign is not supported)
+observation	Signature Verify	3	2.1	3	131	refused: Operation Not Supported (Signature Verify is not supported)
+observation	MAC	3	2.1	3	132	refused: Operation Not Supported (MAC is not supported)
+observation	MAC Verify	3	2.1	3	133	refused: Operation Not Supported (MAC Verify is not supported)
+observation	Validate	3	2.1	3	134	refused: Operation Not Supported (Validate is not supported)
+observation	Hash	3	2.1	3	135	refused: Operation Not Supported (Hash is not supported)
+observation	RNG Retrieve	3	2.1	3	136	refused: Operation Not Supported (RNG Retrieve is not supported)
+observation	Ping	3	2.1	3	137	refused: Operation Not Supported (Ping is not supported)
+observation	Get Constraints	3	2.1	3	138	refused: Operation Not Supported (Get Constraints is not supported)
+observation	Query Operations	3	2.0	1	139	20 operations: Create, Create Key Pair, Register, Re-key, Re-key Key Pair, Certify, Locate, Get, Get Attributes, Add Attribute, Set Attribute, Modify Attribute, Delete Attribute, Activate, Revoke, Destroy, Query, Discover Versions, Encrypt, Decrypt
+observation	Query Objects	3	2.0	1	140	Symmetric Key, Public Key, Private Key, Certificate
+observation	Query Server Information	3	2.0	1	141	Vendor Identification "cosmian", Server Name "Cosmian KMS", Server Version "5.30.0"
+observation	Query Application Namespaces	3	2.0	1	142	nothing
+observation	Query Extension List	3	2.0	1	143	nothing
+observation	Query Extension Map	3	2.0	1	144	nothing
+observation	Query Attestation Types	3	2.0	1	145	nothing
+observation	Query RNGs	3	2.0	1	146	Unspecified
+observation	Query Validations	3	2.0	1	147	nothing
+observation	Query Profiles	3	2.0	1	148	nothing
+observation	Query Capabilities	3	2.0	1	149	nothing
+observation	Query Client Registration Methods	3	2.0	1	150	nothing
+observation	Query Defaults Information	3	2.0	1	151	nothing
+observation	Query Storage Protection Masks	3	2.0	1	152	nothing
+observation	Several operations in one message	3	2.0	1	153	both were answered
+observation	Locate by Name	3	2.0	1	154	a name no object has finds nothing
+observation	Get	3	2.0	1	155	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
+observation	Get Attributes	3	2.0	1	156	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
+observation	Get Attribute List	3	2.0	3	157	refused: Operation Not Supported (Get Attribute List is not supported)
+observation	Check	3	2.0	3	158	refused: Operation Not Supported (Check is not supported)
+observation	Obtain Lease	3	2.0	3	159	refused: Operation Not Supported (Obtain Lease is not supported)
+observation	Encrypt	3	2.0	1	160	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
+observation	Decrypt	3	2.0	1	161	it is there: refused: Item Not Found (no object kmipkit-probe-ab12cd34-0)
+observation	Sign	3	2.0	3	162	refused: Operation Not Supported (Sign is not supported)
+observation	Signature Verify	3	2.0	3	163	refused: Operation Not Supported (Signature Verify is not supported)
+observation	MAC	3	2.0	3	164	refused: Operation Not Supported (MAC is not supported)
+observation	MAC Verify	3	2.0	3	165	refused: Operation Not Supported (MAC Verify is not supported)
+observation	Validate	3	2.0	3	166	refused: Operation Not Supported (Validate is not supported)
+observation	Hash	3	2.0	3	167	refused: Operation Not Supported (Hash is not supported)
+observation	RNG Retrieve	3	2.0	3	168	refused: Operation Not Supported (RNG Retrieve is not supported)
+observation	Attributes of an object	3	2.1	2	104,105	sends of a key, otherwise than KMIP 2.1 defines them: Short Unique Identifier
+observation	Attributes of an object	3	2.0	2	106,107	sends of a key, otherwise than KMIP 2.0 defines them: Short Unique Identifier
+object	fake-3	kmipkit-probe-ab12cd34-1	an AES key of 128 bits	2	Get Attributes answers State Destroyed (#175); Get gives nothing (#174)	destroyed after Revoke (#169: refused: Wrong Key Lifecycle State (fake-3 is active); #170: done; #171: done)
 server	untouched 0 1 Check,Create,Decrypt,Destroy,DiscoverVersions,Encrypt,Get,GetAttributeList,GetAttributes,GetConstraints,Hash,Locate,Mac,MacVerify,ObtainLease,Ping,Query,Revoke,RngRetrieve,Sign,SignatureVerify,Validate
 profile
 # The profile of Cosmian KMS, measured by kmipkit-probe X.Y.Z (run ab12cd34, 2026-12-10):
@@ -106,11 +106,11 @@ settings:
       change: >-
         Every enumeration value of KMIP is written as its number in hexadecimal ("0x00000006") instead of by name in JSON and XML. Reading accepts both.
       reason: >-
-        The server does not answer a request written in the standard form as it answers one that it reads, and does in this one: JSON/HTTPS 2.1: needs hexadecimal; by_name refused (#6, #10, #11, #39, #40, #43, #44), hexadecimal works (#6, #10, #11, #41, #42, #45); JSON/HTTPS 2.0: needs hexadecimal; by_name refused (#52, #56, #57, #85, #86, #89, #90), hexadecimal works (#52, #56, #57, #87, #88, #91). For example, over JSON/HTTPS in KMIP 2.1, Get (an object that does not exist; Key Format Type PKCS_8): unreadable in the standard form (#39), refused: Item Not Found with enumeration_names: hexadecimal (#42).
+        The server does not answer a request written in the standard form as it answers one that it reads, and does in this one: JSON/HTTPS 2.1: needs hexadecimal; by_name refused (#6, #10, #11, #39, #40, #43, #44), hexadecimal works (#6, #10, #11, #41, #42, #45); JSON/HTTPS 2.0: needs hexadecimal; by_name refused (#60, #64, #65, #93, #94, #97, #98), hexadecimal works (#60, #64, #65, #95, #96, #99). For example, over JSON/HTTPS in KMIP 2.1, Get (an object that does not exist; Key Format Type PKCS_8): unreadable in the standard form (#39), refused: Item Not Found with enumeration_names: hexadecimal (#42).
       standard: >-
         Both forms are valid. XML: the value "is either a hex string or the CamelCase enum text" (KMIP Profiles 2.1 §5.4.1.6.7, Enumeration); JSON: the value may contain a "Hex string representation of 32-bit unsigned big-endian value" (§5.5.1.6.7). The name stays the default.
       evidence: >-
-        kmipkit-probe X.Y.Z, run ab12cd34 of 2026-12-10: requests #6, #10, #11, #39, #40, #41, #42, #43, #44, #45, #52, #56 of its report and 8 more
+        kmipkit-probe X.Y.Z, run ab12cd34 of 2026-12-10: requests #6, #10, #11, #39, #40, #41, #42, #43, #44, #45, #60, #64 of its report and 8 more
   - setting: mask_names
     value: number
     since: "5.30.0"
@@ -119,11 +119,11 @@ settings:
       change: >-
         A mask (Cryptographic Usage Mask...) is written as its number, like any other Integer, never as the names of its bits ("Encrypt|Decrypt"). Reading still accepts both.
       reason: >-
-        The server does not answer a request written in the standard form as it answers one that it reads, and does in this one: JSON/HTTPS 2.1: needs number; by_name refused (#6, #23, #24, #26, #27), number works (#6, #25, #28); JSON/HTTPS 2.0: needs number; by_name refused (#52, #69, #70, #72, #73), number works (#52, #71, #74). For example, over JSON/HTTPS in KMIP 2.1, Locate (the Name; a mask of one bit, Encrypt): unreadable in the standard form (#23), done with mask_names: number (#25).
+        The server does not answer a request written in the standard form as it answers one that it reads, and does in this one: JSON/HTTPS 2.1: needs number; by_name refused (#6, #23, #24, #26, #27), number works (#6, #25, #28); JSON/HTTPS 2.0: needs number; by_name refused (#60, #77, #78, #80, #81), number works (#60, #79, #82). For example, over JSON/HTTPS in KMIP 2.1, Locate (the Name; a mask of one bit, Encrypt): unreadable in the standard form (#23), done with mask_names: number (#25).
       standard: >-
         Both forms are valid: a mask "can also be encoded as a String containing mask components" (KMIP Profiles 2.1 §5.4.1.6.4 for XML and §5.5.1.6.4 for JSON, Integer - Special case for Masks); every mask of the test cases of KMIP is written with names, which stays the default.
       evidence: >-
-        kmipkit-probe X.Y.Z, run ab12cd34 of 2026-12-10: requests #6, #23, #24, #25, #26, #27, #28, #52, #69, #70, #71, #72 of its report and 2 more
+        kmipkit-probe X.Y.Z, run ab12cd34 of 2026-12-10: requests #6, #23, #24, #25, #26, #27, #28, #60, #77, #78, #79, #80 of its report and 2 more
   - setting: text_reading
     value: lenient
     since: "5.30.0"
@@ -136,7 +136,7 @@ settings:
       standard: >-
         The normalized names are those of the KMIP Profiles (2.1 §5.4.1.1 for XML and §5.5.1.1 for JSON, Normalizing Names): "SHA_256", "InvalidMessage".
       evidence: >-
-        kmipkit-probe X.Y.Z, run ab12cd34 of 2026-12-10: requests #10, #11, #12, #13, #14, #15, #16, #17, #19, #20, #21, #22 of its report and 40 more
+        kmipkit-probe X.Y.Z, run ab12cd34 of 2026-12-10: requests #10, #11, #12, #13, #14, #15, #16, #17, #19, #20, #21, #22 of its report and 48 more
   - setting: unreadable_attributes
     value: keep
     since: "5.30.0"
@@ -145,11 +145,11 @@ settings:
       change: >-
         A response is read without the attributes that cannot be read, which are kept, as they arrived, in its unread_attributes field, instead of failing.
       reason: >-
-        The server answers Get Attributes with attributes that are not as KMIP defines them: JSON/HTTPS 2.1: not read (#96: unreadable: KMIPKit: the server's answer has attributes that are not as KMIP defines them (Short Unique Identifier) (Short Unique Identifier must be a Byte String, found a Text String)); read with keep (#97); JSON/HTTPS 2.0: not read (#98: unreadable: KMIPKit: the server's answer has attributes that are not as KMIP defines them (Short Unique Identifier) (Short Unique Identifier must be a Byte String, found a Text String)); read with keep (#99).
+        The server answers Get Attributes with attributes that are not as KMIP defines them: JSON/HTTPS 2.1: not read (#104: unreadable: KMIPKit: the server's answer has attributes that are not as KMIP defines them (Short Unique Identifier) (Short Unique Identifier must be a Byte String, found a Text String)); read with keep (#105); JSON/HTTPS 2.0: not read (#106: unreadable: KMIPKit: the server's answer has attributes that are not as KMIP defines them (Short Unique Identifier) (Short Unique Identifier must be a Byte String, found a Text String)); read with keep (#107).
       standard: >-
         An attribute has the type KMIP defines for it in the version of the message (KMIP 2.1 §4, Attributes), and nothing says what a client does with a response that has one otherwise: failing stays the default.
       evidence: >-
-        kmipkit-probe X.Y.Z, run ab12cd34 of 2026-12-10: requests #96, #97, #98, #99 of its report
+        kmipkit-probe X.Y.Z, run ab12cd34 of 2026-12-10: requests #104, #105, #106, #107 of its report
   - setting: negotiation
     value: unreadable_is_refusal
     since: "5.30.0"

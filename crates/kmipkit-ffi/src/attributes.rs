@@ -281,8 +281,8 @@ pub unsafe extern "C" fn kmip_attributes_add_bytes(
     guard_value(false, || {
         // SAFETY: the caller's promise.
         match unsafe { (kmip_bytes { data, len }).read() } {
-            Some(bytes) => add(attributes, tag, Value::ByteString(bytes)),
-            None => refuse_value(attributes, tag, "the bytes are null"),
+            Ok(Some(bytes)) => add(attributes, tag, Value::ByteString(bytes)),
+            _ => refuse_value(attributes, tag, "the bytes are null"),
         }
     })
 }

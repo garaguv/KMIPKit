@@ -12,9 +12,8 @@ use kmipkit_agility::Guard;
 use serde_json::{Value, json};
 
 use super::objects::{ATTRIBUTE, activated, given, made, unless_given};
-use super::{DRY_RUN, NAME, hexadecimal};
+use super::{DRY_RUN, NAME, all_located, hexadecimal};
 use crate::args::{Args, Command, Flag, Run, command, flag};
-use crate::server::every_page;
 use crate::{Done, FINDINGS, Failure, OK, items, one_line};
 
 const FORMAT: Flag = flag(
@@ -132,18 +131,11 @@ impl Tape {
     fn keys(&self, client: &mut Client) -> Result<Vec<String>, Failure> {
         let is_kad = |its: &&Attribute| its.tag() == Tag::ApplicationSpecificInformation;
         let kad = self.attributes.iter().find(is_kad);
-        let (ids, _) = every_page(100, |received| {
-            let mut call = client.locate().object_type(ObjectType::SymmetricKey);
-            if received > 0 {
-                call = call.offset_items(i32::try_from(received).unwrap_or(i32::MAX));
-            }
-            let page = call
-                .with(|request| request.attributes.extend(kad.cloned()))
-                .send()?;
-            let ids = page.unique_identifiers.iter().map(ToString::to_string);
-            Ok::<_, Failure>((ids.collect(), page.located_items))
-        })?;
-        Ok(ids)
+        let hint = "nothing says which key is of the tape";
+        all_located(client, hint, |call| {
+            let call = call.object_type(ObjectType::SymmetricKey);
+            call.with(|request| request.attributes.extend(kad.cloned()))
+        })
     }
 
     fn json(&self) -> Value {

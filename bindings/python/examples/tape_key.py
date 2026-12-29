@@ -32,6 +32,7 @@ def find(client: Client, kad: bytes) -> None:
 def example(client: Client) -> None:
     # The program chooses it, writes it on the tape and never repeats it: at most
     # 32 bytes of unauthenticated KAD and 60 of authenticated in LTO-6.
+    # This one is new for each process only: enough here, where its key is destroyed.
     kad = unique_name("tape").encode()
     usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
     named = tape.attributes_to_create(TapeFormat.LTO6, kad, b"", "XXA012L6")

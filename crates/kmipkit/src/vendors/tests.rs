@@ -22,7 +22,7 @@ pub(crate) fn check_vendor(vendor: &'static Vendor) {
             let tag = vendor.tags.iter().find(|tag| tag.name == entry.enumeration);
             let tag = tag.unwrap_or_else(|| panic!("{}: no tag", entry.name));
             assert_eq!(tag.item_type, ItemType::Enumeration);
-            assert_eq!(vendor.value(tag.id(), entry.value), Some(entry));
+            assert_eq!(vendor.value_of(tag.id(), entry.value), Some(entry));
         }
         for tag in entry.tags {
             assert_eq!(vendor.value(*tag, entry.value), Some(entry));
@@ -96,6 +96,7 @@ pub(crate) static EXAMPLE: Vendor = Vendor {
 };
 
 #[test]
+#[allow(clippy::useless_conversion)] // it is what is tested: a program of 1.5 may write it
 fn the_same_number_means_what_each_vendor_says() {
     check_vendor(&EXAMPLE);
     let tag = cosmian::Tag::CertificateAttributes.id();
@@ -106,7 +107,7 @@ fn the_same_number_means_what_each_vendor_says() {
     );
     assert_eq!(
         EXAMPLE
-            .value(Tag::RecommendedCurve, 0x8000_0001)
+            .value(Tag::RecommendedCurve.into(), 0x8000_0001)
             .map(|e| e.name),
         Some("Example Curve")
     );
@@ -374,8 +375,8 @@ enumerations:
     let vendor = super::load_str(text).unwrap();
     check_vendor(vendor);
     let (rack, door) = (vendor.tags[0].id(), vendor.tags[1].id());
-    assert_eq!(vendor.value(rack, 0x8000_0001).unwrap().name, "Dark Red");
-    assert_eq!(vendor.value(door, 0x8000_0001), None);
+    assert_eq!(vendor.value_of(rack, 0x8000_0001).unwrap().name, "Dark Red");
+    assert_eq!(vendor.value_of(door, 0x8000_0001), None);
     let names = Naming {
         vendors: vec![vendor],
         vendor_names: true,

@@ -213,23 +213,27 @@ impl Vendor {
             .find(|entry| !wire_name.is_empty() && entry.wire_name == wire_name)
     }
 
-    /// The vendor's value `value` of the enumeration that `tag`, of KMIP or of
-    /// the vendor, holds.
-    pub fn value(&self, tag: impl Into<TagId>, value: u32) -> Option<&'static ValueEntry> {
-        let tag = tag.into();
+    /// The vendor's value `value` of the enumeration that `tag` holds.
+    pub fn value(&self, tag: Tag, value: u32) -> Option<&'static ValueEntry> {
+        self.value_of(tag.into(), value)
+    }
+
+    /// The vendor's value with this JSON and XML name, of the enumeration
+    /// that `tag` holds.
+    pub fn value_named(&self, tag: Tag, wire_name: &str) -> Option<&'static ValueEntry> {
+        self.value_of_named(tag.into(), wire_name)
+    }
+
+    /// [`Vendor::value`] of a tag of KMIP or of the vendor. From 1.6.0 on.
+    pub fn value_of(&self, tag: TagId, value: u32) -> Option<&'static ValueEntry> {
         self.values
             .iter()
             .find(|entry| entry.value == value && self.holds(tag, entry))
     }
 
-    /// The vendor's value with this JSON and XML name, of the enumeration
-    /// that `tag`, of KMIP or of the vendor, holds.
-    pub fn value_named(
-        &self,
-        tag: impl Into<TagId>,
-        wire_name: &str,
-    ) -> Option<&'static ValueEntry> {
-        let tag = tag.into();
+    /// [`Vendor::value_named`] of a tag of KMIP or of the vendor. From 1.6.0
+    /// on.
+    pub fn value_of_named(&self, tag: TagId, wire_name: &str) -> Option<&'static ValueEntry> {
         self.values
             .iter()
             .filter(|entry| !wire_name.is_empty() && entry.wire_name == wire_name)
@@ -319,7 +323,7 @@ impl Product {
         match &message.value {
             Value::Structure(children) => children.iter().find_map(|child| self.missing_in(child)),
             Value::Enumeration(value) => {
-                let entry = self.vendor.value(message.tag, *value)?;
+                let entry = self.vendor.value_of(message.tag, *value)?;
                 absent(&entry.life).then_some(entry.name)
             }
             Value::Integer(bits) => {

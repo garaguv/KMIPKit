@@ -55,6 +55,41 @@ func attributes(id string, own map[string]schema.Attribute) map[string]schema.At
 	return own
 }
 
+// private is what the provider keeps in the state of a resource and nobody
+// sees: which of its identifiers are a Reference of KMIP 3.0, by their
+// attribute. A server that names its objects so takes nothing else back. With
+// nothing said an identifier is one as text, as in the states of 1.5.1.
+type private interface {
+	GetKey(ctx context.Context, key string) ([]byte, diag.Diagnostics)
+	SetKey(ctx context.Context, key string, value []byte) diag.Diagnostics
+}
+
+const (
+	ofID          = "id"
+	ofPublicKeyID = "public_key_id"
+	reference     = `"Reference"`
+)
+
+// keep keeps the kind of the identifier that the attribute has as text.
+func keep(ctx context.Context, state private, attribute string, id kmipkit.ID, diagnostics *diag.Diagnostics) {
+	if err := ofObject(id); err != nil {
+		diagnostics.AddError("The object has no identifier", err.Error())
+	}
+	if id.Kind == kmipkit.IDReference {
+		diagnostics.Append(state.SetKey(ctx, attribute, []byte(reference))...)
+	}
+}
+
+// kept is the identifier that the attribute has as text.
+func kept(ctx context.Context, state private, attribute string, id types.String, diagnostics *diag.Diagnostics) kmipkit.ID {
+	kind, problems := state.GetKey(ctx, attribute)
+	diagnostics.Append(problems...)
+	if string(kind) == reference {
+		return kmipkit.ReferenceID(id.ValueString())
+	}
+	return kmipkit.TextID(id.ValueString())
+}
+
 // customKeys accepts only keys that name an attribute, and each only once.
 type customKeys struct{}
 
@@ -224,39 +259,42 @@ func settled[T attr.Value](planned, got T) T {
 }
 
 // importID is the identifier an import names: the text itself, or with
-// "name=" in front, that of the only object of the type with that name. It
-// checks that the object is there and of the type.
-func (b *base) importID(ctx context.Context, text string, objectType kmipkit.ObjectType) (string, *facts, error) {
-	id := text
+// "name=" in front, that of the only object of the type with that name.
+func (b *base) importID(ctx context.Context, text string, objectType kmipkit.ObjectType) (kmipkit.ID, error) {
 	if name, ok := strings.CutPrefix(text, "name="); ok {
-		found, err := b.kms.one(ctx, name, objectType)
-		if err != nil {
-			return "", nil, err
-		}
-		id = found
+		return b.kms.one(ctx, name, objectType)
 	}
-	f, err := b.kms.read(ctx, id)
-	if err != nil {
-		return "", nil, err
-	}
-	if f == nil {
-		return "", nil, fmt.Errorf("the server has no object %s", shown(id))
-	}
-	if f.objectType != 0 && f.objectType != objectType {
-		return "", nil, fmt.Errorf("the object %s is a %s, not a %s", shown(id), f.objectType, objectType)
-	}
-	return id, f, nil
+	return kmipkit.TextID(text), nil
 }
 
-// importAs puts in the state the identifier an import names; Read does the
-// rest.
-func (b *base) importAs(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse, objectType kmipkit.ObjectType) *facts {
-	id, f, err := b.importID(ctx, request.ID, objectType)
+// importAs puts in the state, as the attribute, the identifier of an object
+// that is there and of the type; Read does the rest.
+func (b *base) importAs(ctx context.Context, id kmipkit.ID, attribute string, response *resource.ImportStateResponse, objectType kmipkit.ObjectType) (*facts, error) {
+	f, err := b.kms.read(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if f == nil {
+		return nil, fmt.Errorf("the server has no object %s", shown(id.Text))
+	}
+	if f.objectType != 0 && f.objectType != objectType {
+		return nil, fmt.Errorf("the object %s is a %s, not a %s", shown(id.Text), f.objectType, objectType)
+	}
+	response.Diagnostics.Append(response.State.SetAttribute(ctx, path.Root(attribute), id.Text)...)
+	keep(ctx, response.Private, attribute, f.id, &response.Diagnostics)
+	return f, nil
+}
+
+// importNamed imports the object that text names; nil if it failed.
+func (b *base) importNamed(ctx context.Context, text string, response *resource.ImportStateResponse, objectType kmipkit.ObjectType) *facts {
+	id, err := b.importID(ctx, text, objectType)
+	var f *facts
+	if err == nil {
+		f, err = b.importAs(ctx, id, ofID, response, objectType)
+	}
 	if err != nil {
 		fail(&response.Diagnostics, "The object cannot be imported", err)
-		return nil
 	}
-	response.Diagnostics.Append(response.State.SetAttribute(ctx, path.Root("id"), id)...)
 	return f
 }
 
@@ -322,12 +360,12 @@ func replaces(state tfsdk.State, plan tfsdk.Plan, before, after attr.Value) bool
 // look reads the object of the state and refreshes what every resource
 // has; nil if there is nothing more to do: it failed, or the server no
 // longer has the object, which then leaves the state.
-func (b *base) look(ctx context.Context, o *object, state *tfsdk.State, diagnostics *diag.Diagnostics) *facts {
+func (b *base) look(ctx context.Context, id kmipkit.ID, o *object, state *tfsdk.State, diagnostics *diag.Diagnostics) *facts {
 	if diagnostics.HasError() {
 		return nil
 	}
 	keys := slices.Collect(maps.Keys(o.custom(ctx, diagnostics)))
-	f, err := b.kms.read(ctx, o.ID.ValueString(), keys...)
+	f, err := b.kms.read(ctx, id, keys...)
 	if err != nil {
 		fail(diagnostics, "The object "+shown(o.ID.ValueString())+" cannot be read", err)
 		return nil
@@ -342,8 +380,7 @@ func (b *base) look(ctx context.Context, o *object, state *tfsdk.State, diagnost
 
 // change makes in place the changes KMIP allows, and writes the new state
 // of the object in the plan; false if it failed.
-func (b *base) change(ctx context.Context, state, plan *object, before, name types.String, diagnostics *diag.Diagnostics) bool {
-	id := state.ID.ValueString()
+func (b *base) change(ctx context.Context, id kmipkit.ID, state, plan *object, before, name types.String, diagnostics *diag.Diagnostics) bool {
 	if !name.Equal(before) {
 		if err := b.kms.rename(ctx, id, before.ValueString(), name.ValueString()); err != nil {
 			fail(diagnostics, "The name of the object was not changed", err)
@@ -367,11 +404,11 @@ func (b *base) change(ctx context.Context, state, plan *object, before, name typ
 
 // remove destroys the object on the server, or leaves it there if
 // skip_destroy says so.
-func (b *base) remove(ctx context.Context, o *object, diagnostics *diag.Diagnostics) {
+func (b *base) remove(ctx context.Context, id kmipkit.ID, o *object, diagnostics *diag.Diagnostics) {
 	if diagnostics.HasError() || o.SkipDestroy.ValueBool() {
 		return
 	}
-	if err := b.kms.destroy(ctx, o.ID.ValueString()); err != nil {
+	if err := b.kms.destroy(ctx, id); err != nil {
 		fail(diagnostics, "The object "+shown(o.ID.ValueString())+" was not destroyed", err)
 	}
 }

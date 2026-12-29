@@ -52,6 +52,7 @@ func main() {
 	common.Run(func(ctx context.Context, client *kmipkit.Client) error {
 		// The program chooses it, writes it on the tape and never repeats it: at
 		// most 32 bytes of unauthenticated KAD and 60 of authenticated in LTO-6.
+		// This one is new for each process only: enough here, where its key is destroyed.
 		kad := []byte(common.UniqueName("tape"))
 		attributes, err := kmipkit.TapeAttributesToCreate(kmipkit.TapeFormatLTO6, kad, nil, "XXA012L6")
 		if err != nil {

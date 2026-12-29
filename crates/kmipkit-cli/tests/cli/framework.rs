@@ -12,7 +12,7 @@ fn make(lab: &Lab, name: &str) -> String {
 fn a_command_is_done_for_each_identifier_of_the_standard_input() {
     let lab = Lab::new("each");
     let (one, two) = (make(&lab, "one"), make(&lab, "two"));
-    let ids = format!("{one}\n\nno-such-key\n  {two}  \n");
+    let ids = format!("{one}\n\nno-such-key\r\n{two}\n");
     let ran = lab.run_with(&["key", "activate", "-", "--json"], ids.as_bytes());
     // One that fails does not stop the next, and the exit status says it.
     assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
@@ -287,17 +287,13 @@ fn what_is_refused_is_refused_in_every_command_and_in_a_dry_run() {
         }
     }
     assert_eq!(received(), before);
-    // The commands of the policies have theirs in an operand, read once connected:
-    // the server is asked for its versions, and nothing else.
+    // Those of the operand of a command of the policies are read before too.
     for command in ["check", "inventory", "rotate", "migrate"] {
         let ran = run(&["policy", command, &unsigned], &["--trusted", &key], &[]);
         assert_eq!(ran.code, 1, "{command}: {}", ran.out);
         assert!(ran.err.contains("sign"), "{command}: {}", ran.err);
     }
-    let asked = lab.server.state.lock().unwrap().received.split_off(before);
-    let asks = |item: &kmipkit::protocol::message::RequestBatchItem| item.operation;
-    let asked = asked.iter().flat_map(|message| &message.batch_items);
-    assert!(asked.map(asks).all(|of| of == Operation::DiscoverVersions));
+    assert_eq!(received(), before);
     // The probe opens its own connections, with what is of this server.
     let out = lab.path("measured");
     let probe = ["probe", "--dry-run"];
@@ -349,4 +345,114 @@ fn what_is_refused_is_refused_in_every_command_and_in_a_dry_run() {
     let ran = lab.bare(&moved, &[variable]);
     assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
     assert!(ran.err.contains("could not connect"), "{}", ran.err);
+}
+
+/// What a list of identifiers gives is what the next command takes, a space too.
+#[test]
+fn an_identifier_goes_from_one_command_to_another_as_it_is() {
+    let lab = Lab::new("each-exact");
+    lab.server.state.lock().unwrap().identifiers = " a b ";
+    let id = make(&lab, "spaced");
+    let ids = lab.run(&["key", "list", "--ids"]);
+    assert_eq!((ids.code, &ids.out), (0, &format!("{id}\n")), "{}", ids.err);
+    let ran = lab.run_with(&["key", "activate", "-", "--json"], ids.out.as_bytes());
+    assert_eq!(ran.code, 0, "{}", ran.out);
+    assert_eq!(ran.json()["results"][0]["id"], id.as_str());
+    // One that is not a line would be another there.
+    lab.server.state.lock().unwrap().identifiers = "a\nb";
+    let broken = make(&lab, "broken");
+    let ids = lab.run(&["key", "list", "--ids"]);
+    assert_eq!((ids.code, ids.out.as_str()), (1, ""));
+    assert!(ids.err.contains("--json"), "{}", ids.err);
+    let ids = lab.ok(&["key", "list", "--ids", "--json"]);
+    assert_eq!(ids["ids"], serde_json::json!([id, broken]));
+}
+
+/// The exit status and what was done do not depend on the order of the lines.
+#[test]
+fn a_wrong_identifier_does_not_hide_the_others() {
+    let lab = Lab::new("each-order");
+    let pair = lab.ok(&["key", "create", "--algorithm", "rsa", "--json"]);
+    let public = pair["public_key"].as_str().unwrap();
+    // It is wrong usage, and nothing was done.
+    let alone = lab.run_with(&["key", "rotate", "-"], public.as_bytes());
+    assert_eq!((alone.code, alone.out.as_str()), (2, ""), "{}", alone.err);
+    for first in [true, false] {
+        let key = make(&lab, "one");
+        let ids = match first {
+            true => [public, &key],
+            false => [&key, public],
+        };
+        let ran = lab.run_with(&["key", "rotate", "-", "--json"], ids.join("\n").as_bytes());
+        assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+        let (wrong, right) = if first { (0, 1) } else { (1, 0) };
+        let results = &ran.json()["results"];
+        assert_eq!(results[wrong]["error"]["kind"], "usage");
+        assert_eq!(results[right]["replaced"], key.as_str());
+        let new = results[right]["id"].as_str().unwrap();
+        lab.ok(&["key", "destroy", new, "--yes", "--json"]);
+    }
+    lab.server.state.lock().unwrap().units = Some(100);
+    let signs = make(&lab, "check");
+    for ids in [["none", &signs], [&signs, "none"]] {
+        let check = ["key", "check", "-", "--usage", "sign"];
+        let ran = lab.run_with(&check, ids.join("\n").as_bytes());
+        assert_eq!(ran.code, 1, "{ids:?}: {}{}", ran.out, ran.err);
+    }
+}
+
+#[test]
+fn a_dry_run_of_several_says_each_and_what_failed() {
+    let lab = Lab::new("each-dry-run");
+    let (one, two) = (make(&lab, "one"), make(&lab, "two"));
+    let ids = format!("{one}\nno-such-key\n{two}\n");
+    let destroy = ["key", "destroy", "-", "--dry-run", "--json"];
+    let ran = lab.run_with(&destroy, ids.as_bytes());
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+    let results = &ran.json()["results"];
+    for (at, id) in [(0, &one), (2, &two)] {
+        assert_eq!(results[at]["dry_run"], true);
+        let message = results[at]["requests"][0]["message"].as_str().unwrap();
+        assert!(message.contains(id.as_str()), "{message}");
+    }
+    assert_eq!(results[1]["error"]["kind"], "SERVER");
+    let ran = lab.run_with(&destroy, two.as_bytes());
+    assert_eq!(ran.code, 0, "{}", ran.err);
+}
+
+/// What an option that there is not was given may be a password.
+#[test]
+fn an_unknown_option_is_said_without_its_value() {
+    let lab = Lab::new("unknown-option");
+    let ran = lab.bare(&["info", "--password=hunter2"], &[]);
+    assert_eq!(ran.code, 2);
+    assert!(
+        ran.err.contains("--password: no such option"),
+        "{}",
+        ran.err
+    );
+    assert!(!ran.err.contains("hunter2"), "{}", ran.err);
+}
+
+/// What was not written is not a success.
+#[cfg(target_os = "linux")]
+#[test]
+fn an_output_that_cannot_be_written_is_a_failure() {
+    for (args, code) in [
+        (&["--version"][..], 1),
+        (&["--help"], 1),
+        (&["profile", "list"], 1),
+    ] {
+        let full = std::fs::File::create("/dev/full").unwrap();
+        let mut command = Command::new(env!("CARGO_BIN_EXE_kmipkit"));
+        let ran = command.args(args).stdout(full).output().unwrap();
+        assert_eq!(ran.status.code(), Some(code), "{args:?}");
+        assert!(String::from_utf8_lossy(&ran.stderr).contains("standard output"));
+        // Nobody reads it any more, as with `| head`.
+        let (reader, writer) = std::io::pipe().unwrap();
+        drop(reader);
+        let mut command = Command::new(env!("CARGO_BIN_EXE_kmipkit"));
+        let ran = command.args(args).stdout(writer).output().unwrap();
+        assert_eq!(ran.status.code(), Some(0), "{args:?}");
+    }
 }

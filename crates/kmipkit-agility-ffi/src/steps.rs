@@ -24,7 +24,7 @@ use kmipkit_agility::{
 use zeroize::Zeroizing;
 
 use crate::{
-    Failure, bytes_at, call, free_bytes, give_bytes, guard_at, guard_value, guard_void,
+    Failure, array_at, bytes_at, call, free_bytes, give_bytes, guard_at, guard_value, guard_void,
     kmip_agility_error, kmip_agility_guard, kmip_agility_string_free, kmip_status, required, sized,
     sized_mut, str_at, text,
 };
@@ -695,14 +695,8 @@ unsafe fn old_keys_at(
     count: usize,
     version: Version,
 ) -> Result<Vec<OldKey>, Failure> {
-    if count == 0 {
-        return Ok(Vec::new());
-    }
-    if keys.is_null() {
-        return Err(Failure::argument("task.old_keys is null"));
-    }
     // SAFETY: the header says it has that many pointers.
-    let keys = unsafe { std::slice::from_raw_parts(keys, count) };
+    let keys = unsafe { array_at(keys, count, "task.old_keys") }?;
     let read = |key: &*const kmip_agility_old_key| {
         // SAFETY: the caller's contract, for each structure and what it has.
         unsafe {

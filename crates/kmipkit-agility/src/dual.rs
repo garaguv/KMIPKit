@@ -205,7 +205,9 @@ impl Guard {
         keys: &[SignWith; 2],
         data: &[u8],
     ) -> Result<[KeySignature; 2], KeyError> {
-        now(self.signed_dual(&mut AnyClient::Sync(client), keys, data))
+        let client = &mut AnyClient::of(client);
+        let ended = now(self.signed_dual(client, keys, data));
+        client.ended(ended)
     }
 
     /// [`sign_dual`](Guard::sign_dual), with the asynchronous client.
@@ -216,8 +218,9 @@ impl Guard {
         keys: &[SignWith; 2],
         data: &[u8],
     ) -> Result<[KeySignature; 2], KeyError> {
-        self.signed_dual(&mut AnyClient::Async(client), keys, data)
-            .await
+        let client = &mut AnyClient::of_async(client);
+        let ended = self.signed_dual(client, keys, data).await;
+        client.ended(ended)
     }
 
     pub(crate) async fn signed_dual(
@@ -310,7 +313,9 @@ impl Guard {
         signatures: &[KeySignature; 2],
         options: VerifyOptions,
     ) -> Result<[SignatureCheck; 2], KeyError> {
-        now(self.verified_dual(&mut AnyClient::Sync(client), data, signatures, options))
+        let client = &mut AnyClient::of(client);
+        let ended = now(self.verified_dual(client, data, signatures, options));
+        client.ended(ended)
     }
 
     /// [`verify_dual`](Guard::verify_dual), with the asynchronous client.
@@ -322,8 +327,9 @@ impl Guard {
         signatures: &[KeySignature; 2],
         options: VerifyOptions,
     ) -> Result<[SignatureCheck; 2], KeyError> {
-        self.verified_dual(&mut AnyClient::Async(client), data, signatures, options)
-            .await
+        let client = &mut AnyClient::of_async(client);
+        let ended = self.verified_dual(client, data, signatures, options).await;
+        client.ended(ended)
     }
 
     pub(crate) async fn verified_dual(

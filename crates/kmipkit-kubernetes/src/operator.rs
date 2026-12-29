@@ -17,6 +17,7 @@ use k8s_openapi::api::core::v1::Secret as KubeSecret;
 use k8s_openapi::apimachinery::pkg::apis::meta::v1::{Condition, Time};
 use k8s_openapi::jiff::Timestamp;
 use kmipkit::Secret;
+use kmipkit::protocol::Identifier;
 use kube::api::{ObjectMeta, Patch, PatchParams, PostParams};
 use kube::runtime::controller::{Action, Config, Controller};
 use kube::runtime::reflector::{ObjectRef, Store};
@@ -39,6 +40,9 @@ use crate::kms::{self, Credentials, Failure, SECRET_NOT_FOUND};
 /// What keeps a KmipObject with `deletionPolicy: Destroy` until its object is
 /// destroyed.
 pub const FINALIZER: &str = "kmipkit.github.io/destroy";
+
+/// The `uniqueIdentifierType` of an object that the server names by a *Reference*.
+const REFERENCE: &str = "Reference";
 
 /// The soonest something that fails is tried again.
 const SOONEST: Duration = Duration::from_secs(5);
@@ -325,10 +329,15 @@ pub async fn reconcile_object(
         if !held {
             return Ok(Action::await_change());
         }
+        let of_kind = match before.unique_identifier_type.as_deref() {
+            Some(REFERENCE) => Identifier::Reference,
+            _ => Identifier::Id,
+        };
         // Nothing was ever seen: nothing to destroy, and no KMS to wait for.
         if destroys && !known.is_empty() {
             let destroyed = operator
                 .kms(&namespace, &one.spec.connection, move |client| {
+                    let known: Vec<_> = known.into_iter().map(of_kind).collect();
                     kms::destroy(client, &spec, &known)
                 })
                 .await;
@@ -384,10 +393,11 @@ pub async fn reconcile_object(
         let value = all.remove(&source.key).map(Secret::new);
         all.values_mut().for_each(Zeroize::zeroize);
         value.filter(|value| !value.is_empty()).ok_or_else(|| {
+            // It is there: not as one that went once its value was registered.
             Failure::new(
-                SECRET_NOT_FOUND,
+                "InvalidSecret",
                 format!(
-                    "the Secret {:?} has no {:?}",
+                    "the Secret {:?} has no {:?}, or it is empty",
                     source.secret_name, source.key
                 ),
             )
@@ -404,7 +414,7 @@ pub async fn reconcile_object(
             let ids: Vec<String> = ensured
                 .objects
                 .iter()
-                .map(|object| object.id.clone())
+                .map(|object| object.id.to_string())
                 .collect();
             let news = if ensured.created {
                 Some(("Created", format!("made in the KMS: {}", ids.join(", "))))
@@ -434,6 +444,9 @@ pub async fn reconcile_object(
             ObjectStatus {
                 unique_identifier: ids.first().cloned(),
                 public_key_unique_identifier: ids.get(1).cloned(),
+                unique_identifier_type: first
+                    .filter(|object| matches!(object.id, Identifier::Reference(_)))
+                    .map(|_| REFERENCE.into()),
                 state: first
                     .and_then(|object| object.state)
                     .map(|state| state.to_string()),
@@ -579,20 +592,22 @@ pub async fn reconcile_synced(
     let before = one.status.clone().unwrap_or_default();
     let now = match sync(&one, &operator, &before).await {
         Ok(synced) => {
-            let news = if synced.drifted {
-                Some((
-                    "Restored",
-                    "the Secret had been changed or deleted by somebody else, and was put back"
-                        .to_string(),
-                ))
-            } else if !synced.revoked.is_empty() {
+            let restored =
+                "the Secret had been changed or deleted by somebody else, and was put back";
+            let news = if !synced.revoked.is_empty() {
+                let restored = match synced.drifted {
+                    true => format!(". And {restored}"),
+                    false => String::new(),
+                };
                 Some((
                     "Revoked",
                     format!(
-                        "the Secret has what the KMS has, by the identifiers declared, but {}",
+                        "the Secret has what the KMS has, by the identifiers declared, but {}{restored}",
                         synced.revoked.join(", ")
                     ),
                 ))
+            } else if synced.drifted {
+                Some(("Restored", restored.to_string()))
             } else if synced.objects != before.objects {
                 let all: Vec<String> = synced
                     .objects

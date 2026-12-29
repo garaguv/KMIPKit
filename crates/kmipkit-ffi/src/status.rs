@@ -1029,6 +1029,19 @@ pub unsafe extern "C" fn kmip_error_nothing_was_sent(error: *const kmip_error) -
     })
 }
 
+/// Says of the error of a request that the call it ends had sent others before: from then on
+/// `kmip_error_nothing_was_sent` is false of it. For a function that sends several requests, as
+/// those of `kmipkit_agility.h` do. Null is accepted. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_error_set_later_request(error: *mut kmip_error) {
+    guard_void(|| {
+        // SAFETY: null, or an error this library returned and nobody else uses now.
+        if let Some(error) = unsafe { error.as_mut() } {
+            error.nothing_was_sent = false;
+        }
+    })
+}
+
 /// Whether the connection is what failed (and connecting again may help).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_error_is_connection_failure(error: *const kmip_error) -> bool {
@@ -1085,11 +1098,22 @@ pub unsafe extern "C" fn kmip_error_unread_answer_length(error: *const kmip_erro
 }
 
 /// The encoding the answer that could not be read arrived in
-/// (`KMIP_ENCODING_*`), kept or not: before 1.6.0, `KMIP_ENCODING_TTLV` if it
-/// was not kept. 0, `KMIP_ENCODING_TTLV`, also for an error of anything else:
-/// `kmip_error_has_unread_answer` tells it.
+/// (`KMIP_ENCODING_*`); 0, `KMIP_ENCODING_TTLV`, also if nothing was kept:
+/// `kmip_error_unread_encoding` says it then too.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_error_unread_answer_encoding(error: *const kmip_error) -> u32 {
+    guard_value(0, || match unread(error) {
+        // SAFETY: the same error.
+        Some(_) => unsafe { kmip_error_unread_encoding(error) },
+        None => crate::item::KMIP_ENCODING_TTLV,
+    })
+}
+
+/// The encoding the answer that could not be read arrived in
+/// (`KMIP_ENCODING_*`), kept or not. 0, `KMIP_ENCODING_TTLV`, also for an error
+/// of anything else: `kmip_error_has_unread_answer` tells it. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_error_unread_encoding(error: *const kmip_error) -> u32 {
     guard_value(0, || {
         let encoding = details(error).and_then(|error| error.unread_encoding);
         encoding.unwrap_or(crate::item::KMIP_ENCODING_TTLV)
@@ -1097,7 +1121,7 @@ pub unsafe extern "C" fn kmip_error_unread_answer_encoding(error: *const kmip_er
 }
 
 /// Whether the error is that an answer arrived whole and could not be read,
-/// also if the call was not told to keep it: `kmip_error_unread_answer_encoding`
+/// also if the call was not told to keep it: `kmip_error_unread_encoding`
 /// says the encoding it arrived in. From 1.6.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_error_has_unread_answer(error: *const kmip_error) -> bool {
@@ -1582,8 +1606,13 @@ mod tests {
             // Its encoding is said without keeping it.
             assert!(kmip_error_has_unread_answer(&nothing));
             assert_eq!(
-                kmip_error_unread_answer_encoding(&nothing),
+                kmip_error_unread_encoding(&nothing),
                 crate::item::KMIP_ENCODING_JSON
+            );
+            // As in 1.5, whose programs may tell by it that nothing was kept.
+            assert_eq!(
+                kmip_error_unread_answer_encoding(&nothing),
+                crate::item::KMIP_ENCODING_TTLV
             );
             let other = kmip_error::of(&Error::NotPerformed);
             assert!(!kmip_error_has_unread_answer(&other));

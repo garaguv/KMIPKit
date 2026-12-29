@@ -182,8 +182,14 @@ fn options(settings: &Settings) -> Result<Vec<String>, Failure> {
     if settings.insecure().is_some() {
         all.push("--insecure".into());
     }
-    if settings.get("require-subject-alt-name") == Some("true") {
-        all.push("--require-subject-alt-name".into());
+    for name in ["require-subject-alt-name", "disable-tls-session-reuse"] {
+        match settings.get(name) {
+            None | Some("false") => {}
+            Some("true") => all.push(format!("--{name}")),
+            Some(other) => {
+                return Err(Failure::Usage(format!("{name} {other}: true or false")));
+            }
+        }
     }
     if let Some(username) = settings.get("username")
         && let Some(password) = settings.password(username)?
@@ -219,12 +225,23 @@ fn probe(args: &Args, settings: &Settings) -> Result<Done, Failure> {
             "probe takes the passphrase of the key only from KMIPKIT_PROBE_KEY_PASSPHRASE".into(),
         ));
     }
-    // The settings are of the server that they name, and the last one wins.
-    let another = |option: &&String| {
-        let name = option.trim_start_matches('-');
-        option.starts_with("--") && name.split('=').next() == Some("host")
+    let given = |wanted: &str| {
+        let mut names = args.operands.iter().filter_map(|option| {
+            let option = option.strip_prefix("--")?;
+            option.split('=').next()
+        });
+        names.any(|name| name == wanted)
     };
-    if args.operands.iter().any(|option| another(&option)) {
+    // The command line is seen by every user of the machine.
+    for name in ["password", "device-password", "pkcs12-password"] {
+        if given(name) {
+            return Err(Failure::Usage(format!(
+                "a password is never an option: --{name}-file before -- names the file that has it"
+            )));
+        }
+    }
+    // The settings are of the server that they name, and the last one wins.
+    if given("host") {
         return Err(Failure::Usage(
             "probe takes --host before --: what goes after it is sent to the server of the connection"
                 .into(),

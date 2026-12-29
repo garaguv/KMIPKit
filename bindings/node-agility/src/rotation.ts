@@ -43,7 +43,6 @@ import type { Arena, ByValue, Life, Pointer, Struct } from 'kmipkit/internal';
 import {
   CancelledError,
   checkSignal,
-  fields,
   milliseconds,
   number,
   readSized,
@@ -341,7 +340,8 @@ export async function runSteps(
             tellSteps(steps, null, signal.reason, true);
           } else {
             failure = await exchange(client, steps, step, makes ? null : signal);
-            sent ||= !(failure instanceof KmipError && failure.nothingWasSent);
+            if (!(failure instanceof KmipError && failure.nothingWasSent)) sent = true;
+            else if (sent) Object.assign(failure, { nothingWasSent: false });
           }
         } finally {
           lib().kmip_agility_step_free(step.address);
@@ -681,7 +681,6 @@ export interface InventoryOptions {
    * task"). */
   signal?: AbortSignal | null | undefined;
 }
-const INVENTORY: ReadonlySet<string> = new Set(['timeLimitMs', 'signal']);
 
 /** The inventory of `guard`, or one without policies. */
 export async function readInventory(
@@ -690,7 +689,8 @@ export async function readInventory(
   pageSize: number,
   options: InventoryOptions,
 ): Promise<Inventory> {
-  const { timeLimitMs, signal } = fields(options, INVENTORY, 'InventoryOptions');
+  // Another field is let be, as before 1.6.0: a program may give the options of its other calls.
+  const { timeLimitMs, signal } = options;
   const how = listing(pageSize, timeLimitMs);
   const { json } = await runSteps(
     client,

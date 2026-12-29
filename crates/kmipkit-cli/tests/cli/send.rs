@@ -339,3 +339,38 @@ fn a_message_is_shown_and_converted_without_a_server() {
     #[cfg(unix)]
     assert_eq!(mode(&out), 0o600);
 }
+
+/// In a dry run the connection asks for its version, and the message of the file is
+/// not sent, whatever it asks for.
+#[test]
+fn a_dry_run_does_not_send_the_question_of_the_versions() {
+    let lab = Lab::new("send-dry-discover");
+    let item = r#"{"tag":"RequestPayload","value":[]}"#;
+    let file = write(&lab, "discover.json", item);
+    let send = [
+        "send",
+        &file,
+        "--operation",
+        "Discover Versions",
+        "--dry-run",
+    ];
+    let ran = lab.run(&[&send[..], &["--kmip-version", "2.1"]].concat());
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    assert!(ran.out.contains("not sent"), "{}", ran.out);
+    assert!(lab.server.state.lock().unwrap().received.is_empty());
+    let ran = lab.run(&send);
+    assert!(ran.out.contains("not sent"), "{}{}", ran.out, ran.err);
+}
+
+/// What changes an object that is there asks too.
+#[test]
+fn a_change_of_an_object_asks() {
+    let lab = Lab::new("send-change");
+    let id = stored_key(&lab);
+    let payload = write(&lab, "payload.json", &of_object(&id));
+    for operation in ["Activate", "AddAttribute"] {
+        let ran = lab.run(&["send", &payload, "--operation", operation]);
+        assert_eq!(ran.code, 2, "{operation}: {}", ran.out);
+        assert!(ran.err.contains("--yes"), "{}", ran.err);
+    }
+}

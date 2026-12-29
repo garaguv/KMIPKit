@@ -13,8 +13,8 @@ use kmipkit::protocol::operations::SetAttributeRequest;
 use kmipkit::spec::{Operation, Tag};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Ttlv, Value};
-use kmipkit::{Client, Version};
-use kmipkit_agility::{Created, Guard, Mode, Policy};
+use kmipkit::{Client, Error, ErrorKind, Version};
+use kmipkit_agility::{Created, Guard, KeyError, Mode, Policy};
 
 /// Before: `dek` is AES-128 and `signing` ECDSA.
 pub fn before() -> Policy {
@@ -49,6 +49,15 @@ recipes:
 "
     ))
     .unwrap()
+}
+
+/// Whether it was refused, with a text that `says` that, once the server had
+/// been asked something: it does not say that nothing was sent.
+pub fn is_refused<T>(result: &Result<T, KeyError>, says: &str) -> bool {
+    let Err(KeyError::Client(why @ Error::LaterRequest(_))) = result else {
+        return false;
+    };
+    why.kind() == ErrorKind::Refused && !why.nothing_was_sent() && why.to_string().contains(says)
 }
 
 /// 0, 1, 2…: the request to fail at, for a loop that ends once the work gets

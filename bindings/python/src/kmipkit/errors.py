@@ -638,7 +638,7 @@ def error_from(status: int, handle: int | None) -> KmipError:
         is_not_in_version=bool(c.kmip_error_is_not_in_version(handle)),
         closed_here=bool(c.kmip_error_closed_here(handle)),
         unread_answer=_unread_answer(c, handle),
-        unread_encoding=Encoding(c.kmip_error_unread_answer_encoding(handle))
+        unread_encoding=Encoding(c.kmip_error_unread_encoding(handle))
         if c.kmip_error_has_unread_answer(handle)
         else None,
         values=_values(c, handle),

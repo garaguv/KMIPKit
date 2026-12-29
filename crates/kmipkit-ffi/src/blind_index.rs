@@ -40,7 +40,8 @@ unsafe fn made(
 }
 
 /// A new random key for the fingerprints that opens for any column, as those
-/// of 1.5, sealed by `envelope`, with one *Encrypt* of `client`: `sealed_key`
+/// of 1.5, sealed by `envelope`, with one *Encrypt* of `client` (none if a data
+/// key is reused): `sealed_key`
 /// receives it. For one that several columns share, or that a program older
 /// than 1.6.0 reads; for any other, `kmip_blind_index_new_key_for`. The program
 /// keeps it: if it is lost, every fingerprint must be computed again.
@@ -63,7 +64,7 @@ pub unsafe extern "C" fn kmip_blind_index_new_key(
 
 /// A new random key for the fingerprints of the column that `context` names,
 /// as `kmip_blind_index_open` is given it, sealed by `envelope`, with one
-/// *Encrypt* of `client`: `sealed_key` receives it. It opens for that column
+/// *Encrypt* of `client` (none if a data key is reused): `sealed_key` receives it. It opens for that column
 /// alone. The program keeps it, and every program that uses the column needs
 /// the same: if it is lost, every fingerprint must be computed again.
 /// `kmip_envelope_rewrap` moves it to another KMS key, and the fingerprints do
@@ -96,7 +97,8 @@ pub unsafe extern "C" fn kmip_blind_index_new_key_for(
 /// The key `sealed_key`, of no column (`kmip_blind_index_new_key`, and every
 /// one before 1.6.0) or already of the column that `context` names, sealed
 /// again for that column alone, with one *Decrypt* and one *Encrypt* of
-/// `client`: `bound_key` receives it. The fingerprints do not change. One key
+/// `client` (none if the data key is in the cache, or one is reused): `bound_key`
+/// receives it. The fingerprints do not change. One key
 /// that several columns share gives one for each. From 1.6.0 on.
 ///
 /// # Safety
@@ -157,7 +159,8 @@ unsafe fn opened(
 }
 
 /// The index of one column, with the key that `kmip_blind_index_new_key_for`
-/// or `kmip_blind_index_new_key` gave, with one *Decrypt* of `client`. `context`
+/// or `kmip_blind_index_new_key` gave, with one *Decrypt* of `client` (none if
+/// the data key is in the cache). `context`
 /// names the column, as `customers.iban`: equal values of columns with different
 /// contexts have different fingerprints, and the key of another column does not
 /// open. `index` receives it. The envelope and the client are not needed after

@@ -55,6 +55,9 @@ internal static unsafe partial class Native
     internal static partial bool kmip_error_nothing_was_sent(nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial void kmip_error_set_later_request(nint error);
+
+    [LibraryImport(LibraryName)]
     [return: MarshalAs(UnmanagedType.U1)]
     internal static partial bool kmip_error_is_connection_failure(nint error);
 
@@ -74,6 +77,9 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_error_unread_answer_encoding(nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_error_unread_encoding(nint error);
 
     [LibraryImport(LibraryName)]
     [return: MarshalAs(UnmanagedType.U1)]
@@ -1231,12 +1237,14 @@ internal static unsafe partial class Native
         "kmip_error_result_message",
         "kmip_error_correlation_value",
         "kmip_error_nothing_was_sent",
+        "kmip_error_set_later_request",
         "kmip_error_is_connection_failure",
         "kmip_error_closed_here",
         "kmip_error_is_not_in_version",
         "kmip_error_unread_answer",
         "kmip_error_unread_answer_length",
         "kmip_error_unread_answer_encoding",
+        "kmip_error_unread_encoding",
         "kmip_error_has_unread_answer",
         "kmip_error_unread_answer_text",
         "kmip_error_get_values",

@@ -200,7 +200,7 @@ Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
         fields.values = error_values(err);
 
         if (kmip_error_has_unread_answer(err)) {
-            fields.unread_encoding = static_cast<Encoding>(kmip_error_unread_answer_encoding(err));
+            fields.unread_encoding = static_cast<Encoding>(kmip_error_unread_encoding(err));
         }
         const kmip_bytes unread = kmip_error_unread_answer(err);
         const std::size_t orig_len = kmip_error_unread_answer_length(err);

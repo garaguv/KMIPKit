@@ -55,6 +55,8 @@ func (c *core) configure(settings values) []*tfprotov6.Diagnostic {
 type value struct {
 	schema *tfprotov6.Schema
 	tftypes.Value
+	// private is what the provider keeps with a state, or with a plan.
+	private []byte
 }
 
 // convert is a Go value as a value of the type.
@@ -93,7 +95,7 @@ func object6(t *testing.T, schema *tfprotov6.Schema, told values) value {
 			t.Fatalf("the schema has no %s", name)
 		}
 	}
-	return value{schema, tftypes.NewValue(schema.ValueType(), all)}
+	return value{schema: schema, Value: tftypes.NewValue(schema.ValueType(), all)}
 }
 
 func (v value) dynamic(t *testing.T) *tfprotov6.DynamicValue {
@@ -105,13 +107,13 @@ func (v value) dynamic(t *testing.T) *tfprotov6.DynamicValue {
 	return &dynamic
 }
 
-func (v value) of(t *testing.T, dynamic *tfprotov6.DynamicValue) value {
+func (v value) of(t *testing.T, dynamic *tfprotov6.DynamicValue, private ...byte) value {
 	t.Helper()
 	read, err := dynamic.Unmarshal(v.schema.ValueType())
 	if err != nil {
 		t.Fatal(err)
 	}
-	return value{v.schema, read}
+	return value{v.schema, read, private}
 }
 
 // attributes are the attributes of a value that is not null.
@@ -177,7 +179,7 @@ func textOf(t *testing.T, one tftypes.Value) string {
 func (c *core) null(resource string) value {
 	c.t.Helper()
 	schema := c.schemas.ResourceSchemas[resource]
-	return value{schema, tftypes.NewValue(schema.ValueType(), nil)}
+	return value{schema: schema, Value: tftypes.NewValue(schema.ValueType(), nil)}
 }
 
 // planned is a plan: the state wanted, the attributes that make it a
@@ -223,7 +225,7 @@ func (c *core) plan(resource string, prior value, config values) planned {
 	}
 	answer, err := c.provider.PlanResourceChange(c.t.Context(), &tfprotov6.PlanResourceChangeRequest{
 		TypeName: resource, PriorState: prior.dynamic(c.t),
-		ProposedNewState: proposed.dynamic(c.t), Config: wanted.dynamic(c.t),
+		ProposedNewState: proposed.dynamic(c.t), Config: wanted.dynamic(c.t), PriorPrivate: prior.private,
 	})
 	if err != nil {
 		c.t.Fatal(err)
@@ -238,7 +240,7 @@ func (c *core) plan(resource string, prior value, config values) planned {
 		out.diagnostics = append(out.diagnostics, again.diagnostics...)
 		return out
 	}
-	out.value = prior.of(c.t, answer.PlannedState)
+	out.value = prior.of(c.t, answer.PlannedState, answer.PlannedPrivate...)
 	return out
 }
 
@@ -251,11 +253,12 @@ func (c *core) apply(resource string, prior value, to planned, config values) (v
 	}
 	answer, err := c.provider.ApplyResourceChange(c.t.Context(), &tfprotov6.ApplyResourceChangeRequest{
 		TypeName: resource, PriorState: prior.dynamic(c.t), PlannedState: to.dynamic(c.t), Config: wanted.dynamic(c.t),
+		PlannedPrivate: to.private,
 	})
 	if err != nil {
 		c.t.Fatal(err)
 	}
-	state := prior.of(c.t, answer.NewState)
+	state := prior.of(c.t, answer.NewState, answer.Private...)
 	if !failed(answer.Diagnostics) && config != nil {
 		after := state.attributes(c.t)
 		for name, one := range to.attributes(c.t) {
@@ -312,11 +315,11 @@ func (c *core) settled(resource string, state value, config values) value {
 
 func (c *core) read(resource string, state value) (value, []*tfprotov6.Diagnostic) {
 	c.t.Helper()
-	answer, err := c.provider.ReadResource(c.t.Context(), &tfprotov6.ReadResourceRequest{TypeName: resource, CurrentState: state.dynamic(c.t)})
+	answer, err := c.provider.ReadResource(c.t.Context(), &tfprotov6.ReadResourceRequest{TypeName: resource, CurrentState: state.dynamic(c.t), Private: state.private})
 	if err != nil {
 		c.t.Fatal(err)
 	}
-	return state.of(c.t, answer.NewState), answer.Diagnostics
+	return state.of(c.t, answer.NewState, answer.Private...), answer.Diagnostics
 }
 
 func (c *core) destroy(resource string, state value) {
@@ -342,7 +345,8 @@ func (c *core) adopt(resource, id string) (value, []*tfprotov6.Diagnostic) {
 	if failed(answer.Diagnostics) {
 		return c.null(resource), answer.Diagnostics
 	}
-	return c.read(resource, c.null(resource).of(c.t, answer.ImportedResources[0].State))
+	made := answer.ImportedResources[0]
+	return c.read(resource, c.null(resource).of(c.t, made.State, made.Private...))
 }
 
 // data reads the data source kmip_object.
