@@ -1483,39 +1483,39 @@ msgstr "只有库：构造请求、写出请求、读取响应、检查响应"
 
 #: docs/performance.md
 msgid "**An instant server**"
-msgstr ""
+msgstr "**即时应答服务器**"
 
 #: docs/performance.md
 msgid "`kmipkit-bench`'s own server, over TLS, on the other machine, which answers at once from a cache"
-msgstr ""
+msgstr "`kmipkit-bench` 自己的服务器，使用 TLS，在另一台机器上，从缓存中立即响应"
 
 #: docs/performance.md
 msgid "The library, TLS and the network: everything but a key manager"
-msgstr ""
+msgstr "库、TLS 和网络：除密钥管理系统之外的一切"
 
 #: docs/performance.md
 msgid "**A real KMS**"
-msgstr ""
+msgstr "**真实的 KMS**"
 
 #: docs/performance.md
 msgid "Cosmian KMS 5.30.0, in Docker on the other machine (SQLite)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0，在另一台机器的 Docker 中（SQLite）"
 
 #: docs/performance.md
 msgid "What an application sees"
-msgstr ""
+msgstr "应用实际看到的情况"
 
 #: docs/performance.md
 msgid "Each scenario warms up for a second, not counted, and is then measured for five. The times are of one call, from the moment the application makes it to the moment it has the typed response: the median (p50) and the 99th percentile."
-msgstr ""
+msgstr "每个场景先预热一秒，不计入，然后测量五秒。时间是一次调用的时间，从应用发出调用的时刻到得到类型化响应的时刻：给出中位数（p50）和第 99 百分位数。"
 
 #: docs/performance.md
 msgid "In short"
-msgstr ""
+msgstr "简而言之"
 
 #: docs/performance.md
 msgid "The library's own time for a *Get* of a key"
-msgstr ""
+msgstr "对一个密钥执行 *Get* 时库自身的耗时"
 
 #: docs/performance.md
 msgid "**3.3 µs**"
@@ -1523,59 +1523,59 @@ msgstr "**3.3 µs**"
 
 #: docs/performance.md
 msgid "*Get* from Cosmian KMS, one connection, one request after another"
-msgstr ""
+msgstr "从 Cosmian KMS 执行 *Get*，一个连接，逐个发送请求"
 
 #: docs/performance.md
 msgid "**3,300 per second**, p50 284 µs, p99 613 µs"
-msgstr ""
+msgstr "**每秒 3,300 次**，p50 284 µs，p99 613 µs"
 
 #: docs/performance.md
 msgid "The same from the instant server: the library, TLS and the network"
-msgstr ""
+msgstr "同上，来自即时应答服务器：库、TLS 和网络"
 
 #: docs/performance.md
 msgid "**7,750 per second**, p50 120 µs, p99 359 µs"
-msgstr ""
+msgstr "**每秒 7,750 次**，p50 120 µs，p99 359 µs"
 
 #: docs/performance.md
 msgid "From the instant server, in batches of 100"
-msgstr ""
+msgstr "来自即时应答服务器，每批 100 个"
 
 #: docs/performance.md
 msgid "**207,000 *Get* per second**"
-msgstr ""
+msgstr "**每秒 207,000 次 *Get***"
 
 #: docs/performance.md
 msgid "From the instant server, 64 connections at once"
-msgstr ""
+msgstr "来自即时应答服务器，同时 64 个连接"
 
 #: docs/performance.md
 msgid "**91,000 *Get* per second** (the client's 2 processors are the limit)"
-msgstr ""
+msgstr "**每秒 91,000 次 *Get***（极限在于客户端的 2 个处理器）"
 
 #: docs/performance.md
 msgid "A new TLS connection for every request"
-msgstr ""
+msgstr "每个请求一个新的 TLS 连接"
 
 #: docs/performance.md
 msgid "2.4 ms each, against 120 µs on an open one"
-msgstr ""
+msgstr "每个 2.4 ms，而在已打开的连接上为 120 µs"
 
 #: docs/performance.md
 msgid "**The library is about 1% of a call to Cosmian KMS** (3.3 of 284 µs). The network and TLS take about 117 µs of it, and the server the rest."
-msgstr ""
+msgstr "**库约占对 Cosmian KMS 一次调用的 1%**（284 µs 中的 3.3 µs）。网络和 TLS 约占其中的 117 µs，其余是服务器。"
 
 #: docs/performance.md
 msgid "Where the time goes"
-msgstr ""
+msgstr "时间花在哪里"
 
 #: docs/performance.md
 msgid "Call, without a network"
-msgstr ""
+msgstr "调用，不经过网络"
 
 #: docs/performance.md
 msgid "*Get* of an AES-256 key"
-msgstr ""
+msgstr "对 AES-256 密钥执行 *Get*"
 
 #: docs/performance.md
 msgid "3.3 µs"
@@ -1583,7 +1583,7 @@ msgstr "3.3 µs"
 
 #: docs/performance.md
 msgid "*Create* of an AES-256 key"
-msgstr ""
+msgstr "对 AES-256 密钥执行 *Create*"
 
 #: docs/performance.md
 msgid "2.6 µs"
@@ -1591,7 +1591,7 @@ msgstr "2.6 µs"
 
 #: docs/performance.md
 msgid "*Encrypt* of 1 KiB"
-msgstr ""
+msgstr "对 1 KiB 执行 *Encrypt*"
 
 #: docs/performance.md
 msgid "4.1 µs"
@@ -1599,7 +1599,7 @@ msgstr "4.1 µs"
 
 #: docs/performance.md
 msgid "*Encrypt* of 64 KiB"
-msgstr ""
+msgstr "对 64 KiB 执行 *Encrypt*"
 
 #: docs/performance.md
 msgid "127 µs"
@@ -1607,39 +1607,39 @@ msgstr "127 µs"
 
 #: docs/performance.md
 msgid "A batch of 100 *Get*"
-msgstr ""
+msgstr "100 个 *Get* 的批处理"
 
 #: docs/performance.md
 msgid "298 µs (3.0 µs each)"
-msgstr ""
+msgstr "298 µs（每个 3.0 µs）"
 
 #: docs/performance.md
 msgid "Most of a call is writing and reading the message. In TTLV, the encoding of KMIP, a *Get* response of 280 bytes is read in 0.6 µs; the rest of the 3.3 µs is building the typed request and response and checking them (identifiers, versions, the attributes of the answer)."
-msgstr ""
+msgstr "一次调用的大部分时间用于写出和读取消息。使用 KMIP 的编码 TTLV 时，读取 280 字节的 *Get* 响应需要 0.6 µs；3.3 µs 中的其余部分用于构造类型化的请求和响应，并对它们进行检查（标识符、版本、响应的属性）。"
 
 #: docs/performance.md
 msgid "The 64 KiB of *Encrypt* are copied a few times (into the request, the message, the response): about 125 µs, which a real server's encryption and network outweigh."
-msgstr ""
+msgstr "*Encrypt* 的 64 KiB 会复制几次（到请求、消息、响应中）：约 125 µs，而真实服务器的加密和网络耗时更多。"
 
 #: docs/performance.md
 msgid "The transport and the encoding"
-msgstr ""
+msgstr "传输方式和编码"
 
 #: docs/performance.md
 msgid "*Get*, one connection"
-msgstr ""
+msgstr "*Get*，一个连接"
 
 #: docs/performance.md
 msgid "Instant server, p50"
-msgstr ""
+msgstr "即时应答服务器，p50"
 
 #: docs/performance.md
 msgid "Cosmian KMS, p50"
-msgstr ""
+msgstr "Cosmian KMS, p50"
 
 #: docs/performance.md
 msgid "Cosmian KMS, per second"
-msgstr ""
+msgstr "Cosmian KMS，每秒次数"
 
 #: docs/performance.md
 msgid "120 µs"
@@ -1651,7 +1651,7 @@ msgstr "294 µs"
 
 #: docs/performance.md
 msgid "TTLV over HTTPS"
-msgstr ""
+msgstr "基于 HTTPS 的 TTLV"
 
 #: docs/performance.md
 msgid "146 µs"
@@ -1663,7 +1663,7 @@ msgstr "327 µs"
 
 #: docs/performance.md
 msgid "JSON over HTTPS"
-msgstr ""
+msgstr "基于 HTTPS 的 JSON"
 
 #: docs/performance.md
 msgid "150 µs"
@@ -1675,7 +1675,7 @@ msgstr "397 µs"
 
 #: docs/performance.md
 msgid "XML over HTTPS"
-msgstr ""
+msgstr "基于 HTTPS 的 XML"
 
 #: docs/performance.md
 msgid "148 µs"
@@ -1683,31 +1683,31 @@ msgstr "148 µs"
 
 #: docs/performance.md
 msgid "(Cosmian has no XML)"
-msgstr ""
+msgstr "（Cosmian 没有 XML）"
 
 #: docs/performance.md
 msgid "HTTPS adds its headers, about 25 µs over the network. On the client, JSON and XML cost about 20 µs more than TTLV for a *Get*: a text is longer and is parsed, and every name in it is looked up (the *Get* response is read in 12 µs from JSON, against 0.6 µs from TTLV). Against Cosmian KMS, JSON adds 70 µs, most of it the server's. Byte strings (keys, data) are written as hexadecimal: twice the size, and 64 KiB of data takes 0.1 to 0.3 ms to write, and as much to read."
-msgstr ""
+msgstr "HTTPS 会增加它的头部，经过网络时约 25 µs。在客户端，对于 *Get*，JSON 和 XML 比 TTLV 多花约 20 µs：文本更长，需要解析，并且其中的每个名称都要查找（从 JSON 读取 *Get* 响应需要 12 µs，从 TTLV 读取为 0.6 µs）。对 Cosmian KMS，JSON 增加 70 µs，其中大部分是服务器的耗时。字节串（密钥、数据）写成十六进制：大小是两倍，64 KiB 的数据写出需要 0.1 到 0.3 ms，读取也需要同样长的时间。"
 
 #: docs/performance.md
 msgid "**TTLV over TLS is the fastest. Use JSON or XML when the server needs them.**"
-msgstr ""
+msgstr "**基于 TLS 的 TTLV 最快。请在服务器需要时才使用 JSON 或 XML。**"
 
 #: docs/performance.md
 msgid "A [profile](1) costs nothing that can be told from the noise: with the profile of Cosmian KMS 5.30.0 a *Get* takes the same time against the instant server, over every transport, and against Cosmian KMS within 5%, either way."
-msgstr ""
+msgstr "[profile](1) 没有能与噪声区分开的开销：使用 Cosmian KMS 5.30.0 的 profile 时，*Get* 对即时应答服务器的耗时在每种传输方式上都相同，对 Cosmian KMS 则上下相差不超过 5%。"
 
 #: docs/performance.md
 msgid "*Get*, TTLV over TLS"
-msgstr ""
+msgstr "*Get*，基于 TLS 的 TTLV"
 
 #: docs/performance.md
 msgid "Per second"
-msgstr ""
+msgstr "每秒次数"
 
 #: docs/performance.md
 msgid "The connection kept open (the default)"
-msgstr ""
+msgstr "连接保持打开（默认）"
 
 #: docs/performance.md
 msgid "116 µs"
@@ -1719,7 +1719,7 @@ msgstr "287 µs"
 
 #: docs/performance.md
 msgid "A new connection for each request (`Connection::PerRequest`)"
-msgstr ""
+msgstr "每个请求一个新连接（`Connection::PerRequest`）"
 
 #: docs/performance.md
 msgid "2.37 ms"
@@ -1731,23 +1731,23 @@ msgstr "2.51 ms"
 
 #: docs/performance.md
 msgid "A new connection costs a TCP connection and a TLS handshake, two more round trips and the server's and client's cryptography. OpenSSL's context (the authorities, the client's certificate and key) is made once, on a client's first connection, and kept: until 2026-12-12 it was made again for each connection, reading the system's authorities each time, which cost about 3 ms more. **Keep the connection open** (the default), or use a pool; open one per request only when the network or the server does not keep idle connections."
-msgstr ""
+msgstr "新连接需要一个 TCP 连接和一次 TLS 握手，即多两次往返，以及服务器和客户端的密码运算。OpenSSL 的上下文（各 CA、客户端的证书和密钥）只在客户端的第一次连接时创建一次，并一直保留：在 2026-12-12 之前，每次连接都会重新创建它，每次都读取系统的 CA，约多花 3 ms。**请让连接保持打开**（默认），或使用连接池；只有当网络或服务器不保留空闲连接时，才为每个请求打开一个连接。"
 
 #: docs/performance.md
 msgid "Instant server, time of the message"
-msgstr ""
+msgstr "即时应答服务器，消息耗时"
 
 #: docs/performance.md
 msgid "*Get* per second"
-msgstr ""
+msgstr "每秒 *Get* 次数"
 
 #: docs/performance.md
 msgid "Cosmian KMS, time of the message"
-msgstr ""
+msgstr "Cosmian KMS，消息耗时"
 
 #: docs/performance.md
 msgid "1 per message"
-msgstr ""
+msgstr "每条消息 1 个"
 
 #: docs/performance.md
 msgid "125 µs"
@@ -1759,7 +1759,7 @@ msgstr "295 µs"
 
 #: docs/performance.md
 msgid "10 per message"
-msgstr ""
+msgstr "每条消息 10 个"
 
 #: docs/performance.md
 msgid "151 µs"
@@ -1771,7 +1771,7 @@ msgstr "1.06 ms"
 
 #: docs/performance.md
 msgid "100 per message"
-msgstr ""
+msgstr "每条消息 100 个"
 
 #: docs/performance.md
 msgid "465 µs"
@@ -1783,19 +1783,19 @@ msgstr "8.49 ms"
 
 #: docs/performance.md
 msgid "A batch pays the round trip once. **When an application has many requests ready at once, a batch is the cheapest way to send them**: Batches in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). How much it gains then depends on the server: Cosmian KMS takes about 85 µs for each *Get* of a batch, so beyond 10 its batches gain little."
-msgstr ""
+msgstr "批处理只付出一次往返的代价。**当应用同时有很多请求准备好时，批处理是代价最低的发送方式**：各语言的批处理：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7) 和 [Node.js](8)。能获益多少则取决于服务器：Cosmian KMS 处理批处理中的每个 *Get* 约需 85 µs，因此超过 10 个之后，它的批处理获益不大。"
 
 #: docs/performance.md
 msgid "Concurrency"
-msgstr ""
+msgstr "并发"
 
 #: docs/performance.md
 msgid "At once"
-msgstr ""
+msgstr "同时进行"
 
 #: docs/performance.md
 msgid "Instant server, per second"
-msgstr ""
+msgstr "即时应答服务器，每秒次数"
 
 #: docs/performance.md
 msgid "p50"
@@ -1807,7 +1807,7 @@ msgstr "p99"
 
 #: docs/performance.md
 msgid "Synchronous pool, threads"
-msgstr ""
+msgstr "同步连接池，线程"
 
 #: docs/performance.md
 msgid "118 µs"
@@ -1875,7 +1875,7 @@ msgstr "40.3 ms"
 
 #: docs/performance.md
 msgid "Asynchronous pool, tokio tasks"
-msgstr ""
+msgstr "异步连接池，tokio 任务"
 
 #: docs/performance.md
 msgid "356 µs"
@@ -1931,171 +1931,171 @@ msgstr "43.2 ms"
 
 #: docs/performance.md
 msgid "Each worker has a connection of its own. Against the instant server, throughput grows with the connections until the client's 2 processors are busy, at about 90,000 per second. Cosmian KMS, on its 2 processors, gives about 6,600 per second from 4 connections on: past that, more connections only make each call wait longer. **The synchronous and the asynchronous pool do the same**, within a few percent."
-msgstr ""
+msgstr "每个工作单元都有自己的连接。对即时应答服务器，吞吐量随连接数增长，直到客户端的 2 个处理器满载，约为每秒 90,000 次。Cosmian KMS 在它的 2 个处理器上，从 4 个连接起约为每秒 6,600 次：超过之后，更多的连接只会让每次调用等待更久。**同步连接池和异步连接池的表现相同**，相差在百分之几以内。"
 
 #: docs/performance.md
 msgid "[Envelope encryption](1) of a value of 100 bytes, on one connection, with one call to the KMS for each value, and with the [data keys kept](2) (`reuse_data_key` of 1000 messages, `cache_data_keys`):"
-msgstr ""
+msgstr "对 100 字节的值进行[信封加密](1)，使用一个连接，分别为每个值一次 KMS 调用，以及[保留数据密钥](2)（`reuse_data_key` 为 1000 条消息，`cache_data_keys`）："
 
 #: docs/performance.md
 msgid "A data key each"
-msgstr ""
+msgstr "每个值一个数据密钥"
 
 #: docs/performance.md
 msgid "Data keys kept"
-msgstr ""
+msgstr "保留数据密钥"
 
 #: docs/performance.md
 msgid "Calls to the KMS with them kept"
-msgstr ""
+msgstr "保留时的 KMS 调用次数"
 
 #: docs/performance.md
 msgid "Seal"
-msgstr ""
+msgstr "密封"
 
 #: docs/performance.md
 msgid "84 µs, 10,900 per second"
-msgstr ""
+msgstr "84 µs，每秒 10,900 次"
 
 #: docs/performance.md
 msgid "13 µs, 71,200 per second"
-msgstr ""
+msgstr "13 µs，每秒 71,200 次"
 
 #: docs/performance.md
 msgid "1 *Encrypt* for each 1000 values"
-msgstr ""
+msgstr "每 1000 个值 1 次 *Encrypt*"
 
 #: docs/performance.md
 msgid "Open"
-msgstr ""
+msgstr "解封"
 
 #: docs/performance.md
 msgid "68 µs, 13,600 per second"
-msgstr ""
+msgstr "68 µs，每秒 13,600 次"
 
 #: docs/performance.md
 msgid "12 µs, 82,500 per second"
-msgstr ""
+msgstr "12 µs，每秒 82,500 次"
 
 #: docs/performance.md
 msgid "1 *Decrypt* for each data key"
-msgstr ""
+msgstr "每个数据密钥 1 次 *Decrypt*"
 
 #: docs/performance.md
 msgid "This was measured apart from the rest, on 2026-12-22, on a laptop (Intel Core i7-12700H, WSL 2) against the server of `kmipkit-bench` in the same process: three seconds each, the median time and the values per second of the first of two runs that agreed within 6%. No network and no key manager are in it, so it is the smallest gain there is: what is kept is the 12 µs of the encryption here, and what is saved is a whole call, which to a real KMS takes longer. To measure yours: `kmipkit-bench run --host ... --only Envelope`."
-msgstr ""
+msgstr "这一项与其余部分分开测量，于 2026-12-22 在一台笔记本电脑上（Intel Core i7-12700H，WSL 2），针对同一进程中的 `kmipkit-bench` 服务器：各三秒，取两次运行中第一次的中位时间和每秒数值，两次相差在 6% 以内。其中没有网络，也没有密钥管理系统，因此这是可能的最小获益：保留下来的是本地加密的 12 µs，节省的是一整次调用，而对真实的 KMS，一次调用耗时更长。要测量你自己的环境：`kmipkit-bench run --host ... --only Envelope`。"
 
 #: docs/performance.md
 msgid "Keep connections open, and share them with a pool between threads or tasks: as many connections as the server can serve at once, not more."
-msgstr ""
+msgstr "让连接保持打开，并用连接池在线程或任务之间共用：连接数等于服务器能同时处理的数量，不要更多。"
 
 #: docs/performance.md
 msgid "Send requests that are ready together as a batch."
-msgstr ""
+msgstr "把同时准备好的请求作为批处理发送。"
 
 #: docs/performance.md
 msgid "When sealing or opening many small values with an envelope, let it keep data keys, after reading [what that costs in safety](1)."
-msgstr ""
+msgstr "用信封密封或解封很多小的值时，请在阅读[安全方面的代价](1)之后，让它保留数据密钥。"
 
 #: docs/performance.md
 msgid "Use TTLV over TLS unless the server needs HTTPS, JSON or XML."
-msgstr ""
+msgstr "除非服务器需要 HTTPS、JSON 或 XML，否则请使用基于 TLS 的 TTLV。"
 
 #: docs/performance.md
 msgid "A profile can be used freely: it costs nothing measurable."
-msgstr ""
+msgstr "可以放心使用 profile：没有可以测量到的开销。"
 
 #: docs/performance.md
 msgid "For the shortest latency, the network and the server are what matter: the library's 3 µs is about 1% of a call to a real KMS."
-msgstr ""
+msgstr "要获得最短的延迟，重要的是网络和服务器：库的 3 µs 约占对真实 KMS 一次调用的 1%。"
 
 #: docs/performance.md
 msgid "Measuring it yourself"
-msgstr ""
+msgstr "自己测量"
 
 #: docs/performance.md
 msgid "`kmipkit-bench` is in the repository (it is not published):"
-msgstr ""
+msgstr "`kmipkit-bench` 在仓库中（没有发布）："
 
 #: docs/performance.md
 msgid "measures the library without a network;"
-msgstr ""
+msgstr "测量不经过网络时的库；"
 
 #: docs/performance.md
 msgid "the scenarios against the instant server on the loopback interface; and"
-msgstr ""
+msgstr "在回环接口上针对即时应答服务器的各个场景；以及"
 
 #: docs/performance.md
 msgid "the same against a KMS. `--help` lists the options: the window of each scenario, the transports, how many connections at once, the profile. `kmipkit-bench serve DIR` runs the instant server alone, to measure a client on another machine. The report is Markdown, with the machine it ran on."
-msgstr ""
+msgstr "针对 KMS 的同样场景。`--help` 列出各选项：每个场景的时间窗口、传输方式、同时使用多少个连接、profile。`kmipkit-bench serve DIR` 只运行即时应答服务器，用来测量另一台机器上的客户端。报告为 Markdown 格式，并写明运行所在的机器。"
 
 #: docs/performance.md
 msgid "[`crates/kmipkit-bench/cloud/run.sh`](1) does all of it on two machines of a cloud, from yours: it builds there, starts Cosmian KMS and then the instant server on one, on the same ports (5696 and 9998, the only ones the client needs to reach), measures from the other, and brings the reports back."
-msgstr ""
+msgstr "[`crates/kmipkit-bench/cloud/run.sh`](1) 可以从你的机器上，在云中的两台机器上完成全部工作：它在那里构建，在其中一台上先后以相同的端口（5696 和 9998，客户端只需要访问这两个）启动 Cosmian KMS 和即时应答服务器，从另一台进行测量，并把报告带回来。"
 
 #: docs/performance.md
 msgid "The reports"
-msgstr ""
+msgstr "各份报告"
 
 #: docs/performance.md
 msgid "Report"
-msgstr ""
+msgstr "报告"
 
 #: docs/performance.md
 msgid "Measured against"
-msgstr ""
+msgstr "测量对象"
 
 #: docs/performance.md
 msgid "Nothing: the library alone, on the client machine"
-msgstr ""
+msgstr "没有：只有库，在客户端机器上"
 
 #: docs/performance.md
 msgid "[AWS: the instant server on the same machine](1)"
-msgstr ""
+msgstr "[AWS：同一台机器上的即时应答服务器](1)"
 
 #: docs/performance.md
 msgid "The instant server, on the loopback interface of the client machine"
-msgstr ""
+msgstr "即时应答服务器，在客户端机器的回环接口上"
 
 #: docs/performance.md
 msgid "[AWS: the instant server on the other machine](1)"
-msgstr ""
+msgstr "[AWS：另一台机器上的即时应答服务器](1)"
 
 #: docs/performance.md
 msgid "The instant server, over the network"
-msgstr ""
+msgstr "即时应答服务器，经过网络"
 
 #: docs/performance.md
 msgid "Cosmian KMS, over the network"
-msgstr ""
+msgstr "Cosmian KMS，经过网络"
 
 #: docs/performance.md
 msgid "Nothing: the library alone, on a laptop (WSL 2, 20 logical cores)"
-msgstr ""
+msgstr "没有：只有库，在笔记本电脑上（WSL 2，20 个逻辑核心）"
 
 #: docs/performance.md
 msgid "The instant server, on the same laptop"
-msgstr ""
+msgstr "即时应答服务器，在同一台笔记本电脑上"
 
 #: docs/performance/aws-codec.md
 msgid "KMIPKit performance without a network"
-msgstr ""
+msgstr "KMIPKit 不经过网络的性能"
 
 #: docs/performance/aws-codec.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:35 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**生成的文件。** 由 `kmipkit-bench`（`crates/kmipkit-bench`）于 2026-12-12 09:35 UTC 写出。请重新运行它，而不要编辑本文件。"
 
 #: docs/performance/aws-codec.md
 msgid "nothing: a server in the same process"
-msgstr ""
+msgstr "没有：同一进程中的服务器"
 
 #: docs/performance/aws-codec.md
 msgid "Processor"
-msgstr ""
+msgstr "处理器"
 
 #: docs/performance/aws-codec.md
 msgid "Intel(R) Xeon(R) Platinum 8488C, 2 logical cores"
-msgstr ""
+msgstr "Intel(R) Xeon(R) Platinum 8488C，2 个逻辑核心"
 
 #: docs/performance/aws-codec.md
 msgid "3.7 GB"
@@ -2103,43 +2103,43 @@ msgstr "3.7 GB"
 
 #: docs/performance/aws-codec.md
 msgid "Ubuntu 24.04.5 LTS, kernel 7.0.0-1021-aws"
-msgstr ""
+msgstr "Ubuntu 24.04.5 LTS，内核 7.0.0-1021-aws"
 
 #: docs/performance/aws-codec.md
 msgid "0.3.0, built in release"
-msgstr ""
+msgstr "0.3.0，以 release 方式构建"
 
 #: docs/performance/aws-codec.md
 msgid "Each scenario"
-msgstr ""
+msgstr "每个场景"
 
 #: docs/performance/aws-codec.md
 msgid "1000.00 ms of warm-up, not counted, then 5000.00 ms measured"
-msgstr ""
+msgstr "预热 1000.00 ms，不计入，然后测量 5000.00 ms"
 
 #: docs/performance/aws-codec.md
 msgid "To measure it again:"
-msgstr ""
+msgstr "再次测量："
 
 #: docs/performance/aws-codec.md
 msgid "A call made against a server in the same process, which answers at once from a cache: what is left is the library, from the application's call to its typed response. Then each step of writing a request and of reading a response, on its own."
-msgstr ""
+msgstr "对同一进程中从缓存立即响应的服务器发出的调用：剩下的就是库，从应用的调用到类型化响应。然后分别是写出请求和读取响应的每个步骤。"
 
 #: docs/performance/aws-codec.md
 msgid "Whole calls"
-msgstr ""
+msgstr "完整的调用"
 
 #: docs/performance/aws-codec.md
 msgid "Time of one call"
-msgstr ""
+msgstr "一次调用的时间"
 
 #: docs/performance/aws-codec.md
 msgid "Calls per second, one thread"
-msgstr ""
+msgstr "每秒调用次数，一个线程"
 
 #: docs/performance/aws-codec.md
 msgid "Get (AES-256 key)"
-msgstr ""
+msgstr "Get（AES-256 密钥）"
 
 #: docs/performance/aws-codec.md
 msgid "3.31 µs"
@@ -2147,7 +2147,7 @@ msgstr "3.31 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB"
-msgstr ""
+msgstr "Encrypt 1 KiB"
 
 #: docs/performance/aws-codec.md
 msgid "4.13 µs"
@@ -2155,7 +2155,7 @@ msgstr "4.13 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB"
-msgstr ""
+msgstr "Encrypt 64 KiB"
 
 #: docs/performance/aws-codec.md
 msgid "126.8 µs"
@@ -2163,7 +2163,7 @@ msgstr "126.8 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Create (AES-256 key)"
-msgstr ""
+msgstr "Create（AES-256 密钥）"
 
 #: docs/performance/aws-codec.md
 msgid "2.63 µs"
@@ -2171,7 +2171,7 @@ msgstr "2.63 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get"
-msgstr ""
+msgstr "100 个 Get 的批处理"
 
 #: docs/performance/aws-codec.md
 msgid "298.4 µs"
@@ -2179,19 +2179,19 @@ msgstr "298.4 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Steps"
-msgstr ""
+msgstr "步骤"
 
 #: docs/performance/aws-codec.md
 msgid "TTLV size"
-msgstr ""
+msgstr "TTLV 大小"
 
 #: docs/performance/aws-codec.md
 msgid "Throughput"
-msgstr ""
+msgstr "吞吐量"
 
 #: docs/performance/aws-codec.md
 msgid "Get, request"
-msgstr ""
+msgstr "Get，请求"
 
 #: docs/performance/aws-codec.md
 msgid "120 B"
@@ -2199,7 +2199,7 @@ msgstr "120 B"
 
 #: docs/performance/aws-codec.md
 msgid "typed message to tree"
-msgstr ""
+msgstr "类型化消息转为树"
 
 #: docs/performance/aws-codec.md
 msgid "0.20 µs"
@@ -2211,7 +2211,7 @@ msgstr "591 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to TTLV bytes"
-msgstr ""
+msgstr "树转为 TTLV 字节"
 
 #: docs/performance/aws-codec.md
 msgid "0.11 µs"
@@ -2223,7 +2223,7 @@ msgstr "1101 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to JSON text"
-msgstr ""
+msgstr "树转为 JSON 文本"
 
 #: docs/performance/aws-codec.md
 msgid "1.91 µs"
@@ -2235,7 +2235,7 @@ msgstr "63 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to XML text"
-msgstr ""
+msgstr "树转为 XML 文本"
 
 #: docs/performance/aws-codec.md
 msgid "2.30 µs"
@@ -2247,7 +2247,7 @@ msgstr "52 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Get, response"
-msgstr ""
+msgstr "Get，响应"
 
 #: docs/performance/aws-codec.md
 msgid "280 B"
@@ -2255,7 +2255,7 @@ msgstr "280 B"
 
 #: docs/performance/aws-codec.md
 msgid "TTLV bytes to tree"
-msgstr ""
+msgstr "TTLV 字节转为树"
 
 #: docs/performance/aws-codec.md
 msgid "0.64 µs"
@@ -2267,7 +2267,7 @@ msgstr "436 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "JSON text to tree"
-msgstr ""
+msgstr "JSON 文本转为树"
 
 #: docs/performance/aws-codec.md
 msgid "11.9 µs"
@@ -2279,7 +2279,7 @@ msgstr "24 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "XML text to tree"
-msgstr ""
+msgstr "XML 文本转为树"
 
 #: docs/performance/aws-codec.md
 msgid "10.0 µs"
@@ -2291,7 +2291,7 @@ msgstr "28 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to typed message"
-msgstr ""
+msgstr "树转为类型化消息"
 
 #: docs/performance/aws-codec.md
 msgid "0.45 µs"
@@ -2303,7 +2303,7 @@ msgstr "621 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB, request"
-msgstr ""
+msgstr "Encrypt 1 KiB，请求"
 
 #: docs/performance/aws-codec.md
 msgid "1152 B"
@@ -2343,7 +2343,7 @@ msgstr "152 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB, response"
-msgstr ""
+msgstr "Encrypt 1 KiB，响应"
 
 #: docs/performance/aws-codec.md
 msgid "1184 B"
@@ -2383,7 +2383,7 @@ msgstr "2431 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB, request"
-msgstr ""
+msgstr "Encrypt 64 KiB，请求"
 
 #: docs/performance/aws-codec.md
 msgid "65664 B"
@@ -2423,7 +2423,7 @@ msgstr "197 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB, response"
-msgstr ""
+msgstr "Encrypt 64 KiB，响应"
 
 #: docs/performance/aws-codec.md
 msgid "65696 B"
@@ -2455,7 +2455,7 @@ msgstr "4911 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get, request"
-msgstr ""
+msgstr "100 个 Get 的批处理，请求"
 
 #: docs/performance/aws-codec.md
 msgid "6472 B"
@@ -2495,7 +2495,7 @@ msgstr "58 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get, response"
-msgstr ""
+msgstr "100 个 Get 的批处理，响应"
 
 #: docs/performance/aws-codec.md
 msgid "20888 B"
@@ -2535,27 +2535,27 @@ msgstr "420 MB/s"
 
 #: docs/performance/aws-local.md
 msgid "KMIPKit performance against a server"
-msgstr ""
+msgstr "KMIPKit 针对服务器的性能"
 
 #: docs/performance/aws-local.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:38 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**生成的文件。** 由 `kmipkit-bench`（`crates/kmipkit-bench`）于 2026-12-12 09:38 UTC 写出。请重新运行它，而不要编辑本文件。"
 
 #: docs/performance/aws-local.md
 msgid "the instant server of kmipkit-bench, in the same process, over the loopback interface"
-msgstr ""
+msgstr "kmipkit-bench 的即时应答服务器，在同一进程中，通过回环接口"
 
 #: docs/performance/aws-local.md
 msgid "*Operations per second* counts KMIP operations (a batch of 100 is 100). The times are of one call, from the moment the application makes it to the moment it has the typed response: the median (p50), the 95th and 99th percentiles, and the longest."
-msgstr ""
+msgstr "*每秒操作数*计算的是 KMIP 操作（100 个的批处理算 100）。时间是一次调用的时间，从应用发出调用的时刻到得到类型化响应的时刻：给出中位数（p50）、第 95 和第 99 百分位数，以及最长时间。"
 
 #: docs/performance/aws-local.md
 msgid "Scenario"
-msgstr ""
+msgstr "场景"
 
 #: docs/performance/aws-local.md
 msgid "Operations/s"
-msgstr ""
+msgstr "操作数/秒"
 
 #: docs/performance/aws-local.md
 msgid "p95"
@@ -2563,15 +2563,15 @@ msgstr "p95"
 
 #: docs/performance/aws-local.md
 msgid "Longest"
-msgstr ""
+msgstr "最长"
 
 #: docs/performance/aws-local.md
 msgid "Failed"
-msgstr ""
+msgstr "失败"
 
 #: docs/performance/aws-local.md
 msgid "TTLV/TLS"
-msgstr ""
+msgstr "TTLV/TLS"
 
 #: docs/performance/aws-local.md
 msgid "33.0 µs"
@@ -2591,7 +2591,7 @@ msgstr "450.0 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 64 bytes (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 64 字节（AES-GCM）"
 
 #: docs/performance/aws-local.md
 msgid "32.0 µs"
@@ -2611,7 +2611,7 @@ msgstr "550.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 1 KiB (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 1 KiB（AES-GCM）"
 
 #: docs/performance/aws-local.md
 msgid "34.1 µs"
@@ -2631,7 +2631,7 @@ msgstr "524.8 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 64 KiB (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 64 KiB（AES-GCM）"
 
 #: docs/performance/aws-local.md
 msgid "214.3 µs"
@@ -2683,7 +2683,7 @@ msgstr "500.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "TTLV/HTTPS"
-msgstr ""
+msgstr "TTLV/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "40.4 µs"
@@ -2703,7 +2703,7 @@ msgstr "473.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "JSON/HTTPS"
-msgstr ""
+msgstr "JSON/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "63.4 µs"
@@ -2723,7 +2723,7 @@ msgstr "806.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "XML/HTTPS"
-msgstr ""
+msgstr "XML/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "59.3 µs"
@@ -2743,7 +2743,7 @@ msgstr "791.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, standard KMIP (no profile)"
-msgstr ""
+msgstr "Get，标准 KMIP（没有 profile）"
 
 #: docs/performance/aws-local.md
 msgid "33.2 µs"
@@ -2763,7 +2763,7 @@ msgstr "609.9 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, profile Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "Get，profile 为 Cosmian KMS 5.30.0"
 
 #: docs/performance/aws-local.md
 msgid "33.7 µs"
@@ -2875,7 +2875,7 @@ msgstr "462.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, connection kept open"
-msgstr ""
+msgstr "Get，连接保持打开"
 
 #: docs/performance/aws-local.md
 msgid "36.9 µs"
@@ -2891,7 +2891,7 @@ msgstr "475.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, a new connection per request"
-msgstr ""
+msgstr "Get，每个请求一个新连接"
 
 #: docs/performance/aws-local.md
 msgid "2.14 ms"
@@ -2911,7 +2911,7 @@ msgstr "2.61 ms"
 
 #: docs/performance/aws-local.md
 msgid "Batch of 1 Get"
-msgstr ""
+msgstr "1 个 Get 的批处理"
 
 #: docs/performance/aws-local.md
 msgid "33.5 µs"
@@ -2927,7 +2927,7 @@ msgstr "581.6 µs"
 
 #: docs/performance/aws-local.md
 msgid "Batch of 10 Get"
-msgstr ""
+msgstr "10 个 Get 的批处理"
 
 #: docs/performance/aws-local.md
 msgid "59.6 µs"
@@ -2963,7 +2963,7 @@ msgstr "688.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, synchronous pool (threads)"
-msgstr ""
+msgstr "Get，同步连接池（线程）"
 
 #: docs/performance/aws-local.md
 msgid "33.9 µs"
@@ -2979,7 +2979,7 @@ msgstr "546.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, asynchronous pool (tokio tasks)"
-msgstr ""
+msgstr "Get，异步连接池（tokio 任务）"
 
 #: docs/performance/aws-local.md
 msgid "35.8 µs"
@@ -3091,11 +3091,11 @@ msgstr "44.44 ms"
 
 #: docs/performance/aws-instant.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:44 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**生成的文件。** 由 `kmipkit-bench`（`crates/kmipkit-bench`）于 2026-12-12 09:44 UTC 写出。请重新运行它，而不要编辑本文件。"
 
 #: docs/performance/aws-instant.md
 msgid "the instant server of kmipkit-bench, server m7i-flex.large at 172.31.90.41, client c7i-flex.large"
-msgstr ""
+msgstr "kmipkit-bench 的即时应答服务器，服务器 m7i-flex.large，地址 172.31.90.41，客户端 c7i-flex.large"
 
 #: docs/performance/aws-instant.md
 msgid "122.0 µs"
@@ -3555,11 +3555,11 @@ msgstr "3.81 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:41 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**生成的文件。** 由 `kmipkit-bench`（`crates/kmipkit-bench`）于 2026-12-12 09:41 UTC 写出。请重新运行它，而不要编辑本文件。"
 
 #: docs/performance/aws-cosmian.md
 msgid "Cosmian KMS 5.30.0 in Docker, server m7i-flex.large at 172.31.90.41, client c7i-flex.large"
-msgstr ""
+msgstr "Docker 中的 Cosmian KMS 5.30.0，服务器 m7i-flex.large，地址 172.31.90.41，客户端 c7i-flex.large"
 
 #: docs/performance/aws-cosmian.md
 msgid "283.9 µs"
@@ -3907,11 +3907,11 @@ msgstr "101.58 ms"
 
 #: docs/performance/laptop-without-network.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 08:27 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**生成的文件。** 由 `kmipkit-bench`（`crates/kmipkit-bench`）于 2026-12-12 08:27 UTC 写出。请重新运行它，而不要编辑本文件。"
 
 #: docs/performance/laptop-without-network.md
 msgid "12th Gen Intel(R) Core(TM) i7-12700H, 20 logical cores"
-msgstr ""
+msgstr "12th Gen Intel(R) Core(TM) i7-12700H，20 个逻辑核心"
 
 #: docs/performance/laptop-without-network.md
 msgid "7.6 GB"
@@ -3919,11 +3919,11 @@ msgstr "7.6 GB"
 
 #: docs/performance/laptop-without-network.md
 msgid "Ubuntu 26.04.1 LTS, kernel 6.18.58.1-microsoft-standard-WSL2"
-msgstr ""
+msgstr "Ubuntu 26.04.1 LTS，内核 6.18.58.1-microsoft-standard-WSL2"
 
 #: docs/performance/laptop-without-network.md
 msgid "500.00 ms of warm-up, not counted, then 2000.00 ms measured"
-msgstr ""
+msgstr "预热 500.00 ms，不计入，然后测量 2000.00 ms"
 
 #: docs/performance/laptop-without-network.md
 msgid "2.19 µs"
@@ -4183,7 +4183,7 @@ msgstr "550 MB/s"
 
 #: docs/performance/laptop-instant-server.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 08:52 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**生成的文件。** 由 `kmipkit-bench`（`crates/kmipkit-bench`）于 2026-12-12 08:52 UTC 写出。请重新运行它，而不要编辑本文件。"
 
 #: docs/performance/laptop-instant-server.md
 msgid "47.2 µs"
@@ -4611,447 +4611,447 @@ msgstr "8.48 ms"
 
 #: docs/evaluating/security.md
 msgid "What KMIPKit is trusted with, who it defends against and how, what it reads from the network, where its `unsafe` code is, and what checks run on every change. To report a vulnerability, see [`SECURITY.md`](1)."
-msgstr ""
+msgstr "KMIPKit 受托负责什么，防范谁以及如何防范，从网络读取什么，哪里有 `unsafe` 代码，以及每次更改时运行哪些检查。要报告漏洞，见 [`SECURITY.md`](1)。"
 
 #: docs/evaluating/security.md
 msgid "Vulnerability history"
-msgstr ""
+msgstr "漏洞历史"
 
 #: docs/evaluating/security.md
 msgid "None reported, no advisory published. The history of the repository starts on 2026-12-07, so that says little yet."
-msgstr ""
+msgstr "没有报告过，没有发布过安全公告。仓库的历史始于 2026-12-07，因此这目前说明不了什么。"
 
 #: docs/evaluating/security.md
 msgid "Has it been audited?"
-msgstr ""
+msgstr "是否经过审计？"
 
 #: docs/evaluating/security.md
 msgid "No. No external security audit, no penetration test, no bug bounty."
-msgstr ""
+msgstr "没有。没有外部安全审计，没有渗透测试，没有漏洞赏金。"
 
 #: docs/evaluating/security.md
 msgid "What does it parse from the network?"
-msgstr ""
+msgstr "它解析哪些来自网络的内容？"
 
 #: docs/evaluating/security.md
 msgid "KMIP messages in TTLV (its own decoder), JSON (`serde_json`), XML (`roxmltree`, no DTDs), and HTTP/1.1 responses (its own reader). TLS records are OpenSSL's."
-msgstr ""
+msgstr "TTLV（自己的解码器）、JSON（`serde_json`）、XML（`roxmltree`，不支持 DTD）形式的 KMIP 消息，以及 HTTP/1.1 响应（自己的读取器）。TLS 记录由 OpenSSL 处理。"
 
 #: docs/evaluating/security.md
 msgid "Is that fuzzed?"
-msgstr ""
+msgstr "是否进行了模糊测试？"
 
 #: docs/evaluating/security.md
 msgid "Yes, all that `kmipkit` reads: twelve fuzzers, twenty seconds each on every pull request and every push to `main`, `release/*` and `hotfix/*`, and ten minutes each every night."
-msgstr ""
+msgstr "是，`kmipkit` 读取的全部内容：十二个模糊测试器，在每个拉取请求以及每次推送到 `main`、`release/*` 和 `hotfix/*` 时各运行二十秒，每晚各运行十分钟。"
 
 #: docs/evaluating/security.md
 msgid "`unsafe` code"
-msgstr ""
+msgstr "`unsafe` 代码"
 
 #: docs/evaluating/security.md
 msgid "Refused by the compiler in the Rust library, but in one file with the few calls to OpenSSL that the crate `openssl` does not have. Allowed in three crates, the C ABIs of the library and of crypto-agility and the PKCS#11 module, which are `unsafe` by nature."
-msgstr ""
+msgstr "在 Rust 库中由编译器拒绝，只有一个文件例外，其中有 `openssl` crate 没有的几个 OpenSSL 调用。在三个 crate 中允许：库和密码敏捷性的 C ABI，以及 PKCS#11 模块，它们本质上就是 `unsafe` 的。"
 
 #: docs/evaluating/security.md
 msgid "Overwritten with zeros when freed, where the library controls the memory. A reduction, not a guarantee; the limits are listed."
-msgstr ""
+msgstr "在库能控制内存的地方，释放时用零覆盖。这是降低风险，不是保证；各项限制都已列出。"
 
 #: docs/evaluating/security.md
 msgid "Secrets in logs"
-msgstr ""
+msgstr "日志中的机密信息"
 
 #: docs/evaluating/security.md
 msgid "The library's own logs are off by default, and never carry a key, a password or the data of a cryptographic operation: a test runs a key's whole life at the most detailed level and looks for each secret, in every language. What it gives a program to log (traces, previews, `Debug` output, error messages) hides keys, passwords and every byte string. The logs do carry host names and the identifiers and names of objects ([diagnostics](1))."
-msgstr ""
+msgstr "库自己的日志默认关闭，绝不含有密钥、密码或密码运算的数据：每种语言都有一个测试，在最详细的级别运行一个密钥的整个生命周期，并查找每项机密信息。它提供给程序写入日志的内容（跟踪、预览、`Debug` 输出、错误消息）会隐藏密钥、密码和每个字节串。日志中确实有主机名，以及对象的标识符和名称（[诊断](1)）。"
 
 #: docs/evaluating/security.md
 msgid "TLS defaults"
-msgstr ""
+msgstr "TLS 默认值"
 
 #: docs/evaluating/security.md
 msgid "TLS 1.2 or later; the server's certificate and name are verified. Turning verification off is a method with `insecure` in its name."
-msgstr ""
+msgstr "TLS 1.2 或更高版本；验证服务器的证书和名称。关闭验证的方法，名称中带有 `insecure`。"
 
 #: docs/evaluating/security.md
 msgid "Telemetry"
-msgstr ""
+msgstr "遥测"
 
 #: docs/evaluating/security.md
 msgid "None. The library connects to the server it is told and to nothing else."
-msgstr ""
+msgstr "没有。库只连接要求它连接的服务器。"
 
 #: docs/evaluating/security.md
 msgid "Dependencies"
-msgstr ""
+msgstr "依赖"
 
 #: docs/evaluating/security.md
 msgid "[Supply chain](1): 15 crates linked, checked daily against the RustSec advisories."
-msgstr ""
+msgstr "[供应链](1)：链接 15 个 crate，每天对照 RustSec 公告检查。"
 
 #: docs/evaluating/security.md
 msgid "What it is trusted with"
-msgstr ""
+msgstr "它受托负责什么"
 
 #: docs/evaluating/security.md
 msgid "A KMIP client sits between an application and the server that holds its keys. What passes through KMIPKit, and so what an attacker would want from it:"
-msgstr ""
+msgstr "KMIP 客户端位于应用与保存其密钥的服务器之间。以下内容会经过 KMIPKit，因此也是攻击者想从中得到的："
 
 #: docs/evaluating/security.md
 msgid "**Key material**, when the application asks for a key (*Get*, *Export*) or sends one (*Register*, *Import*), and the **plaintext** of what it asks the server to encrypt, decrypt or sign."
-msgstr ""
+msgstr "**密钥材料**，当应用请求密钥（*Get*、*Export*）或发送密钥（*Register*、*Import*）时；以及它请求服务器加密、解密或签名的内容的**明文**。"
 
 #: docs/evaluating/security.md
 msgid "**Credentials**: the private key of the client's TLS certificate, and any password or ticket sent in a request."
-msgstr ""
+msgstr "**凭据**：客户端 TLS 证书的私钥，以及请求中发送的任何密码或票据。"
 
 #: docs/evaluating/security.md
 msgid "**The authority to act**: whoever can send requests as this client can use, revoke or destroy the keys the server lets it touch."
-msgstr ""
+msgstr "**操作的权限**：谁能以该客户端的身份发送请求，谁就能使用、吊销或销毁服务器允许它接触的密钥。"
 
 #: docs/evaluating/security.md
 msgid "Who it defends against"
-msgstr ""
+msgstr "它防范谁"
 
 #: docs/evaluating/security.md
 msgid "Threat"
-msgstr ""
+msgstr "威胁"
 
 #: docs/evaluating/security.md
 msgid "**Someone on the network** reading or changing the traffic, or posing as the server"
-msgstr ""
+msgstr "**网络上的某个人**读取或更改流量，或冒充服务器"
 
 #: docs/evaluating/security.md
 msgid "Every connection is TLS (OpenSSL), 1.2 or later; KMIP allows nothing older and nothing older is offered. The server's certificate chain and host name are verified against the authorities given, or the system's. The library's own transports have no plaintext mode."
-msgstr ""
+msgstr "每个连接都是 TLS（OpenSSL），1.2 或更高版本；KMIP 不允许更旧的版本，也不会提供更旧的版本。服务器的证书链和主机名对照所给的 CA 或系统的 CA 进行验证。库自己的传输方式没有明文模式。"
 
 #: docs/evaluating/security.md
 msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
-msgstr ""
+msgstr "它不进行证书固定。除非提供吊销列表（`TlsConfig::crl_file`，自 1.5.0 起），否则它不查看服务器的证书是否已吊销，并且从不下载吊销列表。除非另行指定（`TlsConfig::cipher_list`、`cipher_suites`），它使用 OpenSSL 的默认密码套件。`insecure_skip_verification()` 是为测试而设的，调用它就会关闭该检查。"
 
 #: docs/evaluating/security.md
 msgid "**A server that is hostile, compromised or just wrong**, sending anything at all"
-msgstr ""
+msgstr "**恶意的、已被攻陷的或只是有错误的服务器**，发送任何内容"
 
 #: docs/evaluating/security.md
 msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB or nested deeper than 64 levels is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth and the number of attributes of an XML are looked at before it is parsed, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
-msgstr ""
+msgstr "从对端读取的任何内容都不会使库 panic 或越界读取：结果是一个错误。解码器是严格的（长度、填充大小、UTF-8、嵌套、没有多余的尾部字节）并且有限制：超过 16 MiB 或嵌套深于 64 级的响应会遭到拒绝（没有任何设置能允许嵌套深于 128 级，因此都不会使栈溢出：[每次调用使用多少](1)），在解析 XML 之前先查看其深度和属性数量，超过 8 KiB 的 HTTP 行或超过 100 个头部会遭到拒绝，每次读取都有超时（默认 30 秒），整个交互也有（默认 120 秒，`exchange_timeout`），因此每次只响应一个字节的服务器无法永远拖住一次调用。[模糊测试](2)会寻找例外。"
 
 #: docs/evaluating/security.md
 msgid "It cannot know that a well-formed answer is a lie. A hostile server can return the wrong key or say \"destroyed\" and keep it. Trust in the server is the premise of KMIP."
-msgstr ""
+msgstr "它无法知道格式正确的响应是谎言。恶意的服务器可以返回错误的密钥，或说“已销毁”却保留它。信任服务器是 KMIP 的前提。"
 
 #: docs/evaluating/security.md
 msgid "**Someone who gets the process's memory later**: a core dump, swap, a bug elsewhere that reads freed memory"
-msgstr ""
+msgstr "**之后得到进程内存的人**：核心转储、交换空间、其他地方读取已释放内存的缺陷"
 
 #: docs/evaluating/security.md
 msgid "Keys, passwords, plaintext and whole messages are overwritten with zeros when dropped ([secrets.md](1))."
-msgstr ""
+msgstr "密钥、密码、明文和整条消息在丢弃时用零覆盖（[secrets.md](1)）。"
 
 #: docs/evaluating/security.md
 msgid "It does not protect a running process from someone who can read its memory. OpenSSL's buffers, the JSON and XML parsers' copies and the copies the application makes are outside its control; [secrets.md](1) lists them."
-msgstr ""
+msgstr "它不能保护正在运行的进程免受能读取其内存的人的侵害。OpenSSL 的缓冲区、JSON 和 XML 解析器的副本，以及应用制作的副本，都不在它的控制之内；[secrets.md](1) 列出了它们。"
 
 #: docs/evaluating/security.md
 msgid "**Secrets leaking through logs and error messages**"
-msgstr ""
+msgstr "**机密信息通过日志和错误消息泄漏**"
 
 #: docs/evaluating/security.md
 msgid "The library writes to no log, file or standard stream unless it is told to: its logs are off by default, turned on by the program or by `KMIPKIT_LOG`, and leave out every secret (a test in each language runs a key's whole life at `trace` and looks for each secret as text, hexadecimal and base64); `KMIPKIT_LOG_FILE` is created readable by its owner only. The `Debug` output of keys and credentials shows `<redacted>`. Traces and previews hide every byte string and big integer, and passwords ([diagnostics.md](1))."
-msgstr ""
+msgstr "除非得到要求，库不会写入任何日志、文件或标准流：它的日志默认关闭，由程序或 `KMIPKIT_LOG` 开启，并略去每项机密信息（每种语言都有一个测试，在 `trace` 级别运行一个密钥的整个生命周期，并以文本、十六进制和 base64 形式查找每项机密信息）；创建的 `KMIPKIT_LOG_FILE` 只有所有者可读。密钥和凭据的 `Debug` 输出显示 `<redacted>`。跟踪和预览会隐藏每个字节串和大整数，以及密码（[diagnostics.md](1)）。"
 
 #: docs/evaluating/security.md
 msgid "Names and identifiers of objects, and host names, do appear in traces and logs. A response's raw message (`raw_ttlv`...) is the message, key included: it is erased when dropped, and it is the program's to keep out of logs."
-msgstr ""
+msgstr "对象的名称和标识符以及主机名确实会出现在跟踪和日志中。响应的原始消息（`raw_ttlv`……）就是消息本身，包括其中的密钥：它在丢弃时擦除，由程序负责不让它进入日志。"
 
 #: docs/evaluating/security.md
 msgid "**A request performed twice** because a connection dropped"
-msgstr ""
+msgstr "因为连接断开而**执行两次的请求**"
 
 #: docs/evaluating/security.md
 msgid "A request is sent again only if it only reads, if the program named its operation in `Retry` (`also`), or if the connection failed while opening, when nothing had been sent ([connections.md](1))."
-msgstr ""
+msgstr "只有在以下情况下才会再次发送请求：请求只读取，程序在 `Retry`（`also`）中指明了其操作，或连接在打开时失败，这时什么都还没有发送过（[connections.md](1)）。"
 
 #: docs/evaluating/security.md
 msgid "**An incoming connection from anyone**, when the program listens for server-to-client requests"
-msgstr ""
+msgstr "当程序监听服务器到客户端的请求时，**来自任何人的传入连接**"
 
 #: docs/evaluating/security.md
 msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`."
-msgstr ""
+msgstr "除非程序启动监听器，否则它是关闭的。必须为它提供证书以及它所接受的服务器的 CA；接受任何对端的是 `insecure_accept_anyone()`。"
 
 #: docs/evaluating/security.md
 msgid "Outside what the library defends: the security of the KMIP server; a host that is already compromised; the application's own handling of what it receives; timing and other side channels of the server's operations; vulnerabilities in OpenSSL, which is the system's to patch (except in the files of a release that carry OpenSSL built in, which a new release of KMIPKit patches: [which they are](1))."
-msgstr ""
+msgstr "不在库的防范范围内的：KMIP 服务器的安全；已被攻陷的主机；应用自身如何处理它收到的内容；服务器操作的时序和其他侧信道；OpenSSL 的漏洞，由系统负责修补（但发布版本中内置 OpenSSL 的文件除外，它们由 KMIPKit 的新发布版本修补：[是哪些](1)）。"
 
 #: docs/evaluating/security.md
 msgid "**The caller is trusted.** The application, and in C the caller of the ABI, is inside the trust boundary: the library validates what comes from the network, not that a C program kept the rules of the header."
-msgstr ""
+msgstr "**调用方是受信任的。** 应用，以及在 C 中 ABI 的调用方，都在信任边界之内：库验证来自网络的内容，而不验证 C 程序是否遵守了头文件的规则。"
 
 #: docs/evaluating/security.md
 msgid "What is read from the network"
-msgstr ""
+msgstr "从网络读取什么"
 
 #: docs/evaluating/security.md
 msgid "Everything a peer can make the library read, and what reads it:"
-msgstr ""
+msgstr "对端能使库读取的一切，以及由什么来读取："
 
 #: docs/evaluating/security.md
 msgid "Input"
-msgstr ""
+msgstr "输入"
 
 #: docs/evaluating/security.md
 msgid "TLS records and certificates"
-msgstr ""
+msgstr "TLS 记录和证书"
 
 #: docs/evaluating/security.md
 msgid "Not KMIPKit's code."
-msgstr ""
+msgstr "不是 KMIPKit 的代码。"
 
 #: docs/evaluating/security.md
 msgid "The framing of a message on a TLS stream"
-msgstr ""
+msgstr "TLS 流上消息的边界"
 
 #: docs/evaluating/security.md
 msgid "The 8-byte header says the length; a length over the limit is refused before anything is allocated for it."
-msgstr ""
+msgstr "8 字节的头部说明长度；长度超过限制时，会在为其分配任何内存之前拒绝。"
 
 #: docs/evaluating/security.md
 msgid "`ttlv::decode`, written for this library"
-msgstr ""
+msgstr "`ttlv::decode`，为该库编写"
 
 #: docs/evaluating/security.md
 msgid "Fixed lengths per type, sizes that are multiples of eight, booleans 0 or 1, valid UTF-8, children that end where their structure ends."
-msgstr ""
+msgstr "每种类型的长度固定，大小为八的倍数，布尔值为 0 或 1，UTF-8 有效，子条目在其所属结构的末尾处结束。"
 
 #: docs/evaluating/security.md
 msgid "`serde_json`, into `codec::json`"
-msgstr ""
+msgstr "`serde_json`，转入 `codec::json`"
 
 #: docs/evaluating/security.md
 msgid "The depth is checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
-msgstr ""
+msgstr "在解析文本之前先检查深度，并且不生成 JSON 的树：每个条目都直接读入它在消息中的位置。KMIP Profiles 不允许的任何内容（未知的成员、小数）都是错误。"
 
 #: docs/evaluating/security.md
 msgid "XML"
-msgstr ""
+msgstr "XML"
 
 #: docs/evaluating/security.md
 msgid "`roxmltree`, then `codec::xml`"
-msgstr ""
+msgstr "`roxmltree`，然后是 `codec::xml`"
 
 #: docs/evaluating/security.md
 msgid "DTDs are refused, and the parser has no external entities to resolve. Unknown attributes and stray text are errors."
-msgstr ""
+msgstr "拒绝 DTD，并且解析器没有需要解析的外部实体。未知的属性和多余的文本是错误。"
 
 #: docs/evaluating/security.md
 msgid "HTTP/1.1 responses (and requests, in the listener)"
-msgstr ""
+msgstr "HTTP/1.1 响应（在监听器中还有请求）"
 
 #: docs/evaluating/security.md
 msgid "`transport/https.rs`, written for this library"
-msgstr ""
+msgstr "`transport/https.rs`，为该库编写"
 
 #: docs/evaluating/security.md
 msgid "Status line, headers, `Content-Length` and chunked bodies. Bounded lines and header counts. A head that two readers could understand in two ways is refused. No redirects, no cookies, no compression."
-msgstr ""
+msgstr "状态行、头部、`Content-Length` 和分块正文。行长和头部数量都有限制。两个读取器可能有两种理解的头部会遭到拒绝。不支持重定向、cookie 和压缩。"
 
 #: docs/evaluating/security.md
 msgid "KMIP messages, payloads, attributes, objects"
-msgstr ""
+msgstr "KMIP 消息、载荷、属性、对象"
 
 #: docs/evaluating/security.md
 msgid "Every field is checked against the version of the message; a field that is not understood is an error, not skipped. Unknown enumeration values and vendors' items are kept as they are, not interpreted."
-msgstr ""
+msgstr "每个字段都按消息的版本检查；无法理解的字段是错误，而不是跳过。未知的枚举值和厂商的条目原样保留，不作解读。"
 
 #: docs/evaluating/security.md
 msgid "A server profile file is not read from the network, but a program may load one it was handed (`profiles::load_file`, feature `profile-files`, off by default), and the file of a vendor too (`vendors::load_file`): `saphyr-parser` reads their YAML as events, and `profiles/format.rs` refuses anchors, aliases, tags, keys given twice, more than four levels (five for a vendor), lists of more than 256 items, files over 64 KiB and every key and value the format does not have, with the line and the key. What the file of a vendor says of itself goes in the comments of generated code, so the reader takes only the characters that end no comment and no text in any language ([what each value may be](1)). A profile never sets TLS, credentials or where the server is ([format](2))."
-msgstr ""
+msgstr "服务器 profile 文件不是从网络读取的，但程序可以加载他人交给它的文件（`profiles::load_file`，feature `profile-files`，默认关闭），厂商的文件也是如此（`vendors::load_file`）：`saphyr-parser` 以事件的形式读取它们的 YAML，`profiles/format.rs` 会拒绝锚点、别名、标签、重复给出的键、超过四级（厂商文件为五级）的层次、超过 256 项的列表、超过 64 KiB 的文件，以及格式中没有的每个键和值，并指出所在行和键。厂商文件对自身的说明会写入生成代码的注释中，因此读取程序只接受在任何语言中都不会结束注释或文本的字符（[每个值可以是什么](1)）。profile 绝不设置 TLS、凭据或服务器的位置（[格式](2)）。"
 
 #: docs/evaluating/security.md
 msgid "Two parsers are dependencies (`serde_json`, `roxmltree`), and a third with `profile-files` (`saphyr-parser`); the rest is in `crates/kmipkit/src`. A program that only uses TTLV over TLS never reaches the JSON, XML or HTTP code."
-msgstr ""
+msgstr "有两个解析器是依赖（`serde_json`、`roxmltree`），使用 `profile-files` 时还有第三个（`saphyr-parser`）；其余的在 `crates/kmipkit/src` 中。只使用基于 TLS 的 TTLV 的程序，从不会执行到 JSON、XML 或 HTTP 的代码。"
 
 #: docs/evaluating/security.md
 msgid "How it is fuzzed"
-msgstr ""
+msgstr "如何进行模糊测试"
 
 #: docs/evaluating/security.md
 msgid "[`fuzz/`](1) has twelve fuzzers ([cargo-fuzz](2), libFuzzer) that cover every row of the table above that is KMIPKit's:"
-msgstr ""
+msgstr "[`fuzz/`](1) 有十二个模糊测试器（[cargo-fuzz](2)，libFuzzer），涵盖上表中属于 KMIPKit 的每一行："
 
 #: docs/evaluating/security.md
 msgid "Fuzzer"
-msgstr ""
+msgstr "模糊测试器"
 
 #: docs/evaluating/security.md
 msgid "What it feeds"
-msgstr ""
+msgstr "输入什么"
 
 #: docs/evaluating/security.md
 msgid "Any bytes or text to each decoder; what is read is written and read again."
-msgstr ""
+msgstr "向每个解码器输入任意字节或文本；读取到的内容会写出并再次读取。"
 
 #: docs/evaluating/security.md
 msgid "Any tree as a request and as a response message."
-msgstr ""
+msgstr "任意的树，作为请求消息和响应消息。"
 
 #: docs/evaluating/security.md
 msgid "Any structure as the payload of every operation, request and response, in KMIP 2.0, 2.1 and 3.0."
-msgstr ""
+msgstr "任意结构，作为每个操作的请求和响应的载荷，在 KMIP 2.0、2.1 和 3.0 中。"
 
 #: docs/evaluating/security.md
 msgid "The whole client against a server that answers anything."
-msgstr ""
+msgstr "整个客户端，对着一台会响应任何内容的服务器。"
 
 #: docs/evaluating/security.md
 msgid "The client answering a server that sends anything."
-msgstr ""
+msgstr "客户端响应一台会发送任何内容的服务器。"
 
 #: docs/evaluating/security.md
 msgid "HTTP as the transport and the listener read it; where a message ends on a stream."
-msgstr ""
+msgstr "按传输方式和监听器读取的方式输入 HTTP；消息在流中的何处结束。"
 
 #: docs/evaluating/security.md
 msgid "Any text as a server profile file and as the file of a vendor (feature `profile-files`)."
-msgstr ""
+msgstr "任意文本，作为服务器 profile 文件以及厂商的文件（feature `profile-files`）。"
 
 #: docs/evaluating/security.md
 msgid "Any bytes as sealed data of [envelope encryption](1)."
-msgstr ""
+msgstr "任意字节，作为[信封加密](1)的密封数据。"
 
 #: docs/evaluating/security.md
 msgid "Any bytes as the file with the address of a key, which the [PKCS#11 module](1) reads as a provider of OpenSSL."
-msgstr ""
+msgstr "任意字节，作为含有密钥地址的文件，由 [PKCS#11 模块](1)作为 OpenSSL 的 provider 读取。"
 
 #: docs/evaluating/security.md
 msgid "They start from the OASIS test cases, so that the fuzzer mutates real messages. [`fuzz.yml`](1) runs each for twenty seconds on every pull request and every push to `main`, `release/*` and `hotfix/*`, and for ten minutes every night, each run from the corpus the last nightly run kept (a cache only the nightly run writes, so a pull request cannot change it), with inputs up to 16 KiB; an input that makes one fail is kept with the run. `cargo xtask check` fails if an operation is added without adding it to `payloads`."
-msgstr ""
+msgstr "它们从 OASIS 的测试用例开始，因此模糊测试器变异的是真实的消息。[`fuzz.yml`](1) 在每个拉取请求以及每次推送到 `main`、`release/*` 和 `hotfix/*` 时各运行二十秒，每晚各运行十分钟；每次运行都从上一次夜间运行保留的语料库开始（只有夜间运行会写入该缓存，因此拉取请求无法更改它），输入最大为 16 KiB；使其中某个失败的输入会与该次运行一起保存。如果增加了一个操作而没有把它加入 `payloads`，`cargo xtask check` 会失败。"
 
 #: docs/evaluating/security.md
 msgid "The files of crypto-agility (`kmipkit-agility`, a package apart) are not fuzzed: policies, which can also arrive from a KMS or a central server, and the central server's `clients.yaml`. Their YAML is read as events by `saphyr-parser`, as a profile's is, and their messages by the parsers above."
-msgstr ""
+msgstr "密码敏捷性（`kmipkit-agility`，单独的包）的文件没有进行模糊测试：策略（也可能来自 KMS 或中央服务器），以及中央服务器的 `clients.yaml`。它们的 YAML 与 profile 的一样，由 `saphyr-parser` 以事件的形式读取，它们的消息由上述解析器读取。"
 
 #: docs/evaluating/security.md
 msgid "What that is not: the project is not in OSS-Fuzz, there is no continuous fuzzing beyond those minutes, and no coverage figure is published. The fuzzers exercise the Rust library; the C ABI's own conversions are tested by the C program below, not fuzzed."
-msgstr ""
+msgstr "这不代表什么：本项目不在 OSS-Fuzz 中，除上述时间之外没有持续的模糊测试，也没有公布覆盖率数字。模糊测试器运行的是 Rust 库；C ABI 自身的转换由下面的 C 程序测试，没有进行模糊测试。"
 
 #: docs/evaluating/security.md
 msgid "[Envelope encryption](1) (from 1.1.0 on) encrypts data in the program, so for it the program's own host holds plaintext and data keys. Its threat model:"
-msgstr ""
+msgstr "[信封加密](1)（自 1.1.0 起）在程序中加密数据，因此对它来说，程序自己的主机持有明文和数据密钥。它的威胁模型："
 
 #: docs/evaluating/security.md
 msgid "**Someone who can read or change the stored data** (a database, a bucket, a backup)"
-msgstr ""
+msgstr "**能读取或更改已存储数据的人**（数据库、存储桶、备份）"
 
 #: docs/evaluating/security.md
 msgid "The data is AES-256-GCM with a key of its own per message, in segments whose number, position and end are authenticated. A changed, cut, reordered or extended message, or one copied to another place (its context differs), does not open: one error, kind `Integrity`, that does not say which."
-msgstr ""
+msgstr "数据使用 AES-256-GCM，每条消息有自己的密钥，按分段加密，分段的编号、位置和结束都经过认证。被更改、截断、重新排序或延长的消息，或被复制到另一处的消息（其上下文不同），都无法解封：得到一个类别为 `Integrity` 的错误，不说明是哪一种。"
 
 #: docs/evaluating/security.md
 msgid "It does not hide the size of the data (it is known from the size of what is sealed), nor which KMS key protects it: the header says it. It does not stop data from being deleted or replaced by an older copy sealed with the same context."
-msgstr ""
+msgstr "它不隐藏数据的大小（从密封内容的大小可以得知），也不隐藏由哪个 KMS 密钥保护：头部中写明了。它不能阻止数据被删除，或被替换为用相同上下文密封的较旧副本。"
 
 #: docs/evaluating/security.md
 msgid "**Someone who can write sealed data and names a KMS key of their choice**"
-msgstr ""
+msgstr "**能写入密封数据，并指明自己所选 KMS 密钥的人**"
 
 #: docs/evaluating/security.md
 msgid "The identifier in the data is not trusted: an envelope opens only with its own key and those it accepts. A key commitment, checked in constant time before anything is decrypted, ties the data to one data key."
-msgstr ""
+msgstr "不信任数据中的标识符：信封只用自己的密钥和它所接受的密钥来解封。在解密任何内容之前，先在恒定时间内检查密钥承诺，它把数据与一个数据密钥联系起来。"
 
 #: docs/evaluating/security.md
 msgid "`accept_any_key` gives that choice back, for a program that asks for it."
-msgstr ""
+msgstr "对于有此要求的程序，`accept_any_key` 会重新给予这种选择。"
 
 #: docs/evaluating/security.md
 msgid "**Someone who gets one message's keys**"
-msgstr ""
+msgstr "**得到一条消息的密钥的人**"
 
 #: docs/evaluating/security.md
 msgid "Each message derives its payload key from a fresh 32-byte salt; with no reuse, its data key opens only it."
-msgstr ""
+msgstr "每条消息都由新的 32 字节盐值派生自己的载荷密钥；不重复使用时，它的数据密钥只能打开这条消息。"
 
 #: docs/evaluating/security.md
 msgid "With `reuse_data_key`, one leaked data key opens every message it sealed; with `cache_data_keys`, opened data keys stay in memory until they expire. Both off by default, both bounded by a count and a time, and the first by bytes too ([the limits](1))."
-msgstr ""
+msgstr "使用 `reuse_data_key` 时，一个泄漏的数据密钥能打开它密封的每条消息；使用 `cache_data_keys` 时，已解开的数据密钥会留在内存中直到过期。两者都默认关闭，都受数量和时间的限制，前者还受字节数的限制（[各项限制](1)）。"
 
 #: docs/evaluating/security.md
 msgid "**A KMS key that must be rotated or revoked**"
-msgstr ""
+msgstr "**必须轮换或吊销的 KMS 密钥**"
 
 #: docs/evaluating/security.md
 msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops every new open of data still under it."
-msgstr ""
+msgstr "`rewrap` 把数据转到新的 KMS 密钥，而不解密数据；在 KMS 中吊销旧密钥，会使仍用它保护的数据再也不能新解封。"
 
 #: docs/evaluating/security.md
 msgid "With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
-msgstr ""
+msgstr "使用 `reuse_data_key` 或 `cache_data_keys` 时，保留的数据密钥仍能密封或解封，直到其时间过去或调用 `clear_data_keys`（自 1.3.0 起）；已经解封的数据属于程序。"
 
 #: docs/evaluating/security.md
 msgid "**Plaintext left behind**"
-msgstr ""
+msgstr "**遗留的明文**"
 
 #: docs/evaluating/security.md
 msgid "Opened bytes are a `Secret` (Rust) or a buffer erased when freed (C, and what each binding hands over). A file is opened to a new file readable by its owner only (Unix), renamed only once the last segment is verified, and removed on failure. If only writing that rename to the disk fails, the error says that the file was replaced."
-msgstr ""
+msgstr "解封得到的字节是 `Secret`（Rust），或释放时会擦除的缓冲区（C，以及每个绑定交出的内容）。文件解封到只有所有者可读的新文件（Unix），只在最后一个分段验证通过之后才重命名，失败时删除。如果只是把该重命名写入磁盘这一步失败，错误会说明文件已经替换。"
 
 #: docs/evaluating/security.md
 msgid "The copies a program or a language runtime makes (Java's `byte[]`, Python's `bytes`, a C# array) are theirs to erase. `open_stream` writes data before the end is verified: the caller must discard it on an error. A removed file's blocks stay on the disk until overwritten. On Windows the new file gets its directory's permissions."
-msgstr ""
+msgstr "程序或语言运行时制作的副本（Java 的 `byte[]`、Python 的 `bytes`、C# 的数组）由它们负责擦除。`open_stream` 在验证末尾之前就写出数据：出错时，调用方必须将其丢弃。已删除文件的数据块在被覆盖之前仍留在磁盘上。在 Windows 上，新文件使用其所在目录的权限。"
 
 #: docs/evaluating/security.md
 msgid "**Someone who reads a column with a [blind index](1)** (from 1.3.0 on)"
-msgstr ""
+msgstr "**能读取带有[盲索引](1)的列的人**（自 1.3.0 起）"
 
 #: docs/evaluating/security.md
 msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope: without that key no guess can be computed."
-msgstr ""
+msgstr "指纹是使用自己密钥的 HMAC-SHA-256，该密钥由信封密封：没有该密钥，就无法计算任何猜测值的指纹。"
 
 #: docs/evaluating/security.md
 msgid "It shows which rows have equal values and how often: a column of few or uneven values can be read from that alone. Who may also write through the program can confirm a guess, and who has its key can try them all."
-msgstr ""
+msgstr "它会显示哪些行的值相等以及出现的频率：如果列的值很少或分布不均，仅凭这一点就能读出内容。还能通过程序写入的人可以证实自己的猜测，拥有其密钥的人可以尝试所有的值。"
 
 #: docs/evaluating/security.md
 msgid "**The KMS**"
-msgstr ""
+msgstr "**The KMS**"
 
 #: docs/evaluating/security.md
 msgid "It sees 32 random bytes per message and the bound part of the header, never the data or the context."
-msgstr ""
+msgstr "对于每条消息，它看到的是 32 个随机字节和头部的绑定部分，从不会看到数据或上下文。"
 
 #: docs/evaluating/security.md
 msgid "A KMS that is hostile can keep the data keys it was asked to wrap: the data's confidentiality rests on it, as KMIP's always does."
-msgstr ""
+msgstr "恶意的 KMS 可以保留请求它包装的数据密钥：数据的机密性依赖于它，KMIP 一贯如此。"
 
 #: docs/evaluating/security.md
 msgid "The cryptography is OpenSSL's AES-GCM, HKDF or KBKDF ([the two suites](1)) and random generator, written once in Rust; every language reaches it through the C ABI. The format and its test vectors are in [format.md](2), and its parser is fuzzed (`envelope`, [above](3))."
-msgstr ""
+msgstr "密码学部分是 OpenSSL 的 AES-GCM、HKDF 或 KBKDF（[两种套件](1)）以及随机数生成器，只用 Rust 编写了一次；每种语言都通过 C ABI 使用它。格式及其测试向量见 [format.md](2)，其解析器经过模糊测试（`envelope`，[见上文](3)）。"
 
 #: docs/evaluating/security.md
 msgid "`unsafe` and the boundary with other languages"
-msgstr ""
+msgstr "`unsafe` 以及与其他语言的边界"
 
 #: docs/evaluating/security.md
 msgid "**The Rust library has one file with `unsafe` code**, from 1.5.0 on: [`crates/kmipkit/src/module.rs`](1). It calls what OpenSSL has and the crate `openssl` does not offer, for four things:"
-msgstr ""
+msgstr "自 1.5.0 起，**Rust 库有一个含有 `unsafe` 代码的文件**：[`crates/kmipkit/src/module.rs`](1)。它调用 OpenSSL 有而 `openssl` crate 没有提供的内容，用于四件事："
 
 #: docs/evaluating/security.md
 msgid "**the state of the FIPS module**: which one is loaded, and whether it is used by default ([decision 0072](1));"
-msgstr ""
+msgstr "**FIPS 模块的状态**：加载的是哪一个，以及是否默认使用它（[决策 0072](1)）；"
 
 #: docs/evaluating/security.md
 msgid "**the nonce made inside the module**: an encryption with AES-GCM whose nonce OpenSSL makes, and the reading of it;"
-msgstr ""
+msgstr "**在模块内部生成的 nonce**：由 OpenSSL 生成 nonce 的 AES-GCM 加密，以及读取该 nonce；"
 
 #: docs/evaluating/security.md
 msgid "**the key derivation KBKDF**. This and the nonce are what [suite 2](1) of the envelope needs ([decision 0071](2));"
-msgstr ""
+msgstr "**密钥派生 KBKDF**。它和该 nonce 是信封的[套件 2](1) 所需要的（[决策 0071](2)）；"
 
 #: docs/evaluating/security.md
 msgid "**a revocation list that is not in a file**: adding it to the store of the certificates that a connection trusts ([decision 0085](1)). The list is read by the crate `openssl`."
-msgstr ""
+msgstr "**不在文件中的吊销列表**：把它加入连接所信任证书的存储（[决策 0085](1)）。列表由 `openssl` crate 读取。"
 
 #: docs/evaluating/security.md
 msgid "Its functions take nothing, slices or values of the crate `openssl`, and give values of Rust: no pointer leaves the file, and each block says why it is sound (a lint fails without it). The test program of the C ABI calls them under the sanitizers."
