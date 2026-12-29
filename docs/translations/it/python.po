@@ -4483,7 +4483,7 @@ msgstr "Ciò che dice il server. [Se non lo dice](1), l'esecuzione non misura nu
 
 #: docs/python/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.transcript`."
-msgstr ""
+msgstr "Conservare ogni scambio, senza credenziali né materiale di chiavi, in `result.transcript`."
 
 #: docs/python/probe.md
 msgid "A function told each request before it is sent: its number and what it asks. The thread that measures calls it, not the one that called `run`. An exception of it goes to `sys.unraisablehook` and stops nothing."
@@ -4623,7 +4623,7 @@ msgstr ""
 
 #: docs/python/vendors.md
 msgid "For a server that was given another vendor, write the pair: `(\"other\", Cosmian.Attribute.TAG.attribute_name)`."
-msgstr ""
+msgstr "Per un server a cui si è dato un altro produttore, scrivi la coppia: `(\"other\", Cosmian.Attribute.TAG.attribute_name)`."
 
 #: docs/python/vendors.md
 msgid "*Certify* takes the subject and issuer of the certificate as attributes of KMIP, one per field (*Certificate Subject CN* and the others, KMIP 2.1 §4.6): what other servers read, and what `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Cosmian KMS 5.30.0 refuses them (\"the subject name is not found in the attributes\") and reads a structure of its own instead, its *Certificate Attributes* (tag `0x540001`) with all 24 fields. `Cosmian.CertificateAttributes` builds it: a field is a keyword argument named as the attribute of KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), each empty unless given, and `to_item()` gives the structure for `add_item`."
@@ -4679,7 +4679,7 @@ msgstr "Un'operazione che KMIP non definisce, il cui numero va da `0x80000000` a
 
 #: docs/python/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.add_operation`, whose answer `BatchResults.get` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "È una chiamata come qualsiasi altra: la versione, le credenziali e l'header della connessione, i suoi errori e la sua traccia. La libreria non può sapere cosa fa l'operazione, quindi la richiesta si invia di nuovo solo se non se ne era inviato nulla. In un batch è `Batch.add_operation`, di cui dà la risposta `BatchResults.get`. Dalla 1.4.0. I tre prendono anche il numero di un'operazione di KMIP, per un payload proprio del programma ([richieste](1))."
 
 #: docs/python/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -5015,7 +5015,7 @@ msgstr ""
 
 #: docs/python/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `compared` say that it is the same key"
-msgstr ""
+msgstr "Di cosa dicono lo stesso entrambi i server, e cosa non si è potuto confrontare. Solo `Digest` e `Use` in `compared` dicono che è la stessa chiave"
 
 #: docs/python/transfer.md
 msgid "Neither client serves another thread meanwhile, and Python does not see Ctrl-C until the end: a process that is killed goes on where it was when it is run again. [The example](1) rehearses and moves a key:"
@@ -5191,7 +5191,7 @@ msgstr ""
 
 #: docs/python/field-encryption.md
 msgid "`Integrity` when a row is read"
-msgstr ""
+msgstr "`Integrity` quando si legge una riga"
 
 #: docs/python/field-encryption.md
 msgid "The value was changed, or belongs to another column. Or it was never sealed: the message then says `this is not sealed data`."
@@ -5199,7 +5199,7 @@ msgstr ""
 
 #: docs/python/field-encryption.md
 msgid "`binascii.Error` when a row is read"
-msgstr ""
+msgstr "`binascii.Error` quando si legge una riga"
 
 #: docs/python/field-encryption.md
 msgid "The text column holds something that is not base64, such as most values in clear. One that happens to be base64 is an `Integrity`."
@@ -5215,7 +5215,7 @@ msgstr ""
 
 #: docs/python/field-encryption.md
 msgid "`ValueError` when a row is written"
-msgstr ""
+msgstr "`ValueError` quando si scrive una riga"
 
 #: docs/python/field-encryption.md
 msgid "The value is not text (or not bytes, for `EncryptedBytes`), or has half a surrogate pair, which is not valid Unicode. The error names the column, never the value."
