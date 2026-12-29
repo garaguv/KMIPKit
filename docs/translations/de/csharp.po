@@ -3975,35 +3975,35 @@ msgstr "`IsEncryptedWithKmip` ist im Paket [`KmipKit.AspNetCore`](1). Es braucht
 
 #: docs/csharp/field-encryption.md
 msgid "Marking a property"
-msgstr ""
+msgstr "Eine Property kennzeichnen"
 
 #: docs/csharp/field-encryption.md
 msgid "Take the `Envelope` and the `Pool` that `AddKmipKit` registers in the constructor of the `DbContext`, and mark each `string` (a text column, in base64) or `byte[]` (a binary column) property with the context of its column:"
-msgstr ""
+msgstr "Nehmen Sie den `Envelope` und den `Pool`, die `AddKmipKit` registriert, im Konstruktor des `DbContext`, und kennzeichnen Sie jede Property vom Typ `string` (eine Textspalte, in Base64) oder `byte[]` (eine Binärspalte) mit dem Kontext ihrer Spalte:"
 
 #: docs/csharp/field-encryption.md
 msgid "Register it as any other, with `KmipKit:Envelope:Key` set:"
-msgstr ""
+msgstr "Registrieren Sie ihn wie jeden anderen, mit gesetztem `KmipKit:Envelope:Key`:"
 
 #: docs/csharp/field-encryption.md
 msgid "EF Core builds the model once for each type of `DbContext` and keeps it: the envelope and the pool of the first instance serve all the others. With the singletons of `AddKmipKit` that is right. A test that makes several hosts in one process needs `options.EnableServiceProviderCaching(false)`, or the second host would use the closed pool of the first."
-msgstr ""
+msgstr "EF Core baut das Modell einmal für jeden Typ von `DbContext` und behält es: Der Envelope und der Pool der ersten Instanz dienen allen anderen. Mit den Singletons von `AddKmipKit` ist das richtig. Ein Test, der in einem Prozess mehrere Hosts erzeugt, braucht `options.EnableServiceProviderCaching(false)`, sonst würde der zweite Host den geschlossenen Pool des ersten verwenden."
 
 #: docs/csharp/field-encryption.md
 msgid "Two features of EF Core do not go with a sealed property:"
-msgstr ""
+msgstr "Zwei Features von EF Core passen nicht zu einer versiegelten Property:"
 
 #: docs/csharp/field-encryption.md
 msgid "**`HasData`.** The seed values are written sealed in the migration and in its snapshot, not in clear, but each `dotnet ef migrations add` calls the KMS and seals them again, so every migration rewrites those rows, and from EF Core 9 on `Migrate` stops because the model changes each time it is built. Write such rows from the program instead, with `SaveChanges`."
-msgstr ""
+msgstr "**`HasData`.** Die Anfangswerte werden in der Migration und in ihrem Snapshot versiegelt geschrieben, nicht im Klartext, aber jedes `dotnet ef migrations add` ruft das KMS auf und versiegelt sie neu, jede Migration schreibt diese Zeilen also neu, und ab EF Core 9 hält `Migrate` an, weil sich das Modell bei jedem Bauen ändert. Schreiben Sie solche Zeilen stattdessen aus dem Programm, mit `SaveChanges`."
 
 #: docs/csharp/field-encryption.md
 msgid "**Compiled models** (`dotnet ef dbcontext optimize`): the command fails with `Encountered a constant of unsupported type 'Envelope'`."
-msgstr ""
+msgstr "**Kompilierte Modelle** (`dotnet ef dbcontext optimize`): Der Befehl schlägt mit `Encountered a constant of unsupported type 'Envelope'` fehl."
 
 #: docs/csharp/field-encryption.md
 msgid "The conversion is synchronous, also under `SaveChangesAsync` and `ToListAsync`: the thread waits for the KMS."
-msgstr ""
+msgstr "Die Umwandlung ist synchron, auch unter `SaveChangesAsync` und `ToListAsync`: Der Thread wartet auf das KMS."
 
 #: docs/csharp/field-encryption.md
 msgid "The example is [`FieldEncryption`](1)."
@@ -4011,127 +4011,127 @@ msgstr "Das Beispiel ist [`FieldEncryption`](1)."
 
 #: docs/csharp/field-encryption.md
 msgid "Add a property that **returns the encrypted one and holds nothing**, and mark it with `IsFingerprintedWithKmip`. EF Core writes the fingerprint whenever the value changes, and a query compares it with the value itself:"
-msgstr ""
+msgstr "Fügen Sie eine Property hinzu, die **die verschlüsselte zurückgibt und nichts hält**, und kennzeichnen Sie sie mit `IsFingerprintedWithKmip`. EF Core schreibt den Fingerabdruck, wenn sich der Wert ändert, und eine Abfrage vergleicht sie mit dem Wert selbst:"
 
 #: docs/csharp/field-encryption.md
 msgid "The key of the fingerprints, `IndexKey` here, is made once with `BlindIndex.NewKey(envelope, client)` or [the command line](1), and kept in the settings in base64. The KMS is asked for it with the first value, not when the model is built, so `dotnet ef migrations` needs no KMS."
-msgstr ""
+msgstr "Der Schlüssel der Fingerabdrücke, hier `IndexKey`, wird einmal mit `BlindIndex.NewKey(envelope, client)` oder [der Befehlszeile](1) erzeugt und in Base64 in den Einstellungen aufbewahrt. Das KMS wird beim ersten Wert danach gefragt, nicht wenn das Modell gebaut wird, `dotnet ef migrations` braucht also kein KMS."
 
 #: docs/csharp/field-encryption.md
 msgid "A property with a value of its own (`{ get; set; }`) is refused with an `ArgumentException`: what is read from the column is the fingerprint."
-msgstr ""
+msgstr "Eine Property mit einem eigenen Wert (`{ get; set; }`) wird mit einer `ArgumentException` abgelehnt: Aus der Spalte gelesen wird der Fingerabdruck."
 
 #: docs/csharp/field-encryption.md
 msgid "`Select(each => each.IbanSearch)` gives the fingerprint, not the value."
-msgstr ""
+msgstr "`Select(each => each.IbanSearch)` liefert den Fingerabdruck, nicht den Wert."
 
 #: docs/csharp/field-encryption.md
 msgid "An encrypted `byte[]` has it too: the property is a `byte[]`, the column holds the same 64 digits, and `Select` gives the 32 bytes they are."
-msgstr ""
+msgstr "Auch ein verschlüsseltes `byte[]` hat es: Die Property ist ein `byte[]`, die Spalte enthält dieselben 64 Ziffern, und `Select` liefert die 32 Bytes, die sie darstellen."
 
 #: docs/csharp/field-encryption.md
 msgid "**`ExecuteUpdate`, SQL by hand, and an entity attached with only `Iban` marked as modified** must set or mark both properties. So must a class that notifies its changes itself (`INotifyPropertyChanged`), for `IbanSearch` too."
-msgstr ""
+msgstr "**`ExecuteUpdate`, SQL von Hand und eine angehängte Entity, bei der nur `Iban` als geändert markiert ist**, müssen beide Propertys setzen oder markieren. Ebenso eine Klasse, die ihre Änderungen selbst meldet (`INotifyPropertyChanged`), auch für `IbanSearch`."
 
 #: docs/csharp/field-encryption.md
 msgid "[The steps](1) are the same for both. Another key is another property, `IbanSearch2`, with its own column. The walk, with SQL, which does not go through the conversion:"
-msgstr ""
+msgstr "[Die Schritte](1) sind für beide dieselben. Ein anderer Schlüssel ist eine andere Property, `IbanSearch2`, mit einer eigenen Spalte. Der Durchlauf, mit SQL, das nicht über die Umwandlung geht:"
 
 #: docs/csharp/field-encryption.md
 msgid "The values here were normalised before they were sealed; if yours were not, normalise each one before its fingerprint. The index is `new BlindIndex(envelope, client, newKey, \"accounts.iban\"u8)`."
-msgstr ""
+msgstr "Die Werte hier wurden normalisiert, bevor sie versiegelt wurden; wenn Ihre es nicht wurden, normalisieren Sie jeden vor seinem Fingerabdruck. Der Index ist `new BlindIndex(envelope, client, newKey, \"accounts.iban\"u8)`."
 
 #: docs/csharp/field-encryption.md
 msgid "Add your own `Envelope` before `AddKmipKit`, which then uses it ([what each setting costs](1)):"
-msgstr ""
+msgstr "Fügen Sie vor `AddKmipKit` Ihren eigenen `Envelope` hinzu, das ihn dann verwendet ([was jede Einstellung kostet](1)):"
 
 #: docs/csharp/field-encryption.md
 msgid "Put the former key in `KmipKit:Envelope:Accept`, then move the stored values with SQL, which does not go through the conversion ([why it is safe while the program runs](1)):"
-msgstr ""
+msgstr "Legen Sie den früheren Schlüssel in `KmipKit:Envelope:Accept`, und stellen Sie dann die gespeicherten Werte mit SQL um, das nicht über die Umwandlung geht ([warum das bei laufendem Programm sicher ist](1)):"
 
 #: docs/csharp/field-encryption.md
 msgid "Call it outside a transaction: each value is then one of its own, and none waits for the KMS."
-msgstr ""
+msgstr "Rufen Sie es außerhalb einer Transaktion auf: Jeder Wert ist dann eine eigene, und keine wartet auf das KMS."
 
 #: docs/csharp/field-encryption.md
 msgid "No error, and nothing EF Core writes to its log unless you call `EnableSensitiveDataLogging`, has the clear value when the KMS or the pool fails."
-msgstr ""
+msgstr "Kein Fehler und nichts, was EF Core in sein Log schreibt, wenn Sie nicht `EnableSensitiveDataLogging` aufrufen, enthält den Klartextwert, wenn das KMS oder der Pool fehlschlägt."
 
 #: docs/csharp/field-encryption.md
 msgid "`KmipKit:Envelope:Key: not set` when the `DbContext` is made"
-msgstr ""
+msgstr "`KmipKit:Envelope:Key: not set`, wenn der `DbContext` erzeugt wird"
 
 #: docs/csharp/field-encryption.md
 msgid "The envelope has no KMS key."
-msgstr ""
+msgstr "Der Envelope hat keinen KMS-Schlüssel."
 
 #: docs/csharp/field-encryption.md
 msgid "`IsEncryptedWithKmip` is not found"
-msgstr ""
+msgstr "`IsEncryptedWithKmip` wird nicht gefunden"
 
 #: docs/csharp/field-encryption.md
 msgid "The program has no reference to EF Core, or no `using KmipKit.AspNetCore`."
-msgstr ""
+msgstr "Das Programm hat keine Referenz auf EF Core oder kein `using KmipKit.AspNetCore`."
 
 #: docs/csharp/field-encryption.md
 msgid "`KmipException` of kind `Integrity`"
-msgstr ""
+msgstr "`KmipException` der Art `Integrity`"
 
 #: docs/csharp/field-encryption.md
 msgid "`ArgumentException`, `the text is not valid Unicode`, when a row is written"
-msgstr ""
+msgstr "`ArgumentException`, `the text is not valid Unicode`, wenn eine Zeile geschrieben wird"
 
 #: docs/csharp/field-encryption.md
 msgid "`FormatException`, `the column does not hold a sealed value: it is not base64`, when a row is read"
-msgstr ""
+msgstr "`FormatException`, `the column does not hold a sealed value: it is not base64`, wenn eine Zeile gelesen wird"
 
 #: docs/csharp/field-encryption.md
 msgid "`ObjectDisposedException` in a second host of the same process"
-msgstr ""
+msgstr "`ObjectDisposedException` in einem zweiten Host desselben Prozesses"
 
 #: docs/csharp/field-encryption.md
 msgid "EF Core kept the model of the first: see above."
-msgstr ""
+msgstr "EF Core hat das Modell des ersten behalten: siehe oben."
 
 #: docs/csharp/field-encryption.md
 msgid "A query by the property finds nothing"
-msgstr ""
+msgstr "Eine Abfrage über die Property findet nichts"
 
 #: docs/csharp/aspnetcore.md
 msgid "From 1.1.0 on, the package `KmipKit.AspNetCore` ([`bindings/csharp-aspnetcore`](1)) sets KmipKit up in an ASP.NET Core application, or any program of the .NET generic host:"
-msgstr ""
+msgstr "Ab 1.1.0 richtet das Paket `KmipKit.AspNetCore` ([`bindings/csharp-aspnetcore`](1)) KmipKit in einer ASP.NET-Core-Anwendung oder einem beliebigen Programm des generischen .NET-Hosts ein:"
 
 #: docs/csharp/aspnetcore.md
 msgid "`services.AddKmipKit(configuration.GetSection(\"KmipKit\"))`: the [`ClientOptions`](1) of the section, with the same names as the [command line](2), checked when the host starts; a [`Pool`](3) of connections, which connects at its first use and is disposed with the host; the [`Envelope`](4) of `KmipKit:Envelope:Key`;"
-msgstr ""
+msgstr "`services.AddKmipKit(configuration.GetSection(\"KmipKit\"))`: die [`ClientOptions`](1) des Abschnitts, mit denselben Namen wie die [Befehlszeile](2), geprüft, wenn der Host startet; einen [`Pool`](3) von Verbindungen, der sich bei seiner ersten Verwendung verbindet und mit dem Host freigegeben wird; den [`Envelope`](4) von `KmipKit:Envelope:Key`;"
 
 #: docs/csharp/aspnetcore.md
 msgid "`AddHealthChecks().AddKmip()`: a health check of the server;"
-msgstr ""
+msgstr "`AddHealthChecks().AddKmip()`: eine Zustandsprüfung des Servers;"
 
 #: docs/csharp/aspnetcore.md
 msgid "`AddDataProtection().ProtectKeysWithKmip()`: the key ring of Data Protection sealed with a KMS key;"
-msgstr ""
+msgstr "`AddDataProtection().ProtectKeysWithKmip()`: den Schlüsselring von Data Protection, mit einem KMS-Schlüssel versiegelt;"
 
 #: docs/csharp/aspnetcore.md
 msgid "`Configuration.AddKmipSecrets(...)`: [secrets of the KMS](1) as settings of the program (from 1.3.0 on)."
-msgstr ""
+msgstr "`Configuration.AddKmipSecrets(...)`: [Geheimnisse des KMS](1) als Einstellungen des Programms (ab 1.3.0)."
 
 #: docs/csharp/aspnetcore.md
 msgid "Each service is added only when the program has not added its own before. The package is thin: it uses the public API of `KmipKit`, and the rest is in the shared framework `Microsoft.AspNetCore.App` (no other package). It targets **.NET 8** (ASP.NET Core 8.0 and later)."
-msgstr ""
+msgstr "Jeder Dienst wird nur hinzugefügt, wenn das Programm vorher keinen eigenen hinzugefügt hat. Das Paket ist dünn: Es verwendet die öffentliche API von `KmipKit`, und der Rest ist im gemeinsamen Framework `Microsoft.AspNetCore.App` (kein anderes Paket). Es zielt auf **.NET 8** (ASP.NET Core 8.0 und neuer)."
 
 #: docs/csharp/aspnetcore.md
 msgid "It brings `KmipKit`, which carries the C library ([install](1)). From a clone of the repository, for what is not released yet, reference the project `bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj` and build the C library (`cargo build -p kmipkit-ffi`, then `KMIPKIT_LIBRARY=target/debug/libkmipkit_c.so`)."
-msgstr ""
+msgstr "Es bringt `KmipKit` mit, das die C-Bibliothek enthält ([installieren](1)). Aus einem Klon des Repositorys, für das, was noch nicht veröffentlicht ist, referenzieren Sie das Projekt `bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj` und bauen die C-Bibliothek (`cargo build -p kmipkit-ffi`, dann `KMIPKIT_LIBRARY=target/debug/libkmipkit_c.so`)."
 
 #: docs/csharp/aspnetcore.md
 msgid "A connection taken from the pool goes back with `Dispose()`. The example application, [`examples/Program.cs`](1), runs the health check and, with an envelope key, protects and unprotects a word with Data Protection, its key ring in a folder. From the root of the repository, against a server of yours:"
-msgstr ""
+msgstr "Eine aus dem Pool genommene Verbindung geht mit `Dispose()` zurück. Die Beispielanwendung, [`examples/Program.cs`](1), führt die Zustandsprüfung aus und schützt und entschützt mit einem Envelope-Schlüssel ein Wort mit Data Protection, dessen Schlüsselring in einem Ordner liegt. Aus dem Wurzelverzeichnis des Repositorys, gegen einen Ihrer Server:"
 
 #: docs/csharp/aspnetcore.md
 msgid "The settings come from the environment too: `KmipKit__Host`."
-msgstr ""
+msgstr "Die Einstellungen kommen auch aus der Umgebung: `KmipKit__Host`."
 
 #: docs/csharp/aspnetcore.md
 msgid "The client certificate and its key in one PKCS#12 archive, instead of `Cert` and `Key`, and its password. From 1.5.0 on."
@@ -4147,7 +4147,7 @@ msgstr "Wie lange jedes Lesen und jedes Schreiben dauern darf und der ganze TLS-
 
 #: docs/csharp/aspnetcore.md
 msgid "How long opening the TCP connection may take, for each address of the host."
-msgstr ""
+msgstr "Wie lange das Öffnen der TCP-Verbindung dauern darf, bei jeder Adresse des Hosts."
 
 #: docs/csharp/aspnetcore.md
 msgid "The longest a thread waits for a connection when all are in use; then the call fails with the kind `PoolTimeout`. From 1.5.0 on."
@@ -4155,35 +4155,35 @@ msgstr "Wie lange ein Thread höchstens auf eine Verbindung wartet, wenn alle in
 
 #: docs/csharp/aspnetcore.md
 msgid "`true`: metrics and activities of every call and of the pool, named `kmipkit` ([metrics and traces](1)): the trace of the options is `Telemetry.Record`, and the pool is observed as `kmipkit`. A `Client` delegate that sets its own trace replaces it. From 1.2.0 on."
-msgstr ""
+msgstr "`true`: Metriken und Activities jedes Aufrufs und des Pools, mit dem Namen `kmipkit` ([Metriken und Traces](1)): Der Trace der Optionen ist `Telemetry.Record`, und der Pool wird als `kmipkit` beobachtet. Ein `Client`-Delegate, der einen eigenen Trace setzt, ersetzt ihn. Ab 1.2.0."
 
 #: docs/csharp/aspnetcore.md
 msgid "Connect when the host starts, and fail the start if that fails."
-msgstr ""
+msgstr "Sich verbinden, wenn der Host startet, und den Start fehlschlagen lassen, wenn das fehlschlägt."
 
 #: docs/csharp/aspnetcore.md
 msgid "The settings of the program that take their value [from the KMS](1), with `AddKmipSecrets`. From 1.3.0 on."
-msgstr ""
+msgstr "Die Einstellungen des Programms, die ihren Wert [aus dem KMS](1) nehmen, mit `AddKmipSecrets`. Ab 1.3.0."
 
 #: docs/csharp/aspnetcore.md
 msgid "The KMS key of the `Envelope` and of Data Protection."
-msgstr ""
+msgstr "Der KMS-Schlüssel des `Envelope` und von Data Protection."
 
 #: docs/csharp/aspnetcore.md
 msgid "Other KMS keys whose sealed data is opened too: the former keys (`Accept:0`, `Accept:1`)."
-msgstr ""
+msgstr "Andere KMS-Schlüssel, deren versiegelte Daten auch geöffnet werden: die früheren Schlüssel (`Accept:0`, `Accept:1`)."
 
 #: docs/csharp/aspnetcore.md
 msgid "Not to verify the server's certificate is only in code (`InsecureSkipVerification`), on purpose: a setting of a test environment reaches production in a file or a variable, and then whoever answers gets your credentials and your keys. For a server with a certificate of its own, name its authority in `KmipKit:Ca`."
-msgstr ""
+msgstr "Das Zertifikat des Servers nicht zu verifizieren geht nur im Code (`InsecureSkipVerification`), mit Absicht: Eine Einstellung einer Testumgebung gelangt in einer Datei oder einer Variable in die Produktion, und dann bekommt, wer auch immer antwortet, Ihre Zugangsdaten und Ihre Schlüssel. Für einen Server mit einem eigenen Zertifikat nennen Sie dessen Zertifizierungsstelle in `KmipKit:Ca`."
 
 #: docs/csharp/aspnetcore.md
 msgid "The overload with a delegate gives them in code, and `Client` changes any other setting of [`ClientOptions`](1):"
-msgstr ""
+msgstr "Die Überladung mit einem Delegate gibt sie im Code an, und `Client` ändert jede andere Einstellung von [`ClientOptions`](1):"
 
 #: docs/csharp/aspnetcore.md
 msgid "A program that adds its own `ClientOptions`, `Pool` or `Envelope` before `AddKmipKit` gets it instead. The certificates and the key are read at the first connection and kept; with `KmipKit:CrlFile`, every file is read again for each connection. `KmipKitOptions.ToString()` never shows the password."
-msgstr ""
+msgstr "Ein Programm, das vor `AddKmipKit` seine eigenen `ClientOptions`, seinen eigenen `Pool` oder `Envelope` hinzufügt, bekommt stattdessen diese. Die Zertifikate und der Schlüssel werden bei der ersten Verbindung gelesen und behalten; mit `KmipKit:CrlFile` wird jede Datei für jede Verbindung noch einmal gelesen. `KmipKitOptions.ToString()` zeigt nie das Passwort."
 
 #: docs/csharp/aspnetcore.md
 msgid "A wrong setting of TLS fails the start, by its name: a file of `KmipKit:Ca` or `KmipKit:CrlFile` that cannot be read or has something else, or a name in a list that OpenSSL does not have. One of the certificate or the key fails the first connection, which is at the start with `KmipKit:ConnectAtStart`. From 1.5.0 on."
@@ -4191,99 +4191,99 @@ msgstr "Eine falsche TLS-Einstellung lässt den Start fehlschlagen, mit ihrem Na
 
 #: docs/csharp/aspnetcore.md
 msgid "From 1.3.0 on. `KmipKit:Secrets` lists the settings whose value is in the KMS, by the name of the object or by its Unique Identifier:"
-msgstr ""
+msgstr "Ab 1.3.0. `KmipKit:Secrets` führt die Einstellungen auf, deren Wert im KMS liegt, über den Namen des Objekts oder über seinen Unique Identifier:"
 
 #: docs/csharp/aspnetcore.md
 msgid "Call it after the other sources, and before what reads the settings: the secrets are read there, and win over a setting of the same name. What an object may be, how it becomes text and how to change one: [secrets in a program's configuration](1)."
-msgstr ""
+msgstr "Rufen Sie es nach den anderen Quellen auf und vor dem, was die Einstellungen liest: Die Geheimnisse werden dort gelesen und gewinnen gegen eine Einstellung desselben Namens. Was ein Objekt sein darf, wie es zu Text wird und wie eines geändert wird: [Geheimnisse in der Konfiguration eines Programms](1)."
 
 #: docs/csharp/aspnetcore.md
 msgid "A secret that cannot be read is an exception, and the program does not start. With `optional: true` it starts without the ones the KMS does not have, or without any if it does not answer. To have some optional and others not, call it twice, with two sections, each with its connection:"
-msgstr ""
+msgstr "Ein Geheimnis, das sich nicht lesen lässt, ist eine Exception, und das Programm startet nicht. Mit `optional: true` startet es ohne die, die das KMS nicht hat, oder ohne jedes, wenn es nicht antwortet. Um einige optional zu haben und andere nicht, rufen Sie es zweimal auf, mit zwei Abschnitten, jeder mit seiner Verbindung:"
 
 #: docs/csharp/aspnetcore.md
 msgid "**To read them again**, reload the configuration. Its reload token fires, and `IOptionsMonitor<T>` and `IOptionsSnapshot<T>` have the new value; `IOptions<T>` keeps the first. If one cannot be read, `Reload` throws and all stay as they were. Nothing calls it by itself:"
-msgstr ""
+msgstr "**Um sie noch einmal zu lesen**, laden Sie die Konfiguration neu. Ihr Reload-Token wird ausgelöst, und `IOptionsMonitor<T>` und `IOptionsSnapshot<T>` haben den neuen Wert; `IOptions<T>` behält den ersten. Lässt sich eines nicht lesen, wirft `Reload`, und alle bleiben, wie sie waren. Nichts ruft es von selbst auf:"
 
 #: docs/csharp/aspnetcore.md
 msgid "`GetDebugView()` shows `(hidden)` in place of these values. What the program reads itself has them: the indexer, `AsEnumerable()`. What tells the two apart is the stack of the call, which a program published with NativeAOT, or trimmed, may not have: that was not tried. Do not print `GetDebugView()` in one."
-msgstr ""
+msgstr "`GetDebugView()` zeigt `(hidden)` anstelle dieser Werte. Was das Programm selbst liest, enthält sie: der Indexer, `AsEnumerable()`. Was die beiden unterscheidet, ist der Stack des Aufrufs, den ein mit NativeAOT oder mit Trimming veröffentlichtes Programm vielleicht nicht hat: Das wurde nicht ausprobiert. Geben Sie `GetDebugView()` in einem solchen nicht aus."
 
 #: docs/csharp/aspnetcore.md
 msgid "`AddHealthChecks().AddKmip(name: \"kmip\", timeout: ..., failureStatus: ..., tags: ...)` takes a connection of the pool and asks the server a *Query* with the credential of this client. Healthy means that the KMS answered this client within the timeout (5 seconds by default):"
-msgstr ""
+msgstr "`AddHealthChecks().AddKmip(name: \"kmip\", timeout: ..., failureStatus: ..., tags: ...)` nimmt eine Verbindung des Pools und fragt den Server ein *Query* mit den Zugangsdaten dieses Clients. Healthy bedeutet, dass das KMS diesem Client innerhalb des Timeouts (standardmäßig 5 Sekunden) geantwortet hat:"
 
 #: docs/csharp/aspnetcore.md
 msgid "Healthy"
-msgstr ""
+msgstr "Healthy"
 
 #: docs/csharp/aspnetcore.md
 msgid "In its data: `version`, the KMIP version this client speaks; `openssl`, that of the library; `fips`, whether [its FIPS module is in use](1)"
-msgstr ""
+msgstr "In seinen Daten: `version`, die KMIP-Version, die dieser Client spricht; `openssl`, das der Bibliothek; `fips`, ob [ihr FIPS-Modul in Verwendung ist](1)"
 
 #: docs/csharp/aspnetcore.md
 msgid "Healthy: it took the client"
-msgstr ""
+msgstr "Healthy: Er hat den Client angenommen"
 
 #: docs/csharp/aspnetcore.md
 msgid "The failure status"
-msgstr ""
+msgstr "Der Fehlerstatus"
 
 #: docs/csharp/aspnetcore.md
 msgid "Its description: the reason, without the words of the server"
-msgstr ""
+msgstr "Seine Beschreibung: der Grund, ohne die Worte des Servers"
 
 #: docs/csharp/aspnetcore.md
 msgid "The error, as its description"
-msgstr ""
+msgstr "Der Fehler, als seine Beschreibung"
 
 #: docs/csharp/aspnetcore.md
 msgid "Use it for readiness and not for liveness: restarting the application does not mend the KMS. Give it a tag (`tags: [\"ready\"]`) and leave it out of the endpoint of liveness (`MapHealthChecks` with a `Predicate`)."
-msgstr ""
+msgstr "Verwenden Sie sie für Readiness und nicht für Liveness: Die Anwendung neu zu starten repariert das KMS nicht. Geben Sie ihr ein Tag (`tags: [\"ready\"]`), und lassen Sie sie aus dem Endpunkt für Liveness heraus (`MapHealthChecks` mit einem `Predicate`)."
 
 #: docs/csharp/aspnetcore.md
 msgid "It never shows the password or a key. A check still waiting for the server when the next one comes is not doubled: the next one waits for it."
-msgstr ""
+msgstr "Sie zeigt nie das Passwort oder einen Schlüssel. Eine Prüfung, die noch auf den Server wartet, wenn die nächste kommt, wird nicht verdoppelt: Die nächste wartet auf sie."
 
 #: docs/csharp/aspnetcore.md
 msgid "Envelope and Data Protection"
-msgstr ""
+msgstr "Envelope und Data Protection"
 
 #: docs/csharp/aspnetcore.md
 msgid "With `KmipKit:Envelope:Key`, inject `Envelope` and use it with a client of the pool ([envelope encryption](1)). Without it, asking for the `Envelope` throws `KmipKit:Envelope:Key: not set`. With Entity Framework Core, a column can be sealed on write and opened on read with it: [encrypted columns](2) (from 1.2.0 on)."
-msgstr ""
+msgstr "Mit `KmipKit:Envelope:Key` injizieren Sie `Envelope` und verwenden ihn mit einem Client des Pools ([Envelope-Verschlüsselung](1)). Ohne ihn wirft das Verlangen des `Envelope` `KmipKit:Envelope:Key: not set`. Mit Entity Framework Core kann eine Spalte damit beim Schreiben versiegelt und beim Lesen geöffnet werden: [verschlüsselte Spalten](2) (ab 1.2.0)."
 
 #: docs/csharp/aspnetcore.md
 msgid "`AddDataProtection().ProtectKeysWithKmip()` seals each key of the key ring with that envelope, whatever store keeps the ring (`PersistKeysToFileSystem`, a database): the file holds an `encryptedKey` element with the sealed key, never the key. The seal is bound to a context of its own, so a value the envelope sealed for something else is not taken as a key of the ring. Data Protection makes the decryptor with the services, so it opens with the same pool and envelope. To change the KMS key, set the new one in `Envelope:Key` and the former in `Envelope:Accept`: the keys sealed before still open, and new keys are sealed with the new one."
-msgstr ""
+msgstr "`AddDataProtection().ProtectKeysWithKmip()` versiegelt jeden Schlüssel des Schlüsselrings mit diesem Envelope, welcher Speicher den Ring auch hält (`PersistKeysToFileSystem`, eine Datenbank): Die Datei enthält ein Element `encryptedKey` mit dem versiegelten Schlüssel, nie den Schlüssel. Das Siegel ist an einen eigenen Kontext gebunden, ein Wert, den der Envelope für etwas anderes versiegelt hat, wird also nicht als Schlüssel des Rings genommen. Data Protection erzeugt den Entschlüsseler mit den Diensten, er öffnet also mit demselben Pool und Envelope. Um den KMS-Schlüssel zu wechseln, setzen Sie den neuen in `Envelope:Key` und den früheren in `Envelope:Accept`: Die vorher versiegelten Schlüssel lassen sich weiterhin öffnen, und neue Schlüssel werden mit dem neuen versiegelt."
 
 #: docs/csharp/aspnetcore.md
 msgid "Agility"
-msgstr ""
+msgstr "Kryptoagilität"
 
 #: docs/csharp/aspnetcore.md
 msgid "`KmipKit.AspNetCore` does not depend on `KmipKit.Agility`, so that a program without policies does not carry its library. With it, give the guard's hook in the delegate:"
-msgstr ""
+msgstr "`KmipKit.AspNetCore` hängt nicht von `KmipKit.Agility` ab, damit ein Programm ohne Richtlinien dessen Bibliothek nicht mitführt. Mit ihm geben Sie den Hook des Guards im Delegate an:"
 
 #: docs/csharp/aspnetcore.md
 msgid "([Crypto-agility in C#](1).)"
-msgstr ""
+msgstr "([Kryptoagilität in C#](1).)"
 
 #: docs/csharp/aspnetcore.md
 msgid "An application that signs its own [tokens](1) reads its keys once and has an address for the JWK Set. The package does not bring them, since which keys and which tokens is the application's matter:"
-msgstr ""
+msgstr "Eine Anwendung, die ihre eigenen [Tokens](1) signiert, liest ihre Schlüssel einmal und hat eine Adresse für das JWK Set. Das Paket bringt sie nicht mit, da es Sache der Anwendung ist, welche Schlüssel und welche Tokens:"
 
 #: docs/csharp/aspnetcore.md
 msgid "If the application asks for a user everywhere, add `.AllowAnonymous()` to that address. The whole of it, with the signer of Microsoft.IdentityModel, is [`examples/Tokens`](1). The change of a key is a change of two settings, [one step at a time](2)."
-msgstr ""
+msgstr "Verlangt die Anwendung überall einen Benutzer, fügen Sie dieser Adresse `.AllowAnonymous()` hinzu. Das Ganze, mit dem Signierer von Microsoft.IdentityModel, ist [`examples/Tokens`](1). Der Wechsel eines Schlüssels ist ein Wechsel zweier Einstellungen, [ein Schritt nach dem anderen](2)."
 
 #: docs/csharp/aspnetcore.md
 msgid "Add your own `Pool` or `ClientOptions` before `AddKmipKit` to replace them, or leave `ConnectAtStart` off: nothing connects until a connection is taken, though the settings are still checked at the start. The package's own tests build hosts against the repository's test server, and restart one with the key ring on disk ([`bindings/csharp-aspnetcore/tests`](1))."
-msgstr ""
+msgstr "Fügen Sie vor `AddKmipKit` Ihren eigenen `Pool` oder Ihre eigenen `ClientOptions` hinzu, um sie zu ersetzen, oder lassen Sie `ConnectAtStart` aus: Nichts verbindet sich, bis eine Verbindung genommen wird, die Einstellungen werden beim Start aber trotzdem geprüft. Die eigenen Tests des Pakets bauen Hosts gegen den Testserver des Repositorys und starten einen mit dem Schlüsselring auf dem Datenträger neu ([`bindings/csharp-aspnetcore/tests`](1))."
 
 #: docs/csharp/aspnetcore.md
 msgid "The host does not start: `KmipKit:Host: not set` (or another setting)"
-msgstr ""
+msgstr "Der Host startet nicht: `KmipKit:Host: not set` (oder eine andere Einstellung)"
 
 #: docs/csharp/aspnetcore.md
 msgid "No object has that name, it was destroyed, or the certificate of `KmipKit:Cert` may not see it."
@@ -4291,27 +4291,27 @@ msgstr "Kein Objekt hat diesen Namen, es wurde vernichtet, oder das Zertifikat v
 
 #: docs/csharp/aspnetcore.md
 msgid "The KMS does not answer, and the secrets are not `optional`."
-msgstr ""
+msgstr "Das KMS antwortet nicht, und die Geheimnisse sind nicht `optional`."
 
 #: docs/csharp/aspnetcore.md
 msgid "The envelope, or Data Protection with `ProtectKeysWithKmip`, without a key."
-msgstr ""
+msgstr "Der Envelope, oder Data Protection mit `ProtectKeysWithKmip`, ohne Schlüssel."
 
 #: docs/csharp/aspnetcore.md
 msgid "Data Protection cannot read a key after a change of the KMS key"
-msgstr ""
+msgstr "Data Protection kann nach einem Wechsel des KMS-Schlüssels einen Schlüssel nicht lesen"
 
 #: docs/csharp/aspnetcore.md
 msgid "The former key is not in `KmipKit:Envelope:Accept`."
-msgstr ""
+msgstr "Der frühere Schlüssel steht nicht in `KmipKit:Envelope:Accept`."
 
 #: docs/csharp/aspnetcore.md
 msgid "Unhealthy: `the server refused who the client is`"
-msgstr ""
+msgstr "Unhealthy: `the server refused who the client is`"
 
 #: docs/csharp/aspnetcore.md
 msgid "Unhealthy: a timeout"
-msgstr ""
+msgstr "Unhealthy: ein Timeout"
 
 #: docs/csharp/aspnetcore.md
 msgid "The server is slow or does not answer; the pool may also be busy (`PoolSize`)."
@@ -4319,51 +4319,51 @@ msgstr "Der Server ist langsam oder antwortet nicht; auch der Pool kann ausgelas
 
 #: docs/csharp/aspnetcore.md
 msgid "No C library: a package before 1.1.0, or `KMIPKIT_LIBRARY` pointing nowhere ([install](1))."
-msgstr ""
+msgstr "Keine C-Bibliothek: ein Paket vor 1.1.0 oder ein `KMIPKIT_LIBRARY`, das ins Leere zeigt ([installieren](1))."
 
 #: bindings/csharp-aspnetcore/README.md
 msgid "KmipKit.AspNetCore"
-msgstr ""
+msgstr "KmipKit.AspNetCore"
 
 #: bindings/csharp-aspnetcore/README.md
 msgid "KMIPKit in ASP.NET Core 8.0 and later: the section `KmipKit` of the configuration, a `Pool` of connections ready to inject, the [envelope](1), [encrypted columns](2) with Entity Framework Core (from 1.2.0 on), a health check, the key ring of Data Protection sealed with a KMS key, and [secrets of the KMS](3) as settings (from 1.3.0 on). It is thin: everything goes through the public API of the package `KmipKit` ([`bindings/csharp`](4)), and the rest is in the shared framework `Microsoft.AspNetCore.App`."
-msgstr ""
+msgstr "KMIPKit in ASP.NET Core 8.0 und neuer: der Abschnitt `KmipKit` der Konfiguration, ein `Pool` von Verbindungen, bereit zum Injizieren, der [Envelope](1), [verschlüsselte Spalten](2) mit Entity Framework Core (ab 1.2.0), eine Zustandsprüfung, der mit einem KMS-Schlüssel versiegelte Schlüsselring von Data Protection und [Geheimnisse des KMS](3) als Einstellungen (ab 1.3.0). Es ist dünn: Alles geht über die öffentliche API des Pakets `KmipKit` ([`bindings/csharp`](4)), und der Rest ist im gemeinsamen Framework `Microsoft.AspNetCore.App`."
 
 #: bindings/csharp-aspnetcore/README.md
 msgid "The guide: [ASP.NET Core](1). The example applications: [`examples/Program.cs`](2), [`examples/FieldEncryption`](3) (an encrypted column) and [`examples/Tokens`](4) (signed tokens and their JWK Set). The changes: [CHANGELOG.md](5). Licence: Apache-2.0."
-msgstr ""
+msgstr "Die Anleitung: [ASP.NET Core](1). Die Beispielanwendungen: [`examples/Program.cs`](2), [`examples/FieldEncryption`](3) (eine verschlüsselte Spalte) und [`examples/Tokens`](4) (signierte Tokens und ihr JWK Set). Die Änderungen: [CHANGELOG.md](5). Lizenz: Apache-2.0."
 
 #: docs/csharp/probe.md
 msgid "The probe from C#"
-msgstr ""
+msgstr "Die Sonde aus C#"
 
 #: docs/csharp/probe.md
 msgid "Part of the [C# guide](1). The probe measures what a KMIP server needs beyond standard KMIP and generates a ready-to-use [profile](2), leaving nothing of its own on the server that can be used. [The probe guide](3) explains the methodology, cleanup guarantees, permissions needed, and report format; this page covers the C# API."
-msgstr ""
+msgstr "Teil der [C#-Anleitung](1). Die Sonde misst, was ein KMIP-Server über den KMIP-Standard hinaus braucht, und erzeugt ein gebrauchsfertiges [Profil](2), ohne etwas Eigenes auf dem Server zurückzulassen, das sich verwenden ließe. [Die Anleitung der Sonde](3) erklärt das Vorgehen, die Zusagen zum Aufräumen, die nötigen Berechtigungen und das Format des Berichts; diese Seite behandelt die C#-API."
 
 #: docs/csharp/probe.md
 msgid "There are two ways to run it from .NET:"
-msgstr ""
+msgstr "Es gibt zwei Wege, sie aus .NET auszuführen:"
 
 #: docs/csharp/probe.md
 msgid "[`Probe.Run`](1) and `Probe.Cleanup` directly from C# code;"
-msgstr ""
+msgstr "[`Probe.Run`](1) und `Probe.Cleanup` direkt aus C#-Code;"
 
 #: docs/csharp/probe.md
 msgid "[`Probe.Command`](1), invoking the embedded `kmipkit-probe` CLI."
-msgstr ""
+msgstr "[`Probe.Command`](1), das den eingebetteten Befehl `kmipkit-probe` aufruft."
 
 #: docs/csharp/probe.md
 msgid "Both require a `kmipkit_c` built with the `probe` feature (`Kmip.HasProbe`; enabled in all release archives). Against a library built without it, they throw `NotSupportedException`."
-msgstr ""
+msgstr "Beide verlangen eine mit dem Feature `probe` gebaute `kmipkit_c` (`Kmip.HasProbe`; in allen Archiven der Releases eingeschaltet). Mit einer ohne es gebauten Bibliothek werfen sie `NotSupportedException`."
 
 #: docs/csharp/probe.md
 msgid "`Probe.Command(string[] arguments, CancellationToken cancellationToken = default)` runs the `kmipkit-probe` CLI in-process and returns its exit code (`0`, `1`, or `2`), writing to the process's stdout and stderr:"
-msgstr ""
+msgstr "`Probe.Command(string[] arguments, CancellationToken cancellationToken = default)` führt den Befehl `kmipkit-probe` im Prozess aus und gibt seinen Exit-Code zurück (`0`, `1` oder `2`); er schreibt auf stdout und stderr des Prozesses:"
 
 #: docs/csharp/probe.md
 msgid "All CLI flags, environment variables (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), output files, and exit codes match the standalone [`kmipkit-probe`](1) command. Cancelling the `CancellationToken` (or Ctrl-C, or process exit) triggers clean object destruction before returning."
-msgstr ""
+msgstr "Alle Flags der Befehlszeile, Umgebungsvariablen (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), Ausgabedateien und Exit-Codes sind die des eigenständigen Befehls [`kmipkit-probe`](1). Das `CancellationToken` abzubrechen (oder Strg+C oder das Ende des Prozesses) vernichtet die Objekte sauber, bevor es zurückkehrt."
 
 #: docs/csharp/probe.md
 msgid "Program: [`ProbeExample.cs`](1)."
@@ -4371,143 +4371,143 @@ msgstr "Programm: [`ProbeExample.cs`](1)."
 
 #: docs/csharp/probe.md
 msgid "`Probe.Run` opens its own connections and may take seconds to minutes. Invalid `ProbeOptions` throw `KmipLibraryException` (`ErrorKind.InvalidArgument`) before anything is sent; server refusals, unreachable transports, or cancellation are returned inside `ProbeResult` (`Exit` and `Problems`)."
-msgstr ""
+msgstr "`Probe.Run` öffnet seine eigenen Verbindungen und kann Sekunden bis Minuten dauern. Ungültige `ProbeOptions` werfen `KmipLibraryException` (`ErrorKind.InvalidArgument`), bevor etwas gesendet wird; Ablehnungen des Servers, nicht erreichbare Transporte oder ein Abbruch kommen im `ProbeResult` zurück (`Exit` und `Problems`)."
 
 #: docs/csharp/probe.md
 msgid "Property / fluent setter"
-msgstr ""
+msgstr "Property / verkettbarer Setter"
 
 #: docs/csharp/probe.md
 msgid "Connection options (`Host`, TLS, timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (once for each), `HttpsPath`, `Versions`). Any other setting on `Connection` is refused because the probe controls it."
-msgstr ""
+msgstr "Verbindungsoptionen (`Host`, TLS, Timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (einmal für jede), `HttpsPath`, `Versions`). Jede andere Einstellung an `Connection` wird abgelehnt, weil die Sonde darüber entscheidet."
 
 #: docs/csharp/probe.md
 msgid "KMIP-over-TLS and HTTPS ports."
-msgstr ""
+msgstr "Die Ports für KMIP über TLS und für HTTPS."
 
 #: docs/csharp/probe.md
 msgid "`5696` both"
-msgstr ""
+msgstr "beide `5696`"
 
 #: docs/csharp/probe.md
 msgid "Subset of `ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "Auswahl aus `ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. Einer in TTLV sagt mehr: JSON und XML werden damit verglichen ([ohne ihn](1))."
 
 #: docs/csharp/probe.md
 msgid "All four."
-msgstr ""
+msgstr "Alle vier."
 
 #: docs/csharp/probe.md
 msgid "Vendor extension table name (e.g. `\"cosmian\"`) to probe `extension_names`."
-msgstr ""
+msgstr "Name der Tabelle mit Herstellererweiterungen (z. B. `\"cosmian\"`), um `extension_names` zu messen."
 
 #: docs/csharp/probe.md
 msgid "Override server identity fields written into the profile."
-msgstr ""
+msgstr "Ersetzt die Felder zur Identität des Servers, die in das Profil geschrieben werden."
 
 #: docs/csharp/probe.md
 msgid "From server's *Query*."
-msgstr ""
+msgstr "Aus dem *Query* des Servers."
 
 #: docs/csharp/probe.md
 msgid "Run identifier embedded in temporary object names (alphanumeric, max 32)."
-msgstr ""
+msgstr "Kennung des Laufs, in die Namen der temporären Objekte eingebettet (alphanumerisch, höchstens 32)."
 
 #: docs/csharp/probe.md
 msgid "Generated."
-msgstr ""
+msgstr "Generiert."
 
 #: docs/csharp/probe.md
 msgid "Date stamped into profile notes."
-msgstr ""
+msgstr "Datum, das in die Notizen des Profils kommt."
 
 #: docs/csharp/probe.md
 msgid "Today UTC."
-msgstr ""
+msgstr "Heute, UTC."
 
 #: docs/csharp/probe.md
 msgid "Path to the crash-recovery ledger file ([below](1))."
-msgstr ""
+msgstr "Pfad der Datei des Objektprotokolls, zum Aufräumen nach einem Absturz ([unten](1))."
 
 #: docs/csharp/probe.md
 msgid "Send only read-only operations."
-msgstr ""
+msgstr "Nur lesende Operationen senden."
 
 #: docs/csharp/probe.md
 msgid "Capture a redacted transcript in `ProbeResult.Transcript`."
-msgstr ""
+msgstr "Einen Mitschnitt ohne Geheimnisse in `ProbeResult.Transcript` aufzeichnen."
 
 #: docs/csharp/probe.md
 msgid "Replay a previously recorded transcript instead of contacting a server."
-msgstr ""
+msgstr "Einen vorher aufgezeichneten Mitschnitt abspielen, statt einen Server zu kontaktieren."
 
 #: docs/csharp/probe.md
 msgid "Callback invoked before each probe request with `(number, description)`. Exceptions thrown by the callback are dropped. It must not call `Environment.Exit`, which would wait for the run, and the run for it: cancel the token."
-msgstr ""
+msgstr "Callback, der vor jeder Anfrage der Sonde mit `(number, description)` aufgerufen wird. Vom Callback geworfene Exceptions werden verworfen. Er darf `Environment.Exit` nicht aufrufen, das auf den Lauf warten würde und der Lauf auf es: Brechen Sie das Token ab."
 
 #: docs/csharp/probe.md
 msgid "An immutable managed record with nothing to dispose:"
-msgstr ""
+msgstr "Ein unveränderlicher verwalteter Record, an dem nichts freizugeben ist:"
 
 #: docs/csharp/probe.md
 msgid "`ProbeExit.Done` (0), `ProbeExit.Failed` (1), or `ProbeExit.NeedsPerson` (2)."
-msgstr ""
+msgstr "`ProbeExit.Done` (0), `ProbeExit.Failed` (1) oder `ProbeExit.NeedsPerson` (2)."
 
 #: docs/csharp/probe.md
 msgid "`true` if stopped early via `CancellationToken` or process exit."
-msgstr ""
+msgstr "`true`, wenn er über das `CancellationToken` oder das Ende des Prozesses vorzeitig angehalten wurde."
 
 #: docs/csharp/probe.md
 msgid "Identifier of the run."
-msgstr ""
+msgstr "Kennung des Laufs."
 
 #: docs/csharp/probe.md
 msgid "Reasons the run did not finish with `Done`."
-msgstr ""
+msgstr "Gründe, warum der Lauf nicht mit `Done` endete."
 
 #: docs/csharp/probe.md
 msgid "Server identity strings."
-msgstr ""
+msgstr "Angaben zur Identität des Servers."
 
 #: docs/csharp/probe.md
 msgid "`IReadOnlyList<ProbeLost>` (`Names`, `Why`) for objects whose final state could not be confirmed."
-msgstr ""
+msgstr "`IReadOnlyList<ProbeLost>` (`Names`, `Why`) für Objekte, deren endgültiger Zustand sich nicht bestätigen ließ."
 
 #: docs/csharp/probe.md
 msgid "Generated YAML profile text, or `null`."
-msgstr ""
+msgstr "Der erzeugte YAML-Text des Profils, oder `null`."
 
 #: docs/csharp/probe.md
 msgid "Markdown report, or `null`."
-msgstr ""
+msgstr "Bericht in Markdown, oder `null`."
 
 #: docs/csharp/probe.md
 msgid "Recorded redacted transcript when `Record` was `true`."
-msgstr ""
+msgstr "Der aufgezeichnete Mitschnitt ohne Geheimnisse, wenn `Record` `true` war."
 
 #: docs/csharp/probe.md
 msgid "Details if a replayed run diverged from its transcript."
-msgstr ""
+msgstr "Einzelheiten, wenn ein abgespielter Lauf von seinem Mitschnitt abwich."
 
 #: docs/csharp/probe.md
 msgid "Enums used in `ProbeResult`:"
-msgstr ""
+msgstr "In `ProbeResult` verwendete Enums:"
 
 #: docs/csharp/probe.md
 msgid "Whatever stops a probe run cleanly, temporary objects are destroyed first ([stopping a run](1)):"
-msgstr ""
+msgstr "Was auch immer einen Lauf der Sonde sauber anhält, die temporären Objekte werden zuerst vernichtet ([einen Lauf anhalten](1)):"
 
 #: docs/csharp/probe.md
 msgid "**`CancellationToken`**: `Probe.Run` and `Probe.Command` register the token against the native stop handle (`kmip_probe_stop_now`). When cancelled — including via `Console.CancelKeyPress` or a `CancellationTokenSource` timeout — the probe finishes any in-flight request, destroys all temporary objects it created, and returns a `ProbeResult` with `Stopped == true` and `Exit == ProbeExit.Failed` (it does **not** throw `OperationCanceledException`, so the cleanup report is preserved)."
-msgstr ""
+msgstr "**`CancellationToken`**: `Probe.Run` und `Probe.Command` verbinden das Token mit dem nativen Handle zum Anhalten (`kmip_probe_stop_now`). Wird es abgebrochen, auch über `Console.CancelKeyPress` oder den Timeout einer `CancellationTokenSource`, beendet die Sonde eine laufende Anfrage, vernichtet alle temporären Objekte, die sie erzeugt hat, und gibt ein `ProbeResult` mit `Stopped == true` und `Exit == ProbeExit.Failed` zurück (es wirft **keine** `OperationCanceledException`, der Bericht über das Aufräumen bleibt also erhalten)."
 
 #: docs/csharp/probe.md
 msgid "**`AppDomain.CurrentDomain.ProcessExit`** (also what `SIGTERM` raises): while a probe is running, `Probe` attaches a `ProcessExit` handler that triggers `kmip_probe_stop_now` and waits for cleanup to finish before the process exits."
-msgstr ""
+msgstr "**`AppDomain.CurrentDomain.ProcessExit`** (was auch `SIGTERM` auslöst): Während eine Sonde läuft, hängt `Probe` einen `ProcessExit`-Handler an, der `kmip_probe_stop_now` auslöst und wartet, bis das Aufräumen fertig ist, bevor der Prozess endet."
 
 #: docs/csharp/probe.md
 msgid "**Ctrl-C (`SIGINT`)**: while a probe is running, it stops it and waits for its cleanup; then the signal does what it would have done, which is to end the process. A handler of the program comes first: if it was registered before the run and cancels the signal (`e.Cancel = true` in `Console.CancelKeyPress`), the run goes on until the program stops it, as with the token above."
-msgstr ""
+msgstr "**Strg+C (`SIGINT`)**: Während eine Sonde läuft, hält es sie an und wartet auf ihr Aufräumen; dann tut das Signal, was es getan hätte, nämlich den Prozess zu beenden. Ein Handler des Programms kommt zuerst: Wurde er vor dem Lauf registriert und hebt er das Signal auf (`e.Cancel = true` in `Console.CancelKeyPress`), läuft der Lauf weiter, bis das Programm ihn anhält, wie mit dem Token oben."
 
 #: docs/csharp/probe.md
 msgid "If the process is killed"
@@ -5121,7 +5121,7 @@ msgstr ""
 
 #: docs/csharp/platform-keys.md
 msgid "`KmipException` of kind `Configuration`"
-msgstr ""
+msgstr "`KmipException` der Art `Configuration`"
 
 #: docs/csharp/platform-keys.md
 msgid "From `Read`: the public key is not RSA of 2048 bits or more, not of P-256, P-384 or P-521, or not of Ed25519. When signing: a hash that is not SHA-256, SHA-384 or SHA-512 ([what it signs with](1)). From `Decrypt`: a padding that is not OAEP, or another hash"
@@ -5129,7 +5129,7 @@ msgstr ""
 
 #: docs/csharp/platform-keys.md
 msgid "`KmipException` of kind `InvalidResponse`"
-msgstr ""
+msgstr "`KmipException` der Art `InvalidResponse`"
 
 #: docs/csharp/platform-keys.md
 msgid "The signature is not right for the public key, which is checked before it is given: the private key is of another pair, or the server hashed the digest again"
