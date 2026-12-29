@@ -1227,7 +1227,7 @@ msgstr "Wie Entscheidungen festgehalten werden"
 
 #: docs/evaluating/governance.md
 msgid "Every decision that shapes the library has a record in [`docs/decisions/`](1): the context, what was decided and what follows from it; [the index](2) lists them. A record is never rewritten to change a decision: a new one supersedes it and both stay, so the history of why is in the repository, not in someone's head."
-msgstr "Jede Entscheidung, die die Bibliothek prägt, hat einen Eintrag in [`docs/decisions/`](1): den Kontext, was entschieden wurde und was daraus folgt; [das Verzeichnis](2) führt sie auf. Ein Eintrag wird nie umgeschrieben, um eine Entscheidung zu ändern: Ein neuer ersetzt ihn, und beide bleiben, die Geschichte der Gründe ist also im Repository, nicht im Kopf einer Person."
+msgstr "Jede Entscheidung, die die Bibliothek prägt, hat einen Eintrag in [`docs/decisions/`](1): den Kontext, was entschieden wurde und was daraus folgt; [der Index](2) führt sie auf. Ein Eintrag wird nie umgeschrieben, um eine Entscheidung zu ändern: Ein neuer ersetzt ihn, und beide bleiben, die Geschichte der Gründe ist also im Repository, nicht im Kopf einer Person."
 
 #: docs/evaluating/governance.md
 msgid "Decisions about one server are recorded apart: each difference found between a server and the standard, with the evidence and what was done about it, in [`docs/interop/`](1), and each piece of code written for one server is marked where it is ([interop.md](2))."
@@ -6783,7 +6783,7 @@ msgstr "Geld für die Software zu verlangen macht einen zu ihrem Hersteller (51)
 
 #: docs/evaluating/audits.md
 msgid "A manufacturer that puts free software in its product answers for that product, and owes due diligence on the component (88, on article 13(5))."
-msgstr "Ein Hersteller, der freie Software in sein Produkt einbaut, haftet für dieses Produkt und schuldet Sorgfalt bei der Komponente (88, zu Artikel 13(5))."
+msgstr "Ein Hersteller, der freie Software in sein Produkt einbaut, ist für dieses Produkt verantwortlich und schuldet Sorgfalt bei der Komponente (88, zu Artikel 13(5))."
 
 #: docs/evaluating/audits.md
 msgid "**What this project understands of itself**, as it is today: it is neither a manufacturer nor a steward under the regulation, and so it gives no declaration of conformity and no CE marking. The reasons:"
