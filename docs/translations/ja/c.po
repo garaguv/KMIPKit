@@ -1115,7 +1115,7 @@ msgstr "バージョン 1.5.1（最初の安定版リリースは 1.0.0）、ABI
 
 #: crates/kmipkit-ffi/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). The client speaks the first version of the server's list, its order of preference, that it also has."
-msgstr "2.0、2.1、3.0（3.0 は OASIS のドラフトです）。1.x には対応しません。クライアントは、サーバーのリストを優先順に見て、自分も対応している最初のバージョンを使います。"
+msgstr "2.0、2.1、3.0（3.0 は OASIS のドラフトです）。クライアントは、サーバーのリストを優先順に見て、自分も対応している最初のバージョンを使います。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "A function for every operation a client sends; a listener and a handler for the five a server sends."
@@ -2495,219 +2495,219 @@ msgstr "null のレスポンス、または `size` が 0 か（`{0}` ではそ�
 
 #: docs/c/memory.md
 msgid "One `kmip_response_free` per response the library filled"
-msgstr ""
+msgstr "ライブラリが値を入れたレスポンスごとに、`kmip_response_free` を 1 回"
 
 #: docs/c/memory.md
 msgid "It frees what the fields point to and sets `owner` to null. The other fields keep their old values: do not read them afterwards."
-msgstr ""
+msgstr "フィールドが指すものを解放し、`owner` を null にします。ほかのフィールドは古い値のままなので、その後は読み取らないでください。"
 
 #: docs/c/memory.md
 msgid "Free it before giving the structure to another call"
-msgstr ""
+msgstr "構造体を別の呼び出しに渡す前に解放する"
 
 #: docs/c/memory.md
 msgid "A call that succeeds writes the whole structure (as much as `size` says), `owner` too, without looking at what was there: the earlier response would leak."
-msgstr ""
+msgstr "成功した呼び出しは、`owner` も含めて構造体の全体を（`size` が示す分だけ）、前に何があったかを見ずに書き込みます。前のレスポンスはリークします。"
 
 #: docs/c/memory.md
 msgid "A call that fails writes nothing"
-msgstr ""
+msgstr "失敗した呼び出しは何も書き込まない"
 
 #: docs/c/memory.md
 msgid "The structure is as it was before the call."
-msgstr ""
+msgstr "構造体は、呼び出しの前のままです。"
 
 #: docs/c/memory.md
 msgid "Freeing twice does nothing the second time"
-msgstr ""
+msgstr "2 回解放しても、2 回目は何もしない"
 
 #: docs/c/memory.md
 msgid "`owner` is null by then."
-msgstr ""
+msgstr "そのとき、`owner` は null です。"
 
 #: docs/c/memory.md
 msgid "Copying the structure (`a = b`) copies the pointers"
-msgstr ""
+msgstr "構造体のコピー（`a = b`）は、ポインターをコピーする"
 
 #: docs/c/memory.md
 msgid "Not what they point to. Free one of the two, once."
-msgstr ""
+msgstr "それが指すものはコピーしません。2 つのうち 1 つを、1 回だけ解放してください。"
 
 #: docs/c/memory.md
 msgid "A list of attributes in a response (`response.attributes`) and an item in a response (`response.object`) are `const`: they belong to the response and are **not** freed with `kmip_attributes_free` or `kmip_item_free`."
-msgstr ""
+msgstr "レスポンスの中の属性のリスト（`response.attributes`）と、レスポンスの中のアイテム（`response.object`）は `const` です。レスポンスに属するもので、`kmip_attributes_free` や `kmip_item_free` では **解放しません**。"
 
 #: docs/c/memory.md
 msgid "What an error owns"
-msgstr ""
+msgstr "エラーが所有するもの"
 
 #: docs/c/memory.md
 msgid "The place for the error starts null"
-msgstr ""
+msgstr "エラーを入れる場所は、null から始める"
 
 #: docs/c/memory.md
 msgid "The library writes it only when the call fails. After a call that worked it holds whatever it held before."
-msgstr ""
+msgstr "ライブラリが書き込むのは、呼び出しが失敗したときだけです。成功した呼び出しの後は、前にあったもののままです。"
 
 #: docs/c/memory.md
 msgid "Free the error, then set the variable to null"
-msgstr ""
+msgstr "エラーを解放し、次に変数を null にする"
 
 #: docs/c/memory.md
 msgid "`kmip_error_free` cannot clear your variable. If the next call fails, the library writes the new error over the old pointer without freeing it: an error left there leaks."
-msgstr ""
+msgstr "`kmip_error_free` は、変数を消せません。次の呼び出しが失敗すると、ライブラリは、古いポインターを解放せずに、新しいエラーを上書きします。そこに残したエラーはリークします。"
 
 #: docs/c/memory.md
 msgid "The place may be null (`NULL` as the last argument)"
-msgstr ""
+msgstr "場所は null でもよい（最後の引数に `NULL`）"
 
 #: docs/c/memory.md
 msgid "The status still says what kind of failure it was; there are no details to free."
-msgstr ""
+msgstr "ステータスは、それでも失敗の種類を示します。解放する詳細はありません。"
 
 #: docs/c/memory.md
 msgid "What the error gives belongs to it"
-msgstr ""
+msgstr "エラーが返すものは、エラーに属する"
 
 #: docs/c/memory.md
 msgid "The texts and bytes that `kmip_error_message`, `kmip_error_hint`, `kmip_error_detail`, `kmip_error_result_message`, `kmip_error_correlation_value`, `kmip_error_unread_answer`, `kmip_error_unread_answer_text` and `kmip_error_get_values` return are gone when the error is freed. The kept answer is erased then, as it can hold secrets."
-msgstr ""
+msgstr "`kmip_error_message`、`kmip_error_hint`、`kmip_error_detail`、`kmip_error_result_message`、`kmip_error_correlation_value`、`kmip_error_unread_answer`、`kmip_error_unread_answer_text`、`kmip_error_get_values` が返すテキストとバイト列は、エラーを解放するとなくなります。保持したレスポンスは、シークレットを含むことがあるので、そのときに消去されます。"
 
 #: docs/c/memory.md
 msgid "Freeing an error twice is a double free"
-msgstr ""
+msgstr "エラーを 2 回解放すると、二重解放になる"
 
 #: docs/c/memory.md
 msgid "`kmip_error_free(NULL)` does nothing."
-msgstr ""
+msgstr "`kmip_error_free(NULL)` は何もしません。"
 
 #: docs/c/memory.md
 msgid "What a getter returns"
-msgstr ""
+msgstr "取得関数が返すもの"
 
 #: docs/c/memory.md
 msgid "A `const` pointer returned by a function that reads an object belongs to that object. To keep it longer, make a copy that you own."
-msgstr ""
+msgstr "オブジェクトを読み取る関数が返す `const` ポインターは、そのオブジェクトに属します。より長く保持するには、自分が所有するコピーを作ってください。"
 
 #: docs/c/memory.md
 msgid "Belongs to"
-msgstr ""
+msgstr "属する先"
 
 #: docs/c/memory.md
 msgid "To keep it"
-msgstr ""
+msgstr "保持する方法"
 
 #: docs/c/memory.md
 msgid "The item it was found in"
-msgstr ""
+msgstr "それが見つかったアイテム"
 
 #: docs/c/memory.md
 msgid "`kmip_item_get_text`, `kmip_item_get_bytes` (a `kmip_bytes`)"
-msgstr ""
+msgstr "`kmip_item_get_text`、`kmip_item_get_bytes`（`kmip_bytes`）"
 
 #: docs/c/memory.md
 msgid "The item. The text has **no** zero byte at its end: print it with `%.*s`."
-msgstr ""
+msgstr "アイテム。テキストの終わりにゼロのバイトは **ありません**。`%.*s` で表示してください。"
 
 #: docs/c/memory.md
 msgid "`kmip_item_copy_text`, or copy the bytes"
-msgstr ""
+msgstr "`kmip_item_copy_text`、またはバイト列をコピー"
 
 #: docs/c/memory.md
 msgid "The results"
-msgstr ""
+msgstr "結果"
 
 #: docs/c/memory.md
 msgid "Copy the bytes"
-msgstr ""
+msgstr "バイト列をコピー"
 
 #: docs/c/memory.md
 msgid "`kmip_error_clone`, or copy the text"
-msgstr ""
+msgstr "`kmip_error_clone`、またはテキストをコピー"
 
 #: docs/c/memory.md
 msgid "`kmip_detected_*` texts (`kmip_detected_text`...)"
-msgstr ""
+msgstr "`kmip_detected_*` のテキスト（`kmip_detected_text` など）"
 
 #: docs/c/memory.md
 msgid "The `kmip_detected`, freed with `kmip_detected_free`"
-msgstr ""
+msgstr "`kmip_detected`。`kmip_detected_free` で解放"
 
 #: docs/c/memory.md
 msgid "Copy the text; its profiles are the library's"
-msgstr ""
+msgstr "テキストをコピー。プロファイルはライブラリのもの"
 
 #: docs/c/memory.md
 msgid "The same holds for what the other objects give: the texts of a report, of a result of the probe, of a key read from a file."
-msgstr ""
+msgstr "ほかのオブジェクトが返すものでも同じです: レポート、プローブの結果、ファイルから読み取った鍵のテキスト。"
 
 #: docs/c/memory.md
 msgid "Buffers and text"
-msgstr ""
+msgstr "バッファーとテキスト"
 
 #: docs/c/memory.md
 msgid "Two kinds of memory are handed to you directly. Each has its own function to free it. Neither is freed with `free()`: the library allocated the memory, and only the library knows how to release it."
-msgstr ""
+msgstr "2 種類のメモリは、直接渡されます。それぞれに、解放するための専用の関数があります。どちらも `free()` では解放しません。ライブラリが割り当てたメモリで、解放の方法を知っているのはライブラリだけです。"
 
 #: docs/c/memory.md
 msgid "**A `kmip_buffer` is bytes.** It starts from `KMIP_BUFFER_INIT` (a `size` of 0 is refused) and is freed with `kmip_buffer_free`. These functions fill one:"
-msgstr ""
+msgstr "**`kmip_buffer` はバイト列です。** `KMIP_BUFFER_INIT` から始め（0 の `size` は拒否されます）、`kmip_buffer_free` で解放します。値を入れる関数:"
 
 #: docs/c/memory.md
 msgid "**A `char *` is text.** It is freed with `kmip_string_free`. These functions return one:"
-msgstr ""
+msgstr "**`char *` はテキストです。** `kmip_string_free` で解放します。返す関数:"
 
 #: docs/c/memory.md
 msgid "`kmip_buffer_free` overwrites the bytes with zeros before releasing them, because a buffer may hold a key. `kmip_string_free` does not: the texts returned this way are names, descriptions and previews, in which the library has already masked what may be secret. `kmip_item_copy_text` is the one that copies whatever text the item holds; if that is a secret (the *Password* of a credential), overwrite the copy yourself before freeing it."
-msgstr ""
+msgstr "バッファーは鍵を持つことがあるので、`kmip_buffer_free` は、解放する前にバイト列をゼロで上書きします。`kmip_string_free` は上書きしません。この方法で返されるテキストは、名前、説明、プレビューで、シークレットである可能性のあるものは、すでにライブラリが隠しています。`kmip_item_copy_text` は、アイテムが持つテキストを、何であってもコピーします。それがシークレットなら（認証情報の *Password*）、解放する前に、自分でコピーを上書きしてください。"
 
 #: docs/c/memory.md
 msgid "A batch, its results and each response read from the results are three objects, each freed on its own:"
-msgstr ""
+msgstr "バッチ、その結果、結果から読み取った各レスポンスは、それぞれ別に解放する 3 つのオブジェクトです。"
 
 #: docs/c/memory.md
 msgid "A batch borrows its client: the client must outlive the batch, and is not used for anything else until the batch is sent or freed."
-msgstr ""
+msgstr "バッチはクライアントを借用します。クライアントは、バッチより長く存在しなければならず、バッチを送信または解放するまで、ほかのことには使えません。"
 
 #: docs/c/memory.md
 msgid "What is lent"
-msgstr ""
+msgstr "貸し出されるもの"
 
 #: docs/c/memory.md
 msgid "A function of yours that the library calls receives pointers that are valid only until it returns."
-msgstr ""
+msgstr "ライブラリが呼び出す自分の関数は、戻るまでしか有効ではないポインターを受け取ります。"
 
 #: docs/c/memory.md
 msgid "Your function"
-msgstr ""
+msgstr "自分の関数"
 
 #: docs/c/memory.md
 msgid "What it is lent"
-msgstr ""
+msgstr "貸し出されるもの"
 
 #: docs/c/memory.md
 msgid "The `kmip_event` and its texts (its `size` says which fields it has)"
-msgstr ""
+msgstr "`kmip_event` とそのテキスト（`size` が、どのフィールドがあるかを示します）"
 
 #: docs/c/memory.md
 msgid "Copy the text"
-msgstr ""
+msgstr "テキストをコピー"
 
 #: docs/c/memory.md
 msgid "One of: the response structure (its `size` set by the library); the payload item of `kmip_async_send_raw`; the `kmip_detected` of `kmip_async_detect_profile`; the error"
-msgstr ""
+msgstr "次のうち 1 つ: レスポンスの構造体（`size` はライブラリが設定）、`kmip_async_send_raw` のペイロードのアイテム、`kmip_async_detect_profile` の `kmip_detected`、エラー"
 
 #: docs/c/memory.md
 msgid "Copy the fields; `kmip_item_clone`; copy the texts of the `kmip_detected` (its profiles live as long as the program); `kmip_error_clone`"
-msgstr ""
+msgstr "フィールドをコピー。`kmip_item_clone`。`kmip_detected` のテキストをコピー（プロファイルはプログラムが終わるまで存在）。`kmip_error_clone`"
 
 #: docs/c/memory.md
 msgid "The results. A response read from them with `kmip_batch_get` is yours and is freed as always."
-msgstr ""
+msgstr "結果。`kmip_batch_get` でそこから読み取ったレスポンスは自分のもので、いつもどおり解放します。"
 
 #: docs/c/memory.md
 msgid "Read the responses during the call"
-msgstr ""
+msgstr "呼び出しの間にレスポンスを読み取る"
 
 #: docs/c/memory.md
 msgid "`exchange` of a `kmip_transport`"
@@ -2715,11 +2715,11 @@ msgstr "`kmip_transport` の `exchange`"
 
 #: docs/c/memory.md
 msgid "The bytes of the request, and the `kmip_reply`"
-msgstr ""
+msgstr "リクエストのバイト列と、`kmip_reply`"
 
 #: docs/c/memory.md
 msgid "`kmip_reply_set` copies the answer you give it"
-msgstr ""
+msgstr "`kmip_reply_set` は、渡されたレスポンスをコピーする"
 
 #: docs/c/memory.md
 msgid "`exchange` of a `kmip_async_transport`"
@@ -2727,255 +2727,255 @@ msgstr "`kmip_async_transport` の `exchange`"
 
 #: docs/c/memory.md
 msgid "The bytes of the request. The `kmip_async_reply` is not lent: it is yours to give back once"
-msgstr ""
+msgstr "リクエストのバイト列。`kmip_async_reply` は貸し出されたものではなく、自分のものになり、1 回だけ返します"
 
 #: docs/c/memory.md
 msgid "Copy the bytes; `kmip_async_reply_set` copies the answer you give it"
-msgstr ""
+msgstr "バイト列をコピー。`kmip_async_reply_set` は、渡されたレスポンスをコピーする"
 
 #: docs/c/memory.md
 msgid "`on_put`, `on_notify`, `on_query` of a `kmip_handler`"
-msgstr ""
+msgstr "`kmip_handler` の `on_put`、`on_notify`、`on_query`"
 
 #: docs/c/memory.md
 msgid "The request of the server, and the `kmip_refusal`"
-msgstr ""
+msgstr "サーバーのリクエストと、`kmip_refusal`"
 
 #: docs/c/memory.md
 msgid "Copy what is kept; an item with `kmip_item_clone`"
-msgstr ""
+msgstr "保持するものをコピー。アイテムは `kmip_item_clone` で"
 
 #: docs/c/memory.md
 msgid "`on_query` is the one place where the direction is reversed: what it sets in the response is read by the library *after* it returns, so it must stay valid until the request has been answered ([answering the server](1))."
-msgstr ""
+msgstr "`on_query` だけは、向きが逆になります。レスポンスに設定したものは、関数が戻った *後に* ライブラリが読み取るので、リクエストに応答するまで有効でなければなりません（[サーバーへの応答](1)）。"
 
 #: docs/c/memory.md
 msgid "Every object and its function"
-msgstr ""
+msgstr "すべてのオブジェクトと、その関数"
 
 #: docs/c/memory.md
 msgid "Every function that frees accepts null."
-msgstr ""
+msgstr "解放するすべての関数は、null を受け付けます。"
 
 #: docs/c/memory.md
 msgid "Made by"
-msgstr ""
+msgstr "作るもの"
 
 #: docs/c/memory.md
 msgid "`kmip_client_free` (a client of a pool goes back to it)"
-msgstr ""
+msgstr "`kmip_client_free`（プールのクライアントはプールに戻る）"
 
 #: docs/c/memory.md
 msgid "`kmip_pool_free`, which closes the clients it lent; each is still to be freed"
-msgstr ""
+msgstr "`kmip_pool_free`。貸し出したクライアントを閉じる。それぞれは、まだ解放する必要がある"
 
 #: docs/c/memory.md
 msgid "`kmip_async_pool_free`, which waits for what is in flight"
-msgstr ""
+msgstr "`kmip_async_pool_free`。処理中のものを待つ"
 
 #: docs/c/memory.md
 msgid "The library, for each `exchange` of a `kmip_async_transport`"
-msgstr ""
+msgstr "ライブラリ。`kmip_async_transport` の `exchange` ごとに"
 
 #: docs/c/memory.md
 msgid "`kmip_async_reply_set`, `kmip_async_reply_fail` or `kmip_async_reply_fail_unsent`, also when the pool is gone"
-msgstr ""
+msgstr "`kmip_async_reply_set`、`kmip_async_reply_fail`、`kmip_async_reply_fail_unsent`。プールがなくなった後も同じ"
 
 #: docs/c/memory.md
 msgid "`kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_item_decode_with`, `kmip_send_raw`"
-msgstr ""
+msgstr "`kmip_item_structure` とほかの作成関数、`kmip_item_clone`、`kmip_item_decode`、`kmip_item_decode_naming`、`kmip_item_decode_with`、`kmip_send_raw`"
 
 #: docs/c/memory.md
 msgid "`kmip_item_free`, unless it was added to a structure or a list"
-msgstr ""
+msgstr "`kmip_item_free`。構造体またはリストに追加した場合を除く"
 
 #: docs/c/memory.md
 msgid "A response (`kmip_*_response`)"
-msgstr ""
+msgstr "レスポンス（`kmip_*_response`）"
 
 #: docs/c/memory.md
 msgid "Any `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get`"
-msgstr ""
+msgstr "任意の `kmip_<operation>`、`kmip_send`、`kmip_send_with`、`kmip_batch_get`"
 
 #: docs/c/memory.md
 msgid "A call that fails; `kmip_error_clone`"
-msgstr ""
+msgstr "失敗した呼び出し。`kmip_error_clone`"
 
 #: docs/c/memory.md
 msgid "`kmip_batch_free`, also after sending it"
-msgstr ""
+msgstr "`kmip_batch_free`。送信した後も必要"
 
 #: docs/c/memory.md
 msgid "`kmip_listener_free` (see below)"
-msgstr ""
+msgstr "`kmip_listener_free`（下記を参照）"
 
 #: docs/c/memory.md
 msgid "`kmip_incoming_free`, unless given to `kmip_incoming_handshake`"
-msgstr ""
+msgstr "`kmip_incoming_free`。`kmip_incoming_handshake` に渡した場合を除く"
 
 #: docs/c/memory.md
 msgid "[The functions that fill one](1), from `KMIP_BUFFER_INIT`"
-msgstr ""
+msgstr "`KMIP_BUFFER_INIT` から始めて、[値を入れる関数](1)"
 
 #: docs/c/memory.md
 msgid "`kmip_buffer_free`; an empty one is accepted too"
-msgstr ""
+msgstr "`kmip_buffer_free`。空のものも受け付ける"
 
 #: docs/c/memory.md
 msgid "[The functions that return one](1)"
-msgstr ""
+msgstr "[返す関数](1)"
 
 #: docs/c/memory.md
 msgid "`kmip_listener_free` interrupts a `kmip_listener_accept` that waits, and waits for it to return. No thread may start one after. To stop a thread that accepts in a loop: `kmip_listener_close`, wait for the thread, then free."
-msgstr ""
+msgstr "`kmip_listener_free` は、待っている `kmip_listener_accept` を中断し、それが戻るのを待ちます。その後に新しく始めるスレッドがあってはなりません。ループで受け入れるスレッドを止めるには、`kmip_listener_close` を呼び出し、スレッドを待ち、その後に解放します。"
 
 #: docs/c/memory.md
 msgid "`kmip_owner`, `kmip_reply` and `kmip_refusal` are never made or freed by a program: the first is the `owner` field of a response, the other two are lent to a transport and to a handler."
-msgstr ""
+msgstr "`kmip_owner`、`kmip_reply`、`kmip_refusal` を、プログラムが作ったり解放したりすることは決してありません。1 つ目はレスポンスの `owner` フィールドで、ほかの 2 つはトランスポートとハンドラーに貸し出されます。"
 
 #: docs/c/memory.md
 msgid "Memory that may hold a secret is overwritten with zeros before it is released: the key in a response, a plaintext, a password, a buffer ([what is erased, and when](1)). For a C program that means two things:"
-msgstr ""
+msgstr "シークレットを持つ可能性のあるメモリは、解放する前にゼロで上書きされます: レスポンスの鍵、平文、パスワード、バッファー（[何をいつ消去するか](1)）。C のプログラムにとっては、2 つのことを意味します。"
 
 #: docs/c/memory.md
 msgid "Free responses and buffers that hold key material as soon as they are not needed. Until then the key is in the memory of the process."
-msgstr ""
+msgstr "鍵マテリアルを持つレスポンスとバッファーは、必要なくなったらすぐに解放してください。それまで、鍵はプロセスのメモリにあります。"
 
 #: docs/c/memory.md
 msgid "A copy you make (`memcpy`, `strdup`) is yours to erase. The library cannot see it."
-msgstr ""
+msgstr "自分で作ったコピー（`memcpy`、`strdup`）は、自分で消去する必要があります。ライブラリからは見えません。"
 
 #: docs/c/memory.md
 msgid "The options are the other place: `password`, `pkcs12_password`, `key_pem` and `pkcs12` are read during `kmip_connect` and copied. Your own copies stay where you put them."
-msgstr ""
+msgstr "もう 1 つの場所はオプションです。`password`、`pkcs12_password`、`key_pem`、`pkcs12` は、`kmip_connect` の間に読み取られ、コピーされます。自分のコピーは、置いた場所に残ります。"
 
 #: docs/c/memory.md
 msgid "The mistakes, and what finds them"
-msgstr ""
+msgstr "間違いと、それを見つけるもの"
 
 #: docs/c/memory.md
 msgid "Mistake"
-msgstr ""
+msgstr "間違い"
 
 #: docs/c/memory.md
 msgid "Reading `response.unique_identifier.text` after `kmip_response_free`"
-msgstr ""
+msgstr "`kmip_response_free` の後に `response.unique_identifier.text` を読み取る"
 
 #: docs/c/memory.md
 msgid "Use after free"
-msgstr ""
+msgstr "解放後の使用"
 
 #: docs/c/memory.md
 msgid "`free()` on something the library returned"
-msgstr ""
+msgstr "ライブラリが返したものに `free()` を使う"
 
 #: docs/c/memory.md
 msgid "Undefined: it is not `malloc`'s memory"
-msgstr ""
+msgstr "未定義: `malloc` のメモリではない"
 
 #: docs/c/memory.md
 msgid "`kmip_item_free` on an item that was added to a structure or a list, or that came from a response"
-msgstr ""
+msgstr "構造体またはリストに追加したアイテム、またはレスポンスから得たアイテムに `kmip_item_free` を使う"
 
 #: docs/c/memory.md
 msgid "Double free"
-msgstr ""
+msgstr "二重解放"
 
 #: docs/c/memory.md
 msgid "Reusing an error variable without freeing it and setting it to null"
-msgstr ""
+msgstr "解放して null にすることなく、エラーの変数を再び使う"
 
 #: docs/c/memory.md
 msgid "A leak, when the next call fails"
-msgstr ""
+msgstr "次の呼び出しが失敗したとき、リーク"
 
 #: docs/c/memory.md
 msgid "Giving a filled response to another call without freeing it"
-msgstr ""
+msgstr "値の入ったレスポンスを、解放せずに別の呼び出しに渡す"
 
 #: docs/c/memory.md
 msgid "A leak"
-msgstr ""
+msgstr "リーク"
 
 #: docs/c/memory.md
 msgid "A response from `{0}`"
-msgstr ""
+msgstr "`{0}` から始めたレスポンス"
 
 #: docs/c/memory.md
 msgid "Refused (`KMIP_STATUS_INVALID_ARGUMENT`), before anything is sent ([above](1))"
-msgstr ""
+msgstr "何かを送信する前に拒否（`KMIP_STATUS_INVALID_ARGUMENT`）（[上記](1)）"
 
 #: docs/c/memory.md
 msgid "A response with no initialiser at all"
-msgstr ""
+msgstr "初期化子がまったくないレスポンス"
 
 #: docs/c/memory.md
 msgid "`size` and `owner` are whatever was in memory: `kmip_response_free` on a path where the call failed reads an `owner` that was never set"
-msgstr ""
+msgstr "`size` と `owner` は、メモリにあった何かの値になる。呼び出しが失敗した経路の `kmip_response_free` は、設定されたことのない `owner` を読み取る"
 
 #: docs/c/memory.md
 msgid "A `kmip_retry`, `kmip_vendor`, `kmip_transport`, `kmip_async_transport` or `kmip_handler` from `{0}`, or from a designated initialiser without `.size`"
-msgstr ""
+msgstr "`{0}` から、または `.size` のない指示付き初期化子から始めた `kmip_retry`、`kmip_vendor`、`kmip_transport`、`kmip_async_transport`、`kmip_handler`"
 
 #: docs/c/memory.md
 msgid "Refused (`KMIP_STATUS_INVALID_ARGUMENT`, \"start from its _INIT macro\"). Start from `KMIP_RETRY_INIT`, `KMIP_VENDOR_INIT`, `KMIP_TRANSPORT_INIT`, `KMIP_ASYNC_TRANSPORT_INIT` or `KMIP_HANDLER_INIT` and set the fields after"
-msgstr ""
+msgstr "拒否（`KMIP_STATUS_INVALID_ARGUMENT`、「start from its _INIT macro」）。`KMIP_RETRY_INIT`、`KMIP_VENDOR_INIT`、`KMIP_TRANSPORT_INIT`、`KMIP_ASYNC_TRANSPORT_INIT`、`KMIP_HANDLER_INIT` から始め、その後にフィールドを設定する"
 
 #: docs/c/memory.md
 msgid "A `user` pointer to a local variable that goes out of scope before the completion function runs"
-msgstr ""
+msgstr "完了関数が実行される前にスコープを外れるローカル変数への `user` ポインター"
 
 #: docs/c/memory.md
 msgid "Use after return"
-msgstr ""
+msgstr "関数から戻った後の使用"
 
 #: docs/c/memory.md
 msgid "The address sanitizer of GCC and Clang reports a use after free and a double free where they happen, and, on Linux, the leaks when the program ends. **It may say nothing of `free()` on something the library returned**, which can even seem to work: look for that one by reading. A structure without its `_INIT` is an error of the call, not of the sanitizer. The examples build with it ([`examples/README.md`](1)):"
-msgstr ""
+msgstr "GCC と Clang のアドレスサニタイザーは、解放後の使用と二重解放を、起こった場所で報告し、Linux では、プログラムの終了時にリークを報告します。**ライブラリが返したものへの `free()` については、何も示さないことがあり**、動作しているように見えることさえあります。これは、コードを読んで探してください。`_INIT` のない構造体は、サニタイザーではなく、呼び出しのエラーになります。サンプルは、サニタイザーを使ってビルドできます（[`examples/README.md`](1)）。"
 
 #: docs/c/memory.md
 msgid "How this page is checked"
-msgstr ""
+msgstr "このページの検査方法"
 
 #: docs/c/memory.md
 msgid "Every program on this page is a part of [`crates/kmipkit-ffi/tests/c/guide.c`](1). `cargo test -p kmipkit-ffi` compiles that file with `-fsanitize=address,undefined`, runs it against the test server with leak detection on (on Linux), and fails if this page does not show the file to the letter or if what the program prints is not what the page says ([how the guide is tested](2)). So what this page says can be freed, is freed there; what it says lives, is used there; and a leak fails the test."
-msgstr ""
+msgstr "このページのすべてのプログラムは、[`crates/kmipkit-ffi/tests/c/guide.c`](1) の一部です。`cargo test -p kmipkit-ffi` は、そのファイルを `-fsanitize=address,undefined` を付けてコンパイルし、（Linux では）リーク検出を有効にしてテストサーバーに対して実行します。このページがファイルを一字一句そのまま示していないか、プログラムの表示がページの記載と異なれば、失敗します（[ガイドのテスト方法](2)）。したがって、このページが解放できると述べるものはそこで解放され、存在し続けると述べるものはそこで使われ、リークがあればテストは失敗します。"
 
 #: docs/c/memory.md
 msgid "The table of mistakes is the other side, and is not run: each row is what the rules above forbid."
-msgstr ""
+msgstr "間違いの表はその裏側で、実行されません。それぞれの行は、上の規則が禁じるものです。"
 
 #: docs/c/memory.md
 msgid "Valgrind has not been run on the library: the sanitizers are what the tests use."
-msgstr ""
+msgstr "ライブラリに対して Valgrind を実行したことはありません。テストが使うのはサニタイザーです。"
 
 #: docs/c/shortcuts.md
 msgid "Shortcuts: the Rust calls in C"
-msgstr ""
+msgstr "ショートカット: C での Rust の呼び出し"
 
 #: docs/c/shortcuts.md
 msgid "Part of the [C guide](1). The Rust client writes the requests people write most in one line: `client.create_aes_key(256).name(\"k\") .usage(ENCRYPT | DECRYPT).send()`. [shortcuts.md](2) lists every such shortcut and what each fills; this page says how each is written in C."
-msgstr ""
+msgstr "[C のガイド](1)の一部です。Rust のクライアントは、最もよく書かれるリクエストを 1 行で書きます: `client.create_aes_key(256).name(\"k\") .usage(ENCRYPT | DECRYPT).send()`。[shortcuts.md](2) に、そのようなショートカットのすべてと、それぞれが何を補うかがあります。このページは、それぞれの C での書き方です。"
 
 #: docs/c/shortcuts.md
 msgid "In C a request is a structure whose fields the program sets, so most shortcuts are already there: Rust's `client.encrypt(key, data).iv(iv)` is `unique_identifier`, `data` and `iv_counter_nonce` of a `kmip_encrypt_request`. The library has a function only for the shortcuts that fill more than their arguments:"
-msgstr ""
+msgstr "C では、リクエストは、プログラムがフィールドを設定する構造体なので、ほとんどのショートカットはすでにあります。Rust の `client.encrypt(key, data).iv(iv)` は、`kmip_encrypt_request` の `unique_identifier`、`data`、`iv_counter_nonce` です。ライブラリに関数があるのは、引数のほかも補うショートカットだけです。"
 
 #: docs/c/shortcuts.md
 msgid "What the functions have in common:"
-msgstr ""
+msgstr "関数に共通のこと:"
 
 #: docs/c/shortcuts.md
 msgid "**The request is the program's**, declared from its `_INIT` macro, which sets its size. The function fills it; the program then sends it with `kmip_<operation>`, puts it in a batch (`kmip_batch_add_<operation>`) or sends it without waiting (`kmip_async_<operation>`), as any request."
-msgstr ""
+msgstr "**リクエストはプログラムのもの** で、サイズを設定する `_INIT` マクロから宣言します。関数が値を入れ、その後、プログラムは、ほかのリクエストと同じように、`kmip_<operation>` で送信するか、バッチに入れるか（`kmip_batch_add_<operation>`）、待たずに送信します（`kmip_async_<operation>`）。"
 
 #: docs/c/shortcuts.md
 msgid "**The list of attributes is the program's** (`kmip_attributes_new`). The function puts the attributes it fills first in the list and points the request to it; the program adds the rest before sending and frees the list after."
-msgstr ""
+msgstr "**属性のリストはプログラムのもの** です（`kmip_attributes_new`）。関数は、補う属性をリストの先頭に入れ、リクエストがリストを指すようにします。プログラムは、送信する前に残りを追加し、後でリストを解放します。"
 
 #: docs/c/shortcuts.md
 msgid "**A refusal is a status**, `KMIP_STATUS_INVALID_ARGUMENT`, with a message: a request not declared from its macro, a null list, an algorithm of 0, an object that is not a managed object. Nothing is sent."
-msgstr ""
+msgstr "**拒否はステータスです**。`KMIP_STATUS_INVALID_ARGUMENT` とメッセージが返ります: マクロから宣言していないリクエスト、null のリスト、0 のアルゴリズム、管理対象オブジェクトではないオブジェクト。何も送信されません。"
 
 #: docs/c/shortcuts.md
 msgid "`request.object_type = ...` of a `kmip_create_request`"
@@ -2983,11 +2983,11 @@ msgstr "`kmip_create_request` の `request.object_type = ...`"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_register_request_set_object(&request, attributes, object, &error)`: the object type is the object's (`kmip_item_object_type`)"
-msgstr ""
+msgstr "`kmip_register_request_set_object(&request, attributes, object, &error)`: オブジェクトの種類は、そのオブジェクトのもの（`kmip_item_object_type`）"
 
 #: docs/c/shortcuts.md
 msgid "a `kmip_locate_request`"
-msgstr ""
+msgstr "`kmip_locate_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_get_request`"
@@ -3003,7 +3003,7 @@ msgstr "`kmip_activate_request` の `unique_identifier`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` and `revocation_reason` (`kmip_item_revocation_reason`) of a `kmip_revoke_request`"
-msgstr ""
+msgstr "`kmip_revoke_request` の `unique_identifier` と `revocation_reason`（`kmip_item_revocation_reason`）"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_destroy_request`"
@@ -3011,19 +3011,19 @@ msgstr "`kmip_destroy_request` の `unique_identifier`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `new_attribute` of a `kmip_add_attribute_request`"
-msgstr ""
+msgstr "`kmip_add_attribute_request` の `unique_identifier`、`new_attribute`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `new_attribute` of a `kmip_set_attribute_request`"
-msgstr ""
+msgstr "`kmip_set_attribute_request` の `unique_identifier`、`new_attribute`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `new_attribute` of a `kmip_modify_attribute_request`"
-msgstr ""
+msgstr "`kmip_modify_attribute_request` の `unique_identifier`、`new_attribute`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `attribute_reference = kmip_item_attribute_reference(tag)` (or any *Attribute Reference* item) of a `kmip_delete_attribute_request`"
-msgstr ""
+msgstr "`kmip_delete_attribute_request` の `unique_identifier`、`attribute_reference = kmip_item_attribute_reference(tag)`（または任意の *Attribute Reference* のアイテム）"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_re_key_request`"
@@ -3039,63 +3039,63 @@ msgstr "`kmip_certify_request` の `unique_identifier`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data` of a `kmip_encrypt_request`"
-msgstr ""
+msgstr "`kmip_encrypt_request` の `unique_identifier`、`data`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data` of a `kmip_decrypt_request`"
-msgstr ""
+msgstr "`kmip_decrypt_request` の `unique_identifier`、`data`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data` of a `kmip_sign_request`"
-msgstr ""
+msgstr "`kmip_sign_request` の `unique_identifier`、`data`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data`, `signature_data` of a `kmip_signature_verify_request`"
-msgstr ""
+msgstr "`kmip_signature_verify_request` の `unique_identifier`、`data`、`signature_data`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data` of a `kmip_mac_request`"
-msgstr ""
+msgstr "`kmip_mac_request` の `unique_identifier`、`data`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data`, `mac_data` of a `kmip_mac_verify_request`"
-msgstr ""
+msgstr "`kmip_mac_verify_request` の `unique_identifier`、`data`、`mac_data`"
 
 #: docs/c/shortcuts.md
 msgid "Where Rust takes a tag or an `AttributeReference`, C takes an item: `kmip_item_attribute_reference(tag)` for a tag, and for a vendor's attribute named by its vendor and name the structure of its reference, built as any item ([vendors](1))."
-msgstr ""
+msgstr "Rust がタグまたは `AttributeReference` を受け取るところで、C はアイテムを受け取ります。タグには `kmip_item_attribute_reference(tag)`、ベンダーと名前で指定するベンダーの属性には、ほかのアイテムと同じように組み立てる参照の構造体です（[ベンダー](1)）。"
 
 #: docs/c/shortcuts.md
 msgid "An identifier is `request.unique_identifier.text = id` (a `kmip_id`, [identifiers](1)); data is `request.data.data` and `request.data.len` (a `kmip_data`, [data](2))."
-msgstr ""
+msgstr "識別子は `request.unique_identifier.text = id`（`kmip_id`、[識別子](1)）、データは `request.data.data` と `request.data.len`（`kmip_data`、[データ](2)）です。"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_attributes_add_name(attributes, text, 0)` on the list the request points to (the common attributes of a key pair)"
-msgstr ""
+msgstr "リクエストが指すリスト（鍵ペアでは共通の属性）に `kmip_attributes_add_name(attributes, text, 0)`"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_attributes_add_item(attributes, item)`, or a `kmip_attributes_add_*` by tag"
-msgstr ""
+msgstr "`kmip_attributes_add_item(attributes, item)`、またはタグを指定する `kmip_attributes_add_*`"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_attributes_add_item` with a `kmip_item_vendor_attribute` ([vendor attributes](1))"
-msgstr ""
+msgstr "`kmip_item_vendor_attribute` を渡した `kmip_attributes_add_item`（[ベンダー属性](1)）"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_attributes_add_usage` on two more lists, `private_key_attributes` and `public_key_attributes` of the request"
-msgstr ""
+msgstr "別の 2 つのリスト、リクエストの `private_key_attributes` と `public_key_attributes` に `kmip_attributes_add_usage`"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_attributes_add_item` on those lists"
-msgstr ""
+msgstr "それらのリストに `kmip_attributes_add_item`"
 
 #: docs/c/shortcuts.md
 msgid "`maximum_items`, `offset_items` (pointers to a number) of the *Locate* request"
-msgstr ""
+msgstr "*Locate* のリクエストの `maximum_items`、`offset_items`（数値へのポインター）"
 
 #: docs/c/shortcuts.md
 msgid "`key_format_type`, `key_wrap_type`, `key_compression_type`, `key_wrapping_specification` of the *Get* request"
-msgstr ""
+msgstr "*Get* のリクエストの `key_format_type`、`key_wrap_type`、`key_compression_type`、`key_wrapping_specification`"
 
 #: docs/c/shortcuts.md
 msgid "`.attribute(tag)` of `get_attributes`"
@@ -3103,191 +3103,191 @@ msgstr "`get_attributes` の `.attribute(tag)`"
 
 #: docs/c/shortcuts.md
 msgid "one more `kmip_item_attribute_reference(tag)` (or any *Attribute Reference* item) in `attribute_references`"
-msgstr ""
+msgstr "`attribute_references` に、`kmip_item_attribute_reference(tag)`（または任意の *Attribute Reference* のアイテム）をもう 1 つ"
 
 #: docs/c/shortcuts.md
 msgid "`compromise_occurrence_date` of the *Revoke* request"
-msgstr ""
+msgstr "*Revoke* のリクエストの `compromise_occurrence_date`"
 
 #: docs/c/shortcuts.md
 msgid "`current_attribute` of the *Modify Attribute* request"
-msgstr ""
+msgstr "*Modify Attribute* のリクエストの `current_attribute`"
 
 #: docs/c/shortcuts.md
 msgid "`init_indicator`, `correlation_value`, `final_indicator` ([data in several parts](1))"
-msgstr ""
+msgstr "`init_indicator`、`correlation_value`、`final_indicator`（[複数に分けたデータ](1)）"
 
 #: docs/c/shortcuts.md
 msgid "`.asynchronous(i)`, `.extension_field(item)`, a setting of the call"
-msgstr ""
+msgstr "`.asynchronous(i)`、`.extension_field(item)`、呼び出しの設定"
 
 #: docs/c/shortcuts.md
 msgid "a `kmip_call`, sent with `kmip_send_with` ([more than the fields of a request](1))"
-msgstr ""
+msgstr "`kmip_call`。`kmip_send_with` で送信（[リクエストのフィールドのほか](1)）"
 
 #: docs/c/shortcuts.md
 msgid "`.into_request()`, then a batch"
-msgstr ""
+msgstr "`.into_request()` の後にバッチ"
 
 #: docs/c/shortcuts.md
 msgid "the request itself, given to `kmip_batch_add_<operation>` ([batches](1))"
-msgstr ""
+msgstr "リクエスト自体を `kmip_batch_add_<operation>` に渡す（[バッチ](1)）"
 
 #: docs/c/shortcuts.md
 msgid "any field of the request"
-msgstr ""
+msgstr "リクエストの任意のフィールド"
 
 #: docs/c/shortcuts.md
 msgid "The functions"
-msgstr ""
+msgstr "関数"
 
 #: docs/c/shortcuts.md
 msgid "Fails when"
-msgstr ""
+msgstr "失敗する場合"
 
 #: docs/c/shortcuts.md
 msgid "`object_type` *Symmetric Key*; *Cryptographic Algorithm* and *Cryptographic Length* first in `attributes`; `attributes`"
-msgstr ""
+msgstr "`object_type` は *Symmetric Key*。`attributes` の先頭に *Cryptographic Algorithm* と *Cryptographic Length*。`attributes`"
 
 #: docs/c/shortcuts.md
 msgid "the request has no size, `attributes` is null, the algorithm is 0"
-msgstr ""
+msgstr "リクエストにサイズがない、`attributes` が null、アルゴリズムが 0"
 
 #: docs/c/shortcuts.md
 msgid "the same, with AES"
-msgstr ""
+msgstr "同じもので、AES を使用"
 
 #: docs/c/shortcuts.md
 msgid "as above"
-msgstr ""
+msgstr "上と同じ"
 
 #: docs/c/shortcuts.md
 msgid "*Cryptographic Algorithm* and *Cryptographic Length* first in the common attributes; `common_attributes`"
-msgstr ""
+msgstr "共通の属性の先頭に *Cryptographic Algorithm* と *Cryptographic Length*。`common_attributes`"
 
 #: docs/c/shortcuts.md
 msgid "`object`, its `object_type`, and `attributes` if not null"
-msgstr ""
+msgstr "`object`、その `object_type`、null でなければ `attributes`"
 
 #: docs/c/shortcuts.md
 msgid "the request has no size, `object` is null or not a managed object"
-msgstr ""
+msgstr "リクエストにサイズがない、`object` が null か管理対象オブジェクトではない"
 
 #: docs/c/shortcuts.md
 msgid "the list is null (false)"
-msgstr ""
+msgstr "リストが null（false）"
 
 #: docs/c/shortcuts.md
 msgid "an *Attribute Reference* item to the attribute of a tag, a standard one or one with a tag of a vendor"
-msgstr ""
+msgstr "標準のもの、またはベンダーのタグを持つものを含め、タグの属性への *Attribute Reference* のアイテム"
 
 #: docs/c/shortcuts.md
 msgid "the tag is not a tag (null)"
-msgstr ""
+msgstr "タグがタグではない（null）"
 
 #: docs/c/shortcuts.md
 msgid "the `KMIP_OBJECT_TYPE_*` of an object item"
-msgstr ""
+msgstr "オブジェクトのアイテムの `KMIP_OBJECT_TYPE_*`"
 
 #: docs/c/shortcuts.md
 msgid "0 for anything else"
-msgstr ""
+msgstr "ほかのものでは 0"
 
 #: docs/c/shortcuts.md
 msgid "the tag of the attribute a link of a type is in a version: `KMIP_TAG_LINK` in 2.x, the attribute of its kind in 3.0"
-msgstr ""
+msgstr "ある種類のリンクが、あるバージョンで属する属性のタグ: 2.x では `KMIP_TAG_LINK`、3.0 ではその種類の属性"
 
 #: docs/c/shortcuts.md
 msgid "the type has no attribute in 3.0, or the version is not known (0)"
-msgstr ""
+msgstr "その種類の属性が 3.0 にない、またはバージョンが不明（0）"
 
 #: docs/c/shortcuts.md
 msgid "the attribute of a link for a version"
-msgstr ""
+msgstr "あるバージョンでの、リンクの属性"
 
 #: docs/c/shortcuts.md
 msgid "as above (null)"
-msgstr ""
+msgstr "上と同じ（null）"
 
 #: docs/c/shortcuts.md
 msgid "the *Link Type* and the linked object of a link attribute, in either form"
-msgstr ""
+msgstr "どちらの形でも、リンクの属性の *Link Type* とリンク先のオブジェクト"
 
 #: docs/c/shortcuts.md
 msgid "the item is not a link (0, null); the identifier has a zero byte (null)"
-msgstr ""
+msgstr "アイテムがリンクではない（0、null）。識別子にゼロのバイトがある（null）"
 
 #: docs/c/shortcuts.md
 msgid "The header documents each."
-msgstr ""
+msgstr "それぞれの説明は、ヘッダーにあります。"
 
 #: docs/c/shortcuts.md
 msgid "Retiring an object: `kmip_retire`"
-msgstr ""
+msgstr "オブジェクトの廃止: `kmip_retire`"
 
 #: docs/c/shortcuts.md
 msgid "Rust's `client.retire(id, reason)` is `kmip_retire`: not a shortcut of one request but a convenience over three standard operations. It reads the object's *State* (*Get Attributes*), revokes it only if it is Active (*Revoke*, with the reason; in KMIP 3.0, where *Revoke* always makes the object Compromised, *Deactivate* unless the reason is a compromise), and destroys it (*Destroy*), whose response it fills; a `state` other than 0 (`KMIP_STATE_*`) saves the *Get Attributes*. [The life of a key](1) shows it, and [shortcuts.md](2) says why it exists."
-msgstr ""
+msgstr "Rust の `client.retire(id, reason)` は `kmip_retire` です。1 つのリクエストのショートカットではなく、3 つの標準の操作の上に作った便利な機能です。オブジェクトの *State* を読み取り（*Get Attributes*）、Active の場合だけ失効させ（理由を付けた *Revoke*。*Revoke* が常にオブジェクトを Compromised にする KMIP 3.0 では、理由が危殆化の場合を除き *Deactivate*）、破棄し（*Destroy*）、そのレスポンスを入れます。0 ではない `state`（`KMIP_STATE_*`）を渡すと、*Get Attributes* を省けます。サンプルは[鍵のライフサイクル](1)に、なぜあるかは [shortcuts.md](2) にあります。"
 
 #: docs/c/shortcuts.md
 msgid "Through an asynchronous pool, `kmip_async_retire(pool, &(kmip_id){.text = key}, reason, 0, completion, user, &error)` returns once it has read its arguments (the reason can be freed then); the pool sends the requests one after the other on one of its connections, and calls `completion` with a `const kmip_destroy_response *` when *Destroy* is answered, or with the error of the first request that failed. Retire has no request of its own, so it cannot be added to a batch ([where retire is](1))."
-msgstr ""
+msgstr "非同期プールを通す場合、`kmip_async_retire(pool, &(kmip_id){.text = key}, reason, 0, completion, user, &error)` は、引数を読み取ると戻ります（そのとき、理由を解放できます）。プールは、1 つの接続でリクエストを順に送信し、*Destroy* に応答があると `const kmip_destroy_response *` とともに、または最初に失敗したリクエストのエラーとともに `completion` を呼び出します。廃止には自身のリクエストがないので、バッチには追加できません（[廃止があるところ](1)）。"
 
 #: docs/c/shortcuts.md
 msgid "Rust starts a batch from the client, `client.batch()`, and C does the same, `kmip_batch_new(client)`, as the other languages do ([the table of every language](1))."
-msgstr ""
+msgstr "Rust はクライアントからバッチを始め（`client.batch()`）、C もほかの言語と同じようにそうします: `kmip_batch_new(client)`（[すべての言語の表](1)）。"
 
 #: docs/c/shortcuts.md
 msgid "The functions are tested, with the request each fills compared with the one written field by field, in `crates/kmipkit-ffi/tests/c/abi.c` (`test_shortcuts`); `test_shortcuts_round_trip` sends what they fill to the test server: a key registered with `kmip_register_request_set_object`, found by name, activated, used to encrypt and decrypt, given an attribute and deleted by the reference of `kmip_item_attribute_reference`, revoked, and destroyed with `kmip_retire`. *Create* with `kmip_create_request_set_aes_key` is what the quickstart sends to the test server in the same tests. *Set Attribute* and *Modify Attribute*, which are request fields only, are not sent to it from C."
-msgstr ""
+msgstr "関数は、それぞれが値を入れたリクエストを、フィールドごとに書いたものと比較して、`crates/kmipkit-ffi/tests/c/abi.c`（`test_shortcuts`）でテストしています。`test_shortcuts_round_trip` は、値を入れたものをテストサーバーに送ります: `kmip_register_request_set_object` で登録した鍵を、名前で見つけ、アクティブ化し、暗号化と復号に使い、属性を与え、`kmip_item_attribute_reference` の参照で属性を削除し、失効させ、`kmip_retire` で破棄します。`kmip_create_request_set_aes_key` を使った *Create* は、同じテストで、クイックスタートがテストサーバーに送るものです。リクエストのフィールドだけの *Set Attribute* と *Modify Attribute* は、C からは送っていません。"
 
 #: docs/c/keys.md
 msgid "Part of the [C guide](1). The tasks a program has with the objects a KMIP server keeps: making them, finding them, changing their state, reading and changing their attributes, and getting them in and out."
-msgstr ""
+msgstr "[C のガイド](1)の一部です。KMIP サーバーが保管するオブジェクトについてプログラムが行う作業を説明します: 作る、検索する、状態を変える、属性を読み取り変更する、取り出しと取り込み。"
 
 #: docs/c/keys.md
 msgid "In the fragments, `client` is a connection, `error` a `kmip_error *` that starts null, and `key`, `id`, `public_key` and `wrapping_key` identifiers (`const char *`). Each fragment frees what it makes; how that works is in [memory](1). The programs they come from are in [`crates/kmipkit-ffi/examples`](2) and run against any KMIP server."
-msgstr ""
+msgstr "断片では、`client` は接続、`error` は null から始まる `kmip_error *`、`key`、`id`、`public_key`、`wrapping_key` は識別子（`const char *`）です。それぞれの断片は、作ったものを解放します。その仕組みは[メモリ](1)にあります。元になったプログラムは [`crates/kmipkit-ffi/examples`](2) にあり、どの KMIP サーバーに対しても実行できます。"
 
 #: docs/c/keys.md
 msgid "The test server of the repository answers *Create* (of symmetric keys), *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Re-key*, *Re-key Key Pair*, and *Add*, *Set*, *Modify* and *Delete Attribute* ([what it does](1)). The C tests (`tests/c/abi.c`) run *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Destroy*, and *Add* and *Delete Attribute* against it. Of the rules of the states it checks only that *Encrypt* and *Decrypt* need an Active key, and it has no *Create Key Pair*, *Certify* or wrapping. The programs this page comes from were run against a real server ([which, and when](2)); every fragment here is compiled by the tests."
-msgstr ""
+msgstr "リポジトリのテストサーバーは、*Create*（対称鍵）、*Register*、*Get*、*Get Attributes*、*Locate*、*Activate*、*Revoke*、*Deactivate*、*Destroy*、*Re-key*、*Re-key Key Pair* と、*Add*、*Set*、*Modify*、*Delete Attribute* に応答します（[何を行うか](1)）。C のテスト（`tests/c/abi.c`）は、これに対して *Create*、*Register*、*Get*、*Get Attributes*、*Locate*、*Activate*、*Revoke*、*Destroy*、*Add* と *Delete Attribute* を実行します。状態の規則のうち検査するのは、*Encrypt* と *Decrypt* に Active の鍵が必要なことだけで、*Create Key Pair*、*Certify*、ラップはありません。このページの元になったプログラムは、実際のサーバーに対して実行しました（[どれに、いつ](2)）。ここのすべての断片は、テストがコンパイルします。"
 
 #: docs/c/keys.md
 msgid "The whole program is [`key_lifecycle.c`](1)."
-msgstr ""
+msgstr "完全なプログラムは [`key_lifecycle.c`](1) です。"
 
 #: docs/c/keys.md
 msgid "**Create.** The server makes the key; it never has to leave it. The usage mask says what the key may do, and the server refuses the rest. `kmip_create_request_set_aes_key` fills the request as Rust's `client.create_aes_key(256)` does: a *Symmetric Key*, with *Cryptographic Algorithm* AES and *Cryptographic Length* 256 first in the list of attributes, to which the program adds the rest ([shortcuts](1))."
-msgstr ""
+msgstr "**作る。** サーバーが鍵を作り、鍵が外に出る必要は決してありません。用途マスクが、鍵で何をしてよいかを示し、サーバーは残りを拒否します。`kmip_create_request_set_aes_key` は、Rust の `client.create_aes_key(256)` と同じようにリクエストに値を入れます: 属性のリストの先頭に AES の *Cryptographic Algorithm* と 256 の *Cryptographic Length* を持つ *Symmetric Key* で、残りはプログラムが加えます（[ショートカット](1)）。"
 
 #: docs/c/keys.md
 msgid "Written field by field, the same request is:"
-msgstr ""
+msgstr "フィールドごとに書くと、同じリクエストは次のとおりです。"
 
 #: docs/c/keys.md
 msgid "That form reaches every attribute and every field; the shortcut only saves the lines every key needs."
-msgstr ""
+msgstr "この形では、すべての属性とフィールドを使えます。ショートカットは、どの鍵にも必要な行を省くだけです。"
 
 #: docs/c/keys.md
 msgid "**Activate.** A new key is *Pre-Active*; from *Active* on it can be used."
-msgstr ""
+msgstr "**アクティブ化する。** 新しい鍵は *Pre-Active* です。*Active* になると使えます。"
 
 #: docs/c/keys.md
 msgid "**Rotate.** *Re-key* makes a new key with the same attributes that replaces this one. The server links the two, so the old one can still decrypt old data."
-msgstr ""
+msgstr "**ローテーションする。** *Re-key* は、この鍵を置き換える、同じ属性の新しい鍵を作ります。サーバーが 2 つをリンクするので、古い鍵で古いデータを引き続き復号できます。"
 
 #: docs/c/keys.md
 msgid "Cosmian KMS 5.30.0 then refuses a *Get* of the old key, Deactivated by the Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity; *Export* (`kmip_export`) gives the key ([D17](1))."
-msgstr ""
+msgstr "その後、Cosmian KMS 5.30.0 は、Re-key で Deactivated になった古い鍵の *Get* を拒否します: *Permission Denied*、`DENIED`。理由は、クライアントの身元ではなくサーバーのポリシーです。*Export*（`kmip_export`）なら鍵を取得できます（[D17](1)）。"
 
 #: docs/c/keys.md
 msgid "**Retire.** KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57). So an Active key is revoked first, and revoking says why. The library does not check the state; the server does, and a server may not enforce the rule. Cosmian KMS 5.30.0:"
-msgstr ""
+msgstr "**廃止する。** KMIP がオブジェクトを破棄するのは、Pre-Active または Deactivated の状態だけで（KMIP 2.1 §6.1.15）、Compromised のものは Destroyed Compromised になります（状態モデル、§4.57）。そのため、Active の鍵は先に失効させ、失効ではその理由を示します。ライブラリは状態を検査しません。検査するのはサーバーで、サーバーがこの規則を強制しないこともあります。Cosmian KMS 5.30.0:"
 
 #: docs/c/keys.md
 msgid "The *Revocation Reason* is an [item](1) that `kmip_item_revocation_reason` makes from its code and message ([structures from named fields](2))."
-msgstr ""
+msgstr "*Revocation Reason* は、`kmip_item_revocation_reason` がコードとメッセージから作る[アイテム](1)です（[名前付きフィールドからの構造体](2)）。"
 
 #: docs/c/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`kmip_deactivate`), which 2.0 and 2.1 do not have. `kmip_retire` sends the one that is due in the version of the connection."
@@ -3295,241 +3295,239 @@ msgstr "**KMIP 3.0 では、理由が何であっても、*Revoke* は常にオ�
 
 #: docs/c/keys.md
 msgid "`kmip_retire` does the right thing for each state: it reads the object's *State* (*Get Attributes*), revokes the object only if it is Active, and then destroys it. It is a convenience of this library over those standard operations, not an operation of KMIP: three requests, each in a message of its own (two if `state` gives the state the program knows, `KMIP_STATE_*`; 0 reads it). The first that fails ends the call with its error. Rust's `client.retire(id, reason)`."
-msgstr ""
+msgstr "`kmip_retire` は、それぞれの状態で正しいことを行います。オブジェクトの *State* を読み取り（*Get Attributes*）、Active の場合だけオブジェクトを失効させ、その後に破棄します。KMIP の操作ではなく、それらの標準の操作の上に作った、このライブラリの便利な機能です。3 つのリクエストを、それぞれ別のメッセージで送ります（`state` でプログラムが知っている状態 `KMIP_STATE_*` を渡すと 2 つ。0 では読み取ります）。最初に失敗したもののエラーで、呼び出しは終わります。Rust の `client.retire(id, reason)` です。"
 
 #: docs/c/keys.md
 msgid "The same with the two operations it is made of, for a key known to be Active:"
-msgstr ""
+msgstr "Active であると分かっている鍵について、その元になる 2 つの操作で行う同じこと:"
 
 #: docs/c/keys.md
 msgid "With `KMIP_REVOCATION_REASON_CODE_KEY_COMPROMISE` the key becomes *Compromised* instead of *Deactivated*, and `compromise_occurrence_date` of the request says since when."
-msgstr ""
+msgstr "`KMIP_REVOCATION_REASON_CODE_KEY_COMPROMISE` では、鍵は *Deactivated* ではなく *Compromised* になり、リクエストの `compromise_occurrence_date` がいつからかを示します。"
 
 #: docs/c/keys.md
 msgid "A key pair is two objects. Each gets its own usage mask; what both share goes in the common attributes. `kmip_create_key_pair_request_set_algorithm` puts the algorithm and the length in the common attributes, as Rust's `client.create_key_pair(algorithm, length)` does. The whole program is [`sign.c`](1)."
-msgstr ""
+msgstr "鍵ペアは 2 つのオブジェクトです。それぞれに独自の用途マスクがあり、両方が共有するものは共通の属性に入れます。`kmip_create_key_pair_request_set_algorithm` は、Rust の `client.create_key_pair(algorithm, length)` と同じように、アルゴリズムと長さを共通の属性に入れます。完全なプログラムは [`sign.c`](1) です。"
 
 #: docs/c/keys.md
 msgid "Other kinds of key are the same functions with other arguments. An elliptic curve pair names its curve in *Cryptographic Domain Parameters*, an attribute of both keys; a symmetric key of another algorithm is `kmip_create_request_set_symmetric_key` (Rust's `create_symmetric_key(algorithm, length)`):"
-msgstr ""
+msgstr "ほかの種類の鍵は、同じ関数で引数を変えたものです。楕円曲線の鍵ペアは、両方の鍵の属性である *Cryptographic Domain Parameters* で曲線を指定します。別のアルゴリズムの対称鍵は `kmip_create_request_set_symmetric_key` です（Rust の `create_symmetric_key(algorithm, length)`）。"
 
 #: docs/c/keys.md
 msgid "Anything else is `object_type` of a `kmip_create_request` and every attribute by its tag (`kmip_attributes_add_*`), as in the request written field by field above. *Re-key Key Pair*, *Derive Key*, *Create Split Key* and *Join Split Key* have the same shape ([the other operations](1))."
-msgstr ""
+msgstr "ほかはすべて、上のフィールドごとに書いたリクエストのように、`kmip_create_request` の `object_type` と、タグごとの属性（`kmip_attributes_add_*`）です。*Re-key Key Pair*、*Derive Key*、*Create Split Key*、*Join Split Key* も同じ形です（[ほかの操作](1)）。"
 
 #: docs/c/keys.md
 msgid "How a list of attributes is built and read is in [how KMIP looks in C](1). These are the operations that use them."
-msgstr ""
+msgstr "属性のリストの組み立て方と読み取り方は、[C での KMIP の表し方](1)にあります。それを使う操作は、次のとおりです。"
 
 #: docs/c/keys.md
 msgid "**Read.** Ask for the attributes wanted, by tag; without any, the server returns all of them. An *Attribute Reference* is an item: an Enumeration whose value is the tag of the attribute, which `kmip_item_attribute_reference` makes (Rust's `.attribute(Tag::State)`)."
-msgstr ""
+msgstr "**読み取る。** 必要な属性をタグで求めます。何も指定しなければ、サーバーはすべてを返します。*Attribute Reference* はアイテムです: 値が属性のタグである Enumeration で、`kmip_item_attribute_reference` が作ります（Rust の `.attribute(Tag::State)`）。"
 
 #: docs/c/keys.md
 msgid "`kmip_get_attribute_list` returns only which attributes the object has, as *Attribute References*."
-msgstr ""
+msgstr "`kmip_get_attribute_list` は、オブジェクトがどの属性を持つかだけを、*Attribute Reference* として返します。"
 
 #: docs/c/keys.md
 msgid "**Links.** A link to another object is a *Link* attribute in KMIP 2.0 and 2.1, with a *Link Type*; KMIP 3.0 has an attribute for each kind of link instead (*Replacement Object Link*...). `kmip_link_tag(link_type, version)` is the tag the link is in a version: what to ask for and to look for. `kmip_item_link` makes the attribute of a link for a version, and `kmip_item_link_type` and `kmip_item_copy_linked_object` read one in either form:"
-msgstr ""
+msgstr "**リンク。** 別のオブジェクトへのリンクは、KMIP 2.0 と 2.1 では *Link Type* を持つ *Link* 属性です。KMIP 3.0 には、代わりに、リンクの種類ごとの属性があります（*Replacement Object Link* など）。`kmip_link_tag(link_type, version)` は、あるバージョンでリンクが属するタグで、何を求め、何を探すかを示します。`kmip_item_link` は、あるバージョンのリンクの属性を作り、`kmip_item_link_type` と `kmip_item_copy_linked_object` は、どちらの形も読み取ります。"
 
 #: docs/c/keys.md
 msgid "To add a link, `kmip_attributes_add_item(attributes, kmip_item_link(type, id, version))`."
-msgstr ""
+msgstr "リンクを追加するには、`kmip_attributes_add_item(attributes, kmip_item_link(type, id, version))` を使います。"
 
 #: docs/c/keys.md
 msgid "**Change.** Each of these takes the attribute as one item:"
-msgstr ""
+msgstr "**変更する。** これらはそれぞれ、属性を 1 つのアイテムとして受け取ります。"
 
 #: docs/c/keys.md
 msgid "*Add Attribute*: one more value"
-msgstr ""
+msgstr "*Add Attribute*: 値をもう 1 つ"
 
 #: docs/c/keys.md
 msgid "*Set Attribute*: the one value of an attribute, whether or not it had one"
-msgstr ""
+msgstr "*Set Attribute*: 前に値があったかどうかにかかわらず、属性のただ 1 つの値"
 
 #: docs/c/keys.md
 msgid "*Modify Attribute*: change one value of an attribute that has several"
-msgstr ""
+msgstr "*Modify Attribute*: 複数の値を持つ属性の、1 つの値を変える"
 
 #: docs/c/keys.md
 msgid "`current_attribute` (which value), `new_attribute`"
-msgstr ""
+msgstr "`current_attribute`（どの値か）、`new_attribute`"
 
 #: docs/c/keys.md
 msgid "`current_attribute` (that value), or `attribute_reference` (every value)"
-msgstr ""
+msgstr "`current_attribute`（その値）、または `attribute_reference`（すべての値）"
 
 #: docs/c/keys.md
 msgid "*Adjust Attribute*: change a number or a mask relative to what it is"
-msgstr ""
+msgstr "*Adjust Attribute*: 数値またはマスクを、今の値を基準に変える"
 
 #: docs/c/keys.md
 msgid "See the header"
-msgstr ""
+msgstr "ヘッダーを参照"
 
 #: docs/c/keys.md
 msgid "A *Name* is not a plain text: `kmip_item_name(\"payments-old\")` makes the item, a structure of `KMIP_TAG_NAME_VALUE` and `KMIP_TAG_NAME_TYPE` in KMIP 2.x and a Text String in 3.0, sent in the form of the connection's version. A *Rotate Name* has the same two forms: an item of either one is sent in the form of the connection's version (from 1.4.0 on; before, it had to be written in that form). *Delete Attribute* of every value of an attribute takes `kmip_item_attribute_reference(tag)` as its `attribute_reference`."
-msgstr ""
+msgstr "*Name* は普通のテキストではありません。`kmip_item_name(\"payments-old\")` が作るアイテムは、KMIP 2.x では `KMIP_TAG_NAME_VALUE` と `KMIP_TAG_NAME_TYPE` の構造体、3.0 では Text String で、接続のバージョンの形で送信されます。*Rotate Name* にも同じ 2 つの形があり、どちらのアイテムも、接続のバージョンの形で送信されます（1.4.0 以降。それより前は、その形で書かなければなりませんでした）。属性のすべての値の *Delete Attribute* には、`attribute_reference` として `kmip_item_attribute_reference(tag)` を渡します。"
 
 #: docs/c/keys.md
 msgid "A program usually keeps the name of a key, not the identifier the server chose. *Locate* takes the attributes the objects wanted have, and returns their identifiers."
-msgstr ""
+msgstr "プログラムは普通、サーバーが選んだ識別子ではなく、鍵の名前を保持します。*Locate* は、探しているオブジェクトの属性を受け取り、その識別子を返します。"
 
 #: docs/c/keys.md
 msgid "No object found is not an error: the list is empty. `maximum_items` and `offset_items` page through many results ([an optional number is a pointer](1))."
-msgstr ""
+msgstr "オブジェクトが見つからないことは、エラーではありません。リストが空になります。`maximum_items` と `offset_items` で、多数の結果をページに分けられます（[任意の数値はポインターです](1)）。"
 
 #: docs/c/keys.md
 msgid "The whole program for this section is [`wrap_export.c`](1)."
-msgstr ""
+msgstr "この節の完全なプログラムは [`wrap_export.c`](1) です。"
 
 #: docs/c/keys.md
-#, fuzzy
-#| msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should be neither."
 msgid "**Out, in the clear.** *Get* returns the object as an item: a *Symmetric Key* with a *Key Block* inside. `kmip_object_key_bytes` gives the bytes of the key in any format whose *Key Material* is bytes (Raw, PKCS #8, X.509, PKCS #1...), the one the server sent. A server lets a key out like this only if it is extractable and not sensitive; many keys should never be let out."
-msgstr "**平文での取り出し。** *Get* はオブジェクトを返します。サーバーが鍵を外に出すのは、鍵が抽出可能で、かつ機密でない場合だけです。多くの鍵は、抽出可能にも、機密でない状態にもするべきではありません。"
+msgstr "**平文での取り出し。** *Get* は、オブジェクトをアイテムとして返します: 中に *Key Block* を持つ *Symmetric Key*。`kmip_object_key_bytes` は、サーバーが送った、*Key Material* がバイト列であるどの形式（Raw、PKCS #8、X.509、PKCS #1 など）でも、鍵のバイト列を返します。サーバーがこのように鍵を外に出すのは、鍵が抽出可能で、かつ機密でない場合だけです。多くの鍵は、決して外に出すべきではありません。"
 
 #: docs/c/keys.md
 msgid "`key_format_type` of the request asks for a format (`KMIP_KEY_FORMAT_TYPE_RAW`, `KMIP_KEY_FORMAT_TYPE_PKCS_8`...). `kmip_export` takes the same fields and also returns the attributes of the object."
-msgstr ""
+msgstr "リクエストの `key_format_type` で形式を求めます（`KMIP_KEY_FORMAT_TYPE_RAW`、`KMIP_KEY_FORMAT_TYPE_PKCS_8` など）。`kmip_export` は、同じフィールドを受け取り、オブジェクトの属性も返します。"
 
 #: docs/c/keys.md
 msgid "**Out, wrapped.** The key leaves the server encrypted with another key of the server. How is said in a *Key Wrapping Specification*, built as an item:"
-msgstr ""
+msgstr "**ラップした取り出し。** 鍵は、サーバーの別の鍵で暗号化されて、サーバーの外に出ます。方法は、アイテムとして組み立てる *Key Wrapping Specification* で指定します。"
 
 #: docs/c/keys.md
 msgid "`kmip_object_key_bytes` fails, with `KMIP_STATUS_INVALID_ARGUMENT`, on an object that has no key in bytes, and its message says why and its hint what to read instead: a wrapped key (its bytes are not the key), a key in a transparent format (its *Key Material* is a structure of fields: ask *Get* for Raw or PKCS #8), and a Certificate, a Certificate Request or an Opaque Object, which hold no key: their bytes are their *Certificate Value*, *Certificate Request Value* or *Opaque Data Value* (`kmip_item_get_bytes(kmip_item_child(object, KMIP_TAG_CERTIFICATE_VALUE))`)."
-msgstr ""
+msgstr "`kmip_object_key_bytes` は、バイト列の鍵を持たないオブジェクトでは `KMIP_STATUS_INVALID_ARGUMENT` で失敗し、メッセージがその理由を、ヒントが代わりに何を読み取るべきかを示します: ラップされた鍵（そのバイト列は鍵ではありません）、Transparent 形式の鍵（*Key Material* がフィールドの構造体です。*Get* で Raw または PKCS #8 を求めてください）、鍵を持たない Certificate、Certificate Request、Opaque Object。最後の 3 つのバイト列は、*Certificate Value*、*Certificate Request Value*、*Opaque Data Value* です（`kmip_item_get_bytes(kmip_item_child(object, KMIP_TAG_CERTIFICATE_VALUE))`）。"
 
 #: docs/c/keys.md
 msgid "**In.** *Register* stores an object the program has. The object is an item, built the way *Get* returns it: a *Key Block* around the bytes, and the object around the block ([structures from named fields](1); `kmip_item_private_key`, `kmip_item_public_key`, `kmip_item_secret_data` and `kmip_item_certificate` make the other objects):"
-msgstr ""
+msgstr "**取り込み。** *Register* は、プログラムが持っているオブジェクトを保管します。オブジェクトはアイテムで、*Get* が返すのと同じように組み立てます: バイト列を中に持つ *Key Block* と、それを中に持つオブジェクト（[名前付きフィールドからの構造体](1)。ほかのオブジェクトは `kmip_item_private_key`、`kmip_item_public_key`、`kmip_item_secret_data`、`kmip_item_certificate` が作ります）。"
 
 #: docs/c/keys.md
 msgid "`kmip_import` is its counterpart for an object that keeps the identifier and attributes it had in another server."
-msgstr ""
+msgstr "`kmip_import` は、別のサーバーで持っていた識別子と属性を保つオブジェクトのための、対応するものです。"
 
 #: docs/c/keys.md
 msgid "If the secret cannot be read the function gives null, and the program should end there: do not go on with an empty password. `config_secret_free` clears the text before it frees it: call it as soon as the program has used the secret. For a new value, restart the program. [`config_secret.c`](1) uses it."
-msgstr ""
+msgstr "シークレットを読み取れなければ、関数は null を返し、プログラムはそこで終わるべきです。空のパスワードで続けないでください。`config_secret_free` は、解放する前にテキストを消去します。プログラムがシークレットを使ったら、すぐに呼び出してください。新しい値を使うには、プログラムを再起動してください。[`config_secret.c`](1) が使っています。"
 
 #: docs/c/keys.md
 msgid "The whole program is [`certificate.c`](1). *Certify* has the server issue an X.509 certificate for a public key it holds. The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*."
-msgstr ""
+msgstr "完全なプログラムは [`certificate.c`](1) です。*Certify* は、サーバーが保管する公開鍵の X.509 証明書を、サーバーに発行させます。リクエストは認証局を指定せず、その場合にどれが署名するかを、KMIP はサーバーに任せています。Cosmian KMS 5.30.0 は、同じ鍵ペアの秘密鍵で署名します（自己署名）。その鍵を *Certificate Sign* 付きで作ったのは、そのためです。"
 
 #: docs/c/keys.md
 msgid "How the subject is said changed between KMIP versions, and servers differ: Cosmian KMS 5.30.0 reads it only from a structure of its own, which the example sends when told the server is that product ([vendors](1))."
-msgstr ""
+msgstr "主体者の指定方法は KMIP のバージョンによって変わり、サーバーによっても異なります。Cosmian KMS 5.30.0 は、独自の構造体からだけ読み取ります。サンプルは、サーバーがその製品であると指定されると、それを送ります（[ベンダー](1)）。"
 
 #: docs/c/keys.md
 msgid "A certificate the program already has is stored with *Register*: the object is `kmip_item_certificate(KMIP_CERTIFICATE_TYPE_X_509, der, len)`, and `kmip_register_request_set_object` sets `object_type` to `KMIP_OBJECT_TYPE_CERTIFICATE` from it."
-msgstr ""
+msgstr "プログラムがすでに持っている証明書は、*Register* で保管します。オブジェクトは `kmip_item_certificate(KMIP_CERTIFICATE_TYPE_X_509, der, len)` で、`kmip_register_request_set_object` が、それから `object_type` を `KMIP_OBJECT_TYPE_CERTIFICATE` に設定します。"
 
 #: docs/c/keys.md
 msgid "The other operations on objects"
-msgstr ""
+msgstr "オブジェクトに対するほかの操作"
 
 #: docs/c/keys.md
 msgid "Each is a function with its two structures, used the same way; the [list of operations](1) has them all, and the header says what each field is."
-msgstr ""
+msgstr "それぞれ、2 つの構造体を持つ関数で、使い方は同じです。[操作の一覧](1)にすべてがあり、それぞれのフィールドが何かはヘッダーにあります。"
 
 #: docs/c/keys.md
 msgid "Make a key from another key or a secret"
-msgstr ""
+msgstr "別の鍵またはシークレットから鍵を作る"
 
 #: docs/c/keys.md
 msgid "Replace a key pair, or a certificate"
-msgstr ""
+msgstr "鍵ペアまたは証明書を置き換える"
 
 #: docs/c/keys.md
 msgid "Split a key into parts, and join them"
-msgstr ""
+msgstr "鍵を部分に分割し、結合する"
 
 #: docs/c/keys.md
 msgid "Move an object to and from the server's archive"
-msgstr ""
+msgstr "オブジェクトをサーバーのアーカイブに移し、戻す"
 
 #: docs/c/keys.md
 msgid "Ask whether an object may be used, or for how long"
-msgstr ""
+msgstr "オブジェクトを使ってよいか、どれだけの間使ってよいかを尋ねる"
 
 #: docs/c/keys.md
 msgid "Validate a chain of certificates"
-msgstr ""
+msgstr "証明書のチェーンを検証する"
 
 #: docs/c/keys.md
 msgid "*Deactivate* and *Obliterate*, which KMIP 3.0 adds"
-msgstr ""
+msgstr "KMIP 3.0 が加える *Deactivate* と *Obliterate*"
 
 #: docs/c/cryptography.md
 msgid "Part of the [C guide](1). The program sends data and gets the result back; the key never leaves the server."
-msgstr ""
+msgstr "[C のガイド](1)の一部です。プログラムはデータを送り、結果を受け取ります。鍵がサーバーの外に出ることは決してありません。"
 
 #: docs/c/cryptography.md
 msgid "Every operation on this page is a request to the server: the library only sends it and reads the answer. To encrypt in the program with a key that the server protects, see [envelope encryption](1). Which algorithms and modes exist is the server's to say ([what the server supports](2))."
-msgstr ""
+msgstr "このページのすべての操作は、サーバーへのリクエストです。ライブラリは、それを送信し、レスポンスを読み取るだけです。サーバーが保護する鍵を使ってプログラムの中で暗号化するには、[エンベロープ暗号化](1)を参照してください。どのアルゴリズムとモードがあるかは、サーバーが示します（[サーバーが対応しているもの](2)）。"
 
 #: docs/c/cryptography.md
 msgid "In the fragments, `client` is a connection, `error` a `kmip_error *` that starts null, and `key`, `private_key` and `public_key` identifiers of objects that are active ([the life of a key](1)). Every fragment is compiled by the tests; the programs they come from were run against a real server ([which, and when](2)). The test server of the repository is no stand-in here: its *Encrypt* and *Decrypt* are the same XOR of the data with the key's bytes, which ignores the *Cryptographic Parameters* and returns no IV or tag (enough for the tests to see a round trip), and it has none of the other operations of this page ([what it does](3))."
-msgstr ""
+msgstr "断片では、`client` は接続、`error` は null から始まる `kmip_error *`、`key`、`private_key`、`public_key` は、アクティブなオブジェクトの識別子です（[鍵のライフサイクル](1)）。すべての断片は、テストがコンパイルします。元になったプログラムは、実際のサーバーに対して実行しました（[どれに、いつ](2)）。ここでは、リポジトリのテストサーバーは代わりになりません。その *Encrypt* と *Decrypt* は、どちらもデータと鍵のバイト列との同じ XOR で、*Cryptographic Parameters* を無視し、IV もタグも返しません（テストが往復を確認するには十分です）。このページのほかの操作はありません（[何を行うか](3)）。"
 
 #: docs/c/cryptography.md
 msgid "The whole program is [`encrypt.c`](1). How to encrypt is said in *Cryptographic Parameters*, an [item](2) that `kmip_item_cryptographic_parameters` makes from named fields ([structures from named fields](3)); without it, the server uses what the key's own attributes say."
-msgstr ""
+msgstr "完全なプログラムは [`encrypt.c`](1) です。暗号化の方法は、`kmip_item_cryptographic_parameters` が名前付きフィールドから作る[アイテム](2)、*Cryptographic Parameters* で指定します（[名前付きフィールドからの構造体](3)）。なければ、サーバーは、鍵自身の属性が示すものを使います。"
 
 #: docs/c/cryptography.md
 msgid "The data of a request"
-msgstr ""
+msgstr "リクエストのデータ"
 
 #: docs/c/cryptography.md
 msgid "A `kmip_data`: a pointer and a length. The request only points to it ([data](1))."
-msgstr ""
+msgstr "`kmip_data`: ポインターと長さ。リクエストは、それを指すだけです（[データ](1)）。"
 
 #: docs/c/cryptography.md
 msgid "The data of a response"
-msgstr ""
+msgstr "レスポンスのデータ"
 
 #: docs/c/cryptography.md
 msgid "A `kmip_bytes` that points into the response. A response's bytes can be given to the next request as they are, as above, while the response lives."
-msgstr ""
+msgstr "レスポンスの中を指す `kmip_bytes`。レスポンスが存在する間は、上のように、レスポンスのバイト列をそのまま次のリクエストに渡せます。"
 
 #: docs/c/cryptography.md
 msgid "A field the server did not return"
-msgstr ""
+msgstr "サーバーが返さなかったフィールド"
 
 #: docs/c/cryptography.md
 msgid "Its `.data` is null: check before using an IV or a tag."
-msgstr ""
+msgstr "`.data` が null です。IV またはタグを使う前に確認してください。"
 
 #: docs/c/cryptography.md
 msgid "The IV"
-msgstr ""
+msgstr "The IV"
 
 #: docs/c/cryptography.md
 msgid "`random_iv` asks the server to make it, and the response has it. Without that, and without `iv_counter_nonce` in the request, some servers choose one and others refuse (Utimaco ESKM 8.54.9 does)."
-msgstr ""
+msgstr "`random_iv` は、サーバーに IV を作らせ、レスポンスに IV が入ります。それがなく、リクエストに `iv_counter_nonce` もなければ、サーバーによって、自分で選ぶものも、拒否するものもあります（Utimaco ESKM 8.54.9 は拒否します）。"
 
 #: docs/c/cryptography.md
 msgid "Decrypting with other additional data, or a changed ciphertext"
-msgstr ""
+msgstr "別の追加データ、または変更された暗号文での復号"
 
 #: docs/c/cryptography.md
 msgid "The server refuses: `KMIP_STATUS_SERVER`. It is how tampering shows."
-msgstr ""
+msgstr "サーバーが拒否します: `KMIP_STATUS_SERVER`。改ざんは、これで分かります。"
 
 #: docs/c/cryptography.md
 msgid "Needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT` and `_DECRYPT` in its usage mask, and to be active."
-msgstr ""
+msgstr "用途マスクに `KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT` と `_DECRYPT` が必要で、アクティブでなければなりません。"
 
 #: docs/c/cryptography.md
 msgid "Both the plaintext and the ciphertext of a response are erased when the response is freed: the library cannot tell which of the two a *Data* field holds."
-msgstr ""
+msgstr "レスポンスの平文と暗号文は、どちらも、レスポンスを解放するときに消去されます。*Data* フィールドが 2 つのうちどちらを持つかを、ライブラリは区別できないためです。"
 
 #: docs/c/cryptography.md
 msgid "The whole program is [`sign.c`](1)."
-msgstr ""
+msgstr "完全なプログラムは [`sign.c`](1) です。"
 
 #: docs/c/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `kmip_signing_key` says them by itself ([keys of the platform](1))."
@@ -3537,427 +3535,427 @@ msgstr "パディングだけでなく、マスク、そのハッシュ、ソル
 
 #: docs/c/cryptography.md
 msgid "A signature that does not match is **not an error**: the call succeeds and `validity_indicator` is `KMIP_VALIDITY_INDICATOR_INVALID`. Check it. The private key needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN` and the public key `KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY` ([a key pair](1)). The public key can also be fetched with `kmip_get` and used locally."
-msgstr ""
+msgstr "一致しない署名は **エラーではありません**。呼び出しは成功し、`validity_indicator` が `KMIP_VALIDITY_INDICATOR_INVALID` になります。確認してください。秘密鍵には `KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN` が、公開鍵には `KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY` が必要です（[鍵ペア](1)）。公開鍵は、`kmip_get` で取得して手元で使うこともできます。"
 
 #: docs/c/cryptography.md
 msgid "`kmip_rng_seed` gives the server's generator more to work with. KMIP 3.0 adds key encapsulation: `kmip_encapsulate` and `kmip_decapsulate`."
-msgstr ""
+msgstr "`kmip_rng_seed` は、サーバーの乱数生成器に、さらに材料を与えます。KMIP 3.0 では、鍵カプセル化が加わります: `kmip_encapsulate` と `kmip_decapsulate`。"
 
 #: docs/c/cryptography.md
 msgid "Data that does not fit in one message, or that arrives in parts, is sent in several requests that the server joins. The first says so; each answer carries a *Correlation Value* that the next request gives back. The two indicators are optional Booleans, so they are pointers ([the fields](1)):"
-msgstr ""
+msgstr "1 つのメッセージに収まらないデータや、分割されて届くデータは、複数のリクエストで送り、サーバーがつなぎ合わせます。最初のリクエストでそのことを伝えます。各レスポンスには *Correlation Value* があり、次のリクエストがそれを返します。2 つの指標は任意の Boolean なので、ポインターです（[フィールド](1)）。"
 
 #: docs/c/cryptography.md
 msgid "**Keep the IV and the tag too**, if the mode has them, as AES-GCM does: without them the data cannot be decrypted. An IV that the server chose comes in the `iv_counter_nonce` of an answer, and the tag in the `authenticated_encryption_tag` of the last one. The whole loop, with both, is in [Encrypt](1)."
-msgstr ""
+msgstr "AES-GCM のように、モードに IV とタグがあれば、**それらも保存してください**。なければ、データを復号できません。サーバーが選んだ IV はレスポンスの `iv_counter_nonce` に、タグは最後のレスポンスの `authenticated_encryption_tag` に入ります。両方を扱うループの全体は [Encrypt](1) にあります。"
 
 #: docs/c/cryptography.md
 msgid "A request in the middle has the correlation value and neither indicator. *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and *Hash* have the same three fields. Not every server streams: a *Query* with `KMIP_QUERY_FUNCTION_QUERY_CAPABILITIES` answers, in `capability_information`, whether it does. The largest message the library reads is a setting, 16 MiB by default ([options](1))."
-msgstr ""
+msgstr "途中のリクエストには相関値があり、どちらの指標もありません。*Decrypt*、*Sign*、*Signature Verify*、*MAC*、*MAC Verify*、*Hash* にも、同じ 3 つのフィールドがあります。すべてのサーバーがストリームに対応しているわけではありません。`KMIP_QUERY_FUNCTION_QUERY_CAPABILITIES` を指定した *Query* は、対応しているかどうかを `capability_information` で返します。ライブラリが読み取る最大のメッセージは設定で、デフォルトは 16 MiB です（[オプション](1)）。"
 
 #: docs/c/cryptography.md
 msgid "In a batch, the data of a request can be what an earlier request of the same batch produced, without the program sending it again: a `kmip_data` whose kind is `KMIP_DATA_OUTPUT_OF` ([data](1), [batches](2)). To keep that output on the server too, mark the earlier request ephemeral ([batches](3))."
-msgstr ""
+msgstr "バッチでは、リクエストのデータを、同じバッチの前のリクエストが生成したものにできます。プログラムがもう一度送る必要はありません。種類が `KMIP_DATA_OUTPUT_OF` の `kmip_data` です（[データ](1)、[バッチ](2)）。その出力もサーバーに留めるには、前のリクエストに ephemeral の印を付けます（[バッチ](3)）。"
 
 #: docs/c/errors.md
 msgid "Errors and statuses"
-msgstr ""
+msgstr "エラーとステータス"
 
 #: docs/c/errors.md
 msgid "Part of the [C guide](1). Every function that can fail returns a `kmip_status`: 0, `KMIP_STATUS_OK`, when it worked, and otherwise the kind of failure. The details are in a `kmip_error`, which the function gives through its last argument."
-msgstr ""
+msgstr "[C のガイド](1)の一部です。失敗することのあるすべての関数が `kmip_status` を返します。成功した場合は 0、`KMIP_STATUS_OK` で、ほかの場合は失敗の種類です。詳細は、関数が最後の引数を通して渡す `kmip_error` にあります。"
 
 #: docs/c/errors.md
 msgid "Three rules:"
-msgstr ""
+msgstr "3 つの規則:"
 
 #: docs/c/errors.md
 msgid "**The status is the answer to \"did it work\".** The error only adds detail. A program that wants none passes null as the last argument."
-msgstr ""
+msgstr "**「成功したか」の答えは、ステータスです。** エラーは詳細を加えるだけです。必要としないプログラムは、最後の引数に null を渡します。"
 
 #: docs/c/errors.md
 msgid "**On failure nothing else is written.** The response is as it was before the call, so freeing it is harmless and reading it is a mistake."
-msgstr ""
+msgstr "**失敗した場合、ほかには何も書き込まれません。** レスポンスは呼び出しの前のままなので、解放しても害はなく、読み取ることは間違いです。"
 
 #: docs/c/errors.md
 msgid "**The error is the caller's**, to free with `kmip_error_free`. Set the pointer to null before using it again: a second failure overwrites the pointer without freeing what it pointed to ([memory](1))."
-msgstr ""
+msgstr "**エラーは呼び出し元のもの** で、`kmip_error_free` で解放します。再び使う前に、ポインターを null にしてください。2 回目の失敗は、ポインターが指していたものを解放せずに、ポインターを上書きします（[メモリ](1)）。"
 
 #: docs/c/errors.md
 msgid "Every status"
-msgstr ""
+msgstr "すべてのステータス"
 
 #: docs/c/errors.md
 msgid "The numbers 1 to 15 are the kinds of error of the library, the same in every language ([error kinds](1) says what to do about each). 100, 101 and 102 are the header's own."
-msgstr ""
+msgstr "1 から 15 の番号は、すべての言語で同じ、ライブラリのエラーの種類です（それぞれでするべきことは[エラーの種類](1)にあります）。100、101、102 は、ヘッダー独自のものです。"
 
 #: docs/c/errors.md
 msgid "The call worked."
-msgstr ""
+msgstr "呼び出しは成功しました。"
 
 #: docs/c/errors.md
 msgid "A setting cannot be used: a certificate or key that cannot be read, a cipher list that is refused, a host that is not a name or an address alone (`kms.example.com:5696`). From an [envelope](1): a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write."
-msgstr ""
+msgstr "設定を使えません: 読み取れない証明書または鍵、拒否された暗号のリスト、名前またはアドレスだけではないホスト（`kms.example.com:5696`）。[エンベロープ](1)からのもの: 範囲外の設定、受け入れない KMS の鍵、読み書きできないファイルまたはストリーム。"
 
 #: docs/c/errors.md
 msgid "No, but for `kmip_signing_key_sign` and `kmip_jws_key_sign` when the signature cannot be checked here, or the server gave something that is not a public key: the server was asked, and may have signed. `kmip_error_nothing_was_sent` says true there too."
-msgstr ""
+msgstr "いいえ。ただし、`kmip_signing_key_sign` と `kmip_jws_key_sign` で、署名をここで検証できないか、サーバーが公開鍵ではないものを返した場合は例外です。サーバーにはリクエストが届いていて、署名した可能性があります。その場合も `kmip_error_nothing_was_sent` は true になります。"
 
 #: docs/c/errors.md
 msgid "The connection could not be opened, or was lost."
-msgstr ""
+msgstr "接続を開けなかったか、失われました。"
 
 #: docs/c/errors.md
 msgid "The server did not answer in the time allowed (`timeout_ms` for each read and write, `exchange_timeout_ms` for a whole exchange). From `kmip_listener_accept`: no server connected in the accept timeout (`accept_timeout_ms`, 5 minutes by default); the listener is still usable, accept again."
-msgstr ""
+msgstr "サーバーが、許された時間内に応答しませんでした（それぞれの読み取りと書き込みは `timeout_ms`、やり取り全体は `exchange_timeout_ms`）。`kmip_listener_accept` からの場合: 受け入れのタイムアウト（`accept_timeout_ms`、デフォルトは 5 分）の間に、どのサーバーも接続しませんでした。リスナーはまだ使えます。もう一度受け入れてください。"
 
 #: docs/c/errors.md
 msgid "Perhaps (nothing, from `kmip_listener_accept`, or if it was the connection or its TLS handshake that took too long: `kmip_error_nothing_was_sent`)."
-msgstr ""
+msgstr "可能性あり（`kmip_listener_accept` からの場合、または時間がかかりすぎたのが接続か TLS ハンドシェイクだった場合は、何も送信されていません: `kmip_error_nothing_was_sent`）。"
 
 #: docs/c/errors.md
 msgid "What the server answered is not a valid KMIP response: not valid TTLV, not KMIP in the connection's JSON or XML (a name KMIP does not define, an answer in another KMIP version), or a field the version does not have; or it is about another object than the one the request named (`identifier_check`, [options](1))."
-msgstr ""
+msgstr "サーバーの応答が、有効な KMIP のレスポンスではありません: 有効な TTLV ではない、接続の JSON または XML の KMIP ではない（KMIP が定めない名前、別の KMIP バージョンのレスポンス）、バージョンにないフィールドがある。または、リクエストが示したものとは別のオブジェクトについてのものです（`identifier_check`、[オプション](1)）。"
 
 #: docs/c/errors.md
 msgid "The server refused or failed. The error has its *Result Status*, *Result Reason* and *Result Message*."
-msgstr ""
+msgstr "サーバーが拒否したか、失敗しました。エラーに、その *Result Status*、*Result Reason*、*Result Message* があります。"
 
 #: docs/c/errors.md
 msgid "The server is doing it asynchronously. Not a failure ([batches](1))."
-msgstr ""
+msgstr "サーバーが非同期で行っています。失敗ではありません（[バッチ](1)）。"
 
 #: docs/c/errors.md
 msgid "Every connection of the pool was in use for as long as `pool_wait_ms` says."
-msgstr ""
+msgstr "`pool_wait_ms` が示す時間の間、プールのすべての接続が使われていました。"
 
 #: docs/c/errors.md
 msgid "The HTTPS request was not answered with a KMIP message."
-msgstr ""
+msgstr "HTTPS リクエストへの応答が、KMIP メッセージではありませんでした。"
 
 #: docs/c/errors.md
 msgid "`kmip_listener_accept` on a listener that was closed (`kmip_listener_close`, or `kmip_listener_free` from another thread), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "閉じられたリスナー（`kmip_listener_close`、または別のスレッドからの `kmip_listener_free`）での `kmip_listener_accept`。待つ前か、待っている間に閉じられました。失敗ではなく、受け入れの終わりです。"
 
 #: docs/c/errors.md
 msgid "The request hook (`kmip_options.request_hook`) refused the request (`kmip_verdict_refuse`), or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "リクエストフック（`kmip_options.request_hook`）が、リクエストを拒否したか（`kmip_verdict_refuse`）、プログラムが書いたものを変えるリクエストを返しました。理由はメッセージにあります（[リクエストの検査](1)）。"
 
 #: docs/c/errors.md
 msgid "The program gave the function something it cannot use: a null pointer where one is required, a structure without its `_INIT`, text that is not UTF-8, a number that names nothing."
-msgstr ""
+msgstr "プログラムが、関数が使えないものを渡しました: 必須のところの null ポインター、`_INIT` のない構造体、UTF-8 ではないテキスト、何も示さない番号。"
 
 #: docs/c/errors.md
 msgid "No. Every argument is checked before anything is sent, the places for the answer too (a null or `{0}` response, a null `payload` or `results`): `kmip_error_nothing_was_sent` is true, and the server did nothing."
-msgstr ""
+msgstr "いいえ。何かを送信する前に、レスポンスを入れる場所も含めて（null または `{0}` のレスポンス、null の `payload` または `results`）、すべての引数が検査されます。`kmip_error_nothing_was_sent` は true で、サーバーは何も行っていません。"
 
 #: docs/c/errors.md
 msgid "A defect of the library: it panicked. The panic does not cross into the program ([what a function returns then](1)). Or the system gave no thread for [a probe](2)."
-msgstr ""
+msgstr "ライブラリの欠陥: パニックが起こりました。パニックがプログラムに伝わることはありません（[その場合に関数が返すもの](1)）。または、システムが[プローブ](2)のためのスレッドを提供しませんでした。"
 
 #: docs/c/errors.md
 msgid "Not known; nothing, if there was no thread (`kmip_error_nothing_was_sent`)."
-msgstr ""
+msgstr "不明。スレッドがなかった場合は、何も送信されていません（`kmip_error_nothing_was_sent`）。"
 
 #: docs/c/errors.md
 msgid "The program cancelled the request with `kmip_async_pool_cancel` ([pools](1)). No time ran out: that is `KMIP_STATUS_TIMEOUT`. From 1.4.0 on."
-msgstr ""
+msgstr "プログラムが、`kmip_async_pool_cancel` でリクエストを取り消しました（[プール](1)）。時間切れではありません。時間切れは `KMIP_STATUS_TIMEOUT` です。1.4.0 以降。"
 
 #: docs/c/errors.md
 msgid "Perhaps; `kmip_error_nothing_was_sent` says if nothing of it had been sent."
-msgstr ""
+msgstr "可能性あり。何も送信されていなかった場合は、`kmip_error_nothing_was_sent` がそれを示します。"
 
 #: docs/c/errors.md
 msgid "`kmip_status_name` gives the name of a status without its prefix (`\"TIMEOUT\"`), or null for a number that is not one."
-msgstr ""
+msgstr "`kmip_status_name` は、ステータスの名前をプレフィックスなしで（`\"TIMEOUT\"`）返します。ステータスではない番号では null です。"
 
 #: docs/c/errors.md
 msgid "**The numbers are part of the interface** ([decision 0018](1)): a kind keeps its number, a new kind gets the next one, and zero is never an error. A program written today can meet a status it does not know: treat it as a failure about which nothing is known."
-msgstr ""
+msgstr "**番号はインターフェイスの一部です**（[決定 0018](1)）。種類の番号は変わらず、新しい種類には次の番号が付き、ゼロがエラーになることは決してありません。今日書かれたプログラムが、知らないステータスを受け取ることがあります。何も分からない失敗として扱ってください。"
 
 #: docs/c/errors.md
 msgid "What an error says"
-msgstr ""
+msgstr "エラーが示すもの"
 
 #: docs/c/errors.md
 msgid "When there is none"
-msgstr ""
+msgstr "エラーがない場合"
 
 #: docs/c/errors.md
 msgid "The status the failed call returned."
-msgstr ""
+msgstr "失敗した呼び出しが返したステータス。"
 
 #: docs/c/errors.md
 msgid "What happened, in English, starting with where it comes from: `KMIP server: ` or `KMIPKit: ` ([below](1))."
-msgstr ""
+msgstr "何が起こったかを英語で。どこから来たかで始まります: `KMIP server: ` または `KMIPKit: `（[下記](1)）。"
 
 #: docs/c/errors.md
 msgid "Where it comes from: `KMIP_ORIGIN_SERVER` or `KMIP_ORIGIN_LIBRARY`."
-msgstr ""
+msgstr "どこから来たか: `KMIP_ORIGIN_SERVER` または `KMIP_ORIGIN_LIBRARY`。"
 
 #: docs/c/errors.md
 msgid "What may fix it."
-msgstr ""
+msgstr "何で直る可能性があるか。"
 
 #: docs/c/errors.md
 msgid "Null."
-msgstr ""
+msgstr "null。"
 
 #: docs/c/errors.md
 msgid "The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is."
-msgstr ""
+msgstr "メッセージとは別の、技術的な詳細: OpenSSL またはオペレーティングシステムが述べたこと、サーバーのレスポンスのどこに問題があるか。"
 
 #: docs/c/errors.md
 msgid "Whether it is certain that the server received nothing. Do not rely on it for a `KMIP_STATUS_CONFIGURATION` of a signature ([above](1))."
-msgstr ""
+msgstr "サーバーが何も受け取っていないことが確実かどうか。署名の `KMIP_STATUS_CONFIGURATION` では、これに頼らないでください（[上記](1)）。"
 
 #: docs/c/errors.md
 msgid "Whether the connection is what failed, and connecting again may help."
-msgstr ""
+msgstr "失敗したのが接続で、もう一度接続すると解決する可能性があるかどうか。"
 
 #: docs/c/errors.md
 msgid "Whether the request was refused because it uses something the KMIP version of the connection does not have."
-msgstr ""
+msgstr "接続の KMIP バージョンにないものを使ったために、リクエストが拒否されたかどうか。"
 
 #: docs/c/errors.md
 msgid "Whether the connection of a listener ended because this program closed it (`kmip_connection_close`), and was not lost. From 1.5.0 on."
-msgstr ""
+msgstr "リスナーの接続が、失われたのではなく、このプログラムが閉じた（`kmip_connection_close`）ために終わったかどうか。1.5.0 以降。"
 
 #: docs/c/errors.md
 msgid "The *Result Status* of the server's answer: `KMIP_RESULT_STATUS_OPERATION_FAILED`, `KMIP_RESULT_STATUS_OPERATION_PENDING` (a `KMIP_STATUS_PENDING`)..."
-msgstr ""
+msgstr "サーバーのレスポンスの *Result Status*: `KMIP_RESULT_STATUS_OPERATION_FAILED`、`KMIP_RESULT_STATUS_OPERATION_PENDING`（`KMIP_STATUS_PENDING` の場合）など。"
 
 #: docs/c/errors.md
 msgid "Its *Result Reason*: `KMIP_RESULT_REASON_ITEM_NOT_FOUND`..."
-msgstr ""
+msgstr "その *Result Reason*: `KMIP_RESULT_REASON_ITEM_NOT_FOUND` など。"
 
 #: docs/c/errors.md
 msgid "Its *Result Message*: the server's own words."
-msgstr ""
+msgstr "その *Result Message*: サーバー自身の言葉。"
 
 #: docs/c/errors.md
 msgid "The *Asynchronous Correlation Value* of a `KMIP_STATUS_PENDING`: what to give to Poll."
-msgstr ""
+msgstr "`KMIP_STATUS_PENDING` の *Asynchronous Correlation Value*: Poll に渡すもの。"
 
 #: docs/c/errors.md
 msgid "Empty."
-msgstr ""
+msgstr "空。"
 
 #: docs/c/errors.md
 msgid "The start of an answer that arrived whole and could not be read (a `KMIP_STATUS_INVALID_RESPONSE` for TTLV that is not valid, or JSON or XML that is not KMIP), exactly as the server sent it: only if the call was told to keep it (`keep_unread_answer`, [below](1)). It can hold secrets."
-msgstr ""
+msgstr "全体が届いたものの読み取れなかったレスポンス（有効ではない TTLV、または KMIP ではない JSON か XML での `KMIP_STATUS_INVALID_RESPONSE`）の先頭部分。サーバーが送ったままです。保持するよう呼び出しに指定した場合だけです（`keep_unread_answer`、[下記](1)）。シークレットを含むことがあります。"
 
 #: docs/c/errors.md
 msgid "Empty, `data` null."
-msgstr ""
+msgstr "空。`data` は null。"
 
 #: docs/c/errors.md
 msgid "The length of that whole answer: more than the `len` of the bytes if only their start was kept."
-msgstr ""
+msgstr "そのレスポンス全体の長さ。先頭だけを保持した場合は、バイト列の `len` より大きくなります。"
 
 #: docs/c/errors.md
 msgid "The encoding it arrived in: `KMIP_ENCODING_*`."
-msgstr ""
+msgstr "届いたときのエンコーディング: `KMIP_ENCODING_*`。"
 
 #: docs/c/errors.md
 msgid "The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets."
-msgstr ""
+msgstr "同じレスポンスを、人のためのテキストにしたもの: JSON と XML はそのまま、TTLV は 16 進数で、先頭だけを保持した場合は最後の行 `[truncated: 12 of 93 bytes kept]` が付きます。シークレットを含むことがあります。"
 
 #: docs/c/errors.md
 msgid "What the error knows as values, a `kmip_error_values` ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "エラーが値として知っているもの、`kmip_error_values`（[下記](1)）。1.4.0 以降。"
 
 #: docs/c/errors.md
 msgid "A copy, to keep an error that is only lent."
-msgstr ""
+msgstr "貸し出されただけのエラーを保持するための、コピー。"
 
 #: docs/c/errors.md
 msgid "Frees it."
-msgstr ""
+msgstr "解放します。"
 
 #: docs/c/errors.md
 msgid "Every one of them accepts a null error and answers as \"there is none\". The texts are the error's: they last until it is freed."
-msgstr ""
+msgstr "どれも null のエラーを受け付け、「エラーがない場合」のとおりに答えます。テキストはエラーのもので、解放するまで有効です。"
 
 #: docs/c/errors.md
 msgid "Every error comes from one of two places, and the first thing a program handling it wants to know is which:"
-msgstr ""
+msgstr "すべてのエラーは 2 つの場所のどちらかから来ます。処理するプログラムが最初に知りたいのは、どちらかです。"
 
 #: docs/c/errors.md
 msgid "**The server** (`KMIP_ORIGIN_SERVER`): it answered in KMIP, and its answer is not a success. `KMIP_STATUS_SERVER` (it refused or failed: its *Result Reason* says why), `KMIP_STATUS_PENDING` (it is doing it asynchronously) and `KMIP_STATUS_NOT_PERFORMED` (it skipped it in a batch). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words: `KMIP server: Get refused (Item Not Found): \"no object with id 42\"`."
-msgstr ""
+msgstr "**サーバー**（`KMIP_ORIGIN_SERVER`）: KMIP で応答し、そのレスポンスが成功ではありません。`KMIP_STATUS_SERVER`（拒否したか、失敗しました。*Result Reason* が理由を示します）、`KMIP_STATUS_PENDING`（非同期で行っています）、`KMIP_STATUS_NOT_PERFORMED`（バッチの中で飛ばしました）。メッセージは `KMIP server: ` で始まり、操作、理由、サーバー自身の言葉を示します: `KMIP server: Get refused (Item Not Found): \"no object with id 42\"`。"
 
 #: docs/c/errors.md
 msgid "**The library** (`KMIP_ORIGIN_LIBRARY`): there is no KMIP answer to act on. Every other status: its own refusal of a request, a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, a mistake of the program (`KMIP_STATUS_INVALID_ARGUMENT`) and a defect of the library (`KMIP_STATUS_INTERNAL`). The message starts with `KMIPKit: `. What kind of failure it is stays in the status: a timeout is `KMIP_STATUS_TIMEOUT` and comes from the library."
-msgstr ""
+msgstr "**ライブラリ**（`KMIP_ORIGIN_LIBRARY`）: もとになる KMIP のレスポンスがありません。ほかのすべてのステータスです: ライブラリ自身によるリクエストの拒否、設定、ネットワーク、TLS、タイムアウト、有効な KMIP ではないレスポンス、プール、プログラムの間違い（`KMIP_STATUS_INVALID_ARGUMENT`）、ライブラリの欠陥（`KMIP_STATUS_INTERNAL`）。メッセージは `KMIPKit: ` で始まります。どの種類の失敗かは、引き続きステータスが示します。タイムアウトは `KMIP_STATUS_TIMEOUT` で、ライブラリから来ます。"
 
 #: docs/c/errors.md
 msgid "`kmip_status_origin` says the same of a status alone: 0 for `KMIP_STATUS_OK`, which is no error, and for a number that is not a status. Which status comes from where is part of the interface ([decision 0032](1))."
-msgstr ""
+msgstr "`kmip_status_origin` は、ステータスだけについて同じことを示します。エラーではない `KMIP_STATUS_OK` と、ステータスではない番号では 0 です。どのステータスがどこから来るかは、インターフェイスの一部です（[決定 0032](1)）。"
 
 #: docs/c/errors.md
 msgid "The message is one or two sentences for a person: what failed, in words that do not need the library's source to be understood. What a person diagnosing it may also want, and that is technical, is apart, in `kmip_error_detail`: OpenSSL's own errors for a handshake, what the operating system said for a connection or a file, where in the server's answer the library could not read it. Neither carries a secret."
-msgstr ""
+msgstr "メッセージは、人のための 1 つか 2 つの文です。何が失敗したかを、ライブラリのソースを知らなくても理解できる言葉で示します。診断する人が必要とすることのある技術的な内容は、別に `kmip_error_detail` にあります: ハンドシェイクでの OpenSSL 自身のエラー、接続またはファイルについてオペレーティングシステムが述べたこと、サーバーのレスポンスのどこをライブラリが読み取れなかったか。どちらもシークレットを含みません。"
 
 #: docs/c/errors.md
 msgid "The details that are values"
-msgstr ""
+msgstr "値である詳細"
 
 #: docs/c/errors.md
 msgid "`kmip_error_get_values` gives what some failures know as values, so that a program does not look for them in the text: a `kmip_error_values`, which belongs to the error, or null if the failure has none. A field that is not of the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative)."
-msgstr ""
+msgstr "`kmip_error_get_values` は、いくつかの失敗が知っていることを値として返すので、プログラムがテキストの中を探す必要はありません。エラーに属する `kmip_error_values` で、失敗に値がなければ null です。その失敗のものではないフィールドは、null、空、0 です（`waited_ms` と `ttlv_offset` は負の値）。"
 
 #: docs/c/errors.md
 msgid "The answer is about another object."
-msgstr ""
+msgstr "レスポンスが、別のオブジェクトについてのものです。"
 
 #: docs/c/errors.md
 msgid "The identifier the request named, and the one the answer carries."
-msgstr ""
+msgstr "リクエストが示した識別子と、レスポンスにある識別子。"
 
 #: docs/c/errors.md
 msgid "The answer has attributes that are not as KMIP defines them."
-msgstr ""
+msgstr "レスポンスに、KMIP の定義と異なる属性があります。"
 
 #: docs/c/errors.md
 msgid "Their tags."
-msgstr ""
+msgstr "そのタグ。"
 
 #: docs/c/errors.md
 msgid "The server has no version of KMIP in common with the client."
-msgstr ""
+msgstr "サーバーに、クライアントと共通の KMIP バージョンがありません。"
 
 #: docs/c/errors.md
 msgid "Those it offered: `\"1.4\"`."
-msgstr ""
+msgstr "サーバーが提供したもの: `\"1.4\"`。"
 
 #: docs/c/errors.md
 msgid "Every connection of the pool was in use."
-msgstr ""
+msgstr "プールのすべての接続が使われていました。"
 
 #: docs/c/errors.md
 msgid "How long the call waited, in whole milliseconds: 0 if it was less than one."
-msgstr ""
+msgstr "呼び出しが待った時間（ミリ秒、整数）。1 ミリ秒未満なら 0。"
 
 #: docs/c/errors.md
 msgid "The version of KMIP of the connection lacks something of the request."
-msgstr ""
+msgstr "接続の KMIP バージョンに、リクエストの何かがありません。"
 
 #: docs/c/errors.md
 msgid "What it lacks, and that version: `\"2.1\"`. Alone, `kmip_version` is one this library does not support."
-msgstr ""
+msgstr "何がないかと、そのバージョン: `\"2.1\"`。`kmip_version` だけなら、このライブラリが対応していないバージョンです。"
 
 #: docs/c/errors.md
 msgid "The version of the vendor's product lacks something of the request."
-msgstr ""
+msgstr "ベンダーの製品のバージョンに、リクエストの何かがありません。"
 
 #: docs/c/errors.md
 msgid "What it lacks, and the product."
-msgstr ""
+msgstr "何がないかと、製品。"
 
 #: docs/c/errors.md
 msgid "There is no profile for that product, or for that version."
-msgstr ""
+msgstr "その製品、またはそのバージョンのプロファイルがありません。"
 
 #: docs/c/errors.md
 msgid "What was asked for, and the versions the profile knows."
-msgstr ""
+msgstr "求めたものと、プロファイルが知っているバージョン。"
 
 #: docs/c/errors.md
 msgid "A message is not as KMIP defines it."
-msgstr ""
+msgstr "メッセージが、KMIP の定義と異なります。"
 
 #: docs/c/errors.md
 msgid "The item that is wrong, and the structure that lacks it or that it does not belong in. The other three, when another tag or type was expected."
-msgstr ""
+msgstr "誤っているアイテムと、それがない、またはそれが属さない構造体。別のタグまたは型が求められていた場合は、ほかの 3 つ。"
 
 #: docs/c/errors.md
 msgid "A field of a structure is not there, or is there and should not be."
-msgstr ""
+msgstr "構造体のフィールドがないか、あるべきではないのにあります。"
 
 #: docs/c/errors.md
 msgid "`missing`: `parent_tag` lacks `tag`. `unexpected`: `tag` does not belong in `parent_tag`, or is in it more times than KMIP allows. Both false for any other failure."
-msgstr ""
+msgstr "`missing`: `parent_tag` に `tag` がありません。`unexpected`: `tag` が `parent_tag` に属さないか、KMIP が許すより多くあります。ほかの失敗では、どちらも false です。"
 
 #: docs/c/errors.md
 msgid "A setting of TLS cannot be used."
-msgstr ""
+msgstr "TLS の設定を使えません。"
 
 #: docs/c/errors.md
 msgid "Which: the name of its field in `kmip_options`, as `key_passphrase`; the times are without `_ms` ([the list](1)). From 1.5.0 on."
-msgstr ""
+msgstr "どれか: `key_passphrase` のような、`kmip_options` のフィールドの名前。時間は `_ms` を除いた名前です（[一覧](1)）。1.5.0 以降。"
 
 #: docs/c/errors.md
 msgid "The TTLV is wrong."
-msgstr ""
+msgstr "TTLV が誤っています。"
 
 #: docs/c/errors.md
 msgid "What (`KMIP_TTLV_PROBLEM_*`), at which byte, and the number it is about: a length, a boolean, the levels a message to send can have."
-msgstr ""
+msgstr "何が（`KMIP_TTLV_PROBLEM_*`）、どのバイトで誤っているかと、それに関係する数値: 長さ、Boolean、送信するメッセージの階層の上限。"
 
 #: docs/c/errors.md
 msgid "The JSON or XML is wrong."
-msgstr ""
+msgstr "JSON または XML が誤っています。"
 
 #: docs/c/errors.md
 msgid "Where: `\"ResponseMessage/BatchItem/Operation\"`."
-msgstr ""
+msgstr "場所: `\"ResponseMessage/BatchItem/Operation\"`。"
 
 #: docs/c/errors.md
 msgid "A value of an item, a JSON or XML document, or a profile is wrong."
-msgstr ""
+msgstr "アイテムの値、JSON または XML の文書、またはプロファイルが誤っています。"
 
 #: docs/c/errors.md
 msgid "What is wrong, without where."
-msgstr ""
+msgstr "何が誤っているか。場所は示しません。"
 
 #: docs/c/errors.md
 msgid "Wrapping a key for a cloud failed."
-msgstr ""
+msgstr "クラウド用の鍵のラップが失敗しました。"
 
 #: docs/c/errors.md
 msgid "What it was doing. The other fields are those of that failure."
-msgstr ""
+msgstr "何をしていたか。ほかのフィールドは、その失敗のものです。"
 
 #: docs/c/errors.md
 msgid "A profile was refused."
-msgstr ""
+msgstr "プロファイルが拒否されました。"
 
 #: docs/c/errors.md
 msgid "Where it is wrong. The file is null for a profile read from text."
-msgstr ""
+msgstr "どこが誤っているか。テキストから読み取ったプロファイルでは、ファイルは null です。"
 
 #: docs/c/errors.md
 msgid "The message is larger than `max_message_size`, or an item to send than 4 GiB."
-msgstr ""
+msgstr "メッセージが `max_message_size` より大きいか、送信するアイテムが 4 GiB より大きくなっています。"
 
 #: docs/c/errors.md
 msgid "Structures are nested deeper than `max_depth`."
-msgstr ""
+msgstr "構造体のネストが `max_depth` より深くなっています。"
 
 #: docs/c/errors.md
 msgid "When the server's answer arrives whole but is not TTLV that can be read, or is JSON or XML that is not KMIP, the message says what is wrong and where, and nothing shows the answer itself: the trace is made of messages that were read, and `kmip_send_raw` fails the same way in the same encoding. To see it, tell the connection or the call to keep its start in the error, for as many bytes as you want to read:"
-msgstr ""
+msgstr "サーバーのレスポンス全体が届いても、読み取れる TTLV ではないか、KMIP ではない JSON または XML の場合、メッセージは何がどこで誤っているかを示しますが、レスポンス自体を示すものはありません。トレースは読み取れたメッセージから作られ、`kmip_send_raw` は、同じエンコーディングでは同じように失敗します。見るには、接続または呼び出しに、読みたいバイト数だけ、先頭をエラーに保持するよう指定してください。"
 
 #: docs/c/errors.md
 msgid "It is off by default, and no profile turns it on: **the answer can hold secrets** (keys, passwords, plaintext), and nothing hides them. The message, the hint and the trace never show it; only the four `kmip_error_unread_answer*` functions do. It is erased from memory when the error is freed; a copy you make is yours to erase. The field, its values and the cap (`KMIP_UNREAD_ANSWER_MAX`, 1 MiB) are in [options](1); `abi.c` (`test_unread_answer`) checks all of it against a server that only answers what cannot be read."
-msgstr ""
+msgstr "デフォルトでは無効で、有効にするプロファイルはありません。**レスポンスはシークレットを含むことがあり**（鍵、パスワード、平文）、それを隠すものはありません。メッセージ、ヒント、トレースがそれを示すことは決してなく、示すのは 4 つの `kmip_error_unread_answer*` 関数だけです。エラーを解放するときに、メモリから消去されます。自分で作ったコピーは、自分で消去する必要があります。フィールド、その値、上限（`KMIP_UNREAD_ANSWER_MAX`、1 MiB）は[オプション](1)にあります。`abi.c`（`test_unread_answer`）が、読み取れないものだけを返すサーバーに対して、そのすべてを検査しています。"
 
 #: docs/c/errors.md
 msgid "A function that reports whatever failed:"
-msgstr ""
+msgstr "失敗したものが何であっても報告する関数:"
 
 #: docs/c/errors.md
 msgid "Four failures, as that function prints them. A server that refuses:"
-msgstr ""
+msgstr "その関数が表示する、4 つの失敗。拒否するサーバー:"
 
 #: docs/c/errors.md
 msgid "A request the KMIP version of the connection cannot carry (a *Name Reference*, which is of KMIP 3.0, on a 2.1 connection):"
-msgstr ""
+msgstr "接続の KMIP バージョンでは運べないリクエスト（2.1 の接続での、KMIP 3.0 の *Name Reference*）:"
 
 #: docs/c/errors.md
 msgid "A mistake of the program (a request that did not start from its `_INIT` macro):"
-msgstr ""
+msgstr "プログラムの間違い（`_INIT` マクロから始めなかったリクエスト）:"
 
 #: docs/c/errors.md
 msgid "A server whose certificate is not trusted. Its message says that the TLS handshake failed and why, in OpenSSL's words, which depend on its version, so only the rest is shown:"
