@@ -2763,7 +2763,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "`InsecureSkipVerification: true` makes the error go away by not checking who the server is. It is for a test with throwaway certificates."
-msgstr ""
+msgstr "`InsecureSkipVerification: true` fait disparaître l'erreur en ne vérifiant pas qui est le serveur. C'est pour un test avec des certificats jetables."
 
 #: docs/go/troubleshooting.md
 msgid "A server may send a TLS alert instead, which the message has by its name in OpenSSL: `tlsv13 alert certificate required`, `alert unknown ca`, `alert bad certificate`, `alert certificate expired` ([as the Rust guide shows](1)). The server asks every client for a certificate, and this one sent none or one it does not trust. A KMIP server knows the user by that certificate: `CertificateFile` and `KeyFile` ([mutual TLS](2))."
@@ -2927,7 +2927,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "`Close` of a client does not return"
-msgstr ""
+msgstr "Le `Close` d'un client ne se termine pas"
 
 #: docs/go/troubleshooting.md
 msgid "It waits for the call another goroutine is making with it."
@@ -2935,7 +2935,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "Bound that call with `Options.ExchangeTimeout` and `Options.Timeout`. A listener's `Close` does not wait for a server: it interrupts the `Accept` in a few milliseconds ([stopping](1))."
-msgstr ""
+msgstr "Bornez cet appel avec `Options.ExchangeTimeout` et `Options.Timeout`. Le `Close` d'un listener n'attend pas un serveur : il interrompt l'`Accept` en quelques millisecondes ([arrêter](1))."
 
 #: docs/go/troubleshooting.md
 msgid "Thousands of OS threads, `runtime: program exceeds 10000-thread limit`"
@@ -2951,11 +2951,11 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "`client.Serve(...)` returns with the kind `TIMEOUT`"
-msgstr ""
+msgstr "`client.Serve(...)` se termine avec le type `TIMEOUT`"
 
 #: docs/go/troubleshooting.md
 msgid "`Timeout: -1` on that client ([answering the server](1))."
-msgstr ""
+msgstr "`Timeout: -1` sur ce client ([répondre au serveur](1))."
 
 #: docs/go/troubleshooting.md
 msgid "A goroutine dump (`SIGQUIT`, or `runtime/pprof`'s `goroutine` profile with `debug=2`) shows a goroutine waiting in C as `[syscall]`, with a `_Cfunc_kmip_...` function of the package on its stack."
@@ -2983,7 +2983,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The server, its version, and the KMIP version of the connection (`client.Version()`)."
-msgstr ""
+msgstr "Le serveur, sa version, et la version de KMIP de la connexion (`client.Version()`)."
 
 #: docs/go/troubleshooting.md
 msgid "The error with its kind, message, hint and detail (`failure.Kind`, `err.Error()`, `failure.Hint`, `failure.Detail()`)."
@@ -2999,7 +2999,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "For `INTERNAL` (`the library panicked: this is a defect, report it`), the request that caused it, as `client.PreviewRequest(request, nil)` prints it."
-msgstr ""
+msgstr "Pour `INTERNAL` (`the library panicked: this is a defect, report it`), la requête qui l'a causé, comme l'affiche `client.PreviewRequest(request, nil)`."
 
 #: docs/go/settings.md
 msgid "Part of the [Go guide](1). Every field of `Options`, `Retry`, `Vendor`, `Profile`, `Settings`, `CallOptions`, `Batch`, `ListenerOptions` and `Naming`, with its default. The settings and their defaults are the same in every language: [configuration.md](2) says what each decides and when to change it, with the Rust names; this page is how Go spells them. A test of the binding fails if a field is missing from this page."
@@ -3039,7 +3039,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "none: an encrypted key is `StatusConfiguration` when connecting"
-msgstr ""
+msgstr "aucune : une clé chiffrée est `StatusConfiguration` à la connexion"
 
 #: docs/go/settings.md
 msgid "The passphrase of the PEM private key, if it is encrypted: a `SecretText`. Nothing asks for it on the terminal."
