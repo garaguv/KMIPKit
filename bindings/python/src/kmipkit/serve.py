@@ -776,8 +776,8 @@ class Incoming(Uncopied):
         has no setting for: a file descriptor or, on Windows, a `SOCKET`. It
         stays the library's: do not close, read nor write it, and do not use it
         once this is closed or has made the handshake.
-        `socket.socket(fileno=os.dup(incoming.fileno()))` (on Windows,
-        `socket.dup`) has the methods for its options. From 1.6.0 on."""
+        `socket.socket(fileno=socket.dup(incoming.fileno()))` has the methods for
+        its options. From 1.6.0 on."""
         with self._life.call() as handle:
             number: int = _library.lib().kmip_incoming_socket(handle)
         return number

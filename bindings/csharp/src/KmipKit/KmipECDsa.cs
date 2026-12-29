@@ -145,7 +145,10 @@ public sealed class KmipECDsa : ECDsa
     public override ECParameters ExportParameters(bool includePrivateParameters) =>
         includePrivateParameters ? throw SigningKey.NoMaterial() : _public.ExportParameters(false);
 
-    /// <summary>As ExportParameters, with the curve written whole.</summary>
+    /// <summary>
+    /// As ExportParameters, with the curve written whole. Not on macOS, where .NET knows curves only by their names:
+    /// <see cref="PlatformNotSupportedException"/>.
+    /// </summary>
     public override ECParameters ExportExplicitParameters(bool includePrivateParameters) =>
         includePrivateParameters ? throw SigningKey.NoMaterial() : _public.ExportExplicitParameters(false);
 
