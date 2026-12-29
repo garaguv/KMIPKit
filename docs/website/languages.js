@@ -53,7 +53,8 @@
     }
     const same = links.find((link) => link.lang === chosen && link.rel === 'alternate');
     if (same && chosen !== 'en') {
-        location.replace(same.href + location.search + location.hash);
+        same.hash = location.hash;
+        location.replace(same.href);
     }
 })();
 
@@ -65,7 +66,7 @@
         return;
     }
     // Chinese and Japanese, which have no spaces, and any other word.
-    const CUT = /([\u3005\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]+)|[\p{Alphabetic}\p{N}_]+?(?=[\u3005\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]|[^\p{Alphabetic}\p{N}_]|$)/gu;
+    const CUT = /([\u3005\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]+)|(?:(?![\u3005\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff])[\p{Alphabetic}\p{N}_])+/gu;
     const plain = (text) => text.toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC');
     const words = (text) => [...plain(String(text ?? '')).matchAll(CUT)].flatMap(([word, signs]) => {
