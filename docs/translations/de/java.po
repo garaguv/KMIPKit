@@ -2931,7 +2931,7 @@ msgstr "2 mit `Retry.of`"
 
 #: docs/java/settings.md
 msgid "By how much the wait is multiplied each time. 1 waits the same every time; 0 is refused."
-msgstr "By how much the wait is multiplied each time. 1 waits the same every time; 0 is refused."
+msgstr "Um welchen Faktor die Wartezeit jedes Mal wächst; bei 1 bleibt sie gleich. 0 wird abgelehnt."
 
 #: docs/java/settings.md
 msgid "null, which means 30 seconds"
