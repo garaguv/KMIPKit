@@ -1235,7 +1235,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "a `tuple`"
-msgstr ""
+msgstr "uma `tuple`"
 
 #: docs/python/requests.md
 msgid "Every response also has `raw_ttlv`, `raw_json` and `raw_xml` (the whole message as it arrived, in the encoding of the connection; the others are `None`), `extensions` (the fields with a vendor's tag) and `unread_attributes` (what a lenient client could not read: [settings](1)). None of them is in the `repr` of the response."
@@ -2691,7 +2691,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `ConfigurationError`: nothing was sent."
-msgstr ""
+msgstr "O host é só um nome ou um endereço. Uma porta nele, ou um endereço IPv6 entre colchetes, é recusado antes de resolver qualquer coisa, com `ConfigurationError`: nada foi enviado."
 
 #: docs/python/troubleshooting.md
 msgid "Give the port apart (`Options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
@@ -3439,7 +3439,7 @@ msgstr "*Maximum Response Size*: o máximo de bytes de TTLV que o programa pode 
 
 #: docs/python/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `time_stamp_at`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, ou `TimeStamp.AT` com `time_stamp_at`."
 
 #: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."

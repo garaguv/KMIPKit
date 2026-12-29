@@ -1431,7 +1431,7 @@ msgstr ""
 
 #: docs/cpp/troubleshooting.md
 msgid "`ConnectionError`: `the other end closed the connection`, or `TlsError` with an alert, right after connecting"
-msgstr ""
+msgstr "`ConnectionError`: `the other end closed the connection`, ou `TlsError` com um alerta, logo depois de conectar"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The files cannot be read](1)"
@@ -2047,7 +2047,7 @@ msgstr "*Maximum Response Size*: o máximo de bytes de TTLV que o programa pode 
 
 #: docs/cpp/settings.md
 msgid "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now`, or `TimeStamp::At` with `time_stamp_at`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now`, ou `TimeStamp::At` com `time_stamp_at`."
 
 #: docs/cpp/settings.md
 msgid "Given to `Listener::bind` ([answering the server](1)). Zero in `timeout`, `handshake_timeout` or `message_timeout` is refused (`InvalidArgumentError`). `lopts.wipe()` overwrites its secrets with zeros."

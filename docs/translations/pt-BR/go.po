@@ -2403,7 +2403,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Perhaps (nothing, from `Accept`, or if it was the connection or its TLS handshake that took too long: `NothingWasSent`)."
-msgstr ""
+msgstr "Talvez (nada, de `Accept`, ou se foi a conexão ou seu handshake TLS que demorou demais: `NothingWasSent`)."
 
 #: docs/go/errors.md
 msgid "What arrived is not a valid KMIP response to the request: invalid TTLV, JSON or XML that is not KMIP in that encoding, or an attribute that is not as KMIP defines it ([troubleshooting](1)), or a response about another object than the one the request named ([troubleshooting](2); `IdentifierCheck: kmipkit.IdentifierCheckOff` stops the comparison, [settings](3)). Also a signature that the public key does not verify (`JWSKey`, `SigningKey`), and a key that was not wrapped as `BYOKWrap` asked."
@@ -2443,7 +2443,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Perhaps; `NothingWasSent` says if nothing of it had been sent."
-msgstr ""
+msgstr "Talvez; `NothingWasSent` diz se nada dela tinha sido enviado."
 
 #: docs/go/errors.md
 msgid "The fifteen from `StatusConfiguration` to `StatusIntegrity` are the library's kinds, the same in every language; what to do about each is in [diagnostics.md](1). The last three exist only across the C ABI. `StatusInvalidArgument` is a mistake of the program; `StatusInternal` is a bug to report ([troubleshooting](2)). A number this package does not know (a kind added by a newer native library) keeps its number and prints as `STATUS 99`: build the package against the headers of the native library it runs with (the same commit, or that release of `kmipkit_c`)."
@@ -2779,11 +2779,11 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase in `KeyPassphrase` ([connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "A chave PEM está criptografada: dê sua frase secreta em `KeyPassphrase` ([conectar](1)). Não se pede nada no terminal."
 
 #: docs/go/troubleshooting.md
 msgid "`KeyPassphrase` is not the key's, or the key file is not the one meant."
-msgstr ""
+msgstr "`KeyPassphrase` não é a da chave, ou o arquivo da chave não é o que se queria."
 
 #: docs/go/troubleshooting.md
 msgid "A key from `crypto/tls`, an HSM or a cloud KMS (a `crypto.Signer`)"
@@ -2795,7 +2795,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `StatusConfiguration`: nothing was sent."
-msgstr ""
+msgstr "O host é só um nome ou um endereço. Uma porta nele, ou um endereço IPv6 entre colchetes, é recusado antes de resolver qualquer coisa, com `StatusConfiguration`: nada foi enviado."
 
 #: docs/go/troubleshooting.md
 msgid "Give the port apart (`Options.Port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
@@ -3627,7 +3627,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReasonResponseTooLarge`). It is never taken from `Options.MaxMessageSize`, which is what the library reads. 0 is not given."
-msgstr ""
+msgstr "*Maximum Response Size*: o máximo de bytes de TTLV que o programa pode receber. Um servidor que responderia com mais recusa em vez disso (`ResultReasonResponseTooLarge`). Nunca é tomado de `Options.MaxMessageSize`, que é o que a biblioteca lê. 0 é não informado."
 
 #: docs/go/settings.md
 msgid "*Time Stamp*: `TimeStampOmitted`, `TimeStampNow`, or `TimeStampAt` with the field `TimeStampAt`."
