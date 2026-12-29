@@ -3387,91 +3387,91 @@ msgstr "每个设置一个 `ProbeFinding`：`setting`、`outcome`、`value`、`w
 
 #: docs/node/probe.md
 msgid "A `ProbeObservation` for what no setting changes: `subject`, `verdict`, `text`..."
-msgstr ""
+msgstr "没有任何设置能够改变的内容，各为一个 `ProbeObservation`：`subject`、`verdict`、`text`……"
 
 #: docs/node/probe.md
 msgid "A `ProbeObject` for each object it made, with what `remains` of it; a `ProbeLost` where it cannot know"
-msgstr ""
+msgstr "它所创建的每个对象一个 `ProbeObject`，以及该对象还留下什么（`remains`）；无法得知的情况为 `ProbeLost`"
 
 #: docs/node/probe.md
 msgid "The profile and the report (Markdown), as text"
-msgstr ""
+msgstr "profile 和报告（Markdown），为文本"
 
 #: docs/node/probe.md
 msgid "The exchanges, and where a run played back differed"
-msgstr ""
+msgstr "各次交互，以及回放的运行在哪里不同"
 
 #: docs/node/probe.md
 msgid "The form of the standard works"
-msgstr ""
+msgstr "标准的形式可以工作"
 
 #: docs/node/probe.md
 msgid "The server needs `value`"
-msgstr ""
+msgstr "服务器需要 `value`"
 
 #: docs/node/probe.md
 msgid "None does: for a person"
-msgstr ""
+msgstr "都不行：需要由人处理"
 
 #: docs/node/probe.md
 msgid "No answer needed the setting; it was not measured (`why`)"
-msgstr ""
+msgstr "没有任何响应需要该设置；没有实测它（`why`）"
 
 #: docs/node/probe.md
 msgid "One transport or version needs what another refuses"
-msgstr ""
+msgstr "一种传输方式或版本所需的内容遭到另一种拒绝"
 
 #: docs/node/probe.md
 msgid "`verdict` is a `ProbeVerdict`: `AS_STANDARD`, `DEVIATES`, `NOT_SUPPORTED` or `UNCLEAR`. `remains` is a `ProbeRemains`: `NOTHING`, `RECORD` (a record in the state *Destroyed*, which KMIP cannot erase), `UNUSABLE`, or `LEFT`: it may still be usable, clean up."
-msgstr ""
+msgstr "`verdict` 为 `ProbeVerdict`：`AS_STANDARD`、`DEVIATES`、`NOT_SUPPORTED` 或 `UNCLEAR`。`remains` 为 `ProbeRemains`：`NOTHING`、`RECORD`（状态为 *Destroyed* 的记录，KMIP 无法将其擦除）、`UNUSABLE` 或 `LEFT`：它可能仍可以使用，请进行清理。"
 
 #: docs/node/probe.md
 msgid "A process that is killed leaves the objects of that moment. With `ledger`, or with the `run` of its names, `cleanup` destroys them, and nothing else:"
-msgstr ""
+msgstr "被强行终止的进程会留下当时的各对象。使用 `ledger`，或使用其名称中的 `run`，`cleanup` 会销毁它们，而不销毁其他任何内容："
 
 #: docs/node/vendors.md
 msgid "Part of the [Node.js guide](1). KMIP lets a product add tags of its own and values to the enumerations. Two products may give one number different meanings, so the library takes a vendor's number for nothing until the program says whose it is. A program that uses only what KMIP defines needs nothing of this page. The design, and how a vendor's tables are added: [vendors.md](2)."
-msgstr ""
+msgstr "[Node.js 指南](1)的一部分。KMIP 允许产品增加自有的标签，并为各枚举增加值。两个产品可能为同一个编号赋予不同的含义，因此在程序说明属于谁之前，库不会对厂商的编号作任何假定。只使用 KMIP 所定义内容的程序不需要本页的任何内容。设计以及如何加入厂商的表：[vendors.md](2)。"
 
 #: docs/node/vendors.md
 msgid "The package has an object for each product that the library has the tables of: today one, `Cosmian`, for Cosmian KMS, read at version 5.30.0."
-msgstr ""
+msgstr "对于库具有其表的每个产品，软件包都有一个对象：目前有一个，即用于 Cosmian KMS 的 `Cosmian`，读取自 5.30.0 版本。"
 
 #: docs/node/vendors.md
 msgid "Its name, `'Cosmian KMS'`"
-msgstr ""
+msgstr "它的名称 `'Cosmian KMS'`"
 
 #: docs/node/vendors.md
 msgid "The tags it adds: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`"
-msgstr ""
+msgstr "它所增加的标签：`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`"
 
 #: docs/node/vendors.md
 msgid "The values it adds to that enumeration"
-msgstr ""
+msgstr "它为该枚举增加的值"
 
 #: docs/node/vendors.md
 msgid "Its *Certificate Attributes* ([below](1))"
-msgstr ""
+msgstr "它的 *Certificate Attributes*（[见下文](1)）"
 
 #: docs/node/vendors.md
 msgid "A vendor's value goes where the standard ones go. A vendor's tag makes an `Item`, and goes among attributes with `addItem`."
-msgstr ""
+msgstr "厂商的值用在标准值所在的地方。厂商的标签创建 `Item`，并用 `addItem` 放入各属性之中。"
 
 #: docs/node/vendors.md
 msgid "A field of the request with a vendor's tag goes in `call: { extensions: [item] }`, or, in a batch, to one request with `batch.extensions(receipt, [item])`."
-msgstr ""
+msgstr "请求中带有厂商标签的字段放入 `call: { extensions: [item] }`；在批处理中，用 `batch.extensions(receipt, [item])` 交给一个请求。"
 
 #: docs/node/vendors.md
 msgid "What a response has with a vendor's tag is in `response.extensions`, or among its attributes."
-msgstr ""
+msgstr "响应中带有厂商标签的内容位于 `response.extensions` 中，或在其各属性之中。"
 
 #: docs/node/vendors.md
 msgid "The pair is the type `VendorAttributeName`, and the value a `VendorAttributeValue`. A list of attributes takes one with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "这一对的类型为 `VendorAttributeName`，值的类型为 `VendorAttributeValue`。属性列表用 `addVendorAttribute(name, value)` 接受它。Cosmian KMS 的名称是常量，每个都带有其厂商（[列表](1)）。有效期为一年的证书："
 
 #: docs/node/vendors.md
 msgid "Integer: a whole one of 32 bits"
-msgstr ""
+msgstr "Integer：32 位的整数"
 
 #: docs/node/vendors.md
 msgid "For a server that was given another vendor, write the pair: `['other', Cosmian.Attribute.TAG[1]]`."
@@ -3479,19 +3479,19 @@ msgstr "对于指定了另一个厂商的服务器，请写出这一对：`['oth
 
 #: docs/node/vendors.md
 msgid "Cosmian KMS 5.30.0 refuses the attributes that KMIP has for the subject of *Certify* and reads a structure of its own, with 24 fields. `Cosmian.certificateAttributes` builds it from those the program gives (their type is `CertificateAttributesFields`, exported from 1.4.0 on):"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 拒绝 KMIP 为 *Certify* 的主体所规定的属性，并读取自有的结构，它有 24 个字段。`Cosmian.certificateAttributes` 根据程序所给的字段构造它（其类型为 `CertificateAttributesFields`，自 1.4.0 起导出）："
 
 #: docs/node/vendors.md
 msgid "[`certificate.ts`](1) sends it when `KMIP_PROFILE` names Cosmian KMS. It is an adaptation to one server, recorded in [interop.md](2), and nothing sends it unless the program does."
-msgstr ""
+msgstr "当 `KMIP_PROFILE` 指明 Cosmian KMS 时，[`certificate.ts`](1) 会发送它。这是对一台服务器的适配，记录在 [interop.md](2) 中，除非程序发送它，否则没有任何内容会发送它。"
 
 #: docs/node/vendors.md
 msgid "`vendors` in the options, or `client.addVendor(...)`, says which products the server is: a name, or `{ product, version }`. It never changes what a request means. It names the vendor's values in traces and previews, reads its names in JSON and XML, writes them with `extensionNames: ExtensionNames.BY_NAME`, and with a `version` refuses what that version does not have. A [profile](1) declares its product."
-msgstr ""
+msgstr "选项中的 `vendors` 或 `client.addVendor(...)` 说明服务器是哪些产品：可以是名称，也可以是 `{ product, version }`。它绝不会改变请求的含义。它在跟踪和预览中为厂商的值给出名称，读取厂商在 JSON 和 XML 中的名称，使用 `extensionNames: ExtensionNames.BY_NAME` 时书写它们，并在给出 `version` 时拒绝该版本所没有的内容。[profile](1) 会声明其产品。"
 
 #: docs/node/vendors.md
 msgid "`vendorProducts()` lists the products the library has, `vendorProduct('cosmian')` gives the full name of one, and `vendorTag(product, name)` and `vendorValue(product, tag, name)` the numbers of the names a vendor writes (0 if not known)."
-msgstr ""
+msgstr "`vendorProducts()` 列出库所具有的产品，`vendorProduct('cosmian')` 给出某个产品的完整名称，`vendorTag(product, name)` 和 `vendorValue(product, tag, name)` 给出厂商所书写名称的编号（不知道时为 0）。"
 
 #: docs/node/vendors.md
 msgid "`vendorTags(product)` and `vendorValues(product)` list everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
@@ -3507,7 +3507,7 @@ msgstr "产品自有的枚举使用其标签的名称，它的值通过该标签
 
 #: docs/node/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.addOperation`, whose answer `BatchResults.get` gives. From 1.4.0 on. Both take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "它与其他任何调用一样：使用连接的版本、凭据和头部，具有它的错误和跟踪。库无法知道该操作做什么，因此只有在完全没有发送过请求的任何内容时，才会再次发送请求。在批处理中为 `Batch.addOperation`，其响应由 `BatchResults.get` 给出。自 1.4.0 起。两者也都接受 KMIP 操作的编号，用于程序自己的载荷（[请求](1)）。"
 
 #: docs/node/vendors.md
 msgid "The extensions of the answer that are not critical come in `messageExtensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and `sendOperation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -3515,299 +3515,299 @@ msgstr "响应中非关键的扩展出现在响应的 `messageExtensions` 中，
 
 #: docs/node/vendors.md
 msgid "A vendor's field is kept in a payload and among attributes, not inside another structure of KMIP ([vendors.md](1))."
-msgstr ""
+msgstr "厂商的字段在载荷中和各属性之间会保留，而在 KMIP 的另一个结构内部则不会（[vendors.md](1)）。"
 
 #: docs/node/diagnostics.md
 msgid "Part of the [Node.js guide](1). How to find out why something does not work, in the order that usually finds it soonest. The same tools in every language are in [diagnostics.md](2); the failures met first are in [troubleshooting](3)."
-msgstr ""
+msgstr "[Node.js 指南](1)的一部分。如何查明某项内容为什么不能工作，按通常最快查明问题的顺序。每种语言中的同样工具见 [diagnostics.md](2)；最先遇到的失败见[故障排查](3)。"
 
 #: docs/node/diagnostics.md
 msgid "The error and its hint"
-msgstr ""
+msgstr "错误及其提示"
 
 #: docs/node/diagnostics.md
 msgid "Print the whole error: `String(error)` has the message and the hint, which names the setting or the method to look at, and `error.detail` what OpenSSL or the operating system said ([errors](1))."
-msgstr ""
+msgstr "请输出整个错误：`String(error)` 含有消息和提示，后者指明应查看的设置或方法，`error.detail` 含有 OpenSSL 或操作系统所说的内容（[错误](1)）。"
 
 #: docs/node/diagnostics.md
 msgid "`validateRequest` makes every check `send` makes and sends nothing. `previewRequest` gives the whole message as text, with the size of its Byte Strings and not their value, and `(hidden)` in the place of a password:"
-msgstr ""
+msgstr "`validateRequest` 进行 `send` 所做的每项检查，而不发送任何内容。`previewRequest` 以文本形式给出整条消息，对 Byte String 给出大小而不是值，并在密码的位置给出 `(hidden)`："
 
 #: docs/node/diagnostics.md
 msgid "Both work without a server too, over a transport that sends nothing ([requests](1))."
-msgstr ""
+msgstr "两者也都可以在没有服务器时使用，基于不发送任何内容的传输（[请求](1)）。"
 
 #: docs/node/diagnostics.md
 msgid "`trace` in the options, or `client.setTrace(function)` later, gives a function an `Event` as each thing happens:"
-msgstr ""
+msgstr "选项中的 `trace`，或之后的 `client.setTrace(function)`，会在每件事发生时把 `Event` 交给一个函数："
 
 #: docs/node/diagnostics.md
 msgid "A message is about to be sent"
-msgstr ""
+msgstr "即将发送一条消息"
 
 #: docs/node/diagnostics.md
 msgid "A message arrived"
-msgstr ""
+msgstr "一条消息已到达"
 
 #: docs/node/diagnostics.md
 msgid "The connection is opened again"
-msgstr ""
+msgstr "重新打开连接"
 
 #: docs/node/diagnostics.md
 msgid "A request is sent again, or connecting is tried again"
-msgstr ""
+msgstr "再次发送请求，或再次尝试连接"
 
 #: docs/node/diagnostics.md
 msgid "A call failed"
-msgstr ""
+msgstr "某个调用失败"
 
 #: docs/node/diagnostics.md
 msgid "A call ended, well or not: what [metrics](1) are made of"
-msgstr ""
+msgstr "某个调用结束，无论是否成功：各[指标](1)由它构成"
 
 #: docs/node/diagnostics.md
 msgid "A call waited for a connection of a pool"
-msgstr ""
+msgstr "某个调用等待过连接池的连接"
 
 #: docs/node/diagnostics.md
 msgid "`event.text` is all of it as text."
-msgstr ""
+msgstr "`event.text` 是全部内容的文本形式。"
 
 #: docs/node/diagnostics.md
 msgid "**It never shows** a key, data, an IV, a signature or a password: only the size of the first ones, and `(hidden)` for a password. It does show names, identifiers and numbers."
-msgstr ""
+msgstr "**它绝不显示**密钥、数据、IV、签名或密码：对前几项只显示大小，对密码则显示 `(hidden)`。它确实会显示名称、标识符和数字。"
 
 #: docs/node/diagnostics.md
 msgid "It is told a moment after the thing happens, and nothing waits for it: a slow function delays the rest of the program, not the exchange. What it throws is a warning of the process."
-msgstr ""
+msgstr "它在事情发生片刻之后得知，没有任何内容等待它：缓慢的函数会耽误程序的其余部分，而不会耽误交互。它所抛出的内容成为进程的警告。"
 
 #: docs/node/diagnostics.md
 msgid "`setTrace(null)` stops it."
-msgstr ""
+msgstr "`setTrace(null)` 停止它。"
 
 #: docs/node/diagnostics.md
 msgid "The library can say what it does, for all the clients at once. The logs are off by default. **Without touching the program**, to the standard error or to a file:"
-msgstr ""
+msgstr "库可以为所有客户端说明自己所做的事。日志默认关闭。**不改动程序**时，写到标准错误或文件："
 
 #: docs/node/diagnostics.md
 msgid "**From the program**, to a function, for the logger it has:"
-msgstr ""
+msgstr "**从程序中**，写到函数，供程序所用的日志记录器使用："
 
 #: docs/node/diagnostics.md
 msgid "Each call that failed: its message, its kind and its hint"
-msgstr ""
+msgstr "每个失败的调用：它的消息、类别和提示"
 
 #: docs/node/diagnostics.md
 msgid "What the library tolerated: a request sent again, a connection opened again"
-msgstr ""
+msgstr "库所容忍的内容：再次发送的请求、重新打开的连接"
 
 #: docs/node/diagnostics.md
 msgid "Connections opened and closed, pools, profiles, listeners"
-msgstr ""
+msgstr "打开和关闭的连接、连接池、profile、监听器"
 
 #: docs/node/diagnostics.md
 msgid "Each request and response in short, the settings in force, the technical detail of each failure"
-msgstr ""
+msgstr "每个请求和响应的简要内容、有效的设置、每次失败的技术细节"
 
 #: docs/node/diagnostics.md
 msgid "Each message as text without its secrets, and the steps of TLS"
-msgstr ""
+msgstr "每条消息的文本形式（不含其机密信息），以及 TLS 的各步骤"
 
 #: docs/node/diagnostics.md
 msgid "A line (`LogLine`) starts with `conn=N call=M`, so that the lines of one request can be told from the others. It never has a secret; it does have host names and the names and identifiers of objects. What the program sets wins over the environment, which is read once. The logs are of the whole process: a worker thread that turns them on takes them from the function they had, and once it ends their lines go nowhere until another thread turns them on. Do it on the thread that lasts. `LogLevel` has the numbers that the C library gives the levels; no function here takes them. More: [the library's logs](1)."
-msgstr ""
+msgstr "每一行（`LogLine`）以 `conn=N call=M` 开头，这样可以把一个请求的各行与其他的区分开。它绝不含有机密信息；但含有主机名称以及对象的名称和标识符。程序的设置优先于只读取一次的环境。日志属于整个进程：开启日志的 worker 线程会从原有的函数那里接管它们，在该线程结束之后，各行不会写到任何地方，直到另一个线程开启它们。请在持续存在的线程上开启。`LogLevel` 含有 C 库给各级别的编号；这里没有任何函数接受它们。更多内容：[库的日志](1)。"
 
 #: docs/node/diagnostics.md
 msgid "Every response keeps the message it was read from: `rawTtlv`, `rawJson` or `rawXml`, whichever the connection uses. Unlike a trace it has everything, key material included:"
-msgstr ""
+msgstr "每个响应都保留读取它的消息：`rawTtlv`、`rawJson` 或 `rawXml`，取决于连接使用哪一种。与跟踪不同，它含有一切内容，包括密钥材料："
 
 #: docs/node/diagnostics.md
 msgid "`client.sendRaw(request)` gives the payload of a response as an `Item`, without reading it into a class: for a server that answers what KMIP does not say."
-msgstr ""
+msgstr "`client.sendRaw(request)` 以 `Item` 形式给出响应的载荷，而不将其读取到类中：用于以 KMIP 没有规定的内容响应的服务器。"
 
 #: docs/node/diagnostics.md
 msgid "An answer that arrives whole and is not KMIP is an `InvalidResponse`, and no trace shows it. To see what the server sent, keep its start:"
-msgstr ""
+msgstr "完整到达而不是 KMIP 的响应为 `InvalidResponse`，没有任何跟踪会显示它。要查看服务器发送了什么，请保留其开头："
 
 #: docs/node/diagnostics.md
 msgid "It is off by default, and only for diagnosing: the answer can hold a key or a password. Nothing prints it unless the program does. Do not write `data` or `text` where others read, and turn it off again ([settings](1))."
-msgstr ""
+msgstr "它默认关闭，并且只用于诊断：响应可能含有密钥或密码。除非程序输出它，否则没有任何内容会输出它。不要把 `data` 或 `text` 写到其他人可以读取的地方，并且要再次关闭它（[设置](1)）。"
 
 #: docs/node/diagnostics.md
 msgid "`libraryVersion()`, `opensslVersion()`, `abiVersion()` and `libraryPath()` say which native library is loaded, and from where ([installation](1))."
-msgstr ""
+msgstr "`libraryVersion()`、`opensslVersion()`、`abiVersion()` 和 `libraryPath()` 说明加载了哪个本机库以及从哪里加载（[安装](1)）。"
 
 #: docs/node/diagnostics.md
 msgid "From 1.5.0 on, `fipsState()` asks the OpenSSL that the library runs with, and gives a `FipsState`: for the log of a program when it starts, or to refuse to start without the module."
-msgstr ""
+msgstr "自 1.5.0 起，`fipsState()` 询问库运行时所用的 OpenSSL，并给出 `FipsState`：用于程序启动时的日志，或在没有该模块时拒绝启动。"
 
 #: docs/node/telemetry.md
 msgid "Part of the [Node.js guide](1). What is measured, and the names, are on the [page for every language](2)."
-msgstr ""
+msgstr "[Node.js 指南](1)的一部分。计量什么以及各名称，见[适用于每种语言的页面](2)。"
 
 #: docs/node/telemetry.md
 msgid "`Telemetry`, of `kmipkit/telemetry`, turns the events of the [trace](1) into OpenTelemetry metrics and spans. It needs the OpenTelemetry API, which is an optional peer of the package:"
-msgstr ""
+msgstr "`kmipkit/telemetry` 的 `Telemetry` 把[跟踪](1)的各事件转换为 OpenTelemetry 的指标和 span。它需要 OpenTelemetry API，后者是软件包可选的 peer 依赖项："
 
 #: docs/node/telemetry.md
 msgid "`new Telemetry({ meterProvider, tracerProvider })` uses those given. Make one for the program, after the SDK is started. The meter and the tracer have the version of the library."
-msgstr ""
+msgstr "`new Telemetry({ meterProvider, tracerProvider })` 使用所给的 provider。请在启动 SDK 之后为程序创建一个。meter 和 tracer 带有库的版本。"
 
 #: docs/node/telemetry.md
 msgid "To have the trace as well, call `telemetry.trace(event)` from a function of your own."
-msgstr ""
+msgstr "如果还需要跟踪，请在你自己的函数中调用 `telemetry.trace(event)`。"
 
 #: docs/node/telemetry.md
 msgid "`observePool` gives a function that stops reporting that pool. It does not keep the pool alive."
-msgstr ""
+msgstr "`observePool` 给出一个停止报告该连接池的函数。它不会使连接池保持存在。"
 
 #: docs/node/telemetry.md
 msgid "The span of a call has as its parent the span that was active where the call was made: of a `Client`, of one lent by a `Pool` and, from 1.4.0 on, of an `AsyncPool`, whose trace runs in the asynchronous context of the code that made the request. So the active span and every other `AsyncLocalStorage` are those of the request, also in a function of your own that calls `telemetry.trace(event)`. The context is kept only if the pool has a trace, until the request is answered. The program needs a context manager, which the OpenTelemetry SDK for Node.js installs. The span is made when the call ends; its start and duration are the call's."
-msgstr ""
+msgstr "调用的 span 以进行调用之处的活动 span 作为其父 span：适用于 `Client`、由 `Pool` 借出的客户端，以及自 1.4.0 起的 `AsyncPool`，后者的跟踪在发出请求的代码的异步上下文中运行。因此，活动 span 和其他每个 `AsyncLocalStorage` 都是该请求的，在你自己的调用 `telemetry.trace(event)` 的函数中也是如此。只有连接池有跟踪时才会保留上下文，直到请求得到响应。程序需要上下文管理器，由用于 Node.js 的 OpenTelemetry SDK 安装。span 在调用结束时创建；其开始时间和耗时就是该调用的。"
 
 #: docs/node/telemetry.md
 msgid "A request of an `AsyncPool` that is aborted under way is measured too, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "在进行中中止的 `AsyncPool` 请求也会计量，其 `error.type` 为 `CANCELLED`。"
 
 #: docs/node/telemetry.md
 msgid "No attribute has an identifier, a name or a secret."
-msgstr ""
+msgstr "没有任何属性含有标识符、名称或机密。"
 
 #: docs/node/telemetry.md
 msgid "[`examples/telemetry.ts`](1) keeps the metrics in memory and prints their names; a program uses the exporter of its backend."
-msgstr ""
+msgstr "[`examples/telemetry.ts`](1) 把各指标保存在内存中并输出其名称；程序则使用其后端的导出器。"
 
 #: docs/node/telemetry.md
 msgid "Without OpenTelemetry, the same numbers are in the events: `EventKind.CALL` has `operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `durationUs`, `errorKind` and `resultReason`, and `EventKind.POOL_WAITED` has `durationUs`. `pool.inUse`, `pool.idle` and `pool.size` say how the connections are."
-msgstr ""
+msgstr "没有 OpenTelemetry 时，同样的数字在各事件中：`EventKind.CALL` 含有 `operation`（`Create`、`Get`；`Batch`；对于已编码的消息为 `Message`）、`durationUs`、`errorKind` 和 `resultReason`，`EventKind.POOL_WAITED` 含有 `durationUs`。`pool.inUse`、`pool.idle` 和 `pool.size` 说明各连接的情况。"
 
 #: docs/node/post-quantum.md
 msgid "Part of the [Node.js guide](1). What ML-DSA and ML-KEM do, what a server must have, and what to watch for are on the [page for every language](2). **It needs a KMIP 3.0 server**: with 2.0 or 2.1 the library refuses the request and sends nothing."
-msgstr ""
+msgstr "[Node.js 指南](1)的一部分。ML-DSA 和 ML-KEM 的作用、服务器必须具有什么以及应注意什么，见[适用于每种语言的页面](2)。**它需要 KMIP 3.0 服务器**：使用 2.0 或 2.1 时，库会拒绝请求，不发送任何内容。"
 
 #: docs/node/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length, and is written with its fields:"
-msgstr ""
+msgstr "大小由算法决定，因此请求中没有长度，并用其各字段书写："
 
 #: docs/node/post-quantum.md
 msgid "For ML-KEM, give `ML_KEM_768` and the usage `KEY_AGREEMENT` to both keys."
-msgstr ""
+msgstr "对于 ML-KEM，请给出 `ML_KEM_768`，并为两个密钥给出用途 `KEY_AGREEMENT`。"
 
 #: docs/node/post-quantum.md
 msgid "Each side then derives a key from its secret (`uniqueIdentifier` of the response) with [Derive Key](1), with the same method and the same *Derivation Data*. Bytes altered on the way give another secret and no error: use the key with AES-GCM or a MAC, which notice."
-msgstr ""
+msgstr "然后双方各用 [Derive Key](1) 从自己的机密（响应的 `uniqueIdentifier`）派生密钥，使用同样的方法和同样的 *Derivation Data*。在途中遭到更改的字节会给出另一个机密，而没有错误：请将该密钥用于 AES-GCM 或 MAC，它们会发现这一点。"
 
 #: docs/node/post-quantum.md
 msgid "[`post-quantum.ts`](1) does all this, up to a message that one side encrypts and the other decrypts."
-msgstr ""
+msgstr "[`post-quantum.ts`](1) 完成以上全部内容，直到由一方加密、由另一方解密的消息。"
 
 #: docs/node/post-quantum.md
 msgid "The TLS of the connection may be post-quantum too, with any version of KMIP ([connecting](1))."
-msgstr ""
+msgstr "连接的 TLS 也可以是后量子的，适用于任何 KMIP 版本（[连接](1)）。"
 
 #: docs/node/request-hook.md
 msgid "Part of the [Node.js guide](1). What a request hook sees and its rules are the same in every language: [request-hook.md](2)."
-msgstr ""
+msgstr "[Node.js 指南](1)的一部分。请求钩子看到什么以及它的规则，在每种语言中都相同：[request-hook.md](2)。"
 
 #: docs/node/request-hook.md
 msgid "**To allow only some algorithms, do not write a hook.** Write a policy file for [`kmipkit-agility`](1), which gives the client its hook. Write one yourself for what a policy does not cover: a rule of your own program, or a record of what it sends."
-msgstr ""
+msgstr "**如果只想允许某些算法，请不要编写钩子。** 请为 [`kmipkit-agility`](1) 编写策略文件，它会为客户端给出其钩子。对于策略没有涵盖的内容，请自行编写钩子：你自己程序的规则，或它所发送内容的记录。"
 
 #: docs/node/request-hook.md
 msgid "A `RequestHook` is a function that is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict`, or a promise of one:"
-msgstr ""
+msgstr "`RequestHook` 是一个函数，它以 `Item` 形式得到请求消息（不含其头部的凭据），并返回 `Verdict` 或其 promise："
 
 #: docs/node/request-hook.md
 msgid "The message is sent as it is"
-msgstr ""
+msgstr "按原样发送消息"
 
 #: docs/node/request-hook.md
 msgid "The call is a `Refused` error, with the reason in its message; nothing is sent"
-msgstr ""
+msgstr "调用为 `Refused` 错误，其消息中有原因；不发送任何内容"
 
 #: docs/node/request-hook.md
 msgid "This message is sent instead: the same one with fields added ([the rules](1))"
-msgstr ""
+msgstr "改为发送这条消息：即加入了字段的同一条消息（[规则](1)）"
 
 #: docs/node/request-hook.md
 msgid "Anything else refuses the request too: a hook that throws, and one that forgets its `return`. A request that the rule could not judge is not sent."
-msgstr ""
+msgstr "其他任何内容也会拒绝请求：抛出异常的钩子，以及忘记 `return` 的钩子。规则无法判断的请求不会发送。"
 
 #: docs/node/request-hook.md
 msgid "This one refuses every *Destroy*:"
-msgstr ""
+msgstr "这个钩子拒绝每个 *Destroy*："
 
 #: docs/node/request-hook.md
 msgid "The item the hook is given is a copy: changing it changes nothing. A hook that adds fields builds the message to send and returns it in `fill`: [`examples/request-hook.ts`](1) puts the key of a *Create* in a group, and refuses any algorithm but AES and every *Create Key Pair*. It is not a rule for every key: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* and *Join Split Key* also make keys, and it lets them through. A message that changes or takes away what the program wrote is `Refused`."
-msgstr ""
+msgstr "钩子所得到的条目是副本：更改它不会改变任何内容。要加入字段的钩子构造要发送的消息，并在 `fill` 中返回它：[`examples/request-hook.ts`](1) 把 *Create* 的密钥放入一个组，并拒绝 AES 以外的任何算法以及每个 *Create Key Pair*。它不是适用于每个密钥的规则：*Register*、*Import*、*Derive Key*、*Re-key*、*Re-key Key Pair*、*Create Split Key* 和 *Join Split Key* 也会创建密钥，而它会放行它们。更改或去掉程序所写内容的消息为 `Refused`。"
 
 #: docs/node/request-hook.md
 msgid "`requestHook` in the options: every client of a `Pool` made with them, and an `AsyncPool`, asks it. On a client or an `AsyncPool` that exists, `setRequestHook(hook)` sets another, and `setRequestHook(null)` stops asking. `validateRequest` and `previewRequest` ask it too."
-msgstr ""
+msgstr "选项中的 `requestHook`：用这些选项创建的 `Pool` 的每个客户端以及 `AsyncPool` 都会询问它。对于已存在的客户端或 `AsyncPool`，`setRequestHook(hook)` 设置另一个钩子，`setRequestHook(null)` 则停止询问。`validateRequest` 和 `previewRequest` 也会询问它。"
 
 #: docs/node/request-hook.md
 msgid "The rules here"
-msgstr ""
+msgstr "这里的规则"
 
 #: docs/node/request-hook.md
 msgid "**It may be asynchronous**, and the request waits for it, without a limit of its own. Keep it short: the connection is taken meanwhile."
-msgstr ""
+msgstr "**它可以是异步的**，请求会等待它，没有自己的时间限制。请使它保持简短：在此期间会占用连接。"
 
 #: docs/node/request-hook.md
 msgid "**It cannot use the client that asks it**: a `StateError`. It may use another client."
-msgstr ""
+msgstr "**它不能使用询问它的客户端**：为 `StateError`。它可以使用另一个客户端。"
 
 #: docs/node/request-hook.md
 msgid "**The message has the values of the request**, key material included for a *Register*. It is erased when it is collected, or with `dispose()`."
-msgstr ""
+msgstr "**消息含有请求的值**，对于 *Register* 还包括密钥材料。它在回收时擦除，或用 `dispose()` 擦除。"
 
 #: docs/node/request-hook.md
 msgid "It runs in the asynchronous context of the call, so an `AsyncLocalStorage` of the program gives what it gave where the call was made. For an `AsyncPool` it does not."
-msgstr ""
+msgstr "它在该调用的异步上下文中运行，因此程序的 `AsyncLocalStorage` 所给出的内容与进行调用之处相同。对于 `AsyncPool` 则不是这样。"
 
 #: docs/node/envelope.md
 msgid "Part of the [Node.js guide](1). Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key. When to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). The program is [`envelope.ts`](4)."
-msgstr ""
+msgstr "[Node.js 指南](1)的一部分。数据在程序中用自己的、只用一次的密钥密封，KMS 只加密该密钥。何时使用、何时不使用，以及每个设置的代价，见 [envelope.md](2)；各字节见[格式](3)。该程序为 [`envelope.ts`](4)。"
 
 #: docs/node/envelope.md
 msgid "The **context** is bytes of yours, not stored, that must be the same to open: it binds the data to its place."
-msgstr ""
+msgstr "**上下文**是你自己的字节，不会存储，解封时必须相同：它把数据与其位置绑定。"
 
 #: docs/node/envelope.md
 msgid "Data that was changed, or a context or a key that is not the one it was sealed with, is an `Integrity` error, with one message that does not say which. Data sealed with a key that the envelope does not accept is a `ConfigurationError`, before anything is sent."
-msgstr ""
+msgstr "已更改的数据，或不是密封时所用的上下文或密钥，为 `Integrity` 错误，使用同一条消息，不说明是哪一种。用信封所不接受的密钥密封的数据，会在发送任何内容之前为 `ConfigurationError`。"
 
 #: docs/node/envelope.md
 msgid "One envelope serves many calls at once, each with its own client: `pool.use((client) => envelope.seal(client, data, context))`. It takes a `Client` and not an `AsyncPool`."
-msgstr ""
+msgstr "一个信封可以同时为多个调用提供服务，各使用自己的客户端：`pool.use((client) => envelope.seal(client, data, context))`。它接受 `Client`，而不接受 `AsyncPool`。"
 
 #: docs/node/envelope.md
 msgid "The encryption runs off the event loop, with the rest of the call."
-msgstr ""
+msgstr "加密不在事件循环上运行，而是与调用的其余部分一起运行。"
 
 #: docs/node/envelope.md
 msgid "The second argument of `new Envelope(key, options)` (`EnvelopeOptions`), or a method of the envelope. Each method gives a promise, which waits for the calls running (`await envelope.accept(key)`):"
-msgstr ""
+msgstr "`new Envelope(key, options)` 的第二个参数（`EnvelopeOptions`），或信封的方法。每个方法都给出 promise，它会等待正在运行的调用（`await envelope.accept(key)`）："
 
 #: docs/node/envelope.md
 msgid "`accept(key)`, one key in each call"
-msgstr ""
+msgstr "`accept(key)`，每次调用一个密钥"
 
 #: docs/node/envelope.md
 msgid "Also opens data sealed with another KMS key: an older one, after a rotation"
-msgstr ""
+msgstr "还解封用另一个 KMS 密钥密封的数据：即轮换之后的旧密钥"
 
 #: docs/node/envelope.md
 msgid "Only the envelope's key"
-msgstr ""
+msgstr "只有信封的密钥"
 
 #: docs/node/envelope.md
 msgid "Opens data sealed with any key the client may use"
-msgstr ""
+msgstr "解封用客户端可以使用的任何密钥密封的数据"
 
 #: docs/node/envelope.md
 msgid "The size of the segments it seals, 16 bytes to 16 MiB"
-msgstr ""
+msgstr "它所密封的各段的大小，16 字节到 16 MiB"
 
 #: docs/node/envelope.md
 msgid "64 KiB"
@@ -3815,119 +3815,119 @@ msgstr "64 KiB"
 
 #: docs/node/envelope.md
 msgid "How it encrypts what it seals, 1 or 2 ([the two suites](1)). It reads both. From 1.5.0 on, in the C library too"
-msgstr ""
+msgstr "它如何加密所密封的内容，1 或 2（[两个套件](1)）。它可以读取两者。自 1.5.0 起，C 库中也是如此"
 
 #: docs/node/envelope.md
 msgid "One data key for up to so many messages (2^32 at most), for so long. Zero for either turns it off"
-msgstr ""
+msgstr "一个数据密钥最多用于多少条消息（最多 2^32），以及用多长时间。其中任何一个为零都会将其关闭"
 
 #: docs/node/envelope.md
 msgid "How many bytes that data key seals, up to 1 TiB. Zero turns the reuse off"
-msgstr ""
+msgstr "该数据密钥密封多少字节，最多 1 TiB。零会关闭重用"
 
 #: docs/node/envelope.md
 msgid "Keeps so many opened data keys, each for so long. Zero for either turns it off"
-msgstr ""
+msgstr "保留多少个已解开的数据密钥，以及每个保留多长时间。其中任何一个为零都会将其关闭"
 
 #: docs/node/envelope.md
 msgid "Reusing and caching save calls to the KMS. The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`. `envelope.key` is the identifier of the KMS key it seals with, a `string`, or an `Id` if it was given one. All are from 1.4.0 on."
-msgstr ""
+msgstr "重用和缓存可以减少对 KMS 的调用。表中的数字为常量：`Envelope.SEGMENT_SIZE`、`MIN_SEGMENT_SIZE` 和 `MAX_SEGMENT_SIZE`（默认的段大小及其上下限）、`REUSE_BYTES`、`MAX_REUSE_MESSAGES` 和 `MAX_REUSE_BYTES`。`envelope.key` 是它用来密封的 KMS 密钥的标识符，为 `string`；如果给出的是 `Id`，则为后者。这些都自 1.4.0 起提供。"
 
 #: docs/node/envelope.md
 msgid "Each `ms` is a whole number: a fraction, or a negative one, is a `RangeError`."
-msgstr ""
+msgstr "每个 `ms` 都是整数：小数或负数为 `RangeError`。"
 
 #: docs/node/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clearDataKeys()` erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**在重用或缓存数据密钥期间，已吊销的 KMS 密钥会继续起作用**，直到所给的时间过去。`envelope.clearDataKeys()` 擦除所保留的数据密钥，这样下一个调用会询问 KMS。与设置不同，它不等待正在运行的调用。这些设置还有什么代价，以及如何选择各数字，见 [envelope.md](1)。"
 
 #: docs/node/envelope.md
 msgid "Large data and files"
-msgstr ""
+msgstr "大量数据和文件"
 
 #: docs/node/envelope.md
 msgid "The target is written to a new file beside it and renamed at the end: whole or not at all. When opening, only its owner can read that file (on Unix), and a failure leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr ""
+msgstr "目标写入其旁边的新文件，并在结束时重命名：要么完整，要么完全没有。解封时，只有其所有者可以读取该文件（在 Unix 上），失败会使目标保持原样。在 Unix 上，有一种失败发生得更晚：重命名无法写入磁盘。它的错误会说明目标已被替换（[更多](1)）。"
 
 #: docs/node/envelope.md
 msgid "`sealStream` and `openStream` read a source to its end and write a target, a segment at a time. **Both kinds of streams are taken**: a source is a `Readable` of Node.js, a `ReadableStream` of the web, or any iterable of bytes (`ByteSource`); a target is a `Writable` or a `WritableStream` (`ByteTarget`). Neither is closed."
-msgstr ""
+msgstr "`sealStream` 和 `openStream` 把来源读取到结尾，并写入目标，一次一段。**两种流都接受**：来源可以是 Node.js 的 `Readable`、web 的 `ReadableStream` 或任何字节的可迭代对象（`ByteSource`）；目标可以是 `Writable` 或 `WritableStream`（`ByteTarget`）。两者都不会关闭。"
 
 #: docs/node/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `openStream` fails, discard everything it wrote. `openFile` does that for you."
-msgstr ""
+msgstr "**解封流时，会在验证其结尾之前写出数据。** 每一段在写出之前都经过认证，但数据遭到截断只有在结尾才能发现：当 `openStream` 失败时，请丢弃它所写出的一切。`openFile` 会为你这样做。"
 
 #: docs/node/envelope.md
 msgid "A stream that fails, fails the call with its own error. The client is taken while the stream runs: use one of a pool. A stream of the program that asks the same client for something would wait for itself: a `StateError`."
-msgstr ""
+msgstr "失败的流使调用以该流自己的错误失败。在流运行期间会占用客户端：请使用连接池的客户端。向同一个客户端请求内容的程序流会等待自己：为 `StateError`。"
 
 #: docs/node/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: only its data key is encrypted again, the data is copied and the context is not needed. `rewrapFile` does it for a file. `rewrapFiles` moves many files, in place, to the envelope's own key:"
-msgstr ""
+msgstr "`rewrap` 为另一个 KMS 密钥给出同样的已密封数据：只再次加密其数据密钥，数据则进行复制，不需要上下文。`rewrapFile` 对文件做同样的事。`rewrapFiles` 就地把多个文件改为使用信封自己的密钥："
 
 #: docs/node/envelope.md
 msgid "A file already under the new key is left alone, so after a stop it is run again and goes on. One that fails is in the report (`RewrapReport`) and the others still move. What to check before the old key is destroyed: [envelope.md](1)."
-msgstr ""
+msgstr "已使用新密钥的文件保持不变，因此在停止之后，再次运行即可继续。失败的文件位于报告（`RewrapReport`）中，其他文件仍会更改。在销毁旧密钥之前应检查什么：[envelope.md](1)。"
 
 #: docs/node/envelope.md
 msgid "`BlindIndex` gives a keyed fingerprint of a value, always the same for the same value, for a second column that finds the rows of an encrypted one. **It shows which rows have equal values**: [what it reveals, and when not to use it](1). [Encrypted fields](2) has it with a table."
-msgstr ""
+msgstr "`BlindIndex` 给出值的带密钥指纹，对同一个值始终相同，用于第二列，以便查找加密列的行。**它会显示哪些行的值相等**：[它会泄露什么，以及何时不使用它](1)。[加密字段](2)中有它与表一起使用的例子。"
 
 #: docs/node/envelope.md
 msgid "It is of one column, and asks the KMS only when it is opened: `fingerprint` is synchronous, and gives `null` for `null`."
-msgstr ""
+msgstr "它属于一列，并且只在打开时询问 KMS：`fingerprint` 是同步的，对 `null` 给出 `null`。"
 
 #: docs/node/envelope.md
 msgid "`Envelope.info(sealed)` and `Envelope.infoFile(path)` read the header without the KMS: a `SealedInfo` with the `key` it names, `segmentSize`, `headerSize`, `sealedSize` and `plaintextSize`. Nothing of it is authenticated until the data is opened. Both are synchronous: `infoFile` reads the header of the file on the event loop."
-msgstr ""
+msgstr "`Envelope.info(sealed)` 和 `Envelope.infoFile(path)` 读取头部，不需要 KMS：得到 `SealedInfo`，含有它所指明的 `key`、`segmentSize`、`headerSize`、`sealedSize` 和 `plaintextSize`。在解封数据之前，其中的任何内容都未经认证。两者都是同步的：`infoFile` 在事件循环上读取文件的头部。"
 
 #: docs/node/field-encryption.md
 msgid "Encrypted fields of a database"
-msgstr ""
+msgstr "数据库的加密字段"
 
 #: docs/node/field-encryption.md
 msgid "Part of the [Node.js guide](1). A value is sealed before it is written and opened after it is read, so that the database, its backups and its administrators see only sealed bytes. What is stored, what cannot be done with it and how the key is rotated are the same in every language: [field-encryption.md](2). Read there **why a search by an encrypted column finds nothing**; to look for a value, give the table [a column with its fingerprint](3)."
-msgstr ""
+msgstr "[Node.js 指南](1)的一部分。值在写入之前密封，在读取之后解封，这样数据库、它的备份和它的管理员只能看到已密封的字节。存储什么、不能对其做什么以及如何轮换密钥，在每种语言中都相同：[field-encryption.md](2)。请在那里阅读**为什么按加密列搜索不会找到任何内容**；要查找某个值，请为表提供[含有其指纹的列](3)。"
 
 #: docs/node/field-encryption.md
 msgid "`EncryptedString` seals a text into base64, for a text column, and `EncryptedBytes` bytes, for a binary one. `null` stays `null`. The other languages of KMIPKit read what it wrote."
-msgstr ""
+msgstr "`EncryptedString` 把文本密封为 base64，用于文本列；`EncryptedBytes` 密封字节，用于二进制列。`null` 仍为 `null`。KMIPKit 的其他语言可以读取它所写的内容。"
 
 #: docs/node/field-encryption.md
 msgid "The third argument is the **context**: the column the value belongs to. A value copied to another one does not open there. To bind it to its row too, put the row's key in the context: `` new EncryptedString(envelope, connections, `customers.iban.${id}`) `` is cheap to make."
-msgstr ""
+msgstr "第三个参数是**上下文**：该值所属的列。复制到另一列的值在那里无法解封。要把它与其行也绑定，请把该行的键放入上下文：`` new EncryptedString(envelope, connections, `customers.iban.${id}`) `` 的创建代价很低。"
 
 #: docs/node/field-encryption.md
 msgid "The two options of the envelope save calls to the KMS: without them, each value written or read is one ([what they cost](1))."
-msgstr ""
+msgstr "信封的两个选项可以减少对 KMS 的调用：没有它们时，写入或读取的每个值都是一次调用（[它们的代价](1)）。"
 
 #: docs/node/field-encryption.md
 msgid "The envelope and the pool are the program's to close, once nothing uses them."
-msgstr ""
+msgstr "在不再有内容使用信封和连接池之后，由程序负责关闭它们。"
 
 #: docs/node/field-encryption.md
 msgid "No error has the clear value. One that does not open is an `Integrity`; a stored text that is not base64, or a value that is not valid Unicode, a `RangeError` that names the context."
-msgstr ""
+msgstr "没有任何错误含有明文值。无法解封的值为 `Integrity`；所存储的不是 base64 的文本，或不是有效 Unicode 的值，为指明上下文的 `RangeError`。"
 
 #: docs/node/field-encryption.md
 msgid "[`examples/field-encryption.ts`](1) is a whole program with `node:sqlite`."
-msgstr ""
+msgstr "[`examples/field-encryption.ts`](1) 是使用 `node:sqlite` 的完整程序。"
 
 #: docs/node/field-encryption.md
 msgid "With a database library"
-msgstr ""
+msgstr "与数据库的库一起使用"
 
 #: docs/node/field-encryption.md
 msgid "There is no adapter for one, on purpose: the converters of the libraries most used (the transformers of TypeORM, the custom types of Drizzle, the getters and setters of Sequelize) are synchronous, and sealing asks the KMS. So the two calls go around the query, in the function that reads or writes the table, and work with any library:"
-msgstr ""
+msgstr "有意没有为此提供适配器：最常用的各库的转换器（TypeORM 的 transformer、Drizzle 的自定义类型、Sequelize 的 getter 和 setter）是同步的，而密封要询问 KMS。因此，这两个调用放在查询的前后，位于读取或写入该表的函数中，并适用于任何库："
 
 #: docs/node/field-encryption.md
 msgid "A library whose hooks may be asynchronous can have the two calls there: the query extensions of Prisma, the hooks of Knex. Those were not tried with this package."
-msgstr ""
+msgstr "如果库的钩子可以是异步的，就可以把这两个调用放在那里：Prisma 的查询扩展、Knex 的钩子。没有将它们与该软件包一起试用过。"
 
 #: docs/node/field-encryption.md
 msgid "A second column holds a fingerprint of the value, which the queries compare. **It shows which rows have equal values**: read [what it reveals](1) and for which columns not to use it, before anything else."
-msgstr ""
+msgstr "第二列含有该值的指纹，由查询进行比较。**它会显示哪些行的值相等**：在做其他任何事之前，请先阅读[它会泄露什么](1)以及不要将其用于哪些列。"
 
 #: docs/node/field-encryption.md
 msgid "The key of the fingerprints is made once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and kept with the settings of the program."
@@ -3935,51 +3935,51 @@ msgstr "指纹的密钥只创建一次，使用 `BlindIndex.newKey(envelope, cli
 
 #: docs/node/field-encryption.md
 msgid "`BlindIndex.open(envelope, client, sealedKey, context)` asks the KMS, once: when the program starts. `fingerprint` asks nothing, gives `null` for `null`, and is synchronous, so the hook or the transformer of any library can call it."
-msgstr ""
+msgstr "`BlindIndex.open(envelope, client, sealedKey, context)` 询问 KMS 一次：在程序启动时。`fingerprint` 不询问任何内容，对 `null` 给出 `null`，并且是同步的，因此任何库的钩子或转换器都可以调用它。"
 
 #: docs/node/field-encryption.md
 msgid "`dispose()` erases its key, once nothing uses it."
-msgstr ""
+msgstr "在不再有内容使用它之后，`dispose()` 擦除它的密钥。"
 
 #: docs/node/field-encryption.md
 msgid "[The steps](1) are the same for both. Another key is another column. The walk:"
-msgstr ""
+msgstr "对两者来说[步骤](1)相同。另一个密钥就是另一列。遍历："
 
 #: docs/node/field-encryption.md
 msgid "The values here were normalised before they were sealed; if yours were not, normalise each one before its fingerprint. Read a large table in batches, by its primary key."
-msgstr ""
+msgstr "这里的各值在密封之前已经规范化；如果你的没有，请在计算每个值的指纹之前将其规范化。请按主键分批读取大型的表。"
 
 #: docs/node/field-encryption.md
 msgid "The new envelope has the new key and accepts the old one, so new values are sealed with the new and the old ones open. Then each stored value moves, without its data being decrypted:"
-msgstr ""
+msgstr "新的信封使用新密钥并接受旧密钥，因此新的值用新密钥密封，旧的值仍可解封。然后更改所存储的每个值，而不解密其数据："
 
 #: docs/node/field-encryption.md
 msgid "Write it back only if the column still holds what was read (`update customers set iban = $1 where id = $2 and iban = $3`), in batches by primary key, with no transaction open meanwhile ([the rest](1))."
-msgstr ""
+msgstr "只有当该列仍含有所读取的内容时才将其写回（`update customers set iban = $1 where id = $2 and iban = $3`），按主键分批进行，并且在此期间不保持任何事务打开（[其余内容](1)）。"
 
 #: docs/node/jwt.md
 msgid "Signing JSON Web Tokens in Node.js"
-msgstr ""
+msgstr "在 Node.js 中为 JSON Web Token 签名"
 
 #: docs/node/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which: `JwsKey.read(client, publicKey, 'PS256')`. A `JwsKey` has nothing to close, and serves any number of calls at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "RSA 密钥用 RS256 签名；要使用 RSA 的另一种算法，请指明：`JwsKey.read(client, publicKey, 'PS256')`。`JwsKey` 没有需要关闭的内容，可以同时为任意数量的调用提供服务，各使用[连接池](1)的一个客户端。"
 
 #: docs/node/jwt.md
 msgid "A token"
-msgstr ""
+msgstr "令牌"
 
 #: docs/node/jwt.md
 msgid "`sign` takes what JWS signs, `base64url(header) + '.' + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url. That is all there is to a signer: the class `KmsSigner` of [`jwt.ts`](1), to copy:"
-msgstr ""
+msgstr "`sign` 接受 JWS 所签名的内容，即 `base64url(header) + '.' + base64url(claims)`，以及私钥的 *Unique Identifier*。其结果是令牌的第三部分，尚未进行 base64url 编码。签名者只需要这些：即 [`jwt.ts`](1) 的类 `KmsSigner`，可以复制它："
 
 #: docs/node/jwt.md
 msgid "Then `await signer.token({ sub: 'ana', exp: Math.floor(Date.now() / 1000) + 600 })` is the token."
-msgstr ""
+msgstr "这样 `await signer.token({ sub: 'ana', exp: Math.floor(Date.now() / 1000) + 600 })` 就是令牌。"
 
 #: docs/node/jwt.md
 msgid "**The libraries of tokens cannot sign with it.** `jose` and `jsonwebtoken`, the most used, take the key itself and not a function that signs. So the token is written as above, and **the library verifies it**: from the JWK Set, a token of KMIPKit is as any other. Do not write the verification yourself: it is more than the signature."
-msgstr ""
+msgstr "**各令牌库不能用它签名。** 最常用的 `jose` 和 `jsonwebtoken` 接受的是密钥自身，而不是签名函数。因此按上面的方式书写令牌，并**由该库进行验证**：对于 JWK Set 来说，KMIPKit 的令牌与其他任何令牌相同。不要自行编写验证：它所涉及的内容比签名更多。"
 
 #: docs/node/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `jwkSet` makes it, and `key.jwk` is the JSON Web Key of one alone:"
@@ -3987,107 +3987,107 @@ msgstr "程序在 `/.well-known/jwks.json` 上响应的内容：进行签名的�
 
 #: docs/node/jwt.md
 msgid "Publish it over HTTPS: whoever can change what that address answers can sign tokens."
-msgstr ""
+msgstr "请通过 HTTPS 发布它：能够更改该地址响应内容的人就能够为令牌签名。"
 
 #: docs/node/jwt.md
 msgid "[`jwt.ts`](1) signs, verifies with `node:crypto` from the JWK Set alone and changes the key:"
-msgstr ""
+msgstr "[`jwt.ts`](1) 进行签名，只根据 JWK Set 用 `node:crypto` 验证，并更换密钥："
 
 #: docs/node/platform-keys.md
 msgid "A key of the KMS that signs or decrypts, in Node.js"
-msgstr ""
+msgstr "进行签名或解密的 KMS 密钥（Node.js）"
 
 #: docs/node/platform-keys.md
 msgid "**Node.js has no interface for a private key that is somewhere else.** Its `KeyObject` holds the key, and `sign` of `node:crypto`, `node:tls` and `node:https` have no option for a function that signs in its place. So `KmipKey` is a type of KMIPKit with a function that signs, as in C and C++: for your own code, and for the libraries that ask the program for the signature."
-msgstr ""
+msgstr "**Node.js 没有用于位于其他地方的私钥的接口。** 它的 `KeyObject` 持有密钥，而 `node:crypto` 的 `sign`、`node:tls` 和 `node:https` 没有用于代替它签名的函数的选项。因此 `KmipKey` 是 KMIPKit 的一个带有签名函数的类型，与 C 和 C++ 中相同：用于你自己的代码，以及向程序请求签名的库。"
 
 #: docs/node/platform-keys.md
 msgid "`publicKey` is a `KeyObject`: `signer.publicKey.export({ format: 'pem', type: 'spki' })` is its PEM. `signer.privateKeyId` is the identifier of the private key, a `string` or an `Id`, as it was given. The options of `sign` (`SignOptions`):"
-msgstr ""
+msgstr "`publicKey` 是 `KeyObject`：`signer.publicKey.export({ format: 'pem', type: 'spki' })` 是它的 PEM。`signer.privateKeyId` 是私钥的标识符，为 `string` 或 `Id`，与给出时相同。`sign` 的各选项（`SignOptions`）："
 
 #: docs/node/platform-keys.md
 msgid "`SHA_256`, `SHA_384` or `SHA_512`; none for Ed25519"
-msgstr ""
+msgstr "`SHA_256`、`SHA_384` 或 `SHA_512`；对于 Ed25519 则没有"
 
 #: docs/node/platform-keys.md
 msgid "Of an RSA key, `PKCS1_V1_5` or `PSS`; none for the others"
-msgstr ""
+msgstr "对于 RSA 密钥为 `PKCS1_V1_5` 或 `PSS`；对于其他密钥则没有"
 
 #: docs/node/platform-keys.md
 msgid "What is given is the digest already, not the message. The message is better: Utimaco ESKM 8.54.9 [does not sign a digest well](1)"
-msgstr ""
+msgstr "所给出的已经是摘要，而不是消息。使用消息更好：Utimaco ESKM 8.54.9 [不能很好地为摘要签名](1)"
 
 #: docs/node/platform-keys.md
 msgid "Of an RSA key, with a library that gives only the digest:"
-msgstr ""
+msgstr "对于 RSA 密钥，与只给出摘要的库一起使用："
 
 #: docs/node/platform-keys.md
 msgid "The signature of ECDSA is in DER. For R and S, as the Web Crypto API writes them, read a [`JwsKey`](1), which gives them so."
-msgstr ""
+msgstr "ECDSA 的签名采用 DER。要得到 Web Crypto API 所书写的 R 和 S，请读取 [`JwsKey`](1)，它以这种形式给出。"
 
 #: docs/node/platform-keys.md
 msgid "The key has nothing to close, and signs any number of times at once: each takes a client of the pool, and waits if all are in use. **The pool is yours, and has to outlive it.**"
-msgstr ""
+msgstr "该密钥没有需要关闭的内容，可以同时进行任意次数的签名：每次都取得连接池的一个客户端，如果全部都在使用中则等待。**连接池属于你，并且必须比该密钥存在得更久。**"
 
 #: docs/node/platform-keys.md
 msgid "What it does not sign with is a `ConfigurationError`, and nothing is sent. A signature that is not of its public key is an `InvalidResponse`, and is not given."
-msgstr ""
+msgstr "它无法用于签名的内容为 `ConfigurationError`，不发送任何内容。不属于其公钥的签名为 `InvalidResponse`，不会给出。"
 
 #: docs/node/platform-keys.md
 msgid "The mask has the same hash, as in `node:crypto`. `maskHashingAlgorithm` of `OaepOptions` says another, for what was encrypted elsewhere: Java uses SHA-1 there if nothing says otherwise. The plaintext is a `Buffer`, yours to erase."
-msgstr ""
+msgstr "掩码使用同样的哈希，与 `node:crypto` 中相同。对于在其他地方加密的内容，由 `OaepOptions` 的 `maskHashingAlgorithm` 指明另一种：除非另行指定，否则 Java 在那里使用 SHA-1。明文为由你负责擦除的 `Buffer`。"
 
 #: docs/node/platform-keys.md
 msgid "[The example](1) prints the public key and a signature:"
-msgstr ""
+msgstr "[示例](1)输出公钥和一个签名："
 
 #: docs/node/platform-keys.md
 msgid "**`node:tls`, `node:https`, `node:http2` and what is over them (Express, Fastify, `undici`) do not take this object**: `createSecureContext` takes the key itself in `key`, and there is no option for a function that signs."
-msgstr ""
+msgstr "**`node:tls`、`node:https`、`node:http2` 以及基于它们的内容（Express、Fastify、`undici`）不接受该对象**：`createSecureContext` 在 `key` 中接受密钥自身，没有用于签名函数的选项。"
 
 #: docs/node/platform-keys.md
 msgid "The key stays in the KMS all the same with the PKCS#11 module of KMIPKit, on Linux, macOS and Windows. They are OpenSSL, and the module is [a provider of OpenSSL](1) from 1.4.0 on. That page has the two files it needs: `openssl.cnf`, and the PEM file that has the address of the key."
-msgstr ""
+msgstr "使用 KMIPKit 的 PKCS#11 模块时，密钥同样可以留在 KMS 中，适用于 Linux、macOS 和 Windows。它们就是 OpenSSL，而该模块自 1.4.0 起是 [OpenSSL 的 provider](1)。该页面含有它所需的两个文件：`openssl.cnf`，以及含有密钥地址的 PEM 文件。"
 
 #: docs/node/platform-keys.md
 msgid "Node.js reads the part of the file that `nodejs_conf` names. With a file that has only `openssl_conf`, it needs `node --openssl-shared-config server.mjs`, and without it says `DECODER routines::unsupported`. The Node.js of nodejs.org works, although it has its own OpenSSL inside: 22, 24 and 26 are tried. Nothing of the package `kmipkit` is used. [A whole server](1) is tried in every change of the module, with keys of RSA and of EC."
-msgstr ""
+msgstr "Node.js 读取文件中由 `nodejs_conf` 指明的部分。如果文件只有 `openssl_conf`，则需要 `node --openssl-shared-config server.mjs`，没有它时会显示 `DECODER routines::unsupported`。nodejs.org 的 Node.js 可以工作，尽管它内置自己的 OpenSSL：试用过 22、24 和 26。不使用软件包 `kmipkit` 的任何内容。在模块的每次更改中，都会用 RSA 和 EC 的密钥试用[一个完整的服务器](1)。"
 
 #: docs/node/platform-keys.md
 msgid "On Windows and macOS it is tried in every change too ([`provider.rs`](1)). What does not depend on Node.js is a proxy in front that ends TLS and takes the key by PKCS#11, such as nginx."
-msgstr ""
+msgstr "在 Windows 和 macOS 上，每次更改时也会试用它（[`provider.rs`](1)）。不依赖 Node.js 的方式是在前面使用终止 TLS 并通过 PKCS#11 使用密钥的代理，例如 nginx。"
 
 #: docs/node/byok.md
 msgid "Taking a key of the KMS to a cloud, in Node.js"
-msgstr ""
+msgstr "把 KMS 的密钥带到云中（Node.js）"
 
 #: docs/node/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs a fifth argument, `kekId`: the `kid` of the key exchange key, with its version"
-msgstr ""
+msgstr "密钥传输数据块，用于 `az keyvault key import --byok-file`。它需要第五个参数 `kekId`：即密钥交换密钥的 `kid`，包括其版本"
 
 #: docs/node/byok.md
 msgid "For Azure:"
-msgstr ""
+msgstr "对于 Azure："
 
 #: docs/node/byok.md
 msgid "The client does nothing else until it ends; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS:"
-msgstr ""
+msgstr "在它结束之前，客户端不进行其他任何工作；在使用[连接池](1)的程序中，请使用其中的一个。[示例](2)在 KMS 中创建一个密钥，并为 AWS 写出文件："
 
 #: docs/node/tape.md
 msgid "The keys of tapes, in Node.js"
-msgstr ""
+msgstr "磁带的密钥（Node.js）"
 
 #: docs/node/tape.md
 msgid "`tape` has three functions. They ask nothing of the KMS, and so give no promise: two of them give a list of attributes, for the `attributes` of the call. To make the key:"
-msgstr ""
+msgstr "`tape` 有三个函数。它们不向 KMS 请求任何内容，因此不给出 promise：其中两个给出属性列表，用于调用的 `attributes`。创建密钥："
 
 #: docs/node/tape.md
 msgid "`null` or `undefined` is a `TypeError`: give an empty `Uint8Array` for a KAD that the tape does not have. [The example](1) makes the key of a tape and finds it:"
-msgstr ""
+msgstr "`null` 或 `undefined` 为 `TypeError`：对于磁带所没有的 KAD，请给出空的 `Uint8Array`。[示例](1)创建磁带的密钥并查找它："
 
 #: docs/node/transfer.md
 msgid "Moving the keys of a server to another, in Node.js"
-msgstr ""
+msgstr "把一台服务器的密钥转移到另一台（Node.js）"
 
 #: docs/node/transfer.md
 msgid "`transfer.run` takes a client of each server, a name for the source that you choose and keep, and the file of the journal, and gives a report. First a rehearsal, which writes nothing:"
