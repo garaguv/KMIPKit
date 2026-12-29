@@ -50,10 +50,8 @@ msgid "The same if the key is older than the recipe's `rotate_every` (`recipe.ro
 msgstr "키가 레시피의 `rotate_every`(`recipe.rotate_every()`)보다 오래되었으면 같은 일을 합니다. 기한이 되지 않았으면 `None`입니다."
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "Every key the client can see, against the policies in force: an `Inventory`. It only reads. `InventoryOptions::default()`, or `.page_size(keys)`: 500 by default, and with 0."
 msgid "Every key the client can see, against the policies in force: an `Inventory`. It only reads. `InventoryOptions::default()`, or `.page_size(keys)`: 500 by default, and with 0; and, from 1.6.0 on, `.time_limit(limit)`: how long it may take in all ([how long it may take](1)), an hour by default, and with zero; `Duration::MAX`, for as long as it takes."
-msgstr "클라이언트가 볼 수 있는 모든 키를 적용 중인 정책과 비교합니다: `Inventory`. 읽기만 합니다. `InventoryOptions::default()`, 또는 `.page_size(keys)`: 기본값이나 0이면 500."
+msgstr "클라이언트가 볼 수 있는 모든 키를 적용 중인 정책과 비교합니다: `Inventory`. 읽기만 합니다. `InventoryOptions::default()`, 또는 `.page_size(keys)`: 기본값이나 0이면 500. 1.6.0부터는 `.time_limit(limit)`도 있습니다: 전체에 걸릴 수 있는 시간([걸릴 수 있는 시간](1)). 기본값이나 0이면 한 시간이고, `Duration::MAX`이면 걸리는 만큼 기다립니다."
 
 #: docs/rust/agility.md
 msgid "[Which certificates of the server end soon, and their renewal](1). They need no guard (from 1.2.0 on)."
@@ -188,10 +186,8 @@ msgid "More than one has it."
 msgstr "그 이름이 있는 것이 둘 이상입니다."
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "The key is not what the recipe says, or its mark names another recipe."
 msgid "The key is not what the recipe says (from 1.6.0 on, *Sensitive* and not *Extractable* too), or its mark names another recipe."
-msgstr "키가 레시피가 말하는 것이 아니거나, 표시에 다른 레시피의 이름이 있습니다."
+msgstr "키가 레시피가 말하는 것이 아니거나(1.6.0부터는 *Sensitive*이고 *Extractable*이 아니라는 점도 포함), 표시에 다른 레시피의 이름이 있습니다."
 
 #: docs/rust/agility.md
 msgid "The server did not say something that has to be known, or says what cannot be."
@@ -234,10 +230,8 @@ msgid "From 1.2.0 on. What each does, what the server is asked and what to do wi
 msgstr "1.2.0부터. 각각 하는 일, 서버에 요청하는 것, 문제마다 할 일은 모든 언어에 대해 [인증서](1)에 있습니다. 어느 쪽에도 정책이나 가드가 필요 없으며 클라이언트로 충분합니다."
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; the `page_size` of the `InventoryOptions` is the *Maximum Items* of each *Locate*."
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; the `page_size` of the `InventoryOptions` is the *Maximum Items* of each *Locate*, and their `time_limit` is how long it may take in all."
-msgstr "클라이언트가 보는 인증서: `CertificateInventory`. `within`은 `Duration`이고, `InventoryOptions`의 `page_size`는 *Locate*마다의 *Maximum Items*입니다."
+msgstr "클라이언트가 보는 인증서: `CertificateInventory`. `within`은 `Duration`이고, `InventoryOptions`의 `page_size`는 *Locate*마다의 *Maximum Items*이며, `time_limit`은 전체에 걸릴 수 있는 시간입니다."
 
 #: docs/rust/agility.md
 msgid "Has the server issue it again: a `Renewed`, or a `KeyError`. A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name."
@@ -316,26 +310,24 @@ msgid "`None`: the key's own"
 msgstr "`None`: 키 자체의 것"
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "Those to encrypt with under the key in use. With GCM, CCM, CTR or ChaCha20, with `random_iv`."
 msgid "Those to encrypt with under the key in use. With GCM, CCM, CTR, OFB, CFB or ChaCha20, with `random_iv`."
-msgstr "사용 중인 키로 암호화할 때 쓸 것. GCM, CCM, CTR, ChaCha20이면 `random_iv`가 있어야 합니다."
+msgstr "사용 중인 키로 암호화할 때 쓸 것. GCM, CCM, CTR, OFB, CFB, ChaCha20이면 `random_iv`가 있어야 합니다."
 
 #: docs/rust/agility.md
 msgid "`old_keys` (`old_key`, once for each)"
-msgstr ""
+msgstr "`old_keys`(키마다 한 번씩 `old_key`)"
 
 #: docs/rust/agility.md
 msgid "None: the key in use and those it replaced, by the server's links, and data with a tag"
-msgstr ""
+msgstr "없음: 사용 중인 키와, 서버의 링크에 따라 그 키가 대체한 키들. 태그가 있는 데이터만"
 
 #: docs/rust/agility.md
 msgid "From 1.6.0 on. The old keys whose data is encrypted again: `OldKey::new(id)`, with `.parameters(parameters)` if the data says any. The key and the parameters of `data` have to be those of one of them ([why](1))."
-msgstr ""
+msgstr "1.6.0부터. 데이터를 다시 암호화할 이전 키: `OldKey::new(id)`. 데이터가 매개변수를 말하면 `.parameters(parameters)`도 씁니다. `data`의 키와 매개변수는 그중 하나의 것이어야 합니다([이유](1))."
 
 #: docs/rust/agility.md
 msgid "Data that is not of those keys fails with `KeyError::Client` of an `Error::Refused`, and is not decrypted."
-msgstr ""
+msgstr "이 키들의 것이 아닌 데이터는 `Error::Refused`의 `KeyError::Client`로 실패하며, 복호화하지 않습니다."
 
 #: docs/rust/agility.md
 msgid "`sign_dual(client, &keys, data)` takes two `SignWith` (a recipe, the name of a key and, if needed, its parameters) and gives two `KeySignature` (the public key, the signature, the parameters), in the same order. `verify_dual(client, data, &signatures, options)` fails if they are not what was asked for, and otherwise gives a `SignatureCheck` of each: `Valid`, `Invalid`, `Denied` with the rule, `Unknown` with why. With a rule on the hash, write it in the parameters of an RSA or ECDSA key: without it, the signature is `Unknown`, and `sign_dual` fails with `Error::Refused` before it signs. Ed25519 and ML-DSA need none ([how the rules are applied](1))."
@@ -534,10 +526,8 @@ msgid "The store asks every policy for a signature of `key` (or of another key g
 msgstr "저장소는 모든 정책에 `key`(또는 지정한 다른 키)의 서명을 요구하고, `serial`이 적용 중인 것보다 높을 때만 새 버전을 받아들입니다."
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "With `signed_by`: keeps the highest serial taken of each policy, and the content of that version, in the JSON file at `path`, written whole (to a file beside it, then renamed) each time a serial rises, before the version is put in force: while it cannot be written, the versions in force stay and the policies are `Unavailable`. A program that starts again takes only the version it had, or a later one, and its first guard fails with `StoreError::Unavailable` if a policy it applied, not deprecated, is no longer given. The file says whether each was deprecated. A missing file is a first start; one that cannot be read, or written the first time, makes the first guard fail with `StoreError::Unavailable`. Off by default; with `signed_by` and without it, a line at `warn` says so."
 msgid "With `signed_by`: keeps the highest serial taken of each policy, of [each key that signed it](1), and the content of that version, in the JSON file at `path`, written whole (to a file beside it, then renamed) each time a serial rises, before the version is put in force: while it cannot be written, the versions in force stay and the policies are `Unavailable`. A program that starts again takes only the version it had, or a later one, and its first guard fails with `StoreError::Unavailable` if a policy it applied, not deprecated, is no longer given. The file says whether each was deprecated. A missing file is a first start; one that cannot be read, or written the first time, makes the first guard fail with `StoreError::Unavailable`. From 1.6.0 on the processes of one program may share the file: each keeps the higher serials of the others, and they take turns with `<path>.lock`. Two programs need two files. Off by default; with `signed_by` and without it, a line at `warn` says so."
-msgstr "`signed_by`와 함께: 정책마다 받아들인 가장 높은 일련번호와 그 버전의 내용을 `path`의 JSON 파일에 보관합니다. 일련번호가 올라갈 때마다 버전을 적용하기 전에 파일 전체를 (옆의 파일에 쓴 다음 이름을 바꿔) 씁니다. 쓸 수 없는 동안에는 적용 중인 버전이 남고 정책은 `Unavailable`입니다. 다시 시작한 프로그램은 가지고 있던 버전이나 그보다 나중 것만 받아들이며, 적용했던, 사용 중단 예정이 아닌 정책을 더 이상 받지 못하면 첫 가드가 `StoreError::Unavailable`로 실패합니다. 파일에는 각각 사용 중단 예정이었는지도 있습니다. 파일이 없으면 첫 시작입니다. 읽을 수 없거나 처음에 쓸 수 없으면 첫 가드가 `StoreError::Unavailable`로 실패합니다. 기본적으로 꺼져 있으며, `signed_by`가 있는데 이것이 없으면 `warn`으로 한 줄을 남깁니다."
+msgstr "`signed_by`와 함께: 정책마다, 그리고 [정책에 서명한 키마다](1) 받아들인 가장 높은 일련번호와 그 버전의 내용을 `path`의 JSON 파일에 보관합니다. 일련번호가 올라갈 때마다 버전을 적용하기 전에 파일 전체를 (옆의 파일에 쓴 다음 이름을 바꿔) 씁니다. 쓸 수 없는 동안에는 적용 중인 버전이 남고 정책은 `Unavailable`입니다. 다시 시작한 프로그램은 가지고 있던 버전이나 그보다 나중 것만 받아들이며, 적용했던, 사용 중단 예정이 아닌 정책을 더 이상 받지 못하면 첫 가드가 `StoreError::Unavailable`로 실패합니다. 파일에는 각각 사용 중단 예정이었는지도 있습니다. 파일이 없으면 첫 시작입니다. 읽을 수 없거나 처음에 쓸 수 없으면 첫 가드가 `StoreError::Unavailable`로 실패합니다. 1.6.0부터는 한 프로그램의 여러 프로세스가 파일을 함께 쓸 수 있습니다. 각각 다른 프로세스의 더 높은 일련번호를 유지하며, `<path>.lock`으로 차례를 정합니다. 프로그램이 둘이면 파일도 두 개가 필요합니다. 기본적으로 꺼져 있으며, `signed_by`가 있는데 이것이 없으면 `warn`으로 한 줄을 남깁니다."
 
 #: docs/rust/agility.md
 msgid "The policy's `serial`, 0 if it has none."
@@ -601,7 +591,7 @@ msgstr "동시에 열어 두는 연결의 수: 기본값 `DEFAULT_MAX_CONNECTION
 
 #: docs/rust/agility.md
 msgid "How many of them of one client, told by the Common Name of its certificate: `DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, 256, by default. Past it, a new one is closed. The copies of a program that share a certificate are one client. From 1.6.0 on."
-msgstr ""
+msgstr "그중 인증서의 Common Name으로 구별하는 한 클라이언트의 연결 수: 기본값은 `DEFAULT_MAX_CONNECTIONS_PER_CLIENT`인 256입니다. 이를 넘는 새 연결은 닫습니다. 인증서를 함께 쓰는 프로그램의 여러 사본은 한 클라이언트입니다. 1.6.0부터."
 
 #: docs/rust/agility.md
 msgid "Reads the folder and the assignments, listens, and serves on threads of its own; fails with a `kmipkit::transport::Error`: `Configuration` if the assignments are missing or invalid (it says the shortest that would do), or the listener accepts anyone, or if it cannot listen or read its certificates."
@@ -620,16 +610,12 @@ msgid "Reads the folder and the assignments now, sends what changed (*Put*) and 
 msgstr "지금 폴더와 할당을 읽고, 바뀐 것을 보내고(*Put*), 더 이상 주지 않는 것을 알리고(*Notify*), 새 버전이 있는 정책의 이름을 반환합니다."
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "A `ClientReport` for each connection, open or among the last `ENDED_KEPT` (256) that ended: `number`, `identity` (the subject of the certificate), `address`, `connected`, `listening`, `policies` (what its line of the assignments gives it; `None` if no line matched, and it was refused), and `deliveries`: for each policy, the `Delivery` of the version last sent (`policy`, `object`) and the `Answer`: `Applied`, `Refused(why)`, `Failed(why)` or `Kept(why)` (told the policy is no longer given, the store keeps it: signatures). `ClientReport::to_json` is the JSON the C library gives."
 msgid "A `ClientReport` for each connection, open or among the `ENDED_KEPT` (256) kept of those that ended: `number`, `identity` (the subject of the certificate), `address`, `connected`, `listening`, `policies` (what its line of the assignments gives it; `None` if no line matched, and it was refused), and `deliveries`: for each policy, the `Delivery` of the version last sent (`policy`, `object`) and the `Answer`: `Applied`, `Refused(why)`, `Failed(why)` or `Kept(why)` (told the policy is no longer given, the store keeps it: signatures). `ClientReport::to_json` is the JSON the C library gives. `identity` and each `why` are texts of that client, not of the server: do not trust them, and escape their control characters before a terminal or a log sees them (`{why:?}` does)."
-msgstr "열려 있거나, 끝난 것 중 마지막 `ENDED_KEPT`(256)에 드는 연결마다의 `ClientReport`: `number`, `identity`(인증서의 주체), `address`, `connected`, `listening`, `policies`(할당의 해당 줄이 주는 것. 맞는 줄이 없어 거부되었으면 `None`), 그리고 `deliveries`: 정책마다 마지막으로 보낸 버전의 `Delivery`(`policy`, `object`)와 `Answer`: `Applied`, `Refused(why)`, `Failed(why)`, `Kept(why)`(정책을 더 이상 주지 않는다고 알렸지만 저장소가 유지함: 서명). `ClientReport::to_json`은 C 라이브러리가 주는 JSON입니다."
+msgstr "열려 있거나, 끝난 것 중 마지막 `ENDED_KEPT`(256)에 드는 연결마다의 `ClientReport`: `number`, `identity`(인증서의 주체), `address`, `connected`, `listening`, `policies`(할당의 해당 줄이 주는 것. 맞는 줄이 없어 거부되었으면 `None`), 그리고 `deliveries`: 정책마다 마지막으로 보낸 버전의 `Delivery`(`policy`, `object`)와 `Answer`: `Applied`, `Refused(why)`, `Failed(why)`, `Kept(why)`(정책을 더 이상 주지 않는다고 알렸지만 저장소가 유지함: 서명). `ClientReport::to_json`은 C 라이브러리가 주는 JSON입니다. `identity`와 각 `why`는 서버가 아니라 그 클라이언트의 텍스트입니다. 신뢰하지 말고, 터미널이나 로그에 보이기 전에 제어 문자를 이스케이프하세요(`{why:?}`가 그렇게 합니다)."
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "What it knows now, as its `status.json` says it: a `Status` with `policies` (`PolicyStatus`: `name`, `version`, `serial`, `deprecated`, `since`), `clients` (`ClientStatus`, for each program that listens or was refused: `number`, `identity`, `cn`, `line` of `clients.yaml`, `connected`, `since`, and each policy given with its `PolicyState`: `Applied`, `Deprecated`, `Refused(why)`, `Kept(why)` or `Pending`) and `problems`. `status.has_trouble()`: something was refused or is wrong. `Status::to_json` and `Status::from_json` write and read the file; its `Display` is what `kmipkit-agility-server status` shows."
 msgid "What it knows now, as its `status.json` says it: a `Status` with `policies` (`PolicyStatus`: `name`, `version`, `serial`, `deprecated`, `since`), `clients` (`ClientStatus`, for each program that listens or was refused: `number`, `identity`, `cn`, `line` of `clients.yaml`, `connected`, `since`, and each policy given with its `PolicyState`: `Applied`, `Deprecated`, `Refused(why)`, `Kept(why)` or `Pending`), `problems`, and `written`, when it was written, in seconds since 1970 (from 1.6.0 on; `None` in the file of an older server). `status.has_trouble()`: something was refused or is wrong, or it was written over 60 seconds ago: the server writes its file every 10. `Status::to_json` and `Status::from_json` write and read the file; its `Display` is what `kmipkit-agility-server status` shows. Its `identity`, `cn` and `why` are texts of the clients too."
-msgstr "`status.json`이 말하는 그대로, 지금 알고 있는 것: `policies`(`PolicyStatus`: `name`, `version`, `serial`, `deprecated`, `since`), `clients`(수신하거나 거부된 프로그램마다의 `ClientStatus`: `number`, `identity`, `cn`, `clients.yaml`의 `line`, `connected`, `since`, 그리고 `PolicyState`가 있는, 준 정책 각각: `Applied`, `Deprecated`, `Refused(why)`, `Kept(why)`, `Pending`), `problems`가 있는 `Status`. `status.has_trouble()`: 무언가 거부되었거나 잘못되었는지. `Status::to_json`과 `Status::from_json`은 파일을 쓰고 읽습니다. `Display`는 `kmipkit-agility-server status`가 보여 주는 것입니다."
+msgstr "`status.json`이 말하는 그대로, 지금 알고 있는 것: `policies`(`PolicyStatus`: `name`, `version`, `serial`, `deprecated`, `since`), `clients`(수신하거나 거부된 프로그램마다의 `ClientStatus`: `number`, `identity`, `cn`, `clients.yaml`의 `line`, `connected`, `since`, 그리고 `PolicyState`가 있는, 준 정책 각각: `Applied`, `Deprecated`, `Refused(why)`, `Kept(why)`, `Pending`), `problems`, 그리고 1970년부터의 초로 나타낸, 쓴 시각인 `written`(1.6.0부터. 더 오래된 서버의 파일에서는 `None`)이 있는 `Status`. `status.has_trouble()`: 무언가 거부되었거나 잘못되었는지, 또는 쓴 지 60초가 넘었는지. 서버는 파일을 10초마다 씁니다. `Status::to_json`과 `Status::from_json`은 파일을 쓰고 읽습니다. `Display`는 `kmipkit-agility-server status`가 보여 주는 것입니다. 그 `identity`, `cn`, `why`도 클라이언트의 텍스트입니다."
 
 #: docs/rust/agility.md
 msgid "Asks the programs whose Common Name matches `cn` whether their KMSs can make the keys of `policy`, a text ([below](1))."
@@ -644,10 +630,8 @@ msgid "**Zero is the default** of each of these times and numbers, as in the oth
 msgstr "이 시간과 숫자마다 **0은 기본값입니다.** 나머지 언어에서도 그렇고, 메서드를 호출하지 않은 것과 같습니다. 0보다 크고 `SHORTEST_INTERVAL`(10 ms)보다 짧은 간격은 그 값이 됩니다. 1.3.0 전에는 0이 가능한 가장 작은 값이었습니다."
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "The rest of the listener is in the `ListenerConfig` the server is given: how long to wait for each read and write (`timeout`) and for a connection (`accept_timeout`), how long a whole message may take (`message_timeout`), and the largest message and the deepest nesting accepted (`limits`) ([the settings of a listener](1))."
 msgid "The rest of the listener is in the `ListenerConfig` the server is given: how long to wait for each read and write (`timeout`) and for a connection (`accept_timeout`), how long a whole message may take (`message_timeout`), and the largest message and the deepest nesting accepted (`limits`) ([the settings of a listener](1)). A central server needs no message over 2 MiB: give its listener limits with `max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`, as the program does."
-msgstr "리스너의 나머지는 서버에 넘기는 `ListenerConfig`에 있습니다: 읽기와 쓰기마다(`timeout`), 그리고 연결을(`accept_timeout`) 기다리는 시간, 메시지 전체에 걸릴 수 있는 시간(`message_timeout`), 받아들이는 가장 큰 메시지와 가장 깊은 중첩(`limits`)([리스너의 설정](1))."
+msgstr "리스너의 나머지는 서버에 넘기는 `ListenerConfig`에 있습니다: 읽기와 쓰기마다(`timeout`), 그리고 연결을(`accept_timeout`) 기다리는 시간, 메시지 전체에 걸릴 수 있는 시간(`message_timeout`), 받아들이는 가장 큰 메시지와 가장 깊은 중첩(`limits`)([리스너의 설정](1)). 중앙 서버에는 2 MiB가 넘는 메시지가 필요 없습니다. 프로그램이 하는 것처럼 리스너에 `max_message_size`가 `DEFAULT_MAX_MESSAGE_SIZE`인 한도를 주세요."
 
 #: docs/rust/agility.md
 msgid "What it does is logged under `kmipkit::agility`: versions published at `info`, files left out and versions refused at `warn`."
@@ -662,10 +646,8 @@ msgid "Checks a folder as the server would publish it, without the network: each
 msgstr "네트워크 없이, 서버가 게시할 때처럼 폴더를 확인합니다: 파일마다(`trusted` 키를 지정하면 그 서명도), 이름이 같은 파일 두 개, 할당(`clients`: `None`이면 폴더의 `clients.yaml`)과 할당이 주는 정책 집합마다, 그리고 서버의 `state` 폴더가 있으면 내려간 일련번호가 없는지. 실수마다 컴파일러가 쓰는 것과 같은 한 줄을 반환하며, 폴더를 게시할 수 있으면 비어 있습니다. 아무것도 쓰지 않습니다."
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "Writes a new version of the policy `name`'s file: `serial` raised by one, `deprecated: true`; its rules and recipes stay. A signed file is signed again with `signing` (a `SigningKey`), which it then needs, and which must be the key that signed it: with `signing`, a file not signed by it, or changed since, is refused. Returns the file written."
 msgid "Writes a new version of the policy `name`'s file: `serial` raised by one, `deprecated: true`; its rules and recipes stay. A signed file is signed again with `signing` (a `SigningKey`), which it then needs, and which must be the key that signed it: with `signing`, a file not signed by it, or changed since, is refused. So is a version older than the one published last, as the journal of the server in `STATE_FOLDER` of `folder` says, if it is there. Returns the file written."
-msgstr "정책 `name`의 파일에 새 버전을 씁니다: `serial`을 하나 올리고 `deprecated: true`로 합니다. 규칙과 레시피는 남습니다. 서명된 파일은 `signing`(`SigningKey`)으로 다시 서명합니다. 이때 이 키가 필요하며, 그 파일에 서명한 키여야 합니다. `signing`이 있으면, 그 키로 서명하지 않았거나 그 뒤에 바뀐 파일은 거부합니다. 쓴 파일을 반환합니다."
+msgstr "정책 `name`의 파일에 새 버전을 씁니다: `serial`을 하나 올리고 `deprecated: true`로 합니다. 규칙과 레시피는 남습니다. 서명된 파일은 `signing`(`SigningKey`)으로 다시 서명합니다. 이때 이 키가 필요하며, 그 파일에 서명한 키여야 합니다. `signing`이 있으면, 그 키로 서명하지 않았거나 그 뒤에 바뀐 파일은 거부합니다. `folder`의 `STATE_FOLDER`에 서버의 저널이 있으면, 거기에 마지막으로 게시했다고 적힌 것보다 오래된 버전도 거부합니다. 쓴 파일을 반환합니다."
 
 #: docs/rust/agility.md
 msgid "The same, taking `deprecated` away."
@@ -901,7 +883,7 @@ msgstr "클라이언트가 보는 모든 키를 JSON으로. `kmip_agility_string
 
 #: docs/c/agility.md
 msgid "The same with a `kmip_agility_inventory_options` (from `KMIP_AGILITY_INVENTORY_OPTIONS_INIT`; null is the defaults): `page_size`, and `time_limit_ms`, how long it may take in all ([how long it may take](1)): 0, an hour; negative, for as long as it takes. With a null `guard` it is [the one without policies](2). From 1.6.0 on."
-msgstr ""
+msgstr "`kmip_agility_inventory_options`(`KMIP_AGILITY_INVENTORY_OPTIONS_INIT`에서 시작. 널은 기본값)를 받는 같은 함수: `page_size`, 그리고 전체에 걸릴 수 있는 시간인 `time_limit_ms`([걸릴 수 있는 시간](1)): 0이면 한 시간, 음수이면 걸리는 만큼 기다립니다. `guard`가 널이면 [정책 없는 인벤토리](2)입니다. 1.6.0부터."
 
 #: docs/c/agility.md
 msgid "That JSON written as CSV (`KMIP_AGILITY_EXPORT_CSV`) or as a CycloneDX 1.6 CBOM (`KMIP_AGILITY_EXPORT_CBOM`), freed with `kmip_agility_string_free` ([the formats](1)). No request is sent. `KMIP_STATUS_INVALID_ARGUMENT` if `json` is not JSON or `format` is another number. The JSON is the program's: what it takes out of `keys`, or changes, is what is written. From 1.1.0 on."
@@ -985,7 +967,7 @@ msgstr "클라이언트가 보는 인증서를 JSON으로. `kmip_agility_string_
 
 #: docs/c/agility.md
 msgid "The same with the options of [`kmip_agility_inventory_with`](1): the size of the pages, and how long it may take in all. From 1.6.0 on."
-msgstr ""
+msgstr "[`kmip_agility_inventory_with`](1)의 옵션을 받는 같은 함수: 페이지의 크기와, 전체에 걸릴 수 있는 시간. 1.6.0부터."
 
 #: docs/c/agility.md
 msgid "Has the server issue one again. `renewed` is a `kmip_agility_step` from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`: the `unique_identifier` of the new certificate, the `problems` (a bit for each kind, `KMIP_AGILITY_PROBLEM_*`; `KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED` is only of a renewal) and the `json`. A new certificate made by a *Certify* is named with `KMIP_AGILITY_RENEWING_SUFFIX` until it takes the name."
@@ -1032,14 +1014,12 @@ msgid "Replaces the key `name` if it is not what the recipe says now. `migrated`
 msgstr "키 `name`이 지금 레시피가 말하는 것이 아니면 대체합니다. `migrated`는 위의 `rotated`와 같으며, 할 일이 없었으면 `unique_identifier.text`가 널입니다. 그 이름을 받을 때까지 새 키의 이름에는 `KMIP_AGILITY_MIGRATING_SUFFIX`가 붙습니다."
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "Encrypts under the key in use what an old key encrypted. `parameters` is a `kmip_item` with the *Cryptographic Parameters* for the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*), or null for the key's own. `reencrypted.encrypted` is the new data, null if that key had encrypted it already."
 msgid "Encrypts under the key in use what an old key encrypted. `parameters` is a `kmip_item` with the *Cryptographic Parameters* for the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*), or null for the key's own. `reencrypted.encrypted` is the new data, null if that key had encrypted it already. The key of `encrypted` has to be the one in use or one it replaced, by the server's links, and the data has to have a tag: other data is `KMIP_STATUS_REFUSED`, and is not decrypted (from 1.6.0 on)."
-msgstr "이전 키가 암호화한 것을 사용 중인 키로 암호화합니다. `parameters`는 새 데이터를 위한 *Cryptographic Parameters*가 있는 `kmip_item`이거나(GCM, CCM, CTR, ChaCha20이면 *Random IV*가 있어야 함), 키 자체의 것을 쓰려면 널입니다. `reencrypted.encrypted`가 새 데이터이며, 그 키로 이미 암호화한 것이었으면 널입니다."
+msgstr "이전 키가 암호화한 것을 사용 중인 키로 암호화합니다. `parameters`는 새 데이터를 위한 *Cryptographic Parameters*가 있는 `kmip_item`이거나(GCM, CCM, CTR, OFB, CFB, ChaCha20이면 *Random IV*가 있어야 함), 키 자체의 것을 쓰려면 널입니다. `reencrypted.encrypted`가 새 데이터이며, 그 키로 이미 암호화한 것이었으면 널입니다. `encrypted`의 키는 사용 중인 것이거나 서버의 링크에 따라 그 키가 대체한 것이어야 하고, 데이터에는 태그가 있어야 합니다. 다른 데이터는 `KMIP_STATUS_REFUSED`이며 복호화하지 않습니다(1.6.0부터)."
 
 #: docs/c/agility.md
 msgid "The same, with the old keys whose data is encrypted again: an array of pointers to `kmip_agility_old_key`. The key and the parameters of `encrypted` have to be those of one of them ([why](1)). From 1.6.0 on; `kmip_agility_task` has them too."
-msgstr ""
+msgstr "데이터를 다시 암호화할 이전 키들을 함께 받는 같은 함수: `kmip_agility_old_key`를 가리키는 포인터의 배열. `encrypted`의 키와 매개변수는 그중 하나의 것이어야 합니다([이유](1)). 1.6.0부터. `kmip_agility_task`에도 있습니다."
 
 #: docs/c/agility.md
 msgid "Two signatures of `data`, with the keys of two `kmip_agility_sign_with` (a recipe, a name, and parameters if needed): `signed_.signatures`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](1)). `data` may be empty, and not null."
@@ -1050,10 +1030,8 @@ msgid "`KMIP_STATUS_OK` if the two are what `options` asks for, and only then. `
 msgstr "둘이 `options`가 요구하는 것일 때, 그리고 그때만 `KMIP_STATUS_OK`입니다. 각각이 무엇인지는 `checked.checks`가 말합니다."
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "Each result is a `kmip_agility_step`, from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`, and what it points to belongs to it. Two more structures go in and out, each from its `_INIT` macro:"
 msgid "Each result is a `kmip_agility_step`, from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`, and what it points to belongs to it. Three more structures go in or out, each from its `_INIT` macro:"
-msgstr "결과는 각각 `KMIP_AGILITY_STEP_INIT`에서 시작해 `kmip_agility_step_free`로 해제하는 `kmip_agility_step`이며, 가리키는 것도 거기에 속합니다. 구조체 두 개가 더 들어가고 나오며, 각각 자신의 `_INIT` 매크로에서 시작합니다:"
+msgstr "결과는 각각 `KMIP_AGILITY_STEP_INIT`에서 시작해 `kmip_agility_step_free`로 해제하는 `kmip_agility_step`이며, 가리키는 것도 거기에 속합니다. 구조체 세 개가 더 들어가거나 나오며, 각각 자신의 `_INIT` 매크로에서 시작합니다:"
 
 #: docs/c/agility.md
 msgid "All that *Decrypt* needs: `unique_identifier` of the key, a `kmip_id` (keep its `kind` too), `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` and `cryptographic_parameters`. Store all of it, and the old one until then."
@@ -1061,7 +1039,7 @@ msgstr "*Decrypt*에 필요한 모든 것: 키의 `kmip_id`인 `unique_identifie
 
 #: docs/c/agility.md
 msgid "What the program knows of an old key: `unique_identifier`, a `kmip_id`, and the `cryptographic_parameters` the data under it has to say, all of them; null if it has to say none."
-msgstr ""
+msgstr "이전 키에 대해 프로그램이 아는 것: `kmip_id`인 `unique_identifier`, 그리고 그 키 아래의 데이터가 말해야 하는 `cryptographic_parameters` 전부. 말해야 하는 것이 없으면 널입니다."
 
 #: docs/c/agility.md
 msgid "`public_key`, a `kmip_id` (keep its `kind` too), `signature` and `cryptographic_parameters`."
@@ -1212,10 +1190,8 @@ msgid "Loads a [server profile](1) into this library, for `profile_product`. Eac
 msgstr "`profile_product`를 위해 이 라이브러리에 [서버 프로필](1)을 불러옵니다. 라이브러리마다 자체 프로필이 있습니다. 코어의 `kmip_profile_load_file`로 불러온 프로필은 여기서 보이지 않으므로, 둘 다에 필요한 프로그램은 둘 다에서 불러옵니다."
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "A store that takes `source`. `kmip_agility_store_options` (from `KMIP_AGILITY_STORE_OPTIONS_INIT`; null is the defaults): `every_ms` (a thread that refreshes; 0, none), `floor`, `signed_by` and `signed_by_count`, `reconnect_shortest_ms` and `reconnect_longest_ms`, `remember_serials`, `when_unavailable` (`KMIP_AGILITY_UNAVAILABLE_KEEP_LAST` or `_REFUSE`)."
 msgid "A store that takes `source`. `kmip_agility_store_options` (from `KMIP_AGILITY_STORE_OPTIONS_INIT`; null is the defaults): `every_ms` (a thread that refreshes; 0, none), `floor`, `signed_by` and `signed_by_count` (null: no signature is asked for; not null with a count of 0 is `KMIP_STATUS_INVALID_ARGUMENT`, from 1.6.0 on), `reconnect_shortest_ms` and `reconnect_longest_ms`, `remember_serials` (the processes of one program may share the file, from 1.6.0 on; two programs need two), `when_unavailable` (`KMIP_AGILITY_UNAVAILABLE_KEEP_LAST` or `_REFUSE`)."
-msgstr "`source`를 가져가는 저장소. `kmip_agility_store_options`(`KMIP_AGILITY_STORE_OPTIONS_INIT`에서 시작. 널은 기본값): `every_ms`(새로 고치는 스레드. 0이면 없음), `floor`, `signed_by`와 `signed_by_count`, `reconnect_shortest_ms`와 `reconnect_longest_ms`, `remember_serials`, `when_unavailable`(`KMIP_AGILITY_UNAVAILABLE_KEEP_LAST` 또는 `_REFUSE`)."
+msgstr "`source`를 가져가는 저장소. `kmip_agility_store_options`(`KMIP_AGILITY_STORE_OPTIONS_INIT`에서 시작. 널은 기본값): `every_ms`(새로 고치는 스레드. 0이면 없음), `floor`, `signed_by`와 `signed_by_count`(널이면 서명을 요구하지 않음. 널이 아닌데 개수가 0이면 `KMIP_STATUS_INVALID_ARGUMENT`, 1.6.0부터), `reconnect_shortest_ms`와 `reconnect_longest_ms`, `remember_serials`(1.6.0부터 한 프로그램의 여러 프로세스가 파일을 함께 쓸 수 있음. 프로그램이 둘이면 두 개가 필요함), `when_unavailable`(`KMIP_AGILITY_UNAVAILABLE_KEEP_LAST` 또는 `_REFUSE`)."
 
 #: docs/c/agility.md
 msgid "A guard of every policy of the store, kept up to date. The first reads every policy, and fails with `KMIP_AGILITY_STATUS_UNAVAILABLE` if one cannot be had, `KMIP_AGILITY_STATUS_INVALID_POLICY` if one cannot be put in force."
@@ -1346,16 +1322,12 @@ msgid "What it knows, in the JSON of its `status.json`: the policies and their s
 msgstr "알고 있는 것을 `status.json`의 JSON으로: 정책과 그 상태, 프로그램마다와 거기에서 정책마다의 상태. 키는 헤더에 있습니다."
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "Whether something in that JSON, or in the text of a `status.json`, needs a person: a problem, a program that no line of `clients.yaml` names, or a policy that a program refused. `KMIP_STATUS_INVALID_ARGUMENT` if `json` is not a status. From 1.3.0 on."
 msgid "Whether something in that JSON, or in the text of a `status.json`, needs a person: a problem, a program that no line of `clients.yaml` names, a policy that a program refused or, from 1.6.0 on, a `written` of over 60 seconds ago: the server writes its file every 10, so it does not run, or cannot write. `KMIP_STATUS_INVALID_ARGUMENT` if `json` is not a status. From 1.3.0 on."
-msgstr "그 JSON이나 `status.json`의 텍스트에 사람이 필요한 것이 있는지: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램, 프로그램이 거부한 정책. `json`이 상태가 아니면 `KMIP_STATUS_INVALID_ARGUMENT`입니다. 1.3.0부터."
+msgstr "그 JSON이나 `status.json`의 텍스트에 사람이 필요한 것이 있는지: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램, 프로그램이 거부한 정책, 또는 1.6.0부터 60초가 넘은 `written`. 서버는 파일을 10초마다 쓰므로, 이는 서버가 실행 중이 아니거나 쓸 수 없다는 뜻입니다. `json`이 상태가 아니면 `KMIP_STATUS_INVALID_ARGUMENT`입니다. 1.3.0부터."
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "What it knows of each connection, those open and the last 256 that ended, a JSON array: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (null if no line of `clients.yaml` matches it) and `deliveries`, the last version of each policy sent: `policy`, `object` (its *Unique Identifier*), `answer` (`applied`, `refused`, `failed` or `kept`) and `why`. From 1.3.0 on."
 msgid "What it knows of each connection, those open and the last 256 that ended, a JSON array: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (null if no line of `clients.yaml` matches it) and `deliveries`, the last version of each policy sent: `policy`, `object` (its *Unique Identifier*), `answer` (`applied`, `refused`, `failed` or `kept`) and `why`. `identity` and `why` are texts of that client, not of the server: do not trust them, and escape their control characters before a terminal or a log sees them. So are `identity`, `cn` and `why` in the status. From 1.3.0 on."
-msgstr "열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것의 JSON 배열: `number`, `identity`(인증서의 주체), `address`(연결해 온 곳), `connected`, `listening`, `policies`(맞는 `clients.yaml` 줄이 없으면 널), 그리고 정책마다 마지막으로 보낸 버전인 `deliveries`: `policy`, `object`(*Unique Identifier*), `answer`(`applied`, `refused`, `failed`, `kept`), `why`. 1.3.0부터."
+msgstr "열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것의 JSON 배열: `number`, `identity`(인증서의 주체), `address`(연결해 온 곳), `connected`, `listening`, `policies`(맞는 `clients.yaml` 줄이 없으면 널), 그리고 정책마다 마지막으로 보낸 버전인 `deliveries`: `policy`, `object`(*Unique Identifier*), `answer`(`applied`, `refused`, `failed`, `kept`), `why`. `identity`와 `why`는 서버가 아니라 그 클라이언트의 텍스트입니다. 신뢰하지 말고, 터미널이나 로그에 보이기 전에 제어 문자를 이스케이프하세요. 상태의 `identity`, `cn`, `why`도 그렇습니다. 1.3.0부터."
 
 #: docs/c/agility.md
 msgid "Stops it: the port is released, the connections that listen are closed. It does not wait for the threads of the other connections, which end at their next request or when their wait ends."
@@ -1434,14 +1406,12 @@ msgid "How long each wait for a connection lasts before the server waits again. 
 msgstr "서버가 다시 기다리기 전에, 연결을 한 번 기다리는 시간. 음수: 필요한 만큼."
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "0: 16 MiB"
 msgid "0: 2 MiB"
-msgstr "0: 16 MiB"
+msgstr "0: 2 MiB"
 
 #: docs/c/agility.md
 msgid "The largest answer of a program to a [check](1) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on)."
-msgstr ""
+msgstr "[확인](1)에 대한 프로그램의 응답 중 읽을 수 있는 가장 큰 크기, 바이트 단위. 프로그램이 보내는 다른 모든 것은 이 값과 관계없이 최대 64 KiB입니다(1.6.0부터)."
 
 #: docs/c/agility.md
 msgid "The deepest nesting accepted, at most 128."
@@ -1449,7 +1419,7 @@ msgstr "받아들이는 가장 깊은 중첩. 최대 128."
 
 #: docs/c/agility.md
 msgid "How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on."
-msgstr ""
+msgstr "하나의 Common Name으로 동시에 열 수 있는 연결의 수. 이를 넘는 새 연결은 닫습니다. 인증서를 함께 쓰는 프로그램의 여러 사본은 한 클라이언트입니다. 약 200개가 넘으면 더 큰 수를 지정하세요. 1.6.0부터."
 
 #: docs/c/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.c`](1)):"
@@ -1629,13 +1599,11 @@ msgstr "저장소의 루트에서(Rust, Java 22 이상, Maven 3.9 이상):"
 
 #: docs/java/agility.md
 msgid "A program names both libraries (a released jar has its own):"
-msgstr ""
+msgstr "프로그램은 두 라이브러리를 모두 지정합니다(릴리스된 jar에는 자체 라이브러리가 있음):"
 
 #: docs/java/agility.md
-#, fuzzy
-#| msgid "`-Dkmipkit.agility.library.path` (or the environment variable `KMIPKIT_AGILITY_LIBRARY`) names the file of `kmipkit_agility_c`, as `-Dkmipkit.library.path` names the core's ([installation](1)). Without it, the library is looked for by its name where the system's loader looks, then in `java.library.path`, then (from 1.1.0 on) inside the jar."
 msgid "`-Dkmipkit.agility.library.path` (or the environment variable `KMIPKIT_AGILITY_LIBRARY`) names the file of `kmipkit_agility_c`, as `-Dkmipkit.library.path` names the core's ([installation](1)). Without it, the library is the one inside the jar (from 1.1.0 on), or else one installed on the system, where the core's is looked for."
-msgstr "`-Dkmipkit.library.path`가 코어의 파일을 지정하는 것처럼, `-Dkmipkit.agility.library.path`(또는 환경 변수 `KMIPKIT_AGILITY_LIBRARY`)는 `kmipkit_agility_c`의 파일을 지정합니다([설치](1)). 없으면 라이브러리를 이름으로, 시스템의 로더가 찾는 곳에서, 그다음 `java.library.path`에서, 그다음(1.1.0부터) jar 안에서 찾습니다."
+msgstr "`-Dkmipkit.library.path`가 코어의 파일을 지정하는 것처럼, `-Dkmipkit.agility.library.path`(또는 환경 변수 `KMIPKIT_AGILITY_LIBRARY`)는 `kmipkit_agility_c`의 파일을 지정합니다([설치](1)). 없으면 jar 안의 것(1.1.0부터)이고, 그것도 없으면 코어의 라이브러리를 찾는 곳에 있는, 시스템에 설치된 것입니다."
 
 #: docs/java/agility.md
 msgid "A policy, read and checked: `Policy.fromYaml(text)`, `fromFile(path)`, `fromSignedYaml(text, keys)`; its `name()`, `version()`, `serial()`, `deprecated()` and `recipes()`. `recipe(name)` is what a recipe says, a `Recipe`: `makes()`, the request that makes the key (a `KeyRequest`), and `rotateEvery()`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on)."
@@ -1731,7 +1699,7 @@ msgstr "키가 레시피의 `rotate_every`보다 오래되었으면 같은 일�
 
 #: docs/java/agility.md
 msgid "Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate*; 500 without it, and with 0. `timeLimit`, from 1.6.0 on, is how long it may take in all, a `Duration` ([how long it may take](1)): an hour without it, and with null or zero; negative, for as long as it takes."
-msgstr ""
+msgstr "클라이언트가 보는 모든 키: `Inventory`. `pageSize`는 *Locate*마다의 *Maximum Items*이며, 없거나 0이면 500입니다. 1.6.0부터 있는 `timeLimit`은 전체에 걸릴 수 있는 시간이며 `Duration`입니다([걸릴 수 있는 시간](1)): 없거나 null이거나 0이면 한 시간, 음수이면 걸리는 만큼 기다립니다."
 
 #: docs/java/agility.md
 msgid "`created()` and `replaced()`, a `Created` each; `state()`, `publicState()`, `replacedState()` and `replacedPublicState()`, read afterwards (null if one could not be read, or there is no public key); and `problems()`."
@@ -1794,10 +1762,8 @@ msgid "From 1.3.0 on. What each does, what the server is asked and what to do wi
 msgstr "1.3.0부터. 각각 하는 일, 서버에 요청하는 것, 문제마다 할 일은 모든 언어에 대해 [인증서](1)에 있습니다. 어느 쪽에도 정책이나 가드가 필요 없으며 클라이언트로 충분합니다."
 
 #: docs/java/agility.md
-#, fuzzy
-#| msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it."
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. `timeLimit` is that of [`guard.inventory`](1)."
-msgstr "클라이언트가 보는 인증서: `CertificateInventory`. `within`은 `Duration`이고, `pageSize`는 *Locate*마다의 *Maximum Items*이며 없으면 500입니다."
+msgstr "클라이언트가 보는 인증서: `CertificateInventory`. `within`은 `Duration`이고, `pageSize`는 *Locate*마다의 *Maximum Items*이며 없으면 500입니다. `timeLimit`은 [`guard.inventory`](1)의 것과 같습니다."
 
 #: docs/java/agility.md
 msgid "Has the server issue it again: a `Renewed`. `id` is an `Id`, as `list` gives it, or a text. A new certificate made by a *Certify* is named with `Certificates.RENEWING_SUFFIX` until it takes the name."
@@ -1888,14 +1854,12 @@ msgid "Lets the plaintext come to this program and go back. It is never given no
 msgstr "평문이 이 프로그램으로 왔다가 돌아가게 합니다. 절대 내주거나 로그에 남기지 않으며 C 라이브러리의 메모리는 지우지만, **평문이 있던 모든 `byte[]`를 지우지는 않습니다**. 코어 패키지가 몇 개를 만들고, 가비지 컬렉터가 어느 것이든 복사했을 수 있습니다. 이들은 힙이 다시 사용될 때까지 거기에 남습니다."
 
 #: docs/java/agility.md
-#, fuzzy
-#| msgid "Those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); without them, the key's own."
 msgid "Those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); without them, the key's own."
-msgstr "새 데이터의 것(GCM, CCM, CTR, ChaCha20이면 *Random IV*가 있어야 함). 없으면 키 자체의 것."
+msgstr "새 데이터의 것(GCM, CCM, CTR, OFB, CFB, ChaCha20이면 *Random IV*가 있어야 함). 없으면 키 자체의 것."
 
 #: docs/java/agility.md
 msgid "From 1.6.0 on. The old keys whose data is encrypted again, a list of `new OldKey(id, parameters)` with the parameters the data has to say, or null. The key and the parameters of the data have to be those of one of them; other data is `REFUSED`, and is not decrypted. Without them, the key in use and those it replaced, by the server's links, and data with a tag ([why](1))."
-msgstr ""
+msgstr "1.6.0부터. 데이터를 다시 암호화할 이전 키들: 데이터가 말해야 하는 매개변수나 null이 있는 `new OldKey(id, parameters)`의 목록. 데이터의 키와 매개변수는 그중 하나의 것이어야 합니다. 다른 데이터는 `REFUSED`이며 복호화하지 않습니다. 목록이 없으면 사용 중인 키와 서버의 링크에 따라 그 키가 대체한 키들의 데이터만, 그리고 태그가 있는 데이터만 받습니다([이유](1))."
 
 #: docs/java/agility.md
 msgid "Accepts one valid signature."
@@ -2030,26 +1994,20 @@ msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the ser
 msgstr "정책은 키를 만드는 서버에 있는, *Name*이 정책의 이름인 *Opaque Object*입니다([`PolicyFromKmipExample.java`](1)). 저장소는 자체 연결로 이를 읽고(`Source.kmip`), 프로그램이 `refresh()`를 호출할 때나 `every(duration)`으로 일정한 간격마다 다시 읽습니다:"
 
 #: docs/java/agility.md
-#, fuzzy
-#| msgid "A store given trusted keys (`signedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`policy-signed.ts`](2)):"
 msgid "A store given trusted keys (`signedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). If it is not called no signature is asked for; an empty list is an `IllegalArgumentException`, as in a central server and in `Admin.validate`, which takes null for none. The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`PolicySignedExample.java`](2)):"
-msgstr "신뢰하는 키를 지정한 저장소(`signedBy`)는 그중 하나의 개인 키로 서명한 정책만 받아들이고, 새 버전은 `serial`이 적용 중인 것보다 높을 때만 받아들입니다([서명된 정책](1)). 예제는 샘플 정책에 서명하고, 키 없이 한 변경이 거부되고, 서명된 이후 버전이 적용되고, 올바른 서명과 함께 되돌려 놓은 첫 버전이 일련번호 때문에 거부되는 것을 봅니다([`policy-signed.ts`](2)):"
+msgstr "신뢰하는 키를 지정한 저장소(`signedBy`)는 그중 하나의 개인 키로 서명한 정책만 받아들이고, 새 버전은 `serial`이 적용 중인 것보다 높을 때만 받아들입니다([서명된 정책](1)). 이것을 호출하지 않으면 서명을 요구하지 않습니다. 빈 목록은 `IllegalArgumentException`입니다. 중앙 서버와, 목록이 없으면 null을 받는 `Admin.validate`에서도 그렇습니다. 예제는 샘플 정책에 서명하고, 키 없이 한 변경이 거부되고, 서명된 이후 버전이 적용되고, 올바른 서명과 함께 되돌려 놓은 첫 버전이 일련번호 때문에 거부되는 것을 봅니다([`PolicySignedExample.java`](2)):"
 
 #: docs/java/agility.md
 msgid "The keys are two PEM files, made as [the page of the format](1) says. After a restart the store takes the signed version it finds, unless it keeps its serials in a file (`rememberSerials`)."
 msgstr "키는 [형식 페이지](1)에 있는 대로 만든 PEM 파일 두 개입니다. 일련번호를 파일에 보관하지 않으면(`rememberSerials`), 다시 시작한 저장소는 찾은 서명된 버전을 받아들입니다."
 
 #: docs/java/agility.md
-#, fuzzy
-#| msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer.builder(folder, certificate, key, caFile)` sets `address`, `every`, `pingEvery`, `signedBy`, `clients`, `state`, `handshakes`, `handshakeTimeout` and `maxConnections`; `start()` fails if the folder or `clients.yaml` cannot be published. It has `address()`, `port()`, `refresh()` (the names of the policies with a new version), `policies()` (a `PublishedPolicy` for each it gives, its `name()` and the `uniqueIdentifier()` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`). `CentralStatus.of(json)` reads it, or the text of a `status.json`: its `policies()`, its `clients()`, the `problems()`, and `hasTrouble()`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `line()` is null), or a policy that a program refused (from 1.4.0 on). A server that was closed still says its `address()` and its `port()`. `Admin.validate`, `Admin.deprecate` and `Admin.restore` are its commands, and need no server: `Admin.validate(folder, clients, keys, state)` gives a line for each mistake of the folder, none if it can be published (`clients` and `state` may be null); `Admin.deprecate(folder, name, signing)` and `Admin.restore` give the file they wrote, signed again with `signing` if the policy is signed (null if it is not)."
 msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer.builder(folder, certificate, key, caFile)` sets `address`, `every`, `pingEvery`, `signedBy`, `clients`, `state`, `handshakes`, `handshakeTimeout` and `maxConnections`; `start()` fails if the folder or `clients.yaml` cannot be published. It has `address()`, `port()`, `refresh()` (the names of the policies with a new version), `policies()` (a `PublishedPolicy` for each it gives, its `name()` and the `uniqueIdentifier()` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`). `CentralStatus.of(json)` reads it, or the text of a `status.json`: its `policies()`, its `clients()`, the `problems()`, and `hasTrouble()`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `line()` is null), a policy that a program refused (from 1.4.0 on) or, from 1.6.0 on, a status `written()` over 60 seconds ago: the server writes its file every 10, so it does not run, or cannot write. A server that was closed still says its `address()` and its `port()`. `Admin.validate`, `Admin.deprecate` and `Admin.restore` are its commands, and need no server: `Admin.validate(folder, clients, keys, state)` gives a line for each mistake of the folder, none if it can be published (`clients`, `keys` and `state` may be null); `Admin.deprecate(folder, name, signing)` and `Admin.restore` give the file they wrote, signed again with `signing` if the policy is signed (null if it is not)."
-msgstr "[중앙 서버](1)는 폴더의 정책을 `clients.yaml`에 있는 프로그램에 제공하고, 새 버전마다 보냅니다. `CentralServer.builder(folder, certificate, key, caFile)`는 `address`, `every`, `pingEvery`, `signedBy`, `clients`, `state`, `handshakes`, `handshakeTimeout`, `maxConnections`를 설정합니다. 폴더나 `clients.yaml`을 게시할 수 없으면 `start()`가 실패합니다. `address()`, `port()`, `refresh()`(새 버전이 있는 정책의 이름), `policies()`(주는 정책마다의 `PublishedPolicy`, 그 `name()`과 버전의 `uniqueIdentifier()`. 1.4.0부터), `status()`(`status.json`의 JSON)가 있습니다. `CentralStatus.of(json)`은 이것이나 `status.json`의 텍스트를 읽습니다: 그 `policies()`, `clients()`, `problems()`, 그리고 사람이 필요한 것이 있는지를 말하는 `hasTrouble()`: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램(그 `line()`이 null), 프로그램이 거부한 정책(1.4.0부터). 닫힌 서버도 여전히 `address()`와 `port()`를 말합니다. `Admin.validate`, `Admin.deprecate`, `Admin.restore`는 그 명령이며 서버가 필요 없습니다. `Admin.validate(folder, clients, keys, state)`는 폴더의 실수마다 한 줄을 주며, 게시할 수 있으면 비어 있습니다(`clients`와 `state`는 null일 수 있음). `Admin.deprecate(folder, name, signing)`과 `Admin.restore`는 쓴 파일을 주며, 정책이 서명되어 있으면 `signing`으로 다시 서명합니다(아니면 null)."
+msgstr "[중앙 서버](1)는 폴더의 정책을 `clients.yaml`에 있는 프로그램에 제공하고, 새 버전마다 보냅니다. `CentralServer.builder(folder, certificate, key, caFile)`는 `address`, `every`, `pingEvery`, `signedBy`, `clients`, `state`, `handshakes`, `handshakeTimeout`, `maxConnections`를 설정합니다. 폴더나 `clients.yaml`을 게시할 수 없으면 `start()`가 실패합니다. `address()`, `port()`, `refresh()`(새 버전이 있는 정책의 이름), `policies()`(주는 정책마다의 `PublishedPolicy`, 그 `name()`과 버전의 `uniqueIdentifier()`. 1.4.0부터), `status()`(`status.json`의 JSON)가 있습니다. `CentralStatus.of(json)`은 이것이나 `status.json`의 텍스트를 읽습니다: 그 `policies()`, `clients()`, `problems()`, 그리고 사람이 필요한 것이 있는지를 말하는 `hasTrouble()`: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램(그 `line()`이 null), 프로그램이 거부한 정책(1.4.0부터), 또는 1.6.0부터 `written()`이 60초가 넘은 상태. 서버는 파일을 10초마다 쓰므로, 이는 서버가 실행 중이 아니거나 쓸 수 없다는 뜻입니다. 닫힌 서버도 여전히 `address()`와 `port()`를 말합니다. `Admin.validate`, `Admin.deprecate`, `Admin.restore`는 그 명령이며 서버가 필요 없습니다. `Admin.validate(folder, clients, keys, state)`는 폴더의 실수마다 한 줄을 주며, 게시할 수 있으면 비어 있습니다(`clients`, `keys`, `state`는 null일 수 있음). `Admin.deprecate(folder, name, signing)`과 `Admin.restore`는 쓴 파일을 주며, 정책이 서명되어 있으면 `signing`으로 다시 서명합니다(아니면 null)."
 
 #: docs/java/agility.md
-#, fuzzy
-#| msgid "`central.clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `number()`, `identity()` (the subject of its certificate), `address()` (from where it connected), `connected()`, `listening()`, `policies()` (null if no line of `clients.yaml` matches it) and `deliveries()`. A `Delivery` is the last version of a policy sent to it: `policy()`, `object()` (its *Unique Identifier*), `answer()` (`APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why()`. From 1.4.0 on."
 msgid "`central.clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `number()`, `identity()` (the subject of its certificate), `address()` (from where it connected), `connected()`, `listening()`, `policies()` (null if no line of `clients.yaml` matches it) and `deliveries()`. A `Delivery` is the last version of a policy sent to it: `policy()`, `object()` (its *Unique Identifier*), `answer()` (`APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why()`. From 1.4.0 on. `identity()` and `why()`, here and in the status, are text that a program chose: take it as untrusted, and escape its control characters before a terminal or a log sees it."
-msgstr "`central.clients()`는 열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것을 각각의 `ClientReport`로 줍니다: `number()`, `identity()`(인증서의 주체), `address()`(연결해 온 곳), `connected()`, `listening()`, `policies()`(맞는 `clients.yaml` 줄이 없으면 null), `deliveries()`. `Delivery`는 거기에 마지막으로 보낸 정책의 버전입니다: `policy()`, `object()`(*Unique Identifier*), `answer()`(`APPLIED`, `REFUSED`, `FAILED`, `KEPT`. 이후 라이브러리의 것이면 `OTHER`), `why()`. 1.4.0부터."
+msgstr "`central.clients()`는 열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것을 각각의 `ClientReport`로 줍니다: `number()`, `identity()`(인증서의 주체), `address()`(연결해 온 곳), `connected()`, `listening()`, `policies()`(맞는 `clients.yaml` 줄이 없으면 null), `deliveries()`. `Delivery`는 거기에 마지막으로 보낸 정책의 버전입니다: `policy()`, `object()`(*Unique Identifier*), `answer()`(`APPLIED`, `REFUSED`, `FAILED`, `KEPT`. 이후 라이브러리의 것이면 `OTHER`), `why()`. 1.4.0부터. 여기와 상태에 있는 `identity()`와 `why()`는 프로그램이 정한 텍스트입니다. 신뢰할 수 없는 것으로 다루고, 터미널이나 로그에 보이기 전에 제어 문자를 이스케이프하세요."
 
 #: docs/java/agility.md
 msgid "`CentralServer.builder(folder)` is given what the other `builder` takes as files: the certificate of the server in one of three ways, and the authorities of the clients:"
@@ -2200,10 +2158,8 @@ msgid "To use a commit that is not released, a program refers to the project, `b
 msgstr "릴리스하지 않은 커밋을 사용하려면 프로그램이 프로젝트 `bindings/csharp-agility/src/KmipKit.Agility/KmipKit.Agility.csproj`를 참조합니다. 코어의 프로젝트도 들여옵니다. 네이티브 라이브러리 두 개는 변수 두 개로 지정하며, 예제에는 자체 변수로 지정하는 KMS가 필요합니다([예제 실행하기](1)):"
 
 #: docs/csharp/agility.md
-#, fuzzy
-#| msgid "Without `KMIPKIT_AGILITY_LIBRARY`, `kmipkit_agility_c` is looked for as the core's library is ([installation](1)): beside the program, in its `runtimes/<system>/native`, by its name where the system's loader looks, and then (from 1.1.0 on) inside the package. A program that decides the file itself sets the variable, with `Environment.SetEnvironmentVariable`, before the first use of the package."
 msgid "Without `KMIPKIT_AGILITY_LIBRARY`, `kmipkit_agility_c` is looked for as the core's library is ([installation](1)): beside the program, in its `runtimes/<system>/native`, then (from 1.1.0 on) inside the package, and last installed on the system. A program that decides the file itself sets the variable, with `Environment.SetEnvironmentVariable`, before the first use of the package."
-msgstr "`KMIPKIT_AGILITY_LIBRARY`가 없으면 `kmipkit_agility_c`를 코어의 라이브러리와 똑같이 찾습니다([설치](1)): 프로그램 옆, 그 `runtimes/<system>/native`, 시스템의 로더가 이름으로 찾는 곳, 그다음(1.1.0부터) 패키지 안. 파일을 직접 정하는 프로그램은 패키지를 처음 사용하기 전에 `Environment.SetEnvironmentVariable`로 변수를 설정합니다."
+msgstr "`KMIPKIT_AGILITY_LIBRARY`가 없으면 `kmipkit_agility_c`를 코어의 라이브러리와 똑같이 찾습니다([설치](1)): 프로그램 옆, 그 `runtimes/<system>/native`, 그다음(1.1.0부터) 패키지 안, 마지막으로 시스템에 설치된 것. 파일을 직접 정하는 프로그램은 패키지를 처음 사용하기 전에 `Environment.SetEnvironmentVariable`로 변수를 설정합니다."
 
 #: docs/csharp/agility.md
 msgid "`KmipKit.Agility` uses internals of `KmipKit`, so the NuGet package asks for exactly the version of it that it was built with. **Upgrade both together**: to take a newer `KmipKit`, take the `KmipKit.Agility` released with it. NuGet refuses, or warns of, a program that asks for another `KmipKit`."
@@ -2271,7 +2227,7 @@ msgstr "새 자료를 줍니다. 생략할 수 있는 `offset`은 새 키가 *Ac
 
 #: docs/csharp/agility.md
 msgid "Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate*; 500 without it, and with 0. `timeLimit`, from 1.6.0 on, is how long it may take in all, a `TimeSpan` ([how long it may take](1)): an hour without it, and with zero; negative, for as long as it takes."
-msgstr ""
+msgstr "클라이언트가 보는 모든 키: `Inventory`. `pageSize`는 *Locate*마다의 *Maximum Items*이며, 없거나 0이면 500입니다. 1.6.0부터 있는 `timeLimit`은 전체에 걸릴 수 있는 시간이며 `TimeSpan`입니다([걸릴 수 있는 시간](1)): 없거나 0이면 한 시간, 음수이면 걸리는 만큼 기다립니다."
 
 #: docs/csharp/agility.md
 msgid "`Created` and `Replaced`, a `Created` each; `State`, `PublicState`, `ReplacedState` and `ReplacedPublicState`, read afterwards (null if one could not be read, or there is no public key); and `Problems`."
@@ -2322,10 +2278,8 @@ msgid "A cancelled one sends nothing more and throws `OperationCanceledException
 msgstr "취소된 것은 더는 아무것도 보내지 않고 `OperationCanceledException`을 던집니다. 키나 인증서를 만드는 것은 먼저 풀의 [타임아웃](1) 안에서 진행 중인 요청을 기다립니다. 서버가 이미 만들었으면 예외를 던지지 않고, 남은 일이 `Problems`에 있는 결과를 줍니다. 실패한 것이 바로 그 요청이면 그 오류를 던집니다. 서버가 만들었을 수 있습니다."
 
 #: docs/csharp/agility.md
-#, fuzzy
-#| msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `TimeSpan`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it."
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `TimeSpan`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. `timeLimit` is that of [`guard.Inventory`](1)."
-msgstr "클라이언트가 보는 인증서: `CertificateInventory`. `within`은 `TimeSpan`이고, `pageSize`는 *Locate*마다의 *Maximum Items*이며 없으면 500입니다."
+msgstr "클라이언트가 보는 인증서: `CertificateInventory`. `within`은 `TimeSpan`이고, `pageSize`는 *Locate*마다의 *Maximum Items*이며 없으면 500입니다. `timeLimit`은 [`guard.Inventory`](1)의 것과 같습니다."
 
 #: docs/csharp/agility.md
 msgid "Has the server issue it again: a `Renewed`. `options` may be left out. A new certificate made by a *Certify* is named with `Certificates.RenewingSuffix` until it takes the name."
@@ -2385,7 +2339,7 @@ msgstr "`State`(`Valid`, `Invalid`, `Denied`, `Unknown`)와, 뒤의 둘에는 `W
 
 #: docs/csharp/agility.md
 msgid "From 1.6.0 on. The old keys whose data is encrypted again, each with the parameters the data has to say, or null. The key and the parameters of the data have to be those of one of them; other data is `Refused`, and is not decrypted. Without them, the key in use and those it replaced, by the server's links, and data with a tag ([why](1))."
-msgstr ""
+msgstr "1.6.0부터. 데이터를 다시 암호화할 이전 키들. 각각 데이터가 말해야 하는 매개변수나 null이 있습니다. 데이터의 키와 매개변수는 그중 하나의 것이어야 합니다. 다른 데이터는 `Refused`이며 복호화하지 않습니다. 목록이 없으면 사용 중인 키와 서버의 링크에 따라 그 키가 대체한 키들의 데이터만, 그리고 태그가 있는 데이터만 받습니다([이유](1))."
 
 #: docs/csharp/agility.md
 msgid "Of a migration: there are keys of an earlier one it does not go on with. The property `Unfinished` has the key `Named`, or null; those `Replaced`, **which have the data: do not destroy them**; and the new ones, `Waiting`. The message says what to do."
@@ -2476,26 +2430,20 @@ msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the ser
 msgstr "정책은 키를 만드는 서버에 있는, *Name*이 정책의 이름인 *Opaque Object*입니다([`PolicyFromKmipExample.cs`](1)). 저장소는 자체 연결로 이를 읽고(`Source.Kmip`), 프로그램이 `Refresh()`를 호출할 때나 `StoreOptions`의 `Every`로 일정한 간격마다 다시 읽습니다:"
 
 #: docs/csharp/agility.md
-#, fuzzy
-#| msgid "A store given trusted keys (`signedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`policy-signed.ts`](2)):"
 msgid "A store given trusted keys (`SignedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). With null, the default, no signature is asked for; an empty list is an `ArgumentException`, as in a central server and in `Admin.Validate`. The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`PolicySignedExample.cs`](2)):"
-msgstr "신뢰하는 키를 지정한 저장소(`signedBy`)는 그중 하나의 개인 키로 서명한 정책만 받아들이고, 새 버전은 `serial`이 적용 중인 것보다 높을 때만 받아들입니다([서명된 정책](1)). 예제는 샘플 정책에 서명하고, 키 없이 한 변경이 거부되고, 서명된 이후 버전이 적용되고, 올바른 서명과 함께 되돌려 놓은 첫 버전이 일련번호 때문에 거부되는 것을 봅니다([`policy-signed.ts`](2)):"
+msgstr "신뢰하는 키를 지정한 저장소(`SignedBy`)는 그중 하나의 개인 키로 서명한 정책만 받아들이고, 새 버전은 `serial`이 적용 중인 것보다 높을 때만 받아들입니다([서명된 정책](1)). 기본값인 null이면 서명을 요구하지 않습니다. 빈 목록은 중앙 서버와 `Admin.Validate`에서처럼 `ArgumentException`입니다. 예제는 샘플 정책에 서명하고, 키 없이 한 변경이 거부되고, 서명된 이후 버전이 적용되고, 올바른 서명과 함께 되돌려 놓은 첫 버전이 일련번호 때문에 거부되는 것을 봅니다([`PolicySignedExample.cs`](2)):"
 
 #: docs/csharp/agility.md
 msgid "The keys are two PEM files, made as [the page of the format](1) says. After a restart the store takes the signed version it finds, unless it keeps its serials in a file (`RememberSerials`)."
 msgstr "키는 [형식 페이지](1)에 있는 대로 만든 PEM 파일 두 개입니다. 일련번호를 파일에 보관하지 않으면(`RememberSerials`), 다시 시작한 저장소는 찾은 서명된 버전을 받아들입니다."
 
 #: docs/csharp/agility.md
-#, fuzzy
-#| msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer.Start(options)` fails if the folder or `clients.yaml` cannot be published. A `CentralOptions` has the folder, the certificate, its key and the authority of the clients' certificates, and may set `Address`, `Every`, `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`, `HandshakesPerAddress`, `HandshakeTimeout` and `MaxConnections`. The server has an `Address`, a `Port`, `Refresh()` (the names of the policies with a new version), `Policies()` (a `PublishedPolicy` for each it gives, its `Name` and the `UniqueIdentifier` of its version; from 1.4.0 on) and `Status()` (the JSON of its `status.json`). `CentralStatus.Of(json)` reads it, or the text of a `status.json`: its `Policies` (a `PolicyStatus` each), its `Clients` (a `ClientStatus`, with a `PolicyStanding` for each policy), the `Problems`, and `HasTrouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `Line` is null), or a policy that a program refused (from 1.4.0 on). A server that was disposed of still says its `Address` and its `Port`. `Admin.Validate`, `Admin.Deprecate` and `Admin.Restore` are its commands, and need no server: `Admin.Validate(folder, clients, keys, state)` gives a line for each mistake of the folder, none if it can be published (all but the folder may be left out); `Admin.Deprecate(folder, name, signing)` and `Admin.Restore` give the file they wrote, signed again with `signing` if the policy is signed."
 msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer.Start(options)` fails if the folder or `clients.yaml` cannot be published. A `CentralOptions` has the folder, the certificate, its key and the authority of the clients' certificates, and may set `Address`, `Every`, `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`, `HandshakesPerAddress`, `HandshakeTimeout` and `MaxConnections`. The server has an `Address`, a `Port`, `Refresh()` (the names of the policies with a new version), `Policies()` (a `PublishedPolicy` for each it gives, its `Name` and the `UniqueIdentifier` of its version; from 1.4.0 on) and `Status()` (the JSON of its `status.json`). `CentralStatus.Of(json)` reads it, or the text of a `status.json`: its `Policies` (a `PolicyStatus` each), its `Clients` (a `ClientStatus`, with a `PolicyStanding` for each policy), the `Problems`, and `HasTrouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `Line` is null), a policy that a program refused (from 1.4.0 on) or, from 1.6.0 on, a status `Written` over 60 seconds ago: the server writes its file every 10, so it does not run, or cannot write. A server that was disposed of still says its `Address` and its `Port`. `Admin.Validate`, `Admin.Deprecate` and `Admin.Restore` are its commands, and need no server: `Admin.Validate(folder, clients, keys, state)` gives a line for each mistake of the folder, none if it can be published (all but the folder may be left out); `Admin.Deprecate(folder, name, signing)` and `Admin.Restore` give the file they wrote, signed again with `signing` if the policy is signed."
-msgstr "[중앙 서버](1)는 폴더의 정책을 `clients.yaml`에 있는 프로그램에 제공하고, 새 버전마다 보냅니다. 폴더나 `clients.yaml`을 게시할 수 없으면 `CentralServer.Start(options)`가 실패합니다. `CentralOptions`에는 폴더, 인증서, 그 키, 클라이언트 인증서의 인증 기관이 있으며, `Address`, `Every`, `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`, `HandshakesPerAddress`, `HandshakeTimeout`, `MaxConnections`를 설정할 수 있습니다. 서버에는 `Address`, `Port`, `Refresh()`(새 버전이 있는 정책의 이름), `Policies()`(주는 정책마다의 `PublishedPolicy`, 그 `Name`과 버전의 `UniqueIdentifier`. 1.4.0부터), `Status()`(`status.json`의 JSON)가 있습니다. `CentralStatus.Of(json)`은 이것이나 `status.json`의 텍스트를 읽습니다: 그 `Policies`(각각 `PolicyStatus`), `Clients`(정책마다 `PolicyStanding`이 있는 `ClientStatus`), `Problems`, 그리고 사람이 필요한 것이 있는지를 말하는 `HasTrouble`: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램(그 `Line`이 null), 프로그램이 거부한 정책(1.4.0부터). Dispose한 서버도 여전히 `Address`와 `Port`를 말합니다. `Admin.Validate`, `Admin.Deprecate`, `Admin.Restore`는 그 명령이며 서버가 필요 없습니다. `Admin.Validate(folder, clients, keys, state)`는 폴더의 실수마다 한 줄을 주며, 게시할 수 있으면 비어 있습니다(폴더 외에는 모두 생략할 수 있음). `Admin.Deprecate(folder, name, signing)`과 `Admin.Restore`는 쓴 파일을 주며, 정책이 서명되어 있으면 `signing`으로 다시 서명합니다."
+msgstr "[중앙 서버](1)는 폴더의 정책을 `clients.yaml`에 있는 프로그램에 제공하고, 새 버전마다 보냅니다. 폴더나 `clients.yaml`을 게시할 수 없으면 `CentralServer.Start(options)`가 실패합니다. `CentralOptions`에는 폴더, 인증서, 그 키, 클라이언트 인증서의 인증 기관이 있으며, `Address`, `Every`, `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`, `HandshakesPerAddress`, `HandshakeTimeout`, `MaxConnections`를 설정할 수 있습니다. 서버에는 `Address`, `Port`, `Refresh()`(새 버전이 있는 정책의 이름), `Policies()`(주는 정책마다의 `PublishedPolicy`, 그 `Name`과 버전의 `UniqueIdentifier`. 1.4.0부터), `Status()`(`status.json`의 JSON)가 있습니다. `CentralStatus.Of(json)`은 이것이나 `status.json`의 텍스트를 읽습니다: 그 `Policies`(각각 `PolicyStatus`), `Clients`(정책마다 `PolicyStanding`이 있는 `ClientStatus`), `Problems`, 그리고 사람이 필요한 것이 있는지를 말하는 `HasTrouble`: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램(그 `Line`이 null), 프로그램이 거부한 정책(1.4.0부터), 또는 1.6.0부터 `Written`이 60초가 넘은 상태. 서버는 파일을 10초마다 쓰므로, 이는 서버가 실행 중이 아니거나 쓸 수 없다는 뜻입니다. Dispose한 서버도 여전히 `Address`와 `Port`를 말합니다. `Admin.Validate`, `Admin.Deprecate`, `Admin.Restore`는 그 명령이며 서버가 필요 없습니다. `Admin.Validate(folder, clients, keys, state)`는 폴더의 실수마다 한 줄을 주며, 게시할 수 있으면 비어 있습니다(폴더 외에는 모두 생략할 수 있음). `Admin.Deprecate(folder, name, signing)`과 `Admin.Restore`는 쓴 파일을 주며, 정책이 서명되어 있으면 `signing`으로 다시 서명합니다."
 
 #: docs/csharp/agility.md
-#, fuzzy
-#| msgid "`central.Clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `Number`, `Identity` (the subject of its certificate), `Address` (from where it connected), `Connected`, `Listening`, `Policies` (null if no line of `clients.yaml` matches it) and `Deliveries`. A `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its *Unique Identifier*), `Answer` (a `DeliveryAnswer`: `Applied`, `Refused`, `Failed` or `Kept`; `Other`, one of a later library) and `Why`. From 1.4.0 on."
 msgid "`central.Clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `Number`, `Identity` (the subject of its certificate), `Address` (from where it connected), `Connected`, `Listening`, `Policies` (null if no line of `clients.yaml` matches it) and `Deliveries`. A `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its *Unique Identifier*), `Answer` (a `DeliveryAnswer`: `Applied`, `Refused`, `Failed` or `Kept`; `Other`, one of a later library) and `Why`. From 1.4.0 on. `Identity` and `Why`, here and in the status, are text that a program chose: take it as untrusted, and escape its control characters before a terminal or a log sees it."
-msgstr "`central.Clients()`는 열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것을 각각의 `ClientReport`로 줍니다: `Number`, `Identity`(인증서의 주체), `Address`(연결해 온 곳), `Connected`, `Listening`, `Policies`(맞는 `clients.yaml` 줄이 없으면 null), `Deliveries`. `Delivery`는 거기에 마지막으로 보낸 정책의 버전입니다: `Policy`, `Object`(*Unique Identifier*), `Answer`(`DeliveryAnswer`: `Applied`, `Refused`, `Failed`, `Kept`. 이후 라이브러리의 것이면 `Other`), `Why`. 1.4.0부터."
+msgstr "`central.Clients()`는 열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것을 각각의 `ClientReport`로 줍니다: `Number`, `Identity`(인증서의 주체), `Address`(연결해 온 곳), `Connected`, `Listening`, `Policies`(맞는 `clients.yaml` 줄이 없으면 null), `Deliveries`. `Delivery`는 거기에 마지막으로 보낸 정책의 버전입니다: `Policy`, `Object`(*Unique Identifier*), `Answer`(`DeliveryAnswer`: `Applied`, `Refused`, `Failed`, `Kept`. 이후 라이브러리의 것이면 `Other`), `Why`. 1.4.0부터. 여기와 상태에 있는 `Identity`와 `Why`는 프로그램이 정한 텍스트입니다. 신뢰할 수 없는 것으로 다루고, 터미널이나 로그에 보이기 전에 제어 문자를 이스케이프하세요."
 
 #: docs/csharp/agility.md
 msgid "`new CentralOptions(folder)` is given what the other constructor takes as files: the certificate of the server in one of three ways, and the authorities of the clients:"
@@ -2718,10 +2666,8 @@ msgid "The same if the key is older than the `rotate_every` of its recipe; if no
 msgstr "키가 레시피의 `rotate_every`보다 오래되었으면 같은 일을 합니다. 아니면 `std::nullopt`입니다."
 
 #: docs/cpp/agility.md
-#, fuzzy
-#| msgid "Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*; 500 without it."
 msgid "Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*; 500 without it. `time_limit`, from 1.6.0 on, is how long it may take in all, in milliseconds ([how long it may take](1)): an hour without it; negative, for as long as it takes."
-msgstr "클라이언트가 보는 모든 키: `Inventory`. `page_size`는 *Locate*마다의 *Maximum Items*이며, 없으면 500입니다."
+msgstr "클라이언트가 보는 모든 키: `Inventory`. `page_size`는 *Locate*마다의 *Maximum Items*이며, 없으면 500입니다. 1.6.0부터 있는 `time_limit`은 전체에 걸릴 수 있는 시간이며 밀리초 단위입니다([걸릴 수 있는 시간](1)): 없으면 한 시간, 음수이면 걸리는 만큼 기다립니다."
 
 #: docs/cpp/agility.md
 msgid "`created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (none if one could not be read, or there is no public key); and `problems`."
@@ -2768,10 +2714,8 @@ msgid "Once it is asked to stop, a task sends nothing more, and its future throw
 msgstr "멈추라는 요청을 받으면 작업은 더는 아무것도 보내지 않고, 그 future는 `CancelledError`를 던집니다. 읽기, 암호화, 서명, 검증만 하는 것은 진행 중인 요청을 기다리지 않습니다. `create_key_async`, `rotate_async`, `rotate_if_due_async`, `migrate_async`, `renew_certificate_async`는 기다립니다. 서버가 이미 새 키나 새 인증서를 만들었으면 future는 예외를 던지지 않고, 남은 일이 `problems`에 있는 결과를 줍니다. 실패한 것이 바로 그 요청이면 future는 그 오류를 던집니다. 서버가 만들었을 수 있습니다."
 
 #: docs/cpp/agility.md
-#, fuzzy
-#| msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `std::chrono` duration; `page_size`, the *Maximum Items* of each *Locate*; 500 without it."
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `std::chrono` duration; `page_size`, the *Maximum Items* of each *Locate*; 500 without it. `time_limit` is that of [`guard.inventory`](1)."
-msgstr "클라이언트가 보는 인증서: `CertificateInventory`. `within`은 `std::chrono` 기간이고, `page_size`는 *Locate*마다의 *Maximum Items*이며 없으면 500입니다."
+msgstr "클라이언트가 보는 인증서: `CertificateInventory`. `within`은 `std::chrono` 기간이고, `page_size`는 *Locate*마다의 *Maximum Items*이며 없으면 500입니다. `time_limit`은 [`guard.inventory`](1)의 것과 같습니다."
 
 #: docs/cpp/agility.md
 msgid "Has the server issue it again: a `Renewed`. `options` may be left out. A new certificate made by a *Certify* is named with `kRenewingSuffix` until it takes the name."
@@ -2843,7 +2787,7 @@ msgstr "평문이 이 프로그램으로 왔다가 돌아가게 합니다. 절�
 
 #: docs/cpp/agility.md
 msgid "From 1.6.0 on. The old keys whose data is encrypted again, each an `OldKey` with its `unique_identifier` and the `cryptographic_parameters` the data has to say, if any. The key and the parameters of the data have to be those of one of them; other data is `Refused`, and is not decrypted. Without them, the key in use and those it replaced, by the server's links, and data with a tag ([why](1))."
-msgstr ""
+msgstr "1.6.0부터. 데이터를 다시 암호화할 이전 키들. 각각 `unique_identifier`와, 데이터가 말해야 하는 것이 있으면 `cryptographic_parameters`가 있는 `OldKey`입니다. 데이터의 키와 매개변수는 그중 하나의 것이어야 합니다. 다른 데이터는 `Refused`이며 복호화하지 않습니다. 목록이 없으면 사용 중인 키와 서버의 링크에 따라 그 키가 대체한 키들의 데이터만, 그리고 태그가 있는 데이터만 받습니다([이유](1))."
 
 #: docs/cpp/agility.md
 msgid "They fail as a rotation does, and with four statuses more of `AgilityError`:"
@@ -2938,22 +2882,16 @@ msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the ser
 msgstr "정책은 키를 만드는 서버에 있는, *Name*이 정책의 이름인 *Opaque Object*입니다([`policy_from_kmip.cpp`](1)). 저장소는 자체 연결로 이를 읽고(`Source::kmip`), 프로그램이 `refresh()`를 호출할 때나 `StoreOptions`의 `every`로 일정한 간격마다 다시 읽습니다:"
 
 #: docs/cpp/agility.md
-#, fuzzy
-#| msgid "A store given trusted keys (`signedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`policy-signed.ts`](2)):"
 msgid "A store given trusted keys (`signed_by`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). An empty list asks for no signature, in a store, in a central server and in `validate`: a program that reads its keys from somewhere has to look at whether it has any. The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`policy_signed.cpp`](2)):"
-msgstr "신뢰하는 키를 지정한 저장소(`signedBy`)는 그중 하나의 개인 키로 서명한 정책만 받아들이고, 새 버전은 `serial`이 적용 중인 것보다 높을 때만 받아들입니다([서명된 정책](1)). 예제는 샘플 정책에 서명하고, 키 없이 한 변경이 거부되고, 서명된 이후 버전이 적용되고, 올바른 서명과 함께 되돌려 놓은 첫 버전이 일련번호 때문에 거부되는 것을 봅니다([`policy-signed.ts`](2)):"
+msgstr "신뢰하는 키를 지정한 저장소(`signed_by`)는 그중 하나의 개인 키로 서명한 정책만 받아들이고, 새 버전은 `serial`이 적용 중인 것보다 높을 때만 받아들입니다([서명된 정책](1)). 저장소, 중앙 서버, `validate`에서 빈 목록은 서명을 요구하지 않습니다. 키를 어딘가에서 읽는 프로그램은 키가 하나라도 있는지 확인해야 합니다. 예제는 샘플 정책에 서명하고, 키 없이 한 변경이 거부되고, 서명된 이후 버전이 적용되고, 올바른 서명과 함께 되돌려 놓은 첫 버전이 일련번호 때문에 거부되는 것을 봅니다([`policy_signed.cpp`](2)):"
 
 #: docs/cpp/agility.md
-#, fuzzy
-#| msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer::start(options)` fails if the folder or `clients.yaml` cannot be published. Its `CentralOptions` are `folder`, the certificate and the authorities (below), required, and `address`, `every`, `ping_every`, `signed_by`, `clients_file`, `state_folder`, `handshakes`, `handshakes_per_address`, `handshake_timeout` and `max_connections`. It has `address()`, `port()`, `refresh()` (the names of the policies with a new version), `policies()` (a `PublishedPolicy` for each it gives, its `name` and the `unique_identifier` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`). `CentralStatus::of(json)` reads it, or the text of a `status.json`: its `policies` (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding` for each policy), the `problems`, and `has_trouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `line` is none), or a policy that a program refused (from 1.4.0 on). A server that was closed still says its `address()` and its `port()`. The functions `agility::validate`, `agility::deprecate` and `agility::restore` are its commands."
 msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer::start(options)` fails if the folder or `clients.yaml` cannot be published. Its `CentralOptions` are `folder`, the certificate and the authorities (below), required, and `address`, `every`, `ping_every`, `signed_by`, `clients_file`, `state_folder`, `handshakes`, `handshakes_per_address`, `handshake_timeout` and `max_connections`. It has `address()`, `port()`, `refresh()` (the names of the policies with a new version), `policies()` (a `PublishedPolicy` for each it gives, its `name` and the `unique_identifier` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`). `CentralStatus::of(json)` reads it, or the text of a `status.json`: its `policies` (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding` for each policy), the `problems`, and `has_trouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `line` is none), a policy that a program refused (from 1.4.0 on) or, from 1.6.0 on, a status `written` over 60 seconds ago: the server writes its file every 10, so it does not run, or cannot write. A server that was closed still says its `address()` and its `port()`. The functions `agility::validate`, `agility::deprecate` and `agility::restore` are its commands."
-msgstr "[중앙 서버](1)는 폴더의 정책을 `clients.yaml`에 있는 프로그램에 제공하고, 새 버전마다 보냅니다. 폴더나 `clients.yaml`을 게시할 수 없으면 `CentralServer::start(options)`가 실패합니다. `CentralOptions`에는 필수인 `folder`와 인증서와 인증 기관(아래 참고), 그리고 `address`, `every`, `ping_every`, `signed_by`, `clients_file`, `state_folder`, `handshakes`, `handshakes_per_address`, `handshake_timeout`, `max_connections`가 있습니다. 서버에는 `address()`, `port()`, `refresh()`(새 버전이 있는 정책의 이름), `policies()`(주는 정책마다의 `PublishedPolicy`, 그 `name`과 버전의 `unique_identifier`. 1.4.0부터), `status()`(`status.json`의 JSON)가 있습니다. `CentralStatus::of(json)`은 이것이나 `status.json`의 텍스트를 읽습니다: 그 `policies`(각각 `PolicyStatus`), `clients`(정책마다 `PolicyStanding`이 있는 `ClientStatus`), `problems`, 그리고 사람이 필요한 것이 있는지를 말하는 `has_trouble`: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램(그 `line`이 비어 있음), 프로그램이 거부한 정책(1.4.0부터). 닫힌 서버도 여전히 `address()`와 `port()`를 말합니다. 함수 `agility::validate`, `agility::deprecate`, `agility::restore`는 그 명령입니다."
+msgstr "[중앙 서버](1)는 폴더의 정책을 `clients.yaml`에 있는 프로그램에 제공하고, 새 버전마다 보냅니다. 폴더나 `clients.yaml`을 게시할 수 없으면 `CentralServer::start(options)`가 실패합니다. `CentralOptions`에는 필수인 `folder`와 인증서와 인증 기관(아래 참고), 그리고 `address`, `every`, `ping_every`, `signed_by`, `clients_file`, `state_folder`, `handshakes`, `handshakes_per_address`, `handshake_timeout`, `max_connections`가 있습니다. 서버에는 `address()`, `port()`, `refresh()`(새 버전이 있는 정책의 이름), `policies()`(주는 정책마다의 `PublishedPolicy`, 그 `name`과 버전의 `unique_identifier`. 1.4.0부터), `status()`(`status.json`의 JSON)가 있습니다. `CentralStatus::of(json)`은 이것이나 `status.json`의 텍스트를 읽습니다: 그 `policies`(각각 `PolicyStatus`), `clients`(정책마다 `PolicyStanding`이 있는 `ClientStatus`), `problems`, 그리고 사람이 필요한 것이 있는지를 말하는 `has_trouble`: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램(그 `line`이 비어 있음), 프로그램이 거부한 정책(1.4.0부터), 또는 1.6.0부터 `written`이 60초가 넘은 상태. 서버는 파일을 10초마다 쓰므로, 이는 서버가 실행 중이 아니거나 쓸 수 없다는 뜻입니다. 닫힌 서버도 여전히 `address()`와 `port()`를 말합니다. 함수 `agility::validate`, `agility::deprecate`, `agility::restore`는 그 명령입니다."
 
 #: docs/cpp/agility.md
-#, fuzzy
-#| msgid "`central.clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (none if no line of `clients.yaml` matches it) and `deliveries`. A `Delivery` is the last version of a policy sent to it: `policy`, `object` (its *Unique Identifier*), `answer` (`Delivery::Answer::Applied`, `Refused`, `Failed` or `Kept`) and `why`. From 1.4.0 on."
 msgid "`central.clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (none if no line of `clients.yaml` matches it) and `deliveries`. A `Delivery` is the last version of a policy sent to it: `policy`, `object` (its *Unique Identifier*), `answer` (`Delivery::Answer::Applied`, `Refused`, `Failed` or `Kept`) and `why`. From 1.4.0 on. `identity` and `why`, here and in the status, are text that a program chose: take it as untrusted, and escape its control characters before a terminal or a log sees it."
-msgstr "`central.clients()`는 열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것을 각각의 `ClientReport`로 줍니다: `number`, `identity`(인증서의 주체), `address`(연결해 온 곳), `connected`, `listening`, `policies`(맞는 `clients.yaml` 줄이 없으면 비어 있음), `deliveries`. `Delivery`는 거기에 마지막으로 보낸 정책의 버전입니다: `policy`, `object`(*Unique Identifier*), `answer`(`Delivery::Answer::Applied`, `Refused`, `Failed`, `Kept`), `why`. 1.4.0부터."
+msgstr "`central.clients()`는 열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것을 각각의 `ClientReport`로 줍니다: `number`, `identity`(인증서의 주체), `address`(연결해 온 곳), `connected`, `listening`, `policies`(맞는 `clients.yaml` 줄이 없으면 비어 있음), `deliveries`. `Delivery`는 거기에 마지막으로 보낸 정책의 버전입니다: `policy`, `object`(*Unique Identifier*), `answer`(`Delivery::Answer::Applied`, `Refused`, `Failed`, `Kept`), `why`. 1.4.0부터. 여기와 상태에 있는 `identity`와 `why`는 프로그램이 정한 텍스트입니다. 신뢰할 수 없는 것으로 다루고, 터미널이나 로그에 보이기 전에 제어 문자를 이스케이프하세요."
 
 #: docs/cpp/agility.md
 msgid "The certificate of the server is given in one of three ways; the authorities of the clients, in one of two or in both:"
@@ -3056,10 +2994,8 @@ msgid "Install both packages from the same checkout: what is not released yet of
 msgstr "두 패키지를 같은 체크아웃에서 설치하세요. 이 패키지의 아직 릴리스되지 않은 것이 `kmipkit`의 아직 릴리스되지 않은 것을 사용할 수 있습니다."
 
 #: docs/python/agility.md
-#, fuzzy
-#| msgid "`KMIPKIT_AGILITY_LIBRARY` names the file of `kmipkit_agility_c`, as `KMIPKIT_LIBRARY` names the core's ([installation](1)); `kmipkit_agility.load_library(path)`, called first, does the same. Without either, it is the one inside the package, if the package came as a wheel; then the library is looked for by its name where the system's loader looks."
 msgid "`KMIPKIT_AGILITY_LIBRARY` names the file of `kmipkit_agility_c`, as `KMIPKIT_LIBRARY` names the core's ([installation](1)); `kmipkit_agility.load_library(path)`, called first, does the same. Without either, it is the one inside the package, if the package came as a wheel; then one installed on the system, where the core's is looked for."
-msgstr "`KMIPKIT_LIBRARY`가 코어의 파일을 지정하는 것처럼 `KMIPKIT_AGILITY_LIBRARY`는 `kmipkit_agility_c`의 파일을 지정합니다([설치](1)). 먼저 호출한 `kmipkit_agility.load_library(path)`도 같은 일을 합니다. 둘 다 없으면, 패키지가 휠로 왔을 때는 패키지 안의 것입니다. 그다음 시스템의 로더가 찾는 곳에서 이름으로 찾습니다."
+msgstr "`KMIPKIT_LIBRARY`가 코어의 파일을 지정하는 것처럼 `KMIPKIT_AGILITY_LIBRARY`는 `kmipkit_agility_c`의 파일을 지정합니다([설치](1)). 먼저 호출한 `kmipkit_agility.load_library(path)`도 같은 일을 합니다. 둘 다 없으면, 패키지가 휠로 왔을 때는 패키지 안의 것입니다. 그다음 코어의 라이브러리를 찾는 곳에 있는, 시스템에 설치된 것입니다."
 
 #: docs/python/agility.md
 msgid "A policy, read and checked: `Policy.from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe` (None if the policy has no such recipe): `makes`, the request that makes the key, and `rotate_every`, a `timedelta` (one that does not fit in it is `INVALID_POLICY`). `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on)."
@@ -3139,7 +3075,7 @@ msgstr "키가 레시피의 `rotate_every`보다 오래되었으면 같은 일�
 
 #: docs/python/agility.md
 msgid "Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*. `time_limit`, from 1.6.0 on, is how long it may take in all, a `timedelta` ([how long it may take](1)): an hour with None, and with zero; negative, for as long as it takes."
-msgstr ""
+msgstr "클라이언트가 보는 모든 키: `Inventory`. `page_size`는 *Locate*마다의 *Maximum Items*입니다. 1.6.0부터 있는 `time_limit`은 전체에 걸릴 수 있는 시간이며 `timedelta`입니다([걸릴 수 있는 시간](1)): None이거나 0이면 한 시간, 음수이면 걸리는 만큼 기다립니다."
 
 #: docs/python/agility.md
 msgid "`created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (None if one could not be read, or there is no public key); and `problems`."
@@ -3194,10 +3130,8 @@ msgid "A task of asyncio that is cancelled meanwhile sends nothing more. What on
 msgstr "그 사이에 취소된 asyncio 태스크는 더는 아무것도 보내지 않습니다. 읽기, 암호화, 서명, 검증만 하는 것은 바로 끝납니다. `create_key_async`, `rotate_async`, `rotate_if_due_async`, `migrate_async`, `renew_certificate_async`는 응답에 새 키의 이름이 있을 수 있으므로, 진행 중인 요청에 응답이 오거나 실패하면 끝납니다. 서버가 새 키나 새 인증서를 만들었으면 `asyncio.CancelledError`의 `rotated`나 `renewed` 속성에, `create_key_async`이면 `created`에 있습니다. `asyncio.timeout`을 쓰면 그 오류가 `TimeoutError`의 `__cause__`입니다. Python 3.12 전에는 `asyncio.wait_for`를 사용하지 마세요. 프로그램이 이를 취소하면 이 속성들이 없는 자체 오류를 발생시킵니다. Python 3.10에서는 취소된 태스크를 기다리는 쪽이 다른 `asyncio.CancelledError`를 받으며, 그 `__context__`가 속성이 있는 것입니다."
 
 #: docs/python/agility.md
-#, fuzzy
-#| msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `timedelta`; `page_size`, the *Maximum Items* of each *Locate*."
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `timedelta`; `page_size`, the *Maximum Items* of each *Locate*. `time_limit` is that of [`guard.inventory`](1)."
-msgstr "클라이언트가 보는 인증서: `CertificateInventory`. `within`은 `timedelta`이고, `page_size`는 *Locate*마다의 *Maximum Items*입니다."
+msgstr "클라이언트가 보는 인증서: `CertificateInventory`. `within`은 `timedelta`이고, `page_size`는 *Locate*마다의 *Maximum Items*입니다. `time_limit`은 [`guard.inventory`](1)의 것과 같습니다."
 
 #: docs/python/agility.md
 msgid "Has the server issue it again: a `Renewed`. All that is named may be left out: `offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. `certificate` and `public_key` may be an `Id.reference`, a *Reference* of KMIP 3.0 (from 1.4.0 on). A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name."
@@ -3236,10 +3170,8 @@ msgid "Replaces the key `name` if it is not what the recipe says now: a `Rotated
 msgstr "키 `name`이 지금 레시피가 말하는 것이 아니면 대체합니다: 교체와 같은 `Rotated`, 또는 할 일이 없었으면 None. 그 이름을 받을 때까지 새 키의 이름에는 `MIGRATING_SUFFIX`가 붙습니다."
 
 #: docs/python/agility.md
-#, fuzzy
-#| msgid "Encrypts under the key in use what an old key encrypted: an `Encrypted`, or None if that key had encrypted it already. The parameters are for the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); None for the key's own."
 msgid "Encrypts under the key in use what an old key encrypted: an `Encrypted`, or None if that key had encrypted it already. The parameters are for the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); None for the key's own. `old_keys` as below."
-msgstr "이전 키가 암호화한 것을 사용 중인 키로 암호화합니다: `Encrypted`, 또는 그 키로 이미 암호화한 것이었으면 None. 매개변수는 새 데이터를 위한 것이며(GCM, CCM, CTR, ChaCha20이면 *Random IV*가 있어야 함), 키 자체의 것을 쓰려면 None입니다."
+msgstr "이전 키가 암호화한 것을 사용 중인 키로 암호화합니다: `Encrypted`, 또는 그 키로 이미 암호화한 것이었으면 None. 매개변수는 새 데이터를 위한 것이며(GCM, CCM, CTR, OFB, CFB, ChaCha20이면 *Random IV*가 있어야 함), 키 자체의 것을 쓰려면 None입니다. `old_keys`는 아래와 같습니다."
 
 #: docs/python/agility.md
 msgid "All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data`, `cryptographic_parameters` (an `Item`) and `reference` (as in `KeySignature`). `Encrypted.of(answer)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then."
@@ -3247,7 +3179,7 @@ msgstr "*Decrypt*에 필요한 모든 것: 키의 `unique_identifier`, `data`, `
 
 #: docs/python/agility.md
 msgid "What the program knows of an old key, for `old_keys` (from 1.6.0 on): its `unique_identifier`, the `cryptographic_parameters` the data under it has to say, or None, and `reference`. The key and the parameters of the data have to be those of one of them; other data is `REFUSED`, and is not decrypted. Without `old_keys`, the key in use and those it replaced, by the server's links, and data with a tag ([why](1))."
-msgstr ""
+msgstr "`old_keys`를 위해 이전 키에 대해 프로그램이 아는 것(1.6.0부터): `unique_identifier`, 그 키 아래의 데이터가 말해야 하는 `cryptographic_parameters`나 None, 그리고 `reference`. 데이터의 키와 매개변수는 그중 하나의 것이어야 합니다. 다른 데이터는 `REFUSED`이며 복호화하지 않습니다. `old_keys`가 없으면 사용 중인 키와 서버의 링크에 따라 그 키가 대체한 키들의 데이터만, 그리고 태그가 있는 데이터만 받습니다([이유](1))."
 
 #: docs/python/agility.md
 msgid "`public_key`, `signature`, `cryptographic_parameters` and `reference`: whether the public key is a *Reference* of KMIP 3.0, also in what `sign_dual` gives from a server that names its keys so; `False` by default (from 1.4.0 on). Keep it with the rest; in a request of your own, such a key is `Id.reference(public_key)`."
@@ -3342,22 +3274,16 @@ msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the ser
 msgstr "정책은 키를 만드는 서버에 있는, *Name*이 정책의 이름인 *Opaque Object*입니다([`policy_from_kmip.py`](1)). 저장소는 자체 연결로 이를 읽고(`Source.kmip`), 프로그램이 `refresh()`를 호출할 때나 `Store`의 `every=`로 일정한 간격마다 다시 읽습니다:"
 
 #: docs/python/agility.md
-#, fuzzy
-#| msgid "A store given trusted keys (`signedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`policy-signed.ts`](2)):"
 msgid "A store given trusted keys (`signed_by`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). With None, the default, no signature is asked for; an empty list is a `ValueError`, as in a central server and in `validate`. The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`policy_signed.py`](2)):"
-msgstr "신뢰하는 키를 지정한 저장소(`signedBy`)는 그중 하나의 개인 키로 서명한 정책만 받아들이고, 새 버전은 `serial`이 적용 중인 것보다 높을 때만 받아들입니다([서명된 정책](1)). 예제는 샘플 정책에 서명하고, 키 없이 한 변경이 거부되고, 서명된 이후 버전이 적용되고, 올바른 서명과 함께 되돌려 놓은 첫 버전이 일련번호 때문에 거부되는 것을 봅니다([`policy-signed.ts`](2)):"
+msgstr "신뢰하는 키를 지정한 저장소(`signed_by`)는 그중 하나의 개인 키로 서명한 정책만 받아들이고, 새 버전은 `serial`이 적용 중인 것보다 높을 때만 받아들입니다([서명된 정책](1)). 기본값인 None이면 서명을 요구하지 않습니다. 빈 목록은 중앙 서버와 `validate`에서처럼 `ValueError`입니다. 예제는 샘플 정책에 서명하고, 키 없이 한 변경이 거부되고, 서명된 이후 버전이 적용되고, 올바른 서명과 함께 되돌려 놓은 첫 버전이 일련번호 때문에 거부되는 것을 봅니다([`policy_signed.py`](2)):"
 
 #: docs/python/agility.md
-#, fuzzy
-#| msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer(folder, certificate_file, key_file, ca_file, ...)` takes as keywords `address`, `every`, `ping_every`, `signed_by`, `clients`, `state`, `handshakes`, `handshake_timeout` and `max_connections`, and fails if the folder or `clients.yaml` cannot be published. `every` (how often it reads the folder: 1 second by default), `ping_every` (10 seconds) and `handshake_timeout` (5 seconds) are `timedelta`; `handshakes` is two numbers, the most at once in all and from one address, `(64, 8)` by default; and `max_connections` is 2048 by default. Zero is the default of each. It has `address` and `port`, which a closed one still says, `refresh()` (the names of the policies with a new version), `policies()` (a `PublishedPolicy` for each it gives, its `name` and the `unique_identifier` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`). `CentralStatus.of(text)` reads it, or the text of a `status.json`: its `policies` (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding` and its `StandingState` for each policy), the `problems`, and `has_trouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `line` is `None`), or a policy that a program refused (from 1.5.0 on). `validate`, `deprecate` and `restore` are its commands, and need no server: `validate(folder, clients=None, keys=(), state=None)` gives a line for each mistake of the folder, none if it can be published; `deprecate(folder, name, signing=None)` and `restore` give the file they wrote, signed again with `signing` if the policy is signed."
 msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer(folder, certificate_file, key_file, ca_file, ...)` takes as keywords `address`, `every`, `ping_every`, `signed_by`, `clients`, `state`, `handshakes`, `handshake_timeout` and `max_connections`, and fails if the folder or `clients.yaml` cannot be published. `every` (how often it reads the folder: 1 second by default), `ping_every` (10 seconds) and `handshake_timeout` (5 seconds) are `timedelta`; `handshakes` is two numbers, the most at once in all and from one address, `(64, 8)` by default; and `max_connections` is 2048 by default. Zero is the default of each. It has `address` and `port`, which a closed one still says, `refresh()` (the names of the policies with a new version), `policies()` (a `PublishedPolicy` for each it gives, its `name` and the `unique_identifier` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`). `CentralStatus.of(text)` reads it, or the text of a `status.json`: its `policies` (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding` and its `StandingState` for each policy), the `problems`, and `has_trouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `line` is `None`), a policy that a program refused (from 1.5.0 on) or, from 1.6.0 on, a status `written` over 60 seconds ago: the server writes its file every 10, so it does not run, or cannot write. `validate`, `deprecate` and `restore` are its commands, and need no server: `validate(folder, clients=None, keys=None, state=None)` gives a line for each mistake of the folder, none if it can be published; `deprecate(folder, name, signing=None)` and `restore` give the file they wrote, signed again with `signing` if the policy is signed."
-msgstr "[중앙 서버](1)는 폴더의 정책을 `clients.yaml`에 있는 프로그램에 제공하고, 새 버전마다 보냅니다. `CentralServer(folder, certificate_file, key_file, ca_file, ...)`는 키워드로 `address`, `every`, `ping_every`, `signed_by`, `clients`, `state`, `handshakes`, `handshake_timeout`, `max_connections`를 받으며, 폴더나 `clients.yaml`을 게시할 수 없으면 실패합니다. `every`(폴더를 읽는 간격: 기본값 1초), `ping_every`(10초), `handshake_timeout`(5초)은 `timedelta`입니다. `handshakes`는 동시에 하는 최대 수를 전체와 한 주소에 대해 정하는 숫자 두 개이며 기본값은 `(64, 8)`입니다. `max_connections`의 기본값은 2048입니다. 각각 0은 기본값입니다. 닫힌 서버도 여전히 말하는 `address`와 `port`, `refresh()`(새 버전이 있는 정책의 이름), `policies()`(주는 정책마다의 `PublishedPolicy`, 그 `name`과 버전의 `unique_identifier`. 1.4.0부터), `status()`(`status.json`의 JSON)가 있습니다. `CentralStatus.of(text)`는 이것이나 `status.json`의 텍스트를 읽습니다: 그 `policies`(각각 `PolicyStatus`), `clients`(정책마다 `PolicyStanding`과 그 `StandingState`가 있는 `ClientStatus`), `problems`, 그리고 사람이 필요한 것이 있는지를 말하는 `has_trouble`: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램(그 `line`이 `None`), 프로그램이 거부한 정책(1.5.0부터). `validate`, `deprecate`, `restore`는 그 명령이며 서버가 필요 없습니다. `validate(folder, clients=None, keys=(), state=None)`은 폴더의 실수마다 한 줄을 주며, 게시할 수 있으면 비어 있습니다. `deprecate(folder, name, signing=None)`과 `restore`는 쓴 파일을 주며, 정책이 서명되어 있으면 `signing`으로 다시 서명합니다."
+msgstr "[중앙 서버](1)는 폴더의 정책을 `clients.yaml`에 있는 프로그램에 제공하고, 새 버전마다 보냅니다. `CentralServer(folder, certificate_file, key_file, ca_file, ...)`는 키워드로 `address`, `every`, `ping_every`, `signed_by`, `clients`, `state`, `handshakes`, `handshake_timeout`, `max_connections`를 받으며, 폴더나 `clients.yaml`을 게시할 수 없으면 실패합니다. `every`(폴더를 읽는 간격: 기본값 1초), `ping_every`(10초), `handshake_timeout`(5초)은 `timedelta`입니다. `handshakes`는 동시에 하는 최대 수를 전체와 한 주소에 대해 정하는 숫자 두 개이며 기본값은 `(64, 8)`입니다. `max_connections`의 기본값은 2048입니다. 각각 0은 기본값입니다. 닫힌 서버도 여전히 말하는 `address`와 `port`, `refresh()`(새 버전이 있는 정책의 이름), `policies()`(주는 정책마다의 `PublishedPolicy`, 그 `name`과 버전의 `unique_identifier`. 1.4.0부터), `status()`(`status.json`의 JSON)가 있습니다. `CentralStatus.of(text)`는 이것이나 `status.json`의 텍스트를 읽습니다: 그 `policies`(각각 `PolicyStatus`), `clients`(정책마다 `PolicyStanding`과 그 `StandingState`가 있는 `ClientStatus`), `problems`, 그리고 사람이 필요한 것이 있는지를 말하는 `has_trouble`: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램(그 `line`이 `None`), 프로그램이 거부한 정책(1.5.0부터), 또는 1.6.0부터 `written`이 60초가 넘은 상태. 서버는 파일을 10초마다 쓰므로, 이는 서버가 실행 중이 아니거나 쓸 수 없다는 뜻입니다. `validate`, `deprecate`, `restore`는 그 명령이며 서버가 필요 없습니다. `validate(folder, clients=None, keys=None, state=None)`은 폴더의 실수마다 한 줄을 주며, 게시할 수 있으면 비어 있습니다. `deprecate(folder, name, signing=None)`과 `restore`는 쓴 파일을 주며, 정책이 서명되어 있으면 `signing`으로 다시 서명합니다."
 
 #: docs/python/agility.md
-#, fuzzy
-#| msgid "`central.clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (None if no line of `clients.yaml` matches it) and `deliveries`. A `Delivery` is the last version of a policy sent to it: `policy`, `object` (its *Unique Identifier*), `answer` (a `DeliveryAnswer`: `APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why`. From 1.4.0 on."
 msgid "`central.clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (None if no line of `clients.yaml` matches it) and `deliveries`. A `Delivery` is the last version of a policy sent to it: `policy`, `object` (its *Unique Identifier*), `answer` (a `DeliveryAnswer`: `APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why`. From 1.4.0 on. `identity` and `why`, here and in the status, are text that a program chose: take it as untrusted, and escape it (`!r`) before a terminal or a log sees it."
-msgstr "`central.clients()`는 열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것을 각각의 `ClientReport`로 줍니다: `number`, `identity`(인증서의 주체), `address`(연결해 온 곳), `connected`, `listening`, `policies`(맞는 `clients.yaml` 줄이 없으면 None), `deliveries`. `Delivery`는 거기에 마지막으로 보낸 정책의 버전입니다: `policy`, `object`(*Unique Identifier*), `answer`(`DeliveryAnswer`: `APPLIED`, `REFUSED`, `FAILED`, `KEPT`. 이후 라이브러리의 것이면 `OTHER`), `why`. 1.4.0부터."
+msgstr "`central.clients()`는 열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것을 각각의 `ClientReport`로 줍니다: `number`, `identity`(인증서의 주체), `address`(연결해 온 곳), `connected`, `listening`, `policies`(맞는 `clients.yaml` 줄이 없으면 None), `deliveries`. `Delivery`는 거기에 마지막으로 보낸 정책의 버전입니다: `policy`, `object`(*Unique Identifier*), `answer`(`DeliveryAnswer`: `APPLIED`, `REFUSED`, `FAILED`, `KEPT`. 이후 라이브러리의 것이면 `OTHER`), `why`. 1.4.0부터. 여기와 상태에 있는 `identity`와 `why`는 프로그램이 정한 텍스트입니다. 신뢰할 수 없는 것으로 다루고, 터미널이나 로그에 보이기 전에 이스케이프하세요(`!r`)."
 
 #: docs/python/agility.md
 msgid "A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (None: an empty one)."
@@ -3560,10 +3486,8 @@ msgid "The same if the key is older than the `rotate_every` of its recipe; if no
 msgstr "키가 레시피의 `rotate_every`보다 오래되었으면 같은 일을 합니다. 아니면 오류 없이 nil입니다."
 
 #: docs/go/agility.md
-#, fuzzy
-#| msgid "Every key the client sees: an `*Inventory`. `options`, which may be nil, is an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500)."
 msgid "Every key the client sees: an `*Inventory`. `options`, which may be nil, is an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500), and its `TimeLimit`, from 1.6.0 on, how long it may take in all ([how long it may take](1)) (0: an hour; negative: for as long as it takes)."
-msgstr "클라이언트가 보는 모든 키: `*Inventory`. nil일 수 있는 `options`는 `InventoryOptions`입니다. 그 `PageSize`는 *Locate*마다의 *Maximum Items*입니다(0: 500)."
+msgstr "클라이언트가 보는 모든 키: `*Inventory`. nil일 수 있는 `options`는 `InventoryOptions`입니다. 그 `PageSize`는 *Locate*마다의 *Maximum Items*이고(0: 500), 1.6.0부터 있는 `TimeLimit`은 전체에 걸릴 수 있는 시간입니다([걸릴 수 있는 시간](1))(0: 한 시간, 음수: 걸리는 만큼)."
 
 #: docs/go/agility.md
 msgid "`Created` and `Replaced`: of each, its `UniqueIdentifier` and, of a pair, its `PublicKey`, and the `State` and `PublicState` read afterwards (nil if one could not be read, or there is no public key); and the `Problems`."
@@ -3610,10 +3534,8 @@ msgid "With both, `ctx`, or that of `WithContext` if it is `nil`, is looked at b
 msgstr "둘 다에서, `ctx`, 또는 `nil`이면 `WithContext`의 것을 요청마다 그 전에 확인합니다. 풀에서는 읽기, 암호화, 서명, 검증만 하는 것은 컨텍스트가 끝나면 진행 중인 요청을 기다리지 않습니다. 클라이언트에서, 그리고 `CreateKeyAsync`, `RotateAsync`, `RotateIfDueAsync`, `MigrateAsync`, `RenewCertificateAsync`에서는 응답이 새 키의 식별자일 수 있으므로 [타임아웃](1) 안에서 그 요청을 기다립니다. 서버가 이미 새 키나 새 인증서를 만들었으면 호출은 nil 오류와 함께, 남은 일이 `Problems`에 있는 결과를 줍니다. 아니면 오류는 `ctx`의 것이거나, 실패한 것이 그 요청이면 요청의 것입니다."
 
 #: docs/go/agility.md
-#, fuzzy
-#| msgid "The certificates the client sees: a `*CertificateInventory`. `within` is a `time.Duration`; `options`, which may be nil, an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500)."
 msgid "The certificates the client sees: a `*CertificateInventory`. `within` is a `time.Duration`; `options`, which may be nil, an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500), and its `TimeLimit` is that of [`guard.Inventory`](1)."
-msgstr "클라이언트가 보는 인증서: `*CertificateInventory`. `within`은 `time.Duration`입니다. nil일 수 있는 `options`는 `InventoryOptions`이며, 그 `PageSize`는 *Locate*마다의 *Maximum Items*입니다(0: 500)."
+msgstr "클라이언트가 보는 인증서: `*CertificateInventory`. `within`은 `time.Duration`입니다. nil일 수 있는 `options`는 `InventoryOptions`이며, 그 `PageSize`는 *Locate*마다의 *Maximum Items*이고(0: 500), `TimeLimit`은 [`guard.Inventory`](1)의 것과 같습니다."
 
 #: docs/go/agility.md
 msgid "Has the server issue it again: a `*Renewed`. `id` is a `kmipkit.ID`, as `Certificates` gives it: a `TextID` or a `ReferenceID`. `options` may be nil. A new certificate made by a *Certify* is named with `agility.RenewingSuffix` until it takes the name."
@@ -3688,14 +3610,12 @@ msgid "Lets the plaintext come to this program and go back. It is never given no
 msgstr "평문이 이 프로그램으로 왔다가 돌아가게 합니다. 절대 내주거나 로그에 남기지 않으며 C 라이브러리의 메모리와 이 모듈의 슬라이스는 지우지만, **코어 모듈의 것과 Go 런타임이 복사한 것은 지우지 않습니다**. 이들은 다시 사용될 때까지 프로세스의 메모리에 남습니다."
 
 #: docs/go/agility.md
-#, fuzzy
-#| msgid "Those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); nil for the key's own."
 msgid "Those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); nil for the key's own."
-msgstr "새 데이터의 것(GCM, CCM, CTR, ChaCha20이면 *Random IV*가 있어야 함). 키 자체의 것을 쓰려면 nil."
+msgstr "새 데이터의 것(GCM, CCM, CTR, OFB, CFB, ChaCha20이면 *Random IV*가 있어야 함). 키 자체의 것을 쓰려면 nil."
 
 #: docs/go/agility.md
 msgid "From 1.6.0 on. The old keys whose data is encrypted again, each an `OldKey` with its `UniqueIdentifier` and the `CryptographicParameters` the data has to say, or nil. The key and the parameters of the data have to be those of one of them; other data is `StatusRefused`, and is not decrypted. Without them, the key in use and those it replaced, by the server's links, and data with a tag ([why](1))."
-msgstr ""
+msgstr "1.6.0부터. 데이터를 다시 암호화할 이전 키들. 각각 `UniqueIdentifier`와, 데이터가 말해야 하는 `CryptographicParameters`나 nil이 있는 `OldKey`입니다. 데이터의 키와 매개변수는 그중 하나의 것이어야 합니다. 다른 데이터는 `StatusRefused`이며 복호화하지 않습니다. 목록이 없으면 사용 중인 키와 서버의 링크에 따라 그 키가 대체한 키들의 데이터만, 그리고 태그가 있는 데이터만 받습니다([이유](1))."
 
 #: docs/go/agility.md
 msgid "They fail as a rotation does, and with four more kinds of `*agility.Error`:"
@@ -3786,22 +3706,16 @@ msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the ser
 msgstr "정책은 키를 만드는 서버에 있는, *Name*이 정책의 이름인 *Opaque Object*입니다([`examples/policy_from_kmip`](1)). 저장소는 자체 연결로 이를 읽고(`SourceKMIP`), 프로그램이 `Refresh`를 호출할 때나 `StoreOptions`의 `Every`로 일정한 간격마다 다시 읽습니다:"
 
 #: docs/go/agility.md
-#, fuzzy
-#| msgid "A store given trusted keys (`signedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`policy-signed.ts`](2)):"
 msgid "A store given trusted keys (`SignedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). With nil no signature is asked for; an empty list that is not nil is an error, as in a central server and in `Validate`. A list that nothing was appended to is nil: a program that reads its keys from somewhere has to look at its length. The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`examples/policy_signed`](2)):"
-msgstr "신뢰하는 키를 지정한 저장소(`signedBy`)는 그중 하나의 개인 키로 서명한 정책만 받아들이고, 새 버전은 `serial`이 적용 중인 것보다 높을 때만 받아들입니다([서명된 정책](1)). 예제는 샘플 정책에 서명하고, 키 없이 한 변경이 거부되고, 서명된 이후 버전이 적용되고, 올바른 서명과 함께 되돌려 놓은 첫 버전이 일련번호 때문에 거부되는 것을 봅니다([`policy-signed.ts`](2)):"
+msgstr "신뢰하는 키를 지정한 저장소(`SignedBy`)는 그중 하나의 개인 키로 서명한 정책만 받아들이고, 새 버전은 `serial`이 적용 중인 것보다 높을 때만 받아들입니다([서명된 정책](1)). nil이면 서명을 요구하지 않습니다. nil이 아닌 빈 목록은 중앙 서버와 `Validate`에서처럼 오류입니다. 아무것도 추가하지 않은 목록은 nil입니다. 키를 어딘가에서 읽는 프로그램은 목록의 길이를 확인해야 합니다. 예제는 샘플 정책에 서명하고, 키 없이 한 변경이 거부되고, 서명된 이후 버전이 적용되고, 올바른 서명과 함께 되돌려 놓은 첫 버전이 일련번호 때문에 거부되는 것을 봅니다([`examples/policy_signed`](2)):"
 
 #: docs/go/agility.md
-#, fuzzy
-#| msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `StartCentral(options)` takes `CentralOptions`: the `Folder`, the certificate and the authorities (below), and `Address`, `Every`, `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`, `HandshakesPerAddress`, `HandshakeTimeout` and `MaxConnections`; it fails if the folder or `clients.yaml` cannot be published. The server has `Address()`, `Port()`, `Refresh()` (the names of the policies with a new version), `Policies()` (a `PublishedPolicy` for each it gives, its `Name` and the `UniqueIdentifier` of its version; from 1.3.0 on) and `Status()` (the JSON of its `status.json`). `CentralStatusOf(json)` reads it, or the text of a `status.json`: its `Policies` (a `PolicyStatus` each), its `Clients` (a `ClientStatus`, with a `PolicyStanding` for each policy, whose `State` is a `StandingState`: `StandingApplied`, `StandingDeprecated`, `StandingRefused`, `StandingKept` or `StandingPending`), the `Problems`, and `HasTrouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `Line` is 0), or a policy that a program refused (from 1.3.0 on). `Validate`, `Deprecate` and `Restore` are its commands."
 msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `StartCentral(options)` takes `CentralOptions`: the `Folder`, the certificate and the authorities (below), and `Address`, `Every`, `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`, `HandshakesPerAddress`, `HandshakeTimeout` and `MaxConnections`; it fails if the folder or `clients.yaml` cannot be published. The server has `Address()`, `Port()`, `Refresh()` (the names of the policies with a new version), `Policies()` (a `PublishedPolicy` for each it gives, its `Name` and the `UniqueIdentifier` of its version; from 1.3.0 on) and `Status()` (the JSON of its `status.json`). `CentralStatusOf(json)` reads it, or the text of a `status.json`: its `Policies` (a `PolicyStatus` each), its `Clients` (a `ClientStatus`, with a `PolicyStanding` for each policy, whose `State` is a `StandingState`: `StandingApplied`, `StandingDeprecated`, `StandingRefused`, `StandingKept` or `StandingPending`), the `Problems`, and `HasTrouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `Line` is 0), a policy that a program refused (from 1.3.0 on) or, from 1.6.0 on, a status `Written` over 60 seconds ago: the server writes its file every 10, so it does not run, or cannot write. `Validate`, `Deprecate` and `Restore` are its commands."
-msgstr "[중앙 서버](1)는 폴더의 정책을 `clients.yaml`에 있는 프로그램에 제공하고, 새 버전마다 보냅니다. `StartCentral(options)`는 `CentralOptions`를 받습니다: `Folder`, 인증서와 인증 기관(아래 참고), 그리고 `Address`, `Every`, `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`, `HandshakesPerAddress`, `HandshakeTimeout`, `MaxConnections`. 폴더나 `clients.yaml`을 게시할 수 없으면 실패합니다. 서버에는 `Address()`, `Port()`, `Refresh()`(새 버전이 있는 정책의 이름), `Policies()`(주는 정책마다의 `PublishedPolicy`, 그 `Name`과 버전의 `UniqueIdentifier`. 1.3.0부터), `Status()`(`status.json`의 JSON)가 있습니다. `CentralStatusOf(json)`은 이것이나 `status.json`의 텍스트를 읽습니다: 그 `Policies`(각각 `PolicyStatus`), `Clients`(정책마다 `PolicyStanding`이 있는 `ClientStatus`. 그 `State`는 `StandingState`: `StandingApplied`, `StandingDeprecated`, `StandingRefused`, `StandingKept`, `StandingPending`), `Problems`, 그리고 사람이 필요한 것이 있는지를 말하는 `HasTrouble`: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램(그 `Line`이 0), 프로그램이 거부한 정책(1.3.0부터). `Validate`, `Deprecate`, `Restore`는 그 명령입니다."
+msgstr "[중앙 서버](1)는 폴더의 정책을 `clients.yaml`에 있는 프로그램에 제공하고, 새 버전마다 보냅니다. `StartCentral(options)`는 `CentralOptions`를 받습니다: `Folder`, 인증서와 인증 기관(아래 참고), 그리고 `Address`, `Every`, `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`, `HandshakesPerAddress`, `HandshakeTimeout`, `MaxConnections`. 폴더나 `clients.yaml`을 게시할 수 없으면 실패합니다. 서버에는 `Address()`, `Port()`, `Refresh()`(새 버전이 있는 정책의 이름), `Policies()`(주는 정책마다의 `PublishedPolicy`, 그 `Name`과 버전의 `UniqueIdentifier`. 1.3.0부터), `Status()`(`status.json`의 JSON)가 있습니다. `CentralStatusOf(json)`은 이것이나 `status.json`의 텍스트를 읽습니다: 그 `Policies`(각각 `PolicyStatus`), `Clients`(정책마다 `PolicyStanding`이 있는 `ClientStatus`. 그 `State`는 `StandingState`: `StandingApplied`, `StandingDeprecated`, `StandingRefused`, `StandingKept`, `StandingPending`), `Problems`, 그리고 사람이 필요한 것이 있는지를 말하는 `HasTrouble`: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램(그 `Line`이 0), 프로그램이 거부한 정책(1.3.0부터), 또는 1.6.0부터 `Written`이 60초가 넘은 상태. 서버는 파일을 10초마다 쓰므로, 이는 서버가 실행 중이 아니거나 쓸 수 없다는 뜻입니다. `Validate`, `Deprecate`, `Restore`는 그 명령입니다."
 
 #: docs/go/agility.md
-#, fuzzy
-#| msgid "`central.Clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `Number`, `Identity` (the subject of its certificate), `Address` (from where it connected), `Connected`, `Listening`, `Policies` (nil if no line of `clients.yaml` matches it) and `Deliveries`. A `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its *Unique Identifier*), `Answer` (a `DeliveryAnswer`: `DeliveryApplied`, `DeliveryRefused`, `DeliveryFailed` or `DeliveryKept`) and `Why`. From 1.3.0 on."
 msgid "`central.Clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `Number`, `Identity` (the subject of its certificate), `Address` (from where it connected), `Connected`, `Listening`, `Policies` (nil if no line of `clients.yaml` matches it) and `Deliveries`. A `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its *Unique Identifier*), `Answer` (a `DeliveryAnswer`: `DeliveryApplied`, `DeliveryRefused`, `DeliveryFailed` or `DeliveryKept`) and `Why`. From 1.3.0 on. `Identity` and `Why`, here and in the status, are text that a program chose: take it as untrusted, and escape it (`%q`) before a terminal or a log sees it."
-msgstr "`central.Clients()`는 열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것을 각각의 `ClientReport`로 줍니다: `Number`, `Identity`(인증서의 주체), `Address`(연결해 온 곳), `Connected`, `Listening`, `Policies`(맞는 `clients.yaml` 줄이 없으면 nil), `Deliveries`. `Delivery`는 거기에 마지막으로 보낸 정책의 버전입니다: `Policy`, `Object`(*Unique Identifier*), `Answer`(`DeliveryAnswer`: `DeliveryApplied`, `DeliveryRefused`, `DeliveryFailed`, `DeliveryKept`), `Why`. 1.3.0부터."
+msgstr "`central.Clients()`는 열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것을 각각의 `ClientReport`로 줍니다: `Number`, `Identity`(인증서의 주체), `Address`(연결해 온 곳), `Connected`, `Listening`, `Policies`(맞는 `clients.yaml` 줄이 없으면 nil), `Deliveries`. `Delivery`는 거기에 마지막으로 보낸 정책의 버전입니다: `Policy`, `Object`(*Unique Identifier*), `Answer`(`DeliveryAnswer`: `DeliveryApplied`, `DeliveryRefused`, `DeliveryFailed`, `DeliveryKept`), `Why`. 1.3.0부터. 여기와 상태에 있는 `Identity`와 `Why`는 프로그램이 정한 텍스트입니다. 신뢰할 수 없는 것으로 다루고, 터미널이나 로그에 보이기 전에 이스케이프하세요(`%q`)."
 
 #: docs/go/agility.md
 msgid "The same, in memory, for a key that a secrets manager gives and no file has. From 1.3.0 on, as the rows below."
@@ -4009,7 +3923,7 @@ msgstr "키가 레시피의 `rotate_every`보다 오래되었으면 같은 일�
 
 #: docs/node/agility.md
 msgid "Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate* (500). `InventoryOptions` has the `timeLimitMs`, from 1.6.0 on: how long it may take in all ([how long it may take](1)), an hour without it, and with 0; negative, for as long as it takes; and the [`signal`](2)."
-msgstr ""
+msgstr "클라이언트가 보는 모든 키: `Inventory`. `pageSize`는 *Locate*마다의 *Maximum Items*입니다(500). `InventoryOptions`에는 1.6.0부터 전체에 걸릴 수 있는 시간인 `timeLimitMs`([걸릴 수 있는 시간](1). 없거나 0이면 한 시간, 음수이면 걸리는 만큼)와 [`signal`](2)이 있습니다."
 
 #: docs/node/agility.md
 msgid "`created` and `replaced`, a `Created` each; `state`, `publicState`, `replacedState` and `replacedPublicState`, read afterwards (`null` if one could not be); and `problems`."
@@ -4068,10 +3982,8 @@ msgid "What each does, what the server is asked and what to do with each problem
 msgstr "각각 하는 일, 서버에 요청하는 것, 문제마다 할 일은 모든 언어에 대해 [인증서](1)에 있습니다. 어느 쪽에도 정책이나 가드가 필요 없으며 클라이언트로 충분합니다."
 
 #: docs/node/agility.md
-#, fuzzy
-#| msgid "The certificates the client sees: a `CertificateInventory`. `withinMs` is in milliseconds; `CertificatesOptions` has the `pageSize`, the *Maximum Items* of each *Locate* (500), and the [`signal`](1)."
 msgid "The certificates the client sees: a `CertificateInventory`. `withinMs` is in milliseconds; `CertificatesOptions` has the `pageSize`, the *Maximum Items* of each *Locate* (500), the `timeLimitMs` of [`guard.inventory`](1), and the [`signal`](2)."
-msgstr "클라이언트가 보는 인증서: `CertificateInventory`. `withinMs`는 밀리초 단위입니다. `CertificatesOptions`에는 *Locate*마다의 *Maximum Items*인 `pageSize`(500)와 [`signal`](1)이 있습니다."
+msgstr "클라이언트가 보는 인증서: `CertificateInventory`. `withinMs`는 밀리초 단위입니다. `CertificatesOptions`에는 *Locate*마다의 *Maximum Items*인 `pageSize`(500), [`guard.inventory`](1)의 것과 같은 `timeLimitMs`, [`signal`](2)이 있습니다."
 
 #: docs/node/agility.md
 msgid "Has the server issue it again: a `Renewed`. `certificate` and the `publicKey` may be an `Id.reference`, a *Reference* of KMIP 3.0 (from 1.4.0 on). `RenewalOptions`, all of which may be left out: `offset`, in seconds; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; the `attributes` of the request, an array of `Item`; and the [`signal`](1). A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name."
@@ -4114,10 +4026,8 @@ msgid "Replaces the key `name` if it is not what the recipe says now: a `Rotated
 msgstr "키 `name`이 지금 레시피가 말하는 것이 아니면 대체합니다: `Rotated`, 또는 할 일이 없었으면 `null`. 그 이름을 받을 때까지 새 키의 이름에는 `MIGRATING_SUFFIX`가 붙습니다."
 
 #: docs/node/agility.md
-#, fuzzy
-#| msgid "Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `null` if that key had encrypted it already. `ReencryptOptions`: `cryptographicParameters`, those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*), and `throughTheClient`."
 msgid "Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `null` if that key had encrypted it already. `ReencryptOptions`: `cryptographicParameters`, those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*), `throughTheClient`, and `oldKeys`."
-msgstr "이전 키가 암호화한 것을 사용 중인 키로 암호화합니다: `Encrypted`, 또는 그 키로 이미 암호화한 것이었으면 `null`. `ReencryptOptions`: 새 데이터의 것인 `cryptographicParameters`(GCM, CCM, CTR, ChaCha20이면 *Random IV*가 있어야 함)와 `throughTheClient`."
+msgstr "이전 키가 암호화한 것을 사용 중인 키로 암호화합니다: `Encrypted`, 또는 그 키로 이미 암호화한 것이었으면 `null`. `ReencryptOptions`: 새 데이터의 것인 `cryptographicParameters`(GCM, CCM, CTR, OFB, CFB, ChaCha20이면 *Random IV*가 있어야 함), `throughTheClient`, `oldKeys`."
 
 #: docs/node/agility.md
 msgid "Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order."
@@ -4133,7 +4043,7 @@ msgstr "*Decrypt*에 필요한 모든 것: 키의 `uniqueIdentifier`, `data`, `i
 
 #: docs/node/agility.md
 msgid "What the program knows of an old key, for `oldKeys` (from 1.6.0 on): its `uniqueIdentifier`, the `cryptographicParameters` the data under it has to say, or `null`, and `reference`. The key and the parameters of the data have to be those of one of them; other data is `REFUSED`, and is not decrypted. Without `oldKeys`, the key in use and those it replaced, by the server's links, and data with a tag ([why](1))."
-msgstr ""
+msgstr "`oldKeys`를 위해 이전 키에 대해 프로그램이 아는 것(1.6.0부터): `uniqueIdentifier`, 그 키 아래의 데이터가 말해야 하는 `cryptographicParameters`나 `null`, 그리고 `reference`. 데이터의 키와 매개변수는 그중 하나의 것이어야 합니다. 다른 데이터는 `REFUSED`이며 복호화하지 않습니다. `oldKeys`가 없으면 사용 중인 키와 서버의 링크에 따라 그 키가 대체한 키들의 데이터만, 그리고 태그가 있는 데이터만 받습니다([이유](1))."
 
 #: docs/node/agility.md
 msgid "A `recipe`, a `name`, and `cryptographicParameters` if needed."
@@ -4248,16 +4158,12 @@ msgid "What it prints against the test server (the name changes with each run):"
 msgstr "테스트 서버를 상대로 출력하는 것입니다(이름은 실행마다 바뀝니다):"
 
 #: docs/node/agility.md
-#, fuzzy
-#| msgid "A store given trusted keys (`signedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`policy-signed.ts`](2)):"
 msgid "A store given trusted keys (`signedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). If they are not given no signature is asked for; an empty array is a `RangeError`, as in a central server and in `validate`. The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`policy-signed.ts`](2)):"
-msgstr "신뢰하는 키를 지정한 저장소(`signedBy`)는 그중 하나의 개인 키로 서명한 정책만 받아들이고, 새 버전은 `serial`이 적용 중인 것보다 높을 때만 받아들입니다([서명된 정책](1)). 예제는 샘플 정책에 서명하고, 키 없이 한 변경이 거부되고, 서명된 이후 버전이 적용되고, 올바른 서명과 함께 되돌려 놓은 첫 버전이 일련번호 때문에 거부되는 것을 봅니다([`policy-signed.ts`](2)):"
+msgstr "신뢰하는 키를 지정한 저장소(`signedBy`)는 그중 하나의 개인 키로 서명한 정책만 받아들이고, 새 버전은 `serial`이 적용 중인 것보다 높을 때만 받아들입니다([서명된 정책](1)). 키를 주지 않으면 서명을 요구하지 않습니다. 빈 배열은 중앙 서버와 `validate`에서처럼 `RangeError`입니다. 예제는 샘플 정책에 서명하고, 키 없이 한 변경이 거부되고, 서명된 이후 버전이 적용되고, 올바른 서명과 함께 되돌려 놓은 첫 버전이 일련번호 때문에 거부되는 것을 봅니다([`policy-signed.ts`](2)):"
 
 #: docs/node/agility.md
-#, fuzzy
-#| msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer.start(options)` fails if the folder or `clients.yaml` cannot be published. It **keeps the process running** until `close()`; one started in a worker (`node:worker_threads`) ends with it, once no call of that worker is in progress: a `Listener.accept` without a limit keeps it. It has `address`, `port`, which a closed one still says, `refresh()` (the names of the policies with a new version), `policies()` (a `PublishedPolicy` for each it gives, its `name` and the `uniqueIdentifier` of its version; from 1.4.0 on), `status()` (the JSON of its `status.json`) and `check` ([below](2)). `CentralStatus.of(json)` reads it, or the text of a `status.json`: its `policies` (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding` and its `StandingState` for each policy), the `problems`, and `hasTrouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `line` is `null`), or a policy that a program refused (from 1.5.0 on). `JSON.parse` would round a `serial` over 2^53: there it is a `bigint`. `validate(folder, options)` (`ValidateOptions`), `deprecate` and `restore` are its commands."
 msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer.start(options)` fails if the folder or `clients.yaml` cannot be published. It **keeps the process running** until `close()`; one started in a worker (`node:worker_threads`) ends with it, once no call of that server is in progress; other calls of the worker, as a `Listener.accept` without a limit, do not keep it. It has `address`, `port`, which a closed one still says, `refresh()` (the names of the policies with a new version), `policies()` (a `PublishedPolicy` for each it gives, its `name` and the `uniqueIdentifier` of its version; from 1.4.0 on), `status()` (the JSON of its `status.json`) and `check` ([below](2)). `CentralStatus.of(json)` reads it, or the text of a `status.json`: its `policies` (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding` and its `StandingState` for each policy), the `problems`, and `hasTrouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `line` is `null`), a policy that a program refused (from 1.5.0 on) or, from 1.6.0 on, a status `written` over 60 seconds ago: the server writes its file every 10, so it does not run, or cannot write. `JSON.parse` would round a `serial` over 2^53: there it is a `bigint`. `validate(folder, options)` (`ValidateOptions`), `deprecate` and `restore` are its commands."
-msgstr "[중앙 서버](1)는 폴더의 정책을 `clients.yaml`에 있는 프로그램에 제공하고, 새 버전마다 보냅니다. 폴더나 `clients.yaml`을 게시할 수 없으면 `CentralServer.start(options)`가 실패합니다. 서버는 `close()`까지 **프로세스를 계속 실행되게 합니다**. 워커(`node:worker_threads`)에서 시작한 서버는 그 워커에서 진행 중인 호출이 없으면 워커와 함께 끝납니다. 한도가 없는 `Listener.accept`는 이를 붙잡아 둡니다. 닫힌 서버도 여전히 말하는 `address`와 `port`, `refresh()`(새 버전이 있는 정책의 이름), `policies()`(주는 정책마다의 `PublishedPolicy`, 그 `name`과 버전의 `uniqueIdentifier`. 1.4.0부터), `status()`(`status.json`의 JSON), `check`([아래](2))가 있습니다. `CentralStatus.of(json)`은 이것이나 `status.json`의 텍스트를 읽습니다: 그 `policies`(각각 `PolicyStatus`), `clients`(정책마다 `PolicyStanding`과 그 `StandingState`가 있는 `ClientStatus`), `problems`, 그리고 사람이 필요한 것이 있는지를 말하는 `hasTrouble`: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램(그 `line`이 `null`), 프로그램이 거부한 정책(1.5.0부터). `JSON.parse`는 2^53을 넘는 `serial`을 반올림하지만, 여기서는 `bigint`입니다. `validate(folder, options)`(`ValidateOptions`), `deprecate`, `restore`는 그 명령입니다."
+msgstr "[중앙 서버](1)는 폴더의 정책을 `clients.yaml`에 있는 프로그램에 제공하고, 새 버전마다 보냅니다. 폴더나 `clients.yaml`을 게시할 수 없으면 `CentralServer.start(options)`가 실패합니다. 서버는 `close()`까지 **프로세스를 계속 실행되게 합니다**. 워커(`node:worker_threads`)에서 시작한 서버는 그 서버의 진행 중인 호출이 없으면 워커와 함께 끝납니다. 한도가 없는 `Listener.accept` 같은 워커의 다른 호출은 서버를 붙잡아 두지 않습니다. 닫힌 서버도 여전히 말하는 `address`와 `port`, `refresh()`(새 버전이 있는 정책의 이름), `policies()`(주는 정책마다의 `PublishedPolicy`, 그 `name`과 버전의 `uniqueIdentifier`. 1.4.0부터), `status()`(`status.json`의 JSON), `check`([아래](2))가 있습니다. `CentralStatus.of(json)`은 이것이나 `status.json`의 텍스트를 읽습니다: 그 `policies`(각각 `PolicyStatus`), `clients`(정책마다 `PolicyStanding`과 그 `StandingState`가 있는 `ClientStatus`), `problems`, 그리고 사람이 필요한 것이 있는지를 말하는 `hasTrouble`: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램(그 `line`이 `null`), 프로그램이 거부한 정책(1.5.0부터), 또는 1.6.0부터 `written`이 60초가 넘은 상태. 서버는 파일을 10초마다 쓰므로, 이는 서버가 실행 중이 아니거나 쓸 수 없다는 뜻입니다. `JSON.parse`는 2^53을 넘는 `serial`을 반올림하지만, 여기서는 `bigint`입니다. `validate(folder, options)`(`ValidateOptions`), `deprecate`, `restore`는 그 명령입니다."
 
 #: docs/node/agility.md
 msgid "The policies"
@@ -4285,7 +4191,7 @@ msgstr "폴더를 읽는 간격과, 프로그램마다 거기 있는지 묻는 �
 
 #: docs/node/agility.md
 msgid "None: no signature is asked for"
-msgstr ""
+msgstr "없음: 서명을 요구하지 않음"
 
 #: docs/node/agility.md
 msgid "The keys every policy must be signed by"
@@ -4321,13 +4227,11 @@ msgstr "서버가 다시 기다리기 전에, 연결을 한 번 기다리는 시
 
 #: docs/node/agility.md
 msgid "2 MiB"
-msgstr ""
+msgstr "2 MiB"
 
 #: docs/node/agility.md
-#, fuzzy
-#| msgid "The largest message accepted, in bytes, and the deepest nesting, at most 128"
 msgid "The deepest nesting accepted, at most 128"
-msgstr "받아들이는 가장 큰 메시지(바이트 단위)와 가장 깊은 중첩(최대 128)"
+msgstr "받아들이는 가장 깊은 중첩. 최대 128"
 
 #: docs/node/agility.md
 msgid "120 s, or `timeoutMs` if that is longer or for ever"
@@ -4354,10 +4258,8 @@ msgid "A PKCS#12 archive in memory, with the certificate, its chain and its key,
 msgstr "인증서, 체인, 키가 있는, 메모리에 있는 PKCS#12 아카이브와 그 비밀번호(지정하지 않으면 빈 비밀번호)."
 
 #: docs/node/agility.md
-#, fuzzy
-#| msgid "`central.clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (null if no line of `clients.yaml` matches it) and `deliveries`. A `Delivery` is the last version of a policy sent to it: `policy`, `object` (its *Unique Identifier*), `answer` (a `DeliveryAnswer`: `'applied'`, `'refused'`, `'failed'` or `'kept'`) and `why`. From 1.4.0 on."
 msgid "`central.clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (null if no line of `clients.yaml` matches it) and `deliveries`. A `Delivery` is the last version of a policy sent to it: `policy`, `object` (its *Unique Identifier*), `answer` (a `DeliveryAnswer`: `'applied'`, `'refused'`, `'failed'` or `'kept'`) and `why`. From 1.4.0 on. `identity` and `why`, here and in the status, are text that a program chose: take it as untrusted, and escape its control characters before a terminal or a log sees it."
-msgstr "`central.clients()`는 열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것을 각각의 `ClientReport`로 줍니다: `number`, `identity`(인증서의 주체), `address`(연결해 온 곳), `connected`, `listening`, `policies`(맞는 `clients.yaml` 줄이 없으면 null), `deliveries`. `Delivery`는 거기에 마지막으로 보낸 정책의 버전입니다: `policy`, `object`(*Unique Identifier*), `answer`(`DeliveryAnswer`: `'applied'`, `'refused'`, `'failed'`, `'kept'`), `why`. 1.4.0부터."
+msgstr "`central.clients()`는 열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것을 각각의 `ClientReport`로 줍니다: `number`, `identity`(인증서의 주체), `address`(연결해 온 곳), `connected`, `listening`, `policies`(맞는 `clients.yaml` 줄이 없으면 null), `deliveries`. `Delivery`는 거기에 마지막으로 보낸 정책의 버전입니다: `policy`, `object`(*Unique Identifier*), `answer`(`DeliveryAnswer`: `'applied'`, `'refused'`, `'failed'`, `'kept'`), `why`. 1.4.0부터. 여기와 상태에 있는 `identity`와 `why`는 프로그램이 정한 텍스트입니다. 신뢰할 수 없는 것으로 다루고, 터미널이나 로그에 보이기 전에 제어 문자를 이스케이프하세요."
 
 #: docs/node/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.ts`](1)):"
@@ -4620,10 +4522,8 @@ msgid "A rotation gives the key new material: a *Re-key*, or a *Re-key Key Pair*
 msgstr "교체는 키에 새 자료를 줍니다: *Re-key* 또는 *Re-key Key Pair*. 서버가 같은 속성의 새 키를 만들고 한 단계로 이름을 거기로 옮깁니다."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "Before the *Re-key* is sent, the key in use is compared with the recipe. If its type, algorithm, length or usage mask is another, the rotation is refused and the error says both values: *Re-key* does not change them. So it is if the server does not say one of them."
 msgid "Before the *Re-key* is sent, the key in use is compared with the recipe. If its type, algorithm, length or usage mask is another, the rotation is refused and the error says both values: *Re-key* does not change them. So it is if the server does not say one of them. And, from 1.6.0 on, if the recipe says `Sensitive: true` or `Extractable: false` and the server says that the key is not so: the new one could leave the server too. The way out is a [migration](1), which makes a new key by the recipe."
-msgstr "*Re-key*를 보내기 전에 사용 중인 키를 레시피와 비교합니다. 타입, 알고리즘, 길이, 사용 마스크가 다르면 교체를 거부하고 오류가 두 값을 모두 알려 줍니다. *Re-key*는 이들을 바꾸지 않습니다. 서버가 그중 하나를 말하지 않아도 마찬가지입니다."
+msgstr "*Re-key*를 보내기 전에 사용 중인 키를 레시피와 비교합니다. 타입, 알고리즘, 길이, 사용 마스크가 다르면 교체를 거부하고 오류가 두 값을 모두 알려 줍니다. *Re-key*는 이들을 바꾸지 않습니다. 서버가 그중 하나를 말하지 않아도 마찬가지입니다. 1.6.0부터는 레시피가 `Sensitive: true`나 `Extractable: false`를 말하는데 서버가 키는 그렇지 않다고 말하는 경우에도 거부합니다. 새 키도 서버를 벗어날 수 있기 때문입니다. 해결책은 레시피로 새 키를 만드는 [마이그레이션](1)입니다."
 
 #: docs/agility.md
 msgid "If its mark names another recipe, the rotation is refused too. A key without a mark, or whose mark names no recipe, is compared only by its attributes. So keep the name of a recipe while there are keys made by it."
@@ -4786,24 +4686,20 @@ msgid "A new version of a policy, even with one comment changed, turns the keys 
 msgstr "주석 하나만 바뀌었더라도 정책의 새 버전은 전에 만든 키를 \"다른 것에 따라 만듦\"으로 바꿉니다. 그것만으로는 교체할 이유가 되지 않습니다."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "A key that cannot be read is listed with its error, and the others go on; if the connection is lost half way, or the client closed, each key left has that error. The inventory says it is not complete if it got fewer keys than the server says it has, or the same page again and again. A key others destroy between two pages may hide another: on a server that does not say how many keys it has, that is not seen. Archived keys are not listed. A large server takes one request for each key. More than 1,048,576 objects of one type are an error (from 1.3.0 on, 1.2.0 of Rust, C and Go), since a server that gives others with each page would never end."
 msgid "A key that cannot be read is listed with its error, and the others go on; if the connection is lost half way, or the client closed, each key left has that error. The inventory says it is not complete if it got fewer keys than the server says it has, or the same page again and again. A key others destroy between two pages may hide another: on a server that does not say how many keys it has, that is not seen. Archived keys are not listed. A large server takes one request for each key. More than 1,048,576 objects of one type are an error (from 1.3.0 on, 1.2.0 of Rust, C and Go), since a server that gives others with each page would never end; and so are more than 256 MiB of identifiers, or of names and the rest of what is listed (from 1.6.0 on). The same holds for the list of certificates."
-msgstr "읽을 수 없는 키는 오류와 함께 나열하고 나머지는 계속합니다. 중간에 연결이 끊기거나 클라이언트가 닫히면 남은 키마다 그 오류가 있습니다. 서버가 있다고 말하는 것보다 적은 키를 받았거나 같은 페이지가 계속 되풀이되면, 인벤토리는 전부가 아니라고 말합니다. 두 페이지 사이에 다른 누군가가 파기한 키 때문에 다른 키가 가려질 수 있습니다. 키가 몇 개인지 말하지 않는 서버에서는 이를 알 수 없습니다. 보관 처리된 키는 나열하지 않습니다. 큰 서버에서는 키마다 요청이 하나씩 듭니다. 한 타입의 객체가 1,048,576개를 넘으면 오류입니다(1.3.0부터. Rust, C, Go는 1.2.0부터). 페이지마다 다른 것을 주는 서버에서는 끝나지 않게 되기 때문입니다."
+msgstr "읽을 수 없는 키는 오류와 함께 나열하고 나머지는 계속합니다. 중간에 연결이 끊기거나 클라이언트가 닫히면 남은 키마다 그 오류가 있습니다. 서버가 있다고 말하는 것보다 적은 키를 받았거나 같은 페이지가 계속 되풀이되면, 인벤토리는 전부가 아니라고 말합니다. 두 페이지 사이에 다른 누군가가 파기한 키 때문에 다른 키가 가려질 수 있습니다. 키가 몇 개인지 말하지 않는 서버에서는 이를 알 수 없습니다. 보관 처리된 키는 나열하지 않습니다. 큰 서버에서는 키마다 요청이 하나씩 듭니다. 한 타입의 객체가 1,048,576개를 넘으면 오류입니다(1.3.0부터. Rust, C, Go는 1.2.0부터). 페이지마다 다른 것을 주는 서버에서는 끝나지 않게 되기 때문입니다. 식별자가 256 MiB를 넘거나, 이름과 나열하는 나머지가 256 MiB를 넘어도 오류입니다(1.6.0부터). 인증서 목록도 마찬가지입니다."
 
 #: docs/agility.md
 msgid "**An inventory, or the list of certificates, takes an hour at most** unless the program gives it another time limit (from 1.6.0 on). In an hour a server that answers in 10 ms gives 360,000 keys, and one far away that takes 50 ms, 72,000; a Cosmian KMS on the same machine gave some 300 each second, a million in an hour. The limit is looked at before each request, and the one under way has the time limits of the client. If the server has not ended its list by then, it is an error of the kind `InvalidResponse` that says so. If it has, the keys that were not read yet are listed with that error, as when the connection is lost, and they are not asked for: look at the `error` of each."
-msgstr ""
+msgstr "**인벤토리나 인증서 목록은 최대 한 시간 걸립니다.** 프로그램이 다른 시간 제한을 주면 다릅니다(1.6.0부터). 한 시간이면 10 ms 만에 응답하는 서버는 키 360,000개를, 멀리 있어 50 ms가 걸리는 서버는 72,000개를 줍니다. 같은 컴퓨터의 Cosmian KMS는 초당 약 300개, 한 시간에 백만 개를 주었습니다. 제한은 요청마다 보내기 전에 확인하며, 진행 중인 요청에는 클라이언트의 시간 제한이 적용됩니다. 그때까지 서버가 목록을 끝내지 않았으면, 그렇다고 말하는 `InvalidResponse` 종류의 오류입니다. 끝냈으면, 아직 읽지 않은 키는 연결이 끊겼을 때처럼 그 오류와 함께 나열하고 서버에 묻지 않습니다. 각각의 `error`를 확인하세요."
 
 #: docs/agility.md
 msgid "From 1.2.0 on (1.1.0 of Rust, C and Go), an inventory can be written out in two formats, for a spreadsheet or for tools that read a bill of materials:"
 msgstr "1.2.0부터(Rust, C, Go는 1.1.0부터) 인벤토리를 스프레드시트나, 자재 명세서를 읽는 도구를 위해 두 가지 형식으로 쓸 수 있습니다:"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**CSV** (RFC 4180): a header, then one row per key, with the columns `unique_identifier`, `object_type`, `names` (joined by `;`), `state`, `algorithm`, `length`, `quantum_safe`, `made_under`, `recipe`, `today`, `why`, `due` and `error`. Rows end with CRLF. A cell that a spreadsheet would run as a formula (it starts with `=`, `+`, `-` or `@`) gets a `'` in front. `made_under` is `in-force`, `other`, `unmarked` or `unknown`. An inventory that is not complete looks like any other here: ask the inventory itself, or write the CBOM, which says it."
 msgid "**CSV** (RFC 4180): a header, then one row per key, with the columns `unique_identifier`, `object_type`, `names` (joined by `;`), `state`, `algorithm`, `length`, `quantum_safe`, `made_under`, `recipe`, `today`, `why`, `due` and `error`. Rows end with CRLF. A cell that a spreadsheet would run as a formula (it starts with `=`, `+`, `-` or `@`) gets a `'` in front; from 1.6.0 on also after blanks, in full width, and in each part of a cell after a `;`, a tab or the end of a line, which some spreadsheets take for the next cell. `made_under` is `in-force`, `other`, `unmarked` or `unknown`. An inventory that is not complete looks like any other here: ask the inventory itself, or write the CBOM, which says it."
-msgstr "**CSV**(RFC 4180): 헤더, 그다음 키마다 한 행. 컬럼은 `unique_identifier`, `object_type`, `names`(`;`로 이음), `state`, `algorithm`, `length`, `quantum_safe`, `made_under`, `recipe`, `today`, `why`, `due`, `error`입니다. 행은 CRLF로 끝납니다. 스프레드시트가 수식으로 실행할 셀(`=`, `+`, `-`, `@`로 시작)에는 앞에 `'`를 붙입니다. `made_under`는 `in-force`, `other`, `unmarked`, `unknown` 중 하나입니다. 전부가 아닌 인벤토리도 여기서는 다른 것과 똑같아 보입니다. 인벤토리 자체에 묻거나, 이를 말하는 CBOM을 쓰세요."
+msgstr "**CSV**(RFC 4180): 헤더, 그다음 키마다 한 행. 컬럼은 `unique_identifier`, `object_type`, `names`(`;`로 이음), `state`, `algorithm`, `length`, `quantum_safe`, `made_under`, `recipe`, `today`, `why`, `due`, `error`입니다. 행은 CRLF로 끝납니다. 스프레드시트가 수식으로 실행할 셀(`=`, `+`, `-`, `@`로 시작)에는 앞에 `'`를 붙입니다. 1.6.0부터는 빈칸 뒤에 있거나 전각 문자인 경우에도, 그리고 일부 스프레드시트가 다음 셀로 받아들이는 `;`, 탭, 줄 끝 뒤의 각 부분에도 붙입니다. `made_under`는 `in-force`, `other`, `unmarked`, `unknown` 중 하나입니다. 전부가 아닌 인벤토리도 여기서는 다른 것과 똑같아 보입니다. 인벤토리 자체에 묻거나, 이를 말하는 CBOM을 쓰세요."
 
 #: docs/agility.md
 msgid "**CBOM**: a [CycloneDX 1.6](1) document in JSON. Each key is a `cryptographic-asset` component of type `related-crypto-material`, with its type, state, size and a reference to its algorithm. Each algorithm is also a component. The rest of what the inventory says is kept in properties named `kmipkit:quantum-safe`, `kmipkit:made-under`, `kmipkit:rules-today`, `kmipkit:due`, `kmipkit:state` (KMIP's state: CycloneDX has none for *Destroyed Compromised*, whose component says `compromised`), `kmipkit:recipe` and `kmipkit:error`. `kmipkit:complete` in the metadata says whether every key was listed."
@@ -4914,10 +4810,8 @@ msgid "**The old key has the data: do not destroy it** while anything is under i
 msgstr "⚠ **데이터는 이전 키 아래에 있습니다.** 그 아래에 무언가가 있는 동안에는 **파기하지 마세요**. 마이그레이션은 데이터를 건드리지 않으며, 이전 키를 파기하거나 폐기하거나 비활성화하지도 않습니다."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "If the key is what the recipe says already, nothing is done. Of a pair, both keys are looked at, and both are replaced: each has to lead to the other by its link. An object of another type, or a key whose mark names another recipe in force, is refused."
 msgid "If the key is what the recipe says already, nothing is done. Of a pair, both keys are looked at, and both are replaced: each has to lead to the other by its link, which in KMIP 3.0 may say the *Name* of the other in place of its identifier. An object of another type, or a key whose mark names another recipe in force, is refused."
-msgstr "키가 이미 레시피가 말하는 것이면 아무것도 하지 않습니다. 키 쌍이면 두 키를 모두 보고 둘 다 대체합니다. 각각 링크로 다른 하나에 이어져야 합니다. 다른 타입의 객체나, 표시에 적용 중인 다른 레시피의 이름이 있는 키는 거부합니다."
+msgstr "키가 이미 레시피가 말하는 것이면 아무것도 하지 않습니다. 키 쌍이면 두 키를 모두 보고 둘 다 대체합니다. 각각 링크로 다른 하나에 이어져야 하며, KMIP 3.0에서 링크는 식별자 대신 다른 키의 *Name*을 말할 수도 있습니다. 다른 타입의 객체나, 표시에 적용 중인 다른 레시피의 이름이 있는 키는 거부합니다."
 
 #: docs/agility.md
 msgid "**Look at the problems of the answer**, as after a rotation. Once there is a new key, the migration does not fail: it says here what went wrong. The kinds are the same, and two more, the last ones:"
@@ -5012,10 +4906,8 @@ msgid "Additional data is kept, and needs a mode that authenticates: if the serv
 msgstr "추가 데이터는 유지되며, 인증하는 모드가 필요합니다. 서버가 태그를 주지 않거나 다른 추가 데이터로 새 데이터를 열면 오류입니다."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "GCM, CCM, CTR and ChaCha20 need an IV that is never used twice with a key. If the server does not give the one it used, it is an error: ask for *Random IV* in the parameters, and with GCM say the *Tag Length* too, which KMIP demands."
 msgid "GCM, CCM, CTR, ChaCha20 and, from 1.6.0 on, OFB and CFB need an IV that is never used twice with a key. If the server does not give the one it used, it is an error: ask for *Random IV* in the parameters, and with GCM say the *IV Length*, in bits, and the *Tag Length*, in bytes, too, which KMIP demands."
-msgstr "GCM, CCM, CTR, ChaCha20에는 한 키로 절대 두 번 쓰지 않는 IV가 필요합니다. 서버가 사용한 IV를 주지 않으면 오류입니다. 매개변수에서 *Random IV*를 요청하고, GCM이면 KMIP가 요구하는 *Tag Length*도 지정하세요."
+msgstr "GCM, CCM, CTR, ChaCha20과 1.6.0부터 OFB, CFB에는 한 키로 절대 두 번 쓰지 않는 IV가 필요합니다. 서버가 사용한 IV를 주지 않으면 오류입니다. 매개변수에서 *Random IV*를 요청하고, GCM이면 KMIP가 요구하는 비트 단위의 *IV Length*와 바이트 단위의 *Tag Length*도 지정하세요."
 
 #: docs/agility.md
 msgid "New data shorter than the old allows is an error."
@@ -5027,11 +4919,11 @@ msgstr "인증하지 않는 모드(CBC, CTR)는 IV가 틀려도 무언가로 복
 
 #: docs/agility.md
 msgid "**What the data says of its key and its parameters is not believed** (from 1.6.0 on), since the new data has a good tag whatever the old was. The data is decrypted only if its key is the one in use, or one it replaced, and it has a tag that the server checks (GCM, CCM, ChaCha20-Poly1305), whole or of 12 bytes at least. If neither the data nor its key says the mode, the server chooses it, and the tag has to be there: to say the mode yourself, give the old key with its parameters, as below. Other data is refused, and no *Decrypt* is sent. Which keys it replaced, the *Replaced Object Link* of each says, from the key in use back, up to 64 of them: a rotation and a migration write it."
-msgstr ""
+msgstr "**데이터가 자신의 키와 매개변수에 대해 말하는 것은 믿지 않습니다**(1.6.0부터). 이전 데이터가 무엇이었든 새 데이터에는 올바른 태그가 생기기 때문입니다. 데이터는 그 키가 사용 중인 키이거나 그 키가 대체한 키이고, 서버가 확인하는 태그(GCM, CCM, ChaCha20-Poly1305)가 전체 길이로 또는 최소 12바이트로 있을 때만 복호화합니다. 데이터도 그 키도 모드를 말하지 않으면 서버가 모드를 고르며, 태그는 있어야 합니다. 모드를 직접 지정하려면 아래처럼 이전 키를 매개변수와 함께 주세요. 다른 데이터는 거부하며 *Decrypt*를 보내지 않습니다. 어떤 키들을 대체했는지는 각 키의 *Replaced Object Link*가 말합니다. 사용 중인 키에서 거슬러 올라가며 64개까지 봅니다. 교체와 마이그레이션이 이 링크를 씁니다."
 
 #: docs/agility.md
 msgid "**Or the program says which old keys it accepts** (`old_keys`), each with the *Cryptographic Parameters* of its data: then the key and the parameters of the data have to be those of one of them, all the parameters, and the links are not looked at. It is what needs the data of a server that does not keep the links, or of a mode that does not authenticate (CBC, CTR). Write the list from what the program knows, and not from what it kept with the data, unless something else says that nobody changed it. If the mode authenticates, the tag has to be there all the same, as long as the *Tag Length* says."
-msgstr ""
+msgstr "**또는 프로그램이 받아들일 이전 키를 지정합니다**(`old_keys`). 각각 그 데이터의 *Cryptographic Parameters*와 함께 지정합니다. 그러면 데이터의 키와 매개변수는 그중 하나의 것이어야 하고, 매개변수는 모두 맞아야 하며, 링크는 보지 않습니다. 링크를 보관하지 않는 서버의 데이터나, 인증하지 않는 모드(CBC, CTR)의 데이터에는 이것이 필요합니다. 목록은 프로그램이 아는 것으로 쓰세요. 데이터와 함께 보관한 것으로는, 아무도 바꾸지 않았다는 것을 다른 무언가가 보장하지 않는 한 쓰지 마세요. 인증하는 모드이면 그래도 태그가 *Tag Length*가 말하는 길이로 있어야 합니다."
 
 #: docs/agility.md
 msgid "The parameters of the new data are the program's to say, or the key's own. They cannot be written in a recipe. What those of the program leave out, the server may take from the key's own: a rule that refuses what those say refuses it."
@@ -5259,7 +5151,7 @@ msgstr "선택 사항인 **서명된 정책**: 하나 이상의 공개 키를 �
 
 #: docs/agility.md
 msgid "**A source gives at most 1,024 policies**, of 16 MiB in all (from 1.6.0 on), and a server at most ten minutes to read them: past that, the policies cannot be had. Of what a server pushes under a name it does not give, nothing is kept if it can never be put in force (not signed, say). Of why a version was refused, 4,096 bytes are kept."
-msgstr ""
+msgstr "**원본은 정책을 최대 1,024개, 모두 합해 16 MiB까지 줍니다**(1.6.0부터). 서버의 정책을 읽는 데는 최대 10분입니다. 이를 넘으면 정책을 받을 수 없습니다. 서버가 자신이 주지 않는 이름으로 보낸 것은, 절대 적용할 수 없으면(예를 들어 서명되지 않음) 아무것도 보관하지 않습니다. 버전을 거부한 이유는 4,096바이트까지 보관합니다."
 
 #: docs/agility.md
 msgid "**When the policies cannot be had** (the folder or the server cannot be read, the folder holds none, two objects have one name, or the server says it found more objects than it gave; from a folder, also a policy whose file is gone or cannot be read, or that two files say), the store keeps the last valid ones in force, by default, or refuses every request until they are back (the guards that enforce; one that only warns reports it and sends). Either way it is reported, when it starts and when it ends: never \"no policy\" silently. With a central server it starts when the connection is lost and the first attempt to open it again fails: a server that only restarts fast is not reported. It ends when a later attempt works, or a refresh."
@@ -5803,7 +5695,7 @@ msgstr "**다른 키를 래핑하는 키의 알고리즘은 그 다른 키의 �
 
 #: docs/agility/policy-format.md
 msgid "A value that may be a secret (a *Password*, any bytes) is compared all the same, and what a rule says of it has `(hidden)` in its place. Bytes are written in hexadecimal, whole, with `0x` before them or not (`IV/Counter/Nonce`, `deny: 0x000000000000000000000000`); a Big Integer, as the *Public Exponent* of an RSA key registered in its parts, as a whole number (`deny: 3`) or in hexadecimal after `0x` (both from 1.6.0 on). A field that is a structure (*Cryptographic Parameters*) has no value to compare: write the rule on the field inside it."
-msgstr ""
+msgstr "시크릿일 수 있는 값(*Password*, 모든 바이트)도 똑같이 비교하지만, 규칙이 그 값에 대해 말할 때는 그 자리에 `(hidden)`이 나옵니다. 바이트는 16진수로 전체를 쓰며, 앞에 `0x`가 있어도 없어도 됩니다(`IV/Counter/Nonce`, `deny: 0x000000000000000000000000`). 부분으로 등록한 RSA 키의 *Public Exponent* 같은 Big Integer는 정수(`deny: 3`)나 `0x` 뒤의 16진수로 씁니다(둘 다 1.6.0부터). 구조체인 필드(*Cryptographic Parameters*)에는 비교할 값이 없습니다. 그 안의 필드에 규칙을 쓰세요."
 
 #: docs/agility/policy-format.md
 msgid "A *Name* (and a *Rotate Name*) is compared by its text in every version: it is a structure up to KMIP 2.1, whose text is its *Name Value* (*Rotate Name Value*), and a text in 3.0. In a request that makes a key pair (*Create Key Pair*, *Re-key Key Pair*), a rule whose `object_types` names only `Private Key` or only `Public Key` looks at the common attributes and that key's own, not the other key's."
@@ -5967,7 +5859,7 @@ msgstr "모든 규칙에 효과가 정확히 하나 있고, 이름이 같은 규
 
 #: docs/agility/policy-format.md
 msgid "its recipes times its rules are at most 65,536 (from 1.6.0 on), since each recipe is put through each rule. So are those of all the policies in force at once;"
-msgstr ""
+msgstr "레시피 수와 규칙 수의 곱은 최대 65,536입니다(1.6.0부터). 레시피마다 모든 규칙을 적용하기 때문입니다. 동시에 적용 중인 모든 정책의 것을 합해도 그렇습니다;"
 
 #: docs/agility/policy-format.md
 msgid "**every recipe passes the policy's own rules**: the request that makes it (the *Create* or *Create Key Pair*, with a name) is put through the policy as any request is, fills included, in each version of KMIP that has all its attributes, and a recipe its own rules would refuse makes the policy invalid. Rules that depend on the key's name (with `names`, on the field *Name*, or with *Name* in `when`) are left to the request itself, since the program names the key when it makes it. A recipe no version of KMIP can make is a mistake too."
@@ -5986,18 +5878,16 @@ msgid "The signature is over the exact bytes before that line, the last newline 
 msgstr "서명은 마지막 줄바꿈까지 포함해 그 줄 앞의 정확한 바이트에 대한 것입니다. 그 줄 뒤에는 자신의 줄 끝 외에 아무것도 올 수 없습니다. YAML 리더는 이 줄을 주석으로 보므로 서명된 정책도 여전히 유효한 정책이며, 파일이나 객체는 정책과 서명을 함께 담습니다. 서명을 포함한 파일 전체가 256 KiB에 들어가야 합니다. SLH-DSA 서명은 그중 최대 약 66 KiB를 차지합니다."
 
 #: docs/agility/policy-format.md
-#, fuzzy
-#| msgid "**An older version cannot come back.** A store that asks for signatures takes a new version only if its [`serial`](1) is higher than the serial of the version in force, so a version signed in the past, which an attacker who controls the folder or the server could put back, is refused. Raise `serial` with every version. The store remembers the serial in force while it runs. A program that starts again takes the signed version it finds, unless it keeps its serials in a file of its own (`remember_serials` in Rust; a version is put in force once its serial is written there, and while it cannot be, the policies count as unavailable): then it takes only the version it had, or a later one, and a policy it applied is not dropped because its file or its object is gone: the source counts as unavailable until it is given again, unless its last version taken was a deprecation. Off by default, since the library writes no file it was not asked for: a store that asks for signatures says at `warn` that it has none. Without it the [local floor](2) stays the defence of what must never be allowed. A deprecation is a version like any other: with the file, an older version cannot undo it after a restart either."
 msgid "**An older version cannot come back.** A store that asks for signatures takes a new version only if its [`serial`](1) is higher than the serial of the version in force, so a version signed in the past, which an attacker who controls the folder or the server could put back, is refused. Raise `serial` with every version. The store remembers the serial in force while it runs. A program that starts again takes the signed version it finds, unless it keeps its serials in a file of its own (`remember_serials` in Rust; a version is put in force once its serial is written there, and while it cannot be, the policies count as unavailable): then it takes only the version it had, or a later one, and a policy it applied is not dropped because its file or its object is gone: the source counts as unavailable until it is given again, unless its last version taken was a deprecation. Off by default, since the library writes no file it was not asked for: a store that asks for signatures says at `warn` that it has none. The processes of one program may share the file (from 1.6.0 on): each keeps the higher serials that the others wrote, and they take turns with a file beside it, of the same name and `.lock`. Two programs need two files, since each asks its source for every policy of its file. Without the file the [local floor](2) stays the defence of what must never be allowed. A deprecation is a version like any other: with the file, an older version cannot undo it after a restart either."
-msgstr "**이전 버전은 돌아올 수 없습니다.** 서명을 요구하는 저장소는 [`serial`](1)이 적용 중인 버전의 것보다 높을 때만 새 버전을 받아들이므로, 폴더나 서버를 통제하는 공격자가 되돌려 놓을 수 있는, 과거에 서명한 버전은 거부됩니다. 버전마다 `serial`을 올리세요. 저장소는 실행되는 동안 적용 중인 일련번호를 기억합니다. 다시 시작한 프로그램은 일련번호를 자체 파일에 보관하지 않으면 찾은 서명된 버전을 받아들입니다(Rust의 `remember_serials`. 버전은 일련번호를 거기에 쓴 뒤에 적용하며, 쓸 수 없는 동안 정책은 사용할 수 없는 것으로 봄). 보관하면 가지고 있던 버전이나 그보다 나중 것만 받아들이고, 적용했던 정책은 파일이나 객체가 없어졌다고 해서 버리지 않습니다. 마지막으로 받아들인 버전이 사용 중단이 아니었으면, 다시 받을 때까지 원본을 사용할 수 없는 것으로 봅니다. 라이브러리는 요청받지 않은 파일을 쓰지 않으므로 기본적으로 꺼져 있으며, 서명을 요구하는 저장소는 이것이 없다고 `warn`으로 말합니다. 이것이 없으면, 절대 허용해서는 안 되는 것에 대한 방어는 여전히 [로컬 floor](2)입니다. 사용 중단도 다른 것과 같은 버전입니다. 파일이 있으면 다시 시작한 뒤에도 이전 버전이 이를 되돌릴 수 없습니다."
+msgstr "**이전 버전은 돌아올 수 없습니다.** 서명을 요구하는 저장소는 [`serial`](1)이 적용 중인 버전의 것보다 높을 때만 새 버전을 받아들이므로, 폴더나 서버를 통제하는 공격자가 되돌려 놓을 수 있는, 과거에 서명한 버전은 거부됩니다. 버전마다 `serial`을 올리세요. 저장소는 실행되는 동안 적용 중인 일련번호를 기억합니다. 다시 시작한 프로그램은 일련번호를 자체 파일에 보관하지 않으면 찾은 서명된 버전을 받아들입니다(Rust의 `remember_serials`. 버전은 일련번호를 거기에 쓴 뒤에 적용하며, 쓸 수 없는 동안 정책은 사용할 수 없는 것으로 봄). 보관하면 가지고 있던 버전이나 그보다 나중 것만 받아들이고, 적용했던 정책은 파일이나 객체가 없어졌다고 해서 버리지 않습니다. 한 프로그램의 여러 프로세스는 파일을 함께 쓸 수 있습니다(1.6.0부터). 각각 다른 프로세스가 쓴 더 높은 일련번호를 유지하며, 옆에 있는 같은 이름에 `.lock`이 붙은 파일로 차례를 정합니다. 프로그램이 둘이면 파일도 두 개가 필요합니다. 각각 자기 파일에 있는 모든 정책을 자신의 원본에 요구하기 때문입니다. 마지막으로 받아들인 버전이 사용 중단이 아니었으면, 다시 받을 때까지 원본을 사용할 수 없는 것으로 봅니다. 라이브러리는 요청받지 않은 파일을 쓰지 않으므로 기본적으로 꺼져 있으며, 서명을 요구하는 저장소는 이것이 없다고 `warn`으로 말합니다. 파일이 없으면, 절대 허용해서는 안 되는 것에 대한 방어는 여전히 [로컬 floor](2)입니다. 사용 중단도 다른 것과 같은 버전입니다. 파일이 있으면 다시 시작한 뒤에도 이전 버전이 이를 되돌릴 수 없습니다."
 
 #: docs/agility/policy-format.md
 msgid "**The file has the highest serial of each key** (from 1.6.0 on), and only those of the keys trusted now count. So **if a signing key was stolen**, stop trusting it and sign the policies with another: whatever serials were signed with the old one, the versions of the new are taken, and no older version of the new than the last. The serials of the old key stay in the file, and count again if it is trusted again. The log says at `warn` that the highest serial does not count. A policy that only the old key signed is not dropped for that: give it signed with the new one, or a deprecation of it."
-msgstr ""
+msgstr "**파일에는 키마다 가장 높은 일련번호가 있으며**(1.6.0부터), 지금 신뢰하는 키의 것만 셉니다. 그러므로 **서명 키를 도난당했다면** 그 키를 더 이상 신뢰하지 말고 정책을 다른 키로 서명하세요. 이전 키로 어떤 일련번호에 서명했든 새 키의 버전은 받아들이고, 새 키의 버전 중 마지막보다 오래된 것은 받아들이지 않습니다. 이전 키의 일련번호는 파일에 남으며, 그 키를 다시 신뢰하면 다시 셉니다. 로그는 가장 높은 일련번호를 세지 않는다고 `warn`으로 말합니다. 이전 키만 서명한 정책이라고 해서 그 때문에 버리지는 않습니다. 새 키로 서명한 정책이나 그 사용 중단을 주세요."
 
 #: docs/agility/policy-format.md
 msgid "A file that a version before 1.6.0 wrote is read as it is. It does not say which key signed, so the serials in it count whatever the keys, also after the file is written again, which is when a version with a higher serial is taken. To forget them, after a key was stolen, delete the file once. In what 1.6.0 writes, each policy has what the versions before it read (`serial`, `content`, `deprecated`), with the highest of all, and `keys`: the same three for each key, named by the SHA-256 of its public key, which `openssl pkey -pubin -in signer.pub -outform DER | sha256sum` gives. What an earlier version wrote is there under an empty name."
-msgstr ""
+msgstr "1.6.0 이전 버전이 쓴 파일은 그대로 읽습니다. 그 파일은 어떤 키가 서명했는지 말하지 않으므로, 거기에 있는 일련번호는 키와 관계없이 셉니다. 더 높은 일련번호의 버전을 받아들여 파일을 다시 쓴 뒤에도 그렇습니다. 키를 도난당한 뒤에 그 일련번호를 잊게 하려면 파일을 한 번 삭제하세요. 1.6.0이 쓰는 것에는 정책마다 이전 버전들이 읽던 것(`serial`, `content`, `deprecated`)이 모든 키 중 가장 높은 것으로 있고, `keys`에 키마다 같은 세 가지가 있습니다. 키의 이름은 공개 키의 SHA-256이며, `openssl pkey -pubin -in signer.pub -outform DER | sha256sum`이 이를 줍니다. 이전 버전이 쓴 것은 빈 이름 아래에 있습니다."
 
 #: docs/agility/policy-format.md
 msgid "**The key** is any key OpenSSL verifies with ([decision 0037](1)):"
@@ -7648,10 +7538,8 @@ msgid "A version of a policy the store was not given at its last read may be new
 msgstr "저장소가 마지막으로 읽을 때 받지 않은 정책의 버전은 새것일 수도, 거두어들인 정책의 늦게 온 버전일 수도 있습니다. 저장소는 이를 알기 위해 집합을 다시 읽습니다. 읽을 수 없으면 *General Failure*로 응답하고 적용하지 않습니다. 서버의 다음 메시지에서, 늦어도 `--ping` 한 번 뒤에 집합을 다시 읽고 받은 것을 적용합니다."
 
 #: docs/agility/central-server.md
-#, fuzzy
-#| msgid "The server also answers batches as KMIP says: a *Get* or *Get Attributes* without an identifier reads what the *Locate* before it found (the *ID Placeholder*), and a failure stops the batch unless the client asked to go on. A batch that asks to be undone (*Undo*) is refused whole, with *Feature Not Supported*. A version replaced lately is still read by *Get* and *Get Attributes* (the last two of each policy), so a store that located it just before reads it whole; *Locate* finds only the version in force. A response is not larger than the *Maximum Response Size* of the request, nor than the largest message the server takes: *Response Too Large*."
 msgid "The server also answers batches as KMIP says: a *Get* or *Get Attributes* without an identifier reads what the *Locate* before it found (the *ID Placeholder*), and a failure stops the batch unless the client asked to go on. A batch that asks to be undone (*Undo*) is refused whole, with *Feature Not Supported*. A version replaced lately is still read by *Get* and *Get Attributes* (the last two of each policy), so a store that located it just before reads it whole; *Locate* finds only the version in force. A response is not larger than the *Maximum Response Size* of the request, nor than the largest message the server takes: *Response Too Large*. The answers are counted as they are made, and the batch stops where they are too much."
-msgstr "서버는 배치에도 KMIP에 있는 대로 응답합니다. 식별자 없는 *Get*이나 *Get Attributes*는 앞의 *Locate*가 찾은 것(*ID Placeholder*)을 읽고, 클라이언트가 계속하라고 요청하지 않았으면 실패가 배치를 멈춥니다. 되돌리기(*Undo*)를 요청하는 배치는 *Feature Not Supported*로 전체를 거부합니다. 최근에 대체된 버전은 *Get*과 *Get Attributes*로 여전히 읽을 수 있으므로(정책마다 마지막 두 개), 바로 전에 찾은 저장소는 이를 온전히 읽습니다. *Locate*는 적용 중인 버전만 찾습니다. 응답은 요청의 *Maximum Response Size*보다도, 서버가 받는 가장 큰 메시지보다도 크지 않습니다: *Response Too Large*."
+msgstr "서버는 배치에도 KMIP에 있는 대로 응답합니다. 식별자 없는 *Get*이나 *Get Attributes*는 앞의 *Locate*가 찾은 것(*ID Placeholder*)을 읽고, 클라이언트가 계속하라고 요청하지 않았으면 실패가 배치를 멈춥니다. 되돌리기(*Undo*)를 요청하는 배치는 *Feature Not Supported*로 전체를 거부합니다. 최근에 대체된 버전은 *Get*과 *Get Attributes*로 여전히 읽을 수 있으므로(정책마다 마지막 두 개), 바로 전에 찾은 저장소는 이를 온전히 읽습니다. *Locate*는 적용 중인 버전만 찾습니다. 응답은 요청의 *Maximum Response Size*보다도, 서버가 받는 가장 큰 메시지보다도 크지 않습니다: *Response Too Large*. 응답의 크기는 만들면서 세며, 너무 커지는 곳에서 배치가 멈춥니다."
 
 #: docs/agility/central-server.md
 msgid "The periodic refresh of the store stays on, if it was asked for, and is the same KMIP on the first connection: a version missed while the second connection was down is read then. The connection is TTLV over TLS: the HTTPS transport has no connection to hand over."
@@ -7667,7 +7555,7 @@ msgstr "(1.0.0부터. 저장소의 복제본에서는 다음을 실행합니다:
 
 #: docs/agility/central-server.md
 msgid "[`kmipkit policy server`](1) of the command line runs the same server, with the same words after it, from 1.6.0 on."
-msgstr ""
+msgstr "1.6.0부터 명령줄의 [`kmipkit policy server`](1)는 뒤에 같은 단어를 받아 같은 서버를 실행합니다."
 
 #: docs/agility/central-server.md
 msgid "The policies: every `*.yaml` and `*.yml` file, each the policy its `name:` says; read again every `--every`. And `clients.yaml`, the assignments"
@@ -7691,11 +7579,11 @@ msgstr "PEM으로 된 그 개인 키"
 
 #: docs/agility/central-server.md
 msgid "The authorities the programs' certificates must be signed by, in PEM. A file with a revocation list in it is an error (from 1.6.0 on): that goes in `--crl-file`"
-msgstr ""
+msgstr "프로그램의 인증서에 서명해야 하는 인증 기관, PEM. 그 안에 폐기 목록이 있는 파일은 오류임(1.6.0부터): 폐기 목록은 `--crl-file`에 지정함"
 
 #: docs/agility/central-server.md
 msgid "The revocation lists (CRL) of those authorities, in PEM: a program whose certificate, or one of its chain, is in them is not let in. The file is read again for each connection, and **while it cannot be used, or a list in it has ended, no program is let in**. A connection already open goes on. From 1.6.0 on"
-msgstr ""
+msgstr "그 인증 기관들의 폐기 목록(CRL), PEM: 인증서나 그 체인의 인증서가 목록에 있는 프로그램은 들어올 수 없음. 파일은 연결마다 다시 읽으며, **파일을 사용할 수 없거나 그 안의 목록이 만료된 동안에는 어떤 프로그램도 들어올 수 없음**. 이미 열린 연결은 계속됨. 1.6.0부터"
 
 #: docs/agility/central-server.md
 msgid "Where to listen"
@@ -7747,15 +7635,15 @@ msgstr "동시에 열어 두는 연결의 수. 이를 넘으면 새 연결은 �
 
 #: docs/agility/central-server.md
 msgid "How many of them of one client: past it, a new one is closed, with a line in the log. A client is a Common Name, so the copies of a program that share a certificate are one: give more for more than some 200 copies. From 1.6.0 on"
-msgstr ""
+msgstr "그중 한 클라이언트의 연결 수: 이를 넘는 새 연결은 닫고 로그에 한 줄을 남김. 클라이언트는 Common Name 하나이므로, 인증서를 함께 쓰는 프로그램의 여러 사본은 하나임. 사본이 약 200개를 넘으면 더 큰 수를 지정하세요. 1.6.0부터"
 
 #: docs/agility/central-server.md
 msgid "The largest answer of a program to a [check](1) that is read. Anything else that a program sends has 64 KiB at most, whatever this says. Past it, the connection is closed. From 1.6.0 on"
-msgstr ""
+msgstr "[확인](1)에 대한 프로그램의 응답 중 읽을 수 있는 가장 큰 크기. 프로그램이 보내는 다른 모든 것은 이 값과 관계없이 최대 64 KiB임. 이를 넘으면 연결을 닫음. 1.6.0부터"
 
 #: docs/agility/central-server.md
 msgid "2097152 (2 MiB)"
-msgstr ""
+msgstr "2097152(2 MiB)"
 
 #: docs/agility/central-server.md
 msgid "Publish only policies signed by this key; can be given more than once"
@@ -7782,10 +7670,8 @@ msgid "0 if all is valid, 1 if not"
 msgstr "모두 유효하면 0, 아니면 1"
 
 #: docs/agility/central-server.md
-#, fuzzy
-#| msgid "Writes a new version of the file whose `name:` is the policy: `serial` raised by one (refused at the largest serial there is), `deprecated: true` added; its rules and recipes stay. A signed file is signed again with `--sign-with`, which it then needs: the key that signed it, since what the file says is checked against its signature first. With `--sign-with`, a file not signed by that key, or changed since, is refused: read it, and sign it yourself if it is right. Written whole; the server in force sees it at its next read"
 msgid "Writes a new version of the file whose `name:` is the policy: `serial` raised by one (refused at the largest serial there is), `deprecated: true` added; its rules and recipes stay. A signed file is signed again with `--sign-with`, which it then needs: the key that signed it, since what the file says is checked against its signature first. With `--sign-with`, a file not signed by that key, or changed since, is refused: read it, and sign it yourself if it is right. So is a version older than the one published last, as the journal in `--state` says (`<folder>/.state` by default, if there is one): signed again, it would come after it. Written whole, and the serial it has now is said; the server in force sees it at its next read"
-msgstr "`name:`이 그 정책인 파일의 새 버전을 씀: `serial`을 하나 올리고(가능한 가장 큰 일련번호이면 거부함) `deprecated: true`를 추가함. 규칙과 레시피는 남음. 서명된 파일은 `--sign-with`로 다시 서명하며 이때 이것이 필요함. 먼저 파일이 말하는 것을 그 서명으로 확인하므로 서명한 바로 그 키여야 함. `--sign-with`가 있으면, 그 키로 서명하지 않았거나 그 뒤에 바뀐 파일은 거부함. 파일을 읽어 보고 올바르면 직접 서명하세요. 온전히 쓰며, 실행 중인 서버는 다음에 읽을 때 봄"
+msgstr "`name:`이 그 정책인 파일의 새 버전을 씀: `serial`을 하나 올리고(가능한 가장 큰 일련번호이면 거부함) `deprecated: true`를 추가함. 규칙과 레시피는 남음. 서명된 파일은 `--sign-with`로 다시 서명하며 이때 이것이 필요함. 먼저 파일이 말하는 것을 그 서명으로 확인하므로 서명한 바로 그 키여야 함. `--sign-with`가 있으면, 그 키로 서명하지 않았거나 그 뒤에 바뀐 파일은 거부함. 파일을 읽어 보고 올바르면 직접 서명하세요. `--state`의 저널(기본값은 `<folder>/.state`, 있으면)에 마지막으로 게시했다고 적힌 것보다 오래된 버전도 거부함: 다시 서명하면 그 뒤에 오는 버전이 되기 때문임. 온전히 쓰고 새 일련번호를 말하며, 실행 중인 서버는 다음에 읽을 때 봄"
 
 #: docs/agility/central-server.md
 msgid "0, or 2 with why"
@@ -7800,10 +7686,8 @@ msgid "Shows what the running server knows (its `status.json`): each policy, eac
 msgstr "실행 중인 서버가 아는 것(`status.json`)을 보여 줌: 정책마다, 프로그램마다와 받은 정책마다의 상태, 그리고 잘못된 것"
 
 #: docs/agility/central-server.md
-#, fuzzy
-#| msgid "1 if a version or a program was refused, or something is wrong: ready for an alarm"
 msgid "1 if a version or a program was refused, something is wrong, or the server has not written it for 60 seconds, since it does not run or cannot write there: ready for an alarm"
-msgstr "버전이나 프로그램이 거부되었거나 무언가 잘못되었으면 1. 바로 경보에 쓸 수 있음"
+msgstr "버전이나 프로그램이 거부되었거나 무언가 잘못되었거나, 서버가 실행 중이 아니거나 거기에 쓸 수 없어서 60초 동안 쓰지 않았으면 1. 바로 경보에 쓸 수 있음"
 
 #: docs/agility/central-server.md
 msgid "Has the running server ask the programs whose Common Name matches the pattern (`*` for any text) whether their KMSs can make the keys of the policy ([below](1)). `--wait` is how long to wait for them: 30 seconds by default, an hour at most"
@@ -7823,7 +7707,7 @@ msgstr "프로그램은 정책마다 다음 중 하나입니다: `applied`(게�
 
 #: docs/agility/central-server.md
 msgid "The server writes `status.json` every 10 seconds, also with nothing new to say, and when it did is in it (`written`, from 1.6.0 on). Over 60 seconds old, `status` says so among the problems and ends with 1. Read on another machine, the two clocks must agree. Of a server before 1.6.0, which does not say when, whether it still runs is not known."
-msgstr ""
+msgstr "서버는 새로 말할 것이 없어도 10초마다 `status.json`을 쓰며, 언제 썼는지가 그 안에 있습니다(`written`, 1.6.0부터). 60초가 넘으면 `status`가 문제 목록에서 그렇다고 말하고 1로 끝납니다. 다른 컴퓨터에서 읽는다면 두 시계가 맞아야 합니다. 언제 썼는지 말하지 않는 1.6.0 이전 서버는 아직 실행 중인지 알 수 없습니다."
 
 #: docs/agility/central-server.md
 msgid "A signed policy taken from a program while it is not connected is kept there, and the program says so (`on_change`), but `status.json` does not: the server only asks for a policy back on a connection where it sent it."
@@ -7898,10 +7782,8 @@ msgid "The command asks the server"
 msgstr "명령이 서버에 요청합니다"
 
 #: docs/agility/central-server.md
-#, fuzzy
-#| msgid "A file in `checks/`, in the state folder: the server takes no orders over the network. The answers come back in another, and both are removed"
 msgid "A file in `checks/`, in the state folder: the server takes no orders over the network. The answers come back in another, and both are removed. Eight are asked at once: the others wait for one to end, and give up after their own `--wait`"
-msgstr "상태 폴더에 있는 `checks/`의 파일: 서버는 네트워크로 명령을 받지 않음. 답은 다른 파일로 돌아오며, 둘 다 제거함"
+msgstr "상태 폴더에 있는 `checks/`의 파일: 서버는 네트워크로 명령을 받지 않음. 답은 다른 파일로 돌아오며, 둘 다 제거함. 동시에 여덟 개까지 물음: 나머지는 하나가 끝나기를 기다리며, 자신의 `--wait`가 지나면 포기함"
 
 #: docs/agility/central-server.md
 msgid "The server asks each program"
@@ -7964,10 +7846,8 @@ msgid "**A file removed** takes nothing away: while the assignments name it, its
 msgstr "**제거된 파일**은 아무것도 거두어들이지 않습니다. 할당에 그 이름이 있는 동안 마지막 버전이 계속 게시되며, 할당에 여전히 그 이름을 쓸 수 있습니다. 프로그램에서 정책을 거두어들이려면 사용 중단 예정으로 표시하거나(`deprecated: true`인 새 버전을 쓰는 `deprecate`) 프로그램의 줄에서 빼세요. 삭제되는 것은 없습니다. `restore`로 되돌립니다."
 
 #: docs/agility/central-server.md
-#, fuzzy
-#| msgid "**The serial never goes down**: a version whose `serial` is below that of the version published last (with `--trusted`, also the same) is not published: an old file put back by mistake. The server remembers the last across restarts, from its journal."
 msgid "**The serial never goes down**: a version whose `serial` is below that of the version published last (with `--trusted`, also the same) is not published: an old file put back by mistake. The server remembers the last across restarts, from its journal. With `--trusted`, from 1.6.0 on, only the versions signed with a key trusted now count, as in the [file of serials](1) of a program: once a key is trusted no more, its serials do not stop the versions signed with another, and they count again if it is trusted again."
-msgstr "**일련번호는 절대 내려가지 않습니다.** 마지막으로 게시한 버전보다 `serial`이 낮은(`--trusted`가 있으면 같은 것도) 버전은 게시하지 않습니다. 실수로 되돌려 놓은 이전 파일입니다. 서버는 저널로, 다시 시작해도 마지막 것을 기억합니다."
+msgstr "**일련번호는 절대 내려가지 않습니다.** 마지막으로 게시한 버전보다 `serial`이 낮은(`--trusted`가 있으면 같은 것도) 버전은 게시하지 않습니다. 실수로 되돌려 놓은 이전 파일입니다. 서버는 저널로, 다시 시작해도 마지막 것을 기억합니다. 1.6.0부터 `--trusted`가 있으면 프로그램의 [일련번호 파일](1)에서처럼 지금 신뢰하는 키로 서명한 버전만 셉니다. 키를 더 이상 신뢰하지 않으면 그 일련번호는 다른 키로 서명한 버전을 막지 않으며, 다시 신뢰하면 다시 셉니다."
 
 #: docs/agility/central-server.md
 msgid "**A restart takes nothing away either**: if, when it starts, the file of a policy is wrong, older, gone while the assignments name it, or one of two with its name, the version published last is published again from the history, and the log says so. A journal whose last line was cut short (the server stopped while writing it) loses that line, with a warning."
@@ -7999,23 +7879,19 @@ msgstr "거기에 쓸 수 없는 버전은 **게시하지 않습니다**. 마지
 
 #: docs/agility/central-server.md
 msgid "**`journal.jsonl`**: a line for each version published: when, the policy, the version, its serial, whether it is a deprecation, the file it came from and, from 1.6.0 on, the key that signed it (`key`, the SHA-256 of the public key). The server reads it at start to know the last serial of each policy. A line that a version before 1.6.0 wrote has no `key` and counts whatever the keys: it is read as it is, and never written again. If a signing key was stolen and those lines have its serials, move the journal away once, with the server stopped: it begins another with the versions there are."
-msgstr ""
+msgstr "**`journal.jsonl`**: 게시한 버전마다 한 줄. 언제, 정책, 버전, 일련번호, 사용 중단인지, 어느 파일에서 왔는지, 그리고 1.6.0부터는 서명한 키(`key`, 공개 키의 SHA-256). 서버는 시작할 때 이를 읽어 정책마다 마지막 일련번호를 압니다. 1.6.0 이전 버전이 쓴 줄에는 `key`가 없으며 키와 관계없이 셉니다. 그대로 읽고 절대 다시 쓰지 않습니다. 서명 키를 도난당했고 그 줄들에 그 키의 일련번호가 있으면, 서버를 멈춘 상태에서 저널을 한 번 다른 곳으로 옮기세요. 서버는 지금 있는 버전들로 새 저널을 시작합니다."
 
 #: docs/agility/central-server.md
-#, fuzzy
-#| msgid "**`status.json`**: what the server knows now (below), rewritten whole within a second of each change. On Windows it cannot be while another program has it open: read it and close it."
 msgid "**`status.json`**: what the server knows now (below), rewritten whole within a second of each change, and every 10 seconds without one. On Windows it cannot be while another program has it open: read it and close it."
-msgstr "**`status.json`**: 서버가 지금 아는 것(아래 참고). 바뀔 때마다 1초 안에 전체를 다시 씁니다. Windows에서는 다른 프로그램이 열어 둔 동안 쓸 수 없으므로 읽고 나서 닫으세요."
+msgstr "**`status.json`**: 서버가 지금 아는 것(아래 참고). 바뀔 때마다 1초 안에, 바뀌지 않으면 10초마다 전체를 다시 씁니다. Windows에서는 다른 프로그램이 열어 둔 동안 쓸 수 없으므로 읽고 나서 닫으세요."
 
 #: docs/agility/central-server.md
-#, fuzzy
-#| msgid "**`checks/`**: the questions of the command `check` and their answers, for as long as they last. A question (`*.question.json`) that cannot be read is removed with a line in the log; any other file left there for two hours is removed too."
 msgid "**`checks/`**: the questions of the command `check` and their answers, for as long as they last. A question (`*.question.json`) that cannot be read is removed with a line in the log, and a question or an answer left there for two hours is removed too. No other file is touched, and nothing is read or removed if `checks` is a link and not a folder."
-msgstr "**`checks/`**: `check` 명령의 질문과 그 답. 진행되는 동안만 있습니다. 읽을 수 없는 질문(`*.question.json`)은 로그에 한 줄을 남기고 제거합니다. 거기에 두 시간 동안 남은 다른 파일도 제거합니다."
+msgstr "**`checks/`**: `check` 명령의 질문과 그 답. 진행되는 동안만 있습니다. 읽을 수 없는 질문(`*.question.json`)은 로그에 한 줄을 남기고 제거합니다. 거기에 두 시간 동안 남은 질문이나 답도 제거합니다. 다른 파일은 건드리지 않으며, `checks`가 폴더가 아니라 링크이면 아무것도 읽거나 제거하지 않습니다."
 
 #: docs/agility/central-server.md
 msgid "**With signed policies (`--trusted`), keep the state folder out of the folder of the policies.** The journal tells an older version, signed in its day, from the one published last, so only the server should be able to write it. Its default place is in the folder of the policies: give `--state` another that nobody else writes in. The server starts all the same, and says it in its log; and so it does when the journal has nothing in it, and the serials there are now are taken as the last."
-msgstr ""
+msgstr "**서명된 정책을 쓴다면(`--trusted`) 상태 폴더를 정책 폴더 밖에 두세요.** 저널은 과거에 서명한 이전 버전을 마지막으로 게시한 버전과 구별하므로, 서버만 저널에 쓸 수 있는 것이 좋습니다. 기본 위치는 정책 폴더 안입니다. `--state`에 다른 누구도 쓰지 않는 곳을 지정하세요. 그렇게 하지 않아도 서버는 시작하며 로그에 이를 말합니다. 저널에 아무것도 없을 때도 마찬가지이며, 이때는 지금 있는 일련번호를 마지막 것으로 봅니다."
 
 #: docs/agility/central-server.md
 msgid "A version is **in force** if it is the last of its policy and not deprecated, **deprecated** if it is the last and says so, and **replaced** otherwise: all three are read off the journal."
@@ -8026,14 +7902,12 @@ msgid "What the server knows of each program"
 msgstr "서버가 프로그램마다 아는 것"
 
 #: docs/agility/central-server.md
-#, fuzzy
-#| msgid "For each connection: who opened it (the subject of its certificate), from where, whether it is open, whether it listens, the policies its line of `clients.yaml` gives it (none, if no line matches: it was refused), and, for each policy, the version last sent and the answer: in force, refused and why, kept, or not delivered because the connection ended. `clients()` gives all of it, in every language. `status` and `status.json` have the programs that listen or were refused: who each is, whether it is connected and since when, the line of `clients.yaml` that decides for it, and where it stands with each policy; not from where it connects. The last 256 connections that ended are kept too."
 msgid "For each connection: who opened it (the subject of its certificate), from where, whether it is open, whether it listens, the policies its line of `clients.yaml` gives it (none, if no line matches: it was refused), and, for each policy, the version last sent and the answer: in force, refused and why, kept, or not delivered because the connection ended. `clients()` gives all of it, in every language. `status` and `status.json` have the programs that listen or were refused: who each is, whether it is connected and since when, the line of `clients.yaml` that decides for it, and where it stands with each policy; not from where it connects. The reports of 256 connections that ended are kept too. Past them, the first to go are those of connections that never listened, then those of programs that listened again after; what a program that is gone said last goes the last."
-msgstr "연결마다: 누가 열었는지(인증서의 주체), 어디에서인지, 열려 있는지, 수신하는지, `clients.yaml`의 해당 줄이 주는 정책(맞는 줄이 없으면 없음: 거부됨), 그리고 정책마다 마지막으로 보낸 버전과 응답: 적용 중, 거부됨과 이유, 유지됨, 또는 연결이 끝나 전달되지 않음. `clients()`는 모든 언어에서 이를 전부 줍니다. `status`와 `status.json`에는 수신하거나 거부된 프로그램이 있습니다: 각각 누구인지, 연결되어 있는지와 언제부터인지, 이를 정하는 `clients.yaml`의 줄, 정책마다의 상태. 어디에서 연결하는지는 없습니다. 끝난 마지막 연결 256개도 보관합니다."
+msgstr "연결마다: 누가 열었는지(인증서의 주체), 어디에서인지, 열려 있는지, 수신하는지, `clients.yaml`의 해당 줄이 주는 정책(맞는 줄이 없으면 없음: 거부됨), 그리고 정책마다 마지막으로 보낸 버전과 응답: 적용 중, 거부됨과 이유, 유지됨, 또는 연결이 끝나 전달되지 않음. `clients()`는 모든 언어에서 이를 전부 줍니다. `status`와 `status.json`에는 수신하거나 거부된 프로그램이 있습니다: 각각 누구인지, 연결되어 있는지와 언제부터인지, 이를 정하는 `clients.yaml`의 줄, 정책마다의 상태. 어디에서 연결하는지는 없습니다. 끝난 연결 256개의 보고도 보관합니다. 이를 넘으면 수신한 적 없는 연결의 것부터, 그다음은 나중에 다시 수신한 프로그램의 것부터 버립니다. 없어진 프로그램이 마지막으로 말한 것은 가장 나중에 버립니다."
 
 #: docs/agility/central-server.md
 msgid "Who a program is and why it refused a version are its own words, not the server's. The commands show them with their control characters escaped; a program of yours that shows what `clients()` or `status.json` give does the same."
-msgstr ""
+msgstr "프로그램이 누구인지, 왜 버전을 거부했는지는 서버가 아니라 프로그램 자신의 말입니다. 명령들은 제어 문자를 이스케이프해서 보여 줍니다. `clients()`나 `status.json`이 주는 것을 보여 주는 프로그램도 그렇게 해야 합니다."
 
 #: docs/agility/central-server.md
 msgid "A program reads its policies from the server with `Source::central(connect)` instead of `Source::kmip(connect, names)`, where `connect` opens a connection to the server ([in Rust](1)). Two connections, both opened by the program, so that firewalls and NAT are no obstacle."
@@ -8068,22 +7942,20 @@ msgid "**A program sees only the policies its line gives it**: it cannot list or
 msgstr "**프로그램은 해당 줄이 주는 정책만 봅니다.** 나머지를 나열하거나 읽을 수 없습니다. 프로그램이 누구인지는 인증서의 Common Name이므로, 인증서에 서명하는 쪽이 누가 누구인지 정합니다. 정책 서버의 프로그램에는 KMS의 것이 아닌 전용 인증 기관을 사용하세요. 프로그램은 마음대로 응답할 수 있으며, 그 응답은 인증서의 주체 아래에 보관합니다."
 
 #: docs/agility/central-server.md
-#, fuzzy
-#| msgid "**A check tells the server what KMSs a program uses**: the name it gave each, the product and the version, or the kind of failure if it could not be asked: never the text of the error, which may have paths and addresses of the program. Only those it registered with `check_with`, and a program that registers none tells nothing. Whoever can write in the state folder can ask. A program's answer is not trusted: at most 1 MiB of it is read, and it is shown with its control characters escaped."
 msgid "**A check tells the server what KMSs a program uses**: the name it gave each, the product and the version, or the kind of failure if it could not be asked: never the text of the error, which may have paths and addresses of the program. Only those it registered with `check_with`, and a program that registers none tells nothing. Whoever can write in the state folder can ask. A program's answer is not trusted: at most 1 MiB of it is read, with 1024 connections and 1024 recipes in each; why it refuses the question is cut at 500 characters; the answers of all the programs to a check are 16 MiB at most; and they are shown with their control characters escaped."
-msgstr "**확인은 프로그램이 어떤 KMS를 사용하는지 서버에 알려 줍니다**: 각각에 붙인 이름, 제품과 버전, 또는 물을 수 없었으면 실패의 종류. 프로그램의 경로와 주소가 있을 수 있는 오류의 텍스트는 절대 알리지 않습니다. `check_with`로 등록한 것만이며, 하나도 등록하지 않은 프로그램은 아무것도 알리지 않습니다. 상태 폴더에 쓸 수 있는 쪽은 물을 수 있습니다. 프로그램의 응답은 신뢰하지 않습니다. 최대 1 MiB까지 읽고, 제어 문자를 이스케이프해서 보여 줍니다."
+msgstr "**확인은 프로그램이 어떤 KMS를 사용하는지 서버에 알려 줍니다**: 각각에 붙인 이름, 제품과 버전, 또는 물을 수 없었으면 실패의 종류. 프로그램의 경로와 주소가 있을 수 있는 오류의 텍스트는 절대 알리지 않습니다. `check_with`로 등록한 것만이며, 하나도 등록하지 않은 프로그램은 아무것도 알리지 않습니다. 상태 폴더에 쓸 수 있는 쪽은 물을 수 있습니다. 프로그램의 응답은 신뢰하지 않습니다. 최대 1 MiB, 연결 1024개, 연결마다 레시피 1024개까지 읽습니다. 질문을 거부한 이유는 500자에서 자릅니다. 확인 하나에 대한 모든 프로그램의 응답은 합해서 최대 16 MiB입니다. 응답은 제어 문자를 이스케이프해서 보여 줍니다."
 
 #: docs/agility/central-server.md
 msgid "**What one client can take of the server has a limit**: 256 connections with one Common Name (`--max-connections-per-client`), and 32 of all those without a line in `clients.yaml`, together. A message has 64 KiB at most, and of a client without a line 4 KiB; the answer to a check, 2 MiB (`--max-message-size`) and 16,384 items. Large messages are read a few at a time, over all the connections."
-msgstr ""
+msgstr "**한 클라이언트가 서버에서 차지할 수 있는 것에는 한도가 있습니다**: Common Name 하나로 연결 256개(`--max-connections-per-client`), 그리고 `clients.yaml`에 줄이 없는 모든 클라이언트를 합해 32개입니다. 메시지는 최대 64 KiB이고, 줄이 없는 클라이언트의 것은 4 KiB입니다. 확인에 대한 응답은 2 MiB(`--max-message-size`)와 항목 16,384개까지입니다. 큰 메시지는 모든 연결을 통틀어 한 번에 몇 개씩만 읽습니다."
 
 #: docs/agility/central-server.md
 msgid "**So has what it keeps** (from 1.6.0 on): it reads 256 MiB of its journal at most, and the command `status` 64 MiB of `status.json`; 8 [checks](1) are under way at once; a problem in its status is cut at 4,096 characters, and a line of the log of `kmipkit-agility-server` at 8,192."
-msgstr ""
+msgstr "**서버가 보관하는 것에도 한도가 있습니다**(1.6.0부터): 저널은 최대 256 MiB, `status` 명령은 `status.json`을 최대 64 MiB 읽습니다. 동시에 진행하는 [확인](1)은 8개입니다. 상태의 문제 하나는 4,096자에서, `kmipkit-agility-server`의 로그 한 줄은 8,192자에서 자릅니다."
 
 #: docs/agility/central-server.md
 msgid "**A connection ends with the certificate** of the program that opened it, as a new one would be refused."
-msgstr ""
+msgstr "**연결은 이를 연 프로그램의 인증서가 만료되면 끝납니다.** 그때는 새 연결도 거부될 것이기 때문입니다."
 
 #: docs/agility/central-server.md
 msgid "**A connection that says nothing is closed**: within 5 seconds if its TLS handshake has not ended (`--handshake-timeout`, all told, however its bytes are spread), within 10 if it has and sends no request (`--timeout`), within 120 if it has begun one and its bytes trickle (`--message-timeout`), and when it does not answer the server's question if it listens. At most 64 handshakes are made at once, 8 from one address (of IPv6, one network of 64 bits); a connection past those is closed at once. Many addresses can still take them all for 5 seconds at a time: keep the port behind a firewall where others than the programs can reach it."
@@ -8094,10 +7966,8 @@ msgid "A policy in the client is a guard rail for the program, not a security bo
 msgstr "클라이언트에 있는 정책은 프로그램을 위한 안전 난간이지 보안 경계가 아닙니다([정책이 아닌 것](1))."
 
 #: docs/agility/central-server.md
-#, fuzzy
-#| msgid "It is small on purpose: one thread and one TLS connection per program that listens, plus one per program that reads, closed when left idle. It suits hundreds or a few thousands of programs, not a hundred thousand. Past `--max-connections`, new connections wait; the system's limit of open files must allow them (on Linux and macOS, `ulimit -n`: 1024 by default on many systems, about 500 programs). After an error accepting (out of open files, say), the server pauses, up to a second, and logs it once. Each server reads its own folder: two servers behind one name need the same folder, copied or shared, and a program listens to one of them at a time."
 msgid "It is small on purpose: one thread and one TLS connection per program that listens, plus one per program that reads, closed when left idle. It suits hundreds or a few thousands of programs, not a hundred thousand. The copies of a program that share a certificate share its 256 connections (`--max-connections-per-client`): each keeps one open, and another while it reads. Past `--max-connections`, new connections wait; the system's limit of open files must allow them (on Linux and macOS, `ulimit -n`: 1024 by default on many systems, about 500 programs). While the system has no file for another connection the server waits, and logs it once. Each server reads its own folder: two servers behind one name need the same folder, copied or shared, and a program listens to one of them at a time."
-msgstr "일부러 작게 만들었습니다: 수신하는 프로그램마다 스레드 하나와 TLS 연결 하나, 그리고 읽는 프로그램마다 하나씩 더. 읽는 연결은 유휴 상태가 되면 닫습니다. 프로그램 수백에서 수천 개에 맞고 십만 개에는 맞지 않습니다. `--max-connections`를 넘으면 새 연결은 기다립니다. 시스템의 열린 파일 한도가 이를 허용해야 합니다(Linux와 macOS에서 `ulimit -n`: 많은 시스템에서 기본값이 1024이며 프로그램 약 500개). 연결을 수락하다가 오류가 나면(예를 들어 열린 파일이 부족함) 서버는 최대 1초 동안 멈추고 한 번 로그에 남깁니다. 서버마다 자체 폴더를 읽습니다. 이름 하나 뒤에 있는 서버 두 개에는 복사하거나 공유한 같은 폴더가 필요하며, 프로그램은 한 번에 하나를 수신합니다."
+msgstr "일부러 작게 만들었습니다: 수신하는 프로그램마다 스레드 하나와 TLS 연결 하나, 그리고 읽는 프로그램마다 하나씩 더. 읽는 연결은 유휴 상태가 되면 닫습니다. 프로그램 수백에서 수천 개에 맞고 십만 개에는 맞지 않습니다. 인증서를 함께 쓰는 프로그램의 여러 사본은 그 연결 256개(`--max-connections-per-client`)를 나눠 씁니다. 각각 연결 하나를 열어 두고, 읽는 동안 하나를 더 엽니다. `--max-connections`를 넘으면 새 연결은 기다립니다. 시스템의 열린 파일 한도가 이를 허용해야 합니다(Linux와 macOS에서 `ulimit -n`: 많은 시스템에서 기본값이 1024이며 프로그램 약 500개). 시스템에 다른 연결을 위한 파일이 없는 동안 서버는 기다리며 한 번 로그에 남깁니다. 서버마다 자체 폴더를 읽습니다. 이름 하나 뒤에 있는 서버 두 개에는 복사하거나 공유한 같은 폴더가 필요하며, 프로그램은 한 번에 하나를 수신합니다."
 
 #: docs/agility/clients-format.md
 msgid "Who is given which policy: `clients.yaml`"

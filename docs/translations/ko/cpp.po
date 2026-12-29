@@ -2486,10 +2486,8 @@ msgid "The library answers *Query* and *Discover Versions* by itself. `on_query`
 msgstr "*Query*와 *Discover Versions*에는 라이브러리가 스스로 응답합니다. `on_query`를 설정하면 그 응답을 받아 원하는 것을 바꿉니다. `on_message`는 다른 함수가 호출되기 전에 메시지마다 KMIP 버전을 통지받습니다:"
 
 #: docs/cpp/server-requests.md
-#, fuzzy
-#| msgid "What a function throws, other than a `Refusal`, refuses the request with *General Failure* and a fixed message, `the client failed to handle the request`: the text of the exception may say what only this side should know. It goes to [the logs](1) instead, if they are on: a line at `LogLevel::Error`, with the target `kmipkit`, that says `a handler failed; the request is refused` and the exception's `what()`. `on_message` has nothing to refuse: what it throws is only logged."
 msgid "What a function throws, other than a `Refusal`, refuses the request with *General Failure* and a fixed message, `the client failed to handle the request`: the text of the exception may say what only this side should know. It goes to [the logs](1) instead, if they are on: a line at `LogLevel::Error`, with the target `kmipkit`, that says `a handler failed; the request is refused` and the exception's `what()`, from 1.6.0 on with a line break or another control character in it as an escape (`\\n`). `on_message` has nothing to refuse: what it throws is only logged."
-msgstr "`Refusal`이 아닌, 함수가 던진 것은 *General Failure*와 고정된 메시지 `the client failed to handle the request`로 요청을 거부합니다. 예외의 텍스트는 이쪽만 알아야 하는 것을 말할 수 있기 때문입니다. 대신 [로그](1)가 켜져 있으면 거기로 갑니다: `a handler failed; the request is refused`와 예외의 `what()`을 말하는, 대상이 `kmipkit`인 `LogLevel::Error`의 줄. `on_message`에는 거부할 것이 없으므로 던진 것을 로그에만 남깁니다."
+msgstr "`Refusal`이 아닌, 함수가 던진 것은 *General Failure*와 고정된 메시지 `the client failed to handle the request`로 요청을 거부합니다. 예외의 텍스트는 이쪽만 알아야 하는 것을 말할 수 있기 때문입니다. 대신 [로그](1)가 켜져 있으면 거기로 갑니다: `a handler failed; the request is refused`와 예외의 `what()`을 말하는, 대상이 `kmipkit`인 `LogLevel::Error`의 줄. 1.6.0부터 그 텍스트 안의 줄 바꿈이나 다른 제어 문자는 이스케이프(`\\n`)로 나옵니다. `on_message`에는 거부할 것이 없으므로 던진 것을 로그에만 남깁니다."
 
 #: docs/cpp/server-requests.md
 msgid "Serving uses the functions the `Handler` has when it starts: a change of them is for the next time."
