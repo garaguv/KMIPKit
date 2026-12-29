@@ -4889,7 +4889,7 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "What the program sets wins over the environment. A value of `KMIPKIT_LOG` that is not a level leaves the logs off, and one line on the standard error says so. The environment is read once, when the native library is first used: not at all if `EnableLogging` comes first."
-msgstr ""
+msgstr "Ce que fixe le programme l'emporte sur l'environnement. Une valeur de `KMIPKIT_LOG` qui n'est pas un niveau laisse les logs désactivés, et une ligne dans la sortie d'erreur standard le dit. L'environnement est lu une seule fois, à la première utilisation de la bibliothèque native : pas du tout si `EnableLogging` vient en premier."
 
 #: docs/go/diagnostics.md
 msgid "Each line has the part of the library that wrote it in the attribute `target` (`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`), and starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another in a pool."

@@ -3495,7 +3495,7 @@ msgstr ""
 
 #: docs/node/vendors.md
 msgid "`vendorTags(product)` and `vendorValues(product)` list everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "`vendorTags(product)` et `vendorValues(product)` listent tout ce qu'ajoute le produit, chacun une `VendorEntry` avec son nombre (`value`), ses noms (`name` pour des personnes, `wireName` en JSON et en XML), le type d'un tag (`itemType`) ou l'énumération d'une valeur (`enumeration`, et les `tags` qui la contiennent), et les versions du produit qui l'ont (`since`, `until` ; `introduced`, s'il est apparu dans la première ou si celle-ci n'est que la plus ancienne vérifiée) (à partir de la 1.4.0)."
 
 #: docs/node/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `loadVendor` reads for the rest of the program (`loadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
@@ -3983,7 +3983,7 @@ msgstr ""
 
 #: docs/node/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `jwkSet` makes it, and `key.jwk` is the JSON Web Key of one alone:"
-msgstr ""
+msgstr "Ce que le programme répond à `/.well-known/jwks.json` : la clé qui signe, et les autres qui sont encore, ou déjà, publiées. C'est `jwkSet` qui le fait, et `key.jwk` est la JSON Web Key d'une seule :"
 
 #: docs/node/jwt.md
 msgid "Publish it over HTTPS: whoever can change what that address answers can sign tokens."
