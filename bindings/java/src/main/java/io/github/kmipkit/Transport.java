@@ -34,7 +34,9 @@ public interface Transport {
      * but for a {@link KmipException} of one of the other kinds a connection
      * fails with, which is that of the call too: {@link ErrorKind#TIMEOUT},
      * {@link ErrorKind#TLS} (the handshake failed, so that nothing was sent),
-     * {@link ErrorKind#HTTP} and {@link ErrorKind#INVALID_RESPONSE}. From 1.6.0
+     * {@link ErrorKind#HTTP} and {@link ErrorKind#INVALID_RESPONSE}; and for a
+     * time-out of Java ({@code SocketTimeoutException}, {@code TimeoutException},
+     * {@code HttpTimeoutException}), which is {@link ErrorKind#TIMEOUT}. From 1.6.0
      * on.
      *
      * @param request the message, valid until this returns

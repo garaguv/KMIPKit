@@ -1282,7 +1282,8 @@ class Transport(Protocol):
     for the errors of this library that say what else a connection fails of:
     a `TimeoutFailure`, a `TlsError` (the handshake failed, so that nothing was
     sent), an `HttpError` and an `InvalidResponse` are those of the call too.
-    `raise TimeoutFailure(why)` is enough. From 1.6.0 on.
+    `raise TimeoutFailure(why)` is enough, and a `TimeoutError` of Python is one
+    too. From 1.6.0 on.
 
     It may also have these, from 1.4.0 on:
 
@@ -1336,10 +1337,14 @@ def reason_of(error: BaseException) -> bytes:
 
 def fail_reply(reply: int | None, error: BaseException, failed: str) -> None:
     """Says to C, with `kmip_reply_fail` or `kmip_async_reply_fail` (`failed`), why
-    there is no answer; its kind too, if it is an error of the library
-    (`kmip_reply_fail_with`, `kmip_async_reply_fail_with`), and that nothing was
-    sent, if a transport says so (`kmip_reply_fail_unsent`,
-    `kmip_async_reply_fail_unsent`)."""
+    there is no answer; its kind too, if it is an error of the library or the
+    time-out of the platform (`kmip_reply_fail_with`,
+    `kmip_async_reply_fail_with`), and that nothing was sent, if a transport
+    says so (`kmip_reply_fail_unsent`, `kmip_async_reply_fail_unsent`)."""
+    # By its name too: that of asyncio is another class before Python 3.11.
+    if isinstance(error, TimeoutError) or type(error).__name__ == "TimeoutError":
+        getattr(_lib(), f"{failed}_with")(reply, Status.TIMEOUT, reason_of(error))
+        return
     if not isinstance(error, KmipError):
         getattr(_lib(), failed)(reply, reason_of(error))
         return

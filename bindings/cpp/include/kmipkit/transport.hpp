@@ -70,7 +70,8 @@ public:
     /// The call fails with a `ConnectionError`, whatever is thrown, but for an `Error` of one of the
     /// other kinds a connection fails with, which is that of the call too: `ErrorKind::Timeout`,
     /// `ErrorKind::Tls` (the handshake failed, so that nothing was sent), `ErrorKind::Http` and
-    /// `ErrorKind::InvalidResponse`. From 1.6.0 on.
+    /// `ErrorKind::InvalidResponse`. A `std::system_error` of `std::errc::timed_out` is
+    /// `ErrorKind::Timeout` too. From 1.6.0 on.
     virtual std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) = 0;
 
     /// Called when the client closes the transport.

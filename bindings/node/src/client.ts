@@ -1,7 +1,7 @@
 // Connections to a server: `Client`.
 
 import type { ServeEnd, State, UnreadableAttributes } from './constants.ts';
-import { Encoding, Version } from './constants.ts';
+import { Encoding, Status, Version } from './constants.ts';
 import type { Call, Id, Request, Response, Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
 import type { BatchOptions, BatchResults } from './batch.ts';
@@ -87,7 +87,8 @@ export interface Transport {
    * What else it throws is a `ConnectionFailure` of the call, but for the errors of this library that
    * say what else a connection fails of: a `TimeoutFailure`, a `TlsError` (the handshake failed, so
    * that nothing was sent), an `HttpError` and an `InvalidResponse` are those of the call too:
-   * `throw new TimeoutFailure(why)`. From 1.6.0 on.
+   * `throw new TimeoutFailure(why)`. An error with the code `ETIMEDOUT`, and that of
+   * `AbortSignal.timeout`, is a `TimeoutFailure` too. From 1.6.0 on.
    *
    * `request` is the whole message, key material included: the package erases its own copies of it,
    * and this one is the transport's, which can erase it (`request.fill(0)`) when it is done. The
@@ -201,10 +202,18 @@ export async function exchangeWith(
       );
       if (error instanceof ConfigurationError) give.failUnsent(reason);
       else give.failWith(error.kind, reason);
+    } else if (isTimeout(error)) {
+      give.failWith(Status.TIMEOUT, keep.text(said));
     } else {
       give.fail(keep.text(said));
     }
   }
+}
+
+/** Whether it is a time-out of the platform: of a socket, or of `AbortSignal.timeout`. */
+function isTimeout(error: unknown): boolean {
+  const { code, name } = (error ?? {}) as { code?: unknown; name?: unknown };
+  return code === 'ETIMEDOUT' || name === 'TimeoutError';
 }
 
 /** What a transport says of itself, in its C structure. */

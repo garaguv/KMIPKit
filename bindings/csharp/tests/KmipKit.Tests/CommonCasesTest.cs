@@ -775,21 +775,29 @@ public sealed class CommonCasesTest
     [Fact]
     public async Task CommonTransportThatSaysItsError()
     {
+        const string Said = "the tunnel is gone";
+        var timedOut = new SocketException((int)SocketError.TimedOut, Said);
         foreach (string[] row in Rows("transport_that_says_its_error"))
         {
             var kind = Enum.Parse<ErrorKind>(row[0].Replace("_", "", StringComparison.Ordinal), ignoreCase: true);
-            byte[] Gone(byte[] request) => throw new KmipException(kind, "the tunnel is gone");
-            (Client client, _) = Connected(Gone);
-            using (client)
+            Exception[] failures = row is [_, "platform"]
+                ? [new TimeoutException(Said), timedOut, new IOException(Said, timedOut), new TaskCanceledException(Said, new TimeoutException())]
+                : [new KmipException(kind, Said)];
+            foreach (Exception failure in failures)
             {
-                KmipException failed = Fails(kind, () => client.DiscoverVersions(new DiscoverVersionsRequest()));
-                Assert.Contains("the tunnel is gone", failed.Message + failed.Detail);
+                byte[] Gone(byte[] request) => throw failure;
+                (Client client, _) = Connected(Gone);
+                using (client)
+                {
+                    KmipException failed = Fails(kind, () => client.DiscoverVersions(new DiscoverVersionsRequest()));
+                    Assert.Contains(Said, failed.Message + failed.Detail);
+                }
+                await using AsyncPool pool = AsyncPool.Over(new InMemory(Gone), KmipVersion.V2_1);
+                KmipException failedToo = await Assert.ThrowsAnyAsync<KmipException>(
+                    () => pool.SendAsync(new DiscoverVersionsRequest()));
+                Assert.Equal(kind, failedToo.Kind);
+                Assert.Contains(Said, failedToo.Message + failedToo.Detail);
             }
-            await using AsyncPool pool = AsyncPool.Over(new InMemory(Gone), KmipVersion.V2_1);
-            KmipException failedToo = await Assert.ThrowsAnyAsync<KmipException>(
-                () => pool.SendAsync(new DiscoverVersionsRequest()));
-            Assert.Equal(kind, failedToo.Kind);
-            Assert.Contains("the tunnel is gone", failedToo.Message + failedToo.Detail);
         }
     }
 

@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"runtime/cgo"
 	"runtime/debug"
 	"time"
@@ -142,11 +143,15 @@ func notSent(err error) (why string, unsent bool) {
 }
 
 // kindOf is the kind of failure the error of a transport says: that of the
-// library's error in it, if there is one.
+// library's error in it, if there is one, or that of a time-out of Go.
 func kindOf(err error) C.kmip_status {
 	var said *Error
 	if errors.As(err, &said) {
 		return C.kmip_status(said.Kind)
+	}
+	var late net.Error
+	if errors.As(err, &late) && late.Timeout() {
+		return C.KMIP_STATUS_TIMEOUT
 	}
 	return C.KMIP_STATUS_CONNECTION
 }

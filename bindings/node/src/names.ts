@@ -561,7 +561,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_incoming': 'Incoming',
   'kmip_incoming_handshake': 'Incoming.handshake',
   'kmip_incoming_read_exactly': 'Incoming.readExactly',
-  'kmip_incoming_socket': 'Incoming.fileno',
+  'kmip_incoming_socket': 'Incoming.socket',
   'kmip_interop': 'Client.interop',
   'kmip_item': 'Item',
   'kmip_item_add': 'Item.add',

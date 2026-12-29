@@ -313,7 +313,8 @@ func Connect(options *Options) (*Client, error) {
 // of the other kinds a connection fails with, which is that of the call too, from
 // 1.6.0 on: StatusTimeout, StatusTLS (the handshake failed, so that nothing was
 // sent), StatusHTTP and StatusInvalidResponse, as in
-// &Error{Kind: StatusTimeout, Message: why}.
+// &Error{Kind: StatusTimeout, Message: why}. A net.Error whose Timeout is true is of
+// StatusTimeout too.
 //
 // The value may have these methods too, from 1.4.0 on:
 //

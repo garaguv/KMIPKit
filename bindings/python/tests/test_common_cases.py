@@ -678,6 +678,9 @@ def test_common_transport_that_throws() -> None:
     assert "the tunnel is gone" in "".join(traceback.format_exception(None, failed.value, None))
 
 
+GONE = "the tunnel is gone"
+
+
 def failure_of(kind: str) -> KmipError:
     return {
         "timeout": kmipkit.TimeoutFailure,
@@ -685,18 +688,29 @@ def failure_of(kind: str) -> KmipError:
         "http": kmipkit.HttpError,
         "invalid_response": InvalidResponse,
         "connection": ConnectionFailure,
-    }[kind]("the tunnel is gone")
+    }[kind](GONE)
 
 
-@pytest.mark.parametrize("kind", [row[0] for row in rows("transport_that_says_its_error")])
-def test_common_transport_that_says_its_error(kind: str) -> None:
+@pytest.mark.parametrize(
+    ("kind", "error"),
+    [
+        (row[0], error)
+        for row in rows("transport_that_says_its_error")
+        for error in (
+            [TimeoutError(GONE), asyncio.TimeoutError(GONE)]
+            if row[1:] == ["platform"]
+            else [failure_of(row[0])]
+        )
+    ],
+)
+def test_common_transport_that_says_its_error(kind: str, error: Exception) -> None:
     class Gone:
         def exchange(self, request: bytes) -> bytes:
-            raise failure_of(kind)
+            raise error
 
     class AsyncGone:
         async def exchange(self, request: bytes) -> bytes:
-            raise failure_of(kind)
+            raise error
 
     async def main() -> None:
         async with await AsyncPool.over(AsyncGone(), Version.V2_1) as pool:
@@ -706,9 +720,9 @@ def test_common_transport_that_says_its_error(kind: str) -> None:
         client.discover_versions()
     with pytest.raises(KmipError) as failed_too:
         asyncio.run(main())
-    for error in (failed.value, failed_too.value):
-        assert type(error) is type(failure_of(kind))
-        assert "the tunnel is gone" in f"{error.message} {error.detail}"
+    for said in (failed.value, failed_too.value):
+        assert type(said) is type(failure_of(kind))
+        assert GONE in f"{said.message} {said.detail}"
 
 
 def test_common_retry_without_a_wait() -> None:

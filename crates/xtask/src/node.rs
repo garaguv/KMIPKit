@@ -743,6 +743,7 @@ fn node_name(c: &str, python: &str) -> String {
         "kmip_probe_stop_now" => return "AbortController.abort".into(),
         "kmip_options_check_tls" => return "checkTls".into(),
         "kmip_connect" => return "Client.connect".into(),
+        "kmip_incoming_socket" => return "Incoming.socket".into(),
         "kmip_pool_new" => return "Pool.connect".into(),
         "kmip_async_pool_new" => return "AsyncPool.connect".into(),
         "kmip_blind_index_open" => return "BlindIndex.open".into(),

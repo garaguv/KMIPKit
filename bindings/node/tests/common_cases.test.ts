@@ -636,23 +636,33 @@ test('common_transport_that_says_its_error', async () => {
     invalid_response: k.InvalidResponse,
     connection: k.ConnectionFailure,
   };
-  for (const [kind] of rows('transport_that_says_its_error')) {
+  const said = 'the tunnel is gone';
+  for (const [kind, whose] of rows('transport_that_says_its_error')) {
     const Failure = kinds[kind!]!;
-    const gone: k.Transport = {
-      exchange() {
-        throw new Failure('the tunnel is gone');
-      },
-    };
-    for (const sender of [
-      await Client.over(gone, Version.V2_1),
-      await k.AsyncPool.over(gone, Version.V2_1),
-    ]) {
-      await assert.rejects(sender.discoverVersions(), (error) => {
-        assert.ok(error instanceof Failure, String(error));
-        assert.match(inspect(error), /the tunnel is gone/);
-        return true;
-      });
-      await sender.close();
+    const failures =
+      whose === 'platform'
+        ? [
+            Object.assign(new Error(said), { code: 'ETIMEDOUT' }),
+            new DOMException(said, 'TimeoutError'),
+          ]
+        : [new Failure(said)];
+    for (const failure of failures) {
+      const gone: k.Transport = {
+        exchange() {
+          throw failure;
+        },
+      };
+      for (const sender of [
+        await Client.over(gone, Version.V2_1),
+        await k.AsyncPool.over(gone, Version.V2_1),
+      ]) {
+        await assert.rejects(sender.discoverVersions(), (error) => {
+          assert.ok(error instanceof Failure, String(error));
+          assert.match(inspect(error), /the tunnel is gone/);
+          return true;
+        });
+        await sender.close();
+      }
     }
   }
 });

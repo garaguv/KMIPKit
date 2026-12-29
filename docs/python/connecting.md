@@ -801,7 +801,7 @@ def through(send: Callable[[bytes], bytes]) -> Client:
   transport is closed. An error of the library of another kind that a connection
   fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`,
   `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and
-  `InvalidResponse`.
+  `InvalidResponse`. A `TimeoutError`, `socket.timeout` too, is a `TimeoutFailure`.
 
 A transport may have more than `exchange` and `close`. From 1.4.0 on.
 

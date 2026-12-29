@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -33,28 +34,43 @@ func TestCommonAsyncPoolSaysItsVersion(t *testing.T) {
 }
 
 // failing is a transport that fails with an error of the library.
-type failing struct{ kind kmipkit.Status }
+type failing struct {
+	kind kmipkit.Status
+	err  error
+}
 
 func (f failing) Exchange([]byte) ([]byte, error) {
-	return nil, fmt.Errorf("the relay: %w", &kmipkit.Error{Kind: f.kind, Message: "the tunnel is gone"})
+	return nil, fmt.Errorf("the relay: the tunnel is gone: %w", f.err)
 }
 
 func TestCommonTransportThatSaysItsError(t *testing.T) {
 	kinds := map[string]kmipkit.Status{"timeout": kmipkit.StatusTimeout, "tls": kmipkit.StatusTLS, "http": kmipkit.StatusHTTP,
 		"invalid_response": kmipkit.StatusInvalidResponse, "connection": kmipkit.StatusConnection}
 	for _, row := range commonRows(t, "transport_that_says_its_error") {
-		transport := failing{kinds[row[0]]}
-		client := must(kmipkit.ClientOver(transport, kmipkit.Version21))
-		defer client.Close()
-		pool := must(kmipkit.AsyncPoolOver(transport, kmipkit.Version21))
-		defer pool.Close()
-		_, one := client.DiscoverVersions(t.Context(), &kmipkit.DiscoverVersionsRequest{})
-		_, other := pool.DiscoverVersions(t.Context(), &kmipkit.DiscoverVersionsRequest{})
-		for _, err := range []error{one, other} {
-			expect(t, transport.kind != 0 && errors.Is(err, transport.kind), fmt.Sprint(row[0], ": ", err))
-			var said *kmipkit.Error
-			expect(t, errors.As(err, &said) && strings.Contains(said.Message+said.Detail(), "the tunnel is gone"), fmt.Sprint(err))
+		kind := kinds[row[0]]
+		failures := []error{&kmipkit.Error{Kind: kind, Message: "said by the program"}}
+		if len(row) > 1 && row[1] == "platform" {
+			failures = []error{os.ErrDeadlineExceeded, context.DeadlineExceeded,
+				&net.OpError{Op: "read", Net: "tcp", Err: os.ErrDeadlineExceeded}}
 		}
+		for _, failure := range failures {
+			saysItsError(t, failing{kind, failure})
+		}
+	}
+}
+
+func saysItsError(t *testing.T, transport failing) {
+	t.Helper()
+	client := must(kmipkit.ClientOver(transport, kmipkit.Version21))
+	defer client.Close()
+	pool := must(kmipkit.AsyncPoolOver(transport, kmipkit.Version21))
+	defer pool.Close()
+	_, one := client.DiscoverVersions(t.Context(), &kmipkit.DiscoverVersionsRequest{})
+	_, other := pool.DiscoverVersions(t.Context(), &kmipkit.DiscoverVersionsRequest{})
+	for _, err := range []error{one, other} {
+		expect(t, transport.kind != 0 && errors.Is(err, transport.kind), fmt.Sprint(transport.kind, ": ", err))
+		var said *kmipkit.Error
+		expect(t, errors.As(err, &said) && strings.Contains(said.Message+said.Detail(), "the tunnel is gone"), fmt.Sprint(err))
 	}
 }
 

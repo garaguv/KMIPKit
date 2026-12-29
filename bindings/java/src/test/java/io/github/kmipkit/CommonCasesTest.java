@@ -41,6 +41,9 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.net.InetAddress;
 import java.net.ServerSocket;
+import java.net.SocketTimeoutException;
+import java.net.http.HttpConnectTimeoutException;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -756,20 +759,27 @@ class CommonCasesTest {
 
     @Test
     void commonTransportThatSaysItsError() {
+        String said = "the tunnel is gone";
         for (String[] row : rows("transport_that_says_its_error")) {
             ErrorKind kind = ErrorKind.valueOf(row[0].toUpperCase(Locale.ROOT));
-            try (Client client = Client.over(request -> {
-                    throw new KmipException(kind, "the tunnel is gone");
-                }, KmipVersion.V2_1);
-                 AsyncPool pool = AsyncPool.over(request -> CompletableFuture.failedFuture(
-                    new KmipException(kind, "the tunnel is gone")), KmipVersion.V2_1)) {
-                KmipException failed = fails(kind, () -> client.discoverVersions(new DiscoverVersionsRequest()));
-                CompletionException other = assertThrows(CompletionException.class,
-                    () -> pool.discoverVersions(new DiscoverVersionsRequest()).join());
-                KmipException failedToo = (KmipException) other.getCause();
-                assertEquals(kind, failedToo.kind());
-                for (KmipException each : List.of(failed, failedToo)) {
-                    assertTrue((each.getMessage() + each.detail()).contains("the tunnel is gone"), each.toString());
+            List<Exception> failures = row.length > 1 && row[1].equals("platform")
+                ? List.of(new SocketTimeoutException(said), new TimeoutException(said),
+                    new HttpTimeoutException(said), new HttpConnectTimeoutException(said))
+                : List.of(new KmipException(kind, said));
+            for (Exception failure : failures) {
+                try (Client client = Client.over(request -> {
+                        throw failure;
+                    }, KmipVersion.V2_1);
+                     AsyncPool pool = AsyncPool.over(request -> CompletableFuture.failedFuture(failure),
+                         KmipVersion.V2_1)) {
+                    KmipException failed = fails(kind, () -> client.discoverVersions(new DiscoverVersionsRequest()));
+                    CompletionException other = assertThrows(CompletionException.class,
+                        () -> pool.discoverVersions(new DiscoverVersionsRequest()).join());
+                    KmipException failedToo = (KmipException) other.getCause();
+                    assertEquals(kind, failedToo.kind(), failure.toString());
+                    for (KmipException each : List.of(failed, failedToo)) {
+                        assertTrue((each.getMessage() + each.detail()).contains(said), each.toString());
+                    }
                 }
             }
         }

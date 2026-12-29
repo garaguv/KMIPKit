@@ -567,7 +567,8 @@ await overTunnel.close();
   transport is closed. An error of the library of another kind that a connection
   fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`,
   `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and
-  `InvalidResponse`.
+  `InvalidResponse`. An error with the code `ETIMEDOUT`, and that of
+  `AbortSignal.timeout`, is a `TimeoutFailure`.
 - `exchange` cannot use the client that called it: a `StateError`.
 - `request` is the whole message, key material included: the transport owns
   it, and can erase it.

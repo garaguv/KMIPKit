@@ -5,8 +5,10 @@ import java.lang.foreign.MemorySegment;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.ref.WeakReference;
+import java.net.SocketTimeoutException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -284,7 +286,13 @@ final class Upcalls {
 
     /** The kind of failure that what a transport threw says. */
     private static ErrorKind kindOf(Throwable failure) {
-        return failure instanceof KmipException error ? error.kind() : ErrorKind.CONNECTION;
+        if (failure instanceof KmipException error) {
+            return error.kind();
+        }
+        // Those of java.net.http by their names: a runtime may not have that module.
+        return failure instanceof SocketTimeoutException || failure instanceof TimeoutException
+            || failure != null && failure.getClass().getName().matches("java\\.net\\.http\\.Http(Connect)?TimeoutException")
+            ? ErrorKind.TIMEOUT : ErrorKind.CONNECTION;
     }
 
     /** A transport of the caller ({@link Transport}). */

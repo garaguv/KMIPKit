@@ -17,6 +17,7 @@
 #include <sstream>
 #include <stop_token>
 #include <string>
+#include <system_error>
 #include <thread>
 #include <utility>
 #include <vector>
@@ -762,7 +763,12 @@ int main() {
             struct Gone : AsyncTransport {
                 ErrorKind kind{};
                 bool throws = false;
+                bool platform = false;
                 void exchange(std::span<const std::uint8_t>, AsyncReply reply) override {
+                    if (platform) {
+                        throw std::system_error(
+                            std::make_error_code(std::errc::timed_out), "the tunnel is gone");
+                    }
                     if (throws) {
                         throw LibraryError(kind, "the tunnel is gone");
                     }
@@ -775,7 +781,12 @@ int main() {
             };
             for (const auto& row : rows("transport_that_says_its_error")) {
                 const ErrorKind kind = kinds.at(row.at(0));
-                Connected on([kind](std::span<const std::uint8_t>) -> Bytes {
+                const bool platform = row.size() > 1 && row.at(1) == "platform";
+                Connected on([kind, platform](std::span<const std::uint8_t>) -> Bytes {
+                    if (platform) {
+                        throw std::system_error(
+                            std::make_error_code(std::errc::timed_out), "the tunnel is gone");
+                    }
                     throw LibraryError(kind, "the tunnel is gone");
                 });
                 KMIP_CHECK(says(error_of<Error>([&] { (void)on.client.discover_versions({}); }, kind)));
@@ -783,6 +794,7 @@ int main() {
                     auto transport = std::make_unique<Gone>();
                     transport->kind = kind;
                     transport->throws = throws;
+                    transport->platform = platform;
                     auto pool = AsyncPool::over(std::move(transport), Version::V2_1);
                     KMIP_CHECK(says(error_of<Error>(
                         [&] { (void)pool.send(DiscoverVersionsRequest{}).get(); }, kind)));

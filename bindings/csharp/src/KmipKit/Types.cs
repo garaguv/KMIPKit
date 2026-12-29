@@ -864,7 +864,8 @@ public interface ITransport : IDisposable
     /// The kind of the failure is <see cref="ErrorKind.Connection"/>, but for a <see cref="KmipException"/> of one of the
     /// other kinds a connection fails with, which is that of the call too: <see cref="ErrorKind.Timeout"/>,
     /// <see cref="ErrorKind.Tls"/> (the handshake failed, so that nothing was sent), <see cref="ErrorKind.Http"/> and
-    /// <see cref="ErrorKind.InvalidResponse"/>. From 1.6.0 on.
+    /// <see cref="ErrorKind.InvalidResponse"/>; and for a time-out of .NET (<see cref="TimeoutException"/>, or a
+    /// <c>SocketException</c> of <c>TimedOut</c>), which is <see cref="ErrorKind.Timeout"/>. From 1.6.0 on.
     /// </para>
     /// </remarks>
     byte[] Exchange(byte[] request);

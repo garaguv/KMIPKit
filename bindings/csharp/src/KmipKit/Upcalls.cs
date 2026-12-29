@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.IO;
 using System.Linq;
+using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -382,7 +384,12 @@ internal static unsafe class Upcalls
 
     /// <summary>The kind of failure that what a transport threw says, for the library.</summary>
     private static uint StatusOf(Exception? failure) =>
-        (uint)((failure as KmipException)?.Kind ?? ErrorKind.Connection);
+        (uint)((failure as KmipException)?.Kind ?? (IsTimeout(failure) ? ErrorKind.Timeout : ErrorKind.Connection));
+
+    /// <summary>Whether it is a time-out of .NET, or what a stream or an HttpClient throws for one.</summary>
+    private static bool IsTimeout(Exception? failure) =>
+        failure is TimeoutException or SocketException { SocketErrorCode: SocketError.TimedOut }
+        || (failure is IOException or OperationCanceledException && IsTimeout(failure.InnerException));
 
     private static void FailReply(nint reply, string reason)
     {

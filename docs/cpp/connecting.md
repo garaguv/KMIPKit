@@ -219,7 +219,8 @@ transport is not closed: the next call uses it. From 1.5.0 on.
 Whatever else `exchange` throws is a `ConnectionError` in the call, and the
 transport is closed. `kmipkit::LibraryError(kind, why)` of another kind that a
 connection fails with is that of the call too, from 1.6.0 on: `Timeout`, `Tls`
-(the handshake failed, so that nothing was sent), `Http` and `InvalidResponse`.
+(the handshake failed, so that nothing was sent), `Http` and `InvalidResponse`. A
+`std::system_error` of `std::errc::timed_out` is `Timeout`.
 
 Besides `exchange` and `close`, a transport may override these. From 1.4.0 on.
 
