@@ -4903,7 +4903,7 @@ msgstr "null: não se verifica nada"
 
 #: docs/c/server-requests.md
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on."
-msgstr "As listas de revogação em que se procura o certificado de quem se conecta, e sua cadeia. Valem todas as listas de todas elas. A partir da 1.6.0"
+msgstr "As listas de revogação em que se procura o certificado de quem se conecta, e sua cadeia. Valem todas as listas de todas elas. A partir da 1.6.0."
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
