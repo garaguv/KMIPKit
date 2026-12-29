@@ -4683,707 +4683,707 @@ msgstr "**C#**，需要 .NET 8 SDK："
 
 #: verifications/README.md
 msgid "**C++**, with CMake, a C++20 compiler with `std::format` and OpenSSL 3 with its headers. The binding is published as sources, which are those of this folder; CMake downloads the C libraries:"
-msgstr ""
+msgstr "**C++**，需要 CMake、带有 `std::format` 的 C++20 编译器，以及 OpenSSL 3 及其头文件。该绑定以源代码形式发布，就是此文件夹中的源代码；CMake 会下载各 C 库："
 
 #: verifications/README.md
 msgid "**Python**, 3.10 or later:"
-msgstr ""
+msgstr "**Python**，3.10 或更高版本："
 
 #: verifications/README.md
 msgid "**Go**, 1.24 or later, with a C compiler, `pkg-config` and OpenSSL 3 with its headers. A command of the module downloads the C libraries, which a Go module cannot carry:"
-msgstr ""
+msgstr "**Go**，1.24 或更高版本，需要 C 编译器、`pkg-config` 以及 OpenSSL 3 及其头文件。模块的一条命令会下载各 C 库，因为 Go 模块无法携带它们："
 
 #: verifications/README.md
 msgid "**Node.js**, 22.18 or later:"
-msgstr ""
+msgstr "**Node.js**，22.18 或更高版本："
 
 #: verifications/README.md
 msgid "With the sources"
-msgstr ""
+msgstr "使用源代码"
 
 #: verifications/README.md
 msgid "The same in C, with the same options:"
-msgstr ""
+msgstr "在 C 中做同样的事，选项相同："
 
 #: verifications/README.md
 msgid "In Java, C#, C++, Python, Go and Node.js the options are the same too; the README of each says how it is built and run. For a server nobody has tried yet, start with [adding-a-server.md](1)."
-msgstr ""
+msgstr "在 Java、C#、C++、Python、Go 和 Node.js 中，选项也相同；各自的 README 说明了如何构建和运行。对没有人试过的服务器，请从 [adding-a-server.md](1) 开始。"
 
 #: verifications/README.md
 msgid "With only the server and who the client is, it verifies every KMIP version the server offers (of 2.0, 2.1 and 3.0) over TTLV on TLS, port 5696, and writes `<server name and version>-results.md` in the current directory. The options, which `--help` lists:"
-msgstr ""
+msgstr "只给出服务器以及客户端是谁时，它会通过基于 TLS 的 TTLV、端口 5696，验证服务器提供的每个 KMIP 版本（2.0、2.1 和 3.0 之中的），并在当前目录写出 `<server name and version>-results.md`。各选项由 `--help` 列出："
 
 #: verifications/README.md
 msgid "[The suites](1) to run, separated by commas; `suite:part` runs a part. Default: `kmip`, and `vendor` too with `--vendor`."
-msgstr ""
+msgstr "要运行的[套件](1)，用逗号分隔；`suite:part` 运行其中一个部分。默认：`kmip`，使用 `--vendor` 时还有 `vendor`。"
 
 #: verifications/README.md
 msgid "What each suite tries, its parts, what it needs of the server and its own options. Nothing is sent."
-msgstr ""
+msgstr "每个套件试用什么、它的各部分、它对服务器的需要，以及它自己的选项。不发送任何内容。"
 
 #: verifications/README.md
 msgid "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Every check runs once over each. Default: `ttlv-tls`."
-msgstr ""
+msgstr "`ttlv-tls`、`ttlv-https`、`json-https`、`xml-https`，用逗号分隔。每项检查在每种方式上运行一次。默认：`ttlv-tls`。"
 
 #: verifications/README.md
 msgid "`2.0`, `2.1`, `3.0`. Default: those of them the server lists in *Discover Versions*."
-msgstr ""
+msgstr "`2.0`、`2.1`、`3.0`。默认：其中由服务器在 *Discover Versions* 中列出的。"
 
 #: verifications/README.md
 msgid "Default: 5696, 5696 too and `/kmip`: many servers have HTTPS on a port of its own."
-msgstr ""
+msgstr "默认：5696，同样是 5696，以及 `/kmip`：很多服务器的 HTTPS 使用单独的端口。"
 
 #: verifications/README.md
 msgid "An IPv6 address of the server, for the IPv6 check. Default: one `--host` has (it is one, or its name has one); with none, that check is not tried."
-msgstr ""
+msgstr "服务器的 IPv6 地址，用于 IPv6 检查。默认：`--host` 所具有的地址（它本身就是，或它的名称具有）；如果没有，则不试用该检查。"
 
 #: verifications/README.md
 msgid "`persistent` (one connection kept open, the default) or `per-request` (a new connection for each request, for a server that closes it after each answer)."
-msgstr ""
+msgstr "`persistent`（保持一个连接打开，默认）或 `per-request`（每个请求一个新连接，适用于每次响应后就关闭连接的服务器）。"
 
 #: verifications/README.md
 msgid "How long to wait for the server in each read and write. Default: 30."
-msgstr ""
+msgstr "每次读取和写入等待服务器多久。默认：30。"
 
 #: verifications/README.md
 msgid "The product, if KMIPKit has its tables (`cosmian`). Its own items are written by name in the flexible way, and the suite `vendor`, what it adds to KMIP, runs too."
-msgstr ""
+msgstr "产品，如果 KMIPKit 具有它的表（`cosmian`）。在灵活方式中，它的自有条目按名称书写，并且还会运行套件 `vendor`，即它为 KMIP 增加的内容。"
 
 #: verifications/README.md
 msgid "Only in Rust. A folder with [cases of your own](1), requests and right answers in files, of the suite `vendor`."
-msgstr ""
+msgstr "只在 Rust 中。含有[你自己的用例](1)的文件夹，即文件中的请求和正确响应，属于套件 `vendor`。"
 
 #: verifications/README.md
 msgid "A server profile, as [`kmipkit-probe`](1) writes it: the flexible way is then its settings."
-msgstr ""
+msgstr "服务器 profile，如 [`kmipkit-probe`](1) 所写出的：这时灵活方式就是它的各项设置。"
 
 #: verifications/README.md
 msgid "What the server's documentation says, to compare with what is measured."
-msgstr ""
+msgstr "服务器的文档所说的内容，用来与实测的内容比较。"
 
 #: verifications/README.md
 msgid "The name of the report and where it is written."
-msgstr ""
+msgstr "报告的名称以及写到哪里。"
 
 #: verifications/README.md
 msgid "Also try what [changes the whole server](1) for a moment: *Set Constraints* and *Set Defaults*."
-msgstr ""
+msgstr "还试用会暂时[更改整台服务器](1)的内容：*Set Constraints* 和 *Set Defaults*。"
 
 #: verifications/README.md
 msgid "Only the checks of the rows whose name contains the text; no report is written. A check that is the evidence for other rows too is counted in them, and one that belongs to another row is not run though it is evidence for this one."
-msgstr ""
+msgstr "只运行名称中含有该文本的行的检查；不写报告。如果一项检查同时是其他行的依据，也会计入那些行；属于另一行的检查，即使是本行的依据，也不会运行。"
 
 #: verifications/README.md
 msgid "Print the checks that pass too."
-msgstr ""
+msgstr "还输出通过的检查。"
 
 #: verifications/README.md
 msgid "Every option can be given in the environment instead: `--tls-port` is `KMIPKIT_INTEROP_TLS_PORT`. That is the place for a password. A switch (`--insecure`, `--verbose`, `--help`) is there `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`; with anything else the program stops before it does anything (`check-options.sh` holds it in every language)."
-msgstr ""
+msgstr "每个选项也可以在环境中给出：`--tls-port` 为 `KMIPKIT_INTEROP_TLS_PORT`。密码应该放在那里。开关（`--insecure`、`--verbose`、`--help`）在那里为 `1`、`true`、`yes` 或 `on`，或 `0`、`false`、`no` 或 `off`；如果是其他内容，程序会在做任何事之前停止（`check-options.sh` 在每种语言中保证这一点）。"
 
 #: verifications/README.md
 msgid "The program ends with 0 when the verification was done, whatever the server supports, and with 1 when it could not be done (the server cannot be reached, an option is wrong) or it left objects on the server."
-msgstr ""
+msgstr "完成验证时，无论服务器支持什么，程序都以 0 结束；无法进行验证（无法连接服务器、某个选项有误）或在服务器上留下了对象时，以 1 结束。"
 
 #: verifications/README.md
 msgid "The options of a suite are [below](1), and one of a suite that was not asked for is an error, before anything is sent."
-msgstr ""
+msgstr "套件的选项见[下文](1)；给出没有要求运行的套件的选项是错误，在发送任何内容之前就会指出。"
 
 #: verifications/README.md
 msgid "The suites"
-msgstr ""
+msgstr "各套件"
 
 #: verifications/README.md
 msgid "What it tries"
-msgstr ""
+msgstr "它试用什么"
 
 #: verifications/README.md
 msgid "Its options"
-msgstr ""
+msgstr "它的选项"
 
 #: verifications/README.md
 msgid "What KMIP defines, whatever the server is"
-msgstr ""
+msgstr "KMIP 所定义的内容，无论是什么服务器"
 
 #: verifications/README.md
 msgid "What of it resists a quantum computer. Its rows are of other suites: they run once and count in both"
-msgstr ""
+msgstr "其中能抵抗量子计算机的内容。它的各行属于其他套件：只运行一次，在两者中都计入"
 
 #: verifications/README.md
 msgid "[Data that the program encrypts](1) with keys that a key of the KMS protects"
-msgstr ""
+msgstr "[由程序加密的数据](1)，所用的密钥由 KMS 的密钥保护"
 
 #: verifications/README.md
 msgid "[Signing with a key that does not leave the KMS](1)"
-msgstr ""
+msgstr "[用不离开 KMS 的密钥签名](1)"
 
 #: verifications/README.md
 msgid "[Taking keys to a cloud, or to another server](1)"
-msgstr ""
+msgstr "[把密钥带到云或另一台服务器](1)"
 
 #: verifications/README.md
 msgid "`--cloud-key`, `--to-host` and the rest of `--to-`"
-msgstr ""
+msgstr "`--cloud-key`、`--to-host` 以及其他 `--to-` 选项"
 
 #: verifications/README.md
 msgid "What the library does between the program and the server: pools, retries, what is cancelled, errors"
-msgstr ""
+msgstr "库在程序与服务器之间所做的事：连接池、重试、取消的内容、错误"
 
 #: verifications/README.md
 msgid "What one product adds to KMIP"
-msgstr ""
+msgstr "某个产品为 KMIP 增加的内容"
 
 #: verifications/README.md
 msgid "`--vendor-cases`, only in Rust"
-msgstr ""
+msgstr "`--vendor-cases`，只在 Rust 中"
 
 #: verifications/README.md
 msgid "[The test cases of OASIS](1). Only in Rust"
-msgstr ""
+msgstr "[OASIS 的测试用例](1)。只在 Rust 中"
 
 #: verifications/README.md
 msgid "[What a server must refuse](1). Only in Rust"
-msgstr ""
+msgstr "[服务器必须拒绝什么](1)。只在 Rust 中"
 
 #: verifications/README.md
 msgid "[How many operations a second](1). Only in Rust"
-msgstr ""
+msgstr "[每秒多少次操作](1)。只在 Rust 中"
 
 #: verifications/README.md
 msgid "[The programs of KMIPKit](1). Only in Rust"
-msgstr ""
+msgstr "[KMIPKit 的各程序](1)。只在 Rust 中"
 
 #: verifications/README.md
 msgid "`--suite all` is every one but `load`, which has to be named; `vendor` is in it only with `--vendor`. Each suite has its own result, and they are not added. Why it is so: [decision 0082](1). Which one to choose, for the maker of a KMS: [Trying your KMS](2)."
-msgstr ""
+msgstr "`--suite all` 是除 `load` 之外的全部套件，后者必须明确指定；`vendor` 只在使用 `--vendor` 时包括在内。每个套件有自己的结果，不会相加。为什么这样：[决策 0082](1)。KMS 的制作者应该选择哪一个：[试用你的 KMS](2)。"
 
 #: verifications/README.md
 msgid "[`suites.txt`](1) has the parts of each one and what it needs of the server; it is what `--list-suites` prints. A check that needs an option or an operation that is not there is *not run*, which is no failure."
-msgstr ""
+msgstr "[`suites.txt`](1) 有每个套件的各部分以及它对服务器的需要；它就是 `--list-suites` 输出的内容。需要某个选项或操作而那里没有的检查为*未运行*，这不算失败。"
 
 #: verifications/README.md
 msgid "Suites"
-msgstr ""
+msgstr "套件"
 
 #: verifications/README.md
 msgid "All, with those that measure the server or a program made in Rust: `oasis`, `security`, `load` and `tools` ([`suites-rust.txt`](1))"
-msgstr ""
+msgstr "全部，包括实测服务器或用 Rust 编写的程序的那些：`oasis`、`security`、`load` 和 `tools`（[`suites-rust.txt`](1)）"
 
 #: verifications/README.md
 msgid "C, C++, C#, Go, Java, Node.js, Python"
-msgstr ""
+msgstr "C、C++、C#、Go、Java、Node.js、Python"
 
 #: verifications/README.md
 msgid "`kmip`, `post-quantum`, `agility`, `data`, `signing`, `transfer`, `client` and `vendor`. Asked for one of the four of Rust, they end with 1 and say so"
-msgstr ""
+msgstr "`kmip`、`post-quantum`、`agility`、`data`、`signing`、`transfer`、`client` 和 `vendor`。如果要求运行 Rust 的那四个之一，它们会以 1 结束并加以说明"
 
 #: verifications/README.md
 msgid "They have the same rows, and say the same of a server. These are the exceptions; a language that is not named does as Rust:"
-msgstr ""
+msgstr "它们的行相同，对一台服务器的结论也相同。以下是例外；没有提到的语言与 Rust 相同："
 
 #: verifications/README.md
 msgid "Row"
-msgstr ""
+msgstr "行"
 
 #: verifications/README.md
 msgid "In the others"
-msgstr ""
+msgstr "在其他语言中"
 
 #: verifications/README.md
 msgid "*Those of the product* and *Those of --vendor-cases* (`vendor:cases`)"
-msgstr ""
+msgstr "*Those of the product* 和 *Those of --vendor-cases*（`vendor:cases`）"
 
 #: verifications/README.md
 msgid "**The seven**: not run, only the program in Rust plays files"
-msgstr ""
+msgstr "**其他七种**：未运行，只有 Rust 的程序回放文件"
 
 #: verifications/README.md
 msgid "*Error: what was closed*"
-msgstr ""
+msgstr "*Error: what was closed*"
 
 #: verifications/README.md
 msgid "Not run: using what is closed does not compile"
-msgstr ""
+msgstr "未运行：使用已关闭的内容无法编译"
 
 #: verifications/README.md
 msgid "**C**: not run, what was freed is not to be used. **The other six**: run"
-msgstr ""
+msgstr "**C**：未运行，已释放的内容不得使用。**其他六种**：运行"
 
 #: verifications/README.md
 msgid "*Envelope: a writer that takes a part each time*"
-msgstr ""
+msgstr "*Envelope: a writer that takes a part each time*"
 
 #: verifications/README.md
 msgid "The rest is written"
-msgstr ""
+msgstr "会写出其余部分"
 
 #: verifications/README.md
 msgid "**C, C#, Java, Node.js**: not run, a writer takes all or fails. **C++, Go**: a writer that takes less than it is given has failed, and the check is that the error says so"
-msgstr ""
+msgstr "**C、C#、Java、Node.js**：未运行，写入方要么接受全部，要么失败。**C++、Go**：如果写入方接受的比所给的少，就是失败，检查的是错误会说明这一点"
 
 #: verifications/README.md
 msgid "*Platform key: a TLS server*"
-msgstr ""
+msgstr "*Platform key: a TLS server*"
 
 #: verifications/README.md
 msgid "**C, C++, Node.js, Python**: run with `--pkcs11-module`, through the PKCS#11 module. **C#**: not run, `SslStream` takes no such key in .NET 8"
-msgstr ""
+msgstr "**C、C++、Node.js、Python**：使用 `--pkcs11-module` 时，通过 PKCS#11 模块运行。**C#**：未运行，在 .NET 8 中 `SslStream` 不接受这样的密钥"
 
 #: verifications/README.md
 msgid "*Platform key: a certificate request*"
-msgstr ""
+msgstr "*Platform key: a certificate request*"
 
 #: verifications/README.md
 msgid "The request is read, and its signature verified"
-msgstr ""
+msgstr "读取该请求，并验证其签名"
 
 #: verifications/README.md
 msgid "**Node.js**: only its signature is verified, since `node:crypto` reads no request"
-msgstr ""
+msgstr "**Node.js**：只验证其签名，因为 `node:crypto` 不能读取请求"
 
 #: verifications/README.md
 msgid "The columns of a database (`data:field-encryption`)"
-msgstr ""
+msgstr "数据库的列（`data:field-encryption`）"
 
 #: verifications/README.md
 msgid "The envelope, with the column as its context"
-msgstr ""
+msgstr "信封，以该列作为其上下文"
 
 #: verifications/README.md
 msgid "**Go**: the package `sqlfield`; a moved value is written again under the new key"
-msgstr ""
+msgstr "**Go**：`sqlfield` 包；移动过的值会用新密钥再次写入"
 
 #: verifications/README.md
 msgid "The eight at once"
-msgstr ""
+msgstr "同时运行八个"
 
 #: verifications/README.md
 msgid "Builds the C libraries and the eight programs, runs them one after another with the options given, and compares what they say check by check. The reports go to `target/verify/<language>/` (or `--output DIR`), next to `comparison.md`. It ends with an error if one cannot be built, does not end well, runs no check (an `--only` that matches no row), or says something else than another of a check that both ran. A check that a language does not have, or did not run, is no difference: `comparison.md` names the languages that ran it."
-msgstr ""
+msgstr "构建各 C 库和八个程序，用所给的选项逐个运行，并逐项检查地比较它们的结论。报告写到 `target/verify/<language>/`（或 `--output DIR`），与 `comparison.md` 并列。如果其中一个无法构建、没有正常结束、没有运行任何检查（没有匹配任何行的 `--only`），或对两者都运行过的检查给出与另一个不同的结论，则以错误结束。某种语言没有或没有运行的检查不算差异：`comparison.md` 会指明运行过它的语言。"
 
 #: verifications/README.md
 msgid "Everything is built each time: a program left from before a change would measure another thing and nothing would say it. They never run at the same time, because some checks change what the whole server does for a moment."
-msgstr ""
+msgstr "每次都会构建全部内容：更改之前留下的程序会测量到不同的内容，而没有任何信息会说明这一点。它们从不同时运行，因为有些检查会暂时更改整台服务器的行为。"
 
 #: verifications/README.md
 msgid "Says another"
-msgstr ""
+msgstr "指定另一个"
 
 #: verifications/README.md
 msgid "Rust, and the C libraries"
-msgstr ""
+msgstr "Rust，以及各 C 库"
 
 #: verifications/README.md
 msgid "`cargo`, OpenSSL with its headers"
-msgstr ""
+msgstr "`cargo`、OpenSSL 及其头文件"
 
 #: verifications/README.md
 msgid "`make`, a C compiler, OpenSSL with its headers"
-msgstr ""
+msgstr "`make`、C 编译器、OpenSSL 及其头文件"
 
 #: verifications/README.md
 msgid "JDK 22 or later and Maven"
-msgstr ""
+msgstr "JDK 22 或更高版本以及 Maven"
 
 #: verifications/README.md
 msgid ".NET 8 SDK"
-msgstr ""
+msgstr ".NET 8 SDK"
 
 #: verifications/README.md
 msgid "`cmake`, a C++20 compiler with `std::format` (CI builds it with the GCC of `ubuntu-latest`), OpenSSL with its headers"
-msgstr ""
+msgstr "`cmake`、带有 `std::format` 的 C++20 编译器（CI 使用 `ubuntu-latest` 的 GCC 构建）、OpenSSL 及其头文件"
 
 #: verifications/README.md
 msgid "`CMAKE`, `CXX`, and `CMAKE_BUILD_PARALLEL_LEVEL`, how many files at once: without it, all that the machine can"
-msgstr ""
+msgstr "`CMAKE`、`CXX` 和 `CMAKE_BUILD_PARALLEL_LEVEL`，即同时编译多少个文件：没有它时，使用机器所能达到的数量"
 
 #: verifications/README.md
 msgid "`verifications/python/.venv`, [installed once](1)"
-msgstr ""
+msgstr "`verifications/python/.venv`，[只需安装一次](1)"
 
 #: verifications/README.md
 msgid "`go`, `pkg-config`, a C compiler"
-msgstr ""
+msgstr "`go`、`pkg-config`、C 编译器"
 
 #: verifications/README.md
 msgid "Node.js 22.18 or later with npm, a C compiler"
-msgstr ""
+msgstr "Node.js 22.18 或更高版本及 npm、C 编译器"
 
 #: verifications/README.md
 msgid "`--languages rust,c` runs only those, and `--build-only` only builds."
-msgstr ""
+msgstr "`--languages rust,c` 只运行这些语言，`--build-only` 只进行构建。"
 
 #: verifications/README.md
 msgid "With `--keep`, and `--name` with the product and its version (`cosmian-kms-5.31.0`), what passed is added to [the table of what has passed against a real server](1), in [`results/`](2). Only for the servers that have [their page](3)."
-msgstr ""
+msgstr "使用 `--keep`，并用 `--name` 给出产品及其版本（`cosmian-kms-5.31.0`）时，通过的内容会加入[针对真实服务器通过的内容的表](1)，在 [`results/`](2) 中。只适用于有[自己的页面](3)的服务器。"
 
 #: verifications/README.md
 msgid "The eight with the published packages"
-msgstr ""
+msgstr "用已发布的包运行八个程序"
 
 #: verifications/README.md
 msgid "The same, with what the registries serve: crates.io, Maven Central, NuGet, PyPI, npm, the Go proxy and the releases of GitHub. It is the proof that a release works, and it does by itself what is [above](1)."
-msgstr ""
+msgstr "同样的内容，使用各 registry 所提供的：crates.io、Maven Central、NuGet、PyPI、npm、Go 代理和 GitHub 的发布页。它用来证明一个发布版本可用，并会自行完成[上文](1)的各步骤。"
 
 #: verifications/README.md
 msgid "**The program of each language is that of the tag of its package** (`java-v1.5.0`), the newest that this clone has: `git fetch --tags` first. `--published 1.4.0` takes the newest up to that version."
-msgstr ""
+msgstr "**每种语言的程序都是其包的 Git 标签中的程序**（`java-v1.5.0`），使用此克隆所具有的最新的一个：请先运行 `git fetch --tags`。`--published 1.4.0` 使用不高于该版本的最新的一个。"
 
 #: verifications/README.md
 msgid "**It is copied to `~/.cache/kmipkit-verify/<language>/`**, without the sources of the library, and built there with nothing left from another time: a new environment of Python, a new repository of Maven, a new folder of packages of NuGet."
-msgstr ""
+msgstr "**它会复制到 `~/.cache/kmipkit-verify/<language>/`**，不带库的源代码，并在那里构建，不保留以前的任何内容：新的 Python 环境、新的 Maven 仓库、新的 NuGet 包文件夹。"
 
 #: verifications/README.md
 msgid "**A registry that does not have the version yet** is named, with what it has: \"its program needs kmipkit 1.5.0, and the newest of Maven Central is 1.4.0\". `--wait 60` asks again for an hour."
-msgstr ""
+msgstr "**还没有该版本的 registry** 会被指出，并说明它有什么：“its program needs kmipkit 1.5.0, and the newest of Maven Central is 1.4.0”（其程序需要 kmipkit 1.5.0，而 Maven Central 最新的是 1.4.0）。`--wait 60` 会在一小时内反复询问。"
 
 #: verifications/README.md
 msgid "**One language that fails does not stop the others**: they run, and the command ends with an error that names it."
-msgstr ""
+msgstr "**一种语言失败不会使其他语言停止**：它们会继续运行，命令以指明该语言的错误结束。"
 
 #: verifications/README.md
 msgid "Each report, and `comparison.md`, says that it was with the published packages, and which. The command fails if the program says another version of the library than the one of its package."
-msgstr ""
+msgstr "每份报告以及 `comparison.md` 都会说明使用的是已发布的包，以及是哪些。如果程序给出的库版本与其包的版本不同，命令会失败。"
 
 #: verifications/README.md
 msgid "It needs `curl`, `tar`, `git` and [the tools above](1), and for Python `uv` (`UV` says another). Linux and macOS; tried on Linux."
-msgstr ""
+msgstr "它需要 `curl`、`tar`、`git` 和[上面的工具](1)，对于 Python 还需要 `uv`（用 `UV` 指定另一个）。适用于 Linux 和 macOS；在 Linux 上试用过。"
 
 #: verifications/README.md
 msgid "The programs up to 1.4.0 do not have the suites. They try *Set Constraints* and *Set Defaults* without being asked, and leave the server with none: the command says so before it starts."
-msgstr ""
+msgstr "1.4.0 及之前的程序没有这些套件。它们不经要求就会试用 *Set Constraints* 和 *Set Defaults*，并使服务器不再有任何约束和默认值：命令在开始之前会说明这一点。"
 
 #: verifications/README.md
 msgid "What a run does"
-msgstr ""
+msgstr "一次运行做什么"
 
 #: verifications/README.md
 msgid "Every check is one thing tried in one configuration (a KMIP version over a transport): an operation, an object type, a key format, an algorithm, an attribute. It is tried **the standard way** first, with the library as it is by default, which is strictly what KMIP says. Only if that does not pass, it is tried again **the flexible way**, with the options the library has to adapt to a server: the other forms the KMIP Profiles allow for enumerations and masks in JSON and XML, and attributes that cannot be read kept apart (the settings of the server profiles, [`docs/profiles.md`](1)). Passing either way counts as compatible, and the report says which. When both ways fail, the report shows the flexible way's outcome, the furthest the check got (what the server does once it can read the request), with the standard way's failure as a note (\"the standard way: ...\") when it was another."
-msgstr ""
+msgstr "每项检查都是在一种配置（通过某种传输方式的某个 KMIP 版本）中试用一件事：一个操作、一种对象类型、一种密钥格式、一种算法、一个属性。先用**标准方式**试用，使用库的默认状态，即严格按 KMIP 的规定。只有当它没有通过时，才用**灵活方式**再次试用，使用库为适应服务器而具有的选项：KMIP Profiles 允许在 JSON 和 XML 中用于枚举和掩码的其他形式，以及把无法读取的属性单独保留（即服务器 profile 的各项设置，[`docs/profiles.md`](1)）。以任何一种方式通过都算兼容，报告会说明是哪一种。两种方式都失败时，报告显示灵活方式的结果，即检查所到达的最远之处（服务器能够读取请求之后的行为）；如果标准方式的失败与之不同，则作为备注（“the standard way: ...”）。"
 
 #: verifications/README.md
 msgid "The programs do the same the flexible way: enumeration values in hexadecimal, masks as numbers (`MaskNames::Number`; `MaskNames.NUMBER` in Java, Python and Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go, `KMIP_MASK_NAMES_NUMBER` in C), and unreadable attributes kept apart. By default the library writes masks by the names of their bits, as KMIP's test cases do; a server that reads only numbers, as Cosmian KMS 5.30.0 does in JSON, gets them from its profile or, here, the flexible way. Against such a server every JSON check that sends a mask fails the standard way, by design."
-msgstr ""
+msgstr "各程序的灵活方式都相同：枚举值用十六进制，掩码用数字（`MaskNames::Number`；Java、Python 和 Node.js 中为 `MaskNames.NUMBER`，C# 中为 `MaskNames.Number`，C++ 中为 `MaskNames::Number`，Go 中为 `MaskNamesNumber`，C 中为 `KMIP_MASK_NAMES_NUMBER`），无法读取的属性单独保留。库默认用各个位的名称书写掩码，与 KMIP 的测试用例相同；对于只能读取数字的服务器，例如 Cosmian KMS 5.30.0 在 JSON 中就是这样，则从其 profile 取得数字形式，在这里则通过灵活方式。针对这样的服务器，每个发送掩码的 JSON 检查以标准方式都会失败，这是设计使然。"
 
 #: verifications/README.md
 msgid "All of them can take the flexible way from a server profile instead (`--profile FILE`, as [`kmipkit-probe`](1) writes it): [how](2)."
-msgstr ""
+msgstr "它们都可以改为从服务器 profile 取得灵活方式（`--profile FILE`，如 [`kmipkit-probe`](1) 所写出的）：[做法](2)。"
 
 #: verifications/README.md
 msgid "The flexible way, a check may also follow a rule the standard lets a server have and gives no way to learn. There is one: a *Rotate Name* is then the *Unique Identifier* of its object, set with *Add Attribute*."
-msgstr ""
+msgstr "在灵活方式中，检查还可以遵循标准允许服务器具有、却没有提供得知途径的规则。这样的规则有一条：这时 *Rotate Name* 就是其对象的 *Unique Identifier*，用 *Add Attribute* 设置。"
 
 #: verifications/README.md
 msgid "A check never stops the run. The objects it creates have a name that starts with `kmipkit-interop-` and are destroyed when it ends; the report lists any that could not be, and the program then ends with 1."
-msgstr ""
+msgstr "任何检查都不会使运行停止。它创建的对象名称以 `kmipkit-interop-` 开头，并在结束时销毁；报告会列出无法销毁的对象，这时程序以 1 结束。"
 
 #: verifications/README.md
 msgid "In KMIP 3.0 it also creates users, groups and credentials, if the server lets it, and removes them with *Destroy* or, where that is refused, *Obliterate*. One that neither removes is in that list: take it out yourself, because it could let somebody in."
-msgstr ""
+msgstr "在 KMIP 3.0 中，如果服务器允许，它还会创建用户、组和凭据，并用 *Destroy* 移除它们；遭到拒绝时则用 *Obliterate*。两者都无法移除的会列在该列表中：请自行移除，因为它可能让他人得以进入。"
 
 #: verifications/README.md
 msgid "Every night"
-msgstr ""
+msgstr "每晚"
 
 #: verifications/README.md
 msgid "The workflow `interop.yml` runs the eight programs against Cosmian KMS 5.31.0 in a container ([`cosmian/`](1)): they must say the same of every check, and the summary of the Rust report must be the one published in `docs/interop/`."
-msgstr ""
+msgstr "工作流 `interop.yml` 针对容器中的 Cosmian KMS 5.31.0 运行八个程序（[`cosmian/`](1)）：它们对每项检查的结论必须相同，并且 Rust 报告的摘要必须与 `docs/interop/` 中发布的相同。"
 
 #: verifications/README.md
 msgid "After each release"
-msgstr ""
+msgstr "每次发布之后"
 
 #: verifications/README.md
 msgid "The workflow `interop-published.yml` runs the eight [with the published packages](1), against the same server, when the workflow of a release ends, and by hand with a version:"
-msgstr ""
+msgstr "当发布版本的工作流结束时，工作流 `interop-published.yml` 针对同一台服务器[用已发布的包](1)运行八个程序；也可以手工运行并给出版本："
 
 #: verifications/README.md
 msgid "It waits up to two hours for the registries. One that is late is an error that names it."
-msgstr ""
+msgstr "它最多等待各 registry 两小时。如果有 registry 迟迟没有更新，则为指明它的错误。"
 
 #: verifications/README.md
 msgid "The table *Connection* is about how the server is reached, not about a message: whether it accepts TLS 1.2 when nothing newer is offered, and TLS 1.3 when nothing older is accepted (KMIP allows nothing older than 1.2: `security:tls` tries that it is refused), whether it agrees on the group `X25519MLKEM768` in TLS 1.3 (tried with OpenSSL 3.5 or later), and whether it answers at an IPv6 address. Each sends *Query* on a connection of its own. One of them failing to connect is its result, not a server out of reach: it does not make the run end with 1."
-msgstr ""
+msgstr "*Connection* 表涉及如何连接服务器，而不涉及消息：当不提供更新的版本时，它是否接受 TLS 1.2；当不接受更旧的版本时，它是否接受 TLS 1.3（KMIP 不允许早于 1.2 的任何版本：`security:tls` 会试用它们是否遭到拒绝）；它在 TLS 1.3 中是否协商 `X25519MLKEM768` 组（使用 OpenSSL 3.5 或更高版本时试用）；以及它是否在 IPv6 地址上响应。每一项都在自己的连接上发送 *Query*。其中一项连接失败就是它的结果，而不是无法连接服务器：不会使运行以 1 结束。"
 
 #: verifications/README.md
 msgid "Three checks of the *Credential* row send *Query* with another credential than the run's: a *Username and Password* of their own, a *Device* credential, and none, even if `--username` gives one."
-msgstr ""
+msgstr "*Credential* 行的三项检查用与本次运行不同的凭据发送 *Query*：它们自己的 *Username and Password*、一个 *Device* 凭据，以及没有凭据，即使 `--username` 给出了凭据。"
 
 #: verifications/README.md
 msgid "Tokens"
-msgstr ""
+msgstr "令牌"
 
 #: verifications/README.md
 msgid "`signing:tokens` signs a [JSON Web Token](1) with a key of the KMS, as a program does. The rows of *Sign and Signature Verify*, in `kmip:algorithms`, try each form of the parameters by itself; these try the one the library sends, which says the algorithm in the two ways that servers read. *Wrong result* means that the server signs in another way than it was asked, and no token can be signed there with that algorithm."
-msgstr ""
+msgstr "`signing:tokens` 像程序那样，用 KMS 的密钥签署 [JSON Web Token](1)。`kmip:algorithms` 中 *Sign and Signature Verify* 的各行单独试用参数的每种形式；这里的各行则试用库所发送的形式，它以服务器能够读取的两种方式说明算法。*Wrong result* 表示服务器的签名方式与所要求的不同，在那里不能用该算法签署任何令牌。"
 
 #: verifications/README.md
 msgid "`signing:platform-keys` uses a key of the KMS as [a private key of the platform](1): it signs, decrypts, makes a certificate request and is the key of a TLS server. Some libraries give it a digest: the three rows `Digested Data` of `kmip:algorithms` say whether the server signs one as it is and does not hash it again."
-msgstr ""
+msgstr "`signing:platform-keys` 把 KMS 的密钥用作[平台的私钥](1)：它签名、解密、生成证书请求，并作为 TLS 服务器的密钥。有些库会向它提供摘要：`kmip:algorithms` 的三行 `Digested Data` 说明服务器是否会按原样对摘要签名，而不会再次对它进行哈希。"
 
 #: verifications/README.md
 msgid "The package of crypto-agility"
-msgstr ""
+msgstr "密码敏捷性的包"
 
 #: verifications/README.md
 msgid "The suite `agility` uses the package of crypto-agility of each language ([agility.md](1)), with policies of its own or those of `--policy`: keys made by recipe, requests that a rule refuses or fills in, the inventory, a policy that changes while the program runs, rotation, migration and two signatures. It also starts a central server of policies, in this machine, and asks it as a program does. What the server does by itself when a key changes is in `kmip:rotation`."
-msgstr ""
+msgstr "套件 `agility` 使用各语言的密码敏捷性包（[agility.md](1)），采用它自己的策略或 `--policy` 的策略：按配方创建的密钥、由规则拒绝或填写的请求、清单、在程序运行期间改变的策略、轮换、迁移和两个签名。它还在本机启动一个策略的中央服务器，并像程序那样向它请求。服务器在密钥改变时自行做什么，见 `kmip:rotation`。"
 
 #: verifications/README.md
 msgid "One that does not pass says what a program with policies cannot do on that server: *server refuses* if a request was refused, and *wrong result* for what the package says by itself. *Policy: whether the server can make its keys* compares what the package says before making a key with what happens."
-msgstr ""
+msgstr "没有通过的检查说明使用策略的程序在该服务器上不能做什么：如果请求遭到拒绝，则为 *server refuses*；如果涉及包自身所作的说明，则为 *wrong result*。*Policy: whether the server can make its keys* 把包在创建密钥之前所说的内容与实际情况比较。"
 
 #: verifications/README.md
 msgid "`data:envelope` uses the envelope encryption of each language ([envelope.md](1)): the program seals the data with a data key, and a key of the KMS protects that one with *Encrypt* and *Decrypt* in AES-GCM. It needs only that of the server. The large file is 5 MB, or `--file-size`."
-msgstr ""
+msgstr "`data:envelope` 使用各语言的信封加密（[envelope.md](1)）：程序用数据密钥密封数据，由 KMS 的密钥用 AES-GCM 的 *Encrypt* 和 *Decrypt* 保护该数据密钥。它只需要服务器具有这些。大文件为 5 MB，或由 `--file-size` 指定。"
 
 #: verifications/README.md
 msgid "The rest of the suite `data` is built on it: [the columns of a database](1) and [their blind index](2), without a database, and [the secrets of a configuration](3). One that does not pass says what a program that seals data cannot do on that server."
-msgstr ""
+msgstr "套件 `data` 的其余部分建立在它之上：没有数据库时的[数据库的列](1)及其[盲索引](2)，以及[配置中的机密](3)。没有通过的检查说明密封数据的程序在该服务器上不能做什么。"
 
 #: verifications/README.md
 msgid "`agility:certificates` uses the list and the renewal of each language ([certificates.md](1))."
-msgstr ""
+msgstr "`agility:certificates` 使用各语言的列表和续期（[certificates.md](1)）。"
 
 #: verifications/README.md
 msgid "*the one that ends soon*: a certificate made here, of 30 days, is registered, and the list of those that end within 60 has it, with its date. It reads every certificate the client sees."
-msgstr ""
+msgstr "*the one that ends soon*：注册一个在这里创建的 30 天证书，在 60 天内到期的列表中有它及其日期。它会读取客户端能看到的每个证书。"
 
 #: verifications/README.md
 msgid "*one issued again*: the server certifies a key, and the certificate is renewed, with nothing left to look at but its dates: two issued one after the other can end at the same time. If the server refuses to do it without a PKCS#10 request, it is asked again with one, and the report says so."
-msgstr ""
+msgstr "*one issued again*：服务器为一个密钥签发证书，然后续期该证书，除日期外没有其他需要查看的内容：先后签发的两个证书可能同时到期。如果服务器在没有 PKCS#10 请求时拒绝这样做，会带上请求再次要求，报告会说明这一点。"
 
 #: verifications/README.md
 msgid "*one of the authority of `--issuer`*: *Certify*, of a PKCS#10 request made here, with a *Certificate Link* to the certificate of an authority that is in the server already. The option is its identifier. That authority is only read, and the new certificate is destroyed."
-msgstr ""
+msgstr "*one of the authority of `--issuer`*：对在这里创建的 PKCS#10 请求执行 *Certify*，带有指向服务器中已有 CA 证书的 *Certificate Link*。该选项就是它的标识符。对该 CA 只进行读取，新证书会被销毁。"
 
 #: verifications/README.md
 msgid "*Server refuses* in the second means that there is no renewal through that server: the list is still of use."
-msgstr ""
+msgstr "第二项为 *Server refuses* 时，表示不能通过该服务器续期：列表仍然有用。"
 
 #: verifications/README.md
 msgid "The test cases of OASIS"
-msgstr ""
+msgstr "OASIS 的测试用例"
 
 #: verifications/README.md
 msgid "`oasis` sends the cases that OASIS publishes with KMIP ([how, and what an answer may differ in](1)), with a result for each profile. Three things to know before:"
-msgstr ""
+msgstr "`oasis` 发送 OASIS 随 KMIP 发布的用例（[做法，以及响应可以有哪些不同](1)），每个 profile 一个结果。之前需要了解三件事："
 
 #: verifications/README.md
 msgid "**They use names of their own**, those of the cases, and not `kmipkit-interop-`. A request that would work with an object that the cases did not make is not sent, and what they made is destroyed at the end."
-msgstr ""
+msgstr "**它们使用自己的名称**，即用例的名称，而不是 `kmipkit-interop-`。如果某个请求会作用于不是由用例创建的对象，则不发送；用例创建的内容会在最后销毁。"
 
 #: verifications/README.md
 msgid "**Some make users and passwords** of the case, for a moment. `--username` is not sent with them."
-msgstr ""
+msgstr "**有些会暂时创建**用例的**用户和密码**。发送它们时不带 `--username`。"
 
 #: verifications/README.md
 msgid "The cases of *Set Defaults* and *Set Constraints* run only with `--server-settings`."
-msgstr ""
+msgstr "*Set Defaults* 和 *Set Constraints* 的用例只在使用 `--server-settings` 时运行。"
 
 #: verifications/README.md
 msgid "`--oasis-profiles BL,SKLC` plays only those whose names start so."
-msgstr ""
+msgstr "`--oasis-profiles BL,SKLC` 只回放名称以这些内容开头的用例。"
 
 #: verifications/README.md
 msgid "`security` looks for what a server lets pass and must not. A few messages of each kind, one after the other: it does not try to bring the server down with many."
-msgstr ""
+msgstr "`security` 查找服务器放行了却不得放行的内容。每种发送少量消息，逐个进行：它不会试图用大量消息使服务器瘫痪。"
 
 #: verifications/README.md
 msgid "**The server may stop.** A message that is too long or too deep is there for that: never on a server that others use."
-msgstr ""
+msgstr "**服务器可能会停止。** 过长或过深的消息就是为此而设的：绝不要在他人使用的服务器上运行。"
 
 #: verifications/README.md
 msgid "**What fails goes to the maker of the server first, in private.** Do not publish the report."
-msgstr ""
+msgstr "**失败的内容应该先私下告知服务器的制作者。** 不要发布该报告。"
 
 #: verifications/README.md
 msgid "Part"
-msgstr ""
+msgstr "部分"
 
 #: verifications/README.md
 msgid "What must happen"
-msgstr ""
+msgstr "必须发生什么"
 
 #: verifications/README.md
 msgid "TLS 1.0 and 1.1 are refused, and so is a client without a certificate, with one of another authority, or with one that has ended (`--ended-cert`)"
-msgstr ""
+msgstr "拒绝 TLS 1.0 和 1.1；也拒绝没有证书的客户端、使用另一个 CA 的证书的客户端，或证书已过期的客户端（`--ended-cert`）"
 
 #: verifications/README.md
 msgid "The client of `--other-cert` cannot find, read, use, change nor destroy a key of the first"
-msgstr ""
+msgstr "`--other-cert` 的客户端不能查找、读取、使用、更改或销毁第一个客户端的密钥"
 
 #: verifications/README.md
 msgid "One that is cut, too long, too deep or with a wrong length is answered or its connection is closed, and the server goes on attending: the connection that was open, and a new one"
-msgstr ""
+msgstr "对于被截断、过长、过深或长度错误的消息，服务器会响应或关闭其连接，并继续提供服务：包括原来打开的连接和新的连接"
 
 #: verifications/README.md
 msgid "`clients` says what the server does, and not that it is wrong: if both are of one user or of one group, sharing the keys may be what was asked of it. Without its options, what needs them is *not run*. In TLS 1.0 and 1.1, *not run* means that the OpenSSL of the program no longer has them."
-msgstr ""
+msgstr "`clients` 说明服务器的行为，而不是说它有错：如果两个客户端属于同一用户或同一组，共用密钥可能正是对服务器的要求。没有它的选项时，需要这些选项的检查为*未运行*。对于 TLS 1.0 和 1.1，*未运行*表示程序的 OpenSSL 已不再具有它们。"
 
 #: verifications/README.md
 msgid "`load` calls the server as fast as it answers, for 3 seconds each thing (`--duration`, up to 60), over one connection and then over 1, 4 and 16 at once (`--connections`, up to 64). It says what it is going to do before it starts. Not on a server that others use."
-msgstr ""
+msgstr "`load` 以服务器响应的最快速度调用它，每项 3 秒（`--duration`，最多 60），先通过一个连接，然后同时通过 1、4 和 16 个连接（`--connections`，最多 64）。它在开始之前会说明将要做什么。不要在他人使用的服务器上运行。"
 
 #: verifications/README.md
 msgid "The report has the operations a second and the times of a call: half of them, 99 of 100 and the longest. **They are of this machine, the network and the server together**, with a program built without `--release` they are lower, and no check fails for being slow: only if a call does. To compare, and to know what is of the library, [performance.md](1)."
-msgstr ""
+msgstr "报告中有每秒的操作次数和一次调用的时间：半数的、100 次中 99 次的，以及最长的。**这些数字是本机、网络和服务器共同的结果**，如果程序构建时没有使用 `--release`，则会更低；没有任何检查会因为慢而失败：只有调用失败时才会。要进行比较，以及了解其中哪些属于库，见 [performance.md](1)。"
 
 #: verifications/README.md
 msgid "The programs of KMIPKit"
-msgstr ""
+msgstr "KMIPKit 的各程序"
 
 #: verifications/README.md
 msgid "`tools` runs each program where its option says, with the connection of the run, and looks at what it did with the library. Without the option, that part is *not run*."
-msgstr ""
+msgstr "`tools` 在选项所指明的位置运行每个程序，使用本次运行的连接，并用库查看它做了什么。没有相应的选项时，该部分为*未运行*。"
 
 #: verifications/README.md
 msgid "[`kmipkit`](1) makes, finds, revokes and destroys a key, seals and opens a file, gives a secret to a program, and sends an operation written in a file"
-msgstr ""
+msgstr "[`kmipkit`](1) 创建、查找、吊销并销毁一个密钥，密封并解封一个文件，向一个程序提供机密，并发送写在文件中的操作"
 
 #: verifications/README.md
 msgid "[`kmipkit-probe`](1) writes a profile, and a connection with it works"
-msgstr ""
+msgstr "[`kmipkit-probe`](1) 写出一个 profile，使用它的连接可用"
 
 #: verifications/README.md
 msgid "[The module](1) signs and encrypts, and OpenSSL checks it here"
-msgstr ""
+msgstr "[该模块](1)签名并加密，由 OpenSSL 在这里检查"
 
 #: verifications/README.md
 msgid "Apply, a plan with nothing to do, and destroy ([the provider](1)). The first can be `tofu`; the folder has the program of the provider"
-msgstr ""
+msgstr "应用、没有任何内容需要执行的计划，以及销毁（[该 provider](1)）。第一个选项可以是 `tofu`；文件夹中有 provider 的程序"
 
 #: verifications/README.md
 msgid "[The operator](1) runs here and makes a key that a `KmipObject` declares, in a namespace of its own that is deleted after. It needs `kubectl`, and `crds.yaml` in the cluster"
-msgstr ""
+msgstr "[operator](1) 在这里运行，并创建由 `KmipObject` 声明的密钥，在它自己的命名空间中，之后会删除该命名空间。它需要 `kubectl`，以及集群中的 `crds.yaml`"
 
 #: verifications/README.md
 msgid "`--kube-context` is always needed: the context that happens to be active is never taken. If the cluster has an operator of KMIPKit, nothing is run: two would do the same work."
-msgstr ""
+msgstr "`--kube-context` 始终是必需的：绝不会使用恰好处于活动状态的 context。如果集群中已有 KMIPKit 的 operator，则不运行任何内容：否则两个会做同样的工作。"
 
 #: verifications/README.md
 msgid "What is tested in each version"
-msgstr ""
+msgstr "在每个版本中测试什么"
 
 #: verifications/README.md
 msgid "Every check runs in every version, written in the forms of that version (a *Name* is a structure in 2.0 and 2.1 and a text in 3.0). What a version does not have is not sent, and is reported as *not in this version*. What is of one version is here:"
-msgstr ""
+msgstr "每项检查都在每个版本中运行，按该版本的形式书写（*Name* 在 2.0 和 2.1 中是结构，在 3.0 中是文本）。某个版本没有的内容不会发送，并报告为*不在此版本中*。只属于某个版本的内容如下："
 
 #: verifications/README.md
 msgid "What it has of its own"
-msgstr ""
+msgstr "它自己具有的内容"
 
 #: verifications/README.md
 msgid "Nothing: it is what the three share. That the server keeps to it when it is spoken to in 2.0: it lists no operation or object type of a later version, and gives no attribute of one. *Link* and *Object Group*, also in 2.1."
-msgstr ""
+msgstr "没有：它就是三者共有的部分。检查的是用 2.0 与服务器通信时，它是否保持在 2.0 的范围内：不列出更高版本的操作或对象类型，也不给出其属性。*Link* 和 *Object Group*，在 2.1 中也有。"
 
 #: verifications/README.md
 msgid "2.1 adds to 2.0"
-msgstr ""
+msgstr "2.1 在 2.0 的基础上增加"
 
 #: verifications/README.md
 msgid "*Ping*; *Set Constraints* and *Get Constraints*; *Set Defaults*, read back with *Query*; *Query Asynchronous Requests* and *Process*, by themselves and with a request that is really pending; the *Rotate* attributes, and what a *Re-key* does to them in the new key and in the old one."
-msgstr ""
+msgstr "*Ping*；*Set Constraints* 和 *Get Constraints*；*Set Defaults*，并用 *Query* 读回；*Query Asynchronous Requests* 和 *Process*，既单独使用，也用于真正处于待处理状态的请求；*Rotate* 的各属性，以及 *Re-key* 在新密钥和旧密钥中对它们的影响。"
 
 #: verifications/README.md
 msgid "3.0 changes"
-msgstr ""
+msgstr "3.0 更改"
 
 #: verifications/README.md
 msgid "Links and groups: an attribute for each type of link, *Create Group* and *Group Link* in place of *Object Group*. The *Unique Identifier* is always written, and can be a reference by *Name*."
-msgstr ""
+msgstr "链接和组：每种链接类型一个属性，用 *Create Group* 和 *Group Link* 代替 *Object Group*。*Unique Identifier* 始终要写出，并且可以是按 *Name* 的引用。"
 
 #: verifications/README.md
 msgid "3.0 adds"
-msgstr ""
+msgstr "3.0 增加"
 
 #: verifications/README.md
 msgid "*Deactivate*, with its reason; *Obliterate*; *Create Credential* (password, device, one time password, hashed password, certificate), *Create User* and *Create Group*; *Encapsulate* and *Decapsulate* (ML-KEM, RSASVE); *Query Credential Information*; *Object Class*, the counters of use, *NIST Security Category*; post-quantum keys by their own names, as a seed, and signatures with a *Context String*."
-msgstr ""
+msgstr "*Deactivate*，带有其原因；*Obliterate*；*Create Credential*（密码、设备、一次性密码、哈希后的密码、证书）、*Create User* 和 *Create Group*；*Encapsulate* 和 *Decapsulate*（ML-KEM、RSASVE）；*Query Credential Information*；*Object Class*、使用计数器、*NIST Security Category*；使用自身名称的后量子密钥，以种子形式，以及带有 *Context String* 的签名。"
 
 #: verifications/README.md
 msgid "The checks of one version are in `rust/src/checks/versions.rs` and its equivalents, but those that are about one operation or attribute among many (*Ping*, *Rotate Interval*), which are with the rest of them. The table *What each KMIP version defines* of the report has the rules that go through the whole protocol."
-msgstr ""
+msgstr "只属于一个版本的检查在 `rust/src/checks/versions.rs` 及其对应文件中，但涉及众多操作或属性之一的检查（*Ping*、*Rotate Interval*）除外，它们与同类的其他检查放在一起。报告中的表 *What each KMIP version defines* 有贯穿整个协议的规则。"
 
 #: verifications/README.md
 msgid "A summary: checks by outcome, in each configuration."
-msgstr ""
+msgstr "摘要：每种配置中按结果分类的检查。"
 
 #: verifications/README.md
 msgid "One table for each part of KMIP: what was measured in each version, and, with `--claims`, what the documentation says and where the two differ."
-msgstr ""
+msgstr "KMIP 的每个部分一个表：在每个版本中实测的内容；使用 `--claims` 时，还有文档所说的内容以及两者的不同之处。"
 
 #: verifications/README.md
 msgid "For every check that did not pass the standard way, what was sent and what came back."
-msgstr ""
+msgstr "对每项没有以标准方式通过的检查，说明发送了什么、返回了什么。"
 
 #: verifications/README.md
 msgid "Every check, one line each."
-msgstr ""
+msgstr "每项检查，每项一行。"
 
 #: verifications/README.md
 msgid "The reports of the servers verified so far, and the analysis of each, are in [`docs/interop/`](1)."
-msgstr ""
+msgstr "到目前为止验证过的服务器的报告，以及对每份报告的分析，都在 [`docs/interop/`](1) 中。"
 
 #: verifications/README.md
 msgid "Claims"
-msgstr ""
+msgstr "声称的内容"
 
 #: verifications/README.md
 msgid "A claims file says, row by row, what a server's documentation claims. The format is described at the top of [`claims/cosmian-kms-5.30.0.claims`](1); the tables and rows are those of [`rust/src/catalogue.rs`](2). A row that is not in the file counts as not mentioned, and a row that is not mentioned and works is marked as a difference. A table the file has no section for, and a KMIP version its `versions:` line does not name, are not covered: their Claimed cells are empty and nothing is compared."
-msgstr ""
+msgstr "claims 文件逐行说明服务器的文档声称了什么。格式在 [`claims/cosmian-kms-5.30.0.claims`](1) 的开头说明；各表和各行就是 [`rust/src/catalogue.rs`](2) 中的那些。文件中没有的行视为没有提到；没有提到却可用的行会标记为差异。文件中没有相应部分的表，以及其 `versions:` 行没有指明的 KMIP 版本，不在涵盖范围内：它们的 Claimed 单元格为空，不进行任何比较。"
 
 #: verifications/README.md
 msgid "The comment above each check"
-msgstr ""
+msgstr "每项检查上方的注释"
 
 #: verifications/README.md
 msgid "Above each check, in the eight languages, there is a comment that says what it tries, the sections of the standard that say so, and the KMIP message it sends:"
-msgstr ""
+msgstr "在八种语言中，每项检查的上方都有注释，说明它试用什么、作出相应规定的标准章节，以及它发送的 KMIP 消息："
 
 #: verifications/README.md
 msgid "**The message is in XML**, as OASIS writes its test cases: it says the names of KMIP, one in each line, and it can be copied to [a case of your own](1)."
-msgstr ""
+msgstr "**消息采用 XML**，与 OASIS 书写其测试用例的方式相同：它使用 KMIP 的名称，每行一个，并且可以复制到[你自己的用例](1)中。"
 
 #: verifications/README.md
 msgid "**It is the request the check is about**, without its header, which is the same in all: the version of KMIP, and in 2.x how many requests there are. A check about the header shows it. The requests before it (*Create*, *Activate*) are in the text of the call."
-msgstr ""
+msgstr "**它是该检查所针对的请求**，不含头部，因为头部在所有检查中都相同：KMIP 的版本，在 2.x 中还有请求的数量。针对头部的检查会显示头部。在它之前的请求（*Create*、*Activate*）写在该调用的文本中。"
 
 #: verifications/README.md
 msgid "**What is not the same each time has a name in its place**, as in those test cases: `$UNIQUE_IDENTIFIER_0` is the first object that the request names, `$NAME_0` a name of this run, `$NOW+3600` an hour after it began. `(32 bytes)` are bytes: a key, a text, a signature. A key that is made for the run may have a few more or fewer."
-msgstr ""
+msgstr "**每次不同的内容用名称代替**，与那些测试用例相同：`$UNIQUE_IDENTIFIER_0` 是请求所指明的第一个对象，`$NAME_0` 是本次运行的名称，`$NOW+3600` 是运行开始之后一小时。`(32 bytes)` 是字节：密钥、文本、签名。为本次运行创建的密钥可能会多几个或少几个字节。"
 
 #: verifications/README.md
 msgid "**A call in a loop makes several checks**: the comment says how many, the first of them, the message of one, and what changes in the others."
-msgstr ""
+msgstr "**循环中的调用会产生多项检查**：注释说明有多少项、其中的第一项、一项的消息，以及其他各项有哪些改变。"
 
 #: verifications/README.md
 msgid "The comments are generated from [`checks.txt`](1), the same for the eight (`cargo xtask check-comments`), and they cannot say what is not so: a test of the program in Rust ([`recorded.rs`](2)) runs every check against the test server of the repository, and compares what that server received with what the comments say."
-msgstr ""
+msgstr "这些注释由 [`checks.txt`](1) 生成，八种语言相同（`cargo xtask check-comments`），并且不可能与实际不符：Rust 程序的一个测试（[`recorded.rs`](2)）针对仓库的测试服务器运行每项检查，并把该服务器收到的内容与注释所说的内容比较。"
 
 #: verifications/README.md
 msgid "Adding a check"
-msgstr ""
+msgstr "增加一项检查"
 
 #: verifications/README.md
 msgid "A check goes in the file of `rust/src/checks/` for its part of KMIP, and its row in `rust/src/catalogue.rs` if it is new. It is about KMIP, not about a server: what only one product does is a row of the suite `vendor`, in the table of that product, and runs only when `--vendor` names it."
-msgstr ""
+msgstr "检查放在 `rust/src/checks/` 中相应 KMIP 部分的文件里；如果它的行是新的，则放在 `rust/src/catalogue.rs` 中。它针对 KMIP，而不针对某台服务器：只有某个产品才有的行为，是套件 `vendor` 在该产品的表中的一行，只有 `--vendor` 指明该产品时才运行。"
 
 #: verifications/README.md
 msgid "A check added to the Rust program is added to the other seven (C++ compiles the catalogue of C): the eight must give the same counts against the same server, and that is how a forgotten one is noticed ([decision 0020](1))."
-msgstr ""
+msgstr "加入 Rust 程序的检查也要加入其他七个（C++ 编译 C 的目录）：八个程序针对同一台服务器必须给出相同的数量，遗漏的检查就是这样发现的（[决策 0020](1)）。"
 
 #: verifications/README.md
 msgid "Above its call, in each language, goes a line with its id, `// [part/what-it-tries]`, the same in the eight; and in [`checks.txt`](1), an entry with that id: what it `tests`, the `standard`, and the request it `shows`. The rest is written:"
-msgstr ""
+msgstr "在每种语言中，调用的上方有一行写明其标识符 `// [part/what-it-tries]`，八种语言相同；在 [`checks.txt`](1) 中有该标识符的条目：它试用什么（`tests`）、标准（`standard`），以及它所显示的请求（`shows`）。其余内容会自动写出："
 
 #: verifications/README.md
 msgid "A new row goes in the catalogue of every language: `cargo xtask check` fails, naming each row that differs, unless the seven catalogues (`catalogue.rs`, `catalogue.c`, `catalogue.go`, `Catalogue.java`, `Catalogue.cs`, `catalogue.py`, `catalogue.ts`) hold the same tables and the same rows in the same order. It compares the rows, not the checks of each row: those are code, and only a run against a server shows a check that one program lacks."
-msgstr ""
+msgstr "新的行要加入每种语言的目录：除非七个目录（`catalogue.rs`、`catalogue.c`、`catalogue.go`、`Catalogue.java`、`Catalogue.cs`、`catalogue.py`、`catalogue.ts`）具有相同的表以及顺序相同的相同各行，否则 `cargo xtask check` 会失败，并指出每个不同的行。它比较各行，而不比较每行的检查：那些是代码，只有针对服务器运行才能发现某个程序缺少的检查。"
 
 #: verifications/README.md
 msgid "Three servers have been verified ([the record](1)). Every check had the same outcome in every program: the seven there were then, against the three, on 2026-12-22. The ten checks of 1.3.0 have been run since on Cosmian KMS and Utimaco ESKM, in Rust and Python (2026-12-23). The program of Node.js came after: it has met Cosmian KMS alone, [every night](2), where the eight said the same on 2026-12-26."
-msgstr ""
+msgstr "已验证三台服务器（[记录](1)）。每项检查在每个程序中的结果都相同：即 2026-12-22 当时已有的七个程序，针对这三台服务器。此后，1.3.0 的十项检查已在 Cosmian KMS 和 Utimaco ESKM 上用 Rust 和 Python 运行过（2026-12-23）。Node.js 的程序出现得更晚：它只针对 Cosmian KMS 运行过，[每晚一次](2)，八个程序于 2026-12-26 在那里给出了相同的结论。"
 
 #: verifications/README.md
 msgid "**Cosmian KMS 5.31.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3336 checks of the suite `kmip`, 1770 pass the standard way and 813 more only the flexible way, 425 are refused, 2 are library errors and 326 wrong results; another 402 are not in the version (most of them, of KMIP 3.0). Over JSON almost every check passes only the flexible way, because the server refuses masks by name."
