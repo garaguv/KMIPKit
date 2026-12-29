@@ -2275,7 +2275,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Field of `Error`"
-msgstr ""
+msgstr "Feld von `Error`"
 
 #: docs/go/errors.md
 msgid "What happened, as text for a person. It starts with `KMIP server: ` or `KMIPKit: `, where it comes from. The library writes it for every language; the binding puts the Go names in it (`Client.Locate`, `Options.Timeout`, a field of a request such as `ObjectType`, `Encoding*` for any `Encoding`). What the server wrote is never changed."
