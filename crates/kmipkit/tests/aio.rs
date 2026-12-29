@@ -933,12 +933,10 @@ fn serve_slow(certificates: &Certificates, slow: Arc<std::sync::atomic::AtomicBo
     let acceptor = certificates
         .acceptor(openssl::ssl::SslVersion::TLS1_3)
         .build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    let (port, connections) = servers::listen();
     let state = Arc::new(Mutex::new(fake::FakeServer::new(&[Version::V2_1])));
     std::thread::spawn(move || {
-        for connection in listener.incoming() {
-            let Ok(connection) = connection else { continue };
+        for connection in connections {
             let Ok(mut stream) = acceptor.accept(connection) else {
                 continue;
             };

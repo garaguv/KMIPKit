@@ -28,6 +28,9 @@ and KMIPKit is its signer:
 | Spring Boot | [java/spring-boot.md](java/spring-boot.md#tokens-signed-by-the-kms) | [`TokensExample.java`](../bindings/java-spring-boot/examples/src/main/java/example/tokens/TokensExample.java): Nimbus, and the address of the JWKS |
 | ASP.NET Core | [csharp/aspnetcore.md](csharp/aspnetcore.md#tokens-signed-by-the-kms) | [`Tokens`](../bindings/csharp-aspnetcore/examples/Tokens/Program.cs): Microsoft.IdentityModel, and the address of the JWKS |
 
+From a script, [`kmipkit jwt sign`](cli/tokens.md) (from 1.6.0 on) gives the whole token, and `kmipkit jwt jwks`
+the set.
+
 The signer is some twenty lines in each example, to copy. The examples in Rust,
 Java, C#, Python, Go and Node.js print this; those in C and C++ print the sets and the
 tokens, for another library to verify:
