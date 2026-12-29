@@ -54,10 +54,8 @@ msgid "A KMIP server or proxy. A cryptography library: the server computes. What
 msgstr "KMIP 服务器或代理；密码库：由服务器进行计算。在程序中计算的是[信封加密和盲索引](1)、对为[令牌](2)或用 [KMS 的私钥](3)制作的每个签名的检查，以及要签名的长消息的哈希。完全用纯 Python 实现的内容：协议在本机代码中运行。"
 
 #: docs/python.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
 msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0）：在 PyPI 上为 `kmipkit`（`pip install kmipkit`），Git 标签为 `python-v1.5.1`，并有[变更日志](1)（[发布版本](2)）。只有 MAJOR 版本会破坏程序，1.5.0 是唯一的例外。目前针对三台真实的服务器测试过（[测试了什么](3)）。见[稳定性](4)。"
+msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0）：在 PyPI 上为 `kmipkit`（`pip install kmipkit`），Git 标签为 `python-v1.5.1`，并有[变更日志](1)（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
@@ -76,10 +74,8 @@ msgid "**From a clone**, for a commit that is not released, or where no wheel fi
 msgstr "**从克隆的仓库**，用于尚未发布的提交，或没有合适的 wheel 时：在安装了 Rust、OpenSSL 的头文件和 C 编译器之后（[在每种系统上是什么](1)），"
 
 #: docs/python.md
-#, fuzzy
-#| msgid "The package is found by `import` like any other; the native library is found through `KMIPKIT_LIBRARY`, a copy inside the package, or the system's loader ([in that order](1)). This says whether both are there:"
 msgid "The package is found by `import` like any other; the native library is found through `KMIPKIT_LIBRARY`, a copy inside the package, or one installed on the system ([in that order](1)). This says whether both are there:"
-msgstr "软件包像其他任何软件包一样通过 `import` 找到；本机库通过 `KMIPKIT_LIBRARY`、软件包内的副本或系统的加载器找到（[按此顺序](1)）。以下命令说明两者是否都已就绪："
+msgstr "软件包像其他任何软件包一样通过 `import` 找到；本机库通过 `KMIPKIT_LIBRARY`、软件包内的副本或安装在系统中的库找到（[按此顺序](1)）。以下命令说明两者是否都已就绪："
 
 #: docs/python.md
 msgid "The package alone can also be installed from the repository at a commit, without a clone, with pip or uv:"
@@ -542,14 +538,12 @@ msgid "A copy inside the package, `kmipkit/_lib/` (what a [wheel](1) for one pla
 msgstr "软件包内的副本，`kmipkit/_lib/`（用于单个平台的 [wheel](1) 所带的内容）。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "The system's loader: `ctypes.util.find_library(\"kmipkit_c\")`, then the bare file name (`libkmipkit_c.so` and `libkmipkit_c.so.2`, `libkmipkit_c.dylib` and `libkmipkit_c.2.dylib`, `kmipkit_c.dll`; the number is the package's ABI, the name `make install` gives the library), which the loader looks for where it always does (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, the directories of the system)."
 msgid "One installed on the system: what `ctypes.util.find_library(\"kmipkit_c\")` finds (on Windows, in `PATH`), then the file name (`libkmipkit_c.so` and `libkmipkit_c.so.2`, `libkmipkit_c.dylib` and `libkmipkit_c.2.dylib`, `kmipkit_c.dll`; the number is the package's ABI, the name `make install` gives the library). On Linux the loader looks for it where it always does (`LD_LIBRARY_PATH`, the directories of the system), and on Windows next to `python.exe` and in `System32`. On macOS it is the one in `/usr/local/lib`."
-msgstr "系统的加载器：`ctypes.util.find_library(\"kmipkit_c\")`，然后是不带路径的文件名（`libkmipkit_c.so` 和 `libkmipkit_c.so.2`、`libkmipkit_c.dylib` 和 `libkmipkit_c.2.dylib`、`kmipkit_c.dll`；该数字是软件包的 ABI，即 `make install` 为库所用的名称），由加载器在其通常的位置查找（`LD_LIBRARY_PATH`、`DYLD_LIBRARY_PATH`、系统的各目录）。"
+msgstr "安装在系统中的库：`ctypes.util.find_library(\"kmipkit_c\")` 所找到的（在 Windows 上，在 `PATH` 中查找），然后是文件名（`libkmipkit_c.so` 和 `libkmipkit_c.so.2`、`libkmipkit_c.dylib` 和 `libkmipkit_c.2.dylib`、`kmipkit_c.dll`；该数字是软件包的 ABI，即 `make install` 为库所用的名称）。在 Linux 上，由加载器在其通常的位置查找（`LD_LIBRARY_PATH`、系统的各目录）；在 Windows 上，在 `python.exe` 旁边和 `System32` 中查找。在 macOS 上，为 `/usr/local/lib` 中的库。"
 
 #: docs/python/install.md
 msgid "The working directory is not searched, on any system. A program with more rights than who started it (setuid, setgid, or a Python with capabilities) does not read `KMIPKIT_LIBRARY`, nor `KMIPKIT_AGILITY_LIBRARY`: who started it wrote its environment. It gives the path to `load_library`."
-msgstr ""
+msgstr "在任何系统上都不会在工作目录中查找。权限高于启动它的用户的程序（setuid、setgid，或带有 capabilities 的 Python）不读取 `KMIPKIT_LIBRARY`，也不读取 `KMIPKIT_AGILITY_LIBRARY`：因为它的环境是由启动它的用户写入的。它应把路径交给 `load_library`。"
 
 #: docs/python/install.md
 msgid "When none loads, the error says what was tried and why each failed ([what that looks like](1))."
@@ -564,14 +558,12 @@ msgid "`kmipkit.__version__` is the version of the package (the one in `pyprojec
 msgstr "`kmipkit.__version__` 是软件包的版本（即 `pyproject.toml` 中的版本），`library_version()` 是库的版本，`abi_version()` 是库的 ABI。这里两个版本相同，因为两者都为 `1.5.1`；它们分别发布，不必相同。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. A bare name (`kmipkit_c.dll`) has none, and it is not looked for in the working directory: give a path for that (`.\\kmipkit_c.dll`). On Linux and macOS the library finds OpenSSL as any program does."
 msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. On Linux and macOS the library finds OpenSSL as any program does."
-msgstr "在 Windows 上，加载库之前会把库所在的目录加入 DLL 搜索路径（`os.add_dll_directory`），这样可以找到它旁边的 DLL（OpenSSL 的）。不带路径的名称（`kmipkit_c.dll`）没有目录，也不会在工作目录中查找它：要这样做，请给出路径（`.\\kmipkit_c.dll`）。在 Linux 和 macOS 上，库像任何程序一样查找 OpenSSL。"
+msgstr "在 Windows 上，加载库之前会把库所在的目录加入 DLL 搜索路径（`os.add_dll_directory`），这样可以找到它旁边的 DLL（OpenSSL 的）。在 Linux 和 macOS 上，库像任何程序一样查找 OpenSSL。"
 
 #: docs/python/install.md
 msgid "A bare name given in 1 or 2 (`kmipkit_c.dll`) is looked for where the last of 4 says, and not in the working directory: give a path for that (`./kmipkit_c.dll`)."
-msgstr ""
+msgstr "在 1 或 2 中给出的不带路径的名称（`kmipkit_c.dll`），会在 4 的最后一项所说的位置查找，而不在工作目录中查找：要在工作目录中查找，请给出路径（`./kmipkit_c.dll`）。"
 
 #: docs/python/install.md
 msgid "Wheels"
@@ -698,10 +690,8 @@ msgid "The package and the C library it calls, from the root of the repository:"
 msgstr "软件包及其所调用的 C 库，在仓库的根目录中构建："
 
 #: bindings/python/examples/README.md
-#, fuzzy
-#| msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then asks the system loader ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.5.1`): those of this directory on `main` may use what is not released yet."
 msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.5.1`): those of this directory on `main` may use what is not released yet."
-msgstr "`KMIPKIT_LIBRARY` 指明库文件（在 Windows 上为 `kmipkit_c.dll`，在 macOS 上为 `libkmipkit_c.dylib`）；没有它时，软件包会查找自己的副本，然后询问系统的加载器（[如何找到库](1)）。如果改用来自 PyPI 的软件包（`pip install kmipkit`，即内含库的 wheel），则不需要 cargo，也不需要 `KMIPKIT_LIBRARY`，但请从该发布版本的 Git 标签（`python-v1.5.1`）取得示例：`main` 上该目录中的示例可能使用尚未发布的内容。"
+msgstr "`KMIPKIT_LIBRARY` 指明库文件（在 Windows 上为 `kmipkit_c.dll`，在 macOS 上为 `libkmipkit_c.dylib`）；没有它时，软件包会查找自己的副本，然后查找安装在系统中的库（[如何找到库](1)）。如果改用来自 PyPI 的软件包（`pip install kmipkit`，即内含库的 wheel），则不需要 cargo，也不需要 `KMIPKIT_LIBRARY`，但请从该发布版本的 Git 标签（`python-v1.5.1`）取得示例：`main` 上该目录中的示例可能使用尚未发布的内容。"
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
@@ -725,7 +715,7 @@ msgstr "用于 `listener.py`：要监听的地址。这时 `KMIP_CERT` 和 `KMIP
 
 #: bindings/python/examples/README.md
 msgid "For `listener.py`: the name that the certificate of the servers it accepts must be for."
-msgstr ""
+msgstr "用于 `listener.py`：它所接受的服务器的证书必须是为哪个名称签发的。"
 
 #: bindings/python/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.py`, `batch.py`, `pool.py`, `async_pool.py`, `diagnostics.py`, `request_hook.py`, `telemetry.py`, `reencrypt.py`, `tape_key.py`, `connect.py`, `key_lifecycle.py` and `config_secret.py` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.py` (its HTTPS port as the second server). `encrypt.py`, `envelope.py` and `field_encryption.py` need AES-GCM, which a port of its `--identity` does. `sign.py`, `certificate.py` and `wrap_export.py` need what it does not have (key pairs, *Sign*, key wrapping, certificates). `jwt_tokens.py`, `signing_key.py`, `byok_wrap.py`, `transfer_keys.py` and `post_quantum.py` need the servers it starts for the tests, which run them. It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
@@ -764,10 +754,8 @@ msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 a
 msgstr "用于 Python 3.10 及更高版本的密钥管理互操作性协议（KMIP 2.0、2.1 和 3.0）客户端：规范的每个操作，基于 TLS 或 HTTPS，采用 TTLV、JSON 或 XML，具有批处理、用于线程的连接池、用于 `asyncio` 的异步连接池，并对服务器发送给客户端的内容作出响应。它默认按 KMIP 的规定书写；对于只能读取 KMIP 所允许的部分形式的服务器，通过其 **profile**（`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`）或连接、单个调用或批处理的设置使用这些形式，这样一个程序可以用同样的代码与多台服务器通信；`client.detect_profile()` 询问服务器需要哪个 profile，库所没有的 profile 在运行时从文件加载。它是通过 `ctypes` 调用的 KMIPKit 本机库（用 Rust 编写，具有 C 接口）；软件包没有其他依赖项。"
 
 #: bindings/python/README.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program ([stability](3))."
 msgid "Version 1.5.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
-msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0），有一名维护者。在 GitHub 上以 `python-v1.5.1` 发布，并由发布工作流从那里把 sdist 和各 wheel 发布到这里（[发布版本](1)）；更改内容见[变更日志](2)。只有 MAJOR 版本会破坏程序（[稳定性](3)）。"
+msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0），有一名维护者。在 GitHub 上以 `python-v1.5.1` 发布，并由发布工作流从那里把 sdist 和各 wheel 发布到这里（[发布版本](1)）；更改内容见[变更日志](2)。只有 MAJOR 版本会破坏程序，不过 MINOR 版本可能更严格（[稳定性](3)）。"
 
 #: bindings/python/README.md
 msgid "A wheel carries the native library, with OpenSSL built in, for:"
@@ -1291,7 +1279,7 @@ msgstr "KMIP 3.0：其 *Name* 为该文本的对象。"
 
 #: docs/python/requests.md
 msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the identifier as the response has it, a `str` or an `Id`, and not its `str(...)`; if you store the text, store its `kind` with it."
-msgstr ""
+msgstr "KMIP 3.0 的服务器可能在响应中以 *Reference* 指明其对象，并且不接受以其他任何形式传回。因此请把响应中的标识符原样交给下一次调用，即 `str` 或 `Id`，而不是它的 `str(...)`；如果要保存该文本，请把它的 `kind` 一起保存。"
 
 #: docs/python/requests.md
 msgid "`None` as the identifier of a [shortcut](1) (`client.destroy(None)`, `batch.get(None)`) is a `TypeError`: without an identifier, in a batch, the server takes the object of the request before. Write `Id.placeholder()` when it is what you mean. An empty text is sent as it is, and the server says that there is no such object. `certify` takes `None` with a `certificate_request_value`, which has the key in it. A request object is sent as written, and so is an operation whose fields are all optional (`client.archive()`): without an identifier, the server uses the placeholder. `None` as the data is a `TypeError` too, and `b\"\"` is no data. It is right where the call gives a digest (`digested_data`) or says that it is a part of a longer operation (`correlation_value`, `init_indicator`, `final_indicator`)."
@@ -1363,7 +1351,7 @@ msgstr "`Item` 是一个标签、一个类型和一个值，或由条目组成�
 
 #: docs/python/requests.md
 msgid "Two items are equal (`==`) if their tag, type and value are, with all that is inside. A *Big Integer* is its bytes, so one of `01` is not equal to one of `00 01`; before 1.6.0 they were compared as TTLV writes them, which is what `encode()` gives."
-msgstr ""
+msgstr "如果两个条目的标签、类型和值以及内部的所有内容都相同，则它们相等（`==`）。*Big Integer* 按其字节比较，因此 `01` 与 `00 01` 不相等；1.6.0 之前按 TTLV 书写它们的形式进行比较，即 `encode()` 所给出的形式。"
 
 #: docs/python/requests.md
 msgid "`Item.structure(tag, *children)`; `item.add(*children)` adds more and returns the item"
@@ -1386,10 +1374,8 @@ msgid "An object's identifier, typed as a version writes it"
 msgstr "对象的标识符，使用某个版本书写它时所用的类型"
 
 #: docs/python/requests.md
-#, fuzzy
-#| msgid "`Item.decode(data, encoding, max_message_size=65536, max_depth=8)`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it raises `KmipError`. With one set, the other, or 0, is 16 MiB or 64 levels. With none, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
 msgid "`Item.decode(data, encoding, max_message_size=65536, max_depth=8, max_message_items=1000)`: the most bytes read, in the three encodings, the deepest nesting (at most 128) and, from 1.6.0 on, the most items, counting each structure and each field; beyond one it raises `KmipError`. With one set, another, or 0, is 16 MiB, 64 levels or 262,144 items (or one for each 64 bytes of `max_message_size` if that is more). With none, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
-msgstr "`Item.decode(data, encoding, max_message_size=65536, max_depth=8)`：三种编码所读取的最大字节数，以及最深的嵌套（最多为 128）；超出其中之一时引发 `KmipError`。只设置其中一个时，另一个（或为 0 的那个）为 16 MiB 或 64 级。都没有设置时，读取任意大小的 TTLV，以及最大 16 MiB 的 JSON 和 XML，嵌套最多 64 级。自 1.4.0 起"
+msgstr "`Item.decode(data, encoding, max_message_size=65536, max_depth=8, max_message_items=1000)`：三种编码所读取的最大字节数、最深的嵌套（最多为 128），以及自 1.6.0 起的最大条目数，每个结构和每个字段都计算在内；超出其中之一时引发 `KmipError`。只设置其中一个时，其他的（或为 0 的那个）为 16 MiB、64 级或 262,144 个条目（如果按 `max_message_size` 每 64 字节一个计算得出的数更大，则为该数）。都没有设置时，读取任意大小的 TTLV，以及最大 16 MiB 的 JSON 和 XML，嵌套最多 64 级。自 1.4.0 起"
 
 #: docs/python/requests.md
 msgid "`item.tag` (a `Tag`, or an `int` for a vendor's), `item.type` (`ItemType`)"
@@ -1408,10 +1394,8 @@ msgid "`item.key_bytes(version)`: the *Key Material* of a Symmetric Key, a Secre
 msgstr "`item.key_bytes(version)`：Symmetric Key、Secret Data、PKCS #8 格式的密钥等的 *Key Material*，条件是其格式的材料为字节，并且没有包装。其他任何内容（证书、已包装的密钥、透明格式）会引发 `InvalidArgument`，其消息说明原因，其提示说明应改为读取什么（证书的字节为它的 `child(Tag.CERTIFICATE_VALUE)`）"
 
 #: docs/python/requests.md
-#, fuzzy
-#| msgid "`item.describe()`: names, the size instead of every Byte String and Big Integer, and `(hidden)` instead of a password. `item.describe(Naming(vendors=[Cosmian.PRODUCT]))` writes what is of those products by its name instead of its number (from 1.4.0 on)"
 msgid "`item.describe()`: names, the size instead of every Byte String and Big Integer, and `(hidden)` instead of a password or of a vendor's text or number. It is cut at 1 MiB. `item.describe(Naming(vendors=[Cosmian.PRODUCT]))` writes what is of those products by its name instead of its number (from 1.4.0 on)"
-msgstr "`item.describe()`：使用名称，用大小代替每个 Byte String 和 Big Integer，并用 `(hidden)` 代替密码。`item.describe(Naming(vendors=[Cosmian.PRODUCT]))` 对属于这些产品的内容使用名称而不是编号（自 1.4.0 起）"
+msgstr "`item.describe()`：使用名称，用大小代替每个 Byte String 和 Big Integer，并用 `(hidden)` 代替密码以及厂商的文本或数字。它在 1 MiB 处截断。`item.describe(Naming(vendors=[Cosmian.PRODUCT]))` 对属于这些产品的内容使用名称而不是编号（自 1.4.0 起）"
 
 #: docs/python/requests.md
 msgid "`item.encode(encoding, naming=None)`: TTLV, or the UTF-8 text of JSON or XML"
@@ -2119,7 +2103,7 @@ msgstr "**以包装形式取出密钥**：同样的 *Get*，带有指明用哪�
 
 #: docs/python/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap_export.py`](1) does."
-msgstr ""
+msgstr "用于包装的密钥需要 `CryptographicUsageMask.WRAP_KEY`，并且必须处于激活状态。它自己的 *Cryptographic Parameters* 必须与请求所写明的相同，否则服务器会拒绝（KMIP 2.1，*Key Wrapping Specification*）：请像 [`wrap_export.py`](1) 那样，在创建它时带上这些参数。"
 
 #: docs/python/keys.md
 msgid "*Export* and *Import* do the same with the object's attributes along: `client.export(...)` returns `object` and `attributes`, and `client.import_(...)` (with a `_`: `import` is a keyword of Python) takes them. The whole program, with the checks, is [`wrap_export.py`](1)."
@@ -2315,7 +2299,7 @@ msgstr "无法使用某个设置：不存在的文件，无法读取的证书或
 
 #: docs/python/errors.md
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothing_was_sent` says (from 1.6.0 on)"
-msgstr ""
+msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败：由 `nothing_was_sent` 说明（自 1.6.0 起）"
 
 #: docs/python/errors.md
 msgid "The server cannot be reached (name not found, connection refused), or the connection broke."
@@ -2334,10 +2318,8 @@ msgid "Maybe (nothing, from `accept`, or if it was the connection or its TLS han
 msgstr "可能（来自 `accept`，或耗时过长的是连接或其 TLS 握手时，则没有：`nothing_was_sent`）"
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "The TLS handshake failed: the server's certificate is not trusted, or not for that name. (Under TLS 1.3 a server refuses the client's certificate after the handshake, so that one is a `ConnectionFailure`: [troubleshooting](1).)"
 msgid "The TLS handshake failed: the server's certificate is not trusted, or not for that name. From `Listener.accept`: of one server that connected; the listener is still usable, accept again. (Under TLS 1.3 a server refuses the client's certificate after the handshake, so that one is a `ConnectionFailure`: [troubleshooting](1).)"
-msgstr "TLS 握手失败：服务器的证书不受信任，或不是针对该名称的。（使用 TLS 1.3 时，服务器在握手之后拒绝客户端的证书，因此那种情况为 `ConnectionFailure`：[故障排查](1)。）"
+msgstr "TLS 握手失败：服务器的证书不受信任，或不是针对该名称的。来自 `Listener.accept` 时：是某一台已连接的服务器的握手；监听器仍然可用，请再次接受连接。（使用 TLS 1.3 时，服务器在握手之后拒绝客户端的证书，因此那种情况为 `ConnectionFailure`：[故障排查](1)。）"
 
 #: docs/python/errors.md
 msgid "The request is not valid KMIP in the version in use (`is_not_in_version`), cannot be written in the connection's XML (a control character in a text: nothing was sent, and TTLV holds every request), is too large to encode, or uses what the declared product does not have."
@@ -2385,7 +2367,7 @@ msgstr "请求钩子（`Options.request_hook`）拒绝了请求，或交回了�
 
 #: docs/python/errors.md
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
-msgstr ""
+msgstr "否，但发送多个请求的调用（`retire`、`rewrap`、转移）在第一个请求之后遭到拒绝时除外：由 `nothing_was_sent` 说明（自 1.6.0 起）"
 
 #: docs/python/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing"
@@ -2440,20 +2422,16 @@ msgid "For `Pending`, the *Asynchronous Correlation Value*; `b\"\"` otherwise."
 msgstr "对于 `Pending`，为 *Asynchronous Correlation Value*；否则为 `b\"\"`。"
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "Whether it is certain that the server received nothing, so that the request can be sent again safely."
 msgid "Whether it is certain that the server received nothing, so that the request can be sent again safely. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr "是否可以确定服务器没有收到任何内容，从而可以安全地再次发送请求。"
+msgstr "是否可以确定服务器没有收到任何内容，从而可以安全地再次发送请求。发送多个请求的调用（`retire`、`rewrap`、转移）一旦发送了一个请求，无论因何停止，都为 false（自 1.6.0 起）。"
 
 #: docs/python/errors.md
 msgid "Whether the request uses what the KMIP version of the connection does not have."
 msgstr "请求是否使用了连接的 KMIP 版本所没有的内容。"
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited_ms` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `None`, empty or 0. `None` if the failure has none of them."
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited_ms` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `None`, empty or 0. `None` if the failure has none of them."
-msgstr "错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`requested_identifier` 和 `answered_identifier`（涉及另一个对象的响应）；`unreadable_attributes`（没有读取的属性的标签）；`server_versions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`waited_ms`（用于全部连接都在使用中的连接池；以整毫秒计，不足一毫秒的部分略去）；`item_name` 及 `kmip_version`，或及 `product` 和 `product_version`（该 KMIP 版本或厂商产品的该版本缺少什么）；`product_versions`（要求 profile 的另一个版本时，它所知道的版本）；`tag`、`parent_tag`、`expected_tag`、`expected_type` 和 `found_type`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`missing` 和 `unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`ttlv_problem`（一个 `TtlvProblem`）、`ttlv_offset` 和 `ttlv_value`（TTLV 有什么错误、在哪个字节以及所涉及的数字）；`item_path`（JSON 或 XML 文档有误的位置）；`problem`（值、文档或 profile 有什么错误，不含位置）；`step`（为云包装密钥时正在做什么）；以及 `profile_file`、`profile_line`、`profile_column` 和 `profile_key`（profile 有误的位置）。`setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为 `None`、空或 0。如果该失败没有其中任何内容，则为 `None`。"
+msgstr "错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`requested_identifier` 和 `answered_identifier`（涉及另一个对象的响应；两者都是完整的，消息中有每个标识符的前 128 个字符）；`unreadable_attributes`（没有读取的属性的标签）；`server_versions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`waited_ms`（用于全部连接都在使用中的连接池；以整毫秒计，不足一毫秒的部分略去）；`item_name` 及 `kmip_version`，或及 `product` 和 `product_version`（该 KMIP 版本或厂商产品的该版本缺少什么）；`product_versions`（要求 profile 的另一个版本时，它所知道的版本）；`tag`、`parent_tag`、`expected_tag`、`expected_type` 和 `found_type`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`missing` 和 `unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`ttlv_problem`（一个 `TtlvProblem`）、`ttlv_offset` 和 `ttlv_value`（TTLV 有什么错误、在哪个字节以及所涉及的数字）；`item_path`（JSON 或 XML 文档有误的位置）；`problem`（值、文档或 profile 有什么错误，不含位置）；`step`（为云包装密钥时正在做什么）；以及 `profile_file`、`profile_line`、`profile_column` 和 `profile_key`（profile 有误的位置）。`setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为 `None`、空或 0。如果该失败没有其中任何内容，则为 `None`。"
 
 #: docs/python/errors.md
 msgid "For an `InvalidResponse` whose answer arrived whole but could not be read, its start as an [`UnreadAnswer`](1), if the client was told to keep it (`keep_unread_answer`); `None` otherwise. It can hold secrets."
@@ -2461,7 +2439,7 @@ msgstr "对于响应完整到达而无法读取的 `InvalidResponse`，如果要
 
 #: docs/python/errors.md
 msgid "The encoding (`Encoding`) that answer arrived in, kept or not; `None` for any other error. From 1.6.0 on."
-msgstr ""
+msgstr "该响应到达时的编码（`Encoding`），无论是否保留了它；对于其他任何错误为 `None`。自 1.6.0 起。"
 
 #: docs/python/errors.md
 msgid "`str(error)` is the message, and the hint on a second line. `error.args` is `(message,)`. The texts are for people and can change between versions: decide by the class, `kind` and `result_reason`."
@@ -2500,10 +2478,8 @@ msgid "A hint of a refusal fits the connection it came on: a form of JSON or XML
 msgstr "针对拒绝的提示与发生拒绝的连接相符：只有在采用 JSON 或 XML 并以该方式书写请求的连接上，才会给出 JSON 或 XML 的形式（`Options` 或 `Call` 中的 `mask_names = MaskNames.NUMBER`）；只有在没有 profile 的连接上，才会给出服务器的 profile。在采用 JSON 或 XML 而没有 profile 的连接上，如果请求因格式错误遭到拒绝（*Invalid Message*、*Invalid Field* 或没有原因），并且没有更确切的信息，提示会说明各服务器所读取的形式不同。每个指明 profile 的提示还会指明 `Client.detect_profile`，它询问服务器是哪个产品，并给出其内置或已加载的 profile 的名称（[检测服务器的 profile](1)）。"
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "The library writes its messages and hints once, for every language, and the package rewrites the names in them into Python's: the names of the C interface (`kmip_locate`, `kmip_options.timeout_ms`) become what Python calls the same thing (`Client.locate`, `Options.timeout_ms`), the attributes of an error (`kmip_error_unread_answer`) become those of `KmipError` (`KmipError.unread_answer`), and a group of constants (`not one of KMIP_ENCODING_*`) its enumeration (`not one of Encoding.*`). What the server wrote is never changed. `kmipkit.errors.in_python(text)` does the same to any text of the library. `tests/test_hints.py` reads every hint the library has and checks that it names only what the package has: no name of C or Rust, no setting `Options` or `Call` does not have. A name left as the C interface has it (`kmip_...`) would be a gap to report, not a different error."
 msgid "The library writes its messages and hints once, for every language, and the package rewrites the names in them into Python's: the names of the C interface (`kmip_locate`, `kmip_options.timeout_ms`) become what Python calls the same thing (`Client.locate`, `Options.timeout_ms`), the attributes of an error (`kmip_error_unread_answer`) become those of `KmipError` (`KmipError.unread_answer`), and a group of constants (`not one of KMIP_ENCODING_*`) its enumeration (`not one of Encoding.*`). What the server wrote is never changed. `kmipkit.errors.in_python(text)` does the same to any text of the library; one of more than 4096 characters, which none of the library's own is, stays as it is. `tests/test_hints.py` reads every hint the library has and checks that it names only what the package has: no name of C or Rust, no setting `Options` or `Call` does not have. A name left as the C interface has it (`kmip_...`) would be a gap to report, not a different error."
-msgstr "库为所有语言统一编写其消息和提示，软件包把其中的名称改写为 Python 的名称：C 接口的名称（`kmip_locate`、`kmip_options.timeout_ms`）成为 Python 对同一事物的称呼（`Client.locate`、`Options.timeout_ms`），错误的属性（`kmip_error_unread_answer`）成为 `KmipError` 的属性（`KmipError.unread_answer`），一组常量（`not one of KMIP_ENCODING_*`）成为其枚举（`not one of Encoding.*`）。绝不更改服务器所写的内容。`kmipkit.errors.in_python(text)` 对库的任何文本做同样的事。`tests/test_hints.py` 读取库的每个提示，并检查它只指明软件包所具有的内容：没有 C 或 Rust 的名称，也没有 `Options` 或 `Call` 所没有的设置。仍保持 C 接口写法的名称（`kmip_...`）是应报告的遗漏，而不是另一种错误。"
+msgstr "库为所有语言统一编写其消息和提示，软件包把其中的名称改写为 Python 的名称：C 接口的名称（`kmip_locate`、`kmip_options.timeout_ms`）成为 Python 对同一事物的称呼（`Client.locate`、`Options.timeout_ms`），错误的属性（`kmip_error_unread_answer`）成为 `KmipError` 的属性（`KmipError.unread_answer`），一组常量（`not one of KMIP_ENCODING_*`）成为其枚举（`not one of Encoding.*`）。绝不更改服务器所写的内容。`kmipkit.errors.in_python(text)` 对库的任何文本做同样的事；超过 4096 个字符的文本会保持原样，库自己的文本都没有这么长。`tests/test_hints.py` 读取库的每个提示，并检查它只指明软件包所具有的内容：没有 C 或 Rust 的名称，也没有 `Options` 或 `Call` 所没有的设置。仍保持 C 接口写法的名称（`kmip_...`）是应报告的遗漏，而不是另一种错误。"
 
 #: docs/python/errors.md
 msgid "With `keep_unread_answer` on the connection, a call or a batch ([settings](1)), an `InvalidResponse` for an answer that arrived whole and is not TTLV that can be read, or not KMIP in JSON or XML, keeps its start in `unread_answer`, an `UnreadAnswer`, a frozen dataclass:"
@@ -2946,10 +2922,8 @@ msgid "Its port (KMIP's). A 0 is refused (`ValueError`)."
 msgstr "它的端口（KMIP 的端口）。0 会遭到拒绝（`ValueError`）。"
 
 #: docs/python/settings.md
-#, fuzzy
-#| msgid "A PEM file of the authorities to trust. Several go in one PEM, one after another. With neither this nor `ca_pem`, the system's."
 msgid "A PEM file of the authorities to trust. Several go in one PEM, one after another. With neither this nor `ca_pem`, the system's. A revocation list in it is refused: that goes in `crl_file` ([how](1); from 1.6.0 on)."
-msgstr "含有要信任的 CA 的 PEM 文件。多个 CA 放在一个 PEM 中，逐个排列。既没有它也没有 `ca_pem` 时，使用系统的 CA。"
+msgstr "含有要信任的 CA 的 PEM 文件。多个 CA 放在一个 PEM 中，逐个排列。既没有它也没有 `ca_pem` 时，使用系统的 CA。其中的吊销列表会遭到拒绝：吊销列表应放在 `crl_file` 中（[方法](1)；自 1.6.0 起）。"
 
 #: docs/python/settings.md
 msgid "A list of more such files: the authorities of all of them are trusted. From 1.5.0 on."
@@ -3205,7 +3179,7 @@ msgstr "所读取结构的最深嵌套。最多为 128：更大的值按 128 处
 
 #: docs/python/settings.md
 msgid "`0`: 262,144, or one for each 64 bytes of `max_message_size` if that is more"
-msgstr ""
+msgstr "`0`：262,144；如果按 `max_message_size` 每 64 字节一个计算得出的数更大，则为该数"
 
 #: docs/python/settings.md
 msgid "A function given an `Event` for every exchange ([diagnostics](1)). `set_trace` of a `Client` or an `AsyncPool` changes it later."
@@ -3572,10 +3546,8 @@ msgid "`client.batch()` gives a `Batch`, to which requests are added. Every oper
 msgstr "`client.batch()` 给出 `Batch`，向其中加入请求。每个操作都是它的一个方法，加入根据其参数构造的请求（`batch.create(...)`、`batch.get(...)`），并返回 `Receipt`，也包括 Rust 客户端的各快捷方法（`batch.create_aes_key(256)`、`batch.get(key)`：[快捷方法](1)）；`batch.add(request)` 加入请求对象，`receipt.request` 是方法所构造的请求。在调用 `client.send_batch(batch)` 之前不发送任何内容，它在一条消息中交互整个批处理，并返回 `BatchResults`："
 
 #: docs/python/batches.md
-#, fuzzy
-#| msgid "A batch is sent once: after that, adding to it and sending it again raise `InvalidRequest`, and another has to be made. If the error of `send_batch` says that nothing was sent (`error.nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
 msgid "A batch is sent once: after that, adding to it and sending it again raise `InvalidRequest`, and another has to be made. If the error of `send_batch` says that nothing was sent (`error.nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again, with its settings of then: one that was taken back (`batch.client_correlation_value = None`) is not sent."
-msgstr "批处理只发送一次：之后向它加入内容和再次发送它都会引发 `InvalidRequest`，必须创建另一个。如果 `send_batch` 的错误表明没有发送任何内容（`error.nothing_was_sent`：没有请求的批处理、请求钩子拒绝、无法连接的服务器），批处理会保持原样，并可以再次发送。"
+msgstr "批处理只发送一次：之后向它加入内容和再次发送它都会引发 `InvalidRequest`，必须创建另一个。如果 `send_batch` 的错误表明没有发送任何内容（`error.nothing_was_sent`：没有请求的批处理、请求钩子拒绝、无法连接的服务器），批处理会保持原样，并可以再次发送，使用它那时的各设置：已取消的设置（`batch.client_correlation_value = None`）不会发送。"
 
 #: docs/python/batches.md
 msgid "A request is read when it is added. One that the KMIP version of the connection does not have, or that cannot be written, is refused there, and the batch keeps the others. An object can be changed and added again, and a `bytearray` of it can be erased at once."
@@ -4310,10 +4282,8 @@ msgid "`Refusal(reason, message)` answers with that *Result Reason* (`ResultReas
 msgstr "`Refusal(reason, message)` 以该 *Result Reason*（`ResultReason`，默认为 `GENERAL_FAILURE`）和 *Result Message* 响应。消息中的零字节变为空格；不是 32 位数字的原因变为 *General Failure*。"
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "**Any other exception** is answered as *General Failure* with a fixed message, `the client failed to handle the request`, the same in every language: its own text is not sent, because it may tell the server what it should not know. It is logged, with its traceback, to the logger `kmipkit` at `ERROR` (`a handler failed; the request is refused`). Whatever the handler does, the library gets a defined answer and the connection goes on."
 msgid "**Any other exception** is answered as *General Failure* with a fixed message, `the client failed to handle the request`, the same in every language: its own text is not sent, because it may tell the server what it should not know. It is logged, with its traceback, to the logger `kmipkit` at `ERROR` (`a handler failed; the request is refused`). Whatever the handler does, the library gets a defined answer and the connection goes on. So it does if a signal arrives as the method is about to start, and it never runs: the request is refused (from 1.6.0 on)."
-msgstr "**其他任何异常**都以 *General Failure* 和固定的消息 `the client failed to handle the request` 响应，在每种语言中都相同：不发送异常自己的文本，因为它可能会向服务器透露不应知道的内容。它连同回溯信息在 `ERROR` 级别上记入日志记录器 `kmipkit`（`a handler failed; the request is refused`）。无论处理程序做什么，库都会得到确定的结果，连接会继续。"
+msgstr "**其他任何异常**都以 *General Failure* 和固定的消息 `the client failed to handle the request` 响应，在每种语言中都相同：不发送异常自己的文本，因为它可能会向服务器透露不应知道的内容。它连同回溯信息在 `ERROR` 级别上记入日志记录器 `kmipkit`（`a handler failed; the request is refused`）。无论处理程序做什么，库都会得到确定的结果，连接会继续。如果信号在方法即将开始时到达，使它根本没有运行，也是如此：请求会遭到拒绝（自 1.6.0 起）。"
 
 #: docs/python/server-requests.md
 msgid "A method runs on the thread that called `serve`, and cannot use the `Connection` or `Client` that is serving, nor close the `Client` (`RuntimeError`). It can read `connection.peer` and `connection.peer_certificate`, and [close the connection](1)."
@@ -4344,22 +4314,20 @@ msgid "required, unless `insecure_accept_anyone`"
 msgstr "必需，除非使用 `insecure_accept_anyone`"
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "The authorities whose servers are accepted: what connects must present a certificate they signed."
 msgid "The authorities whose servers are accepted: what connects must present a certificate they signed. A revocation list in them is refused by `Listener`: nobody would look at it."
-msgstr "接受哪些 CA 的服务器：连接的一方必须出示由它们签名的证书。"
+msgstr "接受哪些 CA 的服务器：连接的一方必须出示由它们签名的证书。其中的吊销列表会遭到 `Listener` 拒绝：因为不会有任何环节查看它。"
 
 #: docs/python/server-requests.md
 msgid "empty: every certificate of the authorities"
-msgstr ""
+msgstr "空：接受这些 CA 签发的每个证书"
 
 #: docs/python/server-requests.md
 msgid "`0`: 64 and 16"
-msgstr ""
+msgstr "`0`：64 和 16"
 
 #: docs/python/server-requests.md
 msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). From 1.6.0 on."
-msgstr ""
+msgstr "同时处于连接与握手结束之间的服务器可以有多少个，包括总数和来自同一地址的数量（在 IPv6 中为同一个 64 位网络）。自 1.6.0 起。"
 
 #: docs/python/server-requests.md
 msgid "Accept whoever connects, with or without a certificate. For tests. `options.verifies_clients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on)."
@@ -4391,13 +4359,11 @@ msgstr "`accept` 等待服务器连接多久，之后引发 `TimeoutFailure`（�
 
 #: docs/python/server-requests.md
 msgid "`None`: `timeout_ms`, and 30 seconds at most"
-msgstr ""
+msgstr "`None`：`timeout_ms`，并且最多为 30 秒"
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write."
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write, and then `accept` makes one handshake after another: a server that says nothing holds the rest."
-msgstr "与已连接的服务器进行的整个 TLS 握手最多可以持续多久，无论其间的读写如何分布：超过这个时间，握手失败，连接关闭，这样偶尔发送一个字节的一方就无法一直占用连接。负数：除了每次读写的 `timeout_ms` 之外，没有其他上限。"
+msgstr "与已连接的服务器进行的整个 TLS 握手最多可以持续多久，无论其间的读写如何分布：超过这个时间，握手失败，连接关闭，这样偶尔发送一个字节的一方就无法一直占用连接。负数：除了每次读写的 `timeout_ms` 之外，没有其他上限，并且这时 `accept` 会逐个进行握手：不发送任何内容的服务器会拖住其余的服务器。"
 
 #: docs/python/server-requests.md
 msgid "`None`: 120 seconds, or `timeout_ms` if that is longer; none if that is off"
@@ -4444,10 +4410,8 @@ msgid "`listener.closed` says whether `close` was called: nothing is accepted an
 msgstr "`listener.closed` 说明是否已调用 `close`：不再接受任何内容。"
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "A listener accepts only servers whose certificate the authority signed: what arrives is key material, to be trusted only from a server the program trusts. `key_pem`, `pkcs12`, `pkcs12_password` and `key_passphrase` are left out of the `repr` of `ListenerOptions`."
 msgid "Whoever has no certificate of the authority does not get in: what arrives is key material, to be trusted only from a server the program trusts. `key_pem`, `pkcs12`, `pkcs12_password` and `key_passphrase` are left out of the `repr` of `ListenerOptions`."
-msgstr "监听器只接受其证书由该 CA 签名的服务器：到达的内容是密钥材料，只能信任来自程序所信任的服务器的内容。`ListenerOptions` 的 `repr` 中略去了 `key_pem`、`pkcs12`、`pkcs12_password` 和 `key_passphrase`。"
+msgstr "没有该 CA 所签证书的任何一方都不能进入：到达的内容是密钥材料，只能信任来自程序所信任的服务器的内容。`ListenerOptions` 的 `repr` 中略去了 `key_pem`、`pkcs12`、`pkcs12_password` 和 `key_passphrase`。"
 
 #: docs/python/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time. This is in the native library: the one inside a wheel does it, and another ([which is used](1)) has to be `kmipkit_c` 1.5.1 or newer."
@@ -4474,10 +4438,8 @@ msgid "A server that fails the handshake makes `accept` raise `TlsError`, and an
 msgstr "握手失败的服务器会使 `accept` 引发 `TlsError`，接受连接超时（除非由 `accept_timeout_ms` 另行指定，否则为 5 分钟）则引发 `TimeoutFailure`，其提示为“accept again”：两种情况下监听器都可以继续接受连接。多个线程可以对同一个监听器调用 `accept`，每个线程为所得到的连接提供服务，从而同时为多台服务器提供服务："
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "`accept` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`handshake_timeout_ms`). From 1.4.0 on `listener.incoming()` only waits, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
 msgid "`accept` does two things: it waits for a server to connect, and makes the TLS handshake with it. The handshakes of several servers go on beside each other: one that connects and says nothing holds no other. From 1.4.0 on `listener.incoming()` only waits, and gives an `Incoming`, for a program that looks at who connected first: its `peer` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr "`accept` 做两件事：等待服务器连接，并与它进行 TLS 握手。如果服务器连接后什么也不发送，则在握手所允许的时间内（`handshake_timeout_ms`）会一直占用该调用。自 1.4.0 起，`listener.incoming()` 只进行等待，并给出 `Incoming`：它的 `peer` 是服务器的地址，它的 `handshake()` 在自己的线程中给出 `Connection`："
+msgstr "`accept` 做两件事：等待服务器连接，并与它进行 TLS 握手。多台服务器的握手会同时进行：连接之后不发送任何内容的服务器不会拖住其他服务器。自 1.4.0 起，`listener.incoming()` 只进行等待，并给出 `Incoming`，用于要先查看连接方是谁的程序：它的 `peer` 是服务器的地址，它的 `handshake()` 在自己的线程中给出 `Connection`："
 
 #: docs/python/server-requests.md
 msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `Incoming` whose handshake was not made closes its connection."
@@ -4493,7 +4455,7 @@ msgstr "**停止**：从任何线程调用 `listener.close()`，都会在几毫�
 
 #: docs/python/server-requests.md
 msgid "The servers whose handshake was under way when the listener is closed are closed."
-msgstr ""
+msgstr "关闭监听器时，仍在进行握手的服务器的连接会被关闭。"
 
 #: docs/python/server-requests.md
 msgid "`Connection.close()`, from another thread, ends a `serve` in progress: it raises `ConnectionFailure` at once, or when the handler's method it is in returns, and `close` waits for that. A method of the handler may call it for its own connection: it returns at once, and `serve` raises when that method has returned. `closed_here` of the exception is true in both cases: the program closed the connection, it was not lost."
@@ -4512,10 +4474,8 @@ msgid "`respond(handler, message)` answers one request message (TTLV bytes) of a
 msgstr "`respond(handler, message)` 对服务器的一条请求消息（TTLV 字节）作出响应，并返回响应消息以及客户端在其后所具有的角色（`EndpointRole`）：用于以自己的方式接收消息的程序。这里它对同一进程中的客户端的消息作出响应，就像由[传输](1)传送它们一样："
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
 msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`respond` 还接受 `time_stamp`，即响应的 *Time Stamp*，为自 1970 年起的秒数（`None`：当前时间），以及 `max_message_size` 和 `max_depth`，即读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。"
+msgstr "`respond` 还接受 `time_stamp`，即响应的 *Time Stamp*，为自 1970 年起的秒数（`None`：当前时间），以及 `max_message_size` 和 `max_depth`，即读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `max_message_size` 每 64 字节一个计算得出的数更大，则为该数；此调用不会更改它。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `max_message_size`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
 
 #: docs/python/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns `None` when the server closed the connection. The times and the limits are those of the listener."
@@ -4739,7 +4699,7 @@ msgstr "`Options(vendors=[...])`，或已创建的客户端上的 `client.add_ve
 
 #: docs/python/vendors.md
 msgid "names the vendor's tags, and the values of its enumerations, in the client's traces and previews (a text or a number under such a tag is [`(hidden)`](1) all the same);"
-msgstr ""
+msgstr "在客户端的跟踪和预览中，对厂商的标签及其枚举值使用名称（这种标签之下的文本或数字仍为 [`(hidden)`](1)）；"
 
 #: docs/python/vendors.md
 msgid "reads the vendor's names in JSON and XML responses, which are converted before anyone can say whose a name is;"
@@ -4850,10 +4810,8 @@ msgid "`event.text` is the event in one line, then the message if there is one: 
 msgstr "`event.text` 是单行形式的事件，如果有消息则在其后给出：上面的示例所写的就是它。"
 
 #: docs/python/diagnostics.md
-#, fuzzy
-#| msgid "**What a trace never shows**: every Byte String and Big Integer (keys, plaintext, ciphertext, IVs, signatures) is shown by its size only, and a secret of a credential that is a text or a number (a password) as `(hidden)`. Tags, enumeration values, numbers, dates, names and identifiers are shown; if those are sensitive for the program, filter the events."
 msgid "**What a trace never shows**: every Byte String and Big Integer (keys, plaintext, ciphertext, IVs, signatures) is shown by its size only, and a secret of a credential that is a text or a number (a password) as `(hidden)`. So is a vendor's text or number, which KMIP does not say what it is, from 1.6.0 on. Tags, enumeration values, numbers, dates, names and identifiers are shown; if those are sensitive for the program, filter the events."
-msgstr "**跟踪绝不显示什么**：每个 Byte String 和 Big Integer（密钥、明文、密文、IV、签名）只显示其大小，凭据中为文本或数字的机密（密码）则显示为 `(hidden)`。会显示标签、枚举值、数字、日期、名称和标识符；如果它们对程序来说是敏感的，请过滤各事件。"
+msgstr "**跟踪绝不显示什么**：每个 Byte String 和 Big Integer（密钥、明文、密文、IV、签名）只显示其大小，凭据中为文本或数字的机密（密码）则显示为 `(hidden)`。自 1.6.0 起，厂商的文本或数字也是如此，因为 KMIP 没有说明它是什么。会显示标签、枚举值、数字、日期、名称和标识符；如果它们对程序来说是敏感的，请过滤各事件。"
 
 #: docs/python/diagnostics.md
 msgid "The function runs on the thread that made the call, or on the thread of an `AsyncPool` ([concurrency](1)). It should be quick: the request waits for it."
@@ -5104,10 +5062,8 @@ msgid "`TransferReport` has `objects`, `notes`, `complete`, `stopped`, `source` 
 msgstr "`TransferReport` 含有 `objects`、`notes`、`complete`、`stopped`、`source`（名称）和 `dry_run`，以及文本形式的 `text`、`json` 和 `csv`，后者为标识符的对照表。每个 `TransferredObject` 含有（`None` 表示没有的内容；各枚举在 `kmipkit.constants` 中）："
 
 #: docs/python/transfer.md
-#, fuzzy
-#| msgid "Its identifier in each server. `target_id` is `None` if it is not in the target"
 msgid "Its identifier in each server. `target_id` is `None` if it is not in the target. One with a zero byte is not given (empty, and `None`), and `reason` says so"
-msgstr "它在每台服务器中的标识符。如果它不在目标服务器中，则 `target_id` 为 `None`"
+msgstr "它在每台服务器中的标识符。如果它不在目标服务器中，则 `target_id` 为 `None`。含有零字节的标识符不会给出（为空和 `None`），并由 `reason` 说明"
 
 #: docs/python/transfer.md
 msgid "A `TransferWay`: `IMPORT` or `REGISTER`. `None` if it did not get to the target"
@@ -5199,7 +5155,7 @@ msgstr "它属于一列，可以同时为多个线程提供服务，并且只在
 
 #: docs/python/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `new_key` without the column makes one that opens for any, as those of 1.5, which `BlindIndex(...)` still reads. `BlindIndex.bind_key(envelope, client, sealed_key, b\"customers.iban\")` seals one of those again for its column, with the same fingerprints, and `BlindIndex.open_bound` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "自 1.6.0 起，密封的密钥只能为它的列解封。不带列的 `new_key` 创建的密钥可以为任何列解封，与 1.5 的密钥相同，`BlindIndex(...)` 仍能读取它们。`BlindIndex.bind_key(envelope, client, sealed_key, b\"customers.iban\")` 把其中一个密钥为它的列重新密封，指纹不变，而 `BlindIndex.open_bound` 不接受其他密钥：[属于一个列，或属于任何列](1)。"
 
 #: docs/python/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and `seconds`. Zero for either turns it off; less than a millisecond counts as one."
@@ -5218,10 +5174,8 @@ msgid "**While a data key is reused or cached, a KMS key that was revoked goes o
 msgstr "**在重用或缓存数据密钥期间，已吊销的 KMS 密钥会继续起作用**，直到所给的时间过去。`envelope.clear_data_keys()`（自 1.3.0 起）擦除所保留的数据密钥，这样下一个调用会询问 KMS。与设置不同，它不等待正在运行的调用，并且可以由其中某个调用所调用的函数（流、跟踪、请求钩子）来调用（自 1.4.0 起）。这些设置还有什么代价，以及如何选择各数字，见 [envelope.md](1)。"
 
 #: docs/python/envelope.md
-#, fuzzy
-#| msgid "`seal_stream` and `open_stream` read a binary file object (`read`) to its end and write another (`write`), a segment at a time; neither is closed (`kmipkit.envelope.Reader` and `Writer` are their types, for a type checker). What a stream raises, the call raises. A stream cannot use the client of the call, nor close the envelope or change its settings: `RuntimeError` (up to 1.3.0, a change waited for the call for ever). So it is in a trace or a request hook of that client."
 msgid "`seal_stream` and `open_stream` read a binary file object (`read`) to its end and write another (`write`), a segment at a time; neither is closed (`kmipkit.envelope.Reader` and `Writer` are their types, for a type checker). What a stream raises, the call raises, and so does what the handler of a signal raises meanwhile (Ctrl-C, a time limit of the program): the call ends, and what it wrote is not whole. A stream cannot use the client of the call, nor close the envelope or change its settings: `RuntimeError` (up to 1.3.0, a change waited for the call for ever). So it is in a trace or a request hook of that client."
-msgstr "`seal_stream` 和 `open_stream` 把二进制文件对象（`read`）读取到结尾，并写入另一个（`write`），一次一段；两者都不会关闭（`kmipkit.envelope.Reader` 和 `Writer` 是它们的类型，供类型检查器使用）。流所引发的异常由该调用引发。流不能使用该调用的客户端，也不能关闭信封或更改其设置：为 `RuntimeError`（在 1.3.0 及之前，更改会永远等待该调用）。在该客户端的跟踪或请求钩子中也是如此。"
+msgstr "`seal_stream` 和 `open_stream` 把二进制文件对象（`read`）读取到结尾，并写入另一个（`write`），一次一段；两者都不会关闭（`kmipkit.envelope.Reader` 和 `Writer` 是它们的类型，供类型检查器使用）。流所引发的异常由该调用引发，信号处理程序在此期间引发的异常（Ctrl-C、程序的时间限制）也是如此：调用会结束，而它所写出的内容是不完整的。流不能使用该调用的客户端，也不能关闭信封或更改其设置：为 `RuntimeError`（在 1.3.0 及之前，更改会永远等待该调用）。在该客户端的跟踪或请求钩子中也是如此。"
 
 #: docs/python/envelope.md
 msgid "`write` gives how many bytes it took, as in Python's `io`, and is called again with the rest until it has taken all (from 1.4.0 on; before, the rest was lost). One that takes none is an `OSError`. `None` from an `io.RawIOBase` says that it can take none now: `BlockingIOError`. `None` from any other object says nothing, and counts as all."
@@ -5264,16 +5218,12 @@ msgid "The example above has it: a column of `String(64)`, and `fingerprint_of(c
 msgstr "上面的示例含有它：一个 `String(64)` 的列，并在声明类之后调用一次 `fingerprint_of(column, fingerprint, index)`。每次设置对象的属性时，也会设置指纹，对 `None` 为 `None`。查询把该列与 `index.fingerprint(value)` 比较。"
 
 #: docs/python/field-encryption.md
-#, fuzzy
-#| msgid "The key of the fingerprints is made once, with `BlindIndex.new_key(envelope, client)` or [the command line](1), and kept with the settings of the program."
 msgid "The key of the fingerprints is made once, with `BlindIndex.new_key(envelope, client, context)` or [the command line](1), and kept with the settings of the program."
-msgstr "指纹的密钥只创建一次，使用 `BlindIndex.new_key(envelope, client)` 或[命令行](1)，并与程序的设置保存在一起。"
+msgstr "指纹的密钥只创建一次，使用 `BlindIndex.new_key(envelope, client, context)` 或[命令行](1)，并与程序的设置保存在一起。"
 
 #: docs/python/field-encryption.md
-#, fuzzy
-#| msgid "`BlindIndex(envelope, client, sealed_key, context)` asks the KMS, once. Make it when the program starts, not where the tables are declared."
 msgid "`BlindIndex.open_bound(envelope, client, sealed_key, context)` asks the KMS, once. Make it when the program starts, not where the tables are declared. It takes only a key of that column; `BlindIndex(...)` takes one of any column too, as those of 1.5 ([of one column, or of any](1))."
-msgstr "`BlindIndex(envelope, client, sealed_key, context)` 询问 KMS 一次。请在程序启动时创建它，而不是在声明各表的地方。"
+msgstr "`BlindIndex.open_bound(envelope, client, sealed_key, context)` 询问 KMS 一次。请在程序启动时创建它，而不是在声明各表的地方。它只接受属于该列的密钥；`BlindIndex(...)` 也接受属于任何列的密钥，即 1.5 的那种（[属于一个列，或属于任何列](1)）。"
 
 #: docs/python/field-encryption.md
 msgid "Write the value in one way before it is set and before it is looked for, as `normalised` does."
@@ -5301,21 +5251,19 @@ msgstr "每个值都有自己的事务，因此没有任何事务会等待 KMS�
 
 #: docs/python/field-encryption.md
 msgid "No error of these types carries a clear value, in its text or in the errors behind it. What SQLAlchemy writes itself:"
-msgstr ""
+msgstr "这些类型的任何错误都不带有明文值，无论在其文本中还是在它背后的错误中。SQLAlchemy 自己所写的内容："
 
 #: docs/python/field-encryption.md
-#, fuzzy
-#| msgid "No error of these types carries a clear value, in its text or in the errors behind it. What SQLAlchemy writes itself is as always: an error of the database, and the log of `echo=True`, show the parameters as they were sent, which are the sealed values, while a parameter of a column that is not encrypted is in clear. A statement with a value of these types cannot be compiled with `literal_binds`, which would write the clear value in its text."
 msgid "An error of the database, and the log of `echo=True`, show the parameters as they were sent, which are the sealed values, while a parameter of a column that is not encrypted is in clear. `create_engine(..., hide_parameters=True)` leaves out all of them."
-msgstr "这些类型的任何错误都不带有明文值，无论在其文本中还是在它背后的错误中。SQLAlchemy 自己所写的内容则与平常一样：数据库的错误以及 `echo=True` 的日志按发送时的样子显示参数，即已密封的值，而没有加密的列的参数为明文。带有这些类型的值的语句不能用 `literal_binds` 编译，否则会在其文本中写出明文值。"
+msgstr "数据库的错误以及 `echo=True` 的日志按发送时的样子显示参数，即已密封的值，而没有加密的列的参数为明文。`create_engine(..., hide_parameters=True)` 会略去全部参数。"
 
 #: docs/python/field-encryption.md
 msgid "A `StatementError` that comes before the statement is sent, as when another column refuses its value or a parameter is missing, has no parameters, for they were not sealed yet: it says `without its parameters`, and its `params` is `None`. So it is, from 1.6.0 on, for every statement of an engine that has used a column of these types."
-msgstr ""
+msgstr "在发送语句之前发生的 `StatementError`，例如另一列拒绝其值或缺少某个参数时，不含各参数，因为它们还没有密封：它会说明 `without its parameters`，其 `params` 为 `None`。自 1.6.0 起，对于使用过这些类型的列的引擎，它的每个语句都是如此。"
 
 #: docs/python/field-encryption.md
 msgid "A listener of the program for `handle_error` still has them in the `parameters` of its context: do not log those. A statement with a value of these types cannot be compiled with `literal_binds`, which would write the clear value in its text."
-msgstr ""
+msgstr "程序为 `handle_error` 设置的监听器，在其上下文的 `parameters` 中仍有这些参数：不要把它们记入日志。带有这些类型的值的语句不能用 `literal_binds` 编译，否则会在其文本中写出明文值。"
 
 #: docs/python/field-encryption.md
 msgid "`Integrity` when a row is read"
@@ -5483,7 +5431,7 @@ msgstr "没有零字节的 `str`；`Item` 的文本可以有零字节"
 
 #: docs/python/safety.md
 msgid "`bytes`, a zero byte, half a surrogate pair (a `ValueError` that names the field and has nothing of the text)"
-msgstr ""
+msgstr "`bytes`、零字节、半个代理对（为 `ValueError`，它指明字段，但不含文本的任何内容）"
 
 #: docs/python/safety.md
 msgid "`bytes`, `bytearray`, `memoryview` (contiguous)"
@@ -5518,10 +5466,8 @@ msgid "Everything read from the network is read by the Rust library, not by Pyth
 msgstr "从网络读取的一切都由 Rust 库读取，而不是由 Python 读取，并有界限，解析的问题会成为错误："
 
 #: docs/python/safety.md
-#, fuzzy
-#| msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`Options.max_message_size` and `Options.max_depth` change both; `ListenerOptions` has the same two for what a listener reads; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it, and one with more than 262,144 items before they are kept (`Options.max_message_size`, `Options.max_depth` and `Options.max_message_items` change the three; `ListenerOptions` has the first two for what a listener reads; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr "大于 16 MiB 或嵌套深度超过 64 级的响应，会在为其分配内存之前遭到拒绝（`Options.max_message_size` 和 `Options.max_depth` 更改两者；`ListenerOptions` 对监听器所读取的内容有同样的两个设置；不接受超过 128 的深度，这样消息就不能使读取它的栈溢出）。"
+msgstr "大于 16 MiB 或嵌套深度超过 64 级的响应，会在为其分配内存之前遭到拒绝；超过 262,144 个条目的响应，会在保存各条目之前遭到拒绝（`Options.max_message_size`、`Options.max_depth` 和 `Options.max_message_items` 更改三者；`ListenerOptions` 对监听器所读取的内容有其中的前两个设置；不接受超过 128 的深度，这样消息就不能使读取它的栈溢出）。"
 
 #: docs/python/safety.md
 msgid "A response that is not valid KMIP is an `InvalidResponse`, never skipped over in silence; a panic of the library on what it reads would be an `InternalError`, not a crash ([native code](1))."
@@ -5612,16 +5558,12 @@ msgid "No: `bytes` and a `str`, copied from the error of the library, which eras
 msgstr "否：为 `bytes` 和 `str`，从库的错误中复制，库在释放该错误时擦除自己的副本。它们可能含有响应中的任何内容，包括密钥或密码（[诊断](1)）。"
 
 #: docs/python/safety.md
-#, fuzzy
-#| msgid "The fields that can hold a secret are left out of the `repr` of the dataclasses (settings, requests and responses), and an item shows its value as `describe()` does, without a Byte String or a Big Integer (a key, a digest), which it shows by its size, nor a password:"
 msgid "The fields that can hold a secret are left out of the `repr` of the dataclasses (settings, requests and responses), `https_path` is shown without its query, and an item shows its value as `describe()` does, without a Byte String or a Big Integer (a key, a digest), which it shows by its size, nor a password:"
-msgstr "各 dataclass（设置、请求和响应）的 `repr` 略去可能含有机密的字段；条目与 `describe()` 一样显示其值，但不显示 Byte String 或 Big Integer（密钥、摘要），只显示其大小，也不显示密码："
+msgstr "各 dataclass（设置、请求和响应）的 `repr` 略去可能含有机密的字段，显示 `https_path` 时不含其查询部分；条目与 `describe()` 一样显示其值，但不显示 Byte String 或 Big Integer（密钥、摘要），只显示其大小，也不显示密码："
 
 #: docs/python/safety.md
-#, fuzzy
-#| msgid "`Attributes` shows its attributes the same way. `describe()`, a trace and a preview show every Byte String and Big Integer by its size only, and passwords not at all ([diagnostics](1)). A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item. The raw messages are not in any `repr`."
 msgid "`Attributes` shows its attributes the same way. `describe()`, a trace and a preview show every Byte String and Big Integer by its size only, and passwords and a vendor's texts and numbers not at all ([diagnostics](1)). A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item. The raw messages are not in any `repr`."
-msgstr "`Attributes` 以同样的方式显示其各属性。`describe()`、跟踪和预览对每个 Byte String 和 Big Integer 只显示其大小，而完全不显示密码（[诊断](1)）。文本保持在自己的一行：换行或其他控制字符以转义形式书写（`\\n`），这样文本就不能冒充另一个条目。原始消息不在任何 `repr` 中。"
+msgstr "`Attributes` 以同样的方式显示其各属性。`describe()`、跟踪和预览对每个 Byte String 和 Big Integer 只显示其大小，而完全不显示密码以及厂商的文本和数字（[诊断](1)）。文本保持在自己的一行：换行或其他控制字符以转义形式书写（`\\n`），这样文本就不能冒充另一个条目。原始消息不在任何 `repr` 中。"
 
 #: docs/python/safety.md
 msgid "In tracebacks and logs"
@@ -5668,10 +5610,8 @@ msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is n
 msgstr "[`bindings/python/CHANGELOG.md`](1)：每个发布版本一个部分，尚未发布的内容在 *Unreleased* 之下。"
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
-msgstr "按兼容性采用语义化版本。自 1.0.0 起，只有 MAJOR 版本会破坏程序：MINOR 增加内容，PATCH 进行修正，弃用的内容会在移除之前的一个 MINOR 版本中说明（[版本号说明什么](1)）。1.5.0 是唯一的例外（[原因](2)、[需要更改什么](3)）。在两个发布版本之间，`main` 的名称、函数签名和行为可能在各提交之间改变。"
+msgstr "按兼容性采用语义化版本。自 1.0.0 起，只有 MAJOR 版本会破坏程序：MINOR 增加内容，PATCH 进行修正，弃用的内容会在移除之前的一个 MINOR 版本中说明（[版本号说明什么](1)）。有一个例外：MINOR 版本可以在能使程序更安全的地方让库更严格（[在哪些地方](2)）。1.5.0 是唯一超出这一范围的版本（[原因](3)、[需要更改什么](4)）。在两个发布版本之间，`main` 的名称、函数签名和行为可能在各提交之间改变。"
 
 #: docs/python/stability.md
 msgid "Maintainers"
@@ -5726,10 +5666,8 @@ msgid "The public interface is what `kmipkit`, `kmipkit.constants`, `kmipkit.ope
 msgstr "公共接口是 `kmipkit`、`kmipkit.constants`、`kmipkit.operations`、`kmipkit.structures`、`kmipkit.vendors`、`kmipkit.errors`、`kmipkit.aio`、`kmipkit.probe`、`kmipkit.envelope`、`kmipkit.blind_index`、`kmipkit.byok`、`kmipkit.tape`、`kmipkit.transfer`、`kmipkit.jws`、`kmipkit.cryptography`、`kmipkit.sqlalchemy` 和 `kmipkit.telemetry` 所导出的内容（它们的 `__all__`），以及本指南所说明的内容。`kmipkit.client`、`kmipkit.item`、`kmipkit.attributes`、`kmipkit.batch` 和 `kmipkit.serve` 所导出的内容 `kmipkit` 都有：请从 `kmipkit` 导入它们的名称。名称以 `_` 开头的模块（`_ffi`、`_library`、`_convert`、`_values`、`_life`、`_names`、`_core`、`_logs`、`_shortcuts`、`_vendor_cosmian`）不属于公共接口，其他任何以 `_` 开头的内容也不属于。"
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "[The public interface](1) stays as it is until a MAJOR release: the names of classes, methods and keyword arguments, what an argument takes, the fields of a response, the exception classes. A MINOR release adds to it, in the ways below."
 msgid "[The public interface](1) stays as it is until a MAJOR release: the names of classes, methods and keyword arguments, what an argument takes, the fields of a response, the exception classes. A MINOR release adds to it, in the ways below, and may [be stricter](2)."
-msgstr "在 MAJOR 发布版本之前，[公共接口](1)保持不变：类、方法和关键字参数的名称，参数接受什么，响应的各字段，异常类。MINOR 发布版本以下列方式向其中增加内容。"
+msgstr "在 MAJOR 发布版本之前，[公共接口](1)保持不变：类、方法和关键字参数的名称，参数接受什么，响应的各字段，异常类。MINOR 发布版本以下列方式向其中增加内容，并且[可能更严格](2)。"
 
 #: docs/python/stability.md
 msgid "The generated classes follow the C header. A field added to an operation there is one more keyword argument of its method and its request class, which breaks nothing for a program that passes them by keyword, and one more field of its response, which breaks only code that builds a response itself with positional arguments or unpacks it with `dataclasses.astuple`. Read responses by their fields, `response.unique_identifier`, and such a change passes unseen."
