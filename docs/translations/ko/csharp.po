@@ -3011,7 +3011,7 @@ msgstr "`null`: 아무것도 보내지 않음"
 
 #: docs/csharp/settings.md
 msgid "`null`: the connection's"
-msgstr "`null`: 연결의 것"
+msgstr "`null`: 연결의 값"
 
 #: docs/csharp/settings.md
 msgid "Applies all non-null fields from `Settings`."
@@ -3179,7 +3179,7 @@ msgstr "`ClientOptions.ToString()`과 `ListenerOptions.ToString()`은 비밀이 
 
 #: docs/csharp/batches.md
 msgid "Part of the [C# guide](1). Two KMIP concepts whose names differ from common .NET terminology: a *batch* is multiple KMIP requests sent in a single message, and an *asynchronous operation* is a request the server chooses to execute later (polled via *Poll*). Neither is about .NET threads or `Task<T>`; those are covered in [threads, pools and tasks](2)."
-msgstr "[C# 가이드](1)의 일부입니다. 이름이 흔한 .NET 용어와 다른 KMIP의 두 개념입니다. *배치*는 메시지 하나로 보내는 여러 KMIP 요청이고, *비동기 작업*은 서버가 나중에 수행하기로 하는 요청입니다(*Poll*로 폴링함). 어느 것도 .NET의 스레드나 `Task<T>`에 관한 것이 아닙니다. 그것은 [스레드, 풀, 태스크](2)에서 다룹니다."
+msgstr "[C# 가이드](1)의 일부입니다. 이름이 흔한 .NET 용어와 다른 KMIP의 두 개념입니다. *배치*는 메시지 하나로 보내는 여러 KMIP 요청이고, *비동기 작업*은 서버가 나중에 수행하기로 하는 요청입니다(*Poll*로 폴링함). 어느 것도 .NET의 스레드나 `Task<T>`에 관한 것이 아닙니다. 그것은 [스레드, 풀, Task](2)에서 다룹니다."
 
 #: docs/csharp/batches.md
 msgid "Program: [`BatchExample.cs`](1)."
@@ -3219,7 +3219,7 @@ msgstr "**`batch.Ephemeral(receipt)`** 는 이미 추가한 요청을 표시하�
 
 #: docs/csharp/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: `results.Get` throws for them. Use it with those whose output another request takes."
-msgstr "**응답에 *Data*가 반드시 있어야 하는 작업**(*RNG Retrieve*, *Encapsulate*)은 *Data*가 없으면 읽을 수 없습니다. 이런 작업에 대해 `results.Get`은 예외를 던집니다. 출력을 다른 요청이 받는 작업에만 사용하세요."
+msgstr "**응답에 *Data*가 반드시 있어야 하는 작업**(*RNG Retrieve*, *Encapsulate*)은 *Data*가 없으면 읽을 수 없습니다. 이런 작업에 대해 `results.Get`은 예외를 던집니다. 출력을 다른 요청이 받는 작업에 사용하세요."
 
 #: docs/csharp/batches.md
 msgid "`batch.Send()` throws only if the message exchange itself failed or the overall response could not be decoded. Individual operation refusals do not fail `Send()`: instead, `results.Get(receipt)` throws that item's `KmipException`."
@@ -3355,7 +3355,7 @@ msgstr "`ErrorKind.Pending`은 `KmipException`의 종류 중 실패가 아니라
 
 #: docs/csharp/concurrency.md
 msgid "Threads, pools and tasks"
-msgstr "스레드, 풀, 태스크"
+msgstr "스레드, 풀, Task"
 
 #: docs/csharp/concurrency.md
 msgid "Part of the [C# guide](1). What can be shared across threads, what blocks, and the three ways to talk to a KMIP server concurrently."
@@ -5211,7 +5211,7 @@ msgstr "그동안 어느 클라이언트도 다른 스레드를 처리하지 않
 
 #: docs/csharp/safety.md
 msgid "Part of the [C# guide](1). The binding calls native Rust and OpenSSL code inside the .NET process. This page explains handle lifetimes, callback re-entry protection, NativeAOT safety, native failure modes, and how secrets are handled in memory and logs. Concurrency and pooling are in [threads, pools and tasks](2)."
-msgstr "[C# 가이드](1)의 일부입니다. 바인딩은 .NET 프로세스 안에서 네이티브 Rust와 OpenSSL 코드를 호출합니다. 이 페이지는 핸들의 수명, 콜백 재진입 보호, NativeAOT 안전성, 네이티브 실패의 방식, 메모리와 로그에서 시크릿을 다루는 방법을 설명합니다. 동시성과 풀은 [스레드, 풀, 태스크](2)에 있습니다."
+msgstr "[C# 가이드](1)의 일부입니다. 바인딩은 .NET 프로세스 안에서 네이티브 Rust와 OpenSSL 코드를 호출합니다. 이 페이지는 핸들의 수명, 콜백 재진입 보호, NativeAOT 안전성, 네이티브 실패의 방식, 메모리와 로그에서 시크릿을 다루는 방법을 설명합니다. 동시성과 풀은 [스레드, 풀, Task](2)에 있습니다."
 
 #: docs/csharp/safety.md
 msgid "Native code in .NET"

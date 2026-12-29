@@ -6035,7 +6035,7 @@ msgstr "배치의 설정"
 
 #: docs/java/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: `results.get` throws for them. Use it with those whose output another request takes."
-msgstr "**응답에 *Data*가 반드시 있어야 하는 작업**(*RNG Retrieve*, *Encapsulate*)은 *Data*가 없으면 읽을 수 없습니다. 이런 작업에 대해 `results.get`은 예외를 던집니다. 출력을 다른 요청이 받는 작업에만 사용하세요."
+msgstr "**응답에 *Data*가 반드시 있어야 하는 작업**(*RNG Retrieve*, *Encapsulate*)은 *Data*가 없으면 읽을 수 없습니다. 이런 작업에 대해 `results.get`은 예외를 던집니다. 출력을 다른 요청이 받는 작업에 사용하세요."
 
 #: docs/java/concurrency.md
 msgid "Threads, pools and futures"
