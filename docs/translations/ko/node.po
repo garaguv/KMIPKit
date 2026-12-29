@@ -2771,7 +2771,7 @@ msgstr "KMIP Profiles가 정의하는 형식만 읽음"
 
 #: docs/node/settings.md
 msgid "`settingsNaming(settings, ['Cosmian KMS'])`, with the `Settings` of a client, gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
-msgstr "클라이언트의 `Settings`를 넘긴 `settingsNaming(settings, ['Cosmian KMS'])`은 그 설정에서, 클라이언트처럼 쓰고 읽는 것을 만들어 줍니다. 이름을 이해할 제품을 함께 지정합니다. 1.6.0부터."
+msgstr "클라이언트의 `Settings`를 넘긴 `settingsNaming(settings, ['Cosmian KMS'])`는 그 설정에서, 클라이언트처럼 쓰고 읽는 것을 만들어 줍니다. 이름을 이해할 제품을 함께 지정합니다. 1.6.0부터."
 
 #: docs/node/settings.md
 msgid "the package, when it loads the library"

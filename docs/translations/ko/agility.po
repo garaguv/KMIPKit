@@ -235,27 +235,27 @@ msgstr "Cosmian KMS 5.30.0을 상대로 출력하는 것:"
 
 #: docs/rust/agility.md
 msgid "A task a request at a time"
-msgstr ""
+msgstr "요청 하나씩 하는 작업"
 
 #: docs/rust/agility.md
 msgid "A program that sends the requests [its own way](1) begins the task with `guard.steps(asked, version)`: `asked` is an `Asked` (`Key`, `Rotate`, `Inventory`, `Migrate`, `Reencrypt`, `SignDual` or `VerifyDual`). `Steps::inventory`, `Steps::certificates` and `Steps::renew_certificate` need no guard. `next(None)` gives the first `Next`, and `next(Some(answer))` the one after it:"
-msgstr ""
+msgstr "요청을 [자체 방식으로](1) 보내는 프로그램은 `guard.steps(asked, version)`으로 작업을 시작합니다. `asked`는 `Asked`(`Key`, `Rotate`, `Inventory`, `Migrate`, `Reencrypt`, `SignDual`, `VerifyDual`)입니다. `Steps::inventory`, `Steps::certificates`, `Steps::renew_certificate`에는 가드가 필요 없습니다. `next(None)`은 첫 `Next`를, `next(Some(answer))`는 그다음 것을 줍니다:"
 
 #: docs/rust/agility.md
 msgid "Send the `Step`: its `operation`, and its fields as KMIP writes them. The answer is `SendAnswer::Payload`, its *Response Payload* in TTLV, or `SendAnswer::Failed`"
-msgstr ""
+msgstr "`Step`을 보내세요: `operation`과, KMIP가 쓰는 대로의 필드. 응답은 TTLV로 된 *Response Payload*인 `SendAnswer::Payload`, 또는 `SendAnswer::Failed`입니다"
 
 #: docs/rust/agility.md
 msgid "Send them in one batch, with *Ephemeral* on those that are `ephemeral`. The answer is `SendAnswer::Together`, with that of each, or one `Failed` for all"
-msgstr ""
+msgstr "배치 하나로 보내고, `ephemeral`인 것에는 *Ephemeral*을 붙이세요. 응답은 각각의 응답을 담은 `SendAnswer::Together`, 또는 전체에 대한 `Failed` 하나입니다"
 
 #: docs/rust/agility.md
 msgid "It ended: `done` has the key, the problems, and the result as JSON"
-msgstr ""
+msgstr "끝났습니다. `done`에 키, 문제, 그리고 JSON으로 된 결과가 있습니다"
 
 #: docs/rust/agility.md
 msgid "`StepsError::Sending` is the failure that the program gave, `StepsError::Key` one of the task, and `StepsError::Misused` an answer that is missing, which changes nothing. To stop, drop it; if there may be a new key, give a `Failed` for each request until `Done`, which has it."
-msgstr ""
+msgstr "`StepsError::Sending`은 프로그램이 준 실패이고, `StepsError::Key`는 작업의 실패이며, `StepsError::Misused`는 빠진 응답이고 아무것도 바꾸지 않습니다. 멈추려면 드롭하세요. 새 키가 있을 수 있으면 `Done`이 나올 때까지 요청마다 `Failed`를 주세요. 새 키는 거기에 있습니다."
 
 #: docs/rust/agility.md
 msgid "Certificates that expire, and their renewal"
@@ -666,10 +666,8 @@ msgid "**Zero is the default** of each of these times and numbers, as in the oth
 msgstr "이 시간과 숫자마다 **0은 기본값입니다.** 나머지 언어에서도 그렇고, 메서드를 호출하지 않은 것과 같습니다. 0보다 크고 `SHORTEST_INTERVAL`(10 ms)보다 짧은 간격은 그 값이 됩니다. 1.3.0 전에는 0이 가능한 가장 작은 값이었습니다."
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "The rest of the listener is in the `ListenerConfig` the server is given: how long to wait for each read and write (`timeout`) and for a connection (`accept_timeout`), how long a whole message may take (`message_timeout`), and the largest message and the deepest nesting accepted (`limits`) ([the settings of a listener](1)). A central server needs no message over 2 MiB: give its listener limits with `max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`, as the program does."
 msgid "The rest of the listener is in the `ListenerConfig` the server is given: how long to wait for each read and write (`timeout`) and for a connection (`accept_timeout`), how long a whole message may take (`message_timeout`), and the largest message and the deepest nesting accepted (`limits`) ([the settings of a listener](1)); and whom it lets in: the revocation lists (`crl_file`, `crl_pem`) and the names of the certificates (`server_name`). A listener that says no `limits` has those of a central server, from 1.6.0 on: 2 MiB (`DEFAULT_MAX_MESSAGE_SIZE`), 64 levels and 16,384 items."
-msgstr "리스너의 나머지는 서버에 넘기는 `ListenerConfig`에 있습니다: 읽기와 쓰기마다(`timeout`), 그리고 연결을(`accept_timeout`) 기다리는 시간, 메시지 전체에 걸릴 수 있는 시간(`message_timeout`), 받아들이는 가장 큰 메시지와 가장 깊은 중첩(`limits`)([리스너의 설정](1)). 중앙 서버에는 2 MiB가 넘는 메시지가 필요 없습니다. 프로그램이 하는 것처럼 리스너에 `max_message_size`가 `DEFAULT_MAX_MESSAGE_SIZE`인 한도를 주세요."
+msgstr "리스너의 나머지는 서버에 넘기는 `ListenerConfig`에 있습니다: 읽기와 쓰기마다(`timeout`), 그리고 연결을(`accept_timeout`) 기다리는 시간, 메시지 전체에 걸릴 수 있는 시간(`message_timeout`), 받아들이는 가장 큰 메시지와 가장 깊은 중첩(`limits`)([리스너의 설정](1)), 그리고 들어오게 하는 상대: 폐기 목록(`crl_file`, `crl_pem`)과 인증서의 이름(`server_name`). `limits`를 말하지 않는 리스너는 1.6.0부터 중앙 서버의 한도를 씁니다: 2 MiB(`DEFAULT_MAX_MESSAGE_SIZE`), 64단계, 항목 16,384개."
 
 #: docs/rust/agility.md
 msgid "What it does is logged under `kmipkit::agility`: versions published at `info`, files left out and versions refused at `warn`."
@@ -769,7 +767,7 @@ msgstr "Cosmian KMS 5.31.0을 상대로 출력하는 것:"
 
 #: docs/rust/agility.md
 msgid "`to_json()` of a `KmsReport`, of a `CheckAnswer`, of a `ClientReport`, of an `Inventory` and of a `CertificateInventory` is the document that [every language gives](1) (from 1.6.0 on)."
-msgstr ""
+msgstr "`KmsReport`, `CheckAnswer`, `ClientReport`, `Inventory`, `CertificateInventory`의 `to_json()`은 [모든 언어가 주는](1) 문서입니다(1.6.0부터)."
 
 #: docs/c/agility.md
 msgid "Crypto-agility in C"
@@ -888,18 +886,16 @@ msgid "Every object is freed by its `_free` function; text the library returns a
 msgstr "모든 객체는 그 `_free` 함수로, 라이브러리가 `char *`로 반환하는 텍스트는 `kmip_agility_string_free`로, 오류는 `kmip_agility_error_free`로 해제합니다. 정책의 거부는 메시지에 규칙이 있는, 코어 호출의 실패 `KMIP_STATUS_REFUSED`입니다."
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "The library's logs are turned on as the core's are, by `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` ([the library's logs](1)), read when it is first used; the core's `kmip_log_set` does not reach them."
 msgid "The library's logs are turned on as the core's are, by `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` ([the library's logs](1)), read when it is first used, or by the program, with `kmip_agility_log_set(level, function, context)`, from 1.6.0 on: the levels, the function and the rules are those of the core's `kmip_log_set`, which does not reach them. `kmip_agility_log_level()` is the level they are at."
-msgstr "라이브러리의 로그는 코어의 것처럼, 처음 사용할 때 읽는 `KMIPKIT_LOG`와 `KMIPKIT_LOG_FILE`로 켭니다([라이브러리의 로그](1)). 코어의 `kmip_log_set`은 여기에 영향을 주지 않습니다."
+msgstr "라이브러리의 로그는 코어의 것처럼, 처음 사용할 때 읽는 `KMIPKIT_LOG`와 `KMIPKIT_LOG_FILE`로 켜거나, 1.6.0부터는 프로그램이 `kmip_agility_log_set(level, function, context)`로 켭니다([라이브러리의 로그](1)). 수준, 함수, 규칙은 코어의 `kmip_log_set`과 같으며, 코어의 것은 여기에 영향을 주지 않습니다. `kmip_agility_log_level()`은 현재 수준입니다."
 
 #: docs/c/agility.md
 msgid "The files of vendors and of server profiles that a program loads into the core serve a store too, once the program has joined the two, from 1.6.0 on. The other languages do it by themselves:"
-msgstr ""
+msgstr "프로그램이 코어에 불러오는 벤더 파일과 서버 프로필 파일은, 1.6.0부터 프로그램이 둘을 한 번 연결하고 나면 저장소에도 쓰입니다. 다른 언어에서는 저절로 됩니다:"
 
 #: docs/c/agility.md
 msgid "`kmip_loaded_function`, the type of that function, and `KMIP_LOADED_PROFILE` and `KMIP_LOADED_VENDOR`, what it is told that a text is, are between the two libraries: a program uses none."
-msgstr ""
+msgstr "그 함수의 타입인 `kmip_loaded_function`과, 텍스트가 무엇인지 그 함수에 알리는 `KMIP_LOADED_PROFILE`과 `KMIP_LOADED_VENDOR`는 두 라이브러리 사이의 것입니다. 프로그램은 이 중 아무것도 사용하지 않습니다."
 
 #: docs/c/agility.md
 msgid "The program asks for a `payments-dek` and names no algorithm; a DES key is refused before the request leaves ([`policy.c`](1), with the policy [`payments.yaml`](2)). The guard is given to the connection:"
@@ -1007,19 +1003,15 @@ msgstr "대체하는 키를 비활성화하는(상태 3) Cosmian KMS 5.30.0을 �
 
 #: docs/c/agility.md
 msgid "These functions, and those of the next section, use one client, and wait. Over an asynchronous pool, one call does each without waiting ([with an asynchronous pool](1))."
-msgstr ""
+msgstr "이 함수들과 다음 절의 함수들은 클라이언트 하나를 사용하며 기다립니다. 비동기 풀에서는 호출 하나가 기다리지 않고 각각을 합니다([비동기 풀 사용하기](1))."
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "These functions, and those of the next section, use one client, and wait. With an asynchronous pool, or a client of your own, drive the procedure yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start` begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` gives a request, and `kmip_agility_steps_answer` takes its answer, or why there is none, until the `operation` of a step is 0. If a step has `next`, it and those after it go in one message (a batch), with *Ephemeral* on the ones that say so, and each has its answer. The object of a request is its `unique_identifier`, a `kmip_id` to pass as it is. The `fields` of a request may have a plaintext: do not log them. Give it every failure: once the server made a key it does not end the procedure, and the identifier of the new key is not lost. Before that, a request with no answer ends it: `kmip_agility_steps_next` fails with `KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has. If the task had sent others before, `kmip_error_set_later_request` makes it say so (from 1.6.0 on)."
 msgid "To send the requests your own way (a client of your own, a queue, one now and the next tomorrow), drive the procedure yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start` begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` gives a request, and `kmip_agility_steps_answer` takes its answer, or why there is none, until the `operation` of a step is 0. If a step has `next`, it and those after it go in one message (a batch), with *Ephemeral* on the ones that say so, and each has its answer. The object of a request is its `unique_identifier`, a `kmip_id` to pass as it is. The `fields` of a request may have a plaintext: do not log them. Give it every failure: once the server made a key it does not end the procedure, and the identifier of the new key is not lost. Before that, a request with no answer ends it: `kmip_agility_steps_next` fails with `KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has. If the task had sent others before, `kmip_error_set_later_request` makes it say so (from 1.6.0 on)."
-msgstr "이 함수들과 다음 절의 함수들은 클라이언트 하나를 사용하며 기다립니다. 비동기 풀이나 자체 클라이언트를 쓰려면, 헤더의 `kmip_agility_run`처럼 절차를 직접 진행하세요. `kmip_agility_guard_start`는 `kmip_agility_task`(`KMIP_AGILITY_TASK_INIT`에서 시작. `kind`는 `KMIP_AGILITY_TASK_*`)를 시작합니다. `kmip_agility_steps_next`는 요청을 주고, `kmip_agility_steps_answer`는 그 응답이나 응답이 없는 이유를 받으며, 단계의 `operation`이 0이 될 때까지 되풀이합니다. 단계에 `next`가 있으면 그것과 그 뒤의 것들은 메시지 하나(배치)로 가고, 그렇게 말하는 것에는 *Ephemeral*을 붙이며, 각각 응답이 있습니다. 요청의 객체는 그대로 넘길 `kmip_id`인 `unique_identifier`입니다. 요청의 `fields`에는 평문이 있을 수 있으므로 로그에 남기지 마세요. 모든 실패를 넘겨주세요. 서버가 키를 만들고 나면 실패가 절차를 끝내지 않으며, 새 키의 식별자를 잃지 않습니다. 그 전에 응답이 없는 요청은 절차를 끝냅니다. 그때 `kmip_agility_steps_next`는 `KMIP_AGILITY_STATUS_SENDING`으로 실패하며, 오류는 프로그램이 가지고 있는 것입니다. 작업이 그 전에 다른 요청들을 보냈다면, `kmip_error_set_later_request`가 오류에 그렇다고 표시합니다(1.6.0부터)."
+msgstr "요청을 자체 방식으로(자체 클라이언트로, 큐로, 하나는 지금 다음 것은 내일) 보내려면, 헤더의 `kmip_agility_run`처럼 절차를 직접 진행하세요. `kmip_agility_guard_start`는 `kmip_agility_task`(`KMIP_AGILITY_TASK_INIT`에서 시작. `kind`는 `KMIP_AGILITY_TASK_*`)를 시작합니다. `kmip_agility_steps_next`는 요청을 주고, `kmip_agility_steps_answer`는 그 응답이나 응답이 없는 이유를 받으며, 단계의 `operation`이 0이 될 때까지 되풀이합니다. 단계에 `next`가 있으면 그것과 그 뒤의 것들은 메시지 하나(배치)로 가고, 그렇게 말하는 것에는 *Ephemeral*을 붙이며, 각각 응답이 있습니다. 요청의 객체는 그대로 넘길 `kmip_id`인 `unique_identifier`입니다. 요청의 `fields`에는 평문이 있을 수 있으므로 로그에 남기지 마세요. 모든 실패를 넘겨주세요. 서버가 키를 만들고 나면 실패가 절차를 끝내지 않으며, 새 키의 식별자를 잃지 않습니다. 그 전에 응답이 없는 요청은 절차를 끝냅니다. 그때 `kmip_agility_steps_next`는 `KMIP_AGILITY_STATUS_SENDING`으로 실패하며, 오류는 프로그램이 가지고 있는 것입니다. 작업이 그 전에 다른 요청들을 보냈다면, `kmip_error_set_later_request`가 오류에 그렇다고 표시합니다(1.6.0부터)."
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "To cancel the procedure, cancel the request under way (`kmip_async_pool_cancel`), and give its error to the steps as any other failure: with no new key, the procedure ends there; with one, go on until the last step, whose result has its identifier."
 msgid "To cancel the procedure, give the steps a failure in place of the next answer: with no new key, the procedure ends there; with one, go on until the last step, whose result has its identifier."
-msgstr "절차를 취소하려면 진행 중인 요청을 취소하고(`kmip_async_pool_cancel`), 그 오류를 다른 실패처럼 단계에 넘기세요. 새 키가 없으면 절차는 거기서 끝납니다. 있으면 마지막 단계까지 계속하세요. 그 결과에 새 키의 식별자가 있습니다."
+msgstr "절차를 취소하려면 다음 응답 대신 실패를 단계에 넘기세요. 새 키가 없으면 절차는 거기서 끝납니다. 있으면 마지막 단계까지 계속하세요. 그 결과에 새 키의 식별자가 있습니다."
 
 #: docs/c/agility.md
 msgid "The certificates the client sees, as JSON, freed with `kmip_agility_string_free`. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500."
@@ -1246,18 +1238,16 @@ msgid "How the store connects: `host`, `port`, `ca_file`, `certificate_file` and
 msgstr "저장소가 연결하는 방법: `host`, `port`, `ca_file`, `certificate_file`과 `key_file`(둘 다 필수: 저장소는 클라이언트 인증서를 제시함, 상호 TLS), `version`, 프로필(`profile_product`, `profile_version`), `timeout_ms`(요청 전체에 걸릴 수 있는 시간과 연결을 기다릴 때마다의 시간. 0은 30초). 또는 1.3.0부터, 이 모두를 대신해 `options`(코어의 `kmip_options`)와 TTLV로 된 그 `credentials`. 저장소는 자체 연결을 엽니다. 프로그램의 클라이언트는 코어 라이브러리에 속합니다. `KMIP_AGILITY_CONNECTION_INIT`으로 시작합니다."
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "Loads a [server profile](1) into this library, for `profile_product`. Each library has its own: a profile loaded with the core's `kmip_profile_load_file` is not seen here, so a program that needs one in both loads it in both."
 msgid "Loads a [server profile](1) into this library, for `profile_product`. Each library has its own: `kmip_agility_loaded` is how a program loads one for both."
-msgstr "`profile_product`를 위해 이 라이브러리에 [서버 프로필](1)을 불러옵니다. 라이브러리마다 자체 프로필이 있습니다. 코어의 `kmip_profile_load_file`로 불러온 프로필은 여기서 보이지 않으므로, 둘 다에 필요한 프로그램은 둘 다에서 불러옵니다."
+msgstr "`profile_product`를 위해 이 라이브러리에 [서버 프로필](1)을 불러옵니다. 라이브러리마다 자체 프로필이 있습니다. 프로그램은 `kmip_agility_loaded`로 프로필 하나를 둘 다에 불러옵니다."
 
 #: docs/c/agility.md
 msgid "Loads the [file of a vendor](1) into this library, for the `vendors` of `options`. From 1.6.0 on."
-msgstr ""
+msgstr "`options`의 `vendors`를 위해 이 라이브러리에 [벤더 파일](1)을 불러옵니다. 1.6.0부터."
 
 #: docs/c/agility.md
 msgid "What the program gives to the core once, `kmip_loaded_also(kmip_agility_loaded)`, so that each profile and each file of a vendor that it loads there, before or after, is loaded here too. From 1.6.0 on."
-msgstr ""
+msgstr "프로그램이 코어에 한 번 넘기는 것: `kmip_loaded_also(kmip_agility_loaded)`. 그러면 그 전이든 후든 코어에 불러오는 모든 프로필과 벤더 파일을 여기에도 불러옵니다. 1.6.0부터."
 
 #: docs/c/agility.md
 msgid "A store that takes `source`. `kmip_agility_store_options` (from `KMIP_AGILITY_STORE_OPTIONS_INIT`; null is the defaults): `every_ms` (a thread that refreshes; 0, none), `floor`, `signed_by` and `signed_by_count` (null: no signature is asked for; not null with a count of 0 is `KMIP_STATUS_INVALID_ARGUMENT`, from 1.6.0 on), `reconnect_shortest_ms` and `reconnect_longest_ms`, `remember_serials` (the processes of one program may share the file, from 1.6.0 on; two programs need two), `when_unavailable` (`KMIP_AGILITY_UNAVAILABLE_KEEP_LAST` or `_REFUSE`)."
@@ -1284,10 +1274,8 @@ msgid "Stops its thread; its guards keep the policies they have. Until then the 
 msgstr "스레드를 멈추며, 가드는 가지고 있는 정책을 유지합니다. 그때까지 저장소는 누가 그 가드를 가지고 있든 계속됩니다. 자신의 리스너가 호출할 수도 있습니다(1.5.0부터). 거기서는 아무것도 기다리지 않으므로, `user`는 그 호출과 다른 스레드에서 진행 중인 호출이 반환할 때까지 살아 있어야 합니다."
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "`Connection.Options` takes the `Options` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store.CheckWith` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.3.0 on."
 msgid "`kmip_agility_connection.options` takes the `kmip_options` of `kmip_connect`, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `kmip_agility_store_check_with` checks a KMS with it. It has neither a trace nor a request hook: [a client](1) has them. A profile and a vendor are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.3.0 on."
-msgstr "`Connection.Options`는 코어의 `Options`를 받으며, 그 옆에 다른 것은 받지 않습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `Store.CheckWith`는 이것으로 KMS를 확인합니다. 트레이스와 요청 훅은 클라이언트의 것이므로 여기서는 거부합니다. 프로필은 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.3.0부터."
+msgstr "`kmip_agility_connection.options`는 `kmip_connect`의 `kmip_options`를 받으며, 그 옆에 다른 것은 받지 않습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `kmip_agility_store_check_with`는 이것으로 KMS를 확인합니다. 트레이스도 요청 훅도 없습니다. 이들은 [클라이언트](1)에 있습니다. 프로필과 벤더는 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.3.0부터."
 
 #: docs/c/agility.md
 msgid "A credential other than a user name (`kmip_options.credentials`) is an item of the other library: it goes in `connection.credentials`, an *Authentication* structure in TTLV with a *Credential* for each, as `kmip_item_encode` writes it."
@@ -1327,27 +1315,27 @@ msgstr "**`connect_user`는** `kmip_agility_store_free`가 반환할 때까지 *
 
 #: docs/c/agility.md
 msgid "A client of the program"
-msgstr ""
+msgstr "프로그램의 클라이언트"
 
 #: docs/c/agility.md
 msgid "`kmip_agility_connecting_client(connecting, client, &error)`, in the function of `connect`, makes the store use a client of the core, connected already: any, also one over a transport of the program (`kmip_client_over`), with its trace, its request hook, its credentials and its retries. The requests of the store are requests of that client. From 1.6.0 on."
-msgstr ""
+msgstr "`connect`의 함수 안에서 `kmip_agility_connecting_client(connecting, client, &error)`를 호출하면 저장소는 이미 연결된 코어의 클라이언트를 사용합니다. 프로그램의 전송 계층 위의 것(`kmip_client_over`)을 포함해 어떤 클라이언트든 되며, 그 트레이스, 요청 훅, 자격 증명, 재시도도 함께 사용합니다. 저장소의 요청은 그 클라이언트의 요청입니다. 1.6.0부터."
 
 #: docs/c/agility.md
 msgid "**The client is the store's**, which closes it: give a new one each time. To the program it is freed from then on, also if the call fails."
-msgstr ""
+msgstr "**클라이언트는 저장소의 것이 되며**, 저장소가 닫습니다. 매번 새 클라이언트를 주세요. 프로그램에는 그때부터 해제된 것이며, 호출이 실패해도 그렇습니다."
 
 #: docs/c/agility.md
 msgid "**For a central server** it is one that `kmip_client_serve` would take: not over HTTPS, nor with a connection for each request."
-msgstr ""
+msgstr "**중앙 서버에는** `kmip_client_serve`가 받을 수 있는 클라이언트여야 합니다. HTTPS를 쓰거나 요청마다 연결하는 것은 안 됩니다."
 
 #: docs/c/agility.md
 msgid "Its functions are called on the thread that uses the connection, the program's or one of the library's, and maybe a moment after the store is closed."
-msgstr ""
+msgstr "그 함수들은 연결을 사용하는 스레드에서 호출됩니다. 프로그램의 스레드나 라이브러리의 스레드이며, 저장소가 닫히고 잠시 뒤일 수도 있습니다."
 
 #: docs/c/agility.md
 msgid "**What its trace, its hook and its transport use lives until the client is freed**, which for a central server may be after `kmip_agility_store_free`: the client may be waiting for the server then, and is freed when the server says something or the client's timeout ends. A program with something to free then fills a `kmip_relay` with `kmip_client_relay`, puts its own function in `close` and what it is called with in `close_user`, frees the client there first, with `kmip_client_free`, and gives the relay to `kmip_agility_connecting_relay`. The rest of `kmip_relay`, `kmip_relay_give` and `KMIP_RELAY_MESSAGE`, `KMIP_RELAY_CLOSED` and `KMIP_RELAY_FAILED` are what the two libraries tell each other: a program uses none."
-msgstr ""
+msgstr "**클라이언트의 트레이스, 훅, 전송 계층이 사용하는 것은 클라이언트가 해제될 때까지 살아 있어야 합니다.** 중앙 서버에서는 `kmip_agility_store_free` 뒤일 수도 있습니다. 그때 클라이언트가 서버를 기다리고 있을 수 있으며, 서버가 무언가를 말하거나 클라이언트의 타임아웃이 끝날 때 해제되기 때문입니다. 그때 해제할 것이 있는 프로그램은 `kmip_client_relay`로 `kmip_relay`를 채우고, `close`에 자체 함수를, `close_user`에 그 함수를 호출할 때 넘길 것을 넣습니다. 그 함수에서는 먼저 `kmip_client_free`로 클라이언트를 해제합니다. 그리고 릴레이를 `kmip_agility_connecting_relay`에 넘깁니다. `kmip_relay`의 나머지와 `kmip_relay_give`, `KMIP_RELAY_MESSAGE`, `KMIP_RELAY_CLOSED`, `KMIP_RELAY_FAILED`는 두 라이브러리가 서로에게 말하는 것이며, 프로그램은 이 중 아무것도 사용하지 않습니다."
 
 #: docs/c/agility.md
 msgid "A policy kept in a folder and changed while the program runs ([`store.c`](1)). The store and its guard:"
@@ -1462,10 +1450,8 @@ msgid "The passphrase of `key_file` or `key_pem`, if the key is encrypted. An en
 msgstr "키가 암호화되어 있으면 `key_file`이나 `key_pem`의 패스프레이즈. 이것이 없으면 암호화된 키는 실패합니다. 터미널에서 묻는 일은 없습니다."
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "The authorities of the clients' certificates: a PEM file, PEM in memory, or both."
 msgid "The authorities of the clients' certificates: a PEM file, more files (`ca_files_count` of them; from 1.6.0 on), PEM in memory, or several of these: all count."
-msgstr "클라이언트 인증서의 인증 기관: PEM 파일, 메모리에 있는 PEM, 또는 둘 다."
+msgstr "클라이언트 인증서의 인증 기관: PEM 파일, 추가 파일들(`ca_files_count`개. 1.6.0부터), 메모리에 있는 PEM, 또는 이 중 여러 개. 모두 적용됩니다."
 
 #: docs/c/agility.md
 msgid "The library copies what it is given, and erases its copies of a key. One older than 1.3.0 refuses what is not a file (`KMIP_STATUS_INVALID_ARGUMENT`)."
@@ -1521,31 +1507,31 @@ msgstr "하나의 Common Name으로 동시에 열 수 있는 연결의 수. 이�
 
 #: docs/c/agility.md
 msgid "null: nothing is looked for"
-msgstr ""
+msgstr "널: 아무것도 찾아보지 않음"
 
 #: docs/c/agility.md
 msgid "The certificate revocation lists (CRL), PEM, in a file, in more files (`crl_files_count` of them) or in memory (all count), in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. A file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](1)). A connection already open goes on. From 1.6.0 on, as the two rows below."
-msgstr ""
+msgstr "PEM으로 된 인증서 폐기 목록(CRL). 파일, 추가 파일들(`crl_files_count`개), 또는 메모리에 있으며 모두 적용됩니다. 클라이언트마다 그 인증서와 체인의 인증서를 여기서 찾습니다. 폐기된 것은 들어올 수 없습니다. 파일은 연결마다 다시 읽으며, 파일을 사용할 수 없거나 그 *Next Update*가 지난 동안에는 아무도 들어올 수 없습니다([폐기된 인증서](1)). 이미 열린 연결은 계속됩니다. 아래의 두 행과 함께 1.6.0부터."
 
 #: docs/c/agility.md
 msgid "`server_names`, with `server_names_count`"
-msgstr ""
+msgstr "`server_names`, 그리고 `server_names_count`"
 
 #: docs/c/agility.md
 msgid "none: any certificate of the authorities"
-msgstr ""
+msgstr "없음: 인증 기관의 어떤 인증서든"
 
 #: docs/c/agility.md
 msgid "Lets in only the clients whose certificate is for one of these names, a host name or an IP address."
-msgstr ""
+msgstr "인증서에 이 이름 중 하나(호스트 이름이나 IP 주소)가 있는 클라이언트만 들어오게 합니다."
 
 #: docs/c/agility.md
 msgid "The most items of a message of a client, counting each structure and each field."
-msgstr ""
+msgstr "클라이언트 메시지의 최대 항목 수. 구조체와 필드를 하나하나 셉니다."
 
 #: docs/c/agility.md
 msgid "The defaults have names, from 1.6.0 on. Those of a central server: `KMIP_AGILITY_DEFAULT_EVERY_MS`, `KMIP_AGILITY_DEFAULT_PING_MS`, `KMIP_AGILITY_DEFAULT_HANDSHAKES`, `KMIP_AGILITY_DEFAULT_HANDSHAKES_PER_ADDRESS`, `KMIP_AGILITY_DEFAULT_HANDSHAKE_TIMEOUT_MS`, `KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS`, `KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, `KMIP_AGILITY_DEFAULT_MAX_MESSAGE_SIZE`, `KMIP_AGILITY_CLIENTS_FILE`, `KMIP_AGILITY_STATE_FOLDER` and `KMIP_AGILITY_STATUS_FILE`. Those of a store: `KMIP_AGILITY_DEFAULT_RECONNECT_SHORTEST_MS`, `KMIP_AGILITY_DEFAULT_RECONNECT_LONGEST_MS` and `KMIP_AGILITY_SHORTEST_INTERVAL_MS`, the last one for both."
-msgstr ""
+msgstr "1.6.0부터 기본값에는 이름이 있습니다. 중앙 서버의 기본값: `KMIP_AGILITY_DEFAULT_EVERY_MS`, `KMIP_AGILITY_DEFAULT_PING_MS`, `KMIP_AGILITY_DEFAULT_HANDSHAKES`, `KMIP_AGILITY_DEFAULT_HANDSHAKES_PER_ADDRESS`, `KMIP_AGILITY_DEFAULT_HANDSHAKE_TIMEOUT_MS`, `KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS`, `KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, `KMIP_AGILITY_DEFAULT_MAX_MESSAGE_SIZE`, `KMIP_AGILITY_CLIENTS_FILE`, `KMIP_AGILITY_STATE_FOLDER`, `KMIP_AGILITY_STATUS_FILE`. 저장소의 기본값: `KMIP_AGILITY_DEFAULT_RECONNECT_SHORTEST_MS`, `KMIP_AGILITY_DEFAULT_RECONNECT_LONGEST_MS`, `KMIP_AGILITY_SHORTEST_INTERVAL_MS`. 마지막 것은 둘 모두의 것입니다."
 
 #: docs/c/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.c`](1)):"
@@ -1693,35 +1679,35 @@ msgstr "`kmip_agility_create_key`는 클라이언트를 받아 기다리므로, 
 
 #: docs/c/agility.md
 msgid "The tasks (a rotation, the inventory, the certificates and the rest) have one call each, from 1.6.0 on. It returns at once, and a function of the program is told how the task ended:"
-msgstr ""
+msgstr "1.6.0부터 작업(교체, 인벤토리, 인증서 등)마다 호출이 하나씩 있습니다. 호출은 바로 반환하며, 작업이 어떻게 끝났는지는 프로그램의 함수에 알립니다:"
 
 #: docs/c/agility.md
 msgid "Any task of a `kmip_agility_task`, by its `kind`: `KMIP_AGILITY_TASK_KEY`, `_ROTATE`, `_ROTATE_IF_DUE`, `_INVENTORY`, `_MIGRATE`, `_REENCRYPT`, `_SIGN_DUAL` and `_VERIFY_DUAL`"
-msgstr ""
+msgstr "`kind`로 고르는 `kmip_agility_task`의 모든 작업: `KMIP_AGILITY_TASK_KEY`, `_ROTATE`, `_ROTATE_IF_DUE`, `_INVENTORY`, `_MIGRATE`, `_REENCRYPT`, `_SIGN_DUAL`, `_VERIFY_DUAL`"
 
 #: docs/c/agility.md
 msgid "`kmip_agility_inventory_with`; with a null `guard`, without policies"
-msgstr ""
+msgstr "`kmip_agility_inventory_with`. `guard`가 널이면 정책 없이"
 
 #: docs/c/agility.md
 msgid "`async` is a `kmip_agility_async`, zeroed, with these three fields set. The program keeps it where it is until its `completion` is called, once: on the thread of the pool, or before the function returns if the task ended without an answer to wait for. If the function does not return `KMIP_STATUS_OK`, it is never called."
-msgstr ""
+msgstr "`async`는 0으로 채운 뒤 이 세 필드를 설정한 `kmip_agility_async`입니다. 프로그램은 `completion`이 호출될 때까지 이를 같은 자리에 둡니다. 호출은 한 번입니다. 풀의 스레드에서 호출되거나, 기다릴 응답 없이 작업이 끝났으면 함수가 반환하기 전에 호출됩니다. 함수가 `KMIP_STATUS_OK`를 반환하지 않으면 절대 호출되지 않습니다."
 
 #: docs/c/agility.md
 msgid "Required. It gets the status, the last step, and the error of the library or of the request. They live only during the call: to keep the step, copy the structure and leave a `KMIP_AGILITY_STEP_INIT` in its place"
-msgstr ""
+msgstr "필수입니다. 상태, 마지막 단계, 그리고 라이브러리나 요청의 오류를 받습니다. 이들은 호출하는 동안에만 살아 있습니다. 단계를 보관하려면 구조체를 복사하고 그 자리에 `KMIP_AGILITY_STEP_INIT`을 남기세요"
 
 #: docs/c/agility.md
 msgid "What both functions are called with"
-msgstr ""
+msgstr "두 함수를 호출할 때 넘기는 것"
 
 #: docs/c/agility.md
 msgid "Null, or a function that says whether the task has to stop. It is asked before each request"
-msgstr ""
+msgstr "널, 또는 작업을 멈춰야 하는지 말하는 함수. 요청마다 그 전에 묻습니다"
 
 #: docs/c/agility.md
 msgid "A task that is stopped sends nothing more. If it makes nothing it ends with `KMIP_STATUS_CANCELLED`, and `kmip_async_pool_cancel(pool, &async)` ends the request under way too. **Do not cancel the requests of a rotation, a migration or a renewal**: the answer that is lost may be the one that names the new key. Say so with `stopped`, and wait: with a new key made, the task ends well, with its identifier and with what was left to do in its `problems`."
-msgstr ""
+msgstr "멈춘 작업은 더는 아무것도 보내지 않습니다. 아무것도 만들지 않는 작업이면 `KMIP_STATUS_CANCELLED`로 끝나며, `kmip_async_pool_cancel(pool, &async)`로 진행 중인 요청도 끝낼 수 있습니다. **교체, 마이그레이션, 갱신의 요청은 취소하지 마세요.** 잃어버린 응답이 새 키의 이름을 말하는 응답일 수 있습니다. `stopped`로 알리고 기다리세요. 새 키가 만들어졌으면 작업은 정상적으로 끝나며, 그 식별자가 있고 남은 일은 `problems`에 있습니다."
 
 #: docs/java/agility.md
 msgid "Crypto-agility in Java"
@@ -1808,10 +1794,8 @@ msgid "Policies kept outside the program, kept up to date."
 msgstr "프로그램 밖에 두고 최신으로 유지하는 정책."
 
 #: docs/java/agility.md
-#, fuzzy
-#| msgid "`load(path)` and `loadText(text)`: a [server profile](1) loaded into the agility library, for `Connection.profile`. Each library has its own: one loaded with the core's `Profile.load` is not seen here, so a program that needs one in both loads it in both."
 msgid "`load(path)` and `loadText(text)`: a [server profile](1) loaded into the agility library, for `Connection.profile`. From 1.6.0 on one loaded with the core's `Profile.load` is there too, and needs no call of this."
-msgstr "`load(path)`와 `loadText(text)`: `Connection.profile`을 위해 민첩성 라이브러리에 불러온 [서버 프로필](1). 라이브러리마다 자체 프로필이 있습니다. 코어의 `Profile.load`로 불러온 것은 여기서 보이지 않으므로, 둘 다에 필요한 프로그램은 둘 다에서 불러옵니다."
+msgstr "`load(path)`와 `loadText(text)`: `Connection.profile`을 위해 민첩성 라이브러리에 불러온 [서버 프로필](1). 1.6.0부터 코어의 `Profile.load`로 불러온 것은 여기에도 있으므로 이를 호출할 필요가 없습니다."
 
 #: docs/java/agility.md
 msgid "The central server, and the commands validate, deprecate, restore and check."
@@ -1919,15 +1903,15 @@ msgstr "뒤따르는 것은 풀의 스레드에서 실행되며, 거기서 기�
 
 #: docs/java/agility.md
 msgid "A request at a time"
-msgstr ""
+msgstr "요청 하나씩"
 
 #: docs/java/agility.md
 msgid "From 1.6.0 on, each task has another pair, with `Steps` at the end, which takes the version of KMIP in place of the client and gives a `Steps`. It sends nothing: the program does, [its own way](1)."
-msgstr ""
+msgstr "1.6.0부터 작업마다 이름이 `Steps`로 끝나는 쌍이 하나 더 있습니다. 클라이언트 대신 KMIP의 버전을 받고 `Steps`를 줍니다. 이것은 아무것도 보내지 않습니다. 프로그램이 [자체 방식으로](1) 보냅니다."
 
 #: docs/java/agility.md
 msgid "Of these tasks only `reencryptSteps` gives several `Steps.Step` at once. Send them in one `Batch`, in their order, with `batch.ephemeral` on those that are `ephemeral()`, and call `steps.answer` with the `DecryptResponse` or the `EncryptResponse` of each, or `steps.fail` once if the batch fails. `next` throws an `IllegalStateException`, and changes nothing, if an answer is missing. `close` before the end stops the task: `result` gives the new key if there is one, and otherwise throws a `CancellationException`."
-msgstr ""
+msgstr "이 작업들 중 `reencryptSteps`만 `Steps.Step`을 한꺼번에 여러 개 줍니다. `ephemeral()`인 것에는 `batch.ephemeral`을 써서 `Batch` 하나로 순서대로 보내고, 각각의 `DecryptResponse`나 `EncryptResponse`로 `steps.answer`를 호출하세요. 배치가 실패하면 `steps.fail`을 한 번 호출하세요. 응답이 빠져 있으면 `next`는 `IllegalStateException`을 던지며 아무것도 바꾸지 않습니다. 끝나기 전에 `close`를 호출하면 작업이 멈춥니다. 그때 `result`는 새 키가 있으면 이를 주고, 없으면 `CancellationException`을 던집니다."
 
 #: docs/java/agility.md
 msgid "From 1.3.0 on. What each does, what the server is asked and what to do with each problem, in every language: [Certificates](1). Neither needs a policy nor a guard: a client is enough."
@@ -2122,10 +2106,8 @@ msgid "`Store.builder(source)` sets how: `every(duration)` (a thread of the stor
 msgstr "방법은 `Store.builder(source)`가 정합니다: `every(duration)`(저장소 자체의 스레드. 없으면 프로그램이 `refresh()`를 호출함), `floor(policy)`, `signedBy(keys)`, `reconnect(shortest, longest)`, `rememberSerials(file)`, `whenUnavailable(KEEP_LAST | REFUSE)`. `Connection`은 프로그램의 클라이언트와 별도인 저장소 자체의 것입니다: 호스트, 포트, `caFile`, `identityFiles`(필수: 상호 TLS), `version`, `profile`, `timeout`."
 
 #: docs/java/agility.md
-#, fuzzy
-#| msgid "`Connection::options` takes the `ClientOptions` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store::check_with` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
 msgid "`new Connection(options)` takes the `ClientOptions` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `store.checkWith` checks a KMS with it. It may have a trace and a request hook, from 1.6.0 on: the store makes [a client](1) of it each time. A profile and a vendor are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
-msgstr "`Connection::options`는 코어의 `ClientOptions`를 받으며, 그 옆에 다른 것은 받지 않습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `Store::check_with`는 이것으로 KMS를 확인합니다. 트레이스와 요청 훅은 클라이언트의 것이므로 여기서는 거부합니다. 프로필은 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.4.0부터."
+msgstr "`new Connection(options)`는 코어의 `ClientOptions`를 받으며, 그 옆에 다른 것은 받지 않습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `store.checkWith`는 이것으로 KMS를 확인합니다. 1.6.0부터 트레이스와 요청 훅을 가질 수 있습니다. 저장소는 매번 이것으로 [클라이언트](1)를 만듭니다. 프로필과 벤더는 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.4.0부터."
 
 #: docs/java/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function (a `Callable<Connection>`) that returns the `Connection`. `Source.kmip`, `Source.central` and `store.checkWith` take it. The store calls it for each connection it opens. From 1.5.0 on."
@@ -2153,15 +2135,15 @@ msgstr "라이브러리가 만드는 비밀번호의 사본은 지웁니다. Jav
 
 #: docs/java/agility.md
 msgid "`new Connection(client)`, in that function, makes the store use a client of the core, connected already: any, also one over a transport of the program (`Client.over`), with its trace, its request hook, its credentials and its retries. The requests of the store are requests of that client. From 1.6.0 on."
-msgstr ""
+msgstr "그 함수 안에서 `new Connection(client)`를 주면 저장소는 이미 연결된 코어의 클라이언트를 사용합니다. 프로그램의 전송 계층 위의 것(`Client.over`)을 포함해 어떤 클라이언트든 되며, 그 트레이스, 요청 훅, 자격 증명, 재시도도 함께 사용합니다. 저장소의 요청은 그 클라이언트의 요청입니다. 1.6.0부터."
 
 #: docs/java/agility.md
 msgid "**The client is the store's**, which closes it: give a new one each time. To the program it is closed from then on."
-msgstr ""
+msgstr "**클라이언트는 저장소의 것이 되며**, 저장소가 닫습니다. 매번 새 클라이언트를 주세요. 프로그램에는 그때부터 닫힌 것입니다."
 
 #: docs/java/agility.md
 msgid "**For a central server** it is one that `Client.serve` would take: not over HTTPS, nor with a connection for each request."
-msgstr ""
+msgstr "**중앙 서버에는** `Client.serve`가 받을 수 있는 클라이언트여야 합니다. HTTPS를 쓰거나 요청마다 연결하는 것은 안 됩니다."
 
 #: docs/java/agility.md
 msgid "A folder, changed while the program runs ([`StoreExample.java`](1)):"
@@ -2208,10 +2190,8 @@ msgid "The passphrase of the key, if it is encrypted. An encrypted key without i
 msgstr "키가 암호화되어 있으면 그 패스프레이즈. 이것이 없으면 암호화된 키는 오류입니다. 터미널에서 묻는 일은 없습니다."
 
 #: docs/java/agility.md
-#, fuzzy
-#| msgid "The authorities of the clients' certificates: a PEM file, PEM in memory, or both."
 msgid "The authorities of the clients' certificates: a PEM file, more files (from 1.6.0 on), PEM in memory, or several of these: all count."
-msgstr "클라이언트 인증서의 인증 기관: PEM 파일, 메모리에 있는 PEM, 또는 둘 다."
+msgstr "클라이언트 인증서의 인증 기관: PEM 파일, 추가 파일들(1.6.0부터), 메모리에 있는 PEM, 또는 이 중 여러 개. 모두 적용됩니다."
 
 #: docs/java/agility.md
 msgid "The other options are those of [a listener](1): which TLS it accepts (unset, TLS 1.2 or later with the default cipher suites), and the limits of a message. Zero is the default of each, and of the durations and numbers above:"
@@ -2239,11 +2219,11 @@ msgstr "null: 5분"
 
 #: docs/java/agility.md
 msgid "none: nothing is looked for"
-msgstr ""
+msgstr "없음: 아무것도 찾아보지 않음"
 
 #: docs/java/agility.md
 msgid "The certificate revocation lists (CRL), PEM, in a file, in more files or in memory (all count), in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. A file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](1)). A connection already open goes on. From 1.6.0 on, as the two rows below."
-msgstr ""
+msgstr "PEM으로 된 인증서 폐기 목록(CRL). 파일, 추가 파일들, 또는 메모리에 있으며 모두 적용됩니다. 클라이언트마다 그 인증서와 체인의 인증서를 여기서 찾습니다. 폐기된 것은 들어올 수 없습니다. 파일은 연결마다 다시 읽으며, 파일을 사용할 수 없거나 그 *Next Update*가 지난 동안에는 아무도 들어올 수 없습니다([폐기된 인증서](1)). 이미 열린 연결은 계속됩니다. 아래의 두 행과 함께 1.6.0부터."
 
 #: docs/java/agility.md
 msgid "null: 120 seconds, or `timeout` if that is longer or for ever"
@@ -2255,7 +2235,7 @@ msgstr "바이트가 어떻게 나뉘어 오든, 연결에서 첫 바이트부�
 
 #: docs/java/agility.md
 msgid "The defaults have names, from 1.6.0 on. Those of a central server: `CentralServer.DEFAULT_EVERY`, `CentralServer.DEFAULT_PING`, `CentralServer.DEFAULT_HANDSHAKES`, `CentralServer.DEFAULT_HANDSHAKES_PER_ADDRESS`, `CentralServer.DEFAULT_HANDSHAKE_TIMEOUT`, `CentralServer.DEFAULT_MAX_CONNECTIONS`, `CentralServer.DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, `CentralServer.DEFAULT_MAX_MESSAGE_SIZE`, `CentralServer.CLIENTS_FILE`, `CentralServer.STATE_FOLDER` and `CentralServer.STATUS_FILE`. Those of a store: `Store.DEFAULT_RECONNECT_SHORTEST`, `Store.DEFAULT_RECONNECT_LONGEST` and `Store.SHORTEST_INTERVAL`, the last one for both."
-msgstr ""
+msgstr "1.6.0부터 기본값에는 이름이 있습니다. 중앙 서버의 기본값: `CentralServer.DEFAULT_EVERY`, `CentralServer.DEFAULT_PING`, `CentralServer.DEFAULT_HANDSHAKES`, `CentralServer.DEFAULT_HANDSHAKES_PER_ADDRESS`, `CentralServer.DEFAULT_HANDSHAKE_TIMEOUT`, `CentralServer.DEFAULT_MAX_CONNECTIONS`, `CentralServer.DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, `CentralServer.DEFAULT_MAX_MESSAGE_SIZE`, `CentralServer.CLIENTS_FILE`, `CentralServer.STATE_FOLDER`, `CentralServer.STATUS_FILE`. 저장소의 기본값: `Store.DEFAULT_RECONNECT_SHORTEST`, `Store.DEFAULT_RECONNECT_LONGEST`, `Store.SHORTEST_INTERVAL`. 마지막 것은 둘 모두의 것입니다."
 
 #: docs/java/agility.md
 msgid "A central server and a program of the same process that listens to it ([`CentralExample.java`](1)):"
@@ -2323,7 +2303,7 @@ msgstr "예제는 자신의 KMS를 확인한 다음, 중앙 서버에 묻게 합
 
 #: docs/java/agility.md
 msgid "`KmsReport.json()`, `CheckAnswer.json()`, `ClientReport.json()` give the document that [every language gives](1) (from 1.6.0 on)."
-msgstr ""
+msgstr "`KmsReport.json()`, `CheckAnswer.json()`, `ClientReport.json()`은 [모든 언어가 주는](1) 문서를 줍니다(1.6.0부터)."
 
 #: docs/java/agility.md
 msgid "Running the examples"
@@ -2407,7 +2387,7 @@ msgstr "`Source`, `ServerConnection`, `Store`, `StoreOptions`, `Change`(그 `Cha
 
 #: docs/csharp/agility.md
 msgid "`Load(path)` and `LoadText(text)`: a [server profile](1) loaded into the agility library, for `ServerConnection.ProfileProduct`. From 1.6.0 on one loaded with the core's `Profile.Load` is there too, and needs no call of this."
-msgstr ""
+msgstr "`Load(path)`와 `LoadText(text)`: `ServerConnection.ProfileProduct`를 위해 민첩성 라이브러리에 불러온 [서버 프로필](1). 1.6.0부터 코어의 `Profile.Load`로 불러온 것은 여기에도 있으므로 이를 호출할 필요가 없습니다."
 
 #: docs/csharp/agility.md
 msgid "What went wrong: its `Status`, an `AgilityStatus` (`InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `InvalidArgument`, `InvalidRequest`, `Configuration`, `Internal`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `Line`, `Column` and `Key`. What the server or the connection says to the program's client is the core's `KmipException`."
@@ -2487,7 +2467,7 @@ msgstr "취소된 것은 더는 아무것도 보내지 않고 `OperationCanceled
 
 #: docs/csharp/agility.md
 msgid "Of these tasks only `ReencryptSteps` gives several `Step` at once. Send them in one `Batch`, in their order, with `batch.Ephemeral` on those that are `Ephemeral`, and call `steps.Answer` with the `DecryptResponse` or the `EncryptResponse` of each, or `steps.Fail` once if the batch fails. `Next` throws an `InvalidOperationException`, and changes nothing, if an answer is missing. `Dispose` before the end stops the task: `Result` gives the new key if there is one, and otherwise throws an `OperationCanceledException`."
-msgstr ""
+msgstr "이 작업들 중 `ReencryptSteps`만 `Step`을 한꺼번에 여러 개 줍니다. `Ephemeral`인 것에는 `batch.Ephemeral`을 써서 `Batch` 하나로 순서대로 보내고, 각각의 `DecryptResponse`나 `EncryptResponse`로 `steps.Answer`를 호출하세요. 배치가 실패하면 `steps.Fail`을 한 번 호출하세요. 응답이 빠져 있으면 `Next`는 `InvalidOperationException`을 던지며 아무것도 바꾸지 않습니다. 끝나기 전에 `Dispose`를 호출하면 작업이 멈춥니다. 그때 `Result`는 새 키가 있으면 이를 주고, 없으면 `OperationCanceledException`을 던집니다."
 
 #: docs/csharp/agility.md
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `TimeSpan`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. `timeLimit` is that of [`guard.Inventory`](1)."
@@ -2598,10 +2578,8 @@ msgid "`new Store(source, options)` takes the source, and a `StoreOptions` that 
 msgstr "`new Store(source, options)`는 원본과, 방법을 정하는 `StoreOptions`를 받습니다: `Every`(저장소 자체의 스레드. 없으면 프로그램이 `Refresh()`를 호출함), `Floor`, `SignedBy`, `ReconnectShortest`와 `ReconnectLongest`, `RememberSerials`, `WhenUnavailable`(`KeepLast` 또는 `Refuse`). `ServerConnection`은 프로그램의 클라이언트와 별도인 저장소 자체의 것입니다: 호스트, `Port`, `CaFile`, `CertificateFile`과 `KeyFile`(필수: 상호 TLS), `Version`, `ProfileProduct`와 `ProfileVersion`, `Timeout`:"
 
 #: docs/csharp/agility.md
-#, fuzzy
-#| msgid "`Connection::options` takes the `ClientOptions` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store::check_with` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
 msgid "`new ServerConnection(options)` takes the `ClientOptions` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store.CheckWith` checks a KMS with it. It may have a trace and a request hook, from 1.6.0 on: the store makes [a client](1) of it each time. A profile and a vendor are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
-msgstr "`Connection::options`는 코어의 `ClientOptions`를 받으며, 그 옆에 다른 것은 받지 않습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `Store::check_with`는 이것으로 KMS를 확인합니다. 트레이스와 요청 훅은 클라이언트의 것이므로 여기서는 거부합니다. 프로필은 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.4.0부터."
+msgstr "`new ServerConnection(options)`는 코어의 `ClientOptions`를 받으며, 그 옆에 다른 것은 받지 않습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `Store.CheckWith`는 이것으로 KMS를 확인합니다. 1.6.0부터 트레이스와 요청 훅을 가질 수 있습니다. 저장소는 매번 이것으로 [클라이언트](1)를 만듭니다. 프로필과 벤더는 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.4.0부터."
 
 #: docs/csharp/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function (a `Func<ServerConnection>`) that returns the `ServerConnection`. `Source.Kmip`, `Source.Central` and `Store.CheckWith` take it. The store calls it for each connection it opens. From 1.5.0 on."
@@ -2629,11 +2607,11 @@ msgstr "라이브러리가 만드는 비밀번호의 사본은 지웁니다. .NE
 
 #: docs/csharp/agility.md
 msgid "`new ServerConnection(client)`, in that function, makes the store use a client of the core, connected already: any, also one over a transport of the program (`Client.Over`), with its trace, its request hook, its credentials and its retries. The requests of the store are requests of that client. From 1.6.0 on."
-msgstr ""
+msgstr "그 함수 안에서 `new ServerConnection(client)`를 주면 저장소는 이미 연결된 코어의 클라이언트를 사용합니다. 프로그램의 전송 계층 위의 것(`Client.Over`)을 포함해 어떤 클라이언트든 되며, 그 트레이스, 요청 훅, 자격 증명, 재시도도 함께 사용합니다. 저장소의 요청은 그 클라이언트의 요청입니다. 1.6.0부터."
 
 #: docs/csharp/agility.md
 msgid "**For a central server** it is one that `Client.Serve` would take: not over HTTPS, nor with a connection for each request."
-msgstr ""
+msgstr "**중앙 서버에는** `Client.Serve`가 받을 수 있는 클라이언트여야 합니다. HTTPS를 쓰거나 요청마다 연결하는 것은 안 됩니다."
 
 #: docs/csharp/agility.md
 msgid "A folder, changed while the program runs ([`StoreExample.cs`](1)):"
@@ -2693,7 +2671,7 @@ msgstr "바이트가 어떻게 나뉘어 오든, 연결에서 첫 바이트부�
 
 #: docs/csharp/agility.md
 msgid "The defaults have names, from 1.6.0 on. Those of a central server: `CentralOptions.DefaultEvery`, `CentralOptions.DefaultPing`, `CentralOptions.DefaultHandshakes`, `CentralOptions.DefaultHandshakesPerAddress`, `CentralOptions.DefaultHandshakeTimeout`, `CentralOptions.DefaultMaxConnections`, `CentralOptions.DefaultMaxConnectionsPerClient`, `CentralOptions.DefaultMaxMessageSize`, `CentralOptions.ClientsFile`, `CentralOptions.StateFolder` and `CentralOptions.StatusFile`. Those of a store: `StoreOptions.DefaultReconnectShortest`, `StoreOptions.DefaultReconnectLongest` and `StoreOptions.ShortestInterval`, the last one for both."
-msgstr ""
+msgstr "1.6.0부터 기본값에는 이름이 있습니다. 중앙 서버의 기본값: `CentralOptions.DefaultEvery`, `CentralOptions.DefaultPing`, `CentralOptions.DefaultHandshakes`, `CentralOptions.DefaultHandshakesPerAddress`, `CentralOptions.DefaultHandshakeTimeout`, `CentralOptions.DefaultMaxConnections`, `CentralOptions.DefaultMaxConnectionsPerClient`, `CentralOptions.DefaultMaxMessageSize`, `CentralOptions.ClientsFile`, `CentralOptions.StateFolder`, `CentralOptions.StatusFile`. 저장소의 기본값: `StoreOptions.DefaultReconnectShortest`, `StoreOptions.DefaultReconnectLongest`, `StoreOptions.ShortestInterval`. 마지막 것은 둘 모두의 것입니다."
 
 #: docs/csharp/agility.md
 msgid "A central server and a program of the same process that listens to it ([`CentralExample.cs`](1)):"
@@ -2749,7 +2727,7 @@ msgstr "예제는 자신의 KMS를 확인한 다음, 중앙 서버에 묻게 합
 
 #: docs/csharp/agility.md
 msgid "The `Json` of a `KmsReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](1) (from 1.6.0 on)."
-msgstr ""
+msgstr "`KmsReport`, `CheckAnswer`, `ClientReport`의 `Json`은 [모든 언어가 주는](1) 문서입니다(1.6.0부터)."
 
 #: docs/csharp/agility.md
 msgid "`CentralExample`, `PolicyCheckExample`, `PolicyTargetingExample` and `PolicyDeprecateExample` also need `CENTRAL_CERT` and `CENTRAL_KEY`, the central server's certificate for `localhost` and its key, signed by the authority of `KMIP_CA`; the first two, the server's folder as their argument."
@@ -2845,7 +2823,7 @@ msgstr "`create_key`가 만든 키. 다른 방법으로 보낼 수 있는, 보�
 
 #: docs/cpp/agility.md
 msgid "A [server profile](1) loaded into the agility library, for `Connection::profile_product`. From 1.6.0 on one loaded with the core's `Profile::load` is there too, and needs no call of this."
-msgstr ""
+msgstr "`Connection::profile_product`를 위해 민첩성 라이브러리에 불러온 [서버 프로필](1). 1.6.0부터 코어의 `Profile::load`로 불러온 것은 여기에도 있으므로 이를 호출할 필요가 없습니다."
 
 #: docs/cpp/agility.md
 msgid "The central server and its commands."
@@ -2945,11 +2923,11 @@ msgstr "멈추라는 요청을 받으면 작업은 더는 아무것도 보내지
 
 #: docs/cpp/agility.md
 msgid "From 1.6.0 on, each task has another pair, with `_steps` at the end, which takes the version of KMIP in place of the client and gives a `Steps`. It sends nothing: the program does, [its own way](1)."
-msgstr ""
+msgstr "1.6.0부터 작업마다 이름이 `_steps`로 끝나는 쌍이 하나 더 있습니다. 클라이언트 대신 KMIP의 버전을 받고 `Steps`를 줍니다. 이것은 아무것도 보내지 않습니다. 프로그램이 [자체 방식으로](1) 보냅니다."
 
 #: docs/cpp/agility.md
 msgid "The `request` of a `Step` is an `AnyRequest`, a `std::variant` of all there may be. Of these tasks only `reencrypt_steps` gives several at once. Send them in one `Batch`, in their order, with `batch.ephemeral` on those that are `ephemeral`, and call `steps.answer` with the `DecryptResponse` or the `EncryptResponse` of each, or `steps.fail` once if the batch fails. `next` throws `Status::InvalidArgument`, and changes nothing, if an answer is missing. `close`, or the destructor, stops the task before its end: `result` gives the new key if there is one, and otherwise throws a `CancelledError`."
-msgstr ""
+msgstr "`Step`의 `request`는 있을 수 있는 모든 것의 `std::variant`인 `AnyRequest`입니다. 이 작업들 중 `reencrypt_steps`만 한꺼번에 여러 개를 줍니다. `ephemeral`인 것에는 `batch.ephemeral`을 써서 `Batch` 하나로 순서대로 보내고, 각각의 `DecryptResponse`나 `EncryptResponse`로 `steps.answer`를 호출하세요. 배치가 실패하면 `steps.fail`을 한 번 호출하세요. 응답이 빠져 있으면 `next`는 `Status::InvalidArgument`를 던지며 아무것도 바꾸지 않습니다. `close`나 소멸자는 작업을 끝나기 전에 멈춥니다. 그때 `result`는 새 키가 있으면 이를 주고, 없으면 `CancelledError`를 던집니다."
 
 #: docs/cpp/agility.md
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `std::chrono` duration; `page_size`, the *Maximum Items* of each *Locate*; 500 without it. `time_limit` is that of [`guard.inventory`](1)."
@@ -3076,10 +3054,8 @@ msgid "`Store(source, options)`, whose `StoreOptions` say how: `every` (a thread
 msgstr "`Store(source, options)`. 방법은 `StoreOptions`가 정합니다: `every`(저장소 자체의 스레드. 없으면 프로그램이 `refresh()`를 호출함), `floor`, `signed_by`, `reconnect_shortest`와 `reconnect_longest`, `remember_serials`, `when_unavailable`(`KeepLast` 또는 `Refuse`). `Connection`은 프로그램의 클라이언트와 별도인 저장소 자체의 것입니다: `host`, `port`, `ca_file`, `certificate_file`과 `key_file`(필수: 상호 TLS), `version`, `profile_product`와 `profile_version`, `timeout`."
 
 #: docs/cpp/agility.md
-#, fuzzy
-#| msgid "`Connection::options` takes the `ClientOptions` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store::check_with` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
 msgid "`Connection::options` takes the `ClientOptions` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store::check_with` checks a KMS with it. It may have a trace and a request hook, from 1.6.0 on: the store makes [a client](1) of it each time. A profile and a vendor are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
-msgstr "`Connection::options`는 코어의 `ClientOptions`를 받으며, 그 옆에 다른 것은 받지 않습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `Store::check_with`는 이것으로 KMS를 확인합니다. 트레이스와 요청 훅은 클라이언트의 것이므로 여기서는 거부합니다. 프로필은 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.4.0부터."
+msgstr "`Connection::options`는 코어의 `ClientOptions`를 받으며, 그 옆에 다른 것은 받지 않습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `Store::check_with`는 이것으로 KMS를 확인합니다. 1.6.0부터 트레이스와 요청 훅을 가질 수 있습니다. 저장소는 매번 이것으로 [클라이언트](1)를 만듭니다. 프로필과 벤더는 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.4.0부터."
 
 #: docs/cpp/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function (`ConnectionFunction`) that returns the `Connection`. `Source::kmip`, `Source::central` and `Store::check_with` take it. The store calls it for each connection it opens. From 1.5.0 on."
@@ -3107,11 +3083,11 @@ msgstr "라이브러리가 만드는 비밀번호의 사본은 지우며, `Secre
 
 #: docs/cpp/agility.md
 msgid "`Connection::client`, in that function, makes the store use a client of the core, connected already: any, also one over a transport of the program (`Client::over`), with its trace, its request hook, its credentials and its retries. The requests of the store are requests of that client. From 1.6.0 on."
-msgstr ""
+msgstr "그 함수 안에서 `Connection::client`를 주면 저장소는 이미 연결된 코어의 클라이언트를 사용합니다. 프로그램의 전송 계층 위의 것(`Client::over`)을 포함해 어떤 클라이언트든 되며, 그 트레이스, 요청 훅, 자격 증명, 재시도도 함께 사용합니다. 저장소의 요청은 그 클라이언트의 요청입니다. 1.6.0부터."
 
 #: docs/cpp/agility.md
 msgid "**For a central server** it is one that `Client::serve` would take: not over HTTPS, nor with a connection for each request."
-msgstr ""
+msgstr "**중앙 서버에는** `Client::serve`가 받을 수 있는 클라이언트여야 합니다. HTTPS를 쓰거나 요청마다 연결하는 것은 안 됩니다."
 
 #: docs/cpp/agility.md
 msgid "A folder, changed while the program runs ([`store.cpp`](1)):"
@@ -3167,7 +3143,7 @@ msgstr "바이트가 어떻게 나뉘어 오든, 연결에서 첫 바이트부�
 
 #: docs/cpp/agility.md
 msgid "The defaults have names, from 1.6.0 on. Those of a central server: `kDefaultEvery`, `kDefaultPing`, `kDefaultHandshakes`, `kDefaultHandshakesPerAddress`, `kDefaultHandshakeTimeout`, `kDefaultMaxConnections`, `kDefaultMaxConnectionsPerClient`, `kDefaultMaxMessageSize`, `kClientsFile`, `kStateFolder` and `kStatusFile`. Those of a store: `kDefaultReconnectShortest`, `kDefaultReconnectLongest` and `kShortestInterval`, the last one for both."
-msgstr ""
+msgstr "1.6.0부터 기본값에는 이름이 있습니다. 중앙 서버의 기본값: `kDefaultEvery`, `kDefaultPing`, `kDefaultHandshakes`, `kDefaultHandshakesPerAddress`, `kDefaultHandshakeTimeout`, `kDefaultMaxConnections`, `kDefaultMaxConnectionsPerClient`, `kDefaultMaxMessageSize`, `kClientsFile`, `kStateFolder`, `kStatusFile`. 저장소의 기본값: `kDefaultReconnectShortest`, `kDefaultReconnectLongest`, `kShortestInterval`. 마지막 것은 둘 모두의 것입니다."
 
 #: docs/cpp/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.cpp`](1)):"
@@ -3219,7 +3195,7 @@ msgstr "예제는 자신의 KMS를 확인한 다음, 중앙 서버에 묻게 합
 
 #: docs/cpp/agility.md
 msgid "The `json` of a `KmsReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](1) (from 1.6.0 on)."
-msgstr ""
+msgstr "`KmsReport`, `CheckAnswer`, `ClientReport`의 `json`은 [모든 언어가 주는](1) 문서입니다(1.6.0부터)."
 
 #: docs/cpp/agility.md
 msgid "`agility_example_central`, `agility_example_policy_check`, `agility_example_policy_targeting` and `agility_example_policy_deprecate` also need `CENTRAL_CERT` and `CENTRAL_KEY`, the central server's certificate for `localhost` and its key, signed by the authority of `KMIP_CA`; the first two, the server's folder as their argument."
@@ -3290,10 +3266,8 @@ msgid "The central server, and its commands."
 msgstr "중앙 서버와 그 명령."
 
 #: docs/python/agility.md
-#, fuzzy
-#| msgid "Load a [server profile](1) into the agility library, for `profile` of `Connection`. Each library has its own: one loaded with the core's `Profile.load` is not seen here, so a program that needs one in both loads it in both."
 msgid "Load a [server profile](1) into the agility library, for `profile` of `Connection`. From 1.6.0 on one loaded with the core's `Profile.load` is there too, and needs no call of this."
-msgstr "`Connection`의 `profile`을 위해 민첩성 라이브러리에 [서버 프로필](1)을 불러옵니다. 라이브러리마다 자체 프로필이 있습니다. 코어의 `Profile.load`로 불러온 것은 여기서 보이지 않으므로, 둘 다에 필요한 프로그램은 둘 다에서 불러옵니다."
+msgstr "`Connection`의 `profile`을 위해 민첩성 라이브러리에 [서버 프로필](1)을 불러옵니다. 1.6.0부터 코어의 `Profile.load`로 불러온 것은 여기에도 있으므로 이를 호출할 필요가 없습니다."
 
 #: docs/python/agility.md
 msgid "What went wrong: its `status` (`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `line`, `column` and `key`. What the server or the connection says is the core's `KmipError`."
@@ -3389,11 +3363,11 @@ msgstr "그 사이에 취소된 asyncio 태스크는 더는 아무것도 보내�
 
 #: docs/python/agility.md
 msgid "From 1.6.0 on, each task has another pair, with `_steps` at the end, which takes the version of KMIP in place of the client and gives a `Steps`. It sends nothing: the program does, [its own way](1). It takes what it is given at that moment, and raises what is wrong in it: the guard may be closed after it."
-msgstr ""
+msgstr "1.6.0부터 작업마다 이름이 `_steps`로 끝나는 쌍이 하나 더 있습니다. 클라이언트 대신 KMIP의 버전을 받고 `Steps`를 줍니다. 이것은 아무것도 보내지 않습니다. 프로그램이 [자체 방식으로](1) 보냅니다. 받은 것은 그 순간에 가져가고, 잘못된 것이 있으면 예외를 일으킵니다. 그 뒤에는 가드를 닫아도 됩니다."
 
 #: docs/python/agility.md
 msgid "Of these tasks only `reencrypt_steps` gives several `Step` at once. Send them in one batch, in their order, with `batch.ephemeral` on those that are `ephemeral`, and call `steps.answer` with what `results.get` gives for each, or `steps.fail` once if the batch fails. `next` raises a `ValueError`, and changes nothing, if an answer is missing. `close`, or the end of the `with`, stops the task before its end: `result` then raises an `asyncio.CancelledError`, which has the new key in its attribute `rotated` or `renewed` if there is one. No event loop is needed."
-msgstr ""
+msgstr "이 작업들 중 `reencrypt_steps`만 `Step`을 한꺼번에 여러 개 줍니다. `ephemeral`인 것에는 `batch.ephemeral`을 써서 배치 하나로 순서대로 보내고, `results.get`이 각각에 대해 주는 것으로 `steps.answer`를 호출하세요. 배치가 실패하면 `steps.fail`을 한 번 호출하세요. 응답이 빠져 있으면 `next`는 `ValueError`를 일으키며 아무것도 바꾸지 않습니다. `close`나 `with`의 끝은 작업을 끝나기 전에 멈춥니다. 그때 `result`는 `asyncio.CancelledError`를 일으키며, 새 키가 있으면 그 속성 `rotated`나 `renewed`에 있습니다. 이벤트 루프는 필요 없습니다."
 
 #: docs/python/agility.md
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `timedelta`; `page_size`, the *Maximum Items* of each *Locate*. `time_limit` is that of [`guard.inventory`](1)."
@@ -3504,10 +3478,8 @@ msgid "Every duration of this package is a `timedelta`, here and in a central se
 msgstr "이 패키지의 모든 기간은 여기에서도 중앙 서버에서도 `timedelta`입니다. 교체나 갱신의 `offset`만 초 단위의 숫자입니다."
 
 #: docs/python/agility.md
-#, fuzzy
-#| msgid "Instead of a `Connection`, the `Options` of the core can be given, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `store.check_with` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
 msgid "Instead of a `Connection`, the `Options` of the core can be given, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `store.check_with` checks a KMS with it. It may have a trace and a request hook, from 1.6.0 on: the store makes [a client](1) of it each time. A profile and a vendor are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
-msgstr "`Connection` 대신 코어의 `Options`를 지정할 수 있으며, 그 옆에 다른 것은 지정할 수 없습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `store.check_with`는 이것으로 KMS를 확인합니다. 트레이스와 요청 훅은 클라이언트의 것이므로 여기서는 거부합니다. 프로필은 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.4.0부터."
+msgstr "`Connection` 대신 코어의 `Options`를 지정할 수 있으며, 그 옆에 다른 것은 지정할 수 없습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `store.check_with`는 이것으로 KMS를 확인합니다. 1.6.0부터 트레이스와 요청 훅을 가질 수 있습니다. 저장소는 매번 이것으로 [클라이언트](1)를 만듭니다. 프로필과 벤더는 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.4.0부터."
 
 #: docs/python/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function that returns the `Connection` or the `Options`. `Source.kmip`, `Source.central` and `store.check_with` take it. The store calls it for each connection it opens. From 1.5.0 on."
@@ -3527,7 +3499,7 @@ msgstr "라이브러리가 만드는 비밀번호의 사본은 지웁니다. Pyt
 
 #: docs/python/agility.md
 msgid "A `Client`, from that function, makes the store use a client of the core, connected already: any, also one over a transport of the program (`Client.over`), with its trace, its request hook, its credentials and its retries. The requests of the store are requests of that client. From 1.6.0 on."
-msgstr ""
+msgstr "그 함수가 `Client`를 주면 저장소는 이미 연결된 코어의 클라이언트를 사용합니다. 프로그램의 전송 계층 위의 것(`Client.over`)을 포함해 어떤 클라이언트든 되며, 그 트레이스, 요청 훅, 자격 증명, 재시도도 함께 사용합니다. 저장소의 요청은 그 클라이언트의 요청입니다. 1.6.0부터."
 
 #: docs/python/agility.md
 msgid "A folder, changed while the program runs ([`store.py`](1)):"
@@ -3595,7 +3567,7 @@ msgstr "설정 안 함: 5분"
 
 #: docs/python/agility.md
 msgid "None: nothing is looked for"
-msgstr ""
+msgstr "None: 아무것도 찾아보지 않음"
 
 #: docs/python/agility.md
 msgid "unset: 120 seconds, or `timeout` if that is longer or for ever"
@@ -3607,7 +3579,7 @@ msgstr "`timedelta`: 바이트가 어떻게 나뉘어 오든, 연결에서 첫 �
 
 #: docs/python/agility.md
 msgid "The defaults have names, from 1.6.0 on. Those of a central server: `DEFAULT_EVERY`, `DEFAULT_PING`, `DEFAULT_HANDSHAKES`, `DEFAULT_HANDSHAKES_PER_ADDRESS`, `DEFAULT_HANDSHAKE_TIMEOUT`, `DEFAULT_MAX_CONNECTIONS`, `DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, `DEFAULT_MAX_MESSAGE_SIZE`, `CLIENTS_FILE`, `STATE_FOLDER` and `STATUS_FILE`. Those of a store: `DEFAULT_RECONNECT` and `SHORTEST_INTERVAL`, the last one for both."
-msgstr ""
+msgstr "1.6.0부터 기본값에는 이름이 있습니다. 중앙 서버의 기본값: `DEFAULT_EVERY`, `DEFAULT_PING`, `DEFAULT_HANDSHAKES`, `DEFAULT_HANDSHAKES_PER_ADDRESS`, `DEFAULT_HANDSHAKE_TIMEOUT`, `DEFAULT_MAX_CONNECTIONS`, `DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, `DEFAULT_MAX_MESSAGE_SIZE`, `CLIENTS_FILE`, `STATE_FOLDER`, `STATUS_FILE`. 저장소의 기본값: `DEFAULT_RECONNECT`, `SHORTEST_INTERVAL`. 마지막 것은 둘 모두의 것입니다."
 
 #: docs/python/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.py`](1)):"
@@ -3735,7 +3707,7 @@ msgstr "[서버의 어떤 인증서가 곧 만료되는지, 그리고 그 갱신
 
 #: docs/go/agility.md
 msgid "Load a [server profile](1) into the agility library, for `Connection.ProfileProduct`. From 1.6.0 on one loaded with the core's `kmipkit.LoadProfileFile` is there too, and needs no call of this."
-msgstr ""
+msgstr "`Connection.ProfileProduct`를 위해 민첩성 라이브러리에 [서버 프로필](1)을 불러옵니다. 1.6.0부터 코어의 `kmipkit.LoadProfileFile`로 불러온 것은 여기에도 있으므로 이를 호출할 필요가 없습니다."
 
 #: docs/go/agility.md
 msgid "What went wrong: its `Kind` (`StatusInvalidPolicy`, `StatusIO`, `StatusSignature`, `StatusUnavailable`, `StatusFailed`, `StatusRefused`, `StatusConfiguration`, `StatusInvalidArgument`, `StatusInvalidRequest`, `StatusInternal`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `Line`, `Column` and `Key`; `ErrClosed`, an object used after `Close`. What the server or the connection says is the core's `*kmipkit.Error`."
@@ -3815,11 +3787,11 @@ msgstr "둘 다에서, `ctx`, 또는 `nil`이면 `WithContext`의 것을 요청�
 
 #: docs/go/agility.md
 msgid "From 1.6.0 on, each task has another pair, with `Steps` at the end, which takes the version of KMIP in place of the client and gives a `*Steps`. It sends nothing: the program does, [its own way](1). It takes what it is given at that moment: the guard may be closed after it. If something is wrong in it, the first `Next` gives no request, and `Result` has the error."
-msgstr ""
+msgstr "1.6.0부터 작업마다 이름이 `Steps`로 끝나는 쌍이 하나 더 있습니다. 클라이언트 대신 KMIP의 버전을 받고 `*Steps`를 줍니다. 이것은 아무것도 보내지 않습니다. 프로그램이 [자체 방식으로](1) 보냅니다. 받은 것은 그 순간에 가져가므로, 그 뒤에는 가드를 닫아도 됩니다. 잘못된 것이 있으면 첫 `Next`가 요청을 주지 않고 `Result`에 오류가 있습니다."
 
 #: docs/go/agility.md
 msgid "Of these tasks only `ReencryptSteps` gives several `Step` at once. Send them in one batch, in their order, with `batch.Ephemeral` on those that are `Ephemeral`, and call `steps.AnswerWith` with the `*kmipkit.DecryptResponse` or the `*kmipkit.EncryptResponse` of each, or `steps.Fail` once if the batch fails. The error of `Next` says that an answer is missing, and nothing changes. `Close` before the end stops the task: `Result` gives the new key if there is one, and otherwise `context.Canceled`. Without `Close`, a goroutine waits for ever."
-msgstr ""
+msgstr "이 작업들 중 `ReencryptSteps`만 `Step`을 한꺼번에 여러 개 줍니다. `Ephemeral`인 것에는 `batch.Ephemeral`을 써서 배치 하나로 순서대로 보내고, 각각의 `*kmipkit.DecryptResponse`나 `*kmipkit.EncryptResponse`로 `steps.AnswerWith`를 호출하세요. 배치가 실패하면 `steps.Fail`을 한 번 호출하세요. 응답이 빠져 있으면 `Next`의 오류가 그렇다고 말하며 아무것도 바뀌지 않습니다. 끝나기 전에 `Close`를 호출하면 작업이 멈춥니다. 그때 `Result`는 새 키가 있으면 이를 주고, 없으면 `context.Canceled`를 줍니다. `Close`를 호출하지 않으면 고루틴 하나가 영원히 기다립니다."
 
 #: docs/go/agility.md
 msgid "The certificates the client sees: a `*CertificateInventory`. `within` is a `time.Duration`; `options`, which may be nil, an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500), and its `TimeLimit` is that of [`guard.Inventory`](1)."
@@ -3950,10 +3922,8 @@ msgid "`NewStore(source, options)` takes the source, and `StoreOptions` says how
 msgstr "`NewStore(source, options)`는 원본을 받으며, 방법은 `StoreOptions`가 정합니다: `Every`(저장소 자체의 고루틴. 없으면 프로그램이 `Refresh()`를 호출함), `Floor`, `SignedBy`, `ReconnectShortest`와 `ReconnectLongest`, `RememberSerials`, `WhenUnavailable`. `Connection`은 프로그램의 클라이언트와 별도인 저장소 자체의 것입니다: `Host`, `Port`, `CAFile`, `CertificateFile`과 `KeyFile`(둘 다 필수: 상호 TLS), `Version`, `ProfileProduct`와 `ProfileVersion`, `Timeout`."
 
 #: docs/go/agility.md
-#, fuzzy
-#| msgid "`Connection.Options` takes the `Options` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store.CheckWith` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.3.0 on."
 msgid "`Connection.Options` takes the `Options` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store.CheckWith` checks a KMS with it. It may have a trace and a request hook, from 1.6.0 on: the store makes [a client](1) of it each time. A profile and a vendor are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.3.0 on."
-msgstr "`Connection.Options`는 코어의 `Options`를 받으며, 그 옆에 다른 것은 받지 않습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `Store.CheckWith`는 이것으로 KMS를 확인합니다. 트레이스와 요청 훅은 클라이언트의 것이므로 여기서는 거부합니다. 프로필은 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.3.0부터."
+msgstr "`Connection.Options`는 코어의 `Options`를 받으며, 그 옆에 다른 것은 받지 않습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `Store.CheckWith`는 이것으로 KMS를 확인합니다. 1.6.0부터 트레이스와 요청 훅을 가질 수 있습니다. 저장소는 매번 이것으로 [클라이언트](1)를 만듭니다. 프로필과 벤더는 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.3.0부터."
 
 #: docs/go/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function that returns the `Connection`. `SourceKMIPFunc`, `SourceCentralFunc` and `Store.CheckWithFunc` take it, where `SourceKMIP`, `SourceCentral` and `Store.CheckWith` take the `Connection`. The store calls it for each connection it opens. From 1.5.0 on."
@@ -3985,7 +3955,7 @@ msgstr "라이브러리가 만드는 비밀번호의 사본은 지웁니다. Go�
 
 #: docs/go/agility.md
 msgid "`Connection.Client`, in that function, makes the store use a client of the core, connected already: any, also one over a transport of the program (`kmipkit.ClientOver`), with its trace, its request hook, its credentials and its retries. The requests of the store are requests of that client. From 1.6.0 on."
-msgstr ""
+msgstr "그 함수 안에서 `Connection.Client`를 주면 저장소는 이미 연결된 코어의 클라이언트를 사용합니다. 프로그램의 전송 계층 위의 것(`kmipkit.ClientOver`)을 포함해 어떤 클라이언트든 되며, 그 트레이스, 요청 훅, 자격 증명, 재시도도 함께 사용합니다. 저장소의 요청은 그 클라이언트의 요청입니다. 1.6.0부터."
 
 #: docs/go/agility.md
 msgid "A folder, changed while the program runs ([`examples/store`](1)):"
@@ -4041,7 +4011,7 @@ msgstr "바이트가 어떻게 나뉘어 오든, 연결에서 첫 바이트부�
 
 #: docs/go/agility.md
 msgid "The defaults have names, from 1.6.0 on. Those of a central server: `DefaultEvery`, `DefaultPing`, `DefaultHandshakes`, `DefaultHandshakesPerAddress`, `DefaultHandshakeTimeout`, `DefaultMaxConnections`, `DefaultMaxConnectionsPerClient`, `DefaultMaxMessageSize`, `ClientsFile`, `StateFolder` and `StatusFile`. Those of a store: `DefaultReconnectShortest`, `DefaultReconnectLongest` and `ShortestInterval`, the last one for both."
-msgstr ""
+msgstr "1.6.0부터 기본값에는 이름이 있습니다. 중앙 서버의 기본값: `DefaultEvery`, `DefaultPing`, `DefaultHandshakes`, `DefaultHandshakesPerAddress`, `DefaultHandshakeTimeout`, `DefaultMaxConnections`, `DefaultMaxConnectionsPerClient`, `DefaultMaxMessageSize`, `ClientsFile`, `StateFolder`, `StatusFile`. 저장소의 기본값: `DefaultReconnectShortest`, `DefaultReconnectLongest`, `ShortestInterval`. 마지막 것은 둘 모두의 것입니다."
 
 #: docs/go/agility.md
 msgid "A central server and a program of the same process that listens to it ([`examples/central`](1)):"
@@ -4105,7 +4075,7 @@ msgstr "예제는 자신의 KMS를 확인한 다음, 중앙 서버에 묻게 합
 
 #: docs/go/agility.md
 msgid "The `JSON` of a `KMSReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](1) (from 1.6.0 on)."
-msgstr ""
+msgstr "`KMSReport`, `CheckAnswer`, `ClientReport`의 `JSON`은 [모든 언어가 주는](1) 문서입니다(1.6.0부터)."
 
 #: docs/go/agility.md
 msgid "From `bindings/go-agility`, after `make`, against any KMS named as for the core's examples (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`):"
@@ -4184,10 +4154,8 @@ msgid "[The central server](1), and its commands."
 msgstr "[중앙 서버](1)와 그 명령."
 
 #: docs/node/agility.md
-#, fuzzy
-#| msgid "Load a [server profile](1) for the `profile` of a `Connection`. Each library has its own: one loaded with the core's `Profile.load` is not seen here."
 msgid "Load a [server profile](1) for the `profile` of a `Connection`. From 1.6.0 on one loaded with the core's `Profile.load` is there too, and needs no call of this."
-msgstr "`Connection`의 `profile`을 위해 [서버 프로필](1)을 불러옵니다. 라이브러리마다 자체 프로필이 있습니다. 코어의 `Profile.load`로 불러온 것은 여기서 보이지 않습니다."
+msgstr "`Connection`의 `profile`을 위해 [서버 프로필](1)을 불러옵니다. 1.6.0부터 코어의 `Profile.load`로 불러온 것은 여기에도 있으므로 이를 호출할 필요가 없습니다."
 
 #: docs/node/agility.md
 msgid "What went wrong: `status`, the same as text in `code` (`KMIP_AGILITY_INVALID_POLICY`), and for a policy that cannot be read, its `line`, `column` and `key` (`AgilityErrorFields`). What the server or the connection says is a `KmipError` of the core."
@@ -4283,11 +4251,11 @@ msgstr "중단되면 더는 아무것도 보내지 않고, 작업은 코어의 [
 
 #: docs/node/agility.md
 msgid "With a `Client` or an `AsyncPool`"
-msgstr ""
+msgstr "`Client`나 `AsyncPool`로"
 
 #: docs/node/agility.md
 msgid "Of these tasks only `reencryptSteps` gives several `Step` at once. Send them in one batch, in their order, with `batch.ephemeral` on those that are `ephemeral`, and call `steps.answer` with what `results.get` gives for each, or `steps.fail` once if the batch fails. `next` fails with an `Error`, and changes nothing, if an answer is missing. `close` before the end stops the task: `result` gives the new key if there is one, and otherwise fails with a `CancelledError`."
-msgstr ""
+msgstr "이 작업들 중 `reencryptSteps`만 `Step`을 한꺼번에 여러 개 줍니다. `ephemeral`인 것에는 `batch.ephemeral`을 써서 배치 하나로 순서대로 보내고, `results.get`이 각각에 대해 주는 것으로 `steps.answer`를 호출하세요. 배치가 실패하면 `steps.fail`을 한 번 호출하세요. 응답이 빠져 있으면 `next`는 `Error`로 실패하며 아무것도 바꾸지 않습니다. 끝나기 전에 `close`를 호출하면 작업이 멈춥니다. 그때 `result`는 새 키가 있으면 이를 주고, 없으면 `CancelledError`로 실패합니다."
 
 #: docs/node/agility.md
 msgid "What each does, what the server is asked and what to do with each problem, in every language: [Certificates](1). Neither needs a policy nor a guard: a client is enough."
@@ -4426,10 +4394,8 @@ msgid "A `Connection` is the store's own, apart from the program's clients: `hos
 msgstr "`Connection`은 프로그램의 클라이언트와 별도인 저장소 자체의 것입니다: `host`, `certificateFile`과 `keyFile`(필수: 상호 TLS), `port`, `caFile`, `version`, `profile`(`[product, version]`), `timeoutMs`."
 
 #: docs/node/agility.md
-#, fuzzy
-#| msgid "Instead of a `Connection`, an `OptionsConnection`, `{ options }`, takes the `Options` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `store.checkWith` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
 msgid "Instead of a `Connection`, an `OptionsConnection`, `{ options }`, takes the `Options` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `store.checkWith` checks a KMS with it. It may have a trace and a request hook, from 1.6.0 on: the store makes [a client](1) of it each time. A profile and a vendor are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
-msgstr "`Connection` 대신 `OptionsConnection`인 `{ options }`는 코어의 `Options`를 받으며, 그 옆에 다른 것은 받지 않습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `store.checkWith`는 이것으로 KMS를 확인합니다. 트레이스와 요청 훅은 클라이언트의 것이므로 여기서는 거부합니다. 프로필은 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.4.0부터."
+msgstr "`Connection` 대신 `OptionsConnection`인 `{ options }`는 코어의 `Options`를 받으며, 그 옆에 다른 것은 받지 않습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `store.checkWith`는 이것으로 KMS를 확인합니다. 1.6.0부터 트레이스와 요청 훅을 가질 수 있습니다. 저장소는 매번 이것으로 [클라이언트](1)를 만듭니다. 프로필과 벤더는 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.4.0부터."
 
 #: docs/node/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function (`ConnectionFunction`) that returns the `Connection` or the `OptionsConnection`, or a promise of one. `Source.kmip`, `Source.central` and `store.checkWith` take it (`AnyConnection` is the type of the three). The store calls it for each connection it opens. From 1.5.0 on."
@@ -4457,11 +4423,11 @@ msgstr "라이브러리가 만드는 비밀번호의 사본은 지웁니다. Jav
 
 #: docs/node/agility.md
 msgid "A `ClientConnection`, `{ client }`, from that function, makes the store use a client of the core, connected already: any, also one over a transport of the program (`Client.over`), with its trace, its request hook, its credentials and its retries. The requests of the store are requests of that client. From 1.6.0 on."
-msgstr ""
+msgstr "그 함수가 `ClientConnection`인 `{ client }`를 주면 저장소는 이미 연결된 코어의 클라이언트를 사용합니다. 프로그램의 전송 계층 위의 것(`Client.over`)을 포함해 어떤 클라이언트든 되며, 그 트레이스, 요청 훅, 자격 증명, 재시도도 함께 사용합니다. 저장소의 요청은 그 클라이언트의 요청입니다. 1.6.0부터."
 
 #: docs/node/agility.md
 msgid "Its functions run on the event loop, and maybe a moment after the store is closed."
-msgstr ""
+msgstr "그 함수들은 이벤트 루프에서 실행되며, 저장소가 닫히고 잠시 뒤일 수도 있습니다."
 
 #: docs/node/agility.md
 msgid "A folder, changed while the program runs ([`store.ts`](1)):"
@@ -4573,7 +4539,7 @@ msgstr "받아들이는 TLS 1.2 암호와 TLS 1.3 암호. OpenSSL의 구문으�
 
 #: docs/node/agility.md
 msgid "The defaults have names, from 1.6.0 on. Those of a central server: `DEFAULT_EVERY_MS`, `DEFAULT_PING_MS`, `DEFAULT_HANDSHAKES`, `DEFAULT_HANDSHAKES_PER_ADDRESS`, `DEFAULT_HANDSHAKE_TIMEOUT_MS`, `DEFAULT_MAX_CONNECTIONS`, `DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, `DEFAULT_MAX_MESSAGE_SIZE`, `CLIENTS_FILE`, `STATE_FOLDER` and `STATUS_FILE`. Those of a store: `DEFAULT_RECONNECT_MS` and `SHORTEST_INTERVAL_MS`, the last one for both."
-msgstr ""
+msgstr "1.6.0부터 기본값에는 이름이 있습니다. 중앙 서버의 기본값: `DEFAULT_EVERY_MS`, `DEFAULT_PING_MS`, `DEFAULT_HANDSHAKES`, `DEFAULT_HANDSHAKES_PER_ADDRESS`, `DEFAULT_HANDSHAKE_TIMEOUT_MS`, `DEFAULT_MAX_CONNECTIONS`, `DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, `DEFAULT_MAX_MESSAGE_SIZE`, `CLIENTS_FILE`, `STATE_FOLDER`, `STATUS_FILE`. 저장소의 기본값: `DEFAULT_RECONNECT_MS`, `SHORTEST_INTERVAL_MS`. 마지막 것은 둘 모두의 것입니다."
 
 #: docs/node/agility.md
 msgid "Zero is the default of each."
@@ -5109,35 +5075,35 @@ msgstr "명령줄 [`kmipkit`](1)(1.1.0부터)은 프로그램을 작성하지 �
 
 #: docs/agility.md
 msgid "A rotation, an inventory, a migration and the other tasks are several requests, and each one depends on the answer to the one before. The calls above send them with your client, or with your asynchronous pool. A program that has to send them its own way (in a queue that others fill too, a few each second, the next one tomorrow) asks for them one at a time: the task says the next request, the program sends it and gives its answer, until there are no more. The requests and the result are those of the call."
-msgstr ""
+msgstr "교체, 인벤토리, 마이그레이션, 그 밖의 작업은 여러 요청으로 되어 있으며, 각 요청은 그 앞 요청의 응답에 달려 있습니다. 위의 호출은 클라이언트나 비동기 풀로 요청을 보냅니다. 요청을 자체 방식으로 보내야 하는 프로그램(다른 것도 함께 채우는 큐로, 1초에 몇 개씩, 다음 것은 내일)은 요청을 하나씩 달라고 합니다. 작업이 다음 요청을 말하면 프로그램이 이를 보내고 응답을 넘기며, 요청이 더 없을 때까지 되풀이합니다. 요청과 결과는 호출의 것과 같습니다."
 
 #: docs/agility.md
 msgid "Ask for what comes next. It is one request, or several that go in **one message** (a batch): they decrypt and encrypt again, and one names the output of the other, so that the plaintext does not leave the server. Those that say so go with *Ephemeral*."
-msgstr ""
+msgstr "다음에 올 것을 요청하세요. 요청 하나이거나, **메시지 하나**(배치)로 가는 여러 요청입니다. 여러 요청은 복호화하고 다시 암호화하며, 평문이 서버를 떠나지 않도록 하나가 다른 하나의 출력을 가리킵니다. 그렇게 말하는 것에는 *Ephemeral*을 붙입니다."
 
 #: docs/agility.md
 msgid "Send it with a client whose hook is the guard, as always, and of the KMIP version you said when you began."
-msgstr ""
+msgstr "언제나처럼 훅이 가드인 클라이언트로, 시작할 때 말한 KMIP 버전으로 보내세요."
 
 #: docs/agility.md
 msgid "Give the answer, or why there is none. **Give every failure**: some requests have to be refused (a tag that is not right, to know that the server looks at it), and once the server made a new key a failure does not end the task: the result has the new key, with what was left to do."
-msgstr ""
+msgstr "응답을 넘기거나, 없으면 그 이유를 넘기세요. **모든 실패를 넘기세요.** 어떤 요청은 거부되어야 합니다(서버가 태그를 확인하는지 알기 위해 보내는 잘못된 태그). 그리고 서버가 새 키를 만들고 나면 실패가 작업을 끝내지 않습니다. 결과에 새 키와 남은 일이 있습니다."
 
 #: docs/agility.md
 msgid "When there is nothing more, ask for the result."
-msgstr ""
+msgstr "더 없으면 결과를 요청하세요."
 
 #: docs/agility.md
 msgid "A task that is not run to its end is closed. If the server had already made a new key, the result has it, as when the call is cancelled. The task lives in the memory of the program: if the program ends in the middle, begin again. A rotation that was cut is seen by looking for the key by its name, and a migration goes on by itself."
-msgstr ""
+msgstr "끝까지 실행하지 않는 작업은 닫습니다. 서버가 이미 새 키를 만들었으면, 호출을 취소했을 때처럼 결과에 그 키가 있습니다. 작업은 프로그램의 메모리에 있습니다. 프로그램이 도중에 끝나면 처음부터 다시 시작하세요. 중간에 끊긴 교체는 키를 이름으로 찾아서 알 수 있고, 마이그레이션은 저절로 이어집니다."
 
 #: docs/agility.md
 msgid "The requests may have a plaintext: do not log them, nor write them to a disk."
-msgstr ""
+msgstr "요청에 평문이 있을 수 있습니다. 로그에 남기지 말고 디스크에 쓰지도 마세요."
 
 #: docs/agility.md
 msgid "How, in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8)."
-msgstr ""
+msgstr "방법: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: docs/agility.md
 msgid "Another algorithm: migration"
@@ -5657,63 +5623,63 @@ msgstr "방법은 [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), 
 
 #: docs/agility.md
 msgid "The reports as JSON"
-msgstr ""
+msgstr "JSON으로 된 보고서"
 
 #: docs/agility.md
 msgid "A program that keeps the reports, or hands them to another one, has each as one JSON document. It is the same in the eight languages, and [the C library](1) gives nothing else. A later version may add a key, and does not change one; the order of the keys says nothing. No document has a key, a password or a PIN. The texts of a server and of a program are in them as they came: JSON has their control characters escaped, and whoever shows them has to do it again."
-msgstr ""
+msgstr "보고서를 보관하거나 다른 프로그램에 넘기는 프로그램은 각각을 JSON 문서 하나로 얻습니다. 여덟 언어에서 같으며, [C 라이브러리](1)는 이것만 줍니다. 이후 버전은 JSON 키를 추가할 수 있지만 기존 것을 바꾸지는 않습니다. JSON 키의 순서에는 아무 의미가 없습니다. 어떤 문서에도 암호 키, 비밀번호, PIN은 없습니다. 서버와 프로그램의 텍스트는 온 그대로 들어 있습니다. JSON에서는 그 제어 문자가 이스케이프되어 있으며, 이를 보여 주는 쪽에서 다시 이스케이프해야 합니다."
 
 #: docs/agility.md
 msgid "[What a KMS can do of a policy](1) (from 1.6.0 on)"
-msgstr ""
+msgstr "[KMS가 정책에서 할 수 있는 것](1)(1.6.0부터)"
 
 #: docs/agility.md
 msgid "What a program answered to the check of a central server (from 1.6.0 on)"
-msgstr ""
+msgstr "중앙 서버의 확인에 프로그램이 응답한 것(1.6.0부터)"
 
 #: docs/agility.md
 msgid "What a [central server](1) knows of a connection (from 1.6.0 on)"
-msgstr ""
+msgstr "[중앙 서버](1)가 연결에 대해 아는 것(1.6.0부터)"
 
 #: docs/agility.md
 msgid "[The keys of a server](1)"
-msgstr ""
+msgstr "[서버의 키](1)"
 
 #: docs/agility.md
 msgid "[Its certificates](1)"
-msgstr ""
+msgstr "[서버의 인증서](1)"
 
 #: docs/agility.md
 msgid "It is `to_json()` in Rust, `json()` in Java, `Json` in C#, `json` in C++, Python and Node.js, and `JSON` in Go, where the first one is a `KMSReport`. In Rust, and in the first three of Java, it is written from the fields that the value has; elsewhere it is what the library gave, and in a value that the program made it is empty or null. For the keys that a program left, the [CSV and the CBOM](1) are written from the fields in every language."
-msgstr ""
+msgstr "Rust에서는 `to_json()`, Java에서는 `json()`, C#에서는 `Json`, C++, Python, Node.js에서는 `json`, Go에서는 `JSON`이며, Go에서 첫 번째 것은 `KMSReport`입니다. Rust와 Java의 처음 세 개에서는 값에 있는 필드로 씁니다. 다른 곳에서는 라이브러리가 준 그대로이며, 프로그램이 만든 값에서는 비어 있거나 null입니다. 프로그램이 걸러 내고 남긴 키에는 [CSV와 CBOM](1)을 사용하세요. 이들은 모든 언어에서 필드로 씁니다."
 
 #: docs/agility.md
 msgid "A `KmsReport`:"
-msgstr ""
+msgstr "`KmsReport`:"
 
 #: docs/agility.md
 msgid "What the server says it is, or null"
-msgstr ""
+msgstr "서버가 자신에 대해 말하는 것, 또는 null"
 
 #: docs/agility.md
 msgid "The product and the version that the recipes were compared with, or null"
-msgstr ""
+msgstr "레시피와 비교한 제품과 버전, 또는 null"
 
 #: docs/agility.md
 msgid "Of each recipe, in the order of the policy: its name, `can` (`yes`, `no` or `unknown`) and `why`"
-msgstr ""
+msgstr "레시피마다 정책의 순서대로: 이름, `can`(`yes`, `no`, `unknown` 중 하나), `why`"
 
 #: docs/agility.md
 msgid "A `CheckAnswer` has `cn`, `connection` (a number, or null), `trouble` (what `has_trouble` says) and `outcome`: its `state` (`checked`, `no connections`, `invalid`, `unsupported`, `not connected`, `no answer` or `failed`), with `connections` if it is `checked`, each a `KmsReport` with the `name` of the connection, or the `name` and an `error`; and with `why` if it is `invalid` or `failed`."
-msgstr ""
+msgstr "`CheckAnswer`에는 `cn`, `connection`(숫자 또는 null), `trouble`(`has_trouble`이 말하는 것), 그리고 `outcome`이 있습니다. 이 마지막 것에는 `state`(`checked`, `no connections`, `invalid`, `unsupported`, `not connected`, `no answer`, `failed` 중 하나)가 있고, `checked`이면 `connections`가 있습니다. 그 각각은 연결의 `name`이 있는 `KmsReport`이거나, `name`과 `error`입니다. `invalid`나 `failed`이면 `why`가 있습니다."
 
 #: docs/agility.md
 msgid "A `ClientReport` has `number`, `identity`, `address` (or null), `connected`, `listening`, `policies` (or null) and `deliveries`, each with `policy`, `object`, `answer` (`applied`, `refused`, `failed` or `kept`) and `why` (or null)."
-msgstr ""
+msgstr "`ClientReport`에는 `number`, `identity`, `address`(또는 null), `connected`, `listening`, `policies`(또는 null), `deliveries`가 있습니다. 마지막 목록의 각각에는 `policy`, `object`, `answer`(`applied`, `refused`, `failed`, `kept` 중 하나), `why`(또는 null)가 있습니다."
 
 #: docs/agility.md
 msgid "The two inventories have `complete` and `keys`, or `certificates`; what is in each of them is [in the header of the C library](1)."
-msgstr ""
+msgstr "두 인벤토리에는 `complete`와 `keys`, 또는 `certificates`가 있습니다. 그 각각에 무엇이 있는지는 [C 라이브러리의 헤더에](1) 있습니다."
 
 #: docs/agility.md
 msgid "Policies, recipes, rules, the guard, the store, signed policies, the central server, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: crate `kmipkit-agility`"
@@ -5988,10 +5954,8 @@ msgid "For a `Key Pair` only: the attributes of the public key."
 msgstr "`Key Pair`에만: 공개 키의 속성."
 
 #: docs/agility/policy-format.md
-#, fuzzy
-#| msgid "How old a key may be before [`rotate_if_due`](1) rotates it: a whole number, 1 or more, one space, and `days` or `hours` (`day` and `hour` too): `90 days`, `12 hours`. Without it the key is never due. Not for `Secret Data`, which KMIP has no operation to rotate. A program with a version of the library that does not know this key refuses the whole policy: upgrade the programs first, then publish it."
 msgid "How old a key may be before [`rotate_if_due`](1) rotates it: a whole number, 1 or more, one space, and `days` or `hours` (`day` and `hour` too): `90 days`, `12 hours`. At most 106,751 days, some 292 years, which is what every language can hold. Without it the key is never due. Not for `Secret Data`, which KMIP has no operation to rotate. A program with a version of the library that does not know this key refuses the whole policy: upgrade the programs first, then publish it."
-msgstr "[`rotate_if_due`](1)가 교체하기 전에 키가 얼마나 오래될 수 있는지: 1 이상의 정수, 공백 하나, 그리고 `days`나 `hours`(`day`와 `hour`도 됨): `90 days`, `12 hours`. 없으면 키는 기한이 되는 일이 절대 없습니다. KMIP에 교체하는 작업이 없는 `Secret Data`에는 쓸 수 없습니다. 이 키를 모르는 버전의 라이브러리를 쓰는 프로그램은 정책 전체를 거부합니다. 프로그램을 먼저 업그레이드한 다음 게시하세요."
+msgstr "[`rotate_if_due`](1)가 교체하기 전에 키가 얼마나 오래될 수 있는지: 1 이상의 정수, 공백 하나, 그리고 `days`나 `hours`(`day`와 `hour`도 됨): `90 days`, `12 hours`. 최대 106,751일, 약 292년이며, 이는 모든 언어가 담을 수 있는 값입니다. 없으면 키는 기한이 되는 일이 절대 없습니다. KMIP에 교체하는 작업이 없는 `Secret Data`에는 쓸 수 없습니다. 이 키를 모르는 버전의 라이브러리를 쓰는 프로그램은 정책 전체를 거부합니다. 프로그램을 먼저 업그레이드한 다음 게시하세요."
 
 #: docs/agility/policy-format.md
 msgid "`rotate_every` is for the program: it rotates nothing by itself, and is not sent to the server. To have the server rotate the key, if it does that, write its attributes in the recipe (`Rotate Automatic: true`, `Rotate Interval: 7776000`, of KMIP 2.1 and later), and not both: each would rotate the key in its own time. Cosmian KMS keeps those attributes and [does nothing with them by default](1)."
@@ -8015,11 +7979,11 @@ msgstr "그 인증 기관들의 폐기 목록(CRL), PEM: 인증서나 그 체인
 
 #: docs/agility/central-server.md
 msgid "A name, a host or an address, that the certificate of a program has to be for, among its *Subject Alternative Names*: another is not let in. Can be given more than once, and one of them is enough. From 1.6.0 on"
-msgstr ""
+msgstr "프로그램의 인증서가 *Subject Alternative Name*에 가지고 있어야 하는 이름(호스트나 주소). 다른 인증서는 들어올 수 없습니다. 두 번 이상 지정할 수 있으며, 그중 하나로 충분합니다. 1.6.0부터"
 
 #: docs/agility/central-server.md
 msgid "any certificate of `--ca` is let in"
-msgstr ""
+msgstr "`--ca`의 어떤 인증서든 들어올 수 있음"
 
 #: docs/agility/central-server.md
 msgid "Where to listen"
@@ -8083,7 +8047,7 @@ msgstr "2097152(2 MiB)"
 
 #: docs/agility/central-server.md
 msgid "The most items of a message of a program. Past it, the connection is closed. From 1.6.0 on"
-msgstr ""
+msgstr "프로그램 메시지의 최대 항목 수. 이를 넘으면 연결을 닫습니다. 1.6.0부터"
 
 #: docs/agility/central-server.md
 msgid "Publish only policies signed by this key; can be given more than once"
