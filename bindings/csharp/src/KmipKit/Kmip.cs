@@ -140,6 +140,94 @@ public static class Kmip
         return NativeRead.Text(Native.kmip_value_name(tag, value));
     }
 
+    /// <summary>The name of a KMIP tag in JSON and XML (<c>"UniqueIdentifier"</c>), or null. From 1.6.0 on.</summary>
+    public static string? TagWireName(uint tag)
+    {
+        Library.EnsureLoaded();
+        return NativeRead.Text(Native.kmip_tag_wire_name(tag));
+    }
+
+    /// <summary>
+    /// The name in JSON and XML of a value of the enumeration <paramref name="tag"/> holds (<c>"SymmetricKey"</c>), or
+    /// of one bit of the mask it holds, or null. Those of a <em>PKCS#11 Function</em> and a <em>PKCS#11 Return Code</em>
+    /// are read in a message, and the library writes their number. From 1.6.0 on.
+    /// </summary>
+    public static string? ValueWireName(uint tag, uint value)
+    {
+        Library.EnsureLoaded();
+        return NativeRead.Text(Native.kmip_value_wire_name(tag, value));
+    }
+
+    /// <summary>
+    /// The tags of KMIP 2.0, 2.1 and 3.0, in the order of their numbers; <see cref="TagInVersion"/> says which versions
+    /// have each. From 1.6.0 on.
+    /// </summary>
+    public static IReadOnlyList<uint> AllTags()
+    {
+        Library.EnsureLoaded();
+        var tags = new uint[(int)Native.kmip_tag_count()];
+        for (int at = 0; at < tags.Length; at++)
+        {
+            tags[at] = Native.kmip_tag_at((nuint)at);
+        }
+        return tags;
+    }
+
+    /// <summary>
+    /// The values of the enumeration <paramref name="tag"/> holds, or the bits of the mask it holds, in KMIP 2.0, 2.1
+    /// and 3.0 together, in the order of their numbers (<see cref="ValueInVersion"/> says which versions have each);
+    /// none if it holds neither. From 1.6.0 on.
+    /// </summary>
+    public static unsafe IReadOnlyList<uint> ValuesOf(uint tag)
+    {
+        Library.EnsureLoaded();
+        var values = new uint[(int)Native.kmip_value_count(tag)];
+        for (int at = 0; at < values.Length; at++)
+        {
+            uint value = 0;
+            Native.kmip_value_at(tag, (nuint)at, (nint)(&value));
+            values[at] = value;
+        }
+        return values;
+    }
+
+    /// <summary>
+    /// The tag with a name, as a program reads it from a configuration: the one of the specification
+    /// (<c>"Unique Identifier"</c>) or the one of JSON and XML (<c>"UniqueIdentifier"</c>), written as they are; 0 if the
+    /// standard has none called so. For those of a vendor, <see cref="VendorTag"/>. From 1.6.0 on.
+    /// </summary>
+    public static uint TagFromName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        using var arena = new MarshalArena();
+        return Native.kmip_tag_from_name(arena.WriteText(name, nameof(name)));
+    }
+
+    /// <summary>
+    /// The value of the enumeration <paramref name="tag"/> holds, or the bit of the mask it holds, with a name: the one
+    /// of the specification (<c>"SHA-256"</c>, for <c>Tag.HashingAlgorithm</c>) or the one of JSON and XML
+    /// (<c>"SHA_256"</c>), written as they are; null if the tag holds neither or the standard has no value called so. For
+    /// those of a vendor, <see cref="VendorValue"/>. From 1.6.0 on.
+    /// </summary>
+    public static unsafe uint? ValueFromName(uint tag, string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        using var arena = new MarshalArena();
+        uint value = 0;
+        return Native.kmip_value_from_name(tag, arena.WriteText(name, nameof(name)), (nint)(&value)) ? value : null;
+    }
+
+    /// <summary>
+    /// Whether KMIP <paramref name="version"/> defines that value of the enumeration <paramref name="tag"/> holds, or
+    /// that bit of the mask it holds; false for a value that the standard does not define, which says nothing of one of
+    /// a vendor. From 1.6.0 on.
+    /// </summary>
+    public static bool ValueInVersion(uint tag, uint value, KmipVersion version)
+    {
+        Library.EnsureLoaded();
+        return Native.kmip_value_in_version(tag, value, (uint)version);
+    }
+
     /// <summary>Describes the bits of a mask joined by <c>" | "</c>, or null if <paramref name="tag"/> is not a mask.</summary>
     public static string? MaskDescribe(uint tag, uint bits)
     {
@@ -191,6 +279,23 @@ public static class Kmip
     {
         ArgumentNullException.ThrowIfNull(text);
         return LoadedVendor(text, nameof(text), Native.kmip_vendor_load_text);
+    }
+
+    /// <summary>
+    /// Checks the text of a <c>vendor.yaml</c> without loading it, as the command <c>kmipkit vendor check</c> does. It is
+    /// stricter than <see cref="LoadVendorText"/> in one thing: the file has to be in the format of now, and one of
+    /// KMIPKit 1.5.0, without <c>format</c>, is refused. It is not compared with the table the library has of that
+    /// product. From 1.6.0 on.
+    /// </summary>
+    /// <exception cref="KmipException">
+    /// Of kind <see cref="ErrorKind.InvalidArgument"/>, whose <see cref="KmipException.Problems"/> are all that is wrong.
+    /// </exception>
+    public static void ValidateVendor(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        using var arena = new MarshalArena();
+        nint error = arena.AllocPointer();
+        KmipException.Check(Native.kmip_vendor_validate(arena.WriteText(text, nameof(text)), error), error);
     }
 
     private static unsafe string LoadedVendor(string given, string what, Func<nint, nint, nint, uint> load)

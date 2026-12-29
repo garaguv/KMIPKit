@@ -30,6 +30,14 @@ ActivateResponse from_c(const kmip_activate_response& c) {
     return out;
 }
 
+kmip_activate_response* to_c(const ActivateResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_activate_response>();
+    c->size = sizeof(kmip_activate_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 ActivateRequest from_c(const kmip_activate_request& c) {
     ActivateRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -51,6 +59,14 @@ AddAttributeResponse from_c(const kmip_add_attribute_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_add_attribute_response* to_c(const AddAttributeResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_add_attribute_response>();
+    c->size = sizeof(kmip_add_attribute_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 AddAttributeRequest from_c(const kmip_add_attribute_request& c) {
@@ -79,6 +95,14 @@ AdjustAttributeResponse from_c(const kmip_adjust_attribute_response& c) {
     return out;
 }
 
+kmip_adjust_attribute_response* to_c(const AdjustAttributeResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_adjust_attribute_response>();
+    c->size = sizeof(kmip_adjust_attribute_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 AdjustAttributeRequest from_c(const kmip_adjust_attribute_request& c) {
     AdjustAttributeRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -104,6 +128,14 @@ ArchiveResponse from_c(const kmip_archive_response& c) {
     return out;
 }
 
+kmip_archive_response* to_c(const ArchiveResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_archive_response>();
+    c->size = sizeof(kmip_archive_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 ArchiveRequest from_c(const kmip_archive_request& c) {
     ArchiveRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -125,6 +157,15 @@ CancelResponse from_c(const kmip_cancel_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_cancel_response* to_c(const CancelResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_cancel_response>();
+    c->size = sizeof(kmip_cancel_response);
+    c->asynchronous_correlation_value = arena.present(value.asynchronous_correlation_value);
+    c->cancellation_result = static_cast<std::uint32_t>(value.cancellation_result);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 CancelRequest from_c(const kmip_cancel_request& c) {
@@ -151,6 +192,14 @@ CertifyResponse from_c(const kmip_certify_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_certify_response* to_c(const CertifyResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_certify_response>();
+    c->size = sizeof(kmip_certify_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 CertifyRequest from_c(const kmip_certify_request& c) {
@@ -185,6 +234,17 @@ CheckResponse from_c(const kmip_check_response& c) {
     return out;
 }
 
+kmip_check_response* to_c(const CheckResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_check_response>();
+    c->size = sizeof(kmip_check_response);
+    c->unique_identifier = arena.optional_id(value.unique_identifier);
+    c->usage_limits_count = arena.optional_i64(value.usage_limits_count);
+    c->cryptographic_usage_mask = arena.optional_mask(value.cryptographic_usage_mask);
+    c->lease_time = arena.optional_u32(value.lease_time);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 CheckRequest from_c(const kmip_check_request& c) {
     CheckRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -213,6 +273,15 @@ CreateResponse from_c(const kmip_create_response& c) {
     return out;
 }
 
+kmip_create_response* to_c(const CreateResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_create_response>();
+    c->size = sizeof(kmip_create_response);
+    c->object_type = static_cast<std::uint32_t>(value.object_type);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 CreateRequest from_c(const kmip_create_request& c) {
     CreateRequest out{};
     out.object_type = static_cast<spec::ObjectType>(c.object_type);
@@ -239,6 +308,14 @@ CreateCredentialResponse from_c(const kmip_create_credential_response& c) {
     return out;
 }
 
+kmip_create_credential_response* to_c(const CreateCredentialResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_create_credential_response>();
+    c->size = sizeof(kmip_create_credential_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 CreateCredentialRequest from_c(const kmip_create_credential_request& c) {
     CreateCredentialRequest out{};
     out.credential_type = static_cast<spec::CredentialType>(c.credential_type);
@@ -261,6 +338,14 @@ CreateGroupResponse from_c(const kmip_create_group_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_create_group_response* to_c(const CreateGroupResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_create_group_response>();
+    c->size = sizeof(kmip_create_group_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 CreateGroupRequest from_c(const kmip_create_group_request& c) {
@@ -290,6 +375,15 @@ CreateKeyPairResponse from_c(const kmip_create_key_pair_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_create_key_pair_response* to_c(const CreateKeyPairResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_create_key_pair_response>();
+    c->size = sizeof(kmip_create_key_pair_response);
+    c->private_key_unique_identifier = arena.id(value.private_key_unique_identifier);
+    c->public_key_unique_identifier = arena.id(value.public_key_unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 CreateKeyPairRequest from_c(const kmip_create_key_pair_request& c) {
@@ -327,6 +421,14 @@ CreateSplitKeyResponse from_c(const kmip_create_split_key_response& c) {
     return out;
 }
 
+kmip_create_split_key_response* to_c(const CreateSplitKeyResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_create_split_key_response>();
+    c->size = sizeof(kmip_create_split_key_response);
+    c->unique_identifiers = arena.ids(value.unique_identifiers);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 CreateSplitKeyRequest from_c(const kmip_create_split_key_request& c) {
     CreateSplitKeyRequest out{};
     out.object_type = static_cast<spec::ObjectType>(c.object_type);
@@ -356,6 +458,14 @@ CreateUserResponse from_c(const kmip_create_user_response& c) {
     return out;
 }
 
+kmip_create_user_response* to_c(const CreateUserResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_create_user_response>();
+    c->size = sizeof(kmip_create_user_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 CreateUserRequest from_c(const kmip_create_user_request& c) {
     CreateUserRequest out{};
     out.attributes = detail::get_attributes(c.attributes);
@@ -378,6 +488,14 @@ DeactivateResponse from_c(const kmip_deactivate_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_deactivate_response* to_c(const DeactivateResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_deactivate_response>();
+    c->size = sizeof(kmip_deactivate_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 DeactivateRequest from_c(const kmip_deactivate_request& c) {
@@ -405,6 +523,14 @@ DecapsulateResponse from_c(const kmip_decapsulate_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_decapsulate_response* to_c(const DecapsulateResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_decapsulate_response>();
+    c->size = sizeof(kmip_decapsulate_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 DecapsulateRequest from_c(const kmip_decapsulate_request& c) {
@@ -442,6 +568,16 @@ DecryptResponse from_c(const kmip_decrypt_response& c) {
     return out;
 }
 
+kmip_decrypt_response* to_c(const DecryptResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_decrypt_response>();
+    c->size = sizeof(kmip_decrypt_response);
+    c->unique_identifier = arena.optional_id(value.unique_identifier);
+    c->data = arena.optional_secret(value.data);
+    c->correlation_value = arena.optional_bytes(value.correlation_value);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 DecryptRequest from_c(const kmip_decrypt_request& c) {
     DecryptRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -475,6 +611,14 @@ DelegatedLoginResponse from_c(const kmip_delegated_login_response& c) {
     return out;
 }
 
+kmip_delegated_login_response* to_c(const DelegatedLoginResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_delegated_login_response>();
+    c->size = sizeof(kmip_delegated_login_response);
+    c->ticket = arena.item(value.ticket);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 DelegatedLoginRequest from_c(const kmip_delegated_login_request& c) {
     DelegatedLoginRequest out{};
     out.lease_time = detail::get_optional_item(c.lease_time);
@@ -500,6 +644,14 @@ DeleteAttributeResponse from_c(const kmip_delete_attribute_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_delete_attribute_response* to_c(const DeleteAttributeResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_delete_attribute_response>();
+    c->size = sizeof(kmip_delete_attribute_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 DeleteAttributeRequest from_c(const kmip_delete_attribute_request& c) {
@@ -530,6 +682,14 @@ DeriveKeyResponse from_c(const kmip_derive_key_response& c) {
     return out;
 }
 
+kmip_derive_key_response* to_c(const DeriveKeyResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_derive_key_response>();
+    c->size = sizeof(kmip_derive_key_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 DeriveKeyRequest from_c(const kmip_derive_key_request& c) {
     DeriveKeyRequest out{};
     out.object_type = static_cast<spec::ObjectType>(c.object_type);
@@ -556,6 +716,14 @@ DestroyResponse from_c(const kmip_destroy_response& c) {
     return out;
 }
 
+kmip_destroy_response* to_c(const DestroyResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_destroy_response>();
+    c->size = sizeof(kmip_destroy_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 DestroyRequest from_c(const kmip_destroy_request& c) {
     DestroyRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -576,6 +744,14 @@ DiscoverVersionsResponse from_c(const kmip_discover_versions_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_discover_versions_response* to_c(const DiscoverVersionsResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_discover_versions_response>();
+    c->size = sizeof(kmip_discover_versions_response);
+    c->protocol_versions = arena.items(value.protocol_versions);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 DiscoverVersionsRequest from_c(const kmip_discover_versions_request& c) {
@@ -601,6 +777,15 @@ EncapsulateResponse from_c(const kmip_encapsulate_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_encapsulate_response* to_c(const EncapsulateResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_encapsulate_response>();
+    c->size = sizeof(kmip_encapsulate_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->data = arena.present(value.data.span());
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 EncapsulateRequest from_c(const kmip_encapsulate_request& c) {
@@ -636,6 +821,18 @@ EncryptResponse from_c(const kmip_encrypt_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_encrypt_response* to_c(const EncryptResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_encrypt_response>();
+    c->size = sizeof(kmip_encrypt_response);
+    c->unique_identifier = arena.optional_id(value.unique_identifier);
+    c->data = arena.optional_secret(value.data);
+    c->iv_counter_nonce = arena.optional_bytes(value.iv_counter_nonce);
+    c->correlation_value = arena.optional_bytes(value.correlation_value);
+    c->authenticated_encryption_tag = arena.optional_bytes(value.authenticated_encryption_tag);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 EncryptRequest from_c(const kmip_encrypt_request& c) {
@@ -674,6 +871,17 @@ ExportResponse from_c(const kmip_export_response& c) {
     return out;
 }
 
+kmip_export_response* to_c(const ExportResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_export_response>();
+    c->size = sizeof(kmip_export_response);
+    c->object_type = static_cast<std::uint32_t>(value.object_type);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->attributes = arena.attributes(value.attributes);
+    c->object = arena.item(value.object);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 ExportRequest from_c(const kmip_export_request& c) {
     ExportRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -706,6 +914,16 @@ GetResponse from_c(const kmip_get_response& c) {
     return out;
 }
 
+kmip_get_response* to_c(const GetResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_get_response>();
+    c->size = sizeof(kmip_get_response);
+    c->object_type = static_cast<std::uint32_t>(value.object_type);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->object = arena.item(value.object);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 GetRequest from_c(const kmip_get_request& c) {
     GetRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -733,6 +951,15 @@ GetAttributeListResponse from_c(const kmip_get_attribute_list_response& c) {
     return out;
 }
 
+kmip_get_attribute_list_response* to_c(const GetAttributeListResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_get_attribute_list_response>();
+    c->size = sizeof(kmip_get_attribute_list_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->attribute_references = arena.items(value.attribute_references);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 GetAttributeListRequest from_c(const kmip_get_attribute_list_request& c) {
     GetAttributeListRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -755,6 +982,15 @@ GetAttributesResponse from_c(const kmip_get_attributes_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_get_attributes_response* to_c(const GetAttributesResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_get_attributes_response>();
+    c->size = sizeof(kmip_get_attributes_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->attributes = arena.attributes(value.attributes);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 GetAttributesRequest from_c(const kmip_get_attributes_request& c) {
@@ -780,6 +1016,14 @@ GetConstraintsResponse from_c(const kmip_get_constraints_response& c) {
     return out;
 }
 
+kmip_get_constraints_response* to_c(const GetConstraintsResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_get_constraints_response>();
+    c->size = sizeof(kmip_get_constraints_response);
+    c->constraints = arena.optional_item(value.constraints);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 GetConstraintsRequest from_c(const kmip_get_constraints_request& c) {
     GetConstraintsRequest out{};
     (void)c;
@@ -801,6 +1045,14 @@ GetUsageAllocationResponse from_c(const kmip_get_usage_allocation_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_get_usage_allocation_response* to_c(const GetUsageAllocationResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_get_usage_allocation_response>();
+    c->size = sizeof(kmip_get_usage_allocation_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 GetUsageAllocationRequest from_c(const kmip_get_usage_allocation_request& c) {
@@ -829,6 +1081,15 @@ HashResponse from_c(const kmip_hash_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_hash_response* to_c(const HashResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_hash_response>();
+    c->size = sizeof(kmip_hash_response);
+    c->data = arena.optional_secret(value.data);
+    c->correlation_value = arena.optional_bytes(value.correlation_value);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 HashRequest from_c(const kmip_hash_request& c) {
@@ -862,6 +1123,14 @@ ImportResponse from_c(const kmip_import_response& c) {
     return out;
 }
 
+kmip_import_response* to_c(const ImportResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_import_response>();
+    c->size = sizeof(kmip_import_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 ImportRequest from_c(const kmip_import_request& c) {
     ImportRequest out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
@@ -889,6 +1158,13 @@ InteropResponse from_c(const kmip_interop_response& c) {
     return out;
 }
 
+kmip_interop_response* to_c(const InteropResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_interop_response>();
+    c->size = sizeof(kmip_interop_response);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 InteropRequest from_c(const kmip_interop_request& c) {
     InteropRequest out{};
     out.interop_function = static_cast<spec::InteropFunction>(c.interop_function);
@@ -914,6 +1190,14 @@ JoinSplitKeyResponse from_c(const kmip_join_split_key_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_join_split_key_response* to_c(const JoinSplitKeyResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_join_split_key_response>();
+    c->size = sizeof(kmip_join_split_key_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 JoinSplitKeyRequest from_c(const kmip_join_split_key_request& c) {
@@ -948,6 +1232,15 @@ LocateResponse from_c(const kmip_locate_response& c) {
     return out;
 }
 
+kmip_locate_response* to_c(const LocateResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_locate_response>();
+    c->size = sizeof(kmip_locate_response);
+    c->located_items = arena.optional_i32(value.located_items);
+    c->unique_identifiers = arena.ids(value.unique_identifiers);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 LocateRequest from_c(const kmip_locate_request& c) {
     LocateRequest out{};
     out.maximum_items = detail::get_optional_i32(c.maximum_items);
@@ -974,6 +1267,13 @@ LogResponse from_c(const kmip_log_response& c) {
     return out;
 }
 
+kmip_log_response* to_c(const LogResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_log_response>();
+    c->size = sizeof(kmip_log_response);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 LogRequest from_c(const kmip_log_request& c) {
     LogRequest out{};
     out.log_message = detail::get_text(c.log_message);
@@ -998,6 +1298,14 @@ LoginResponse from_c(const kmip_login_response& c) {
     return out;
 }
 
+kmip_login_response* to_c(const LoginResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_login_response>();
+    c->size = sizeof(kmip_login_response);
+    c->ticket = arena.item(value.ticket);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 LoginRequest from_c(const kmip_login_request& c) {
     LoginRequest out{};
     out.lease_time = detail::get_optional_item(c.lease_time);
@@ -1019,6 +1327,13 @@ LogoutResponse from_c(const kmip_logout_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_logout_response* to_c(const LogoutResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_logout_response>();
+    c->size = sizeof(kmip_logout_response);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 LogoutRequest from_c(const kmip_logout_request& c) {
@@ -1048,6 +1363,16 @@ MACResponse from_c(const kmip_mac_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_mac_response* to_c(const MACResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_mac_response>();
+    c->size = sizeof(kmip_mac_response);
+    c->unique_identifier = arena.optional_id(value.unique_identifier);
+    c->mac_data = arena.optional_bytes(value.mac_data);
+    c->correlation_value = arena.optional_bytes(value.correlation_value);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 MACRequest from_c(const kmip_mac_request& c) {
@@ -1085,6 +1410,16 @@ MACVerifyResponse from_c(const kmip_mac_verify_response& c) {
     return out;
 }
 
+kmip_mac_verify_response* to_c(const MACVerifyResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_mac_verify_response>();
+    c->size = sizeof(kmip_mac_verify_response);
+    c->unique_identifier = arena.optional_id(value.unique_identifier);
+    c->validity_indicator = (value.validity_indicator.has_value() ? static_cast<std::uint32_t>(*value.validity_indicator) : 0u);
+    c->correlation_value = arena.optional_bytes(value.correlation_value);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 MACVerifyRequest from_c(const kmip_mac_verify_request& c) {
     MACVerifyRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -1115,6 +1450,14 @@ ModifyAttributeResponse from_c(const kmip_modify_attribute_response& c) {
     return out;
 }
 
+kmip_modify_attribute_response* to_c(const ModifyAttributeResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_modify_attribute_response>();
+    c->size = sizeof(kmip_modify_attribute_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 ModifyAttributeRequest from_c(const kmip_modify_attribute_request& c) {
     ModifyAttributeRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -1140,6 +1483,13 @@ NotifyResponse from_c(const kmip_notify_response& c) {
     return out;
 }
 
+kmip_notify_response* to_c(const NotifyResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_notify_response>();
+    c->size = sizeof(kmip_notify_response);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 NotifyRequest from_c(const kmip_notify_request& c) {
     NotifyRequest out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
@@ -1161,6 +1511,13 @@ ObliterateResponse from_c(const kmip_obliterate_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_obliterate_response* to_c(const ObliterateResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_obliterate_response>();
+    c->size = sizeof(kmip_obliterate_response);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 ObliterateRequest from_c(const kmip_obliterate_request& c) {
@@ -1187,6 +1544,16 @@ ObtainLeaseResponse from_c(const kmip_obtain_lease_response& c) {
     return out;
 }
 
+kmip_obtain_lease_response* to_c(const ObtainLeaseResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_obtain_lease_response>();
+    c->size = sizeof(kmip_obtain_lease_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->lease_time = value.lease_time;
+    c->last_change_date = value.last_change_date;
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 ObtainLeaseRequest from_c(const kmip_obtain_lease_request& c) {
     ObtainLeaseRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -1206,6 +1573,13 @@ PingResponse from_c(const kmip_ping_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_ping_response* to_c(const PingResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_ping_response>();
+    c->size = sizeof(kmip_ping_response);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 PingRequest from_c(const kmip_ping_request& c) {
@@ -1237,6 +1611,18 @@ PKCS11Response from_c(const kmip_pkcs11_response& c) {
     return out;
 }
 
+kmip_pkcs11_response* to_c(const PKCS11Response& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_pkcs11_response>();
+    c->size = sizeof(kmip_pkcs11_response);
+    c->interface = arena.optional_text(value.interface_);
+    c->function = value.function;
+    c->correlation_value = arena.optional_bytes(value.correlation_value);
+    c->output_parameters = arena.optional_secret(value.output_parameters);
+    c->return_code = value.return_code;
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 PKCS11Request from_c(const kmip_pkcs11_request& c) {
     PKCS11Request out{};
     out.interface_ = detail::get_optional_text(c.interface);
@@ -1262,6 +1648,14 @@ PollResponse from_c(const kmip_poll_response& c) {
     return out;
 }
 
+kmip_poll_response* to_c(const PollResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_poll_response>();
+    c->size = sizeof(kmip_poll_response);
+    c->fields = arena.items(value.fields);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 PollRequest from_c(const kmip_poll_request& c) {
     PollRequest out{};
     out.asynchronous_correlation_value = detail::get_bytes(c.asynchronous_correlation_value);
@@ -1282,6 +1676,14 @@ ProcessResponse from_c(const kmip_process_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_process_response* to_c(const ProcessResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_process_response>();
+    c->size = sizeof(kmip_process_response);
+    c->asynchronous_correlation_value = arena.optional_bytes(value.asynchronous_correlation_value);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 ProcessRequest from_c(const kmip_process_request& c) {
@@ -1307,6 +1709,13 @@ PutResponse from_c(const kmip_put_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_put_response* to_c(const PutResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_put_response>();
+    c->size = sizeof(kmip_put_response);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 PutRequest from_c(const kmip_put_request& c) {
@@ -1350,6 +1759,28 @@ QueryResponse from_c(const kmip_query_response& c) {
     return out;
 }
 
+kmip_query_response* to_c(const QueryResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_query_response>();
+    c->size = sizeof(kmip_query_response);
+    c->operations = arena.u32_list(value.operations);
+    c->object_types = arena.u32_list(value.object_types);
+    c->vendor_identification = arena.optional_text(value.vendor_identification);
+    c->server_information = arena.optional_item(value.server_information);
+    c->application_namespaces = arena.texts(value.application_namespaces);
+    c->extension_information = arena.items(value.extension_information);
+    c->attestation_types = arena.u32_list(value.attestation_types);
+    c->rng_parameters = arena.items(value.rng_parameters);
+    c->profile_information = arena.items(value.profile_information);
+    c->validation_information = arena.items(value.validation_information);
+    c->capability_information = arena.items(value.capability_information);
+    c->client_registration_methods = arena.u32_list(value.client_registration_methods);
+    c->defaults_information = arena.optional_item(value.defaults_information);
+    c->protection_storage_masks = arena.optional_u32_list(value.protection_storage_masks);
+    c->credential_information = arena.optional_item(value.credential_information);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 QueryRequest from_c(const kmip_query_request& c) {
     QueryRequest out{};
     out.query_functions = detail::get_u32_list<spec::QueryFunction>(c.query_functions);
@@ -1372,6 +1803,14 @@ QueryAsynchronousRequestsResponse from_c(const kmip_query_asynchronous_requests_
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_query_asynchronous_requests_response* to_c(const QueryAsynchronousRequestsResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_query_asynchronous_requests_response>();
+    c->size = sizeof(kmip_query_asynchronous_requests_response);
+    c->asynchronous_requests = arena.items(value.asynchronous_requests);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 QueryAsynchronousRequestsRequest from_c(const kmip_query_asynchronous_requests_request& c) {
@@ -1403,6 +1842,14 @@ ReCertifyResponse from_c(const kmip_re_certify_response& c) {
     return out;
 }
 
+kmip_re_certify_response* to_c(const ReCertifyResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_re_certify_response>();
+    c->size = sizeof(kmip_re_certify_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 ReCertifyRequest from_c(const kmip_re_certify_request& c) {
     ReCertifyRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -1432,6 +1879,14 @@ ReKeyResponse from_c(const kmip_re_key_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_re_key_response* to_c(const ReKeyResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_re_key_response>();
+    c->size = sizeof(kmip_re_key_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 ReKeyRequest from_c(const kmip_re_key_request& c) {
@@ -1467,6 +1922,15 @@ ReKeyKeyPairResponse from_c(const kmip_re_key_key_pair_response& c) {
     return out;
 }
 
+kmip_re_key_key_pair_response* to_c(const ReKeyKeyPairResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_re_key_key_pair_response>();
+    c->size = sizeof(kmip_re_key_key_pair_response);
+    c->private_key_unique_identifier = arena.id(value.private_key_unique_identifier);
+    c->public_key_unique_identifier = arena.id(value.public_key_unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 ReKeyKeyPairRequest from_c(const kmip_re_key_key_pair_request& c) {
     ReKeyKeyPairRequest out{};
     out.private_key_unique_identifier = detail::get_optional_id(c.private_key_unique_identifier);
@@ -1497,6 +1961,14 @@ ReProvisionResponse from_c(const kmip_re_provision_response& c) {
     return out;
 }
 
+kmip_re_provision_response* to_c(const ReProvisionResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_re_provision_response>();
+    c->size = sizeof(kmip_re_provision_response);
+    c->unique_identifier = arena.optional_id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 ReProvisionRequest from_c(const kmip_re_provision_request& c) {
     ReProvisionRequest out{};
     out.certificate_request = detail::get_optional_item(c.certificate_request);
@@ -1518,6 +1990,14 @@ RecoverResponse from_c(const kmip_recover_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_recover_response* to_c(const RecoverResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_recover_response>();
+    c->size = sizeof(kmip_recover_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 RecoverRequest from_c(const kmip_recover_request& c) {
@@ -1543,6 +2023,14 @@ RegisterResponse from_c(const kmip_register_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_register_response* to_c(const RegisterResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_register_response>();
+    c->size = sizeof(kmip_register_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 RegisterRequest from_c(const kmip_register_request& c) {
@@ -1572,6 +2060,14 @@ RevokeResponse from_c(const kmip_revoke_response& c) {
     return out;
 }
 
+kmip_revoke_response* to_c(const RevokeResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_revoke_response>();
+    c->size = sizeof(kmip_revoke_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 RevokeRequest from_c(const kmip_revoke_request& c) {
     RevokeRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -1596,6 +2092,14 @@ RNGRetrieveResponse from_c(const kmip_rng_retrieve_response& c) {
     return out;
 }
 
+kmip_rng_retrieve_response* to_c(const RNGRetrieveResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_rng_retrieve_response>();
+    c->size = sizeof(kmip_rng_retrieve_response);
+    c->data = arena.present(value.data.span());
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 RNGRetrieveRequest from_c(const kmip_rng_retrieve_request& c) {
     RNGRetrieveRequest out{};
     out.data_length = c.data_length;
@@ -1616,6 +2120,14 @@ RNGSeedResponse from_c(const kmip_rng_seed_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_rng_seed_response* to_c(const RNGSeedResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_rng_seed_response>();
+    c->size = sizeof(kmip_rng_seed_response);
+    c->data_length = value.data_length;
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 RNGSeedRequest from_c(const kmip_rng_seed_request& c) {
@@ -1641,6 +2153,14 @@ SetAttributeResponse from_c(const kmip_set_attribute_response& c) {
     return out;
 }
 
+kmip_set_attribute_response* to_c(const SetAttributeResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_set_attribute_response>();
+    c->size = sizeof(kmip_set_attribute_response);
+    c->unique_identifier = arena.id(value.unique_identifier);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 SetAttributeRequest from_c(const kmip_set_attribute_request& c) {
     SetAttributeRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -1661,6 +2181,13 @@ SetConstraintsResponse from_c(const kmip_set_constraints_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_set_constraints_response* to_c(const SetConstraintsResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_set_constraints_response>();
+    c->size = sizeof(kmip_set_constraints_response);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 SetConstraintsRequest from_c(const kmip_set_constraints_request& c) {
@@ -1684,6 +2211,13 @@ SetDefaultsResponse from_c(const kmip_set_defaults_response& c) {
     return out;
 }
 
+kmip_set_defaults_response* to_c(const SetDefaultsResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_set_defaults_response>();
+    c->size = sizeof(kmip_set_defaults_response);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 SetDefaultsRequest from_c(const kmip_set_defaults_request& c) {
     SetDefaultsRequest out{};
     out.defaults_information = detail::get_optional_item(c.defaults_information);
@@ -1704,6 +2238,14 @@ SetEndpointRoleResponse from_c(const kmip_set_endpoint_role_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_set_endpoint_role_response* to_c(const SetEndpointRoleResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_set_endpoint_role_response>();
+    c->size = sizeof(kmip_set_endpoint_role_response);
+    c->endpoint_role = static_cast<std::uint32_t>(value.endpoint_role);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 SetEndpointRoleRequest from_c(const kmip_set_endpoint_role_request& c) {
@@ -1734,6 +2276,16 @@ SignResponse from_c(const kmip_sign_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_sign_response* to_c(const SignResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_sign_response>();
+    c->size = sizeof(kmip_sign_response);
+    c->unique_identifier = arena.optional_id(value.unique_identifier);
+    c->signature_data = arena.optional_bytes(value.signature_data);
+    c->correlation_value = arena.optional_bytes(value.correlation_value);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 SignRequest from_c(const kmip_sign_request& c) {
@@ -1774,6 +2326,17 @@ SignatureVerifyResponse from_c(const kmip_signature_verify_response& c) {
     return out;
 }
 
+kmip_signature_verify_response* to_c(const SignatureVerifyResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_signature_verify_response>();
+    c->size = sizeof(kmip_signature_verify_response);
+    c->unique_identifier = arena.optional_id(value.unique_identifier);
+    c->validity_indicator = (value.validity_indicator.has_value() ? static_cast<std::uint32_t>(*value.validity_indicator) : 0u);
+    c->data = arena.optional_secret(value.data);
+    c->correlation_value = arena.optional_bytes(value.correlation_value);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
+}
+
 SignatureVerifyRequest from_c(const kmip_signature_verify_request& c) {
     SignatureVerifyRequest out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
@@ -1803,6 +2366,14 @@ ValidateResponse from_c(const kmip_validate_response& c) {
         c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
         c.message_extensions);
     return out;
+}
+
+kmip_validate_response* to_c(const ValidateResponse& value, Arena& arena) {
+    auto* c = arena.alloc<kmip_validate_response>();
+    c->size = sizeof(kmip_validate_response);
+    c->validity_indicator = static_cast<std::uint32_t>(value.validity_indicator);
+    c->extensions = arena.items(value.info.extensions);
+    return c;
 }
 
 ValidateRequest from_c(const kmip_validate_request& c) {
@@ -1840,6 +2411,47 @@ auto from_poll(
     return read;
 }
 
+/// The payload of a request or of a response, which `to_item` makes from its structure.
+template <typename Payload, typename ToItem>
+Item payload_to_item(
+    const Payload& payload, spec::Operation operation, Version version, ToItem to_item) {
+    Arena arena;
+    const auto* c = to_c(payload, arena);
+    kmip_item* made = nullptr;
+    kmip_error* error = nullptr;
+    check(to_item(spec::to_raw(operation), c, static_cast<std::uint32_t>(version), &made, &error), &error);
+    return owned_item(made, "the payload");
+}
+
+/// The request `C` of `operation` that `payload` says.
+template <typename C>
+auto request_from_item(const Item& payload, spec::Operation operation, Version version) {
+    const ItemPtr given = to_c_item(payload);
+    C request{};
+    request.size = sizeof(request);
+    kmip_owner* owner = nullptr;
+    kmip_error* error = nullptr;
+    check(kmip_request_from_item(spec::to_raw(operation), given.get(),
+              static_cast<std::uint32_t>(version), &request, &owner, &error),
+        &error);
+    const Owned<kmip_owner, kmip_owner_free> owned(owner);
+    return from_c(request);
+}
+
+/// The response `C` of `operation` that `payload` says.
+template <typename C>
+auto response_from_item(const Item& payload, spec::Operation operation, Version version) {
+    const ItemPtr given = to_c_item(payload);
+    C response{};
+    response.size = sizeof(response);
+    const ResponseGuard guard(&response);
+    kmip_error* error = nullptr;
+    check(kmip_response_from_item(spec::to_raw(operation), given.get(),
+              static_cast<std::uint32_t>(version), &response, &error),
+        &error);
+    return from_c(response);
+}
+
 } // namespace detail
 
 void ActivateRequest::wipe() noexcept {
@@ -1847,6 +2459,22 @@ void ActivateRequest::wipe() noexcept {
 
 void ActivateResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item ActivateRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+ActivateRequest ActivateRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_activate_request>(payload, operation, version);
+}
+
+Item ActivateResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+ActivateResponse ActivateResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_activate_response>(payload, operation, version);
 }
 
 ActivateResponse ActivateResponse::from_poll(const PollResponse& polled, Version version) {
@@ -2020,6 +2648,22 @@ void AddAttributeRequest::wipe() noexcept {
 
 void AddAttributeResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item AddAttributeRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+AddAttributeRequest AddAttributeRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_add_attribute_request>(payload, operation, version);
+}
+
+Item AddAttributeResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+AddAttributeResponse AddAttributeResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_add_attribute_response>(payload, operation, version);
 }
 
 AddAttributeResponse AddAttributeResponse::from_poll(const PollResponse& polled, Version version) {
@@ -2198,6 +2842,22 @@ void AdjustAttributeResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item AdjustAttributeRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+AdjustAttributeRequest AdjustAttributeRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_adjust_attribute_request>(payload, operation, version);
+}
+
+Item AdjustAttributeResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+AdjustAttributeResponse AdjustAttributeResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_adjust_attribute_response>(payload, operation, version);
+}
+
 AdjustAttributeResponse AdjustAttributeResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_adjust_attribute_response>(
         polled, spec::to_raw(spec::Operation::AdjustAttribute), version);
@@ -2370,6 +3030,22 @@ void ArchiveResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item ArchiveRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+ArchiveRequest ArchiveRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_archive_request>(payload, operation, version);
+}
+
+Item ArchiveResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+ArchiveResponse ArchiveResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_archive_response>(payload, operation, version);
+}
+
 ArchiveResponse ArchiveResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_archive_response>(
         polled, spec::to_raw(spec::Operation::Archive), version);
@@ -2540,6 +3216,22 @@ void CancelRequest::wipe() noexcept {
 
 void CancelResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item CancelRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+CancelRequest CancelRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_cancel_request>(payload, operation, version);
+}
+
+Item CancelResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+CancelResponse CancelResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_cancel_response>(payload, operation, version);
 }
 
 CancelResponse CancelResponse::from_poll(const PollResponse& polled, Version version) {
@@ -2717,6 +3409,22 @@ void CertifyResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item CertifyRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+CertifyRequest CertifyRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_certify_request>(payload, operation, version);
+}
+
+Item CertifyResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+CertifyResponse CertifyResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_certify_response>(payload, operation, version);
+}
+
 CertifyResponse CertifyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_certify_response>(
         polled, spec::to_raw(spec::Operation::Certify), version);
@@ -2887,6 +3595,22 @@ void CheckRequest::wipe() noexcept {
 
 void CheckResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item CheckRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+CheckRequest CheckRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_check_request>(payload, operation, version);
+}
+
+Item CheckResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+CheckResponse CheckResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_check_response>(payload, operation, version);
 }
 
 CheckResponse CheckResponse::from_poll(const PollResponse& polled, Version version) {
@@ -3060,6 +3784,22 @@ void CreateRequest::wipe() noexcept {
 
 void CreateResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item CreateRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+CreateRequest CreateRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_create_request>(payload, operation, version);
+}
+
+Item CreateResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+CreateResponse CreateResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_create_response>(payload, operation, version);
 }
 
 CreateResponse CreateResponse::from_poll(const PollResponse& polled, Version version) {
@@ -3236,6 +3976,22 @@ void CreateCredentialResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item CreateCredentialRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+CreateCredentialRequest CreateCredentialRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_create_credential_request>(payload, operation, version);
+}
+
+Item CreateCredentialResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+CreateCredentialResponse CreateCredentialResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_create_credential_response>(payload, operation, version);
+}
+
 CreateCredentialResponse CreateCredentialResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_create_credential_response>(
         polled, spec::to_raw(spec::Operation::CreateCredential), version);
@@ -3407,6 +4163,22 @@ void CreateGroupRequest::wipe() noexcept {
 
 void CreateGroupResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item CreateGroupRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+CreateGroupRequest CreateGroupRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_create_group_request>(payload, operation, version);
+}
+
+Item CreateGroupResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+CreateGroupResponse CreateGroupResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_create_group_response>(payload, operation, version);
 }
 
 CreateGroupResponse CreateGroupResponse::from_poll(const PollResponse& polled, Version version) {
@@ -3593,6 +4365,22 @@ void CreateKeyPairResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item CreateKeyPairRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+CreateKeyPairRequest CreateKeyPairRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_create_key_pair_request>(payload, operation, version);
+}
+
+Item CreateKeyPairResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+CreateKeyPairResponse CreateKeyPairResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_create_key_pair_response>(payload, operation, version);
+}
+
 CreateKeyPairResponse CreateKeyPairResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_create_key_pair_response>(
         polled, spec::to_raw(spec::Operation::CreateKeyPair), version);
@@ -3764,6 +4552,22 @@ void CreateSplitKeyRequest::wipe() noexcept {
 
 void CreateSplitKeyResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item CreateSplitKeyRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+CreateSplitKeyRequest CreateSplitKeyRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_create_split_key_request>(payload, operation, version);
+}
+
+Item CreateSplitKeyResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+CreateSplitKeyResponse CreateSplitKeyResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_create_split_key_response>(payload, operation, version);
 }
 
 CreateSplitKeyResponse CreateSplitKeyResponse::from_poll(const PollResponse& polled, Version version) {
@@ -3939,6 +4743,22 @@ void CreateUserResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item CreateUserRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+CreateUserRequest CreateUserRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_create_user_request>(payload, operation, version);
+}
+
+Item CreateUserResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+CreateUserResponse CreateUserResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_create_user_response>(payload, operation, version);
+}
+
 CreateUserResponse CreateUserResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_create_user_response>(
         polled, spec::to_raw(spec::Operation::CreateUser), version);
@@ -4112,6 +4932,22 @@ void DeactivateRequest::wipe() noexcept {
 
 void DeactivateResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item DeactivateRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+DeactivateRequest DeactivateRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_deactivate_request>(payload, operation, version);
+}
+
+Item DeactivateResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+DeactivateResponse DeactivateResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_deactivate_response>(payload, operation, version);
 }
 
 DeactivateResponse DeactivateResponse::from_poll(const PollResponse& polled, Version version) {
@@ -4291,6 +5127,22 @@ void DecapsulateRequest::wipe() noexcept {
 
 void DecapsulateResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item DecapsulateRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+DecapsulateRequest DecapsulateRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_decapsulate_request>(payload, operation, version);
+}
+
+Item DecapsulateResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+DecapsulateResponse DecapsulateResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_decapsulate_response>(payload, operation, version);
 }
 
 DecapsulateResponse DecapsulateResponse::from_poll(const PollResponse& polled, Version version) {
@@ -4474,6 +5326,22 @@ void DecryptResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item DecryptRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+DecryptRequest DecryptRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_decrypt_request>(payload, operation, version);
+}
+
+Item DecryptResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+DecryptResponse DecryptResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_decrypt_response>(payload, operation, version);
+}
+
 DecryptResponse DecryptResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_decrypt_response>(
         polled, spec::to_raw(spec::Operation::Decrypt), version);
@@ -4654,6 +5522,22 @@ void DelegatedLoginResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item DelegatedLoginRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+DelegatedLoginRequest DelegatedLoginRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_delegated_login_request>(payload, operation, version);
+}
+
+Item DelegatedLoginResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+DelegatedLoginResponse DelegatedLoginResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_delegated_login_response>(payload, operation, version);
+}
+
 DelegatedLoginResponse DelegatedLoginResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_delegated_login_response>(
         polled, spec::to_raw(spec::Operation::DelegatedLogin), version);
@@ -4832,6 +5716,22 @@ void DeleteAttributeResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item DeleteAttributeRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+DeleteAttributeRequest DeleteAttributeRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_delete_attribute_request>(payload, operation, version);
+}
+
+Item DeleteAttributeResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+DeleteAttributeResponse DeleteAttributeResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_delete_attribute_response>(payload, operation, version);
+}
+
 DeleteAttributeResponse DeleteAttributeResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_delete_attribute_response>(
         polled, spec::to_raw(spec::Operation::DeleteAttribute), version);
@@ -5006,6 +5906,22 @@ void DeriveKeyResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item DeriveKeyRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+DeriveKeyRequest DeriveKeyRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_derive_key_request>(payload, operation, version);
+}
+
+Item DeriveKeyResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+DeriveKeyResponse DeriveKeyResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_derive_key_response>(payload, operation, version);
+}
+
 DeriveKeyResponse DeriveKeyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_derive_key_response>(
         polled, spec::to_raw(spec::Operation::DeriveKey), version);
@@ -5176,6 +6092,22 @@ void DestroyRequest::wipe() noexcept {
 
 void DestroyResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item DestroyRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+DestroyRequest DestroyRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_destroy_request>(payload, operation, version);
+}
+
+Item DestroyResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+DestroyResponse DestroyResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_destroy_response>(payload, operation, version);
 }
 
 DestroyResponse DestroyResponse::from_poll(const PollResponse& polled, Version version) {
@@ -5356,6 +6288,22 @@ void DiscoverVersionsResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item DiscoverVersionsRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+DiscoverVersionsRequest DiscoverVersionsRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_discover_versions_request>(payload, operation, version);
+}
+
+Item DiscoverVersionsResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+DiscoverVersionsResponse DiscoverVersionsResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_discover_versions_response>(payload, operation, version);
+}
+
 DiscoverVersionsResponse DiscoverVersionsResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_discover_versions_response>(
         polled, spec::to_raw(spec::Operation::DiscoverVersions), version);
@@ -5533,6 +6481,22 @@ void EncapsulateRequest::wipe() noexcept {
 void EncapsulateResponse::wipe() noexcept {
     data.wipe();
     info.wipe();
+}
+
+Item EncapsulateRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+EncapsulateRequest EncapsulateRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_encapsulate_request>(payload, operation, version);
+}
+
+Item EncapsulateResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+EncapsulateResponse EncapsulateResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_encapsulate_response>(payload, operation, version);
 }
 
 EncapsulateResponse EncapsulateResponse::from_poll(const PollResponse& polled, Version version) {
@@ -5716,6 +6680,22 @@ void EncryptResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item EncryptRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+EncryptRequest EncryptRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_encrypt_request>(payload, operation, version);
+}
+
+Item EncryptResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+EncryptResponse EncryptResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_encrypt_response>(payload, operation, version);
+}
+
 EncryptResponse EncryptResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_encrypt_response>(
         polled, spec::to_raw(spec::Operation::Encrypt), version);
@@ -5891,6 +6871,22 @@ void ExportResponse::wipe() noexcept {
     attributes.wipe();
     object.wipe();
     info.wipe();
+}
+
+Item ExportRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+ExportRequest ExportRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_export_request>(payload, operation, version);
+}
+
+Item ExportResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+ExportResponse ExportResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_export_response>(payload, operation, version);
 }
 
 ExportResponse ExportResponse::from_poll(const PollResponse& polled, Version version) {
@@ -6069,6 +7065,22 @@ void GetResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item GetRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+GetRequest GetRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_get_request>(payload, operation, version);
+}
+
+Item GetResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+GetResponse GetResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_get_response>(payload, operation, version);
+}
+
 GetResponse GetResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_get_response>(
         polled, spec::to_raw(spec::Operation::Get), version);
@@ -6242,6 +7254,22 @@ void GetAttributeListResponse::wipe() noexcept {
         entry.wipe();
     }
     info.wipe();
+}
+
+Item GetAttributeListRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+GetAttributeListRequest GetAttributeListRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_get_attribute_list_request>(payload, operation, version);
+}
+
+Item GetAttributeListResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+GetAttributeListResponse GetAttributeListResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_get_attribute_list_response>(payload, operation, version);
 }
 
 GetAttributeListResponse GetAttributeListResponse::from_poll(const PollResponse& polled, Version version) {
@@ -6420,6 +7448,22 @@ void GetAttributesResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item GetAttributesRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+GetAttributesRequest GetAttributesRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_get_attributes_request>(payload, operation, version);
+}
+
+Item GetAttributesResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+GetAttributesResponse GetAttributesResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_get_attributes_response>(payload, operation, version);
+}
+
 GetAttributesResponse GetAttributesResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_get_attributes_response>(
         polled, spec::to_raw(spec::Operation::GetAttributes), version);
@@ -6595,6 +7639,22 @@ void GetConstraintsResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item GetConstraintsRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+GetConstraintsRequest GetConstraintsRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_get_constraints_request>(payload, operation, version);
+}
+
+Item GetConstraintsResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+GetConstraintsResponse GetConstraintsResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_get_constraints_response>(payload, operation, version);
+}
+
 GetConstraintsResponse GetConstraintsResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_get_constraints_response>(
         polled, spec::to_raw(spec::Operation::GetConstraints), version);
@@ -6765,6 +7825,22 @@ void GetUsageAllocationRequest::wipe() noexcept {
 
 void GetUsageAllocationResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item GetUsageAllocationRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+GetUsageAllocationRequest GetUsageAllocationRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_get_usage_allocation_request>(payload, operation, version);
+}
+
+Item GetUsageAllocationResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+GetUsageAllocationResponse GetUsageAllocationResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_get_usage_allocation_response>(payload, operation, version);
 }
 
 GetUsageAllocationResponse GetUsageAllocationResponse::from_poll(const PollResponse& polled, Version version) {
@@ -6946,6 +8022,22 @@ void HashResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item HashRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+HashRequest HashRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_hash_request>(payload, operation, version);
+}
+
+Item HashResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+HashResponse HashResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_hash_response>(payload, operation, version);
+}
+
 HashResponse HashResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_hash_response>(
         polled, spec::to_raw(spec::Operation::Hash), version);
@@ -7120,6 +8212,22 @@ void ImportResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item ImportRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+ImportRequest ImportRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_import_request>(payload, operation, version);
+}
+
+Item ImportResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+ImportResponse ImportResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_import_response>(payload, operation, version);
+}
+
 ImportResponse ImportResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_import_response>(
         polled, spec::to_raw(spec::Operation::Import), version);
@@ -7290,6 +8398,22 @@ void InteropRequest::wipe() noexcept {
 
 void InteropResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item InteropRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+InteropRequest InteropRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_interop_request>(payload, operation, version);
+}
+
+Item InteropResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+InteropResponse InteropResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_interop_response>(payload, operation, version);
 }
 
 InteropResponse InteropResponse::from_poll(const PollResponse& polled, Version version) {
@@ -7467,6 +8591,22 @@ void JoinSplitKeyResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item JoinSplitKeyRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+JoinSplitKeyRequest JoinSplitKeyRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_join_split_key_request>(payload, operation, version);
+}
+
+Item JoinSplitKeyResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+JoinSplitKeyResponse JoinSplitKeyResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_join_split_key_response>(payload, operation, version);
+}
+
 JoinSplitKeyResponse JoinSplitKeyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_join_split_key_response>(
         polled, spec::to_raw(spec::Operation::JoinSplitKey), version);
@@ -7640,6 +8780,22 @@ void LocateResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item LocateRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+LocateRequest LocateRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_locate_request>(payload, operation, version);
+}
+
+Item LocateResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+LocateResponse LocateResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_locate_response>(payload, operation, version);
+}
+
 LocateResponse LocateResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_locate_response>(
         polled, spec::to_raw(spec::Operation::Locate), version);
@@ -7810,6 +8966,22 @@ void LogRequest::wipe() noexcept {
 
 void LogResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item LogRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+LogRequest LogRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_log_request>(payload, operation, version);
+}
+
+Item LogResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+LogResponse LogResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_log_response>(payload, operation, version);
 }
 
 LogResponse LogResponse::from_poll(const PollResponse& polled, Version version) {
@@ -7991,6 +9163,22 @@ void LoginResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item LoginRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+LoginRequest LoginRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_login_request>(payload, operation, version);
+}
+
+Item LoginResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+LoginResponse LoginResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_login_response>(payload, operation, version);
+}
+
 LoginResponse LoginResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_login_response>(
         polled, spec::to_raw(spec::Operation::Login), version);
@@ -8162,6 +9350,22 @@ void LogoutRequest::wipe() noexcept {
 
 void LogoutResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item LogoutRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+LogoutRequest LogoutRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_logout_request>(payload, operation, version);
+}
+
+Item LogoutResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+LogoutResponse LogoutResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_logout_response>(payload, operation, version);
 }
 
 LogoutResponse LogoutResponse::from_poll(const PollResponse& polled, Version version) {
@@ -8342,6 +9546,22 @@ void MACResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item MACRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+MACRequest MACRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_mac_request>(payload, operation, version);
+}
+
+Item MACResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+MACResponse MACResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_mac_response>(payload, operation, version);
+}
+
 MACResponse MACResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_mac_response>(
         polled, spec::to_raw(spec::Operation::MAC), version);
@@ -8520,6 +9740,22 @@ void MACVerifyResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item MACVerifyRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+MACVerifyRequest MACVerifyRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_mac_verify_request>(payload, operation, version);
+}
+
+Item MACVerifyResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+MACVerifyResponse MACVerifyResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_mac_verify_response>(payload, operation, version);
+}
+
 MACVerifyResponse MACVerifyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_mac_verify_response>(
         polled, spec::to_raw(spec::Operation::MACVerify), version);
@@ -8694,6 +9930,22 @@ void ModifyAttributeRequest::wipe() noexcept {
 
 void ModifyAttributeResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item ModifyAttributeRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+ModifyAttributeRequest ModifyAttributeRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_modify_attribute_request>(payload, operation, version);
+}
+
+Item ModifyAttributeResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+ModifyAttributeResponse ModifyAttributeResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_modify_attribute_response>(payload, operation, version);
 }
 
 ModifyAttributeResponse ModifyAttributeResponse::from_poll(const PollResponse& polled, Version version) {
@@ -8874,6 +10126,22 @@ void NotifyResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item NotifyRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+NotifyRequest NotifyRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_notify_request>(payload, operation, version);
+}
+
+Item NotifyResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+NotifyResponse NotifyResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_notify_response>(payload, operation, version);
+}
+
 NotifyResponse NotifyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_notify_response>(
         polled, spec::to_raw(spec::Operation::Notify), version);
@@ -9044,6 +10312,22 @@ void ObliterateRequest::wipe() noexcept {
 
 void ObliterateResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item ObliterateRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+ObliterateRequest ObliterateRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_obliterate_request>(payload, operation, version);
+}
+
+Item ObliterateResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+ObliterateResponse ObliterateResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_obliterate_response>(payload, operation, version);
 }
 
 ObliterateResponse ObliterateResponse::from_poll(const PollResponse& polled, Version version) {
@@ -9218,6 +10502,22 @@ void ObtainLeaseResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item ObtainLeaseRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+ObtainLeaseRequest ObtainLeaseRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_obtain_lease_request>(payload, operation, version);
+}
+
+Item ObtainLeaseResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+ObtainLeaseResponse ObtainLeaseResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_obtain_lease_response>(payload, operation, version);
+}
+
 ObtainLeaseResponse ObtainLeaseResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_obtain_lease_response>(
         polled, spec::to_raw(spec::Operation::ObtainLease), version);
@@ -9388,6 +10688,22 @@ void PingRequest::wipe() noexcept {
 
 void PingResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item PingRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+PingRequest PingRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_ping_request>(payload, operation, version);
+}
+
+Item PingResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+PingResponse PingResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_ping_response>(payload, operation, version);
 }
 
 PingResponse PingResponse::from_poll(const PollResponse& polled, Version version) {
@@ -9568,6 +10884,22 @@ void PKCS11Response::wipe() noexcept {
     info.wipe();
 }
 
+Item PKCS11Request::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+PKCS11Request PKCS11Request::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_pkcs11_request>(payload, operation, version);
+}
+
+Item PKCS11Response::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+PKCS11Response PKCS11Response::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_pkcs11_response>(payload, operation, version);
+}
+
 PKCS11Response PKCS11Response::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_pkcs11_response>(
         polled, spec::to_raw(spec::Operation::PKCS11), version);
@@ -9743,6 +11075,22 @@ void PollResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item PollRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+PollRequest PollRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_poll_request>(payload, operation, version);
+}
+
+Item PollResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+PollResponse PollResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_poll_response>(payload, operation, version);
+}
+
 PollResponse Client::poll(const PollRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -9908,6 +11256,22 @@ void ProcessRequest::wipe() noexcept {
 
 void ProcessResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item ProcessRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+ProcessRequest ProcessRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_process_request>(payload, operation, version);
+}
+
+Item ProcessResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+ProcessResponse ProcessResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_process_response>(payload, operation, version);
 }
 
 ProcessResponse ProcessResponse::from_poll(const PollResponse& polled, Version version) {
@@ -10084,6 +11448,22 @@ void PutRequest::wipe() noexcept {
 
 void PutResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item PutRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+PutRequest PutRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_put_request>(payload, operation, version);
+}
+
+Item PutResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+PutResponse PutResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_put_response>(payload, operation, version);
 }
 
 PutResponse PutResponse::from_poll(const PollResponse& polled, Version version) {
@@ -10285,6 +11665,22 @@ void QueryResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item QueryRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+QueryRequest QueryRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_query_request>(payload, operation, version);
+}
+
+Item QueryResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+QueryResponse QueryResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_query_response>(payload, operation, version);
+}
+
 QueryResponse QueryResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_query_response>(
         polled, spec::to_raw(spec::Operation::Query), version);
@@ -10466,6 +11862,22 @@ void QueryAsynchronousRequestsResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item QueryAsynchronousRequestsRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+QueryAsynchronousRequestsRequest QueryAsynchronousRequestsRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_query_asynchronous_requests_request>(payload, operation, version);
+}
+
+Item QueryAsynchronousRequestsResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+QueryAsynchronousRequestsResponse QueryAsynchronousRequestsResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_query_asynchronous_requests_response>(payload, operation, version);
+}
+
 QueryAsynchronousRequestsResponse QueryAsynchronousRequestsResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_query_asynchronous_requests_response>(
         polled, spec::to_raw(spec::Operation::QueryAsynchronousRequests), version);
@@ -10641,6 +12053,22 @@ void ReCertifyResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item ReCertifyRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+ReCertifyRequest ReCertifyRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_re_certify_request>(payload, operation, version);
+}
+
+Item ReCertifyResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+ReCertifyResponse ReCertifyResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_re_certify_response>(payload, operation, version);
+}
+
 ReCertifyResponse ReCertifyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_re_certify_response>(
         polled, spec::to_raw(spec::Operation::ReCertify), version);
@@ -10814,6 +12242,22 @@ void ReKeyRequest::wipe() noexcept {
 
 void ReKeyResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item ReKeyRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+ReKeyRequest ReKeyRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_re_key_request>(payload, operation, version);
+}
+
+Item ReKeyResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+ReKeyResponse ReKeyResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_re_key_response>(payload, operation, version);
 }
 
 ReKeyResponse ReKeyResponse::from_poll(const PollResponse& polled, Version version) {
@@ -10997,6 +12441,22 @@ void ReKeyKeyPairResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item ReKeyKeyPairRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+ReKeyKeyPairRequest ReKeyKeyPairRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_re_key_key_pair_request>(payload, operation, version);
+}
+
+Item ReKeyKeyPairResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+ReKeyKeyPairResponse ReKeyKeyPairResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_re_key_key_pair_response>(payload, operation, version);
+}
+
 ReKeyKeyPairResponse ReKeyKeyPairResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_re_key_key_pair_response>(
         polled, spec::to_raw(spec::Operation::ReKeyKeyPair), version);
@@ -11175,6 +12635,22 @@ void ReProvisionResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item ReProvisionRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+ReProvisionRequest ReProvisionRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_re_provision_request>(payload, operation, version);
+}
+
+Item ReProvisionResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+ReProvisionResponse ReProvisionResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_re_provision_response>(payload, operation, version);
+}
+
 ReProvisionResponse ReProvisionResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_re_provision_response>(
         polled, spec::to_raw(spec::Operation::ReProvision), version);
@@ -11345,6 +12821,22 @@ void RecoverRequest::wipe() noexcept {
 
 void RecoverResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item RecoverRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+RecoverRequest RecoverRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_recover_request>(payload, operation, version);
+}
+
+Item RecoverResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+RecoverResponse RecoverResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_recover_response>(payload, operation, version);
 }
 
 RecoverResponse RecoverResponse::from_poll(const PollResponse& polled, Version version) {
@@ -11519,6 +13011,22 @@ void RegisterRequest::wipe() noexcept {
 
 void RegisterResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item RegisterRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+RegisterRequest RegisterRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_register_request>(payload, operation, version);
+}
+
+Item RegisterResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+RegisterResponse RegisterResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_register_response>(payload, operation, version);
 }
 
 RegisterResponse RegisterResponse::from_poll(const PollResponse& polled, Version version) {
@@ -11696,6 +13204,22 @@ void RevokeResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item RevokeRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+RevokeRequest RevokeRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_revoke_request>(payload, operation, version);
+}
+
+Item RevokeResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+RevokeResponse RevokeResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_revoke_response>(payload, operation, version);
+}
+
 RevokeResponse RevokeResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_revoke_response>(
         polled, spec::to_raw(spec::Operation::Revoke), version);
@@ -11867,6 +13391,22 @@ void RNGRetrieveRequest::wipe() noexcept {
 void RNGRetrieveResponse::wipe() noexcept {
     data.wipe();
     info.wipe();
+}
+
+Item RNGRetrieveRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+RNGRetrieveRequest RNGRetrieveRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_rng_retrieve_request>(payload, operation, version);
+}
+
+Item RNGRetrieveResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+RNGRetrieveResponse RNGRetrieveResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_rng_retrieve_response>(payload, operation, version);
 }
 
 RNGRetrieveResponse RNGRetrieveResponse::from_poll(const PollResponse& polled, Version version) {
@@ -12042,6 +13582,22 @@ void RNGSeedResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item RNGSeedRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+RNGSeedRequest RNGSeedRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_rng_seed_request>(payload, operation, version);
+}
+
+Item RNGSeedResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+RNGSeedResponse RNGSeedResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_rng_seed_response>(payload, operation, version);
+}
+
 RNGSeedResponse RNGSeedResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_rng_seed_response>(
         polled, spec::to_raw(spec::Operation::RNGSeed), version);
@@ -12213,6 +13769,22 @@ void SetAttributeRequest::wipe() noexcept {
 
 void SetAttributeResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item SetAttributeRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+SetAttributeRequest SetAttributeRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_set_attribute_request>(payload, operation, version);
+}
+
+Item SetAttributeResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+SetAttributeResponse SetAttributeResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_set_attribute_response>(payload, operation, version);
 }
 
 SetAttributeResponse SetAttributeResponse::from_poll(const PollResponse& polled, Version version) {
@@ -12390,6 +13962,22 @@ void SetConstraintsResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item SetConstraintsRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+SetConstraintsRequest SetConstraintsRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_set_constraints_request>(payload, operation, version);
+}
+
+Item SetConstraintsResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+SetConstraintsResponse SetConstraintsResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_set_constraints_response>(payload, operation, version);
+}
+
 SetConstraintsResponse SetConstraintsResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_set_constraints_response>(
         polled, spec::to_raw(spec::Operation::SetConstraints), version);
@@ -12565,6 +14153,22 @@ void SetDefaultsResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item SetDefaultsRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+SetDefaultsRequest SetDefaultsRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_set_defaults_request>(payload, operation, version);
+}
+
+Item SetDefaultsResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+SetDefaultsResponse SetDefaultsResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_set_defaults_response>(payload, operation, version);
+}
+
 SetDefaultsResponse SetDefaultsResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_set_defaults_response>(
         polled, spec::to_raw(spec::Operation::SetDefaults), version);
@@ -12735,6 +14339,22 @@ void SetEndpointRoleRequest::wipe() noexcept {
 
 void SetEndpointRoleResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item SetEndpointRoleRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+SetEndpointRoleRequest SetEndpointRoleRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_set_endpoint_role_request>(payload, operation, version);
+}
+
+Item SetEndpointRoleResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+SetEndpointRoleResponse SetEndpointRoleResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_set_endpoint_role_response>(payload, operation, version);
 }
 
 SetEndpointRoleResponse SetEndpointRoleResponse::from_poll(const PollResponse& polled, Version version) {
@@ -12913,6 +14533,22 @@ void SignRequest::wipe() noexcept {
 
 void SignResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item SignRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+SignRequest SignRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_sign_request>(payload, operation, version);
+}
+
+Item SignResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+SignResponse SignResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_sign_response>(payload, operation, version);
 }
 
 SignResponse SignResponse::from_poll(const PollResponse& polled, Version version) {
@@ -13096,6 +14732,22 @@ void SignatureVerifyResponse::wipe() noexcept {
     info.wipe();
 }
 
+Item SignatureVerifyRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+SignatureVerifyRequest SignatureVerifyRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_signature_verify_request>(payload, operation, version);
+}
+
+Item SignatureVerifyResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+SignatureVerifyResponse SignatureVerifyResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_signature_verify_response>(payload, operation, version);
+}
+
 SignatureVerifyResponse SignatureVerifyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_signature_verify_response>(
         polled, spec::to_raw(spec::Operation::SignatureVerify), version);
@@ -13269,6 +14921,22 @@ void ValidateRequest::wipe() noexcept {
 
 void ValidateResponse::wipe() noexcept {
     info.wipe();
+}
+
+Item ValidateRequest::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_request_to_item);
+}
+
+ValidateRequest ValidateRequest::from_item(const Item& payload, Version version) {
+    return detail::request_from_item<kmip_validate_request>(payload, operation, version);
+}
+
+Item ValidateResponse::to_item(Version version) const {
+    return detail::payload_to_item(*this, operation, version, kmip_response_to_item);
+}
+
+ValidateResponse ValidateResponse::from_item(const Item& payload, Version version) {
+    return detail::response_from_item<kmip_validate_response>(payload, operation, version);
 }
 
 ValidateResponse ValidateResponse::from_poll(const PollResponse& polled, Version version) {

@@ -189,10 +189,35 @@ sent.
 |---|---|
 | `kmip_tag_name(tag)` | The name of a tag in the specification: `"Unique Identifier"`. Null for a tag the standard does not define. |
 | `kmip_value_name(tag, value)` | The name of a value of the enumeration the tag holds: `kmip_value_name(KMIP_TAG_STATE, KMIP_STATE_ACTIVE)` is `"Active"`. The enumeration of an operation is `KMIP_TAG_OPERATION`; of a *Result Reason*, `KMIP_TAG_RESULT_REASON`. Null for a value the standard does not define. |
+| `kmip_tag_wire_name(tag)`, `kmip_value_wire_name(tag, value)` | The same names as JSON and XML have them: `"UniqueIdentifier"`, `"SymmetricKey"`. From 1.6.0 on. |
+| `kmip_tag_count()`, `kmip_tag_at(index)` | Every tag of KMIP 2.0, 2.1 and 3.0, in the order of their numbers. From 1.6.0 on. |
+| `kmip_value_count(tag)`, `kmip_value_at(tag, index, &value)` | Every value of the enumeration the tag holds, or every bit of its mask. False beyond the last. From 1.6.0 on. |
 | `kmip_mask_describe(tag, bits)` | Every bit of a mask by name: `"Encrypt \| Decrypt"`. To free with `kmip_string_free`. |
 | `kmip_tag_in_version(tag, version)` | Whether a KMIP version (`KMIP_VERSION_*`) has the tag. |
+| `kmip_value_in_version(tag, value, version)` | The same of a value of the enumeration, or of one bit of the mask. From 1.6.0 on. |
+| `kmip_tag_from_name(name)` | The tag with that name, of the specification (`"Unique Identifier"`) or of JSON and XML (`"UniqueIdentifier"`), as it is written there; 0 if there is none. For a name read from a configuration. From 1.6.0 on. |
+| `kmip_value_from_name(tag, name, &value)` | The same of a value: `kmip_value_from_name(KMIP_TAG_HASHING_ALGORITHM, "SHA-256", &value)`, or `"SHA_256"`. False if there is none: 0 is a value, that of `Success`. From 1.6.0 on. |
 
-Those are the names of the specification, with spaces. A trace, a preview
+A program that offers a list to a person goes through one and names each:
+
+```c
+static void print_algorithms(uint32_t version)
+{
+    const uint32_t tag = KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM;
+    uint32_t value = 0;
+    for (size_t i = 0; kmip_value_at(tag, i, &value); i++) {
+        if (kmip_value_in_version(tag, value, version)) {
+            printf("%s\n", kmip_value_name(tag, value));
+        }
+    }
+}
+```
+
+A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11
+(`"C_Initialize"`, `"OK"`), from 1.6.0 on: a message has their number, which is how the library
+writes them.
+
+The names of `kmip_tag_name` and `kmip_value_name` are those of the specification, with spaces. A trace, a preview
 and `kmip_item_describe` write the names of the JSON and XML encodings
 instead, without spaces: `SymmetricKey`.
 
@@ -766,3 +791,41 @@ and the trace. A message that may have reached the server is never sent again. T
 [request hook](request-hook.md) is shown it, and lets it go or refuses it.
 `kmip_async_exchange` does it without waiting: the `response` of its completion
 function is a `const kmip_bytes *`, lent for the call.
+
+### The payload as an item
+
+The payload that goes in such a message is made from the structure of the request, and the one of an
+answer is read into the structure of the response, both in the version of the message. From 1.6.0 on.
+
+| Function | What it does |
+|---|---|
+| `kmip_request_to_item(operation, &request, version, &payload, &error)` | The *Request Payload* of a request, to free with `kmip_item_free`. What the version cannot say is a `KMIP_STATUS_INVALID_REQUEST`. |
+| `kmip_request_from_item(operation, payload, version, &request, &owner, &error)` | Fills a request with what an item says: what a transport of the program gets, or a [request hook](request-hook.md) sees. What its fields point to is of `owner`, to free with `kmip_owner_free`. |
+| `kmip_response_from_item(operation, payload, version, &response, &error)` | Fills a response with what an item says, to free with `kmip_response_free`. |
+| `kmip_response_to_item(operation, &response, version, &payload, &error)` | The *Response Payload* of a response, with its `extensions`, for a transport that answers by itself. |
+
+```c
+static kmip_status get_by_hand(kmip_client *client, const char *id, kmip_get_response *response,
+                               kmip_error **error)
+{
+    const uint32_t version = kmip_client_version(client);
+    kmip_get_request request = KMIP_GET_REQUEST_INIT;
+    request.unique_identifier.text = id;
+    kmip_item *payload = NULL, *answer = NULL;
+    kmip_status status =
+        kmip_request_to_item(KMIP_OPERATION_GET, &request, version, &payload, error);
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_send_operation(client, KMIP_OPERATION_GET, payload, NULL, &answer, error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_response_from_item(KMIP_OPERATION_GET, answer, version, response, error);
+    }
+    kmip_item_free(payload);
+    kmip_item_free(answer);
+    return status;
+}
+```
+
+They are for every operation (`KMIP_OPERATION_*`). An item that is not the payload of that operation is a
+`KMIP_STATUS_INVALID_ARGUMENT` that names the field. The rest of the message, its header and its batch
+items, is reached [by its tags](#reading-an-item).

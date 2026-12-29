@@ -7,6 +7,7 @@ import java.lang.foreign.MemorySegment;
 import java.lang.foreign.StructLayout;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /** What sending a request is, for a client, a pool and a batch alike. */
@@ -66,6 +67,58 @@ final class Sending {
             } finally {
                 Native.kmip_response_free(response);
             }
+        }
+    }
+
+    /** Reads the payload of a request, an item, as that of {@code operation} in {@code version}. */
+    static <R> R requestOf(
+            Item payload, int operation, KmipVersion version, StructLayout layout, Function<MemorySegment, R> read) {
+        Objects.requireNonNull(payload, "payload");
+        Objects.requireNonNull(version, "version");
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment request = marshal.sized(layout);
+            MemorySegment owner = marshal.pointer();
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_request_from_item(
+                operation, marshal.cItem(payload), version.number(), request, owner, error), error);
+            try {
+                return read.apply(request);
+            } finally {
+                Native.kmip_owner_free(owner.get(ADDRESS, 0));
+            }
+        }
+    }
+
+    /** Reads the payload of a response, an item, as that of {@code operation} in {@code version}. */
+    static <R> R responseOf(
+            Item payload, int operation, KmipVersion version, StructLayout layout, Function<MemorySegment, R> read) {
+        Objects.requireNonNull(payload, "payload");
+        Objects.requireNonNull(version, "version");
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment response = marshal.sized(layout);
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_response_from_item(
+                operation, marshal.cItem(payload), version.number(), response, error), error);
+            try {
+                return read.apply(response);
+            } finally {
+                Native.kmip_response_free(response);
+            }
+        }
+    }
+
+    /** The payload of a response of {@code operation}, which {@code write} writes, as an item. */
+    static Item item(
+            int operation, KmipVersion version, StructLayout layout, BiConsumer<Marshal, MemorySegment> write) {
+        Objects.requireNonNull(version, "version");
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment response = marshal.sized(layout);
+            write.accept(marshal, response);
+            MemorySegment item = marshal.pointer();
+            MemorySegment error = marshal.pointer();
+            KmipException.check(
+                Native.kmip_response_to_item(operation, response, version.number(), item, error), error);
+            return Item.owned(item.get(ADDRESS, 0), "the response");
         }
     }
 

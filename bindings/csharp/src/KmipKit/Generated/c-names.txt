@@ -2139,9 +2139,11 @@ kmip_error_is_connection_failure	KmipException.IsConnectionFailure
 kmip_error_is_not_in_version	KmipException.IsNotInVersion
 kmip_error_nothing_was_sent	KmipException.NothingWasSent
 kmip_error_origin	KmipException.Origin
+kmip_error_problem_at	KmipException.Problems
 kmip_error_result_message	KmipException.ResultMessage
 kmip_error_result_reason	KmipException.ResultReason
 kmip_error_result_status	KmipException.ResultStatus
+kmip_error_sent	KmipException.Sent
 kmip_error_status	KmipException.Kind
 kmip_error_unread_answer	KmipException.UnreadAnswer
 kmip_error_unread_encoding	KmipException.UnreadEncoding
@@ -2318,6 +2320,11 @@ kmip_listener_options.pkcs12_password	ListenerOptions.Pkcs12Password
 kmip_listener_options.server_names	ListenerOptions.ServerNames
 kmip_listener_options.timeout_ms	ListenerOptions.Timeout
 kmip_listener_port	Listener.Port
+kmip_load_problem	LoadProblem
+kmip_load_problem.column	LoadProblem.Column
+kmip_load_problem.key	LoadProblem.Key
+kmip_load_problem.line	LoadProblem.Line
+kmip_load_problem.message	LoadProblem.Message
 kmip_locate	Client.Locate
 kmip_locate_request	LocateRequest
 kmip_locate_response	LocateResponse
@@ -2589,6 +2596,11 @@ kmip_send	Client.Send()
 kmip_send_operation	Client.SendOperation()
 kmip_send_raw	Client.SendRaw()
 kmip_send_with	Client.Send()
+kmip_sent	Sent
+kmip_sent.encoding	Sent.Encoding
+kmip_sent.operation	Sent.Operation
+kmip_sent.profile	Sent.Profile
+kmip_sent.settings	Sent.Settings
 kmip_server_information	ServerInformation
 kmip_set_attribute	Client.SetAttribute
 kmip_set_attribute_request	SetAttributeRequest
@@ -2615,6 +2627,7 @@ kmip_settings.tag_names	Settings.TagNames
 kmip_settings.text_reading	Settings.TextReading
 kmip_settings.unreadable_attributes	Settings.UnreadableAttributes
 kmip_settings.xml_namespace	Settings.XmlNamespace
+kmip_settings_naming	Settings.ToNaming()
 kmip_sign	Client.Sign
 kmip_sign_request	SignRequest
 kmip_sign_response	SignResponse
@@ -2624,8 +2637,10 @@ kmip_signature_verify_response	SignatureVerifyResponse
 kmip_split_key	SplitKey
 kmip_status_name	Kmip.StatusName()
 kmip_symmetric_key	SymmetricKey
+kmip_tag_from_name	Kmip.TagFromName()
 kmip_tag_in_version	Kmip.TagInVersion()
 kmip_tag_name	Kmip.TagName()
+kmip_tag_wire_name	Kmip.TagWireName()
 kmip_ticket	Ticket
 kmip_transfer_options	TransferOptions
 kmip_transfer_options.allow_clear_material	TransferOptions.AllowClearMaterial
@@ -2663,7 +2678,10 @@ kmip_validate	Client.Validate
 kmip_validate_request	ValidateRequest
 kmip_validate_response	ValidateResponse
 kmip_validation_information	ValidationInformation
+kmip_value_from_name	Kmip.ValueFromName()
+kmip_value_in_version	Kmip.ValueInVersion()
 kmip_value_name	Kmip.ValueName()
+kmip_value_wire_name	Kmip.ValueWireName()
 kmip_vendor	Vendor
 kmip_vendor.major	Vendor.Major
 kmip_vendor.minor	Vendor.Minor
@@ -2683,6 +2701,7 @@ kmip_vendor_entry.value	VendorEntry.Value
 kmip_vendor_entry.wire_name	VendorEntry.WireName
 kmip_vendor_product	Kmip.VendorProduct()
 kmip_vendor_tag	Kmip.VendorTag()
+kmip_vendor_validate	Kmip.ValidateVendor()
 kmip_vendor_value	Kmip.VendorValue()
 kmip_x509_certificate_identifier	X509CertificateIdentifier
 kmip_x509_certificate_issuer	X509CertificateIssuer

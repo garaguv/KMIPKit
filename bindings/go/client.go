@@ -1019,6 +1019,86 @@ func (t Tag) InVersion(version Version) bool {
 	return bool(C.kmip_tag_in_version(C.uint32_t(t), C.uint32_t(version)))
 }
 
+// WireName is the name of the tag in JSON and XML ("UniqueIdentifier"); false
+// if the standard does not define the tag. From 1.6.0 on.
+func (t Tag) WireName() (string, bool) {
+	name := C.kmip_tag_wire_name(C.uint32_t(t))
+	return C.GoString(name), name != nil
+}
+
+// AllTags are the tags of KMIP 2.0, 2.1 and 3.0, in the order of their numbers;
+// Tag.InVersion says which versions have each. From 1.6.0 on.
+func AllTags() []Tag {
+	tags := make([]Tag, int(C.kmip_tag_count()))
+	for at := range tags {
+		tags[at] = Tag(C.kmip_tag_at(C.size_t(at)))
+	}
+	return tags
+}
+
+// TagFromName is the tag with a name, as a program reads it from a
+// configuration: the one of the specification ("Unique Identifier") or the one
+// of JSON and XML ("UniqueIdentifier"), written as they are; false if the
+// standard has none called so. For those of a vendor, VendorTag. From 1.6.0 on.
+func TagFromName(name string) (Tag, bool) {
+	a := newArena()
+	defer a.free()
+	c := a.cText(name)
+	if a.err != nil {
+		return 0, false
+	}
+	tag := C.kmip_tag_from_name(c)
+	return Tag(tag), tag != 0
+}
+
+// ValueFromName is the value of the enumeration the tag holds, or the bit of
+// the mask it holds, with a name: the one of the specification ("SHA-256", for
+// TagHashingAlgorithm) or the one of JSON and XML ("SHA_256"), written as they
+// are; false if the tag holds neither or the standard has no value called so.
+// For those of a vendor, VendorValue. From 1.6.0 on.
+func ValueFromName(tag Tag, name string) (uint32, bool) {
+	a := newArena()
+	defer a.free()
+	c := a.cText(name)
+	if a.err != nil {
+		return 0, false
+	}
+	var value C.uint32_t
+	found := C.kmip_value_from_name(C.uint32_t(tag), c, &value)
+	return uint32(value), bool(found)
+}
+
+// ValueWireName is the name in JSON and XML of a value of the enumeration the
+// tag holds ("SymmetricKey"), or of one bit of the mask it holds; false as
+// ValueName. Those of a PKCS#11 Function and a PKCS#11 Return Code are read in a
+// message, and the library writes their number. From 1.6.0 on.
+func ValueWireName(tag Tag, value uint32) (string, bool) {
+	name := C.kmip_value_wire_name(C.uint32_t(tag), C.uint32_t(value))
+	return C.GoString(name), name != nil
+}
+
+// ValuesOf are the values of the enumeration the tag holds, or the bits of the
+// mask it holds, in KMIP 2.0, 2.1 and 3.0 together, in the order of their
+// numbers (ValueInVersion says which versions have each); none if it holds
+// neither. From 1.6.0 on.
+func ValuesOf(tag Tag) []uint32 {
+	values := make([]uint32, int(C.kmip_value_count(C.uint32_t(tag))))
+	for at := range values {
+		var value C.uint32_t
+		C.kmip_value_at(C.uint32_t(tag), C.size_t(at), &value)
+		values[at] = uint32(value)
+	}
+	return values
+}
+
+// ValueInVersion reports whether the specification of the version defines that
+// value of the enumeration the tag holds, or that bit of the mask it holds.
+// False for a value that the standard does not define, which says nothing of
+// one of a vendor. From 1.6.0 on.
+func ValueInVersion(tag Tag, value uint32, version Version) bool {
+	return bool(C.kmip_value_in_version(C.uint32_t(tag), C.uint32_t(value), C.uint32_t(version)))
+}
+
 // ValueName is the name the specification gives to a value of the
 // enumeration the tag holds ("Symmetric Key" for TagObjectType and
 // ObjectTypeSymmetricKey), or to one bit of the mask it holds; false if the
@@ -1083,6 +1163,26 @@ func ParseVendor(text string) (string, error) {
 	return loadVendor(text, func(text *C.char, product **C.char, failure **C.kmip_error) C.kmip_status {
 		return C.kmip_vendor_load_text(text, product, failure)
 	})
+}
+
+// ValidateVendor checks the text of a vendor.yaml without loading it, as the
+// command "kmipkit vendor check" does: nil, or an error of kind
+// StatusInvalidArgument whose Problems are all that is wrong. It is stricter
+// than ParseVendor in one thing: the file has to be in the format of now, and
+// one of KMIPKit 1.5.0, without format, is refused. It is not compared with the
+// table the library has of that product. From 1.6.0 on.
+func ValidateVendor(text string) error {
+	a := newArena()
+	defer a.free()
+	c := a.cText(text)
+	if a.err != nil {
+		return a.err
+	}
+	var failure *C.kmip_error
+	if status := C.kmip_vendor_validate(c, &failure); status != C.KMIP_STATUS_OK {
+		return newError(status, failure)
+	}
+	return nil
 }
 
 func loadVendor(given string, load func(*C.char, **C.char, **C.kmip_error) C.kmip_status) (string, error) {

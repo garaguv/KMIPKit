@@ -1014,6 +1014,20 @@ fn write_payload_struct(
              \x20   [[nodiscard]] static {name} from_poll(const PollResponse& polled, Version version);"
         );
     }
+    let (what, title, refused) = if is_response {
+        ("response", "Response", "InvalidArgumentError")
+    } else {
+        ("request", "Request", "InvalidRequestError")
+    };
+    let _ = writeln!(
+        out,
+        "\n    /// The payload of this {what} as an item (*{title} Payload*), as `version` writes it. Throws\n\
+         \x20   /// `{refused}` if that version cannot say it. From 1.6.0 on.\n\
+         \x20   [[nodiscard]] Item to_item(Version version) const;\n\n\
+         \x20   /// Reads this {what} from its payload, an item of `version`. Throws `InvalidArgumentError`\n\
+         \x20   /// if it is not the payload of that operation in that version. From 1.6.0 on.\n\
+         \x20   [[nodiscard]] static {name} from_item(const Item& payload, Version version);"
+    );
     let _ = writeln!(
         out,
         "\n    static constexpr spec::Operation operation = spec::Operation::{op_pascal};\n\n\
@@ -1141,6 +1155,20 @@ fn generate_operations_cpp(
              }\n",
         );
 
+        // response to_c: what is not of the payload stays out
+        let _ = writeln!(
+            out,
+            "\nkmip_{snake}_response* to_c(const {res_name}& value, Arena& arena) {{\n\
+             \x20   auto* c = arena.alloc<kmip_{snake}_response>();\n\
+             \x20   c->size = sizeof(kmip_{snake}_response);"
+        );
+        for f in &res_fields {
+            let v = format!("value.{}", member(&f.field.name));
+            let expr = f.crossing.put.replace("{v}", &v);
+            let _ = writeln!(out, "    c->{} = {expr};", f.field.name);
+        }
+        out.push_str("    c->extensions = arena.items(value.info.extensions);\n    return c;\n}\n");
+
         // request from_c (for server-to-client requests if needed)
         let _ = writeln!(
             out,
@@ -1184,6 +1212,44 @@ fn generate_operations_cpp(
          \x20   read.info.raw_json = polled.info.raw_json;\n\
          \x20   read.info.raw_xml = polled.info.raw_xml;\n\
          \x20   return read;\n\
+         }\n\n\
+         /// The payload of a request or of a response, which `to_item` makes from its structure.\n\
+         template <typename Payload, typename ToItem>\n\
+         Item payload_to_item(\n\
+         \x20   const Payload& payload, spec::Operation operation, Version version, ToItem to_item) {\n\
+         \x20   Arena arena;\n\
+         \x20   const auto* c = to_c(payload, arena);\n\
+         \x20   kmip_item* made = nullptr;\n\
+         \x20   kmip_error* error = nullptr;\n\
+         \x20   check(to_item(spec::to_raw(operation), c, static_cast<std::uint32_t>(version), &made, &error), &error);\n\
+         \x20   return owned_item(made, \"the payload\");\n\
+         }\n\n\
+         /// The request `C` of `operation` that `payload` says.\n\
+         template <typename C>\n\
+         auto request_from_item(const Item& payload, spec::Operation operation, Version version) {\n\
+         \x20   const ItemPtr given = to_c_item(payload);\n\
+         \x20   C request{};\n\
+         \x20   request.size = sizeof(request);\n\
+         \x20   kmip_owner* owner = nullptr;\n\
+         \x20   kmip_error* error = nullptr;\n\
+         \x20   check(kmip_request_from_item(spec::to_raw(operation), given.get(),\n\
+         \x20             static_cast<std::uint32_t>(version), &request, &owner, &error),\n\
+         \x20       &error);\n\
+         \x20   const Owned<kmip_owner, kmip_owner_free> owned(owner);\n\
+         \x20   return from_c(request);\n\
+         }\n\n\
+         /// The response `C` of `operation` that `payload` says.\n\
+         template <typename C>\n\
+         auto response_from_item(const Item& payload, spec::Operation operation, Version version) {\n\
+         \x20   const ItemPtr given = to_c_item(payload);\n\
+         \x20   C response{};\n\
+         \x20   response.size = sizeof(response);\n\
+         \x20   const ResponseGuard guard(&response);\n\
+         \x20   kmip_error* error = nullptr;\n\
+         \x20   check(kmip_response_from_item(spec::to_raw(operation), given.get(),\n\
+         \x20             static_cast<std::uint32_t>(version), &response, &error),\n\
+         \x20       &error);\n\
+         \x20   return from_c(response);\n\
          }\n\n} // namespace detail\n",
     );
 
@@ -1205,6 +1271,18 @@ fn generate_operations_cpp(
         let _ = writeln!(out, "\nvoid {res_name}::wipe() noexcept {{");
         write_wipe_body(&mut out, &res_fields, true);
         out.push_str("}\n");
+
+        for (name, what) in [(&req_name, "request"), (&res_name, "response")] {
+            let _ = writeln!(
+                out,
+                "\nItem {name}::to_item(Version version) const {{\n\
+                 \x20   return detail::payload_to_item(*this, operation, version, kmip_{what}_to_item);\n\
+                 }}\n\n\
+                 {name} {name}::from_item(const Item& payload, Version version) {{\n\
+                 \x20   return detail::{what}_from_item<kmip_{snake}_{what}>(payload, operation, version);\n\
+                 }}"
+            );
+        }
 
         if snake != "poll" {
             let _ = writeln!(
@@ -1663,6 +1741,21 @@ fn generate_c_names_cpp(
         ("kmip_profile_load_text", "Profile::from_string"),
         ("kmip_vendor_load_file", "load_vendor"),
         ("kmip_vendor_load_text", "load_vendor_text"),
+        ("kmip_vendor_validate", "validate_vendor"),
+        ("kmip_error_problem_at", "Error::problems"),
+        ("kmip_error_sent", "Error::sent"),
+        ("kmip_load_problem", "LoadProblem"),
+        ("kmip_sent", "Sent"),
+        ("kmip_settings_naming", "Settings::naming"),
+        ("kmip_tag_from_name", "tag_from_name"),
+        ("kmip_tag_wire_name", "tag_wire_name"),
+        ("kmip_tag_count", "all_tags"),
+        ("kmip_tag_at", "all_tags"),
+        ("kmip_value_wire_name", "value_wire_name"),
+        ("kmip_value_count", "values_of"),
+        ("kmip_value_at", "values_of"),
+        ("kmip_value_from_name", "value_from_name"),
+        ("kmip_value_in_version", "value_in_version"),
         ("kmip_profile_validate", "Profile::validate"),
         ("kmip_probe_run", "Probe::run"),
         ("kmip_probe_cleanup", "Probe::cleanup"),

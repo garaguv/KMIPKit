@@ -4,6 +4,7 @@ import static java.lang.foreign.ValueLayout.ADDRESS;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -57,6 +58,9 @@ public class KmipException extends RuntimeException {
     private final transient UnreadAnswer unreadAnswer;
     private final Encoding unreadEncoding;
     private final ErrorValues values;
+    private final LoadProblem[] problems;
+    /** Transient: a profile is of the library that is running. */
+    private final transient Sent sent;
 
     /**
      * An error made by a program, with nothing from the library: its message
@@ -88,6 +92,8 @@ public class KmipException extends RuntimeException {
         this.unreadAnswer = null;
         this.unreadEncoding = null;
         this.values = null;
+        this.problems = new LoadProblem[0];
+        this.sent = null;
     }
 
     /**
@@ -131,6 +137,8 @@ public class KmipException extends RuntimeException {
         this.unreadEncoding = Native.kmip_error_has_unread_answer(error)
             ? Encoding.of(Native.kmip_error_unread_encoding(error)) : null;
         this.values = ErrorValues.of(error);
+        this.problems = LoadProblem.all(error);
+        this.sent = Sent.of(error);
     }
 
     /**
@@ -417,6 +425,28 @@ public class KmipException extends RuntimeException {
      */
     public Optional<ErrorValues> values() {
         return Optional.ofNullable(values);
+    }
+
+    /**
+     * All that is wrong in the file of a vendor that was refused ({@link
+     * Kmip#loadVendor}, {@link Kmip#validateVendor}), in the order of the file;
+     * of a profile that was, the first thing only. From 1.6.0 on.
+     *
+     * @return the problems; empty for any other failure
+     */
+    public List<LoadProblem> problems() {
+        return List.of(problems);
+    }
+
+    /**
+     * How the request that the server refused was written: its operation, the
+     * encoding, the settings in use and the profile. From 1.6.0 on.
+     *
+     * @return how; empty if the server did not refuse it, if this library did
+     *     not write it, and in an exception that was serialized
+     */
+    public Optional<Sent> sent() {
+        return Optional.ofNullable(sent);
     }
 
     /**

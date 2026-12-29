@@ -105,6 +105,10 @@ an `InvalidArgumentError`. The vendor attributes of the file are checked and not
 no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
 1.5.0 on; a file of then, without `format`, is still loaded.
 
+Each of the things that are wrong is a value too, with its line, its column, its key and what it is:
+`problems()` of the error. And `validate_vendor(text)` checks the text of a file without loading
+it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on.
+
 An enumeration of the product's own has the name of its tag, and its values are asked
 for with that tag, as those of KMIP are with the tag of KMIP. From 1.6.0 on.
 

@@ -158,6 +158,25 @@ struct Settings {
         return out;
     }
 
+    /// How a client with these settings writes and reads JSON and XML, the standard for what they do
+    /// not say: for an item (`Item::encode`) or a listener (`ListenerOptions::naming`) that should do
+    /// as the client does. `products` are those whose names are understood (`Naming::vendors`), which
+    /// are not in the settings. From 1.6.0 on.
+    [[nodiscard]] Naming naming(std::vector<std::string> products = {}) const {
+        Naming names{};
+        names.vendors = std::move(products);
+        names.vendor_names = extension_names == ExtensionNames::ByName;
+        names.hexadecimal_enumerations = enumeration_names == EnumerationNames::Hexadecimal;
+        names.hexadecimal_tags = tag_names == TagNames::Hexadecimal;
+        names.mask_numbers = mask_names == MaskNames::Number;
+        names.hexadecimal_numbers = json_numbers == JsonNumbers::Hexadecimal;
+        names.hexadecimal_date_times = json_date_times == JsonDateTimes::Hexadecimal;
+        names.structure_types = structure_types == StructureTypes::Written;
+        names.xml_namespace = xml_namespace == XmlNamespace::Written;
+        names.strict_reading = text_reading == TextReading::Strict;
+        return names;
+    }
+
     bool operator==(const Settings&) const noexcept = default;
 };
 

@@ -407,6 +407,38 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ERROR_PROBLEM_COUNT =
+        Library.function("kmip_error_problem_count", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many things are wrong in the file of a profile or of a vendor that was
+     * refused; 0 for any other error. Only the file of a vendor says more than
+     * one, all of them. From 1.6.0 on.
+     */
+    static long kmip_error_problem_count(MemorySegment error) {
+        try {
+            return (long) KMIP_ERROR_PROBLEM_COUNT.invokeExact(error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ERROR_PROBLEM_AT =
+        Library.function("kmip_error_problem_at", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG));
+
+    /**
+     * The problem at {@code index} (from 0 to {@code kmip_error_problem_count() - 1}), in the
+     * order of the file, or null beyond. The first is the one of
+     * {@code kmip_error_get_values} too. It belongs to the error. From 1.6.0 on.
+     */
+    static MemorySegment kmip_error_problem_at(MemorySegment error, long index) {
+        try {
+            return (MemorySegment) KMIP_ERROR_PROBLEM_AT.invokeExact(error, index);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ERROR_CLONE =
         Library.function("kmip_error_clone", FunctionDescriptor.of(ADDRESS, ADDRESS));
 
@@ -1295,6 +1327,52 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_TAG_WIRE_NAME =
+        Library.function("kmip_tag_wire_name", FunctionDescriptor.of(ADDRESS, JAVA_INT));
+
+    /**
+     * The name of a tag in JSON and XML ({@code "UniqueIdentifier"}), or null if the
+     * standard does not define it. From 1.6.0 on.
+     */
+    static MemorySegment kmip_tag_wire_name(int tag) {
+        try {
+            return (MemorySegment) KMIP_TAG_WIRE_NAME.invokeExact(tag);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TAG_COUNT =
+        Library.function("kmip_tag_count", FunctionDescriptor.of(JAVA_LONG));
+
+    /**
+     * How many tags the library knows: those of KMIP 2.0, 2.1 and 3.0. From
+     * 1.6.0 on.
+     */
+    static long kmip_tag_count() {
+        try {
+            return (long) KMIP_TAG_COUNT.invokeExact();
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TAG_AT =
+        Library.function("kmip_tag_at", FunctionDescriptor.of(JAVA_INT, JAVA_LONG));
+
+    /**
+     * The tag at {@code index} (from 0 to {@code kmip_tag_count() - 1}), in the order of
+     * their numbers, or 0 beyond. {@code kmip_tag_in_version} says which versions have
+     * it. From 1.6.0 on.
+     */
+    static int kmip_tag_at(long index) {
+        try {
+            return (int) KMIP_TAG_AT.invokeExact(index);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_TAG_IN_VERSION =
         Library.function("kmip_tag_in_version", FunctionDescriptor.of(JAVA_BOOLEAN, JAVA_INT, JAVA_INT));
 
@@ -1305,6 +1383,114 @@ final class Native {
     static boolean kmip_tag_in_version(int tag, int version) {
         try {
             return (boolean) KMIP_TAG_IN_VERSION.invokeExact(tag, version);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TAG_FROM_NAME =
+        Library.function("kmip_tag_from_name", FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /**
+     * The number of a tag from its name, as a program reads it from a
+     * configuration: the one of the specification ({@code "Unique Identifier"}) or the
+     * one of JSON and XML ({@code "UniqueIdentifier"}), written as they are. 0 if the
+     * standard has none called so; for those of a vendor, {@code kmip_vendor_tag}.
+     * From 1.6.0 on.
+     */
+    static int kmip_tag_from_name(MemorySegment name) {
+        try {
+            return (int) KMIP_TAG_FROM_NAME.invokeExact(name);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VALUE_FROM_NAME =
+        Library.function("kmip_value_from_name", FunctionDescriptor.of(JAVA_BOOLEAN, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * The number of a value of the enumeration the tag {@code tag} holds, or of one bit
+     * of the mask it holds, from its name: the one of the specification
+     * ({@code "SHA-256"}, for {@code KMIP_TAG_HASHING_ALGORITHM}) or the one of JSON and XML
+     * ({@code "SHA_256"}), written as they are. {@code value} receives it. False, and nothing
+     * is written, if the tag holds neither or the standard has no value called so;
+     * for those of a vendor, {@code kmip_vendor_value}. 0 is a value: that of {@code Success}.
+     * From 1.6.0 on.
+     */
+    static boolean kmip_value_from_name(int tag, MemorySegment name, MemorySegment value) {
+        try {
+            return (boolean) KMIP_VALUE_FROM_NAME.invokeExact(tag, name, value);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VALUE_WIRE_NAME =
+        Library.function("kmip_value_wire_name", FunctionDescriptor.of(ADDRESS, JAVA_INT, JAVA_INT));
+
+    /**
+     * The name in JSON and XML of a value of the enumeration the tag holds
+     * ({@code "SymmetricKey"} for {@code KMIP_TAG_OBJECT_TYPE} and
+     * {@code KMIP_OBJECT_TYPE_SYMMETRIC_KEY}), or of one bit of the mask it holds. Null
+     * as {@code kmip_value_name}. Those of a <em>PKCS#11 Function</em> and a <em>PKCS#11 Return</em>
+     * Code* are read in a message, and the library writes their number. From
+     * 1.6.0 on.
+     */
+    static MemorySegment kmip_value_wire_name(int tag, int value) {
+        try {
+            return (MemorySegment) KMIP_VALUE_WIRE_NAME.invokeExact(tag, value);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VALUE_COUNT =
+        Library.function("kmip_value_count", FunctionDescriptor.of(JAVA_LONG, JAVA_INT));
+
+    /**
+     * How many values the enumeration the tag holds has, or how many bits the
+     * mask it holds, in KMIP 2.0, 2.1 and 3.0 together; 0 if it holds neither.
+     * From 1.6.0 on.
+     */
+    static long kmip_value_count(int tag) {
+        try {
+            return (long) KMIP_VALUE_COUNT.invokeExact(tag);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VALUE_AT =
+        Library.function("kmip_value_at", FunctionDescriptor.of(JAVA_BOOLEAN, JAVA_INT, JAVA_LONG, ADDRESS));
+
+    /**
+     * The value at {@code index} (from 0 to {@code kmip_value_count(tag) - 1}) of the
+     * enumeration the tag holds, or the bit of the mask it holds, in the order of
+     * their numbers. {@code value} receives it. False, and nothing is written, beyond
+     * the last: 0 is a value. {@code kmip_value_in_version} says which versions have
+     * it. From 1.6.0 on.
+     */
+    static boolean kmip_value_at(int tag, long index, MemorySegment value) {
+        try {
+            return (boolean) KMIP_VALUE_AT.invokeExact(tag, index, value);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VALUE_IN_VERSION =
+        Library.function("kmip_value_in_version", FunctionDescriptor.of(JAVA_BOOLEAN, JAVA_INT, JAVA_INT, JAVA_INT));
+
+    /**
+     * Whether the specification of {@code version} ({@code KMIP_VERSION_*}) defines that value
+     * of the enumeration the tag holds, or that bit of the mask it holds: what the
+     * library checks of a request before it sends it. False if the standard does
+     * not define the value, which says nothing of one of a vendor. From 1.6.0 on.
+     */
+    static boolean kmip_value_in_version(int tag, int value, int version) {
+        try {
+            return (boolean) KMIP_VALUE_IN_VERSION.invokeExact(tag, value, version);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -1399,7 +1585,8 @@ final class Native {
      * bit of the mask it holds. Null if the tag holds neither or the standard
      * does not define the value. The tag says which enumeration: that of an
      * operation is {@code KMIP_TAG_OPERATION}, that of a <em>Result Reason</em>
-     * {@code KMIP_TAG_RESULT_REASON}.
+     * {@code KMIP_TAG_RESULT_REASON}. From 1.6.0 on, a <em>PKCS#11 Function</em> and a
+     * <em>PKCS#11 Return Code</em> have the names of PKCS#11 ({@code "C_Initialize"}, {@code "OK"}).
      */
     static MemorySegment kmip_value_name(int tag, int value) {
         try {
@@ -2231,6 +2418,23 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ERROR_SENT =
+        Library.function("kmip_error_sent", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * How the request that the server refused was written: its operation, the
+     * encoding, the settings in use and the profile. Null if the error is not a
+     * refusal of the server ({@code KMIP_STATUS_SERVER}), or if the library did not
+     * write the request. It belongs to the error. From 1.6.0 on.
+     */
+    static MemorySegment kmip_error_sent(MemorySegment error) {
+        try {
+            return (MemorySegment) KMIP_ERROR_SENT.invokeExact(error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_PROFILE_COUNT =
         Library.function("kmip_profile_count", FunctionDescriptor.of(JAVA_LONG));
 
@@ -2491,6 +2695,25 @@ final class Native {
     static int kmip_profile_settings(MemorySegment profile, MemorySegment settings, MemorySegment error) {
         try {
             return (int) KMIP_PROFILE_SETTINGS.invokeExact(profile, settings, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_SETTINGS_NAMING =
+        Library.function("kmip_settings_naming", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Fills {@code naming} with how a client with these settings writes and reads JSON
+     * and XML, for a codec ({@code kmip_item_encode_naming}...) or a listener
+     * ({@code kmip_listener_options.naming}) that should do as it does: {@code settings} are
+     * those of the client ({@code kmip_client_settings}), and what they do not say is
+     * the standard's. All of {@code naming} is written but its {@code vendors}, which stay as
+     * they were: the products are not in the settings. From 1.6.0 on.
+     */
+    static int kmip_settings_naming(MemorySegment settings, MemorySegment naming, MemorySegment error) {
+        try {
+            return (int) KMIP_SETTINGS_NAMING.invokeExact(settings, naming, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -3014,7 +3237,7 @@ final class Native {
      *
      * The same table loaded again is the one loaded first. The file is refused,
      * with all that is wrong in the message of the error, each with its line and
-     * key ({@code KMIP_STATUS_INVALID_ARGUMENT}), if it is not in the format, if it uses a
+     * key ({@code KMIP_STATUS_INVALID_ARGUMENT}; as values, {@code kmip_error_problem_at}), if it is not in the format, if it uses a
      * number or a name KMIP does not leave to vendors, if it says something else
      * than the table the library has of that product, or if the program has
      * loaded as many as it may (256). Its {@code attributes} are checked and not kept:
@@ -3038,6 +3261,25 @@ final class Native {
     static int kmip_vendor_load_text(MemorySegment text, MemorySegment product, MemorySegment error) {
         try {
             return (int) KMIP_VENDOR_LOAD_TEXT.invokeExact(text, product, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VENDOR_VALIDATE =
+        Library.function("kmip_vendor_validate", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Checks the text of a {@code vendor.yaml} without loading it, as the command
+     * {@code kmipkit vendor check} does: {@code KMIP_STATUS_OK}, or the error has all that is
+     * wrong ({@code kmip_error_problem_at}). It is stricter than {@code kmip_vendor_load_text}
+     * in one thing: the file has to be in the format of now, and one of KMIPKit
+     * 1.5.0, without {@code format}, is refused. It is not compared with the tables the
+     * library has of that product. From 1.6.0 on.
+     */
+    static int kmip_vendor_validate(MemorySegment text, MemorySegment error) {
+        try {
+            return (int) KMIP_VENDOR_VALIDATE.invokeExact(text, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -3264,6 +3506,102 @@ final class Native {
     static int kmip_from_poll(MemorySegment polled, int operation, int version, MemorySegment response, MemorySegment error) {
         try {
             return (int) KMIP_FROM_POLL.invokeExact(polled, operation, version, response, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_REQUEST_TO_ITEM =
+        Library.function("kmip_request_to_item", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * The <em>Request Payload</em> item of a request, as {@code version} ({@code KMIP_VERSION_*})
+     * writes it: what goes in the <em>Batch Item</em> of a message the program writes
+     * itself ({@code kmip_exchange_message}). {@code request} is the request structure of
+     * {@code operation} ({@code KMIP_OPERATION_*}), only read; {@code payload} receives the item,
+     * for the caller to free with {@code kmip_item_free}. Nothing is sent. A request
+     * that {@code version} cannot say is a {@code KMIP_STATUS_INVALID_REQUEST}, as when it
+     * is sent. From 1.6.0 on.
+     */
+    static int kmip_request_to_item(int operation, MemorySegment request, int version, MemorySegment payload, MemorySegment error) {
+        try {
+            return (int) KMIP_REQUEST_TO_ITEM.invokeExact(operation, request, version, payload, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_REQUEST_FROM_ITEM =
+        Library.function("kmip_request_from_item", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Fills a request structure with what a <em>Request Payload</em> item says: that of
+     * a request hook, or of a message a transport of the program carries.
+     * {@code request} is the request structure of {@code operation} ({@code KMIP_OPERATION_*}),
+     * started from its {@code _INIT} macro. What its fields point to belongs to
+     * {@code owner}, which the caller frees with {@code kmip_owner_free}, whatever becomes of
+     * the item. An item that is not the payload of that operation in {@code version}
+     * is a {@code KMIP_STATUS_INVALID_ARGUMENT} that names the field, and nothing is
+     * written. From 1.6.0 on.
+     */
+    static int kmip_request_from_item(int operation, MemorySegment payload, int version, MemorySegment request, MemorySegment owner, MemorySegment error) {
+        try {
+            return (int) KMIP_REQUEST_FROM_ITEM.invokeExact(operation, payload, version, request, owner, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_OWNER_FREE =
+        Library.function("kmip_owner_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Frees what {@code kmip_request_from_item} gave a request, and erases its
+     * secrets. Null is accepted. From 1.6.0 on.
+     */
+    static void kmip_owner_free(MemorySegment owner) {
+        try {
+            KMIP_OWNER_FREE.invokeExact(owner);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_RESPONSE_TO_ITEM =
+        Library.function("kmip_response_to_item", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * The <em>Response Payload</em> item of a response, as {@code version} ({@code KMIP_VERSION_*})
+     * writes it: for a transport of the program that answers by itself.
+     * {@code response} is the response structure of {@code operation} ({@code KMIP_OPERATION_*}),
+     * only read, whose {@code extensions} go after its fields; the message it came in,
+     * its {@code unread_attributes} and its {@code message_extensions} are not of the
+     * payload. {@code payload} receives the item, for the caller to free with
+     * {@code kmip_item_free}. A response that {@code version} cannot say is a
+     * {@code KMIP_STATUS_INVALID_ARGUMENT}. From 1.6.0 on.
+     */
+    static int kmip_response_to_item(int operation, MemorySegment response, int version, MemorySegment payload, MemorySegment error) {
+        try {
+            return (int) KMIP_RESPONSE_TO_ITEM.invokeExact(operation, response, version, payload, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_RESPONSE_FROM_ITEM =
+        Library.function("kmip_response_from_item", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Fills a response structure with what a <em>Response Payload</em> item says: that
+     * of an answer of {@code kmip_exchange_message} or {@code kmip_send_raw}. {@code response} is
+     * the response structure of {@code operation} ({@code KMIP_OPERATION_*}), started from
+     * its {@code _INIT} macro and freed with {@code kmip_response_free}. An item that is not
+     * the payload of that operation in {@code version} is a
+     * {@code KMIP_STATUS_INVALID_ARGUMENT} that names the field. From 1.6.0 on.
+     */
+    static int kmip_response_from_item(int operation, MemorySegment payload, int version, MemorySegment response, MemorySegment error) {
+        try {
+            return (int) KMIP_RESPONSE_FROM_ITEM.invokeExact(operation, payload, version, response, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -7368,6 +7706,8 @@ final class Native {
         "kmip_error_has_unread_answer",
         "kmip_error_unread_answer_text",
         "kmip_error_get_values",
+        "kmip_error_problem_count",
+        "kmip_error_problem_at",
         "kmip_error_clone",
         "kmip_error_free",
         "kmip_status_name",
@@ -7423,7 +7763,16 @@ final class Native {
         "kmip_item_describe_naming",
         "kmip_mask_describe",
         "kmip_tag_name",
+        "kmip_tag_wire_name",
+        "kmip_tag_count",
+        "kmip_tag_at",
         "kmip_tag_in_version",
+        "kmip_tag_from_name",
+        "kmip_value_from_name",
+        "kmip_value_wire_name",
+        "kmip_value_count",
+        "kmip_value_at",
+        "kmip_value_in_version",
         "kmip_abi_version",
         "kmip_library_version",
         "kmip_openssl_version",
@@ -7476,6 +7825,7 @@ final class Native {
         "kmip_verdict_refuse",
         "kmip_verdict_fill",
         "kmip_profile_check",
+        "kmip_error_sent",
         "kmip_profile_count",
         "kmip_profile_at",
         "kmip_profile_find",
@@ -7492,6 +7842,7 @@ final class Native {
         "kmip_profile_load_text",
         "kmip_profile_validate",
         "kmip_profile_settings",
+        "kmip_settings_naming",
         "kmip_profile_negotiation",
         "kmip_options_check_tls",
         "kmip_connect",
@@ -7523,6 +7874,7 @@ final class Native {
         "kmip_vendor_product",
         "kmip_vendor_load_file",
         "kmip_vendor_load_text",
+        "kmip_vendor_validate",
         "kmip_vendor_product_count",
         "kmip_vendor_product_at",
         "kmip_vendor_tag_count",
@@ -7536,6 +7888,11 @@ final class Native {
         "kmip_pool_send_with",
         "kmip_send_raw",
         "kmip_from_poll",
+        "kmip_request_to_item",
+        "kmip_request_from_item",
+        "kmip_owner_free",
+        "kmip_response_to_item",
+        "kmip_response_from_item",
         "kmip_send_operation",
         "kmip_client_exchange",
         "kmip_request_validate",

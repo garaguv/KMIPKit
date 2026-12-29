@@ -26,6 +26,7 @@ var noWrapper = map[string]string{
 	"kmip_pool_close":                        "Pool.Close closes the clients that Go lent",
 	"kmip_client_copy_tls_detail":            "Client.TLSDetails asks for the three at once",
 	"kmip_error_set_later_request":           "kmipkit-agility sets Error.NothingWasSent",
+	"kmip_settings_naming":                   "Settings.Naming fills a Naming in Go",
 	"kmip_refusal_accept":                    "a function of Go is not ended before its first line",
 
 	// An Item is a Go value, read from the library's tree whole: there is

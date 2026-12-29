@@ -285,6 +285,17 @@ has no key in bytes (a wrapped key, a certificate).
 `openssl_version()` (from 1.1.0 on) which OpenSSL it runs with, and `fips_state()`
 (from 1.5.0 on) whether [its FIPS module is in use](diagnostics.md#whether-the-fips-module-is-in-use).
 
+For a name that a program reads from its configuration,
+`value_from_name(Tag::HashingAlgorithm, "SHA-256")` and
+`tag_from_name("Unique Identifier")` take the name of the specification or that
+of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there, and give
+nothing if there is none; `value_in_version(tag, value, version)` says whether a
+version of KMIP has a value. `tag_wire_name(tag)` and
+`value_wire_name(tag, value)` give the name of JSON and XML; `all_tags()` is
+every tag, and `values_of(tag)` every value of the enumeration a tag holds, or
+every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11
+(`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on.
+
 ## More than the fields: a call
 
 To attach per-call overrides (asynchronous indicator, custom vendor extension
@@ -350,6 +361,28 @@ message), its encoding (a connection in JSON or XML translates the two), opening
 it again when it was lost, and the trace. A message that may have reached the
 server is never sent again. The [request hook](request-hook.md) is shown it, and
 lets it go or refuses it. `AsyncPool::exchange` does it without waiting.
+
+### The payload as an item
+
+The payload that goes in such a message is made from the typed request, and the one of an answer
+is read as the typed response, both in the version of the message. From 1.6.0 on.
+
+```cpp
+kmipkit::GetResponse get(kmipkit::Client& client, const std::string& id) {
+    kmipkit::GetRequest request{};
+    request.unique_identifier = kmipkit::Id::of(id);
+    const kmipkit::Item payload = request.to_item(client.version());
+    const kmipkit::Item answer = client.send_operation(
+        static_cast<std::uint32_t>(kmipkit::spec::Operation::Get), payload.children());
+    return kmipkit::GetResponse::from_item(answer, client.version());
+}
+```
+
+It works for every operation, both ways: a request from its item too, as a transport of the program
+gets one or a [request hook](request-hook.md) sees one, and the item of a response, for a transport that
+answers by itself. The `info.extensions` of a response go with it, and nothing else of its `info`. A request that the version cannot say is an `InvalidRequestError`, and an
+item that is not the payload of that operation an `InvalidArgumentError`. The rest of the message, its header and its batch
+items, is reached [by its tags](#items-any-structure-of-kmip).
 
 ## Payloads the library does not read
 

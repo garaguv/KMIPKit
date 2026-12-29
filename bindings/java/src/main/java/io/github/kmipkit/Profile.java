@@ -60,7 +60,7 @@ public final class Profile {
     private final String product;
     private final String version;
 
-    private Profile(MemorySegment pointer) {
+    Profile(MemorySegment pointer) {
         this.pointer = pointer;
         this.product = Read.cText(Native.kmip_profile_product(pointer));
         this.version = Read.cText(Native.kmip_profile_version(pointer));

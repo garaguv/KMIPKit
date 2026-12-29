@@ -84,6 +84,33 @@ public record GetAttributeListResponse(
         return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.GET_ATTRIBUTE_LIST, version, LAYOUT, GetAttributeListResponse::read);
     }
 
+    /**
+     * Reads this response from its payload, an item (<em>Response Payload</em>). From 1.6.0 on.
+     *
+     * @param payload the item
+     * @param version the version of KMIP it is written in
+     * @return the response
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is not the payload of that
+     *     operation in that version: the message names the field
+     */
+    public static GetAttributeListResponse of(Item payload, KmipVersion version) {
+        return Sending.responseOf(
+            payload, io.github.kmipkit.spec.Operation.GET_ATTRIBUTE_LIST, version, LAYOUT, GetAttributeListResponse::read);
+    }
+
+    /**
+     * The payload of this response as an item (<em>Response Payload</em>), as {@code version}
+     * writes it, with its {@code extensions}: for a transport of the program that answers by
+     * itself. From 1.6.0 on.
+     *
+     * @param version the version of KMIP
+     * @return the item
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if that version cannot say it
+     */
+    public Item item(KmipVersion version) {
+        return Sending.item(io.github.kmipkit.spec.Operation.GET_ATTRIBUTE_LIST, version, LAYOUT, this::write);
+    }
+
     /** Reads the C structure the library filled. */
     static GetAttributeListResponse read(MemorySegment structure) {
         return new GetAttributeListResponse(

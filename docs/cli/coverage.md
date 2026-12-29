@@ -120,6 +120,8 @@ that is not in these pages, is an error.
 | A function or a return code of PKCS#11 read by its name in JSON and XML (`C_Initialize`, `OK`), and written as its number | `kmipkit message convert`, `kmipkit send` |
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | `kmipkit send`, `kmipkit message convert` |
 | Finding an item in another by its tag, at any depth | Not for a command line: a function to read an answer in a program; a script has `--json` |
+| The payload of any request or response as an item, and an item as a request or a response | Not for a command line: for a program that writes or carries the messages itself. `kmipkit send` takes the fields and `--json` gives them |
+| A whole message, with its header, written and read by the program (how in each) | Not for a command line: for a program that writes or carries the messages itself |
 | An item whose text has a zero character, read and written again in TTLV and JSON | `kmipkit message convert` |
 | The same text as an identifier, in a link or in an option is refused, and nothing is sent | An argument of a command cannot have one. In a file for `kmipkit send`, the item is sent whole |
 | Whether two items are equal: the tag, the type and the value of each and of all that is inside | Not for a command line: a function to compare two items in a program; a script has `--json` |
@@ -131,6 +133,11 @@ that is not in these pages, is an error.
 | What | With |
 |---|---|
 | The 414 tags and the 771 values of the 70 enumerations and masks of KMIP 2.0, 2.1 and 3.0 | Every command takes them by name; `kmipkit send` takes all of them |
+| A tag of KMIP, and a value of an enumeration or a bit of a mask, from its name | Every command takes them by name |
+| Whether a version of KMIP has a value of an enumeration or a bit of a mask | Every command, which does not send what the version does not have, and says so |
+| The name in JSON and XML of a tag, and of a value of an enumeration or a bit of a mask | Not for a command line: for a program that writes those names or offers a list of them. `--json` gives the names of the specification |
+| All the tags of KMIP, and all the values of an enumeration or the bits of a mask, as a list | Not for a command line, as the row above |
+| The names of the functions and of the return codes of PKCS#11, asked for by their tag, as those of an enumeration of KMIP | `--json` gives them in an answer |
 | A number KMIP does not define, sent and read | `kmipkit send` |
 | A value of an enumeration that the KMIP version in use does not have, sent as given: in one request, with the client and with the asynchronous pool, and in a batch | `kmipkit send` |
 | Any attribute, of KMIP or of a vendor, by its tag | `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute add` |
@@ -198,10 +205,13 @@ that is not in these pages, is an error.
 | What | With |
 |---|---|
 | The settings of server compatibility, for a connection, a batch or one call | `--profile`, `--setting` |
+| How a client writes and reads JSON and XML, for an item or a listener, from its settings | Not for a command line: for a program that encodes an item or listens |
 | The profiles of the servers known, one from a file or a text, and finding which fits | `--profile`, `--profile-file`; `kmipkit info` finds which fits; `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check` |
 | The tags, values, bits of masks and vendor attributes of a product, by name | `--vendor`; `kmipkit vendor list`, `kmipkit vendor show` |
 | A vendor the library does not know, from its file | `--vendor-file` |
 | All that is wrong in the file of a vendor, in one error | `kmipkit vendor check` |
+| All that is wrong in the file of a vendor, one by one, as values | `kmipkit vendor check` |
+| Checking the file of a vendor without loading it | `kmipkit vendor check` |
 | The values of an enumeration of a vendor's own, by name | `kmipkit send`, `kmipkit message show` with `--vendor` or `--vendor-file` |
 | An item as text for a person, with what is of a vendor by its name | `kmipkit message show`, `--trace` |
 | The list of them | `kmipkit vendor list` |
@@ -235,6 +245,7 @@ that is not in these pages, is an error.
 | An error of what the server gave (a key that does not sign, a signature that cannot be checked here), or of an envelope or a transfer after the server was asked, does not say that nothing was sent | Not for a command line: it has no such question, and the message says what failed |
 | Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... | Every command, in its message |
 | Whether a field of a structure is missing or not expected, as values | Every command, in its message |
+| The operation, the encoding, the settings and the profile of a request that the server refused, as values | Every command, in its message |
 | A cancelled call told from one that ran out of time | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | A hook that sees, fills or refuses each request | `--policy`, which is one, and `--dry-run`; one of a program is code of it |
 | Whether OpenSSL's FIPS module is in use, and which | `kmipkit fips-state` |

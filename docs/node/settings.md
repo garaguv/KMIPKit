@@ -279,6 +279,9 @@ What `item.encode` and `Item.decode` take for JSON and XML; `true` means:
 | `structureTypes`, `xmlNamespace` | As the settings of these names |
 | `strictReading` | Only the forms the KMIP Profiles define are read |
 
+`settingsNaming(settings, ['Cosmian KMS'])`, with the `Settings` of a client, gives the one that writes and reads as a client does, from its settings, with the
+products whose names are understood. From 1.6.0 on.
+
 ## Environment variables
 
 | Variable | Read by | Meaning |

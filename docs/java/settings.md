@@ -484,6 +484,9 @@ KMIP's names only; each setter returns it.
 | `xmlNamespace(boolean)` | false | XML only: puts the root element in KMIP's namespace. |
 | `strictReading(boolean)` | false: lenient | Reads only the forms the KMIP Profiles define. |
 
+`client.settings().naming("Cosmian KMS")` gives the one that writes and reads as a client does, from its settings, with the
+products whose names are understood. From 1.6.0 on.
+
 ## What `toString()` shows
 
 `ClientOptions.toString()` and `ListenerOptions.toString()` show every

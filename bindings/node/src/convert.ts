@@ -6,13 +6,15 @@
 
 import { Attributes } from './attributes.ts';
 import { DataKind, IdKind, Tag } from './constants.ts';
-import type { Call, HeaderFields, Response, ResponseValues, Specification } from './core.ts';
+import type { Version } from './constants.ts';
+import type { Call, HeaderFields, ResponseValues, Specification } from './core.ts';
 import {
   CALL_FIELDS,
   DataSource,
   Id,
   Request,
   type RequestSpecification,
+  Response,
   SETTINGS,
 } from './core.ts';
 import { attempt } from './errors.ts';
@@ -602,6 +604,72 @@ export function takeResponse<R extends Response>(
   } finally {
     lib().kmip_response_free(c.address);
   }
+}
+
+/** The payload of `value`, a request or a response of `operation`, as an item of `version`. */
+export function payloadToItem(
+  value: Request<Response> | Response,
+  operation: number,
+  version: Version,
+): Item {
+  const of = number(version, 'uint32_t', 'version');
+  return keepingNow((keep) => {
+    const out = keep.cell('p');
+    if (value instanceof Response) {
+      const c = keep.struct((value.constructor as typeof Response).SPECIFICATION.struct);
+      responseToC(value, c, keep);
+      attempt(keep, (error) =>
+        lib().kmip_response_to_item(operation, c.address, of, out.address, error),
+      );
+    } else {
+      const c = requestToC(value, keep);
+      attempt(keep, (error) =>
+        lib().kmip_request_to_item(operation, c.address, of, out.address, error),
+      );
+    }
+    return Item.own(out.get('value'));
+  });
+}
+
+/** The request `Class` of `operation` that `payload` says, an item of `version`. */
+export function requestFromItem<R>(
+  Class: (new (fields: object) => R) & { readonly SPECIFICATION: RequestSpecification },
+  operation: number,
+  payload: Item,
+  version: Version,
+): R {
+  if (!(payload instanceof Item)) throw new TypeError(`${Class.name} is read from an Item`);
+  const of = number(version, 'uint32_t', 'version');
+  return keepingNow((keep) => {
+    const c = keep.struct(Class.SPECIFICATION.struct);
+    const owner = keep.cell('p');
+    attempt(keep, (error) =>
+      lib().kmip_request_from_item(operation, payload.handle, of, c.address, owner.address, error),
+    );
+    try {
+      return new Class(valuesFromC(Class.SPECIFICATION, c));
+    } finally {
+      lib().kmip_owner_free(owner.get('value'));
+    }
+  });
+}
+
+/** The response `Class` of `operation` that `payload` says, an item of `version`. */
+export function responseFromItem<R extends Response>(
+  Class: (new (values: ResponseValues) => R) & { readonly SPECIFICATION: Specification },
+  operation: number,
+  payload: Item,
+  version: Version,
+): R {
+  if (!(payload instanceof Item)) throw new TypeError(`${Class.name} is read from an Item`);
+  const of = number(version, 'uint32_t', 'version');
+  return keepingNow((keep) => {
+    const c = keep.struct(Class.SPECIFICATION.struct);
+    attempt(keep, (error) =>
+      lib().kmip_response_from_item(operation, payload.handle, of, c.address, error),
+    );
+    return takeResponse(Class, c);
+  });
 }
 
 /** The answer of a *Poll*, read as the response `Class` of `operation`, in

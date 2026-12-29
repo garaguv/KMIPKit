@@ -19,10 +19,12 @@ import { inspect } from 'node:util';
 
 import * as constants from './constants.ts';
 import { Encoding, Origin, Status } from './constants.ts';
+import type { Settings } from './core.ts';
 import * as ffi from './ffi.ts';
 import { CONSTANT_PREFIXES, NAMES } from './names.ts';
 import type { Pointer } from './native.ts';
 import { Arena, lib, readNumbers, readSized, readText, readTexts, readValue } from './native.ts';
+import type { Profile } from './profiles.ts';
 import { camel } from './values.ts';
 
 /** Something was asked of an object that cannot do it now. */
@@ -174,6 +176,33 @@ export interface ErrorValues {
   setting: string | null;
 }
 
+/** One thing that is wrong in the file of a vendor or of a profile (`KmipError.problems`). From 1.6.0
+ * on. */
+export interface LoadProblem {
+  /** The line, from 1; 0 when it is about the whole file. */
+  readonly line: number;
+  /** The column, from 1; 0 with no line. */
+  readonly column: number;
+  /** The key it is in: `'tags[0].value'`; null if none. */
+  readonly key: string | null;
+  /** What is wrong. */
+  readonly message: string;
+}
+
+/** How a request was written that the server refused (`KmipError.sent`): what tells whether a setting
+ * of the connection may be why. From 1.6.0 on. */
+export interface SentRequest {
+  /** The operation refused (`Operation`, or the number of a vendor's); null if it is not known. */
+  readonly operation: number | null;
+  /** The encoding of the connection. */
+  readonly encoding: Encoding;
+  /** The settings that wrote the request: the call's, then the connection's, then its profile's. What
+   * none says is the standard's. */
+  readonly settings: Settings;
+  /** The profile of the connection, or null if it has none. */
+  readonly profile: Profile | null;
+}
+
 /** What a `KmipError` has besides its message. */
 export interface KmipErrorFields {
   kind?: Status;
@@ -190,6 +219,8 @@ export interface KmipErrorFields {
   unreadAnswer?: UnreadAnswer | null;
   unreadEncoding?: Encoding | null;
   values?: ErrorValues | null;
+  problems?: readonly LoadProblem[];
+  sent?: SentRequest | null;
   cause?: unknown;
 }
 
@@ -244,6 +275,14 @@ export class KmipError extends Error {
    * object, the versions the server offered, where a profile is wrong... Null if it has none of
    * them. */
   readonly values: ErrorValues | null;
+  /** All that is wrong in the file of a vendor that was refused (`loadVendor`, `validateVendor`), in
+   * the order of the file; of a profile that was, the first thing only. Empty for any other error.
+   * From 1.6.0 on. */
+  readonly problems: readonly LoadProblem[];
+  /** How the request that the server refused was written: its operation, the encoding, the settings
+   * in use and the profile. Null if the server did not refuse it, or if this library did not write
+   * it. From 1.6.0 on. */
+  readonly sent: SentRequest | null;
   /** The start of an answer that arrived whole and could not be read (`InvalidResponse`), if the
    * client was told to keep it (`keepUnreadAnswer`); null otherwise. It can hold secrets. */
   declare readonly unreadAnswer: UnreadAnswer | null;
@@ -275,6 +314,8 @@ export class KmipError extends Error {
     this.isNotInVersion = fields.isNotInVersion ?? false;
     this.closedHere = fields.closedHere ?? false;
     this.values = fields.values ?? null;
+    this.problems = fields.problems ?? [];
+    this.sent = fields.sent ?? null;
     this.unreadEncoding = fields.unreadEncoding ?? null;
     // Not among what `console.log` shows of an error.
     Object.defineProperty(this, 'unreadAnswer', { value: fields.unreadAnswer ?? null });
@@ -466,6 +507,8 @@ const ERROR_FIELDS: ReadonlySet<string> = new Set([
   'isNotInVersion',
   'closedHere',
   'values',
+  'problems',
+  'sent',
   'unreadAnswer',
   'unreadEncoding',
 ]);
@@ -635,6 +678,27 @@ function readValues(handle: Pointer): ErrorValues | null {
   });
 }
 
+/** A copy of all that was wrong in a file. */
+function readProblems(handle: Pointer): LoadProblem[] {
+  return Array.from({ length: lib().kmip_error_problem_count(handle) }, (_, index) => {
+    const c = readSized(ffi.kmip_load_problem, lib().kmip_error_problem_at(handle, index)!);
+    return {
+      line: c.get('line'),
+      column: c.get('column'),
+      key: readText(c.get('key')),
+      message: readText(c.get('message')) ?? '',
+    };
+  });
+}
+
+let readSent: (handle: Pointer) => SentRequest | null = () => null;
+
+/** Says how `KmipError.sent` is read: `profiles.ts`, which cannot be imported here because it needs
+ * this module. @internal */
+export function setReadSent(read: typeof readSent): void {
+  readSent = read;
+}
+
 function readError(status: number, handle: Pointer | null, cause: unknown): KmipError {
   const Class = CLASSES.get(status) ?? InternalError;
   const ofTheServer = OF_THE_SERVER.has(status);
@@ -662,6 +726,8 @@ function readError(status: number, handle: Pointer | null, cause: unknown): Kmip
     isNotInVersion: c.kmip_error_is_not_in_version(handle),
     closedHere: c.kmip_error_closed_here(handle),
     values: readValues(handle),
+    problems: readProblems(handle),
+    sent: readSent(handle),
     unreadEncoding: c.kmip_error_has_unread_answer(handle)
       ? c.kmip_error_unread_encoding(handle)
       : null,

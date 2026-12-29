@@ -187,6 +187,9 @@ and lower case and underscores are read as in any other name: they do not
 matter, unless reading is strict. What is no name of these tables is refused,
 `CKR_OK` too.
 
+A program that asks the library for the name of one by its tag, or for the number
+of a name, gets those of the tables, as for any other enumeration (from 1.6.0 on).
+
 ## Vendor tables
 
 The same command generates one module per directory of `vendors/`, from its

@@ -414,9 +414,18 @@ Names at run time, from the library's tables:
 | `valueName(tag, value)` | The name of a value of the enumeration that the tag holds, or of one bit of its mask; or `null` |
 | `maskDescribe(tag, bits)` | The bits of a mask by name, joined with `' \| '` |
 | `tagInVersion(tag, version)` | Whether that version has the tag |
+| `valueInVersion(tag, value, version)` | The same of a value of the enumeration, or of one bit of the mask. From 1.6.0 on |
+| `tagFromName(name)` | The tag with that name, of the specification (`'Unique Identifier'`) or of JSON and XML (`'UniqueIdentifier'`), as it is written there, or `null`: for a name read from a configuration. From 1.6.0 on |
+| `valueFromName(tag, name)` | The same of a value: `valueFromName(Tag.HASHING_ALGORITHM, 'SHA-256')`, or `'SHA_256'`. From 1.6.0 on |
+| `tagWireName(tag)`, `valueWireName(tag, value)` | The names of `tagName` and `valueName` as JSON and XML have them (`'UniqueIdentifier'`, `'SymmetricKey'`), or `null`. From 1.6.0 on |
+| `allTags()` | Every tag of KMIP 2.0, 2.1 and 3.0, in the order of their numbers. From 1.6.0 on |
+| `valuesOf(tag)` | Every value of the enumeration that the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on |
 | `versionName(version)` | `'2.1'` for `Version.V2_1`; of a version the library does not speak too |
 | `statusName(status)` | The name of a `Status` (`'TIMEOUT'`) |
 | `enumName(table, value)` | The name of a member in any table of this page: `enumName(State, 2)` is `'ACTIVE'` |
+
+A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11
+(`C_Initialize`, `OK`), from 1.6.0 on: a message has their number.
 
 `libraryVersion()`, `abiVersion()`, `opensslVersion()` and `libraryPath()`
 say which library is loaded ([installation](install.md#how-the-library-is-found)).
@@ -528,6 +537,28 @@ encoding (a connection in JSON or XML translates the two), opening it again when
 it was lost, and the trace. A message that may have reached the server is never
 sent again. The [request hook](request-hook.md) is shown it, and lets it go or
 refuses it. `AsyncPool.exchange` does it in a pool.
+
+### The payload as an item
+
+The payload that goes in such a message is made from the typed request, and the one of an answer
+is read as the typed response, both in the version of the message. From 1.6.0 on.
+
+```ts
+import type { Client } from 'kmipkit';
+import { GetRequest, GetResponse, Operation } from 'kmipkit';
+
+async function get(client: Client, id: string): Promise<GetResponse> {
+  const payload = new GetRequest({ uniqueIdentifier: id }).toItem(client.version);
+  const answer = await client.sendOperation(Operation.GET, [...payload]);
+  return GetResponse.fromItem(answer, client.version);
+}
+```
+
+It works for every operation, both ways: a request from its item too, as a transport of the program
+gets one or a [request hook](request-hook.md) sees one, and the item of a response, for a transport that
+answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `InvalidRequest`, and an
+item that is not the payload of that operation an `InvalidArgument`. The rest of the message, its header and its batch
+items, is reached [by its tags](#items).
 
 ## Without a server
 

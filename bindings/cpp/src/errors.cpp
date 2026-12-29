@@ -203,6 +203,30 @@ std::optional<ErrorValues> error_values(const kmip_error* err) {
     return values;
 }
 
+std::vector<LoadProblem> load_problems(const kmip_error* err) {
+    std::vector<LoadProblem> problems(kmip_error_problem_count(err));
+    for (std::size_t i = 0; i < problems.size(); ++i) {
+        const kmip_load_problem& p = *kmip_error_problem_at(err, i);
+        problems[i] = {p.line, p.column, get_text(p.key), get_text(p.message)};
+    }
+    return problems;
+}
+
+std::optional<Sent> sent_of(const kmip_error* err) {
+    const kmip_sent* s = kmip_error_sent(err);
+    if (s == nullptr) {
+        return std::nullopt;
+    }
+    Sent sent{};
+    sent.operation = known<spec::Operation>(s->operation);
+    sent.encoding = static_cast<Encoding>(s->encoding);
+    sent.settings = get_settings(*s->settings);
+    if (s->profile != nullptr) {
+        sent.profile = profile_from_c(s->profile);
+    }
+    return sent;
+}
+
 Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
     Error::Fields fields{};
     fields.kind = static_cast<ErrorKind>(err != nullptr ? kmip_error_status(err) : status);
@@ -237,6 +261,8 @@ Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
         fields.not_in_version = kmip_error_is_not_in_version(err);
         fields.closed_here = kmip_error_closed_here(err);
         fields.values = error_values(err);
+        fields.problems = load_problems(err);
+        fields.sent = sent_of(err);
 
         if (kmip_error_has_unread_answer(err)) {
             fields.unread_encoding = static_cast<Encoding>(kmip_error_unread_encoding(err));

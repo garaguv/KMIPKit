@@ -32,6 +32,20 @@ func (*ActivateRequest) requestOf() Operation {
 	return OperationActivate
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *ActivateRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationActivate, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *ActivateRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationActivate, payload, version, C.sizeof_kmip_activate_request, r.fromC)
+}
+
 func (r *ActivateRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_activate_request)(a.alloc(C.sizeof_kmip_activate_request))
 	c.size = C.sizeof_kmip_activate_request
@@ -66,6 +80,20 @@ func (*ActivateResponse) Op() Operation { return OperationActivate }
 
 func (*ActivateResponse) responseOf() Operation {
 	return OperationActivate
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *ActivateResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationActivate, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *ActivateResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *ActivateResponse) toC(a *arena) unsafe.Pointer {
@@ -127,6 +155,20 @@ func (*AddAttributeRequest) requestOf() Operation {
 	return OperationAddAttribute
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *AddAttributeRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationAddAttribute, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *AddAttributeRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationAddAttribute, payload, version, C.sizeof_kmip_add_attribute_request, r.fromC)
+}
+
 func (r *AddAttributeRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_add_attribute_request)(a.alloc(C.sizeof_kmip_add_attribute_request))
 	c.size = C.sizeof_kmip_add_attribute_request
@@ -163,6 +205,20 @@ func (*AddAttributeResponse) Op() Operation { return OperationAddAttribute }
 
 func (*AddAttributeResponse) responseOf() Operation {
 	return OperationAddAttribute
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *AddAttributeResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationAddAttribute, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *AddAttributeResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *AddAttributeResponse) toC(a *arena) unsafe.Pointer {
@@ -231,6 +287,20 @@ func (*AdjustAttributeRequest) requestOf() Operation {
 	return OperationAdjustAttribute
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *AdjustAttributeRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationAdjustAttribute, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *AdjustAttributeRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationAdjustAttribute, payload, version, C.sizeof_kmip_adjust_attribute_request, r.fromC)
+}
+
 func (r *AdjustAttributeRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_adjust_attribute_request)(a.alloc(C.sizeof_kmip_adjust_attribute_request))
 	c.size = C.sizeof_kmip_adjust_attribute_request
@@ -272,6 +342,20 @@ func (*AdjustAttributeResponse) Op() Operation { return OperationAdjustAttribute
 
 func (*AdjustAttributeResponse) responseOf() Operation {
 	return OperationAdjustAttribute
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *AdjustAttributeResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationAdjustAttribute, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *AdjustAttributeResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *AdjustAttributeResponse) toC(a *arena) unsafe.Pointer {
@@ -329,6 +413,20 @@ func (*ArchiveRequest) requestOf() Operation {
 	return OperationArchive
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *ArchiveRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationArchive, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *ArchiveRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationArchive, payload, version, C.sizeof_kmip_archive_request, r.fromC)
+}
+
 func (r *ArchiveRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_archive_request)(a.alloc(C.sizeof_kmip_archive_request))
 	c.size = C.sizeof_kmip_archive_request
@@ -363,6 +461,20 @@ func (*ArchiveResponse) Op() Operation { return OperationArchive }
 
 func (*ArchiveResponse) responseOf() Operation {
 	return OperationArchive
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *ArchiveResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationArchive, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *ArchiveResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *ArchiveResponse) toC(a *arena) unsafe.Pointer {
@@ -418,6 +530,20 @@ func (*CancelRequest) requestOf() Operation {
 	return OperationCancel
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *CancelRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationCancel, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *CancelRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationCancel, payload, version, C.sizeof_kmip_cancel_request, r.fromC)
+}
+
 func (r *CancelRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_cancel_request)(a.alloc(C.sizeof_kmip_cancel_request))
 	c.size = C.sizeof_kmip_cancel_request
@@ -455,6 +581,20 @@ func (*CancelResponse) Op() Operation { return OperationCancel }
 
 func (*CancelResponse) responseOf() Operation {
 	return OperationCancel
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *CancelResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationCancel, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *CancelResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *CancelResponse) toC(a *arena) unsafe.Pointer {
@@ -532,6 +672,20 @@ func (*CertifyRequest) requestOf() Operation {
 	return OperationCertify
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *CertifyRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationCertify, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *CertifyRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationCertify, payload, version, C.sizeof_kmip_certify_request, r.fromC)
+}
+
 func (r *CertifyRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_certify_request)(a.alloc(C.sizeof_kmip_certify_request))
 	c.size = C.sizeof_kmip_certify_request
@@ -574,6 +728,20 @@ func (*CertifyResponse) Op() Operation { return OperationCertify }
 
 func (*CertifyResponse) responseOf() Operation {
 	return OperationCertify
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *CertifyResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationCertify, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *CertifyResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *CertifyResponse) toC(a *arena) unsafe.Pointer {
@@ -670,6 +838,20 @@ func (r *CheckRequest) GetLeaseTime() uint32 {
 	return *r.LeaseTime
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *CheckRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationCheck, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *CheckRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationCheck, payload, version, C.sizeof_kmip_check_request, r.fromC)
+}
+
 func (r *CheckRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_check_request)(a.alloc(C.sizeof_kmip_check_request))
 	c.size = C.sizeof_kmip_check_request
@@ -755,6 +937,20 @@ func (r *CheckResponse) GetLeaseTime() uint32 {
 	return *r.LeaseTime
 }
 
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *CheckResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationCheck, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *CheckResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
+}
+
 func (r *CheckResponse) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_check_response)(a.alloc(C.sizeof_kmip_check_response))
 	c.size = C.sizeof_kmip_check_response
@@ -822,6 +1018,20 @@ func (*CreateRequest) requestOf() Operation {
 	return OperationCreate
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *CreateRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationCreate, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *CreateRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationCreate, payload, version, C.sizeof_kmip_create_request, r.fromC)
+}
+
 func (r *CreateRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_create_request)(a.alloc(C.sizeof_kmip_create_request))
 	c.size = C.sizeof_kmip_create_request
@@ -863,6 +1073,20 @@ func (*CreateResponse) Op() Operation { return OperationCreate }
 
 func (*CreateResponse) responseOf() Operation {
 	return OperationCreate
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *CreateResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationCreate, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *CreateResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *CreateResponse) toC(a *arena) unsafe.Pointer {
@@ -928,6 +1152,20 @@ func (*CreateCredentialRequest) requestOf() Operation {
 	return OperationCreateCredential
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *CreateCredentialRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationCreateCredential, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *CreateCredentialRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationCreateCredential, payload, version, C.sizeof_kmip_create_credential_request, r.fromC)
+}
+
 func (r *CreateCredentialRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_create_credential_request)(a.alloc(C.sizeof_kmip_create_credential_request))
 	c.size = C.sizeof_kmip_create_credential_request
@@ -967,6 +1205,20 @@ func (*CreateCredentialResponse) Op() Operation { return OperationCreateCredenti
 
 func (*CreateCredentialResponse) responseOf() Operation {
 	return OperationCreateCredential
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *CreateCredentialResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationCreateCredential, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *CreateCredentialResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *CreateCredentialResponse) toC(a *arena) unsafe.Pointer {
@@ -1022,6 +1274,20 @@ func (*CreateGroupRequest) requestOf() Operation {
 	return OperationCreateGroup
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *CreateGroupRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationCreateGroup, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *CreateGroupRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationCreateGroup, payload, version, C.sizeof_kmip_create_group_request, r.fromC)
+}
+
 func (r *CreateGroupRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_create_group_request)(a.alloc(C.sizeof_kmip_create_group_request))
 	c.size = C.sizeof_kmip_create_group_request
@@ -1056,6 +1322,20 @@ func (*CreateGroupResponse) Op() Operation { return OperationCreateGroup }
 
 func (*CreateGroupResponse) responseOf() Operation {
 	return OperationCreateGroup
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *CreateGroupResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationCreateGroup, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *CreateGroupResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *CreateGroupResponse) toC(a *arena) unsafe.Pointer {
@@ -1138,6 +1418,20 @@ func (*CreateKeyPairRequest) requestOf() Operation {
 	return OperationCreateKeyPair
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *CreateKeyPairRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationCreateKeyPair, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *CreateKeyPairRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationCreateKeyPair, payload, version, C.sizeof_kmip_create_key_pair_request, r.fromC)
+}
+
 func (r *CreateKeyPairRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_create_key_pair_request)(a.alloc(C.sizeof_kmip_create_key_pair_request))
 	c.size = C.sizeof_kmip_create_key_pair_request
@@ -1190,6 +1484,20 @@ func (*CreateKeyPairResponse) Op() Operation { return OperationCreateKeyPair }
 
 func (*CreateKeyPairResponse) responseOf() Operation {
 	return OperationCreateKeyPair
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *CreateKeyPairResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationCreateKeyPair, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *CreateKeyPairResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *CreateKeyPairResponse) toC(a *arena) unsafe.Pointer {
@@ -1273,6 +1581,20 @@ func (*CreateSplitKeyRequest) requestOf() Operation {
 	return OperationCreateSplitKey
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *CreateSplitKeyRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationCreateSplitKey, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *CreateSplitKeyRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationCreateSplitKey, payload, version, C.sizeof_kmip_create_split_key_request, r.fromC)
+}
+
 func (r *CreateSplitKeyRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_create_split_key_request)(a.alloc(C.sizeof_kmip_create_split_key_request))
 	c.size = C.sizeof_kmip_create_split_key_request
@@ -1321,6 +1643,20 @@ func (*CreateSplitKeyResponse) Op() Operation { return OperationCreateSplitKey }
 
 func (*CreateSplitKeyResponse) responseOf() Operation {
 	return OperationCreateSplitKey
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *CreateSplitKeyResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationCreateSplitKey, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *CreateSplitKeyResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *CreateSplitKeyResponse) toC(a *arena) unsafe.Pointer {
@@ -1376,6 +1712,20 @@ func (*CreateUserRequest) requestOf() Operation {
 	return OperationCreateUser
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *CreateUserRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationCreateUser, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *CreateUserRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationCreateUser, payload, version, C.sizeof_kmip_create_user_request, r.fromC)
+}
+
 func (r *CreateUserRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_create_user_request)(a.alloc(C.sizeof_kmip_create_user_request))
 	c.size = C.sizeof_kmip_create_user_request
@@ -1410,6 +1760,20 @@ func (*CreateUserResponse) Op() Operation { return OperationCreateUser }
 
 func (*CreateUserResponse) responseOf() Operation {
 	return OperationCreateUser
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *CreateUserResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationCreateUser, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *CreateUserResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *CreateUserResponse) toC(a *arena) unsafe.Pointer {
@@ -1483,6 +1847,20 @@ func (r *DeactivateRequest) GetDeactivationDate() int64 {
 	return *r.DeactivationDate
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *DeactivateRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationDeactivate, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *DeactivateRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationDeactivate, payload, version, C.sizeof_kmip_deactivate_request, r.fromC)
+}
+
 func (r *DeactivateRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_deactivate_request)(a.alloc(C.sizeof_kmip_deactivate_request))
 	c.size = C.sizeof_kmip_deactivate_request
@@ -1521,6 +1899,20 @@ func (*DeactivateResponse) Op() Operation { return OperationDeactivate }
 
 func (*DeactivateResponse) responseOf() Operation {
 	return OperationDeactivate
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *DeactivateResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationDeactivate, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *DeactivateResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *DeactivateResponse) toC(a *arena) unsafe.Pointer {
@@ -1588,6 +1980,20 @@ func (*DecapsulateRequest) requestOf() Operation {
 	return OperationDecapsulate
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *DecapsulateRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationDecapsulate, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *DecapsulateRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationDecapsulate, payload, version, C.sizeof_kmip_decapsulate_request, r.fromC)
+}
+
 func (r *DecapsulateRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_decapsulate_request)(a.alloc(C.sizeof_kmip_decapsulate_request))
 	c.size = C.sizeof_kmip_decapsulate_request
@@ -1630,6 +2036,20 @@ func (*DecapsulateResponse) Op() Operation { return OperationDecapsulate }
 
 func (*DecapsulateResponse) responseOf() Operation {
 	return OperationDecapsulate
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *DecapsulateResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationDecapsulate, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *DecapsulateResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *DecapsulateResponse) toC(a *arena) unsafe.Pointer {
@@ -1743,6 +2163,20 @@ func (r *DecryptRequest) GetFinalIndicator() bool {
 	return *r.FinalIndicator
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *DecryptRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationDecrypt, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *DecryptRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationDecrypt, payload, version, C.sizeof_kmip_decrypt_request, r.fromC)
+}
+
 func (r *DecryptRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_decrypt_request)(a.alloc(C.sizeof_kmip_decrypt_request))
 	c.size = C.sizeof_kmip_decrypt_request
@@ -1805,6 +2239,20 @@ func (*DecryptResponse) Op() Operation { return OperationDecrypt }
 
 func (*DecryptResponse) responseOf() Operation {
 	return OperationDecrypt
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *DecryptResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationDecrypt, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *DecryptResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *DecryptResponse) toC(a *arena) unsafe.Pointer {
@@ -1887,6 +2335,20 @@ func (r *DelegatedLoginRequest) GetRequestCount() int32 {
 	return *r.RequestCount
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *DelegatedLoginRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationDelegatedLogin, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *DelegatedLoginRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationDelegatedLogin, payload, version, C.sizeof_kmip_delegated_login_request, r.fromC)
+}
+
 func (r *DelegatedLoginRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_delegated_login_request)(a.alloc(C.sizeof_kmip_delegated_login_request))
 	c.size = C.sizeof_kmip_delegated_login_request
@@ -1930,6 +2392,20 @@ func (*DelegatedLoginResponse) Op() Operation { return OperationDelegatedLogin }
 
 func (*DelegatedLoginResponse) responseOf() Operation {
 	return OperationDelegatedLogin
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *DelegatedLoginResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationDelegatedLogin, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *DelegatedLoginResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *DelegatedLoginResponse) toC(a *arena) unsafe.Pointer {
@@ -1997,6 +2473,20 @@ func (*DeleteAttributeRequest) requestOf() Operation {
 	return OperationDeleteAttribute
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *DeleteAttributeRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationDeleteAttribute, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *DeleteAttributeRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationDeleteAttribute, payload, version, C.sizeof_kmip_delete_attribute_request, r.fromC)
+}
+
 func (r *DeleteAttributeRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_delete_attribute_request)(a.alloc(C.sizeof_kmip_delete_attribute_request))
 	c.size = C.sizeof_kmip_delete_attribute_request
@@ -2036,6 +2526,20 @@ func (*DeleteAttributeResponse) Op() Operation { return OperationDeleteAttribute
 
 func (*DeleteAttributeResponse) responseOf() Operation {
 	return OperationDeleteAttribute
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *DeleteAttributeResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationDeleteAttribute, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *DeleteAttributeResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *DeleteAttributeResponse) toC(a *arena) unsafe.Pointer {
@@ -2104,6 +2608,20 @@ func (*DeriveKeyRequest) requestOf() Operation {
 	return OperationDeriveKey
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *DeriveKeyRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationDeriveKey, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *DeriveKeyRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationDeriveKey, payload, version, C.sizeof_kmip_derive_key_request, r.fromC)
+}
+
 func (r *DeriveKeyRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_derive_key_request)(a.alloc(C.sizeof_kmip_derive_key_request))
 	c.size = C.sizeof_kmip_derive_key_request
@@ -2147,6 +2665,20 @@ func (*DeriveKeyResponse) Op() Operation { return OperationDeriveKey }
 
 func (*DeriveKeyResponse) responseOf() Operation {
 	return OperationDeriveKey
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *DeriveKeyResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationDeriveKey, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *DeriveKeyResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *DeriveKeyResponse) toC(a *arena) unsafe.Pointer {
@@ -2204,6 +2736,20 @@ func (*DestroyRequest) requestOf() Operation {
 	return OperationDestroy
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *DestroyRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationDestroy, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *DestroyRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationDestroy, payload, version, C.sizeof_kmip_destroy_request, r.fromC)
+}
+
 func (r *DestroyRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_destroy_request)(a.alloc(C.sizeof_kmip_destroy_request))
 	c.size = C.sizeof_kmip_destroy_request
@@ -2238,6 +2784,20 @@ func (*DestroyResponse) Op() Operation { return OperationDestroy }
 
 func (*DestroyResponse) responseOf() Operation {
 	return OperationDestroy
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *DestroyResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationDestroy, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *DestroyResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *DestroyResponse) toC(a *arena) unsafe.Pointer {
@@ -2296,6 +2856,20 @@ func (*DiscoverVersionsRequest) requestOf() Operation {
 	return OperationDiscoverVersions
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *DiscoverVersionsRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationDiscoverVersions, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *DiscoverVersionsRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationDiscoverVersions, payload, version, C.sizeof_kmip_discover_versions_request, r.fromC)
+}
+
 func (r *DiscoverVersionsRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_discover_versions_request)(a.alloc(C.sizeof_kmip_discover_versions_request))
 	c.size = C.sizeof_kmip_discover_versions_request
@@ -2332,6 +2906,20 @@ func (*DiscoverVersionsResponse) Op() Operation { return OperationDiscoverVersio
 
 func (*DiscoverVersionsResponse) responseOf() Operation {
 	return OperationDiscoverVersions
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *DiscoverVersionsResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationDiscoverVersions, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *DiscoverVersionsResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *DiscoverVersionsResponse) toC(a *arena) unsafe.Pointer {
@@ -2397,6 +2985,20 @@ func (*EncapsulateRequest) requestOf() Operation {
 	return OperationEncapsulate
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *EncapsulateRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationEncapsulate, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *EncapsulateRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationEncapsulate, payload, version, C.sizeof_kmip_encapsulate_request, r.fromC)
+}
+
 func (r *EncapsulateRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_encapsulate_request)(a.alloc(C.sizeof_kmip_encapsulate_request))
 	c.size = C.sizeof_kmip_encapsulate_request
@@ -2439,6 +3041,20 @@ func (*EncapsulateResponse) Op() Operation { return OperationEncapsulate }
 
 func (*EncapsulateResponse) responseOf() Operation {
 	return OperationEncapsulate
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *EncapsulateResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationEncapsulate, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *EncapsulateResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *EncapsulateResponse) toC(a *arena) unsafe.Pointer {
@@ -2551,6 +3167,20 @@ func (r *EncryptRequest) GetFinalIndicator() bool {
 	return *r.FinalIndicator
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *EncryptRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationEncrypt, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *EncryptRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationEncrypt, payload, version, C.sizeof_kmip_encrypt_request, r.fromC)
+}
+
 func (r *EncryptRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_encrypt_request)(a.alloc(C.sizeof_kmip_encrypt_request))
 	c.size = C.sizeof_kmip_encrypt_request
@@ -2619,6 +3249,20 @@ func (*EncryptResponse) Op() Operation { return OperationEncrypt }
 
 func (*EncryptResponse) responseOf() Operation {
 	return OperationEncrypt
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *EncryptResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationEncrypt, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *EncryptResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *EncryptResponse) toC(a *arena) unsafe.Pointer {
@@ -2702,6 +3346,20 @@ func (*ExportRequest) requestOf() Operation {
 	return OperationExport
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *ExportRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationExport, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *ExportRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationExport, payload, version, C.sizeof_kmip_export_request, r.fromC)
+}
+
 func (r *ExportRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_export_request)(a.alloc(C.sizeof_kmip_export_request))
 	c.size = C.sizeof_kmip_export_request
@@ -2754,6 +3412,20 @@ func (*ExportResponse) Op() Operation { return OperationExport }
 
 func (*ExportResponse) responseOf() Operation {
 	return OperationExport
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *ExportResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationExport, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *ExportResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *ExportResponse) toC(a *arena) unsafe.Pointer {
@@ -2836,6 +3508,20 @@ func (*GetRequest) requestOf() Operation {
 	return OperationGet
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *GetRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationGet, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *GetRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationGet, payload, version, C.sizeof_kmip_get_request, r.fromC)
+}
+
 func (r *GetRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_get_request)(a.alloc(C.sizeof_kmip_get_request))
 	c.size = C.sizeof_kmip_get_request
@@ -2885,6 +3571,20 @@ func (*GetResponse) Op() Operation { return OperationGet }
 
 func (*GetResponse) responseOf() Operation {
 	return OperationGet
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *GetResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationGet, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *GetResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *GetResponse) toC(a *arena) unsafe.Pointer {
@@ -2947,6 +3647,20 @@ func (*GetAttributeListRequest) requestOf() Operation {
 	return OperationGetAttributeList
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *GetAttributeListRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationGetAttributeList, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *GetAttributeListRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationGetAttributeList, payload, version, C.sizeof_kmip_get_attribute_list_request, r.fromC)
+}
+
 func (r *GetAttributeListRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_get_attribute_list_request)(a.alloc(C.sizeof_kmip_get_attribute_list_request))
 	c.size = C.sizeof_kmip_get_attribute_list_request
@@ -2985,6 +3699,20 @@ func (*GetAttributeListResponse) Op() Operation { return OperationGetAttributeLi
 
 func (*GetAttributeListResponse) responseOf() Operation {
 	return OperationGetAttributeList
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *GetAttributeListResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationGetAttributeList, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *GetAttributeListResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *GetAttributeListResponse) toC(a *arena) unsafe.Pointer {
@@ -3050,6 +3778,20 @@ func (*GetAttributesRequest) requestOf() Operation {
 	return OperationGetAttributes
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *GetAttributesRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationGetAttributes, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *GetAttributesRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationGetAttributes, payload, version, C.sizeof_kmip_get_attributes_request, r.fromC)
+}
+
 func (r *GetAttributesRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_get_attributes_request)(a.alloc(C.sizeof_kmip_get_attributes_request))
 	c.size = C.sizeof_kmip_get_attributes_request
@@ -3090,6 +3832,20 @@ func (*GetAttributesResponse) Op() Operation { return OperationGetAttributes }
 
 func (*GetAttributesResponse) responseOf() Operation {
 	return OperationGetAttributes
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *GetAttributesResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationGetAttributes, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *GetAttributesResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *GetAttributesResponse) toC(a *arena) unsafe.Pointer {
@@ -3146,6 +3902,20 @@ func (*GetConstraintsRequest) requestOf() Operation {
 	return OperationGetConstraints
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *GetConstraintsRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationGetConstraints, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *GetConstraintsRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationGetConstraints, payload, version, C.sizeof_kmip_get_constraints_request, r.fromC)
+}
+
 func (r *GetConstraintsRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_get_constraints_request)(a.alloc(C.sizeof_kmip_get_constraints_request))
 	c.size = C.sizeof_kmip_get_constraints_request
@@ -3180,6 +3950,20 @@ func (*GetConstraintsResponse) Op() Operation { return OperationGetConstraints }
 
 func (*GetConstraintsResponse) responseOf() Operation {
 	return OperationGetConstraints
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *GetConstraintsResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationGetConstraints, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *GetConstraintsResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *GetConstraintsResponse) toC(a *arena) unsafe.Pointer {
@@ -3242,6 +4026,20 @@ func (*GetUsageAllocationRequest) requestOf() Operation {
 	return OperationGetUsageAllocation
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *GetUsageAllocationRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationGetUsageAllocation, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *GetUsageAllocationRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationGetUsageAllocation, payload, version, C.sizeof_kmip_get_usage_allocation_request, r.fromC)
+}
+
 func (r *GetUsageAllocationRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_get_usage_allocation_request)(a.alloc(C.sizeof_kmip_get_usage_allocation_request))
 	c.size = C.sizeof_kmip_get_usage_allocation_request
@@ -3278,6 +4076,20 @@ func (*GetUsageAllocationResponse) Op() Operation { return OperationGetUsageAllo
 
 func (*GetUsageAllocationResponse) responseOf() Operation {
 	return OperationGetUsageAllocation
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *GetUsageAllocationResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationGetUsageAllocation, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *GetUsageAllocationResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *GetUsageAllocationResponse) toC(a *arena) unsafe.Pointer {
@@ -3371,6 +4183,20 @@ func (r *HashRequest) GetFinalIndicator() bool {
 	return *r.FinalIndicator
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *HashRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationHash, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *HashRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationHash, payload, version, C.sizeof_kmip_hash_request, r.fromC)
+}
+
 func (r *HashRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_hash_request)(a.alloc(C.sizeof_kmip_hash_request))
 	c.size = C.sizeof_kmip_hash_request
@@ -3420,6 +4246,20 @@ func (*HashResponse) Op() Operation { return OperationHash }
 
 func (*HashResponse) responseOf() Operation {
 	return OperationHash
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *HashResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationHash, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *HashResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *HashResponse) toC(a *arena) unsafe.Pointer {
@@ -3507,6 +4347,20 @@ func (r *ImportRequest) GetReplaceExisting() bool {
 	return *r.ReplaceExisting
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *ImportRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationImport, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *ImportRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationImport, payload, version, C.sizeof_kmip_import_request, r.fromC)
+}
+
 func (r *ImportRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_import_request)(a.alloc(C.sizeof_kmip_import_request))
 	c.size = C.sizeof_kmip_import_request
@@ -3552,6 +4406,20 @@ func (*ImportResponse) Op() Operation { return OperationImport }
 
 func (*ImportResponse) responseOf() Operation {
 	return OperationImport
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *ImportResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationImport, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *ImportResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *ImportResponse) toC(a *arena) unsafe.Pointer {
@@ -3610,6 +4478,20 @@ func (*InteropRequest) requestOf() Operation {
 	return OperationInterop
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *InteropRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationInterop, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *InteropRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationInterop, payload, version, C.sizeof_kmip_interop_request, r.fromC)
+}
+
 func (r *InteropRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_interop_request)(a.alloc(C.sizeof_kmip_interop_request))
 	c.size = C.sizeof_kmip_interop_request
@@ -3643,6 +4525,20 @@ func (*InteropResponse) Op() Operation { return OperationInterop }
 
 func (*InteropResponse) responseOf() Operation {
 	return OperationInterop
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *InteropResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationInterop, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *InteropResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *InteropResponse) toC(a *arena) unsafe.Pointer {
@@ -3712,6 +4608,20 @@ func (*JoinSplitKeyRequest) requestOf() Operation {
 	return OperationJoinSplitKey
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *JoinSplitKeyRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationJoinSplitKey, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *JoinSplitKeyRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationJoinSplitKey, payload, version, C.sizeof_kmip_join_split_key_request, r.fromC)
+}
+
 func (r *JoinSplitKeyRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_join_split_key_request)(a.alloc(C.sizeof_kmip_join_split_key_request))
 	c.size = C.sizeof_kmip_join_split_key_request
@@ -3754,6 +4664,20 @@ func (*JoinSplitKeyResponse) Op() Operation { return OperationJoinSplitKey }
 
 func (*JoinSplitKeyResponse) responseOf() Operation {
 	return OperationJoinSplitKey
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *JoinSplitKeyResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationJoinSplitKey, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *JoinSplitKeyResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *JoinSplitKeyResponse) toC(a *arena) unsafe.Pointer {
@@ -3869,6 +4793,20 @@ func (r *LocateRequest) GetObjectClassMask() ObjectClassMask {
 	return *r.ObjectClassMask
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *LocateRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationLocate, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *LocateRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationLocate, payload, version, C.sizeof_kmip_locate_request, r.fromC)
+}
+
 func (r *LocateRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_locate_request)(a.alloc(C.sizeof_kmip_locate_request))
 	c.size = C.sizeof_kmip_locate_request
@@ -3929,6 +4867,20 @@ func (r *LocateResponse) GetLocatedItems() int32 {
 	return *r.LocatedItems
 }
 
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *LocateResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationLocate, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *LocateResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
+}
+
 func (r *LocateResponse) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_locate_response)(a.alloc(C.sizeof_kmip_locate_response))
 	c.size = C.sizeof_kmip_locate_response
@@ -3984,6 +4936,20 @@ func (*LogRequest) requestOf() Operation {
 	return OperationLog
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *LogRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationLog, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *LogRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationLog, payload, version, C.sizeof_kmip_log_request, r.fromC)
+}
+
 func (r *LogRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_log_request)(a.alloc(C.sizeof_kmip_log_request))
 	c.size = C.sizeof_kmip_log_request
@@ -4015,6 +4981,20 @@ func (*LogResponse) Op() Operation { return OperationLog }
 
 func (*LogResponse) responseOf() Operation {
 	return OperationLog
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *LogResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationLog, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *LogResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *LogResponse) toC(a *arena) unsafe.Pointer {
@@ -4086,6 +5066,20 @@ func (r *LoginRequest) GetRequestCount() int32 {
 	return *r.RequestCount
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *LoginRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationLogin, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *LoginRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationLogin, payload, version, C.sizeof_kmip_login_request, r.fromC)
+}
+
 func (r *LoginRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_login_request)(a.alloc(C.sizeof_kmip_login_request))
 	c.size = C.sizeof_kmip_login_request
@@ -4126,6 +5120,20 @@ func (*LoginResponse) Op() Operation { return OperationLogin }
 
 func (*LoginResponse) responseOf() Operation {
 	return OperationLogin
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *LoginResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationLogin, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *LoginResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *LoginResponse) toC(a *arena) unsafe.Pointer {
@@ -4183,6 +5191,20 @@ func (*LogoutRequest) requestOf() Operation {
 	return OperationLogout
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *LogoutRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationLogout, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *LogoutRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationLogout, payload, version, C.sizeof_kmip_logout_request, r.fromC)
+}
+
 func (r *LogoutRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_logout_request)(a.alloc(C.sizeof_kmip_logout_request))
 	c.size = C.sizeof_kmip_logout_request
@@ -4214,6 +5236,20 @@ func (*LogoutResponse) Op() Operation { return OperationLogout }
 
 func (*LogoutResponse) responseOf() Operation {
 	return OperationLogout
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *LogoutResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationLogout, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *LogoutResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *LogoutResponse) toC(a *arena) unsafe.Pointer {
@@ -4311,6 +5347,20 @@ func (r *MACRequest) GetFinalIndicator() bool {
 	return *r.FinalIndicator
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *MACRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationMAC, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *MACRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationMAC, payload, version, C.sizeof_kmip_mac_request, r.fromC)
+}
+
 func (r *MACRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_mac_request)(a.alloc(C.sizeof_kmip_mac_request))
 	c.size = C.sizeof_kmip_mac_request
@@ -4367,6 +5417,20 @@ func (*MACResponse) Op() Operation { return OperationMAC }
 
 func (*MACResponse) responseOf() Operation {
 	return OperationMAC
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *MACResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationMAC, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *MACResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *MACResponse) toC(a *arena) unsafe.Pointer {
@@ -4474,6 +5538,20 @@ func (r *MACVerifyRequest) GetFinalIndicator() bool {
 	return *r.FinalIndicator
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *MACVerifyRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationMACVerify, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *MACVerifyRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationMACVerify, payload, version, C.sizeof_kmip_mac_verify_request, r.fromC)
+}
+
 func (r *MACVerifyRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_mac_verify_request)(a.alloc(C.sizeof_kmip_mac_verify_request))
 	c.size = C.sizeof_kmip_mac_verify_request
@@ -4532,6 +5610,20 @@ func (*MACVerifyResponse) Op() Operation { return OperationMACVerify }
 
 func (*MACVerifyResponse) responseOf() Operation {
 	return OperationMACVerify
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *MACVerifyResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationMACVerify, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *MACVerifyResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *MACVerifyResponse) toC(a *arena) unsafe.Pointer {
@@ -4602,6 +5694,20 @@ func (*ModifyAttributeRequest) requestOf() Operation {
 	return OperationModifyAttribute
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *ModifyAttributeRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationModifyAttribute, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *ModifyAttributeRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationModifyAttribute, payload, version, C.sizeof_kmip_modify_attribute_request, r.fromC)
+}
+
 func (r *ModifyAttributeRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_modify_attribute_request)(a.alloc(C.sizeof_kmip_modify_attribute_request))
 	c.size = C.sizeof_kmip_modify_attribute_request
@@ -4641,6 +5747,20 @@ func (*ModifyAttributeResponse) Op() Operation { return OperationModifyAttribute
 
 func (*ModifyAttributeResponse) responseOf() Operation {
 	return OperationModifyAttribute
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *ModifyAttributeResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationModifyAttribute, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *ModifyAttributeResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *ModifyAttributeResponse) toC(a *arena) unsafe.Pointer {
@@ -4705,6 +5825,20 @@ func (*NotifyRequest) requestOf() Operation {
 	return OperationNotify
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *NotifyRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationNotify, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *NotifyRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationNotify, payload, version, C.sizeof_kmip_notify_request, r.fromC)
+}
+
 func (r *NotifyRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_notify_request)(a.alloc(C.sizeof_kmip_notify_request))
 	c.size = C.sizeof_kmip_notify_request
@@ -4741,6 +5875,20 @@ func (*NotifyResponse) Op() Operation { return OperationNotify }
 
 func (*NotifyResponse) responseOf() Operation {
 	return OperationNotify
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *NotifyResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationNotify, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *NotifyResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *NotifyResponse) toC(a *arena) unsafe.Pointer {
@@ -4794,6 +5942,20 @@ func (*ObliterateRequest) requestOf() Operation {
 	return OperationObliterate
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *ObliterateRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationObliterate, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *ObliterateRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationObliterate, payload, version, C.sizeof_kmip_obliterate_request, r.fromC)
+}
+
 func (r *ObliterateRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_obliterate_request)(a.alloc(C.sizeof_kmip_obliterate_request))
 	c.size = C.sizeof_kmip_obliterate_request
@@ -4825,6 +5987,20 @@ func (*ObliterateResponse) Op() Operation { return OperationObliterate }
 
 func (*ObliterateResponse) responseOf() Operation {
 	return OperationObliterate
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *ObliterateResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationObliterate, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *ObliterateResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *ObliterateResponse) toC(a *arena) unsafe.Pointer {
@@ -4880,6 +6056,20 @@ func (*ObtainLeaseRequest) requestOf() Operation {
 	return OperationObtainLease
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *ObtainLeaseRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationObtainLease, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *ObtainLeaseRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationObtainLease, payload, version, C.sizeof_kmip_obtain_lease_request, r.fromC)
+}
+
 func (r *ObtainLeaseRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_obtain_lease_request)(a.alloc(C.sizeof_kmip_obtain_lease_request))
 	c.size = C.sizeof_kmip_obtain_lease_request
@@ -4922,6 +6112,20 @@ func (*ObtainLeaseResponse) Op() Operation { return OperationObtainLease }
 
 func (*ObtainLeaseResponse) responseOf() Operation {
 	return OperationObtainLease
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *ObtainLeaseResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationObtainLease, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *ObtainLeaseResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *ObtainLeaseResponse) toC(a *arena) unsafe.Pointer {
@@ -4979,6 +6183,20 @@ func (*PingRequest) requestOf() Operation {
 	return OperationPing
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *PingRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationPing, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *PingRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationPing, payload, version, C.sizeof_kmip_ping_request, r.fromC)
+}
+
 func (r *PingRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_ping_request)(a.alloc(C.sizeof_kmip_ping_request))
 	c.size = C.sizeof_kmip_ping_request
@@ -5009,6 +6227,20 @@ func (*PingResponse) Op() Operation { return OperationPing }
 
 func (*PingResponse) responseOf() Operation {
 	return OperationPing
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *PingResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationPing, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *PingResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *PingResponse) toC(a *arena) unsafe.Pointer {
@@ -5086,6 +6318,20 @@ func (r *PKCS11Request) GetInterface() string {
 	return *r.Interface
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *PKCS11Request) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationPKCS11, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *PKCS11Request) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationPKCS11, payload, version, C.sizeof_kmip_pkcs11_request, r.fromC)
+}
+
 func (r *PKCS11Request) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_pkcs11_request)(a.alloc(C.sizeof_kmip_pkcs11_request))
 	c.size = C.sizeof_kmip_pkcs11_request
@@ -5155,6 +6401,20 @@ func (r *PKCS11Response) GetInterface() string {
 	return *r.Interface
 }
 
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *PKCS11Response) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationPKCS11, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *PKCS11Response) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
+}
+
 func (r *PKCS11Response) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_pkcs11_response)(a.alloc(C.sizeof_kmip_pkcs11_response))
 	c.size = C.sizeof_kmip_pkcs11_response
@@ -5217,6 +6477,20 @@ func (*PollRequest) requestOf() Operation {
 	return OperationPoll
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *PollRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationPoll, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *PollRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationPoll, payload, version, C.sizeof_kmip_poll_request, r.fromC)
+}
+
 func (r *PollRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_poll_request)(a.alloc(C.sizeof_kmip_poll_request))
 	c.size = C.sizeof_kmip_poll_request
@@ -5252,6 +6526,20 @@ func (*PollResponse) Op() Operation { return OperationPoll }
 
 func (*PollResponse) responseOf() Operation {
 	return OperationPoll
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *PollResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationPoll, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *PollResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *PollResponse) toC(a *arena) unsafe.Pointer {
@@ -5308,6 +6596,20 @@ func (*ProcessRequest) requestOf() Operation {
 	return OperationProcess
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *ProcessRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationProcess, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *ProcessRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationProcess, payload, version, C.sizeof_kmip_process_request, r.fromC)
+}
+
 func (r *ProcessRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_process_request)(a.alloc(C.sizeof_kmip_process_request))
 	c.size = C.sizeof_kmip_process_request
@@ -5343,6 +6645,20 @@ func (*ProcessResponse) Op() Operation { return OperationProcess }
 
 func (*ProcessResponse) responseOf() Operation {
 	return OperationProcess
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *ProcessResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationProcess, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *ProcessResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *ProcessResponse) toC(a *arena) unsafe.Pointer {
@@ -5414,6 +6730,20 @@ func (*PutRequest) requestOf() Operation {
 	return OperationPut
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *PutRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationPut, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *PutRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationPut, payload, version, C.sizeof_kmip_put_request, r.fromC)
+}
+
 func (r *PutRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_put_request)(a.alloc(C.sizeof_kmip_put_request))
 	c.size = C.sizeof_kmip_put_request
@@ -5454,6 +6784,20 @@ func (*PutResponse) Op() Operation { return OperationPut }
 
 func (*PutResponse) responseOf() Operation {
 	return OperationPut
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *PutResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationPut, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *PutResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *PutResponse) toC(a *arena) unsafe.Pointer {
@@ -5509,6 +6853,20 @@ func (*QueryRequest) Op() Operation { return OperationQuery }
 
 func (*QueryRequest) requestOf() Operation {
 	return OperationQuery
+}
+
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *QueryRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationQuery, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *QueryRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationQuery, payload, version, C.sizeof_kmip_query_request, r.fromC)
 }
 
 func (r *QueryRequest) toC(a *arena) unsafe.Pointer {
@@ -5612,6 +6970,20 @@ func (r *QueryResponse) GetVendorIdentification() string {
 	return *r.VendorIdentification
 }
 
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *QueryResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationQuery, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *QueryResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
+}
+
 func (r *QueryResponse) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_query_response)(a.alloc(C.sizeof_kmip_query_response))
 	c.size = C.sizeof_kmip_query_response
@@ -5706,6 +7078,20 @@ func (*QueryAsynchronousRequestsRequest) requestOf() Operation {
 	return OperationQueryAsynchronousRequests
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *QueryAsynchronousRequestsRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationQueryAsynchronousRequests, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *QueryAsynchronousRequestsRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationQueryAsynchronousRequests, payload, version, C.sizeof_kmip_query_asynchronous_requests_request, r.fromC)
+}
+
 func (r *QueryAsynchronousRequestsRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_query_asynchronous_requests_request)(a.alloc(C.sizeof_kmip_query_asynchronous_requests_request))
 	c.size = C.sizeof_kmip_query_asynchronous_requests_request
@@ -5744,6 +7130,20 @@ func (*QueryAsynchronousRequestsResponse) Op() Operation { return OperationQuery
 
 func (*QueryAsynchronousRequestsResponse) responseOf() Operation {
 	return OperationQueryAsynchronousRequests
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *QueryAsynchronousRequestsResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationQueryAsynchronousRequests, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *QueryAsynchronousRequestsResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *QueryAsynchronousRequestsResponse) toC(a *arena) unsafe.Pointer {
@@ -5839,6 +7239,20 @@ func (r *ReCertifyRequest) GetOffset() uint32 {
 	return *r.Offset
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *ReCertifyRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationReCertify, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *ReCertifyRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationReCertify, payload, version, C.sizeof_kmip_re_certify_request, r.fromC)
+}
+
 func (r *ReCertifyRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_re_certify_request)(a.alloc(C.sizeof_kmip_re_certify_request))
 	c.size = C.sizeof_kmip_re_certify_request
@@ -5885,6 +7299,20 @@ func (*ReCertifyResponse) Op() Operation { return OperationReCertify }
 
 func (*ReCertifyResponse) responseOf() Operation {
 	return OperationReCertify
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *ReCertifyResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationReCertify, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *ReCertifyResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *ReCertifyResponse) toC(a *arena) unsafe.Pointer {
@@ -5965,6 +7393,20 @@ func (r *ReKeyRequest) GetOffset() uint32 {
 	return *r.Offset
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *ReKeyRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationReKey, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *ReKeyRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationReKey, payload, version, C.sizeof_kmip_re_key_request, r.fromC)
+}
+
 func (r *ReKeyRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_re_key_request)(a.alloc(C.sizeof_kmip_re_key_request))
 	c.size = C.sizeof_kmip_re_key_request
@@ -6005,6 +7447,20 @@ func (*ReKeyResponse) Op() Operation { return OperationReKey }
 
 func (*ReKeyResponse) responseOf() Operation {
 	return OperationReKey
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *ReKeyResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationReKey, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *ReKeyResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *ReKeyResponse) toC(a *arena) unsafe.Pointer {
@@ -6101,6 +7557,20 @@ func (r *ReKeyKeyPairRequest) GetOffset() uint32 {
 	return *r.Offset
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *ReKeyKeyPairRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationReKeyKeyPair, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *ReKeyKeyPairRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationReKeyKeyPair, payload, version, C.sizeof_kmip_re_key_key_pair_request, r.fromC)
+}
+
 func (r *ReKeyKeyPairRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_re_key_key_pair_request)(a.alloc(C.sizeof_kmip_re_key_key_pair_request))
 	c.size = C.sizeof_kmip_re_key_key_pair_request
@@ -6154,6 +7624,20 @@ func (*ReKeyKeyPairResponse) Op() Operation { return OperationReKeyKeyPair }
 
 func (*ReKeyKeyPairResponse) responseOf() Operation {
 	return OperationReKeyKeyPair
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *ReKeyKeyPairResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationReKeyKeyPair, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *ReKeyKeyPairResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *ReKeyKeyPairResponse) toC(a *arena) unsafe.Pointer {
@@ -6216,6 +7700,20 @@ func (*ReProvisionRequest) requestOf() Operation {
 	return OperationReProvision
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *ReProvisionRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationReProvision, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *ReProvisionRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationReProvision, payload, version, C.sizeof_kmip_re_provision_request, r.fromC)
+}
+
 func (r *ReProvisionRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_re_provision_request)(a.alloc(C.sizeof_kmip_re_provision_request))
 	c.size = C.sizeof_kmip_re_provision_request
@@ -6254,6 +7752,20 @@ func (*ReProvisionResponse) Op() Operation { return OperationReProvision }
 
 func (*ReProvisionResponse) responseOf() Operation {
 	return OperationReProvision
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *ReProvisionResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationReProvision, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *ReProvisionResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *ReProvisionResponse) toC(a *arena) unsafe.Pointer {
@@ -6311,6 +7823,20 @@ func (*RecoverRequest) requestOf() Operation {
 	return OperationRecover
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *RecoverRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationRecover, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *RecoverRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationRecover, payload, version, C.sizeof_kmip_recover_request, r.fromC)
+}
+
 func (r *RecoverRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_recover_request)(a.alloc(C.sizeof_kmip_recover_request))
 	c.size = C.sizeof_kmip_recover_request
@@ -6345,6 +7871,20 @@ func (*RecoverResponse) Op() Operation { return OperationRecover }
 
 func (*RecoverResponse) responseOf() Operation {
 	return OperationRecover
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *RecoverResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationRecover, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *RecoverResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *RecoverResponse) toC(a *arena) unsafe.Pointer {
@@ -6412,6 +7952,20 @@ func (*RegisterRequest) requestOf() Operation {
 	return OperationRegister
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *RegisterRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationRegister, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *RegisterRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationRegister, payload, version, C.sizeof_kmip_register_request, r.fromC)
+}
+
 func (r *RegisterRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_register_request)(a.alloc(C.sizeof_kmip_register_request))
 	c.size = C.sizeof_kmip_register_request
@@ -6453,6 +8007,20 @@ func (*RegisterResponse) Op() Operation { return OperationRegister }
 
 func (*RegisterResponse) responseOf() Operation {
 	return OperationRegister
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *RegisterResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationRegister, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *RegisterResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *RegisterResponse) toC(a *arena) unsafe.Pointer {
@@ -6529,6 +8097,20 @@ func (r *RevokeRequest) GetCompromiseOccurrenceDate() int64 {
 	return *r.CompromiseOccurrenceDate
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *RevokeRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationRevoke, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *RevokeRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationRevoke, payload, version, C.sizeof_kmip_revoke_request, r.fromC)
+}
+
 func (r *RevokeRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_revoke_request)(a.alloc(C.sizeof_kmip_revoke_request))
 	c.size = C.sizeof_kmip_revoke_request
@@ -6567,6 +8149,20 @@ func (*RevokeResponse) Op() Operation { return OperationRevoke }
 
 func (*RevokeResponse) responseOf() Operation {
 	return OperationRevoke
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *RevokeResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationRevoke, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *RevokeResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *RevokeResponse) toC(a *arena) unsafe.Pointer {
@@ -6622,6 +8218,20 @@ func (*RNGRetrieveRequest) requestOf() Operation {
 	return OperationRNGRetrieve
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *RNGRetrieveRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationRNGRetrieve, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *RNGRetrieveRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationRNGRetrieve, payload, version, C.sizeof_kmip_rng_retrieve_request, r.fromC)
+}
+
 func (r *RNGRetrieveRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_rng_retrieve_request)(a.alloc(C.sizeof_kmip_rng_retrieve_request))
 	c.size = C.sizeof_kmip_rng_retrieve_request
@@ -6656,6 +8266,20 @@ func (*RNGRetrieveResponse) Op() Operation { return OperationRNGRetrieve }
 
 func (*RNGRetrieveResponse) responseOf() Operation {
 	return OperationRNGRetrieve
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *RNGRetrieveResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationRNGRetrieve, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *RNGRetrieveResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *RNGRetrieveResponse) toC(a *arena) unsafe.Pointer {
@@ -6712,6 +8336,20 @@ func (*RNGSeedRequest) requestOf() Operation {
 	return OperationRNGSeed
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *RNGSeedRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationRNGSeed, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *RNGSeedRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationRNGSeed, payload, version, C.sizeof_kmip_rng_seed_request, r.fromC)
+}
+
 func (r *RNGSeedRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_rng_seed_request)(a.alloc(C.sizeof_kmip_rng_seed_request))
 	c.size = C.sizeof_kmip_rng_seed_request
@@ -6746,6 +8384,20 @@ func (*RNGSeedResponse) Op() Operation { return OperationRNGSeed }
 
 func (*RNGSeedResponse) responseOf() Operation {
 	return OperationRNGSeed
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *RNGSeedResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationRNGSeed, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *RNGSeedResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *RNGSeedResponse) toC(a *arena) unsafe.Pointer {
@@ -6807,6 +8459,20 @@ func (*SetAttributeRequest) requestOf() Operation {
 	return OperationSetAttribute
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *SetAttributeRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationSetAttribute, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *SetAttributeRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationSetAttribute, payload, version, C.sizeof_kmip_set_attribute_request, r.fromC)
+}
+
 func (r *SetAttributeRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_set_attribute_request)(a.alloc(C.sizeof_kmip_set_attribute_request))
 	c.size = C.sizeof_kmip_set_attribute_request
@@ -6843,6 +8509,20 @@ func (*SetAttributeResponse) Op() Operation { return OperationSetAttribute }
 
 func (*SetAttributeResponse) responseOf() Operation {
 	return OperationSetAttribute
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *SetAttributeResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationSetAttribute, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *SetAttributeResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *SetAttributeResponse) toC(a *arena) unsafe.Pointer {
@@ -6899,6 +8579,20 @@ func (*SetConstraintsRequest) requestOf() Operation {
 	return OperationSetConstraints
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *SetConstraintsRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationSetConstraints, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *SetConstraintsRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationSetConstraints, payload, version, C.sizeof_kmip_set_constraints_request, r.fromC)
+}
+
 func (r *SetConstraintsRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_set_constraints_request)(a.alloc(C.sizeof_kmip_set_constraints_request))
 	c.size = C.sizeof_kmip_set_constraints_request
@@ -6930,6 +8624,20 @@ func (*SetConstraintsResponse) Op() Operation { return OperationSetConstraints }
 
 func (*SetConstraintsResponse) responseOf() Operation {
 	return OperationSetConstraints
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *SetConstraintsResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationSetConstraints, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *SetConstraintsResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *SetConstraintsResponse) toC(a *arena) unsafe.Pointer {
@@ -6985,6 +8693,20 @@ func (*SetDefaultsRequest) requestOf() Operation {
 	return OperationSetDefaults
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *SetDefaultsRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationSetDefaults, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *SetDefaultsRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationSetDefaults, payload, version, C.sizeof_kmip_set_defaults_request, r.fromC)
+}
+
 func (r *SetDefaultsRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_set_defaults_request)(a.alloc(C.sizeof_kmip_set_defaults_request))
 	c.size = C.sizeof_kmip_set_defaults_request
@@ -7016,6 +8738,20 @@ func (*SetDefaultsResponse) Op() Operation { return OperationSetDefaults }
 
 func (*SetDefaultsResponse) responseOf() Operation {
 	return OperationSetDefaults
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *SetDefaultsResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationSetDefaults, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *SetDefaultsResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *SetDefaultsResponse) toC(a *arena) unsafe.Pointer {
@@ -7069,6 +8805,20 @@ func (*SetEndpointRoleRequest) requestOf() Operation {
 	return OperationSetEndpointRole
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *SetEndpointRoleRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationSetEndpointRole, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *SetEndpointRoleRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationSetEndpointRole, payload, version, C.sizeof_kmip_set_endpoint_role_request, r.fromC)
+}
+
 func (r *SetEndpointRoleRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_set_endpoint_role_request)(a.alloc(C.sizeof_kmip_set_endpoint_role_request))
 	c.size = C.sizeof_kmip_set_endpoint_role_request
@@ -7103,6 +8853,20 @@ func (*SetEndpointRoleResponse) Op() Operation { return OperationSetEndpointRole
 
 func (*SetEndpointRoleResponse) responseOf() Operation {
 	return OperationSetEndpointRole
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *SetEndpointRoleResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationSetEndpointRole, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *SetEndpointRoleResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *SetEndpointRoleResponse) toC(a *arena) unsafe.Pointer {
@@ -7206,6 +8970,20 @@ func (r *SignRequest) GetFinalIndicator() bool {
 	return *r.FinalIndicator
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *SignRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationSign, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *SignRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationSign, payload, version, C.sizeof_kmip_sign_request, r.fromC)
+}
+
 func (r *SignRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_sign_request)(a.alloc(C.sizeof_kmip_sign_request))
 	c.size = C.sizeof_kmip_sign_request
@@ -7264,6 +9042,20 @@ func (*SignResponse) Op() Operation { return OperationSign }
 
 func (*SignResponse) responseOf() Operation {
 	return OperationSign
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *SignResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationSign, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *SignResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *SignResponse) toC(a *arena) unsafe.Pointer {
@@ -7375,6 +9167,20 @@ func (r *SignatureVerifyRequest) GetFinalIndicator() bool {
 	return *r.FinalIndicator
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *SignatureVerifyRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationSignatureVerify, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *SignatureVerifyRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationSignatureVerify, payload, version, C.sizeof_kmip_signature_verify_request, r.fromC)
+}
+
 func (r *SignatureVerifyRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_signature_verify_request)(a.alloc(C.sizeof_kmip_signature_verify_request))
 	c.size = C.sizeof_kmip_signature_verify_request
@@ -7440,6 +9246,20 @@ func (*SignatureVerifyResponse) Op() Operation { return OperationSignatureVerify
 
 func (*SignatureVerifyResponse) responseOf() Operation {
 	return OperationSignatureVerify
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *SignatureVerifyResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationSignatureVerify, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *SignatureVerifyResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *SignatureVerifyResponse) toC(a *arena) unsafe.Pointer {
@@ -7520,6 +9340,20 @@ func (r *ValidateRequest) GetValidityDate() int64 {
 	return *r.ValidityDate
 }
 
+// ToItem is the payload of the request as an item (*Request Payload*), as the
+// version writes it. It fails with StatusInvalidRequest if that version
+// cannot say it. From 1.6.0 on.
+func (r *ValidateRequest) ToItem(version Version) (*Item, error) {
+	return requestToItem(OperationValidate, version, r.toC)
+}
+
+// FromItem reads the request from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the request is then as it was. From 1.6.0 on.
+func (r *ValidateRequest) FromItem(payload *Item, version Version) error {
+	return requestFromItem(OperationValidate, payload, version, C.sizeof_kmip_validate_request, r.fromC)
+}
+
 func (r *ValidateRequest) toC(a *arena) unsafe.Pointer {
 	c := (*C.kmip_validate_request)(a.alloc(C.sizeof_kmip_validate_request))
 	c.size = C.sizeof_kmip_validate_request
@@ -7558,6 +9392,20 @@ func (*ValidateResponse) Op() Operation { return OperationValidate }
 
 func (*ValidateResponse) responseOf() Operation {
 	return OperationValidate
+}
+
+// ToItem is the payload of the response as an item (*Response Payload*), as the
+// version writes it. It fails with StatusInvalidArgument if that version
+// cannot say it. From 1.6.0 on.
+func (r *ValidateResponse) ToItem(version Version) (*Item, error) {
+	return responseToItem(OperationValidate, version, r.toC)
+}
+
+// FromItem reads the response from its payload, an item of the version. It fails
+// with StatusInvalidArgument if it is not the payload of that operation in that
+// version, and the response is then as it was. From 1.6.0 on.
+func (r *ValidateResponse) FromItem(payload *Item, version Version) error {
+	return responseFromItem(r, payload, version)
 }
 
 func (r *ValidateResponse) toC(a *arena) unsafe.Pointer {

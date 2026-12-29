@@ -557,6 +557,43 @@ typedef uint32_t kmip_status;
 #define KMIP_ORIGIN_SERVER 2u
 
 /**
+ * One thing that is wrong in the file of a profile or of a vendor
+ * (`kmip_error_problem_at`). The library makes it, and it belongs to the
+ * error; a later release may add fields at its end.
+ */
+typedef struct kmip_load_problem {
+    /**
+     * `sizeof(kmip_load_problem)` of the library that made it: a field that
+     * does not fit in it is not there.
+     */
+    size_t size;
+    /**
+     * The line, from 1; 0 when it is about the whole file.
+     */
+    size_t line;
+    /**
+     * The column, from 1; 0 with no line.
+     */
+    size_t column;
+    /**
+     * The key it is in (`"tags.rows[2].value"`), or null.
+     */
+    const char *key;
+    /**
+     * What is wrong.
+     */
+    const char *message;
+} kmip_load_problem;
+
+/** A `kmip_load_problem` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_LOAD_PROBLEM_INIT \
+    ([] { kmip_load_problem value = kmip_load_problem(); value.size = sizeof(kmip_load_problem); return value; }())
+#else
+#define KMIP_LOAD_PROBLEM_INIT { .size = sizeof(kmip_load_problem) }
+#endif
+
+/**
  * What an error knows as values, apart from its text: null, empty or 0
  * where the failure has no such detail. The library makes it, and it
  * belongs to the error; a later release may add fields at its end.
@@ -914,6 +951,20 @@ const char *kmip_error_unread_answer_text(const kmip_error *error);
  * profile is wrong... Null if it has none of them. It belongs to the error.
  */
 const kmip_error_values *kmip_error_get_values(const kmip_error *error);
+
+/**
+ * How many things are wrong in the file of a profile or of a vendor that was
+ * refused; 0 for any other error. Only the file of a vendor says more than
+ * one, all of them. From 1.6.0 on.
+ */
+size_t kmip_error_problem_count(const kmip_error *error);
+
+/**
+ * The problem at `index` (from 0 to `kmip_error_problem_count() - 1`), in the
+ * order of the file, or null beyond. The first is the one of
+ * `kmip_error_get_values` too. It belongs to the error. From 1.6.0 on.
+ */
+const kmip_load_problem *kmip_error_problem_at(const kmip_error *error, size_t index);
 
 /**
  * A copy of an error, to keep one that is only lent (the one a completion
@@ -1577,10 +1628,83 @@ char *kmip_mask_describe(uint32_t tag, uint32_t bits);
 const char *kmip_tag_name(uint32_t tag);
 
 /**
+ * The name of a tag in JSON and XML (`"UniqueIdentifier"`), or null if the
+ * standard does not define it. From 1.6.0 on.
+ */
+const char *kmip_tag_wire_name(uint32_t tag);
+
+/**
+ * How many tags the library knows: those of KMIP 2.0, 2.1 and 3.0. From
+ * 1.6.0 on.
+ */
+size_t kmip_tag_count(void);
+
+/**
+ * The tag at `index` (from 0 to `kmip_tag_count() - 1`), in the order of
+ * their numbers, or 0 beyond. `kmip_tag_in_version` says which versions have
+ * it. From 1.6.0 on.
+ */
+uint32_t kmip_tag_at(size_t index);
+
+/**
  * Whether the specification of `version` (`KMIP_VERSION_*`) defines the
  * tag. False if either is not one.
  */
 bool kmip_tag_in_version(uint32_t tag, uint32_t version);
+
+/**
+ * The number of a tag from its name, as a program reads it from a
+ * configuration: the one of the specification (`"Unique Identifier"`) or the
+ * one of JSON and XML (`"UniqueIdentifier"`), written as they are. 0 if the
+ * standard has none called so; for those of a vendor, `kmip_vendor_tag`.
+ * From 1.6.0 on.
+ */
+uint32_t kmip_tag_from_name(const char *name);
+
+/**
+ * The number of a value of the enumeration the tag `tag` holds, or of one bit
+ * of the mask it holds, from its name: the one of the specification
+ * (`"SHA-256"`, for `KMIP_TAG_HASHING_ALGORITHM`) or the one of JSON and XML
+ * (`"SHA_256"`), written as they are. `value` receives it. False, and nothing
+ * is written, if the tag holds neither or the standard has no value called so;
+ * for those of a vendor, `kmip_vendor_value`. 0 is a value: that of `Success`.
+ * From 1.6.0 on.
+ */
+bool kmip_value_from_name(uint32_t tag, const char *name, uint32_t *value);
+
+/**
+ * The name in JSON and XML of a value of the enumeration the tag holds
+ * (`"SymmetricKey"` for `KMIP_TAG_OBJECT_TYPE` and
+ * `KMIP_OBJECT_TYPE_SYMMETRIC_KEY`), or of one bit of the mask it holds. Null
+ * as `kmip_value_name`. Those of a *PKCS#11 Function* and a *PKCS#11 Return
+ * Code* are read in a message, and the library writes their number. From
+ * 1.6.0 on.
+ */
+const char *kmip_value_wire_name(uint32_t tag, uint32_t value);
+
+/**
+ * How many values the enumeration the tag holds has, or how many bits the
+ * mask it holds, in KMIP 2.0, 2.1 and 3.0 together; 0 if it holds neither.
+ * From 1.6.0 on.
+ */
+size_t kmip_value_count(uint32_t tag);
+
+/**
+ * The value at `index` (from 0 to `kmip_value_count(tag) - 1`) of the
+ * enumeration the tag holds, or the bit of the mask it holds, in the order of
+ * their numbers. `value` receives it. False, and nothing is written, beyond
+ * the last: 0 is a value. `kmip_value_in_version` says which versions have
+ * it. From 1.6.0 on.
+ */
+bool kmip_value_at(uint32_t tag, size_t index, uint32_t *value);
+
+/**
+ * Whether the specification of `version` (`KMIP_VERSION_*`) defines that value
+ * of the enumeration the tag holds, or that bit of the mask it holds: what the
+ * library checks of a request before it sends it. False if the standard does
+ * not define the value, which says nothing of one of a vendor. From 1.6.0 on.
+ */
+bool kmip_value_in_version(uint32_t tag, uint32_t value, uint32_t version);
 
 /**
  * The version of the binary interface this header describes. It changes
@@ -1649,7 +1773,8 @@ bool kmip_copy_fips_state(
  * bit of the mask it holds. Null if the tag holds neither or the standard
  * does not define the value. The tag says which enumeration: that of an
  * operation is `KMIP_TAG_OPERATION`, that of a *Result Reason*
- * `KMIP_TAG_RESULT_REASON`.
+ * `KMIP_TAG_RESULT_REASON`. From 1.6.0 on, a *PKCS#11 Function* and a
+ * *PKCS#11 Return Code* have the names of PKCS#11 (`"C_Initialize"`, `"OK"`).
  */
 const char *kmip_value_name(uint32_t tag, uint32_t value);
 
@@ -3356,6 +3481,55 @@ typedef struct kmip_profile_entry {
 } kmip_profile_entry;
 
 /**
+ * How a request was written that the server refused (`kmip_error_sent`):
+ * what tells whether a setting of the connection may be why. The library
+ * makes it, and it belongs to the error; a later release may add fields at
+ * its end.
+ */
+typedef struct kmip_sent {
+    /**
+     * `sizeof(kmip_sent)` of the library that made it: a field that does not
+     * fit in it is not there.
+     */
+    size_t size;
+    /**
+     * The operation refused (`KMIP_OPERATION_*`, or the number of a
+     * vendor's); 0 if it is not known.
+     */
+    uint32_t operation;
+    /**
+     * The encoding of the connection (`KMIP_ENCODING_*`).
+     */
+    uint32_t encoding;
+    /**
+     * The settings that wrote the request: the call's, then the
+     * connection's, then its profile's. 0 where none says anything: the
+     * standard's.
+     */
+    const kmip_settings *settings;
+    /**
+     * The profile of the connection, or null if it has none.
+     */
+    const kmip_profile *profile;
+} kmip_sent;
+
+/** A `kmip_sent` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_SENT_INIT \
+    ([] { kmip_sent value = kmip_sent(); value.size = sizeof(kmip_sent); return value; }())
+#else
+#define KMIP_SENT_INIT { .size = sizeof(kmip_sent) }
+#endif
+
+/**
+ * How the request that the server refused was written: its operation, the
+ * encoding, the settings in use and the profile. Null if the error is not a
+ * refusal of the server (`KMIP_STATUS_SERVER`), or if the library did not
+ * write the request. It belongs to the error. From 1.6.0 on.
+ */
+const kmip_sent *kmip_error_sent(const kmip_error *error);
+
+/**
  * How many profiles the library has, built in and loaded: one per
  * product and version each was prepared for.
  */
@@ -3535,6 +3709,19 @@ kmip_status kmip_profile_validate(const char *text, kmip_error **error);
 kmip_status kmip_profile_settings(
     const kmip_profile *profile,
     kmip_settings *settings,
+    kmip_error **error);
+
+/**
+ * Fills `naming` with how a client with these settings writes and reads JSON
+ * and XML, for a codec (`kmip_item_encode_naming`...) or a listener
+ * (`kmip_listener_options.naming`) that should do as it does: `settings` are
+ * those of the client (`kmip_client_settings`), and what they do not say is
+ * the standard's. All of `naming` is written but its `vendors`, which stay as
+ * they were: the products are not in the settings. From 1.6.0 on.
+ */
+kmip_status kmip_settings_naming(
+    const kmip_settings *settings,
+    kmip_naming *naming,
     kmip_error **error);
 
 /**
@@ -3975,7 +4162,7 @@ const char *kmip_vendor_product(const char *name);
  *
  * The same table loaded again is the one loaded first. The file is refused,
  * with all that is wrong in the message of the error, each with its line and
- * key (`KMIP_STATUS_INVALID_ARGUMENT`), if it is not in the format, if it uses a
+ * key (`KMIP_STATUS_INVALID_ARGUMENT`; as values, `kmip_error_problem_at`), if it is not in the format, if it uses a
  * number or a name KMIP does not leave to vendors, if it says something else
  * than the table the library has of that product, or if the program has
  * loaded as many as it may (256). Its `attributes` are checked and not kept:
@@ -3988,6 +4175,16 @@ kmip_status kmip_vendor_load_file(const char *path, const char **product, kmip_e
  * `vendor.yaml`, as `kmip_vendor_load_file` does from a file.
  */
 kmip_status kmip_vendor_load_text(const char *text, const char **product, kmip_error **error);
+
+/**
+ * Checks the text of a `vendor.yaml` without loading it, as the command
+ * `kmipkit vendor check` does: `KMIP_STATUS_OK`, or the error has all that is
+ * wrong (`kmip_error_problem_at`). It is stricter than `kmip_vendor_load_text`
+ * in one thing: the file has to be in the format of now, and one of KMIPKit
+ * 1.5.0, without `format`, is refused. It is not compared with the tables the
+ * library has of that product. From 1.6.0 on.
+ */
+kmip_status kmip_vendor_validate(const char *text, kmip_error **error);
 
 /**
  * How many products the library has the extensions of: those built into it,
@@ -4312,6 +4509,78 @@ kmip_status kmip_send_raw(
 kmip_status kmip_from_poll(
     const void *polled,
     uint32_t operation,
+    uint32_t version,
+    void *response,
+    kmip_error **error);
+
+/**
+ * The *Request Payload* item of a request, as `version` (`KMIP_VERSION_*`)
+ * writes it: what goes in the *Batch Item* of a message the program writes
+ * itself (`kmip_exchange_message`). `request` is the request structure of
+ * `operation` (`KMIP_OPERATION_*`), only read; `payload` receives the item,
+ * for the caller to free with `kmip_item_free`. Nothing is sent. A request
+ * that `version` cannot say is a `KMIP_STATUS_INVALID_REQUEST`, as when it
+ * is sent. From 1.6.0 on.
+ */
+kmip_status kmip_request_to_item(
+    uint32_t operation,
+    const void *request,
+    uint32_t version,
+    kmip_item **payload,
+    kmip_error **error);
+
+/**
+ * Fills a request structure with what a *Request Payload* item says: that of
+ * a request hook, or of a message a transport of the program carries.
+ * `request` is the request structure of `operation` (`KMIP_OPERATION_*`),
+ * started from its `_INIT` macro. What its fields point to belongs to
+ * `owner`, which the caller frees with `kmip_owner_free`, whatever becomes of
+ * the item. An item that is not the payload of that operation in `version`
+ * is a `KMIP_STATUS_INVALID_ARGUMENT` that names the field, and nothing is
+ * written. From 1.6.0 on.
+ */
+kmip_status kmip_request_from_item(
+    uint32_t operation,
+    const kmip_item *payload,
+    uint32_t version,
+    void *request,
+    kmip_owner **owner,
+    kmip_error **error);
+
+/**
+ * Frees what `kmip_request_from_item` gave a request, and erases its
+ * secrets. Null is accepted. From 1.6.0 on.
+ */
+void kmip_owner_free(kmip_owner *owner);
+
+/**
+ * The *Response Payload* item of a response, as `version` (`KMIP_VERSION_*`)
+ * writes it: for a transport of the program that answers by itself.
+ * `response` is the response structure of `operation` (`KMIP_OPERATION_*`),
+ * only read, whose `extensions` go after its fields; the message it came in,
+ * its `unread_attributes` and its `message_extensions` are not of the
+ * payload. `payload` receives the item, for the caller to free with
+ * `kmip_item_free`. A response that `version` cannot say is a
+ * `KMIP_STATUS_INVALID_ARGUMENT`. From 1.6.0 on.
+ */
+kmip_status kmip_response_to_item(
+    uint32_t operation,
+    const void *response,
+    uint32_t version,
+    kmip_item **payload,
+    kmip_error **error);
+
+/**
+ * Fills a response structure with what a *Response Payload* item says: that
+ * of an answer of `kmip_exchange_message` or `kmip_send_raw`. `response` is
+ * the response structure of `operation` (`KMIP_OPERATION_*`), started from
+ * its `_INIT` macro and freed with `kmip_response_free`. An item that is not
+ * the payload of that operation in `version` is a
+ * `KMIP_STATUS_INVALID_ARGUMENT` that names the field. From 1.6.0 on.
+ */
+kmip_status kmip_response_from_item(
+    uint32_t operation,
+    const kmip_item *payload,
     uint32_t version,
     void *response,
     kmip_error **error);

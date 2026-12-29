@@ -33,8 +33,8 @@ The exceptions are few:
   ([callbacks](safety.md#callbacks-and-how-long-they-must-live)).
 - **Rule 2: what belongs to the library is never freed.** It lives as long
   as the program:
-  - the text that `kmip_status_name`, `kmip_tag_name`, `kmip_value_name`,
-    `kmip_version_name`, `kmip_library_version`, `kmip_openssl_version`,
+  - the text that `kmip_status_name`, `kmip_tag_name`, `kmip_tag_wire_name`, `kmip_value_name`,
+    `kmip_value_wire_name`, `kmip_version_name`, `kmip_library_version`, `kmip_openssl_version`,
     `kmip_vendor_product` and `kmip_vendor_product_at` return;
   - the entries that `kmip_vendor_tag_at` and `kmip_vendor_value_at`
     return;
@@ -387,8 +387,9 @@ Every function that frees accepts null.
 | `kmip_async_pool` | `kmip_async_pool_new`, `kmip_async_pool_over` | `kmip_async_pool_free`, which waits for what is in flight |
 | `kmip_async_reply` | The library, for each `exchange` of a `kmip_async_transport` | `kmip_async_reply_set`, `kmip_async_reply_fail` or `kmip_async_reply_fail_unsent`, also when the pool is gone |
 | `kmip_attributes` | `kmip_attributes_new` | `kmip_attributes_free` |
-| `kmip_item` | `kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_item_decode_with`, `kmip_send_raw` | `kmip_item_free`, unless it was added to a structure or a list |
-| A response (`kmip_*_response`) | Any `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get` | `kmip_response_free` |
+| `kmip_item` | `kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_item_decode_with`, `kmip_send_raw`, `kmip_request_to_item`, `kmip_response_to_item` | `kmip_item_free`, unless it was added to a structure or a list |
+| A response (`kmip_*_response`) | Any `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get`, `kmip_response_from_item` | `kmip_response_free` |
+| What a request read from an item points to (`kmip_owner`) | `kmip_request_from_item` | `kmip_owner_free` |
 | `kmip_error` | A call that fails; `kmip_error_clone` | `kmip_error_free` |
 | `kmip_batch` | `kmip_batch_new`, `kmip_async_batch_new` | `kmip_batch_free`, also after sending it |
 | `kmip_batch_results` | `kmip_batch_send` | `kmip_batch_results_free` |

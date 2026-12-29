@@ -461,6 +461,9 @@ the names of the specification only ([vendors](vendors.md#json-and-xml)).
 | `xml_namespace` | `false` | XML only: whether the root element is in KMIP's namespace. |
 | `strict_reading` | `false`: lenient | Whether only the forms of the Profiles are read ([profiles.md](../profiles.md#how-a-response-is-read)). |
 
+`kmip_settings_naming(&settings, &naming, &error)` fills all of them but `vendors` from the settings of a
+client (`kmip_client_settings`), for an item or a listener that should do as the client does. From 1.6.0 on.
+
 ## A listener: `kmip_listener_options`
 
 Given to `kmip_listener_bind`

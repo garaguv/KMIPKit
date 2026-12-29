@@ -416,6 +416,9 @@ dataclass; every flag is `False` by default, the standard's form.
 | `xml_namespace` | XML only: the root element is in KMIP's namespace. |
 | `strict_reading` | Only the forms the KMIP Profiles define are read. |
 
+`client.settings().naming(["Cosmian KMS"])` gives the one that writes and reads as a client does, from its settings, with the
+products whose names are understood. From 1.6.0 on.
+
 ## Environment variables
 
 The package reads one: `KMIPKIT_LIBRARY`, the path of the native library
