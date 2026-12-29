@@ -483,7 +483,7 @@ msgstr "Connexion avec TLS mutuel ; demander les versions de KMIP, les opérati
 
 #: bindings/csharp/examples/README.md
 msgid "Create, locate by name, activate, rotate (Re-key), and retire with `client.Retire`."
-msgstr "Créer, chercher par nom, activer, renouveler (Re-key) et mettre hors service avec `client.Retire`."
+msgstr "Créer une clé, la chercher par son nom, l'activer, en faire la rotation (Re-key) et la mettre hors service avec `client.Retire`."
 
 #: bindings/csharp/examples/README.md
 msgid "Server-side AES-GCM encryption and decryption with AAD."
