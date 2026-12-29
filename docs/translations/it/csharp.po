@@ -4287,7 +4287,7 @@ msgstr "L'host non si avvia: `KmipKit:Host: not set` (o un'altra impostazione)"
 
 #: docs/csharp/aspnetcore.md
 msgid "No object has that name, it was destroyed, or the certificate of `KmipKit:Cert` may not see it."
-msgstr "Nessun oggetto ha quel nome, è stato distrutto, o il certificato di `KmipKit:Cert` non può vederlo."
+msgstr "Nessun oggetto ha quel nome, oppure è stato distrutto, oppure il certificato di `KmipKit:Cert` non può vederlo."
 
 #: docs/csharp/aspnetcore.md
 msgid "The KMS does not answer, and the secrets are not `optional`."
