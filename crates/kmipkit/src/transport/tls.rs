@@ -2274,7 +2274,12 @@ mod tests {
         assert!(client.get_ref().deadline.is_none());
         assert!(still_open(&mut client, Encoding::Ttlv));
         drop(server);
-        assert!(!still_open(&mut client, Encoding::Ttlv));
+        // The end of the other side can take a moment to arrive, as on macOS.
+        let until = std::time::Instant::now() + Duration::from_secs(10);
+        while still_open(&mut client, Encoding::Ttlv) {
+            assert!(std::time::Instant::now() < until, "still open");
+            std::thread::sleep(Duration::from_millis(5));
+        }
 
         // One that runs out of time ends the connection for OpenSSL 4, and whoever
         // looks does not use it any more.
