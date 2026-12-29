@@ -5063,375 +5063,375 @@ msgstr "**Signierte Richtlinien**, optional: Ein Speicher, dem ein oder mehrere 
 
 #: docs/agility.md
 msgid "**When the policies cannot be had** (the folder or the server cannot be read, the folder holds none, two objects have one name, or the server says it found more objects than it gave; from a folder, also a policy whose file is gone or cannot be read, or that two files say), the store keeps the last valid ones in force, by default, or refuses every request until they are back (the guards that enforce; one that only warns reports it and sends). Either way it is reported, when it starts and when it ends: never \"no policy\" silently. With a central server it starts when the connection is lost and the first attempt to open it again fails: a server that only restarts fast is not reported. It ends when a later attempt works, or a refresh."
-msgstr ""
+msgstr "**Wenn die Richtlinien nicht zu bekommen sind** (der Ordner oder der Server lässt sich nicht lesen, der Ordner enthält keine, zwei Objekte haben einen Namen, oder der Server sagt, dass er mehr Objekte gefunden hat, als er geliefert hat; bei einem Ordner auch eine Richtlinie, deren Datei weg ist oder sich nicht lesen lässt oder die zwei Dateien nennen), hält der Speicher standardmäßig die letzten gültigen in Kraft oder lehnt jede Anfrage ab, bis sie wieder da sind (die Guards, die durchsetzen; einer, der nur warnt, meldet es und sendet). So oder so wird es gemeldet, wenn es beginnt und wenn es endet: nie stillschweigend „keine Richtlinie“. Bei einem zentralen Server beginnt es, wenn die Verbindung verloren geht und der erste Versuch, sie wieder zu öffnen, fehlschlägt: Ein Server, der nur schnell neu startet, wird nicht gemeldet. Es endet, wenn ein späterer Versuch gelingt oder eine Aktualisierung."
 
 #: docs/agility.md
 msgid "**What it does is reported** in the log, under the same target, and given to a function of the program's: a version applied, a version invalid, a file of the folder whose policy cannot be known (no valid `name`), a policy deprecated, withdrawn or kept, and the policies unavailable and available again. A function that panics is logged, and the store goes on."
-msgstr ""
+msgstr "**Was er tut, wird gemeldet** im Log, unter demselben Target, und einer Funktion des Programms gegeben: eine angewendete Version, eine ungültige Version, eine Datei des Ordners, deren Richtlinie sich nicht erkennen lässt (kein gültiger `name`), eine veraltete, entzogene oder behaltene Richtlinie und die Richtlinien, die nicht verfügbar und wieder verfügbar sind. Eine Funktion, die eine Panic auslöst, wird geloggt, und der Speicher läuft weiter."
 
 #: docs/agility.md
 msgid "**To replace a policy kept in a folder**, write the new version to another file in the same folder, then rename it over the old one: a refresh that read a file being written could find half a policy, and half a policy can be a valid one with fewer rules. On Windows the rename can fail with \"access denied\" if it falls on the moment the store reads the file: whoever publishes tries again a moment later."
-msgstr ""
+msgstr "**Um eine in einem Ordner aufbewahrte Richtlinie zu ersetzen**, schreiben Sie die neue Version in eine andere Datei im selben Ordner und benennen Sie sie dann über die alte um: Eine Aktualisierung, die eine Datei liest, die gerade geschrieben wird, könnte eine halbe Richtlinie finden, und eine halbe Richtlinie kann eine gültige mit weniger Regeln sein. Unter Windows kann das Umbenennen mit „access denied“ fehlschlagen, wenn es auf den Moment fällt, in dem der Speicher die Datei liest: Wer veröffentlicht, versucht es einen Moment später erneut."
 
 #: docs/agility.md
 msgid "**To replace a policy kept on a KMIP server**, remove the old object, then add the new one with the same name: names are unique on a server that follows KMIP. If the server says the name is still taken (*Non Unique Name Attribute*; KMIP lets it keep the attributes of what is destroyed), remove the *Name* with *Delete Attribute* before *Destroy*. A refresh in between finds no policy: it keeps the version in force, or refuses until the next refresh if told to. On a server that lets two objects have one name, the store reads neither, and reports it."
-msgstr ""
+msgstr "**Um eine auf einem KMIP-Server aufbewahrte Richtlinie zu ersetzen**, entfernen Sie das alte Objekt und fügen dann das neue mit demselben Namen hinzu: Namen sind auf einem Server, der KMIP folgt, eindeutig. Sagt der Server, dass der Name noch vergeben ist (*Non Unique Name Attribute*; KMIP erlaubt ihm, die Attribute dessen zu behalten, was vernichtet ist), entfernen Sie den *Name* mit *Delete Attribute* vor dem *Destroy*. Eine Aktualisierung dazwischen findet keine Richtlinie: Sie behält die geltende Version oder lehnt bis zur nächsten Aktualisierung ab, wenn das so eingestellt ist. Auf einem Server, der zwei Objekte mit einem Namen zulässt, liest der Speicher keines von beiden und meldet es."
 
 #: docs/agility.md
 msgid "**A guard is asked for once, then cloned.** Each request for one makes a guard of its own, kept up to date while the program holds it. The first reads the whole set, and fails if a policy of it cannot be had or put in force: a program does not start with part of its policies."
-msgstr ""
+msgstr "**Ein Guard wird einmal verlangt und dann geklont.** Jede Anforderung erzeugt einen eigenen Guard, der aktuell gehalten wird, solange das Programm ihn hält. Die erste liest die ganze Menge und schlägt fehl, wenn eine Richtlinie davon nicht zu bekommen ist oder sich nicht in Kraft setzen lässt: Ein Programm startet nicht mit einem Teil seiner Richtlinien."
 
 #: docs/agility.md
 msgid "**The store's own client must not go through the store's guards**: with \"refuse\", its own requests would be refused, and the policy would never come back."
-msgstr ""
+msgstr "**Der eigene Client des Speichers darf nicht durch die Guards des Speichers gehen**: Mit „refuse“ würden seine eigenen Anfragen abgelehnt, und die Richtlinie käme nie zurück."
 
 #: docs/agility.md
 msgid "**How the store connects may change** while it lives: a function of the program says it for each connection, with the password, the certificate or the host of that moment. In Rust it makes the client; in the other languages it gives the options of one, without a trace or a request hook ([decision 0079](1))."
-msgstr ""
+msgstr "**Wie sich der Speicher verbindet, kann sich ändern**, während er lebt: Eine Funktion des Programms nennt es für jede Verbindung, mit dem Passwort, dem Zertifikat oder dem Host dieses Moments. In Rust erzeugt sie den Client; in den anderen Sprachen gibt sie dessen Optionen an, ohne Trace und ohne Anfrage-Hook ([Entscheidung 0079](1))."
 
 #: docs/agility.md
 msgid "**Closing the store** stops its refreshes; its guards keep what they have, and one refusing for want of a policy goes on refusing. A store that the program lets go without closing it goes on while one of its guards is in use."
-msgstr ""
+msgstr "**Den Speicher zu schließen** beendet seine Aktualisierungen; seine Guards behalten, was sie haben, und einer, der mangels einer Richtlinie ablehnt, lehnt weiter ab. Ein Speicher, den das Programm loslässt, ohne ihn zu schließen, läuft weiter, solange einer seiner Guards verwendet wird."
 
 #: docs/agility.md
 msgid "The first time a guard asks for a policy, the store reads it then, and the guard is not made if the policy cannot be had or is invalid."
-msgstr ""
+msgstr "Wenn ein Guard zum ersten Mal eine Richtlinie verlangt, liest der Speicher sie dann, und der Guard wird nicht erzeugt, wenn die Richtlinie nicht zu bekommen oder ungültig ist."
 
 #: docs/agility.md
 msgid "The central server"
-msgstr ""
+msgstr "Der zentrale Server"
 
 #: docs/agility.md
 msgid "A small server that holds the policies of many programs and **pushes each new version** to them, over standard KMIP: the program's store hands it its turn (*Set Endpoint Role*), the server sends the policy (*Put*), and the store answers whether it put it in force, or why not. The server keeps who each program is (its certificate), whether it is connected, and what it answered. It reads the policies from a folder of its own, checks each new version before publishing it, and accepts none over the network."
-msgstr ""
+msgstr "Ein kleiner Server, der die Richtlinien vieler Programme hält und ihnen **jede neue Version von sich aus sendet**, über das KMIP des Standards: Der Speicher des Programms übergibt ihm die Rolle (*Set Endpoint Role*), der Server sendet die Richtlinie (*Put*), und der Speicher antwortet, ob er sie in Kraft gesetzt hat oder warum nicht. Der Server führt, wer jedes Programm ist (sein Zertifikat), ob es verbunden ist und was es geantwortet hat. Er liest die Richtlinien aus einem eigenen Ordner, prüft jede neue Version, bevor er sie veröffentlicht, und nimmt über das Netzwerk keine an."
 
 #: docs/agility.md
 msgid "**It concentrates power**: whoever controls it controls the cryptography of every program that listens. Sign the policies, with a key it does not hold, and give each program a floor."
-msgstr ""
+msgstr "**Er bündelt Macht**: Wer ihn kontrolliert, kontrolliert die Kryptografie jedes Programms, das zuhört. Signieren Sie die Richtlinien mit einem Schlüssel, den er nicht hat, und geben Sie jedem Programm eine Untergrenze."
 
 #: docs/agility.md
 msgid "A program uses it as a source, `central`, instead of `kmip`: it reads the policies as from any KMIP server, and listens on a connection of its own. A lost connection is opened again after a wait that grows."
-msgstr ""
+msgstr "Ein Programm verwendet ihn als Quelle, `central` statt `kmip`: Es liest die Richtlinien wie von jedem KMIP-Server und hört auf einer eigenen Verbindung zu. Eine verlorene Verbindung wird nach einer wachsenden Wartezeit wieder geöffnet."
 
 #: docs/agility.md
 msgid "It runs as a program, `kmipkit-agility-server`, or inside a Rust program."
-msgstr ""
+msgstr "Er läuft als Programm, `kmipkit-agility-server`, oder in einem Rust-Programm."
 
 #: docs/agility.md
 msgid "**One trusted certificate can hold every connection.** The server limits the connections open in all, not those of one program: whoever has a certificate of its authority can take them all, and the other programs get no new version meanwhile. Give it an authority of its own."
-msgstr ""
+msgstr "**Ein einziges vertrauenswürdiges Zertifikat kann jede Verbindung belegen.** Der Server begrenzt die offenen Verbindungen insgesamt, nicht die eines Programms: Wer ein Zertifikat seiner Zertifizierungsstelle hat, kann sie alle belegen, und die anderen Programme bekommen währenddessen keine neue Version. Geben Sie ihm eine eigene Zertifizierungsstelle."
 
 #: docs/agility.md
 msgid "[How to run it, and what it does](1)."
-msgstr ""
+msgstr "[Wie er betrieben wird und was er tut](1)."
 
 #: docs/agility.md
 msgid "Can the KMS do it"
-msgstr ""
+msgstr "Kann das KMS es"
 
 #: docs/agility.md
 msgid "Whoever writes a policy may not know whether each KMS can make the keys its recipes ask for. A check says so before the policy is published: for each recipe, *yes*, *no* or *unknown*, and why ([decision 0038](1))."
-msgstr ""
+msgstr "Wer eine Richtlinie schreibt, weiß vielleicht nicht, ob jedes KMS die Schlüssel erzeugen kann, die ihre Rezepte verlangen. Eine Prüfung sagt es, bevor die Richtlinie veröffentlicht wird: für jedes Rezept *ja*, *nein* oder *unbekannt*, und warum ([Entscheidung 0038](1))."
 
 #: docs/agility.md
 msgid "A program checks its own KMS with one call."
-msgstr ""
+msgstr "Ein Programm prüft sein eigenes KMS mit einem einzigen Aufruf."
 
 #: docs/agility.md
 msgid "A central server asks its programs, each of the KMSs it registered, with the command `kmipkit-agility-server check` ([how](1))."
-msgstr ""
+msgstr "Ein zentraler Server fragt seine Programme nach jedem der KMS, die sie registriert haben, mit dem Befehl `kmipkit-agility-server check` ([wie](1))."
 
 #: docs/agility.md
 msgid "*no*"
-msgstr ""
+msgstr "*nein*"
 
 #: docs/agility.md
 msgid "The server's *Query* does not list the operation or the kind of object; or the connection's version of KMIP does not have the algorithm; or the server refused such a key when [its product was verified](1)"
-msgstr ""
+msgstr "Das *Query* des Servers listet die Operation oder die Art von Objekt nicht auf; oder die KMIP-Version der Verbindung hat den Algorithmus nicht; oder der Server hat einen solchen Schlüssel abgelehnt, als [sein Produkt verifiziert wurde](1)"
 
 #: docs/agility.md
 msgid "*yes*"
-msgstr ""
+msgstr "*ja*"
 
 #: docs/agility.md
 msgid "Such a key was made when the product was verified, over the same version of KMIP"
-msgstr ""
+msgstr "Ein solcher Schlüssel wurde erzeugt, als das Produkt verifiziert wurde, mit derselben KMIP-Version"
 
 #: docs/agility.md
 msgid "*unknown*"
-msgstr ""
+msgstr "*unbekannt*"
 
 #: docs/agility.md
 msgid "Anything else. KMIP has no way to ask a server which algorithms it has"
-msgstr ""
+msgstr "Alles andere. KMIP bietet keinen Weg, einen Server zu fragen, welche Algorithmen er hat"
 
 #: docs/agility.md
 msgid "**It is only information.** The KMS is sent a *Query* and nothing else: no trial key is made. The policy is not applied, and a policy published later is applied whatever the check said: its author answers for it."
-msgstr ""
+msgstr "**Es ist nur eine Auskunft.** Dem KMS wird ein *Query* gesendet und sonst nichts: Es wird kein Probeschlüssel erzeugt. Die Richtlinie wird nicht angewendet, und eine später veröffentlichte Richtlinie wird angewendet, was auch immer die Prüfung gesagt hat: Ihr Autor steht dafür ein."
 
 #: docs/agility.md
 msgid "What it does not see:"
-msgstr ""
+msgstr "Was sie nicht sieht:"
 
 #: docs/agility.md
 msgid "The kind of key, its algorithm and its length are compared, and nothing else: not the recipe's other attributes, nor the policy's rules."
-msgstr ""
+msgstr "Verglichen werden die Art des Schlüssels, sein Algorithmus und seine Länge, und sonst nichts: weder die anderen Attribute des Rezepts noch die Regeln der Richtlinie."
 
 #: docs/agility.md
 msgid "The version verified may not be the server's. The report says both."
-msgstr ""
+msgstr "Die verifizierte Version ist vielleicht nicht die des Servers. Der Bericht nennt beide."
 
 #: docs/agility.md
 msgid "A *yes* may need the server's [profile](1): some keys were made only with it (🔧 in the tables of [its page](2)). On Cosmian KMS over JSON, a connection without the profile may be refused a key the check says *yes* to."
-msgstr ""
+msgstr "Ein *ja* braucht möglicherweise das [Profil](1) des Servers: Einige Schlüssel wurden nur damit erzeugt (🔧 in den Tabellen [seiner Seite](2)). Auf Cosmian KMS über JSON kann einer Verbindung ohne das Profil ein Schlüssel abgelehnt werden, zu dem die Prüfung *ja* sagt."
 
 #: docs/agility.md
 msgid "An elliptic curve pair is *unknown*, unless the algorithm says the curve (Ed25519): a recipe cannot name a curve."
-msgstr ""
+msgstr "Ein Paar auf einer elliptischen Kurve ist *unbekannt*, es sei denn, der Algorithmus nennt die Kurve (Ed25519): Ein Rezept kann keine Kurve nennen."
 
 #: docs/agility.md
 msgid "Of the servers verified, only Cosmian KMS says what it is in a *Query*. Utimaco's ESKM and the PQCToday server do not, so what their *Query* does not settle is *unknown*."
-msgstr ""
+msgstr "Von den verifizierten Servern sagt nur Cosmian KMS in einem *Query*, was es ist. Utimacos ESKM und der PQCToday-Server tun es nicht, was ihr *Query* nicht klärt, ist also *unbekannt*."
 
 #: docs/agility.md
 msgid "How, in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). A program that registers no KMS answers that it has none to check."
-msgstr ""
+msgstr "Wie, in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) und [Node.js](8). Ein Programm, das kein KMS registriert, antwortet, dass es keines zu prüfen hat."
 
 #: docs/agility.md
 msgid "Policies, recipes, rules, the guard, the store, signed policies, the central server, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: crate `kmipkit-agility`"
-msgstr ""
+msgstr "Richtlinien, Rezepte, Regeln, der Guard, der Speicher, signierte Richtlinien, der zentrale Server, ob ein KMS die Schlüssel erzeugen kann, Schlüssel nach Namen, Rotation und das Inventar sowie Migration, Neuverschlüsselung und zwei Signaturen: Crate `kmipkit-agility`"
 
 #: docs/agility.md
 msgid "[Crypto-agility in Rust](1)"
-msgstr ""
+msgstr "[Kryptoagilität in Rust](1)"
 
 #: docs/agility.md
 msgid "Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: library `kmipkit_agility_c`, next to the core's"
-msgstr ""
+msgstr "Richtlinien, Signaturen, der Guard, Schlüssel nach Rezept, der Speicher, der zentrale Server und seine Befehle, ob ein KMS die Schlüssel erzeugen kann, Schlüssel nach Namen, Rotation und das Inventar sowie Migration, Neuverschlüsselung und zwei Signaturen: Bibliothek `kmipkit_agility_c`, neben der des Kerns"
 
 #: docs/agility.md
 msgid "[Crypto-agility in C](1)"
-msgstr ""
+msgstr "[Kryptoagilität in C](1)"
 
 #: docs/agility.md
 msgid "Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: package `io.github.kmipkit:kmipkit-agility`, on the C library"
-msgstr ""
+msgstr "Richtlinien, Signaturen, der Guard, Schlüssel nach Rezept, der Speicher, der zentrale Server und seine Befehle, ob ein KMS die Schlüssel erzeugen kann, Schlüssel nach Namen, Rotation und das Inventar sowie Migration, Neuverschlüsselung und zwei Signaturen: Paket `io.github.kmipkit:kmipkit-agility`, auf der C-Bibliothek"
 
 #: docs/agility.md
 msgid "[Crypto-agility in Java](1)"
-msgstr ""
+msgstr "[Kryptoagilität in Java](1)"
 
 #: docs/agility.md
 msgid "Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: NuGet package `KmipKit.Agility`, on the C library"
-msgstr ""
+msgstr "Richtlinien, Signaturen, der Guard, Schlüssel nach Rezept, der Speicher, der zentrale Server und seine Befehle, ob ein KMS die Schlüssel erzeugen kann, Schlüssel nach Namen, Rotation und das Inventar sowie Migration, Neuverschlüsselung und zwei Signaturen: NuGet-Paket `KmipKit.Agility`, auf der C-Bibliothek"
 
 #: docs/agility.md
 msgid "[Crypto-agility in C#](1)"
-msgstr ""
+msgstr "[Kryptoagilität in C#](1)"
 
 #: docs/agility.md
 msgid "Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: package `kmipkit-agility-cpp` (`kmipkit::agility_cpp`), on the C library"
-msgstr ""
+msgstr "Richtlinien, Signaturen, der Guard, Schlüssel nach Rezept, der Speicher, der zentrale Server und seine Befehle, ob ein KMS die Schlüssel erzeugen kann, Schlüssel nach Namen, Rotation und das Inventar sowie Migration, Neuverschlüsselung und zwei Signaturen: Paket `kmipkit-agility-cpp` (`kmipkit::agility_cpp`), auf der C-Bibliothek"
 
 #: docs/agility.md
 msgid "[Crypto-agility in C++](1)"
-msgstr ""
+msgstr "[Kryptoagilität in C++](1)"
 
 #: docs/agility.md
 msgid "Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: package `kmipkit-agility` (module `kmipkit_agility`), on the C library"
-msgstr ""
+msgstr "Richtlinien, Signaturen, der Guard, Schlüssel nach Rezept, der Speicher, der zentrale Server und seine Befehle, ob ein KMS die Schlüssel erzeugen kann, Schlüssel nach Namen, Rotation und das Inventar sowie Migration, Neuverschlüsselung und zwei Signaturen: Paket `kmipkit-agility` (Modul `kmipkit_agility`), auf der C-Bibliothek"
 
 #: docs/agility.md
 msgid "[Crypto-agility in Python](1)"
-msgstr ""
+msgstr "[Kryptoagilität in Python](1)"
 
 #: docs/agility.md
 msgid "Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: module `github.com/garaguv/KMIPKit/bindings/go-agility`, on the C library"
-msgstr ""
+msgstr "Richtlinien, Signaturen, der Guard, Schlüssel nach Rezept, der Speicher, der zentrale Server und seine Befehle, ob ein KMS die Schlüssel erzeugen kann, Schlüssel nach Namen, Rotation und das Inventar sowie Migration, Neuverschlüsselung und zwei Signaturen: Modul `github.com/garaguv/KMIPKit/bindings/go-agility`, auf der C-Bibliothek"
 
 #: docs/agility.md
 msgid "[Crypto-agility in Go](1)"
-msgstr ""
+msgstr "[Kryptoagilität in Go](1)"
 
 #: docs/agility.md
 msgid "The same as Python: package `kmipkit-agility`, on the C library"
-msgstr ""
+msgstr "Dasselbe wie Python: Paket `kmipkit-agility`, auf der C-Bibliothek"
 
 #: docs/agility.md
 msgid "[Crypto-agility in Node.js](1)"
-msgstr ""
+msgstr "[Kryptoagilität in Node.js](1)"
 
 #: docs/agility.md
 msgid "The engine is written once, in Rust; the other languages reach it through a C ABI of its own, as they reach the library."
-msgstr ""
+msgstr "Die Engine ist einmal geschrieben, in Rust; die anderen Sprachen erreichen sie über eine eigene C-ABI, so wie sie die Bibliothek erreichen."
 
 #: docs/agility.md
 msgid "The same examples in every language"
-msgstr ""
+msgstr "Dieselben Beispiele in jeder Sprache"
 
 #: docs/agility.md
 msgid "Each is a whole program. In the seven languages on the C library, the tests of the package run it against the repository's test server; the nightly run against Cosmian KMS runs them in the eight:"
-msgstr ""
+msgstr "Jedes ist ein ganzes Programm. In den sieben Sprachen auf der C-Bibliothek führen die Tests des Pakets es gegen den Testserver des Repositorys aus; der nächtliche Lauf gegen Cosmian KMS führt sie in allen acht aus:"
 
 #: docs/agility.md
 msgid "A policy, a key by recipe, a refusal"
-msgstr ""
+msgstr "Eine Richtlinie, ein Schlüssel nach Rezept, eine Ablehnung"
 
 #: docs/agility.md
 msgid "Warn, then Enforce, then another policy"
-msgstr ""
+msgstr "Warn, dann Enforce, dann eine andere Richtlinie"
 
 #: docs/agility.md
 msgid "Which policies each key was made under"
-msgstr ""
+msgstr "Unter welchen Richtlinien jeder Schlüssel erzeugt wurde"
 
 #: docs/agility.md
 msgid "One guard for an asynchronous pool"
-msgstr ""
+msgstr "Ein Guard für einen asynchronen Pool"
 
 #: docs/agility.md
 msgid "A folder, changed while the program runs"
-msgstr ""
+msgstr "Ein Ordner, geändert, während das Programm läuft"
 
 #: docs/agility.md
 msgid "A policy kept on the KMS, and replaced"
-msgstr ""
+msgstr "Eine auf dem KMS aufbewahrte Richtlinie, und ersetzt"
 
 #: docs/agility.md
 msgid "Signed policies, and no older version"
-msgstr ""
+msgstr "Signierte Richtlinien, und keine ältere Version"
 
 #: docs/agility.md
 msgid "A central server that pushes"
-msgstr ""
+msgstr "Ein zentraler Server, der von sich aus sendet"
 
 #: docs/agility.md
 msgid "A policy deprecated, and restored"
-msgstr ""
+msgstr "Eine Richtlinie, als veraltet markiert und wiederhergestellt"
 
 #: docs/agility.md
 msgid "Whether the KMSs can make the keys"
-msgstr ""
+msgstr "Ob die KMS die Schlüssel erzeugen können"
 
 #: docs/agility.md
 msgid "A key by name, rotation, the inventory"
-msgstr ""
+msgstr "Ein Schlüssel nach Namen, Rotation, das Inventar"
 
 #: docs/agility.md
 msgid "Migration, re-encryption, two signatures"
-msgstr ""
+msgstr "Migration, Neuverschlüsselung, zwei Signaturen"
 
 #: docs/agility.md
 msgid "The certificates that expire, and their renewal"
-msgstr ""
+msgstr "Die Zertifikate, die ablaufen, und ihre Erneuerung"
 
 #: docs/agility.md
 msgid "What is in the KMS, as a CBOM and without policies"
-msgstr ""
+msgstr "Was im KMS ist, als CBOM und ohne Richtlinien"
 
 #: docs/agility.md
 msgid "What it is not"
-msgstr ""
+msgstr "Was sie nicht ist"
 
 #: docs/agility.md
 msgid "A policy in the client is a guard rail for the program, not a security boundary: a program can leave it out or turn it off, and only the server can enforce anything. Rules see the request, not the object it uses: an *Encrypt* names a key, not its algorithm, so a rule on the algorithm does not see it there ([the scope](1))."
-msgstr ""
+msgstr "Eine Richtlinie im Client ist eine Leitplanke für das Programm, keine Sicherheitsgrenze: Ein Programm kann sie weglassen oder ausschalten, und nur der Server kann etwas durchsetzen. Regeln sehen die Anfrage, nicht das Objekt, das sie verwendet: Ein *Encrypt* nennt einen Schlüssel, nicht seinen Algorithmus, eine Regel zum Algorithmus sieht ihn dort also nicht ([der Geltungsbereich](1))."
 
 #: docs/agility.md
 msgid "What the library does not do:"
-msgstr ""
+msgstr "Was die Bibliothek nicht tut:"
 
 #: docs/agility.md
 msgid "**It reads no calendar.** No rule has a date, and nothing changes on a day: a deadline is a new version of the policy, published then."
-msgstr ""
+msgstr "**Sie liest keinen Kalender.** Keine Regel hat ein Datum, und nichts ändert sich an einem Tag: Eine Frist ist eine neue Version der Richtlinie, die dann veröffentlicht wird."
 
 #: docs/agility.md
 msgid "**It rotates and migrates nothing by itself.** It starts no thread for it: the program calls `rotate_if_due` and `migrate`, from one place."
-msgstr ""
+msgstr "**Sie rotiert und migriert nichts von selbst.** Sie startet dafür keinen Thread: Das Programm ruft `rotate_if_due` und `migrate` auf, von einer Stelle aus."
 
 #: docs/agility.md
 msgid "**It destroys, revokes and deactivates no key.** Old keys are left as the server leaves them; what they encrypted needs them."
-msgstr ""
+msgstr "**Sie vernichtet, widerruft und deaktiviert keinen Schlüssel.** Alte Schlüssel bleiben, wie der Server sie lässt; was sie verschlüsselt haben, braucht sie."
 
 #: docs/agility.md
 msgid "**It does not know where the program's data is.** Re-encrypting is one call for each piece of data the program gives it."
-msgstr ""
+msgstr "**Sie weiß nicht, wo die Daten des Programms sind.** Die Neuverschlüsselung ist ein Aufruf für jedes Datenstück, das das Programm ihr gibt."
 
 #: docs/agility.md
 msgid "**It does not see the key a request uses.** Only two signatures and re-encrypting read the key and apply the rules to it."
-msgstr ""
+msgstr "**Sie sieht den Schlüssel nicht, den eine Anfrage verwendet.** Nur zwei Signaturen und die Neuverschlüsselung lesen den Schlüssel und wenden die Regeln auf ihn an."
 
 #: docs/agility.md
 msgid "**It does not stop another program**, nor a request sent without the guard's hook, nor whoever uses the KMS directly."
-msgstr ""
+msgstr "**Sie hält kein anderes Programm auf**, auch keine Anfrage, die ohne den Hook des Guards gesendet wird, und niemanden, der das KMS direkt verwendet."
 
 #: docs/agility.md
 msgid "**It makes no trial key** to learn what a KMS can do: the check sends a *Query* and compares with what was verified."
-msgstr ""
+msgstr "**Sie erzeugt keinen Probeschlüssel**, um zu erfahren, was ein KMS kann: Die Prüfung sendet ein *Query* und vergleicht mit dem, was verifiziert wurde."
 
 #: docs/agility.md
 msgid "**It does not keep the signing key**, and the central server takes no policy over the network: whoever writes in its folder decides."
-msgstr ""
+msgstr "**Sie bewahrt den Signaturschlüssel nicht auf**, und der zentrale Server nimmt keine Richtlinie über das Netzwerk an: Wer in seinen Ordner schreibt, entscheidet."
 
 #: docs/agility.md
 msgid "**It writes no file it was not asked for**: not the serials of signed policies, unless the program names their file."
-msgstr ""
+msgstr "**Sie schreibt keine Datei, die nicht von ihr verlangt wurde**: auch nicht die Seriennummern signierter Richtlinien, es sei denn, das Programm nennt deren Datei."
 
 #: docs/agility/policy-format.md
 msgid "The format of a policy"
-msgstr ""
+msgstr "Das Format einer Richtlinie"
 
 #: docs/agility/policy-format.md
 msgid "A policy of [`kmipkit-agility`](1) is one YAML document with two sections: **recipes**, how each kind of key is made, and **rules**, what is refused, warned of, required or filled in. This page is the whole format, `format: 1`, with an example of every kind of rule. Whole policies, from one of five lines to a company's baseline, each tested, are the [sample policies](2); those for PCI DSS, NIST SP 800-57, CNSA 2.0 and the ENS are the [policies for standards](3)."
-msgstr ""
+msgstr "Eine Richtlinie von [`kmipkit-agility`](1) ist ein YAML-Dokument mit zwei Abschnitten: **Rezepte**, wie jede Art von Schlüssel erzeugt wird, und **Regeln**, was abgelehnt, gewarnt, verlangt oder ergänzt wird. Diese Seite ist das ganze Format, `format: 1`, mit einem Beispiel jeder Art von Regel. Ganze Richtlinien, von einer mit fünf Zeilen bis zur Grundlinie eines Unternehmens, jede getestet, sind die [Beispielrichtlinien](2); die für PCI DSS, NIST SP 800-57, CNSA 2.0 und das ENS sind die [Richtlinien für Standards](3)."
 
 #: docs/agility/policy-format.md
 msgid "A policy is not a [server profile](1): a profile says how to talk to one server, a policy says what cryptography is allowed and how keys are made. They are different files, read by different code; they share only the YAML."
-msgstr ""
+msgstr "Eine Richtlinie ist kein [Serverprofil](1): Ein Profil sagt, wie mit einem bestimmten Server zu sprechen ist, eine Richtlinie sagt, welche Kryptografie erlaubt ist und wie Schlüssel erzeugt werden. Es sind verschiedene Dateien, gelesen von verschiedenem Code; gemeinsam haben sie nur das YAML."
 
 #: docs/agility/policy-format.md
 msgid "In an editor"
-msgstr ""
+msgstr "In einem Editor"
 
 #: docs/agility/policy-format.md
 msgid "The JSON Schema of this format, [`kmip-policy.schema.json`](1), gives an editor completion of every key and of the names below, the documentation of each key, and a mark on a key the format does not have. The [plugins](2) apply it to files named `*.kmip-policy.yaml`; in any editor with the YAML language server, a first line names it:"
-msgstr ""
+msgstr "Das JSON-Schema dieses Formats, [`kmip-policy.schema.json`](1), gibt einem Editor die Vervollständigung jedes Schlüssels und der Namen unten, die Dokumentation jedes Schlüssels und eine Markierung bei einem Schlüssel, den das Format nicht hat. Die [Plugins](2) wenden es auf Dateien namens `*.kmip-policy.yaml` an; in jedem Editor mit dem YAML-Sprachserver nennt es eine erste Zeile:"
 
 #: docs/agility/policy-format.md
 msgid "The schema cannot see everything the reader checks (the type of a number field, a recipe its own rules refuse): `kmipkit policy validate` is what decides."
-msgstr ""
+msgstr "Das Schema kann nicht alles sehen, was der Leser prüft (den Typ eines Zahlenfelds, ein Rezept, das die eigenen Regeln ablehnen): Was entscheidet, ist `kmipkit policy validate`."
 
 #: docs/agility/policy-format.md
 msgid "Names are the specification's"
-msgstr ""
+msgstr "Die Namen sind die der Spezifikation"
 
 #: docs/agility/policy-format.md
 msgid "Every field, operation, object type and value is written as the KMIP specification writes it in its tables: `Cryptographic Algorithm`, not `CryptographicAlgorithm` or `cryptographic_algorithm`; `Create Key Pair`; `Symmetric Key`; `AES`, `3DES`, `ML-DSA-65`; `SHA-256`; the bits of a mask as `Encrypt`, `Wrap Key`. A name the specification does not have is a mistake, and the policy is not read: the message says which names the field has, when they are few."
-msgstr ""
+msgstr "Jedes Feld, jede Operation, jeder Objekttyp und jeder Wert wird geschrieben, wie die KMIP-Spezifikation es in ihren Tabellen schreibt: `Cryptographic Algorithm`, nicht `CryptographicAlgorithm` oder `cryptographic_algorithm`; `Create Key Pair`; `Symmetric Key`; `AES`, `3DES`, `ML-DSA-65`; `SHA-256`; die Bits einer Maske als `Encrypt`, `Wrap Key`. Ein Name, den die Spezifikation nicht hat, ist ein Fehler, und die Richtlinie wird nicht gelesen: Die Meldung sagt, welche Namen das Feld hat, wenn es wenige sind."
 
 #: docs/agility/policy-format.md
 msgid "The names come from the same tables of KMIP 2.0, 2.1 and 3.0 the library is generated from, so any field of any operation of the three versions can be named ([where it is looked for](1)), and a value of one version only (`ML-DSA-65` is of 3.0) is known."
-msgstr ""
+msgstr "Die Namen kommen aus denselben Tabellen von KMIP 2.0, 2.1 und 3.0, aus denen die Bibliothek generiert wird, jedes Feld jeder Operation der drei Versionen lässt sich also nennen ([wo es gesucht wird](1)), und ein Wert, den nur eine Version hat (`ML-DSA-65` gehört zu 3.0), ist bekannt."
 
 #: docs/agility/policy-format.md
 msgid "The document"
-msgstr ""
+msgstr "Das Dokument"
 
 #: docs/agility/policy-format.md
 msgid "`1`: the version of this format. A library reads only the formats it knows."
-msgstr ""
+msgstr "`1`: die Version dieses Formats. Eine Bibliothek liest nur die Formate, die sie kennt."
 
 #: docs/agility/policy-format.md
 msgid "A whole number, 0 if not given, raised with every new version. A store that asks for [signed policies](1) takes a new version only if its serial is higher than the one in force."
-msgstr ""
+msgstr "Eine ganze Zahl, 0, wenn nicht angegeben, erhöht mit jeder neuen Version. Ein Speicher, der [signierte Richtlinien](1) verlangt, nimmt eine neue Version nur, wenn ihre Seriennummer höher ist als die der geltenden."
 
 #: docs/agility/policy-format.md
 msgid "The policy's name: what refusals, warnings and logs say. In a [store](1), it is also how the policy is found: in a folder, the file that says it, whatever the file is called; on a KMIP server, the object named so. Any text but none, of at most 1024 bytes, and without a zero character (`\"\\0\"`), which the names of the recipes and the rules cannot have either: it is never a path."
-msgstr ""
+msgstr "Der Name der Richtlinie: was Ablehnungen, Warnungen und Logs nennen. In einem [Speicher](1) wird die Richtlinie auch darüber gefunden: in einem Ordner die Datei, die ihn nennt, wie auch immer die Datei heißt; auf einem KMIP-Server das Objekt, das so heißt. Beliebiger Text außer einem leeren, höchstens 1024 Bytes, und ohne ein Zeichen mit dem Wert 0 (`\"\\0\"`), das auch die Namen der Rezepte und der Regeln nicht haben dürfen: Er ist nie ein Pfad."
 
 #: docs/agility/policy-format.md
 msgid "`true` or `false` (the default). A version that says `true` takes the policy out of a [store's set](1): its rules no longer apply, and its recipes are gone (asking for one says the policy is deprecated). Raise `serial` with it; a later version without it restores the policy. The policy's rules and recipes may stay in the file as they were. The central server's `deprecate` and `restore` commands write these versions ([commands](2))."
-msgstr ""
+msgstr "`true` oder `false` (der Standardwert). Eine Version, die `true` sagt, nimmt die Richtlinie aus der [Menge eines Speichers](1): Ihre Regeln gelten nicht mehr, und ihre Rezepte sind weg (eines zu verlangen sagt, dass die Richtlinie veraltet ist). Erhöhen Sie damit `serial`; eine spätere Version ohne es stellt die Richtlinie wieder her. Die Regeln und Rezepte der Richtlinie dürfen in der Datei bleiben, wie sie waren. Die Befehle `deprecate` und `restore` des zentralen Servers schreiben diese Versionen ([Befehle](2))."
 
 #: docs/agility/policy-format.md
 msgid "How each kind of key is made: a mapping from a recipe's name to the recipe."
