@@ -518,6 +518,10 @@ msgid "[Taking a key to a cloud](1)"
 msgstr "[Apporter une clé à un cloud](1)"
 
 #: docs/website/SUMMARY.md
+msgid "[The keys of tapes](1)"
+msgstr "[Les clés des bandes](1)"
+
+#: docs/website/SUMMARY.md
 msgid "[Moving keys to another server](1)"
 msgstr "[Déplacer des clés vers un autre serveur](1)"
 
@@ -770,6 +774,50 @@ msgid "[The command line: kmipkit](1)"
 msgstr "[La ligne de commande : kmipkit](1)"
 
 #: docs/website/SUMMARY.md
+msgid "[The server and the connection](1)"
+msgstr "[Le serveur et la connexion](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The keys themselves: made, exported, imported](1)"
+msgstr "[Les clés elles-mêmes : créées, exportées, importées](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The life of a key](1)"
+msgstr "[La vie d'une clé](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The certificates of the server](1)"
+msgstr "[Les certificats du serveur](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[Files sealed with envelope encryption](1)"
+msgstr "[Fichiers scellés avec le chiffrement d'enveloppe](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The objects of a server moved to another](1)"
+msgstr "[Les objets d'un serveur déplacés vers un autre](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The keys of the server and the policies](1)"
+msgstr "[Les clés du serveur et les politiques](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[A program with secrets of the server](1)"
+msgstr "[Un programme avec des secrets du serveur](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The names of a vendor](1)"
+msgstr "[Les noms d'un fournisseur](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[Any operation of KMIP, and the messages themselves](1)"
+msgstr "[Toute opération de KMIP, et les messages eux-mêmes](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[What the library does, and with which command](1)"
+msgstr "[Ce que fait la bibliothèque, et avec quelle commande](1)"
+
+#: docs/website/SUMMARY.md
 msgid "[Its README](1)"
 msgstr "[Son README](1)"
 
@@ -890,6 +938,10 @@ msgid "[The servers, at a glance](1)"
 msgstr "[Les serveurs, en un coup d'œil](1)"
 
 #: docs/website/SUMMARY.md
+msgid "[What has passed against a real server](1)"
+msgstr "[Ce qui a réussi avec un vrai serveur](1)"
+
+#: docs/website/SUMMARY.md
 msgid "[Cosmian KMS 5.31.0](1)"
 msgstr "[Cosmian KMS 5.31.0](1)"
 
@@ -1008,6 +1060,10 @@ msgstr "[Versions et publications](1)"
 #: docs/website/SUMMARY.md
 msgid "[Upgrading from 1.4.0 to 1.5.0](1)"
 msgstr "[Passer de la 1.4.0 à la 1.5.0](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[Upgrading from 1.5.0 to 1.5.1](1)"
+msgstr "[Passer de la 1.5.0 à la 1.5.1](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Rust](1)"
@@ -1490,6 +1546,10 @@ msgid "[0086. Crypto-agility does the same in the eight languages](1)"
 msgstr "[0086. Crypto-agility does the same in the eight languages](1)"
 
 #: docs/website/SUMMARY.md
+msgid "[0087. The OpenSSL inside the packages is one that OpenSSL supports](1)"
+msgstr "[0087. The OpenSSL inside the packages is one that OpenSSL supports](1)"
+
+#: docs/website/SUMMARY.md
 msgid "[0088. The documentation in several languages](1)"
 msgstr "[0088. The documentation in several languages](1)"
 
@@ -1572,6 +1632,94 @@ msgstr "Go"
 #: README.md
 msgid "Node.js"
 msgstr "Node.js"
+
+#: README.md
+msgid "Client profile"
+msgstr "Profil de client"
+
+#: README.md
+msgid "KMIP 2.0"
+msgstr "KMIP 2.0"
+
+#: README.md
+msgid "KMIP 2.1"
+msgstr "KMIP 2.1"
+
+#: README.md
+msgid "KMIP 3.0"
+msgstr "KMIP 3.0"
+
+#: README.md
+msgid "Baseline Client"
+msgstr "Baseline Client"
+
+#: README.md
+msgid "HTTPS Client"
+msgstr "HTTPS Client"
+
+#: README.md
+msgid "XML Client"
+msgstr "XML Client"
+
+#: README.md
+msgid "JSON Client"
+msgstr "JSON Client"
+
+#: README.md
+msgid "Symmetric Key Lifecycle Client"
+msgstr "Symmetric Key Lifecycle Client"
+
+#: README.md
+msgid "Basic Symmetric Key Foundry Client"
+msgstr "Basic Symmetric Key Foundry Client"
+
+#: README.md
+msgid "Intermediate Symmetric Key Foundry Client"
+msgstr "Intermediate Symmetric Key Foundry Client"
+
+#: README.md
+msgid "Advanced Symmetric Key Foundry Client"
+msgstr "Advanced Symmetric Key Foundry Client"
+
+#: README.md
+msgid "Asymmetric Key Lifecycle Client"
+msgstr "Asymmetric Key Lifecycle Client"
+
+#: README.md
+msgid "Basic Cryptographic Client"
+msgstr "Basic Cryptographic Client"
+
+#: README.md
+msgid "Advanced Cryptographic Client"
+msgstr "Advanced Cryptographic Client"
+
+#: README.md
+msgid "RNG Cryptographic Client"
+msgstr "RNG Cryptographic Client"
+
+#: README.md
+msgid "Opaque Managed Object Store Client"
+msgstr "Opaque Managed Object Store Client"
+
+#: README.md
+msgid "Storage Array with Self-Encrypting Drives Client"
+msgstr "Storage Array with Self-Encrypting Drives Client"
+
+#: README.md
+msgid "Tape Library Client"
+msgstr "Tape Library Client"
+
+#: README.md
+msgid "AES XTS Client"
+msgstr "AES XTS Client"
+
+#: README.md
+msgid "Quantum Safe Client"
+msgstr "Quantum Safe Client"
+
+#: README.md
+msgid "PKCS#11 Client"
+msgstr "PKCS#11 Client"
 
 #: README.md
 msgid "Where to go next"
@@ -2094,6 +2242,10 @@ msgid "Take a key of the KMS to AWS, Azure or Google, wrapped for their import (
 msgstr "Apporter une clé du KMS à AWS, Azure ou Google, enveloppée pour leur import (à partir de la 1.3.0)"
 
 #: docs/rust.md
+msgid "Name the key of a tape, and find it by what the tape says, as the *Tape Library Client* profile asks (from 1.6.0 on)"
+msgstr "Nommer la clé d'une bande, et la trouver d'après ce que dit la bande, comme le demande le profil *Tape Library Client* (à partir de la 1.6.0)"
+
+#: docs/rust.md
 msgid "Move the keys of a server to another (from 1.3.0 on)"
 msgstr "Déplacer les clés d'un serveur vers un autre (à partir de la 1.3.0)"
 
@@ -2244,6 +2396,10 @@ msgstr "Clés post-quantiques : signe et vérifie avec ML-DSA, et partage un se
 #: crates/kmipkit/examples/README.md
 msgid "A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](1)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on"
 msgstr "Une clé du KMS enveloppée par le KMS pour AWS, Azure ou Google, dans le fichier qu'ils importent ([le guide](1)). Il faut `WRAPPING_KEY`, le fichier avec la clé publique donnée par le cloud. À partir de la 1.3.0"
+
+#: crates/kmipkit/examples/README.md
+msgid "The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](1)). From 1.6.0 on"
+msgstr "La clé d'une bande, comme le demande le profil *Tape Library Client* : créée avec le code-barres et le KAD de la bande, et trouvée par le KAD ([le guide](1)). À partir de la 1.6.0"
 
 #: crates/kmipkit/examples/README.md
 msgid "The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](1)."
@@ -2650,10 +2806,6 @@ msgid "Keys, certificates and attributes"
 msgstr "Clés, certificats et attributs"
 
 #: docs/rust/keys.md
-msgid "[The life of a key](1)"
-msgstr "[La vie d'une clé](1)"
-
-#: docs/rust/keys.md
 msgid "[Other key types](1)"
 msgstr "[Autres types de clé](1)"
 
@@ -2710,8 +2862,8 @@ msgid "Importing and exporting keys"
 msgstr "Importer et exporter des clés"
 
 #: docs/rust/keys.md
-msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should be neither."
-msgstr "**Vers l'extérieur, en clair.** *Get* renvoie l'objet. Un serveur ne laisse sortir une clé que si elle est extractible et non sensible ; beaucoup de clés ne devraient être ni l'un ni l'autre."
+msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should never be let out."
+msgstr "**Vers l'extérieur, en clair.** *Get* renvoie l'objet. Un serveur ne laisse sortir une clé que si elle est extractible et n'est pas sensible ; beaucoup de clés ne devraient jamais pouvoir sortir."
 
 #: docs/rust/keys.md
 msgid "A secret for the program's settings"
@@ -3717,6 +3869,30 @@ msgstr "Le matériel de clé chiffré, pour `aws kms import-key-material`"
 msgid "The wrapped key, for `gcloud kms keys versions import`"
 msgstr "La clé enveloppée, pour `gcloud kms keys versions import`"
 
+#: docs/rust/tape.md
+msgid "From 1.6.0 on. What each attribute is for, what the profile gives as limits and what is left to your program are on the [page for every language](1)."
+msgstr "À partir de la 1.6.0. À quoi sert chaque attribut, quelles limites donne le profil et ce qui reste à la charge de votre programme sont sur la [page commune à tous les langages](1)."
+
+#: docs/rust/tape.md
+msgid "When the tape is back in the drive, its KAD finds the key:"
+msgstr "Quand la bande est de retour dans le lecteur, son KAD trouve la clé :"
+
+#: docs/rust/tape.md
+msgid "Function"
+msgstr "Fonction"
+
+#: docs/rust/tape.md
+msgid "Only the second"
+msgstr "Seulement le second"
+
+#: docs/rust/tape.md
+msgid "The text that the second has, `6261636B75702D3030303432` here: for a log, or for the table of tapes of the program"
+msgstr "Le texte qu'a le second, ici `6261636B75702D3030303432` : pour un log, ou pour la table des bandes du programme"
+
+#: docs/rust/tape.md
+msgid "`TapeFormat` is `Lto`, `Lto4`, `Lto5`, `Lto6` or `Lto7` ([the formats](1))."
+msgstr "`TapeFormat` est `Lto`, `Lto4`, `Lto5`, `Lto6` ou `Lto7` ([les formats](1))."
+
 #: docs/rust/transfer.md
 msgid "From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are on the [page for every language](1)."
 msgstr "À partir de la 1.3.0. Ce qui est déplacé, ce que perd chaque voie, la clé qui enveloppe les autres et ce qui ne fonctionne pas sont sur la [page commune à tous les langages](1)."
@@ -4145,10 +4321,6 @@ msgstr "ceux d'OpenSSL"
 msgid "The wait for the connection to open."
 msgstr "L'attente de l'ouverture de la connexion."
 
-#: docs/c/connecting.md
-msgid "Function"
-msgstr "Fonction"
-
 #: docs/c/messages.md
 msgid "Nothing."
 msgstr "Rien."
@@ -4204,6 +4376,14 @@ msgstr "Des structures à partir de champs nommés"
 #: docs/c/messages.md
 msgid "Date Time"
 msgstr "Date Time"
+
+#: docs/c/messages.md
+msgid "Date Time Extended"
+msgstr "Date Time Extended"
+
+#: docs/c/messages.md
+msgid "Interval"
+msgstr "Interval"
 
 #: docs/c/messages.md
 msgid "What to know of them ([decision 0065](1)):"
@@ -4697,6 +4877,10 @@ msgstr "Le serveur ne l'a pas et le dit, comme KMIP le permet."
 msgid "The answer does not tell."
 msgstr "La réponse ne permet pas de le dire."
 
+#: docs/c/vendors.md
+msgid "To have the constants of the product in the library, for everybody: [adding a vendor](1)."
+msgstr "Pour avoir les constantes du produit dans la bibliothèque, pour tout le monde : [ajouter un fournisseur](1)."
+
 #: docs/c/diagnostics.md
 msgid "To find out"
 msgstr "Pour savoir"
@@ -5144,6 +5328,10 @@ msgstr "Clés post-quantiques : signe et vérifie avec ML-DSA, et partage un se
 #: bindings/java/examples/README.md
 msgid "A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](1)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on."
 msgstr "Une clé du KMS enveloppée par le KMS pour AWS, Azure ou Google, dans le fichier qu'ils importent ([le guide](1)). Il faut `WRAPPING_KEY`, le fichier avec la clé publique donnée par le cloud. À partir de la 1.3.0."
+
+#: bindings/java/examples/README.md
+msgid "The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](1)). From 1.6.0 on."
+msgstr "La clé d'une bande, comme le demande le profil *Tape Library Client* : créée avec le code-barres et le KAD de la bande, et trouvée par le KAD ([le guide](1)). À partir de la 1.6.0."
 
 #: bindings/java/examples/README.md
 msgid "The server is named with environment variables, the same ones as for the Rust and C examples:"
@@ -6153,6 +6341,22 @@ msgstr "Ed25519"
 msgid "The KMS refused a step, which the message names. `hint()` says what it lacks"
 msgstr "Le KMS a refusé une étape, que le message nomme. `hint()` dit ce qui lui manque"
 
+#: docs/java/tape.md
+msgid "The *Alternative Name* and the *Application Specific Information*"
+msgstr "L'*Alternative Name* et l'*Application Specific Information*"
+
+#: docs/java/tape.md
+msgid "The text that the second has: for a log, or for the table of tapes of the program"
+msgstr "Le texte qu'a le second : pour un log, ou pour la table des bandes du programme"
+
+#: docs/java/tape.md
+msgid "`TapeFormat` is `LTO`, `LTO4`, `LTO5`, `LTO6` or `LTO7` ([the formats](1))."
+msgstr "`TapeFormat` est `LTO`, `LTO4`, `LTO5`, `LTO6` ou `LTO7` ([les formats](1))."
+
+#: docs/java/tape.md
+msgid "A KAD is longer than its format allows, both are empty, or the barcode is. The message says which. Nothing was sent"
+msgstr "Un KAD est plus long que ne le permet son format, les deux sont vides, ou c'est le code-barres qui l'est. Le message dit lequel. Rien n'a été envoyé"
+
 #: docs/java/transfer.md
 msgid "Its identifier in each server"
 msgstr "Son identifiant dans chaque serveur"
@@ -6681,6 +6885,10 @@ msgstr "Le KMS a refusé une étape, que le message nomme. `Hint` dit ce qui lui
 msgid "A `Client` is for one call at a time; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS:"
 msgstr "Un `Client` est pour un appel à la fois ; dans un programme avec un [pool](1), prenez-en un de ce pool. [L'exemple](2) crée une clé dans le KMS et écrit le fichier pour AWS :"
 
+#: docs/csharp/tape.md
+msgid "`Tape` has three functions. They ask nothing of the KMS: two of them give a list of attributes, to which the program adds the rest of the request. To make the key:"
+msgstr "`Tape` a trois fonctions. Elles ne demandent rien au KMS : deux d'entre elles donnent une liste d'attributs, à laquelle le programme ajoute le reste de la requête. Pour créer la clé :"
+
 #: docs/csharp/transfer.md
 msgid "Both clients are the same one, or only one identifier of the wrapping key is given. Nothing was sent"
 msgstr "Les deux clients sont le même, ou un seul identifiant de la clé d'enveloppement est donné. Rien n'a été envoyé"
@@ -6816,6 +7024,10 @@ msgstr "Un répartiteur de charge qui transmet le TLS tel quel peut dire qui s'e
 #: docs/cpp/probe.md
 msgid "The report"
 msgstr "Le rapport"
+
+#: docs/cpp/vendors.md
+msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP. From 1.6.0 on."
+msgstr "Une énumération propre au produit porte le nom de son tag, et ses valeurs se demandent avec ce tag, comme celles de KMIP avec le tag de KMIP. À partir de la 1.6.0."
 
 #: docs/cpp/byok.md
 msgid "`kek_id` is missing for Azure, or given for another. Nothing was sent"
@@ -7590,8 +7802,8 @@ msgid "Sending and reading"
 msgstr "Envoyer et lire"
 
 #: docs/python/vendors.md
-msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
-msgstr "Les noms en JSON et en XML, le texte pour une personne et la vérification de la version du produit sont alors ceux de n'importe quel autre produit. Charger de nouveau le même fichier ne change rien. Un fichier qui n'est pas dans le format, ou qui dit autre chose que les tables que la bibliothèque a de ce produit, est refusé avec la raison, et la ligne de ce qui n'est pas dans le format : `InvalidArgument`. Les attributs de fournisseur du fichier sont vérifiés et ne sont pas conservés : ils n'ont pas besoin de table ([par fournisseur et par nom](1)). À partir de la 1.5.0. Pour avoir les constantes du produit dans la bibliothèque, pour tout le monde : [ajouter un fournisseur](2)."
+msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
+msgstr "Les noms en JSON et en XML, le texte pour une personne et la vérification de la version du produit sont alors ceux de n'importe quel autre produit. Charger de nouveau le même fichier ne change rien. Un fichier qui n'est pas dans le format est refusé avec tout ce qui ne va pas, chaque chose avec sa ligne et ce qu'elle doit être, dans le texte d'une seule erreur (`kmipkit vendor check` dit la même chose [avant qu'un programme ne le fasse](1)) ; un fichier qui dit autre chose que les tables que la bibliothèque a de ce produit est refusé aussi : `InvalidArgument`. Les attributs de fournisseur du fichier sont vérifiés et ne sont pas conservés : ils n'ont pas besoin de table ([par fournisseur et par nom](2)). À partir de la 1.5.0 ; un fichier de cette époque, sans `format`, se charge toujours."
 
 #: docs/python/diagnostics.md
 msgid "Also in the event"
@@ -7620,6 +7832,10 @@ msgstr "`byok.wrap` prend l'identifiant de la clé dans le KMS et la clé publiq
 #: docs/python/byok.md
 msgid "The KMS refused a step, which the message names. `hint` says what it lacks"
 msgstr "Le KMS a refusé une étape, que le message nomme. `hint` dit ce qui lui manque"
+
+#: docs/python/tape.md
+msgid "The *Alternative Name* and the *Application Specific Information*, as `Attributes`"
+msgstr "L'*Alternative Name* et l'*Application Specific Information*, sous forme d'`Attributes`"
 
 #: docs/python/transfer.md
 msgid "Another `KmipError`"
@@ -7750,6 +7966,10 @@ msgid "Windows 10 or newer"
 msgstr "Windows 10 ou plus récent"
 
 #: docs/node/settings.md
+msgid "[Below](1)"
+msgstr "[Plus bas](1)"
+
+#: docs/node/settings.md
 msgid "Read by"
 msgstr "Lue par"
 
@@ -7793,10 +8013,6 @@ msgstr "Par appel"
 msgid "none: no signature asked for"
 msgstr "aucune : aucune signature demandée"
 
-#: docs/post-quantum.md
-msgid "KMIP 3.0"
-msgstr "KMIP 3.0"
-
 #: docs/jwt.md
 msgid "What the program does"
 msgstr "Ce que fait le programme"
@@ -7808,6 +8024,10 @@ msgstr "Cosmian KMS 5.30.0"
 #: docs/byok.md
 msgid "Utimaco ESKM 8.54.9"
 msgstr "Utimaco ESKM 8.54.9"
+
+#: docs/tape.md
+msgid "What is refused"
+msgstr "Ce qui est refusé"
 
 #: docs/transfer.md
 msgid "State"
@@ -7874,6 +8094,10 @@ msgid "Running it"
 msgstr "Lancement"
 
 #: docs/agility/central-server.md
+msgid "Commands"
+msgstr "Commandes"
+
+#: docs/agility/central-server.md
 msgid "Command"
 msgstr "Commande"
 
@@ -7905,6 +8129,10 @@ msgstr "La connexion"
 msgid "JSON"
 msgstr "JSON"
 
+#: docs/cli/coverage.md
+msgid "With"
+msgstr "Avec"
+
 #: docs/terraform.md
 msgid "Destroying"
 msgstr "Détruire"
@@ -7921,9 +8149,9 @@ msgstr "Charge"
 msgid "Run it"
 msgstr "Lancement"
 
-#: docs/shortcuts.md
-msgid "A tag"
-msgstr "Un tag"
+#: docs/vendors.md
+msgid "In code"
+msgstr "En code"
 
 #: docs/profiles.md
 msgid "Point"

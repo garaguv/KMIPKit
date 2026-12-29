@@ -42,7 +42,7 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr ""
 
 #: docs/c-abi.md
-msgid "Version 1.5.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
+msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
 msgstr ""
 
 #: docs/c-abi.md
@@ -50,7 +50,7 @@ msgid "Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](1), [
 msgstr ""
 
 #: docs/c-abi.md
-msgid "The GitHub release [`v1.5.0`](1), has a prebuilt archive per platform: `kmipkit_c-1.5.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.0-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
+msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive per platform: `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
 msgstr ""
 
 #: docs/c-abi.md
@@ -354,6 +354,10 @@ msgid "A key wrapped for a cloud; moving keys to another server."
 msgstr ""
 
 #: docs/c-abi.md
+msgid "The attributes of the keys of tapes."
+msgstr ""
+
+#: docs/c-abi.md
 msgid "Which profile a server needs; the profile probe."
 msgstr ""
 
@@ -482,7 +486,7 @@ msgid "Building, installing and linking"
 msgstr ""
 
 #: docs/c/building.md
-msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.5.0`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
+msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.5.1`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
 msgstr ""
 
 #: docs/c/building.md
@@ -698,7 +702,7 @@ msgid "The systems each runs on are in [releases](1); why the OpenSSL differs, i
 msgstr ""
 
 #: docs/c/building.md
-msgid "`gh release download v1.5.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.0` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
+msgid "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
 msgstr ""
 
 #: docs/c/building.md
@@ -878,7 +882,7 @@ msgid "Checking what you built"
 msgstr ""
 
 #: docs/c/building.md
-msgid "prints `KMIPKit 1.5.0`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
+msgid "prints `KMIPKit 1.5.1`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
 msgstr ""
 
 #: docs/c/building.md
@@ -1066,7 +1070,7 @@ msgid "Tags, enumeration values and mask bits are always the `KMIP_*` constants.
 msgstr ""
 
 #: crates/kmipkit-ffi/examples/README.md
-msgid "`cargo test -p kmipkit-ffi` runs these against the test server of the repository, under the sanitizers: `quickstart`, `batch`, `reencrypt`, `profiles`, `listener` and `post_quantum`, comparing what they print with the guide, and `envelope`, `jwt`, `signing_key`, `byok`, `config_secret`, `transfer`, `probe` and `kmipkit_probe`, checking what they do. `tls_key` is run by the tests of C++, on Windows and macOS ([`test_tls_key.cpp`](1)). The other examples are built by CI with `make` and CMake, and run only against a real server, by hand."
+msgid "`cargo test -p kmipkit-ffi` runs these against the test server of the repository, under the sanitizers: `quickstart`, `batch`, `reencrypt`, `profiles`, `listener` and `post_quantum`, comparing what they print with the guide, and `envelope`, `jwt`, `signing_key`, `byok`, `tape`, `config_secret`, `transfer`, `probe` and `kmipkit_probe`, checking what they do. `tls_key` is run by the tests of C++, on Windows and macOS ([`test_tls_key.cpp`](1)). The other examples are built by CI with `make` and CMake, and run only against a real server, by hand."
 msgstr ""
 
 #: crates/kmipkit-ffi/examples/README.md
@@ -1106,7 +1110,7 @@ msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a r
 msgstr ""
 
 #: crates/kmipkit-ffi/README.md
-msgid "Version 1.5.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
+msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
 msgstr ""
 
 #: crates/kmipkit-ffi/README.md
@@ -1158,7 +1162,7 @@ msgid "`include/kmipkit.h`, which includes `kmipkit_operations.h` and `kmipkit_c
 msgstr ""
 
 #: crates/kmipkit-ffi/README.md
-msgid "The GitHub release [`v1.5.0`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.0-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.5.0-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
+msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.5.1-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
 msgstr ""
 
 #: crates/kmipkit-ffi/README.md
@@ -2135,14 +2139,6 @@ msgstr ""
 
 #: docs/c/messages.md
 msgid "An Integer that is a bit mask, given unsigned"
-msgstr ""
-
-#: docs/c/messages.md
-msgid "Date Time Extended"
-msgstr ""
-
-#: docs/c/messages.md
-msgid "Interval"
 msgstr ""
 
 #: docs/c/messages.md
@@ -3238,7 +3234,7 @@ msgid "Through an asynchronous pool, `kmip_async_retire(pool, &(kmip_id){.text =
 msgstr ""
 
 #: docs/c/shortcuts.md
-msgid "Rust starts a batch from the client, `client.batch()`, and C does the same, `kmip_batch_new(client)`, as Java, C# and C++ do; Python, Go and Node.js make a batch on its own and give it to whatever sends it ([the table of every language](1))."
+msgid "Rust starts a batch from the client, `client.batch()`, and C does the same, `kmip_batch_new(client)`, as the other languages do ([the table of every language](1))."
 msgstr ""
 
 #: docs/c/shortcuts.md
@@ -3390,8 +3386,10 @@ msgid "The whole program for this section is [`wrap_export.c`](1)."
 msgstr ""
 
 #: docs/c/keys.md
-msgid "**Out, in the clear.** *Get* returns the object as an item: a *Symmetric Key* with a *Key Block* inside. `kmip_object_key_bytes` gives the bytes of the key in any format whose *Key Material* is bytes (Raw, PKCS #8, X.509, PKCS #1...), the one the server sent. A server lets a key out like this only if it is extractable and not sensitive; many keys should be neither."
-msgstr ""
+#, fuzzy
+#| msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should be neither."
+msgid "**Out, in the clear.** *Get* returns the object as an item: a *Symmetric Key* with a *Key Block* inside. `kmip_object_key_bytes` gives the bytes of the key in any format whose *Key Material* is bytes (Raw, PKCS #8, X.509, PKCS #1...), the one the server sent. A server lets a key out like this only if it is extractable and not sensitive; many keys should never be let out."
+msgstr "**Vers l'extérieur, en clair.** *Get* renvoie l'objet. Un serveur ne laisse sortir une clé que si elle est extractible et non sensible ; beaucoup de clés ne devraient être ni l'un ni l'autre."
 
 #: docs/c/keys.md
 msgid "`key_format_type` of the request asks for a format (`KMIP_KEY_FORMAT_TYPE_RAW`, `KMIP_KEY_FORMAT_TYPE_PKCS_8`...). `kmip_export` takes the same fields and also returns the attributes of the object."
@@ -5094,7 +5092,7 @@ msgid "What a vendor lets a client say of a request beside its payload ([vendors
 msgstr "Ce qu'un fournisseur permet à un client de dire d'une requête en plus de sa charge utile ([vendors.md](1)). Un lot les refuse : `kmip_batch_set_message_extensions` les donne à une seule requête. À partir de la 1.5.0."
 
 #: docs/c/options.md
-msgid "A batch has its settings as functions: `kmip_batch_set_error_continuation`, `kmip_batch_set_asynchronous`, and `kmip_batch_set_call`, which takes the `asynchronous` and the settings of a `kmip_call` (and its `exchange_timeout_ms` and `client_correlation_value`) for the message of the batch, and its `values_as_given`, from 1.5.0 on, for every request in it. Its `extensions` must be empty: they belong to each request, and `kmip_batch_set_extensions` gives them to one ([batches](1))."
+msgid "A batch has its settings as functions: `kmip_batch_set_error_continuation`, `kmip_batch_set_asynchronous`, and `kmip_batch_set_call`, which takes the `asynchronous` and the settings of a `kmip_call` (and its `exchange_timeout_ms` and `client_correlation_value`) for the message of the batch, and its `values_as_given`, from 1.5.0 on, for the requests added after. Its `extensions` must be empty: they belong to each request, and `kmip_batch_set_extensions` gives them to one ([batches](1))."
 msgstr ""
 
 #: docs/c/options.md
@@ -6126,6 +6124,10 @@ msgid "Close the connection; stop listening and free the listener (interrupting 
 msgstr ""
 
 #: docs/c/server-requests.md
+msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time."
+msgstr ""
+
+#: docs/c/server-requests.md
 msgid "A server that is not accepted makes `kmip_listener_accept` fail with `KMIP_STATUS_TLS`, and an accept timeout with `KMIP_STATUS_TIMEOUT` (no other failure of `kmip_listener_accept` has that status, and its hint says \"accept again\"): the listener is still usable either way, and the example goes on to the next connection. A loop that serves treats both as \"accept again\", and `KMIP_STATUS_LISTENER_CLOSED` as the end. **Any other status is a failure of the listener itself**, such as no file descriptors left (`KMIP_STATUS_CONNECTION`): the next call would fail at once with the same, so a loop that ignores it spins. Say what happened and leave the loop, or wait before calling again."
 msgstr ""
 
@@ -6254,7 +6256,7 @@ msgid "A `kmip_options` with `host`, the fields of TLS, the waiting (`timeout_ms
 msgstr ""
 
 #: docs/c/probe.md
-msgid "Which ways of talking to the server to measure: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. Keep one in TTLV: JSON and XML are compared with it."
+msgid "Which ways of talking to the server to measure: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
 msgstr ""
 
 #: docs/c/probe.md
@@ -6606,8 +6608,14 @@ msgid "A product the library does not have is described in a file, a `vendor.yam
 msgstr ""
 
 #: docs/c/vendors.md
-msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `KMIP_STATUS_INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
-msgstr "Les noms en JSON et en XML, le texte pour une personne et la vérification de la version du produit sont alors ceux de n'importe quel autre produit. Charger de nouveau le même fichier ne change rien. Un fichier qui n'est pas dans le format, ou qui dit autre chose que les tables que la bibliothèque a de ce produit, est refusé avec la raison, et la ligne de ce qui n'est pas dans le format : `KMIP_STATUS_INVALID_ARGUMENT`. Les attributs de fournisseur du fichier sont vérifiés et ne sont pas conservés : ils n'ont pas besoin de table ([par fournisseur et par nom](1)). À partir de la 1.5.0. Pour avoir les constantes du produit dans la bibliothèque, pour tout le monde : [ajouter un fournisseur](2)."
+#, fuzzy
+#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
+msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: `KMIP_STATUS_INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
+msgstr "Les noms en JSON et en XML, le texte pour une personne et la vérification de la version du produit sont alors ceux de n'importe quel autre produit. Charger de nouveau le même fichier ne change rien. Un fichier qui n'est pas dans le format, ou qui dit autre chose que les tables que la bibliothèque a de ce produit, est refusé avec la raison, et la ligne de ce qui n'est pas dans le format : `InvalidArgument`. Les attributs de fournisseur du fichier sont vérifiés et ne sont pas conservés : ils n'ont pas besoin de table ([par fournisseur et par nom](1)). À partir de la 1.5.0. Pour avoir les constantes du produit dans la bibliothèque, pour tout le monde : [ajouter un fournisseur](2)."
+
+#: docs/c/vendors.md
+msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `kmip_vendor_value(acme, kmip_vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `kmip_send_operation` (or `kmip_async_send_operation`). What comes back is the *Response Payload* as the server sent it:"
@@ -6978,7 +6986,7 @@ msgid "Which library is loaded"
 msgstr ""
 
 #: docs/c/diagnostics.md
-msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.5.0\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
+msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.5.1\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
 msgstr ""
 
 #: docs/c/diagnostics.md
@@ -7243,6 +7251,42 @@ msgstr ""
 
 #: docs/c/byok.md
 msgid "[`byok.c`](1) makes a key in the KMS and writes the file for AWS:"
+msgstr ""
+
+#: docs/c/tape.md
+msgid "The keys of tapes, in C"
+msgstr ""
+
+#: docs/c/tape.md
+msgid "There are three functions. They ask nothing of the KMS: two of them add attributes to a list of yours, that of the request you send. To make the key:"
+msgstr ""
+
+#: docs/c/tape.md
+msgid "**Look at the status before you send.** If one of the two functions fails, the list stays as it was: a key made with it would have no barcode, and a *Locate* with no attributes finds every key."
+msgstr ""
+
+#: docs/c/tape.md
+msgid "Adds the *Alternative Name* and the *Application Specific Information*"
+msgstr ""
+
+#: docs/c/tape.md
+msgid "Adds only the second"
+msgstr ""
+
+#: docs/c/tape.md
+msgid "The text that the second has, to free with `kmip_string_free`: for a log, or for the table of tapes of the program"
+msgstr ""
+
+#: docs/c/tape.md
+msgid "`format` is one of `KMIP_TAPE_FORMAT_LTO`, `KMIP_TAPE_FORMAT_LTO4`, `KMIP_TAPE_FORMAT_LTO5`, `KMIP_TAPE_FORMAT_LTO6` and `KMIP_TAPE_FORMAT_LTO7` ([the formats](1)). There is no default: 0 is refused."
+msgstr ""
+
+#: docs/c/tape.md
+msgid "A KAD is longer than its format allows, both are empty, the barcode is empty or null, or an argument is missing. The message says which. Nothing was sent"
+msgstr ""
+
+#: docs/c/tape.md
+msgid "[`tape.c`](1) makes the key of a tape and finds it:"
 msgstr ""
 
 #: docs/c/transfer.md
@@ -7942,7 +7986,7 @@ msgid "Part of the [C guide](1). What can be relied on today, what can change, a
 msgstr ""
 
 #: docs/c/stability.md
-msgid "`1.5.0`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
+msgid "`1.5.1`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
 msgstr ""
 
 #: docs/c/stability.md
@@ -7954,7 +7998,7 @@ msgid "`2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_a
 msgstr ""
 
 #: docs/c/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0 and 1.5.0, [`v1.5.0`](1). 1.5.0 is of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, [`v1.5.1`](1). 1.5.0 and 1.5.1 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
 msgstr ""
 
 #: docs/c/stability.md

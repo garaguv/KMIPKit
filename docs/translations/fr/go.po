@@ -42,7 +42,7 @@ msgid "Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](1)). A c
 msgstr ""
 
 #: docs/go.md
-msgid "Version 1.5.0 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.5.0`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.5.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.5.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgstr ""
 
 #: docs/go.md
@@ -330,7 +330,7 @@ msgid "The package imports nothing outside the standard library: `go.mod` has no
 msgstr ""
 
 #: docs/go/install.md
-msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.5.0`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
+msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.5.1`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
 msgstr ""
 
 #: docs/go/install.md
@@ -374,7 +374,7 @@ msgid "It is written with the standard library only, and builds without cgo and 
 msgstr ""
 
 #: docs/go/install.md
-msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.5.0`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.5.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.0-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.5.0 are of ABI 2, the ABI the module 1.5.0 is built for; the module 1.5.0 does not compile against the headers of an older one, so take the library 1.5.0 or newer with it. No Rust, cargo or clone is needed:"
+msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.5.1`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.5.1 are of ABI 2, the ABI the module 1.5.1 is built for: it does not compile against the headers of a library before 1.5.0, of ABI 1. Take the library 1.5.1. That of 1.5.0 works too, without what 1.5.1 [corrects in it](4). No Rust, cargo or clone is needed:"
 msgstr ""
 
 #: docs/go/install.md
@@ -390,7 +390,7 @@ msgid "The Linux archives link the system's OpenSSL 3 (`libssl.so.3`), which mus
 msgstr ""
 
 #: docs/go/install.md
-msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.5.0`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
+msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.5.1`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
 msgstr ""
 
 #: docs/go/install.md
@@ -402,7 +402,7 @@ msgid "The package, with go get"
 msgstr ""
 
 #: docs/go/install.md
-msgid "`@v1.5.0` is the tag `bindings/go/v1.5.0`, published with 1.5.0. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
+msgid "`@v1.5.1` is the tag `bindings/go/v1.5.1`, published with 1.5.1. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
 msgstr ""
 
 #: docs/go/install.md
@@ -794,7 +794,7 @@ msgid "Linux, macOS"
 msgstr ""
 
 #: docs/go/install.md
-msgid "[`verifications/go`](1) built and started."
+msgid "[`verifications/go`](1) built, its own tests, and started."
 msgstr ""
 
 #: docs/go/install.md
@@ -918,7 +918,7 @@ msgid "PEM files with the certificate this end presents and its key."
 msgstr ""
 
 #: bindings/go/examples/README.md
-msgid "Without a server of your own, the test server of the repository answers `quickstart`, `batch`, `reencrypt`, `pool`, `async_pool`, `diagnostics`, `request_hook`, `telemetry`, `config_secret` (with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles` (its HTTPS port as the second server of `profiles`), and its `--identity` ports `envelope` and `field_encryption`. The first server carries out *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)). `sign`, `certificate`, `encrypt` and `wrap_export` need what it does not have (key pairs, *Sign*, AES-GCM, key wrapping, certificates); for `post_quantum`, `jwt`, `tls_key`, `byok` and `transfer`, the tests of the binding start others of its servers; `connect` and `key_lifecycle` have not been run against it. [The first request](2) says how to start it, and shows what the quickstart prints."
+msgid "Without a server of your own, the test server of the repository answers `quickstart`, `batch`, `reencrypt`, `tape`, `pool`, `async_pool`, `diagnostics`, `request_hook`, `telemetry`, `config_secret` (with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles` (its HTTPS port as the second server of `profiles`), and its `--identity` ports `envelope` and `field_encryption`. The first server carries out *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)). `sign`, `certificate`, `encrypt` and `wrap_export` need what it does not have (key pairs, *Sign*, AES-GCM, key wrapping, certificates); for `post_quantum`, `jwt`, `tls_key`, `byok` and `transfer`, the tests of the binding start others of its servers; `connect` and `key_lifecycle` have not been run against it. [The first request](2) says how to start it, and shows what the quickstart prints."
 msgstr ""
 
 #: bindings/go/examples/README.md
@@ -942,7 +942,7 @@ msgid "The test server of the repository, in the tests of the binding"
 msgstr ""
 
 #: bindings/go/examples/README.md
-msgid "`quickstart`, `batch`, `reencrypt`, `request_hook` and `profiles` run and print what [the guide](1) shows; `config_secret`, `envelope`, `field_encryption`, `post_quantum`, `jwt`, `tls_key`, `byok`, `transfer` and `probe` run too; a test plays a server against `listener`."
+msgid "`quickstart`, `batch`, `reencrypt`, `request_hook` and `profiles` run and print what [the guide](1) shows; `config_secret`, `envelope`, `field_encryption`, `post_quantum`, `jwt`, `tls_key`, `byok`, `tape`, `transfer` and `probe` run too; a test plays a server against `listener`."
 msgstr ""
 
 #: bindings/go/README.md
@@ -978,7 +978,7 @@ msgid "The guide is [`docs/go.md`](1); the examples, one program per task, are i
 msgstr ""
 
 #: bindings/go/README.md
-msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.5.0`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
+msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.5.1`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
 msgstr ""
 
 #: bindings/go/README.md
@@ -990,7 +990,7 @@ msgid "The archive can also be taken by hand ([installing](1))."
 msgstr ""
 
 #: bindings/go/README.md
-msgid "`go get` fetches the tag `bindings/go/v1.5.0`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
+msgid "`go get` fetches the tag `bindings/go/v1.5.1`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
 msgstr ""
 
 #: bindings/go/README.md
@@ -998,7 +998,7 @@ msgid "`operations_gen.go`, `constants_gen.go` and `hints_gen.go` are generated 
 msgstr ""
 
 #: bindings/go/README.md
-msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.5.0), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.5.0. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
+msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.5.1), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.5.1. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
 msgstr ""
 
 #: docs/go/connecting.md
@@ -1874,7 +1874,7 @@ msgid "Every mask is a type whose bits combine with `|`: `CryptographicUsageMask
 msgstr ""
 
 #: docs/go/requests.md
-msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.5.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
+msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.5.1`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
 msgstr ""
 
 #: docs/go/shortcuts.md
@@ -2174,7 +2174,7 @@ msgid "`Get` returns the object. In the clear, `ObjectKeyBytes` takes its bytes 
 msgstr ""
 
 #: docs/go/keys.md
-msgid "A server gives a key in the clear only if it is *Extractable* and not *Sensitive*; many keys should be neither. Wrapped, the server encrypts it with another key it holds first, and the key never leaves in the clear:"
+msgid "A server gives a key in the clear only if it is *Extractable* and not *Sensitive*; many keys should never be let out. Wrapped, the server encrypts it with another key it holds first, and the key never leaves in the clear:"
 msgstr ""
 
 #: docs/go/keys.md
@@ -2242,7 +2242,7 @@ msgid "Each response has the ciphertext of what the server could process so far.
 msgstr ""
 
 #: docs/go/cryptography.md
-msgid "In a [batch](1), the data of a request can be the result of an earlier one without the program sending it again: `kmipkit.DataOutputOf(...)` and `kmipkit.DataIndex(n)` in place of `DataBytes`, as `PlaceholderID` and `IndexID` are for identifiers. A shortcut takes the data as bytes; for these, set the field of the request it built ([a field no shortcut covers](2)). `DataOutputOf` takes a `kmipkit.Data` (`DataEncrypt`, `DataDecrypt`, `DataHash`...): which output of the earlier request. To keep that output on the server too, mark the earlier request ephemeral ([batches](3))."
+msgid "In a [batch](1), the data of a request can be the result of an earlier one without the program sending it again: `kmipkit.DataOutputOf(...)` and `kmipkit.DataIndex(n)` in place of `DataBytes`, as `PlaceholderID` and `IndexID` are for identifiers. A shortcut takes the data as bytes; for these, set the field of the request it built ([a field no shortcut covers](2)). `DataOutputOf` takes a `kmipkit.Data` (`DataEncrypt`, `DataDecrypt`, `DataHash`...): which output of the earlier request. So that this output does not leave the server either, mark the earlier request ephemeral ([batches](3))."
 msgstr ""
 
 #: docs/go/errors.md
@@ -2974,7 +2974,7 @@ msgid "A panic of the Rust library is not a crash: it becomes an error of the ki
 msgstr ""
 
 #: docs/go/troubleshooting.md
-msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.5.0`, or a pseudo-version for a commit not released)."
+msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.5.1`, or a pseudo-version for a commit not released)."
 msgstr ""
 
 #: docs/go/troubleshooting.md
@@ -4098,7 +4098,7 @@ msgid "the answer, up to `Options.Timeout` per read or write and `Options.Exchan
 msgstr ""
 
 #: docs/go/concurrency.md
-msgid "`Pool.Acquire` (and the methods of a `Pool`, its `ValidateRequest` and `PreviewRequest` too)"
+msgid "`Pool.Acquire` (and the methods of a `Pool` that send)"
 msgstr ""
 
 #: docs/go/concurrency.md
@@ -4126,7 +4126,7 @@ msgid "**Not** in C"
 msgstr ""
 
 #: docs/go/concurrency.md
-msgid "`AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (wait on a channel), `ValidateRequest` and `PreviewRequest` of a `Client`, building requests, `Encode`, `Decode` (short C calls that return at once)"
+msgid "`AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (wait on a channel), `ValidateRequest` and `PreviewRequest` of a `Client` or a `Pool`, building requests, `Encode`, `Decode` (short C calls that return at once)"
 msgstr ""
 
 #: docs/go/concurrency.md
@@ -4438,6 +4438,10 @@ msgid "In JSON or XML, the listener writes its answers in the forms of the stand
 msgstr ""
 
 #: docs/go/server-requests.md
+msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`InsecureAcceptAnyone`), the certificate, its dates and its authority are looked at each time. This is in the native library, which `go get` does not bring: the `kmipkit_c` the program runs with has to be 1.5.1 or newer. An older one of the same ABI loads too, and does not do it."
+msgstr ""
+
+#: docs/go/server-requests.md
 msgid "A server that is not accepted makes `listener.Accept()` fail with an `*Error` of the kind `StatusTLS`, and an accept timeout (5 minutes unless `ListenerOptions.AcceptTimeout` says otherwise) with one of the kind `StatusTimeout`, whose hint says \"accept again\": the listener is still usable either way, and the example goes on to the next connection. With an `AcceptTimeout` of `kmipkit.NoWait` it does not wait: it takes a server that has already connected, or fails with `StatusTimeout` at once. `StatusListenerClosed` is the end: another goroutine closed the listener."
 msgstr ""
 
@@ -4562,7 +4566,7 @@ msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `Connec
 msgstr ""
 
 #: docs/go/probe.md
-msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. Keep one in TTLV: JSON and XML are compared with it."
+msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
 msgstr ""
 
 #: docs/go/probe.md
@@ -4698,7 +4702,7 @@ msgid "Each product the library has tables for has a package of its own (`github
 msgstr ""
 
 #: docs/go/vendors.md
-msgid "The names are the ones the product writes in JSON and XML ([the tables](1)). [`examples/certificate`](2) is a whole program that sends a vendor's attribute (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`). The standard way, one attribute per field (`AddText(kmipkit.TagCertificateSubjectCN, ...)`), is what KMIP says; Cosmian KMS 5.30.0 refuses it ([discrepancy D13](3))."
+msgid "The names are the ones the product writes in JSON and XML ([`wire_name`](1) of its file). [`examples/certificate`](2) is a whole program that sends a vendor's attribute (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`). The standard way, one attribute per field (`AddText(kmipkit.TagCertificateSubjectCN, ...)`), is what KMIP says; Cosmian KMS 5.30.0 refuses it ([discrepancy D13](3))."
 msgstr ""
 
 #: docs/go/vendors.md
@@ -4750,8 +4754,10 @@ msgid "A product the library does not have is described in a file, a `vendor.yam
 msgstr ""
 
 #: docs/go/vendors.md
-msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: an error of the kind `StatusInvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
-msgstr ""
+#, fuzzy
+#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
+msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: an error of the kind `StatusInvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
+msgstr "Les noms en JSON et en XML, le texte pour une personne et la vérification de la version du produit sont alors ceux de n'importe quel autre produit. Charger de nouveau le même fichier ne change rien. Un fichier qui n'est pas dans le format, ou qui dit autre chose que les tables que la bibliothèque a de ce produit, est refusé avec la raison, et la ligne de ce qui n'est pas dans le format : `InvalidArgument`. Les attributs de fournisseur du fichier sont vérifiés et ne sont pas conservés : ils n'ont pas besoin de table ([par fournisseur et par nom](1)). À partir de la 1.5.0. Pour avoir les constantes du produit dans la bibliothèque, pour tout le monde : [ajouter un fournisseur](2)."
 
 #: docs/go/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperation` and `AsyncPool.GoOperation`). What comes back is the *Response Payload* as the server sent it:"
@@ -4822,7 +4828,7 @@ msgid "What it checks, and what it does not (what a particular server supports),
 msgstr ""
 
 #: docs/go/diagnostics.md
-msgid "Both take `*CallOptions` as a second argument (`nil` for none), and a `Pool` and an `AsyncPool` have both too: a `Pool`'s take one of its connections for the check and send nothing on it; an `AsyncPool`'s need no connection and send nothing. The preview is the whole message as text, credentials included, without its secrets ([what a trace never shows](1))."
+msgid "Both take `*CallOptions` as a second argument (`nil` for none), and a `Pool` and an `AsyncPool` have both too: those of a `Pool` and of an `AsyncPool` take no connection and send nothing. The preview is the whole message as text, credentials included, without its secrets ([what a trace never shows](1))."
 msgstr ""
 
 #: docs/go/diagnostics.md
@@ -5111,6 +5117,26 @@ msgstr "`kekID` manque pour Azure, ou est donné pour un autre. Rien n'a été e
 
 #: docs/go/byok.md
 msgid "`kekID` is empty for AWS and Google: here an empty one is none given. A `Client` is for one call at a time; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS:"
+msgstr ""
+
+#: docs/go/tape.md
+msgid "The keys of tapes, in Go"
+msgstr ""
+
+#: docs/go/tape.md
+msgid "There are three functions. They ask nothing of the KMS: two of them give a list of attributes, to which the program adds the rest of the request. To make the key:"
+msgstr ""
+
+#: docs/go/tape.md
+msgid "**Look at the error before you send**: the attributes are nil then, and a *Locate* without attributes finds every key."
+msgstr ""
+
+#: docs/go/tape.md
+msgid "`TapeFormat` is `TapeFormatLTO`, `TapeFormatLTO4`, `TapeFormatLTO5`, `TapeFormatLTO6` or `TapeFormatLTO7` ([the formats](1)). There is no default: 0 is refused. A nil KAD is an empty one."
+msgstr ""
+
+#: docs/go/tape.md
+msgid "[The example](1) makes the key of a tape and finds it:"
 msgstr ""
 
 #: docs/go/transfer.md
@@ -5810,11 +5836,11 @@ msgid "Part of the [Go guide](1). What can be relied on today, what can change, 
 msgstr ""
 
 #: docs/go/stability.md
-msgid "`1.5.0`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.5.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.0`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.5.0` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
+msgid "`1.5.1`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.5.1` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
 msgstr ""
 
 #: docs/go/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0 and 1.5.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
 msgstr ""
 
 #: docs/go/stability.md
@@ -5834,7 +5860,7 @@ msgid "Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When 
 msgstr ""
 
 #: docs/go/stability.md
-msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.0`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.5.0` for 1.5.0), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
+msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.5.1` for 1.5.1), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
 msgstr ""
 
 #: docs/go/stability.md

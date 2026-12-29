@@ -450,7 +450,7 @@ msgid "Calls `function` with every `Change`: `policy`, `kind` and `message`. The
 msgstr ""
 
 #: docs/rust/agility.md
-msgid "`store.close()` stops its thread, once a refresh in progress ends; its guards keep the policy they have. A listener of the store may close it: nothing is waited for there. A store that is dropped goes on while one of its guards, a clone of it or its hook is in use, and ends with the last of them. The client `Source::kmip` makes must not have the store's guards as its hook. What the store does is logged under `kmipkit::agility` too: versions applied and policies available again at `info`, invalid versions, policies unavailable and signed policies whose serials are not remembered at `warn`."
+msgid "`store.close()` stops its thread, once a refresh in progress ends; its guards keep the policy they have. A listener of the store may close it: nothing is waited for there, and it is told no more, not even the rest of the changes of that refresh. A store that is dropped goes on while one of its guards, a clone of it or its hook is in use, and ends with the last of them. The client `Source::kmip` makes must not have the store's guards as its hook. What the store does is logged under `kmipkit::agility` too: versions applied and policies available again at `info`, invalid versions, policies unavailable and signed policies whose serials are not remembered at `warn`."
 msgstr ""
 
 #: docs/rust/agility.md
@@ -2626,7 +2626,7 @@ msgid "The `message`, with the identifier of the key, and the `kind`: `NameNotMo
 msgstr ""
 
 #: docs/cpp/agility.md
-msgid "The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](1); from 1.2.0 on. Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](2)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read."
+msgid "The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](1); from 1.2.0 on). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](2)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read."
 msgstr ""
 
 #: docs/cpp/agility.md
@@ -4855,10 +4855,6 @@ msgstr ""
 
 #: docs/agility.md
 msgid "Verifying asks for both by default. It can be told that one is enough, for a verifier that knows only one of the algorithms: then whoever can forge one can forge the whole."
-msgstr ""
-
-#: docs/agility.md
-msgid "What is refused"
 msgstr ""
 
 #: docs/agility.md
@@ -7534,10 +7530,6 @@ msgid "Without valid assignments it does not start, and says the shortest that w
 msgstr ""
 
 #: docs/agility/central-server.md
-msgid "Commands"
-msgstr ""
-
-#: docs/agility/central-server.md
 msgid "The same program, with a command first, does what an administrator does by hand, without the network:"
 msgstr ""
 
@@ -7806,7 +7798,7 @@ msgid "**Whoever controls the server, or its folder, controls the cryptography o
 msgstr ""
 
 #: docs/agility/central-server.md
-msgid "**Mutual TLS**: the server accepts only programs whose certificate is signed by an authority of `--ca`, and the programs only a server their client trusts. In Rust, a listener that accepts anyone (`insecure_accept_anyone`) keeps the server from starting."
+msgid "**Mutual TLS**: the server accepts only programs whose certificate is signed by an authority of `--ca`, and the programs only a server their client trusts. From 1.5.1 on, every connection makes a whole handshake: the server gives no TLS ticket and keeps no session, so the certificate, its dates and its authority are looked at each time. In the other languages this is in the native library, which has to be `kmipkit_agility_c` 1.5.1 or newer. In Rust, a listener that accepts anyone (`insecure_accept_anyone`) keeps the server from starting."
 msgstr ""
 
 #: docs/agility/central-server.md
