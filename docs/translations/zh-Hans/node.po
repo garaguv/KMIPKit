@@ -1087,7 +1087,7 @@ msgstr "`maxMessageSize` 和 `maxDepth`"
 
 #: docs/node/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `messageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "基于流的传输读取响应的前 8 个字节，用 `messageLength(header)` 查询整条消息有多长，然后读取其余部分。如果到达的内容不是 KMIP 消息的开头，或消息大于所给的限制（没有给出时为 16 MiB），则失败。自 1.4.0 起。"
 
 #: docs/node/connecting.md
 msgid "`AsyncPool.over(transport, version)` is the same for a pool, whose requests then go one after the other."
@@ -1491,7 +1491,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "Field of `Call`"
-msgstr ""
+msgstr "`Call` 的字段"
 
 #: docs/node/requests.md
 msgid "nothing is said, which a server takes as Prohibited"

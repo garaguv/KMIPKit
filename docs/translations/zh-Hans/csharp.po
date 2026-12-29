@@ -1019,7 +1019,7 @@ msgstr "`Receive` 可以返回的最大请求，以及请求的最大嵌套深�
 
 #: docs/csharp/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.MessageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "基于流的传输读取响应的前 8 个字节，用 `Kmip.MessageLength(header)` 查询整条消息有多长，然后读取其余部分。如果到达的内容不是 KMIP 消息的开头，或消息大于所给的限制（没有给出时为 16 MiB），则失败。自 1.4.0 起。"
 
 #: docs/csharp/connecting.md
 msgid "For an `AsyncPool` there is `IAsyncTransport`, whose `ExchangeAsync` returns the answer as a `Task<byte[]>`, with the same `Encoding` and `TlsDetails`. The pool keeps the time of each call itself, and tells it to `LimitNextExchange(timeout)`, which returns nothing here: [over a transport of your own](1)."
@@ -1339,7 +1339,7 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "`KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](1))"
-msgstr ""
+msgstr "`KmipKit.Vendors.Cosmian.CertificateAttributes`（[厂商](1)）"
 
 #: docs/csharp/requests.md
 msgid "Every builder returns a standard `Item` that can be inspected, extended with `.With(...)`, or passed anywhere an `Item` is accepted."

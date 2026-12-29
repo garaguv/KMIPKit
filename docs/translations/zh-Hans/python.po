@@ -1135,7 +1135,7 @@ msgstr "`max_message_size` 和 `max_depth`"
 
 #: docs/python/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.message_length(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "基于流的传输读取响应的前 8 个字节，用 `kmipkit.message_length(header)` 查询整条消息有多长，然后读取其余部分。如果到达的内容不是 KMIP 消息的开头，或消息大于所给的限制（没有给出时为 16 MiB），则失败。自 1.4.0 起。"
 
 #: docs/python/connecting.md
 msgid "For an `AsyncPool` there is `AsyncTransport`, whose `exchange` is a coroutine, with the same `encoding` and `tls_details`. The pool keeps the time of each call itself, and tells it to `limit_next_exchange(timeout_ms)`, which returns nothing here: [over a transport of your own](1)."

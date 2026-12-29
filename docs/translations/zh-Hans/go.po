@@ -1319,7 +1319,7 @@ msgstr "`Receive` 可以返回的最大请求，以及请求的最大嵌套深�
 
 #: docs/go/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.MessageLength(header, 0)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "基于流的传输读取响应的前 8 个字节，用 `kmipkit.MessageLength(header, 0)` 查询整条消息有多长，然后读取其余部分。如果到达的内容不是 KMIP 消息的开头，或消息大于所给的限制（没有给出时为 16 MiB），则失败。自 1.4.0 起。"
 
 #: docs/go/connecting.md
 msgid "The same `Transport` serves an `AsyncPool`, with `kmipkit.AsyncPoolOver`. The pool keeps the time of each call itself, and tells it to `LimitNextExchange`, whose result does not matter there: [over a transport of your own](1)."
@@ -2275,7 +2275,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Field of `Error`"
-msgstr ""
+msgstr "`Error` 的字段"
 
 #: docs/go/errors.md
 msgid "What happened, as text for a person. It starts with `KMIP server: ` or `KMIPKit: `, where it comes from. The library writes it for every language; the binding puts the Go names in it (`Client.Locate`, `Options.Timeout`, a field of a request such as `ObjectType`, `Encoding*` for any `Encoding`). What the server wrote is never changed."
