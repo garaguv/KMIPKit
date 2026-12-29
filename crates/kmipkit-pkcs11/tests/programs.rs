@@ -364,7 +364,9 @@ fn nginx() {
 /// The same file of the key, read by the provider that the module itself is.
 #[test]
 fn nginx_without_another_provider() {
-    nginx_with("nginx-own", |kms| Some(common::provider_config(kms)));
+    nginx_with("nginx-own", |kms| {
+        Some(common::provider_config(kms, &["web"]))
+    });
 }
 
 fn nginx_with(name: &str, config: impl Fn(&Kms) -> Option<PathBuf>) {

@@ -1,16 +1,20 @@
 //! The common tests: one for each case of `tests/common/cases.txt`, under the
 //! same name in every language (docs/testing.md#the-common-tests).
 
+mod certificates;
 mod fake;
+mod servers;
 
 use std::fs;
 use std::io;
 
+use certificates::Certificates;
 use fake::Shared;
 use kmipkit::byok::{self, Cloud};
 use kmipkit::client::{CallOptions, Event, HeaderFields, Retry, Verdict};
 #[cfg(feature = "profile-files")]
 use kmipkit::codec::Naming;
+use kmipkit::codec::describe;
 use kmipkit::codec::{json, xml};
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::jws::JwsKey;
@@ -23,10 +27,11 @@ use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{MessageExtension, RequestMessage};
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
-    AttributeReference, DestroyRequest, DiscoverVersionsRequest, GetRequest, QueryRequest,
-    RegisterRequest,
+    AttributeReference, DestroyRequest, DiscoverVersionsRequest, GetRequest, NotifyRequest,
+    PutRequest, QueryRequest, RegisterRequest,
 };
 use kmipkit::protocol::{self, Item};
+use kmipkit::s2c::{self, Handler, Refusal};
 use kmipkit::spec::{
     AlternativeNameType, BatchErrorContinuationOption, CertificateType, CryptographicAlgorithm,
     CryptographicUsageMask, LinkType, Operation, QueryFunction, RevocationReasonCode,
@@ -34,11 +39,13 @@ use kmipkit::spec::{
 };
 use kmipkit::tape::{self, TapeFormat};
 use kmipkit::transport::tls::TlsDetails;
-use kmipkit::transport::{self, Encoding, Transport, UnreadAnswer};
-use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
-use kmipkit::{Client, ErrorKind, Version};
+use kmipkit::transport::{self, Encoding, Responder, Transport, UnreadAnswer};
+use kmipkit::ttlv::{self, DecodeErrorKind, Limits, TagId, Ttlv, Value};
+use kmipkit::{Client, Error, ErrorKind, Version};
+use servers::serve;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, mpsc};
+use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 
 /// The fields of each `data` line of the case `name`.
@@ -145,11 +152,94 @@ fn common_item_read_within_limits() {
         let mut limits = Limits::default();
         limits.max_message_size = row[1].parse().unwrap();
         limits.max_depth = row[2].parse().unwrap();
+        limits.max_message_items = row[3].parse().unwrap();
         let said = match ttlv::decode_with(&hex(row[0]), &limits) {
             Ok(_) => "read".to_string(),
             Err(error) => error.to_string(),
         };
-        assert!(said.contains(&row[3].replace('_', " ")), "{row:?}: {said}");
+        assert!(said.contains(&row[4].replace('_', " ")), "{row:?}: {said}");
+    }
+}
+
+#[test]
+fn common_item_shown_to_a_person() {
+    let shown = |bytes: &[u8]| {
+        let text = describe(&ttlv::decode(bytes).unwrap());
+        assert!(text.contains("hidden") && !text.contains("s3cr3t"));
+        text
+    };
+    let rows = rows("item_shown_to_a_person");
+    for row in &rows {
+        shown(&hex(row[0]));
+    }
+    let nothing = Ttlv::new(Tag::Data, Value::ByteString(Vec::new()));
+    let mut items = vec![nothing; 50_000];
+    items.push(ttlv::decode(&hex(rows[0][0])).unwrap());
+    let long = shown(&ttlv::encode(&Ttlv::structure(Tag::Attributes, items)).unwrap());
+    let lines: Vec<&str> = long.lines().collect();
+    let left = 50_002 - (lines.len() - 1);
+    let last = format!("... (cut at 1 MiB, {left} items not shown whole)");
+    assert_eq!(lines.last(), Some(&last.as_str()));
+}
+
+#[test]
+fn common_message_of_too_many_items() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let mut few = Limits::default();
+    few.max_message_items = 2;
+    let refused = Client::builder("localhost")
+        .port(server.port)
+        .tls(certificates.config())
+        .limits(few)
+        .connect()
+        .unwrap_err();
+    assert!(
+        matches!(&refused, Error::Decode { error, .. }
+            if error.kind == DecodeErrorKind::TooManyItems),
+        "{refused:?}"
+    );
+
+    /// Gives one request, and keeps what it is answered.
+    struct Asked(Option<Vec<u8>>, Limits, mpsc::Sender<Vec<u8>>);
+    impl Transport for Asked {
+        fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+            Ok(s2c::respond(&mut Nobody, request, 0).message)
+        }
+        fn responder(&mut self) -> Option<&mut dyn Responder> {
+            Some(self)
+        }
+    }
+    impl Responder for Asked {
+        fn receive(&mut self) -> Result<Option<Vec<u8>>, transport::Error> {
+            Ok(self.0.take())
+        }
+        fn reply(&mut self, response: &[u8]) -> Result<(), transport::Error> {
+            self.2.send(response.to_vec()).unwrap();
+            Ok(())
+        }
+        fn limits(&self) -> Limits {
+            self.1
+        }
+    }
+    struct Nobody;
+    impl Handler for Nobody {
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            unreachable!()
+        }
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            unreachable!()
+        }
+    }
+    let request = hex(rows("message_of_too_many_items")[0][0]);
+    for (limits, refused) in [(few, true), (Limits::default(), false)] {
+        let (answered, answers) = mpsc::channel();
+        let asked = Asked(Some(request.clone()), limits, answered);
+        let mut client = Client::over(asked, Version::V2_1);
+        client.serve(&mut Nobody).unwrap();
+        let answer = answers.recv().unwrap();
+        let says = |text: &[u8]| answer.windows(text.len()).any(|part| part == text);
+        assert_eq!(says(b"item limit"), refused);
     }
 }
 
@@ -325,6 +415,17 @@ fn common_vendor_of_the_program() {
         wrong.contains("420001") && wrong.contains("00000002"),
         "{wrong}"
     );
+}
+
+#[cfg(feature = "profile-files")]
+#[test]
+fn common_profile_that_is_refused() {
+    for row in rows("profile_that_is_refused") {
+        let text = String::from_utf8(hex(row[0])).unwrap();
+        let refused = kmipkit::profiles::load_str(&text).unwrap_err().to_string();
+        assert!(refused.contains(row[1]), "{refused:?}");
+        assert!(!refused.contains(|c: char| c.is_control() || c == '\u{2028}'));
+    }
 }
 
 #[test]
@@ -657,6 +758,25 @@ fn common_tls_details_of_one_connection() {
     }
 }
 
+#[test]
+fn common_error_with_a_long_identifier() {
+    for row in rows("error_with_a_long_identifier") {
+        let whole = "k".repeat(row[0].parse().unwrap());
+        let transport = Canned(hex(row[1]), Arc::default());
+        let mut client = Client::over(transport, Version::V2_1);
+        let error = client.destroy("key").send().unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::InvalidResponse);
+        let said = error.to_string();
+        assert!(said.contains(&"k".repeat(128)), "{said}");
+        assert!(!said.contains(&"k".repeat(129)), "{said}");
+        assert_eq!(said.contains("of 300 characters"), whole.len() > 128);
+        assert!(
+            matches!(&error, Error::IdentifierMismatch { answered, .. } if *answered == whole),
+            "{error:?}"
+        );
+    }
+}
+
 // Batches.
 
 /// Answers as the server does, with each Operation of *Query* an Integer.
@@ -883,6 +1003,57 @@ fn common_envelope_vectors() {
         valid += 1;
     }
     assert!(valid >= 8 && invalid >= 11, "{valid} {invalid}");
+}
+
+/// A setting takes the envelope by value: none can wait for a call.
+#[test]
+fn common_envelope_cleared_while_calls_run() {
+    struct Late(mpsc::Sender<()>, mpsc::Receiver<()>, Arc<AtomicBool>);
+    impl io::Read for Late {
+        fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+            self.0.send(()).unwrap();
+            let in_time = self.1.recv_timeout(Duration::from_secs(10)).is_ok();
+            self.2.store(in_time, Ordering::SeqCst);
+            Ok(0)
+        }
+    }
+    let (mut client, shared) = in_memory();
+    shared.0.lock().unwrap().authenticates = true;
+    let created = client
+        .create_aes_key(256)
+        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .send()
+        .unwrap();
+    let key = created.unique_identifier;
+    client.activate(&key).send().unwrap();
+    let envelope = Envelope::new(&key).reuse_data_key(100, Duration::from_secs(3600));
+    let (reading, begun) = mpsc::channel();
+    let (clearing, cleared) = mpsc::channel();
+    let (in_time, done) = (Arc::new(AtomicBool::new(false)), AtomicBool::new(false));
+    let late = Late(reading, cleared, Arc::clone(&in_time));
+    thread::scope(|scope| {
+        for _ in 0..4 {
+            scope.spawn(|| {
+                let mut own = Client::over(shared.clone(), Version::V2_1);
+                while !done.load(Ordering::SeqCst) {
+                    envelope.seal(&mut own, b"value", b"").unwrap();
+                }
+            });
+        }
+        scope.spawn(|| {
+            let sealed = envelope.seal_stream(&mut client, late, io::sink(), b"");
+            done.store(true, Ordering::SeqCst);
+            sealed.unwrap();
+        });
+        begun.recv().unwrap();
+        thread::sleep(Duration::from_millis(200));
+        envelope.clear_data_keys();
+        clearing.send(()).unwrap();
+    });
+    assert!(
+        in_time.load(Ordering::SeqCst),
+        "it waited for the calls running"
+    );
 }
 
 #[test]

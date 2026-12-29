@@ -179,6 +179,12 @@ public sealed class ClientOptions
     /// <summary>Maximum accepted structure nesting depth (0 uses default, 64; capped at 128).</summary>
     public nuint MaxDepth { get; set; }
 
+    /// <summary>
+    /// The most items a message may have, counting each structure and each field. 0 uses the default: 262,144, or one
+    /// for each 64 bytes of <see cref="MaxMessageSize"/> if that is more. From 1.6.0 on.
+    /// </summary>
+    public nuint MaxMessageItems { get; set; }
+
     /// <summary>How long a pool waits for an idle connection. Null or negative waits forever; zero does not wait.</summary>
     public TimeSpan? PoolWait { get; set; }
 
@@ -394,6 +400,9 @@ public sealed class ClientOptions
 
     /// <summary>Sets <see cref="MaxDepth"/>.</summary>
     public ClientOptions WithMaxDepth(nuint depth) { MaxDepth = depth; return this; }
+
+    /// <summary>Sets <see cref="MaxMessageItems"/>. From 1.6.0 on.</summary>
+    public ClientOptions WithMaxMessageItems(nuint items) { MaxMessageItems = items; return this; }
 
     /// <summary>Sets <see cref="PoolWait"/>.</summary>
     public ClientOptions WithPoolWait(TimeSpan? wait) { PoolWait = wait; return this; }
@@ -635,6 +644,7 @@ public sealed class ClientOptions
         o->ExchangeTimeoutMs = ToMillis(ExchangeTimeout);
         o->MaxMessageSize = MaxMessageSize;
         o->MaxDepth = MaxDepth;
+        o->MaxMessageItems = MaxMessageItems;
         // KMIP_NO_WAIT
         o->PoolWaitMs = PoolWait == TimeSpan.Zero ? long.MinValue : ToMillis(PoolWait);
         o->Username = arena.WriteText(Username, "ClientOptions.Username");
@@ -676,7 +686,10 @@ public sealed class ClientOptions
         return (nint)o;
     }
 
-    /// <summary>Formats the options without exposing secrets (keys, passphrases, PKCS #12, or passwords).</summary>
+    /// <summary>
+    /// Formats the options without exposing secrets (keys, passphrases, PKCS #12, passwords, or the query of
+    /// <see cref="HttpsPath"/>).
+    /// </summary>
     public override string ToString() => Show.Structure(
         "ClientOptions",
         "Host", Host,
@@ -701,7 +714,7 @@ public sealed class ClientOptions
         "MinimumTlsVersion", MinimumTlsVersion,
         "MaximumTlsVersion", MaximumTlsVersion,
         "Https", Https ? true : null,
-        "HttpsPath", HttpsPath,
+        "HttpsPath", Show.WithoutQuery(HttpsPath),
         "Encoding", Encoding,
         "Versions", _versions.Count == 0 ? null : _versions,
         "Version", Version,
@@ -710,6 +723,7 @@ public sealed class ClientOptions
         "ExchangeTimeout", ExchangeTimeout,
         "MaxMessageSize", MaxMessageSize == 0 ? null : MaxMessageSize,
         "MaxDepth", MaxDepth == 0 ? null : MaxDepth,
+        "MaxMessageItems", MaxMessageItems == 0 ? null : MaxMessageItems,
         "PoolWait", PoolWait,
         "Username", Username,
         "Password", Password is null ? null : "<set>",

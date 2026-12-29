@@ -135,7 +135,8 @@ functions (KMIP §10.1 in all three versions).
   bytes.
 - **Lenient where it is silent:** the content of padding bytes is not checked
   (the encoder always writes zeros).
-- **Bounded:** `Limits` caps message size (16 MiB) and nesting depth (64) by
+- **Bounded:** `Limits` caps message size (16 MiB), nesting depth (64) and the
+  number of items (262,144, which bounds the memory of the tree) by
   default (`decode`, for bytes in memory already, caps only the depth), and the depth is never more than `Limits::DEEPEST` (128), so that
   no message can overflow the stack; `message_length` reads a header to frame messages on a stream.
 - **Erased:** dropping a `Value` overwrites its bytes and text with zeros,
@@ -161,7 +162,8 @@ KMIP Profiles (§5.4.1 and §5.5.1, the same in all three versions):
   structures, the KMIP namespace); anything else (unknown attributes or
   members, stray text, DTDs, fractional numbers) is an error with the path of
   the offending item.
-- **Limits:** the `ttlv::Limits` size and depth limits apply to the document.
+- **Limits:** the `ttlv::Limits` size, depth and item limits apply to the document,
+  the last two before it is parsed.
 - Parsing uses two small, widely used crates: `roxmltree` (read-only XML, no
   DTD or external entities) and `serde_json`, which hands over each value as
   it is read, so that no tree of the JSON is made. Output is written by hand.

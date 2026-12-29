@@ -384,6 +384,7 @@ dependencies = [
  "foreign-types",
  "josekit",
  "log",
+ "nix",
  "openssl",
  "openssl-sys",
  "opentelemetry",
@@ -403,6 +404,7 @@ name = "kmipkit-agility"
 version = "1.5.1"
 dependencies = [
  "kmipkit",
+ "libc",
  "log",
  "openssl",
  "saphyr-parser",

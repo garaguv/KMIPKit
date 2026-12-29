@@ -204,6 +204,26 @@ fn a_message_without_header_is_a_batch() {
     );
 }
 
+/// What the server answers, and what is wrong in a file, stays on its line.
+#[test]
+fn an_answer_begins_no_line() {
+    let lab = Lab::new("send-lines");
+    let item = "<BatchItem><Operation type=\"Enumeration\" value=\"GetAttributes\"/><RequestPayload>\
+                <UniqueIdentifier type=\"TextString\" value=\"no&#10;such: Success\"/></RequestPayload></BatchItem>";
+    let message = format!("<RequestMessage>{item}{item}</RequestMessage>");
+    let ran = lab.run_with(&["send", "-", "--on-error", "continue"], message.as_bytes());
+    assert_eq!(ran.code, 1, "{}", ran.err);
+    assert!(ran.out.contains("no object no\\nsuch"), "{}", ran.out);
+    assert_eq!(ran.out.lines().count(), 2, "{}", ran.out);
+
+    let odd = r#"{"tag":"Odd\nhint: done","type":"Integer","value":1}"#;
+    for args in [&["message", "show", "-"][..], &["send", "-"]] {
+        let ran = lab.run_with(args, odd.as_bytes());
+        assert!(ran.err.contains("Odd\\nhint"), "{}", ran.err);
+        assert_eq!(ran.err.lines().count(), 1, "{}", ran.err);
+    }
+}
+
 #[test]
 fn a_message_with_its_header_is_sent_as_it_is() {
     let lab = Lab::new("send-whole");

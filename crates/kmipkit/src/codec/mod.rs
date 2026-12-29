@@ -267,7 +267,7 @@ fn quoted_up_to(text: &str, most: usize) -> String {
 }
 
 /// A value from a document as an error message shows it ([`SHOWN_VALUE`]).
-fn quoted_value(text: &str) -> String {
+pub(crate) fn quoted_value(text: &str) -> String {
     quoted_up_to(text, SHOWN_VALUE)
 }
 

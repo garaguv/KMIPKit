@@ -68,14 +68,16 @@ struct StoreOptions {
     std::chrono::milliseconds every{0};
     /// A local policy every policy of the store is put under (docs/agility/policy-format.md).
     std::optional<Policy> floor{};
-    /// Accept only policies signed by one of these; empty: no signature is asked for.
+    /// Accept only policies signed by one of these; empty: no signature is asked for. A program
+    /// that reads its keys from somewhere has to look at whether it has any.
     std::vector<TrustedKey> signed_by{};
     /// For a central server: the first wait before connecting again; zero for 1 second.
     std::chrono::milliseconds reconnect_shortest{0};
     /// The longest; zero for 5 minutes.
     std::chrono::milliseconds reconnect_longest{0};
     /// With signatures: the file that keeps the highest serial taken of each policy, so that an
-    /// older version is refused after a restart.
+    /// older version is refused after a restart. From 1.6.0 on the processes of one program may
+    /// give the same file; two programs, two files.
     std::optional<std::string> remember_serials{};
     Unavailable when_unavailable{Unavailable::KeepLast};
 };
@@ -89,7 +91,7 @@ struct Change {
         Applied = 1u,
         /// A new version is invalid, or below the floor: the previous one stays.
         Invalid = 2u,
-        /// The policy cannot be had.
+        /// The policy cannot be had, or the serial of its new version cannot be written.
         Unavailable = 3u,
         /// It can be had again, unchanged.
         Available = 4u,

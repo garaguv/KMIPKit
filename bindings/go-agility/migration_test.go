@@ -245,7 +245,7 @@ func TestDataIsEncryptedAgainInsideTheServer(t *testing.T) {
 		t.Fatal("encrypted again")
 	}
 	// The server refuses data that is not whole: the client's own error.
-	kept.AuthenticatedEncryptionTag = []byte("no")
+	kept.AuthenticatedEncryptionTag = []byte("no, not this tag")
 	for _, through := range []bool{false, true} {
 		_, err := on.reencrypt("go-inside", kept, &agility.ReencryptOptions{CryptographicParameters: gcm(), ThroughTheClient: through})
 		var core *kmipkit.Error
@@ -271,8 +271,15 @@ func TestDataWithoutATagIsWrong(t *testing.T) {
 	// The first server authenticates nothing, so nor the additional data.
 	on := connect(t, needServer(t).port)
 	kept := on.encrypted("go-wrong")
+	kept.CryptographicParameters = nil
 	for _, through := range []bool{false, true} {
-		if _, err := on.reencrypt("go-wrong", kept, &agility.ReencryptOptions{ThroughTheClient: through}); kindOf(err) != agility.StatusWrongData {
+		options := &agility.ReencryptOptions{ThroughTheClient: through}
+		if _, err := on.reencrypt("go-wrong", kept, options); kindOf(err) != agility.StatusRefused {
+			t.Errorf("through the client %t: %v", through, err)
+		}
+		// Also if the program says that this key encrypts without one.
+		options.OldKeys = []agility.OldKey{{UniqueIdentifier: kept.UniqueIdentifier}}
+		if _, err := on.reencrypt("go-wrong", kept, options); kindOf(err) != agility.StatusWrongData {
 			t.Errorf("through the client %t: %v", through, err)
 		}
 	}

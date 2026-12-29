@@ -42,6 +42,12 @@ nodejs.org load a provider on both systems, and their handshakes use it.
 7. **The headers of OpenSSL are not used.** The numbers and the types of the interface are
    written in that file. They are fixed for all of OpenSSL 3 and 4, and the module has an
    OpenSSL of its own inside, whose headers are not those of the program.
+8. **It signs only with the keys that its configuration names** (added on 2026-12-28, for 1.6.0). The file of a key
+   only says which key of the KMS it is, so who configures the program says which of them it may be: the
+   section of `openssl.cnf` that names the module has `keys`, a list of
+   addresses, and without it no key may be used. `keys = *` is any key. The list is
+   there and not in the configuration of the servers, because it is of the program and not of the
+   KMS: two programs with the same client may be allowed different keys. An older module does not look at it.
 
 ## What was considered and left out
 

@@ -197,12 +197,77 @@ func TestCommonItemEqualToAnother(t *testing.T) {
 
 func TestCommonItemReadWithinLimits(t *testing.T) {
 	for _, row := range commonRows(t, "item_read_within_limits") {
-		_, err := kmipkit.DecodeWith(kmipkit.EncodingTTLV, commonHex(row[0]), nil, int(commonNumber(row[1])), int(commonNumber(row[2])))
+		limits := kmipkit.DecodeLimits{MaxMessageSize: int(commonNumber(row[1])), MaxDepth: int(commonNumber(row[2])), MaxMessageItems: int(commonNumber(row[3]))}
+		_, err := kmipkit.DecodeWithin(kmipkit.EncodingTTLV, commonHex(row[0]), nil, limits)
 		said := "read"
 		if err != nil {
 			said = err.Error()
 		}
-		expect(t, strings.Contains(said, strings.ReplaceAll(row[3], "_", " ")), fmt.Sprint(row, ": ", said))
+		expect(t, strings.Contains(said, strings.ReplaceAll(row[4], "_", " ")), fmt.Sprint(row, ": ", said))
+	}
+}
+
+func TestCommonItemShownToAPerson(t *testing.T) {
+	shown := func(item *kmipkit.Item) string {
+		text := fmt.Sprint(item)
+		expect(t, strings.Contains(text, "hidden") && !strings.Contains(text, "s3cr3t"), "an item shown")
+		return text
+	}
+	rows := commonRows(t, "item_shown_to_a_person")
+	for _, row := range rows {
+		shown(must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(row[0]))))
+	}
+	items := make([]*kmipkit.Item, 50_001)
+	for i := range items {
+		items[i] = kmipkit.Bytes(kmipkit.TagData, nil)
+	}
+	items[50_000] = must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(rows[0][0])))
+	lines := strings.Split(shown(kmipkit.Structure(kmipkit.TagAttributes, items...)), "\n")
+	last := fmt.Sprintf("... (cut at 1 MiB, %d items not shown whole)", 50_002-(len(lines)-1))
+	expect(t, lines[len(lines)-1] == last, lines[len(lines)-1])
+}
+
+// asking is a server that asks once, and what it is answered.
+type asking struct {
+	most            int
+	request, answer []byte
+}
+
+func (a *asking) Exchange(request []byte) ([]byte, error) {
+	reply, _, err := kmipkit.Respond(&kmipkit.Handler{}, request)
+	return reply, err
+}
+
+func (a *asking) Receive() ([]byte, error) {
+	next := a.request
+	a.request = nil
+	return next, nil
+}
+
+func (a *asking) Reply(response []byte) error {
+	a.answer = slices.Clone(response)
+	return nil
+}
+
+func (a *asking) MaxMessageItems() int { return a.most }
+
+func TestCommonMessageOfTooManyItems(t *testing.T) {
+	options := needServer(t).options()
+	options.MaxMessageItems = 2
+	_, err := kmipkit.Connect(options)
+	var refused *kmipkit.Error
+	expect(t, errors.As(err, &refused) && refused.Kind == kmipkit.StatusInvalidResponse, fmt.Sprint(err))
+	expect(t, refused.Values.TTLVProblem == kmipkit.TTLVProblemTooManyItems, refused.Error())
+	options.MaxMessageItems = -1
+	_, err = kmipkit.Connect(options)
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "a negative one")
+	for _, most := range []int{0, 2} {
+		server := &asking{most: most, request: commonHex(commonRows(t, "message_of_too_many_items")[0][0])}
+		client := must(kmipkit.ClientOver(server, kmipkit.Version21))
+		end, err := client.Serve(&kmipkit.Handler{})
+		_ = client.Close()
+		expect(t, err == nil && end == kmipkit.ServeEndClosed, fmt.Sprint(end, err))
+		expect(t, strings.Contains(string(server.answer), "item limit") == (most == 2), "what is answered")
 	}
 }
 
@@ -361,6 +426,15 @@ func TestCommonVendorOfTheProgram(t *testing.T) {
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && strings.Contains(err.Error(), "something else"), fmt.Sprint(err))
 	_, err = kmipkit.ParseVendor(strings.NewReplacer(`"54A001"`, `"420001"`, "8000A002", "00000002").Replace(text))
 	expect(t, strings.Contains(fmt.Sprint(err), "420001") && strings.Contains(fmt.Sprint(err), "00000002"), fmt.Sprint(err))
+}
+
+func TestCommonProfileThatIsRefused(t *testing.T) {
+	for _, row := range commonRows(t, "profile_that_is_refused") {
+		err := kmipkit.LoadProfileText(string(commonHex(row[0])))
+		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint(err))
+		message := err.Error()
+		expect(t, strings.Contains(message, row[1]) && !strings.ContainsAny(message, "\n\x1b\u2028"), fmt.Sprintf("%q", message))
+	}
 }
 
 func TestCommonRequestWithAnEmptyIdentifier(t *testing.T) {
@@ -601,6 +675,23 @@ func TestCommonTlsDetailsOfOneConnection(t *testing.T) {
 	for _, expected := range of {
 		details, known := client.TLSDetails()
 		expect(t, known && details == expected, fmt.Sprint(details))
+	}
+}
+
+func TestCommonErrorWithALongIdentifier(t *testing.T) {
+	for _, row := range commonRows(t, "error_with_a_long_identifier") {
+		whole := strings.Repeat("k", int(commonNumber(row[0])))
+		client := must(kmipkit.ClientOver(&cannedTransport{answer: commonHex(row[1])}, kmipkit.Version21))
+		defer client.Close()
+		err := client.Send(t.Context(), kmipkit.NewDestroyRequest(kmipkit.TextID("key")), nil)
+		var failed *kmipkit.Error
+		if !errors.As(err, &failed) || failed.Kind != kmipkit.StatusInvalidResponse {
+			t.Fatalf("not an invalid response: %v", err)
+		}
+		expect(t, failed.Values.AnsweredIdentifier == whole, "the identifier as a value: "+failed.Values.AnsweredIdentifier)
+		expect(t, strings.Contains(failed.Message, strings.Repeat("k", 128)) &&
+			!strings.Contains(failed.Message, strings.Repeat("k", 129)) &&
+			strings.Contains(failed.Message, "of 300 characters") == (len(whole) > 128), "message: "+failed.Message)
 	}
 }
 

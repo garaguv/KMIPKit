@@ -10,9 +10,19 @@ from dataclasses import replace
 from typing import Any
 
 import pytest
-from kmipkit import Client, CryptographicParameters, Id, Item, KmipError, Request, RevocationReason
+from kmipkit import (
+    Client,
+    CryptographicParameters,
+    Id,
+    Item,
+    KmipError,
+    Options,
+    Request,
+    RevocationReason,
+)
 from kmipkit.constants import (
     BlockCipherMode,
+    CredentialType,
     HashingAlgorithm,
     Operation,
     RevocationReasonCode,
@@ -27,12 +37,16 @@ from kmipkit_agility import (
     Encrypted,
     Guard,
     KeySignature,
+    Mode,
+    OldKey,
     Policy,
     Rotated,
     RotationProblemKind,
     SignatureCheck,
     SignatureState,
     SignWith,
+    Source,
+    _owned,
 )
 from kmipkit_agility.errors import checks_of
 from kmipkit_agility.migration import keeping, parameters
@@ -239,7 +253,7 @@ def test_data_is_encrypted_again_inside_the_server(server: Server) -> None:
         again = guard.reencrypt(client, "dek", "python-inside", moved)
         assert again is None
         # The server refuses data that is not whole: the client's own error.
-        wrong = replace(kept, authenticated_encryption_tag=b"no")
+        wrong = replace(kept, authenticated_encryption_tag=b"no, not this tag")
         for through_the_client in (False, True):
             with pytest.raises(KmipError, match="the tag is not of this data"):
                 guard.reencrypt(
@@ -288,6 +302,18 @@ def test_data_without_a_tag_is_wrong(server: Server) -> None:
             failed(
                 lambda through=through: guard.reencrypt(  # type: ignore[misc]
                     client, "dek", "python-wrong", kept, through_the_client=through
+                ),
+                agility.REFUSED,
+            )
+            # Also if the program says that this key encrypts without one.
+            failed(
+                lambda through=through: guard.reencrypt(  # type: ignore[misc]
+                    client,
+                    "dek",
+                    "python-wrong",
+                    kept,
+                    through_the_client=through,
+                    old_keys=[OldKey(str(old))],
                 ),
                 agility.WRONG_DATA,
             )
@@ -430,3 +456,45 @@ def test_the_copies_for_a_call_are_wiped_also_if_it_fails() -> None:
         assert any(keep[0])
         raise LookupError
     assert not any(keep[0])
+
+
+def test_nothing_that_cannot_be_wiped_is_made_of_a_secret(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`Item.encode` gives a `bytes`, which nobody can overwrite."""
+
+    def encode(item: Item, *given: object) -> bytes:
+        raise AssertionError(f"a bytes of {item} {given}")
+
+    credential = Item.structure(
+        Tag.CREDENTIAL,
+        Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.USERNAME_AND_PASSWORD),
+        Item.structure(
+            Tag.CREDENTIAL_VALUE,
+            Item.text(Tag.USERNAME, "alice"),
+            Item.text(Tag.PASSWORD, "a password"),
+        ),
+    )
+    request = Item.structure(Tag.REQUEST_MESSAGE, credential)
+    monkeypatch.setattr(Item, "encode", encode)
+    with keeping() as keep:
+        parameters(gcm(), keep)
+        assert Item.decode(bytes(keep[0])) == gcm()
+
+    wiped: list[bytes] = []
+
+    def wipe(array: Any) -> None:
+        held = b"a password" in bytes(array)
+        _owned.wipe(array)
+        if held:
+            wiped.append(bytes(array))
+
+    monkeypatch.setattr("kmipkit_agility.guard.wipe", wipe)
+    monkeypatch.setattr("kmipkit._convert.wipe", wipe)
+    with (
+        Policy.from_yaml("format: 1\nname: orders\n") as policy,
+        Guard(policy, Mode.ENFORCE) as guard,
+        pytest.raises(AgilityError),
+    ):
+        guard.decide(request)
+    Source.central(Options(host="localhost", credentials=[credential])).close()
+    assert len(wiped) == 2
+    assert not any(map(any, wiped))

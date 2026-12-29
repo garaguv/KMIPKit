@@ -78,6 +78,8 @@ those two; the library answers the rest and writes the responses.
     KMIP_CA                PEM file with the authority that        required
                            signed the certificates of the servers
                            to accept.
+    KMIP_SERVER_NAME       The name their certificate must be for. any of that
+                                                                   authority
 
 It runs until it is stopped. Like quickstart.py, it uses nothing of the
 other examples.
@@ -138,14 +140,17 @@ def required(name: str) -> str:
 
 def main() -> int:
     # Like any TLS server, the listener presents a certificate. It accepts
-    # only servers whose own certificate is signed by the authority given:
-    # what arrives here is key material to trust.
+    # only servers whose own certificate is signed by the authority given and,
+    # if that authority signs others too, is for the name of the server: what
+    # arrives here is key material to trust.
     address = os.environ.get("KMIP_LISTEN", "127.0.0.1:5696")
+    name = os.environ.get("KMIP_SERVER_NAME")
     options = ListenerOptions(
         address=address,
         certificate_file=required("KMIP_CERT"),
         key_file=required("KMIP_KEY"),
         ca_file=required("KMIP_CA"),
+        server_names=[name] if name else [],
     )
     try:
         with Listener(options) as listener:
@@ -239,7 +244,8 @@ A `Handler` is subclassed with the methods of the operations to answer:
   it should not know. It is logged, with its traceback, to the logger
   `kmipkit` at `ERROR` (`a handler failed; the request is refused`).
   Whatever the handler does, the library gets a defined answer and the
-  connection goes on.
+  connection goes on. So it does if a signal arrives as the method is about to
+  start, and it never runs: the request is refused (from 1.6.0 on).
 - A method runs on the thread that called `serve`, and cannot use the
   `Connection` or `Client` that is serving, nor close the `Client`
   (`RuntimeError`). It can read `connection.peer` and
@@ -255,17 +261,21 @@ A `Handler` is subclassed with the methods of the operations to answer:
 | `address` | required | Where to listen: `"0.0.0.0:5697"`, `"127.0.0.1:0"` (any free port; `listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on). |
 | `certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` | required | The certificate the listener presents, as for a client ([connecting](connecting.md#client-certificates-mutual-tls)). |
 | `key_passphrase` | `None`: an encrypted key is a `ConfigurationError` of `Listener` | The passphrase of the PEM private key, if it is encrypted. |
-| `ca_file`, `ca_files` (a list) or `ca_pem` | required, unless `insecure_accept_anyone` | The authorities whose servers are accepted: what connects must present a certificate they signed. |
+| `ca_file`, `ca_files` (a list) or `ca_pem` | required, unless `insecure_accept_anyone` | The authorities whose servers are accepted: what connects must present a certificate they signed. A revocation list in them is refused by `Listener`: nobody would look at it. |
+| `server_names` (a list) | empty: every certificate of the authorities | The names of the servers accepted: host names or IP addresses. From 1.6.0 on. |
+| `crl_file`, `crl_pem` | `None`: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on. |
+| `max_handshakes`, `max_handshakes_per_address` | `0`: 64 and 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). From 1.6.0 on. |
 | `insecure_accept_anyone` | `False` | Accept whoever connects, with or without a certificate. For tests. `options.verifies_clients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `encoding` | `Encoding.TTLV` | The encoding the servers speak. |
 | `https`, `https_path` | `False`, `/kmip` | Expect the messages in HTTPS POST requests, at that path. A path turns `https` on by itself. |
 | `timeout_ms` | the library's (30 s) | How long to wait for a server to speak; negative: forever. |
 | `accept_timeout_ms` | `None`: 5 minutes | How long `accept` waits for a server to connect before it raises `TimeoutFailure` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. 0: it does not wait, and takes a server that has already connected. Negative: for as long as it takes. `listener.close()` interrupts the wait either way. |
-| `handshake_timeout_ms` | `None`: `timeout_ms` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write. |
+| `handshake_timeout_ms` | `None`: `timeout_ms`, and 30 seconds at most | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write, and then `accept` makes one handshake after another: a server that says nothing holds the rest. |
 | `message_timeout_ms` | `None`: 120 seconds, or `timeout_ms` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` raises `TimeoutFailure` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout_ms`. Negative: no bound beyond `timeout_ms` for each read and write. From 1.2.0 on. |
 | `minimum_tls_version` | `0`: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept`). From 1.2.0 on. |
 | `cipher_list`, `cipher_suites` | `None`: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `max_message_size`, `max_depth` | the library's (16 MiB, 64) | The largest and most deeply nested message accepted. The depth is at most 128. |
+| `max_message_items` | `0`: 262,144, or one for each 64 bytes of `max_message_size` if that is more | The most items a request may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. |
 | `naming` | `None`: the standard's forms, KMIP's names only | How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: a [`Naming`](settings.md#naming) ([below](#how-the-answers-are-written)). |
 
 In the other three times a 0 is refused (`ValueError`): `None` is the default.
@@ -273,10 +283,47 @@ In the other three times a 0 is refused (`ValueError`): `None` is the default.
 `listener.closed` says whether `close` was called: nothing is accepted any
 more.
 
-A listener accepts only servers whose certificate the authority signed:
-what arrives is key material, to be trusted only from a server the program
-trusts. `key_pem`, `pkcs12`, `pkcs12_password` and `key_passphrase` are
-left out of the `repr` of `ListenerOptions`.
+Whoever has no certificate of the authority does not get in: what arrives is key
+material, to be trusted only from a server the program trusts. `key_pem`, `pkcs12`,
+`pkcs12_password` and `key_passphrase` are left out of the `repr` of
+`ListenerOptions`.
+
+> [!WARNING]
+> **Every certificate of that authority gets in**, not only the one of the KMS. If the
+> authority also signs the certificates of the clients of the KMS, each of them can push
+> keys to this program. Say which servers are expected with `server_names` (from
+> 1.6.0 on), or give an authority that signs nothing else.
+
+```python
+from kmipkit import ListenerOptions
+
+only_the_kms = ListenerOptions(
+    address="0.0.0.0:5697",
+    certificate_file="listener.pem",
+    key_file="listener.key",
+    ca_file="kms-ca.pem",
+    server_names=["kms-1.example.com", "kms-2.example.com"],
+    crl_file="kms-ca.crl",
+)
+```
+
+`server_names` takes host names and IP addresses, and a certificate for any of them is
+enough. They are looked for as a client looks for the name of its server: in the
+*Subject Alternative Name* of the certificate, or in its *Common Name* if it has no
+host name there.
+
+`crl_file`, or `crl_pem` in memory, has the revocation lists of the authorities
+of the chain, as [for a client](../tls-recipes.md#revoked-certificates): whose
+certificate is in one does not get in. The file is read again for each connection.
+Replace it before its *Next Update*: **with a list that has ended, or a file that
+cannot be used, nobody gets in**. Without them nothing looks at whether a
+certificate was revoked. From 1.6.0 on.
+
+At most 64 servers may be in their TLS handshake at once (`max_handshakes`), and
+16 from one address (`max_handshakes_per_address`): who connects past that is
+closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same
+address, raise the second. Many addresses can still take them all: keep the port
+behind a firewall where others than the servers can reach it. From 1.6.0 on.
 
 From 1.5.1 on, every connection makes a whole handshake: the listener keeps no
 TLS session and gives no ticket for one. Unless it accepts anyone
@@ -359,10 +406,10 @@ def start(listener: Listener, handler: Handler, threads: int) -> list[threading.
 ```
 
 `accept` does two things: it waits for a server to connect, and makes
-the TLS handshake with it. A server that connects and says nothing holds that
-call for as long as the handshake may take
-(`handshake_timeout_ms`). From 1.4.0 on `listener.incoming()` only
-waits, and gives an `Incoming`: its `peer` is the address of the server, and
+the TLS handshake with it. The handshakes of several servers go on beside each other: one that
+connects and says nothing holds no other. From 1.4.0 on `listener.incoming()` only
+waits, and gives an `Incoming`, for a program that looks at who connected first:
+its `peer` is the address of the server, and
 its `handshake()`, in a thread of its own, gives the `Connection`:
 
 ```python
@@ -446,8 +493,7 @@ def stop(listener: Listener, accepting: list[threading.Thread]) -> None:
         thread.join()
 ```
 
-A handshake under way when the listener is closed is finished first; it has
-`handshake_timeout_ms` (`timeout_ms` unless it is set) for the whole handshake.
+The servers whose handshake was under way when the listener is closed are closed.
 
 `Connection.close()`, from another thread, ends a `serve` in progress: it
 raises `ConnectionFailure` at once, or when the handler's method it is in
@@ -553,6 +599,11 @@ Permission Denied keys are not replaced here
 since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the
 request is read with (0: 16 MiB and 64 levels). A request over them is answered
 with *Invalid Message*.
+The request may have 262,144 items, or one for each 64 bytes of
+`max_message_size` if that is more, which this call does not change. From
+1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of
+the request says, and at most `max_message_size`, or 64 KiB if that is more:
+what does not fit is refused with *Response Too Large*.
 
 On a connection of a listener, `receive()` and `reply(response)` do what `serve`
 does, one message at a time: for a program that does something between two of

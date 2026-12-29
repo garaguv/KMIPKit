@@ -596,6 +596,34 @@ fn a_server_whose_pages_do_not_end_is_an_error() {
     assert!(error.contains("does not end"), "{error}");
 }
 
+#[test]
+fn once_the_time_is_over_nothing_more_is_asked() {
+    let (mut client, shared, guard) = connected(Version::V2_1);
+    for name in ["1", "2", "3"] {
+        guard.create_key(&mut client, "dek", name).unwrap();
+    }
+    let read = |client: &mut Client, limit| {
+        shared.0.lock().unwrap().received.clear();
+        let options = InventoryOptions::default().time_limit(limit);
+        let keys = guard.inventory(client, options).unwrap().keys;
+        let errors: Vec<_> = keys.into_iter().map(|key| key.error).collect();
+        let asked = format!("{:?}", shared.0.lock().unwrap().received);
+        (errors, asked.matches("GetAttributes").count())
+    };
+    let second = std::time::Duration::from_secs(1);
+    // An hour, with zero too, and as long as it takes.
+    assert_eq!(InventoryOptions::default().time_limit, 3600 * second);
+    let (whole, asked) = read(&mut client, std::time::Duration::ZERO);
+    assert_eq!(whole, [None, None, None]);
+    assert_eq!(read(&mut client, std::time::Duration::MAX), (whole, asked));
+    // The keys were listed, and reading the first takes all the time.
+    shared.0.lock().unwrap().attributes_take = second;
+    let (errors, less) = read(&mut client, second / 2);
+    let over = Some("the time limit of 500ms is over".to_string());
+    assert_eq!(errors, [None, over.clone(), over]);
+    assert_eq!(less * 3, asked);
+}
+
 /// A connection that does `before` something to the server when it is the
 /// turn of each request, counted from 0; `false`: the connection is lost.
 struct Watched<F>(Shared, usize, F);

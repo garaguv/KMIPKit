@@ -211,6 +211,9 @@ export interface Options extends Settings {
   maxMessageSize?: number | undefined;
   /** The deepest nesting accepted. 0: the default (64). At most 128: more is taken as 128. */
   maxDepth?: number | undefined;
+  /** The most items a message may have, counting each structure and each field. 0: the default,
+   * 262,144, or one for each 64 bytes of `maxMessageSize` if that is more. From 1.6.0 on. */
+  maxMessageItems?: number | undefined;
   /** How long a pool makes a caller wait for a connection, in milliseconds. Not given, or
    * negative: for ever. 0: it does not wait. */
   poolWaitMs?: number | bigint | undefined;
@@ -278,6 +281,7 @@ const NUMBERS = {
   exchangeTimeoutMs: 'limit',
   maxMessageSize: 'size_t',
   maxDepth: 'size_t',
+  maxMessageItems: 'size_t',
   negotiation: 'uint32_t',
   connection: 'uint32_t',
 } as const;

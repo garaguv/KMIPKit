@@ -22,6 +22,7 @@ import threading
 import weakref
 from collections.abc import Callable, Sequence
 from ctypes import (
+    addressof,
     byref,
     c_bool,
     c_char_p,
@@ -29,6 +30,7 @@ from ctypes import (
     c_size_t,
     c_uint32,
     c_void_p,
+    cast,
     pointer,
     sizeof,
     string_at,
@@ -762,6 +764,10 @@ class Options:
         max_depth: The deepest nesting accepted. 0: the default (64). At
             most 128: more is taken as 128, so that no message can overflow
             the stack of the thread that reads it.
+        max_message_items: The most items a message may have, counting each
+            structure and each field. 0: the default, 262,144, or one for
+            each 64 bytes of `max_message_size` if that is more. From 1.6.0
+            on.
         pool_wait_ms: How long a pool makes a caller wait for a connection,
             in milliseconds. None or negative: for ever. 0: it does not wait.
         username: *Username* of a credential sent with every request.
@@ -887,6 +893,17 @@ class Options:
     crl_file: str | os.PathLike[str] | None = None
     crl_pem: bytes | None = None
     version: int | None = None
+    max_message_items: int = 0
+
+    def __repr__(self) -> str:
+        """The options without the secrets, and `https_path` without its query,
+        which may hold one."""
+        path = self.https_path
+        if path is not None and "?" in str(path):
+            return repr(dataclasses.replace(self, https_path=str(path).partition("?")[0]))
+        fields = (field.name for field in dataclasses.fields(self) if field.repr)
+        shown = ", ".join(f"{name}={getattr(self, name)!r}" for name in fields)
+        return f"{type(self).__name__}({shown})"
 
     def with_settings(self, settings: Settings) -> Options:
         """A copy of these options with what `settings` says over their own
@@ -1062,7 +1079,7 @@ def _request_hook_function(hook: RequestHook | None) -> Any:
             try:
                 said = hook(decode_memory(data, length))
                 if isinstance(said, Send):
-                    pass
+                    _lib().kmip_verdict_send(verdict, None)
                 elif isinstance(said, Refuse):
                     refuse(verdict, str(said.reason))
                 elif isinstance(said, Fill):
@@ -1083,6 +1100,17 @@ def _request_hook_function(hook: RequestHook | None) -> Any:
             _lib().kmip_verdict_refuse(verdict, b"the request hook failed", None)
 
     return _ffi.kmip_request_hook(called)
+
+
+def _that_answers(function: Any) -> tuple[Any, int | None]:
+    """The request hook `function` as C is given it, and its `user`: by the one
+    of the library that refuses what `function` says nothing about. Python may
+    raise the exception of a signal as `called` starts, before its `try`, and
+    ctypes only reports it. `function` is to be kept as before."""
+    if not function:
+        return function, None
+    asks = cast(_library.lib().kmip_request_hook_answered, _ffi.kmip_request_hook)
+    return asks, addressof(function)
 
 
 def _settings_to_c(settings: Settings) -> Any:
@@ -1153,6 +1181,7 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         "encoding",
         "max_message_size",
         "max_depth",
+        "max_message_items",
         "extension_names",
         "enumeration_names",
         "unreadable_attributes",
@@ -1202,7 +1231,7 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
     trace = _trace_function(options.trace)
     c.trace = trace
     hook = _request_hook_function(options.request_hook)
-    c.request_hook = hook
+    c.request_hook, c.request_hook_user = _that_answers(hook)
     return c, (trace, hook)
 
 
@@ -1243,14 +1272,21 @@ class Transport(Protocol):
       `ConnectionFailure` that says its text. Without both, `serve` raises
       `ConfigurationError`. - `max_message_size` and `max_depth`, from 1.5.0 on:
       the largest message `receive` may give, in bytes, and its deepest nesting.
-      A larger one ends `serve`. Without them, or 0: 16 MiB and 64 levels.
+      A larger one ends `serve`. Without them, or 0: 16 MiB and 64 levels. -
+      `max_message_items`, from 1.6.0 on: its most items, counting each structure
+      and each field. Without it, or 0: 262,144, or one for each 64 bytes of
+      `max_message_size` if that is more.
 
-    `encoding` and the last two are read once, by `Client.over`."""
+    `encoding` and the last three are read once, by `Client.over`."""
 
     def exchange(self, request: bytes) -> bytes:
         """Sends one request message (TTLV, or `encoding`) and returns the
         response message, in the same.
         An exception says there is none; its text is the reason.
+
+        The library sees the size of the response when it is whole. A transport
+        that reads it from a stream takes how much to read from
+        `kmipkit.message_length`, which refuses one that is too large.
 
         `request` is an immutable `bytes` with the whole message, key
         material included: neither the package nor the transport can erase
@@ -1365,7 +1401,7 @@ def _transport_functions(transport: Transport) -> Any:
     if callable(receiver) and callable(replier):
         c.receive = fields["receive"](receive)
         c.reply = fields["reply"](respond)
-        for name in ("max_message_size", "max_depth"):
+        for name in ("max_message_size", "max_depth", "max_message_items"):
             set_field(c, name, getattr(transport, name, 0), f"Transport.{name}")
     return c
 
@@ -1891,7 +1927,9 @@ class Client(_Changeable, Operations):
         with self._life.call() as handle:
             # As in `set_trace`.
             self._hooks.append(function)
-            status = _lib().kmip_client_set_request_hook(handle, function, None, byref(error))
+            status = _lib().kmip_client_set_request_hook(
+                handle, *_that_answers(function), byref(error)
+            )
             check(status, error)
             del self._hooks[:-1]
 

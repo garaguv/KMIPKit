@@ -5,6 +5,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.Envelope;
 import io.github.kmipkit.Pool;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -22,7 +23,8 @@ import java.util.stream.Stream;
 public final class KmipFieldEncryption {
     private record Column(String context, int key) {}
 
-    private record Setting(Envelope envelope, Pool pool, List<byte[]> indexKeys, Map<Column, BlindIndex> indexes) {}
+    private record Setting(Envelope envelope, Pool pool, List<byte[]> indexKeys, Map<String, List<byte[]>> columnIndexKeys,
+            Map<Column, BlindIndex> indexes) {}
 
     /** The last is the one used; those before it are of contexts still open. */
     private static volatile List<Setting> settings = List.of();
@@ -46,11 +48,30 @@ public final class KmipFieldEncryption {
      *
      * @param envelope the envelope, with the KMS key of the columns
      * @param pool the pool each value takes a client from
-     * @param indexKeys what {@link BlindIndex#newKey} gave: one, or two while it is being changed
+     * @param indexKeys what {@link BlindIndex#newKey(Envelope, Client)} gave, for every column: one, or two while it
+     *     is being changed
      */
     public static synchronized void use(Envelope envelope, Pool pool, List<byte[]> indexKeys) {
+        use(envelope, pool, indexKeys, Map.of());
+    }
+
+    /**
+     * The same, with keys that are of one column each (the starter gives those
+     * of {@code kmipkit.envelope.column-index-keys}). From 1.6.0 on.
+     *
+     * @param envelope the envelope, with the KMS key of the columns
+     * @param pool the pool each value takes a client from
+     * @param indexKeys the keys of the columns that {@code columnIndexKeys} does not name; empty if there are none
+     * @param columnIndexKeys by the context of the column, such as {@code customers.iban}, what
+     *     {@link BlindIndex#newKey(Envelope, Client, byte[])} or {@link BlindIndex#bindKey} gave for it: one, or two
+     *     while it is being changed. A key that is not of its column is an error, one of 1.5 too
+     */
+    public static synchronized void use(Envelope envelope, Pool pool, List<byte[]> indexKeys,
+            Map<String, List<byte[]>> columnIndexKeys) {
+        Map<String, List<byte[]>> ofColumns = new HashMap<>();
+        columnIndexKeys.forEach((context, keys) -> ofColumns.put(context, keys.stream().map(byte[]::clone).toList()));
         Setting now = new Setting(Objects.requireNonNull(envelope, "envelope"), Objects.requireNonNull(pool, "pool"),
-            indexKeys.stream().map(byte[]::clone).toList(), new ConcurrentHashMap<>());
+            indexKeys.stream().map(byte[]::clone).toList(), ofColumns, new ConcurrentHashMap<>());
         settings = Stream.concat(settings.stream().filter(one -> one.envelope != envelope || one.pool != pool), Stream.of(now))
             .toList();
     }
@@ -77,16 +98,30 @@ public final class KmipFieldEncryption {
      */
     public static BlindIndex index(String context, int key) {
         Setting now = setting();
-        if (key < 0 || key >= now.indexKeys.size()) {
+        List<byte[]> own = now.columnIndexKeys.get(context);
+        List<byte[]> keys = own != null ? own : now.indexKeys;
+        if (key < 0 || key >= keys.size()) {
             throw new IllegalStateException("no key number " + key + " for the fingerprints of " + context + ": there are "
-                + now.indexKeys.size() + "; set kmipkit.envelope.index-keys, "
-                + "or call KmipFieldEncryption.use(envelope, pool, indexKeys)");
+                + keys.size() + "; set kmipkit.envelope.column-index-keys[" + context + "] or kmipkit.envelope.index-keys, "
+                + "or call KmipFieldEncryption.use(envelope, pool, indexKeys, columnIndexKeys)");
         }
-        return now.indexes.computeIfAbsent(new Column(context, key), column -> {
-            try (Client client = now.pool.get()) {
-                return new BlindIndex(now.envelope, client, now.indexKeys.get(key), context.getBytes(StandardCharsets.UTF_8));
-            }
-        });
+        Column column = new Column(context, key);
+        BlindIndex index = now.indexes.get(column);
+        if (index != null) {
+            return index;
+        }
+        // Not inside of the map, where the other threads would wait for this one with no limit.
+        try (Client client = now.pool.get()) {
+            byte[] name = context.getBytes(StandardCharsets.UTF_8);
+            index = own != null ? BlindIndex.openBound(now.envelope, client, keys.get(key), name)
+                : new BlindIndex(now.envelope, client, keys.get(key), name);
+        }
+        BlindIndex first = now.indexes.putIfAbsent(column, index);
+        if (first == null) {
+            return index;
+        }
+        index.close();
+        return first;
     }
 
     /**

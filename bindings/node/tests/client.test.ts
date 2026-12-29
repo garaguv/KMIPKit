@@ -9,6 +9,7 @@ import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
+import { rows, unhex } from './cases.ts';
 import { closing, PROFILE_FILE, Server } from './server.ts';
 import * as k from '../src/index.ts';
 import { addon, library } from '../src/native.ts';
@@ -1162,8 +1163,8 @@ test('an identifier or data left out is an error', async () => {
   assert.equal(batch.length, 5);
 });
 
-test('a trace that throws is told in the words of every language', async () => {
-  const warned = new Promise<Error>((resolve) => {
+test('a trace that throws is told in the words of every language, on one line', async () => {
+  const warned = new Promise<Error & { detail?: string }>((resolve) => {
     process.on('warning', function heard(warning) {
       if (!warning.message.includes('trace')) return;
       process.off('warning', heard);
@@ -1171,11 +1172,38 @@ test('a trace that throws is told in the words of every language', async () => {
     });
   });
   const trace = () => {
-    throw new Error('the file is gone');
+    throw new TypeError('the file\n(node:1) is\u001b[2K gone\u2028');
   };
   const one = closing(await Client.connect(server.options({ trace })));
   await one.discoverVersions();
-  assert.equal((await warned).message, 'a trace failed; the call goes on: the file is gone');
+  const { message, detail } = await warned;
+  const reason = String.raw`the file\n(node:1) is\u{1b}[2K gone\u{2028}`;
+  assert.equal(message, `a trace failed; the call goes on: ${reason}`);
+  const [first, ...frames] = detail!.split('\n');
+  assert.equal(first, `TypeError: ${reason}`);
+  assert.ok(frames.length > 0 && frames.every((each) => each.startsWith('    at ')), detail);
+});
+
+test('common_message_of_too_many_items', async () => {
+  await assert.rejects(Client.connect(server.options({ maxMessageItems: 2 })), (error: Error) => {
+    assert.ok(error instanceof k.InvalidResponse, String(error));
+    assert.equal(error.values?.ttlvProblem, k.TtlvProblem.TOO_MANY_ITEMS);
+    return true;
+  });
+  for (const most of [0, 2]) {
+    // A server that asks once, and what it is answered.
+    const requests = [unhex(rows('message_of_too_many_items')[0]![0]!)];
+    let answer = '';
+    const asking: k.Transport = {
+      maxMessageItems: most,
+      exchange: async (request) => (await k.respond({}, request)).response,
+      receive: () => requests.pop() ?? null,
+      reply: (response) => void (answer = response.toString('latin1')),
+    };
+    const client = closing(await Client.over(asking, Version.V2_1));
+    assert.equal(await client.serve({}), k.ServeEnd.CLOSED);
+    assert.equal(answer.includes('item limit'), most === 2);
+  }
 });
 
 test('common_revocation_lists_from_text', async () => {

@@ -218,7 +218,7 @@ fn what_the_kms_does_not_wrap_is_never_given() {
         (Wraps::WithoutEncodingOption, "No Encoding"),
         (Wraps::InStructure, "bytes are not a key of this length"),
         (Wraps::OnlyWithAes, "RSA public key"),
-        (Wraps::WithAnotherKey, "with the key `another`"),
+        (Wraps::WithAnotherKey, "kkk...`, of 208 characters, not"),
     ];
     for (wraps, says) in cases {
         for cloud in [Cloud::Aws, AZURE] {

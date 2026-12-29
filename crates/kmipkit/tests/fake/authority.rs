@@ -12,8 +12,8 @@ use kmipkit::protocol::operations::{
     CertifyRequest, CertifyResponse, Payload, ReCertifyRequest, ReCertifyResponse,
 };
 use kmipkit::spec::{
-    CertificateRequestType, CertificateType, CryptographicAlgorithm, LinkType, ResultReason, State,
-    Tag,
+    CertificateRequestType, CertificateType, CryptographicAlgorithm, KeyFormatType, LinkType,
+    ResultReason, State, Tag,
 };
 use kmipkit::ttlv::Ttlv;
 use openssl::asn1::Asn1Time;
@@ -233,13 +233,23 @@ impl FakeServer {
         }
     }
 
-    /// The real key of the public key `id`: those of Create Key Pair are not
-    /// of any algorithm.
+    /// The real key of the public key `id`: its own, or one made here where
+    /// those of Create Key Pair are not of any algorithm.
     fn key_of(&mut self, id: &str) -> PKey<Public> {
+        let stored = self.objects.get(id).and_then(|its| its.object.key_bytes());
+        if let Some(own) = stored.and_then(|der| PKey::public_key_from_der(der).ok()) {
+            return own;
+        }
         self.certified_keys
             .entry(id.to_string())
             .or_insert_with(|| public(&key()))
             .clone()
+    }
+
+    /// The public key `id` as *Get* gives it: the one that is certified.
+    pub(super) fn certified(&mut self, id: &str) -> ManagedObject {
+        let der = self.key_of(id).public_key_to_der().unwrap();
+        ManagedObject::PublicKey(KeyBlock::new(KeyFormatType::X509, der))
     }
 
     /// The certificate `request` asks for, and its other attributes.

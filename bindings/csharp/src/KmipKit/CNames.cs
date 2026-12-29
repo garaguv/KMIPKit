@@ -15,6 +15,12 @@ namespace KmipKit;
 /// </summary>
 internal static class CNames
 {
+    /// <summary>
+    /// The most characters of a text that is translated: no text of the library's own is as long, and a
+    /// longer one quotes somebody else's. It stays as it is.
+    /// </summary>
+    internal const int Longest = 4096;
+
     /// <summary>A function, a structure (and a field of it), a constant.</summary>
     private static readonly Regex Identifier =
         new(@"\b(kmip_[a-z0-9_]+)(\.[a-z0-9_]+)?\b|\bKMIP_[A-Z0-9_]+\b", RegexOptions.CultureInvariant);
@@ -114,10 +120,12 @@ internal static class CNames
     /// <summary>The C# name of a C identifier, or null if it has none.</summary>
     internal static string? Of(string c) => Table.GetValueOrDefault(c);
 
-    /// <summary><paramref name="text"/> with the names of C#; null stays null.</summary>
+    /// <summary>
+    /// <paramref name="text"/> with the names of C#; null, and what is longer than <see cref="Longest"/>, as it is.
+    /// </summary>
     internal static string? Translate(string? text)
     {
-        if (string.IsNullOrEmpty(text))
+        if (string.IsNullOrEmpty(text) || text.Length > Longest)
         {
             return text;
         }
@@ -180,6 +188,10 @@ internal static class CNames
     /// </summary>
     internal static string Argument(string message)
     {
+        if (message.Length > Longest)
+        {
+            return message;
+        }
         var sb = new StringBuilder();
         // The origin first, as every message of the library starts.
         if (message.StartsWith(KmipException.LibraryPrefix, StringComparison.Ordinal))

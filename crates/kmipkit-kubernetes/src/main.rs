@@ -4,12 +4,28 @@
 use std::path::Path;
 use std::process::ExitCode;
 
+use kmipkit_kubernetes::bounds::Bounds;
 use kmipkit_kubernetes::{api, csi, operator};
 
 const USAGE: &str = "usage: kmipkit-kubernetes operator
        kmipkit-kubernetes csi-provider SOCKET
        kmipkit-kubernetes crds
        kmipkit-kubernetes --version";
+
+/// `text` on one line, as the library writes its own: what a KMS or a
+/// resource says cannot pass for another line of the log.
+fn one_line(text: &str) -> String {
+    let mut line = String::with_capacity(text.len());
+    for c in text.chars() {
+        // The line and paragraph separators of Unicode are white space.
+        if c.is_control() || (c.is_whitespace() && c != ' ') {
+            line.extend(c.escape_default());
+        } else {
+            line.push(c);
+        }
+    }
+    line
+}
 
 /// Lines on the standard error: this program's, and the library's from the
 /// level of KMIPKIT_LOG. Never those of the clients of Kubernetes, whose
@@ -30,7 +46,11 @@ impl log::Log for Logger {
 
     fn log(&self, record: &log::Record<'_>) {
         if self.enabled(record.metadata()) {
-            eprintln!("{} {}", record.level(), record.args());
+            eprintln!(
+                "{} {}",
+                record.level(),
+                one_line(&record.args().to_string())
+            );
         }
     }
 
@@ -50,6 +70,15 @@ async fn main() -> ExitCode {
         ["crds"] => print!("{}", api::crds()),
         ["--version"] => println!("kmipkit-kubernetes {}", env!("CARGO_PKG_VERSION")),
         ["operator"] | ["csi-provider", _] => {
+            let bounds = match Bounds::read(|name| {
+                std::env::var_os(name).map(|value| value.to_string_lossy().into_owned())
+            }) {
+                Ok(bounds) => bounds,
+                Err(error) => {
+                    log::error!("{error}");
+                    return ExitCode::from(2);
+                }
+            };
             let client = match kube::Client::try_default().await {
                 Ok(client) => client,
                 Err(error) => {
@@ -58,12 +87,12 @@ async fn main() -> ExitCode {
                 }
             };
             if let ["csi-provider", socket] = arguments[..] {
-                if let Err(error) = csi::serve(client, Path::new(socket)).await {
+                if let Err(error) = csi::serve(client, Path::new(socket), bounds).await {
                     log::error!("{socket}: {error}");
                     return ExitCode::FAILURE;
                 }
             } else {
-                operator::serve(client).await;
+                operator::serve(client, bounds).await;
             }
         }
         _ => {
@@ -72,4 +101,18 @@ async fn main() -> ExitCode {
         }
     }
     ExitCode::SUCCESS
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_line_of_the_log_is_one() {
+        let said = super::one_line(
+            "it was there: 1\nINFO KmipObject a/b\u{2028}\u{2029}\u{1b}[2J \u{f1}\\",
+        );
+        assert_eq!(
+            said,
+            "it was there: 1\\nINFO KmipObject a/b\\u{2028}\\u{2029}\\u{1b}[2J \u{f1}\\"
+        );
+    }
 }

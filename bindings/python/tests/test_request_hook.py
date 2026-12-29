@@ -5,15 +5,39 @@ tests."""
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import gc
+import signal
+import socket
+import sys
 import threading
+import time
 import weakref
 
 import pytest
 
 import kmipkit
-from kmipkit import AsyncPool, Client, Fill, Item, Pool, Refuse, Send, Verdict, operations
-from kmipkit.constants import CryptographicAlgorithm, ItemType, ObjectType, Operation, Status, Tag
+from kmipkit import (
+    AsyncPool,
+    Client,
+    Fill,
+    Item,
+    Pool,
+    Refuse,
+    RevocationReason,
+    Send,
+    Verdict,
+    operations,
+)
+from kmipkit.constants import (
+    CryptographicAlgorithm,
+    ItemType,
+    ObjectType,
+    Operation,
+    RevocationReasonCode,
+    Status,
+    Tag,
+)
 
 from .conftest import Servers
 from .test_server import options
@@ -134,6 +158,71 @@ def test_a_hook_that_changes_what_was_written_or_fails_refuses(servers: Servers)
             client.set_request_hook(hook)
             with pytest.raises(kmipkit.Refused, match=said):
                 client.create_aes_key(256)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no pthread_kill")
+def test_a_hook_that_a_signal_ends_before_its_first_line_refuses(
+    servers: Servers, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Stop(BaseException):
+        pass
+
+    def stop(*_: object) -> None:
+        raise Stop
+
+    asked: list[list[int]] = []
+
+    def hook(message: Item) -> Verdict:
+        asked.append(operations_of(message))
+        return Send()
+
+    program = threading.get_ident()
+    armed = threading.Event()
+
+    def carry(source: socket.socket, target: socket.socket, answers: bool) -> None:
+        with contextlib.suppress(OSError):  # the other end closed it first
+            while data := source.recv(65536):
+                if answers and armed.is_set():
+                    # The program is in the library, which waits for this: the
+                    # next Python it runs is the hook, for the next request.
+                    armed.clear()
+                    signal.pthread_kill(program, signal.SIGUSR1)
+                    time.sleep(0.1)
+                target.sendall(data)
+            target.shutdown(socket.SHUT_WR)
+
+    def between(listening: socket.socket) -> None:
+        near, _ = listening.accept()
+        with near, socket.create_connection(("localhost", servers.tls_port)) as far:
+            back = threading.Thread(target=carry, args=(far, near, True))
+            back.start()
+            carry(near, far, False)
+            back.join()
+
+    reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION).to_item()
+    lost: list[object] = []
+    monkeypatch.setattr(sys, "unraisablehook", lambda said: lost.append(said.exc_type))
+    before = signal.signal(signal.SIGUSR1, stop)
+    try:
+        with socket.create_server(("localhost", 0)) as listening:
+            carrying = threading.Thread(target=between, args=(listening,))
+            carrying.start()
+            given = options(servers, request_hook=hook)
+            given.port = listening.getsockname()[1]
+            with Client(given) as client:
+                key = str(client.create_aes_key(256).unique_identifier)
+                client.activate(key)
+                asked.clear()
+                armed.set()
+                with pytest.raises(kmipkit.Refused, match="ended without saying") as refused:
+                    client.retire(key, reason)
+                assert refused.value.nothing_was_sent
+            carrying.join()
+    finally:
+        signal.signal(signal.SIGUSR1, before)
+    assert (asked, lost) == ([[Operation.GET_ATTRIBUTES]], [Stop])
+    with Client(options(servers)) as client:
+        client.retire(key, reason)
 
 
 def test_an_order_to_stop_in_the_hook_is_raised_by_the_call(servers: Servers) -> None:

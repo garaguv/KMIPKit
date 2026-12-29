@@ -6,13 +6,18 @@
 
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
-use kmipkit::protocol::operations::{Data, DecryptRequest, EncryptRequest, EncryptResponse};
-use kmipkit::spec::{self, BlockCipherMode, CryptographicAlgorithm, Enumeration, Operation, Tag};
+use kmipkit::protocol::operations::{
+    Data, DecryptRequest, EncryptRequest, EncryptResponse, GetAttributesResponse,
+};
+use kmipkit::spec::{
+    self, BlockCipherMode, CryptographicAlgorithm, Enumeration, LinkType, Operation, Tag,
+};
 use kmipkit::{Client, Error, Secret};
 
 use crate::inventory::Against;
+use crate::migration::links;
 use crate::rotation::{
-    AnyClient, Failed, as_recipe, ends, find, is_pair, kind_of, now, today, unread,
+    AnyClient, Failed, as_recipe, ends, find, is_pair, kind_of, linked, now, today, unread,
 };
 use crate::{Guard, KeyError, Mode, RulesToday};
 
@@ -147,6 +152,34 @@ impl TryFrom<EncryptResponse> for Encrypted {
     }
 }
 
+/// An old key, and how the data under it was encrypted: what the program
+/// knows of it, and not what the data says ([`ReencryptOptions::old_keys`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct OldKey {
+    /// The key.
+    pub unique_identifier: Identifier,
+    /// The *Cryptographic Parameters* the data under it has to say, all of them;
+    /// `None`: it has to say none, and they are the key's own.
+    pub cryptographic_parameters: Option<CryptographicParameters>,
+}
+
+impl OldKey {
+    /// The key `unique_identifier`, whose data says no parameters.
+    pub fn new(unique_identifier: impl Into<Identifier>) -> OldKey {
+        OldKey {
+            unique_identifier: unique_identifier.into(),
+            cryptographic_parameters: None,
+        }
+    }
+
+    /// Sets [`cryptographic_parameters`](OldKey::cryptographic_parameters).
+    pub fn parameters(mut self, parameters: CryptographicParameters) -> OldKey {
+        self.cryptographic_parameters = Some(parameters);
+        self
+    }
+}
+
 /// How a [`Guard::reencrypt`] is done.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 #[non_exhaustive]
@@ -161,11 +194,19 @@ pub struct ReencryptOptions {
     /// `None` (the default): the key's own. Those of the old data are not
     /// taken: they may be of another algorithm. For a mode with an IV, KMIP
     /// asks for *Random IV* here, or among the key's own, for the server to
-    /// make it. GCM, CCM, CTR or ChaCha20 without the IV in the answer is an
-    /// error.
+    /// make it. GCM, CCM, CTR, OFB, CFB or ChaCha20 without the IV in the
+    /// answer is an error.
     /// Those a rule refuses for this key are too, if the guard
     /// [enforces](Mode::Enforce), also if they are the key's own.
     pub cryptographic_parameters: Option<CryptographicParameters>,
+    /// The old keys whose data is encrypted again, each with the parameters of
+    /// its data (from 1.6.0 on): the key and the parameters that `data` says
+    /// have to be those of one of them. A key whose data has several is there
+    /// once for each. Empty by default: then the key has to be the one in use,
+    /// or one it replaced, as the server's links say, and the data has to have
+    /// a tag that the server checks. Data in a mode that does not authenticate,
+    /// or of a key the server does not link, needs its key here.
+    pub old_keys: Vec<OldKey>,
 }
 
 impl ReencryptOptions {
@@ -180,6 +221,163 @@ impl ReencryptOptions {
         self.cryptographic_parameters = Some(parameters);
         self
     }
+
+    /// Adds one of the [`old_keys`](ReencryptOptions::old_keys).
+    pub fn old_key(mut self, key: OldKey) -> ReencryptOptions {
+        self.old_keys.push(key);
+        self
+    }
+}
+
+/// How far back the keys that the one in use replaced are followed: one
+/// request each.
+const MOST_REPLACED: usize = 64;
+
+/// The shortest *Authenticated Encryption Tag* taken for one, in bytes, if the
+/// parameters say no length: 96 bits, as NIST SP 800-38D asks for a tag of any
+/// use.
+const SHORTEST_TAG: usize = 12;
+
+fn not_accepted(why: String) -> KeyError {
+    KeyError::Client(Error::Refused(format!("the data is not decrypted: {why}")))
+}
+
+/// Fails if `data` is not of a key, with the parameters, that the program
+/// accepts: what the data says of itself is not believed. `key` is the one in
+/// use, with the attributes `read`.
+async fn accepted(
+    client: &mut AnyClient<'_>,
+    data: &Encrypted,
+    options: &ReencryptOptions,
+    key: &Identifier,
+    read: &GetAttributesResponse,
+) -> Result<(), KeyError> {
+    let id = &data.unique_identifier;
+    let is = |other: &Identifier| other.to_string() == id.to_string();
+    let said = data.cryptographic_parameters.as_ref();
+    let listed = !options.old_keys.is_empty();
+    let mut of_the_key = is(key).then(|| read.clone());
+    if listed {
+        let mut its = options
+            .old_keys
+            .iter()
+            .filter(|old| is(&old.unique_identifier))
+            .peekable();
+        if its.peek().is_none() {
+            return Err(not_accepted(format!(
+                "its key, {id}, is none of the old keys given"
+            )));
+        }
+        if !its.any(|old| old.cryptographic_parameters.as_ref() == said) {
+            return Err(not_accepted(format!(
+                "its Cryptographic Parameters are not those given for its key, {id}"
+            )));
+        }
+    } else if of_the_key.is_none() {
+        of_the_key = Some(replaced(client, id, key, read).await?);
+    }
+    // The parameters win over the key's own, which are read only if needed.
+    let wanted = [Tag::CryptographicParameters, Tag::CryptographicAlgorithm];
+    if of_the_key.is_none() && said.is_none_or(|said| said.block_cipher_mode.is_none()) {
+        of_the_key = match client.attributes(id, wanted.map(Into::into)).await {
+            Err(why) if why.lost() => return Err(why.into()),
+            read => read.ok(),
+        };
+    }
+    let attributes = of_the_key.iter().flat_map(|read| &read.attributes);
+    let own = attributes.clone().find_map(|item| match item {
+        Attribute::CryptographicParameters(own) => Some(own),
+        _ => None,
+    });
+    let all = [said, own];
+    let algorithm = all
+        .iter()
+        .flatten()
+        .find_map(|one| one.cryptographic_algorithm);
+    let algorithm = algorithm.or_else(|| {
+        attributes.clone().find_map(|item| match item {
+            Attribute::CryptographicAlgorithm(found) => Some(*found),
+            _ => None,
+        })
+    });
+    let algorithm = algorithm.and_then(|found| found.known());
+    let mode = all.iter().flatten().find_map(|one| one.block_cipher_mode);
+    use BlockCipherMode::{Aead, Ccm, Gcm};
+    let authenticates = match mode {
+        Some(mode) => matches!(mode.known(), Some(Gcm | Ccm | Aead)),
+        None => algorithm == Some(CryptographicAlgorithm::ChaCha20Poly1305),
+    };
+    let tag = data.authenticated_encryption_tag.as_ref();
+    let tag = tag.map_or(0, Vec::len);
+    // Only who gave the key can say that a tag may be shorter.
+    let length = all.iter().flatten().find_map(|one| one.tag_length);
+    let length = length.map(|length| usize::try_from(length).unwrap_or(0));
+    let whole = match length {
+        Some(length) if listed => length == tag,
+        length => tag.min(length.unwrap_or(tag)) >= SHORTEST_TAG,
+    };
+    let why = match (authenticates, mode) {
+        (true, _) if whole => return Ok(()),
+        (true, _) if tag != 0 => {
+            format!("its Authenticated Encryption Tag has {tag} bytes: it has to be whole")
+        }
+        (true, _) => "it has no Authenticated Encryption Tag".to_string(),
+        // The key was given for data like this.
+        _ if listed => return Ok(()),
+        // The server says how, and is given a tag to check.
+        (false, None) if whole && algorithm != Some(CryptographicAlgorithm::ChaCha20) => {
+            return Ok(());
+        }
+        (false, Some(mode)) => {
+            format!("nothing authenticates it, in the mode {mode}")
+        }
+        (false, None) => "it has no Authenticated Encryption Tag that is checked".to_string(),
+    };
+    Err(not_accepted(match listed {
+        true => why,
+        false => format!(
+            "{why}; whether it is as {id} encrypted it is not known. If it is, give {id} among the old keys, with its Cryptographic Parameters"
+        ),
+    }))
+}
+
+/// The attributes of the key `id`, if the one in use, `key`, replaced it, or one
+/// that it replaced did: as the links say, from the key in use back.
+async fn replaced(
+    client: &mut AnyClient<'_>,
+    id: &Identifier,
+    key: &Identifier,
+    read: &GetAttributesResponse,
+) -> Result<GetAttributesResponse, KeyError> {
+    let wanted = [
+        Tag::Link,
+        Tag::ReplacedObjectLink,
+        Tag::CryptographicParameters,
+        Tag::CryptographicAlgorithm,
+    ];
+    let mut at = key.clone();
+    let mut back = links(read, LinkType::ReplacedObjectLink);
+    for _ in 0..MOST_REPLACED {
+        let next = match back.iter().position(|one| *one == id.to_string()) {
+            Some(found) => back.swap_remove(found),
+            None if back.len() == 1 => back.remove(0),
+            None => break,
+        };
+        let found = next == id.to_string();
+        at = linked(next, &at);
+        let read = match client.attributes(&at, wanted.map(Into::into)).await {
+            Ok(read) => read,
+            Err(why) if why.lost() => return Err(why.into()),
+            Err(_) => break,
+        };
+        if found {
+            return Ok(read);
+        }
+        back = links(&read, LinkType::ReplacedObjectLink);
+    }
+    Err(not_accepted(format!(
+        "no link of the server says that {key}, the key in use, replaced its key, {id}. If it is an old one of yours, give it among the old keys, with its Cryptographic Parameters"
+    )))
 }
 
 /// How the new data is encrypted.
@@ -245,10 +443,11 @@ impl Target<'_> {
         })
     }
 
-    /// Whether the key and the IV make a stream: one that does not say that
-    /// it authenticates.
+    /// Whether the key and the IV make a stream, of all the data or of its
+    /// first block: one that does not say that it authenticates.
     fn needs_iv(&self) -> bool {
-        self.mode == Some(BlockCipherMode::Ctr)
+        use BlockCipherMode::{Cfb, Ctr, Ofb};
+        matches!(self.mode, Some(Ctr | Ofb | Cfb))
             || self
                 .algorithms
                 .contains(&Some(CryptographicAlgorithm::ChaCha20))
@@ -396,6 +595,13 @@ impl Guard {
     /// A mode that does not authenticate (CBC, CTR) decrypts to something
     /// with the wrong IV or key too, and that is what is encrypted again:
     /// `data` has to be whole.
+    ///
+    /// **What `data` says of its key and its *Cryptographic Parameters* is not
+    /// believed** (from 1.6.0 on), since the new data has a good tag whatever the
+    /// old was. The key has to be the one in use or one it replaced, as the
+    /// links of the server say, and the data has to have a tag; or both have to
+    /// be those of one of the [`old_keys`](ReencryptOptions::old_keys) given.
+    /// Otherwise it is refused ([`Error::Refused`]), and not decrypted.
     pub fn reencrypt(
         &self,
         client: &mut Client,
@@ -484,6 +690,7 @@ impl Guard {
             ))));
         }
         let data = &data.without_empty();
+        accepted(client, data, options, &key, &read).await?;
         let algorithm = read.attributes.iter().find_map(|item| match item {
             Attribute::CryptographicAlgorithm(found) => found.known(),
             _ => None,

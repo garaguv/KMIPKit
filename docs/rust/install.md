@@ -58,7 +58,8 @@ kmipkit = "1.5.1"
 ```
 
 `"1.5.1"` (as `"1"`) takes any later 1.x, which adds and fixes but does not
-break a program, and never a 2.0 ([stability](stability.md)). The
+break a program, though [a MINOR may be stricter](../releases.md#where-a-minor-may-be-stricter), and
+never a 2.0 ([stability](stability.md)). The
 release workflow publishes each release there
 ([releases](../releases.md#cratesio)), and docs.rs builds its reference:
 [docs.rs/kmipkit](https://docs.rs/kmipkit).

@@ -133,14 +133,26 @@ pub trait Transport: Send {
 
 /// A response, as [`Transport::exchange_keeping_text`] returns it. Both
 /// parts hold whatever secrets the response does: erasing them is up to
-/// whoever takes them.
-#[derive(Debug)]
+/// whoever takes them. `{:?}` shows only their lengths.
 pub struct Received {
     /// The response in TTLV.
     pub ttlv: Vec<u8>,
     /// The response as it was written on the connection and its encoding,
     /// if that was not TTLV.
     pub text: Option<(Encoding, Vec<u8>)>,
+}
+
+impl fmt::Debug for Received {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let text = self.text.as_ref();
+        f.debug_struct("Received")
+            .field(
+                "ttlv",
+                &format_args!("<redacted>, {} bytes", self.ttlv.len()),
+            )
+            .field("text", &text.map(|(encoding, text)| (encoding, text.len())))
+            .finish()
+    }
 }
 
 /// A connection on which the other end sends the requests: the reverse of a
@@ -616,5 +628,22 @@ pub mod fuzzing {
         if let Ok(message) = encoding.read_from(&mut &bytes[..], &limits) {
             let _ = encoding.read(message, &limits, &Naming::default());
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_response_shows_only_its_lengths() {
+        let received = Received {
+            ttlv: b"hunter2".to_vec(),
+            text: Some((Encoding::Json, b"{\"a\":\"hunter2\"}".to_vec())),
+        };
+        assert_eq!(
+            format!("{received:?}"),
+            "Received { ttlv: <redacted>, 7 bytes, text: Some((Json, 15)) }"
+        );
     }
 }

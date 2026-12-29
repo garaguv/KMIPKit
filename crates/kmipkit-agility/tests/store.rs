@@ -666,9 +666,17 @@ fn a_kms_source_names_its_policies() {
     assert!(error.to_string().contains("names no policy"), "{error}");
 }
 
+/// Where a connection is made: the store's own thread, which listens to the server,
+/// waits here. It would read too, and tell the changes before the test asks for them.
+fn not_on_the_stores_thread() {
+    while std::thread::current().name() == Some("kmipkit-agility-central") {
+        std::thread::park();
+    }
+}
+
 /// A central server with the policies `names`, that does `after` to the
 /// fake server after the *Locate* number `at`. Every connection is to the
-/// same one.
+/// same one, and the store reads it only when the test says.
 fn central(
     names: &[&str],
     at: usize,
@@ -710,7 +718,10 @@ fn central(
         at,
         after: std::sync::Arc::new(after),
     };
-    Source::central(move || Ok(Client::over(transport.clone(), Version::V2_1)))
+    Source::central(move || {
+        not_on_the_stores_thread();
+        Ok(Client::over(transport.clone(), Version::V2_1))
+    })
 }
 
 /// Takes the last object made away from the fake server.
@@ -891,4 +902,109 @@ fn an_error_of_a_store_has_its_cause() {
         "{error:?}"
     );
     assert!(error.source().is_none());
+}
+
+/// A central server that gives too many policies, or one with a name that is
+/// none of a policy, is not read on and on.
+#[test]
+fn a_server_gives_so_many_policies_and_no_more() {
+    let shared = fake::Shared::new(&[Version::V2_1]);
+    shared.0.lock().unwrap().sends_unreadable_attribute = false;
+    let mut admin = Client::over(shared.clone(), Version::V2_1);
+    let read = |shared: &fake::Shared| {
+        shared.0.lock().unwrap().received.clear();
+        let client = shared.clone();
+        let source = Source::central(move || Ok(Client::over(client.clone(), Version::V2_1)));
+        let store = Store::builder(source).build();
+        let error = store.guard(Mode::Enforce).unwrap_err().to_string();
+        (error, shared.0.lock().unwrap().received.len())
+    };
+    let long = "n".repeat(1025);
+    let id = admin.register(opaque("x")).name(&*long).send().unwrap();
+    let (error, _) = read(&shared);
+    assert!(error.contains("a Name of 1025 bytes"), "{error}");
+    admin.destroy(&id.unique_identifier).send().unwrap();
+
+    for number in 0..1025 {
+        let name = format!("p{number}");
+        admin.register(opaque("x")).name(&*name).send().unwrap();
+    }
+    let (error, requests) = read(&shared);
+    assert!(error.contains("gave 1025 objects"), "{error}");
+    assert_eq!(requests, 1, "only the list was asked for");
+}
+
+/// What the server calls an object is no line of its own, in the error nor in
+/// what is told of a change.
+#[test]
+fn what_a_server_calls_an_object_is_on_one_line() {
+    let shared = fake::Shared::new(&[Version::V2_1]);
+    shared.0.lock().unwrap().sends_unreadable_attribute = false;
+    let mut admin = Client::over(shared.clone(), Version::V2_1);
+    let client = shared.clone();
+    let source = Source::central(move || {
+        not_on_the_stores_thread();
+        Ok(Client::over(client.clone(), Version::V2_1))
+    });
+    let store = Store::builder(source).build();
+    let register = |admin: &mut Client, text: &str, name: Option<&str>, to: &str| {
+        let call = admin.register(opaque(text));
+        let call = match name {
+            Some(name) => call.name(name),
+            None => call,
+        };
+        let id = call.send().unwrap().unique_identifier;
+        shared.0.lock().unwrap().renumber(&id.to_string(), to);
+    };
+    let text = policy("DES");
+    register(&mut admin, &text, Some("payments"), "1\nanother line");
+    let told = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let sink = std::sync::Arc::clone(&told);
+    store.on_change(move |change| sink.lock().unwrap().push(change.message.clone()));
+    let _guard = store.guard(Mode::Enforce).unwrap();
+    register(&mut admin, "x", None, "2\nanother line");
+    let changes = store.refresh();
+    assert_eq!(changes[0].kind, ChangeKind::Unavailable);
+    assert!(
+        changes[0].message.contains("2\\nanother line has no Name"),
+        "{changes:?}"
+    );
+    let told = told.lock().unwrap();
+    assert_eq!(told.len(), 2);
+    assert!(told[0].contains("1\\nanother line"), "{told:?}");
+    assert!(told.iter().all(|line| !line.contains('\n')), "{told:?}");
+    // The fingerprint is as it is.
+    assert!(store.policies()[0].fingerprint.contains("1\nanother line"));
+
+    let client = shared.clone();
+    let source = Source::central(move || Ok(Client::over(client.clone(), Version::V2_1)));
+    let error = Store::builder(source).build().guard(Mode::Enforce);
+    let error = error.unwrap_err().to_string();
+    assert!(error.contains("2\\nanother line"), "{error}");
+    assert!(!error.contains('\n'), "{error:?}");
+}
+
+/// A folder is read into memory: so many policies, and so many bytes of them
+/// all.
+#[test]
+fn a_folder_has_so_many_policies_and_so_many_bytes() {
+    let many = folder("very-many");
+    for number in 0..1025 {
+        std::fs::write(many.join(format!("{number}.yaml")), "x").unwrap();
+    }
+    let large = folder("very-large");
+    let text = large.join("text");
+    std::fs::write(&text, vec![b'#'; 256 * 1024]).unwrap();
+    for number in 0..65 {
+        std::fs::hard_link(&text, large.join(format!("{number}.yaml"))).unwrap();
+    }
+    for (folder, says) in [
+        (many, "it holds over 1024 policies"),
+        (large, "over 16777216 bytes together"),
+    ] {
+        let store = Store::builder(Source::folder(&folder)).build();
+        let error = store.guard(Mode::Enforce).unwrap_err().to_string();
+        assert!(error.contains(says), "{error}");
+        std::fs::remove_dir_all(folder).unwrap();
+    }
 }

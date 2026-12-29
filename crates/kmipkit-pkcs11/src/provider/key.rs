@@ -12,7 +12,7 @@ use openssl::error::ErrorStack;
 use openssl::pkey::{PKey, Public};
 use zeroize::Zeroizing;
 
-use super::file::Address;
+use super::file::{self, Address};
 use crate::memory::{Mechanism, Output, Parameter, Rv};
 use crate::module::{Module, append};
 use crate::operation::{Job, Operation};
@@ -67,17 +67,65 @@ pub struct Key {
     object: Arc<Object>,
 }
 
+/// Whether `keys`, a setting of the configuration of OpenSSL, lets the provider use
+/// the key of `address`: it has the addresses of those it may use, with commas
+/// between them, or is `*`, for all that the KMS shows. Who writes the file of a key
+/// chooses the key, and may not be who the KMS gave it to. `slot` is the server that
+/// an address names, if there is one.
+fn may_use(
+    keys: Option<&CStr>,
+    address: &Address,
+    slot: impl Fn(&Address) -> Option<usize>,
+) -> Result<(), String> {
+    const WHERE: &str = "the section of the configuration of OpenSSL that names the module";
+    let Some(keys) = keys else {
+        return Err(format!(
+            "no key may be used: {WHERE} has no keys = with the addresses of those that may, or * for any (docs/pkcs11.md)"
+        ));
+    };
+    let keys = keys.to_str().map_err(|_| "keys = is not UTF-8")?;
+    if keys.trim() == "*" {
+        return Ok(());
+    }
+    for one in keys.split(',').map(str::trim) {
+        let one = file::read(one).map_err(|why| format!("keys = has {one:?}: {why}"))?;
+        // What it says is the same in the address, which may say more.
+        let same = |mine: &Option<String>, its: &Option<String>| mine.is_none() || mine == its;
+        if same(&one.object, &address.object)
+            && same(&one.id, &address.id)
+            && slot(&one).is_some_and(|of_one| slot(address) == Some(of_one))
+        {
+            return Ok(());
+        }
+    }
+    Err(format!(
+        "{} is not one that may be used: it is not in keys =, in {WHERE} (docs/pkcs11.md)",
+        named(address)
+    ))
+}
+
+/// The key of an address, for an error.
+fn named(address: &Address) -> String {
+    let what = address.object.as_ref().or(address.id.as_ref());
+    format!("the private key {:?}", what.map_or("", String::as_str))
+}
+
 impl Key {
-    /// Finds the key. The error is for whoever wrote the file.
-    pub fn open(address: &Address) -> Result<Key, String> {
+    /// Finds the key, if it is one of `keys` ([`may_use`]). The error is for whoever
+    /// wrote the file.
+    pub fn open(address: &Address, keys: Option<&CStr>) -> Result<Key, String> {
         let inside = Inside::enter();
         let module = module(&inside)
             .map_err(|_| "the configuration that KMIP_CONFIG names cannot be used")?;
-        let slot = match &address.token {
-            None => 0,
-            Some(name) => (module.tokens.iter().position(|token| token.name == *name))
-                .ok_or_else(|| format!("the configuration has no server {name:?}"))?,
+        let slot = |address: &Address| match &address.token {
+            None => Some(0),
+            Some(name) => module.tokens.iter().position(|token| token.name == *name),
         };
+        may_use(keys, address, slot)?;
+        let slot = slot(address).ok_or_else(|| {
+            let name = address.token.as_deref().unwrap_or_default();
+            format!("the configuration has no server {name:?}")
+        })?;
         let token = &module.tokens[slot];
         if token.locked() {
             return Err(format!(
@@ -93,8 +141,7 @@ impl Key {
                     .map(|value| (attribute, value.clone().into_bytes())),
             );
         }
-        let what = address.object.as_ref().or(address.id.as_ref());
-        let what = format!("the private key {:?}", what.map_or("", String::as_str));
+        let what = named(address);
         let found = token.find(&wanted).map_err(|code| {
             format!("the KMS did not say which is {what} (error {code:#x} of PKCS#11)")
         })?;
@@ -191,7 +238,7 @@ impl Key {
         };
         let signature = signed().map_err(|code| {
             format!(
-                "the KMS did not sign with the key {} (error {code:#x} of PKCS#11; KMIPKIT_LOG=warn says more)",
+                "the KMS did not sign with the key {:?} (error {code:#x} of PKCS#11; KMIPKIT_LOG=warn says more)",
                 self.object.uid
             )
         })?;
@@ -414,6 +461,48 @@ mod tests {
         }
         assert!(signing.pss);
         assert!(Signing::new(Some("SHA1")).is_none());
+    }
+
+    #[test]
+    fn only_the_keys_of_the_list_are_used() {
+        // The servers are `eu`, the default one, and `us`.
+        let slot = |address: &Address| match address.token.as_deref() {
+            None | Some("eu") => Some(0),
+            Some("us") => Some(1),
+            _ => None,
+        };
+        let may =
+            |keys: Option<&CStr>, address: &str| may_use(keys, &file::read(address).unwrap(), slot);
+        let keys = c"pkcs11:object=web, pkcs11:token=us;id=a%2Cb;type=private";
+        for (address, taken) in [
+            ("pkcs11:object=web", true),
+            ("pkcs11:token=eu;object=web;type=private", true),
+            ("pkcs11:object=web;id=7", true),
+            ("pkcs11:token=us;id=a%2cb", true),
+            ("pkcs11:token=us;object=web", false),
+            ("pkcs11:token=none;object=web", false),
+            ("pkcs11:object=web2", false),
+            ("pkcs11:id=web", false),
+            ("pkcs11:id=a%2Cb", false),
+        ] {
+            assert_eq!(may(Some(keys), address).is_ok(), taken, "{address}");
+            assert!(may(Some(c" * "), address).is_ok());
+            // Nobody said, or not as it is written.
+            for keys in [
+                None,
+                Some(c""),
+                Some(c"web"),
+                Some(c"pkcs11:"),
+                Some(c"\xff"),
+            ] {
+                assert!(may(keys, address).is_err(), "{keys:?} {address}");
+            }
+        }
+        // A list with something wrong in it lets no more than what comes before.
+        assert!(may(Some(c"pkcs11:object=a,*"), "pkcs11:object=b").is_err());
+        // A server that is not there is nobody's.
+        let keys = Some(c"pkcs11:token=none;object=web");
+        assert!(may(keys, "pkcs11:token=none;object=web").is_err());
     }
 
     #[test]

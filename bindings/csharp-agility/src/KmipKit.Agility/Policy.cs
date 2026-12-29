@@ -136,7 +136,7 @@ public sealed class Policy : NativeObject
             if (seconds > (ulong)(TimeSpan.MaxValue.Ticks / TimeSpan.TicksPerSecond))
             {
                 throw new AgilityException(AgilityStatus.InvalidPolicy,
-                    $"kmipkit-agility: the rotate_every of the recipe {name} ({seconds} seconds) does not fit in a TimeSpan");
+                    $"kmipkit-agility: the rotate_every of the recipe {Show.EscapeControl(name)} ({seconds} seconds) does not fit in a TimeSpan");
             }
             TimeSpan? every = seconds == 0 ? null : TimeSpan.FromTicks((long)seconds * TimeSpan.TicksPerSecond);
             return new Recipe(name, Guard.Read(made), every);

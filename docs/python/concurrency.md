@@ -280,7 +280,7 @@ transport is an `AsyncTransport`: its `exchange` is a coroutine.
 ```python
 import asyncio
 
-from kmipkit import AsyncPool
+from kmipkit import AsyncPool, message_length
 from kmipkit.constants import Version
 
 
@@ -294,8 +294,9 @@ class Stream:
     async def exchange(self, request: bytes) -> bytes:
         self.writer.write(request)
         await self.writer.drain()
-        header = await self.reader.readexactly(8)  # a tag, a type and a length
-        return header + await self.reader.readexactly(int.from_bytes(header[4:], "big"))
+        header = await self.reader.readexactly(8)
+        length = message_length(header)  # an error if it is larger than 16 MiB
+        return header + await self.reader.readexactly(length - len(header))
 
     def close(self) -> None:  # optional, and not a coroutine
         self.writer.close()

@@ -14,6 +14,8 @@
 //	KMIP_CA                PEM file with the authority that      required
 //	                       signed the certificates of the
 //	                       servers to accept.
+//	KMIP_SERVER_NAME       The name their certificate must be    any of that
+//	                       for.                                  authority
 //
 // It runs until it is stopped. It uses nothing of the other examples.
 package main
@@ -66,13 +68,19 @@ func run() error {
 	}
 
 	// Like any TLS server, the listener presents a certificate. It accepts
-	// only servers whose own certificate is signed by the authority given:
-	// what arrives here is key material to trust.
+	// only servers whose own certificate is signed by the authority given and,
+	// if that authority signs others too, is for the name of the server: what
+	// arrives here is key material to trust.
+	var names []string
+	if name := os.Getenv("KMIP_SERVER_NAME"); name != "" {
+		names = append(names, name)
+	}
 	listener, err := kmipkit.Listen(&kmipkit.ListenerOptions{
 		Address:         address,
 		CertificateFile: required("KMIP_CERT"),
 		KeyFile:         required("KMIP_KEY"),
 		CAFile:          required("KMIP_CA"),
+		ServerNames:     names,
 	})
 	if err != nil {
 		return err

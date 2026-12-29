@@ -96,13 +96,21 @@ fn a_value_has_always_the_same_fingerprint_in_its_column() {
     let made = lab.ok(&["key", "create", "--activate", "--json"]);
     let id = made["id"].as_str().unwrap();
     let file = lab.path("index.key");
-    let create = ["blind-index", "create-key", id, "--out", &file, "--json"];
+    let create = [
+        "blind-index",
+        "create-key",
+        id,
+        "--any-column",
+        "--out",
+        &file,
+        "--json",
+    ];
     let ran = lab.run(&create);
     assert_eq!(ran.code, 0, "{}", ran.err);
     let size = std::fs::metadata(&file).unwrap().len();
     assert_eq!(
         ran.json(),
-        serde_json::json!({"key": id, "file": file, "bytes": size})
+        serde_json::json!({"key": id, "context": null, "file": file, "bytes": size})
     );
     #[cfg(unix)]
     assert_eq!(mode(&file), 0o600);
@@ -116,6 +124,8 @@ fn a_value_has_always_the_same_fingerprint_in_its_column() {
             "fingerprint",
             &file,
             "-",
+            "--key-id",
+            id,
             "--context",
             context,
         ];
@@ -144,6 +154,48 @@ fn a_value_has_always_the_same_fingerprint_in_its_column() {
         json,
         serde_json::json!({"context": "customers.iban", "fingerprints": lines})
     );
-    let args = ["blind-index", "fingerprint", &file, "-"];
+    let args = ["blind-index", "fingerprint", &file, "-", "--key-id", id];
     assert_eq!(lab.run_with(&args, b"ES91").code, 2, "no context");
+}
+
+/// The file of a key does not say by itself whose it is, nor of which column.
+#[test]
+fn the_key_of_the_fingerprints_is_of_a_column_and_of_a_key_that_are_named() {
+    let lab = Lab::new("blind-index-key");
+    let key = || {
+        let made = lab.ok(&["key", "create", "--activate", "--json"]);
+        made["id"].as_str().unwrap().to_string()
+    };
+    let (id, other, file) = (key(), key(), lab.path("index.key"));
+    let create = |more: &[&str]| {
+        let args = ["blind-index", "create-key", &id, "--out", &file, "--json"];
+        lab.run(&[&args[..], more].concat())
+    };
+    let column = ["--context", "customers.iban"];
+    for more in [&[][..], &["--any-column", "--context", "customers.iban"]] {
+        let ran = create(more);
+        assert_eq!(ran.code, 2, "{more:?}: {}", ran.out);
+        assert!(ran.err.contains("--any-column"), "{}", ran.err);
+    }
+    let made = create(&column);
+    assert_eq!(made.code, 0, "{}", made.err);
+    assert_eq!(made.json()["context"], "customers.iban");
+
+    let of = |more: &[&str]| {
+        let args = ["blind-index", "fingerprint", &file, "-"];
+        lab.run_with(&[&args[..], more].concat(), b"ES91")
+    };
+    let named = of(&["--key-id", &id, "--context", "customers.iban"]);
+    let any = of(&["--any-key", "--context", "customers.iban"]);
+    assert_eq!((named.code, any.code), (0, 0), "{}{}", named.err, any.err);
+    assert_eq!(named.out, any.out);
+    for (more, code) in [
+        (&["--context", "customers.iban"][..], 2),
+        (&["--key-id", &other, "--context", "customers.iban"], 1),
+        // It opens for no other column.
+        (&["--key-id", &id, "--context", "suppliers.iban"], 1),
+    ] {
+        let ran = of(more);
+        assert_eq!((ran.code, &*ran.out), (code, ""), "{more:?}: {}", ran.err);
+    }
 }

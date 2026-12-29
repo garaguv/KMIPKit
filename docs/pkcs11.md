@@ -79,12 +79,13 @@ Each server of the file is a token, whose label is its name. The one that
 and the others follow by name. If `default:` names none of them, the module does not
 start. Every setting of the command line works here ([the table](cli.md#the-connection), third column):
 `profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if
-it is not said, also over HTTPS, which Cosmian KMS has on 9998. Three more settings are only for the module:
+it is not said, also over HTTPS, which Cosmian KMS has on 9998. Four more settings are only for the module:
 
 | | Default | |
 |---|---|---|
 | `pool` | 8 | The most connections to that server at once. Another thread waits for one |
 | `pool-wait` | For as long as it takes | Seconds that a thread waits for one, from 1.5.0 on. Then its call is `CKR_DEVICE_ERROR` |
+| `find-timeout` | 86400, a day | Seconds that a whole search may take, from 1.6.0 on ([below](#how-long-a-search-may-take)). Then `C_FindObjectsInit` is `CKR_DEVICE_ERROR` |
 | `remember-labels` | It asks each time | Seconds that it remembers which objects have a label, from 1.6.0 on ([below](#a-program-that-looks-its-key-up-each-time)) |
 
 A program waits in its call to the module: with the time limits of the library, 30 seconds to
@@ -101,6 +102,29 @@ here: only `KMIP_CONFIG` does. Without `ca`, the files with OpenSSL inside trust
 `SSL_CERT_FILE` or `SSL_CERT_DIR` name, because the OpenSSL inside does not know
 where the system has its authorities.
 
+### How long a search may take
+
+From 1.6.0 on. A search is many requests: the pages of a list, and up to four for each object that the module had not
+seen. Each has the time limits above, and a KMS that answers each one in time may still never end its list.
+`find-timeout` is for that: it is the time of the whole search, all of it in `C_FindObjectsInit`, and of the search for
+the key when the module is [a provider of OpenSSL](#as-a-provider-of-openssl).
+
+```yaml
+# /etc/kmipkit/config.yaml, in the server
+    find-timeout: 10
+```
+
+- **When it passes, the search is an error and gives nothing**: `CKR_DEVICE_ERROR`, and the log says that it was
+  `find-timeout`. A list that is not whole is never given as if it were. The objects that it had read are remembered, so
+  the next search has fewer to read.
+- **The default is above what a token that works takes.** The most that one can hold, some 850,000 pairs of EC keys, is read
+  with four million requests: 70 minutes if each takes a millisecond, and 23 hours if it takes 20.
+- **A program that looks for a few keys can have much less**, as a TLS server or SSH: with `object=web`, a search is some five
+  requests. One that lists thousands of objects needs what they take.
+- The wait for a connection counts, but what ends it is `pool-wait`. A request that is lost is sent once more, with the time that
+  was left to it, so a search may end somewhat later than this says.
+- A module or a `kmipkit` older than 1.6.0 refuses a file that has `find-timeout`.
+
 ### A program that looks its key up each time
 
 Some programs look for the key by its label before each use, as [AWS's proxy for external key
@@ -110,6 +134,8 @@ what the KMS said. Another module, or another process, remembers its own.
 
 That *no* object has a label is not remembered: a key made now is found now. Nor is a search
 without a label, by `CKA_ID` or for every object. `C_Logout` and `C_Finalize` forget the labels.
+What it remembers takes up to 64 MiB: when it is full, the labels whose time ended are forgotten, and
+then all, and the KMS is asked again.
 
 > [!WARNING]
 > **For that time, a program may use a key that it should not.** When the name is given to another key (a
@@ -187,7 +213,14 @@ The module makes, changes and destroys nothing: a program that asks for it gets
 `CKR_FUNCTION_NOT_SUPPORTED`. The token remembers the objects it has seen until the
 program ends. A key made later is found. One that was revoked is refused by the KMS
 when it is used. Which of them has a label it asks each time, unless
-[`remember-labels`](#a-program-that-looks-its-key-up-each-time) says otherwise.
+[`remember-labels`](#a-program-that-looks-its-key-up-each-time) says otherwise. A signature is verified in the module, so when a verification begins the module asks the KMS for the *State* and
+the *Cryptographic Usage Mask* that the public key has then, from 1.6.0 on: one that was destroyed, or may no
+longer verify, does not. It is one request for each verification.
+
+What the KMS lists and what the token remembers has a limit, against a server that never ends: 1,048,576 objects of a class, and
+from 1.6.0 on 64 MiB of identifiers in a search, 512 MiB of objects in a token, and
+[the time of a search](#how-long-a-search-may-take). More than that is
+`CKR_DEVICE_ERROR`, and the log says which.
 
 ## Programs
 
@@ -277,14 +310,25 @@ activate = 1
 [kmipkit_sect]
 module = /usr/local/lib/libkmipkit_pkcs11.so
 activate = 1
+keys = pkcs11:token=default;object=web;type=private
 ```
 
 - **`default` goes first.** OpenSSL takes the first provider that has what it looks for, and
   this one only signs with keys of the KMS.
+- **`keys` says which keys the program may use**, from 1.6.0 on: their addresses, with commas between
+  them (a comma that is part of a name is `%2C`). Any other is refused, and the KMS is not asked. Without `keys` none may be
+  used, so a configuration written for 1.4.0 or 1.5.0 needs it. An address of the list allows each address of a file that says the
+  same as it, and perhaps more: `pkcs11:object=web` allows `pkcs11:token=default;object=web;type=private`. One with `object`
+  does not allow one that has only `id`, though the key be the same.
 - `nodejs_conf` is the name that Node.js looks for, and the others look for `openssl_conf`.
 - On Windows, write the path with `/`: `C:/kmipkit/kmipkit_pkcs11.dll`.
 - On macOS, a file that a browser downloaded is not loaded until you say so:
   `xattr -d com.apple.quarantine libkmipkit_pkcs11.dylib`.
+
+> [!WARNING]
+> `keys = *` allows every key that the KMS lets the client of the configuration use, as 1.4.0 and 1.5.0 did. The file
+> of a key says which of them it is, so write `*` only if every file that the program reads is yours. The other
+> provider, `pkcs11-provider`, has no such list.
 
 The program needs two variables, `KMIP_CONFIG` and `OPENSSL_CONF`, with the paths of the two
 files. The file of the key is that of [nginx](#nginx). This makes it without `openssl`:
@@ -321,7 +365,8 @@ not read, is an error: nothing is signed in another way than asked.
 
 The command `openssl` does not read the file with the address through the module either (`-key web.key`).
 
-One is enough: do not put both in the same `openssl.cnf`, since both read the same file.
+One is enough: do not put both in the same `openssl.cnf`, since both read the same file. Only the module
+itself has [`keys`](#as-a-provider-of-openssl).
 
 ### nginx
 
@@ -518,6 +563,7 @@ kept until the last one, and comes out then.
   from 1.5.0 on.
 - **In a program with more rights than who runs it** (setuid) the module does not
   start: that person wrote `KMIP_CONFIG`.
+- **As a provider of OpenSSL it signs only with the keys of [`keys`](#as-a-provider-of-openssl)**, from 1.6.0 on.
 - **A child of a process** starts again, with connections of its own, as PKCS#11 says.
   When it calls `C_Initialize`, the module erases from the child's memory the
   configuration that the parent had read (the client's key and the password in it) and
@@ -537,7 +583,7 @@ kept until the last one, and comes out then.
 | It says | Look at |
 |---|---|
 | `CKR_GENERAL_ERROR` when it starts | The configuration: `KMIPKIT_LOG=error` says the file and the line |
-| `CKR_DEVICE_ERROR` | The connection: [`kmipkit config check`](cli/server.md#kmipkit-config-check) with the same file |
+| `CKR_DEVICE_ERROR` | The connection: [`kmipkit config check`](cli/server.md#kmipkit-config-check) with the same file. In a search, also [its time](#how-long-a-search-may-take) and the other limits of [what the KMS lists](#the-keys): the log says which |
 | No objects | `KMIPKIT_LOG=debug` says each one that is left out. Most often: no public key linked to the private one, a key that is not *Active*, a PIN that was not given |
 | `CKR_KEY_FUNCTION_NOT_PERMITTED` | The *Cryptographic Usage Mask* or the *State* of the key, or what the KMS lets that client do |
 | `CKR_KEY_SIZE_RANGE`, `CKR_MECHANISM_PARAM_INVALID` | What OpenSSL [refuses to verify](#functions-and-mechanisms), its FIPS provider above all |
@@ -548,7 +594,7 @@ The program prints the errors of the provider with those of its OpenSSL, as far 
 | It says | Look at |
 |---|---|
 | `DECODER routines::unsupported`, or `PEM lib` in Python | The module was not loaded, or the file is not one with an address: `OPENSSL_CONF`, the path in it, and `nodejs_conf` for Node.js |
-| `KMS key failed` | What follows it, if the program prints it; if not, `KMIPKIT_LOG=error` says why |
+| `KMS key failed` | What follows it, if the program prints it; if not, `KMIPKIT_LOG=error` says why. From 1.6.0 on, most often that the key is not in [`keys`](#as-a-provider-of-openssl) |
 
 ## What it does not have
 

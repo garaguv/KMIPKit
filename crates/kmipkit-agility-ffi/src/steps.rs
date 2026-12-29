@@ -17,7 +17,7 @@ use kmipkit::spec::{Enumeration, Tag};
 use kmipkit::ttlv::{self, Ttlv};
 use kmipkit::{Secret, Version};
 use kmipkit_agility::{
-    Asked, Encrypted, InventoryOptions, KeyError, KeySignature, Next, ReencryptOptions,
+    Asked, Encrypted, InventoryOptions, KeyError, KeySignature, Next, OldKey, ReencryptOptions,
     RenewOptions, RotateOptions, RotationProblemKind, SendAnswer, SignWith, SignatureCheck, Step,
     Steps, StepsError, VerifyOptions, identifier_kind,
 };
@@ -150,6 +150,36 @@ pub struct kmip_agility_task {
     pub keys: [*const kmip_agility_sign_with; 2],
     /// The two signatures to verify.
     pub signatures: [*const kmip_agility_signature; 2],
+    /// The old keys whose data is encrypted again; null: those that the one in
+    /// use replaced.
+    pub old_keys: *const *const kmip_agility_old_key,
+    /// How many.
+    pub old_keys_count: usize,
+}
+
+/// An old key, and the parameters of its data (`kmip_agility_old_key`).
+#[repr(C)]
+pub struct kmip_agility_old_key {
+    /// `sizeof(kmip_agility_old_key)`: set by `KMIP_AGILITY_OLD_KEY_INIT`.
+    pub size: usize,
+    /// The key.
+    pub unique_identifier: kmip_id,
+    /// The *Cryptographic Parameters* its data has to say, in TTLV; null: none.
+    pub cryptographic_parameters: kmip_bytes,
+}
+
+/// How an inventory, or the certificates of a server, are read
+/// (`kmip_agility_inventory_options`).
+#[repr(C)]
+pub struct kmip_agility_inventory_options {
+    /// `sizeof(kmip_agility_inventory_options)`: set by
+    /// `KMIP_AGILITY_INVENTORY_OPTIONS_INIT`.
+    pub size: usize,
+    /// The *Maximum Items* of each *Locate*; 0: 500.
+    pub page_size: u32,
+    /// How long it may take in all, in milliseconds; 0: an hour; negative: as
+    /// long as it takes.
+    pub time_limit_ms: i64,
 }
 
 /// How a certificate is renewed (`kmip_agility_renewal`).
@@ -659,6 +689,32 @@ unsafe fn encrypted_at(
     }
 }
 
+/// The old keys of a task.
+unsafe fn old_keys_at(
+    keys: *const *const kmip_agility_old_key,
+    count: usize,
+    version: Version,
+) -> Result<Vec<OldKey>, Failure> {
+    if count == 0 {
+        return Ok(Vec::new());
+    }
+    if keys.is_null() {
+        return Err(Failure::argument("task.old_keys is null"));
+    }
+    // SAFETY: the header says it has that many pointers.
+    let keys = unsafe { std::slice::from_raw_parts(keys, count) };
+    let read = |key: &*const kmip_agility_old_key| {
+        // SAFETY: the caller's contract, for each structure and what it has.
+        unsafe {
+            let it = one(*key, "a key of task.old_keys")?;
+            let mut key = OldKey::new(named(it.unique_identifier, "old_key.unique_identifier")?);
+            key.cryptographic_parameters = parameters_at(it.cryptographic_parameters, version)?;
+            Ok(key)
+        }
+    };
+    keys.iter().map(read).collect()
+}
+
 unsafe fn sign_with_at(
     pointer: *const kmip_agility_sign_with,
     version: Version,
@@ -750,6 +806,7 @@ pub unsafe extern "C" fn kmip_agility_guard_start(
                 let data = unsafe {
                     options.cryptographic_parameters =
                         parameters_at(task.cryptographic_parameters, version)?;
+                    options.old_keys = old_keys_at(task.old_keys, task.old_keys_count, version)?;
                     encrypted_at(task.encrypted, version)?
                 };
                 Asked::Reencrypt {
@@ -832,6 +889,67 @@ pub unsafe extern "C" fn kmip_agility_inventory_start(
 /// How an inventory is read; 0: the default.
 fn pages_of(page_size: u32) -> InventoryOptions {
     InventoryOptions::default().page_size(page_size)
+}
+
+/// The options at `options`; null: the defaults.
+unsafe fn inventory_options_at(
+    options: *const kmip_agility_inventory_options,
+) -> Result<InventoryOptions, Failure> {
+    // SAFETY: the header's contract for `options`.
+    let Some(given) = (unsafe { sized(options, "options") })? else {
+        return Ok(InventoryOptions::default());
+    };
+    let limit = u64::try_from(given.time_limit_ms).map_or(Duration::MAX, Duration::from_millis);
+    Ok(pages_of(given.page_size).time_limit(limit))
+}
+
+/// Begins an inventory with its `options`: of the policies of `guard` or, if
+/// it is null, without policies.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_inventory_start_with(
+    guard: *const kmip_agility_guard,
+    options: *const kmip_agility_inventory_options,
+    version: u32,
+    out: *mut *mut kmip_agility_steps,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(out, "out")?;
+        let version = version_of(version)?;
+        // SAFETY: the header's contract for `options`.
+        let options = unsafe { inventory_options_at(options) }?;
+        let steps = if guard.is_null() {
+            Steps::inventory(options, version)
+        } else {
+            // SAFETY: the header's contract for `guard`.
+            unsafe { guard_at(guard) }?.steps(Asked::Inventory(options), version)
+        };
+        // SAFETY: checked not null.
+        unsafe { *out = started(steps, version) };
+        Ok(())
+    })
+}
+
+/// `kmip_agility_certificates_start` with its `options`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_certificates_start_with(
+    within_seconds: u64,
+    options: *const kmip_agility_inventory_options,
+    version: u32,
+    out: *mut *mut kmip_agility_steps,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(out, "out")?;
+        let version = version_of(version)?;
+        // SAFETY: the header's contract for `options`.
+        let options = unsafe { inventory_options_at(options) }?;
+        let within = Duration::from_secs(within_seconds);
+        let steps = Steps::certificates(within, options, version);
+        // SAFETY: checked not null.
+        unsafe { *out = started(steps, version) };
+        Ok(())
+    })
 }
 
 /// Begins to read the certificates of a server, as `kmip_agility_guard_start`

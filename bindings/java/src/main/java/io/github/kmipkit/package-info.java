@@ -87,8 +87,8 @@
  * {@code --enable-native-access=ALL-UNNAMED} (on the module path,
  * {@code --enable-native-access=io.github.kmipkit}). The library is found
  * through the system property {@code kmipkit.library.path} or the environment
- * variable {@code KMIPKIT_LIBRARY} (each names its file), then where the
- * system's loader looks, then {@code java.library.path}.
+ * variable {@code KMIPKIT_LIBRARY} (each names its file), then in this jar,
+ * then where one may be installed on the system.
  *
  * <p>Everything a server sends is read by the native library, which talks TLS
  * with OpenSSL: {@code javax.net.ssl} and the JDK's trust store play no part.

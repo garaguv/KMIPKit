@@ -100,6 +100,12 @@ pub fn plain(text: &str) -> String {
         .collect()
 }
 
+/// What a server or a file says, as [`plain`] and on one line: it cannot begin
+/// another, which would pass for one of this program.
+pub fn one_line(text: &str) -> String {
+    plain(text).replace('\n', "\\n")
+}
+
 /// A document as JSON for a terminal: as [`plain`], written so that it is
 /// still JSON. Only a string can hold such a character, and serde escapes
 /// those below U+0020 but not DEL nor U+0080 to U+009F.

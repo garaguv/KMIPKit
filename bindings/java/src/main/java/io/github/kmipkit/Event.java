@@ -102,17 +102,25 @@ public record Event(
     static Event read(MemorySegment pointer) {
         MemorySegment event = pointer.reinterpret(Structs.KMIP_EVENT.byteSize());
         int errorKind = event.get(JAVA_INT, ERROR_KIND);
+        // Only the hint, which ends the text, is the library's words alone: the
+        // rest may be the server's, and is left as it is.
+        String text = Read.cText(event.get(ADDRESS, TEXT));
+        String hint = Read.cText(event.get(ADDRESS, HINT));
+        String hintInJava = CNames.translate(hint);
+        if (text != null && hint != null && text.endsWith(hint)) {
+            text = text.substring(0, text.length() - hint.length()) + hintInJava;
+        }
         return new Event(
             kind(event.get(JAVA_INT, KIND)),
-            CNames.translate(Read.cText(event.get(ADDRESS, TEXT))),
+            text,
             Read.cText(event.get(ADDRESS, MESSAGE)),
             event.get(JAVA_LONG, ELAPSED),
             Read.cText(event.get(ADDRESS, HOST)),
             Short.toUnsignedInt(event.get(JAVA_SHORT, PORT)),
             event.get(JAVA_INT, ATTEMPT),
             event.get(JAVA_INT, ATTEMPTS),
-            CNames.translate(Read.cText(event.get(ADDRESS, ERROR))),
-            CNames.translate(Read.cText(event.get(ADDRESS, HINT))),
+            Read.cText(event.get(ADDRESS, ERROR)),
+            hintInJava,
             Read.cText(event.get(ADDRESS, OPERATION)),
             event.get(JAVA_LONG, DURATION),
             errorKind == 0 ? null : ErrorKind.of(errorKind),

@@ -51,7 +51,10 @@ public final class AgilityException extends RuntimeException {
     public static final int NOT_FOUND = 125;
     /** More than one <em>Active</em> key has the name. */
     public static final int SEVERAL = 126;
-    /** The key is not what the recipe says, or its mark names another recipe. */
+    /**
+     * The key is not what the recipe says (from 1.6.0 on, <em>Sensitive</em> and
+     * not <em>Extractable</em> too), or its mark names another recipe.
+     */
     public static final int NOT_AS_RECIPE = 127;
     /** The server did not say something that has to be known, or says what cannot be. */
     public static final int NOT_KNOWN = 128;

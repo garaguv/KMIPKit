@@ -84,7 +84,7 @@ func (d *objectData) Read(ctx context.Context, request datasource.ReadRequest, r
 	id := told.ID.ValueString()
 	f, err := d.kms.read(ctx, id)
 	if err != nil {
-		fail(&response.Diagnostics, "The object "+id+" cannot be read", err)
+		fail(&response.Diagnostics, "The object "+shown(id)+" cannot be read", err)
 		return
 	}
 	if f == nil || (objectType != 0 && f.objectType != 0 && f.objectType != objectType) {
@@ -92,7 +92,7 @@ func (d *objectData) Read(ctx context.Context, request datasource.ReadRequest, r
 		if objectType != 0 {
 			what = objectType.String()
 		}
-		response.Diagnostics.AddError("The object was not found", "The server has no "+what+" "+id+".")
+		response.Diagnostics.AddError("The object was not found", "The server has no "+what+" "+shown(id)+".")
 		return
 	}
 	told.Name = refreshName(told.Name, f)

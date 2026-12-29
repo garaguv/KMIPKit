@@ -131,6 +131,21 @@ internal sealed unsafe class Holds : IDisposable
         return ((nint)array, (nuint)count);
     }
 
+    /// <summary>
+    /// The same of the keys of the option <paramref name="name"/>: none for null, which asks for no signature. An empty list,
+    /// which would too, is refused.
+    /// </summary>
+    internal (nint Array, nuint Count) Signers(MarshalArena arena, IReadOnlyList<TrustedKey>? keys, string name)
+    {
+        (nint Array, nuint Count) given = Pointers(arena, keys);
+        if (keys is not null && given.Count == 0)
+        {
+            throw new ArgumentException(
+                "the list of the keys that sign policies is empty: null, and not an empty list, asks for no signature", name);
+        }
+        return given;
+    }
+
     public void Dispose() => _held.ForEach(handle => handle.DangerousRelease());
 }
 

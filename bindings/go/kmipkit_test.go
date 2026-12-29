@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net"
 	"os"
 	"os/exec"
@@ -236,6 +237,20 @@ func TestItems(t *testing.T) {
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "not a tag")
 	_, err = kmipkit.Encode(kmipkit.Structure(kmipkit.TagAttributes, nil), kmipkit.EncodingTTLV)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "nil child")
+	// Nor is another number written in the place of one that does not fit.
+	for _, item := range []kmipkit.Item{
+		{Tag: kmipkit.TagCryptographicLength, Type: kmipkit.ItemTypeInteger, Number: 1<<32 + 256},
+		{Tag: kmipkit.TagState, Type: kmipkit.ItemTypeEnumeration, Number: -1},
+		{Tag: kmipkit.TagLeaseTime, Type: kmipkit.ItemTypeInterval, Number: 1 << 32},
+	} {
+		_, err = kmipkit.Encode(&item, kmipkit.EncodingTTLV)
+		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "a number that does not fit in "+item.Type.String())
+	}
+	for _, item := range []*kmipkit.Item{kmipkit.Integer(kmipkit.TagCryptographicLength, math.MinInt32),
+		kmipkit.Enumeration(kmipkit.TagState, uint32(math.MaxUint32)), kmipkit.Interval(kmipkit.TagLeaseTime, math.MaxUint32)} {
+		_, err = kmipkit.Encode(item, kmipkit.EncodingTTLV)
+		expect(t, err == nil, fmt.Sprint(item.Type, " at its limit: ", err))
+	}
 
 	clone := parameters.Clone()
 	clone.Items[0].Number = 1
@@ -280,7 +295,7 @@ func (tr *trace) on(event kmipkit.Event) {
 		if strings.Contains(event.Message, "AsynchronousIndicator") {
 			tr.asynchronous++
 		}
-		if strings.Contains(event.Message, "a vendor's field") {
+		if strings.Contains(event.Message, "0x540002: (hidden)") {
 			tr.vendorFields++
 		}
 	case kmipkit.EventResponse:

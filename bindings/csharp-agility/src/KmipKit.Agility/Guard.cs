@@ -516,21 +516,30 @@ public sealed unsafe class Guard : NativeObject
     /// listed.
     /// </summary>
     public Inventory Inventory(Client client, int pageSize = 0) =>
-        Steps.Now(InventoryWith(Steps.Sender.Of(client), pageSize));
+        Inventory(client, pageSize, TimeSpan.Zero);
+
+    /// <summary>
+    /// <see cref="Inventory(Client, int)"/> with a time limit of its own: <paramref name="timeLimit"/> is how long it may
+    /// take in all; zero is an hour, and a negative one is for as long as it takes. If the server has not ended its list by
+    /// then, it fails; if it has, those left have their <see cref="InventoryKey.Error"/>. From 1.6.0 on.
+    /// </summary>
+    public Inventory Inventory(Client client, int pageSize, TimeSpan timeLimit) =>
+        Steps.Now(Steps.ReadInventory(this, Steps.Sender.Of(client), pageSize, timeLimit));
 
     /// <summary>
     /// <see cref="Inventory(Client, int)"/> over the connections of <paramref name="pool"/>, without blocking a thread.
     /// </summary>
     public Task<Inventory> InventoryAsync(
         AsyncPool pool, int pageSize = 0, CancellationToken cancellationToken = default) =>
-        InventoryWith(Steps.Sender.Of(pool, cancellationToken), pageSize);
+        InventoryAsync(pool, pageSize, TimeSpan.Zero, cancellationToken);
 
-    private Task<Inventory> InventoryWith(Steps.Sender sender, int pageSize)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(pageSize);
-        return Steps.Start(this, sender, Steps.Inventory, null, null, (_, task) => task->PageSize = (uint)pageSize)
-            .Then(done => done.Inventory!);
-    }
+    /// <summary>
+    /// <see cref="Inventory(Client, int, TimeSpan)"/> over the connections of <paramref name="pool"/>, without blocking a
+    /// thread. From 1.6.0 on.
+    /// </summary>
+    public Task<Inventory> InventoryAsync(
+        AsyncPool pool, int pageSize, TimeSpan timeLimit, CancellationToken cancellationToken = default) =>
+        Steps.ReadInventory(this, Steps.Sender.Of(pool, cancellationToken), pageSize, timeLimit);
 
     /// <summary>
     /// Replaces the <i>Active</i> key named <paramref name="name"/> with a new one, made as the recipe says now, if it is
@@ -576,7 +585,8 @@ public sealed unsafe class Guard : NativeObject
     /// </summary>
     /// <exception cref="AgilityException">
     /// <see cref="AgilityStatus.PlaintextNeeded"/>; <see cref="AgilityStatus.WrongData"/> if what the server encrypted is
-    /// not the same data; or as <see cref="Rotate"/>.
+    /// not the same data; <see cref="AgilityStatus.Refused"/>, without decrypting it, if its key or its parameters are not
+    /// among those that <see cref="ReencryptOptions.OldKeys"/> says; or as <see cref="Rotate"/>.
     /// </exception>
     public Encrypted? Reencrypt(
         Client client, string recipe, string name, Encrypted data, ReencryptOptions? options = null) =>
@@ -603,6 +613,16 @@ public sealed unsafe class Guard : NativeObject
             task->Encrypted = data.Write(arena);
             task->CryptographicParameters = Steps.Parameters(arena, options?.CryptographicParameters);
             task->Options = options?.ThroughTheClient == true ? 1u : 0;
+            if (options?.OldKeys is { Count: > 0 } keys)
+            {
+                var all = (nint*)arena.Alloc((nuint)keys.Count * (nuint)sizeof(nint));
+                for (var index = 0; index < keys.Count; index++)
+                {
+                    all[index] = keys[index].Write(arena);
+                }
+                task->OldKeys = (nint)all;
+                task->OldKeysCount = (nuint)keys.Count;
+            }
         }).Then(done => done.Encrypted);
     }
 

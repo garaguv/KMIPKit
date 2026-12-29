@@ -826,7 +826,13 @@ fn log_failure(ids: Ids, error: &Error) {
         );
     }
     if let Some(detail) = error.detail() {
-        log_line_of!(debug, logging::CLIENT, ids, "detail: {detail}");
+        log_line_of!(
+            debug,
+            logging::CLIENT,
+            ids,
+            "detail: {}",
+            logging::cut(detail)
+        );
     }
 }
 

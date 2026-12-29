@@ -64,6 +64,16 @@ public sealed class CNamesTest
     [InlineData("KMIP_ENCODING_ alone", "KMIP_ENCODING_ alone")]
     public void TextsAreTranslated(string c, string expected) => Assert.Equal(expected, CNames.Translate(c));
 
+    [Fact]
+    public void ATextLongerThanAnyOfTheLibraryStaysAsItIs()
+    {
+        string longest = "kmip_locate".PadRight(CNames.Longest);
+        Assert.Equal("Client.Locate", CNames.Translate(longest)!.TrimEnd());
+        Assert.Equal(longest + " ", CNames.Translate(longest + " "));
+        string argument = "object_type: " + new string('x', CNames.Longest);
+        Assert.Equal(argument, CNames.Argument(argument));
+    }
+
     [Theory]
     [InlineData("object_type: is required", "ObjectType: is required")]
     [InlineData("key_wrapping_specification: unique_identifier: has no text",
@@ -148,14 +158,15 @@ public sealed class CNamesTest
         .SelectMany(one => one.GetInterfaces().Append(one))
         .Any(one => one.GetMember(member).Length > 0);
 
-    /// <summary>A reason the program gives may be long: what is made to translate it grows as it does.</summary>
+    /// <summary>What is made to translate a text grows as the text does, up to the longest one.</summary>
     [Fact]
     public void ALongTextIsTranslatedInItsMeasure()
     {
-        string text = string.Concat(Enumerable.Repeat("KMIP_TAG_DATA ", 10_000));
-        CNames.Translate("KMIP_TAG_DATA");
+        const string name = "KMIP_TAG_DATA ";
+        string text = string.Concat(Enumerable.Repeat(name, CNames.Longest / name.Length));
+        CNames.Translate(name);
         long before = GC.GetAllocatedBytesForCurrentThread();
         Assert.StartsWith("Tag.Data Tag.Data ", CNames.Translate(text));
-        Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 100_000_000);
+        Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 1_000_000);
     }
 }

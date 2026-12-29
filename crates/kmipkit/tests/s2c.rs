@@ -573,6 +573,7 @@ fn what_is_not_http_1_is_refused() {
         "POST /kmip HTTP/1.1\r\nContent-Length : 4\r\n\r\nbody",
         "POST /kmip HTTP/1.1\r\nContent-Length: 4\r\nTransfer-Encoding : chunked\r\n\r\nbody",
         "POST /kmip HTTP/1.0\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n",
+        "{\"tag\":\"KeyMaterial\",\"value\":\"0123456789abcdef0123456789abcdef\"}\r\n",
     ] {
         let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
         let address = listener.local_addr().unwrap();
@@ -594,8 +595,9 @@ fn what_is_not_http_1_is_refused() {
         assert!(answer.starts_with(&head), "{request:?}: {answer:?}");
         assert!(answer.ends_with("Connection: close\r\n\r\n"), "{answer:?}");
         let received = receiving.join().unwrap();
+        // A message that came without HTTP can have a key: it is not in the error.
         assert!(
-            matches!(&received, Err(transport::Error::Http(_))),
+            matches!(&received, Err(transport::Error::Http(why)) if !why.contains("89abcdef")),
             "{request:?}: {received:?}"
         );
     }
@@ -1212,6 +1214,380 @@ fn a_client_comes_back_to_the_servers_of_the_tests() {
         returning::come_back(&certificates, port, "ticket-1.3"),
         "200:application/octet-stream 200:application/octet-stream"
     );
+}
+
+/// What a listener with `config` does with a client that posts a *Query* (`what` of
+/// [`servers::post_to`]): the answer the client had, and the failure of the listener.
+fn posted(
+    certificates: &Certificates,
+    listener: &Listener,
+    what: &'static str,
+) -> (String, Option<transport::Error>) {
+    let port = listener.local_addr().unwrap().port();
+    let its = certificates.clone();
+    let posting = thread::spawn(move || servers::post_to(&its, port, what));
+    let served = listener
+        .accept()
+        .and_then(|mut connection| s2c::serve(&mut connection, &mut Recorder::default()));
+    (posting.join().unwrap(), served.err())
+}
+
+/// A listener that is told the names of its servers lets in nobody else, although
+/// the authority signed its certificate.
+#[test]
+fn common_listener_that_knows_its_servers() {
+    let certificates = Certificates::new();
+    let listening = |names: &[&str]| {
+        let config = names
+            .iter()
+            .fold(listener_config(&certificates).https(), |config, name| {
+                config.server_name(*name)
+            });
+        Listener::bind("127.0.0.1:0", &config)
+    };
+    // The client has a Common Name and no host name. Any of the names is enough.
+    for names in [&[][..], &["client"], &["kms.example.com", "client"]] {
+        let (answer, failure) = posted(&certificates, &listening(names).unwrap(), "once");
+        assert_eq!(answer, "200:application/octet-stream", "{failure:?}");
+    }
+    let listener = listening(&["kms.example.com", "192.0.2.1"]).unwrap();
+    let (answer, failure) = posted(&certificates, &listener, "once");
+    assert_eq!(answer, "closed");
+    assert!(
+        matches!(&failure, Some(transport::Error::Handshake(why))
+            if why.to_lowercase().contains("hostname mismatch")),
+        "{failure:?}"
+    );
+    // The host names of a certificate, and not its Common Name beside them.
+    let named = |name: &str| Certificates {
+        client: certificates::identity("client", Some(&certificates.authority), Some(name)),
+        ..certificates.clone()
+    };
+    for (has, expected, enters) in [
+        ("kms.example.com", "kms.example.com", true),
+        ("*.example.com", "kms.example.com", true),
+        ("k*.example.com", "kms.example.com", false),
+        ("kms.example.com", "client", false),
+        ("kms.example.com", "example.com", false),
+    ] {
+        let (answer, _) = posted(&named(has), &listening(&[expected]).unwrap(), "once");
+        assert_eq!(answer != "closed", enters, "{has} for {expected}");
+    }
+    // Who signed the certificate is looked at all the same.
+    let stranger = Certificates::new();
+    let (answer, _) = posted(&stranger, &listening(&["client"]).unwrap(), "once");
+    assert_eq!(answer, "closed");
+    let empty = listening(&["client", ""]).unwrap_err();
+    assert!(empty.to_string().contains("server name"), "{empty}");
+}
+
+/// A listener with revocation lists lets in nobody who is in one, and reads those of
+/// a file again for each connection.
+#[test]
+fn common_listener_that_looks_for_what_was_revoked() {
+    let certificates = Certificates::new();
+    let list = |revoked: &[&certificates::Identity], days| {
+        certificates.authority.revocation_list(revoked, days)
+    };
+    let (none, with_client) = (list(&[], 7), list(&[&certificates.client], 7));
+    let good = "200:application/octet-stream";
+    let config = || listener_config(&certificates).https();
+    let bind = |config: &ListenerConfig| Listener::bind("127.0.0.1:0", config);
+    let refused = |listener: &Listener, why: &str| {
+        let (answer, failure) = posted(&certificates, listener, "once");
+        assert_eq!(answer, "closed", "{why}");
+        assert!(
+            matches!(&failure, Some(transport::Error::Handshake(said)) if said.contains(why)),
+            "{why}: {failure:?}"
+        );
+    };
+
+    let listener = bind(&config().crl_pem(none.clone())).unwrap();
+    assert_eq!(posted(&certificates, &listener, "once").0, good);
+    let listener = bind(&config().crl_pem(with_client.clone())).unwrap();
+    refused(&listener, "certificate revoked");
+
+    let file = std::env::temp_dir().join(format!("kmipkit-listener-{}.crl", std::process::id()));
+    let write = |list: &[u8]| std::fs::write(&file, list).unwrap();
+    write(&none);
+    let listener = bind(&config().crl_file(&file)).unwrap();
+    assert_eq!(posted(&certificates, &listener, "once").0, good);
+    write(&with_client);
+    refused(&listener, "certificate revoked");
+    // What cannot be looked at lets nobody in, and the listener goes on.
+    write(&list(&[], -1));
+    refused(&listener, "CRL has expired");
+    write(b"");
+    refused(&listener, "there is no list in PEM");
+    std::fs::remove_file(&file).unwrap();
+    refused(&listener, "cannot read the file");
+    write(&none);
+    assert_eq!(posted(&certificates, &listener, "once").0, good);
+    // By `incoming` too.
+    write(&with_client);
+    let port = listener.local_addr().unwrap().port();
+    let its = certificates.clone();
+    let posting = thread::spawn(move || servers::post_to(&its, port, "once"));
+    let error = listener.incoming().unwrap().handshake().unwrap_err();
+    assert!(error.to_string().contains("certificate revoked"), "{error}");
+    assert_eq!(posting.join().unwrap(), "closed");
+    std::fs::remove_file(&file).unwrap();
+
+    // When binding, and a list where nobody would look at it.
+    let setting = |config: ListenerConfig| match bind(&config) {
+        Err(transport::Error::Setting { setting, .. }) => setting,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(setting(config().crl_file(&file)), "crl_file");
+    assert_eq!(setting(config().crl_pem("")), "crl_pem");
+    let both = [certificates.authority.certificate_pem(), none].concat();
+    assert_eq!(setting(config().ca_pem(both.clone())), "ca_pem");
+    // For a client too. The error has the name of the file and nothing in it.
+    std::fs::write(&file, &both).unwrap();
+    let client = certificates.config().ca_file(&file).check().unwrap_err();
+    std::fs::remove_file(&file).unwrap();
+    let said = client.to_string();
+    assert!(said.contains(&file.display().to_string()), "{said}");
+    assert!(
+        said.contains("take it out") && !said.contains("BEGIN"),
+        "{said}"
+    );
+}
+
+/// A handler may say that the connection is of no more use: what the server sends
+/// after that answer is not read.
+#[test]
+fn a_handler_ends_the_connection_after_an_answer() {
+    struct Once(usize);
+    impl Handler for Once {
+        fn over(&self) -> bool {
+            self.0 == 1
+        }
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            self.0 += 1;
+            Ok(())
+        }
+    }
+    let certificates = Certificates::new();
+    let (mut connection, mut peer) = connected(&certificates, &listener_config(&certificates));
+    peer.write_all(&notify_message(false)).unwrap();
+    peer.write_all(&notify_message(false)).unwrap();
+    let mut handler = Once(0);
+    let end = s2c::serve(&mut connection, &mut handler).unwrap();
+    assert_eq!((end, handler.0), (End::Closed, 1));
+}
+
+/// Whether it was told of a message.
+#[derive(Default)]
+struct Told(bool);
+
+impl Handler for Told {
+    fn on_message(&mut self, _: Version) {
+        self.0 = true;
+    }
+
+    fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+        Ok(())
+    }
+
+    fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+        Ok(())
+    }
+}
+
+/// A request of more items than the listener takes is answered, and is not the
+/// program's to see.
+#[test]
+fn common_listener_that_takes_so_many_items() {
+    let certificates = Certificates::new();
+    for (most, heard) in [(2, false), (0, true)] {
+        let mut limits = ttlv::Limits::default();
+        limits.max_message_items = most;
+        let config = listener_config(&certificates).https().limits(limits);
+        let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let its = certificates.clone();
+        let posting = thread::spawn(move || servers::post_to(&its, port, "once"));
+        let mut told = Told::default();
+        s2c::serve(&mut listener.accept().unwrap(), &mut told).unwrap();
+        assert_eq!(posting.join().unwrap(), "200:application/octet-stream");
+        assert_eq!(told.0, heard);
+    }
+}
+
+/// A server that connects and says nothing holds no other, and past the limit it is
+/// the one that comes after that is closed.
+#[test]
+fn common_listener_that_nobody_holds() {
+    let certificates = Certificates::new();
+    let config = || {
+        listener_config(&certificates)
+            .https()
+            .accept_timeout(Some(Duration::from_millis(300)))
+    };
+    let listener = Listener::bind("127.0.0.1:0", &config()).unwrap();
+    let started = Instant::now();
+    let port = listener.local_addr().unwrap().port();
+    let its = certificates.clone();
+    let posting = thread::spawn(move || servers::post_to(&its, port, "silent"));
+    let mut connection = loop {
+        match listener.accept() {
+            Err(error) if listener::is_accept_timeout(&error) => continue,
+            accepted => break accepted.unwrap(),
+        }
+    };
+    let end = s2c::serve(&mut connection, &mut Recorder::default()).unwrap();
+    assert_eq!(end, End::Closed);
+    assert_eq!(posting.join().unwrap(), "200:application/octet-stream");
+    // The handshake of the silent one has 10 seconds.
+    assert!(started.elapsed() < Duration::from_secs(5));
+
+    for config in [
+        config().max_handshakes(1),
+        config().max_handshakes_per_address(1),
+    ] {
+        let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let its = certificates.clone();
+        let posting = thread::spawn(move || servers::post_to(&its, port, "silent"));
+        while !posting.is_finished() {
+            // The time of `accept` ends although a handshake is under way.
+            let error = listener.accept().unwrap_err();
+            assert!(
+                listener::is_accept_timeout(&error)
+                    || matches!(error, transport::Error::Handshake(_)),
+                "{error:?}"
+            );
+        }
+        assert_eq!(posting.join().unwrap(), "closed");
+        // The silent one is gone, and its place is free again.
+        while !listener::is_accept_timeout(&listener.accept().unwrap_err()) {}
+        let (answer, failure) = posted(&certificates, &listener, "once");
+        assert_eq!(answer, "200:application/octet-stream", "{failure:?}");
+    }
+}
+
+/// Every [`listener::Incoming`] has its place until its handshake ends or it is
+/// dropped.
+#[test]
+fn what_the_program_has_not_shaken_hands_with_counts() {
+    let certificates = Certificates::new();
+    let config = listener_config(&certificates)
+        .max_handshakes_per_address(2)
+        .accept_timeout(Some(Duration::from_millis(200)));
+    let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+    let address = listener.local_addr().unwrap();
+    let connect = || TcpStream::connect(address).unwrap();
+    let _peers = [connect(), connect()];
+    let (first, second) = (listener.incoming().unwrap(), listener.incoming().unwrap());
+    let mut third = connect();
+    third
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .unwrap();
+    let error = listener.incoming().unwrap_err();
+    assert!(listener::is_accept_timeout(&error), "{error:?}");
+    // Closed, not left to wait.
+    assert!(matches!(third.read(&mut [0]), Ok(0) | Err(_)));
+    drop(first);
+    let _peer = connect();
+    let _incoming = listener.incoming().unwrap();
+    drop(second);
+}
+
+/// Closing the listener does not wait for a handshake that `accept` makes.
+#[test]
+fn a_silent_connection_does_not_hold_the_close() {
+    let certificates = Certificates::new();
+    // With no limit of the handshake but the one there always is.
+    let config = listener_config(&certificates).timeout(None);
+    let listener = Arc::new(Listener::bind("127.0.0.1:0", &config).unwrap());
+    let mut silent = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let accepting = {
+        let listener = Arc::clone(&listener);
+        thread::spawn(move || listener.accept())
+    };
+    thread::sleep(Duration::from_millis(200));
+    assert!(!accepting.is_finished());
+    let closing = Instant::now();
+    listener.close();
+    let ended = accepting.join().unwrap();
+    assert!(
+        matches!(ended, Err(transport::Error::ListenerClosed)),
+        "{ended:?}"
+    );
+    assert!(closing.elapsed() < Duration::from_secs(5));
+    // The other end is told, although the listener is still there.
+    silent
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .unwrap();
+    assert!(matches!(silent.read(&mut [0]), Ok(0) | Err(_)));
+    assert!(closing.elapsed() < Duration::from_secs(5));
+}
+
+/// A connection that its other end gave up before it was accepted: some systems say
+/// so with an error of `accept`, which is none of the listener.
+#[test]
+fn a_connection_given_up_before_it_is_accepted_is_passed_over() {
+    let certificates = Certificates::new();
+    let listener = Listener::bind("127.0.0.1:0", &listener_config(&certificates).https()).unwrap();
+    let address = listener.local_addr().unwrap();
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_io()
+        .build()
+        .unwrap();
+    for _ in 0..3 {
+        runtime.block_on(async {
+            let stream = tokio::net::TcpStream::connect(address).await.unwrap();
+            // It ends with a reset, and not with an end.
+            stream.set_zero_linger().unwrap();
+        });
+    }
+    let port = address.port();
+    let its = certificates.clone();
+    let posting = thread::spawn(move || servers::post_to(&its, port, "once"));
+    let mut connection = loop {
+        match listener.accept() {
+            // What Linux gives it as: a connection that fails.
+            Err(transport::Error::Handshake(_)) => continue,
+            accepted => break accepted.unwrap(),
+        }
+    };
+    s2c::serve(&mut connection, &mut Recorder::default()).unwrap();
+    assert_eq!(posting.join().unwrap(), "200:application/octet-stream");
+}
+
+/// The limits of a connection can be changed between two requests.
+#[test]
+fn a_connection_takes_other_limits() {
+    let certificates = Certificates::new();
+    for https in [false, true] {
+        let mut config = listener_config(&certificates);
+        if https {
+            config = config.https();
+        }
+        let (mut connection, mut peer) = connected(&certificates, &config);
+        let sent = notify_message(https);
+        peer.write_all(&sent).unwrap();
+        assert!(connection.receive().unwrap().is_some());
+        let mut small = ttlv::Limits::default();
+        small.max_message_size = 16;
+        connection.set_limits(small);
+        if https {
+            connection.reply(&notify_message(false)).unwrap();
+        }
+        peer.write_all(&sent).unwrap();
+        let refused = connection.receive().unwrap_err();
+        assert!(
+            matches!(
+                refused,
+                transport::Error::Framing(_) | transport::Error::Http(_)
+            ),
+            "{refused:?}"
+        );
+    }
 }
 
 /// A connection to a listener with `config`, from both ends.

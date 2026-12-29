@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.File;
 import java.io.IOException;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.invoke.MethodHandle;
@@ -78,20 +79,39 @@ class LoadingTest {
         }
     }
 
+    /** Prints the file of the library, or why there is none. */
+    public static final class Where {
+        private Where() {}
+
+        public static void main(String[] arguments) {
+            try {
+                System.out.println(Kmip.libraryPath());
+            } catch (UnsatisfiedLinkError none) {
+                System.out.println("none: " + none.getMessage());
+            }
+        }
+    }
+
     private static List<String> probe(String library) throws IOException, InterruptedException {
         return run(Probe.class, library, Map.of());
     }
 
     private static List<String> run(Class<?> program, String library, Map<String, String> variables)
             throws IOException, InterruptedException {
+        return run(program, Path.of("").toAbsolutePath(), System.getProperty("java.class.path"), variables,
+            "-D" + Library.PROPERTY + "=" + library);
+    }
+
+    private static List<String> run(Class<?> program, Path directory, String classPath, Map<String, String> variables,
+            String... properties) throws IOException, InterruptedException {
         List<String> command = new ArrayList<>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
         command.add("--enable-native-access=ALL-UNNAMED");
-        command.add("-D" + Library.PROPERTY + "=" + library);
+        command.addAll(List.of(properties));
         command.add("-classpath");
-        command.add(System.getProperty("java.class.path"));
+        command.add(classPath);
         command.add(program.getName());
-        ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(false);
+        ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(false).directory(directory.toFile());
         builder.environment().remove(Library.VARIABLE);
         builder.environment().putAll(variables);
         Process process = builder.start();
@@ -131,6 +151,41 @@ class LoadingTest {
         String expected = "java.lang.UnsatisfiedLinkError: the system property kmipkit.library.path names "
             + file + ", which is not a file";
         assertEquals(List.of(expected, expected, "no error", expected, expected, "failed 4, registered 0"), lines);
+    }
+
+    @Test
+    void aLibraryInTheWorkingDirectoryIsNotLoaded() throws IOException, InterruptedException {
+        Path directory = Path.of(Kmip.libraryPath()).toAbsolutePath().getParent();
+        // The "." that Java has in that property on Windows and macOS, and an empty one.
+        String here = "-Djava.library.path=." + File.pathSeparator + File.pathSeparator + "nothing";
+        List<String> lines = run(Where.class, directory, System.getProperty("java.class.path"), Map.of(), here);
+        assertEquals(1, lines.size(), lines.toString());
+        assertTrue(lines.get(0).startsWith("none: cannot find the KMIPKit library ("), lines.get(0));
+    }
+
+    @Test
+    void theLibraryOfTheJarComesBeforeAnInstalledOne(@TempDir Path directory)
+            throws IOException, InterruptedException {
+        Path library = Path.of(Kmip.libraryPath()).toAbsolutePath().normalize();
+        String classPath = System.getProperty("java.class.path");
+        String installed = "-Djava.library.path=" + library.getParent();
+        assertEquals(List.of(library.toString()),
+            run(Where.class, directory, classPath, Map.of(), installed));
+        // What a jar with the libraries has, in a directory of the class path.
+        Path inside = Files.createDirectories(directory.resolve("jar").resolve("native").resolve(
+            NativeLibraries.platform(System.getProperty("os.name"), System.getProperty("os.arch"))));
+        Path own = inside.resolve(System.mapLibraryName(Library.NAME + "-bundled"));
+        if (File.separatorChar == '\\') {
+            Files.copy(library, own); // A link needs a privilege there.
+        } else {
+            Files.createSymbolicLink(own, library);
+        }
+        Path copies = Files.createDirectory(directory.resolve("copies"));
+        List<String> lines = run(Where.class, directory, directory.resolve("jar") + File.pathSeparator + classPath,
+            Map.of(), installed, "-D" + NativeLibraries.DIRECTORY_PROPERTY + "=" + copies);
+        assertEquals(1, lines.size(), lines.toString());
+        assertTrue(lines.get(0).startsWith(copies.toString()) && lines.get(0).endsWith(own.getFileName().toString()),
+            lines.get(0));
     }
 
     @Test

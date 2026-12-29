@@ -14,10 +14,12 @@ mod fake;
 #[path = "../../kmipkit/tests/servers/mod.rs"]
 mod servers;
 
+use std::io::Read;
+use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 use std::{env, fs, thread};
 
@@ -27,6 +29,7 @@ use kmipkit::protocol::credential::Credential;
 use kmipkit::spec::Operation;
 use kmipkit::transport::tls::TlsConfig;
 use kmipkit_probe::{Exit, Options, Outcome, Probe, Progress, Remains, Verdict};
+use openssl::ssl::SslVersion;
 
 /// Where the server listens. Not `localhost`: Windows tries `::1` first,
 /// where nothing listens, and takes two seconds to say so at each of the
@@ -2007,4 +2010,130 @@ fn the_options_of_tls_reach_the_connection() {
         assert!(error.starts_with(&said), "{said}\n{error}");
         assert!(!error.contains("hunter2"), "{error}");
     }
+}
+
+/// A server that opens every connection and answers nothing: its port, and how many
+/// requests it was sent, each on a connection of its own.
+fn silent(certificates: &Certificates) -> (u16, Arc<AtomicUsize>) {
+    let listener = TcpListener::bind((HOST, 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
+    let asked = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&asked);
+    thread::spawn(move || {
+        for connection in listener.incoming() {
+            let Ok(mut stream) = acceptor.accept(connection.unwrap()) else {
+                continue;
+            };
+            let count = Arc::clone(&count);
+            thread::spawn(move || {
+                let mut room = [0; 4096];
+                if stream.read(&mut room).is_ok_and(|read| read > 0) {
+                    count.fetch_add(1, Ordering::SeqCst);
+                }
+                while stream.read(&mut room).is_ok_and(|read| read > 0) {}
+            });
+        }
+    });
+    (port, asked)
+}
+
+/// What a cleanup asks a server that does not answer, to find where it can ask, is
+/// once in each version of each channel, and where the ledger says.
+#[test]
+fn a_cleanup_of_a_server_that_does_not_answer_has_an_end() {
+    let certificates = Certificates::new();
+    let (port, asked) = silent(&certificates);
+    let directory = Directory::new("silent");
+    let ledger = directory.0.join("kmipkit-probe-ab12cd34.ledger");
+    let place = |version: &str| {
+        format!(
+            "place {{\"channel\":\"json-https\",\"version\":\"{version}\",\"settings\":{{}}}}\n"
+        )
+    };
+    let text = format!(
+        "kmipkit-probe ledger 2\nrun ab12cd34\nserver {{\"host\":\"{HOST}\",\
+         \"https_path\":\"/kmip\",\"https_port\":{port},\"server_name\":\"localhost\",\
+         \"tls_port\":{port}}}\n{}name kmipkit-probe-ab12cd34-1\n{}name kmipkit-probe-ab12cd34-2\n",
+        place("2.1"),
+        place("2.0"),
+    );
+    private(&ledger, &text);
+    let mut options = Options::new(HOST);
+    (options.tls_port, options.https_port) = (port, port);
+    options.tls = tls(&certificates).timeout(Some(Duration::from_millis(100)));
+    options.ledger = Some(ledger);
+    let done = kmipkit_probe::cleanup_run(&options).unwrap();
+    assert_eq!(done.exit, Exit::Failed);
+    let said = done.problems.join("; ");
+    assert!(said.contains("nothing was destroyed"), "{said}");
+    assert_eq!(asked.load(Ordering::SeqCst), 1 + 4 * 3, "{said}");
+}
+
+/// While no server has answered a `--cleanup`, nothing was changed, and Ctrl-C ends
+/// it.
+#[cfg(unix)]
+#[test]
+fn a_cleanup_that_is_told_to_end_before_it_has_begun() {
+    let certificates = Certificates::new();
+    let server = Deviant::start(&certificates, &[]);
+    let (port, asked) = silent(&certificates);
+    let directory = Directory::new("silent-told");
+    let port = port.to_string();
+    let mut child = command(&server, &certificates, &directory.0)
+        .args(["--cleanup", "--run", "ab12cd34", "--timeout", "1"])
+        .args(["--tls-port", &port, "--https-port", &port])
+        .spawn()
+        .unwrap();
+    while asked.load(Ordering::SeqCst) == 0 {
+        assert!(child.try_wait().unwrap().is_none(), "it ended before");
+        thread::sleep(Duration::from_millis(10));
+    }
+    let told = Command::new("kill")
+        .args(["-INT", &child.id().to_string()])
+        .status()
+        .unwrap();
+    assert!(told.success());
+    let output = child.wait_with_output().unwrap();
+    let said = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(1), "{said}");
+    assert!(said.contains("told to stop"), "{said}");
+    assert!(asked.load(Ordering::SeqCst) < 4, "{said}");
+}
+
+/// The query of the HTTPS path may be a credential, and a ledger has its digest. What
+/// a cleanup says of a ledger of another server has neither, nor has the `{:?}` of
+/// the options.
+#[test]
+fn the_query_of_the_path_is_not_said() {
+    let directory = Directory::new("query");
+    let ledger = directory.0.join("kmipkit-probe-ab12cd34.ledger");
+    let digest = "a".repeat(64);
+    let of = |host: &str| {
+        format!(
+            "kmipkit-probe ledger 2\nrun ab12cd34\nserver {{\"host\":\"{host}\",\
+             \"https_path\":\"/kmip\",\"https_port\":5696,\"https_query_sha256\":\"{digest}\",\
+             \"server_name\":null,\"tls_port\":5696}}\nname kmipkit-probe-ab12cd34-1\n"
+        )
+    };
+    let mut options = Options::new("kms");
+    options.https_path = "/kmip?access_token=hunter2".into();
+    options.ledger = Some(ledger.clone());
+    for (host, reason) in [
+        ("kms", "the query of its HTTPS path"),
+        ("other", "\"other\""),
+    ] {
+        private(&ledger, &of(host));
+        let done = kmipkit_probe::cleanup_run(&options).unwrap();
+        let said = format!("{:?} {}", done.problems, done.report);
+        assert!(done.problems[0].contains("another server"), "{said}");
+        assert!(done.problems[0].contains(reason), "{said}");
+        assert!(
+            !said.contains("sha256") && !said.contains(&digest),
+            "{said}"
+        );
+    }
+    let shown = format!("{options:?}");
+    assert!(shown.contains("\"/kmip?...\""), "{shown}");
+    assert!(!shown.contains("hunter2"), "{shown}");
 }

@@ -38,6 +38,25 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   versions are optional. A file of 1.5.0, without `format`, is still loaded.
 - An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
   JSON and XML, and `Vendor::value` and `Vendor::value_named` take the tag of the vendor.
+- `Limits::max_message_items`: the most items a message may have, counting each
+  structure and each field, in TTLV, JSON and XML. 0 is the default: 262,144, or one for
+  each 64 bytes of `max_message_size` if that is more.
+  ([docs/configuration.md](../../docs/configuration.md#what-is-accepted))
+- `ListenerConfig::server_name`: the names of the servers that a listener accepts, host names or
+  IP addresses. Without them every certificate of the authorities given is accepted
+  ([docs/rust/server-requests.md](../../docs/rust/server-requests.md#what-the-listener-accepts)).
+- `ListenerConfig::crl_file` and `crl_pem`: the revocation lists that the certificate of whoever
+  connects to a listener, and its chain, is looked for in. The file is read again for each
+  connection, and while it cannot be used nobody is accepted.
+- `ListenerConfig::max_handshakes` and `max_handshakes_per_address`: how many servers may be
+  between connecting to a listener and the end of their TLS handshake at once, 64 in all and 16
+  from one address unless told otherwise. Who connects past it is closed, and the listener goes
+  on.
+- The sealed key of a blind index can be of one column: `BlindIndex::new_key_for` makes it with
+  the name of the column, and it opens for no other. One that opens for any, as every one of 1.5,
+  is still read by `BlindIndex::open`, which says so in the logs; `BlindIndex::bind_key` seals it
+  again for its column, with the same fingerprints, and `BlindIndex::open_bound` takes no other
+  ([docs/blind-index.md](../../docs/blind-index.md#of-one-column-or-of-any)).
 
 ### Changed
 
@@ -53,6 +72,57 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   it must be and an example. `LoadError::others` has those after the first.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
   that of its attributes did.
+- Breaking: a message with more than 262,144 items is refused, unless `max_message_size`
+  was raised (one more for each 64 bytes) or the program sets the new limit. An item
+  takes 8 bytes of a message and up to some 180 of memory once it is read.
+  `DecodeErrorKind::TooManyItems` says it of TTLV.
+- Breaking: `codec::describe`, a trace and a preview hide a text or a number that KMIP
+  does not say what it is, as `(hidden)`: the value of a vendor's attribute, and what is
+  under a tag that is not KMIP's. `{:?}` of a response hides the same. The message as it
+  arrived has them
+  ([docs/diagnostics.md](../../docs/diagnostics.md#what-a-trace-never-shows)).
+- The text of an item or a message for a person is cut at 1 MiB, and its last line says
+  how many items are not shown whole.
+- `Client::serve`, `s2c::serve` and `s2c::respond` answer a server with at most the
+  bytes its *Maximum Response Size* says, and at most those of a message they would read
+  (never fewer than 64 KiB). The first request whose answer does not fit is refused with
+  *Response Too Large*, and those after it are neither performed nor answered.
+- Breaking: an XML message is refused if an element has more than four attributes, those
+  KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
+  the elements around it.
+- Breaking: a target of `Envelope::rewrap_file` that is a link to another file than the source is
+  an error: give that file. In place, the path is followed once: the file that is read is the one
+  that is replaced, whatever the path leads to by then. On Unix, if another file has taken its
+  place when it ends, that file is left as it is and the call fails
+  ([Files](../../docs/envelope.md#files)).
+- Breaking: `Envelope::open_file`, `Envelope::rewrap_file`, `rewrap_files` and
+  `envelope::info_file` take regular files. A pipe or a device is an error (`Error::Envelope`),
+  and is not waited for: `Envelope::open_stream` opens what one gives.
+- Breaking: the journal of a transfer is not read if somebody else may have written it:
+  `Error::Transfer` for a link and, on Unix, for a file of another user or that others can write
+  ([Stopping and going on](../../docs/transfer.md#stopping-and-going-on)).
+- Breaking: a transfer without its journal says that an object `differs`, and not that it is
+  `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
+  its use (`check_use`) shows that it is the same key.
+- On Linux and macOS the crate depends on `nix`, to open and rename files in a folder that is open
+  ([supply chain](../../docs/evaluating/supply-chain.md#the-dependency-tree)).
+- Breaking: a file or a text of authorities with a revocation list in it is refused, for a
+  client and for a listener, with a configuration error that says where the list goes
+  (`crl_file` or `crl_pem`). A revocation list is read only where
+  it is given as one.
+- Breaking: the whole TLS handshake with a listener has 30 seconds at most unless
+  `ListenerConfig::handshake_timeout` says otherwise. It was the `timeout` of the listener, also
+  when that is longer, or none.
+- `Listener::accept` makes the handshakes of several servers beside each other: one that
+  connects and says nothing holds no other. Closing the listener closes the ones under way
+  instead of finishing one of them.
+- `{:?}` of a `transport::Received` shows the lengths of what it has, and not the bytes.
+- The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, since
+  the server chooses its number: a backend keeps a series for each value. The span still has the
+  number ([docs/telemetry.md](../../docs/telemetry.md#names)).
+- `{:?}` of an `Attribute::Vendor`, an `Attribute::Other`, a `ServerInformation` and a `CallOptions`
+  shows the byte strings of a vendor's items as how many bytes they have, and hides their passwords, as
+  that of a response does ([docs/rust/safety.md](../../docs/rust/safety.md#secrets)).
 
 ### Fixed
 
@@ -71,6 +141,41 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - The README counts the crates it depends on as they are, eight: `openssl-sys` and `foreign-types`, which
   `openssl` already brought, were not in it. The example `async_pool` says when the first connection is
   opened.
+- A transfer does not copy an *Alternative Name* of the source that is the mark of another
+  transfer (`kmipkit-transfer:`): it is told under `lost`.
+- A transfer without its journal looks for what is archived or destroyed in the target too, so
+  that what somebody destroyed there is not made again. If the target refuses to, or has too many
+  to read each, a note of the report says so.
+- In the table of a transfer, what a spreadsheet would run as a formula has a `'` before it also
+  after blanks, a `;`, a tab or the end of a line inside a cell; and an object with a zero byte in
+  one of its identifiers has no line, since it would be read as another: it is in the JSON.
+- A transfer of an object with thousands of attributes compares them at once, and a server that
+  lists more than 64 MiB of identifiers is told as one whose list does not end.
+- The error of a request that was sent, and could not be sent again after the connection was lost,
+  is that of the attempt that may have reached the server: `Error::nothing_was_sent` is false of
+  it.
+- `Listener::accept` passes over a connection that its other end gave up before it was accepted,
+  which some systems report as an error, and while the system has no descriptor for another
+  connection it waits and writes a line in the log.
+- The error of an HTTP message that cannot be read says how long the wrong line is, and quotes
+  it only if it has at most 24 characters: it can be a piece of a message.
+- Looking whether an open connection can be used again takes a second at most, whatever the
+  server sends.
+- The loop in the documentation of the module `transport::listener` goes on after a server that
+  is not accepted, and after a connection that fails.
+- The message of an error about an answer for another object has the first 128
+  characters of each identifier and, if it has more, how many. `requested` and
+  `answered` of `Error::IdentifierMismatch` are
+  whole, as before ([docs/rust/errors.md](../../docs/rust/errors.md)).
+- Each problem in the error of a profile or a vendor table that is refused is on one line, whatever
+  the keys of the file have in them.
+- To check a signature here, the message is read where it is, and not copied.
+- `logging::env_level()` is `None` in a program with more rights than who started it: one that is setuid or setgid,
+  or whose file has capabilities.
+- A line of the log about a failure has 8,192 characters of its message at most, and says how many
+  there are: the error has it whole.
+- The errors of wrapping a key for a cloud (BYOK) have the first 128 characters of an identifier
+  that the KMS says.
 
 ## [1.5.1] - 2026-12-28
 

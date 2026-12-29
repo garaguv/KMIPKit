@@ -60,6 +60,7 @@ kmip_status kmipkit_go_client_over(uintptr_t handle, const kmipkit_go_carried *c
     transport.tls_details = carried->tells_tls ? kmipkit_go_tls_details : NULL;
     transport.max_message_size = carried->max_message_size;
     transport.max_depth = carried->max_depth;
+    transport.max_message_items = carried->max_message_items;
     transport.limit_next_exchange = carried->limits ? kmipkit_go_limit_next_exchange : NULL;
     transport.receive = carried->responds ? kmipkit_go_receive : NULL;
     transport.reply = carried->responds ? kmipkit_go_reply : NULL;

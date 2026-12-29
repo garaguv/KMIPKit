@@ -134,7 +134,7 @@ fn the_central_server_gives_its_policies_and_says_what_it_knows() {
     });
     assert_eq!(
         names(&known),
-        ["clients", "policies", "problems", "trouble"]
+        ["clients", "policies", "problems", "trouble", "written"]
     );
     assert_eq!(known["trouble"], false);
     assert_eq!(known["policies"][0]["name"], "test");
@@ -242,6 +242,70 @@ fn a_folder_is_checked_and_a_policy_deprecated_and_restored() {
     assert_eq!(server(&["restore", "nobody", "--folder", &folder]).code, 1);
 }
 
+/// A program whose certificate was revoked is given nothing.
+#[test]
+fn a_revoked_program_is_not_let_in() {
+    let lab = Lab::new("central-revoked");
+    let folder = folder(&lab);
+    let list = lab.path("ca.crl");
+    let authority = &lab.certificates.authority;
+    let asks = |port: u16| {
+        let builder = Client::builder("127.0.0.1").port(port);
+        let tls = lab.certificates.config().server_name("localhost");
+        let client = builder.version(Version::V2_1).tls(tls).connect();
+        client.and_then(|mut client| client.locate().send()).is_ok()
+    };
+    let more = [
+        "--folder",
+        &folder,
+        "--crl-file",
+        &list,
+        "--max-connections-per-client",
+        "2",
+    ];
+    std::fs::write(&list, authority.revocation_list(&[], 7)).unwrap();
+    let server = start(&lab, &more);
+    assert!(asks(server.port));
+    // It is read again for each connection.
+    let revoked = authority.revocation_list(&[&lab.certificates.client], 7);
+    std::fs::write(&list, revoked).unwrap();
+    assert!(!asks(server.port));
+}
+
+/// What the state folder knows is asked before a file is written, and is read only if it is a file.
+#[test]
+fn an_older_version_is_not_deprecated() {
+    let lab = Lab::new("central-older");
+    let folder = folder(&lab);
+    let state = lab.path("state");
+    let server = start(&lab, &["--folder", &folder, "--state", &state]);
+    let file = lab.path("policies/test.yaml");
+    let newer = POLICY.replace("name: test\n", "name: test\nserial: 5\n");
+    std::fs::write(&file, &newer).unwrap();
+    let journal = std::path::Path::new(&state).join("journal.jsonl");
+    eventually("the version is in the journal", || {
+        let text = std::fs::read_to_string(&journal).ok()?;
+        text.contains("\"serial\":5").then_some(())
+    });
+    drop(server);
+    std::fs::write(&file, POLICY).unwrap();
+    let args = ["policy", "server", "deprecate", "test", "--folder", &folder];
+    let ran = lab.bare(&[&args[..], &["--state", &state, "--yes"]].concat(), &[]);
+    assert_eq!(ran.code, 1, "{}", ran.out);
+    assert!(ran.err.contains("older version"), "{}", ran.err);
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), POLICY);
+
+    #[cfg(unix)]
+    {
+        let status = std::path::Path::new(&state).join("status.json");
+        let _ = std::fs::remove_file(&status);
+        std::os::unix::fs::symlink("/dev/zero", &status).unwrap();
+        let ran = lab.bare(&["policy", "server", "status", "--state", &state], &[]);
+        assert_eq!(ran.code, 1, "{}", ran.out);
+        assert!(ran.err.contains("not a file"), "{}", ran.err);
+    }
+}
+
 #[test]
 fn a_server_that_cannot_run_says_why() {
     let lab = Lab::new("central-wrong");
@@ -267,7 +331,12 @@ fn a_server_that_cannot_run_says_why() {
             "--ca",
         ),
         (run(&["--folder", &folder, "--ca", &ca]), "--pkcs12"),
-        (with(&["--crl-file", &ca]), "--crl-file"),
+        (with(&["--server-name", "a"]), "--server-name"),
+        (
+            with(&["--max-connections-per-client", "0"]),
+            "--max-connections-per-client",
+        ),
+        (with(&["--max-message-size", "0"]), "--max-message-size"),
         (with(&["--insecure"]), "--insecure"),
         (with(&["--handshakes", "0"]), "--handshakes"),
         (with(&["--every", "0"]), "--every"),

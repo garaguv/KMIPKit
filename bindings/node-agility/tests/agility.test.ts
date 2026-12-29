@@ -28,6 +28,7 @@ import {
   ObjectType,
   Operation,
   Refused,
+  StateError,
   TlsError,
   TlsVersion,
   Tag,
@@ -573,6 +574,23 @@ test('a policy kept in a KMS', async () => {
   assert.throws(() => Source.central({ options: wrong }), /connection\.credentials/);
 });
 
+test('the item made of the credentials is erased when the call ends', (t) => {
+  const credential = Item.structure(Tag.CREDENTIAL, Item.text(Tag.PASSWORD, 'a password'));
+  const { structure } = Item;
+  const made: Item[] = [];
+  t.mock.method(Item, 'structure', (tag: number, ...items: Item[]) => {
+    const item = structure.call(Item, tag, ...items);
+    made.push(item);
+    return item;
+  });
+  const reached = { options: { host: 'localhost', credentials: [credential] } };
+  // It is not a whole credential: the copy goes, however the call ends.
+  assert.throws(() => Source.central(reached), /connection\.credentials/);
+  assert.equal(made.length, 1);
+  assert.throws(() => made[0]!.tag, StateError);
+  assert.equal(credential.tag, Tag.CREDENTIAL);
+});
+
 test('a function gives each connection', async () => {
   const name = 'asked-each-time';
   const client = await Client.connect(options(server));
@@ -761,7 +779,7 @@ test('signed policies of a central server', async () => {
   const central = await started(policies, { signedBy: [trusted], clients, state });
   assert.match(String(agility.CentralStatus.of(await central.status()).problems), /unsigned\.yaml/);
   for (const [signedBy, expected, left] of [
-    [[], ChangeKind.WITHDRAWN, 1],
+    [null, ChangeKind.WITHDRAWN, 1],
     [[trusted], ChangeKind.KEPT, 2],
   ] as const) {
     give('other', 'payments');
@@ -819,13 +837,17 @@ test('the options of a central server arrive', async () => {
     acceptTimeoutMs: -1,
     maxMessageSize: 1 << 20,
     maxDepth: 32,
+    maxConnectionsPerClient: 1,
   });
   const { address, port } = central;
   closing(await Client.connect(options(server, { port })));
+  // The same certificate: one is its limit.
+  await assert.rejects(Client.connect(options(server, { port })), KmipError);
   const { CentralStatus } = agility;
   const status = CentralStatus.of(await central.status());
   assert.deepEqual([status.hasTrouble, status.problems], [false, []]);
   assert.ok(Date.now() - status.policies[0]!.since.getTime() < 3_600_000);
+  assert.ok(Date.now() - status.written!.getTime() < 60_000);
   const refused = CentralStatus.of(`{"policies": [{"name": "p", "version": "v",
     "serial": 18446744073709551615, "state": "deprecated", "since": 10}], "problems": ["left out"],
     "clients": [{"number": 1, "identity": "CN=a", "cn": "a", "line": null, "connected": true,
@@ -850,6 +872,7 @@ test('the options of a central server arrive', async () => {
     ],
     problems: ['left out'],
     hasTrouble: true,
+    written: null,
   });
   await failed(() => CentralStatus.of('{}'), AgilityStatus.INVALID_ARGUMENT);
   // Written a moment after the server starts.
@@ -1000,6 +1023,7 @@ test('what cannot cross is refused', async () => {
   assert.throws(() => new Store(source), /the source was disposed of/);
   for (const wrong of [
     { maxConnections: -1 },
+    { maxConnectionsPerClient: -1 },
     { handshakes: [-1, 8] as const },
     { handshakes: [8] as never },
     { handshakes: [8, 8, 8] as never },
@@ -1082,7 +1106,7 @@ test('what the program disposes of while it is asked for a value is not used', a
     floor,
     get signedBy() {
       floor.dispose();
-      return [];
+      return null;
     },
   };
   assert.throws(() => new Store(Source.folder(folder()), given), /the policy is closed/);

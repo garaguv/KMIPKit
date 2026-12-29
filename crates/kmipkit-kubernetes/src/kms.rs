@@ -4,9 +4,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
-use std::time::Duration;
+use std::sync::Weak;
+use std::time::{Duration, Instant};
 
-use kmipkit::client::{Connection, UnreadableAttributes};
+use kmipkit::client::{Connection, UnreadableAttributes, Verdict};
 use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{
@@ -19,11 +20,25 @@ use kmipkit::spec::{
     RecommendedCurve, ResultReason, RevocationReasonCode, SecretDataType, State, Tag,
 };
 use kmipkit::transport::Encoding;
-use kmipkit::transport::tls::{TlsConfig, TlsVersion};
+use kmipkit::transport::tls::{DEFAULT_EXCHANGE_TIMEOUT, DEFAULT_TIMEOUT, TlsConfig, TlsVersion};
+use kmipkit::ttlv::Limits;
 use kmipkit::vendors::{self, Product};
 use kmipkit::{Client, Error, Secret, Version, profiles};
 
-use crate::api::{Kept, KmipConnectionSpec, KmipObjectSpec, Transport};
+use crate::api::{Kept, KmipConnectionSpec, KmipObjectSpec, SecretData, Transport};
+use crate::bounds::Bounds;
+
+/// The most characters of a sentence of ours, which may have the words of a
+/// server, and of an identifier: what the resources take of one.
+const LONGEST: usize = 1024;
+
+/// `text`, cut if it is longer than what is kept of a sentence.
+pub(crate) fn short(mut text: String) -> String {
+    if let Some((end, _)) = text.char_indices().nth(LONGEST) {
+        text.truncate(end);
+    }
+    text
+}
 
 /// Why something is not as it was declared: a condition of a resource, or
 /// the error of a volume.
@@ -31,16 +46,17 @@ use crate::api::{Kept, KmipConnectionSpec, KmipObjectSpec, Transport};
 pub struct Failure {
     /// One word, for programs: the `reason` of the condition.
     pub reason: String,
-    /// A sentence for people. Never a secret.
+    /// A sentence for people, of 1024 characters at most. Never a secret.
     pub message: String,
 }
 
 impl Failure {
-    /// A failure with its word and its sentence.
+    /// A failure with its word and its sentence, which is cut if it is long:
+    /// what a server says has no bound of ours.
     pub fn new(reason: &str, message: impl Into<String>) -> Failure {
         Failure {
             reason: reason.into(),
-            message: message.into(),
+            message: short(message.into()),
         }
     }
 }
@@ -54,9 +70,13 @@ impl fmt::Display for Failure {
 /// An error of the library or of the server: `KmipTls`, `KmipServer`... after
 /// its kind. Its text never quotes a secret (docs/secrets.md).
 /// `AuthenticationFailed`, if the server does not take who the client is: without
-/// the words of the server, which may repeat what it was given.
+/// the words of the server, which may repeat what it was given. `KmipTimeout`,
+/// if the look has no time left.
 impl From<Error> for Failure {
     fn from(error: Error) -> Failure {
+        if let Error::Refused(why) = error {
+            return Failure::new("KmipTimeout", why);
+        }
         if refused_with(&error, ResultReason::AuthenticationNotSuccessful) {
             return Failure::new(
                 "AuthenticationFailed",
@@ -76,6 +96,9 @@ impl From<Error> for Failure {
 fn refused_with(error: &Error, why: ResultReason) -> bool {
     matches!(error, Error::Server { reason: Some(reason), .. } if *reason == why)
 }
+
+/// The reason of a Secret, or a key of one, that is not there.
+pub(crate) const SECRET_NOT_FOUND: &str = "SecretNotFound";
 
 /// Who the client is: what the Secret of a connection has.
 pub struct Credentials {
@@ -229,16 +252,25 @@ fn tls_version(name: &str, text: Option<&str>) -> Result<Option<TlsVersion>, Fai
     }
 }
 
-/// Runs `work` with a client connected as `spec` says, and closes it.
+/// Runs `work` with a client connected as `spec` says, and closes it. It asks
+/// nothing more of the KMS once the time of `bounds` has passed, or nobody
+/// `waits` for the answer.
 pub fn with<T>(
     spec: &KmipConnectionSpec,
     who: Credentials,
+    bounds: &Bounds,
+    waits: Weak<()>,
     work: impl FnOnce(&mut Client) -> Result<T, Failure>,
 ) -> Result<T, Failure> {
-    work(&mut connect(spec, who)?)
+    work(&mut connect(spec, who, bounds, waits)?)
 }
 
-fn connect(spec: &KmipConnectionSpec, who: Credentials) -> Result<Client, Failure> {
+fn connect(
+    spec: &KmipConnectionSpec,
+    who: Credentials,
+    bounds: &Bounds,
+    waits: Weak<()>,
+) -> Result<Client, Failure> {
     let ca = spec
         .ca
         .as_ref()
@@ -276,7 +308,24 @@ fn connect(spec: &KmipConnectionSpec, who: Credentials) -> Result<Client, Failur
     if let Some(lists) = spec.crl.clone().map(String::into_bytes).or(who.crl) {
         tls = tls.crl_pem(lists);
     }
-    let mut builder = Client::builder(&spec.host).tls(tls);
+    let time = bounds.time;
+    let end = Instant::now() + time;
+    // The hook sees every request, those of a call that makes several too.
+    let mut builder = Client::builder(&spec.host)
+        .tls(tls)
+        .limits(limits(bounds.bytes))
+        .request_hook(move |_| {
+            if waits.strong_count() == 0 {
+                Verdict::Refuse("nobody waits for the answer any more".into())
+            } else if Instant::now() >= end {
+                Verdict::Refuse(format!(
+                    "the KMS did not do all that was asked of it in {} seconds",
+                    time.as_secs()
+                ))
+            } else {
+                Verdict::Send
+            }
+        });
     builder = match spec.transport {
         Transport::TtlvTls => builder,
         Transport::TtlvHttps => builder.https(),
@@ -294,15 +343,19 @@ fn connect(spec: &KmipConnectionSpec, who: Credentials) -> Result<Client, Failur
         }
         builder = builder.https_path(path);
     }
-    let seconds = |of: u32| Some(Duration::from_secs(of.into()));
-    if let Some(limit) = spec.timeout_seconds {
-        builder = builder.timeout(seconds(limit));
-    }
+    // None is longer than all the look may take.
+    let within = |of: Option<u32>, default: Duration| {
+        let asked = of.map_or(default, |seconds| Duration::from_secs(seconds.into()));
+        Some(asked.min(time))
+    };
+    builder = builder
+        .timeout(within(spec.timeout_seconds, DEFAULT_TIMEOUT))
+        .exchange_timeout(within(
+            spec.exchange_timeout_seconds,
+            DEFAULT_EXCHANGE_TIMEOUT,
+        ));
     if let Some(limit) = spec.connect_timeout_seconds {
-        builder = builder.connect_timeout(seconds(limit));
-    }
-    if let Some(limit) = spec.exchange_timeout_seconds {
-        builder = builder.exchange_timeout(seconds(limit));
+        builder = builder.connect_timeout(within(Some(limit), DEFAULT_TIMEOUT));
     }
     if spec.connection == Kept::PerRequest {
         builder = builder.connection(Connection::PerRequest);
@@ -373,6 +426,16 @@ pub struct Found {
 /// The attributes of an object; `None` if the server no longer has it, or
 /// only its record.
 fn read(client: &mut Client, id: &Identifier) -> Result<Option<Found>, Failure> {
+    // It goes to the status and to the logs, which are of everybody.
+    let length = id.to_string().chars().count();
+    if length > LONGEST {
+        return Err(Failure::new(
+            "KmipInvalidResponse",
+            format!(
+                "the KMS gives an object an identifier of {length} characters, and {LONGEST} is the most"
+            ),
+        ));
+    }
     // One that cannot be read is as one the server does not say, but for those
     // that say whether it is the object, and whether it may be used.
     let mut call = client
@@ -444,9 +507,22 @@ fn read(client: &mut Client, id: &Identifier) -> Result<Option<Found>, Failure> 
     Ok((!gone).then_some(found))
 }
 
+/// What one answer may have, in a look whose objects may have so many `bytes`.
+fn limits(bytes: usize) -> Limits {
+    let mut limits = Limits::default();
+    // JSON and XML write each byte with two digits.
+    limits.max_message_size = 2 * bytes + 64 * 1024;
+    // An item of 8 bytes takes some 180 of memory once it is read.
+    limits.max_message_items = 32_768;
+    limits
+}
+
 /// The most identifiers a *Locate* of a name may bring, page after page: a
 /// server that always gives others would never end.
 const MOST: usize = 100_000;
+
+/// The most bytes that all of them may have.
+const MOST_BYTES: usize = 4 * 1024 * 1024;
 
 /// What the server says has that name, and that type if it is given, however
 /// many it gives at a time.
@@ -483,6 +559,7 @@ fn every_page(
     mut page: impl FnMut(usize) -> Result<(Vec<String>, Option<i32>), Failure>,
 ) -> Result<BTreeSet<String>, Failure> {
     let mut all = BTreeSet::new();
+    let mut bytes = 0;
     let mut received = 0;
     // The most the server has said there are.
     let mut total = None;
@@ -491,9 +568,16 @@ fn every_page(
         let before = all.len();
         let is_empty = ids.is_empty();
         received += ids.len();
-        all.extend(ids);
-        if all.len() > MOST {
-            let message = format!("the KMS gives more than {MOST} objects");
+        for id in ids {
+            let length = id.len();
+            if all.insert(id) {
+                bytes += length;
+            }
+        }
+        if all.len() > MOST || bytes > MOST_BYTES {
+            let message = format!(
+                "the KMS gives more than {MOST} objects, or identifiers of more than {MOST_BYTES} bytes in all"
+            );
             return Err(Failure::new("TooMany", message));
         }
         // A server need not say how many there are, and below 0 says nothing.
@@ -521,9 +605,14 @@ fn every_page(
 fn find(client: &mut Client, name: &str, kind: Option<ObjectType>) -> Result<Vec<Found>, Failure> {
     let mut all = Vec::new();
     for id in locate(client, name, kind)? {
-        all.extend(read(client, &id.into())?.filter(|found| {
+        let one = read(client, &id.into())?.filter(|found| {
             found.names.iter().any(|of| of == name)
                 && kind.is_none_or(|kind| found.kind.is_none_or(|of| of == kind))
+        });
+        // Its names are not needed any more, and the server may give many.
+        all.extend(one.map(|found| Found {
+            names: Vec::new(),
+            ..found
         }));
     }
     Ok(all)
@@ -689,12 +778,16 @@ pub struct Ensured {
     pub created: bool,
     /// What they may do that was not declared, as KMIP names it.
     pub extra_usage: Vec<String>,
+    /// Whether it is secret data that was there and could not be compared with
+    /// its declaration, because the Secret with its value is not.
+    pub uncompared: bool,
 }
 
 /// Finds the objects `spec` declares, makes them if they were never seen,
 /// and activates them if it says so. `known` are the identifiers seen last
 /// time; `value` gives the value of secret data, asked for only to register
-/// it.
+/// it, or to compare it with the one that is there when it is first seen: who
+/// else writes in that KMS may have given the name to another.
 ///
 /// An object that was there and is not is a failure and is not made again: a
 /// new key of the same name would hide that the old one is lost, and a server
@@ -728,6 +821,7 @@ pub fn ensure(
         }
     }
     let created = missing.len() == wanted.len() && known.is_empty();
+    let mut uncompared = false;
     if created {
         for id in create(client, spec, &wanted, value)? {
             objects.push(read(client, &id)?.ok_or_else(|| {
@@ -761,6 +855,11 @@ pub fn ensure(
                 missing.join(" and ")
             ),
         ));
+    } else if let (true, Some(secret), [found]) =
+        (known.is_empty(), &spec.secret_data, &objects[..])
+        && !revoked(found)
+    {
+        uncompared = !compare(client, found, secret, value)?;
     }
     let mut extra_usage: Vec<String> = Vec::new();
     for (one, found) in wanted.iter().zip(&mut objects) {
@@ -793,7 +892,39 @@ pub fn ensure(
         objects,
         created,
         extra_usage,
+        uncompared,
     })
+}
+
+/// Fails if the secret data `found` is not of the type and the value that
+/// `secret` declares. Gives false if the Secret with the value is not there.
+fn compare(
+    client: &mut Client,
+    found: &Found,
+    secret: &SecretData,
+    value: impl FnOnce() -> Result<Secret<Vec<u8>>, Failure>,
+) -> Result<bool, Failure> {
+    let value = match value() {
+        // It may go once it is registered.
+        Err(why) if why.reason == SECRET_NOT_FOUND => return Ok(false),
+        value => value?,
+    };
+    let kind: SecretDataType = named(&secret.kind)?;
+    let got = client.get(found.id.as_str()).send()?;
+    let has = bytes(&got.object, &found.id)?;
+    let what = match &got.object {
+        ManagedObject::SecretData(data) if data.secret_data_type != kind => "type",
+        _ if has.len() != value.len() || !openssl::memcmp::eq(has, &value) => "value",
+        _ => return Ok(true),
+    };
+    Err(Failure::new(
+        "Mismatch",
+        format!(
+            "{} was in the KMS already, and its {what} is not the one declared: declare another name, \
+             or take the name from it",
+            found.id
+        ),
+    ))
 }
 
 /// Makes the objects of `spec`.
@@ -888,7 +1019,9 @@ fn not_retired(error: Error, version: Version) -> Failure {
 
 /// Revokes and destroys the objects `spec` declares, if they are those the
 /// operator had seen, or what a rotation of them left under their name.
-/// Gives the identifiers destroyed; the rest is not touched.
+/// Gives the identifiers destroyed; the rest is not touched. One the operator
+/// had seen that is still there and lost its name is a failure: to say nothing
+/// would be to say that it was destroyed.
 pub fn destroy(
     client: &mut Client,
     spec: &KmipObjectSpec,
@@ -898,7 +1031,8 @@ pub fn destroy(
     if known.is_empty() {
         return Ok(destroyed);
     }
-    for one in wanted(spec)? {
+    for (index, one) in wanted(spec)?.into_iter().enumerate() {
+        let before = destroyed.len();
         let found = find(client, &one.name, Some(one.kind))?;
         let only = found.len() == 1;
         for object in found {
@@ -909,6 +1043,19 @@ pub fn destroy(
                 retired.map_err(|error| not_retired(error, version))?;
                 destroyed.push(object.id);
             }
+        }
+        if destroyed.len() == before
+            && let Some(id) = known.get(index)
+            && read(client, &Identifier::from(id.as_str()))?.is_some()
+        {
+            return Err(Failure::new(
+                "Renamed",
+                format!(
+                    "the KMS still has {id}, and the name {:?} does not lead to it any more. Destroy it \
+                     in the KMS, or give it its name back",
+                    one.name
+                ),
+            ));
         }
     }
     Ok(destroyed)
@@ -921,18 +1068,43 @@ pub struct Material {
     pub id: String,
     /// Its bytes, erased when dropped.
     pub bytes: Secret<Vec<u8>>,
+    /// Its *State*, if it was revoked: one named by its identifier is given
+    /// all the same.
+    pub revoked: Option<String>,
+}
+
+/// The bytes of `object`, if the server gives them as such.
+fn bytes<'a>(object: &'a ManagedObject, id: &str) -> Result<&'a [u8], Failure> {
+    match object {
+        ManagedObject::Certificate(certificate) => Ok(&certificate.certificate_value),
+        ManagedObject::OpaqueObject(opaque) => Ok(&opaque.opaque_data_value),
+        object => object.key_bytes().ok_or_else(|| {
+            Failure::new(
+                "NoBytes",
+                format!("the KMS gave {id} wrapped, or in a format that is not bytes"),
+            )
+        }),
+    }
 }
 
 /// The bytes of the object a name leads to, or of the one with an
 /// identifier. By name, it must be one, and not revoked; an identifier is
-/// given as the server gives it.
+/// given as the server gives it. `left` is how many bytes the look may still
+/// bring, and has those of this object less after.
 pub fn fetch(
     client: &mut Client,
     name: Option<&str>,
     id: Option<&str>,
+    left: &mut usize,
 ) -> Result<Material, Failure> {
+    let mut of_revoked = None;
     let id = match (name, id) {
-        (None, Some(id)) => id.to_string(),
+        (None, Some(id)) => {
+            // A server may give an object and not say its state.
+            let found = read(client, &Identifier::from(id)).ok().flatten();
+            of_revoked = found.filter(revoked).map(|found| state(&found));
+            id.to_string()
+        }
         (Some(name), None) => {
             let mut found = find(client, name, None)?;
             match (found.pop(), found.is_empty()) {
@@ -969,25 +1141,27 @@ pub fn fetch(
         _ => return Err(invalid("give name or uniqueIdentifier")),
     };
     let got = client.get(id.as_str()).send()?;
-    let bytes: &[u8] = match &got.object {
-        ManagedObject::Certificate(certificate) => &certificate.certificate_value,
-        ManagedObject::OpaqueObject(opaque) => &opaque.opaque_data_value,
-        object => object.key_bytes().ok_or_else(|| {
-            Failure::new(
-                "NoBytes",
-                format!("the KMS gave {id} wrapped, or in a format that is not bytes"),
-            )
-        })?,
-    };
+    let bytes = bytes(&got.object, &id)?;
+    *left = left.checked_sub(bytes.len()).ok_or_else(|| {
+        Failure::new(
+            "TooLarge",
+            format!(
+                "with the {} bytes of {id} there are more than KMIPKIT_LOOK_BYTES allows",
+                bytes.len()
+            ),
+        )
+    })?;
     Ok(Material {
         bytes: bytes.into(),
         id,
+        revoked: of_revoked,
     })
 }
 
 #[cfg(test)]
 mod tests {
     use kmipkit::spec::ResultStatus;
+    use kmipkit::ttlv::{self, Ttlv};
 
     use super::*;
 
@@ -1058,5 +1232,37 @@ mod tests {
         let located = i32::try_from(MOST + 1).unwrap();
         let failed = every_page(|_| Ok((Vec::clone(&ids), Some(located))));
         assert_eq!(failed.unwrap_err().reason, "TooMany");
+    }
+
+    /// Always one more, each as long as an answer can be.
+    #[test]
+    fn identifiers_have_a_most_in_bytes_too() {
+        let mut pages = 0;
+        let failed = every_page(|received| {
+            pages += 1;
+            Ok((vec![format!("{received}{}", "i".repeat(999_999))], None))
+        });
+        assert_eq!(failed.unwrap_err().reason, "TooMany");
+        assert_eq!(pages, MOST_BYTES / 1_000_000 + 1);
+    }
+
+    /// They are few bytes, and much memory once they are read.
+    #[test]
+    fn an_answer_has_so_many_items_and_no_more() {
+        let read = |fields: usize| {
+            let fields = vec![Ttlv::structure(Tag::Attributes, Vec::new()); fields];
+            let answer = Ttlv::structure(Tag::ResponseMessage, fields);
+            ttlv::decode_with(&ttlv::encode(&answer).unwrap(), &limits(1024 * 1024))
+        };
+        assert!(read(32_767).is_ok());
+        let refused = read(32_768).unwrap_err();
+        assert_eq!(refused.kind, ttlv::DecodeErrorKind::TooManyItems);
+    }
+
+    #[test]
+    fn a_sentence_is_cut_between_characters() {
+        let said = Failure::new("Any", "\u{f1}".repeat(2 * LONGEST)).message;
+        assert_eq!(said, "\u{f1}".repeat(LONGEST));
+        assert_eq!(short("as it is".into()), "as it is");
     }
 }

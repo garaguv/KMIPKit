@@ -60,9 +60,9 @@ dotnet run --project bindings/csharp-agility/examples -- PolicyExample
 ```
 
 Without `KMIPKIT_AGILITY_LIBRARY`, `kmipkit_agility_c` is looked for as the
-core's library is ([installation](install.md)): beside the program, in its
-`runtimes/<system>/native`, by its name where the system's loader looks, and
-then (from 1.1.0 on) inside the package. A program that decides the file itself
+core's library is ([installation](install.md#finding-the-native-library)): beside the program, in its
+`runtimes/<system>/native`, then (from 1.1.0 on) inside the package, and last
+installed on the system. A program that decides the file itself
 sets the variable, with `Environment.SetEnvironmentVariable`, before the first
 use of the package.
 
@@ -176,7 +176,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.Key(client, name)` | The identifier of the *Active* key named `name`. |
 | `guard.Rotate(client, recipe, name, offset)` | Gives it new material. `offset`, which may be left out, is a `TimeSpan`, in whole seconds, until the new key is *Active*. Returns a `Rotated`. |
 | `guard.RotateIfDue(client, recipe, name, offset)` | The same if the key is older than the `rotate_every` of its recipe; if not, null. |
-| `guard.Inventory(client, pageSize)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate*; 500 without it. |
+| `guard.Inventory(client, pageSize)`, `Inventory(client, pageSize, timeLimit)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate*; 500 without it, and with 0. `timeLimit`, from 1.6.0 on, is how long it may take in all, a `TimeSpan` ([how long it may take](../agility.md#the-inventory)): an hour without it, and with zero; negative, for as long as it takes. |
 | `Rotated` | `Created` and `Replaced`, a `Created` each; `State`, `PublicState`, `ReplacedState` and `ReplacedPublicState`, read afterwards (null if one could not be read, or there is no public key); and `Problems`. |
 | `RotationProblem` | The `Message`, with the identifier of the key, and the `Kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `Csv()` and `Cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on): the `Keys` there are, so `inventory with { Keys = some }` writes only those, or as the program changed them (from 1.4.0 on; before, what the server had said). Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; null if it is not known; from 1.2.0 on), `MadeUnder` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `Policies` and `Recipe` (those its mark names), `Today`, `Due` (null if it is not known) and `Error`, why it could not be read. |
@@ -331,7 +331,7 @@ policy nor a guard: a client is enough.
 
 | Item | What it is |
 |---|---|
-| `Certificates.List(client, within, pageSize)` | The certificates the client sees: a `CertificateInventory`. `within` is a `TimeSpan`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. |
+| `Certificates.List(client, within, pageSize)`, `List(client, within, pageSize, timeLimit)` | The certificates the client sees: a `CertificateInventory`. `within` is a `TimeSpan`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. `timeLimit` is that of [`guard.Inventory`](#keys-by-name-rotation-and-the-inventory). |
 | `Certificates.Renew(client, id, options)` | Has the server issue it again: a `Renewed`. `options` may be left out. A new certificate made by a *Certify* is named with `Certificates.RenewingSuffix` until it takes the name. |
 | `RenewOptions` | `Offset`, a `TimeSpan`; `PublicKey`, that of a new pair of the server; `CertificateRequest`, a PKCS#10 one, DER or PEM; and the `Attributes` of the request. The certificate and the public key may be an `Id.Reference`, a *Reference* of KMIP 3.0 (`PublicKeyId` instead of `PublicKey`; from 1.4.0 on). |
 | `CertificateInventory`, `InventoryCertificate` | The `Certificates`, and whether they are `Complete`. Of each: `UniqueIdentifier`, `Names`, `State`, `Subject`, `AlternativeNames`, `Issuer`, `SerialNumber`, `NotBefore`, `NotAfter`, `PublicKey`, `ReplacedBy`, `Expiring` (null if it is not known) and `Error`; from 1.4.0 on, `SignatureAlgorithm` (its name in OpenSSL), `KeyAlgorithm` (that of its public key, its name in KMIP) and `KeyLength` (of an RSA, a DSA or an EC key). |
@@ -401,7 +401,7 @@ policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
-| `Inventory.Read(client, pageSize)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.Inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `MadeUnder` is `MadeUnder.NotAsked`, `Today.Answer` is `RulesAnswer.NotAsked`, `Policies` is empty, and `Recipe` and `Due` are null. `Error` also says which attribute the server gave and cannot be read. |
+| `Inventory.Read(client, pageSize)`, `Read(client, pageSize, timeLimit)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.Inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `MadeUnder` is `MadeUnder.NotAsked`, `Today.Answer` is `RulesAnswer.NotAsked`, `Policies` is empty, and `Recipe` and `Due` are null. `Error` also says which attribute the server gave and cannot be read. |
 | `inventory.Cbom(certificates)` | The CBOM with the `CertificateInventory` that `Certificates.List` gave, of this inventory or of a guard's. `inventory.Cbom()` has the keys only. No request is sent. `InvalidOperationException` if your program made one of the two without its `Json`. |
 
 The texts of the inventory come from the server: escape them before they go to a
@@ -451,7 +451,8 @@ Without options each is as safe as it can be:
 | Option | What it is |
 |---|---|
 | `new ReencryptOptions { ThroughTheClient = true }` | Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries is wiped, but **not every `byte[]` it was in**: the core's package makes some, and the garbage collector may have copied any. They stay in the heap until it is used again. |
-| `CryptographicParameters = item` | Those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); without them, the key's own. |
+| `CryptographicParameters = item` | Those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); without them, the key's own. |
+| `OldKeys = [new OldKey(id, parameters)]` | From 1.6.0 on. The old keys whose data is encrypted again, each with the parameters the data has to say, or null. The key and the parameters of the data have to be those of one of them; other data is `Refused`, and is not decrypted. Without them, the key in use and those it replaced, by the server's links, and data with a tag ([why](../agility.md#re-encrypting-what-the-old-key-encrypted)). |
 | `new VerifyOptions { OneIsEnough = true }` | Accepts one valid signature. |
 | `AcceptDenied = true` | Accepts one whose key or parameters the policies in force refuse, or when none is in force. |
 | `WithoutPrivateKey = true` | Accepts one whose private key the server does not say. |
@@ -1014,8 +1015,10 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`SignedBy`) takes only policies signed with one of
 their private keys, and a new version only if its `serial` is higher than
 the one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The
-example signs the sample policy, sees a change made without the key
+([signed policies](../agility/policy-format.md#signed-policies)).
+With null, the default, no signature is asked for; an empty list is an
+`ArgumentException`, as in a central server and in `Admin.Validate`.
+The example signs the sample policy, sees a change made without the key
 refused, a later signed version put in force, and the first version, put
 back with its good signature, refused for its serial
 ([`PolicySignedExample.cs`](../../bindings/csharp-agility/examples/PolicySignedExample.cs)):
@@ -1108,8 +1111,9 @@ version), `Policies()` (a `PublishedPolicy` for each it gives, its `Name` and th
 `Policies` (a `PolicyStatus` each), its `Clients` (a `ClientStatus`, with a
 `PolicyStanding` for each policy), the `Problems`, and `HasTrouble`, whether
 something needs a person: a problem, a program that no line of `clients.yaml`
-names (its `Line` is null), or a policy that a program refused (from 1.4.0
-on). A server that was disposed of still says its `Address` and its `Port`. `Admin.Validate`,
+names (its `Line` is null), a policy that a program refused (from 1.4.0
+on) or, from 1.6.0 on, a status `Written` over 60 seconds ago: the server writes its
+file every 10, so it does not run, or cannot write. A server that was disposed of still says its `Address` and its `Port`. `Admin.Validate`,
 `Admin.Deprecate` and `Admin.Restore` are its commands, and need no server:
 `Admin.Validate(folder, clients, keys, state)` gives a line for each mistake
 of the folder, none if it can be published (all but the folder may be left
@@ -1122,7 +1126,9 @@ certificate), `Address` (from where it connected), `Connected`, `Listening`,
 `Policies` (null if no line of `clients.yaml` matches it) and `Deliveries`. A
 `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its
 *Unique Identifier*), `Answer` (a `DeliveryAnswer`: `Applied`, `Refused`, `Failed` or `Kept`; `Other`, one of a later library) and `Why`.
-From 1.4.0 on.
+From 1.4.0 on. `Identity` and `Why`, here and in the status, are text that a program
+chose: take it as untrusted, and escape its control characters before a terminal or a log
+sees it.
 
 `new CentralOptions(folder)` is given what the other constructor takes as files:
 the certificate of the server in one of three ways, and the authorities of the
@@ -1147,8 +1153,9 @@ and numbers above:
 | `CipherList`, `CipherSuites` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `AgilityStatus.Configuration` from `CentralServer.Start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `Timeout` | null: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, as the three rows below. |
 | `AcceptTimeout` | null: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
-| `MaxMessageSize` | 0: 16 MiB | The largest message accepted, in bytes. |
+| `MaxMessageSize` | 0: 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
 | `MaxDepth` | 0: 64 | The deepest nesting accepted, at most 128. |
+| `MaxConnectionsPerClient` | 0: 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
 | `MessageTimeout` | null: 120 seconds, or `Timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` (from 1.4.0 on). From 1.2.0 on. |
 
 A central server and a program of the same process that listens to it

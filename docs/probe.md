@@ -290,6 +290,7 @@ that, and the caller learns that the run was stopped.**
 | While the probe connects, or waits for an answer | That is waited for: at most `--timeout` without hearing from the server, and at most 120 seconds for a request and its whole answer. Nothing else is measured. |
 | From the function that is told each request | That request is not sent, and the function is not called again. |
 | While the cleanup runs, the first time or again | The cleanup goes on: no Ctrl-C cuts it. The run ends as one that was stopped. |
+| With `--cleanup`, while no server has answered it | It ends, from 1.6.0 on: nothing was changed yet. Once one has answered, the cleanup goes on to its end. |
 | When the program ends | It ends after the cleanup, if the language lets a program wait: [Java](java/probe.md#stopping-it), [C#](csharp/probe.md#stopping-it) and [Python](python/probe.md#stopping-it) do it alone; in Go, C, C++, Rust and Node.js the program waits for the call before it ends. |
 
 The run ends with code 1 and the report, without a profile, and the settings
@@ -340,8 +341,9 @@ the transport, the version and the settings the run had found to work, which
 are tried first, so a server that does not read the standard forms is
 cleaned up too. If the port an object was made at does not answer, the other
 is asked, and there only an object proved to be the probe's counts: that it
-has none does not say that it is gone. Of a query in the HTTPS path, which may
-be a credential, the ledger has only a digest. On Unix, a ledger that is a symbolic link, that another user
+has none does not say that it is gone. A server that opens connections and answers nothing is asked
+at most 13 times, each waited for as [above](#stopping-a-run). Of a query in the HTTPS path, which may
+be a credential, the ledger has only a digest, which no message nor report has. On Unix, a ledger that is a symbolic link, that another user
 owns, or that others can write is refused.
 
 Without the ledger, `--cleanup --run 3f09c2b7` looks for the names of that
@@ -369,7 +371,8 @@ The client's certificate or credential must be allowed to do:
 
 An account of its own, with no access to other keys, is the safest. If the
 server refuses *Create*, the settings that need an object are not probed
-and the report says why; the rest is measured.
+and the report says why; the rest is measured. So it is, from 1.6.0 on, if *Locate* gives more
+identifiers than the probe remembers, 64 MiB of them: it could not tell an object of its own from the others.
 
 Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`,
 `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them. No
@@ -538,7 +541,8 @@ wins. The variable of an option without a value is `1`, `true`, `yes` or
 empty, the command says so and does nothing. So it does with a variable
 `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option
 that is missing its value (a value that begins with `--` is given as
-`--product=--x`): what was lost could be `--read-only`.
+`--product=--x`): what was lost could be `--read-only`. A program with more rights than who
+started it (setuid) reads none of the variables, from 1.6.0 on.
 
 | Option | What it is |
 |---|---|

@@ -6,8 +6,10 @@ import java.util.List;
  * What became of an object of the source ({@link TransferReport#objects}). A
  * text that there is not is null; a list is never null. Since 1.3.0.
  *
- * @param sourceId its <em>Unique Identifier</em> in the source
- * @param targetId that in the target, or null if it is not there
+ * @param sourceId its <em>Unique Identifier</em> in the source; empty if it has
+ *     a zero character, and {@code reason} says so
+ * @param targetId that in the target, or null if it is not there, or if it has
+ *     a zero character, and {@code reason} says so
  * @param objectType its <em>Object Type</em>, by its name in KMIP, or null
  * @param name its first <em>Name</em>, or null
  * @param outcome what happened to it

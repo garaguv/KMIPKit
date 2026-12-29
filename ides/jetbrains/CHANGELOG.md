@@ -19,6 +19,12 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
 - The schema of the file with what a vendor's product adds to KMIP, for `*.kmip-vendor.yaml` and
   `vendors/<name>/vendor.yaml`: completion of its keys and of the names of KMIP, what each key is, and a mark
   on what is wrong ([the format](../../vendors/README.md)).
+- The schema of the configuration file of `kmipkit` knows `find-timeout`, which is for the PKCS#11 module.
+
+### Changed
+
+- The schema of the configuration file of `kmipkit` says that the settings of a server are for its `host`
+  alone.
 
 ## [1.5.0] - 2026-12-27
 

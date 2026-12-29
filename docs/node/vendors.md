@@ -128,7 +128,9 @@ in [interop.md](../interop.md), and nothing sends it unless the program does.
 
 `vendors` in the options, or `client.addVendor(...)`, says which products the
 server is: a name, or `{ product, version }`. It never changes what a request
-means. It names the vendor's values in traces and previews, reads its names
+means. It names the vendor's tags, and the values of its enumerations, in traces
+and previews (a text or a number under such a tag is
+[`(hidden)`](../diagnostics.md#what-a-trace-never-shows) all the same), reads its names
 in JSON and XML, writes them with `extensionNames: ExtensionNames.BY_NAME`,
 and with a `version` refuses what that version does not have. A
 [profile](connecting.md#a-server-that-is-not-strict-its-profile) declares its

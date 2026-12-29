@@ -15,7 +15,7 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "host": { "description": "The server. Required, here or as a flag or a variable.", "type": "string" },
+          "host": { "description": "The server. Required, here or as a flag or a variable. The settings of a server are for this host alone.", "type": "string" },
           "port": { "description": "Default 5696, also over HTTPS, which Cosmian KMS has on 9998.", "type": ["integer", "string"] },
           "ca": { "description": "The CA certificates (PEM) the server is verified with. Default: the system's.", "type": "string" },
           "cert": { "description": "The client certificate (PEM), with key.", "type": "string" },
@@ -56,6 +56,7 @@
           "insecure": { "description": "Do not verify the server's certificate. For tests only.", "type": "boolean" },
           "pool": { "description": "For the PKCS#11 module alone: the most connections at once. Default 8.", "type": ["integer", "string"] },
           "pool-wait": { "description": "For the PKCS#11 module alone: seconds that a thread waits for a connection when all are in use. Default: as long as it takes.", "type": ["integer", "string"] },
+          "find-timeout": { "description": "For the PKCS#11 module alone: seconds that a whole search for objects may take, with all its requests. Default 86400, a day.", "type": ["integer", "string"] },
           "remember-labels": { "description": "For the PKCS#11 module alone: seconds that it remembers which objects have a label, instead of asking at each search. A key that was destroyed, or whose name was given to another, is found for that time still. Default: it asks each time.", "type": ["integer", "string"] }
         }
       }

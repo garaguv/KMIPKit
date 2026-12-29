@@ -128,9 +128,11 @@ type TransferOptions struct {
 // TransferredObject is what became of an object of the source
 // (kmip_transferred_object in C). A text that there is not is "".
 type TransferredObject struct {
-	// SourceID is its Unique Identifier in the source.
+	// SourceID is its Unique Identifier in the source; "" if it has a zero
+	// byte, and Reason says so.
 	SourceID string
-	// TargetID is that in the target; "" if it is not there.
+	// TargetID is that in the target; "" if it is not there, or if it has a
+	// zero byte, and Reason says so.
 	TargetID string
 	// ObjectType is its Object Type, by its name in KMIP; "" if the source did
 	// not say.
@@ -179,8 +181,8 @@ type TransferReport struct {
 	JSON string
 	// CSV is the table of identifiers,
 	// source_id,target_id,object_type,name,outcome, with a line for each object
-	// that is in the target. A cell that a spreadsheet would run as a formula
-	// begins with '.
+	// that is in the target, but for one with a zero byte in an identifier.
+	// What a spreadsheet would run as a formula has a ' before it.
 	CSV string
 }
 

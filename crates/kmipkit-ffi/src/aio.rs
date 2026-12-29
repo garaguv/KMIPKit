@@ -655,8 +655,10 @@ pub unsafe extern "C" fn kmip_async_pool_remove_credential(
 ) -> kmip_status {
     guard(error, || {
         let pool = pool(pool_pointer)?;
-        let credential = client::credential(credential, pool.context.version)?;
-        let was = pool.pool.remove_credential(&credential);
+        let mut was = false;
+        for reading in client::readings(credential, pool.context.version)? {
+            was |= pool.pool.remove_credential(&reading);
+        }
         if !removed.is_null() {
             // SAFETY: the caller gave a place for one bool.
             unsafe { removed.write(was) };

@@ -32,9 +32,9 @@ def normalised(iban: str) -> str:
 def example(envelope: Envelope, pool: Pool) -> None:
     with pool.get() as client:
         # Once: a real program keeps it, sealed as it is, with its settings.
-        sealed_key = BlindIndex.new_key(envelope, client)
+        sealed_key = BlindIndex.new_key(envelope, client, b"customers.iban")
         # When the program starts, for each column.
-        ibans = BlindIndex(envelope, client, sealed_key, b"customers.iban")
+        ibans = BlindIndex.open_bound(envelope, client, sealed_key, b"customers.iban")
 
     class Base(DeclarativeBase):
         pass

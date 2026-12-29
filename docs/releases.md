@@ -100,7 +100,7 @@ Semantic Versioning, by **compatibility**, not by importance:
 | Part | Moves when | Examples |
 |---|---|---|
 | MAJOR | A program that uses the package must change: a name, a signature or a behaviour it relied on. | A method removed; a default changed. |
-| MINOR | Something is added and nothing breaks. | A new operation, a new setting, **the support of another KMIP version**, if no program has to change for it. |
+| MINOR | Something is added and nothing breaks, but for [one exception](#where-a-minor-may-be-stricter). | A new operation, a new setting, **the support of another KMIP version**, if no program has to change for it. |
 | PATCH | A fix. | A wrong field read; a crash. |
 
 A new KMIP version that adds a field to a message reaches every package:
@@ -110,17 +110,53 @@ program that writes a request with all its fields must add the new one to
 compile, so there it is a **MAJOR** of the crate, and only of the crate.
 
 **1.0.0 is when the interface is settled**: from it on, only a MAJOR breaks a
-program, and what is deprecated is said one MINOR before it is removed. **1.5.0 is
-the one exception**: it makes the eight languages do the same, and a program of 1.4.0
-may have to change ([why](decisions/0084-one-way-in-the-eight-languages.md), [what to change](upgrading-to-1.5.0.md)). The
-changelog of each package says what, under *Changed*, first word *Breaking*. From
-1.5.0 on the promise holds again. Before 1.0.0, while the packages were 0.x, a MINOR
-could break. What the interface of
+program, though [a MINOR may be stricter](#where-a-minor-may-be-stricter), and what is
+deprecated is said one MINOR before it is removed. Before 1.0.0, while the packages were 0.x, a
+MINOR could break. What the interface of
 each language is, and what a MINOR may add to it, is in its stability page:
 [Rust](rust/stability.md), [C](c/stability.md), [Java](java/stability.md),
 [C#](csharp/stability.md), [C++](cpp/stability.md),
 [Python](python/stability.md), [Go](go/stability.md),
 [Node.js](node/stability.md).
+
+### Where a MINOR may be stricter
+
+**A MINOR may make the library stricter where that makes a program safer**, although a
+program may have to change for it. Such a change does not wait for a MAJOR, so that
+every program of 1.x gets it. The library may then
+
+- put a limit on what it takes;
+- refuse what it cannot trust, or what says nothing, whoever gives it: a server, a file,
+  the environment or the program;
+- hide what it cannot tell is not a secret;
+- no longer use, or no longer vouch for, what it cannot check: a key that nobody named, a
+  library that it did not bring, an object that it cannot show to be the same or to be
+  gone, a status that is old;
+- apply every check that the program asked for.
+
+Each one that a program in use may have to change for is in the changelog of its package,
+under *Changed*, first word *Breaking*, and in the page of the version,
+`upgrading-to-<version>.md`, with what to do, as [that of 1.6.0](upgrading-to-1.6.0.md).
+A limit set far above what a program does is in the changelog too, with its number and
+without that word. Every limit, marked or not, is in [the settings](configuration.md)
+or, if none changes it, in [what is not a
+setting](configuration.md#what-is-not-a-setting), which leads to the pages that have their
+own.
+
+What a MINOR never does:
+
+- remove or rename something public;
+- change the form of a call or a type: it may only grow, as the stability page of each
+  language says;
+- stop reading what an earlier 1.x wrote: envelopes, sealed files and columns, the sealed
+  keys of blind indexes, signed policies, the file of serials of a store, the journal of a
+  central server, and the journals of a transfer that only their owner can write.
+
+**1.5.0 is the one version that went further**: it makes the eight languages do the same,
+and a program of 1.4.0 may have to change
+([why](decisions/0084-one-way-in-the-eight-languages.md), [what to change](upgrading-to-1.5.0.md)).
+
+### The KMIP versions of a release
 
 Which KMIP versions a release speaks is not in its number. It is here:
 
@@ -1401,7 +1437,8 @@ C package manager (Conan, vcpkg) has it.
 - **A security fix** (of KMIPKit, or of [the OpenSSL built
   in](#openssl-in-the-prebuilt-libraries)) is released as soon as it is ready,
   as a PATCH of every package that carries it.
-- **Compatibility**: a PATCH and a MINOR never break; a MAJOR may, and its
+- **Compatibility**: a PATCH never breaks, and a MINOR only
+  [where it may be stricter](#where-a-minor-may-be-stricter); a MAJOR may, and its
   changelog says how. What is deprecated is said one MINOR before it is
   removed. The ABI number says whether binaries still fit, whatever the
   version.

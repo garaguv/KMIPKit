@@ -420,18 +420,27 @@ static void options_of_a_server(kmip_agility_central_options options,
     options.clients_file = clients;
     options.state_folder = state;
     options.signed_by = keys;
+    /* An array with no key in it is refused: null asks for no signature. */
+    kmip_agility_error *error = NULL;
+    kmip_agility_central *none = NULL;
+    CHECK(kmip_agility_central_start(&options, &none, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(none == NULL && strstr(kmip_agility_error_message(error), "trusted keys has none") != NULL);
+    kmip_agility_error_free(error);
+    CHECK(kmip_agility_validate(folder, clients, keys, 0, NULL, &found, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
     options.signed_by_count = 1;
     options.ping_ms = 100;
     options.handshakes = 4;
     options.handshakes_per_address = 4;
     options.handshake_timeout_ms = 3000;
     options.max_connections = 8;
+    options.max_connections_per_client = 6;
     kmip_agility_central *central = NULL;
     CHECK(kmip_agility_central_start(&options, &central, NULL) == KMIP_STATUS_OK);
     char *json = NULL;
     CHECK(kmip_agility_central_status(central, &json, NULL) == KMIP_STATUS_OK);
-    static const char *const known[] = {"\"name\": \"other\"", "unsigned.yaml"};
-    CHECK(had(json, known, 2));
+    static const char *const known[] = {"\"name\": \"other\"", "unsigned.yaml", "\"written\": 1"};
+    CHECK(had(json, known, 3));
     char journal[5000];
     snprintf(journal, sizeof journal, "%s/journal.jsonl", state);
     FILE *file = fopen(journal, "r");
@@ -447,8 +456,10 @@ static void options_of_a_server(kmip_agility_central_options options,
     for (size_t index = 0; index < 2; index++) {
         kmip_agility_source *source = NULL;
         kmip_agility_store_options how = KMIP_AGILITY_STORE_OPTIONS_INIT;
-        how.signed_by = keys;
-        how.signed_by_count = index;
+        if (index == 1) {
+            how.signed_by = keys;
+            how.signed_by_count = 1;
+        }
         CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_OK);
         CHECK(kmip_agility_store_new(source, &how, &stores[index], NULL) == KMIP_STATUS_OK);
         CHECK(kmip_agility_store_on_change(stores[index], told, &withdrawn[index], NULL)
@@ -585,6 +596,46 @@ static void limits_of_a_server(kmip_agility_central_options options,
         kmip_client_free(client);
         kmip_agility_central_free(central);
     }
+    /* Whatever it says, a request has 64 KiB at most: a password makes one as long
+     * as it is. */
+    enum { MOST = 64 * 1024 };
+    options.max_message_size = 1 << 20;
+    options.max_depth = 0;
+    for (int fits = 0; fits < 2; fits++) {
+        char *password = calloc(MOST + 1, 1);
+        CHECK(password != NULL);
+        if (password == NULL) {
+            return;
+        }
+        memset(password, 'p', MOST - (fits ? 4096 : 0));
+        opts.username = "u";
+        opts.password = password;
+        kmip_agility_central *central = NULL;
+        CHECK(kmip_agility_central_start(&options, &central, NULL) == KMIP_STATUS_OK);
+        opts.port = kmip_agility_central_port(central);
+        kmip_client *client = NULL;
+        CHECK(kmip_connect(&opts, &client, NULL) == KMIP_STATUS_OK);
+        kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
+        kmip_query_response answer = KMIP_QUERY_RESPONSE_INIT;
+        CHECK((kmip_query(client, &query, &answer, NULL) == KMIP_STATUS_OK) == (fits == 1));
+        kmip_response_free(&answer);
+        kmip_client_free(client);
+        kmip_agility_central_free(central);
+        free(password);
+    }
+    opts.username = opts.password = NULL;
+    /* One certificate is one client: past its limit, a new connection is closed. */
+    options.max_connections_per_client = 1;
+    kmip_agility_central *few = NULL;
+    CHECK(kmip_agility_central_start(&options, &few, NULL) == KMIP_STATUS_OK);
+    opts.port = kmip_agility_central_port(few);
+    kmip_client *first = NULL, *second = NULL;
+    CHECK(kmip_connect(&opts, &first, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_connect(&opts, &second, NULL) != KMIP_STATUS_OK);
+    kmip_client_free(second);
+    kmip_client_free(first);
+    kmip_agility_central_free(few);
+    options.max_connections_per_client = 0;
     /* Whoever is silent for longer than timeout_ms is gone; every wait for a
      * connection that ends begins again. */
     options.max_depth = 0;

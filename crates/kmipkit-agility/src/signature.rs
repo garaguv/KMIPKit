@@ -93,11 +93,14 @@ fn verifier<'a>(
 /// A public key whose signatures a [`Store`](crate::Store) accepts
 /// ([`StoreBuilder::signed_by`](crate::StoreBuilder::signed_by)).
 #[derive(Clone)]
-pub struct TrustedKey(PKey<Public>);
+pub struct TrustedKey {
+    key: PKey<Public>,
+    id: String,
+}
 
 impl std::fmt::Debug for TrustedKey {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_tuple("TrustedKey").field(&self.0.id()).finish()
+        f.debug_tuple("TrustedKey").field(&self.key.id()).finish()
     }
 }
 
@@ -118,16 +121,30 @@ impl TrustedKey {
             .map_err(|error| {
                 SignatureError(format!("this key does not verify signatures: {error}"))
             })?;
-        Ok(TrustedKey(key))
+        let id = key
+            .public_key_to_der()
+            .map_err(|error| error.to_string())
+            .and_then(|der| crate::store::sha256(&der))
+            .map_err(|error| SignatureError(format!("this key cannot be named: {error}")))?;
+        Ok(TrustedKey {
+            key,
+            id: crate::store::hex(&id),
+        })
+    }
+
+    /// What names it beside a serial seen under it: the SHA-256 of its
+    /// *SubjectPublicKeyInfo*, in hexadecimal.
+    pub(crate) fn id(&self) -> &str {
+        &self.id
     }
 
     /// Whether `signature` of `text` is this key's, with the digest named
     /// `digest`, or the key's default.
     fn verifies(&self, digest_name: Option<&str>, signature: &[u8], text: &[u8]) -> bool {
-        let Ok(digest) = digest(digest_name.or(default_digest(self.0.id()))) else {
+        let Ok(digest) = digest(digest_name.or(default_digest(self.key.id()))) else {
             return false;
         };
-        verifier(&self.0, digest)
+        verifier(&self.key, digest)
             .and_then(|mut verifier| verifier.verify_oneshot(signature, text))
             .unwrap_or(false)
     }
@@ -264,23 +281,23 @@ pub(crate) struct Signature<'a> {
     base64: &'a str,
 }
 
-/// The part of `text` a key of `keys` signed, or why there is none.
-pub(crate) fn verified<'a>(text: &'a str, keys: &[TrustedKey]) -> Result<&'a str, String> {
+/// The part of `text` a key of `keys` signed, and that key; or why there is
+/// none.
+pub(crate) fn verified<'a, 'k>(
+    text: &'a str,
+    keys: &'k [TrustedKey],
+) -> Result<(&'a str, &'k TrustedKey), String> {
     let (body, signature) = split(text).ok_or_else(|| {
         format!("the policy is not signed: its last line is not \"{SIGNATURE_PREFIX}...\"")
     })?;
     digest(signature.digest).map_err(|error| format!("the signature line: {error}"))?;
     let bytes = openssl::base64::decode_block(signature.base64)
         .map_err(|_| "the signature is not base64".to_string())?;
-    if keys
-        .iter()
-        .any(|key| key.verifies(signature.digest, &bytes, body.as_bytes()))
-    {
-        Ok(body)
-    } else {
-        Err(
+    let mut keys = keys.iter();
+    keys.find(|key| key.verifies(signature.digest, &bytes, body.as_bytes()))
+        .map(|key| (body, key))
+        .ok_or_else(|| {
             "the signature is not one of a trusted key, or the policy changed after it was signed"
-                .into(),
-        )
-    }
+                .into()
+        })
 }

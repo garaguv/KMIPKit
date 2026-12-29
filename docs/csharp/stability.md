@@ -12,7 +12,7 @@ policies are in [releases](../releases.md) and
 | Version | `1.5.1` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](../releases.md#each-package-has-its-own-version)). |
 | Release line | Tagged `csharp-vX.Y.Z` ([`csharp-v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](../releases.md#nuget)). |
 | Changelog | [`bindings/csharp/CHANGELOG.md`](../../bindings/csharp/CHANGELOG.md): Keep a Changelog format, with unreleased work under *Unreleased*. |
-| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). 1.5.0 is the one exception ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). |
+| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). |
 | The package and `kmipkit_c` | Released apart. `KmipKit` is generated for `Abi.AbiVersion` (`2`) and verifies `kmip_abi_version()` on load, refusing a library of another ABI ([the library and the package](install.md#the-library-and-the-package)). |
 
 ## What does not change
@@ -29,7 +29,8 @@ policies are in [releases](../releases.md) and
 ## What can change
 
 Everything public of the package stays as it is until a MAJOR release. A MINOR
-release adds to it, in the ways below. One addition needs care: when the KMIP
+release adds to it, in the ways below, and
+may [be stricter](../releases.md#where-a-minor-may-be-stricter). One addition needs care: when the KMIP
 specification gains a field, the generated response class gains a property and
 its constructor a parameter. Read response properties
 (`response.UniqueIdentifier`, `response.Data`) and do not call the
@@ -42,7 +43,7 @@ For [the probe](probe.md), branch on `ProbeExit`, `ProbeOutcome`,
 prose may change between versions.
 
 Of the library inside the package (from 1.1.0 on), what is stable is how to
-choose it: `KMIPKIT_OPENSSL`, and that a library named or installed comes
+choose it: `KMIPKIT_OPENSSL`, and that a library named comes
 first ([install](install.md#the-library-inside-the-package)); its file names
 (`kmipkit_c-system`, `kmipkit_c-bundled`) are not.
 

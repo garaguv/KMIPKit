@@ -2,7 +2,8 @@
 
 **Status:** Accepted · 2026-12-17. Adds to
 [0025](0025-publishing-to-registries.md) (a sixteenth package) and
-[0033](0033-the-profile-probe.md) (built and released as the probe)
+[0033](0033-the-profile-probe.md) (built and released as the probe). Amended
+2026-12-28: point 3 ([below](#amended-2026-12-28-a-server-of-the-file-is-for-its-host))
 
 ## Context
 
@@ -50,3 +51,13 @@ an output they can read and an exit status they can trust.
   for.
 - On Windows the password prompt echoes; the variable or the file is the
   way there.
+
+## Amended 2026-12-28: a server of the file is for its host
+
+From 1.6.0 on, the order of point 3 (a flag, a variable, the file) is that of one server. What the
+file says of a server, its password and what it trusts included, is not used for another host. The
+server of `default:` is left out if `--host` or `KMIP_HOST` says another host, and one that was named
+is then an error. To ask before mixing the two was rejected: a script cannot answer.
+
+In the same way, a sealed file does not choose the key it is opened with: `rewrap` needs `--from`, and
+`decrypt` needs `--key-id` or `--any-key`.

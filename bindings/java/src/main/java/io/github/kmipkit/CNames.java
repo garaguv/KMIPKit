@@ -24,6 +24,13 @@ import java.util.regex.Pattern;
  * no Java equivalent stays as it is.
  */
 final class CNames {
+    /**
+     * The most characters of a text that is translated: no text of the
+     * library's own is as long, and a longer one quotes somebody else's. It
+     * stays as it is.
+     */
+    static final int LONGEST = 4096;
+
     /** A function, a structure (and a field of it), a constant. */
     private static final Pattern IDENTIFIER =
         Pattern.compile("\\b(kmip_[a-z0-9_]+)(\\.[a-z0-9_]+)?\\b|\\bKMIP_[A-Z0-9_]+\\b");
@@ -31,7 +38,8 @@ final class CNames {
     /** What is written as code in a text: where a bare field may be named. */
     private static final Pattern CODE = Pattern.compile("`([^`]*)`");
 
-    private static final Pattern FIELD = Pattern.compile("\\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\\b");
+    // The groups that repeat are possessive (++, *+): the others take stack for each time.
+    private static final Pattern FIELD = Pattern.compile("\\b[a-z][a-z0-9]*(?:_[a-z0-9]+)++\\b");
 
     private static final Map<String, String> NAMES = load();
 
@@ -43,7 +51,7 @@ final class CNames {
     private static final Map<String, String> GROUPS = groups(NAMES);
 
     /** A field the text begins with, as the library names what it refuses. */
-    private static final Pattern LEADING_FIELD = Pattern.compile("^([a-z][a-z0-9]*(?:_[a-z0-9]+)*): ");
+    private static final Pattern LEADING_FIELD = Pattern.compile("^([a-z][a-z0-9]*(?:_[a-z0-9]+)*+): ");
 
     private CNames() {}
 
@@ -109,8 +117,8 @@ final class CNames {
      * writes it.
      */
     static String argument(String text) {
-        if (text == null) {
-            return null;
+        if (text == null || text.length() > LONGEST) {
+            return text;
         }
         StringBuilder out = new StringBuilder();
         String rest = text;
@@ -228,9 +236,9 @@ final class CNames {
             Matcher.quoteReplacement("`" + find + "(") + "$1, $2" + Matcher.quoteReplacement(")`"));
     }
 
-    /** {@code text} with the names of Java; null stays null. */
+    /** {@code text} with the names of Java; null, and what is longer than {@link #LONGEST}, as it is. */
     static String translate(String text) {
-        if (text == null || NAMES.isEmpty()) {
+        if (text == null || text.length() > LONGEST || NAMES.isEmpty()) {
             return text;
         }
         text = phrases(text);
@@ -262,7 +270,7 @@ final class CNames {
      * name, the class after them only repeats it.
      */
     private static final Pattern REDUNDANT = Pattern.compile(
-        "(`(\\w+)\\.[^`]*`(?:(?:,? (?:and|or) |, )`\\2\\.[^`]*`)*) (?:of|in) `\\2`");
+        "(`(\\w+)\\.[^`]*`(?:(?:,? (?:and|or) |, )`\\2\\.[^`]*`)*+) (?:of|in) `\\2`");
 
     /** The fields named alone, only where the text writes code. */
     private static String fields(String text) {

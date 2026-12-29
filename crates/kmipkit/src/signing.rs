@@ -628,11 +628,13 @@ impl PublicKey {
         input: Input<'_>,
         signature: &[u8],
     ) -> Result<bool, ErrorStack> {
+        let hashed;
         let digest = match (scheme.hash(), input) {
             (Some(hash), Input::Message(message)) => {
-                openssl::hash::hash(hash.digest(), message)?.to_vec()
+                hashed = openssl::hash::hash(hash.digest(), message)?;
+                &*hashed
             }
-            (_, Input::Message(bytes) | Input::Digest(bytes)) => bytes.to_vec(),
+            (_, Input::Message(bytes) | Input::Digest(bytes)) => bytes,
         };
         let rsa = |hash: Hash, padding: Padding| -> Result<bool, ErrorStack> {
             let mut context = PkeyCtx::new(&self.key)?;
@@ -643,7 +645,7 @@ impl PublicKey {
                 context.set_rsa_mgf1_md(hash.md())?;
                 context.set_rsa_pss_saltlen(RsaPssSaltlen::DIGEST_LENGTH)?;
             }
-            context.verify(&digest, signature).or_else(not_one)
+            context.verify(digest, signature).or_else(not_one)
         };
         match scheme {
             Scheme::Ecdsa(_, size) => {
@@ -653,13 +655,13 @@ impl PublicKey {
                 let mut context = PkeyCtx::new(&self.key)?;
                 context.verify_init()?;
                 context
-                    .verify(&digest, &der(signature, size)?)
+                    .verify(digest, &der(signature, size)?)
                     .or_else(not_one)
             }
             Scheme::Pkcs1(hash) => rsa(hash, Padding::PKCS1),
             Scheme::Pss(hash) => rsa(hash, Padding::PKCS1_PSS),
             Scheme::Whole => {
-                Verifier::new_without_digest(&self.key)?.verify_oneshot(signature, &digest)
+                Verifier::new_without_digest(&self.key)?.verify_oneshot(signature, digest)
             }
         }
     }

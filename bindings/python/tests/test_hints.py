@@ -154,6 +154,12 @@ def test_the_settings_named_only_for_options_read_as_options() -> None:
     assert _leaks(hint) == []
 
 
+def test_a_text_longer_than_any_of_the_library_stays_as_it_is() -> None:
+    longest = "kmip_locate".ljust(4096)
+    assert in_python(longest).rstrip() == "Client.locate"
+    assert in_python(longest + " ") == longest + " "
+
+
 def test_a_profile_reads_as_options_profile() -> None:
     hint = in_python(
         "`profile_product` and `profile_version` of `kmip_options` sets everything it "

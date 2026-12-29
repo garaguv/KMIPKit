@@ -286,7 +286,9 @@ attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
 
 An `*Item` is a tag, a type and a value, or a tag and the items inside it.
 It is a plain struct (`Tag`, `Type`, `Number`, `Bool`, `Text`, `Bytes`,
-`Items`), built with the functions named after the types:
+`Items`), built with the functions named after the types. `Number` has 64 bits,
+and an *Integer*, an *Enumeration* and an *Interval* 32: one that does not fit is
+refused when the item is sent, from 1.6.0 on.
 
 ```go
 func gcmParameters() *kmipkit.Item {
@@ -441,7 +443,10 @@ most 128); 0 is the default of each, 16 MiB and 64 levels, and what is
 beyond one is an error of kind `StatusInvalidArgument`. `Decode` reads TTLV
 of any size. And `item.DescribeNaming(naming)` is the text of `String()`
 with what is of the products in `naming.Vendors` by its name instead of its
-number. Both from 1.4.0 on. In JSON the structure above is:
+number. Both from 1.4.0 on. `DecodeWithin`, from 1.6.0 on, takes the limits in a
+`DecodeLimits`, which has the most items too (`MaxMessageItems`), counting each
+structure and each field; 0 is 262,144, or one for each 64 bytes of
+`MaxMessageSize` if that is more. In JSON the structure above is:
 
 ```text
 {"tag":"CryptographicParameters","value":[{"tag":"BlockCipherMode","type":"Enumeration","value":"GCM"},{"tag":"CryptographicAlgorithm","type":"Enumeration","value":"AES"},{"tag":"TagLength","type":"Integer","value":16}]}

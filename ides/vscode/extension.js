@@ -110,9 +110,11 @@ async function open() {
   if (!trusted()) return;
   const file = await pickFile('The sealed file to open');
   if (!file) return;
+  const keyId = await vscode.window.showInputBox({ prompt: 'The identifier of the KMS key that sealed the file' });
+  if (!keyId) return;
   const out = await vscode.window.showSaveDialog({ defaultUri: vscode.Uri.file(lib.openedName(file)), title: 'The opened file' });
   if (!out) return;
-  inTerminal('open', lib.commandArgs('open', { file, out: out.fsPath }, settings()));
+  inTerminal('open', lib.commandArgs('open', { file, keyId, out: out.fsPath }, settings()));
 }
 
 function activate(context) {

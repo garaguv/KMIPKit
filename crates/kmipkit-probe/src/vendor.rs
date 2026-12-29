@@ -36,7 +36,7 @@ use openssl::nid::Nid;
 use crate::knobs::{Choice, Knob};
 use crate::ledger::Ledger;
 use crate::method::{Outcome, numbers_text};
-use crate::objects::{self, Made, Place, Proved, claim, literal};
+use crate::objects::{self, Made, Place, Proved, claim, literal, may_make};
 use crate::session::{Session, answer_of};
 use crate::wire::Channel;
 
@@ -195,6 +195,7 @@ fn decide(found: &[(String, [bool; 2])], control: bool) -> Outcome {
 /// An RSA key pair of 2048 bits, both keys activated, with two names of
 /// the ledger: the public key.
 fn key_pair(session: &mut Session, place: Place, ledger: &mut Ledger) -> Result<String, String> {
+    may_make(session)?;
     let private_name = ledger.reserve(place)?;
     let public_name = match ledger.reserve(place) {
         Ok(name) => name,
@@ -308,7 +309,7 @@ fn certify(
     ledger: &mut Ledger,
     public: &str,
 ) -> (bool, String, Vec<usize>) {
-    let name = match ledger.reserve(home) {
+    let name = match may_make(session).and_then(|()| ledger.reserve(home)) {
         Ok(name) => name,
         Err(why) => return (false, why, Vec::new()),
     };

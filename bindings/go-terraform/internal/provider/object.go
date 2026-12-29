@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -131,10 +132,19 @@ func (o *object) refresh(ctx context.Context, f *facts, diagnostics *diag.Diagno
 	warnRevoked(o.ID.ValueString(), f, diagnostics)
 }
 
+// shown is an identifier in a text for people. The server chooses it: one that
+// is not a plain word is quoted, so that it cannot pass for the text around it.
+func shown(id string) string {
+	if quoted := strconv.Quote(id); quoted != `"`+id+`"` || id == "" || strings.Contains(id, " ") {
+		return quoted
+	}
+	return id
+}
+
 // warnRevoked says that the object was revoked outside Terraform.
 func warnRevoked(id string, f *facts, diagnostics *diag.Diagnostics) {
 	if f.state == kmipkit.StateDeactivated || f.state == kmipkit.StateCompromised {
-		diagnostics.AddWarning(fmt.Sprintf("The object %s is %s", id, f.state),
+		diagnostics.AddWarning(fmt.Sprintf("The object %s is %s", shown(id), f.state),
 			"It was revoked outside Terraform, and KMIP has no way back to Active. Terraform does not replace it by itself: "+
 				"what it protects may still have to be opened. To have a new one, terraform apply -replace=ADDRESS.")
 	}
@@ -144,7 +154,7 @@ func warnRevoked(id string, f *facts, diagnostics *diag.Diagnostics) {
 // be as if the server did not say it.
 func warnUnread(id string, f *facts, diagnostics *diag.Diagnostics) {
 	if f.stateUnread {
-		diagnostics.AddWarning(fmt.Sprintf("The State of the object %s cannot be read", id),
+		diagnostics.AddWarning(fmt.Sprintf("The State of the object %s cannot be read", shown(id)),
 			"The server gave it, and not as KMIP says: the object may have been revoked outside Terraform. "+
 				"Look at it on the server before you rely on it.")
 	}
@@ -230,10 +240,10 @@ func (b *base) importID(ctx context.Context, text string, objectType kmipkit.Obj
 		return "", nil, err
 	}
 	if f == nil {
-		return "", nil, fmt.Errorf("the server has no object %s", id)
+		return "", nil, fmt.Errorf("the server has no object %s", shown(id))
 	}
 	if f.objectType != 0 && f.objectType != objectType {
-		return "", nil, fmt.Errorf("the object %s is a %s, not a %s", id, f.objectType, objectType)
+		return "", nil, fmt.Errorf("the object %s is a %s, not a %s", shown(id), f.objectType, objectType)
 	}
 	return id, f, nil
 }
@@ -278,7 +288,7 @@ func warnOfDestroy(ctx context.Context, request resource.ModifyPlanRequest, resp
 		}
 	}
 	if why != "" {
-		response.Diagnostics.AddWarning("The object "+id.ValueString()+" will be destroyed on the server, for ever",
+		response.Diagnostics.AddWarning("The object "+shown(id.ValueString())+" will be destroyed on the server, for ever",
 			why+": it is revoked and destroyed, and what it protects can never be opened again. "+
 				"To keep it on the server, apply skip_destroy = true first.")
 	}
@@ -319,7 +329,7 @@ func (b *base) look(ctx context.Context, o *object, state *tfsdk.State, diagnost
 	keys := slices.Collect(maps.Keys(o.custom(ctx, diagnostics)))
 	f, err := b.kms.read(ctx, o.ID.ValueString(), keys...)
 	if err != nil {
-		fail(diagnostics, "The object "+o.ID.ValueString()+" cannot be read", err)
+		fail(diagnostics, "The object "+shown(o.ID.ValueString())+" cannot be read", err)
 		return nil
 	}
 	if f == nil {
@@ -362,6 +372,6 @@ func (b *base) remove(ctx context.Context, o *object, diagnostics *diag.Diagnost
 		return
 	}
 	if err := b.kms.destroy(ctx, o.ID.ValueString()); err != nil {
-		fail(diagnostics, "The object "+o.ID.ValueString()+" was not destroyed", err)
+		fail(diagnostics, "The object "+shown(o.ID.ValueString())+" was not destroyed", err)
 	}
 }

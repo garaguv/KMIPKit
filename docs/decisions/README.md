@@ -90,6 +90,7 @@ under the table says so.
 | [0085](0085-revocation-lists-from-memory.md) | Revocation lists from memory, and the settings of TLS checked before connecting | Accepted |
 | [0086](0086-one-behaviour-of-crypto-agility.md) | Crypto-agility does the same in the eight languages | Accepted |
 | [0087](0087-the-openssl-inside-has-support.md) | The OpenSSL inside the packages is one that OpenSSL supports, and it is asked every day | Accepted |
+| [0089](0089-who-a-listener-lets-in.md) | Who a listener lets in, and how many at once | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -302,6 +303,9 @@ Not changes of a decision, but things an old record could not know:
   whole exchange (`Call::timeout`, `Batch::timeout`:
   [configuration.md](../configuration.md#timeouts)); the rest is still
   the connection's.
+- [0077](0077-revocation-of-the-servers-certificate.md) says that the
+  certificates shown to the listener are not looked for in any list. They are,
+  if it is given lists ([0089](0089-who-a-listener-lets-in.md)).
 - [0016](0016-verification-is-its-own-project.md) describes one
   verification program. There are eight, one per language
   ([`verifications/`](../../verifications/README.md)).

@@ -7,12 +7,12 @@
 mod checks;
 
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
-use std::net::{IpAddr, SocketAddr, ToSocketAddrs};
+use std::net::{SocketAddr, ToSocketAddrs};
 use std::panic::AssertUnwindSafe;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -36,19 +36,21 @@ use kmipkit::spec::{
 };
 use kmipkit::transport::listener::{self, Connection, Listener, ListenerConfig};
 use kmipkit::transport::{self, Responder, Transport};
-use kmipkit::ttlv::{self, Limits};
+use kmipkit::ttlv::{self, Limits, Ttlv, Value};
 use kmipkit::{Client, Error, Secret, Version};
 
 use crate::LOG_TARGET;
 use crate::admin;
 use crate::clients::Clients;
+use crate::folder::read_file;
 use crate::policy::Policy;
+use crate::seen::{Seen, passed_over};
 use crate::signature::TrustedKey;
 use crate::store::{NO_DIGEST, hex, or_default, sha256};
 use crate::yaml::MAX_BYTES;
 
 use checks::{Asked, Question};
-pub use checks::{CheckAnswer, check_with_server};
+pub use checks::{CheckAnswer, check_with_server, shown};
 
 /// The *Opaque Data Type* of the policies the server gives: a value of the
 /// extension range, which is all the specification leaves for it.
@@ -64,7 +66,8 @@ pub const DEFAULT_EVERY: Duration = Duration::from_secs(1);
 pub const DEFAULT_PING: Duration = Duration::from_secs(10);
 
 /// How many reports of connections that ended [`CentralServer::clients`]
-/// keeps; the oldest go first.
+/// keeps. Past them, the first to go are those that never listened; the last
+/// to go, the last one of each program.
 pub const ENDED_KEPT: usize = 256;
 
 /// How many TLS handshakes [`CentralServer`] makes at once, unless told
@@ -99,6 +102,46 @@ pub const STATUS_FILE: &str = "status.json";
 /// otherwise ([`CentralBuilder::max_connections`]): two for each program
 /// that listens. Past it, new connections wait to be accepted.
 pub const DEFAULT_MAX_CONNECTIONS: usize = 2048;
+
+/// How many of them may be of one client, unless told otherwise
+/// ([`CentralBuilder::max_connections_per_client`]): an eighth. A client is a
+/// Common Name: the copies of a program share theirs.
+pub const DEFAULT_MAX_CONNECTIONS_PER_CLIENT: usize = 256;
+
+/// The largest answer of a program to a check that the program
+/// `kmipkit-agility-server` reads, unless told otherwise (`--max-message-size`):
+/// twice the largest there is. A [`CentralServer`] in a program reads what the
+/// [`limits`](ListenerConfig::limits) of its listener say: give it this one. What
+/// a client sends without being asked has 64 KiB at most, whatever they say.
+pub const DEFAULT_MAX_MESSAGE_SIZE: usize = 2 * 1024 * 1024;
+
+/// How many connections are open at once of the clients without a line in the
+/// assignments, all together: each is told so and closed.
+const MAX_WITHOUT_LINE: usize = 32;
+
+/// The largest message read of a client without a line: enough to ask who the
+/// server is.
+const LARGEST_WITHOUT_LINE: usize = 4096;
+
+/// The largest message read of a client: a request, its answer to a policy sent, or
+/// to the question whether it is there. Only its answer to a check is larger.
+const LARGEST_MESSAGE: usize = 64 * 1024;
+
+/// The most items of a message of a client, unless the listener says otherwise: an
+/// item of 8 bytes takes some 180 of memory once it is read.
+const MOST_ITEMS: usize = 16 * 1024;
+
+/// The bytes of the messages decoded at once, over all the connections.
+const DECODED_AT_ONCE: usize = 4 * 1024 * 1024;
+
+/// How often `status.json` is written with nothing new to say, in seconds, and
+/// how old it is when its server does not write it any more.
+const WRITTEN_EVERY: i64 = 10;
+const OLD: i64 = 60;
+
+/// The longest line of a problem, in characters: names of files and of policies
+/// are in it.
+const LONGEST_PROBLEM: usize = 4096;
 
 /// The operations the server answers.
 const OPERATIONS: [Operation; 6] = [
@@ -147,7 +190,9 @@ impl Published {
     }
 }
 
-/// What a store answered when it was sent a version of a policy.
+/// What a store answered when it was sent a version of a policy. The texts are
+/// the program's own words, not the server's: cut at 500 characters, and as they
+/// came. Escape them before a terminal, a page or a log.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Answer {
@@ -183,7 +228,9 @@ pub struct Delivery {
 pub struct ClientReport {
     /// The connection's number, from 1, in the order they were accepted.
     pub number: u64,
-    /// The subject of the client's certificate (`CN=payments, O=Example`).
+    /// The subject of the client's certificate (`CN=payments, O=Example`), as it
+    /// is written there: a text of whoever asked for the certificate. Escape it
+    /// before a terminal, a page or a log.
     pub identity: String,
     /// Its address.
     pub address: Option<SocketAddr>,
@@ -255,20 +302,40 @@ struct Entry {
     since: i64,
 }
 
-/// What the handshakes of a machine are counted by: its IPv4 address, or its
-/// network of 64 bits of IPv6, where it may have any address it wants.
-fn counted_by(address: SocketAddr) -> IpAddr {
-    match address.ip().to_canonical() {
-        IpAddr::V6(ip) => IpAddr::V6((ip.to_bits() >> 64 << 64).into()),
-        ip => ip,
+/// The messages being decoded and answered now, over all the connections. A
+/// message takes many times its size once decoded: past [`DECODED_AT_ONCE`], the
+/// next waits for one to end.
+#[derive(Default)]
+struct ReadingNow {
+    bytes: Mutex<usize>,
+    less: Condvar,
+}
+
+/// The part of a message in [`ReadingNow`], until it is dropped.
+struct Share<'a> {
+    of: &'a ReadingNow,
+    bytes: usize,
+}
+
+impl ReadingNow {
+    /// Waits for the turn of a message of so many `bytes`: one larger than all
+    /// there is room for is read alone.
+    fn start(&self, bytes: usize) -> Share<'_> {
+        let full = |now: &mut usize| *now > 0 && *now + bytes > DECODED_AT_ONCE;
+        let mut now = self
+            .less
+            .wait_while(lock(&self.bytes), full)
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        *now += bytes;
+        Share { of: self, bytes }
     }
 }
 
-/// The TLS handshakes under way: in all, and from each address.
-#[derive(Default)]
-struct Handshaking {
-    all: usize,
-    by_address: HashMap<IpAddr, usize>,
+impl Drop for Share<'_> {
+    fn drop(&mut self) {
+        *lock(&self.of.bytes) -= self.bytes;
+        self.of.less.notify_all();
+    }
 }
 
 struct State {
@@ -282,9 +349,6 @@ struct State {
     problems: Mutex<BTreeMap<String, String>>,
     /// The assignments in force: the last valid `clients.yaml`.
     clients: Mutex<Arc<Clients>>,
-    handshaking: Mutex<Handshaking>,
-    /// At most this many at once, and this many from one address.
-    handshakes: (usize, usize),
     trusted: Vec<TrustedKey>,
     ping: Duration,
     policies: Mutex<HashMap<String, Published>>,
@@ -302,8 +366,13 @@ struct State {
     /// The connections open now.
     open: AtomicUsize,
     stopped: AtomicBool,
-    /// The most connections open at once ([`CentralBuilder::max_connections`]).
+    /// The most connections open at once ([`CentralBuilder::max_connections`]),
     max_connections: usize,
+    /// and of one client ([`CentralBuilder::max_connections_per_client`]).
+    max_connections_per_client: usize,
+    reading_now: ReadingNow,
+    /// The checks of the state folder under way.
+    checking: AtomicUsize,
 }
 
 /// How many replaced versions of each policy are still answered.
@@ -330,7 +399,7 @@ fn now() -> i64 {
 }
 
 /// The identifier of the version of `name` whose bytes have this `digest`.
-fn version_id(name: &str, digest: &[u8; 32]) -> String {
+pub(crate) fn version_id(name: &str, digest: &[u8; 32]) -> String {
     format!("{name}-{}", hex(&digest[..8]))
 }
 
@@ -433,11 +502,17 @@ impl State {
     fn left_out(&self, name: &str, why: String, line: impl FnOnce() -> String) {
         let mut rejected = lock(&self.rejected);
         if rejected.get(name) != Some(&why) {
-            let line = line();
-            log::warn!(target: LOG_TARGET, "{line}");
-            lock(&self.problems).insert(name.to_string(), line);
+            self.problem(name, &line());
             rejected.insert(name.to_string(), why);
         }
+    }
+
+    /// Logs `line` of `name`, and keeps it among the problems: escaped and cut,
+    /// since the names in it are of whoever wrote the files.
+    fn problem(&self, name: &str, line: &str) {
+        let line: String = shown(line).chars().take(LONGEST_PROBLEM).collect();
+        log::warn!(target: LOG_TARGET, "{line}");
+        lock(&self.problems).insert(name.to_string(), line);
     }
 
     /// `name` is right again: no longer among the problems.
@@ -456,16 +531,18 @@ impl State {
                 return Vec::new();
             }
         };
-        // A file that says a name now, or is gone, is no longer a problem;
-        // one that still says none stays one, logged once. The key of
-        // clients.yaml is `read_clients`'.
-        let unnamed: Vec<String> = files
+        // A file that is gone, or says another name now, is no longer a
+        // problem; one that is still there stays one, logged once. By the name it
+        // says, or by its path if it says none. The key of clients.yaml is
+        // `read_clients`'.
+        let there: HashSet<String> = files
             .iter()
-            .filter(|file| file.name.is_err())
-            .map(|file| format!("\0{}", file.path.display()))
+            .map(|file| match &file.name {
+                Ok(name) => name.clone(),
+                Err(_) => format!("\0{}", file.path.display()),
+            })
             .collect();
-        let owned =
-            |key: &String| !key.starts_with('\0') || key == CLIENTS_KEY || unnamed.contains(key);
+        let owned = |key: &String| key == CLIENTS_KEY || there.contains(key);
         lock(&self.rejected).retain(|key, _| owned(key));
         lock(&self.problems).retain(|key, _| owned(key));
         let mut named: BTreeMap<&str, Vec<&crate::folder::File>> = BTreeMap::new();
@@ -525,18 +602,25 @@ impl State {
         // Nor does a restart while a file cannot be published (wrong, older,
         // two of one name, gone): the version published last, from the
         // history, is published again.
-        let missing: Vec<(String, u64, String)> = {
+        let missing: Vec<(String, Seen)> = {
             let policies = lock(&self.policies);
             lock(&self.journal)
                 .iter()
                 .filter(|(name, _)| {
                     !policies.contains_key(*name) && (seen.contains(*name) || named.contains(*name))
                 })
-                .map(|(name, (serial, id))| (name.clone(), *serial, id.clone()))
+                .filter_map(|(name, known)| {
+                    Some((name.clone(), known.last(&self.trusted)?.clone()))
+                })
                 .collect()
         };
-        for (name, serial, id) in missing {
-            if let Some(published) = self.kept_in_history(&name, serial, &id) {
+        for (name, last) in missing {
+            if let Some(published) = self.kept_in_history(&name, last.serial, &last.version) {
+                // It may not be the last line, whose key is trusted no more.
+                let path = admin::kept(&self.state, &name, last.serial, &last.version);
+                if let Err(why) = self.journaled(&published, last.key, &path) {
+                    log::warn!(target: LOG_TARGET, "policy {name:?}: {why}");
+                }
                 lock(&self.policies).insert(name, published);
             }
         }
@@ -573,9 +657,11 @@ impl State {
         }
         let journal = lock(&self.journal).clone();
         let mut history = Vec::new();
-        for (name, (serial, id)) in &journal {
+        for (name, known) in &journal {
             let read = named.get_mut(name);
-            if matches!(read, Some(Ok(()))) || self.in_history(name, *serial, id).is_err() {
+            let kept = known.last(&self.trusted);
+            let kept = kept.map(|last| self.in_history(name, last.serial, &last.version));
+            if matches!(read, Some(Ok(()))) || !kept.is_some_and(|kept| kept.is_ok()) {
                 continue;
             }
             match read {
@@ -606,7 +692,7 @@ impl State {
     /// The version `id` of `name`, as the history keeps it, if it is
     /// still valid.
     fn in_history(&self, name: &str, serial: u64, id: &str) -> Result<Published, String> {
-        let bytes = std::fs::read(admin::kept(&self.state, name, serial, id))
+        let bytes = read_file(&admin::kept(&self.state, name, serial, id), MAX_BYTES)
             .map_err(|error| error.to_string())?;
         let digest = sha256(&bytes)?;
         if version_id(name, &digest) != id {
@@ -628,13 +714,14 @@ impl State {
     /// [`in_history`](State::in_history), to publish it again: logged.
     fn kept_in_history(&self, name: &str, serial: u64, id: &str) -> Option<Published> {
         let path = admin::kept(&self.state, name, serial, id);
+        let version = shown(id);
         match self.in_history(name, serial, id) {
             Ok(published) => {
-                log::warn!(target: LOG_TARGET, "policy {name:?}: no file can be published; version {id} (serial {serial}), the last published, is published again from {}", path.display());
+                log::warn!(target: LOG_TARGET, "policy {name:?}: no file can be published; version {version} (serial {serial}), the last published, is published again from {}", path.display());
                 Some(published)
             }
             Err(why) => {
-                log::error!(target: LOG_TARGET, "policy {name:?}: version {id}, the last published, cannot be published again from {}: {why}", path.display());
+                log::error!(target: LOG_TARGET, "policy {name:?}: version {version}, the last published, cannot be published again from {}: {why}", path.display());
                 None
             }
         }
@@ -692,12 +779,11 @@ impl State {
                 } else {
                     ""
                 };
-                let line = format!(
-                    "policy {name:?}: {}: {why}; not published{kept}",
-                    path.display()
+                let path = path.display();
+                self.problem(
+                    name,
+                    &format!("policy {name:?}: {path}: {why}; not published{kept}"),
                 );
-                log::warn!(target: LOG_TARGET, "{line}");
-                lock(&self.problems).insert(name.to_string(), line);
                 // Tried again, if what failed was not the file.
                 if !why.contains(NO_DIGEST) {
                     lock(&self.rejected).insert(name.to_string(), hex(&digest));
@@ -714,33 +800,13 @@ impl State {
             digest,
             changed: now(),
         };
-        let known = lock(&self.journal)
-            .get(name)
-            .is_some_and(|(_, version)| *version == published.id);
-        if !known {
-            let entry = admin::Entry {
-                time: published.changed,
-                policy: name,
-                version: &published.id,
-                serial: published.serial,
-                deprecated: published.deprecated,
-                file: path,
-                text: bytes,
-            };
-            // Not published until it is kept: after a restart, an older one
-            // could take its place. Tried again at each reading.
-            if let Err(error) = admin::record(&self.state, &entry) {
-                let why = format!(
-                    "version {} could not be kept in {}: {error}",
-                    published.id,
-                    self.state.display()
-                );
-                self.left_out(name, why.clone(), || {
-                    format!("policy {name:?}: {why}; not published")
-                });
-                return None;
-            }
-            lock(&self.journal).insert(name.to_string(), (published.serial, published.id.clone()));
+        // Not published until it is kept: after a restart, an older one could
+        // take its place. Tried again at each reading.
+        if let Err(why) = self.journaled(&published, policy.signer, path) {
+            self.left_out(name, why.clone(), || {
+                format!("policy {name:?}: {why}; not published")
+            });
+            return None;
         }
         self.mended(name);
         let what = if published.deprecated {
@@ -748,8 +814,50 @@ impl State {
         } else {
             "in force"
         };
-        log::info!(target: LOG_TARGET, "policy {name:?}: version {} (serial {}) published, {what}", published.id, published.serial);
+        log::info!(target: LOG_TARGET, "policy {name:?}: version {} (serial {}) published, {what}", shown(&published.id), published.serial);
         Some(published)
+    }
+
+    /// Keeps `published`, that `key` signed and is in the file `path`, in the
+    /// history and as the last line of its policy in the journal.
+    fn journaled(
+        &self,
+        published: &Published,
+        key: Option<String>,
+        path: &Path,
+    ) -> Result<(), String> {
+        let name = &published.name;
+        let known = lock(&self.journal)
+            .get(name)
+            .is_some_and(|known| known.last.version == published.id);
+        if known {
+            return Ok(());
+        }
+        let entry = admin::Entry {
+            time: published.changed,
+            policy: name,
+            version: &published.id,
+            serial: published.serial,
+            deprecated: published.deprecated,
+            key: key.as_deref(),
+            file: path,
+            text: &published.text,
+        };
+        admin::record(&self.state, &entry).map_err(|error| {
+            format!(
+                "version {} could not be kept in {}: {error}",
+                published.id,
+                self.state.display()
+            )
+        })?;
+        let one = Seen {
+            key,
+            serial: published.serial,
+            version: published.id.clone(),
+            deprecated: published.deprecated,
+        };
+        admin::Journaled::add(&mut lock(&self.journal), name, one);
+        Ok(())
     }
 
     /// Whether `text` is a valid policy named `name`, signed if the server
@@ -768,20 +876,18 @@ impl State {
     }
 
     /// `policy`, the version `id`, unless its serial is below that of the
-    /// version published last (or, with signatures, the same): an old
-    /// file put back by mistake is not published, across restarts too.
+    /// version published last (or, with signatures, the same, and of those
+    /// signed with a key trusted now): an old file put back by mistake is not
+    /// published, across restarts too.
     fn later(&self, name: &str, id: &str, policy: Policy) -> Result<Policy, String> {
-        if let Some((serial, version)) = lock(&self.journal).get(name)
-            && version != id
-            && (policy.serial() < *serial
-                || (!self.trusted.is_empty() && policy.serial() == *serial))
-        {
-            return Err(format!(
-                "serial {} is not above {serial}, that of the version published last ({version})",
-                policy.serial()
-            ));
+        let signed = !self.trusted.is_empty();
+        let journal = lock(&self.journal);
+        let seen = journal.get(name);
+        let seen = seen.map_or_else(Vec::new, |known| known.counted(&self.trusted));
+        match admin::not_above(&seen, id, policy.serial(), signed) {
+            Some(why) => Err(why),
+            None => Ok(policy),
         }
-        Ok(policy)
     }
 
     /// Tells every connection that listens to send the new version of
@@ -805,8 +911,8 @@ impl State {
         }
     }
 
-    /// The connection `number` ended: its report is kept, and the oldest
-    /// reports of ended connections beyond [`ENDED_KEPT`] go.
+    /// The connection `number` ended: its report is kept, in the place of
+    /// another if there are over [`ENDED_KEPT`].
     fn ended(&self, number: u64) {
         self.open.fetch_sub(1, Ordering::SeqCst);
         let mut clients = lock(&self.entries);
@@ -819,18 +925,53 @@ impl State {
             entry.orders = None;
             entry.since = now();
         }
-        let ended = clients
-            .iter()
-            .filter(|entry| !entry.report.connected)
-            .count();
-        let mut extra = ended.saturating_sub(ENDED_KEPT);
-        clients.retain(|entry| {
-            let drop = extra > 0 && !entry.report.connected;
-            if drop {
-                extra -= 1;
-            }
-            !drop
-        });
+        forget(&mut clients);
+    }
+
+    /// Whether another connection of the client `cn`, whose policies are
+    /// `assigned`, would be more than it may have: why.
+    fn too_many(
+        &self,
+        entries: &[Entry],
+        cn: Option<&str>,
+        assigned: Option<&[String]>,
+    ) -> Option<String> {
+        let open = entries.iter().filter(|entry| entry.report.connected);
+        if assigned.is_none() {
+            let open = open.filter(|entry| entry.report.policies.is_none()).count();
+            return (open >= MAX_WITHOUT_LINE)
+                .then(|| format!("no line in the assignments, as {open} others that are open"));
+        }
+        let open = open.filter(|entry| entry.cn.as_deref() == cn).count();
+        (open >= self.max_connections_per_client).then(|| {
+            format!("{open} of the same Common Name are open, the most of one client (--max-connections-per-client)")
+        })
+    }
+}
+
+/// Takes away the report of a connection that ended, if there are over
+/// [`ENDED_KEPT`]: one that never listened, or else one whose program listened
+/// again after it, or else the last of a program; of those, the one that ended
+/// first. What a program that is gone said stays, however many come and go.
+fn forget(entries: &mut Vec<Entry>) {
+    let ended = |entry: &Entry| !entry.report.connected;
+    if entries.iter().filter(|entry| ended(entry)).count() <= ENDED_KEPT {
+        return;
+    }
+    let last: HashMap<Option<&str>, u64> = entries
+        .iter()
+        .filter(|entry| entry.listened)
+        .map(|entry| (entry.cn.as_deref(), entry.report.number))
+        .collect();
+    let is_last = |entry: &Entry| last.get(&entry.cn.as_deref()) == Some(&entry.report.number);
+    let goes = entries
+        .iter()
+        .enumerate()
+        .filter(|(_, entry)| ended(entry))
+        .min_by_key(|(_, entry)| (entry.listened, is_last(entry), entry.since))
+        .map(|(index, _)| index);
+    if let Some(index) = goes {
+        entries.remove(index);
     }
 }
 
@@ -849,6 +990,7 @@ pub struct CentralBuilder {
     handshakes_per_address: usize,
     handshake_timeout: Duration,
     max_connections: usize,
+    max_connections_per_client: usize,
 }
 
 impl std::fmt::Debug for CentralBuilder {
@@ -865,6 +1007,10 @@ impl std::fmt::Debug for CentralBuilder {
             .field("handshakes_per_address", &self.handshakes_per_address)
             .field("handshake_timeout", &self.handshake_timeout)
             .field("max_connections", &self.max_connections)
+            .field(
+                "max_connections_per_client",
+                &self.max_connections_per_client,
+            )
             .finish_non_exhaustive()
     }
 }
@@ -960,6 +1106,18 @@ impl CentralBuilder {
         self
     }
 
+    /// How many of those may be of one client, told by the Common Name of its
+    /// certificate ([`DEFAULT_MAX_CONNECTIONS_PER_CLIENT`] by default, and with
+    /// zero): another is closed, with a line in the log. The copies of a program
+    /// that share a certificate are one client, and each keeps one connection
+    /// open, or two while it reads: give more for more than some two hundred
+    /// copies. From 1.6.0 on.
+    pub fn max_connections_per_client(mut self, connections: usize) -> CentralBuilder {
+        self.max_connections_per_client =
+            or_default(connections, DEFAULT_MAX_CONNECTIONS_PER_CLIENT);
+        self
+    }
+
     /// Reads the folder and the assignments, listens, and starts serving,
     /// on threads of its own. Fails if the assignments are missing or
     /// invalid ([`transport::Error::Configuration`]), the address cannot be
@@ -996,14 +1154,30 @@ impl CentralBuilder {
                     state_path.display()
                 ))
             })?;
+        // The journal is what keeps an older signed version from being published:
+        // whoever can put one back should not be able to take the journal away.
+        if !self.trusted.is_empty() {
+            let real = |path: &Path| std::fs::canonicalize(path).ok();
+            if real(&self.folder).is_some_and(|folder| {
+                real(&state_path).is_some_and(|state| state.starts_with(folder))
+            }) {
+                log::warn!(target: LOG_TARGET, "the state folder {} is in the folder of the policies: who writes there can write its journal too, which tells an older signed version from the last; give one elsewhere (--state)", state_path.display());
+            }
+            for (name, known) in &journal {
+                if let Some(line) = passed_over(name, known.each(), &self.trusted) {
+                    log::warn!(target: LOG_TARGET, "{line}");
+                }
+            }
+            if journal.is_empty() {
+                log::warn!(target: LOG_TARGET, "no version published is remembered in {}: the serials of the files there now are taken as the last", state_path.display());
+            }
+        }
         let state = Arc::new(State {
             state: state_path,
             journal: Mutex::new(journal),
             problems: Mutex::new(BTreeMap::new()),
             clients_path,
             clients: Mutex::new(Arc::new(Clients::default())),
-            handshaking: Mutex::new(Handshaking::default()),
-            handshakes: (self.handshakes, self.handshakes_per_address),
             folder: self.folder,
             trusted: self.trusted,
             ping: self.ping,
@@ -1016,6 +1190,9 @@ impl CentralBuilder {
             open: AtomicUsize::new(0),
             stopped: AtomicBool::new(false),
             max_connections: self.max_connections,
+            max_connections_per_client: self.max_connections_per_client,
+            reading_now: ReadingNow::default(),
+            checking: AtomicUsize::new(0),
         });
         if self.ping >= Duration::from_secs(30) {
             log::warn!(target: LOG_TARGET, "asking every {:?} whether each store is there: a store whose client waits 30 seconds, the default, opens its connection again before", self.ping);
@@ -1046,7 +1223,9 @@ impl CentralBuilder {
         let listener = self
             .listener
             .zero_is_the_default()
-            .handshake_timeout(Some(self.handshake_timeout));
+            .handshake_timeout(Some(self.handshake_timeout))
+            .max_handshakes(self.handshakes)
+            .max_handshakes_per_address(self.handshakes_per_address);
         let listener = Arc::new(Listener::bind(&address[..], &listener)?);
         let local = listener.local_addr()?;
         // Only once the server can start: what is published stays in the
@@ -1084,7 +1263,7 @@ impl CentralBuilder {
             std::thread::Builder::new()
                 .name("kmipkit-agility-central-status".into())
                 .spawn(move || {
-                    let mut last = String::new();
+                    let mut last = Status::default();
                     // None: not written yet (a clock that started less than
                     // a second ago has no instant a second back).
                     let mut written: Option<Instant> = None;
@@ -1169,6 +1348,7 @@ impl CentralServer {
             handshakes_per_address: DEFAULT_HANDSHAKES_PER_ADDRESS,
             handshake_timeout: DEFAULT_HANDSHAKE_TIMEOUT,
             max_connections: DEFAULT_MAX_CONNECTIONS,
+            max_connections_per_client: DEFAULT_MAX_CONNECTIONS_PER_CLIENT,
         }
     }
 
@@ -1239,7 +1419,7 @@ impl Drop for CentralServer {
 }
 
 /// The thread that accepts connections: each TLS handshake is made on the
-/// connection's own thread, within the caps.
+/// connection's own thread, within the caps of the listener.
 fn accept(state: &Arc<State>, listener: &Listener) {
     // After an error other than "nobody connected" (out of open files,
     // say), a pause that grows, and one line in the log per run of them.
@@ -1272,29 +1452,19 @@ fn accept(state: &Arc<State>, listener: &Listener) {
             failing = 0;
             pause = Duration::from_millis(100);
         }
-        let address = incoming.peer_addr();
-        if !state.start_handshake(address) {
-            log::debug!(target: LOG_TARGET, "a connection from {} closed: too many handshakes under way", address.map_or("?".into(), |address| address.to_string()));
-            continue;
-        }
         state.open.fetch_add(1, Ordering::SeqCst);
         let serving = Arc::clone(state);
         let spawned = std::thread::Builder::new()
             .name("kmipkit-agility-central-handshake".into())
-            .spawn(move || {
-                let shaken = incoming.handshake();
-                serving.end_handshake(address);
-                match shaken {
-                    Ok(connection) => connected(&serving, connection),
-                    Err(error) => {
-                        log::debug!(target: LOG_TARGET, "a client was not accepted: {error}");
-                        serving.open.fetch_sub(1, Ordering::SeqCst);
-                    }
+            .spawn(move || match incoming.handshake() {
+                Ok(connection) => connected(&serving, connection),
+                Err(error) => {
+                    log::debug!(target: LOG_TARGET, "a client was not accepted: {error}");
+                    serving.open.fetch_sub(1, Ordering::SeqCst);
                 }
             });
         if let Err(error) = spawned {
             log::error!(target: LOG_TARGET, "no thread for a connection: {error}; closed");
-            state.end_handshake(address);
             state.open.fetch_sub(1, Ordering::SeqCst);
         }
     }
@@ -1303,67 +1473,47 @@ fn accept(state: &Arc<State>, listener: &Listener) {
 /// A client whose handshake ended: it is numbered, reported, and served
 /// on this thread.
 fn connected(state: &Arc<State>, connection: Connection) {
-    let number = state.accepted.fetch_add(1, Ordering::SeqCst) + 1;
     let certificate = connection.peer_certificate();
     let cn = common_name(certificate.as_deref());
-    let report = ClientReport {
-        number,
-        identity: identity(certificate),
-        address: connection.peer_addr().ok(),
-        connected: true,
-        listening: false,
-        policies: state.assigned(cn.as_deref()),
-        deliveries: Vec::new(),
-    };
-    log::info!(target: LOG_TARGET, "connection {number} from {:?} ({})", report.identity, report.address.map_or("?".into(), |address| address.to_string()));
-    lock(&state.entries).push(Entry {
-        report,
+    let ends = ends(certificate.as_deref());
+    let identity = identity(certificate);
+    let address = connection.peer_addr().ok();
+    let from = address.map_or("?".into(), |address| address.to_string());
+    let assigned = state.assigned(cn.as_deref());
+    // Under one lock: many that come at once are counted one after another.
+    let mut entries = lock(&state.entries);
+    if let Some(why) = state.too_many(&entries, cn.as_deref(), assigned.as_deref()) {
+        drop(entries);
+        log::warn!(target: LOG_TARGET, "a connection from {identity:?} ({from}) closed: {why}");
+        state.open.fetch_sub(1, Ordering::SeqCst);
+        return;
+    }
+    let number = state.accepted.fetch_add(1, Ordering::SeqCst) + 1;
+    log::info!(target: LOG_TARGET, "connection {number} from {identity:?} ({from})");
+    entries.push(Entry {
+        report: ClientReport {
+            number,
+            identity,
+            address,
+            connected: true,
+            listening: false,
+            policies: assigned,
+            deliveries: Vec::new(),
+        },
         cn: cn.clone(),
         orders: None,
         listened: false,
         since: now(),
     });
+    drop(entries);
     if std::panic::catch_unwind(AssertUnwindSafe(|| {
-        serve(state, number, cn.as_deref(), connection);
+        serve(state, number, cn.as_deref(), ends, connection);
     }))
     .is_err()
     {
         log::error!(target: LOG_TARGET, "connection {number}: serving it panicked; it is closed");
     }
     state.ended(number);
-}
-
-impl State {
-    /// Counts a handshake from `address`, unless the caps are reached.
-    fn start_handshake(&self, address: Option<SocketAddr>) -> bool {
-        let (all, per_address) = self.handshakes;
-        let mut handshaking = lock(&self.handshaking);
-        let from = address.map(counted_by);
-        let here = from.map_or(0, |ip| {
-            handshaking.by_address.get(&ip).copied().unwrap_or(0)
-        });
-        if handshaking.all >= all || here >= per_address {
-            return false;
-        }
-        handshaking.all += 1;
-        if let Some(ip) = from {
-            *handshaking.by_address.entry(ip).or_default() += 1;
-        }
-        true
-    }
-
-    fn end_handshake(&self, address: Option<SocketAddr>) {
-        let mut handshaking = lock(&self.handshaking);
-        handshaking.all = handshaking.all.saturating_sub(1);
-        if let Some(ip) = address.map(counted_by)
-            && let Some(count) = handshaking.by_address.get_mut(&ip)
-        {
-            *count -= 1;
-            if *count == 0 {
-                handshaking.by_address.remove(&ip);
-            }
-        }
-    }
 }
 
 /// The Common Name of the certificate in DER, if it has one.
@@ -1374,6 +1524,24 @@ fn common_name(certificate: Option<&[u8]>) -> Option<String> {
         .entries_by_nid(openssl::nid::Nid::COMMONNAME)
         .next()?;
     entry.data().to_string().ok().map(|cn| cn.to_string())
+}
+
+/// When the certificate in DER ends, in seconds since 1970: the handshake looks
+/// at it once, and a connection may stay open for longer.
+fn ends(certificate: Option<&[u8]>) -> Option<i64> {
+    let certificate = openssl::x509::X509::from_der(certificate?).ok()?;
+    let start = openssl::asn1::Asn1Time::from_unix(0).ok()?;
+    let left = start.diff(certificate.not_after()).ok()?;
+    Some(i64::from(left.days) * 86_400 + i64::from(left.secs))
+}
+
+/// How long until the certificate that ends then does: `None` if it has.
+fn valid_for(ends: Option<i64>) -> Option<Duration> {
+    let left = ends.unwrap_or(i64::MAX).saturating_sub(now());
+    // Of one second, the whole of it is within.
+    u64::try_from(left)
+        .ok()
+        .map(|left| Duration::from_secs(left + 1))
 }
 
 /// The subject of the certificate in DER, `CN=..., O=...`.
@@ -1395,10 +1563,30 @@ fn identity(certificate: Option<Vec<u8>>) -> String {
         .unwrap_or_else(|| "(no certificate)".into())
 }
 
-/// Answers the requests of a connection until it closes or the client
-/// hands its turn over; then pushes to it until it is lost.
-fn serve(state: &Arc<State>, number: u64, cn: Option<&str>, mut connection: Connection) {
-    let limits = connection.limits();
+/// What is read of a client: messages of `size` bytes at most, within what the
+/// `listener` takes.
+fn received(listener: Limits, size: usize) -> Limits {
+    let mut limits = listener;
+    limits.max_message_size = size.min(listener.size());
+    if limits.max_message_items == 0 {
+        limits.max_message_items = MOST_ITEMS;
+    }
+    limits
+}
+
+/// Answers the requests of a connection until it closes, the certificate of the
+/// client `ends`, or the client hands its turn over; then pushes to it until it
+/// is lost.
+fn serve(
+    state: &Arc<State>,
+    number: u64,
+    cn: Option<&str>,
+    ends: Option<i64>,
+    mut connection: Connection,
+) {
+    let listener = connection.limits();
+    let limits = received(listener, LARGEST_MESSAGE);
+    connection.set_limits(limits);
     let version = loop {
         let request = match connection.receive() {
             // It may have the password of a credential, or a key.
@@ -1412,8 +1600,21 @@ fn serve(state: &Arc<State>, number: u64, cn: Option<&str>, mut connection: Conn
         if state.stopped.load(Ordering::SeqCst) {
             return;
         }
+        if valid_for(ends).is_none() {
+            log::warn!(target: LOG_TARGET, "connection {number}: the certificate of the client ended; closed");
+            return;
+        }
         let assigned = state.assigned(cn);
-        let (reply, handed, denied) = respond(state, &request, &limits, assigned.as_deref(), cn);
+        let share = state.reading_now.start(request.len());
+        let (reply, handed, denied) = respond(
+            state,
+            &request,
+            &limits,
+            listener.size(),
+            assigned.as_deref(),
+            cn,
+        );
+        drop(share);
         if let Err(error) = connection.reply(&reply) {
             log::debug!(target: LOG_TARGET, "connection {number}: {error}");
             return;
@@ -1444,19 +1645,41 @@ fn serve(state: &Arc<State>, number: u64, cn: Option<&str>, mut connection: Conn
         }
     }
     log::info!(target: LOG_TARGET, "connection {number}: the client listens; policies are pushed to it");
-    let connection = Reversed(Arc::new(Mutex::new(connection)));
-    push(state, number, cn, connection, version, &received);
+    let connection = Reversed {
+        connection: Arc::new(Mutex::new(connection)),
+        listener,
+    };
+    push(state, number, cn, ends, connection, version, &received);
 }
 
 /// The connection of a client that handed its turn over: the server sends
 /// the requests now. Shared with the library's client, which sends no
 /// *Message Extension*: a check is sent without it.
 #[derive(Clone)]
-struct Reversed(Arc<Mutex<Connection>>);
+struct Reversed {
+    connection: Arc<Mutex<Connection>>,
+    /// What the listener takes: the answer to a check may have as much.
+    listener: Limits,
+}
 
 impl Transport for Reversed {
     fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
-        let mut connection = lock(&self.0);
+        let limits = received(self.listener, LARGEST_MESSAGE);
+        self.ask(request, limits).map_err(|error| match error {
+            transport::Error::Framing(why) if why.kind == ttlv::DecodeErrorKind::TooLarge => {
+                let why = format!("the client answered with over {} bytes", limits.size());
+                std::io::Error::other(why).into()
+            }
+            error => error,
+        })
+    }
+}
+
+impl Reversed {
+    /// The answer to `request`, read within `limits`.
+    fn ask(&mut self, request: &[u8], limits: Limits) -> Result<Vec<u8>, transport::Error> {
+        let mut connection = lock(&self.connection);
+        connection.set_limits(limits);
         connection.reply(request)?;
         connection.receive()?.ok_or_else(|| {
             std::io::Error::new(
@@ -1470,12 +1693,13 @@ impl Transport for Reversed {
 
 /// Sends every version in force, then each new one, asks what it is told to
 /// ask, again until it is answered, and whether the client is there when
-/// there is nothing to send, until the connection is lost or the server
-/// stops.
+/// there is nothing to send, until the connection is lost, the certificate of
+/// the client `ends`, or the server stops.
 fn push(
     state: &State,
     number: u64,
     cn: Option<&str>,
+    ends: Option<i64>,
     mut connection: Reversed,
     version: Version,
     orders: &Receiver<Order>,
@@ -1496,9 +1720,14 @@ fn push(
     let mut checks: VecDeque<Asked> = VecDeque::new();
     loop {
         checks.retain(Asked::in_time);
+        let Some(left) = valid_for(ends) else {
+            log::warn!(target: LOG_TARGET, "connection {number}: the certificate of the client ended; closed");
+            return;
+        };
         let wait = checks
             .front()
-            .map_or(state.ping, |asked| asked.wait().min(state.ping));
+            .map_or(state.ping, |asked| asked.wait().min(state.ping))
+            .min(left);
         // Orders first: a check never keeps a policy waiting.
         match orders.recv_timeout(wait) {
             Ok(Order::Push(name)) => {
@@ -1523,11 +1752,11 @@ fn push(
                 if checks.front().is_some_and(|asked| asked.wait().is_zero()) =>
             {
                 let named = state.assigned(cn).is_some();
-                match checks[0].ask(number, named, &mut connection, version) {
+                match checks[0].ask(state, number, named, &mut connection, version) {
                     Ok(true) => drop(checks.pop_front()),
                     Ok(false) => {}
                     Err(error) => {
-                        log::info!(target: LOG_TARGET, "connection {number}: the client did not answer a check: {error}; closed");
+                        log::info!(target: LOG_TARGET, "connection {number}: the client did not answer a check: {}; closed", cut(&error));
                         return;
                     }
                 }
@@ -1539,7 +1768,7 @@ fn push(
                 };
                 if let Err(error) = client.send(&query) {
                     // A store that is gone refuses it: the connection ends.
-                    log::info!(target: LOG_TARGET, "connection {number}: the client did not answer: {error}; closed");
+                    log::info!(target: LOG_TARGET, "connection {number}: the client did not answer: {}; closed", cut(&error.to_string()));
                     return;
                 }
             }
@@ -1577,7 +1806,7 @@ fn send_refused(
 
 /// What a client says of itself, cut: it may be as long as a message, and it
 /// is kept, logged and written in `status.json`.
-fn cut(why: String) -> String {
+fn cut(why: &str) -> String {
     why.chars().take(500).collect()
 }
 
@@ -1621,17 +1850,17 @@ fn send(
     let (answer, usable) = match client.send(&put) {
         Ok(_) => (Answer::Applied, true),
         Err(Error::Server { message, .. }) => {
-            (Answer::Refused(cut(message.unwrap_or_default())), true)
+            (Answer::Refused(cut(&message.unwrap_or_default())), true)
         }
-        Err(error) => (Answer::Failed(cut(error.to_string())), false),
+        Err(error) => (Answer::Failed(cut(&error.to_string())), false),
     };
     match &answer {
         Answer::Applied => {
-            log::info!(target: LOG_TARGET, "connection {number}: policy {name:?} version {}: in force", published.id)
+            log::info!(target: LOG_TARGET, "connection {number}: policy {name:?} version {}: in force", shown(&published.id))
         }
         Answer::Refused(why) | Answer::Failed(why) | Answer::Kept(why) => {
             // The client's words, quoted: they may hold anything.
-            log::warn!(target: LOG_TARGET, "connection {number}: policy {name:?} version {}: {why:?}", published.id)
+            log::warn!(target: LOG_TARGET, "connection {number}: policy {name:?} version {}: {why:?}", shown(&published.id))
         }
     }
     sent.versions.insert(name.to_string(), published.id.clone());
@@ -1671,7 +1900,7 @@ fn withdraw(state: &State, number: u64, client: &mut Client, sent: &mut Sent, na
             true
         }
         Err(Error::Server { message, .. }) => {
-            let why = cut(message.unwrap_or_default());
+            let why = cut(&message.unwrap_or_default());
             log::warn!(target: LOG_TARGET, "connection {number}: policy {name:?}: told it is no longer given, keeps it: {why:?}");
             state.update(number, |entry| {
                 let deliveries = &mut entry.report.deliveries;
@@ -1685,7 +1914,7 @@ fn withdraw(state: &State, number: u64, client: &mut Client, sent: &mut Sent, na
             return true;
         }
         Err(error) => {
-            log::info!(target: LOG_TARGET, "connection {number}: policy {name:?}: could not be told it is no longer given: {error}");
+            log::info!(target: LOG_TARGET, "connection {number}: policy {name:?}: could not be told it is no longer given: {}", cut(&error.to_string()));
             false
         }
     };
@@ -1698,26 +1927,35 @@ fn withdraw(state: &State, number: u64, client: &mut Client, sent: &mut Sent, na
     usable
 }
 
-/// The response to a request message, the version of the message if the
+/// The response to a request message, of `largest` bytes at most, the version of the message if the
 /// client handed its turn over in it, and whether the client was refused
 /// for having no line in `clients.yaml` (the connection is closed then).
 fn respond(
     state: &State,
     request: &[u8],
     limits: &Limits,
+    largest: usize,
     assigned: Option<&[String]>,
     cn: Option<&str>,
 ) -> (Vec<u8>, Option<Version>, bool) {
-    let message = ttlv::decode_with(request, limits)
-        .map_err(|error| error.to_string())
-        .and_then(|tree| RequestMessage::decode(&tree).map_err(|error| error.to_string()));
+    // One who has nothing to ask for here is told so before it is read.
+    let mut denied = assigned.is_none() && request.len() > LARGEST_WITHOUT_LINE;
+    let message = if denied {
+        Err((ResultReason::PermissionDenied, no_line(cn)))
+    } else {
+        ttlv::decode_with(request, limits)
+            .map_err(|error| error.to_string())
+            .and_then(|tree| RequestMessage::decode(&tree).map_err(|error| error.to_string()))
+            .map_err(|why| (ResultReason::InvalidMessage, why))
+    };
     let mut handed = None;
-    let mut denied = false;
+    // The answers are more than fits in the response.
+    let mut over = false;
     // What the client takes (KMIP 2.1, Maximum Response Size), and the server.
     let asked = message.as_ref().ok();
     let asked = asked.and_then(|message| message.header.maximum_response_size);
     let room = asked.and_then(|size| usize::try_from(size).ok());
-    let most = room.unwrap_or(usize::MAX).min(limits.size());
+    let most = room.unwrap_or(usize::MAX).min(largest);
     let response = match message {
         Ok(message) => {
             let version = message.header.version;
@@ -1752,7 +1990,7 @@ fn respond(
                         version,
                         &mut handed,
                         &mut placeholder,
-                        &mut room,
+                        room,
                         assigned,
                     ),
                     // Who it is may be asked; nothing else.
@@ -1763,17 +2001,11 @@ fn respond(
                         ) =>
                     {
                         let (handed, placeholder) = (&mut handed, &mut placeholder);
-                        answer(state, item, version, handed, placeholder, &mut room, &[])
+                        answer(state, item, version, handed, placeholder, room, &[])
                     }
                     (None, None) => {
                         denied = true;
-                        Err((
-                            ResultReason::PermissionDenied,
-                            format!(
-                                "the Common Name {:?} of this certificate has no line in the server's assignments: it is given no policy",
-                                cn.unwrap_or("")
-                            ),
-                        ))
+                        Err((ResultReason::PermissionDenied, no_line(cn)))
                     }
                 };
                 let failed = answered.is_err();
@@ -1782,6 +2014,13 @@ fn respond(
                     Err((reason, why)) => failure(Some(item.operation), reason, why),
                 };
                 response.unique_batch_item_id = item.unique_batch_item_id.clone();
+                // Each, whatever it says: a small request may have an answer of
+                // many times its size, and there may be thousands.
+                let Some(left) = room.checked_sub(size(&response)) else {
+                    over = true;
+                    break;
+                };
+                room = left;
                 items.push(response);
                 if failed && !go_on && rejected.is_none() {
                     break;
@@ -1798,16 +2037,18 @@ fn respond(
                 batch_items: items,
             }
         }
-        Err(why) => ResponseMessage {
+        Err((reason, why)) => ResponseMessage {
             header: ResponseHeader::new(Version::LATEST, now()),
-            batch_items: vec![failure(None, ResultReason::InvalidMessage, why)],
+            batch_items: vec![failure(None, reason, why)],
         },
     };
     let version = response.header.version;
     let wrong = |why: String| (ResultReason::GeneralFailure, why);
-    let encoded = response
-        .encode()
-        .map_err(|error| wrong(error.to_string()))
+    let encoded = match over {
+        true => Err(too_large()),
+        false => response.encode().map_err(|error| wrong(error.to_string())),
+    };
+    let encoded = encoded
         .and_then(|tree| ttlv::encode(&tree).map_err(|error| wrong(error.to_string())))
         .and_then(|reply| match reply.len() > most {
             true => Err(too_large()),
@@ -1852,14 +2093,46 @@ fn too_large() -> (ResultReason, String) {
     )
 }
 
-/// Takes `bytes` from the `room` left for the response, before they are
-/// copied into it: a batch may ask for one policy thousands of times.
-fn take(room: &mut usize, bytes: usize) -> Result<(), (ResultReason, String)> {
-    *room = room.checked_sub(bytes).ok_or_else(too_large)?;
-    Ok(())
+fn no_line(cn: Option<&str>) -> String {
+    format!(
+        "the Common Name {:?} of this certificate has no line in the server's assignments: it is given no policy",
+        cn.unwrap_or("")
+    )
 }
 
-type Answered = Result<Vec<kmipkit::ttlv::Ttlv>, (ResultReason, String)>;
+/// Whether so many `bytes` fit in the `room` left for the response, before they
+/// are copied into it: a batch may ask for one policy thousands of times.
+fn fits(room: usize, bytes: usize) -> Result<(), (ResultReason, String)> {
+    match bytes > room {
+        true => Err(too_large()),
+        false => Ok(()),
+    }
+}
+
+/// The bytes of `answer` in the response, or a few less: its *Unique Batch Item
+/// ID*, its message and its payload, and what every answer has.
+fn size(answer: &ResponseBatchItem) -> usize {
+    fn all(items: &[Ttlv]) -> usize {
+        items.iter().map(of).sum()
+    }
+    fn of(item: &Ttlv) -> usize {
+        8 + match &item.value {
+            Value::Structure(items) => all(items),
+            Value::TextString(text)
+            | Value::Identifier(text)
+            | Value::Reference(text)
+            | Value::NameReference(text) => text.len(),
+            Value::ByteString(bytes) | Value::BigInteger(bytes) => bytes.len(),
+            _ => 8,
+        }
+    }
+    // The header of the item, its Operation and its Result Status.
+    40 + all(answer.payload.as_deref().unwrap_or_default())
+        + answer.result_message.as_ref().map_or(0, String::len)
+        + answer.unique_batch_item_id.as_ref().map_or(0, Vec::len)
+}
+
+type Answered = Result<Vec<Ttlv>, (ResultReason, String)>;
 
 /// The payload of the response to one request.
 fn answer(
@@ -1868,7 +2141,7 @@ fn answer(
     version: Version,
     handed: &mut Option<Version>,
     placeholder: &mut Option<String>,
-    room: &mut usize,
+    room: usize,
     assigned: &[String],
 ) -> Answered {
     let fields = item.payload.as_slice();
@@ -1930,7 +2203,7 @@ fn answer(
             let found = locate(state, &request, assigned);
             let located = i32::try_from(found.len()).unwrap_or(i32::MAX);
             let returned: Vec<String> = found.into_iter().skip(offset).take(maximum).collect();
-            take(room, returned.iter().map(String::len).sum())?;
+            fits(room, returned.iter().map(String::len).sum())?;
             // KMIP 2.1 §6.1.28: the ID Placeholder is the identifier
             // returned if one only is; it is emptied otherwise.
             *placeholder = match &returned[..] {
@@ -1953,7 +2226,7 @@ fn answer(
                 placeholder,
                 assigned,
             )?;
-            take(room, published.name.len() + published.id.len())?;
+            fits(room, published.name.len() + published.id.len())?;
             let attributes = published
                 .attributes()
                 .into_iter()
@@ -1991,7 +2264,7 @@ fn answer(
                 placeholder,
                 assigned,
             )?;
-            take(room, published.text.len())?;
+            fits(room, published.text.len())?;
             GetResponse {
                 object_type: ObjectType::OpaqueObject.into(),
                 unique_identifier: published.id.clone().into(),
@@ -2150,6 +2423,9 @@ pub struct Status {
     /// What is wrong now: files left out, assignments not put in force, as
     /// the log said them.
     pub problems: Vec<String>,
+    /// When the server wrote it, in seconds since 1970: every 10 seconds, also
+    /// with nothing new to say. `None` in one of a server before 1.6.0.
+    pub written: Option<i64>,
 }
 
 /// A policy published.
@@ -2174,7 +2450,7 @@ pub struct PolicyStatus {
 pub struct ClientStatus {
     /// The connection's number.
     pub number: u64,
-    /// The subject of its certificate.
+    /// The subject of its certificate, as in [`ClientReport::identity`].
     pub identity: String,
     /// The Common Name of its certificate.
     pub cn: Option<String>,
@@ -2190,7 +2466,8 @@ pub struct ClientStatus {
     pub policies: Vec<(String, PolicyState)>,
 }
 
-/// Where a program stands with a policy it is given.
+/// Where a program stands with a policy it is given. The texts are the program's
+/// own words, as those of an [`Answer`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum PolicyState {
@@ -2228,10 +2505,20 @@ impl PolicyState {
 }
 
 impl Status {
-    /// Whether something needs a person: a problem, a version refused, or
-    /// a program refused.
+    /// For how long the server has not written it, in seconds, if it is so long
+    /// that it does not any more.
+    fn old(&self) -> Option<i64> {
+        self.written
+            .map(|written| now().saturating_sub(written))
+            .filter(|age| *age > OLD)
+    }
+
+    /// Whether something needs a person: a problem, a version refused, a program
+    /// refused, or a status over 60 seconds old ([`written`](Status::written)),
+    /// whose server no longer runs or cannot write it.
     pub fn has_trouble(&self) -> bool {
-        !self.problems.is_empty()
+        self.old().is_some()
+            || !self.problems.is_empty()
             || self.clients.iter().any(|client| {
                 client.line.is_none()
                     || client
@@ -2287,6 +2574,7 @@ impl Status {
             "policies": policies,
             "clients": clients,
             "problems": self.problems,
+            "written": self.written,
         });
         serde_json::to_string_pretty(&status).unwrap_or_default() + "\n"
     }
@@ -2296,7 +2584,10 @@ impl Status {
         let wrong = || "not a status of the central server".to_string();
         let value: serde_json::Value = serde_json::from_str(text).map_err(|_| wrong())?;
         let text_of = |value: &serde_json::Value| value.as_str().map(ToString::to_string);
-        let mut status = Status::default();
+        let mut status = Status {
+            written: value["written"].as_i64(),
+            ..Status::default()
+        };
         for policy in value["policies"].as_array().ok_or_else(wrong)? {
             status.policies.push(PolicyStatus {
                 name: text_of(&policy["name"]).ok_or_else(wrong)?,
@@ -2341,15 +2632,13 @@ impl Status {
 impl std::fmt::Display for Status {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         use checks::shown;
-        let ago = |since: i64| {
-            let seconds = (now() - since).max(0);
-            match seconds {
-                0..60 => format!("{seconds} s"),
-                60..3600 => format!("{} min", seconds / 60),
-                3600..86400 => format!("{} h", seconds / 3600),
-                _ => format!("{} days", seconds / 86400),
-            }
+        let lasted = |seconds: i64| match seconds {
+            ..60 => format!("{seconds} s"),
+            60..3600 => format!("{} min", seconds / 60),
+            3600..86400 => format!("{} h", seconds / 3600),
+            _ => format!("{} days", seconds / 86400),
         };
+        let ago = |since: i64| lasted(now().saturating_sub(since).max(0));
         writeln!(f, "POLICIES")?;
         for policy in &self.policies {
             let state = if policy.deprecated {
@@ -2389,8 +2678,16 @@ impl std::fmt::Display for Status {
             }
             writeln!(f)?;
         }
-        if !self.problems.is_empty() {
+        let old = self.old();
+        if old.is_some() || !self.problems.is_empty() {
             writeln!(f, "\nPROBLEMS")?;
+            if let Some(age) = old {
+                writeln!(
+                    f,
+                    "  the server wrote this {} ago: it does not run, or cannot write its state folder",
+                    lasted(age)
+                )?;
+            }
             for problem in &self.problems {
                 writeln!(f, "  {}", shown(problem))?;
             }
@@ -2477,18 +2774,23 @@ impl State {
             policies: published,
             clients,
             problems: lock(&self.problems).values().cloned().collect(),
+            written: Some(now()),
         }
     }
 
-    /// Writes `status.json` if what it says changed since `last`.
-    fn write_status(&self, last: &mut String) {
-        let text = self.status().to_json();
-        if text == *last {
+    /// Writes `status.json` if what it says changed since `last`, or if that is
+    /// [`WRITTEN_EVERY`] seconds old: who reads it knows that the server runs.
+    fn write_status(&self, last: &mut Status) {
+        let mut status = self.status();
+        let recent = |written: i64| (0..WRITTEN_EVERY).contains(&(now() - written));
+        let written = std::mem::replace(&mut status.written, last.written);
+        if last.written.is_some_and(recent) && status == *last {
             return;
         }
+        status.written = written;
         let path = self.state.join(STATUS_FILE);
-        match admin::write_whole(&path, text.as_bytes()) {
-            Ok(()) => *last = text,
+        match admin::write_whole(&path, status.to_json().as_bytes()) {
+            Ok(()) => *last = status,
             Err(error) => {
                 log::error!(target: LOG_TARGET, "{}: {error}", path.display());
             }
@@ -2500,17 +2802,113 @@ impl State {
 mod tests {
     use super::*;
 
-    /// Every binding reads this text: its names and its words are the format.
     #[test]
-    fn a_machine_is_counted_once_whatever_address_it_uses() {
-        let by = |address: &str| counted_by(address.parse().unwrap());
-        assert_eq!(
-            by("[2001:db8:1:2::1]:1"),
-            by("[2001:db8:1:2:ffff:ffff:ffff:ffff]:2")
+    fn a_client_sends_less_than_the_listener_takes() {
+        let mut listener = Limits::default();
+        let small = received(listener, LARGEST_MESSAGE);
+        assert_eq!((small.size(), small.max_message_items), (65_536, 16_384));
+        // The answer to a check: what the listener says, and what a program set.
+        listener.max_message_size = 1000;
+        listener.max_message_items = 7;
+        let check = received(listener, usize::MAX);
+        assert_eq!((check.size(), check.max_message_items), (1000, 7));
+        assert_eq!(received(listener, LARGEST_MESSAGE).size(), 1000);
+    }
+
+    /// The connection `number` of the client `cn`, which ended at `since`.
+    fn gone(number: u64, cn: &str, listened: bool, since: i64) -> Entry {
+        Entry {
+            report: ClientReport {
+                number,
+                identity: format!("CN={cn}"),
+                address: None,
+                connected: false,
+                listening: false,
+                policies: Some(Vec::new()),
+                deliveries: Vec::new(),
+            },
+            cn: Some(cn.into()),
+            orders: None,
+            listened,
+            since,
+        }
+    }
+
+    #[test]
+    fn the_last_report_of_a_program_outlasts_those_of_another() {
+        // A program that listened for long, and so has the first number.
+        let mut entries = vec![gone(1, "payments", true, 1000)];
+        for number in 2..2000 {
+            // Of those that only read, and of one that listens again and again.
+            entries.push(gone(number, "other", number % 2 == 0, 1000));
+            forget(&mut entries);
+            assert_eq!(entries[0].report.number, 1, "after {number}");
+        }
+        assert_eq!(entries.len(), ENDED_KEPT);
+        assert!(entries[1..].iter().all(|entry| entry.listened));
+
+        // Of the last ones, the one that ended first, whenever it connected.
+        let last = |number| gone(number, &format!("program-{number}"), true, 5000);
+        let mut entries: Vec<Entry> = (1..=ENDED_KEPT as u64 + 1).map(last).collect();
+        entries[7].since = 4000;
+        forget(&mut entries);
+        assert!(entries.iter().all(|entry| entry.report.number != 8));
+        // One that is open is not one that ended.
+        for entry in &mut entries {
+            entry.report.connected = true;
+        }
+        entries.push(last(999));
+        forget(&mut entries);
+        assert_eq!(entries.len(), ENDED_KEPT + 1);
+    }
+
+    #[test]
+    fn a_message_waits_while_those_being_read_are_too_much() {
+        let reading = Arc::new(ReadingNow::default());
+        // One larger than all of the room is read, alone.
+        let large = reading.start(DECODED_AT_ONCE * 4);
+        let (told, read) = mpsc::channel();
+        let other = Arc::clone(&reading);
+        let waits = std::thread::spawn(move || {
+            let _share = other.start(1);
+            told.send(()).unwrap();
+        });
+        let waited = read.recv_timeout(Duration::from_millis(200));
+        waited.expect_err("read beside the large one");
+        drop(large);
+        read.recv_timeout(Duration::from_secs(10)).unwrap();
+        waits.join().unwrap();
+        // Small ones go together, and nothing is left when they end.
+        let shares = [reading.start(1000), reading.start(DECODED_AT_ONCE - 1000)];
+        drop(shares);
+        assert_eq!(*lock(&reading.bytes), 0);
+    }
+
+    #[test]
+    fn the_size_of_an_answer_is_never_said_larger_than_it_is() {
+        let version = Version::V2_1;
+        let payload = DiscoverVersionsResponse {
+            protocol_versions: Version::ALL.map(ProtocolVersion::from).to_vec(),
+            ..Default::default()
+        };
+        let mut answer = ResponseBatchItem::success(
+            Enumerated::from(Operation::DiscoverVersions),
+            payload.encode(version).unwrap(),
         );
-        assert_ne!(by("[2001:db8:1:2::1]:1"), by("[2001:db8:1:3::1]:1"));
-        assert_eq!(by("[::ffff:192.0.2.1]:1"), by("192.0.2.1:2"));
-        assert_ne!(by("192.0.2.1:1"), by("192.0.2.2:1"));
+        answer.unique_batch_item_id = Some(vec![1, 2, 3]);
+        let failed = failure(None, ResultReason::ItemNotFound, "it is not here".into());
+        for (item, least) in [(answer, 150), (failed, 50)] {
+            let said = size(&item);
+            let alone = |items| {
+                let response = ResponseMessage {
+                    header: ResponseHeader::new(version, 0),
+                    batch_items: items,
+                };
+                ttlv::encode(&response.encode().unwrap()).unwrap().len()
+            };
+            let real = alone(vec![item.clone(), item.clone()]) - alone(vec![item]);
+            assert!(said <= real && said >= least, "{said} of {real}");
+        }
     }
 
     #[test]

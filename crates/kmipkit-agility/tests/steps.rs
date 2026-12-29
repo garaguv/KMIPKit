@@ -13,9 +13,9 @@ use kmipkit::spec::{LinkType, Operation, State, Tag};
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, Secret, Version};
 use kmipkit_agility::{
-    Asked, Done, Encrypted, Guard, Inventory, InventoryOptions, KeyError, Mode, Next, Policy,
-    ReencryptOptions, RenewOptions, RotateOptions, SendAnswer, SignWith, SignatureCheck, Step,
-    Steps, StepsError, VerifyOptions, certificates, inventory,
+    Asked, Done, Encrypted, Guard, Inventory, InventoryOptions, KeyError, Mode, Next, OldKey,
+    Policy, ReencryptOptions, RenewOptions, RotateOptions, SendAnswer, SignWith, SignatureCheck,
+    Step, Steps, StepsError, VerifyOptions, certificates, inventory,
 };
 
 const POLICY: &str = "format: 1
@@ -29,6 +29,11 @@ recipes:
     object_type: Key Pair
     attributes: {Cryptographic Algorithm: ECDSA, Cryptographic Length: 256}
 ";
+
+/// For data of the key `old`: what the server of these tests encrypts has no tag.
+fn of(old: &Identifier) -> ReencryptOptions {
+    ReencryptOptions::default().old_key(OldKey::new(old.clone()))
+}
 
 /// A client, its server and a guard, with an Active key `k` of `recipe`.
 fn with_key(recipe: &str, version: Version) -> (Client, Shared, Guard) {
@@ -496,7 +501,7 @@ fn a_migration_its_data_and_two_signatures_are_run_a_request_at_a_time() {
                 recipe: "dek".into(),
                 name: "k".into(),
                 data: encrypted.clone(),
-                options: ReencryptOptions::default().through_the_client(through),
+                options: of(&old.unique_identifier).through_the_client(through),
             });
             assert!(done.encrypted.is_some());
         }
@@ -556,7 +561,7 @@ fn a_batch_refused_is_told_as_the_plaintext_being_needed() {
             recipe: "dek".into(),
             name: "k".into(),
             data: Encrypted::try_from(encrypted).unwrap(),
-            options: ReencryptOptions::default(),
+            options: of(&old),
         },
         usize::MAX,
     );
@@ -578,7 +583,7 @@ fn a_wrong_number_of_answers_is_a_misuse() {
         recipe: "dek".into(),
         name: "k".into(),
         data: Encrypted::try_from(encrypted).unwrap(),
-        options: ReencryptOptions::default(),
+        options: of(&old),
     };
     let mut steps = guard.steps(asked, Version::V2_1);
     let mut next = steps.next(None).unwrap();
@@ -628,11 +633,12 @@ fn a_wrong_number_of_answers_is_a_misuse() {
 fn a_step_does_not_show_its_fields() {
     let (mut client, _, guard) = keys::connected(Version::V2_1);
     keys::active(&mut client, &guard, "dek", "k");
+    let other = keys::active(&mut client, &guard, "dek", "other").unique_identifier;
     let asked = Asked::Reencrypt {
         recipe: "dek".into(),
         name: "k".into(),
-        data: Encrypted::new("other", b"hush".to_vec()),
-        options: ReencryptOptions::default().through_the_client(true),
+        data: Encrypted::new(other.clone(), b"hush".to_vec()),
+        options: of(&other).through_the_client(true),
     };
     let mut steps = guard.steps(asked, Version::V2_1);
     let mut next = steps.next(None).unwrap();

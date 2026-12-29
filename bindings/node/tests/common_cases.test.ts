@@ -84,12 +84,34 @@ test('common_item_equal_to_another', () => {
 });
 
 test('common_item_read_within_limits', () => {
-  for (const [data, maxMessageSize, maxDepth, said] of rows('item_read_within_limits')) {
-    const limits = { maxMessageSize: Number(maxMessageSize), maxDepth: Number(maxDepth) };
+  for (const [data, size, depth, items, said] of rows('item_read_within_limits')) {
+    const limits = {
+      maxMessageSize: Number(size),
+      maxDepth: Number(depth),
+      maxMessageItems: Number(items),
+    };
     const read = () => Item.decode(unhex(data!), k.Encoding.TTLV, undefined, limits);
     if (said === 'read') read();
     else assert.throws(read, new RegExp(said!.replaceAll('_', ' ')));
   }
+});
+
+test('common_item_shown_to_a_person', () => {
+  const lines = rows('item_shown_to_a_person').map(([data]) => unhex(data!));
+  // An Attributes with 50,000 Data and the item of the first line.
+  const inside = Buffer.concat([Buffer.from('4200c20800000000'.repeat(50_000), 'hex'), lines[0]!]);
+  const start = Buffer.from('4201250100000000', 'hex');
+  start.writeUInt32BE(inside.length, 4);
+  const many = Item.decode(Buffer.concat([start, inside]));
+  for (const item of [many, ...lines.map((data) => Item.decode(data))]) {
+    assert.ok(item.describe().includes('hidden'));
+    for (const text of [item.describe(), String(item), inspect(item)]) {
+      assert.ok(!text.includes('s3cr3t'));
+    }
+  }
+  const shown = many.describe().trimEnd().split('\n');
+  const left = 50_002 - (shown.length - 1);
+  assert.equal(shown.at(-1), `... (cut at 1 MiB, ${left} items not shown whole)`);
 });
 
 test('common_item_of_pkcs11_by_its_name', () => {
@@ -244,6 +266,18 @@ test('common_vendor_of_the_program', () => {
     () => k.loadVendorText(wrong),
     (error: Error) => error.message.includes('420001') && error.message.includes('00000002'),
   );
+});
+
+test('common_profile_that_is_refused', () => {
+  for (const [text, shown] of rows('profile_that_is_refused')) {
+    assert.throws(
+      () => k.Profile.loadText(unhex(text!).toString('utf8')),
+      (error) =>
+        error instanceof k.InvalidArgument &&
+        error.message.includes(shown!) &&
+        !['\n', '\x1b', '\u2028'].some((each) => error.message.includes(each)),
+    );
+  }
 });
 
 test('common_request_with_an_empty_identifier', async () => {
@@ -477,6 +511,23 @@ test('common_tls_details_of_one_connection', async () => {
   const client = await Client.over(renewed, Version.V2_1);
   assert.deepEqual([await client.tlsDetails(), await client.tlsDetails()], of);
   await client.close();
+});
+
+test('common_error_with_a_long_identifier', async () => {
+  for (const [length, answer] of rows('error_with_a_long_identifier')) {
+    const whole = 'k'.repeat(Number(length));
+    const transport: k.Transport = { exchange: () => Promise.resolve(unhex(answer!)) };
+    const client = await Client.over(transport, Version.V2_1);
+    await assert.rejects(client.destroy('key'), (error) => {
+      assert.ok(error instanceof k.InvalidResponse);
+      assert.equal(error.values?.answeredIdentifier, whole);
+      assert.ok(error.message.includes('k'.repeat(128)), error.message);
+      assert.ok(!error.message.includes('k'.repeat(129)), error.message);
+      assert.equal(error.message.includes('of 300 characters'), whole.length > 128);
+      return true;
+    });
+    await client.close();
+  }
 });
 
 // Batches.

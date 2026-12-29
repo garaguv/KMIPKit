@@ -18,7 +18,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
@@ -219,7 +218,7 @@ public final class Envelope implements AutoCloseable {
      * the KMS key was revoked or a permission withdrawn.
      */
     public void clearDataKeys() {
-        change(lock.readLock(), (pointer, marshal, error) -> Native.kmip_envelope_clear_data_keys(pointer, error));
+        change((pointer, marshal, error) -> Native.kmip_envelope_clear_data_keys(pointer, error));
     }
 
     /** A time of the settings in milliseconds: zero, which is off, only if it is zero. */
@@ -237,7 +236,12 @@ public final class Envelope implements AutoCloseable {
 
     private Envelope setting(Setting setting) {
         refuseInCall();
-        return change(lock.writeLock(), setting);
+        lock.writeLock().lock();
+        try {
+            return change(setting);
+        } finally {
+            lock.writeLock().unlock();
+        }
     }
 
     /** Fails in a function that a call of this envelope on this thread is calling: it would wait for that call. */
@@ -248,14 +252,19 @@ public final class Envelope implements AutoCloseable {
         }
     }
 
-    private Envelope change(Lock held, Setting setting) {
-        held.lock();
+    /**
+     * One change at a time, and none while the envelope is freed. A setting
+     * has the lock by then: clearing the data keys, which does not take it,
+     * waits for neither the calls running nor what waits for them.
+     */
+    private Envelope change(Setting setting) {
         try (Marshal marshal = new Marshal()) {
             MemorySegment error = marshal.pointer();
-            KmipException.check(setting.apply(handle.get("envelope"), marshal, error), error);
+            synchronized (handle) {
+                KmipException.check(setting.apply(handle.get("envelope"), marshal, error), error);
+            }
             return this;
         } finally {
-            held.unlock();
             Reference.reachabilityFence(this);
         }
     }
@@ -505,7 +514,8 @@ public final class Envelope implements AutoCloseable {
     /**
      * {@link #rewrap(Client, byte[], Id)} of the file {@code source} into the file {@code target},
      * which may be {@code source}: whole or not at all. An error after the
-     * rename says that {@code target} was replaced.
+     * rename says that {@code target} was replaced. A target that is a link to
+     * another file is an error.
      *
      * @param client the client
      * @param source the sealed data
@@ -644,7 +654,9 @@ public final class Envelope implements AutoCloseable {
         refuseInCall();
         lock.writeLock().lock();
         try {
-            handle.close();
+            synchronized (handle) {
+                handle.close();
+            }
         } finally {
             lock.writeLock().unlock();
         }
@@ -685,6 +697,8 @@ public final class Envelope implements AutoCloseable {
                 try {
                     got = streams.in.read(streams.chunk, 0, wanted);
                 } catch (Throwable failure) { // the caller's, thrown again once the call returns
+                    // It may have given a part before it failed.
+                    Arrays.fill(streams.chunk, (byte) 0);
                     streams.failure = failure;
                     return 1;
                 }

@@ -13,6 +13,8 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use certificates::Certificates;
+use kmipkit::blind_index::BlindIndex;
+use kmipkit::envelope::Envelope;
 use kmipkit::logging::{self, LevelFilter};
 use kmipkit::protocol::attributes::RevocationReason;
 use kmipkit::protocol::credential::Credential;
@@ -267,5 +269,39 @@ fn logs_are_off_until_turned_on_and_never_carry_a_secret() {
     let lines = CAPTURE.lines.lock().unwrap().clone();
     assert!(!lines.is_empty());
     assert!(lines.iter().all(|line| line.0 <= Level::Info), "{lines:#?}");
+
+    // The key of a blind index that is of no column is said once for each time
+    // it is opened; one that is of its column is not.
+    CAPTURE.lines.lock().unwrap().clear();
+    server.state.lock().unwrap().authenticates = true;
+    let mut client = Client::builder("localhost")
+        .port(server.port)
+        .tls(certificates.config())
+        .connect()
+        .unwrap();
+    let created = client
+        .create_aes_key(256)
+        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .send()
+        .unwrap();
+    client.activate(&created.unique_identifier).send().unwrap();
+    let envelope = Envelope::new(created.unique_identifier.to_string());
+    let of_any = BlindIndex::new_key(&envelope, &mut client).unwrap();
+    let of_one = BlindIndex::new_key_for(&envelope, &mut client, b"t.c").unwrap();
+    BlindIndex::open(&envelope, &mut client, &of_one, b"t.c").unwrap();
+    let said = || {
+        let lines = CAPTURE.lines.lock().unwrap();
+        lines
+            .iter()
+            .filter(|line| line.0 == Level::Info && line.2.starts_with("conn="))
+            .filter(|line| {
+                line.2
+                    .contains("the sealed key of a blind index is of no column")
+            })
+            .count()
+    };
+    assert_eq!(said(), 0);
+    BlindIndex::open(&envelope, &mut client, &of_any, b"t.c").unwrap();
+    assert_eq!(said(), 1);
     log::set_max_level(LevelFilter::Off);
 }

@@ -1,7 +1,10 @@
 //! The keys of the server and the policies of crypto-agility: checked, signed,
 //! fetched, and followed by the keys. The central server is in `central.rs`.
 
+use std::fs::File;
+use std::io::Read;
 use std::path::Path;
+use std::time::Instant;
 
 use kmipkit::client::Call;
 use kmipkit::codec::Naming;
@@ -12,17 +15,17 @@ use kmipkit::protocol::operations::LocateRequest;
 use kmipkit::spec::{Enumeration, LinkType, ObjectType, State, Tag};
 use kmipkit::{Client, Error, Version};
 use kmipkit_agility::{
-    Capability, Guard, Inventory, InventoryKey, InventoryOptions, KeyError, KeySignature,
-    MIGRATING_SUFFIX, MadeUnder, Mode, POLICY_DATA_TYPE, PUBLIC_SUFFIX, Policy, PolicyError,
-    Recipe, RotateOptions, RotationProblemKind, RulesToday, SignWith, SignatureCheck, SigningKey,
-    TrustedKey, VerifyOptions, certificates,
+    Capability, Guard, Inventory, InventoryKey, KeyError, KeySignature, MIGRATING_SUFFIX,
+    MadeUnder, Mode, POLICY_DATA_TYPE, PUBLIC_SUFFIX, Policy, PolicyError, Recipe, RotateOptions,
+    RotationProblemKind, RulesToday, SignWith, SignatureCheck, SigningKey, TrustedKey,
+    VerifyOptions, certificates,
 };
 use serde_json::{Value, json};
 
-use super::{DRY_RUN, YES, fill, from_hex, hex, line};
+use super::{DRY_RUN, TIME_LIMIT, YES, fill, from_hex, hex, in_time, line, listing, until};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag, many};
-use crate::connection::guard;
-use crate::{Done, FAILED, FINDINGS, Failure, OK, findings, items};
+use crate::connection::{guard, policy, trusted};
+use crate::{Done, FAILED, FINDINGS, Failure, OK, findings, items, one_line};
 
 const FORMAT: Flag = flag(
     "format",
@@ -44,12 +47,6 @@ pub const SIGN_WITH: Flag = flag(
     "sign-with",
     "FILE",
     "The private key that signs, in PEM and not encrypted; - is the standard input.",
-);
-/// `--trusted`, also of the central server.
-pub const TRUSTED: Flag = many(
-    "trusted",
-    "FILE",
-    "A public key in PEM: only policies signed by it are good, or by another of these.",
 );
 const SIGNED: Flag = flag(
     "out",
@@ -81,6 +78,16 @@ const WITH: Flag = many(
     "RECIPE=NAME",
     "The key in use with that name, of that recipe. Given twice, for two kinds of keys.",
 );
+const SIGNED_BY: Flag = many(
+    "signed-by",
+    "ID",
+    "A public key that may have signed, given once for each: policy sign-dual says both. A signature of any other does not count.",
+);
+const ANY_KEY: Flag = flag(
+    "any-key",
+    "",
+    "In place of --signed-by: the keys that SIGNATURES names, whoever wrote it. It says that they signed, and not whose they are.",
+);
 const ONE_IS_ENOUGH: Flag = flag(
     "one-is-enough",
     "",
@@ -97,7 +104,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "inventory",
         "",
-        &[FORMAT, CERTIFICATES],
+        &[FORMAT, CERTIFICATES, TIME_LIMIT],
         "Every key of the server, without any policy: its type, algorithm, length, state and names, and whether it resists a quantum computer. As a CBOM, with its certificates too.",
         "kmipkit inventory --format cbom --certificates > cbom.json",
         Run::Client(without_policies),
@@ -121,7 +128,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy verify",
         "PATH",
-        &[TRUSTED],
+        &[],
         "Whether a policy, or each one of a folder, is signed by a key you trust, and has not changed since.",
         "kmipkit policy verify policies/ --trusted signing.pub",
         Run::Offline(verify),
@@ -129,7 +136,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy fetch",
         "[NAME...]",
-        &[TRUSTED, FETCHED],
+        &[FETCHED, TIME_LIMIT],
         "Reads the policies with these names from the server, and checks them. Without names, those that a central server gives you.",
         "kmipkit policy fetch payments --trusted signing.pub --out policies",
         Run::Client(fetch),
@@ -145,7 +152,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy inventory",
         "PATH",
-        &[FORMAT, CERTIFICATES],
+        &[FORMAT, CERTIFICATES, TIME_LIMIT],
         "Every key of the server against the policies: under which it was made, whether they allow it today, whether it is due to rotate.",
         "kmipkit policy inventory policies/ --json",
         Run::Client(with_policies),
@@ -153,7 +160,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy rotate",
         "PATH",
-        &[DRY_RUN, YES],
+        &[DRY_RUN, YES, TIME_LIMIT],
         "Rotates every key whose recipe says it is due. Says which first, and asks.",
         "kmipkit policy rotate policies/ --dry-run",
         Run::Client(rotate_due),
@@ -161,7 +168,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy migrate",
         "PATH",
-        &[KEY_NAME, RECIPE, YES, DRY_RUN],
+        &[KEY_NAME, RECIPE, YES, DRY_RUN, TIME_LIMIT],
         "Replaces with a new key every key that is not what its recipe says now: another algorithm, length or usage. It asks first. The old keys stay, for their data.",
         "kmipkit policy migrate policies/ --dry-run",
         Run::Client(migrate),
@@ -177,9 +184,9 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy verify-dual",
         "PATH FILE|- SIGNATURES",
-        &[ONE_IS_ENOUGH, WITHOUT_PRIVATE_KEY],
+        &[SIGNED_BY, ANY_KEY, ONE_IS_ENOUGH, WITHOUT_PRIVATE_KEY],
         "Whether both signatures of a policy sign-dual are good, of keys that the policies allow today.",
-        "kmipkit policy verify-dual policies/ contract.pdf contract.sig",
+        "kmipkit policy verify-dual policies/ contract.pdf contract.sig --signed-by 51e2 --signed-by a7d0",
         Run::Client(verify_dual),
     ),
 ];
@@ -187,25 +194,23 @@ pub const COMMANDS: &[Command] = &[
 fn validate(args: &Args) -> Result<Done, Failure> {
     let path = args.operand()?;
     let folder = Path::new(path);
+    let trusted = trusted(args)?;
     let problems: Vec<Value> = if folder.join(kmipkit_agility::CLIENTS_FILE).exists() {
         // The folder of a central server: the crate checks it whole.
-        kmipkit_agility::validate(path, None, &[], None)
+        kmipkit_agility::validate(path, None, &trusted, None)
             .into_iter()
             .map(|text| json!({"file": null, "line": null, "column": null, "message": text}))
             .collect()
     } else {
         let mut problems = Vec::new();
         for file in files(path)? {
-            problems.extend(problem_of(&file)?);
+            problems.extend(problem_of(&file, &trusted)?);
         }
         problems
     };
     let mut text = String::new();
     for problem in &problems {
-        text.push_str(&format!(
-            "{}\n",
-            problem["message"].as_str().unwrap_or_default()
-        ));
+        text.push_str(&(one_line(problem["message"].as_str().unwrap_or_default()) + "\n"));
     }
     let valid = problems.is_empty();
     if valid {
@@ -239,8 +244,8 @@ pub fn files(path: &str) -> Result<Vec<String>, Failure> {
 }
 
 /// The problem of one policy file, if it has one.
-fn problem_of(path: &str) -> Result<Option<Value>, Failure> {
-    match Policy::from_file(path) {
+fn problem_of(path: &str, trusted: &[TrustedKey]) -> Result<Option<Value>, Failure> {
+    match policy(path, trusted) {
         Ok(_) => Ok(None),
         Err(kmipkit_agility::PolicyError::Invalid(problem)) => Ok(Some(json!({
             "file": path,
@@ -264,13 +269,12 @@ fn check(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
     let mut cannot = false;
     for policy in guard.policies() {
         let report = policy.check(client)?;
-        text.push_str(&format!("policy {} {}:\n", policy.name(), policy.version()));
+        let who = format!("policy {} {}:", policy.name(), policy.version());
+        text.push_str(&(one_line(&who) + "\n"));
         for recipe in &report.recipes {
             cannot |= recipe.can != Capability::Yes;
-            text.push_str(&format!(
-                "  {}: {} ({})\n",
-                recipe.recipe, recipe.can, recipe.why
-            ));
+            let line = format!("{}: {} ({})", recipe.recipe, recipe.can, recipe.why);
+            text.push_str(&format!("  {}\n", one_line(&line)));
         }
         let mut value: Value = serde_json::from_str(&report.to_json()).expect("the crate's JSON");
         value["policy"] = json!(policy.name());
@@ -352,7 +356,7 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
                 .into(),
         ));
     }
-    let options = InventoryOptions::default();
+    let options = listing(args)?;
     let inventory = match guard {
         Some(guard) => guard.inventory(client, options)?,
         None => kmipkit_agility::inventory(client, options)?,
@@ -395,7 +399,7 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
     for key in &keys {
         if guard.is_none() {
             let why = key["error"].as_str();
-            let why = why.map(|why| format!("  not read: {}", why.replace('\n', "\\n")));
+            let why = why.map(|why| format!("  not read: {}", one_line(why)));
             text.push_str(&format!(
                 "{}  quantum-safe: {}{}\n",
                 line(key).trim_end(),
@@ -427,7 +431,7 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
                 .unwrap_or_default(),
             yes_no(&key["due"]),
         );
-        text.push_str(&(one.replace('\n', "\\n") + "\n"));
+        text.push_str(&(one_line(&one) + "\n"));
     }
     if !inventory.complete {
         text.push_str(&format!("{NOT_COMPLETE}\n"));
@@ -441,7 +445,7 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
 
 fn rotate_due(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let guard = policies(args)?;
-    let (keys, _) = listed(&guard.inventory(client, InventoryOptions::default())?);
+    let (keys, _) = listed(&guard.inventory(client, listing(args)?)?);
     let due: Vec<(String, String, String)> = keys
         .iter()
         .filter(|key| key["due"] == json!(true))
@@ -461,10 +465,10 @@ fn rotate_due(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Don
         .collect();
     let mut text: String = due
         .iter()
-        .map(|(id, name, recipe)| format!("due: {name} ({id}), recipe {recipe}\n"))
+        .map(|(id, name, recipe)| one_line(&format!("due: {name} ({id}), recipe {recipe}")) + "\n")
         .collect();
     for id in &unnamed {
-        text.push_str(&format!("due, not rotated: {id} has no Name\n"));
+        text.push_str(&format!("due, not rotated: {} has no Name\n", one_line(id)));
     }
     let code = |failed: bool| {
         if failed || !unnamed.is_empty() {
@@ -497,18 +501,17 @@ fn rotate_due(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Don
         match guard.rotate(client, recipe, name, RotateOptions::default()) {
             Ok(done) => {
                 let problems: Vec<String> = done.problems.iter().map(ToString::to_string).collect();
-                text.push_str(&format!(
-                    "rotated {name}: {id} -> {}\n",
-                    done.created.unique_identifier
-                ));
+                let new = &done.created.unique_identifier;
+                text.push_str(&one_line(&format!("rotated {name}: {id} -> {new}")));
+                text.push('\n');
                 for problem in &problems {
-                    text.push_str(&format!("  problem: {problem}\n"));
+                    text.push_str(&format!("  problem: {}\n", one_line(problem)));
                 }
                 rotated.push(json!({"name": name, "replaced": id, "id": done.created.unique_identifier.to_string(), "problems": problems}));
             }
             Err(error) => {
                 failed = true;
-                text.push_str(&format!("not rotated {name}: {error}\n"));
+                text.push_str(&(one_line(&format!("not rotated {name}: {error}")) + "\n"));
                 rotated.push(json!({"name": name, "replaced": id, "error": error.to_string()}));
             }
         }
@@ -526,18 +529,21 @@ fn failed(what: &str, why: impl ToString) -> Failure {
     Failure::Other(format!("{what}: {}", why.to_string()), None)
 }
 
-/// The text of a file, or of the standard input if it is `-`.
+/// The text of the policy of a file, or of the standard input if it is `-`.
 pub fn text_of(path: &str) -> Result<String, Failure> {
-    let text = std::str::from_utf8(&items::bytes(path)?).map(str::to_string);
-    text.map_err(|error| failed(path, error))
-}
-
-/// The keys of `--trusted`.
-pub fn trusted(args: &Args) -> Result<Vec<TrustedKey>, Failure> {
-    let paths = args.every(TRUSTED.name);
-    paths
-        .map(|path| TrustedKey::from_pem(&items::bytes(path)?).map_err(|why| failed(path, why)))
-        .collect()
+    // More than a policy may have, so that a longer one is said to be so.
+    const MOST: u64 = 1 << 20;
+    let mut bytes = Vec::new();
+    let read = match path {
+        "-" => std::io::stdin().lock().take(MOST).read_to_end(&mut bytes),
+        path => File::open(path).and_then(|file| file.take(MOST).read_to_end(&mut bytes)),
+    };
+    read.map_err(|error| failed(path, error))?;
+    // A character may be cut where the reading ends.
+    if bytes.len() as u64 == MOST {
+        return Ok(String::from_utf8_lossy(&bytes).into_owned());
+    }
+    String::from_utf8(bytes).map_err(|error| failed(path, error))
 }
 
 /// The key of `--sign-with`, if it is given.
@@ -548,8 +554,8 @@ pub fn signing_key(args: &Args) -> Result<Option<SigningKey>, Failure> {
 }
 
 /// A new file, for what is not a secret: whoever may read its folder reads it.
-fn new_file(path: &str) -> Result<std::fs::File, Failure> {
-    std::fs::File::create_new(path).map_err(|error| {
+fn new_file(path: &str) -> Result<File, Failure> {
+    File::create_new(path).map_err(|error| {
         let hint = "--out names a file that does not exist yet";
         Failure::Other(format!("{path}: {error}"), Some(hint.into()))
     })
@@ -575,12 +581,12 @@ fn sign(args: &Args) -> Result<Done, Failure> {
     fill(new_file(out)?, out, signed.as_bytes())?;
     Ok(Done::ok(
         json!({"policy": policy.name(), "version": policy.version(), "serial": policy.serial(), "file": out}),
-        format!(
-            "{out}: policy {} {}, serial {}, signed\n",
+        one_line(&format!(
+            "{out}: policy {} {}, serial {}, signed",
             policy.name(),
             policy.version(),
             policy.serial()
-        ),
+        )) + "\n",
     ))
 }
 
@@ -595,7 +601,7 @@ fn read(text: &str, keys: &[TrustedKey]) -> Result<Policy, PolicyError> {
 
 fn verify(args: &Args) -> Result<Done, Failure> {
     let path = args.operand()?;
-    args.needed(TRUSTED.name)?;
+    args.needed("trusted")?;
     let keys = trusted(args)?;
     let mut files = files(path)?;
     // Who has which policy, which a central server does not ask to be signed.
@@ -609,15 +615,16 @@ fn verify(args: &Args) -> Result<Done, Failure> {
     for file in files {
         let read = read(&text_of(&file)?, &keys);
         all &= read.is_ok();
-        text.push_str(&match &read {
+        let line = match &read {
             Ok(policy) => format!(
-                "{file}: signed: policy {} {}, serial {}\n",
+                "{file}: signed: policy {} {}, serial {}",
                 policy.name(),
                 policy.version(),
                 policy.serial()
             ),
-            Err(why) => format!("{file}: {why}\n"),
-        });
+            Err(why) => format!("{file}: {why}"),
+        };
+        text.push_str(&(one_line(&line) + "\n"));
         let policy = read.as_ref().ok();
         policies.push(json!({"file": file, "policy": policy.map(Policy::name),
             "version": policy.map(Policy::version), "serial": policy.map(Policy::serial),
@@ -657,8 +664,13 @@ fn file_name(name: &str) -> String {
     each.collect::<String>() + ".yaml"
 }
 
+/// The most objects that `policy fetch` reads, and the most bytes of all the
+/// policies together: those of a source of policies in the library.
+const MOST_POLICIES: usize = 1024;
+const MOST_BYTES: usize = 16 << 20;
+
 fn fetch(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
-    let keys = trusted(args)?;
+    let (keys, until) = (trusted(args)?, until(args)?);
     let mut ids = Vec::new();
     for name in &args.operands {
         match &opaque(client.locate().name(name))?[..] {
@@ -675,17 +687,36 @@ fn fetch(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
     if args.operands.is_empty() {
         ids.extend(opaque(client.locate())?.into_iter().map(|id| (None, id)));
     }
+    // As many as a program takes of a central server.
+    if ids.len() > MOST_POLICIES {
+        return Err(Failure::Other(
+            format!(
+                "{} objects to read, and at most {MOST_POLICIES} are",
+                ids.len()
+            ),
+            Some("name the policies: kmipkit policy fetch NAME...".into()),
+        ));
+    }
     let (mut texts, mut policies, mut text) = (Vec::new(), Vec::new(), String::new());
-    let (mut all, mut others) = (true, 0);
+    let (mut all, mut others, mut bytes) = (true, 0, 0);
     for (name, id) in ids {
+        in_time(until)?;
         let ManagedObject::OpaqueObject(object) = client.get(&id).send()?.object else {
-            return Err(failed(&id.to_string(), "it is not an Opaque Object"));
+            return Err(failed(
+                &one_line(&id.to_string()),
+                "it is not an Opaque Object",
+            ));
         };
         // Without a name to ask for it, one that does not say it is a policy may
         // be anything, a secret too, and an error would show a piece of it.
         if name.is_none() && object.opaque_data_type != POLICY_DATA_TYPE {
             others += 1;
             continue;
+        }
+        bytes += object.opaque_data_value.len();
+        if bytes > MOST_BYTES {
+            let why = format!("the policies have over {MOST_BYTES} bytes together");
+            return Err(Failure::Other(why, None));
         }
         let given = String::from_utf8(object.opaque_data_value.to_vec());
         let checked = given.map_err(|why| why.to_string()).and_then(|given| {
@@ -701,8 +732,8 @@ fn fetch(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
         let who = name.map_or_else(|| id.to_string(), Clone::clone);
         let (policy, problem) = match checked {
             Ok((policy, given)) => {
-                text.push_str(&format!(
-                    "{} {}  serial {}{}\n",
+                let line = format!(
+                    "{} {}  serial {}{}",
                     policy.name(),
                     policy.version(),
                     policy.serial(),
@@ -711,13 +742,14 @@ fn fetch(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
                     } else {
                         ""
                     }
-                ));
+                );
+                text.push_str(&(one_line(&line) + "\n"));
                 texts.push((file_name(policy.name()), given));
                 (Some(policy), None)
             }
             Err(why) => {
                 all = false;
-                text.push_str(&format!("{who}: {}\n", why.replace('\n', "\\n")));
+                text.push_str(&(one_line(&format!("{who}: {why}")) + "\n"));
                 (None, Some(why))
             }
         };
@@ -829,6 +861,7 @@ fn to_migrate(
     guard: &Guard,
     keys: &[InventoryKey],
     only: Option<(&str, &str)>,
+    until: Instant,
 ) -> Result<Vec<ToMigrate>, Failure> {
     let policies = guard.policies();
     let of = |name: &str| policies.iter().find_map(|policy| policy.recipe(name));
@@ -863,6 +896,7 @@ fn to_migrate(
                 }
                 (Some(State::Active), None) => {
                     there = true;
+                    in_time(until)?;
                     differs(client, key, recipe)?
                 }
                 _ => None,
@@ -888,9 +922,10 @@ fn migrate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, 
         (None, None) => None,
         _ => return Err(Failure::Usage("--name and --recipe go together".into())),
     };
-    let inventory = guard.inventory(client, InventoryOptions::default())?;
-    let found = to_migrate(client, &guard, &inventory.keys, only)?;
-    let one_line = |text: String| text.replace('\n', "\\n") + "\n";
+    let until = until(args)?;
+    let inventory = guard.inventory(client, listing(args)?)?;
+    let found = to_migrate(client, &guard, &inventory.keys, only, until)?;
+    let one_line = |text: String| one_line(&text) + "\n";
     let mut text: String = found
         .iter()
         .map(|(id, name, recipe, why)| {
@@ -994,10 +1029,8 @@ fn sign_dual(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done
         .iter()
         .zip(&keys)
         .map(|(signed, key)| {
-            format!(
-                "signed with {}, public key {}\n",
-                key.name, signed.public_key
-            )
+            let line = format!("signed with {}, public key {}", key.name, signed.public_key);
+            one_line(&line) + "\n"
         })
         .collect();
     text.push_str(&format!("{out}: both signatures\n"));
@@ -1071,18 +1104,35 @@ fn verify_dual(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Do
             "the data and the signatures cannot both be the standard input".into(),
         ));
     }
+    // The file is not asked whose signatures are to be trusted.
+    let by: Vec<&str> = args.every(SIGNED_BY.name).collect();
+    if by.is_empty() != args.on(ANY_KEY.name) {
+        return Err(Failure::Usage(
+            "policy verify-dual needs --signed-by ID, the public key of each signature, or --any-key, to take those that the file names"
+                .into(),
+        ));
+    }
     let guard = guard(args, path)?;
     let signatures = signatures(signed)?;
+    let stranger = signatures
+        .iter()
+        .map(|one| one.public_key.to_string())
+        .find(|id| !by.is_empty() && !by.contains(&id.as_str()));
     let options = VerifyOptions::default()
         .one_is_enough(args.on(ONE_IS_ENOUGH.name))
         .without_private_key(args.on(WITHOUT_PRIVATE_KEY.name));
-    let found = guard.verify_dual(client, &items::bytes(file)?, &signatures, options);
-    let (checks, message) = match found {
-        Ok(checks) => (Some(checks), None),
-        Err(KeyError::NotVerified {
-            message, checks, ..
-        }) => (checks, Some(message)),
-        Err(error) => return Err(Failure::Kmip(error.into())),
+    let (checks, message) = match stranger {
+        Some(id) => (
+            None,
+            Some(format!("{id} is none of the keys of --signed-by")),
+        ),
+        None => match guard.verify_dual(client, &items::bytes(file)?, &signatures, options) {
+            Ok(checks) => (Some(checks), None),
+            Err(KeyError::NotVerified {
+                message, checks, ..
+            }) => (checks, Some(message)),
+            Err(error) => return Err(Failure::Kmip(error.into())),
+        },
     };
     let verified = message.is_none();
     let mut text = String::new();
@@ -1101,7 +1151,7 @@ fn verify_dual(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Do
         });
         if let Some(check) = check {
             let said = format!("{}: {check}", signature.public_key);
-            text.push_str(&(said.replace('\n', "\\n") + "\n"));
+            text.push_str(&(one_line(&said) + "\n"));
         }
         listed.push(
             json!({"public_key": signature.public_key.to_string(), "check": word, "why": why}),
@@ -1110,7 +1160,7 @@ fn verify_dual(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Do
     text.push_str(&match (&message, &checks) {
         (None, _) => "verified\n".to_string(),
         (Some(_), Some(_)) => "not verified\n".to_string(),
-        (Some(why), None) => format!("not verified: {why}\n"),
+        (Some(why), None) => format!("not verified: {}\n", one_line(why)),
     });
     Ok(Done {
         json: json!({"verified": verified, "message": message, "signatures": listed}),

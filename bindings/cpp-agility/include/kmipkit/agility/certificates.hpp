@@ -125,14 +125,16 @@ struct RenewOptions {
 /// (`InventoryCertificate::expiring`). It only reads: a *Locate* for each page of `page_size`
 /// certificates (0 for 500), then two requests for each one, whose dates are read from the
 /// certificate itself. It fails only if they cannot be listed: one that cannot be read has its
-/// `error`, and no `expiring`, of which a program that warns has to warn too.
+/// `error`, and no `expiring`, of which a program that warns has to warn too. `time_limit` is as in
+/// `inventory` (from 1.6.0 on).
 [[nodiscard]] CertificateInventory certificates(
-    Client& client, std::chrono::seconds within, std::uint32_t page_size = 0);
+    Client& client, std::chrono::seconds within, std::uint32_t page_size = 0,
+    std::chrono::milliseconds time_limit = {});
 
 /// `certificates` over the connections of `pool`, without blocking a thread. From 1.4.0 on.
 [[nodiscard]] std::future<CertificateInventory> certificates_async(
     AsyncPool& pool, std::chrono::seconds within, std::uint32_t page_size = 0,
-    std::stop_token stop = {});
+    std::stop_token stop = {}, std::chrono::milliseconds time_limit = {});
 
 /// Renews a certificate: the server issues another for the same subject, by *Re-certify* or, for
 /// another key, by *Certify*, and its names move to it. The old one is neither revoked nor

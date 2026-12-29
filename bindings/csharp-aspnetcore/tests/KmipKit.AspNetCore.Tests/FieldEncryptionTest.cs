@@ -212,7 +212,8 @@ public sealed class FieldEncryptionTest
         {
             account.Property(each => each.Iban).IsEncryptedWithKmip(envelope, pool, "accounts.iban");
             account.Property(each => each.IbanSearch).IsFingerprintedWithKmip(envelope, pool, keys.First, "accounts.iban");
-            account.Property(each => each.IbanSearch2).IsFingerprintedWithKmip(envelope, pool, keys.Second, "accounts.iban");
+            account.Property(each => each.IbanSearch2)
+                .IsFingerprintedWithKmip(envelope, pool, keys.Second, "accounts.iban", bound: true);
             account.HasIndex(each => each.IbanSearch).IsUnique();
             account.Property(each => each.Document).IsEncryptedWithKmip(envelope, pool, "accounts.document");
             account.Property(each => each.DocumentSearch)
@@ -233,7 +234,8 @@ public sealed class FieldEncryptionTest
             {
                 Envelope envelope = provider.GetRequiredService<Envelope>();
                 using Client client = provider.GetRequiredService<Pool>().Get();
-                return new IndexKeys(BlindIndex.NewKey(envelope, client), BlindIndex.NewKey(envelope, client));
+                return new IndexKeys(
+                    BlindIndex.NewKey(envelope, client), BlindIndex.NewKey(envelope, client, "accounts.iban"u8));
             }));
         T In<T>(Func<Bank, T> work)
         {
@@ -307,6 +309,49 @@ public sealed class FieldEncryptionTest
         });
         Assert.Equal(1, In(bank => bank.Accounts.Single(each => each.IbanSearch2 == iban)).Id);
         Assert.NotEqual(Column("IbanSearch")[0], Column("IbanSearch2")[0]);
+    }
+
+    private sealed class Clerk(DbContextOptions<Clerk> options, Envelope envelope, Pool pool, IndexKeys keys, bool text)
+        : DbContext(options)
+    {
+        // A model for each `text`, and not the first one for both.
+        protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder.Entity<Account>(account =>
+        {
+            account.Ignore(each => each.IbanSearch2);
+            account.Property(each => each.Iban).IsEncryptedWithKmip(envelope, pool, "accounts.iban");
+            account.Property(each => each.Document).IsEncryptedWithKmip(envelope, pool, "accounts.document");
+            // The key of another column, and one of no column.
+            account.Property(each => each.IbanSearch)
+                .IsFingerprintedWithKmip(envelope, pool, text ? keys.Second : keys.First, "accounts.other");
+            account.Property(each => each.DocumentSearch)
+                .IsFingerprintedWithKmip(envelope, pool, keys.First, "accounts.document", bound: true);
+        });
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AKeyThatIsNotOfTheColumnMakesNoFingerprint(bool text)
+    {
+        using IHost host = AspNetCoreTest.Host(new() { ["KmipKit:Envelope:Key"] = AspNetCoreTest.AesKey() }, _ => { });
+        Envelope envelope = host.Services.GetRequiredService<Envelope>();
+        Pool pool = host.Services.GetRequiredService<Pool>();
+        IndexKeys keys;
+        using (Client client = pool.Get())
+        {
+            keys = new IndexKeys(
+                BlindIndex.NewKey(envelope, client), BlindIndex.NewKey(envelope, client, "accounts.iban"u8));
+        }
+        using var connection = new SqliteConnection("Data Source=:memory:");
+        connection.Open();
+        using ServiceProvider apart = new ServiceCollection().AddEntityFrameworkSqlite().BuildServiceProvider();
+        using var clerk = new Clerk(
+            new DbContextOptionsBuilder<Clerk>().UseSqlite(connection).UseInternalServiceProvider(apart).Options,
+            envelope, pool, keys, text);
+        clerk.Database.EnsureCreated();
+        clerk.Add(text ? new Account { Id = 1, Iban = "a" } : new Account { Id = 1, Document = [1] });
+        Exception refused = Assert.ThrowsAny<Exception>(() => clerk.SaveChanges()).GetBaseException();
+        Assert.Equal(ErrorKind.Integrity, Assert.IsAssignableFrom<KmipException>(refused).Kind);
     }
 
     private sealed class Wrong

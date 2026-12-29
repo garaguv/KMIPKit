@@ -14,7 +14,11 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"testing"
+	"time"
+
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
@@ -110,6 +114,13 @@ func TestEveryPage(t *testing.T) {
 	if _, err := everyPage(func(int) (*kmipkit.LocateResponse, error) { return many, nil }); err == nil {
 		t.Fatal("more than the most")
 	}
+	// Few, and too long together.
+	if _, err := everyPage(func(received int) (*kmipkit.LocateResponse, error) {
+		id := kmipkit.TextID(fmt.Sprint(received) + strings.Repeat("a", mostBytes/3))
+		return &kmipkit.LocateResponse{UniqueIdentifiers: []kmipkit.ID{id}}, nil
+	}); err == nil {
+		t.Fatal("longer than the most")
+	}
 	// The same page again, of a server that does not look at Offset Items: they
 	// are all, unless it says that it has more.
 	same := &kmipkit.LocateResponse{UniqueIdentifiers: []kmipkit.ID{kmipkit.TextID("a"), kmipkit.TextID("b")}}
@@ -133,6 +144,44 @@ func TestEveryPage(t *testing.T) {
 	if err == nil {
 		t.Fatalf("%v, and the server said it has four", ids)
 	}
+}
+
+// An identifier that the server made to pass for the text around it is quoted.
+func TestAnIdentifierIsNotTheTextAroundIt(t *testing.T) {
+	for id, wanted := range map[string]string{
+		"4a5f-77":                 "4a5f-77",
+		"":                        `""`,
+		"1 is kept. The object 2": `"1 is kept. The object 2"`,
+		"1\n\x1b[2J\u2028\u202e":  `"1\n\x1b[2J\u2028\u202e"`,
+		`"1"`:                     `"\"1\""`,
+	} {
+		if got := shown(id); got != wanted {
+			t.Errorf("%q is shown as %s, not %s", id, got, wanted)
+		}
+	}
+	var diagnostics diag.Diagnostics
+	warnRevoked("1\nno", &facts{state: kmipkit.StateDeactivated}, &diagnostics)
+	warnUnread("1\nno", &facts{stateUnread: true}, &diagnostics)
+	for _, each := range diagnostics {
+		if strings.Contains(each.Summary(), "\n") {
+			t.Error(each.Summary())
+		}
+	}
+	if len(diagnostics) != 2 {
+		t.Fatal(diagnostics)
+	}
+}
+
+// The search of a name ends, however many identifiers there are to ask about.
+func TestTheSearchOfANameEnds(t *testing.T) {
+	kms := startFake(t)
+	c := kms.core(t, kms.tls)
+	defer c.destroy(symmetric, c.make(symmetric, aes("long-search")))
+	before := longest
+	longest = time.Nanosecond
+	defer func() { longest = before }()
+	_, refused := c.data(values{"name": "long-search"})
+	says(t, refused, "took more than 1ns")
 }
 
 // stored is how many objects the server over TLS has.

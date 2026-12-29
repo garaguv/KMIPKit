@@ -1,0 +1,8 @@
+format: 1
+product: Acme KMS
+"x\nvendor.yaml: valid": 1
+tags:
+  rows:
+    - { value: "54A001", name: "A\nB", type: Integer }
+#! 3:1 x\nvendor.yaml: valid: the format has no such key
+#! 6:32 tags[0].name: a text of one line

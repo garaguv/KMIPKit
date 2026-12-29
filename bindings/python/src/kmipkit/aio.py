@@ -45,6 +45,7 @@ from .client import (
     _agreed,
     _Changeable,
     _request_hook_function,
+    _that_answers,
     _trace_function,
     fail_reply,
     options_to_c,
@@ -450,6 +451,10 @@ class AsyncTransport(Protocol):
         text is the reason. One runs at a time. One that runs out of time (120
         seconds, or the `exchange_timeout_ms` of its `Call`) is cancelled.
 
+        The library sees the size of the response when it is whole. A transport
+        that reads it from a stream takes how much to read from
+        `kmipkit.message_length`, which refuses one that is too large.
+
         `request` is an immutable `bytes` with the whole message, key
         material included: neither the package nor the transport can erase
         it, and it stays in memory until it is collected. So does what this
@@ -660,7 +665,7 @@ class AsyncPool(_Changeable, AsyncOperations):
                 traced = _Given(_Function(options.trace, _trace_caller))
                 hooked = _Given(_Function(options.request_hook, _hook_caller))
                 c.trace = traced.function
-                c.request_hook = hooked.function
+                c.request_hook, c.request_hook_user = _that_answers(hooked.function)
                 count = number(size, c_size_t, "size")
                 status = _lib().kmip_async_pool_new(byref(c), count, byref(handle), byref(error))
             finally:
@@ -906,7 +911,7 @@ class AsyncPool(_Changeable, AsyncOperations):
             try:
                 with self._life.call() as handle:
                     status = _lib().kmip_async_pool_set_request_hook(
-                        handle, hooked.function, None, byref(error)
+                        handle, *_that_answers(hooked.function), byref(error)
                     )
                 check(status, error)
             except (KmipError, ValueError, RuntimeError):

@@ -56,11 +56,8 @@ let all = client.get_attributes(&key).send()?.attributes;
 for attribute in &all {
     match attribute {
         Attribute::Name(name) => println!("name: {}", name.value),
-        Attribute::Vendor(vendor) => println!(
-            "{} / {}: {:?}",
-            vendor.vendor_identification, vendor.attribute_name, vendor.attribute_value,
-        ),
-        // Any other attribute, with its name and its value.
+        // Any other, one of a vendor too, with its name and its value: of
+        // bytes, which may be a key, only how many.
         other => println!("{other:?}"),
     }
 }

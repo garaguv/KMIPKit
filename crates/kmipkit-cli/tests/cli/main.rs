@@ -36,6 +36,7 @@ use std::process::{Command, Stdio};
 
 use kmipkit::Version;
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
+use kmipkit::protocol::credential::Credential;
 use kmipkit::spec::{Operation, RecommendedCurve, Tag};
 use serde_json::Value;
 
@@ -180,6 +181,15 @@ impl Lab {
         ];
         all.extend_from_slice(args);
         self.given(&all, &[], input)
+    }
+
+    /// A client of the library of this lab's server.
+    fn client(&self) -> kmipkit::Client {
+        let tls = kmipkit::transport::tls::TlsConfig::new()
+            .ca_file(self.path("ca.pem"))
+            .identity_files(self.path("client.pem"), self.path("client.key"));
+        let client = kmipkit::Client::builder("localhost").port(self.server.port);
+        client.tls(tls).connect().unwrap()
     }
 
     fn ok(&self, args: &[&str]) -> Value {
@@ -738,10 +748,20 @@ fn envelope_of_files() {
     assert_eq!(std::fs::read(&sealed).unwrap()[5], 1);
     let inspected = lab.bare(&["inspect", &second, "--json"], &[]);
     assert_eq!(inspected.json()["plaintext_size"], 20);
-    let shown = lab.run(&["decrypt", &second, "--show"]);
+    let shown = lab.run(&["decrypt", &second, "--key-id", &key, "--show"]);
     assert_eq!(shown.out, "the secret plaintext", "{}", shown.err);
 
-    let ran = lab.run(&["decrypt", &sealed, "--out", &opened, "--context", "c1"]);
+    // The key that sealed it is said, or that any will do.
+    let decrypt =
+        |more: &[&str]| lab.run(&[&["decrypt", &sealed, "--context", "c1"], more].concat());
+    for wrong in [&[][..], &["--key-id", &key, "--any-key"]] {
+        let ran = decrypt(&[&["--out", &opened], wrong].concat());
+        assert_eq!(ran.code, 2);
+        assert!(ran.err.contains("decrypt needs --key-id"), "{}", ran.err);
+    }
+    let ran = decrypt(&["--any-key", "--show"]);
+    assert_eq!(ran.out, "the secret plaintext", "{}", ran.err);
+    let ran = decrypt(&["--key-id", &key, "--out", &opened]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     assert!(!ran.out.contains("secret plaintext"));
     assert_eq!(
@@ -751,25 +771,16 @@ fn envelope_of_files() {
     #[cfg(unix)]
     assert_eq!(mode(&opened), 0o600);
     assert_eq!(
-        lab.run(&["decrypt", &sealed]).code,
+        decrypt(&["--key-id", &key]).code,
         2,
         "plaintext to the terminal without --show"
     );
-    let ran = lab.run(&["decrypt", &sealed, "--show", "--json", "--context", "c1"]);
+    let ran = decrypt(&["--key-id", &key, "--show", "--json"]);
     assert_eq!(ran.code, 2, "the plaintext is not JSON");
     assert_eq!(ran.out, "");
     assert!(ran.err.contains("leave out --json"), "{}", ran.err);
     let both = lab.path("both.txt");
-    let ran = lab.run(&[
-        "decrypt",
-        &sealed,
-        "--show",
-        "--out",
-        &both,
-        "--json",
-        "--context",
-        "c1",
-    ]);
+    let ran = decrypt(&["--key-id", &key, "--show", "--out", &both, "--json"]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     assert_eq!(ran.json()["out"], both.as_str());
     assert!(ran.err.contains("--show does nothing"), "{}", ran.err);
@@ -777,43 +788,88 @@ fn envelope_of_files() {
         std::fs::read_to_string(&both).unwrap(),
         "the secret plaintext"
     );
+    let shown = decrypt(&["--key-id", &key, "--show"]);
+    assert_eq!(shown.out, "the secret plaintext");
     assert_eq!(
-        lab.run(&["decrypt", &sealed, "--show", "--context", "c1"])
-            .out,
-        "the secret plaintext"
-    );
-    assert_eq!(
-        lab.run(&["decrypt", &sealed, "--show", "--context", "c2"])
+        lab.run(&["decrypt", &sealed, "--any-key", "--show", "--context", "c2"])
             .code,
         1,
         "another context"
     );
-    assert_eq!(
-        lab.run(&[
-            "decrypt",
-            &sealed,
-            "--show",
-            "--context",
-            "c1",
-            "--key-id",
-            &other
-        ])
-        .code,
-        1
-    );
+    assert_eq!(decrypt(&["--key-id", &other, "--show"]).code, 1);
 
-    let rewrapped = lab.ok(&["rewrap", &sealed, "--to", &other, "--json"]);
-    assert_eq!(rewrapped["from"], key.as_str());
+    // Only what the key of --from sealed moves.
+    let before = std::fs::read(&sealed).unwrap();
+    let rewrap = |more: &[&str]| lab.run(&[&["rewrap", &sealed, "--to", &other], more].concat());
+    let ran = rewrap(&[]);
+    assert_eq!(ran.code, 2);
+    assert!(ran.err.contains("rewrap needs --from"), "{}", ran.err);
+    let ran = rewrap(&["--from", "another"]);
+    assert_eq!(ran.code, 1);
+    assert!(ran.err.contains("does not accept"), "{}", ran.err);
+    assert_eq!(std::fs::read(&sealed).unwrap(), before);
+    let rewrapped = rewrap(&["--from", &key, "--json"]);
+    assert_eq!(rewrapped.code, 0, "{}", rewrapped.err);
+    assert_eq!(rewrapped.json()["from"], key.as_str());
     assert_eq!(
         lab.bare(&["inspect", &sealed, "--json"], &[]).json()["key"],
         other.as_str()
     );
-    assert_eq!(
-        lab.run(&["decrypt", &sealed, "--show", "--context", "c1"])
-            .out,
-        "the secret plaintext"
-    );
+    let shown = decrypt(&["--key-id", &other, "--show"]);
+    assert_eq!(shown.out, "the secret plaintext");
     assert_eq!(lab.bare(&["inspect", &plain], &[]).code, 1);
+}
+
+/// What the server and a sealed file say is on the line it belongs to, and is
+/// no part of a command to be pasted.
+#[test]
+fn an_identifier_begins_no_line_and_no_command() {
+    let lab = Lab::new("lines");
+    lab.server.state.lock().unwrap().identifiers = "a\nb; c ";
+    let one_line = |ran: &Ran| {
+        assert_eq!(ran.code, 0, "{}", ran.err);
+        assert_eq!(ran.out.lines().count(), 1, "{}", ran.out);
+        assert!(ran.out.contains("a\\nb; c "), "{}", ran.out);
+    };
+    one_line(&lab.run(&["key", "create", "--activate"]));
+    let id = lab.ok(&["key", "list", "--json"])["keys"][0]["id"].clone();
+    let id = id.as_str().unwrap();
+    assert_eq!(id, "a\nb; c 1");
+    one_line(&lab.run(&["key", "rotate", id]));
+    let raw = lab.path("raw.key");
+    std::fs::write(&raw, [7; 32]).unwrap();
+    one_line(&lab.run(&["key", "import", &raw]));
+    one_line(&lab.run(&["key", "create", "--algorithm", "EC"]));
+    one_line(&lab.run(&["secret", "create", "--name", "seed"]));
+    one_line(&lab.run(&["opaque", "import", &raw]));
+    let ca = lab.path("ca.pem");
+    one_line(&lab.run(&["certificate", "import", &ca]));
+    let ids = lab.run(&["key", "list", "--ids"]).out;
+    assert!(ids.lines().all(|id| id.starts_with("a\\nb; c ")), "{ids}");
+
+    let (sealed, opened) = (lab.path("sealed"), lab.path("opened"));
+    lab.ok(&["encrypt", &raw, "--key-id", id, "--out", &sealed, "--json"]);
+    let inspected = lab.bare(&["inspect", &sealed], &[]);
+    assert_eq!(inspected.out.lines().count(), 2, "{}", inspected.out);
+    one_line(&lab.run(&["decrypt", &sealed, "--any-key", "--out", &opened]));
+
+    // One whose attributes cannot be read, as the others.
+    let keys = lab.run(&["key", "list"]).out.lines().count();
+    lab.server.state.lock().unwrap().unreadable = vec![id.to_string()];
+    let listed = lab.run(&["key", "list"]).out;
+    assert!(listed.contains("could not be read"), "{listed}");
+    assert_eq!(listed.lines().count(), keys, "{listed}");
+
+    // The hint has the identifier only if a shell takes it as it is.
+    lab.server.state.lock().unwrap().refuses = vec![Operation::Activate];
+    let create = || lab.run(&["key", "create", "--activate"]).err;
+    let refused = create();
+    let hint = "hint: kmipkit key activate ID, or kmipkit key destroy ID\n";
+    assert!(refused.ends_with(hint), "{refused}");
+    assert_eq!(refused.lines().count(), 2, "{refused}");
+    lab.server.state.lock().unwrap().identifiers = "fake-";
+    let refused = create();
+    assert!(refused.contains("kmipkit key activate fake-"), "{refused}");
 }
 
 #[test]
@@ -1092,6 +1148,90 @@ fn policies() {
     assert!(due["due"].is_array() && due["rotated"] == serde_json::json!([]));
 }
 
+/// The name of a key that is due is of its line, in what is asked and in what
+/// was done.
+#[test]
+fn a_key_that_is_due_has_one_line() {
+    let lab = Lab::new("due");
+    let policy = lab.path("test.yaml");
+    let old = "Symmetric Key\n    attributes";
+    let new = "Symmetric Key\n    rotate_every: 90 days\n    attributes";
+    std::fs::write(&policy, POLICY.replace(old, new)).unwrap();
+    let name = "one\ndue: other (fake-9), recipe dek";
+    let recipe = ["--policy", &policy, "--recipe", "dek", "--name", name];
+    let made = lab.ok(&[&["key", "create", "--activate", "--json"], &recipe[..]].concat());
+    let long_ago = kmipkit::protocol::operations::SetAttributeRequest {
+        unique_identifier: Some(made["id"].as_str().unwrap().into()),
+        new_attribute: Attribute::InitialDate(978_307_200),
+    };
+    lab.client().send(&long_ago).unwrap();
+    let said = "due: one\\ndue: other (fake-9), recipe dek (fake-1), recipe dek\n";
+    let asked = lab.run(&["policy", "rotate", &policy]);
+    assert_eq!(asked.code, 2);
+    let asked_for = format!("kmipkit: error (usage): {said}This rotates the 1 keys above.\n");
+    assert!(asked.err.starts_with(&asked_for), "{}", asked.err);
+    let done = lab.run(&["policy", "rotate", &policy, "--yes"]);
+    assert_eq!(done.code, 0, "{}", done.err);
+    let rotated = "rotated one\\ndue: other (fake-9), recipe dek: fake-1 -> fake-2\n";
+    assert!(
+        done.out.starts_with(&format!("{said}{rotated}")),
+        "{}",
+        done.out
+    );
+}
+
+#[test]
+fn policies_signed_by_a_trusted_key() {
+    let lab = Lab::new("signed");
+    let new_key = || openssl::pkey::PKey::generate_ed25519().unwrap();
+    let (signing, another) = (new_key(), new_key());
+    for (name, key) in [("key.pem", &signing), ("another.pem", &another)] {
+        std::fs::write(lab.path(name), key.public_key_to_pem().unwrap()).unwrap();
+    }
+    let signing = signing.private_key_to_pem_pkcs8().unwrap();
+    let signing = kmipkit_agility::SigningKey::from_pem(&signing).unwrap();
+    let signed = signing.sign(POLICY).unwrap();
+    // Changed since it was signed, and never signed.
+    let changed = signed.replace("at_least: 256", "at_least: 128");
+    let folder = lab.path("folder");
+    std::fs::create_dir_all(&folder).unwrap();
+    let file = format!("{folder}/test.yaml");
+    let (key, another) = (lab.path("key.pem"), lab.path("another.pem"));
+    let both = ["--trusted", &another, "--trusted", &key];
+    for (text, key, good) in [
+        (signed.as_str(), &key, true),
+        (&signed, &another, false),
+        (&changed, &key, false),
+        (POLICY, &key, false),
+    ] {
+        std::fs::write(&file, text).unwrap();
+        for path in [&file, &folder] {
+            let valid = lab.bare(&["policy", "validate", path, "--trusted", key], &[]);
+            assert_eq!(valid.code, if good { 0 } else { 3 }, "{}", valid.out);
+            for command in [
+                &["policy", "inventory", path][..],
+                &["key", "create", "--policy", path],
+            ] {
+                let ran = lab.run(&[command, &["--trusted", key]].concat());
+                assert_eq!(ran.code, if good { 0 } else { 1 }, "{}", ran.err);
+                assert!(good || ran.err.contains("sign"), "{}", ran.err);
+            }
+            // Of several keys, any will do.
+            let valid = lab.bare(&[&["policy", "validate", path], &both[..]].concat(), &[]);
+            let code = if text == signed { 0 } else { 3 };
+            assert_eq!(valid.code, code, "{}", valid.out);
+            // Without a key nothing is asked of the signature.
+            assert_eq!(lab.bare(&["policy", "validate", path], &[]).code, 0);
+        }
+    }
+    let alone = lab.run(&["key", "list", "--trusted", &key]);
+    assert_eq!(alone.code, 2);
+    assert!(alone.err.contains("needs --policy"), "{}", alone.err);
+    let no_key = lab.bare(&["policy", "validate", &file, "--trusted", &file], &[]);
+    assert_eq!(no_key.code, 1);
+    assert!(no_key.err.contains("not a public key"), "{}", no_key.err);
+}
+
 #[test]
 fn configuration_file_and_precedence() {
     let lab = Lab::new("config");
@@ -1187,6 +1327,110 @@ fn configuration_file_and_precedence() {
             nobody.err
         );
     }
+}
+
+/// What the file says of a server is of its host: another host gets neither its
+/// password nor what it trusts.
+#[test]
+fn the_settings_of_a_server_of_the_file_are_of_its_host_alone() {
+    let lab = Lab::new("own-host");
+    let port = lab.server.port.to_string();
+    let (ca, cert, key) = (
+        lab.path("ca.pem"),
+        lab.path("client.pem"),
+        lab.path("client.key"),
+    );
+    let password = lab.secret("password", "of the file");
+    let config = |host: &str, trust: &str| {
+        let path = lab.path("config.yaml");
+        let text = format!(
+            "default: lab\nservers:\n  lab:\n{host}    port: {port}\n    cert: {cert}\n    key: {key}\n    \
+             username: ana\n    password-file: {password}\n{trust}"
+        );
+        std::fs::write(&path, text).unwrap();
+        path
+    };
+    let trusts = format!("    ca: {ca}\n    server-name: localhost\n");
+    let (own, insecure) = ("    host: localhost\n", "    insecure: true\n");
+    let run = |config: &str, more: &[&str], env: &[(&str, &str)]| {
+        lab.bare(&[&["info", "--config", config], more].concat(), env)
+    };
+    // The password that the server was given since the last time.
+    let sent = || {
+        let received = std::mem::take(&mut lab.server.state.lock().unwrap().received);
+        let mut all = received.iter().flat_map(|one| &one.header.credentials);
+        all.find_map(|credential| match credential {
+            Credential::UsernameAndPassword { password, .. } => password.clone(),
+            _ => None,
+        })
+    };
+
+    // Its own host, whatever the case; and one that names none is of any.
+    for (host, more) in [
+        (own, &[][..]),
+        (own, &["--host", "LOCALHOST"]),
+        (own, &["--server", "lab", "--host", "localhost"]),
+        ("", &["--host", "127.0.0.1"]),
+        ("", &["--server", "lab", "--host", "127.0.0.1"]),
+    ] {
+        for trust in [trusts.as_str(), insecure] {
+            let ran = run(&config(host, trust), more, &[]);
+            assert_eq!(ran.code, 0, "{more:?}: {}", ran.err);
+            assert_eq!(sent().unwrap().as_str(), "of the file");
+        }
+    }
+
+    // Another host is not trusted for what the file says of this one, and one
+    // that is trusted is not given the password.
+    let flags = ["--host", "127.0.0.1", "--port", &port];
+    let mine = [
+        &flags[..],
+        &["--ca", &ca, "--cert", &cert, "--key", &key],
+        &["--server-name", "localhost"],
+    ]
+    .concat();
+    for trust in [trusts.as_str(), insecure] {
+        let config = config(own, trust);
+        let ran = run(&config, &flags, &[]);
+        assert_eq!(ran.code, 1, "{}", ran.out);
+        assert!(ran.err.contains("certificate"), "{}", ran.err);
+        let ran = run(&config, &flags[2..], &[("KMIP_HOST", "127.0.0.1")]);
+        assert_eq!(ran.code, 1, "{}", ran.out);
+        assert!(sent().is_none());
+        let ran = run(&config, &mine, &[("KMIP_PASSWORD", "mine")]);
+        assert_eq!(ran.code, 0, "{}", ran.err);
+        assert!(sent().is_none());
+    }
+    let config = config(own, &trusts);
+    let check = [&["config", "check", "--config", &config], &mine[..]].concat();
+    let said = lab.bare(&check, &[]).out;
+    assert!(
+        said.contains("(server lab, not used: it is localhost)"),
+        "{said}"
+    );
+
+    // One that was named is not left aside: the two do not go together.
+    for (more, env) in [
+        (&["--server", "lab", "--host", "127.0.0.1"][..], &[][..]),
+        (&["--server", "lab"], &[("KMIP_HOST", "127.0.0.1")]),
+        (&["--host", "127.0.0.1"], &[("KMIP_SERVER", "lab")]),
+    ] {
+        let ran = run(&config, more, env);
+        assert_eq!(ran.code, 2, "{more:?}: {}", ran.err);
+        let said = "server lab is localhost, and --host or KMIP_HOST says 127.0.0.1";
+        assert!(ran.err.contains(said), "{}", ran.err);
+    }
+
+    // Nor is the password of a variable, which may be another's, sent to a
+    // server named by its flag that has its own.
+    let variable = ("KMIP_PASSWORD", "of the variable");
+    let ran = run(&config, &["--server", "lab"], &[variable]);
+    assert_eq!(ran.code, 2, "{}", ran.err);
+    assert!(ran.err.contains("KMIP_PASSWORD is set"), "{}", ran.err);
+    assert!(sent().is_none());
+    let ran = run(&config, &[], &[variable, ("KMIP_SERVER", "lab")]);
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    assert_eq!(sent().unwrap().as_str(), "of the variable");
 }
 
 /// Runs `kmipkit run` with `env`, in a shell that prints DB_PASSWORD.
@@ -1329,6 +1573,40 @@ fn the_time_limits_and_the_connection() {
         let wrong = lab.run(&["info", setting, value]);
         assert_eq!(wrong.code, 2, "{setting}");
         assert!(wrong.err.contains(said), "{}", wrong.err);
+    }
+}
+
+/// The commands that read every key or certificate end when their time does, although
+/// the server always has another page.
+#[test]
+fn a_list_ends_when_its_time_does() {
+    let lab = Lab::new("time-limit");
+    let policy = lab.path("limit.yaml");
+    std::fs::write(&policy, "format: 1\nname: orders\n").unwrap();
+    let commands: [&[&str]; 5] = [
+        &["inventory"],
+        &["policy", "migrate", &policy, "--dry-run"],
+        &["policy", "inventory", &policy],
+        &["policy", "rotate", &policy, "--dry-run"],
+        &["certificate", "expiring"],
+    ];
+    let limited = |command: &[&str], seconds| {
+        let ran = lab.run(&[command, &["--time-limit", seconds]].concat());
+        (ran.code, ran.err)
+    };
+    for command in commands {
+        assert_eq!(limited(command, "60").0, 0, "{command:?}");
+        for wrong in ["0", "1m"] {
+            let (code, err) = limited(command, wrong);
+            assert_eq!(code, 2, "{command:?}: {err}");
+            assert!(err.contains(&format!("--time-limit {wrong}")), "{err}");
+        }
+    }
+    lab.server.state.lock().unwrap().never_ends = true;
+    for command in commands {
+        let (code, err) = limited(command, "1");
+        assert_eq!(code, 1, "{command:?}: {err}");
+        assert!(err.contains("the time limit of 1s is over"), "{err}");
     }
 }
 
@@ -1516,15 +1794,7 @@ fn a_program_runs_with_the_secrets_its_environment_names() {
     } else {
         r#"printf %s "$DB_PASSWORD""#
     };
-    let mut client = kmipkit::Client::builder("localhost")
-        .port(lab.server.port)
-        .tls(
-            kmipkit::transport::tls::TlsConfig::new()
-                .ca_file(lab.path("ca.pem"))
-                .identity_files(lab.path("client.pem"), lab.path("client.key")),
-        )
-        .connect()
-        .unwrap();
+    let mut client = lab.client();
     let password = |value: &[u8]| {
         ManagedObject::SecretData(SecretData::new(
             SecretDataType::Password,

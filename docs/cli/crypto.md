@@ -221,7 +221,13 @@ use [`kmipkit rewrap-all`](envelope.md#kmipkit-rewrap-all-path), which does not 
 | `--out FILE` | The new file. Required: the old one is not touched |
 | `--mode`, `--iv`, `--tag`, `--additional-data`, `--padding`, `--hash`, `--algorithm`, `--parameters` | How the data are encrypted now, as in `crypto decrypt` |
 | `--new-mode NAME`, `--new-parameters FILE` | How to encrypt them, if not in the same way |
+| `--old-key ID` | A key whose data may be encrypted again, given once for each: `ID` has to be one of them. For what is refused without it |
 | `--through-the-client` | Lets the data come here in clear and go back, for a server that does not decrypt and encrypt in one message. They are erased, and never written |
+
+Without `--old-key`, the key `ID` has to be the one in use, or one that it replaced, as the links of the server say
+(`policy rotate` and `policy migrate` make them), and the data have to have a tag of 12 bytes or more that the server
+checks (GCM, CCM). With `--old-key`, the data may be of a key that no link leads to, or in a mode without a tag: that
+they are what that key encrypted, you say it ([why](../agility.md#re-encrypting-what-the-old-key-encrypted)).
 
 With [`--policy-mode warn`](policy.md#trying-a-policy---policy-mode), what the policies do not allow of the key in
 use is asked first, and then done and said, as everything else.

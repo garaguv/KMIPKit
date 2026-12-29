@@ -400,6 +400,8 @@ export const TtlvProblem = {
   STRUCTURE_OVERRUN: 0xa,
   /** The message does not start with a structure. */
   NOT_A_STRUCTURE: 0xb,
+  /** The message has more items than `max_message_items`. From 1.6.0 on. */
+  TOO_MANY_ITEMS: 0xc,
 } as const;
 export type TtlvProblem = Open<typeof TtlvProblem>;
 

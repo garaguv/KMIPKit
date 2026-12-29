@@ -633,6 +633,22 @@ fn data_move_to_the_key_in_use() {
         ];
         lab.run(&[&args[..], more].concat())
     };
+    // No link of the server leads to it: whoever asks has to say it.
+    let never = lab.path("never");
+    for (more, why) in [
+        (&[][..], "--old-key"),
+        (&["--old-key", "another"], "none of"),
+    ] {
+        let ran = move_it(&old, &sealed, &was, &never, more);
+        assert_eq!(ran.code, 1, "{more:?}: {}", ran.out);
+        assert!(ran.err.contains(why), "{}", ran.err);
+        assert!(!std::path::Path::new(&never).exists());
+    }
+    let said = ["--old-key", &*old, "--old-key", "another"];
+    let move_it = |id: &str, from: &str, its: &Value, to: &str, more: &[&str]| {
+        let known: &[&str] = if id == old { &said } else { &[] };
+        move_it(id, from, its, to, &[known, more].concat())
+    };
     let moved = lab.path("moved");
     let ran = move_it(&old, &sealed, &was, &moved, &[]);
     assert_eq!(ran.code, 0, "{}", ran.err);

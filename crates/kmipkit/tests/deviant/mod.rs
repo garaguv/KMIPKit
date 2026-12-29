@@ -102,6 +102,9 @@ pub enum Deviation {
     /// Takes [`SLOW`] to accept a connection, and as much to answer
     /// *Create*.
     Slow,
+    /// Its *Result Messages* have a second line, that begins with what clears a
+    /// terminal.
+    TwoLineMessages,
 }
 
 /// What [`Deviation::Slow`] waits: long enough for a program to do
@@ -110,7 +113,7 @@ const SLOW: Duration = Duration::from_millis(400);
 
 impl Deviation {
     /// Every one, with its name on the command line of the test server.
-    pub const ALL: [(&'static str, Deviation); 28] = [
+    pub const ALL: [(&'static str, Deviation); 29] = [
         ("masks-as-numbers", Deviation::MasksAsNumbers),
         ("no-masks", Deviation::NoMasks),
         ("no-underscores", Deviation::NoUnderscores),
@@ -145,6 +148,7 @@ impl Deviation {
         ),
         ("old-text", Deviation::OldText),
         ("slow", Deviation::Slow),
+        ("two-line-messages", Deviation::TwoLineMessages),
     ];
 
     /// Those of Cosmian KMS 5.30.0
@@ -448,6 +452,8 @@ impl Shared {
         let answer = self.server.lock().unwrap().handle(request);
         let answer = if old_layout {
             in_old_layout(&answer)
+        } else if self.has(Deviation::TwoLineMessages) {
+            in_two_lines(&answer)
         } else {
             answer
         };
@@ -657,6 +663,22 @@ fn in_old_layout(answer: &[u8]) -> Vec<u8> {
         match (item.tag.known(), &mut item.value) {
             (Some(Tag::ProtocolVersionMajor), value) => *value = Value::Integer(3),
             (Some(Tag::ProtocolVersionMinor), value) => *value = Value::Integer(0),
+            (_, Value::Structure(fields)) => fields.iter_mut().for_each(visit),
+            _ => {}
+        }
+    }
+    let mut tree = ttlv::decode(answer).expect("the fake server's own answer");
+    visit(&mut tree);
+    ttlv::encode(&tree).expect("encodable response")
+}
+
+/// `answer`, with a second line in every *Result Message*.
+fn in_two_lines(answer: &[u8]) -> Vec<u8> {
+    fn visit(item: &mut Ttlv) {
+        match (item.tag.known(), &mut item.value) {
+            (Some(Tag::ResultMessage), Value::TextString(text)) => {
+                text.push_str("\n\u{1b}[2Ja second line");
+            }
             (_, Value::Structure(fields)) => fields.iter_mut().for_each(visit),
             _ => {}
         }

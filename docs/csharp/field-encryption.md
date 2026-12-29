@@ -102,7 +102,8 @@ public sealed class Bank(DbContextOptions<Bank> options, Envelope envelope, Pool
     {
         byte[] indexKey = Convert.FromBase64String(settings["IndexKey"]!);
         account.Property(each => each.Iban).IsEncryptedWithKmip(envelope, pool, "accounts.iban");
-        account.Property(each => each.IbanSearch).IsFingerprintedWithKmip(envelope, pool, indexKey, "accounts.iban");
+        account.Property(each => each.IbanSearch)
+            .IsFingerprintedWithKmip(envelope, pool, indexKey, "accounts.iban", bound: true);
         account.HasIndex(each => each.IbanSearch);
     });
 
@@ -115,8 +116,11 @@ public sealed class Bank(DbContextOptions<Bank> options, Envelope envelope, Pool
 ```
 
 The key of the fingerprints, `IndexKey` here, is made once with
-`BlindIndex.NewKey(envelope, client)` or
+`BlindIndex.NewKey(envelope, client, "accounts.iban"u8)` or
 [the command line](../blind-index.md#the-key), and kept in the settings in base64.
+With `bound: true`, from 1.6.0 on, only a key of that column is taken; without it, one
+of any column too, as those of 1.5, which `BlindIndex.BindKey` makes of one column with
+the same fingerprints ([of one column, or of any](../blind-index.md#of-one-column-or-of-any)).
 The KMS is asked for it with the first value, not when the model is built, so
 `dotnet ef migrations` needs no KMS.
 

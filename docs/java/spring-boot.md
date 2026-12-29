@@ -123,7 +123,7 @@ Spring reads each setting from the environment too: `KMIPKIT_HOST`,
 | `kmipkit.https-path` | `/kmip` | The path of the requests over HTTPS. From 1.5.0 on. |
 | `kmipkit.timeout` | the library's, 30 seconds | How long each read and each write may take, and the whole TLS handshake; connecting too, unless `kmipkit.connect-timeout` is set: `10s`. It is not the limit of a whole request: that is `kmipkit.exchange-timeout`. |
 | `kmipkit.connect-timeout` | `kmipkit.timeout` | The time connecting may take. |
-| `kmipkit.exchange-timeout` | the library's, 120 seconds | The longest that a request and its whole answer may take. From 1.5.0 on. |
+| `kmipkit.exchange-timeout` | the library's, 120 seconds | The longest that a request and its whole answer may take; and, from 1.6.0 on, going through the objects that the KMS gives for the name of a [secret](#secrets-from-the-kms). From 1.5.0 on. |
 | `kmipkit.connection` | `persistent` | `per-request`: a connection for each request, for a server that closes it after its answer. From 1.5.0 on. |
 | `kmipkit.username`, `kmipkit.password` | none | A user name and password sent with every request, together. |
 | `kmipkit.device-serial-number`, `kmipkit.device-password`, `kmipkit.device-identifier`, `kmipkit.network-identifier`, `kmipkit.machine-identifier`, `kmipkit.media-identifier` | none | A *Device* credential sent with every request, for a server that knows its clients by it. Any of its fields but the password sends it. From 1.5.0 on. |
@@ -133,7 +133,8 @@ Spring reads each setting from the environment too: `KMIPKIT_HOST`,
 | `kmipkit.envelope.key` | none | The KMS key of the `Envelope` bean; without it there is none. |
 | `kmipkit.envelope.accept` | none | Other KMS keys whose sealed data is opened too: the former keys. |
 | `kmipkit.envelope.suite` | 1 | The [suite](../envelope.md#the-two-suites) of what is sealed: `2` is for programs that must use approved cryptography, and versions before 1.5.0 do not open it. |
-| `kmipkit.envelope.index-keys` | none | The sealed keys, in base64, of the fingerprints that [find a row by an encrypted column](field-encryption.md#finding-a-row-by-its-value) (from 1.3.0 on): one, or two while it is being changed. |
+| `kmipkit.envelope.index-keys` | none | The sealed keys, in base64, of the fingerprints that [find a row by an encrypted column](field-encryption.md#finding-a-row-by-its-value) (from 1.3.0 on): one, or two while it is being changed. They are of every column that `column-index-keys` does not name. |
+| `kmipkit.envelope.column-index-keys` | none | The same of one column each, by its name between brackets: `kmipkit.envelope.column-index-keys[customers.iban]`. A key that is not of that column [is an error](field-encryption.md#where-the-keys-are). From 1.6.0 on. |
 | `kmipkit.agility.policy` | none | A policy file applied to every request (with `kmipkit-agility`). |
 | `kmipkit.agility.mode` | `enforce` | `enforce`, `warn` or `off`. |
 | `kmipkit.telemetry` | `false` | `true`: [metrics and spans](telemetry.md#spring-boot) of every call and of the pool, with the OpenTelemetry API on the class path. From 1.2.0 on. |
@@ -201,6 +202,23 @@ there is an `x`.
 A name with a colon works without `optional` only (`${kmip@name=app:database}`): in an
 optional one, what follows the colon is the default.
 
+**A secret is text, and never an expression of Spring.** One that has `#{` in it, which is
+how such an expression starts, is given as it is to what is bound: `@ConfigurationProperties`
+and the settings of Spring Boot itself, such as `spring.datasource.password`. Anywhere else
+(`@Value`, `Environment.getProperty`) it is an error, from 1.6.0 on, that names the secret and
+does not show its value. Bind it:
+
+```java
+@ConfigurationProperties("mail")
+record Mail(String password) {}
+```
+
+> [!WARNING]
+> Do not write a secret inside an expression of yours, nor right after a `#`:
+> `@Value("#{'${kmip@name=tokens}'.split(',')}")`. Its text would be part of the
+> expression, whatever it says. Take the secret whole, and split it in the code. Nor give one
+> to a setting that a library evaluates as an expression.
+
 **When it is read**: the first time something asks for the setting, with a
 connection of its own to the KMS, before the pool of the starter exists. A
 `KmipKitOptionsCustomizer`, or a `ClientOptions` bean, does not reach that
@@ -213,7 +231,8 @@ beans of `@ConfigurationProperties` get the new value, and those of
 `@RefreshScope` are made again. If one cannot be read, the refresh fails and all
 stay as they were; if the KMS does not answer and every secret is optional, they stay
 too, with a warning in the log and no failure. A reference that is only in the code, in an `@Value`, keeps
-its value then, with a warning in the log. The `HikariDataSource` of Spring Boot is not refreshed (Spring
+its value then, with a warning in the log. While they are read again, whoever asks for a setting gets the value
+there was, without waiting. The `HikariDataSource` of Spring Boot is not refreshed (Spring
 Cloud leaves it out): restart the application for a new password of the database.
 
 **Actuator does not show them**: in `/env` and `/configprops` a setting with a

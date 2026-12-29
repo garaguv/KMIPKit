@@ -2,6 +2,8 @@
 
 From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are
 on the [page for every language](../transfer.md).
+The file of the journal has to be of the user of the program alone, and no link
+([why](../transfer.md#stopping-and-going-on); from 1.6.0 on).
 
 `Transfer.run` takes a client of each server, a name for the source that you choose and keep (1 to 64 letters,
 digits, `-`, `_` or `.`), the file of the journal and the options (null for the defaults), and gives a report:
@@ -51,7 +53,7 @@ text `text()`, `json()` and `csv()`, the table of identifiers. Of each `Transfer
 
 | `TransferredObject` | |
 |---|---|
-| `sourceId()`, `targetId()` | Its identifier in each server |
+| `sourceId()`, `targetId()` | Its identifier in each server. One with a zero character is not given (empty, and `null`), and `reason()` says so |
 | `objectType()`, `name()` | Its *Object Type*, by its name in KMIP, and its first *Name* |
 | `outcome()` | A `TransferOutcome`: `MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED` |
 | `reason()` | Why it was not moved, or differs |

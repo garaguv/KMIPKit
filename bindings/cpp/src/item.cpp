@@ -368,16 +368,27 @@ Item Item::decode_with(
     std::size_t max_message_size,
     std::size_t max_depth,
     const Naming* naming) {
+    return decode_within(encoding, bytes, max_message_size, max_depth, 0, naming);
+}
+
+Item Item::decode_within(
+    Encoding encoding,
+    std::span<const std::uint8_t> bytes,
+    std::size_t max_message_size,
+    std::size_t max_depth,
+    std::size_t max_message_items,
+    const Naming* naming) {
     detail::Arena arena;
     kmip_item* out_item = nullptr;
     kmip_error* err = nullptr;
-    const kmip_status st = kmip_item_decode_with(
+    const kmip_status st = kmip_item_decode_within(
         static_cast<std::uint32_t>(encoding),
         detail::address(bytes),
         bytes.size(),
         naming != nullptr ? arena.naming(*naming) : nullptr,
         max_message_size,
         max_depth,
+        max_message_items,
         &out_item,
         &err);
     const detail::ItemPtr owned(out_item);

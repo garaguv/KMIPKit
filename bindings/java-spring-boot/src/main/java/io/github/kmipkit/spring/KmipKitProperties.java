@@ -3,7 +3,9 @@ package io.github.kmipkit.spring;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -169,9 +171,15 @@ public class KmipKitProperties {
         private int suite = 1;
         /**
          * The sealed keys of the fingerprints of encrypted columns, in base64
-         * (docs/blind-index.md): one, or two while it is being changed.
+         * (docs/blind-index.md): one, or two while it is being changed. They are of
+         * every column that column-index-keys does not name.
          */
         private List<String> indexKeys = new ArrayList<>();
+        /**
+         * The same of one column each, by its context between brackets,
+         * [customers.iban]: a key that is not of that column is an error. From 1.6.0 on.
+         */
+        private Map<String, List<String>> columnIndexKeys = new LinkedHashMap<>();
 
         /**
          * Gives {@code kmipkit.envelope.key}.
@@ -228,6 +236,20 @@ public class KmipKitProperties {
          * @param indexKeys its value
          */
         public void setIndexKeys(List<String> indexKeys) { this.indexKeys = indexKeys; }
+
+        /**
+         * Gives {@code kmipkit.envelope.column-index-keys}.
+         *
+         * @return its value
+         */
+        public Map<String, List<String>> getColumnIndexKeys() { return columnIndexKeys; }
+
+        /**
+         * Sets {@code kmipkit.envelope.column-index-keys}.
+         *
+         * @param columnIndexKeys its value
+         */
+        public void setColumnIndexKeys(Map<String, List<String>> columnIndexKeys) { this.columnIndexKeys = columnIndexKeys; }
     }
 
     /** Crypto-agility (docs/java/agility.md), when kmipkit-agility is on the class path. */

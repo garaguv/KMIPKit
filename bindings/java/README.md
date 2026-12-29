@@ -95,8 +95,8 @@ java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.5.1.jar:app.jar app.Main
 ```
 
 A library of your own, named with the system property
-`kmipkit.library.path` or the environment variable `KMIPKIT_LIBRARY`, or
-where the system's loader looks, comes before the jar's.
+`kmipkit.library.path` or the environment variable `KMIPKIT_LIBRARY`,
+comes before the jar's.
 
 [Installing and running](../../docs/java/install.md) has the details: the
 files of a release (the jar, and the native library from the archive of the

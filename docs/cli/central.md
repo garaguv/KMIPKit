@@ -27,9 +27,10 @@ variables `KMIP_...` and the configuration file are not read: they have the cert
 | `--pkcs12 FILE` | Both in one archive, in the place of those two, with `--pkcs12-password-file` |
 | `--ca FILE` | Who signs the certificates of the programs. Required: a program with no certificate is not let in |
 | `--minimum-tls-version`, `--cipher-list`, `--cipher-suites` | As in [the connection](../cli.md) |
+| `--crl-file FILE` | The [revocation lists](../tls-recipes.md#revoked-certificates) of `--ca`: a program whose certificate is in one is not let in. Read again for each connection; while it cannot be used, nobody is let in |
 | `--timeout SECONDS` | The longest wait for a read, a write or the next request of a program. Default here: 10 |
 
-`--crl-file`, `--groups`, `--maximum-tls-version`, `--signature-algorithms` and `--insecure` are of a client,
+`--server-name`, `--groups`, `--maximum-tls-version`, `--signature-algorithms` and `--insecure` are of a client,
 and refused.
 
 | Option | |
@@ -45,6 +46,8 @@ and refused.
 | `--handshake-timeout SECONDS` | The longest for a whole TLS handshake. Default: 5 |
 | `--handshakes NUMBER`, `--handshakes-per-address NUMBER` | The most handshakes at once, in all and from one address. Default: 64 and 8 |
 | `--max-connections NUMBER` | The most connections open at once. Default: 2048 |
+| `--max-connections-per-client NUMBER` | The most of them with one Common Name: the copies of a program that share a certificate are one client. Default: 256 |
+| `--max-message-size BYTES` | The largest answer to a [`check`](#kmipkit-policy-server-check-file-) that is read. Default: 2097152, 2 MiB. Any other message has 64 KiB at most |
 
 The default of an option is what it is without it: a zero is refused.
 
@@ -69,7 +72,8 @@ $ kmipkit policy server validate --folder /etc/kmipkit/policies --trusted signin
 
 Writes a new version of the policy, with `deprecated: true` and its serial raised by one. The server publishes
 it at its next read. A signed policy needs `--sign-with`, with the key that signed it. It asks first (`--yes` does not);
-`--dry-run` says which file it would write, and writes nothing.
+`--dry-run` says which file it would write, and writes nothing. If the file is an older version than the one published
+last, as the server's journal says, it is refused: `--state` says where it is, if not in `.state` of `--folder`.
 
 ```text
 $ kmipkit policy server deprecate payments --folder /etc/kmipkit/policies --sign-with signing.key --yes
@@ -83,13 +87,14 @@ $ kmipkit policy server deprecate payments --folder /etc/kmipkit/policies --sign
 ## `kmipkit policy server restore POLICY`
 
 Writes a new version without the mark, its serial raised again: the rules and the recipes are those of
-before. The same `--folder` and `--sign-with`, and it does not ask.
+before. The same `--folder`, `--sign-with` and `--state`, and it does not ask.
 
 ## `kmipkit policy server status`
 
 What the running server knows, from the `status.json` it writes in its state folder: its policies, where each
 program stands with each one, and what is wrong. `--state FOLDER`, or `--folder FOLDER` if it is the one
-in it. Exit status 3 when a program or a version was refused, or something else needs a person.
+in it. Exit status 3 when a program or a version was refused, the server has not written it for a minute, or
+something else needs a person.
 
 ```text
 $ kmipkit policy server status --folder /etc/kmipkit/policies
@@ -128,5 +133,5 @@ The document of each with `--json` ([what is promised of it](../cli.md#json)).
 | `policy server` | `{"listening"}`, in one line, when it begins |
 | `policy server validate` | `{"folder", "valid", "problems": ["...", ...]}`: each problem a text with its file |
 | `policy server deprecate`, `policy server restore` | `{"policy", "deprecated", "file"}`: `deprecated` is what the policy is now, false after a `--dry-run` |
-| `policy server status` | `{"policies": [{"name", "version", "serial", "state": "in force"/"deprecated", "since"}], "clients": [{"number", "identity", "cn", "line", "connected", "since", "policies": [{"policy", "state": "applied"/"deprecated"/"refused"/"kept"/"pending", "why"}]}], "problems": ["...", ...], "trouble"}`; `since` in seconds since 1970; `why` is there only for `refused` and `kept` |
+| `policy server status` | `{"policies": [{"name", "version", "serial", "state": "in force"/"deprecated", "since"}], "clients": [{"number", "identity", "cn", "line", "connected", "since", "policies": [{"policy", "state": "applied"/"deprecated"/"refused"/"kept"/"pending", "why"}]}], "problems": ["...", ...], "written", "trouble"}`; `since`, and `written`, when the server wrote it, in seconds since 1970; `why` is there only for `refused` and `kept` |
 | `policy server check` | `{"answers": [{"cn", "connection", "outcome", "trouble"}], "trouble"}`: `outcome` is that of the crate's `CheckAnswer::to_json` |

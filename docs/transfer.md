@@ -113,22 +113,28 @@ It cannot know whether the target will take each object: only making it tells th
 
 Stop it as you like, also with the machine: run the same command again. The journal is a text file
 with the identifiers of what was begun and what was ended, and no key. On Unix only its owner can read it.
+**It is believed**, so it is not read if somebody else may have written it: from 1.6.0 on a link is an error, and on
+Unix so is a journal of another user or one that others can write (`chmod 600` it if they have not). A disk that has no
+permissions, such as one of Windows seen from WSL, cannot keep one.
 
 - What was ended is compared and **not changed**, since it may be in use. Only the links to objects that were moved
   later are added.
 - What was cut in the middle is looked for in the target, and finished.
-- What somebody destroyed in the target is not made again.
+- What somebody destroyed in the target is not made again. Without the journal, from 1.6.0 on, the target is asked for
+  destroyed and archived objects too. If it refuses to look for them, or it does not search by *Alternative Name* and has
+  500 of them or more, a note of the report says that they were not looked at: do not lose the journal there.
 - **Without the journal**, an object is known by its *Alternative Name*,
-  `kmipkit-transfer:NAME:OLD-IDENTIFIER`, where NAME is the name you gave the source. Use always the same name
-  for the same server. Two sources into one target take two names and two journals; one source into two targets,
+  `kmipkit-transfer:NAME:OLD-IDENTIFIER`, where NAME is the name you gave the source. A name does not show that it is
+  the same key: from 1.6.0 on it is `already_there` only if its *Digest*, or its use with `--check-use`, does; if
+  nothing does, it `differs`, and the reason says so. Use always the same name for the same server. Two sources into one target take two names and two journals; one source into two targets,
   two journals. If the target keeps the name, an object of the journal that does not have it is told as not moved.
 
 If the target does not keep the *Alternative Name*, the journal is all there is: do not lose it. If it keeps it and
 does not search by it, it depends on what it answers:
 
 - Other objects: every object of the target is asked once in each run for its *Alternative Name*, a request for each,
-  to find the marks. If none gives one, they are asked once more for all their attributes, since a server may not give
-  that one alone.
+  to find the marks. From 1.6.0 on, so are the destroyed and archived ones, if they are fewer than 500. If none gives
+  one, they are asked once more for all their attributes, since a server may not give that one alone.
 - None, or a refusal: an object is known without the journal only where it kept its identifier, as *Import* does.
 
 An object of the target whose answer cannot be read does not stop the others. A note of the report says how many there
@@ -136,6 +142,9 @@ are: any of them may be what an earlier run moved, so without the journal an obj
 
 What was cut goes last in the next run. It may then end as "the target does not say whether it did", if nothing
 else was moved that shows that the target keeps the names, or the identifiers: look for it there, and do what the reason says.
+
+An *Alternative Name* of the source that begins with `kmipkit-transfer:`, from a transfer to it, is not copied, and is
+told under `lost`: in the target it would say that the object is another one.
 
 The *Alternative Name* stays. When no other run is needed you may delete it with *Delete Attribute*.
 
@@ -152,6 +161,10 @@ As text, as JSON (`--json`), and the table as CSV (`--table FILE`). Of each obje
 | `lost` | What the target does not have of it, each with its reason |
 | `compared` | What both say the same of: type, algorithm, length, usage, *Sensitive*, *Extractable*, state and *Digest* |
 | `not_compared` | What could not be compared, and why |
+
+The table has a line for each object that is in the target. What a spreadsheet would run as a formula has a `'` before
+it, also after blanks, and after a `;`, a tab or the end of a line inside a cell. An object with a zero byte in one of its identifiers has no line: it is in
+the JSON, and in C and the languages over it the identifier is not given and `reason` says why.
 
 **What says that it is the same key** is *Digest* under `compared`, or `Use`; the rest are attributes, which
 the target may only repeat as they were given to it. The *Digest* compared is the one the target makes: that of the source is never
@@ -220,7 +233,7 @@ some thousands of objects take.
 | **A server of KMIP 3.0 that takes back only a *Reference*** | The journal, the report and `--only` keep each identifier as a text, and the transfer sends it as an *Identifier*: such a server does not find the object, and nothing is moved. Use KMIP 2.1 with it, if it speaks it |
 | Objects your user cannot see | They are not listed, so the report cannot name them. Run it as a user who sees all |
 | A source that does not list all of its objects: it says that it has more, or gives the same page again | What it lists is moved, and the run ends as stopped, with why. Name the rest with `--only` |
-| More than 1,048,576 objects in a server: the list is taken for one that does not end | Name those to move with `--only` |
+| More than 1,048,576 objects in a server, or more than 64 MiB of identifiers: the list is taken for one that does not end | Name those to move with `--only` |
 | Archived objects | They are told. *Recover* them in the source, and run it again |
 | Destroyed objects | There is nothing to move. Their record stays in the source |
 | Users, groups and credentials of KMIP 3.0 | They are told, and not moved: make them in the target |
@@ -241,6 +254,7 @@ What stops it before the first object. What happens to each object is in the rep
 | `the name of the source has to be ...` | Letters, digits, `-`, `_` and `.`: it goes in the mark |
 | `this journal is of the source ...`, `is not a journal of a transfer` | It is another file. Each source has its own |
 | `another run is using this journal` | Wait for it, or stop it |
+| `the journal cannot be used: it is a link`, `... of another user`, `others than its owner can write it` | Somebody else may have written it ([Stopping and going on](#stopping-and-going-on)) |
 | `the wrapping key ... is not ...` | It is not Active, not AES, not for wrapping, or, with *Register*, not the same key in both by its *Digest*. With *Import* that is a note of the report: a target with another key unwraps nothing |
 | `the wrapping key ... has a State that cannot be read` | The server does not write it as KMIP says, so that the key may not be Active. Use another key |
 | `the target has no operation this can make an object with` | Your user there has neither *Import* nor *Register* |

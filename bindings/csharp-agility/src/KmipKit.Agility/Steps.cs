@@ -82,6 +82,35 @@ internal static unsafe partial class Steps
         });
     }
 
+    /// <summary>How an inventory, or the certificates of a server, are read.</summary>
+    internal static KmipAgilityInventoryOptions Listing(int pageSize, TimeSpan timeLimit)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(pageSize);
+        return new()
+        {
+            Size = (nuint)sizeof(KmipAgilityInventoryOptions),
+            PageSize = (uint)pageSize,
+            TimeLimitMs = Given.Limit(timeLimit),
+        };
+    }
+
+    /// <summary>The inventory of <paramref name="guard"/> or, if it is null, one without policies.</summary>
+    internal static Task<Inventory> ReadInventory(Guard? guard, Sender sender, int pageSize, TimeSpan timeLimit)
+    {
+        KmipAgilityInventoryOptions options = Listing(pageSize, timeLimit);
+        var holds = new Holds();
+        nint its = holds.Pointer(guard);
+        return Start(sender, makes: false, holds, _ =>
+        {
+            KmipAgilityInventoryOptions given = options;
+            AgilityException.Check(
+                AgilityNative.kmip_agility_inventory_start_with(
+                    its, (nint)(&given), (uint)sender.Version, out nint steps, out nint error),
+                error);
+            return steps;
+        }).Then(done => done.Inventory!);
+    }
+
     /// <summary>
     /// The next request, sent, or what the task gave if it ended. What the last one threw is thrown if the task ends with it.
     /// </summary>

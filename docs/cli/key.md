@@ -15,7 +15,8 @@ certificates, *Secret Data* and *Opaque Objects*. The type says which: look at i
 before a script revokes or destroys what is listed. Each line has identifier, type,
 algorithm and length, state, names. If the server has more than are shown, it says so on standard
 error; or that it may have more, if the server gives the same page again and does not say how many
-there are.
+there are. Identifiers of more than 64 MiB in all are an error: no option changes that number, and a lower
+`--limit` asks for fewer.
 
 | Option | |
 |---|---|

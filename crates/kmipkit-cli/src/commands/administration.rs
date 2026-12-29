@@ -28,7 +28,7 @@ use super::{
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag, many};
 use crate::connection::Settings;
 use crate::server::credentials_in;
-use crate::{Done, FINDINGS, Failure, OK, items};
+use crate::{Done, FINDINGS, Failure, OK, items, one_line};
 
 const NONE: Flag = flag(
     "none",
@@ -274,7 +274,7 @@ fn told(rules: &[Rule<'_>], args: &Args, version: Version) -> Result<(Value, Str
             line.push_str(&format!(" of {}", groups.join(", ")));
         }
         line.push_str(&format!("  {}", values.join("; ")));
-        text.push_str(&(line.replace('\n', "\\n") + "\n"));
+        text.push_str(&(one_line(&line) + "\n"));
         all.push(json!({"object_types": types, "groups": groups, "attributes": attributes}));
     }
     if all.is_empty() {
@@ -345,7 +345,8 @@ fn replace(
     now: Result<String, Failure>,
     then: &str,
 ) -> Result<(), Failure> {
-    let now = now.unwrap_or_else(|failure| format!("(not known: {})\n", failure.said().1));
+    let now =
+        now.unwrap_or_else(|failure| format!("(not known: {})\n", one_line(&failure.said().1)));
     confirm(
         args,
         &format!(
@@ -553,7 +554,10 @@ fn logout(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
 // --- Users -----------------------------------------------------------------
 
 fn made(id: &Identifier) -> Done {
-    Done::ok(json!({"id": id.to_string()}), format!("{id}\n"))
+    Done::ok(
+        json!({"id": id.to_string()}),
+        one_line(&id.to_string()) + "\n",
+    )
 }
 
 /// Asks before something of who can use the server is made.

@@ -221,6 +221,20 @@ fn a_refusal_says_the_file_the_line_and_the_key() {
 }
 
 #[test]
+fn a_refusal_is_one_line_whatever_the_file_says() {
+    let text = small("One Line KMS", "one line", "1.0.0");
+    for key in ["\"x\\nERROR kmipkit: y\\e[31m\": 1\n", "\"x\\u2028\": 1\n"] {
+        let error = refusal(profiles::load_str(&format!("{key}{text}")));
+        let shown = error.to_string();
+        assert!(shown.contains("x\\"), "{shown:?}");
+        assert!(
+            !shown.contains(|c: char| c.is_control() || c == '\u{2028}'),
+            "{shown:?}"
+        );
+    }
+}
+
+#[test]
 fn a_profile_never_sets_what_belongs_to_the_program() {
     for name in [
         "identifier_check",

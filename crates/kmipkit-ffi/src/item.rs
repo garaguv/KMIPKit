@@ -97,10 +97,14 @@ pub(crate) fn not_added(what: impl Display, to: impl Display, why: &str) -> Stri
     said
 }
 
-/// What `item` has directly inside, without the mark of what it refused.
-fn inside(item: &kmip_item) -> impl Iterator<Item = &kmip_item> {
-    let children = item.children().iter();
-    children.filter(|child| child.tag != TagId::REFUSED)
+/// `children` without the mark of what their structure refused, which is
+/// always the last ([`refuse`]): what is asked for by its place is found at
+/// once, however many there are.
+fn unmarked(children: &[Ttlv]) -> &[Ttlv] {
+    match children {
+        [items @ .., last] if last.tag == TagId::REFUSED => items,
+        items => items,
+    }
 }
 
 /// An empty structure. Null if `tag` is not a tag.
@@ -324,9 +328,12 @@ pub unsafe extern "C" fn kmip_item_text_of(
     })
 }
 
-/// The mark of what a structure refused (`given` looks for it).
-fn refused(why: String) -> Ttlv {
-    Ttlv::new(TagId::REFUSED, Value::TextString(why))
+/// Marks the structure of `children` with what it refused (`given` looks for
+/// the mark): the first thing, if there were several.
+fn refuse(children: &mut Vec<Ttlv>, why: String) {
+    if unmarked(children).len() == children.len() {
+        children.push(Ttlv::new(TagId::REFUSED, Value::TextString(why)));
+    }
 }
 
 /// Adds `child` at the end of the structure `parent`, which becomes its
@@ -365,15 +372,15 @@ pub unsafe extern "C" fn kmip_item_add(parent: *mut kmip_item, child: *mut kmip_
             };
             let why = not_added(what, tag, why);
             if let Value::Structure(children) = &mut parent.value {
-                children.push(refused(why));
+                refuse(children, why);
             }
             return false;
         };
         if let Some(why) = unfit(&child) {
-            children.push(refused(not_added(what, tag, why)));
+            refuse(children, not_added(what, tag, why));
             return false;
         }
-        children.push(*child);
+        children.insert(unmarked(children).len(), *child);
         true
     })
 }
@@ -396,6 +403,28 @@ pub unsafe extern "C" fn kmip_item_equal(item: *const kmip_item, other: *const k
         (Ok(item), Ok(other)) => item == other,
         _ => false,
     })
+}
+
+/// About how many bytes `item` takes, with what is inside it.
+fn taken(item: &kmip_item) -> usize {
+    size_of::<kmip_item>()
+        + match &item.value {
+            Value::Structure(children) => children.iter().map(taken).sum(),
+            Value::ByteString(bytes) | Value::BigInteger(bytes) => bytes.len(),
+            Value::TextString(text)
+            | Value::Identifier(text)
+            | Value::Reference(text)
+            | Value::NameReference(text) => text.len(),
+            _ => 0,
+        }
+}
+
+/// About how many bytes of memory an item takes, with everything in it: for a
+/// program whose garbage collector sees only the pointer, to tell it. 0 if
+/// `item` is null, or nested deeper than 128 levels. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_item_memory(item: *const kmip_item) -> usize {
+    guard_value(0, || to_look_at(item).ok().flatten().map_or(0, taken))
 }
 
 /// Frees an item the caller owns, with everything in it. Null is accepted.
@@ -430,7 +459,9 @@ pub unsafe extern "C" fn kmip_item_type(item: *const kmip_item) -> u32 {
 /// How many items a structure has; 0 if it is not one.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_count(item: *const kmip_item) -> usize {
-    guard_value(0, || borrowed(item).map_or(0, |item| inside(item).count()))
+    guard_value(0, || {
+        borrowed(item).map_or(0, |item| unmarked(item.children()).len())
+    })
 }
 
 fn or_null(item: Option<&kmip_item>) -> *const kmip_item {
@@ -442,7 +473,7 @@ fn or_null(item: Option<&kmip_item>) -> *const kmip_item {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_at(item: *const kmip_item, index: usize) -> *const kmip_item {
     guard_value(std::ptr::null(), || {
-        or_null(borrowed(item).and_then(|item| inside(item).nth(index)))
+        or_null(borrowed(item).and_then(|item| unmarked(item.children()).get(index)))
     })
 }
 
@@ -450,10 +481,10 @@ pub unsafe extern "C" fn kmip_item_at(item: *const kmip_item, index: usize) -> *
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_child(item: *const kmip_item, tag: u32) -> *const kmip_item {
     guard_value(std::ptr::null(), || {
-        or_null(
-            borrowed(item)
-                .and_then(|item| item.children().iter().find(|child| child.tag.raw() == tag)),
-        )
+        or_null(borrowed(item).and_then(|item| {
+            let mut items = unmarked(item.children()).iter();
+            items.find(|child| child.tag.raw() == tag)
+        }))
     })
 }
 
@@ -494,11 +525,12 @@ pub unsafe extern "C" fn kmip_item_at_mut(item: *mut kmip_item, index: usize) ->
             Some(Ttlv {
                 value: Value::Structure(children),
                 ..
-            }) => children
-                .iter_mut()
-                .filter(|child| child.tag != TagId::REFUSED)
-                .nth(index)
-                .map_or(ptr::null_mut(), |child| child),
+            }) => {
+                let items = unmarked(children).len();
+                children[..items]
+                    .get_mut(index)
+                    .map_or(ptr::null_mut(), |child| child)
+            }
             _ => ptr::null_mut(),
         }
     })
@@ -668,7 +700,10 @@ pub unsafe extern "C" fn kmip_item_get_bytes(item: *const kmip_item) -> kmip_byt
 /// The item as text for a person: names instead of numbers, one item per
 /// line (a line break in a text is written `\n`, a backslash `\\`), the
 /// bytes of a Byte String or a Big Integer hidden, and so is a password or
-/// what else a credential holds. For the caller to free with
+/// what else a credential holds and, from 1.6.0 on, a text or a number that KMIP
+/// does not say what it is: the value of a vendor's attribute, and what is under
+/// a tag that is not KMIP's. It is cut at 1 MiB, and its last line then says how
+/// many items are not shown whole. For the caller to free with
 /// `kmip_string_free`. Null if `item` is null, or nested deeper than 128
 /// levels.
 #[unsafe(no_mangle)]
@@ -968,7 +1003,8 @@ pub unsafe extern "C" fn kmip_item_decode_naming(
 /// which `kmip_item_decode` reads whatever its size) or if structures are
 /// nested deeper than `max_depth` (0: the default, 64 levels; at most 128,
 /// more is taken as 128). For bytes that come from somewhere the program
-/// does not trust. `names` may be null.
+/// does not trust. `names` may be null. The items have their default limit:
+/// `kmip_item_decode_within`.
 ///
 /// # Safety
 /// As `kmip_item_decode_naming`.
@@ -984,6 +1020,42 @@ pub unsafe extern "C" fn kmip_item_decode_with(
     out: *mut *mut kmip_item,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
+    // SAFETY: the caller's promises.
+    unsafe {
+        kmip_item_decode_within(
+            encoding_number,
+            data,
+            len,
+            names,
+            max_message_size,
+            max_depth,
+            0,
+            out,
+            error,
+        )
+    }
+}
+
+/// `kmip_item_decode_with`, refusing also what has more items than
+/// `max_message_items`, counting each structure and each field (0: the
+/// default, 262,144, or one for each 64 bytes of `max_message_size` if that is
+/// more). From 1.6.0 on.
+///
+/// # Safety
+/// As `kmip_item_decode_naming`.
+#[unsafe(no_mangle)]
+#[allow(clippy::too_many_arguments)] // the bytes, how they are read and where the item goes
+pub unsafe extern "C" fn kmip_item_decode_within(
+    encoding_number: u32,
+    data: *const u8,
+    len: usize,
+    names: *const kmip_naming,
+    max_message_size: usize,
+    max_depth: usize,
+    max_message_items: usize,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promises.
         let (bytes, names) = unsafe { ((kmip_bytes { data, len }).lent(), naming(names)?) };
@@ -996,6 +1068,7 @@ pub unsafe extern "C" fn kmip_item_decode_with(
         if max_depth != 0 {
             limits.max_depth = max_depth;
         }
+        limits.max_message_items = max_message_items;
         let item = match encoding(encoding_number)? {
             Encoding::Ttlv => ttlv::decode_with(bytes, &limits).map_err(codec_failure)?,
             Encoding::Json => {

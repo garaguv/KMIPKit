@@ -10,6 +10,21 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `IsFingerprintedWithKmip` with `bound: true` takes only a sealed key that is of that column
+  ([docs/csharp/field-encryption.md](../../docs/csharp/field-encryption.md#finding-a-row-by-its-value)).
+
+### Changed
+
+- `AddKmipSecrets` goes through the objects that the KMS gives for the name of a secret for as long as
+  `KmipKit:ExchangeTimeout` at most (120 seconds unless it is set), and no further than the second that has the name. After that time it is
+  as if the KMS did not answer.
+
+### Fixed
+
+- An identifier that the KMS gave is on one line in the errors of a secret, and cut at 128 characters.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

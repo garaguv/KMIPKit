@@ -398,6 +398,7 @@ class kmip_options(Structure):
         ("version", c_uint32),
         ("ca_files", kmip_text_list),
         ("crl_pem", kmip_bytes),
+        ("max_message_items", c_size_t),
     ]
 
 
@@ -461,6 +462,7 @@ class kmip_transport(Structure):
         ("tls_details", CFUNCTYPE(None, c_void_p, c_void_p)),
         ("max_message_size", c_size_t),
         ("max_depth", c_size_t),
+        ("max_message_items", c_size_t),
     ]
 
 
@@ -2907,6 +2909,7 @@ class kmip_handler(Structure):
         ("on_query", CFUNCTYPE(c_uint32, c_void_p, POINTER(kmip_query_request), c_uint32, POINTER(kmip_query_response), c_void_p)),
         ("on_message", CFUNCTYPE(None, c_void_p, c_uint32)),
         ("on_message_extensions", CFUNCTYPE(c_uint32, c_void_p, c_uint32, c_void_p, c_uint32, c_void_p, c_void_p)),
+        ("confirms", c_bool),
     ]
 
 
@@ -2939,6 +2942,12 @@ class kmip_listener_options(Structure):
         ("message_timeout_ms", c_int64),
         ("ca_files", kmip_text_list),
         ("hand_over_unreadable", c_bool),
+        ("server_names", kmip_text_list),
+        ("crl_file", c_char_p),
+        ("crl_pem", kmip_bytes),
+        ("max_handshakes", c_size_t),
+        ("max_handshakes_per_address", c_size_t),
+        ("max_message_items", c_size_t),
     ]
 
 kmip_read_function = CFUNCTYPE(c_int32, c_void_p, c_void_p, c_size_t, c_void_p)
@@ -3077,7 +3086,6 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_error_unread_answer": (kmip_bytes, (c_void_p,)),
     "kmip_error_unread_answer_length": (c_size_t, (c_void_p,)),
     "kmip_error_unread_answer_encoding": (c_uint32, (c_void_p,)),
-    "kmip_error_has_unread_answer": (c_bool, (c_void_p,)),
     "kmip_error_unread_answer_text": (c_char_p, (c_void_p,)),
     "kmip_error_get_values": (POINTER(kmip_error_values), (c_void_p,)),
     "kmip_error_clone": (c_void_p, (c_void_p,)),
@@ -3104,7 +3112,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_item_text_of": (c_void_p, (c_uint32, c_uint32, c_char_p, c_size_t)),
     "kmip_item_add": (c_bool, (c_void_p, c_void_p)),
     "kmip_item_clone": (c_void_p, (c_void_p,)),
-    "kmip_item_equal": (c_bool, (c_void_p, c_void_p)),
+    "kmip_item_memory": (c_size_t, (c_void_p,)),
     "kmip_item_free": (None, (c_void_p,)),
     "kmip_item_tag": (c_uint32, (c_void_p,)),
     "kmip_item_type": (c_uint32, (c_void_p,)),
@@ -3130,6 +3138,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_message_length": (c_uint32, (c_void_p, c_size_t, c_size_t, c_void_p, POINTER(c_void_p))),
     "kmip_item_decode_naming": (c_uint32, (c_uint32, c_void_p, c_size_t, POINTER(kmip_naming), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_item_decode_with": (c_uint32, (c_uint32, c_void_p, c_size_t, POINTER(kmip_naming), c_size_t, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_item_decode_within": (c_uint32, (c_uint32, c_void_p, c_size_t, POINTER(kmip_naming), c_size_t, c_size_t, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_item_describe_naming": (c_void_p, (c_void_p, POINTER(kmip_naming))),
     "kmip_mask_describe": (c_void_p, (c_uint32, c_uint32)),
     "kmip_tag_name": (c_char_p, (c_uint32,)),
@@ -3181,6 +3190,8 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_attributes_at": (c_void_p, (c_void_p, c_size_t)),
     "kmip_attributes_get": (c_void_p, (c_void_p, c_uint32)),
     "kmip_attributes_copy_name": (c_void_p, (c_void_p,)),
+    "kmip_verdict_send": (c_uint32, (c_void_p, POINTER(c_void_p))),
+    "kmip_request_hook_answered": (None, (c_void_p, c_void_p, c_size_t, c_void_p)),
     "kmip_verdict_refuse": (c_uint32, (c_void_p, c_char_p, POINTER(c_void_p))),
     "kmip_verdict_fill": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(c_void_p))),
     "kmip_profile_check": (c_uint32, (c_char_p, c_char_p, POINTER(c_void_p))),
@@ -3206,7 +3217,6 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_client_free": (None, (c_void_p,)),
     "kmip_client_version": (c_uint32, (c_void_p,)),
     "kmip_client_copy_tls_detail": (c_void_p, (c_void_p, c_uint32)),
-    "kmip_client_copy_tls_details": (c_bool, (c_void_p, POINTER(c_void_p), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_client_add_credential": (c_uint32, (c_void_p, c_void_p, POINTER(c_void_p))),
     "kmip_client_remove_credential": (c_uint32, (c_void_p, c_void_p, c_void_p, POINTER(c_void_p))),
     "kmip_client_add_vendor": (c_uint32, (c_void_p, POINTER(kmip_vendor), POINTER(c_void_p))),
@@ -3257,7 +3267,6 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_batch_set_asynchronous": (c_uint32, (c_void_p, c_uint32, POINTER(c_void_p))),
     "kmip_batch_set_any_order": (c_uint32, (c_void_p, c_bool, POINTER(c_void_p))),
     "kmip_batch_set_call": (c_uint32, (c_void_p, POINTER(kmip_call), POINTER(c_void_p))),
-    "kmip_batch_clear_settings": (c_uint32, (c_void_p, POINTER(c_void_p))),
     "kmip_batch_add": (c_uint32, (c_void_p, c_uint32, c_void_p, c_void_p, POINTER(c_void_p))),
     "kmip_batch_add_operation": (c_uint32, (c_void_p, c_uint32, c_void_p, c_void_p, POINTER(c_void_p))),
     "kmip_batch_set_ephemeral": (c_uint32, (c_void_p, c_size_t, POINTER(c_void_p))),
@@ -3304,6 +3313,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_detect_profile": (c_uint32, (c_void_p, kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_batch_new": (c_void_p, (c_void_p,)),
     "kmip_async_batch_send": (c_uint32, (c_void_p, c_void_p, kmip_batch_completion, c_void_p, POINTER(c_void_p))),
+    "kmip_refusal_accept": (None, (c_void_p,)),
     "kmip_refusal_set_message": (None, (c_void_p, c_char_p)),
     "kmip_client_serve": (c_uint32, (c_void_p, POINTER(kmip_handler), c_void_p, POINTER(c_void_p))),
     "kmip_respond": (c_uint32, (POINTER(kmip_handler), kmip_bytes, POINTER(kmip_buffer), c_void_p, POINTER(c_void_p))),
@@ -3377,7 +3387,10 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_envelope_info_file": (c_uint32, (c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_sealed_info_free": (None, (POINTER(kmip_sealed_info),)),
     "kmip_blind_index_new_key": (c_uint32, (c_void_p, c_void_p, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_blind_index_new_key_for": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_blind_index_bind_key": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_blind_index_open": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_blind_index_open_bound": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_blind_index_fingerprint": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_blind_index_free": (None, (c_void_p,)),
     "kmip_jws_key_read": (c_uint32, (c_void_p, POINTER(kmip_id), c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
@@ -3541,6 +3554,7 @@ KMIP_TTLV_PROBLEM_INVALID_BOOLEAN = 0x8
 KMIP_TTLV_PROBLEM_INVALID_UTF8 = 0x9
 KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN = 0xa
 KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE = 0xb
+KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS = 0xc
 KMIP_LOG_OFF = 0x0
 KMIP_LOG_ERROR = 0x1
 KMIP_LOG_WARN = 0x2

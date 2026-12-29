@@ -26,12 +26,13 @@ public final class Admin {
      *
      * @param folder the folder
      * @param clients the assignments; null for {@code clients.yaml} in the folder
-     * @param keys the keys policies must be signed by; none: no signature asked for
+     * @param keys the keys policies must be signed by; null: no signature is asked for
      * @param state the server's state folder, or null
      * @return one line per mistake, as a compiler writes them; none if it can be published
+     * @throws IllegalArgumentException if {@code keys} is an empty list
      */
     public static List<String> validate(Path folder, Path clients, List<TrustedKey> keys, Path state) {
-        List<TrustedKey> signers = List.copyOf(keys);
+        List<TrustedKey> signers = keys == null ? List.of() : TrustedKey.signers(keys);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(ADDRESS);
             Native.check(arena, error -> (int) Native.VALIDATE.invokeExact(

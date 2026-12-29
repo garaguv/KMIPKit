@@ -227,7 +227,10 @@ Console.WriteLine(Kmip.MaskDescribe(Tag.CryptographicUsageMask, 12)); // "Encryp
   `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads within
   limits: the most bytes, in the three encodings, and the deepest nesting (at
   most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one
-  is `ErrorKind.InvalidArgument`. From 1.4.0 on.
+  is `ErrorKind.InvalidArgument`. From 1.4.0 on. A last argument,
+  `maxMessageItems`, from 1.6.0 on, is the most items, counting each structure
+  and each field; 0 is 262,144, or one for each 64 bytes of `maxMessageSize` if
+  that is more.
 - The text of an item can have a zero character (`"\0"`), so an item that was
   read is written again as it was, but in XML, which has no such character. A
   text field of a request or a structure still refuses one before anything is

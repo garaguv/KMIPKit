@@ -147,6 +147,7 @@ pub struct kmip_options {
     pub version: u32,
     pub ca_files: kmip_list<*const c_char>,
     pub crl_pem: kmip_bytes,
+    pub max_message_items: usize,
 }
 
 /// The text at `pointer` of the field `field`, or `None` if it is null.
@@ -553,7 +554,11 @@ pub(crate) unsafe fn builder(
     if let Some(timeout) = wait(options.exchange_timeout_ms) {
         builder = builder.exchange_timeout(timeout);
     }
-    if let Some(limits) = limits(options.max_message_size, options.max_depth) {
+    let mut within = limits(options.max_message_size, options.max_depth);
+    if options.max_message_items != 0 {
+        within.get_or_insert_default().max_message_items = options.max_message_items;
+    }
+    if let Some(limits) = within {
         builder = builder.limits(limits);
     }
     let password = text(options.password, "password")?.map(Secret::new);

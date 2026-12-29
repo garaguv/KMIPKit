@@ -199,7 +199,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.Key(ctx, client, name)` | The identifier of the *Active* key named `name`. |
 | `guard.Rotate(ctx, client, recipe, name, options)` | Gives it new material. `options`, which may be nil, is a `RotateOptions`: its `Offset` is how long until the new key is *Active*, in whole seconds (nil: at once). Returns a `*Rotated`. |
 | `guard.RotateIfDue(ctx, client, recipe, name, options)` | The same if the key is older than the `rotate_every` of its recipe; if not, nil without an error. |
-| `guard.Inventory(ctx, client, options)` | Every key the client sees: an `*Inventory`. `options`, which may be nil, is an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500). |
+| `guard.Inventory(ctx, client, options)` | Every key the client sees: an `*Inventory`. `options`, which may be nil, is an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500), and its `TimeLimit`, from 1.6.0 on, how long it may take in all ([how long it may take](../agility.md#the-inventory)) (0: an hour; negative: for as long as it takes). |
 | `Rotated`, `RotatedKey` | `Created` and `Replaced`: of each, its `UniqueIdentifier` and, of a pair, its `PublicKey`, and the `State` and `PublicState` read afterwards (nil if one could not be read, or there is no public key); and the `Problems`. |
 | `RotationProblem`, `RotationProblemKind` | The `Message`, with the identifier of the key, and the `Kind`: `ProblemNameNotMoved`, `ProblemNotActive`, `ProblemDates`, `ProblemReplacedNotActive`, `ProblemNotMarked`, `ProblemUnread`, `ProblemNotAsRecipe` ([what to do with each](../agility.md#rotating-a-key)); `ProblemOther`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `CSV()` and `CBOM()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.1.0 on): the `Keys` there are, those a program left out or changed too (from 1.3.0 on; before, what the server had said). Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; nil if it is not known; from 1.1.0 on), `MadeUnder`, `Policies` and `Recipe` (those its mark names), `Today`, `Due` (nil if it is not known) and `Failure`, why it could not be read. |
@@ -392,7 +392,7 @@ policy nor a guard: a client is enough.
 
 | Item | What it is |
 |---|---|
-| `agility.Certificates(ctx, client, within, options)` | The certificates the client sees: a `*CertificateInventory`. `within` is a `time.Duration`; `options`, which may be nil, an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500). |
+| `agility.Certificates(ctx, client, within, options)` | The certificates the client sees: a `*CertificateInventory`. `within` is a `time.Duration`; `options`, which may be nil, an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500), and its `TimeLimit` is that of [`guard.Inventory`](#keys-by-name-rotation-and-the-inventory). |
 | `agility.RenewCertificate(ctx, client, id, options)` | Has the server issue it again: a `*Renewed`. `id` is a `kmipkit.ID`, as `Certificates` gives it: a `TextID` or a `ReferenceID`. `options` may be nil. A new certificate made by a *Certify* is named with `agility.RenewingSuffix` until it takes the name. |
 | `RenewOptions` | `Offset`; `PublicKey`, that of a new pair of the server, a `kmipkit.ID` too; `CertificateRequest`, a PKCS#10 one, DER or PEM; and the `Attributes` of the request. |
 | `CertificateInventory`, `InventoryCertificate` | The `Certificates`, and whether they are `Complete`. Of each: `UniqueIdentifier`, `Names`, `State`, `Subject`, `AlternativeNames`, `Issuer`, `SerialNumber`, `NotBefore`, `NotAfter`, `PublicKey`, `ReplacedBy`, `Expiring` (nil if it is not known) and `Failure`; from 1.3.0 on, `SignatureAlgorithm` (its name in OpenSSL), `KeyAlgorithm` (that of its public key, its name in KMIP) and `KeyLength` (of an RSA, a DSA or an EC key). |
@@ -507,7 +507,8 @@ What each does, and what to be careful with, in every language:
 | Option | What it is |
 |---|---|
 | `ReencryptOptions.ThroughTheClient` | Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries and the slices of this module are wiped; but **those of the core's module, and what the Go runtime copied, are not**: they stay in the memory of the process until it is used again. |
-| `ReencryptOptions.CryptographicParameters` | Those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); nil for the key's own. |
+| `ReencryptOptions.CryptographicParameters` | Those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); nil for the key's own. |
+| `ReencryptOptions.OldKeys` | From 1.6.0 on. The old keys whose data is encrypted again, each an `OldKey` with its `UniqueIdentifier` and the `CryptographicParameters` the data has to say, or nil. The key and the parameters of the data have to be those of one of them; other data is `StatusRefused`, and is not decrypted. Without them, the key in use and those it replaced, by the server's links, and data with a tag ([why](../agility.md#re-encrypting-what-the-old-key-encrypted)). |
 | `VerifyOptions.OneIsEnough` | Accepts one valid signature. |
 | `VerifyOptions.AcceptDenied` | Accepts one whose key or parameters the policies in force refuse, or when none is in force. |
 | `VerifyOptions.WithoutPrivateKey` | Accepts one whose private key the server does not say. |
@@ -1157,8 +1158,11 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`SignedBy`) takes only policies signed with one of
 their private keys, and a new version only if its `serial` is higher than
 the one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The
-example signs the sample policy, sees a change made without the key
+([signed policies](../agility/policy-format.md#signed-policies)).
+With nil no signature is asked for; an empty list that is not nil is an error,
+as in a central server and in `Validate`. A list that nothing was appended to is
+nil: a program that reads its keys from somewhere has to look at its length.
+The example signs the sample policy, sees a change made without the key
 refused, a later signed version put in force, and the first version, put
 back with its good signature, refused for its serial
 ([`examples/policy_signed`](../../bindings/go-agility/examples/policy_signed/main.go)):
@@ -1285,8 +1289,9 @@ version), `Policies()` (a `PublishedPolicy` for each it gives, its `Name` and th
 `StandingState`: `StandingApplied`, `StandingDeprecated`, `StandingRefused`,
 `StandingKept` or `StandingPending`), the `Problems`, and
 `HasTrouble`, whether something needs a person: a problem, a program that no
-line of `clients.yaml` names (its `Line` is 0), or a policy that a program
-refused (from 1.3.0 on). `Validate`,
+line of `clients.yaml` names (its `Line` is 0), a policy that a program
+refused (from 1.3.0 on) or, from 1.6.0 on, a status `Written` over 60 seconds ago: the
+server writes its file every 10, so it does not run, or cannot write. `Validate`,
 `Deprecate` and `Restore` are its commands.
 
 `central.Clients()` gives what it knows of each connection, those open and the last
@@ -1295,7 +1300,9 @@ certificate), `Address` (from where it connected), `Connected`, `Listening`,
 `Policies` (nil if no line of `clients.yaml` matches it) and `Deliveries`. A
 `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its
 *Unique Identifier*), `Answer` (a `DeliveryAnswer`: `DeliveryApplied`, `DeliveryRefused`, `DeliveryFailed` or `DeliveryKept`) and `Why`.
-From 1.3.0 on.
+From 1.3.0 on. `Identity` and `Why`, here and in the status, are text that a program
+chose: take it as untrusted, and escape it (`%q`) before a terminal or a log
+sees it.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:
@@ -1319,8 +1326,9 @@ and numbers above:
 | `CipherList`, `CipherSuites` | "": Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `StartCentral`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.1.0 on. |
 | `Timeout` | 0: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.3.0 on, as the three rows below. |
 | `AcceptTimeout` | 0: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
-| `MaxMessageSize` | 0: 16 MiB | The largest message accepted, in bytes. |
+| `MaxMessageSize` | 0: 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
 | `MaxDepth` | 0: 64 | The deepest nesting accepted, at most 128. |
+| `MaxConnectionsPerClient` | 0: 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
 | `MessageTimeout` | 0: 120 seconds, or `Timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` (from 1.3.0 on). From 1.1.0 on. |
 
 A central server and a program of the same process that listens to it

@@ -1197,3 +1197,37 @@ fn a_rotated_key_that_is_not_right_is_neither_activated_nor_marked() {
     assert_eq!(kinds(&rotated), [NotActive]);
     assert_eq!(rotated.state, Some(State::PreActive));
 }
+
+/// The keys of a migration that did not end are given as the server names
+/// them, each once, and the text about them is on one line.
+#[test]
+fn an_unfinished_migration_says_each_key_once_and_on_one_line() {
+    let (mut client, shared, guard) = connected(Version::V2_1);
+    let old = active(&mut client, &guard, "dek", "k").unique_identifier;
+    let to = "9\nanother line";
+    shared.0.lock().unwrap().renumber(&old.to_string(), to);
+    let old = Identifier::Id(to.to_string());
+    for other in ["8", "8", "7"] {
+        let to = Identifier::Id(other.to_string());
+        add(
+            &mut client,
+            &old,
+            link(LinkType::ReplacementObjectLink, &to),
+        );
+    }
+    guard.set_policy(after());
+    let error = guard.migrate(&mut client, "dek", "k").unwrap_err();
+    let text = error.to_string();
+    assert!(
+        text.contains("The data is under 9\\nanother line"),
+        "{text}"
+    );
+    assert!(!text.contains('\n'), "{text:?}");
+    let KeyError::Unfinished(unfinished) = error else {
+        panic!("{error:?}");
+    };
+    assert_eq!(unfinished.message, text);
+    assert_eq!(unfinished.replaced, [old]);
+    let waiting = unfinished.waiting.iter().map(Identifier::to_string);
+    assert_eq!(waiting.collect::<Vec<_>>(), ["8", "7"]);
+}

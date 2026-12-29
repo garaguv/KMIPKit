@@ -41,6 +41,8 @@ The levels are `Error`, `Warn`, `Info`, `Debug` and `Trace`. Without touching
 the program, the environment variable `KMIPKIT_LOG=debug` turns the logs on,
 to the standard error or to the file `KMIPKIT_LOG_FILE` names
 ([what each level adds](../diagnostics.md#the-librarys-logs)).
+From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with
+capabilities) reads neither variable.
 
 Without a function, `set_logger(LogLevel::Debug)` writes to the standard error.
 `set_logger(LogLevel::Off)` turns the logs off, and `log_level()` says the
@@ -76,7 +78,7 @@ opts.trace = [](const kmipkit::TraceEvent& event) {
 |---|---|---|
 | `kind` | `Request`, `Response`, `Reconnecting`, `Retrying`, `Failed`, and from 1.2.0 on `Call` and `PoolWaited` ([metrics and traces](telemetry.md)). | All |
 | `text` | The whole event as text, secrets hidden. | All |
-| `message` | The message sent or received, as text, secrets hidden. | `Request`, `Response` |
+| `message` | The message sent or received, as text, secrets hidden. So is a vendor's text or number, which KMIP does not say what it is, and the text is cut at 1 MiB (from 1.6.0 on). | `Request`, `Response` |
 | `elapsed` | How long the server took. | `Response` |
 | `host`, `port` | Where the client connects again. | `Reconnecting` |
 | `attempt`, `attempts` | Which attempt this is, and how many there may be. | `Retrying` |

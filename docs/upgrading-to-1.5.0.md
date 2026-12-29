@@ -1,7 +1,7 @@
 # Upgrading from 1.4.0 to 1.5.0
 
 What a program written for 1.4.0 has to change. 1.5.0 is the one MINOR version that
-breaks a program: it makes the eight languages do the same
+goes further than [a MINOR may](releases.md#where-a-minor-may-be-stricter): it makes the eight languages do the same
 ([why](decisions/0084-one-way-in-the-eight-languages.md)). This page has what most
 programs meet. **The whole list is in the changelog of each package**, under *Changed*,
 first word *Breaking*, with what to write now; each language below links to its own.

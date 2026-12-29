@@ -561,6 +561,9 @@ nested up to 64 levels. For bytes the program does not trust,
 in the three encodings, and the deepest nesting. 0 is the default of each,
 16 MiB and 64 levels; the depth is at most 128. What is beyond a limit is
 `KMIP_STATUS_INVALID_ARGUMENT`, as anything else that cannot be read.
+`kmip_item_decode_within` (from 1.6.0 on) takes after them the most items,
+counting each structure and each field: 0 is 262,144, or one for each 64 bytes
+of the first limit if that is more.
 
 ```c
 kmip_item *written = kmip_item_text(KMIP_TAG_OBJECT_GROUP, "payments");

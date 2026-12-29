@@ -89,8 +89,15 @@ export class Telemetry {
     const failed =
       event.errorKind === null ? null : (constantName(Status, event.errorKind) ?? 'INTERNAL');
     if (failed !== null) attributes['error.type'] = failed;
-    if (event.resultReason !== null) attributes['kmip.result_reason'] = event.resultReason;
-    this.#calls.record(event.durationUs / 1e6, attributes);
+    const measured = { ...attributes };
+    if (event.resultReason !== null) {
+      attributes['kmip.result_reason'] = event.resultReason;
+      // A number KMIP does not name (0x80000001) is the server's to choose, and each value of an
+      // attribute is one more series that a backend keeps.
+      const named = !event.resultReason.startsWith('0x');
+      measured['kmip.result_reason'] = named ? event.resultReason : '_OTHER';
+    }
+    this.#calls.record(event.durationUs / 1e6, measured);
     const end = Date.now();
     const span = this.#tracer.startSpan(`KMIP ${event.operation ?? ''}`, {
       kind: SpanKind.CLIENT,

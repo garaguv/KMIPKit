@@ -598,8 +598,8 @@ class AgilityTest {
         try (CentralServer central = server.central(folder);
              Store store = Store.of(Source.central(server.connection(central.port())));
              Guard guard = store.guard(Mode.ENFORCE)) {
-            assertEquals(List.of(), Admin.validate(folder, null, List.of(), null));
-            assertFalse(Admin.validate(folder.resolve("nothing"), null, List.of(), null).isEmpty());
+            assertEquals(List.of(), Admin.validate(folder, null, null, null));
+            assertFalse(Admin.validate(folder.resolve("nothing"), null, null, null).isEmpty());
             assertTrue(central.address().startsWith("127.0.0.1:"), central.address());
             assertEquals(1, serial(guard));
             ClientReport listening = client(central, ClientReport::listening);
@@ -741,6 +741,7 @@ class AgilityTest {
                  .acceptTimeout(Duration.ofSeconds(-1))
                  .maxMessageSize(1 << 20)
                  .maxDepth(32)
+                 .maxConnectionsPerClient(1)
                  .start()) {
             try (Client client = Client.connect(server.options().port(central.port()))) {
                 CentralStatus status = CentralStatus.of(central.status());
@@ -749,7 +750,10 @@ class AgilityTest {
                 assertEquals(1, status.policies().get(0).serial());
                 assertFalse(status.policies().get(0).deprecated());
                 assertEquals(List.of(), status.problems());
+                assertTrue(status.written().isAfter(Instant.now().minusSeconds(60)));
                 assertNotNull(client);
+                // The same certificate: one is its limit.
+                assertThrows(KmipException.class, () -> Client.connect(server.options().port(central.port())));
             }
             closed = central;
         }
@@ -762,6 +766,7 @@ class AgilityTest {
              "connected": true, "since": 10, "policies": [{"policy": "p", "state": "refused", "why": "old"}]}]}
             """);
         assertTrue(refused.hasTrouble());
+        assertNull(refused.written());
         assertEquals(List.of(new CentralStatus.ClientStatus(1, "CN=a", "a", 3L, true, Instant.ofEpochSecond(10),
             List.of(new CentralStatus.PolicyStanding("p", CentralStatus.State.REFUSED, "old")))), refused.clients());
         assertEquals(AgilityException.INVALID_ARGUMENT,
@@ -909,6 +914,7 @@ class AgilityTest {
         CentralServer.Builder central = CentralServer.builder(folder, server.file("server.pem"),
             server.file("server.key"), server.file("ca.pem"));
         assertThrows(IllegalArgumentException.class, () -> central.maxConnections(-1));
+        assertThrows(IllegalArgumentException.class, () -> central.maxConnectionsPerClient(-1));
         assertThrows(IllegalArgumentException.class, () -> central.handshakes(-1, 8));
         assertThrows(IllegalArgumentException.class,
             () -> central.handshakeTimeout(Duration.ofSeconds(-5)).start());
@@ -1217,7 +1223,9 @@ class AgilityTest {
              Guard guard = Guard.of(policy, Mode.ENFORCE);
              Client client = Client.connect(TestServer.get().options().requestHook(message -> {
                  Verdict verdict = guard.decide(message);
-                 written.set(verdict instanceof Verdict.Fill fill ? fill.message().toString() : "");
+                 // Its toString() hides the value of a vendor's attribute.
+                 written.set(verdict instanceof Verdict.Fill fill
+                     ? new String(fill.message().encode(Encoding.JSON), StandardCharsets.UTF_8) : "");
                  return verdict;
              }))) {
             guard.onFinding(findings::add);
@@ -1407,8 +1415,11 @@ class AgilityTest {
                     give(clients, "other, payments");
                     central.refresh();
                     List<Change> told = Collections.synchronizedList(new ArrayList<>());
-                    try (Store store = Store.builder(Source.central(server.connection(central.port())))
-                             .signedBy(signed ? List.of(trusted) : List.of()).build();
+                    Store.Builder builder = Store.builder(Source.central(server.connection(central.port())));
+                    if (signed) {
+                        builder.signedBy(List.of(trusted));
+                    }
+                    try (Store store = builder.build();
                          Guard guard = store.guard(Mode.ENFORCE)) {
                         store.onChange(told::add);
                         give(clients, "payments");

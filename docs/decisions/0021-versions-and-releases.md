@@ -12,7 +12,11 @@ files of every package are in one GitHub release, by
 [0078](0078-one-release-for-every-package.md); the tags stay one per package.
 Since 1.1.0 the jar and the NuGet package carry the C library, by
 [0042](0042-the-c-library-inside-the-packages.md): a fix of the core or of OpenSSL is a
-PATCH of them too.
+PATCH of them too. Since 2026-12-28 a MINOR may make the library
+stricter where that makes a program safer, although a program may have to change: the
+maintainer chose this rule over a narrower one, of limits and of what comes from outside
+only, and it promises less of every later MINOR. What it may do, what it never does and
+how it is said are in [releases](../releases.md#where-a-minor-may-be-stricter).
 
 ## Context
 
@@ -41,7 +45,8 @@ interface, and it changes far less often than the library.
   when something is added: an operation, a setting, **the support of
   another KMIP version** (that is a MINOR, never a MAJOR); PATCH for a
   fix. While a package is 0.x, a MINOR may break and a PATCH does not. 1.5.0 is
-  the one other MINOR that breaks ([0084](0084-one-way-in-the-eight-languages.md)). The
+  the one other MINOR that breaks more than the *Status* above says
+  ([0084](0084-one-way-in-the-eight-languages.md)). The
   KMIP versions a release supports are in a compatibility table of the
   documentation ([releases](../releases.md)), not in its number.
 - **One version line per published package**, each with its own tag:

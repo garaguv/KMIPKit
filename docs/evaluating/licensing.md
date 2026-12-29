@@ -72,7 +72,7 @@ Every one can be taken under MIT or Apache-2.0. Without the asynchronous
 client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and
 `tokio-openssl` are not there; without profile files (the Rust library
 by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl`
-and the second `syn`. `nix` is the probe's, on Linux and macOS.
+and the second `syn`. `nix` is there on Linux and macOS only.
 
 MIT and Apache-2.0 both ask that their notice travel with copies. If you
 ship a binary that contains KMIPKit, your usual tool for collecting the

@@ -67,11 +67,18 @@ How to say whom to trust and who the client is, with examples, is in
 ## Limits
 
 `Limits` is `#[non_exhaustive]`, so that a bound added later is not a
-breaking change: start from `Limits::default()` (16 MiB, 64 levels) and
-change the fields wanted. A field of 0 is its default, from 1.4.0 on (before,
-nothing was read with it). No depth above `Limits::DEEPEST` (128) is
+breaking change: start from `Limits::default()` (16 MiB, 64 levels, 262,144
+items) and change the fields wanted. A field of 0 is its default, from 1.4.0 on
+(before, nothing was read with it). No depth above `Limits::DEEPEST` (128) is
 accepted: a larger `max_depth` is taken as 128, so that no message can
 overflow the stack of the thread that reads it.
+
+`max_message_items`, from 1.6.0 on, is the most items a message may have,
+counting each structure and each field, in TTLV, JSON and XML alike. An item
+takes 8 bytes of a message and up to some 180 of memory once it is read, so the
+size alone does not bound what reading a message costs. Its default grows with
+the size: one for each 64 bytes of `max_message_size`, and never fewer than
+262,144.
 
 ```rust
 use kmipkit::ttlv::Limits;

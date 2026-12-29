@@ -18,8 +18,8 @@ test('arguments are a list, file names as they are', () => {
   assert.deepStrictEqual(
     lib.commandArgs('seal', { file: 'q4.pdf', keyId: 'k-1', out: 'q4.pdf.sealed' }, {}),
     ['encrypt', 'q4.pdf', '--key-id', 'k-1', '--out', 'q4.pdf.sealed']);
-  assert.deepStrictEqual(lib.commandArgs('open', { file: 'q4.pdf.sealed', out: 'q4.pdf' }, { server: 's' }),
-    ['--server', 's', 'decrypt', 'q4.pdf.sealed', '--out', 'q4.pdf']);
+  assert.deepStrictEqual(lib.commandArgs('open', { file: 'q4.pdf.sealed', keyId: 'k-1', out: 'q4.pdf' }, { server: 's' }),
+    ['--server', 's', 'decrypt', 'q4.pdf.sealed', '--key-id', 'k-1', '--out', 'q4.pdf']);
   assert.deepStrictEqual(lib.commandArgs('connection', {}, {}), ['config', 'check']);
   assert.deepStrictEqual(lib.commandArgs('inventory', { file }, {}), ['policy', 'inventory', file]);
   assert.throws(() => lib.commandArgs('rm', {}, {}));

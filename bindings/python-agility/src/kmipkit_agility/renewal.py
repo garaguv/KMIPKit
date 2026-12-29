@@ -22,6 +22,7 @@ from .rotation import (
     RotationProblem,
     Sender,
     identifier_in,
+    inventory_options,
     now,
     problems_of,
     run_steps,
@@ -99,7 +100,13 @@ class Renewed:
     problems: list[RotationProblem]
 
 
-def certificates(client: Client, within: timedelta, page_size: int = 500) -> CertificateInventory:
+def certificates(
+    client: Client,
+    within: timedelta,
+    page_size: int = 500,
+    *,
+    time_limit: timedelta | None = None,
+) -> CertificateInventory:
     """The certificates `client` sees, and which end `within` that time or
     have ended (`InventoryCertificate.expiring`).
 
@@ -107,24 +114,34 @@ def certificates(client: Client, within: timedelta, page_size: int = 500) -> Cer
     two requests for each one, whose dates are read from the certificate
     itself. It fails only if they cannot be listed: one that cannot be read
     has its `error`, and an `expiring` of None, of which a program that warns
-    has to warn too."""
-    return now(_certificates(Now(client), within, page_size))
+    has to warn too.
+
+    `time_limit`: how long it may take in all (None or
+    zero: an hour; negative: for as long as it takes). If the server has not
+    ended its list by then, it fails; if it has, those left have their `error`
+    (from 1.6.0 on)."""
+    return now(_certificates(Now(client), within, page_size, time_limit))
 
 
 async def certificates_async(
-    pool: AsyncPool, within: timedelta, page_size: int = 500
+    pool: AsyncPool,
+    within: timedelta,
+    page_size: int = 500,
+    *,
+    time_limit: timedelta | None = None,
 ) -> CertificateInventory:
     """`certificates` over the connections of `pool`, without blocking the event loop."""
-    return await _certificates(pool, within, page_size)
+    return await _certificates(pool, within, page_size, time_limit)
 
 
-async def _certificates(client: Sender, within: timedelta, page_size: int) -> CertificateInventory:
+async def _certificates(
+    client: Sender, within: timedelta, page_size: int, time_limit: timedelta | None
+) -> CertificateInventory:
     seconds = whole(within // timedelta(seconds=1), "within", 64)
-    size = whole(page_size, "page_size")
+    options = inventory_options(page_size, time_limit)
+    start = lib().kmip_agility_certificates_start_with
     done = await run_steps(
-        client,
-        lambda _, version: made(lib().kmip_agility_certificates_start, seconds, size, version),
-        None,
+        client, lambda _, version: made(start, seconds, byref(options), version), None
     )
     answer = done.answer
     return CertificateInventory(

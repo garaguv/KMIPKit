@@ -24,8 +24,10 @@ import java.nio.file.Files;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -41,6 +43,7 @@ import org.springframework.boot.health.autoconfigure.contributor.ConditionalOnEn
 import org.springframework.cloud.context.environment.EnvironmentChangeEvent;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -146,14 +149,20 @@ public class KmipKitAutoConfiguration {
             if (pool == null) {
                 return () -> { };
             }
-            List<byte[]> indexKeys;
-            try {
-                indexKeys = properties.getEnvelope().getIndexKeys().stream().map(Base64.getDecoder()::decode).toList();
-            } catch (IllegalArgumentException failure) {
-                throw wrong("kmipkit.envelope.index-keys", "not in base64: " + failure.getMessage());
-            }
-            KmipFieldEncryption.use(chosen, pool, indexKeys);
+            Map<String, List<byte[]>> columnIndexKeys = new HashMap<>();
+            properties.getEnvelope().getColumnIndexKeys().forEach((context, keys) -> columnIndexKeys.put(context,
+                decoded("kmipkit.envelope.column-index-keys[" + context + "]", keys)));
+            KmipFieldEncryption.use(chosen, pool,
+                decoded("kmipkit.envelope.index-keys", properties.getEnvelope().getIndexKeys()), columnIndexKeys);
             return () -> KmipFieldEncryption.forget(chosen, pool);
+        }
+
+        private static List<byte[]> decoded(String property, List<String> keys) {
+            try {
+                return keys.stream().map(Base64.getDecoder()::decode).toList();
+            } catch (IllegalArgumentException failure) {
+                throw wrong(property, "not in base64: " + failure.getMessage());
+            }
         }
 
         /** The entity managers wait for the envelope: a bean may read an entity while the context starts. */
@@ -242,16 +251,19 @@ public class KmipKitAutoConfiguration {
     @ConditionalOnClass(name = "org.springframework.boot.actuate.endpoint.SanitizingFunction")
     static class SecretsSanitizingConfiguration {
         @Bean
+        @Lazy(false)
         SanitizingFunction kmipKitSecretsSanitizer(ConfigurableEnvironment environment) {
-            return data -> secrets(environment)
-                .filter(secrets -> data.getValue() != null && secrets.isIn(data.getValue().toString())).isPresent()
-                ? data.withSanitizedValue() : data;
+            // During a refresh another one is in its place, which knows only what it gave itself.
+            Optional<KmipSecrets> original = secrets(environment);
+            return data -> data.getValue() != null && Stream.concat(original.stream(), secrets(environment).stream())
+                .anyMatch(secrets -> secrets.isIn(data.getValue().toString())) ? data.withSanitizedValue() : data;
         }
     }
 
     /** A refresh of Spring Cloud reads the secrets again, before the beans that use them are made again. */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "org.springframework.cloud.context.environment.EnvironmentChangeEvent")
+    @Lazy(false)
     static class SecretsRefreshConfiguration {
         private final ConfigurableEnvironment environment;
         private final Optional<KmipSecrets> secrets;

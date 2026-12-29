@@ -20,6 +20,31 @@ bool another_abi_is_refused() {
     }
     return false;
 }
+
+/// What a text becomes, and a text longer than any of the library stays as it is.
+bool texts_are_translated() {
+    using kmipkit::detail::translate_c_names;
+    const std::string pairs[][2] = {
+        {"`kmip_options.timeout_ms`, kmip_options.encoding.",
+            "`ClientOptions.timeout`, ClientOptions.encoding."},
+        {"kmip_options.timeout_ms_x kmip_locate", "ClientOptions.timeout_ms_x Client::locate"},
+        {"KMIP_ENCODING_* akmip_locate kmip_locates kmip_", "KMIP_ENCODING_* akmip_locate kmip_locates kmip_"},
+        {"", ""},
+    };
+    bool good = true;
+    for (const auto& [c_text, expected] : pairs) {
+        const std::string read = translate_c_names(c_text);
+        if (read != expected) {
+            std::cerr << c_text << " is " << read << ", not " << expected << '\n';
+            good = false;
+        }
+    }
+    std::string longest = "kmip_locate";
+    longest.resize(kmipkit::detail::kLongestTranslated, ' ');
+    const std::string longer = longest + ' ';
+    return good && translate_c_names(longest).starts_with("Client::locate ") &&
+        translate_c_names(longer) == longer;
+}
 } // namespace
 
 int main() {
@@ -41,5 +66,7 @@ int main() {
     std::cout << hints << " hints, " << failed << " with a name of C\n";
     const bool refused = another_abi_is_refused();
     std::cout << "a library of another ABI is " << (refused ? "" : "not ") << "refused\n";
-    return hints >= 30 && failed == 0 && refused ? 0 : 1;
+    const bool translated = texts_are_translated();
+    std::cout << "the texts are " << (translated ? "" : "not ") << "as they should\n";
+    return hints >= 30 && failed == 0 && refused && translated ? 0 : 1;
 }

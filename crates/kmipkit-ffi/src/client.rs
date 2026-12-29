@@ -287,7 +287,8 @@ pub type kmip_trace_function = Option<unsafe extern "C" fn(*mut c_void, *const k
 
 /// What a request hook says of a request message, lent to the hook for its
 /// call: the message is sent as it is unless the hook calls
-/// `kmip_verdict_refuse` or `kmip_verdict_fill` on it.
+/// `kmip_verdict_refuse` or `kmip_verdict_fill` on it
+/// (`kmip_request_hook_answered` is for a hook that must say it).
 pub struct kmip_verdict {
     said: Verdict,
 }
@@ -530,6 +531,11 @@ pub struct kmip_options {
     /// the client, or of the pool, for as long as it lives: with new ones the program
     /// makes another. From 1.5.0 on.
     pub crl_pem: kmip_bytes,
+    /// The most items a message may have, counting each structure and each
+    /// field: an item takes 8 bytes of a message and up to some 180 of memory
+    /// once it is read. 0: the default, 262,144, or one for each 64 bytes of
+    /// `max_message_size` if that is more. From 1.6.0 on.
+    pub max_message_items: usize,
 }
 
 /// KMIP 2.0.
@@ -676,6 +682,24 @@ pub(crate) fn credential(
 ) -> Result<Credential, Failure> {
     Credential::decode(item::required(credential)?, version)
         .map_err(|error| Failure::detailed(&error))
+}
+
+/// What `item` is as a credential in each version of KMIP that reads it, for
+/// one to stop sending: one of the options was read before a version was
+/// agreed on, and may be another value in the version of the connection. If
+/// none reads it, why `version` does not.
+pub(crate) fn readings(
+    item: *const kmip_item,
+    version: Version,
+) -> Result<Vec<Credential>, Failure> {
+    let readings: Vec<Credential> = Version::ALL
+        .into_iter()
+        .filter_map(|version| credential(item, version).ok())
+        .collect();
+    match readings.is_empty() {
+        true => credential(item, version).map(|one| vec![one]),
+        false => Ok(readings),
+    }
 }
 
 /// The product a `kmip_vendor` of the caller names.
@@ -998,6 +1022,66 @@ pub(crate) fn request_hook(
         user,
     };
     Some(move |message: &RequestMessage| hook.ask(message))
+}
+
+/// Sends the request a request hook was asked about as it is. It is what a
+/// hook that says nothing means, unless `kmip_request_hook_answered` called it,
+/// which takes that for a refusal. Only during the call of the hook.
+///
+/// # Safety
+/// `verdict` is the one the hook was given; `error` is null or a place for a
+/// pointer.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_verdict_send(
+    verdict: *mut kmip_verdict,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: the verdict the library lent the hook (kmipkit.h).
+        let verdict =
+            unsafe { verdict.as_mut() }.ok_or_else(|| Failure::argument("verdict is required"))?;
+        verdict.said = Verdict::Send;
+        Ok(())
+    })
+}
+
+/// A request hook (`kmip_request_hook`) that asks another one and refuses the
+/// request if that one says nothing: it has to call `kmip_verdict_send`,
+/// `kmip_verdict_refuse` or `kmip_verdict_fill`. For a hook written in a
+/// language where a function that C calls can end before its first line, as
+/// with the exception of a signal: the request would be sent without having
+/// been judged.
+///
+/// It is given in place of the hook, with a `user` that points to the hook,
+/// which is called with that same `user`: a structure whose first field is the
+/// `kmip_request_hook` has the rest of what it needs. It must stay valid as
+/// long as the hook. From 1.6.0 on.
+///
+/// # Safety
+/// `user` is null or points to a `kmip_request_hook`; the rest is what the
+/// library gives a hook.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_request_hook_answered(
+    user: *mut c_void,
+    message: *const u8,
+    len: usize,
+    verdict: *mut kmip_verdict,
+) {
+    guard_void(|| {
+        // SAFETY: the verdict the library lent the hook (kmipkit.h).
+        let Some(lent) = (unsafe { verdict.as_mut() }) else {
+            return;
+        };
+        lent.said = Verdict::Refuse(
+            "the request hook ended without saying what to do with the request".to_string(),
+        );
+        // SAFETY: the caller's promise.
+        let hook = unsafe { user.cast::<kmip_request_hook>().as_ref() };
+        if let Some(hook) = hook.copied().flatten() {
+            // SAFETY: what the library gives a hook, with the user it asks for.
+            unsafe { hook(user, message, len, verdict) };
+        }
+    });
 }
 
 /// Refuses the request a request hook was asked about: the call fails with
@@ -2103,8 +2187,10 @@ pub(crate) unsafe fn builder(options: *const kmip_options) -> Result<ClientBuild
     if let Some(timeout) = wait(options.exchange_timeout_ms) {
         builder = builder.exchange_timeout(timeout);
     }
-    if options.max_message_size != 0 || options.max_depth != 0 {
-        builder = builder.limits(limits(options.max_message_size, options.max_depth));
+    if options.max_message_size != 0 || options.max_depth != 0 || options.max_message_items != 0 {
+        let mut limits = limits(options.max_message_size, options.max_depth);
+        limits.max_message_items = options.max_message_items;
+        builder = builder.limits(limits);
     }
     if options.pool_wait_ms == KMIP_NO_WAIT {
         builder = builder.pool_wait(Some(Duration::ZERO));
@@ -2378,8 +2464,10 @@ pub unsafe extern "C" fn kmip_client_remove_credential(
     guard(error, || {
         // SAFETY: the caller's promise (kmipkit.h).
         let client = unsafe { kmip_client::of(client) }?;
-        let credential = self::credential(credential, client.version())?;
-        let was = client.remove_credential(&credential);
+        let mut was = false;
+        for reading in readings(credential, client.version())? {
+            was |= client.remove_credential(&reading);
+        }
         if !removed.is_null() {
             // SAFETY: the caller gave a place for one bool.
             unsafe { removed.write(was) };
@@ -2818,6 +2906,11 @@ pub struct kmip_transport {
     /// The deepest nesting of such a message. 0: the default, 64 levels. At
     /// most 128: more is taken as 128.
     pub max_depth: usize,
+    /// The most items of such a message, counting each structure and each
+    /// field. 0: the default, 262,144, or one for each 64 bytes of
+    /// `max_message_size` if that is more. From 1.6.0 on: an earlier library
+    /// does not look at it.
+    pub max_message_items: usize,
 }
 
 /// How the messages of a transport of the caller are written, and what it
@@ -3107,10 +3200,12 @@ pub unsafe extern "C" fn kmip_client_over(
                 transport.tls_group,
             )
         }?;
+        let mut limits = limits(transport.max_message_size, transport.max_depth);
+        limits.max_message_items = transport.max_message_items;
         let transport = Foreign {
             transport,
             carried,
-            limits: limits(transport.max_message_size, transport.max_depth),
+            limits,
             serving: Naming::default(),
         };
         let connected = match version_number {
@@ -3610,5 +3705,60 @@ mod tests {
         };
         assert_eq!(status, KMIP_STATUS_INVALID_ARGUMENT);
         assert!(refused(&verdict), "not a message");
+    }
+
+    /// Under `kmip_request_hook_answered` a hook that says nothing refuses.
+    #[test]
+    fn a_hook_that_has_to_answer_and_does_not_refuses() {
+        #[repr(C)]
+        struct Asked {
+            hook: kmip_request_hook,
+            sends: bool,
+        }
+        unsafe extern "C" fn hook(
+            user: *mut c_void,
+            message: *const u8,
+            len: usize,
+            verdict: *mut kmip_verdict,
+        ) {
+            // SAFETY: what this test gives.
+            unsafe {
+                assert_eq!(std::slice::from_raw_parts(message, len), [1, 2, 3]);
+                if (*user.cast::<Asked>()).sends {
+                    kmip_verdict_send(verdict, std::ptr::null_mut());
+                }
+            }
+        }
+        let ask = |asked: *mut Asked| {
+            let mut verdict = kmip_verdict {
+                said: Verdict::Send,
+            };
+            // SAFETY: null, or a structure that starts with the hook.
+            unsafe {
+                kmip_request_hook_answered(asked.cast(), [1, 2, 3].as_ptr(), 3, &mut verdict);
+            }
+            verdict.said
+        };
+        let mut asked = Asked {
+            hook: Some(hook),
+            sends: true,
+        };
+        assert!(matches!(ask(&mut asked), Verdict::Send));
+        asked.sends = false;
+        assert!(matches!(ask(&mut asked), Verdict::Refuse(why) if why.contains("without saying")));
+        asked.hook = None;
+        assert!(matches!(ask(&mut asked), Verdict::Refuse(_)));
+        assert!(matches!(ask(std::ptr::null_mut()), Verdict::Refuse(_)));
+        // SAFETY: a null verdict, which is refused or left alone.
+        unsafe {
+            kmip_request_hook_answered(
+                std::ptr::null_mut(),
+                std::ptr::null(),
+                0,
+                std::ptr::null_mut(),
+            );
+            let status = kmip_verdict_send(std::ptr::null_mut(), std::ptr::null_mut());
+            assert_eq!(status, crate::status::KMIP_STATUS_INVALID_ARGUMENT);
+        }
     }
 }

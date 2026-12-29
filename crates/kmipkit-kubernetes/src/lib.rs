@@ -6,6 +6,7 @@
 // The columns of each CRD are of the same type.
 #[allow(clippy::duplicated_attributes)]
 pub mod api;
+pub mod bounds;
 pub mod csi;
 pub mod kms;
 pub mod operator;

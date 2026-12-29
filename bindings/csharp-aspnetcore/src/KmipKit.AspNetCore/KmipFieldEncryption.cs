@@ -65,15 +65,30 @@ public static class KmipFieldEncryption
     /// <param name="property">The property that returns the encrypted one.</param>
     /// <param name="envelope">The envelope that sealed <paramref name="indexKey"/>; the model keeps it.</param>
     /// <param name="pool">The pool a client is taken from, once, for the first value; the model keeps it.</param>
-    /// <param name="indexKey">What <see cref="BlindIndex.NewKey"/> gave.</param>
+    /// <param name="indexKey">What <see cref="BlindIndex.NewKey(Envelope, Client, ReadOnlySpan{byte})"/> gave.</param>
     /// <param name="context">The name of the column, such as <c>customers.iban</c>: equal values of columns with
     /// different contexts have different fingerprints.</param>
     /// <returns><paramref name="property"/>.</returns>
     /// <exception cref="ArgumentException">The property holds a value of its own.</exception>
     public static PropertyBuilder<string> IsFingerprintedWithKmip(
-        this PropertyBuilder<string> property, Envelope envelope, Pool pool, byte[] indexKey, string context)
+        this PropertyBuilder<string> property, Envelope envelope, Pool pool, byte[] indexKey, string context) =>
+        IsFingerprintedWithKmip(property, envelope, pool, indexKey, context, bound: false);
+
+    /// <summary>The same, which says whether only a key of that column is taken. From 1.6.0 on.</summary>
+    /// <param name="property">The property that returns the encrypted one.</param>
+    /// <param name="envelope">The envelope that sealed <paramref name="indexKey"/>; the model keeps it.</param>
+    /// <param name="pool">The pool a client is taken from, once, for the first value; the model keeps it.</param>
+    /// <param name="indexKey">What <see cref="BlindIndex.NewKey(Envelope, Client, ReadOnlySpan{byte})"/> or
+    /// <see cref="BlindIndex.BindKey"/> gave.</param>
+    /// <param name="context">The name of the column, such as <c>customers.iban</c>.</param>
+    /// <param name="bound">True: a key of no column, as every one before 1.6.0, does not open
+    /// (<see cref="BlindIndex.OpenBound"/>).</param>
+    /// <returns><paramref name="property"/>.</returns>
+    /// <exception cref="ArgumentException">The property holds a value of its own.</exception>
+    public static PropertyBuilder<string> IsFingerprintedWithKmip(
+        this PropertyBuilder<string> property, Envelope envelope, Pool pool, byte[] indexKey, string context, bool bound)
     {
-        Lazy<BlindIndex> index = Index(property, envelope, pool, indexKey, context);
+        Lazy<BlindIndex> index = Index(property, envelope, pool, indexKey, context, bound);
         return property.HasMaxLength(64).HasConversion(new ValueConverter<string, string>(
             value => index.Value.Fingerprint(value), column => column));
     }
@@ -82,14 +97,29 @@ public static class KmipFieldEncryption
     /// <param name="property">The property that returns the encrypted one.</param>
     /// <param name="envelope">The envelope that sealed <paramref name="indexKey"/>; the model keeps it.</param>
     /// <param name="pool">The pool a client is taken from, once, for the first value; the model keeps it.</param>
-    /// <param name="indexKey">What <see cref="BlindIndex.NewKey"/> gave.</param>
+    /// <param name="indexKey">What <see cref="BlindIndex.NewKey(Envelope, Client, ReadOnlySpan{byte})"/> gave.</param>
     /// <param name="context">The name of the column, such as <c>customers.document</c>.</param>
     /// <returns><paramref name="property"/>.</returns>
     /// <exception cref="ArgumentException">The property holds a value of its own.</exception>
     public static PropertyBuilder<byte[]> IsFingerprintedWithKmip(
-        this PropertyBuilder<byte[]> property, Envelope envelope, Pool pool, byte[] indexKey, string context)
+        this PropertyBuilder<byte[]> property, Envelope envelope, Pool pool, byte[] indexKey, string context) =>
+        IsFingerprintedWithKmip(property, envelope, pool, indexKey, context, bound: false);
+
+    /// <summary>The same, which says whether only a key of that column is taken. From 1.6.0 on.</summary>
+    /// <param name="property">The property that returns the encrypted one.</param>
+    /// <param name="envelope">The envelope that sealed <paramref name="indexKey"/>; the model keeps it.</param>
+    /// <param name="pool">The pool a client is taken from, once, for the first value; the model keeps it.</param>
+    /// <param name="indexKey">What <see cref="BlindIndex.NewKey(Envelope, Client, ReadOnlySpan{byte})"/> or
+    /// <see cref="BlindIndex.BindKey"/> gave.</param>
+    /// <param name="context">The name of the column, such as <c>customers.document</c>.</param>
+    /// <param name="bound">True: a key of no column, as every one before 1.6.0, does not open
+    /// (<see cref="BlindIndex.OpenBound"/>).</param>
+    /// <returns><paramref name="property"/>.</returns>
+    /// <exception cref="ArgumentException">The property holds a value of its own.</exception>
+    public static PropertyBuilder<byte[]> IsFingerprintedWithKmip(
+        this PropertyBuilder<byte[]> property, Envelope envelope, Pool pool, byte[] indexKey, string context, bool bound)
     {
-        Lazy<BlindIndex> index = Index(property, envelope, pool, indexKey, context);
+        Lazy<BlindIndex> index = Index(property, envelope, pool, indexKey, context, bound);
         return property.HasMaxLength(64).HasConversion(new ValueConverter<byte[], string>(
             value => index.Value.Fingerprint(value), column => Convert.FromHexString(column)));
     }
@@ -97,10 +127,10 @@ public static class KmipFieldEncryption
 
     /// <summary>The index, opened with the first value: the tools that only build the model need no KMS.</summary>
     private static Lazy<BlindIndex> Index(
-        PropertyBuilder property, Envelope envelope, Pool pool, byte[] indexKey, string context)
+        PropertyBuilder property, Envelope envelope, Pool pool, byte[] indexKey, string context, bool bound)
     {
         ArgumentNullException.ThrowIfNull(property);
-        byte[] bound = Bound(envelope, pool, context);
+        byte[] name = Bound(envelope, pool, context);
         ArgumentNullException.ThrowIfNull(indexKey);
         byte[] key = [.. indexKey];
         // One that holds what was read, a fingerprint, would be written as the fingerprint of a fingerprint. EF Core
@@ -119,7 +149,9 @@ public static class KmipFieldEncryption
             () =>
             {
                 using Client client = pool.Get();
-                return new BlindIndex(envelope, client, key, bound);
+                return bound
+                    ? BlindIndex.OpenBound(envelope, client, key, name)
+                    : new BlindIndex(envelope, client, key, name);
             },
             LazyThreadSafetyMode.PublicationOnly);
     }

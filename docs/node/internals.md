@@ -44,6 +44,11 @@ The addon makes a thread when a call needs one and there is none free, and a
 thread without work ends after ten seconds. They are not those of libuv: a
 slow server does not hold up the files or the DNS of the program.
 
+An `Item` is memory of the library behind a small object, freed when that is
+collected. The addon tells V8 how much each one keeps
+(`kmip_item_memory`, `napi_adjust_external_memory`), which counts for when it
+collects.
+
 A function of the program that the library asks (a request hook, a
 transport, a handler, a stream) runs on the thread of JavaScript, in the
 asynchronous context of the call, while the thread of the call waits for what

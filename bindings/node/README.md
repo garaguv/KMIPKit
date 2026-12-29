@@ -59,7 +59,7 @@ try {
 
 The package is new: 1.3.0 is its first version. It has one maintainer. What changes is in the
 [changelog](https://github.com/garaguv/KMIPKit/blob/main/bindings/node/CHANGELOG.md).
-Only a MAJOR version breaks a program
+Only a MAJOR version breaks a program, though a MINOR may be stricter
 ([stability](https://github.com/garaguv/KMIPKit/blob/main/docs/node/stability.md)).
 
 ## Installing

@@ -92,6 +92,7 @@ mod reencryption;
 mod rotation;
 #[cfg(test)]
 mod schemas;
+mod seen;
 mod signature;
 mod steps;
 mod store;
@@ -113,11 +114,15 @@ use kmipkit::ttlv::Ttlv;
 use kmipkit::{Client, Error, Version};
 
 pub use admin::{deprecate, restore, validate};
+// For the program `kmipkit-agility-server`.
+#[doc(hidden)]
+pub use central::shown;
 pub use central::{
     Answer, CLIENTS_FILE, CentralBuilder, CentralServer, CheckAnswer, ClientReport, ClientStatus,
     DEFAULT_EVERY, DEFAULT_HANDSHAKE_TIMEOUT, DEFAULT_HANDSHAKES, DEFAULT_HANDSHAKES_PER_ADDRESS,
-    DEFAULT_MAX_CONNECTIONS, DEFAULT_PING, Delivery, ENDED_KEPT, POLICY_DATA_TYPE, PolicyState,
-    PolicyStatus, STATE_FOLDER, STATUS_FILE, Status, check_with_server,
+    DEFAULT_MAX_CONNECTIONS, DEFAULT_MAX_CONNECTIONS_PER_CLIENT, DEFAULT_MAX_MESSAGE_SIZE,
+    DEFAULT_PING, Delivery, ENDED_KEPT, POLICY_DATA_TYPE, PolicyState, PolicyStatus, STATE_FOLDER,
+    STATUS_FILE, Status, check_with_server,
 };
 pub use certificates::{
     CertificateInventory, InventoryCertificate, RENEWING_SUFFIX, RenewOptions, Renewed,
@@ -132,7 +137,7 @@ pub use inventory::inventory_async;
 pub use inventory::{Inventory, InventoryKey, InventoryOptions, MadeUnder, RulesToday, inventory};
 pub use migration::{MIGRATING_SUFFIX, Unfinished};
 pub use policy::{FORMAT, Makes, Policy, PolicyError, Recipe};
-pub use reencryption::{Encrypted, ReencryptOptions};
+pub use reencryption::{Encrypted, OldKey, ReencryptOptions};
 pub use rotation::{KeyError, RotateOptions, Rotated, RotationProblem, RotationProblemKind};
 pub use signature::{SIGNATURE_PREFIX, SignatureError, SigningKey, TrustedKey};
 #[doc(hidden)]
@@ -144,6 +149,8 @@ pub use store::{
 };
 pub use tag::{MarkedPolicy, PolicyTag, TAG_NAMESPACE, TAG_VENDOR};
 pub use yaml::Problem;
+#[doc(hidden)]
+pub use {admin::mark, folder::read_file};
 
 /// The target of the layer's log lines (the `log` facade): refusals and
 /// warnings at `warn`, fields filled in at `info`. It starts with
@@ -510,8 +517,7 @@ impl Guard {
                 message: text,
                 enforced: enforce,
             };
-            report(&finding, listener.as_ref());
-            finding
+            report(finding, listener.as_ref())
         };
         if let Some(why) = unavailable {
             let finding = own(
@@ -540,7 +546,7 @@ impl Guard {
                 message: found.message.clone(),
                 enforced,
             };
-            report(&finding, listener.as_ref());
+            report(finding, listener.as_ref());
         };
         for found in &outcome.found {
             match found.what {
@@ -769,14 +775,17 @@ fn attribute(item: &Ttlv, version: Version) -> Result<Attribute, Error> {
 }
 
 /// Logs `finding`, and tells `listener`: a panic in it does not decide the
-/// request.
-fn report(finding: &Finding, listener: Option<&Listener>) {
-    log_finding(finding);
+/// request. Its message, on one line: it may have a text of the request or of
+/// the server.
+fn report(mut finding: Finding, listener: Option<&Listener>) -> Finding {
+    finding.message = names::one_line(&finding.message);
+    log_finding(&finding);
     if let Some(listener) = listener
-        && std::panic::catch_unwind(AssertUnwindSafe(|| listener(finding))).is_err()
+        && std::panic::catch_unwind(AssertUnwindSafe(|| listener(&finding))).is_err()
     {
         log::error!(target: LOG_TARGET, "a listener of findings failed; the request goes on");
     }
+    finding
 }
 
 fn log_finding(finding: &Finding) {

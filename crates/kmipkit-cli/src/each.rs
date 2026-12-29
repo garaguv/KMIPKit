@@ -6,7 +6,7 @@ use std::io::BufRead;
 use serde_json::{Value, json};
 
 use crate::args::Args;
-use crate::{Done, FAILED, Failure, OK};
+use crate::{Done, FAILED, Failure, OK, one_line};
 
 /// Does it for each line. One that fails does not stop the others, unless the
 /// server does not answer any more; and the exit status says it.
@@ -47,10 +47,7 @@ pub fn id(
         lost |= matches!(&failure, Failure::Kmip(error) if error.is_connection_failure());
         let (kind, message, hint) = failure.said();
         results.push(json!({"id": id, "error": {"kind": kind, "message": message, "hint": hint}}));
-        text.push_str(&format!(
-            "{id}: ({kind}) {}\n",
-            message.replace('\n', "\\n")
-        ));
+        text.push_str(&(one_line(&format!("{id}: ({kind}) {message}")) + "\n"));
         code = FAILED;
     }
     Ok(Done {

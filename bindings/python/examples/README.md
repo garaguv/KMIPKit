@@ -61,7 +61,7 @@ export KMIPKIT_LIBRARY=$PWD/../../target/debug/libkmipkit_c.so
 
 `KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows,
 `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of
-its own and then asks the system loader
+its own and then for one installed on the system
 ([how the library is found](../../../docs/python/install.md#how-the-library-is-found)).
 With the package from PyPI instead (`pip install kmipkit`, a wheel with the
 library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the
@@ -83,6 +83,7 @@ Rust and C examples:
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | For `profiles.py`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON). | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | For `profiles.py`: a profile to load first, from its file ([loading a profile](../../../docs/python/connecting.md#loading-a-profile-from-a-file)), which `KMIP_PROFILE` can then name. | none |
 | `KMIP_LISTEN` | For `listener.py`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required). | `127.0.0.1:5696` |
+| `KMIP_SERVER_NAME` | For `listener.py`: the name that the certificate of the servers it accepts must be for. | any certificate of `KMIP_CA` |
 
 ```bash
 export KMIP_HOST=kms.example.com KMIP_CA=ca.pem KMIP_CERT=client.pem KMIP_KEY=client.key

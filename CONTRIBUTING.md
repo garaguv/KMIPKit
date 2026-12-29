@@ -140,8 +140,8 @@ be accepted.
   [`docs/configuration.md`](docs/configuration.md) and a test in
   `tests/settings.rs`
   ([decision 0017](docs/decisions/0017-client-decisions-are-settings.md)).
-- **A new dependency is a decision.** The library has eight
-  ([why each](docs/evaluating/supply-chain.md#the-eight-that-were-chosen)),
+- **A new dependency is a decision.** The library has nine
+  ([why each](docs/evaluating/supply-chain.md#the-nine-that-were-chosen)),
   and one more behind the feature `profile-files`, the YAML parser
   ([why](docs/evaluating/supply-chain.md#with-profile-files)); another
   needs a reason that outweighs what every user then has to review, and
@@ -264,8 +264,11 @@ GitHub release, then publishes to the registries
 
 1. For each package to release, bump its version by SemVer: MAJOR when a
    user must change, MINOR when something is added (an operation, a
-   setting, a KMIP version), PATCH for a fix (1.5.0 was the one MINOR that broke:
-   [decision 0084](docs/decisions/0084-one-way-in-the-eight-languages.md)). The file with the version of each
+   setting, a KMIP version), PATCH for a fix. What makes the library
+   stricter where that makes a program safer is a MINOR too, although a user may have to
+   change ([the rule](docs/releases.md#where-a-minor-may-be-stricter)): its line in the
+   changelog goes under *Changed*, first word *Breaking*, and
+   `docs/upgrading-to-X.Y.0.md` says what to do. The file with the version of each
    package is in [this table](docs/releases.md#each-package-has-its-own-version).
    A new version of a package of the core is
    also the one that what depends on it asks for

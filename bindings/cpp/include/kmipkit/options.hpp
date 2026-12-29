@@ -93,6 +93,9 @@ struct ClientOptions {
     std::optional<std::chrono::milliseconds> pool_wait{};
     std::size_t max_message_size{0};
     std::size_t max_depth{0};
+    /// The most items a message may have, counting each structure and each field. 0: the default,
+    /// 262,144, or one for each 64 bytes of `max_message_size` if that is more. From 1.6.0 on.
+    std::size_t max_message_items{0};
 
     std::optional<std::string> username{};
     std::optional<Secret> password{};
@@ -188,6 +191,9 @@ struct ListenerOptions {
     std::optional<Secret> key_passphrase{};
     std::optional<Secret> pkcs12{};
     std::optional<Secret> pkcs12_password{};
+    /// A PEM file with the authorities whose servers are accepted. EVERY certificate of theirs is,
+    /// also the one of another client of the KMS, unless `server_names` says which. A revocation
+    /// list in it is refused: it goes in `crl_file`.
     std::optional<std::string> ca_file{};
     /// More files like `ca_file`: those of all of them are accepted. From 1.5.0 on.
     std::vector<std::string> ca_files{};
@@ -201,15 +207,17 @@ struct ListenerOptions {
     bool https{false};
     /// The path of the HTTPS requests: it turns `https` on by itself. None: `/kmip`.
     std::optional<std::string> https_path{};
-    /// How long to wait for a server to speak, and for its whole TLS handshake. None: 30
-    /// seconds; negative: for ever.
+    /// How long to wait for a server to speak. None: 30 seconds; negative: for ever. Its TLS
+    /// handshake has another limit, `handshake_timeout`.
     std::optional<std::chrono::milliseconds> timeout{};
     /// How long `Listener::accept` waits for a server to connect. None: 5 minutes; zero: it does
     /// not wait, and takes one that has already connected; negative: for ever.
     std::optional<std::chrono::milliseconds> accept_timeout{};
     /// How long the whole TLS handshake with a server that connected may take, however its reads
     /// and writes are spread: past it, the handshake fails and the connection is closed. None:
-    /// `timeout`; negative: no bound beyond `timeout` for each read and write.
+    /// `timeout`, and 30 seconds at most; negative: no bound beyond `timeout` for each read and
+    /// write, and then `Listener::accept` makes one handshake after another: a server that says
+    /// nothing holds the rest.
     std::optional<std::chrono::milliseconds> handshake_timeout{};
     std::size_t max_message_size{0};
     std::size_t max_depth{0};
@@ -241,6 +249,33 @@ struct ListenerOptions {
     /// connection goes on: the program answers with `Connection::reply`, which writes in the
     /// encoding of the request (`Connection::encoding`), and receives again. From 1.5.0 on.
     bool hand_over_unreadable{false};
+    /// The names of the servers accepted, host names or IP addresses: only one whose certificate
+    /// is for any of them is, as a client looks for the name of its server (in the *Subject
+    /// Alternative Name*, or in the *Common Name* of a certificate that has no host name there). The
+    /// rest fail the handshake, although an authority of these options signed their certificate.
+    /// None: every certificate of those authorities is accepted, which is enough only if they sign
+    /// nothing but the certificates of the servers. From 1.6.0 on.
+    std::vector<std::string> server_names{};
+    /// A PEM file with the certificate revocation lists (CRL) that the certificate of whoever
+    /// connects, and every one of its chain, is looked for in, as `ClientOptions::crl_file` says for
+    /// a client. It is read again for each connection, and the authorities with it. WHILE IT CANNOT
+    /// BE USED, OR ITS *Next Update* HAS PASSED, NOBODY IS ACCEPTED: each handshake fails, and says
+    /// why. None: nothing is checked. From 1.6.0 on.
+    std::optional<std::string> crl_file{};
+    /// The same lists as those of `crl_file`, in memory: they are those of the listener while it
+    /// lives. With both, every list counts. From 1.6.0 on.
+    std::optional<std::vector<std::uint8_t>> crl_pem{};
+    /// How many servers may be between connecting and the end of their TLS handshake at once:
+    /// those of `Listener::accept`, and each `Incoming` until its handshake ends or it is closed.
+    /// Who connects past it is closed at once. 0: 64; `SIZE_MAX`: no limit. From 1.6.0 on.
+    std::size_t max_handshakes{0};
+    /// How many of them may come from one address, or from one network of 64 bits of IPv6. Behind
+    /// a balancer or a NAT every server may come from the same: raise it there. 0: 16; `SIZE_MAX`:
+    /// no limit. From 1.6.0 on.
+    std::size_t max_handshakes_per_address{0};
+    /// The most items a request may have, counting each structure and each field. 0: the default,
+    /// 262,144, or one for each 64 bytes of `max_message_size` if that is more. From 1.6.0 on.
+    std::size_t max_message_items{0};
 
     void wipe() noexcept {
         if (key_pem) key_pem->wipe();

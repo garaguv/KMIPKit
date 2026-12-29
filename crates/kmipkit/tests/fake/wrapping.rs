@@ -120,7 +120,8 @@ impl FakeServer {
         block.key_value = Some(KeyValue::Wrapped(Secret::new(bytes)));
         let mut with = asked.encryption_key_information;
         if let (Wraps::WithAnotherKey, Some(with)) = (self.wraps, &mut with) {
-            with.unique_identifier = "another".into();
+            // As long as nobody would write it.
+            with.unique_identifier = format!("another-{}", "k".repeat(200)).into();
         }
         if let (Wraps::SaysReference, Some(with)) = (self.wraps, &mut with) {
             with.unique_identifier = Identifier::Reference(wrapping_id);

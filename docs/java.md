@@ -37,7 +37,7 @@ static EncryptResponse encryptWithNewKey(ClientOptions options, byte[] data) {
 | **Systems** | 64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with Java 22 and Java 25, on every change ([where it is tested](java/install.md#where-it-is-tested)). |
 | **Brings in** | No Java dependency: the jar uses the module `java.base`. Only [`Telemetry`](java/telemetry.md#opentelemetry) needs the OpenTelemetry API, which the program that uses it adds. One native library: the jar's (from 1.1.0 on) uses the system's OpenSSL 3 on Linux if there is one, and its own otherwise and on macOS and Windows; built from source, it links to the system's ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Is not** | Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations are the server's. The one provider of the JCA, [`KmipProvider`](java/platform-keys.md), signs, and decrypts RSA with OAEP, with keys that stay in the KMS. What is computed in the program is [envelope encryption and the blind index](java/envelope.md), and the hash of a long message to sign. A KMIP server. |
-| **State** | Version 1.5.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.1`, tagged `java-v1.5.1`, with a [changelog](../bindings/java/CHANGELOG.md). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.1` ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](java/stability.md). |
+| **State** | Version 1.5.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.1`, tagged `java-v1.5.1`, with a [changelog](../bindings/java/CHANGELOG.md). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.1` ([releases](releases.md)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](releases.md#where-a-minor-may-be-stricter). Tested against three real servers so far ([what was tested](interop.md)). See [stability](java/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md), [C#](csharp.md),
@@ -70,7 +70,7 @@ java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.5.1.jar:app.jar app.Main
 On Linux the jar's library uses the system's OpenSSL 3 if it is installed,
 and one with OpenSSL inside if not; on macOS and Windows, its own.
 `Kmip.openSslVersion()` says which. A library of your own, named with
-`-Dkmipkit.library.path` or installed on the system, comes first (up to
+`-Dkmipkit.library.path`, comes first (up to
 1.0.0 it was needed: the jar had none); all of it is in
 [installing](java/install.md#finding-the-native-library).
 

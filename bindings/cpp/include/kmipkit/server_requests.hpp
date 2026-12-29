@@ -205,12 +205,19 @@ public:
     /// options asked for port 0; empty if it was moved from. From 1.4.0 on.
     [[nodiscard]] std::string address() const;
 
-    /// Accepts the next incoming connection (or throws `TimeoutError` / `ListenerClosedError`).
+    /// Waits for a server to connect and makes the TLS handshake with it. Throws `TimeoutError` if
+    /// nobody connects in `ListenerOptions::accept_timeout`, `TlsError` if who connected is not
+    /// accepted or does not finish its handshake in time, and `ListenerClosedError` once this is
+    /// closed. After the first two THE LISTENER IS STILL USABLE: a loop that serves accepts again.
+    /// Anybody who reaches the port can cause the second.
+    ///
+    /// The handshakes of several servers go on beside each other, and the first that ends is the
+    /// one given: a server that connects and says nothing holds no other (from 1.6.0 on).
     [[nodiscard]] Connection accept() const;
 
     /// Waits for a server to connect, as `accept` does, and gives it before the TLS handshake:
     /// look at who connected (`Incoming::peer`) and make the handshake (`Incoming::handshake`)
-    /// in a thread of the connection's own, so that a slow one holds no other. From 1.4.0 on.
+    /// in a thread of the connection's own. From 1.4.0 on.
     [[nodiscard]] Incoming incoming() const;
 
     /// Interrupts any blocked `accept()` or `incoming()`, waits for it to return (it throws

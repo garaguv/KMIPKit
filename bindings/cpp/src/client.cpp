@@ -166,6 +166,7 @@ Client Client::over(std::unique_ptr<CustomTransport> transport, std::optional<Ve
         c_transport.reply = &transport_reply_trampoline;
         c_transport.max_message_size = state->responder->max_message_size();
         c_transport.max_depth = state->responder->max_depth();
+        c_transport.max_message_items = state->responder->max_message_items();
     }
 
     kmip_client* client = nullptr;

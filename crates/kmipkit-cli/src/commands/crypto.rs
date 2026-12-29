@@ -15,7 +15,7 @@ use kmipkit::spec::{
     ValidityIndicator,
 };
 use kmipkit::{Client, Error, Secret, Version};
-use kmipkit_agility::{Encrypted, Guard, KeyError, Mode, ReencryptOptions};
+use kmipkit_agility::{Encrypted, Guard, KeyError, Mode, OldKey, ReencryptOptions};
 use serde_json::{Value, json};
 
 use super::objects::given;
@@ -24,7 +24,7 @@ use super::{
 };
 use crate::args::{Args, Command, Flag, Run, command, flag, many};
 use crate::connection::{Settings, guard_in};
-use crate::{Done, FINDINGS, Failure, OK, findings, items};
+use crate::{Done, FINDINGS, Failure, OK, findings, items, one_line};
 
 const OUT: Flag = flag(
     "out",
@@ -122,6 +122,12 @@ const THROUGH: Flag = flag(
     "through-the-client",
     "",
     "Let the data come here in clear and go back, for a server that does not do it by itself. They are erased, never written.",
+);
+
+const OLD_KEY: Flag = many(
+    "old-key",
+    "ID",
+    "A key whose data may be encrypted again, given several times for several: ID has to be one of them. For data without a tag, in CBC or CTR, or of a key that no link of the server leads to. Default: a key that the one in use replaced, as the server says, and data with their whole tag.",
 );
 
 /// Its commands.
@@ -257,6 +263,7 @@ pub const COMMANDS: &[Command] = &[
             PARAMETERS,
             NEW_MODE,
             NEW_PARAMETERS,
+            OLD_KEY,
             THROUGH,
         ],
         "What the key ID encrypted, encrypted again with the key in use of a recipe of --policy, after a rotation or a migration. The result is checked before it is written, and the data do not leave the server unless --through-the-client.",
@@ -837,15 +844,17 @@ fn encapsulate(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     })
     .map_err(|failure| match failure {
         // The secret is made, and what the other side needs is lost.
-        Failure::Other(why, hint) if !made.is_empty() => {
-            Failure::Other(format!("the secret {made} was made: {why}"), hint)
-        }
+        Failure::Other(why, hint) if !made.is_empty() => Failure::Other(
+            one_line(&format!("the secret {made} was made: {why}")),
+            hint,
+        ),
         failure => failure,
     })?;
     Ok(Done::ok(
         json!({"id": made, "public_key": id, "file": out, "bytes": data.len()}),
         format!(
-            "{made}: the shared secret, in the server\n{out}: {} bytes for the owner of {id}\n",
+            "{}: the shared secret, in the server\n{out}: {} bytes for the owner of {id}\n",
+            one_line(&made),
             data.len()
         ),
     ))
@@ -867,7 +876,7 @@ fn decapsulate(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let made = answer.unique_identifier.to_string();
     Ok(Done::ok(
         json!({"id": made, "private_key": id}),
-        format!("{made}: the shared secret, in the server\n"),
+        format!("{}: the shared secret, in the server\n", one_line(&made)),
     ))
 }
 
@@ -877,6 +886,7 @@ fn decapsulate(args: &Args, settings: &Settings) -> Result<Done, Failure> {
 /// what it refuses is done and told. The requests go in both through the hook of
 /// the client, which is of `guard`.
 fn reencrypt_as_told(
+    args: &Args,
     policies: &str,
     guard: &Guard,
     client: &mut Client,
@@ -885,14 +895,19 @@ fn reencrypt_as_told(
     let failed = |error| match error {
         KeyError::PlaintextNeeded(why) => {
             let hint = "--through-the-client allows it, for this command";
-            Failure::Other(why, Some(hint.into()))
+            Failure::Other(one_line(&why), Some(hint.into()))
+        }
+        // Of the data, and not of the policies: the library says what it lacks.
+        KeyError::Client(Error::Refused(why)) if why.contains(" among the old keys") => {
+            let hint = "--old-key ID says so, with --mode and the rest as the data were encrypted";
+            Failure::Other(one_line(&why), Some(hint.into()))
         }
         error => Failure::Kmip(error.into()),
     };
     if guard.mode() == Mode::Enforce {
         return again(guard, client).map_err(failed);
     }
-    match again(&guard_in(policies, Mode::Enforce)?, client) {
+    match again(&guard_in(args, policies, Mode::Enforce)?, client) {
         Err(KeyError::Client(Error::Refused(why))) => {
             let made = again(guard, client).map_err(failed)?;
             findings::refused("Encrypt", &why);
@@ -935,11 +950,17 @@ fn reencrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     data.cryptographic_parameters = said(old);
     let mut options = ReencryptOptions::default().through_the_client(args.on(THROUGH.name));
     options.cryptographic_parameters = said(new);
+    // How the data are encrypted is said here, and not by the data.
+    for old in args.every(OLD_KEY.name) {
+        let mut old = OldKey::new(old);
+        old.cryptographic_parameters = data.cryptographic_parameters.clone();
+        options = options.old_key(old);
+    }
     let (mut client, guard) = settings.connect(args)?;
     let guard: Guard = guard.ok_or_else(no_policy)?;
     let mut made = None;
     kept_if(args, || {
-        made = reencrypt_as_told(policies, &guard, &mut client, |guard, client| {
+        made = reencrypt_as_told(args, policies, &guard, &mut client, |guard, client| {
             guard.reencrypt(client, recipe, name, &data, &options)
         })?;
         Ok(made.as_ref().map(|made| Secret::new(made.data.clone())))
@@ -959,7 +980,8 @@ fn reencrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
         json!({"id": key, "reencrypted": true, "file": out, "bytes": made.data.len(),
             "iv": as_hex(iv), "tag": as_hex(tag)}),
         format!(
-            "{key}: {} bytes encrypted in {out}{OWNER_ONLY}\n{}",
+            "{}: {} bytes encrypted in {out}{OWNER_ONLY}\n{}",
+            one_line(&key),
             made.data.len(),
             apart(iv, tag)
         ),

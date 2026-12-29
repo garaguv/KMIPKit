@@ -65,6 +65,7 @@ public final class ClientOptions {
     private static final long CONNECT_TIMEOUT = offset("connect_timeout_ms");
     private static final long MAX_MESSAGE_SIZE = offset("max_message_size");
     private static final long MAX_DEPTH = offset("max_depth");
+    private static final long MAX_MESSAGE_ITEMS = offset("max_message_items");
     private static final long POOL_WAIT = offset("pool_wait_ms");
     private static final long USERNAME = offset("username");
     private static final long PASSWORD = offset("password");
@@ -132,6 +133,7 @@ public final class ClientOptions {
     private Duration exchangeTimeout;
     private long maxMessageSize;
     private long maxDepth;
+    private long maxMessageItems;
     private Duration poolWait;
     private String username;
     private String password;
@@ -589,6 +591,20 @@ public final class ClientOptions {
      */
     public ClientOptions maxDepth(long depth) {
         this.maxDepth = Marshal.size(depth, "maxDepth");
+        return this;
+    }
+
+    /**
+     * The most items a message may have, counting each structure and each
+     * field. 0: the default, 262,144, or one for each 64 bytes of
+     * {@link #maxMessageSize} if that is more. From 1.6.0 on.
+     *
+     * @param items how many
+     * @return these options
+     * @throws IllegalArgumentException if it is negative
+     */
+    public ClientOptions maxMessageItems(long items) {
+        this.maxMessageItems = Marshal.size(items, "maxMessageItems");
         return this;
     }
 
@@ -1098,6 +1114,7 @@ public final class ClientOptions {
         o.set(JAVA_LONG, EXCHANGE_TIMEOUT, millis(exchangeTimeout));
         o.set(JAVA_LONG, MAX_MESSAGE_SIZE, maxMessageSize);
         o.set(JAVA_LONG, MAX_DEPTH, maxDepth);
+        o.set(JAVA_LONG, MAX_MESSAGE_ITEMS, maxMessageItems);
         // KMIP_NO_WAIT
         o.set(JAVA_LONG, POOL_WAIT, poolWait != null && poolWait.isZero() ? Long.MIN_VALUE : millis(poolWait));
         o.set(ADDRESS, USERNAME, marshal.cText(username, "ClientOptions.username"));
@@ -1147,7 +1164,10 @@ public final class ClientOptions {
         return o;
     }
 
-    /** The options, without the secrets: the password and the keys are only said to be set. */
+    /**
+     * The options, without the secrets: the password and the keys are only said to be set, and the query of
+     * {@link #httpsPath(String)} is left out.
+     */
     @Override
     public String toString() {
         return Show.structure("ClientOptions",
@@ -1173,7 +1193,7 @@ public final class ClientOptions {
             "minimumTlsVersion", minimumTlsVersion,
             "maximumTlsVersion", maximumTlsVersion,
             "https", https ? true : null,
-            "httpsPath", httpsPath,
+            "httpsPath", Show.withoutQuery(httpsPath),
             "encoding", encoding,
             "versions", versions.isEmpty() ? null : versions,
             "version", version,
@@ -1182,6 +1202,7 @@ public final class ClientOptions {
             "exchangeTimeout", exchangeTimeout,
             "maxMessageSize", maxMessageSize == 0 ? null : maxMessageSize,
             "maxDepth", maxDepth == 0 ? null : maxDepth,
+            "maxMessageItems", maxMessageItems == 0 ? null : maxMessageItems,
             "poolWait", poolWait,
             "username", username,
             "password", password == null ? null : "<set>",

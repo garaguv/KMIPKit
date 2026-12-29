@@ -8,12 +8,14 @@ import threading
 import weakref
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
-from ctypes import Array, addressof, c_uint8, c_void_p, memset, sizeof, string_at
+from ctypes import Array, addressof, c_uint8, c_void_p, memmove, memset, sizeof, string_at
+from datetime import timedelta
 from enum import IntEnum
 from itertools import count
 from typing import Any, NoReturn
 
 from kmipkit import Id, Item
+from kmipkit._values import utf8
 from kmipkit.constants import IdKind
 
 from ._ffi import Identifier, lib
@@ -264,6 +266,19 @@ def whole(value: object, what: str, bits: int = 32) -> int:
     return int(value)
 
 
+def ms(duration: timedelta | None, *, for_ever: bool = False) -> int:
+    """Milliseconds for the library; None and zero are 0, its default. A
+    negative duration is a `ValueError` or, if it says `for_ever`, -1."""
+    if not duration:
+        return 0
+    if duration < timedelta(0):
+        if for_ever:
+            return -1
+        raise ValueError(f"a duration is negative: {duration}")
+    # In whole numbers: seconds as a float are one less now and then.
+    return max(1, duration // timedelta(milliseconds=1))
+
+
 def flag(value: object, what: str) -> bool:
     """`value`, which is True or False: any text would be true."""
     if not isinstance(value, bool):
@@ -295,12 +310,12 @@ def read_item(address: int, length: int) -> Item:
         copy[:] = bytes(length)
 
 
-def c_text(text: str | os.PathLike[str] | None) -> bytes | None:
+def c_text(text: str | os.PathLike[str] | None, what: str = "a text") -> bytes | None:
     """`text` as a C string, or None. A zero byte, which C would cut the
-    text short at, is a `ValueError`."""
+    text short at, is a `ValueError`, and so is what is not Unicode."""
     if text is None:
         return None
-    encoded = os.fspath(text).encode("utf-8")
+    encoded = utf8(os.fspath(text), what)
     if b"\0" in encoded:
         raise ValueError("a text holds a zero byte, which C cannot carry")
     return encoded
@@ -313,6 +328,15 @@ def c_bytes(value: bytes | bytearray | memoryview) -> tuple[Array[c_uint8], int]
     if not view.nbytes:
         return (c_uint8 * 1)(), 0
     return (c_uint8 * view.nbytes).from_buffer_copy(view), view.nbytes
+
+
+def encoded(item: Item) -> Array[c_uint8]:
+    """`item` in TTLV, for C, and for `wipe` once the call returns: it may hold a
+    secret, and nobody can overwrite the `bytes` of `Item.encode`."""
+    with item._encoded() as out:
+        array: Array[c_uint8] = (c_uint8 * out.len)()
+        memmove(array, out.data, out.len)
+    return array
 
 
 def wipe(array: Array[Any]) -> None:

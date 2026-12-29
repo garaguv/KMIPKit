@@ -1017,6 +1017,10 @@ fn envelope_encryption_works_from_c() {
         "envelope",
         &[
             ("KMIP_TEST_VECTORS", vectors.display().to_string()),
+            (
+                "KMIP_TEST_CASES",
+                root().join("tests/common/cases.txt").display().to_string(),
+            ),
             ("KMIP_TEST_ENVELOPE_PORT", of_vectors.port.to_string()),
         ],
     );

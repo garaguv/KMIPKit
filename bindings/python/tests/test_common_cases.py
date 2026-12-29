@@ -155,18 +155,33 @@ def test_common_item_equal_to_another() -> None:
 
 
 def test_common_item_read_within_limits() -> None:
-    for data, size, depth, said in rows("item_read_within_limits"):
+    def read(data: str, size: str, depth: str, items: str) -> Item:
+        return Item.decode(
+            unhex(data),
+            max_message_size=int(size),
+            max_depth=int(depth),
+            max_message_items=int(items),
+        )
 
-        def read(data: str = data, size: str = size, depth: str = depth) -> Item:
-            return Item.decode(
-                unhex(data), Encoding.TTLV, max_message_size=int(size), max_depth=int(depth)
-            )
-
+    for *given, said in rows("item_read_within_limits"):
         if said == "read":
-            read()
+            read(*given)
         else:
             with pytest.raises(KmipError, match=said.replace("_", " ")):
-                read()
+                read(*given)
+
+
+def test_common_item_shown_to_a_person() -> None:
+    lines = [unhex(data) for (data,) in rows("item_shown_to_a_person")]
+    # An Attributes with 50,000 Data and the item of the first line.
+    inside = bytes.fromhex("4200c20800000000") * 50_000 + lines[0]
+    many = Item.decode(bytes.fromhex("42012501") + len(inside).to_bytes(4, "big") + inside)
+    for item in [many, *map(Item.decode, lines)]:
+        assert "hidden" in item.describe()
+        for text in (item.describe(), repr(item), str(item)):
+            assert "s3cr3t" not in text
+    *before, last = many.describe().splitlines()
+    assert last == f"... (cut at 1 MiB, {50_002 - len(before)} items not shown whole)"
 
 
 def test_common_item_of_pkcs11_by_its_name() -> None:
@@ -311,6 +326,15 @@ def test_common_vendor_of_the_program() -> None:
     with pytest.raises(InvalidArgument) as refused:
         kmipkit.load_vendor_text(wrong)
     assert "420001" in str(refused.value) and "00000002" in str(refused.value)
+
+
+def test_common_profile_that_is_refused() -> None:
+    for text, shown in rows("profile_that_is_refused"):
+        with pytest.raises(InvalidArgument) as refused:
+            kmipkit.Profile.load_text(unhex(text).decode())
+        message = str(refused.value)
+        assert shown in message
+        assert not any(c in message for c in "\n\x1b\u2028")
 
 
 def test_common_request_with_an_empty_identifier() -> None:
@@ -525,6 +549,19 @@ def test_common_tls_details_of_one_connection() -> None:
     asked = iter(of)
     with Client.over(Renewed(), Version.V2_1) as client:
         assert [client.tls_details, client.tls_details] == of
+
+
+def test_common_error_with_a_long_identifier() -> None:
+    for length, answer in rows("error_with_a_long_identifier"):
+        with (
+            Client.over(Canned(unhex(answer)), Version.V2_1) as client,
+            pytest.raises(InvalidResponse) as failed,
+        ):
+            client.destroy("key")
+        values, said = failed.value.values, failed.value.message
+        assert values is not None and values.answered_identifier == "k" * int(length)
+        assert "k" * 128 in said and "k" * 129 not in said
+        assert ("of 300 characters" in said) == (int(length) > 128)
 
 
 # Batches.

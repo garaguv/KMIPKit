@@ -33,6 +33,14 @@ public class NativeLibrariesTest
     }
 
     [Fact]
+    public void TheEnvironmentDoesNotChooseTheLibraryOfAProgramWithMoreRights()
+    {
+        Assert.NotNull(Library.Variable("PATH"));
+        Assert.NotNull(Library.Variable("PATH", privileged: false));
+        Assert.Null(Library.Variable("PATH", privileged: true));
+    }
+
+    [Fact]
     public void APackageWithoutTheLibrariesSaysSo()
     {
         var problems = new List<string>();

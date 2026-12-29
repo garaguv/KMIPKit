@@ -142,6 +142,9 @@ KMIPKIT_LOG=debug dotnet run
 KMIPKIT_LOG=debug KMIPKIT_LOG_FILE=kmipkit.log dotnet run
 ```
 
+From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with
+capabilities) reads neither variable.
+
 **From C# code**, call `Kmip.EnableLogging` with a `LogLevel` and an optional
 `LogSink` delegate `(LogLevel level, string target, string message)` (if omitted,
 lines are written to `System.Diagnostics.Trace.WriteLine`):

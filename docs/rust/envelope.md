@@ -91,7 +91,7 @@ fn normalised(iban: &str) -> String {
 
 let envelope = Envelope::new(key.to_string());
 // Once, and kept with the settings of every program that uses the column.
-let sealed_key: Vec<u8> = BlindIndex::new_key(&envelope, &mut client)?;
+let sealed_key: Vec<u8> = BlindIndex::new_key_for(&envelope, &mut client, b"customers.iban")?;
 // When the program starts, for each column: one Decrypt.
 let ibans = BlindIndex::open(&envelope, &mut client, &sealed_key, b"customers.iban")?;
 
@@ -109,6 +109,12 @@ A `BlindIndex` is of one column, and many threads use it at once (`&self`). It
 does not ask the KMS again. A missing value is `NULL` in both columns. To add it
 to a column with data, or to change its key:
 [the steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key).
+
+From 1.6.0 on the sealed key opens for its column alone. `BlindIndex::new_key`, without
+a column, makes one that opens for any, as those of 1.5, which `open` still reads.
+`BlindIndex::bind_key(&envelope, &mut client, &sealed_key, b"customers.iban")` seals
+one of those again for its column, with the same fingerprints, and
+`BlindIndex::open_bound` takes no other: [of one column, or of any](../blind-index.md#of-one-column-or-of-any).
 
 ## Errors
 
@@ -192,7 +198,9 @@ the end. When it fails, discard everything it wrote.
 `rewrap(client, sealed, new_key)` gives the same sealed data for another
 KMS key: only the key part changes, the data is copied, and the context is
 not needed. The old key must be one the envelope accepts. `rewrap_file`
-does it for a file; the target may be the source.
+does it for a file; the target may be the source. It takes no link
+to another file, and no function here a pipe or a device, from 1.6.0 on
+([files](../envelope.md#files)).
 
 ```rust
 use kmipkit::envelope::{self, Envelope};

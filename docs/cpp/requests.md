@@ -192,6 +192,9 @@ encodings, and the deepest nesting (at most 128); 0 is the default of each, 16
 MiB and 64 levels. What is beyond one throws `LibraryError` of kind
 `InvalidArgument`. And `item.describe(naming)` writes what is of the products
 in `naming.vendors` by its name instead of its number. Both from 1.4.0 on.
+`Item::decode_within`, from 1.6.0 on, takes after the depth the most items,
+counting each structure and each field; 0 is 262,144, or one for each 64 bytes
+of `max_message_size` if that is more.
 
 An item that cannot be written throws `InvalidArgumentError`, and nothing is
 sent: an empty `Item` inside another, a tag that is not one, or a text that is

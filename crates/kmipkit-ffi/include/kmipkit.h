@@ -259,7 +259,8 @@ typedef struct kmip_client kmip_client;
 /**
  * What a request hook says of a request message, lent to the hook for its
  * call: the message is sent as it is unless the hook calls
- * `kmip_verdict_refuse` or `kmip_verdict_fill` on it.
+ * `kmip_verdict_refuse` or `kmip_verdict_fill` on it
+ * (`kmip_request_hook_answered` is for a hook that must say it).
  */
 typedef struct kmip_verdict kmip_verdict;
 
@@ -502,7 +503,8 @@ typedef struct kmip_buffer {
 void kmip_buffer_free(kmip_buffer *buffer);
 
 /**
- * Frees text the library returned as `char *`. Null is accepted.
+ * Frees text the library returned as `char *`, and erases it: it may be a
+ * password (`kmip_item_copy_text`). Null is accepted.
  */
 void kmip_string_free(char *text);
 
@@ -757,6 +759,11 @@ typedef struct kmip_error_values {
 #define KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE 11u
 
 /**
+ * The message has more items than `max_message_items`. From 1.6.0 on.
+ */
+#define KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS 12u
+
+/**
  * The status the failed call returned.
  */
 kmip_status kmip_error_status(const kmip_error *error);
@@ -866,18 +873,9 @@ size_t kmip_error_unread_answer_length(const kmip_error *error);
 
 /**
  * The encoding the answer that could not be read arrived in
- * (`KMIP_ENCODING_*`), kept or not: before 1.6.0, `KMIP_ENCODING_TTLV` if it
- * was not kept. 0, `KMIP_ENCODING_TTLV`, also for an error of anything else:
- * `kmip_error_has_unread_answer` tells it.
+ * (`KMIP_ENCODING_*`); 0, `KMIP_ENCODING_TTLV`, also if nothing was kept.
  */
 uint32_t kmip_error_unread_answer_encoding(const kmip_error *error);
-
-/**
- * Whether the error is that an answer arrived whole and could not be read,
- * also if the call was not told to keep it: `kmip_error_unread_answer_encoding`
- * says the encoding it arrived in. From 1.6.0 on.
- */
-bool kmip_error_has_unread_answer(const kmip_error *error);
 
 /**
  * The answer that could not be read as text for a person: JSON and XML as
@@ -968,7 +966,8 @@ typedef void (*kmip_log_function)(void *, uint32_t, const char *, const char *);
  * What a program says here wins over the environment (`KMIPKIT_LOG`,
  * `KMIPKIT_LOG_FILE`), which the library reads once, when it is first used
  * (asking its version does not count): a program that calls this first has
- * nothing of the environment's. The logs are for developing and diagnosing
+ * nothing of the environment's. Nor has one with more rights than who started
+ * it (setuid, setgid, or a file with capabilities). The logs are for developing and diagnosing
  * a program; one in production leaves them off. They never carry a secret
  * (keys, passwords, the data of cryptographic operations), but they do
  * carry host names, object identifiers and names.
@@ -1217,13 +1216,11 @@ bool kmip_item_add(kmip_item *parent, kmip_item *child);
 kmip_item *kmip_item_clone(const kmip_item *item);
 
 /**
- * Whether two items are the same: the tag, the type and the value of each, and
- * of all that is inside, in the same order. A *Big Integer* is its bytes: `01`
- * is not `00 01`, though TTLV may write both alike. Two null are equal, and a
- * null is equal to no item; nor is one nested deeper than 128 levels. From
- * 1.6.0 on.
+ * About how many bytes of memory an item takes, with everything in it: for a
+ * program whose garbage collector sees only the pointer, to tell it. 0 if
+ * `item` is null, or nested deeper than 128 levels. From 1.6.0 on.
  */
-bool kmip_item_equal(const kmip_item *item, const kmip_item *other);
+size_t kmip_item_memory(const kmip_item *item);
 
 /**
  * Frees an item the caller owns, with everything in it. Null is accepted.
@@ -1335,7 +1332,10 @@ kmip_bytes kmip_item_get_bytes(const kmip_item *item);
  * The item as text for a person: names instead of numbers, one item per
  * line (a line break in a text is written `\n`, a backslash `\\`), the
  * bytes of a Byte String or a Big Integer hidden, and so is a password or
- * what else a credential holds. For the caller to free with
+ * what else a credential holds and, from 1.6.0 on, a text or a number that KMIP
+ * does not say what it is: the value of a vendor's attribute, and what is under
+ * a tag that is not KMIP's. It is cut at 1 MiB, and its last line then says how
+ * many items are not shown whole. For the caller to free with
  * `kmip_string_free`. Null if `item` is null, or nested deeper than 128
  * levels.
  */
@@ -1492,7 +1492,8 @@ kmip_status kmip_item_decode_naming(
  * which `kmip_item_decode` reads whatever its size) or if structures are
  * nested deeper than `max_depth` (0: the default, 64 levels; at most 128,
  * more is taken as 128). For bytes that come from somewhere the program
- * does not trust. `names` may be null.
+ * does not trust. `names` may be null. The items have their default limit:
+ * `kmip_item_decode_within`.
  */
 kmip_status kmip_item_decode_with(
     uint32_t encoding_number,
@@ -1501,6 +1502,23 @@ kmip_status kmip_item_decode_with(
     const kmip_naming *names,
     size_t max_message_size,
     size_t max_depth,
+    kmip_item **out,
+    kmip_error **error);
+
+/**
+ * `kmip_item_decode_with`, refusing also what has more items than
+ * `max_message_items`, counting each structure and each field (0: the
+ * default, 262,144, or one for each 64 bytes of `max_message_size` if that is
+ * more). From 1.6.0 on.
+ */
+kmip_status kmip_item_decode_within(
+    uint32_t encoding_number,
+    const uint8_t *data,
+    size_t len,
+    const kmip_naming *names,
+    size_t max_message_size,
+    size_t max_depth,
+    size_t max_message_items,
     kmip_item **out,
     kmip_error **error);
 
@@ -2860,6 +2878,13 @@ typedef struct kmip_options {
      * makes another. From 1.5.0 on.
      */
     kmip_bytes crl_pem;
+    /**
+     * The most items a message may have, counting each structure and each
+     * field: an item takes 8 bytes of a message and up to some 180 of memory
+     * once it is read. 0: the default, 262,144, or one for each 64 bytes of
+     * `max_message_size` if that is more. From 1.6.0 on.
+     */
+    size_t max_message_items;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */
@@ -3088,6 +3113,32 @@ typedef struct kmip_options {
  * From 1.2.0 on.
  */
 #define KMIP_EVENT_POOL_WAITED 7u
+
+/**
+ * Sends the request a request hook was asked about as it is. It is what a
+ * hook that says nothing means, unless `kmip_request_hook_answered` called it,
+ * which takes that for a refusal. Only during the call of the hook.
+ */
+kmip_status kmip_verdict_send(kmip_verdict *verdict, kmip_error **error);
+
+/**
+ * A request hook (`kmip_request_hook`) that asks another one and refuses the
+ * request if that one says nothing: it has to call `kmip_verdict_send`,
+ * `kmip_verdict_refuse` or `kmip_verdict_fill`. For a hook written in a
+ * language where a function that C calls can end before its first line, as
+ * with the exception of a signal: the request would be sent without having
+ * been judged.
+ *
+ * It is given in place of the hook, with a `user` that points to the hook,
+ * which is called with that same `user`: a structure whose first field is the
+ * `kmip_request_hook` has the rest of what it needs. It must stay valid as
+ * long as the hook. From 1.6.0 on.
+ */
+void kmip_request_hook_answered(
+    void *user,
+    const uint8_t *message,
+    size_t len,
+    kmip_verdict *verdict);
 
 /**
  * Refuses the request a request hook was asked about: the call fails with
@@ -3516,23 +3567,6 @@ uint32_t kmip_client_version(kmip_client *client);
 char *kmip_client_copy_tls_detail(kmip_client *client, uint32_t detail);
 
 /**
- * What TLS agreed on for the connection the client has open, all of it at
- * once: its version, cipher suite and key exchange group, as
- * `kmip_client_copy_tls_detail` says each. The three are of one connection:
- * asked for one by one, a transport of the caller that connects again between
- * two of them may answer of two. Each text is for the caller to free with
- * `kmip_string_free`, and null when it is not known (a key exchange may use no
- * group); a place that is null is not written. False, with the three null,
- * when no connection is open, when the transport is not TLS or if `client` is
- * null. From 1.6.0 on.
- */
-bool kmip_client_copy_tls_details(
-    kmip_client *client,
-    char **version,
-    char **cipher_suite,
-    char **group);
-
-/**
  * Adds a credential sent with every request from now on: a *Credential*
  * structure built with `kmip_item_*`. For one the program has from the
  * start, `credentials` of `kmip_options`; this is for one it gets later,
@@ -3827,6 +3861,13 @@ typedef struct kmip_transport {
      * most 128: more is taken as 128.
      */
     size_t max_depth;
+    /**
+     * The most items of such a message, counting each structure and each
+     * field. 0: the default, 262,144, or one for each 64 bytes of
+     * `max_message_size` if that is more. From 1.6.0 on: an earlier library
+     * does not look at it.
+     */
+    size_t max_message_items;
 } kmip_transport;
 
 /** A `kmip_transport` with nothing set. */
@@ -4393,16 +4434,6 @@ kmip_status kmip_batch_set_call(
     kmip_batch *batch_pointer,
     const kmip_call *call,
     kmip_error **error);
-
-/**
- * Takes back what was said of how the batch is sent, as if nothing had been:
- * `kmip_batch_set_error_continuation`, `kmip_batch_set_asynchronous`,
- * `kmip_batch_set_any_order` and `kmip_batch_set_call`, but for its
- * `values_as_given`, which is of the requests. Its requests stay as they are.
- * For a batch that is sent again after an attempt that sent nothing, and in
- * another way. From 1.6.0 on.
- */
-kmip_status kmip_batch_clear_settings(kmip_batch *batch_pointer, kmip_error **error);
 
 /**
  * Adds the operation `operation` with its request structure; `receipt`
@@ -5182,6 +5213,13 @@ extern "C" {
 /* ---- serve ---- */
 
 /**
+ * Says that the request is accepted: what a 0 needs beside it when the
+ * `confirms` of the handler is set. Nothing without it. Null is accepted. From
+ * 1.6.0 on.
+ */
+void kmip_refusal_accept(kmip_refusal *refusal);
+
+/**
  * Sets the *Result Message* of a refusal.
  */
 void kmip_refusal_set_message(kmip_refusal *refusal, const char *message);
@@ -5245,6 +5283,17 @@ typedef struct kmip_handler {
      * understood. From 1.5.0 on.
      */
     uint32_t (*on_message_extensions)(void *, uint32_t, const kmip_item *, uint32_t, kmip_item *, kmip_refusal *);
+    /**
+     * Whether what a function returns counts only if it said it before: a 0
+     * with `kmip_refusal_accept`, and a reason with
+     * `kmip_refusal_set_message`, whose message may be empty. Without it the
+     * request is refused with *General Failure*. It is for a language whose
+     * runtime may end a function before its first line and leave anything as
+     * what it returned, 0 too, as Python does when a signal arrives: the server
+     * is not told that a key was taken by a program that never saw it, nor a
+     * reason that nobody gave. False: what it returns is enough. From 1.6.0 on.
+     */
+    bool confirms;
 } kmip_handler;
 
 /** A `kmip_handler` with nothing set. */
@@ -5295,8 +5344,9 @@ kmip_status kmip_respond(
  * the *Time Stamp* of the response, in seconds since 1970; null is the time
  * of the system. `max_message_size`, in bytes, and `max_depth`, in levels, are
  * the largest request and the deepest nesting read; 0 is the default, 16 MiB
- * and 64 levels. A request over them is answered with an *Invalid Message*
- * failure. From 1.5.0 on.
+ * and 64 levels. The most items of the request is the default, 262,144, or one
+ * for each 64 bytes of `max_message_size` if that is more. A request over them
+ * is answered with an *Invalid Message* failure. From 1.5.0 on.
  */
 kmip_status kmip_respond_with(
     const kmip_handler *handler_pointer,
@@ -5346,7 +5396,10 @@ typedef struct kmip_listener_options {
      */
     const char *pkcs12_password;
     /**
-     * A file with the CAs whose servers are accepted, in PEM.
+     * A file with the CAs whose servers are accepted, in PEM. EVERY certificate
+     * of those CAs is accepted, also the one of another client of the KMS,
+     * unless `server_names` says which. A revocation list in it is refused: it
+     * goes in `crl_file`.
      */
     const char *ca_file;
     /**
@@ -5370,8 +5423,9 @@ typedef struct kmip_listener_options {
      */
     const char *https_path;
     /**
-     * How long to wait for a server to speak, in milliseconds, and for its
-     * whole TLS handshake. 0: the default, 30 seconds; negative: for ever.
+     * How long to wait for a server to speak, in milliseconds. 0: the default,
+     * 30 seconds; negative: for ever. Its TLS handshake has another limit
+     * (`handshake_timeout_ms`).
      */
     int64_t timeout_ms;
     /**
@@ -5411,8 +5465,10 @@ typedef struct kmip_listener_options {
      * How long the whole TLS handshake with a server that connected may
      * take, in milliseconds, however its reads and writes are spread: past
      * it, the handshake fails and the connection is closed. 0: the
-     * default, `timeout_ms`; negative: no bound beyond `timeout_ms` for
-     * each read and write.
+     * default, `timeout_ms` and 30 seconds at most; negative: no bound beyond
+     * `timeout_ms` for each read and write, and then `kmip_listener_accept`
+     * makes one handshake after another: a server that says nothing holds the
+     * rest.
      */
     int64_t handshake_timeout_ms;
     /**
@@ -5461,6 +5517,52 @@ typedef struct kmip_listener_options {
      * `kmip_connection_serve` ends with that error, unanswered. From 1.5.0 on.
      */
     bool hand_over_unreadable;
+    /**
+     * The names of the servers accepted, host names or IP addresses: only one
+     * whose certificate is for any of them is, as a client looks for the name of
+     * its server (in the *Subject Alternative Name*, or in the *Common Name* of
+     * a certificate that has no host name there). The rest fail the handshake,
+     * although a CA of `ca_file` signed their certificate. None by default: every
+     * certificate of those CAs is accepted, which is enough only if they sign
+     * nothing but the certificates of the servers. A null or empty text in the
+     * list is refused. From 1.6.0 on.
+     */
+    kmip_text_list server_names;
+    /**
+     * A PEM file with the revocation lists (CRL) that the certificate of whoever
+     * connects, and every one of its chain, is looked for in: the list of each
+     * CA of the chain, one after another, as the `crl_file` of
+     * `kmip_options`. It is read again for each connection, and the CAs with
+     * it. WHILE IT CANNOT BE USED, OR ITS *Next Update* HAS PASSED, NOBODY IS
+     * ACCEPTED: each handshake fails, and says why. Null: nothing is checked.
+     * From 1.6.0 on.
+     */
+    const char *crl_file;
+    /**
+     * The same lists, in memory: those of the listener while it lives. With both,
+     * every list counts. From 1.6.0 on.
+     */
+    kmip_bytes crl_pem;
+    /**
+     * How many servers may be between connecting and the end of their TLS
+     * handshake at once: those of `kmip_listener_accept`, and each
+     * `kmip_incoming` until its handshake ends or it is freed. Who connects past
+     * it is closed at once. 0: the default, 64; `SIZE_MAX`: no limit. From 1.6.0
+     * on.
+     */
+    size_t max_handshakes;
+    /**
+     * How many of them may come from one address, or from one network of 64 bits
+     * of IPv6. Behind a balancer or a NAT every server may come from the same:
+     * raise it there. 0: the default, 16; `SIZE_MAX`: no limit. From 1.6.0 on.
+     */
+    size_t max_handshakes_per_address;
+    /**
+     * The most items a request may have, counting each structure and each field.
+     * 0: the default, 262,144, or one for each 64 bytes of `max_message_size` if
+     * that is more. From 1.6.0 on.
+     */
+    size_t max_message_items;
 } kmip_listener_options;
 
 /** A `kmip_listener_options` with nothing set. */
@@ -5513,7 +5615,7 @@ bool kmip_listener_options_verifies_clients(const kmip_listener_options *options
  * before the TLS handshake: `incoming` receives it. A program that serves
  * many can look at who connected (`kmip_incoming_peer`) and make the
  * handshake (`kmip_incoming_handshake`) in a thread of the connection's
- * own, so that a slow one holds no other.
+ * own.
  */
 kmip_status kmip_listener_incoming(
     const kmip_listener *listener_pointer,
@@ -5569,6 +5671,14 @@ void kmip_incoming_free(kmip_incoming *incoming);
  * Waits for a server to connect and does the TLS handshake with it.
  * `connection` receives it, to free with `kmip_connection_free`.
  *
+ * A server that is not accepted, or whose handshake does not end in time
+ * (`handshake_timeout_ms` of the options), is `KMIP_STATUS_TLS`: anybody who
+ * reaches the port can cause it, and THE LISTENER IS STILL USABLE: a loop that
+ * serves servers calls this again. The handshakes of several servers go on
+ * beside each other, and the first that ends is the one given: a server that
+ * connects and says nothing holds no other (from 1.6.0 on). Those that did not
+ * end wait for the next call.
+ *
  * It waits for as long as `accept_timeout_ms` of the options says (5
  * minutes unless told otherwise), and then returns `KMIP_STATUS_TIMEOUT`
  * (no other failure of this function has that status). That is not a
@@ -5576,9 +5686,8 @@ void kmip_incoming_free(kmip_incoming *incoming);
  * calls this again. Once the listener is closed (`kmip_listener_close`,
  * or `kmip_listener_free` from another thread), a call that waits returns
  * `KMIP_STATUS_LISTENER_CLOSED` within a few milliseconds, and so does
- * every call after it: the end of accepting. A handshake already under
- * way is finished first (it has the `handshake_timeout_ms` of the options,
- * which is their `timeout_ms` unless set).
+ * every call after it: the end of accepting. The servers whose handshake was
+ * under way are closed.
  */
 kmip_status kmip_listener_accept(
     const kmip_listener *listener_pointer,
@@ -6197,7 +6306,8 @@ kmip_status kmip_envelope_open_file(
 /**
  * `kmip_envelope_rewrap` of the file `source` into the file `target`
  * (which may be `source`), written whole or not at all. An error after the
- * rename says that `target` was replaced.
+ * rename says that `target` was replaced. A `target` that is a link to another
+ * file is an error, and so is a `source` that is not a regular file.
  */
 kmip_status kmip_envelope_rewrap_file(
     kmip_envelope *envelope_pointer,
@@ -6316,11 +6426,11 @@ void kmip_sealed_info_free(kmip_sealed_info *info);
 /* ---- blind_index ---- */
 
 /**
- * A new random key for the fingerprints, sealed by `envelope`, with one
- * *Encrypt* of `client`: `sealed_key` receives it. The program keeps it, and
- * every program that uses the column needs the same: if it is lost, every
- * fingerprint must be computed again. `kmip_envelope_rewrap` moves it to
- * another KMS key, and the fingerprints do not change.
+ * A new random key for the fingerprints that opens for any column, as those
+ * of 1.5, sealed by `envelope`, with one *Encrypt* of `client`: `sealed_key`
+ * receives it. For one that several columns share, or that a program older
+ * than 1.6.0 reads; for any other, `kmip_blind_index_new_key_for`. The program
+ * keeps it: if it is lost, every fingerprint must be computed again.
  */
 kmip_status kmip_blind_index_new_key(
     kmip_envelope *envelope_pointer,
@@ -6329,14 +6439,66 @@ kmip_status kmip_blind_index_new_key(
     kmip_error **error);
 
 /**
- * The index of one column, with the key that `kmip_blind_index_new_key`
- * gave, with one *Decrypt* of `client`. `context` names the column, as
- * `customers.iban`: equal values of columns with different contexts have
- * different fingerprints. `index` receives it. The envelope and the client
- * are not needed after this. What is not such a key fails with
- * `KMIP_STATUS_INTEGRITY`.
+ * A new random key for the fingerprints of the column that `context` names,
+ * as `kmip_blind_index_open` is given it, sealed by `envelope`, with one
+ * *Encrypt* of `client`: `sealed_key` receives it. It opens for that column
+ * alone. The program keeps it, and every program that uses the column needs
+ * the same: if it is lost, every fingerprint must be computed again.
+ * `kmip_envelope_rewrap` moves it to another KMS key, and the fingerprints do
+ * not change. From 1.6.0 on.
+ */
+kmip_status kmip_blind_index_new_key_for(
+    kmip_envelope *envelope_pointer,
+    kmip_client *client,
+    const uint8_t *context,
+    size_t context_len,
+    kmip_buffer *sealed_key,
+    kmip_error **error);
+
+/**
+ * The key `sealed_key`, of no column (`kmip_blind_index_new_key`, and every
+ * one before 1.6.0) or already of the column that `context` names, sealed
+ * again for that column alone, with one *Decrypt* and one *Encrypt* of
+ * `client`: `bound_key` receives it. The fingerprints do not change. One key
+ * that several columns share gives one for each. From 1.6.0 on.
+ */
+kmip_status kmip_blind_index_bind_key(
+    kmip_envelope *envelope_pointer,
+    kmip_client *client,
+    const uint8_t *sealed_key,
+    size_t sealed_key_len,
+    const uint8_t *context,
+    size_t context_len,
+    kmip_buffer *bound_key,
+    kmip_error **error);
+
+/**
+ * The index of one column, with the key that `kmip_blind_index_new_key_for`
+ * or `kmip_blind_index_new_key` gave, with one *Decrypt* of `client`. `context`
+ * names the column, as `customers.iban`: equal values of columns with different
+ * contexts have different fingerprints, and the key of another column does not
+ * open. `index` receives it. The envelope and the client are not needed after
+ * this. What is not such a key fails with `KMIP_STATUS_INTEGRITY`. A key of no
+ * column opens for any, and a line of the logs says so
+ * (`kmip_blind_index_open_bound` takes none).
  */
 kmip_status kmip_blind_index_open(
+    kmip_envelope *envelope_pointer,
+    kmip_client *client,
+    const uint8_t *sealed_key,
+    size_t sealed_key_len,
+    const uint8_t *context,
+    size_t context_len,
+    kmip_blind_index **index,
+    kmip_error **error);
+
+/**
+ * `kmip_blind_index_open` of a key that is of the column `context` names, and
+ * no other: one of no column, as every one before 1.6.0, fails with
+ * `KMIP_STATUS_INTEGRITY` until `kmip_blind_index_bind_key` binds it. From
+ * 1.6.0 on.
+ */
+kmip_status kmip_blind_index_open_bound(
     kmip_envelope *envelope_pointer,
     kmip_client *client,
     const uint8_t *sealed_key,
@@ -6792,11 +6954,13 @@ typedef struct kmip_transferred_object {
      */
     size_t size;
     /**
-     * Its *Unique Identifier* in the source.
+     * Its *Unique Identifier* in the source; null if it has a zero byte, and
+     * `reason` says so.
      */
     const char *source_id;
     /**
-     * That in the target; null if it is not there.
+     * That in the target; null if it is not there, or if it has a zero byte,
+     * and `reason` says so.
      */
     const char *target_id;
     /**
@@ -6820,7 +6984,8 @@ typedef struct kmip_transferred_object {
      */
     uint32_t material;
     /**
-     * Why it was not moved, or differs; null otherwise.
+     * Why it was not moved, or differs, or why one of its identifiers is null;
+     * null otherwise.
      */
     const char *reason;
     /**
@@ -6926,8 +7091,9 @@ const char *kmip_transfer_report_json(const kmip_transfer_report *report);
 
 /**
  * The table of identifiers as CSV, `source_id,target_id,object_type,name,outcome`,
- * with a line for each object that is in the target. A cell that a
- * spreadsheet would run as a formula begins with `'`.
+ * with a line for each object that is in the target, but for one with a zero
+ * byte in an identifier. What a spreadsheet would run as a formula has a `'`
+ * before it.
  */
 const char *kmip_transfer_report_csv(const kmip_transfer_report *report);
 
@@ -7079,7 +7245,8 @@ typedef struct kmip_probe_options {
      * `insecure_skip_verification`, `cipher_*`, `groups`,
      * `signature_algorithms`, `crl_*`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
      * `connect_timeout_ms`, `exchange_timeout_ms`), `username`,
-     * `password` and `credentials`, `https_path`, `max_message_size`, `max_depth`, and in
+     * `password` and `credentials`, `https_path`, `max_message_size`, `max_depth`,
+     * `max_message_items`, and in
      * `versions` the versions of KMIP to measure (none: every one the server answers in), or
      * in `version` the only one, whatever `versions` says. The probe opens
      * every connection and tries every setting itself, so any other field

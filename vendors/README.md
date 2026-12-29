@@ -119,6 +119,12 @@ and one that is not here is an error.
 
 <!-- /generated -->
 
+What a file says does not show more in a log: in a trace, a preview and the text of an
+item, a text or a number under a tag of the file is `(hidden)`, whatever its `type` and
+its `description` are ([what a trace never
+shows](../docs/diagnostics.md#what-a-trace-never-shows)). The names are shown, and so are
+the values of an enumeration.
+
 ### What each value may be
 
 <!-- generated: forms -->

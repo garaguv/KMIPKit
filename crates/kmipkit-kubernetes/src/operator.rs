@@ -26,20 +26,19 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::json;
 use tokio::runtime::Handle;
+use tokio::signal::unix::{SignalKind, signal};
 use zeroize::Zeroize;
 
 use crate::api::{
     ConnectionStatus, DeletionPolicy, KmipConnection, KmipObject, KmipSyncedSecret, ObjectStatus,
     Origin, SyncedSecretStatus,
 };
-use crate::kms::{self, Credentials, Failure};
+use crate::bounds::{Bounds, Turns};
+use crate::kms::{self, Credentials, Failure, SECRET_NOT_FOUND};
 
 /// What keeps a KmipObject with `deletionPolicy: Destroy` until its object is
 /// destroyed.
 pub const FINALIZER: &str = "kmipkit.github.io/destroy";
-
-/// How many resources of a kind are looked at at once.
-const CONCURRENCY: u16 = 4;
 
 /// The soonest something that fails is tried again.
 const SOONEST: Duration = Duration::from_secs(5);
@@ -48,6 +47,8 @@ const SOONEST: Duration = Duration::from_secs(5);
 pub struct Operator {
     /// The API server.
     pub client: Client,
+    /// What each look may take.
+    pub bounds: Bounds,
 }
 
 impl From<kube::Error> for Failure {
@@ -85,7 +86,7 @@ async fn contents(
         .await?;
     let secret = secret.ok_or_else(|| {
         Failure::new(
-            "SecretNotFound",
+            SECRET_NOT_FOUND,
             format!("there is no Secret {name:?} in this namespace"),
         )
     })?;
@@ -115,20 +116,26 @@ pub async fn connection(
 }
 
 /// Runs `work` with a client of `connection`, on a thread that may wait: the
-/// library is synchronous. The connection is closed after it.
+/// library is synchronous. The connection is closed after it. If this is
+/// dropped before it ends, the thread asks nothing more of the KMS.
 pub async fn with_kms<T: Send + 'static>(
     connection: KmipConnection,
     who: Credentials,
+    bounds: Bounds,
     work: impl FnOnce(&mut kmipkit::Client) -> Result<T, Failure> + Send + 'static,
 ) -> Result<T, Failure> {
-    tokio::task::spawn_blocking(move || kms::with(&connection.spec, who, work))
-        .await
-        .unwrap_or_else(|_| {
-            Err(Failure::new(
-                "Internal",
-                "the call to the KMS ended abruptly",
-            ))
-        })
+    let here = Arc::new(());
+    let waits = Arc::downgrade(&here);
+    let done =
+        tokio::task::spawn_blocking(move || kms::with(&connection.spec, who, &bounds, waits, work))
+            .await;
+    drop(here);
+    done.unwrap_or_else(|_| {
+        Err(Failure::new(
+            "Internal",
+            "the call to the KMS ended abruptly",
+        ))
+    })
 }
 
 impl Operator {
@@ -151,7 +158,7 @@ impl Operator {
         let who = Credentials::new(
             contents(&self.client, namespace, &connection.spec.secret_name).await?,
         )?;
-        with_kms(connection, who, work).await
+        with_kms(connection, who, self.bounds, work).await
     }
 }
 
@@ -164,7 +171,7 @@ fn ready(
 ) -> Vec<Condition> {
     let last = before.iter().find(|condition| condition.type_ == "Ready");
     let (status, reason, message) = match outcome {
-        Ok(Some((reason, message))) => ("True", (*reason).to_string(), message.clone()),
+        Ok(Some((reason, message))) => ("True", (*reason).to_string(), kms::short(message.clone())),
         Ok(None) => match last.filter(|last| last.status == "True") {
             Some(last) => ("True", last.reason.clone(), last.message.clone()),
             None => (
@@ -173,12 +180,7 @@ fn ready(
                 "the KMS has what is declared".into(),
             ),
         },
-        // What a server says has no bound of ours.
-        Err(failure) => (
-            "False",
-            failure.reason.clone(),
-            failure.message.chars().take(1024).collect(),
-        ),
+        Err(failure) => ("False", failure.reason.clone(), failure.message.clone()),
     };
     let since = last
         .filter(|last| last.status == status)
@@ -383,7 +385,7 @@ pub async fn reconcile_object(
         all.values_mut().for_each(Zeroize::zeroize);
         value.filter(|value| !value.is_empty()).ok_or_else(|| {
             Failure::new(
-                "SecretNotFound",
+                SECRET_NOT_FOUND,
                 format!(
                     "the Secret {:?} has no {:?}",
                     source.secret_name, source.key
@@ -407,9 +409,14 @@ pub async fn reconcile_object(
             let news = if ensured.created {
                 Some(("Created", format!("made in the KMS: {}", ids.join(", "))))
             } else if known.is_empty() {
+                let compared = if ensured.uncompared {
+                    ". Whether it is the value declared is not known: the Secret with it is not there"
+                } else {
+                    ""
+                };
                 Some((
                     "Found",
-                    format!("it was in the KMS already: {}", ids.join(", ")),
+                    format!("it was in the KMS already: {}{compared}", ids.join(", ")),
                 ))
             } else if known != ids {
                 Some((
@@ -449,6 +456,9 @@ pub async fn reconcile_object(
 /// What a look at a KmipSyncedSecret did.
 struct Synced {
     objects: Vec<Origin>,
+    /// Those that were revoked, and are given because their identifier is
+    /// declared.
+    revoked: Vec<String>,
     resource_version: Option<String>,
     drifted: bool,
 }
@@ -461,16 +471,16 @@ async fn sync(
 ) -> Result<Synced, Failure> {
     let namespace = one.namespace().unwrap_or_default();
     let wanted = one.spec.data.clone();
+    let mut left = operator.bounds.bytes;
     let fetched = operator
         .kms(&namespace, &one.spec.connection, move |client| {
             wanted
                 .iter()
                 .map(|of| {
-                    kms::fetch(client, of.name.as_deref(), of.unique_identifier.as_deref()).map_err(
-                        |error| {
-                            Failure::new(&error.reason, format!("{}: {}", of.key, error.message))
-                        },
-                    )
+                    let (name, id) = (of.name.as_deref(), of.unique_identifier.as_deref());
+                    kms::fetch(client, name, id, &mut left).map_err(|error| {
+                        Failure::new(&error.reason, format!("{}: {}", of.key, error.message))
+                    })
                 })
                 .collect::<Result<Vec<_>, _>>()
         })
@@ -482,6 +492,10 @@ async fn sync(
             key,
             unique_identifier: of.id.clone(),
         })
+        .collect();
+    let revoked = keys()
+        .zip(&fetched)
+        .filter_map(|(key, of)| Some(format!("{key} is {} in the KMS", of.revoked.as_ref()?)))
         .collect();
     let data = keys()
         .zip(fetched.iter().map(|of| ByteString(of.bytes.to_vec())))
@@ -505,6 +519,7 @@ async fn sync(
     let (resource_version, drifted) = written?;
     Ok(Synced {
         objects,
+        revoked,
         resource_version,
         drifted,
     })
@@ -569,6 +584,14 @@ pub async fn reconcile_synced(
                     "Restored",
                     "the Secret had been changed or deleted by somebody else, and was put back"
                         .to_string(),
+                ))
+            } else if !synced.revoked.is_empty() {
+                Some((
+                    "Revoked",
+                    format!(
+                        "the Secret has what the KMS has, by the identifiers declared, but {}",
+                        synced.revoked.join(", ")
+                    ),
                 ))
             } else if synced.objects != before.objects {
                 let all: Vec<String> = synced
@@ -647,19 +670,48 @@ where
     Controller::for_stream(changed, reader)
 }
 
-/// Runs a controller until the program is told to end.
+/// Runs a controller until the program is told to end. Each resource waits for
+/// a turn of its namespace: the limit of the controller itself is one for all of
+/// them, and those of a KMS that is slow would have it whole.
 async fn run<K, F>(
     controller: Controller<K>,
-    reconcile: impl FnMut(Arc<K>, Arc<Operator>) -> F,
+    reconcile: fn(Arc<K>, Arc<Operator>) -> F,
     operator: Arc<Operator>,
 ) where
     K: Resource<DynamicType = ()> + Clone + Debug + DeserializeOwned + Send + Sync + 'static,
     F: Future<Output = Result<Action, kube::Error>> + Send + 'static,
 {
+    let store = controller.store();
+    let turns = Arc::new(Turns::new(&operator.bounds));
+    let in_turn = {
+        let turns = Arc::clone(&turns);
+        move |one: Arc<K>, operator: Arc<Operator>| {
+            let (turns, store) = (Arc::clone(&turns), store.clone());
+            async move {
+                // Any number may wait here: they have nothing in memory yet.
+                let namespace = one.namespace().unwrap_or_default();
+                let turn = turns.take(&namespace, usize::MAX).await;
+                // It may have changed meanwhile, or gone.
+                let now = store.get(&ObjectRef::from_obj(&*one));
+                let (Some(_turn), Some(one)) = (turn, now) else {
+                    return Ok(Action::await_change());
+                };
+                Box::pin(reconcile(one, operator)).await
+            }
+        }
+    };
+    // Those that wait do not begin when the program is told to end.
+    match signal(SignalKind::terminate()) {
+        Ok(mut end) => drop(tokio::spawn(async move {
+            end.recv().await;
+            turns.end();
+        })),
+        Err(error) => log::warn!("the signal to end is not heard: {error}"),
+    }
     controller
-        .with_config(Config::default().concurrency(CONCURRENCY))
+        .with_config(Config::default().concurrency(0))
         .shutdown_on_signal()
-        .run(reconcile, |_, _, _| Action::requeue(SOONEST * 6), operator)
+        .run(in_turn, |_, _, _| Action::requeue(SOONEST * 6), operator)
         .for_each(|result| async move {
             if let Err(error) = result {
                 log::warn!("{}: {error}", K::kind(&()));
@@ -669,10 +721,11 @@ async fn run<K, F>(
 }
 
 /// The operator, until the program is told to end.
-pub async fn serve(client: Client) {
+pub async fn serve(client: Client, bounds: Bounds) {
     let all = watcher::Config::default;
     let operator = Arc::new(Operator {
         client: client.clone(),
+        bounds,
     });
     let connections = || Api::<KmipConnection>::all(client.clone());
 
