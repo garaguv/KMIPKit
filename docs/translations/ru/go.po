@@ -4761,11 +4761,11 @@ msgstr "Имена в JSON и XML, текст для человека и про�
 
 #: docs/go/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperation` and `AsyncPool.GoOperation`). What comes back is the *Response Payload* as the server sent it:"
-msgstr ""
+msgstr "Операцию, которой KMIP не определяет, с номером от `0x80000000` до `0x8FFFFFFF`, запрашивают по номеру и полям её *Request Payload*, через `Client.SendOperation` (или `AsyncPool.SendOperation` и `AsyncPool.GoOperation`). Возвращается *Response Payload*, какой её отправил сервер:"
 
 #: docs/go/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.AddOperation`, whose answer `BatchResults.Payload` gives. From 1.4.0 on. All of them take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "Это такой же вызов, как любой другой: версия, учётные данные и заголовок соединения, его ошибки и трассировка. Что делает операция, библиотека знать не может, поэтому запрос отправляется снова, только если из него ничего не было отправлено. В батче это `Batch.AddOperation`, ответ которой даёт `BatchResults.Payload`. Начиная с 1.4.0. Все они принимают и номер операции KMIP, для собственной полезной нагрузки программы ([запросы](1))."
 
 #: docs/go/vendors.md
 msgid "Those of [vendors.md](1). In Go, also: a vendor's tag is a `kmipkit.Tag` and its values plain numbers, found at run time, so the compiler does not stop a program from giving one vendor's value to a server of another, as the Rust types do."
@@ -5293,7 +5293,7 @@ msgstr ""
 
 #: docs/go/envelope.md
 msgid "`kmipkit.EnvelopeInfo` (bytes) and `kmipkit.EnvelopeInfoFile` (a path) read the header without the KMS: a `SealedInfo` with the KMS `Key` it names, `SegmentSize`, `HeaderSize`, `SealedSize` and `PlaintextSize`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`kmipkit.EnvelopeInfo` (байты) и `kmipkit.EnvelopeInfoFile` (путь) читают заголовок без KMS: это `SealedInfo` с ключом KMS, который он называет (`Key`), `SegmentSize`, `HeaderSize`, `SealedSize` и `PlaintextSize`. Ничто из этого не аутентифицировано, пока данные не открыты."
 
 #: docs/go/field-encryption.md
 msgid "Encrypted columns with database/sql"

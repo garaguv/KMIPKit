@@ -5127,7 +5127,7 @@ msgstr ""
 
 #: docs/python/envelope.md
 msgid "`Envelope.info` (bytes) and `Envelope.info_file` (a path) read the header without the KMS: a `SealedInfo` with the KMS `key` it names, `segment_size`, `header_size`, `sealed_size` and `plaintext_size`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`Envelope.info` (байты) и `Envelope.info_file` (путь) читают заголовок без KMS: это `SealedInfo` с ключом KMS, который он называет (`key`), `segment_size`, `header_size`, `sealed_size` и `plaintext_size`. Ничто из этого не аутентифицировано, пока данные не открыты."
 
 #: docs/python/field-encryption.md
 msgid "Encrypted columns with SQLAlchemy"
