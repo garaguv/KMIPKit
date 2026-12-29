@@ -2245,6 +2245,8 @@ fn the_table_of_a_run_that_stopped_has_what_was_moved_before() {
     pair.cut(Operation::GetAttributes, 0, How::LostBefore);
     let stopped = pair.run(&options);
     assert!(stopped.stopped.is_some());
+    let text = stopped.to_text();
+    assert!(text.contains("\nSTOPPED before the end: "), "{text}");
     assert_eq!(identifiers(&stopped), all);
     assert!(stopped.objects.iter().all(|object| object.reason.is_some()));
     assert_eq!(stopped.to_csv().lines().count(), 4);
