@@ -3291,7 +3291,7 @@ msgstr "у типа нет атрибута в 3.0, или версия неиз
 
 #: docs/c/shortcuts.md
 msgid "the attribute of a link for a version, to an identifier or to one of any kind"
-msgstr ""
+msgstr "атрибут связи для данной версии, с простым идентификатором или с идентификатором любого вида"
 
 #: docs/c/shortcuts.md
 msgid "as above (null)"
@@ -3891,7 +3891,7 @@ msgstr "То, что ошибка знает в виде значений, `kmip
 
 #: docs/c/errors.md
 msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. Each is a `kmip_load_problem`."
-msgstr "Всё, что неверно в отклонённом файле производителя ([ваш собственный производитель](1)), по отдельности: строка, столбец, ключ и в чём ошибка; для профиля — только первая ошибка. Начиная с 1.6.0. Каждая — это `kmip_load_problem`."
+msgstr "Всё, что неверно в отклонённом файле производителя ([свой производитель](1)), по отдельности: строка, столбец, ключ и в чём ошибка; для профиля — только первая ошибка. Начиная с 1.6.0. Каждая — это `kmip_load_problem`."
 
 #: docs/c/errors.md
 msgid "0, and null."
@@ -3899,7 +3899,7 @@ msgstr "0 и null."
 
 #: docs/c/errors.md
 msgid "A `kmip_sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. Null if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
-msgstr "`kmip_sent`: как был записан запрос, который сервер отклонил, — его операция, кодировка, действовавшие настройки (из вызова, затем из соединения, затем из его профиля) и профиль. По нему видно, может ли причина быть в настройке. Null, если отклонил его не сервер или если записала его не библиотека. Начиная с 1.6.0."
+msgstr "`kmip_sent`: как был записан запрос, отклонённый сервером: его операция, кодировка, действовавшие настройки (из вызова, затем из соединения, затем из его профиля) и профиль. По нему видно, может ли причина быть в настройке. Null, если отклонил его не сервер или если записала его не библиотека. Начиная с 1.6.0."
 
 #: docs/c/errors.md
 msgid "A copy, to keep an error that is only lent."
