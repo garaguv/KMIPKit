@@ -4902,10 +4902,8 @@ msgid "null: nothing is checked"
 msgstr "null: ничего не проверяется"
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on."
-msgstr "Списки отозванных сертификатов, в которых ищутся сертификат подключающегося и его цепочка. Учитываются все списки из всех этих мест. Начиная с 1.6.0"
+msgstr "Списки отозванных сертификатов, в которых ищутся сертификат подключающегося и его цепочка. Учитываются списки из всех трёх. Начиная с 1.6.0."
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
@@ -5268,10 +5266,8 @@ msgid "A request is started with a shortcut, refined, and sent:"
 msgstr "Запрос начинается с краткого вызова, уточняется и отправляется:"
 
 #: docs/java.md
-#, fuzzy
-#| msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
 msgid "The request form is for a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
-msgstr "Форма с запросом нужна для операции без краткого вызова (*Query*, *Export*, *Derive Key*...), для поля, которого нет ни в одном кратком вызове, и для кода, который обрабатывает запросы любых операций ([запросы](1))."
+msgstr "Форма с запросом нужна для поля, которого нет ни в одном кратком вызове, и для кода, который обрабатывает запросы любых операций ([запросы](1))."
 
 #: docs/java.md
 msgid "[Installing and running](1)"
