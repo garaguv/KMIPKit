@@ -10179,743 +10179,743 @@ msgstr "**使用 Rust** 1.94 或更高版本，以及 OpenSSL 3 及其头文件�
 
 #: docs/cli.md
 msgid "**From this repository**: `cargo build --release -p kmipkit-cli`, then `target/release/kmipkit`."
-msgstr ""
+msgstr "**从本仓库**：`cargo build --release -p kmipkit-cli`，然后运行 `target/release/kmipkit`。"
 
 #: docs/cli.md
 msgid "Completion of commands and options in your shell:"
-msgstr ""
+msgstr "在 shell 中补全命令和选项："
 
 #: docs/cli.md
 msgid "First steps in five minutes"
-msgstr ""
+msgstr "五分钟入门"
 
 #: docs/cli.md
 msgid "Say where the server is, and check it:"
-msgstr ""
+msgstr "指定服务器在哪里，并检查："
 
 #: docs/cli.md
 msgid "If the server has a profile in KMIPKit, give it: `export KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`. Without one the tool speaks standard KMIP."
-msgstr ""
+msgstr "如果 KMIPKit 有该服务器的 profile，请指定它：`export KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`。没有指定时，该工具使用标准 KMIP。"
 
 #: docs/cli.md
 msgid "Make a key and use it:"
-msgstr ""
+msgstr "创建一个密钥并使用它："
 
 #: docs/cli.md
 msgid "Find it again and retire it:"
-msgstr ""
+msgstr "再次找到它并使其退役："
 
 #: docs/cli.md
 msgid "Each setting comes from, in this order: a flag, a variable, the configuration file. The first that says it wins."
-msgstr ""
+msgstr "每个设置按以下顺序取得：标志、变量、配置文件。最先指定的生效。"
 
 #: docs/cli.md
 msgid "In the file"
-msgstr ""
+msgstr "在文件中"
 
 #: docs/cli.md
 msgid "The server. Required."
-msgstr ""
+msgstr "服务器。必需。"
 
 #: docs/cli.md
 msgid "Default 5696, also over HTTPS, which Cosmian KMS has on 9998."
-msgstr ""
+msgstr "默认 5696，使用 HTTPS 时也是如此；Cosmian KMS 的 HTTPS 在 9998 端口。"
 
 #: docs/cli.md
 msgid "The CA certificates (PEM) the server is verified with. Default: the system's."
-msgstr ""
+msgstr "用来验证服务器的 CA 证书（PEM）。默认：系统的 CA 证书。"
 
 #: docs/cli.md
 msgid "The file of the passphrase of the key, when it is encrypted."
-msgstr ""
+msgstr "密钥已加密时，含有其口令的文件。"
 
 #: docs/cli.md
 msgid "The client certificate and its key in one PKCS#12 archive, instead of `cert` and `key`."
-msgstr ""
+msgstr "一个 PKCS#12 归档中的客户端证书及其密钥，代替 `cert` 和 `key`。"
 
 #: docs/cli.md
 msgid "The file of the password of the archive."
-msgstr ""
+msgstr "含有该归档密码的文件。"
 
 #: docs/cli.md
 msgid "The name the server's certificate is checked against, when it is not the host."
-msgstr ""
+msgstr "检查服务器证书时所用的名称，如果它不是主机名。"
 
 #: docs/cli.md
 msgid "`1.2` or `1.3`: the oldest TLS accepted (default 1.2) and the newest offered (default: the newest there is)."
-msgstr ""
+msgstr "`1.2` 或 `1.3`：接受的最旧 TLS 版本（默认 1.2）和提供的最新版本（默认：现有的最新版本）。"
 
 #: docs/cli.md
 msgid "The cipher suites of TLS 1.2. This and the next three are lists separated by colons, with the names of OpenSSL and its own by default ([lists of a policy](1))."
-msgstr ""
+msgstr "TLS 1.2 的密码套件。这一项和接下来的三项都是用冒号分隔的列表，使用 OpenSSL 的名称，默认使用 OpenSSL 自己的列表（[策略的列表](1)）。"
 
 #: docs/cli.md
 msgid "Those of TLS 1.3."
-msgstr ""
+msgstr "TLS 1.3 的密码套件。"
 
 #: docs/cli.md
 msgid "The key exchange groups, the first preferred."
-msgstr ""
+msgstr "密钥交换组，最优先的在前。"
 
 #: docs/cli.md
 msgid "The signature algorithms of the handshake."
-msgstr ""
+msgstr "握手的签名算法。"
 
 #: docs/cli.md
 msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in. Default: nothing is checked. Read for each connection."
-msgstr ""
+msgstr "用来查找服务器证书及其证书链的[吊销列表](1)（PEM）。默认：不检查。每次连接时读取。"
 
 #: docs/cli.md
 msgid "2.0, 2.1 or 3.0. Default: negotiated."
-msgstr ""
+msgstr "2.0、2.1 或 3.0。默认：协商。"
 
 #: docs/cli.md
 msgid "The server's [profile](1), product and version: `\"Cosmian KMS 5.30.0\"`. Default: standard KMIP."
-msgstr ""
+msgstr "服务器的 [profile](1)，产品加版本：`\"Cosmian KMS 5.30.0\"`。默认：标准 KMIP。"
 
 #: docs/cli.md
 msgid "A [profile file](1) to load first; `--profile` then names it."
-msgstr ""
+msgstr "首先加载的 [profile 文件](1)；然后用 `--profile` 指定它。"
 
 #: docs/cli.md
 msgid "The [vendor](1) whose tags, values and operations are known by their names: `cosmian`, or that of the file below. Default: that of the profile. From 1.6.0 on."
-msgstr ""
+msgstr "其标签、值和操作可以按名称识别的[厂商](1)：`cosmian`，或下面文件中的厂商。默认：profile 中的厂商。从 1.6.0 起。"
 
 #: docs/cli.md
 msgid "The [file](1) of a vendor the library does not know; [`kmipkit vendor check`](2) says what is wrong in it. From 1.6.0 on."
-msgstr ""
+msgstr "库不认识的厂商的[文件](1)；[`kmipkit vendor check`](2) 会说明其中有什么错误。从 1.6.0 起。"
 
 #: docs/cli.md
 msgid "`ttlv-tls` (default), `ttlv-https`, `json-https` or `xml-https`."
-msgstr ""
+msgstr "`ttlv-tls`（默认）、`ttlv-https`、`json-https` 或 `xml-https`。"
 
 #: docs/cli.md
 msgid "The path of the requests over HTTPS. Default `/kmip`."
-msgstr ""
+msgstr "使用 HTTPS 时请求的路径。默认 `/kmip`。"
 
 #: docs/cli.md
 msgid "The longest that connecting, a read or a write may take. Default 30, [that of the library](1)."
-msgstr ""
+msgstr "连接、一次读取或一次写入最多可以用多久。默认 30，即[库的默认值](1)。"
 
 #: docs/cli.md
 msgid "The longest that connecting may take, when it is not `timeout`."
-msgstr ""
+msgstr "连接最多可以用多久，如果与 `timeout` 不同。"
 
 #: docs/cli.md
 msgid "The longest that a request and its whole answer may take. Default 120."
-msgstr ""
+msgstr "一个请求及其完整响应最多可以用多久。默认 120。"
 
 #: docs/cli.md
 msgid "`persistent` (default), or `per-request`: a connection for each request, for a server that closes it after its answer."
-msgstr ""
+msgstr "`persistent`（默认）或 `per-request`：每个请求一个连接，适用于响应后就关闭连接的服务器。"
 
 #: docs/cli.md
 msgid "A user name sent with every request."
-msgstr ""
+msgstr "随每个请求发送的用户名。"
 
 #: docs/cli.md
 msgid "The file of its password. Without a user name it is an error."
-msgstr ""
+msgstr "含有其密码的文件。没有用户名时，它是错误。"
 
 #: docs/cli.md
 msgid "The *Device* credential, for a server that knows its clients by it: the serial number. Any of its fields is enough to send it, with every request."
-msgstr ""
+msgstr "*Device* 凭据，用于通过它识别客户端的服务器：序列号。只要有其中任何一个字段，就会随每个请求发送该凭据。"
 
 #: docs/cli.md
 msgid "The file of its password."
-msgstr ""
+msgstr "含有其密码的文件。"
 
 #: docs/cli.md
 msgid "Its other fields."
-msgstr ""
+msgstr "它的其他字段。"
 
 #: docs/cli.md
 msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent."
-msgstr ""
+msgstr "**密码**绝不能作为标志，也绝不能写在配置文件中：机器上的每个用户都能看到标志（`ps`），而配置文件会被复制和共享。它来自 `KMIP_PASSWORD`；否则来自密码文件，该文件必须只有所有者可读（`chmod 600`；否则该工具会拒绝它）；再否则在终端上询问，不回显（在 Windows 上，提示时会回显：在那里请使用变量或文件）。如果没有终端，也没有前两者，就不发送密码。"
 
 #: docs/cli.md
 msgid "The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files."
-msgstr ""
+msgstr "其他三项机密信息也是如此，但不会在终端上询问：`KMIP_KEY_PASSPHRASE`、`KMIP_PKCS12_PASSWORD` 和 `KMIP_DEVICE_PASSWORD`，否则使用各自的文件。"
 
 #: docs/cli.md
 msgid "From 1.5.0 on: the key's passphrase and PKCS#12, the settings of TLS from `--minimum-tls-version` to `--crl-file`, the path, the time limits, `--connection` and the device."
-msgstr ""
+msgstr "从 1.5.0 起：密钥的口令和 PKCS#12、从 `--minimum-tls-version` 到 `--crl-file` 的 TLS 设置、路径、时间限制、`--connection` 以及设备。"
 
 #: docs/cli.md
 msgid "A wrong setting of TLS is said before anything is sent, by the name it was given with, `--crl-file` or `KMIP_CRL_FILE`: a file that cannot be read or has something else, a passphrase that does not open the key, a list with a name that OpenSSL does not have. From 1.5.0 on."
-msgstr ""
+msgstr "错误的 TLS 设置会在发送任何内容之前指出，并使用指定它时的名称，即 `--crl-file` 或 `KMIP_CRL_FILE`：无法读取或内容不符的文件、不能打开密钥的口令、含有 OpenSSL 没有的名称的列表。从 1.5.0 起。"
 
 #: docs/cli.md
 msgid "The configuration file"
-msgstr ""
+msgstr "配置文件"
 
 #: docs/cli.md
 msgid "`~/.config/kmipkit/config.yaml` (or `$XDG_CONFIG_HOME/kmipkit/config.yaml`; `%APPDATA%\\kmipkit\\config.yaml` on Windows), or the file `--config FILE` or `KMIP_CONFIG` names. It has named servers; `--server NAME` (or `KMIP_SERVER`) picks one, and `default:` says which when none is named (without that line, the one called `default`)."
-msgstr ""
+msgstr "`~/.config/kmipkit/config.yaml`（或 `$XDG_CONFIG_HOME/kmipkit/config.yaml`；在 Windows 上为 `%APPDATA%\\kmipkit\\config.yaml`），或 `--config FILE`、`KMIP_CONFIG` 指定的文件。其中有若干命名的服务器；`--server NAME`（或 `KMIP_SERVER`）选择其中一个，`default:` 说明没有指定时使用哪一个（没有这一行时，使用名为 `default` 的服务器）。"
 
 #: docs/cli.md
 msgid "It is the YAML subset of the profiles, and no more: `key: value` lines, two spaces deeper at each level, comments after `#`, values quoted or not (a value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the start of a value is the home folder (the variable `HOME`: on Windows, where it is usually not set, write the whole path). A key it does not know, or a secret (`password:`), is an error with its line. Its JSON Schema, [`kmipkit-cli.schema.json`](1), gives an editor the keys and their meaning ([editors](2)). From 1.3.0 on, the [PKCS#11 module](3) reads this file too, and `pool`, `pool-wait` and `remember-labels`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it."
-msgstr ""
+msgstr "它是 profile 所用的 YAML 子集，仅此而已：`key: value` 形式的行，每级多缩进两个空格，`#` 之后是注释，值可以加引号也可以不加（含有 ` #` 的值需要引号）；不能有制表符、列表或锚点。键就是上表中的那些。值开头的 `~/` 是主文件夹（变量 `HOME`：在 Windows 上通常没有设置它，请写出完整路径）。不认识的键或机密信息（`password:`）是错误，并给出所在行。它的 JSON Schema [`kmipkit-cli.schema.json`](1) 可以让编辑器给出各个键及其含义（[编辑器](2)）。从 1.3.0 起，[PKCS#11 模块](3)也读取该文件，以及只供它使用的 `pool`、`pool-wait` 和 `remember-labels`。`timeout` 两者都使用：在 1.5.0 之前，它对命令行没有任何作用。"
 
 #: docs/cli.md
 msgid "The commands"
-msgstr ""
+msgstr "命令"
 
 #: docs/cli.md
 msgid "`kmipkit COMMAND --help` shows any command with its options and an example, and `kmipkit key --help` those that begin with `key`. Every command takes the options of the connection, `--policy`, `--trace`, `--json` and `--help`."
-msgstr ""
+msgstr "`kmipkit COMMAND --help` 显示任何命令及其选项和一个示例，`kmipkit key --help` 显示以 `key` 开头的命令。每个命令都接受连接选项、`--policy`、`--trace`、`--json` 和 `--help`。"
 
 #: docs/cli.md
 msgid "Know the server and check the connection"
-msgstr ""
+msgstr "了解服务器并检查连接"
 
 #: docs/cli.md
 msgid "[The server](1)"
-msgstr ""
+msgstr "[服务器](1)"
 
 #: docs/cli.md
 msgid "Make a key, take it out or bring it in"
-msgstr ""
+msgstr "创建、导出或导入密钥"
 
 #: docs/cli.md
 msgid "[The keys themselves](1)"
-msgstr ""
+msgstr "[密钥本身](1)"
 
 #: docs/cli.md
 msgid "Find a key, use it from a day on, retire it"
-msgstr ""
+msgstr "查找密钥、从某天起使用它、使其退役"
 
 #: docs/cli.md
 msgid "See which certificates end, and renew them"
-msgstr ""
+msgstr "查看哪些证书即将到期，并为其续期"
 
 #: docs/cli.md
 msgid "Encrypt files"
-msgstr ""
+msgstr "加密文件"
 
 #: docs/cli.md
 msgid "[Files](1)"
-msgstr ""
+msgstr "[文件](1)"
 
 #: docs/cli.md
 msgid "Move everything to another server"
-msgstr ""
+msgstr "把所有内容转移到另一台服务器"
 
 #: docs/cli.md
 msgid "[Moving](1)"
-msgstr ""
+msgstr "[转移](1)"
 
 #: docs/cli.md
 msgid "Know what there is, and what the policies say of it"
-msgstr ""
+msgstr "了解有哪些内容，以及策略对它们的结论"
 
 #: docs/cli.md
 msgid "[Policies](1)"
-msgstr ""
+msgstr "[策略](1)"
 
 #: docs/cli.md
 msgid "Run a program with secrets of the KMS"
-msgstr ""
+msgstr "用 KMS 中的机密运行程序"
 
 #: docs/cli.md
 msgid "[Running](1)"
-msgstr ""
+msgstr "[运行](1)"
 
 #: docs/cli.md
 msgid "Check the file of a vendor"
-msgstr ""
+msgstr "检查厂商的文件"
 
 #: docs/cli.md
 msgid "Send any other operation of KMIP, or read a message"
-msgstr ""
+msgstr "发送 KMIP 的其他任何操作，或读取一条消息"
 
 #: docs/cli.md
 msgid "[Any operation](1)"
-msgstr ""
+msgstr "[任何操作](1)"
 
 #: docs/cli.md
 msgid "What the library does, row by row, and with which command: [the whole table](1)."
-msgstr ""
+msgstr "库能做什么，逐行列出，以及用哪个命令：[完整的表](1)。"
 
 #: docs/cli.md
 msgid "Identifiers from the standard input"
-msgstr ""
+msgstr "来自标准输入的标识符"
 
 #: docs/cli.md
 msgid "From 1.6.0 on, a command whose operand is `ID|-` is done for each line of the standard input when it is given `-`, over one connection:"
-msgstr ""
+msgstr "从 1.6.0 起，操作数为 `ID|-` 的命令在给出 `-` 时，会通过一个连接对标准输入的每一行执行："
 
 #: docs/cli.md
 msgid "One that fails does not stop the others: the output says why, and the exit status is 1. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`."
-msgstr ""
+msgstr "其中一个失败不会使其他的停止：输出会说明原因，退出状态为 1。如果服务器不再响应，其余的不再尝试，并会说明这一点。需要输入 `yes` 确认的命令在这种情况下无法询问：必须加 `--yes`。"
 
 #: docs/cli.md
 msgid "Trying it first: `--dry-run`"
-msgstr ""
+msgstr "先试一试：`--dry-run`"
 
 #: docs/cli.md
 msgid "A command that changes something has `--dry-run` (from 1.6.0 on; before, only `transfer` and `policy rotate`, which say what they would do with each key). It does what it does until the first request that would change the server. That one is shown, without its secrets, and not sent. The exit status is 0. What the policies of `--policy` refuse is refused here too."
-msgstr ""
+msgstr "会更改内容的命令都有 `--dry-run`（从 1.6.0 起；之前只有 `transfer` 和 `policy rotate`，它们会说明将对每个密钥做什么）。它照常执行，直到第一个会更改服务器的请求为止。该请求会显示出来，不含其中的机密信息，并且不发送。退出状态为 0。`--policy` 的策略所拒绝的内容，在这里同样会遭到拒绝。"
 
 #: docs/cli.md
 msgid "It does not say what the server would answer. A command that needs that answer to go on, as one that creates a key and then activates it, shows only its first request."
-msgstr ""
+msgstr "它不会说明服务器将如何响应。如果命令需要该响应才能继续，例如先创建密钥再激活它的命令，则只显示第一个请求。"
 
 #: docs/cli.md
 msgid "What was said: `--trace`"
-msgstr ""
+msgstr "传输了什么：`--trace`"
 
 #: docs/cli.md
 msgid "`--trace` (from 1.6.0 on) writes on standard error each message sent and received, as text, for who has to know what a server is asked and what it answers. Keys, data and passwords are written as `(32 bytes, hidden)`; names and identifiers are there: look at it before you send it to somebody."
-msgstr ""
+msgstr "`--trace`（从 1.6.0 起）把发送和收到的每条消息以文本形式写到标准错误，供需要知道向服务器请求了什么、服务器如何响应的人使用。密钥、数据和密码写成 `(32 bytes, hidden)`；名称和标识符会出现在其中：发送给别人之前请先查看。"
 
 #: docs/cli.md
 msgid "`--policy FILE|DIR`: what the tool makes follows the policies"
-msgstr ""
+msgstr "`--policy FILE|DIR`：该工具创建的内容遵守策略"
 
 #: docs/cli.md
 msgid "With `--policy`, any command sends its requests through the policies, enforced: a `key create` the policies refuse is not sent, and fields they fill in are added. `key create --recipe` makes the key a recipe says."
-msgstr ""
+msgstr "使用 `--policy` 时，任何命令的请求都要经过策略，并强制执行：策略拒绝的 `key create` 不会发送，策略填写的字段会加上。`key create --recipe` 按配方创建密钥。"
 
 #: docs/cli.md
 msgid "With `--json`, a command prints one JSON document on standard output, and an error as one on standard error. A key may be added to these shapes in a later version; none is removed or changed (a MAJOR version would)."
-msgstr ""
+msgstr "使用 `--json` 时，命令在标准输出上输出一个 JSON 文档，错误则在标准错误上输出一个。以后的版本可能会给这些结构增加键；不会去掉或更改任何键（只有 MAJOR 版本才会）。"
 
 #: docs/cli.md
 msgid "The shape of each is in the page of its command. These are of all:"
-msgstr ""
+msgstr "每个命令的结构见其页面。以下是所有命令共有的："
 
 #: docs/cli.md
 msgid "Shape"
-msgstr ""
+msgstr "结构"
 
 #: docs/cli.md
 msgid "An error"
-msgstr ""
+msgstr "错误"
 
 #: docs/cli.md
 msgid "`{\"error\": {\"kind\", \"message\", \"hint\"}}` on standard error"
-msgstr ""
+msgstr "标准错误上的 `{\"error\": {\"kind\", \"message\", \"hint\"}}`"
 
 #: docs/cli.md
 msgid "[Identifiers from the standard input](1)"
-msgstr ""
+msgstr "[来自标准输入的标识符](1)"
 
 #: docs/cli.md
 msgid "`{\"results\": [...]}`: of each one the document of the command, or `{\"id\", \"error\": {\"kind\", \"message\", \"hint\"}}`"
-msgstr ""
+msgstr "`{\"results\": [...]}`：每一项是该命令的文档，或 `{\"id\", \"error\": {\"kind\", \"message\", \"hint\"}}`"
 
 #: docs/cli.md
 msgid "`kind` is the library's [kind of error](1) (`SERVER`, `CONNECTION`...), or `usage` and `failed` for the tool's own."
-msgstr ""
+msgstr "`kind` 是库的[错误类别](1)（`SERVER`、`CONNECTION`……），或该工具自己的 `usage` 和 `failed`。"
 
 #: docs/cli.md
 msgid "Exit status"
-msgstr ""
+msgstr "退出状态"
 
 #: docs/cli.md
 msgid "Done. (`run`: once the program runs, the status is the program's.)"
-msgstr ""
+msgstr "完成。（`run`：程序运行之后，状态就是该程序的状态。）"
 
 #: docs/cli.md
 msgid "It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon). Or `not confirmed`."
-msgstr ""
+msgstr "失败：服务器拒绝、连接、文件（在 `rewrap-all` 中，至少一个文件；在 `transfer` 中，有对象未转移；在 `certificate expiring` 中，没有即将到期的证书，但有证书无法读取）。或 `not confirmed`。"
 
 #: docs/cli.md
 msgid "The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done."
-msgstr ""
+msgstr "命令行有误，或需要确认而输入不是终端（`--yes`）。没有执行任何操作。"
 
 #: docs/cli.md
 msgid "It ran and found something: a policy with problems (`policy validate`), a vendor's file with problems (`vendor check`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). Not a rotated key with problems (`policy rotate`): that is 0."
-msgstr ""
+msgstr "已运行并发现了问题：有问题的策略（`policy validate`）、有问题的厂商文件（`vendor check`）、KMS 无法执行的配方（`policy check`）、违反策略的密钥（`policy inventory`）、即将到期的证书（`certificate expiring`）、有问题的新证书（`certificate renew`）。不包括轮换后有问题的密钥（`policy rotate`）：那是 0。"
 
 #: docs/cli.md
 msgid "In scripts and CI"
-msgstr ""
+msgstr "在脚本和 CI 中"
 
 #: docs/cli.md
 msgid "Without a terminal the tool never asks: a destructive command needs `--yes`, and a password comes from `KMIP_PASSWORD` or a password file."
-msgstr ""
+msgstr "没有终端时，该工具从不询问：破坏性命令需要 `--yes`，密码来自 `KMIP_PASSWORD` 或密码文件。"
 
 #: docs/cli.md
 msgid "Safety"
-msgstr ""
+msgstr "安全"
 
 #: docs/cli.md
 msgid "**It asks before what cannot be undone**: `key revoke`, `key destroy` and `policy rotate` say exactly what they will touch (each key, with its names and state) and ask for `yes` on a terminal. Elsewhere they need `--yes`, and without it they stop with status 2, having done nothing. `--dry-run` shows the request and does not send it."
-msgstr ""
+msgstr "**执行无法撤销的操作之前会询问**：`key revoke`、`key destroy` 和 `policy rotate` 会准确说明将涉及什么（每个密钥，及其名称和状态），并在终端上要求输入 `yes`。在其他情况下需要 `--yes`，没有它就以状态 2 停止，不执行任何操作。`--dry-run` 显示请求但不发送。"
 
 #: docs/cli.md
 msgid "**No secret on the screen unless asked**: key material only with `key export --show`, plaintext only with `decrypt --show`. The password is never printed, nor in `config check`."
-msgstr ""
+msgstr "**除非明确要求，屏幕上不会出现机密信息**：密钥材料只有用 `key export --show` 才显示，明文只有用 `decrypt --show` 才显示。密码从不输出，在 `config check` 中也不输出。"
 
 #: docs/cli.md
 msgid "**Files only their owner reads**: `key export` and `decrypt` write new files with mode 600 on Unix. `key export` does not overwrite one; `decrypt` and `encrypt` do. On Windows they get the folder's permissions."
-msgstr ""
+msgstr "**文件只有所有者可读**：`key export` 和 `decrypt` 在 Unix 上以模式 600 写出新文件。`key export` 不会覆盖已有文件；`decrypt` 和 `encrypt` 会覆盖。在 Windows 上，文件使用所在文件夹的权限。"
 
 #: docs/cli.md
 msgid "**No password on the command line or in the configuration file** ([above](1))."
-msgstr ""
+msgstr "**命令行和配置文件中没有密码**（[见上文](1)）。"
 
 #: docs/cli.md
 msgid "**No color**, so `NO_COLOR` and pipes need nothing."
-msgstr ""
+msgstr "**没有颜色**，因此 `NO_COLOR` 和管道都不需要特别处理。"
 
 #: docs/cli/server.md
 msgid "The server and the connection"
-msgstr ""
+msgstr "服务器和连接"
 
 #: docs/cli/server.md
 msgid "What the server is, the connection to it, and this program."
-msgstr ""
+msgstr "服务器是什么、与它的连接，以及本程序。"
 
 #: docs/cli/server.md
 msgid "Says where each setting came from, then connects and says what TLS agreed on (from 1.5.0 on) and what it found. On a failure it says what to check."
-msgstr ""
+msgstr "说明每个设置来自哪里，然后连接，并说明 TLS 协商的结果（从 1.5.0 起）以及发现的内容。失败时说明应检查什么。"
 
 #: docs/cli/server.md
 msgid "What the server is: the KMIP versions it speaks, its vendor and product, its operations and object types, and the profile KMIPKit has for it. When there is none for its version, it names the nearest one, to try with care."
-msgstr ""
+msgstr "服务器是什么：它支持的 KMIP 版本、厂商和产品、操作和对象类型，以及 KMIPKit 为它准备的 profile。如果没有对应其版本的 profile，会指出最接近的一个，可以谨慎试用。"
 
 #: docs/cli/server.md
 msgid "Whether OpenSSL's FIPS module is in use by the command line, with the OpenSSL and the configuration it finds, and which version. From 1.5.0 on. It needs no server."
-msgstr ""
+msgstr "命令行是否正在使用 OpenSSL 的 FIPS 模块，使用它找到的 OpenSSL 和配置，以及模块是哪个版本。从 1.5.0 起。它不需要服务器。"
 
 #: docs/cli/server.md
 msgid "It is a fact, not a certificate, and speaks of this program, not of yours: [how to read it](1). The exit status is 0 whatever the answer; a script looks at `in_use` of `--json`."
-msgstr ""
+msgstr "它陈述的是事实，不是证书，而且说的是本程序，不是你的程序：[如何解读](1)。无论答案是什么，退出状态都是 0；脚本应查看 `--json` 的 `in_use`。"
 
 #: docs/cli/server.md
 msgid "The version of the program, `kmipkit 1.5.1`, and nothing else. Also `-V`. From 1.4.0 on."
-msgstr ""
+msgstr "程序的版本，即 `kmipkit 1.5.1`，没有其他内容。也可以用 `-V`。从 1.4.0 起。"
 
 #: docs/cli/server.md
 msgid "A completion script for `bash`, `zsh`, `fish` or `powershell` ([Install](1))."
-msgstr ""
+msgstr "用于 `bash`、`zsh`、`fish` 或 `powershell` 的补全脚本（[安装](1)）。"
 
 #: docs/cli/server.md
 msgid "The document of each with `--json` ([what is promised of it](1))."
-msgstr ""
+msgstr "各命令使用 `--json` 时的文档（[对它的承诺](1)）。"
 
 #: docs/cli/server.md
 msgid "`{\"in_use\", \"openssl_version\", \"fips_by_default\", \"provider_loaded\", \"provider_name\", \"provider_version\"}`; the last two null when it is not loaded"
-msgstr ""
+msgstr "`{\"in_use\", \"openssl_version\", \"fips_by_default\", \"provider_loaded\", \"provider_name\", \"provider_version\"}`；未加载时最后两项为 null"
 
 #: docs/cli/objects.md
 msgid "The keys themselves: made, exported, imported"
-msgstr ""
+msgstr "密钥本身：创建、导出、导入"
 
 #: docs/cli/objects.md
 msgid "The objects of the server, made, written to a file and read from one. Their life after that is in [its page](1)."
-msgstr ""
+msgstr "服务器中对象的创建、写入文件和从文件读取。它们之后的生命周期见[其页面](1)。"
 
 #: docs/cli/objects.md
 msgid "Makes a key. AES 256 by default; `--algorithm RSA`, `EC`, `ECDSA`, `ECDH` or `DSA` make a key pair. The other algorithms of pairs (`Ed25519`, `ML-DSA-65`) are made with a recipe, and are wrong usage here (from 1.4.0 on). Options: `--name NAME`, `--algorithm NAME`, `--length BITS` (256 for AES and EC, 3072 for RSA; for `DSA` say it, as the default of 256 is no DSA key; of an EC pair, 256, 384 and 521 are the curves P-256, P-384 and P-521, which are named in the request from 1.3.0 on), `--usage LIST` (`encrypt`, `decrypt`, `sign`, `verify`, `wrap`, `unwrap`; default `encrypt,decrypt`, and `sign` for a pair, whose public key gets the other half: `verify`), `--group NAME` (its *Object Group*, which KMIP 3.0 does not have: over it, wrong), `--activate` (a key is made *Pre-Active*). With `--policy` and `--recipe NAME`, the key is the one the policy's recipe says, named `--name`. Of a pair, the private key is called NAME and the public key NAME`-public`, because a name is of one object in KMIP."
-msgstr ""
+msgstr "创建一个密钥。默认为 AES 256；`--algorithm RSA`、`EC`、`ECDSA`、`ECDH` 或 `DSA` 创建密钥对。其他密钥对算法（`Ed25519`、`ML-DSA-65`）要用配方创建，在这里属于用法错误（从 1.4.0 起）。选项：`--name NAME`、`--algorithm NAME`、`--length BITS`（AES 和 EC 为 256，RSA 为 3072；`DSA` 必须指定，因为默认的 256 不是 DSA 密钥的长度；对于 EC 密钥对，256、384 和 521 就是曲线 P-256、P-384 和 P-521，从 1.3.0 起会在请求中指明曲线）、`--usage LIST`（`encrypt`、`decrypt`、`sign`、`verify`、`wrap`、`unwrap`；默认 `encrypt,decrypt`，密钥对则为 `sign`，其公钥得到另一半：`verify`）、`--group NAME`（它的 *Object Group*，KMIP 3.0 没有：在 3.0 上使用是错误）、`--activate`（密钥创建时为 *Pre-Active*）。使用 `--policy` 和 `--recipe NAME` 时，密钥按策略的配方创建，名称由 `--name` 指定。对于密钥对，私钥名为 NAME，公钥名为 NAME`-public`，因为在 KMIP 中一个名称只属于一个对象。"
 
 #: docs/cli/objects.md
 msgid "Writes the key's material, as the server gives it (raw bytes for a symmetric key), to a new file that only its owner can read: `--out FILE`. It does not overwrite a file. To the terminal, in hexadecimal, only with `--show`. The server must let the key leave it."
-msgstr ""
+msgstr "把密钥的材料按服务器给出的样子（对称密钥为原始字节）写入一个只有所有者可读的新文件：`--out FILE`。它不会覆盖已有文件。只有用 `--show` 时，才以十六进制输出到终端。服务器必须允许该密钥离开。"
 
 #: docs/cli/objects.md
 msgid "From 1.3.0 on. Takes a key to a cloud (*bring your own key*): the server wraps it with the public key the cloud gave, and the program writes the file that the cloud's own command line imports. The key is never in clear here. [Its page](1) has the commands of AWS, Azure and Google before and after, and what the server has to support."
-msgstr ""
+msgstr "从 1.3.0 起。把密钥带到云中（*自带密钥*）：服务器用云提供的公钥包装它，本程序写出云自己的命令行可以导入的文件。密钥在这里绝不会以明文形式出现。[其页面](1)有 AWS、Azure 和 Google 之前和之后的命令，以及服务器必须支持什么。"
 
 #: docs/cli/objects.md
 msgid "`aws`, `azure` or `google`"
-msgstr ""
+msgstr "`aws`、`azure` 或 `google`"
 
 #: docs/cli/objects.md
 msgid "The public key the cloud gave, PEM or DER"
-msgstr ""
+msgstr "云提供的公钥，PEM 或 DER"
 
 #: docs/cli/objects.md
 msgid "Only for `azure`, and needed there: the identifier (`kid`) of that key, with its version"
-msgstr ""
+msgstr "只用于 `azure`，并且在那里是必需的：该密钥的标识符（`kid`），包括其版本"
 
 #: docs/cli/objects.md
 msgid "The new file. One that exists is not overwritten"
-msgstr ""
+msgstr "新文件。已存在的文件不会覆盖"
 
 #: docs/cli/objects.md
 msgid "Registers a symmetric key from a file of its raw bytes: `--algorithm` (AES by default), `--name`, `--usage` (default `encrypt,decrypt`), `--activate`. Its length is that of the file."
-msgstr ""
+msgstr "从含有原始字节的文件注册一个对称密钥：`--algorithm`（默认 AES）、`--name`、`--usage`（默认 `encrypt,decrypt`）、`--activate`。其长度就是文件的长度。"
 
 #: docs/cli/objects.md
 msgid "`{\"id\", \"activated\"}`, or for a pair `{\"private_key\", \"public_key\", \"activated\"}`"
-msgstr ""
+msgstr "`{\"id\", \"activated\"}`，密钥对则为 `{\"private_key\", \"public_key\", \"activated\"}`"
 
 #: docs/cli/objects.md
 msgid "`{\"id\", \"file\", \"bytes\"}`, and `\"key_hex\"` with `--show`"
-msgstr ""
+msgstr "`{\"id\", \"file\", \"bytes\"}`，使用 `--show` 时还有 `\"key_hex\"`"
 
 #: docs/cli/key.md
 msgid "How the objects of the server are found, shown, activated, revoked, rotated and destroyed. To make one, or to take it out, see [its page](1)."
-msgstr ""
+msgstr "如何查找、显示、激活、吊销、轮换和销毁服务器的对象。要创建或导出对象，见[其页面](1)。"
 
 #: docs/cli/key.md
 msgid "The objects of the server (*Locate*), one line each: not only keys, but also certificates, *Secret Data* and *Opaque Objects*. The type says which: look at it before a script revokes or destroys what is listed. Each line has identifier, type, algorithm and length, state, names. Filters: `--name NAME`, `--state NAME` (`pre-active`, `active`, `deactivated`, `compromised`, `destroyed`...), `--algorithm NAME`, `--group NAME` (not over KMIP 3.0); `--limit N` (default 100). If the server has more than are shown, it says so on standard error; or that it may have more, if the server gives the same page again and does not say how many there are."
-msgstr ""
+msgstr "服务器的对象（*Locate*），每行一个：不只是密钥，还有证书、*Secret Data* 和 *Opaque Objects*。类型会说明是哪一种：在脚本吊销或销毁所列内容之前，请先查看类型。每行有标识符、类型、算法和长度、状态、名称。筛选条件：`--name NAME`、`--state NAME`（`pre-active`、`active`、`deactivated`、`compromised`、`destroyed`……）、`--algorithm NAME`、`--group NAME`（在 KMIP 3.0 上不可用）；`--limit N`（默认 100）。如果服务器中的对象比显示的多，会在标准错误上说明；如果服务器再次给出同一页并且没有说明总数，则说明可能还有更多。"
 
 #: docs/cli/key.md
 msgid "The attributes of one key, as `key list` shows them; with `--json`, its usage and its *Object Group* too (`null` over KMIP 3.0, which has none). Never its material."
-msgstr ""
+msgstr "一个密钥的属性，与 `key list` 显示的相同；使用 `--json` 时还有用途和 *Object Group*（在 KMIP 3.0 上为 `null`，因为它没有该属性）。绝不包括其材料。"
 
 #: docs/cli/key.md
 msgid "Makes a key *Active*."
-msgstr ""
+msgstr "使密钥成为 *Active*。"
 
 #: docs/cli/key.md
 msgid "Revokes a key. `--reason` is required: `compromise`, `superseded`, `cessation`, `affiliation-changed`, `privilege-withdrawn` or `unspecified` (any *Revocation Reason Code* of KMIP by its name). `--message TEXT` adds a message. It asks first (below, [Safety](1)), and its answer says the state the key is left in."
-msgstr ""
+msgstr "吊销一个密钥。`--reason` 是必需的：`compromise`、`superseded`、`cessation`、`affiliation-changed`、`privilege-withdrawn` 或 `unspecified`（KMIP 的任何 *Revocation Reason Code*，按名称指定）。`--message TEXT` 可以附加一条消息。它会先询问（见下面的[安全](1)），其输出会说明密钥最后处于什么状态。"
 
 #: docs/cli/key.md
 msgid "**A revoked key is not activated again**, whatever the reason. It protects nothing new, and whether it still decrypts what it encrypted is for the server to say."
-msgstr ""
+msgstr "**已吊销的密钥不能再次激活**，无论原因是什么。它不再保护任何新内容；它是否仍能解密自己加密过的内容，由服务器决定。"
 
 #: docs/cli/key.md
 msgid "With `compromise` (or *CA Compromise*, *AA Compromise*) the key becomes *Compromised*; with any other reason, *Deactivated*. In KMIP 3.0 *Revoke* makes a key *Compromised* whatever the reason is, so there, for any other reason, *Deactivate* is sent instead (from 1.2.0 on; 1.1.0 sent *Revoke*)."
-msgstr ""
+msgstr "使用 `compromise`（或 *CA Compromise*、*AA Compromise*）时，密钥成为 *Compromised*；使用其他任何原因时，成为 *Deactivated*。在 KMIP 3.0 中，*Revoke* 无论原因是什么都会使密钥成为 *Compromised*，因此在那里，对于其他原因会改为发送 *Deactivate*（从 1.2.0 起；1.1.0 发送的是 *Revoke*）。"
 
 #: docs/cli/key.md
 msgid "Destroys a key. A server destroys no *Active* key: revoke it first. It asks first."
-msgstr ""
+msgstr "销毁一个密钥。服务器不会销毁 *Active* 的密钥：请先吊销它。它会先询问。"
 
 #: docs/cli/key.md
 msgid "**It cannot be undone**: what only that key opens is lost for ever, backups included."
-msgstr ""
+msgstr "**此操作无法撤销**：只有该密钥才能打开的内容会永远丢失，包括备份。"
 
 #: docs/cli/key.md
 msgid "Replaces a key with a new one of the same kind: *Re-key*, or *Re-key Key Pair* given the private key of a pair. The old key stays, to decrypt what it encrypted. To rotate by a policy's recipe, see `kmipkit policy rotate`."
-msgstr ""
+msgstr "用同类的新密钥替换一个密钥：*Re-key*；给出密钥对的私钥时为 *Re-key Key Pair*。旧密钥会保留，用来解密它加密过的内容。要按策略的配方轮换，见 `kmipkit policy rotate`。"
 
 #: docs/cli/key.md
 msgid "`{\"keys\": [KEY, ...], \"more\": whether the server has more than these; also true when that is not known}`; a key whose attributes could not be read is `{\"id\", \"error\"}`"
-msgstr ""
+msgstr "`{\"keys\": [KEY, ...], \"more\": whether the server has more than these; also true when that is not known}`；无法读取属性的密钥为 `{\"id\", \"error\"}`"
 
 #: docs/cli/key.md
 msgid "`KEY`: `{\"id\", \"type\", \"names\": [...], \"state\", \"algorithm\", \"length\", \"usage\": [...], \"group\"}`, null where the server does not say"
-msgstr ""
+msgstr "`KEY`：`{\"id\", \"type\", \"names\": [...], \"state\", \"algorithm\", \"length\", \"usage\": [...], \"group\"}`，服务器没有说明的为 null"
 
 #: docs/cli/key.md
 msgid "`{\"id\", \"revoked\": true, \"state\"}`; `state` null if it could not be read"
-msgstr ""
+msgstr "`{\"id\", \"revoked\": true, \"state\"}`；无法读取时 `state` 为 null"
 
 #: docs/cli/key.md
 msgid "`{\"replaced\", \"id\"}`, or for a pair `{\"replaced\", \"private_key\", \"public_key\"}`"
-msgstr ""
+msgstr "`{\"replaced\", \"id\"}`，密钥对则为 `{\"replaced\", \"private_key\", \"public_key\"}`"
 
 #: docs/cli/certificate.md
 msgid "The certificates of the server"
-msgstr ""
+msgstr "服务器的证书"
 
 #: docs/cli/certificate.md
 msgid "Which of them end soon, and their renewal: [Certificates](1) says how it works."
-msgstr ""
+msgstr "其中哪些即将到期，以及如何续期：[证书](1)说明了其工作方式。"
 
 #: docs/cli/certificate.md
 msgid "The certificates of the server that end soon, by the date inside each one ([Certificates](1)); from 1.3.0 on. `--within DAYS` says how soon: 30 if it is not given. It changes nothing. The exit status is for a monitor: 3 if one ends within that time or has ended; 1 if none does, but one could not be read or the server did not list them all, which is not a no; 0 if every certificate in use lasts longer."
-msgstr ""
+msgstr "服务器中即将到期的证书，依据每个证书内部的日期（[证书](1)）；从 1.3.0 起。`--within DAYS` 说明在多少天之内：不指定时为 30。它不改变任何内容。退出状态供监控使用：有证书在该时间内到期或已经到期时为 3；没有，但有一个无法读取或服务器没有列出全部证书时为 1，这不等于“否”；所有使用中的证书有效期都更长时为 0。"
 
 #: docs/cli/certificate.md
 msgid "Has the server issue the certificate again: for the same key pair with *Re-certify*, or for another with *Certify*, if `--public-key ID` names the public key of a new pair of the server or `--request FILE` gives a PKCS#10 request of another key. The new one gets the names of the old one, which stays in the server, neither revoked nor destroyed. `--offset SECONDS`: it is *Active* in the server only after that time. If something is not as it should be (a `problem:` line), the exit status is 3: look at it before you install the certificate. Who has the names then depends on the operation. With *Certify* they move last, and stay with the old one if the new one is in doubt: not what it had to be, with no link to the public key asked for, or not valid yet. With *Re-certify* the server moves them itself, before the new one can be compared: it has them whatever the problem is ([more](1)). A server may not have *Re-certify* (PQCToday KMIP 0.17.0 does not): [what to do then](2)."
-msgstr ""
+msgstr "让服务器重新签发证书：对同一个密钥对使用 *Re-certify*；如果 `--public-key ID` 指定了服务器中新密钥对的公钥，或 `--request FILE` 给出了另一个密钥的 PKCS#10 请求，则使用 *Certify*。新证书取得旧证书的名称，旧证书留在服务器中，既不吊销也不销毁。`--offset SECONDS`：过了这段时间，它才在服务器中成为 *Active*。如果有不正常之处（一行 `problem:`），退出状态为 3：请在安装该证书之前查看。这时名称属于哪一个，取决于操作。使用 *Certify* 时，名称最后才移动；如果新证书存疑，即与应有的不符、没有指向所请求公钥的链接或尚未生效，名称就留在旧证书上。使用 *Re-certify* 时，服务器在能够比较新证书之前就自行移动名称：无论有什么问题，名称都在新证书上（[详情](1)）。服务器可能没有 *Re-certify*（PQCToday KMIP 0.17.0 就没有）：[这时怎么办](2)。"
 
 #: docs/cli/certificate.md
 msgid "`{\"replaced\", \"id\", \"certificate\": CERTIFICATE, \"problems\": [\"...\", ...]}`; exit status 3 if `problems` is not empty"
-msgstr ""
+msgstr "`{\"replaced\", \"id\", \"certificate\": CERTIFICATE, \"problems\": [\"...\", ...]}`；`problems` 不为空时退出状态为 3"
 
 #: docs/cli/certificate.md
 msgid "`{\"id\", \"names\", \"state\", \"subject\", \"alternative_names\", \"issuer\", \"serial_number\", \"signature_algorithm\", \"key_algorithm\", \"key_length\" (these three from 1.4.0 on), \"not_before\", \"not_after\" (seconds since 1970), \"public_key\", \"replaced_by\", \"expiring\": true/false/null, \"error\"}`, null where it is not known"
-msgstr ""
+msgstr "`{\"id\", \"names\", \"state\", \"subject\", \"alternative_names\", \"issuer\", \"serial_number\", \"signature_algorithm\", \"key_algorithm\", \"key_length\" (these three from 1.4.0 on), \"not_before\", \"not_after\" (seconds since 1970), \"public_key\", \"replaced_by\", \"expiring\": true/false/null, \"error\"}`，未知的为 null"
 
 #: docs/cli/envelope.md
 msgid "Files sealed with envelope encryption"
-msgstr ""
+msgstr "用信封加密密封的文件"
 
 #: docs/cli/envelope.md
 msgid "The data are encrypted here, in this machine, with a data key that a key of the KMS encrypts: any size, and only the data key travels ([Envelope encryption](1))."
-msgstr ""
+msgstr "数据在这里、在本机加密，使用由 KMS 密钥加密的数据密钥：大小不限，并且只有数据密钥会传输（[信封加密](1)）。"
 
 #: docs/cli/envelope.md
 msgid "Seals a file with [envelope encryption](1): the KMS key `--key-id ID` encrypts a data key, the data key encrypts the file here. `--out FILE` is written whole or not at all, and **replaces a file of that name** without asking. `--context TEXT` binds the data to a text that must be given again to open it (a file name, a tenant). `--suite 2` (from 1.5.0 on) writes the [suite](2) for programs that must use approved cryptography; versions before 1.5.0 do not open it. The others need no option: they read the suite from the file, and `rewrap` keeps it."
-msgstr ""
+msgstr "用[信封加密](1)密封一个文件：KMS 密钥 `--key-id ID` 加密数据密钥，数据密钥在本机加密文件。`--out FILE` 要么完整写出，要么完全不写，并且**会替换同名文件**，不会询问。`--context TEXT` 把数据与一段文本绑定，解封时必须再次给出该文本（文件名、租户）。`--suite 2`（从 1.5.0 起）写出供必须使用获批准密码算法的程序使用的[套件](2)；1.5.0 之前的版本无法解封。其他命令不需要选项：它们从文件中读取套件，`rewrap` 会保留它。"
 
 #: docs/cli/envelope.md
 msgid "Opens a sealed file into `--out FILE`, which only its owner can read, written only once the whole file is verified. It **replaces a file of that name** without asking. To the terminal only with `--show`, as it is: with `--json` too, and no `--out`, it is wrong usage (up to 1.3.0, `--json` did nothing there). With both `--out` and `--show`, only to the file, and a line on standard error says so. With `--key-id ID` it opens only what that key sealed; without, it opens with the key the file names. `--context` as when it was sealed."
-msgstr ""
+msgstr "把密封文件解封到 `--out FILE`，该文件只有所有者可读，并且只在整个文件验证通过后才写出。它**会替换同名文件**，不会询问。只有用 `--show` 时才按原样输出到终端：如果同时使用 `--json` 而没有 `--out`，属于用法错误（在 1.3.0 及之前，`--json` 在那里没有作用）。同时使用 `--out` 和 `--show` 时，只写入文件，并在标准错误上用一行说明。使用 `--key-id ID` 时，只解封用该密钥密封的内容；没有它时，用文件指明的密钥解封。`--context` 与密封时相同。"
 
 #: docs/cli/envelope.md
 msgid "Encrypts the data key of a sealed file for another KMS key, `--to ID`, without decrypting the data: what to do after rotating a KMS key. In place, or into `--out FILE`."
-msgstr ""
+msgstr "用另一个 KMS 密钥 `--to ID` 加密密封文件的数据密钥，不解密数据：这是轮换 KMS 密钥之后要做的事。可以原地进行，也可以写入 `--out FILE`。"
 
 #: docs/cli/envelope.md
 msgid "After a rotation of the KMS key (from 1.2.0 on): moves every sealed file of the PATHs to the new key `--to ID`, in place, without decrypting the data. A folder is walked with its subfolders. The header of each file is read, every time: a file already under `--to` is left alone; any other must be under `--from ID`. If the run stops (Ctrl-C, a reboot, the KMS down), run the same command again. The file it was at is still whole, under the old key or the new one; a hidden `.NAME.kmipkit-....tmp` may stay beside it, which the next run leaves out and you can delete. A file keeps its permissions, its owner and its group; one whose owner or group you may not set fails and is left as it was: run the command as root or as the owner of the files ([more](1)). An error that says that the file was replaced means that it moved, and that only a power cut could undo it: the next run finds it done or moves it again."
-msgstr ""
+msgstr "用于 KMS 密钥轮换之后（从 1.2.0 起）：把各 PATH 中的每个密封文件原地转到新密钥 `--to ID`，不解密数据。文件夹会连同子文件夹一起遍历。每次都会读取每个文件的头部：已使用 `--to` 的文件不会改动；其他任何文件都必须使用 `--from ID`。如果运行中断（Ctrl-C、重启、KMS 停机），再次运行同一条命令即可。中断时正在处理的文件仍是完整的，使用旧密钥或新密钥；旁边可能会留下一个隐藏的 `.NAME.kmipkit-....tmp`，下一次运行会跳过它，你可以将其删除。文件会保留其权限、所有者和组；如果你不能设置某个文件的所有者或组，该文件会失败并保持原样：请以 root 或文件所有者的身份运行该命令（[详情](1)）。如果错误说明文件已经替换，表示它已经转换，只有断电才可能使其失效：下一次运行会发现它已完成，或再次转换它。"
 
 #: docs/cli/envelope.md
 msgid "The exit status is 1 if anything may still be under the old key, and the output says what:"
-msgstr ""
+msgstr "如果可能还有内容在使用旧密钥，退出状态为 1，输出会说明是什么："
 
 #: docs/cli/envelope.md
 msgid "A file that failed (not sealed data, sealed with another key). The others still move."
-msgstr ""
+msgstr "失败的文件（不是密封数据、用另一个密钥密封）。其他文件仍会转换。"
 
 #: docs/cli/envelope.md
 msgid "A link inside a folder, which is not followed. Give what it points to as a PATH too: a link into one of the PATHs is not counted. A link given as a PATH is followed."
-msgstr ""
+msgstr "文件夹中的链接，不会跟随。请把它指向的内容也作为 PATH 给出：指向某个 PATH 内部的链接不计入。直接作为 PATH 给出的链接会跟随。"
 
 #: docs/cli/envelope.md
 msgid "The whole rotation, without stopping the programs that use the key:"
-msgstr ""
+msgstr "完整的轮换，不必停止使用该密钥的程序："
 
 #: docs/cli/envelope.md
 msgid "`kmipkit key rotate OLD` makes the new key `NEW` (or `kmipkit policy rotate`, by a policy's recipe). `OLD` stays, so what it sealed still opens."
-msgstr ""
+msgstr "`kmipkit key rotate OLD` 创建新密钥 `NEW`（或用 `kmipkit policy rotate`，按策略的配方）。`OLD` 会保留，因此它密封的内容仍能解封。"
 
 #: docs/cli/envelope.md
 msgid "Programs seal with `NEW` and accept `OLD` (`Envelope::new(NEW).accept(OLD)` in Rust, [envelope.md](1))."
-msgstr ""
+msgstr "程序用 `NEW` 密封，并接受 `OLD`（Rust 中为 `Envelope::new(NEW).accept(OLD)`，[envelope.md](1)）。"
 
 #: docs/cli/envelope.md
 msgid "`kmipkit rewrap-all PATH... --from OLD --to NEW`, with every folder that holds sealed files, again until its exit status is 0."
-msgstr ""
+msgstr "`kmipkit rewrap-all PATH... --from OLD --to NEW`，包括存放密封文件的每个文件夹，重复运行直到退出状态为 0。"
 
 #: docs/cli/envelope.md
 msgid "The same command once more proves that nothing is left. It must say `0 rewrapped`, `0 failed` and `0 links left out`. If it rewrapped a file, a program still seals with `OLD`: go back to step 2."
-msgstr ""
+msgstr "再运行一次同样的命令，证明没有遗漏。它必须显示 `0 rewrapped`、`0 failed` 和 `0 links left out`。如果它重新包装了某个文件，说明仍有程序用 `OLD` 密封：请回到第 2 步。"
 
 #: docs/cli/envelope.md
 msgid "`kmipkit key revoke OLD --reason superseded` takes `OLD` out of use: it becomes *Deactivated*, which KMIP lets decrypt but never encrypt. Programs stop accepting it."
-msgstr ""
+msgstr "`kmipkit key revoke OLD --reason superseded` 停用 `OLD`：它成为 *Deactivated*，KMIP 允许它解密，但绝不允许加密。程序停止接受它。"
 
 #: docs/cli/envelope.md
 msgid "Before `kmipkit key destroy OLD`, repeat step 4: a file put back from a backup since then is under `OLD` again."
-msgstr ""
+msgstr "在执行 `kmipkit key destroy OLD` 之前，请重复第 4 步：在那之后从备份恢复的文件，又是使用 `OLD` 的。"
 
 #: docs/cli/envelope.md
 msgid "**What `OLD` sealed never opens again once it is destroyed.** Backups are not rewrapped: keep `OLD` while you may need one."
-msgstr ""
+msgstr "**`OLD` 一旦销毁，它密封的内容就再也无法解封。** 备份不会重新包装：只要还可能需要某个备份，就要保留 `OLD`。"
 
 #: docs/cli/envelope.md
 msgid "What a sealed file says of itself, without a server: the KMS key (as the file says it: verified only when it is opened) and its sizes."
-msgstr ""
+msgstr "密封文件关于自身的说明，不需要服务器：KMS 密钥（文件中所写的，只有解封时才会验证）及其各项大小。"
 
 #: docs/cli/envelope.md
 msgid "`{\"file\", \"out\", \"key\"}`; `decrypt --show --json` without `--out` is wrong usage"
-msgstr ""
+msgstr "`{\"file\", \"out\", \"key\"}`；不带 `--out` 的 `decrypt --show --json` 属于用法错误"
 
 #: docs/cli/envelope.md
 msgid "`{\"to\", \"from\", \"rewrapped\", \"already\", \"failed\": [{\"file\", \"kind\", \"message\"}], \"links_left_out\": [path]}`; exit status 1 if `failed` or `links_left_out` is not empty"
-msgstr ""
+msgstr "`{\"to\", \"from\", \"rewrapped\", \"already\", \"failed\": [{\"file\", \"kind\", \"message\"}], \"links_left_out\": [path]}`；`failed` 或 `links_left_out` 不为空时，退出状态为 1"
 
 #: docs/cli/transfer.md
 msgid "The objects of a server moved to another"
-msgstr ""
+msgstr "把一台服务器的对象转移到另一台"
 
 #: docs/cli/transfer.md
 msgid "[Moving the keys of a server to another](1) says how it is prepared."
-msgstr ""
+msgstr "[把一台服务器的密钥转移到另一台](1)说明了如何准备。"
 
 #: docs/cli/transfer.md
 msgid "From 1.3.0 on. Moves the keys and other objects of a server to another, wrapped on the way, and says what each became and what it lost. [Its page](1) has what is moved, how to put the wrapping key in both servers and what does not work. Nothing is written in the old server."
-msgstr ""
+msgstr "从 1.3.0 起。把一台服务器的密钥和其他对象转移到另一台，途中保持包装形式，并说明每个对象变成了什么、丢失了什么。[其页面](1)说明了会转移什么、如何把包装密钥放进两台服务器，以及哪些情况不起作用。不会在旧服务器中写入任何内容。"
 
 #: docs/cli/transfer.md
 msgid "`NAME` is a name you give the old server, and always the same one: it is how a later run knows what it made. The old server is that of [the connection](1). The new one is a server of the configuration file; no flag nor variable `KMIP_...` is for it, `KMIP_PASSWORD` neither: write its `password-file`, or it is asked for."
-msgstr ""
+msgstr "`NAME` 是你给旧服务器起的名称，始终使用同一个：之后的运行就是靠它知道自己创建过什么。旧服务器是[连接](1)中的服务器。新服务器是配置文件中的一个服务器；任何标志或 `KMIP_...` 变量都不用于它，`KMIP_PASSWORD` 也不用于它：请写上它的 `password-file`，否则会询问密码。"
 
 #: docs/cli/transfer.md
 msgid "The new server, of the configuration file. Required"
-msgstr ""
+msgstr "新服务器，来自配置文件。必需"
 
 #: docs/cli/transfer.md
 msgid "Where it writes what it did, to go on after a stop. It has identifiers and no key. Required"
-msgstr ""
+msgstr "在哪里记录已完成的内容，以便停止之后继续。其中有标识符，没有密钥。必需"
 
 #: docs/cli/transfer.md
 msgid "Says what would happen to each object, and changes nothing"
-msgstr ""
+msgstr "说明每个对象会怎样，不改变任何内容"
 
 #: docs/cli/transfer.md
 msgid "The AES key that wraps the others on the way, as each server names it"
-msgstr ""
+msgstr "途中用来包装其他密钥的 AES 密钥，按各服务器的名称指定"
 
 #: docs/cli/transfer.md
 msgid "Lets secret keys pass in clear through the memory of this program"
-msgstr ""
+msgstr "允许机密密钥以明文形式经过本程序的内存"
 
 #: docs/cli/transfer.md
 msgid "*Register* also if the new server has *Import*"
-msgstr ""
+msgstr "即使新服务器有 *Import*，也使用 *Register*"
 
 #: docs/cli/transfer.md
 msgid "Only these objects, by their old identifiers, separated by commas"
-msgstr ""
+msgstr "只处理这些对象，按旧标识符指定，用逗号分隔"
 
 #: docs/cli/transfer.md
 msgid "Uses each key once in both servers"
-msgstr ""
+msgstr "在两台服务器中各使用每个密钥一次"
 
 #: docs/cli/transfer.md
 msgid "The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not. `--dry-run` does not write it"
-msgstr ""
+msgstr "新旧标识符，CSV 格式。之前运行写出的表会被覆盖；其他文件不会。`--dry-run` 不会写出它"
 
 #: docs/cli/transfer.md
 msgid "The exit status is 1 if an object was not moved, or is not the same in both, or if it stopped before the end; the report is printed all the same. Run it again to go on: after a connection that was lost it goes on where it was; a source that gave a key in clear, or that does not list all of its objects, stops it again until that is mended."
-msgstr ""
+msgstr "如果有对象未转移，或在两边不相同，或在结束之前停止，退出状态为 1；报告仍会输出。再次运行即可继续：连接断开之后，会从中断处继续；如果源以明文形式给出密钥，或没有列出全部对象，在解决之前会再次停止。"
 
 #: docs/cli/transfer.md
 msgid "`{\"source\", \"dry_run\", \"complete\", \"stopped\": why it did not get to the end, or null, \"notes\": [...], \"objects\": [{\"source_id\", \"target_id\", \"object_type\", \"name\", \"outcome\": \"moved\"/\"already_there\"/\"would_move\"/\"differs\"/\"not_moved\", \"reason\", \"way\": \"import\"/\"register\", \"material\": \"wrapped\"/\"as_stored\"/\"public\"/\"clear\", \"lost\": [...], \"compared\": [...], \"not_compared\": [...]}]}`; exit status 1 if not `complete`"
-msgstr ""
+msgstr "`{\"source\", \"dry_run\", \"complete\", \"stopped\": why it did not get to the end, or null, \"notes\": [...], \"objects\": [{\"source_id\", \"target_id\", \"object_type\", \"name\", \"outcome\": \"moved\"/\"already_there\"/\"would_move\"/\"differs\"/\"not_moved\", \"reason\", \"way\": \"import\"/\"register\", \"material\": \"wrapped\"/\"as_stored\"/\"public\"/\"clear\", \"lost\": [...], \"compared\": [...], \"not_compared\": [...]}]}`；不是 `complete` 时退出状态为 1"
 
 #: docs/cli/policy.md
 msgid "The keys of the server and the policies"
-msgstr ""
+msgstr "服务器的密钥和策略"
 
 #: docs/cli/policy.md
 msgid "What there is in the server, and the policies of [crypto-agility](1) over it."
-msgstr ""
+msgstr "服务器中有什么，以及[密码敏捷性](1)的策略对它们的结论。"
 
 #: docs/cli/policy.md
 msgid "Every key of the server, for who has no policies and wants to know what is in the KMS ([without policies](1)); from 1.4.0 on. Of each key, what `key list` says and whether it resists a quantum computer. It reads every page, and it changes nothing. A key that could not be read says why, in its line. It says nothing of policies: to compare the keys with them, [`kmipkit policy inventory PATH`](2). The exit status is 0 whatever keys there are, and 1 if they cannot be listed."
-msgstr ""
+msgstr "服务器的每个密钥，供没有策略但想知道 KMS 中有什么的人使用（[不使用策略](1)）；从 1.4.0 起。对每个密钥，给出 `key list` 所说的内容，以及它能否抵抗量子计算机。它读取每一页，不改变任何内容。无法读取的密钥会在其所在行说明原因。它不涉及策略：要把密钥与策略比较，请使用 [`kmipkit policy inventory PATH`](2)。无论有哪些密钥，退出状态都是 0；无法列出时为 1。"
 
 #: docs/cli/policy.md
 msgid "`--format` is that of [`policy inventory`](1): `text`, `json`, `csv` or `cbom`. In the CSV the columns of the policies are there, and empty. With `--certificates`, the CBOM has the certificates of the server too ([what it says of each](2)):"
-msgstr ""
+msgstr "`--format` 与 [`policy inventory`](1) 的相同：`text`、`json`、`csv` 或 `cbom`。CSV 中有策略的列，但为空。使用 `--certificates` 时，CBOM 也包含服务器的证书（[对每个证书说明什么](2)）："
 
 #: docs/cli/policy.md
 msgid "Checks a [policy](1) file, or a folder of them, without a server. Each problem with its file, line and column. A folder with a `clients.yaml` is checked as the [central server](2) would publish it. Exit status 3 when there is a problem."
-msgstr ""
+msgstr "检查一个[策略](1)文件或一个策略文件夹，不需要服务器。每个问题都给出文件、行和列。含有 `clients.yaml` 的文件夹，会按[中央服务器](2)发布它的方式来检查。有问题时退出状态为 3。"
 
 #: docs/cli/policy.md
 msgid "With no policy yet, start from [one for a standard](1)."
-msgstr ""
+msgstr "如果还没有策略，请从[针对某个标准的策略](1)开始。"
 
 #: docs/cli/policy.md
 msgid "Whether the KMS can make what each recipe of the policies asks ([Can the KMS do it](1)): `yes`, `no` or `unknown`, with why. Exit status 3 when one is not `yes`."
-msgstr ""
+msgstr "KMS 能否创建策略中每个配方所要求的内容（[KMS 能做到吗](1)）：`yes`、`no` 或 `unknown`，并说明原因。有一个不是 `yes` 时，退出状态为 3。"
 
 #: docs/cli/policy.md
 msgid "Every key of the server against the policies ([the inventory](1)): under which policies it was made, whether they allow it today, whether it is due to rotate. Exit status 3 when a key breaks them (a rule refuses it)."
-msgstr ""
+msgstr "把服务器的每个密钥与策略比较（[清单](1)）：它是在哪些策略下创建的、策略今天是否允许它、是否到了该轮换的时候。有密钥违反策略（规则拒绝它）时，退出状态为 3。"
 
 #: docs/cli/policy.md
 msgid "`--format` says how it is written (from 1.2.0 on): `text`, the default, above; `json`, the same document as `--json`; `csv`, a header and a row per key; `cbom`, a CycloneDX 1.6 CBOM in JSON. CSV and CBOM say, for each key, whether it resists a quantum computer ([the formats](1)). The CSV has no place to say that the inventory is not complete: a warning on standard error does. On standard output the CSV rows end with LF, not CRLF. The exit status is the same in every format."
-msgstr ""
+msgstr "`--format` 说明以什么形式写出（从 1.2.0 起）：`text`，默认，如上；`json`，与 `--json` 的文档相同；`csv`，一行表头，每个密钥一行；`cbom`，JSON 形式的 CycloneDX 1.6 CBOM。CSV 和 CBOM 会说明每个密钥能否抵抗量子计算机（[各种格式](1)）。CSV 中没有地方说明清单不完整：标准错误上的一条警告会说明。在标准输出上，CSV 的行以 LF 结尾，而不是 CRLF。每种格式的退出状态都相同。"
 
 #: docs/cli/policy.md
 msgid "With `--format cbom`, `--certificates` puts the certificates of the server in the CBOM too ([what it says of each](1)); from 1.4.0 on. With another format it is wrong usage. Without policies, the same is [`kmipkit inventory`](2)."
-msgstr ""
+msgstr "使用 `--format cbom` 时，`--certificates` 把服务器的证书也放入 CBOM（[对每个证书说明什么](1)）；从 1.4.0 起。与其他格式一起使用属于用法错误。不使用策略时，对应的命令是 [`kmipkit inventory`](2)。"
 
 #: docs/cli/policy.md
 msgid "Rotates, by its recipe, every key that is due (its recipe's `rotate_every` has passed). It says which first and asks; `--dry-run` only says."
-msgstr ""
+msgstr "按配方轮换每个到期的密钥（已超过其配方的 `rotate_every`）。它先说明是哪些并询问；`--dry-run` 只说明。"
 
 #: docs/cli/policy.md
 msgid "`{\"path\", \"valid\", \"problems\": [{\"file\", \"line\", \"column\", \"message\"}]}`; `line` and `column` null for a problem with no place in the file; for a folder with a `clients.yaml`, `file` null too: `message` says which"
-msgstr ""
+msgstr "`{\"path\", \"valid\", \"problems\": [{\"file\", \"line\", \"column\", \"message\"}]}`；如果问题在文件中没有具体位置，`line` 和 `column` 为 null；对于含有 `clients.yaml` 的文件夹，`file` 也为 null：由 `message` 说明是哪一个"
 
 #: docs/cli/policy.md
 msgid "`{\"policies\": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `\"policy\"`"
