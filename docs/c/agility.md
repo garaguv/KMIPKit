@@ -1028,7 +1028,7 @@ static void with_a_trace(void *user, kmip_agility_connecting *connecting)
   nor with a connection for each request.
 - Its functions are called on the thread that uses the connection, the program's or
   one of the library's, and maybe a moment after the store is closed.
-- **What its trace, its hook and its transport use lives until the client is
+- **What its trace, its hook and its transport use must live until the client is
   freed**, which for a central server may be after `kmip_agility_store_free`: the
   client may be waiting for the server then, and is freed when the server says
   something or the client's timeout ends. A program with something to free then

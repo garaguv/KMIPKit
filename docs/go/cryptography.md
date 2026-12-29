@@ -151,8 +151,8 @@ func macHashRandom(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, 
 	}
 	fmt.Println("authentic:", checked.ValidityIndicator == kmipkit.ValidityIndicatorValid)
 
-	// A digest: no key, the algorithm in the parameters. Hash and RNG
-	// Retrieve have no shortcut: the request form.
+	// A digest: no key, the algorithm in the parameters. In the
+	// request form, as RNG Retrieve below.
 	digest, err := client.Hash(ctx, &kmipkit.HashRequest{
 		CryptographicParameters: kmipkit.CryptographicParameters{
 			HashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
