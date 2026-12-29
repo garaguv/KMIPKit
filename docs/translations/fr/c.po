@@ -3421,7 +3421,7 @@ msgstr "**Vers l'extérieur, enveloppée.** La clé quitte le serveur chiffrée 
 
 #: docs/c/keys.md
 msgid "The wrapping key needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap_export.c`](1) does."
-msgstr ""
+msgstr "La clé d'enveloppement a besoin de `KMIP_CRYPTOGRAPHIC_USAGE_MASK_WRAP_KEY`, et doit être active. Ses propres *Cryptographic Parameters* doivent être ceux que dit la requête, sinon le serveur refuse (KMIP 2.1, *Key Wrapping Specification*) : créez-la avec eux, comme le fait [`wrap_export.c`](1)."
 
 #: docs/c/keys.md
 msgid "`kmip_object_key_bytes` fails, with `KMIP_STATUS_INVALID_ARGUMENT`, on an object that has no key in bytes, and its message says why and its hint what to read instead: a wrapped key (its bytes are not the key), a key in a transparent format (its *Key Material* is a structure of fields: ask *Get* for Raw or PKCS #8), and a Certificate, a Certificate Request or an Opaque Object, which hold no key: their bytes are their *Certificate Value*, *Certificate Request Value* or *Opaque Data Value* (`kmip_item_get_bytes(kmip_item_child(object, KMIP_TAG_CERTIFICATE_VALUE))`)."
@@ -7599,7 +7599,7 @@ msgstr "Un index est d'une seule colonne, et de nombreux threads l'utilisent à 
 
 #: docs/c/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `kmip_blind_index_new_key`, without a column, makes one that opens for any, as those of 1.5, which `kmip_blind_index_open` still reads. `kmip_blind_index_bind_key` seals one of those again for its column, with the same fingerprints, and `kmip_blind_index_open_bound` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "À partir de la 1.6.0, la clé scellée ne s'ouvre que pour sa colonne. `kmip_blind_index_new_key`, sans colonne, en crée une qui s'ouvre pour n'importe laquelle, comme celles de la 1.5, que `kmip_blind_index_open` lit toujours. `kmip_blind_index_bind_key` scelle de nouveau une de celles-là pour sa colonne, avec les mêmes empreintes, et `kmip_blind_index_open_bound` n'en accepte pas d'autre : [d'une seule colonne, ou de n'importe laquelle](1)."
 
 #: docs/c/envelope.md
 msgid "Each is a function that takes the envelope. Call them before the envelope is shared between threads."

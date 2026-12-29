@@ -2119,7 +2119,7 @@ msgstr "**La sortir enveloppée** : le même *Get*, avec une *Key Wrapping Spec
 
 #: docs/python/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap_export.py`](1) does."
-msgstr ""
+msgstr "La clé d'enveloppement a besoin de `CryptographicUsageMask.WRAP_KEY`, et doit être active. Ses propres *Cryptographic Parameters* doivent être ceux que dit la requête, sinon le serveur refuse (KMIP 2.1, *Key Wrapping Specification*) : créez-la avec eux, comme le fait [`wrap_export.py`](1)."
 
 #: docs/python/keys.md
 msgid "*Export* and *Import* do the same with the object's attributes along: `client.export(...)` returns `object` and `attributes`, and `client.import_(...)` (with a `_`: `import` is a keyword of Python) takes them. The whole program, with the checks, is [`wrap_export.py`](1)."

@@ -2211,7 +2211,7 @@ msgstr "Un serveur ne donne une clé en clair que si elle est *Extractable* et p
 
 #: docs/go/keys.md
 msgid "The wrapping key needs `kmipkit.CryptographicUsageMaskWrapKey`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap_export`](1) does."
-msgstr ""
+msgstr "La clé d'enveloppement a besoin de `kmipkit.CryptographicUsageMaskWrapKey`, et doit être active. Ses propres *Cryptographic Parameters* doivent être ceux que dit la requête, sinon le serveur refuse (KMIP 2.1, *Key Wrapping Specification*) : créez-la avec eux, comme le fait [`wrap_export`](1)."
 
 #: docs/go/keys.md
 msgid "`kmipkit.WithKeyFormat(...)` asks for another format (`KeyFormatTypePKCS8`, `KeyFormatTypeTransparentSymmetricKey`...); `WithKeyWrapType` and `WithKeyCompression` set the other two fields of *Get* that say how a key comes back. *Export* is *Get* with the attributes of the object besides; *Import* is *Register* of what *Export* gave, on the same or another server, keeping the identifier."
@@ -5367,7 +5367,7 @@ msgstr "Il est d'une seule colonne, sert de nombreuses goroutines à la fois, et
 
 #: docs/go/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `NewBlindIndexKey`, without a column, makes one that opens for any, as those of 1.5, which `OpenBlindIndex` still reads. `BindBlindIndexKey(envelope, client, sealedKey, column)` seals one of those again for its column, with the same fingerprints, and `OpenBoundBlindIndex` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "À partir de la 1.6.0, la clé scellée ne s'ouvre que pour sa colonne. `NewBlindIndexKey`, sans colonne, en crée une qui s'ouvre pour n'importe laquelle, comme celles de la 1.5, que `OpenBlindIndex` lit toujours. `BindBlindIndexKey(envelope, client, sealedKey, column)` scelle de nouveau une de celles-là pour sa colonne, avec les mêmes empreintes, et `OpenBoundBlindIndex` n'en accepte pas d'autre : [d'une seule colonne, ou de n'importe laquelle](1)."
 
 #: docs/go/envelope.md
 msgid "Each waits for the calls running."
