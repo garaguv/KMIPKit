@@ -5883,1515 +5883,1515 @@ msgstr "하나를 시험하려면 가드에 넘기거나([Rust에서](1), 언어
 
 #: docs/agility/samples.md
 msgid "The samples"
-msgstr ""
+msgstr "샘플"
 
 #: docs/agility/samples.md
 msgid "Read them in this order: each uses what the ones before it explained."
-msgstr ""
+msgstr "다음 순서로 읽으세요. 각각 앞의 것이 설명한 것을 사용합니다."
 
 #: docs/agility/samples.md
 msgid "Sample"
-msgstr ""
+msgstr "보여 주는 것"
 
 #: docs/agility/samples.md
 msgid "What it uses of the format"
-msgstr ""
+msgstr "형식에서 사용하는 것"
 
 #: docs/agility/samples.md
 msgid "The smallest useful policy: no DES, anywhere"
-msgstr ""
+msgstr "쓸모 있는 가장 작은 정책: 어디에서도 DES 금지"
 
 #: docs/agility/samples.md
 msgid "`format`, `name`, `rules`; `rule`, `field`, `deny` with a list of an enumeration; a rule without `operations`"
-msgstr ""
+msgstr "`format`, `name`, `rules`. `rule`, `field`, 열거형의 목록을 쓴 `deny`. `operations`가 없는 규칙"
 
 #: docs/agility/samples.md
 msgid "Minimum key sizes, by kind of key"
-msgstr ""
+msgstr "키의 종류에 따른 최소 키 크기"
 
 #: docs/agility/samples.md
 msgid "`operations`, `object_types`, `when` (one value, a list), `reason`; `allow` and `deny` with a number: `{at_least}`, `{at_most}`, both, a list; `require`"
-msgstr ""
+msgstr "`operations`, `object_types`, `when`(값 하나, 목록), `reason`. 숫자를 쓴 `allow`와 `deny`: `{at_least}`, `{at_most}`, 둘 다, 목록. `require`"
 
 #: docs/agility/samples.md
 msgid "One key, one job: what each key may be used for"
-msgstr ""
+msgstr "키 하나에 일 하나: 키마다 무엇에 사용할 수 있는지"
 
 #: docs/agility/samples.md
 msgid "`recipes` of a `Symmetric Key` and of a `Key Pair`, with `attributes`, `private_key_attributes` and `public_key_attributes`; the bits of a mask in `allow`, `deny` and `when`; a rule for one key of a pair"
-msgstr ""
+msgstr "`attributes`, `private_key_attributes`, `public_key_attributes`가 있는 `Symmetric Key`와 `Key Pair`의 `recipes`. `allow`, `deny`, `when`에 쓴 마스크의 비트. 키 쌍의 한 키에 대한 규칙"
 
 #: docs/agility/samples.md
 msgid "Key material stays in the KMS"
-msgstr ""
+msgstr "키 자료가 KMS에 머묾"
 
 #: docs/agility/samples.md
 msgid "`fill`; a boolean in `fill`, `allow` and `deny`; `names`; `require` on a field of a *Get*"
-msgstr ""
+msgstr "`fill`. `fill`, `allow`, `deny`에 쓴 불리언. `names`. *Get*의 필드에 대한 `require`"
 
 #: docs/agility/samples.md
 msgid "Naming conventions, and each key in its group"
-msgstr ""
+msgstr "이름 규칙, 그리고 각각 그룹에 들어가는 키"
 
 #: docs/agility/samples.md
 msgid "texts with `*` in `allow`, `deny` and `names`; `require` on *Name*; `fill` with a text; a field KMIP 3.0 does not have"
-msgstr ""
+msgstr "`allow`, `deny`, `names`에 쓴 `*`가 있는 텍스트. *Name*에 대한 `require`. 텍스트를 쓴 `fill`. KMIP 3.0에 없는 필드"
 
 #: docs/agility/samples.md
 msgid "Rules on *Encrypt*, *Sign*, *Destroy* and *Delete Attribute*"
-msgstr ""
+msgstr "*Encrypt*, *Sign*, *Destroy*, *Delete Attribute*에 대한 규칙"
 
 #: docs/agility/samples.md
 msgid "fields inside *Cryptographic Parameters*; `warn`; a range of a number that is not a length; an identifier and the name of its enumeration (`ID Placeholder`); an *Attribute Reference*"
-msgstr ""
+msgstr "*Cryptographic Parameters* 안의 필드. `warn`. 길이가 아닌 숫자의 범위. 식별자와 그 열거형의 이름(`ID Placeholder`). *Attribute Reference*"
 
 #: docs/agility/samples.md
 msgid "A migration with a calendar: AES-128 replaced by AES-256"
-msgstr ""
+msgstr "일정이 있는 이전: AES-128을 AES-256으로 대체"
 
 #: docs/agility/samples.md
 msgid "`serial`; `rotate_every` in days and in hours; `warn` with a date in its `reason`; the names a migration needs"
-msgstr ""
+msgstr "`serial`. 일과 시간으로 쓴 `rotate_every`. `reason`에 날짜가 있는 `warn`. 이전에 필요한 이름"
 
 #: docs/agility/samples.md
 msgid "Warn first, enforce later, then retire: three versions of one policy ([1](1), [2](2), [3](3))"
-msgstr ""
+msgstr "먼저 경고하고, 나중에 강제하고, 그다음 퇴출: 한 정책의 세 버전([1](1), [2](2), [3](3))"
 
 #: docs/agility/samples.md
 msgid "`warn` that becomes `deny`; `serial` raised; `deprecated: true`"
-msgstr ""
+msgstr "`deny`가 되는 `warn`. 올린 `serial`. `deprecated: true`"
 
 #: docs/agility/samples.md
 msgid "Two signatures, one classical and one post-quantum"
-msgstr ""
+msgstr "서명 두 개: 고전 알고리즘 하나와 양자 내성 알고리즘 하나"
 
 #: docs/agility/samples.md
 msgid "two recipes for `sign_dual`; a value only KMIP 3.0 has (`ML-DSA-65`); `allow` and `warn` on the same field"
-msgstr ""
+msgstr "`sign_dual`을 위한 레시피 두 개. KMIP 3.0에만 있는 값(`ML-DSA-65`). 같은 필드에 대한 `allow`와 `warn`"
 
 #: docs/agility/samples.md
 msgid "The few rules a program keeps whatever its policies say"
-msgstr ""
+msgstr "정책이 무엇을 말하든 프로그램이 지키는 몇 가지 규칙"
 
 #: docs/agility/samples.md
 msgid "a policy used as the floor of a store"
-msgstr ""
+msgstr "저장소의 floor로 쓰는 정책"
 
 #: docs/agility/samples.md
 msgid "Several policies, each program its own: a folder a central server serves as it is ([`clients.yaml`](1), [`base.yaml`](2), [`cards.yaml`](3), [`cards-pqc.yaml`](4))"
-msgstr ""
+msgstr "프로그램마다 자체 정책이 있는 여러 정책: 중앙 서버가 그대로 제공하는 폴더([`clients.yaml`](1), [`base.yaml`](2), [`cards.yaml`](3), [`cards-pqc.yaml`](4))"
 
 #: docs/agility/samples.md
 msgid "[the clients file](1): `cn` (one name, a list, patterns, `\"*\"`), `policies` (a list, one, `[]`); two policies applied together; the same recipe names in two policies"
-msgstr ""
+msgstr "[클라이언트 파일](1): `cn`(이름 하나, 목록, 패턴, `\"*\"`), `policies`(목록, 하나, `[]`). 함께 적용하는 정책 두 개. 두 정책에 있는 같은 레시피 이름"
 
 #: docs/agility/samples.md
 msgid "A whole baseline: algorithms, sizes, usage, key material, names and use"
-msgstr ""
+msgstr "완전한 기준 정책: 알고리즘, 크기, 용도, 키 자료, 이름, 사용"
 
 #: docs/agility/samples.md
 msgid "almost everything above in one file; a recipe of `Secret Data`; a boolean and a text in a recipe"
-msgstr ""
+msgstr "위의 거의 모든 것을 파일 하나에. `Secret Data`의 레시피. 레시피에 쓴 불리언과 텍스트"
 
 #: docs/agility/samples.md
 msgid "Two more are the ones the examples of every language use: [`payments.yaml`](1), a service's policy with all five effects, and [`post-quantum.yaml`](2), signatures moved to ML-DSA."
-msgstr ""
+msgstr "두 개가 더 있으며 모든 언어의 예제가 사용하는 것입니다: 다섯 가지 효과가 모두 있는 서비스의 정책인 [`payments.yaml`](1)과, 서명을 ML-DSA로 옮긴 [`post-quantum.yaml`](2)."
 
 #: docs/agility/samples.md
 msgid "Where each option is"
-msgstr ""
+msgstr "옵션마다 있는 곳"
 
 #: docs/agility/samples.md
 msgid "Every key and every form of value of the two formats, and a sample that uses it. The test checks that each is in at least one sample."
-msgstr ""
+msgstr "두 형식의 모든 키와 모든 값의 형태, 그리고 이를 사용하는 샘플입니다. 각각이 적어도 샘플 하나에 있는지 테스트가 확인합니다."
 
 #: docs/agility/samples.md
 msgid "A sample that uses it"
-msgstr ""
+msgstr "이를 사용하는 샘플"
 
 #: docs/agility/samples.md
 msgid "the document"
-msgstr ""
+msgstr "문서"
 
 #: docs/agility/samples.md
 msgid "every one"
-msgstr ""
+msgstr "모두"
 
 #: docs/agility/samples.md
 msgid "a recipe"
-msgstr ""
+msgstr "레시피"
 
 #: docs/agility/samples.md
 msgid "`rotate_every`, in `days` and in `hours`"
-msgstr ""
+msgstr "`days`와 `hours`로 쓴 `rotate_every`"
 
 #: docs/agility/samples.md
 msgid "an attribute that is an enumeration, a mask, a number"
-msgstr ""
+msgstr "열거형, 마스크, 숫자인 속성"
 
 #: docs/agility/samples.md
 msgid "an attribute that is a boolean, a text"
-msgstr ""
+msgstr "불리언, 텍스트인 속성"
 
 #: docs/agility/samples.md
 msgid "a rule"
-msgstr ""
+msgstr "규칙"
 
 #: docs/agility/samples.md
 msgid "a rule's scope"
-msgstr ""
+msgstr "규칙의 범위"
 
 #: docs/agility/samples.md
 msgid "`02-key-sizes`; one key of a pair, `03-usage-separation`"
-msgstr ""
+msgstr "`02-key-sizes`. 키 쌍의 한 키이면 `03-usage-separation`"
 
 #: docs/agility/samples.md
 msgid "`02-key-sizes`; with a mask, `03-usage-separation`"
-msgstr ""
+msgstr "`02-key-sizes`. 마스크를 쓰면 `03-usage-separation`"
 
 #: docs/agility/samples.md
 msgid "an effect"
-msgstr ""
+msgstr "효과"
 
 #: docs/agility/samples.md
 msgid "`02-key-sizes`; of a field that is not an attribute, `04-extractable-sensitive`"
-msgstr ""
+msgstr "`02-key-sizes`. 속성이 아닌 필드이면 `04-extractable-sensitive`"
 
 #: docs/agility/samples.md
 msgid "`04-extractable-sensitive` (a boolean), `05-names-and-groups` (a text)"
-msgstr ""
+msgstr "`04-extractable-sensitive`(불리언), `05-names-and-groups`(텍스트)"
 
 #: docs/agility/samples.md
 msgid "a value of an enumeration, one or a list"
-msgstr ""
+msgstr "열거형의 값, 하나 또는 목록"
 
 #: docs/agility/samples.md
 msgid "a value"
-msgstr ""
+msgstr "값"
 
 #: docs/agility/samples.md
 msgid "a number, a list of numbers"
-msgstr ""
+msgstr "숫자, 숫자의 목록"
 
 #: docs/agility/samples.md
 msgid "`{at_least: }`, `{at_most: }`, both"
-msgstr ""
+msgstr "`{at_least: }`, `{at_most: }`, 둘 다"
 
 #: docs/agility/samples.md
 msgid "a text with `*`"
-msgstr ""
+msgstr "`*`가 있는 텍스트"
 
 #: docs/agility/samples.md
 msgid "an identifier: `ID Placeholder`"
-msgstr ""
+msgstr "식별자: `ID Placeholder`"
 
 #: docs/agility/samples.md
 msgid "an *Attribute Reference*"
-msgstr ""
+msgstr "an *Attribute Reference*"
 
 #: docs/agility/samples.md
 msgid "[the clients file](1)"
-msgstr ""
+msgstr "[클라이언트 파일](1)"
 
 #: docs/agility/samples.md
 msgid "`cn` with `*`, a list of `cn`, `\"*\"` alone"
-msgstr ""
+msgstr "`*`가 있는 `cn`, `cn`의 목록, `\"*\"`만"
 
 #: docs/agility/samples.md
 msgid "the clients file"
-msgstr ""
+msgstr "클라이언트 파일"
 
 #: docs/agility/samples.md
 msgid "`policies: []`, one policy without a list"
-msgstr ""
+msgstr "`policies: []`, 목록 없이 쓴 정책 하나"
 
 #: docs/agility/samples.md
 msgid "What is not in a policy file"
-msgstr ""
+msgstr "정책 파일에 없는 것"
 
 #: docs/agility/samples.md
 msgid "Some of what decides how a policy is applied is not written in it: it is the program's, or the administrator's."
-msgstr ""
+msgstr "정책을 어떻게 적용할지 정하는 것 중 일부는 정책에 쓰지 않습니다. 프로그램이나 관리자의 것입니다."
 
 #: docs/agility/samples.md
 msgid "Where it is set"
-msgstr ""
+msgstr "설정하는 곳"
 
 #: docs/agility/samples.md
 msgid "Enforce, Warn or Off"
-msgstr ""
+msgstr "Enforce, Warn, Off"
 
 #: docs/agility/samples.md
 msgid "The guard's mode, in the program ([how it is applied](1)). A rule's `warn` is the policy's; the Warn mode is the program's"
-msgstr ""
+msgstr "프로그램에 있는 가드의 모드([적용하는 방법](1)). 규칙의 `warn`은 정책의 것이고, Warn 모드는 프로그램의 것임"
 
 #: docs/agility/samples.md
 msgid "A deadline"
-msgstr ""
+msgstr "기한"
 
 #: docs/agility/samples.md
 msgid "Nothing reads a date: a deadline is a new version of the policy, published on its day ([`07-migration.yaml`](1), [`rollout/`](2))"
-msgstr ""
+msgstr "날짜를 읽는 것은 없음. 기한은 그날에 게시하는 정책의 새 버전임([`07-migration.yaml`](1), [`rollout/`](2))"
 
 #: docs/agility/samples.md
 msgid "Which program gets which policy"
-msgstr ""
+msgstr "어떤 프로그램이 어떤 정책을 받는지"
 
 #: docs/agility/samples.md
 msgid "[`clients.yaml`](1), on the central server; from a folder or a KMS, the program takes what its source has"
-msgstr ""
+msgstr "중앙 서버의 [`clients.yaml`](1). 폴더나 KMS에서는 프로그램이 그 원본에 있는 것을 받음"
 
 #: docs/agility/samples.md
 msgid "The floor"
-msgstr ""
+msgstr "floor"
 
 #: docs/agility/samples.md
 msgid "A policy the program gives its store, from a file of its own ([`09-local-floor.yaml`](1))"
-msgstr ""
+msgstr "프로그램이 자체 파일에서 저장소에 주는 정책([`09-local-floor.yaml`](1))"
 
 #: docs/agility/samples.md
 msgid "One last line, added by whoever signs ([signed policies](1)); the keys trusted are the program's"
-msgstr ""
+msgstr "서명하는 사람이 추가하는 마지막 한 줄([서명된 정책](1)). 신뢰하는 키는 프로그램의 것임"
 
 #: docs/agility/samples.md
 msgid "Where the mark of the policies goes in each key"
-msgstr ""
+msgstr "정책의 표시가 키마다 들어가는 곳"
 
 #: docs/agility/samples.md
 msgid "The guard's tag, in the program ([the mark](1))"
-msgstr ""
+msgstr "프로그램에 있는 가드의 태그([표시](1))"
 
 #: docs/agility/samples.md
 msgid "What to do when the policies cannot be had"
-msgstr ""
+msgstr "정책을 얻을 수 없을 때 할 일"
 
 #: docs/agility/samples.md
 msgid "The store, in the program: keep the last, or refuse ([the store](1))"
-msgstr ""
+msgstr "프로그램에 있는 저장소: 마지막 것을 유지하거나 거부함([저장소](1))"
 
 #: docs/agility/samples.md
 msgid "The parameters of an *Encrypt* or a *Sign*"
-msgstr ""
+msgstr "*Encrypt*나 *Sign*의 매개변수"
 
 #: docs/agility/samples.md
 msgid "The request, or the key's own on the server: a recipe cannot hold *Cryptographic Parameters*"
-msgstr ""
+msgstr "요청, 또는 서버에 있는 키 자체의 것: 레시피에는 *Cryptographic Parameters*를 담을 수 없음"
 
 #: docs/agility/packs.md
 msgid "Policies for standards: PCI DSS, NIST SP 800-57, CNSA 2.0 and ENS"
-msgstr ""
+msgstr "보안 표준을 위한 정책: PCI DSS, NIST SP 800-57, CNSA 2.0, ENS"
 
 #: docs/agility/packs.md
 msgid "Four [policies](1) written against known standards, to start from a file and not from a blank page. Each rule says in a comment which clause, table or section it comes from, and whether that was checked in the standard's own text."
-msgstr ""
+msgstr "빈 페이지가 아니라 파일에서 시작할 수 있도록, 잘 알려진 보안 표준에 맞춰 작성한 [정책](1) 네 개입니다. 규칙마다 어느 조항, 표, 절에서 왔는지, 표준 자체의 본문에서 확인했는지가 주석에 있습니다."
 
 #: docs/agility/packs.md
 msgid "**A starting point, not a certification.** A program that passes one of these does not comply with the standard by that. Most of each standard is about procedures, people and systems, which a KMS client cannot see: each page says what is left out. Have whoever answers for compliance read the file before you rely on it."
-msgstr ""
+msgstr "**출발점이지 인증이 아닙니다.** 이 중 하나를 통과한 프로그램이 그것으로 표준을 준수하는 것은 아닙니다. 각 표준의 대부분은 KMS 클라이언트가 볼 수 없는 절차, 사람, 시스템에 관한 것입니다. 페이지마다 무엇이 빠져 있는지 설명합니다. 의존하기 전에, 규정 준수를 책임지는 사람이 파일을 읽게 하세요."
 
 #: docs/agility/packs.md
 msgid "Pack"
-msgstr ""
+msgstr "모음"
 
 #: docs/agility/packs.md
 msgid "Written against"
-msgstr ""
+msgstr "기준으로 삼은 것"
 
 #: docs/agility/packs.md
 msgid "How it was checked (last on 2026-12-26)"
-msgstr ""
+msgstr "확인한 방법(마지막은 2026-12-26)"
 
 #: docs/agility/packs.md
 msgid "[PCI DSS](1): [`pci-dss.yaml`](2)"
-msgstr ""
+msgstr "[PCI DSS](1): [`pci-dss.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "PCI DSS v4.0.1, June 2024 (v4.0 with corrections; v4.0 was retired on 31 December 2024)"
-msgstr ""
+msgstr "PCI DSS v4.0.1, 2024년 6월(v4.0을 정정한 것. v4.0은 2024년 12월 31일에 폐지됨)"
 
 #: docs/agility/packs.md
 msgid "In the text, on 2026-12-22. No later version was found"
-msgstr ""
+msgstr "본문에서, 2026-12-22에. 더 나중의 버전은 찾지 못함"
 
 #: docs/agility/packs.md
 msgid "[NIST SP 800-57](1): [`nist-sp-800-57.yaml`](2)"
-msgstr ""
+msgstr "[NIST SP 800-57](1): [`nist-sp-800-57.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "SP 800-57 Part 1 Revision 5, May 2020, with SP 800-131A Revision 2"
-msgstr ""
+msgstr "SP 800-57 Part 1 Revision 5, 2020년 5월, 그리고 SP 800-131A Revision 2"
 
 #: docs/agility/packs.md
 msgid "In the text, on 2026-12-22. Both are still in force; their next revisions are drafts"
-msgstr ""
+msgstr "본문에서, 2026-12-22에. 둘 다 아직 유효하며, 다음 개정판은 초안임"
 
 #: docs/agility/packs.md
 msgid "[CNSA 2.0](1): [`cnsa-2.0.yaml`](2)"
-msgstr ""
+msgstr "[CNSA 2.0](1): [`cnsa-2.0.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "The suite as two drafts of the NSA list it, of December 2026"
-msgstr ""
+msgstr "2026년 12월의 NSA 초안 두 개가 나열하는 대로의 스위트"
 
 #: docs/agility/packs.md
 msgid "The algorithms, in those drafts. **The dates, not in the NSA's text**: the FAQ could not be read, [nor its edition confirmed](1)"
-msgstr ""
+msgstr "알고리즘은 그 초안들에서. **날짜는 NSA의 본문에서 확인하지 않음**: FAQ를 읽을 수 없었고 [그 판도 확인하지 못함](1)"
 
 #: docs/agility/packs.md
 msgid "[ENS](1): [`ens.yaml`](2)"
-msgstr ""
+msgstr "[ENS](1): [`ens.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "Real Decreto 311/2022, and guide CCN-STIC 807, November 2026"
-msgstr ""
+msgstr "Real Decreto 311/2022, 그리고 2026년 11월의 CCN-STIC 807 가이드"
 
 #: docs/agility/packs.md
 msgid "The decree, in the text, on 2026-12-22. **The guide, only in passages** a search engine shows"
-msgstr ""
+msgstr "법령은 본문에서, 2026-12-22에. **가이드는** 검색 엔진이 보여 주는 **일부 구절에서만**"
 
 #: docs/agility/packs.md
 msgid "Using one"
-msgstr ""
+msgstr "사용하기"
 
 #: docs/agility/packs.md
 msgid "A pack is a policy like any other: a file. Copy it, make it yours, and give it to the program, the central server or the command line."
-msgstr ""
+msgstr "모음은 다른 것과 같은 정책, 즉 파일입니다. 복사해서 자신의 것으로 만들고, 프로그램이나 중앙 서버나 명령줄에 주세요."
 
 #: docs/agility/packs.md
 msgid "**Get the file.** It is in `policies/`, next to the program, in each [release of the command line](1) from 1.3.0 on, or here:"
-msgstr ""
+msgstr "**파일을 받으세요.** 1.3.0부터 [명령줄의 릴리스](1)마다 프로그램 옆의 `policies/`에 있으며, 여기에도 있습니다:"
 
 #: docs/agility/packs.md
 msgid "**Read it and change what is yours**: the cryptoperiods (`rotate_every`), which keys it applies to ([`names`](1)), and the names of the recipes. Raise `serial` with each change."
-msgstr ""
+msgstr "**읽고 자신이 정할 것을 바꾸세요**: 암호 기간(`rotate_every`), 적용되는 키([`names`](1)), 레시피의 이름. 바꿀 때마다 `serial`을 올리세요."
 
 #: docs/agility/packs.md
 msgid "**See what it would say of the keys you have.** Nothing is changed:"
-msgstr ""
+msgstr "**가지고 있는 키에 대해 무엇을 말할지 보세요.** 아무것도 바뀌지 않습니다:"
 
 #: docs/agility/packs.md
 msgid "**Give it to the programs**, first in Warn, then in Enforce ([how it is applied](1))."
-msgstr ""
+msgstr "**프로그램에 주세요.** 먼저 Warn으로, 그다음 Enforce로 합니다([적용하는 방법](1))."
 
 #: docs/agility/packs.md
 msgid "In a program it is read as any policy file:"
-msgstr ""
+msgstr "프로그램에서는 다른 모든 정책 파일처럼 읽습니다:"
 
 #: docs/agility/packs.md
 msgid "There is no call that gives a pack by its name, on purpose: an upgrade of the library would then change your policy without you ([decision 0052](1))."
-msgstr ""
+msgstr "이름으로 모음을 주는 호출은 일부러 만들지 않았습니다. 있으면 라이브러리를 업그레이드할 때 자신도 모르게 정책이 바뀌게 됩니다([결정 0052](1))."
 
 #: docs/agility/packs.md
 msgid "What to know before using one"
-msgstr ""
+msgstr "사용하기 전에 알아 둘 것"
 
 #: docs/agility/packs.md
 msgid "**Cryptoperiods are in the recipes only.** A key made by a recipe of the pack is due after its `rotate_every` ([rotating a key](1)). A key made in any other way has no age for the policy, and no rule can refuse it for being old."
-msgstr ""
+msgstr "**암호 기간은 레시피에만 있습니다.** 모음의 레시피로 만든 키는 `rotate_every` 뒤에 기한이 됩니다([키 교체하기](1)). 다른 방법으로 만든 키에는 정책에서 볼 때 나이가 없으며, 오래되었다는 이유로 이를 거부할 수 있는 규칙은 없습니다."
 
 #: docs/agility/packs.md
 msgid "**\"Reports\" is not \"refuses\".** What a standard only recommends, or allows until a date, is a `warn`: the request is sent, and the program is told. Nothing reads a date: when it comes, you change the `warn` to a `deny`."
-msgstr ""
+msgstr "**\"보고\"는 \"거부\"가 아닙니다.** 표준이 권고하기만 하거나 어떤 날짜까지 허용하는 것은 `warn`입니다. 요청은 보내고 프로그램은 통지받습니다. 날짜를 읽는 것은 없습니다. 그날이 오면 `warn`을 `deny`로 바꾸세요."
 
 #: docs/agility/packs.md
 msgid "**What a request does not say is not seen.** An *Encrypt* names a key, not its algorithm; a *Sign* with no hash is not refused for its hash ([what a rule cannot see](1))."
-msgstr ""
+msgstr "**요청이 말하지 않는 것은 보이지 않습니다.** *Encrypt*는 알고리즘이 아니라 키를 지정합니다. 해시가 없는 *Sign*은 해시 때문에 거부되지 않습니다([규칙이 볼 수 없는 것](1))."
 
 #: docs/agility/packs.md
 msgid "**A key that comes wrapped is judged by its own algorithm**, not by that of the key that wraps it, which no rule of these looks at ([where a field is looked for](1))."
-msgstr ""
+msgstr "**래핑되어 온 키는** 이를 래핑한 키의 알고리즘이 아니라 **자신의 알고리즘으로 판단합니다**. 여기의 어떤 규칙도 래핑한 키의 알고리즘은 보지 않습니다([필드를 찾는 곳](1))."
 
 #: docs/agility/packs.md
 msgid "**In the inventory, a key can be \"unknown\"**: an elliptic curve key whose curve the server does not say, for instance."
-msgstr ""
+msgstr "**인벤토리에서 키는 \"알 수 없음\"일 수 있습니다.** 예를 들어 서버가 곡선을 말하지 않는 타원 곡선 키가 그렇습니다."
 
 #: docs/agility/packs.md
 msgid "**Do not put the four in one folder.** They would be applied together, and they do not agree: CNSA 2.0 refuses the RSA pairs the others make. One pack and your own policy go well together."
-msgstr ""
+msgstr "**네 개를 한 폴더에 넣지 마세요.** 함께 적용되는데 서로 맞지 않습니다. CNSA 2.0은 나머지가 만드는 RSA 키 쌍을 거부합니다. 모음 하나와 자체 정책은 함께 잘 맞습니다."
 
 #: docs/agility/packs.md
 msgid "**They do not follow the standards by themselves.** Each says the version it was written against. A new version of a standard is a new version of the file, which you look at and publish."
-msgstr ""
+msgstr "**스스로 표준을 따라가지 않습니다.** 각각 기준으로 삼은 버전을 말합니다. 표준의 새 버전은 직접 살펴보고 게시하는 파일의 새 버전입니다."
 
 #: docs/agility/packs.md
 msgid "What each file says is tested: every rule is put to a request it decides, and every pack lets a few keys pass ([`tests/samples.rs`](1)). That proves the file does what it says, not that the standard says so."
-msgstr ""
+msgstr "파일마다 말하는 것은 테스트합니다. 모든 규칙에 그 규칙이 결정하는 요청을 넣어 보고, 모든 모음은 몇 개의 키를 통과시킵니다([`tests/samples.rs`](1)). 이는 파일이 말하는 대로 한다는 것을 증명하며, 표준이 그렇게 말한다는 것을 증명하지는 않습니다."
 
 #: docs/agility/packs/pci-dss.md
 msgid "The policy for PCI DSS"
-msgstr ""
+msgstr "PCI DSS를 위한 정책"
 
 #: docs/agility/packs/pci-dss.md
 msgid "[`pci-dss.yaml`](1): what a KMS client can see of PCI DSS, which is strong cryptography and part of key management."
-msgstr ""
+msgstr "[`pci-dss.yaml`](1): KMS 클라이언트가 볼 수 있는 PCI DSS의 부분, 즉 강력한 암호와 키 관리의 일부입니다."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**A starting point, not an assessment.** Passing it is not complying with PCI DSS. [What it does not cover](1) is most of the standard."
-msgstr ""
+msgstr "**출발점이지 평가가 아닙니다.** 통과한다고 PCI DSS를 준수하는 것은 아닙니다. [다루지 않는 것](1)이 표준의 대부분입니다."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**Written against** PCI DSS v4.0.1, *Requirements and Testing Procedures*, June 2024. No later version was found on 2026-12-26, in a search nor on the PCI SSC's [page of the standard](1), which says \"v4.x\". It is v4.0 (March 2022) with corrections; v4.0 was retired on 31 December 2024. It was read in [a copy a university publishes](2); the official one is at the [PCI SSC](3)."
-msgstr ""
+msgstr "**기준으로 삼은 것**은 2024년 6월의 PCI DSS v4.0.1, *Requirements and Testing Procedures*입니다. 2026-12-26에 검색에서도, \"v4.x\"라고 하는 PCI SSC의 [표준 페이지](1)에서도 더 나중의 버전은 찾지 못했습니다. v4.0(2022년 3월)을 정정한 것이며, v4.0은 2024년 12월 31일에 폐지되었습니다. [한 대학이 게시한 사본](2)으로 읽었습니다. 공식 문서는 [PCI SSC](3)에 있습니다."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Why NIST is in it"
-msgstr ""
+msgstr "NIST가 들어 있는 이유"
 
 #: docs/agility/packs/pci-dss.md
 msgid "PCI DSS names no algorithm. Appendix G defines strong cryptography as \"industry-tested and accepted algorithms along with key lengths that provide a minimum of 112-bits of effective key strength\", and lists examples of references: NIST SP 800-57 Part 1, BSI TR-02102-1, ECRYPT-CSA, ISO/IEC 18033. **This pack takes NIST: that is its choice, not a requirement.** The one place where it shows is 3DES: with three keys it reaches 112 bits, but [SP 800-131A](1) disallows it to encrypt after 2023, so the pack refuses new 3DES keys."
-msgstr ""
+msgstr "PCI DSS는 알고리즘의 이름을 말하지 않습니다. 부록 G는 강력한 암호를 \"industry-tested and accepted algorithms along with key lengths that provide a minimum of 112-bits of effective key strength\"로 정의하고 참고 문헌의 예를 나열합니다: NIST SP 800-57 Part 1, BSI TR-02102-1, ECRYPT-CSA, ISO/IEC 18033. **이 모음은 NIST를 씁니다. 모음의 선택이며 요구 사항이 아닙니다.** 이것이 드러나는 한 곳은 3DES입니다. 키 세 개를 쓰면 112비트에 이르지만 [SP 800-131A](1)는 2023년 뒤로 암호화에 허용하지 않으므로, 모음은 새 3DES 키를 거부합니다."
 
 #: docs/agility/packs/pci-dss.md
 msgid "The recipes"
-msgstr ""
+msgstr "레시피"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Recipe"
-msgstr ""
+msgstr "암호 기간"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Cryptoperiod"
-msgstr ""
+msgstr "출처"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES 256, encrypts data"
-msgstr ""
+msgstr "AES 256, 데이터를 암호화함"
 
 #: docs/agility/packs/pci-dss.md
 msgid "365 days, **yours to set**"
-msgstr ""
+msgstr "365일, **직접 정할 것**"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES 256, wraps keys"
-msgstr ""
+msgstr "AES 256, 키를 래핑함"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Requirement 3.7.4 asks for \"a defined cryptoperiod for each key type in use\" and for changing the keys at its end. It gives no number: the application vendor or the key owner defines it, and the guidance sends to table 1 of SP 800-57, which suggests up to two years for both. 365 days is this pack's."
-msgstr ""
+msgstr "요구 사항 3.7.4는 \"a defined cryptoperiod for each key type in use\"와, 그 기간이 끝나면 키를 바꿀 것을 요구합니다. 숫자는 주지 않습니다. 애플리케이션 벤더나 키 소유자가 정하며, 지침은 SP 800-57의 표 1을 안내합니다. 이 표는 둘 다에 최대 2년을 제안합니다. 365일은 이 모음의 것입니다."
 
 #: docs/agility/packs/pci-dss.md
 msgid "\"Checked\" is in the text of PCI DSS v4.0.1, and of SP 800-57 and SP 800-131A where they are named."
-msgstr ""
+msgstr "\"확인함\"은 PCI DSS v4.0.1의 본문에서, SP 800-57과 SP 800-131A가 나오는 곳에서는 그 본문에서 확인했다는 뜻입니다."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Checked"
-msgstr ""
+msgstr "확인함"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new key names its algorithm"
-msgstr ""
+msgstr "새 키는 알고리즘을 지정함"
 
 #: docs/agility/packs/pci-dss.md
 msgid "None: the other rules need it"
-msgstr ""
+msgstr "없음: 다른 규칙에 필요함"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new symmetric key names its length"
-msgstr ""
+msgstr "새 대칭 키는 길이를 지정함"
 
 #: docs/agility/packs/pci-dss.md
 msgid "None: as above"
-msgstr ""
+msgstr "없음: 위와 같음"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new RSA, DSA or DH pair names its length"
-msgstr ""
+msgstr "새 RSA, DSA, DH 키 쌍은 길이를 지정함"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES and HMAC only"
-msgstr ""
+msgstr "AES와 HMAC만"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; the list, SP 800-57 section 4.2 and SP 800-131A tables 1 and 9"
-msgstr ""
+msgstr "부록 G. 목록은 SP 800-57 4.2절과 SP 800-131A 표 1과 9"
 
 #: docs/agility/packs/pci-dss.md
 msgid "RSA, DH, elliptic curves, ML-KEM, ML-DSA, SLH-DSA only; not DSA"
-msgstr ""
+msgstr "RSA, DH, 타원 곡선, ML-KEM, ML-DSA, SLH-DSA만. DSA는 안 됨"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; the list, SP 800-57 table 2, FIPS 186-5 section 4 and FIPS 203 to 205"
-msgstr ""
+msgstr "부록 G. 목록은 SP 800-57 표 2, FIPS 186-5 4절, FIPS 203부터 205까지"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses under 112 bits"
-msgstr ""
+msgstr "112비트 미만을 거부함"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, 3.7.1"
-msgstr ""
+msgstr "부록 G, 3.7.1"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses RSA, DSA and DH under 2048"
-msgstr ""
+msgstr "2048 미만의 RSA, DSA, DH를 거부함"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; SP 800-57 table 2"
-msgstr ""
+msgstr "부록 G. SP 800-57 표 2"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses elliptic curves under 224"
-msgstr ""
+msgstr "224 미만의 타원 곡선을 거부함"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The same, by the curve's name"
-msgstr ""
+msgstr "같은 것을 곡선의 이름으로"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `ec-224`; the names are the pack's"
-msgstr ""
+msgstr "`ec-224`와 같음. 이름은 모음의 것"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new signature uses SHA-2 or SHA-3"
-msgstr ""
+msgstr "새 서명은 SHA-2나 SHA-3을 사용함"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; SP 800-57 table 3"
-msgstr ""
+msgstr "부록 G. SP 800-57 표 3"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The same, by the signature's name"
-msgstr ""
+msgstr "같은 것을 서명의 이름으로"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `signature-hashes`"
-msgstr ""
+msgstr "`signature-hashes`와 같음"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 112 to 127 bits"
-msgstr ""
+msgstr "112부터 127비트까지 보고함"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, **a recommendation**"
-msgstr ""
+msgstr "부록 G, **권고 사항**"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 2048 to 3071"
-msgstr ""
+msgstr "2048부터 3071까지 보고함"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, **a recommendation**; SP 800-57 table 2"
-msgstr ""
+msgstr "부록 G, **권고 사항**. SP 800-57 표 2"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 224 to 255"
-msgstr ""
+msgstr "224부터 255까지 보고함"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `ec-256-recommended`; the names are the pack's"
-msgstr ""
+msgstr "`ec-256-recommended`와 같음. 이름은 모음의 것"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A key that wraps keys has 256 bits"
-msgstr ""
+msgstr "키를 래핑하는 키는 256비트임"
 
 #: docs/agility/packs/pci-dss.md
 msgid "3.6.1, 3.6.1.2: \"at least as strong as the data-encrypting keys they protect\""
-msgstr ""
+msgstr "3.6.1, 3.6.1.2: \"at least as strong as the data-encrypting keys they protect\""
 
 #: docs/agility/packs/pci-dss.md
 msgid "DSA is out, as in NIST's: [FIPS 186-5](1) (February 2023, section 4) approves it only to verify what was signed before. To bring in an old DSA public key, put `DSA` back in the list of `key-pair-algorithms`."
-msgstr ""
+msgstr "DSA는 NIST의 것처럼 빠져 있습니다. [FIPS 186-5](1)(2023년 2월, 4절)는 전에 서명한 것을 검증하는 데만 이를 승인합니다. 오래된 DSA 공개 키를 가져오려면 `key-pair-algorithms`의 목록에 `DSA`를 다시 넣으세요."
 
 #: docs/agility/packs/pci-dss.md
 msgid "An elliptic curve pair that names neither its length nor its curve passes: no rule can ask for one or the other."
-msgstr ""
+msgstr "길이도 곡선도 지정하지 않은 타원 곡선 키 쌍은 통과합니다. 둘 중 하나를 요구할 수 있는 규칙은 없습니다."
 
 #: docs/agility/packs/pci-dss.md
 msgid "A rule sees one key at a time and cannot compare two, so `wrapping-keys-256` asks for the most: if all your data keys have 128 bits, 128 is enough for PCI DSS. A pair that wraps keys is not looked at: RSA 3072 has 128 bits of strength, less than an AES-256 key."
-msgstr ""
+msgstr "규칙은 한 번에 키 하나를 보며 둘을 비교할 수 없으므로 `wrapping-keys-256`은 최대를 요구합니다. 모든 데이터 키가 128비트이면 PCI DSS에는 128로 충분합니다. 키를 래핑하는 키 쌍은 보지 않습니다. RSA 3072의 강도는 128비트로 AES-256 키보다 약합니다."
 
 #: docs/agility/packs/pci-dss.md
 msgid "What is yours to decide"
-msgstr ""
+msgstr "직접 정할 것"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**The cryptoperiods**, with the reasons written down (3.7.4)."
-msgstr ""
+msgstr "**암호 기간**, 그리고 문서로 남긴 이유(3.7.4)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**The reference** for algorithms, if it is not NIST."
-msgstr ""
+msgstr "NIST가 아니라면 알고리즘의 **참고 문헌**."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**Which keys it applies to.** PCI DSS asks for this of keys that protect account data; the pack looks at every key the program makes. If yours have a name of their own, add `names: [cards-*]` to the rules."
-msgstr ""
+msgstr "**적용되는 키.** PCI DSS는 계정 데이터를 보호하는 키에 이를 요구하며, 모음은 프로그램이 만드는 모든 키를 봅니다. 그런 키에 자체 이름이 있으면 규칙에 `names: [cards-*]`를 추가하세요."
 
 #: docs/agility/packs/pci-dss.md
 msgid "**When 128 bits stops being a recommendation** for you."
-msgstr ""
+msgstr "**128비트가** 자신에게 **언제부터 권고 사항에 그치지 않게 되는지.**"
 
 #: docs/agility/packs/pci-dss.md
 msgid "What it does not cover"
-msgstr ""
+msgstr "다루지 않는 것"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Who has access to keys, and how many custodians (3.6.1, 3.6.1.3)."
-msgstr ""
+msgstr "누가 키에 접근할 수 있는지, 관리인이 몇 명인지(3.6.1, 3.6.1.3)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Where keys are, and that wrapping keys are kept apart (3.6.1, 3.6.1.2, 3.6.1.4)."
-msgstr ""
+msgstr "키가 어디 있는지, 래핑 키를 따로 보관하는지(3.6.1, 3.6.1.2, 3.6.1.4)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Secure distribution and storage (3.7.2, 3.7.3)."
-msgstr ""
+msgstr "안전한 배포와 저장(3.7.2, 3.7.3)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Retiring and replacing compromised keys (3.7.5), split knowledge, substitution and acknowledgements (3.7.6 to 3.7.8)."
-msgstr ""
+msgstr "침해된 키의 사용 종료와 대체(3.7.5), 지식 분할, 바꿔치기, 확인서(3.7.6부터 3.7.8까지)."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Documentation and the review every 12 months (12.3.3). The [inventory](1) of the keys may help with it; it is not the inventory of cipher suites and protocols asked for."
-msgstr ""
+msgstr "문서화와 12개월마다의 검토(12.3.3). 키의 [인벤토리](1)가 도움이 될 수 있지만, 요구하는 암호 스위트와 프로토콜의 인벤토리는 아닙니다."
 
 #: docs/agility/packs/pci-dss.md
 msgid "Keyed hashes of PAN (3.5.1.1), TLS (4.2.1), and all that is not cryptography."
-msgstr ""
+msgstr "PAN의 키를 쓰는 해시(3.5.1.1), TLS(4.2.1), 그리고 암호가 아닌 모든 것."
 
 #: docs/agility/packs/pci-dss.md
 msgid "How to get the file and use it: [policies for standards](1)."
-msgstr ""
+msgstr "파일을 받아 사용하는 방법: [보안 표준을 위한 정책](1)."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The policy for NIST SP 800-57"
-msgstr ""
+msgstr "NIST SP 800-57을 위한 정책"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[`nist-sp-800-57.yaml`](1): the security strengths, the single purpose of each key and the cryptoperiods of NIST SP 800-57 Part 1."
-msgstr ""
+msgstr "[`nist-sp-800-57.yaml`](1): NIST SP 800-57 Part 1의 보안 강도, 키마다의 단일 용도, 암호 기간."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**A starting point, not an audit.** Passing it is not complying with SP 800-57. See [what it does not cover](1)."
-msgstr ""
+msgstr "**출발점이지 감사가 아닙니다.** 통과한다고 SP 800-57을 준수하는 것은 아닙니다. [다루지 않는 것](1)을 참고하세요."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Written against**"
-msgstr ""
+msgstr "**기준으로 삼은 것**"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[SP 800-57 Part 1 Revision 5](1), May 2020, the version in force on 2026-12-26. The [draft of Revision 6](2) (December 2025) is not final, and is not used."
-msgstr ""
+msgstr "[SP 800-57 Part 1 Revision 5](1), 2020년 5월. 2026-12-26에 유효한 버전입니다. [Revision 6의 초안](2)(2025년 12월)은 최종본이 아니므로 사용하지 않습니다."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[SP 800-131A Revision 2](1), March 2019, which SP 800-57 names for the approval status of each algorithm. In force on 2026-12-26; its [Revision 3](2) is a draft of October 2024, and is not used."
-msgstr ""
+msgstr "[SP 800-131A Revision 2](1), 2019년 3월. SP 800-57이 알고리즘마다의 승인 상태에 대해 안내하는 문서입니다. 2026-12-26에 유효합니다. [Revision 3](2)은 2024년 10월의 초안이므로 사용하지 않습니다."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[FIPS 203, 204 and 205](1), August 2024: ML-KEM, ML-DSA and SLH-DSA came after Revision 5."
-msgstr ""
+msgstr "[FIPS 203, 204, 205](1), 2024년 8월: ML-KEM, ML-DSA, SLH-DSA는 Revision 5 뒤에 나왔습니다."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Strengths"
-msgstr ""
+msgstr "강도"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Table 4 (section 5.6.3) says what may protect new data. Reading and verifying old data is \"legacy use\", and the pack lets it pass."
-msgstr ""
+msgstr "표 4(5.6.3절)는 새 데이터를 보호할 수 있는 것을 말합니다. 오래된 데이터를 읽고 검증하는 것은 \"legacy use\"이며 모음은 이를 통과시킵니다."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Strength"
-msgstr ""
+msgstr "강도"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Through 2030"
-msgstr ""
+msgstr "2030년까지"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "From 2031"
-msgstr ""
+msgstr "2031년부터"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The pack"
-msgstr ""
+msgstr "모음"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA, DSA, DH"
-msgstr ""
+msgstr "RSA, DSA, DH"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Curves"
-msgstr ""
+msgstr "곡선"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 112 bits"
-msgstr ""
+msgstr "112비트 미만"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Disallowed"
-msgstr ""
+msgstr "허용되지 않음"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses"
-msgstr ""
+msgstr "거부함"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 2048"
-msgstr ""
+msgstr "2048 미만"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 224"
-msgstr ""
+msgstr "224 미만"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Acceptable"
-msgstr ""
+msgstr "허용 가능"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports"
-msgstr ""
+msgstr "보고함"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "2048 to 3071"
-msgstr ""
+msgstr "2048부터 3071까지"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "224 to 255"
-msgstr ""
+msgstr "224부터 255까지"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "128 or more"
-msgstr ""
+msgstr "128 이상"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Lets pass"
-msgstr ""
+msgstr "통과시킴"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "3072 or more"
-msgstr ""
+msgstr "3072 이상"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "256 or more"
-msgstr ""
+msgstr "256 이상"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Nothing reads a date: before 2031, change the six `...-until-2030` rules from `warn` to `deny`."
-msgstr ""
+msgstr "날짜를 읽는 것은 없습니다. 2031년 전에 `...-until-2030` 규칙 여섯 개를 `warn`에서 `deny`로 바꾸세요."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Suggested by table 1"
-msgstr ""
+msgstr "표 1이 제안하는 것"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years; a day or a week for large volumes"
-msgstr ""
+msgstr "최대 2년. 양이 많으면 하루나 일주일"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years"
-msgstr ""
+msgstr "최대 2년"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "HMAC-SHA256, 256 bits"
-msgstr ""
+msgstr "HMAC-SHA256, 256비트"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA 3072, signs"
-msgstr ""
+msgstr "RSA 3072, 서명함"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "1 to 3 years, the private key"
-msgstr ""
+msgstr "개인 키, 1년부터 3년까지"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA 3072, wraps keys"
-msgstr ""
+msgstr "RSA 3072, 키를 래핑함"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years the private key, 1 to 2 the public one"
-msgstr ""
+msgstr "개인 키는 최대 2년, 공개 키는 1년부터 2년까지"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The periods of table 1 are for protecting (the originator-usage period), and section 5.3.6 calls them \"rough order-of-magnitude guidelines\". For reading, it suggests up to three years more. 365 days is this pack's, at or under every one of them."
-msgstr ""
+msgstr "표 1의 기간은 보호하기 위한 것(originator-usage period)이며, 5.3.6절은 이를 \"rough order-of-magnitude guidelines\"라고 부릅니다. 읽기에는 최대 3년을 더 제안합니다. 365일은 이 모음의 것이며, 표의 모든 기간과 같거나 더 짧습니다."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "\"Checked\" is in the text of the documents above."
-msgstr ""
+msgstr "\"확인함\"은 위 문서의 본문에서 확인했다는 뜻입니다."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "AES and HMAC only; not 3DES"
-msgstr ""
+msgstr "AES와 HMAC만. 3DES는 안 됨"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 section 4.2; SP 800-131A tables 1, 6 and 9"
-msgstr ""
+msgstr "SP 800-57 4.2절. SP 800-131A 표 1, 6, 9"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 2; FIPS 186-5 section 4; FIPS 203 to 205"
-msgstr ""
+msgstr "SP 800-57 표 2. FIPS 186-5 4절. FIPS 203부터 205까지"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A table 9"
-msgstr ""
+msgstr "SP 800-57 표 2와 4. SP 800-131A 표 9"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports 112 to 127"
-msgstr ""
+msgstr "112부터 127까지 보고함"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 4"
-msgstr ""
+msgstr "SP 800-57 표 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses under 2048"
-msgstr ""
+msgstr "2048 미만을 거부함"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A tables 2, 4 and 5"
-msgstr ""
+msgstr "SP 800-57 표 2와 4. SP 800-131A 표 2, 4, 5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4"
-msgstr ""
+msgstr "SP 800-57 표 2와 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses under 224"
-msgstr ""
+msgstr "224 미만을 거부함"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A table 2"
-msgstr ""
+msgstr "SP 800-57 표 2와 4. SP 800-131A 표 2"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "`ec-224`, by the curve's name"
-msgstr ""
+msgstr "`ec-224`를 곡선의 이름으로"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "`ec-until-2030`, by the curve's name"
-msgstr ""
+msgstr "`ec-until-2030`을 곡선의 이름으로"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "As `ec-until-2030`; the names are the pack's"
-msgstr ""
+msgstr "`ec-until-2030`과 같음. 이름은 모음의 것"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 3; SP 800-131A table 8"
-msgstr ""
+msgstr "SP 800-57 표 3. SP 800-131A 표 8"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports a signature with a hash of 224 bits"
-msgstr ""
+msgstr "224비트 해시를 쓰는 서명을 보고함"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 3 and 4"
-msgstr ""
+msgstr "SP 800-57 표 3과 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "As `hashes-until-2030`"
-msgstr ""
+msgstr "`hashes-until-2030`과 같음"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses RSA encryption with PKCS #1 v1.5"
-msgstr ""
+msgstr "PKCS #1 v1.5를 쓰는 RSA 암호화를 거부함"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-131A section 6, table 5"
-msgstr ""
+msgstr "SP 800-131A 6절, 표 5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that wraps does nothing else"
-msgstr ""
+msgstr "래핑하는 키는 다른 일을 하지 않음"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 section 5.2"
-msgstr ""
+msgstr "SP 800-57 5.2절"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that authenticates does nothing else"
-msgstr ""
+msgstr "인증하는 키는 다른 일을 하지 않음"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that signs does nothing else"
-msgstr ""
+msgstr "서명하는 키는 다른 일을 하지 않음"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "DSA is out although Revision 5 of SP 800-57 has it: [FIPS 186-5](1) (February 2023, section 4) no longer approves it to sign, only to verify what was signed before. The rule looks at keys that are registered too: to bring in an old DSA public key, put `DSA` back in its list."
-msgstr ""
+msgstr "SP 800-57 Revision 5에 있지만 DSA는 빠져 있습니다. [FIPS 186-5](1)(2023년 2월, 4절)는 더 이상 서명에 이를 승인하지 않으며, 전에 서명한 것의 검증에만 승인합니다. 이 규칙은 등록하는 키도 봅니다. 오래된 DSA 공개 키를 가져오려면 그 목록에 `DSA`를 다시 넣으세요."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Not checked**, and said in the file: which curves SP 800-186 approves, so a curve that passes for its size may not be a NIST one. X25519 and X448 are refused because SP 800-57 does not name them."
-msgstr ""
+msgstr "**확인하지 않았으며** 파일에도 그렇게 적은 것: SP 800-186이 승인하는 곡선. 그래서 크기 때문에 통과한 곡선이 NIST의 것이 아닐 수 있습니다. X25519와 X448은 SP 800-57에 이름이 없으므로 거부합니다."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Every cryptoperiod.** They depend on how much data, how exposed the key is and what it protects (sections 5.3.1 to 5.3.3)."
-msgstr ""
+msgstr "**모든 암호 기간.** 데이터가 얼마나 많은지, 키가 얼마나 노출되는지, 무엇을 보호하는지에 달려 있습니다(5.3.1절부터 5.3.3절까지)."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**When to stop at 112 bits**: any day before 2031. Data that must stay secret beyond 2030 needs 128 bits now (section 5.6.3)."
-msgstr ""
+msgstr "**112비트를 언제 그만둘지**: 2031년 전의 아무 날. 2030년을 넘어 비밀이어야 하는 데이터에는 지금 128비트가 필요합니다(5.6.3절)."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Old 3DES keys**: to register one only to decrypt, take *Register* and *Import* out of `symmetric-algorithms`."
-msgstr ""
+msgstr "**오래된 3DES 키**: 복호화만 하려고 등록하려면 `symmetric-algorithms`에서 *Register*와 *Import*를 빼세요."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 is written for US federal agencies; anybody else may follow it, and nobody else has to."
-msgstr ""
+msgstr "SP 800-57은 미국 연방 기관을 위해 작성되었습니다. 다른 누구나 따를 수 있지만, 따라야 하는 것은 아닙니다."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "How keys are generated, and the strength of the random bit generator; storage, backup, archive and destruction; validated modules (FIPS 140); how much data a key has protected; the age of keys not made by a recipe; people, roles, audit and recovery from a compromise. Parts 2 and 3 of SP 800-57 are not in it."
-msgstr ""
+msgstr "키를 생성하는 방법과 난수 비트 생성기의 강도. 저장, 백업, 보관, 파기. 검증된 모듈(FIPS 140). 키가 보호한 데이터의 양. 레시피로 만들지 않은 키의 나이. 사람, 역할, 감사, 침해로부터의 복구. SP 800-57의 Part 2와 3은 들어 있지 않습니다."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The policy for CNSA 2.0"
-msgstr ""
+msgstr "CNSA 2.0을 위한 정책"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[`cnsa-2.0.yaml`](1): the quantum-resistant suite the NSA asks of US National Security Systems (NSS)."
-msgstr ""
+msgstr "[`cnsa-2.0.yaml`](1): NSA가 미국 국가 안보 시스템(NSS)에 요구하는 양자 내성 스위트."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**A starting point, not a certification.** Passing it is not being CNSA 2.0 compliant. See [what it does not cover](1)."
-msgstr ""
+msgstr "**출발점이지 인증이 아닙니다.** 통과한다고 CNSA 2.0을 준수하는 것은 아닙니다. [다루지 않는 것](1)을 참고하세요."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The FAQ of the NSA was not read, and which edition is in force was not confirmed.** The sites of the NSA and of the Department of Defense refuse automated reading. The algorithms were checked in two other texts of the NSA; the dates were not. Read the FAQ before relying on the file."
-msgstr ""
+msgstr "**NSA의 FAQ는 읽지 않았고, 어느 판이 유효한지 확인하지 못했습니다.** NSA와 국방부의 사이트는 자동화된 읽기를 거부합니다. 알고리즘은 NSA의 다른 문서 두 개에서 확인했지만 날짜는 확인하지 않았습니다. 파일에 의존하기 전에 FAQ를 읽으세요."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**Checked on 2026-12-26 against**, for the algorithms, two Internet-Drafts by the NSA's Center for Cybersecurity Standards. They are drafts, not standards of the IETF:"
-msgstr ""
+msgstr "알고리즘에 대해 **2026-12-26에 대조한 것**은 NSA의 Center for Cybersecurity Standards가 작성한 Internet-Draft 두 개입니다. IETF의 표준이 아니라 초안입니다:"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[the profile for certificates](1), version 08, 2 December 2026, whose list of the suite is ML-DSA-87, ML-KEM-1024, SHA-384 (or SHA-512), AES-256 and LMS/XMSS;"
-msgstr ""
+msgstr "[인증서 프로필](1), 버전 08, 2026년 12월 2일. 스위트의 목록은 ML-DSA-87, ML-KEM-1024, SHA-384(또는 SHA-512), AES-256, LMS/XMSS입니다."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[the profile for TLS](1), version 07, 6 December 2026."
-msgstr ""
+msgstr "[TLS 프로필](1), 버전 07, 2026년 12월 6일."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The FAQ**, *The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ*, is at [media.defense.gov](1). The edition is in doubt:"
-msgstr ""
+msgstr "**FAQ**인 *The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ*는 [media.defense.gov](1)에 있습니다. 어느 판인지는 확실하지 않습니다:"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "the two drafts of the NSA cite the one of **December 2024** (2.1, say other pages);"
-msgstr ""
+msgstr "NSA의 초안 두 개는 **2024년 12월**의 것(다른 페이지들에 따르면 2.1)을 인용합니다."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[Brandefense](1) and [KavachQ](2) cite a **version 2.2, October 2026**. Nothing of the NSA that says so was found."
-msgstr ""
+msgstr "[Brandefense](1)와 [KavachQ](2)는 **2026년 10월의 버전 2.2**를 인용합니다. 그렇게 말하는 NSA의 문서는 찾지 못했습니다."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The dates below are as those two pages give them. If the FAQ you read says another thing, it is right and the pack is not."
-msgstr ""
+msgstr "아래의 날짜는 그 두 페이지에 있는 대로입니다. 읽은 FAQ가 다르게 말한다면 FAQ가 맞고 모음이 틀린 것입니다."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The suite"
-msgstr ""
+msgstr "스위트"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Algorithm"
-msgstr ""
+msgstr "용도"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the pack"
-msgstr ""
+msgstr "모음에"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Encryption"
-msgstr ""
+msgstr "암호화"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES with 256-bit keys"
-msgstr ""
+msgstr "256비트 키를 쓰는 AES"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Establishing keys"
-msgstr ""
+msgstr "키 설정"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024"
-msgstr ""
+msgstr "ML-KEM-1024"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Yes, KMIP 3.0"
-msgstr ""
+msgstr "예, KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Signatures"
-msgstr ""
+msgstr "서명"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-DSA-87"
-msgstr ""
+msgstr "ML-DSA-87"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Hashes"
-msgstr ""
+msgstr "해시"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "SHA-384 or SHA-512"
-msgstr ""
+msgstr "SHA-384 또는 SHA-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Signing software and firmware"
-msgstr ""
+msgstr "소프트웨어와 펌웨어 서명"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "LMS or XMSS (ML-DSA-87 too)"
-msgstr ""
+msgstr "LMS 또는 XMSS(ML-DSA-87도)"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Only ML-DSA-87: KMIP has no name for LMS, and does not say the parameters of XMSS"
-msgstr ""
+msgstr "ML-DSA-87만: KMIP에는 LMS의 이름이 없고, XMSS의 매개변수를 말하지 않음"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Hashes inside hardware"
-msgstr ""
+msgstr "하드웨어 안의 해시"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "SHA3-384 or SHA3-512"
-msgstr ""
+msgstr "SHA3-384 또는 SHA3-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "No: a KMS client does not do it"
-msgstr ""
+msgstr "아니요: KMS 클라이언트가 하지 않는 일임"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Larger RSA or elliptic curve keys do not take their place. SLH-DSA, HashML-DSA and the smaller ML-KEM and ML-DSA are not in the suite."
-msgstr ""
+msgstr "더 큰 RSA나 타원 곡선 키가 이를 대신하지 않습니다. SLH-DSA, HashML-DSA, 더 작은 ML-KEM과 ML-DSA는 스위트에 없습니다."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The timeline"
-msgstr ""
+msgstr "일정"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "For NSS, \"unless otherwise noted\" (CNSSP 15, as those two pages say the FAQ gives it):"
-msgstr ""
+msgstr "NSS에 대해 \"unless otherwise noted\"입니다(그 두 페이지가 FAQ에 있다고 말하는 대로의 CNSSP 15):"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "1 January 2027"
-msgstr ""
+msgstr "2027년 1월 1일"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "New acquisitions are CNSA 2.0 compliant"
-msgstr ""
+msgstr "새로 도입하는 것은 CNSA 2.0을 준수함"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "31 December 2030"
-msgstr ""
+msgstr "2030년 12월 31일"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "What cannot support CNSA 2.0 is phased out"
-msgstr ""
+msgstr "CNSA 2.0을 지원할 수 없는 것을 단계적으로 없앰"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "31 December 2031"
-msgstr ""
+msgstr "2031년 12월 31일"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "CNSA 2.0 is mandatory"
-msgstr ""
+msgstr "CNSA 2.0이 의무임"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The pack is the end of that road**: no new key outside the suite, from the first day. Using the classical keys you have is reported, not refused. Nothing reads a date, so to go step by step:"
-msgstr ""
+msgstr "**이 모음은 그 길의 끝입니다.** 첫날부터 스위트 밖의 새 키를 허용하지 않습니다. 가지고 있는 고전 키를 사용하는 것은 거부하지 않고 보고합니다. 날짜를 읽는 것은 없으므로 단계적으로 가려면 다음과 같이 하세요:"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "put the guard in Warn, and see what would be refused; or"
-msgstr ""
+msgstr "가드를 Warn으로 두고 무엇이 거부될지 봅니다. 또는"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "take the algorithms you still need into `allow` of `key-pair-algorithms`, and add a `warn` for them; and"
-msgstr ""
+msgstr "아직 필요한 알고리즘을 `key-pair-algorithms`의 `allow`에 넣고 이에 대한 `warn`을 추가합니다. 그리고"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "by the end of 2031, make `classical-until-2031` and `classical-signatures-until-2031` a `deny`."
-msgstr ""
+msgstr "2031년 말까지 `classical-until-2031`과 `classical-signatures-until-2031`을 `deny`로 바꿉니다."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-DSA-87, signs; KMIP 3.0"
-msgstr ""
+msgstr "ML-DSA-87, 서명함. KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024; KMIP 3.0"
-msgstr ""
+msgstr "ML-KEM-1024. KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "No source was found that says CNSA 2.0 gives any cryptoperiod: 365 days is this pack's. [Post-quantum keys](1) says what servers can make them."
-msgstr ""
+msgstr "CNSA 2.0이 암호 기간을 정한다고 말하는 출처는 찾지 못했습니다. 365일은 이 모음의 것입니다. 어떤 서버가 이를 만들 수 있는지는 [양자 내성 키](1)에 있습니다."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES, and HMAC with SHA-384 or SHA-512, only"
-msgstr ""
+msgstr "AES, 그리고 SHA-384나 SHA-512를 쓰는 HMAC만"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The suite. HMAC is the pack's reading: the list names no MAC"
-msgstr ""
+msgstr "스위트. HMAC은 모음의 해석임: 목록에는 MAC의 이름이 없음"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the profile for certificates, but for HMAC"
-msgstr ""
+msgstr "HMAC을 제외하고 인증서 프로필에 있음"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES with 256 bits"
-msgstr ""
+msgstr "256비트 AES"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the profile for certificates"
-msgstr ""
+msgstr "인증서 프로필에 있음"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024 and ML-DSA-87 only"
-msgstr ""
+msgstr "ML-KEM-1024와 ML-DSA-87만"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "A *Sign*, a *Hash* or a *MAC* names SHA-384 or SHA-512"
-msgstr ""
+msgstr "*Sign*, *Hash*, *MAC*은 SHA-384나 SHA-512를 지정함"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Reports using a classical public key"
-msgstr ""
+msgstr "고전 공개 키를 사용하는 것을 보고함"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The timeline of the FAQ"
-msgstr ""
+msgstr "FAQ의 일정"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**No**"
-msgstr ""
+msgstr "**아니요**"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The length of an HMAC key is not looked at, however short: no source was found that gives one for CNSA 2.0. If you make them, add a rule with yours."
-msgstr ""
+msgstr "HMAC 키의 길이는 아무리 짧아도 보지 않습니다. CNSA 2.0에 대해 길이를 정하는 출처를 찾지 못했습니다. 이런 키를 만든다면 자신의 길이로 규칙을 추가하세요."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "`key-pair-algorithms` also refuses registering somebody else's classical public key. To verify old signatures with one, take *Register* and *Import* out of it."
-msgstr ""
+msgstr "`key-pair-algorithms`는 다른 누군가의 고전 공개 키를 등록하는 것도 거부합니다. 그런 키로 오래된 서명을 검증하려면 여기에서 *Register*와 *Import*를 빼세요."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**Whether it applies to you at all**: it is asked of NSS. Others follow it by choice."
-msgstr ""
+msgstr "**애초에 적용 대상인지**: NSS에 요구하는 것입니다. 다른 쪽은 스스로 선택해서 따릅니다."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**How to go through the timeline**, and any waiver."
-msgstr ""
+msgstr "**일정을 어떻게 밟아 갈지**, 그리고 면제."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The cryptoperiods.**"
-msgstr ""
+msgstr "**암호 기간.**"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "TLS, IPsec and SSH. For the connection to the KMS there are [settings, tried](1). Nor does it cover validated products (NIAP, FIPS 140, CSfC); hybrids; LMS and XMSS; the age of keys not made by a recipe; people and procedures."
-msgstr ""
+msgstr "TLS, IPsec, SSH. KMS로 가는 연결에는 [시험한 설정](1)이 있습니다. 검증된 제품(NIAP, FIPS 140, CSfC), 하이브리드, LMS와 XMSS, 레시피로 만들지 않은 키의 나이, 사람과 절차도 다루지 않습니다."
 
 #: docs/agility/packs/ens.md
 msgid "The policy for the ENS (Spain)"
-msgstr ""
+msgstr "ENS(스페인)를 위한 정책"
 
 #: docs/agility/packs/ens.md
 msgid "[`ens.yaml`](1): the algorithms and parameters the CCN authorises for the *Esquema Nacional de Seguridad*."
-msgstr ""
+msgstr "[`ens.yaml`](1): *Esquema Nacional de Seguridad*를 위해 CCN이 허가하는 알고리즘과 매개변수."
 
 #: docs/agility/packs/ens.md
 msgid "**A starting point, not an audit.** Passing it is not complying with the ENS. See [what it does not cover](1)."
-msgstr ""
+msgstr "**출발점이지 감사가 아닙니다.** 통과한다고 ENS를 준수하는 것은 아닙니다. [다루지 않는 것](1)을 참고하세요."
 
 #: docs/agility/packs/ens.md
 msgid "**The guide was not read whole.** The site of the CCN refused to be read by the tool this pack was written with. What comes from the guide comes from passages of its text that a search engine shows; the table of rules says which. It refused again on 2026-12-26, and nothing here has changed since 2026-12-22. Read the guide before relying on the file."
-msgstr ""
+msgstr "**가이드를 전부 읽지는 않았습니다.** CCN의 사이트는 이 모음을 작성한 도구가 읽는 것을 거부했습니다. 가이드에서 온 것은 검색 엔진이 보여 주는 본문의 구절에서 온 것이며, 어느 것인지는 규칙의 표에 있습니다. 2026-12-26에도 다시 거부했으며, 여기의 내용은 2026-12-22 뒤로 바뀌지 않았습니다. 파일에 의존하기 전에 가이드를 읽으세요."
 
 #: docs/agility/packs/ens.md
 msgid "[Real Decreto 311/2022](1), of 3 May, annex II. Read at the BOE on 2026-12-22."
-msgstr ""
+msgstr "5월 3일의 [Real Decreto 311/2022](1), 부속서 II. 2026-12-22에 BOE에서 읽었습니다."
 
 #: docs/agility/packs/ens.md
 msgid "Guide [CCN-STIC 807](1), *Criptologia de empleo en el Esquema Nacional de Seguridad*, edition of November 2026, [announced on 14 December 2026](2). It is still the guide that applies."
-msgstr ""
+msgstr "[CCN-STIC 807](1) 가이드, *Criptologia de empleo en el Esquema Nacional de Seguridad*, 2026년 11월 판. [2026년 12월 14일에 발표](2)되었습니다. 여전히 적용되는 가이드입니다."
 
 #: docs/agility/packs/ens.md
 msgid "Where the new edition was not seen, summaries of the one of May 2022: [GRCreal](1) and [Inza](2)."
-msgstr ""
+msgstr "새 판을 보지 못한 곳에서는 2022년 5월 판의 요약: [GRCreal](1)과 [Inza](2)."
 
 #: docs/agility/packs/ens.md
 msgid "What the decree asks for"
-msgstr ""
+msgstr "법령이 요구하는 것"
 
 #: docs/agility/packs/ens.md
 msgid "The decree names no algorithm. It asks for \"algoritmos y parametros autorizados por el CCN\", and the guide says which:"
-msgstr ""
+msgstr "법령은 알고리즘의 이름을 말하지 않습니다. \"algoritmos y parametros autorizados por el CCN\"을 요구하며, 어떤 것인지는 가이드가 말합니다:"
 
 #: docs/agility/packs/ens.md
 msgid "Where it asks for them"
-msgstr ""
+msgstr "이를 요구하는 곳"
 
 #: docs/agility/packs/ens.md
 msgid "op.exp.10, protection of keys"
-msgstr ""
+msgstr "op.exp.10, 키의 보호"
 
 #: docs/agility/packs/ens.md
 msgid "Reinforcement R1: categories MEDIA and ALTA"
-msgstr ""
+msgstr "강화 조치 R1: MEDIA와 ALTA 범주"
 
 #: docs/agility/packs/ens.md
 msgid "mp.com.2, confidentiality of communications"
-msgstr ""
+msgstr "mp.com.2, 통신의 기밀성"
 
 #: docs/agility/packs/ens.md
 msgid "R1: MEDIA and ALTA"
-msgstr ""
+msgstr "R1: MEDIA와 ALTA"
 
 #: docs/agility/packs/ens.md
 msgid "mp.com.3, integrity and authenticity of communications"
-msgstr ""
+msgstr "mp.com.3, 통신의 무결성과 진본성"
 
 #: docs/agility/packs/ens.md
 msgid "R2: levels MEDIO and ALTO"
-msgstr ""
+msgstr "R2: MEDIO와 ALTO 수준"
 
 #: docs/agility/packs/ens.md
 msgid "mp.si.2, media"
-msgstr ""
+msgstr "mp.si.2, 매체"
 
 #: docs/agility/packs/ens.md
 msgid "Levels MEDIO and ALTO; backups, R2, ALTO"
-msgstr ""
+msgstr "MEDIO와 ALTO 수준. 백업은 R2, ALTO"
 
 #: docs/agility/packs/ens.md
 msgid "R2, or a national or European scheme: levels MEDIO and ALTO"
-msgstr ""
+msgstr "R2, 또는 국가나 유럽의 체계: MEDIO와 ALTO 수준"
 
 #: docs/agility/packs/ens.md
 msgid "**Not checked**: whether R1 of mp.com.2 is asked for by the category of the system, as this table says, or by a level (MEDIO, ALTO), as the measures below it. No rule of the pack depends on it."
-msgstr ""
+msgstr "**확인하지 않음**: mp.com.2의 R1을 이 표가 말하는 대로 시스템의 범주에 따라 요구하는지, 아래의 조치들처럼 수준(MEDIO, ALTO)에 따라 요구하는지. 이에 달려 있는 모음의 규칙은 없습니다."
 
 #: docs/agility/packs/ens.md
 msgid "So in category BASICA this pack asks for more than op.exp.10 does."
-msgstr ""
+msgstr "따라서 BASICA 범주에서 이 모음은 op.exp.10보다 더 많은 것을 요구합니다."
 
 #: docs/agility/packs/ens.md
 msgid "Recommended and Legacy"
-msgstr ""
+msgstr "권장과 레거시"
 
 #: docs/agility/packs/ens.md
 msgid "The guide marks each mechanism *Recomendado* (R) or *Heredado*, Legacy (L). **The edition of November 2026 changed what they mean**: it calls Recommended only what resists a quantum computer. RSA and elliptic curves, Recommended in May 2022, are Legacy now."
-msgstr ""
+msgstr "가이드는 메커니즘마다 *Recomendado*(R, 권장)나 *Heredado*(L, 레거시)로 표시합니다. **2026년 11월 판은 그 의미를 바꾸었습니다.** 양자 컴퓨터에 견디는 것만 권장이라고 부릅니다. 2022년 5월에 권장이었던 RSA와 타원 곡선은 이제 레거시입니다."
 
 #: docs/agility/packs/ens.md
 msgid "Legacy is authorised; Recommended is advised."
-msgstr ""
+msgstr "레거시는 허가된 것이고, 권장은 권하는 것입니다."
 
 #: docs/agility/packs/ens.md
 msgid "In systems of category ALTA, Legacy public-key mechanisms are authorised only **until 31 December 2027** (section 6 of the guide)."
-msgstr ""
+msgstr "ALTA 범주의 시스템에서 레거시 공개 키 메커니즘은 **2027년 12월 31일까지만** 허가됩니다(가이드 6절)."
 
 #: docs/agility/packs/ens.md
 msgid "So the pack **reports** a new RSA or elliptic curve pair and does not refuse it. Nothing reads a date. For category ALTA, from 1 January 2028, change `legacy-public-key` and `legacy-signatures` from `warn` to `deny`, and take the recipe `ens-signing-pair-legacy` out, which the policy would then refuse."
-msgstr ""
+msgstr "그래서 모음은 새 RSA나 타원 곡선 키 쌍을 **보고하고** 거부하지는 않습니다. 날짜를 읽는 것은 없습니다. ALTA 범주에서는 2028년 1월 1일부터 `legacy-public-key`와 `legacy-signatures`를 `warn`에서 `deny`로 바꾸고, 그러면 정책이 거부하게 될 레시피 `ens-signing-pair-legacy`를 빼세요."
 
 #: docs/agility/packs/ens.md
 msgid "ML-DSA-65, signs: Recommended; KMIP 3.0"
-msgstr ""
+msgstr "ML-DSA-65, 서명함: 권장. KMIP 3.0"
 
 #: docs/agility/packs/ens.md
 msgid "RSA 3072, signs: Legacy, made and reported"
-msgstr ""
+msgstr "RSA 3072, 서명함: 레거시, 만들고 보고함"
 
 #: docs/agility/packs/ens.md
 msgid "The decree gives no cryptoperiod, and none was seen in the guide: 365 days is this pack's."
-msgstr ""
+msgstr "법령은 암호 기간을 정하지 않으며, 가이드에서도 보지 못했습니다. 365일은 이 모음의 것입니다."
 
 #: docs/agility/packs/ens.md
 msgid "\"Seen\" is seen in a passage of the edition of November 2026. \"No\" is not seen there, or only in a summary of the edition of May 2022."
-msgstr ""
+msgstr "\"봄\"은 2026년 11월 판의 구절에서 보았다는 뜻입니다. \"아니요\"는 거기서 보지 못했거나 2022년 5월 판의 요약에서만 보았다는 뜻입니다."
 
 #: docs/agility/packs/ens.md
 msgid "A new RSA or DH pair names its length"
-msgstr ""
+msgstr "새 RSA나 DH 키 쌍은 길이를 지정함"
 
 #: docs/agility/packs/ens.md
 msgid "AES, ChaCha20-Poly1305 and HMAC with SHA-2 only"
-msgstr ""
+msgstr "AES, ChaCha20-Poly1305, SHA-2를 쓰는 HMAC만"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, sections 3.2 and 3.8, and the MAC"
-msgstr ""
+msgstr "가이드, 3.2절과 3.8절, 그리고 MAC"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; that 3DES is out follows from the list, and refusing HMAC with SHA-1 (Legacy in May 2022) is the pack's choice"
-msgstr ""
+msgstr "봄. 3DES가 빠진 것은 목록에서 따라 나오며, SHA-1을 쓰는 HMAC(2022년 5월에 레거시)을 거부하는 것은 모음의 선택임"
 
 #: docs/agility/packs/ens.md
 msgid "RSA, DH, elliptic curves; ML-KEM-768 and 1024; ML-DSA-65 and 87; SLH-DSA of 192 and 256 bits"
-msgstr ""
+msgstr "RSA, DH, 타원 곡선. ML-KEM-768과 1024. ML-DSA-65와 87. 192비트와 256비트의 SLH-DSA"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, section 3"
-msgstr ""
+msgstr "가이드, 3절"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; that ML-KEM-512, ML-DSA-44, SLH-DSA of 128 bits and DSA are out was not"
-msgstr ""
+msgstr "봄. ML-KEM-512, ML-DSA-44, 128비트의 SLH-DSA, DSA가 빠진 것은 보지 못함"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a new classical pair"
-msgstr ""
+msgstr "새 고전 키 쌍을 보고함"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, definition of R, and section 6"
-msgstr ""
+msgstr "가이드, R의 정의와 6절"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses RSA and DH under 3072"
-msgstr ""
+msgstr "3072 미만의 RSA와 DH를 거부함"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, encryption with RSA and Diffie-Hellman groups"
-msgstr ""
+msgstr "가이드, RSA 암호화와 Diffie-Hellman 그룹"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses curves under 256"
-msgstr ""
+msgstr "256 미만의 곡선을 거부함"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, May 2022"
-msgstr ""
+msgstr "가이드, 2022년 5월"
 
 #: docs/agility/packs/ens.md
 msgid "The same, by the curve's name. That a curve passes does not mean the guide authorises it"
-msgstr ""
+msgstr "같은 것을 곡선의 이름으로. 곡선이 통과한다고 가이드가 이를 허가한다는 뜻은 아님"
 
 #: docs/agility/packs/ens.md
 msgid "As `ec-256`; the names are the pack's"
-msgstr ""
+msgstr "`ec-256`과 같음. 이름은 모음의 것"
 
 #: docs/agility/packs/ens.md
 msgid "A *Sign*, a *Hash* or a *MAC* names SHA-2 or SHA-3"
-msgstr ""
+msgstr "*Sign*, *Hash*, *MAC*은 SHA-2나 SHA-3을 지정함"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, hash functions"
-msgstr ""
+msgstr "가이드, 해시 함수"
 
 #: docs/agility/packs/ens.md
 msgid "As `hashes`"
-msgstr ""
+msgstr "`hashes`와 같음"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a hash of under 128 bits of strength"
-msgstr ""
+msgstr "강도가 128비트 미만인 해시를 보고함"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, hash functions; which they are, NIST SP 800-57 table 3"
-msgstr ""
+msgstr "가이드, 해시 함수. 어떤 것인지는 NIST SP 800-57 표 3"
 
 #: docs/agility/packs/ens.md
 msgid "Reports RSA with PKCS #1 v1.5"
-msgstr ""
+msgstr "PKCS #1 v1.5를 쓰는 RSA를 보고함"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, encryption with RSA"
-msgstr ""
+msgstr "가이드, RSA 암호화"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; for signatures, two passages do not agree"
-msgstr ""
+msgstr "봄. 서명에 대해서는 두 구절이 서로 맞지 않음"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a classical signature, by its name"
-msgstr ""
+msgstr "고전 서명을 그 이름으로 보고함"
 
 #: docs/agility/packs/ens.md
 msgid "As `legacy-public-key`"
-msgstr ""
+msgstr "`legacy-public-key`와 같음"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses *Encrypt* in ECB"
-msgstr ""
+msgstr "ECB를 쓰는 *Encrypt*를 거부함"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, section 3.2; the modes, May 2022"
-msgstr ""
+msgstr "가이드, 3.2절. 모드는 2022년 5월"
 
 #: docs/agility/packs/ens.md
 msgid "Reports CBC, CTR, CFB and OFB"
-msgstr ""
+msgstr "CBC, CTR, CFB, OFB를 보고함"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, sections 3.2, 3.7.1 and 3.8"
-msgstr ""
+msgstr "가이드, 3.2, 3.7.1, 3.8절"
 
 #: docs/agility/packs/ens.md
 msgid "An elliptic curve pair that names neither its length nor its curve is reported by `legacy-public-key` and passes: no rule can ask for one or the other."
-msgstr ""
+msgstr "길이도 곡선도 지정하지 않은 타원 곡선 키 쌍은 `legacy-public-key`가 보고하고 통과합니다. 둘 중 하나를 요구할 수 있는 규칙은 없습니다."
 
 #: docs/agility/packs/ens.md
 msgid "Trust service providers have annex 1 of the guide, which lets them sign with RSA of 1900 to 3000 bits until 31 December 2026: `modulus-3072` refuses those pairs."
-msgstr ""
+msgstr "신뢰 서비스 제공업체에는 가이드의 부속서 1이 있으며, 2026년 12월 31일까지 1900부터 3000비트까지의 RSA로 서명할 수 있게 합니다. `modulus-3072`는 그런 키 쌍을 거부합니다."
 
 #: docs/agility/packs/ens.md
 msgid "**The category of the system**, and with it whether Legacy is refused from 2028."
-msgstr ""
+msgstr "**시스템의 범주**, 그리고 이에 따라 2028년부터 레거시를 거부할지."
 
 #: docs/agility/packs/ens.md
 msgid "**Whether to refuse what is only advised against** (Legacy) before you must."
-msgstr ""
+msgstr "의무가 되기 전에, **권하지 않을 뿐인 것**(레거시)**을 거부할지.**"
 
 #: docs/agility/packs/ens.md
 msgid "The life of the keys, with their generation and archive apart from operation (op.exp.10.1 to 10.3); products of the CPSTIC catalogue (op.pl.5); VPN and TLS (mp.com); media and backups (mp.si); certificates and time stamps (mp.info.3, mp.info.4); the age of keys not made by a recipe; people and procedures."
-msgstr ""
+msgstr "운영과 분리된 생성과 보관을 포함한 키의 수명 주기(op.exp.10.1부터 10.3까지). CPSTIC 카탈로그의 제품(op.pl.5). VPN과 TLS(mp.com). 매체와 백업(mp.si). 인증서와 타임스탬프(mp.info.3, mp.info.4). 레시피로 만들지 않은 키의 나이. 사람과 절차."
 
 #: docs/agility/central-server.md
 msgid "The central server of policies"
-msgstr ""
+msgstr "정책의 중앙 서버"
 
 #: docs/agility/central-server.md
 msgid "A small server that holds the policies of many programs and pushes each new version to them as soon as it is written, over standard KMIP ([decision 0036](1), point 5, as [decision 0037](2) amends it). Each program is given the policies its line of [`clients.yaml`](3) says, by the Common Name of its certificate, and applies them all. Each program answers whether it put each version in force, and the server keeps the answer. It is optional: a program can read its policies from a folder, or from its KMS, without it ([the store](4))."
-msgstr ""
+msgstr "많은 프로그램의 정책을 가지고 있으면서, 새 버전이 쓰이는 즉시 표준 KMIP로 보내는 작은 서버입니다([결정 0036](1)의 5항. [결정 0037](2)로 수정됨). 프로그램마다 인증서의 Common Name에 따라 [`clients.yaml`](3)의 해당 줄이 말하는 정책을 받아 모두 적용합니다. 프로그램마다 각 버전을 적용했는지 응답하고, 서버는 그 응답을 보관합니다. 선택 사항입니다. 프로그램은 이 서버 없이 폴더나 자신의 KMS에서 정책을 읽을 수 있습니다([저장소](4))."
 
 #: docs/agility/central-server.md
 msgid "What happens, in KMIP"
-msgstr ""
+msgstr "KMIP로 일어나는 일"
 
 #: docs/agility/central-server.md
 msgid "The program's store opens a connection, with mutual TLS"
-msgstr ""
+msgstr "프로그램의 저장소가 상호 TLS로 연결을 엽니다"
 
 #: docs/agility/central-server.md
 msgid "as any client"
-msgstr ""
+msgstr "다른 모든 클라이언트처럼"
 
 #: docs/agility/central-server.md
 msgid "It reads every policy the server gives it: only those its line of `clients.yaml` names"
-msgstr ""
+msgstr "서버가 주는 모든 정책을 읽습니다. `clients.yaml`의 해당 줄에 있는 것만입니다"
 
 #: docs/agility/central-server.md
 msgid "*Locate* (the *Opaque Objects*), *Get Attributes* (*Name*, *Digest*), *Get*"
-msgstr ""
+msgstr "*Locate*(*Opaque Object*), *Get Attributes*(*Name*, *Digest*), *Get*"
 
 #: docs/agility/central-server.md
 msgid "A program whose Common Name has no line is refused, and its connection closed"
-msgstr ""
+msgstr "Common Name에 맞는 줄이 없는 프로그램은 거부하고 연결을 닫습니다"
 
 #: docs/agility/central-server.md
 msgid "*Permission Denied*, with the reason"
-msgstr ""
+msgstr "이유가 있는 *Permission Denied*"
 
 #: docs/agility/central-server.md
 msgid "Then, on a connection of its own, it hands the server its turn"
-msgstr ""
+msgstr "그다음, 자체 연결에서 서버에 차례를 넘깁니다"
 
 #: docs/agility/central-server.md
 msgid "*Set Endpoint Role*: the roles swap, and the connection stays open"
-msgstr ""
+msgstr "*Set Endpoint Role*: 역할이 바뀌고 연결은 열려 있습니다"
 
 #: docs/agility/central-server.md
 msgid "The server sends every version in force of what it gives the program, then each new one, and each policy given to it later"
-msgstr ""
+msgstr "서버는 프로그램에 주는 것 중 적용 중인 모든 버전을, 그다음 새 버전마다, 그리고 나중에 할당한 정책마다 보냅니다"
 
 #: docs/agility/central-server.md
 msgid "*Put*, the policy as an *Opaque Object* with its *Name*, *Digest* and *Last Change Date*; *Put Function* `New` the first time, `Replace` after"
-msgstr ""
+msgstr "*Put*, *Name*과 *Digest*와 *Last Change Date*가 있는 *Opaque Object*로 된 정책. *Put Function*은 처음에는 `New`, 그 뒤에는 `Replace`"
 
 #: docs/agility/central-server.md
 msgid "A policy no longer given to the program"
-msgstr ""
+msgstr "프로그램에 더 이상 주지 않는 정책"
 
 #: docs/agility/central-server.md
 msgid "*Notify*, with the version last sent and a new *Last Change Date*: the program reads its set again, and stops applying it"
-msgstr ""
+msgstr "마지막으로 보낸 버전과 새 *Last Change Date*가 있는 *Notify*: 프로그램은 정책 집합을 다시 읽고 적용을 멈춥니다"
 
 #: docs/agility/central-server.md
 msgid "The store answers"
