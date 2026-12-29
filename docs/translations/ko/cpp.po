@@ -915,55 +915,55 @@ msgstr "프로그램이 신뢰하지 않는 바이트에는 `Item::decode_with(e
 
 #: docs/cpp/requests.md
 msgid "An item that cannot be written throws `InvalidArgumentError`, and nothing is sent: an empty `Item` inside another, a tag that is not one, or a text that is not UTF-8. The text of an item can have a zero character, from 1.4.0 on, so an item that was read is written again as it was, but in XML, which has no such character. A text field of a request or a structure still refuses one. In such a field of a response it is given as U+FFFD; an `Item` has the text whole."
-msgstr ""
+msgstr "쓸 수 없는 항목은 `InvalidArgumentError`를 던지며 아무것도 보내지 않습니다: 다른 것 안에 있는 빈 `Item`, 태그가 아닌 태그, UTF-8이 아닌 텍스트. 1.4.0부터 항목의 텍스트에는 0 문자가 있을 수 있으므로, 읽은 항목을 있던 그대로 다시 씁니다. 그런 문자가 없는 XML에서는 예외입니다. 요청이나 구조체의 텍스트 필드는 여전히 이를 거부합니다. 응답의 그런 필드에서는 U+FFFD로 주며, `Item`에는 텍스트가 온전히 있습니다."
 
 #: docs/cpp/requests.md
 msgid "`kmipkit::types` has a structure for each one of KMIP the Rust API has as a type, with the same fields: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` and the rest. `to_item()` makes the item that a request, a list of attributes or another item takes, and `from_item(item)` reads the one of a response. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "`kmipkit::types`에는 Rust API에 타입으로 있는 KMIP의 구조체마다, 필드가 같은 구조체가 있습니다: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` 등. `to_item()`은 요청, 속성 목록, 다른 항목이 받는 항목을 만들고, `from_item(item)`은 응답의 것을 읽습니다. 다른 것 안에 있는 것은 사이에 항목 없이 그대로 줍니다:"
 
 #: docs/cpp/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the structure has no place for, a required one that is absent or one repeated where it cannot be is an `InvalidArgumentError` that names it, and the item can still be read by tag."
-msgstr ""
+msgstr "**말없이 잃는 것은 없습니다.** 라이브러리가 모르는 열거형의 값은 그 숫자입니다. 구조체에 자리가 없는 필드, 없는 필수 필드, 되풀이될 수 없는데 되풀이된 필드는 그 이름을 말하는 `InvalidArgumentError`이며, 항목은 여전히 태그로 읽을 수 있습니다."
 
 #: docs/cpp/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `KeyInformation` is an *Encryption Key Information* or, with `Tag::MACSignatureKeyInformation`, a *MAC/Signature Key Information*; `RngParameters` is *RNG Parameters* or, with `Tag::RandomNumberGenerator`, a *Random Number Generator*. Absent is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr ""
+msgstr "**그중 둘에는 `tag`가 있습니다.** 그 항목이 둘 중 하나일 수 있기 때문입니다. `KeyInformation`은 *Encryption Key Information*이거나, `Tag::MACSignatureKeyInformation`이면 *MAC/Signature Key Information*입니다. `RngParameters`는 *RNG Parameters*이거나, `Tag::RandomNumberGenerator`이면 *Random Number Generator*입니다. 없으면 첫 번째입니다. 항목을 읽으면 이것이 채워지므로 읽은 것은 같은 태그로 씁니다. 다른 구조체 안에서는 필드가 이를 정합니다."
 
 #: docs/cpp/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `ClientOptions::credentials` or `client.add_credential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**요청 헤더의 자격 증명**은 `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword`, 또는 KMIP 3.0에서만 `CredentialPassword`와 `CredentialCertificate`입니다. 그 항목은 `ClientOptions::credentials`나 `client.add_credential`에 넣습니다. KMIP 3.0이 객체로 저장하는 자격 증명은 `PasswordCredential`, `DeviceCredential`, `OtpCredential`, `HashedPasswordCredential`입니다."
 
 #: docs/cpp/requests.md
 msgid "**Keys and passwords are a `Secret`**, erased when it is destroyed; `wipe()` erases those of a structure before ([secrets](1))."
-msgstr ""
+msgstr "**키와 비밀번호는 `Secret`** 이며 소멸할 때 지웁니다. `wipe()`는 구조체의 것을 그 전에 지웁니다([시크릿](1))."
 
 #: docs/cpp/requests.md
 msgid "The key inside an object"
-msgstr ""
+msgstr "객체 안의 키"
 
 #: docs/cpp/requests.md
 msgid "`client.key_bytes(object)` gives the key or secret of an object that *Get* returned, as a `Secret`, and `Structures::key_bytes(object, version)` does it without a client. It throws `InvalidArgumentError`, saying why, if the object has no key in bytes (a wrapped key, a certificate)."
-msgstr ""
+msgstr "`client.key_bytes(object)`는 *Get*이 반환한 객체의 키나 시크릿을 `Secret`으로 주며, `Structures::key_bytes(object, version)`은 클라이언트 없이 이를 합니다. 객체에 바이트로 된 키가 없으면(래핑된 키, 인증서) 이유를 말하며 `InvalidArgumentError`를 던집니다."
 
 #: docs/cpp/requests.md
 msgid "The names of the specification"
-msgstr ""
+msgstr "명세의 이름"
 
 #: docs/cpp/requests.md
 msgid "`tag_name`, `value_name`, `mask_describe`, `version_name` and `link_tag` (`kmipkit/version.hpp`) say how the specification calls a number, `tag_in_version(tag, version)` whether a version of KMIP has a tag, and `library_version()` and `abi_version()` which `kmipkit_c` is running, and `openssl_version()` (from 1.1.0 on) which OpenSSL it runs with, and `fips_state()` (from 1.5.0 on) whether [its FIPS module is in use](1)."
-msgstr ""
+msgstr "`tag_name`, `value_name`, `mask_describe`, `version_name`, `link_tag`(`kmipkit/version.hpp`)는 명세가 숫자를 어떻게 부르는지, `tag_in_version(tag, version)`은 KMIP의 한 버전에 태그가 있는지, `library_version()`과 `abi_version()`은 어떤 `kmipkit_c`가 실행 중인지, `openssl_version()`(1.1.0부터)은 그것이 어떤 OpenSSL을 사용하는지, `fips_state()`(1.5.0부터)는 [그 FIPS 모듈을 사용 중인지](1) 말합니다."
 
 #: docs/cpp/requests.md
 msgid "More than the fields: a call"
-msgstr ""
+msgstr "필드 외의 것: 호출 설정"
 
 #: docs/cpp/requests.md
 msgid "To attach per-call overrides (asynchronous indicator, custom vendor extension items, server-compatibility settings, or an exchange timeout), pass `kmipkit::CallOptions` to `client.send(req, call_opts)` or `client.send_raw(req, call_opts)`:"
-msgstr ""
+msgstr "호출별 재정의(비동기 표시, 사용자 지정 벤더 확장 항목, 서버 호환성 설정, 교환 타임아웃)를 붙이려면 `client.send(req, call_opts)`나 `client.send_raw(req, call_opts)`에 `kmipkit::CallOptions`를 넘기세요:"
 
 #: docs/cpp/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind::InvalidRequest`, and nothing is sent. `AsyncPool::send_operation` does it without waiting, and `Batch::add_operation` in a batch, whose answer `BatchResults::get` gives."
-msgstr ""
+msgstr "필드는 받은 그대로 보냅니다. 라이브러리는 어느 것도 확인하지 않으며, 잘못된 것은 서버가 말합니다. 나머지는 그 작업 자체의 요청에서와 같습니다: 자격 증명, 요청 훅, 다시 보내는지, 그리고 응답이 페이로드가 지정한 객체에 관한 것인지. 연결의 KMIP 버전에 없는 작업과 어떤 작업의 것도 아닌 번호는 `ErrorKind::InvalidRequest`이며, 아무것도 보내지 않습니다. `AsyncPool::send_operation`은 기다리지 않고 이를 하고, 배치에서는 `Batch::add_operation`이 하며 그 응답은 `BatchResults::get`이 줍니다."
 
 #: docs/cpp/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`CallOptions::exchange_timeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool::exchange` does it without waiting."
@@ -971,463 +971,463 @@ msgstr "**클라이언트의 자격 증명은 추가하지 않습니다.** 메�
 
 #: docs/cpp/requests.md
 msgid "`client.send_raw(req)` and `client.send_raw(req, call)` execute any operation and return the raw response payload as a `kmipkit::Item` without parsing it into a typed response struct. The same method exists on `AsyncPool`."
-msgstr ""
+msgstr "`client.send_raw(req)`와 `client.send_raw(req, call)`은 아무 작업이나 실행하고, 타입이 있는 응답 구조체로 파싱하지 않은 채 원시 응답 페이로드를 `kmipkit::Item`으로 반환합니다. `AsyncPool`에도 같은 메서드가 있습니다."
 
 #: docs/cpp/shortcuts.md
 msgid "Part of the [C++ guide](1). See also [the shortcuts, language by language](2)."
-msgstr ""
+msgstr "[C++ 가이드](1)의 일부입니다. [언어별 단축 호출](2)도 참고하세요."
 
 #: docs/cpp/shortcuts.md
 msgid "The 22 operations used most often have fluent builder methods directly on `kmipkit::Client` and `kmipkit::AsyncPool`: 24 shortcuts, since *Create* has three. Each builder fills the underlying request struct, lets you refine fields with chained methods, and sends the request with `.send()` (returning `Response` on `Client` or `std::future<Response>` on `AsyncPool`). Before sending, inspect or check any shortcut with `.validate()`, `.preview()`, and `.request()`. The identifier may be a text or an `Id`, such as `Batch::id_placeholder()`."
-msgstr ""
+msgstr "가장 자주 쓰는 작업 22개에는 `kmipkit::Client`와 `kmipkit::AsyncPool`에 바로 플루언트 빌더 메서드가 있습니다. *Create*에 세 개가 있으므로 단축 호출은 24개입니다. 빌더마다 안에 있는 요청 구조체를 채우고, 이어서 호출하는 메서드로 필드를 세부 지정하게 하고, `.send()`로 요청을 보냅니다(`Client`에서는 `Response`를, `AsyncPool`에서는 `std::future<Response>`를 반환함). 보내기 전에 `.validate()`, `.preview()`, `.request()`로 모든 단축 호출을 살펴보거나 확인하세요. 식별자는 텍스트이거나 `Batch::id_placeholder()` 같은 `Id`일 수 있습니다."
 
 #: docs/cpp/shortcuts.md
 msgid "A shortcut that is kept is sent where its client was open when it was made, also if the client has moved since; if that was closed or destroyed, it throws `LibraryError` and sends nothing."
-msgstr ""
+msgstr "보관해 둔 단축 호출은 그 뒤에 클라이언트가 이동했더라도 만들 때 클라이언트가 열려 있던 곳으로 보냅니다. 그것이 닫혔거나 소멸했으면 `LibraryError`를 던지고 아무것도 보내지 않습니다."
 
 #: docs/cpp/shortcuts.md
 msgid "The 24 shortcuts"
-msgstr ""
+msgstr "단축 호출 24개"
 
 #: docs/cpp/shortcuts.md
 msgid "Shortcut"
-msgstr ""
+msgstr "단축 호출"
 
 #: docs/cpp/shortcuts.md
 msgid "Create Key Pair"
-msgstr ""
+msgstr "Create Key Pair"
 
 #: docs/cpp/shortcuts.md
 msgid "Get Attributes"
-msgstr ""
+msgstr "Get Attributes"
 
 #: docs/cpp/shortcuts.md
 msgid "Activate"
-msgstr ""
+msgstr "Activate"
 
 #: docs/cpp/shortcuts.md
 msgid "Revoke"
-msgstr ""
+msgstr "Revoke"
 
 #: docs/cpp/shortcuts.md
 msgid "Destroy"
-msgstr ""
+msgstr "Destroy"
 
 #: docs/cpp/shortcuts.md
 msgid "Add Attribute"
-msgstr ""
+msgstr "Add Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "Set Attribute"
-msgstr ""
+msgstr "Set Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "Modify Attribute"
-msgstr ""
+msgstr "Modify Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "Delete Attribute"
-msgstr ""
+msgstr "Delete Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "`client.delete_attribute(key, spec::Tag::Comment).send()`; for a vendor's attribute, a [reference](1) instead of the tag"
-msgstr ""
+msgstr "`client.delete_attribute(key, spec::Tag::Comment).send()`. 벤더의 속성이면 태그 대신 [참조](1)"
 
 #: docs/cpp/shortcuts.md
 msgid "Re-key"
-msgstr ""
+msgstr "Re-key"
 
 #: docs/cpp/shortcuts.md
 msgid "Re-key Key Pair"
-msgstr ""
+msgstr "Re-key Key Pair"
 
 #: docs/cpp/shortcuts.md
 msgid "Certify"
-msgstr ""
+msgstr "Certify"
 
 #: docs/cpp/shortcuts.md
 msgid "Signature Verify"
-msgstr ""
+msgstr "Signature Verify"
 
 #: docs/cpp/shortcuts.md
 msgid "MAC"
-msgstr ""
+msgstr "MAC"
 
 #: docs/cpp/shortcuts.md
 msgid "MAC Verify"
-msgstr ""
+msgstr "MAC Verify"
 
 #: docs/cpp/shortcuts.md
 msgid "Every builder also takes what is said for one call: `.call(CallOptions)`, `.settings(Settings)`, one method for each setting (`.mask_names(...)`, `.json_numbers(...)`, `.text_reading(...)`...), `.values_as_given()`, `.extension(item)`, `.asynchronous(indicator)`, `.exchange_timeout(...)`, `.client_correlation_value(...)`, `.header_fields(...)` and `.message_extension(extension)`."
-msgstr ""
+msgstr "모든 빌더는 호출 하나에 대해 지정하는 것도 받습니다: `.call(CallOptions)`, `.settings(Settings)`, 설정마다 메서드 하나(`.mask_names(...)`, `.json_numbers(...)`, `.text_reading(...)`...), `.values_as_given()`, `.extension(item)`, `.asynchronous(indicator)`, `.exchange_timeout(...)`, `.client_correlation_value(...)`, `.header_fields(...)`, `.message_extension(extension)`."
 
 #: docs/cpp/shortcuts.md
 msgid "Each builder has methods for the fields of its own request:"
-msgstr ""
+msgstr "빌더마다 자체 요청의 필드를 위한 메서드가 있습니다:"
 
 #: docs/cpp/shortcuts.md
 msgid "Builder of"
-msgstr ""
+msgstr "빌더의 대상"
 
 #: docs/cpp/shortcuts.md
 msgid "Its methods"
-msgstr ""
+msgstr "메서드"
 
 #: docs/cpp/shortcuts.md
 msgid "`name(private, public)`, `curve`, `usage(private, public)`, `common_attribute(item)` (or `attribute`), `private_attribute(item)`, `public_attribute(item)`"
-msgstr ""
+msgstr "`name(private, public)`, `curve`, `usage(private, public)`, `common_attribute(item)`(또는 `attribute`), `private_attribute(item)`, `public_attribute(item)`"
 
 #: docs/cpp/shortcuts.md
 msgid "`attribute(tag)`, `attribute({vendor, name})`, `attribute(reference)`: the attributes asked for; none asks for all"
-msgstr ""
+msgstr "`attribute(tag)`, `attribute({vendor, name})`, `attribute(reference)`: 요청하는 속성. 하나도 없으면 모두 요청함"
 
 #: docs/cpp/shortcuts.md
 msgid "`compromise_occurrence_date(seconds)`, or `compromised_at(when)` with a time point"
-msgstr ""
+msgstr "`compromise_occurrence_date(seconds)`, 또는 시점을 받는 `compromised_at(when)`"
 
 #: docs/cpp/shortcuts.md
 msgid "`current_attribute(item)`: the value to change, of an attribute that has several"
-msgstr ""
+msgstr "`current_attribute(item)`: 값이 여러 개인 속성에서 바꿀 값"
 
 #: docs/cpp/shortcuts.md
 msgid "`cryptographic_parameters`, `iv`, `authenticated_encryption_additional_data`, and for *Decrypt* `authenticated_encryption_tag`"
-msgstr ""
+msgstr "`cryptographic_parameters`, `iv`, `authenticated_encryption_additional_data`, 그리고 *Decrypt*에는 `authenticated_encryption_tag`"
 
 #: docs/cpp/shortcuts.md
 msgid "*Sign*, *Signature Verify*, *MAC*, *MAC Verify*"
-msgstr ""
+msgstr "*Sign*, *Signature Verify*, *MAC*, *MAC Verify*"
 
 #: docs/cpp/shortcuts.md
 msgid "The six cryptographic ones work in parts too: `first_part()` on the first request (*Init Indicator*), `correlation_value(bytes)` with the value the answer before gave, and `last_part()` on the last (*Final Indicator*)."
-msgstr ""
+msgstr "암호에 관한 여섯 개는 여러 파트로도 동작합니다: 첫 요청에 `first_part()`(*Init Indicator*), 앞의 응답이 준 값으로 `correlation_value(bytes)`, 마지막 요청에 `last_part()`(*Final Indicator*)."
 
 #: docs/cpp/shortcuts.md
 msgid "For any other field, take the request with `.into_request()`, change it and send it with `client.send(req)`."
-msgstr ""
+msgstr "다른 필드에는 `.into_request()`로 요청을 꺼내 바꾸고 `client.send(req)`로 보내세요."
 
 #: docs/cpp/shortcuts.md
 msgid "`client.retire(id, reason)` (and `async_pool.retire(id, reason)`) is a compound helper that safely takes a key out of service regardless of its current state:"
-msgstr ""
+msgstr "`client.retire(id, reason)`(과 `async_pool.retire(id, reason)`)은 현재 상태와 관계없이 키의 사용을 안전하게 끝내는 복합 도우미입니다:"
 
 #: docs/cpp/shortcuts.md
 msgid "Reads the object's state (*Get Attributes*), unless `known_state` is passed."
-msgstr ""
+msgstr "`known_state`를 넘기지 않았으면 객체의 상태를 읽습니다(*Get Attributes*)."
 
 #: docs/cpp/shortcuts.md
 msgid "If *Active*, sends *Revoke* (or *Deactivate* in KMIP 3.0 when not compromised)."
-msgstr ""
+msgstr "*Active*이면 *Revoke*를(KMIP 3.0에서 침해된 것이 아니면 *Deactivate*를) 보냅니다."
 
 #: docs/cpp/shortcuts.md
 msgid "Sends *Destroy*."
-msgstr ""
+msgstr "*Destroy*를 보냅니다."
 
 #: docs/cpp/shortcuts.md
 msgid "`retire` takes a text or an `Id`: of a response, pass `created.unique_identifier`, which may be a *Reference* of KMIP 3.0. A key that was exposed needs its own reason (`KeyCompromise`), or nobody will know."
-msgstr ""
+msgstr "`retire`는 텍스트나 `Id`를 받습니다. 응답의 것이면 KMIP 3.0의 *Reference*일 수도 있는 `created.unique_identifier`를 넘기세요. 노출된 키에는 그에 맞는 사유(`KeyCompromise`)가 필요합니다. 그렇지 않으면 아무도 알지 못합니다."
 
 #: docs/cpp/keys.md
 msgid "Part of the [C++ guide](1). Complete examples: [`key_lifecycle.cpp`](2), [`wrap_export.cpp`](3), and [`certificate.cpp`](4)."
-msgstr ""
+msgstr "[C++ 가이드](1)의 일부입니다. 완전한 예제: [`key_lifecycle.cpp`](2), [`wrap_export.cpp`](3), [`certificate.cpp`](4)."
 
 #: docs/cpp/keys.md
 msgid "Newly created keys start in the *Pre-Active* state. Activate a key before encrypting or signing, rotate it with *Re-key*, and retire it when it is no longer needed:"
-msgstr ""
+msgstr "새로 만든 키는 *Pre-Active* 상태로 시작합니다. 암호화하거나 서명하기 전에 키를 활성화하고, *Re-key*로 교체하고, 더 이상 필요 없으면 사용 종료하세요:"
 
 #: docs/cpp/keys.md
 msgid "Read attributes with `get_attributes`, mutate them with `add_attribute`, `set_attribute`, `modify_attribute`, `delete_attribute`, or `adjust_attribute`, and search by attributes with `locate`:"
-msgstr ""
+msgstr "`get_attributes`로 속성을 읽고, `add_attribute`, `set_attribute`, `modify_attribute`, `delete_attribute`, `adjust_attribute`로 바꾸고, `locate`로 속성을 기준으로 찾으세요:"
 
 #: docs/cpp/keys.md
 msgid "Build managed objects using `Structures::key_block` + `Structures::symmetric_key` (or `public_key`, `private_key`, `secret_data`, `opaque_object`), upload them with `register_object`, and extract raw key material from a *Get* response with `client.key_bytes(object)`:"
-msgstr ""
+msgstr "`Structures::key_block` + `Structures::symmetric_key`(또는 `public_key`, `private_key`, `secret_data`, `opaque_object`)로 관리 객체를 만들고, `register_object`로 올리고, `client.key_bytes(object)`로 *Get* 응답에서 원시 키 자료를 추출하세요:"
 
 #: docs/cpp/keys.md
 msgid "To export a key wrapped under a Key Encryption Key (KEK), set `key_wrapping_specification` on `GetRequest` or `ExportRequest` to the item of a [`types::KeyWrappingSpecification`](1) (see [`wrap_export.cpp`](2)). `Structures::key_wrapping_specification(...)` makes the usual one in one call; its last argument is the KMIP version to write it for (`client.version()`)."
-msgstr ""
+msgstr "키 암호화 키(KEK)로 래핑한 키를 내보내려면 `GetRequest`나 `ExportRequest`의 `key_wrapping_specification`을 [`types::KeyWrappingSpecification`](1)의 항목으로 설정하세요([`wrap_export.cpp`](2) 참고). `Structures::key_wrapping_specification(...)`은 보통의 것을 호출 하나로 만듭니다. 마지막 인수는 어느 KMIP 버전으로 쓸지입니다(`client.version()`)."
 
 #: docs/cpp/keys.md
 msgid "It gives a `std::string`, which any library of settings takes. If the secret cannot be read it throws, and the program should end there: do not go on with an empty password. The text is the program's own copy, and nothing erases it ([what is not erased](1)). For a new value, restart the program. [`config_secret.cpp`](2) uses it."
-msgstr ""
+msgstr "모든 설정 라이브러리가 받는 `std::string`을 줍니다. 시크릿을 읽을 수 없으면 예외를 던지며, 프로그램은 거기서 끝내는 것이 좋습니다. 빈 비밀번호로 계속하지 마세요. 텍스트는 프로그램 자체의 사본이며 이를 지우는 것은 없습니다([지우지 않는 것](1)). 새 값을 쓰려면 프로그램을 다시 시작하세요. [`config_secret.cpp`](2)가 이를 사용합니다."
 
 #: docs/cpp/keys.md
 msgid "Register an X.509 certificate with `Structures::certificate` or ask a KMIP CA to certify a public key from a PKCS#10 CSR:"
-msgstr ""
+msgstr "`Structures::certificate`로 X.509 인증서를 등록하거나, KMIP CA에 PKCS#10 CSR로 공개 키의 인증서를 발급하라고 요청하세요:"
 
 #: docs/cpp/cryptography.md
 msgid "Part of the [C++ guide](1). Complete examples: [`encrypt.cpp`](2) and [`sign.cpp`](3)."
-msgstr ""
+msgstr "[C++ 가이드](1)의 일부입니다. 완전한 예제: [`encrypt.cpp`](2)와 [`sign.cpp`](3)."
 
 #: docs/cpp/cryptography.md
 msgid "Every operation on this page executes on the KMIP server; private and symmetric keys do not need to leave the KMS. To encrypt in the program, with a key that a key of the server protects, use the [envelope](1)."
-msgstr ""
+msgstr "이 페이지의 모든 작업은 KMIP 서버에서 실행되며, 개인 키와 대칭 키는 KMS를 벗어날 필요가 없습니다. 서버의 키가 보호하는 키로 프로그램에서 암호화하려면 [봉투](1)를 사용하세요."
 
 #: docs/cpp/cryptography.md
 msgid "`enc.data` and `dec.data` are `std::optional<Secret>` so decrypted plaintext is erased from memory automatically when `dec` leaves scope."
-msgstr ""
+msgstr "`enc.data`와 `dec.data`는 `std::optional<Secret>`이므로, 복호화된 평문은 `dec`가 범위를 벗어날 때 메모리에서 자동으로 지워집니다."
 
 #: docs/cpp/cryptography.md
 msgid "For multi-part streaming encryption, decryption, signing, MAC or hashing, set `correlation_value`, `init_indicator`, and `final_indicator` on `EncryptRequest`, `DecryptRequest`, `SignRequest`, `MACRequest`, or `HashRequest`."
-msgstr ""
+msgstr "다중 파트 스트리밍 암호화, 복호화, 서명, MAC, 해시에는 `EncryptRequest`, `DecryptRequest`, `SignRequest`, `MACRequest`, `HashRequest`에 `correlation_value`, `init_indicator`, `final_indicator`를 설정하세요."
 
 #: docs/cpp/errors.md
 msgid "Part of the [C++ guide](1). See also [error kinds](2)."
-msgstr ""
+msgstr "[C++ 가이드](1)의 일부입니다. [오류 종류](2)도 참고하세요."
 
 #: docs/cpp/errors.md
 msgid "Every failure in `kmipkit::cpp` throws a `kmipkit::Error`, which derives from `std::runtime_error`, of one of two families:"
-msgstr ""
+msgstr "`kmipkit::cpp`의 모든 실패는 `std::runtime_error`를 상속하는 `kmipkit::Error`를 던지며, 두 갈래 중 하나입니다:"
 
 #: docs/cpp/errors.md
 msgid "`ServerError`: the server answered, and it was not a success. Under it are `PendingError` and `NotPerformedError`."
-msgstr ""
+msgstr "`ServerError`: 서버가 응답했고 성공이 아니었습니다. 그 아래에 `PendingError`와 `NotPerformedError`가 있습니다."
 
 #: docs/cpp/errors.md
 msgid "`LibraryError`: every other, with no KMIP answer to act on. Under it is every other class below, one for each `ErrorKind`."
-msgstr ""
+msgstr "`LibraryError`: 나머지 모두이며 따를 KMIP 응답이 없습니다. 그 아래에 `ErrorKind`마다 하나씩인 아래의 다른 모든 클래스가 있습니다."
 
 #: docs/cpp/errors.md
 msgid "A `catch` of a class goes before that of its family."
-msgstr ""
+msgstr "클래스의 `catch`는 그 갈래의 것보다 앞에 둡니다."
 
 #: docs/cpp/errors.md
 msgid "Exception class"
-msgstr ""
+msgstr "예외 클래스"
 
 #: docs/cpp/errors.md
 msgid "When thrown"
-msgstr ""
+msgstr "던지는 때"
 
 #: docs/cpp/errors.md
 msgid "The KMIP server responded with a non-Success `Result Status`. The family of the next two."
-msgstr ""
+msgstr "KMIP 서버가 Success가 아닌 `Result Status`로 응답했습니다. 다음 둘의 갈래입니다."
 
 #: docs/cpp/errors.md
 msgid "The server accepted an asynchronous request (`Result Status = Pending`). Exposes `correlation_value()`."
-msgstr ""
+msgstr "서버가 비동기 요청을 받아들였습니다(`Result Status = Pending`). `correlation_value()`를 제공합니다."
 
 #: docs/cpp/errors.md
 msgid "A batch item was not performed because an earlier item failed."
-msgstr ""
+msgstr "앞선 항목이 실패해 배치 항목을 수행하지 않았습니다."
 
 #: docs/cpp/errors.md
 msgid "Invalid client, TLS, or profile configuration before connecting."
-msgstr ""
+msgstr "연결하기 전에 유효하지 않은 클라이언트, TLS, 프로필 구성."
 
 #: docs/cpp/errors.md
 msgid "TCP connection failed or dropped unexpectedly."
-msgstr ""
+msgstr "TCP 연결이 실패했거나 예기치 않게 끊겼습니다."
 
 #: docs/cpp/errors.md
 msgid "Connect or exchange timed out."
-msgstr ""
+msgstr "연결이나 교환의 시간이 다 되었습니다."
 
 #: docs/cpp/errors.md
 msgid "The `std::stop_token` of the call was stopped ([cancellation](1)). Its `kind()` is `ErrorKind::Cancelled`. `nothing_was_sent()` says if it was not sent. From 1.4.0 on."
-msgstr ""
+msgstr "호출의 `std::stop_token`이 멈추었습니다([취소](1)). `kind()`는 `ErrorKind::Cancelled`입니다. 보내지 않았는지는 `nothing_was_sent()`가 말합니다. 1.4.0부터."
 
 #: docs/cpp/errors.md
 msgid "TLS handshake or certificate verification failed."
-msgstr ""
+msgstr "TLS 핸드셰이크나 인증서 검증이 실패했습니다."
 
 #: docs/cpp/errors.md
 msgid "HTTPS transport returned an HTTP-level error."
-msgstr ""
+msgstr "HTTPS 전송이 HTTP 수준의 오류를 반환했습니다."
 
 #: docs/cpp/errors.md
 msgid "Request failed validation or is unsupported in the negotiated KMIP version (`is_not_in_version()`)."
-msgstr ""
+msgstr "요청이 검증에 실패했거나 협상한 KMIP 버전에서 지원되지 않습니다(`is_not_in_version()`)."
 
 #: docs/cpp/errors.md
 msgid "Response could not be decoded (`unread_answer()` holds raw bytes when `keep_unread_answer` is set)."
-msgstr ""
+msgstr "응답을 디코딩할 수 없었습니다(`keep_unread_answer`를 설정했으면 `unread_answer()`에 원시 바이트가 있음)."
 
 #: docs/cpp/errors.md
 msgid "`Pool::get()` timed out waiting for a free connection."
-msgstr ""
+msgstr "`Pool::get()`이 비어 있는 연결을 기다리다 시간이 다 되었습니다."
 
 #: docs/cpp/errors.md
 msgid "Client and server share no compatible KMIP version."
-msgstr ""
+msgstr "클라이언트와 서버에 공통으로 호환되는 KMIP 버전이 없습니다."
 
 #: docs/cpp/errors.md
 msgid "`Listener::accept()` or `Listener::incoming()` returned because `close()` was called."
-msgstr ""
+msgstr "`close()`가 호출되어 `Listener::accept()`나 `Listener::incoming()`이 반환했습니다."
 
 #: docs/cpp/errors.md
 msgid "The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: nothing was sent, and its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "요청 훅(`ClientOptions::request_hook`)이 요청을 거부했거나, 프로그램이 쓴 것을 바꾼 요청을 돌려주었습니다. 아무것도 보내지 않았으며, 이유는 메시지에 있습니다([요청 확인하기](1))."
 
 #: docs/cpp/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong (`ErrorKind::Integrity`, from 1.1.0 on)."
-msgstr ""
+msgstr "[봉투 암호화](1)로 봉인한 데이터가 열리지 않습니다. 바뀌었거나, 컨텍스트나 KMS 키가 봉인할 때의 것이 아닙니다. 모두에 대해 메시지는 하나이며 어느 것인지 말하지 않습니다. 또는 봉인한 데이터가 아니며, 이때는 메시지가 무엇이 잘못되었는지 말합니다(`ErrorKind::Integrity`, 1.1.0부터)."
 
 #: docs/cpp/errors.md
 msgid "A mistake of the program: a value that cannot be, or an object misused. Nothing was sent."
-msgstr ""
+msgstr "프로그램의 실수: 있을 수 없는 값, 또는 잘못 사용한 객체. 아무것도 보내지 않았습니다."
 
 #: docs/cpp/errors.md
 msgid "An `InvalidArgumentError`: an object used after its `close()`, or a batch after it was sent. From 1.4.0 on."
-msgstr ""
+msgstr "`InvalidArgumentError`의 하나: `close()` 뒤에 사용한 객체, 또는 보낸 뒤의 배치. 1.4.0부터."
 
 #: docs/cpp/errors.md
 msgid "Unexpected internal error."
-msgstr ""
+msgstr "예기치 않은 내부 오류."
 
 #: docs/cpp/errors.md
 msgid "The family of all but the first three. As a class of its own, an error of the binding: another ABI version, an object that was moved from, or a function that the `kmipkit_c` of the program does not have ([stability](1))."
-msgstr ""
+msgstr "처음 셋을 제외한 모두의 갈래. 클래스 자체로는 바인딩의 오류입니다: 다른 ABI 버전, 이동된 객체, 프로그램의 `kmipkit_c`에 없는 함수([안정성](1))."
 
 #: docs/cpp/errors.md
 msgid "Catching and inspecting errors"
-msgstr ""
+msgstr "오류를 잡아 살펴보기"
 
 #: docs/cpp/errors.md
 msgid "Accessors on `kmipkit::Error`"
-msgstr ""
+msgstr "`kmipkit::Error`의 접근자"
 
 #: docs/cpp/errors.md
 msgid "`message()`: what happened. It starts with `KMIPKit: ` or, if the server sent it, `KMIP server: `; the words of a server are never changed."
-msgstr ""
+msgstr "`message()`: 일어난 일. `KMIPKit: `으로, 서버가 보낸 것이면 `KMIP server: `로 시작합니다. 서버의 말은 절대 바꾸지 않습니다."
 
 #: docs/cpp/errors.md
 msgid "`what()`: the message, and after it the hint, if there is one: `the message (hint: the hint)`."
-msgstr ""
+msgstr "`what()`: 메시지와, 있으면 그 뒤에 힌트: `the message (hint: the hint)`."
 
 #: docs/cpp/errors.md
 msgid "`kind()`: `kmipkit::ErrorKind` enum (identical numbering across all KMIPKit bindings)."
-msgstr ""
+msgstr "`kind()`: 열거형 `kmipkit::ErrorKind`(모든 KMIPKit 바인딩에서 번호가 같음)."
 
 #: docs/cpp/errors.md
 msgid "`origin()` / `from_server()` / `from_library()`: whether the server or the local library produced the error."
-msgstr ""
+msgstr "`origin()` / `from_server()` / `from_library()`: 오류를 만든 것이 서버인지 로컬 라이브러리인지."
 
 #: docs/cpp/errors.md
 msgid "`hint()`: actionable suggestion translated to C++ names (`ClientOptions::ca_file`, `Profile::find`, ...)."
-msgstr ""
+msgstr "`hint()`: C++ 이름(`ClientOptions::ca_file`, `Profile::find`, ...)으로 바꾼, 실행할 수 있는 제안."
 
 #: docs/cpp/errors.md
 msgid "`detail()`: what OpenSSL or the system said, or where in the answer the problem is; empty if there is nothing to add."
-msgstr ""
+msgstr "`detail()`: OpenSSL이나 시스템이 말한 것, 또는 응답에서 문제가 있는 위치. 더할 것이 없으면 비어 있습니다."
 
 #: docs/cpp/errors.md
 msgid "`result_status()`, `result_reason()`, `result_message()`: KMIP server response fields. `result_message()` is as the server wrote it, control characters included: to print or log, use `message()`, which escapes them."
-msgstr ""
+msgstr "`result_status()`, `result_reason()`, `result_message()`: KMIP 서버 응답의 필드. `result_message()`는 제어 문자까지 서버가 쓴 그대로입니다. 출력하거나 로그에 남길 때는 이를 이스케이프하는 `message()`를 사용하세요."
 
 #: docs/cpp/errors.md
 msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
-msgstr ""
+msgstr "`correlation_value()`: `PendingError`의 비동기 상관 토큰."
 
 #: docs/cpp/errors.md
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates."
-msgstr ""
+msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: 재시도와 버전에 대한 판별."
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`closed_here()`: 리스너의 `Connection`이 끊긴 것이 아니라 이 프로그램이 닫아서 끝났는지([멈추기](1)). 1.5.0부터."
 
 #: docs/cpp/errors.md
 msgid "`values()`: what the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`; a number without a name is one of a newer kmipkit_c), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0. `std::nullopt` if the failure has none of them."
-msgstr ""
+msgstr "`values()`: 프로그램이 텍스트에서 찾지 않아도 되도록 오류가 아는 것을 값으로 담은 `ErrorValues`: `requested_identifier`와 `answered_identifier`(다른 객체에 관한 응답), `unreadable_attributes`(읽지 못한 속성의 태그), `server_versions`(공통된 것이 없을 때 서버가 제공한 버전. `\"1.4\"`처럼), `waited`(모든 연결이 사용 중인 풀에서. 밀리초 단위의 정수이며 1보다 작은 부분은 버림), `kmip_version`과 함께, 또는 `product`와 `product_version`과 함께 `item_name`(그 KMIP 버전이나 벤더 제품의 버전에 없는 것), `product_versions`(다른 것을 요청했을 때 프로필이 아는 버전), `tag`, `parent_tag`, `expected_tag`, `expected_type`, `found_type`(KMIP가 정의한 대로가 아닌 메시지의 항목, 그것이 든 구조체, 기대한 것), `missing`과 `unexpected`(그 구조체에 항목이 없는지, 또는 있어서는 안 되는데 있거나 KMIP가 허용하는 것보다 많이 있는지), `ttlv_problem`(`TtlvProblem`. 이름이 없는 숫자는 더 새로운 kmipkit_c의 것), `ttlv_offset`과 `ttlv_value`(TTLV에서 잘못된 것, 몇 번째 바이트인지, 관련된 숫자), `item_path`(JSON이나 XML 문서에서 잘못된 곳), `problem`(값, 문서, 프로필에서 잘못된 것. 위치는 없음), `step`(클라우드를 위한 키 래핑이 하고 있던 일), `profile_file`, `profile_line`, `profile_column`, `profile_key`(프로필에서 잘못된 곳). `setting`은 사용할 수 없는 TLS 설정이며, [모든 언어에서 같은 단어](1)로 나타냅니다(1.5.0부터). 그 실패와 관련 없는 것은 비어 있거나 0입니다. 실패에 이 중 하나도 없으면 `std::nullopt`."
 
 #: docs/cpp/errors.md
 msgid "`unread_answer()`: the start of an answer that could not be read, if `keep_unread_answer` asked for it; `std::nullopt` otherwise. It can hold secrets: not for a log ([diagnostics](1))."
-msgstr ""
+msgstr "`unread_answer()`: `keep_unread_answer`로 요청했으면, 읽을 수 없었던 응답의 앞부분. 그 밖에는 `std::nullopt`. 시크릿이 있을 수 있으므로 로그에 남길 것이 아닙니다([진단](1))."
 
 #: docs/cpp/errors.md
 msgid "After a failed *Create* or *Destroy*, what matters is whether the server may have done it:"
-msgstr ""
+msgstr "실패한 *Create*나 *Destroy* 뒤에 중요한 것은 서버가 이를 했을 수 있는지입니다:"
 
 #: docs/cpp/errors.md
 msgid "If `nothing_was_sent()` is true, asking again cannot make a second key. The library already repeats what is safe to repeat ([what is sent again](1))."
-msgstr ""
+msgstr "`nothing_was_sent()`가 참이면 다시 요청해도 두 번째 키가 생길 수 없습니다. 되풀이해도 안전한 것은 라이브러리가 이미 되풀이합니다([다시 보내는 것](1))."
 
 #: docs/cpp/errors.md
 msgid "Decide by `result_reason()`, not by the text of the message, which differs between servers:"
-msgstr ""
+msgstr "서버마다 다른 메시지의 텍스트가 아니라 `result_reason()`으로 판단하세요:"
 
 #: docs/cpp/errors.md
 msgid "From an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool`에서"
 
 #: docs/cpp/errors.md
 msgid "The error of a request is thrown by the `get()` of its future, not by the call that made it. So is the `ClosedError` of a request to a closed pool, and the `CancelledError` of a stopped `std::stop_token`."
-msgstr ""
+msgstr "요청의 오류는 요청한 호출이 아니라 그 future의 `get()`이 던집니다. 닫힌 풀로 보낸 요청의 `ClosedError`와, 멈춘 `std::stop_token`의 `CancelledError`도 그렇습니다."
 
 #: docs/cpp/errors.md
 msgid "A signature or a MAC that is not valid: the call succeeds, and `validity_indicator` is not `ValidityIndicator::Valid` ([cryptography](1))."
-msgstr ""
+msgstr "유효하지 않은 서명이나 MAC: 호출은 성공하고 `validity_indicator`가 `ValidityIndicator::Valid`가 아닙니다([암호](1))."
 
 #: docs/cpp/errors.md
 msgid "A *Locate* that finds nothing: `unique_identifiers` is empty."
-msgstr ""
+msgstr "아무것도 찾지 못한 *Locate*: `unique_identifiers`가 비어 있습니다."
 
 #: docs/cpp/errors.md
 msgid "A request of a batch that failed: `send()` succeeds, and `results.get(receipt)` throws the error of that request ([batches](1))."
-msgstr ""
+msgstr "배치에서 실패한 요청: `send()`는 성공하고 `results.get(receipt)`가 그 요청의 오류를 던집니다([배치](1))."
 
 #: docs/cpp/errors.md
 msgid "What a trace function throws: it goes to the logger as `a trace failed; the call goes on`, with its `what()`, and the request goes on."
-msgstr ""
+msgstr "트레이스 함수가 던진 것: 그 `what()`과 함께 `a trace failed; the call goes on`으로 로거에 가고, 요청은 계속됩니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "Part of the [C++ guide](1). The things that go wrong first, in the order they tend to: building, starting, connecting, the requests. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "[C++ 가이드](1)의 일부입니다. 처음에 잘못되는 것들을 보통 나타나는 순서대로 설명합니다: 빌드, 시작, 연결, 요청. 항목마다 보이는 것과 할 일이 있습니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "Catch `kmipkit::Error` and print its `message()` and its `hint()`: the hint is often the answer ([errors](1)). `detail()` has what OpenSSL or the system said. To see what the library did before it failed, run the program again with `KMIPKIT_LOG=debug` ([the library's logs](2))."
-msgstr ""
+msgstr "`kmipkit::Error`를 잡아 `message()`와 `hint()`를 출력하세요. 힌트가 흔히 답입니다([오류](1)). OpenSSL이나 시스템이 말한 것은 `detail()`에 있습니다. 실패하기 전에 라이브러리가 무엇을 했는지 보려면 `KMIPKIT_LOG=debug`로 프로그램을 다시 실행하세요([라이브러리의 로그](2))."
 
 #: docs/cpp/troubleshooting.md
 msgid "What fails when connecting, or in a request, fails in the C library, under the binding: the messages are the same in C and in C++, and [the C page](1) has each with its cause. This page has what is of C++, and for the rest says where to go there ([reading the C page](2))."
-msgstr ""
+msgstr "연결할 때나 요청에서 실패하는 것은 바인딩 아래의 C 라이브러리에서 실패합니다. 메시지는 C와 C++에서 같으며, [C 페이지](1)에 각각 원인과 함께 있습니다. 이 페이지에는 C++에 속한 것이 있고, 나머지는 거기서 어디로 갈지 말합니다([C 페이지 읽기](2))."
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `Could not find kmipkit.h`, `Could not find kmipkit_c library`"
-msgstr ""
+msgstr "CMake: `Could not find kmipkit.h`, `Could not find kmipkit_c library`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[CMake does not find the C library](1)"
-msgstr ""
+msgstr "[CMake가 C 라이브러리를 찾지 못함](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `SHA256SUMS...: ... (is there such a release?)`, `HASH mismatch`, `refused`"
-msgstr ""
+msgstr "CMake: `SHA256SUMS...: ... (is there such a release?)`, `HASH mismatch`, `refused`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[Downloading the C library fails](1)"
-msgstr ""
+msgstr "[C 라이브러리 내려받기가 실패함](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `Could not find a package configuration file provided by \"kmipkit-cpp\"`"
-msgstr ""
+msgstr "CMake: `Could not find a package configuration file provided by \"kmipkit-cpp\"`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[CMake does not find the binding](1)"
-msgstr ""
+msgstr "[CMake가 바인딩을 찾지 못함](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `the library kmipkit_c was not found; set -DKMIPKIT_C_LIBRARY=...`"
-msgstr ""
+msgstr "CMake: `the library kmipkit_c was not found; set -DKMIPKIT_C_LIBRARY=...`"
 
 #: docs/cpp/troubleshooting.md
 msgid "The binding is installed and the C library is not next to it: [copy it, or name it](1)"
-msgstr ""
+msgstr "바인딩은 설치되어 있지만 C 라이브러리가 그 옆에 없음: [복사하거나 지정하세요](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "The compiler refuses `std::span` or `std::stop_token` in the headers"
-msgstr ""
+msgstr "컴파일러가 헤더의 `std::span`이나 `std::stop_token`을 거부함"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The program is not compiled as C++20](1)"
-msgstr ""
+msgstr "[프로그램을 C++20으로 컴파일하지 않음](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[Another ABI](1)"
-msgstr ""
+msgstr "[Another ABI](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[A library older than the headers](1)"
-msgstr ""
+msgstr "[헤더보다 오래된 라이브러리](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "`ConnectionError`: `the other end closed the connection`, or `TlsError` with an alert, right after connecting"
@@ -1435,407 +1435,407 @@ msgstr "연결한 직후 `ConnectionError`: `the other end closed the connection
 
 #: docs/cpp/troubleshooting.md
 msgid "[The files cannot be read](1)"
-msgstr ""
+msgstr "[파일을 읽을 수 없음](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "`TimeoutError` in the first request, or `HttpError` with `404 Not Found`"
-msgstr ""
+msgstr "첫 요청에서 `TimeoutError`, 또는 `404 Not Found`인 `HttpError`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The port or the path is another](1)"
-msgstr ""
+msgstr "[포트나 경로가 다름](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[Not of the version of the connection](1)"
-msgstr ""
+msgstr "[연결의 버전에 없는 것](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The server refuses](1); decide [by its reason](2)"
-msgstr ""
+msgstr "[서버가 거부함](1). [그 사유](2)로 판단하세요"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The library does not read the answer](1), [the answer is about another object](2), [a server that is not as the standard](3)"
-msgstr ""
+msgstr "[라이브러리가 응답을 읽지 못함](1), [응답이 다른 객체에 관한 것임](2), [표준대로가 아닌 서버](3)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[An object that is closed, or moved from](1)"
-msgstr ""
+msgstr "[닫혔거나 이동된 객체](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[A function of yours uses what called it](1)"
-msgstr ""
+msgstr "[작성한 함수가 자신을 호출한 것을 사용함](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[A batch sent twice, or the wrong way](1)"
-msgstr ""
+msgstr "[두 번 보냈거나 잘못된 방법으로 보낸 배치](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "Nothing is thrown where the request is made"
-msgstr ""
+msgstr "요청하는 곳에서 아무것도 던지지 않음"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The error of an asynchronous request](1)"
-msgstr ""
+msgstr "[비동기 요청의 오류](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "`std::bad_optional_access`, or an exception that `catch (const kmipkit::Error&)` does not catch"
-msgstr ""
+msgstr "`std::bad_optional_access`, 또는 `catch (const kmipkit::Error&)`가 잡지 못하는 예외"
 
 #: docs/cpp/troubleshooting.md
 msgid "[An exception that is not a kmipkit::Error](1)"
-msgstr ""
+msgstr "[kmipkit::Error가 아닌 예외](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "A call that does not return"
-msgstr ""
+msgstr "반환하지 않는 호출"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake does not find the C library"
-msgstr ""
+msgstr "CMake가 C 라이브러리를 찾지 못함"
 
 #: docs/cpp/troubleshooting.md
 msgid "The binding is built against the C library, `kmipkit_c`, and CMake looks for it in the repository and then in the system. One of three:"
-msgstr ""
+msgstr "바인딩은 C 라이브러리 `kmipkit_c`를 상대로 빌드하며, CMake는 이를 저장소에서, 그다음 시스템에서 찾습니다. 다음 셋 중 하나입니다:"
 
 #: docs/cpp/troubleshooting.md
 msgid "with the archive of a release of the C library, pass `-DKMIPKIT_C_INCLUDE_DIR=<archive>/include` and `-DKMIPKIT_C_LIBRARY=<archive>/lib/libkmipkit_c.so` ([from a release archive](1));"
-msgstr ""
+msgstr "C 라이브러리의 릴리스 아카이브가 있으면 `-DKMIPKIT_C_INCLUDE_DIR=<archive>/include`와 `-DKMIPKIT_C_LIBRARY=<archive>/lib/libkmipkit_c.so`를 넘기세요([릴리스 아카이브에서](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` downloads that archive ([how](1));"
-msgstr ""
+msgstr "1.1.0부터 `-DKMIPKIT_CPP_FETCH_C=ON`이 그 아카이브를 내려받습니다([방법](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "inside the repository, build it first: `cargo build -p kmipkit-ffi` ([from a clone](1))."
-msgstr ""
+msgstr "저장소 안에서는 먼저 빌드하세요: `cargo build -p kmipkit-ffi`([복제본에서](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "`Could not find kmipkit.h` is the same for its header, and `-DKMIPKIT_C_INCLUDE_DIR`."
-msgstr ""
+msgstr "`Could not find kmipkit.h`는 그 헤더에 대한 같은 문제이며 `-DKMIPKIT_C_INCLUDE_DIR`로 해결합니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "Downloading the C library fails"
-msgstr ""
+msgstr "C 라이브러리 내려받기가 실패함"
 
 #: docs/cpp/troubleshooting.md
 msgid "With `KMIPKIT_CPP_FETCH_C`, CMake stops when it configures and says why:"
-msgstr ""
+msgstr "`KMIPKIT_CPP_FETCH_C`가 있으면 CMake는 구성할 때 멈추고 이유를 말합니다:"
 
 #: docs/cpp/troubleshooting.md
 msgid "The message has"
-msgstr ""
+msgstr "메시지에 있는 것"
 
 #: docs/cpp/troubleshooting.md
 msgid "GitHub cannot be reached, or the release does not exist. Behind a proxy, CMake reads `https_proxy`."
-msgstr ""
+msgstr "GitHub에 접근할 수 없거나 릴리스가 없습니다. 프록시 뒤에서 CMake는 `https_proxy`를 읽습니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "The archive is not the one that the checksums of the release list: a proxy that rewrites downloads, or a damaged file. Nothing is unpacked."
-msgstr ""
+msgstr "아카이브가 릴리스의 체크섬이 나열하는 것이 아닙니다: 내려받는 것을 고쳐 쓰는 프록시, 또는 손상된 파일. 아무것도 풀지 않습니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "The archive is not one of a release. Nothing is unpacked."
-msgstr ""
+msgstr "아카이브가 릴리스의 것이 아닙니다. 아무것도 풀지 않습니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "No archive is released for this system: [build the C library](1)."
-msgstr ""
+msgstr "이 시스템용으로 릴리스된 아카이브가 없습니다: [C 라이브러리를 빌드하세요](1)."
 
 #: docs/cpp/troubleshooting.md
 msgid "Or download and check the archive yourself ([from a release archive](1))."
-msgstr ""
+msgstr "또는 직접 아카이브를 내려받아 확인하세요([릴리스 아카이브에서](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake does not find the binding"
-msgstr ""
+msgstr "CMake가 바인딩을 찾지 못함"
 
 #: docs/cpp/troubleshooting.md
 msgid "`find_package(kmipkit-cpp CONFIG REQUIRED)` fails with `Could not find a package configuration file provided by \"kmipkit-cpp\"` when the binding was installed to a prefix that CMake does not look in: pass `-DCMAKE_PREFIX_PATH=<prefix>` ([using it in your project](1))."
-msgstr ""
+msgstr "CMake가 찾지 않는 접두사에 바인딩을 설치했으면 `find_package(kmipkit-cpp CONFIG REQUIRED)`가 `Could not find a package configuration file provided by \"kmipkit-cpp\"`로 실패합니다. `-DCMAKE_PREFIX_PATH=<prefix>`를 넘기세요([프로젝트에서 사용하기](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "The program is not compiled as C++20"
-msgstr ""
+msgstr "프로그램을 C++20으로 컴파일하지 않음"
 
 #: docs/cpp/troubleshooting.md
 msgid "The headers need C++20: they use `std::span` and `std::stop_token`. A target that links `kmipkit::cpp` with CMake is compiled as C++20 without asking. With `pkg-config`, or a compiler called by hand, say it: `-std=c++20` (`/std:c++20` with MSVC). A compiler whose standard library lacks them is too old ([which are tested](1))."
-msgstr ""
+msgstr "헤더에는 C++20이 필요합니다. `std::span`과 `std::stop_token`을 사용하기 때문입니다. CMake로 `kmipkit::cpp`를 링크하는 대상은 요청하지 않아도 C++20으로 컴파일됩니다. `pkg-config`를 쓰거나 컴파일러를 직접 호출하면 지정하세요: `-std=c++20`(MSVC에서는 `/std:c++20`). 표준 라이브러리에 이들이 없는 컴파일러는 너무 오래된 것입니다([테스트하는 것](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "Starting"
-msgstr ""
+msgstr "시작하기"
 
 #: docs/cpp/troubleshooting.md
 msgid "`kmipkit::cpp` is inside the program, and `kmipkit_c` is a shared library that the system looks for when the program starts:"
-msgstr ""
+msgstr "`kmipkit::cpp`는 프로그램 안에 있고, `kmipkit_c`는 프로그램이 시작할 때 시스템이 찾는 공유 라이브러리입니다:"
 
 #: docs/cpp/troubleshooting.md
 msgid "Install the library in a folder of the system and run `ldconfig`, link with `-Wl,-rpath,<folder>`, or set `LD_LIBRARY_PATH`."
-msgstr ""
+msgstr "시스템의 폴더에 라이브러리를 설치하고 `ldconfig`를 실행하거나, `-Wl,-rpath,<folder>`로 링크하거나, `LD_LIBRARY_PATH`를 설정하세요."
 
 #: docs/cpp/troubleshooting.md
 msgid "Link with `-Wl,-rpath,<folder>`, or set `DYLD_LIBRARY_PATH`."
-msgstr ""
+msgstr "`-Wl,-rpath,<folder>`로 링크하거나 `DYLD_LIBRARY_PATH`를 설정하세요."
 
 #: docs/cpp/troubleshooting.md
 msgid "The program ends with `0xc0000135`"
-msgstr ""
+msgstr "프로그램이 `0xc0000135`로 끝남"
 
 #: docs/cpp/troubleshooting.md
 msgid "Put `kmipkit_c.dll`, and the DLLs of OpenSSL if it uses them, next to the program or in `PATH`."
-msgstr ""
+msgstr "`kmipkit_c.dll`을, 사용하면 OpenSSL의 DLL도, 프로그램 옆이나 `PATH`에 두세요."
 
 #: docs/cpp/troubleshooting.md
 msgid "[The C page](1) has more."
-msgstr ""
+msgstr "더 자세한 것은 [C 페이지](1)에 있습니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "Another ABI"
-msgstr ""
+msgstr "다른 ABI"
 
 #: docs/cpp/troubleshooting.md
 msgid "`LibraryError` with `kmipkit_c ABI version mismatch: expected 2, loaded 1`, when the program connects, opens a pool, sets the logger or runs the probe: the `kmipkit_c` it found is of another ABI than the one the binding was built for (`kmipkit::kExpectedAbiVersion`). Install the `kmipkit_c` of that ABI, or build the binding and the program again with the headers of the library in use ([C ABI compatibility](1))."
-msgstr ""
+msgstr "프로그램이 연결하거나, 풀을 열거나, 로거를 설정하거나, 프로브를 실행할 때 `kmipkit_c ABI version mismatch: expected 2, loaded 1`인 `LibraryError`: 찾은 `kmipkit_c`의 ABI가 바인딩을 빌드한 대상(`kmipkit::kExpectedAbiVersion`)과 다릅니다. 그 ABI의 `kmipkit_c`를 설치하거나, 사용 중인 라이브러리의 헤더로 바인딩과 프로그램을 다시 빌드하세요([C ABI 호환성](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "A library older than the headers"
-msgstr ""
+msgstr "헤더보다 오래된 라이브러리"
 
 #: docs/cpp/troubleshooting.md
 msgid "The binding needs the `kmipkit_c` it was built with, or a newer one of the same ABI. With an older one the system may not start the program, because a function is missing, or a call throws `InvalidArgumentError` with `the structure sets a field this library does not know`: an option that the library does not have. The message says its version."
-msgstr ""
+msgstr "바인딩에는 빌드할 때 쓴 `kmipkit_c`나 ABI가 같은 더 새로운 것이 필요합니다. 더 오래된 것이면 함수가 없어 시스템이 프로그램을 시작하지 못하거나, 호출이 `the structure sets a field this library does not know`인 `InvalidArgumentError`를 던질 수 있습니다. 라이브러리에 없는 옵션입니다. 메시지가 그 버전을 말합니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "Use the library of the release of the binding, or a newer one. `kmipkit::library_version()` says which one the program runs with."
-msgstr ""
+msgstr "바인딩의 릴리스에 있는 라이브러리나 더 새로운 것을 사용하세요. 프로그램이 어느 것을 사용하는지는 `kmipkit::library_version()`이 말합니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "`LibraryError` with `kmipkit_c was built without asynchronous pool support (KMIP_NO_ASYNC)`, or `without probe support (KMIP_NO_PROBE)`: the binding was compiled for a `kmipkit_c` [built without them](1). `kmipkit::has_async()` and `kmipkit::has_probe()` say it before. The releases have both."
-msgstr ""
+msgstr "`kmipkit_c was built without asynchronous pool support (KMIP_NO_ASYNC)`나 `without probe support (KMIP_NO_PROBE)`인 `LibraryError`: 바인딩을 [이들 없이 빌드한](1) `kmipkit_c`를 대상으로 컴파일했습니다. `kmipkit::has_async()`와 `kmipkit::has_probe()`가 미리 말해 줍니다. 릴리스에는 둘 다 있습니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "Connecting, and the requests"
-msgstr ""
+msgstr "연결과 요청"
 
 #: docs/cpp/troubleshooting.md
 msgid "Go by the table at the top to the entry of the C page."
-msgstr ""
+msgstr "맨 위의 표에서 C 페이지의 항목으로 가세요."
 
 #: docs/cpp/troubleshooting.md
 msgid "Reading the C page"
-msgstr ""
+msgstr "C 페이지 읽기"
 
 #: docs/cpp/troubleshooting.md
 msgid "The C page says"
-msgstr ""
+msgstr "C 페이지가 말하는 것"
 
 #: docs/cpp/troubleshooting.md
 msgid "In C++"
-msgstr ""
+msgstr "C++에서"
 
 #: docs/cpp/troubleshooting.md
 msgid "The class of the exception, `TlsError`, `ServerError`..., or its `kind()`, `ErrorKind::Tls` ([all of them](1))"
-msgstr ""
+msgstr "예외의 클래스인 `TlsError`, `ServerError`..., 또는 그 `kind()`인 `ErrorKind::Tls`([모두](1))"
 
 #: docs/cpp/troubleshooting.md
 msgid "A field of `kmip_options`, such as `ca_file` or `server_name`"
-msgstr ""
+msgstr "`ca_file`이나 `server_name` 같은 `kmip_options`의 필드"
 
 #: docs/cpp/troubleshooting.md
 msgid "The field of the same name of `ClientOptions` ([settings](1))"
-msgstr ""
+msgstr "`ClientOptions`에 있는 같은 이름의 필드([설정](1))"
 
 #: docs/cpp/troubleshooting.md
 msgid "`Client::connect`, and the method of each operation"
-msgstr ""
+msgstr "`Client::connect`와 작업마다의 메서드"
 
 #: docs/cpp/troubleshooting.md
 msgid "The hints already have the names of C++."
-msgstr ""
+msgstr "힌트에는 이미 C++의 이름이 있습니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "A server that is not as the standard"
-msgstr ""
+msgstr "표준대로가 아닌 서버"
 
 #: docs/cpp/troubleshooting.md
 msgid "A request that the server refuses or does not understand, or an answer that the library does not read (`InvalidResponseError`), with a product that writes some part of KMIP in its own way. `client.detect_profile()` says whether the library has a [profile](1) of the product, and `opts.with_profile(kmipkit::Profile::find(product, version))` connects with it. For a product it does not have, [the probe](2) measures the server and writes its profile."
-msgstr ""
+msgstr "KMIP의 일부를 자체 방식으로 쓰는 제품에서, 서버가 거부하거나 이해하지 못하는 요청, 또는 라이브러리가 읽지 못하는 응답(`InvalidResponseError`)입니다. `client.detect_profile()`은 라이브러리에 그 제품의 [프로필](1)이 있는지 말하고, `opts.with_profile(kmipkit::Profile::find(product, version))`은 그 프로필로 연결합니다. 라이브러리에 없는 제품이면 [프로브](2)가 서버를 측정하고 프로필을 씁니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "What is of C++"
-msgstr ""
+msgstr "C++에 속한 것"
 
 #: docs/cpp/troubleshooting.md
 msgid "An object that is closed, or moved from"
-msgstr ""
+msgstr "닫혔거나 이동된 객체"
 
 #: docs/cpp/troubleshooting.md
 msgid "`ClosedError`, of kind `InvalidArgument`, with `Client is closed` (or `Pool`, `AsyncPool`, `Connection`): the object was closed with `close()`, or moved to another with `std::move`, and then used. A `Client` that a `Pool` lent is closed too when its pool is. `is_open()` says it without throwing ([what is safe](1))."
-msgstr ""
+msgstr "`Client is closed`(또는 `Pool`, `AsyncPool`, `Connection`)인, 종류가 `InvalidArgument`인 `ClosedError`: 객체를 `close()`로 닫았거나 `std::move`로 다른 것으로 이동한 뒤에 사용했습니다. `Pool`이 빌려준 `Client`도 풀을 닫으면 닫힙니다. `is_open()`은 예외를 던지지 않고 이를 말합니다([안전한 것](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "A function of yours uses what called it"
-msgstr ""
+msgstr "작성한 함수가 자신을 호출한 것을 사용함"
 
 #: docs/cpp/troubleshooting.md
 msgid "`LibraryError` of kind `InvalidArgument`, with `Client is in a call on this thread: a function the library calls (trace, request hook, transport, handler, stream, logger) cannot use or close what it runs under`. The trace, the request hook, a transport or a handler runs inside a call of its client or connection, and asked the same one for something: it would wait for itself. Give the function another client, or have it leave the work for after the call ([what each may do](1))."
-msgstr ""
+msgstr "`Client is in a call on this thread: a function the library calls (trace, request hook, transport, handler, stream, logger) cannot use or close what it runs under`인, 종류가 `InvalidArgument`인 `LibraryError`. 트레이스, 요청 훅, 전송 계층, 핸들러는 그 클라이언트나 연결의 호출 안에서 실행되는데, 같은 것에 무언가를 요청했습니다. 자신을 기다리게 됩니다. 함수에 다른 클라이언트를 주거나, 작업을 호출 뒤로 미루게 하세요([각각 할 수 있는 것](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "A batch sent twice, or the wrong way"
-msgstr ""
+msgstr "두 번 보냈거나 잘못된 방법으로 보낸 배치"
 
 #: docs/cpp/troubleshooting.md
 msgid "A `Batch` is sent once: make another."
-msgstr ""
+msgstr "`Batch`는 한 번 보냅니다. 다른 것을 만드세요."
 
 #: docs/cpp/troubleshooting.md
 msgid "A batch made by an `AsyncPool` is sent with `send_async()`."
-msgstr ""
+msgstr "`AsyncPool`이 만든 배치는 `send_async()`로 보냅니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "A batch made by a `Client` is sent with `send()`."
-msgstr ""
+msgstr "`Client`가 만든 배치는 `send()`로 보냅니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "The receipt given to `results.get` is of another batch."
-msgstr ""
+msgstr "`results.get`에 준 접수 번호가 다른 배치의 것입니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "[Batches](1) has how each is sent."
-msgstr ""
+msgstr "각각 보내는 방법은 [배치](1)에 있습니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "The error of an asynchronous request"
-msgstr ""
+msgstr "비동기 요청의 오류"
 
 #: docs/cpp/troubleshooting.md
 msgid "A method of an `AsyncPool` returns a `std::future` and throws nothing for what goes wrong with the request: its error is thrown by the `get()` of the future ([from an `AsyncPool`](1)). A future that nobody asks hides its error."
-msgstr ""
+msgstr "`AsyncPool`의 메서드는 `std::future`를 반환하며, 요청에서 잘못된 것에 대해 아무것도 던지지 않습니다. 오류는 future의 `get()`이 던집니다([`AsyncPool`에서](1)). 아무도 묻지 않는 future는 오류를 숨깁니다."
 
 #: docs/cpp/troubleshooting.md
 msgid "An exception that is not a kmipkit::Error"
-msgstr ""
+msgstr "kmipkit::Error가 아닌 예외"
 
 #: docs/cpp/troubleshooting.md
 msgid "Where it comes from"
-msgstr ""
+msgstr "어디에서 오는지"
 
 #: docs/cpp/troubleshooting.md
 msgid "`.value()` of a field that the answer did not have. What an answer may leave out is a `std::optional`: look before, or catch it."
-msgstr ""
+msgstr "응답에 없던 필드의 `.value()`. 응답이 생략할 수 있는 것은 `std::optional`입니다. 먼저 확인하거나 예외를 잡으세요."
 
 #: docs/cpp/troubleshooting.md
 msgid "The package of crypto-agility. It derives from `std::runtime_error`, not from `kmipkit::Error` ([its guide](1))."
-msgstr ""
+msgstr "암호 민첩성 패키지. `kmipkit::Error`가 아니라 `std::runtime_error`를 상속합니다([가이드](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "What a stream threw"
-msgstr ""
+msgstr "스트림이 던진 것"
 
 #: docs/cpp/troubleshooting.md
 msgid "`Envelope::seal_stream` and `open_stream` throw what their streams throw ([streams](1))."
-msgstr ""
+msgstr "`Envelope::seal_stream`과 `open_stream`은 스트림이 던진 것을 던집니다([스트림](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "Seeing what happens"
-msgstr ""
+msgstr "무슨 일이 일어나는지 보기"
 
 #: docs/cpp/troubleshooting.md
 msgid "To see"
-msgstr ""
+msgstr "보려는 것"
 
 #: docs/cpp/troubleshooting.md
 msgid "The message a request would send, without sending it"
-msgstr ""
+msgstr "보내지 않고, 요청이 보낼 메시지"
 
 #: docs/cpp/troubleshooting.md
 msgid "`client.preview_request(req)`, or `.preview()` of a shortcut ([checking and previewing](1))"
-msgstr ""
+msgstr "`client.preview_request(req)`, 또는 단축 호출의 `.preview()`([확인과 미리 보기](1))"
 
 #: docs/cpp/troubleshooting.md
 msgid "Every message sent and received, secrets hidden"
-msgstr ""
+msgstr "시크릿을 숨긴, 보내고 받은 모든 메시지"
 
 #: docs/cpp/troubleshooting.md
 msgid "`ClientOptions::trace` ([tracing](1))"
-msgstr ""
+msgstr "`ClientOptions::trace`([추적](1))"
 
 #: docs/cpp/troubleshooting.md
 msgid "What the library does, line by line"
-msgstr ""
+msgstr "한 줄씩, 라이브러리가 하는 일"
 
 #: docs/cpp/troubleshooting.md
 msgid "`KMIPKIT_LOG=debug`, or `kmipkit::set_logger` ([the logs](1))"
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`, 또는 `kmipkit::set_logger`([로그](1))"
 
 #: docs/cpp/troubleshooting.md
 msgid "The bytes of an answer the library could not read"
-msgstr ""
+msgstr "라이브러리가 읽을 수 없었던 응답의 바이트"
 
 #: docs/cpp/troubleshooting.md
 msgid "`opts.keep_unread_answer` ([keeping them](1))"
-msgstr ""
+msgstr "`opts.keep_unread_answer`([보관하기](1))"
 
 #: docs/cpp/troubleshooting.md
 msgid "Open an issue with [what the C page asks for](1). In C++ the versions are `kmipkit::kBindingVersion`, `kmipkit::library_version()`, `kmipkit::abi_version()` and `kmipkit::openssl_version()` (from 1.1.0 on)."
-msgstr ""
+msgstr "[C 페이지가 요청하는 것](1)과 함께 이슈를 여세요. C++에서 버전은 `kmipkit::kBindingVersion`, `kmipkit::library_version()`, `kmipkit::abi_version()`, `kmipkit::openssl_version()`(1.1.0부터)입니다."
 
 #: docs/cpp/settings.md
 msgid "Part of the [C++ guide](1). For what each option means across every language and when to change it, see [configuration.md](2)."
-msgstr ""
+msgstr "[C++ 가이드](1)의 일부입니다. 모든 언어에서 옵션마다 무엇을 뜻하고 언제 바꾸는지는 [configuration.md](2)를 참고하세요."
 
 #: docs/cpp/settings.md
 msgid "Given to `Client::connect`, `Pool::open` and `AsyncPool::open`. Only `host` is required. With the host and the certificates set, a program gets: port 5696, TTLV straight over TLS 1.2 or later, the KMIP version the server prefers of those both speak, a connection that stays open and is opened again when lost, a 30-second timeout, and one retry of the requests that only read."
-msgstr ""
+msgstr "`Client::connect`, `Pool::open`, `AsyncPool::open`에 줍니다. `host`만 필수입니다. 호스트와 인증서를 설정한 프로그램이 얻는 것: 포트 5696, 바로 TLS 1.2 이상으로 하는 TTLV, 둘 다 쓰는 KMIP 버전 중 서버가 선호하는 것, 열려 있으며 끊기면 다시 여는 연결, 30초의 타임아웃, 읽기만 하는 요청의 재시도 한 번."
 
 #: docs/cpp/settings.md
 msgid "A field that is an empty `std::optional`, or a list with nothing in it, is \"not set\": the default of the table holds. So is a 0 in `max_message_size` and `max_depth`. A 0 in `port` is refused (`InvalidArgumentError`). In the others, the table says what 0 does."
-msgstr ""
+msgstr "빈 `std::optional`인 필드나 아무것도 없는 목록은 \"설정하지 않음\"이며 표의 기본값이 적용됩니다. `max_message_size`와 `max_depth`의 0도 그렇습니다. `port`의 0은 거부합니다(`InvalidArgumentError`). 나머지에서 0이 무엇을 하는지는 표가 말합니다."
 
 #: docs/cpp/settings.md
 msgid "A name, an IPv4 address or an IPv6 address without brackets, never with a port (`ConfigurationError` otherwise)."
-msgstr ""
+msgstr "이름, IPv4 주소, 대괄호 없는 IPv6 주소. 포트를 절대 넣지 마세요(넣으면 `ConfigurationError`)."
 
 #: docs/cpp/settings.md
 msgid "The port of KMIP over TLS; a server's HTTPS port may be another. Zero is refused."
-msgstr ""
+msgstr "TLS로 하는 KMIP의 포트. 서버의 HTTPS 포트는 다를 수 있습니다. 0은 거부합니다."
 
 #: docs/cpp/settings.md
 msgid "The authorities that may have signed the server's certificate, in PEM. Several go in one PEM, one after another."
-msgstr ""
+msgstr "서버의 인증서에 서명했을 수 있는 인증 기관. PEM으로. 여러 개이면 PEM 하나에 차례로 넣습니다."
 
 #: docs/cpp/settings.md
 msgid "More files of authorities: those of all of them are trusted. From 1.5.0 on."
-msgstr ""
+msgstr "인증 기관의 파일 더. 모든 파일의 인증 기관을 신뢰합니다. 1.5.0부터."
 
 #: docs/cpp/settings.md
 msgid "The client's certificate and its private key, as PEM files. The two go together."
-msgstr ""
+msgstr "PEM 파일로 된 클라이언트의 인증서와 그 개인 키. 둘은 함께 지정합니다."
 
 #: docs/cpp/settings.md
 msgid "none: an encrypted PEM key is a `ConfigurationError`"
-msgstr ""
+msgstr "없음: 암호화된 PEM 키는 `ConfigurationError`"
 
 #: docs/cpp/settings.md
 msgid "The passphrase of the private key. Nothing asks for it on the terminal."
-msgstr ""
+msgstr "개인 키의 패스프레이즈. 터미널에서 묻는 것은 없습니다."
 
 #: docs/cpp/settings.md
 msgid "The certificate and key as a PKCS#12 archive, and its password."
-msgstr ""
+msgstr "PKCS#12 아카이브로 된 인증서와 키, 그리고 비밀번호."
 
 #: docs/cpp/settings.md
 msgid "The name the server's certificate must have, when it is not the host."
-msgstr ""
+msgstr "호스트가 아닐 때, 서버의 인증서에 있어야 하는 이름."
 
 #: docs/cpp/settings.md
 msgid "Do not verify the server's certificate. For a test with throwaway certificates only."
-msgstr ""
+msgstr "서버의 인증서를 검증하지 않습니다. 한 번 쓰고 버리는 인증서로 하는 테스트에만 사용하세요."
 
 #: docs/cpp/settings.md
 msgid "TLS 1.2 / the newest OpenSSL has"
-msgstr ""
+msgstr "TLS 1.2 / OpenSSL에 있는 최신 버전"
 
 #: docs/cpp/settings.md
 msgid "`TlsVersion::Tls1_2` or `Tls1_3`."
@@ -1843,7 +1843,7 @@ msgstr "`TlsVersion::Tls1_2` 또는 `Tls1_3`."
 
 #: docs/cpp/settings.md
 msgid "The cipher suites of TLS 1.2 and of TLS 1.3, in OpenSSL's syntax."
-msgstr ""
+msgstr "OpenSSL 문법으로 된, TLS 1.2와 TLS 1.3의 암호 스위트."
 
 #: docs/cpp/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](1))."
@@ -1851,11 +1851,11 @@ msgstr "OpenSSL의 형식으로 쓴, 제안할 키 교환 그룹(`\"X25519MLKEM7
 
 #: docs/cpp/settings.md
 msgid "none: nothing is checked"
-msgstr ""
+msgstr "없음: 아무것도 확인하지 않음"
 
 #: docs/cpp/settings.md
 msgid "Send each message as an HTTPS `POST` request to that path, instead of straight over TLS. A path turns `https` on by itself."
-msgstr ""
+msgstr "바로 TLS로 보내는 대신 메시지마다 그 경로로 가는 HTTPS `POST` 요청으로 보냅니다. 경로를 주는 것만으로 `https`가 켜집니다."
 
 #: docs/cpp/settings.md
 msgid "`Ttlv`, `Json` or `Xml`."
@@ -1863,47 +1863,47 @@ msgstr "`Ttlv`, `Json` 또는 `Xml`."
 
 #: docs/cpp/settings.md
 msgid "The KMIP versions accepted; the server's preference decides among them. It is asked also if there is one."
-msgstr ""
+msgstr "받아들이는 KMIP 버전. 그중에서는 서버의 선호가 정합니다. 하나만 있어도 묻습니다."
 
 #: docs/cpp/settings.md
 msgid "The wait for each read and each write, not for a whole call. Negative: no limit. Zero is refused (`InvalidArgumentError`)."
-msgstr ""
+msgstr "호출 전체가 아니라 읽기와 쓰기마다의 대기 시간. 음수: 제한 없음. 0은 거부합니다(`InvalidArgumentError`)."
 
 #: docs/cpp/settings.md
 msgid "as `timeout`"
-msgstr ""
+msgstr "`timeout`과 같음"
 
 #: docs/cpp/settings.md
 msgid "The wait for a whole exchange: writing a request and reading all of its response. Negative: no bound beyond `timeout`."
-msgstr ""
+msgstr "교환 전체, 즉 요청을 쓰고 그 응답을 모두 읽는 데 걸리는 대기 시간. 음수: `timeout` 외에 제한 없음."
 
 #: docs/cpp/settings.md
 msgid "The longest `Pool::get()` waits for a free connection. Negative: for ever. Zero does not wait."
-msgstr ""
+msgstr "`Pool::get()`이 비어 있는 연결을 기다리는 최대 시간. 음수: 영원히. 0은 기다리지 않습니다."
 
 #: docs/cpp/settings.md
 msgid "16 MiB / 64 levels"
-msgstr ""
+msgstr "16 MiB / 64단계"
 
 #: docs/cpp/settings.md
 msgid "The largest and the most deeply nested response read. A depth of more than 128 is taken as 128."
-msgstr ""
+msgstr "읽는 응답의 최대 크기와 최대 중첩. 128보다 큰 깊이는 128로 봅니다."
 
 #: docs/cpp/settings.md
 msgid "no credential"
-msgstr ""
+msgstr "자격 증명 없음"
 
 #: docs/cpp/settings.md
 msgid "From 1.4.0 on. More credentials, of any type, sent with every request: *Credential* structures ([how](1))."
-msgstr ""
+msgstr "1.4.0부터. 모든 요청과 함께 보내는, 아무 종류의 자격 증명 더: *Credential* 구조체([방법](1))."
 
 #: docs/cpp/settings.md
 msgid "none, or the profile's product"
-msgstr ""
+msgstr "없음, 또는 프로필의 제품"
 
 #: docs/cpp/settings.md
 msgid "The products the server is: `Vendor::of(\"cosmian\")`, or with a version, `Vendor::of(\"cosmian\", 5, 30, 0)` ([vendors](1))."
-msgstr ""
+msgstr "서버의 제품: `Vendor::of(\"cosmian\")`, 또는 버전과 함께 `Vendor::of(\"cosmian\", 5, 30, 0)`([벤더](1))."
 
 #: docs/cpp/settings.md
 msgid "Or `PerRequest`: a connection opened and closed for each request."
@@ -1911,107 +1911,107 @@ msgstr "또는 `PerRequest`: 요청마다 열고 닫는 연결."
 
 #: docs/cpp/settings.md
 msgid "once, for the operations that only read"
-msgstr ""
+msgstr "한 번, 읽기만 하는 작업에 대해"
 
 #: docs/cpp/settings.md
 msgid "When a request is sent again after the connection failed ([below](1))."
-msgstr ""
+msgstr "연결이 실패한 뒤 요청을 다시 보내는 경우([아래](1))."
 
 #: docs/cpp/settings.md
 msgid "How connecting is tried again: for a server that is starting. Its `also` means nothing."
-msgstr ""
+msgstr "연결을 다시 시도하는 방법: 시작하고 있는 서버를 위한 것. 그 `also`는 아무 의미가 없습니다."
 
 #: docs/cpp/settings.md
 msgid "empty: nothing"
-msgstr ""
+msgstr "비어 있음: 아무것도 없음"
 
 #: docs/cpp/settings.md
 msgid "A function told every request, response, retry and failure ([diagnostics](1))."
-msgstr ""
+msgstr "모든 요청, 응답, 재시도, 실패를 통지받는 함수([진단](1))."
 
 #: docs/cpp/settings.md
 msgid "The server's profile (`with_profile(Profile)` sets both)."
-msgstr ""
+msgstr "서버의 프로필(`with_profile(Profile)`이 둘 다 설정함)."
 
 #: docs/cpp/settings.md
 msgid "`opts.wipe()` overwrites the secrets of the options with zeros. What is sent again and what is not: [connections.md](1)."
-msgstr ""
+msgstr "`opts.wipe()`는 옵션의 시크릿을 0으로 덮어씁니다. 다시 보내는 것과 보내지 않는 것: [connections.md](1)."
 
 #: docs/cpp/settings.md
 msgid "A file read into memory"
-msgstr ""
+msgstr "메모리로 읽은 파일"
 
 #: docs/cpp/settings.md
 msgid "`ca_pem`, `certificate_pem`, `key_pem` and `pkcs12` are bytes, and those of a file that could not be read are none: empty bytes are refused when connecting (`ConfigurationError`). Give the path (`ca_file`) for an error that names the file."
-msgstr ""
+msgstr "`ca_pem`, `certificate_pem`, `key_pem`, `pkcs12`는 바이트이며, 읽을 수 없었던 파일의 바이트는 없습니다. 빈 바이트는 연결할 때 거부합니다(`ConfigurationError`). 파일을 말하는 오류를 원하면 경로(`ca_file`)를 주세요."
 
 #: docs/cpp/settings.md
 msgid "How many times more, at most. At 0 the other fields mean nothing: one that is given is refused when connecting (`InvalidArgumentError`)."
-msgstr ""
+msgstr "최대 몇 번 더 시도할지. 0이면 다른 필드는 아무 의미가 없습니다. 주었으면 연결할 때 거부합니다(`InvalidArgumentError`)."
 
 #: docs/cpp/settings.md
 msgid "The wait before the first. A negative delay is refused."
-msgstr ""
+msgstr "첫 번째 전의 대기 시간. 음의 지연은 거부합니다."
 
 #: docs/cpp/settings.md
 msgid "By how much the wait is multiplied each time; 1 waits the same every time. Zero is refused."
-msgstr ""
+msgstr "매번 대기 시간에 곱하는 수. 1이면 매번 똑같이 기다립니다. 0은 거부합니다."
 
 #: docs/cpp/settings.md
 msgid "The longest wait. Zero is no wait."
-msgstr ""
+msgstr "가장 긴 대기 시간. 0이면 기다리지 않습니다."
 
 #: docs/cpp/settings.md
 msgid "Operations to repeat besides the ones that only read (`spec::Operation`)."
-msgstr ""
+msgstr "읽기만 하는 것 외에 되풀이할 작업(`spec::Operation`)."
 
 #: docs/cpp/settings.md
 msgid "`RetryPolicy{}` means \"never try again\", which is not the default: the default is an empty `retry`."
-msgstr ""
+msgstr "`RetryPolicy{}`는 \"절대 다시 시도하지 않음\"을 뜻하며 기본값이 아닙니다. 기본값은 빈 `retry`입니다."
 
 #: docs/cpp/settings.md
 msgid "The default is what KMIP says. A server that reads only some of the forms KMIP allows is told so with its [profile](1), or with these settings, which `ClientOptions`, `CallOptions` and `Settings` all have. An empty one leaves it to the next in line: the call, then the options of the connection, then its profile, then the standard ([what each decides](2))."
-msgstr ""
+msgstr "기본값은 KMIP가 정한 것입니다. KMIP가 허용하는 형식 중 일부만 읽는 서버에는 그 [프로필](1)로, 또는 `ClientOptions`, `CallOptions`, `Settings`에 모두 있는 이 설정들로 맞춥니다. 비어 있으면 다음 것에 맡깁니다: 호출, 연결의 옵션, 프로필, 표준의 순서([각각 정하는 것](2))."
 
 #: docs/cpp/settings.md
 msgid "The other value"
-msgstr ""
+msgstr "다른 값"
 
 #: docs/cpp/settings.md
 msgid "`Keep`: they are in `info.unread_attributes` of the response"
-msgstr ""
+msgstr "`Keep`: 응답의 `info.unread_attributes`에 있음"
 
 #: docs/cpp/settings.md
 msgid "`IdentifierCheck::Match`: a response about another object than the request named throws `InvalidResponseError`"
-msgstr ""
+msgstr "`IdentifierCheck::Match`: 요청이 지정한 것과 다른 객체에 관한 응답이면 `InvalidResponseError`를 던짐"
 
 #: docs/cpp/settings.md
 msgid "A number of bytes, at most `UnreadAnswer::kMaxBytes` (1 MiB): the start of an answer that cannot be read is kept in the error ([diagnostics](1)). 0: nothing, to turn it off for one call; a negative one is refused. It can hold secrets: only while diagnosing."
-msgstr ""
+msgstr "최대 `UnreadAnswer::kMaxBytes`(1 MiB)인 바이트 수: 읽을 수 없는 응답의 앞부분을 오류에 보관함([진단](1)). 0: 아무것도 보관하지 않으며, 호출 하나에서 끄는 데 씀. 음수는 거부. 시크릿이 있을 수 있으므로 진단하는 동안에만 사용하세요."
 
 #: docs/cpp/settings.md
 msgid "`negotiation` (`ClientOptions` only)"
-msgstr ""
+msgstr "`negotiation`(`ClientOptions`만)"
 
 #: docs/cpp/settings.md
 msgid "`set_settings` changes them on a connected `Client` or an `AsyncPool` ([changing the pool](1)), and `settings()` reads back what one uses; a `Pool` has nothing to change once made. `opts.with_settings(s)` and `call.with_settings(s)` copy the fields a `Settings` has set, and `s.or_else(fallback)` gives a `Settings` whose empty fields are those of `fallback`."
-msgstr ""
+msgstr "`set_settings`는 연결된 `Client`나 `AsyncPool`에서 이들을 바꾸고([풀 바꾸기](1)), `settings()`는 사용하는 것을 다시 읽습니다. `Pool`에는 만든 뒤에 바꿀 것이 없습니다. `opts.with_settings(s)`와 `call.with_settings(s)`는 `Settings`에 설정된 필드를 복사하고, `s.or_else(fallback)`은 빈 필드가 `fallback`의 것인 `Settings`를 줍니다."
 
 #: docs/cpp/settings.md
 msgid "Per-request overrides passed to `client.send(req, call)`, `client.send_raw(req, call)`, `batch.call_options(call)`, or `.call(call)` on any shortcut:"
-msgstr ""
+msgstr "`client.send(req, call)`, `client.send_raw(req, call)`, `batch.call_options(call)`, 또는 모든 단축 호출의 `.call(call)`에 넘기는 요청별 재정의:"
 
 #: docs/cpp/settings.md
 msgid "`asynchronous` (`std::optional<spec::AsynchronousIndicator>`): whether the server may answer later: `Optional`, `Mandatory` or `Prohibited`."
-msgstr ""
+msgstr "`asynchronous`(`std::optional<spec::AsynchronousIndicator>`): 서버가 나중에 응답해도 되는지: `Optional`, `Mandatory`, `Prohibited`."
 
 #: docs/cpp/settings.md
 msgid "`extensions` (`std::vector<Item>`): vendor extension items appended to the payload. A batch refuses them (`InvalidArgumentError`): `Batch::extensions` gives them to one request."
-msgstr ""
+msgstr "`extensions`(`std::vector<Item>`): 페이로드에 덧붙이는 벤더 확장 항목. 배치는 이를 거부하며(`InvalidArgumentError`), `Batch::extensions`가 요청 하나에 이를 줍니다."
 
 #: docs/cpp/settings.md
 msgid "`values_as_given` (`bool`): send enumeration values and masks as given, without checking that the KMIP version of the connection has them. In a batch, from 1.5.0 on, it is for every request."
-msgstr ""
+msgstr "`values_as_given`(`bool`): 연결의 KMIP 버전에 있는지 확인하지 않고 열거형 값과 마스크를 받은 그대로 보냅니다. 배치에서는 1.5.0부터 모든 요청에 적용됩니다."
 
 #: docs/cpp/settings.md
 msgid "`exchange_timeout` (`std::optional<std::chrono::milliseconds>`): the longest the exchange of this call may take, instead of the connection's; negative: no limit; zero is refused. `Client::over` refuses it, unless its transport has `limit_next_exchange`; `AsyncPool::over` does limit it."
@@ -2311,7 +2311,7 @@ msgstr ""
 
 #: docs/cpp/concurrency.md
 msgid "Part of the [C++ guide](1). Complete examples: [`pool.cpp`](2) and [`async_pool.cpp`](3)."
-msgstr ""
+msgstr "[C++ 가이드](1)의 일부입니다. 완전한 예제: [`pool.cpp`](2)와 [`async_pool.cpp`](3)."
 
 #: docs/cpp/concurrency.md
 msgid "A single `kmipkit::Client` owns one network connection and serializes calls through an internal mutex. For concurrent throughput across multiple threads, use `Pool` or `AsyncPool`."

@@ -1763,7 +1763,7 @@ msgstr "**둘에는 `Tag`가 있습니다.** 항목이 두 태그 중 하나를 
 
 #: docs/go/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `Options.Credentials` or `Client.AddCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OTPCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**요청 헤더의 자격 증명**은 `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword`, 또는 KMIP 3.0에서만 `CredentialPassword`와 `CredentialCertificate`입니다. 그 항목은 `Options.Credentials`나 `Client.AddCredential`에 넣습니다. KMIP 3.0이 객체로 저장하는 자격 증명은 `PasswordCredential`, `DeviceCredential`, `OTPCredential`, `HashedPasswordCredential`입니다."
 
 #: docs/go/requests.md
 msgid "***Name* is `ObjectName`**, since `Name` is the function above."

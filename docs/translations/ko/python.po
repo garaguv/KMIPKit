@@ -1495,7 +1495,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `Options.credentials` or `client.add_credential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**요청 헤더의 자격 증명**은 `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword`, 또는 KMIP 3.0에서만 `CredentialPassword`와 `CredentialCertificate`입니다. 그 항목은 `Options.credentials`나 `client.add_credential`에 넣습니다. KMIP 3.0이 객체로 저장하는 자격 증명은 `PasswordCredential`, `DeviceCredential`, `OtpCredential`, `HashedPasswordCredential`입니다."
 
 #: docs/python/requests.md
 msgid "**Secrets are not shown**: the `repr` leaves out the material of a key and the passwords ([secrets](1))."
@@ -1751,7 +1751,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `InvalidRequest`, and nothing is sent. `AsyncPool.send_operation` does it without waiting, and `Batch.add_operation` in a batch, whose answer `BatchResults.get` gives."
-msgstr ""
+msgstr "필드는 받은 그대로 보냅니다. 라이브러리는 어느 것도 확인하지 않으며, 잘못된 것은 서버가 말합니다. 나머지는 그 작업 자체의 요청에서와 같습니다: 자격 증명, 요청 훅, 다시 보내는지, 그리고 응답이 페이로드가 지정한 객체에 관한 것인지. 연결의 KMIP 버전에 없는 작업과 어떤 작업의 것도 아닌 번호는 `InvalidRequest`이며, 아무것도 보내지 않습니다. `AsyncPool.send_operation`은 기다리지 않고 이를 하고, 배치에서는 `Batch.add_operation`이 하며 그 응답은 `BatchResults.get`이 줍니다."
 
 #: docs/python/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.exchange_timeout_ms` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.exchange` does it without waiting."

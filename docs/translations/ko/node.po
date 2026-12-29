@@ -1359,7 +1359,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `types.keyInformation` is an *Encryption Key Information* or, with `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `types.rngParameters` is *RNG Parameters* or, with `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. Absent is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr ""
+msgstr "**그중 둘에는 `tag`가 있습니다.** 그 항목이 둘 중 하나일 수 있기 때문입니다. `types.keyInformation`은 *Encryption Key Information*이거나, `Tag.MAC_SIGNATURE_KEY_INFORMATION`이면 *MAC/Signature Key Information*입니다. `types.rngParameters`는 *RNG Parameters*이거나, `Tag.RANDOM_NUMBER_GENERATOR`이면 *Random Number Generator*입니다. 없으면 첫 번째입니다. 항목을 읽으면 이것이 채워지므로 읽은 것은 같은 태그로 씁니다. 다른 구조체 안에서는 필드가 이를 정합니다."
 
 #: docs/node/requests.md
 msgid "**A credential for a request's header** is `types.credentialDevice`, `credentialAttestation`, `credentialOneTimePassword`, `credentialHashedPassword`, `credentialTicket`, `credentialUsernameAndPassword` or, in KMIP 3.0 only, `credentialPassword` and `credentialCertificate`: its item goes in `credentials` of the options or `client.addCredential`. The credentials KMIP 3.0 stores as objects are `types.passwordCredential`, `deviceCredential`, `otpCredential` and `hashedPasswordCredential`."
