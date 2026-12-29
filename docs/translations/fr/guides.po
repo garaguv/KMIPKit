@@ -7231,815 +7231,815 @@ msgstr "La [crypto-agilité](1) écrit sa marque dans un autre *Application Spec
 
 #: docs/tape.md
 msgid "What the KMS has to do"
-msgstr ""
+msgstr "Ce que le KMS doit faire"
 
 #: docs/tape.md
 msgid "Keep the two attributes, and find a key by its *Application Specific Information*. The servers that the project has measured do both ([interop](1)). These functions have been tried with the test server of the repository and, the example of Rust, with Cosmian KMS 5.31.0: it keeps the two attributes and finds the key by the second."
-msgstr ""
+msgstr "Garder les deux attributs, et trouver une clé par son *Application Specific Information*. Les serveurs que le projet a mesurés font les deux ([interop](1)). Ces fonctions ont été essayées avec le serveur de test du dépôt et, l'exemple de Rust, avec Cosmian KMS 5.31.0 : il garde les deux attributs et trouve la clé par le second."
 
 #: docs/tape.md
 msgid "The profile"
-msgstr ""
+msgstr "Le profil"
 
 #: docs/tape.md
 msgid "A program that gives the key of each tape these attributes, and connects with the [TLS settings of the profiles](1), does what the profile asks of a client. [The client profiles](2) says which tests show it."
-msgstr ""
+msgstr "Un programme qui donne ces attributs à la clé de chaque bande, et se connecte avec les [paramètres TLS des profils](1), fait ce que le profil demande à un client. [Les profils de client](2) disent quels tests le montrent."
 
 #: docs/transfer.md
 msgid "Moving the keys of a KMIP server to another"
-msgstr ""
+msgstr "Déplacer les clés d'un serveur KMIP vers un autre"
 
 #: docs/transfer.md
 msgid "From 1.3.0 on. For a change of vendor, a consolidation of two servers or a copy for disaster recovery: every key, secret, certificate and other object of one server (the *source*) is made in another (the *target*), with its attributes, its state and its links. The end is a report and the table of old and new identifiers that your applications need."
-msgstr ""
+msgstr "À partir de la 1.3.0. Pour un changement de fournisseur, le regroupement de deux serveurs ou une copie de reprise après sinistre : chaque clé, secret, certificat et autre objet d'un serveur (la *source*) est créé dans un autre (la *cible*), avec ses attributs, son état et ses liens. À la fin, il y a un rapport et le tableau des anciens et des nouveaux identifiants dont vos applications ont besoin."
 
 #: docs/transfer.md
 msgid "The same in a program: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "La même chose dans un programme : [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: docs/transfer.md
 msgid "**Of the real servers, it has been run on Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 only, and never from one to the other**: between two connections to each, and between each and the test server of the project ([what each server does](1)). Begin with a rehearsal, then move two or three keys that protect nothing (`--only`), and look at them in the target."
-msgstr ""
+msgstr "**Parmi les vrais serveurs, le transfert n'a été exécuté que sur Cosmian KMS 5.30.0 et Utimaco ESKM 8.54.9, et jamais de l'un à l'autre** : entre deux connexions à chacun, et entre chacun et le serveur de test du projet ([ce que fait chaque serveur](1)). Commencez par une répétition à blanc, puis déplacez deux ou trois clés qui ne protègent rien (`--only`), et regardez-les dans la cible."
 
 #: docs/transfer.md
 msgid "It is **not** the [migration of crypto-agility](1), which moves *data* from an old key to a new one, under a policy and in one server. Here the keys move, and the data stays as it is."
-msgstr ""
+msgstr "Ce n'est **pas** la [migration de la crypto-agilité](1), qui déplace des *données* d'une ancienne clé vers une nouvelle, sous une politique et dans un seul serveur. Ici, ce sont les clés qui se déplacent, et les données restent telles quelles."
 
 #: docs/transfer.md
 msgid "Why it is made so: [decision 0062](1)."
-msgstr ""
+msgstr "Pourquoi c'est fait ainsi : [décision 0062](1)."
 
 #: docs/transfer.md
 msgid "For each object of the source that your user can see:"
-msgstr ""
+msgstr "Pour chaque objet de la source que votre utilisateur peut voir :"
 
 #: docs/transfer.md
 msgid "*Get Attributes*: what it is. What cannot be moved is told, and the rest goes on."
-msgstr ""
+msgstr "*Get Attributes* : ce qu'il est. Ce qui ne peut pas être déplacé est signalé, et le reste continue."
 
 #: docs/transfer.md
 msgid "It looks in the journal, and then in the target, for whether it was moved already."
-msgstr ""
+msgstr "Le transfert cherche dans le journal, puis dans la cible, si l'objet a déjà été déplacé."
 
 #: docs/transfer.md
 msgid "*Export* or *Get*: its material, [wrapped](1)."
-msgstr ""
+msgstr "*Export* ou *Get* : son matériel, [enveloppé](1)."
 
 #: docs/transfer.md
 msgid "*Import* or *Register* in the target, and what is missing after it: attributes, *Activate*, *Revoke* or *Deactivate*."
-msgstr ""
+msgstr "*Import* ou *Register* dans la cible, puis ce qui manque après : attributs, *Activate*, *Revoke* ou *Deactivate*."
 
 #: docs/transfer.md
 msgid "*Get Attributes* in the target: both servers are compared."
-msgstr ""
+msgstr "*Get Attributes* dans la cible : les deux serveurs sont comparés."
 
 #: docs/transfer.md
 msgid "At the end, the links between objects (public and private key, certificate, replaced and replacement, wrapping key...) are written with the new identifiers. In the source, everything it does only reads. One thing the source changes by itself: *Get*, asked of a source without *Export* and in a rehearsal too, makes the *Fresh* of a key false, as any *Get* does. A key that was not *Fresh* in the source is made so in the target."
-msgstr ""
+msgstr "À la fin, les liens entre objets (clé publique et clé privée, certificat, remplacé et remplaçant, clé d'enveloppement...) sont écrits avec les nouveaux identifiants. Dans la source, tout ce qu'il fait n'est que lecture. Une chose que la source change d'elle-même : *Get*, demandé à une source sans *Export* et aussi dans une répétition à blanc, met le *Fresh* d'une clé à faux, comme tout *Get*. Une clé qui n'était pas *Fresh* dans la source est mise dans le même état dans la cible."
 
 #: docs/transfer.md
 msgid "The two ways"
-msgstr ""
+msgstr "Les deux façons"
 
 #: docs/transfer.md
 msgid "It asks the target what it can do, and uses *Import* if it has it. `--register-only` (`register_only`) makes it use *Register* anyway, for [a server whose *Import* does less than it says](1)."
-msgstr ""
+msgstr "Il demande à la cible ce qu'elle sait faire, et utilise *Import* si elle l'a. `--register-only` (`register_only`) lui fait utiliser *Register* quand même, pour [un serveur dont l'*Import* fait moins qu'il ne le dit](1)."
 
 #: docs/transfer.md
 msgid "Identifier"
-msgstr ""
+msgstr "Identifiant"
 
 #: docs/transfer.md
 msgid "The same, unless another object of the target has it"
-msgstr ""
+msgstr "Le même, sauf si un autre objet de la cible l'a déjà"
 
 #: docs/transfer.md
 msgid "A new one. In KMIP 3.0 the same, if it is a UUID and is free"
-msgstr ""
+msgstr "Un nouveau. Dans KMIP 3.0 le même, si c'est un UUID et qu'il est libre"
 
 #: docs/transfer.md
 msgid "The same, reached with *Activate*, *Revoke* or *Deactivate*"
-msgstr ""
+msgstr "Le même, atteint avec *Activate*, *Revoke* ou *Deactivate*"
 
 #: docs/transfer.md
 msgid "When it was made"
-msgstr ""
+msgstr "Quand il a été créé"
 
 #: docs/transfer.md
 msgid "*Initial Date* is that of the run. The old one is written in *Original Creation Date*"
-msgstr ""
+msgstr "*Initial Date* est celui de l'exécution. L'ancien est écrit dans *Original Creation Date*"
 
 #: docs/transfer.md
 msgid "When it was deactivated or compromised"
-msgstr ""
+msgstr "Quand il a été désactivé ou compromis"
 
 #: docs/transfer.md
 msgid "That of the run. When the compromise happened (*Compromise Occurrence Date*) is kept"
-msgstr ""
+msgstr "Celui de l'exécution. Quand la compromission a eu lieu (*Compromise Occurrence Date*) est gardé"
 
 #: docs/transfer.md
 msgid "Other attributes only a server sets: *Always Sensitive*, *Never Extractable*, *Revocation Reason*, *Rotate Generation*, counters"
-msgstr ""
+msgstr "Les autres attributs que seul un serveur fixe : *Always Sensitive*, *Never Extractable*, *Revocation Reason*, *Rotate Generation*, les compteurs"
 
 #: docs/transfer.md
 msgid "The target's"
-msgstr ""
+msgstr "Ceux de la cible"
 
 #: docs/transfer.md
 msgid "*Usage Limits*"
-msgstr ""
+msgstr "*Usage Limits*"
 
 #: docs/transfer.md
 msgid "With its count"
-msgstr ""
+msgstr "Avec son compte"
 
 #: docs/transfer.md
 msgid "The count begins again at the total"
-msgstr ""
+msgstr "Le compte recommence au total"
 
 #: docs/transfer.md
 msgid "A key that comes wrapped"
-msgstr ""
+msgstr "Une clé qui arrive enveloppée"
 
 #: docs/transfer.md
 msgid "The target unwraps it and stores the key"
-msgstr ""
+msgstr "La cible la désenveloppe et stocke la clé"
 
 #: docs/transfer.md
 msgid "**The target stores it wrapped**, and needs the wrapping key to use it"
-msgstr ""
+msgstr "**La cible la stocke enveloppée**, et a besoin de la clé d'enveloppement pour l'utiliser"
 
 #: docs/transfer.md
 msgid "That is what KMIP says. What a server does is in the report: after each object, all that the source says and the target does not is under `lost`."
-msgstr ""
+msgstr "C'est ce que dit KMIP. Ce que fait un serveur est dans le rapport : après chaque objet, tout ce que la source dit et que la cible ne dit pas est sous `lost`."
 
 #: docs/transfer.md
 msgid "The key that wraps the others"
-msgstr ""
+msgstr "La clé qui enveloppe les autres"
 
 #: docs/transfer.md
 msgid "No key has to be in clear between the two servers if both have the same AES key to wrap with: the source wraps each object with it (AES Key Wrap with Padding, RFC 5649) and the target unwraps it."
-msgstr ""
+msgstr "Aucune clé n'a besoin d'être en clair entre les deux serveurs si les deux ont la même clé AES pour envelopper : la source enveloppe chaque objet avec elle (AES Key Wrap with Padding, RFC 5649) et la cible le désenveloppe."
 
 #: docs/transfer.md
 msgid "In the source"
-msgstr ""
+msgstr "Dans la source"
 
 #: docs/transfer.md
 msgid "In the target"
-msgstr ""
+msgstr "Dans la cible"
 
 #: docs/transfer.md
 msgid "*Get* or *Export* with a *Key Wrapping Specification*"
-msgstr ""
+msgstr "*Get* ou *Export* avec une *Key Wrapping Specification*"
 
 #: docs/transfer.md
 msgid "*Import* with *Key Wrap Type* *Not Wrapped*"
-msgstr ""
+msgstr "*Import* avec *Key Wrap Type* à *Not Wrapped*"
 
 #: docs/transfer.md
 msgid "AES, of 256 bits if it wraps any so long, Active, for *Wrap Key*"
-msgstr ""
+msgstr "AES, de 256 bits si elle enveloppe une clé aussi longue, Active, pour *Wrap Key*"
 
 #: docs/transfer.md
 msgid "The same, Active, for *Unwrap Key*"
-msgstr ""
+msgstr "La même, Active, pour *Unwrap Key*"
 
 #: docs/transfer.md
 msgid "Its *Cryptographic Parameters*"
-msgstr ""
+msgstr "Ses *Cryptographic Parameters*"
 
 #: docs/transfer.md
 msgid "*Block Cipher Mode* `AESKeyWrapPadding`: the server refuses what the key does not say"
-msgstr ""
+msgstr "*Block Cipher Mode* `AESKeyWrapPadding` : le serveur refuse ce que la clé ne dit pas"
 
 #: docs/transfer.md
 msgid "To have the same key in both:"
-msgstr ""
+msgstr "Pour avoir la même clé dans les deux :"
 
 #: docs/transfer.md
 msgid "**Without it being in clear anywhere**: the target makes an RSA key pair, its public key is registered in the source, the source wraps a new AES key with it, and the target imports it. The source has to wrap with RSA-OAEP. [The example of Rust](1) does all of it."
-msgstr ""
+msgstr "**Sans qu'elle soit en clair nulle part** : la cible crée une paire de clés RSA, sa clé publique est enregistrée dans la source, la source enveloppe une nouvelle clé AES avec elle, et la cible l'importe. La source doit savoir envelopper avec RSA-OAEP. [L'exemple de Rust](1) fait tout cela."
 
 #: docs/transfer.md
 msgid "With what the makers of both servers have for this: components, smart cards, a PKCS#11 wrapping."
-msgstr ""
+msgstr "Avec ce qu'ont les éditeurs des deux serveurs pour cela : composants, cartes à puce, un enveloppement PKCS#11."
 
 #: docs/transfer.md
 msgid "*Register* of the same 32 random bytes in both, from a machine you trust, erased afterwards. That key was in clear once, and whoever saw it can open what was wrapped with it."
-msgstr ""
+msgstr "*Register* des mêmes 32 octets aléatoires dans les deux, depuis une machine de confiance, effacés ensuite. Cette clé a été en clair une fois, et qui l'a vue peut ouvrir ce qui a été enveloppé avec elle."
 
 #: docs/transfer.md
 msgid "Destroy it in both servers when you finish."
-msgstr ""
+msgstr "Détruisez-la dans les deux serveurs quand vous avez fini."
 
 #: docs/transfer.md
 msgid "**Without a wrapping key nothing secret is moved**, unless you say `--allow-clear-material` (`allow_clear_material`). Then the keys pass in clear through the memory of the program, inside TLS on each side. They are erased after use, and are never in the journal, the report, a log or an error. Use it on a machine you would trust with all of your keys. Certificates and public keys are not secret, and are always moved."
-msgstr ""
+msgstr "**Sans clé d'enveloppement, rien de secret n'est déplacé**, sauf si vous dites `--allow-clear-material` (`allow_clear_material`). Les clés passent alors en clair par la mémoire du programme, à l'intérieur de TLS de chaque côté. Elles sont effacées après usage, et ne sont jamais dans le journal, le rapport, un log ou une erreur. Utilisez-le sur une machine à laquelle vous confieriez toutes vos clés. Les certificats et les clés publiques ne sont pas secrets, et sont toujours déplacés."
 
 #: docs/transfer.md
 msgid "**A source that answers with a key in clear when it was asked for it wrapped stops the run**, in a rehearsal too. That key is erased and is not sent, but it did travel in clear inside TLS, and the others would. What it stores wrapped with another key is asked for as it is stored; if the first comes in clear, the rest are asked for wrapped with the wrapping key, or, without one and with `--allow-clear-material`, in clear. A *Sensitive* key is never sent in clear, nor asked for in clear. One that it says is wrapped with another key, or in another way than it was asked, is not sent: the object is told as not moved."
-msgstr ""
+msgstr "**Une source qui répond par une clé en clair alors qu'elle a été demandée enveloppée arrête l'exécution**, dans une répétition à blanc aussi. Cette clé est effacée et n'est pas envoyée, mais elle a bien voyagé en clair à l'intérieur de TLS, et les autres le feraient aussi. Ce que la source stocke enveloppé avec une autre clé est demandé tel qu'il est stocké ; si le premier arrive en clair, le reste est demandé enveloppé avec la clé d'enveloppement ou, sans elle et avec `--allow-clear-material`, en clair. Une clé *Sensitive* n'est jamais envoyée en clair, ni demandée en clair. Une clé que la source dit enveloppée avec une autre clé, ou d'une autre façon que celle qui lui a été demandée, n'est pas envoyée : l'objet est signalé comme non déplacé."
 
 #: docs/transfer.md
 msgid "The rehearsal"
-msgstr ""
+msgstr "La répétition à blanc"
 
 #: docs/transfer.md
 msgid "`--dry-run` asks both servers and writes nothing: neither has a new object nor attribute, and no journal is written. It asks for the material of what goes wrapped, so that a refusal is known. Of what would go in clear it does not, and says so. `--table` is not written."
-msgstr ""
+msgstr "`--dry-run` interroge les deux serveurs et n'écrit rien : aucun des deux n'a un nouvel objet ni un nouvel attribut, et aucun journal n'est écrit. Elle demande le matériel de ce qui part enveloppé, pour qu'un refus soit connu. Elle ne demande pas celui de ce qui partirait en clair, et le dit. `--table` n'est pas écrit."
 
 #: docs/transfer.md
 msgid "It cannot know whether the target will take each object: only making it tells that."
-msgstr ""
+msgstr "Elle ne peut pas savoir si la cible acceptera chaque objet : seule sa création le dit."
 
 #: docs/transfer.md
 msgid "Stopping and going on"
-msgstr ""
+msgstr "Arrêter et reprendre"
 
 #: docs/transfer.md
 msgid "Stop it as you like, also with the machine: run the same command again. The journal is a text file with the identifiers of what was begun and what was ended, and no key. On Unix only its owner can read it."
-msgstr ""
+msgstr "Arrêtez-le comme vous voulez, même avec la machine : lancez de nouveau la même commande. Le journal est un fichier texte avec les identifiants de ce qui a été commencé et de ce qui a été terminé, et aucune clé. Sous Unix, seul son propriétaire peut le lire."
 
 #: docs/transfer.md
 msgid "What was ended is compared and **not changed**, since it may be in use. Only the links to objects that were moved later are added."
-msgstr ""
+msgstr "Ce qui était terminé est comparé et **n'est pas modifié**, puisqu'il est peut-être utilisé. Seuls les liens vers des objets déplacés plus tard sont ajoutés."
 
 #: docs/transfer.md
 msgid "What was cut in the middle is looked for in the target, and finished."
-msgstr ""
+msgstr "Ce qui a été coupé au milieu est cherché dans la cible, et terminé."
 
 #: docs/transfer.md
 msgid "What somebody destroyed in the target is not made again."
-msgstr ""
+msgstr "Ce que quelqu'un a détruit dans la cible n'est pas créé de nouveau."
 
 #: docs/transfer.md
 msgid "**Without the journal**, an object is known by its *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`, where NAME is the name you gave the source. Use always the same name for the same server. Two sources into one target take two names and two journals; one source into two targets, two journals. If the target keeps the name, an object of the journal that does not have it is told as not moved."
-msgstr ""
+msgstr "**Sans le journal**, un objet se reconnaît à son *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`, où NAME est le nom que vous avez donné à la source. Utilisez toujours le même nom pour le même serveur. Deux sources vers une cible prennent deux noms et deux journaux ; une source vers deux cibles, deux journaux. Si la cible garde le nom, un objet du journal qui ne l'a pas est signalé comme non déplacé."
 
 #: docs/transfer.md
 msgid "If the target does not keep the *Alternative Name*, the journal is all there is: do not lose it. If it keeps it and does not search by it, it depends on what it answers:"
-msgstr ""
+msgstr "Si la cible ne garde pas l'*Alternative Name*, le journal est tout ce qu'il y a : ne le perdez pas. Si elle le garde et ne cherche pas par lui, cela dépend de ce qu'elle répond :"
 
 #: docs/transfer.md
 msgid "Other objects: every object of the target is asked once in each run for its *Alternative Name*, a request for each, to find the marks. If none gives one, they are asked once more for all their attributes, since a server may not give that one alone."
-msgstr ""
+msgstr "D'autres objets : tous les objets de la cible sont interrogés une fois à chaque exécution sur leur *Alternative Name*, une requête pour chacun, pour trouver les marques. Si aucun n'en donne, ils sont interrogés une fois de plus sur tous leurs attributs, puisqu'un serveur peut ne pas donner celui-là seul."
 
 #: docs/transfer.md
 msgid "None, or a refusal: an object is known without the journal only where it kept its identifier, as *Import* does."
-msgstr ""
+msgstr "Aucun, ou un refus : un objet n'est reconnu sans le journal que là où il a gardé son identifiant, comme le fait *Import*."
 
 #: docs/transfer.md
 msgid "An object of the target whose answer cannot be read does not stop the others. A note of the report says how many there are: any of them may be what an earlier run moved, so without the journal an object may be moved again."
-msgstr ""
+msgstr "Un objet de la cible dont la réponse ne peut pas être lue n'arrête pas les autres. Une note du rapport dit combien il y en a : n'importe lequel d'entre eux peut être ce qu'une exécution précédente a déplacé, donc sans le journal un objet peut être déplacé de nouveau."
 
 #: docs/transfer.md
 msgid "What was cut goes last in the next run. It may then end as \"the target does not say whether it did\", if nothing else was moved that shows that the target keeps the names, or the identifiers: look for it there, and do what the reason says."
-msgstr ""
+msgstr "Ce qui a été coupé passe en dernier à l'exécution suivante. Il peut alors se terminer par « the target does not say whether it did », si rien d'autre de ce qui a été déplacé ne montre que la cible garde les noms, ou les identifiants : cherchez-le là-bas, et faites ce que dit la raison."
 
 #: docs/transfer.md
 msgid "The *Alternative Name* stays. When no other run is needed you may delete it with *Delete Attribute*."
-msgstr ""
+msgstr "L'*Alternative Name* reste. Quand aucune autre exécution n'est nécessaire, vous pouvez le supprimer avec *Delete Attribute*."
 
 #: docs/transfer.md
 msgid "As text, as JSON (`--json`), and the table as CSV (`--table FILE`). Of each object:"
-msgstr ""
+msgstr "En texte, en JSON (`--json`), et le tableau en CSV (`--table FILE`). Pour chaque objet :"
 
 #: docs/transfer.md
 msgid "The old and the new identifier"
-msgstr ""
+msgstr "L'ancien et le nouvel identifiant"
 
 #: docs/transfer.md
 msgid "`moved`; `already_there`, by an earlier run; `would_move`, in a rehearsal; `differs`: it is there, and the servers say different things of it or it could not be compared; `not_moved`"
-msgstr ""
+msgstr "`moved` ; `already_there`, par une exécution précédente ; `would_move`, dans une répétition à blanc ; `differs` : il est là, et les serveurs disent des choses différentes de lui ou il n'a pas pu être comparé ; `not_moved`"
 
 #: docs/transfer.md
 msgid "`import` or `register`; `wrapped`, `as_stored` (the source keeps it wrapped), `public` or `clear`"
-msgstr ""
+msgstr "`import` ou `register` ; `wrapped`, `as_stored` (la source le garde enveloppé), `public` ou `clear`"
 
 #: docs/transfer.md
 msgid "What both say the same of: type, algorithm, length, usage, *Sensitive*, *Extractable*, state and *Digest*"
-msgstr ""
+msgstr "Ce sur quoi les deux disent la même chose : type, algorithme, longueur, utilisation, *Sensitive*, *Extractable*, état et *Digest*"
 
 #: docs/transfer.md
 msgid "What could not be compared, and why"
-msgstr ""
+msgstr "Ce qui n'a pas pu être comparé, et pourquoi"
 
 #: docs/transfer.md
 msgid "**What says that it is the same key** is *Digest* under `compared`, or `Use`; the rest are attributes, which the target may only repeat as they were given to it. The *Digest* compared is the one the target makes: that of the source is never sent. If the target gives none, or none of the same hash and *Key Format Type*, `not_compared` has `the material`, and the object is `moved` all the same: then only `--check-use` shows that the key is the same, and of the keys it does not take, nothing does."
-msgstr ""
+msgstr "**Ce qui dit que c'est la même clé**, c'est *Digest* sous `compared`, ou `Use` ; le reste sont des attributs, que la cible peut se contenter de répéter tels qu'ils lui ont été donnés. Le *Digest* comparé est celui que calcule la cible : celui de la source n'est jamais envoyé. Si la cible n'en donne aucun, ou aucun du même hachage et du même *Key Format Type*, `not_compared` contient `the material`, et l'objet est `moved` quand même : seul `--check-use` montre alors que la clé est la même, et pour les clés qu'il n'accepte pas, rien ne le montre."
 
 #: docs/transfer.md
 msgid "Of the wrapping key itself, its usage and its *Digest* are under `not_compared`: it may be only for *Wrap Key* in the source and only for *Unwrap Key* in the target. That it is the same in both is looked at before anything is moved."
-msgstr ""
+msgstr "Pour la clé d'enveloppement elle-même, son utilisation et son *Digest* sont sous `not_compared` : elle peut être seulement pour *Wrap Key* dans la source et seulement pour *Unwrap Key* dans la cible. Qu'elle soit la même dans les deux est vérifié avant que quoi que ce soit soit déplacé."
 
 #: docs/transfer.md
 msgid "`--check-use` (`check_use`) uses each key: the target encrypts and the source decrypts, or the target signs and the signature is verified here with the public key of the source. It takes Active AES keys and private keys that sign (RSA, P-256, P-384, P-521, Ed25519) whose usage allows it, with PSS and SHA-384 or SHA-512 if the *Cryptographic Parameters* of the key say so; of a public key it reads both, and compares them; of the others it says why not. It counts as a use of the key in both servers. If the target refuses, the object `differs` and the reason says so: that is not proof of another key."
-msgstr ""
+msgstr "`--check-use` (`check_use`) utilise chaque clé : la cible chiffre et la source déchiffre, ou la cible signe et la signature est vérifiée ici avec la clé publique de la source. Il accepte les clés AES Active et les clés privées qui signent (RSA, P-256, P-384, P-521, Ed25519) dont l'utilisation le permet, avec PSS et SHA-384 ou SHA-512 si les *Cryptographic Parameters* de la clé le disent ; d'une clé publique, il lit les deux et les compare ; pour les autres, il dit pourquoi non. Cela compte comme une utilisation de la clé dans les deux serveurs. Si la cible refuse, l'objet est `differs` et la raison le dit : ce n'est pas la preuve que la clé est une autre."
 
 #: docs/transfer.md
 msgid "A server may give a *Digest* that is not of the key, as Cosmian KMS 5.30.0 does ([below](1)). `Digest: it is not the same key` may be only that: run it again with `--check-use`. If the use is right, the *Digest* is told under `not_compared` and the object no longer `differs`."
-msgstr ""
+msgstr "Un serveur peut donner un *Digest* qui n'est pas celui de la clé, comme le fait Cosmian KMS 5.30.0 ([ci-dessous](1)). `Digest: it is not the same key` peut n'être que cela : lancez-le de nouveau avec `--check-use`. Si l'utilisation est correcte, le *Digest* est signalé sous `not_compared` et l'objet n'est plus `differs`."
 
 #: docs/transfer.md
 msgid "Afterwards"
-msgstr ""
+msgstr "Après"
 
 #: docs/transfer.md
 msgid "Keep the source until your applications work with the new identifiers, and until every key you need has *Digest* or `Use` under `compared`, or was tried by hand. Then, with what there is:"
-msgstr ""
+msgstr "Gardez la source jusqu'à ce que vos applications marchent avec les nouveaux identifiants, et jusqu'à ce que chaque clé dont vous avez besoin ait *Digest* ou `Use` sous `compared`, ou ait été essayée à la main. Ensuite, avec ce qu'il y a :"
 
 #: docs/transfer.md
 msgid "Revoke the keys in the source, so that nothing uses them there: `kmipkit key revoke ID --reason superseded`. What still fails in some application is what was forgotten."
-msgstr ""
+msgstr "Révoquez les clés dans la source, pour que rien ne les y utilise : `kmipkit key revoke ID --reason superseded`. Ce qui échoue encore dans une application est ce qui a été oublié."
 
 #: docs/transfer.md
 msgid "After as long as you would need to go back, `kmipkit key destroy ID`."
-msgstr ""
+msgstr "Après le temps dont vous auriez besoin pour revenir en arrière, `kmipkit key destroy ID`."
 
 #: docs/transfer.md
 msgid "Data sealed with the [envelope](1) has the identifier of its KMS key inside. If the target kept it, there is nothing to do. If it gave another, the target does not find the key of what was sealed before: open those data with the source and seal them with the target (`kmipkit decrypt`, `kmipkit encrypt`) while the source is there."
-msgstr ""
+msgstr "Les données scellées avec l'[enveloppe](1) contiennent l'identifiant de leur clé du KMS. Si la cible l'a gardé, il n'y a rien à faire. Si elle en a donné un autre, la cible ne trouve pas la clé de ce qui a été scellé avant : ouvrez ces données avec la source et scellez-les avec la cible (`kmipkit decrypt`, `kmipkit encrypt`) tant que la source est là."
 
 #: docs/transfer.md
 msgid "What each server does"
-msgstr ""
+msgstr "Ce que fait chaque serveur"
 
 #: docs/transfer.md
 msgid "Transfers were run on Cosmian KMS and on Utimaco ESKM on 2026-12-23. PQCToday is read from what it answered in [its report](1)."
-msgstr ""
+msgstr "Des transferts ont été exécutés sur Cosmian KMS et sur Utimaco ESKM le 2026-12-23. Pour PQCToday, c'est tiré de ce qu'il a répondu dans [son rapport](1)."
 
 #: docs/transfer.md
 msgid "As the source"
-msgstr ""
+msgstr "Comme source"
 
 #: docs/transfer.md
 msgid "As the target"
-msgstr ""
+msgstr "Comme cible"
 
 #: docs/transfer.md
 msgid "Cosmian KMS 5.30.0 (KMIP 2.x)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 (KMIP 2.x)"
 
 #: docs/transfer.md
 msgid "Works, wrapped and in clear, for symmetric keys, RSA, EC and Ed25519 pairs, secrets and certificates, in every state. **Use `--check-use`**: the *Digest* of the AES and RSA keys it made is not of the key ([D33](1)), so without it such a key ends as `differs`; and so does one that is not Active, which cannot be used"
-msgstr ""
+msgstr "Marche, enveloppé et en clair, pour les clés symétriques, les paires RSA, EC et Ed25519, les secrets et les certificats, dans tous les états. **Utilisez `--check-use`** : le *Digest* des clés AES et RSA qu'il a créées n'est pas celui de la clé ([D33](1)), donc sans cela une telle clé finit en `differs` ; et de même une clé qui n'est pas Active, qui ne peut pas être utilisée"
 
 #: docs/transfer.md
 msgid "Works, with the new state, names and links. It keeps the *Alternative Name* and does not search by it: it gives other objects, so all of them are read once. An EC pair (the public key only, with `--register-only`) becomes one of ECDH there ([D34](1)), and is told as `differs`; Ed25519 does not change. With `--register-only` a wrapped key stays wrapped, and it uses it so"
-msgstr ""
+msgstr "Marche, avec le nouvel état, les noms et les liens. Il garde l'*Alternative Name* et ne cherche pas par lui : il donne d'autres objets, donc tous sont lus une fois. Une paire EC (la clé publique seulement, avec `--register-only`) y devient une paire d'ECDH ([D34](1)), et est signalée en `differs` ; Ed25519 ne change pas. Avec `--register-only`, une clé enveloppée reste enveloppée, et il l'utilise ainsi"
 
 #: docs/transfer.md
 msgid "Works, wrapped, for symmetric keys, RSA and EC pairs, secrets and certificates, in every state. It does not wrap with RSA-OAEP: the wrapping key has to be put there in another way. A key that is not *Extractable* does not leave"
-msgstr ""
+msgstr "Marche, enveloppé, pour les clés symétriques, les paires RSA et EC, les secrets et les certificats, dans tous les états. Il n'enveloppe pas avec RSA-OAEP : la clé d'enveloppement doit y être mise d'une autre façon. Une clé qui n'est pas *Extractable* ne sort pas"
 
 #: docs/transfer.md
 msgid "**Use `--register-only`**: its *Import* gives another identifier, and what it makes of an *Active* key can never be revoked nor destroyed. Works, with the new state, names and links, and it finds an object by its *Alternative Name*. It unwraps a key that is registered wrapped, and `--check-use` says that it is the same. What it does not keep: the *Initial Date*, the *Compromise Date*, the *Revocation Reason* of a *Deactivated* key and what was left of *Usage Limits*. It refuses the *Name* of another of its objects, as KMIP says, and *Object Group*. A *Deactivated* key arrives as *Deactivated* over KMIP 2.1 and 3.0, though in 3.0 it refuses the operation *Deactivate*"
-msgstr ""
+msgstr "**Utilisez `--register-only`** : son *Import* donne un autre identifiant, et ce qu'il fait d'une clé *Active* ne peut jamais être révoqué ni détruit. Marche, avec le nouvel état, les noms et les liens, et il trouve un objet par son *Alternative Name*. Il désenveloppe une clé enregistrée enveloppée, et `--check-use` dit que c'est la même. Ce qu'il ne garde pas : l'*Initial Date*, la *Compromise Date*, la *Revocation Reason* d'une clé *Deactivated* et ce qui restait des *Usage Limits*. Il refuse le *Name* d'un autre de ses objets, comme le dit KMIP, et *Object Group*. Une clé *Deactivated* arrive en *Deactivated* sur KMIP 2.1 et 3.0, bien qu'en 3.0 il refuse l'opération *Deactivate*"
 
 #: docs/transfer.md
 msgid "PQCToday KMIP 0.17.0 (KMIP 3.0)"
-msgstr ""
+msgstr "PQCToday KMIP 0.17.0 (KMIP 3.0)"
 
 #: docs/transfer.md
 msgid "*Export* works. What it wraps with AES is always in TTLV, and not the *No Encoding* that a transfer asks for: only in clear. Its own private keys do not leave it"
-msgstr ""
+msgstr "*Export* marche. Ce qu'il enveloppe avec AES est toujours en TTLV, et non dans le *No Encoding* que demande un transfert : seulement en clair. Ses propres clés privées n'en sortent pas"
 
 #: docs/transfer.md
 msgid "*Import* forgets the state, which is then rebuilt, and stores a wrapped key as if its bytes were the key: only in clear. It refuses to search by *Alternative Name*"
-msgstr ""
+msgstr "*Import* oublie l'état, qui est ensuite reconstruit, et stocke une clé enveloppée comme si ses octets étaient la clé : seulement en clair. Il refuse de chercher par *Alternative Name*"
 
 #: docs/transfer.md
 msgid "For another server, or another version, run [the verifications](1) against a test one: they say what it does of what a transfer needs."
-msgstr ""
+msgstr "Pour un autre serveur, ou une autre version, lancez [les vérifications](1) avec un serveur de test : elles disent ce qu'il fait de ce dont un transfert a besoin."
 
 #: docs/transfer.md
 msgid "A transfer of four objects to Cosmian KMS was cut at each of its 48 requests, and one to Utimaco ESKM at each of its 32, before and after the server had it: the next run, with the journal or without it, always ended with each object once."
-msgstr ""
+msgstr "Un transfert de quatre objets vers Cosmian KMS a été coupé à chacune de ses 48 requêtes, et un vers Utimaco ESKM à chacune de ses 32, avant et après que le serveur l'ait reçue : l'exécution suivante, avec le journal ou sans lui, s'est toujours terminée avec chaque objet une seule fois."
 
 #: docs/transfer.md
 msgid "Only your pair of servers can tell which attributes the target refuses, whether the *Digest* of both are of the same format, whether a wrapped private key of one opens in the other, whether old dates are taken, and how long some thousands of objects take."
-msgstr ""
+msgstr "Seule votre paire de serveurs peut dire quels attributs la cible refuse, si le *Digest* des deux est du même format, si une clé privée enveloppée par l'un s'ouvre dans l'autre, si les anciennes dates sont acceptées, et combien de temps prennent quelques milliers d'objets."
 
 #: docs/transfer.md
 msgid "**A key that is not *Extractable***, or one of an HSM that lets none out"
-msgstr ""
+msgstr "**Une clé qui n'est pas *Extractable***, ou celle d'un HSM qui n'en laisse sortir aucune"
 
 #: docs/transfer.md
 msgid "No KMIP client can move it. Make a new key in the target and [migrate the data](1), or ask both makers for their own tool"
-msgstr ""
+msgstr "Aucun client KMIP ne peut la déplacer. Créez une nouvelle clé dans la cible et [migrez les données](1), ou demandez aux deux éditeurs leur propre outil"
 
 #: docs/transfer.md
 msgid "A *Sensitive* key without a wrapping key"
-msgstr ""
+msgstr "Une clé *Sensitive* sans clé d'enveloppement"
 
 #: docs/transfer.md
 msgid "Give a wrapping key: KMIP lets it leave wrapped"
-msgstr ""
+msgstr "Donnez une clé d'enveloppement : KMIP la laisse sortir enveloppée"
 
 #: docs/transfer.md
 msgid "An *Opaque Object* without `--allow-clear-material`"
-msgstr ""
+msgstr "Un *Opaque Object* sans `--allow-clear-material`"
 
 #: docs/transfer.md
 msgid "KMIP cannot wrap it. Allow it for those alone, with `--only`"
-msgstr ""
+msgstr "KMIP ne peut pas l'envelopper. Permettez-le pour ceux-là seuls, avec `--only`"
 
 #: docs/transfer.md
 msgid "**A target without *Import*, with a wrapping key**: the keys stay wrapped there"
-msgstr ""
+msgstr "**Une cible sans *Import*, avec une clé d'enveloppement** : les clés y restent enveloppées"
 
 #: docs/transfer.md
 msgid "See with `--check-use` whether the target uses them so. If it says `differs`, it does not: `--allow-clear-material` without a wrapping key"
-msgstr ""
+msgstr "Voyez avec `--check-use` si la cible les utilise ainsi. S'il dit `differs`, elle ne le fait pas : `--allow-clear-material` sans clé d'enveloppement"
 
 #: docs/transfer.md
 msgid "**A server of KMIP 3.0 that takes back only a *Reference***"
-msgstr ""
+msgstr "**Un serveur KMIP 3.0 qui n'accepte en retour qu'une *Reference***"
 
 #: docs/transfer.md
 msgid "The journal, the report and `--only` keep each identifier as a text, and the transfer sends it as an *Identifier*: such a server does not find the object, and nothing is moved. Use KMIP 2.1 with it, if it speaks it"
-msgstr ""
+msgstr "Le journal, le rapport et `--only` gardent chaque identifiant sous forme de texte, et le transfert l'envoie comme un *Identifier* : un tel serveur ne trouve pas l'objet, et rien n'est déplacé. Utilisez KMIP 2.1 avec lui, s'il le parle"
 
 #: docs/transfer.md
 msgid "Objects your user cannot see"
-msgstr ""
+msgstr "Les objets que votre utilisateur ne peut pas voir"
 
 #: docs/transfer.md
 msgid "They are not listed, so the report cannot name them. Run it as a user who sees all"
-msgstr ""
+msgstr "Ils ne sont pas listés, donc le rapport ne peut pas les nommer. Lancez-le avec un utilisateur qui voit tout"
 
 #: docs/transfer.md
 msgid "A source that does not list all of its objects: it says that it has more, or gives the same page again"
-msgstr ""
+msgstr "Une source qui ne liste pas tous ses objets : elle dit qu'elle en a d'autres, ou donne de nouveau la même page"
 
 #: docs/transfer.md
 msgid "What it lists is moved, and the run ends as stopped, with why. Name the rest with `--only`"
-msgstr ""
+msgstr "Ce qu'elle liste est déplacé, et l'exécution se termine comme arrêtée, avec la raison. Nommez le reste avec `--only`"
 
 #: docs/transfer.md
 msgid "More than 1,048,576 objects in a server: the list is taken for one that does not end"
-msgstr ""
+msgstr "Plus de 1,048,576 objets dans un serveur : la liste est prise pour une liste sans fin"
 
 #: docs/transfer.md
 msgid "Name those to move with `--only`"
-msgstr ""
+msgstr "Nommez ceux à déplacer avec `--only`"
 
 #: docs/transfer.md
 msgid "Archived objects"
-msgstr ""
+msgstr "Les objets archivés"
 
 #: docs/transfer.md
 msgid "They are told. *Recover* them in the source, and run it again"
-msgstr ""
+msgstr "Ils sont signalés. Faites *Recover* sur eux dans la source, et lancez-le de nouveau"
 
 #: docs/transfer.md
 msgid "Destroyed objects"
-msgstr ""
+msgstr "Les objets détruits"
 
 #: docs/transfer.md
 msgid "There is nothing to move. Their record stays in the source"
-msgstr ""
+msgstr "Il n'y a rien à déplacer. Leur enregistrement reste dans la source"
 
 #: docs/transfer.md
 msgid "Users, groups and credentials of KMIP 3.0"
-msgstr ""
+msgstr "Les utilisateurs, les groupes et les informations d'identification de KMIP 3.0"
 
 #: docs/transfer.md
 msgid "They are told, and not moved: make them in the target"
-msgstr ""
+msgstr "Ils sont signalés, et non déplacés : créez-les dans la cible"
 
 #: docs/transfer.md
 msgid "Who may use each key: KMIP has no attribute for it"
-msgstr ""
+msgstr "Qui peut utiliser chaque clé : KMIP n'a pas d'attribut pour cela"
 
 #: docs/transfer.md
 msgid "Give the permissions in the target with its own tools"
-msgstr ""
+msgstr "Donnez les permissions dans la cible avec ses propres outils"
 
 #: docs/transfer.md
 msgid "A state the target does not let be reached"
-msgstr ""
+msgstr "Un état que la cible ne laisse pas atteindre"
 
 #: docs/transfer.md
 msgid "It is told as `differs`"
-msgstr ""
+msgstr "Il est signalé en `differs`"
 
 #: docs/transfer.md
 msgid "A *State* the source gives and cannot be read"
-msgstr ""
+msgstr "Un *State* que donne la source et qui ne peut pas être lu"
 
 #: docs/transfer.md
 msgid "It is told under `lost`: the object may be revoked or destroyed there. See its state in the target before you use it"
-msgstr ""
+msgstr "Il est signalé sous `lost` : l'objet y est peut-être révoqué ou détruit. Voyez son état dans la cible avant de l'utiliser"
 
 #: docs/transfer.md
 msgid "A link to an object that was not moved"
-msgstr ""
+msgstr "Un lien vers un objet qui n'a pas été déplacé"
 
 #: docs/transfer.md
 msgid "It is told. It is written if a later run moves that object"
-msgstr ""
+msgstr "Il est signalé. Il est écrit si une exécution ultérieure déplace cet objet"
 
 #: docs/transfer.md
 msgid "Attributes of a KMIP version the target does not speak"
-msgstr ""
+msgstr "Les attributs d'une version de KMIP que la cible ne parle pas"
 
 #: docs/transfer.md
 msgid "They are told as lost. Between 2.x and 3.0 the links and the names are translated"
-msgstr ""
+msgstr "Ils sont signalés comme perdus. Entre 2.x et 3.0, les liens et les noms sont traduits"
 
 #: docs/transfer.md
 msgid "Two servers used at once, with keys that change in both"
-msgstr ""
+msgstr "Deux serveurs utilisés à la fois, avec des clés qui changent dans les deux"
 
 #: docs/transfer.md
 msgid "It copies what is missing, and does not follow changes"
-msgstr ""
+msgstr "Il copie ce qui manque, et ne suit pas les changements"
 
 #: docs/transfer.md
 msgid "Asynchronous calls, but in Node.js, where it gives a promise"
-msgstr ""
+msgstr "Des appels asynchrones, sauf en Node.js, où il donne une promesse"
 
 #: docs/transfer.md
 msgid "It is run once by an operator: call it from a thread"
-msgstr ""
+msgstr "Il est lancé une fois par un opérateur : appelez-le depuis un thread"
 
 #: docs/transfer.md
 msgid "What stops it before the first object. What happens to each object is in the report."
-msgstr ""
+msgstr "Ce qui l'arrête avant le premier objet. Ce qui arrive à chaque objet est dans le rapport."
 
 #: docs/transfer.md
 msgid "Letters, digits, `-`, `_` and `.`: it goes in the mark"
-msgstr ""
+msgstr "Des lettres, des chiffres, `-`, `_` et `.` : il entre dans la marque"
 
 #: docs/transfer.md
 msgid "It is another file. Each source has its own"
-msgstr ""
+msgstr "C'est un autre fichier. Chaque source a le sien"
 
 #: docs/transfer.md
 msgid "Wait for it, or stop it"
-msgstr ""
+msgstr "Attendez-le, ou arrêtez-le"
 
 #: docs/transfer.md
 msgid "It is not Active, not AES, not for wrapping, or, with *Register*, not the same key in both by its *Digest*. With *Import* that is a note of the report: a target with another key unwraps nothing"
-msgstr ""
+msgstr "Elle n'est pas Active, pas AES, pas pour envelopper, ou, avec *Register*, pas la même clé dans les deux d'après son *Digest*. Avec *Import*, c'est une note du rapport : une cible avec une autre clé ne désenveloppe rien"
 
 #: docs/transfer.md
 msgid "The server does not write it as KMIP says, so that the key may not be Active. Use another key"
-msgstr ""
+msgstr "Le serveur ne l'écrit pas comme le dit KMIP, donc la clé n'est peut-être pas Active. Utilisez une autre clé"
 
 #: docs/transfer.md
 msgid "Your user there has neither *Import* nor *Register*"
-msgstr ""
+msgstr "Votre utilisateur n'y a ni *Import* ni *Register*"
 
 #: docs/transfer.md
 msgid "A refusal of *Locate*"
-msgstr ""
+msgstr "Un refus de *Locate*"
 
 #: docs/transfer.md
 msgid "Your user cannot list the source"
-msgstr ""
+msgstr "Votre utilisateur ne peut pas lister la source"
 
 #: docs/certificates.md
 msgid "Certificates: which end soon, and their renewal"
-msgstr ""
+msgstr "Certificats : lesquels expirent bientôt, et leur renouvellement"
 
 #: docs/certificates.md
 msgid "A KMS that keeps certificates does not say when one is about to end: KMIP has no attribute with the dates of an X.509 certificate, and the *Deactivation Date* of the object is another thing, which a server may leave empty. KMIPKit reads each certificate and says it, and has one issued again when it is time:"
-msgstr ""
+msgstr "Un KMS qui garde des certificats ne dit pas quand l'un d'eux est sur le point d'expirer : KMIP n'a pas d'attribut avec les dates d'un certificat X.509, et la *Deactivation Date* de l'objet est autre chose, qu'un serveur peut laisser vide. KMIPKit lit chaque certificat et le dit, et en fait émettre un nouveau quand c'est le moment :"
 
 #: docs/certificates.md
 msgid "**the list**: every certificate the client sees, with its subject, its dates and whether it ends within the time you ask for;"
-msgstr ""
+msgstr "**la liste** : tous les certificats que voit le client, avec leur sujet, leurs dates et s'ils expirent dans le temps que vous demandez ;"
 
 #: docs/certificates.md
 msgid "**the renewal**: a new certificate for the same key pair or for a new one, with the names and the links KMIP gives a replacement, and the old one kept until you revoke it."
-msgstr ""
+msgstr "**le renouvellement** : un nouveau certificat pour la même paire de clés ou pour une nouvelle, avec les noms et les liens que KMIP donne à un remplaçant, et l'ancien gardé jusqu'à ce que vous le révoquiez."
 
 #: docs/certificates.md
 msgid "They are in the packages of [crypto-agility](1) (from 1.3.0 on for Java, C#, C++, Python and Node.js, and from 1.2.0 on for Rust, C and Go) and in the command line (from 1.3.0 on), and need no policy and no `Guard`: a client is enough. The private key is never asked for: it stays in the KMS."
-msgstr ""
+msgstr "Ils sont dans les paquets de la [crypto-agilité](1) (à partir de la 1.3.0 pour Java, C#, C++, Python et Node.js, et de la 1.2.0 pour Rust, C et Go) et dans la ligne de commande (à partir de la 1.3.0), et n'ont besoin ni de politique ni de `Guard` : un client suffit. La clé privée n'est jamais demandée : elle reste dans le KMS."
 
 #: docs/certificates.md
 msgid "The renewal"
-msgstr ""
+msgstr "Le renouvellement"
 
 #: docs/certificates.md
 msgid "The CBOM of the KMS can have the certificates too, with the keys ([The certificates in the CBOM](1))."
-msgstr ""
+msgstr "Le CBOM du KMS peut aussi contenir les certificats, avec les clés ([Les certificats dans le CBOM](1))."
 
 #: docs/certificates.md
 msgid "Which end soon"
-msgstr ""
+msgstr "Lesquels expirent bientôt"
 
 #: docs/certificates.md
 msgid "Every certificate has one of three answers:"
-msgstr ""
+msgstr "Chaque certificat a l'une de trois réponses :"
 
 #: docs/certificates.md
 msgid "It ends within that time, or has ended already."
-msgstr ""
+msgstr "Il expire dans ce délai, ou a déjà expiré."
 
 #: docs/certificates.md
 msgid "It lasts longer; or it is out of use in the KMS: it was revoked, its *Deactivation Date* has passed, or another one that is in use replaces it."
-msgstr ""
+msgstr "Il dure plus longtemps ; ou il est hors d'usage dans le KMS : il a été révoqué, sa *Deactivation Date* est passée, ou un autre qui est utilisé le remplace."
 
 #: docs/certificates.md
 msgid "not known"
-msgstr ""
+msgstr "inconnu"
 
 #: docs/certificates.md
 msgid "Its value or its dates could not be read, or it ends within that time and the one that replaces it, or the *State* of that one, could not be read; `error` says why. **It is not a no**: a program that warns has to warn of these too."
-msgstr ""
+msgstr "Sa valeur ou ses dates n'ont pas pu être lues, ou il expire dans ce délai et celui qui le remplace, ou le *State* de celui-ci, n'a pas pu être lu ; `error` dit pourquoi. **Ce n'est pas un non** : un programme qui avertit doit avertir aussi de ceux-là."
 
 #: docs/certificates.md
 msgid "The answer is about the KMS, which does not know where a certificate is installed. One whose *Deactivation Date* passed is a no although the certificate inside may last longer and still be on a server: look at `state` and `not_after` for those. And while the one that replaces it is in use, the old one is a no: if a renewal went wrong, [revoke the new one](1) and the old one warns again."
-msgstr ""
+msgstr "La réponse porte sur le KMS, qui ne sait pas où un certificat est installé. Un certificat dont la *Deactivation Date* est passée est un non, bien que le certificat qui est à l'intérieur puisse durer plus longtemps et être encore sur un serveur : regardez `state` et `not_after` pour ceux-là. Et tant que celui qui le remplace est utilisé, l'ancien est un non : si un renouvellement s'est mal passé, [révoquez le nouveau](1) et l'ancien avertit de nouveau."
 
 #: docs/certificates.md
 msgid "The list is not complete if the server gave fewer certificates than it says it has, which it also says (`complete`)."
-msgstr ""
+msgstr "La liste n'est pas complète si le serveur a donné moins de certificats qu'il ne dit en avoir, ce qu'elle dit aussi (`complete`)."
 
 #: docs/certificates.md
 msgid "The dates are read by OpenSSL from the certificate itself. So it costs a *Locate* for each page and, for each certificate, a *Get Attributes* and a *Get*: once a day is plenty. It changes nothing on the server. A certificate that is not X.509 (PGP) is told as not known."
-msgstr ""
+msgstr "Les dates sont lues par OpenSSL dans le certificat lui-même. Cela coûte donc un *Locate* pour chaque page et, pour chaque certificat, un *Get Attributes* et un *Get* : une fois par jour suffit largement. Cela ne change rien sur le serveur. Un certificat qui n'est pas X.509 (PGP) est signalé comme inconnu."
 
 #: docs/certificates.md
 msgid "If the server gives a *State* that cannot be read, `state` is empty and `error` says it: the certificate may be revoked. It still warns if it ends."
-msgstr ""
+msgstr "Si le serveur donne un *State* qui ne peut pas être lu, `state` est vide et `error` le dit : le certificat est peut-être révoqué. Il avertit quand même s'il expire."
 
 #: docs/certificates.md
 msgid "From a monitor"
-msgstr ""
+msgstr "Depuis un système de surveillance"
 
 #: docs/certificates.md
 msgid "The exit status is made for it: 0, every certificate in use lasts longer; 3, at least one ends soon; 1, none does, but one could not be read, the list is not complete, or the server did not answer. Anything but 0 is a warning, so the service of a systemd timer that runs it fails when there is something to do. Nagios and those that read its plugins take a 3 for *unknown*; give them a 2, *critical*:"
-msgstr ""
+msgstr "Le code de sortie est fait pour cela : 0, tous les certificats utilisés durent plus longtemps ; 3, au moins un expire bientôt ; 1, aucun n'expire, mais l'un d'eux n'a pas pu être lu, la liste n'est pas complète, ou le serveur n'a pas répondu. Tout ce qui n'est pas 0 est un avertissement, donc le service d'un timer systemd qui la lance échoue quand il y a quelque chose à faire. Nagios et ceux qui lisent ses plugins prennent un 3 pour *unknown* ; donnez-leur un 2, *critical* :"
 
 #: docs/certificates.md
 msgid "As a metric"
-msgstr ""
+msgstr "Sous forme de métrique"
 
 #: docs/certificates.md
 msgid "The [telemetry](1) of KMIPKit measures the calls a program makes, and there is no metric of certificates in it: the library has no thread that asks the server by itself. The date is what a metric needs, and the alert is a rule on it. For Prometheus, through the textfile collector of its node exporter:"
-msgstr ""
+msgstr "La [télémétrie](1) de KMIPKit mesure les appels que fait un programme, et elle n'a pas de métrique des certificats : la bibliothèque n'a pas de thread qui interroge le serveur de lui-même. La date est ce dont une métrique a besoin, et l'alerte est une règle dessus. Pour Prometheus, par le collecteur textfile de son node exporter :"
 
 #: docs/certificates.md
 msgid "A program that has a gauge of its own sets it from `not_after` each time it asks for the list."
-msgstr ""
+msgstr "Un programme qui a une jauge à lui la fixe à partir de `not_after` chaque fois qu'il demande la liste."
 
 #: docs/certificates.md
 msgid "Renewing one"
-msgstr ""
+msgstr "En renouveler un"
 
 #: docs/certificates.md
 msgid "Three ways, and what you give says which:"
-msgstr ""
+msgstr "Il y a trois façons, et ce que vous donnez dit laquelle :"
 
 #: docs/certificates.md
 msgid "What the server is asked"
-msgstr ""
+msgstr "Ce qui est demandé au serveur"
 
 #: docs/certificates.md
 msgid "The new certificate is of"
-msgstr ""
+msgstr "Le nouveau certificat est celui de"
 
 #: docs/certificates.md
 msgid "The same key pair"
-msgstr ""
+msgstr "La même paire de clés"
 
 #: docs/certificates.md
 msgid "The public key of a new pair of the server"
-msgstr ""
+msgstr "La clé publique d'une nouvelle paire du serveur"
 
 #: docs/certificates.md
 msgid "The new pair"
-msgstr ""
+msgstr "La nouvelle paire"
 
 #: docs/certificates.md
 msgid "A PKCS#10 request, DER or PEM"
-msgstr ""
+msgstr "Une demande PKCS#10, en DER ou en PEM"
 
 #: docs/certificates.md
 msgid "*Re-certify* if its key is that of the certificate; otherwise *Certify*"
-msgstr ""
+msgstr "*Re-certify* si sa clé est celle du certificat ; sinon *Certify*"
 
 #: docs/certificates.md
 msgid "The key of the request"
-msgstr ""
+msgstr "La clé de la demande"
 
 #: docs/certificates.md
 msgid "For a new key, make the pair first (*Create Key Pair*, or [by recipe](1)) and give its public key. The renewal does not call *Re-key Key Pair* itself: that moves the names of the pair, and on some servers deactivates the old key (Cosmian KMS 5.30.0 does), before there is a certificate for the new one."
-msgstr ""
+msgstr "Pour une nouvelle clé, créez d'abord la paire (*Create Key Pair*, ou [par recette](1)) et donnez sa clé publique. Le renouvellement n'appelle pas *Re-key Key Pair* lui-même : cette opération déplace les noms de la paire, et sur certains serveurs désactive l'ancienne clé (Cosmian KMS 5.30.0 le fait), avant qu'il y ait un certificat pour la nouvelle."
 
 #: docs/certificates.md
 msgid "KMIP has no attribute to ask for *Subject Alternative Names* with: the one that has them, *X.509 Certificate Subject*, is set by the server. If the old certificate has them, which any for a web server does, one for a new public key is refused before anything is sent: give a PKCS#10 request, which has them, or the attributes your server reads for it. With *Re-certify* the server copies them."
-msgstr ""
+msgstr "KMIP n'a pas d'attribut avec lequel demander des *Subject Alternative Names* : celui qui les contient, *X.509 Certificate Subject*, est fixé par le serveur. Si l'ancien certificat en a, comme tout certificat d'un serveur web, un certificat pour une nouvelle clé publique est refusé avant tout envoi : donnez une demande PKCS#10, qui les contient, ou les attributs que lit votre serveur pour cela. Avec *Re-certify*, le serveur les copie."
 
 #: docs/certificates.md
 msgid "What it does, in this order"
-msgstr ""
+msgstr "Ce qu'il fait, dans cet ordre"
 
 #: docs/certificates.md
 msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again."
-msgstr ""
+msgstr "Il lit l'ancien certificat. S'il ne le peut pas, il s'arrête : personne ne pourrait dire si le nouveau est correct. De même si son *State* ne peut pas être lu : il est peut-être *Compromised*, et cette clé ne doit pas être utilisée de nouveau."
 
 #: docs/certificates.md
 msgid "It asks the server for the new one. **Until here an error is an error**, and nothing has changed."
-msgstr ""
+msgstr "Il demande le nouveau au serveur. **Jusqu'ici, une erreur est une erreur**, et rien n'a changé."
 
 #: docs/certificates.md
 msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed) and not ended by then."
-msgstr ""
+msgstr "Il lit le nouveau, et le compare : le même sujet, au moins les mêmes noms alternatifs, la clé dont il devait être, valide maintenant (ou une fois `offset` écoulé) et pas expiré d'ici là."
 
 #: docs/certificates.md
 msgid "It activates it if the server did not, and it does not have to wait (`offset`)."
-msgstr ""
+msgstr "Il l'active si le serveur ne l'a pas fait, et s'il n'a pas à attendre (`offset`)."
 
 #: docs/certificates.md
 msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one."
-msgstr ""
+msgstr "Il écrit les liens que KMIP donne à un remplaçant (*Replacement Object Link*, *Replaced Object Link*) si le serveur ne l'a pas fait, et lui passe les noms de l'ancien, pour qu'un programme qui cherche le certificat par son nom trouve le nouveau."
 
 #: docs/certificates.md
 msgid "It reads both again and says how they were left."
-msgstr ""
+msgstr "Il relit les deux et dit dans quel état ils sont restés."
 
 #: docs/certificates.md
 msgid "From step 3 on it does not fail: the server has a certificate, and its identifier is what matters. What is not right is in `problems`, and a problem that leaves the new certificate in doubt stops there. Who has the names then depends on the operation:"
-msgstr ""
+msgstr "À partir de l'étape 3, il n'échoue pas : le serveur a un certificat, et c'est son identifiant qui compte. Ce qui ne va pas est dans `problems`, et un problème qui laisse un doute sur le nouveau certificat arrête tout là. Qui a alors les noms dépend de l'opération :"
 
 #: docs/certificates.md
 msgid "With *Certify*, **the old one**: the names move last, in step 5."
-msgstr ""
+msgstr "Avec *Certify*, **l'ancien** : les noms passent en dernier, à l'étape 5."
 
 #: docs/certificates.md
 msgid "With *Re-certify*, **the new one**. KMIP has the server move the names, write the links and lead the public key to the new certificate in the operation itself (2.1 §6.1.45), before anybody can compare anything. KMIPKit cannot prevent it; the problem says it, and [this is how it is undone](1)."
-msgstr ""
+msgstr "Avec *Re-certify*, **le nouveau**. KMIP veut que le serveur déplace les noms, écrive les liens et fasse mener la clé publique au nouveau certificat dans l'opération elle-même (2.1 §6.1.45), avant que quiconque puisse comparer quoi que ce soit. KMIPKit ne peut pas l'empêcher ; le problème le dit, et [voici comment cela se défait](1)."
 
 #: docs/certificates.md
 msgid "If a program takes its certificate from the KMS by name, and what the authority issues may differ, renew with *Certify*: a new pair, or a PKCS#10 request of another key."
-msgstr ""
+msgstr "Si un programme prend son certificat dans le KMS par son nom, et que ce qu'émet l'autorité peut différer, renouvelez avec *Certify* : une nouvelle paire, ou une demande PKCS#10 d'une autre clé."
 
 #: docs/certificates.md
 msgid "**The old certificate is neither revoked nor destroyed**, and it is still valid for whoever receives it. Install the new one everywhere, and then revoke the old one."
-msgstr ""
+msgstr "**L'ancien certificat n'est ni révoqué ni détruit**, et il est toujours valide pour qui le reçoit. Installez le nouveau partout, puis révoquez l'ancien."
 
 #: docs/certificates.md
 msgid "The renewal can be called again. After a cut, or a problem that was put right, the same call goes on with the certificate that was made, and does not ask for another: it finds it by the link of the old one, by that of the public key or by its name (`NAME-renewing`, with the constant `RENEWING_SUFFIX`, which a *Certify* gives it until it takes the name of the old one; if the old one has several names, each is written so before it moves). An old certificate without a name that is renewed for a PKCS#10 request of another key leaves nothing to find it by: see what the server has before you call it again. It does not go on with one that was revoked."
-msgstr ""
+msgstr "Le renouvellement peut être appelé de nouveau. Après une coupure, ou un problème corrigé, le même appel continue avec le certificat qui a été créé, et n'en demande pas un autre : il le trouve par le lien de l'ancien, par celui de la clé publique ou par son nom (`NAME-renewing`, avec la constante `RENEWING_SUFFIX`, qu'un *Certify* lui donne jusqu'à ce qu'il prenne le nom de l'ancien ; si l'ancien a plusieurs noms, chacun s'écrit ainsi avant de passer). Un ancien certificat sans nom, renouvelé pour une demande PKCS#10 d'une autre clé, ne laisse rien par quoi le trouver : voyez ce qu'a le serveur avant de l'appeler de nouveau. Il ne continue pas avec un certificat révoqué."
 
 #: docs/certificates.md
 msgid "What to do with each problem"
-msgstr ""
+msgstr "Que faire avec chaque problème"
 
 #: docs/certificates.md
 msgid "Problem"
-msgstr ""
+msgstr "Problème"
 
 #: docs/certificates.md
 msgid "Not as replaced"
-msgstr ""
+msgstr "Différent du remplacé"
 
 #: docs/certificates.md
 msgid "The new one is for another subject, lacks an alternative name, or is of another key, or no link says of which public key it is; or the server answered with the old one."
-msgstr ""
+msgstr "Le nouveau est pour un autre sujet, n'a pas l'un des noms alternatifs, ou est d'une autre clé, ou aucun lien ne dit de quelle clé publique il est ; ou le serveur a répondu par l'ancien."
 
 #: docs/certificates.md
 msgid "Do not install it. See what the authority behind the KMS issues, and [undo it](1)."
-msgstr ""
+msgstr "Ne l'installez pas. Voyez ce qu'émet l'autorité qui est derrière le KMS, et [défaites-le](1)."
 
 #: docs/certificates.md
 msgid "Dates"
-msgstr ""
+msgstr "Dates"
 
 #: docs/certificates.md
 msgid "It has ended already, it is not valid yet, or it does not last longer than the old one: many authorities end a certificate when they end themselves."
-msgstr ""
+msgstr "Il a déjà expiré, il n'est pas encore valide, ou il ne dure pas plus longtemps que l'ancien : beaucoup d'autorités font expirer un certificat quand elles expirent elles-mêmes."
 
 #: docs/certificates.md
 msgid "Look at `not_before` and `not_after`. If it is not valid yet, call it again when it is. If it had ended, or ends before it is *Active*, [undo it](1). If it only ends too soon, the renewal went on."
-msgstr ""
+msgstr "Regardez `not_before` et `not_after`. S'il n'est pas encore valide, appelez de nouveau le renouvellement quand il le sera. S'il avait expiré, ou s'il expire avant d'être *Active*, [défaites-le](1). S'il expire seulement trop tôt, le renouvellement a continué."
 
 #: docs/certificates.md
 msgid "Not active"
-msgstr ""
+msgstr "Pas actif"
 
 #: docs/certificates.md
 msgid "It could not be activated."
-msgstr ""
+msgstr "Il n'a pas pu être activé."
 
 #: docs/certificates.md
 msgid "Put the cause right and call it again."
-msgstr ""
+msgstr "Corrigez la cause et appelez-le de nouveau."
 
 #: docs/certificates.md
 msgid "Not linked"
-msgstr ""
+msgstr "Pas lié"
 
 #: docs/certificates.md
 msgid "A link could not be written, or leads to another certificate; or the server did not link the public key to the new one."
-msgstr ""
+msgstr "Un lien n'a pas pu être écrit, ou mène à un autre certificat ; ou le serveur n'a pas lié la clé publique au nouveau."
 
 #: docs/certificates.md
 msgid "If it leads to another, somebody else renewed it too. If it is that of the public key, the new certificate is good and has the names: only who looks for it from the key does not find it. Otherwise, call it again."
