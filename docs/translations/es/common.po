@@ -4902,10 +4902,8 @@ msgid "null: nothing is checked"
 msgstr "null: no se comprueba nada"
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on."
-msgstr "Las listas de revocación en las que se busca el certificado de quien se conecta, y su cadena. Cuentan todas las listas de todos ellos. Desde la 1.6.0"
+msgstr "Las listas de revocación en las que se busca el certificado de quien se conecta, y su cadena. Cuentan las listas de los tres. Desde la 1.6.0."
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
@@ -5268,10 +5266,8 @@ msgid "A request is started with a shortcut, refined, and sent:"
 msgstr "Una petición se empieza con un atajo, se completa y se envía:"
 
 #: docs/java.md
-#, fuzzy
-#| msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
 msgid "The request form is for a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
-msgstr "La forma con petición es para una operación que no tiene atajo (*Query*, *Export*, *Derive Key*...), un campo que ningún atajo cubre, y código que maneja peticiones de cualquier operación ([peticiones](1))."
+msgstr "La forma con petición es para un campo que ningún atajo cubre, y para código que maneja peticiones de cualquier operación ([peticiones](1))."
 
 #: docs/java.md
 msgid "[Installing and running](1)"
