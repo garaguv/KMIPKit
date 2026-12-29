@@ -11,6 +11,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - `--require-subject-alt-name true`, a variable and a setting of the file too: the name of the server is looked for only in the *Subject
@@ -119,12 +121,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
-- `kmipkit key create --algorithm DSA` without `--length` is wrong usage: it asked for 256 bits, which is no DSA key.
-- The help of `kmipkit encrypt` and `kmipkit decrypt` says when to use `kmipkit crypto encrypt` and
-  `kmipkit crypto decrypt`.
-- `kmipkit key export --json` always has `key_hex`, null without `--show`.
-- With a user name and a device, the user name goes first in each request, as in every language.
-  KMIP gives the order no meaning.
 - Breaking: `kmipkit rewrap` needs `--from ID`, the KMS key the file is sealed with, as `rewrap-all`
   does. A file that names another key is refused and left as it was
   ([docs/cli/envelope.md](../../docs/cli/envelope.md#kmipkit-rewrap-file)).
@@ -154,6 +150,12 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   nothing: the recipe says what the key is.
 - Breaking: `kmipkit transfer --table` does not take the file of `--journal`, nor one that has only a part of the first line
   of a table. A table of an earlier run is replaced once the new one is whole.
+- `kmipkit key create --algorithm DSA` without `--length` is wrong usage: it asked for 256 bits, which is no DSA key.
+- The help of `kmipkit encrypt` and `kmipkit decrypt` says when to use `kmipkit crypto encrypt` and
+  `kmipkit crypto decrypt`.
+- `kmipkit key export --json` always has `key_hex`, null without `--show`.
+- With a user name and a device, the user name goes first in each request, as in every language.
+  KMIP gives the order no meaning.
 - `kmipkit key list` takes identifiers of up to 64 MiB in all: more is an error
   ([docs/cli/key.md](../../docs/cli/key.md#kmipkit-key-list)).
 - What reads every key or certificate of the server (`kmipkit inventory`, `kmipkit policy inventory`,
@@ -392,7 +394,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   from `KMIP_PASSWORD`, a file only its owner reads, or asked without echo.
   Output for people or `--json`; exit status 0, 1, 2 or 3.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

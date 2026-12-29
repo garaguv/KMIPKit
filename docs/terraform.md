@@ -48,13 +48,13 @@ terraform {
 ### Without the registry
 
 Until it is there, or on a machine with no Internet, put the zip of your
-platform, from the [GitHub release `v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1),
+platform, from the [GitHub release `v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0),
 in one of the directories Terraform looks in, with this path and without
 unpacking it:
 
 ```sh
 mkdir -p ~/.terraform.d/plugins/registry.terraform.io/kmipkit/kmip
-cp terraform-provider-kmip_1.5.1_linux_amd64.zip ~/.terraform.d/plugins/registry.terraform.io/kmipkit/kmip/
+cp terraform-provider-kmip_1.6.0_linux_amd64.zip ~/.terraform.d/plugins/registry.terraform.io/kmipkit/kmip/
 ```
 
 (On Windows, `%APPDATA%\terraform.d\plugins`; for OpenTofu,

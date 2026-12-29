@@ -14,6 +14,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - `Batch::clear_settings` takes back how a batch is to be sent, for one that is sent again after an
@@ -69,33 +71,20 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Changed
 
-- The text of an `Error::Key`, an `Error::Envelope` and an `Error::Transfer` that come before anything
-  is sent ends with `; nothing was sent`.
 - Breaking: a text of a request with a zero byte is refused with `Error::InvalidRequest`, and nothing is
   sent: an identifier, a link, a name, a credential, a *Client Correlation Value*. A text of C ends at
   that byte, so another program would name another object; the other languages refused it already, and so
   did an envelope. Use a text without it. To send one all the same, make the item: the payload of
   `send_operation`, a field of a vendor, the *Attribute Value* of a vendor attribute or a
   `Credential::Other`.
-- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
-  it must be and an example. `LoadError::others` has those after the first.
-- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
-  that of its attributes did.
 - Breaking: a message with more than 262,144 items is refused, unless `max_message_size`
-  was raised (one more for each 64 bytes) or the program sets the new limit. An item
-  takes 8 bytes of a message and up to some 180 of memory once it is read.
+  was raised (one more for each 64 bytes) or the program sets the new limit.
   `DecodeErrorKind::TooManyItems` says it of TTLV.
 - Breaking: `codec::describe`, a trace and a preview hide a text or a number that KMIP
   does not say what it is, as `(hidden)`: the value of a vendor's attribute, and what is
   under a tag that is not KMIP's. `{:?}` of a response hides the same. The message as it
   arrived has them
   ([docs/diagnostics.md](../../docs/diagnostics.md#what-a-trace-never-shows)).
-- The text of an item or a message for a person is cut at 1 MiB, and its last line says
-  how many items are not shown whole.
-- `Client::serve`, `s2c::serve` and `s2c::respond` answer a server with at most the
-  bytes its *Maximum Response Size* says, and at most those of a message they would read
-  (never fewer than 64 KiB). The first request whose answer does not fit is refused with
-  *Response Too Large*, and those after it are neither performed nor answered.
 - Breaking: an XML message is refused if an element has more than four attributes, those
   KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
   the elements around it.
@@ -118,8 +107,6 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   `transfer`, stopped by the request hook at its second request; and also wrapping a key for a cloud (BYOK),
   sealing a file that grew meanwhile, and agreeing on a version of KMIP. `Error::nothing_was_sent` is false for
   it; it was true. `kind` answers as before, and a `match` on the variant looks at `cause()`.
-- On Linux and macOS the crate depends on `nix`, to open and rename files in a folder that is open
-  ([supply chain](../../docs/evaluating/supply-chain.md#the-dependency-tree)).
 - Breaking: a file or a text of authorities with a revocation list in it is refused, for a
   client and for a listener, with a configuration error that says where the list goes
   (`crl_file` or `crl_pem`). A revocation list is read only where
@@ -127,6 +114,20 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - Breaking: the whole TLS handshake with a listener has 30 seconds at most unless
   `ListenerConfig::handshake_timeout` says otherwise. It was the `timeout` of the listener, also
   when that is longer, or none.
+- The text of an `Error::Key`, an `Error::Envelope` and an `Error::Transfer` that come before anything
+  is sent ends with `; nothing was sent`.
+- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
+  it must be and an example. `LoadError::others` has those after the first.
+- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
+  that of its attributes did.
+- The text of an item or a message for a person is cut at 1 MiB, and its last line says
+  how many items are not shown whole.
+- `Client::serve`, `s2c::serve` and `s2c::respond` answer a server with at most the
+  bytes its *Maximum Response Size* says, and at most those of a message they would read
+  (never fewer than 64 KiB). The first request whose answer does not fit is refused with
+  *Response Too Large*, and those after it are neither performed nor answered.
+- On Linux and macOS the crate depends on `nix`, to open and rename files in a folder that is open
+  ([supply chain](../../docs/evaluating/supply-chain.md#the-dependency-tree)).
 - `Listener::accept` makes the handshakes of several servers beside each other: one that
   connects and says nothing holds no other. Closing the listener closes the ones under way
   instead of finishing one of them.
@@ -1387,7 +1388,8 @@ a MINOR release may change the interface
   *Vendor Attribute* by the vendor and name of an
   `AttributeReference::Vendor`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

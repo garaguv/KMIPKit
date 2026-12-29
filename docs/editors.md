@@ -58,7 +58,7 @@ Cursor, Gitpod, Eclipse Theia).
 [GitHub release](https://github.com/garaguv/KMIPKit/releases/latest):
 
 ```bash
-code --install-extension kmipkit-1.5.0.vsix
+code --install-extension kmipkit-1.6.0.vsix
 ```
 
 or *Extensions: Install from VSIX...* in the command palette. When it is on

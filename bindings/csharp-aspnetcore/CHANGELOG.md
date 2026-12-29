@@ -10,6 +10,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - `KmipKit:RequireSubjectAltName`: the name of the server is looked for only in the *Subject
@@ -143,7 +145,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `AddDataProtection().ProtectKeysWithKmip()`, the key ring sealed with the
   envelope, keys of former KMS keys opened through `Envelope:Accept`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-aspnetcore-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-aspnetcore-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

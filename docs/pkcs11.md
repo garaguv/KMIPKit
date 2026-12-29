@@ -16,8 +16,8 @@ server in Python or Node.js has its key in the KMS with it, on Windows and macOS
 ## Install
 
 Take the file of your platform from the
-[release `v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1),
-`kmipkit-pkcs11-1.5.1-<platform>.tar.gz` (`.zip` on Windows):
+[release `v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0),
+`kmipkit-pkcs11-1.6.0-<platform>.tar.gz` (`.zip` on Windows):
 
 | Platform | The module |
 |---|---|

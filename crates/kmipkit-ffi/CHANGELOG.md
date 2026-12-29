@@ -19,6 +19,8 @@ says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - `kmip_item_equal`: whether two items are the same, their tags, types and values and those of all
@@ -93,25 +95,13 @@ says so, and the heading of the release gives the new number.
 
 ### Changed
 
-- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
-  it must be and an example.
-- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
-  that of its attributes did.
 - Breaking: a message with more than 262,144 items is refused, unless `max_message_size`
-  was raised (one more for each 64 bytes) or the program sets the new limit. An item
-  takes 8 bytes of a message and up to some 180 of memory once it is read.
+  was raised (one more for each 64 bytes) or the program sets the new limit.
   `KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS` says it of TTLV.
 - Breaking: `kmip_item_describe`, a trace and a preview hide a text or a number that
   KMIP does not say what it is, as `(hidden)`: the value of a vendor's attribute, and
   what is under a tag that is not KMIP's. The message as it arrived has them
   ([docs/diagnostics.md](../../docs/diagnostics.md#what-a-trace-never-shows)).
-- The text of an item or a message for a person is cut at 1 MiB, and its last line says
-  how many items are not shown whole.
-- `kmip_client_serve`, `kmip_connection_serve` and `kmip_respond` answer a server with
-  at most the bytes its *Maximum Response Size* says, and at most those of a message
-  they would read (never fewer than 64 KiB). The first request whose answer does not fit
-  is refused with *Response Too Large*, and those after it are neither performed nor
-  answered.
 - Breaking: an XML message is refused if an element has more than four attributes, those
   KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
   the elements around it.
@@ -136,6 +126,20 @@ says so, and the heading of the release gives the new number.
   it is given as one.
 - Breaking: the whole TLS handshake with a listener has 30 seconds at most unless `handshake_timeout_ms`
   says otherwise. It was the `timeout` of the listener, also when that is longer, or none.
+- Breaking: bytes with a length and a null pointer are refused with `KMIP_STATUS_INVALID_ARGUMENT`,
+  as a list was already: a certificate, a revocation list, a key or a field of a request that the
+  program meant to give was left out without a word. Of bytes that are not given, the length is 0.
+- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
+  it must be and an example.
+- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
+  that of its attributes did.
+- The text of an item or a message for a person is cut at 1 MiB, and its last line says
+  how many items are not shown whole.
+- `kmip_client_serve`, `kmip_connection_serve` and `kmip_respond` answer a server with
+  at most the bytes its *Maximum Response Size* says, and at most those of a message
+  they would read (never fewer than 64 KiB). The first request whose answer does not fit
+  is refused with *Response Too Large*, and those after it are neither performed nor
+  answered.
 - `kmip_listener_accept` makes the handshakes of several servers beside each other: one that
   connects and says nothing holds no other. Closing the listener closes the ones under way
   instead of finishing one of them.
@@ -145,9 +149,6 @@ says so, and the heading of the release gives the new number.
   number ([docs/telemetry.md](../../docs/telemetry.md#names)).
 - `kmip_string_free` erases the text before it frees it, and no other copy of it is made: that of
   `kmip_item_copy_text` may be a password ([docs/c/memory.md](../../docs/c/memory.md#buffers-and-text)).
-- Breaking: bytes with a length and a null pointer are refused with `KMIP_STATUS_INVALID_ARGUMENT`,
-  as a list was already: a certificate, a revocation list, a key or a field of a request that the
-  program meant to give was left out without a word. Of bytes that are not given, the length is 0.
 
 ### Fixed
 
@@ -1377,7 +1378,8 @@ server, Cosmian KMS 5.30.0.
   rpath, so the program is linked with `-Wl,-rpath,<archive>/lib`
   (docs/c/building.md).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

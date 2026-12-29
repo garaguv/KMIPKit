@@ -10,6 +10,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - `--require-subject-alt-name`: the name of the server is looked for only in the *Subject
@@ -250,7 +252,8 @@ script that runs the command, is a MAJOR version. The breaking changes since
   program over the C library: off by default, to the standard error or to a
   file ([guide](../../docs/probe.md#running-it)).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/probe-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/probe-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

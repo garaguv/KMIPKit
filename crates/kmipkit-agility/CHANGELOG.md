@@ -10,6 +10,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - `CentralBuilder::max_connections_per_client`, and `--max-connections-per-client` in
@@ -30,9 +32,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
-- A `timeout`, a `message_timeout` or an `accept_timeout` of zero in the `ListenerConfig` of a
-  central server is the default, as every other setting of it at zero and as in the other
-  languages. The first two were refused, and with the third a thread was always busy.
 - Breaking: a key that the server says is not *Sensitive*, or is *Extractable*, where its recipe
   says `Sensitive: true` or `Extractable: false`, is not what the recipe says: a rotation
   refuses it and a migration makes another, since *Re-key* gives the new key what the old one
@@ -56,14 +55,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   error of before inside, also when a `KeyError` other than `Client` is made an `Error`.
   `Error::nothing_was_sent` is false for it; it was true. `kind` answers as before, and a `match` on the
   variant looks at `cause()`.
-- The file of serials of a store and the journal of a central server have the highest serial of
-  each key that signed a policy, and only those of the keys trusted now count: once a key is not
-  trusted, its serials do not decide which versions of the others are taken, and they count again
-  if it is trusted again. A file that an earlier version wrote is read, and its serials count
-  whatever the keys; what is written has also what the earlier versions read ([the
-  format](../../docs/agility/policy-format.md#signed-policies)).
-- The CSV of an inventory puts a `'` also before a formula that comes after blanks, after a `;`,
-  a tab or the end of a line, or that begins with a sign in full width.
 - Breaking: a central server closes a new connection of a client that has 256 open. The copies of a
   program that share a certificate are one client: with more than some 200, give a larger
   `max_connections_per_client`.
@@ -74,6 +65,17 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   has not written the status for 60 seconds: it does not run, or cannot write its state folder.
 - Breaking: `deprecate` and `restore` refuse a file older than the version published last, as the
   journal of the server says.
+- A `timeout`, a `message_timeout` or an `accept_timeout` of zero in the `ListenerConfig` of a
+  central server is the default, as every other setting of it at zero and as in the other
+  languages. The first two were refused, and with the third a thread was always busy.
+- The file of serials of a store and the journal of a central server have the highest serial of
+  each key that signed a policy, and only those of the keys trusted now count: once a key is not
+  trusted, its serials do not decide which versions of the others are taken, and they count again
+  if it is trusted again. A file that an earlier version wrote is read, and its serials count
+  whatever the keys; what is written has also what the earlier versions read ([the
+  format](../../docs/agility/policy-format.md#signed-policies)).
+- The CSV of an inventory puts a `'` also before a formula that comes after blanks, after a `;`,
+  a tab or the end of a line, or that begins with a sign in full width.
 - A central server closes a connection when the certificate of its client ends, as it refuses a new
   one.
 - A central server reads what a client without a line in `clients.yaml` sends only up to 4 KiB, and
@@ -107,8 +109,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - The messages about a key, a policy or a certificate (errors, problems, findings, the changes of a
   store and the lines of the log) are one line each, whatever a server, a policy or a request
   has in them: what would break the line is written as an escape.
-- Of a version that a server pushes under a name it does not give, nothing is kept if it can never
-  be put in force.
+- A version that a server pushes, of a policy that is not in its list, is not kept by the store if
+  it can never be put in force.
 - With `WhenUnavailable::Refuse`, a version pushed whose serial cannot be written makes the guards refuse, as one
   that is read does: the policies are unavailable until it can.
 - The processes of one program may keep their serials in the same file: each keeps the
@@ -132,8 +134,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   central server.
 - A version whose serial is below that of the version published last is never published, whatever its
   identifier is.
-- Of the reports of connections that ended, those of connections that never listened go first, and
-  the last one of each program goes the last.
+- A central server keeps the reports of 256 connections that ended. When there are more, it
+  forgets first those of connections that never listened for policies, and last the newest one of
+  each program.
 - A store told to refuse without its policies does so too when its connection to the central server
   opens and is lost before the server says anything.
 - A file written whole (the serials a store remembers, a policy, the status) is there after a power
@@ -368,7 +371,8 @@ is](https://github.com/garaguv/KMIPKit/blob/rust-agility-v1.0.0/docs/agility.md)
   `Guard::steps` gives them a request at a time, for a client of another
   language.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

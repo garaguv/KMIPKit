@@ -36,7 +36,7 @@ fetches both, checked against their checksums, and prints what to set
 ([the command kmipkit-library](install.md#with-the-command-kmipkit-library)):
 
 ```sh
-eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.5.1 -agility)"
+eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.6.0 -agility)"
 ```
 
 By hand, cgo finds both with pkg-config, wherever they are unpacked:

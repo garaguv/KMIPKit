@@ -1,8 +1,11 @@
 # Upgrading from 1.5 to 1.6.0
 
-1.6.0 puts limits on what a program takes from a server, a file or the environment, and refuses what it cannot
-trust or check. **Most programs change nothing.** This page has what one may meet, and what to do then. The whole list is in the
-changelog of each package, under *Changed*, first word *Breaking*.
+1.6.0 brings [most of what the library does](cli/coverage.md) to the command line `kmipkit`, TLS sessions that are used again,
+more control of a listener, the keys of tapes, and one format for the file of a vendor. It also puts limits on what a program takes
+from a server, a file or the environment, and refuses what it cannot trust or check: **most programs change nothing** for it.
+
+This page has what a program may meet, and what to do then. Each row is in the changelog of its package, under *Changed*, first
+word *Breaking*, but for those of [the last table](#different-and-nothing-to-change).
 
 Only a MAJOR version breaks a program, though [a MINOR may be stricter where that makes a program
 safer](releases.md#where-a-minor-may-be-stricter): these changes are that.
@@ -12,7 +15,8 @@ the file of serials of a store of policies, the journal of a central server, and
 their owner can write. The other way round, a program of 1.5 does not open the key of a blind index that 1.6.0 made
 [for one column](blind-index.md#of-one-column-or-of-any): update every program that uses the column first.
 
-**Update every package of KMIPKit that a program uses together**, crypto-agility too.
+**Update every package of KMIPKit that a program uses together**, crypto-agility too, and the C library where it is installed
+apart: the C++ and the Go of 1.6.0 do not compile with the headers of an earlier one.
 
 ## In every language
 
@@ -26,7 +30,7 @@ their owner can write. The other way round, a program of 1.5 does not open the k
 | `open_file`, `rewrap_file`, `rewrap_files`, `info_file`, with a pipe or a device | An error, at once | Open what it gives with `open_stream` |
 | The journal of a transfer | Not read if it is a link or, on Unix, if it is of another user or others can write it. A disk without permissions, as `/mnt/c` in WSL, is one | `chmod 600`, or keep it on another disk ([stopping and going on](transfer.md#stopping-and-going-on)) |
 | A transfer without its journal | Says that an object `differs` when neither its *Digest* nor its use shows that it is the same key | Keep the journal, or set `check_use` |
-| A request that the program's own hook refuses, or the library, when the call had sent others before: `retire`, `rewrap`, `transfer`, wrapping a key for a cloud, and the tasks of crypto-agility | `nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before | Before the call is made again, look at what the first one did. In Rust, a `match` on the variant looks at `error.cause()`, or decides by `error.kind()` |
+| A request that the program's own hook refuses, or the library, when the call had sent others before: `retire`, `rewrap`, `transfer`, wrapping a key for a cloud, and the tasks of crypto-agility | `nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed* | Before the call is made again, look at what the first one did. In Rust, a `match` on the variant looks at `error.cause()`, or decides by `error.kind()` |
 | A TLS handshake with a listener | Has 30 seconds, whatever its `timeout` is; 64 may be under way at once, and 16 from one address | `handshake_timeout`, `max_handshakes`, `max_handshakes_per_address`. Behind a balancer every server may come from one address ([listeners](configuration.md#listeners)) |
 
 The names are those of Rust, C, C++ and Python; each language has them in its own form.
@@ -48,17 +52,15 @@ The names are those of Rust, C, C++ and Python; each language has them in its ow
 | A key that the server says is not *Sensitive*, or is *Extractable*, against its recipe | Is not what the recipe says: a rotation refuses it, and a migration makes another | Migrate it ([another algorithm](agility.md#another-algorithm-migration)) |
 | `reencrypt` with OFB or CFB | Needs the IV in the server's answer | Ask for *Random IV* in the parameters |
 | `reencrypt` of data whose key the server does not link to the one in use, or without a tag of 12 bytes at least | Is refused, and the data is not decrypted | Give the old key and the *Cryptographic Parameters* of its data: `old_keys` ([what is refused](agility.md#re-encrypting-what-the-old-key-encrypted)) |
-| The file of serials of a store, and the journal of a central server | Have the highest serial of each key that signed, and only those of the keys trusted now count. What 1.5 wrote counts whatever the keys | Nothing. After a signing key was stolen, delete once the file of serials that 1.5 wrote ([signed policies](agility/policy-format.md#signed-policies)), or move the journal away once ([what the server keeps](agility/central-server.md#what-the-server-keeps)) |
 | A rule on a field of bytes or on a Big Integer | Is applied | Look at the rules that name one ([the format](agility/policy-format.md)) |
-| An inventory, or the list of the certificates | Takes an hour at most | Give it another `time_limit` |
-| Very large sources | 1,024 policies and 16 MiB for each source; 65,536 recipes times rules, and a name of 1,024 bytes, for a policy; 256 MiB of text in an inventory; 64 names on a certificate that is renewed | Divide them |
+| Very large sources | 1,024 policies and 16 MiB for each source, which a server has ten minutes to give; 65,536 recipes times rules, and a name of 1,024 bytes, for a policy; 256 MiB of text in an inventory; 64 names on a certificate that is renewed | Divide them |
 
 Of a central server, inside a program or `kmipkit-agility-server`:
 
 | What | In 1.6.0 | What to do |
 |---|---|---|
 | Many copies of a program with one certificate | 256 connections are open at once with one Common Name | With more than some 200 copies, raise `max_connections_per_client` |
-| What a client sends | 64 KiB at most; the answer to a check, 2 MiB, or what `max_message_size` says | Nothing: the library sends less |
+| What a client sends | 64 KiB and 16,384 items at most; the answer to a check, 2 MiB, or what `max_message_size` says | Nothing: the library sends less |
 | `has_trouble`, and the command `status` | True also when the status was written over 60 seconds ago | Look whether the server runs, and whether it can write its state folder |
 | `deprecate` and `restore` | Refuse a file older than the version published last | Start from the version in force |
 
@@ -69,15 +71,13 @@ Of a central server, inside a program or `kmipkit-agility-server`:
 | `kmipkit decrypt` without `--key-id` | Is wrong usage (exit status 2) | Say the KMS key that sealed the file: `--key-id ID`. [`kmipkit inspect`](cli/envelope.md#kmipkit-inspect-file) says which one the file names, and `--any-key` opens it with that one, as 1.5 did |
 | `kmipkit rewrap` without `--from` | Is wrong usage. A file that names another key is refused, and left as it was | `--from ID`, the key it is sealed with, as in `rewrap-all` |
 | `--host` or `KMIP_HOST`, with a configuration file whose server has another `host` | The server of `default:` is not used at all, nor its password or its certificates. One named with `--server` or `KMIP_SERVER` is wrong usage | Write the other host as another server of the file ([a server is for its host](cli.md#a-server-of-the-file-is-for-its-host)) |
-| `KMIP_PASSWORD` or `KMIP_PASSWORD_FILE`, with `--server NAME` and a server that has its own `password-file` | Is wrong usage, and no password is sent. The same for `KMIP_DEVICE_PASSWORD` and `KMIP_DEVICE_PASSWORD_FILE` | Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins ([the connection](cli.md#the-connection)) |
+| `KMIP_PASSWORD` or `KMIP_PASSWORD_FILE`, with `--server NAME` and a server that has its own `password-file` | Is wrong usage, and no password is sent. The same for the password of the device (`KMIP_DEVICE_PASSWORD`, `KMIP_DEVICE_PASSWORD_FILE`) and for `credential-file` (`KMIP_CREDENTIAL_FILE`) | Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins ([the connection](cli.md#the-connection)) |
 | `-` as the identifier of `key show`, `activate`, `revoke`, `destroy` and `rotate`, or as the file of `key import` | Is the standard input, as in most programs: the identifiers, one in each line, or the key. What destroys or revokes needs `--yes` with it | A file called `-` is `./-`. An object whose identifier is `-`: `echo - \| kmipkit key show -` ([more](cli.md#identifiers-from-the-standard-input)) |
 | `kmipkit policy check`, `inventory` and `rotate` | What they send follows the policies they are given, as with `--policy`: a request that a rule refuses is not sent | Look at the rule that the error names; `--policy-mode warn` sends it and says it |
 | `kmipkit policy rotate`, if the server does not give all its keys | The exit status is 1, and it says so. It rotates those it knows | Give the client a server or a user that lists them all, and run it again |
 | `kmipkit run` with `kmip@name=NAME`, if the server has more objects with that name than it gives, or does not look at *Offset Items* nor say how many there are | Is an error, and the program does not run | Name the object by its identifier: `kmip@ID` |
 | `kmipkit key create --recipe` with `--algorithm`, `--length`, `--usage` or `--group` | Is wrong usage: they did nothing, as the recipe says what the key is | Leave them out |
 | `kmipkit transfer --table`, with the file of the journal, or with one that has only a part of the first line of a table | Is an error, and the file is left as it was | Another name, or delete the file |
-| A text of the server or of a file, in what a command writes for people | Is on one line: a line break is `\n`, and a tab is escaped too | Read `--json` in a script |
-| An output that cannot be written (a full disk) | The exit status is 1. A reader that went away, as `head`, is still 0 | Nothing |
 
 ## In one package only
 
@@ -89,15 +89,26 @@ Of a central server, inside a program or `kmipkit-agility-server`:
 | Kubernetes | A `secretData` that was in the KMS already must have the type and the value of its Secret, or the reason is `Mismatch` | Make them the same |
 | Kubernetes | A `secretData` whose Secret is there, and has not its key or has it empty, has the reason `InvalidSecret`. It was `SecretNotFound`, which is now only of a Secret that is not there | Look for both reasons, where a script or an alert looks for one |
 | Kubernetes | A name is not used if the KMS may have more objects than it gives: asked for the next ones it gives the same again, and it does not say how many there are. The reason is `Incomplete` | Name the object by its `uniqueIdentifier`, or use a KMS that looks at *Offset Items* or gives *Located Items* |
-| Kubernetes | The message of a request that the KMS refused has the operation, its *Result Reason* and what may fix it, and not the words of the KMS | Read those in the log of the KMS |
 | Kubernetes | With `deletionPolicy: Destroy`, a resource stays while its object is in the KMS without its name: `Renamed` | Destroy the object, give it its name back, or set `Retain` |
-| Spring Boot and ASP.NET Core | The search of a secret by its name takes 120 seconds at most, and then it is as if the KMS did not answer | `kmipkit.exchange-timeout`, or `KmipKit:ExchangeTimeout` |
 | Spring Boot | A secret with `#{` in it is an error in an `@Value` and in `Environment.getProperty` | Bind it with `@ConfigurationProperties` ([the starter](java/spring-boot.md)) |
 | Rust | A text of a request with a zero byte is refused, and nothing is sent, as in the other languages: an identifier, a link, a name, a credential, a correlation value. In C a text ends there, and would name another object | Use a text without it. To send one all the same, [make the item](rust/requests.md) |
 | C | Bytes with a length and a null pointer are refused, as a list already was, and in crypto-agility a list too: before, a revocation list or a field given so was left out without a word | Give 0 as the length of what is not given |
 | Python and Node.js | Two items (`==`, `equals`) are compared by their tags, types and bytes, as in the other languages, and not as TTLV writes them. A *Big Integer* of `01` is no longer equal to one of `00 01`. This is no stricter check but an exception, decided by the owner because nobody uses the library in production yet | To compare as before, compare `encode()`. To compare the numbers in Python, `int.from_bytes(item.get_bytes(), "big", signed=True)` |
 | Go | `WithReplacing(nil)` and `WithWrapping(nil)` are refused when the request is sent | Leave the option out |
 | Go | An `Item` of type Integer, Enumeration or Interval whose `Number` does not fit in 32 bits is refused when it is sent | Send a number that fits |
+
+## Different, and nothing to change
+
+These are in the changelogs without the word *Breaking*: a limit far above what a program does, or a correction.
+
+| Where | In 1.6.0 | If it matters |
+|---|---|---|
+| Crypto-agility: the file of serials of a store, and the journal of a central server | They have the highest serial of each key that signed, and only those of the keys trusted now count. What 1.5 wrote counts whatever the keys | After a signing key was stolen, delete once the file of serials that 1.5 wrote ([signed policies](agility/policy-format.md#signed-policies)), or move the journal away once ([what the server keeps](agility/central-server.md#what-the-server-keeps)) |
+| Crypto-agility and the command line: an inventory, or the list of the certificates | Takes an hour at most | Give it another `time_limit`, or `--time-limit` |
+| Spring Boot and ASP.NET Core: a secret looked for by its name | The search takes 120 seconds at most, and then it is as if the KMS did not answer | `kmipkit.exchange-timeout`, or `KmipKit:ExchangeTimeout` |
+| Kubernetes: a request that the KMS refused | The message has the operation, its *Result Reason* and what may fix it, and not the words of the KMS | Read those in the log of the KMS |
+| `kmipkit`: a text of the server or of a file, in what a command writes for people | Is on one line: a line break is `\n`, and a tab is escaped too | Read `--json` in a script |
+| `kmipkit`: an output that cannot be written (a full disk) | The exit status is 1. A reader that went away, as `head`, is still 0 | Nothing |
 
 Changelogs: [Rust](../crates/kmipkit/CHANGELOG.md) and [its crypto-agility](../crates/kmipkit-agility/CHANGELOG.md),
 [C](../crates/kmipkit-ffi/CHANGELOG.md) and [its](../crates/kmipkit-agility-ffi/CHANGELOG.md),

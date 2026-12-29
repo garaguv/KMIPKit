@@ -18,6 +18,8 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - `Error.UnreadEncoding`: the encoding that an answer that cannot be read arrived in, kept or not.
@@ -73,24 +75,13 @@ its shared library: the notes of each release say which release of
 
 ### Changed
 
-- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
-  it must be and an example.
-- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
-  that of its attributes did.
 - Breaking: a message with more than 262,144 items is refused, unless `MaxMessageSize`
-  was raised (one more for each 64 bytes) or the program sets the new limit. An item
-  takes 8 bytes of a message and up to some 180 of memory once it is read.
+  was raised (one more for each 64 bytes) or the program sets the new limit.
   `TTLVProblemTooManyItems` says it of TTLV.
 - Breaking: `Item.String`, a trace and a preview hide a text or a number that KMIP does
   not say what it is, as `(hidden)`: the value of a vendor's attribute, and what is
   under a tag that is not KMIP's. The message as it arrived has them
   ([docs/diagnostics.md](../../docs/diagnostics.md#what-a-trace-never-shows)).
-- The text of an item or a message for a person is cut at 1 MiB, and its last line says
-  how many items are not shown whole.
-- `Client.Serve`, `Connection.Serve` and `Respond` answer a server with at most the
-  bytes its *Maximum Response Size* says, and at most those of a message they would read
-  (never fewer than 64 KiB). The first request whose answer does not fit is refused with
-  *Response Too Large*, and those after it are neither performed nor answered.
 - Breaking: an XML message is refused if an element has more than four attributes, those
   KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
   the elements around it.
@@ -111,12 +102,6 @@ its shared library: the notes of each release say which release of
   client and for a listener, with a configuration error that says where the list goes (`CRLFile`
   or `CRLPEM`). A revocation list is read only where
   it is given as one.
-- `Listener.Accept` makes the handshakes of several servers beside each other: one that connects
-  and says nothing holds no other. Closing the listener closes the ones under way instead of
-  finishing one of them.
-- The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, since
-  the server chooses its number: a backend keeps a series for each value. The span still has the
-  number ([docs/telemetry.md](../../docs/telemetry.md#names)).
 - Breaking: `WithReplacing(nil)` and `WithWrapping(nil)` are refused when the request is sent, as
   `WithAttribute(nil)` is: `Name` of a text that cannot be a name is nil. A program that gives nil for
   "none" leaves the option out.
@@ -124,6 +109,22 @@ its shared library: the notes of each release say which release of
   bits is refused when it is sent.
 - Breaking: the whole TLS handshake with a listener has 30 seconds at most unless `HandshakeTimeout` says
   otherwise. It was the `timeout` of the listener, also when that is longer, or none.
+- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
+  it must be and an example.
+- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
+  that of its attributes did.
+- The text of an item or a message for a person is cut at 1 MiB, and its last line says
+  how many items are not shown whole.
+- `Client.Serve`, `Connection.Serve` and `Respond` answer a server with at most the
+  bytes its *Maximum Response Size* says, and at most those of a message they would read
+  (never fewer than 64 KiB). The first request whose answer does not fit is refused with
+  *Response Too Large*, and those after it are neither performed nor answered.
+- `Listener.Accept` makes the handshakes of several servers beside each other: one that connects
+  and says nothing holds no other. Closing the listener closes the ones under way instead of
+  finishing one of them.
+- The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, since
+  the server chooses its number: a backend keeps a series for each value. The span still has the
+  number ([docs/telemetry.md](../../docs/telemetry.md#names)).
 - An `Options` has a `Format`: it prints `HTTPSPath` without its query, which may hold a token.
 
 ### Fixed
@@ -1320,7 +1321,8 @@ OASIS publishes with KMIP and against one real server, Cosmian KMS 5.30.0.
   Cosmian's subject structure when it names Cosmian KMS. `common.Retire`
   and `key_lifecycle` use `client.Retire`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go/v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go/v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

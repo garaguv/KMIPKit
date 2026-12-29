@@ -12,6 +12,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - `requireSubjectAltName: true` in a `KmipConnection`: the name of the server is looked for only in the *Subject
@@ -43,10 +45,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - Breaking: a name whose objects the KMS may not give all is not used, and the reason is `Incomplete`: a KMS that gives
   the same objects again when it is asked for the next ones, and does not say how many there are (*Located Items*). Another
   object may have the same name.
-- The message of a KMS that refuses a request says the operation, its *Result Reason* and what may fix it, and
-  not what the KMS says in words of its own: it goes to the status, the events and the log.
 - Breaking: `deletionPolicy: Destroy` does not let the resource go while its object is in the KMS and has lost its name: the
   reason is `Renamed`. Destroy the object in the KMS, give it its name back, or set `Retain`.
+- The message of a KMS that refuses a request says the operation, its *Result Reason* and what may fix it, and
+  not what the KMS says in words of its own: it goes to the status, the events and the log.
 - The operator looks at 2 resources of a kind of one namespace at once, and at 8 in all. It was 4 in all.
 - A volume that the driver gave up asks nothing more of the KMS, and more than 16 volumes of a namespace that wait for the
   KMS are told `Busy`: the kubelet asks again.
@@ -134,7 +136,8 @@ The first release.
   KMS as files. The operator reads no Secret until it is let into a namespace,
   and no key or secret is in a status, an event or a log.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/kubernetes-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/kubernetes-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

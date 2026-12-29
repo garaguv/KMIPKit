@@ -11,6 +11,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - `require_subject_alt_name = true`: the name of the server is looked for only in the *Subject
@@ -101,7 +103,8 @@ The first release.
   file per platform with the C library and OpenSSL inside: Linux (x86-64
   and arm64, Alpine too), macOS (both) and Windows (x86-64).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/terraform-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/terraform-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

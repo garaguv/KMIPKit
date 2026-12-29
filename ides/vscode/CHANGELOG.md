@@ -10,6 +10,8 @@ A change to the extension adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - The settings `disable-tls-session-reuse` and `require-subject-alt-name`, in the command line's configuration file.
@@ -28,9 +30,6 @@ A change to the extension adds a line under **Unreleased** in the same commit.
   command line of 1.6.0 needs it.
 - The schema of the configuration file of `kmipkit` says that the settings of a server are for its `host`
   alone.
-
-### Changed
-
 - The snippet that encrypts in C takes the whole `kmip_id` of the key, and not its text: a server
   of KMIP 3.0 may name it by a *Reference*, and take nothing else back.
 - The snippet that encrypts says the *IV Length* too, which KMIP asks for with GCM as it does the
@@ -87,7 +86,8 @@ A change to the extension adds a line under **Unreleased** in the same commit.
   `kmipkit.path`, `kmipkit.server`, `kmipkit.config` and
   `kmipkit.validateOnSave`. Nothing runs in a workspace that is not trusted.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/vscode-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/vscode-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.2.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/vscode-v1.2.0

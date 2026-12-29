@@ -11,6 +11,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - `CentralServer.Builder.maxConnectionsPerClient`: how many connections of a central server may be
@@ -42,8 +44,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
   answer to a check may be larger: `CentralServer.Builder.maxMessageSize` says how much, 2 MiB if
   it is not given or is 0. The largest that the library sends has 1 MiB.
 - Breaking: a central server closes a new connection of a client that has 256 open. The copies of
-  a program that share a certificate are one client: with more than some 200, give a larger
-  number.
+  a program that share a certificate are one client: with more than some 200, raise that limit.
 - Breaking: `CentralStatus.hasTrouble` is true also of a status that was written over 60 seconds
   ago: the server does not run, or cannot write its state folder.
 - Breaking: a policy is not deprecated nor restored from a file older than the version published
@@ -108,8 +109,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - The messages about a key, a policy or a certificate (errors, problems, findings, the changes of a
   store and the lines of the log) are one line each, whatever a server, a policy or a request
   has in them: what would break the line is written as an escape.
-- Of a version that a server pushes under a name it does not give, nothing is kept if it can never
-  be put in force.
+- A version that a server pushes, of a policy that is not in its list, is not kept by the store if
+  it can never be put in force.
 - With `Unavailable.REFUSE`, a version pushed whose serial cannot be written makes the guards refuse, as one
   that is read does: the policies are unavailable until it can.
 - The processes of one program may keep their serials in the same file: each keeps the
@@ -133,8 +134,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
   central server.
 - A version whose serial is below that of the version published last is never published, whatever its
   identifier is.
-- Of the reports of connections that ended, those of connections that never listened go first, and
-  the last one of each program goes the last.
+- A central server keeps the reports of 256 connections that ended. When there are more, it
+  forgets first those of connections that never listened for policies, and last the newest one of
+  each program.
 - A store told to refuse without its policies does so too when its connection to the central server
   opens and is lost before the server says anything.
 - A file written whole (the serials a store remembers, a policy, the status) is there after a power
@@ -405,7 +407,8 @@ carries.
   `Policy.check`, `Store.checkWith` and `CentralServer.check`.
 - Errors of its own, `AgilityException`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-agility-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-agility-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

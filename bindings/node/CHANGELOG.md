@@ -7,6 +7,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - `KmipError.unreadEncoding`: the encoding that an answer that cannot be read arrived in, kept or
@@ -66,29 +68,18 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   read, `00 00 00 00 00 00 00 01`. To compare as before, compare `encode()`.
   Only a MAJOR version changes such an answer; this is an exception, decided by the owner of the project
   because nobody uses the library in production yet.
-- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
-  it must be and an example.
-- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
-  that of its attributes did.
 - Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
   capabilities) `KMIPKIT_LIBRARY` and `KMIPKIT_OPENSSL` are not read: who started it wrote its
   environment. It calls `loadLibrary(path)`
   ([docs/node/install.md](../../docs/node/install.md#how-the-library-is-found)).
 - Breaking: a message with more than 262,144 items is refused, unless `maxMessageSize`
-  was raised (one more for each 64 bytes) or the program sets the new limit. An item
-  takes 8 bytes of a message and up to some 180 of memory once it is read.
+  was raised (one more for each 64 bytes) or the program sets the new limit.
   `TtlvProblem.TOO_MANY_ITEMS` says it of TTLV.
 - Breaking: `Item.describe()`, an item in `console.log`, a trace and a preview hide a
   text or a number that KMIP does not say what it is, as `(hidden)`: the value of a
   vendor's attribute, and what is under a tag that is not KMIP's. The message as it
   arrived has them
   ([docs/diagnostics.md](../../docs/diagnostics.md#what-a-trace-never-shows)).
-- The text of an item or a message for a person is cut at 1 MiB, and its last line says
-  how many items are not shown whole.
-- `Client.serve`, `Connection.serve` and `respond` answer a server with at most the
-  bytes its *Maximum Response Size* says, and at most those of a message they would read
-  (never fewer than 64 KiB). The first request whose answer does not fit is refused with
-  *Response Too Large*, and those after it are neither performed nor answered.
 - Breaking: an XML message is refused if an element has more than four attributes, those
   KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
   the elements around it.
@@ -111,6 +102,16 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   it is given as one.
 - Breaking: the whole TLS handshake with a listener has 30 seconds at most unless `handshakeTimeoutMs`
   says otherwise. It was the `timeout` of the listener, also when that is longer, or none.
+- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
+  it must be and an example.
+- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
+  that of its attributes did.
+- The text of an item or a message for a person is cut at 1 MiB, and its last line says
+  how many items are not shown whole.
+- `Client.serve`, `Connection.serve` and `respond` answer a server with at most the
+  bytes its *Maximum Response Size* says, and at most those of a message they would read
+  (never fewer than 64 KiB). The first request whose answer does not fit is refused with
+  *Response Too Large*, and those after it are neither performed nor answered.
 - `Listener.accept` makes the handshakes of several servers beside each other: one that connects
   and says nothing holds no other. Closing the listener closes the ones under way instead of
   finishing one of them.
@@ -623,7 +624,8 @@ The first release.
   Windows (x86-64). With an older one of yours, what it lacks is a `LibraryError`, and the
   rest works.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

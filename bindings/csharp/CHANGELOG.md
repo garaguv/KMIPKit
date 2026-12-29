@@ -16,6 +16,8 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - `Batch.ClearSettings()` takes back how a batch is to be sent, for one that is sent again after an
@@ -71,10 +73,6 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 ### Changed
 
-- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
-  it must be and an example.
-- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
-  that of its attributes did.
 - Breaking: the library inside the package comes before one installed on the system, which is the
   last looked for. A program that uses the installed one names it, with `KMIPKIT_LIBRARY` or
   `Kmip.LoadLibrary`
@@ -86,19 +84,12 @@ interface the binding was generated for (`Abi.AbiVersion`).
   capabilities) `KMIPKIT_LIBRARY` and `KMIPKIT_OPENSSL` are not read: who started it wrote its
   environment. It calls `Kmip.LoadLibrary`.
 - Breaking: a message with more than 262,144 items is refused, unless `MaxMessageSize`
-  was raised (one more for each 64 bytes) or the program sets the new limit. An item
-  takes 8 bytes of a message and up to some 180 of memory once it is read.
+  was raised (one more for each 64 bytes) or the program sets the new limit.
   `TtlvProblem.TooManyItems` says it of TTLV.
 - Breaking: `Item.Describe()`, `Item.ToString()`, a trace and a preview hide a text or a
   number that KMIP does not say what it is, as `(hidden)`: the value of a vendor's
   attribute, and what is under a tag that is not KMIP's. The message as it arrived has
   them ([docs/diagnostics.md](../../docs/diagnostics.md#what-a-trace-never-shows)).
-- The text of an item or a message for a person is cut at 1 MiB, and its last line says
-  how many items are not shown whole.
-- `Client.Serve`, `Connection.Serve` and `Kmip.Respond` answer a server with at most the
-  bytes its *Maximum Response Size* says, and at most those of a message they would read
-  (never fewer than 64 KiB). The first request whose answer does not fit is refused with
-  *Response Too Large*, and those after it are neither performed nor answered.
 - Breaking: an XML message is refused if an element has more than four attributes, those
   KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
   the elements around it.
@@ -121,6 +112,16 @@ interface the binding was generated for (`Abi.AbiVersion`).
   it is given as one.
 - Breaking: the whole TLS handshake with a listener has 30 seconds at most unless `HandshakeTimeout` says
   otherwise. It was the `timeout` of the listener, also when that is longer, or none.
+- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
+  it must be and an example.
+- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
+  that of its attributes did.
+- The text of an item or a message for a person is cut at 1 MiB, and its last line says
+  how many items are not shown whole.
+- `Client.Serve`, `Connection.Serve` and `Kmip.Respond` answer a server with at most the
+  bytes its *Maximum Response Size* says, and at most those of a message they would read
+  (never fewer than 64 KiB). The first request whose answer does not fit is refused with
+  *Response Too Large*, and those after it are neither performed nor answered.
 - `Listener.Accept` makes the handshakes of several servers beside each other: one that connects
   and says nothing holds no other. Closing the listener closes the ones under way instead of
   finishing one of them.
@@ -778,7 +779,8 @@ or a newer one of that ABI, which the package does not carry
 - No dependency on another package, and nothing that keeps a program from
   native AOT.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

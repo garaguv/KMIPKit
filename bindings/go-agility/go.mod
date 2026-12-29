@@ -8,7 +8,7 @@ module github.com/garaguv/KMIPKit/bindings/go-agility
 go 1.24
 
 require (
-	github.com/garaguv/KMIPKit/bindings/go v1.5.1
+	github.com/garaguv/KMIPKit/bindings/go v1.6.0
 )
 
 replace github.com/garaguv/KMIPKit/bindings/go => ../go

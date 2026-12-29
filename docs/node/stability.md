@@ -7,7 +7,7 @@ version, 1.3.0: only a MAJOR breaks a program ([what a version number
 says](../releases.md#what-a-version-number-says)), with one exception: a MINOR
 may make the library stricter where that makes a program safer
 ([where](../releases.md#where-a-minor-may-be-stricter)).
-1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). What is under it, the Rust
+1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)), and 1.6.0 changed how two items [are compared](../upgrading-to-1.6.0.md#in-one-package-only). What is under it, the Rust
 library and its C ABI, is the one every binding uses, stable since 1.0.0; the
 JavaScript has the same tests as the other languages, but nobody has used it
 in production yet that we know of. It has one maintainer.
