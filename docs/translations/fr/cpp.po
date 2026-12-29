@@ -2873,7 +2873,7 @@ msgstr ""
 
 #: docs/cpp/telemetry.md
 msgid "`EventKind::PoolWaited`, when a call waited for a connection of a pool that had all of them in use: `duration` is how long."
-msgstr ""
+msgstr "`EventKind::PoolWaited`, quand un appel a attendu une connexion d'un pool dont toutes étaient occupées : `duration` dit combien de temps."
 
 #: docs/cpp/telemetry.md
 msgid "The clients of a pool call the trace from several threads, perhaps at once: what it counts is guarded by a lock."
@@ -3033,7 +3033,7 @@ msgstr ""
 
 #: docs/cpp/transfer.md
 msgid "`TransferOutcome::Moved`, `AlreadyThere`, `WouldMove` in a rehearsal, `Differs` or `NotMoved`"
-msgstr ""
+msgstr "`TransferOutcome::Moved`, `AlreadyThere`, `WouldMove` dans une répétition à blanc, `Differs` ou `NotMoved`"
 
 #: docs/cpp/transfer.md
 msgid "`TransferWay::Import` or `Register`; `std::nullopt` if it did not get there"
