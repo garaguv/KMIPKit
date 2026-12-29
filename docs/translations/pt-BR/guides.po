@@ -14747,1355 +14747,1355 @@ msgstr "**Não escolhe a codificação de um caso.** Os dos perfis HTTPS, JSON e
 
 #: docs/oasis-player.md
 msgid "**It does not prepare the server.** Some cases need objects, users or settings that exist before the first request."
-msgstr ""
+msgstr "**Não prepara o servidor.** Alguns casos precisam de objetos, usuários ou configurações que existam antes da primeira requisição."
 
 #: docs/oasis-player.md
 msgid "**It sends the values of the case.** When a case encrypts with a generated key and then sends the ciphertext back in *Decrypt*, the player sends the ciphertext written in the case, not the one the server gave. With a mode that checks the ciphertext (padding, an authentication tag), such a case fails. None of the 49 above is one."
-msgstr ""
+msgstr "**Envia os valores do caso.** Quando um caso criptografa com uma chave gerada e depois envia de volta o texto cifrado em *Decrypt*, o executor envia o texto cifrado escrito no caso, não o que o servidor deu. Com um modo que verifica o texto cifrado (padding, uma tag de autenticação), um caso assim falha. Nenhum dos 49 acima é um deles."
 
 #: docs/oasis-player.md
 msgid "**No user name and password.** The cases that need them carry them in their requests."
-msgstr ""
+msgstr "**Sem nome de usuário nem senha.** Os casos que precisam deles os levam em suas requisições."
 
 #: docs/oasis-player.md
 msgid "In `crates/kmipkit-oasis-player`, with no server but the player's own:"
-msgstr ""
+msgstr "Em `crates/kmipkit-oasis-player`, sem outro servidor além do próprio executor:"
 
 #: docs/oasis-player.md
 msgid "**The replay double** (`replay`, in the library) answers a client what the case says, with a value of its own for each symbol. `tests/replay.rs` plays every case against it over TLS: the 595 that are read pass, the 49 above among them, and the double checks that each request was the case's too. The 14 that are not read are listed there with their reason, and a case that is read again fails the test until it is taken off the list."
-msgstr ""
+msgstr "**O dublê de reprodução** (`replay`, na biblioteca) responde a um cliente o que o caso diz, com um valor próprio para cada símbolo. `tests/replay.rs` executa todos os casos contra ele sobre TLS: os 595 que são lidos passam, entre eles os 49 acima, e o dublê verifica que cada requisição também foi a do caso. Os 14 que não são lidos estão listados ali com seu motivo, e um caso que volta a ser lido faz o teste falhar até que seja tirado da lista."
 
 #: docs/oasis-player.md
 msgid "**A double that answers something else**: a result that is a failure, another identifier, another key, an item less, an item more. The case fails, and the test checks the step and the item the player names."
-msgstr ""
+msgstr "**Um dublê que responde outra coisa**: um resultado que é uma falha, outro identificador, outra chave, um item a menos, um item a mais. O caso falha, e o teste verifica o passo e o item que o executor nomeia."
 
 #: docs/oasis-player.md
 msgid "**Every item of every response**, changed and then left out, one at a time (`compare.rs`): some 78,000 answers that are not the case's are told apart, and the 6,600 the rules permit pass."
-msgstr ""
+msgstr "**Cada item de cada resposta**, alterado e depois omitido, um de cada vez (`compare.rs`): umas 78,000 respostas que não são as do caso são distinguidas, e as 6,600 que as regras permitem passam."
 
 #: docs/oasis-player.md
 msgid "**The library's client in the player's place**: `tests/client_profiles.rs` sends the mandatory cases of each client profile with typed requests ([the KMIP client profiles](1))."
-msgstr ""
+msgstr "**O cliente da biblioteca no lugar do executor**: `tests/client_profiles.rs` envia os casos obrigatórios de cada perfil de cliente com requisições tipadas ([os perfis de cliente do KMIP](1))."
 
 #: docs/oasis-player.md
 msgid "**The program**: its report, its status, `--expect-fail` in both directions, a run that plays nothing, and the cases of the HTTPS, JSON and XML profiles, each in its encoding."
-msgstr ""
+msgstr "**O programa**: seu relatório, seu código de saída, `--expect-fail` nos dois sentidos, uma execução que não executa nada, e os casos dos perfis HTTPS, JSON e XML, cada um em sua codificação."
 
 #: docs/oasis-player.md
 msgid "The example is not built with those of the other pages, which are tests of the library: this crate is not one of its dependencies."
-msgstr ""
+msgstr "O exemplo não é compilado com os das outras páginas, que são testes da biblioteca: este crate não é uma de suas dependências."
 
 #: docs/oasis-player.md
 msgid "`play` takes any `kmipkit::transport::Transport`. `replay` is the replay double: it takes a `kmipkit::transport::Responder`, such as a connection a `kmipkit::transport::listener::Listener` accepted. `case_files` lists the cases of a folder."
-msgstr ""
+msgstr "`play` recebe qualquer `kmipkit::transport::Transport`. `replay` é o dublê de reprodução: recebe um `kmipkit::transport::Responder`, como uma conexão que um `kmipkit::transport::listener::Listener` aceitou. `case_files` lista os casos de uma pasta."
 
 #: docs/secrets.md
 msgid "Freeing memory does not clear it. A key that the library held in a `Vec<u8>` stays in the process until something else overwrites it, and can end up in a core dump, in swap, or in the answer to a bug that reads memory it should not. KMIPKit overwrites with zeros the memory it controls that may hold a secret, using the [`zeroize`](1) crate so that the compiler cannot optimize the write away. The reasons are in [decision 0011](2)."
-msgstr ""
+msgstr "Liberar a memória não a limpa. Uma chave que a biblioteca tinha em um `Vec<u8>` fica no processo até que outra coisa a sobrescreva, e pode acabar em um core dump, no swap, ou na resposta a um defeito que lê memória que não deveria. O KMIPKit sobrescreve com zeros a memória que controla e que pode conter um segredo, com o crate [`zeroize`](1) para que o compilador não possa eliminar a escrita ao otimizar. Os motivos estão na [decisão 0011](2)."
 
 #: docs/secrets.md
 msgid "This reduces how long a secret lives in memory. It does not make the process safe to inspect while it runs: see [What is not erased](1)."
-msgstr ""
+msgstr "Isto reduz quanto tempo um segredo vive na memória. Não torna seguro inspecionar o processo enquanto está em execução: veja [O que não se apaga](1)."
 
 #: docs/secrets.md
 msgid "It is the same in every language, because the memory is the library's. A binding copies a secret into its own language's memory when the program asks for it (a `byte[]`, a `bytes`), and that copy is the program's: each language's guide says what it offers for it."
-msgstr ""
+msgstr "É igual em todas as linguagens, porque a memória é da biblioteca. Um binding copia um segredo para a memória de sua própria linguagem quando o programa o pede (um `byte[]`, um `bytes`), e essa cópia é do programa: o guia de cada linguagem diz o que ela oferece para isso."
 
 #: docs/secrets.md
 msgid "What a program needs to know is short:"
-msgstr ""
+msgstr "O que um programa precisa saber é pouco:"
 
 #: docs/secrets.md
 msgid "Nothing has to be called. A key, a plaintext or a password held by the library is overwritten when the value that holds it is let go."
-msgstr ""
+msgstr "Não é preciso chamar nada. Uma chave, um texto em claro ou uma senha que a biblioteca tem é sobrescrita quando se larga o valor que a contém."
 
 #: docs/secrets.md
 msgid "A copy the program makes is the program's to erase."
-msgstr ""
+msgstr "Uma cópia que o programa faz cabe ao programa apagar."
 
 #: docs/secrets.md
 msgid "Secrets do not show in what the library prints: a `Secret` prints as `<redacted>`, and traces, previews and the library's own logs, at any level, leave out every byte string ([diagnostics.md](1)). Two things do show everything and are not for a log: the message as it arrived (`raw_ttlv`, `raw_json`, `raw_xml`) and, in Rust, the debug form of a raw tree ([what shows in logs](2)). A third does when a program asks for it: the answer that could not be read, kept in the error by `keep_unread_answer` (off by default) and given only by `unread_answer` ([below](3))."
-msgstr ""
+msgstr "Os segredos não aparecem no que a biblioteca imprime: um `Secret` se imprime como `<redacted>`, e os traces, as requisições vistas antes de enviar e os logs da própria biblioteca, em qualquer nível, omitem toda cadeia de bytes ([diagnostics.md](1)). Duas coisas mostram tudo sim e não são para um log: a mensagem como chegou (`raw_ttlv`, `raw_json`, `raw_xml`) e, em Rust, a forma de depuração de uma árvore bruta ([o que aparece nos logs](2)). Uma terceira o faz quando um programa a pede: a resposta que não pôde ser lida, guardada no erro por `keep_unread_answer` (desativado por padrão) e dada só por `unread_answer` ([abaixo](3))."
 
 #: docs/secrets.md
 msgid "An error never quotes a value that can be a key. When a JSON or XML message cannot be read, the error says where and why: for a Byte String or a Big Integer, its type, its length and the first character that is wrong, never the value; for any other value, the value only if it has at most 24 characters (twelve bytes in hexadecimal), and otherwise its length; text found where none belongs, only its length."
-msgstr ""
+msgstr "Um erro nunca cita um valor que possa ser uma chave. Quando uma mensagem JSON ou XML não pode ser lida, o erro diz onde e por quê: de um Byte String ou um Big Integer, seu tipo, seu comprimento e o primeiro caractere que está errado, nunca o valor; de qualquer outro valor, o valor só se tem no máximo 24 caracteres (doze bytes em hexadecimal), e senão seu comprimento; de um texto encontrado onde não deveria haver nenhum, só seu comprimento."
 
 #: docs/secrets.md
 msgid "TTLV keeps fewer copies than JSON or XML ([below](1))."
-msgstr ""
+msgstr "TTLV guarda menos cópias que JSON ou XML ([abaixo](1))."
 
 #: docs/secrets.md
 msgid "What is erased, and when"
-msgstr ""
+msgstr "O que se apaga, e quando"
 
 #: docs/secrets.md
 msgid "`protocol` types"
-msgstr ""
+msgstr "Os tipos de `protocol`"
 
 #: docs/secrets.md
 msgid "The fields listed below"
-msgstr ""
+msgstr "Os campos listados abaixo"
 
 #: docs/secrets.md
 msgid "They are `Secret<Vec<u8>>` or `Secret<String>` (`src/secret.rs`), erased when dropped."
-msgstr ""
+msgstr "São `Secret<Vec<u8>>` ou `Secret<String>` (`src/secret.rs`), apagados ao serem descartados."
 
 #: docs/secrets.md
 msgid "Every Byte String, Big Integer and string of every tree"
-msgstr ""
+msgstr "Todo Byte String, Big Integer e string de toda árvore"
 
 #: docs/secrets.md
 msgid "`impl Drop for Value`. A tree cannot tell a key from a certificate, so it erases them all."
-msgstr ""
+msgstr "`impl Drop for Value`. Uma árvore não pode distinguir uma chave de um certificado, portanto apaga todos."
 
 #: docs/secrets.md
 msgid "Allocates the buffer once, at its final size: a buffer that grows leaves copies behind."
-msgstr ""
+msgstr "Reserva o buffer uma vez, em seu tamanho final: um buffer que cresce deixa cópias para trás."
 
 #: docs/secrets.md
 msgid "The encoded request"
-msgstr ""
+msgstr "A requisição codificada"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` in `Client::round_trip`."
-msgstr ""
+msgstr "`Zeroizing<Vec<u8>>` em `Client::round_trip`."
 
 #: docs/secrets.md
 msgid "The text of a trace or a preview ([diagnostics.md](1))"
-msgstr ""
+msgstr "O texto de um trace ou de uma requisição vista antes de enviar ([diagnostics.md](1))"
 
 #: docs/secrets.md
 msgid "Not erased, because no secret is in it: `codec::describe` leaves out every Byte String and Big Integer, and what a credential holds."
-msgstr ""
+msgstr "Não é apagado, porque não há nenhum segredo nele: `codec::describe` omite todo Byte String e todo Big Integer, e o que uma credencial contém."
 
 #: docs/secrets.md
 msgid "The response message as the server sent it, which every response keeps in `raw_ttlv`, `raw_json` or `raw_xml`"
-msgstr ""
+msgstr "A mensagem de resposta como o servidor a enviou, que toda resposta guarda em `raw_ttlv`, `raw_json` ou `raw_xml`"
 
 #: docs/secrets.md
 msgid "`Raw` (`protocol/operations/raw.rs`) holds it in a shared `Secret`: erased when the last response read from that message is dropped. The copies made on the way (the TTLV a JSON or XML message is converted to, the HTTP body) are erased as soon as they are read."
-msgstr ""
+msgstr "`Raw` (`protocol/operations/raw.rs`) a tem em um `Secret` compartilhado: é apagada quando é descartada a última resposta lida dessa mensagem. As cópias feitas no caminho (o TTLV em que se converte uma mensagem JSON ou XML, o corpo HTTP) são apagadas assim que são lidas."
 
 #: docs/secrets.md
 msgid "The start of an answer that could not be read, kept in the error when the call was told to (`keep_unread_answer`)"
-msgstr ""
+msgstr "O começo de uma resposta que não pôde ser lida, guardado no erro quando se disse à chamada que o fizesse (`keep_unread_answer`)"
 
 #: docs/secrets.md
 msgid "`UnreadAnswer` holds it in a `Secret<Vec<u8>>`, and `text()` returns a `Secret<String>` written once at its final size: erased when the error is dropped. Its `Debug` shows its encoding and sizes, and the bytes as redacted. In C, the `kmip_error` keeps the bytes and the text in `Secret`s, erased by `kmip_error_free`."
-msgstr ""
+msgstr "`UnreadAnswer` o tem em um `Secret<Vec<u8>>`, e `text()` devolve um `Secret<String>` escrito uma vez em seu tamanho final: é apagado quando o erro é descartado. Seu `Debug` mostra sua codificação e seus tamanhos, e os bytes ocultos. Em C, o `kmip_error` guarda os bytes e o texto em valores `Secret`, que `kmip_error_free` apaga."
 
 #: docs/secrets.md
 msgid "The encoded request received from the server"
-msgstr ""
+msgstr "A requisição codificada recebida do servidor"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` in `s2c::serve`."
-msgstr ""
+msgstr "`Zeroizing<Vec<u8>>` em `s2c::serve`."
 
 #: docs/secrets.md
 msgid "What is read from the connection: a TTLV message, a JSON or XML document read from TLS, the body of an HTTP response or request"
-msgstr ""
+msgstr "O que se lê da conexão: uma mensagem TTLV, um documento JSON ou XML lido do TLS, o corpo de uma resposta ou requisição HTTP"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` from the first byte, also when reading fails or an asynchronous call is cancelled. A buffer that grows (a document, a chunked body) moves to a larger one through `transport::reserve_erasing`, which erases the old one, so it leaves no copy behind; a body whose length is known is allocated once."
-msgstr ""
+msgstr "`Zeroizing<Vec<u8>>` desde o primeiro byte, também quando a leitura falha ou uma chamada assíncrona é cancelada. Um buffer que cresce (um documento, um corpo em blocos) passa para um maior através de `transport::reserve_erasing`, que apaga o antigo, portanto não deixa nenhuma cópia para trás; um corpo cujo comprimento é conhecido é reservado uma vez."
 
 #: docs/secrets.md
 msgid "What is written to the connection; the JSON or XML text received"
-msgstr ""
+msgstr "O que se escreve na conexão; o texto JSON ou XML recebido"
 
 #: docs/secrets.md
 msgid "`Encoding::write` returns `Zeroizing`; `Encoding::read` erases the text. A text that cannot be read is erased too; its start, up to 1 MiB, goes in `transport::Error::DecodeText` as an `UnreadAnswer`, which the client erases at once unless its setting keeps it (a listener and `Client::serve` never keep it)."
-msgstr ""
+msgstr "`Encoding::write` devolve `Zeroizing`; `Encoding::read` apaga o texto. Um texto que não pode ser lido também é apagado; seu começo, até 1 MiB, vai em `transport::Error::DecodeText` como um `UnreadAnswer`, que o cliente apaga na hora a menos que sua configuração o guarde (um listener e `Client::serve` nunca o guardam)."
 
 #: docs/secrets.md
 msgid "The PEM data and PKCS#12 archive of the TLS identity, its password, and the passphrase of an encrypted PEM key"
-msgstr ""
+msgstr "Os dados PEM e o arquivo PKCS#12 da identidade TLS, sua senha, e a frase secreta de uma chave PEM criptografada"
 
 #: docs/secrets.md
 msgid "`Zeroizing` in `TlsConfig` and `ListenerConfig`, and in every copy read from them. `Debug` says only whether they are set."
-msgstr ""
+msgstr "`Zeroizing` em `TlsConfig` e `ListenerConfig`, e em toda cópia lida deles. `Debug` diz só se estão definidos."
 
 #: docs/secrets.md
 msgid "The secret fields"
-msgstr ""
+msgstr "Os campos secretos"
 
 #: docs/secrets.md
 msgid "A field is a `Secret` if its **tag** can hold a secret, whoever sends it:"
-msgstr ""
+msgstr "Um campo é um `Secret` se sua **tag** pode conter um segredo, seja quem for que o envia:"
 
 #: docs/secrets.md
 msgid "`Bytes`; the private numbers of the transparent keys (`key`, `x`, `d`, `private_exponent`, `p` and `q` of RSA, `prime_exponent_p`, `prime_exponent_q`, `crt_coefficient`); `seed` and `key` of *Seed Private Key*. Public numbers and domain parameters are plain `Vec<u8>`."
-msgstr ""
+msgstr "`Bytes`; os números privados das chaves transparentes (`key`, `x`, `d`, `private_exponent`, `p` e `q` de RSA, `prime_exponent_p`, `prime_exponent_q`, `crt_coefficient`); `seed` e `key` de *Seed Private Key*. Os números públicos e os parâmetros de domínio são `Vec<u8>` comuns."
 
 #: docs/secrets.md
 msgid "`password`, `salted_password`, `otp_seed`, both hashes"
-msgstr ""
+msgstr "`password`, `salted_password`, `otp_seed`, os dois hashes"
 
 #: docs/secrets.md
 msgid "every `password`, `one_time_password`, `hashed_password`, `ticket_value`"
-msgstr ""
+msgstr "todo `password`, `one_time_password`, `hashed_password`, `ticket_value`"
 
 #: docs/secrets.md
 msgid "`Data` and every *Data* field of a payload"
-msgstr ""
+msgstr "`Data` e todo campo *Data* de um conteúdo"
 
 #: docs/secrets.md
 msgid "the data of *Encrypt*, *Decrypt*, *Sign*, *MAC*, *Hash*, *RNG Retrieve*, *RNG Seed*, *Encapsulate*, *Decapsulate*... in both directions. A ciphertext is erased too: the tag does not say which it is."
-msgstr ""
+msgstr "os dados de *Encrypt*, *Decrypt*, *Sign*, *MAC*, *Hash*, *RNG Retrieve*, *RNG Seed*, *Encapsulate*, *Decapsulate*... nos dois sentidos. Um texto cifrado também é apagado: a tag não diz qual dos dois é."
 
 #: docs/secrets.md
 msgid "the bytes of a wrapped key: with the *Wrapping Method* *MAC/sign* they are not encrypted"
-msgstr ""
+msgstr "os bytes de uma chave empacotada: com o *Wrapping Method* *MAC/sign* não estão criptografados"
 
 #: docs/secrets.md
 msgid "the input and output parameters (they can carry a PIN)"
-msgstr ""
+msgstr "os parâmetros de entrada e de saída (podem levar um PIN)"
 
 #: docs/secrets.md
 msgid "Initialization vectors, signatures, MACs, salts, certificates and correlation values are not secrets and stay `Vec<u8>`."
-msgstr ""
+msgstr "Os vetores de inicialização, as assinaturas, os MACs, os salts, os certificados e os valores de correlação não são segredos e continuam sendo `Vec<u8>`."
 
 #: docs/secrets.md
 msgid "An answer kept because it could not be read"
-msgstr ""
+msgstr "Uma resposta guardada porque não pôde ser lida"
 
 #: docs/secrets.md
 msgid "A program diagnosing a server can ask for the answer it cannot read to be kept in the error (`keep_unread_answer`, [configuration](1)). That answer is the server's message as it arrived: whatever keys, passwords or plaintext it carries are in it, and nothing tells them apart. So:"
-msgstr ""
+msgstr "Um programa que diagnostica um servidor pode pedir que a resposta que não consegue ler seja guardada no erro (`keep_unread_answer`, [configuração](1)). Essa resposta é a mensagem do servidor como chegou: as chaves, as senhas ou os textos em claro que ela leva estão nela, e nada os distingue. Portanto:"
 
 #: docs/secrets.md
 msgid "It is **off by default**, and no profile turns it on."
-msgstr ""
+msgstr "Está **desativada por padrão**, e nenhum perfil a ativa."
 
 #: docs/secrets.md
 msgid "It is **never printed** by the library: not in the error's message, `Display`, `Debug` or `repr`, not in its hint or detail, not in a trace or a log. Only the accessor gives it: `Error::unread_answer` in Rust, `kmip_error_unread_answer` and `kmip_error_unread_answer_text` in C, the exception's or error's own in each binding."
-msgstr ""
+msgstr "**Nunca é impressa** pela biblioteca: nem na mensagem do erro, nem em `Display`, `Debug` ou `repr`, nem em sua dica ou detalhe, nem em um trace ou um log. Só o método de acesso a dá: `Error::unread_answer` em Rust, `kmip_error_unread_answer` e `kmip_error_unread_answer_text` em C, o próprio da exceção ou do erro em cada binding."
 
 #: docs/secrets.md
 msgid "The library's copy is **erased** with the error, as a `Secret` is."
-msgstr ""
+msgstr "A cópia da biblioteca é **apagada** junto com o erro, como um `Secret`."
 
 #: docs/secrets.md
 msgid "What a binding copies into its language is the program's, like any other secret it reads: Java, C#, C++ and Go offer to erase their copy (`UnreadAnswer.erase()`, `Erase()`, `erase()`, `Wipe()`), in Node.js its `data` is a `Buffer` the program can erase (`fill(0)`), and a `String` or `str` made from it (Java, C#, Python, Go, Node.js) cannot be erased; Python's `bytes` cannot either. Each language's safety page says what it has."
-msgstr ""
+msgstr "O que um binding copia para sua linguagem é do programa, como qualquer outro segredo que ele lê: Java, C#, C++ e Go oferecem apagar sua cópia (`UnreadAnswer.erase()`, `Erase()`, `erase()`, `Wipe()`), em Node.js seu `data` é um `Buffer` que o programa pode apagar (`fill(0)`), e um `String` ou `str` feito a partir dela (Java, C#, Python, Go, Node.js) não pode ser apagado; o `bytes` de Python também não. A página de segurança de cada linguagem diz o que ela tem."
 
 #: docs/secrets.md
 msgid "It is **capped**: the limit the program gives, and never more than 1 MiB."
-msgstr ""
+msgstr "Está **limitada**: ao limite que o programa dá, e nunca a mais de 1 MiB."
 
 #: docs/secrets.md
 msgid "Keep it while finding out why a server's answers are not read, and do not send it to a log that others read."
-msgstr ""
+msgstr "Guarde-a enquanto investiga por que as respostas de um servidor não são lidas, e não a envie a um log que outros leem."
 
 #: docs/secrets.md
 msgid "Using a `Secret`"
-msgstr ""
+msgstr "Usar um `Secret`"
 
 #: docs/secrets.md
 msgid "A `Secret` dereferences to the value inside for reading only, prints as `<redacted>` and compares in constant time. It cannot be changed in place (there is no `DerefMut`): a value that could be changed could be moved out (`std::mem::take`) or grown, and a buffer that grows leaves its old copy in freed memory, unerased. To change a secret, make a new one."
-msgstr ""
+msgstr "Um `Secret` dá acesso ao valor que está dentro só para lê-lo, imprime-se como `<redacted>` e é comparado em tempo constante. Não pode ser mudado no próprio lugar (não há `DerefMut`): um valor que pudesse ser mudado poderia ser tirado dali (`std::mem::take`) ou crescer, e um buffer que cresce deixa sua cópia antiga em memória liberada, sem apagar. Para mudar um segredo, crie um novo."
 
 #: docs/secrets.md
 msgid "Anything that takes `impl Into<Secret<Vec<u8>>>` accepts a `Vec<u8>` (which it takes over and erases), a slice (which it copies: the original is the caller's) or an array. An array is taken by value and erased once copied, but arrays are `Copy`: the array the caller still holds, or the bytes a move left behind on its stack, are the caller's to erase."
-msgstr ""
+msgstr "Tudo o que recebe `impl Into<Secret<Vec<u8>>>` aceita um `Vec<u8>` (que toma para si e apaga), um slice (que copia: o original é de quem chama) ou um array. Um array é recebido por valor e apagado uma vez copiado, mas os arrays são `Copy`: o array que quem chama ainda tem, ou os bytes que um move deixou para trás em sua pilha, cabe a quem chama apagar."
 
 #: docs/secrets.md
 msgid "What is not erased"
-msgstr ""
+msgstr "O que não se apaga"
 
 #: docs/secrets.md
 msgid "**Copies the application makes**: `to_vec()`, `clone()` of the inner value, the slice a `Secret` was built from, and the caller's own copy of an array (the array passed by value is erased)."
-msgstr ""
+msgstr "**Cópias que a aplicação faz**: `to_vec()`, `clone()` do valor interno, o slice a partir do qual um `Secret` foi criado, e a cópia própria de quem chama de um array (o array passado por valor é apagado)."
 
 #: docs/secrets.md
 msgid "**OpenSSL's memory**: TLS records and the parsed private key. OpenSSL cleanses its own buffers when it frees them."
-msgstr ""
+msgstr "**A memória do OpenSSL**: os registros TLS e a chave privada já interpretada. O OpenSSL limpa seus próprios buffers quando os libera."
 
 #: docs/secrets.md
 msgid "**The copy the `openssl` crate makes of a PKCS#12 password**: it turns it into a `CString` to give it to OpenSSL, and frees it without erasing it. Avoiding it would need `unsafe` code that handles a password, which the library does not have ([security](1)). The passphrase of a PEM key has no such copy: the library writes it straight into OpenSSL's buffer, which OpenSSL cleanses."
-msgstr ""
+msgstr "**A cópia que o crate `openssl` faz de uma senha de PKCS#12**: converte-a em um `CString` para dá-la ao OpenSSL, e o libera sem apagá-lo. Evitar isso exigiria código `unsafe` que lida com uma senha, o que a biblioteca não tem ([segurança](1)). A frase secreta de uma chave PEM não tem essa cópia: a biblioteca a escreve diretamente no buffer do OpenSSL, que o OpenSSL limpa."
 
 #: docs/secrets.md
 msgid "**JSON and XML**: the text is built in strings that grow, and parsed by `serde_json`, which copies a text that has escapes, and `roxmltree`, which keeps copies of its own. The final text is erased; those intermediate copies are not. Use TTLV where this matters."
-msgstr ""
+msgstr "**JSON e XML**: o texto é montado em strings que crescem, e interpretado por `serde_json`, que copia um texto que tem escapes, e `roxmltree`, que mantém cópias próprias. O texto final é apagado; essas cópias intermediárias não. Use TTLV onde isso importa."
 
 #: docs/secrets.md
 msgid "**HTTPS**: the buffer of the HTTP reader (`BufReader`, up to 8 KiB of the last message read). The body itself is erased."
-msgstr ""
+msgstr "**HTTPS**: o buffer do leitor de HTTP (`BufReader`, até 8 KiB da última mensagem lida). O corpo em si é apagado."
 
 #: docs/secrets.md
 msgid "**Strings that are not secrets by type** but could be by content, outside a TTLV tree: for example a *Name* attribute. Inside a tree they are erased."
-msgstr ""
+msgstr "**Strings que não são segredos por seu tipo** mas poderiam ser por seu conteúdo, fora de uma árvore TTLV: por exemplo um atributo *Name*. Dentro de uma árvore são apagadas."
 
 #: docs/secrets.md
 msgid "**What a transport of the program's own is handed** (`Client::over`, a binding's `Transport` or `AsyncTransport`): the request message, key material included. The library erases its own buffer; the copy a binding makes in its language is erased by Java and C# (the `byte[]`) and Go (the `[]byte`) when `exchange` returns, throws or panics (in Java's `AsyncTransport` and C#'s `IAsyncTransport`, when its stage or task ends or the transport is closed), and cannot be by Python, whose `bytes` are immutable. Node.js does not erase the `Buffer` it gives to `exchange`: the transport can, with `request.fill(0)`, when it is done. C++ makes none: its transports read the library's own buffer, during `exchange` only. What the transport keeps, and the response it builds, are the program's."
-msgstr ""
+msgstr "**O que se entrega a um transporte próprio do programa** (`Client::over`, o `Transport` ou `AsyncTransport` de um binding): a mensagem de requisição, incluído o material de chave. A biblioteca apaga seu próprio buffer; a cópia que um binding faz em sua linguagem é apagada por Java e C# (o `byte[]`) e Go (o `[]byte`) quando `exchange` retorna, lança uma exceção ou entra em panic (no `AsyncTransport` de Java e no `IAsyncTransport` de C#, quando seu stage ou sua tarefa termina ou o transporte é fechado), e não pode ser apagada por Python, cujos `bytes` são imutáveis. Node.js não apaga o `Buffer` que dá a `exchange`: o transporte pode fazê-lo, com `request.fill(0)`, quando terminar. C++ não faz nenhuma: seus transportes leem o próprio buffer da biblioteca, só durante `exchange`. O que o transporte guarda, e a resposta que ele monta, são do programa."
 
 #: docs/secrets.md
 msgid "**The stack and registers**, and anything the operating system copied (swap, hibernation). Lock memory or disable swap and core dumps at the deployment level if the threat model needs it."
-msgstr ""
+msgstr "**A pilha e os registradores**, e tudo o que o sistema operacional tenha copiado (swap, hibernação). Bloqueie a memória ou desative o swap e os core dumps no nível da implantação se o modelo de ameaças o exige."
 
 #: docs/secrets.md
 msgid "When you add a field, use `SecretByteString` instead of `ByteString` in the layout (or `Secret<...>` as the field type in hand-written code; `fields::bytes` and `fields::text` return whichever the field is) if its tag is in the table of [the secret fields](1) or belongs in it, and add it there."
-msgstr ""
+msgstr "Quando você acrescentar um campo, use `SecretByteString` em vez de `ByteString` no layout (ou `Secret<...>` como o tipo do campo em código escrito à mão; `fields::bytes` e `fields::text` devolvem o que o campo for) se sua tag está na tabela [dos campos secretos](1) ou pertence a ela, e acrescente-a ali."
 
 #: docs/fips.md
 msgid "FIPS 140 and KMIPKit"
-msgstr ""
+msgstr "FIPS 140 e o KMIPKit"
 
 #: docs/fips.md
 msgid "What to do when a program has to use cryptography validated under FIPS 140, and what of KMIPKit fits in that and what does not."
-msgstr ""
+msgstr "O que fazer quando um programa tem que usar criptografia validada sob o FIPS 140, e o que do KMIPKit se encaixa nisso e o que não."
 
 #: docs/fips.md
 msgid "**KMIPKit has no FIPS 140 certificate, and this page does not say that a program with it complies.** FIPS 140 certifies a cryptographic *module*, in one version and on the platforms it was tested on. KMIPKit has no cryptography of its own: OpenSSL does it, and the module that can be validated is OpenSSL's *FIPS provider*. Whether a system complies is for its auditor to say."
-msgstr ""
+msgstr "**O KMIPKit não tem um certificado FIPS 140, e esta página não diz que um programa com ele cumpre a norma.** O FIPS 140 certifica um *módulo* criptográfico, em uma versão e nas plataformas em que foi testado. O KMIPKit não tem criptografia própria: quem a faz é o OpenSSL, e o módulo que pode ser validado é o *provider FIPS* do OpenSSL. Se um sistema cumpre a norma, cabe a seu auditor dizer."
 
 #: docs/fips.md
 msgid "Which OpenSSL is validated"
-msgstr ""
+msgstr "Qual OpenSSL está validado"
 
 #: docs/fips.md
 msgid "Version of the FIPS provider"
-msgstr ""
+msgstr "Versão do provider FIPS"
 
 #: docs/fips.md
 msgid "NIST's page of its certificate"
-msgstr ""
+msgstr "Página do NIST de seu certificado"
 
 #: docs/fips.md
 msgid "Ends"
-msgstr ""
+msgstr "Termina"
 
 #: docs/fips.md
 msgid "3.5.9, with ML-KEM and ML-DSA"
-msgstr ""
+msgstr "3.5.9, com ML-KEM e ML-DSA"
 
 #: docs/fips.md
 msgid "FIPS 140-3, level 1"
-msgstr ""
+msgstr "FIPS 140-3, nível 1"
 
 #: docs/fips.md
 msgid "12 November 2031"
-msgstr ""
+msgstr "12 de novembro de 2031"
 
 #: docs/fips.md
 msgid "10 March 2030"
-msgstr ""
+msgstr "10 de março de 2030"
 
 #: docs/fips.md
 msgid "Seen on 26 December 2026; NIST's pages are what counts. The version of each is what [OpenSSL](1) [says](2): NIST's page of 5586 does not write it. Certificates of FIPS 140-2 went to NIST's [historical list](3) in September 2026. Some Linux distributions have certificates for their own OpenSSL: ask yours."
-msgstr ""
+msgstr "Visto em 26 de dezembro de 2026; o que conta são as páginas do NIST. A versão de cada um é a que [o OpenSSL](1) [diz](2): a página do NIST do 5586 não a escreve. Os certificados do FIPS 140-2 passaram para a [lista histórica](3) do NIST em setembro de 2026. Algumas distribuições Linux têm certificados para seu próprio OpenSSL: pergunte à sua."
 
 #: docs/fips.md
 msgid "A provider compiled from the same source, by you or by this project's continuous integration, **is not a validated module**. The certificate's security policy says how it has to be built, installed and run."
-msgstr ""
+msgstr "Um provider compilado a partir do mesmo código-fonte, por você ou pela integração contínua deste projeto, **não é um módulo validado**. A política de segurança do certificado diz como ele tem que ser compilado, instalado e executado."
 
 #: docs/fips.md
 msgid "Running a program with it"
-msgstr ""
+msgstr "Executar um programa com ele"
 
 #: docs/fips.md
 msgid "Install the validated provider as its security policy says, and configure OpenSSL to use it and no other:"
-msgstr ""
+msgstr "Instale o provider validado como diz sua política de segurança, e configure o OpenSSL para usar esse e nenhum outro:"
 
 #: docs/fips.md
 msgid "`fipsmodule.cnf` is the file `openssl fipsinstall` writes. If the file is not the system's own, `OPENSSL_CONF` names it, and `OPENSSL_MODULES` the folder of `fips.so`."
-msgstr ""
+msgstr "`fipsmodule.cnf` é o arquivo que `openssl fipsinstall` escreve. Se o arquivo não é o do próprio sistema, `OPENSSL_CONF` o nomeia, e `OPENSSL_MODULES` a pasta de `fips.so`."
 
 #: docs/fips.md
 msgid "Check that it is on: `openssl list -providers` names `fips` and `base` only, and `openssl md5 /dev/null` fails."
-msgstr ""
+msgstr "Verifique se está ativado: `openssl list -providers` nomeia só `fips` e `base`, e `openssl md5 /dev/null` falha."
 
 #: docs/fips.md
 msgid "In Java, C# and Node.js on Linux, set `KMIPKIT_OPENSSL=system`: the package's library that links the system's OpenSSL, and an error if there is none, not the other one in silence ([configuration](1))."
-msgstr ""
+msgstr "Em Java, C# e Node.js no Linux, defina `KMIPKIT_OPENSSL=system`: a biblioteca do pacote que é linkada com o OpenSSL do sistema, e um erro se não há nenhum, não a outra em silêncio ([configuração](1))."
 
 #: docs/fips.md
 msgid "Give the client's identity in PEM, or in a PKCS#12 archive [with PBMAC1](1)."
-msgstr ""
+msgstr "Dê a identidade do cliente em PEM, ou em um arquivo PKCS#12 [com PBMAC1](1)."
 
 #: docs/fips.md
 msgid "Leave the TLS suites and groups as they are, or name approved ones. With the provider, OpenSSL offers no ChaCha20 and no `x25519` alone; the hybrid group `X25519MLKEM768` stays. A suite of TLS 1.3 named that it does not have is refused by its name, from 1.5.0 on. For a list such as CNSA 2.0 there are [settings, tried](1)."
-msgstr ""
+msgstr "Deixe os conjuntos de cifras e os grupos do TLS como estão, ou nomeie os aprovados. Com o provider, o OpenSSL não oferece ChaCha20 nem `x25519` sozinho; o grupo híbrido `X25519MLKEM768` continua. Um conjunto de TLS 1.3 nomeado que ele não tem é recusado por seu nome, a partir da 1.5.0. Para uma lista como a CNSA 2.0 há [configurações, testadas](1)."
 
 #: docs/fips.md
 msgid "The program itself can check it, and write it in its log: [below](1)."
-msgstr ""
+msgstr "O próprio programa pode verificá-lo, e escrevê-lo em seu log: [abaixo](1)."
 
 #: docs/fips.md
 msgid "Asking the library"
-msgstr ""
+msgstr "Perguntar à biblioteca"
 
 #: docs/fips.md
 msgid "From 1.5.0 on, a function says what the library runs with. It is the same, with the same answer, in every language and in the [command line](1):"
-msgstr ""
+msgstr "A partir da 1.5.0, uma função diz com o que a biblioteca é executada. É a mesma, com a mesma resposta, em todas as linguagens e na [linha de comando](1):"
 
 #: docs/fips.md
 msgid "Command line"
-msgstr ""
+msgstr "Linha de comando"
 
 #: docs/fips.md
 msgid "Field, by its Rust name"
-msgstr ""
+msgstr "Campo, por seu nome em Rust"
 
 #: docs/fips.md
 msgid "Both `fips_by_default` and `provider_loaded`: what KMIPKit asks of OpenSSL goes to the module"
-msgstr ""
+msgstr "Tanto `fips_by_default` quanto `provider_loaded`: o que o KMIPKit pede ao OpenSSL vai para o módulo"
 
 #: docs/fips.md
 msgid "The OpenSSL that the answer is about. In C, `kmip_openssl_version()`"
-msgstr ""
+msgstr "O OpenSSL de que trata a resposta. Em C, `kmip_openssl_version()`"
 
 #: docs/fips.md
 msgid "Whether the default properties of OpenSSL ask for `fips=yes`. A preference, `?fips=yes`, does not count"
-msgstr ""
+msgstr "Se as propriedades padrão do OpenSSL pedem `fips=yes`. Uma preferência, `?fips=yes`, não conta"
 
 #: docs/fips.md
 msgid "Whether a provider with the name `fips` is loaded and active"
-msgstr ""
+msgstr "Se um provider com o nome `fips` está carregado e ativo"
 
 #: docs/fips.md
 msgid "What that provider says of itself. Its version, not that of OpenSSL, is the one a certificate names"
-msgstr ""
+msgstr "O que esse provider diz de si mesmo. Sua versão, não a do OpenSSL, é a que um certificado nomeia"
 
 #: docs/fips.md
 msgid "The [PKCS#11 module](1) writes it in its log when it starts, and the health of [Spring Boot](2) and [ASP.NET Core](3) has `openssl` and `fips`, the first two."
-msgstr ""
+msgstr "O [módulo PKCS#11](1) o escreve em seu log quando inicia, e a saúde do [Spring Boot](2) e do [ASP.NET Core](3) tem `openssl` e `fips`, os dois primeiros."
 
 #: docs/fips.md
 msgid "It gives facts of OpenSSL, and **it does not say that the module is validated nor that the program complies**: no program can know it. A provider that you compiled gives the same name and version as the one of a certificate. Compare the version with [the certificate](1), and show how the module was built and installed."
-msgstr ""
+msgstr "Dá fatos do OpenSSL, e **não diz que o módulo está validado nem que o programa cumpre a norma**: nenhum programa pode sabê-lo. Um provider que você compilou dá o mesmo nome e a mesma versão que o de um certificado. Compare a versão com a [do certificado](1), e mostre como o módulo foi compilado e instalado."
 
 #: docs/fips.md
 msgid "How to read it:"
-msgstr ""
+msgstr "Como lê-lo:"
 
 #: docs/fips.md
 msgid "The module is in use, also if the default provider is loaded too: OpenSSL takes nothing from it"
-msgstr ""
+msgstr "O módulo está em uso, mesmo que o provider padrão também esteja carregado: o OpenSSL não toma nada dele"
 
 #: docs/fips.md
 msgid "Nothing works: no provider gives what is asked for. The file of the module is not where OpenSSL looks (`OPENSSL_MODULES`), or `fipsmodule.cnf` is not of that file"
-msgstr ""
+msgstr "Nada funciona: nenhum provider dá o que se pede. O arquivo do módulo não está onde o OpenSSL procura (`OPENSSL_MODULES`), ou `fipsmodule.cnf` não é o desse arquivo"
 
 #: docs/fips.md
 msgid "The module is there and nothing makes OpenSSL use it, or only it. Reported as not in use. Add `default_properties = fips=yes`"
-msgstr ""
+msgstr "O módulo está ali e nada faz o OpenSSL usá-lo, ou usar só ele. É informado como não em uso. Acrescente `default_properties = fips=yes`"
 
 #: docs/fips.md
 msgid "OpenSSL as it comes. Or a configuration that OpenSSL did not read, or not whole: OpenSSL 4, which the packages have inside from 1.5.1 on, [stops at a line `engines`](1)"
-msgstr ""
+msgstr "O OpenSSL como vem. Ou uma configuração que o OpenSSL não leu, ou não inteira: o OpenSSL 4, que os pacotes têm dentro a partir da 1.5.1, [para em uma linha `engines`](1)"
 
 #: docs/fips.md
 msgid "**Which OpenSSL it is about.** The one of the library, always:"
-msgstr ""
+msgstr "**De qual OpenSSL trata.** O da biblioteca, sempre:"
 
 #: docs/fips.md
 msgid "*The library links the system's OpenSSL*: the system's configuration, or that of `OPENSSL_CONF`, as this process read it. Another program of the same machine, with other variables, may get another answer. So `kmipkit fips-state` speaks of the command line, not of your program: ask from inside your program."
-msgstr ""
+msgstr "*A biblioteca é linkada com o OpenSSL do sistema*: a configuração do sistema, ou a de `OPENSSL_CONF`, como este processo a leu. Outro programa da mesma máquina, com outras variáveis, pode receber outra resposta. Portanto `kmipkit fips-state` fala da linha de comando, não de seu programa: pergunte de dentro de seu programa."
 
 #: docs/fips.md
 msgid "*The library has OpenSSL inside* (Python wheels, and the packages of Java, C# and Node.js where the system's is not used): that copy. It does not read the configuration of the system's OpenSSL, and so a system in FIPS mode does not turn the module on in it. `OPENSSL_CONF` and `OPENSSL_MODULES` do."
-msgstr ""
+msgstr "*A biblioteca tem o OpenSSL dentro* (os wheels de Python, e os pacotes de Java, C# e Node.js onde não se usa o do sistema): essa cópia. Ela não lê a configuração do OpenSSL do sistema, e portanto um sistema em modo FIPS não ativa o módulo nela. `OPENSSL_CONF` e `OPENSSL_MODULES` sim."
 
 #: docs/fips.md
 msgid "*The language has an OpenSSL of its own* (the `ssl` module of Python, the `crypto` of Node.js, that of .NET on Linux), or its own cryptography (Java, Go): the answer says nothing of it. Ask it apart: `crypto.getFips()` in Node.js, for example."
-msgstr ""
+msgstr "*A linguagem tem um OpenSSL próprio* (o módulo `ssl` de Python, o `crypto` de Node.js, o do .NET no Linux), ou sua própria criptografia (Java, Go): a resposta não diz nada dela. Pergunte-lhe à parte: `crypto.getFips()` em Node.js, por exemplo."
 
 #: docs/fips.md
 msgid "*Crypto-agility* (`kmipkit-agility`) is a library of its own. With the system's OpenSSL both use the same one; with OpenSSL inside, each has its copy, and both read the same configuration."
-msgstr ""
+msgstr "*A agilidade criptográfica* (`kmipkit-agility`) é uma biblioteca própria. Com o OpenSSL do sistema as duas usam o mesmo; com o OpenSSL dentro, cada uma tem sua cópia, e as duas leem a mesma configuração."
 
 #: docs/fips.md
 msgid "*The [PKCS#11 module](1) of a release* has OpenSSL inside and reads no configuration: the module is never in use there."
-msgstr ""
+msgstr "*O [módulo PKCS#11](1) de uma release* tem o OpenSSL dentro e não lê nenhuma configuração: o módulo nunca está em uso ali."
 
 #: docs/fips.md
 msgid "OpenSSL reads its configuration once, when a process first uses it."
-msgstr ""
+msgstr "O OpenSSL lê sua configuração uma vez, quando um processo o usa pela primeira vez."
 
 #: docs/fips.md
 msgid "Tried on 26 December 2026, on Linux, with the provider of OpenSSL 3.6.3: the eight languages and the command line with the system's OpenSSL 3.5.5; Python and Node.js also with a library that has OpenSSL 3.6.3 inside. Both have another OpenSSL of their own, and the answer was that of the library. The day after, the C library with OpenSSL 4.0.4 inside, which is that of 1.5.1, and the same provider: in use. On macOS and Windows, only the tests without the module."
-msgstr ""
+msgstr "Testado em 26 de dezembro de 2026, no Linux, com o provider do OpenSSL 3.6.3: as oito linguagens e a linha de comando com o OpenSSL 3.5.5 do sistema; Python e Node.js também com uma biblioteca que tem o OpenSSL 3.6.3 dentro. Ambos têm outro OpenSSL próprio, e a resposta foi a da biblioteca. No dia seguinte, a biblioteca C com o OpenSSL 4.0.4 dentro, que é o da 1.5.1, e o mesmo provider: em uso. No macOS e no Windows, só os testes sem o módulo."
 
 #: docs/fips.md
 msgid "What each package can use"
-msgstr ""
+msgstr "O que cada pacote pode usar"
 
 #: docs/fips.md
 msgid "\"Tried\" is what was run for this page, on 26 December 2026, with the provider of OpenSSL 3.6.3 compiled from its source: the code of a provider, not a validated module. On 27 December, with that provider alone and OpenSSL 4.0.4 inside: the tests of the Rust crates `kmipkit` and `kmipkit-agility`, and those of the C library `kmipkit_c`."
-msgstr ""
+msgstr "“Testado” é o que foi executado para esta página, em 26 de dezembro de 2026, com o provider do OpenSSL 3.6.3 compilado a partir de seu código-fonte: o código de um provider, não um módulo validado. Em 27 de dezembro, só com esse provider e com o OpenSSL 4.0.4 dentro: os testes dos crates Rust `kmipkit` e `kmipkit-agility`, e os da biblioteca C `kmipkit_c`."
 
 #: docs/fips.md
 msgid "Package"
-msgstr ""
+msgstr "Pacote"
 
 #: docs/fips.md
 msgid "On macOS and Windows"
-msgstr ""
+msgstr "No macOS e no Windows"
 
 #: docs/fips.md
 msgid "The Rust crate; C and C++ from source"
-msgstr ""
+msgstr "O crate Rust; C e C++ a partir do código-fonte"
 
 #: docs/fips.md
 msgid "The system's OpenSSL and its provider. Tried: the tests of the crates, with OpenSSL 3.5.5"
-msgstr ""
+msgstr "O OpenSSL do sistema e seu provider. Testado: os testes dos crates, com o OpenSSL 3.5.5"
 
 #: docs/fips.md
 msgid "The OpenSSL it is built with. Not tried"
-msgstr ""
+msgstr "O OpenSSL com que é compilado. Não testado"
 
 #: docs/fips.md
 msgid "Archives of the C libraries, the command line, the probe"
-msgstr ""
+msgstr "Os pacotes compactados das bibliotecas C, a linha de comando, a sonda"
 
 #: docs/fips.md
 msgid "The system's"
-msgstr ""
+msgstr "O do sistema"
 
 #: docs/fips.md
 msgid "OpenSSL inside. Not tried"
-msgstr ""
+msgstr "O OpenSSL dentro. Não testado"
 
 #: docs/fips.md
 msgid "Java, C#, Node.js"
-msgstr ""
+msgstr "Java, C#, Node.js"
 
 #: docs/fips.md
 msgid "The system's, with `KMIPKIT_OPENSSL=system`. The one with OpenSSL inside also took the provider that `OPENSSL_CONF` and `OPENSSL_MODULES` name. Tried: both, in npm 1.3.0 only"
-msgstr ""
+msgstr "O do sistema, com `KMIPKIT_OPENSSL=system`. A que tem o OpenSSL dentro também tomou o provider que `OPENSSL_CONF` e `OPENSSL_MODULES` nomeiam. Testado: as duas, só no npm 1.3.0"
 
 #: docs/fips.md
 msgid "Python wheel"
-msgstr ""
+msgstr "O wheel de Python"
 
 #: docs/fips.md
 msgid "OpenSSL inside. Not tried. Or `KMIPKIT_LIBRARY`, with a library that links the system's"
-msgstr ""
+msgstr "O OpenSSL dentro. Não testado. Ou `KMIPKIT_LIBRARY`, com uma biblioteca que é linkada com o do sistema"
 
 #: docs/fips.md
 msgid "What the C library it is given uses"
-msgstr ""
+msgstr "O que usa a biblioteca C que lhe é dada"
 
 #: docs/fips.md
 msgid "PKCS#11 module, the archives `-system-openssl` of a release, from 1.5.0 on, or built without `vendored-openssl`"
-msgstr ""
+msgstr "O módulo PKCS#11, os pacotes compactados `-system-openssl` de uma release, a partir da 1.5.0, ou compilado sem `vendored-openssl`"
 
 #: docs/fips.md
 msgid "The system's ([which file to take](1)). Tried, as a PKCS#11 module, with OpenSSL 3.5.5 and 3.0.13. [As a provider of OpenSSL](2), **no**: with `fips=yes` OpenSSL does not take its keys. Tried"
-msgstr ""
+msgstr "O do sistema ([qual arquivo escolher](1)). Testado, como módulo PKCS#11, com o OpenSSL 3.5.5 e 3.0.13. [Como provider do OpenSSL](2), **não**: com `fips=yes` o OpenSSL não toma suas chaves. Testado"
 
 #: docs/fips.md
 msgid "There is no archive. Not tried"
-msgstr ""
+msgstr "Não há pacote compactado. Não testado"
 
 #: docs/fips.md
 msgid "PKCS#11 module, the other archives"
-msgstr ""
+msgstr "O módulo PKCS#11, os outros pacotes compactados"
 
 #: docs/fips.md
 msgid "**No.** They have OpenSSL inside and read no configuration of OpenSSL, on purpose ([decision 0055](1)). Tried"
-msgstr ""
+msgstr "**Não.** Têm o OpenSSL dentro e não leem nenhuma configuração do OpenSSL, de propósito ([decisão 0055](1)). Testado"
 
 #: docs/fips.md
 msgid "**No**, for the same reason"
-msgstr ""
+msgstr "**Não**, pelo mesmo motivo"
 
 #: docs/fips.md
 msgid "Terraform provider, image for Kubernetes"
-msgstr ""
+msgstr "O provider do Terraform, a imagem para Kubernetes"
 
 #: docs/fips.md
 msgid "No: on Linux they are static programs, which load no provider. Not tried"
-msgstr ""
+msgstr "Não: no Linux são programas estáticos, que não carregam nenhum provider. Não testado"
 
 #: docs/fips.md
 msgid "An OpenSSL of one version with the provider of another is something OpenSSL allows and the auditor has to accept. What OpenSSL [says](1) of 4.0, which the packages have inside from 1.5.1 on: a provider built from any validated version may be used with the library of any supported release from 3.0 on, future major ones too. The provider in the source of 4.0 itself has no certificate, and no package brings it."
-msgstr ""
+msgstr "Um OpenSSL de uma versão com o provider de outra é algo que o OpenSSL permite e que o auditor tem que aceitar. O que o OpenSSL [diz](1) do 4.0, que os pacotes têm dentro a partir da 1.5.1: um provider compilado a partir de qualquer versão validada pode ser usado com a biblioteca de qualquer release com suporte a partir da 3.0, também as futuras versões principais. O provider que está no código-fonte do próprio 4.0 não tem certificado, e nenhum pacote o traz."
 
 #: docs/fips.md
 msgid "**One OpenSSL for each process.** A library with OpenSSL inside, in a program that also uses the system's OpenSSL, makes two of them, and a `fips.so` serves only the first that loads it. The other gets no algorithm, and its configuration loads without an error (tried, with two copies of OpenSSL 3.5.5). So it is with `kmipkit_c` and `kmipkit_agility_c` in one program, both with OpenSSL inside: the second that starts says `cannot initialise OpenSSL` (tried with 4.0.4). It is a limit of [OpenSSL's provider](1). Where a program uses FIPS, take the libraries that link the system's OpenSSL."
-msgstr ""
+msgstr "**Um OpenSSL por processo.** Uma biblioteca com o OpenSSL dentro, em um programa que também usa o OpenSSL do sistema, faz com que haja dois, e um `fips.so` só serve ao primeiro que o carrega. O outro não recebe nenhum algoritmo, e sua configuração carrega sem um erro (testado, com duas cópias do OpenSSL 3.5.5). O mesmo acontece com `kmipkit_c` e `kmipkit_agility_c` em um só programa, as duas com o OpenSSL dentro: a segunda a iniciar diz `cannot initialise OpenSSL` (testado com o 4.0.4). É um limite do [provider do OpenSSL](1). Onde um programa usa FIPS, use as bibliotecas que são linkadas com o OpenSSL do sistema."
 
 #: docs/fips.md
 msgid "What is not an approved service"
-msgstr ""
+msgstr "O que não é um serviço aprovado"
 
 #: docs/fips.md
 msgid "With the provider on, everything KMIPKit asks of OpenSSL goes through it. That an algorithm works there does not make each use of it *approved*."
-msgstr ""
+msgstr "Com o provider ativado, tudo o que o KMIPKit pede ao OpenSSL passa por ele. Que um algoritmo funcione ali não torna *aprovado* cada uso dele."
 
 #: docs/fips.md
 msgid "**Sealing an [envelope](1) with suite 1**, which is the default. It works, and the nonces are made outside the module. From 1.5.0 on there is [suite 2](2), which makes them inside."
-msgstr ""
+msgstr "**Selar um [envelope](1) com a suíte 1**, que é o valor padrão. Funciona, e os nonces são feitos fora do módulo. A partir da 1.5.0 há a [suíte 2](2), que os faz dentro."
 
 #: docs/fips.md
 msgid "**Checking an ECDSA signature, in 1.3.0 and before.** It used a function of OpenSSL that computes outside the provider. From 1.4.0 on it does not."
-msgstr ""
+msgstr "**Verificar uma assinatura ECDSA, na 1.3.0 e anteriores.** Usava uma função do OpenSSL que calcula fora do provider. A partir da 1.4.0 não."
 
 #: docs/fips.md
 msgid "**A policy signed with SM2 or SM3** ([crypto-agility](1)): the provider does not have them, and the policy is refused."
-msgstr ""
+msgstr "**Uma política assinada com SM2 ou SM3** ([agilidade criptográfica](1)): o provider não os tem, e a política é recusada."
 
 #: docs/fips.md
 msgid "**A long message signed through Java or .NET** ([platform keys](1)): over 1 MiB, the hash is made by Java or .NET, which need a module of their own."
-msgstr ""
+msgstr "**Uma mensagem longa assinada através de Java ou do .NET** ([chaves de plataforma](1)): acima de 1 MiB, o hash é feito por Java ou pelo .NET, que precisam de um módulo próprio."
 
 #: docs/fips.md
 msgid "What the KMS does with its keys is the module of the KMS, and its certificate."
-msgstr ""
+msgstr "O que o KMS faz com suas chaves é o módulo do KMS, e seu certificado."
 
 #: docs/fips.md
 msgid "Sealing an envelope"
-msgstr ""
+msgstr "Selar um envelope"
 
 #: docs/fips.md
 msgid "An envelope encrypts the data with AES-256-GCM, and [NIST SP 800-38D](1) (section 8.2) has the module itself make the nonce. The [two suites](2) differ in that:"
-msgstr ""
+msgstr "Um envelope criptografa os dados com AES-256-GCM, e a [NIST SP 800-38D](1) (seção 8.2) quer que o próprio módulo faça o nonce. As [duas suítes](2) diferem nisso:"
 
 #: docs/fips.md
 msgid "**Suite 1** makes it outside, from the data key and the number of the segment. It never repeats ([the arithmetic](1)): what is missing is the approval, not the safety. OpenSSL [counts it as not approved](2)."
-msgstr ""
+msgstr "**A suíte 1** o faz fora, a partir da chave de dados e do número do segmento. Nunca se repete ([a aritmética](1)): o que falta é a aprovação, não a segurança. O OpenSSL [a conta como não aprovada](2)."
 
 #: docs/fips.md
 msgid "**Suite 2** (from 1.5.0 on) gives no nonce: OpenSSL makes it at random inside the provider, and KMIPKit reads which one it was. It derives its keys with KBKDF ([NIST SP 800-108](1)), the function for deriving keys from a key. It is chosen with one setting, or with `kmipkit encrypt --suite 2`."
-msgstr ""
+msgstr "**A suíte 2** (a partir da 1.5.0) não dá nenhum nonce: o OpenSSL o faz ao acaso dentro do provider, e o KMIPKit lê qual foi. Deriva suas chaves com KBKDF ([NIST SP 800-108](1)), a função para derivar chaves a partir de uma chave. É escolhida com uma configuração, ou com `kmipkit encrypt --suite 2`."
 
 #: docs/fips.md
 msgid "`fips_state()` says whether [the module is in use](1), not which suite an envelope writes. What the FIPS provider of OpenSSL 3.6.3 answers, asked on 2026-12-26 from OpenSSL 3.5.5, with the provider as `openssl fipsinstall` configures it and with `-pedantic`:"
-msgstr ""
+msgstr "`fips_state()` diz se [o módulo está em uso](1), não qual suíte um envelope escreve. O que responde o provider FIPS do OpenSSL 3.6.3, perguntado em 2026-12-26 a partir do OpenSSL 3.5.5, com o provider como `openssl fipsinstall` o configura e com `-pedantic`:"
 
 #: docs/fips.md
 msgid "What was asked"
-msgstr ""
+msgstr "O que se perguntou"
 
 #: docs/fips.md
 msgid "What it said"
-msgstr ""
+msgstr "O que ele disse"
 
 #: docs/fips.md
 msgid "AES-256-GCM without giving a nonce, as suite 2 does: was the nonce made inside? (`iv-generated`)"
-msgstr ""
+msgstr "AES-256-GCM sem dar um nonce, como faz a suíte 2: o nonce foi feito dentro? (`iv-generated`)"
 
 #: docs/fips.md
 msgid "Yes, 1"
-msgstr ""
+msgstr "Sim, 1"
 
 #: docs/fips.md
 msgid "The same giving the nonce, as suite 1 does"
-msgstr ""
+msgstr "O mesmo dando o nonce, como faz a suíte 1"
 
 #: docs/fips.md
 msgid "No, 0"
-msgstr ""
+msgstr "Não, 0"
 
 #: docs/fips.md
 msgid "KBKDF, counter mode, HMAC-SHA-256, a key of 32 bytes: approved? (`fips-indicator`)"
-msgstr ""
+msgstr "KBKDF, modo contador, HMAC-SHA-256, uma chave de 32 bytes: aprovado? (`fips-indicator`)"
 
 #: docs/fips.md
 msgid "AES-256-GCM: approved? (`fips-indicator`)"
-msgstr ""
+msgstr "AES-256-GCM: aprovado? (`fips-indicator`)"
 
 #: docs/fips.md
 msgid "It has no such answer for GCM: `iv-generated` is all it says"
-msgstr ""
+msgstr "Não tem essa resposta para GCM: `iv-generated` é tudo o que ele diz"
 
 #: docs/fips.md
 msgid "The tests of the envelope in Rust, both suites and the test vectors of suite 2 among them, passed with that provider, in both configurations; those of C, with the first. That is all that was measured. The provider of 3.6.3 is not a validated module, and whether a system with suite 2 is approved is for its laboratory to say."
-msgstr ""
+msgstr "Os testes do envelope em Rust, entre eles as duas suítes e os vetores de teste da suíte 2, passaram com esse provider, nas duas configurações; os de C, com a primeira. Isso é tudo o que foi medido. O provider da 3.6.3 não é um módulo validado, e se um sistema com a suíte 2 está aprovado cabe a seu laboratório dizer."
 
 #: docs/fips.md
 msgid "What suite 2 does not change:"
-msgstr ""
+msgstr "O que a suíte 2 não muda:"
 
 #: docs/fips.md
 msgid "**The nonce that encrypts the data key.** The client makes it, with OpenSSL's random generator, and sends it to the KMS, in both suites: some servers refuse the request without one. That encryption is made by the module of the KMS."
-msgstr ""
+msgstr "**O nonce que criptografa a chave de dados.** Quem o faz é o cliente, com o gerador aleatório do OpenSSL, e o envia ao KMS, nas duas suítes: alguns servidores recusam a requisição sem um. Essa criptografia é feita pelo módulo do KMS."
 
 #: docs/fips.md
 msgid "**Opening** either suite is a decryption, which the rule of the nonce does not reach."
-msgstr ""
+msgstr "**Abrir** qualquer uma das suítes é descriptografar, algo que a regra do nonce não alcança."
 
 #: docs/fips.md
 msgid "**The [encrypted columns](1)** and the files of the [command line](2) use the envelope, with the suite it is told."
-msgstr ""
+msgstr "**As [colunas criptografadas](1)** e os arquivos da [linha de comando](2) usam o envelope, com a suíte que se diga."
 
 #: docs/fips.md
 msgid "**What is already sealed** stays in its suite. To change it, open it and seal it again."
-msgstr ""
+msgstr "**O que já está selado** fica em sua suíte. Para mudá-la, abra-o e sele-o de novo."
 
 #: docs/fips.md
 msgid "**Without an envelope**: *Encrypt* in the KMS (`client.encrypt(...)`), whose own module can make the nonce. The data travels to the server, and the KMS has to have the certificate."
-msgstr ""
+msgstr "**Sem um envelope**: *Encrypt* no KMS (`client.encrypt(...)`), cujo próprio módulo pode fazer o nonce. Os dados viajam até o servidor, e o KMS tem que ter o certificado."
 
 #: docs/fips.md
 msgid "Keys and archives that cannot be read"
-msgstr ""
+msgstr "Chaves e arquivos que não podem ser lidos"
 
 #: docs/fips.md
 msgid "The client's identity"
-msgstr ""
+msgstr "A identidade do cliente"
 
 #: docs/fips.md
 msgid "With the FIPS provider"
-msgstr ""
+msgstr "Com o provider FIPS"
 
 #: docs/fips.md
 msgid "A PEM key without encryption, or `BEGIN ENCRYPTED PRIVATE KEY`"
-msgstr ""
+msgstr "Uma chave PEM sem criptografia, ou `BEGIN ENCRYPTED PRIVATE KEY`"
 
 #: docs/fips.md
 msgid "A PEM key with `Proc-Type: 4,ENCRYPTED`"
-msgstr ""
+msgstr "Uma chave PEM com `Proc-Type: 4,ENCRYPTED`"
 
 #: docs/fips.md
 msgid "Refused: it needs MD5"
-msgstr ""
+msgstr "Recusada: precisa de MD5"
 
 #: docs/fips.md
 msgid "A PKCS#12 archive as most programs write it"
-msgstr ""
+msgstr "Um arquivo PKCS#12 como a maioria dos programas o escreve"
 
 #: docs/fips.md
 msgid "Refused: its integrity check uses a key derivation the provider does not have"
-msgstr ""
+msgstr "Recusado: sua verificação de integridade usa uma derivação de chaves que o provider não tem"
 
 #: docs/fips.md
 msgid "A PKCS#12 archive with PBMAC1 ([RFC 9579](1))"
-msgstr ""
+msgstr "Um arquivo PKCS#12 com PBMAC1 ([RFC 9579](1))"
 
 #: docs/fips.md
 msgid "All tried, with the versions above. The error is `the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have` (or `the encrypted private key`), and its detail names the algorithm. Up to 1.3.0 it said that the password could be wrong. To write them again, on a machine without the FIPS provider:"
-msgstr ""
+msgstr "Tudo testado, com as versões acima. O erro é `the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have` (ou `the encrypted private key`), e seu detalhe nomeia o algoritmo. Até a 1.3.0 dizia que a senha podia estar errada. Para escrevê-los de novo, em uma máquina sem o provider FIPS:"
 
 #: docs/fips.md
 msgid "`-pbmac1_pbkdf2` needs OpenSSL 3.4 or later. The same error comes without the FIPS provider for an archive of an old program, protected with RC2: the default provider does not have it either. Export it again."
-msgstr ""
+msgstr "`-pbmac1_pbkdf2` precisa do OpenSSL 3.4 ou posterior. O mesmo erro aparece sem o provider FIPS para um arquivo de um programa antigo, protegido com RC2: o provider padrão também não o tem. Exporte-o de novo."
 
 #: docs/fips.md
 msgid "Two clauses that cannot both be met"
-msgstr ""
+msgstr "Duas cláusulas que não podem ser cumpridas ao mesmo tempo"
 
 #: docs/fips.md
 msgid "The profiles of KMIP 2.1 (section 3.1.2) make two suites of TLS 1.2 mandatory: `AES256-SHA256` and `AES128-SHA256`, in OpenSSL's names. In both the client sends the secret encrypted with RSA and PKCS #1 v1.5, which [NIST SP 800-131A](1) disallows after 2023."
-msgstr ""
+msgstr "Os perfis do KMIP 2.1 (seção 3.1.2) tornam obrigatórios dois conjuntos de TLS 1.2: `AES256-SHA256` e `AES128-SHA256`, nos nomes do OpenSSL. Nos dois o cliente envia o segredo criptografado com RSA e PKCS #1 v1.5, o que a [NIST SP 800-131A](1) proíbe depois de 2023."
 
 #: docs/fips.md
 msgid "Tried with OpenSSL: they work with the provider as `openssl fipsinstall` configures it, and **fail** with `openssl fipsinstall -pedantic`, which refuses what is not approved. A program cannot follow that clause and be strict with FIPS. TLS 1.3, or `ECDHE` with `AES-GCM` in TLS 1.2, works in both."
-msgstr ""
+msgstr "Testado com o OpenSSL: funcionam com o provider como `openssl fipsinstall` o configura, e **falham** com `openssl fipsinstall -pedantic`, que recusa o que não está aprovado. Um programa não pode seguir essa cláusula e ser estrito com o FIPS. TLS 1.3, ou `ECDHE` com `AES-GCM` em TLS 1.2, funciona nos dois."
 
 #: docs/fips.md
 msgid "The clause is only for who offers TLS 1.2. A client set to TLS 1.3 and its two suites meets the profiles without them: [the KMIP client profiles](1)."
-msgstr ""
+msgstr "A cláusula é só para quem oferece TLS 1.2. Um cliente configurado para TLS 1.3 e seus dois conjuntos cumpre os perfis sem eles: [os perfis de cliente do KMIP](1)."
 
 #: docs/fips.md
 msgid "The job `fips` of [`ci.yml`](1) compiles OpenSSL 3.5.9 with its FIPS provider, turns it on, and runs with it the tests of the Rust crates, of the C libraries and of the PKCS#11 module. It fails if the provider is not really on. The tests that need a refused algorithm say that they were not tried: among them the stores of policies and the central server from C, whose test gives its identity in a PKCS#12 archive without PBMAC1 (those of Rust are tried). It proves that the library works with that code; the provider compiled there is not a validated module. The bindings of the other languages are not tested with it."
-msgstr ""
+msgstr "O job `fips` de [`ci.yml`](1) compila o OpenSSL 3.5.9 com seu provider FIPS, ativa-o, e executa com ele os testes dos crates Rust, das bibliotecas C e do módulo PKCS#11. Falha se o provider não está realmente ativado. Os testes que precisam de um algoritmo recusado dizem que não foram executados: entre eles os armazenamentos de políticas e o servidor central a partir de C, cujo teste dá sua identidade em um arquivo PKCS#12 sem PBMAC1 (os de Rust são executados). Prova que a biblioteca funciona com esse código; o provider compilado ali não é um módulo validado. Os bindings das outras linguagens não são testados com ele."
 
 #: docs/fips.md
 msgid "The archive of the PKCS#11 module for Linux x86-64 linked to the system's OpenSSL is tried before it is released ([`pkcs11-build.yml`](1)), in Debian 13, with a provider compiled the same way: through its functions, and by `pkcs11-tool`, SSH and Java. That for arm64 is tried without the provider."
-msgstr ""
+msgstr "O pacote compactado do módulo PKCS#11 para Linux x86-64 linkado com o OpenSSL do sistema é testado antes de ser publicado ([`pkcs11-build.yml`](1)), no Debian 13, com um provider compilado do mesmo modo: através de suas funções, e com `pkcs11-tool`, SSH e Java. O de arm64 é testado sem o provider."
 
 #: docs/tls-recipes.md
 msgid "TLS settings for lists of algorithms"
-msgstr ""
+msgstr "Configurações de TLS para listas de algoritmos"
 
 #: docs/tls-recipes.md
 msgid "Some buyers and auditors name a list of algorithms: CNSA 2.0 of the NSA, the *Agreed Cryptographic Mechanisms* of the European ECCG, TR-02102 of the BSI, the guides of ANSSI. This page gives, for each, the settings of the connection to the KMS, and a test connects with them."
-msgstr ""
+msgstr "Alguns compradores e auditores nomeiam uma lista de algoritmos: a CNSA 2.0 da NSA, os *Agreed Cryptographic Mechanisms* do ECCG europeu, a TR-02102 do BSI, os guias da ANSSI. Esta página dá, para cada uma, as configurações da conexão com o KMS, e um teste conecta com elas."
 
 #: docs/tls-recipes.md
 msgid "**None of these lists certifies a library, and a connection with these settings is not a certificate.** They say what TLS agrees on. The keys, the certificates, the KMS and the rest of the system are for whoever runs it. For FIPS 140 see [its page](1); for the keys in the KMS, the [policies for standards](2)."
-msgstr ""
+msgstr "**Nenhuma destas listas certifica uma biblioteca, e uma conexão com estas configurações não é um certificado.** Dizem o que o TLS combina. As chaves, os certificados, o KMS e o resto do sistema cabem a quem o executa. Para o FIPS 140 veja [sua página](1); para as chaves no KMS, as [políticas para normas](2)."
 
 #: docs/tls-recipes.md
 msgid "**They do not agree with each other.** CNSA 2.0 wants ML-KEM alone, and the three European ones want it together with a classical curve. No setting serves both, so the library has no preset."
-msgstr ""
+msgstr "**Não estão de acordo entre si.** A CNSA 2.0 quer ML-KEM sozinho, e as três europeias o querem junto com uma curva clássica. Nenhuma configuração serve às duas, portanto a biblioteca não tem uma predefinida."
 
 #: docs/tls-recipes.md
 msgid "The settings"
-msgstr ""
+msgstr "As configurações"
 
 #: docs/tls-recipes.md
 msgid "All with **TLS 1.3 as the oldest TLS**. The names of the five settings in each of the eight languages are in [one table](1)."
-msgstr ""
+msgstr "Todas com **TLS 1.3 como o TLS mais antigo**. Os nomes das cinco configurações em cada uma das oito linguagens estão em [uma tabela](1)."
 
 #: docs/tls-recipes.md
 msgid "Signature algorithms, and certificates of both sides"
-msgstr ""
+msgstr "Algoritmos de assinatura, e certificados dos dois lados"
 
 #: docs/tls-recipes.md
 msgid "CNSA 2.0"
-msgstr ""
+msgstr "CNSA 2.0"
 
 #: docs/tls-recipes.md
 msgid "ECCG ACM 3.0, what it recommends"
-msgstr ""
+msgstr "ECCG ACM 3.0, o que recomenda"
 
 #: docs/tls-recipes.md
 msgid "BSI TR-02102-2, 2026-01"
-msgstr ""
+msgstr "BSI TR-02102-2, 2026-01"
 
 #: docs/tls-recipes.md
 msgid "ANSSI"
-msgstr ""
+msgstr "ANSSI"
 
 #: docs/tls-recipes.md
 msgid "**Every group with `MLKEM` in its name, and `mldsa87`, need OpenSSL 3.5 or later**, and a KMS whose TLS has them. With an older OpenSSL, connecting is an error of the kind `Configuration`."
-msgstr ""
+msgstr "**Todo grupo com `MLKEM` no nome, e `mldsa87`, precisam do OpenSSL 3.5 ou posterior**, e de um KMS cujo TLS os tenha. Com um OpenSSL mais antigo, conectar é um erro do tipo `Configuration`."
 
 #: docs/tls-recipes.md
 msgid "**One for the three European ones**: the suite `TLS_AES_256_GCM_SHA384` and the group `SecP384r1MLKEM1024`."
-msgstr ""
+msgstr "**Uma para as três europeias**: o conjunto `TLS_AES_256_GCM_SHA384` e o grupo `SecP384r1MLKEM1024`."
 
 #: docs/tls-recipes.md
 msgid "**Without OpenSSL 3.5**: the groups `secp384r1:secp521r1`. The three European ones still take them, BSI until the end of 2031, and none counts them as safe from a quantum computer. CNSA 2.0 has nothing for that case."
-msgstr ""
+msgstr "**Sem o OpenSSL 3.5**: os grupos `secp384r1:secp521r1`. As três europeias ainda os aceitam, o BSI até o fim de 2031, e nenhuma os considera seguros contra um computador quântico. A CNSA 2.0 não tem nada para esse caso."
 
 #: docs/tls-recipes.md
 msgid "In Rust, for the three European ones:"
-msgstr ""
+msgstr "Em Rust, para as três europeias:"
 
 #: docs/tls-recipes.md
 msgid "Without code"
-msgstr ""
+msgstr "Sem código"
 
 #: docs/tls-recipes.md
 msgid "The programs around the library have these settings and `crl_file` too, from 1.5.0 on:"
-msgstr ""
+msgstr "Os programas em torno da biblioteca também têm estas configurações e `crl_file`, a partir da 1.5.0:"
 
 #: docs/tls-recipes.md
 msgid "How they are written"
-msgstr ""
+msgstr "Como se escrevem"
 
 #: docs/tls-recipes.md
 msgid "[Command line](1), [PKCS#11 module](2)"
-msgstr ""
+msgstr "[Linha de comando](1), [módulo PKCS#11](2)"
 
 #: docs/tls-recipes.md
 msgid "`minimum-tls-version`, `cipher-suites`, `cipher-list`, `groups`, `signature-algorithms`, `crl-file` in the configuration file; flags and variables of the command line too"
-msgstr ""
+msgstr "`minimum-tls-version`, `cipher-suites`, `cipher-list`, `groups`, `signature-algorithms`, `crl-file` no arquivo de configuração; na linha de comando também flags e variáveis"
 
 #: docs/tls-recipes.md
 msgid "[Probe](1)"
-msgstr ""
+msgstr "[Sonda](1)"
 
 #: docs/tls-recipes.md
 msgid "`--minimum-tls-version` and the rest, as the command line"
-msgstr ""
+msgstr "`--minimum-tls-version` e as demais, como a linha de comando"
 
 #: docs/tls-recipes.md
 msgid "`minimumTlsVersion`, `cipherSuites`, `cipherList`, `groups`, `signatureAlgorithms`; the lists themselves in `crl`, or in `ca.crl` of the Secret"
-msgstr ""
+msgstr "`minimumTlsVersion`, `cipherSuites`, `cipherList`, `groups`, `signatureAlgorithms`; as próprias listas em `crl`, ou em `ca.crl` do Secret"
 
 #: docs/tls-recipes.md
 msgid "`kmipkit.minimum-tls-version` and the rest, as the command line"
-msgstr ""
+msgstr "`kmipkit.minimum-tls-version` e as demais, como a linha de comando"
 
 #: docs/tls-recipes.md
 msgid "For the three European lists, in the configuration file of the command line:"
-msgstr ""
+msgstr "Para as três listas europeias, no arquivo de configuração da linha de comando:"
 
 #: docs/tls-recipes.md
 msgid "`kmipkit config check` then says what TLS agreed on."
-msgstr ""
+msgstr "`kmipkit config check` diz então o que o TLS combinou."
 
 #: docs/tls-recipes.md
 msgid "Why these"
-msgstr ""
+msgstr "Por que estas"
 
 #: docs/tls-recipes.md
 msgid "**CNSA 2.0.** The NSA's own [profile for TLS](1), still a draft: TLS 1.3, that one suite, that one group, ML-DSA-87."
-msgstr ""
+msgstr "**CNSA 2.0.** O [perfil para TLS](1) da própria NSA, ainda um rascunho: TLS 1.3, esse único conjunto, esse único grupo, ML-DSA-87."
 
 #: docs/tls-recipes.md
 msgid "**ACM 3.0**, section 6.1. The suite and the three groups are its \"recommended\" ones. It also agrees to `TLS_AES_128_GCM_SHA256`, `TLS_AES_128_CCM_SHA256`, and to classical curves alone. ChaCha20 is not in its list for TLS. ML-KEM alone is excluded (note 62), and ML-DSA alone is advised against (note 52), so the certificates are classical."
-msgstr ""
+msgstr "**ACM 3.0**, seção 6.1. O conjunto e os três grupos são os seus “recommended”. Também aceita `TLS_AES_128_GCM_SHA256`, `TLS_AES_128_CCM_SHA256`, e as curvas clássicas sozinhas. ChaCha20 não está em sua lista para TLS. ML-KEM sozinho está excluído (nota 62), e ML-DSA sozinho é desaconselhado (nota 52), portanto os certificados são clássicos."
 
 #: docs/tls-recipes.md
 msgid "**BSI.** The edition 2026-01 recommends the two suites and the classical curves, and **does not recommend a hybrid yet**: it says it will recommend `SecP384r1MLKEM1024` and `SecP256r1MLKEM768` when their RFC exists. [RFC 10024](1) is of August 2026, later than the edition. The curves of 256 bits are left out because the BSI's [page of the guideline](2) now advises at least 384 bits. The next edition is due in early 2027."
-msgstr ""
+msgstr "**BSI.** A edição 2026-01 recomenda os dois conjuntos e as curvas clássicas, e **ainda não recomenda um híbrido**: diz que recomendará `SecP384r1MLKEM1024` e `SecP256r1MLKEM768` quando existir sua RFC. A [RFC 10024](1) é de agosto de 2026, posterior à edição. As curvas de 256 bits ficam de fora porque a [página da diretriz](2) do BSI agora aconselha pelo menos 384 bits. A próxima edição é esperada para o começo de 2027."
 
 #: docs/tls-recipes.md
 msgid "**ANSSI.** No document of theirs that was read names the groups. The note on TLS 1.3 asks for hybrids, and the guide of mechanisms refuses ML-KEM and ML-DSA alone and prefers ML-KEM-768 to 512. The guide of TLS prefers the curves P-256, P-384 and P-521, and takes `x25519` and ChaCha20-Poly1305 too."
-msgstr ""
+msgstr "**ANSSI.** Nenhum documento dela que tenha sido lido nomeia os grupos. A nota sobre TLS 1.3 pede híbridos, e o guia de mecanismos recusa ML-KEM e ML-DSA sozinhos e prefere ML-KEM-768 a 512. O guia de TLS prefere as curvas P-256, P-384 e P-521, e também aceita `x25519` e ChaCha20-Poly1305."
 
 #: docs/tls-recipes.md
 msgid "TLS 1.2 is in none of the rows. ACM 3.0 and the BSI accept it until the end of 2031, and ACM only with *Extended Master Secret*, which OpenSSL offers and the library cannot require."
-msgstr ""
+msgstr "TLS 1.2 não está em nenhuma das linhas. A ACM 3.0 e o BSI o aceitam até o fim de 2031, e a ACM só com *Extended Master Secret*, que o OpenSSL oferece e a biblioteca não pode exigir."
 
 #: docs/tls-recipes.md
 msgid "The signature algorithms are those that the KMS may sign the handshake with, and those that your client signs with if it has a certificate. So a KMS whose certificate has a key of another kind is refused: with the settings of CNSA 2.0, one with an ECDSA certificate, and a test shows it. **Without this setting it would be accepted**, because the client offers all those of its OpenSSL."
-msgstr ""
+msgstr "Os algoritmos de assinatura são aqueles com que o KMS pode assinar o handshake, e aqueles com que seu cliente assina se tem um certificado. Portanto um KMS cujo certificado tem uma chave de outro tipo é recusado: com as configurações da CNSA 2.0, um com um certificado ECDSA, e um teste o mostra. **Sem esta configuração ele seria aceito**, porque o cliente oferece todos os de seu OpenSSL."
 
 #: docs/tls-recipes.md
 msgid "TLS announces the list for the certificates too, so the whole chain has to be signed with it. If your authority signs with another algorithm, add its name."
-msgstr ""
+msgstr "O TLS anuncia a lista também para os certificados, portanto a cadeia inteira tem que estar assinada com ela. Se sua autoridade assina com outro algoritmo, acrescente o nome dele."
 
 #: docs/tls-recipes.md
 msgid "**Trust only the authority of the KMS** (`ca_file`): it decides what is in the chain."
-msgstr ""
+msgstr "**Confie só na autoridade do KMS** (`ca_file`): é ela que decide o que há na cadeia."
 
 #: docs/tls-recipes.md
 msgid "The setting is from 1.5.0 on ([decision 0076](1))."
-msgstr ""
+msgstr "A configuração existe a partir da 1.5.0 ([decisão 0076](1))."
 
 #: docs/tls-recipes.md
 msgid "The CNSA profile asks the client to check whether a certificate was revoked. By default the library does not look. With the setting `crl_file` (from 1.5.0 on; [its names](1)) it looks in the lists (CRL) of a file, and with `crl_pem` in those the program has in memory, for the certificate of the KMS and for each one of its chain."
-msgstr ""
+msgstr "O perfil da CNSA pede ao cliente que verifique se um certificado foi revogado. Por padrão a biblioteca não olha isso. Com a configuração `crl_file` (a partir da 1.5.0; [seus nomes](1)) olha nas listas (CRL) de um arquivo, e com `crl_pem` nas que o programa tem na memória, para o certificado do KMS e para cada um de sua cadeia."
 
 #: docs/tls-recipes.md
 msgid "**What the file has**: the list of every authority of the chain, the root's included, in PEM, one after another. With one authority it is one list. Authorities usually publish them in DER:"
-msgstr ""
+msgstr "**O que o arquivo tem**: a lista de cada autoridade da cadeia, incluída a da raiz, em PEM, uma depois da outra. Com uma autoridade é uma lista. As autoridades costumam publicá-las em DER:"
 
 #: docs/tls-recipes.md
 msgid "A file or a text with no list, or with something in PEM that is not one, is refused."
-msgstr ""
+msgstr "Um arquivo ou um texto sem nenhuma lista, ou com algo em PEM que não é uma, é recusado."
 
 #: docs/tls-recipes.md
 msgid "**What does not connect**: a certificate that is in a list, and one that cannot be checked because the list of an authority is missing, its *Next Update* has passed, or somebody else signed it. The error says which."
-msgstr ""
+msgstr "**O que não conecta**: um certificado que está em uma lista, e um que não pode ser verificado porque falta a lista de uma autoridade, passou o *Next Update* dela, ou outra pessoa a assinou. O erro diz qual."
 
 #: docs/tls-recipes.md
 msgid "**The library never downloads it.** A task of the system does. Write another file and rename it over the first, so that no connection reads half of one:"
-msgstr ""
+msgstr "**A biblioteca nunca a baixa.** Quem faz isso é uma tarefa do sistema. Escreva outro arquivo e renomeie-o sobre o primeiro, para que nenhuma conexão leia metade de um:"
 
 #: docs/tls-recipes.md
 msgid "**The file is read again for each connection that is opened**, with the other files of TLS, so nothing has to be restarted. A connection that is already open is not checked again: to stop using a KMS at once, close the client or the pool."
-msgstr ""
+msgstr "**O arquivo é lido de novo para cada conexão que se abre**, com os outros arquivos do TLS, portanto não é preciso reiniciar nada. Uma conexão que já está aberta não é verificada de novo: para deixar de usar um KMS na hora, feche o cliente ou o pool."
 
 #: docs/tls-recipes.md
 msgid "**Lists in memory do not change.** They are those of the client, or of the pool, while it lives. For new ones, make another client. With both settings, the lists of both count."
-msgstr ""
+msgstr "**As listas na memória não mudam.** São as do cliente, ou do pool, enquanto ele vive. Para novas, crie outro cliente. Com as duas configurações, contam as listas de ambas."
 
 #: docs/tls-recipes.md
 msgid "**Watch the date.** When a list ends and there is no other, no new connection opens. `openssl crl -in ca.crl -noout -nextupdate` says when."
-msgstr ""
+msgstr "**Vigie a data.** Quando uma lista termina e não há outra, nenhuma conexão nova abre. `openssl crl -in ca.crl -noout -nextupdate` diz quando."
 
 #: docs/tls-recipes.md
 msgid "OCSP is not used, stapled or not ([decision 0077](1))."
-msgstr ""
+msgstr "OCSP não é usado, grampeado ou não ([decisão 0077](1))."
 
 #: docs/tls-recipes.md
 msgid "Its names in each language"
-msgstr ""
+msgstr "Seus nomes em cada linguagem"
 
 #: docs/tls-recipes.md
 msgid "Rust, C, C++, Python"
-msgstr ""
+msgstr "Rust, C, C++, Python"
 
 #: docs/tls-recipes.md
 msgid "Java, Node.js"
-msgstr ""
+msgstr "Java, Node.js"
 
 #: docs/tls-recipes.md
 msgid "Which setting is wrong"
-msgstr ""
+msgstr "Qual configuração está errada"
 
 #: docs/tls-recipes.md
 msgid "A certificate that cannot be read or a wrong passphrase fails when connecting. To know it before, for example when your program starts or reads its configuration, there is a function that checks the settings of TLS and connects to nothing (from 1.5.0 on):"
-msgstr ""
+msgstr "Um certificado que não pode ser lido ou uma frase secreta errada falha ao conectar. Para sabê-lo antes, por exemplo quando seu programa inicia ou lê sua configuração, há uma função que verifica as configurações de TLS e não se conecta a nada (a partir da 1.5.0):"
 
 #: docs/tls-recipes.md
 msgid "It reads the files and gives everything to OpenSSL, as a connection does before it opens. Nothing is sent to the KMS and no name is looked up."
-msgstr ""
+msgstr "Lê os arquivos e dá tudo ao OpenSSL, como faz uma conexão antes de abrir. Nada é enviado ao KMS e nenhum nome é resolvido."
 
 #: docs/tls-recipes.md
 msgid "**With a private key in an HSM**, which OpenSSL reads with a provider of its own, checking does what connecting does: it may load the module of the HSM and log in to the token."
-msgstr ""
+msgstr "**Com uma chave privada em um HSM**, que o OpenSSL lê com um provider próprio, verificar faz o que conectar faz: pode carregar o módulo do HSM e fazer login no token."
 
 #: docs/tls-recipes.md
 msgid "What only the KMS can tell is not checked: whether its certificate is of your authorities or is revoked, and whether it accepts yours."
-msgstr ""
+msgstr "O que só o KMS pode dizer não é verificado: se seu certificado é de suas autoridades ou está revogado, e se ele aceita o seu."
 
 #: docs/tls-recipes.md
 msgid "The error is of the kind *configuration*. Its message says what is wrong, never with a secret in it, and its value `setting` says which setting it is, for a program: the name of the field in C, the same word in the eight languages. In Rust it is in `transport::Error::Setting`; in C in `kmip_error_values`; in the others, in the values of the error. Connecting fails with the same error."
-msgstr ""
+msgstr "O erro é do tipo *configuration*. Sua mensagem diz o que está errado, nunca com um segredo nela, e seu valor `setting` diz qual configuração é, para um programa: o nome do campo em C, a mesma palavra nas oito linguagens. Em Rust está em `transport::Error::Setting`; em C em `kmip_error_values`; nas outras, nos valores do erro. Conectar falha com o mesmo erro."
 
 #: docs/tls-recipes.md
 msgid "What may be wrong"
-msgstr ""
+msgstr "O que pode estar errado"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, or has no certificate in PEM"
-msgstr ""
+msgstr "O arquivo não pode ser lido, ou não tem nenhum certificado em PEM"
 
 #: docs/tls-recipes.md
 msgid "There is no certificate in PEM"
-msgstr ""
+msgstr "Não há nenhum certificado em PEM"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, or has no certificate in PEM, or OpenSSL refuses it"
-msgstr ""
+msgstr "O arquivo não pode ser lido, ou não tem nenhum certificado em PEM, ou o OpenSSL o recusa"
 
 #: docs/tls-recipes.md
 msgid "The same, of the text"
-msgstr ""
+msgstr "O mesmo, do texto"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read or is not a private key in PEM, or the key is of another certificate"
-msgstr ""
+msgstr "O arquivo não pode ser lido ou não é uma chave privada em PEM, ou a chave é de outro certificado"
 
 #: docs/tls-recipes.md
 msgid "The key is encrypted, and the passphrase is missing or wrong"
-msgstr ""
+msgstr "A chave está criptografada, e a frase secreta falta ou está errada"
 
 #: docs/tls-recipes.md
 msgid "It is not a PKCS#12 archive, or has no private key, or not that of its certificate"
-msgstr ""
+msgstr "Não é um arquivo PKCS#12, ou não tem chave privada, ou não a de seu certificado"
 
 #: docs/tls-recipes.md
 msgid "The password does not open the archive. In Java it is given with the archive, in `pkcs12`"
-msgstr ""
+msgstr "A senha não abre o arquivo. Em Java é dada com o arquivo, em `pkcs12`"
 
 #: docs/tls-recipes.md
 msgid "It is empty, or not a name a certificate can have"
-msgstr ""
+msgstr "Está vazio, ou não é um nome que um certificado possa ter"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL has none of those cipher suites. One it does not know beside others that it does is passed over, as OpenSSL's format has it"
-msgstr ""
+msgstr "O OpenSSL não tem nenhum desses conjuntos de cifras. Um que ele não conhece ao lado de outros que conhece é ignorado, como o formato do OpenSSL o faz"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of them, misspelt or of an algorithm that its FIPS provider lacks: the message says which"
-msgstr ""
+msgstr "O OpenSSL não tem um deles, mal escrito ou de um algoritmo que falta a seu provider FIPS: a mensagem diz qual"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of the groups"
-msgstr ""
+msgstr "O OpenSSL não tem um dos grupos"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of them: the message says which"
-msgstr ""
+msgstr "O OpenSSL não tem um deles: a mensagem diz qual"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL refuses that version"
-msgstr ""
+msgstr "O OpenSSL recusa essa versão"
 
 #: docs/tls-recipes.md
 msgid "It is older than the minimum"
-msgstr ""
+msgstr "É mais antiga que a mínima"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, has no revocation list, or has something else in PEM"
-msgstr ""
+msgstr "O arquivo não pode ser lido, não tem nenhuma lista de revogação, ou tem outra coisa em PEM"
 
 #: docs/tls-recipes.md
 msgid "It is zero (the languages that refuse a zero say it with an error of their own)"
-msgstr ""
+msgstr "É zero (as linguagens que recusam um zero o dizem com um erro próprio)"
 
 #: docs/tls-recipes.md
 msgid "What to show"
-msgstr ""
+msgstr "O que mostrar"
 
 #: docs/tls-recipes.md
 msgid "After connecting, the TLS details of the client give the version, the suite and the group: write them in your program's log. They do not give the signature. With one name in the list, a connection means that one; else `openssl s_client -connect kms.example.com:5696` shows it."
-msgstr ""
+msgstr "Depois de conectar, os detalhes do TLS do cliente dão a versão, o conjunto e o grupo: escreva-os no log de seu programa. Não dão a assinatura. Com um só nome na lista, uma conexão significa esse; senão `openssl s_client -connect kms.example.com:5696` a mostra."
 
 #: docs/tls-recipes.md
 msgid "What the settings do not cover"
-msgstr ""
+msgstr "O que as configurações não cobrem"
 
 #: docs/tls-recipes.md
 msgid "**Whether a certificate was revoked**, unless you give [the lists](1). The CNSA profile asks for it."
-msgstr ""
+msgstr "**Se um certificado foi revogado**, a menos que você dê [as listas](1). O perfil da CNSA o pede."
 
 #: docs/tls-recipes.md
 msgid "**The KMS.** It has to have the suite and the group. No real server was tried with these settings."
-msgstr ""
+msgstr "**O KMS.** Tem que ter o conjunto e o grupo. Nenhum servidor real foi testado com estas configurações."
 
 #: docs/tls-recipes.md
 msgid "**The key lengths of the certificates**: ACM 3.0 and the BSI take RSA only from 3000 bits."
-msgstr ""
+msgstr "**Os comprimentos das chaves dos certificados**: a ACM 3.0 e o BSI só aceitam RSA a partir de 3000 bits."
 
 #: docs/tls-recipes.md
 msgid "What was read"
-msgstr ""
+msgstr "O que foi lido"
 
 #: docs/tls-recipes.md
 msgid "On 2026-12-26, in the publisher's own text:"
-msgstr ""
+msgstr "Em 2026-12-26, no texto de quem o publica:"
 
 #: docs/tls-recipes.md
 msgid "Document"
-msgstr ""
+msgstr "Documento"
 
 #: docs/tls-recipes.md
 msgid "Edition"
-msgstr ""
+msgstr "Edição"
 
 #: docs/tls-recipes.md
 msgid "[CNSA 2.0 profile for TLS](1), Internet-Draft by the NSA"
-msgstr ""
+msgstr "[Perfil da CNSA 2.0 para TLS](1), Internet-Draft da NSA"
 
 #: docs/tls-recipes.md
 msgid "07, 6 December 2026"
-msgstr ""
+msgstr "07, 6 de dezembro de 2026"
 
 #: docs/tls-recipes.md
 msgid "[ECCG Agreed Cryptographic Mechanisms](1)"
-msgstr ""
+msgstr "[ECCG Agreed Cryptographic Mechanisms](1)"
 
 #: docs/tls-recipes.md
 msgid "3.0, 3 December 2026"
-msgstr ""
+msgstr "3.0, 3 de dezembro de 2026"
 
 #: docs/tls-recipes.md
 msgid "[BSI TR-02102-2](1), on TLS"
-msgstr ""
+msgstr "[BSI TR-02102-2](1), sobre TLS"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [*Transition post-quantique de TLS 1.3*](1) (FT-115)"
-msgstr ""
+msgstr "ANSSI, [*Transition post-quantique de TLS 1.3*](1) (FT-115)"
 
 #: docs/tls-recipes.md
 msgid "1.0, 2 February 2026"
-msgstr ""
+msgstr "1.0, 2 de fevereiro de 2026"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [guide of cryptographic mechanisms](1) (PG-083)"
-msgstr ""
+msgstr "ANSSI, [guia de mecanismos criptográficos](1) (PG-083)"
 
 #: docs/tls-recipes.md
 msgid "3.00, 20 March 2026"
-msgstr ""
+msgstr "3.00, 20 de março de 2026"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [guide of TLS](1) (NT-35)"
-msgstr ""
+msgstr "ANSSI, [guia de TLS](1) (NT-35)"
 
 #: docs/tls-recipes.md
 msgid "1.2, 26 March 2020"
-msgstr ""
+msgstr "1.2, 26 de março de 2020"
 
 #: docs/tls-recipes.md
 msgid "**Not read**: the NSA's FAQ on CNSA 2.0, whose site refuses automated reading ([what that leaves open](1)); part 1 of TR-02102; ANSSI's statement on elliptic curves of December 2026, whose page came empty."
-msgstr ""
+msgstr "**Não lidos**: as perguntas frequentes da NSA sobre a CNSA 2.0, cujo site recusa a leitura automática ([o que isso deixa em aberto](1)); a parte 1 da TR-02102; a declaração da ANSSI sobre curvas elípticas de dezembro de 2026, cuja página veio vazia."
 
 #: docs/tls-recipes.md
 msgid "[`crates/kmipkit/tests/tls_recipes.rs`](1) connects with each row to a server of the tests, which asks for a client certificate, and reads the version, the suite and the group agreed on. The server takes one signature algorithm and no other, so a connection means both sides signed with it. A server that has only classical groups must be refused by the rows that have none, and one with a certificate of another algorithm by all. The tests that need ML-KEM or ML-DSA say that they were not tried where OpenSSL is older than 3.5. The revocation lists are tried in [`tls.rs`](2), with a chain of three."
-msgstr ""
+msgstr "[`crates/kmipkit/tests/tls_recipes.rs`](1) conecta com cada linha a um servidor dos testes, que pede um certificado de cliente, e lê a versão, o conjunto e o grupo combinados. O servidor aceita um só algoritmo de assinatura e nenhum outro, portanto uma conexão significa que os dois lados assinaram com ele. Um servidor que só tem grupos clássicos tem que ser recusado pelas linhas que não têm nenhum, e um com um certificado de outro algoritmo por todas. Os testes que precisam de ML-KEM ou ML-DSA dizem que não foram executados onde o OpenSSL é mais antigo que o 3.5. As listas de revogação são testadas em [`tls.rs`](2), com uma cadeia de três."
 
 #: docs/tls-recipes.md
 msgid "Run on 2026-12-26 on Linux with OpenSSL 3.5.5, and again with a FIPS provider compiled from the source of OpenSSL 3.6.3, which is not a validated module. The day after, both ways too with OpenSSL 4.0.4, which the [packages have inside](1) from 1.5.1 on. The tests are of the Rust library; the other seven languages use it through its C interface, with the same settings."
-msgstr ""
+msgstr "Executado em 2026-12-26 no Linux com o OpenSSL 3.5.5, e de novo com um provider FIPS compilado a partir do código-fonte do OpenSSL 3.6.3, que não é um módulo validado. No dia seguinte, também das duas maneiras com o OpenSSL 4.0.4, que os [pacotes têm dentro](1) a partir da 1.5.1. Os testes são da biblioteca Rust; as outras sete linguagens a usam através de sua interface C, com as mesmas configurações."
 
 #: SECURITY.md
 msgid "Security policy"
-msgstr ""
+msgstr "Política de segurança"
 
 #: SECURITY.md
 msgid "KMIPKit carries cryptographic keys and credentials between an application and a key management server. A defect in it can expose them."
-msgstr ""
+msgstr "O KMIPKit leva chaves criptográficas e credenciais entre uma aplicação e um servidor de gerenciamento de chaves. Um defeito nele pode expô-las."
 
 #: SECURITY.md
 msgid "Reporting a vulnerability"
-msgstr ""
+msgstr "Comunicar uma vulnerabilidade"
 
 #: SECURITY.md
 msgid "**Do not open a public issue.** Report it privately with GitHub's [private vulnerability reporting](1): on the repository's page, *Security*, then *Report a vulnerability*."
-msgstr ""
+msgstr "**Não abra uma issue pública.** Comunique-a em particular com a [comunicação privada de vulnerabilidades](1) do GitHub: na página do repositório, *Security*, depois *Report a vulnerability*."
 
 #: SECURITY.md
 msgid "Say what you found, how to reproduce it (a message, a program, the input a fuzzer found), which release or commit you used, and what you think an attacker gains."
-msgstr ""
+msgstr "Diga o que encontrou, como reproduzi-lo (uma mensagem, um programa, a entrada que um fuzzer achou), qual release ou commit usou, e o que você acha que um atacante ganha."
 
 #: SECURITY.md
 msgid "What to expect"
-msgstr ""
+msgstr "O que esperar"
 
 #: SECURITY.md
 msgid "The project has one maintainer and makes no promise of response times. The maintainer will acknowledge the report, keep you informed of what is done with it, and credit you in the fix unless you prefer otherwise."
-msgstr ""
+msgstr "O projeto tem uma só pessoa como mantenedora e não promete prazos de resposta. Essa pessoa confirmará o recebimento, manterá você informado do que se faz com isso, e reconhecerá você na correção a menos que prefira o contrário."
 
 #: SECURITY.md
 msgid "There is no bug bounty and no fixed disclosure timetable."
-msgstr ""
+msgstr "Não há programa de recompensas nem um calendário fixo de divulgação."
 
 #: SECURITY.md
 msgid "Supported versions"
-msgstr ""
+msgstr "Versões com suporte"
 
 #: SECURITY.md
 msgid "Supported"
-msgstr ""
+msgstr "Com suporte"
 
 #: SECURITY.md
 msgid "Each of the seven (Rust, C, Java, C#, C++, Python, Go)"
-msgstr ""
+msgstr "Cada uma das sete (Rust, C, Java, C#, C++, Python, Go)"
 
 #: SECURITY.md
 msgid "Its latest release: 1.5.1"
-msgstr ""
+msgstr "Sua última release: 1.5.1"
 
 #: SECURITY.md
 msgid "Node.js (`kmipkit` and `kmipkit-agility` of npm)"
-msgstr ""
+msgstr "Node.js (`kmipkit` e `kmipkit-agility` do npm)"
 
 #: SECURITY.md
 msgid "Crypto-agility (`kmipkit-agility`, in every language)"
-msgstr ""
+msgstr "Agilidade criptográfica (`kmipkit-agility`, em todas as linguagens)"
 
 #: SECURITY.md
 msgid "The profile probe (`kmipkit-probe`)"
-msgstr ""
+msgstr "A sonda de perfis (`kmipkit-probe`)"
 
 #: SECURITY.md
 msgid "The command line (`kmipkit-cli`), the Spring Boot starter and `KmipKit.AspNetCore`"
-msgstr ""
+msgstr "A linha de comando (`kmipkit-cli`), o starter do Spring Boot e `KmipKit.AspNetCore`"
 
 #: SECURITY.md
 msgid "The plugins of the editors"
-msgstr ""
+msgstr "Os plugins dos editores"
 
 #: SECURITY.md
 msgid "Their latest release: 1.5.0"
-msgstr ""
+msgstr "Sua última release: 1.5.0"
 
 #: SECURITY.md
 msgid "The Terraform provider"
-msgstr ""
+msgstr "O provider do Terraform"
 
 #: SECURITY.md
 msgid "The image for Kubernetes"
-msgstr ""
+msgstr "A imagem para Kubernetes"
 
 #: SECURITY.md
 msgid "The PKCS#11 module"
-msgstr ""
+msgstr "O módulo PKCS#11"
 
 #: SECURITY.md
 msgid "Earlier releases, every 0.x among them, get no fixes: upgrade to the latest."
-msgstr ""
+msgstr "As releases anteriores, entre elas todas as 0.x, não recebem correções: atualize para a última."
 
 #: SECURITY.md
 msgid "The latest release of each package gets security fixes, as a PATCH released as soon as it is ready, from `main` or from a `hotfix/` branch cut from the release's tag ([what is supported](1), [branching](2)). The fix of a reported vulnerability is prepared in private, in the temporary private fork of its draft security advisory, not in a public pull request, until its release is out."
-msgstr ""
+msgstr "A última release de cada pacote recebe correções de segurança, como uma versão PATCH publicada assim que estiver pronta, a partir de `main` ou de um branch `hotfix/` tirado da tag da release ([o que tem suporte](1), [branches](2)). A correção de uma vulnerabilidade comunicada é preparada em particular, no fork privado temporário de seu rascunho de aviso de segurança, não em um pull request público, até que sua release saia."
 
 #: SECURITY.md
 msgid "Scope"
-msgstr ""
+msgstr "Alcance"
 
 #: SECURITY.md
 msgid "In scope, in the code of this repository and in the files a release ships:"
-msgstr ""
+msgstr "Dentro do alcance, no código deste repositório e nos arquivos que uma release entrega:"
 
 #: SECURITY.md
 msgid "anything a KMIP server, or anyone on the network, can send that makes the library crash, hang, read or write memory it should not, or misreport what the server answered;"
-msgstr ""
+msgstr "qualquer coisa que um servidor KMIP, ou qualquer um na rede, possa enviar que faça a biblioteca cair, travar, ler ou escrever memória que não deveria, ou informar errado o que o servidor respondeu;"
 
 #: SECURITY.md
 msgid "a secret (key material, a password, plaintext) shown in a trace, a preview, a line of the library's logs, an error message or `Debug` output, or left in memory where [docs/secrets.md](1) says it is erased;"
-msgstr ""
+msgstr "um segredo (material de chave, uma senha, texto em claro) mostrado em um trace, uma requisição vista antes de enviar, uma linha dos logs da biblioteca, uma mensagem de erro ou uma saída de `Debug`, ou deixado na memória onde [docs/secrets.md](1) diz que é apagado;"
 
 #: SECURITY.md
 msgid "a TLS connection accepted that should have been refused: a certificate or a host name not verified, a protocol older than TLS 1.2;"
-msgstr ""
+msgstr "uma conexão TLS aceita que deveria ter sido recusada: um certificado ou um nome do host não verificado, um protocolo mais antigo que TLS 1.2;"
 
 #: SECURITY.md
 msgid "a request sent twice that the library says it does not repeat;"
-msgstr ""
+msgstr "uma requisição enviada duas vezes que a biblioteca diz que não repete;"
 
 #: SECURITY.md
 msgid "memory errors in the C ABI or in a binding, for a caller that keeps the rules of the header;"
-msgstr ""
+msgstr "erros de memória na ABI de C ou em um binding, para quem chama cumprindo as regras do header;"
 
 #: SECURITY.md
 msgid "anything in the build, the generated code or the workflows that would let someone else change what is built;"
-msgstr ""
+msgstr "qualquer coisa na compilação, no código gerado ou nos workflows que deixe outra pessoa mudar o que se compila;"
 
 #: SECURITY.md
 msgid "a known vulnerability of OpenSSL in a file a release ships with OpenSSL built in: the macOS and Windows archives of the C libraries, of the probe and of the command line; the Python wheels, the jars, the NuGet and the npm packages; the Terraform provider, the PKCS#11 module and the image for Kubernetes. There the OpenSSL is the project's to update, with a new release of each package that carries it ([OpenSSL in the prebuilt libraries](1), [what is supported](2))."
-msgstr ""
+msgstr "uma vulnerabilidade conhecida do OpenSSL em um arquivo que uma release entrega com o OpenSSL dentro: os pacotes compactados de macOS e Windows das bibliotecas C, da sonda e da linha de comando; os wheels de Python, os jars, os pacotes NuGet e os do npm; o provider do Terraform, o módulo PKCS#11 e a imagem para Kubernetes. Ali cabe ao projeto atualizar o OpenSSL, com uma release nova de cada pacote que o leva ([o OpenSSL nas bibliotecas já compiladas](1), [o que tem suporte](2))."
 
 #: SECURITY.md
 msgid "Not vulnerabilities of this project, though worth knowing:"
-msgstr ""
+msgstr "Não são vulnerabilidades deste projeto, embora convenha conhecê-las:"
 
 #: SECURITY.md
 msgid "what a particular KMIP server does wrong: report it to its vendor (the differences this project has found are in [docs/interop/](1));"
-msgstr ""
+msgstr "o que um servidor KMIP concreto faz errado: comunique-o a seu fabricante (as diferenças que este projeto encontrou estão em [docs/interop/](1));"
 
 #: SECURITY.md
 msgid "vulnerabilities in OpenSSL where the library uses the system's: built from source, and the Linux archives of the C libraries, of the probe and of the command line. The system's updates fix them;"
-msgstr ""
+msgstr "as vulnerabilidades do OpenSSL onde a biblioteca usa o do sistema: compilada a partir do código-fonte, e os pacotes compactados de Linux das bibliotecas C, da sonda e da linha de comando. São corrigidas pelas atualizações do sistema;"
 
 #: SECURITY.md
 msgid "the effects of options that say what they do: `insecure_skip_verification`, `insecure_accept_anyone`;"
-msgstr ""
+msgstr "os efeitos de opções que dizem o que fazem: `insecure_skip_verification`, `insecure_accept_anyone`;"
 
 #: SECURITY.md
 msgid "the limits already listed under \"What is not erased\" in [docs/secrets.md](1);"
-msgstr ""
+msgstr "os limites já listados em “O que não se apaga” de [docs/secrets.md](1);"
 
 #: SECURITY.md
 msgid "the fake server of the tests (`kmipkit-test-server`), which is not meant to face a network."
-msgstr ""
+msgstr "o servidor simulado dos testes (`kmipkit-test-server`), que não é feito para ficar exposto a uma rede."
 
 #: SECURITY.md
 msgid "More information"
-msgstr ""
+msgstr "Mais informações"
 
 #: SECURITY.md
 msgid "The threat model, what is parsed from the network and how it is fuzzed, where `unsafe` code is, and the checks that run on every change are in [docs/evaluating/security.md](1)."
-msgstr ""
+msgstr "O modelo de ameaças, o que se interpreta da rede e como se faz fuzzing disso, onde há código `unsafe`, e as verificações que são executadas a cada mudança estão em [docs/evaluating/security.md](1)."
 
 #: docs/versioning.md
 msgid "Handling KMIP versions"
-msgstr ""
+msgstr "Lidar com as versões do KMIP"
 
 #: docs/versioning.md
 msgid "KMIPKit supports KMIP **2.0**, **2.1** and **3.0** in one code base, and a program written against it works with a server of any of the three. The first part of this page is what a program sees; the second, from [The model](1) on, is how the library is built and the rules for whoever changes it. It is the same in every language; the code is Rust."
-msgstr ""
+msgstr "O KMIPKit aceita o KMIP **2.0**, **2.1** e **3.0** em uma só base de código, e um programa escrito com ele funciona com um servidor de qualquer uma das três. A primeira parte desta página é o que um programa vê; a segunda, a partir de [O modelo](1), é como a biblioteca é feita e as regras para quem a muda. É igual em todas as linguagens; o código é Rust."
 
 #: docs/versioning.md
 msgid "KMIP 1.x is not supported. KMIP 3.0 is still a draft at OASIS, and what the library has of it follows the draft."
-msgstr ""
+msgstr "O KMIP 1.x não é aceito. O KMIP 3.0 ainda é um rascunho na OASIS, e o que a biblioteca tem dele segue o rascunho."
 
 #: docs/versioning.md
 msgid "Which version a connection speaks"
-msgstr ""
+msgstr "Qual versão uma conexão fala"
 
 #: docs/versioning.md
 msgid "One connection speaks one version, from its first message to its last."
-msgstr ""
+msgstr "Uma conexão fala uma versão, de sua primeira mensagem à última."
 
 #: docs/versioning.md
 msgid "When connecting, the client asks the server which versions it speaks (*Discover Versions*) and takes the first of the server's list that the client also speaks. The server lists them in its order of preference: Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 list the newest first, so with them that is the newest both have."
-msgstr ""
+msgstr "Ao conectar, o cliente pergunta ao servidor quais versões ele fala (*Discover Versions*) e toma a primeira da lista do servidor que o cliente também fala. O servidor as lista em sua ordem de preferência: o Cosmian KMS 5.30.0 e o Utimaco ESKM 8.54.9 listam primeiro a mais nova, portanto com eles é a mais nova que os dois têm."
 
 #: docs/versioning.md
 msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered)."
-msgstr ""
+msgstr "Se o servidor não tem nenhuma delas, conectar falha (`Error::NoCommonVersion`, com as versões que o servidor ofereceu)."
 
 #: docs/versioning.md
 msgid "When the connection is lost and opened again, it speaks the version agreed the first time, without asking again. The connections of a pool all speak the version the first one agreed."
-msgstr ""
+msgstr "Quando a conexão se perde e é aberta de novo, fala a versão combinada da primeira vez, sem perguntar de novo. As conexões de um pool falam todas a versão que a primeira combinou."
 
 #: docs/versioning.md
 msgid "Agrees only on one of these."
-msgstr ""
+msgstr "Só combina uma destas."
 
 #: docs/versioning.md
 msgid "The program must not speak one the library has."
-msgstr ""
+msgstr "O programa não deve falar uma que a biblioteca tem."
 
 #: docs/versioning.md
 msgid "Speaks this one, and asks nothing."
-msgstr ""
+msgstr "Fala esta, e não pergunta nada."
 
 #: docs/versioning.md
 msgid "The server does not answer *Discover Versions*."
-msgstr ""
+msgstr "O servidor não responde a *Discover Versions*."
 
 #: docs/versioning.md
 msgid "What a program sees of the differences"
-msgstr ""
+msgstr "O que um programa vê das diferenças"
 
 #: docs/versioning.md
 msgid "Nothing, most of the time: a call is written once, and the library writes the message as the connection's version wants it. *Name* is a structure in 2.x and a text in 3.0, and a batch is laid out differently in 3.0: the same `.name(\"backups\")` and the same `client.batch()` produce each."
