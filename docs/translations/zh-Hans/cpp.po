@@ -2602,7 +2602,9 @@ msgid "`lopts.message_timeout` does the same for each whole message after it, re
 msgstr "`lopts.message_timeout` 对其后所接收或发送的每条完整消息起同样的作用：没有设置时为 120 秒，如果 `lopts.timeout` 更长则为它，如果后者已关闭则没有限制。超过之后，`serve()` 抛出 `kmipkit::TimeoutError` 并关闭连接。其中不包括对下一条消息的等待：那是 `lopts.timeout`。"
 
 #: docs/cpp/server-requests.md
-msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+#, fuzzy
+#| msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
 msgstr "`incoming.socket()`（自 1.6.0 起）是其套接字的编号（文件描述符，在 Windows 上为 `SOCKET`），用于以 `setsockopt` 设置监听器没有相应设置的内容。套接字仍归库所有：不要关闭、读取或写入它，也不要在握手之后使用它。"
 
 #: docs/cpp/server-requests.md

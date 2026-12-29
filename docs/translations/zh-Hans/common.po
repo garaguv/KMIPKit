@@ -4902,8 +4902,10 @@ msgid "null: nothing is checked"
 msgstr "空指针：不检查任何内容"
 
 #: docs/c/server-requests.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on."
-msgstr "吊销列表，会在其中查找连接方的证书及其证书链。其中所有文件和文本的每个列表都算数。自 1.6.0 起。"
+#, fuzzy
+#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on."
+msgstr "吊销列表，会在其中查找连接方的证书及其证书链。其中所有文件和文本的每个列表都算数。自 1.6.0 起"
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
@@ -5266,7 +5268,9 @@ msgid "A request is started with a shortcut, refined, and sent:"
 msgstr "用快捷方法发起请求，加上附加设置，然后发送："
 
 #: docs/java.md
-msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
+#, fuzzy
+#| msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
+msgid "The request form is for a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
 msgstr "请求形式适用于没有快捷方法的操作（*Query*、*Export*、*Derive Key*……）、快捷方法没有覆盖的字段，以及要处理任意操作的请求的代码（[请求](1)）。"
 
 #: docs/java.md

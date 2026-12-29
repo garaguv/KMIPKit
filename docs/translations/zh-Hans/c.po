@@ -6050,7 +6050,9 @@ msgid "An answer that never comes"
 msgstr "永远不来的响应"
 
 #: docs/c/pools.md
-msgid "The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of the transport (from 1.6.0 on) or of its `kmip_call`, which comes first. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
+#, fuzzy
+#| msgid "The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of the transport (from 1.6.0 on) or of its `kmip_call`, which comes first. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
+msgid "The call fails with `KMIP_STATUS_TIMEOUT` after the `exchange_timeout_ms` of its `kmip_call`; if that says none, after that of the transport (from 1.6.0 on); and if neither does, after 120 seconds. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
 msgstr "调用在 120 秒之后，或在传输的（自 1.6.0 起）或其 `kmip_call` 的 `exchange_timeout_ms` 之后（后者优先），以 `KMIP_STATUS_TIMEOUT` 失败。在此之前，`kmip_async_pool_free` 会等待它。没有限制（负数）的调用会一直等到给出回复，释放也是如此。"
 
 #: docs/c/pools.md
@@ -6294,8 +6296,10 @@ msgid "The next bytes of what comes before the TLS handshake, as many as asked f
 msgstr "TLS 握手之前到达的内容的后续字节，数量由你指定（[在负载均衡器之后](1)）。自 1.5.0 起。"
 
 #: docs/c/server-requests.md
-msgid "The number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake. From 1.6.0 on."
-msgstr "其套接字的编号（文件描述符，在 Windows 上为 `SOCKET`），用于以 `setsockopt` 设置监听器没有相应设置的内容。套接字仍归库所有：不要关闭、读取或写入它，也不要在握手之后使用它。自 1.6.0 起。"
+#, fuzzy
+#| msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgid "The number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake. From 1.6.0 on."
+msgstr "`incoming.socket()`（自 1.6.0 起）是其套接字的编号（文件描述符，在 Windows 上为 `SOCKET`），用于以 `setsockopt` 设置监听器没有相应设置的内容。套接字仍归库所有：不要关闭、读取或写入它，也不要在握手之后使用它。"
 
 #: docs/c/server-requests.md
 msgid "The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread."

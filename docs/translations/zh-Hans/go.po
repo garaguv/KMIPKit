@@ -1406,10 +1406,6 @@ msgid "**A field no shortcut covers**: `ProtectionStorageMasks` of *Create*, `St
 msgstr "**没有快捷方法涵盖的字段**：*Create* 的 `ProtectionStorageMasks`、*Locate* 的 `StorageStatusMask` 和 `ObjectGroupMember`、*Re-key* 的 `Offset`、用于 *Certify* 的 *Certificate Request*、批处理中先前的条目所产生的数据。请在快捷方法所返回的请求上设置它，或完整书写该请求。"
 
 #: docs/go/requests.md
-msgid "**An operation without a shortcut**: *Export*, *Check*, *Derive Key*, *Query*, *Hash*, *RNG Retrieve* and every other operation that is not among the 24 ([which have one](1))."
-msgstr "**没有快捷方法的操作**：*Export*、*Check*、*Derive Key*、*Query*、*Hash*、*RNG Retrieve* 以及不在这 24 个之中的其他每个操作（[哪些有快捷方法](1)）。"
-
-#: docs/go/requests.md
 msgid "**A request built from data**, or by code that handles requests of any operation ([Send](1))."
 msgstr "**根据数据构造的请求**，或由处理任何操作的请求的代码构造（[Send](1)）。"
 
@@ -1906,7 +1902,9 @@ msgid "Every mask is a type whose bits combine with `|`: `CryptographicUsageMask
 msgstr "每个掩码都是一个类型，其各个位用 `|` 组合：`CryptographicUsageMaskEncrypt | CryptographicUsageMaskDecrypt`，输出为 `Encrypt | Decrypt`。"
 
 #: docs/go/requests.md
-msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. The other way round, for a name that a program reads from its configuration, `ValueFromName(TagHashingAlgorithm, \"SHA-256\")` and `TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `tag.InVersion(version)` does of a tag. `tag.WireName()` and `ValueWireName(tag, value)` give the name of JSON and XML; `AllTags()` is every tag, and `ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
+#, fuzzy
+#| msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. The other way round, for a name that a program reads from its configuration, `ValueFromName(TagHashingAlgorithm, \"SHA-256\")` and `TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `tag.InVersion(version)` does of a tag. `tag.WireName()` and `ValueWireName(tag, value)` give the name of JSON and XML; `AllTags()` is every tag, and `ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
+msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. The other way round, for a name that a program reads from its configuration, `ValueFromName(TagHashingAlgorithm, \"SHA-256\")` and `TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `tag.InVersion(version)` does of a tag. `tag.WireName()` and `ValueWireName(tag, value)` give the name of JSON and XML; `AllTags()` is every tag, and `ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. `ValueName`, `DescribeMask` and `tag.InVersion` were there before; the rest is from 1.6.0 on."
 msgstr "在运行时，`ValueName(tag, value)` 给出标签所含枚举的某个值（或掩码的一个位）的名称，`DescribeMask(tag, bits)` 给出每个位的名称，两者都根据数字。反过来，对于程序从配置中读取的名称，`ValueFromName(TagHashingAlgorithm, \"SHA-256\")` 和 `TagFromName(\"Unique Identifier\")` 接受规范中的名称，或 JSON 和 XML 中的名称（`SHA_256`、`UniqueIdentifier`），写法须与其中完全一致；`ValueInVersion(tag, value, version)` 说明某个 KMIP 版本是否具有某个值，与 `tag.InVersion(version)` 对标签所做的相同。`tag.WireName()` 和 `ValueWireName(tag, value)` 给出 JSON 和 XML 中的名称；`AllTags()` 是所有标签，`ValuesOf(tag)` 是标签所含枚举的每个值，或其掩码的每个位。*PKCS#11 Function* 和 *PKCS#11 Return Code* 使用 PKCS#11 的名称（`C_Initialize`、`OK`），而消息中含有的是它们的编号。以上全部自 1.6.0 起。"
 
 #: docs/go/requests.md
@@ -2174,7 +2172,9 @@ msgid "`client.Retire` is a convenience of this library over standard operations
 msgstr "`client.Retire` 是该库基于标准操作提供的便利功能，而不是 KMIP 的操作：对象的 *State* 的 *Get Attributes*（只读取状态：响应中库无法读取的属性会搁置一旁，无论选项如何指定）、只在状态为 *Active* 时使用的 *Revoke*（在 KMIP 3.0 中，除非原因是泄露，否则为 *Deactivate*）以及 *Destroy*，每个在各自的消息中。`kmipkit.WithState(kmipkit.StateDeactivated)` 给出程序所知道的状态，并省去 *Get Attributes*。第一个失败的请求就是错误，已完成的内容不会撤销（[使对象退役](1)）。"
 
 #: docs/go/keys.md
-msgid "The other operations of an object's life: *Archive* and *Recover* move it to and from storage the server keeps apart, *Obliterate* (KMIP 3.0) removes even its record, *Check* asks whether it may be used for something, and *Obtain Lease* asks for a lease to use it. All are methods with the same shape, written with the request form as they have no shortcut ([every operation](1)). A key that was compromised is revoked with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened, `kmipkit.WithCompromisedAt(seconds)`."
+#, fuzzy
+#| msgid "The other operations of an object's life: *Archive* and *Recover* move it to and from storage the server keeps apart, *Obliterate* (KMIP 3.0) removes even its record, *Check* asks whether it may be used for something, and *Obtain Lease* asks for a lease to use it. All are methods with the same shape, written with the request form as they have no shortcut ([every operation](1)). A key that was compromised is revoked with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened, `kmipkit.WithCompromisedAt(seconds)`."
+msgid "The other operations of an object's life: *Archive* and *Recover* move it to and from storage the server keeps apart, *Obliterate* (KMIP 3.0) removes even its record, *Check* asks whether it may be used for something, and *Obtain Lease* asks for a lease to use it. All are methods with the same shape ([every operation](1)). A key that was compromised is revoked with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened, `kmipkit.WithCompromisedAt(seconds)`."
 msgstr "对象生命周期的其他操作：*Archive* 和 *Recover* 将其移入和移出服务器单独保存的存储，*Obliterate*（KMIP 3.0）连其记录也移除，*Check* 询问是否可以把它用于某种用途，*Obtain Lease* 要求使用它的租约。它们都是具有同样形式的方法，由于没有快捷方法，用请求形式编写（[每个操作](1)）。已泄露的密钥使用 `kmipkit.RevocationReasonCodeKeyCompromise` 和发生的日期 `kmipkit.WithCompromisedAt(seconds)` 吊销。"
 
 #: docs/go/keys.md
@@ -4602,7 +4602,9 @@ msgid "`Incoming` fails as `Accept` does, but for the handshake. `Close` of an `
 msgstr "除握手之外，`Incoming` 的失败方式与 `Accept` 相同。对没有进行握手的 `*Incoming` 调用 `Close` 会关闭其连接，`Closed()` 说明是否已不能再进行握手。"
 
 #: docs/go/server-requests.md
-msgid "`incoming.Fd()`, from 1.6.0 on, is the number of its socket, for `syscall.SetsockoptInt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+#, fuzzy
+#| msgid "`incoming.Fd()`, from 1.6.0 on, is the number of its socket, for `syscall.SetsockoptInt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgid "`incoming.Fd()`, from 1.6.0 on, is the number of its socket, for `syscall.SetsockoptInt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
 msgstr "`incoming.Fd()`（自 1.6.0 起）是其套接字的编号，用于以 `syscall.SetsockoptInt` 设置监听器没有相应设置的内容。套接字仍归库所有：不要关闭、读取或写入它，也不要在握手之后使用它。"
 
 #: docs/go/server-requests.md
