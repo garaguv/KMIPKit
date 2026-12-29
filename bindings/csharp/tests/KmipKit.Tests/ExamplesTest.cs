@@ -144,6 +144,10 @@ public sealed class ExamplesTest
         Assert.Equal(384, new FileInfo(TestServer.Get().FilePath("EncryptedKeyMaterial.bin")).Length);
     }
 
+    [Fact]
+    public void FindsTheKeyOfATape() =>
+        Assert.Contains("found the key of the tape: 256 bits", Run("TapeExample"), StringComparison.Ordinal);
+
     /// <summary>Between two servers of the test server that have <em>Export</em> and <em>Import</em>.</summary>
     [Fact]
     public void MovesAKeyToAnotherServer()

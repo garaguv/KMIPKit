@@ -9,6 +9,7 @@ use std::path::Path;
 use std::process::{Child, Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
+use kmipkit::Version;
 use kmipkit::profiles::Profile;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
@@ -222,6 +223,9 @@ fn track_named(s: &mut Session, name: &str) -> Checked<Vec<Identifier>> {
 fn command_line(s: &mut Session) {
     const AREA: Area = Area::ToolsCli;
     let needs = &["--cli"];
+    // [tools-cli/info]
+    // `kmipkit info` says who the server is, its versions and its operations.
+    // No message here: the messages are those of the program.
     s.check_if(
         AREA,
         "info",
@@ -236,6 +240,10 @@ fn command_line(s: &mut Session) {
             })
         },
     );
+    // [tools-cli/key-create-list-revoke-and-destroy]
+    // `kmipkit key` makes a key, lists it, revokes it and destroys it, and after each the server
+    // says the State it has to have.
+    // No message here: the messages are those of the program.
     s.check_if(
         AREA,
         "key create, list, revoke and destroy",
@@ -269,6 +277,9 @@ fn command_line(s: &mut Session) {
             is_gone(s, id)
         },
     );
+    // [tools-cli/encrypt-and-decrypt]
+    // `kmipkit encrypt` seals a file with a key of the server, and `kmipkit decrypt` gives it back.
+    // No message here: the messages are those of the program.
     s.check_if(
         AREA,
         "encrypt and decrypt",
@@ -303,6 +314,9 @@ fn command_line(s: &mut Session) {
             })
         },
     );
+    // [tools-cli/run-with-a-secret-of-the-server]
+    // `kmipkit run` starts a program that has a secret of the server in a variable.
+    // No message here: the messages are those of the program.
     s.check_if(
         AREA,
         "run, with a secret of the server",
@@ -342,6 +356,51 @@ fn command_line(s: &mut Session) {
             })
         },
     );
+    // [tools-cli/send-an-operation-written-in-a-file]
+    // `kmipkit send` asks for the attributes of a key with a request written by hand, in JSON and
+    // in XML, and the answer names the key.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "send, an operation written in a file",
+        "Get Attributes, in JSON and in XML",
+        "Create, Activate; kmipkit send",
+        needs,
+        |s| {
+            let folder = Folder::new(s)?;
+            let id = kit::active_aes(s, 256, kit::cipher_usage())?.to_string();
+            // KMIP 3.0 has a type for what names an object.
+            let kind = match s.version() {
+                Version::V3_0 => "Identifier",
+                _ => "TextString",
+            };
+            let written = [
+                (
+                    "request.json",
+                    format!(
+                        r#"{{"tag":"RequestPayload","value":[{{"tag":"UniqueIdentifier","type":"{kind}","value":"{id}"}}]}}"#
+                    ),
+                ),
+                (
+                    "request.xml",
+                    format!(
+                        r#"<RequestPayload><UniqueIdentifier type="{kind}" value="{id}"/></RequestPayload>"#
+                    ),
+                ),
+            ];
+            for (name, text) in written {
+                let file = folder.file(name);
+                local::io(fs::write(&file, text))?;
+                let file = file.to_string_lossy();
+                let send = ["send", &file, "--operation", "Get Attributes"];
+                let said = kmipkit(s, &folder, &send, |_| {})?;
+                ensure(said.contains(&id), || {
+                    format!("the answer does not name the key: {said}")
+                })?;
+            }
+            Ok(())
+        },
+    );
 }
 
 fn kmipkit(
@@ -369,6 +428,11 @@ fn kmipkit(
 
 fn probe(s: &mut Session) {
     for (row, only) in [("Read only", true), ("A whole run", false)] {
+        // [tools-probe/run]
+        // `kmipkit-probe` measures the server and writes its profile, with which a key is made and
+        // destroyed.
+        // It makes 2 checks: Read only | A whole run.
+        // No message here: the messages are those of the program.
         s.check_once(
             Area::ToolsProbe,
             row,
@@ -480,6 +544,10 @@ fn probed(s: &mut Session, folder: &Folder, only_read: bool) -> Checked<std::pat
 fn module(s: &mut Session) {
     const AREA: Area = Area::ToolsPkcs11;
     let needs = &["--pkcs11-module"];
+    // [tools-pkcs11/signing]
+    // A program signs through the PKCS#11 module with a key of the server, and the signature is
+    // verified here.
+    // No message here: the messages are those of the module.
     s.check_if(
         AREA,
         "Signing",
@@ -515,6 +583,10 @@ fn module(s: &mut Session) {
             })
         },
     );
+    // [tools-pkcs11/encrypting]
+    // A program encrypts through the PKCS#11 module with a key of the server, and the data are
+    // decrypted here.
+    // No message here: the messages are those of the module.
     s.check_if(
         AREA,
         "Encrypting",
@@ -620,6 +692,9 @@ pub fn in_a_process(arguments: &[String]) -> Result<String, String> {
 // --- Terraform -------------------------------------------------------------
 
 fn terraform(s: &mut Session) {
+    // [tools-terraform/apply-plan-and-destroy]
+    // Terraform makes a key, finds nothing more to do, and destroys it.
+    // No message here: the messages are those of the provider.
     s.check_if(
         Area::ToolsTerraform,
         "apply, plan and destroy",
@@ -695,6 +770,9 @@ fn applied(s: &mut Session, folder: &Folder, name: &str) -> Checked {
 const OPERATOR_WAIT: Duration = Duration::from_secs(60);
 
 fn kubernetes(s: &mut Session) {
+    // [tools-kubernetes/a-kmipobject-made-and-destroyed]
+    // The operator makes the key of a KmipObject, and destroys it when the KmipObject is deleted.
+    // No message here: the messages are those of the operator.
     s.check_if(
         Area::ToolsKubernetes,
         "A KmipObject, made and destroyed",

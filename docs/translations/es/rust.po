@@ -26,16 +26,16 @@ msgid "Linux, macOS and Windows: the tests run on the three on every change ([wh
 msgstr "Linux, macOS y Windows: las pruebas se ejecutan en los tres con cada cambio ([dónde se prueba](1))."
 
 #: docs/rust.md
-msgid "Six crates and what they need: `openssl`, `zeroize`, `serde_json` and `serde_core` (JSON), `roxmltree` (XML) and `log`, the facade its [logs](1) are written to. With the feature `tokio`, also `tokio` and `tokio-openssl`; with `profile-files`, the YAML parser `saphyr-parser` ([supply chain](2)); with `opentelemetry`, the crate of that name ([supply chain](3))."
-msgstr "Seis crates y lo que necesitan: `openssl`, `zeroize`, `serde_json` y `serde_core` (JSON), `roxmltree` (XML) y `log`, la fachada en la que se escriben sus [logs](1). Con la feature `tokio`, también `tokio` y `tokio-openssl`; con `profile-files`, el lector de YAML `saphyr-parser` ([cadena de suministro](2)); con `opentelemetry`, el crate de ese nombre ([cadena de suministro](3))."
+msgid "Eight crates and what they need: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json` and `serde_core` (JSON), `roxmltree` (XML) and `log`, the facade its [logs](1) are written to. With the feature `tokio`, also `tokio` and `tokio-openssl`; with `profile-files`, the YAML parser `saphyr-parser` ([supply chain](2)); with `opentelemetry`, the crate of that name ([supply chain](3))."
+msgstr "Ocho crates y lo que necesitan: `openssl`, `openssl-sys` y `foreign-types`, sobre los que está hecho `openssl`, `zeroize`, `serde_json` y `serde_core` (JSON), `roxmltree` (XML) y `log`, la fachada en la que se escriben sus [logs](1). Con la feature `tokio`, también `tokio` y `tokio-openssl`; con `profile-files`, el lector de YAML `saphyr-parser` ([cadena de suministro](2)); con `opentelemetry`, el crate de ese nombre ([cadena de suministro](3))."
 
 #: docs/rust.md
 msgid "A KMIP server or proxy, a key store, or a cryptography library: the server makes and uses its keys, and what is computed in the program (TLS, [envelope encryption](1), the check of a signature) is OpenSSL's."
 msgstr "Un servidor KMIP ni un proxy, ni un almacén de claves, ni una biblioteca de criptografía: el servidor crea y usa sus claves, y lo que se calcula en el programa (TLS, el [cifrado de sobre](1), la comprobación de una firma) es de OpenSSL."
 
 #: docs/rust.md
-msgid "Version 1.5.0 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Versión 1.5.0 (la primera versión estable fue la 1.0.0), en [crates.io](1). Las versiones se etiquetan `rust-vX.Y.Z` y se publican en crates.io, cada una con su apartado del [changelog](2) ([versiones](3)). Solo una versión MAJOR rompe un programa. Hasta ahora se ha probado con tres servidores reales ([qué se probó](4)). Véase [estabilidad](5)."
+msgid "Version 1.5.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgstr "Versión 1.5.1 (la primera versión estable fue la 1.0.0), en [crates.io](1). Las versiones se etiquetan `rust-vX.Y.Z` y se publican en crates.io, cada una con su apartado del [changelog](2) ([versiones](3)). Solo una versión MAJOR rompe un programa, con la única excepción de la 1.5.0. Hasta ahora se ha probado con tres servidores reales ([qué se probó](4)). Véase [estabilidad](5)."
 
 #: docs/rust.md
 msgid "Using it from C, Java, C#, C++, Python, Go or Node.js: [c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
@@ -46,8 +46,8 @@ msgid "The crate is on crates.io:"
 msgstr "El crate está en crates.io:"
 
 #: docs/rust.md
-msgid "That writes `kmipkit = \"1.5.0\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
-msgstr "Eso escribe `kmipkit = \"1.5.0\"` en `[dependencies]`, que admite también cualquier 1.x posterior. Para el cliente asíncrono, `cargo add kmipkit --features tokio`. Para compilar hacen falta Rust 1.94 o posterior, OpenSSL 3.0 o posterior con sus cabeceras y un compilador de C; en Debian y Ubuntu:"
+msgid "That writes `kmipkit = \"1.5.1\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
+msgstr "Eso escribe `kmipkit = \"1.5.1\"` en `[dependencies]`, que admite también cualquier 1.x posterior. Para el cliente asíncrono, `cargo add kmipkit --features tokio`. Para compilar hacen falta Rust 1.94 o posterior, OpenSSL 3.0 o posterior con sus cabeceras y un compilador de C; en Debian y Ubuntu:"
 
 #: docs/rust.md
 msgid "[Installation](1) has the rest: what is not released yet from Git or a clone, the `.crate` file of a release, and what each system needs."
@@ -322,8 +322,8 @@ msgid "It writes the dependency into `Cargo.toml`:"
 msgstr "Escribe la dependencia en `Cargo.toml`:"
 
 #: docs/rust/install.md
-msgid "`\"1.5.0\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, and never a 2.0 ([stability](1)). The release workflow publishes each release there ([releases](2)), and docs.rs builds its reference: [docs.rs/kmipkit](3)."
-msgstr "`\"1.5.0\"` (igual que `\"1\"`) admite cualquier 1.x posterior, que añade y corrige pero no rompe un programa, y nunca una 2.0 ([estabilidad](1)). El workflow de publicación sube allí cada versión ([versiones](2)), y docs.rs genera su referencia: [docs.rs/kmipkit](3)."
+msgid "`\"1.5.1\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, and never a 2.0 ([stability](1)). The release workflow publishes each release there ([releases](2)), and docs.rs builds its reference: [docs.rs/kmipkit](3)."
+msgstr "`\"1.5.1\"` (igual que `\"1\"`) admite cualquier 1.x posterior, que añade y corrige pero no rompe un programa, y nunca una 2.0 ([estabilidad](1)). El workflow de publicación sube allí cada versión ([versiones](2)), y docs.rs genera su referencia: [docs.rs/kmipkit](3)."
 
 #: docs/rust/install.md
 msgid "From Git"
@@ -334,8 +334,8 @@ msgid "For a change on `main` that is not released yet, cargo takes the crate fr
 msgstr "Para un cambio que está en `main` y todavía no se ha publicado, cargo toma el crate del repositorio de GitHub:"
 
 #: docs/rust/install.md
-msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.5.0\"` names a release the same way."
-msgstr "Cargo encuentra el crate `kmipkit` dentro del repositorio por su nombre, descarga la rama por defecto y apunta el commit en `Cargo.lock`. Añade `rev = \"<commit>\"` para decir tú el commit, o `branch = \"main\"` para decir qué rama. Cada forma funciona desde un proyecto vacío: con cargo 1.100.1, sin `rev`, con `rev`, con `branch` y con `features = [\"tokio\"]`; con cargo 1.94.1, el más antiguo que admite el crate, sin `rev`; y `cargo fetch` con `net.git-fetch-with-cli = true`, que usa el `git` del sistema ([qué se probó](1)). `tag = \"rust-v1.5.0\"` nombra una versión de la misma manera."
+msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.5.1\"` names a release the same way."
+msgstr "Cargo encuentra el crate `kmipkit` dentro del repositorio por su nombre, descarga la rama por defecto y apunta el commit en `Cargo.lock`. Añade `rev = \"<commit>\"` para decir tú el commit, o `branch = \"main\"` para decir qué rama. Cada forma funciona desde un proyecto vacío: con cargo 1.100.1, sin `rev`, con `rev`, con `branch` y con `features = [\"tokio\"]`; con cargo 1.94.1, el más antiguo que admite el crate, sin `rev`; y `cargo fetch` con `net.git-fetch-with-cli = true`, que usa el `git` del sistema ([qué se probó](1)). `tag = \"rust-v1.5.1\"` nombra una versión de la misma manera."
 
 #: docs/rust/install.md
 msgid "Clone the repository next to your project and depend on the clone by path, which is what to do to work on the crate itself:"
@@ -343,11 +343,11 @@ msgstr "Clona el repositorio al lado de tu proyecto y depende del clon por su ru
 
 #: docs/rust/install.md
 msgid "[The GitHub release](1) has `kmipkit-X.Y.Z.crate` among its files ([releases](2)), the file crates.io serves for that version: `cargo add kmipkit` is the normal way and takes the same file. Without crates.io (a machine with no access to it), the `.crate` is a gzipped tar of the crate's sources: unpack it into the project and depend on it by path."
-msgstr "[La versión de GitHub](1) tiene `kmipkit-X.Y.Z.crate` entre sus ficheros ([versiones](2)), el mismo que sirve crates.io para esa versión: lo normal es `cargo add kmipkit`, que toma ese fichero. Sin crates.io (una máquina que no tiene acceso), el `.crate` es un tar comprimido con gzip de las fuentes del crate: descomprímelo en el proyecto y depende de él por su ruta."
+msgstr "[La versión publicada en GitHub](1) tiene `kmipkit-X.Y.Z.crate` entre sus ficheros ([versiones](2)), el mismo que sirve crates.io para esa versión: lo normal es `cargo add kmipkit`, que toma ese fichero. Sin crates.io (una máquina que no tiene acceso), el `.crate` es un tar comprimido con gzip de las fuentes del crate: descomprímelo en el proyecto y depende de él por su ruta."
 
 #: docs/rust/install.md
-msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.5.0.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
-msgstr "Comprueba antes el fichero con sus sumas, `SHA256SUMS-rust-X.Y.Z` ([comprobar una descarga](1)). cargo no acepta directamente un `.crate` de una URL ni de un fichero. Las dependencias del propio crate siguen viniendo de crates.io, o de una réplica o un directorio de `cargo vendor` configurados en `.cargo/config.toml` (`[source]`); un proyecto que ya depende de `kmipkit` desde crates.io o git puede apuntar a la copia descomprimida con `[patch.crates-io]` o `[patch.\"<git url>\"]`, sin cambiar la dependencia. Un proyecto nuevo compila con el `kmipkit-1.5.0.crate` descomprimido de `cargo package`, con `cargo build --offline` y las dependencias en la caché de cargo ([qué se probó](2))."
+msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.5.1.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
+msgstr "Comprueba antes el fichero con sus sumas, `SHA256SUMS-rust-X.Y.Z` ([comprobar una descarga](1)). cargo no acepta directamente un `.crate` de una URL ni de un fichero. Las dependencias del propio crate siguen viniendo de crates.io, o de una réplica o un directorio de `cargo vendor` configurados en `.cargo/config.toml` (`[source]`); un proyecto que ya depende de `kmipkit` desde crates.io o git puede apuntar a la copia descomprimida con `[patch.crates-io]` o `[patch.\"<git url>\"]`, sin cambiar la dependencia. Un proyecto nuevo compila con el `kmipkit-1.5.1.crate` descomprimido de `cargo package`, con `cargo build --offline` y las dependencias en la caché de cargo ([qué se probó](2))."
 
 #: docs/rust/install.md
 msgid "The `tokio` feature"
@@ -574,8 +574,8 @@ msgid "Every operation is a call of that shape: a method of `Client` starts it, 
 msgstr "Todas las operaciones son una llamada con esa forma: un método de `Client` la empieza, otros métodos la concretan, `send()` la envía y recoge la respuesta, y la respuesta es un tipo con los campos que la especificación da a esa operación."
 
 #: crates/kmipkit/README.md
-msgid "Version 1.5.0 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](1)); what each changes is in the [changelog](2). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
-msgstr "Versión 1.5.0 (la primera versión estable fue la 1.0.0). Solo una versión MAJOR rompe un programa, salvo la 1.5.0, la única excepción. Las versiones se etiquetan `rust-vX.Y.Z`, las compila la CI y se publican en crates.io ([versiones](1)); lo que cambia cada una está en el [changelog](2). Se prueba con los casos de prueba que publica OASIS y con tres servidores reales: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 y el servidor KMIP de PQCToday 0.17.0. La mantiene una sola persona."
+msgid "Version 1.5.1 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](1)); what each changes is in the [changelog](2). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
+msgstr "Versión 1.5.1 (la primera versión estable fue la 1.0.0). Solo una versión MAJOR rompe un programa, salvo la 1.5.0, la única excepción. Las versiones se etiquetan `rust-vX.Y.Z`, las compila la CI y se publican en crates.io ([versiones](1)); lo que cambia cada una está en el [changelog](2). Se prueba con los casos de prueba que publica OASIS y con tres servidores reales: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 y el servidor KMIP de PQCToday 0.17.0. La mantiene una sola persona."
 
 #: crates/kmipkit/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). Not 1.x. The client speaks the first version of the server's list, its order of preference, that it also has."
@@ -642,8 +642,8 @@ msgid "Usage"
 msgstr "Uso"
 
 #: crates/kmipkit/README.md
-msgid "That is `kmipkit = \"1.5.0\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
-msgstr "Eso es `kmipkit = \"1.5.0\"` en `[dependencies]`. Lo que está en `main` y todavía no se ha publicado se puede tomar de Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, o de un clon por su ruta ([instalación](1))."
+msgid "That is `kmipkit = \"1.5.1\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
+msgstr "Eso es `kmipkit = \"1.5.1\"` en `[dependencies]`. Lo que está en `main` y todavía no se ha publicado se puede tomar de Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, o de un clon por su ruta ([instalación](1))."
 
 #: crates/kmipkit/README.md
 msgid "1.94 or later."
@@ -670,8 +670,8 @@ msgid "Metrics and spans of each call through OpenTelemetry (`kmipkit::telemetry
 msgstr "Métricas y spans de cada llamada con OpenTelemetry (`kmipkit::telemetry`), y el crate `opentelemetry`."
 
 #: crates/kmipkit/README.md
-msgid "By default it depends on six crates: `openssl`, `zeroize`, `serde_json`, `serde_core`, `roxmltree` and `log`, the facade its logs are written to."
-msgstr "Por defecto depende de seis crates: `openssl`, `zeroize`, `serde_json`, `serde_core`, `roxmltree` y `log`, la fachada en la que se escriben sus logs."
+msgid "By default it depends on eight crates: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json`, `serde_core`, `roxmltree` and `log`, the facade its logs are written to."
+msgstr "Por defecto depende de ocho crates: `openssl`, `openssl-sys` y `foreign-types`, sobre los que está hecho `openssl`, `zeroize`, `serde_json`, `serde_core`, `roxmltree` y `log`, la fachada en la que se escriben sus logs."
 
 #: crates/kmipkit/README.md
 msgid "[The guide](1)"
@@ -835,7 +835,7 @@ msgstr "`Credential` tiene los demás tipos que define KMIP: dispositivo, atesta
 
 #: docs/rust/connecting.md
 msgid "Passwords are held in `Secret`s: erased from memory when dropped and never shown by `{:?}`, in previews or in traces."
-msgstr "Las contraseñas se guardan en `Secret`s: se borran de la memoria al soltarlos, y nunca las enseñan `{:?}`, ni ver una petición antes de enviarla, ni las trazas."
+msgstr "Las contraseñas se guardan en `Secret`s: se borran de la memoria al soltarlos, y nunca las enseñan `{:?}`, ni las vistas previas, ni las trazas."
 
 #: docs/rust/connecting.md
 msgid "By default `connect()` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
@@ -1271,7 +1271,7 @@ msgstr "Programa: [`key_lifecycle.rs`](1)."
 
 #: docs/rust/keys.md
 msgid "An object on a KMIP server has a *state*, and KMIP has the server enforce the order: a key is created Pre-Active, must be activated before it is used, and must be taken out of use before it is destroyed. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first: *Revoke*, or *Deactivate* in KMIP 3.0. The library does not check the state; the server does, and a server may not enforce the rule. Cosmian KMS 5.30.0:"
-msgstr "Un objeto en un servidor KMIP tiene un *estado*, y KMIP hace que el servidor imponga el orden: una clave se crea Pre-Active, hay que activarla antes de usarla, y hay que retirarla del uso antes de destruirla. KMIP solo destruye un objeto en el estado Pre-Active o Deactivated (KMIP 2.1 §6.1.15), y uno Compromised pasa a Destroyed Compromised (el modelo de estados, §4.57), así que una clave Active se retira antes del uso: *Revoke*, o *Deactivate* en KMIP 3.0. La biblioteca no comprueba el estado; lo hace el servidor, y puede haber servidores que no impongan la regla. Cosmian KMS 5.30.0:"
+msgstr "Un objeto en un servidor KMIP tiene un *estado*, y KMIP hace que el servidor imponga el orden: una clave se crea Pre-Active, hay que activarla antes de usarla, y hay que retirarla del uso antes de destruirla. KMIP solo destruye un objeto en el estado Pre-Active o Deactivated (KMIP 2.1 §6.1.15), y uno Compromised pasa a Destroyed Compromised (el modelo de estados, §4.57), así que una clave Active primero se saca de uso: *Revoke*, o *Deactivate* en KMIP 3.0. La biblioteca no comprueba el estado; lo hace el servidor, y puede haber servidores que no impongan la regla. Cosmian KMS 5.30.0:"
 
 #: docs/rust/keys.md
 msgid "`client.retire(&key, reason)` does the right thing in every state (below)."
@@ -1399,7 +1399,7 @@ msgstr "Programa: [`certificate.rs`](1)."
 
 #: docs/rust/keys.md
 msgid "A certificate is a managed object like a key. *Certify* has the server issue one for a public key it holds (or for a certificate request object); *Get* returns it in DER."
-msgstr "Un certificado es un objeto gestionado, como una clave. *Certify* hace que el servidor emita uno para una clave pública que guarda (o para un objeto de solicitud de certificado); *Get* lo devuelve en DER."
+msgstr "Un certificado es un objeto gestionado, como una clave. *Certify* hace que el servidor emita uno para una clave pública que guarda (o para un objeto de petición de certificado); *Get* lo devuelve en DER."
 
 #: docs/rust/keys.md
 msgid "`client.re_certify(&certificate)` renews one. `client.validate()` asks the server to validate a chain, given with `with` as certificates or as identifiers."
@@ -1415,7 +1415,7 @@ msgstr "Cada servidor lee el sujeto a su manera. Cosmian KMS 5.30.0 solo lo lee 
 
 #: docs/rust/cryptography.md
 msgid "Part of the [Rust guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing that runs the program can leak the key, and the server decides who may use it."
-msgstr "Parte de la [guía de Rust](1). El programa envía datos y recibe el resultado; la clave nunca sale del servidor. Para eso sirve un servidor de gestión de claves: nada de lo que ejecuta el programa puede filtrar la clave, y el servidor decide quién puede usarla."
+msgstr "Parte de la [guía de Rust](1). El programa envía datos y recibe el resultado; la clave nunca sale del servidor. Para eso sirve un servidor de gestión de claves: nada de aquello en lo que se ejecuta el programa puede filtrar la clave, y el servidor decide quién puede usarla."
 
 #: docs/rust/cryptography.md
 msgid "Every operation on this page is a request to the server: the library only sends it and reads the answer. To encrypt in the program with a key that the server protects, see [envelope encryption](1). What algorithms and modes exist is the server's to say (`client.query(..)`, in [Connecting](2))."
@@ -1475,7 +1475,7 @@ msgstr "Errores en Rust"
 
 #: docs/rust/errors.md
 msgid "Part of the [Rust guide](1). Every call returns `Result<_, kmipkit::Error>`. This page is how a Rust program reads that error. The fifteen kinds, what causes each and what to do about it are the same in every language and live in [diagnostics.md](2); hints, previews and traces in Rust are in [diagnostics](3)."
-msgstr "Parte de la [guía de Rust](1). Toda llamada devuelve `Result<_, kmipkit::Error>`. Esta página es cómo lee ese error un programa de Rust. Los quince tipos, qué causa cada uno y qué hacer son los mismos en todos los lenguajes y están en [diagnostics.md](2); las pistas, ver una petición antes de enviarla y las trazas en Rust están en [diagnóstico](3)."
+msgstr "Parte de la [guía de Rust](1). Toda llamada devuelve `Result<_, kmipkit::Error>`. Esta página es cómo lee ese error un programa de Rust. Los quince tipos, qué causa cada uno y qué hacer son los mismos en todos los lenguajes y están en [diagnostics.md](2); las pistas, las vistas previas y las trazas en Rust están en [diagnóstico](3)."
 
 #: docs/rust/errors.md
 msgid "**`Origin::Server`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`ErrorKind::Server`), it is doing it later (`Pending`), or it skipped it in a batch (`NotPerformed`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
@@ -2215,7 +2215,7 @@ msgstr "Qué devuelve `results.get(&receipt)`"
 
 #: docs/rust/batches.md
 msgid "The server answered it about another object than the request named; for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared ([decision 0029](1)). `client.batch().identifier_check(IdentifierCheck::Off)` does not compare."
-msgstr "El servidor la respondió sobre un objeto distinto del que nombró la petición; en una petición por el placeholder, sobre un objeto con el que no se respondió a ninguna petición anterior del lote; una petición que continúa una operación por partes, por su *Correlation Value*, no se compara ([decisión 0029](1)). `client.batch().identifier_check(IdentifierCheck::Off)` no compara."
+msgstr "El servidor la respondió sobre un objeto distinto del que nombró la petición; en una petición por el *placeholder*, sobre un objeto con el que no se respondió a ninguna petición anterior del lote; una petición que continúa una operación por partes, por su *Correlation Value*, no se compara ([decisión 0029](1)). `client.batch().identifier_check(IdentifierCheck::Off)` no compara."
 
 #: docs/rust/batches.md
 msgid "`results.payload(&receipt)` is the payload of the answer as the server sent it, with every field it has, also when `get` cannot read it."
@@ -2247,11 +2247,11 @@ msgstr "**Correlación con los registros del servidor.** `Batch::client_correlat
 
 #: docs/rust/batches.md
 msgid "**Settings of the message.** A batch takes the settings of a call (`client.batch().mask_names(MaskNames::Number)`), before those of the connection and its profile; the settings of the calls put in it are not carried ([profiles.md](1))."
-msgstr "**Ajustes del mensaje.** Un lote acepta los ajustes de una llamada (`client.batch().mask_names(MaskNames::Number)`), que van por delante de los de la conexión y su perfil; los ajustes de las llamadas que se ponen en él no se llevan ([profiles.md](1))."
+msgstr "**Ajustes del mensaje.** Un lote acepta los ajustes de una llamada (`client.batch().mask_names(MaskNames::Number)`), que tienen prioridad sobre los de la conexión y su perfil; los ajustes de las llamadas que se ponen en él no se llevan ([profiles.md](1))."
 
 #: docs/rust/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([interop.md](1)). In TTLV it does."
-msgstr "**JSON y un servidor.** Cosmian KMS 5.30.0 no lee el placeholder en JSON si el cliente no escribe las enumeraciones en hexadecimal, que es lo que hace su perfil ([interop.md](1)). En TTLV sí lo lee."
+msgstr "**JSON y un servidor.** Cosmian KMS 5.30.0 no lee el *placeholder* en JSON si el cliente no escribe las enumeraciones en hexadecimal, que es lo que hace su perfil ([interop.md](1)). En TTLV sí lo lee."
 
 #: docs/rust/batches.md
 msgid "Program: [`reencrypt.rs`](1)."
@@ -2642,6 +2642,10 @@ msgid "Unless set, TLS is 1.2 or later, with the cipher suites of Mozilla's \"in
 msgstr "Si no se dice otra cosa, TLS es 1.2 o posterior, con los conjuntos de cifrado de la recomendación «intermediate» de Mozilla para servidores (versión 5), tal como los tiene el crate `openssl`: ECDHE y DHE con AES-GCM o ChaCha20-Poly1305 para TLS 1.2, y `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384` y `TLS_CHACHA20_POLY1305_SHA256` para TLS 1.3. Un programa que tiene que seguir otra lista la pone. La de KMIP Profiles 2.1 (3.1.2), por ejemplo, exige dos conjuntos de TLS 1.2 que el valor por defecto deja fuera, y permite dos de TLS 1.3:"
 
 #: docs/rust/server-requests.md
+msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone()`), the certificate, its dates and its authority are looked at each time."
+msgstr "Desde la 1.5.1, cada conexión hace una negociación completa: el listener no guarda ninguna sesión TLS ni da ningún ticket para una. Si no acepta a cualquiera (`insecure_accept_anyone()`), el certificado, sus fechas y su autoridad se miran cada vez."
+
+#: docs/rust/server-requests.md
 msgid "A server that is not accepted makes `listener.accept()` return `transport::Error::Handshake`; the listener is still usable, and the example goes on to the next connection. `connection.peer_addr()` and `connection.peer_certificate()` (DER) tell servers apart. `listener.local_addr()` is the address the listener is bound to: after binding to port 0, the port the system chose."
 msgstr "Un servidor que no se acepta hace que `listener.accept()` devuelva `transport::Error::Handshake`; el listener sigue sirviendo, y el ejemplo pasa a la conexión siguiente. `connection.peer_addr()` y `connection.peer_certificate()` (DER) distinguen unos servidores de otros. `listener.local_addr()` es la dirección en la que escucha el listener: si se pidió el puerto 0, el que eligió el sistema."
 
@@ -2671,7 +2675,7 @@ msgstr "`listener.close()` para un listener desde cualquier hilo: un `accept` qu
 
 #: docs/rust/server-requests.md
 msgid "The accept timeout (5 minutes unless told otherwise) is something else: it bounds how long one `accept` waits with nothing to show for it, and `is_accept_timeout` tells it from the other failures. Inside a `kmipkit::Error` (`Error::Transport`, as the C ABI and the bindings see it), the timeout is of the [kind](1) `Timeout`, and no other failure of `accept` is; a closed listener is of the kind `ListenerClosed`. Each comes with a hint: \"accept again\" for the timeout, \"stop accepting\" for the closed listener."
-msgstr "El tiempo límite de la espera (5 minutos si no se dice otra cosa) es otra cosa: limita cuánto espera un `accept` sin que llegue nada, e `is_accept_timeout` lo distingue de los demás fallos. Dentro de un `kmipkit::Error` (`Error::Transport`, como lo ven la ABI de C y los bindings), ese tiempo agotado es del [tipo](1) `Timeout`, y no lo es ningún otro fallo de `accept`; un listener cerrado es del tipo `ListenerClosed`. Cada uno viene con una pista: «vuelve a aceptar» para el tiempo agotado, «deja de aceptar» para el listener cerrado."
+msgstr "El tiempo límite de la espera (5 minutos si no se dice otra cosa) es otra cosa: limita cuánto espera un `accept` sin que llegue nada, e `is_accept_timeout` lo distingue de los demás fallos. Dentro de un `kmipkit::Error` (`Error::Transport`, como lo ven la ABI de C y los bindings), ese tiempo agotado es del [tipo](1) `Timeout`, y no lo es ningún otro fallo de `accept`; un listener cerrado es del tipo `ListenerClosed`. Cada uno viene con una pista: «accept again» para el tiempo agotado, «stop accepting» para el listener cerrado."
 
 #: docs/rust/server-requests.md
 msgid "Closing the listener leaves the connections it accepted. To end one that another thread serves, from 1.2.0 on, take its `Closer` before serving it. What the connection is doing, reading or writing, fails at once with an error that `is_closed_here` tells from the others; a handler that is running finishes first. A handler closes its own connection the same way, with a `Closer` it was given: what it answers is not sent."
@@ -2774,8 +2778,8 @@ msgid "5696 both, `/kmip`"
 msgstr "5696 los dos, `/kmip`"
 
 #: docs/rust/probe.md
-msgid "Which ways of talking to the server to measure: `Channel::TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. Keep one in TTLV: JSON and XML are compared with it."
-msgstr "Qué maneras de hablar con el servidor se miden: `Channel::TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. Deja una en TTLV: JSON y XML se comparan con ella."
+msgid "Which ways of talking to the server to measure: `Channel::TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
+msgstr "Qué maneras de hablar con el servidor se miden: `Channel::TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. Una en TTLV dice más: JSON y XML se comparan con ella ([sin ella](1))."
 
 #: docs/rust/probe.md
 msgid "The KMIP versions to measure."
@@ -2910,8 +2914,8 @@ msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Id
 msgstr "Un *Vendor Attribute* no tiene un tag propio: se nombra por su *Vendor Identification* y su *Attribute Name*, y los dos se comparan exactamente ([vendors.md](1)). El par es su nombre allí donde se recibe uno:"
 
 #: docs/rust/vendors.md
-msgid "`VendorAttribute::find` gives the *Attribute Value*, or `None` if the attribute is not there. A request with a list of attributes takes one with `.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr "`VendorAttribute::find` da el *Attribute Value*, o `None` si el atributo no está. Una petición con una lista de atributos acepta uno con `.vendor_attribute(name, value)`. Los nombres de Cosmian KMS son constantes, cada una con su fabricante ([la lista](1)). Un certificado que vale un año:"
+msgid "`VendorAttribute::find` gives the *Attribute Value* of the first attribute with this name that has one, or `None` if none has. A request with a list of attributes takes one with `.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgstr "`VendorAttribute::find` da el *Attribute Value* del primer atributo con ese nombre que tenga uno, o `None` si no lo tiene ninguno. Una petición con una lista de atributos acepta uno con `.vendor_attribute(name, value)`. Los nombres de Cosmian KMS son constantes, cada una con su fabricante ([la lista](1)). Un certificado que vale un año:"
 
 #: docs/rust/vendors.md
 msgid "The value is a `ttlv::Value`, which these convert into:"
@@ -2954,8 +2958,16 @@ msgid "Or it reads the description from a file, a `vendor.yaml` in [the format o
 msgstr "O lee la descripción de un fichero, un `vendor.yaml` en [el formato de las tablas de la propia biblioteca](1), con la feature `profile-files`: es la manera que tienen los otros siete lenguajes."
 
 #: docs/rust/vendors.md
-msgid "The file is loaded for the rest of the program, and `vendors::find` and `vendors::all` have it too. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: a `vendors::LoadError`. Its vendor attributes are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the types of the product in the library, for everybody: [adding a vendor](2)."
-msgstr "El fichero queda cargado para el resto del programa, y lo tienen también `vendors::find` y `vendors::all`. Cargar otra vez el mismo fichero no cambia nada. Uno que no tiene el formato, o que dice algo distinto de las tablas que tiene la biblioteca de ese producto, se rechaza con el motivo, y con la línea de lo que no cumple el formato: un `vendors::LoadError`. Los atributos de fabricante del fichero se comprueban y no se guardan: no necesitan ninguna tabla ([por fabricante y nombre](1)). Desde la 1.5.0. Para tener los tipos del producto en la biblioteca, para todo el mundo: [añadir un fabricante](2)."
+msgid "The file is loaded for the rest of the program, and `vendors::find` and `vendors::all` have it too. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be: a `vendors::LoadError`, whose text has them all, and whose `others` are those after the first (`kmipkit vendor check` says the same [before a program does](1)). One that says something else than the tables the library has of that product is refused too. Its vendor attributes are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
+msgstr "El fichero queda cargado para el resto del programa, y lo tienen también `vendors::find` y `vendors::all`. Cargar otra vez el mismo fichero no cambia nada. Uno que no tiene el formato se rechaza con todo lo que está mal, cada cosa con su línea y lo que tiene que ser: un `vendors::LoadError`, cuyo texto lo tiene todo, y cuyo `others` son los que van después del primero (`kmipkit vendor check` dice lo mismo [antes de que lo haga un programa](1)). Uno que dice algo distinto de las tablas que tiene la biblioteca de ese producto se rechaza también. Los atributos de fabricante del fichero se comprueban y no se guardan: no necesitan ninguna tabla ([por fabricante y nombre](2)). Desde la 1.5.0; un fichero de entonces, sin `format`, se sigue cargando."
+
+#: docs/rust/vendors.md
+msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag: `acme.value_named(tag.id(), \"DarkRed\")`, `tag` being the one that `acme.tag_named(\"RackColor\")` gives. From 1.6.0 on."
+msgstr "Una enumeración propia del producto tiene el nombre de su tag, y sus valores se piden con ese tag: `acme.value_named(tag.id(), \"DarkRed\")`, donde `tag` es el que da `acme.tag_named(\"RackColor\")`. Desde la 1.6.0."
+
+#: docs/rust/vendors.md
+msgid "To have the types of the product in the library, for everybody: [adding a vendor](1)."
+msgstr "Para tener los tipos del producto en la biblioteca, para todo el mundo: [añadir un fabricante](1)."
 
 #: docs/rust/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client::send_operation` (or the same method of `aio::Client`). What comes back is the *Response Payload* as the server sent it:"
@@ -3495,424 +3507,424 @@ msgstr "Un cliente no tiene un `close` que llamar ni nada que olvidar; soltarlo 
 
 #: docs/rust/safety.md
 msgid "Dropped"
-msgstr ""
+msgstr "Qué se suelta"
 
 #: docs/rust/safety.md
 msgid "The connection is closed. The client says so first, as TLS asks (`close_notify`), without waiting for the server's answer."
-msgstr ""
+msgstr "La conexión se cierra. El cliente lo dice antes, como pide TLS (`close_notify`), sin esperar a la respuesta del servidor."
 
 #: docs/rust/safety.md
 msgid "The connection is not closed: the client goes back to the pool. What the borrower changed on it (a trace, a credential, a vendor, its settings) does not reach the next borrower."
-msgstr ""
+msgstr "La conexión no se cierra: el cliente vuelve al pool. Lo que cambió en él quien lo tenía (una traza, una credencial, un fabricante, sus ajustes) no le llega al siguiente."
 
 #: docs/rust/safety.md
 msgid "`Pool` (the last clone)"
-msgstr ""
+msgstr "`Pool` (el último clon)"
 
 #: docs/rust/safety.md
 msgid "Its idle connections are closed."
-msgstr ""
+msgstr "Sus conexiones sin uso se cierran."
 
 #: docs/rust/safety.md
 msgid "The socket is closed. A drop cannot wait, so the TLS notice is sent only when the client closes a connection itself (one connection per request, or after an error)."
-msgstr ""
+msgstr "El socket se cierra. Al soltarlo no se puede esperar, así que el aviso de TLS solo se envía cuando el cliente cierra él mismo una conexión (una conexión por petición, o después de un error)."
 
 #: docs/rust/safety.md
 msgid "The port is released. `listener.close()`, from any thread, stops accepting without dropping it: an `accept` that waits returns `transport::Error::ListenerClosed` within about 10 ms, and so does every later one. The connections already accepted are not touched."
-msgstr ""
+msgstr "El puerto se libera. `listener.close()`, desde cualquier hilo, deja de aceptar sin soltarlo: un `accept` que espera devuelve `transport::Error::ListenerClosed` en unos 10 ms, y también cualquiera posterior. No se tocan las conexiones ya aceptadas."
 
 #: docs/rust/safety.md
 msgid "The connection is closed, with the TLS notice."
-msgstr ""
+msgstr "La conexión se cierra, con el aviso de TLS."
 
 #: docs/rust/safety.md
 msgid "A response, a request, a `Secret`"
-msgstr ""
+msgstr "Una respuesta, una petición, un `Secret`"
 
 #: docs/rust/safety.md
 msgid "Their secret bytes are overwritten with zeros ([below](1))."
-msgstr ""
+msgstr "Sus bytes secretos se sobrescriben con ceros ([más abajo](1))."
 
 #: docs/rust/safety.md
 msgid "A program that ends without dropping its clients (`std::process::exit`, a panic that aborts) closes its sockets as any process does; the server sees the connection end."
-msgstr ""
+msgstr "Un programa que termina sin soltar sus clientes (`std::process::exit`, un pánico que aborta) cierra sus sockets como cualquier proceso; el servidor ve que la conexión termina."
 
 #: docs/rust/safety.md
 msgid "Cancelling an asynchronous call"
-msgstr ""
+msgstr "Cancelar una llamada asíncrona"
 
 #: docs/rust/safety.md
 msgid "Dropping the future of a call before it ends (a `select!`, a `tokio::time::timeout` around it) is allowed. It leaves the exchange half way: the connection is dropped with the call, so its answer never reaches another call; the client opens another connection for its next call, and whether the server performed the abandoned request is not known, as with any lost connection ([asynchronous code](1)). A client made with `aio::Client::over` has no way to open one: its next calls fail with kind `Connection` (nothing sent), and the program makes a new client. A pool lends its clients one connection each, so a cancelled call costs the pool that connection, and the next `get` opens another. For a request that must not be done twice, find out before sending it again ([errors](2))."
-msgstr ""
+msgstr "Se puede soltar el future de una llamada antes de que termine (en un `select!`, con un `tokio::time::timeout` alrededor). Eso deja el intercambio a medias: la conexión se tira con la llamada, así que su respuesta no llega nunca a otra; el cliente abre otra conexión para su siguiente llamada, y no se sabe si el servidor ejecutó la petición abandonada, como con cualquier conexión perdida ([código asíncrono](1)). Un cliente creado con `aio::Client::over` no tiene manera de abrir otra: sus llamadas siguientes fallan con el tipo `Connection` (sin enviar nada), y el programa crea un cliente nuevo. Un pool presta a cada uno de sus clientes una conexión, así que una llamada cancelada le cuesta al pool esa conexión, y el siguiente `get` abre otra. Si la petición no se debe hacer dos veces, averigua si se hizo antes de enviarla otra vez ([errores](2))."
 
 #: docs/rust/safety.md
 msgid "Everything read from the network is bounded and parsed into errors:"
-msgstr ""
+msgstr "Todo lo que se lee de la red tiene límites, y lo que está mal acaba en un error:"
 
 #: docs/rust/safety.md
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`.limits(..)` changes both; no depth above 128 is accepted, whatever the limits say, so that a message cannot overflow the stack that reads it)."
-msgstr ""
+msgstr "Una respuesta de más de 16 MiB o con más de 64 niveles de anidamiento se rechaza antes de reservar memoria para ella (`.limits(..)` cambia las dos cosas; no se acepta ninguna profundidad mayor que 128, digan lo que digan los límites, para que un mensaje no pueda desbordar la pila que lo lee)."
 
 #: docs/rust/safety.md
 msgid "A response that is not valid KMIP is an error (`ErrorKind::InvalidResponse`), never skipped over in silence."
-msgstr ""
+msgstr "Una respuesta que no es KMIP válido es un error (`ErrorKind::InvalidResponse`); nunca se pasa por alto en silencio."
 
 #: docs/rust/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1)."
-msgstr ""
+msgstr "Los analizadores se prueban con fuzzing; qué cubre eso y qué no está en [security.md](1)."
 
 #: docs/rust/safety.md
 msgid "The crate has one file with `unsafe` code, [`src/module.rs`](1) (from 1.5.0 on), which asks OpenSSL for the state of its FIPS module, for a nonce made inside it, for a key derivation and to add a revocation list that you give as text, and reads nothing of a server; the lint `unsafe_code = \"deny\"` refuses it anywhere else. The rest of OpenSSL, which is C, is reached through the `openssl` crate ([security.md](2))."
-msgstr ""
+msgstr "El crate tiene un solo fichero con código `unsafe`, [`src/module.rs`](1) (desde la 1.5.0), que pide a OpenSSL el estado de su módulo FIPS, un nonce generado dentro de él, una derivación de clave, y añadir una lista de revocación que tú das como texto, y no lee nada de un servidor; el lint `unsafe_code = \"deny\"` lo rechaza en cualquier otro sitio. Al resto de OpenSSL, que es C, se llega a través del crate `openssl` ([security.md](2))."
 
 #: docs/rust/safety.md
 msgid "The full account, with what is **not** erased, is [secrets.md](1). What a Rust program should know:"
-msgstr ""
+msgstr "La relación completa, con lo que **no** se borra, está en [secrets.md](1). Lo que conviene que sepa un programa de Rust:"
 
 #: docs/rust/safety.md
 msgid "**In memory.** Key material, passwords and the data of cryptographic operations are `Secret`s: overwritten with zeros when dropped. A copy the program makes (`to_vec()`, `to_string()`, `clone()` of what is inside) is the program's to erase."
-msgstr ""
+msgstr "**En memoria.** El material de clave, las contraseñas y los datos de las operaciones criptográficas son `Secret`s: se sobrescriben con ceros al soltarlos. Una copia que hace el programa (`to_vec()`, `to_string()`, `clone()` de lo que hay dentro) le toca borrarla al programa."
 
 #: docs/rust/safety.md
 msgid "`{:?}` of a `Secret`, or of a request or response that has one"
-msgstr ""
+msgstr "El `{:?}` de un `Secret`, o de una petición o una respuesta que contiene uno"
 
 #: docs/rust/safety.md
 msgid "`<redacted>` in its place."
-msgstr ""
+msgstr "`<redacted>` en su lugar."
 
 #: docs/rust/safety.md
 msgid "`{:?}` of a `Credential`, a `Ticket`, a `TlsConfig`"
-msgstr ""
+msgstr "El `{:?}` de una `Credential`, un `Ticket`, un `TlsConfig`"
 
 #: docs/rust/safety.md
 msgid "No password, key or ticket value."
-msgstr ""
+msgstr "Ninguna contraseña, clave ni valor de un ticket."
 
 #: docs/rust/safety.md
 msgid "A trace event, `call.preview()`, `codec::describe(..)`"
-msgstr ""
+msgstr "Un evento de la traza, `call.preview()`, `codec::describe(..)`"
 
 #: docs/rust/safety.md
 msgid "Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item."
-msgstr ""
+msgstr "Cada cadena de bytes y cada entero grande como su tamaño, y las contraseñas ocultas. Los nombres y los identificadores se ven. Un texto se queda en su línea: un salto de línea u otro carácter de control se escribe escapado (`\\n`), para que un texto no pueda pasar por otro item."
 
 #: docs/rust/safety.md
 msgid "A line of the library's logs, at any level ([diagnostics](1))"
-msgstr ""
+msgstr "Una línea de los logs de la biblioteca, en cualquier nivel ([diagnóstico](1))"
 
 #: docs/rust/safety.md
 msgid "Messages as a trace shows them; hosts, names and identifiers."
-msgstr ""
+msgstr "Los mensajes como los enseña una traza; hosts, nombres e identificadores."
 
 #: docs/rust/safety.md
 msgid "`{}` of an `Error`, `error.hint()`, `error.detail()`"
-msgstr ""
+msgstr "El `{}` de un `Error`, `error.hint()`, `error.detail()`"
 
 #: docs/rust/safety.md
 msgid "What was wrong (a tag, a type, an HTTP header line, OpenSSL's reason) and what the server said (its *Result Message*). Not the values of a request or a response."
-msgstr ""
+msgstr "Qué estaba mal (un tag, un tipo, una línea de cabecera HTTP, el motivo de OpenSSL) y qué dijo el servidor (su *Result Message*). No los valores de una petición ni de una respuesta."
 
 #: docs/rust/safety.md
 msgid "`{:?}` of an `Error`, of an `UnreadAnswer`"
-msgstr ""
+msgstr "El `{:?}` de un `Error`, de un `UnreadAnswer`"
 
 #: docs/rust/safety.md
 msgid "The same, and of an answer kept because it could not be read only its encoding and sizes (`bytes: <redacted>`)."
-msgstr ""
+msgstr "Lo mismo, y de una respuesta que se guardó porque no se podía leer, solo su codificación y sus tamaños (`bytes: <redacted>`)."
 
 #: docs/rust/safety.md
 msgid "**Everything** the server sent, as it arrived: only when the call was told to keep it (`keep_unread_answer`, off by default). Erased when the error is dropped."
-msgstr ""
+msgstr "**Todo** lo que envió el servidor, tal como llegó: solo cuando se dijo a la llamada que lo guardara (`keep_unread_answer`, desactivado por defecto). Se borra al soltar el error."
 
 #: docs/rust/safety.md
 msgid "`{:?}` of a `ttlv::Ttlv`"
-msgstr ""
+msgstr "El `{:?}` de un `ttlv::Ttlv`"
 
 #: docs/rust/safety.md
 msgid "**Everything, bytes included** (in hexadecimal), with the names of tags and enumeration values. A raw tree does not know which of its bytes are a key."
-msgstr ""
+msgstr "**Todo, bytes incluidos** (en hexadecimal), con los nombres de los tags y de los valores de las enumeraciones. Un árbol sin tratar no sabe cuáles de sus bytes son una clave."
 
 #: docs/rust/safety.md
 msgid "`raw_ttlv.bytes()`, `raw_json.text()`, `raw_xml.text()` of a response"
-msgstr ""
+msgstr "`raw_ttlv.bytes()`, `raw_json.text()`, `raw_xml.text()` de una respuesta"
 
 #: docs/rust/safety.md
 msgid "So: log errors, events and typed values freely; never log a raw tree, a raw message or a kept unread answer. The raw trees of a response (its `extensions` and `unread_attributes`, and the `fields` of a `PollResponse`) and the payloads of a `RequestMessage` or a `ResponseMessage` (what a request hook is given) show in its `{:?}` with the size of each byte string and big integer in its place, and passwords hidden. A few other typed values hold raw trees that their `{:?}` shows whole: `Attribute::Vendor`, `Attribute::Other`, the `vendor_specific` items of a *Server Information* and the `extensions` of `CallOptions`. Print those, and any tree taken out of a response, with `kmipkit::codec::describe`, which hides what may be secret."
-msgstr ""
+msgstr "Por tanto: registra sin miedo errores, eventos y valores con tipo; no registres nunca un árbol sin tratar, un mensaje sin tratar ni una respuesta guardada sin leer. Los árboles sin tratar de una respuesta (sus `extensions` y `unread_attributes`, y los `fields` de una `PollResponse`) y los contenidos de un `RequestMessage` o un `ResponseMessage` (lo que recibe un hook de peticiones) aparecen en su `{:?}` con el tamaño de cada cadena de bytes y de cada entero grande en su lugar, y con las contraseñas ocultas. Otros pocos valores con tipo contienen árboles sin tratar que su `{:?}` enseña enteros: `Attribute::Vendor`, `Attribute::Other`, los items `vendor_specific` de una *Server Information* y las `extensions` de `CallOptions`. Imprime esos, y cualquier árbol sacado de una respuesta, con `kmipkit::codec::describe`, que oculta lo que puede ser secreto."
 
 #: docs/rust/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`insecure_skip_verification`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**En la red.** Todo viaja dentro de TLS. Un programa que desactiva la verificación (`insecure_skip_verification`) tiene cifrado sin saber quién está al otro lado."
 
 #: docs/rust/stability.md
 msgid "Stability of the Rust interface"
-msgstr ""
+msgstr "Estabilidad de la interfaz de Rust"
 
 #: docs/rust/stability.md
 msgid "Part of the [Rust guide](1). What can be relied on today, what can change, and how to live with that. The project's releases, versions and promises that hold for every language are in [releases](2) and [governance](3); this page is what they mean for a Rust program."
-msgstr ""
+msgstr "Parte de la [guía de Rust](1). En qué se puede confiar hoy, qué puede cambiar, y cómo convivir con ello. Las publicaciones del proyecto, las versiones y las promesas que valen para todos los lenguajes están en [versiones](2) y [gobierno del proyecto](3); esta página es lo que significan para un programa de Rust."
 
 #: docs/rust/stability.md
-msgid "`1.5.0` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
-msgstr ""
+msgid "`1.5.1` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
+msgstr "`1.5.1` en `crates/kmipkit/Cargo.toml`, la del propio crate: la biblioteca de C y los bindings tienen las suyas ([versiones](1))."
 
 #: docs/rust/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0 and 1.5.0. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
-msgstr ""
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 y 1.5.1. El workflow de publicación compila cada una, con la etiqueta `rust-vX.Y.Z`, con el fichero `.crate` y un SBOM, y publica el crate en [crates.io](1) ([versiones](2)), desde donde docs.rs genera su documentación ([docs.rs/kmipkit](3))."
 
 #: docs/rust/stability.md
 msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
-msgstr ""
+msgstr "[`crates/kmipkit/CHANGELOG.md`](1): un apartado por versión; lo que está en `main` y todavía no se ha publicado va en *Unreleased*."
 
 #: docs/rust/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). On `main`, between two releases, the interface can change from one commit to the next."
-msgstr ""
+msgstr "Versionado semántico por compatibilidad. Desde la 1.0.0, solo una versión MAJOR rompe un programa: una MINOR añade, una PATCH corrige, y lo que queda obsoleto se anuncia una MINOR antes de quitarlo ([qué dice un número de versión](1)). La 1.5.0 es la única excepción ([por qué](2), [qué cambiar](3)). En `main`, entre dos versiones publicadas, la interfaz puede cambiar de un commit al siguiente."
 
 #: docs/rust/stability.md
 msgid "A program that takes the crate from crates.io has a version: `kmipkit = \"1\"` takes every later 1.x and never a 2.0, and `Cargo.lock` records the one it has. A program that takes what is on `main` and not released yet, as a `git` dependency or from a clone by path ([installation](1)), has a commit instead."
-msgstr ""
+msgstr "Un programa que toma el crate de crates.io tiene una versión: `kmipkit = \"1\"` admite cualquier 1.x posterior y nunca una 2.0, y `Cargo.lock` apunta la que tiene. Un programa que toma lo que está en `main` y todavía no se ha publicado, como dependencia de `git` o desde un clon por su ruta ([instalación](1)), tiene en cambio un commit."
 
 #: docs/rust/stability.md
 msgid "With a `git` dependency, `Cargo.lock` records the commit (`source = \"git+https://github.com/garaguv/KMIPKit#<commit>\"`), and the build stays there until `cargo update -p kmipkit` moves it to the newest commit of the branch. To make the commit part of `Cargo.toml` itself, where a reviewer reads it, name it:"
-msgstr ""
+msgstr "Con una dependencia de `git`, `Cargo.lock` apunta el commit (`source = \"git+https://github.com/garaguv/KMIPKit#<commit>\"`), y la compilación se queda ahí hasta que `cargo update -p kmipkit` la lleva al commit más reciente de la rama. Para que el commit forme parte del propio `Cargo.toml`, donde lo lee quien revisa, nómbralo:"
 
 #: docs/rust/stability.md
 msgid "With a clone, the commit it is at is the version:"
-msgstr ""
+msgstr "Con un clon, el commit en el que está es la versión:"
 
 #: docs/rust/stability.md
 msgid "`Cargo.lock` does not record the commit of a path dependency, so write it down where a reviewer reads it, for example in the project's own README."
-msgstr ""
+msgstr "`Cargo.lock` no apunta el commit de una dependencia por ruta, así que escríbelo donde lo lea quien revisa, por ejemplo en el README del propio proyecto."
 
 #: docs/rust/stability.md
 msgid "The number of each `ErrorKind` (`kind.code()`)"
-msgstr ""
+msgstr "El número de cada `ErrorKind` (`kind.code()`)"
 
 #: docs/rust/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test holds the list."
-msgstr ""
+msgstr "Un número no se cambia ni se vuelve a usar nunca; un tipo nuevo recibe el siguiente ([decisión 0018](1)). Una prueba garantiza la lista."
 
 #: docs/rust/stability.md
 msgid "Which kind comes from where (`kind.origin()`)"
-msgstr ""
+msgstr "Qué tipo viene de dónde (`kind.origin()`)"
 
 #: docs/rust/stability.md
 msgid "Part of the interface, as the numbers are ([decision 0032](1)). The words of a message, a hint, a detail or a line of the logs are not: they change between versions. Decide by the kind and the `ResultReason`."
-msgstr ""
+msgstr "Es parte de la interfaz, como los números ([decisión 0032](1)). No lo son las palabras de un mensaje, una pista, un detalle o una línea de los logs: cambian de una versión a otra. Decide por el tipo y por el `ResultReason`."
 
 #: docs/rust/stability.md
 msgid "The names in `kmipkit::spec`"
-msgstr ""
+msgstr "Los nombres de `kmipkit::spec`"
 
 #: docs/rust/stability.md
 msgid "Tags, enumerations and masks are generated from the tables of the specification and are named as it names them ([codegen.md](1))."
-msgstr ""
+msgstr "Los tags, las enumeraciones y las máscaras se generan de las tablas de la especificación y se llaman como los llama ella ([codegen.md](1))."
 
 #: docs/rust/stability.md
 msgid "1.94: `rust-version` in `Cargo.toml`, built on every change by the job `msrv` of [`ci.yml`](1)."
-msgstr ""
+msgstr "1.94: `rust-version` en `Cargo.toml`, que compila en cada cambio el job `msrv` de [`ci.yml`](1)."
 
 #: docs/rust/stability.md
 msgid "Everything public of the crate stays as it is until a MAJOR release: the names of methods and types, what a builder takes, the fields of a response. A MINOR release adds to it, in the ways below. What may change in any release, because no program should decide by it, is the text of a message, a hint, a line of the logs or a report, and what `{:?}` prints."
-msgstr ""
+msgstr "Todo lo público del crate se queda como está hasta una versión MAJOR: los nombres de métodos y tipos, lo que recibe un builder, los campos de una respuesta. Una versión MINOR le añade cosas, de las maneras de más abajo. Lo que puede cambiar en cualquier versión, porque ningún programa debería decidir por ello, es el texto de un mensaje, de una pista, de una línea de los logs o de un informe, y lo que imprime `{:?}`."
 
 #: docs/rust/stability.md
 msgid "The public enumerations and structs that a later release can foreseeably grow are `#[non_exhaustive]`, so that a new variant or field is not a breaking change. A `match` on one of these enums needs a `_` arm; a struct among them cannot be written as a literal outside the crate, and is made from its constructor or `default()` and changed field by field:"
-msgstr ""
+msgstr "Las enumeraciones y estructuras públicas que es previsible que crezcan en una versión posterior son `#[non_exhaustive]`, para que una variante o un campo nuevos no sean un cambio incompatible. Un `match` sobre uno de estos enums necesita una rama `_`; una de estas estructuras no se puede escribir como un literal fuera del crate, y se crea con su constructor o con `default()` y se cambia campo a campo:"
 
 #: docs/rust/stability.md
 msgid "A variant; a kind, with the next number; an origin."
-msgstr ""
+msgstr "Una variante; un tipo, con el número siguiente; un origen."
 
 #: docs/rust/stability.md
 msgid "`client::Sent` (made with `Sent::new`)"
-msgstr ""
+msgstr "`client::Sent` (se crea con `Sent::new`)"
 
 #: docs/rust/stability.md
 msgid "Something more of how a refused request was written."
-msgstr ""
+msgstr "Algo más de cómo se escribió una petición rechazada."
 
 #: docs/rust/stability.md
 msgid "An event of the trace."
-msgstr ""
+msgstr "Un evento de la traza."
 
 #: docs/rust/stability.md
 msgid "An answer of a request hook."
-msgstr ""
+msgstr "Una respuesta de un hook de peticiones."
 
 #: docs/rust/stability.md
 msgid "A way for an exchange to fail (`ListenerClosed` was one)."
-msgstr ""
+msgstr "Una manera de fallar un intercambio (`ListenerClosed` fue una)."
 
 #: docs/rust/stability.md
 msgid "`protocol::Error`, `codec::Error` (made with `codec::Error::new`), `profiles::{Error, LoadError}`"
-msgstr ""
+msgstr "`protocol::Error`, `codec::Error` (se crea con `codec::Error::new`), `profiles::{Error, LoadError}`"
 
 #: docs/rust/stability.md
 msgid "A failure; a field."
-msgstr ""
+msgstr "Un fallo; un campo."
 
 #: docs/rust/stability.md
 msgid "A failure; a TTLV type of a later KMIP."
-msgstr ""
+msgstr "Un fallo; un tipo de TTLV de un KMIP posterior."
 
 #: docs/rust/stability.md
 msgid "A bound or a setting (from `default()` / `CallOptions::new()`)."
-msgstr ""
+msgstr "Un límite o un ajuste (a partir de `default()` / `CallOptions::new()`)."
 
 #: docs/rust/stability.md
 msgid "A KMIP version, a TLS version, an encoding."
-msgstr ""
+msgstr "Una versión de KMIP, una versión de TLS, una codificación."
 
 #: docs/rust/stability.md
 msgid "The settings enums (`TagNames`, `MaskNames`, `EnumerationNames`, `ExtensionNames`, `JsonNumbers`, `JsonDateTimes`, `StructureTypes`, `XmlNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck`, `Negotiation`) and `profiles::{Setting, Note, Entry, Table, Identifies, VersionFrom, Detected}`"
-msgstr ""
+msgstr "Los enums de los ajustes (`TagNames`, `MaskNames`, `EnumerationNames`, `ExtensionNames`, `JsonNumbers`, `JsonDateTimes`, `StructureTypes`, `XmlNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck`, `Negotiation`) y `profiles::{Setting, Note, Entry, Table, Identifies, VersionFrom, Detected}`"
 
 #: docs/rust/stability.md
 msgid "A form a server needs; a way a server names itself; what a detection finds."
-msgstr ""
+msgstr "Una forma que necesita un servidor; una manera en que un servidor dice cómo se llama; lo que encuentra una detección."
 
 #: docs/rust/stability.md
 msgid "A transport."
-msgstr ""
+msgstr "Un transporte."
 
 #: docs/rust/stability.md
 msgid "Something more of a connection."
-msgstr ""
+msgstr "Algo más de una conexión."
 
 #: docs/rust/stability.md
 msgid "Something more of sealed data, or of a run."
-msgstr ""
+msgstr "Algo más de los datos sellados, o de una ejecución."
 
 #: docs/rust/stability.md
 msgid "A cloud."
-msgstr ""
+msgstr "Una nube."
 
 #: docs/rust/stability.md
 msgid "An outcome, a way, a field of the report."
-msgstr ""
+msgstr "Un resultado, una manera, un campo del informe."
 
 #: docs/rust/stability.md
 msgid "An end of a request a server sends; a field."
-msgstr ""
+msgstr "Un final de una petición que envía un servidor; un campo."
 
 #: docs/rust/stability.md
 msgid "A kind of credential, object, key material or attribute a later KMIP adds."
-msgstr ""
+msgstr "Un tipo de credencial, de objeto, de material de clave o de atributo que añade un KMIP posterior."
 
 #: docs/rust/stability.md
 msgid "Every enumeration of `kmipkit::spec`, and `Tag` (generated)"
-msgstr ""
+msgstr "Todas las enumeraciones de `kmipkit::spec`, y `Tag` (generadas)"
 
 #: docs/rust/stability.md
 msgid "A value a later KMIP version adds."
-msgstr ""
+msgstr "Un valor que añade una versión posterior de KMIP."
 
 #: docs/rust/stability.md
 msgid "Left exhaustive on purpose, because a program builds them as literals or destructures them and what they hold is fixed:"
-msgstr ""
+msgstr "Se dejan exhaustivas a propósito, porque los programas las escriben como literales o las desestructuran, y lo que contienen es fijo:"
 
 #: docs/rust/stability.md
 msgid "The request and response payload structs of `kmipkit::protocol`"
-msgstr ""
+msgstr "Las estructuras de los contenidos de petición y de respuesta de `kmipkit::protocol`"
 
 #: docs/rust/stability.md
 msgid "Their fields are those of the specification's payload; a program reads them by field and destructures them, and the builders make them. They change only when KMIP changes a payload, which only a new KMIP version does. (1.5.0, the exception, gave every response `message_extensions`.) Supporting another version is a MINOR release when the payloads stay as they are ([releases](1)); a version that adds a field to an existing payload changes what a program sends and reads, and is released as a breaking change (MAJOR). `#[non_exhaustive]` would cost every program its struct literals and patterns to spare a break that such a version brings anyway."
-msgstr ""
+msgstr "Sus campos son los del contenido de la especificación; un programa los lee uno a uno y las desestructura, y los builders las crean. Solo cambian cuando KMIP cambia un contenido, cosa que solo hace una versión nueva de KMIP. (La 1.5.0, la excepción, dio `message_extensions` a todas las respuestas.) Admitir otra versión es una versión MINOR cuando los contenidos se quedan como están ([versiones](1)); una que añade un campo a un contenido existente cambia lo que un programa envía y lee, y se publica como un cambio incompatible (MAJOR). `#[non_exhaustive]` costaría a todos los programas sus literales y sus patrones de estructura, para ahorrar una rotura que una versión así trae de todos modos."
 
 #: docs/rust/stability.md
 msgid "A value with a fixed shape (a known value or a raw number; bytes or a structure) that a program matches on both ways."
-msgstr ""
+msgstr "Un valor con una forma fija (un valor conocido o un número tal cual; bytes o una estructura) que un programa compara de las dos maneras."
 
 #: docs/rust/stability.md
 msgid "A tag, a type and a value: the TTLV item itself, which has no more parts."
-msgstr ""
+msgstr "Un tag, un tipo y un valor: el propio item TTLV, que no tiene más partes."
 
 #: docs/rust/stability.md
 msgid "The vendor tables (`vendors::{Vendor, TagEntry, ValueEntry, Life, Since}`) and the products they belong to (`vendors::{Product, ProductVersion}`)"
-msgstr ""
+msgstr "Las tablas de fabricantes (`vendors::{Vendor, TagEntry, ValueEntry, Life, Since}`) y los productos a los que pertenecen (`vendors::{Product, ProductVersion}`)"
 
 #: docs/rust/stability.md
 msgid "Rows of generated tables, written as literals by the generator."
-msgstr ""
+msgstr "Filas de tablas generadas, que el generador escribe como literales."
 
 #: docs/rust/stability.md
 msgid "Adding to one of these is a breaking change, for a MAJOR release."
-msgstr ""
+msgstr "Añadir algo a una de estas es un cambio incompatible, para una versión MAJOR."
 
 #: docs/rust/stability.md
 msgid "The lists of every value (`ErrorKind::ALL`, `Version::ALL`, the `ALL` of the vendors' enumerations, `logging::TARGETS`) are arrays, so their length grows when a MINOR release adds one. Go through them with `for kind in ErrorKind::ALL`, and do not write their length in a type."
-msgstr ""
+msgstr "Las listas de todos los valores (`ErrorKind::ALL`, `Version::ALL`, el `ALL` de las enumeraciones de los fabricantes, `logging::TARGETS`) son arrays, así que su longitud crece cuando una versión MINOR añade uno. Recórrelas con `for kind in ErrorKind::ALL`, y no escribas su longitud en un tipo."
 
 #: docs/rust/stability.md
 msgid "The asynchronous client, `kmipkit::aio`, and the crates `tokio` and `tokio-openssl`. Without it the crate has no asynchronous dependency."
-msgstr ""
+msgstr "El cliente asíncrono, `kmipkit::aio`, y los crates `tokio` y `tokio-openssl`. Sin ella el crate no tiene ninguna dependencia asíncrona."
 
 #: docs/rust/stability.md
 msgid "Loading server profiles and the tables of vendors from files at run time (`profiles::load_file`, `vendors::load_file`), and the crate `saphyr-parser`."
-msgstr ""
+msgstr "Cargar en ejecución perfiles de servidor y tablas de fabricantes desde ficheros (`profiles::load_file`, `vendors::load_file`), y el crate `saphyr-parser`."
 
 #: docs/rust/stability.md
 msgid "Metrics and spans of each call, `kmipkit::telemetry`, and the crate `opentelemetry`. From 1.2.0 on."
-msgstr ""
+msgstr "Métricas y spans de cada llamada, `kmipkit::telemetry`, y el crate `opentelemetry`. Desde la 1.2.0."
 
 #: docs/rust/stability.md
 msgid "There is no other feature. The three encodings and both transports are always built."
-msgstr ""
+msgstr "No hay ninguna otra feature. Las tres codificaciones y los dos transportes se compilan siempre."
 
 #: docs/rust/stability.md
 msgid "Dependencies in the interface"
-msgstr ""
+msgstr "Dependencias en la interfaz"
 
 #: docs/rust/stability.md
 msgid "No type of `openssl`, `tokio`, `serde_json` or `roxmltree` appears in the public interface, so a new major version of one of them does not change it. The exceptions are `zeroize`, as `Secret<T>` asks `T: zeroize::Zeroize`; `log`, whose `LevelFilter` is how `kmipkit::logging` gives a level; and, with the feature `opentelemetry`, the crate `opentelemetry`, whose `MeterProvider` and `ObjectSafeTracerProvider` are what `Telemetry::with_providers` takes."
-msgstr ""
+msgstr "Ningún tipo de `openssl`, `tokio`, `serde_json` o `roxmltree` aparece en la interfaz pública, así que una versión mayor nueva de uno de ellos no la cambia. Las excepciones son `zeroize`, porque `Secret<T>` exige `T: zeroize::Zeroize`; `log`, cuyo `LevelFilter` es como da un nivel `kmipkit::logging`; y, con la feature `opentelemetry`, el crate `opentelemetry`, cuyos `MeterProvider` y `ObjectSafeTracerProvider` son lo que recibe `Telemetry::with_providers`."
 
 #: docs/rust/stability.md
 msgid "What the crate brings into a build, and how that is kept small, is in [supply chain](1)."
-msgstr ""
+msgstr "Qué trae el crate a una compilación, y cómo se mantiene pequeño, está en [cadena de suministro](1)."
 
 #: docs/rust/stability.md
 msgid "Minimum supported Rust version"
-msgstr ""
+msgstr "Versión mínima de Rust que se admite"
 
 #: docs/rust/stability.md
 msgid "Rust 1.94, the edition 2024. It is checked on every change. When it may be raised is not decided: there is no policy yet, such as \"the last N stable versions\". Raising it changes `rust-version`, so cargo says so instead of failing in the middle of a build."
-msgstr ""
+msgstr "Rust 1.94, la edición 2024. Se comprueba en cada cambio. Cuándo se puede subir no está decidido: todavía no hay una política, como «las últimas N versiones estables». Subirla cambia `rust-version`, así que cargo lo dice en vez de fallar en mitad de una compilación."
 
 #: docs/rust/stability.md
 msgid "From 1.0 to 1.1"
-msgstr ""
+msgstr "De la 1.0 a la 1.1"
 
 #: docs/rust/stability.md
 msgid "Nothing to change, unless a program names the type of `ErrorKind::ALL`: it has 15 kinds from 1.1.0 on, with `Integrity` (envelope encryption), so `[ErrorKind; 14]` becomes `[ErrorKind; 15]`. A `match` on `ErrorKind` or on `Error` already has its `_` arm: both are `#[non_exhaustive]`."
-msgstr ""
+msgstr "No hay nada que cambiar, salvo que un programa nombre el tipo de `ErrorKind::ALL`: tiene 15 tipos desde la 1.1.0, con `Integrity` (cifrado de sobre), así que `[ErrorKind; 14]` pasa a ser `[ErrorKind; 15]`. Un `match` sobre `ErrorKind` o sobre `Error` ya tiene su rama `_`: los dos son `#[non_exhaustive]`."
 
 #: docs/rust/stability.md
 msgid "The changelog says what each release changed or removed, under *Changed* and *Removed*. To move:"
-msgstr ""
+msgstr "El changelog dice qué cambió o quitó cada versión, en *Changed* y *Removed*. Para actualizar:"
 
 #: docs/rust/stability.md
 msgid "Read the changelog's sections between the version you have and the one you move to. From one commit of `main` to another, read `git log <old>..<new> -- crates/kmipkit` instead: the commit messages say what changed."
-msgstr ""
+msgstr "Lee los apartados del changelog entre la versión que tienes y aquella a la que vas. De un commit de `main` a otro, lee en cambio `git log <old>..<new> -- crates/kmipkit`: los mensajes de los commits dicen qué cambió."
 
 #: docs/rust/stability.md
 msgid "Change the version in `Cargo.toml` (`kmipkit = \"1\"`), or the commit, and write down which."
-msgstr ""
+msgstr "Cambia la versión en `Cargo.toml` (`kmipkit = \"1\"`), o el commit, y apunta cuál es."
 
 #: docs/rust/stability.md
 msgid "Build. The compiler finds what was renamed. What it cannot find is a change of behaviour, and those are the commits to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "Compila. El compilador encuentra lo que cambió de nombre. Lo que no puede encontrar es un cambio de comportamiento, y esos son los commits que hay que leer: un valor por defecto, qué se reintenta, qué se valida."
 
 #: docs/rust/stability.md
 msgid "A program that keeps `kmipkit` behind an interface of its own has one place to change ([how](1))."
-msgstr ""
+msgstr "Un programa que tiene `kmipkit` detrás de una interfaz suya solo tiene que cambiar un sitio ([cómo](1))."
 
 #: docs/rust/stability.md
 msgid "A check of semantic versioning by a machine: no `cargo-semver-checks` or similar in CI. The rule is written ([releases](1)); it is kept by review."
-msgstr ""
+msgstr "Una comprobación del versionado semántico hecha por una máquina: no hay `cargo-semver-checks` ni nada parecido en la CI. La regla está escrita ([versiones](1)); la mantiene la revisión."
 
 #: docs/rust/stability.md
 msgid "A policy for raising the minimum Rust version."
-msgstr ""
+msgstr "Una política para subir la versión mínima de Rust."

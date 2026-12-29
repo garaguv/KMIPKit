@@ -1,0 +1,4 @@
+format: 1
+product: &product Acme KMS
+website: *product
+#! 2:10 : anchors (`&name`) are not allowed

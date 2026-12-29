@@ -11,7 +11,7 @@ as the standard says. This page is about meeting real ones:
 - [Verifying a server completely](#verifying-a-server-completely): some
   620 checks and a report.
 - [Servers tested](#servers-tested): the record. Three so far: Cosmian KMS
-  5.30.0, Utimaco ESKM 8.54.9 (first as 8.50.0) and the PQCToday KMIP
+  5.31.0 (first as 5.30.0), Utimaco ESKM 8.54.9 (first as 8.50.0) and the PQCToday KMIP
   server 0.17.0.
 - [Marking code written for a server](#marking-code-written-for-a-server):
   the `INTEROP` note.
@@ -63,7 +63,7 @@ settings say.
 ## Quick tests against a real server
 
 `crates/kmipkit/tests/interop.rs` runs the client against a real KMIP server.
-The tests are ignored by default (CI has no server); they run when asked for,
+The tests are ignored by default (the checks of a change have no server); they run when asked for,
 with the server described in environment variables:
 
 ```bash

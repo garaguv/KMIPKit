@@ -168,7 +168,8 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | state | estado |
 | store (of policies) | almacén |
 | stream | flujo |
-| suite (of the envelope; of tests) | suite; batería |
+| suite (of the envelope; of a verification: `kmip`, `data`) | suite |
+| battery (a verification program); the whole test suite | batería |
 | supply chain | cadena de suministro |
 | tag (of KMIP; of Git) | tag; etiqueta |
 | tenant | inquilino |
@@ -189,3 +190,65 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | workflow | workflow |
 | wrap, unwrap, wrapped key | envolver, desenvolver, clave envuelta |
 | wrapping key | clave de envoltura |
+| request form (as opposed to a shortcut) | la forma con petición |
+| refinements (of a shortcut) | variantes |
+| to preview (a request); a preview | verla antes de enviarla; vista previa |
+| harmless | inofensivo |
+| compromise (the reason of a *Revoke*) | compromiso |
+| in flight | en curso |
+| idle (a connection) | sin uso |
+| to drop (a value, in Rust) | soltar: «al soltarlo» |
+| arm (of a `match`) | rama |
+| raw tree, raw message; raw send | sin tratar; envío sin leer |
+| sign-off (of a commit) | la firma *Signed-off-by* |
+| to come (a command that is not there yet) | más adelante |
+| dry run | ensayo; `--dry-run`, cuando es la opción |
+| standard input, output, error | la entrada, la salida, la salida de error estándar |
+| placeholder (the *ID Placeholder*) | *placeholder*, en cursiva |
+| to take a key out of use | sacarla de uso |
+| release (on GitHub) | versión publicada |
+| to accept (a listener) | aceptar conexiones |
+| ledger (of the probe) | registro de lo creado |
+| run (of the probe; of a transfer) | ejecución; proceso |
+| rehearsal | ensayo |
+| to rewrap | volver a envolver |
+| to overwrite, to erase (a secret) | sobrescribir, borrar |
+| flag (that a program sets) | marca |
+| throwaway certificates | certificados de usar y tirar |
+| in force, to put in force (a policy) | en vigor, poner en vigor |
+| floor (a policy no other can lower) | política mínima |
+| finding (of a guard) | hallazgo |
+| mark (of the policies, on a key) | marca |
+| warn mode | modo de aviso; Warn y Enforce, cuando es el nombre del modo |
+| to enforce | imponer |
+| to report (what a rule found) | informar de |
+| serial (of a policy) | número de serie |
+| it is due (to rotate) | le toca |
+| to re-encrypt | volver a cifrar |
+| replaced key | clave sustituida |
+| "unknown" (the answer of a check) | «no se sabe» |
+| status (of an error, in C and in the agility packages) | estado |
+| to push (a new version) | enviar |
+| to deprecate (a policy) | dejar obsoleta |
+| guard rail | quitamiedos |
+| cryptoperiod | criptoperiodo |
+| pack (of policies, for a standard) | paquete |
+| archive (of a release; PKCS#12) | archivo comprimido; archivo. Es el único *archivo*: un *file* es un fichero |
+| to panic, a panic | entrar en pánico, un pánico |
+| keyword argument | argumento con nombre |
+| unset (a setting) | sin poner |
+| from source (built) | desde las fuentes (compilado) |
+| to come before, to win over (a setting) | tener prioridad sobre, ganar a |
+| garbage collector; to be collected | recolector de basura; se lo lleva el recolector |
+| record, setter, getter, bean, classpath, module path, traceback, future, addon | igual, en masculino |
+| start (of a shortcut) | comienzo |
+| frozen dataclass; context manager (Python) | dataclass inmutable; gestor de contexto |
+| handle (of the C ABI) | handle, igual |
+| completion function | función de finalización |
+| lent (memory; a client of a pool) | prestado |
+| to take (an item, that is freed by who takes it) | quedarse con |
+| leak | fuga de memoria |
+| build tag (Go) | tag de compilación |
+| cross-compiling; static linking; race detector | compilación cruzada; enlazado estático; detector de carreras |
+| to rename in place, changed in place | sin moverlo de sitio; se cambia sin sustituir |
+| resource, data source (Terraform); write-only | recurso, fuente de datos; de solo escritura |

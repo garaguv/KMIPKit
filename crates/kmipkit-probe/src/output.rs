@@ -225,7 +225,7 @@ pub(crate) fn profile(
         let _ = writeln!(
             yaml,
             "      reason: >-\n        {}",
-            prose(&reason(knob, finding, session))
+            prose(&reason(knob, finding, session, state.control.is_some()))
         );
         let _ = writeln!(
             yaml,
@@ -244,8 +244,9 @@ pub(crate) fn profile(
     Ok(yaml)
 }
 
-/// What the server does, as observed, for a profile's note.
-fn reason(knob: Knob, finding: &Finding, session: &Session) -> String {
+/// What the server does, as observed, for a profile's note. `control` is
+/// whether there was a channel in TTLV to compare with.
+fn reason(knob: Knob, finding: &Finding, session: &Session, control: bool) -> String {
     let logged = |number: usize| session.log.get(number.wrapping_sub(1));
     match knob {
         Knob::TextReading
@@ -276,8 +277,13 @@ fn reason(knob: Knob, finding: &Finding, session: &Session) -> String {
         _ => {
             // The first request in the standard form the server did not
             // answer as TTLV, and the same in the form it needs.
-            let mut text = String::from(
-                "The server does not answer a request written in the standard form as it answers the same request in TTLV, and does in this one: ",
+            let mut text = format!(
+                "The server does not answer a request written in the standard form as it answers {}, and does in this one: ",
+                if control {
+                    "the same request in TTLV"
+                } else {
+                    "one that it reads"
+                }
             );
             let examples: Vec<String> = finding
                 .details
@@ -576,6 +582,12 @@ pub(crate) fn report(run: &Run<'_>) -> String {
             md,
             "Requests in JSON and XML were compared with the same requests over {}.\n",
             control.label()
+        );
+    } else if !run.state.cells.is_empty() {
+        md.push_str(
+            "There was no channel in TTLV to compare with: a request that measures a setting \
+             was compared with the same request without what the setting changes, or, if \
+             nothing is left of it, with the success that KMIP gives it.\n\n",
         );
     }
 

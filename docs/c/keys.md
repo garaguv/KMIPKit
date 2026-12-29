@@ -403,8 +403,8 @@ The whole program for this section is
 Key* with a *Key Block* inside. `kmip_object_key_bytes` gives the bytes of
 the key in any format whose *Key Material* is bytes (Raw, PKCS #8, X.509,
 PKCS #1...), the one the server sent. A server lets a key out
-like this only if it is extractable and not sensitive; many keys should be
-neither.
+like this only if it is extractable and not sensitive; many keys should
+never be let out.
 
 ```c
 kmip_get_request request = KMIP_GET_REQUEST_INIT;

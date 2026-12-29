@@ -39,6 +39,7 @@ field has, and says when to use it.
 | [`JwtExample.java`](JwtExample.java) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with Nimbus JOSE + JWT, which it needs on the class path (`com.nimbusds:nimbus-jose-jwt`) ([the guide](../../../docs/java/jwt.md)). From 1.3.0 on. |
 | [`TlsKeyExample.java`](TlsKeyExample.java) | A TLS server whose private key never leaves the KMS, with `SSLContext`; its certificate is made with Bouncy Castle, which it needs on the class path (`org.bouncycastle:bcpkix-jdk18on`) ([the guide](../../../docs/java/platform-keys.md)). From 1.3.0 on. |
 | [`ByokExample.java`](ByokExample.java) | A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](../../../docs/java/byok.md)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on. |
+| [`TapeExample.java`](TapeExample.java) | The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](../../../docs/java/tape.md)). From 1.6.0 on. |
 | [`TransferExample.java`](TransferExample.java) | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/java/transfer.md)). It needs the identifier of the wrapping key on each server, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`; the second server is in `KMIP_TARGET_HOST`. From 1.3.0 on. |
 | [`ListenerExample.java`](ListenerExample.java) | The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](#the-listener). |
 
@@ -52,7 +53,7 @@ The C library and the binding, from the root of the repository (Rust, Java
 
 ```bash
 cargo build -p kmipkit-ffi                                   # leaves target/debug/libkmipkit_c.so
-mvn -q -f bindings/java/pom.xml install -DskipTests          # leaves bindings/java/target/kmipkit-1.5.0.jar
+mvn -q -f bindings/java/pom.xml install -DskipTests          # leaves bindings/java/target/kmipkit-1.5.1.jar
 cd bindings/java
 ```
 
@@ -62,7 +63,7 @@ memory, and `Common.java` next to it when it uses it.
 ```bash
 java --enable-native-access=ALL-UNNAMED \
      -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.5.0.jar examples/Connect.java
+     -cp target/kmipkit-1.5.1.jar examples/Connect.java
 ```
 
 `-Dkmipkit.library.path` names the library file (`libkmipkit_c.dylib` on
@@ -92,7 +93,7 @@ Rust and C examples:
 ```bash
 export KMIP_HOST=kms.example.com KMIP_CA=ca.pem KMIP_CERT=client.pem KMIP_KEY=client.key
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.5.0.jar examples/KeyLifecycle.java
+     -cp target/kmipkit-1.5.1.jar examples/KeyLifecycle.java
 ```
 
 Every example removes what it creates. When one fails it prints the kind of
@@ -129,7 +130,7 @@ export KMIP_PORT=38797
 export KMIP_CA=/tmp/kmipkit-certs/ca.pem
 export KMIP_CERT=/tmp/kmipkit-certs/client.pem KMIP_KEY=/tmp/kmipkit-certs/client.key
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.5.0.jar examples/Quickstart.java
+     -cp target/kmipkit-1.5.1.jar examples/Quickstart.java
 ```
 
 What `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`
@@ -144,7 +145,7 @@ For `Profiles`, the second server is the HTTPS port of the same test server:
 ```bash
 KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1 \
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.5.0.jar examples/Profiles.java
+     -cp target/kmipkit-1.5.1.jar examples/Profiles.java
 ```
 
 ### The listener
@@ -161,7 +162,7 @@ send to a client, so it reads other variables:
 ```bash
 export KMIP_LISTEN=0.0.0.0:5696 KMIP_CERT=listener.pem KMIP_KEY=listener.key KMIP_CA=ca.pem
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.5.0.jar examples/ListenerExample.java
+     -cp target/kmipkit-1.5.1.jar examples/ListenerExample.java
 ```
 
 It runs until it is stopped: five minutes with no server is an accept
@@ -202,7 +203,7 @@ warning an error, check that the table above lists each, and run
 `ListenerExample`, `JwtExample`, `TlsKeyExample` and `PostQuantumExample` (if
 OpenSSL has ML-DSA) against the test server, each in a JVM of its own,
 comparing what they print with what the guide shows. They run
-`EnvelopeExample`, `ByokExample`, `TransferExample`, `ProbeExample` and
+`EnvelopeExample`, `ByokExample`, `TapeExample`, `TransferExample`, `ProbeExample` and
 `ConfigSecret` too, and look for what each must say. The others need a real server: the table below is
 when they last ran against one.
 

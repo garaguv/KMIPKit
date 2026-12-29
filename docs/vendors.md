@@ -4,8 +4,9 @@ KMIP lets a vendor add things of its own, each in a range of its own:
 
 | What | What KMIP leaves to vendors | How it is written here |
 |---|---|---|
-| A tag: a field of a payload or of the *Server Information*, or an attribute | `540000` to `54FFFF` | `tags` of the vendor's table: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`. The fields go in, and come back in, the `extensions` of a call; those of the *Server Information*, in its own list |
+| A tag: a field of a payload or of the *Server Information*, or an attribute | `540000` to `54FFFF` | `tags` of the vendor's file: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`. The fields go in, and come back in, the `extensions` of a call; those of the *Server Information*, in its own list |
 | A value of an enumeration: an algorithm, an object type, a result reason, a type of credential | `80000000` to `8FFFFFFF` | `enumerations`: `Cosmian.BlockCipherMode.GCM_SIV`, wherever the standard value goes |
+| An enumeration of its own: the values of a tag of the vendor whose type is *Enumeration* | The same | `enumerations`, under the name of the tag: `Acme.RackColor.DARK_RED`. A plain number, which goes in the item with that tag |
 | An operation, which is a value of *Operation* | The same | `enumerations`, under `Operation`; sent with `send_operation` and `add_operation` of a batch |
 | A bit of a mask | *Cryptographic Usage Mask* `XXX00000`; *Storage Status Mask* and *Protection Storage Mask* `XXXXXXX0`, and `XXXX0000` in 3.0; *Object Class Mask* `XXXX0000` | `masks`: `Acme.CryptographicUsageMask.TOKENIZE`. Only the bits that no version of KMIP uses: `FF000000` of the first, `FFFF0000` of the others |
 | A *Vendor Attribute*: an attribute with a name in place of a tag | Any name, beside the *Vendor Identification* | `attributes`: `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS` ([below](#vendor-attributes-by-vendor-and-name)) |
@@ -22,7 +23,9 @@ adds. To use it, read [Sending](#sending), [Receiving](#receiving) and
 [What is included](#what-is-included), then the vendors page of your
 language, which has the code ([Rust](rust/vendors.md), [C](c/vendors.md),
 [Java](java/vendors.md), [C#](csharp/vendors.md), [C++](cpp/vendors.md), [Python](python/vendors.md), [Go](go/vendors.md), [Node.js](node/vendors.md));
-the rest is how it is built and how to add a vendor.
+the rest is how it is built and how to add a vendor. **If you make a KMS and
+want your product here, go to [Adding a vendor](#adding-a-vendor)**: you write
+one file.
 
 ```
 spec/              →  kmipkit::spec               the standard
@@ -50,7 +53,8 @@ profile is told the product as `.vendor(..)` would
 3. **Receiving: nothing is interpreted until the caller asks.** A response
    arrives with a tag `540001` and the library cannot know whose it is. It
    keeps the item as it came; the caller reads it with the vendor's trait.
-4. **Every row has the version of the product it exists since.**
+4. **A row may say the versions of the product it exists in**; one that says none
+   exists in every version.
 
 ## Sending
 
@@ -81,7 +85,7 @@ pair of its vendor and its name:
 |---|---|
 | Set it | `VendorAttribute::new(name, value)` where an attribute goes, and `.vendor_attribute(name, value)` of a request with a list of attributes |
 | Ask for it | `client.get_attributes(id).attribute(name)` |
-| Read its value | `VendorAttribute::find(&attributes, name)`: nothing if it is not there |
+| Read its value | `VendorAttribute::find(&attributes, name)`: that of the first with this name that has a value; nothing if none has |
 | Delete it | `client.delete_attribute(id, name)` |
 
 The code is in the page of each language
@@ -93,35 +97,22 @@ names of a product are constants, each with its vendor
 (`cosmian::Attribute::RequestedValidityDays`). None is ever sent unless the
 program gives it.
 
-#### The vendor attributes of Cosmian KMS
-
-Their *Vendor Identification* is `cosmian`, the server's default. A server
-started with another (`KMS_VENDOR_IDENTIFICATION`) takes that one instead,
-and the program then writes the pair itself. Read from the sources of the
-version in the table; the names are those of the constants, written as each
-language writes them.
-
-| Name | *Attribute Name* | Type | The client | Since | What it is |
-|---|---|---|---|---|---|
-| Tag | `tag` | Text String | sets it | 5.30.0 | A JSON array of texts; Get Attributes gives it only when it is asked for |
-| X509 Extension | `x509-extension` | Byte String | sets it | 5.30.0 | For Certify: a configuration file of OpenSSL with a section v3_ca |
-| Requested Validity Days | `requested_validity_days` | Integer | sets it | 5.30.0 | For Certify |
-| Wrapping Key ID | `wrapping_key_id` | Text String | sets it | 5.30.0 | The key that wraps the new object |
-| PGP User ID | `pgp-user-id` | Text String | sets it | 5.30.0 | For Create Key Pair; not in the FIPS builds of the server |
-| Covercrypt Access Structure | `cover_crypt_access_structure` | Byte String | sets it | 5.30.0 | For Create Key Pair: JSON; not in the FIPS builds of the server |
-| Covercrypt Access Policy | `cover_crypt_access_policy` | Byte String | sets it | 5.30.0 | For Create: the policy as UTF-8 text; not in the FIPS builds of the server |
-| Covercrypt Attributes | `cover_crypt_attributes` | Byte String | sets it | 5.30.0 | For Locate: a JSON array of texts; not in the FIPS builds of the server |
-| Covercrypt Rekey Action | `cover_crypt_rekey_action` | Byte String | sets it | 5.30.0 | For Re-key Key Pair: JSON; not in the FIPS builds of the server |
-| Crypto Officer Ceremony | `x-cosmian-crypto-officer-ceremony` | Text String | sets it | 5.30.0 | For Create Split Key: the text true; its vendor is always cosmian |
-| Split Key Source | `x-cosmian-split-key-source` | Text String | reads it | 5.30.0 | On each share; its vendor is always cosmian |
-| Share Wrapping Key | `x-cosmian-share-wrapping-key` | Text String | reads it | 5.30.0 | On each share; its vendor is always cosmian |
-| HSM Label | `hsm-label` | Text String | reads it | 5.31.0 (introduced) | On a key of an HSM |
+Those of each product are in [What is included](#what-is-included). The ones of
+Cosmian KMS have the *Vendor Identification* `cosmian`, the server's default. A
+server started with another (`KMS_VENDOR_IDENTIFICATION`) takes that one instead,
+and the program then writes the pair itself.
 
 ### Vendor structures by name
 
-A vendor's structure that programs need often has a type of its own, written
-by hand next to the generated module (`crates/kmipkit/src/vendors/structures/`)
-and reached through it. Cosmian KMS has one: *Certificate Attributes*, the
+**What a structure of a vendor has today** is its tag, as a constant of every
+language, and in the documentation of that constant the names of its fields
+(`fields` of the file). A program puts the fields in and reads them by their tags:
+`acme::Tag::RackLocation.structure(fields)` in Rust, `Item.structure(tag, ...)`
+in the others.
+
+A type with the fields by name is not made from the file: it is code, written by
+hand in the library, for a structure that many programs need. Cosmian KMS has one
+(`crates/kmipkit/src/vendors/structures/`): *Certificate Attributes*, the
 subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by
 name. The server refuses the structure unless every field is in it, the
 empty ones too, and the type writes them all
@@ -163,7 +154,7 @@ does not have fails with `Error::NotInProduct` (kind `InvalidRequest`),
 before anything is sent. "Does
 not have" means: older than a row marked `introduced`, or newer than its
 `until`. A row marked `verified` says nothing about older versions, so it
-never fails for them. Items of other vendors, and numbers no table has, are
+never fails for them, and so one that says no version. Items of other vendors, and numbers no table has, are
 not judged.
 
 ## JSON and XML
@@ -194,184 +185,215 @@ KMIP's own items are written in:
 [profiles.md](profiles.md#how-json-and-xml-are-written)); each language's
 vendors page says how.
 
-## The tables
+## Adding a vendor
 
-For contributors who add or change a vendor. `vendors/<vendor>/vendor.yaml` has
-them, in the format of [`vendors/README.md`](../vendors/README.md).
-`cargo xtask generate` makes the constants of every language from it, and CI fails
-if one is out of date. In Rust they are
-`crates/kmipkit/src/vendors/generated/<vendor>.rs`. The
-generated module has:
+For whoever makes a KMS, or knows one well. **You write one file and send it.** You
+need not know KMIPKit, nor any of its languages: the code of the eight is made from
+your file, by us. The example is a product that does not exist, Acme KMS.
+
+```mermaid
+flowchart LR
+  copy["Copy the example"] --> fill["Fill it in"] --> check["Check it:<br/>kmipkit vendor check"] --> send["Send that file:<br/>a pull request"]
+  send --> ours["We make the code<br/>from it, and test it"] --> out["The next release,<br/>in eight languages"]
+```
+
+### See first that it may be published
+
+What is in the file is public for ever, under the licence of this repository. The
+numbers and the names of your own product are yours to publish. Those of
+documentation under a non-disclosure agreement are not, unless its owner says so in
+writing. A file that may not be published, or that you do not want public, is used
+all the same, from the program: [Defining your own vendor](#defining-your-own-vendor).
+
+### 1. Copy the example
+
+[`vendors/example.yaml`](../vendors/example.yaml) has everything a vendor can add,
+and explains each key where it is used: what it is, what happens without it, and a
+common mistake. Save it as `vendor.yaml`, anywhere.
+
+You will need much less. This is a whole file:
+
+<!-- generated: minimal -->
+
+```yaml
+format: 1
+product: Acme KMS
+tags:
+  rows:
+    - { value: "54A001", name: Rack Position, type: Integer }
+```
+
+<!-- /generated -->
+
+### 2. Fill it in
+
+Change what it says for what your product has, and delete the rest.
+[The page of the format](../vendors/README.md) has every key in a table. With the
+first line of the example, an editor completes the keys and marks the mistakes
+while you write ([which editors](../vendors/README.md#help-while-you-write)).
+
+Four things are easy to get wrong:
+
+- **`wire_name`** is the name your server writes in JSON and XML, to the letter. If
+  it writes the number, or a name that KMIP gives to something else, leave it out.
+- **`since`** is the version where the thing appeared. If all you know is that it is
+  in the oldest version you looked at, say so: `since_is: verified`.
+- **`client`** of a vendor attribute is `sets` if a client may send it, and `reads`
+  if only the server writes it.
+- **`evidence`** is where a reader can see that it is so: a page of a manual and its
+  date. It is for a file written by somebody who does not make the product; if the
+  product is yours, leave it out. It never says where code goes: nothing in the file
+  does.
+
+### 3. Check it
+
+[Install the command line](cli.md#install) and run it on your file. It needs no
+server, nor a copy of this repository:
+
+```bash
+kmipkit vendor check vendor.yaml
+```
+
+It says all that is wrong at once, each with its line, what it must be, and an
+example of the right thing. When it says `valid`, the file is good for us.
+
+If you can, try it against your server too: [load the file in a
+program](#defining-your-own-vendor), and see that the server takes and gives what the
+file says. We do not have your server.
+
+### 4. Send it
+
+A pull request with that file and nothing else, in a folder of `vendors/` with the
+short name of the product: `vendors/acme/vendor.yaml`.
+
+**From the browser**, with nothing installed:
+
+1. Open <https://github.com/garaguv/KMIPKit/new/main/vendors>. GitHub makes a copy of
+   the repository for you.
+2. Name the file `acme/vendor.yaml` and paste yours.
+3. *Commit changes*. In the description, write as the last line
+   `Signed-off-by: Your Name <your address>`, with the address that GitHub shows as
+   that of the commit: [what it says](../CONTRIBUTING.md#signing-off-commits-dco).
+4. *Propose changes*, and *Create pull request*. Say in it which version of the
+   product you tried the file with, if you did.
+
+**With git**: in a branch of your fork, whatever its name,
+
+```bash
+mkdir vendors/acme
+cp vendor.yaml vendors/acme/vendor.yaml
+git add vendors/acme
+git commit -s -m "Vendors: Acme KMS"
+git push -u origin HEAD
+```
+
+### What happens next
+
+1. **A check runs on your pull request, `vendor file`.** It does what you did in step 3,
+   makes the code of the eight languages from the file, and compiles it. It says
+   what is wrong in its page, as the command does. If it is your first pull request here,
+   it waits until the maintainer lets it run.
+2. **GitHub also says that other checks are expected.** They are not for you: they are
+   those of the code, which is not in your pull request. Yours is not merged as it is.
+3. **We review the file**: that it may be published, that each `wire_name` is what the
+   server writes and each `since` what is known, and that the names are clear to
+   somebody who does not know the product. We ask in the pull request.
+4. **We make the code from it**, in another pull request that has your commit, with your
+   name, and the code, the changelogs and [the table of this page](#what-is-included).
+   When that one is merged, yours is closed.
+5. **It comes out in the next release** of the eight packages. Until then your users
+   load the same file from their programs, and when the release comes they delete that
+   line.
+
+To change something later, send the file again. A row is not taken away when a
+version of the product drops it: it gets an `until`.
+
+### What each block becomes
+
+You do not need this to write the file: it is where each thing goes, for the curious.
+The names are those of the example.
+
+<!-- generated: names -->
+
+| Block | Rust and C++ | C | C# | Java, Python and Node.js | Go |
+|---|---|---|---|---|---|
+| `tags` | `acme::Tag::RackPosition` | `KMIP_ACME_TAG_RACK_POSITION` | `Acme.Tag.RackPosition` | `Acme.Tag.RACK_POSITION` | `acme.TagRackPosition` |
+| `enumerations`, of KMIP | `acme::ObjectType::TokenVault` | `KMIP_ACME_OBJECT_TYPE_TOKEN_VAULT` | `Acme.ObjectType.TokenVault` | `Acme.ObjectType.TOKEN_VAULT` | `acme.ObjectTypeTokenVault` |
+| `enumerations`, an operation | `acme::Operation::Tokenize` | `KMIP_ACME_OPERATION_TOKENIZE` | `Acme.Operation.Tokenize` | `Acme.Operation.TOKENIZE` | `acme.OperationTokenize` |
+| `enumerations`, of your own | `acme::RackColor::DarkRed` | `KMIP_ACME_RACK_COLOR_DARK_RED` | `Acme.RackColor.DarkRed` | `Acme.RackColor.DARK_RED` | `acme.RackColorDarkRed` |
+| `masks` | `acme::CryptographicUsageMask::Tokenize` | `KMIP_ACME_CRYPTOGRAPHIC_USAGE_MASK_TOKENIZE` | `Acme.CryptographicUsageMask.Tokenize` | `Acme.CryptographicUsageMask.TOKENIZE` | `acme.CryptographicUsageMaskTokenize` |
+| `attributes` | `acme::Attribute::RackRoom` | `KMIP_ACME_ATTRIBUTE_RACK_ROOM` | `Acme.Attribute.RackRoom` | `Acme.Attribute.RACK_ROOM` | `acme.AttributeRackRoom` |
+
+<!-- /generated -->
+
+Each goes where the one of KMIP would go. An operation is sent by its number: in
+Rust, `acme::Operation::Tokenize.value()`; in C++,
+`to_raw(acme::Operation::Tokenize)`; in the others, the constant itself. A vendor
+attribute is the pair of its *Vendor Identification* and its *Attribute Name*. The
+`description` of a row, its type, its versions and its fields are the documentation of
+the constant.
+
+The `type` of a tag, or of a vendor attribute, says how its value is written and read:
+
+| `type` | Rust, `Value::` | C, `kmip_item_` | Java and Node.js, `Item.` | C# and Go (`Item.` and `kmipkit.`) | C++ and Python, `Item::` and `Item.` |
+|---|---|---|---|---|---|
+| Structure | `Structure` | `structure` | `structure` | `Structure` | `structure` |
+| Integer | `Integer` | `integer` | `integer` | `Integer` | `integer` |
+| Long Integer | `LongInteger` | `long_integer` | `longInteger` | `LongInteger` | `long_integer` |
+| Big Integer | `BigInteger` | `big_integer` | `bigInteger` | `BigInteger` | `big_integer` |
+| Enumeration | `Enumeration` | `enumeration` | `enumeration` | `Enumeration` | `enumeration` |
+| Boolean | `Boolean` | `boolean` | `bool`; in Node.js, `boolean` | `Bool`; in Go, `Boolean` | `boolean` |
+| Text String | `TextString` | `text` | `text` | `Text` | `text` |
+| Byte String | `ByteString` | `bytes` | `bytes` | `Bytes` | `bytes` |
+| Date Time | `DateTime` | `date_time` | `dateTime` | `DateTime` | `date_time` |
+| Interval | `Interval` | `interval` | `interval` | `Interval` | `interval` |
+| Date Time Extended | `DateTimeExtended` | `date_time_extended` | `dateTimeExtended` | `DateTimeExtended` | `date_time_extended` |
+
+### For the maintainer
+
+A pull request with a vendor's file is never merged as it is: `main` would have a file
+without its code. Everything else ignores it (the workflows have
+`paths-ignore: vendors/*/vendor.yaml`), so the checks that `main` requires stay pending
+and GitHub does not let it in. From an up-to-date `main`, with nothing changed:
+
+```bash
+cargo xtask vendor take 123
+```
+
+`123` is the number of the pull request. It takes the file **as data**: nothing of the
+fork runs, and the generator is that of `main`. It refuses a pull request that touches
+anything but one `vendor.yaml`, a file that is not valid, and a commit without the
+sign-off of its author, and says what to answer to the vendor. Then, in a branch
+`feature/vendor-<short name>`:
+
+1. it puts the vendor's commits, with their author and their sign-off;
+2. it makes the code of the eight languages, and the table of
+   [what is included](#what-is-included);
+3. it adds the line of each changelog, and commits all that, signed off by you.
+
+It pushes nothing. What it prints at the end is what is left: to push the branch and to
+open the pull request, which closes the vendor's.
+
+In a clone, `cargo xtask vendor check` checks every file of `vendors/`, `cargo xtask
+generate` makes the code after a change, and CI fails if one is not as the other says
+([code generation](codegen.md)). The generated module of Rust,
+`crates/kmipkit/src/vendors/generated/<short name>.rs`, has:
 
 | Item | What it is |
 |---|---|
 | `VENDOR` | The tables as data (`Vendor`). |
 | `version(major, minor, patch)` | The product at a version (`Product`). |
 | `Tag` | One variant per tag: `id()`, `entry()`, `item(value)`, `structure(fields)`. |
-| One enum per extended enumeration or mask | `value()`, `from_value()`, `read()`, `entry()`, and the conversion into the standard `Enumerated`. |
+| One enum per extended enumeration or mask, and per enumeration of the vendor's own | `value()`, `from_value()`, `read()`, `entry()`, and the conversion into the standard `Enumerated`. |
 | `Attribute` | One variant per vendor attribute: `name()`, and `Attribute::VENDOR_IDENTIFICATION`. |
-| `Extensions` | The trait with one reading method per tag, named `<vendor>_<tag>`. |
+| `Extensions` | The trait with one reading method per tag, named `<short name>_<tag>`. |
 
-Generation fails, instead of guessing, if a row:
-
-- has a key the format does not have, or the same key twice;
-- has no `source`;
-- has no `since`, or one that is not `major.minor.patch`; has `until` before
-  `since`; has a `since_is` that is not `introduced` or `verified`;
-- has a tag outside the extension range, or a value outside `80000000` to
-  `8FFFFFFF`;
-- has a bit of a mask that is not one single bit, or one that some version of
-  KMIP uses;
-- names something that is not an enumeration or a mask of KMIP, or one no tag
-  holds;
-- has a `wire_name` that KMIP uses for a tag or for a value of the same
-  enumeration (one that differs only in underscores is the same for a
-  reader), that is not a plain identifier, or that XML reads as something
-  else (`TTLV`, `x540001`);
-- has a field with a line break;
-- repeats a number, an identifier or a name of the same vendor.
-
-### Adding a vendor
-
-For whoever makes a KMS, or knows one well. Nothing of KMIPKit has to be known
-first, and no code is written: a file is, and a command makes the constants of
-the eight languages from it. The example is a product that does not exist, Acme
-KMS.
-
-**0. See that it may be published.** What is in the file is public for ever,
-under the licence of this repository. The numbers and the names of your own
-product are yours to publish. Those of documentation under a non-disclosure
-agreement are not, unless its owner says so in writing. A table that may not, or
-that you do not want public, is used all the same, from the program:
-[Defining your own vendor](#defining-your-own-vendor).
-
-**1. Install** git, [Rust](https://rustup.rs) 1.94 or later, a C compiler and
-OpenSSL with its headers ([each system](platforms.md)). On Debian and Ubuntu:
-
-```bash
-sudo apt-get install git build-essential pkg-config libssl-dev
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-```
-
-None of the other languages is needed: CI has them.
-
-**2. Take a copy.** Make a fork of <https://github.com/garaguv/KMIPKit> with
-GitHub's button *Fork*, and in it a branch, whose name starts with `feature/`:
-
-```bash
-git clone https://github.com/<your account>/KMIPKit
-cd KMIPKit
-git remote add upstream https://github.com/garaguv/KMIPKit
-git fetch upstream
-git switch -c feature/acme-kms upstream/main
-```
-
-**3. Write the file.** The directory has the short name of the product, in lower
-case, with digits and `_` if it needs them. It becomes the name in the code.
-[`vendors/example.yaml`](../vendors/example.yaml) is the whole file of Acme KMS,
-with one of each thing a vendor can add:
-
-```bash
-mkdir vendors/acme
-cp vendors/example.yaml vendors/acme/vendor.yaml
-```
-
-Change what it says for what your product has, and delete the tables it does not
-need. [`vendors/README.md`](../vendors/README.md) says what each key is. Four
-things are easy to get wrong:
-
-- `wire_name` is the name your server writes in JSON and XML, to the letter. If
-  it writes the number, or a name KMIP gives to something else, leave it out.
-- `since` with `verified` is the oldest version you looked at. Say `introduced`
-  only where you know that the version before did not have it.
-- `source` is where a reader can see it: a page of the manual and its date.
-- `client` of a vendor attribute is `sets` if a client may send it, and `reads`
-  if only the server writes it.
-
-**4. Generate.**
-
-```bash
-cargo xtask generate
-```
-
-It checks the file and writes the constants of every language. What is wrong is
-said with its line and its key, and nothing is guessed. What it writes for Acme
-KMS:
-
-| | A tag | An operation | A bit of a mask | A vendor attribute |
-|---|---|---|---|---|
-| Rust | `acme::Tag::RackPosition` | `acme::Operation::Tokenize` | `acme::CryptographicUsageMask::Tokenize` | `acme::Attribute::RackRoom` |
-| C | `KMIP_ACME_TAG_RACK_POSITION` | `KMIP_ACME_OPERATION_TOKENIZE` | `KMIP_ACME_CRYPTOGRAPHIC_USAGE_MASK_TOKENIZE` | `KMIP_ACME_ATTRIBUTE_RACK_ROOM` |
-| Java | `Acme.Tag.RACK_POSITION` | `Acme.Operation.TOKENIZE` | `Acme.CryptographicUsageMask.TOKENIZE` | `Acme.Attribute.RACK_ROOM` |
-| C# | `Acme.Tag.RackPosition` | `Acme.Operation.Tokenize` | `Acme.CryptographicUsageMask.Tokenize` | `Acme.Attribute.RackRoom` |
-| C++ | `acme::Tag::RackPosition` | `acme::Operation::Tokenize` | `acme::CryptographicUsageMask::Tokenize` | `acme::Attribute::RackRoom` |
-| Python | `Acme.Tag.RACK_POSITION` | `Acme.Operation.TOKENIZE` | `Acme.CryptographicUsageMask.TOKENIZE` | `Acme.Attribute.RACK_ROOM` |
-| Go | `acme.TagRackPosition` | `acme.OperationTokenize` | `acme.CryptographicUsageMaskTokenize` | `acme.AttributeRackRoom` |
-| Node.js | `Acme.Tag.RACK_POSITION` | `Acme.Operation.TOKENIZE` | `Acme.CryptographicUsageMask.TOKENIZE` | `Acme.Attribute.RACK_ROOM` |
-
-Each goes where the one of KMIP would go. An operation is sent by its number: in
-Rust, `acme::Operation::Tokenize.value()`; in C++,
-`to_raw(acme::Operation::Tokenize)`; in the others, the constant itself.
-
-**5. Test.** The first two need no server and no other language. The third is of
-your product: load the file in any program
-([Defining your own vendor](#defining-your-own-vendor)), or use the new
-constants, and see that your server takes and gives what the file says.
-
-```bash
-cargo test -p xtask vendor
-cargo test -p kmipkit --lib vendors
-```
-
-**6. Write it down.**
-
-- A row in [What is included](#what-is-included), on this page.
-- A line in the changelog of each language, under `[Unreleased]`, `### Added`:
-  `crates/kmipkit`, `crates/kmipkit-ffi` and `bindings/` `java`, `csharp`, `cpp`,
-  `python`, `go` and `node`, each `CHANGELOG.md`. The same line will do:
-  `- The tags, values and vendor attributes of Acme KMS.`
-- One in those of the two editor extensions, `ides/vscode` and `ides/jetbrains`,
-  whose help for a profile file knows the product now:
-  `- A profile file can name Acme KMS as its vendor.`
-
-**7. Commit and send.** With `-s`, which signs the commit off with your name and
-your address: [what that says](../CONTRIBUTING.md#signing-off-commits-dco).
-
-```bash
-git add vendors docs crates bindings ides
-git commit -s -m "Vendors: Acme KMS"
-cargo xtask check
-cargo xtask generate --check
-cargo xtask changelog --since upstream/main
-git push -u origin feature/acme-kms
-```
-
-`git push` prints the address where the pull request is opened, to `main`. CI
-then builds the eight languages on Linux, macOS and Windows, runs their tests,
-and checks that the generated files are those of your file, that every changed
-package has a line in its changelog, the name of the branch and the sign-off. If
-it is your first pull request here, it waits until the maintainer lets it run.
-
-**What we look at in the review:** that the tables may be published and say
-where they come from; that each `wire_name` is what the server writes, and each
-`since` what is known; and that names are clear to someone who does not know the
-product. We do not have your server, so say in the pull request what was tried
-against it, and with which version.
-
-**When it comes out:** in the next release of the eight packages. Until then,
-your users load the same file from their programs, and when the release comes
-they delete that line.
-
-A row is not taken away when a version of the product drops it: it gets an
-`until`. A structure that programs need often may also get a type of its own, by
-hand ([Vendor structures by name](#vendor-structures-by-name)): that is code, and
-another pull request.
-
-### Defining your own vendor
+## Defining your own vendor
 
 A program can use a product that KMIPKit does not have, or that may not be
 published, without waiting for anybody: it reads the same `vendor.yaml`, with the
-same checks, when it runs. The file goes with the program, or the program has its
+same checks, when it runs. A file that is refused says all that is wrong, each
+with its line, in the text of one error. The file goes with the program, or the program has its
 text inside.
 
 | | From a file | From its text |
@@ -390,17 +412,42 @@ by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a
 message for a person, the check of the version. What the program does not get is
 constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or
 writes its own. A Rust program can also describe the product with the types of
-the library, in its own code.
+the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded
+([the versions of the format](../vendors/README.md#the-versions-of-the-format)).
 
 ## What is included
 
-| Vendor | Module | Tags | Enumeration values | Vendor attributes | Verified with |
+<!-- generated: included -->
+
+| Product | In code | Tags | Values of enumerations | Bits of masks | Vendor attributes |
 |---|---|---|---|---|---|
-| Cosmian KMS | `vendors::cosmian` | 1 | 26, in 7 enumerations | 13 | 5.30.0 (see [interop.md](interop.md)) |
+| [Cosmian KMS](https://github.com/Cosmian/kms) | `cosmian` | 1 | 26, in 7 enumerations | 0 | 13 |
+
+### The vendor attributes of Cosmian KMS
+
+Their *Vendor Identification* is `cosmian`.
+
+| Name | *Attribute Name* | Type | The client | Versions | What it is |
+|---|---|---|---|---|---|
+| Tag | `tag` | Text String | sets it | verified in 5.30.0 (earlier versions not checked) | A JSON array of texts; Get Attributes gives it only when it is asked for |
+| X509 Extension | `x509-extension` | Byte String | sets it | verified in 5.30.0 (earlier versions not checked) | For Certify: a configuration file of OpenSSL with a section v3_ca |
+| Requested Validity Days | `requested_validity_days` | Integer | sets it | verified in 5.30.0 (earlier versions not checked) | For Certify |
+| Wrapping Key ID | `wrapping_key_id` | Text String | sets it | verified in 5.30.0 (earlier versions not checked) | The key that wraps the new object |
+| PGP User ID | `pgp-user-id` | Text String | sets it | verified in 5.30.0 (earlier versions not checked) | For Create Key Pair; not in the FIPS builds of the server |
+| Covercrypt Access Structure | `cover_crypt_access_structure` | Byte String | sets it | verified in 5.30.0 (earlier versions not checked) | For Create Key Pair: JSON; not in the FIPS builds of the server |
+| Covercrypt Access Policy | `cover_crypt_access_policy` | Byte String | sets it | verified in 5.30.0 (earlier versions not checked) | For Create: the policy as UTF-8 text; not in the FIPS builds of the server |
+| Covercrypt Attributes | `cover_crypt_attributes` | Byte String | sets it | verified in 5.30.0 (earlier versions not checked) | For Locate: a JSON array of texts; not in the FIPS builds of the server |
+| Covercrypt Rekey Action | `cover_crypt_rekey_action` | Byte String | sets it | verified in 5.30.0 (earlier versions not checked) | For Re-key Key Pair: JSON; not in the FIPS builds of the server |
+| Crypto Officer Ceremony | `x-cosmian-crypto-officer-ceremony` | Text String | sets it | verified in 5.30.0 (earlier versions not checked) | For Create Split Key: the text true; its vendor is always cosmian |
+| Split Key Source | `x-cosmian-split-key-source` | Text String | reads it | verified in 5.30.0 (earlier versions not checked) | On each share; its vendor is always cosmian |
+| Share Wrapping Key | `x-cosmian-share-wrapping-key` | Text String | reads it | verified in 5.30.0 (earlier versions not checked) | On each share; its vendor is always cosmian |
+| HSM Label | `hsm-label` | Text String | reads it | introduced in 5.31.0 | On a key of an HSM |
+
+<!-- /generated -->
 
 Cosmian's rows are `verified` in 5.30.0: they were read from its sources
-at that tag and no older version was checked. One vendor attribute, `hsm-label`,
-was `introduced` in 5.31.0.
+at that tag and no older version was checked ([interop.md](interop.md)). One vendor
+attribute, `hsm-label`, was `introduced` in 5.31.0.
 
 ## Limits
 

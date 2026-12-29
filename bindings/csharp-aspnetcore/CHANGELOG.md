@@ -10,6 +10,15 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- It brings `KmipKit` 1.5.1, with OpenSSL 4.0.4 inside
+  ([what a program may notice](../../docs/upgrading-to-1.5.1.md)) and a listener that
+  lets in a client that comes back with a TLS ticket. `KmipKit.Agility` is a package apart: a program
+  that uses it updates it to 1.5.1 too.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
@@ -114,7 +123,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `AddDataProtection().ProtectKeysWithKmip()`, the key ring sealed with the
   envelope, keys of former KMS keys opened through `Envelope:Accept`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-aspnetcore-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-aspnetcore-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-aspnetcore-v1.3.0

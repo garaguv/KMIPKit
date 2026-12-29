@@ -61,6 +61,12 @@ struct Connected {
     }
 };
 
+TapeFormat tape_format(const std::string& name) {
+    static const std::map<std::string, TapeFormat> formats{{"lto", TapeFormat::Lto}, {"lto4", TapeFormat::Lto4},
+        {"lto5", TapeFormat::Lto5}, {"lto6", TapeFormat::Lto6}, {"lto7", TapeFormat::Lto7}};
+    return formats.at(name);
+}
+
 DestroyRequest destroy(std::optional<std::string> identifier) {
     DestroyRequest request{};
     if (identifier) {
@@ -157,6 +163,20 @@ int main() {
                 KMIP_CHECK(std::string(error_of(read).what()).find(words) != std::string::npos);
             }
         }},
+        {"common_item_of_pkcs11_by_its_name", [] {
+            for (const auto& row : rows("item_of_pkcs11_by_its_name")) {
+                const Encoding encoding = row[0] == "xml" ? Encoding::Xml : Encoding::Json;
+                const auto read = [&] { return Item::decode(encoding, unhex_bytes(row[1])); };
+                if (row[3] == "refused") {
+                    (void)error_of([&] { (void)read(); });
+                    continue;
+                }
+                const Item item = read();
+                KMIP_CHECK_EQ(hex(item.encode(Encoding::Ttlv)), row[2]);
+                const auto written = item.encode(encoding);
+                KMIP_CHECK(std::string(written.begin(), written.end()).find(row[3]) != std::string::npos);
+            }
+        }},
         {"common_item_text_that_is_no_text", [] {
             (void)error_of([] { (void)Item::text(Tag::Comment, "a\xff").encode(Encoding::Ttlv); });
             Connected on;
@@ -197,8 +217,11 @@ int main() {
                 }
                 const VendorAttributeValue value = value_in(row[0], row[1]);
                 Attributes list;
-                list.vendor_attribute({"other", "tier"}, "x").vendor_attribute(name, value);
-                KMIP_CHECK_EQ(bytes_of(list.at(1)), row[2]);
+                list.vendor_attribute({"other", "tier"}, "x")
+                    .add_item(Item::structure(Tag::Attribute, {Item::text(Tag::VendorIdentification, "example"),
+                                                                  Item::text(Tag::AttributeName, "tier")}))
+                    .vendor_attribute(name, value);
+                KMIP_CHECK_EQ(bytes_of(list.at(2)), row[2]);
                 KMIP_CHECK_EQ(bytes_of(Structures::vendor_attribute(name, value)), row[2]);
                 const Item* read = std::as_const(list).vendor_attribute(name);
                 KMIP_CHECK(read != nullptr && row[2].ends_with(bytes_of(*read)));
@@ -281,10 +304,17 @@ int main() {
             std::ifstream file(path);
             std::string text{std::istreambuf_iterator<char>(file), {}};
             KMIP_CHECK_EQ(load_vendor_text(text), acme);
-            text.replace(text.find("Rack Position"), 13, "Rack Place");
-            const auto refused = error_of<InvalidArgumentError>(
-                [&] { (void)load_vendor_text(text); }, ErrorKind::InvalidArgument);
-            KMIP_CHECK(std::string(refused.what()).find("something else") != std::string::npos);
+            const auto refused = [&] {
+                const auto error = error_of<InvalidArgumentError>(
+                    [&] { (void)load_vendor_text(text); }, ErrorKind::InvalidArgument);
+                return std::string(error.what());
+            };
+            text.replace(text.find("name: Rack Position"), 19, "name: Rack Place");
+            KMIP_CHECK(refused().find("something else") != std::string::npos);
+            text.replace(text.find("\"54A001\""), 8, "\"420001\"");
+            text.replace(text.find("8000A002"), 8, "00000002");
+            KMIP_CHECK(refused().find("420001") != std::string::npos);
+            KMIP_CHECK(refused().find("00000002") != std::string::npos);
         }},
         {"common_request_with_an_empty_identifier", [] {
             Connected on;
@@ -563,6 +593,51 @@ int main() {
                 KMIP_CHECK_EQ(std::to_string(limits.at(row[0])), row[1]);
             }
             KMIP_CHECK_EQ(Envelope("a-key").key().text, std::string("a-key"));
+        }},
+
+        // The attributes of the keys of tapes.
+        {"common_tape_key_attributes", [] {
+            for (const auto& row : rows("tape_key_attributes")) {
+                const TapeFormat format = tape_format(row[0]);
+                const Bytes u = unhex_bytes(row[1]);
+                const Bytes a = unhex_bytes(row[2]);
+                const Item name = Item::structure(Tag::AlternativeName,
+                    {Item::text(Tag::AlternativeNameValue, unhex(row[3])),
+                        Item::enumeration(Tag::AlternativeNameType,
+                            spec::AlternativeNameType::UninterpretedTextString)});
+                const Item key = Item::structure(Tag::ApplicationSpecificInformation,
+                    {Item::text(Tag::ApplicationNamespace, row[4]), Item::text(Tag::ApplicationData, row[5])});
+                KMIP_CHECK_EQ(Tape::key_identifier(format, u, a), row[5]);
+                const Attributes located = Tape::attributes_to_locate(format, u, a);
+                KMIP_CHECK(located.size() == 1 && located.at(0) == key);
+                const Attributes created = Tape::attributes_to_create(format, u, a, unhex(row[3]));
+                KMIP_CHECK(created.size() == 2 && created.at(0) == name && created.at(1) == key);
+            }
+        }},
+        {"common_tape_key_refused", [] {
+            const auto refused = [](const auto& call, const std::string& words) {
+                const auto error = error_of<InvalidArgumentError>(call);
+                KMIP_CHECK(std::string(error.what()).find(words) != std::string::npos);
+            };
+            for (const auto& row : rows("tape_key_refused")) {
+                const TapeFormat format = tape_format(row[0]);
+                const Bytes u(std::stoul(row[1]), 171);
+                const Bytes a(std::stoul(row[2]), 171);
+                if (row[3].find_first_not_of("0123456789") == std::string::npos) {
+                    KMIP_CHECK_EQ(Tape::key_identifier(format, u, a).size(), std::stoul(row[3]));
+                    KMIP_CHECK_EQ(Tape::attributes_to_create(format, u, a, "XXA012A1").size(), std::size_t{2});
+                    KMIP_CHECK_EQ(Tape::attributes_to_locate(format, u, a).size(), std::size_t{1});
+                    continue;
+                }
+                std::string words = row[3];
+                std::replace(words.begin(), words.end(), '_', ' ');
+                refused([&] { (void)Tape::key_identifier(format, u, a); }, words);
+                refused([&] { (void)Tape::attributes_to_create(format, u, a, "XXA012A1"); }, words);
+                refused([&] { (void)Tape::attributes_to_locate(format, u, a); }, words);
+            }
+            const Bytes one{1};
+            refused([&] { (void)Tape::attributes_to_create(TapeFormat::Lto4, one, one, ""); },
+                "the barcode of the tape is empty");
         }},
     });
 }

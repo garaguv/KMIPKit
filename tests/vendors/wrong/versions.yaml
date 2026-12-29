@@ -1,0 +1,16 @@
+format: 1
+product: Acme KMS
+since: 2.1
+tags:
+  rows:
+    - { value: "54A001", name: A, type: Integer, since: v2.1.0 }
+    - { value: "54A002", name: B, type: Integer, since: "2.1.0", until: "2.0.9" }
+    - { value: "54A003", name: C, type: Integer, since: "2.1.0", since_is: seen }
+    - { value: "54A004", name: D, type: Integer, since_is: verified }
+    - { value: "54A005", name: E, type: Integer, until: "2.1.99999" }
+#! 3:8 since: "2.1" is not right
+#! 6:57 tags[0].since: "v2.1.0" is not right
+#! 7:73 tags[1].until: `until` is before `since`: it is the last version that has it
+#! 8:76 tags[2].since_is: "seen" is not right
+#! 9:60 tags[3].since_is: it says what `since` is, and there is no `since`: `since: "2.1.0"`
+#! 10:57 tags[4].until: "2.1.99999" is not right

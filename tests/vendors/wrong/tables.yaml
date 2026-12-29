@@ -1,0 +1,24 @@
+format: 1
+product: Acme KMS
+enumerations:
+  ObjectType:
+    rows:
+      - { value: "80000001", name: A }
+  Server Name:
+    rows:
+      - { value: "80000001", name: A }
+  Cryptographic Usage Mask:
+    rows:
+      - { value: "01000000", name: A }
+masks:
+  Operation:
+    rows:
+      - { value: "80000001", name: A }
+  Key Mask:
+    rows:
+      - { value: "80000001", name: A }
+#! 4:3 enumerations.ObjectType: "ObjectType" is not an enumeration of KMIP, nor is it a tag of this file with `type: Enumeration`; is it "Object Type"?; write it as KMIP does, with its spaces: `Object Type:`
+#! 7:3 enumerations.Server Name: "Server Name" is not an enumeration of KMIP, nor is it a tag of this file with `type: Enumeration`; write it as KMIP does, with its spaces: `Object Type:`
+#! 10:3 enumerations.Cryptographic Usage Mask: "Cryptographic Usage Mask" is a mask of KMIP: it goes below `masks:`
+#! 14:3 masks.Operation: "Operation" is an enumeration of KMIP: it goes below `enumerations:`
+#! 17:3 masks.Key Mask: "Key Mask" is not a mask of KMIP; write it as KMIP does, with its spaces: `Cryptographic Usage Mask:`

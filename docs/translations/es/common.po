@@ -770,6 +770,50 @@ msgid "[The command line: kmipkit](1)"
 msgstr "[La línea de comandos: kmipkit](1)"
 
 #: docs/website/SUMMARY.md
+msgid "[The server and the connection](1)"
+msgstr "[El servidor y la conexión](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The keys themselves: made, exported, imported](1)"
+msgstr "[Las propias claves: crearlas, exportarlas, importarlas](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The life of a key](1)"
+msgstr "[La vida de una clave](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The certificates of the server](1)"
+msgstr "[Los certificados del servidor](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[Files sealed with envelope encryption](1)"
+msgstr "[Ficheros sellados con el cifrado de sobre](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The objects of a server moved to another](1)"
+msgstr "[Los objetos de un servidor trasladados a otro](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The keys of the server and the policies](1)"
+msgstr "[Las claves del servidor y las políticas](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[A program with secrets of the server](1)"
+msgstr "[Un programa con secretos del servidor](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The names of a vendor](1)"
+msgstr "[Los nombres de un fabricante](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[Any operation of KMIP, and the messages themselves](1)"
+msgstr "[Cualquier operación de KMIP, y los propios mensajes](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[What the library does, and with which command](1)"
+msgstr "[Lo que hace la biblioteca, y con qué comando](1)"
+
+#: docs/website/SUMMARY.md
 msgid "[Its README](1)"
 msgstr "[Su README](1)"
 
@@ -890,6 +934,10 @@ msgid "[The servers, at a glance](1)"
 msgstr "[Los servidores, de un vistazo (en inglés)](1)"
 
 #: docs/website/SUMMARY.md
+msgid "[What has passed against a real server](1)"
+msgstr "[Lo que ha pasado contra un servidor real](1)"
+
+#: docs/website/SUMMARY.md
 msgid "[Cosmian KMS 5.31.0](1)"
 msgstr "[Cosmian KMS 5.31.0 (en inglés)](1)"
 
@@ -1008,6 +1056,10 @@ msgstr "[Versiones y publicación (en inglés)](1)"
 #: docs/website/SUMMARY.md
 msgid "[Upgrading from 1.4.0 to 1.5.0](1)"
 msgstr "[Actualizar de 1.4.0 a 1.5.0](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[Upgrading from 1.5.0 to 1.5.1](1)"
+msgstr "[Actualizar de la 1.5.0 a la 1.5.1](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Rust](1)"
@@ -1490,6 +1542,10 @@ msgid "[0086. Crypto-agility does the same in the eight languages](1)"
 msgstr "[0086. Crypto-agility does the same in the eight languages](1)"
 
 #: docs/website/SUMMARY.md
+msgid "[0087. The OpenSSL inside the packages is one that OpenSSL supports](1)"
+msgstr "[0087. The OpenSSL inside the packages is one that OpenSSL supports](1)"
+
+#: docs/website/SUMMARY.md
 msgid "[0088. The documentation in several languages](1)"
 msgstr "[0088. The documentation in several languages](1)"
 
@@ -1572,6 +1628,94 @@ msgstr "Go"
 #: README.md
 msgid "Node.js"
 msgstr "Node.js"
+
+#: README.md
+msgid "Client profile"
+msgstr "Perfil de cliente"
+
+#: README.md
+msgid "KMIP 2.0"
+msgstr "KMIP 2.0"
+
+#: README.md
+msgid "KMIP 2.1"
+msgstr "KMIP 2.1"
+
+#: README.md
+msgid "KMIP 3.0"
+msgstr "KMIP 3.0"
+
+#: README.md
+msgid "Baseline Client"
+msgstr "Baseline Client"
+
+#: README.md
+msgid "HTTPS Client"
+msgstr "HTTPS Client"
+
+#: README.md
+msgid "XML Client"
+msgstr "XML Client"
+
+#: README.md
+msgid "JSON Client"
+msgstr "JSON Client"
+
+#: README.md
+msgid "Symmetric Key Lifecycle Client"
+msgstr "Symmetric Key Lifecycle Client"
+
+#: README.md
+msgid "Basic Symmetric Key Foundry Client"
+msgstr "Basic Symmetric Key Foundry Client"
+
+#: README.md
+msgid "Intermediate Symmetric Key Foundry Client"
+msgstr "Intermediate Symmetric Key Foundry Client"
+
+#: README.md
+msgid "Advanced Symmetric Key Foundry Client"
+msgstr "Advanced Symmetric Key Foundry Client"
+
+#: README.md
+msgid "Asymmetric Key Lifecycle Client"
+msgstr "Asymmetric Key Lifecycle Client"
+
+#: README.md
+msgid "Basic Cryptographic Client"
+msgstr "Basic Cryptographic Client"
+
+#: README.md
+msgid "Advanced Cryptographic Client"
+msgstr "Advanced Cryptographic Client"
+
+#: README.md
+msgid "RNG Cryptographic Client"
+msgstr "RNG Cryptographic Client"
+
+#: README.md
+msgid "Opaque Managed Object Store Client"
+msgstr "Opaque Managed Object Store Client"
+
+#: README.md
+msgid "Storage Array with Self-Encrypting Drives Client"
+msgstr "Storage Array with Self-Encrypting Drives Client"
+
+#: README.md
+msgid "Tape Library Client"
+msgstr "Tape Library Client"
+
+#: README.md
+msgid "AES XTS Client"
+msgstr "AES XTS Client"
+
+#: README.md
+msgid "Quantum Safe Client"
+msgstr "Quantum Safe Client"
+
+#: README.md
+msgid "PKCS#11 Client"
+msgstr "PKCS#11 Client"
 
 #: README.md
 msgid "Where to go next"
@@ -2650,10 +2794,6 @@ msgid "Keys, certificates and attributes"
 msgstr "Claves, certificados y atributos"
 
 #: docs/rust/keys.md
-msgid "[The life of a key](1)"
-msgstr "[La vida de una clave](1)"
-
-#: docs/rust/keys.md
 msgid "[Other key types](1)"
 msgstr "[Otros tipos de clave](1)"
 
@@ -2710,8 +2850,8 @@ msgid "Importing and exporting keys"
 msgstr "Importar y exportar claves"
 
 #: docs/rust/keys.md
-msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should be neither."
-msgstr "**Sacarla en claro.** *Get* devuelve el objeto. Un servidor solo deja salir una clave si es extraíble y no es sensible; muchas claves no deberían ser ninguna de las dos cosas."
+msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should never be let out."
+msgstr "**Sacarla en claro.** *Get* devuelve el objeto. Un servidor solo deja salir una clave si es extraíble y no es sensible; muchas claves no se deberían dejar salir nunca."
 
 #: docs/rust/keys.md
 msgid "A secret for the program's settings"
@@ -4043,7 +4183,7 @@ msgstr "vacío"
 
 #: docs/c/building.md
 msgid "From a release archive"
-msgstr "Desde el archivo de una versión"
+msgstr "Desde el archivo comprimido de una versión"
 
 #: docs/c/building.md
 msgid "Platform"
@@ -4204,6 +4344,14 @@ msgstr "Estructuras a partir de campos con nombre"
 #: docs/c/messages.md
 msgid "Date Time"
 msgstr "Date Time"
+
+#: docs/c/messages.md
+msgid "Date Time Extended"
+msgstr "Date Time Extended"
+
+#: docs/c/messages.md
+msgid "Interval"
+msgstr "Interval"
 
 #: docs/c/messages.md
 msgid "What to know of them ([decision 0065](1)):"
@@ -4696,6 +4844,10 @@ msgstr "El servidor no lo tiene y lo dice, como permite KMIP."
 #: docs/c/probe.md
 msgid "The answer does not tell."
 msgstr "La respuesta no lo aclara."
+
+#: docs/c/vendors.md
+msgid "To have the constants of the product in the library, for everybody: [adding a vendor](1)."
+msgstr "Para tener las constantes del producto en la biblioteca, para todo el mundo: [añadir un fabricante](1)."
 
 #: docs/c/diagnostics.md
 msgid "To find out"
@@ -5595,7 +5747,7 @@ msgstr "El sitio para informar de un problema es el gestor de incidencias del re
 
 #: docs/java/troubleshooting.md
 msgid "A trace of the exchange ([diagnostics](1)). A trace never shows key material, but it has identifiers, names and the server's messages: read it before posting it."
-msgstr "Una traza del intercambio ([diagnóstico](1)). Una traza no muestra nunca material de claves, pero tiene identificadores, nombres y los mensajes del servidor: léela antes de publicarla."
+msgstr "Una traza del intercambio ([diagnóstico](1)). Una traza no muestra nunca material de clave, pero tiene identificadores, nombres y los mensajes del servidor: léela antes de publicarla."
 
 #: docs/java/troubleshooting.md
 msgid "Security problems are not reported in the open: [SECURITY.md](1) says how."
@@ -6817,6 +6969,10 @@ msgstr "Un balanceador que deja pasar el TLS puede decir quién se ha conectado,
 msgid "The report"
 msgstr "El informe"
 
+#: docs/cpp/vendors.md
+msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP. From 1.6.0 on."
+msgstr "Una enumeración propia del producto tiene el nombre de su tag, y sus valores se piden con ese tag, como los de KMIP con el tag de KMIP. Desde la 1.6.0."
+
 #: docs/cpp/byok.md
 msgid "`kek_id` is missing for Azure, or given for another. Nothing was sent"
 msgstr "Falta `kek_id` para Azure, o se da para otra nube. No se envió nada"
@@ -6883,7 +7039,7 @@ msgstr "Conectar con TLS mutuo; preguntar al servidor qué versiones de KMIP, op
 
 #: bindings/python/examples/README.md
 msgid "Several requests in one message: create a key and get it through a placeholder; what a failed request does to the others."
-msgstr "Varias peticiones en un mensaje: crear una clave y leerla a través de un marcador; qué les hace a las demás una petición que falla."
+msgstr "Varias peticiones en un mensaje: crear una clave y leerla a través de un *placeholder*; qué les hace a las demás una petición que falla."
 
 #: bindings/python/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](1)). It needs a server that authenticates *Encrypt* with AES-GCM: the test server's `--identity` ports do."
@@ -7590,8 +7746,8 @@ msgid "Sending and reading"
 msgstr "Enviar y leer"
 
 #: docs/python/vendors.md
-msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
-msgstr "Los nombres en JSON y XML, el texto para una persona y la comprobación de la versión del producto son entonces como los de cualquier otro producto. Cargar otra vez el mismo fichero no cambia nada. Uno que no tiene el formato, o que dice algo distinto de las tablas que tiene la biblioteca de ese producto, se rechaza con el motivo, y con la línea de lo que no cumple el formato: `InvalidArgument`. Los atributos de fabricante del fichero se comprueban y no se guardan: no necesitan ninguna tabla ([por fabricante y nombre](1)). Desde la 1.5.0. Para tener las constantes del producto en la biblioteca, para todo el mundo: [añadir un fabricante](2)."
+msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
+msgstr "Los nombres en JSON y XML, el texto para una persona y la comprobación de la versión del producto son entonces como los de cualquier otro producto. Cargar otra vez el mismo fichero no cambia nada. Uno que no tiene el formato se rechaza con todo lo que está mal, cada cosa con su línea y lo que tiene que ser, en el texto de un solo error (`kmipkit vendor check` dice lo mismo [antes de que lo haga un programa](1)); uno que dice algo distinto de las tablas que tiene la biblioteca de ese producto se rechaza también: `InvalidArgument`. Los atributos de fabricante del fichero se comprueban y no se guardan: no necesitan ninguna tabla ([por fabricante y nombre](2)). Desde la 1.5.0; un fichero de entonces, sin `format`, se sigue cargando."
 
 #: docs/python/diagnostics.md
 msgid "Also in the event"
@@ -7750,6 +7906,10 @@ msgid "Windows 10 or newer"
 msgstr "Windows 10 o posterior"
 
 #: docs/node/settings.md
+msgid "[Below](1)"
+msgstr "[Abajo](1)"
+
+#: docs/node/settings.md
 msgid "Read by"
 msgstr "Lo lee"
 
@@ -7792,10 +7952,6 @@ msgstr "Por llamada"
 #: docs/configuration.md
 msgid "none: no signature asked for"
 msgstr "ninguno: no se pide firma"
-
-#: docs/post-quantum.md
-msgid "KMIP 3.0"
-msgstr "KMIP 3.0"
 
 #: docs/jwt.md
 msgid "What the program does"
@@ -7874,6 +8030,10 @@ msgid "Running it"
 msgstr "Ponerlo en marcha"
 
 #: docs/agility/central-server.md
+msgid "Commands"
+msgstr "Comandos"
+
+#: docs/agility/central-server.md
 msgid "Command"
 msgstr "Comando"
 
@@ -7905,6 +8065,10 @@ msgstr "La conexión"
 msgid "JSON"
 msgstr "JSON"
 
+#: docs/cli/coverage.md
+msgid "With"
+msgstr "Con"
+
 #: docs/terraform.md
 msgid "Destroying"
 msgstr "Destruir"
@@ -7921,9 +8085,9 @@ msgstr "Carga"
 msgid "Run it"
 msgstr "Ejecutarlo"
 
-#: docs/shortcuts.md
-msgid "A tag"
-msgstr "Un tag"
+#: docs/vendors.md
+msgid "In code"
+msgstr "En el código"
 
 #: docs/profiles.md
 msgid "Point"

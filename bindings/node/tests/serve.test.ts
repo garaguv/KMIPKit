@@ -675,6 +675,23 @@ test('common_listener_behind_a_balancer', { timeout: 60_000 }, async () => {
   }
 });
 
+// A client that comes back, with a TLS session of another server to offer.
+test('common_listener_whose_client_comes_back', { timeout: 60_000 }, async () => {
+  const listener = closing(await Listener.bind(listening({ https: true })));
+  for (const session of ['ticket-1.3', 'ticket-1.2', 'id-1.2']) {
+    const coming = server.say(`posts ${listener.port} ${session}`, 'posts');
+    const certificates = [];
+    for (const _ of [1, 2]) {
+      const connection = closing(await listener.accept());
+      certificates.push(connection.peerCertificate);
+      assert.equal(await connection.serve({}), k.ServeEnd.CLOSED);
+    }
+    assert.ok(certificates[0]?.length);
+    assert.deepEqual(certificates[0], certificates[1]);
+    assert.equal(await coming, '200:application/octet-stream 200:application/octet-stream');
+  }
+});
+
 test('a function of the handler closes its connection', { timeout: 30_000 }, async () => {
   const { listener, client, connection } = await connected();
   await listener.close(); // the client cannot connect again
