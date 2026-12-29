@@ -84,6 +84,8 @@ data integer 1 long 1 other
 data enumeration 1 integer 1 other
 data boolean true boolean true equal
 data big 01 big 01 equal
+data big 01 big 0001 other
+data big ff big ffff other
 data text 61 text 61 equal
 data text 610062 text 6100 other
 data text - bytes - other
