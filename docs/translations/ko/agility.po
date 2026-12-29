@@ -67,7 +67,7 @@ msgstr "`create_key`가 보내는, 표시가 있는 요청: 연결의 KMIP `vers
 
 #: docs/rust/agility.md
 msgid "Calls `function` with the name and the new key of each rotation and migration, as soon as the server has made it: for [a future that is dropped](1). It takes the place of the one before. If it panics, that is logged at `error` and the task goes on. From 1.5.0 on."
-msgstr "서버가 새 키를 만드는 즉시, 교체와 이전마다 이름과 새 키로 `function`을 호출합니다. [드롭되는 future](1)를 위한 것입니다. 이전에 지정한 함수를 대신합니다. 패닉하면 `error`로 로그에 남기고 작업은 계속합니다. 1.5.0부터."
+msgstr "서버가 새 키를 만드는 즉시, 교체와 마이그레이션마다 이름과 새 키로 `function`을 호출합니다. [드롭되는 future](1)를 위한 것입니다. 이전에 지정한 함수를 대신합니다. 패닉하면 `error`로 로그에 남기고 작업은 계속합니다. 1.5.0부터."
 
 #: docs/rust/agility.md
 msgid "Calls `function` with every `Finding`: what a rule refused, warned of or filled in, of which policy, in which operation, and whether it was enforced (not in warn mode, nor a field filled in a request that was refused). Besides, `FindingKind::Unavailable` and `FindingKind::NotMarked` (an object not marked because the program wrote the attribute the mark goes in), with no rule. A call's `preview` and `validate` ask the guard too, so what they would send is reported. On the thread that sends the request, before it is sent: it must be quick. A function that panics is logged at `error`, `a listener of findings failed; the request goes on`. `guard.clear_listener()` takes it away."
@@ -223,7 +223,7 @@ msgstr "Cosmian KMS 5.30.0을 상대로 출력하는 것:"
 
 #: docs/rust/agility.md
 msgid "Certificates that expire, and their renewal"
-msgstr "만료되는 인증서와 그 갱신"
+msgstr "만료되는 인증서와 갱신"
 
 #: docs/rust/agility.md
 msgid "From 1.2.0 on. What each does, what the server is asked and what to do with each problem, in every language: [Certificates](1). Neither needs a policy nor a guard: a client is enough."
@@ -263,7 +263,7 @@ msgstr "텍스트는 서버에서 옵니다. 예제가 `{:?}`로 하는 것처�
 
 #: docs/rust/agility.md
 msgid "What is in the KMS, without policies"
-msgstr "정책 없이, KMS에 무엇이 있는지"
+msgstr "정책 없이 KMS에 있는 것 보기"
 
 #: docs/rust/agility.md
 msgid "From 1.3.0 on. For a program that has no policies and wants to know what is in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an inventory without policies leaves out: [the certificates in the CBOM](1) and [without policies](2)."
@@ -283,7 +283,7 @@ msgstr "인벤토리의 텍스트는 서버에서 옵니다. 터미널로 가기
 
 #: docs/rust/agility.md
 msgid "Migration, re-encryption and two signatures"
-msgstr "이전, 다시 암호화하기, 서명 두 개"
+msgstr "마이그레이션, 다시 암호화, 이중 서명"
 
 #: docs/rust/agility.md
 msgid "**The old key has the data.** Nothing here destroys a key: keep the old one while anything is under it, and store what was encrypted again whole before you let go of what it replaces."
@@ -291,7 +291,7 @@ msgstr "⚠ **데이터는 이전 키 아래에 있습니다.** 여기의 어떤
 
 #: docs/rust/agility.md
 msgid "What each does, and what to be careful with: [another algorithm: migration](1)."
-msgstr "각각 하는 일과 주의할 점: [다른 알고리즘으로: 이전](1)."
+msgstr "각각 하는 일과 주의할 점: [다른 알고리즘으로: 마이그레이션](1)."
 
 #: docs/rust/agility.md
 msgid "`migrate(client, recipe, name)` returns `None` if the key is what the recipe says already, and otherwise a `Rotated`, the one of [a rotation](1): `created` is the new key, `replaced` the old one. Its `problems` have two more kinds, `NotLinked` and `OtherNames`; both have `NotAsRecipe`, a new key that is not what was asked for. `NameNotMoved` is there whenever it stopped before its end: call it again. The new key is named with `MIGRATING_SUFFIX` until then."
@@ -335,7 +335,7 @@ msgstr "이들은 `KeyError`로 실패하며, 네 가지가 더 있습니다:"
 
 #: docs/rust/agility.md
 msgid "Of `migrate`: there are keys of an earlier migration it does not go on with. It has an `Unfinished`: `named` (the key with the name, if any), `replaced` (the old keys: **the data is under them**), `waiting` (the new ones) and a `message` that says what to do."
-msgstr "`migrate`의 것: 계속 이어 가지 않는 앞선 이전의 키가 있습니다. `Unfinished`가 있습니다: `named`(그 이름이 있는 키, 있다면), `replaced`(이전 키들: **데이터는 그 아래에 있습니다**), `waiting`(새 키들), 그리고 할 일을 말하는 `message`."
+msgstr "`migrate`의 것: 계속 이어 가지 않는 앞선 마이그레이션의 키가 있습니다. `Unfinished`가 있습니다: `named`(그 이름이 있는 키, 있다면), `replaced`(이전 키들: **데이터는 그 아래에 있습니다**), `waiting`(새 키들), 그리고 할 일을 말하는 `message`."
 
 #: docs/rust/agility.md
 msgid "Of `reencrypt`: the server cannot do it without giving the plaintext, and the program did not allow it."
@@ -363,7 +363,7 @@ msgstr "훅은 빌더에 넘기므로, 풀의 모든 클라이언트와 비동�
 
 #: docs/rust/agility.md
 msgid "**A future that is dropped** (`tokio::time::timeout`, `select!`) stops where it was, as any of Rust, and gives nothing. `guard.on_new_key(function)` (from 1.5.0 on) tells which key a rotation or a migration had made: the function is called with the name and the new key as soon as the answer of the server is read, before the rest of the task."
-msgstr "**드롭되는 future**(`tokio::time::timeout`, `select!`)는 Rust의 모든 future처럼 있던 곳에서 멈추고 아무것도 주지 않습니다. `guard.on_new_key(function)`(1.5.0부터)은 교체나 이전이 어떤 키를 만들었는지 알려 줍니다. 서버의 응답을 읽는 즉시, 작업의 나머지보다 먼저 이름과 새 키로 함수를 호출합니다."
+msgstr "**드롭되는 future**(`tokio::time::timeout`, `select!`)는 Rust의 모든 future처럼 있던 곳에서 멈추고 아무것도 주지 않습니다. `guard.on_new_key(function)`(1.5.0부터)은 교체나 마이그레이션이 어떤 키를 만들었는지 알려 줍니다. 서버의 응답을 읽는 즉시, 작업의 나머지보다 먼저 이름과 새 키로 함수를 호출합니다."
 
 #: docs/rust/agility.md
 msgid "**If it was dropped before that answer was read, nobody can know**: the server may have made the key. Look for it by its name:"
@@ -375,7 +375,7 @@ msgstr "교체 뒤에는 `guard.key_async`가 그 이름이 있는 키를 *Activ
 
 #: docs/rust/agility.md
 msgid "After a migration, call `migrate_async` again: it finds the key and goes on with it."
-msgstr "이전 뒤에는 `migrate_async`를 다시 호출하세요. 키를 찾아 이어서 계속합니다."
+msgstr "마이그레이션 뒤에는 `migrate_async`를 다시 호출하세요. 키를 찾아 이어서 계속합니다."
 
 #: docs/rust/agility.md
 msgid "After `create_key_async`, *Locate* the name. It gives the key as soon as it has the answer, so it needs no function."
@@ -527,7 +527,7 @@ msgstr "중앙 서버"
 
 #: docs/rust/agility.md
 msgid "`CentralServer` is [the central server of policies](1) inside a Rust program; the program `kmipkit-agility-server` is the same with its settings on the command line. A store listens to it with `Source::central`."
-msgstr "`CentralServer`는 Rust 프로그램 안에 있는 [정책의 중앙 서버](1)이며, 프로그램 `kmipkit-agility-server`는 설정을 명령줄에서 받는 같은 것입니다. 저장소는 `Source::central`로 그 서버를 수신합니다."
+msgstr "`CentralServer`는 Rust 프로그램 안에 있는 [중앙 정책 서버](1)이며, 프로그램 `kmipkit-agility-server`는 설정을 명령줄에서 받는 같은 것입니다. 저장소는 `Source::central`로 그 서버를 수신합니다."
 
 #: docs/rust/agility.md
 msgid "A `CentralBuilder`: the policies in `folder` (every `*.yaml` and `*.yml` file, each named by its `name:`), and how to listen, a `kmipkit::transport::listener::ListenerConfig` with the server's certificate (`identity_files`) and the authority of the programs' certificates (`ca_file`); one that accepts anyone (`insecure_accept_anyone`) is refused at `start`. Its [other settings](1) hold here too: the oldest TLS accepted (`minimum_version`), the cipher suites (`cipher_list`, `cipher_suites`) and how long a whole message may take (`message_timeout`)."
@@ -723,7 +723,7 @@ msgstr "코어의 `kmipkit_c` 옆에 있는 별도의 라이브러리이며, 프
 
 #: docs/c/agility.md
 msgid "It has what a program uses of the Rust crate: policies, signatures, the guard, keys by recipe, keys by name with their rotation and the inventory, migration, re-encryption and two signatures, the store, the central server with its commands, and whether a KMS can make the keys."
-msgstr "프로그램이 Rust 크레이트에서 사용하는 것이 있습니다: 정책, 서명, 가드, 레시피로 만드는 키, 이름으로 찾는 키와 그 교체와 인벤토리, 이전, 다시 암호화하기, 서명 두 개, 저장소, 명령이 있는 중앙 서버, KMS가 키를 만들 수 있는지."
+msgstr "프로그램이 Rust 크레이트에서 사용하는 것이 있습니다: 정책, 서명, 가드, 레시피로 만드는 키, 이름으로 찾는 키와 그 교체와 인벤토리, 마이그레이션, 다시 암호화, 이중 서명, 저장소, 명령이 있는 중앙 서버, KMS가 키를 만들 수 있는지."
 
 #: docs/c/agility.md
 msgid "What crypto-agility does not do, in any language (it reads no calendar, rotates nothing by itself, destroys no key): [what it is not](1)."
@@ -859,7 +859,7 @@ msgstr "키가 레시피의 `rotate_every`보다 오래되었으면 같은 일�
 
 #: docs/c/agility.md
 msgid "Every key the client sees, as JSON, freed with `kmip_agility_string_free`. Next to each identifier the JSON has its kind, `unique_identifier_kind` for example, as a number of `KMIP_ID_*` (from 1.5.0 on); so has that of a rotation, a migration, the certificates and a renewal. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500."
-msgstr "클라이언트가 보는 모든 키를 JSON으로. `kmip_agility_string_free`로 해제합니다. JSON의 식별자마다 옆에 그 종류가, 예를 들어 `unique_identifier_kind`가 `KMIP_ID_*`의 번호로 있습니다(1.5.0부터). 교체, 이전, 인증서, 갱신의 JSON도 마찬가지입니다. `page_size`는 *Locate*마다의 *Maximum Items*이며, 0은 500입니다."
+msgstr "클라이언트가 보는 모든 키를 JSON으로. `kmip_agility_string_free`로 해제합니다. JSON의 식별자마다 옆에 그 종류가, 예를 들어 `unique_identifier_kind`가 `KMIP_ID_*`의 번호로 있습니다(1.5.0부터). 교체, 마이그레이션, 인증서, 갱신의 JSON도 마찬가지입니다. `page_size`는 *Locate*마다의 *Maximum Items*이며, 0은 500입니다."
 
 #: docs/c/agility.md
 msgid "That JSON written as CSV (`KMIP_AGILITY_EXPORT_CSV`) or as a CycloneDX 1.6 CBOM (`KMIP_AGILITY_EXPORT_CBOM`), freed with `kmip_agility_string_free` ([the formats](1)). No request is sent. `KMIP_STATUS_INVALID_ARGUMENT` if `json` is not JSON or `format` is another number. The JSON is the program's: what it takes out of `keys`, or changes, is what is written. From 1.1.0 on."
@@ -979,7 +979,7 @@ msgstr "인벤토리의 텍스트는 서버에서 옵니다. 터미널로 가기
 
 #: docs/c/agility.md
 msgid "What each does, and what to be careful with, in every language: [another algorithm: migration](1)."
-msgstr "각각 하는 일과 주의할 점은 모든 언어에 대해 [다른 알고리즘으로: 이전](1)에 있습니다."
+msgstr "각각 하는 일과 주의할 점은 모든 언어에 대해 [다른 알고리즘으로: 마이그레이션](1)에 있습니다."
 
 #: docs/c/agility.md
 msgid "Replaces the key `name` if it is not what the recipe says now. `migrated` is as `rotated` above; `unique_identifier.text` is null if there was nothing to do. The new key is named with `KMIP_AGILITY_MIGRATING_SUFFIX` until it gets the name."
@@ -1059,7 +1059,7 @@ msgstr "교체처럼 실패하며, 상태가 네 개 더 있습니다. 오류의
 
 #: docs/c/agility.md
 msgid "Of a migration: there are keys of an earlier one it does not go on with. `kmip_agility_error_named(error)` is the key with the name, or null; `kmip_agility_error_replaced(error, index)` the old keys, from 0 to the first null: **the data is under them, do not destroy them**; `kmip_agility_error_waiting(error, index)` the new ones. Each is a `const kmip_id *`, which belongs to the error. The message says what to do."
-msgstr "이전의 것: 계속 이어 가지 않는 앞선 이전의 키가 있습니다. `kmip_agility_error_named(error)`는 그 이름이 있는 키 또는 널입니다. `kmip_agility_error_replaced(error, index)`는 0부터 첫 널까지 이전 키들입니다: **데이터가 그 아래에 있으므로 파기하지 마세요**. `kmip_agility_error_waiting(error, index)`는 새 키들입니다. 각각 오류에 속하는 `const kmip_id *`입니다. 할 일은 메시지에 있습니다."
+msgstr "마이그레이션의 것: 계속 이어 가지 않는 앞선 마이그레이션의 키가 있습니다. `kmip_agility_error_named(error)`는 그 이름이 있는 키 또는 널입니다. `kmip_agility_error_replaced(error, index)`는 0부터 첫 널까지 이전 키들입니다: **데이터가 그 아래에 있으므로 파기하지 마세요**. `kmip_agility_error_waiting(error, index)`는 새 키들입니다. 각각 오류에 속하는 `const kmip_id *`입니다. 할 일은 메시지에 있습니다."
 
 #: docs/c/agility.md
 msgid "The server cannot re-encrypt without giving the plaintext, and the program did not allow it."
@@ -1075,11 +1075,11 @@ msgstr "서명이 요청한 것이 아닙니다. `kmip_agility_error_check(error
 
 #: docs/c/agility.md
 msgid "A migration has two kinds of problem more than a rotation, `KMIP_AGILITY_PROBLEM_NOT_LINKED` and `_OTHER_NAMES`; both have `KMIP_AGILITY_PROBLEM_NOT_AS_RECIPE`, a new key that is not what was asked for ([what to do with each](1)). With `KMIP_AGILITY_PROBLEM_NAME_NOT_MOVED` it stopped before its end: call it again. If the request that makes the key fails without an answer, the server may have made it: the next call finds it and says so. A re-encryption and a verification change nothing on the server."
-msgstr "이전에는 교체보다 두 종류의 문제가 더 있습니다: `KMIP_AGILITY_PROBLEM_NOT_LINKED`와 `_OTHER_NAMES`. 요청한 것이 아닌 새 키를 뜻하는 `KMIP_AGILITY_PROBLEM_NOT_AS_RECIPE`는 둘 다에 있습니다([각각에 대해 할 일](1)). `KMIP_AGILITY_PROBLEM_NAME_NOT_MOVED`가 있으면 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다. 다시 암호화하기와 검증은 서버의 아무것도 바꾸지 않습니다."
+msgstr "마이그레이션에는 교체보다 두 종류의 문제가 더 있습니다: `KMIP_AGILITY_PROBLEM_NOT_LINKED`와 `_OTHER_NAMES`. 요청한 것이 아닌 새 키를 뜻하는 `KMIP_AGILITY_PROBLEM_NOT_AS_RECIPE`는 둘 다에 있습니다([각각에 대해 할 일](1)). `KMIP_AGILITY_PROBLEM_NAME_NOT_MOVED`가 있으면 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다. 다시 암호화하기와 검증은 서버의 아무것도 바꾸지 않습니다."
 
 #: docs/c/agility.md
 msgid "[`policy_migrate.c`](1) does it all, in a policy that asks for 256 bits where it asked for 128. The migration:"
-msgstr "[`policy_migrate.c`](1)가 이를 모두 합니다. 128비트를 요구하던 곳에서 256비트를 요구하는 정책입니다. 이전은 다음과 같습니다:"
+msgstr "[`policy_migrate.c`](1)가 이를 모두 합니다. 128비트를 요구하던 곳에서 256비트를 요구하는 정책입니다. 마이그레이션은 다음과 같습니다:"
 
 #: docs/c/agility.md
 msgid "What the old key encrypted, `kept`, under the new one:"
@@ -1539,7 +1539,7 @@ msgstr "코어 jar가 `kmipkit_c` 위에서 실행되는 것처럼, 코어의 `k
 
 #: docs/java/agility.md
 msgid "It also has migration, re-encryption, two signatures and the check of what a KMS can make."
-msgstr "이전, 다시 암호화하기, 서명 두 개, KMS가 만들 수 있는 것의 확인도 있습니다."
+msgstr "마이그레이션, 다시 암호화, 이중 서명, KMS가 만들 수 있는 것의 확인도 있습니다."
 
 #: docs/java/agility.md
 msgid "The package is on Maven Central from 1.0.0 on, and brings the core's jar:"
@@ -1623,7 +1623,7 @@ msgstr "정책의 [키를 KMS가 만들 수 있는지](1)와, 중앙 서버의 �
 
 #: docs/java/agility.md
 msgid "What went wrong: its `status()` (`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `line()`, `column()` and `key()`. What the server or the connection says is the core's `KmipException`."
-msgstr "잘못된 것: 그 `status()`(`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [교체의 것](1), [이전의 것](2)), 그리고 읽을 수 없는 정책이면 `line()`, `column()`, `key()`. 서버나 연결이 말하는 것은 코어의 `KmipException`입니다."
+msgstr "잘못된 것: 그 `status()`(`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [교체의 것](1), [마이그레이션의 것](2)), 그리고 읽을 수 없는 정책이면 `line()`, `column()`, `key()`. 서버나 연결이 말하는 것은 코어의 `KmipException`입니다."
 
 #: docs/java/agility.md
 msgid "Each class that holds something of the library (`Policy`, `Guard`, `Store`...) is `AutoCloseable`: close it when done, or the library frees it once it is no longer reachable. Closed while a call with it runs on another thread, it takes no new call, and is freed when that one ends. A closed guard refuses every request, so close its clients first. A guard of a store keeps the store alive, so that it keeps following it."
@@ -1835,7 +1835,7 @@ msgstr "교체처럼 실패하며, `AgilityException`의 상태가 네 개 더 �
 
 #: docs/java/agility.md
 msgid "Of a migration: there are keys of an earlier one it does not go on with. `unfinished()` is an `Unfinished`: the key `named()`, or null; those `replaced()`, **which have the data: do not destroy them**; and the new ones, `waiting()`. The message says what to do."
-msgstr "이전의 것: 계속 이어 가지 않는 앞선 이전의 키가 있습니다. `unfinished()`는 `Unfinished`입니다: 그 이름이 있는 키 `named()` 또는 null, **데이터가 그 아래에 있으므로 파기하면 안 되는** `replaced()`, 그리고 새 키들인 `waiting()`. 할 일은 메시지에 있습니다."
+msgstr "마이그레이션의 것: 계속 이어 가지 않는 앞선 마이그레이션의 키가 있습니다. `unfinished()`는 `Unfinished`입니다: 그 이름이 있는 키 `named()` 또는 null, **데이터가 그 아래에 있으므로 파기하면 안 되는** `replaced()`, 그리고 새 키들인 `waiting()`. 할 일은 메시지에 있습니다."
 
 #: docs/java/agility.md
 msgid "The signatures are not what was asked for. `checks()` is what each is; null if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length."
@@ -1843,7 +1843,7 @@ msgstr "서명이 요청한 것이 아닙니다. `checks()`는 각각이 무엇�
 
 #: docs/java/agility.md
 msgid "A migration has two kinds of problem more than a rotation, `NOT_LINKED` and `OTHER_NAMES`; both have `NOT_AS_RECIPE`, a new key that is not what was asked for ([what to do with each](1)). With `NAME_NOT_MOVED` it stopped before its end: call it again. If the request that makes the key fails without an answer, the server may have made it: the next call finds it and says so. After it made the key, a migration does not throw, not even for an `Error`. A re-encryption and a verification change nothing on the server, and throw it as it is."
-msgstr "이전에는 교체보다 두 종류의 문제가 더 있습니다: `NOT_LINKED`와 `OTHER_NAMES`. 요청한 것이 아닌 새 키를 뜻하는 `NOT_AS_RECIPE`는 둘 다에 있습니다([각각에 대해 할 일](1)). `NAME_NOT_MOVED`가 있으면 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다. 키를 만든 뒤에 이전은 예외를 던지지 않으며, `Error`여도 마찬가지입니다. 다시 암호화하기와 검증은 서버의 아무것도 바꾸지 않으며, 그런 예외를 그대로 던집니다."
+msgstr "마이그레이션에는 교체보다 두 종류의 문제가 더 있습니다: `NOT_LINKED`와 `OTHER_NAMES`. 요청한 것이 아닌 새 키를 뜻하는 `NOT_AS_RECIPE`는 둘 다에 있습니다([각각에 대해 할 일](1)). `NAME_NOT_MOVED`가 있으면 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다. 키를 만든 뒤에 마이그레이션은 예외를 던지지 않으며, `Error`여도 마찬가지입니다. 다시 암호화하기와 검증은 서버의 아무것도 바꾸지 않으며, 그런 예외를 그대로 던집니다."
 
 #: docs/java/agility.md
 msgid "[`PolicyMigrateExample.java`](1) does it all, in a policy that asks for 256 bits where it asked for 128."
@@ -1851,7 +1851,7 @@ msgstr "[`PolicyMigrateExample.java`](1)가 이를 모두 합니다. 128비트�
 
 #: docs/java/agility.md
 msgid "The migration:"
-msgstr "이전:"
+msgstr "마이그레이션:"
 
 #: docs/java/agility.md
 msgid "One that is not:"
@@ -2159,7 +2159,7 @@ msgstr "`Load(path)`와 `LoadText(text)`: `ServerConnection.ProfileProduct`를 �
 
 #: docs/csharp/agility.md
 msgid "What went wrong: its `Status`, an `AgilityStatus` (`InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `InvalidArgument`, `InvalidRequest`, `Configuration`, `Internal`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `Line`, `Column` and `Key`. What the server or the connection says to the program's client is the core's `KmipException`."
-msgstr "잘못된 것: `AgilityStatus`인 `Status`(`InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `InvalidArgument`, `InvalidRequest`, `Configuration`, `Internal`, [교체의 것](1), [이전의 것](2)), 그리고 읽을 수 없는 정책이면 `Line`, `Column`, `Key`. 서버나 연결이 프로그램의 클라이언트에 말하는 것은 코어의 `KmipException`입니다."
+msgstr "잘못된 것: `AgilityStatus`인 `Status`(`InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `InvalidArgument`, `InvalidRequest`, `Configuration`, `Internal`, [교체의 것](1), [마이그레이션의 것](2)), 그리고 읽을 수 없는 정책이면 `Line`, `Column`, `Key`. 서버나 연결이 프로그램의 클라이언트에 말하는 것은 코어의 `KmipException`입니다."
 
 #: docs/csharp/agility.md
 msgid "Each class that holds something of the library (`Policy`, `Guard`, `Store`...) is `IDisposable`: dispose it when done, or the library frees it once it is no longer reachable. Disposed while a call with it runs on another thread, it takes no new call, and is freed when that one ends. A disposed guard refuses every request of its clients; any other use of what was disposed is an `ObjectDisposedException`."
@@ -2291,7 +2291,7 @@ msgstr "`State`(`Valid`, `Invalid`, `Denied`, `Unknown`)와, 뒤의 둘에는 `W
 
 #: docs/csharp/agility.md
 msgid "Of a migration: there are keys of an earlier one it does not go on with. The property `Unfinished` has the key `Named`, or null; those `Replaced`, **which have the data: do not destroy them**; and the new ones, `Waiting`. The message says what to do."
-msgstr "이전의 것: 계속 이어 가지 않는 앞선 이전의 키가 있습니다. `Unfinished` 속성에는 그 이름이 있는 키 `Named` 또는 null, **데이터가 그 아래에 있으므로 파기하면 안 되는** `Replaced`, 그리고 새 키들인 `Waiting`이 있습니다. 할 일은 메시지에 있습니다."
+msgstr "마이그레이션의 것: 계속 이어 가지 않는 앞선 마이그레이션의 키가 있습니다. `Unfinished` 속성에는 그 이름이 있는 키 `Named` 또는 null, **데이터가 그 아래에 있으므로 파기하면 안 되는** `Replaced`, 그리고 새 키들인 `Waiting`이 있습니다. 할 일은 메시지에 있습니다."
 
 #: docs/csharp/agility.md
 msgid "The signatures are not what was asked for. `Checks` is what each is; null if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length."
@@ -2299,7 +2299,7 @@ msgstr "서명이 요청한 것이 아닙니다. `Checks`는 각각이 무엇인
 
 #: docs/csharp/agility.md
 msgid "A migration has two kinds of problem more than a rotation, `NotLinked` and `OtherNames`; both have `NotAsRecipe`, a new key that is not what was asked for ([what to do with each](1)). With `NameNotMoved` it stopped before its end: call it again. If the request that makes the key fails without an answer, the server may have made it: the next call finds it and says so. After it made the key, a migration does not throw, as a rotation. A re-encryption and a verification change nothing on the server, and throw whatever is not of the client as it is."
-msgstr "이전에는 교체보다 두 종류의 문제가 더 있습니다: `NotLinked`와 `OtherNames`. 요청한 것이 아닌 새 키를 뜻하는 `NotAsRecipe`는 둘 다에 있습니다([각각에 대해 할 일](1)). `NameNotMoved`가 있으면 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다. 키를 만든 뒤에 이전은 교체처럼 예외를 던지지 않습니다. 다시 암호화하기와 검증은 서버의 아무것도 바꾸지 않으며, 클라이언트의 것이 아닌 예외는 무엇이든 그대로 던집니다."
+msgstr "마이그레이션에는 교체보다 두 종류의 문제가 더 있습니다: `NotLinked`와 `OtherNames`. 요청한 것이 아닌 새 키를 뜻하는 `NotAsRecipe`는 둘 다에 있습니다([각각에 대해 할 일](1)). `NameNotMoved`가 있으면 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다. 키를 만든 뒤에 마이그레이션은 교체처럼 예외를 던지지 않습니다. 다시 암호화하기와 검증은 서버의 아무것도 바꾸지 않으며, 클라이언트의 것이 아닌 예외는 무엇이든 그대로 던집니다."
 
 #: docs/csharp/agility.md
 msgid "[`PolicyMigrateExample.cs`](1) does it all, in a policy that asks for 256 bits where it asked for 128."
@@ -2571,7 +2571,7 @@ msgstr "중앙 서버와 그 명령."
 
 #: docs/cpp/agility.md
 msgid "What went wrong. It derives from `std::runtime_error`, not from `kmipkit::Error`: its `status()` (`Status::InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `Configuration`, `InvalidArgument`, `InvalidRequest`, `Internal`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `line()`, `column()` and `key()`. What the server or the connection says is one of the core's errors."
-msgstr "잘못된 것. `kmipkit::Error`가 아니라 `std::runtime_error`에서 파생합니다: 그 `status()`(`Status::InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `Configuration`, `InvalidArgument`, `InvalidRequest`, `Internal`, [교체의 것](1), [이전의 것](2)), 그리고 읽을 수 없는 정책이면 `line()`, `column()`, `key()`. 서버나 연결이 말하는 것은 코어의 오류 중 하나입니다."
+msgstr "잘못된 것. `kmipkit::Error`가 아니라 `std::runtime_error`에서 파생합니다: 그 `status()`(`Status::InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `Configuration`, `InvalidArgument`, `InvalidRequest`, `Internal`, [교체의 것](1), [마이그레이션의 것](2)), 그리고 읽을 수 없는 정책이면 `line()`, `column()`, `key()`. 서버나 연결이 말하는 것은 코어의 오류 중 하나입니다."
 
 #: docs/cpp/agility.md
 msgid "The samples of this page have `using namespace kmipkit;` before them, so they write `agility::Guard`. One that is not a whole function takes as given `client`, a connected `Client`, and `guard`, an `agility::Guard`."
@@ -2739,7 +2739,7 @@ msgstr "교체처럼 실패하며, `AgilityError`의 상태가 네 개 더 있�
 
 #: docs/cpp/agility.md
 msgid "Of a migration: there are keys of an earlier one it does not go on with. `unfinished()` is an `Unfinished`: the key `named`, if there is one; those `replaced`, **which have the data: do not destroy them**; and the new ones, `waiting`. The message says what to do."
-msgstr "이전의 것: 계속 이어 가지 않는 앞선 이전의 키가 있습니다. `unfinished()`는 `Unfinished`입니다: 있다면 그 이름이 있는 키 `named`, **데이터가 그 아래에 있으므로 파기하면 안 되는** `replaced`, 그리고 새 키들인 `waiting`. 할 일은 메시지에 있습니다."
+msgstr "마이그레이션의 것: 계속 이어 가지 않는 앞선 마이그레이션의 키가 있습니다. `unfinished()`는 `Unfinished`입니다: 있다면 그 이름이 있는 키 `named`, **데이터가 그 아래에 있으므로 파기하면 안 되는** `replaced`, 그리고 새 키들인 `waiting`. 할 일은 메시지에 있습니다."
 
 #: docs/cpp/agility.md
 msgid "The signatures are not what was asked for. `checks()` is what each is; none if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length."
@@ -2747,7 +2747,7 @@ msgstr "서명이 요청한 것이 아닙니다. `checks()`는 각각이 무엇�
 
 #: docs/cpp/agility.md
 msgid "A migration has two kinds of problem more than a rotation, `NotLinked` and `OtherNames`; both have `NotAsRecipe`, a new key that is not what was asked for ([what to do with each](1)). With `NameNotMoved` it stopped before its end: call it again. If the request that makes the key fails without an answer, the server may have made it: the next call finds it and says so. After it made the key, a migration does not throw for what a request does. A re-encryption and a verification change nothing on the server, and throw it as it is."
-msgstr "이전에는 교체보다 두 종류의 문제가 더 있습니다: `NotLinked`와 `OtherNames`. 요청한 것이 아닌 새 키를 뜻하는 `NotAsRecipe`는 둘 다에 있습니다([각각에 대해 할 일](1)). `NameNotMoved`가 있으면 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다. 키를 만든 뒤에 이전은 요청이 하는 일 때문에 예외를 던지지 않습니다. 다시 암호화하기와 검증은 서버의 아무것도 바꾸지 않으며, 그런 예외를 그대로 던집니다."
+msgstr "마이그레이션에는 교체보다 두 종류의 문제가 더 있습니다: `NotLinked`와 `OtherNames`. 요청한 것이 아닌 새 키를 뜻하는 `NotAsRecipe`는 둘 다에 있습니다([각각에 대해 할 일](1)). `NameNotMoved`가 있으면 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다. 키를 만든 뒤에 마이그레이션은 요청이 하는 일 때문에 예외를 던지지 않습니다. 다시 암호화하기와 검증은 서버의 아무것도 바꾸지 않으며, 그런 예외를 그대로 던집니다."
 
 #: docs/cpp/agility.md
 msgid "[`policy_migrate.cpp`](1) does it all, in a policy that asks for 256 bits where it asked for 128."
@@ -2983,7 +2983,7 @@ msgstr "`Connection`의 `profile`을 위해 민첩성 라이브러리에 [서버
 
 #: docs/python/agility.md
 msgid "What went wrong: its `status` (`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `line`, `column` and `key`. What the server or the connection says is the core's `KmipError`."
-msgstr "잘못된 것: 그 `status`(`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [교체의 것](1), [이전의 것](2)), 그리고 읽을 수 없는 정책이면 `line`, `column`, `key`. 서버나 연결이 말하는 것은 코어의 `KmipError`입니다."
+msgstr "잘못된 것: 그 `status`(`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [교체의 것](1), [마이그레이션의 것](2)), 그리고 읽을 수 없는 정책이면 `line`, `column`, `key`. 서버나 연결이 말하는 것은 코어의 `KmipError`입니다."
 
 #: docs/python/agility.md
 msgid "Each object that holds something of the library (`Policy`, `Guard`, `Store`...) is a context manager: close it when done (`close()` or the end of a `with`), or it is freed once it is no longer reachable. `close()` may be called from any thread, also by several at once, and waits for the calls in progress on the same object; from inside the own listener of a guard it is an `AgilityError` of status `INVALID_ARGUMENT`, and closes nothing. A closed guard refuses every request. A guard of a store keeps the store alive, so that it keeps following it; a store whose listener refers to it, not closed, lasts until Python's garbage collector finds them."
@@ -3135,7 +3135,7 @@ msgstr "기본적으로 각각 가능한 한 안전하게 동작합니다. `thro
 
 #: docs/python/agility.md
 msgid "Of a migration: there are keys of an earlier one it does not go on with. The attribute `unfinished` is an `Unfinished`: the key `named`, or None; those `replaced`, **which have the data: do not destroy them**; and the new ones, `waiting`. The message says what to do."
-msgstr "이전의 것: 계속 이어 가지 않는 앞선 이전의 키가 있습니다. `unfinished` 속성은 `Unfinished`입니다: 그 이름이 있는 키 `named` 또는 None, **데이터가 그 아래에 있으므로 파기하면 안 되는** `replaced`, 그리고 새 키들인 `waiting`. 할 일은 메시지에 있습니다."
+msgstr "마이그레이션의 것: 계속 이어 가지 않는 앞선 마이그레이션의 키가 있습니다. `unfinished` 속성은 `Unfinished`입니다: 그 이름이 있는 키 `named` 또는 None, **데이터가 그 아래에 있으므로 파기하면 안 되는** `replaced`, 그리고 새 키들인 `waiting`. 할 일은 메시지에 있습니다."
 
 #: docs/python/agility.md
 msgid "The signatures are not what was asked for. The attribute `checks` is what each is; None if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length."
@@ -3143,7 +3143,7 @@ msgstr "서명이 요청한 것이 아닙니다. `checks` 속성은 각각이 �
 
 #: docs/python/agility.md
 msgid "A migration has two kinds of problem more than a rotation, `NOT_LINKED` and `OTHER_NAMES`; both have `NOT_AS_RECIPE`, a new key that is not what was asked for ([what to do with each](1)). With `NAME_NOT_MOVED` it stopped before its end: call it again. If the request that makes the key fails without an answer, the server may have made it: the next call finds it and says so. What a signal raises waits as in a rotation, and after a migration its attribute `rotated` has the new key. A re-encryption and a verification change nothing on the server, and end with it."
-msgstr "이전에는 교체보다 두 종류의 문제가 더 있습니다: `NOT_LINKED`와 `OTHER_NAMES`. 요청한 것이 아닌 새 키를 뜻하는 `NOT_AS_RECIPE`는 둘 다에 있습니다([각각에 대해 할 일](1)). `NAME_NOT_MOVED`가 있으면 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다. 시그널이 발생시키는 것은 교체에서처럼 기다리며, 이전 뒤에는 그 `rotated` 속성에 새 키가 있습니다. 다시 암호화하기와 검증은 서버의 아무것도 바꾸지 않으며, 그 예외로 끝납니다."
+msgstr "마이그레이션에는 교체보다 두 종류의 문제가 더 있습니다: `NOT_LINKED`와 `OTHER_NAMES`. 요청한 것이 아닌 새 키를 뜻하는 `NOT_AS_RECIPE`는 둘 다에 있습니다([각각에 대해 할 일](1)). `NAME_NOT_MOVED`가 있으면 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다. 시그널이 발생시키는 것은 교체에서처럼 기다리며, 마이그레이션 뒤에는 그 `rotated` 속성에 새 키가 있습니다. 다시 암호화하기와 검증은 서버의 아무것도 바꾸지 않으며, 그 예외로 끝납니다."
 
 #: docs/python/agility.md
 msgid "[`policy_migrate.py`](1) does it all, in a policy that asks for 256 bits where it asked for 128."
@@ -3151,7 +3151,7 @@ msgstr "[`policy_migrate.py`](1)가 이를 모두 합니다. 128비트를 요구
 
 #: docs/python/agility.md
 msgid "With an `AsyncPool`, or in a task that may be cancelled, what [a rotation needs](1) a migration needs too."
-msgstr "`AsyncPool`을 쓰거나 취소될 수 있는 태스크에서는, [교체에 필요한 것](1)이 이전에도 필요합니다."
+msgstr "`AsyncPool`을 쓰거나 취소될 수 있는 태스크에서는, [교체에 필요한 것](1)이 마이그레이션에도 필요합니다."
 
 #: docs/python/agility.md
 msgid "A stricter policy is first tried in Warn mode: every request still goes out, and what the policy would refuse is told to a listener. Then it is enforced (`mode`), and the same request is refused. A policy can also be replaced while the program runs (`set_policy`), as a store does at each new version ([`policy_rollout.py`](1)):"
@@ -3399,7 +3399,7 @@ msgstr "`Connection.ProfileProduct`를 위해 민첩성 라이브러리에 [서�
 
 #: docs/go/agility.md
 msgid "What went wrong: its `Kind` (`StatusInvalidPolicy`, `StatusIO`, `StatusSignature`, `StatusUnavailable`, `StatusFailed`, `StatusRefused`, `StatusConfiguration`, `StatusInvalidArgument`, `StatusInvalidRequest`, `StatusInternal`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `Line`, `Column` and `Key`; `ErrClosed`, an object used after `Close`. What the server or the connection says is the core's `*kmipkit.Error`."
-msgstr "잘못된 것: 그 `Kind`(`StatusInvalidPolicy`, `StatusIO`, `StatusSignature`, `StatusUnavailable`, `StatusFailed`, `StatusRefused`, `StatusConfiguration`, `StatusInvalidArgument`, `StatusInvalidRequest`, `StatusInternal`, [교체의 것](1), [이전의 것](2)), 그리고 읽을 수 없는 정책이면 `Line`, `Column`, `Key`. `Close` 뒤에 사용한 객체이면 `ErrClosed`. 서버나 연결이 말하는 것은 코어의 `*kmipkit.Error`입니다."
+msgstr "잘못된 것: 그 `Kind`(`StatusInvalidPolicy`, `StatusIO`, `StatusSignature`, `StatusUnavailable`, `StatusFailed`, `StatusRefused`, `StatusConfiguration`, `StatusInvalidArgument`, `StatusInvalidRequest`, `StatusInternal`, [교체의 것](1), [마이그레이션의 것](2)), 그리고 읽을 수 없는 정책이면 `Line`, `Column`, `Key`. `Close` 뒤에 사용한 객체이면 `ErrClosed`. 서버나 연결이 말하는 것은 코어의 `*kmipkit.Error`입니다."
 
 #: docs/go/agility.md
 msgid "Each value that holds something of the library (`Policy`, `Guard`, `Store`...) has a `Close`: call it when done, or the library frees it once the value is no longer reachable, its listener too. A guard or a store whose listener uses it (captures it) stays reachable through it: close that one, since nothing else will. `Close` may be called from any goroutine, and waits for the calls in progress on the same value; from inside the own listener of a guard it is an `*Error` of `StatusInvalidArgument`, and closes nothing. A copy of one of these structs, which `go vet` reports, is the same object. A closed guard refuses every request; its `Mode` and its `Tag`, and the `Address` and the `Port` of a closed central server, are those it had. A guard of a store keeps the store alive, so that it keeps following it."
@@ -3559,7 +3559,7 @@ msgstr "교체처럼 실패하며, `*agility.Error`의 종류가 네 개 더 있
 
 #: docs/go/agility.md
 msgid "Of a migration: there are keys of an earlier one it does not go on with. The field `Unfinished` has them: the key `Named`, or the zero `ID`; those `Replaced`, **which have the data: do not destroy them**; and the new ones, `Waiting`. The message says what to do."
-msgstr "이전의 것: 계속 이어 가지 않는 앞선 이전의 키가 있습니다. `Unfinished` 필드에 있습니다: 그 이름이 있는 키 `Named` 또는 제로 값인 `ID`, **데이터가 그 아래에 있으므로 파기하면 안 되는** `Replaced`, 그리고 새 키들인 `Waiting`. 할 일은 메시지에 있습니다."
+msgstr "마이그레이션의 것: 계속 이어 가지 않는 앞선 마이그레이션의 키가 있습니다. `Unfinished` 필드에 있습니다: 그 이름이 있는 키 `Named` 또는 제로 값인 `ID`, **데이터가 그 아래에 있으므로 파기하면 안 되는** `Replaced`, 그리고 새 키들인 `Waiting`. 할 일은 메시지에 있습니다."
 
 #: docs/go/agility.md
 msgid "The signatures are not what was asked for. The field `Checks` is what each is; nil if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length."
@@ -3567,7 +3567,7 @@ msgstr "서명이 요청한 것이 아닙니다. `Checks` 필드는 각각이 �
 
 #: docs/go/agility.md
 msgid "A migration has two kinds of problem more than a rotation, `ProblemNotLinked` and `ProblemOtherNames`; both have `ProblemNotAsRecipe`, a new key that is not what was asked for ([what to do with each](1)). With `ProblemNameNotMoved` it stopped before its end, as when `ctx` is done: call it again. If the request that makes the key fails without an answer, the server may have made it: the next call finds it and says so. A re-encryption and a verification change nothing on the server, and end with `ctx`."
-msgstr "이전에는 교체보다 두 종류의 문제가 더 있습니다: `ProblemNotLinked`와 `ProblemOtherNames`. 요청한 것이 아닌 새 키를 뜻하는 `ProblemNotAsRecipe`는 둘 다에 있습니다([각각에 대해 할 일](1)). `ProblemNameNotMoved`가 있으면 `ctx`가 끝났을 때처럼 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다. 다시 암호화하기와 검증은 서버의 아무것도 바꾸지 않으며, `ctx`와 함께 끝납니다."
+msgstr "마이그레이션에는 교체보다 두 종류의 문제가 더 있습니다: `ProblemNotLinked`와 `ProblemOtherNames`. 요청한 것이 아닌 새 키를 뜻하는 `ProblemNotAsRecipe`는 둘 다에 있습니다([각각에 대해 할 일](1)). `ProblemNameNotMoved`가 있으면 `ctx`가 끝났을 때처럼 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다. 다시 암호화하기와 검증은 서버의 아무것도 바꾸지 않으며, `ctx`와 함께 끝납니다."
 
 #: docs/go/agility.md
 msgid "[`examples/policy_migrate`](1) does it all, in a policy that asks for 256 bits where it asked for 128."
@@ -3755,7 +3755,7 @@ msgstr "Node.js의 암호 민첩성"
 
 #: docs/node/agility.md
 msgid "The package `kmipkit-agility` brings [crypto-agility](1) to Node.js: policies kept outside the program, applied to every request of a client, keys made by recipe, rotated and migrated, and policies kept up to date from a folder, a KMS or a [central server](2). A program that does not use it does not install it."
-msgstr "패키지 `kmipkit-agility`는 Node.js에 [암호 민첩성](1)을 가져옵니다: 프로그램 밖에 두고 클라이언트의 모든 요청에 적용하는 정책, 레시피로 만들고 교체하고 이전하는 키, 폴더나 KMS나 [중앙 서버](2)에서 최신으로 유지하는 정책. 사용하지 않는 프로그램은 이를 설치하지 않습니다."
+msgstr "패키지 `kmipkit-agility`는 Node.js에 [암호 민첩성](1)을 가져옵니다: 프로그램 밖에 두고 클라이언트의 모든 요청에 적용하는 정책, 레시피로 만들고 교체하고 마이그레이션하는 키, 폴더나 KMS나 [중앙 서버](2)에서 최신으로 유지하는 정책. 사용하지 않는 프로그램은 이를 설치하지 않습니다."
 
 #: docs/node/agility.md
 msgid "It has what the C library of crypto-agility has ([its guide](1))."
@@ -3787,7 +3787,7 @@ msgstr "읽고 확인한 정책: `Policy.fromYaml(text)`, `fromFile(path)`, `fro
 
 #: docs/node/agility.md
 msgid "A private key that signs policies (`sign(text)`; `signWith(text, digest)` for another digest than SHA-256, [which ones](1), or `null` for a key that signs the text itself, from 1.4.0 on), and a public key they are checked with; from PEM: give a private one as a `Buffer`, and erase it."
-msgstr "정책에 서명하는 개인 키(`sign(text)`. SHA-256이 아닌 다른 다이제스트에는 `signWith(text, digest)`, [어떤 것](1). 텍스트 자체에 서명하는 키이면 `null`. 1.4.0부터)와, 정책을 확인하는 공개 키. PEM에서 읽습니다. 개인 키는 `Buffer`로 넘기고 지우세요."
+msgstr "정책에 서명하는 개인 키(`sign(text)`. SHA-256이 아닌 다른 다이제스트에는 `signWith(text, digest)`, [어떤 것](1). 텍스트 자체에 서명하는 키이면 `null`. 1.4.0부터)와, 정책을 확인하는 공개 키. PEM에서 읽습니다. 개인 키는 `Buffer`로 넘긴 뒤 지우세요."
 
 #: docs/node/agility.md
 msgid "Policies applied to every request: `new Guard(policy, mode)` or `await store.guard(mode)`; `hook` for the client, `createKey`, `keyRequest`, `onFinding`, `setPolicy`, `mode`, `tag`, `policies()`, `decide(message)`, and what the next sections have."
@@ -3999,7 +3999,7 @@ msgstr "교체처럼 실패하며, 상태가 네 개 더 있습니다:"
 
 #: docs/node/agility.md
 msgid "Of a migration: there are keys of an earlier one it does not go on with. `error.unfinished` is an `Unfinished`: the key `named`, or `null`; those `replaced`, **which have the data: do not destroy them**; and the new ones, `waiting`. The message says what to do."
-msgstr "이전의 것: 계속 이어 가지 않는 앞선 이전의 키가 있습니다. `error.unfinished`는 `Unfinished`입니다: 그 이름이 있는 키 `named` 또는 `null`, **데이터가 그 아래에 있으므로 파기하면 안 되는** `replaced`, 그리고 새 키들인 `waiting`. 할 일은 메시지에 있습니다."
+msgstr "마이그레이션의 것: 계속 이어 가지 않는 앞선 마이그레이션의 키가 있습니다. `error.unfinished`는 `Unfinished`입니다: 그 이름이 있는 키 `named` 또는 `null`, **데이터가 그 아래에 있으므로 파기하면 안 되는** `replaced`, 그리고 새 키들인 `waiting`. 할 일은 메시지에 있습니다."
 
 #: docs/node/agility.md
 msgid "The signatures are not what was asked for. `error.checks` is what each is; `null` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length."
@@ -4007,11 +4007,11 @@ msgstr "서명이 요청한 것이 아닙니다. `error.checks`는 각각이 무
 
 #: docs/node/agility.md
 msgid "A migration may have two more kinds of problem, `'not linked'` and `'other names'` ([what to do with each](1)). With `'name not moved'` it stopped before its end: call it again. If the request that makes the key fails without an answer, the server may have made it: the next call finds it and says so."
-msgstr "이전에는 두 종류의 문제가 더 있을 수 있습니다: `'not linked'`와 `'other names'`([각각에 대해 할 일](1)). `'name not moved'`가 있으면 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다."
+msgstr "마이그레이션에는 두 종류의 문제가 더 있을 수 있습니다: `'not linked'`와 `'other names'`([각각에 대해 할 일](1)). `'name not moved'`가 있으면 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다."
 
 #: docs/node/agility.md
 msgid "[`policy-migrate.ts`](1) does it all, in a policy that asks for 256 bits where it asked for 128. The migration:"
-msgstr "[`policy-migrate.ts`](1)가 이를 모두 합니다. 128비트를 요구하던 곳에서 256비트를 요구하는 정책입니다. 이전은 다음과 같습니다:"
+msgstr "[`policy-migrate.ts`](1)가 이를 모두 합니다. 128비트를 요구하던 곳에서 256비트를 요구하는 정책입니다. 마이그레이션은 다음과 같습니다:"
 
 #: docs/node/agility.md
 msgid "A stricter policy is first tried in Warn mode: every request still goes out, and what the policy would refuse is told to a listener. Then it is enforced (`guard.mode`), and the same request is refused. A policy can also be replaced while the program runs (`setPolicy`), as a store does at each new version ([`policy-rollout.ts`](1)):"
@@ -4247,7 +4247,7 @@ msgstr "예제는 자신의 KMS를 확인한 다음, 중앙 서버에 묻게 합
 
 #: docs/agility.md
 msgid "Crypto-agility: policies outside the program"
-msgstr "암호 민첩성: 프로그램 밖의 정책"
+msgstr "암호 민첩성: 프로그램 밖에 두는 정책"
 
 #: docs/agility.md
 msgid "Crypto-agility is being able to change the cryptography a program uses (retire an algorithm, lengthen keys, move to post-quantum ones) without changing the program. KMIPKit does it with a package of its own, `kmipkit-agility`, and policies kept outside the program ([decision 0036](1))."
@@ -4331,7 +4331,7 @@ msgstr "**레시피에 `rotate_every`가 있으면** 기한이 되었을 때 프
 
 #: docs/agility.md
 msgid "**When a recipe changes its algorithm or its length**, the program migrates the key: a new key takes the name ([replacing a key](1)); then it re-encrypts what the old key encrypted ([re-encrypting](2)), and signs with two keys while verifiers learn the new algorithm ([two signatures](3)). A deadline is a later version of the policy, which refuses what the earlier one reported ([a sample](4))."
-msgstr "**레시피의 알고리즘이나 길이가 바뀌면** 프로그램이 키를 이전합니다. 새 키가 그 이름을 넘겨받습니다([키 대체하기](1)). 그다음 이전 키가 암호화한 것을 다시 암호화하고([다시 암호화하기](2)), 검증하는 쪽이 새 알고리즘을 알게 될 때까지 키 두 개로 서명합니다([서명 두 개](3)). 기한은 정책의 이후 버전이며, 앞선 버전이 보고하던 것을 거부합니다([샘플](4))."
+msgstr "**레시피의 알고리즘이나 길이가 바뀌면** 프로그램이 키를 마이그레이션합니다. 새 키가 그 이름을 넘겨받습니다([키 대체하기](1)). 그다음 이전 키가 암호화한 것을 다시 암호화하고([다시 암호화하기](2)), 검증하는 쪽이 새 알고리즘을 알게 될 때까지 키 두 개로 서명합니다([이중 서명](3)). 기한은 정책의 이후 버전이며, 앞선 버전이 보고하던 것을 거부합니다([샘플](4))."
 
 #: docs/agility.md
 msgid "The library starts nothing by itself in steps 9 to 11: the program calls each, when it decides ([what it is not](1))."
@@ -4695,7 +4695,7 @@ msgstr "명령줄 [`kmipkit`](1)(1.1.0부터)은 프로그램을 작성하지 �
 
 #: docs/agility.md
 msgid "Another algorithm: migration"
-msgstr "다른 알고리즘으로: 이전"
+msgstr "다른 알고리즘으로: 마이그레이션"
 
 #: docs/agility.md
 msgid "In [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). Why it is so: [decision 0040](9)."
@@ -4703,7 +4703,7 @@ msgstr "[Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [
 
 #: docs/agility.md
 msgid "This migration stays in one server: a new key takes the place of an old one, and the data is moved to it. Moving the keys themselves to another server, with no new key and no data touched, is [a transfer](1)."
-msgstr "이 이전은 한 서버 안에서 이루어집니다. 새 키가 이전 키의 자리를 이어받고 데이터가 새 키로 옮겨 갑니다. 새 키도 만들지 않고 데이터도 건드리지 않은 채 키 자체를 다른 서버로 옮기는 것은 [서버 간 이전](1)입니다."
+msgstr "이 마이그레이션은 한 서버 안에서 이루어집니다. 새 키가 이전 키의 자리를 이어받고 데이터가 새 키로 옮겨 갑니다. 새 키도 만들지 않고 데이터도 건드리지 않은 채 키 자체를 다른 서버로 옮기는 것은 [서버 간 이전](1)입니다."
 
 #: docs/agility.md
 msgid "Replacing a key"
@@ -4711,7 +4711,7 @@ msgstr "키 대체하기"
 
 #: docs/agility.md
 msgid "A rotation does not change the algorithm of a key, nor its length. When the recipe changes, a migration replaces the key:"
-msgstr "교체는 키의 알고리즘도 길이도 바꾸지 않습니다. 레시피가 바뀌면 이전이 키를 대체합니다:"
+msgstr "교체는 키의 알고리즘도 길이도 바꾸지 않습니다. 레시피가 바뀌면 마이그레이션이 키를 대체합니다:"
 
 #: docs/agility.md
 msgid "It makes a new key by the recipe, with the name of the key and `-migrating`, links it to the old one both ways and activates it."
@@ -4727,7 +4727,7 @@ msgstr "이전 키에서 이름을 떼어 새 키에 줍니다."
 
 #: docs/agility.md
 msgid "**The old key has the data: do not destroy it** while anything is under it. The migration does not touch the data, nor destroys, revokes or deactivates the old key."
-msgstr "⚠ **데이터는 이전 키 아래에 있습니다.** 그 아래에 무언가가 있는 동안에는 **파기하지 마세요**. 이전 작업은 데이터를 건드리지 않으며, 이전 키를 파기하거나 폐기하거나 비활성화하지도 않습니다."
+msgstr "⚠ **데이터는 이전 키 아래에 있습니다.** 그 아래에 무언가가 있는 동안에는 **파기하지 마세요**. 마이그레이션은 데이터를 건드리지 않으며, 이전 키를 파기하거나 폐기하거나 비활성화하지도 않습니다."
 
 #: docs/agility.md
 msgid "If the key is what the recipe says already, nothing is done. Of a pair, both keys are looked at, and both are replaced: each has to lead to the other by its link. An object of another type, or a key whose mark names another recipe in force, is refused."
@@ -4735,11 +4735,11 @@ msgstr "키가 이미 레시피가 말하는 것이면 아무것도 하지 않�
 
 #: docs/agility.md
 msgid "**Look at the problems of the answer**, as after a rotation. Once there is a new key, the migration does not fail: it says here what went wrong. The kinds are the same, and two more, the last ones:"
-msgstr "교체 뒤처럼 **응답의 문제를 살펴보세요.** 새 키가 생긴 뒤에는 이전이 실패하지 않고, 잘못된 것을 여기서 말합니다. 종류는 같으며, 마지막 두 개가 더 있습니다:"
+msgstr "교체 뒤처럼 **응답의 문제를 살펴보세요.** 새 키가 생긴 뒤에는 마이그레이션이 실패하지 않고, 잘못된 것을 여기서 말합니다. 종류는 같으며, 마지막 두 개가 더 있습니다:"
 
 #: docs/agility.md
 msgid "The migration stopped: the text says why, and which key has the name. Migrate again: it goes on with the same key, if the policies still let that name have such a key."
-msgstr "이전이 멈추었습니다. 텍스트가 이유와 어느 키에 이름이 있는지 말합니다. 다시 이전하세요. 정책이 여전히 그 이름에 그런 키를 허용하면 같은 키로 계속합니다."
+msgstr "마이그레이션이 멈추었습니다. 텍스트가 이유와 어느 키에 이름이 있는지 말합니다. 다시 마이그레이션하세요. 정책이 여전히 그 이름에 그런 키를 허용하면 같은 키로 계속합니다."
 
 #: docs/agility.md
 msgid "The server made another key than it was asked for. Nothing uses it."
@@ -4751,7 +4751,7 @@ msgstr "키가 링크되지 않음"
 
 #: docs/agility.md
 msgid "The server did not keep the link, or another program rotated or migrated the key. Ask for the key by name."
-msgstr "서버가 링크를 보관하지 않았거나, 다른 프로그램이 키를 교체하거나 이전했습니다. 이름으로 키를 요청하세요."
+msgstr "서버가 링크를 보관하지 않았거나, 다른 프로그램이 키를 교체하거나 마이그레이션했습니다. 이름으로 키를 요청하세요."
 
 #: docs/agility.md
 msgid "The replaced key has other names"
@@ -4767,7 +4767,7 @@ msgstr "알아 둘 것:"
 
 #: docs/agility.md
 msgid "**For a moment no key has the name**: KMIP moves a name in two requests. A program that asks by name then gets the error that there is none, and tries again. One that keeps identifiers does not notice. If the program stops just there, or an asynchronous call is dropped there (a timeout), no key has the name **until somebody migrates again**."
-msgstr "**잠시 동안 어느 키에도 이름이 없습니다.** KMIP는 요청 두 개로 이름을 옮깁니다. 그때 이름으로 요청하는 프로그램은 없다는 오류를 받고 다시 시도합니다. 식별자를 보관하는 프로그램은 알아차리지 못합니다. 바로 거기서 프로그램이 멈추거나 비동기 호출이 드롭되면(타임아웃), **누군가 다시 이전할 때까지** 어느 키에도 이름이 없습니다."
+msgstr "**잠시 동안 어느 키에도 이름이 없습니다.** KMIP는 요청 두 개로 이름을 옮깁니다. 그때 이름으로 요청하는 프로그램은 없다는 오류를 받고 다시 시도합니다. 식별자를 보관하는 프로그램은 알아차리지 못합니다. 바로 거기서 프로그램이 멈추거나 비동기 호출이 드롭되면(타임아웃), **누군가 다시 마이그레이션할 때까지** 어느 키에도 이름이 없습니다."
 
 #: docs/agility.md
 msgid "**Who has the name is read each time**, whatever the server answered. If the new key did not get it, the old one gets it back."
@@ -4779,7 +4779,7 @@ msgstr "**다시 호출해도 안전합니다.** 대체하는 키임이 증명�
 
 #: docs/agility.md
 msgid "**Unfinished has the keys apart**: the one with the name, the old one and the new one. **The old one has the data: never destroy it.** If the recipe changed, put the one of the new key back and migrate again. If not, and no other program is at it, look at whether something was encrypted or signed with the new key. If nothing was, take it away, with the links to it; if no key has the name, give it back to the old one; and migrate again."
-msgstr "***Unfinished*에는 키가 따로 있습니다**: 이름이 있는 키, 이전 키, 새 키. **데이터는 이전 키 아래에 있습니다. 절대 파기하지 마세요.** 레시피가 바뀌었으면 새 키의 것으로 되돌리고 다시 이전하세요. 바뀌지 않았고 다른 프로그램이 작업 중도 아니면, 새 키로 암호화하거나 서명한 것이 있는지 보세요. 없으면 새 키를 그 링크와 함께 없애고, 어느 키에도 이름이 없으면 이전 키에 이름을 돌려준 다음, 다시 이전하세요."
+msgstr "***Unfinished*에는 키가 따로 있습니다**: 이름이 있는 키, 이전 키, 새 키. **데이터는 이전 키 아래에 있습니다. 절대 파기하지 마세요.** 레시피가 바뀌었으면 새 키의 것으로 되돌리고 다시 마이그레이션하세요. 바뀌지 않았고 다른 프로그램이 작업 중도 아니면, 새 키로 암호화하거나 서명한 것이 있는지 보세요. 없으면 새 키를 그 링크와 함께 없애고, 어느 키에도 이름이 없으면 이전 키에 이름을 돌려준 다음, 다시 마이그레이션하세요."
 
 #: docs/agility.md
 msgid "**A rule on the names.** The new key is asked for as `<name>-migrating`, so a policy that allows only some exact names refuses it before it is made. Allow `<name>*`. The rules are asked about the final name too, so one that warns may be reported twice, once for each name."
@@ -4787,7 +4787,7 @@ msgstr "**이름에 대한 규칙.** 새 키는 `<name>-migrating`으로 요청�
 
 #: docs/agility.md
 msgid "**A server that does not delete a name.** If *Delete Attribute* does not take the name from the old key, *Modify Attribute* changes it to `<name>-replaced-<identifier>`. Utimaco ESKM 8.54.9 needs it, by [what was measured on it](1). The migration was run on it on 2026-12-16, in KMIP 2.0, 2.1 and 3.0."
-msgstr "**이름을 삭제하지 않는 서버.** *Delete Attribute*가 이전 키에서 이름을 없애지 않으면, *Modify Attribute*가 이름을 `<name>-replaced-<identifier>`로 바꿉니다. [측정한 것](1)에 따르면 Utimaco ESKM 8.54.9에 필요합니다. 2026-12-16에 이 서버에서 KMIP 2.0, 2.1, 3.0으로 이전을 실행했습니다."
+msgstr "**이름을 삭제하지 않는 서버.** *Delete Attribute*가 이전 키에서 이름을 없애지 않으면, *Modify Attribute*가 이름을 `<name>-replaced-<identifier>`로 바꿉니다. [측정한 것](1)에 따르면 Utimaco ESKM 8.54.9에 필요합니다. 2026-12-16에 이 서버에서 KMIP 2.0, 2.1, 3.0으로 마이그레이션을 실행했습니다."
 
 #: docs/agility.md
 msgid "**The old key is left *Active***, without the name. What it encrypted needs it. Nothing is destroyed, revoked or deactivated."
@@ -4795,7 +4795,7 @@ msgstr "이름이 없는 **이전 키는 *Active*인 채로 둡니다.** 이 키
 
 #: docs/agility.md
 msgid "**Migrate from one place**, as with a rotation. Two programs at once do not lose the key, but one of them is told to stop, or both: then the old key is still in use, and the next call says which keys there are."
-msgstr "교체와 마찬가지로 **한곳에서 이전하세요.** 두 프로그램이 동시에 해도 키를 잃지 않지만, 하나나 둘 다 멈추라는 말을 듣습니다. 그때는 여전히 이전 키가 사용 중이며, 다음 호출이 어떤 키들이 있는지 말합니다."
+msgstr "교체와 마찬가지로 **한곳에서 마이그레이션하세요.** 두 프로그램이 동시에 해도 키를 잃지 않지만, 하나나 둘 다 멈추라는 말을 듣습니다. 그때는 여전히 이전 키가 사용 중이며, 다음 호출이 어떤 키들이 있는지 말합니다."
 
 #: docs/agility.md
 msgid "Re-encrypting what the old key encrypted"
@@ -4847,7 +4847,7 @@ msgstr "이미 사용 중인 키 아래에 있는 데이터는, 요청한 매개
 
 #: docs/agility.md
 msgid "Two signatures"
-msgstr "서명 두 개"
+msgstr "이중 서명"
 
 #: docs/agility.md
 msgid "While some verifiers do not know a new algorithm yet, a program signs with two keys, of two recipes, and keeps both signatures, each with the identifier of its public key."
@@ -4963,7 +4963,7 @@ msgstr "가드가 정책을 강제하면 **서명하기와 다시 암호화하�
 
 #: docs/agility.md
 msgid "A rule limited to some names is about a key that has one. A migrated key has none, so if the rule would refuse it with a name, the answer is \"unknown\"."
-msgstr "몇몇 이름으로 제한한 규칙은 이름이 있는 키에 관한 것입니다. 이전된 키에는 이름이 없으므로, 이름이 있다면 규칙이 거부할 경우 답은 \"알 수 없음\"입니다."
+msgstr "몇몇 이름으로 제한한 규칙은 이름이 있는 키에 관한 것입니다. 마이그레이션된 키에는 이름이 없으므로, 이름이 있다면 규칙이 거부할 경우 답은 \"알 수 없음\"입니다."
 
 #: docs/agility.md
 msgid "A recipe in KMIP 2.0 and 2.1 cannot name ML-DSA, the post-quantum signature: it is of 3.0. Until then, two signatures can be RSA and Ed25519."
@@ -5199,7 +5199,7 @@ msgstr "방법은 [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), 
 
 #: docs/agility.md
 msgid "Policies, recipes, rules, the guard, the store, signed policies, the central server, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: crate `kmipkit-agility`"
-msgstr "정책, 레시피, 규칙, 가드, 저장소, 서명된 정책, 중앙 서버, KMS가 키를 만들 수 있는지, 이름으로 찾는 키, 교체와 인벤토리, 이전, 다시 암호화하기, 서명 두 개: 크레이트 `kmipkit-agility`"
+msgstr "정책, 레시피, 규칙, 가드, 저장소, 서명된 정책, 중앙 서버, KMS가 키를 만들 수 있는지, 이름으로 찾는 키, 교체와 인벤토리, 마이그레이션, 다시 암호화, 이중 서명: 크레이트 `kmipkit-agility`"
 
 #: docs/agility.md
 msgid "[Crypto-agility in Rust](1)"
@@ -5207,7 +5207,7 @@ msgstr "[Rust의 암호 민첩성](1)"
 
 #: docs/agility.md
 msgid "Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: library `kmipkit_agility_c`, next to the core's"
-msgstr "정책, 서명, 가드, 레시피로 만드는 키, 저장소, 중앙 서버와 그 명령, KMS가 키를 만들 수 있는지, 이름으로 찾는 키, 교체와 인벤토리, 이전, 다시 암호화하기, 서명 두 개: 코어의 것 옆에 있는 라이브러리 `kmipkit_agility_c`"
+msgstr "정책, 서명, 가드, 레시피로 만드는 키, 저장소, 중앙 서버와 그 명령, KMS가 키를 만들 수 있는지, 이름으로 찾는 키, 교체와 인벤토리, 마이그레이션, 다시 암호화, 이중 서명: 코어의 것 옆에 있는 라이브러리 `kmipkit_agility_c`"
 
 #: docs/agility.md
 msgid "[Crypto-agility in C](1)"
@@ -5215,7 +5215,7 @@ msgstr "[C의 암호 민첩성](1)"
 
 #: docs/agility.md
 msgid "Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: package `io.github.kmipkit:kmipkit-agility`, on the C library"
-msgstr "정책, 서명, 가드, 레시피로 만드는 키, 저장소, 중앙 서버와 그 명령, KMS가 키를 만들 수 있는지, 이름으로 찾는 키, 교체와 인벤토리, 이전, 다시 암호화하기, 서명 두 개: C 라이브러리 위의 패키지 `io.github.kmipkit:kmipkit-agility`"
+msgstr "정책, 서명, 가드, 레시피로 만드는 키, 저장소, 중앙 서버와 그 명령, KMS가 키를 만들 수 있는지, 이름으로 찾는 키, 교체와 인벤토리, 마이그레이션, 다시 암호화, 이중 서명: C 라이브러리 위의 패키지 `io.github.kmipkit:kmipkit-agility`"
 
 #: docs/agility.md
 msgid "[Crypto-agility in Java](1)"
@@ -5223,7 +5223,7 @@ msgstr "[Java의 암호 민첩성](1)"
 
 #: docs/agility.md
 msgid "Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: NuGet package `KmipKit.Agility`, on the C library"
-msgstr "정책, 서명, 가드, 레시피로 만드는 키, 저장소, 중앙 서버와 그 명령, KMS가 키를 만들 수 있는지, 이름으로 찾는 키, 교체와 인벤토리, 이전, 다시 암호화하기, 서명 두 개: C 라이브러리 위의 NuGet 패키지 `KmipKit.Agility`"
+msgstr "정책, 서명, 가드, 레시피로 만드는 키, 저장소, 중앙 서버와 그 명령, KMS가 키를 만들 수 있는지, 이름으로 찾는 키, 교체와 인벤토리, 마이그레이션, 다시 암호화, 이중 서명: C 라이브러리 위의 NuGet 패키지 `KmipKit.Agility`"
 
 #: docs/agility.md
 msgid "[Crypto-agility in C#](1)"
@@ -5231,7 +5231,7 @@ msgstr "[C#의 암호 민첩성](1)"
 
 #: docs/agility.md
 msgid "Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: package `kmipkit-agility-cpp` (`kmipkit::agility_cpp`), on the C library"
-msgstr "정책, 서명, 가드, 레시피로 만드는 키, 저장소, 중앙 서버와 그 명령, KMS가 키를 만들 수 있는지, 이름으로 찾는 키, 교체와 인벤토리, 이전, 다시 암호화하기, 서명 두 개: C 라이브러리 위의 패키지 `kmipkit-agility-cpp`(`kmipkit::agility_cpp`)"
+msgstr "정책, 서명, 가드, 레시피로 만드는 키, 저장소, 중앙 서버와 그 명령, KMS가 키를 만들 수 있는지, 이름으로 찾는 키, 교체와 인벤토리, 마이그레이션, 다시 암호화, 이중 서명: C 라이브러리 위의 패키지 `kmipkit-agility-cpp`(`kmipkit::agility_cpp`)"
 
 #: docs/agility.md
 msgid "[Crypto-agility in C++](1)"
@@ -5239,7 +5239,7 @@ msgstr "[C++의 암호 민첩성](1)"
 
 #: docs/agility.md
 msgid "Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: package `kmipkit-agility` (module `kmipkit_agility`), on the C library"
-msgstr "정책, 서명, 가드, 레시피로 만드는 키, 저장소, 중앙 서버와 그 명령, KMS가 키를 만들 수 있는지, 이름으로 찾는 키, 교체와 인벤토리, 이전, 다시 암호화하기, 서명 두 개: C 라이브러리 위의 패키지 `kmipkit-agility`(모듈 `kmipkit_agility`)"
+msgstr "정책, 서명, 가드, 레시피로 만드는 키, 저장소, 중앙 서버와 그 명령, KMS가 키를 만들 수 있는지, 이름으로 찾는 키, 교체와 인벤토리, 마이그레이션, 다시 암호화, 이중 서명: C 라이브러리 위의 패키지 `kmipkit-agility`(모듈 `kmipkit_agility`)"
 
 #: docs/agility.md
 msgid "[Crypto-agility in Python](1)"
@@ -5247,7 +5247,7 @@ msgstr "[Python의 암호 민첩성](1)"
 
 #: docs/agility.md
 msgid "Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: module `github.com/garaguv/KMIPKit/bindings/go-agility`, on the C library"
-msgstr "정책, 서명, 가드, 레시피로 만드는 키, 저장소, 중앙 서버와 그 명령, KMS가 키를 만들 수 있는지, 이름으로 찾는 키, 교체와 인벤토리, 이전, 다시 암호화하기, 서명 두 개: C 라이브러리 위의 모듈 `github.com/garaguv/KMIPKit/bindings/go-agility`"
+msgstr "정책, 서명, 가드, 레시피로 만드는 키, 저장소, 중앙 서버와 그 명령, KMS가 키를 만들 수 있는지, 이름으로 찾는 키, 교체와 인벤토리, 마이그레이션, 다시 암호화, 이중 서명: C 라이브러리 위의 모듈 `github.com/garaguv/KMIPKit/bindings/go-agility`"
 
 #: docs/agility.md
 msgid "[Crypto-agility in Go](1)"
@@ -5319,11 +5319,11 @@ msgstr "이름으로 찾는 키, 교체, 인벤토리"
 
 #: docs/agility.md
 msgid "Migration, re-encryption, two signatures"
-msgstr "이전, 다시 암호화하기, 서명 두 개"
+msgstr "마이그레이션, 다시 암호화, 이중 서명"
 
 #: docs/agility.md
 msgid "The certificates that expire, and their renewal"
-msgstr "만료되는 인증서와 그 갱신"
+msgstr "만료되는 인증서와 갱신"
 
 #: docs/agility.md
 msgid "What is in the KMS, as a CBOM and without policies"
@@ -5347,7 +5347,7 @@ msgstr "**달력을 읽지 않습니다.** 날짜가 있는 규칙은 없으며,
 
 #: docs/agility.md
 msgid "**It rotates and migrates nothing by itself.** It starts no thread for it: the program calls `rotate_if_due` and `migrate`, from one place."
-msgstr "**스스로 교체하거나 이전하지 않습니다.** 이를 위해 스레드를 시작하지 않습니다. 프로그램이 한곳에서 `rotate_if_due`와 `migrate`를 호출합니다."
+msgstr "**스스로 교체하거나 마이그레이션하지 않습니다.** 이를 위해 스레드를 시작하지 않습니다. 프로그램이 한곳에서 `rotate_if_due`와 `migrate`를 호출합니다."
 
 #: docs/agility.md
 msgid "**It destroys, revokes and deactivates no key.** Old keys are left as the server leaves them; what they encrypted needs them."
@@ -5359,7 +5359,7 @@ msgstr "**프로그램의 데이터가 어디 있는지 모릅니다.** 다시 �
 
 #: docs/agility.md
 msgid "**It does not see the key a request uses.** Only two signatures and re-encrypting read the key and apply the rules to it."
-msgstr "**요청이 사용하는 키를 보지 않습니다.** 서명 두 개와 다시 암호화하기만 키를 읽고 규칙을 적용합니다."
+msgstr "**요청이 사용하는 키를 보지 않습니다.** 이중 서명과 다시 암호화하기만 키를 읽고 규칙을 적용합니다."
 
 #: docs/agility.md
 msgid "**It does not stop another program**, nor a request sent without the guard's hook, nor whoever uses the KMS directly."
@@ -5643,11 +5643,11 @@ msgstr "필드가 요청의 KMIP 버전에 있습니다. *Object Group*은 KMIP 
 
 #: docs/agility/policy-format.md
 msgid "**What a request does not show, a rule cannot see.** *Encrypt* names a key, not its algorithm or its type: a rule with `object_types`, or on *Cryptographic Algorithm*, does not apply to an *Encrypt* that does not write them, and a rule with `names` does not apply to a request with no *Name*. Rules about the object a request uses, at the cost of reading its attributes, are not in this version of the layer. Only [two signatures and re-encrypting](1) read the key anyway, and apply the rules to it too."
-msgstr "**요청에 나타나지 않는 것은 규칙이 볼 수 없습니다.** *Encrypt*는 키를 지정하며 그 알고리즘이나 타입은 지정하지 않습니다. `object_types`가 있거나 *Cryptographic Algorithm*에 대한 규칙은 이를 쓰지 않은 *Encrypt*에 적용되지 않고, `names`가 있는 규칙은 *Name*이 없는 요청에 적용되지 않습니다. 속성을 읽는 비용을 들여 요청이 사용하는 객체에 규칙을 적용하는 것은 이 계층의 이 버전에 없습니다. [서명 두 개와 다시 암호화하기](1)만 어차피 키를 읽으므로 키에도 규칙을 적용합니다."
+msgstr "**요청에 나타나지 않는 것은 규칙이 볼 수 없습니다.** *Encrypt*는 키를 지정하며 그 알고리즘이나 타입은 지정하지 않습니다. `object_types`가 있거나 *Cryptographic Algorithm*에 대한 규칙은 이를 쓰지 않은 *Encrypt*에 적용되지 않고, `names`가 있는 규칙은 *Name*이 없는 요청에 적용되지 않습니다. 속성을 읽는 비용을 들여 요청이 사용하는 객체에 규칙을 적용하는 것은 이 계층의 이 버전에 없습니다. [이중 서명과 다시 암호화하기](1)만 어차피 키를 읽으므로 키에도 규칙을 적용합니다."
 
 #: docs/agility/policy-format.md
 msgid "A [migration](1) makes the new key with the name `<name>-migrating`, and may leave the old one with `<name>-replaced-<identifier>`. A rule on *Name* that allows only exact names refuses them: allow `<name>*`."
-msgstr "[이전](1)은 `<name>-migrating`이라는 이름으로 새 키를 만들며, 이전 키를 `<name>-replaced-<identifier>`로 남길 수 있습니다. 정확한 이름만 허용하는 *Name*에 대한 규칙은 이들을 거부합니다. `<name>*`을 허용하세요."
+msgstr "[마이그레이션](1)은 `<name>-migrating`이라는 이름으로 새 키를 만들며, 이전 키를 `<name>-replaced-<identifier>`로 남길 수 있습니다. 정확한 이름만 허용하는 *Name*에 대한 규칙은 이들을 거부합니다. `<name>*`을 허용하세요."
 
 #: docs/agility/policy-format.md
 msgid "The effects"
@@ -5947,11 +5947,11 @@ msgstr "*Cryptographic Parameters* 안의 필드. `warn`. 길이가 아닌 숫�
 
 #: docs/agility/samples.md
 msgid "A migration with a calendar: AES-128 replaced by AES-256"
-msgstr "일정이 있는 이전: AES-128을 AES-256으로 대체"
+msgstr "일정이 있는 마이그레이션: AES-128을 AES-256으로 대체"
 
 #: docs/agility/samples.md
 msgid "`serial`; `rotate_every` in days and in hours; `warn` with a date in its `reason`; the names a migration needs"
-msgstr "`serial`. 일과 시간으로 쓴 `rotate_every`. `reason`에 날짜가 있는 `warn`. 이전에 필요한 이름"
+msgstr "`serial`. 일과 시간으로 쓴 `rotate_every`. `reason`에 날짜가 있는 `warn`. 마이그레이션에 필요한 이름"
 
 #: docs/agility/samples.md
 msgid "Warn first, enforce later, then retire: three versions of one policy ([1](1), [2](2), [3](3))"
@@ -6827,7 +6827,7 @@ msgstr "**오래된 3DES 키**: 복호화만 하려고 등록하려면 `symmetri
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 is written for US federal agencies; anybody else may follow it, and nobody else has to."
-msgstr "SP 800-57은 미국 연방 기관을 위해 작성되었습니다. 다른 누구나 따를 수 있지만, 따라야 하는 것은 아닙니다."
+msgstr "SP 800-57은 미국 연방 기관을 위해 작성되었습니다. 다른 누구나 따를 수 있지만, 따를 의무는 없습니다."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "How keys are generated, and the strength of the random bit generator; storage, backup, archive and destruction; validated modules (FIPS 140); how much data a key has protected; the age of keys not made by a recipe; people, roles, audit and recovery from a compromise. Parts 2 and 3 of SP 800-57 are not in it."
@@ -7335,7 +7335,7 @@ msgstr "운영과 분리된 생성과 보관을 포함한 키의 수명 주기(o
 
 #: docs/agility/central-server.md
 msgid "The central server of policies"
-msgstr "정책의 중앙 서버"
+msgstr "중앙 정책 서버"
 
 #: docs/agility/central-server.md
 msgid "A small server that holds the policies of many programs and pushes each new version to them as soon as it is written, over standard KMIP ([decision 0036](1), point 5, as [decision 0037](2) amends it). Each program is given the policies its line of [`clients.yaml`](3) says, by the Common Name of its certificate, and applies them all. Each program answers whether it put each version in force, and the server keeps the answer. It is optional: a program can read its policies from a folder, or from its KMS, without it ([the store](4))."
@@ -7823,7 +7823,7 @@ msgstr "일부러 작게 만들었습니다: 수신하는 프로그램마다 스
 
 #: docs/agility/clients-format.md
 msgid "Who is given which policy: `clients.yaml`"
-msgstr "누구에게 어떤 정책을 주는지: `clients.yaml`"
+msgstr "누구에게 어떤 정책을 주는가: `clients.yaml`"
 
 #: docs/agility/clients-format.md
 msgid "The [central server](1) gives each program the policies one line of `clients.yaml` names, and nothing else ([decision 0037](2)). A program is the **Common Name** (CN) of the certificate it connects with: not something it says of itself, so a program cannot choose its own policies. Whoever signs the certificates says who is who."
@@ -7943,7 +7943,7 @@ msgstr "대신 저장소가 폴더나 KMIP 서버에서 정책을 최신으로 �
 
 #: crates/kmipkit-agility/README.md
 msgid "A central server of policies, `kmipkit-agility-server` (or `CentralServer` in a program), pushes each new version to every program that listens to it (`Source::central`) over standard KMIP, and keeps what each answered. Its command `check` (`Policy::check` in a program) says, before a policy is published, whether each KMS can make the keys it asks for."
-msgstr "정책의 중앙 서버인 `kmipkit-agility-server`(또는 프로그램 안의 `CentralServer`)는 표준 KMIP로, 수신하는 모든 프로그램(`Source::central`)에 새 버전마다 보내고, 각각 응답한 것을 보관합니다. `check` 명령(프로그램에서는 `Policy::check`)은 정책을 게시하기 전에, KMS마다 정책이 요구하는 키를 만들 수 있는지 말합니다."
+msgstr "중앙 정책 서버인 `kmipkit-agility-server`(또는 프로그램 안의 `CentralServer`)는 표준 KMIP로, 수신하는 모든 프로그램(`Source::central`)에 새 버전마다 보내고, 각각 응답한 것을 보관합니다. `check` 명령(프로그램에서는 `Policy::check`)은 정책을 게시하기 전에, KMS마다 정책이 요구하는 키를 만들 수 있는지 말합니다."
 
 #: crates/kmipkit-agility/README.md
 msgid "`Guard::key` finds the key in use by its name, `Guard::rotate` and `rotate_if_due` (`rotate_every: 90 days` in the recipe) give it new material, and `Guard::inventory` says which keys are no longer as the policy says."
@@ -7971,7 +7971,7 @@ msgstr "출발점으로 쓰는 [보안 표준을 위한 정책](1): PCI DSS, NIS
 
 #: crates/kmipkit-agility/README.md
 msgid "[The central server of policies](1): how to run it, and what it does."
-msgstr "[정책의 중앙 서버](1): 실행하는 방법과 하는 일."
+msgstr "[중앙 정책 서버](1): 실행하는 방법과 하는 일."
 
 #: crates/kmipkit-agility/README.md
 msgid "[Crypto-agility in Rust](1): the API, and the examples `policy`, `policy_rollout`, `policy_tag`, `policy_async`, `policy_store`, `policy_from_kmip`, `policy_signed`, `policy_central`, `policy_targeting`, `policy_deprecate`, `policy_check`, `policy_rotate`, `policy_migrate`, `certificate_expiry` and `kms_cbom`."
@@ -7987,7 +7987,7 @@ msgstr "kmipkit-agility-ffi"
 
 #: crates/kmipkit-agility-ffi/README.md
 msgid "The C library of [crypto-agility](1): policies kept outside the program, applied to every request a client sends, and keys made as their recipes say, found by name, rotated and migrated, behind the header [`include/kmipkit_agility.h`](2)."
-msgstr "[암호 민첩성](1)의 C 라이브러리: 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책과, 레시피대로 만들고 이름으로 찾고 교체하고 이전하는 키. 헤더는 [`include/kmipkit_agility.h`](2)입니다."
+msgstr "[암호 민첩성](1)의 C 라이브러리: 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책과, 레시피대로 만들고 이름으로 찾고 교체하고 마이그레이션하는 키. 헤더는 [`include/kmipkit_agility.h`](2)입니다."
 
 #: crates/kmipkit-agility-ffi/README.md
 msgid "It is a library of its own, `kmipkit_agility_c`, next to the core's `kmipkit_c` ([`crates/kmipkit-ffi`](1)); a program links both. What passes between them is TTLV and values of C, never a type of either."
@@ -8007,7 +8007,7 @@ msgstr "Java용 kmipkit-agility"
 
 #: bindings/java-agility/README.md
 msgid "[Crypto-agility](1) in Java: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). Maven coordinates `io.github.kmipkit:kmipkit-agility`, package `io.github.kmipkit.agility`."
-msgstr "Java의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 이전하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책. Maven 좌표는 `io.github.kmipkit:kmipkit-agility`, 패키지는 `io.github.kmipkit.agility`입니다."
+msgstr "Java의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 마이그레이션하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책. Maven 좌표는 `io.github.kmipkit:kmipkit-agility`, 패키지는 `io.github.kmipkit.agility`입니다."
 
 #: bindings/java-agility/README.md
 msgid "It is a package of its own, next to the core's jar ([`bindings/java`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as the core's jar runs on `kmipkit_c`. From 1.1.0 on each jar carries its library for the five platforms of a release (up to 1.0.0 both came as archives of the releases of the two C libraries); the jar is on Maven Central ([how to use it](3))."
@@ -8023,7 +8023,7 @@ msgstr "C#용 KmipKit.Agility"
 
 #: bindings/csharp-agility/README.md
 msgid "[Crypto-agility](1) in C#: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The NuGet package, the assembly and the namespace are `KmipKit.Agility`."
-msgstr "C#의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 이전하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책. NuGet 패키지, 어셈블리, 네임스페이스는 `KmipKit.Agility`입니다."
+msgstr "C#의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 마이그레이션하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책. NuGet 패키지, 어셈블리, 네임스페이스는 `KmipKit.Agility`입니다."
 
 #: bindings/csharp-agility/README.md
 msgid "It is a package of its own, next to the core's ([`KmipKit`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as `KmipKit` runs on `kmipkit_c`; the environment variable `KMIPKIT_AGILITY_LIBRARY` names its file. From 1.1.0 on each package carries its library for the five platforms of a release; up to 1.0.0 both came as archives, one per platform, of the releases of the two C libraries."
@@ -8039,7 +8039,7 @@ msgstr "C++용 kmipkit-agility"
 
 #: bindings/cpp-agility/README.md
 msgid "[Crypto-agility](1) in C++: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). CMake package and pkg-config name `kmipkit-agility-cpp`, target `kmipkit::agility_cpp`, namespace `kmipkit::agility`."
-msgstr "C++의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 이전하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책. CMake 패키지와 pkg-config의 이름은 `kmipkit-agility-cpp`, 타깃은 `kmipkit::agility_cpp`, 네임스페이스는 `kmipkit::agility`입니다."
+msgstr "C++의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 마이그레이션하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책. CMake 패키지와 pkg-config의 이름은 `kmipkit-agility-cpp`, 타깃은 `kmipkit::agility_cpp`, 네임스페이스는 `kmipkit::agility`입니다."
 
 #: bindings/cpp-agility/README.md
 msgid "It is a package of its own, next to the core's binding ([`bindings/cpp`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as the core's binding runs on `kmipkit_c`. From 1.1.0 on CMake fetches its release archive with `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON` when it is not installed, and in a clone the core's too ([how](3))."
@@ -8059,7 +8059,7 @@ msgstr "Python용 kmipkit-agility"
 
 #: bindings/python-agility/README.md
 msgid "[Crypto-agility](1) in Python: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The distribution `kmipkit-agility`, the module `kmipkit_agility`."
-msgstr "Python의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 이전하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책. 배포판은 `kmipkit-agility`, 모듈은 `kmipkit_agility`입니다."
+msgstr "Python의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 마이그레이션하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책. 배포판은 `kmipkit-agility`, 모듈은 `kmipkit_agility`입니다."
 
 #: bindings/python-agility/README.md
 msgid "It is a package of its own, next to the core's ([`kmipkit`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), through `ctypes`, as `kmipkit` runs on `kmipkit_c`. The wheels, for Linux, macOS and Windows, carry it:"
@@ -8083,7 +8083,7 @@ msgstr "Go용 kmipkit-agility"
 
 #: bindings/go-agility/README.md
 msgid "[Crypto-agility](1) in Go: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The module `github.com/garaguv/KMIPKit/bindings/go-agility`, package `agility`."
-msgstr "Go의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 이전하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책. 모듈은 `github.com/garaguv/KMIPKit/bindings/go-agility`, 패키지는 `agility`입니다."
+msgstr "Go의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 마이그레이션하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책. 모듈은 `github.com/garaguv/KMIPKit/bindings/go-agility`, 패키지는 `agility`입니다."
 
 #: bindings/go-agility/README.md
 msgid "It is a module of its own, next to the core's ([`bindings/go`](1)), which a program that does not use crypto-agility neither builds nor links. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), through cgo, as the core runs on `kmipkit_c`. Both come as archives, one per platform, in the releases of GitHub, which, from 1.1.0 on, `go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility` fetches."
@@ -8099,7 +8099,7 @@ msgstr "Node.js용 kmipkit-agility"
 
 #: bindings/node-agility/README.md
 msgid "[Crypto-agility](1) in Node.js and TypeScript: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2)."
-msgstr "Node.js와 TypeScript의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 이전하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책."
+msgstr "Node.js와 TypeScript의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 마이그레이션하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책."
 
 #: bindings/node-agility/README.md
 msgid "It is a package of its own, next to the core's ([`kmipkit`](1)), which a program that does not use crypto-agility does not need:"

@@ -3343,7 +3343,7 @@ msgstr "대칭 키와 RSA 키 쌍에서 동작합니다. 이전 키는 *Offset*�
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the migration, the re-encryption and the two signatures of `kmipkit-agility` (example `policy_migrate`)"
-msgstr "Cosmian KMS 5.30.0, `kmipkit-agility`의 이전, 다시 암호화하기, 서명 두 개(예제 `policy_migrate`)"
+msgstr "Cosmian KMS 5.30.0, `kmipkit-agility`의 마이그레이션, 다시 암호화, 이중 서명(예제 `policy_migrate`)"
 
 #: docs/interop.md
 msgid "Works: AES-128 to AES-256, the links written by the client, the name moved with *Delete Attribute* and *Modify Attribute*, and signatures of RSA and Ed25519. The data is re-encrypted only through the client (D27). An object whose only name was deleted says a *Name* with nothing in it, which is taken for none; two keys may have the same name."
@@ -3355,7 +3355,7 @@ msgstr "Cosmian KMS 5.30.0, 일곱 언어로 한 전체 검증. 언어마다의 
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1834 the standard way), the same in the seven languages. Keys by recipe, rules, the mark, the inventory, rotation, migration and two signatures work; re-encrypting inside the server does not (D27), and through the program it does."
-msgstr "검사 3714개 중 2635개가 통과하며(표준 방식 1834개), 일곱 언어에서 같습니다. 레시피로 만드는 키, 규칙, 표시, 인벤토리, 교체, 이전, 서명 두 개가 동작합니다. 서버 안에서 하는 다시 암호화하기는 동작하지 않고(D27) 프로그램을 통해서는 동작합니다."
+msgstr "검사 3714개 중 2635개가 통과하며(표준 방식 1834개), 일곱 언어에서 같습니다. 레시피로 만드는 키, 규칙, 표시, 인벤토리, 교체, 마이그레이션, 서명 두 개가 동작합니다. 서버 안에서 하는 다시 암호화하기는 동작하지 않고(D27) 프로그램을 통해서는 동작합니다."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with stricter checks"
@@ -5127,7 +5127,7 @@ msgstr "암호 민첩성 패키지"
 
 #: verifications/README.md
 msgid "The suite `agility` uses the package of crypto-agility of each language ([agility.md](1)), with policies of its own or those of `--policy`: keys made by recipe, requests that a rule refuses or fills in, the inventory, a policy that changes while the program runs, rotation, migration and two signatures. It also starts a central server of policies, in this machine, and asks it as a program does. What the server does by itself when a key changes is in `kmip:rotation`."
-msgstr "`agility` 테스트 모음은 자체 정책이나 `--policy`의 정책으로 언어마다의 암호 민첩성 패키지([agility.md](1))를 사용합니다: 레시피로 만드는 키, 규칙이 거부하거나 채워 넣는 요청, 인벤토리, 프로그램이 실행되는 동안 바뀌는 정책, 교체, 이전, 서명 두 개. 이 컴퓨터에서 정책의 중앙 서버도 시작하고 프로그램처럼 요청합니다. 키가 바뀔 때 서버가 스스로 하는 일은 `kmip:rotation`에 있습니다."
+msgstr "`agility` 테스트 모음은 자체 정책이나 `--policy`의 정책으로 언어마다의 암호 민첩성 패키지([agility.md](1))를 사용합니다: 레시피로 만드는 키, 규칙이 거부하거나 채워 넣는 요청, 인벤토리, 프로그램이 실행되는 동안 바뀌는 정책, 교체, 마이그레이션, 서명 두 개. 이 컴퓨터에서 중앙 정책 서버도 시작하고 프로그램처럼 요청합니다. 키가 바뀔 때 서버가 스스로 하는 일은 `kmip:rotation`에 있습니다."
 
 #: verifications/README.md
 msgid "One that does not pass says what a program with policies cannot do on that server: *server refuses* if a request was refused, and *wrong result* for what the package says by itself. *Policy: whether the server can make its keys* compares what the package says before making a key with what happens."
@@ -5971,7 +5971,7 @@ msgstr "암호 민첩성: Re-key와 Name이 가는 곳, 사용 중인 키 찾기
 
 #: verifications/c/README.md
 msgid "The package of crypto-agility, `kmipkit_agility.h`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1))"
-msgstr "서버를 상대로 한 암호 민첩성 패키지 `kmipkit_agility.h`: 레시피로 만드는 키, 규칙이 거부하고 채워 넣고 보고하는 것, 표시, 인벤토리, 폴더에서 온 새 버전, 교체, 이전, 다시 암호화하기, 서명 두 개([이 행들이 무엇인지](1))"
+msgstr "서버를 상대로 한 암호 민첩성 패키지 `kmipkit_agility.h`: 레시피로 만드는 키, 규칙이 거부하고 채워 넣고 보고하는 것, 표시, 인벤토리, 폴더에서 온 새 버전, 교체, 마이그레이션, 다시 암호화, 이중 서명([이 행들이 무엇인지](1))"
 
 #: verifications/c/README.md
 msgid "Where the policies of the package are kept: in the KMS, in a folder and signed, and in a central server that the program starts on this machine"
@@ -6075,7 +6075,7 @@ msgstr "시간이 지나며 키와 알고리즘을 바꾸기 위해 서버에 �
 
 #: verifications/java/README.md
 msgid "The package of crypto-agility, `bindings/java-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures and certificates ([what these rows are](1))"
-msgstr "서버를 상대로 한 암호 민첩성 패키지 `bindings/java-agility`: 레시피로 만드는 키, 규칙이 거부하고 채워 넣고 보고하는 것, 표시, 인벤토리, 폴더에서 온 새 버전, 교체, 이전, 다시 암호화하기, 서명 두 개, 인증서([이 행들이 무엇인지](1))"
+msgstr "서버를 상대로 한 암호 민첩성 패키지 `bindings/java-agility`: 레시피로 만드는 키, 규칙이 거부하고 채워 넣고 보고하는 것, 표시, 인벤토리, 폴더에서 온 새 버전, 교체, 마이그레이션, 다시 암호화, 이중 서명, 인증서([이 행들이 무엇인지](1))"
 
 #: verifications/java/README.md
 msgid "Where policies are kept: in the KMS, signed in a folder, and in a central server that this program starts on its own machine"
@@ -6171,7 +6171,7 @@ msgstr "배치, Asynchronous Indicator, Maximum Response Size, Client Correlatio
 
 #: verifications/csharp/README.md
 msgid "The package of crypto-agility, `bindings/csharp-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures, the certificates that end soon and one issued again ([what these rows are](1))"
-msgstr "서버를 상대로 한 암호 민첩성 패키지 `bindings/csharp-agility`: 레시피로 만드는 키, 규칙이 거부하고 채워 넣고 보고하는 것, 표시, 인벤토리, 폴더에서 온 새 버전, 교체, 이전, 다시 암호화하기, 서명 두 개, 곧 만료되는 인증서와 다시 발급한 인증서([이 행들이 무엇인지](1))"
+msgstr "서버를 상대로 한 암호 민첩성 패키지 `bindings/csharp-agility`: 레시피로 만드는 키, 규칙이 거부하고 채워 넣고 보고하는 것, 표시, 인벤토리, 폴더에서 온 새 버전, 교체, 마이그레이션, 다시 암호화, 이중 서명, 곧 만료되는 인증서와 다시 발급한 인증서([이 행들이 무엇인지](1))"
 
 #: verifications/csharp/README.md
 msgid "Where the policies are kept: in the KMS, in a signed folder, and in a central server of this machine. .NET 8 has no Ed25519, so the key that signs them is ECDSA P-256"
@@ -6355,7 +6355,7 @@ msgstr "암호 민첩성: Re-key 때 Name이 어디로 가는지, 사용 중인 
 
 #: verifications/python/README.md
 msgid "The package of crypto-agility, `kmipkit_agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1)); from 1.3.0 on, the certificates that end soon and their renewal ([certificates](2))"
-msgstr "서버를 상대로 한 암호 민첩성 패키지 `kmipkit_agility`: 레시피로 만드는 키, 규칙이 거부하고 채워 넣고 보고하는 것, 표시, 인벤토리, 폴더에서 온 새 버전, 교체, 이전, 다시 암호화하기, 서명 두 개([이 행들이 무엇인지](1)). 1.3.0부터 곧 만료되는 인증서와 그 갱신([인증서](2))"
+msgstr "서버를 상대로 한 암호 민첩성 패키지 `kmipkit_agility`: 레시피로 만드는 키, 규칙이 거부하고 채워 넣고 보고하는 것, 표시, 인벤토리, 폴더에서 온 새 버전, 교체, 마이그레이션, 다시 암호화, 이중 서명([이 행들이 무엇인지](1)). 1.3.0부터 곧 만료되는 인증서와 그 갱신([인증서](2))"
 
 #: verifications/python/README.md
 msgid "Where policies are kept: in the KMS, signed in a folder, in those of `--policy`, and in a central server that the program starts on its own machine"
@@ -6483,7 +6483,7 @@ msgstr "시간이 지나며 키와 알고리즘을 바꾸기 위해 서버에 �
 
 #: verifications/go/README.md
 msgid "The package of crypto-agility, `bindings/go-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures and certificates ([what these rows are](1))"
-msgstr "서버를 상대로 한 암호 민첩성 패키지 `bindings/go-agility`: 레시피로 만드는 키, 규칙이 거부하고 채워 넣고 보고하는 것, 표시, 인벤토리, 폴더에서 온 새 버전, 교체, 이전, 다시 암호화하기, 서명 두 개, 인증서([이 행들이 무엇인지](1))"
+msgstr "서버를 상대로 한 암호 민첩성 패키지 `bindings/go-agility`: 레시피로 만드는 키, 규칙이 거부하고 채워 넣고 보고하는 것, 표시, 인벤토리, 폴더에서 온 새 버전, 교체, 마이그레이션, 다시 암호화, 이중 서명, 인증서([이 행들이 무엇인지](1))"
 
 #: verifications/go/README.md
 msgid "The columns of a database (the package `sqlfield`), the blind index, and a secret of a configuration"
@@ -6555,7 +6555,7 @@ msgstr "암호 민첩성: Re-key 때 Name이 어디로 가는지, 사용 중인 
 
 #: verifications/node/README.md
 msgid "The package of crypto-agility, `kmipkit-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1))"
-msgstr "서버를 상대로 한 암호 민첩성 패키지 `kmipkit-agility`: 레시피로 만드는 키, 규칙이 거부하고 채워 넣고 보고하는 것, 표시, 인벤토리, 폴더에서 온 새 버전, 교체, 이전, 다시 암호화하기, 서명 두 개([이 행들이 무엇인지](1))"
+msgstr "서버를 상대로 한 암호 민첩성 패키지 `kmipkit-agility`: 레시피로 만드는 키, 규칙이 거부하고 채워 넣고 보고하는 것, 표시, 인벤토리, 폴더에서 온 새 버전, 교체, 마이그레이션, 다시 암호화, 이중 서명([이 행들이 무엇인지](1))"
 
 #: verifications/node/README.md
 msgid "Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrapFiles` of a folder, streams, files and data keys used again ([what these rows are](1))"
@@ -6615,7 +6615,7 @@ msgstr "모든 언어나 지정한 언어의 핵심 패키지 예제."
 
 #: verifications/cosmian/README.md
 msgid "The examples of crypto-agility of every language (a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration, the certificates that expire), and of [envelope encryption](1), against the started server, with the certificates of `DIR`; the central server's certificate is the KMS's. Built first as its header says."
-msgstr "시작한 서버를 상대로 `DIR`의 인증서를 써서 실행하는, 모든 언어의 암호 민첩성 예제(정책, 폴더 저장소, 중앙 서버, KMS가 할 수 있는 것의 확인, 교체, 이전, 만료되는 인증서)와 [봉투 암호화](1) 예제. 중앙 서버의 인증서는 KMS의 것입니다. 파일의 머리말에 있는 대로 먼저 빌드합니다."
+msgstr "시작한 서버를 상대로 `DIR`의 인증서를 써서 실행하는, 모든 언어의 암호 민첩성 예제(정책, 폴더 저장소, 중앙 서버, KMS가 할 수 있는 것의 확인, 교체, 마이그레이션, 만료되는 인증서)와 [봉투 암호화](1) 예제. 중앙 서버의 인증서는 KMS의 것입니다. 파일의 머리말에 있는 대로 먼저 빌드합니다."
 
 #: verifications/cosmian/README.md
 msgid "The workflow `interop.yml` runs that every night, then the suites that try what KMIPKit does with the server, and in another job `examples.sh` and `agility-examples.sh`: every example must end well. The eight programs must say the same of every check, and the summary of the Rust report must be the published one. When a change is meant to move it (a check added, a fix of the library), the report is made again in the same commit, and `cargo xtask server-pages --report` copies its tables and checks into [the page of the server](1):"

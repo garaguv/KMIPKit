@@ -183,6 +183,7 @@
 | measure, measured | 측정 |
 | memory, stack, heap | 메모리, 스택, 힙 |
 | message | 메시지 |
+| migrate, migration (of crypto-agility: another algorithm) | 마이그레이션 (다른 서버로 키를 옮기는 "이전"과 다름) |
 | namespace | 네임스페이스 |
 | module | 모듈 |
 | mutual TLS | 상호 TLS |
@@ -260,6 +261,7 @@
 | store (of policies) | 저장소 |
 | stream | 스트림 |
 | suite (of the envelope; of tests) | 스위트; 테스트 모음 |
+| two signatures (of crypto-agility) | 이중 서명 |
 | supply chain | 공급망 |
 | support, to take (what a server does) | 지원하다 |
 | tag (of KMIP; of Git) | 태그 |
