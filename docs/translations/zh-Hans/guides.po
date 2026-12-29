@@ -9343,839 +9343,839 @@ msgstr "提供给它的内容的末尾，就是密封数据的末尾。"
 
 #: docs/envelope/format.md
 msgid "A segment of less than 28 bytes, and an empty last segment that is not the only one, are refused, the second even if its tag is right."
-msgstr ""
+msgstr "少于 28 字节的分段，以及不是唯一分段的空的最后分段，都会遭到拒绝；后者即使标签正确也会遭到拒绝。"
 
 #: docs/envelope/format.md
 msgid "A failure at any point means that all that was given out before has to be thrown away."
-msgstr ""
+msgstr "任何位置的失败都意味着，之前给出的一切都必须丢弃。"
 
 #: docs/envelope/format.md
 msgid "A segment moved, repeated or lost"
-msgstr ""
+msgstr "移动、重复或丢失的分段"
 
 #: docs/envelope/format.md
 msgid "The number the reader expects is not the one in its additional data."
-msgstr ""
+msgstr "读取方预期的编号，与其附加认证数据中的编号不同。"
 
 #: docs/envelope/format.md
 msgid "The segment that is now last was sealed with the mark 0, and is read with 1."
-msgstr ""
+msgstr "现在位于最后的分段，密封时的标记是 0，读取时用的是 1。"
 
 #: docs/envelope/format.md
 msgid "Data cut inside a segment"
-msgstr ""
+msgstr "数据在分段内部截断"
 
 #: docs/envelope/format.md
 msgid "Its tag, or it is shorter than 28 bytes."
-msgstr ""
+msgstr "它的标签，或它短于 28 字节。"
 
 #: docs/envelope/format.md
 msgid "The segment sealed as last is read as not last, or its tag fails."
-msgstr ""
+msgstr "作为最后一个密封的分段，读取时不是最后一个，或其标签验证失败。"
 
 #: docs/envelope/format.md
 msgid "A nonce changed, or two exchanged"
-msgstr ""
+msgstr "更改了一个 nonce，或交换了两个 nonce"
 
 #: docs/envelope/format.md
 msgid "The tag. A nonce is not a secret."
-msgstr ""
+msgstr "标签。nonce 不是机密。"
 
 #: docs/envelope/format.md
 msgid "A segment of other sealed data, also with the same data key and context"
-msgstr ""
+msgstr "来自其他密封数据的分段，即使数据密钥和上下文相同"
 
 #: docs/envelope/format.md
 msgid "Another salt: another key, and another fixed part."
-msgstr ""
+msgstr "盐值不同：密钥不同，固定部分也不同。"
 
 #: docs/envelope/format.md
 msgid "The suite byte changed"
-msgstr ""
+msgstr "套件字节被更改"
 
 #: docs/envelope/format.md
 msgid "The KMS's tag, and the commitment."
-msgstr ""
+msgstr "KMS 的标签，以及承诺。"
 
 #: docs/envelope/format.md
 msgid "Test vectors"
-msgstr ""
+msgstr "测试向量"
 
 #: docs/envelope/format.md
 msgid "[`vectors/`](1) holds sealed data with its data key, salt, context and plaintext, written by the test `write_vectors` of `crates/kmipkit/src/envelope.rs` with fixed salts and keys, so that they are the same each time:"
-msgstr ""
+msgstr "[`vectors/`](1) 中有密封数据及其数据密钥、盐值、上下文和明文，由 `crates/kmipkit/src/envelope.rs` 的测试 `write_vectors` 使用固定的盐值和密钥写出，因此每次都相同："
 
 #: docs/envelope/format.md
 msgid "`valid <file> <segment size> <data key> <salt> <context> <plaintext>` (hexadecimal; `-` is empty): data of 0, 1, 15, 16, 17, 48 and 52 bytes in segments of 16, and 52 bytes in segments of 64 KiB. Their KMS key is `vector-kms-key`, and their key part has a stand-in IV, tag and wrapped key: the data key is given instead."
-msgstr ""
+msgstr "`valid <file> <segment size> <data key> <salt> <context> <plaintext>`（十六进制；`-` 表示空）：0、1、15、16、17、48 和 52 字节的数据，分段为 16；以及 52 字节的数据，分段为 64 KiB。它们的 KMS 密钥是 `vector-kms-key`，其密钥部分中的 IV、标签和已包装的密钥只是占位内容：改为直接给出数据密钥。"
 
 #: docs/envelope/format.md
 msgid "`invalid <file> <what>`: a magic, a version, a suite, flags, a segment size, a method, an identifier length, an identifier with a zero byte or a tag length that are refused, a header cut short, and a header with no payload."
-msgstr ""
+msgstr "`invalid <file> <what>`：会遭到拒绝的魔数、版本、套件、标志、分段大小、方法、标识符长度、含零字节的标识符或标签长度，截断的头部，以及没有载荷的头部。"
 
 #: docs/envelope/format.md
 msgid "The vectors of suite 2 are in [`vectors/suite-2/`](1), written by the same test with fixed keys, salts and nonces. Their key part is real: the data key is encrypted with the KMS key of the first line, so a server that has it opens them."
-msgstr ""
+msgstr "套件 2 的向量在 [`vectors/suite-2/`](1) 中，由同一个测试使用固定的密钥、盐值和 nonce 写出。它们的密钥部分是真实的：数据密钥用第一行的 KMS 密钥加密，因此拥有该密钥的服务器能将其解开。"
 
 #: docs/envelope/format.md
 msgid "`kms-key <identifier> <key>`: that KMS key, AES of 256 bits. It is not a secret;"
-msgstr ""
+msgstr "`kms-key <identifier> <key>`：该 KMS 密钥，256 位 AES。它不是机密；"
 
 #: docs/envelope/format.md
 msgid "`valid <file> <segment size> <data key> <salt> <context> <plaintext>`: as above. Data of the lengths of the table, in segments of 16, and more in segments of another size;"
-msgstr ""
+msgstr "`valid <file> <segment size> <data key> <salt> <context> <plaintext>`：同上。长度为表中各值的数据，分段为 16；另有使用其他分段大小的数据；"
 
 #: docs/envelope/format.md
 msgid "`changed <file> <context> <what>`: sealed data with a change that only opening finds: a segment moved, lost, repeated, cut, or of other data, a changed nonce, end mark, tag, suite or salt;"
-msgstr ""
+msgstr "`changed <file> <context> <what>`：只有解封时才能发现其更改的密封数据：移动、丢失、重复、截断或来自其他数据的分段，以及被更改的 nonce、结束标记、标签、套件或盐值；"
 
 #: docs/envelope/format.md
 msgid "`invalid <file> <context> <what>`: a payload that cannot be cut as the format says, which `info` refuses too. The context is the right one: it is not why opening fails."
-msgstr ""
+msgstr "`invalid <file> <context> <what>`：无法按格式的规定切分的载荷，`info` 也会拒绝它。上下文是正确的：解封失败不是因为上下文。"
 
 #: docs/envelope/format.md
 msgid "The tests of every language open them against a test server that has that KMS key: the valid ones give their data, and the others fail with the kind `Integrity`. OpenSSL makes the nonces of suite 2, so sealing does not give the same bytes twice."
-msgstr ""
+msgstr "每种语言的测试都针对拥有该 KMS 密钥的测试服务器解封它们：有效的会给出其数据，其他的以类别 `Integrity` 失败。套件 2 的 nonce 由 OpenSSL 生成，因此两次密封不会得到相同的字节。"
 
 #: docs/envelope/format.md
 msgid "In suite 1, the Rust tests seal each valid vector again from its data key and salt and get the same bytes, and open it; the tests of every language read each file's `info` and check what it says, and that the invalid ones are refused with the kind `Integrity`."
-msgstr ""
+msgstr "对于套件 1，Rust 的测试用数据密钥和盐值重新密封每个有效的向量，得到相同的字节，并将其解封；每种语言的测试都读取每个文件的 `info` 并检查其内容，还检查无效的向量会以类别 `Integrity` 遭到拒绝。"
 
 #: docs/field-encryption.md
 msgid "Encrypted columns of a database"
-msgstr ""
+msgstr "数据库的加密列"
 
 #: docs/field-encryption.md
 msgid "From 1.2.0 on. Mark a column in the program: it is sealed when it is written and opened when it is read, and the database, its backups and its administrators see only sealed bytes. It is the [envelope](1) put where each language's database library converts values, with the envelope and the pool the program already has."
-msgstr ""
+msgstr "从 1.2.0 起。在程序中标记一列：写入时密封，读取时解封，而数据库、它的备份和它的管理员只能看到密封后的字节。这就是把[信封](1)放在各语言的数据库库转换值的地方，使用程序已有的信封和连接池。"
 
 #: docs/field-encryption.md
 msgid "What it plugs into"
-msgstr ""
+msgstr "接入到哪里"
 
 #: docs/field-encryption.md
 msgid "In"
-msgstr ""
+msgstr "所在位置"
 
 #: docs/field-encryption.md
 msgid "JPA: an `AttributeConverter` for `String` and `byte[]`"
-msgstr ""
+msgstr "JPA：用于 `String` 和 `byte[]` 的 `AttributeConverter`"
 
 #: docs/field-encryption.md
 msgid "the [Spring Boot starter](1), usable without Spring"
-msgstr ""
+msgstr "[Spring Boot starter](1)，不用 Spring 也可以使用"
 
 #: docs/field-encryption.md
 msgid "Entity Framework Core: `.IsEncryptedWithKmip(...)`"
-msgstr ""
+msgstr "Entity Framework Core：`.IsEncryptedWithKmip(...)`"
 
 #: docs/field-encryption.md
 msgid "SQLAlchemy: the types `EncryptedString` and `EncryptedBytes`"
-msgstr ""
+msgstr "SQLAlchemy：类型 `EncryptedString` 和 `EncryptedBytes`"
 
 #: docs/field-encryption.md
 msgid "`database/sql`: `sqlfield.Column`, with any driver"
-msgstr ""
+msgstr "`database/sql`：`sqlfield.Column`，适用于任何驱动"
 
 #: docs/field-encryption.md
 msgid "the module, package `sqlfield`"
-msgstr ""
+msgstr "该模块的包 `sqlfield`"
 
 #: docs/field-encryption.md
 msgid "Any library: the classes `EncryptedString` and `EncryptedBytes`, whose `seal` and `open` are awaited around the query"
-msgstr ""
+msgstr "任何库：类 `EncryptedString` 和 `EncryptedBytes`，在查询前后 await 它们的 `seal` 和 `open`"
 
 #: docs/field-encryption.md
 msgid "the package `kmipkit`"
-msgstr ""
+msgstr "包 `kmipkit`"
 
 #: docs/field-encryption.md
 msgid "[Rust](1), [C](2), [C++](3)"
-msgstr ""
+msgstr "[Rust](1)、[C](2)、[C++](3)"
 
 #: docs/field-encryption.md
 msgid "Nothing: a few lines around `seal` and `open`"
-msgstr ""
+msgstr "没有：在 `seal` 和 `open` 前后写几行代码"
 
 #: docs/field-encryption.md
 msgid "the page shows them"
-msgstr ""
+msgstr "该页面有说明"
 
 #: docs/field-encryption.md
 msgid "None adds a dependency to a program that does not use it. Why it is made so: [decision 0049](1)."
-msgstr ""
+msgstr "不使用它们的程序不会因此增加任何依赖。为什么这样设计：[决策 0049](1)。"
 
 #: docs/field-encryption.md
 msgid "The context: which column a value belongs to"
-msgstr ""
+msgstr "上下文：值属于哪一列"
 
 #: docs/field-encryption.md
 msgid "Each column is given a context, by custom `table.column`: `customers.iban`. It is not stored. A value copied to a column with another context does not open there: the read fails with the kind `Integrity`."
-msgstr ""
+msgstr "每一列都有一个上下文，按惯例为 `table.column`：`customers.iban`。它不会存储。值如果复制到上下文不同的列，在那里无法解封：读取会以类别 `Integrity` 失败。"
 
 #: docs/field-encryption.md
 msgid "**Choose it once.** What was sealed under a context opens only under it. Renaming the table or the column later is fine, as long as the context in the program stays as it was."
-msgstr ""
+msgstr "**只选择一次。** 在某个上下文下密封的内容，只能在该上下文下解封。以后重命名表或列没有问题，只要程序中的上下文保持不变。"
 
 #: docs/field-encryption.md
 msgid "**It does not name the row.** A JPA, EF Core or SQLAlchemy converter is not told which row it converts for, so who can write to the database can copy the sealed IBAN of one customer to another, and it opens. Where that matters, put the row's key in the context too (`customers.iban.42`): in Go with a `Column` for each row, in the other languages with the envelope directly, before the value reaches the ORM."
-msgstr ""
+msgstr "**它不指明是哪一行。** JPA、EF Core 或 SQLAlchemy 的转换器不知道自己在为哪一行转换，因此能写入数据库的人可以把一个客户已密封的 IBAN 复制给另一个客户，并且它能够解封。如果这一点重要，请把行的键也放进上下文（`customers.iban.42`）：在 Go 中，每行使用一个 `Column`；在其他语言中，在值到达 ORM 之前直接使用信封。"
 
 #: docs/field-encryption.md
 msgid "What is stored"
-msgstr ""
+msgstr "存储的内容"
 
 #: docs/field-encryption.md
 msgid "In the program"
-msgstr ""
+msgstr "在程序中"
 
 #: docs/field-encryption.md
 msgid "In the column"
-msgstr ""
+msgstr "在列中"
 
 #: docs/field-encryption.md
 msgid "The sealed bytes in base64: a text column (`TEXT`, `VARCHAR`)"
-msgstr ""
+msgstr "base64 形式的密封字节：文本列（`TEXT`、`VARCHAR`）"
 
 #: docs/field-encryption.md
 msgid "4/3 of the value's UTF-8 bytes plus about 200: an IBAN takes about 300 characters"
-msgstr ""
+msgstr "该值 UTF-8 字节数的 4/3 再加约 200：一个 IBAN 约占 300 个字符"
 
 #: docs/field-encryption.md
 msgid "The sealed bytes: a binary column (`BYTEA`, `VARBINARY`, `BLOB`)"
-msgstr ""
+msgstr "密封后的字节：二进制列（`BYTEA`、`VARBINARY`、`BLOB`）"
 
 #: docs/field-encryption.md
 msgid "The value plus about 200 bytes (more if the KMS key's identifier is longer than a UUID)"
-msgstr ""
+msgstr "该值加约 200 字节（如果 KMS 密钥的标识符比 UUID 长，则更多）"
 
 #: docs/field-encryption.md
 msgid "Make the column long enough: a value cut short by the database never opens again."
-msgstr ""
+msgstr "请让列足够长：被数据库截断的值再也无法解封。"
 
 #: docs/field-encryption.md
 msgid "**NULL is not sealed**: the database shows which rows have no value. An empty text is sealed as any other."
-msgstr ""
+msgstr "**NULL 不会密封**：数据库会显示哪些行没有值。空文本与其他文本一样密封。"
 
 #: docs/field-encryption.md
 msgid "An envelope that seals with [suite 2](1) (from 1.5.0 on) takes 12 bytes more for a value of up to 64 KiB: 16 characters in base64."
-msgstr ""
+msgstr "使用[套件 2](1) 密封的信封（从 1.5.0 起），对于不超过 64 KiB 的值多占 12 字节：base64 中为 16 个字符。"
 
 #: docs/field-encryption.md
 msgid "The length of a sealed value tells the length of the value."
-msgstr ""
+msgstr "从密封值的长度可以得知原值的长度。"
 
 #: docs/field-encryption.md
 msgid "The five languages store the same: what a Java service wrote, a Go one reads, with the same context and KMS key."
-msgstr ""
+msgstr "五种语言存储的内容相同：Java 服务写入的内容，Go 服务用相同的上下文和 KMS 密钥就能读取。"
 
 #: docs/field-encryption.md
 msgid "**A text is Unicode, sealed as UTF-8.** What UTF-8 cannot hold (half a surrogate pair in Java, C#, Python and Node.js, a Go string of other bytes) is refused with an error in the five languages, before the KMS is called. Nothing is replaced in silence. Seal other bytes as bytes."
-msgstr ""
+msgstr "**文本是 Unicode，按 UTF-8 密封。** UTF-8 容纳不了的内容（Java、C#、Python 和 Node.js 中的半个代理对，含有其他字节的 Go 字符串），在五种语言中都会在调用 KMS 之前以错误拒绝。不会悄悄替换任何内容。其他字节请作为字节来密封。"
 
 #: docs/field-encryption.md
 msgid "No search, no order, no unique"
-msgstr ""
+msgstr "不能搜索、排序，也没有唯一性"
 
 #: docs/field-encryption.md
 msgid "Two sealings of the same value are different bytes, on purpose: equal values would otherwise be seen as equal. So the database cannot compare them. A query such as `WHERE iban = ?` seals the parameter again and **finds nothing, without an error**; `ORDER BY`, `LIKE`, joins, unique constraints and indexes on the column are of no use either. Find the row by another column. There is no deterministic mode."
-msgstr ""
+msgstr "同一个值密封两次得到不同的字节，这是有意为之：否则就能看出哪些值相等。因此数据库无法比较它们。`WHERE iban = ?` 这样的查询会重新密封参数，结果是**什么都找不到，也没有错误**；`ORDER BY`、`LIKE`、连接、唯一约束和该列上的索引也都没有用。请用另一列来查找行。没有确定性模式。"
 
 #: docs/field-encryption.md
 msgid "**To find a row by the exact value**, from 1.3.0 on, give the column a second one with a keyed fingerprint of the value: a [blind index](1). It shows which rows have equal values, so it is not for every column: that page starts with what it reveals."
-msgstr ""
+msgstr "**要按精确值查找行**，从 1.3.0 起，可以为该列增加第二列，存放该值的带密钥的指纹：[盲索引](1)。它会显示哪些行的值相等，因此并不适合每一列：该页面首先说明它会泄露什么。"
 
 #: docs/field-encryption.md
 msgid "How many calls to the KMS"
-msgstr ""
+msgstr "KMS 调用次数"
 
 #: docs/field-encryption.md
 msgid "One *Encrypt* for each value written and one *Decrypt* for each value read: a list of 100 customers is 100 calls. For more than a few, let the envelope [reuse a data key and cache the opened ones](1); each page shows it. A revoked KMS key then still works for the time you give it, and rewrapped values are one call each again, the first time. Select the encrypted column only where it is needed, and remember that with the KMS out of reach those columns are neither written nor read."
-msgstr ""
+msgstr "每写入一个值是一次 *Encrypt*，每读取一个值是一次 *Decrypt*：列出 100 个客户就是 100 次调用。如果数量较多，请让信封[重复使用数据密钥并缓存已解开的数据密钥](1)；每个页面都有说明。这时，已吊销的 KMS 密钥在你指定的时间内仍然有效，而重新包装过的值在第一次读取时又是每个一次调用。只在需要的地方查询加密列，并且要记住，无法连接 KMS 时，这些列既不能写入也不能读取。"
 
 #: docs/field-encryption.md
 msgid "Encrypting a column that already has data"
-msgstr ""
+msgstr "加密已有数据的列"
 
 #: docs/field-encryption.md
 msgid "The converters open everything they read: a value in clear fails as not sealed data. Add a new column, copy each value to it through the program (which seals it), and drop the old one when every row is copied. The old values stay in the backups made before."
-msgstr ""
+msgstr "转换器会解封读取的所有内容：明文形式的值会因为不是密封数据而失败。请增加一个新列，通过程序把每个值复制到新列（由程序密封），所有行都复制完成后再删除旧列。旧值仍留在之前制作的备份中。"
 
 #: docs/field-encryption.md
 msgid "[As for any sealed data](1): the envelope gets the new key and accepts the old one, so new values are sealed with the new key and old ones still open. Then move the stored values, whose data is not decrypted nor their context needed. For each row:"
-msgstr ""
+msgstr "[与任何密封数据一样](1)：信封使用新密钥并接受旧密钥，这样新值用新密钥密封，旧值仍能解封。然后转换已存储的值，既不解密其数据，也不需要其上下文。对每一行："
 
 #: docs/field-encryption.md
 msgid "Read the column as it is stored, without the converter (decode the base64 of a text column)."
-msgstr ""
+msgstr "按存储的样子读取该列，不经过转换器（文本列要解码 base64）。"
 
 #: docs/field-encryption.md
 msgid "Skip it if `info` says it is already under the new key. This is why the walk can stop and start again."
-msgstr ""
+msgstr "如果 `info` 说明它已经使用新密钥，就跳过。因此遍历可以随时停止并重新开始。"
 
 #: docs/field-encryption.md
 msgid "`rewrap` it, and write it back **only if the column still holds what was read**: `UPDATE customers SET iban = :new WHERE id = :id AND iban = :old`. A value the program wrote meanwhile is then not overwritten; if an older copy of the program sealed it with the old key, the next walk finds it."
-msgstr ""
+msgstr "对它执行 `rewrap`，并且**只有当该列仍是刚才读取的内容时**才写回：`UPDATE customers SET iban = :new WHERE id = :id AND iban = :old`。这样就不会覆盖程序在此期间写入的值；如果程序的旧副本用旧密钥密封了它，下一次遍历会找到它。"
 
 #: docs/field-encryption.md
 msgid "Walk the table in batches by its primary key, with no transaction open while the KMS answers (it would keep the rows locked), and stop accepting the old key when a walk finds nothing to move. Java, C#, Python, Go and Node.js show the code in their page."
-msgstr ""
+msgstr "按主键分批遍历该表，等待 KMS 响应时不要让事务保持打开（那会一直锁定这些行）；当一次遍历找不到任何需要转换的内容时，停止接受旧密钥。Java、C#、Python、Go 和 Node.js 的页面都有代码。"
 
 #: docs/field-encryption.md
 msgid "The value was changed or comes from another column, or it is not sealed data"
-msgstr ""
+msgstr "值被更改、来自另一列，或不是密封数据"
 
 #: docs/field-encryption.md
 msgid "It is under a KMS key the envelope does not accept"
-msgstr ""
+msgstr "它使用信封不接受的 KMS 密钥"
 
 #: docs/field-encryption.md
 msgid "The KMS refused, or cannot be reached"
-msgstr ""
+msgstr "KMS 拒绝，或无法连接"
 
 #: docs/field-encryption.md
 msgid "No error of the adapters has the clear value, or a part of it, in the five languages. One of the KMS or of the pool is KMIPKit's own, and in Go it also says the column. A text that is not valid Unicode, when it is written or when what was sealed is read, is an error with the column and nothing of the text."
-msgstr ""
+msgstr "在五种语言中，适配器的错误都不含明文值或其中的一部分。来自 KMS 或连接池的错误就是 KMIPKit 自己的错误，在 Go 中还会说明是哪一列。写入时或读取已密封内容时，如果文本不是有效的 Unicode，会得到一个指明该列的错误，其中不含该文本的任何内容。"
 
 #: docs/field-encryption.md
 msgid "A text column whose content is not base64 fails without a request to the KMS: `IllegalArgumentException` in Java, `FormatException` in C#, `binascii.Error` in Python, `RangeError` in Node.js and an error in Go. An ORM may wrap any of these in an exception of its own: look at its cause."
-msgstr ""
+msgstr "文本列的内容如果不是 base64，会直接失败，不向 KMS 发送请求：Java 中是 `IllegalArgumentException`，C# 中是 `FormatException`，Python 中是 `binascii.Error`，Node.js 中是 `RangeError`，Go 中是一个错误。ORM 可能会把这些错误包裹在自己的异常中：请查看其 cause。"
 
 #: docs/blind-index.md
 msgid "Searching an encrypted column by its exact value"
-msgstr ""
+msgstr "按精确值搜索加密列"
 
 #: docs/blind-index.md
 msgid "From 1.3.0 on. A query by an [encrypted column](1) finds nothing, because each sealing of a value is different. A *blind index* is a second column beside it, with a **fingerprint** of the value: a keyed hash (HMAC-SHA-256) that is always the same for the same value. The program stores it when it writes the value, and looks for it in its queries:"
-msgstr ""
+msgstr "从 1.3.0 起。对[加密列](1)的查询什么都找不到，因为同一个值每次密封的结果都不同。*盲索引*是它旁边的第二列，存放该值的**指纹**：带密钥的哈希（HMAC-SHA-256），同一个值的指纹始终相同。程序在写入值时存储它，并在查询中按它查找："
 
 #: docs/blind-index.md
 msgid "The fingerprint does not give the value back, and without its key nobody can compute the one of a guess. **But it is not encryption: read the next part before you use it.**"
-msgstr ""
+msgstr "从指纹不能还原出值，没有它的密钥，任何人都无法计算某个猜测值的指纹。**但它不是加密：使用之前请先阅读下一部分。**"
 
 #: docs/blind-index.md
 msgid "How a column gets one"
-msgstr ""
+msgstr "如何为列增加盲索引"
 
 #: docs/blind-index.md
 msgid "[Java, JPA](1)"
-msgstr ""
+msgstr "[Java，JPA](1)"
 
 #: docs/blind-index.md
 msgid "`KmipFieldEncryption.index(\"customers.iban\").fingerprint(...)` in a callback of the entity"
-msgstr ""
+msgstr "在实体的回调中使用 `KmipFieldEncryption.index(\"customers.iban\").fingerprint(...)`"
 
 #: docs/blind-index.md
 msgid "[C#, Entity Framework Core](1)"
-msgstr ""
+msgstr "[C#，Entity Framework Core](1)"
 
 #: docs/blind-index.md
 msgid "[Python, SQLAlchemy](1)"
-msgstr ""
+msgstr "[Python，SQLAlchemy](1)"
 
 #: docs/blind-index.md
 msgid "[Go, `database/sql`](1)"
-msgstr ""
+msgstr "[Go，`database/sql`](1)"
 
 #: docs/blind-index.md
 msgid "`ibans.fingerprint(...)` beside `iban.seal(...)`, in the query: there is no adapter"
-msgstr ""
+msgstr "在查询中，`ibans.fingerprint(...)` 与 `iban.seal(...)` 并列：没有适配器"
 
 #: docs/blind-index.md
 msgid "[Rust](1), [C](2), [C++](3), and each language without its adapter"
-msgstr ""
+msgstr "[Rust](1)、[C](2)、[C++](3)，以及不使用适配器的各语言"
 
 #: docs/blind-index.md
 msgid "`BlindIndex`: a fingerprint of bytes"
-msgstr ""
+msgstr "`BlindIndex`：字节的指纹"
 
 #: docs/blind-index.md
 msgid "Why it is made so: [decision 0056](1)."
-msgstr ""
+msgstr "为什么这样设计：[决策 0056](1)。"
 
 #: docs/blind-index.md
 msgid "What it reveals"
-msgstr ""
+msgstr "它会泄露什么"
 
 #: docs/blind-index.md
 msgid "**Equal values are seen as equal.** Whoever can read the table (an administrator, a stolen backup) sees which rows have the same value and how many times each value appears, without any key."
-msgstr ""
+msgstr "**能看出哪些值相等。** 任何能读取该表的人（管理员、拿到被盗备份的人），不需要任何密钥就能看到哪些行的值相同，以及每个值出现多少次。"
 
 #: docs/blind-index.md
 msgid "Who"
-msgstr ""
+msgstr "谁"
 
 #: docs/blind-index.md
 msgid "What they learn"
-msgstr ""
+msgstr "能得知什么"
 
 #: docs/blind-index.md
 msgid "**Has the table**"
-msgstr ""
+msgstr "**拥有该表的人**"
 
 #: docs/blind-index.md
 msgid "Which rows share a value, and how often each value appears. If they know how often each real value is expected (surnames, cities, diagnoses), they match the two lists and **learn values**. The other columns of the rows help them."
-msgstr ""
+msgstr "哪些行的值相同，以及每个值出现的频率。如果他们知道每个真实值预期出现的频率（姓氏、城市、诊断），就能把两份列表对应起来，从而**得知值**。这些行的其他列也会帮助他们。"
 
 #: docs/blind-index.md
 msgid "**Has the table and can write through your program** (signs up, edits a profile)"
-msgstr ""
+msgstr "**拥有该表，并能通过你的程序写入的人**（注册、编辑个人资料）"
 
 #: docs/blind-index.md
 msgid "They write a guess, look at its fingerprint and find who else has it. One guess each time, no key needed."
-msgstr ""
+msgstr "写入一个猜测值，查看其指纹，就能找出还有谁具有该值。每次猜一个，不需要密钥。"
 
 #: docs/blind-index.md
 msgid "**Has the table and the key of the fingerprints** (took it from the memory of the program, or may use the KMS key)"
-msgstr ""
+msgstr "**拥有该表和指纹密钥的人**（从程序的内存中取得，或可以使用 KMS 密钥）"
 
 #: docs/blind-index.md
 msgid "They try every possible value, millions each second. All the phone numbers of a country take minutes; so do dates of birth, postcodes and most document numbers. With the KMS key they can open the column itself, so this adds nothing; with the key of the fingerprints alone, it does."
-msgstr ""
+msgstr "他们可以尝试所有可能的值，每秒数百万个。一个国家的全部电话号码只需要几分钟；出生日期、邮政编码和大多数证件号码也是如此。如果有 KMS 密钥，他们可以直接解封该列，因此这没有增加什么；如果只有指纹密钥，则确实增加了风险。"
 
 #: docs/blind-index.md
 msgid "**Do not use it** for:"
-msgstr ""
+msgstr "**不要用于**："
 
 #: docs/blind-index.md
 msgid "a column with few possible values: a sex, a yes or no, a country, a postcode, a year, a state of health. Counting is enough to read it;"
-msgstr ""
+msgstr "可能的值很少的列：性别、是或否、国家、邮政编码、年份、健康状况。只靠计数就能读出内容；"
 
 #: docs/blind-index.md
 msgid "a column where a few values are much more common than the rest;"
-msgstr ""
+msgstr "少数几个值比其他值常见得多的列；"
 
 #: docs/blind-index.md
 msgid "a column where knowing that two rows are equal is already the secret (two patients with the same rare diagnosis);"
-msgstr ""
+msgstr "仅仅知道两行相等就已经泄露秘密的列（两个患者有相同的罕见诊断）；"
 
 #: docs/blind-index.md
 msgid "a password. That needs a password hash (Argon2id, scrypt), not this."
-msgstr ""
+msgstr "密码。密码需要专用的密码哈希（Argon2id、scrypt），而不是这个。"
 
 #: docs/blind-index.md
 msgid "It suits values that are nearly all different and hard to guess from outside: an account number, a document number, an e-mail address, the number of a contract. If you can find the row by another column, do, and have none."
-msgstr ""
+msgstr "它适合几乎各不相同、并且外人难以猜到的值：账号、证件号码、电子邮件地址、合同编号。如果可以用另一列来查找行，就用另一列，不要使用盲索引。"
 
 #: docs/blind-index.md
 msgid "A row found is a **hint, not a proof**: who can write to the table can copy a fingerprint to another row. If much depends on it (a login, a payment), compare the value of the row, once opened, with the one that was looked for."
-msgstr ""
+msgstr "找到的行是**线索，而不是证明**：能写入该表的人可以把指纹复制到另一行。如果有重要的事情取决于它（登录、付款），请把该行的值解封后，与所查找的值进行比较。"
 
 #: docs/blind-index.md
 msgid "The fingerprints have a key of their own, 32 random bytes, which encrypts nothing. `new_key` makes it and gives it **sealed by your [envelope](1)**, so it can be kept with the settings of the program or in a table: only the KMS can open it."
-msgstr ""
+msgstr "指纹有自己的密钥，即 32 个随机字节，它不加密任何内容。`new_key` 会创建它，并以**由你的[信封](1)密封**的形式给出，因此可以与程序的设置放在一起，或存放在表中：只有 KMS 能打开它。"
 
 #: docs/blind-index.md
 msgid "**Make it once.** Every program that writes or searches the column needs the same one, in whatever language."
-msgstr ""
+msgstr "**只创建一次。** 写入或搜索该列的每个程序，无论使用什么语言，都需要同一个密钥。"
 
 #: docs/blind-index.md
 msgid "**Do not lose it.** The values would still open, but nothing would be found until every fingerprint is [computed again](1)."
-msgstr ""
+msgstr "**不要丢失它。** 丢失后值仍能解封，但在[重新计算](1)所有指纹之前，什么都找不到。"
 
 #: docs/blind-index.md
 msgid "**Opening it is one *Decrypt*** for each column, when the program starts. After that a fingerprint is computed in memory, in microseconds, and the KMS is not asked. If the KMS key is revoked, a program that is running goes on finding rows, though it opens none; one that starts does not."
-msgstr ""
+msgstr "**解封它是一次 *Decrypt***，每列一次，在程序启动时进行。之后，指纹在内存中计算，只需几微秒，不询问 KMS。如果 KMS 密钥已吊销，正在运行的程序仍能找到行，尽管无法解封任何内容；新启动的程序则不能。"
 
 #: docs/blind-index.md
 msgid "**When the KMS key is rotated**, [`rewrap`](1) the sealed key as any other sealed value. The fingerprints stay as they are."
-msgstr ""
+msgstr "**KMS 密钥轮换时**，像其他密封值一样对已密封的密钥执行 [`rewrap`](1)。指纹保持不变。"
 
 #: docs/blind-index.md
 msgid "Each language makes it with one call. The [command line](1) does it too, since what is sealed is only 32 random bytes with a fixed context (this is for Linux and macOS):"
-msgstr ""
+msgstr "每种语言都用一次调用创建它。[命令行](1)也可以，因为密封的内容只是 32 个随机字节和一个固定的上下文（以下适用于 Linux 和 macOS）："
 
 #: docs/blind-index.md
 msgid "The context: which column it is of"
-msgstr ""
+msgstr "上下文：它属于哪一列"
 
 #: docs/blind-index.md
 msgid "An index is opened for one column, by the name given as its context, `customers.iban` by custom. The context goes into every fingerprint, so equal values of two columns do not match. As with sealing, choose it once: under another context nothing is found, **and there is no error**."
-msgstr ""
+msgstr "索引针对一列打开，以作为其上下文给出的名称为准，按惯例为 `customers.iban`。上下文会参与每个指纹的计算，因此两列中相等的值不会匹配。与密封一样，只选择一次：换用另一个上下文时什么都找不到，**而且没有错误**。"
 
 #: docs/blind-index.md
 msgid "To join two columns by their value, give both the same context, knowing that the equal values of the two then show."
-msgstr ""
+msgstr "要按值连接两列，请为两者使用相同的上下文，同时要知道，这样会显示出两列中相等的值。"
 
 #: docs/blind-index.md
 msgid "Values that must match must be the same bytes"
-msgstr ""
+msgstr "要匹配的值必须是相同的字节"
 
 #: docs/blind-index.md
 msgid "`ES91 2100 0418` and `ES9121000418` are two values, and so are `García` and `garcía`. Decide how a value is written (upper case, no spaces, no accents) and apply it in **one function of the program**, both before storing the fingerprint and before looking for it. KMIPKit does not guess: what is the same name or the same number depends on your data."
-msgstr ""
+msgstr "`ES91 2100 0418` 和 `ES9121000418` 是两个值，`García` 和 `garcía` 也是。请决定值的书写方式（大写、无空格、无重音符号），并在**程序的一个函数**中实施，存储指纹之前和查找之前都要使用它。KMIPKit 不会猜测：什么算相同的姓名或相同的号码，取决于你的数据。"
 
 #: docs/blind-index.md
 msgid "Text is fingerprinted as its UTF-8 bytes. Unicode writes some characters in two ways that look the same (`í` as one character, or `i` and an accent): if the text comes from people, normalise it first (NFC is the usual form), which the standard library of Java, C# and Python does, and `golang.org/x/text` in Go."
-msgstr ""
+msgstr "文本的指纹按其 UTF-8 字节计算。Unicode 中有些字符有两种看起来相同的写法（`í` 是一个字符，或 `i` 加一个重音符号）：如果文本由人输入，请先规范化（通常使用 NFC），Java、C# 和 Python 的标准库都可以做到，Go 中使用 `golang.org/x/text`。"
 
 #: docs/blind-index.md
 msgid "If you store the normalised value too, what is found is what is shown. If you store it as it was typed, seal that, and give the fingerprint the normalised one."
-msgstr ""
+msgstr "如果存储的也是规范化后的值，那么找到的就是显示的内容。如果按输入时的样子存储，就密封原值，并对规范化后的值计算指纹。"
 
 #: docs/blind-index.md
 msgid "64 hexadecimal digits in lower case, in a text column of that length (`CHAR(64)`, `VARCHAR(64)`), the same in every language: a row a Java service wrote is found by a Go one. Index the column as any other."
-msgstr ""
+msgstr "64 个小写的十六进制数字，存放在该长度的文本列中（`CHAR(64)`、`VARCHAR(64)`），在每种语言中都相同：Java 服务写入的行，Go 服务可以找到。像其他列一样为它建立索引。"
 
 #: docs/blind-index.md
 msgid "**NULL stays NULL**, and as always in SQL `= NULL` finds nothing: use `IS NULL`."
-msgstr ""
+msgstr "**NULL 仍为 NULL**，并且与 SQL 中一贯的行为一样，`= NULL` 什么都找不到：请使用 `IS NULL`。"
 
 #: docs/blind-index.md
 msgid "**An empty text is a value**, with a fingerprint."
-msgstr ""
+msgstr "**空文本是一个值**，有指纹。"
 
 #: docs/blind-index.md
 msgid "**A unique index on the column works**: it refuses a second row with the same value. It also tells whoever may insert that the value exists already."
-msgstr ""
+msgstr "**该列上的唯一索引有效**：它会拒绝值相同的第二行。它也会让任何可以插入数据的人知道该值已经存在。"
 
 #: docs/blind-index.md
 msgid "**Only equality.** No `LIKE`, no ranges, no order, no part of a value."
-msgstr ""
+msgstr "**只支持相等。** 不支持 `LIKE`、范围、排序，也不支持值的一部分。"
 
 #: docs/blind-index.md
 msgid "A shorter fingerprint"
-msgstr ""
+msgstr "更短的指纹"
 
 #: docs/blind-index.md
 msgid "KMIPKit does not cut fingerprints. A shorter one makes different values share it, which blurs who is equal to whom, but does not save a column with few values, and has a price. A program that wants it can store the first digits of the fingerprint (4 digits are 65,536 groups), and then:"
-msgstr ""
+msgstr "KMIPKit 不截短指纹。更短的指纹会让不同的值共用一个指纹，从而模糊谁与谁相等，但不能挽救值很少的列，而且有代价。需要这样做的程序可以只存储指纹的前几位数字（4 位数字就是 65,536 组），这时："
 
 #: docs/blind-index.md
 msgid "a query finds rows of other values too: **the program must open each and compare**, one *Decrypt* each;"
-msgstr ""
+msgstr "查询也会找到其他值的行：**程序必须逐一解封并比较**，每行一次 *Decrypt*；"
 
 #: docs/blind-index.md
 msgid "**a unique index is wrong**: it refuses values that are different."
-msgstr ""
+msgstr "**唯一索引是错误的**：它会拒绝不同的值。"
 
 #: docs/blind-index.md
 msgid "Adding it to a column with data, and changing its key"
-msgstr ""
+msgstr "为已有数据的列增加盲索引，以及更换其密钥"
 
 #: docs/blind-index.md
 msgid "Both are the same work. A fingerprint cannot be computed from another one, only from the value: **changing the key is a rebuild**, one *Decrypt* for each row (fewer if the envelope [keeps data keys](1)). It is done without stopping the program, with a new column:"
-msgstr ""
+msgstr "两者是同样的工作。指纹不能由另一个指纹计算得出，只能由值计算：**更换密钥就是重建**，每行一次 *Decrypt*（如果信封[保留数据密钥](1)则更少）。使用一个新列，就可以在不停止程序的情况下完成："
 
 #: docs/blind-index.md
 msgid "Make the key and add an empty column, `iban_fingerprint_2`, that takes `NULL`."
-msgstr ""
+msgstr "创建密钥，并增加一个允许 `NULL` 的空列 `iban_fingerprint_2`。"
 
 #: docs/blind-index.md
 msgid "Deploy the program writing **both** columns, and still searching by the old one (if there was one). Wait until no older copy of the program runs: it would change a value and leave its new fingerprint behind."
-msgstr ""
+msgstr "部署**两列**都写入、但仍按旧列（如果有）搜索的程序。等到程序的所有旧副本都不再运行：否则旧副本更改值时，新指纹不会随之更新。"
 
 #: docs/blind-index.md
 msgid "Walk the table by its primary key. For each row, read the sealed value as it is stored, open it, compute the new fingerprint and, if the column has another, write it **only if the sealed value is still the one that was read**: `UPDATE customers SET iban_fingerprint_2 = :new WHERE id = :id AND iban = :stored`. Compare every row, not only those with `NULL`. When a walk changes nothing, it is done; it may stop and start again at any point."
-msgstr ""
+msgstr "按主键遍历该表。对每一行，按存储的样子读取密封值，将其解封，计算新指纹；如果该列中是别的内容，**只有当密封值仍是刚才读取的内容时**才写入：`UPDATE customers SET iban_fingerprint_2 = :new WHERE id = :id AND iban = :stored`。要比较每一行，而不只是值为 `NULL` 的行。当一次遍历没有更改任何内容时，就完成了；它可以在任何位置停止并重新开始。"
 
 #: docs/blind-index.md
 msgid "Make the unique index, if there is one, and deploy the program searching by the new column, still writing both."
-msgstr ""
+msgstr "如果有唯一索引，就创建它，然后部署按新列搜索、但仍写入两列的程序。"
 
 #: docs/blind-index.md
 msgid "When no copy searches by the old column, stop writing it, drop it, and delete the old key."
-msgstr ""
+msgstr "当没有任何副本再按旧列搜索时，停止写入旧列，将其删除，并删除旧密钥。"
 
 #: docs/blind-index.md
 msgid "Do it when the key may have been seen by someone. The backups made before keep the old fingerprints. There is no need to change it on a calendar, nor when the KMS key is rotated."
-msgstr ""
+msgstr "当密钥可能已被他人看到时，请这样做。之前制作的备份会保留旧指纹。不需要定期更换它，KMS 密钥轮换时也不需要。"
 
 #: docs/blind-index.md
 msgid "The page of each adapter shows the walk."
-msgstr ""
+msgstr "各适配器的页面展示了这种遍历。"
 
 #: docs/blind-index.md
 msgid "What keeps the fingerprint right"
-msgstr ""
+msgstr "如何保持指纹正确"
 
 #: docs/blind-index.md
 msgid "The fingerprint is a second value that must follow the first. The adapters fill it when an object is saved. **What does not pass through an object must write both columns**: SQL by hand, an update of many rows, an import, another program. A row whose fingerprint was left behind is not found, without an error. The walk above finds and repairs those rows."
-msgstr ""
+msgstr "指纹是第二个值，必须随第一个值变化。适配器在保存对象时填写它。**不经过对象的操作必须自己写入两列**：手工执行的 SQL、对多行的更新、导入、其他程序。指纹没有随之更新的行会找不到，而且没有错误。上面的遍历可以找到并修复这些行。"
 
 #: docs/blind-index.md
 msgid "Why the KMS does not compute it"
-msgstr ""
+msgstr "为什么不由 KMS 计算"
 
 #: docs/blind-index.md
 msgid "The KMS could compute each fingerprint with its *MAC* operation, and the key would never be in the program's memory. It would cost one call for each value written and for **each search**, so nothing would be found with the KMS out of reach, and the KMS would see every value. The program already sees the values and may open all of them, so the key in its memory gives an intruder little more. A program that prefers it can call *MAC* itself (each language's page of the operation) and store the result: it is only another way to fill the column."
-msgstr ""
+msgstr "KMS 可以用它的 *MAC* 操作计算每个指纹，这样密钥就绝不会出现在程序的内存中。代价是每写入一个值一次调用，**每次搜索**也是一次调用，因此无法连接 KMS 时什么都找不到，而且 KMS 会看到每个值。程序本来就能看到这些值，也可以解封全部内容，因此内存中的这个密钥不会让入侵者多得到多少。倾向于这种做法的程序可以自己调用 *MAC*（见各语言该操作的页面）并存储结果：这只是填写该列的另一种方式。"
 
 #: docs/blind-index.md
 msgid "`HMAC-SHA-256(key, n || context || value)`, where `n` is the length of the context in bytes, as 8 bytes, big-endian. It is written in hexadecimal, in lower case. The key is 32 bytes, [sealed](1) with the context `kmipkit blind index key 1`: do not use that context for anything else."
-msgstr ""
+msgstr "`HMAC-SHA-256(key, n || context || value)`，其中 `n` 是上下文的字节长度，写成 8 个字节，大端序。结果写成小写的十六进制。密钥为 32 字节，以上下文 `kmipkit blind index key 1` [密封](1)：不要把该上下文用于其他任何内容。"
 
 #: docs/blind-index.md
 msgid "[`vectors.txt`](1) has values with their fingerprints, computed with Python's `hmac` and not with KMIPKit. The tests of the eight languages check all of them."
-msgstr ""
+msgstr "[`vectors.txt`](1) 中有一些值及其指纹，用 Python 的 `hmac` 计算，而不是用 KMIPKit。八种语言的测试都会检查全部内容。"
 
 #: docs/blind-index.md
 msgid "The sealed key is not one: another sealed value, or changed"
-msgstr ""
+msgstr "已密封的密钥不是指纹密钥：是另一个密封值，或已被更改"
 
 #: docs/blind-index.md
 msgid "Another key or another context than the one the column was written with"
-msgstr ""
+msgstr "密钥或上下文与写入该列时所用的不同"
 
 #: docs/blind-index.md
 msgid "**None: nothing is found**"
-msgstr ""
+msgstr "**没有错误：什么都找不到**"
 
 #: docs/blind-index.md
 msgid "Searching by a range, by the start or by a part of a value; ordering; tokenisation (a stand-in value that can be exchanged for the real one). Each reveals more than equality."
-msgstr ""
+msgstr "按范围、按开头或按值的一部分搜索；排序；令牌化（可以换回真实值的替代值）。它们各自泄露的信息都比相等更多。"
 
 #: docs/config-secrets.md
 msgid "Secrets in a program's configuration"
-msgstr ""
+msgstr "程序配置中的机密"
 
 #: docs/config-secrets.md
 msgid "From 1.3.0 on. A database password, an API token or a certificate lives in the KMS. The configuration of the program has its name, and the program reads its settings as always:"
-msgstr ""
+msgstr "从 1.3.0 起。数据库密码、API 令牌或证书存放在 KMS 中。程序的配置中只有它的名称，程序照常读取自己的设置："
 
 #: docs/config-secrets.md
 msgid "The program"
-msgstr ""
+msgstr "程序"
 
 #: docs/config-secrets.md
 msgid "`${kmip@name=...}` in any setting"
-msgstr ""
+msgstr "任何设置中的 `${kmip@name=...}`"
 
 #: docs/config-secrets.md
 msgid "Java, without Spring Boot"
-msgstr ""
+msgstr "Java，不使用 Spring Boot"
 
 #: docs/config-secrets.md
 msgid "A function of a few lines, to copy"
-msgstr ""
+msgstr "一个几行的函数，可以直接复制"
 
 #: docs/config-secrets.md
 msgid "ASP.NET Core, or any .NET host"
-msgstr ""
+msgstr "ASP.NET Core，或任何 .NET 主机"
 
 #: docs/config-secrets.md
 msgid "Any other program in C#"
-msgstr ""
+msgstr "其他任何 C# 程序"
 
 #: docs/config-secrets.md
 msgid "Any program, without code"
-msgstr ""
+msgstr "任何程序，不需要代码"
 
 #: docs/config-secrets.md
 msgid "`kmipkit run -- PROGRAM`, which gives it in an environment variable"
-msgstr ""
+msgstr "`kmipkit run -- PROGRAM`，通过环境变量提供"
 
 #: docs/config-secrets.md
 msgid "[The command line](1)"
-msgstr ""
+msgstr "[命令行](1)"
 
 #: docs/config-secrets.md
 msgid "The operator or the CSI provider of KMIPKit give it as a Secret or as a file"
-msgstr ""
+msgstr "KMIPKit 的 operator 或 CSI provider 以 Secret 或文件的形式提供"
 
 #: docs/config-secrets.md
 msgid "[decision 0057](1)"
-msgstr ""
+msgstr "[决策 0057](1)"
 
 #: docs/config-secrets.md
 msgid "Why it is so: [decision 0057](1)."
-msgstr ""
+msgstr "为什么这样设计：[决策 0057](1)。"
 
 #: docs/config-secrets.md
 msgid "How a secret is named"
-msgstr ""
+msgstr "如何指定机密"
 
 #: docs/config-secrets.md
 msgid "The one object with that *Name*. It may be another object tomorrow: that is how a secret is [changed](1)"
-msgstr ""
+msgstr "具有该 *Name* 的唯一对象。以后它可能是另一个对象：机密就是这样[更换](1)的"
 
 #: docs/config-secrets.md
 msgid "The object with that *Unique Identifier*, always the same"
-msgstr ""
+msgstr "具有该 *Unique Identifier* 的对象，始终是同一个"
 
 #: docs/config-secrets.md
 msgid "If two objects have the name, neither is taken: nothing says which one is right."
-msgstr ""
+msgstr "如果有两个对象使用该名称，两个都不会采用：没有任何信息说明哪一个是正确的。"
 
 #: docs/config-secrets.md
 msgid "What it may be"
-msgstr ""
+msgstr "它可以是什么"
 
 #: docs/config-secrets.md
 msgid "The setting gets"
-msgstr ""
+msgstr "设置得到的内容"
 
 #: docs/config-secrets.md
 msgid "*Secret Data*, *Opaque Object*"
-msgstr ""
+msgstr "*Secret Data*、*Opaque Object*"
 
 #: docs/config-secrets.md
 msgid "Its bytes as text, in UTF-8. Bytes that are not UTF-8 are refused"
-msgstr ""
+msgstr "它的字节，作为 UTF-8 文本。不是 UTF-8 的字节会遭到拒绝"
 
 #: docs/config-secrets.md
 msgid "*Certificate*, X.509"
-msgstr ""
+msgstr "*Certificate*，X.509"
 
 #: docs/config-secrets.md
 msgid "The certificate in PEM"
-msgstr ""
+msgstr "PEM 形式的证书"
 
 #: docs/config-secrets.md
 msgid "**Nothing is trimmed.** A password registered from a file with a line break at the end has that line break. An empty value is refused."
-msgstr ""
+msgstr "**不会去掉任何内容。** 从末尾带换行符的文件注册的密码，就带有那个换行符。空值会遭到拒绝。"
 
 #: docs/config-secrets.md
 msgid "**A revoked object is refused** (*Deactivated*, *Compromised*), and so is a destroyed one, by name and by identifier. One that is not active yet (*Pre-Active*) is accepted: it is how a server leaves what is registered, and KMIP limits what a key does in that state, not reading a secret. If the KMS writes the *State* in a way that cannot be read, or the *Name* of an object that is looked for by name, the object is refused too."
-msgstr ""
+msgstr "**已吊销的对象会遭到拒绝**（*Deactivated*、*Compromised*），已销毁的对象也是，无论按名称还是按标识符。尚未激活的对象（*Pre-Active*）可以接受：服务器会让注册的内容处于该状态，而 KMIP 在该状态下限制的是密钥的使用，不是读取机密。如果 KMS 写出的 *State* 无法读取，或按名称查找时对象的 *Name* 无法读取，该对象也会遭到拒绝。"
 
 #: docs/config-secrets.md
 msgid "**Keys are refused.** A key is not text, and has no need to leave the KMS: the [library](1) uses it there."
-msgstr ""
+msgstr "**密钥会遭到拒绝。** 密钥不是文本，也不需要离开 KMS：[库](1)在 KMS 中使用它。"
 
 #: docs/config-secrets.md
 msgid "When it cannot be read"
-msgstr ""
+msgstr "无法读取时"
 
 #: docs/config-secrets.md
 msgid "**The program does not start**, and the error has the setting, the name of the secret and why. That is so if the KMS does not answer, has no such object, or has one of those that are refused above. A program that started without its password would fail later and further from the cause."
-msgstr ""
+msgstr "**程序不会启动**，错误中有该设置、机密的名称和原因。KMS 没有响应、没有这样的对象，或有上面所说会遭到拒绝的对象时，都是如此。没有密码就启动的程序，会在更晚、离原因更远的地方失败。"
 
 #: docs/config-secrets.md
 msgid "A secret the program can do without is said to be optional, in the words of each platform. Then the setting is missing, or has its default, when the KMS does not answer or has no such object. The rest stays an error: a wrong certificate of the connection, two objects with the name, a revoked one, one that is not text."
-msgstr ""
+msgstr "如果程序没有某个机密也能运行，可以按各平台的写法把它声明为可选。这时，如果 KMS 没有响应或没有这样的对象，该设置就不存在，或使用其默认值。其余情况仍是错误：连接的证书有误、两个对象使用该名称、对象已吊销、对象不是文本。"
 
 #: docs/config-secrets.md
 msgid "The two frameworks do not ask in the same way:"
-msgstr ""
+msgstr "两个框架的询问方式不同："
 
 #: docs/config-secrets.md
 msgid "When the KMS is asked"
-msgstr ""
+msgstr "何时询问 KMS"
 
 #: docs/config-secrets.md
 msgid "For each secret, when its setting is first read"
-msgstr ""
+msgstr "对每个机密，在首次读取其设置时"
 
 #: docs/config-secrets.md
 msgid "For all of them, when the configuration is built"
-msgstr ""
+msgstr "对所有机密，在构建配置时"
 
 #: docs/config-secrets.md
 msgid "What is optional"
-msgstr ""
+msgstr "哪些是可选的"
 
 #: docs/config-secrets.md
 msgid "Each secret by itself, with its default in the setting"
-msgstr ""
+msgstr "每个机密分别指定，默认值写在设置中"
 
 #: docs/config-secrets.md
 msgid "All those of a call of `AddKmipSecrets`; call it twice for two groups"
-msgstr ""
+msgstr "一次 `AddKmipSecrets` 调用中的全部机密；分两组时调用两次"
 
 #: docs/config-secrets.md
 msgid "A new value"
-msgstr ""
+msgstr "新的值"
 
 #: docs/config-secrets.md
 msgid "KMIP lets nobody change the value of an object. A new password is a new object, and the name moves to it:"
-msgstr ""
+msgstr "KMIP 不允许任何人更改对象的值。新密码就是新对象，名称转移到新对象上："
 
 #: docs/config-secrets.md
 msgid "register the new value, without the name yet;"
-msgstr ""
+msgstr "注册新值，先不加名称；"
 
 #: docs/config-secrets.md
 msgid "take the name from the old object (*Delete Attribute*) and give it to the new one (*Add Attribute*). A program that starts between the two finds none and does not start; one that runs keeps the value it has;"
-msgstr ""
+msgstr "从旧对象上去掉名称（*Delete Attribute*），并把它加到新对象上（*Add Attribute*）。在两者之间启动的程序找不到对象，不会启动；正在运行的程序保留已有的值；"
 
 #: docs/config-secrets.md
 msgid "have the programs read it again:"
-msgstr ""
+msgstr "让程序重新读取："
 
 #: docs/config-secrets.md
 msgid "Restart it"
-msgstr ""
+msgstr "重启它"
 
 #: docs/config-secrets.md
 msgid "Spring Boot with Spring Cloud"
-msgstr ""
+msgstr "使用 Spring Cloud 的 Spring Boot"
 
 #: docs/config-secrets.md
 msgid "`/actuator/refresh`, as for any setting"
-msgstr ""
+msgstr "`/actuator/refresh`，与任何设置相同"
 
 #: docs/config-secrets.md
 msgid ".NET"
-msgstr ""
+msgstr ".NET"
 
 #: docs/config-secrets.md
 msgid "`Reload()` of the configuration, and read it through `IOptionsMonitor`"
-msgstr ""
+msgstr "对配置调用 `Reload()`，并通过 `IOptionsMonitor` 读取"
 
 #: docs/config-secrets.md
 msgid "revoke the old one, and destroy it."
-msgstr ""
+msgstr "吊销旧对象，并将其销毁。"
 
 #: docs/config-secrets.md
 msgid "**Nothing asks the KMS by itself**: it is asked when the program starts and when it is told to read again. If that second time fails, there is an error and every value stays as it was; if the KMS does not answer and all are optional, they stay as they were without an error."
-msgstr ""
+msgstr "**不会自行询问 KMS**：只在程序启动时，以及要求它重新读取时询问。如果重新读取失败，会有一个错误，每个值都保持原样；如果 KMS 没有响应并且所有机密都是可选的，则保持原样，没有错误。"
 
 #: docs/config-secrets.md
 msgid "**What already took the value keeps it.** The connections a pool has open go on, and a pool or a client made at the start with the old password opens the next one with it. Restart the program, or make them again. Where the database allows it, let both passwords work for a while."
-msgstr ""
+msgstr "**已经取得该值的部分会继续保留它。** 连接池中已打开的连接会继续工作，而启动时用旧密码创建的连接池或客户端，会用旧密码打开下一个连接。请重启程序，或重新创建它们。如果数据库允许，请让两个密码在一段时间内同时有效。"
 
 #: docs/config-secrets.md
 msgid "Where the value is, and where it is not"
-msgstr ""
+msgstr "值在哪里，不在哪里"
 
 #: docs/config-secrets.md
 msgid "It is in the memory of the program, as text that cannot be erased, and so in a dump of that memory. It is where the program puts it."
-msgstr ""
+msgstr "它在程序的内存中，是无法擦除的文本，因此也会出现在该内存的转储中。它还在程序存放它的任何地方。"
 
 #: docs/config-secrets.md
 msgid "KMIPKit writes it in no log and no error, and hides it where the frameworks show the configuration: `/actuator/env` and `/actuator/configprops`, also with `show-values: always`, and `GetDebugView()` ([not known with NativeAOT](1)). Two things are out of its reach:"
-msgstr ""
+msgstr "KMIPKit 不会把它写入任何日志或错误，并在框架显示配置的地方将其隐藏：`/actuator/env` 和 `/actuator/configprops`，即使使用 `show-values: always`；以及 `GetDebugView()`（[使用 NativeAOT 时未知](1)）。有两种情况是它无能为力的："
 
 #: docs/config-secrets.md
 msgid "a secret given to a setting that is not text, such as a port: the error of the framework may quote the value it could not convert;"
-msgstr ""
+msgstr "把机密用于不是文本的设置，例如端口：框架的错误可能会引用无法转换的值；"
 
 #: docs/config-secrets.md
 msgid "what the program itself writes with its settings."
-msgstr ""
+msgstr "程序自己把设置写到别处的内容。"
 
 #: docs/config-secrets.md
 msgid "The first secret"
-msgstr ""
+msgstr "第一个机密"
 
 #: docs/config-secrets.md
 msgid "The certificate and key that open the KMS cannot come from the KMS, and nor can any other setting of the connection: it is an error that says so. Give them as files only the program's user can read, from what your platform has for it: a systemd credential, a volume of the orchestrator, a certificate the machine renews by itself. What is gained is that there is one such secret instead of many, it can be revoked in one place, and the logs of the KMS, where it keeps them, say who read what."
-msgstr ""
+msgstr "用来连接 KMS 的证书和密钥不能来自 KMS，连接的其他任何设置也不能：这样做会得到说明此事的错误。请以只有程序的用户才能读取的文件提供它们，使用你的平台为此提供的机制：systemd 凭据、编排器的卷、由机器自行续期的证书。好处在于：这样的机密只有一个而不是很多个，可以在一个地方吊销，而且如果 KMS 保留日志，日志会说明谁读取了什么。"
 
 #: docs/config-secrets.md
 msgid "In the KMS, let that client read its own secrets and nothing else."
-msgstr ""
+msgstr "在 KMS 中，只允许该客户端读取自己的机密，其他一概不允许。"
 
 #: docs/cli.md
 msgid "The command line: `kmipkit`"
-msgstr ""
+msgstr "命令行：`kmipkit`"
 
 #: docs/cli.md
 msgid "`kmipkit` is a program that manages keys on any KMIP server from a terminal or a script. It makes, finds, shows, activates, revokes, destroys, rotates, exports and imports keys. It lists all there is, also as a CBOM. It encrypts and decrypts files with [envelope encryption](1). It checks [crypto-agility](2) policies, lists the keys that break them and rotates the keys that are due. Its output is text for people, or JSON for scripts (`--json`)."
-msgstr ""
+msgstr "`kmipkit` 是一个程序，可以从终端或脚本管理任何 KMIP 服务器上的密钥。它可以创建、查找、显示、激活、吊销、销毁、轮换、导出和导入密钥。它可以列出全部内容，也可以输出为 CBOM。它用[信封加密](1)来加密和解密文件。它检查[密码敏捷性](2)策略，列出违反策略的密钥，并轮换到期的密钥。输出是供人阅读的文本，或供脚本使用的 JSON（`--json`）。"
 
 #: docs/cli.md
 msgid "It is the crate `kmipkit-cli`, written over the Rust library, from 1.1.0 on. Anything it does, a program can do with the library in any language; the tool is for the work an administrator or a CI job does by hand."
-msgstr ""
+msgstr "它是 crate `kmipkit-cli`，基于 Rust 库编写，从 1.1.0 起提供。它能做的任何事，程序都可以在任何语言中用库来完成；该工具适用于管理员手工完成的工作或 CI 任务。"
 
 #: docs/cli.md
 msgid "**A program for your platform**: the [GitHub release](1) has `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`) and `kmipkit-cli-X.Y.Z-windows-x86_64.zip`. Unpack it and put `kmipkit` in your `PATH`. On Linux it needs OpenSSL 3 (RHEL 9, Debian 12, Ubuntu 22.04 and newer have it); on macOS and Windows OpenSSL is built in. How to check a download: [releases.md](2). From 1.3.0 on, its folder `policies/` has the [policies for standards](3) (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), to copy and use one at a time."
-msgstr ""
+msgstr "**适用于你的平台的程序**：[GitHub 发布页](1)有 `kmipkit-cli-X.Y.Z-<platform>.tar.gz`（`linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`）和 `kmipkit-cli-X.Y.Z-windows-x86_64.zip`。解压后把 `kmipkit` 放到 `PATH` 中。在 Linux 上它需要 OpenSSL 3（RHEL 9、Debian 12、Ubuntu 22.04 及更新的版本都有）；在 macOS 和 Windows 上已内置 OpenSSL。如何检查下载的文件：[releases.md](2)。从 1.3.0 起，它的 `policies/` 文件夹含有[针对各标准的策略](3)（PCI DSS、NIST SP 800-57、CNSA 2.0、ENS），可以复制使用，每次用一个。"
 
 #: docs/cli.md
 msgid "**With Rust** 1.94 or later and OpenSSL 3 with its headers: `cargo install --locked kmipkit-cli`."
-msgstr ""
+msgstr "**使用 Rust** 1.94 或更高版本，以及 OpenSSL 3 及其头文件：`cargo install --locked kmipkit-cli`。"
 
 #: docs/cli.md
 msgid "**From this repository**: `cargo build --release -p kmipkit-cli`, then `target/release/kmipkit`."
