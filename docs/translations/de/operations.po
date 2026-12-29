@@ -4263,15 +4263,15 @@ msgstr "Holt einen Schlüssel aus dem Archiv zurück und liest ihn dann."
 
 #: docs/c/operations/recover.md
 msgid "Recovers a key from a slow archive without keeping the connection waiting. The server may answer that it will do it later; then *Poll* asks until it is done."
-msgstr ""
+msgstr "Holt einen Schlüssel aus einem langsamen Archiv zurück, ohne die Verbindung warten zu lassen. Der Server kann antworten, dass er es später tun wird; dann fragt *Poll*, bis es erledigt ist."
 
 #: docs/c/operations/recover.md
 msgid "A server that does not work this way recovers the key at once, or takes longer than the client waits. For that one, connect with a larger `timeout_ms`, which bounds each read (30 seconds), and a larger `exchange_timeout_ms`, which bounds the whole exchange (120 seconds) and does not grow with the other ([options](1))."
-msgstr ""
+msgstr "Ein Server, der nicht so arbeitet, holt den Schlüssel sofort zurück oder braucht länger, als der Client wartet. Verbinden Sie sich für diesen mit einem größeren `timeout_ms`, das jedes Lesen begrenzt (30 Sekunden), und einem größeren `exchange_timeout_ms`, das den ganzen Austausch begrenzt (120 Sekunden) und nicht mit dem anderen wächst ([Optionen](1))."
 
 #: docs/c/operations/recover.md
 msgid "*Unique Identifier* of the object to recover. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, das zurückgeholt werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/re-key.md
 msgid "Re-key (C)"
@@ -4279,19 +4279,19 @@ msgstr "Re-key (C)"
 
 #: docs/c/operations/re-key.md
 msgid "Makes a new key that takes the place of this one, with its name and its attributes."
-msgstr ""
+msgstr "Erzeugt einen neuen Schlüssel, der an die Stelle dieses Schlüssels tritt, mit seinem Namen und seinen Attributen."
 
 #: docs/c/operations/re-key.md
 msgid "Keep the old identifier with the data it encrypted: that data is decrypted with the old key."
-msgstr ""
+msgstr "Bewahren Sie die alte Kennung bei den Daten auf, die er verschlüsselt hat: Diese Daten werden mit dem alten Schlüssel entschlüsselt."
 
 #: docs/c/operations/re-key.md
 msgid "Prepares the next key one week before it is used, so that every program has time to read it. After that, anyone who only knows the old key finds the new one by the *Link* between them."
-msgstr ""
+msgstr "Bereitet den nächsten Schlüssel eine Woche vor seiner Verwendung vor, damit jedes Programm Zeit hat, ihn zu lesen. Danach findet, wer nur den alten Schlüssel kennt, den neuen über den *Link* zwischen ihnen."
 
 #: docs/c/operations/re-key.md
 msgid "*Unique Identifier* of the key to replace. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Schlüssels, der ersetzt werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (C)"
@@ -4299,15 +4299,15 @@ msgstr "Re-key Key Pair (C)"
 
 #: docs/c/operations/re-key-key-pair.md
 msgid "Replaces both keys of a pair. The request names the private key."
-msgstr ""
+msgstr "Ersetzt beide Schlüssel eines Paars. Die Anfrage nennt den privaten Schlüssel."
 
 #: docs/c/operations/re-key-key-pair.md
 msgid "Moves an RSA pair to 4096 bits and asks for a certificate for the new public key. The certificate of the old pair does not serve the new one, so the two steps go together."
-msgstr ""
+msgstr "Bringt ein RSA-Paar auf 4096 Bits und verlangt ein Zertifikat für den neuen öffentlichen Schlüssel. Das Zertifikat des alten Paars taugt nicht für das neue, die beiden Schritte gehören also zusammen."
 
 #: docs/c/operations/re-key-key-pair.md
 msgid "The identifier of the private key of the pair to replace. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "Die Kennung des privaten Schlüssels des Paars, das ersetzt werden soll. Fehlt sie, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/obtain-lease.md
 msgid "Obtain Lease (C)"
@@ -4315,19 +4315,19 @@ msgstr "Obtain Lease (C)"
 
 #: docs/c/operations/obtain-lease.md
 msgid "Asks for how long a copy of the key may be used, and when the key last changed."
-msgstr ""
+msgstr "Fragt, wie lange eine Kopie des Schlüssels verwendet werden darf und wann sich der Schlüssel zuletzt geändert hat."
 
 #: docs/c/operations/obtain-lease.md
 msgid "Keeps a copy of a key and uses it until the lease ends. Then it asks for another lease, and reads the key again only if it changed. Use it in a program that encrypts much data by itself."
-msgstr ""
+msgstr "Behält eine Kopie eines Schlüssels und verwendet sie, bis die Lease endet. Dann verlangt es eine neue Lease und liest den Schlüssel nur dann erneut, wenn er sich geändert hat. Verwenden Sie es in einem Programm, das viele Daten selbst verschlüsselt."
 
 #: docs/c/operations/obtain-lease.md
 msgid "If it fails, do not use the copy: its lease has ended. Free it with `kmip_buffer_free` when the program is done."
-msgstr ""
+msgstr "Schlägt es fehl, verwenden Sie die Kopie nicht: Ihre Lease ist beendet. Geben Sie sie mit `kmip_buffer_free` frei, wenn das Programm fertig ist."
 
 #: docs/c/operations/obtain-lease.md
 msgid "*Unique Identifier* of the object to lease. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, für das eine Lease verlangt wird. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (C)"
@@ -4335,15 +4335,15 @@ msgstr "Get Usage Allocation (C)"
 
 #: docs/c/operations/get-usage-allocation.md
 msgid "Reserves 1000 units of a key that has *Usage Limits*, before using a copy of it. The answer only repeats the identifier: that it succeeded is the result."
-msgstr ""
+msgstr "Reserviert 1000 Einheiten eines Schlüssels, der *Usage Limits* hat, bevor eine Kopie davon verwendet wird. Die Antwort wiederholt nur die Kennung: Dass es gelang, ist das Ergebnis."
 
 #: docs/c/operations/get-usage-allocation.md
 msgid "Makes a key that may only encrypt ten million bytes, and reserves them a million at a time. A program that stops then loses one block at most. When the key is spent, the server refuses, and that is the sign to replace it."
-msgstr ""
+msgstr "Erzeugt einen Schlüssel, der nur zehn Millionen Bytes verschlüsseln darf, und reserviert sie in Blöcken von einer Million. Ein Programm, das abbricht, verliert dann höchstens einen Block. Ist der Schlüssel aufgebraucht, lehnt der Server ab, und das ist das Zeichen, ihn zu ersetzen."
 
 #: docs/c/operations/get-usage-allocation.md
 msgid "*Unique Identifier* of the object whose usage is reserved. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, dessen Verwendung reserviert wird. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/get-attributes.md
 msgid "Get Attributes (C)"
@@ -4351,19 +4351,19 @@ msgstr "Get Attributes (C)"
 
 #: docs/c/operations/get-attributes.md
 msgid "Reads two attributes of a key by their tags."
-msgstr ""
+msgstr "Liest zwei Attribute eines Schlüssels über ihre Tags."
 
 #: docs/c/operations/get-attributes.md
 msgid "Prints every attribute of an object, for a report or to find out what a server keeps. After that, it reads one attribute of a vendor, which is named by the vendor and a text because KMIP has no tag for it."
-msgstr ""
+msgstr "Gibt jedes Attribut eines Objekts aus, für einen Bericht oder um herauszufinden, was ein Server aufbewahrt. Danach liest es ein Attribut eines Herstellers, das durch den Hersteller und einen Text genannt wird, weil KMIP kein Tag dafür hat."
 
 #: docs/c/operations/get-attributes.md
 msgid "*Unique Identifier* of the object whose attributes are wanted. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, dessen Attribute gewünscht sind. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*: die gewünschten Attribute; alle, wenn keine angegeben sind. Items mit dem Tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
 
 #: docs/c/operations/get-attribute-list.md
 msgid "Get Attribute List (C)"
@@ -4371,23 +4371,23 @@ msgstr "Get Attribute List (C)"
 
 #: docs/c/operations/get-attribute-list.md
 msgid "Prints the name of every attribute the object has. An attribute of KMIP comes as its tag; one of a vendor, as a structure with its name."
-msgstr ""
+msgstr "Gibt den Namen jedes Attributs aus, das das Objekt hat. Ein Attribut von KMIP kommt als sein Tag; eines eines Herstellers als Struktur mit seinem Namen."
 
 #: docs/c/operations/get-attribute-list.md
 msgid "Gives a key a *Contact Information* only if it does not have one, so that what somebody else wrote is never replaced."
-msgstr ""
+msgstr "Gibt einem Schlüssel eine *Contact Information* nur, wenn er keine hat, damit nie ersetzt wird, was jemand anderes geschrieben hat."
 
 #: docs/c/operations/get-attribute-list.md
 msgid "It uses *Add Attribute*, not *Set Attribute*: if another program adds one in between, *Add Attribute* does not change it."
-msgstr ""
+msgstr "Es verwendet *Add Attribute*, nicht *Set Attribute*: Fügt ein anderes Programm dazwischen eine hinzu, ändert *Add Attribute* sie nicht."
 
 #: docs/c/operations/get-attribute-list.md
 msgid "*Unique Identifier* of the object whose attributes are listed. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, dessen Attribute aufgelistet werden. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*: die Attribute, die das Objekt hat. Items mit dem Tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
 
 #: docs/c/operations/add-attribute.md
 msgid "Add Attribute (C)"
@@ -4395,23 +4395,23 @@ msgstr "Add Attribute (C)"
 
 #: docs/c/operations/add-attribute.md
 msgid "Gives a key a second name. The first one stays. `kmip_item_name` makes the *Name* in the form that the KMIP version of the connection has."
-msgstr ""
+msgstr "Gibt einem Schlüssel einen zweiten Namen. Der erste bleibt. `kmip_item_name` erzeugt den *Name* in der Form, die die KMIP-Version der Verbindung hat."
 
 #: docs/c/operations/add-attribute.md
 msgid "Keeps with the key something KMIP has no attribute for, here the number of a ticket. An attribute of your own has a *Vendor Identification*, which says whose it is, a name and a value."
-msgstr ""
+msgstr "Bewahrt mit dem Schlüssel etwas auf, wofür KMIP kein Attribut hat, hier die Nummer eines Tickets. Ein eigenes Attribut hat eine *Vendor Identification*, die sagt, wessen Attribut es ist, einen Namen und einen Wert."
 
 #: docs/c/operations/add-attribute.md
 msgid "[Get Attributes](1) reads it back by the vendor and the name. KMIP reserves the vendors `x` and `y`: use a name of your own."
-msgstr ""
+msgstr "[Get Attributes](1) liest es über den Hersteller und den Namen wieder. KMIP reserviert die Hersteller `x` und `y`: Verwenden Sie einen eigenen Namen."
 
 #: docs/c/operations/add-attribute.md
 msgid "*Unique Identifier* of the object to add the attribute to. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, dem das Attribut hinzugefügt werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/add-attribute.md
 msgid "**Required.** *New Attribute*: the attribute to add. The item of one attribute."
-msgstr ""
+msgstr "**Erforderlich.** *New Attribute*: das Attribut, das hinzugefügt werden soll. Das Item eines einzelnen Attributs."
 
 #: docs/c/operations/set-attribute.md
 msgid "Set Attribute (C)"
@@ -4419,19 +4419,19 @@ msgstr "Set Attribute (C)"
 
 #: docs/c/operations/set-attribute.md
 msgid "Says whom to ask about a key, whether it had a *Contact Information* before or not."
-msgstr ""
+msgstr "Sagt, an wen man sich wegen eines Schlüssels wendet, ob er vorher eine *Contact Information* hatte oder nicht."
 
 #: docs/c/operations/set-attribute.md
 msgid "Makes a key expire in a year. On its *Deactivation Date* the server ends the use of the key by itself, so a key nobody remembers does not stay in use for ever."
-msgstr ""
+msgstr "Lässt einen Schlüssel in einem Jahr ablaufen. An seinem *Deactivation Date* beendet der Server die Verwendung des Schlüssels von sich aus, ein Schlüssel, an den sich niemand erinnert, bleibt also nicht für immer in Verwendung."
 
 #: docs/c/operations/set-attribute.md
 msgid "*Unique Identifier* of the object to set the attribute of. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, dessen Attribut gesetzt werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/set-attribute.md
 msgid "**Required.** *New Attribute*: the attribute and its new value. The item of one attribute."
-msgstr ""
+msgstr "**Erforderlich.** *New Attribute*: das Attribut und sein neuer Wert. Das Item eines einzelnen Attributs."
 
 #: docs/c/operations/modify-attribute.md
 msgid "Modify Attribute (C)"
@@ -4439,27 +4439,27 @@ msgstr "Modify Attribute (C)"
 
 #: docs/c/operations/modify-attribute.md
 msgid "Changes an attribute that the object has, and that has a single value. Only the new value is needed."
-msgstr ""
+msgstr "Ändert ein Attribut, das das Objekt hat und das einen einzigen Wert hat. Nur der neue Wert wird gebraucht."
 
 #: docs/c/operations/modify-attribute.md
 msgid "Renames a key. An object may have several names, so the request also has the current one: that name changes and the others stay."
-msgstr ""
+msgstr "Benennt einen Schlüssel um. Ein Objekt kann mehrere Namen haben, die Anfrage enthält also auch den aktuellen: Dieser Name ändert sich, und die anderen bleiben."
 
 #: docs/c/operations/modify-attribute.md
 msgid "It is refused if no name of the key is `from`, or if another object already has the name `to`."
-msgstr ""
+msgstr "Es wird abgelehnt, wenn kein Name des Schlüssels `from` ist oder wenn ein anderes Objekt den Namen `to` schon hat."
 
 #: docs/c/operations/modify-attribute.md
 msgid "*Unique Identifier* of the object to modify. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, das geändert werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/modify-attribute.md
 msgid "*Current Attribute*: the value to replace, needed when the attribute has several. The item of one attribute."
-msgstr ""
+msgstr "*Current Attribute*: der Wert, der ersetzt werden soll; nötig, wenn das Attribut mehrere hat. Das Item eines einzelnen Attributs."
 
 #: docs/c/operations/modify-attribute.md
 msgid "**Required.** *New Attribute*: the new value. The item of one attribute."
-msgstr ""
+msgstr "**Erforderlich.** *New Attribute*: der neue Wert. Das Item eines einzelnen Attributs."
 
 #: docs/c/operations/delete-attribute.md
 msgid "Delete Attribute (C)"
@@ -4467,23 +4467,23 @@ msgstr "Delete Attribute (C)"
 
 #: docs/c/operations/delete-attribute.md
 msgid "Removes the *Contact Information* of a key, named by its reference. For an attribute with several values, this removes all of them."
-msgstr ""
+msgstr "Entfernt die *Contact Information* eines Schlüssels, genannt durch ihre Referenz. Bei einem Attribut mit mehreren Werten entfernt dies alle."
 
 #: docs/c/operations/delete-attribute.md
 msgid "Takes one name off a key and leaves the others, for example when no program uses the old name any more. A name that is already gone is not a problem here, so that the function can be called twice."
-msgstr ""
+msgstr "Nimmt einem Schlüssel einen Namen und lässt die anderen, zum Beispiel, wenn kein Programm den alten Namen mehr verwendet. Ein Name, der schon weg ist, ist hier kein Problem, damit sich die Funktion zweimal aufrufen lässt."
 
 #: docs/c/operations/delete-attribute.md
 msgid "*Unique Identifier* of the object to delete the attribute from. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, aus dem das Attribut gelöscht werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/delete-attribute.md
 msgid "*Current Attribute*: the attribute and value to delete. The item of one attribute."
-msgstr ""
+msgstr "*Current Attribute*: das Attribut und der Wert, die gelöscht werden sollen. Das Item eines einzelnen Attributs."
 
 #: docs/c/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*: das Attribut, das gelöscht werden soll, mit allen seinen Werten. Ein Item mit dem Tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
 
 #: docs/c/operations/adjust-attribute.md
 msgid "Adjust Attribute (C)"
@@ -4491,27 +4491,27 @@ msgstr "Adjust Attribute (C)"
 
 #: docs/c/operations/adjust-attribute.md
 msgid "Adds 30 days to the *Protection Period* of a key. The amount has the type of the attribute, here an interval in seconds."
-msgstr ""
+msgstr "Verlängert die *Protection Period* eines Schlüssels um 30 Tage. Der Betrag hat den Typ des Attributs, hier ein Intervall in Sekunden."
 
 #: docs/c/operations/adjust-attribute.md
 msgid "Takes some days off the *Protection Period* and reads what is left. The answer of *Adjust Attribute* does not have the new value, so it is asked for in the same message."
-msgstr ""
+msgstr "Verkürzt die *Protection Period* um einige Tage und liest, was übrig ist. Die Antwort von *Adjust Attribute* enthält den neuen Wert nicht, er wird also in derselben Nachricht abgefragt."
 
 #: docs/c/operations/adjust-attribute.md
 msgid "*Unique Identifier* of the object to adjust. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, das angepasst werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "**Erforderlich.** *Attribute Reference*: das Attribut, das angepasst werden soll. Ein Item mit dem Tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
 
 #: docs/c/operations/adjust-attribute.md
 msgid "**Required.** *Adjustment Type*: what to do to the value. Values of `AdjustmentType`."
-msgstr ""
+msgstr "**Erforderlich.** *Adjustment Type*: was mit dem Wert geschehen soll. Werte von `AdjustmentType`."
 
 #: docs/c/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent). An item with tag `KMIP_TAG_ADJUSTMENT_VALUE`."
-msgstr ""
+msgstr "*Adjustment Value*: um wie viel (fehlt er, um eins). Ein Item mit dem Tag `KMIP_TAG_ADJUSTMENT_VALUE`."
 
 #: docs/c/operations/encrypt.md
 msgid "Encrypt (C)"
@@ -4519,23 +4519,23 @@ msgstr "Encrypt (C)"
 
 #: docs/c/operations/encrypt.md
 msgid "Encrypts with AES-GCM. The server makes the IV (*Random IV*), and the program keeps three things: the ciphertext, the IV and the tag. None of them is secret."
-msgstr ""
+msgstr "Verschlüsselt mit AES-GCM. Der Server erzeugt den IV (*Random IV*), und das Programm bewahrt drei Dinge auf: das Chiffrat, den IV und das Tag. Keines davon ist geheim."
 
 #: docs/c/operations/encrypt.md
 msgid "Encrypts a file that does not fit in one message, in parts. The first request has the *Init Indicator*; its answer brings the *Correlation Value* that the others give back; the last one has the *Final Indicator*, and its answer brings the tag."
-msgstr ""
+msgstr "Verschlüsselt eine Datei, die nicht in eine Nachricht passt, in Teilen. Die erste Anfrage hat den *Init Indicator*; ihre Antwort bringt den *Correlation Value*, den die anderen zurückgeben; die letzte hat den *Final Indicator*, und ihre Antwort bringt das Tag."
 
 #: docs/c/operations/encrypt.md
 msgid "If it fails, throw away what was written. Not every server works in parts. The shorter way for much data is a key of its own: encrypt the data in the program with a new key, and only that key here."
-msgstr ""
+msgstr "Schlägt es fehl, verwerfen Sie, was geschrieben wurde. Nicht jeder Server arbeitet in Teilen. Der kürzere Weg bei vielen Daten ist ein eigener Schlüssel: Verschlüsseln Sie die Daten im Programm mit einem neuen Schlüssel und nur diesen Schlüssel hier."
 
 #: docs/c/operations/encrypt.md
 msgid "*Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Schlüssels. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS`."
-msgstr ""
+msgstr "*Cryptographic Parameters* (Modus, Padding, Hash-Algorithmus …); fehlen sie, werden die des Schlüssels verwendet. Ein Item mit dem Tag `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS`."
 
 #: docs/c/operations/decrypt.md
 msgid "Decrypt (C)"
@@ -4543,15 +4543,15 @@ msgstr "Decrypt (C)"
 
 #: docs/c/operations/decrypt.md
 msgid "Decrypts what the basic example of [Encrypt](1) gave: the ciphertext, with the same mode, the IV and the tag."
-msgstr ""
+msgstr "Entschlüsselt, was das einfache Beispiel von [Encrypt](1) geliefert hat: das Chiffrat, mit demselben Modus, dem IV und dem Tag."
 
 #: docs/c/operations/decrypt.md
 msgid "Decrypts a record that was encrypted with *Additional Data*: here the number of the customer, which is not encrypted but is part of the tag. A record copied to another customer, or changed, does not decrypt."
-msgstr ""
+msgstr "Entschlüsselt einen Datensatz, der mit zusätzlichen Daten (*Additional Data*) verschlüsselt wurde: hier der Nummer des Kunden, die nicht verschlüsselt wird, aber in das Tag eingeht. Ein Datensatz, der zu einem anderen Kunden kopiert oder geändert wurde, lässt sich nicht entschlüsseln."
 
 #: docs/c/operations/decrypt.md
 msgid "Servers do not agree on the *Result Reason* of a wrong tag. A key that is not Active is refused too, so write the message down before blaming the data."
-msgstr ""
+msgstr "Die Server sind sich beim *Result Reason* für ein falsches Tag nicht einig. Auch ein Schlüssel, der nicht Active ist, wird abgelehnt; halten Sie also die Meldung fest, bevor Sie die Daten verantwortlich machen."
 
 #: docs/c/operations/sign.md
 msgid "Sign (C)"
@@ -4559,15 +4559,15 @@ msgstr "Sign (C)"
 
 #: docs/c/operations/sign.md
 msgid "Signs a document with an RSA key: PKCS#1 v1.5 with SHA-256. The server computes the digest."
-msgstr ""
+msgstr "Signiert ein Dokument mit einem RSA-Schlüssel: PKCS#1 v1.5 mit SHA-256. Der Server berechnet den Hash."
 
 #: docs/c/operations/sign.md
 msgid "Signs a digest that the program computed, with RSASSA-PSS. Use it for a large file, or for a document that must not leave the program: only 32 bytes are sent."
-msgstr ""
+msgstr "Signiert mit RSASSA-PSS einen Hash, den das Programm berechnet hat. Verwenden Sie es für eine große Datei oder für ein Dokument, das das Programm nicht verlassen darf: Es werden nur 32 Bytes gesendet."
 
 #: docs/c/operations/sign.md
 msgid "Who verifies needs the same padding, hash and salt length ([Signature Verify](1))."
-msgstr ""
+msgstr "Wer verifiziert, braucht dasselbe Padding, denselben Hash und dieselbe Salt-Länge ([Signature Verify](1))."
 
 #: docs/c/operations/signature-verify.md
 msgid "Signature Verify (C)"
@@ -4575,19 +4575,19 @@ msgstr "Signature Verify (C)"
 
 #: docs/c/operations/signature-verify.md
 msgid "Verifies the signature of the basic example of [Sign](1), with the public key. The call succeeds also for a signature that is not valid: the answer is in the *Validity Indicator*."
-msgstr ""
+msgstr "Verifiziert die Signatur des einfachen Beispiels von [Sign](1) mit dem öffentlichen Schlüssel. Der Aufruf gelingt auch bei einer Signatur, die nicht gültig ist: Die Antwort steht im *Validity Indicator*."
 
 #: docs/c/operations/signature-verify.md
 msgid "Verifies an RSASSA-PSS signature over a digest, and keeps apart three things that are not the same: the signature is not valid, the server cannot tell, and there was no answer. Only the last one is worth trying again."
-msgstr ""
+msgstr "Verifiziert eine RSASSA-PSS-Signatur über einen Hash und unterscheidet drei Dinge, die nicht dasselbe sind: Die Signatur ist nicht gültig, der Server kann es nicht sagen, und es gab keine Antwort. Nur beim Letzten lohnt es sich, es noch einmal zu versuchen."
 
 #: docs/c/operations/signature-verify.md
 msgid "Whatever is not `GOOD` is not accepted."
-msgstr ""
+msgstr "Was nicht `GOOD` ist, wird nicht akzeptiert."
 
 #: docs/c/operations/signature-verify.md
 msgid "*Validity Indicator*: valid, invalid or unknown. Values of `ValidityIndicator`; 0 if absent."
-msgstr ""
+msgstr "*Validity Indicator*: gültig, ungültig oder unbekannt. Werte von `ValidityIndicator`; 0, wenn er fehlt."
 
 #: docs/c/operations/mac.md
 msgid "MAC (C)"
@@ -4595,11 +4595,11 @@ msgstr "MAC (C)"
 
 #: docs/c/operations/mac.md
 msgid "Makes an HMAC-SHA256 of a message with a key of the server."
-msgstr ""
+msgstr "Erzeugt einen HMAC-SHA256 einer Nachricht mit einem Schlüssel des Servers."
 
 #: docs/c/operations/mac.md
 msgid "Makes the code of data that arrives little by little, such as a log or a download, without having all of it in memory."
-msgstr ""
+msgstr "Erzeugt den Code von Daten, die nach und nach ankommen, etwa eines Logs oder eines Downloads, ohne sie alle im Speicher zu haben."
 
 #: docs/c/operations/mac-verify.md
 msgid "MAC Verify (C)"
@@ -4607,11 +4607,11 @@ msgstr "MAC Verify (C)"
 
 #: docs/c/operations/mac-verify.md
 msgid "Checks the code of a message, made as in the basic example of [MAC](1). The call succeeds also for a wrong code: the answer is in the *Validity Indicator*."
-msgstr ""
+msgstr "Prüft den Code einer Nachricht, erzeugt wie im einfachen Beispiel von [MAC](1). Der Aufruf gelingt auch bei einem falschen Code: Die Antwort steht im *Validity Indicator*."
 
 #: docs/c/operations/mac-verify.md
 msgid "Accepts or rejects a token that came from outside: its text, followed by 32 bytes of HMAC-SHA256. Any answer that is not a clear yes is a no: a short token, a wrong code, a refusal, a server that does not answer."
-msgstr ""
+msgstr "Akzeptiert ein Token, das von außen kam, oder weist es zurück: seinen Text, gefolgt von 32 Bytes HMAC-SHA256. Jede Antwort, die kein klares Ja ist, ist ein Nein: ein zu kurzes Token, ein falscher Code, eine Ablehnung, ein Server, der nicht antwortet."
 
 #: docs/c/operations/hash.md
 msgid "Hash (C)"
@@ -4619,15 +4619,15 @@ msgstr "Hash (C)"
 
 #: docs/c/operations/hash.md
 msgid "Computes the SHA-256 of some data. There is no key: the algorithm goes in the *Cryptographic Parameters*."
-msgstr ""
+msgstr "Berechnet den SHA-256 einiger Daten. Es gibt keinen Schlüssel: Der Algorithmus steht in den *Cryptographic Parameters*."
 
 #: docs/c/operations/hash.md
 msgid "Computes the SHA-256 of a file of any size, in parts. Use it when a rule asks for the digest to come from the server's cryptographic module; in any other case it is faster to compute it in the program."
-msgstr ""
+msgstr "Berechnet den SHA-256 einer Datei beliebiger Größe in Teilen. Verwenden Sie es, wenn eine Vorschrift verlangt, dass der Hash aus dem Kryptomodul des Servers kommt; in jedem anderen Fall ist es schneller, ihn im Programm zu berechnen."
 
 #: docs/c/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS`."
-msgstr ""
+msgstr "**Erforderlich.** *Cryptographic Parameters*: der Hash-Algorithmus. Ein Item mit dem Tag `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS`."
 
 #: docs/c/operations/encapsulate.md
 msgid "Encapsulate (C)"
@@ -4635,11 +4635,11 @@ msgstr "Encapsulate (C)"
 
 #: docs/c/operations/encapsulate.md
 msgid "Makes a shared secret for the holder of an ML-KEM private key. The secret stays in the server, under the identifier of the answer; the *Data* of the answer is what is sent."
-msgstr ""
+msgstr "Erzeugt ein gemeinsames Geheimnis für den Inhaber eines privaten ML-KEM-Schlüssels. Das Geheimnis bleibt auf dem Server, unter der Kennung aus der Antwort; gesendet wird das *Data* der Antwort."
 
 #: docs/c/operations/encapsulate.md
 msgid "The whole agreement between two ends, each with its own connection. The sender encapsulates, the receiver decapsulates, and a *MAC* made by one and verified by the other confirms that both have the same secret. ML-KEM does not say by itself that they do not."
-msgstr ""
+msgstr "Die ganze Vereinbarung zwischen zwei Seiten, jede mit ihrer eigenen Verbindung. Der Absender kapselt, der Empfänger entkapselt, und ein *MAC*, den der eine erzeugt und der andere verifiziert, bestätigt, dass beide dasselbe Geheimnis haben. ML-KEM sagt nicht von sich aus, wenn es nicht so ist."
 
 #: docs/c/operations/decapsulate.md
 msgid "Decapsulate (C)"
@@ -4647,11 +4647,11 @@ msgstr "Decapsulate (C)"
 
 #: docs/c/operations/decapsulate.md
 msgid "Recovers the secret that the other end encapsulated. The secret stays in the server: the answer has its identifier."
-msgstr ""
+msgstr "Stellt das Geheimnis wieder her, das die Gegenseite gekapselt hat. Das Geheimnis bleibt auf dem Server: Die Antwort enthält seine Kennung."
 
 #: docs/c/operations/decapsulate.md
 msgid "Recovers the secret and derives an AES-256 key from it, which is what encrypts the data of the session. The *Attributes* of *Decapsulate* give the secret the usage *Derive Key* and make it Active."
-msgstr ""
+msgstr "Stellt das Geheimnis wieder her und leitet daraus einen AES-256-Schlüssel ab, der dann die Daten der Sitzung verschlüsselt. Die *Attributes* von *Decapsulate* geben dem Geheimnis die Verwendung *Derive Key* und machen es Active."
 
 #: docs/c/operations/rng-retrieve.md
 msgid "RNG Retrieve (C)"
@@ -4659,11 +4659,11 @@ msgstr "RNG Retrieve (C)"
 
 #: docs/c/operations/rng-retrieve.md
 msgid "Asks for 32 random bytes."
-msgstr ""
+msgstr "Verlangt 32 Zufallsbytes."
 
 #: docs/c/operations/rng-retrieve.md
 msgid "Fills a buffer of any size, asking for at most 1024 bytes each time. A server may return fewer bytes than it was asked for, so the loop counts what arrives."
-msgstr ""
+msgstr "Füllt einen Puffer beliebiger Größe und verlangt dabei jedes Mal höchstens 1024 Bytes. Ein Server darf weniger Bytes zurückgeben, als verlangt wurden, die Schleife zählt also, was ankommt."
 
 #: docs/c/operations/rng-seed.md
 msgid "RNG Seed (C)"
@@ -4671,11 +4671,11 @@ msgstr "RNG Seed (C)"
 
 #: docs/c/operations/rng-seed.md
 msgid "Gives the server's generator some bytes to mix in, and prints how many it used."
-msgstr ""
+msgstr "Gibt dem Generator des Servers einige Bytes zum Einmischen und gibt aus, wie viele er verwendet hat."
 
 #: docs/c/operations/rng-seed.md
 msgid "Gives a seed, for example from a hardware generator of the program, and then asks for random bytes. The seed is a help and not a condition: a server that uses none of it, or does not have the operation, still gives good random bytes."
-msgstr ""
+msgstr "Gibt einen Seed, zum Beispiel aus einem Hardwaregenerator des Programms, und verlangt dann Zufallsbytes. Der Seed ist eine Hilfe und keine Bedingung: Ein Server, der nichts davon verwendet oder die Operation nicht hat, liefert trotzdem gute Zufallsbytes."
 
 #: docs/c/operations/certify.md
 msgid "Certify (C)"
@@ -4683,15 +4683,15 @@ msgstr "Certify (C)"
 
 #: docs/c/operations/certify.md
 msgid "Asks for an X.509 certificate for a public key of the server, and reads it. The subject goes in the attributes."
-msgstr ""
+msgstr "Verlangt ein X.509-Zertifikat für einen öffentlichen Schlüssel des Servers und liest es. Das Subject steht in den Attributen."
 
 #: docs/c/operations/certify.md
 msgid "Signs a certificate request (PKCS#10) that was made outside the server, for example by a web server that keeps its own key. The *Link* to a private key says which authority signs, when the server has more than one."
-msgstr ""
+msgstr "Signiert eine Zertifikatsanfrage (PKCS#10), die außerhalb des Servers erzeugt wurde, zum Beispiel von einem Webserver, der seinen eigenen Schlüssel behält. Der *Link* auf einen privaten Schlüssel sagt, welche Zertifizierungsstelle signiert, wenn der Server mehr als eine hat."
 
 #: docs/c/operations/certify.md
 msgid "*Certificate Request Type*, if the request carries a certificate request. Values of `CertificateRequestType`; 0 if absent."
-msgstr ""
+msgstr "*Certificate Request Type*, wenn die Anfrage eine Zertifikatsanfrage enthält. Werte von `CertificateRequestType`; 0, wenn er fehlt."
 
 #: docs/c/operations/re-certify.md
 msgid "Re-certify (C)"
@@ -4699,15 +4699,15 @@ msgstr "Re-certify (C)"
 
 #: docs/c/operations/re-certify.md
 msgid "Renews a certificate. `id` is the one that is about to expire."
-msgstr ""
+msgstr "Erneuert ein Zertifikat. `id` ist das, das bald abläuft."
 
 #: docs/c/operations/re-certify.md
 msgid "Renews a certificate with new dates, and finds later which one is current. With an *Offset* of 0 the new certificate is valid from now on, for as long as the old one was; without it, it has the same dates. The name passes to the new certificate, so the one that has the name is the current one."
-msgstr ""
+msgstr "Erneuert ein Zertifikat mit neuen Daten und findet später, welches das aktuelle ist. Mit einem *Offset* von 0 ist das neue Zertifikat von jetzt an gültig, so lange, wie es das alte war; ohne ihn hat es dieselben Daten. Der Name geht auf das neue Zertifikat über, das mit dem Namen ist also das aktuelle."
 
 #: docs/c/operations/re-certify.md
 msgid "*Unique Identifier* of the certificate to renew. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Zertifikats, das erneuert werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/validate.md
 msgid "Validate (C)"
@@ -4715,19 +4715,19 @@ msgstr "Validate (C)"
 
 #: docs/c/operations/validate.md
 msgid "Asks whether a certificate of the server is valid today. `id` is its identifier."
-msgstr ""
+msgstr "Fragt, ob ein Zertifikat des Servers heute gültig ist. `id` ist seine Kennung."
 
 #: docs/c/operations/validate.md
 msgid "Checks a chain that the program received, at the date of a signature: a certificate that has expired since then was still good on that day. The certificates are sent as they are, and the server stores none of them."
-msgstr ""
+msgstr "Prüft eine Kette, die das Programm bekommen hat, zum Datum einer Signatur: Ein Zertifikat, das seitdem abgelaufen ist, war an jenem Tag noch gut. Die Zertifikate werden gesendet, wie sie sind, und der Server speichert keines davon."
 
 #: docs/c/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `KMIP_TAG_CERTIFICATE`."
-msgstr ""
+msgstr "*Certificate*: Zertifikate der Kette, als Wert angegeben. Items mit dem Tag `KMIP_TAG_CERTIFICATE`."
 
 #: docs/c/operations/validate.md
 msgid "*Validity Indicator*: valid, invalid or unknown. Values of `ValidityIndicator`."
-msgstr ""
+msgstr "*Validity Indicator*: gültig, ungültig oder unbekannt. Werte von `ValidityIndicator`."
 
 #: docs/c/operations/re-provision.md
 msgid "Re-Provision (C)"
@@ -4735,23 +4735,23 @@ msgstr "Re-Provision (C)"
 
 #: docs/c/operations/re-provision.md
 msgid "Asks for a new certificate for this client, with a certificate request made with a new key."
-msgstr ""
+msgstr "Verlangt ein neues Zertifikat für diesen Client, mit einer Zertifikatsanfrage, die mit einem neuen Schlüssel erzeugt wurde."
 
 #: docs/c/operations/re-provision.md
 msgid "Goes from the old certificate to the new one without being locked out: it reads the new certificate, stores it, and connects with it. The old connection is closed only when the new one works."
-msgstr ""
+msgstr "Wechselt vom alten Zertifikat zum neuen, ohne sich auszusperren: Es liest das neue Zertifikat, speichert es und verbindet sich damit. Die alte Verbindung wird erst geschlossen, wenn das neue funktioniert."
 
 #: docs/c/operations/re-provision.md
 msgid "Store the new private key before sending *Re-Provision*: from its answer on, the server may refuse the old certificate."
-msgstr ""
+msgstr "Speichern Sie den neuen privaten Schlüssel, bevor Sie *Re-Provision* senden: Von dessen Antwort an kann der Server das alte Zertifikat ablehnen."
 
 #: docs/c/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `KMIP_TAG_CERTIFICATE_REQUEST`."
-msgstr ""
+msgstr "*Certificate Request*, die der Server signieren soll. Ein Item mit dem Tag `KMIP_TAG_CERTIFICATE_REQUEST`."
 
 #: docs/c/operations/re-provision.md
 msgid "*Certificate* to replace the current one with. An item with tag `KMIP_TAG_CERTIFICATE`."
-msgstr ""
+msgstr "*Certificate*, durch das das aktuelle ersetzt werden soll. Ein Item mit dem Tag `KMIP_TAG_CERTIFICATE`."
 
 #: docs/c/operations/discover-versions.md
 msgid "Discover Versions (C)"
@@ -4759,23 +4759,23 @@ msgstr "Discover Versions (C)"
 
 #: docs/c/operations/discover-versions.md
 msgid "Prints the versions of KMIP that the server has, its preferred one first."
-msgstr ""
+msgstr "Gibt die KMIP-Versionen aus, die der Server hat, seine bevorzugte zuerst."
 
 #: docs/c/operations/discover-versions.md
 msgid "Sends the versions that this program accepts, and takes the first one that both ends have. Use it to say clearly why a server does not serve, before the program starts."
-msgstr ""
+msgstr "Sendet die Versionen, die dieses Programm akzeptiert, und nimmt die erste, die beide Seiten haben. Verwenden Sie es, um klar zu sagen, warum ein Server nicht taugt, bevor das Programm beginnt."
 
 #: docs/c/operations/discover-versions.md
 msgid "To use the version, give it in `version` of the options when connecting ([connecting](1))."
-msgstr ""
+msgstr "Um die Version zu verwenden, geben Sie sie beim Verbinden in `version` der Optionen an ([Verbinden](1))."
 
 #: docs/c/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `KMIP_TAG_PROTOCOL_VERSION`."
-msgstr ""
+msgstr "*Protocol Version*: die Versionen, die der Absender unterstützt, die bevorzugte zuerst. Sind keine angegeben, antwortet der Empfänger mit allen seinen. Items mit dem Tag `KMIP_TAG_PROTOCOL_VERSION`."
 
 #: docs/c/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `KMIP_TAG_PROTOCOL_VERSION`."
-msgstr ""
+msgstr "*Protocol Version*: die Versionen, die der Empfänger von den genannten unterstützt, seine bevorzugte zuerst. Items mit dem Tag `KMIP_TAG_PROTOCOL_VERSION`."
 
 #: docs/c/operations/query.md
 msgid "Query (C)"
@@ -4783,67 +4783,67 @@ msgstr "Query (C)"
 
 #: docs/c/operations/query.md
 msgid "Asks for the operations the server has, and for its name and version."
-msgstr ""
+msgstr "Fragt nach den Operationen, die der Server hat, und nach seinem Namen und seiner Version."
 
 #: docs/c/operations/query.md
 msgid "Checks, before the program starts its work, that the server has what it needs: an operation, an object type and a profile. One clear message at the start is better than a refusal in the middle."
-msgstr ""
+msgstr "Prüft, bevor das Programm seine Arbeit beginnt, dass der Server hat, was es braucht: eine Operation, einen Objekttyp und ein Profil. Eine klare Meldung am Anfang ist besser als eine Ablehnung mittendrin."
 
 #: docs/c/operations/query.md
 msgid "*Query Function*, once for each thing asked. Values of `QueryFunction`."
-msgstr ""
+msgstr "*Query Function*, einmal für jede Sache, nach der gefragt wird. Werte von `QueryFunction`."
 
 #: docs/c/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `KMIP_TAG_OBJECT_GROUPS`."
-msgstr ""
+msgstr "*Object Groups*: nur für die Mitglieder dieser Gruppen antworten. Ein Item mit dem Tag `KMIP_TAG_OBJECT_GROUPS`."
 
 #: docs/c/operations/query.md
 msgid "*Operation*, once for each one supported. Values of `Operation`."
-msgstr ""
+msgstr "*Operation*, einmal für jede unterstützte. Werte von `Operation`."
 
 #: docs/c/operations/query.md
 msgid "*Object Type*, once for each one supported. Values of `ObjectType`."
-msgstr ""
+msgstr "*Object Type*, einmal für jeden unterstützten. Werte von `ObjectType`."
 
 #: docs/c/operations/query.md
 msgid "*Server Information*. An item with tag `KMIP_TAG_SERVER_INFORMATION`."
-msgstr ""
+msgstr "*Server Information*. Ein Item mit dem Tag `KMIP_TAG_SERVER_INFORMATION`."
 
 #: docs/c/operations/query.md
 msgid "*Extension Information*, once for each extension. Items with tag `KMIP_TAG_EXTENSION_INFORMATION`."
-msgstr ""
+msgstr "*Extension Information*, einmal für jede Erweiterung. Items mit dem Tag `KMIP_TAG_EXTENSION_INFORMATION`."
 
 #: docs/c/operations/query.md
 msgid "*Attestation Type*, once for each one supported. Values of `AttestationType`."
-msgstr ""
+msgstr "*Attestation Type*, einmal für jeden unterstützten. Werte von `AttestationType`."
 
 #: docs/c/operations/query.md
 msgid "*RNG Parameters*, once for each random number generator. Items with tag `KMIP_TAG_RNG_PARAMETERS`."
-msgstr ""
+msgstr "*RNG Parameters*, einmal für jeden Zufallsgenerator. Items mit dem Tag `KMIP_TAG_RNG_PARAMETERS`."
 
 #: docs/c/operations/query.md
 msgid "*Profile Information*, once for each profile. Items with tag `KMIP_TAG_PROFILE_INFORMATION`."
-msgstr ""
+msgstr "*Profile Information*, einmal für jedes Profil. Items mit dem Tag `KMIP_TAG_PROFILE_INFORMATION`."
 
 #: docs/c/operations/query.md
 msgid "*Validation Information*, once for each validation. Items with tag `KMIP_TAG_VALIDATION_INFORMATION`."
-msgstr ""
+msgstr "*Validation Information*, einmal für jede Validierung. Items mit dem Tag `KMIP_TAG_VALIDATION_INFORMATION`."
 
 #: docs/c/operations/query.md
 msgid "*Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `KMIP_TAG_CAPABILITY_INFORMATION`."
-msgstr ""
+msgstr "*Capability Information*. KMIP 2.x erlaubt mehrere; KMIP 3.0 nur eine von einem Server. Items mit dem Tag `KMIP_TAG_CAPABILITY_INFORMATION`."
 
 #: docs/c/operations/query.md
 msgid "*Client Registration Method*, once for each one supported. Values of `ClientRegistrationMethod`."
-msgstr ""
+msgstr "*Client Registration Method*, einmal für jede unterstützte. Werte von `ClientRegistrationMethod`."
 
 #: docs/c/operations/query.md
 msgid "*Defaults Information*. An item with tag `KMIP_TAG_DEFAULTS_INFORMATION`."
-msgstr ""
+msgstr "*Defaults Information*. Ein Item mit dem Tag `KMIP_TAG_DEFAULTS_INFORMATION`."
 
 #: docs/c/operations/query.md
 msgid "*Credential Information*. KMIP 3.0. An item with tag `KMIP_TAG_CREDENTIAL_INFORMATION`."
-msgstr ""
+msgstr "*Credential Information*. KMIP 3.0. Ein Item mit dem Tag `KMIP_TAG_CREDENTIAL_INFORMATION`."
 
 #: docs/c/operations/ping.md
 msgid "Ping (C)"
@@ -4851,15 +4851,15 @@ msgstr "Ping (C)"
 
 #: docs/c/operations/ping.md
 msgid "Asks whether the server answers. There is nothing to read in the answer."
-msgstr ""
+msgstr "Fragt, ob der Server antwortet. In der Antwort gibt es nichts zu lesen."
 
 #: docs/c/operations/ping.md
 msgid "A check for a monitor, which must not wait long. The call has a time limit of its own, so the check uses the program's connection. It tells a server that does not answer from one that answers with an error."
-msgstr ""
+msgstr "Eine Prüfung für eine Überwachung, die nicht lange warten darf. Der Aufruf hat ein eigenes Zeitlimit, die Prüfung verwendet also die Verbindung des Programms. Sie unterscheidet einen Server, der nicht antwortet, von einem, der mit einem Fehler antwortet."
 
 #: docs/c/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. If the connection was lost, opening it again has the limits of the connection (`connect_timeout_ms`). A *Ping* whose connection fails is not sent again, unless the `also` of the connection's `retry` has it. A connection over a transport of the program's own (`kmip_client_over`) limits one exchange only if it has `limit_next_exchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "Das Limit umfasst das Senden der Anfrage und das Lesen der Antwort. Ging die Verbindung verloren, gelten für das erneute Öffnen die Limits der Verbindung (`connect_timeout_ms`). Ein *Ping*, dessen Verbindung fehlschlägt, wird nicht noch einmal gesendet, es sei denn, das `also` im `retry` der Verbindung enthält es. Eine Verbindung über einen eigenen Transport des Programms (`kmip_client_over`) begrenzt einen einzelnen Austausch nur, wenn er `limit_next_exchange` hat: Ohne es schlägt der Aufruf fehl, bevor etwas gesendet wird."
 
 #: docs/c/operations/log.md
 msgid "Log (C)"
@@ -4867,11 +4867,11 @@ msgstr "Log (C)"
 
 #: docs/c/operations/log.md
 msgid "Writes a message in the log of the server."
-msgstr ""
+msgstr "Schreibt eine Nachricht in das Log des Servers."
 
 #: docs/c/operations/log.md
 msgid "Marks the steps of a job with its own number, to find later in the log of the server what the job did. A server may not have *Log*, and the job must not fail because of that."
-msgstr ""
+msgstr "Kennzeichnet die Schritte eines Auftrags mit dessen eigener Nummer, um später im Log des Servers zu finden, was der Auftrag getan hat. Ein Server hat möglicherweise kein *Log*, und der Auftrag darf deswegen nicht fehlschlagen."
 
 #: docs/c/operations/login.md
 msgid "Login (C)"
@@ -4879,27 +4879,27 @@ msgstr "Login (C)"
 
 #: docs/c/operations/login.md
 msgid "Gets a ticket and sends it with every request that follows on this connection, as a *Credential*."
-msgstr ""
+msgstr "Holt ein Ticket und sendet es mit jeder folgenden Anfrage auf dieser Verbindung, als *Credential*."
 
 #: docs/c/operations/login.md
 msgid "Does some work with a ticket that lasts ten minutes and a hundred requests at most, and ends it whatever the result. If the ticket is stolen or the program stops half way, it is soon of no use."
-msgstr ""
+msgstr "Erledigt eine Arbeit mit einem Ticket, das höchstens zehn Minuten und hundert Anfragen gilt, und beendet es, was auch immer das Ergebnis ist. Wird das Ticket gestohlen oder bricht das Programm auf halbem Weg ab, ist es bald nutzlos."
 
 #: docs/c/operations/login.md
 msgid "`session` goes on without the ticket: it can be used again, or logged in again."
-msgstr ""
+msgstr "`session` arbeitet ohne das Ticket weiter: Sie kann wieder verwendet oder wieder angemeldet werden."
 
 #: docs/c/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `KMIP_TAG_LEASE_TIME`."
-msgstr ""
+msgstr "*Lease Time*: wie lange das Ticket gelten soll. Ein Item mit dem Tag `KMIP_TAG_LEASE_TIME`."
 
 #: docs/c/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `KMIP_TAG_USAGE_LIMITS`."
-msgstr ""
+msgstr "*Usage Limits* für die Operationen, die mit dem Ticket ausgeführt werden. Ein Item mit dem Tag `KMIP_TAG_USAGE_LIMITS`."
 
 #: docs/c/operations/login.md
 msgid "*Ticket*: the ticket. An item with tag `KMIP_TAG_TICKET`."
-msgstr ""
+msgstr "*Ticket*: das Ticket. Ein Item mit dem Tag `KMIP_TAG_TICKET`."
 
 #: docs/c/operations/delegated-login.md
 msgid "Delegated Login (C)"
@@ -4907,23 +4907,23 @@ msgstr "Delegated Login (C)"
 
 #: docs/c/operations/delegated-login.md
 msgid "Gets a ticket that can only encrypt, and only with one key. It can be given to a program that must not do anything else."
-msgstr ""
+msgstr "Holt ein Ticket, das nur verschlüsseln kann, und nur mit einem Schlüssel. Es kann einem Programm gegeben werden, das nichts anderes tun darf."
 
 #: docs/c/operations/delegated-login.md
 msgid "**Check every `kmip_item_add`**, as `built` does. It returns `false`, and adds nothing, if the identifier is null or not UTF-8. The right would then have no object, and a right without objects is over every object."
-msgstr ""
+msgstr "**Prüfen Sie jedes `kmip_item_add`**, wie `built` es tut. Es gibt `false` zurück und fügt nichts hinzu, wenn die Kennung null oder kein UTF-8 ist. Das Recht hätte dann kein Objekt, und ein Recht ohne Objekte gilt für jedes Objekt."
 
 #: docs/c/operations/delegated-login.md
 msgid "Gives a worker two rights: to encrypt a thousand times with one key, and to verify with another without a limit. The worker sends the ticket on its own connection, and can do nothing else with it."
-msgstr ""
+msgstr "Gibt einem Worker zwei Rechte: tausendmal mit einem Schlüssel zu verschlüsseln und mit einem anderen ohne Grenze zu verifizieren. Der Worker sendet das Ticket auf seiner eigenen Verbindung und kann damit nichts anderes tun."
 
 #: docs/c/operations/delegated-login.md
 msgid "When the worker is another program, send it the ticket as you would send a password."
-msgstr ""
+msgstr "Ist der Worker ein anderes Programm, senden Sie ihm das Ticket so, wie Sie ein Passwort senden würden."
 
 #: docs/c/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `KMIP_TAG_RIGHTS`."
-msgstr ""
+msgstr "**Erforderlich.** *Rights*, die das Ticket seinem Inhaber gibt. Ein Item mit dem Tag `KMIP_TAG_RIGHTS`."
 
 #: docs/c/operations/logout.md
 msgid "Logout (C)"
@@ -4931,15 +4931,15 @@ msgstr "Logout (C)"
 
 #: docs/c/operations/logout.md
 msgid "Ends a ticket. `login` is the answer of [Login](1), which still holds it."
-msgstr ""
+msgstr "Beendet ein Ticket. `login` ist die Antwort von [Login](1), die es noch hält."
 
 #: docs/c/operations/logout.md
 msgid "Ends the ticket on every way out of a function. All the steps that can fail jump to the same place, where the ticket is ended and freed. A ticket that expired before is already what was wanted, so that refusal is not a problem."
-msgstr ""
+msgstr "Beendet das Ticket auf jedem Weg aus einer Funktion heraus. Alle Schritte, die fehlschlagen können, springen an dieselbe Stelle, wo das Ticket beendet und freigegeben wird. Ein Ticket, das vorher abgelaufen ist, ist schon das, was gewollt war, diese Ablehnung ist also kein Problem."
 
 #: docs/c/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `KMIP_TAG_TICKET`."
-msgstr ""
+msgstr "**Erforderlich.** *Ticket*, das ungültig gemacht werden soll. Ein Item mit dem Tag `KMIP_TAG_TICKET`."
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (C)"
@@ -4947,23 +4947,23 @@ msgstr "Set Endpoint Role (C)"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Exchanges the roles and answers what the server sends on this connection. `kmip_client_serve` sends *Set Endpoint Role* and goes on to serve, until the server gives the role back or closes."
-msgstr ""
+msgstr "Tauscht die Rollen und beantwortet, was der Server auf dieser Verbindung sendet. `kmip_client_serve` sendet *Set Endpoint Role* und antwortet dann weiter, bis der Server die Rolle zurückgibt oder schließt."
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Each wait for a request of the server ends with the `timeout_ms` of the connection. `kmip_set_endpoint_role` sends the operation alone: after it the library does not answer the server, so it is of use only for tests."
-msgstr ""
+msgstr "Jedes Warten auf eine Anfrage des Servers endet mit dem `timeout_ms` der Verbindung. `kmip_set_endpoint_role` sendet nur die Operation: Danach antwortet die Bibliothek dem Server nicht, sie nützt also nur für Tests."
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Gives the server a connection of its own to send its news, so that the program keeps sending requests on another one. It waits for as long as it takes, and it tells a server without this operation from a failure: in that case the program has to ask by itself from time to time."
-msgstr ""
+msgstr "Gibt dem Server eine eigene Verbindung, um seine Neuigkeiten zu senden, damit das Programm auf einer anderen weiter Anfragen sendet. Es wartet, so lange es dauert, und unterscheidet einen Server ohne diese Operation von einem Fehler: In diesem Fall muss das Programm von Zeit zu Zeit selbst fragen."
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "**Required.** *Endpoint Role* the receiver should take. Values of `EndpointRole`."
-msgstr ""
+msgstr "**Erforderlich.** *Endpoint Role*, die der Empfänger übernehmen soll. Werte von `EndpointRole`."
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "*Endpoint Role* the receiver took. Values of `EndpointRole`."
-msgstr ""
+msgstr "*Endpoint Role*, die der Empfänger übernommen hat. Werte von `EndpointRole`."
 
 #: docs/c/operations/get-constraints.md
 msgid "Get Constraints (C)"
@@ -4971,19 +4971,19 @@ msgstr "Get Constraints (C)"
 
 #: docs/c/operations/get-constraints.md
 msgid "Prints the constraints that the server applies."
-msgstr ""
+msgstr "Gibt die Beschränkungen aus, die der Server anwendet."
 
 #: docs/c/operations/get-constraints.md
 msgid "Checks a planned AES key against the constraints before making it, to choose another length or to tell the user why it cannot be done."
-msgstr ""
+msgstr "Prüft einen geplanten AES-Schlüssel gegen die Beschränkungen, bevor er erzeugt wird, um eine andere Länge zu wählen oder dem Benutzer zu sagen, warum es nicht geht."
 
 #: docs/c/operations/get-constraints.md
 msgid "It reads the length of a constraint as the shortest allowed. KMIP does not say whether it is that or the only one: look at what your server does. The last word is the server's, which refuses a key with the *Result Reason* *Constraint Violation*."
-msgstr ""
+msgstr "Es liest die Länge einer Beschränkung als die kürzeste erlaubte. KMIP sagt nicht, ob sie das ist oder die einzige: Sehen Sie sich an, was Ihr Server tut. Das letzte Wort hat der Server, der einen Schlüssel mit dem *Result Reason* *Constraint Violation* ablehnt."
 
 #: docs/c/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `KMIP_TAG_CONSTRAINTS`."
-msgstr ""
+msgstr "*Constraints*, die der Server anwendet. Ein Item mit dem Tag `KMIP_TAG_CONSTRAINTS`."
 
 #: docs/c/operations/set-constraints.md
 msgid "Set Constraints (C)"
@@ -4991,15 +4991,15 @@ msgstr "Set Constraints (C)"
 
 #: docs/c/operations/set-constraints.md
 msgid "From now on the server only takes AES keys of 256 bits. This replaces every constraint there was."
-msgstr ""
+msgstr "Von jetzt an nimmt der Server nur AES-Schlüssel mit 256 Bits. Dies ersetzt jede Beschränkung, die es gab."
 
 #: docs/c/operations/set-constraints.md
 msgid "KMIP does not say whether a length in a constraint is the shortest allowed or the only one. With 256, the longest of AES, it is the same."
-msgstr ""
+msgstr "KMIP sagt nicht, ob eine Länge in einer Beschränkung die kürzeste erlaubte oder die einzige ist. Bei 256, der längsten von AES, ist es dasselbe."
 
 #: docs/c/operations/set-constraints.md
 msgid "Adds one constraint and keeps those that other people set: it reads them, adds the new one, and writes them all back. The second function removes them all."
-msgstr ""
+msgstr "Fügt eine Beschränkung hinzu und behält die, die andere gesetzt haben: Es liest sie, fügt die neue hinzu und schreibt alle zurück. Die zweite Funktion entfernt sie alle."
 
 #: docs/c/operations/set-constraints.md
 msgid "Nothing stops another program from writing between the two requests: let only one program change them."
@@ -5839,7 +5839,7 @@ msgstr ""
 
 #: docs/java/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*: die gewünschten Attribute; alle, wenn keine angegeben sind. Items mit dem Tag `Tag.ATTRIBUTE_REFERENCE`."
 
 #: docs/java/operations/get-attribute-list.md
 msgid "Get Attribute List (Java)"
@@ -5855,7 +5855,7 @@ msgstr ""
 
 #: docs/java/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*: die Attribute, die das Objekt hat. Items mit dem Tag `Tag.ATTRIBUTE_REFERENCE`."
 
 #: docs/java/operations/add-attribute.md
 msgid "Add Attribute (Java)"
@@ -5919,7 +5919,7 @@ msgstr ""
 
 #: docs/java/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag.ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*: das Attribut, das gelöscht werden soll, mit allen seinen Werten. Ein Item mit dem Tag `Tag.ATTRIBUTE_REFERENCE`."
 
 #: docs/java/operations/adjust-attribute.md
 msgid "Adjust Attribute (Java)"
@@ -5943,11 +5943,11 @@ msgstr ""
 
 #: docs/java/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag.ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "**Erforderlich.** *Attribute Reference*: das Attribut, das angepasst werden soll. Ein Item mit dem Tag `Tag.ATTRIBUTE_REFERENCE`."
 
 #: docs/java/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent). An item with tag `Tag.ADJUSTMENT_VALUE`."
-msgstr ""
+msgstr "*Adjustment Value*: um wie viel (fehlt er, um eins). Ein Item mit dem Tag `Tag.ADJUSTMENT_VALUE`."
 
 #: docs/java/operations/encrypt.md
 msgid "Encrypt (Java)"
@@ -5967,7 +5967,7 @@ msgstr ""
 
 #: docs/java/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`."
-msgstr ""
+msgstr "*Cryptographic Parameters* (Modus, Padding, Hash-Algorithmus …); fehlen sie, werden die des Schlüssels verwendet. Ein Item mit dem Tag `Tag.CRYPTOGRAPHIC_PARAMETERS`."
 
 #: docs/java/operations/decrypt.md
 msgid "Decrypt (Java)"
@@ -6059,7 +6059,7 @@ msgstr ""
 
 #: docs/java/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`."
-msgstr ""
+msgstr "**Erforderlich.** *Cryptographic Parameters*: der Hash-Algorithmus. Ein Item mit dem Tag `Tag.CRYPTOGRAPHIC_PARAMETERS`."
 
 #: docs/java/operations/encapsulate.md
 msgid "Encapsulate (Java)"
@@ -6167,7 +6167,7 @@ msgstr ""
 
 #: docs/java/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `Tag.CERTIFICATE`."
-msgstr ""
+msgstr "*Certificate*: Zertifikate der Kette, als Wert angegeben. Items mit dem Tag `Tag.CERTIFICATE`."
 
 #: docs/java/operations/re-provision.md
 msgid "Re-Provision (Java)"
@@ -6191,11 +6191,11 @@ msgstr ""
 
 #: docs/java/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `Tag.CERTIFICATE_REQUEST`."
-msgstr ""
+msgstr "*Certificate Request*, die der Server signieren soll. Ein Item mit dem Tag `Tag.CERTIFICATE_REQUEST`."
 
 #: docs/java/operations/re-provision.md
 msgid "*Certificate* to replace the current one with. An item with tag `Tag.CERTIFICATE`."
-msgstr ""
+msgstr "*Certificate*, durch das das aktuelle ersetzt werden soll. Ein Item mit dem Tag `Tag.CERTIFICATE`."
 
 #: docs/java/operations/discover-versions.md
 msgid "Discover Versions (Java)"
@@ -6215,11 +6215,11 @@ msgstr ""
 
 #: docs/java/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.PROTOCOL_VERSION`."
-msgstr ""
+msgstr "*Protocol Version*: die Versionen, die der Absender unterstützt, die bevorzugte zuerst. Sind keine angegeben, antwortet der Empfänger mit allen seinen. Items mit dem Tag `Tag.PROTOCOL_VERSION`."
 
 #: docs/java/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `Tag.PROTOCOL_VERSION`."
-msgstr ""
+msgstr "*Protocol Version*: die Versionen, die der Empfänger von den genannten unterstützt, seine bevorzugte zuerst. Items mit dem Tag `Tag.PROTOCOL_VERSION`."
 
 #: docs/java/operations/query.md
 msgid "Query (Java)"
@@ -6239,39 +6239,39 @@ msgstr ""
 
 #: docs/java/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `Tag.OBJECT_GROUPS`."
-msgstr ""
+msgstr "*Object Groups*: nur für die Mitglieder dieser Gruppen antworten. Ein Item mit dem Tag `Tag.OBJECT_GROUPS`."
 
 #: docs/java/operations/query.md
 msgid "*Server Information*. An item with tag `Tag.SERVER_INFORMATION`."
-msgstr ""
+msgstr "*Server Information*. Ein Item mit dem Tag `Tag.SERVER_INFORMATION`."
 
 #: docs/java/operations/query.md
 msgid "*Extension Information*, once for each extension. Items with tag `Tag.EXTENSION_INFORMATION`."
-msgstr ""
+msgstr "*Extension Information*, einmal für jede Erweiterung. Items mit dem Tag `Tag.EXTENSION_INFORMATION`."
 
 #: docs/java/operations/query.md
 msgid "*RNG Parameters*, once for each random number generator. Items with tag `Tag.RNG_PARAMETERS`."
-msgstr ""
+msgstr "*RNG Parameters*, einmal für jeden Zufallsgenerator. Items mit dem Tag `Tag.RNG_PARAMETERS`."
 
 #: docs/java/operations/query.md
 msgid "*Profile Information*, once for each profile. Items with tag `Tag.PROFILE_INFORMATION`."
-msgstr ""
+msgstr "*Profile Information*, einmal für jedes Profil. Items mit dem Tag `Tag.PROFILE_INFORMATION`."
 
 #: docs/java/operations/query.md
 msgid "*Validation Information*, once for each validation. Items with tag `Tag.VALIDATION_INFORMATION`."
-msgstr ""
+msgstr "*Validation Information*, einmal für jede Validierung. Items mit dem Tag `Tag.VALIDATION_INFORMATION`."
 
 #: docs/java/operations/query.md
 msgid "*Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `Tag.CAPABILITY_INFORMATION`."
-msgstr ""
+msgstr "*Capability Information*. KMIP 2.x erlaubt mehrere; KMIP 3.0 nur eine von einem Server. Items mit dem Tag `Tag.CAPABILITY_INFORMATION`."
 
 #: docs/java/operations/query.md
 msgid "*Defaults Information*. An item with tag `Tag.DEFAULTS_INFORMATION`."
-msgstr ""
+msgstr "*Defaults Information*. Ein Item mit dem Tag `Tag.DEFAULTS_INFORMATION`."
 
 #: docs/java/operations/query.md
 msgid "*Credential Information*. KMIP 3.0. An item with tag `Tag.CREDENTIAL_INFORMATION`."
-msgstr ""
+msgstr "*Credential Information*. KMIP 3.0. Ein Item mit dem Tag `Tag.CREDENTIAL_INFORMATION`."
 
 #: docs/java/operations/ping.md
 msgid "Ping (Java)"
@@ -6327,15 +6327,15 @@ msgstr ""
 
 #: docs/java/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag.LEASE_TIME`."
-msgstr ""
+msgstr "*Lease Time*: wie lange das Ticket gelten soll. Ein Item mit dem Tag `Tag.LEASE_TIME`."
 
 #: docs/java/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `Tag.USAGE_LIMITS`."
-msgstr ""
+msgstr "*Usage Limits* für die Operationen, die mit dem Ticket ausgeführt werden. Ein Item mit dem Tag `Tag.USAGE_LIMITS`."
 
 #: docs/java/operations/login.md
 msgid "*Ticket*: the ticket. An item with tag `Tag.TICKET`."
-msgstr ""
+msgstr "*Ticket*: das Ticket. Ein Item mit dem Tag `Tag.TICKET`."
 
 #: docs/java/operations/delegated-login.md
 msgid "Delegated Login (Java)"
@@ -6359,7 +6359,7 @@ msgstr ""
 
 #: docs/java/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `Tag.RIGHTS`."
-msgstr ""
+msgstr "**Erforderlich.** *Rights*, die das Ticket seinem Inhaber gibt. Ein Item mit dem Tag `Tag.RIGHTS`."
 
 #: docs/java/operations/logout.md
 msgid "Logout (Java)"
@@ -6379,7 +6379,7 @@ msgstr ""
 
 #: docs/java/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `Tag.TICKET`."
-msgstr ""
+msgstr "**Erforderlich.** *Ticket*, das ungültig gemacht werden soll. Ein Item mit dem Tag `Tag.TICKET`."
 
 #: docs/java/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Java)"
@@ -6415,7 +6415,7 @@ msgstr ""
 
 #: docs/java/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag.CONSTRAINTS`."
-msgstr ""
+msgstr "*Constraints*, die der Server anwendet. Ein Item mit dem Tag `Tag.CONSTRAINTS`."
 
 #: docs/java/operations/set-constraints.md
 msgid "Set Constraints (Java)"
@@ -6947,7 +6947,7 @@ msgstr ""
 
 #: docs/csharp/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag.AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: die gewünschten Attribute; alle, wenn keine angegeben sind. Items mit dem Tag `Tag.AttributeReference`."
 
 #: docs/csharp/operations/get-attribute-list.md
 msgid "Get Attribute List (C#)"
@@ -6955,7 +6955,7 @@ msgstr "Get Attribute List (C#)"
 
 #: docs/csharp/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag.AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: die Attribute, die das Objekt hat. Items mit dem Tag `Tag.AttributeReference`."
 
 #: docs/csharp/operations/add-attribute.md
 msgid "Add Attribute (C#)"
@@ -6979,7 +6979,7 @@ msgstr "Delete Attribute (C#)"
 
 #: docs/csharp/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag.AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: das Attribut, das gelöscht werden soll, mit allen seinen Werten. Ein Item mit dem Tag `Tag.AttributeReference`."
 
 #: docs/csharp/operations/adjust-attribute.md
 msgid "Adjust Attribute (C#)"
@@ -6987,11 +6987,11 @@ msgstr "Adjust Attribute (C#)"
 
 #: docs/csharp/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag.AttributeReference`."
-msgstr ""
+msgstr "**Erforderlich.** *Attribute Reference*: das Attribut, das angepasst werden soll. Ein Item mit dem Tag `Tag.AttributeReference`."
 
 #: docs/csharp/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent). An item with tag `Tag.AdjustmentValue`."
-msgstr ""
+msgstr "*Adjustment Value*: um wie viel (fehlt er, um eins). Ein Item mit dem Tag `Tag.AdjustmentValue`."
 
 #: docs/csharp/operations/encrypt.md
 msgid "Encrypt (C#)"
@@ -6999,7 +6999,7 @@ msgstr "Encrypt (C#)"
 
 #: docs/csharp/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CryptographicParameters`."
-msgstr ""
+msgstr "*Cryptographic Parameters* (Modus, Padding, Hash-Algorithmus …); fehlen sie, werden die des Schlüssels verwendet. Ein Item mit dem Tag `Tag.CryptographicParameters`."
 
 #: docs/csharp/operations/decrypt.md
 msgid "Decrypt (C#)"
@@ -7035,7 +7035,7 @@ msgstr ""
 
 #: docs/csharp/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag.CryptographicParameters`."
-msgstr ""
+msgstr "**Erforderlich.** *Cryptographic Parameters*: der Hash-Algorithmus. Ein Item mit dem Tag `Tag.CryptographicParameters`."
 
 #: docs/csharp/operations/encapsulate.md
 msgid "Encapsulate (C#)"
@@ -7067,7 +7067,7 @@ msgstr "Validate (C#)"
 
 #: docs/csharp/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `Tag.Certificate`."
-msgstr ""
+msgstr "*Certificate*: Zertifikate der Kette, als Wert angegeben. Items mit dem Tag `Tag.Certificate`."
 
 #: docs/csharp/operations/re-provision.md
 msgid "Re-Provision (C#)"
@@ -7075,11 +7075,11 @@ msgstr "Re-Provision (C#)"
 
 #: docs/csharp/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `Tag.CertificateRequest`."
-msgstr ""
+msgstr "*Certificate Request*, die der Server signieren soll. Ein Item mit dem Tag `Tag.CertificateRequest`."
 
 #: docs/csharp/operations/re-provision.md
 msgid "*Certificate* to replace the current one with. An item with tag `Tag.Certificate`."
-msgstr ""
+msgstr "*Certificate*, durch das das aktuelle ersetzt werden soll. Ein Item mit dem Tag `Tag.Certificate`."
 
 #: docs/csharp/operations/discover-versions.md
 msgid "Discover Versions (C#)"
@@ -7091,11 +7091,11 @@ msgstr ""
 
 #: docs/csharp/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.ProtocolVersion`."
-msgstr ""
+msgstr "*Protocol Version*: die Versionen, die der Absender unterstützt, die bevorzugte zuerst. Sind keine angegeben, antwortet der Empfänger mit allen seinen. Items mit dem Tag `Tag.ProtocolVersion`."
 
 #: docs/csharp/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `Tag.ProtocolVersion`."
-msgstr ""
+msgstr "*Protocol Version*: die Versionen, die der Empfänger von den genannten unterstützt, seine bevorzugte zuerst. Items mit dem Tag `Tag.ProtocolVersion`."
 
 #: docs/csharp/operations/query.md
 msgid "Query (C#)"
@@ -7103,39 +7103,39 @@ msgstr "Query (C#)"
 
 #: docs/csharp/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `Tag.ObjectGroups`."
-msgstr ""
+msgstr "*Object Groups*: nur für die Mitglieder dieser Gruppen antworten. Ein Item mit dem Tag `Tag.ObjectGroups`."
 
 #: docs/csharp/operations/query.md
 msgid "*Server Information*. An item with tag `Tag.ServerInformation`."
-msgstr ""
+msgstr "*Server Information*. Ein Item mit dem Tag `Tag.ServerInformation`."
 
 #: docs/csharp/operations/query.md
 msgid "*Extension Information*, once for each extension. Items with tag `Tag.ExtensionInformation`."
-msgstr ""
+msgstr "*Extension Information*, einmal für jede Erweiterung. Items mit dem Tag `Tag.ExtensionInformation`."
 
 #: docs/csharp/operations/query.md
 msgid "*RNG Parameters*, once for each random number generator. Items with tag `Tag.RngParameters`."
-msgstr ""
+msgstr "*RNG Parameters*, einmal für jeden Zufallsgenerator. Items mit dem Tag `Tag.RngParameters`."
 
 #: docs/csharp/operations/query.md
 msgid "*Profile Information*, once for each profile. Items with tag `Tag.ProfileInformation`."
-msgstr ""
+msgstr "*Profile Information*, einmal für jedes Profil. Items mit dem Tag `Tag.ProfileInformation`."
 
 #: docs/csharp/operations/query.md
 msgid "*Validation Information*, once for each validation. Items with tag `Tag.ValidationInformation`."
-msgstr ""
+msgstr "*Validation Information*, einmal für jede Validierung. Items mit dem Tag `Tag.ValidationInformation`."
 
 #: docs/csharp/operations/query.md
 msgid "*Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `Tag.CapabilityInformation`."
-msgstr ""
+msgstr "*Capability Information*. KMIP 2.x erlaubt mehrere; KMIP 3.0 nur eine von einem Server. Items mit dem Tag `Tag.CapabilityInformation`."
 
 #: docs/csharp/operations/query.md
 msgid "*Defaults Information*. An item with tag `Tag.DefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*. Ein Item mit dem Tag `Tag.DefaultsInformation`."
 
 #: docs/csharp/operations/query.md
 msgid "*Credential Information*. KMIP 3.0. An item with tag `Tag.CredentialInformation`."
-msgstr ""
+msgstr "*Credential Information*. KMIP 3.0. Ein Item mit dem Tag `Tag.CredentialInformation`."
 
 #: docs/csharp/operations/ping.md
 msgid "Ping (C#)"
@@ -7159,15 +7159,15 @@ msgstr "Login (C#)"
 
 #: docs/csharp/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag.LeaseTime`."
-msgstr ""
+msgstr "*Lease Time*: wie lange das Ticket gelten soll. Ein Item mit dem Tag `Tag.LeaseTime`."
 
 #: docs/csharp/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `Tag.UsageLimits`."
-msgstr ""
+msgstr "*Usage Limits* für die Operationen, die mit dem Ticket ausgeführt werden. Ein Item mit dem Tag `Tag.UsageLimits`."
 
 #: docs/csharp/operations/login.md
 msgid "*Ticket*: the ticket. An item with tag `Tag.Ticket`."
-msgstr ""
+msgstr "*Ticket*: das Ticket. Ein Item mit dem Tag `Tag.Ticket`."
 
 #: docs/csharp/operations/delegated-login.md
 msgid "Delegated Login (C#)"
@@ -7179,7 +7179,7 @@ msgstr ""
 
 #: docs/csharp/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `Tag.Rights`."
-msgstr ""
+msgstr "**Erforderlich.** *Rights*, die das Ticket seinem Inhaber gibt. Ein Item mit dem Tag `Tag.Rights`."
 
 #: docs/csharp/operations/logout.md
 msgid "Logout (C#)"
@@ -7187,7 +7187,7 @@ msgstr "Logout (C#)"
 
 #: docs/csharp/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `Tag.Ticket`."
-msgstr ""
+msgstr "**Erforderlich.** *Ticket*, das ungültig gemacht werden soll. Ein Item mit dem Tag `Tag.Ticket`."
 
 #: docs/csharp/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (C#)"
@@ -7211,7 +7211,7 @@ msgstr ""
 
 #: docs/csharp/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag.Constraints`."
-msgstr ""
+msgstr "*Constraints*, die der Server anwendet. Ein Item mit dem Tag `Tag.Constraints`."
 
 #: docs/csharp/operations/set-constraints.md
 msgid "Set Constraints (C#)"
@@ -7715,7 +7715,7 @@ msgstr ""
 
 #: docs/cpp/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag::AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: die gewünschten Attribute; alle, wenn keine angegeben sind. Items mit dem Tag `Tag::AttributeReference`."
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "Get Attribute List (C++)"
@@ -7731,7 +7731,7 @@ msgstr ""
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag::AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: die Attribute, die das Objekt hat. Items mit dem Tag `Tag::AttributeReference`."
 
 #: docs/cpp/operations/add-attribute.md
 msgid "Add Attribute (C++)"
@@ -7783,7 +7783,7 @@ msgstr ""
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag::AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: das Attribut, das gelöscht werden soll, mit allen seinen Werten. Ein Item mit dem Tag `Tag::AttributeReference`."
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "Adjust Attribute (C++)"
@@ -7803,11 +7803,11 @@ msgstr ""
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag::AttributeReference`."
-msgstr ""
+msgstr "**Erforderlich.** *Attribute Reference*: das Attribut, das angepasst werden soll. Ein Item mit dem Tag `Tag::AttributeReference`."
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent). An item with tag `Tag::AdjustmentValue`."
-msgstr ""
+msgstr "*Adjustment Value*: um wie viel (fehlt er, um eins). Ein Item mit dem Tag `Tag::AdjustmentValue`."
 
 #: docs/cpp/operations/encrypt.md
 msgid "Encrypt (C++)"
@@ -7823,7 +7823,7 @@ msgstr ""
 
 #: docs/cpp/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag::CryptographicParameters`."
-msgstr ""
+msgstr "*Cryptographic Parameters* (Modus, Padding, Hash-Algorithmus …); fehlen sie, werden die des Schlüssels verwendet. Ein Item mit dem Tag `Tag::CryptographicParameters`."
 
 #: docs/cpp/operations/decrypt.md
 msgid "Decrypt (C++)"
@@ -7899,7 +7899,7 @@ msgstr ""
 
 #: docs/cpp/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag::CryptographicParameters`."
-msgstr ""
+msgstr "**Erforderlich.** *Cryptographic Parameters*: der Hash-Algorithmus. Ein Item mit dem Tag `Tag::CryptographicParameters`."
 
 #: docs/cpp/operations/encapsulate.md
 msgid "Encapsulate (C++)"
@@ -7991,7 +7991,7 @@ msgstr ""
 
 #: docs/cpp/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `Tag::Certificate`."
-msgstr ""
+msgstr "*Certificate*: Zertifikate der Kette, als Wert angegeben. Items mit dem Tag `Tag::Certificate`."
 
 #: docs/cpp/operations/re-provision.md
 msgid "Re-Provision (C++)"
@@ -8007,11 +8007,11 @@ msgstr ""
 
 #: docs/cpp/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `Tag::CertificateRequest`."
-msgstr ""
+msgstr "*Certificate Request*, die der Server signieren soll. Ein Item mit dem Tag `Tag::CertificateRequest`."
 
 #: docs/cpp/operations/re-provision.md
 msgid "*Certificate* to replace the current one with. An item with tag `Tag::Certificate`."
-msgstr ""
+msgstr "*Certificate*, durch das das aktuelle ersetzt werden soll. Ein Item mit dem Tag `Tag::Certificate`."
 
 #: docs/cpp/operations/discover-versions.md
 msgid "Discover Versions (C++)"
@@ -8027,11 +8027,11 @@ msgstr ""
 
 #: docs/cpp/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag::ProtocolVersion`."
-msgstr ""
+msgstr "*Protocol Version*: die Versionen, die der Absender unterstützt, die bevorzugte zuerst. Sind keine angegeben, antwortet der Empfänger mit allen seinen. Items mit dem Tag `Tag::ProtocolVersion`."
 
 #: docs/cpp/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `Tag::ProtocolVersion`."
-msgstr ""
+msgstr "*Protocol Version*: die Versionen, die der Empfänger von den genannten unterstützt, seine bevorzugte zuerst. Items mit dem Tag `Tag::ProtocolVersion`."
 
 #: docs/cpp/operations/query.md
 msgid "Query (C++)"
@@ -8047,39 +8047,39 @@ msgstr ""
 
 #: docs/cpp/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `Tag::ObjectGroups`."
-msgstr ""
+msgstr "*Object Groups*: nur für die Mitglieder dieser Gruppen antworten. Ein Item mit dem Tag `Tag::ObjectGroups`."
 
 #: docs/cpp/operations/query.md
 msgid "*Server Information*. An item with tag `Tag::ServerInformation`."
-msgstr ""
+msgstr "*Server Information*. Ein Item mit dem Tag `Tag::ServerInformation`."
 
 #: docs/cpp/operations/query.md
 msgid "*Extension Information*, once for each extension. Items with tag `Tag::ExtensionInformation`."
-msgstr ""
+msgstr "*Extension Information*, einmal für jede Erweiterung. Items mit dem Tag `Tag::ExtensionInformation`."
 
 #: docs/cpp/operations/query.md
 msgid "*RNG Parameters*, once for each random number generator. Items with tag `Tag::RNGParameters`."
-msgstr ""
+msgstr "*RNG Parameters*, einmal für jeden Zufallsgenerator. Items mit dem Tag `Tag::RNGParameters`."
 
 #: docs/cpp/operations/query.md
 msgid "*Profile Information*, once for each profile. Items with tag `Tag::ProfileInformation`."
-msgstr ""
+msgstr "*Profile Information*, einmal für jedes Profil. Items mit dem Tag `Tag::ProfileInformation`."
 
 #: docs/cpp/operations/query.md
 msgid "*Validation Information*, once for each validation. Items with tag `Tag::ValidationInformation`."
-msgstr ""
+msgstr "*Validation Information*, einmal für jede Validierung. Items mit dem Tag `Tag::ValidationInformation`."
 
 #: docs/cpp/operations/query.md
 msgid "*Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `Tag::CapabilityInformation`."
-msgstr ""
+msgstr "*Capability Information*. KMIP 2.x erlaubt mehrere; KMIP 3.0 nur eine von einem Server. Items mit dem Tag `Tag::CapabilityInformation`."
 
 #: docs/cpp/operations/query.md
 msgid "*Defaults Information*. An item with tag `Tag::DefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*. Ein Item mit dem Tag `Tag::DefaultsInformation`."
 
 #: docs/cpp/operations/query.md
 msgid "*Credential Information*. KMIP 3.0. An item with tag `Tag::CredentialInformation`."
-msgstr ""
+msgstr "*Credential Information*. KMIP 3.0. Ein Item mit dem Tag `Tag::CredentialInformation`."
 
 #: docs/cpp/operations/ping.md
 msgid "Ping (C++)"
@@ -8119,15 +8119,15 @@ msgstr ""
 
 #: docs/cpp/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag::LeaseTime`."
-msgstr ""
+msgstr "*Lease Time*: wie lange das Ticket gelten soll. Ein Item mit dem Tag `Tag::LeaseTime`."
 
 #: docs/cpp/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `Tag::UsageLimits`."
-msgstr ""
+msgstr "*Usage Limits* für die Operationen, die mit dem Ticket ausgeführt werden. Ein Item mit dem Tag `Tag::UsageLimits`."
 
 #: docs/cpp/operations/login.md
 msgid "*Ticket*: the ticket. An item with tag `Tag::Ticket`."
-msgstr ""
+msgstr "*Ticket*: das Ticket. Ein Item mit dem Tag `Tag::Ticket`."
 
 #: docs/cpp/operations/delegated-login.md
 msgid "Delegated Login (C++)"
@@ -8147,7 +8147,7 @@ msgstr ""
 
 #: docs/cpp/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `Tag::Rights`."
-msgstr ""
+msgstr "**Erforderlich.** *Rights*, die das Ticket seinem Inhaber gibt. Ein Item mit dem Tag `Tag::Rights`."
 
 #: docs/cpp/operations/logout.md
 msgid "Logout (C++)"
@@ -8163,7 +8163,7 @@ msgstr ""
 
 #: docs/cpp/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `Tag::Ticket`."
-msgstr ""
+msgstr "**Erforderlich.** *Ticket*, das ungültig gemacht werden soll. Ein Item mit dem Tag `Tag::Ticket`."
 
 #: docs/cpp/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (C++)"
@@ -8191,7 +8191,7 @@ msgstr ""
 
 #: docs/cpp/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag::Constraints`."
-msgstr ""
+msgstr "*Constraints*, die der Server anwendet. Ein Item mit dem Tag `Tag::Constraints`."
 
 #: docs/cpp/operations/set-constraints.md
 msgid "Set Constraints (C++)"
@@ -10135,7 +10135,7 @@ msgstr ""
 
 #: docs/go/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `TagAttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: die gewünschten Attribute; alle, wenn keine angegeben sind. Items mit dem Tag `TagAttributeReference`."
 
 #: docs/go/operations/get-attribute-list.md
 msgid "Get Attribute List (Go)"
@@ -10151,7 +10151,7 @@ msgstr ""
 
 #: docs/go/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `TagAttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: die Attribute, die das Objekt hat. Items mit dem Tag `TagAttributeReference`."
 
 #: docs/go/operations/add-attribute.md
 msgid "Add Attribute (Go)"
@@ -10207,7 +10207,7 @@ msgstr ""
 
 #: docs/go/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `TagAttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: das Attribut, das gelöscht werden soll, mit allen seinen Werten. Ein Item mit dem Tag `TagAttributeReference`."
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Adjust Attribute (Go)"
@@ -10231,11 +10231,11 @@ msgstr ""
 
 #: docs/go/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `TagAttributeReference`."
-msgstr ""
+msgstr "**Erforderlich.** *Attribute Reference*: das Attribut, das angepasst werden soll. Ein Item mit dem Tag `TagAttributeReference`."
 
 #: docs/go/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent). An item with tag `TagAdjustmentValue`."
-msgstr ""
+msgstr "*Adjustment Value*: um wie viel (fehlt er, um eins). Ein Item mit dem Tag `TagAdjustmentValue`."
 
 #: docs/go/operations/encrypt.md
 msgid "Encrypt (Go)"
@@ -10255,7 +10255,7 @@ msgstr ""
 
 #: docs/go/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `TagCryptographicParameters`."
-msgstr ""
+msgstr "*Cryptographic Parameters* (Modus, Padding, Hash-Algorithmus …); fehlen sie, werden die des Schlüssels verwendet. Ein Item mit dem Tag `TagCryptographicParameters`."
 
 #: docs/go/operations/decrypt.md
 msgid "Decrypt (Go)"
@@ -10339,7 +10339,7 @@ msgstr ""
 
 #: docs/go/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `TagCryptographicParameters`."
-msgstr ""
+msgstr "**Erforderlich.** *Cryptographic Parameters*: der Hash-Algorithmus. Ein Item mit dem Tag `TagCryptographicParameters`."
 
 #: docs/go/operations/encapsulate.md
 msgid "Encapsulate (Go)"
@@ -10427,7 +10427,7 @@ msgstr ""
 
 #: docs/go/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `TagCertificate`."
-msgstr ""
+msgstr "*Certificate*: Zertifikate der Kette, als Wert angegeben. Items mit dem Tag `TagCertificate`."
 
 #: docs/go/operations/re-provision.md
 msgid "Re-Provision (Go)"
@@ -10443,11 +10443,11 @@ msgstr ""
 
 #: docs/go/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `TagCertificateRequest`."
-msgstr ""
+msgstr "*Certificate Request*, die der Server signieren soll. Ein Item mit dem Tag `TagCertificateRequest`."
 
 #: docs/go/operations/re-provision.md
 msgid "*Certificate* to replace the current one with. An item with tag `TagCertificate`."
-msgstr ""
+msgstr "*Certificate*, durch das das aktuelle ersetzt werden soll. Ein Item mit dem Tag `TagCertificate`."
 
 #: docs/go/operations/discover-versions.md
 msgid "Discover Versions (Go)"
@@ -10467,11 +10467,11 @@ msgstr ""
 
 #: docs/go/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `TagProtocolVersion`."
-msgstr ""
+msgstr "*Protocol Version*: die Versionen, die der Absender unterstützt, die bevorzugte zuerst. Sind keine angegeben, antwortet der Empfänger mit allen seinen. Items mit dem Tag `TagProtocolVersion`."
 
 #: docs/go/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `TagProtocolVersion`."
-msgstr ""
+msgstr "*Protocol Version*: die Versionen, die der Empfänger von den genannten unterstützt, seine bevorzugte zuerst. Items mit dem Tag `TagProtocolVersion`."
 
 #: docs/go/operations/query.md
 msgid "Query (Go)"
@@ -10491,39 +10491,39 @@ msgstr ""
 
 #: docs/go/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `TagObjectGroups`."
-msgstr ""
+msgstr "*Object Groups*: nur für die Mitglieder dieser Gruppen antworten. Ein Item mit dem Tag `TagObjectGroups`."
 
 #: docs/go/operations/query.md
 msgid "*Server Information*. An item with tag `TagServerInformation`."
-msgstr ""
+msgstr "*Server Information*. Ein Item mit dem Tag `TagServerInformation`."
 
 #: docs/go/operations/query.md
 msgid "*Extension Information*, once for each extension. Items with tag `TagExtensionInformation`."
-msgstr ""
+msgstr "*Extension Information*, einmal für jede Erweiterung. Items mit dem Tag `TagExtensionInformation`."
 
 #: docs/go/operations/query.md
 msgid "*RNG Parameters*, once for each random number generator. Items with tag `TagRNGParameters`."
-msgstr ""
+msgstr "*RNG Parameters*, einmal für jeden Zufallsgenerator. Items mit dem Tag `TagRNGParameters`."
 
 #: docs/go/operations/query.md
 msgid "*Profile Information*, once for each profile. Items with tag `TagProfileInformation`."
-msgstr ""
+msgstr "*Profile Information*, einmal für jedes Profil. Items mit dem Tag `TagProfileInformation`."
 
 #: docs/go/operations/query.md
 msgid "*Validation Information*, once for each validation. Items with tag `TagValidationInformation`."
-msgstr ""
+msgstr "*Validation Information*, einmal für jede Validierung. Items mit dem Tag `TagValidationInformation`."
 
 #: docs/go/operations/query.md
 msgid "*Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `TagCapabilityInformation`."
-msgstr ""
+msgstr "*Capability Information*. KMIP 2.x erlaubt mehrere; KMIP 3.0 nur eine von einem Server. Items mit dem Tag `TagCapabilityInformation`."
 
 #: docs/go/operations/query.md
 msgid "*Defaults Information*. An item with tag `TagDefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*. Ein Item mit dem Tag `TagDefaultsInformation`."
 
 #: docs/go/operations/query.md
 msgid "*Credential Information*. KMIP 3.0. An item with tag `TagCredentialInformation`."
-msgstr ""
+msgstr "*Credential Information*. KMIP 3.0. Ein Item mit dem Tag `TagCredentialInformation`."
 
 #: docs/go/operations/ping.md
 msgid "Ping (Go)"
@@ -10571,15 +10571,15 @@ msgstr ""
 
 #: docs/go/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `TagLeaseTime`."
-msgstr ""
+msgstr "*Lease Time*: wie lange das Ticket gelten soll. Ein Item mit dem Tag `TagLeaseTime`."
 
 #: docs/go/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `TagUsageLimits`."
-msgstr ""
+msgstr "*Usage Limits* für die Operationen, die mit dem Ticket ausgeführt werden. Ein Item mit dem Tag `TagUsageLimits`."
 
 #: docs/go/operations/login.md
 msgid "*Ticket*: the ticket. An item with tag `TagTicket`."
-msgstr ""
+msgstr "*Ticket*: das Ticket. Ein Item mit dem Tag `TagTicket`."
 
 #: docs/go/operations/delegated-login.md
 msgid "Delegated Login (Go)"
@@ -10595,7 +10595,7 @@ msgstr ""
 
 #: docs/go/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `TagRights`."
-msgstr ""
+msgstr "**Erforderlich.** *Rights*, die das Ticket seinem Inhaber gibt. Ein Item mit dem Tag `TagRights`."
 
 #: docs/go/operations/logout.md
 msgid "Logout (Go)"
@@ -10607,7 +10607,7 @@ msgstr ""
 
 #: docs/go/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `TagTicket`."
-msgstr ""
+msgstr "**Erforderlich.** *Ticket*, das ungültig gemacht werden soll. Ein Item mit dem Tag `TagTicket`."
 
 #: docs/go/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Go)"
@@ -10639,7 +10639,7 @@ msgstr ""
 
 #: docs/go/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `TagConstraints`."
-msgstr ""
+msgstr "*Constraints*, die der Server anwendet. Ein Item mit dem Tag `TagConstraints`."
 
 #: docs/go/operations/set-constraints.md
 msgid "Set Constraints (Go)"
