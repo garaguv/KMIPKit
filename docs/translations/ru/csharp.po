@@ -2595,7 +2595,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "Negative (`TimeSpan.FromSeconds(-1)`)"
-msgstr ""
+msgstr "Отрицательная (`TimeSpan.FromSeconds(-1)`)"
 
 #: docs/csharp/settings.md
 msgid "Wait forever (no timeout bound)."
@@ -3023,7 +3023,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientOptions.HeaderFields`), for a call (`Call.HeaderFields`) or for a batch (`Batch.WithHeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "Библиотека записывает в *Request Header* то, что положено знать ей: версию, учётные данные, число запросов. Эти поля может указать только программа: для соединения (`ClientOptions.HeaderFields`), для вызова (`Call.HeaderFields`) или для батча (`Batch.WithHeaderFields`); действует ближайшее указание, для каждого поля отдельно. Начиная с 1.4.0."
 
 #: docs/csharp/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.ResponseTooLarge`). It is never taken from `ClientOptions.MaxMessageSize`, which is what the library reads. 0 is refused."
@@ -3095,11 +3095,11 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake (`ErrorKind.Tls` from `Accept`). From 1.2.0 on."
-msgstr ""
+msgstr "Самая старая версия TLS, которая принимается от подключающихся. С `TlsVersion.Tls1_3` рукопожатие с тем, кто предлагает только TLS 1.2, завершается ошибкой (`ErrorKind.Tls` от `Accept`). Начиная с 1.2.0."
 
 #: docs/csharp/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `ErrorKind.Configuration` from `Listener.Bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "Принимаемые наборы шифров TLS 1.2 и наборы TLS 1.3, каждый — в синтаксисе OpenSSL: две настройки, как в `ClientOptions`. Рукопожатие с тем, у кого нет ни одного общего, завершается ошибкой; список, который не принимает OpenSSL, — это `ErrorKind.Configuration` от `Listener.Bind`. KMIP Profiles 2.1 (3.1.2) требует из TLS 1.2 `\"AES256-SHA256:AES128-SHA256\"`, которых по умолчанию нет. Начиная с 1.2.0."
 
 #: docs/csharp/settings.md
 msgid "Timeout for `Listener.Accept()`. `TimeSpan.Zero` does not wait: it takes a server that has already connected. Negative waits forever."
@@ -3171,7 +3171,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "What `ToString()` shows"
-msgstr ""
+msgstr "Что показывает `ToString()`"
 
 #: docs/csharp/settings.md
 msgid "`ClientOptions.ToString()` and `ListenerOptions.ToString()` print non-secret settings and redact sensitive fields as `<set>`:"
@@ -3211,7 +3211,7 @@ msgstr "Программа: [`ReencryptExample.cs`](1)."
 
 #: docs/csharp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData.OutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Каждый запрос батча отвечает своим результатом. Запрос может вместо этого попросить сервер оставить *Data* у себя (*Ephemeral*), а более поздний называет их через `OperationData.OutputOf(...)`. Так данные переходят на новый ключ или новый алгоритм, а открытый текст ни разу не попадает в программу:"
 
 #: docs/csharp/batches.md
 msgid "**`batch.Ephemeral(receipt)`** marks a request already added and returns the batch; a receipt of another batch, or of one already sent, is an `ArgumentException`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `Data`."
@@ -3267,7 +3267,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "**`results.Payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `AddOperation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `ArgumentException`, unless the batch was told `WithKeepPayloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.Payload(receipt)`** — это полезная нагрузка ответа, который не удалось прочитать, элементом со всеми полями, отправленными сервером, и ответа на запрос из `AddOperation` ([полезная нагрузка, которую вы пишете сами](1)). Для запроса, который отклонил сервер, выбрасывается его ошибка. Для прочитанного ответа это `ArgumentException`, если только батчу до отправки не задано `WithKeepPayloads(true)`, начиная с 1.5.0: тогда у каждого ответа есть полезная нагрузка, и хранится он дважды."
 
 #: docs/csharp/batches.md
 msgid "`results.Succeeded(receipt)` checks without throwing, and `results.Error(receipt)`, from 1.5.0 on, gives the error, or null. Control what the server does after an item fails with `WithOnError`:"
@@ -3291,7 +3291,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "**Vendor fields** are given to one request: `batch.Extensions(receipt, [item])` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**Поля производителя** даются одному запросу: `batch.Extensions(receipt, [item])` отправляет их после полей этого запроса, и никакого другого. Повторный вызов добавляет ещё. Начиная с 1.4.0 ([производители](1))."
 
 #: docs/csharp/batches.md
 msgid "**Raw bytes.** `results.RawTtlv`, `results.RawJson`, `results.RawXml`, and `results.Raw(encoding)` return copies of the wire message even when items failed."

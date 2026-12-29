@@ -3091,11 +3091,11 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether a structure says its type (`StructureTypes.WRITTEN`)."
-msgstr ""
+msgstr "В JSON и XML: указывает ли структура свой тип (`StructureTypes.WRITTEN`)."
 
 #: docs/python/settings.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XmlNamespace.WRITTEN`)."
-msgstr ""
+msgstr "В XML: находится ли сообщение в `urn:oasis:tc:kmip:xmlns` (`XmlNamespace.WRITTEN`)."
 
 #: docs/python/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReading.STRICT` reads only the Profiles' forms."
@@ -3219,7 +3219,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "What `repr` shows"
-msgstr ""
+msgstr "Что показывает `repr`"
 
 #: docs/python/settings.md
 msgid "`0`: never"
@@ -3243,7 +3243,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "Operations (`Operation`) sent again besides those that only read."
-msgstr ""
+msgstr "Операции (`Operation`), которые отправляются снова, кроме тех, что только читают."
 
 #: docs/python/settings.md
 msgid "`Options(retry=None)`, the default, is one more attempt at once; a `Retry` given replaces it, so `Retry()` with its own defaults is **never**. What is sent again, and why only what only reads: [connections.md](1)."
@@ -3431,7 +3431,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`Options.header_fields`), for a call (`Call.header_fields`) or for a batch (`Batch(client, header_fields=...)`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "Библиотека записывает в *Request Header* то, что положено знать ей: версию, учётные данные, число запросов. Эти поля может указать только программа: для соединения (`Options.header_fields`), для вызова (`Call.header_fields`) или для батча (`Batch(client, header_fields=...)`); действует ближайшее указание, для каждого поля отдельно. Начиная с 1.4.0."
 
 #: docs/python/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.max_message_size`, which is what the library reads. 0 is refused."
@@ -4315,7 +4315,7 @@ msgstr ""
 
 #: docs/python/server-requests.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept`). From 1.2.0 on."
-msgstr ""
+msgstr "Самая старая версия TLS, которая принимается от подключающихся. С `TlsVersion.TLS_1_3` рукопожатие с тем, кто предлагает только TLS 1.2, завершается ошибкой (`TlsError` от `accept`). Начиная с 1.2.0."
 
 #: docs/python/server-requests.md
 msgid "`None`: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"

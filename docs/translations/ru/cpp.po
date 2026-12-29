@@ -1847,7 +1847,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "Предлагаемые группы обмена ключами, в формате OpenSSL (`\"X25519MLKEM768:x25519\"`); какая согласована, говорит `Client::tls_details` ([постквантовый TLS](1))."
 
 #: docs/cpp/settings.md
 msgid "none: nothing is checked"
@@ -2099,7 +2099,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept()`). From 1.2.0 on."
-msgstr ""
+msgstr "Самая старая версия TLS, которая принимается от подключающихся. С `TlsVersion::Tls1_3` рукопожатие с тем, кто предлагает только TLS 1.2, завершается ошибкой (`TlsError` от `accept()`). Начиная с 1.2.0."
 
 #: docs/cpp/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
@@ -2175,7 +2175,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "**`results.payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `add_operation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `InvalidArgumentError`, unless the batch was told `keep_payloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.payload(receipt)`** — это полезная нагрузка ответа, который не удалось прочитать, элементом со всеми полями, отправленными сервером, и ответа на запрос из `add_operation` ([полезная нагрузка, которую вы пишете сами](1)). Для запроса, который отклонил сервер, выбрасывается его ошибка. Для прочитанного ответа это `InvalidArgumentError`, если только батчу до отправки не задано `keep_payloads(true)`, начиная с 1.5.0: тогда у каждого ответа есть полезная нагрузка, и хранится он дважды."
 
 #: docs/cpp/batches.md
 msgid "`results.count()` is how many answers the batch has, and `results.raw(encoding)` the whole response as it arrived, a `Secret`: empty for an encoding it did not arrive in."
@@ -2207,7 +2207,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData::output_of(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Каждый запрос батча отвечает своим результатом. Запрос может вместо этого попросить сервер оставить *Data* у себя (*Ephemeral*), а более поздний называет их через `OperationData::output_of(...)`. Так данные переходят на новый ключ или новый алгоритм, а открытый текст ни разу не попадает в программу:"
 
 #: docs/cpp/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not of this batch throws `InvalidArgumentError`, and so does `results.get` (from 1.4.0 on; before, one of another batch was not detected). KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has no `data`."
