@@ -5754,10 +5754,8 @@ msgid "`toString()` of `ClientOptions`, `ListenerOptions`"
 msgstr "Le `toString()` de `ClientOptions` et de `ListenerOptions`"
 
 #: docs/java/safety.md
-#, fuzzy
-#| msgid "`keyPem=<set>`, `pkcs12=<set>`, `password=<set>`. The user name, the host and the paths of files are shown."
 msgid "`keyPem=<set>`, `pkcs12=<set>`, `password=<set>`; from 1.6.0 on, the `httpsPath` without its query, which may hold a token. The user name, the host and the paths of files are shown."
-msgstr "`keyPem=<set>`, `pkcs12=<set>`, `password=<set>`. Le nom d'utilisateur, l'hôte et les chemins des fichiers sont montrés."
+msgstr "`keyPem=<set>`, `pkcs12=<set>`, `password=<set>` ; à partir de la 1.6.0, le `httpsPath` sans ses paramètres, qui peuvent contenir un jeton. Le nom d'utilisateur, l'hôte et les chemins des fichiers sont montrés."
 
 #: docs/java/safety.md
 msgid "A trace event, `client.previewRequest(...)`"
