@@ -274,11 +274,12 @@ crates.io. More than the trees above, because it also holds:
   committed, so building the library never runs it, and the library has no
   build script of its own;
 - **what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`,
-  with its feature `command`): `signal-hook` and what it brings
-  (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its
-  cleanup;
+  with its feature `command`), and `kmipkit probe` of the command line: `signal-hook`
+  and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run
+  through its cleanup;
 - **nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it
-  uses `nix`, already there for the probe, with its feature `term` (to ask
+  uses the crates of the probe and of crypto-agility, `signal-hook` as above, `log`, which the
+  library already lists, and `nix`, already there for the probe, with its feature `term` (to ask
   for a password without echo);
 - **what only tests and the benchmark (`crates/kmipkit-bench`) use**:
   `tokio`'s runtime and macros, and the OpenTelemetry SDK

@@ -22,6 +22,7 @@ use openssl::bn::BigNum;
 use openssl::ecdsa::EcdsaSig;
 use openssl::pkey::PKey;
 
+use crate::checks::{objects, policy_places};
 use crate::harness::{Area, Checked, Fail, Outcome, Session, Transport, ensure, https_path};
 use crate::kit;
 use crate::local::{self, Folder};
@@ -204,6 +205,18 @@ fn is_gone(s: &mut Session, id: &Identifier) -> Checked {
         ),
         Err(Fail(Outcome::Refused { .. })) => Ok(()),
         Err(other) => Err(other),
+    }
+}
+
+/// Runs a command of `kmipkit` that makes one object with this name: its
+/// identifier, tracked also if the program fails after it.
+fn imported(s: &mut Session, folder: &Folder, command: &[&str], name: &str) -> Checked<String> {
+    let made = kmipkit(s, folder, command, |_| {});
+    let found = track_named(s, name)?;
+    made?;
+    match found.as_slice() {
+        [id] => Ok(id.to_string()),
+        _ => Err(Fail::wrong(format!("Locate finds {} objects", found.len()))),
     }
 }
 
@@ -399,6 +412,302 @@ fn command_line(s: &mut Session) {
                 })?;
             }
             Ok(())
+        },
+    );
+    // [tools-cli/attribute-add-get-and-delete]
+    // `kmipkit attribute` gives a key an attribute of a vendor, reads it and removes it.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "attribute add, get and delete",
+        "an attribute of a vendor",
+        "Create, Activate; kmipkit attribute add, attribute get, attribute delete",
+        &["--cli", "Add Attribute", "Delete Attribute"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let id = kit::active_aes(s, 256, kit::cipher_usage())?.to_string();
+            let name = "kmipkit:verification";
+            let get = ["attribute", "get", &id, name];
+            let given = format!("{name}=a value");
+            kmipkit(s, &folder, &["attribute", "add", &id, &given], |_| {})?;
+            let said = kmipkit(s, &folder, &get, |_| {})?;
+            ensure(said.contains("a value"), || {
+                format!("the attribute that was added is not there: {said}")
+            })?;
+            let delete = ["attribute", "delete", &id, name, "--yes"];
+            kmipkit(s, &folder, &delete, |_| {})?;
+            let said = kmipkit(s, &folder, &get, |_| {})?;
+            ensure(!said.contains("a value"), || {
+                format!("the attribute that was deleted is there: {said}")
+            })
+        },
+    );
+    // [tools-cli/key-list-of-identifiers-and-retire]
+    // `kmipkit key list --ids` gives the identifier of an Active key and nothing else, and `kmipkit
+    // key retire` revokes and destroys it.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "key list of identifiers, and retire",
+        "an Active AES-256 key",
+        "Create, Activate; kmipkit key list --ids, key retire; Get Attributes (State) after it",
+        needs,
+        |s| {
+            let folder = Folder::new(s)?;
+            let name = s.name();
+            let make = ["key", "create", "--name", &name, "--activate"];
+            let made = kmipkit(s, &folder, &make, |_| {});
+            let found = track_named(s, &name)?;
+            made?;
+            let [id] = found.as_slice() else {
+                return Err(Fail::wrong(format!("Locate finds {} keys", found.len())));
+            };
+            let list = ["key", "list", "--ids", "--name", &name];
+            let listed = kmipkit(s, &folder, &list, |_| {})?;
+            let id_text = id.to_string();
+            ensure(listed.trim_end() == id_text, || {
+                format!("key list --ids does not give only the key: {listed}")
+            })?;
+            let retire = ["key", "retire", &id_text, "--reason", "cessation", "--yes"];
+            kmipkit(s, &folder, &retire, |_| {})?;
+            is_gone(s, id)
+        },
+    );
+    // [tools-cli/key-import-and-export-in-pem]
+    // `kmipkit key import` registers the private key of a PEM file, and `kmipkit key export` gives
+    // the same key in PEM.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "key import and export, in PEM",
+        "an RSA private key",
+        "kmipkit key import, key export; Locate between them",
+        &["--cli", "Register", "Get"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let path = |name| folder.file(name).to_string_lossy().into_owned();
+            let [file, again] = ["key.pem", "again.pem"].map(path);
+            let pem = local::ok(local::rsa().private_key_to_pem_pkcs8())?;
+            local::io(fs::write(&file, &pem))?;
+            let name = s.name();
+            let import = [
+                "key",
+                "import",
+                &file,
+                "--key-format",
+                "pem",
+                "--name",
+                &name,
+            ];
+            let id = imported(s, &folder, &import, &name)?;
+            let export = ["key", "export", &id, "--key-format", "pem", "--out", &again];
+            kmipkit(s, &folder, &export, |_| {})?;
+            let read = local::io(fs::read(&again))?;
+            let key = PKey::private_key_from_pem(&read);
+            ensure(key.is_ok_and(|key| key.public_eq(local::rsa())), || {
+                "the key exported is not the one that was imported".into()
+            })
+        },
+    );
+    // [tools-cli/certificate-import-and-show]
+    // `kmipkit certificate import` registers a certificate, and `kmipkit certificate show` says
+    // whose it is.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "certificate import and show",
+        "an X.509 certificate, in DER",
+        "kmipkit certificate import, certificate show; Locate between them",
+        &["--cli", "Register", "Get"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let file = folder.file("web.der");
+            let subject = "kmipkit-verification.example.com";
+            let der = local::ok(local::certificate(local::rsa(), subject))?;
+            local::io(fs::write(&file, der))?;
+            let file = file.to_string_lossy();
+            let name = s.name();
+            let import = ["certificate", "import", &file, "--name", &name];
+            let id = imported(s, &folder, &import, &name)?;
+            let said = kmipkit(s, &folder, &["certificate", "show", &id], |_| {})?;
+            ensure(said.contains(&format!("CN={subject}")), || {
+                format!("it does not say whose the certificate is: {said}")
+            })
+        },
+    );
+    // [tools-cli/object-backup-and-restore]
+    // `kmipkit object backup` writes a key with its attributes to a file, and `kmipkit object
+    // restore` puts it back in the place of itself: the server has the same key.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "object backup and restore",
+        "an Active AES-256 key, in the place of itself",
+        "Register, Activate; kmipkit object backup, object restore; Get before and after them",
+        &["--cli", "Export", "Import"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let id = kit::register_symmetric(
+                s,
+                CryptographicAlgorithm::Aes,
+                &kit::bytes(2, 32),
+                kit::cipher_usage(),
+            )?;
+            let before = kit::get_bytes(s, &id)?;
+            let file = folder.file("key.backup").to_string_lossy().into_owned();
+            let id_text = id.to_string();
+            let backup = ["object", "backup", &id_text, "--out", &file];
+            kmipkit(s, &folder, &backup, |_| {})?;
+            let restore = ["object", "restore", &file, "--replace", "--yes"];
+            let said = kmipkit(s, &folder, &restore, |_| {})?;
+            let back = said.split_once(": ").map_or("", |(id, _)| id);
+            let back = Identifier::from(back);
+            // A server may give it another one.
+            s.track(&back);
+            ensure(kit::get_bytes(s, &back)? == before, || {
+                "the key restored is not the one of the backup".into()
+            })
+        },
+    );
+    // [tools-cli/crypto-encrypt-and-decrypt]
+    // `kmipkit crypto encrypt` has the server encrypt a file, and `kmipkit crypto decrypt` gives it
+    // back with the IV and the tag that the first said.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "crypto encrypt and decrypt",
+        "a file, encrypted by the server with AES-GCM",
+        "Create, Activate; kmipkit crypto encrypt, kmipkit crypto decrypt",
+        &["--cli", "Encrypt", "Decrypt"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let id = kit::active_aes(s, 256, kit::cipher_usage())?.to_string();
+            let path = |name| folder.file(name).to_string_lossy().into_owned();
+            let [clear, sealed, again] = ["clear", "sealed", "again"].map(path);
+            local::io(fs::write(&clear, TEXT))?;
+            let encrypt = [
+                "crypto", "encrypt", &id, &clear, "--mode", "gcm", "--out", &sealed,
+            ];
+            let said = kmipkit(s, &folder, &encrypt, |_| {})?;
+            let line = |name: &str| {
+                let value = said.lines().find_map(|line| line.strip_prefix(name));
+                value.ok_or_else(|| Fail::wrong(format!("it does not say the {name} {said}")))
+            };
+            let (iv, tag) = (line("iv: ")?, line("tag: ")?);
+            ensure(local::io(fs::read(&sealed))? != TEXT, || {
+                "the file has the text in clear".into()
+            })?;
+            let decrypt = [
+                "crypto", "decrypt", &id, &sealed, "--mode", "gcm", "--iv", iv, "--tag", tag,
+                "--out", &again,
+            ];
+            kmipkit(s, &folder, &decrypt, |_| {})?;
+            ensure(local::io(fs::read(&again))? == TEXT, || {
+                "the file decrypted is not that of before".into()
+            })
+        },
+    );
+    // [tools-cli/crypto-sign-and-verify]
+    // `kmipkit crypto sign` has the server sign a file; `kmipkit crypto verify` and OpenSSL say
+    // that the signature is valid.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "crypto sign and verify",
+        "a file, with RSA-2048, PKCS#1 v1.5 and SHA-256",
+        "Register (RSA-2048 pair), Activate; kmipkit crypto sign, kmipkit crypto verify",
+        &["--cli", "Register", "Sign", "Signature Verify"],
+        |s| {
+            let folder = Folder::new(s)?;
+            // Its own key: how a server gives a public key is not of this check.
+            let (private, public) = objects::register_rsa(s)?;
+            let path = |name| folder.file(name).to_string_lossy().into_owned();
+            let [data, signature] = ["data", "signature"].map(path);
+            local::io(fs::write(&data, TEXT))?;
+            let how = ["--padding", "pkcs1-v1.5", "--hash", "sha-256"];
+            let (signer, verifier) = (private.to_string(), public.to_string());
+            let sign = ["crypto", "sign", &signer, &data, "--out", &signature];
+            kmipkit(s, &folder, &[&sign[..], &how].concat(), |_| {})?;
+            let verify = [
+                "crypto",
+                "verify",
+                &verifier,
+                &data,
+                "--signature",
+                &signature,
+            ];
+            // It ends with another status if the server does not say that it is valid.
+            kmipkit(s, &folder, &[&verify[..], &how].concat(), |_| {})?;
+            // And OpenSSL says the same.
+            let signed = local::io(fs::read(&signature))?;
+            let sha256 = openssl::hash::MessageDigest::sha256();
+            let mut verifier = local::ok(openssl::sign::Verifier::new(sha256, local::rsa()))?;
+            let valid = local::ok(verifier.verify_oneshot(&signed, TEXT))?;
+            ensure(valid, || {
+                "OpenSSL does not verify the signature that was written".into()
+            })
+        },
+    );
+    // [tools-cli/info-of-all-that-query-says]
+    // `kmipkit info --all` says the operations of the server, and all else that its Query says.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "info, of all that Query says",
+        "each function in a request",
+        "kmipkit info --all",
+        &["--cli"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let said = kmipkit(s, &folder, &["info", "--all"], |_| {})?;
+            let version = format!("(this connection: {})", s.version());
+            ensure(said.contains(&version) && said.contains("Query"), || {
+                format!("it does not say its version and its operations: {said}")
+            })
+        },
+    );
+    // [tools-cli/server-ping]
+    // `kmipkit server ping` says that the server answers.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "server ping",
+        "one request",
+        "kmipkit server ping",
+        &["--cli", "Ping"],
+        |s| {
+            let folder = Folder::new(s)?;
+            let said = kmipkit(s, &folder, &["server", "ping"], |_| {})?;
+            ensure(said.starts_with("it answers"), || {
+                format!("it does not say that the server answers: {said}")
+            })
+        },
+    );
+    // [tools-cli/policy-fetch-of-a-policy-that-the-server-keeps]
+    // `kmipkit policy fetch` reads a policy that the server keeps, by its name, and writes the same
+    // text.
+    // No message here: the messages are those of the program.
+    s.check_if(
+        AREA,
+        "policy fetch, of a policy that the server keeps",
+        "a policy, in an Opaque Object",
+        "Register (Opaque Object); kmipkit policy fetch",
+        needs,
+        |s| {
+            let folder = Folder::new(s)?;
+            let name = s.name();
+            let text = policy_places::version(&name, 1, 256);
+            policy_places::publish(s, &name, &text)?;
+            let out = folder.file("policies");
+            let to = out.to_string_lossy();
+            let fetch = ["policy", "fetch", &name, "--out", &to];
+            kmipkit(s, &folder, &fetch, |_| {})?;
+            let written = local::io(fs::read_dir(&out))?.filter_map(Result::ok);
+            let written: Vec<_> = written.map(|file| fs::read(file.path())).collect();
+            ensure(
+                matches!(&written[..], [Ok(read)] if read == text.as_bytes()),
+                || "the file written is not the policy that was kept".into(),
+            )
         },
     );
 }

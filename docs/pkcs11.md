@@ -91,7 +91,7 @@ A program waits in its call to the module: with the time limits of the library, 
 connect, `timeout`, and 120 for a whole answer, `exchange-timeout`. Give less if it cannot wait so long.
 
 The certificates, the key and the files of the secrets (`password-file`, `key-passphrase-file`,
-`pkcs12-password-file`, `device-password-file`) are read once, when the module starts. The file of `crl-file`, the
+`pkcs12-password-file`, `device-password-file`, `credential-file`) are read once, when the module starts. The file of `crl-file`, the
 [revocation lists](tls-recipes.md#revoked-certificates) (from 1.5.0 on), is read again for each
 connection, so a new list needs no restart. The user the program runs as **then** has to be able to read
 it: nginx starts as root and works as another.
