@@ -3227,40 +3227,40 @@ msgstr "**MAJOR (`2.0.0`)**: die einzige, die entfernen, umbenennen oder ändern
 
 #: docs/cpp/stability.md
 msgid "1.5.0 is the one MINOR that breaks a program ([why](1), [what to change](2))."
-msgstr ""
+msgstr "1.5.0 ist die eine MINOR, die ein Programm inkompatibel macht ([warum](1), [was zu ändern ist](2))."
 
 #: docs/cpp/stability.md
 msgid "The promise is about the source: the binding is compiled into the program, so build the program again with each release. The text of an error, a hint, a line of the logs or a report may change in any release: decide by the kind and the result reason."
-msgstr ""
+msgstr "Die Zusage gilt für den Quelltext: Das Binding wird in das Programm kompiliert, bauen Sie das Programm also mit jedem Release neu. Der Text eines Fehlers, eines Hinweises, einer Zeile der Logs oder eines Berichts kann sich in jedem Release ändern: Entscheiden Sie nach der Art und dem Result Reason."
 
 #: docs/cpp/stability.md
 msgid "C ABI compatibility"
-msgstr ""
+msgstr "Kompatibilität mit der C-ABI"
 
 #: docs/cpp/stability.md
 msgid "`kmipkit::cpp` checks compatibility against `kmipkit_c` via `kmipkit::kExpectedAbiVersion` (`2`) and `kmipkit::check_abi()`. It runs with the `kmipkit_c` whose headers it was built with, or a newer one of the same ABI."
-msgstr ""
+msgstr "`kmipkit::cpp` prüft über `kmipkit::kExpectedAbiVersion` (`2`) und `kmipkit::check_abi()`, ob es zu `kmipkit_c` passt. Es läuft mit der `kmipkit_c`, mit deren Headern es gebaut wurde, oder einer neueren mit derselben ABI."
 
 #: docs/cpp/stability.md
 msgid "An older one of the same ABI may lack functions, and then the program does not start, or not know an option ([the rules](1)), which is refused: the call throws `InvalidArgumentError` with `the structure sets a field this library does not know`."
-msgstr ""
+msgstr "Einer älteren mit derselben ABI können Funktionen fehlen, und dann startet das Programm nicht, oder sie kennt eine Option nicht ([die Regeln](1)), die dann abgelehnt wird: Der Aufruf wirft `InvalidArgumentError` mit `the structure sets a field this library does not know`."
 
 #: docs/cpp/stability.md
 msgid "Supported compilers and platforms"
-msgstr ""
+msgstr "Unterstützte Compiler und Plattformen"
 
 #: docs/cpp/stability.md
 msgid "**C++ standard**: C++20 (`cxx_std_20`)."
-msgstr ""
+msgstr "**C++-Standard**: C++20 (`cxx_std_20`)."
 
 #: docs/cpp/stability.md
 msgid "**Compilers**: one of C++20 with its standard library (the headers use `std::span` and `std::stop_token`). Every pull request builds and tests it with the GCC of `ubuntu-latest`, the Apple Clang of `macos-latest` and the MSVC of `windows-latest`; no older compiler is tested."
-msgstr ""
+msgstr "**Compiler**: einer für C++20 mit seiner Standardbibliothek (die Header verwenden `std::span` und `std::stop_token`). Jeder Pull Request baut und testet es mit dem GCC von `ubuntu-latest`, dem Apple Clang von `macos-latest` und dem MSVC von `windows-latest`; kein älterer Compiler ist getestet."
 
 #: docs/cpp/stability.md
 msgid "**CMake**: 3.21+."
-msgstr ""
+msgstr "**CMake**: 3.21 oder neuer."
 
 #: docs/cpp/stability.md
 msgid "**Operating systems**: Linux, macOS and Windows, on those three runners of GitHub ([where it is tested](1)). `kmipkit_c` is released for Linux (x86-64, aarch64), macOS (arm64, x86-64) and Windows (x86-64): on the two that the runners are not, the binding is not tested."
-msgstr ""
+msgstr "**Betriebssysteme**: Linux, macOS und Windows, auf diesen drei Runnern von GitHub ([wo es getestet wird](1)). `kmipkit_c` wird für Linux (x86-64, aarch64), macOS (arm64, x86-64) und Windows (x86-64) veröffentlicht: Auf den beiden, die die Runner nicht sind, ist das Binding nicht getestet."
