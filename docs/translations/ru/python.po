@@ -2007,7 +2007,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(unique_identifier=key_id)` gives the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 отклоняет *Get* ключа Deactivated, а значит, и старого ключа после каждого Re-key: *Permission Denied*, `DENIED`. Это политика сервера, а не то, кто такой клиент, и подсказка ошибки говорит об обоих; ключ отдаёт `client.export(unique_identifier=key_id)` ([D17](1))."
 
 #: docs/python/keys.md
 msgid "Each call is a shortcut of the Rust client, with its name and its arguments ([shortcuts](1)): `create_aes_key` is a *Create* of a *Symmetric Key* whose attributes are *Cryptographic Algorithm* AES, *Cryptographic Length*, then the *Name* and the *Cryptographic Usage Mask*. `create_symmetric_key(algorithm, length)` is the same for any algorithm, and `create(object_type, attributes=...)` takes the attributes as a list ([how lists are built](2))."
@@ -2043,7 +2043,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with [*Register*](1). Split keys are `client.create_split_key` and `client.join_split_key`. Which algorithms, lengths and curves a server has is the server's to say: [what was tested](2) lists them for the servers this project tests against."
-msgstr ""
+msgstr "Секрет, который не является ключом (пароль, начальное значение), — это объект *Secret Data*, который сохраняют через [*Register*](1). Разделённые ключи — это `client.create_split_key` и `client.join_split_key`. Какие алгоритмы, длины и кривые есть у сервера, говорит он сам: для серверов, с которыми тестируется проект, они перечислены в разделе [что проверено](2)."
 
 #: docs/python/keys.md
 msgid "Attributes are given to *Create* and *Register* as an `Attributes` list ([how lists are built](1)). On an existing object they are read and changed one by one, each attribute an `Item`:"
@@ -2331,11 +2331,11 @@ msgstr ""
 
 #: docs/python/errors.md
 msgid "`Listener.accept` or `Listener.incoming` on a listener that was closed (`Listener.close`), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "`Listener.accept` или `Listener.incoming` для слушателя, который закрыт (`Listener.close`) до ожидания или во время него. Не сбой: конец приёма."
 
 #: docs/python/errors.md
 msgid "The request hook (`Options.request_hook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "Хук запросов (`Options.request_hook`) отклонил запрос или вернул такой, который меняет написанное программой; причина — в сообщении ([проверка запросов](1))."
 
 #: docs/python/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing"
@@ -2763,7 +2763,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "The library has no profile for it: one can be written and loaded, `Profile.from_file(path, version)` ([loading a profile](1))."
-msgstr ""
+msgstr "Профиля для него в библиотеке нет: его можно написать и загрузить, `Profile.from_file(path, version)` ([загрузка профиля](1))."
 
 #: docs/python/troubleshooting.md
 msgid "Otherwise, set the field the hint names in `Options`, or in the `Call` of the one request that needs it ([settings](1))."

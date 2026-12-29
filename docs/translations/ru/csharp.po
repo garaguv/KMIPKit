@@ -1679,7 +1679,7 @@ msgstr "Программа: [`KeyLifecycle.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(id, reason)` does the right thing in every state (below)."
-msgstr ""
+msgstr "Ключ создаётся в состоянии *Pre-Active* (пользоваться им ещё нельзя), становится *Active*, а при выводе из эксплуатации отзывается (*Deactivated* или *Compromised*). KMIP уничтожает объект только в состоянии *Pre-Active* или *Deactivated* (KMIP 2.1 §6.1.15), а *Compromised* становится *Destroyed Compromised* (модель состояний, §4.57), поэтому ключ Active сначала выводят из использования (*Revoke* или, в KMIP 3.0, *Deactivate*): это работает с любым сервером. Библиотека состояния не проверяет; это делает сервер. Сервер может и не следить за этим правилом; Cosmian KMS 5.30.0 следит (отказывает с *Wrong Key Lifecycle State*, см. [верификацию](1)). Меняет ли *Re-key* состояние старого ключа, KMIP не говорит: некоторые серверы оставляют его после Re-key в Deactivated (так делает Cosmian KMS 5.30.0), и тогда его можно уничтожить, не отзывая. Cosmian KMS 5.30.0 отказывается и отзывать ключ, который ещё Pre-Active, если причина не компрометация. `client.Retire(id, reason)` в каждом состоянии делает то, что нужно (ниже)."
 
 #: docs/csharp/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate(...)`), which 2.0 and 2.1 do not have. `client.Retire(...)` sends whichever is appropriate for the negotiated version."
@@ -2107,7 +2107,7 @@ msgstr ""
 
 #: docs/csharp/errors.md
 msgid "The request hook (`ClientOptions.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "Хук запросов (`ClientOptions.RequestHook`) отклонил запрос или вернул такой, который меняет написанное программой; причина — в сообщении ([проверка запросов](1))."
 
 #: docs/csharp/errors.md
 msgid "Missing required field, NUL byte in C string, unknown profile/version, invalid profile YAML."
