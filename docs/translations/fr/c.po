@@ -2247,7 +2247,7 @@ msgstr "Toutes acceptent un item null : un chemin peut donc être suivi sans v�
 
 #: docs/c/messages.md
 msgid "For the commonest reading there is one function: `kmip_object_key_bytes` gives the bytes of the key or secret of an object, in any format whose *Key Material* is bytes, as long as it is not wrapped; on anything else (a certificate, a wrapped key) it fails and says what to read instead ([keys](1))."
-msgstr "Pour la lecture la plus courante, il y a une seule fonction : `kmip_object_key_bytes` donne les octets de la clé ou du secret d'un objet, dans n'importe quel format dont le *Key Material* est des octets, tant qu'il n'est pas enveloppé ; sur toute autre chose (un certificat, une clé enveloppée), elle échoue et dit que lire à la place ([clés](1))."
+msgstr "Pour la lecture la plus courante, il y a une seule fonction : `kmip_object_key_bytes` donne les octets de la clé ou du secret d'un objet, dans n'importe quel format dont le *Key Material* est des octets, tant qu'il n'est pas enveloppé ; sur toute autre chose (un certificat, une clé enveloppée), elle échoue et dit ce qu'il faut lire à la place ([clés](1))."
 
 #: docs/c/messages.md
 msgid "Items and the three encodings"
@@ -5883,7 +5883,7 @@ msgstr "Comme dans `kmip_transport` : appelée chaque fois que `kmip_async_pool
 
 #: docs/c/pools.md
 msgid "Told, before the `exchange` of a call with an `exchange_timeout_ms` of its own, the milliseconds that exchange may take (negative: no limit). For a transport that passes it on: the pool ends the exchange by itself. On the pool's thread; it must not block. May be null. From 1.5.0 on."
-msgstr "Reçoit, avant l'`exchange` d'un appel avec un `exchange_timeout_ms` à lui, les millisecondes que peut prendre cet échange (négatif : aucune limite). Pour un transport qui la transmet plus loin : le pool termine l'échange de lui-même. Dans le thread du pool ; elle ne doit pas bloquer. Peut être null. À partir de la 1.5.0."
+msgstr "Reçoit, avant l'`exchange` d'un appel avec un `exchange_timeout_ms` à lui, les millisecondes que peut prendre cet échange (négatif : aucune limite). Pour un transport qui les transmet plus loin : le pool termine l'échange de lui-même. Dans le thread du pool ; elle ne doit pas bloquer. Peut être null. À partir de la 1.5.0."
 
 #: docs/c/pools.md
 msgid "With 0, `kmip_async_pool_over` asks the server and waits for the answer: it must not depend on the thread that made the call (an event loop of yours, for one)."
