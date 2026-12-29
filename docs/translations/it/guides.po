@@ -16947,84 +16947,84 @@ msgstr "**I valori si copiano fuori da C.** La memoria nativa vive dentro una so
 
 #: bindings/README.md
 msgid "**One ABI, checked when the library is loaded.** Each binding is generated for one binary interface of `kmipkit_c` (`KMIP_ABI_VERSION`) and refuses a library of another, naming the file and both numbers. A binding works with the release of the library it was generated against, or a newer one of the same ABI ([releases](1))."
-msgstr ""
+msgstr "**Un solo ABI, controllato quando si carica la libreria.** Ogni binding si genera per una sola interfaccia binaria di `kmipkit_c` (`KMIP_ABI_VERSION`) e rifiuta una libreria con un'altra, indicando il file ed entrambi i numeri. Un binding funziona con la release della libreria per cui è stato generato, o con una più recente dello stesso ABI ([release](1))."
 
 #: bindings/README.md
 msgid "Each has its own version, changelog and tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The latest release of each is 1.5.1 ([registries](1)):"
-msgstr ""
+msgstr "Ognuno ha la propria versione, il proprio changelog e il proprio tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), e li pubblica la CI. L'ultima release di ognuno è la 1.5.1 ([registri](1)):"
 
 #: bindings/README.md
 msgid "Published as"
-msgstr ""
+msgstr "Pubblicato come"
 
 #: bindings/README.md
 msgid "`io.github.kmipkit:kmipkit:1.5.1` on Maven Central"
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit:1.5.1` su Maven Central"
 
 #: bindings/README.md
 msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "Dentro il jar, per le stesse cinque piattaforme delle wheel di Python; altrove, un archivio della release C [`v1.5.1`](1), o compilata dai sorgenti"
 
 #: bindings/README.md
 msgid "`KmipKit` 1.5.1 on NuGet"
-msgstr ""
+msgstr "`KmipKit` 1.5.1 su NuGet"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "Dentro il pacchetto, per le stesse cinque piattaforme; altrove, un archivio della release C [`v1.5.1`](1), o compilata dai sorgenti"
 
 #: bindings/README.md
 msgid "`kmipkit-cpp-1.5.1.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.5.1`](1)"
-msgstr ""
+msgstr "`kmipkit-cpp-1.5.1.tar.gz`, sorgenti per CMake e `pkg-config`, nella release di GitHub [`v1.5.1`](1)"
 
 #: bindings/README.md
 msgid "An archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "Un archivio della release C [`v1.5.1`](1), o compilata dai sorgenti"
 
 #: bindings/README.md
 msgid "`kmipkit` 1.5.1 on PyPI"
-msgstr ""
+msgstr "`kmipkit` 1.5.1 su PyPI"
 
 #: bindings/README.md
 msgid "Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source"
-msgstr ""
+msgstr "Dentro la wheel su Linux (x86-64, arm64), macOS (arm64, x86-64) e Windows (x86-64); altrove pip prende la sdist, e la libreria si compila dai sorgenti"
 
 #: bindings/README.md
 msgid "An archive of the C release, or built from source, found with pkg-config"
-msgstr ""
+msgstr "Un archivio della release C, o compilata dai sorgenti, che si trova con pkg-config"
 
 #: bindings/README.md
 msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.5.1.tgz`, is on the GitHub release [`v1.5.1`](3)"
-msgstr ""
+msgstr "[`kmipkit`](1) su npm, dalla 1.3.0 ([installazione](2)); lo stesso file, `kmipkit-1.5.1.tgz`, è nella release di GitHub [`v1.5.1`](3)"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, built from source, with the addon"
-msgstr ""
+msgstr "Dentro il pacchetto, per le stesse cinque piattaforme; altrove, compilata dai sorgenti, con l'addon"
 
 #: bindings/README.md
 msgid "Each guide has the details: [Java](1), [C#](2), [C++](3), [Python](4), [Go](5), [Node.js](6)."
-msgstr ""
+msgstr "Ogni guida ha i dettagli: [Java](1), [C#](2), [C++](3), [Python](4), [Go](5), [Node.js](6)."
 
 #: bindings/README.md
 msgid "To work on a binding, or to use a commit that is not released, each is used from this repository, with the native library built first:"
-msgstr ""
+msgstr "Per lavorare su un binding, o per usare un commit che non è stato pubblicato, ognuno si usa da questo repository, compilando prima la libreria nativa:"
 
 #: bindings/README.md
 msgid "That leaves `libkmipkit_c.so` (`.dylib` on macOS, `kmipkit_c.dll` on Windows) in `target/debug/`; add `--release` for `target/release/`. It needs Rust and OpenSSL ([docs/platforms.md](1)). How a binding finds the library, and how it is built and tested, is in its guide."
-msgstr ""
+msgstr "Questo lascia `libkmipkit_c.so` (`.dylib` su macOS, `kmipkit_c.dll` su Windows) in `target/debug/`; aggiungi `--release` per `target/release/`. Servono Rust e OpenSSL ([docs/platforms.md](1)). Come un binding trova la libreria, e come si compila e si prova, è nella sua guida."
 
 #: bindings/README.md
 msgid "Changing a binding"
-msgstr ""
+msgstr "Modificare un binding"
 
 #: bindings/README.md
 msgid "The generated files are never edited: change the generator in `crates/xtask` and run `cargo xtask generate`. `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check`, `go --check` and `node --check` fail when a generated file is not what its sources generate; CI runs them."
-msgstr ""
+msgstr "I file generati non si modificano mai: cambia il generatore in `crates/xtask` ed esegui `cargo xtask generate`. `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check`, `go --check` e `node --check` danno un errore quando un file generato non è ciò che generano le sue fonti; li esegue la CI."
 
 #: bindings/README.md
 msgid "`cargo xtask generate` takes an operation or a constant to every binding without writing a line. A new function of the ABI gets a wrapper in each runtime, with its test."
-msgstr ""
+msgstr "`cargo xtask generate` porta un'operazione o una costante in ogni binding senza scrivere una riga. Una nuova funzione dell'ABI riceve un wrapper in ogni runtime, con il suo test."
 
 #: bindings/README.md
 msgid "The tests of every binding run against the same program, `kmipkit-test-server` ([docs/testing.md](1))."
-msgstr ""
+msgstr "I test di ogni binding si eseguono contro lo stesso programma, `kmipkit-test-server` ([docs/testing.md](1))."
