@@ -3603,7 +3603,7 @@ msgstr ""
 
 #: docs/python/batches.md
 msgid "Program: [`reencrypt.py`](1)."
-msgstr ""
+msgstr "Programm: [`reencrypt.py`](1)."
 
 #: docs/python/batches.md
 msgid "Each request of a batch answers with its output, so in `encrypt_twice` above the first ciphertext comes back too. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `DataSource.output_of`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"

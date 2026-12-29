@@ -887,167 +887,167 @@ msgstr "Die Wartezeit verdoppelt sich jedes Mal bis zu 30 Sekunden; `Retry::back
 
 #: docs/rust/connecting.md
 msgid "Naming an operation accepts that the server may perform it twice. Without that, a request that changes something is not sent again. When its answer was lost, the program finds out whether it was done; a key given a name, for example, is found by that name:"
-msgstr ""
+msgstr "Eine Operation zu nennen heißt zu akzeptieren, dass der Server sie zweimal ausführen kann. Ohne das wird eine Anfrage, die etwas ändert, nicht erneut gesendet. Ging ihre Antwort verloren, findet das Programm heraus, ob sie ausgeführt wurde; ein Schlüssel, der einen Namen bekam, wird zum Beispiel über diesen Namen gefunden:"
 
 #: docs/rust/connecting.md
 msgid "There is nothing to call. Dropping the client closes the connection, telling the server first as TLS asks ([connections.md](1)). An asynchronous client that is dropped closes its socket without that notice, because a drop cannot wait for a write; it sends the notice when it closes a connection itself (one connection per request, or after an error). An asynchronous transport of your own closes in order by implementing `AsyncTransport::close`; the ones of the library do. What dropping each type does is in [safety](2)."
-msgstr ""
+msgstr "Es ist nichts aufzurufen. Den Client freizugeben schließt die Verbindung, wobei es dem Server vorher mitgeteilt wird, wie TLS es verlangt ([connections.md](1)). Ein asynchroner Client, der freigegeben wird, schließt seinen Socket ohne diese Mitteilung, weil eine Freigabe nicht auf ein Schreiben warten kann; er sendet die Mitteilung, wenn er eine Verbindung selbst schließt (eine Verbindung je Anfrage oder nach einem Fehler). Ein eigener asynchroner Transport schließt ordentlich, indem er `AsyncTransport::close` implementiert; die der Bibliothek tun es. Was die Freigabe jedes Typs bewirkt, steht unter [Sicherheit](2)."
 
 #: docs/rust/connecting.md
 msgid "`Client::builder` covers TLS and HTTPS. For anything else (a tunnel, a test double, a transport the library does not have) implement `kmipkit::transport::Transport`, one method that takes an encoded request and returns the encoded response, and give it to `Client::over` (the KMIP version is said) or `Client::negotiate` (it is asked):"
-msgstr ""
+msgstr "`Client::builder` deckt TLS und HTTPS ab. Für alles andere (einen Tunnel, einen Testersatz, einen Transport, den die Bibliothek nicht hat) implementieren Sie `kmipkit::transport::Transport`, eine einzige Methode, die eine kodierte Anfrage nimmt und die kodierte Antwort zurückgibt, und geben sie an `Client::over` (die KMIP-Version wird genannt) oder `Client::negotiate` (sie wird erfragt):"
 
 #: docs/rust/connecting.md
 msgid "A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. After a failure that leaves the connection in an unknown state (a timeout, a lost connection, an answer that could not be framed), or an asynchronous call cancelled half way, it drops the transport, and every later call fails at once with kind `Connection` and nothing sent: make a new client. A refusal of the server, a request that could not be written, or a JSON or XML answer that arrived whole but is not KMIP leaves the connection as it was, and the client keeps it. So does an `Error::Configuration` of the transport itself, which says that it sent nothing (a message too large for the tunnel, a tunnel that is not up yet). The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to `aio::Client::over` or, for several tasks, to [`aio::Pool::over`](1)."
-msgstr ""
+msgstr "Ein so erzeugter Client hat seine Verbindung bekommen und kann keine andere öffnen: Er verbindet sich nicht neu und wiederholt nichts. Nach einem Fehler, der die Verbindung in einem unbekannten Zustand lässt (ein Timeout, eine verlorene Verbindung, eine Antwort, deren Grenzen sich nicht bestimmen ließen), oder einem mittendrin abgebrochenen asynchronen Aufruf gibt er den Transport frei, und jeder spätere Aufruf schlägt sofort mit der Art `Connection` fehl, ohne dass etwas gesendet wird: Erzeugen Sie einen neuen Client. Eine Ablehnung des Servers, eine Anfrage, die sich nicht schreiben ließ, oder eine Antwort in JSON oder XML, die ganz ankam, aber kein KMIP ist, lässt die Verbindung, wie sie war, und der Client behält sie. Ebenso ein `Error::Configuration` des Transports selbst, der sagt, dass er nichts gesendet hat (eine zu große Nachricht für den Tunnel, ein Tunnel, der noch nicht steht). Das asynchrone Gegenstück ist `kmipkit::aio::AsyncTransport`, an `aio::Client::over` gegeben oder, für mehrere Tasks, an [`aio::Pool::over`](1)."
 
 #: docs/rust/connecting.md
 msgid "A transport may also say which encoding its messages travel in (`Transport::encoding`; the library's own say it, and so does the C transport of `kmip_client_over`). The client then knows how a refused request was written, and the [hint](1) of a refusal fits it; one that does not say gets a hint that covers every encoding. What TLS agreed on (`Transport::tls_details`) is a `TlsDetails::new(version)`, with its other two fields set after."
-msgstr ""
+msgstr "Ein Transport kann auch sagen, in welcher Kodierung seine Nachrichten übertragen werden (`Transport::encoding`; die eigenen der Bibliothek sagen es, und ebenso der C-Transport von `kmip_client_over`). Der Client weiß dann, wie eine abgelehnte Anfrage geschrieben war, und der [Hinweis](1) einer Ablehnung passt dazu; einer, der es nicht sagt, bekommt einen Hinweis, der jede Kodierung abdeckt. Was TLS vereinbart hat (`Transport::tls_details`), ist ein `TlsDetails::new(version)`, dessen andere zwei Felder danach gesetzt werden."
 
 #: docs/rust/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit::ttlv::message_length` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than its `Limits` (16 MiB by default)."
-msgstr ""
+msgstr "Ein Transport über einen Stream liest die ersten 8 Bytes der Antwort, fragt `kmipkit::ttlv::message_length`, wie lang die ganze Nachricht ist, und liest den Rest. Es schlägt fehl, wenn das Angekommene nicht der Anfang einer KMIP-Nachricht ist oder wenn die Nachricht größer ist als seine `Limits` (standardmäßig 16 MiB)."
 
 #: docs/rust/requests.md
 msgid "Part of the [Rust guide](1). How a request is built and a response read, for every operation alike; how an object is named; and how any structure of KMIP is built when a request needs one. Most programs write their requests with the [shortcuts](2); this page is the request form underneath, which reaches every field of every operation ([decision 0006](3))."
-msgstr ""
+msgstr "Teil der [Rust-Anleitung](1). Wie eine Anfrage gebaut und eine Antwort gelesen wird, für jede Operation gleich; wie ein Objekt genannt wird; und wie jede Struktur von KMIP gebaut wird, wenn eine Anfrage eine braucht. Die meisten Programme schreiben ihre Anfragen mit den [Kurzformen](2); diese Seite ist die Anfrageform darunter, die jedes Feld jeder Operation erreicht ([Entscheidung 0006](3))."
 
 #: docs/rust/requests.md
 msgid "One connection to a server ([connecting](1))."
-msgstr ""
+msgstr "Eine Verbindung zu einem Server ([verbinden](1))."
 
 #: docs/rust/requests.md
 msgid "A request being written: what a method of `Client` starts (`client.get(&key)`), refined by more methods, sent with `send`. It borrows the client."
-msgstr ""
+msgstr "Eine Anfrage, die gerade geschrieben wird: was eine Methode von `Client` beginnt (`client.get(&key)`), durch weitere Methoden ergänzt und mit `send` gesendet. Sie leiht sich den Client."
 
 #: docs/rust/requests.md
 msgid "The request of an operation: a struct with a public field for each field KMIP gives it. Every one implements `Operation`."
-msgstr ""
+msgstr "Die Anfrage einer Operation: ein Struct mit einem öffentlichen Feld für jedes Feld, das KMIP ihr gibt. Jedes implementiert `Operation`."
 
 #: docs/rust/requests.md
 msgid "The response of an operation: the fields KMIP gives it, and the message it was read from."
-msgstr ""
+msgstr "Die Antwort einer Operation: die Felder, die KMIP ihr gibt, und die Nachricht, aus der sie gelesen wurde."
 
 #: docs/rust/requests.md
 msgid "The name of a managed object in a request or a response ([below](1))."
-msgstr ""
+msgstr "Der Name eines verwalteten Objekts in einer Anfrage oder Antwort ([unten](1))."
 
 #: docs/rust/requests.md
 msgid "One attribute, a variant per attribute of KMIP ([keys: attributes](1))."
-msgstr ""
+msgstr "Ein Attribut, eine Variante je Attribut von KMIP ([Schlüssel: Attribute](1))."
 
 #: docs/rust/requests.md
 msgid "An item of a message: a tag and a value, or a structure of items ([below](1))."
-msgstr ""
+msgstr "Ein Item einer Nachricht: ein Tag und ein Wert oder eine Struktur von Items ([unten](1))."
 
 #: docs/rust/requests.md
 msgid "What a request built by hand is sent with besides its fields ([below](1))."
-msgstr ""
+msgstr "Womit eine von Hand gebaute Anfrage außer ihren Feldern gesendet wird ([unten](1))."
 
 #: docs/rust/requests.md
 msgid "A call holds the request it will send: `call.request()` borrows it, and `call.into_request()` gives it, to keep, check, put in a batch or send later. A field no method of the call covers is set with `.with`:"
-msgstr ""
+msgstr "Ein Aufruf hält die Anfrage, die er senden wird: `call.request()` leiht sie aus, und `call.into_request()` gibt sie her, um sie zu behalten, zu prüfen, in einen Batch zu legen oder später zu senden. Ein Feld, das keine Methode des Aufrufs abdeckt, wird mit `.with` gesetzt:"
 
 #: docs/rust/requests.md
 msgid "Both ways build the same request, and send the same message. A request built by hand is checked as a call is, before anything is sent: a field or value the connection's KMIP version does not have is refused with kind `InvalidRequest` ([versioning](1))."
-msgstr ""
+msgstr "Beide Wege bauen dieselbe Anfrage und senden dieselbe Nachricht. Eine von Hand gebaute Anfrage wird wie ein Aufruf geprüft, bevor etwas gesendet wird: Ein Feld oder Wert, den die KMIP-Version der Verbindung nicht hat, wird mit der Art `InvalidRequest` abgelehnt ([Versionierung](1))."
 
 #: docs/rust/requests.md
 msgid "`Identifier` names an object. Each operation takes it where KMIP has a *Unique Identifier*; a `&str` or a `String` converts into one, so `client.get(\"backups-2026\")` works."
-msgstr ""
+msgstr "`Identifier` nennt ein Objekt. Jede Operation nimmt ihn dort, wo KMIP einen *Unique Identifier* hat; ein `&str` oder ein `String` wird in einen umgewandelt, `client.get(\"backups-2026\")` funktioniert also."
 
 #: docs/rust/requests.md
 msgid "Variant"
-msgstr ""
+msgstr "Variante"
 
 #: docs/rust/requests.md
 msgid "What it names"
-msgstr ""
+msgstr "Was sie nennt"
 
 #: docs/rust/requests.md
 msgid "The object of that unique identifier."
-msgstr ""
+msgstr "Das Objekt mit diesem Unique Identifier."
 
 #: docs/rust/requests.md
 msgid "The unique identifier of another object, as a reference to it."
-msgstr ""
+msgstr "Der Unique Identifier eines anderen Objekts, als Verweis darauf."
 
 #: docs/rust/requests.md
 msgid "The object that has that *Name*."
-msgstr ""
+msgstr "Das Objekt, das diesen *Name* hat."
 
 #: docs/rust/requests.md
 msgid "An object produced earlier in the same batch; `Identifier::placeholder()` is the *ID Placeholder* ([batches](1))."
-msgstr ""
+msgstr "Ein früher im selben Batch erzeugtes Objekt; `Identifier::placeholder()` ist der *ID Placeholder* ([Batches](1))."
 
 #: docs/rust/requests.md
 msgid "The *n*th unique identifier of the response, counting from zero; negative values count back from the current batch item."
-msgstr ""
+msgstr "Der *n*-te Unique Identifier der Antwort, von null an gezählt; negative Werte zählen vom aktuellen Batch-Element zurück."
 
 #: docs/rust/requests.md
 msgid "A variant the connection's version does not have is refused before it is sent."
-msgstr ""
+msgstr "Eine Variante, die die Version der Verbindung nicht hat, wird abgelehnt, bevor sie gesendet wird."
 
 #: docs/rust/requests.md
 msgid "Besides the fields of its operation, every response has:"
-msgstr ""
+msgstr "Außer den Feldern ihrer Operation hat jede Antwort:"
 
 #: docs/rust/requests.md
 msgid "The message the response was read from, as it arrived, in whichever is the connection's encoding: `bytes()`, and for JSON and XML `text()`. It holds every secret of the message, and is erased when the response is dropped ([diagnostics](1))."
-msgstr ""
+msgstr "Die Nachricht, aus der die Antwort gelesen wurde, wie sie ankam, in der Kodierung der Verbindung: `bytes()`, und bei JSON und XML `text()`. Sie enthält jedes Geheimnis der Nachricht und wird gelöscht, wenn die Antwort freigegeben wird ([Diagnose](1))."
 
 #: docs/rust/requests.md
 msgid "The fields of the payload with a vendor's tag, as they arrived ([vendors](1))."
-msgstr ""
+msgstr "Die Felder des Payloads mit einem Tag eines Herstellers, wie sie ankamen ([Hersteller](1))."
 
 #: docs/rust/requests.md
 msgid "The attributes that are not as KMIP defines them, as they arrived, when the client was told to keep them (`UnreadableAttributes::Keep`) instead of failing."
-msgstr ""
+msgstr "Die Attribute, die nicht so sind, wie KMIP sie definiert, wie sie ankamen, wenn der Client sie behalten soll (`UnreadableAttributes::Keep`), statt fehlzuschlagen."
 
 #: docs/rust/requests.md
 msgid "A response owns what it holds and borrows nothing: it can outlive the client ([safety](1))."
-msgstr ""
+msgstr "Eine Antwort besitzt, was sie hält, und leiht nichts: Sie kann den Client überleben ([Sicherheit](1))."
 
 #: docs/rust/requests.md
 msgid "How attributes are given to a new object, read and changed is in [keys: attributes](1); a vendor's attribute, in [vendors](2)."
-msgstr ""
+msgstr "Wie Attribute einem neuen Objekt gegeben, gelesen und geändert werden, steht unter [Schlüssel: Attribute](1); das Attribut eines Herstellers unter [Hersteller](2)."
 
 #: docs/rust/requests.md
 msgid "A structure no type of the library has, or a field of a vendor, is built from items. An item is a tag and a value of the type KMIP gives that tag; a structure is a tag and the items inside it, in order:"
-msgstr ""
+msgstr "Eine Struktur, für die die Bibliothek keinen Typ hat, oder ein Feld eines Herstellers wird aus Items gebaut. Ein Item ist ein Tag und ein Wert von dem Typ, den KMIP diesem Tag gibt; eine Struktur ist ein Tag und die Items darin, der Reihe nach:"
 
 #: docs/rust/requests.md
 msgid "`codec::describe_naming(&item, &names)` is the same text with what is of the vendors of a `codec::Naming` by its name instead of its number ([vendors](1))."
-msgstr ""
+msgstr "`codec::describe_naming(&item, &names)` ist derselbe Text, wobei das, was zu den Herstellern eines `codec::Naming` gehört, mit seinem Namen statt seiner Nummer steht ([Hersteller](1))."
 
 #: docs/rust/requests.md
 msgid "An item is read from bytes with `ttlv::decode`, and from the text of JSON or XML with `codec::json::decode` and `codec::xml::decode`: TTLV of any size (from 1.4.0 on; 16 MiB before), JSON and XML within 16 MiB, and 64 levels of nesting. For data the program does not trust, `ttlv::decode_with(bytes, &limits)`, `json::decode_with(text, &limits)` and `xml::decode_with(text, &limits)` read within a `ttlv::Limits` of the program's own ([settings](1)): what is beyond either bound is an error, as anything else that cannot be read."
-msgstr ""
+msgstr "Ein Item wird aus Bytes mit `ttlv::decode` gelesen und aus dem Text von JSON oder XML mit `codec::json::decode` und `codec::xml::decode`: TTLV beliebiger Größe (ab 1.4.0; vorher 16 MiB), JSON und XML bis 16 MiB, und 64 Ebenen Verschachtelung. Für Daten, denen das Programm nicht vertraut, lesen `ttlv::decode_with(bytes, &limits)`, `json::decode_with(text, &limits)` und `xml::decode_with(text, &limits)` innerhalb eigener `ttlv::Limits` des Programms ([Einstellungen](1)): Was über einer der beiden Grenzen liegt, ist ein Fehler, wie alles andere, was sich nicht lesen lässt."
 
 #: docs/rust/requests.md
 msgid "The `Debug` form of an item shows everything, bytes included: print items with `codec::describe` instead ([safety](1)). An item is an attribute as it is (`Attribute::Other(item)`), and the field of a call with `.extension_field(item)` ([vendors](2))."
-msgstr ""
+msgstr "Die `Debug`-Form eines Items zeigt alles, auch die Bytes: Geben Sie Items stattdessen mit `codec::describe` aus ([Sicherheit](1)). Ein Item ist ein Attribut, wie es ist (`Attribute::Other(item)`), und das Feld eines Aufrufs mit `.extension_field(item)` ([Hersteller](2))."
 
 #: docs/rust/requests.md
 msgid "Sending any request: `send`"
-msgstr ""
+msgstr "Jede Anfrage senden: `send`"
 
 #: docs/rust/requests.md
 msgid "`Client::send(&request)` sends any type that implements `Operation`: the request of every operation of KMIP. An operation of a vendor is sent with `Client::send_operation` ([vendors](1)). `Client::send_with` sends it with what a call would add besides its fields, as `CallOptions`: the asynchronous indicator, the fields of a vendor, the time limit (`timeout`) and the settings of that one request ([settings](2)):"
-msgstr ""
+msgstr "`Client::send(&request)` sendet jeden Typ, der `Operation` implementiert: die Anfrage jeder Operation von KMIP. Eine Operation eines Herstellers wird mit `Client::send_operation` gesendet ([Hersteller](1)). `Client::send_with` sendet sie mit dem, was ein Aufruf außer ihren Feldern hinzufügen würde, als `CallOptions`: der Asynchronous Indicator, die Felder eines Herstellers, das Zeitlimit (`timeout`) und die Einstellungen dieser einen Anfrage ([Einstellungen](2)):"
 
 #: docs/rust/requests.md
 msgid "`Client::validate_request` and `Client::preview_request` take the same two and send nothing ([diagnostics](1))."
-msgstr ""
+msgstr "`Client::validate_request` und `Client::preview_request` nehmen dieselben zwei und senden nichts ([Diagnose](1))."
 
 #: docs/rust/requests.md
 msgid "Payloads the library does not read: `send_raw`"
-msgstr ""
+msgstr "Payloads, die die Bibliothek nicht liest: `send_raw`"
 
 #: docs/rust/requests.md
 msgid "`Client::send_raw` sends a request and gives the payload of its response as an item, unread, with every attribute where the server put it: for a server whose answer the library will not read ([profiles](1)). The asynchronous client has the same method."
-msgstr ""
+msgstr "`Client::send_raw` sendet eine Anfrage und liefert das Payload ihrer Antwort als Item, ungelesen, mit jedem Attribut dort, wo der Server es hingelegt hat: für einen Server, dessen Antwort die Bibliothek nicht liest ([Profile](1)). Der asynchrone Client hat dieselbe Methode."
 
 #: docs/rust/requests.md
 msgid "`Client::send_operation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
@@ -1055,7 +1055,7 @@ msgstr "`Client::send_operation` nimmt ab 1.5.0 die Nummer einer KMIP-Operation 
 
 #: docs/rust/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own call: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `Error::InvalidRequest`, and nothing is sent. In a batch it is `Batch::add_operation`; the asynchronous client has the same method."
-msgstr ""
+msgstr "Die Felder werden gesendet, wie sie angegeben sind: Die Bibliothek prüft keines davon, und der Server sagt, was daran falsch ist. Der Rest ist wie beim eigenen Aufruf der Operation: die Zugangsdaten, der Anfrage-Hook, ob sie erneut gesendet wird und dass die Antwort das Objekt betrifft, das das Payload nennt. Eine Operation, die die KMIP-Version der Verbindung nicht hat, und eine Nummer, die zu keiner Operation gehört, sind ein `Error::InvalidRequest`, und nichts wird gesendet. In einem Batch ist es `Batch::add_operation`; der asynchrone Client hat dieselbe Methode."
 
 #: docs/rust/requests.md
 msgid "`Client::exchange_message` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
@@ -1063,219 +1063,219 @@ msgstr "`Client::exchange_message` sendet eine ganze Anfragenachricht, die das P
 
 #: docs/rust/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an error. What is of the connection holds: its limits of size, its time limits (`CallOptions::timeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `aio::Client` has the same method; without a client, `Transport::exchange` does it over a connection the program opened."
-msgstr ""
+msgstr "**Die Zugangsdaten des Clients werden nicht hinzugefügt**: Die Nachricht muss ihre eigenen haben, oder der Server muss den Client an seinem Zertifikat erkennen. Die Nachricht wird gesendet, wie sie ist, und die Antwort wird nicht beurteilt: Eine Ablehnung des Servers ist eine Antwort wie jede andere, kein Fehler. Was zur Verbindung gehört, gilt: ihre Größengrenzen, ihre Zeitlimits (`CallOptions::timeout` für diese Nachricht), ihre Kodierung (eine Verbindung in JSON oder XML übersetzt die beiden), das Wiederöffnen, wenn sie verloren ging, und der Trace. Eine Nachricht, die den Server erreicht haben kann, wird nie erneut gesendet. Der [Anfrage-Hook](1) bekommt sie zu sehen und lässt sie durch oder lehnt sie ab. `aio::Client` hat dieselbe Methode; ohne Client tut es `Transport::exchange` über eine Verbindung, die das Programm geöffnet hat."
 
 #: docs/rust/shortcuts.md
 msgid "Part of the [Rust guide](1). The Rust client starts each request with a *call*: a method that takes what the operation needs, refined by more methods, and sent with `send`:"
-msgstr ""
+msgstr "Teil der [Rust-Anleitung](1). Der Rust-Client beginnt jede Anfrage mit einem *Aufruf*: einer Methode, die nimmt, was die Operation braucht, durch weitere Methoden ergänzt und mit `send` gesendet:"
 
 #: docs/rust/shortcuts.md
 msgid "A shortcut builds the same request the request form builds ([requests](1)). What each fills besides its arguments, the same in every language, is in [shortcuts.md](2); how each is written in C, Java, C#, C++, Python, Go and Node.js, in [shortcuts.md](3)."
-msgstr ""
+msgstr "Eine Kurzform baut dieselbe Anfrage wie die Anfrageform ([Anfragen](1)). Was jede außer ihren Argumenten ergänzt, in jeder Sprache dasselbe, steht in [shortcuts.md](2); wie jede in C, Java, C#, C++, Python, Go und Node.js geschrieben wird, in [shortcuts.md](3)."
 
 #: docs/rust/shortcuts.md
 msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"); for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
-msgstr ""
+msgstr "Der Rust-Client hat einen Aufruf für jede der 64 Operationen, die ein Client sendet. Die Bindings haben die 24 Anfänge unten, die, die Programme am häufigsten schreiben (mit „alle“ gekennzeichnet); für die anderen Operationen, und für jedes Feld, das eine Kurzform nicht abdeckt, verwenden sie die Anfrageform, die alles hat. Jeder Aufruf, mit den Argumenten, die er immer braucht, steht unter [Operationen](1) und in der rustdoc von `kmipkit::Client`."
 
 #: docs/rust/shortcuts.md
 msgid "Builds"
-msgstr ""
+msgstr "Baut"
 
 #: docs/rust/shortcuts.md
 msgid "Bindings"
-msgstr ""
+msgstr "Bindings"
 
 #: docs/rust/shortcuts.md
 msgid "*Create* of that object type"
-msgstr ""
+msgstr "*Create* dieses Objekttyps"
 
 #: docs/rust/shortcuts.md
 msgid "*Create*: see [what it fills](1)"
-msgstr ""
+msgstr "*Create*: siehe [was sie ergänzt](1)"
 
 #: docs/rust/shortcuts.md
 msgid "*Create Key Pair*: see [what it fills](1)"
-msgstr ""
+msgstr "*Create Key Pair*: siehe [was sie ergänzt](1)"
 
 #: docs/rust/shortcuts.md
 msgid "*Register* of the object, its type read from it"
-msgstr ""
+msgstr "*Register* des Objekts, sein Typ daraus gelesen"
 
 #: docs/rust/shortcuts.md
 msgid "*Locate*, with no condition yet"
-msgstr ""
+msgstr "*Locate*, noch ohne Bedingung"
 
 #: docs/rust/shortcuts.md
 msgid "*Get Attributes*: all of them, or those asked with `.attribute(tag)` (a tag, the name of a vendor attribute, or an *Attribute Reference*)"
-msgstr ""
+msgstr "*Get Attributes*: alle oder die mit `.attribute(tag)` verlangten (ein Tag, der Name eines Herstellerattributs oder eine *Attribute Reference*)"
 
 #: docs/rust/shortcuts.md
 msgid "*Revoke*, with a *Revocation Reason*"
-msgstr ""
+msgstr "*Revoke*, mit einem *Revocation Reason*"
 
 #: docs/rust/shortcuts.md
 msgid "*Delete Attribute* of an attribute, by its tag, by the name of a vendor attribute, or by its *Attribute Reference*"
-msgstr ""
+msgstr "*Delete Attribute* eines Attributs, über sein Tag, den Namen eines Herstellerattributs oder seine *Attribute Reference*"
 
 #: docs/rust/shortcuts.md
 msgid "*Certify* of a public key"
-msgstr ""
+msgstr "*Certify* eines öffentlichen Schlüssels"
 
 #: docs/rust/shortcuts.md
 msgid "the operation of the same name"
-msgstr ""
+msgstr "die Operation desselben Namens"
 
 #: docs/rust/shortcuts.md
 msgid "Rust only: the request form"
-msgstr ""
+msgstr "Nur Rust: die Anfrageform"
 
 #: docs/rust/shortcuts.md
 msgid "a *Name* for each key: in KMIP a name is of one object only"
-msgstr ""
+msgstr "ein *Name* für jeden Schlüssel: In KMIP gehört ein Name nur zu einem Objekt"
 
 #: docs/rust/shortcuts.md
 msgid "the same, and `create_key_pair` (for both keys)"
-msgstr ""
+msgstr "dieselben, und `create_key_pair` (für beide Schlüssel)"
 
 #: docs/rust/shortcuts.md
 msgid "one more attribute"
-msgstr ""
+msgstr "ein weiteres Attribut"
 
 #: docs/rust/shortcuts.md
 msgid "a [vendor attribute](1), by its name"
-msgstr ""
+msgstr "ein [Herstellerattribut](1), über seinen Namen"
 
 #: docs/rust/shortcuts.md
 msgid "*Cryptographic Usage Mask*"
-msgstr ""
+msgstr "*Cryptographic Usage Mask*"
 
 #: docs/rust/shortcuts.md
 msgid "a usage mask for each key"
-msgstr ""
+msgstr "eine Verwendungsmaske für jeden Schlüssel"
 
 #: docs/rust/shortcuts.md
 msgid "an attribute for one key"
-msgstr ""
+msgstr "ein Attribut für einen Schlüssel"
 
 #: docs/rust/shortcuts.md
 msgid "*Maximum Items*, *Offset Items*"
-msgstr ""
+msgstr "*Maximum Items*, *Offset Items*"
 
 #: docs/rust/shortcuts.md
 msgid "*Key Format Type*, *Key Wrap Type*, *Key Compression Type*, *Key Wrapping Specification*"
-msgstr ""
+msgstr "*Key Format Type*, *Key Wrap Type*, *Key Compression Type*, *Key Wrapping Specification*"
 
 #: docs/rust/shortcuts.md
 msgid "one more *Attribute Reference*"
-msgstr ""
+msgstr "eine weitere *Attribute Reference*"
 
 #: docs/rust/shortcuts.md
 msgid "*Compromise Occurrence Date*"
-msgstr ""
+msgstr "*Compromise Occurrence Date*"
 
 #: docs/rust/shortcuts.md
 msgid "*Current Attribute*"
-msgstr ""
+msgstr "*Current Attribute*"
 
 #: docs/rust/shortcuts.md
 msgid "*IV/Counter/Nonce*"
-msgstr ""
+msgstr "*IV/Counter/Nonce*"
 
 #: docs/rust/shortcuts.md
 msgid "*Authenticated Encryption Additional Data*"
-msgstr ""
+msgstr "*Authenticated Encryption Additional Data*"
 
 #: docs/rust/shortcuts.md
 msgid "*Authenticated Encryption Tag*"
-msgstr ""
+msgstr "*Authenticated Encryption Tag*"
 
 #: docs/rust/shortcuts.md
 msgid "the same six"
-msgstr ""
+msgstr "dieselben sechs"
 
 #: docs/rust/shortcuts.md
 msgid "*Init Indicator*, *Correlation Value*, *Final Indicator*"
-msgstr ""
+msgstr "*Init Indicator*, *Correlation Value*, *Final Indicator*"
 
 #: docs/rust/shortcuts.md
 msgid "`.asynchronous(indicator)`, `.extension_field(item)`, `.message_extension(extension)`, `.client_correlation_value(text)`, a setting of the call (`.mask_names(...)`...)"
-msgstr ""
+msgstr "`.asynchronous(indicator)`, `.extension_field(item)`, `.message_extension(extension)`, `.client_correlation_value(text)`, eine Einstellung des Aufrufs (`.mask_names(...)` …)"
 
 #: docs/rust/shortcuts.md
 msgid "what the message says besides the request ([profiles.md](1))"
-msgstr ""
+msgstr "was die Nachricht außer der Anfrage sagt ([profiles.md](1))"
 
 #: docs/rust/shortcuts.md
 msgid "all, as each binding gives what a request is sent with"
-msgstr ""
+msgstr "alle, so wie jedes Binding angibt, womit eine Anfrage gesendet wird"
 
 #: docs/rust/shortcuts.md
 msgid "nothing: how long this exchange may take ([connecting](1))"
-msgstr ""
+msgstr "nichts: wie lange dieser Austausch dauern darf ([verbinden](1))"
 
 #: docs/rust/shortcuts.md
 msgid "nothing: they check, show, give or send the request"
-msgstr ""
+msgstr "nichts: Sie prüfen, zeigen, geben oder senden die Anfrage"
 
 #: docs/rust/shortcuts.md
 msgid "all, as each binding validates, previews and sends a request"
-msgstr ""
+msgstr "alle, so wie jedes Binding eine Anfrage prüft, vorab zeigt und sendet"
 
 #: docs/rust/shortcuts.md
 msgid "one method per attribute (`.extractable(false)`, `.contact_information(...)`; the trait `WithAttributes`)"
-msgstr ""
+msgstr "eine Methode je Attribut (`.extractable(false)`, `.contact_information(...)`; der Trait `WithAttributes`)"
 
 #: docs/rust/shortcuts.md
 msgid "that attribute"
-msgstr ""
+msgstr "dieses Attribut"
 
 #: docs/rust/shortcuts.md
 msgid "Rust only: the bindings add attributes with `Attributes` by tag, or `.attribute(item)`"
-msgstr ""
+msgstr "Nur Rust: Die Bindings fügen Attribute mit `Attributes` über das Tag oder mit `.attribute(item)` hinzu"
 
 #: docs/rust/shortcuts.md
 msgid "`.name(text)` and `.attribute(attribute)` on `import`, `derive_key`, `create_split_key`, `join_split_key`, `re_certify`, `create_user`, `create_group` and `create_credential`, `.parameters(...)` on `encapsulate` and `decapsulate`, `.first_part()`, `.next_part(value)` and `.last_part()` on `hash`, `.key_format`... on `export`, `.replace_existing()` on `import`, `.usage(mask)` on `check` and `derive_key`, `.of(id)` on `create_split_key`, `.by(amount)` on `adjust_attribute`, `.lease_time(...)` and `.request_count(n)` on the logins, `.input(...)` and `.correlation_value(...)` on `pkcs11`"
-msgstr ""
+msgstr "`.name(text)` und `.attribute(attribute)` bei `import`, `derive_key`, `create_split_key`, `join_split_key`, `re_certify`, `create_user`, `create_group` und `create_credential`, `.parameters(...)` bei `encapsulate` und `decapsulate`, `.first_part()`, `.next_part(value)` und `.last_part()` bei `hash`, `.key_format` … bei `export`, `.replace_existing()` bei `import`, `.usage(mask)` bei `check` und `derive_key`, `.of(id)` bei `create_split_key`, `.by(amount)` bei `adjust_attribute`, `.lease_time(...)` und `.request_count(n)` bei den Logins, `.input(...)` und `.correlation_value(...)` bei `pkcs11`"
 
 #: docs/rust/shortcuts.md
 msgid "the calls that are Rust only"
-msgstr ""
+msgstr "die Aufrufe, die es nur in Rust gibt"
 
 #: docs/rust/shortcuts.md
 msgid "their field"
-msgstr ""
+msgstr "ihr Feld"
 
 #: docs/rust/shortcuts.md
 msgid "Rust only"
-msgstr ""
+msgstr "Nur Rust"
 
 #: docs/rust/shortcuts.md
 msgid "A batch takes requests: in Rust `call.into_request()`, in each binding the request its shortcut builds (each guide shows how)."
-msgstr ""
+msgstr "Ein Batch nimmt Anfragen: in Rust `call.into_request()`, in jedem Binding die Anfrage, die seine Kurzform baut (jede Anleitung zeigt, wie)."
 
 #: docs/rust/shortcuts.md
 msgid "`client.retire(id, reason)` is not the shortcut of one request: it sends up to three, each in a message of its own (*Get Attributes* of the *State*; *Revoke* only if the object is Active, or in KMIP 3.0 *Deactivate* unless the reason is a compromise; *Destroy*), and returns the *Destroy* response. `.state(state)` gives the state the program knows and saves the first. `kmipkit::aio::Client` has it too, with each request awaited. It has no request to put in a batch. The equivalents are `kmip_retire` in C, `client.retire` in Java, C++, Python and Node.js, and `client.Retire` in C# and Go. The example and what each state does are in [the life of a key](1); why it exists, in [shortcuts.md](2)."
-msgstr ""
+msgstr "`client.retire(id, reason)` ist nicht die Kurzform einer einzelnen Anfrage: Es sendet bis zu drei, jede in einer eigenen Nachricht (*Get Attributes* des *State*; *Revoke* nur, wenn das Objekt Active ist, oder in KMIP 3.0 *Deactivate*, es sei denn, der Grund ist eine Kompromittierung; *Destroy*), und gibt die Antwort des *Destroy* zurück. `.state(state)` gibt den Zustand an, den das Programm kennt, und spart die erste. `kmipkit::aio::Client` hat es auch, wobei auf jede Anfrage mit await gewartet wird. Es hat keine Anfrage, die sich in einen Batch legen ließe. Die Entsprechungen sind `kmip_retire` in C, `client.retire` in Java, C++, Python und Node.js und `client.Retire` in C# und Go. Das Beispiel und was bei jedem Zustand geschieht, stehen unter [das Leben eines Schlüssels](1); warum es das gibt, in [shortcuts.md](2)."
 
 #: docs/rust/keys.md
 msgid "Part of the [Rust guide](1). The fragments below use a `client` that is already connected ([Connecting](2)); each section names the complete program it comes from."
-msgstr ""
+msgstr "Teil der [Rust-Anleitung](1). Die Ausschnitte unten verwenden einen `client`, der schon verbunden ist ([Verbinden](2)); jeder Abschnitt nennt das vollständige Programm, aus dem er stammt."
 
 #: docs/rust/keys.md
 msgid "[Finding objects: Locate](1)"
-msgstr ""
+msgstr "[Objekte finden: Locate](1)"
 
 #: docs/rust/keys.md
 msgid "Program: [`key_lifecycle.rs`](1)."
-msgstr ""
+msgstr "Programm: [`key_lifecycle.rs`](1)."
 
 #: docs/rust/keys.md
 msgid "An object on a KMIP server has a *state*, and KMIP has the server enforce the order: a key is created Pre-Active, must be activated before it is used, and must be taken out of use before it is destroyed. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first: *Revoke*, or *Deactivate* in KMIP 3.0. The library does not check the state; the server does, and a server may not enforce the rule. Cosmian KMS 5.30.0:"
-msgstr ""
+msgstr "Ein Objekt auf einem KMIP-Server hat einen *Zustand*, und KMIP lässt den Server die Reihenfolge durchsetzen: Ein Schlüssel wird Pre-Active erzeugt, muss aktiviert werden, bevor er verwendet wird, und außer Betrieb genommen werden, bevor er vernichtet wird. KMIP vernichtet ein Objekt nur im Zustand Pre-Active oder Deactivated (KMIP 2.1 §6.1.15), und eines im Zustand Compromised wird Destroyed Compromised (das Zustandsmodell, §4.57), ein Schlüssel im Zustand Active wird also zuerst außer Betrieb genommen: *Revoke*, oder in KMIP 3.0 *Deactivate*. Die Bibliothek prüft den Zustand nicht; der Server tut es, und ein Server setzt die Regel vielleicht nicht durch. Cosmian KMS 5.30.0:"
 
 #: docs/rust/keys.md
 msgid "`client.retire(&key, reason)` does the right thing in every state (below)."
-msgstr ""
+msgstr "`client.retire(&key, reason)` tut in jedem Zustand das Richtige (unten)."
 
 #: docs/rust/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.deactivate(id)`), which 2.0 and 2.1 do not have. `client.retire(id, reason)` sends the one that is due in the version of the connection."
@@ -1283,67 +1283,67 @@ msgstr "**In KMIP 3.0 macht *Revoke* das Objekt immer Compromised**, gleich aus 
 
 #: docs/rust/keys.md
 msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 lehnt auch ein *Get* eines Schlüssels im Zustand Deactivated ab, also des alten Schlüssels nach jedem Re-key: *Permission Denied*, `DENIED`. Es ist die Richtlinie des Servers, nicht die Identität des Clients, und der Hinweis des Fehlers nennt beides; `client.export(&key)` liefert den Schlüssel ([D17](1))."
 
 #: docs/rust/keys.md
 msgid "stateDiagram-v2\n    direction LR\n    [*] --> PreActive: create, register\n    PreActive --> Active: activate\n    PreActive --> Destroyed: destroy\n    Active --> Deactivated: revoke\n    Active --> Compromised: revoke (compromise)\n    Deactivated --> Destroyed: destroy\n    Deactivated --> Compromised: revoke (compromise)\n    Compromised --> DestroyedCompromised: destroy\n"
-msgstr ""
+msgstr "stateDiagram-v2\n    direction LR\n    [*] --> PreActive: create, register\n    PreActive --> Active: activate\n    PreActive --> Destroyed: destroy\n    Active --> Deactivated: revoke\n    Active --> Compromised: revoke (Kompromittierung)\n    Deactivated --> Destroyed: destroy\n    Deactivated --> Compromised: revoke (Kompromittierung)\n    Compromised --> DestroyedCompromised: destroy\n"
 
 #: docs/rust/keys.md
 msgid "**Retire, whatever the state.** `client.retire(id, reason)` is a convenience of this library over standard operations, not an operation of KMIP. It sends, each in a message of its own: *Get Attributes* of the object's *State* (only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say); *Revoke* with the reason, only if the state is *Active* (in KMIP 3.0, *Deactivate*, unless the reason is a compromise); and *Destroy*, whose response it returns. `.state(..)` gives the state the program knows and saves the *Get Attributes*. The first request that fails ends the call with its error, and what was done stays done ([retiring an object](1))."
-msgstr ""
+msgstr "**Außer Betrieb nehmen, in welchem Zustand auch immer.** `client.retire(id, reason)` ist eine Bequemlichkeit dieser Bibliothek über Operationen des Standards, keine Operation von KMIP. Es sendet, jede in einer eigenen Nachricht: *Get Attributes* des *State* des Objekts (nur der Zustand wird gelesen: Ein Attribut der Antwort, das die Bibliothek nicht lesen kann, wird beiseitegelegt, was auch immer die Optionen sagen); *Revoke* mit dem Grund, nur wenn der Zustand *Active* ist (in KMIP 3.0 *Deactivate*, es sei denn, der Grund ist eine Kompromittierung); und *Destroy*, dessen Antwort es zurückgibt. `.state(..)` gibt den Zustand an, den das Programm kennt, und spart das *Get Attributes*. Die erste Anfrage, die fehlschlägt, beendet den Aufruf mit ihrem Fehler, und was getan wurde, bleibt getan ([ein Objekt außer Betrieb nehmen](1))."
 
 #: docs/rust/keys.md
 msgid "The identifier (`unique_identifier`) is the server's choice. It is an `Identifier`; it prints as its text, and every call takes `&key`, a `String` or a `&str`."
-msgstr ""
+msgstr "Die Kennung (`unique_identifier`) wählt der Server. Sie ist ein `Identifier`; ausgegeben wird sie als ihr Text, und jeder Aufruf nimmt `&key`, einen `String` oder einen `&str`."
 
 #: docs/rust/keys.md
 msgid "A *Revocation Reason Code* of `KeyCompromise` or `CaCompromise` takes the object to Compromised instead of Deactivated; `.compromised_at(seconds_since_the_epoch)` on the call says when."
-msgstr ""
+msgstr "Ein *Revocation Reason Code* `KeyCompromise` oder `CaCompromise` bringt das Objekt in den Zustand Compromised statt Deactivated; `.compromised_at(seconds_since_the_epoch)` am Aufruf sagt, wann."
 
 #: docs/rust/keys.md
 msgid "KMIP 3.0 adds *Deactivate* (`client.deactivate(&key)`) and *Obliterate* (`client.obliterate(&key)`). On a 2.x connection they are refused before anything is sent."
-msgstr ""
+msgstr "KMIP 3.0 fügt *Deactivate* (`client.deactivate(&key)`) und *Obliterate* (`client.obliterate(&key)`) hinzu. Auf einer 2.x-Verbindung werden sie abgelehnt, bevor etwas gesendet wird."
 
 #: docs/rust/keys.md
 msgid "`client.archive(&key)` and `client.recover(&key)` move an object to offline storage and back, where the server has such a thing."
-msgstr ""
+msgstr "`client.archive(&key)` und `client.recover(&key)` bringen ein Objekt in den Offline-Speicher und zurück, wo der Server so etwas hat."
 
 #: docs/rust/keys.md
 msgid "If the connection is lost during a `create`, the library does **not** send it again: the server may have made the key. What to do then is in [connections.md](1)."
-msgstr ""
+msgstr "Geht die Verbindung während eines `create` verloren, sendet die Bibliothek es **nicht** erneut: Der Server kann den Schlüssel erzeugt haben. Was dann zu tun ist, steht in [connections.md](1)."
 
 #: docs/rust/keys.md
 msgid "`create_aes_key(bits)` is a shortcut. The general forms:"
-msgstr ""
+msgstr "`create_aes_key(bits)` ist eine Kurzform. Die allgemeinen Formen:"
 
 #: docs/rust/keys.md
 msgid "Related calls, all of the same shape: `re_key_key_pair`, `derive_key`, `create_split_key` and `join_split_key`. They are listed with their arguments in [operations.md](1)."
-msgstr ""
+msgstr "Verwandte Aufrufe, alle von derselben Form: `re_key_key_pair`, `derive_key`, `create_split_key` und `join_split_key`. Sie sind mit ihren Argumenten in [operations.md](1) aufgeführt."
 
 #: docs/rust/keys.md
 msgid "Everything a server knows about an object besides its bytes is an attribute: its name, state, algorithm, length, usage mask, dates, links to other objects. `Attribute` has one variant per attribute of KMIP, with a Rust value inside."
-msgstr ""
+msgstr "Alles, was ein Server über ein Objekt außer seinen Bytes weiß, ist ein Attribut: sein Name, Zustand, Algorithmus, seine Länge, Verwendungsmaske, Daten, Verknüpfungen zu anderen Objekten. `Attribute` hat eine Variante je Attribut von KMIP, mit einem Rust-Wert darin."
 
 #: docs/rust/keys.md
 msgid "**Giving attributes to a new object.** The calls that create, register or look for objects take attributes in two ways, which can be mixed:"
-msgstr ""
+msgstr "**Einem neuen Objekt Attribute geben.** Die Aufrufe, die Objekte erzeugen, registrieren oder suchen, nehmen Attribute auf zwei Arten, die sich mischen lassen:"
 
 #: docs/rust/keys.md
 msgid "**Links.** A link to another object is a *Link* with a *Link Type* in KMIP 2.0 and 2.1, and in 3.0 an attribute of its own for each kind of link (*Replacement Object Link*...). `Link` writes and reads both:"
-msgstr ""
+msgstr "**Verknüpfungen.** Eine Verknüpfung zu einem anderen Objekt ist in KMIP 2.0 und 2.1 ein *Link* mit einem *Link Type* und in 3.0 ein eigenes Attribut für jede Art von Verknüpfung (*Replacement Object Link* …). `Link` schreibt und liest beides:"
 
 #: docs/rust/keys.md
 msgid "`Link::tag` is `None` for a type KMIP 3.0 does not have; `as_link` reads either form, and is `None` for the links only 3.0 has (*Group Link*...)."
-msgstr ""
+msgstr "`Link::tag` ist `None` bei einem Typ, den KMIP 3.0 nicht hat; `as_link` liest beide Formen und ist `None` bei den Verknüpfungen, die nur 3.0 hat (*Group Link* …)."
 
 #: docs/rust/keys.md
 msgid "What may be changed, and when, is the server's to decide: most attributes that describe the key itself (algorithm, length) are read-only, and a server answers *Attribute Read Only* or *Permission Denied*."
-msgstr ""
+msgstr "Was geändert werden darf und wann, entscheidet der Server: Die meisten Attribute, die den Schlüssel selbst beschreiben (Algorithmus, Länge), sind schreibgeschützt, und ein Server antwortet *Attribute Read Only* oder *Permission Denied*."
 
 #: docs/rust/keys.md
 msgid "**An attribute the library cannot read.** An attribute with a tag the library does not know is kept whole, as `Attribute::Other`; a vendor's *Attribute* structure is `Attribute::Vendor`, read with its trait ([vendors](1)). One that KMIP does not have in the version of the response, or that is not encoded as KMIP says, makes the response fail, unless the client was built with `.unreadable_attributes(UnreadableAttributes::Keep)` ([interop.md](2))."
-msgstr ""
+msgstr "**Ein Attribut, das die Bibliothek nicht lesen kann.** Ein Attribut mit einem Tag, das die Bibliothek nicht kennt, wird ganz behalten, als `Attribute::Other`; die Struktur *Attribute* eines Herstellers ist `Attribute::Vendor`, mit ihrem Trait gelesen ([Hersteller](1)). Eines, das KMIP in der Version der Antwort nicht hat oder das nicht kodiert ist, wie KMIP es sagt, lässt die Antwort fehlschlagen, es sei denn, der Client wurde mit `.unreadable_attributes(UnreadableAttributes::Keep)` gebaut ([interop.md](2))."
 
 #: docs/rust/keys.md
 msgid "Without attributes, *Locate* returns every object the client may see. `located_items`, when the server sends it, is how many objects match in all. The fields of the request that have no method of their own are reached with `with`: `.with(|request| request.storage_status_mask = ...)`."
@@ -1351,7 +1351,7 @@ msgstr ""
 
 #: docs/rust/keys.md
 msgid "Program: [`wrap_export.rs`](1)."
-msgstr ""
+msgstr "Programm: [`wrap_export.rs`](1)."
 
 #: docs/rust/keys.md
 msgid "`key_bytes()` is the key when it came as bytes (the Raw, PKCS#1, PKCS#8, X.509 formats...). `key_format(..)` on the call asks for a format; `got.object.key_block()` has the format, the algorithm, the length and, for the *Transparent* formats, each number of the key as a field."
@@ -1395,7 +1395,7 @@ msgstr ""
 
 #: docs/rust/keys.md
 msgid "Program: [`certificate.rs`](1)."
-msgstr ""
+msgstr "Programm: [`certificate.rs`](1)."
 
 #: docs/rust/keys.md
 msgid "A certificate is a managed object like a key. *Certify* has the server issue one for a public key it holds (or for a certificate request object); *Get* returns it in DER."
@@ -2187,7 +2187,7 @@ msgstr ""
 
 #: docs/rust/batches.md
 msgid "Program: [`batch.rs`](1)."
-msgstr ""
+msgstr "Programm: [`batch.rs`](1)."
 
 #: docs/rust/batches.md
 msgid "**`batch.add`** gives a receipt that remembers the operation, so **`results.get(&receipt)`** returns that operation's response type."
@@ -2255,7 +2255,7 @@ msgstr ""
 
 #: docs/rust/batches.md
 msgid "Program: [`reencrypt.rs`](1)."
-msgstr ""
+msgstr "Programm: [`reencrypt.rs`](1)."
 
 #: docs/rust/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`Data::OutputOf`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -2551,7 +2551,7 @@ msgstr ""
 
 #: docs/rust/server-requests.md
 msgid "Program: [`listener.rs`](1)."
-msgstr ""
+msgstr "Programm: [`listener.rs`](1)."
 
 #: docs/rust/server-requests.md
 msgid "That is what it printed when a peer pushed a key and a notification, and another connected without a certificate. The first peer was the library's own client playing the server: no KMIP server that sends these requests was at hand ([Limits](1))."
