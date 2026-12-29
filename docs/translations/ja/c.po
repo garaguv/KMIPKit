@@ -1110,7 +1110,9 @@ msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a r
 msgstr "KMIP 2.0、2.1、3.0 のすべての操作が、この形の関数です: リクエストの構造体を渡し、レスポンスの構造体を受け取り、`kmip_status` が返ります。"
 
 #: crates/kmipkit-ffi/README.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
+#, fuzzy
+#| msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
+msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
 msgstr "バージョン 1.6.0（最初の安定版リリースは 1.0.0）、ABI は 2 で、1.5.0 より前は 1 です（`KMIP_ABI_VERSION`、`kmip_abi_version()`）。リリースには `c-vX.Y.Z` のタグが付き、CI がビルドした、プラットフォームごとのアーカイブが GitHub にあります（[リリース](1)）。システムのパッケージにはありません。それぞれの変更は[変更履歴](2)にあります。ABI の番号が変わるのは、古いヘッダーでビルドしたプログラムがライブラリを使えなくなる場合だけです（[安定性](3)）。これまでに 3 つの実際のサーバー、Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9、PQCToday KMIP server 0.17.0 に対してテストしました（[相互運用](4)）。メンテナーは 1 人です。"
 
 #: crates/kmipkit-ffi/README.md
@@ -5730,7 +5732,9 @@ msgid "The KMIP version the pool speaks."
 msgstr "プールが使っている KMIP バージョン。"
 
 #: docs/c/pools.md
-msgid "How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
+#, fuzzy
+#| msgid "How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
+msgid "How many connections it may have, how many nobody is using, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
 msgstr "持てる接続の数、開いていて空いている数、今リクエストに貸し出している数（1.2.0 以降）、終わっていないリクエストの数。リクエストは、レスポンスが届くまでではなく、完了関数が戻るまで数えられます。"
 
 #: docs/c/pools.md
@@ -7090,7 +7094,9 @@ msgid "The texts live only during the call of the trace function: a program that
 msgstr "テキストは、トレース関数の呼び出しの間だけ存在します。ラベルとして保持するプログラムはコピーします。関数は、プールのクライアントを使うすべてのスレッドから、同時にも呼び出されます。数えるものはロックで保護します。"
 
 #: docs/c/telemetry.md
-msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many are open and unused, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
+#, fuzzy
+#| msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many are open and unused, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
+msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many nobody is using, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
 msgstr "`kmip_pool_in_use(pool)` は、プールが貸し出してまだ戻っていない接続の数、`kmip_pool_idle(pool)` は開いていて使われていない数、`kmip_pool_size(pool)` は開く最大の数を返します。`kmip_async_pool_in_use`、`kmip_async_pool_idle`、`kmip_async_pool_size` は、非同期プールについて同じものです。プログラムは、メトリクスを収集するときに読み取ります。"
 
 #: docs/c/telemetry.md

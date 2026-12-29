@@ -574,7 +574,9 @@ msgid "Every operation is a call of that shape: a method of `Client` starts it, 
 msgstr "すべての操作が、この形の呼び出しです。`Client` のメソッドで始め、ほかのメソッドで指定を加え、`send()` でやり取りします。レスポンスは、仕様がその操作に与えるフィールドを持つ型です。"
 
 #: crates/kmipkit/README.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
+#, fuzzy
+#| msgid "Version 1.6.0 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
+msgid "Version 1.6.0 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
 msgstr "バージョン 1.6.0（最初の安定版リリースは 1.0.0）。プログラムを壊すのは MAJOR バージョンだけですが、MINOR がより厳しくなることはあります（[安定性](1)）。リリースには `rust-vX.Y.Z` のタグが付き、CI がビルドし、crates.io で公開されます（[リリース](2)）。それぞれの変更は、[変更履歴](3)にあります。OASIS が公開しているテストケースと、3 つの実際のサーバー（Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9、PQCToday KMIP server 0.17.0）に対してテストしています。メンテナーは 1 人です。"
 
 #: crates/kmipkit/README.md

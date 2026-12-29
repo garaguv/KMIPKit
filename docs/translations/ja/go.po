@@ -4234,7 +4234,9 @@ msgid "**`Close` of a lent client gives its connection back.** A client that is 
 msgstr "**貸し出されたクライアントの `Close` は、接続を戻します。** 決して閉じられないクライアントは、ガベージコレクターが見つけたときに戻りますが、それはずっと後のことがあります。それまで、プールの接続は 1 つ少なくなります。"
 
 #: docs/go/concurrency.md
-msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
+#, fuzzy
+#| msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
+msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many nobody is using, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
 msgstr "**`Size`** はプールが持てる最大の接続の数、**`Idle`** は開いていて空いている数、**`InUse`**（1.2.0 以降）は貸し出している数です。プールが閉じられると、3 つとも 0 です。**`Closed`**（1.3.0 以降）は、閉じられているかどうかです。"
 
 #: docs/go/concurrency.md

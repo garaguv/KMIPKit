@@ -194,7 +194,9 @@ msgid "**Support.** The issue tracker, best effort. No contract, no response tim
 msgstr "**サポート。** イシュートラッカーで、ベストエフォートです。契約も応答時間もありません（[サポート](1)）。"
 
 #: docs/evaluating/README.md
-msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Eleven releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.6.0, besides fixes; six of the profile probe, and a fix; seven of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and six of the crypto-agility of Rust, C and Go, which has no 1.4.0; six of the command line, and five of the integrations with frameworks, besides fixes, from 1.1.0 on; four of the plugins of the editors, 1.1.0, 1.2.0, 1.5.0 and 1.6.0, and a fix; four, from 1.3.0 to 1.6.0, of Node.js and its crypto-agility and of the PKCS#11 module, and a fix; three, 1.3.0, 1.5.0 and 1.6.0, and a fix of the Terraform provider and the image for Kubernetes. 1.5.1 was a fix of all but the plugins of the editors, and the last, 1.6.0, is of every package ([releases](1))."
+#, fuzzy
+#| msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Eleven releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.6.0, besides fixes; six of the profile probe, and a fix; seven of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and six of the crypto-agility of Rust, C and Go, which has no 1.4.0; six of the command line, and five of the integrations with frameworks, besides fixes, from 1.1.0 on; four of the plugins of the editors, 1.1.0, 1.2.0, 1.5.0 and 1.6.0, and a fix; four, from 1.3.0 to 1.6.0, of Node.js and its crypto-agility and of the PKCS#11 module, and a fix; three, 1.3.0, 1.5.0 and 1.6.0, and a fix of the Terraform provider and the image for Kubernetes. 1.5.1 was a fix of all but the plugins of the editors, and the last, 1.6.0, is of every package ([releases](1))."
+msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Eleven releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.6.0, besides fixes; six of the profile probe, and two fixes; seven of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and six of the crypto-agility of Rust, C and Go, which has no 1.4.0; six of the command line, and five of the integrations with frameworks, besides fixes, from 1.1.0 on; four of the plugins of the editors, 1.1.0, 1.2.0, 1.5.0 and 1.6.0, and a fix; four, from 1.3.0 to 1.6.0, of Node.js and its crypto-agility and of the PKCS#11 module, and a fix; three, 1.3.0, 1.5.0 and 1.6.0, and two fixes, of the Terraform provider and the image for Kubernetes. 1.5.1 was a fix of all but the plugins of the editors, and the last, 1.6.0, is of every package ([releases](1))."
 msgstr "**リリース。** 17 のパッケージと、クリプトアジリティの 8 つのパッケージです。それぞれに独自のバージョン、変更履歴、タグがあり、CI がビルドして公開します。修正を除き、そのうちの 5 つ（Rust、C、Java、Python、Go）は 0.1.0 から 1.6.0 まで 11 回、プロファイルプローブは 6 回と修正が 1 回、C#、C++ と、Java、C#、C++、Python のクリプトアジリティは 1.0.0 以降 7 回、1.4.0 のない Rust、C、Go のクリプトアジリティは 6 回です。1.1.0 以降、コマンドラインは 6 回、フレームワークとの統合は修正を除き 5 回です。エディターのプラグインは 1.1.0、1.2.0、1.5.0、1.6.0 の 4 回と修正が 1 回、Node.js とそのクリプトアジリティ、PKCS#11 モジュールは 1.3.0 から 1.6.0 まで 4 回と修正が 1 回、Terraform プロバイダーと Kubernetes 用のイメージは 1.3.0、1.5.0、1.6.0 の 3 回と修正が 1 回です。1.5.1 は、エディターのプラグインを除くすべての修正でした。最新の 1.6.0 は、すべてのパッケージのものです（[リリース](1)）。"
 
 #: docs/evaluating/README.md
@@ -318,7 +320,9 @@ msgid "More than two real servers tested"
 msgstr "3 つ以上の実際のサーバーでのテスト"
 
 #: docs/evaluating/README.md
-msgid "Three: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](1)"
+#, fuzzy
+#| msgid "Three: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](1)"
+msgid "Three: Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](1)"
 msgstr "3 つです: Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9、そして KMIP 3.0 だけの実験用サーバーである PQCToday KMIP server 0.17.0。[相互運用](1)"
 
 #: docs/evaluating/README.md
@@ -1406,7 +1410,9 @@ msgid "Which servers it is known to work with"
 msgstr "動作を確認しているサーバー"
 
 #: docs/evaluating/governance.md
-msgid "Three: Cosmian KMS 5.30.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
+#, fuzzy
+#| msgid "Three: Cosmian KMS 5.30.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
+msgid "Three: Cosmian KMS 5.31.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
 msgstr "3 つです。Cosmian KMS 5.30.0（KMIP 2.0 と 2.1、TTLV と JSON）、Utimaco ESKM 8.54.9（KMIP 2.0、2.1、3.0、TTLV）、実験用サーバーの PQCToday KMIP server 0.17.0（KMIP 3.0、TTLV）で、見つかったすべての違いを書き残しています（[相互運用](1)）。ほかのサーバーに対しては、ライブラリは標準が定めるとおりに動作しますが、そのサーバーでは試していません。検証を行ったプログラムはリポジトリにあり、決める前に自分のサーバーに対して実行できます。コマンド 1 つで、レポートが得られます（[`verifications/`](2)）。"
 
 #: docs/evaluating/governance.md
