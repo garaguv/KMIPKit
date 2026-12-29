@@ -3851,7 +3851,7 @@ msgstr "Presque toujours : dans les profils de KMIP 2.0 et 2.1, le serveur exig
 
 #: docs/configuration.md
 msgid "Who may have signed the server's certificate. Several files are trusted together: `ca_file` is called once for each; the other languages have a list, `ca_files` (`caFiles`, `CaFiles`, `CAFiles`). A [revocation list](1) in one is refused, from 1.6.0 on: that goes in `crl_file`."
-msgstr "Qui peut avoir signé le certificat du serveur. Plusieurs fichiers sont de confiance ensemble : `ca_file` s'appelle une fois pour chacun ; les autres langages ont une liste, `ca_files` (`caFiles`, `CaFiles`, `CAFiles`).Un fichier qui contient une [liste de révocation](1) est refusé, à partir de la 1.6.0 : elle va dans `crl_file`."
+msgstr "Qui peut avoir signé le certificat du serveur. Plusieurs fichiers sont de confiance ensemble : `ca_file` s'appelle une fois pour chacun ; les autres langages ont une liste, `ca_files` (`caFiles`, `CaFiles`, `CAFiles`). Un fichier qui contient une [liste de révocation](1) est refusé, à partir de la 1.6.0 : elle va dans `crl_file`."
 
 #: docs/configuration.md
 msgid "The server's certificate comes from a private authority."
@@ -4543,7 +4543,7 @@ msgstr "la sortie d'erreur"
 
 #: docs/configuration.md
 msgid "The file the lines of `KMIPKIT_LOG` are appended to; it is created readable by its owner only. From 1.6.0 on, neither variable is read in a program with more rights than who started it (setuid)."
-msgstr "Le fichier à la fin duquel s'ajoutent les lignes de `KMIPKIT_LOG` ; il est créé lisible par son seul propriétaire.À partir de la 1.6.0, aucune des deux variables n'est lue dans un programme qui a plus de droits que celui qui l'a lancé (setuid)."
+msgstr "Le fichier à la fin duquel s'ajoutent les lignes de `KMIPKIT_LOG` ; il est créé lisible par son seul propriétaire. À partir de la 1.6.0, aucune des deux variables n'est lue dans un programme qui a plus de droits que celui qui l'a lancé (setuid)."
 
 #: docs/configuration.md
 msgid "`-Dkmipkit.log`, in Java"
@@ -5131,7 +5131,7 @@ msgstr "Beaucoup de programmes partagent un même serveur central."
 
 #: docs/configuration.md
 msgid "The settings of the central server, the program `kmipkit-agility-server`, are on [its page](1). A central server inside a program also chooses its minimum TLS version, its cipher list, its cipher suites, how long it waits for each read and write and for a connection, how long a whole message may take, and the largest message and the deepest nesting it accepts, with the names and the defaults of [a listener](2): in Rust, in the `ListenerConfig` it is given; in the other languages, in its own options. From 1.6.0 on, what a client sends has 64 KiB at most, and the largest message is that of its answer to a [check](3): 2 MiB by default in the program and in the languages but Rust, where the listener is given it (`limits`, with `max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`). How many connections one client may have open is `max_connections_per_client`, 256 by default, and `--max-connections-per-client` in the program: the copies of a program that share a certificate are one client."
-msgstr "Les paramètres du serveur central, le programme `kmipkit-agility-server`, sont dans [sa page](1). Un serveur central à l'intérieur d'un programme choisit aussi sa version minimale de TLS, sa liste de chiffrements, ses suites de chiffrement, combien de temps il attend chaque lecture et chaque écriture et une connexion, combien de temps peut prendre un message entier, et le message le plus grand et l'imbrication la plus profonde qu'il accepte, avec les noms et les valeurs par défaut d'[un listener](2) : en Rust, dans le `ListenerConfig` qu'on lui donne ; dans les autres langages, dans ses propres options.À partir de la 1.6.0, ce qu'envoie un client fait 64 KiB au plus, et le message le plus grand est celui de sa réponse à une [vérification](3) : 2 MiB par défaut dans le programme et dans les langages sauf Rust, où cela se donne au listener (`limits`, avec `max_message_size` à `DEFAULT_MAX_MESSAGE_SIZE`). Le nombre de connexions qu'un même client peut avoir ouvertes est `max_connections_per_client`, 256 par défaut, et `--max-connections-per-client` dans le programme : les copies d'un programme qui partagent un certificat sont un seul client."
+msgstr "Les paramètres du serveur central, le programme `kmipkit-agility-server`, sont dans [sa page](1). Un serveur central à l'intérieur d'un programme choisit aussi sa version minimale de TLS, sa liste de chiffrements, ses suites de chiffrement, combien de temps il attend chaque lecture et chaque écriture et une connexion, combien de temps peut prendre un message entier, et le message le plus grand et l'imbrication la plus profonde qu'il accepte, avec les noms et les valeurs par défaut d'[un listener](2) : en Rust, dans le `ListenerConfig` qu'on lui donne ; dans les autres langages, dans ses propres options. À partir de la 1.6.0, ce qu'envoie un client fait 64 KiB au plus, et le message le plus grand est celui de sa réponse à une [vérification](3) : 2 MiB par défaut dans le programme et dans les langages sauf Rust, où cela se donne au listener (`limits`, avec `max_message_size` à `DEFAULT_MAX_MESSAGE_SIZE`). Le nombre de connexions qu'un même client peut avoir ouvertes est `max_connections_per_client`, 256 par défaut, et `--max-connections-per-client` dans le programme : les copies d'un programme qui partagent un certificat sont un seul client."
 
 #: docs/configuration.md
 msgid "**Zero, and not given**, are the same in these settings, in every language: a time, a number or a size of zero is the default (in Rust too for the times of the `ListenerConfig` of a central server, from 1.6.0 on), and an interval of zero for `StoreBuilder::every` is no periodic refresh. An interval above zero and under 10 ms is 10 ms."
@@ -5155,7 +5155,7 @@ msgstr "**Des formes qui ne sont pas un choix.** Un Long Integer au-delà de ±2
 
 #: docs/configuration.md
 msgid "**What protects the client from a broken server and no program needs to tune.** A line of an HTTP response longer than 8 KiB, or more than 100 headers, is refused. From 1.6.0 on, so is an element of XML with more than four attributes, those KMIP writes, or in more than 32 declarations of namespaces; and looking whether an open connection can be used again [takes a second at most](1)."
-msgstr "**Ce qui protège le client d'un serveur défaillant et qu'aucun programme n'a besoin de régler.** Une ligne d'une réponse HTTP de plus de 8 KiB, ou plus de 100 en-têtes, est refusée.À partir de la 1.6.0, le sont aussi un élément de XML avec plus de quatre attributs, ceux qu'écrit KMIP, ou à l'intérieur de plus de 32 déclarations d'espaces de noms ; et regarder si une connexion ouverte peut servir de nouveau [prend une seconde au plus](1)."
+msgstr "**Ce qui protège le client d'un serveur défaillant et qu'aucun programme n'a besoin de régler.** Une ligne d'une réponse HTTP de plus de 8 KiB, ou plus de 100 en-têtes, est refusée. À partir de la 1.6.0, le sont aussi un élément de XML avec plus de quatre attributs, ceux qu'écrit KMIP, ou à l'intérieur de plus de 32 déclarations d'espaces de noms ; et regarder si une connexion ouverte peut servir de nouveau [prend une seconde au plus](1)."
 
 #: docs/configuration.md
 msgid "**How large an answer to a server is** (from 1.6.0 on): what the *Maximum Response Size* of its request says, and at most `max_message_size`, or 64 KiB if that is more ([the requests of a server](1))."
@@ -5215,7 +5215,7 @@ msgstr "Dans Kubernetes"
 
 #: docs/configuration.md
 msgid "From 1.3.0 on, a [`KmipConnection`](1) has the settings of a connection, with the names of the command line in the form of Kubernetes (`serverName`, `kmipVersion`). It decides three itself: a client for each look, without a pool; no way to skip the verification of the server; and no authority but the one given. From 1.6.0 on, whoever runs the program also sets [what one namespace may take](2) of it, in its environment: `KMIPKIT_LOOK_SECONDS` (120), `KMIPKIT_LOOK_BYTES` (1048576), `KMIPKIT_LOOKS` (8) and `KMIPKIT_LOOKS_PER_NAMESPACE` (2)."
-msgstr "À partir de la 1.3.0, une [`KmipConnection`](1) a les paramètres d'une connexion, avec les noms de la ligne de commande dans la forme de Kubernetes (`serverName`, `kmipVersion`). Elle en décide trois elle-même : un client pour chaque consultation, sans pool ; aucun moyen de se passer de la vérification du serveur ; et aucune autre autorité que celle qui est donnée.À partir de la 1.6.0, celui qui fait tourner le programme fixe aussi [ce qu'un même espace de noms peut en prendre](2), dans son environnement : `KMIPKIT_LOOK_SECONDS` (120), `KMIPKIT_LOOK_BYTES` (1048576), `KMIPKIT_LOOKS` (8) et `KMIPKIT_LOOKS_PER_NAMESPACE` (2)."
+msgstr "À partir de la 1.3.0, une [`KmipConnection`](1) a les paramètres d'une connexion, avec les noms de la ligne de commande dans la forme de Kubernetes (`serverName`, `kmipVersion`). Elle en décide trois elle-même : un client pour chaque consultation, sans pool ; aucun moyen de se passer de la vérification du serveur ; et aucune autre autorité que celle qui est donnée. À partir de la 1.6.0, celui qui fait tourner le programme fixe aussi [ce qu'un même espace de noms peut en prendre](2), dans son environnement : `KMIPKIT_LOOK_SECONDS` (120), `KMIPKIT_LOOK_BYTES` (1048576), `KMIPKIT_LOOKS` (8) et `KMIPKIT_LOOKS_PER_NAMESPACE` (2)."
 
 #: docs/configuration.md
 msgid "In the PKCS#11 module"
@@ -5947,7 +5947,7 @@ msgstr "(La bibliothèque C, tous les langages qui passent par elle et les progr
 
 #: docs/diagnostics.md
 msgid "**One line is one line**, but for the messages at `trace`, which are written as a trace writes them. In an `error` line, what follows the first `; hint: ` is the library's hint: those characters in the server's words are escaped (`; hint\\u{3a} `). Each language writes the hint with its own names, and nothing else of the line. From 1.6.0 on a line has 8,192 characters of the message of an error at most, and says how many there are: the error has it whole."
-msgstr "**Une ligne est une seule ligne**, sauf les messages au niveau `trace`, écrits comme les écrit une trace. Dans une ligne `error`, ce qui suit le premier `; hint: ` est l'indication de la bibliothèque : ces caractères dans les mots du serveur sont échappés (`; hint\\u{3a} `). Chaque langage écrit l'indication avec ses propres noms, et rien d'autre de la ligne.À partir de la 1.6.0, une ligne a au plus 8 192 caractères du message d'une erreur, et dit combien il y en a : l'erreur l'a entier."
+msgstr "**Une ligne est une seule ligne**, sauf les messages au niveau `trace`, écrits comme les écrit une trace. Dans une ligne `error`, ce qui suit le premier `; hint: ` est l'indication de la bibliothèque : ces caractères dans les mots du serveur sont échappés (`; hint\\u{3a} `). Chaque langage écrit l'indication avec ses propres noms, et rien d'autre de la ligne. À partir de la 1.6.0, une ligne a au plus 8 192 caractères du message d'une erreur, et dit combien il y en a : l'erreur l'a entier."
 
 #: docs/diagnostics.md
 msgid "**Turning them on.** From the program, or without touching it:"
@@ -7775,7 +7775,7 @@ msgstr "Arrêter et reprendre"
 
 #: docs/transfer.md
 msgid "Stop it as you like, also with the machine: run the same command again. The journal is a text file with the identifiers of what was begun and what was ended, and no key. On Unix only its owner can read it. **It is believed**, so it is not read if somebody else may have written it: from 1.6.0 on a link is an error, and on Unix so is a journal of another user or one that others can write (`chmod 600` it if they have not). A disk that has no permissions, such as one of Windows seen from WSL, cannot keep one."
-msgstr "Arrêtez-le comme vous voulez, même avec la machine : lancez de nouveau la même commande. Le journal est un fichier texte avec les identifiants de ce qui a été commencé et de ce qui a été terminé, et aucune clé. Sous Unix, seul son propriétaire peut le lire.**On le croit**, donc il n'est pas lu si quelqu'un d'autre a pu l'écrire : à partir de la 1.6.0, un lien est une erreur, et sous Unix, un journal d'un autre utilisateur ou que d'autres peuvent écrire l'est aussi (faites `chmod 600` dessus s'ils ne l'ont pas fait). Un disque qui n'a pas de permissions, comme un disque de Windows vu depuis WSL, ne peut pas en garder un."
+msgstr "Arrêtez-le comme vous voulez, même avec la machine : lancez de nouveau la même commande. Le journal est un fichier texte avec les identifiants de ce qui a été commencé et de ce qui a été terminé, et aucune clé. Sous Unix, seul son propriétaire peut le lire. **On lui fait confiance**, donc il n'est pas lu si quelqu'un d'autre a pu l'écrire : à partir de la 1.6.0, un lien est une erreur, et sous Unix, un journal d'un autre utilisateur ou que d'autres peuvent écrire l'est aussi (faites `chmod 600` dessus s'ils ne l'ont pas fait). Un disque qui n'a pas de permissions, comme un disque de Windows vu depuis WSL, ne peut pas en garder un."
 
 #: docs/transfer.md
 msgid "What was ended is compared and **not changed**, since it may be in use. Only the links to objects that were moved later are added."
@@ -8271,7 +8271,7 @@ msgstr "Ce qu'il fait, dans cet ordre"
 
 #: docs/certificates.md
 msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again. From 1.6.0 on it reads too the *State* of the public key the new one is for, and of its private key, if the server links them: *Revoke* changes one object, not the certificate of its pair. If one is *Compromised*, nothing is asked for: renew it for another pair. What the server does not say of them is in the log. A certificate with more than 64 names is not renewed."
-msgstr "Il lit l'ancien certificat. S'il ne le peut pas, il s'arrête : personne ne pourrait dire si le nouveau est correct. De même si son *State* ne peut pas être lu : il est peut-être *Compromised*, et cette clé ne doit pas être utilisée de nouveau.À partir de la 1.6.0, il lit aussi le *State* de la clé publique pour laquelle est le nouveau, et de sa clé privée, si le serveur les lie : *Revoke* change un seul objet, pas le certificat de sa paire. Si l'un est *Compromised*, rien n'est demandé : renouvelez-le pour une autre paire. Ce que le serveur ne dit pas d'eux est dans le log. Un certificat avec plus de 64 noms n'est pas renouvelé."
+msgstr "Il lit l'ancien certificat. S'il ne le peut pas, il s'arrête : personne ne pourrait dire si le nouveau est correct. De même si son *State* ne peut pas être lu : il est peut-être *Compromised*, et cette clé ne doit pas être utilisée de nouveau. À partir de la 1.6.0, il lit aussi le *State* de la clé publique pour laquelle est le nouveau, et de sa clé privée, si le serveur les lie : *Revoke* change un seul objet, pas le certificat de sa paire. Si l'un est *Compromised*, rien n'est demandé : renouvelez-le pour une autre paire. Ce que le serveur ne dit pas d'eux est dans le log. Un certificat avec plus de 64 noms n'est pas renouvelé."
 
 #: docs/certificates.md
 msgid "It asks the server for the new one. **Until here an error is an error**, and nothing has changed."
@@ -8279,7 +8279,7 @@ msgstr "Il demande le nouveau au serveur. **Jusqu'ici, une erreur est une erreur
 
 #: docs/certificates.md
 msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed) and not ended by then. The key is the one inside the certificate: for a new public key it is compared with that key as the server gives it (*Get*; from 1.6.0 on), and only if that cannot be read is the *Certificate Link* of the public key enough."
-msgstr "Il lit le nouveau, et le compare : le même sujet, au moins les mêmes noms alternatifs, la clé dont il devait être, valide maintenant (ou une fois `offset` écoulé) et pas expiré d'ici là.La clé est celle qui est dans le certificat : pour une nouvelle clé publique, elle est comparée avec cette clé telle que la donne le serveur (*Get* ; à partir de la 1.6.0), et le *Certificate Link* de la clé publique ne suffit que si elle ne peut pas être lue."
+msgstr "Il lit le nouveau, et le compare : le même sujet, au moins les mêmes noms alternatifs, la clé dont il devait être, valide maintenant (ou une fois `offset` écoulé) et pas expiré d'ici là. La clé est celle qui est dans le certificat : pour une nouvelle clé publique, elle est comparée avec cette clé telle que la donne le serveur (*Get* ; à partir de la 1.6.0), et le *Certificate Link* de la clé publique ne suffit que si elle ne peut pas être lue."
 
 #: docs/certificates.md
 msgid "It activates it if the server did not, and it does not have to wait (`offset`)."
@@ -8287,7 +8287,7 @@ msgstr "Il l'active si le serveur ne l'a pas fait, et s'il n'a pas à attendre (
 
 #: docs/certificates.md
 msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one. A server of KMIP 3.0 may say in a link the *Name* of the object it leads to, in place of its identifier: the object that has that name at that moment is looked for, with a *Locate*, here and in every step."
-msgstr "Il écrit les liens que KMIP donne à un remplaçant (*Replacement Object Link*, *Replaced Object Link*) si le serveur ne l'a pas fait, et lui passe les noms de l'ancien, pour qu'un programme qui cherche le certificat par son nom trouve le nouveau.Un serveur de KMIP 3.0 peut dire dans un lien le *Name* de l'objet où il mène, à la place de son identifiant : l'objet qui a ce nom à ce moment-là est cherché, avec un *Locate*, ici et à chaque étape."
+msgstr "Il écrit les liens que KMIP donne à un remplaçant (*Replacement Object Link*, *Replaced Object Link*) si le serveur ne l'a pas fait, et lui passe les noms de l'ancien, pour qu'un programme qui cherche le certificat par son nom trouve le nouveau. Un serveur de KMIP 3.0 peut dire dans un lien le *Name* de l'objet où il mène, à la place de son identifiant : l'objet qui a ce nom à ce moment-là est cherché, avec un *Locate*, ici et à chaque étape."
 
 #: docs/certificates.md
 msgid "It reads both again and says how they were left."
@@ -10659,7 +10659,7 @@ msgstr "Retrouvez-la et mettez-la hors service :"
 
 #: docs/cli.md
 msgid "Each setting comes from, in this order: a flag, a variable, the configuration file. The first that says it wins. What the file says of a server is for the `host` of that server alone ([below](1))."
-msgstr "Chaque paramètre vient, dans cet ordre, d'une option, d'une variable, du fichier de configuration. Le premier qui le donne l'emporte.Ce que le fichier dit d'un serveur ne vaut que pour le `host` de ce serveur ([plus bas](1))."
+msgstr "Chaque paramètre vient, dans cet ordre, d'une option, d'une variable, du fichier de configuration. Le premier qui le donne l'emporte. Ce que le fichier dit d'un serveur ne vaut que pour le `host` de ce serveur ([plus bas](1))."
 
 #: docs/cli.md
 msgid "In the file"
@@ -10803,7 +10803,7 @@ msgstr "Combien de fois de plus on essaie quand la connexion ne peut pas être o
 
 #: docs/cli.md
 msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent. If `--server NAME` names a server of the configuration file that has its own `password-file`, a `KMIP_PASSWORD` may be that of another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the *Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins."
-msgstr "**Le mot de passe** n'est jamais une option et jamais dans le fichier de configuration : une option est vue par tous les utilisateurs de la machine (`ps`), et un fichier de configuration se copie et se partage. Il vient de `KMIP_PASSWORD`, sinon du fichier du mot de passe, qui doit être lisible par son seul propriétaire (`chmod 600` ; l'outil le refuse autrement), sinon il est demandé sur le terminal sans écho (sous Windows, l'invite l'affiche : utilisez-y la variable ou le fichier). Sans terminal et sans ceux-là, aucun mot de passe n'est envoyé.Si `--server NAME` nomme un serveur du fichier de configuration qui a son propre `password-file`, un `KMIP_PASSWORD` est peut-être celui d'un autre ; avec les deux, la commande s'arrête donc et n'envoie ni l'un ni l'autre (à partir de la 1.6.0 ; de même pour le mot de passe de *Device*, et pour un `KMIP_CREDENTIAL_FILE` et un serveur qui a son propre `credential-file`). Supprimez la variable, ou nommez le serveur avec `KMIP_SERVER` : alors la variable l'emporte."
+msgstr "**Le mot de passe** n'est jamais une option et jamais dans le fichier de configuration : une option est vue par tous les utilisateurs de la machine (`ps`), et un fichier de configuration se copie et se partage. Il vient de `KMIP_PASSWORD`, sinon du fichier du mot de passe, qui doit être lisible par son seul propriétaire (`chmod 600` ; l'outil le refuse autrement), sinon il est demandé sur le terminal sans écho (sous Windows, l'invite l'affiche : utilisez-y la variable ou le fichier). Sans terminal et sans ceux-là, aucun mot de passe n'est envoyé. Si `--server NAME` nomme un serveur du fichier de configuration qui a son propre `password-file`, un `KMIP_PASSWORD` est peut-être celui d'un autre ; avec les deux, la commande s'arrête donc et n'envoie ni l'un ni l'autre (à partir de la 1.6.0 ; de même pour le mot de passe de *Device*, et pour un `KMIP_CREDENTIAL_FILE` et un serveur qui a son propre `credential-file`). Supprimez la variable, ou nommez le serveur avec `KMIP_SERVER` : alors la variable l'emporte."
 
 #: docs/cli.md
 msgid "The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files."
@@ -11215,7 +11215,7 @@ msgstr "**Ce que dit un serveur ou un fichier reste sur sa ligne** : un identif
 
 #: docs/cli.md
 msgid "**What the configuration file says of a server is for its host alone** ([above](1))."
-msgstr "**Ce que le fichier de configuration dit d'un serveur ne vaut que pour son hôte** ([plus haut](1))."
+msgstr "** Ce que le fichier de configuration dit d'un serveur ne vaut que pour son hôte** ([plus haut](1))."
 
 #: docs/cli.md
 msgid "**No color**, so `NO_COLOR` and pipes need nothing."
@@ -11379,7 +11379,7 @@ msgstr "Crée un utilisateur (*Create User*) : `--name NAME`, `--credential ID`
 
 #: docs/cli/administration.md
 msgid "**From then on somebody else can use the server**, with the rights that the server gives to a new user, or to that group. Look at which they are before. It asks first; `--dry-run` sends nothing."
-msgstr "**À partir de là, quelqu'un d'autre peut utiliser le serveur**, avec les droits que le serveur donne à un nouvel utilisateur, ou à ce groupe. Regardez avant lesquels ce sont. Elle demande d'abord ; `--dry-run` n'envoie rien."
+msgstr "** À partir de là, quelqu'un d'autre peut utiliser le serveur**, avec les droits que le serveur donne à un nouvel utilisateur, ou à ce groupe. Regardez avant lesquels ce sont. Elle demande d'abord ; `--dry-run` n'envoie rien."
 
 #: docs/cli/administration.md
 msgid "Makes a group of users (*Create Group*): `--name NAME` and `--attribute NAME=VALUE`."
