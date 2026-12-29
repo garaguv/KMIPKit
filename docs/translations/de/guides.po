@@ -6643,7 +6643,7 @@ msgstr "**Verwenden Sie einen RSA-Schlüssel mit einem einzigen Algorithmus.** D
 
 #: docs/jwt.md
 msgid "ML-DSA needs a [KMIP 3.0 server](1), OpenSSL 3.5 or later in the program (to verify each signature), and a receiver that knows RFC 9964, of 2026: see that its library does. A token of ML-DSA-65 has 4,412 characters of signature."
-msgstr "ML-DSA braucht einen [Server mit KMIP 3.0](1), OpenSSL ab 3.5 im Programm (um jede Signatur zu verifizieren) und einen Empfänger, der RFC 9964 von 2026 kennt: Prüfen Sie, ob seine Bibliothek das tut. Ein Token mit ML-DSA-65 hat 4,412 Zeichen Signatur."
+msgstr "ML-DSA braucht einen [Server mit KMIP 3.0](1), OpenSSL ab 3.5 im Programm (um jede Signatur zu verifizieren) und einen Empfänger, der RFC 9964 von 2026 kennt: Prüfen Sie, ob seine Bibliothek das tut. Ein Token mit ML-DSA-65 hat 4 412 Zeichen Signatur."
 
 #: docs/jwt.md
 msgid "**`HS256` is not here.** It is a MAC: who verifies a token has the key that signs it, so there is nothing to publish, and the key would have to leave the KMS or the KMS be asked for each verification. A set is made only of `JwsKey`, which only a public key gives: **a symmetric or a private key cannot get into it**."
@@ -8087,7 +8087,7 @@ msgstr "Was sie auflistet, wird übertragen, und der Lauf endet als angehalten, 
 #, fuzzy
 #| msgid "More than 1,048,576 objects in a server: the list is taken for one that does not end"
 msgid "More than 1,048,576 objects in a server, or more than 64 MiB of identifiers: the list is taken for one that does not end"
-msgstr "Mehr als 1,048,576 Objekte in einem Server: Die Liste wird für eine gehalten, die nicht endet"
+msgstr "Mehr als 1 048 576 Objekte in einem Server: Die Liste wird für eine gehalten, die nicht endet"
 
 #: docs/transfer.md
 msgid "Name those to move with `--only`"
@@ -10347,7 +10347,7 @@ msgstr "Ein kürzerer Fingerabdruck"
 
 #: docs/blind-index.md
 msgid "KMIPKit does not cut fingerprints. A shorter one makes different values share it, which blurs who is equal to whom, but does not save a column with few values, and has a price. A program that wants it can store the first digits of the fingerprint (4 digits are 65,536 groups), and then:"
-msgstr "KMIPKit kürzt Fingerabdrücke nicht. Ein kürzerer lässt verschiedene Werte ihn teilen, was verwischt, wer wem gleich ist, aber eine Spalte mit wenigen Werten nicht rettet, und er hat einen Preis. Ein Programm, das es will, kann die ersten Ziffern des Fingerabdrucks speichern (4 Ziffern sind 65,536 Gruppen), und dann:"
+msgstr "KMIPKit kürzt Fingerabdrücke nicht. Ein kürzerer lässt verschiedene Werte ihn teilen, was verwischt, wer wem gleich ist, aber eine Spalte mit wenigen Werten nicht rettet, und er hat einen Preis. Ein Programm, das es will, kann die ersten Ziffern des Fingerabdrucks speichern (4 Ziffern sind 65 536 Gruppen), und dann:"
 
 #: docs/blind-index.md
 msgid "a query finds rows of other values too: **the program must open each and compare**, one *Decrypt* each;"
@@ -14533,7 +14533,7 @@ msgstr ""
 #, fuzzy
 #| msgid "The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000. No object is made, since the one with that name may be among the others"
 msgid "The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000, or 4 MiB of identifiers. No object is made, since the one with that name may be among the others"
-msgstr "Die Suche nach dem Namen hat nicht jedes Objekt ergeben: Das KMS sagt, dass es mehr hat, als es zurückgibt, oder es gibt mehr als 100,000 zurück. Es wird kein Objekt erzeugt, weil das mit diesem Namen unter den anderen sein kann"
+msgstr "Die Suche nach dem Namen hat nicht jedes Objekt ergeben: Das KMS sagt, dass es mehr hat, als es zurückgibt, oder es gibt mehr als 100 000 zurück. Es wird kein Objekt erzeugt, weil das mit diesem Namen unter den anderen sein kann"
 
 #: docs/kubernetes.md
 msgid "Something is missing in the namespace. The message says what"
@@ -17135,7 +17135,7 @@ msgstr "**Ein Double, das etwas anderes antwortet**: ein Ergebnis, das ein Fehle
 
 #: docs/oasis-player.md
 msgid "**Every item of every response**, changed and then left out, one at a time (`compare.rs`): some 78,000 answers that are not the case's are told apart, and the 6,600 the rules permit pass."
-msgstr "**Jedes Item jeder Antwort**, eines nach dem anderen geändert und dann weggelassen (`compare.rs`): Etwa 78,000 Antworten, die nicht die des Falls sind, werden erkannt, und die 6,600, die die Regeln erlauben, bestehen."
+msgstr "**Jedes Item jeder Antwort**, eines nach dem anderen geändert und dann weggelassen (`compare.rs`): Etwa 78 000 Antworten, die nicht die des Falls sind, werden erkannt, und die 6 600, die die Regeln erlauben, bestehen."
 
 #: docs/oasis-player.md
 msgid "**The library's client in the player's place**: `tests/client_profiles.rs` sends the mandatory cases of each client profile with typed requests ([the KMIP client profiles](1))."

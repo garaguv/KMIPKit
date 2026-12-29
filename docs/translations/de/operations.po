@@ -7695,7 +7695,7 @@ msgstr "Get Usage Allocation (C++)"
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Reserve 1,000 units of a key's *Usage Limits*: bytes or objects, as its *Usage Limits Unit* says:"
-msgstr "Reserviert 1,000 Einheiten der *Usage Limits* eines Schlüssels: Bytes oder Objekte, je nachdem, was seine *Usage Limits Unit* sagt:"
+msgstr "Reserviert 1 000 Einheiten der *Usage Limits* eines Schlüssels: Bytes oder Objekte, je nachdem, was seine *Usage Limits Unit* sagt:"
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Check whether the requested allocation is available before claiming it:"

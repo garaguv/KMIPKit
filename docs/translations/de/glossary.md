@@ -27,6 +27,8 @@ das hier fehlt, ergänzt es in derselben Änderung.
   findet …“. Kursives wird nicht gebeugt und nicht zusammengesetzt.
 - Versionen, Größen, Zeiten und Ports bleiben wie im Englischen: 1.5.0, 200 ms,
   16 MiB, 5696. *From 1.3.0 on* ist „Ab 1.3.0“.
+  Nur die Tausender trennt ein geschütztes Leerzeichen statt des Kommas: 262 144,
+  denn „262,144“ liest sich im Deutschen als Dezimalzahl.
 - Personen neutral, wo es ohne Umweg geht („wer den Port erreicht“). *user*,
   *attacker* und *client* sind Fachwörter: Benutzer, Angreifer, Client.
 

@@ -1527,7 +1527,7 @@ msgstr "*Get* von Cosmian KMS, eine Verbindung, eine Anfrage nach der anderen"
 
 #: docs/performance.md
 msgid "**3,300 per second**, p50 284 µs, p99 613 µs"
-msgstr "**3,300 pro Sekunde**, p50 284 µs, p99 613 µs"
+msgstr "**3 300 pro Sekunde**, p50 284 µs, p99 613 µs"
 
 #: docs/performance.md
 msgid "The same from the instant server: the library, TLS and the network"
@@ -1535,7 +1535,7 @@ msgstr "Dasselbe vom Sofortserver: die Bibliothek, TLS und das Netzwerk"
 
 #: docs/performance.md
 msgid "**7,750 per second**, p50 120 µs, p99 359 µs"
-msgstr "**7,750 pro Sekunde**, p50 120 µs, p99 359 µs"
+msgstr "**7 750 pro Sekunde**, p50 120 µs, p99 359 µs"
 
 #: docs/performance.md
 msgid "From the instant server, in batches of 100"
@@ -1543,7 +1543,7 @@ msgstr "Vom Sofortserver, in Batches zu 100"
 
 #: docs/performance.md
 msgid "**207,000 *Get* per second**"
-msgstr "**207,000 *Get* pro Sekunde**"
+msgstr "**207 000 *Get* pro Sekunde**"
 
 #: docs/performance.md
 msgid "From the instant server, 64 connections at once"
@@ -1551,7 +1551,7 @@ msgstr "Vom Sofortserver, 64 Verbindungen gleichzeitig"
 
 #: docs/performance.md
 msgid "**91,000 *Get* per second** (the client's 2 processors are the limit)"
-msgstr "**91,000 *Get* pro Sekunde** (die 2 Prozessoren des Clients sind die Grenze)"
+msgstr "**91 000 *Get* pro Sekunde** (die 2 Prozessoren des Clients sind die Grenze)"
 
 #: docs/performance.md
 msgid "A new TLS connection for every request"
@@ -1955,7 +1955,7 @@ msgstr "43.2 ms"
 
 #: docs/performance.md
 msgid "Each worker has a connection of its own. Against the instant server, throughput grows with the connections until the client's 2 processors are busy, at about 90,000 per second. Cosmian KMS, on its 2 processors, gives about 6,600 per second from 4 connections on: past that, more connections only make each call wait longer. **The synchronous and the asynchronous pool do the same**, within a few percent."
-msgstr "Jeder Worker hat eine eigene Verbindung. Gegen den Sofortserver wächst der Durchsatz mit den Verbindungen, bis die 2 Prozessoren des Clients ausgelastet sind, bei etwa 90,000 pro Sekunde. Cosmian KMS schafft auf seinen 2 Prozessoren ab 4 Verbindungen etwa 6,600 pro Sekunde: Darüber lassen mehr Verbindungen nur jeden Aufruf länger warten. **Der synchrone und der asynchrone Pool leisten dasselbe**, bis auf wenige Prozent."
+msgstr "Jeder Worker hat eine eigene Verbindung. Gegen den Sofortserver wächst der Durchsatz mit den Verbindungen, bis die 2 Prozessoren des Clients ausgelastet sind, bei etwa 90 000 pro Sekunde. Cosmian KMS schafft auf seinen 2 Prozessoren ab 4 Verbindungen etwa 6 600 pro Sekunde: Darüber lassen mehr Verbindungen nur jeden Aufruf länger warten. **Der synchrone und der asynchrone Pool leisten dasselbe**, bis auf wenige Prozent."
 
 #: docs/performance.md
 msgid "[Envelope encryption](1) of a value of 100 bytes, on one connection, with one call to the KMS for each value, and with the [data keys kept](2) (`reuse_data_key` of 1000 messages, `cache_data_keys`):"
@@ -1979,11 +1979,11 @@ msgstr "Versiegeln"
 
 #: docs/performance.md
 msgid "84 µs, 10,900 per second"
-msgstr "84 µs, 10,900 pro Sekunde"
+msgstr "84 µs, 10 900 pro Sekunde"
 
 #: docs/performance.md
 msgid "13 µs, 71,200 per second"
-msgstr "13 µs, 71,200 pro Sekunde"
+msgstr "13 µs, 71 200 pro Sekunde"
 
 #: docs/performance.md
 msgid "1 *Encrypt* for each 1000 values"
@@ -1995,11 +1995,11 @@ msgstr "Öffnen"
 
 #: docs/performance.md
 msgid "68 µs, 13,600 per second"
-msgstr "68 µs, 13,600 pro Sekunde"
+msgstr "68 µs, 13 600 pro Sekunde"
 
 #: docs/performance.md
 msgid "12 µs, 82,500 per second"
-msgstr "12 µs, 82,500 pro Sekunde"
+msgstr "12 µs, 82 500 pro Sekunde"
 
 #: docs/performance.md
 msgid "1 *Decrypt* for each data key"
@@ -4759,7 +4759,7 @@ msgstr "**Ein Server, der feindlich, kompromittiert oder einfach falsch ist** un
 
 #: docs/evaluating/security.md
 msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB, nested deeper than 64 levels or of more than 262,144 items, which bounds the memory it takes once it is read, is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth, the items, the attributes and the namespaces of an XML are looked at before it is parsed, the text of a trace is cut at 1 MiB, the answer to a request of the server is no larger than a message may be, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
-msgstr "Nichts, was von der Gegenseite gelesen wird, lässt die Bibliothek in eine Panic laufen oder außerhalb der Grenzen lesen: Es endet in einem Fehler. Decoder sind strikt (Längen, Padding-Größen, UTF-8, Verschachtelung, keine überzähligen Bytes am Ende) und begrenzt: Eine Antwort, die größer als 16 MiB ist, tiefer als 64 Ebenen verschachtelt ist oder mehr als 262.144 Items hat (was den Speicher begrenzt, den sie gelesen belegt), wird abgelehnt (und keine Einstellung lässt eine tiefer als 128 verschachteln, damit keine den Stack überlaufen lassen kann: [was jeder Aufruf verbraucht](1)), die Tiefe, die Items, die Attribute und die Namensräume eines XML werden angesehen, bevor es geparst wird, der Text eines Trace wird bei 1 MiB abgeschnitten, die Antwort auf eine Anfrage des Servers ist nicht größer, als eine Nachricht sein darf, eine HTTP-Zeile von mehr als 8 KiB oder mehr als 100 Header werden abgelehnt, jedes Lesen hat einen Timeout (standardmäßig 30 Sekunden) und ebenso jeder Austausch als Ganzes (standardmäßig 120 Sekunden, `exchange_timeout`), damit ein Server, der Byte für Byte antwortet, einen Aufruf nicht ewig festhalten kann. [Fuzzing](2) sucht nach den Ausnahmen."
+msgstr "Nichts, was von der Gegenseite gelesen wird, lässt die Bibliothek in eine Panic laufen oder außerhalb der Grenzen lesen: Es endet in einem Fehler. Decoder sind strikt (Längen, Padding-Größen, UTF-8, Verschachtelung, keine überzähligen Bytes am Ende) und begrenzt: Eine Antwort, die größer als 16 MiB ist, tiefer als 64 Ebenen verschachtelt ist oder mehr als 262 144 Items hat (was den Speicher begrenzt, den sie gelesen belegt), wird abgelehnt (und keine Einstellung lässt eine tiefer als 128 verschachteln, damit keine den Stack überlaufen lassen kann: [was jeder Aufruf verbraucht](1)), die Tiefe, die Items, die Attribute und die Namensräume eines XML werden angesehen, bevor es geparst wird, der Text eines Trace wird bei 1 MiB abgeschnitten, die Antwort auf eine Anfrage des Servers ist nicht größer, als eine Nachricht sein darf, eine HTTP-Zeile von mehr als 8 KiB oder mehr als 100 Header werden abgelehnt, jedes Lesen hat einen Timeout (standardmäßig 30 Sekunden) und ebenso jeder Austausch als Ganzes (standardmäßig 120 Sekunden, `exchange_timeout`), damit ein Server, der Byte für Byte antwortet, einen Aufruf nicht ewig festhalten kann. [Fuzzing](2) sucht nach den Ausnahmen."
 
 #: docs/evaluating/security.md
 msgid "It cannot know that a well-formed answer is a lie. A hostile server can return the wrong key or say \"destroyed\" and keep it. Trust in the server is the premise of KMIP."
@@ -5095,7 +5095,7 @@ msgstr "**Zwei Crates bestehen daraus: `crates/kmipkit-ffi`, die C-ABI, und `cra
 
 #: docs/evaluating/security.md
 msgid "It adds no behaviour. Each of its functions converts what C gives into the Rust types, calls the library and converts the answer back ([decision 0019](1)). About 24,000 lines of code, blank lines, comments and tests left out; 9,800 of them, in `src/generated.rs`, generated from the Rust source by `cargo xtask ffi`."
-msgstr "Sie fügt kein Verhalten hinzu. Jede ihrer Funktionen wandelt um, was C übergibt, in die Rust-Typen, ruft die Bibliothek auf und wandelt die Antwort zurück ([Entscheidung 0019](1)). Etwa 24,000 Zeilen Code, ohne Leerzeilen, Kommentare und Tests; 9,800 davon, in `src/generated.rs`, generiert aus dem Rust-Quelltext von `cargo xtask ffi`."
+msgstr "Sie fügt kein Verhalten hinzu. Jede ihrer Funktionen wandelt um, was C übergibt, in die Rust-Typen, ruft die Bibliothek auf und wandelt die Antwort zurück ([Entscheidung 0019](1)). Etwa 24 000 Zeilen Code, ohne Leerzeilen, Kommentare und Tests; 9 800 davon, in `src/generated.rs`, generiert aus dem Rust-Quelltext von `cargo xtask ffi`."
 
 #: docs/evaluating/security.md
 msgid "The contract is short and stated once, at the top of the header: who owns what and for how long ([c-abi.md](1))."
