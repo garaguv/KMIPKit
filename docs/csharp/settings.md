@@ -350,6 +350,9 @@ var got = client.Send(new GetRequest().WithUniqueIdentifier("payroll"), small);
 | `XmlNamespace` / `WithXmlNamespace(bool)` | `false` | XML: emit KMIP namespace. |
 | `StrictReading` / `WithStrictReading(bool)` | `false` | Enforce strict JSON/XML reading. |
 
+`client.Settings().ToNaming("Cosmian KMS")` gives the one that writes and reads as a client does, from its settings, with the
+products whose names are understood. From 1.6.0 on.
+
 ## What `ToString()` shows
 
 `ClientOptions.ToString()` and `ListenerOptions.ToString()` print non-secret

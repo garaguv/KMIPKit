@@ -1016,9 +1016,12 @@ function kmip_error_is_not_in_version(const kmip_error *) -> bool
 function kmip_error_message(const kmip_error *) -> const char *
 function kmip_error_nothing_was_sent(const kmip_error *) -> bool
 function kmip_error_origin(const kmip_error *) -> uint32_t
+function kmip_error_problem_at(const kmip_error *, size_t) -> const kmip_load_problem *
+function kmip_error_problem_count(const kmip_error *) -> size_t
 function kmip_error_result_message(const kmip_error *) -> const char *
 function kmip_error_result_reason(const kmip_error *) -> uint32_t
 function kmip_error_result_status(const kmip_error *) -> uint32_t
+function kmip_error_sent(const kmip_error *) -> const kmip_sent *
 function kmip_error_set_later_request(kmip_error *) -> void
 function kmip_error_status(const kmip_error *) -> kmip_status
 function kmip_error_unread_answer(const kmip_error *) -> kmip_bytes
@@ -1446,6 +1449,12 @@ struct-sized kmip_listener_options
     size_t max_message_items
 function kmip_listener_options_verifies_clients(const kmip_listener_options *) -> bool
 function kmip_listener_port(const kmip_listener *) -> uint16_t
+struct-sized kmip_load_problem
+    size_t size
+    size_t line
+    size_t column
+    const char * key
+    const char * message
 struct-sized kmip_locate_request
     size_t size
     const int32_t * maximum_items
@@ -1743,6 +1752,7 @@ struct-sized kmip_otp_credential
     const uint32_t * otp_interval
     const int32_t * otp_digits
 opaque kmip_owner
+function kmip_owner_free(kmip_owner *) -> void
 struct-sized kmip_password_credential
     size_t size
     kmip_owner * owner
@@ -2134,13 +2144,17 @@ opaque kmip_reply
 function kmip_reply_fail(kmip_reply *, const char *) -> void
 function kmip_reply_fail_unsent(kmip_reply *, const char *) -> void
 function kmip_reply_set(kmip_reply *, const uint8_t *, size_t) -> void
+function kmip_request_from_item(uint32_t, const kmip_item *, uint32_t, void *, kmip_owner **, kmip_error **) -> kmip_status
 function-type kmip_request_hook(void *, const uint8_t *, size_t, kmip_verdict *) -> void
 function kmip_request_hook_answered(void *, const uint8_t *, size_t, kmip_verdict *) -> void
 function kmip_request_preview(kmip_client *, uint32_t, const void *, const kmip_call *, char **, kmip_error **) -> kmip_status
+function kmip_request_to_item(uint32_t, const void *, uint32_t, kmip_item **, kmip_error **) -> kmip_status
 function kmip_request_validate(kmip_client *, uint32_t, const void *, const kmip_call *, kmip_error **) -> kmip_status
 function kmip_respond(const kmip_handler *, kmip_bytes, kmip_buffer *, uint32_t *, kmip_error **) -> kmip_status
 function kmip_respond_with(const kmip_handler *, kmip_bytes, const int64_t *, size_t, size_t, kmip_buffer *, uint32_t *, kmip_error **) -> kmip_status
 function kmip_response_free(void *) -> void
+function kmip_response_from_item(uint32_t, const kmip_item *, uint32_t, void *, kmip_error **) -> kmip_status
+function kmip_response_to_item(uint32_t, const void *, uint32_t, kmip_item **, kmip_error **) -> kmip_status
 function kmip_retire(kmip_client *, const kmip_id *, const kmip_item *, uint32_t, kmip_destroy_response *, kmip_error **) -> kmip_status
 struct-sized kmip_retry
     size_t size
@@ -2254,6 +2268,12 @@ function kmip_send(kmip_client *, uint32_t, const void *, void *, kmip_error **)
 function kmip_send_operation(kmip_client *, uint32_t, const kmip_item *, const kmip_call *, kmip_item **, kmip_error **) -> kmip_status
 function kmip_send_raw(kmip_client *, uint32_t, const void *, const kmip_call *, kmip_item **, kmip_error **) -> kmip_status
 function kmip_send_with(kmip_client *, uint32_t, const void *, const kmip_call *, void *, kmip_error **) -> kmip_status
+struct-sized kmip_sent
+    size_t size
+    uint32_t operation
+    uint32_t encoding
+    const kmip_settings * settings
+    const kmip_profile * profile
 struct-sized kmip_server_information
     size_t size
     kmip_owner * owner
@@ -2332,6 +2352,7 @@ struct-sized kmip_settings
     uint32_t unreadable_attributes
     int64_t keep_unread_answer
     uint32_t identifier_check
+function kmip_settings_naming(const kmip_settings *, kmip_naming *, kmip_error **) -> kmip_status
 struct-sized kmip_sign_request
     size_t size
     kmip_id unique_identifier
@@ -2400,6 +2421,7 @@ struct-sized kmip_symmetric_key
     size_t size
     kmip_owner * owner
     const kmip_key_block * key_block
+function kmip_tag_from_name(const char *) -> uint32_t
 function kmip_tag_in_version(uint32_t, uint32_t) -> bool
 function kmip_tag_name(uint32_t) -> const char *
 function kmip_tape_attributes_to_create(uint32_t, const uint8_t *, size_t, const uint8_t *, size_t, const char *, kmip_attributes *, kmip_error **) -> kmip_status
@@ -2569,6 +2591,8 @@ struct-sized kmip_validation_information
     const char * validation_certificate_uri
     const char * validation_vendor_uri
     kmip_text_list validation_profiles
+function kmip_value_from_name(uint32_t, const char *, uint32_t *) -> bool
+function kmip_value_in_version(uint32_t, uint32_t, uint32_t) -> bool
 function kmip_value_name(uint32_t, uint32_t) -> const char *
 struct-sized kmip_vendor
     size_t size
@@ -2605,6 +2629,7 @@ function kmip_vendor_product_count() -> size_t
 function kmip_vendor_tag(const char *, const char *) -> uint32_t
 function kmip_vendor_tag_at(const char *, size_t) -> const kmip_vendor_entry *
 function kmip_vendor_tag_count(const char *) -> size_t
+function kmip_vendor_validate(const char *, kmip_error **) -> kmip_status
 function kmip_vendor_value(const char *, uint32_t, const char *) -> uint32_t
 function kmip_vendor_value_at(const char *, size_t) -> const kmip_vendor_entry *
 function kmip_vendor_value_count(const char *) -> size_t

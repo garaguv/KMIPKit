@@ -55,6 +55,17 @@ export const kmip_buffer = {
   },
 } as const;
 
+export const kmip_load_problem = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    line: [8, 'z'],
+    column: [16, 'z'],
+    key: [24, 'p'],
+    message: [32, 'p'],
+  },
+} as const;
+
 export const kmip_error_values = {
   size: 224,
   fields: {
@@ -368,6 +379,17 @@ export const kmip_profile_entry = {
     reason: [64, 'p'],
     standard: [72, 'p'],
     tested: [80, 'p'],
+  },
+} as const;
+
+export const kmip_sent = {
+  size: 32,
+  fields: {
+    size: [0, 'z'],
+    operation: [8, 'u'],
+    encoding: [12, 'u'],
+    settings: [16, 'p'],
+    profile: [24, 'p'],
   },
 } as const;
 
@@ -3239,6 +3261,8 @@ export interface Functions {
   kmip_error_has_unread_answer(error: Memory): boolean;
   kmip_error_unread_answer_text(error: Memory): Pointer | null;
   kmip_error_get_values(error: Memory): Pointer | null;
+  kmip_error_problem_count(error: Memory): number;
+  kmip_error_problem_at(error: Memory, index: number | bigint): Pointer | null;
   kmip_error_clone(error: Memory): Pointer | null;
   kmip_error_free(error: Memory): undefined;
   kmip_status_name(status: number): Pointer | null;
@@ -3295,6 +3319,9 @@ export interface Functions {
   kmip_mask_describe(tag: number, bits: number): Pointer | null;
   kmip_tag_name(tag: number): Pointer | null;
   kmip_tag_in_version(tag: number, version: number): boolean;
+  kmip_tag_from_name(name: Memory): number;
+  kmip_value_from_name(tag: number, name: Memory, value: Memory): boolean;
+  kmip_value_in_version(tag: number, value: number, version: number): boolean;
   kmip_abi_version(): number;
   kmip_library_version(): Pointer | null;
   kmip_openssl_version(): Pointer | null;
@@ -3347,6 +3374,7 @@ export interface Functions {
   kmip_verdict_refuse(verdict: Memory, reason: Memory, error: Memory): number;
   kmip_verdict_fill(verdict: Memory, message: Memory, len: number | bigint, error: Memory): number;
   kmip_profile_check(product: Memory, version: Memory, error: Memory): number;
+  kmip_error_sent(error: Memory): Pointer | null;
   kmip_profile_count(): number;
   kmip_profile_at(index: number | bigint): Pointer | null;
   kmip_profile_find(product: Memory, version: Memory, profileOut: Memory, error: Memory): number;
@@ -3363,6 +3391,7 @@ export interface Functions {
   kmip_profile_load_text(text: Memory, version: Memory, profile: Memory, error: Memory): number;
   kmip_profile_validate(text: Memory, error: Memory): number;
   kmip_profile_settings(profile: Memory, settings: Memory, error: Memory): number;
+  kmip_settings_naming(settings: Memory, naming: Memory, error: Memory): number;
   kmip_profile_negotiation(profile: Memory): number;
   kmip_options_check_tls(options: Memory, error: Memory): number;
   kmip_connect(options: Memory, client: Memory, error: Memory): number;
@@ -3394,6 +3423,7 @@ export interface Functions {
   kmip_vendor_product(name: Memory): Pointer | null;
   kmip_vendor_load_file(path: Memory, product: Memory, error: Memory): number;
   kmip_vendor_load_text(text: Memory, product: Memory, error: Memory): number;
+  kmip_vendor_validate(text: Memory, error: Memory): number;
   kmip_vendor_product_count(): number;
   kmip_vendor_product_at(index: number | bigint): Pointer | null;
   kmip_vendor_tag_count(product: Memory): number;
@@ -3407,6 +3437,11 @@ export interface Functions {
   kmip_pool_send_with(poolPointer: Memory, operation: number, request: Memory, call: Memory, response: Memory, error: Memory): number;
   kmip_send_raw(client: Memory, operation: number, request: Memory, call: Memory, payload: Memory, error: Memory): number;
   kmip_from_poll(polled: Memory, operation: number, version: number, response: Memory, error: Memory): number;
+  kmip_request_to_item(operation: number, request: Memory, version: number, payload: Memory, error: Memory): number;
+  kmip_request_from_item(operation: number, payload: Memory, version: number, request: Memory, owner: Memory, error: Memory): number;
+  kmip_owner_free(owner: Memory): undefined;
+  kmip_response_to_item(operation: number, response: Memory, version: number, payload: Memory, error: Memory): number;
+  kmip_response_from_item(operation: number, payload: Memory, version: number, response: Memory, error: Memory): number;
   kmip_send_operation(client: Memory, operation: number, payload: Memory, call: Memory, responsePayload: Memory, error: Memory): number;
   kmip_client_exchange(client: Memory, message: Memory, messageLen: number | bigint, call: Memory, answer: Memory, error: Memory): number;
   kmip_request_validate(client: Memory, operation: number, request: Memory, call: Memory, error: Memory): number;

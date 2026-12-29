@@ -223,6 +223,62 @@ int main() {
             (void)error_of([&] { (void)on.client.destroy("a\xff").send(); });
             KMIP_CHECK(on.sent->empty());
         }},
+        {"common_payload_as_an_item", [] {
+            const auto there_and_back = []<typename Payload>(const Item& item, Payload read) {
+                (void)item;
+                KMIP_CHECK(read.unique_identifier == Id::of("a-key"));
+                return hex(read.to_item(Version::V2_1).encode(Encoding::Ttlv));
+            };
+            for (const auto& row : rows("payload_as_an_item")) {
+                const Item item = Item::decode(Encoding::Ttlv, unhex_bytes(row[1]));
+                const Version version = Version::V2_1;
+                std::string made;
+                if (row[0] == "get-request") {
+                    made = there_and_back(item, GetRequest::from_item(item, version));
+                    (void)error_of<InvalidArgumentError>(
+                        [&] { (void)CreateRequest::from_item(item, version); }, ErrorKind::InvalidArgument);
+                    (void)error_of<InvalidArgumentError>(
+                        [&] { (void)GetResponse::from_item(item, version); }, ErrorKind::InvalidArgument);
+                } else if (row[0] == "encrypt-request") {
+                    made = there_and_back(item, EncryptRequest::from_item(item, version));
+                } else if (row[0] == "get-response") {
+                    made = there_and_back(item, GetResponse::from_item(item, version));
+                } else {
+                    made = there_and_back(item, EncryptResponse::from_item(item, version));
+                }
+                KMIP_CHECK_EQ(made, row[1]);
+            }
+            GetRequest by_name{};
+            by_name.unique_identifier = Id::by_name("a name");
+            const auto refused = error_of<InvalidRequestError>(
+                [&] { (void)by_name.to_item(Version::V2_1); }, ErrorKind::InvalidRequest);
+            KMIP_CHECK(refused.is_not_in_version());
+        }},
+        {"common_names_of_the_standard", [] {
+            for (const auto& row : rows("names_of_the_standard")) {
+                const std::string name = unhex(row[1]);
+                std::optional<std::uint32_t> expected;
+                if (row[2] != "-") {
+                    expected = static_cast<std::uint32_t>(std::stoul(row[2], nullptr, 16));
+                }
+                if (row[0] == "tag") {
+                    const auto tag = tag_from_name(name);
+                    KMIP_CHECK_EQ(tag.has_value(), expected.has_value());
+                    KMIP_CHECK(!tag || spec::to_raw(*tag) == *expected);
+                    continue;
+                }
+                const Tag tag = spec::tag_from_raw(static_cast<std::uint32_t>(std::stoul(row[0], nullptr, 16)));
+                KMIP_CHECK(value_from_name(tag, name) == expected);
+                for (const auto& [written, version] : {std::pair{"2.0", Version::V2_0},
+                         std::pair{"2.1", Version::V2_1}, std::pair{"3.0", Version::V3_0}}) {
+                    if (expected) {
+                        KMIP_CHECK_EQ(value_in_version(tag, *expected, version),
+                            row[3].find(written) != std::string::npos);
+                    }
+                    KMIP_CHECK(!value_in_version(tag, 0x7777, version));
+                }
+            }
+        }},
         {"common_structure_missing_or_unexpected", [] {
             for (const auto& row : rows("structure_missing_or_unexpected")) {
                 const Item item = Item::decode(Encoding::Ttlv, unhex_bytes(row[0]));
@@ -355,6 +411,58 @@ int main() {
             text.replace(text.find("8000A002"), 8, "00000002");
             KMIP_CHECK(refused().find("420001") != std::string::npos);
             KMIP_CHECK(refused().find("00000002") != std::string::npos);
+        }},
+        {"common_vendor_file_that_is_checked", [] {
+            std::ifstream file("vendors/example.yaml");
+            std::string text{std::istreambuf_iterator<char>(file), {}};
+            text.replace(text.find("product: Acme KMS"), 17, "product: Test KMS");
+            const auto known = vendor_products();
+            validate_vendor(text);
+            KMIP_CHECK(vendor_products() == known);
+            text.replace(text.find("\"54A001\""), 8, "\"420001\"");
+            text.replace(text.find("8000A002"), 8, "00000002");
+            const auto expected = rows("vendor_file_that_is_checked");
+            for (const bool load : {false, true}) {
+                const auto refused = error_of<InvalidArgumentError>(
+                    [&] { load ? (void)load_vendor_text(text) : validate_vendor(text); },
+                    ErrorKind::InvalidArgument);
+                const auto& problems = refused.problems();
+                KMIP_CHECK_EQ(problems.size(), expected.size());
+                KMIP_CHECK(problems.at(0).line < problems.at(1).line);
+                for (std::size_t at = 0; at < problems.size(); ++at) {
+                    KMIP_CHECK(problems[at].line > 0 && problems[at].column > 0);
+                    KMIP_CHECK_EQ(problems[at].key, expected[at][0]);
+                    KMIP_CHECK(problems[at].message.find(expected[at][1]) != std::string::npos);
+                }
+            }
+            const auto other = error_of<InvalidArgumentError>(
+                [] { (void)Item::decode(Encoding::Json, Bytes{}); }, ErrorKind::InvalidArgument);
+            KMIP_CHECK(other.problems().empty());
+        }},
+        {"common_settings_as_a_naming", [] {
+            Settings settings{};
+            settings.tag_names = TagNames::Hexadecimal;
+            settings.enumeration_names = EnumerationNames::Hexadecimal;
+            settings.mask_names = MaskNames::Number;
+            settings.extension_names = ExtensionNames::ByName;
+            settings.json_numbers = JsonNumbers::Hexadecimal;
+            settings.json_date_times = JsonDateTimes::Hexadecimal;
+            settings.structure_types = StructureTypes::Written;
+            settings.xml_namespace = XmlNamespace::Written;
+            settings.text_reading = TextReading::Strict;
+            const Naming names = settings.naming({"Cosmian KMS"});
+            const Naming plain = Settings{}.naming();
+            for (const auto& row : rows("settings_as_a_naming")) {
+                const Item item = Item::decode(Encoding::Ttlv, unhex_bytes(row[0]));
+                KMIP_CHECK_EQ(hex(item.encode(Encoding::Json, &names)), row[1]);
+                KMIP_CHECK_EQ(hex(item.encode(Encoding::Xml, &names)), row[2]);
+                KMIP_CHECK(item.encode(Encoding::Json) == item.encode(Encoding::Json, &plain));
+            }
+            const std::string text = R"({"tag":"username","type":"TextString","value":"x"})";
+            const Bytes username(text.begin(), text.end());
+            (void)error_of<InvalidArgumentError>(
+                [&] { (void)Item::decode(Encoding::Json, username, &names); }, ErrorKind::InvalidArgument);
+            KMIP_CHECK(Item::decode(Encoding::Json, username, &plain).tag() == Tag::Username);
         }},
         {"common_profile_that_is_refused", [] {
             for (const auto& row : rows("profile_that_is_refused")) {
@@ -568,6 +676,31 @@ int main() {
             const auto failed = error_of<ConnectionError>(
                 [] { (void)Client::connect(nobody()); }, ErrorKind::Connection);
             KMIP_CHECK(!failed.unread_encoding().has_value());
+        }},
+        {"common_refusal_says_how_it_was_sent", [] {
+            struct RefusesInJson : CustomTransport {
+                Bytes exchange(std::span<const std::uint8_t>) override {
+                    return unhex_bytes(rows("refusal_says_how_it_was_sent").at(0)[0]);
+                }
+                [[nodiscard]] Encoding encoding() const override { return Encoding::Json; }
+            };
+            auto client = Client::over(std::make_unique<RefusesInJson>(), Version::V2_1);
+            GetRequest request{};
+            request.unique_identifier = Id::of("nothing");
+            CallOptions call{};
+            call.mask_names = MaskNames::Number;
+            const auto refused =
+                error_of<ServerError>([&] { (void)client.send(request, call); }, ErrorKind::Server);
+            const Sent& sent = refused.sent().value();
+            KMIP_CHECK(sent.operation == spec::Operation::Get);
+            KMIP_CHECK(sent.encoding == Encoding::Json);
+            Settings expected{};
+            expected.mask_names = MaskNames::Number;
+            KMIP_CHECK(sent.settings == expected);
+            KMIP_CHECK(!sent.profile.has_value());
+            const auto failed = error_of<ConnectionError>(
+                [] { (void)Client::connect(nobody()); }, ErrorKind::Connection);
+            KMIP_CHECK(!failed.sent().has_value());
         }},
         {"common_tls_details_of_one_connection", [] {
             struct Renewed : CustomTransport {

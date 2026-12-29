@@ -47,10 +47,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 /**
  * The common tests: one for each case of {@code tests/common/cases.txt}, under
@@ -269,6 +271,66 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonPayloadAsAnItem() {
+        KmipVersion version = KmipVersion.V2_1;
+        for (String[] row : rows("payload_as_an_item")) {
+            Item item = Item.decode(Encoding.TTLV, unhex(row[1]));
+            Id key = Id.of("a-key");
+            Item made = switch (row[0]) {
+                case "get-request" -> {
+                    GetRequest read = GetRequest.of(item, version);
+                    assertEquals(key, read.uniqueIdentifier());
+                    fails(ErrorKind.INVALID_ARGUMENT, () -> CreateRequest.of(item, version));
+                    fails(ErrorKind.INVALID_ARGUMENT, () -> GetResponse.of(item, version));
+                    yield read.item(version);
+                }
+                case "encrypt-request" -> {
+                    EncryptRequest read = EncryptRequest.of(item, version);
+                    assertEquals(key, read.uniqueIdentifier());
+                    yield read.item(version);
+                }
+                case "get-response" -> {
+                    GetResponse read = GetResponse.of(item, version);
+                    assertEquals(key, read.uniqueIdentifier());
+                    yield read.item(version);
+                }
+                default -> {
+                    EncryptResponse read = EncryptResponse.of(item, version);
+                    assertEquals(key, read.uniqueIdentifier());
+                    assertEquals(1, read.extensions().size());
+                    yield read.item(version);
+                }
+            };
+            assertEquals(row[1], hex(made));
+        }
+        KmipException byName = fails(ErrorKind.INVALID_REQUEST,
+            () -> new GetRequest().uniqueIdentifier(Id.name("a name")).item(version));
+        assertTrue(byName.isNotInVersion());
+    }
+
+    @Test
+    void commonNamesOfTheStandard() {
+        Map<String, KmipVersion> versions =
+            Map.of("2.0", KmipVersion.V2_0, "2.1", KmipVersion.V2_1, "3.0", KmipVersion.V3_0);
+        for (String[] row : rows("names_of_the_standard")) {
+            String name = new String(unhex(row[1]), StandardCharsets.UTF_8);
+            OptionalInt expected =
+                row[2].equals("-") ? OptionalInt.empty() : OptionalInt.of(Integer.parseInt(row[2], 16));
+            if (row[0].equals("tag")) {
+                assertEquals(expected.orElse(0), Kmip.tagFromName(name), name);
+                continue;
+            }
+            int tag = Integer.parseInt(row[0], 16);
+            assertEquals(expected, Kmip.valueFromName(tag, name), name);
+            versions.forEach((written, version) -> {
+                expected.ifPresent(value -> assertEquals(
+                    List.of(row[3].split(",")).contains(written), Kmip.valueInVersion(tag, value, version), name));
+                assertFalse(Kmip.valueInVersion(tag, 0x7777, version));
+            });
+        }
+    }
+
+    @Test
     void commonStructureMissingOrUnexpected() {
         for (String[] row : rows("structure_missing_or_unexpected")) {
             Item item = Item.decode(Encoding.TTLV, unhex(row[0]));
@@ -383,6 +445,59 @@ class CommonCasesTest {
         String wrong = text.replace("\"54A001\"", "\"420001\"").replace("8000A002", "00000002");
         String all = assertThrows(KmipException.class, () -> Kmip.loadVendorText(wrong)).getMessage();
         assertTrue(all.contains("420001") && all.contains("00000002"), all);
+    }
+
+    @Test
+    void commonVendorFileThatIsChecked() throws IOException {
+        String text = Files.readString(TestServer.repository().resolve("vendors/example.yaml"))
+            .replace("product: Acme KMS", "product: Acme KMS that is checked");
+        List<String> known = Kmip.vendorProducts();
+        Kmip.validateVendor(text);
+        assertEquals(known, Kmip.vendorProducts());
+        String wrong = text.replace("\"54A001\"", "\"420001\"").replace("8000A002", "00000002");
+        List<String[]> rows = rows("vendor_file_that_is_checked");
+        for (Executable check : List.<Executable>of(
+                () -> Kmip.validateVendor(wrong), () -> Kmip.loadVendorText(wrong))) {
+            KmipException refused = assertThrows(KmipException.class, check);
+            assertEquals(ErrorKind.INVALID_ARGUMENT, refused.kind());
+            List<LoadProblem> problems = refused.problems();
+            assertEquals(rows.size(), problems.size());
+            assertTrue(problems.get(0).line() < problems.get(1).line());
+            for (int index = 0; index < rows.size(); index++) {
+                LoadProblem problem = problems.get(index);
+                assertTrue(problem.line() > 0 && problem.column() > 0);
+                assertEquals(rows.get(index)[0], problem.key());
+                assertTrue(problem.message().contains(rows.get(index)[1]), problem.message());
+            }
+        }
+        KmipException other = assertThrows(KmipException.class, () -> Item.decode(Encoding.JSON, new byte[0]));
+        assertEquals(List.of(), other.problems());
+    }
+
+    @Test
+    void commonSettingsAsANaming() {
+        Naming names = new Settings()
+            .tagNames(TagNames.HEXADECIMAL)
+            .enumerationNames(EnumerationNames.HEXADECIMAL)
+            .maskNames(MaskNames.NUMBER)
+            .extensionNames(ExtensionNames.BY_NAME)
+            .jsonNumbers(JsonNumbers.HEXADECIMAL)
+            .jsonDateTimes(JsonDateTimes.HEXADECIMAL)
+            .structureTypes(StructureTypes.WRITTEN)
+            .xmlNamespace(XmlNamespace.WRITTEN)
+            .textReading(TextReading.STRICT)
+            .naming("Cosmian KMS");
+        Naming plain = new Settings().naming();
+        byte[] username = "{\"tag\":\"username\",\"type\":\"TextString\",\"value\":\"x\"}"
+            .getBytes(StandardCharsets.UTF_8);
+        for (String[] row : rows("settings_as_a_naming")) {
+            Item item = Item.decode(Encoding.TTLV, unhex(row[0]));
+            assertArrayEquals(unhex(row[1]), item.encode(Encoding.JSON, names));
+            assertArrayEquals(unhex(row[2]), item.encode(Encoding.XML, names));
+            assertArrayEquals(item.encode(Encoding.JSON), item.encode(Encoding.JSON, plain));
+        }
+        assertThrows(KmipException.class, () -> Item.decode(Encoding.JSON, username, names));
+        assertEquals("x", Item.decode(Encoding.JSON, username, plain).textValue());
     }
 
     @Test
@@ -623,6 +738,30 @@ class CommonCasesTest {
         try (Client client = Client.over(renewed, KmipVersion.V2_1)) {
             of.forEach(expected -> assertEquals(expected, client.tlsDetails().orElseThrow()));
         }
+    }
+
+    @Test
+    void commonRefusalSaysHowItWasSent() {
+        Transport json = new Transport() {
+            @Override
+            public byte[] exchange(byte[] request) {
+                return unhex(rows("refusal_says_how_it_was_sent").get(0)[0]);
+            }
+
+            @Override
+            public Encoding encoding() {
+                return Encoding.JSON;
+            }
+        };
+        try (Client client = Client.over(json, KmipVersion.V2_1)) {
+            Sent sent = fails(ErrorKind.SERVER, () -> client.send(
+                new GetRequest().uniqueIdentifier("nothing"), new Call().maskNames(MaskNames.NUMBER)))
+                .sent().orElseThrow();
+            assertEquals(new Sent(Operation.GET, Encoding.JSON, new Settings().maskNames(MaskNames.NUMBER),
+                Optional.empty()), sent);
+        }
+        assertTrue(fails(ErrorKind.CONNECTION,
+            () -> Client.connect(new ClientOptions().host("127.0.0.1").port(1))).sent().isEmpty());
     }
 
     @Test

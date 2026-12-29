@@ -242,6 +242,63 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonPayloadAsAnItem()
+    {
+        const KmipVersion version = KmipVersion.V2_1;
+        foreach (string[] row in Rows("payload_as_an_item"))
+        {
+            Item item = Item.Decode(Encoding.Ttlv, Unhex(row[1]));
+            (Id? id, Item made) = row[0] switch
+            {
+                "get-request" => Both(GetRequest.FromItem(item, version), r => r.UniqueIdentifier),
+                "encrypt-request" => Both(EncryptRequest.FromItem(item, version), r => r.UniqueIdentifier),
+                "get-response" => (GetResponse.FromItem(item, version).UniqueIdentifier,
+                    GetResponse.FromItem(item, version).ToItem(version)),
+                _ => (EncryptResponse.FromItem(item, version).UniqueIdentifier,
+                    EncryptResponse.FromItem(item, version).ToItem(version)),
+            };
+            Assert.Equal(Id.Of("a-key"), id);
+            Assert.Equal(row[1], Hex(made));
+            if (row[0] == "get-request")
+            {
+                Fails(ErrorKind.InvalidArgument, () => CreateRequest.FromItem(item, version));
+                Fails(ErrorKind.InvalidArgument, () => GetResponse.FromItem(item, version));
+            }
+        }
+        GetRequest byName = new GetRequest().WithUniqueIdentifier(Id.Name("a name"));
+        Assert.True(Fails(ErrorKind.InvalidRequest, () => byName.ToItem(version)).IsNotInVersion);
+
+        static (Id?, Item) Both<T>(T read, Func<T, Id?> id) where T : Request => (id(read), read.ToItem(version));
+    }
+
+    [Fact]
+    public void CommonNamesOfTheStandard()
+    {
+        (string, KmipVersion)[] versions =
+            [("2.0", KmipVersion.V2_0), ("2.1", KmipVersion.V2_1), ("3.0", KmipVersion.V3_0)];
+        foreach (string[] row in Rows("names_of_the_standard"))
+        {
+            string name = System.Text.Encoding.UTF8.GetString(Unhex(row[1]));
+            uint? expected = row[2] == "-" ? null : Convert.ToUInt32(row[2], 16);
+            if (row[0] == "tag")
+            {
+                Assert.Equal(expected ?? 0, Kmip.TagFromName(name));
+                continue;
+            }
+            uint tag = Convert.ToUInt32(row[0], 16);
+            Assert.Equal(expected, Kmip.ValueFromName(tag, name));
+            foreach ((string written, KmipVersion version) in versions)
+            {
+                if (expected is uint value)
+                {
+                    Assert.Equal(row[3].Split(',').Contains(written), Kmip.ValueInVersion(tag, value, version));
+                }
+                Assert.False(Kmip.ValueInVersion(tag, 0x7777, version));
+            }
+        }
+    }
+
+    [Fact]
     public void CommonStructureMissingOrUnexpected()
     {
         foreach (string[] row in Rows("structure_missing_or_unexpected"))
@@ -376,6 +433,59 @@ public sealed class CommonCasesTest
         string all = Assert.ThrowsAny<KmipException>(() => Kmip.LoadVendorText(wrong)).Message;
         Assert.Contains("420001", all, StringComparison.Ordinal);
         Assert.Contains("00000002", all, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CommonVendorFileThatIsChecked()
+    {
+        string text = File.ReadAllText(Path.Combine(TestServer.RepositoryRoot(), "vendors", "example.yaml"))
+            .Replace("product: Acme KMS", "product: Acme KMS that is checked", StringComparison.Ordinal);
+        Kmip.ValidateVendor(text);
+        Assert.DoesNotContain(Kmip.VendorProducts(), product => product.Contains("checked", StringComparison.Ordinal));
+        string wrong = text.Replace("\"54A001\"", "\"420001\"", StringComparison.Ordinal)
+            .Replace("8000A002", "00000002", StringComparison.Ordinal);
+        List<string[]> rows = Rows("vendor_file_that_is_checked").ToList();
+        foreach (Action check in (Action[])[() => Kmip.ValidateVendor(wrong), () => Kmip.LoadVendorText(wrong)])
+        {
+            KmipException refused = Fails(ErrorKind.InvalidArgument, check);
+            Assert.Equal(rows.Count, refused.Problems.Count);
+            Assert.True(refused.Problems[0].Line < refused.Problems[1].Line);
+            foreach ((LoadProblem problem, string[] row) in refused.Problems.Zip(rows))
+            {
+                Assert.True(problem.Line > 0 && problem.Column > 0);
+                Assert.Equal(row[0], problem.Key);
+                Assert.Contains(row[1], problem.Message, StringComparison.Ordinal);
+            }
+        }
+        Assert.Empty(Fails(ErrorKind.InvalidArgument, () => Item.Decode(Encoding.Json, [])).Problems);
+    }
+
+    [Fact]
+    public void CommonSettingsAsANaming()
+    {
+        Naming names = new Settings
+        {
+            TagNames = TagNames.Hexadecimal,
+            EnumerationNames = EnumerationNames.Hexadecimal,
+            MaskNames = MaskNames.Number,
+            ExtensionNames = ExtensionNames.ByName,
+            JsonNumbers = JsonNumbers.Hexadecimal,
+            JsonDateTimes = JsonDateTimes.Hexadecimal,
+            StructureTypes = StructureTypes.Written,
+            XmlNamespace = XmlNamespace.Written,
+            TextReading = TextReading.Strict,
+        }.ToNaming("Cosmian KMS");
+        Naming plain = new Settings().ToNaming();
+        byte[] username = "{\"tag\":\"username\",\"type\":\"TextString\",\"value\":\"x\"}"u8.ToArray();
+        foreach (string[] row in Rows("settings_as_a_naming"))
+        {
+            Item item = Item.Decode(Encoding.Ttlv, Unhex(row[0]));
+            Assert.Equal(Unhex(row[1]), item.Encode(Encoding.Json, names));
+            Assert.Equal(Unhex(row[2]), item.Encode(Encoding.Xml, names));
+            Assert.Equal(item.Encode(Encoding.Json), item.Encode(Encoding.Json, plain));
+        }
+        Fails(ErrorKind.InvalidArgument, () => Item.Decode(Encoding.Json, username, names));
+        Assert.Equal(Spec.Tag.Username, Item.Decode(Encoding.Json, username, plain).Tag);
     }
 
     [Fact]
@@ -643,6 +753,34 @@ public sealed class CommonCasesTest
         List<TlsDetails> of = [new("TLSv1.2", "one", "one"), new("TLSv1.3", "two", "two")];
         using Client client = Client.Over(new Renewed(of.GetEnumerator()), KmipVersion.V2_1);
         Assert.Equal(of, [client.TlsDetails()!, client.TlsDetails()!]);
+    }
+
+    /// <summary>Carries JSON, and answers the message of the case.</summary>
+    private sealed class RefusesInJson : ITransport
+    {
+        public byte[] Exchange(byte[] request) => Unhex(Rows("refusal_says_how_it_was_sent").First()[0]);
+
+        public Encoding Encoding => Encoding.Json;
+
+        public void Dispose()
+        {
+        }
+    }
+
+    [Fact]
+    public void CommonRefusalSaysHowItWasSent()
+    {
+        using Client client = Client.Over(new RefusesInJson(), KmipVersion.V2_1);
+        Sent sent = Fails(ErrorKind.Server, () => client.Send(
+            new GetRequest().WithUniqueIdentifier("nothing"), new Call { MaskNames = MaskNames.Number })).Sent!;
+        Assert.Equal(Spec.Operation.Get, sent.Operation);
+        Assert.Equal(Encoding.Json, sent.Encoding);
+        Assert.Equal(MaskNames.Number, sent.Settings.MaskNames);
+        Assert.Null(sent.Settings.TagNames);
+        Assert.Null(sent.Settings.IdentifierCheck);
+        Assert.Null(sent.Profile);
+        Assert.Null(Fails(ErrorKind.Connection,
+            () => Client.Connect(new ClientOptions("127.0.0.1").WithPort(1))).Sent);
     }
 
     [Fact]

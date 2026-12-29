@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 using System.Security.Cryptography;
 
 namespace KmipKit;
@@ -103,6 +104,8 @@ public class KmipException : Exception
             ? (Encoding)Native.kmip_error_unread_encoding(error)
             : null;
         Values = ErrorValues.Of(error);
+        Problems = LoadProblem.List(error);
+        Sent = Sent.Of(error);
     }
 
     /// <summary>What kind of failure occurred.</summary>
@@ -151,6 +154,19 @@ public class KmipException : Exception
     /// versions the server offered, where a profile is wrong... Null if it has none of them.
     /// </summary>
     public ErrorValues? Values { get; }
+
+    /// <summary>
+    /// All that is wrong in the file of a vendor that was refused (<see cref="Kmip.LoadVendor"/>,
+    /// <see cref="Kmip.ValidateVendor"/>), in the order of the file; of a profile that was, the first thing only. Empty
+    /// for any other failure. From 1.6.0 on.
+    /// </summary>
+    public IReadOnlyList<LoadProblem> Problems { get; } = [];
+
+    /// <summary>
+    /// How the request that the server refused was written: its operation, the encoding, the settings in use and the
+    /// profile. Null if the server did not refuse it, or if this library did not write it. From 1.6.0 on.
+    /// </summary>
+    public Sent? Sent { get; }
 
     /// <summary>The unread server response if kept via <c>KeepUnreadAnswer</c>, or null.</summary>
     public UnreadAnswer? UnreadAnswer { get; }

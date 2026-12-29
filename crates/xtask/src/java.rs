@@ -645,6 +645,13 @@ fn c_names(
         "kmip_async_pool_cancel".into(),
         "CompletableFuture.cancel".into(),
     );
+    for (c, java) in [
+        ("kmip_settings_naming", "Settings.naming"),
+        ("kmip_error_problem_at", "KmipException.problems()"),
+        ("kmip_vendor_validate", "Kmip.validateVendor"),
+    ] {
+        names.insert(c.into(), java.into());
+    }
     // A vendor's structure from named fields, `kmip_item_<vendor>_<structure>`:
     // the `item()` of the class inside the product's
     // (`kmip_item_cosmian_certificate_attributes` is
@@ -2096,6 +2103,13 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
         );
     }
     out.push_str("        return request;\n    }\n\n");
+    payload_of(
+        &mut out,
+        &class,
+        "request",
+        "fromNative",
+        &operation.constant,
+    );
     let _ = writeln!(
         out,
         "    @Override\n    StructLayout responseLayout() {{\n        return {response}.LAYOUT;\n    }}\n\n    \
@@ -2115,6 +2129,29 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
             .collect::<String>()
     );
     Ok(out)
+}
+
+/// The `of` of a request or of a response, which reads its payload from an item.
+fn payload_of(out: &mut String, class: &str, what: &str, read: &str, operation: &str) {
+    let title = if what == "request" {
+        "Request"
+    } else {
+        "Response"
+    };
+    let _ = writeln!(
+        out,
+        "    /**\n     \
+         * Reads this {what} from its payload, an item (<em>{title} Payload</em>). From 1.6.0 on.\n     *\n     \
+         * @param payload the item\n     \
+         * @param version the version of KMIP it is written in\n     \
+         * @return the {what}\n     \
+         * @throws KmipException ({{@link ErrorKind#INVALID_ARGUMENT}}) if it is not the payload of that\n     \
+         *     operation in that version: the message names the field\n     \
+         */\n    \
+         public static {class} of(Item payload, KmipVersion version) {{\n        \
+         return Sending.{what}Of(\n            \
+         payload, io.github.kmipkit.spec.Operation.{operation}, version, LAYOUT, {class}::{read});\n    }}\n"
+    );
 }
 
 /// The line of `write` that writes one field. The writers of text also get
@@ -2275,6 +2312,21 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
             of = operation.constant,
         );
     }
+    payload_of(&mut out, &class, "response", "read", &operation.constant);
+    let _ = writeln!(
+        out,
+        "    /**\n     \
+         * The payload of this response as an item (<em>Response Payload</em>), as {{@code version}}\n     \
+         * writes it, with its {{@code extensions}}: for a transport of the program that answers by\n     \
+         * itself. From 1.6.0 on.\n     *\n     \
+         * @param version the version of KMIP\n     \
+         * @return the item\n     \
+         * @throws KmipException ({{@link ErrorKind#INVALID_ARGUMENT}}) if that version cannot say it\n     \
+         */\n    \
+         public Item item(KmipVersion version) {{\n        \
+         return Sending.item(io.github.kmipkit.spec.Operation.{of}, version, LAYOUT, this::write);\n    }}\n",
+        of = operation.constant,
+    );
     let _ = writeln!(
         out,
         "    /** Reads the C structure the library filled. */\n    \

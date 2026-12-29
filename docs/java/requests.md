@@ -83,7 +83,12 @@ Enumerations are `int`, not Java `enum`s, so that a value the binding does
 not know (a vendor's, a later KMIP's) can be sent and received as it is.
 `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and
 `Kmip.tagName(tag)` of a tag; both return null for a number they do not
-know.
+know. The other way round, for a name that a program reads from its
+configuration, `Kmip.valueFromName(Tag.HASHING_ALGORITHM, "SHA-256")` and
+`Kmip.tagFromName("Unique Identifier")` take the name of the specification or
+that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there;
+`Kmip.valueInVersion(tag, value, version)` says whether a version of KMIP has a
+value, as `Kmip.tagInVersion` does of a tag. These three from 1.6.0 on.
 
 ### Identifiers
 
@@ -478,6 +483,26 @@ translates the two), opening it again when it was lost, and the trace. A message
 may have reached the server is never sent again. The [request
 hook](request-hook.md) is shown it, and lets it go or refuses it.
 `AsyncPool.exchange` does it without waiting.
+
+### The payload as an item
+
+The payload that goes in such a message is made from the typed request, and the one of an answer
+is read as the typed response, both in the version of the message. From 1.6.0 on.
+
+```java
+static GetResponse get(Client client, String id) {
+    KmipVersion version = client.version();
+    Item payload = new GetRequest().uniqueIdentifier(id).item(version);
+    Item answer = client.sendOperation(Operation.GET, payload.children(), null);
+    return GetResponse.of(answer, version);
+}
+```
+
+It works for every operation, both ways: a request from its item too, as a transport of the program
+gets one or a [request hook](request-hook.md) sees one, and the item of a response, for a transport that
+answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `INVALID_REQUEST`, and an
+item that is not the payload of that operation an `INVALID_ARGUMENT`. The rest of the message, its header and its batch
+items, is reached [by its tags](#items-any-structure-of-kmip).
 
 ## Names
 

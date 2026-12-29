@@ -27,15 +27,16 @@ use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{MessageExtension, RequestMessage};
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
-    AttributeReference, DestroyRequest, DiscoverVersionsRequest, GetRequest, NotifyRequest,
-    PutRequest, QueryRequest, RegisterRequest,
+    AttributeReference, CreateRequest, DestroyRequest, DiscoverVersionsRequest, EncryptRequest,
+    EncryptResponse, GetRequest, GetResponse, NotifyRequest, Payload, PutRequest, QueryRequest,
+    RegisterRequest,
 };
 use kmipkit::protocol::{self, Item};
 use kmipkit::s2c::{self, Handler, Refusal};
 use kmipkit::spec::{
     AlternativeNameType, BatchErrorContinuationOption, CertificateType, CryptographicAlgorithm,
-    CryptographicUsageMask, LinkType, Operation, QueryFunction, RevocationReasonCode,
-    SecretDataType, Tag,
+    CryptographicUsageMask, Enumeration, LinkType, Operation, QueryFunction, RevocationReasonCode,
+    SecretDataType, Tag, value_from_name, value_in_version,
 };
 use kmipkit::tape::{self, TapeFormat};
 use kmipkit::transport::tls::TlsDetails;
@@ -272,6 +273,75 @@ fn common_item_of_pkcs11_by_its_name() {
 }
 
 #[test]
+fn common_payload_as_an_item() {
+    fn there_and_back<P: Payload>(item: &Ttlv, id: impl Fn(&P) -> Identifier) -> Ttlv {
+        let Value::Structure(fields) = &item.value else {
+            panic!("not a structure")
+        };
+        let read = P::decode(fields, Version::V2_1).unwrap();
+        assert_eq!(id(&read), "a-key".into());
+        Ttlv::structure(
+            Tag::from_value(item.tag.raw()).unwrap(),
+            read.encode(Version::V2_1).unwrap(),
+        )
+    }
+    let rows = rows("payload_as_an_item");
+    for row in &rows {
+        let item = ttlv::decode(&hex(row[1])).unwrap();
+        let made = match row[0] {
+            "get-request" => {
+                there_and_back(&item, |r: &GetRequest| r.unique_identifier.clone().unwrap())
+            }
+            "encrypt-request" => there_and_back(&item, |r: &EncryptRequest| {
+                r.unique_identifier.clone().unwrap()
+            }),
+            "get-response" => there_and_back(&item, |r: &GetResponse| r.unique_identifier.clone()),
+            _ => there_and_back(&item, |r: &EncryptResponse| {
+                r.unique_identifier.clone().unwrap()
+            }),
+        };
+        assert_eq!(ttlv::encode(&made).unwrap(), hex(row[1]));
+    }
+    // A payload is given by its fields here: the tag of the item is the program's.
+    let first = ttlv::decode(&hex(rows[0][1])).unwrap();
+    let Value::Structure(fields) = &first.value else {
+        panic!("not a structure")
+    };
+    assert!(CreateRequest::decode(fields, Version::V2_1).is_err());
+    assert!(GetResponse::decode(fields, Version::V2_1).is_err());
+    let by_name = GetRequest {
+        unique_identifier: Some(Identifier::Name("a name".into())),
+        ..GetRequest::default()
+    };
+    assert!(matches!(
+        by_name.encode(Version::V2_1),
+        Err(protocol::Error::NotInVersion { .. })
+    ));
+}
+
+#[test]
+fn common_names_of_the_standard() {
+    for row in rows("names_of_the_standard") {
+        let name = String::from_utf8(hex(row[1])).unwrap();
+        let expected = u32::from_str_radix(row[2], 16).ok();
+        if row[0] == "tag" {
+            let tag = Tag::from_name(&name).or_else(|| Tag::from_wire_name(&name));
+            assert_eq!(tag.map(|tag| tag.value()), expected, "{name}");
+            continue;
+        }
+        let tag = Tag::from_value(u32::from_str_radix(row[0], 16).unwrap()).unwrap();
+        assert_eq!(value_from_name(tag, &name), expected, "{name}");
+        if let Some(value) = expected {
+            for version in Version::ALL {
+                let has = row[3].split(',').any(|each| each == version.to_string());
+                assert_eq!(value_in_version(tag, value, version), has, "{name}");
+            }
+        }
+        assert!(!value_in_version(tag, 0x7777, Version::V3_0));
+    }
+}
+
+#[test]
 fn common_structure_missing_or_unexpected() {
     for row in rows("structure_missing_or_unexpected") {
         let item = ttlv::decode(&hex(row[0])).unwrap();
@@ -434,6 +504,63 @@ fn common_vendor_of_the_program() {
         wrong.contains("420001") && wrong.contains("00000002"),
         "{wrong}"
     );
+}
+
+#[cfg(feature = "profile-files")]
+#[test]
+fn common_vendor_file_that_is_checked() {
+    use kmipkit::vendors;
+
+    let text = include_str!("../../../vendors/example.yaml");
+    let text = text.replace("product: Acme KMS", "product: Acme KMS that is checked");
+    vendors::check(&text).unwrap();
+    assert!((vendors::all().iter()).all(|vendor| !vendor.product.contains("checked")));
+    let wrong = (text.replace("\"54A001\"", "\"420001\"")).replace("8000A002", "00000002");
+    let loaded = vendors::load_str(&wrong).unwrap_err();
+    for refused in [vendors::check(&wrong).unwrap_err(), loaded] {
+        let problems: Vec<_> = std::iter::once(&refused).chain(&refused.others).collect();
+        let rows = rows("vendor_file_that_is_checked");
+        assert_eq!(problems.len(), rows.len());
+        assert!(problems[0].line < problems[1].line);
+        for (problem, row) in problems.into_iter().zip(rows) {
+            assert!(problem.column > 0);
+            assert_eq!(problem.key, row[0]);
+            assert!(problem.message.contains(row[1]), "{}", problem.message);
+        }
+    }
+}
+
+#[cfg(feature = "profile-files")]
+#[test]
+fn common_settings_as_a_naming() {
+    use kmipkit::client::{
+        EnumerationNames, ExtensionNames, JsonDateTimes, JsonNumbers, MaskNames, Settings,
+        StructureTypes, TagNames, TextReading, XmlNamespace,
+    };
+
+    let settings = Settings::new()
+        .tag_names(TagNames::Hexadecimal)
+        .enumeration_names(EnumerationNames::Hexadecimal)
+        .mask_names(MaskNames::Number)
+        .json_numbers(JsonNumbers::Hexadecimal)
+        .json_date_times(JsonDateTimes::Hexadecimal)
+        .extension_names(ExtensionNames::ByName)
+        .structure_types(StructureTypes::Written)
+        .xml_namespace(XmlNamespace::Written)
+        .text_reading(TextReading::Strict);
+    let cosmian = kmipkit::vendors::find("Cosmian KMS").unwrap();
+    let names = settings.naming(&[cosmian.into()]);
+    let row = &rows("settings_as_a_naming")[0];
+    let item = ttlv::decode(&hex(row[0])).unwrap();
+    let text = |hexadecimal| String::from_utf8(hex(hexadecimal)).unwrap();
+    assert_eq!(json::encode_naming(&item, &names).unwrap(), text(row[1]));
+    assert_eq!(xml::encode_naming(&item, &names).unwrap(), text(row[2]));
+    let plain = Settings::new().naming(&[]);
+    assert_eq!(json::encode_naming(&item, &plain), json::encode(&item));
+    let username = r#"{"tag":"username","type":"TextString","value":"x"}"#;
+    let limits = Limits::default();
+    assert!(json::decode_naming(username, &limits, &names).is_err());
+    assert!(json::decode_naming(username, &limits, &plain).is_ok());
 }
 
 #[cfg(feature = "profile-files")]
@@ -775,6 +902,40 @@ fn common_tls_details_of_one_connection() {
         assert_eq!(details.cipher_suite.as_deref(), Some(of));
         assert_eq!(details.group.as_deref(), Some(of));
     }
+}
+
+#[test]
+fn common_refusal_says_how_it_was_sent() {
+    use kmipkit::client::{MaskNames, Settings};
+
+    struct Refuses;
+    impl Transport for Refuses {
+        fn exchange(&mut self, _: &[u8]) -> Result<Vec<u8>, transport::Error> {
+            // The messages are TTLV here: this is what the transport says it carries.
+            let text = String::from_utf8(hex(rows("refusal_says_how_it_was_sent")[0][0])).unwrap();
+            Ok(ttlv::encode(&json::decode(&text).unwrap()).unwrap())
+        }
+
+        fn encoding(&self) -> Option<Encoding> {
+            Some(Encoding::Json)
+        }
+    }
+    let mut client = Client::over(Refuses, Version::V2_1);
+    let get = GetRequest {
+        unique_identifier: Some("nothing".into()),
+        ..GetRequest::default()
+    };
+    let options = CallOptions::new().mask_names(MaskNames::Number);
+    let Err(Error::Server { sent, .. }) = client.send_with(&get, &options) else {
+        panic!("not refused by the server")
+    };
+    let sent = sent.unwrap();
+    assert_eq!(sent.operation, Some(Operation::Get.into()));
+    assert_eq!(sent.encoding, Encoding::Json);
+    assert_eq!(sent.settings, Settings::new().mask_names(MaskNames::Number));
+    assert_eq!(sent.profile, None);
+    let nobody = Client::builder("127.0.0.1").port(1).connect().unwrap_err();
+    assert!(!matches!(nobody, Error::Server { .. }));
 }
 
 #[test]

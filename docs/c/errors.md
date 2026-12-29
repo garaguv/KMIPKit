@@ -90,6 +90,8 @@ treat it as a failure about which nothing is known.
 | `kmip_error_unread_answer_encoding` | The same, only if it was kept. | 0 (`KMIP_ENCODING_TTLV`) |
 | `kmip_error_unread_answer_text` | The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets. | Null. |
 | `kmip_error_get_values` | What the error knows as values, a `kmip_error_values` ([below](#the-details-that-are-values)). From 1.4.0 on. | Null. |
+| `kmip_error_problem_count`, `kmip_error_problem_at` | All that is wrong in the file of a vendor that was refused ([your own vendor](vendors.md#defining-your-own-vendor)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. Each is a `kmip_load_problem`. | 0, and null. |
+| `kmip_error_sent` | A `kmip_sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. Null if the server did not refuse it, or if the library did not write it. From 1.6.0 on. | Null. |
 | `kmip_error_clone` | A copy, to keep an error that is only lent. | |
 | `kmip_error_free` | Frees it. | |
 

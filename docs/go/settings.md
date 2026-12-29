@@ -535,6 +535,9 @@ form.
 | `XMLNamespace` | false | XML: puts the message in KMIP's namespace (`XMLNamespaceWritten`). |
 | `StrictReading` | false: lenient | Reads only the forms the KMIP Profiles define (`TextReadingStrict`). |
 
+`settings.Naming("Cosmian KMS")`, of the `Settings` that `client.Settings()` gives, gives the one that writes and reads as a client does, from its settings, with the
+products whose names are understood. From 1.6.0 on.
+
 ## What printing shows
 
 `fmt` prints an `Options` as any struct, except the secrets: `KeyPEM`,

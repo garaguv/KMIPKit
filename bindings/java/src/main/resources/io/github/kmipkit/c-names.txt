@@ -2021,9 +2021,11 @@ kmip_error_is_connection_failure	KmipException.isConnectionFailure()
 kmip_error_is_not_in_version	KmipException.isNotInVersion()
 kmip_error_nothing_was_sent	KmipException.nothingWasSent()
 kmip_error_origin	KmipException.origin()
+kmip_error_problem_at	KmipException.problems()
 kmip_error_result_message	KmipException.resultMessage()
 kmip_error_result_reason	KmipException.resultReason()
 kmip_error_result_status	KmipException.resultStatus()
+kmip_error_sent	KmipException.sent()
 kmip_error_set_later_request	KmipException.setLaterRequest()
 kmip_error_status	KmipException.status()
 kmip_error_unread_answer	KmipException.unreadAnswer()
@@ -2195,6 +2197,9 @@ kmip_listener_options.pkcs12	ListenerOptions.pkcs12
 kmip_listener_options.server_names	ListenerOptions.serverNames
 kmip_listener_options.timeout_ms	ListenerOptions.timeout
 kmip_listener_port	Listener.port()
+kmip_load_problem	LoadProblem
+kmip_load_problem.line	LoadProblem.line()
+kmip_load_problem.message	LoadProblem.message()
 kmip_locate	Client.locate
 kmip_locate_request	LocateRequest
 kmip_locate_response	LocateResponse
@@ -2436,6 +2441,8 @@ kmip_send	Client.send
 kmip_send_operation	Client.sendOperation
 kmip_send_raw	Client.sendRaw
 kmip_send_with	Client.send
+kmip_sent	Sent
+kmip_sent.profile	Sent.profile()
 kmip_server_information	ServerInformation
 kmip_set_attribute	Client.setAttribute
 kmip_set_attribute_request	SetAttributeRequest
@@ -2462,6 +2469,7 @@ kmip_settings.tag_names	Settings.tagNames
 kmip_settings.text_reading	Settings.textReading
 kmip_settings.unreadable_attributes	Settings.unreadableAttributes
 kmip_settings.xml_namespace	Settings.xmlNamespace
+kmip_settings_naming	Settings.naming
 kmip_sign	Client.sign
 kmip_sign_request	SignRequest
 kmip_sign_response	SignResponse
@@ -2471,6 +2479,7 @@ kmip_signature_verify_response	SignatureVerifyResponse
 kmip_split_key	SplitKey
 kmip_status_name	Kmip.statusName
 kmip_symmetric_key	SymmetricKey
+kmip_tag_from_name	Kmip.tagFromName
 kmip_tag_in_version	Kmip.tagInVersion
 kmip_tag_name	Kmip.tagName
 kmip_ticket	Ticket
@@ -2504,6 +2513,8 @@ kmip_validate	Client.validate
 kmip_validate_request	ValidateRequest
 kmip_validate_response	ValidateResponse
 kmip_validation_information	ValidationInformation
+kmip_value_from_name	Kmip.valueFromName
+kmip_value_in_version	Kmip.valueInVersion
 kmip_value_name	Kmip.valueName
 kmip_vendor	Vendor
 kmip_vendor.patch	Vendor.patch()
@@ -2522,6 +2533,7 @@ kmip_vendor_entry.value	VendorEntry.value()
 kmip_vendor_entry.wire_name	VendorEntry.wireName()
 kmip_vendor_product	Kmip.vendorProduct
 kmip_vendor_tag	Kmip.vendorTag
+kmip_vendor_validate	Kmip.validateVendor
 kmip_vendor_value	Kmip.vendorValue
 kmip_x509_certificate_identifier	X509CertificateIdentifier
 kmip_x509_certificate_issuer	X509CertificateIssuer

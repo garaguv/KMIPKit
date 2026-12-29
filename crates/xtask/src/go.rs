@@ -953,6 +953,32 @@ fn go_structure(
          func (*{name}) {kind}Of() Operation {{\n\treturn {constant}\n}}\n"
     );
     getters(out, name, fields);
+    let (title, status) = if response {
+        ("Response", "StatusInvalidArgument")
+    } else {
+        ("Request", "StatusInvalidRequest")
+    };
+    let read = if response {
+        "responseFromItem(r, payload, version)".to_string()
+    } else {
+        format!(
+            "requestFromItem({constant}, payload, version, C.sizeof_kmip_{}_request, r.fromC)",
+            operation.snake
+        )
+    };
+    let _ = writeln!(
+        out,
+        "// ToItem is the payload of the {kind} as an item (*{title} Payload*), as the\n\
+         // version writes it. It fails with {status} if that version\n\
+         // cannot say it. From 1.6.0 on.\n\
+         func (r *{name}) ToItem(version Version) (*Item, error) {{\n\
+         \treturn {kind}ToItem({constant}, version, r.toC)\n}}\n\n\
+         // FromItem reads the {kind} from its payload, an item of the version. It fails\n\
+         // with StatusInvalidArgument if it is not the payload of that operation in that\n\
+         // version, and the {kind} is then as it was. From 1.6.0 on.\n\
+         func (r *{name}) FromItem(payload *Item, version Version) error {{\n\
+         \treturn {read}\n}}\n"
+    );
     // Written into C memory the arena of the call owns.
     let _ = writeln!(
         out,

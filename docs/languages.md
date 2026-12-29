@@ -126,6 +126,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | A function or a return code of PKCS#11 read by its name in JSON and XML (`C_Initialize`, `OK`), and written as its number | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Finding an item in another by its tag, at any depth | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The payload of any request or response as an item, and an item as a request or a response | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item whose text has a zero character, read and written again in TTLV and JSON | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same text as an identifier, in a link or in an option is refused, and nothing is sent [(26)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether two items are equal: the tag, the type and the value of each and of all that is inside [(27)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -142,6 +143,8 @@ language have a type as objects.
 | Tags, attributes and objects | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | The 414 tags and the 771 values of the 70 enumerations and masks of KMIP 2.0, 2.1 and 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A tag of KMIP, and a value of an enumeration or a bit of a mask, from its name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Whether a version of KMIP has a value of an enumeration or a bit of a mask | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A number KMIP does not define, sent and read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A value of an enumeration that the KMIP version in use does not have, sent as given: in one request, with the client and with the asynchronous pool, and in a batch | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Any attribute, of KMIP or of a vendor, by its tag | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -209,10 +212,13 @@ language have a type as objects.
 | Servers that differ | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | The settings of [server compatibility](configuration.md#server-compatibility), for a connection, a batch or one call | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| How a client writes and reads JSON and XML, for an item or a listener, from its settings | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The profiles of the servers known, one from a file or a text, and finding which fits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The tags, values, bits of masks and vendor attributes of a product, by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A vendor the library does not know, from its file | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | All that is wrong in the file of a vendor, in one error | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| All that is wrong in the file of a vendor, one by one, as values | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Checking the file of a vendor without loading it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The values of an enumeration of a vendor's own, by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item as text for a person, with what is of a vendor by its name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The list of them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -246,6 +252,7 @@ language have a type as objects.
 | An error of what the server gave (a key that does not sign, a signature that cannot be checked here), or of an envelope or a transfer after the server was asked, does not say that nothing was sent | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether a field of a structure is missing or not expected, as values | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The operation, the encoding, the settings and the profile of a request that the server refused, as values | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A cancelled call told from one that ran out of time [(12)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A hook that sees, fills or refuses each request [(14)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether OpenSSL's [FIPS module is in use](fips.md#asking-the-library), and which | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -362,11 +369,14 @@ These hold these rows; what the others say, each language tests in its own way.
 - The same with no limit given: `item_read_within_limits`.
 - A function or a return code of PKCS#11 read by its name: `item_of_pkcs11_by_its_name`.
 - A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`.
+- The payload of any request or response as an item, and an item as a request or a response: `payload_as_an_item`.
 - An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`.
 - The same text as an identifier: `request_with_a_zero_in_a_text`.
 - Whether two items are equal: `item_equal_to_another`.
 - Checking and showing a request without sending it: `secrets_are_not_shown`.
 - The same with a pool for threads, without a connection: `pool_checks_without_a_connection`.
+- A tag of KMIP, and a value of an enumeration or a bit of a mask, from its name: `names_of_the_standard`.
+- Whether a version of KMIP has a value of an enumeration or a bit of a mask: `names_of_the_standard`.
 - A number KMIP does not define: `item_written_and_read`.
 - A vendor attribute, by its name: `vendor_attribute_by_its_name`.
 - Any object or structure, as items: `item_text_that_is_no_text`.
@@ -387,9 +397,12 @@ These hold these rows; what the others say, each language tests in its own way.
 - The attempts of a retry, without a wait between them: `retry_without_a_wait`.
 - Cancelling a request that is under way: `async_pool_after_a_cancel`.
 - A transport of the program's own: `transport_that_throws`.
+- How a client writes and reads JSON and XML, for an item or a listener: `settings_as_a_naming`.
 - The profiles of the servers known, one from a file or a text: `profile_that_is_refused`.
 - A vendor the library does not know, from its file: `vendor_of_the_program`.
 - All that is wrong in the file of a vendor, in one error: `vendor_of_the_program`.
+- All that is wrong in the file of a vendor, one by one: `vendor_file_that_is_checked`.
+- Checking the file of a vendor without loading it: `vendor_file_that_is_checked`.
 - The values of an enumeration of a vendor's own, by name: `vendor_of_the_program`.
 - An item as text for a person: `item_shown_to_a_person`.
 - Measuring what a server needs: `probe_scenarios`.
@@ -404,6 +417,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - An error of what the server gave: `key_error_after_the_server_was_asked`.
 - Every detail as a field: `error_of_the_server`.
 - Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`.
+- The operation, the encoding, the settings and the profile of a request that the server refused: `refusal_says_how_it_was_sent`.
 - A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`.
 - A hook that sees, fills or refuses each request: `hook_refuses`, `later_request_refused`, `hook_that_throws`, `agility_later_request_refused`.
 - A log, and an event for each call and each wait: `trace_that_throws`.

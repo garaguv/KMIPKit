@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.OptionalInt;
 
 /**
  * What the library knows without a connection: the names the specification
@@ -169,6 +170,57 @@ public final class Kmip {
     }
 
     /**
+     * The number of a tag from its name, as a program reads it from a
+     * configuration: the one of the specification ({@code "Unique
+     * Identifier"}) or the one of JSON and XML ({@code "UniqueIdentifier"}),
+     * written as they are. From 1.6.0 on.
+     *
+     * @param name the name
+     * @return the tag, or 0 if the standard has none called so; for those of a
+     *     vendor, {@link #vendorTag}
+     */
+    public static int tagFromName(String name) {
+        try (Marshal marshal = new Marshal()) {
+            return Native.kmip_tag_from_name(marshal.cText(Objects.requireNonNull(name, "name"), "the name"));
+        }
+    }
+
+    /**
+     * The number of a value of the enumeration the tag holds, or of one bit of
+     * the mask it holds, from its name: the one of the specification ({@code
+     * "SHA-256"}, for {@code Tag.HASHING_ALGORITHM}) or the one of JSON and XML
+     * ({@code "SHA_256"}), written as they are. From 1.6.0 on.
+     *
+     * @param tag the tag that says which enumeration or mask
+     * @param name the name
+     * @return the value; empty if the tag holds neither or the standard has no
+     *     value called so; for those of a vendor, {@link #vendorValue}
+     */
+    public static OptionalInt valueFromName(int tag, String name) {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment value = marshal.allocate(JAVA_INT);
+            boolean found = Native.kmip_value_from_name(
+                tag, marshal.cText(Objects.requireNonNull(name, "name"), "the name"), value);
+            return found ? OptionalInt.of(value.get(JAVA_INT, 0)) : OptionalInt.empty();
+        }
+    }
+
+    /**
+     * Whether the specification of {@code version} defines that value of the
+     * enumeration the tag holds, or that bit of the mask it holds. From 1.6.0
+     * on.
+     *
+     * @param tag the tag that says which enumeration or mask
+     * @param value the value
+     * @param version the version
+     * @return whether it does; false for a value that the standard does not
+     *     define, which says nothing of one of a vendor
+     */
+    public static boolean valueInVersion(int tag, int value, KmipVersion version) {
+        return Native.kmip_value_in_version(tag, value, version.number());
+    }
+
+    /**
      * The bits of a mask by the names the specification gives them, joined
      * with {@code " | "} ({@code "Encrypt | Decrypt"}); a bit the standard
      * does not define is written as its number, and no bit at all as
@@ -254,6 +306,23 @@ public final class Kmip {
                 marshal.cText(Objects.requireNonNull(text, "text"), "text"), product, error), error);
             return Read.cText(product.get(ADDRESS, 0));
         }
+    }
+
+    /**
+     * Checks the text of a {@code vendor.yaml} without loading it, as the
+     * command {@code kmipkit vendor check} does. It is stricter than
+     * {@link #loadVendorText} in one thing: the file has to be in the format of
+     * now, and one of KMIPKit 1.5.0, without {@code format}, is refused. It is
+     * not compared with the table the library has of that product. From 1.6.0
+     * on.
+     *
+     * @param text the text
+     * @throws KmipException of kind {@link ErrorKind#INVALID_ARGUMENT}, whose
+     *     {@link KmipException#problems()} are all that is wrong
+     */
+    public static void validateVendor(String text) {
+        Objects.requireNonNull(text, "text");
+        Sending.validate((marshal, error) -> Native.kmip_vendor_validate(marshal.cText(text, "text"), error));
     }
 
     /**

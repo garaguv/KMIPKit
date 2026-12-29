@@ -889,6 +889,36 @@ def value_name(tag: int, value: int) -> str | None:
     return None if name is None else bytes(name).decode("utf-8")
 
 
+def tag_from_name(name: str) -> int | None:
+    """The tag with a name, as a program reads it from a configuration: the one
+    of the specification (`"Unique Identifier"`) or the one of JSON and XML
+    (`"UniqueIdentifier"`), written as they are. None if the standard has none
+    called so; for those of a vendor, `vendor_tag`. From 1.6.0 on."""
+    tag: int = _lib().kmip_tag_from_name(_text(name))
+    return tag or None
+
+
+def value_from_name(tag: int, name: str) -> int | None:
+    """The value of the enumeration the tag holds, or the bit of the mask it
+    holds, with a name: the one of the specification (`"SHA-256"`, for
+    `Tag.HASHING_ALGORITHM`) or the one of JSON and XML (`"SHA_256"`), written as
+    they are. None if the tag holds neither or the standard has no value called
+    so; for those of a vendor, `vendor_value`. From 1.6.0 on."""
+    value = c_uint32()
+    found = _lib().kmip_value_from_name(_tag(tag), _text(name), byref(value))
+    return value.value if found else None
+
+
+def value_in_version(tag: int, value: int, version: int) -> bool:
+    """Whether the specification of `version` defines that value of the
+    enumeration the tag holds, or that bit of the mask it holds. False for a
+    value that the standard does not define, which says nothing of one of a
+    vendor. From 1.6.0 on."""
+    given = number(value, c_uint32, "the value")
+    of = number(version, c_uint32, "the version")
+    return bool(_lib().kmip_value_in_version(_tag(tag), given, of))
+
+
 def mask_describe(tag: int, bits: int) -> str | None:
     """The bits of a mask by their names, joined with `" | "`; None if the tag
     does not hold a mask."""
@@ -1020,6 +1050,17 @@ def load_vendor_text(text: str) -> str:
     return _loaded_vendor("kmip_vendor_load_text", _text(text))
 
 
+def validate_vendor(text: str) -> None:
+    """Checks the text of a `vendor.yaml` without loading it, as the command
+    `kmipkit vendor check` does: `InvalidArgument`, whose `problems` are all that
+    is wrong, if it is refused. It is stricter than `load_vendor_text` in one
+    thing: the file has to be in the format of now, and one of KMIPKit 1.5.0,
+    without `format`, is refused. It is not compared with the table the library
+    has of that product. From 1.6.0 on."""
+    error = c_void_p()
+    check(_lib().kmip_vendor_validate(_text(text), byref(error)), error)
+
+
 def _loaded_vendor(function: str, given: bytes) -> str:
     product = c_void_p()
     error = c_void_p()
@@ -1149,8 +1190,12 @@ __all__ = [
     "load_vendor_text",
     "mask_describe",
     "status_name",
+    "tag_from_name",
     "tag_in_version",
     "tag_name",
+    "validate_vendor",
+    "value_from_name",
+    "value_in_version",
     "value_name",
     "vendor_product",
     "vendor_products",

@@ -192,6 +192,10 @@ pub(crate) struct ValueNames {
     pub(crate) name_of: fn(u32) -> Option<&'static str>,
     /// Its name as the specification writes it.
     pub(crate) spec_name_of: fn(u32) -> Option<&'static str>,
+    /// The value with the name of the specification.
+    pub(crate) spec_value_of: fn(&str) -> Option<u32>,
+    /// The versions that have a value.
+    pub(crate) versions_of: fn(u32) -> Option<VersionSet>,
     /// The value with a wire name.
     pub(crate) value_of: fn(&str) -> Option<u32>,
     /// The value whose wire name differs from this one only in underscores or
@@ -232,6 +236,8 @@ pub(crate) const fn enumeration_names<T: Enumeration>() -> TagValues {
     TagValues::Enumeration(ValueNames {
         name_of: |v| T::from_value(v).map(Enumeration::wire_name),
         spec_name_of: |v| T::from_value(v).map(Enumeration::name),
+        spec_value_of: |n| T::from_name(n).map(Enumeration::value),
+        versions_of: |v| T::from_value(v).map(Enumeration::versions),
         value_of: |n| {
             // A typo of the specification's table, which `spec/corrections.csv`
             // corrects: a server that follows the table writes it.
@@ -277,6 +283,42 @@ pub fn value_name(tag: Tag, value: u32) -> Option<&'static str> {
     }
 }
 
+/// The value of the enumeration a tag holds, or the bit of the mask it holds,
+/// with this name: the one of the specification (`"SHA-256"`) or the one of
+/// JSON and XML (`"SHA_256"`), written as they are. `None` if the tag holds
+/// neither or the standard has no value called so. From 1.6.0 on.
+///
+/// ```
+/// use kmipkit::spec::{Tag, value_from_name};
+///
+/// assert_eq!(value_from_name(Tag::ObjectType, "Symmetric Key"), Some(2));
+/// assert_eq!(value_from_name(Tag::ObjectType, "SymmetricKey"), Some(2));
+/// assert_eq!(value_from_name(Tag::ObjectType, "symmetric key"), None);
+/// ```
+pub fn value_from_name(tag: Tag, name: &str) -> Option<u32> {
+    let (TagValues::Enumeration(names) | TagValues::Mask(names)) = tag_values(tag)?;
+    (names.spec_value_of)(name).or_else(|| (names.value_of)(name))
+}
+
+/// Whether the specification of `version` has this value of the enumeration a
+/// tag holds, or this bit of the mask it holds. False if the standard does not
+/// define the value. From 1.6.0 on.
+///
+/// ```
+/// use kmipkit::Version;
+/// use kmipkit::spec::{Enumeration, ObjectType, Tag, value_in_version};
+///
+/// let user = ObjectType::User.value();
+/// assert!(value_in_version(Tag::ObjectType, user, Version::V3_0));
+/// assert!(!value_in_version(Tag::ObjectType, user, Version::V2_1));
+/// ```
+pub fn value_in_version(tag: Tag, value: u32, version: Version) -> bool {
+    let Some(TagValues::Enumeration(names) | TagValues::Mask(names)) = tag_values(tag) else {
+        return false;
+    };
+    (names.versions_of)(value).is_some_and(|versions| versions.contains(version))
+}
+
 /// Whether the value of a tag is an Integer made of the bits of a mask
 /// (*Cryptographic Usage Mask*, *Storage Status Mask*...).
 pub fn holds_mask(tag: Tag) -> bool {
@@ -290,6 +332,8 @@ pub(crate) const fn mask_names<T: Mask>() -> TagValues {
     TagValues::Mask(ValueNames {
         name_of: |v| T::FLAGS.iter().find(|f| f.value == v).map(|f| f.wire_name),
         spec_name_of: |v| T::FLAGS.iter().find(|f| f.value == v).map(|f| f.name),
+        spec_value_of: |n| T::FLAGS.iter().find(|f| f.name == n).map(|f| f.value),
+        versions_of: |v| T::FLAGS.iter().find(|f| f.value == v).map(|f| f.versions),
         value_of: |n| T::FLAGS.iter().find(|f| f.wire_name == n).map(|f| f.value),
         value_like: |n| alike(n, T::FLAGS.iter().map(|f| (f.wire_name, f.value))),
         // As the typed requests, which keep every bit.
@@ -351,6 +395,8 @@ pub(crate) mod tests {
             assert_eq!(T::from_value(e.value), Some(e.item));
             assert_eq!(T::from_name(e.name), Some(e.item));
             assert_eq!(T::from_wire_name(e.wire_name), Some(e.item));
+            // Nor does value_from_name.
+            assert!(T::from_wire_name(e.name).is_none_or(|item| item == e.item));
             // Lenient reading takes no name for two.
             let names = entries.iter().map(|e| (e.wire_name, e.value));
             assert_eq!(alike(e.wire_name, names), Some(e.value), "{}", e.name);
@@ -383,6 +429,8 @@ pub(crate) mod tests {
             );
             assert_eq!(f.item.bits(), f.value);
             assert!(!f.versions.is_empty());
+            let mut others = T::FLAGS.iter().filter(|other| other.value != f.value);
+            assert!(others.all(|other| other.wire_name != f.name && other.name != f.wire_name));
             let names = T::FLAGS.iter().map(|f| (f.wire_name, f.value));
             assert_eq!(alike(f.wire_name, names), Some(f.value), "{}", f.name);
             seen |= f.value;

@@ -58,6 +58,21 @@ public sealed class CertifyResponse : Response, IEquatable<CertifyResponse>
     public static unsafe CertifyResponse FromPoll(PollResponse polled, KmipVersion version) =>
         FromPoll(polled, Spec.Operation.Certify, version, (nuint)sizeof(NativeStruct), Read);
 
+    /// <summary>Reads this response from its payload, an item (<em>Response Payload</em>). From 1.6.0 on.</summary>
+    /// <param name="payload">The item.</param>
+    /// <param name="version">The version of KMIP it is written in.</param>
+    /// <exception cref="KmipException">It is not the payload of that operation in that version.</exception>
+    public static unsafe CertifyResponse FromItem(Item payload, KmipVersion version) =>
+        FromItem(payload, Spec.Operation.Certify, version, (nuint)sizeof(NativeStruct), Read);
+
+    /// <summary>
+    /// The payload of this response as an item (<em>Response Payload</em>), as <paramref name="version"/>
+    /// writes it, with its extensions: for a transport of the program that answers by itself. From 1.6.0 on.
+    /// </summary>
+    /// <exception cref="KmipException">That version cannot say it.</exception>
+    public unsafe Item ToItem(KmipVersion version) =>
+        ToItem(Spec.Operation.Certify, version, (nuint)sizeof(NativeStruct), Write);
+
     internal static unsafe CertifyResponse Read(nint pointer)
     {
         var native = *(NativeStruct*)pointer;

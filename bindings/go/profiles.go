@@ -493,6 +493,26 @@ func (s Settings) Or(fallback Settings) Settings {
 	}
 }
 
+// Naming is how a client with these settings writes and reads JSON and XML, the
+// standard for what they do not say: for an item (EncodeNaming) or a listener
+// (ListenerOptions.Naming) that should do as the client does. vendors are the
+// products whose names are understood (Naming.Vendors), which are not in the
+// settings. From 1.6.0 on.
+func (s Settings) Naming(vendors ...string) *Naming {
+	return &Naming{
+		Vendors:                 vendors,
+		VendorNames:             s.ExtensionNames == ExtensionNamesByName,
+		HexadecimalEnumerations: s.EnumerationNames == EnumerationNamesHexadecimal,
+		HexadecimalTags:         s.TagNames == TagNamesHexadecimal,
+		MaskNumbers:             s.MaskNames == MaskNamesNumber,
+		HexadecimalNumbers:      s.JSONNumbers == JSONNumbersHexadecimal,
+		HexadecimalDateTimes:    s.JSONDateTimes == JSONDateTimesHexadecimal,
+		StructureTypes:          s.StructureTypes == StructureTypesWritten,
+		XMLNamespace:            s.XMLNamespace == XMLNamespaceWritten,
+		StrictReading:           s.TextReading == TextReadingStrict,
+	}
+}
+
 // SetSettings sets the fields of the options that s says, over what they
 // said; what s does not say (0) stays.
 func (o *Options) SetSettings(s Settings) {

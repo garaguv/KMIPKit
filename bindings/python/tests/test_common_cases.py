@@ -54,21 +54,34 @@ from kmipkit.constants import (
     Cloud,
     CryptographicAlgorithm,
     Encoding,
+    EnumerationNames,
     EventKind,
+    ExtensionNames,
+    JsonDateTimes,
+    JsonNumbers,
     KeyFormatType,
     LinkType,
+    MaskNames,
     ObjectType,
     Operation,
     QueryFunction,
     RevocationReasonCode,
     SecretDataType,
+    StructureTypes,
     Tag,
+    TagNames,
     TapeFormat,
+    TextReading,
     Version,
+    XmlNamespace,
 )
 from kmipkit.operations import (
+    CreateRequest,
     DestroyRequest,
+    EncryptRequest,
+    EncryptResponse,
     GetRequest,
+    GetResponse,
     QueryRequest,
     RegisterRequest,
 )
@@ -207,6 +220,45 @@ def test_common_item_text_that_is_no_text() -> None:
     assert not sent
 
 
+def test_common_payload_as_an_item() -> None:
+    classes: dict[str, Any] = {
+        "get-request": GetRequest,
+        "encrypt-request": EncryptRequest,
+        "get-response": GetResponse,
+        "encrypt-response": EncryptResponse,
+    }
+    version = Version.V2_1
+    for name, data in rows("payload_as_an_item"):
+        item = Item.decode(unhex(data))
+        read = classes[name].from_item(item, version)
+        assert read.unique_identifier == "a-key"
+        assert read.to_item(version).encode() == unhex(data)
+    first = Item.decode(unhex(rows("payload_as_an_item")[0][1]))
+    for other in (CreateRequest, GetResponse):
+        with pytest.raises(InvalidArgument):
+            other.from_item(first, version)
+    with pytest.raises(InvalidRequest) as refused:
+        GetRequest(unique_identifier=Id.name("a name")).to_item(version)
+    assert refused.value.is_not_in_version
+
+
+def test_common_names_of_the_standard() -> None:
+    versions = {"2.0": Version.V2_0, "2.1": Version.V2_1, "3.0": Version.V3_0}
+    for of, name, number, *has in rows("names_of_the_standard"):
+        written = unhex(name).decode()
+        expected = None if number == "-" else int(number, 16)
+        if of == "tag":
+            assert kmipkit.tag_from_name(written) == expected
+            continue
+        tag = int(of, 16)
+        assert kmipkit.value_from_name(tag, written) == expected
+        for shown, version in versions.items():
+            if expected is not None:
+                there = shown in has[0].split(",")
+                assert kmipkit.value_in_version(tag, expected, version) == there
+            assert not kmipkit.value_in_version(tag, 0x7777, version)
+
+
 def test_common_structure_missing_or_unexpected() -> None:
     for data, tag, what in rows("structure_missing_or_unexpected"):
         with pytest.raises(KmipError) as refused:
@@ -327,6 +379,51 @@ def test_common_vendor_of_the_program() -> None:
     with pytest.raises(InvalidArgument) as refused:
         kmipkit.load_vendor_text(wrong)
     assert "420001" in str(refused.value) and "00000002" in str(refused.value)
+
+
+def test_common_vendor_file_that_is_checked() -> None:
+    text = (LIST.parents[2] / "vendors" / "example.yaml").read_text("utf-8")
+    text = text.replace("product: Acme KMS", "product: Acme KMS that is checked")
+    known = kmipkit.vendor_products()
+    kmipkit.validate_vendor(text)
+    assert kmipkit.vendor_products() == known
+    wrong = text.replace('"54A001"', '"420001"').replace("8000A002", "00000002")
+    expected = rows("vendor_file_that_is_checked")
+    for check in (kmipkit.validate_vendor, kmipkit.load_vendor_text):
+        with pytest.raises(InvalidArgument) as refused:
+            check(wrong)
+        problems = refused.value.problems
+        assert [each.key for each in problems] == [key for key, _ in expected]
+        assert all(word in each.message for each, (_, word) in zip(problems, expected, strict=True))
+        assert 0 < problems[0].line < problems[1].line
+        assert all(each.column > 0 for each in problems)
+    with pytest.raises(InvalidArgument) as other:
+        Item.decode(b"", Encoding.JSON)
+    assert other.value.problems == ()
+
+
+def test_common_settings_as_a_naming() -> None:
+    settings = kmipkit.Settings(
+        tag_names=TagNames.HEXADECIMAL,
+        enumeration_names=EnumerationNames.HEXADECIMAL,
+        mask_names=MaskNames.NUMBER,
+        extension_names=ExtensionNames.BY_NAME,
+        json_numbers=JsonNumbers.HEXADECIMAL,
+        json_date_times=JsonDateTimes.HEXADECIMAL,
+        structure_types=StructureTypes.WRITTEN,
+        xml_namespace=XmlNamespace.WRITTEN,
+        text_reading=TextReading.STRICT,
+    )
+    names, plain = settings.naming(["Cosmian KMS"]), kmipkit.Settings().naming()
+    for data, json, xml in rows("settings_as_a_naming"):
+        item = Item.decode(unhex(data))
+        assert item.encode(Encoding.JSON, names) == unhex(json)
+        assert item.encode(Encoding.XML, names) == unhex(xml)
+        assert item.encode(Encoding.JSON, plain) == item.encode(Encoding.JSON)
+    username = b'{"tag":"username","type":"TextString","value":"x"}'
+    with pytest.raises(InvalidArgument):
+        Item.decode(username, Encoding.JSON, names)
+    assert Item.decode(username, Encoding.JSON, plain).value == "x"
 
 
 def test_common_profile_that_is_refused() -> None:
@@ -550,6 +647,27 @@ def test_common_tls_details_of_one_connection() -> None:
     asked = iter(of)
     with Client.over(Renewed(), Version.V2_1) as client:
         assert [client.tls_details, client.tls_details] == of
+
+
+def test_common_refusal_says_how_it_was_sent() -> None:
+    class RefusesInJson(Canned):
+        encoding = Encoding.JSON
+
+    answer = unhex(rows("refusal_says_how_it_was_sent")[0][0])
+    with (
+        Client.over(RefusesInJson(answer), Version.V2_1) as client,
+        pytest.raises(KmipServerError) as refused,
+    ):
+        client.get("nothing", call=Call(mask_names=MaskNames.NUMBER))
+    assert refused.value.sent == kmipkit.Sent(
+        operation=Operation.GET,
+        encoding=Encoding.JSON,
+        settings=kmipkit.Settings(mask_names=MaskNames.NUMBER),
+        profile=None,
+    )
+    with pytest.raises(ConnectionFailure) as nobody_there:
+        Client(Options(host="127.0.0.1", port=1))
+    assert nobody_there.value.sent is None
 
 
 def test_common_error_with_a_long_identifier() -> None:

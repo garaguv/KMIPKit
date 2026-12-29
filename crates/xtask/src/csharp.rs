@@ -1386,6 +1386,7 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
         let _ = writeln!(out, "            {prop} = {expr},");
     }
     out.push_str("        };\n    }\n\n");
+    from_item(&mut out, &class, "request", "FromNative", &op_const);
 
     let _ = writeln!(
         out,
@@ -1404,6 +1405,20 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
             .collect::<String>()
     );
     Ok(out)
+}
+
+/// The `FromItem` of a request or of a response, which reads its payload.
+fn from_item(out: &mut String, class: &str, what: &str, read: &str, operation: &str) {
+    let title = upper_camel(what);
+    let _ = writeln!(
+        out,
+        "    /// <summary>Reads this {what} from its payload, an item (<em>{title} Payload</em>). From 1.6.0 on.</summary>\n\
+         \x20   /// <param name=\"payload\">The item.</param>\n\
+         \x20   /// <param name=\"version\">The version of KMIP it is written in.</param>\n\
+         \x20   /// <exception cref=\"KmipException\">It is not the payload of that operation in that version.</exception>\n\
+         \x20   public static unsafe {class} FromItem(Item payload, KmipVersion version) =>\n\
+         \x20       FromItem(payload, Spec.Operation.{operation}, version, (nuint)sizeof(NativeStruct), {read});\n",
+    );
 }
 
 fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, String> {
@@ -1509,6 +1524,19 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
             of = upper_camel(&operation.snake),
         );
     }
+
+    let op_const = operation.spec_constant()?;
+    from_item(&mut out, &class, "response", "Read", &op_const);
+    let _ = writeln!(
+        out,
+        "    /// <summary>\n\
+         \x20   /// The payload of this response as an item (<em>Response Payload</em>), as <paramref name=\"version\"/>\n\
+         \x20   /// writes it, with its extensions: for a transport of the program that answers by itself. From 1.6.0 on.\n\
+         \x20   /// </summary>\n\
+         \x20   /// <exception cref=\"KmipException\">That version cannot say it.</exception>\n\
+         \x20   public unsafe Item ToItem(KmipVersion version) =>\n\
+         \x20       ToItem(Spec.Operation.{op_const}, version, (nuint)sizeof(NativeStruct), Write);\n",
+    );
 
     // Read from native struct.
     let _ = writeln!(
@@ -2561,6 +2589,13 @@ fn c_names(
     }
     // Not `AsyncPool.CancelAsync()`, the operation.
     names.insert("kmip_async_pool_cancel".into(), "CancellationToken".into());
+    for (c, csharp) in [
+        ("kmip_settings_naming", "Settings.ToNaming()"),
+        ("kmip_error_problem_at", "KmipException.Problems"),
+        ("kmip_vendor_validate", "Kmip.ValidateVendor()"),
+    ] {
+        names.insert(c.into(), csharp.into());
+    }
     // Not `AsyncPool.Get()`, the operation.
     names.insert("kmip_async_pool_get".into(), "AsyncPool.GetAsync()".into());
 

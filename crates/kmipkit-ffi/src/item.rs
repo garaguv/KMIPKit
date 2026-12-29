@@ -857,6 +857,25 @@ pub struct kmip_naming {
     pub strict_reading: bool,
 }
 
+impl kmip_naming {
+    /// These products with the forms of `names`.
+    pub(crate) fn with(self, names: &Naming) -> kmip_naming {
+        kmip_naming {
+            size: self.size,
+            vendors: self.vendors,
+            vendor_names: names.vendor_names,
+            hexadecimal_enumerations: names.hexadecimal_enumerations,
+            hexadecimal_tags: names.hexadecimal_tags,
+            mask_numbers: names.mask_numbers,
+            hexadecimal_numbers: names.hexadecimal_numbers,
+            hexadecimal_date_times: names.hexadecimal_date_times,
+            structure_types: names.structure_types,
+            xml_namespace: names.xml_namespace,
+            strict_reading: names.strict_reading,
+        }
+    }
+}
+
 /// # Safety
 /// `naming` is null or points to a `kmip_naming` the caller initialised.
 pub(crate) unsafe fn naming(naming: *const kmip_naming) -> Result<Naming, Failure> {
@@ -1153,6 +1172,68 @@ pub unsafe extern "C" fn kmip_tag_in_version(tag: u32, version: u32) -> bool {
     guard_value(false, || {
         match (Tag::from_value(tag), crate::client::version(version)) {
             (Some(tag), Ok(version)) => tag.is_defined_in(version),
+            _ => false,
+        }
+    })
+}
+
+/// The number of a tag from its name, as a program reads it from a
+/// configuration: the one of the specification (`"Unique Identifier"`) or the
+/// one of JSON and XML (`"UniqueIdentifier"`), written as they are. 0 if the
+/// standard has none called so; for those of a vendor, `kmip_vendor_tag`.
+/// From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_tag_from_name(name: *const c_char) -> u32 {
+    guard_value(0, || {
+        // SAFETY: null or C text (kmipkit.h).
+        let Ok(Some(name)) = (unsafe { memory::text(name) }) else {
+            return 0;
+        };
+        let tag = Tag::from_name(&name).or_else(|| Tag::from_wire_name(&name));
+        tag.map_or(0, |tag| tag.value())
+    })
+}
+
+/// The number of a value of the enumeration the tag `tag` holds, or of one bit
+/// of the mask it holds, from its name: the one of the specification
+/// (`"SHA-256"`, for `KMIP_TAG_HASHING_ALGORITHM`) or the one of JSON and XML
+/// (`"SHA_256"`), written as they are. `value` receives it. False, and nothing
+/// is written, if the tag holds neither or the standard has no value called so;
+/// for those of a vendor, `kmip_vendor_value`. 0 is a value: that of `Success`.
+/// From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_value_from_name(
+    tag: u32,
+    name: *const c_char,
+    value: *mut u32,
+) -> bool {
+    guard_value(false, || {
+        // SAFETY: null or C text (kmipkit.h).
+        let (Some(tag), Ok(Some(name))) = (Tag::from_value(tag), unsafe { memory::text(name) })
+        else {
+            return false;
+        };
+        let Some(found) = kmipkit::spec::value_from_name(tag, &name) else {
+            return false;
+        };
+        if value.is_null() {
+            return false;
+        }
+        // SAFETY: the caller gave a place for a number.
+        unsafe { value.write(found) };
+        true
+    })
+}
+
+/// Whether the specification of `version` (`KMIP_VERSION_*`) defines that value
+/// of the enumeration the tag holds, or that bit of the mask it holds: what the
+/// library checks of a request before it sends it. False if the standard does
+/// not define the value, which says nothing of one of a vendor. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_value_in_version(tag: u32, value: u32, version: u32) -> bool {
+    guard_value(false, || {
+        match (Tag::from_value(tag), crate::client::version(version)) {
+            (Some(tag), Ok(version)) => kmipkit::spec::value_in_version(tag, value, version),
             _ => false,
         }
     })

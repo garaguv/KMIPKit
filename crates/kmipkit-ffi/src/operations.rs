@@ -4,7 +4,7 @@
 use std::ffi::{c_char, c_void};
 
 use kmipkit::client::{CallOptions, Pool, Settings};
-use kmipkit::protocol::operations::{Operation, Raw, RawMessages, Response};
+use kmipkit::protocol::operations::{Operation, Payload as _, Raw, RawMessages, Response};
 use kmipkit::spec::{AsynchronousIndicator, Enumeration, Tag};
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version};
@@ -543,6 +543,188 @@ pub unsafe extern "C" fn kmip_from_poll(
     })
 }
 
+/// Between the structure of a request or of a response and the item of its
+/// payload.
+enum Through {
+    WriteRequest(*const c_void, *mut *mut kmip_item),
+    WriteResponse(*const c_void, *mut *mut kmip_item),
+    ReadRequest(*const kmip_item, *mut c_void, *mut *mut kmip_owner),
+    ReadResponse(*const kmip_item, *mut c_void),
+}
+
+/// The fields of the payload `item`, whose tag has to be `tag`.
+fn payload_fields<'a>(item: *const kmip_item, tag: Tag) -> Result<&'a [Ttlv], Failure> {
+    match &item::given(item)?.map(|item| (item.tag, &item.value)) {
+        Some((found, Value::Structure(fields))) if *found == tag => Ok(fields),
+        _ => Err(Failure::argument(format!(
+            "the item is not a {} structure",
+            tag.name()
+        ))),
+    }
+}
+
+impl Visitor for (Through, Version) {
+    type Output = Result<(), Failure>;
+
+    fn visit<Rq, Rs>(self) -> Self::Output
+    where
+        Rq: Structure,
+        Rs: Structure,
+        Rq::Rust: Operation<Response = Rs::Rust>,
+        Rs::Rust: Response,
+    {
+        let (payload, version) = self;
+        let context = Context { version };
+        match payload {
+            Through::WriteRequest(structure, item) => {
+                crate::client::place_for(item)?;
+                // SAFETY: the structure is the one of the operation (kmipkit.h).
+                let rust = unsafe { request::<Rq>(structure, context) }?;
+                let made = Ttlv::structure(Tag::RequestPayload, rust.encode(version)?);
+                crate::client::hand_over(item, made)
+            }
+            Through::WriteResponse(structure, item) => {
+                crate::client::place_for(item)?;
+                // SAFETY: as above; every response starts with its size too.
+                let rust = unsafe { memory::sized(structure.cast::<Rs>()) }?.read(context)?;
+                let fields = rust.encode(version);
+                let fields = fields.map_err(|why| Failure::detailed(&why))?;
+                crate::client::hand_over(item, Ttlv::structure(Tag::ResponsePayload, fields))
+            }
+            Through::ReadRequest(item, structure, owner) => {
+                crate::client::place_for(owner)?;
+                let fields = payload_fields(item, Tag::RequestPayload)?;
+                let rust = Rq::Rust::decode(fields, version);
+                let rust = rust.map_err(|why| Failure::detailed(&why))?;
+                let mut kept = kmip_owner::default();
+                let mut filled = Rq::empty();
+                filled.write(&rust, &mut kept, context)?;
+                // SAFETY: the structure is the one of the operation, and
+                // starts with its size (kmipkit.h).
+                unsafe { memory::write_sized(structure.cast::<Rq>(), &filled) }?;
+                crate::client::hand_over(owner, kept)
+            }
+            Through::ReadResponse(item, structure) => {
+                // SAFETY: as above.
+                unsafe { check_response(structure) }?;
+                let fields = payload_fields(item, Tag::ResponsePayload)?;
+                let rust = Rs::Rust::decode(fields, version);
+                let rust = rust.map_err(|why| Failure::detailed(&why))?;
+                // SAFETY: as above.
+                unsafe { give::<Rs>(structure, &rust, context) }
+            }
+        }
+    }
+}
+
+/// The *Request Payload* item of a request, as `version` (`KMIP_VERSION_*`)
+/// writes it: what goes in the *Batch Item* of a message the program writes
+/// itself (`kmip_exchange_message`). `request` is the request structure of
+/// `operation` (`KMIP_OPERATION_*`), only read; `payload` receives the item,
+/// for the caller to free with `kmip_item_free`. Nothing is sent. A request
+/// that `version` cannot say is a `KMIP_STATUS_INVALID_REQUEST`, as when it
+/// is sent. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_request_to_item(
+    operation: u32,
+    request: *const c_void,
+    version: u32,
+    payload: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let version = crate::client::version(version)?;
+        dispatch(
+            operation,
+            (Through::WriteRequest(request, payload), version),
+        )?
+    })
+}
+
+/// Fills a request structure with what a *Request Payload* item says: that of
+/// a request hook, or of a message a transport of the program carries.
+/// `request` is the request structure of `operation` (`KMIP_OPERATION_*`),
+/// started from its `_INIT` macro. What its fields point to belongs to
+/// `owner`, which the caller frees with `kmip_owner_free`, whatever becomes of
+/// the item. An item that is not the payload of that operation in `version`
+/// is a `KMIP_STATUS_INVALID_ARGUMENT` that names the field, and nothing is
+/// written. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_request_from_item(
+    operation: u32,
+    payload: *const kmip_item,
+    version: u32,
+    request: *mut c_void,
+    owner: *mut *mut kmip_owner,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let version = crate::client::version(version)?;
+        let from = Through::ReadRequest(payload, request, owner);
+        dispatch(operation, (from, version))?
+    })
+}
+
+/// Frees what `kmip_request_from_item` gave a request, and erases its
+/// secrets. Null is accepted. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_owner_free(owner: *mut kmip_owner) {
+    guard_void(|| {
+        if !owner.is_null() {
+            // SAFETY: an owner this library gave, freed once (kmipkit.h).
+            drop(unsafe { Box::from_raw(owner) });
+        }
+    })
+}
+
+/// The *Response Payload* item of a response, as `version` (`KMIP_VERSION_*`)
+/// writes it: for a transport of the program that answers by itself.
+/// `response` is the response structure of `operation` (`KMIP_OPERATION_*`),
+/// only read, whose `extensions` go after its fields; the message it came in,
+/// its `unread_attributes` and its `message_extensions` are not of the
+/// payload. `payload` receives the item, for the caller to free with
+/// `kmip_item_free`. A response that `version` cannot say is a
+/// `KMIP_STATUS_INVALID_ARGUMENT`. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_response_to_item(
+    operation: u32,
+    response: *const c_void,
+    version: u32,
+    payload: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let version = crate::client::version(version)?;
+        dispatch(
+            operation,
+            (Through::WriteResponse(response, payload), version),
+        )?
+    })
+}
+
+/// Fills a response structure with what a *Response Payload* item says: that
+/// of an answer of `kmip_exchange_message` or `kmip_send_raw`. `response` is
+/// the response structure of `operation` (`KMIP_OPERATION_*`), started from
+/// its `_INIT` macro and freed with `kmip_response_free`. An item that is not
+/// the payload of that operation in `version` is a
+/// `KMIP_STATUS_INVALID_ARGUMENT` that names the field. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_response_from_item(
+    operation: u32,
+    payload: *const kmip_item,
+    version: u32,
+    response: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let version = crate::client::version(version)?;
+        dispatch(
+            operation,
+            (Through::ReadResponse(payload, response), version),
+        )?
+    })
+}
+
 /// The fields of a payload of the program: those of a *Request Payload* item,
 /// none if it is null.
 pub(crate) fn given_payload(payload: *const kmip_item) -> Result<Vec<Ttlv>, Failure> {
@@ -958,7 +1140,7 @@ mod tests {
     use kmipkit::{Error, Version};
 
     use kmipkit::protocol::as_received;
-    use kmipkit::protocol::message::ResponseMessage;
+    use kmipkit::protocol::message::{RequestMessage, ResponseMessage};
     use kmipkit::protocol::operations::PollResponse;
 
     use super::*;
@@ -1151,6 +1333,108 @@ mod tests {
         }
         assert!(failures.is_empty(), "{}", failures.join("\n"));
         assert!(compared.iter().all(|count| *count > 100), "{compared:?}");
+    }
+
+    /// Takes the payload of a request or of a response to its structure and
+    /// back, as a program of C does. What the operation refuses is not
+    /// compared, and what it writes in another order is compared as it writes it.
+    struct ThroughAStructure<'a> {
+        fields: &'a [Ttlv],
+        version: Version,
+        request: bool,
+    }
+
+    impl Visitor for ThroughAStructure<'_> {
+        type Output = Option<bool>;
+
+        fn visit<Rq, Rs>(self) -> Self::Output
+        where
+            Rq: Structure,
+            Rs: Structure,
+            Rq::Rust: Operation<Response = Rs::Rust>,
+            Rs::Rust: Response,
+        {
+            let ThroughAStructure {
+                fields,
+                version,
+                request,
+            } = self;
+            let (tag, written) = if request {
+                let rust = Rq::Rust::decode(fields, version).ok()?;
+                (Tag::RequestPayload, rust.encode(version).ok()?)
+            } else {
+                let rust = Rs::Rust::decode(fields, version).ok()?;
+                (Tag::ResponsePayload, rust.encode(version).ok()?)
+            };
+            let item = Ttlv::structure(tag, fields.to_vec());
+            let mut back: *mut kmip_item = std::ptr::null_mut();
+            let visit = |payload| {
+                <(Through, Version) as Visitor>::visit::<Rq, Rs>((payload, version)).unwrap();
+            };
+            if request {
+                let (mut structure, mut owner) = (Rq::empty(), std::ptr::null_mut());
+                let place = std::ptr::from_mut(&mut structure);
+                // SAFETY: every request starts with its size.
+                unsafe { place.cast::<usize>().write(size_of::<Rq>()) };
+                visit(Through::ReadRequest(&item, place.cast(), &mut owner));
+                visit(Through::WriteRequest(place.cast(), &mut back));
+                // SAFETY: the owner just given.
+                unsafe { kmip_owner_free(owner) };
+            } else {
+                let mut structure = Rs::empty();
+                let place = std::ptr::from_mut(&mut structure);
+                // SAFETY: every response starts with its size.
+                unsafe { place.cast::<usize>().write(size_of::<Rs>()) };
+                visit(Through::ReadResponse(&item, place.cast()));
+                visit(Through::WriteResponse(place.cast(), &mut back));
+                // SAFETY: the response just filled.
+                unsafe { kmip_response_free(place.cast()) };
+            }
+            // SAFETY: the item just made.
+            Some(*unsafe { Box::from_raw(back) } == Ttlv::structure(tag, written))
+        }
+    }
+
+    /// Every request and every response of the OASIS test cases.
+    #[test]
+    fn a_payload_is_the_same_through_the_structure_of_its_operation() {
+        let mut compared = [0; 2];
+        let mut failures = Vec::new();
+        common::for_each_message(|name, message| {
+            let Ok(tree) = kmipkit::codec::xml::decode(message) else {
+                return;
+            };
+            let mut found = Vec::new();
+            if let Ok(asked) = RequestMessage::decode(&tree) {
+                let version = asked.header.version;
+                for item in asked.batch_items {
+                    found.push((Some(item.operation), Some(item.payload), version, true));
+                }
+            } else if let Ok(answered) = ResponseMessage::decode(&tree) {
+                let version = answered.header.version;
+                for item in answered.batch_items {
+                    found.push((item.operation, item.payload, version, false));
+                }
+            }
+            for (operation, fields, version, request) in found {
+                let operation = operation.and_then(|operation| operation.known());
+                let (Some(operation), Some(fields)) = (operation, fields) else {
+                    continue;
+                };
+                let through = ThroughAStructure {
+                    fields: &fields,
+                    version,
+                    request,
+                };
+                match dispatch(operation.value(), through).unwrap() {
+                    Some(true) => compared[usize::from(request)] += 1,
+                    Some(false) => failures.push(format!("{name}, {operation:?}, {version}")),
+                    None => {}
+                }
+            }
+        });
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+        assert!(compared.iter().all(|count| *count > 500), "{compared:?}");
     }
 
     #[test]

@@ -50,6 +50,16 @@ internal unsafe struct KmipBuffer
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipLoadProblem
+{
+    public nuint Size;
+    public nuint Line;
+    public nuint Column;
+    public nint Key;
+    public nint Message;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct KmipErrorValues
 {
     public nuint Size;
@@ -348,6 +358,16 @@ internal unsafe struct KmipProfileEntry
     public nint Reason;
     public nint Standard;
     public nint Tested;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipSent
+{
+    public nuint Size;
+    public uint Operation;
+    public uint Encoding;
+    public nint Settings;
+    public nint Profile;
 }
 
 [StructLayout(LayoutKind.Sequential)]

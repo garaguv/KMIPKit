@@ -441,6 +441,36 @@ public sealed class Settings
         return merged;
     }
 
+    /// <summary>
+    /// How a client with these settings writes and reads JSON and XML, the standard for what they do not say: for an
+    /// item (<see cref="Item.Encode(Encoding, Naming)"/>) or a listener (<see cref="ListenerOptions.Naming"/>) that
+    /// should do as the client does. From 1.6.0 on.
+    /// </summary>
+    /// <param name="products">
+    /// The products whose names are understood, which are not in the settings (<see cref="Naming.WithVendor"/>).
+    /// </param>
+    public Naming ToNaming(params string[] products)
+    {
+        ArgumentNullException.ThrowIfNull(products);
+        var naming = new Naming
+        {
+            VendorNames = ExtensionNames == KmipKit.ExtensionNames.ByName,
+            HexadecimalEnumerations = EnumerationNames == KmipKit.EnumerationNames.Hexadecimal,
+            HexadecimalTags = TagNames == KmipKit.TagNames.Hexadecimal,
+            MaskNumbers = MaskNames == KmipKit.MaskNames.Number,
+            HexadecimalNumbers = JsonNumbers == KmipKit.JsonNumbers.Hexadecimal,
+            HexadecimalDateTimes = JsonDateTimes == KmipKit.JsonDateTimes.Hexadecimal,
+            StructureTypes = StructureTypes == KmipKit.StructureTypes.Written,
+            XmlNamespace = XmlNamespace == KmipKit.XmlNamespace.Written,
+            StrictReading = TextReading == KmipKit.TextReading.Strict,
+        };
+        foreach (string product in products)
+        {
+            naming.WithVendor(product);
+        }
+        return naming;
+    }
+
     internal static Settings FromNative(KmipSettings s)
     {
         var r = new Settings
@@ -633,6 +663,47 @@ public abstract class Request
     public abstract uint Operation { get; }
 
     internal abstract nint Write(MarshalArena arena);
+
+    /// <summary>
+    /// The payload of this request as an item (<em>Request Payload</em>), as <paramref name="version"/> writes it: what
+    /// goes in the <em>Batch Item</em> of a message the program writes itself (<see cref="Client.Exchange"/>).
+    /// Nothing is sent. The <c>FromItem</c> of each request reads one. From 1.6.0 on.
+    /// </summary>
+    /// <exception cref="KmipException">
+    /// Of kind <see cref="ErrorKind.InvalidRequest"/>: that version cannot say the request.
+    /// </exception>
+    public unsafe Item ToItem(KmipVersion version)
+    {
+        using var arena = new MarshalArena();
+        nint made = arena.AllocPointer();
+        nint error = arena.AllocPointer();
+        KmipException.Check(
+            Native.kmip_request_to_item(Operation, Write(arena), (uint)version, made, error), error);
+        return Item.TakeNative(*(nint*)made, $"invalid {GetType().Name}");
+    }
+
+    /// <summary>Reads the payload of a request of <paramref name="operation"/>.</summary>
+    private protected static unsafe T FromItem<T>(
+        Item payload, uint operation, KmipVersion version, nuint size, Func<nint, T> read)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        using var arena = new MarshalArena();
+        nint request = arena.Alloc(size);
+        *(nuint*)request = size;
+        nint owner = arena.AllocPointer();
+        nint error = arena.AllocPointer();
+        KmipException.Check(
+            Native.kmip_request_from_item(operation, arena.WriteItem(payload), (uint)version, request, owner, error),
+            error);
+        try
+        {
+            return read(request);
+        }
+        finally
+        {
+            Native.kmip_owner_free(*(nint*)owner);
+        }
+    }
 }
 
 /// <summary>Base type of a KMIP operation request expecting <typeparamref name="TResponse"/>.</summary>
@@ -680,6 +751,44 @@ public abstract class Response
         {
             Native.kmip_response_free(response);
         }
+    }
+
+    /// <summary>Reads the payload of a response of <paramref name="operation"/>.</summary>
+    private protected static unsafe T FromItem<T>(
+        Item payload, uint operation, KmipVersion version, nuint size, Func<nint, T> read)
+        where T : Response
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        using var arena = new MarshalArena();
+        nint response = arena.Alloc(size);
+        *(nuint*)response = size;
+        nint error = arena.AllocPointer();
+        KmipException.Check(
+            Native.kmip_response_from_item(operation, arena.WriteItem(payload), (uint)version, response, error),
+            error);
+        try
+        {
+            return read(response);
+        }
+        finally
+        {
+            Native.kmip_response_free(response);
+        }
+    }
+
+    /// <summary>The payload of a response of <paramref name="operation"/>, which <paramref name="write"/> writes.</summary>
+    private protected static unsafe Item ToItem(
+        uint operation, KmipVersion version, nuint size, Action<MarshalArena, nint> write)
+    {
+        using var arena = new MarshalArena();
+        nint response = arena.Alloc(size);
+        *(nuint*)response = size;
+        write(arena, response);
+        nint made = arena.AllocPointer();
+        nint error = arena.AllocPointer();
+        KmipException.Check(
+            Native.kmip_response_to_item(operation, response, (uint)version, made, error), error);
+        return Item.TakeNative(*(nint*)made, "invalid response");
     }
 
     protected Response(

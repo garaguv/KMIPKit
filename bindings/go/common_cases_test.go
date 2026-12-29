@@ -306,6 +306,70 @@ func TestCommonItemTextThatIsNoText(t *testing.T) {
 	expect(t, err != nil && transport.exchanges == 0, "an identifier")
 }
 
+func TestCommonPayloadAsAnItem(t *testing.T) {
+	type payload interface {
+		ToItem(version kmipkit.Version) (*kmipkit.Item, error)
+		FromItem(payload *kmipkit.Item, version kmipkit.Version) error
+	}
+	version := kmipkit.Version21
+	for _, row := range commonRows(t, "payload_as_an_item") {
+		item := must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(row[1])))
+		var read payload
+		var id func() string
+		switch row[0] {
+		case "get-request":
+			get := &kmipkit.GetRequest{}
+			read, id = get, func() string { return get.UniqueIdentifier.Text }
+			for _, other := range []payload{&kmipkit.CreateRequest{}, &kmipkit.GetResponse{}} {
+				err := other.FromItem(item, version)
+				expect(t, kindOf(err) == kmipkit.StatusInvalidArgument, fmt.Sprint(err))
+			}
+		case "encrypt-request":
+			encrypt := &kmipkit.EncryptRequest{}
+			read, id = encrypt, func() string { return encrypt.UniqueIdentifier.Text }
+		case "get-response":
+			get := &kmipkit.GetResponse{}
+			read, id = get, func() string { return get.UniqueIdentifier.Text }
+		default:
+			encrypt := &kmipkit.EncryptResponse{}
+			read, id = encrypt, func() string { return encrypt.UniqueIdentifier.Text }
+		}
+		if err := read.FromItem(item, version); err != nil {
+			t.Fatal(err)
+		}
+		expect(t, id() == "a-key", id())
+		made := must(kmipkit.Encode(must(read.ToItem(version)), kmipkit.EncodingTTLV))
+		expect(t, bytes.Equal(made, commonHex(row[1])), hex.EncodeToString(made))
+	}
+	_, err := (&kmipkit.GetRequest{UniqueIdentifier: kmipkit.NameID("a name")}).ToItem(version)
+	var refused *kmipkit.Error
+	expect(t, errors.As(err, &refused) && refused.Kind == kmipkit.StatusInvalidRequest && refused.NotInVersion, fmt.Sprint(err))
+}
+
+func TestCommonNamesOfTheStandard(t *testing.T) {
+	versions := map[string]kmipkit.Version{"2.0": kmipkit.Version20, "2.1": kmipkit.Version21, "3.0": kmipkit.Version30}
+	for _, row := range commonRows(t, "names_of_the_standard") {
+		name := string(commonHex(row[1]))
+		expected, err := strconv.ParseUint(row[2], 16, 32)
+		known := err == nil
+		if row[0] == "tag" {
+			tag, found := kmipkit.TagFromName(name)
+			expect(t, found == known && tag == kmipkit.Tag(expected), name)
+			continue
+		}
+		tag := kmipkit.Tag(must(strconv.ParseUint(row[0], 16, 32)))
+		value, found := kmipkit.ValueFromName(tag, name)
+		expect(t, found == known && value == uint32(expected), name)
+		for written, version := range versions {
+			if known {
+				has := slices.Contains(strings.Split(row[3], ","), written)
+				expect(t, kmipkit.ValueInVersion(tag, value, version) == has, name+" in "+written)
+			}
+			expect(t, !kmipkit.ValueInVersion(tag, 0x7777, version), "a value of nobody")
+		}
+	}
+}
+
 func TestCommonStructureMissingOrUnexpected(t *testing.T) {
 	for _, row := range commonRows(t, "structure_missing_or_unexpected") {
 		tag := kmipkit.Tag(must(strconv.ParseUint(row[1], 16, 32)))
@@ -433,6 +497,60 @@ func TestCommonVendorOfTheProgram(t *testing.T) {
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument) && strings.Contains(err.Error(), "something else"), fmt.Sprint(err))
 	_, err = kmipkit.ParseVendor(strings.NewReplacer(`"54A001"`, `"420001"`, "8000A002", "00000002").Replace(text))
 	expect(t, strings.Contains(fmt.Sprint(err), "420001") && strings.Contains(fmt.Sprint(err), "00000002"), fmt.Sprint(err))
+}
+
+func TestCommonVendorFileThatIsChecked(t *testing.T) {
+	text := string(must(os.ReadFile("../../vendors/example.yaml")))
+	text = strings.ReplaceAll(text, "product: Acme KMS", "product: Acme KMS that is checked")
+	known := kmipkit.VendorProducts()
+	if err := kmipkit.ValidateVendor(text); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, slices.Equal(kmipkit.VendorProducts(), known), "nothing is loaded")
+	wrong := strings.NewReplacer(`"54A001"`, `"420001"`, "8000A002", "00000002").Replace(text)
+	rows := commonRows(t, "vendor_file_that_is_checked")
+	_, loaded := kmipkit.ParseVendor(wrong)
+	for _, err := range []error{kmipkit.ValidateVendor(wrong), loaded} {
+		var refused *kmipkit.Error
+		if !errors.As(err, &refused) || refused.Kind != kmipkit.StatusInvalidArgument || len(refused.Problems) != len(rows) {
+			t.Fatalf("not refused for %d things: %v", len(rows), err)
+		}
+		expect(t, 0 < refused.Problems[0].Line && refused.Problems[0].Line < refused.Problems[1].Line, fmt.Sprint(err))
+		for n, problem := range refused.Problems {
+			expect(t, problem.Column > 0 && problem.Key == rows[n][0] && strings.Contains(problem.Message, rows[n][1]), fmt.Sprint(problem))
+		}
+	}
+	_, err := kmipkit.Decode(kmipkit.EncodingJSON, nil)
+	var other *kmipkit.Error
+	expect(t, errors.As(err, &other) && other.Problems == nil, fmt.Sprint(err))
+}
+
+func TestCommonSettingsAsANaming(t *testing.T) {
+	names := kmipkit.Settings{
+		TagNames:         kmipkit.TagNamesHexadecimal,
+		EnumerationNames: kmipkit.EnumerationNamesHexadecimal,
+		MaskNames:        kmipkit.MaskNamesNumber,
+		ExtensionNames:   kmipkit.ExtensionNamesByName,
+		JSONNumbers:      kmipkit.JSONNumbersHexadecimal,
+		JSONDateTimes:    kmipkit.JSONDateTimesHexadecimal,
+		StructureTypes:   kmipkit.StructureTypesWritten,
+		XMLNamespace:     kmipkit.XMLNamespaceWritten,
+		TextReading:      kmipkit.TextReadingStrict,
+	}.Naming("Cosmian KMS")
+	plain := kmipkit.Settings{}.Naming()
+	for _, row := range commonRows(t, "settings_as_a_naming") {
+		item := must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(row[0])))
+		json := must(kmipkit.EncodeNaming(item, kmipkit.EncodingJSON, names))
+		expect(t, bytes.Equal(json, commonHex(row[1])), string(json))
+		xml := must(kmipkit.EncodeNaming(item, kmipkit.EncodingXML, names))
+		expect(t, bytes.Equal(xml, commonHex(row[2])), string(xml))
+		same := must(kmipkit.EncodeNaming(item, kmipkit.EncodingJSON, plain))
+		expect(t, bytes.Equal(same, must(kmipkit.Encode(item, kmipkit.EncodingJSON))), string(same))
+	}
+	username := []byte(`{"tag":"username","type":"TextString","value":"x"}`)
+	_, err := kmipkit.DecodeNaming(kmipkit.EncodingJSON, username, names)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument, fmt.Sprint(err))
+	expect(t, must(kmipkit.DecodeNaming(kmipkit.EncodingJSON, username, plain)).Text == "x", "read")
 }
 
 func TestCommonProfileThatIsRefused(t *testing.T) {
@@ -683,6 +801,22 @@ func TestCommonTlsDetailsOfOneConnection(t *testing.T) {
 		details, known := client.TLSDetails()
 		expect(t, known && details == expected, fmt.Sprint(details))
 	}
+}
+
+func TestCommonRefusalSaysHowItWasSent(t *testing.T) {
+	answer := commonHex(commonRows(t, "refusal_says_how_it_was_sent")[0][0])
+	client := must(kmipkit.ClientOver(&jsonTransport{cannedTransport{answer: answer}}, kmipkit.Version21))
+	defer client.Close()
+	err := client.SendWith(t.Context(), kmipkit.NewGetRequest(kmipkit.TextID("nothing")), nil,
+		&kmipkit.CallOptions{MaskNames: kmipkit.MaskNamesNumber})
+	var refused *kmipkit.Error
+	if !errors.As(err, &refused) || refused.Kind != kmipkit.StatusServer || refused.Sent == nil {
+		t.Fatalf("not refused by the server: %v", err)
+	}
+	expect(t, *refused.Sent == kmipkit.Sent{Operation: kmipkit.OperationGet, Encoding: kmipkit.EncodingJSON,
+		Settings: kmipkit.Settings{MaskNames: kmipkit.MaskNamesNumber}}, fmt.Sprintf("%+v", refused.Sent))
+	_, err = kmipkit.Connect(&kmipkit.Options{Host: "127.0.0.1", Port: 1})
+	expect(t, errors.As(err, &refused) && refused.Sent == nil, fmt.Sprint(err))
 }
 
 func TestCommonErrorWithALongIdentifier(t *testing.T) {

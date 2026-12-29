@@ -165,6 +165,34 @@ except rust 9
 do Makes an item, and an identifier of a request, of a text that cannot be written in UTF-8: a byte ff, or a surrogate alone where a text is made of UTF-16.
 then Each is refused, at the latest when it is written. Another text is never written in its place.
 
+case payload_as_an_item
+row The payload of any request or response as an item, and an item as a request or a response
+server none
+do Reads the item of each line, the payload of a Get or of an Encrypt, as the typed request or response of KMIP 2.1, and makes the item of what was read. Reads the first one as a request of Create, and as the response of a Get. Makes the item of a request of Get in KMIP 2.1 whose identifier is a Name Reference, which is of KMIP 3.0.
+then The Unique Identifier that was read is `a-key`, and the item made has the bytes of the line. The two that are not what they are read as are an error of the kind InvalidArgument; the last request is one of the kind InvalidRequest, which says that the version does not have it.
+data get-request 42007901000000104200940700000005612d6b6579000000
+data encrypt-request 42007901000000504200940700000005612d6b657900000042002b0100000010420011050000000400000009000000004200c20800000005706c61696e00000042003d080000000c00000000000000000000000000000000
+data get-response 42007c0100000080420057050000000400000002000000004200940700000005612d6b657900000042008f010000005842004001000000504200420500000004000000010000000042004501000000184200430800000010000102030405060708090a0b0c0d0e0f4200280500000004000000030000000042002a02000000040000008000000000
+data encrypt-response 42007c01000000304200940700000005612d6b65790000004200c20800000006636970686572000054a00107000000046d6f726500000000
+
+case names_of_the_standard
+row A tag of KMIP, and a value of an enumeration or a bit of a mask, from its name
+row Whether a version of KMIP has a value of an enumeration or a bit of a mask
+server none
+do Asks for the tag, or for the value of the enumeration or the mask of a tag, with the name of each line, in hexadecimal; and then in which of KMIP 2.0, 2.1 and 3.0 each value is.
+then The number is the one of the line, and `-` is that there is none. The versions are those of the line. A value that KMIP does not define is in none.
+data tag 556e69717565204964656e746966696572 420094
+data tag 556e697175654964656e746966696572 420094
+data tag 756e69717565206964656e746966696572 -
+data 420038 5348412d323536 6 2.0,2.1,3.0
+data 420038 5348415f323536 6 2.0,2.1,3.0
+data 420057 53796d6d6574726963204b6579 2 2.0,2.1,3.0
+data 420057 55736572 b 3.0
+data 42002c 456e6372797074 4 2.0,2.1,3.0
+data 42007f 53756363657373 0 2.0,2.1,3.0
+data 420057 4e6f7468696e67 -
+data 420094 612d6b6579 -
+
 case structure_missing_or_unexpected
 row Whether a field of a structure is missing or not expected
 server none
@@ -208,6 +236,22 @@ data 42005705000000048000a00100000000 TokenVault
 data 42005c05000000048000a00100000000 Tokenize
 data 42002c02000000040100000400000000 Tokenize
 data 54a00405000000048000000100000000 DarkRed
+
+case vendor_file_that_is_checked
+row All that is wrong in the file of a vendor, one by one
+row Checking the file of a vendor without loading it
+server none
+do Checks the text of vendors/example.yaml with another name for its product; and that text with `420001` for the number of a tag and `00000002` for that of an operation, which it then loads too.
+then The first is right, and the library knows no product more. The other is refused both times with two problems, each with its line, its column, its key and what is wrong, in the order of the file: the first says `420001` and the second `00000002`. The keys are those of the lines. A refusal of anything else has none.
+data tags[0].value 420001
+data enumerations.Operation[1].value 00000002
+
+case settings_as_a_naming
+row How a client writes and reads JSON and XML, for an item or a listener
+server none
+do Makes the naming of settings that say tags, enumerations, masks, numbers and dates in hexadecimal, the items of a vendor by name, the types of the structures, the namespace of XML and a strict reading, with the product `Cosmian KMS`; and that of settings that say nothing. Writes the item of the line with each.
+then With the first it is the JSON and the XML of the line, and an item with the tag `username` is not read. With the other it is what is written with no naming, and `username` is read.
+data 42012501000000484200570500000004000000020000000042002c02000000040000000c0000000042002a020000000400000100000000004200010900000008000000006553f1005400010100000000 7b22746167223a223078343230313235222c2274797065223a22537472756374757265222c2276616c7565223a5b7b22746167223a223078343230303537222c2274797065223a22456e756d65726174696f6e222c2276616c7565223a2230783030303030303032227d2c7b22746167223a223078343230303243222c2274797065223a22496e7465676572222c2276616c7565223a2230783030303030303043227d2c7b22746167223a223078343230303241222c2274797065223a22496e7465676572222c2276616c7565223a2230783030303030313030227d2c7b22746167223a223078343230303031222c2274797065223a224461746554696d65222c2276616c7565223a22307830303030303030303635353346313030227d2c7b22746167223a22436572746966696361746541747472696275746573222c2274797065223a22537472756374757265222c2276616c7565223a5b5d7d5d7d 3c54544c5620786d6c6e733d2275726e3a6f617369733a74633a6b6d69703a786d6c6e7322207461673d2230783432303132352220747970653d22537472756374757265223e0a20203c54544c56207461673d2230783432303035372220747970653d22456e756d65726174696f6e222076616c75653d2230783030303030303032222f3e0a20203c54544c56207461673d2230783432303032432220747970653d22496e7465676572222076616c75653d223132222f3e0a20203c54544c56207461673d2230783432303032412220747970653d22496e7465676572222076616c75653d22323536222f3e0a20203c54544c56207461673d2230783432303030312220747970653d224461746554696d65222076616c75653d22323032332d31312d31345432323a31333a32302b30303a3030222f3e0a20203c43657274696669636174654174747269627574657320747970653d22537472756374757265222f3e0a3c2f54544c563e0a
 
 case profile_that_is_refused
 row The profiles of the servers known, one from a file or a text
@@ -326,6 +370,13 @@ row The encoding of an answer that cannot be read
 server none
 do Sends a Discover Versions over a transport of the program that carries JSON and answers `{}`; and another that is told to keep 1 byte of an answer that cannot be read. Then connects to port 1 of 127.0.0.1, where nobody listens.
 then The first two are an error of the kind InvalidResponse that says JSON, and only the second one has an answer. The last one says no encoding.
+
+case refusal_says_how_it_was_sent
+row The operation, the encoding, the settings and the profile of a request that the server refused
+server none
+do Sends a Get over a transport of the program that carries JSON and answers the message of the line, with the masks as numbers for that call. Then connects to port 1 of 127.0.0.1, where nobody listens.
+then The first is an error of the server that says Get, JSON, the masks as numbers and nothing else of the settings, and no profile. The other does not say how a request was sent.
+data 7b22746167223a22526573706f6e73654d657373616765222c2276616c7565223a5b7b22746167223a22526573706f6e7365486561646572222c2276616c7565223a5b7b22746167223a2250726f746f636f6c56657273696f6e222c2276616c7565223a5b7b22746167223a2250726f746f636f6c56657273696f6e4d616a6f72222c2274797065223a22496e7465676572222c2276616c7565223a327d2c7b22746167223a2250726f746f636f6c56657273696f6e4d696e6f72222c2274797065223a22496e7465676572222c2276616c7565223a317d5d7d2c7b22746167223a2254696d655374616d70222c2274797065223a224461746554696d65222c2276616c7565223a22323032332d31312d31345432323a31333a32302b30303a3030227d2c7b22746167223a224261746368436f756e74222c2274797065223a22496e7465676572222c2276616c7565223a317d5d7d2c7b22746167223a2242617463684974656d222c2276616c7565223a5b7b22746167223a224f7065726174696f6e222c2274797065223a22456e756d65726174696f6e222c2276616c7565223a22476574227d2c7b22746167223a22526573756c74537461747573222c2274797065223a22456e756d65726174696f6e222c2276616c7565223a224f7065726174696f6e4661696c6564227d2c7b22746167223a22526573756c74526561736f6e222c2274797065223a22456e756d65726174696f6e222c2276616c7565223a224974656d4e6f74466f756e64227d2c7b22746167223a22526573756c744d657373616765222c2274797065223a2254657874537472696e67222c2276616c7565223a226e6f7468696e672069732063616c6c656420736f227d5d7d5d7d
 
 case error_with_a_long_identifier
 row The kind of error, whose it is

@@ -31,7 +31,12 @@ import {
   ValidityIndicator,
 } from './constants.ts';
 import type { Answer, Call, DataSource, Identifier, Sent } from './core.ts';
-import { responseFromPoll } from './convert.ts';
+import {
+  payloadToItem,
+  requestFromItem,
+  responseFromItem,
+  responseFromPoll,
+} from './convert.ts';
 import { Request, Response, split } from './core.ts';
 import * as ffi from './ffi.ts';
 import type { Item, VendorAttributeName } from './item.ts';
@@ -59,6 +64,19 @@ export class ActivateRequest extends Request<ActivateResponse> {
   constructor(fields: ActivateFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.ACTIVATE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ActivateRequest {
+    return requestFromItem(ActivateRequest, Operation.ACTIVATE, payload, version);
+  }
 }
 export interface ActivateRequest extends ActivateFields {}
 
@@ -70,6 +88,18 @@ export class ActivateResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.ACTIVATE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ActivateResponse {
+    return responseFromItem(ActivateResponse, Operation.ACTIVATE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -110,6 +140,19 @@ export class AddAttributeRequest extends Request<AddAttributeResponse> {
   constructor(fields: AddAttributeFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.ADD_ATTRIBUTE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): AddAttributeRequest {
+    return requestFromItem(AddAttributeRequest, Operation.ADD_ATTRIBUTE, payload, version);
+  }
 }
 export interface AddAttributeRequest extends AddAttributeFields {}
 
@@ -121,6 +164,18 @@ export class AddAttributeResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.ADD_ATTRIBUTE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): AddAttributeResponse {
+    return responseFromItem(AddAttributeResponse, Operation.ADD_ATTRIBUTE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -173,6 +228,19 @@ export class AdjustAttributeRequest extends Request<AdjustAttributeResponse> {
   constructor(fields: AdjustAttributeFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.ADJUST_ATTRIBUTE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): AdjustAttributeRequest {
+    return requestFromItem(AdjustAttributeRequest, Operation.ADJUST_ATTRIBUTE, payload, version);
+  }
 }
 export interface AdjustAttributeRequest extends AdjustAttributeFields {}
 
@@ -184,6 +252,18 @@ export class AdjustAttributeResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.ADJUST_ATTRIBUTE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): AdjustAttributeResponse {
+    return responseFromItem(AdjustAttributeResponse, Operation.ADJUST_ATTRIBUTE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -218,6 +298,19 @@ export class ArchiveRequest extends Request<ArchiveResponse> {
   constructor(fields: ArchiveFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.ARCHIVE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ArchiveRequest {
+    return requestFromItem(ArchiveRequest, Operation.ARCHIVE, payload, version);
+  }
 }
 export interface ArchiveRequest extends ArchiveFields {}
 
@@ -229,6 +322,18 @@ export class ArchiveResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.ARCHIVE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ArchiveResponse {
+    return responseFromItem(ArchiveResponse, Operation.ARCHIVE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -260,6 +365,19 @@ export class CancelRequest extends Request<CancelResponse> {
   constructor(fields: CancelFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CANCEL, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CancelRequest {
+    return requestFromItem(CancelRequest, Operation.CANCEL, payload, version);
+  }
 }
 export interface CancelRequest extends CancelFields {}
 
@@ -272,6 +390,18 @@ export class CancelResponse extends Response {
       ['cancellationResult', 'cancellation_result', 'enumeration'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CANCEL, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CancelResponse {
+    return responseFromItem(CancelResponse, Operation.CANCEL, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -330,6 +460,19 @@ export class CertifyRequest extends Request<CertifyResponse> {
   constructor(fields: CertifyFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CERTIFY, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CertifyRequest {
+    return requestFromItem(CertifyRequest, Operation.CERTIFY, payload, version);
+  }
 }
 export interface CertifyRequest extends CertifyFields {}
 
@@ -341,6 +484,18 @@ export class CertifyResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CERTIFY, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CertifyResponse {
+    return responseFromItem(CertifyResponse, Operation.CERTIFY, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -384,6 +539,19 @@ export class CheckRequest extends Request<CheckResponse> {
   constructor(fields: CheckFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CHECK, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CheckRequest {
+    return requestFromItem(CheckRequest, Operation.CHECK, payload, version);
+  }
 }
 export interface CheckRequest extends CheckFields {}
 
@@ -398,6 +566,18 @@ export class CheckResponse extends Response {
       ['leaseTime', 'lease_time', 'optional:uint32_t'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CHECK, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CheckResponse {
+    return responseFromItem(CheckResponse, Operation.CHECK, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -456,6 +636,19 @@ export class CreateRequest extends Request<CreateResponse> {
   constructor(fields: CreateFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CREATE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CreateRequest {
+    return requestFromItem(CreateRequest, Operation.CREATE, payload, version);
+  }
 }
 export interface CreateRequest extends CreateFields {}
 
@@ -468,6 +661,18 @@ export class CreateResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CREATE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CreateResponse {
+    return responseFromItem(CreateResponse, Operation.CREATE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -517,6 +722,19 @@ export class CreateCredentialRequest extends Request<CreateCredentialResponse> {
   constructor(fields: CreateCredentialFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CREATE_CREDENTIAL, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CreateCredentialRequest {
+    return requestFromItem(CreateCredentialRequest, Operation.CREATE_CREDENTIAL, payload, version);
+  }
 }
 export interface CreateCredentialRequest extends CreateCredentialFields {}
 
@@ -528,6 +746,18 @@ export class CreateCredentialResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CREATE_CREDENTIAL, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CreateCredentialResponse {
+    return responseFromItem(CreateCredentialResponse, Operation.CREATE_CREDENTIAL, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -559,6 +789,19 @@ export class CreateGroupRequest extends Request<CreateGroupResponse> {
   constructor(fields: CreateGroupFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CREATE_GROUP, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CreateGroupRequest {
+    return requestFromItem(CreateGroupRequest, Operation.CREATE_GROUP, payload, version);
+  }
 }
 export interface CreateGroupRequest extends CreateGroupFields {}
 
@@ -570,6 +813,18 @@ export class CreateGroupResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CREATE_GROUP, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CreateGroupResponse {
+    return responseFromItem(CreateGroupResponse, Operation.CREATE_GROUP, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -625,6 +880,19 @@ export class CreateKeyPairRequest extends Request<CreateKeyPairResponse> {
   constructor(fields: CreateKeyPairFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CREATE_KEY_PAIR, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CreateKeyPairRequest {
+    return requestFromItem(CreateKeyPairRequest, Operation.CREATE_KEY_PAIR, payload, version);
+  }
 }
 export interface CreateKeyPairRequest extends CreateKeyPairFields {}
 
@@ -637,6 +905,18 @@ export class CreateKeyPairResponse extends Response {
       ['publicKeyUniqueIdentifier', 'public_key_unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CREATE_KEY_PAIR, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CreateKeyPairResponse {
+    return responseFromItem(CreateKeyPairResponse, Operation.CREATE_KEY_PAIR, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -703,6 +983,19 @@ export class CreateSplitKeyRequest extends Request<CreateSplitKeyResponse> {
   constructor(fields: CreateSplitKeyFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CREATE_SPLIT_KEY, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CreateSplitKeyRequest {
+    return requestFromItem(CreateSplitKeyRequest, Operation.CREATE_SPLIT_KEY, payload, version);
+  }
 }
 export interface CreateSplitKeyRequest extends CreateSplitKeyFields {}
 
@@ -714,6 +1007,18 @@ export class CreateSplitKeyResponse extends Response {
       ['uniqueIdentifiers', 'unique_identifiers', 'ids'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CREATE_SPLIT_KEY, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CreateSplitKeyResponse {
+    return responseFromItem(CreateSplitKeyResponse, Operation.CREATE_SPLIT_KEY, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -745,6 +1050,19 @@ export class CreateUserRequest extends Request<CreateUserResponse> {
   constructor(fields: CreateUserFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CREATE_USER, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CreateUserRequest {
+    return requestFromItem(CreateUserRequest, Operation.CREATE_USER, payload, version);
+  }
 }
 export interface CreateUserRequest extends CreateUserFields {}
 
@@ -756,6 +1074,18 @@ export class CreateUserResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.CREATE_USER, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): CreateUserResponse {
+    return responseFromItem(CreateUserResponse, Operation.CREATE_USER, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -799,6 +1129,19 @@ export class DeactivateRequest extends Request<DeactivateResponse> {
   constructor(fields: DeactivateFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DEACTIVATE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DeactivateRequest {
+    return requestFromItem(DeactivateRequest, Operation.DEACTIVATE, payload, version);
+  }
 }
 export interface DeactivateRequest extends DeactivateFields {}
 
@@ -810,6 +1153,18 @@ export class DeactivateResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DEACTIVATE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DeactivateResponse {
+    return responseFromItem(DeactivateResponse, Operation.DEACTIVATE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -854,6 +1209,19 @@ export class DecapsulateRequest extends Request<DecapsulateResponse> {
   constructor(fields: DecapsulateFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DECAPSULATE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DecapsulateRequest {
+    return requestFromItem(DecapsulateRequest, Operation.DECAPSULATE, payload, version);
+  }
 }
 export interface DecapsulateRequest extends DecapsulateFields {}
 
@@ -865,6 +1233,18 @@ export class DecapsulateResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DECAPSULATE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DecapsulateResponse {
+    return responseFromItem(DecapsulateResponse, Operation.DECAPSULATE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -942,6 +1322,19 @@ export class DecryptRequest extends Request<DecryptResponse> {
   constructor(fields: DecryptFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DECRYPT, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DecryptRequest {
+    return requestFromItem(DecryptRequest, Operation.DECRYPT, payload, version);
+  }
 }
 export interface DecryptRequest extends DecryptFields {}
 
@@ -955,6 +1348,18 @@ export class DecryptResponse extends Response {
       ['correlationValue', 'correlation_value', 'optional_bytes'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DECRYPT, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DecryptResponse {
+    return responseFromItem(DecryptResponse, Operation.DECRYPT, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1014,6 +1419,19 @@ export class DelegatedLoginRequest extends Request<DelegatedLoginResponse> {
   constructor(fields: DelegatedLoginFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DELEGATED_LOGIN, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DelegatedLoginRequest {
+    return requestFromItem(DelegatedLoginRequest, Operation.DELEGATED_LOGIN, payload, version);
+  }
 }
 export interface DelegatedLoginRequest extends DelegatedLoginFields {}
 
@@ -1025,6 +1443,18 @@ export class DelegatedLoginResponse extends Response {
       ['ticket', 'ticket', 'structure'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DELEGATED_LOGIN, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DelegatedLoginResponse {
+    return responseFromItem(DelegatedLoginResponse, Operation.DELEGATED_LOGIN, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1075,6 +1505,19 @@ export class DeleteAttributeRequest extends Request<DeleteAttributeResponse> {
   constructor(fields: DeleteAttributeFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DELETE_ATTRIBUTE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DeleteAttributeRequest {
+    return requestFromItem(DeleteAttributeRequest, Operation.DELETE_ATTRIBUTE, payload, version);
+  }
 }
 export interface DeleteAttributeRequest extends DeleteAttributeFields {}
 
@@ -1086,6 +1529,18 @@ export class DeleteAttributeResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DELETE_ATTRIBUTE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DeleteAttributeResponse {
+    return responseFromItem(DeleteAttributeResponse, Operation.DELETE_ATTRIBUTE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1138,6 +1593,19 @@ export class DeriveKeyRequest extends Request<DeriveKeyResponse> {
   constructor(fields: DeriveKeyFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DERIVE_KEY, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DeriveKeyRequest {
+    return requestFromItem(DeriveKeyRequest, Operation.DERIVE_KEY, payload, version);
+  }
 }
 export interface DeriveKeyRequest extends DeriveKeyFields {}
 
@@ -1149,6 +1617,18 @@ export class DeriveKeyResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DERIVE_KEY, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DeriveKeyResponse {
+    return responseFromItem(DeriveKeyResponse, Operation.DERIVE_KEY, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1183,6 +1663,19 @@ export class DestroyRequest extends Request<DestroyResponse> {
   constructor(fields: DestroyFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DESTROY, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DestroyRequest {
+    return requestFromItem(DestroyRequest, Operation.DESTROY, payload, version);
+  }
 }
 export interface DestroyRequest extends DestroyFields {}
 
@@ -1194,6 +1687,18 @@ export class DestroyResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DESTROY, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DestroyResponse {
+    return responseFromItem(DestroyResponse, Operation.DESTROY, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1230,6 +1735,19 @@ export class DiscoverVersionsRequest extends Request<DiscoverVersionsResponse> {
   constructor(fields: DiscoverVersionsFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DISCOVER_VERSIONS, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DiscoverVersionsRequest {
+    return requestFromItem(DiscoverVersionsRequest, Operation.DISCOVER_VERSIONS, payload, version);
+  }
 }
 export interface DiscoverVersionsRequest extends DiscoverVersionsFields {}
 
@@ -1241,6 +1759,18 @@ export class DiscoverVersionsResponse extends Response {
       ['protocolVersions', 'protocol_versions', 'structures'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.DISCOVER_VERSIONS, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): DiscoverVersionsResponse {
+    return responseFromItem(DiscoverVersionsResponse, Operation.DISCOVER_VERSIONS, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1286,6 +1816,19 @@ export class EncapsulateRequest extends Request<EncapsulateResponse> {
   constructor(fields: EncapsulateFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.ENCAPSULATE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): EncapsulateRequest {
+    return requestFromItem(EncapsulateRequest, Operation.ENCAPSULATE, payload, version);
+  }
 }
 export interface EncapsulateRequest extends EncapsulateFields {}
 
@@ -1298,6 +1841,18 @@ export class EncapsulateResponse extends Response {
       ['data', 'data', 'secret'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.ENCAPSULATE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): EncapsulateResponse {
+    return responseFromItem(EncapsulateResponse, Operation.ENCAPSULATE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1374,6 +1929,19 @@ export class EncryptRequest extends Request<EncryptResponse> {
   constructor(fields: EncryptFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.ENCRYPT, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): EncryptRequest {
+    return requestFromItem(EncryptRequest, Operation.ENCRYPT, payload, version);
+  }
 }
 export interface EncryptRequest extends EncryptFields {}
 
@@ -1389,6 +1957,18 @@ export class EncryptResponse extends Response {
       ['authenticatedEncryptionTag', 'authenticated_encryption_tag', 'optional_bytes'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.ENCRYPT, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): EncryptResponse {
+    return responseFromItem(EncryptResponse, Operation.ENCRYPT, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1462,6 +2042,19 @@ export class ExportRequest extends Request<ExportResponse> {
   constructor(fields: ExportFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.EXPORT, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ExportRequest {
+    return requestFromItem(ExportRequest, Operation.EXPORT, payload, version);
+  }
 }
 export interface ExportRequest extends ExportFields {}
 
@@ -1476,6 +2069,18 @@ export class ExportResponse extends Response {
       ['object', 'object', 'object'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.EXPORT, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ExportResponse {
+    return responseFromItem(ExportResponse, Operation.EXPORT, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1547,6 +2152,19 @@ export class GetRequest extends Request<GetResponse> {
   constructor(fields: GetFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.GET, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): GetRequest {
+    return requestFromItem(GetRequest, Operation.GET, payload, version);
+  }
 }
 export interface GetRequest extends GetFields {}
 
@@ -1560,6 +2178,18 @@ export class GetResponse extends Response {
       ['object', 'object', 'object'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.GET, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): GetResponse {
+    return responseFromItem(GetResponse, Operation.GET, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1604,6 +2234,19 @@ export class GetAttributeListRequest extends Request<GetAttributeListResponse> {
   constructor(fields: GetAttributeListFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.GET_ATTRIBUTE_LIST, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): GetAttributeListRequest {
+    return requestFromItem(GetAttributeListRequest, Operation.GET_ATTRIBUTE_LIST, payload, version);
+  }
 }
 export interface GetAttributeListRequest extends GetAttributeListFields {}
 
@@ -1616,6 +2259,18 @@ export class GetAttributeListResponse extends Response {
       ['attributeReferences', 'attribute_references', 'structures'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.GET_ATTRIBUTE_LIST, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): GetAttributeListResponse {
+    return responseFromItem(GetAttributeListResponse, Operation.GET_ATTRIBUTE_LIST, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1662,6 +2317,19 @@ export class GetAttributesRequest extends Request<GetAttributesResponse> {
   constructor(fields: GetAttributesFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.GET_ATTRIBUTES, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): GetAttributesRequest {
+    return requestFromItem(GetAttributesRequest, Operation.GET_ATTRIBUTES, payload, version);
+  }
 }
 export interface GetAttributesRequest extends GetAttributesFields {}
 
@@ -1674,6 +2342,18 @@ export class GetAttributesResponse extends Response {
       ['attributes', 'attributes', 'attributes'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.GET_ATTRIBUTES, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): GetAttributesResponse {
+    return responseFromItem(GetAttributesResponse, Operation.GET_ATTRIBUTES, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1707,6 +2387,19 @@ export class GetConstraintsRequest extends Request<GetConstraintsResponse> {
   constructor(fields: GetConstraintsFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.GET_CONSTRAINTS, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): GetConstraintsRequest {
+    return requestFromItem(GetConstraintsRequest, Operation.GET_CONSTRAINTS, payload, version);
+  }
 }
 export interface GetConstraintsRequest extends GetConstraintsFields {}
 
@@ -1718,6 +2411,18 @@ export class GetConstraintsResponse extends Response {
       ['constraints', 'constraints', 'optional_structure'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.GET_CONSTRAINTS, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): GetConstraintsResponse {
+    return responseFromItem(GetConstraintsResponse, Operation.GET_CONSTRAINTS, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1761,6 +2466,19 @@ export class GetUsageAllocationRequest extends Request<GetUsageAllocationRespons
   constructor(fields: GetUsageAllocationFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.GET_USAGE_ALLOCATION, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): GetUsageAllocationRequest {
+    return requestFromItem(GetUsageAllocationRequest, Operation.GET_USAGE_ALLOCATION, payload, version);
+  }
 }
 export interface GetUsageAllocationRequest extends GetUsageAllocationFields {}
 
@@ -1772,6 +2490,18 @@ export class GetUsageAllocationResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.GET_USAGE_ALLOCATION, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): GetUsageAllocationResponse {
+    return responseFromItem(GetUsageAllocationResponse, Operation.GET_USAGE_ALLOCATION, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1827,6 +2557,19 @@ export class HashRequest extends Request<HashResponse> {
   constructor(fields: HashFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.HASH, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): HashRequest {
+    return requestFromItem(HashRequest, Operation.HASH, payload, version);
+  }
 }
 export interface HashRequest extends HashFields {}
 
@@ -1839,6 +2582,18 @@ export class HashResponse extends Response {
       ['correlationValue', 'correlation_value', 'optional_bytes'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.HASH, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): HashResponse {
+    return responseFromItem(HashResponse, Operation.HASH, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1903,6 +2658,19 @@ export class ImportRequest extends Request<ImportResponse> {
   constructor(fields: ImportFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.IMPORT, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ImportRequest {
+    return requestFromItem(ImportRequest, Operation.IMPORT, payload, version);
+  }
 }
 export interface ImportRequest extends ImportFields {}
 
@@ -1914,6 +2682,18 @@ export class ImportResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.IMPORT, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ImportResponse {
+    return responseFromItem(ImportResponse, Operation.IMPORT, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -1951,6 +2731,19 @@ export class InteropRequest extends Request<InteropResponse> {
   constructor(fields: InteropFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.INTEROP, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): InteropRequest {
+    return requestFromItem(InteropRequest, Operation.INTEROP, payload, version);
+  }
 }
 export interface InteropRequest extends InteropFields {}
 
@@ -1961,6 +2754,18 @@ export class InteropResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.INTEROP, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): InteropResponse {
+    return responseFromItem(InteropResponse, Operation.INTEROP, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2011,6 +2816,19 @@ export class JoinSplitKeyRequest extends Request<JoinSplitKeyResponse> {
   constructor(fields: JoinSplitKeyFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.JOIN_SPLIT_KEY, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): JoinSplitKeyRequest {
+    return requestFromItem(JoinSplitKeyRequest, Operation.JOIN_SPLIT_KEY, payload, version);
+  }
 }
 export interface JoinSplitKeyRequest extends JoinSplitKeyFields {}
 
@@ -2022,6 +2840,18 @@ export class JoinSplitKeyResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.JOIN_SPLIT_KEY, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): JoinSplitKeyResponse {
+    return responseFromItem(JoinSplitKeyResponse, Operation.JOIN_SPLIT_KEY, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2081,6 +2911,19 @@ export class LocateRequest extends Request<LocateResponse> {
   constructor(fields: LocateFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.LOCATE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): LocateRequest {
+    return requestFromItem(LocateRequest, Operation.LOCATE, payload, version);
+  }
 }
 export interface LocateRequest extends LocateFields {}
 
@@ -2093,6 +2936,18 @@ export class LocateResponse extends Response {
       ['uniqueIdentifiers', 'unique_identifiers', 'ids'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.LOCATE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): LocateResponse {
+    return responseFromItem(LocateResponse, Operation.LOCATE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2129,6 +2984,19 @@ export class LogRequest extends Request<LogResponse> {
   constructor(fields: LogFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.LOG, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): LogRequest {
+    return requestFromItem(LogRequest, Operation.LOG, payload, version);
+  }
 }
 export interface LogRequest extends LogFields {}
 
@@ -2139,6 +3007,18 @@ export class LogResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.LOG, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): LogResponse {
+    return responseFromItem(LogResponse, Operation.LOG, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2180,6 +3060,19 @@ export class LoginRequest extends Request<LoginResponse> {
   constructor(fields: LoginFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.LOGIN, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): LoginRequest {
+    return requestFromItem(LoginRequest, Operation.LOGIN, payload, version);
+  }
 }
 export interface LoginRequest extends LoginFields {}
 
@@ -2191,6 +3084,18 @@ export class LoginResponse extends Response {
       ['ticket', 'ticket', 'structure'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.LOGIN, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): LoginResponse {
+    return responseFromItem(LoginResponse, Operation.LOGIN, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2228,6 +3133,19 @@ export class LogoutRequest extends Request<LogoutResponse> {
   constructor(fields: LogoutFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.LOGOUT, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): LogoutRequest {
+    return requestFromItem(LogoutRequest, Operation.LOGOUT, payload, version);
+  }
 }
 export interface LogoutRequest extends LogoutFields {}
 
@@ -2238,6 +3156,18 @@ export class LogoutResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.LOGOUT, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): LogoutResponse {
+    return responseFromItem(LogoutResponse, Operation.LOGOUT, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2298,6 +3228,19 @@ export class MacRequest extends Request<MacResponse> {
   constructor(fields: MacFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.MAC, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): MacRequest {
+    return requestFromItem(MacRequest, Operation.MAC, payload, version);
+  }
 }
 export interface MacRequest extends MacFields {}
 
@@ -2311,6 +3254,18 @@ export class MacResponse extends Response {
       ['correlationValue', 'correlation_value', 'optional_bytes'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.MAC, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): MacResponse {
+    return responseFromItem(MacResponse, Operation.MAC, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2386,6 +3341,19 @@ export class MacVerifyRequest extends Request<MacVerifyResponse> {
   constructor(fields: MacVerifyFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.MAC_VERIFY, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): MacVerifyRequest {
+    return requestFromItem(MacVerifyRequest, Operation.MAC_VERIFY, payload, version);
+  }
 }
 export interface MacVerifyRequest extends MacVerifyFields {}
 
@@ -2399,6 +3367,18 @@ export class MacVerifyResponse extends Response {
       ['correlationValue', 'correlation_value', 'optional_bytes'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.MAC_VERIFY, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): MacVerifyResponse {
+    return responseFromItem(MacVerifyResponse, Operation.MAC_VERIFY, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2459,6 +3439,19 @@ export class ModifyAttributeRequest extends Request<ModifyAttributeResponse> {
   constructor(fields: ModifyAttributeFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.MODIFY_ATTRIBUTE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ModifyAttributeRequest {
+    return requestFromItem(ModifyAttributeRequest, Operation.MODIFY_ATTRIBUTE, payload, version);
+  }
 }
 export interface ModifyAttributeRequest extends ModifyAttributeFields {}
 
@@ -2470,6 +3463,18 @@ export class ModifyAttributeResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.MODIFY_ATTRIBUTE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ModifyAttributeResponse {
+    return responseFromItem(ModifyAttributeResponse, Operation.MODIFY_ATTRIBUTE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2513,6 +3518,19 @@ export class NotifyRequest extends Request<NotifyResponse> {
   constructor(fields: NotifyFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.NOTIFY, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): NotifyRequest {
+    return requestFromItem(NotifyRequest, Operation.NOTIFY, payload, version);
+  }
 }
 export interface NotifyRequest extends NotifyFields {}
 
@@ -2523,6 +3541,18 @@ export class NotifyResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.NOTIFY, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): NotifyResponse {
+    return responseFromItem(NotifyResponse, Operation.NOTIFY, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2552,6 +3582,19 @@ export class ObliterateRequest extends Request<ObliterateResponse> {
   constructor(fields: ObliterateFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.OBLITERATE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ObliterateRequest {
+    return requestFromItem(ObliterateRequest, Operation.OBLITERATE, payload, version);
+  }
 }
 export interface ObliterateRequest extends ObliterateFields {}
 
@@ -2562,6 +3605,18 @@ export class ObliterateResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.OBLITERATE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ObliterateResponse {
+    return responseFromItem(ObliterateResponse, Operation.OBLITERATE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2594,6 +3649,19 @@ export class ObtainLeaseRequest extends Request<ObtainLeaseResponse> {
   constructor(fields: ObtainLeaseFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.OBTAIN_LEASE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ObtainLeaseRequest {
+    return requestFromItem(ObtainLeaseRequest, Operation.OBTAIN_LEASE, payload, version);
+  }
 }
 export interface ObtainLeaseRequest extends ObtainLeaseFields {}
 
@@ -2607,6 +3675,18 @@ export class ObtainLeaseResponse extends Response {
       ['lastChangeDate', 'last_change_date', 'value:int64_t'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.OBTAIN_LEASE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ObtainLeaseResponse {
+    return responseFromItem(ObtainLeaseResponse, Operation.OBTAIN_LEASE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2645,6 +3725,19 @@ export class PingRequest extends Request<PingResponse> {
   constructor(fields: PingFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.PING, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): PingRequest {
+    return requestFromItem(PingRequest, Operation.PING, payload, version);
+  }
 }
 export interface PingRequest extends PingFields {}
 
@@ -2655,6 +3748,18 @@ export class PingResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.PING, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): PingResponse {
+    return responseFromItem(PingResponse, Operation.PING, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2702,6 +3807,19 @@ export class Pkcs11Request extends Request<Pkcs11Response> {
   constructor(fields: Pkcs11Fields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.PKCS_11, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): Pkcs11Request {
+    return requestFromItem(Pkcs11Request, Operation.PKCS_11, payload, version);
+  }
 }
 export interface Pkcs11Request extends Pkcs11Fields {}
 
@@ -2717,6 +3835,18 @@ export class Pkcs11Response extends Response {
       ['returnCode', 'return_code', 'value:uint32_t'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.PKCS_11, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): Pkcs11Response {
+    return responseFromItem(Pkcs11Response, Operation.PKCS_11, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2765,6 +3895,19 @@ export class PollRequest extends Request<PollResponse> {
   constructor(fields: PollFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.POLL, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): PollRequest {
+    return requestFromItem(PollRequest, Operation.POLL, payload, version);
+  }
 }
 export interface PollRequest extends PollFields {}
 
@@ -2779,6 +3922,18 @@ export class PollResponse extends Response {
       ['fields', 'fields', 'items'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.POLL, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): PollResponse {
+    return responseFromItem(PollResponse, Operation.POLL, payload, version);
+  }
 }
 export interface PollResponse {
   /** The fields of the payload, except those with a vendor's tag. */
@@ -2804,6 +3959,19 @@ export class ProcessRequest extends Request<ProcessResponse> {
   constructor(fields: ProcessFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.PROCESS, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ProcessRequest {
+    return requestFromItem(ProcessRequest, Operation.PROCESS, payload, version);
+  }
 }
 export interface ProcessRequest extends ProcessFields {}
 
@@ -2815,6 +3983,18 @@ export class ProcessResponse extends Response {
       ['asynchronousCorrelationValue', 'asynchronous_correlation_value', 'optional_bytes'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.PROCESS, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ProcessResponse {
+    return responseFromItem(ProcessResponse, Operation.PROCESS, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2867,6 +4047,19 @@ export class PutRequest extends Request<PutResponse> {
   constructor(fields: PutFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.PUT, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): PutRequest {
+    return requestFromItem(PutRequest, Operation.PUT, payload, version);
+  }
 }
 export interface PutRequest extends PutFields {}
 
@@ -2877,6 +4070,18 @@ export class PutResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.PUT, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): PutResponse {
+    return responseFromItem(PutResponse, Operation.PUT, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -2915,6 +4120,19 @@ export class QueryRequest extends Request<QueryResponse> {
   constructor(fields: QueryFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.QUERY, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): QueryRequest {
+    return requestFromItem(QueryRequest, Operation.QUERY, payload, version);
+  }
 }
 export interface QueryRequest extends QueryFields {}
 
@@ -2943,6 +4161,18 @@ export class QueryResponse extends Response {
       ['credentialInformation', 'credential_information', 'optional_structure'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.QUERY, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): QueryResponse {
+    return responseFromItem(QueryResponse, Operation.QUERY, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3048,6 +4278,19 @@ export class QueryAsynchronousRequestsRequest extends Request<QueryAsynchronousR
   constructor(fields: QueryAsynchronousRequestsFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.QUERY_ASYNCHRONOUS_REQUESTS, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): QueryAsynchronousRequestsRequest {
+    return requestFromItem(QueryAsynchronousRequestsRequest, Operation.QUERY_ASYNCHRONOUS_REQUESTS, payload, version);
+  }
 }
 export interface QueryAsynchronousRequestsRequest extends QueryAsynchronousRequestsFields {}
 
@@ -3059,6 +4302,18 @@ export class QueryAsynchronousRequestsResponse extends Response {
       ['asynchronousRequests', 'asynchronous_requests', 'structures'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.QUERY_ASYNCHRONOUS_REQUESTS, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): QueryAsynchronousRequestsResponse {
+    return responseFromItem(QueryAsynchronousRequestsResponse, Operation.QUERY_ASYNCHRONOUS_REQUESTS, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3127,6 +4382,19 @@ export class ReCertifyRequest extends Request<ReCertifyResponse> {
   constructor(fields: ReCertifyFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.RE_CERTIFY, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ReCertifyRequest {
+    return requestFromItem(ReCertifyRequest, Operation.RE_CERTIFY, payload, version);
+  }
 }
 export interface ReCertifyRequest extends ReCertifyFields {}
 
@@ -3138,6 +4406,18 @@ export class ReCertifyResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.RE_CERTIFY, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ReCertifyResponse {
+    return responseFromItem(ReCertifyResponse, Operation.RE_CERTIFY, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3187,6 +4467,19 @@ export class ReKeyRequest extends Request<ReKeyResponse> {
   constructor(fields: ReKeyFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.RE_KEY, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ReKeyRequest {
+    return requestFromItem(ReKeyRequest, Operation.RE_KEY, payload, version);
+  }
 }
 export interface ReKeyRequest extends ReKeyFields {}
 
@@ -3198,6 +4491,18 @@ export class ReKeyResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.RE_KEY, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ReKeyResponse {
+    return responseFromItem(ReKeyResponse, Operation.RE_KEY, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3259,6 +4564,19 @@ export class ReKeyKeyPairRequest extends Request<ReKeyKeyPairResponse> {
   constructor(fields: ReKeyKeyPairFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.RE_KEY_KEY_PAIR, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ReKeyKeyPairRequest {
+    return requestFromItem(ReKeyKeyPairRequest, Operation.RE_KEY_KEY_PAIR, payload, version);
+  }
 }
 export interface ReKeyKeyPairRequest extends ReKeyKeyPairFields {}
 
@@ -3271,6 +4589,18 @@ export class ReKeyKeyPairResponse extends Response {
       ['publicKeyUniqueIdentifier', 'public_key_unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.RE_KEY_KEY_PAIR, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ReKeyKeyPairResponse {
+    return responseFromItem(ReKeyKeyPairResponse, Operation.RE_KEY_KEY_PAIR, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3313,6 +4643,19 @@ export class ReProvisionRequest extends Request<ReProvisionResponse> {
   constructor(fields: ReProvisionFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.RE_PROVISION, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ReProvisionRequest {
+    return requestFromItem(ReProvisionRequest, Operation.RE_PROVISION, payload, version);
+  }
 }
 export interface ReProvisionRequest extends ReProvisionFields {}
 
@@ -3324,6 +4667,18 @@ export class ReProvisionResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'optional_id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.RE_PROVISION, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ReProvisionResponse {
+    return responseFromItem(ReProvisionResponse, Operation.RE_PROVISION, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3358,6 +4713,19 @@ export class RecoverRequest extends Request<RecoverResponse> {
   constructor(fields: RecoverFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.RECOVER, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): RecoverRequest {
+    return requestFromItem(RecoverRequest, Operation.RECOVER, payload, version);
+  }
 }
 export interface RecoverRequest extends RecoverFields {}
 
@@ -3369,6 +4737,18 @@ export class RecoverResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.RECOVER, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): RecoverResponse {
+    return responseFromItem(RecoverResponse, Operation.RECOVER, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3418,6 +4798,19 @@ export class RegisterRequest extends Request<RegisterResponse> {
   constructor(fields: RegisterFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.REGISTER, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): RegisterRequest {
+    return requestFromItem(RegisterRequest, Operation.REGISTER, payload, version);
+  }
 }
 export interface RegisterRequest extends RegisterFields {}
 
@@ -3429,6 +4822,18 @@ export class RegisterResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.REGISTER, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): RegisterResponse {
+    return responseFromItem(RegisterResponse, Operation.REGISTER, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3476,6 +4881,19 @@ export class RevokeRequest extends Request<RevokeResponse> {
   constructor(fields: RevokeFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.REVOKE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): RevokeRequest {
+    return requestFromItem(RevokeRequest, Operation.REVOKE, payload, version);
+  }
 }
 export interface RevokeRequest extends RevokeFields {}
 
@@ -3487,6 +4905,18 @@ export class RevokeResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.REVOKE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): RevokeResponse {
+    return responseFromItem(RevokeResponse, Operation.REVOKE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3518,6 +4948,19 @@ export class RngRetrieveRequest extends Request<RngRetrieveResponse> {
   constructor(fields: RngRetrieveFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.RNG_RETRIEVE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): RngRetrieveRequest {
+    return requestFromItem(RngRetrieveRequest, Operation.RNG_RETRIEVE, payload, version);
+  }
 }
 export interface RngRetrieveRequest extends RngRetrieveFields {}
 
@@ -3529,6 +4972,18 @@ export class RngRetrieveResponse extends Response {
       ['data', 'data', 'secret'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.RNG_RETRIEVE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): RngRetrieveResponse {
+    return responseFromItem(RngRetrieveResponse, Operation.RNG_RETRIEVE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3560,6 +5015,19 @@ export class RngSeedRequest extends Request<RngSeedResponse> {
   constructor(fields: RngSeedFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.RNG_SEED, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): RngSeedRequest {
+    return requestFromItem(RngSeedRequest, Operation.RNG_SEED, payload, version);
+  }
 }
 export interface RngSeedRequest extends RngSeedFields {}
 
@@ -3571,6 +5039,18 @@ export class RngSeedResponse extends Response {
       ['dataLength', 'data_length', 'value:int32_t'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.RNG_SEED, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): RngSeedResponse {
+    return responseFromItem(RngSeedResponse, Operation.RNG_SEED, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3611,6 +5091,19 @@ export class SetAttributeRequest extends Request<SetAttributeResponse> {
   constructor(fields: SetAttributeFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.SET_ATTRIBUTE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): SetAttributeRequest {
+    return requestFromItem(SetAttributeRequest, Operation.SET_ATTRIBUTE, payload, version);
+  }
 }
 export interface SetAttributeRequest extends SetAttributeFields {}
 
@@ -3622,6 +5115,18 @@ export class SetAttributeResponse extends Response {
       ['uniqueIdentifier', 'unique_identifier', 'id'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.SET_ATTRIBUTE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): SetAttributeResponse {
+    return responseFromItem(SetAttributeResponse, Operation.SET_ATTRIBUTE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3656,6 +5161,19 @@ export class SetConstraintsRequest extends Request<SetConstraintsResponse> {
   constructor(fields: SetConstraintsFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.SET_CONSTRAINTS, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): SetConstraintsRequest {
+    return requestFromItem(SetConstraintsRequest, Operation.SET_CONSTRAINTS, payload, version);
+  }
 }
 export interface SetConstraintsRequest extends SetConstraintsFields {}
 
@@ -3666,6 +5184,18 @@ export class SetConstraintsResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.SET_CONSTRAINTS, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): SetConstraintsResponse {
+    return responseFromItem(SetConstraintsResponse, Operation.SET_CONSTRAINTS, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3699,6 +5229,19 @@ export class SetDefaultsRequest extends Request<SetDefaultsResponse> {
   constructor(fields: SetDefaultsFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.SET_DEFAULTS, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): SetDefaultsRequest {
+    return requestFromItem(SetDefaultsRequest, Operation.SET_DEFAULTS, payload, version);
+  }
 }
 export interface SetDefaultsRequest extends SetDefaultsFields {}
 
@@ -3709,6 +5252,18 @@ export class SetDefaultsResponse extends Response {
     fields: [
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.SET_DEFAULTS, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): SetDefaultsResponse {
+    return responseFromItem(SetDefaultsResponse, Operation.SET_DEFAULTS, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3741,6 +5296,19 @@ export class SetEndpointRoleRequest extends Request<SetEndpointRoleResponse> {
   constructor(fields: SetEndpointRoleFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.SET_ENDPOINT_ROLE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): SetEndpointRoleRequest {
+    return requestFromItem(SetEndpointRoleRequest, Operation.SET_ENDPOINT_ROLE, payload, version);
+  }
 }
 export interface SetEndpointRoleRequest extends SetEndpointRoleFields {}
 
@@ -3752,6 +5320,18 @@ export class SetEndpointRoleResponse extends Response {
       ['endpointRole', 'endpoint_role', 'enumeration'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.SET_ENDPOINT_ROLE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): SetEndpointRoleResponse {
+    return responseFromItem(SetEndpointRoleResponse, Operation.SET_ENDPOINT_ROLE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3820,6 +5400,19 @@ export class SignRequest extends Request<SignResponse> {
   constructor(fields: SignFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.SIGN, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): SignRequest {
+    return requestFromItem(SignRequest, Operation.SIGN, payload, version);
+  }
 }
 export interface SignRequest extends SignFields {}
 
@@ -3833,6 +5426,18 @@ export class SignResponse extends Response {
       ['correlationValue', 'correlation_value', 'optional_bytes'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.SIGN, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): SignResponse {
+    return responseFromItem(SignResponse, Operation.SIGN, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3911,6 +5516,19 @@ export class SignatureVerifyRequest extends Request<SignatureVerifyResponse> {
   constructor(fields: SignatureVerifyFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.SIGNATURE_VERIFY, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): SignatureVerifyRequest {
+    return requestFromItem(SignatureVerifyRequest, Operation.SIGNATURE_VERIFY, payload, version);
+  }
 }
 export interface SignatureVerifyRequest extends SignatureVerifyFields {}
 
@@ -3925,6 +5543,18 @@ export class SignatureVerifyResponse extends Response {
       ['correlationValue', 'correlation_value', 'optional_bytes'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.SIGNATURE_VERIFY, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): SignatureVerifyResponse {
+    return responseFromItem(SignatureVerifyResponse, Operation.SIGNATURE_VERIFY, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */
@@ -3986,6 +5616,19 @@ export class ValidateRequest extends Request<ValidateResponse> {
   constructor(fields: ValidateFields = {}) {
     super(fields);
   }
+
+
+  /** The payload of this request as an item (*Request Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.VALIDATE, version);
+  }
+
+  /** Reads this request from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ValidateRequest {
+    return requestFromItem(ValidateRequest, Operation.VALIDATE, payload, version);
+  }
 }
 export interface ValidateRequest extends ValidateFields {}
 
@@ -3997,6 +5640,18 @@ export class ValidateResponse extends Response {
       ['validityIndicator', 'validity_indicator', 'enumeration'],
     ],
   } as const;
+
+  /** The payload of this response as an item (*Response Payload*), as `version` writes it; an error
+   * if that version cannot say it. From 1.6.0 on. */
+  toItem(version: Version): Item {
+    return payloadToItem(this, Operation.VALIDATE, version);
+  }
+
+  /** Reads this response from its payload, an item of `version`: an `InvalidArgument` if it is not
+   * the payload of that operation in that version. From 1.6.0 on. */
+  static fromItem(payload: Item, version: Version): ValidateResponse {
+    return responseFromItem(ValidateResponse, Operation.VALIDATE, payload, version);
+  }
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
    * `version` is that of the connection (`client.version`). */

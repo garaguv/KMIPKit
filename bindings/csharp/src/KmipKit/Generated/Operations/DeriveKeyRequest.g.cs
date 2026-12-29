@@ -134,6 +134,13 @@ public sealed class DeriveKeyRequest : Request<DeriveKeyResponse>
         };
     }
 
+    /// <summary>Reads this request from its payload, an item (<em>Request Payload</em>). From 1.6.0 on.</summary>
+    /// <param name="payload">The item.</param>
+    /// <param name="version">The version of KMIP it is written in.</param>
+    /// <exception cref="KmipException">It is not the payload of that operation in that version.</exception>
+    public static unsafe DeriveKeyRequest FromItem(Item payload, KmipVersion version) =>
+        FromItem(payload, Spec.Operation.DeriveKey, version, (nuint)sizeof(NativeStruct), FromNative);
+
     internal override unsafe nuint ResponseSize => (nuint)sizeof(DeriveKeyResponse.NativeStruct);
 
     internal override Func<nint, DeriveKeyResponse> ReadResponse => DeriveKeyResponse.Read;

@@ -137,6 +137,52 @@ test('common_item_text_that_is_no_text', async () => {
   await client.close();
 });
 
+test('common_payload_as_an_item', () => {
+  const classes = {
+    'get-request': k.GetRequest,
+    'encrypt-request': k.EncryptRequest,
+    'get-response': k.GetResponse,
+    'encrypt-response': k.EncryptResponse,
+  };
+  const all = rows('payload_as_an_item');
+  for (const [name, data] of all) {
+    const read = classes[name as keyof typeof classes].fromItem(
+      Item.decode(unhex(data!)),
+      Version.V2_1,
+    );
+    assert.equal(read.uniqueIdentifier, 'a-key');
+    assert.equal(read.toItem(Version.V2_1).encode().toString('hex'), data);
+  }
+  const first = Item.decode(unhex(all[0]![1]!));
+  assert.throws(() => k.CreateRequest.fromItem(first, Version.V2_1), k.InvalidArgument);
+  assert.throws(() => k.GetResponse.fromItem(first, Version.V2_1), k.InvalidArgument);
+  const byName = new k.GetRequest({ uniqueIdentifier: k.Id.byName('a name') });
+  assert.throws(
+    () => byName.toItem(Version.V2_1),
+    (error) => error instanceof k.InvalidRequest && error.isNotInVersion,
+  );
+});
+
+test('common_names_of_the_standard', () => {
+  const versions = { '2.0': Version.V2_0, '2.1': Version.V2_1, '3.0': Version.V3_0 };
+  for (const [of, name, number, has] of rows('names_of_the_standard')) {
+    const written = unhex(name!).toString();
+    const expected = number === '-' ? null : parseInt(number!, 16);
+    if (of === 'tag') {
+      assert.equal(k.tagFromName(written), expected);
+      continue;
+    }
+    const tag = parseInt(of!, 16);
+    assert.equal(k.valueFromName(tag, written), expected);
+    for (const [shown, version] of Object.entries(versions)) {
+      if (expected !== null) {
+        assert.equal(k.valueInVersion(tag, expected, version), has!.split(',').includes(shown));
+      }
+      assert.ok(!k.valueInVersion(tag, 0x7777, version));
+    }
+  }
+});
+
 test('common_structure_missing_or_unexpected', () => {
   for (const [data, tag, what] of rows('structure_missing_or_unexpected')) {
     assert.throws(
@@ -267,6 +313,65 @@ test('common_vendor_of_the_program', () => {
     () => k.loadVendorText(wrong),
     (error: Error) => error.message.includes('420001') && error.message.includes('00000002'),
   );
+});
+
+test('common_vendor_file_that_is_checked', () => {
+  const path = resolve(import.meta.dirname, '../../../vendors/example.yaml');
+  const text = readFileSync(path, 'utf8').replace(
+    'product: Acme KMS',
+    'product: Acme KMS that is checked',
+  );
+  const known = k.vendorProducts();
+  k.validateVendor(text);
+  assert.deepEqual(k.vendorProducts(), known);
+  const wrong = text.replace('"54A001"', '"420001"').replace('8000A002', '00000002');
+  const expected = rows('vendor_file_that_is_checked');
+  for (const check of [k.validateVendor, k.loadVendorText]) {
+    assert.throws(
+      () => check(wrong),
+      (error) => {
+        assert.ok(error instanceof k.InvalidArgument);
+        assert.deepEqual(
+          error.problems.map(({ key }) => key),
+          expected.map(([key]) => key),
+        );
+        error.problems.forEach(({ line, column, message }, at) => {
+          assert.ok(line > (error.problems[at - 1]?.line ?? 0) && column > 0);
+          assert.ok(message.includes(expected[at]![1]!), message);
+        });
+        return true;
+      },
+    );
+  }
+  assert.throws(
+    () => Item.decode(Buffer.alloc(0), k.Encoding.JSON),
+    (error) => error instanceof k.InvalidArgument && error.problems.length === 0,
+  );
+});
+
+test('common_settings_as_a_naming', () => {
+  const settings: k.Settings = {
+    tagNames: k.TagNames.HEXADECIMAL,
+    enumerationNames: k.EnumerationNames.HEXADECIMAL,
+    maskNames: k.MaskNames.NUMBER,
+    extensionNames: k.ExtensionNames.BY_NAME,
+    jsonNumbers: k.JsonNumbers.HEXADECIMAL,
+    jsonDateTimes: k.JsonDateTimes.HEXADECIMAL,
+    structureTypes: k.StructureTypes.WRITTEN,
+    xmlNamespace: k.XmlNamespace.WRITTEN,
+    textReading: k.TextReading.STRICT,
+  };
+  const names = k.settingsNaming(settings, ['Cosmian KMS']);
+  const plain = k.settingsNaming({});
+  for (const [data, json, xml] of rows('settings_as_a_naming')) {
+    const item = Item.decode(unhex(data!));
+    assert.equal(item.encode(k.Encoding.JSON, names).toString('hex'), json);
+    assert.equal(item.encode(k.Encoding.XML, names).toString('hex'), xml);
+    assert.deepEqual(item.encode(k.Encoding.JSON, plain), item.encode(k.Encoding.JSON));
+  }
+  const username = Buffer.from('{"tag":"username","type":"TextString","value":"x"}');
+  assert.throws(() => Item.decode(username, k.Encoding.JSON, names), k.InvalidArgument);
+  assert.equal(Item.decode(username, k.Encoding.JSON, plain).value, 'x');
 });
 
 test('common_profile_that_is_refused', () => {
@@ -512,6 +617,30 @@ test('common_tls_details_of_one_connection', async () => {
   const client = await Client.over(renewed, Version.V2_1);
   assert.deepEqual([await client.tlsDetails(), await client.tlsDetails()], of);
   await client.close();
+});
+
+test('common_refusal_says_how_it_was_sent', async () => {
+  const [answer] = rows('refusal_says_how_it_was_sent')[0]!;
+  const json: k.Transport = {
+    encoding: k.Encoding.JSON,
+    exchange: () => Promise.resolve(unhex(answer!)),
+  };
+  const client = await Client.over(json, Version.V2_1);
+  await assert.rejects(
+    client.get('nothing', { call: { maskNames: k.MaskNames.NUMBER } }),
+    (error) => {
+      assert.ok(error instanceof k.ServerError);
+      assert.deepEqual(error.sent, {
+        operation: Operation.GET,
+        encoding: k.Encoding.JSON,
+        settings: { maskNames: k.MaskNames.NUMBER },
+        profile: null,
+      });
+      return true;
+    },
+  );
+  await client.close();
+  await assert.rejects(Client.connect({ host: '127.0.0.1', port: 1 }), { sent: null });
 });
 
 test('common_error_with_a_long_identifier', async () => {

@@ -27,7 +27,7 @@ use kmipkit::ttlv::{self, Limits, TagId};
 use kmipkit::vendors::{self, Product, ProductVersion, Vendor};
 use kmipkit::{Client, Secret, Version};
 
-use crate::item::{self, kmip_item};
+use crate::item::{self, kmip_item, kmip_naming};
 use crate::memory::{self, kmip_bytes, kmip_list};
 use crate::status::{
     Failure, guard, guard_pointer, guard_value, guard_void, kmip_error, kmip_status,
@@ -1427,7 +1427,7 @@ impl kmip_settings {
     }
 
     /// The numbers of `settings`: 0 for what they do not say.
-    fn of(settings: &Settings) -> kmip_settings {
+    pub(crate) fn of(settings: &Settings) -> kmip_settings {
         // The first of the two choices of each is 1, the second 2.
         fn number<T: PartialEq>(value: Option<T>, first: T) -> u32 {
             match value {
@@ -1510,6 +1510,78 @@ pub struct kmip_profile_entry {
     /// What shows it: the test that shows what the setting does without the
     /// server, or the request that measured it.
     pub tested: *const c_char,
+}
+
+/// How a request was written that the server refused (`kmip_error_sent`):
+/// what tells whether a setting of the connection may be why. The library
+/// makes it, and it belongs to the error; a later release may add fields at
+/// its end.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct kmip_sent {
+    /// `sizeof(kmip_sent)` of the library that made it: a field that does not
+    /// fit in it is not there.
+    pub size: usize,
+    /// The operation refused (`KMIP_OPERATION_*`, or the number of a
+    /// vendor's); 0 if it is not known.
+    pub operation: u32,
+    /// The encoding of the connection (`KMIP_ENCODING_*`).
+    pub encoding: u32,
+    /// The settings that wrote the request: the call's, then the
+    /// connection's, then its profile's. 0 where none says anything: the
+    /// standard's.
+    pub settings: *const kmip_settings,
+    /// The profile of the connection, or null if it has none.
+    pub profile: *const kmip_profile,
+}
+
+/// A `kmip_sent` and the settings it points to, in a vector for the pointer to
+/// stay good when this moves.
+pub(crate) struct Sent {
+    c: kmip_sent,
+    _settings: Vec<kmip_settings>,
+}
+
+// SAFETY: the pointers are to what the same value keeps and to a profile that is
+// never freed, and nothing changes them.
+unsafe impl Send for Sent {}
+// SAFETY: as above.
+unsafe impl Sync for Sent {}
+
+impl Sent {
+    pub(crate) fn of(sent: &kmipkit::client::Sent) -> Sent {
+        let settings = vec![kmip_settings::of(&sent.settings)];
+        let profile = (sent.profile).and_then(|profile| profile_of(profile).ok());
+        Sent {
+            c: kmip_sent {
+                size: size_of::<kmip_sent>(),
+                operation: sent.operation.map_or(0, |operation| operation.value()),
+                encoding: item::encoding_number(sent.encoding),
+                settings: settings.as_ptr(),
+                profile: profile.map_or(ptr::null(), ptr::from_ref),
+            },
+            _settings: settings,
+        }
+    }
+}
+
+impl std::fmt::Debug for Sent {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Sent").finish_non_exhaustive()
+    }
+}
+
+/// How the request that the server refused was written: its operation, the
+/// encoding, the settings in use and the profile. Null if the error is not a
+/// refusal of the server (`KMIP_STATUS_SERVER`), or if the library did not
+/// write the request. It belongs to the error. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_error_sent(error: *const kmip_error) -> *const kmip_sent {
+    guard_value(std::ptr::null(), || {
+        crate::status::details(error)
+            .and_then(|error| error.sent.as_ref())
+            .map_or(ptr::null(), |sent| ptr::from_ref(&sent.c))
+    })
 }
 
 /// The number of a setting of a profile (1 the first choice, 2 the second)
@@ -1943,6 +2015,31 @@ pub unsafe extern "C" fn kmip_profile_settings(
         let profile = known(profile).ok_or_else(|| Failure::argument("profile is required"))?;
         // SAFETY: a structure of the caller that starts with its size.
         unsafe { memory::write_sized(settings, &kmip_settings::of(&profile.profile.settings())) }
+    })
+}
+
+/// Fills `naming` with how a client with these settings writes and reads JSON
+/// and XML, for a codec (`kmip_item_encode_naming`...) or a listener
+/// (`kmip_listener_options.naming`) that should do as it does: `settings` are
+/// those of the client (`kmip_client_settings`), and what they do not say is
+/// the standard's. All of `naming` is written but its `vendors`, which stay as
+/// they were: the products are not in the settings. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_settings_naming(
+    settings: *const kmip_settings,
+    naming: *mut kmip_naming,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: a structure of the caller that starts with its size.
+        let settings = unsafe { memory::sized(settings) }
+            .and_then(|settings| settings.numbers().settings())
+            .map_err(|failure| failure.at("settings"))?;
+        // SAFETY: as above.
+        let given = unsafe { memory::sized(naming) }.map_err(|failure| failure.at("naming"))?;
+        let filled = given.with(&settings.naming(&[]));
+        // SAFETY: as above.
+        unsafe { memory::write_sized(naming, &filled) }
     })
 }
 
@@ -3275,7 +3372,7 @@ pub unsafe extern "C" fn kmip_vendor_product(name: *const c_char) -> *const c_ch
 ///
 /// The same table loaded again is the one loaded first. The file is refused,
 /// with all that is wrong in the message of the error, each with its line and
-/// key (`KMIP_STATUS_INVALID_ARGUMENT`), if it is not in the format, if it uses a
+/// key (`KMIP_STATUS_INVALID_ARGUMENT`; as values, `kmip_error_problem_at`), if it is not in the format, if it uses a
 /// number or a name KMIP does not leave to vendors, if it says something else
 /// than the table the library has of that product, or if the program has
 /// loaded as many as it may (256). Its `attributes` are checked and not kept:
@@ -3309,6 +3406,25 @@ pub unsafe extern "C" fn kmip_vendor_load_text(
             unsafe { memory::text(text) }?.ok_or_else(|| Failure::argument("text is required"))?;
         // SAFETY: the caller's promise (kmipkit.h).
         unsafe { vendor_loaded(vendors::load_str(&text), product) }
+    })
+}
+
+/// Checks the text of a `vendor.yaml` without loading it, as the command
+/// `kmipkit vendor check` does: `KMIP_STATUS_OK`, or the error has all that is
+/// wrong (`kmip_error_problem_at`). It is stricter than `kmip_vendor_load_text`
+/// in one thing: the file has to be in the format of now, and one of KMIPKit
+/// 1.5.0, without `format`, is refused. It is not compared with the tables the
+/// library has of that product. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_vendor_validate(
+    text: *const c_char,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: C text of the caller (kmipkit.h).
+        let text =
+            unsafe { memory::text(text) }?.ok_or_else(|| Failure::argument("text is required"))?;
+        Ok(vendors::check(&text).map_err(profiles::Error::Load)?)
     })
 }
 
@@ -3538,6 +3654,22 @@ mod tests {
     use super::*;
 
     static TOLD: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+    /// The profile and the settings are those of the connection.
+    #[test]
+    fn a_refusal_says_the_profile_the_request_was_written_with() {
+        let profile = profiles::cosmian_kms("5.30.0").unwrap();
+        let settings = Settings::new().mask_names(MaskNames::Number);
+        let sent = kmipkit::client::Sent::new(Encoding::Json, settings, Some(profile))
+            .with_operation(spec::Operation::Get);
+        let sent = Sent::of(&sent);
+        // SAFETY: what `sent` keeps, and a profile that is never freed.
+        let (settings, profile) = unsafe { (&*sent.c.settings, &*sent.c.profile) };
+        assert_eq!(settings.mask_names, KMIP_MASK_NAMES_NUMBER);
+        assert_eq!(settings.tag_names, 0);
+        assert_eq!(profile.profile.product_name(), "Cosmian KMS");
+        assert_eq!(sent.c.operation, spec::Operation::Get.value());
+    }
 
     /// A transport that gives an answer and then says that it failed, or
     /// gives none after all, did not answer.

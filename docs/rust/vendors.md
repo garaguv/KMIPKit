@@ -234,6 +234,9 @@ Its vendor attributes are checked and not kept: they need no table
 ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From 1.5.0 on; a file of
 then, without `format`, is still loaded.
 
+`vendors::check(text)` checks the text of a file without loading it, as `kmipkit vendor check`
+does, and gives the same `LoadError`: there, a file without `format` is refused. From 1.6.0 on.
+
 An enumeration of the product's own has the name of its tag, and its values are asked for
 with that tag: `acme.value_named(tag.id(), "DarkRed")`, `tag` being the one that
 `acme.tag_named("RackColor")` gives. From 1.6.0 on.

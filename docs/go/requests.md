@@ -660,6 +660,33 @@ it was lost, and the trace. A message that may have reached the server is never
 sent again. The [request hook](request-hook.md) is shown it, and lets it go or
 refuses it. `AsyncPool.GoExchange` does it without waiting.
 
+### The payload as an item
+
+The payload that goes in such a message is made from the typed request, and the one of an answer
+is read as the typed response, both in the version of the message. From 1.6.0 on.
+
+```go
+func get(ctx context.Context, client *kmipkit.Client, id string) (*kmipkit.GetResponse, error) {
+	version := client.Version()
+	payload, err := kmipkit.NewGetRequest(kmipkit.TextID(id)).ToItem(version)
+	if err != nil {
+		return nil, err
+	}
+	answer, err := client.SendOperation(ctx, kmipkit.OperationGet, payload.Items, nil)
+	if err != nil {
+		return nil, err
+	}
+	response := &kmipkit.GetResponse{}
+	return response, response.FromItem(answer, version)
+}
+```
+
+It works for every operation, both ways: a request from its item too, as a transport of the program
+gets one or a [request hook](request-hook.md) sees one, and the item of a response, for a transport that
+answers by itself. The `Extensions` of a response go with it, and nothing else of its `ResponseInfo`. A request that the version cannot say is a `StatusInvalidRequest`, and an
+item that is not the payload of that operation a `StatusInvalidArgument`. The rest of the message, its header and its batch
+items, is reached [by its tags](#items-any-structure-of-kmip).
+
 ## Payloads the library does not read
 
 A server that does not follow KMIP may answer something the response struct
@@ -712,6 +739,13 @@ KMIP is written by hand in the package:
 
 At run time, `ValueName(tag, value)` names a value of the enumeration (or a
 bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit,
-both from a number. `LibraryVersion()` is the version of the native library
+both from a number. The other way round, for a name that a program reads from
+its configuration, `ValueFromName(TagHashingAlgorithm, "SHA-256")` and
+`TagFromName("Unique Identifier")` take the name of the specification or that of
+JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there;
+`ValueInVersion(tag, value, version)` says whether a version of KMIP has a value,
+as `tag.InVersion(version)` does of a tag. These three from 1.6.0 on.
+
+`LibraryVersion()` is the version of the native library
 (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary
 interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module.

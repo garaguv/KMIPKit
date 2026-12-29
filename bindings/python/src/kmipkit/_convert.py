@@ -619,15 +619,95 @@ def payload_from_c(
     return cls(**values)
 
 
+def _operation_of(response: type[Any]) -> int:
+    """The operation whose response is this class."""
+    from .operations import REQUESTS
+
+    operation = next(
+        (of for of, request in REQUESTS.items() if request._RESPONSE is response), None
+    )
+    if operation is None:
+        raise TypeError(f"{response.__name__} is not the response of an operation")
+    return operation
+
+
+def _given_payload(payload: Item, version: int) -> Item:
+    """A copy, which no other thread changes meanwhile."""
+    if not isinstance(payload, Item):
+        raise TypeError(f"payload is an Item, not {type(payload).__name__}")
+    number(version, c_uint32, "version")
+    return payload.clone()
+
+
+def request_to_item(request: Request[Any], version: int) -> Item:
+    """The *Request Payload* of a request, in `version`."""
+    number(version, c_uint32, "version")
+    made, error, keep = c_void_p(), c_void_p(), Keep()
+    try:
+        c = request_to_c(request, keep)
+        to_item = _library.lib().kmip_request_to_item
+        check(to_item(request.OPERATION, byref(c), version, byref(made), byref(error)), error)
+    finally:
+        keep.wipe()
+    return Item._own(made.value, type(request).__name__)
+
+
+def request_from_item(cls: type[_P], payload: Item, version: int) -> _P:
+    """The request `cls` that a *Request Payload* of `version` says."""
+    if not hasattr(cls, "_C") or not hasattr(cls, "OPERATION"):
+        raise TypeError(f"{cls.__name__} is not the request of an operation")
+    copy, lib = _given_payload(payload, version), _library.lib()
+    c, owner, error = cls._C(), c_void_p(), c_void_p()  # type: ignore[attr-defined]
+    c.size, operation = sizeof(c), cls.OPERATION  # type: ignore[attr-defined]
+    check(
+        lib.kmip_request_from_item(
+            operation, copy._handle, version, byref(c), byref(owner), byref(error)
+        ),
+        error,
+    )
+    try:
+        return payload_from_c(cls, c)
+    finally:
+        lib.kmip_owner_free(owner)
+
+
+def response_to_item(response: Response, version: int) -> Item:
+    """The *Response Payload* of a response, in `version`."""
+    number(version, c_uint32, "version")
+    operation = _operation_of(type(response))
+    c, made, error, keep = response._C(), c_void_p(), c_void_p(), Keep()
+    c.size = sizeof(c)
+    try:
+        response_to_c(response, c, keep)
+        to_item = _library.lib().kmip_response_to_item
+        check(to_item(operation, byref(c), version, byref(made), byref(error)), error)
+    finally:
+        keep.wipe()
+    return Item._own(made.value, type(response).__name__)
+
+
+def response_from_item(cls: type[_P], payload: Item, version: int) -> _P:
+    """The response `cls` that a *Response Payload* of `version` says."""
+    operation = _operation_of(cls)
+    copy, lib = _given_payload(payload, version), _library.lib()
+    c, error = cls._C(), c_void_p()  # type: ignore[attr-defined]
+    c.size = sizeof(c)
+    check(
+        lib.kmip_response_from_item(operation, copy._handle, version, byref(c), byref(error)), error
+    )
+    try:
+        return payload_from_c(cls, c)
+    finally:
+        lib.kmip_response_free(byref(c))
+
+
 def response_from_poll(cls: type[_P], polled: Response, version: int) -> _P:
     """The answer of a *Poll*, read as the response `cls`, in `version`."""
-    from .operations import REQUESTS, PollResponse
+    from .operations import PollResponse
 
     if not isinstance(polled, PollResponse):
         raise TypeError(f"expected a PollResponse, not {type(polled).__name__}")
-    operation = next((of for of, request in REQUESTS.items() if request._RESPONSE is cls), None)
-    if operation is None:
-        raise TypeError(f"{cls.__name__} is not the response of an operation")
+    operation = _operation_of(cls)
     number(version, c_uint32, "version")
     lib = _library.lib()
     given, c, error, keep = polled._C(), cls._C(), c_void_p(), Keep()  # type: ignore[attr-defined]

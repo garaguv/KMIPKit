@@ -87,7 +87,12 @@ values the binding does not know yet (vendor extensions or newer KMIP editions)
 pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the
 specification name of a value, `Kmip.TagName(tag)` returns the name of a tag,
 and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits
-joined by `" | "`.
+joined by `" | "`. The other way round, for a name that a program reads from its
+configuration, `Kmip.ValueFromName(Tag.HashingAlgorithm, "SHA-256")` and
+`Kmip.TagFromName("Unique Identifier")` take the name of the specification or
+that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there;
+`Kmip.ValueInVersion(tag, value, version)` says whether a version of KMIP has a
+value, as `Kmip.TagInVersion` does of a tag. These three from 1.6.0 on.
 
 ### Identifiers
 
@@ -474,6 +479,27 @@ its encoding (a connection in JSON or XML translates the two), opening it again
 when it was lost, and the trace. A message that may have reached the server is
 never sent again. The [request hook](request-hook.md) is shown it, and lets it
 go or refuses it. `AsyncPool.ExchangeAsync` does it without waiting.
+
+### The payload as an item
+
+The payload that goes in such a message is made from the typed request, and the one of an answer
+is read as the typed response, both in the version of the message. From 1.6.0 on.
+
+```csharp
+static GetResponse Get(Client client, string id)
+{
+    KmipVersion version = client.Version;
+    Item payload = new GetRequest().WithUniqueIdentifier(id).ToItem(version);
+    Item answer = client.SendOperation(Operation.Get, payload.Children);
+    return GetResponse.FromItem(answer, version);
+}
+```
+
+It works for every operation, both ways: a request from its item too, as a transport of the program
+gets one or a [request hook](request-hook.md) sees one, and the item of a response, for a transport that
+answers by itself. The `Extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `InvalidRequest`, and an
+item that is not the payload of that operation an `InvalidArgument`. The rest of the message, its header and its batch
+items, is reached [by its tags](#items-any-structure-of-kmip).
 
 ## Names
 

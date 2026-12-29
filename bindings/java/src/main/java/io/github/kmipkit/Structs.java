@@ -69,6 +69,18 @@ final class Structs {
         JAVA_LONG.withName("len"));
 
     /**
+     * One thing that is wrong in the file of a profile or of a vendor
+     * ({@code kmip_error_problem_at}). The library makes it, and it belongs to the
+     * error; a later release may add fields at its end.
+     */
+    static final StructLayout KMIP_LOAD_PROBLEM = Layouts.struct("kmip_load_problem",
+        JAVA_LONG.withName("size"),
+        JAVA_LONG.withName("line"),
+        JAVA_LONG.withName("column"),
+        ADDRESS.withName("key"),
+        ADDRESS.withName("message"));
+
+    /**
      * What an error knows as values, apart from its text: null, empty or 0
      * where the failure has no such detail. The library makes it, and it
      * belongs to the error; a later release may add fields at its end.
@@ -404,6 +416,19 @@ final class Structs {
         ADDRESS.withName("reason"),
         ADDRESS.withName("standard"),
         ADDRESS.withName("tested"));
+
+    /**
+     * How a request was written that the server refused ({@code kmip_error_sent}):
+     * what tells whether a setting of the connection may be why. The library
+     * makes it, and it belongs to the error; a later release may add fields at
+     * its end.
+     */
+    static final StructLayout KMIP_SENT = Layouts.struct("kmip_sent",
+        JAVA_LONG.withName("size"),
+        JAVA_INT.withName("operation"),
+        JAVA_INT.withName("encoding"),
+        ADDRESS.withName("settings"),
+        ADDRESS.withName("profile"));
 
     /**
      * How a server says it is the product of a profile, in its answer to
