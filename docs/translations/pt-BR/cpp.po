@@ -2407,7 +2407,7 @@ msgstr "Sem uma `version` o pool pergunta ao servidor qual falar antes de `over`
 
 #: docs/cpp/concurrency.md
 msgid "What `exchange` throws, or `reply.fail(why)`, fails the request with a `ConnectionError` that says it. So does an empty answer, and a reply whose copies are all destroyed without one. Only the first answer counts."
-msgstr ""
+msgstr "O que `exchange` lança, ou `reply.fail(why)`, faz a requisição falhar com um `ConnectionError` que o diz. Também uma resposta vazia, e um objeto de resposta cujas cópias são todas destruídas sem dar nenhuma. Só conta a primeira resposta."
 
 #: docs/cpp/concurrency.md
 msgid "`reply.fail_unsent(why)`, or throwing an error of the kind `ErrorKind::Configuration`, says that nothing was sent: the request fails with a `ConfigurationError`, its `nothing_was_sent()` is true, and the transport stays for the next one."
