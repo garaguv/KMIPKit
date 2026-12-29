@@ -134,7 +134,7 @@ fn the_central_server_gives_its_policies_and_says_what_it_knows() {
     });
     assert_eq!(
         names(&known),
-        ["clients", "policies", "problems", "trouble"]
+        ["clients", "policies", "problems", "trouble", "written"]
     );
     assert_eq!(known["trouble"], false);
     assert_eq!(known["policies"][0]["name"], "test");

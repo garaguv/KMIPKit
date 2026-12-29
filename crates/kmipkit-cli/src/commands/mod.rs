@@ -24,7 +24,7 @@ mod transfer;
 mod vendor;
 
 use std::io::Write;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
@@ -253,14 +253,14 @@ pub fn line(key: &Value) -> String {
 /// How to read every key or certificate, with the time of `--time-limit`.
 pub fn listing(args: &Args) -> Result<InventoryOptions, Failure> {
     let given = |name: &str| args.value(name).map(str::to_string);
+    let options = InventoryOptions::default();
     let limit = crate::server::seconds("--", "time-limit", given)?;
-    // Zero is the default of the crate: an hour.
-    Ok(InventoryOptions::default().time_limit(limit.unwrap_or_default()))
+    Ok(options.time_limit(limit.unwrap_or(options.time_limit)))
 }
 
 /// When the time of `--time-limit` ends, for what a command reads by itself.
 pub fn until(args: &Args) -> Result<Instant, Failure> {
-    Ok(Instant::now() + listing(args)?.time_limit.max(Duration::from_secs(1)))
+    Ok(Instant::now() + listing(args)?.time_limit)
 }
 
 /// Refuses to go on after it.

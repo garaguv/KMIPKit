@@ -545,7 +545,10 @@ fn two_keys_sign_and_both_signatures_are_verified() {
     assert_eq!(good["signatures"][1]["check"], "valid");
 
     let other = write(&lab, "other", "another contract");
-    let bad = verify(&other, &["--one-is-enough", "--without-private-key"]);
+    let bad = verify(
+        &other,
+        &["--any-key", "--one-is-enough", "--without-private-key"],
+    );
     assert_eq!(bad.code, 3, "{}{}", bad.out, bad.err);
     assert_eq!(bad.json()["verified"], false);
     assert_eq!(bad.json()["signatures"][0]["check"], "invalid");

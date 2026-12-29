@@ -182,8 +182,8 @@ fn a_credential_of_a_variable_is_not_for_a_server_with_its_own() {
     );
     std::fs::write(&config, server).unwrap();
     let variable = ("KMIP_CREDENTIAL_FILE", &*other);
-    let ping = ["server", "ping", "--config", &config];
-    let named = [&ping[..], &["--server", "lab"]].concat();
+    let info = ["info", "--config", &config];
+    let named = [&info[..], &["--server", "lab"]].concat();
     let ran = lab.bare(&named, &[variable]);
     assert_eq!(ran.code, 2, "{}", ran.out);
     assert!(
@@ -193,8 +193,12 @@ fn a_credential_of_a_variable_is_not_for_a_server_with_its_own() {
     );
     assert!(lab.server.state.lock().unwrap().received.is_empty());
     // Its own, or that of the variable when the variable names the server too.
-    assert_eq!(lab.bare(&named, &[]).code, 0);
-    assert_eq!(lab.bare(&ping, &[variable, ("KMIP_SERVER", "lab")]).code, 0);
+    for ran in [
+        lab.bare(&named, &[]),
+        lab.bare(&info, &[variable, ("KMIP_SERVER", "lab")]),
+    ] {
+        assert_eq!(ran.code, 0, "{}", ran.err);
+    }
 }
 
 /// The host of a server of the file, its password and the signature of a policy
@@ -282,12 +286,18 @@ fn what_is_refused_is_refused_in_every_command_and_in_a_dry_run() {
             assert_eq!(ran.out, "", "{command:?}");
         }
     }
-    // The commands of the policies have theirs in an operand.
+    assert_eq!(received(), before);
+    // The commands of the policies have theirs in an operand, read once connected:
+    // the server is asked for its versions, and nothing else.
     for command in ["check", "inventory", "rotate", "migrate"] {
         let ran = run(&["policy", command, &unsigned], &["--trusted", &key], &[]);
         assert_eq!(ran.code, 1, "{command}: {}", ran.out);
         assert!(ran.err.contains("sign"), "{command}: {}", ran.err);
     }
+    let asked = lab.server.state.lock().unwrap().received.split_off(before);
+    let asks = |item: &kmipkit::protocol::message::RequestBatchItem| item.operation;
+    let asked = asked.iter().flat_map(|message| &message.batch_items);
+    assert!(asked.map(asks).all(|of| of == Operation::DiscoverVersions));
     // The probe opens its own connections, with what is of this server.
     let out = lab.path("measured");
     let probe = ["probe", "--dry-run"];
